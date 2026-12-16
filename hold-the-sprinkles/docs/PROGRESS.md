@@ -81,9 +81,18 @@ and at each milestone exit.
   panel after the bell is right (D197): the end-of-shift pictures in `docs/screenshots/m5` predate D197
   and are retaken at M5-13; the whole-game test now checks the panel. `npm run check`: PASS (11/11 steps,
   226 s).
-- Back, being merged: LG-2 (tier 4, the gust aimed at a point; its own quick run rang the house bell at
-  4:13:33, under the band). Then LG-4 (tier 5, after LG-1 to LG-3) and M5-13, the M5 exit.
-  Demos: after LG-2 and LG-3 (one demo if they come back close together), after LG-4, and at the M5 exit.
+- Held, not merged: LG-2 (tier 4; D215 reserved): the fan's gust lands where the reticle points, up to
+  20 m away, with its footprint drawn before and during, and from the seat too. It now adds 691 to 1,221
+  sprinkles a second over a run with no gusts (241 to 660 before). With it on main (LG-1, LG-3 and M5-14
+  in) the house bell rings at 4:14:38, 22 s under the gated finish band, so `npm run check` fails (10/11
+  steps, 236 s); seeds 11, 33 and 44 ring at 4:11:48, 4:12:44 and 4:12:40, seed 22 at 4:20:18. The band
+  is not bent for it: LG-4 (tier 5) starts from LG-2 and the two merge together once the check is green.
+  LG-3's gates pass with it (the fan with the Glazier 1.75 by rates; in play 1.43 to 1.92). The change
+  and D215's draft are kept in `docs/held/lg-2.patch` (applies to 9a67b6c4 with `git apply --3way`;
+  delete the file at that merge). Then LG-4 and M5-13, the M5 exit.
+- Demo for LG-2 and LG-3 (tier 4 jobs) shown 2026-12-16 at about 22:30 UTC: the preview page updated at
+  22:24 from LG-2 on 9a67b6c4, with saves at 4:00 (the fan owned, on the Glazier) and at Last Call; LG-3
+  changes nothing in the game. Waiting for the user's answer before LG-4.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

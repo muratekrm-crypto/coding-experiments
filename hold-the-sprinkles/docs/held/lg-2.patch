@@ -1,0 +1,2001 @@
+LG-2 (tier 4), held until LG-4: the Fan Remote's gust lands where the reticle points.
+
+Why it is held: with it, the reference's house bell rings at 4:14:38, 22 s under the gated finish band
+(4:15 to 5:00), so `npm run check` fails (10/11 steps); seeds 11, 33 and 44 ring at 4:11:48, 4:12:44 and
+4:12:40, seed 22 at 4:20:18. The gust now adds what it shows (691 to 1,221 sprinkles a second over the
+last half hour on the job's own runs, against 241 to 660), so the late game finishes sooner. Retuning
+prices for that is LG-4's job; the band is not bent to let this in. LG-4 starts from this change and the
+two merge together once the check is green. Its decision number is D215 (text below, to go into
+docs/DECISIONS.md at that merge).
+
+Apply on top of 9a67b6c4 (or later main) with:  git apply --3way docs/held/lg-2.patch  (from the repo root)
+
+D215 (draft). The fan's gust lands where the reticle points and runs on away from the player (M5, job
+LG-2; D190's plan). The brief: "Point and call a gust from the diner's ceiling fan that scours a long
+swath ... 3,000 to 8,000, averaged over its cooldown ... A cooldown, not a resource. It is a second source
+used alongside the ride-on, so make calling a gust from the seat effortless." Also: "Area tools show their
+footprint on the surface before and while they act."
+- Reach: 20 m along the surface from the feet, far enough to start a gust clear of the strip the Glazier
+  and its swarm clear (about 8 m each side), near enough that the point is plainly on the glaze (at 20 m it
+  is 5 degrees under the eye; across the tube the glaze drops under the eye's horizon at about 14 m). The
+  aim's ray is followed to three times the reach, so a point too far is told from no glaze at all.
+- Swath: it touches down at the point and runs its full length along the line from the feet through the
+  point (for a point under 1 m from the feet, along the heading). Looking just ahead gives back the old
+  strip; pointing to the side of the Glazier sends it out beside the lanes. It stops at an uncertified
+  zone and dies at the frosting's edge (with the perk, it bounces). Refused with a reason and nothing
+  spent: beyond reach (far), no glaze (aim), off the frosting (edge), uncertified (cert), cooling down.
+- From the seat it aims from 1.45 m above the driver, the point the third-person camera orbits, so the
+  reticle, the footprint and the gust agree. Controls unchanged: G with any tool; use with the remote in
+  hand or from the seat; the use trigger on a gamepad.
+- Footprint: before a gust, drawn on the glaze and the pieces in it (outline, a wash that fills as the fan
+  comes round, chevrons the way it will run); during one, the landed swath and its front; beyond reach, a
+  dashed ring at 20 m. Nothing flashes; only the gust's own front moves.
+- Sound and map unchanged. No schema change (the gust's state is as it was); the gust event carries the
+  landing point and how far it will run.
+- The model player tries points on a 4.5 m grid within reach every 30 ticks while a gust is banked, and
+  scores each swath by the glaze on it that the lanes it is still to drive (and the swarm round them) will
+  not take anyway; the best point wins if it is worth at least 35% of a full swath, and the aim at it must
+  land within 1 m.
+- Rejected: a swath centred on the point along the view (added 33% to 54% but the fan's own take fell to
+  1,183 to 1,425 a second, and it reaches back toward the player); the old strip from 3 m ahead (a heading,
+  not a point); in the model, counting all glaze (gusts on lanes ahead take only what the deck would have),
+  only fresh glaze across lanes (added 25% to 49%), or only leftover ground (never worth a gust).
+- Measured by the job (its base b71f0e6f; gusts off, before, after), per seed: what each gust took over its
+  cooldown 4,532 to 4,988 a second after; the fan's own 1,683 to 1,879 a second; what it adds over the
+  gusts-off run 691 to 1,221 a second (38% to 64%), against 241 to 660 (14% to 31%) before; bells house
+  4:17:59 / 4:15:12 / 4:13:33, 11 4:18:26 / 4:15:08 / 4:13:06, 22 4:25:02 / 4:23:37 / 4:20:56, 33 4:19:26 /
+  4:16:25 / 4:14:00, 44 4:16:44 / 4:13:08 / 4:09:28.
+- Open: behind the Glazier the reticle sits on the driver's head (the landing point hides behind it; the
+  strip beyond shows); across the tube a swath is partly under the horizon; the Glazier's lane planner
+  still plans over ground a gust cleared (for LG-4 or the bot's Glazier part); gustFresh 0.7 not retuned;
+  CMF-026's reduced-flashing frames not extended to the gust.
+
+diff --git a/hold-the-sprinkles/src/app/game.ts b/hold-the-sprinkles/src/app/game.ts
+index 4c3d2f68..9f4d3b9a 100644
+--- a/hold-the-sprinkles/src/app/game.ts
++++ b/hold-the-sprinkles/src/app/game.ts
+@@ -4,13 +4,14 @@
+ 
+ import { EYE_HEIGHT } from '../sim/geom.ts';
+ import { atPass } from '../sim/catalog.ts';
++import { newGustPlan, planGust } from '../sim/fan.ts';
+ import { inletInReach } from '../sim/inlets.ts';
+ import { DT, attachSim, clearDirty, clearFx, createSim, neutralInput, type GameState, type InputFrame, type Sim, type SimEvent } from '../sim/state.ts';
+ import { secondHelping } from '../sim/seconds.ts';
+ import { applyCommand, refreshDerived, step, type Command } from '../sim/step.ts';
+ import type { World } from '../sim/worldgen.ts';
+ import { SPAWN } from '../content/pass.ts';
+-import { TOOL_RIDE, TOOLS } from '../content/tools.ts';
++import { TOOL_FAN, TOOL_RIDE, TOOLS } from '../content/tools.ts';
+ import { TRAVEL } from '../content/travel.ts';
+ import type { AudioEngine } from '../audio/engine.ts';
+ import type { Sfx } from '../audio/sfx.ts';
+@@ -142,7 +143,10 @@ export class Game {
+     fly: this.fly.pose,
+     ending: -1,
+     lastTicket: false,
++    fan: null,
+   };
++  /** Where a gust would land now, while the Fan Remote is aimed (the view's `fan`). */
++  private readonly fanPlan = newGustPlan();
+   /** The fork's ticks: one clock for the sound and the hand. */
+   readonly forkTicks = new ForkTicks();
+   /** The silence after the last pluck and the bell that follows: one clock for the sound, the heads-up display and Interact. */
+@@ -322,6 +326,10 @@ export class Game {
+     v.pitchRate = controls.pitchRate;
+     controls.aim(this.aimOut);
+     v.aimYaw = this.aimOut.yaw;
++    // the Fan Remote is aimed with it in hand, or from the Glazier's seat: where a gust would land now
++    const fanAimed = this.sim.d.fanUnlocked >= 1 && p.travelT === 0 && s.lastOne < 0 && (p.tool === TOOL_FAN || riding);
++    if (fanAimed) planGust(this.sim, this.aimOut.yaw, this.aimOut.pitch, this.fanPlan);
++    v.fan = fanAimed ? this.fanPlan : null;
+     v.rideYaw = this.prevRideYaw + wrapPi(p.rideYaw - this.prevRideYaw) * a;
+     v.riding = riding;
+     // the fork ticks while the world runs, faster the warmer it is; the hand twitches on the tick it plays
+@@ -407,6 +415,7 @@ export class Game {
+       atCatalog: atPass(this.sim) && !(this.parts.screenOpen?.() ?? false),
+       laneLocked: controls.laneLocked,
+       third: v.third > 0.5,
++      fan: v.fan,
+       trip: v.trip,
+       tripT: v.tripT,
+       yaw: controls.yaw,
+diff --git a/hold-the-sprinkles/src/content/handbook.ts b/hold-the-sprinkles/src/content/handbook.ts
+index 75505b5e..009b9dbb 100644
+--- a/hold-the-sprinkles/src/content/handbook.ts
++++ b/hold-the-sprinkles/src/content/handbook.ts
+@@ -72,7 +72,7 @@ export const HANDBOOK: readonly HandbookPage[] = [
+   { id: 'posts', opens: [{ stat: 'postsUnlocked' }], lines: 3, rule: true },
+   { id: 'glazier', opens: [{ stat: 'rideUnlocked' }], lines: 4, rule: true },
+   { id: 'flies', opens: [{ stat: 'fliesUnlocked' }, { stat: 'flyFlag' }], lines: 4, rule: true },
+-  { id: 'fan', opens: [{ stat: 'fanUnlocked' }], lines: 4, rule: true },
++  { id: 'fan', opens: [{ stat: 'fanUnlocked' }], lines: 5, rule: true },
+ ];
+ 
+ /** A page's place in HANDBOOK by id (-1 if there is none). */
+diff --git a/hold-the-sprinkles/src/content/strings/en.ts b/hold-the-sprinkles/src/content/strings/en.ts
+index d902b09a..3e58bb61 100644
+--- a/hold-the-sprinkles/src/content/strings/en.ts
++++ b/hold-the-sprinkles/src/content/strings/en.ts
+@@ -84,7 +84,9 @@ export const EN = {
+   'hud.rideOn': 'On the Glazier. Choose another tool to climb off.',
+   'hud.foot.fan': '{l} m gust · {w} m wide · every {c} s',
+   'hud.fanCooling': 'The fan is still coming round.',
+-  'hud.fanEdge': 'A gust needs frosting ahead of you to start on.',
++  'hud.fanEdge': 'A gust needs frosting to land on.',
++  'hud.fanFar': 'Too far for a gust. Point within {m} m.',
++  'hud.fanAim': 'Point the remote at the frosting.',
+   'hud.placed.flag': 'Flag planted. The swarm works the glaze around it.',
+   'hud.compass.pass': 'Pass {d}',
+   'hud.compass.waypoint': 'Waypoint {d}',
+@@ -478,7 +480,7 @@ export const EN = {
+   'cat.ride.speed.desc': 'The Glazier drives faster.',
+   'cat.ride.speed.flavour': 'Top speed is a suggestion the engine takes personally.',
+   'cat.fan.unlock.name': 'Fan Remote',
+-  'cat.fan.unlock.desc': 'Point and call a gust from the ceiling fan: it clears a long strip ahead of you. Works from the Glazier too.',
++  'cat.fan.unlock.desc': 'Point, and a gust from the ceiling fan lands there and clears a long strip on from it. Works from the Glazier too.',
+   'cat.fan.unlock.flavour': 'The fan was always on. Now it has a purpose.',
+   'cat.fan.length.name': 'Longer Gust',
+   'cat.fan.length.desc': 'Each gust runs further.',
+@@ -1012,8 +1014,8 @@ export const EN = {
+   'hud.pinned': 'Pinned. It is marked on the map.',
+   'hud.reported': 'The crew turned something up. It is marked on the map.',
+   'hint.fork': 'Hold {key} to feel for finds: the fork ticks faster as you get closer.',
+-  'hint.fan': 'Point and press {key}: the ceiling fan sends a gust that clears a long strip ahead of you.',
+-  'hint.fanPad': 'Take the remote, point and press {use}: the ceiling fan sends a gust that clears a long strip ahead of you.',
++  'hint.fan': 'Point at the frosting and press {key}: a gust from the ceiling fan lands there and clears a long strip on from it.',
++  'hint.fanPad': 'Take the remote, point at the frosting and press {use}: a gust from the ceiling fan lands there and clears a long strip on from it.',
+   'hud.openLostFound': '{key} Lost & Found',
+   'hud.openPlaques': '{key} Commendations',
+   'lf.title': 'Lost & Found',
+@@ -1286,10 +1288,11 @@ export const EN = {
+   'hb.flies.l3': 'With flag training, plant the flag ({interact}) and the swarm works around it instead, while you are away too. Pull it up to call them back.',
+   'hb.flies.l4': 'Rule 27. The flies are staff. Do not swat staff.',
+   'hb.fan.title': 'The Fan Remote',
+-  'hb.fan.l1': 'Point and press {gust}, or {use} with the remote in hand or from the Glazier\'s seat: the ceiling fan sends a gust down a long strip ahead of you.',
+-  'hb.fan.l2': 'A gust clears everything it passes and is paid at once. Then the fan needs a few seconds before the next.',
+-  'hb.fan.l3': 'Gusts die at the edge of the frosting and at an uncertified zone, and leave the last sprinkle alone.',
+-  'hb.fan.l4': 'Rule 28. Do not point the remote at customers.',
++  'hb.fan.l1': 'Point at the frosting and press {gust}, or {use} with the remote in hand or from the Glazier\'s seat: a gust lands there and runs on away from you down a long strip.',
++  'hb.fan.l2': 'It lands up to {gustReach} m off. With the remote in hand, or in the seat, its strip shows on the glaze and fills in as the fan comes round.',
++  'hb.fan.l3': 'A gust clears everything it passes and is paid at once. Then the fan needs a few seconds before the next.',
++  'hb.fan.l4': 'Gusts die at the edge of the frosting and at an uncertified zone, and leave the last sprinkle alone.',
++  'hb.fan.l5': 'Rule 28. Do not point the remote at customers.',
+ 
+   'credits.title': 'Credits',
+   'credits.made': 'Made by',
+diff --git a/hold-the-sprinkles/src/content/strings/tr.ts b/hold-the-sprinkles/src/content/strings/tr.ts
+index 6f4e3867..ef676f4b 100644
+--- a/hold-the-sprinkles/src/content/strings/tr.ts
++++ b/hold-the-sprinkles/src/content/strings/tr.ts
+@@ -84,7 +84,9 @@ export const TR: Record<StrKey, string> = {
+   'hud.rideOn': 'Cilacı\'dasın. İnmek için başka bir alet seç.',
+   'hud.foot.fan': '{l} m esinti · {w} m genişlik · her {c} sn',
+   'hud.fanCooling': 'Vantilatör daha toparlanıyor.',
+-  'hud.fanEdge': 'Esintinin başlaması için önünde glazür olmalı.',
++  'hud.fanEdge': 'Orada esintinin ineceği glazür yok.',
++  'hud.fanFar': 'Esinti için fazla uzak. {m} m içinde bir yere nişan al.',
++  'hud.fanAim': 'Kumandayı glazüre doğrult.',
+   'hud.placed.flag': 'Bayrak dikildi. Sürü çevresindeki sırda çalışıyor.',
+   'hud.compass.pass': 'Tezgâh {d}',
+   'hud.compass.waypoint': 'İşaret {d}',
+@@ -475,7 +477,7 @@ export const TR: Record<StrKey, string> = {
+   'cat.ride.speed.desc': 'Cilacı daha hızlı gider.',
+   'cat.ride.speed.flavour': 'Azami hız bir öneridir. Motor bunu kişisel algılar.',
+   'cat.fan.unlock.name': 'Vantilatör Kumandası',
+-  'cat.fan.unlock.desc': "Nişan al, tavan vantilatöründen bir esinti çağır: önündeki uzun şeridi temizler. Cilacı'dan da çalışır.",
++  'cat.fan.unlock.desc': "Nişan al: tavan vantilatöründen bir esinti oraya iner, oradan uzun bir şeridi temizler. Cilacı'dan da çalışır.",
+   'cat.fan.unlock.flavour': 'Vantilatör hep açıktı. Artık bir amacı var.',
+   'cat.fan.length.name': 'Uzun Esinti',
+   'cat.fan.length.desc': 'Her esinti daha uzağa gider.',
+@@ -1009,8 +1011,8 @@ export const TR: Record<StrKey, string> = {
+   'hud.pinned': 'Yeri belli oldu. Haritada işaretli.',
+   'hud.reported': 'Ekip bir şey buldu. Haritada işaretli.',
+   'hint.fork': 'Buluntuları hissetmek için {key} basılı tut: yaklaştıkça çatal daha hızlı tıkırdar.',
+-  'hint.fan': 'Nişan al ve {key} bas: tavan vantilatörü önündeki uzun şeridi temizleyen bir esinti gönderir.',
+-  'hint.fanPad': 'Kumandayı al, nişan al ve {use} bas: tavan vantilatörü önündeki uzun şeridi temizleyen bir esinti gönderir.',
++  'hint.fan': 'Glazüre nişan al ve {key} bas: tavan vantilatöründen bir esinti oraya iner, oradan uzun bir şeridi temizler.',
++  'hint.fanPad': 'Kumandayı al, glazüre nişan al ve {use} bas: tavan vantilatöründen bir esinti oraya iner, oradan uzun bir şeridi temizler.',
+   'hud.openLostFound': '{key} Kayıp Eşya',
+   'hud.openPlaques': '{key} Takdirnameler',
+   'lf.title': 'Kayıp Eşya',
+@@ -1283,10 +1285,11 @@ export const TR: Record<StrKey, string> = {
+   'hb.flies.l3': 'Bayrak eğitimiyle bayrağı dik ({interact}): sürü onun çevresinde çalışır, sen yokken de. Geri çağırmak için bayrağı sök.',
+   'hb.flies.l4': 'Kural 27. Sinekler personeldir. Personele vurulmaz.',
+   'hb.fan.title': 'Vantilatör Kumandası',
+-  'hb.fan.l1': 'Nişan al ve {gust} tuşuna bas; ya da kumanda elindeyken veya Cilacı\'nın koltuğundan {use}: tavan vantilatörü önündeki uzun şeride bir esinti yollar.',
+-  'hb.fan.l2': 'Esinti geçtiği her şeyi temizler, parası hemen ödenir. Sonra vantilatörün bir sonrakine kadar birkaç saniyesi gerekir.',
+-  'hb.fan.l3': 'Esinti sırın kenarında ve sertifikasız bir bölgede söner; son serpintiye dokunmaz.',
+-  'hb.fan.l4': 'Kural 28. Kumanda müşterilere doğrultulmaz.',
++  'hb.fan.l1': 'Glazüre nişan al ve {gust} tuşuna bas; ya da kumanda elindeyken veya Cilacı\'nın koltuğundan {use}: esinti oraya iner ve senden uzağa, uzun bir şerit boyunca ilerler.',
++  'hb.fan.l2': 'En çok {gustReach} m öteye iner. Kumanda elindeyken ya da koltuktayken şeridi glazürde görünür, vantilatör toparlandıkça dolar.',
++  'hb.fan.l3': 'Esinti geçtiği her şeyi temizler, parası hemen ödenir. Sonra vantilatörün bir sonrakine kadar birkaç saniyesi gerekir.',
++  'hb.fan.l4': 'Esinti sırın kenarında ve sertifikasız bir bölgede söner; son serpintiye dokunmaz.',
++  'hb.fan.l5': 'Kural 28. Kumanda müşterilere doğrultulmaz.',
+ 
+   'credits.title': 'Emeği geçenler',
+   'credits.made': 'Yapan',
+diff --git a/hold-the-sprinkles/src/content/tools.ts b/hold-the-sprinkles/src/content/tools.ts
+index 8532b6eb..38969b33 100644
+--- a/hold-the-sprinkles/src/content/tools.ts
++++ b/hold-the-sprinkles/src/content/tools.ts
+@@ -66,9 +66,25 @@ export const TOOL_TUNING = {
+   /** Within this distance of an inlet the Glazier unloads itself. */
+   rideUnloadRange: 9,
+   rideUnloadRate: 4000,
+-  /** Fan: seconds for a gust to travel its length. The swath starts this far ahead. */
++  /**
++   * Fan: a gust touches down where the reticle meets the glaze, no further
++   * than this from the player's feet along the surface, and runs on away from
++   * the player (fan.ts): far enough to start it clear of the strip the Glazier
++   * and its swarm are clearing (about 8 m to each side) with room to spare,
++   * near enough that the point is plainly on the glaze (at 20 m it is 5
++   * degrees under the eye; across the outside of the tube the glaze drops
++   * under the eye's horizon at about 14 m anyway).
++   */
++  gustReach: 20,
++  /** ... and its front runs the swath's length in this many seconds. */
+   gustTravel: 1.4,
+-  gustStart: 3,
++  /**
++   * The fan's aim from the Glazier's seat starts this high over the glaze at
++   * the driver (the point the third-person camera orbits, render/renderer.ts),
++   * so that the reticle, the footprint and the gust agree; on foot it starts at
++   * the eye.
++   */
++  seatEye: 1.45,
+   /** Share of a gust's swath that lands on sprinkled frosting in the late game, for judging the fan's levels (econ.ts; measured in docs/BALANCE.md). */
+   gustFresh: 0.7,
+   /** Walking: acceleration and hop. */
+diff --git a/hold-the-sprinkles/src/render/donut.ts b/hold-the-sprinkles/src/render/donut.ts
+index b5e2f159..e333adbf 100644
+--- a/hold-the-sprinkles/src/render/donut.ts
++++ b/hold-the-sprinkles/src/render/donut.ts
+@@ -19,7 +19,7 @@ import { ZONES } from '../content/zones.ts';
+ import { TAU } from '../sim/dmath.ts';
+ import { DENSITY, DV, GU, GV, R_MAJOR, R_TUBE } from '../sim/geom.ts';
+ import { linearRgb } from './build.ts';
+-import { HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
++import { GUST, HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
+ import { candyFarColour, paintedShape } from './shapes.ts';
+ 
+ /** Soft shadows on the glaze: the Pass props first, then the nearest placed things. */
+@@ -93,6 +93,7 @@ ${HEADER}
+ ${TORUS}
+ ${HASH}
+ ${LIGHTING}
++${GUST}
+ in vec2 vCell;
+ in vec3 vWorld;
+ out vec4 fragColor;
+@@ -118,6 +119,7 @@ uniform vec4 uStrip;           // scraper blade footprint: centre cell x, cell y
+ uniform vec4 uStripDir;        // its heading (cos, sin in metres along u, v), strength, 1 while loaded
+ uniform vec4 uCone;            // the vac's cone: apex cell x, cell y, reach in metres, strength
+ uniform vec4 uConeDir;         // its heading (cos, sin in metres along u, v), half-angle in radians, inflow speed (0 when still)
++uniform vec4 uGustReach;       // the fan's reach, round the feet: cell x, cell y, radius in metres, strength
+ uniform vec4 uGuide;           // edge of the previous lane: a point on it (cell x, y) and its heading (cos, sin)
+ uniform vec4 uGuideS;          // strength, unused, and the player (cell x, cell y) it fades around
+ uniform vec4 uBlob[${BLOB_SLOTS}];        // soft shadows under props: cell x, cell y, radius in metres, strength
+@@ -527,6 +529,42 @@ void main() {
+     col = mix(col, vec3(1.0), uCone.w * max(edge * 0.7, wash + flow));
+   }
+ 
++  // The Fan Remote's swath on the glaze. Before a gust: where it would land, outlined, washed in from
++  // where it touches down as far as the fan has come round, with chevrons the way it will run. While
++  // one blows: where it is landing, its front, and the ground still ahead of the front.
++  if (uGustDir.z > 0.0) {
++    vec2 ab = gustFrame(cc);
++    float a = ab.x;
++    float b = ab.y;
++    float L = uGust.w;
++    vec2 q = vec2(abs(a - 0.5 * L) - 0.5 * L, abs(b) - uGust.z);
++    float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
++    float fw = max(length(ex) + length(ey), 0.002) * 0.6;
++    float edge = 1.0 - smoothstep(fw * 0.7, fw * 1.6, abs(sd));
++    float inside = 1.0 - smoothstep(-fw, 0.0, sd);
++    float front = uGustK.x;
++    float ahead = front < 0.0 ? 1.0 : smoothstep(front - fw, front + fw, a);
++    float washTo = uGustDir.w * L;
++    float wash = inside * ahead * 0.16 * (1.0 - smoothstep(washTo - fw, washTo + fw, a));
++    // chevrons every 3 m pointing on, drawn only where a pixel is narrow enough to show them
++    float cd = abs(fract((a + 0.6 * abs(b)) / 3.0) - 0.5) * 3.0 * 0.857;
++    float chev = inside * ahead * (1.0 - smoothstep(0.12, 0.12 + fw * 1.5, cd)) * 0.22 * (1.0 - smoothstep(0.25, 0.6, fw));
++    float band = front < 0.0 ? 0.0 : inside * (1.0 - smoothstep(0.4, 1.4, abs(a - front))) * 0.55;
++    col = mix(col, vec3(1.0), uGustDir.z * max(max(edge * 0.8, wash + chev), band));
++  }
++
++  // The fan's reach round the feet, dashed, when the remote points beyond it (or at no glaze at all).
++  if (uGustReach.w > 0.0) {
++    vec2 rd = surfDelta(cc, uGustReach.xy);
++    float rl = max(length(rd), 1e-5);
++    vec2 rn = rd / rl;
++    float fw = max(abs(dot(rn, ex)) + abs(dot(rn, ey)), 0.002);
++    float line = 1.0 - smoothstep(fw * 1.2, fw * 2.4, abs(rl - uGustReach.z));
++    float k = fract(atan(rd.y, rd.x) * uGustReach.z / 1.6);
++    float dash = smoothstep(0.0, 0.08, k) * (1.0 - smoothstep(0.55, 0.63, k));
++    col = mix(col, vec3(1.0), uGustReach.w * line * dash);
++  }
++
+   // A faint dashed guide along the edge of the previous lane, fading away from the player.
+   if (uGuideS.x > 0.0) {
+     vec2 d = surfDelta(cc, uGuide.xy);
+@@ -589,6 +627,7 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures,
+     uGuideS: { value: new Vector4(0, 0, 0, 0) },
+     uCone: { value: new Vector4(0, 0, 1, 0) },
+     uConeDir: { value: new Vector4(1, 0, 0.3, 0) },
++    uGustReach: { value: new Vector4(0, 0, 20, 0) },
+     uBlob: { value: blobs },
+     uBlobCount: { value: 0 },
+     uSpill: { value: [0, 1, 2, 3].map(() => new Vector4(0, 0, 1, 1)) },
+diff --git a/hold-the-sprinkles/src/render/field.ts b/hold-the-sprinkles/src/render/field.ts
+index bcbad0b7..e1a5a901 100644
+--- a/hold-the-sprinkles/src/render/field.ts
++++ b/hold-the-sprinkles/src/render/field.ts
+@@ -38,7 +38,7 @@ import type { Sim } from '../sim/state.ts';
+ import { candySlot, isCandyCell, type World } from '../sim/worldgen.ts';
+ import { linearRgb } from './build.ts';
+ import { MESH_U, MESH_V } from './donut.ts';
+-import { HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
++import { GUST, HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
+ import { CANDY_GRANULES, LOD_COUNT, buildCandyGeometry, buildSprinkleGeometry, isThinShape } from './shapes.ts';
+ import type { WorldTextures } from './worldtex.ts';
+ 
+@@ -107,6 +107,7 @@ ${HEADER}
+ ${TORUS}
+ ${HASH}
+ ${PLACE}
++${GUST}
+ in vec3 position;
+ in vec3 normal;
+ in uint aSlot;
+@@ -124,12 +125,28 @@ out vec3 vCol;
+ out vec3 vLocal;
+ out float vPattern;
+ out float vGlow;
++out float vGust;
+ #ifdef CANDY
+ out float vSeed;
+ #endif
+ void main() {
+   Placed pl = placeSlot(aSlot);
+   uint cell = aSlot >> 4u;
++  // In the Fan Remote's swath (and still ahead of a gust's front), as the glaze under it is drawn
++  // (donut.ts): the pieces along its rim and on its chevrons lit up, the rest paled where it is washed in.
++  vGust = 0.0;
++  if (uGustDir.z > 0.0) {
++    vec2 sp = slotPos(aSlot & 15u, pl.h);
++    vec2 ab = gustFrame(vec2(float(cell & 4095u) + sp.x, float(cell >> 12u) + sp.y));
++    float L = uGust.w;
++    if (ab.x >= 0.0 && ab.x <= L && abs(ab.y) <= uGust.z && ab.x >= uGustK.x) {
++      float rim = min(min(ab.x, L - ab.x), uGust.z - abs(ab.y));
++      float chev = abs(fract((ab.x + 0.6 * abs(ab.y)) / 3.0) - 0.5) * 2.57;
++      float washed = ab.x <= uGustDir.w * L ? 1.0 : 0.4;
++      float k = rim < 0.4 ? 1.0 : chev < 0.25 ? 0.75 * washed : 0.45 * washed;
++      vGust = min(1.0, uGustDir.z * 1.5) * k;
++    }
++  }
+   uint flags = uint(texelFetch(uTileData, ivec2(int(cell & 4095u) >> 3, int(cell >> 12u) >> 3), 0).g * 255.0 + 0.5);
+   vGlow = (flags & 4u) != 0u ? 1.0 : 0.0;
+   float size = uScale * (0.9 + 0.2 * float(pl.h2 & 255u) / 255.0);
+@@ -192,6 +209,7 @@ in vec3 vCol;
+ in vec3 vLocal;
+ in float vPattern;
+ in float vGlow;
++in float vGust;
+ out vec4 fragColor;
+ uniform float uGloss;
+ uniform vec3 uStraggler;     // the straggler glow on the pieces (x; y and z are the glaze's, donut.ts)
+@@ -237,6 +255,8 @@ void main() {
+   col *= shadeAt(vWorld);
+   // a straggler lit from within: not shaded, as it gives light, and a little warmer
+   col = mix(col, albedo * 1.1 + uStragglerCol * 0.3, vGlow * uStraggler.x);
++  // in the Fan Remote's swath: lit toward white, as the glaze under it is (donut.ts)
++  col = mix(col, vec3(1.0), vGust * 0.85);
+   col = applyFog(col, length(uCamPos - vWorld));
+   col = mix(col, uFlat.rgb, uFlat.a);
+   fragColor = finalize(col);
+diff --git a/hold-the-sprinkles/src/render/fx.ts b/hold-the-sprinkles/src/render/fx.ts
+index e55ece8b..6a311cbf 100644
+--- a/hold-the-sprinkles/src/render/fx.ts
++++ b/hold-the-sprinkles/src/render/fx.ts
+@@ -106,6 +106,7 @@ out vec3 vCol;
+ out vec3 vLocal;
+ out float vPattern;
+ out float vGlow;          // the field's straggler glow (field.ts): a piece in flight has left its tile
++out float vGust;          // the field's Fan Remote swath (field.ts): likewise
+ #ifdef CANDY
+ out float vSeed;
+ #endif
+@@ -115,6 +116,7 @@ vec3 rotZ(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(c * p.x -
+ 
+ void main() {
+   vGlow = 0.0;
++  vGust = 0.0;
+   float t = (uFxTime - aAnim.x) / aAnim.y;
+   if (t < 0.0 || t >= 1.0) {
+     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+diff --git a/hold-the-sprinkles/src/render/glsl.ts b/hold-the-sprinkles/src/render/glsl.ts
+index 33f3c982..d4514297 100644
+--- a/hold-the-sprinkles/src/render/glsl.ts
++++ b/hold-the-sprinkles/src/render/glsl.ts
+@@ -98,6 +98,26 @@ vec3 vnoiseD(vec2 p) {
+ }
+ `;
+ 
++/**
++ * The Fan Remote's swath (renderer.ts, gustFootprint), drawn on the glaze
++ * (donut.ts) and on the pieces lying in it (field.ts). Needs TORUS.
++ */
++export const GUST = /* glsl */ `
++uniform vec4 uGust;      // where it touches down (cell x, cell y), half width, length (metres)
++uniform vec4 uGustDir;   // its heading (cos, sin in metres along u, v), strength (0: not drawn), share of its length washed in
++uniform vec4 uGustK;     // the front of a gust on its way, metres from where it touched down (-1: none on its way)
++
++// Metres along the swath from where it touches down, and across it, for a point in cell coordinates.
++vec2 gustFrame(vec2 cc) {
++  float du = cc.x - uGust.x;
++  du -= GU * round(du / GU);
++  float vm = -V_MAX + 0.5 * (cc.y + uGust.y) * DV;
++  vec2 d = vec2(du * (R_MAJOR + R_TUBE * sin(vm)) * DU, (cc.y - uGust.y) * CELL_H);
++  vec2 f = uGustDir.xy;
++  return vec2(dot(d, f), f.x * d.y - f.y * d.x);
++}
++`;
++
+ /**
+  * Lighting, environment, fog and the output transform. The light rig is the
+  * diner: a warm key from the pendant lamps, a cool fill from the window, and a
+diff --git a/hold-the-sprinkles/src/render/renderer.ts b/hold-the-sprinkles/src/render/renderer.ts
+index b8832fbc..07c38df0 100644
+--- a/hold-the-sprinkles/src/render/renderer.ts
++++ b/hold-the-sprinkles/src/render/renderer.ts
+@@ -7,6 +7,8 @@ import { DAYLIGHT } from '../content/daylight.ts';
+ import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_VAC } from '../content/tools.ts';
+ import { ZONES } from '../content/zones.ts';
+ import type { Settings } from '../platform/settings.ts';
++import { wrapPi } from '../sim/dmath.ts';
++import type { GustPlan } from '../sim/fan.ts';
+ import { DU, DV, GU, GU_MASK, GU_SHIFT, R_TUBE, TOTAL_SPRINKLES, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint, tileOfCell, uvOfPoint } from '../sim/geom.ts';
+ import type { PlaceKind } from '../sim/place.ts';
+ import { starsFree } from '../sim/stars.ts';
+@@ -95,6 +97,8 @@ export interface View {
+   ending: number;
+   /** The last ticket hangs on the rail at the Pass. */
+   lastTicket: boolean;
++  /** The Fan Remote, aimed (in hand, or from the Glazier's seat): where a gust would land now (sim/fan.ts planGust); null when it is not aimed. */
++  fan: GustPlan | null;
+ }
+ 
+ /** Third person: the camera orbits a point this high over the seat, keeps this elevation range and stays this far off the glaze. */
+@@ -206,6 +210,15 @@ const GUST_PIECES_RATE = 1100;
+ const GUST_PIECES_PER_FRAME = 48;
+ const GUST_FX_RANGE = 70;
+ const GUST_SPREAD = 0.35;
++/**
++ * The Fan Remote's swath on the glaze: how strong it is drawn while the fan
++ * comes round and once it is ready, and while a gust lands; the fan's reach
++ * round the feet when the remote points beyond it.
++ */
++const GUST_FOOT_COOLING = 0.35;
++const GUST_FOOT_READY = 0.55;
++const GUST_FOOT_LANDING = 0.6;
++const GUST_REACH_RING = 0.4;
+ /**
+  * The ceiling fan: its lazy turn and the most a gust adds (radians a second),
+  * how fast that dies away (per second), and the speeds between which its blades
+@@ -328,6 +341,15 @@ export class GameRenderer {
+   /** The ceiling fan: how much of a gust's spin is left (0..1), and the heading of the last gust (for pieces it took as it ended). */
+   private fanBoost = 0;
+   private gustYaw = 0;
++  /** The gust on its way: where it touched down, its heading and how far it gets (a bounce starts it again from the edge). */
++  private readonly gustLeg = { u: 0, v: 0, yaw: 0, run: 0 };
++  /**
++   * For tests: the Fan Remote's swath as drawn this frame (0 none, 1 where a
++   * gust would land, 2 a gust landing), where it touches down, its heading and
++   * length (metres), how far it is washed in (0..1), and whether the reach
++   * ring is drawn instead (1).
++   */
++  readonly gustFoot = { shown: 0, u: 0, v: 0, yaw: 0, len: 0, fill: 0, reach: 0 };
+   /** Wind streaks owed to the next frame (they are emitted at a rate, not per frame). */
+   private windOwed = 0;
+   /** Blown pieces owed to the display (they are thrown by display time, up to a frame's cap). */
+@@ -350,6 +372,10 @@ export class GameRenderer {
+     this.shared.uTileData = { value: this.tex.tileData };
+     this.shared.uStraggler = { value: new Vector3(0, 0, 0) };
+     this.shared.uStragglerCol = { value: new Vector3(...linearRgb(STRAGGLER_GLOW)) };
++    // the Fan Remote's swath, on the glaze and on the pieces lying in it (glsl.ts, GUST)
++    this.shared.uGust = { value: new Vector4(0, 0, 3, 30) };
++    this.shared.uGustDir = { value: new Vector4(1, 0, 0, 0) };
++    this.shared.uGustK = { value: new Vector4(-1, 0, 0, 0) };
+     this.assets = makeToppingAssets(this.shared, false);
+     const donut = makeDonut(this.shared, this.tex, false);
+     this.donut = donut.uniforms;
+@@ -601,8 +627,10 @@ export class GameRenderer {
+       this.hand.click();
+       this.fanBoost = 1;
+       this.gustYaw = ev.yaw;
++      this.setGustLeg(ev.u, ev.v, ev.yaw, ev.run);
+     } else if (ev.t === 'gustBounce') {
+       this.gustYaw = ev.yaw;
++      this.setGustLeg(ev.u, ev.v, ev.yaw, sim.s.gust?.left ?? 0);
+     } else if (ev.t === 'pourStart') {
+       this.pourSeen = 0;
+     } else if (ev.t === 'pourEnd') {
+@@ -874,6 +902,66 @@ export class GameRenderer {
+     if (blown < most) this.piecesOwed = 0;
+   }
+ 
++  private setGustLeg(u: number, v: number, yaw: number, run: number): void {
++    const leg = this.gustLeg;
++    leg.u = u;
++    leg.v = v;
++    leg.yaw = yaw;
++    leg.run = run;
++  }
++
++  /**
++   * The Fan Remote's swath on the glaze. While a gust blows: where it lands,
++   * its front, and the ground still ahead of it. Before one, while the remote
++   * is aimed (view.fan): where it would land, washed in from where it touches
++   * down as far as the fan has come round, stronger once it is ready; a point
++   * beyond the reach (or no glaze at all) shows the reach round the feet
++   * instead. Nothing on it flashes or moves but the gust's own front.
++   */
++  private gustFootprint(sim: Sim, view: View): void {
++    const gust = this.shared.uGust.value as Vector4;
++    const dir = this.shared.uGustDir.value as Vector4;
++    const front = this.shared.uGustK.value as Vector4;
++    const reach = this.donut.uGustReach.value as Vector4;
++    const foot = this.gustFoot;
++    const g = sim.s.gust;
++    const plan = view.fan;
++    dir.z = 0;
++    reach.w = 0;
++    foot.shown = 0;
++    foot.reach = 0;
++    if (g !== null) {
++      const leg = this.gustLeg;
++      const c = Math.cos(leg.yaw);
++      const sn = Math.sin(leg.yaw);
++      // how far the front has come from where this leg started, metres
++      const along = wrapPi(g.u - leg.u) * ringAt(0.5 * (g.v + leg.v)) * c + (g.v - leg.v) * R_TUBE * sn;
++      gust.set(cellX(leg.u), cellY(leg.v), g.wid / 2, leg.run);
++      dir.set(c, sn, GUST_FOOT_LANDING, 1);
++      front.x = Math.max(0, along);
++      this.setFoot(2, leg.u, leg.v, leg.yaw, leg.run, 1);
++    } else if (plan !== null && plan.why === '') {
++      const fill = sim.d.fanCooldown > 0 ? Math.min(1, Math.max(0, 1 - sim.s.fanCd / sim.d.fanCooldown)) : 1;
++      gust.set(cellX(plan.tu), cellY(plan.tv), sim.d.gustWidth / 2, plan.len);
++      dir.set(Math.cos(plan.yaw), Math.sin(plan.yaw), fill >= 1 ? GUST_FOOT_READY : GUST_FOOT_COOLING, fill);
++      front.x = -1;
++      this.setFoot(1, plan.tu, plan.tv, plan.yaw, plan.len, fill);
++    } else if (plan !== null && (plan.why === 'far' || plan.why === 'aim')) {
++      reach.set(cellX(view.u), cellY(view.v), TOOL_TUNING.gustReach, GUST_REACH_RING);
++      foot.reach = 1;
++    }
++  }
++
++  private setFoot(shown: number, u: number, v: number, yaw: number, len: number, fill: number): void {
++    const foot = this.gustFoot;
++    foot.shown = shown;
++    foot.u = u;
++    foot.v = v;
++    foot.yaw = yaw;
++    foot.len = len;
++    foot.fill = fill;
++  }
++
+   private rnd(): number {
+     this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0;
+     return this.seed / 4294967296;
+@@ -1153,6 +1241,7 @@ export class GameRenderer {
+     } else {
+       cone.w = 0;
+     }
++    this.gustFootprint(sim, view);
+     if (riding) {
+       this.glazier.update({
+         u: view.u,
+diff --git a/hold-the-sprinkles/src/sim/fan.ts b/hold-the-sprinkles/src/sim/fan.ts
+index cd0beee6..f8034fc7 100644
+--- a/hold-the-sprinkles/src/sim/fan.ts
++++ b/hold-the-sprinkles/src/sim/fan.ts
+@@ -1,19 +1,29 @@
+ // The Fan Remote (docs/SPEC.md, "Tools"): point, and the diner's ceiling fan
+-// sends a gust that scours a long swath. A cooldown, not a resource.
++// sends a gust that scours a long swath from there. A cooldown, not a
++// resource.
+ //
+-// A gust is called along the aim's heading, on foot or from the Glazier's
+-// seat: with the remote in hand the use button calls it, from the seat the use
+-// button calls it too (the hands are on the wheel and have nothing else to
+-// do), and the gust key calls it whatever is in hand. Its swath starts
+-// gustStart metres ahead of the player and is gustWidth wide; its front runs
+-// gustLength metres in gustTravel seconds and takes everything it passes,
+-// paid at once at the tool value, like a popping-candy chain: a gust's forty
+-// thousand sprinkles would not fit any pouch, and a fan that stopped at a full
+-// pouch would be a chore. It is the player's own work (SRC_FAN): it uncovers
+-// finds and lights the popping candy it passes. Like everything else it stops
+-// at the border of an uncertified zone and leaves the last sprinkle alone. At
+-// the frosting's edge it dies away, or, with the fanBounce perk, comes back
+-// once. The cooldown starts when the gust is called.
++// Where it lands: the reticle's point on the glaze, no further than gustReach
++// from the player's feet, is where the gust touches down; from there it
++// scours a swath gustLength long and gustWidth wide, straight on away from the
++// player (along the line from the player's feet through the point; for a
++// point at the feet, the way the player faces). Pointed at the glaze just
++// ahead, it runs down the way ahead; pointed off to the side of the Glazier,
++// it runs out across the glaze beside the lanes being driven. Its front runs
++// the swath in gustTravel seconds and takes everything it passes, paid at once
++// at the tool value, like a popping-candy chain: a gust's forty thousand
++// sprinkles would not fit any pouch, and a fan that stopped at a full pouch
++// would be a chore. It is the player's own work (SRC_FAN): it uncovers finds
++// and lights the popping candy it passes. Like everything else it stops at the
++// border of an uncertified zone and leaves the last sprinkle alone. At the
++// frosting's edge it dies away, or, with the fanBounce perk, comes back once.
++// A point beyond reach, off the frosting or in an uncertified zone, or no
++// point at all, is refused with a reason and costs nothing. The cooldown
++// starts when the gust is called.
++//
++// It is called with the gust key whatever is in hand, and with the use button
++// with the remote in hand or from the Glazier's seat (the hands are on the
++// wheel and have nothing else to do); held, the use button calls the next gust
++// the moment the fan is cool, wherever the reticle then points.
+ //
+ // The front moves along a line of constant heading on the unrolled frosting
+ // (the frame the player walks in), a slab of the swath a tick: what the front
+@@ -21,8 +31,8 @@
+ // the local frame at the slab's middle, as the Glazier's deck is.
+ 
+ import { TOOL_FAN, TOOL_RIDE, TOOL_TUNING } from '../content/tools.ts';
+-import { dcos, dsin, wrapPi, wrapTau } from './dmath.ts';
+-import { CELL_H, DU, DV, GU_MASK, GU_SHIFT, GV, ROW_V, R_TUBE, V_MAX, ringAt, slotHash, slotU, slotV, tileAt, tileOfCell } from './geom.ts';
++import { datan2, dcos, dsin, wrapPi, wrapTau } from './dmath.ts';
++import { CELL_H, DU, DV, EYE_HEIGHT, GU_MASK, GU_SHIFT, GV, ROW_V, R_TUBE, V_MAX, castAim, ringAt, slotHash, slotU, slotV, tileAt, tileOfCell } from './geom.ts';
+ import { pay, removeBitsFx } from './removal.ts';
+ import { BTN_GUST, BTN_USE, DT, SRC_FAN, TICK_HZ, type Gust, type InputFrame, type Sim } from './state.ts';
+ 
+@@ -30,6 +40,114 @@ import { BTN_GUST, BTN_USE, DT, SRC_FAN, TICK_HZ, type Gust, type InputFrame, ty
+ const CELL_HALF_DIAG = 0.21;
+ /** Each slab reaches this far back over the last one, so that no sprinkle falls between two slabs. */
+ const OVERLAP = 0.02;
++/** The reticle's ray is followed this many times the reach, so that a point too far away can be told from none at all. */
++const AIM_FAR = 3;
++/** A point closer to the feet than this (metres) has no clear way away from the player: the gust runs the way the player faces. */
++const AT_FEET = 1;
++/** The swath is walked from its point in steps of this many metres to find where the gust will stop (for the footprint). */
++const PLAN_STEP = 0.5;
++
++/**
++ * What a gust called now would do (planGust): why it would be refused ('' when
++ * it would not), the point it touches down at (tu, tv), the way it runs from
++ * there, how far it will run (its length, or less where it will die at the
++ * frosting's edge or an uncertified zone), and its width.
++ */
++export interface GustPlan {
++  why: '' | 'aim' | 'far' | 'edge' | 'cert';
++  tu: number;
++  tv: number;
++  yaw: number;
++  len: number;
++  wid: number;
++}
++
++export function newGustPlan(): GustPlan {
++  return { why: 'aim', tu: 0, tv: 0, yaw: 0, len: 0, wid: 0 };
++}
++
++const _plan = newGustPlan();
++const _hit = new Float64Array(2);
++
++/** Height over the glaze the fan is aimed from: the seat's on the Glazier, else the eye's. */
++export function fanEye(sim: Sim): number {
++  const p = sim.s.p;
++  return p.tool === TOOL_RIDE ? TOOL_TUNING.seatEye : EYE_HEIGHT + p.hop;
++}
++
++/** The way the player faces: the Glazier's heading from its seat, else the way the player looks and walks. */
++export function gustHeading(sim: Sim): number {
++  const p = sim.s.p;
++  return wrapPi(p.tool === TOOL_RIDE ? p.rideYaw : p.yaw);
++}
++
++function gustGround(sim: Sim, u: number, v: number): boolean {
++  return v > -V_MAX && v < V_MAX && sim.s.zoneCert[sim.world.tileZone[tileAt(u, v)]] === 1;
++}
++
++/**
++ * Where a gust called along this aim would land, written into `out`; false,
++ * with the reason in out.why, when it could not be called there: the ray meets
++ * no glaze ('aim'), or planGustAt refuses the point it meets. It changes
++ * nothing: the footprint on the glaze reads it too.
++ */
++export function planGust(sim: Sim, aimYaw: number, aimPitch: number, out: GustPlan): boolean {
++  const p = sim.s.p;
++  out.wid = sim.d.gustWidth;
++  out.len = 0;
++  out.why = 'aim';
++  if (castAim(p.u, p.v, fanEye(sim), aimYaw, aimPitch, AIM_FAR * TOOL_TUNING.gustReach, _hit) < 0) return false;
++  return planGustAt(sim, _hit[0], _hit[1], out);
++}
++
++/**
++ * The swath of a gust touching down at (tu, tv), written into `out`; false,
++ * with the reason in out.why, when the point is beyond gustReach of the
++ * player's feet ('far'), off the frosting ('edge') or in an uncertified zone
++ * ('cert'). It runs from the point straight on away from the player, to its
++ * length or to where it will die first (the frosting's edge or a border).
++ */
++export function planGustAt(sim: Sim, tu: number, tv: number, out: GustPlan): boolean {
++  const p = sim.s.p;
++  out.wid = sim.d.gustWidth;
++  out.len = 0;
++  out.tu = tu;
++  out.tv = tv;
++  // the way away from the player through the point, on the unrolled frosting
++  const dx = wrapPi(tu - p.u) * ringAt(0.5 * (p.v + tv));
++  const dy = (tv - p.v) * R_TUBE;
++  const dist = Math.sqrt(dx * dx + dy * dy);
++  out.yaw = dist < AT_FEET ? gustHeading(sim) : datan2(dy, dx);
++  if (dist > TOOL_TUNING.gustReach) {
++    out.why = 'far';
++    return false;
++  }
++  if (tv <= -V_MAX || tv >= V_MAX) {
++    out.why = 'edge';
++    return false;
++  }
++  if (!gustGround(sim, tu, tv)) {
++    out.why = 'cert';
++    return false;
++  }
++  // on from the point, to where the front will die (for the footprint: the gust itself finds out as it goes)
++  const L = sim.d.gustLength;
++  const cy = dcos(out.yaw);
++  const sy = dsin(out.yaw);
++  let u = tu;
++  let v = tv;
++  while (out.len < L) {
++    const st = Math.min(PLAN_STEP, L - out.len);
++    const nu = wrapTau(u + (st * cy) / ringAt(v));
++    const nv = v + (st * sy) / R_TUBE;
++    if (!gustGround(sim, nu, nv)) break;
++    u = nu;
++    v = nv;
++    out.len += st;
++  }
++  out.why = '';
++  return true;
++}
+ 
+ /** Can a gust be called now (the remote owned, no gust on its way, the cooldown over)? */
+ export function fanReady(sim: Sim): boolean {
+@@ -48,7 +166,7 @@ export function gustAsked(sim: Sim, inp: InputFrame): boolean {
+   return (inp.buttons & BTN_USE) !== 0 && (p.tool === TOOL_FAN || p.tool === TOOL_RIDE);
+ }
+ 
+-function blocked(sim: Sim, why: 'cert' | 'edge' | 'cooldown' | 'last'): void {
++function blocked(sim: Sim, why: 'cert' | 'edge' | 'cooldown' | 'last' | 'far' | 'aim'): void {
+   if (sim.blockCd <= 0) {
+     sim.ev.push({ t: 'blocked', why });
+     sim.blockCd = 0.6;
+@@ -56,11 +174,11 @@ function blocked(sim: Sim, why: 'cert' | 'edge' | 'cooldown' | 'last'): void {
+ }
+ 
+ /**
+- * Call a gust along the player's aim. Refused, with a 'blocked' event, while
+- * the fan cools down or when the swath would start off the frosting or on
+- * uncertified ground (nothing is spent then). Once the last sprinkle is the
+- * only one left everything else has stopped (endgame.ts): a press then says
+- * that only the tweezers take it.
++ * Call a gust at the reticle's point (planGust). Refused, with a 'blocked'
++ * event, while the fan cools down or when there is nowhere for it to land
++ * (nothing is spent then). Once the last sprinkle is the only one left
++ * everything else has stopped (endgame.ts): a press then says that only the
++ * tweezers take it.
+  */
+ export function callGust(sim: Sim, pressed: boolean): boolean {
+   const s = sim.s;
+@@ -75,22 +193,16 @@ export function callGust(sim: Sim, pressed: boolean): boolean {
+     return false;
+   }
+   const p = s.p;
+-  const yaw = p.aimYaw;
+-  const start = TOOL_TUNING.gustStart;
+-  const u = wrapTau(p.u + (start * dcos(yaw)) / ringAt(p.v));
+-  const v = p.v + (start * dsin(yaw)) / R_TUBE;
+-  if (v <= -V_MAX || v >= V_MAX) {
+-    if (pressed) blocked(sim, 'edge');
+-    return false;
+-  }
+-  if (s.zoneCert[sim.world.tileZone[tileAt(u, v)]] !== 1) {
+-    if (pressed) blocked(sim, 'cert');
++  const plan = _plan;
++  if (!planGust(sim, p.aimYaw, p.aimPitch, plan)) {
++    if (pressed && plan.why !== '') blocked(sim, plan.why);
+     return false;
+   }
+   const g: Gust = {
+-    u,
+-    v,
+-    yaw,
++    u: plan.tu,
++    v: plan.tv,
++    yaw: plan.yaw,
++    // its whole length: it finds the edge or a border on the way
+     left: d.gustLength,
+     wid: d.gustWidth,
+     step: d.gustLength / (TOOL_TUNING.gustTravel * TICK_HZ),
+@@ -101,7 +213,7 @@ export function callGust(sim: Sim, pressed: boolean): boolean {
+   s.gust = g;
+   s.fanCd = d.fanCooldown;
+   s.gusts++;
+-  sim.ev.push({ t: 'gust', u, v, yaw, len: g.left, wid: g.wid });
++  sim.ev.push({ t: 'gust', u: g.u, v: g.v, yaw: g.yaw, len: g.left, wid: g.wid, run: plan.len });
+   return true;
+ }
+ 
+diff --git a/hold-the-sprinkles/src/sim/index.ts b/hold-the-sprinkles/src/sim/index.ts
+index 7888dae8..f009c456 100644
+--- a/hold-the-sprinkles/src/sim/index.ts
++++ b/hold-the-sprinkles/src/sim/index.ts
+@@ -28,7 +28,7 @@ export { RAIL_MAX, SWAP_TICKS, chainPossible, counterIn, deckDone, nextInDeck, n
+ export { TICKET_VARIANT, zoneColours } from './colours.ts';
+ export { DRIP_FALL_TICKS, MOMENT_FLY, MOMENT_MUG, MOMENT_RUSH, momentLeftMax, rushMult, updateMoments } from './moments.ts';
+ export { updateCrew, crewWork, crewHasWork, colonyIdle, postIdle, tilesInRange, CREW_EVERY, BLOCKS, BLOCKS_U, BLOCKS_V, BLOCK_CELLS, blockOfTile, blockCenterU, blockCenterV, botCellOf, blockWorkable, botDuty, botRate, botTripSecs, nextBlock, nearestInletDist, assignBot, syncBots, colonySpot, playerBlock, botFollows, COLONY_MOVE_EVERY, flagIdle, retargeting } from './crew.ts';
+-export { callGust, fanReady, gustAsked, updateFan } from './fan.ts';
++export { callGust, fanEye, fanReady, gustAsked, gustHeading, newGustPlan, planGust, planGustAt, updateFan, type GustPlan } from './fan.ts';
+ export { flagRate, flagShare, followShare, hasSwarm, swarmFollow, swarmParked } from './swarm.ts';
+ export { amendReview, atBell, endgameStopped, ended, lastCallAt, lastCallOn, lastSprinkleAt, ringBell, rideHome, updateEndgame } from './endgame.ts';
+ export { playWindow, recent, fillCounters, type Window } from './history.ts';
+diff --git a/hold-the-sprinkles/src/sim/state.ts b/hold-the-sprinkles/src/sim/state.ts
+index 28dbf2ea..7facf445 100644
+--- a/hold-the-sprinkles/src/sim/state.ts
++++ b/hold-the-sprinkles/src/sim/state.ts
+@@ -511,10 +511,10 @@ export type SimEvent =
+   | { t: 'pouchFull' }
+   /**
+    * A use came to nothing, and why: the pouch or the hopper full, an uncertified zone, a gust refused
+-   * (cooling down, no frosting ahead), or ('last') another tool on the last sprinkle, which only the
+-   * tweezers take (sent once per use).
++   * (cooling down; pointed off the frosting, beyond its reach, or at no glaze at all), or ('last')
++   * another tool on the last sprinkle, which only the tweezers take (sent once per use).
+    */
+-  | { t: 'blocked'; why: 'full' | 'cert' | 'last' | 'hopper' | 'edge' | 'cooldown' }
++  | { t: 'blocked'; why: 'full' | 'cert' | 'last' | 'hopper' | 'edge' | 'cooldown' | 'far' | 'aim' }
+   | { t: 'pourStart'; inlet: number }
+   | { t: 'pourEnd'; inlet: number; n: number; mc: number }
+   | { t: 'hopperFull' }
+@@ -529,8 +529,12 @@ export type SimEvent =
+   | { t: 'place'; kind: 'inlet' | 'colony' | 'post' | 'flag'; index: number }
+   | { t: 'pickup'; kind: 'inlet' | 'colony' | 'post' | 'flag' }
+   | { t: 'move'; kind: 'inlet' | 'colony' | 'post' | 'flag'; index: number }
+-  /** A gust was called: its swath starts at (u, v) and runs `len` metres along `yaw`, `wid` wide. */
+-  | { t: 'gust'; u: number; v: number; yaw: number; len: number; wid: number }
++  /**
++   * A gust was called: it touches down at (u, v), the point aimed at, and its swath runs `len` metres
++   * along `yaw`, `wid` wide; `run` is how far it will get before the frosting's edge or an uncertified
++   * zone stops it (`len` when nothing does; with the fanBounce perk it comes back from the edge).
++   */
++  | { t: 'gust'; u: number; v: number; yaw: number; len: number; wid: number; run: number }
+   /** The gust reached the frosting's edge and came back (the fanBounce perk), from (u, v) along `yaw`. */
+   | { t: 'gustBounce'; u: number; v: number; yaw: number }
+   /** The gust died away: it ran its length, reached the edge, or met an uncertified zone. */
+diff --git a/hold-the-sprinkles/src/testhooks/index.ts b/hold-the-sprinkles/src/testhooks/index.ts
+index a97c3ad4..b00147a9 100644
+--- a/hold-the-sprinkles/src/testhooks/index.ts
++++ b/hold-the-sprinkles/src/testhooks/index.ts
+@@ -8,10 +8,11 @@ import { candySlot, generateWorld, isCandyCell } from '../sim/worldgen.ts';
+ import { pieceInPlace } from '../sim/fuse.ts';
+ import { DU, DV, EYE_HEIGHT, GU, GU_MASK, GU_SHIFT, GV, R_MAJOR, R_TUBE, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, V_MAX, aimAngles, cellAt, slotHash, slotU, slotV, surfDist, tileCenterU, tileCenterV, tileOfCell } from '../sim/geom.ts';
+ import { findPluckTargets } from '../sim/tools.ts';
++import { fanEye, newGustPlan, planGust } from '../sim/fan.ts';
+ import { DENSITY_LUT } from '../render/worldtex.ts';
+ import { inletInReach } from '../sim/inlets.ts';
+ import { hashState } from '../sim/digest.ts';
+-import { ACH_KEPT, FIND_BURIED, MARK_NONE, MARK_PINNED, SRC_ANTS, SRC_TWEEZERS, TICKET_DONE, neutralInput, type InputFrame, type RailTicket, type SimEvent } from '../sim/state.ts';
++import { ACH_KEPT, FIND_BURIED, MARK_NONE, MARK_PINNED, SRC_ANTS, SRC_TWEEZERS, TICKET_DONE, neutralInput, type InputFrame, type RailTicket, type Sim, type SimEvent } from '../sim/state.ts';
+ import { COVER } from '../sim/uncover.ts';
+ import { findU, findV } from '../sim/finds.ts';
+ import { removeBits, tileOriginCell } from '../sim/removal.ts';
+@@ -359,6 +360,13 @@ export interface ShiftHooks {
+   title: TitleScreen;
+ }
+ 
++/** Where a gust would land if called now, with the aim of the last tick (sim/fan.ts planGust). */
++function fanPlan(sim: Sim): { why: string; u: number; v: number; yaw: number; len: number } {
++  const plan = newGustPlan();
++  planGust(sim, sim.s.p.aimYaw, sim.s.p.aimPitch, plan);
++  return { why: plan.why, u: plan.tu, v: plan.tv, yaw: plan.yaw, len: plan.len };
++}
++
+ export function installTestHooks(info: Record<string, unknown>, game?: Game, screens?: ScreenHooks, shifts?: ShiftHooks): void {
+   const g = game;
+   const need = (): Game => {
+@@ -472,8 +480,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
+         findMarks: Array.from(s.findMark),
+         // what the dowsing fork feels this tick
+         fork: { ...gm.sim.fork },
+-        // the Fan Remote: seconds until the fan comes round, gusts called, one on its way; the flies' flag
+-        fan: { cd: s.fanCd, gusts: s.gusts, going: s.gust !== null },
++        // the Fan Remote: seconds until the fan comes round, gusts called, one on its way, and where a gust
++        // would land if called now with the last tick's aim ('' or why it would be refused); the flies' flag
++        fan: { cd: s.fanCd, gusts: s.gusts, going: s.gust !== null, plan: fanPlan(gm.sim) },
+         flag: s.flag ? { u: s.flag.u, v: s.flag.v } : null,
+         // the end: the tick Last Call began, the tick the protected sprinkle was left alone, the tick the bell rang (-1: not yet)
+         lastCall: s.lastCall,
+@@ -934,7 +943,8 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
+       const gm = need();
+       const p = gm.sim.s.p;
+       const out = [0, 0];
+-      aimAngles(p.u, p.v, EYE_HEIGHT + p.hop, u, v, out);
++      // from the eye on foot, from the point the camera orbits on the Glazier's seat (as the fan aims)
++      aimAngles(p.u, p.v, fanEye(gm.sim), u, v, out);
+       gm.parts.controls.setView(out[0], out[1] + lift);
+     },
+     teleport(u, v) {
+@@ -989,6 +999,8 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
+         gusted: r.fx.fired.gusted,
+         winds: r.fx.fired.wind,
+         fanSpin: r.fanSpin,
++        // the Fan Remote's swath as drawn on the glaze this frame (0 none, 1 where a gust would land, 2 one landing)
++        gustFoot: { ...r.gustFoot },
+         // flies drawn in the cloud that follows and in the cloud at the flag
+         swarm: [r.swarm.drawn[0], r.swarm.drawn[1]],
+         // where each cloud is: u, v and metres over the glaze (null while it is not drawn)
+diff --git a/hold-the-sprinkles/src/ui/handbookdata.ts b/hold-the-sprinkles/src/ui/handbookdata.ts
+index b3a53318..f93bc3c5 100644
+--- a/hold-the-sprinkles/src/ui/handbookdata.ts
++++ b/hold-the-sprinkles/src/ui/handbookdata.ts
+@@ -9,6 +9,7 @@
+ 
+ import { CONTROL_ROWS, HANDBOOK, type ControlRow, type HandbookPage, type PageOpens } from '../content/handbook.ts';
+ import { MOMENTS } from '../content/moments.ts';
++import { TOOL_TUNING } from '../content/tools.ts';
+ import { WORLD_GEN, ZONES } from '../content/zones.ts';
+ import { fmtInt, fmtMoney, fmtMoneyExact, hbControlKey, hbLineKey, hbTitleKey, t, zoneNameKey, type Params, type StrKey } from '../i18n/index.ts';
+ import { TOTAL_SPRINKLES } from '../sim/geom.ts';
+@@ -102,6 +103,7 @@ export function pageParams(sim: Sim, keys: PageKeys): Params {
+     candyZone: t(zoneNameKey(WORLD_GEN.candyFirstZone)),
+     away: fmtStat('awayMinutes', sim.d.awayMinutes),
+     flyTip: t('unit.sec', { v: fmtInt(FLY_TIP_SECS) }),
++    gustReach: fmtInt(TOOL_TUNING.gustReach),
+     swap: t(sim.d.ticketSwapFree >= 1 ? 'hb.swap.free' : 'hb.swap.wait'),
+     pour: keys.autoPour ? t('hb.pour.auto') : t('hb.pour.hold', { interact: k('interact') }),
+     use: k('use'),
+diff --git a/hold-the-sprinkles/src/ui/hud.ts b/hold-the-sprinkles/src/ui/hud.ts
+index cac0fec6..50466844 100644
+--- a/hold-the-sprinkles/src/ui/hud.ts
++++ b/hold-the-sprinkles/src/ui/hud.ts
+@@ -2,12 +2,13 @@
+ // only when something it shows has changed. It never changes the game.
+ 
+ import { CATALOG, findItem } from '../content/catalog.ts';
+-import { TOOLS, TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_VAC } from '../content/tools.ts';
++import { TOOLS, TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_VAC } from '../content/tools.ts';
+ import { catKey, fmtInt, fmtMoney, fmtPercent, fmtRate, getLocale, partyKey, t, toolNameKey, zoneNameKey, type Params, type StrKey } from '../i18n/index.ts';
+ import { MC_PER_DOLLAR } from '../i18n/format.ts';
+ import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES, ringAt } from '../sim/geom.ts';
+ import { wrapPi } from '../sim/dmath.ts';
+ import { SPAWN } from '../content/pass.ts';
++import type { GustPlan } from '../sim/fan.ts';
+ import type { PlaceKind } from '../sim/place.ts';
+ import type { RefuseReason, Sim, SimEvent } from '../sim/state.ts';
+ import { starsEarned, starsFree } from '../sim/stars.ts';
+@@ -62,8 +63,10 @@ export interface HudFrame {
+   /** The player stands where the catalog can be opened. */
+   atCatalog: boolean;
+   laneLocked: boolean;
+-  /** The camera is behind the Glazier (no reticle). */
++  /** The camera is behind the Glazier (no reticle, unless the Fan Remote is aimed from the seat). */
+   third: boolean;
++  /** The Fan Remote, aimed (in hand, or from the Glazier's seat): where a gust would land now; null when it is not aimed. */
++  fan: GustPlan | null;
+   /** A trip under way (View.trip: 1 tube, 2 zipline, 3 a plain fade) and how far along, 0..1. */
+   trip: number;
+   tripT: number;
+@@ -578,6 +581,8 @@ export class Hud {
+         if (ev.why === 'cert') this.showHint('hud.notCertified', 4);
+         else if (ev.why === 'cooldown') this.showHint('hud.fanCooling', 2);
+         else if (ev.why === 'edge') this.showHint('hud.fanEdge', 3);
++        else if (ev.why === 'far') this.showText(t('hud.fanFar', { m: fmtInt(TOOL_TUNING.gustReach) }), 3);
++        else if (ev.why === 'aim') this.showHint('hud.fanAim', 3);
+         else if (ev.why === 'last') this.showHint('hud.tweezersOnly', 4);
+         break;
+       case 'buy': {
+@@ -915,17 +920,19 @@ export class Hud {
+     }
+ 
+     const aim = f.sim.aim;
+-    const ret = `${aim.ok ? 1 : 0}${aim.ok && aim.n > 0 ? 1 : 0}${f.centreDot ? 1 : 0}${f.highContrast ? 1 : 0}`;
++    // with the Fan Remote aimed, the reticle says whether a gust can land where it points
++    const ok = f.fan !== null ? f.fan.why === '' : aim.ok;
++    const ret = `${ok ? 1 : 0}${aim.ok && aim.n > 0 ? 1 : 0}${f.centreDot ? 1 : 0}${f.highContrast ? 1 : 0}`;
+     if (ret !== sh.reticle) {
+       sh.reticle = ret;
+-      this.reticle.classList.toggle('far', !aim.ok);
++      this.reticle.classList.toggle('far', !ok);
+       this.reticle.classList.toggle('target', aim.ok && aim.n > 0);
+       this.reticle.classList.toggle('centre-dot', f.centreDot);
+       this.reticle.classList.toggle('contrast', f.highContrast);
+     }
+     this.reticle.style.transform = f.reticleX !== 0 || f.reticleY !== 0 ? `translate(${f.reticleX}px, ${f.reticleY}px)` : '';
+-    // no reticle behind the Glazier (nothing is aimed from the seat) or on the way somewhere
+-    this.reticle.classList.toggle('hidden', f.third || f.trip > 0);
++    // no reticle behind the Glazier (unless the Fan Remote is aimed from the seat) or on the way somewhere
++    this.reticle.classList.toggle('hidden', (f.third && f.fan === null) || f.trip > 0);
+ 
+     this.updateTravel(f);
+     this.updateCompass(f);
+diff --git a/hold-the-sprinkles/tests/e2e/fan.spec.ts b/hold-the-sprinkles/tests/e2e/fan.spec.ts
+index b9d62a13..027b600f 100644
+--- a/hold-the-sprinkles/tests/e2e/fan.spec.ts
++++ b/hold-the-sprinkles/tests/e2e/fan.spec.ts
+@@ -1,15 +1,18 @@
+ // The Fan Remote with real input (docs/SPEC.md, "Tools": the fan; M5). Bought,
+-// it says how a gust is called; G calls one along the aim with any tool in
+-// hand: the gust clears its strip and pays at once, the fan's key on the tool
+-// card drains and fills again as the fan comes round, and a press while it
+-// cools says so. The remote's own key puts it in hand, with its footer. The
+-// hooks stage purchases and positions and read the results; every action is a
+-// real key.
++// it says how a gust is called; G calls one at the reticle's point with any
++// tool in hand: the gust lands there, clears its strip on away from the player
++// and pays at once, the fan's key on the tool card drains and fills again as
++// the fan comes round, and a press while it cools says so. The remote's own key
++// puts it in hand, with its footer, and the strip a gust would take shows on
++// the glaze; pointed beyond the fan's reach it shows the reach instead and a
++// press says so. From the Glazier's seat the reticle stays up and the use
++// button calls it there too. The hooks stage purchases and positions, point
++// the camera and read the results; every action is a real key or button.
+ 
+ import type { Page } from '@playwright/test';
+ import { STAT_DEFAULTS } from '../../src/content/stats.ts';
+-import { TOOL_FAN, TOOL_TUNING } from '../../src/content/tools.ts';
+-import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
++import { TOOL_FAN, TOOL_RIDE, TOOL_TUNING } from '../../src/content/tools.ts';
++import { R_MAJOR, R_TUBE, ringAt, surfDist } from '../../src/sim/geom.ts';
+ import { SRC_FAN } from '../../src/sim/state.ts';
+ import { expect, test } from './fixtures.ts';
+ import { ALL_CERTS, own } from './stage.ts';
+@@ -19,7 +22,19 @@ interface State {
+   tool: number;
+   earned: number;
+   removedBy: number[];
+-  fan: { cd: number; gusts: number; going: boolean };
++  fan: { cd: number; gusts: number; going: boolean; plan: { why: string; u: number; v: number; yaw: number; len: number } };
++  player: { u: number; v: number; yaw: number; rideYaw: number };
++  camera: { yaw: number; pitch: number };
++}
++
++interface GustFoot {
++  shown: number;
++  u: number;
++  v: number;
++  yaw: number;
++  len: number;
++  fill: number;
++  reach: number;
+ }
+ 
+ const state = (page: Page): Promise<State> => page.evaluate(() => window.__hts!.state() as unknown as State);
+@@ -33,6 +48,18 @@ const fanKey = (page: Page): Promise<{ charge: number; ready: boolean; text: str
+     return { charge: Number.parseFloat(k.style.getPropertyValue('--charge') || '100'), ready: k.classList.contains('ready'), text: k.textContent ?? '' };
+   });
+ 
++/** The Fan Remote's swath as drawn on the glaze this frame. */
++const foot = (page: Page): Promise<GustFoot> => page.evaluate(() => (window.__hts!.feedback() as { gustFoot: GustFoot }).gustFoot);
++/** Press a key for a tenth of a second, and a tenth of a second more. */
++async function press(page: Page, key: string): Promise<void> {
++  await page.keyboard.down(key);
++  await tick(page, 0.1);
++  await page.keyboard.up(key);
++  await tick(page, 0.1);
++}
++/** The point `along` metres ahead along +u and `across` metres toward +v of (u, v). */
++const off = (u: number, v: number, along: number, across: number): [number, number] => [u + along / ringAt(v), v + across / R_TUBE];
++
+ /** Load a fresh shift, run the staging code in the page, and be at work with the world frozen. */
+ async function begin(page: Page, stage: string): Promise<void> {
+   await page.goto('./?test=1&fresh&preset=test');
+@@ -122,3 +149,100 @@ test('the Fan Remote: bought, it says how; G calls a gust that clears its strip
+   await tick(page, 0.1);
+   expect((await state(page)).fan.gusts).toBe(2);
+ });
++
++
++test('the Fan Remote aimed: its strip shows where the reticle points; the gust lands there, away from the player; beyond the reach it shows the reach and says so; from the seat it is aimed and called too', async ({ page }) => {
++  // out on open frosting, 20 m from the Pass, facing along the ring away from it
++  await begin(page, `${own([['fan.unlock', 1], ALL_CERTS])}
++    const s0 = h.state();
++    h.teleport(s0.player.u + 20 / (${R_MAJOR} + ${R_TUBE} * Math.sin(s0.player.v)), s0.player.v);
++    h.look(0, -0.2);
++    h.advance(0.3, 10);`);
++  const hint = page.locator('.hint');
++  const reticle = page.locator('.reticle');
++  // the remote in hand, by its own key: nothing shows until it points at the glaze
++  await press(page, `Digit${TOOL_FAN + 1}`);
++  const s0 = await state(page);
++  expect(s0.tool).toBe(TOOL_FAN);
++  const { u: pu, v: pv } = s0.player;
++
++  // point at the glaze 10 m ahead and 8 m to the left: the strip it would take shows there, ready
++  const [tu, tv] = off(pu, pv, 10, 8);
++  await page.evaluate(([u, v]) => window.__hts!.lookAt(u, v), [tu, tv]);
++  await tick(page, 0.1);
++  const f0 = await foot(page);
++  expect(f0.shown).toBe(1);
++  expect(surfDist(f0.u, f0.v, tu, tv)).toBeLessThan(0.4);
++  expect(f0.fill).toBe(1);
++  expect(f0.len).toBeCloseTo(STAT_DEFAULTS.gustLength, 3);
++  // it runs on away from the player, along the bearing to the point
++  expect(Math.abs(f0.yaw - Math.atan2(8, 10))).toBeLessThan(0.05);
++  await expect(reticle).not.toHaveClass(/far|hidden/);
++
++  // what lies down the strip, and round the player's feet
++  const down: [number, number] = [tu + (15 * Math.cos(f0.yaw)) / ringAt(tv), tv + (15 * Math.sin(f0.yaw)) / R_TUBE];
++  const count = (pts: number[]): Promise<number[]> => page.evaluate((p) => window.__hts!.discCounts(p, 1.5, 1e6), pts);
++  const [down0, feet0] = await count([down[0], down[1], pu, pv]);
++  expect(down0).toBeGreaterThan(500);
++
++  // G: the gust lands at the point and is drawn landing, its front on its way
++  await page.keyboard.down('KeyG');
++  await tick(page, 0.1);
++  await page.keyboard.up('KeyG');
++  expect((await state(page)).fan.gusts).toBe(1);
++  const f1 = await foot(page);
++  expect(f1.shown).toBe(2);
++  expect(surfDist(f1.u, f1.v, f0.u, f0.v)).toBeLessThan(0.4);
++  await tick(page, TOOL_TUNING.gustTravel + 0.3);
++  const after = await state(page);
++  expect(after.fan.going).toBe(false);
++  // the strip down from the point is bare; the ground at the player's feet is as it was
++  const [down1, feet1] = await count([down[0], down[1], pu, pv]);
++  expect(down1).toBeLessThan(down0 * 0.05);
++  expect(feet1).toBe(feet0);
++  expect(after.removedBy[SRC_FAN]).toBeGreaterThan(5000);
++  // cooling down, the strip is drawn again, washed in only part way
++  const f2 = await foot(page);
++  expect(f2.shown).toBe(1);
++  expect(f2.fill).toBeGreaterThan(0);
++  expect(f2.fill).toBeLessThan(0.5);
++
++  // pointed far beyond the reach: the reach is drawn round the feet, the reticle dims, and a press says so
++  await tick(page, STAT_DEFAULTS.fanCooldown);
++  expect((await state(page)).fan.cd).toBe(0);
++  const [fu, fv] = off(pu, pv, TOOL_TUNING.gustReach + 12, 0);
++  await page.evaluate(([u, v]) => window.__hts!.lookAt(u, v), [fu, fv]);
++  await tick(page, 0.1);
++  const f3 = await foot(page);
++  expect(f3.shown).toBe(0);
++  expect(f3.reach).toBe(1);
++  await expect(reticle).toHaveClass(/far/);
++  await press(page, 'KeyG');
++  expect((await state(page)).fan.gusts).toBe(1);
++  expect((await state(page)).fan.cd).toBe(0);
++  await expect(hint).toContainText(`Too far for a gust. Point within ${TOOL_TUNING.gustReach} m.`);
++
++  // on the Glazier, the camera behind it: the reticle stays up, the strip shows where it points,
++  // and the use button calls the gust there, off to the Glazier's side
++  await press(page, `Digit${TOOL_RIDE + 1}`);
++  await tick(page, 0.5);
++  const r0 = await state(page);
++  expect(r0.tool).toBe(TOOL_RIDE);
++  const [su, sv] = off(r0.player.u, r0.player.v, 2, -10);
++  await page.evaluate(([u, v]) => window.__hts!.lookAt(u, v), [su, sv]);
++  await tick(page, 0.1);
++  await expect(reticle).not.toHaveClass(/far|hidden/);
++  const f4 = await foot(page);
++  expect(f4.shown).toBe(1);
++  expect(surfDist(f4.u, f4.v, su, sv)).toBeLessThan(0.4);
++  const side: [number, number] = [su + (12 * Math.cos(f4.yaw)) / ringAt(sv), sv + (12 * Math.sin(f4.yaw)) / R_TUBE];
++  const [side0] = await count([side[0], side[1]]);
++  expect(side0).toBeGreaterThan(500);
++  await page.mouse.down();
++  await tick(page, 0.1);
++  await page.mouse.up();
++  await tick(page, TOOL_TUNING.gustTravel + 0.3);
++  expect((await state(page)).fan.gusts).toBe(2);
++  const [side1] = await count([side[0], side[1]]);
++  expect(side1).toBeLessThan(side0 * 0.05);
++});
+diff --git a/hold-the-sprinkles/tests/e2e/screens.spec.ts b/hold-the-sprinkles/tests/e2e/screens.spec.ts
+index bec38473..f1a1d280 100644
+--- a/hold-the-sprinkles/tests/e2e/screens.spec.ts
++++ b/hold-the-sprinkles/tests/e2e/screens.spec.ts
+@@ -427,6 +427,47 @@ const PLAQUES_OPEN = `${TICKET_WAITING}
+   if (shown !== up) throw new Error('the board shows ' + shown + ' plaques up, not ' + up);
+   if (up < 10) throw new Error('only ' + up + ' plaques two hours in');`;
+ 
++/**
++ * The Fan Remote aimed (in hand on foot, or from the Glazier's seat with the camera behind it), 14 m out
++ * from the Pass, the camera pointed at the glaze `along` metres ahead and `across` metres to the left:
++ * the strip a gust would take shows there. Then `then` runs, with `aim` the input that points the remote
++ * the same way. Runs in the page.
++ */
++const FAN_AIMED = (seat: boolean, along: number, across: number, then = ''): string => `${own([['fan.unlock', 1], ALL_CERTS])}
++  const s0 = h.state();
++  h.teleport(s0.player.u + 14 / ${R_MAJOR}, s0.player.v + 4 / ${R_TUBE});
++  h.play(1, { yaw: 0, aimYaw: 0, aimPitch: -0.2 }, 0);
++  if (!h.command({ t: 'tool', tool: ${seat ? 4 : 5} })) throw new Error('tool refused');
++  h.overlay('none');
++  // the camera swings round behind the Glazier
++  for (let i = 0; i < 5; i++) h.play(1, {}, 0.1);
++  const p = h.state().player;
++  h.lookAt(p.u + ${along} / (${R_MAJOR} + ${R_TUBE} * Math.sin(p.v)), p.v + ${across} / ${R_TUBE});
++  h.play(1, {}, 0.05);
++  const foot = h.feedback().gustFoot;
++  if (foot.shown !== 1 || foot.fill < 1) throw new Error('no strip shown: ' + JSON.stringify(foot));
++  const cam = h.state().camera;
++  const aim = { yaw: h.state().player.yaw, aimYaw: cam.yaw, aimPitch: cam.pitch };
++  ${then}`;
++
++/** ... and a gust called there, a little under half a second on: it lands away from the player. */
++const GUST_AWAY = `
++  h.play(1, { ...aim, buttons: ${BTN_GUST} }, 0.05);
++  for (let i = 0; i < 9; i++) h.play(3, aim, 0.05);
++  const f = h.feedback();
++  if (f.gustFoot.shown !== 2 || f.winds < 10 || f.gusted < 20) throw new Error('no gust drawn: ' + JSON.stringify(f));`;
++
++/** Pointed far beyond the fan's reach, a press: the reach is drawn round the feet and the hint says why. */
++const GUST_FAR = `
++  const q = h.state().player;
++  h.lookAt(q.u + 34 / (${R_MAJOR} + ${R_TUBE} * Math.sin(q.v)), q.v + 3 / ${R_TUBE});
++  const c2 = h.state().camera;
++  const far = { yaw: q.yaw, aimYaw: c2.yaw, aimPitch: c2.pitch };
++  h.play(1, { ...far, buttons: ${BTN_GUST} }, 0.05);
++  h.play(2, far, 0.05);
++  const g = h.feedback().gustFoot;
++  if (g.reach !== 1 || h.state().fan.gusts !== 0) throw new Error('no reach drawn: ' + JSON.stringify(g));`;
++
+ /** A find of zone 3, away from the Pass. */
+ const FIND_A = FINDS.findIndex((f) => f.id === 'fortuneSlip');
+ /** The Hair: the last finds row, somewhere in zones 6 to 9. */
+@@ -1283,6 +1324,20 @@ const FIXTURES: Fixture[] = [
+       const f = h.feedback();
+       if (f.winds < 10 || f.gusted < 20) throw new Error('no gust drawn: ' + JSON.stringify(f));`,
+   },
++  // The Fan Remote in hand, pointed at the glaze a little to the left: the strip a gust would take,
++  // outlined and washed in from where it touches down, chevrons the way it runs on, away from the player.
++  { name: 'gust-aim', stage: FAN_AIMED(false, 6, 1.5) },
++  { name: 'gust-aim-tr', locale: 'tr', stage: FAN_AIMED(false, 6, 1.5) },
++  // From the Glazier's seat, the camera behind it and turned to the Glazier's side: the reticle up, the
++  // strip running out from there along the ring.
++  { name: 'gust-seat', stage: FAN_AIMED(true, 8, 1) },
++  { name: 'gust-seat-tr', locale: 'tr', stage: FAN_AIMED(true, 8, 1) },
++  // The gust called there: it lands away from the player and runs on, its front and the ground ahead drawn.
++  { name: 'gust-away', stage: FAN_AIMED(false, 9, 2, GUST_AWAY) },
++  { name: 'gust-away-tr', locale: 'tr', stage: FAN_AIMED(false, 9, 2, GUST_AWAY) },
++  // Pointed beyond the reach and pressed: the reach drawn round the feet, the reticle dimmed, the refusal.
++  { name: 'gust-far', stage: FAN_AIMED(false, 6, 1.5, GUST_FAR) },
++  { name: 'gust-far-tr', locale: 'tr', stage: FAN_AIMED(false, 6, 1.5, GUST_FAR) },
+   {
+     // Looking up from the top of the donut: the diner's ceiling fan turning lazily overhead.
+     name: 'ceiling-fan',
+diff --git a/hold-the-sprinkles/tests/rules/fan.test.ts b/hold-the-sprinkles/tests/rules/fan.test.ts
+index 3bb89507..77baec5e 100644
+--- a/hold-the-sprinkles/tests/rules/fan.test.ts
++++ b/hold-the-sprinkles/tests/rules/fan.test.ts
+@@ -1,16 +1,19 @@
+-// The Fan Remote: a gust called along the aim scours a long swath, paid at
+-// once; a cooldown, not a resource. It stops at the frosting's edge (or comes
+-// back once with the fanBounce perk), at an uncertified zone, and never takes
+-// the last sprinkle.
++// The Fan Remote: a gust touches down at the reticle's point on the glaze,
++// within the fan's reach, and scours a long swath from there straight on away
++// from the player (for a point at the feet, the way the player faces), paid at
++// once; a cooldown, not a resource. A point beyond reach, off the frosting, in
++// an uncertified zone or at no glaze at all is refused, and costs nothing. The
++// swath stops at an uncertified zone, dies at the frosting's edge (or comes
++// back once with the fanBounce perk), and never takes the last sprinkle.
+ 
+ import { describe, expect, it } from 'vitest';
+ import { TOOL_FAN, TOOL_RIDE, TOOL_TUNING } from '../../src/content/tools.ts';
+ import { wrapPi } from '../../src/sim/dmath.ts';
+-import { DENSITY, DU, DV, GU_MASK, GU_SHIFT, GV, R_TUBE, V_MAX, ringAt, slotHash, slotU, slotV, tileOfCell } from '../../src/sim/geom.ts';
+-import { BTN_GUST, BTN_USE, SRC_FAN, TICK_HZ, applyCommand, rawRate, step, type InputFrame, type Sim } from '../../src/sim/index.ts';
++import { DENSITY, DU, DV, GU_MASK, GU_SHIFT, GV, R_TUBE, TU, V_MAX, aimAngles, ringAt, slotHash, slotU, slotV, surfDist, tileAt, tileOfCell } from '../../src/sim/geom.ts';
++import { BTN_GUST, BTN_USE, SRC_FAN, TICK_HZ, applyCommand, fanEye, hashState, newGustPlan, planGust, rawRate, step, type InputFrame, type Sim } from '../../src/sim/index.ts';
+ import { assertConservation, assertHealthy, eventsOf, newSim, own } from './helpers.ts';
+ 
+-/** Every zone certified, the fan owned, the player `metres` from the Pass along the ring, aiming along +u. */
++/** Every zone certified, the fan owned, the player `metres` from the Pass along the ring, facing along +u. */
+ function fanSim(metres = 30, extra: Record<string, number> = {}): Sim {
+   const sim = newSim();
+   own(sim, { 'vac.unlock': 1, 'ride.unlock': 1, 'ride.deck': 3, 'fan.unlock': 1, ...extra });
+@@ -23,110 +26,186 @@ function fanSim(metres = 30, extra: Record<string, number> = {}): Sim {
+   return sim;
+ }
+ 
+-function frame(sim: Sim, buttons: number, aimYaw = sim.s.p.aimYaw): InputFrame {
+-  return { mf: 0, ms: 0, yaw: sim.s.p.yaw, aimYaw, aimPitch: -0.4, buttons };
++/** The aim (yaw, pitch) at the glaze `along` metres ahead along +u and `across` metres toward +v of the player. */
++function aimAt(sim: Sim, along: number, across: number): { yaw: number; pitch: number; u: number; v: number } {
++  const p = sim.s.p;
++  const u = p.u + along / ringAt(p.v);
++  const v = p.v + across / R_TUBE;
++  const out = [0, 0];
++  aimAngles(p.u, p.v, fanEye(sim), u, v, out);
++  return { yaw: out[0], pitch: out[1], u, v };
+ }
+ 
+-function hold(sim: Sim, ticks: number, buttons = 0): void {
+-  for (let i = 0; i < ticks; i++) step(sim, frame(sim, buttons));
++/** A frame with these buttons, facing `yaw` (the camera; also the way the player goes on foot) and aimed at (aimYaw, aimPitch). */
++function frame(buttons: number, yaw: number, aimYaw: number, aimPitch: number): InputFrame {
++  return { mf: 0, ms: 0, yaw, aimYaw, aimPitch, buttons };
+ }
+ 
+-/** Ticks a gust of length `len` takes to blow itself out, and a few more. */
++/** Hold still for `ticks` ticks, facing +u, aimed as given (by default straight ahead and down at the feet). */
++function hold(sim: Sim, ticks: number, buttons = 0, aim: { yaw: number; pitch: number } = { yaw: 0, pitch: -1.2 }): void {
++  for (let i = 0; i < ticks; i++) step(sim, frame(buttons, 0, aim.yaw, aim.pitch));
++}
++
++/** Ticks a gust takes to blow itself out, and a few more. */
+ const GUST_TICKS = Math.ceil(TOOL_TUNING.gustTravel * TICK_HZ) + 3;
+ 
+-/** Original sprinkles around the straight +u swath from (u0, v0): metres along (a) and across (b). */
+-function aroundSwath(sim: Sim, u0: number, v0: number, len: number, half: number): { cell: number; bit: number; a: number; b: number }[] {
+-  const ring = ringAt(v0);
++/**
++ * Original sprinkles round the swath that starts at (u0, v0) and runs along `yaw`: metres along it from its
++ * start (a, from -2 to len + 2) and across it (b, within `side`), each measured where the sprinkle lies.
++ */
++function aroundSwath(sim: Sim, u0: number, v0: number, yaw: number, len: number, side: number): { cell: number; bit: number; a: number; b: number }[] {
+   const out: { cell: number; bit: number; a: number; b: number }[] = [];
+-  const j0 = Math.floor((v0 - half / R_TUBE + V_MAX) / DV) - 1;
+-  const j1 = Math.floor((v0 + half / R_TUBE + V_MAX) / DV) + 1;
+-  const i0 = Math.floor((u0 - 2 / ring) / DU);
+-  const i1 = Math.floor((u0 + len / ring) / DU) + 1;
++  const cy = Math.cos(yaw);
++  const sy = Math.sin(yaw);
++  const reach = len + side + 2;
++  const j0 = Math.floor((v0 - reach / R_TUBE + V_MAX) / DV);
++  const j1 = Math.floor((v0 + reach / R_TUBE + V_MAX) / DV);
+   for (let j = Math.max(0, j0); j <= Math.min(GV - 1, j1); j++) {
++    const ring = ringAt(-V_MAX + (j + 0.5) * DV);
++    const i0 = Math.floor((u0 - reach / ring) / DU);
++    const i1 = Math.floor((u0 + reach / ring) / DU) + 1;
+     for (let i = i0; i <= i1; i++) {
+       const cell = (j << GU_SHIFT) | (i & GU_MASK);
+       const m = sim.world.orig[cell];
+       for (let slot = 0; slot < 16; slot++) {
+         if ((m & (1 << slot)) === 0) continue;
+         const h = slotHash(cell, slot);
+-        const a = wrapPi(slotU(cell, slot, h) - u0) * ring;
+-        const b = (slotV(cell, slot, h) - v0) * R_TUBE;
+-        if (a >= -2 && a <= len + 2 && Math.abs(b) <= half) out.push({ cell, bit: 1 << slot, a, b });
++        const sv = slotV(cell, slot, h);
++        const dx = wrapPi(slotU(cell, slot, h) - u0) * ringAt(sv);
++        const dy = (sv - v0) * R_TUBE;
++        const a = dx * cy + dy * sy;
++        const b = -dx * sy + dy * cy;
++        if (a >= -2 && a <= len + 2 && Math.abs(b) <= side) out.push({ cell, bit: 1 << slot, a, b });
+       }
+     }
+   }
+   return out;
+ }
+ 
++/** Every sprinkle in a disc of `r` metres round (u, v) still there? */
++function untouched(sim: Sim, u: number, v: number, r: number): boolean {
++  for (const q of aroundSwath(sim, u, v, 0, 0, r)) {
++    if (Math.hypot(q.a, q.b) <= r && (sim.s.rem[q.cell] & q.bit) === 0) return false;
++  }
++  return true;
++}
++
+ describe('the Fan Remote', () => {
+-  it('calls nothing until it is bought; then the gust key calls a gust along the aim and starts the cooldown', () => {
++  it('calls nothing until it is bought; then the gust key calls a gust that touches down at the reticle\'s point and starts the cooldown', () => {
+     const sim = fanSim();
+     own(sim, { 'fan.unlock': 0 });
+-    hold(sim, 2, BTN_GUST);
++    const aim = aimAt(sim, 12, 0);
++    hold(sim, 2, BTN_GUST, aim);
+     expect(sim.s.gust).toBeNull();
+     expect(eventsOf(sim, 'gust')).toHaveLength(0);
+     own(sim, { 'fan.unlock': 1 });
+-    hold(sim, 1, 0);
++    hold(sim, 1, 0, aim);
+     sim.ev.length = 0;
+-    hold(sim, 1, BTN_GUST);
++    hold(sim, 1, BTN_GUST, aim);
+     const g = eventsOf(sim, 'gust');
+     expect(g).toHaveLength(1);
+     expect(g[0].len).toBe(sim.d.gustLength);
++    expect(g[0].run).toBe(sim.d.gustLength);
+     expect(g[0].wid).toBe(sim.d.gustWidth);
+     expect(sim.s.gusts).toBe(1);
+     expect(sim.s.fanCd).toBeGreaterThan(sim.d.fanCooldown - 0.1);
+-    // it starts gustStart ahead along the aim
+-    const p = sim.s.p;
+-    expect(wrapPi(g[0].u - p.u) * ringAt(p.v)).toBeCloseTo(TOOL_TUNING.gustStart, 6);
+-    expect(g[0].v).toBeCloseTo(p.v, 9);
++    // it touches down where the aim meets the glaze, 12 m ahead, and runs on away from the player
++    expect(surfDist(g[0].u, g[0].v, aim.u, aim.v)).toBeLessThan(0.05);
++    expect(g[0].yaw).toBeCloseTo(0, 3);
+   });
+ 
+-  it('clears exactly its swath, ahead along the aim, as wide as the gust, and pays at once', () => {
++  it('scours exactly its swath, from the point on away from the player, as wide as the gust, and pays at once', () => {
+     const sim = fanSim(30);
+     const p = sim.s.p;
+-    const u0 = p.u + TOOL_TUNING.gustStart / ringAt(p.v);
+-    const v0 = p.v;
+     const L = sim.d.gustLength;
+     const W = sim.d.gustWidth;
+-    const pts = aroundSwath(sim, u0, v0, L, W / 2 + 1);
++    // facing +u, pointing 10 m off to the side (toward +v): the swath runs on across the tube from there
++    const aim = aimAt(sim, 0, 10);
++    const u0 = p.u;
++    const v0 = p.v;
+     const earned0 = sim.s.earned;
+     const pouch0 = sim.s.pouchN;
+-    hold(sim, 1, BTN_GUST);
+-    hold(sim, GUST_TICKS, 0);
++    hold(sim, 1, BTN_GUST, aim);
++    const g = eventsOf(sim, 'gust');
++    expect(surfDist(g[0].u, g[0].v, aim.u, aim.v)).toBeLessThan(0.05);
++    expect(g[0].yaw).toBeCloseTo(Math.PI / 2, 3);
++    const pts = aroundSwath(sim, g[0].u, g[0].v, g[0].yaw, L, W / 2 + 1);
++    hold(sim, GUST_TICKS, 0, aim);
+     expect(sim.s.gust).toBeNull();
+     const end = eventsOf(sim, 'gustEnd');
+     expect(end).toHaveLength(1);
+     expect(end[0].why).toBe('done');
+-    // inside (a margin for the cell judgement aside): all gone; outside, on tiles not swept: all there
++    // inside (a margin for the cell judgement aside): all gone; outside, on tiles not swept and away from
++    // the popping candy the gust lit (a chain takes the cells round each piece it reaches): all there
++    const popped = new Set(eventsOf(sim, 'pop').map((e) => tileOfCell(e.cell)));
++    const nearPop = (cell: number): boolean => {
++      const t = tileOfCell(cell);
++      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) if (popped.has(t + dj * TU + di)) return true;
++      return false;
++    };
+     let inside = 0;
+     for (const q of pts) {
+       const on = (sim.s.rem[q.cell] & q.bit) !== 0;
+       if (q.a > 0.05 && q.a < L - 0.05 && Math.abs(q.b) < W / 2 - 0.05) {
+         inside++;
+         expect(on, `a ${q.a.toFixed(2)} b ${q.b.toFixed(2)}`).toBe(false);
+-      } else if ((q.a < -0.1 || q.a > L + 0.1 || Math.abs(q.b) > W / 2 + 0.1) && sim.s.tileDone[tileOfCell(q.cell)] === 0) {
++      } else if ((q.a < -0.1 || q.a > L + 0.1 || Math.abs(q.b) > W / 2 + 0.1) && sim.s.tileDone[tileOfCell(q.cell)] === 0 && !nearPop(q.cell)) {
+         expect(on, `a ${q.a.toFixed(2)} b ${q.b.toFixed(2)}`).toBe(true);
+       }
+     }
+     // about length x width x density: the swath was fresh frosting
+     expect(inside).toBeGreaterThan(0.9 * L * W * DENSITY);
+-    expect(end[0].n).toBe(sim.s.removedBy[SRC_FAN]);
++    // the ground round the player is untouched: the gust landed away from them
++    expect(untouched(sim, u0, v0, 6)).toBe(true);
+     expect(end[0].n).toBeGreaterThanOrEqual(inside);
+-    // paid at once (Clean Sweep's stragglers and bonuses included), nothing in the pouch
++    // the popping candy it lit pops on: then all it took is the gust's tally, its chains' and what Clean
++    // Sweep finished round their blasts (credited to the fan as well); all of it paid at once, nothing in the pouch
++    for (let k = 0; k < 600 && sim.s.pops.length > 0; k++) hold(sim, 1, 0, aim);
++    expect(sim.s.pops).toHaveLength(0);
++    const chains = eventsOf(sim, 'chain').filter((c) => c.src === SRC_FAN);
++    const swept = eventsOf(sim, 'tileDone').filter((e) => e.src === SRC_FAN).reduce((a, e) => a + e.n, 0);
++    const lit = end[0].n + chains.reduce((a, c) => a + c.removed, 0);
++    expect(sim.s.removedBy[SRC_FAN]).toBeGreaterThanOrEqual(lit);
++    expect(sim.s.removedBy[SRC_FAN] - lit).toBeLessThanOrEqual(swept);
++    expect(sim.s.valueBy[SRC_FAN]).toBeGreaterThanOrEqual(end[0].mc + chains.reduce((a, c) => a + c.mc, 0));
+     expect(sim.s.pouchN).toBe(pouch0);
+-    expect(sim.s.earned - earned0).toBe(end[0].mc);
+-    expect(sim.s.valueBy[SRC_FAN]).toBe(end[0].mc);
++    expect(sim.s.earned - earned0).toBe(sim.s.valueBy[SRC_FAN]);
+     assertConservation(sim);
+     assertHealthy(sim);
+   });
+ 
++  it('from the Glazier\'s seat it is aimed from the seat and runs away from the Glazier, whatever its heading; at the feet, along the heading', () => {
++    const sim = fanSim(30);
++    expect(applyCommand(sim, { t: 'tool', tool: TOOL_RIDE })).toBe(true);
++    hold(sim, 1, 0);
++    expect(sim.s.p.rideYaw).toBeCloseTo(0, 9);
++    // it is aimed from the seat's height, as the reticle behind the Glazier is
++    expect(fanEye(sim)).toBe(TOOL_TUNING.seatEye);
++    // the camera turned to look left (toward +v), the reticle 8 m off the Glazier's side: it runs out to the side
++    const aim = aimAt(sim, 0, 8);
++    step(sim, frame(BTN_GUST, Math.PI / 2, aim.yaw, aim.pitch));
++    const g = eventsOf(sim, 'gust');
++    expect(g).toHaveLength(1);
++    expect(surfDist(g[0].u, g[0].v, aim.u, aim.v)).toBeLessThan(0.05);
++    expect(g[0].yaw).toBeCloseTo(Math.PI / 2, 3);
++    // a point at the Glazier's own wheels: along its heading
++    const feet = fanSim(30);
++    expect(applyCommand(feet, { t: 'tool', tool: TOOL_RIDE })).toBe(true);
++    hold(feet, 1, 0);
++    const down = aimAt(feet, 0.3, 0.2);
++    const plan = newGustPlan();
++    expect(planGust(feet, down.yaw, down.pitch, plan)).toBe(true);
++    expect(plan.yaw).toBeCloseTo(feet.s.p.rideYaw, 9);
++  });
++
+   it('travels its length in gustTravel seconds, whatever its length', () => {
+     for (const extra of [{}, { 'fan.length': 2 }] as Record<string, number>[]) {
+       const sim = fanSim(30, extra);
+-      hold(sim, 1, BTN_GUST);
++      const aim = aimAt(sim, 5, 0);
++      hold(sim, 1, BTN_GUST, aim);
+       let ticks = 1;
+       while (sim.s.gust !== null && ticks < 1000) {
+-        hold(sim, 1, 0);
++        hold(sim, 1, 0, aim);
+         ticks++;
+       }
+       expect(Math.abs(ticks - TOOL_TUNING.gustTravel * TICK_HZ)).toBeLessThanOrEqual(2);
+@@ -135,56 +214,129 @@ describe('the Fan Remote', () => {
+ 
+   it('refuses a call while it cools down, saying so, and calls again once it is cool', () => {
+     const sim = fanSim();
+-    hold(sim, 1, BTN_GUST);
+-    hold(sim, 30, 0);
++    const aim = aimAt(sim, 5, 0);
++    hold(sim, 1, BTN_GUST, aim);
++    hold(sim, 30, 0, aim);
+     sim.ev.length = 0;
+-    hold(sim, 1, BTN_GUST);
++    hold(sim, 1, BTN_GUST, aim);
+     expect(eventsOf(sim, 'blocked').map((e) => e.why)).toEqual(['cooldown']);
+     expect(eventsOf(sim, 'gust')).toHaveLength(0);
+     expect(sim.s.gusts).toBe(1);
+-    hold(sim, Math.ceil(sim.d.fanCooldown * TICK_HZ), 0);
++    hold(sim, Math.ceil(sim.d.fanCooldown * TICK_HZ), 0, aim);
+     expect(sim.s.fanCd).toBe(0);
+-    hold(sim, 1, BTN_GUST);
++    hold(sim, 1, BTN_GUST, aim);
+     expect(sim.s.gusts).toBe(2);
+   });
+ 
++  it('refuses a point beyond its reach, no glaze at all, ground off the frosting and an uncertified zone, and spends nothing', () => {
++    const cases: [string, (sim: Sim) => { yaw: number; pitch: number }][] = [
++      // 30 m ahead along the crest: glaze, but beyond the reach
++      ['far', (sim) => aimAt(sim, TOOL_TUNING.gustReach + 10, 0)],
++      // straight up at the ceiling
++      ['aim', () => ({ yaw: 0, pitch: 1.2 })],
++    ];
++    for (const [why, aimOf] of cases) {
++      const sim = fanSim(30);
++      const aim = aimOf(sim);
++      hold(sim, 1, BTN_GUST, aim);
++      expect(sim.s.gusts, why).toBe(0);
++      expect(sim.s.fanCd, why).toBe(0);
++      expect(eventsOf(sim, 'blocked').map((e) => e.why)).toEqual([why]);
++    }
++    // standing near the frosting's edge and pointing past it, at the bare side of the donut
++    const edge = fanSim(30);
++    edge.s.p.v = V_MAX - 3 / R_TUBE;
++    const off = aimAt(edge, 0, 6);
++    hold(edge, 1, BTN_GUST, off);
++    expect(edge.s.gusts).toBe(0);
++    expect(eventsOf(edge, 'blocked').map((e) => e.why)).toEqual(['edge']);
++    // only zone 1 certified: a point out in zone 2
++    const z = newSim();
++    own(z, { 'fan.unlock': 1 });
++    const chute = z.s.inlets[0];
++    z.s.p.u = chute.u;
++    z.s.p.v = chute.v;
++    const far = aimAt(z, 15, 0);
++    expect(z.world.tileZone[tileAt(far.u, far.v)]).not.toBe(1);
++    hold(z, 1, BTN_GUST, far);
++    expect(z.s.gusts).toBe(0);
++    expect(eventsOf(z, 'blocked').map((e) => e.why)).toEqual(['cert']);
++    // a held use button (the remote in hand) at nothing calls nothing and says so once, at the press
++    const held = fanSim(30);
++    expect(applyCommand(held, { t: 'tool', tool: TOOL_FAN })).toBe(true);
++    hold(held, 1, 0);
++    held.ev.length = 0;
++    hold(held, 120, BTN_USE, { yaw: 0, pitch: 1.2 });
++    expect(held.s.gusts).toBe(0);
++    expect(eventsOf(held, 'blocked')).toHaveLength(1);
++  });
++
+   it('is called with the use button with the remote in hand, or from the Glazier\'s seat; held, it calls again when cool', () => {
+     const sim = fanSim();
+     expect(applyCommand(sim, { t: 'tool', tool: TOOL_FAN })).toBe(true);
+-    hold(sim, 1, 0);
+-    hold(sim, 1, BTN_USE);
++    const aim = aimAt(sim, 5, 0);
++    hold(sim, 1, 0, aim);
++    hold(sim, 1, BTN_USE, aim);
+     expect(sim.s.gusts).toBe(1);
+     // held through two cooldowns: two more gusts, with no refusal while held
+     sim.ev.length = 0;
+-    hold(sim, Math.ceil(2 * sim.d.fanCooldown * TICK_HZ) + 2, BTN_USE);
++    hold(sim, Math.ceil(2 * sim.d.fanCooldown * TICK_HZ) + 2, BTN_USE, aim);
+     expect(sim.s.gusts).toBe(3);
+     expect(eventsOf(sim, 'blocked')).toHaveLength(0);
+     // from the seat
+     const ride = fanSim();
+     expect(applyCommand(ride, { t: 'tool', tool: TOOL_RIDE })).toBe(true);
+     hold(ride, 1, 0);
+-    hold(ride, 1, BTN_USE);
++    const raim = aimAt(ride, 6, -8);
++    hold(ride, 1, BTN_USE, raim);
+     expect(ride.s.gusts).toBe(1);
+     // the gust key works with any tool in hand, the tweezers included
+     const tw = fanSim();
+-    hold(tw, 1, BTN_GUST);
++    hold(tw, 1, BTN_GUST, aimAt(tw, 5, 0));
+     expect(tw.s.gusts).toBe(1);
+   });
+ 
++  it('stops at an uncertified zone, and its plan says how far it will get', () => {
++    // only zone 1 certified: a gust pointed a few metres from the chute, along +u
++    const z = newSim();
++    own(z, { 'fan.unlock': 1 });
++    const chute = z.s.inlets[0];
++    z.s.p.u = chute.u;
++    z.s.p.v = chute.v;
++    z.s.p.yaw = 0;
++    const aim = aimAt(z, 3, 0);
++    expect(z.world.tileZone[tileAt(aim.u, aim.v)]).toBe(1);
++    const plan = newGustPlan();
++    expect(planGust(z, aim.yaw, aim.pitch, plan)).toBe(true);
++    // zone 1 is a patch about 9 m round the Pass: the swath is cut short
++    expect(plan.len).toBeLessThan(z.d.gustLength / 2);
++    hold(z, 1, BTN_GUST, aim);
++    expect(z.s.gusts).toBe(1);
++    const g = eventsOf(z, 'gust');
++    expect(g[0].run).toBe(plan.len);
++    hold(z, GUST_TICKS, 0, aim);
++    const end = eventsOf(z, 'gustEnd');
++    expect(end).toHaveLength(1);
++    expect(end[0].why).toBe('border');
++    expect(z.s.removedBy[SRC_FAN]).toBeGreaterThan(0);
++    // nothing outside zone 1 was taken
++    for (let zone = 2; zone < z.s.zoneRem.length; zone++) expect(z.s.zoneRem[zone]).toBe(z.world.zoneStart[zone]);
++    assertConservation(z);
++  });
++
+   it('dies at the frosting\'s edge; with the fanBounce perk it comes back once', () => {
+     for (const bounce of [false, true]) {
+       const sim = fanSim(30);
+-      // aim straight across the tube toward the edge, starting near it
+-      sim.s.p.v = V_MAX - 8 / R_TUBE;
+-      sim.s.p.aimYaw = Math.PI / 2;
+-      if (bounce) {
+-        sim.d.fanBounce = 1;
+-      }
+-      hold(sim, 1, BTN_GUST);
++      // near the edge, pointing 4 m toward it: the gust runs on into the edge
++      sim.s.p.v = V_MAX - 12 / R_TUBE;
++      if (bounce) sim.d.fanBounce = 1;
++      const aim = aimAt(sim, 0, 4);
++      hold(sim, 1, BTN_GUST, aim);
+       expect(sim.s.gusts).toBe(1);
++      expect(eventsOf(sim, 'gust')[0].run).toBeLessThan(sim.d.gustLength);
+       let n = 0;
+       while (sim.s.gust !== null && n < 1000) {
+-        hold(sim, 1, 0);
++        hold(sim, 1, 0, aim);
+         if (bounce) sim.d.fanBounce = 1;
+         n++;
+       }
+@@ -196,31 +348,6 @@ describe('the Fan Remote', () => {
+     }
+   });
+ 
+-  it('refuses to start off the frosting or on uncertified glaze, and stops at an uncertified zone', () => {
+-    const sim = fanSim(30);
+-    sim.s.p.v = V_MAX - 1 / R_TUBE;
+-    sim.s.p.aimYaw = Math.PI / 2;
+-    hold(sim, 1, BTN_GUST);
+-    expect(sim.s.gusts).toBe(0);
+-    expect(eventsOf(sim, 'blocked').map((e) => e.why)).toEqual(['edge']);
+-    // only zone 1 certified: a gust from inside it toward the border dies at the border
+-    const z = newSim();
+-    own(z, { 'fan.unlock': 1 });
+-    const chute = z.s.inlets[0];
+-    z.s.p.u = chute.u;
+-    z.s.p.v = chute.v;
+-    z.s.p.aimYaw = 0;
+-    hold(z, 1, BTN_GUST);
+-    expect(z.s.gusts).toBe(1);
+-    hold(z, GUST_TICKS, 0);
+-    const end = eventsOf(z, 'gustEnd');
+-    expect(end).toHaveLength(1);
+-    expect(end[0].why).toBe('border');
+-    // nothing outside zone 1 was taken
+-    for (let zone = 2; zone < z.s.zoneRem.length; zone++) expect(z.s.zoneRem[zone]).toBe(z.world.zoneStart[zone]);
+-    assertConservation(z);
+-  });
+-
+   it('leaves the last sprinkle alone', () => {
+     const sim = newSim();
+     own(sim, { 'fan.unlock': 1, 'fan.width': 2 });
+@@ -228,27 +355,44 @@ describe('the Fan Remote', () => {
+     const h = slotHash(w.lastCell, w.lastSlot);
+     const lu = slotU(w.lastCell, w.lastSlot, h);
+     const lv = slotV(w.lastCell, w.lastSlot, h);
+-    // stand 5 m short of it along +u and blow over it
+-    sim.s.p.u = lu - (TOOL_TUNING.gustStart + 2) / ringAt(lv);
++    // stand 8 m short of it along +u and point 3 m ahead: the gust runs over it
++    sim.s.p.u = lu - 8 / ringAt(lv);
+     sim.s.p.v = lv;
+-    sim.s.p.aimYaw = 0;
+-    hold(sim, 1, BTN_GUST);
+-    hold(sim, GUST_TICKS, 0);
++    const aim = aimAt(sim, 3, 0);
++    hold(sim, 1, BTN_GUST, aim);
++    hold(sim, GUST_TICKS, 0, aim);
+     expect(sim.s.removedBy[SRC_FAN]).toBeGreaterThan(0);
+     expect(sim.s.rem[w.lastCell] & (1 << w.lastSlot)).not.toBe(0);
+     expect(sim.s.lastAlive).toBe(1);
+   });
+ 
++  it('plans without changing anything, and the same seed and input give the same state', () => {
++    const a = fanSim(30);
++    const b = fanSim(30);
++    const plan = newGustPlan();
++    const h0 = hashState(a.s);
++    for (let k = 0; k < 20; k++) planGust(a, -1 + k * 0.1, -0.05 - k * 0.02, plan);
++    expect(hashState(a.s)).toBe(h0);
++    const aim = aimAt(a, 5, 8);
++    for (const sim of [a, b]) {
++      hold(sim, 1, BTN_GUST, aim);
++      hold(sim, GUST_TICKS, 0, aim);
++    }
++    expect(a.s.removedBy[SRC_FAN]).toBeGreaterThan(0);
++    expect(hashState(a.s)).toBe(hashState(b.s));
++  });
++
+   it('blows on while its caller rides a tube, and its raw rate is its swath over its cooldown', () => {
+     const sim = fanSim(30);
+-    hold(sim, 1, BTN_GUST);
++    const aim = aimAt(sim, 5, 0);
++    hold(sim, 1, BTN_GUST, aim);
+     // a trip starts mid-gust (a test-only shortcut: the trip as a tube ride would set it)
+     sim.s.p.travelT = 200;
+     sim.s.p.travelU = sim.s.p.u;
+     sim.s.p.travelV = sim.s.p.v;
+-    hold(sim, GUST_TICKS, 0);
++    hold(sim, GUST_TICKS, 0, aim);
+     expect(eventsOf(sim, 'gustEnd')).toHaveLength(1);
+-    expect(sim.s.removedBy[SRC_FAN]).toBeGreaterThan(0.9 * sim.d.gustLength * sim.d.gustWidth * DENSITY);
++    expect(sim.s.removedBy[SRC_FAN]).toBeGreaterThan(0.85 * sim.d.gustLength * sim.d.gustWidth * DENSITY);
+     expect(rawRate(TOOL_FAN, sim.d)).toBeCloseTo((sim.d.gustLength * sim.d.gustWidth * DENSITY) / sim.d.fanCooldown, 6);
+   });
+ });
+diff --git a/hold-the-sprinkles/tests/sound/bank.test.ts b/hold-the-sprinkles/tests/sound/bank.test.ts
+index fd3bc5d2..66ec4116 100644
+--- a/hold-the-sprinkles/tests/sound/bank.test.ts
++++ b/hold-the-sprinkles/tests/sound/bank.test.ts
+@@ -426,7 +426,7 @@ describe('the sound bank', () => {
+     const sfx = new Sfx(fake);
+     const sim = newSim();
+     const s = sim.s;
+-    sfx.event({ t: 'gust', u: 0, v: 0, yaw: 0, len: 30, wid: 6 }, sim);
++    sfx.event({ t: 'gust', u: 0, v: 0, yaw: 0, len: 30, wid: 6, run: 30 }, sim);
+     sfx.event({ t: 'gustBounce', u: 0, v: 0, yaw: Math.PI }, sim);
+     sfx.event({ t: 'gustEnd', n: 10, mc: 100, why: 'edge' }, sim);
+     expect(played).toEqual(['gust', 'whoosh']);
+diff --git a/hold-the-sprinkles/tools/balance/bot.ts b/hold-the-sprinkles/tools/balance/bot.ts
+index f36aadd2..d94906de 100644
+--- a/hold-the-sprinkles/tools/balance/bot.ts
++++ b/hold-the-sprinkles/tools/balance/bot.ts
+@@ -46,9 +46,10 @@
+ // past or on a trip made for them when stars are waiting.
+ //
+ // The Fan Remote: it calls the model's share of the gusts the cooldown allows
+-// (the brief's share of a tool's raw rate), with the gust key, along the way
+-// the work is going or the point of the compass whose strip holds the most
+-// glaze, when that strip is worth a gust; the hands go on with the work. The
++// (the brief's share of a tool's raw rate), with the gust key, aimed at the
++// point within the fan's reach whose swath adds the most: glaze that the lanes
++// it is still to drive (and the swarm round them) will not take anyway, when
++// that is worth a gust; the hands go on with the work. The
+ // swarm follows the player while the hands work (it multiplies their own
+ // take); the flag is planted with the swarmSplit perk (half the swarm stays)
+ // or by the crew manager, whose hands are down, and moved on the map when it
+@@ -109,9 +110,13 @@ import {
+   atBell,
+   atPass,
+   chainPossible,
++  fanEye,
+   fanReady,
+   flagIdle,
+   followShare,
++  newGustPlan,
++  planGust,
++  planGustAt,
+   travelling,
+   boardingInlet,
+   zipAnchor,
+@@ -139,6 +144,7 @@ import {
+   tilesInRange,
+   unloadTarget,
+   type Command,
++  type GustPlan,
+   type InputFrame,
+   type PlaceKind,
+   type RailTicket,
+@@ -243,13 +249,13 @@ const DOWSE_LOOK = 1.5;
+ const TRIP_LIMIT = 180;
+ /** A ticket is swapped at most once a minute, whatever the rules allow, and a ticket swapped away is kept if it comes back within this many minutes. */
+ const SWAP_AGAIN = 10;
+-/** The fan: a strip is worth a gust when at least this share of it still holds glaze. */
++/** The fan: a swath is worth a gust when what it would add is at least this share of a full swath of glaze (gustWorth). */
+ const GUST_FILL = 0.35;
+-/** ... the way the work is going wins over a point of the compass by this much (no turning round to call it). */
+-const GUST_AHEAD = 0.1;
+-/** ... the strip is sampled every this many metres along, three across. */
++/** ... the points it may touch down at are tried on a grid this many metres apart round the player. */
++const GUST_GRID = 4.5;
++/** ... a swath is sampled every this many metres along, three across. */
+ const GUST_STEP = 1.5;
+-/** ... and looked at no more often than this, ticks. */
++/** ... and a point is looked for no more often than this, ticks. */
+ const GUST_LOOK = 30;
+ 
+ /**
+@@ -329,6 +335,9 @@ interface Band {
+ }
+ 
+ const _aim = [0, 0];
++const _gplan = newGustPlan();
++/** Points a gust could be sent to: worth, u, v. */
++const _gcand: number[] = [];
+ const _a = [0, 0];
+ const _b = [0, 0];
+ const _wp = [0, 0];
+@@ -625,8 +634,8 @@ export class Bot {
+ 
+   /**
+    * The Fan Remote: the model calls its share of the gusts the cooldown allows,
+-   * at most one banked, with the gust key along the heading gustHeading picks.
+-   * The hands go on with the work (the aim turns for the one tick of the press).
++   * at most one banked, with the gust key, at the point gustTarget picks. The
++   * hands go on with the work (the aim turns for the one tick of the press).
+    */
+   private maybeGust(): void {
+     const sim = this.sim;
+@@ -636,67 +645,105 @@ export class Bot {
+     this.fanBudget = Math.min(1, this.fanBudget + (this.m.share * DT) / Math.max(0.5, d.fanCooldown));
+     if (this.fanBudget < 1 || s.tick < this.nextGustLook || !fanReady(sim) || travelling(sim)) return;
+     this.nextGustLook = s.tick + GUST_LOOK;
+-    const yaw = this.gustHeading();
+-    if (yaw === null) return;
+-    this.inp.aimYaw = yaw;
++    if (!this.gustTarget()) return;
++    this.inp.aimYaw = _aim[0];
++    this.inp.aimPitch = _aim[1];
+     this.inp.buttons |= BTN_GUST;
+     this.fanBudget -= 1;
+     this.habits.gusts++;
+   }
+ 
+   /**
+-   * The heading for a gust: the way the work is going (the Glazier's heading,
+-   * else the aim) unless a point of the compass has a strip fuller by
+-   * GUST_AHEAD; null when the best strip is less than GUST_FILL glaze.
++   * Where to point a gust (the aim written into _aim): of the points on a grid
++   * GUST_GRID apart within the fan's reach, the one whose swath (from the point
++   * on, away from the player) would take the most that the work in hand is not
++   * about to take anyway (gustWorth); false when the best is under GUST_FILL of
++   * a full swath, or the aim at it would land somewhere else (the glaze hides
++   * it from the eye).
+    */
+-  private gustHeading(): number | null {
+-    const p = this.sim.s.p;
+-    const ahead = p.tool === TOOL_RIDE ? (p.rideV < 0 ? p.rideYaw + PI : p.rideYaw) : p.aimYaw;
+-    let best = this.gustFill(ahead) + GUST_AHEAD;
+-    let yaw = ahead;
+-    for (let k = 0; k < 8; k++) {
+-      const f = this.gustFill((k * PI) / 4);
+-      if (f > best) {
+-        best = f;
+-        yaw = (k * PI) / 4;
+-      }
++  private gustTarget(): boolean {
++    const sim = this.sim;
++    const p = sim.s.p;
++    const plan = _gplan;
++    const reach = TOOL_TUNING.gustReach - 0.5;
++    const ring = ringAt(p.v);
++    const n = Math.floor(reach / GUST_GRID);
++    _gcand.length = 0;
++    for (let i = -n; i <= n; i++) {
++      for (let j = -n; j <= n; j++) {
++        const a = i * GUST_GRID;
++        const b = j * GUST_GRID;
++        if ((i === 0 && j === 0) || a * a + b * b > reach * reach) continue;
++        const tv = p.v + b / R_TUBE;
++        if (tv <= -V_MAX || tv >= V_MAX) continue;
++        const tu = wrapTau(p.u + a / ring);
++        if (!planGustAt(sim, tu, tv, plan)) continue;
++        const worth = this.gustWorth(plan);
++        if (worth >= GUST_FILL) _gcand.push(worth, tu, tv);
++      }
++    }
++    // the best first; at most three tried
++    for (let k = 0; k < 3 && _gcand.length > 0; k++) {
++      let best = 0;
++      for (let c = 3; c < _gcand.length; c += 3) if (_gcand[c] > _gcand[best]) best = c;
++      const tu = _gcand[best + 1];
++      const tv = _gcand[best + 2];
++      _gcand.splice(best, 3);
++      aimAngles(p.u, p.v, fanEye(sim), tu, tv, _aim);
++      if (planGust(sim, _aim[0], _aim[1], plan) && surfDist(plan.tu, plan.tv, tu, tv) < 1) return true;
+     }
+-    if (yaw === ahead) best -= GUST_AHEAD;
+-    return best >= GUST_FILL ? yaw : null;
++    return false;
+   }
+ 
+   /**
+-   * Share of a gust's strip along `yaw` that still holds glaze, sampled every
+-   * GUST_STEP metres along it, at its middle and a third of its width either
+-   * side; the strip ends where a gust would die (the frosting's edge, an
+-   * uncertified zone), and what lies beyond counts as bare.
++   * What a gust's swath would add, as a share of a full swath: its glaze,
++   * sampled every GUST_STEP metres along it, at its middle and a third of its
++   * width either side, up to where it will die, leaving out what lies on the
++   * lanes the vac or the Glazier is about to work (the lane in hand and the
++   * lanes after it, as wide as each clears): a gust there takes only
++   * what the deck would have taken, and the deck then drives over bare glaze.
+    */
+-  private gustFill(yaw: number): number {
++  private gustWorth(plan: GustPlan): number {
+     const sim = this.sim;
+     const s = sim.s;
+-    const w = sim.world;
+-    const p = s.p;
+-    const cy = Math.cos(yaw);
+-    const sy = Math.sin(yaw);
+-    const side = sim.d.gustWidth / 3;
+-    const start = TOOL_TUNING.gustStart;
+-    const steps = Math.max(1, Math.floor(sim.d.gustLength / GUST_STEP));
+-    let full = 0;
+-    let u = p.u;
+-    let v = p.v;
++    const lanes = this.lanes;
++    let half = 0;
++    let u0 = 0;
++    let run = 0;
++    if (lanes && lanes.lane < lanes.lanes.length) {
++      half = lanes.tool === TOOL_RIDE ? (sim.d.deckWidth * (1 + followShare(sim) * sim.d.flySwarm)) / 2 : lanes.half;
++      u0 = lanes.ti0 * 8 * DU;
++      run = lanes.n * 8 * DU;
++    }
++    const cy = Math.cos(plan.yaw);
++    const sy = Math.sin(plan.yaw);
++    const side = plan.wid / 3;
++    const steps = Math.floor(plan.len / GUST_STEP);
++    let u = plan.tu;
++    let v = plan.tv;
++    let worth = 0;
+     for (let i = 0; i <= steps; i++) {
+-      const a = i === 0 ? start : GUST_STEP;
+-      u = wrapTau(u + (a * cy) / ringAt(v));
+-      v += (a * sy) / R_TUBE;
+-      if (v <= -V_MAX || v >= V_MAX || s.zoneCert[w.tileZone[tileAt(u, v)]] !== 1) break;
++      if (i > 0) {
++        u = wrapTau(u + (GUST_STEP * cy) / ringAt(v));
++        v += (GUST_STEP * sy) / R_TUBE;
++      }
+       for (let j = -1; j <= 1; j++) {
+         const vv = v + (j * side * cy) / R_TUBE;
+         if (vv <= -V_MAX || vv >= V_MAX) continue;
+         const uu = wrapTau(u - (j * side * sy) / ringAt(vv));
+-        if (s.rem[cellAt(uu, vv)] !== 0) full++;
++        if (s.rem[cellAt(uu, vv)] === 0) continue;
++        if (half > 0 && wrapTau(uu - u0) <= run && this.onLanes(vv, half)) continue;
++        worth++;
+       }
+     }
+-    return full / (3 * (steps + 1));
++    return worth / (3 * (Math.floor(sim.d.gustLength / GUST_STEP) + 1));
++  }
++
++  /** Does v lie on the lane in hand or a lane after it (each `half` metres either side of its middle)? */
++  private onLanes(v: number, half: number): boolean {
++    const plan = this.lanes!;
++    for (let k = plan.lane; k < plan.lanes.length; k++) if (Math.abs(v - plan.lanes[k]) * R_TUBE <= half) return true;
++    return false;
+   }
+ 
+   // --------------------------------------------------------------------------
