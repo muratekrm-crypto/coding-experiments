@@ -54,7 +54,7 @@ and at each milestone exit.
 - M5-7, the interface-and-glue review, reported nine findings (2026-12-16; `docs/reviews/M5-review-B.md`);
   its fixes are M5-7a to M5-7f (finding 6 is D197, finding 9 is M5-5, finding 8 goes to M6-17).
 - Demo for M5-7 (a tier 4 job) shown 2026-12-16 at about 20:40 UTC: a private page on claude.ai ("Hold the
-  Sprinkles", built from 93b18385 with `npm run build:demo`), with the four demo saves and screenshots of
+  Sprinkles", built from 93b18385 with `npm run build:demo`, and updated at 20:55 from e475d733 with D210), with the four demo saves and screenshots of
   Last Call and the last sprinkle. Waiting for the user's opinion and their weekly usage figure; no new
   job starts before they answer (D194).
 - Next, once the user has answered: what they ask for, then M5-14 (the failures above), LG-1 to LG-4,
