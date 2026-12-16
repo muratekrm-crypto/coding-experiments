@@ -47,8 +47,12 @@ and at each milestone exit.
   the screens harness).
 - M5-7, the interface-and-glue review, reported nine findings (2026-12-16; `docs/reviews/M5-review-B.md`);
   its fixes are M5-7a to M5-7f (finding 6 is D197, finding 9 is M5-5, finding 8 goes to M6-17).
-- Next: merge M5-5, then the demo for M5-7 (a tier 4 job) with the user's opinion and their weekly usage
-  figure; then M5-14 (the failures above), LG-1 to LG-4, M5-3, and the M5 exit (M5-13) with its demo.
+- Demo for M5-7 (a tier 4 job) shown 2026-12-16 at about 20:40 UTC: a private page on claude.ai ("Hold the
+  Sprinkles", built from 93b18385 with `npm run build:demo`), with the four demo saves and screenshots of
+  Last Call and the last sprinkle. Waiting for the user's opinion and their weekly usage figure; no new
+  job starts before they answer (D194). M5-5 is merged when it comes back.
+- Next, once the user has answered: what they ask for, then M5-14 (the failures above), LG-1 to LG-4,
+  M5-3, and the M5 exit (M5-13) with its demo.
 
 ## Current milestone: M5 The full arc (in progress)
 
