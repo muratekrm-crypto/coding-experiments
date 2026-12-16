@@ -9,12 +9,13 @@ import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { PAYBACK_WINDOW, createSim, playWindow, refreshDerived, requirementsMet, type Sim, type Window } from '../../src/sim/index.ts';
 import { MILESTONES } from '../../src/content/milestones.ts';
-import { CATALOG_LEVELS, COMPLETE_STARS, GATED_TO_TWO_HOURS, OPEN_UNTIL_M5_EXIT, WHOLE_GAME_BANDS, bestGapBand, finishBand, fmtClock, fmtHms, milestoneBands, milestoneSpacingTable, paybacks, playerShareMin, steadyBands, timeSavers } from '../../tools/balance/bands.ts';
+import { TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
+import { CATALOG_LEVELS, COMPLETE_STARS, GATED_TO_TWO_HOURS, OPEN_UNTIL_M5_EXIT, WHOLE_GAME_BANDS, bestGapBand, finishBand, fmtClock, fmtHms, milestoneBands, milestoneSpacingTable, paybacks, playerShareMin, steadyBands, timeSavers, toolOpenings, type BandResult } from '../../tools/balance/bands.ts';
 import { FIND_DETOUR } from '../../tools/balance/bot.ts';
 import { NEVER_SECS } from '../../tools/balance/design.ts';
 import { MODELS } from '../../tools/balance/models.ts';
 import { Policy, incomeRate, openItems, policyPayback } from '../../tools/balance/policies.ts';
-import { runModel, worldOf, type RunResult, type Sample } from '../../tools/balance/sim-run.ts';
+import { runModel, worldOf, type Opening, type RunResult, type Sample } from '../../tools/balance/sim-run.ts';
 
 describe('the model players are the brief\'s fixed yardstick', () => {
   it('steady active (the reference): tickets that lie in the area being worked, the fork when a find is within about 60 m', () => {
@@ -578,6 +579,117 @@ describe('the band limits are the brief\'s', () => {
         // a level that earns, bought with no estimate (too little play to judge from)
         expect(gate(run(list.map(([t]) => at(t, null))), id), `${id}: no estimate`).toBe(true);
       }
+    });
+  });
+
+  describe('the tool openings, limit by limit (D212)', () => {
+    /** What one tool does in a minute: at work `secs` seconds, taking `perSec` sprinkles a second at work. */
+    type Use = readonly [tool: number, secs: number, perSec: number];
+    /** A run of `mins` whole minutes; in minute m (from 0) each tool in `plan(m)` works as given, and all it takes is the player's. */
+    const played = (mins: number, plan: (m: number) => Use[], openings: Opening[]): RunResult => {
+      const work = [0, 0, 0, 0, 0, 0];
+      const took = [0, 0, 0, 0, 0, 0];
+      let own = 0;
+      const samples = Array.from({ length: mins }, (_, m): Sample => {
+        for (const [k, secs, perSec] of plan(m)) {
+          work[k] += secs;
+          took[k] += secs * perSec;
+          own += secs * perSec;
+        }
+        return { ...base.samples[0], t: (m + 1) * 60, toolWork: [...work], removedTool: [...took], removedPlayer: own };
+      });
+      return { ...base, secs: mins * 60, samples, openings };
+    };
+    /** A tool opening `t` seconds in, with these tools' work rates then (the rest 0). */
+    const opens = (t: number, tool: number, rates: [number, number][]): Opening => {
+      const rate = [0, 0, 0, 0, 0, 0];
+      for (const [k, v] of rates) rate[k] = v;
+      return { t, tool, rate };
+    };
+    const band = (r: RunResult, id: string): BandResult => steadyBands(r).find((b) => b.id === id)!;
+
+    it('the reference run records each opening and the tool it replaced', () => {
+      expect(toolOpenings(base).map((o) => [o.tool, o.old])).toEqual([[TOOL_BRUSH, TOOL_TWEEZERS], [TOOL_SCRAPER, TOOL_BRUSH]]);
+    });
+
+    it('tool.ahead: the new tool works at least 1.35 times as fast as the old one as it opens ("about 1.5", a tenth under)', () => {
+      // the tweezers to 10:00, then the brush, which opens at 10:05
+      const brush = (rate: number, more: Opening[] = []): RunResult =>
+        played(20, (m) => [m < 10 ? [TOOL_TWEEZERS, 50, 10] : [TOOL_BRUSH, 50, 20]], [opens(605, TOOL_BRUSH, [[TOOL_TWEEZERS, 10], [TOOL_BRUSH, rate]]), ...more]);
+      expect(gate(brush(13.5), 'tool.ahead')).toBe(true);
+      expect(gate(brush(13.49), 'tool.ahead')).toBe(false);
+      expect(band(brush(13.5), 'tool.ahead').value).toBe('brush 1.35x');
+      // every opening is judged: one a little behind the limit is a miss
+      const scraper = (rate: number): Opening => opens(1145, TOOL_SCRAPER, [[TOOL_BRUSH, 100], [TOOL_SCRAPER, rate]]);
+      expect(gate(brush(13.5, [scraper(135)]), 'tool.ahead')).toBe(true);
+      expect(gate(brush(13.5, [scraper(134.9)]), 'tool.ahead')).toBe(false);
+    });
+
+    it('tool.ahead: the old tool is the one most at work in the five minutes before the opening', () => {
+      // the scraper opens at 20:30; tweezers to 15:00, then the brush for `brush` of the five minutes and the tweezers for the rest
+      const run = (brush: number, scraper: number): RunResult =>
+        played(30, (m) => [m >= 15 && m < 15 + brush ? [TOOL_BRUSH, 50, 100] : [TOOL_TWEEZERS, 50, 10]], [
+          opens(1230, TOOL_SCRAPER, [[TOOL_TWEEZERS, 10], [TOOL_BRUSH, 100], [TOOL_SCRAPER, scraper]]),
+        ]);
+      // the brush most at work (150 s to 100 s; the tweezers' 750 s before 15:00 is not read): against the brush
+      expect(toolOpenings(run(3, 135))[0].old).toBe(TOOL_BRUSH);
+      expect(gate(run(3, 135), 'tool.ahead')).toBe(true);
+      expect(gate(run(3, 134.9), 'tool.ahead')).toBe(false);
+      // the tweezers most at work (150 s to 100 s): against the tweezers
+      expect(toolOpenings(run(2, 134.9))[0].old).toBe(TOOL_TWEEZERS);
+      expect(gate(run(2, 134.9), 'tool.ahead')).toBe(true);
+    });
+
+    it('tool.ahead: the fan is a second source beside the Glazier, read as the two together against the Glazier alone', () => {
+      // the vac the most at work in the five minutes before; the fan still joins the Glazier
+      const run = (fan: number): RunResult =>
+        played(20, (m) => (m < 10 ? [[TOOL_VAC, 50, 1000], [TOOL_RIDE, 10, 3000]] : [[TOOL_RIDE, 50, 4000], [TOOL_FAN, 5, 1000]]), [
+          opens(630, TOOL_FAN, [[TOOL_VAC, 1500], [TOOL_RIDE, 4000], [TOOL_FAN, fan]]),
+        ]);
+      expect(toolOpenings(run(1400))[0].old).toBe(TOOL_RIDE);
+      expect(gate(run(1400), 'tool.ahead')).toBe(true);
+      expect(gate(run(1399), 'tool.ahead')).toBe(false);
+      expect(band(run(1400), 'tool.ahead').value).toBe('fan with the Glazier 1.35x');
+    });
+
+    it('tool.ahead.play: never behind in play, the new tool\'s take a second at work in the five minutes after at least the old one\'s in the five before', () => {
+      // the brush opens at 10:30: the tweezers at 10 a second from 5:00 to 10:00, the brush at `after` from 11:00 to 16:00;
+      // the tweezers' 100 a second before 5:00, and the minute the brush opens in, are not read
+      const run = (after: number, mins = 20): RunResult =>
+        played(mins, (m) => (m < 5 ? [[TOOL_TWEEZERS, 50, 100]] : m < 10 ? [[TOOL_TWEEZERS, 50, 10]] : m === 10 ? [[TOOL_TWEEZERS, 20, 1], [TOOL_BRUSH, 20, 1]] : [[TOOL_BRUSH, 50, after]]), [
+          opens(630, TOOL_BRUSH, [[TOOL_TWEEZERS, 10], [TOOL_BRUSH, 20]]),
+        ]);
+      expect(gate(run(10), 'tool.ahead.play')).toBe(true);
+      expect(gate(run(9.9), 'tool.ahead.play')).toBe(false);
+      expect(band(run(15), 'tool.ahead.play').value).toBe('brush 1.50x');
+      // a shift that ends before the five minutes after are over does not judge the opening
+      expect(gate(run(5, 15), 'tool.ahead.play')).toBe(true);
+      expect(band(run(5, 15), 'tool.ahead.play').value).toBe('n/a');
+      expect(gate(run(5, 16), 'tool.ahead.play')).toBe(false);
+    });
+
+    it('tool.ahead.play: each tool at work 30 s or more in its five minutes, or the opening is a miss', () => {
+      // the tweezers `before` seconds in all from 5:00 to 10:00, the brush `after` seconds in all from 11:00 to 16:00
+      const run = (before: number, after: number): RunResult =>
+        played(20, (m) => (m === 7 ? [[TOOL_TWEEZERS, before, 10]] : m === 12 ? [[TOOL_BRUSH, after, 20]] : []), [opens(630, TOOL_BRUSH, [[TOOL_TWEEZERS, 10], [TOOL_BRUSH, 20]])]);
+      expect(gate(run(30, 30), 'tool.ahead.play')).toBe(true);
+      expect(gate(run(30, 29), 'tool.ahead.play')).toBe(false);
+      expect(gate(run(29, 30), 'tool.ahead.play')).toBe(false);
+      expect(band(run(30, 29), 'tool.ahead.play').value).toBe('brush n/a (under 30 s at work)');
+    });
+
+    it('tool.ahead.play: for the fan, the Glazier and the fan together a second the Glazier is at work', () => {
+      // the Glazier at 4,000 a second before; after, at 3,000 a second, with the fan adding `fan` a second for 10 s a minute
+      const run = (fan: number): RunResult =>
+        played(20, (m) => (m < 10 ? [[TOOL_RIDE, 50, 4000]] : [[TOOL_RIDE, 50, 3000], [TOOL_FAN, 10, fan]]), [opens(630, TOOL_FAN, [[TOOL_RIDE, 4000], [TOOL_FAN, 4000]])]);
+      expect(gate(run(5000), 'tool.ahead.play')).toBe(true);
+      expect(gate(run(4990), 'tool.ahead.play')).toBe(false);
+    });
+
+    it('tool.ahead.shift: the shift\'s own removal around an opening is shown, not gated (chance moves it by a fifth either way)', () => {
+      const b = band(base, 'tool.ahead.shift');
+      expect(b.gate).toBe(false);
+      expect(b.value).toMatch(/^brush \d+\.\d\dx, scraper \d+\.\d\dx$/);
     });
   });
 

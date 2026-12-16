@@ -11,10 +11,11 @@ import { FINDS } from '../../src/content/finds.ts';
 import { MILESTONES, namedByBrief } from '../../src/content/milestones.ts';
 import { ZONE_STARS } from '../../src/content/perks.ts';
 import { TICKETS } from '../../src/content/tickets.ts';
+import { TOOL_FAN, TOOL_RIDE } from '../../src/content/tools.ts';
 import { HOUSE_SEED, ZONES } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { MODELS, type PolicyId } from './models.ts';
-import type { RunResult } from './sim-run.ts';
+import type { RunResult, Sample } from './sim-run.ts';
 
 export interface BandResult {
   id: string;
@@ -199,6 +200,114 @@ export const BEST_GAP_MAX = 4 * MIN;
 export function bestGapBand(r: RunResult): BandResult {
   const g = longestPurchaseGap(r);
   return { id: 'cadence.best', text: 'best-payback policy: no gap between purchases longer than 4 minutes until the catalog is bought out', value: fmtSecs(g), pass: g <= BEST_GAP_MAX, gate: true };
+}
+
+/**
+ * "A new tool opens clearly ahead of what the player was using at the time (about 1.5 times), never behind it"
+ * (docs/SPEC.md, "Rules for tools"; D212). The brief's 1.5 is a ratio of tools' rates, in the power budget's own
+ * unit (raw rate, the sprinkles a second while the tool works): the new tool as it opens against the tool in use with
+ * the levels the player owned then, both at the width each really clears (econ.ts workRate). "About" is read as D50
+ * reads it, a tenth: at least 1.35.
+ */
+export const AHEAD_MIN = 1.35;
+/** "Never behind it", in play: the new tool's rate at work in its first minutes against the old tool's just before (D212). */
+export const BEHIND_MIN = 1;
+/** Minutes each side of an opening that the readings in play take. */
+export const OPENING_MINS = 5;
+/** Least time at work with a tool in a window for its rate at work there to be read, in seconds. */
+export const OPENING_WORK_MIN = 30;
+
+/** The tools' names in the report, in the order of TOOLS. */
+const TOOL_NAMES: readonly string[] = ['tweezers', 'brush', 'scraper', 'vac', 'Glazier', 'fan'];
+/** A tool that opens as a second source beside another, not in its place: the fan, "used alongside the ride-on" (the brief). */
+const ALONGSIDE: ReadonlyMap<number, number> = new Map([[TOOL_FAN, TOOL_RIDE]]);
+
+/** One tool's opening, read three ways (D212). */
+export interface ToolOpening {
+  tool: number;
+  name: string;
+  /** When the unlock was bought, seconds into the shift. */
+  t: number;
+  /** What the player was using: the tool with the most time at work in the five minutes before (the fan: the Glazier, which it joins). */
+  old: number;
+  /** The new tool's work rate as it opened over the old tool's then; for a second source, the two together over the old one alone (gated). */
+  rate: number;
+  /**
+   * In play: what the new tool took a second at work in the five minutes after the minute it opened in, over what the
+   * old one took a second at work in the five minutes before (a second source: both, a second the old one was at work).
+   * NaN when either was at work for under 30 s; undefined when the run ended first (gated: never behind).
+   */
+  play: number | undefined;
+  /** The player's own removal a second of the shift, five minutes from two minutes after against the five before (D36's reading; shown); undefined when the run ended first. */
+  shift: number | undefined;
+}
+
+/** Every tool that opened in a run, read at its opening (D212). */
+export function toolOpenings(r: RunResult): ToolOpening[] {
+  const n = r.samples.length;
+  /** A running total at whole minute i of the shift (0 at the start). */
+  const at = (i: number, f: (x: Sample) => number): number => (i <= 0 ? 0 : f(r.samples[i - 1]));
+  const work = (k: number, a: number, b: number): number => at(b, (x) => x.toolWork[k]) - at(a, (x) => x.toolWork[k]);
+  const took = (k: number, a: number, b: number): number => at(b, (x) => x.removedTool[k]) - at(a, (x) => x.removedTool[k]);
+  const own = (a: number, b: number): number => (at(b, (x) => x.removedPlayer) - at(a, (x) => x.removedPlayer)) / ((b - a) * MIN);
+  const out: ToolOpening[] = [];
+  for (const o of r.openings) {
+    const m = Math.floor(o.t / MIN);
+    const m0 = Math.max(0, m - OPENING_MINS);
+    let old = ALONGSIDE.get(o.tool) ?? -1;
+    if (old < 0) {
+      old = 0;
+      for (let k = 0; k < o.rate.length; k++) if (k !== o.tool && work(k, m0, Math.min(m, n)) > work(old, m0, Math.min(m, n))) old = k;
+    }
+    const beside = ALONGSIDE.has(o.tool);
+    const rate = beside ? (o.rate[old] + o.rate[o.tool]) / o.rate[old] : o.rate[o.tool] / o.rate[old];
+    let play: number | undefined;
+    const a = m + 1;
+    const b = a + OPENING_MINS;
+    if (b <= n) {
+      const wOld = work(old, m0, m);
+      const wNew = work(beside ? old : o.tool, a, b);
+      const before = took(old, m0, m) / wOld;
+      const after = (took(o.tool, a, b) + (beside ? took(old, a, b) : 0)) / wNew;
+      play = wOld < OPENING_WORK_MIN || wNew < OPENING_WORK_MIN ? NaN : after / before;
+    }
+    const shift = m + 7 <= n && m > 0 ? own(m + 2, m + 7) / own(m0, m) : undefined;
+    out.push({ tool: o.tool, name: TOOL_NAMES[o.tool], t: o.t, old, rate, play, shift });
+  }
+  return out;
+}
+
+/** The opening bands (D212): the tools' rates gated at about 1.5 times, never behind in play, and the shift's own removal shown. */
+export function openingBands(r: RunResult): BandResult[] {
+  const ops = toolOpenings(r);
+  const x = (v: number): string => `${v.toFixed(2)}x`;
+  const named = (o: ToolOpening): string => (ALONGSIDE.has(o.tool) ? `${o.name} with the ${TOOL_NAMES[o.old]}` : o.name);
+  const list = (f: (o: ToolOpening) => string | null): string => ops.map((o) => [named(o), f(o)]).filter(([, v]) => v !== null).map(([k, v]) => `${k} ${v}`).join(', ') || 'n/a';
+  const played = ops.filter((o) => o.play !== undefined);
+  const shifted = ops.filter((o) => o.shift !== undefined);
+  return [
+    {
+      id: 'tool.ahead',
+      text: `a new tool opens about 1.5 times ahead of the tool in use: its work rate as it opens against the old tool's with the levels owned then (the fan: with the Glazier against the Glazier alone), at least ${AHEAD_MIN}`,
+      value: list((o) => x(o.rate)),
+      pass: ops.every((o) => o.rate >= AHEAD_MIN),
+      gate: true,
+    },
+    {
+      id: 'tool.ahead.play',
+      text: `never behind it in play: what the new tool takes a second at work in the ${OPENING_MINS} minutes after the minute it opens in, against the old tool in the ${OPENING_MINS} before, at least ${BEHIND_MIN} (each at work ${OPENING_WORK_MIN} s or more)`,
+      value: list((o) => (o.play === undefined ? null : Number.isNaN(o.play) ? 'n/a (under 30 s at work)' : x(o.play))),
+      pass: played.every((o) => o.play! >= BEHIND_MIN),
+      gate: true,
+    },
+    {
+      id: 'tool.ahead.shift',
+      text: `the player's own removal a second of the shift, ${OPENING_MINS} minutes from two minutes after an opening against the ${OPENING_MINS} before, at least ${AHEAD_MIN} (D36's reading: those minutes hold the shopping, the map and the first trips as well, and chance moves it by a fifth either way)`,
+      value: list((o) => (o.shift === undefined ? null : x(o.shift))),
+      pass: shifted.every((o) => o.shift! >= AHEAD_MIN),
+      gate: false,
+    },
+  ];
 }
 
 /** Gaps between beats (something new), from the start of the shift. */
@@ -589,22 +698,8 @@ export function steadyBands(r: RunResult): BandResult[] {
   out.push(...milestoneBands(r));
   // payback: gated from M3 (D93, D107)
   out.push(...paybackBands(r));
-  // a new tool opens ahead of the old one (D36): the player's own removal in the
-  // five minutes before the unlock against five minutes starting two minutes after
-  const player = [0, ...r.samples.map((s) => s.removedPlayer)];
-  const rate = (a: number, b: number): number => (a < 0 || b >= player.length ? NaN : (player[b] - player[a]) / ((b - a) * 60));
-  const ahead: string[] = [];
-  let aheadOk = true;
-  for (const [key, name] of [['brush', 'brush'], ['scraper', 'scraper'], ['vac', 'vac'], ['ride', 'Glazier']] as const) {
-    const t = r.firsts[key];
-    if (t === null) continue;
-    const m = Math.floor(t / 60);
-    const ratio = rate(m + 2, m + 7) / rate(Math.max(0, m - 5), m);
-    if (!Number.isFinite(ratio)) continue;
-    ahead.push(`${name} ${ratio.toFixed(2)}x`);
-    if (ratio < 1.3) aheadOk = false;
-  }
-  out.push({ id: 'tool.ahead', text: 'a new tool opens about 1.5x ahead of the old one (delivered rate)', value: ahead.join(', ') || 'n/a', pass: aheadOk, gate: false });
+  // a new tool opens about 1.5 times ahead of the tool in use, never behind it (D212)
+  out.push(...openingBands(r));
   // removal rate over ten-minute windows keeps rising until Last Call begins (windows that end before it)
   const removed = [0, ...r.samples.map((s) => TOTAL_SPRINKLES - s.remaining)];
   const stop = r.lastCall ?? r.secs;

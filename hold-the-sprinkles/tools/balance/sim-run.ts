@@ -3,10 +3,12 @@
 
 import { ACHIEVEMENTS } from '../../src/content/achievements.ts';
 import { BEATS } from '../../src/content/beats.ts';
+import { CATALOG, CATALOG_INDEX } from '../../src/content/catalog.ts';
 import { MILESTONES } from '../../src/content/milestones.ts';
 import { TICKETS } from '../../src/content/tickets.ts';
+import { TOOL_COUNT, TOOLS } from '../../src/content/tools.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
-import { attachSim, createSim, generateWorld, isCrewSource, isPlayerSource, refreshDerived, secondHelpingFrom, starsEarned, step, topCertified, type Sim, type World } from '../../src/sim/index.ts';
+import { attachSim, createSim, generateWorld, isCrewSource, isPlayerSource, refreshDerived, secondHelpingFrom, starsEarned, step, topCertified, workRate, type Sim, type World } from '../../src/sim/index.ts';
 import { Bot, type PerkTaken, type Purchase } from './bot.ts';
 import { MODELS, type PolicyId } from './models.ts';
 
@@ -25,6 +27,21 @@ export interface Sample {
   colonies: number;
   inlets: number;
   debt: number;
+  /** Seconds spent at work with each tool so far (in hand and in use, the pouch not full), in the order of TOOLS. */
+  toolWork: number[];
+  /** Sprinkles each tool has taken so far (its own source: what the swarm adds is not in it), in the order of TOOLS. */
+  removedTool: number[];
+}
+
+/**
+ * A tool's opening (docs/SPEC.md, "Rules for tools"): when its unlock was bought, seconds into the shift, and the
+ * work rate (src/sim/econ.ts workRate) of every tool on the player's stats just after it, in the order of TOOLS: the
+ * new tool as it opens, the others as the player had them then.
+ */
+export interface Opening {
+  t: number;
+  tool: number;
+  rate: number[];
 }
 
 export interface Beat {
@@ -66,6 +83,8 @@ export interface RunResult {
   stars: number;
   perks: PerkTaken[];
   habits: Bot['habits'];
+  /** Each tool unlocked, as it opened (the starting tool has none). */
+  openings: Opening[];
   /** Share of all sprinkles removed at each checkpoint (minutes -> share). */
   share: Record<number, number>;
   /** When Last Call began, when the last sprinkle was the only one left, and when the bell ended the shift (seconds), or null. */
@@ -182,6 +201,7 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
   const finds: { t: number; k: number }[] = [];
   const milestones: { t: number; index: number }[] = [];
   const loops: Loop[] = [];
+  const openings: Opening[] = [];
   const printed = new Set<number>();
   // the first of each M4 system (content/beats.ts names them)
   const firstOf = (id: string, t: number, what: string): void => {
@@ -208,6 +228,9 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
           else if (e.item === 'scraper.unlock') firsts.scraper = t;
           else if (e.item === 'vac.unlock') firsts.vac = t;
           else if (e.item === 'ride.unlock') firsts.ride = t;
+          // a tool opened: every tool's work rate on the stats it opened with
+          const tool = TOOLS.findIndex((x) => x.unlock !== null && x.unlock === CATALOG[CATALOG_INDEX.get(e.item)!].stat);
+          if (tool >= 0) openings.push({ t, tool, rate: TOOLS.map((_, k) => workRate(k, sim.d)) });
           // a tool unlocked closes a loop (the fork is a tool too)
           if (/^(brush|scraper|vac|ride|fan|fork)\.unlock$/.test(e.item)) loops.push({ t, kind: 'tool' });
           // a planned beat bought from the catalog (zones come from their certificates)
@@ -310,6 +333,8 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
         colonies: s.colonies.length,
         inlets: s.inlets.length - 1,
         debt: s.debt,
+        toolWork: Array.from(s.toolWork, (x) => x / 60),
+        removedTool: Array.from(s.removedBy.subarray(0, TOOL_COUNT)),
       });
       const min = s.tick / 3600;
       if (CHECKPOINTS.includes(min)) share[min] = (TOTAL_SPRINKLES - s.remaining) / TOTAL_SPRINKLES;
@@ -324,6 +349,7 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
     seed,
     secs: s.tick / 60,
     firsts,
+    openings,
     purchases: bot.purchases,
     samples,
     beats,

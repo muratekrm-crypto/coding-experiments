@@ -3591,3 +3591,67 @@ Numbered, newest last. One or two sentences of reasoning each.
     against 1,100 to 2,050 before. That is a source of D190's falls in its own right. When swapped tickets
     come round, or a deck that runs longer, is a rule or content choice for LG-4.
   - LG-4's price fit starts from this decision: every run differs from about 2:11 on.
+- **D212. A new tool opens about 1.5 times ahead: gated on the tools' rates, and never behind in play (M5, job
+  LG-3; review A, finding 6; D36's reading is now shown, not the gate).** The brief ("Rules for tools"):
+  "Over the run the player's own raw rate grows roughly a thousandfold, from about 3 sprinkles a second to
+  several thousand: five jumps of about four times each, counting a tool's unlock together with all of its
+  levels. A new tool opens clearly ahead of what the player was using at the time (about 1.5 times), never
+  behind it." `tool.ahead` read this on the player's delivered rate (D36: the player's own removal a second
+  of the shift, five minutes from two minutes after the unlock against the five minutes before), with a
+  limit of 1.3, and was not gated; review A found the Glazier at 1.21 (house) and the scraper at 1.28 (seed
+  44).
+  - *What is measured.* The brief's 1.5 sits in its power budget, whose unit is a tool's raw rate (the
+    sprinkles a second while it works). So the gate compares the tools' rates: the new tool's work rate as
+    its unlock is bought against the old tool's with the levels owned at that moment, each at the width it
+    really clears (`workRate` in `src/sim/econ.ts`, which takes off the lane overlap of the scraper and the
+    Glazier), recorded in every run (`RunResult.openings` in `tools/balance/sim-run.ts`). D106's content
+    test compares them at the plan's times; this measures them in the real runs.
+  - *The old tool* is "what the player was using at the time": the tool most at work in the five minutes
+    before the opening, not the row before it in the list.
+  - *Which tools.* Every tool with an unlock: the brush, the scraper, the vac, the Glazier and the fan. The
+    fan is "a second source used alongside the ride-on", so it is read as the Glazier and the fan together
+    against the Glazier alone (read as a replacement it would score about 0.35, which misreads the brief).
+    The Dowsing Fork removes nothing.
+  - *"About"* is a tenth, as D50 reads it: at least 1.35, gated (`tool.ahead`).
+  - *"Never behind it"* is read in play and gated (`tool.ahead.play`): what the new tool takes a second at
+    work in the five minutes after the minute it opens in, against what the old tool took a second at work
+    in the five minutes before, at least 1. Each side needs 30 s at work or the opening is a miss; for the
+    fan, the Glazier's and the fan's removal together, a second the Glazier is at work. An opening too near
+    the end of a run to read is skipped.
+  - *D36's reading* stays in the report, shown and not gated (`tool.ahead.shift`, against 1.35): those
+    minutes also hold the shopping, the map, the reading pause, the walk to the new zone and the first
+    trips, and another throw of the reference's coin on the same donut moves it a lot (20 runs: the
+    scraper 1.28 to 1.93, the vac 1.28 to 1.90, the Glazier 1.10 to 2.18, the fan 0.75 to 1.78; standard
+    deviations 0.18 to 0.26). With no change to the Glazier, the house seed's reading moved from 1.21 to
+    1.59 between the committed report and b71f0e6f, and seed 33's from 1.96 to 1.12. The review's 1.21 and
+    1.28 are this reading; a gate on it would be a lottery.
+  - *Why play is gated at 1 and not 1.35.* In play the Glazier sits near its rates' ratio (mean 1.42, 1.25
+    to 1.85). Meeting 1.35 in play on every run would need about 1.65 by the rates, and the brief's table
+    caps it near 1.53 (the Glazier's unlock needs the vac at full, which the table puts at 1,500; the full
+    Glazier may be at most 4,800, a fifth over the table's 4,000, as the content test allows; and it has
+    six levels of at least 10% each). A faster Glazier would also bring the bell forward, which is LG-4's.
+  - *The game: no row changed.* On 20 runs (the five seeds and four throws of the coin, at b71f0e6f) the
+    rates are: the brush 2.87, the scraper 1.41, the vac 1.49 to 1.53, the Glazier 1.41 to 1.45, the fan
+    with the Glazier 1.75 to 1.78. In play the lowest readings are the brush 2.66, the scraper 1.25, the
+    vac 1.33, the Glazier 1.25 and the fan 1.50. The five jumps of about four times, and the arrival
+    times, are as they were.
+  - *Rejected:*
+    - The scraper behind the fifth tub (its unlock and first width and push levels at $250, by the path
+      rule), to bring it into the brief's 40 to 50 minutes: it arrives at 37:37 to 40:26, and at 29:17 on
+      seed 44, where a random purchase bought the fourth tub early. It brought every run to 41:00 to
+      43:28, but moved the scraper's last level and the vac's first into the 60-to-90-minute half hour,
+      raising that half hour's median payback by about 1.7 minutes, and the gated two-hour `payback.rise`
+      then missed on 4 runs of 20 (none before), the house seed among them. Nor did it lift the lowest
+      scraper in play (1.25, seed 11, third throw).
+    - The zone 3 certificate before the scraper: the path rule forces its price to $400 or more.
+    - Gating D36's reading, or the reading in play at 1.35: above.
+    - A faster Glazier at its start, or a slower vac at full: capped by the brief's table and the 10%
+      steps, and either would change the late game.
+  - *Pinned* in `tests/tools/yardstick.test.ts`, 'the tool openings, limit by limit' (8 tests: 1.35
+    against 1.349, every opening judged; the old tool as the one most at work; the fan with the Glazier;
+    1 against 0.99 in play; 30 s at work on each side; an opening too late to read is skipped; the fan's
+    reading in play; the shift's reading not gated).
+  - *For LG-2 and LG-4.* The aimed gust has to keep the fan with the Glazier at 1.35 or more by the rates
+    and at 1 or more in play. The scraper still arrives before 40 minutes on most seeds, and the vac once
+    just under 70 (69:09, seed 44): any gate on arrival times (TOOL-006) has to protect the
+    60-to-90-minute payback median.
