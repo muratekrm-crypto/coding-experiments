@@ -61,9 +61,18 @@ and at each milestone exit.
   in the session's cost units. Conservatively 1% is about $12 of those units (the $85 spent between the
   user's "under 25 percent" and "7%"), so 50% is at least about $520 away. Ask for the figure at each
   demo, and pause to ask if the window's spend passes about $580 first.
-- Running (from 11a7d595): LG-1 (tier 3), LG-2 (tier 4), LG-3 (tier 4), M5-14 (tier 2) and M5-3 (tier 1),
-  each in its own worktree. Then LG-4 (tier 5, after LG-1 to LG-3) and M5-13, the M5 exit. Demos: after
-  LG-2 and LG-3 (one demo if they come back close together), after LG-4, and at the M5 exit.
+- Running (from b71f0e6f, started about 21:10 UTC): LG-1 (tier 3), LG-2 (tier 4), LG-3 (tier 4) and M5-14
+  (tier 2), each in its own worktree. Then LG-4 (tier 5, after LG-1 to LG-3) and M5-13, the M5 exit.
+  Demos: after LG-2 and LG-3 (one demo if they come back close together), after LG-4, and at the M5 exit.
+- Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
+  test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
+  CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
+  and the whole-game bell hash), VER-027 (open bands until the M5 exit; `tool.ahead` is LG-3's), TECH-043
+  (the tick budget leaves out the flies and the fan: M7), END-010 and ECO-038 (their figures are from
+  before the M5 exit; the exit's matrix refreshes them). TOOL-015 and TOOL-016 wait for LG-2, which
+  changes how a gust is called. Left todo, small tier 1 work for later: VER-022 (a content test that fails
+  while any row is still planned), VER-021 (text length limits for every table, not only the catalog and
+  tickets), TECH-003 (the licence list it names, `docs/CREDITS.md`, does not exist yet: M7).
 
 ## Current milestone: M5 The full arc (in progress)
 
