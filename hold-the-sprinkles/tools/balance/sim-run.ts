@@ -122,7 +122,7 @@ const BEAT_TEXT: Record<string, string> = {
   'system.flag': 'system: the swarm flag',
 };
 
-/** The milestones that are beats (something new): the tenths of the donut and the start of the countdown (content/beats.ts). */
+/** The milestones that are beats (something new, "a major milestone"): the tenths of the donut and the start of the countdown (content/beats.ts, D199). */
 const MILESTONE_BEATS = new Map(
   BEATS.filter((b) => b.kind === 'milestone' && b.share !== undefined).map((b) => {
     const i = MILESTONES.findIndex((m) => (m.kind === 'share' && Math.abs(m.n - b.share!) < 1e-9) || (m.kind === 'countdown' && Math.abs(1 - m.n / TOTAL_SPRINKLES - b.share!) < 1e-9));
@@ -210,7 +210,7 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
           }
           break;
         case 'zoneDone':
-          beats.push({ t, id: `zone.${e.zone}.done`, what: `zone ${e.zone} finished` });
+          // a closed loop, not something new: a zone is new when its certificate opens it (D199)
           loops.push({ t, kind: 'zone' });
           break;
         case 'ticketPrinted':

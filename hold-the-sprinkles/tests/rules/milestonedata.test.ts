@@ -46,11 +46,16 @@ describe('milestone text', () => {
     expect(milestoneText(M('ladder', 1_000_000)).line).toBe('Management has noticed. Management has no further comment.');
     expect(milestoneText(M('share', 0.125)).title).toBe('12.5% of the donut');
     expect(milestoneText(M('share', 0.5)).title).toBe('50% of the donut');
+    // the two D199 chose from the measured curve
+    expect(milestoneText(M('ladder', 1_250_000)).title).toBe('1,250,000 removed');
+    expect(milestoneText(M('share', 0.45)).title).toBe('45% of the donut');
     expect(milestoneText(M('countdown', 10)).title).toBe('10 to go');
     setLocale('tr');
     expect(milestoneText(M('ladder', 1000)).title).toBe('1.000 şeker gitti');
     expect(milestoneText(M('share', 0.125)).title).toBe('Donutun %12,5 kadarı temiz');
     expect(milestoneText(M('countdown', 100_000)).title).toBe('100.000 şeker kaldı');
+    expect(milestoneText(M('ladder', 1_250_000)).title).toBe('1.250.000 şeker gitti');
+    expect(milestoneText(M('share', 0.45)).title).toBe('Donutun %45 kadarı temiz');
     expect(tIn('tr', 'milestone.head')).toBe('Kilometre taşı');
   });
 });

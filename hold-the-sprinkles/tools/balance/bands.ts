@@ -8,11 +8,12 @@
 
 import { CATALOG_INDEX, CATALOG, worthOf } from '../../src/content/catalog.ts';
 import { FINDS } from '../../src/content/finds.ts';
-import { MILESTONES } from '../../src/content/milestones.ts';
+import { MILESTONES, namedByBrief } from '../../src/content/milestones.ts';
 import { ZONE_STARS } from '../../src/content/perks.ts';
 import { TICKETS } from '../../src/content/tickets.ts';
-import { ZONES } from '../../src/content/zones.ts';
+import { HOUSE_SEED, ZONES } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
+import { MODELS, type PolicyId } from './models.ts';
 import type { RunResult } from './sim-run.ts';
 
 export interface BandResult {
@@ -81,7 +82,11 @@ export function shareAtCheckpoint(r: RunResult, m: number): number | undefined {
 // four-minute ceiling moved to the best-payback policy as the brief words it; that policy's band is cadence.best (D186)
 // payback.start and payback.outliers joined it with D198: the band now judges every level whose worth is income, as
 // the catalog card does (the late tweezers, the hand premium and the earning unlocks); their misses are LG-4's repricing
-export const OPEN_UNTIL_M5_EXIT = new Set<string>(['cadence.best', 'novelty.max', 'payback.outliers', 'payback.rise', 'payback.start', 'removal.rising']);
+// share.4:00 and finds.pace joined it with D199: the two milestones it added pay a star each and the perk prices rose
+// with them, the reference takes its perks a few minutes sooner, and the late game answers that strongly (the house
+// seed's share at 4:00 went to 81.8%, its finds to one every 12:11); share.4:00 already missed on three matrix seeds.
+// Both are LG-4's, with the bell and the stars
+export const OPEN_UNTIL_M5_EXIT = new Set<string>(['cadence.best', 'finds.pace', 'novelty.max', 'payback.outliers', 'payback.rise', 'payback.start', 'removal.rising', 'share.4:00']);
 /** Open bands that were gated on the first two hours before the runs reached the bell; the rest were reported only. */
 export const GATED_TO_TWO_HOURS = new Set<string>(['novelty.max', 'payback.rise']);
 
@@ -203,6 +208,120 @@ export function beatGaps(r: RunResult): number[] {
   for (let i = 1; i < ts.length; i++) out.push(ts[i] - ts[i - 1]);
   out.push(r.secs - ts[ts.length - 1]);
   return out;
+}
+
+/** A milestone's name in the report: "1,000,000", "45%", "1,000,000 left". */
+function milestoneName(index: number): string {
+  const m = MILESTONES[index];
+  if (m.kind === 'share') return `${+(m.n * 100).toFixed(1)}%`;
+  return m.kind === 'ladder' ? m.n.toLocaleString('en-US') : `${m.n.toLocaleString('en-US')} left`;
+}
+
+/** One gap between milestones, in seconds, and where it lies. */
+export interface MilestoneGap {
+  secs: number;
+  where: string;
+}
+
+/**
+ * The spacing of the milestones until the countdown (docs/SPEC.md, "Milestones": "one lands every 5 to 15
+ * minutes until the countdown, which is allowed to come fast"), measured on a run (D199). The gaps run from the
+ * start of the shift to the first milestone, between each two, and to the countdown's first step; a run cut
+ * off before the countdown adds the gap from its last milestone to its end.
+ * - `longest`: the longest of those gaps (the brief's 15 minutes).
+ * - `shortest`: the shortest gap between two milestones, whichever they are (shown).
+ * - `floor`: the shortest gap between two milestones with a threshold chosen for the curve at one end or both
+ *   (the brief's five minutes). The brief names the 1-2-5 rungs, the tenths and the countdown itself, and its
+ *   first rungs come two to five minutes apart while progress is fastest; only the thresholds chosen from the
+ *   measured curve can be held to the floor (content/milestones.ts, namedByBrief). Null when there is none yet.
+ */
+export function milestoneSpacing(r: RunResult): { longest: MilestoneGap; shortest: MilestoneGap | null; floor: MilestoneGap | null } {
+  const ms = [...r.milestones].sort((a, b) => a.t - b.t);
+  const cd = ms.findIndex((m) => MILESTONES[m.index].kind === 'countdown');
+  const until = cd < 0 ? ms : ms.slice(0, cd + 1);
+  const span = (a: { t: number; index: number }, b: { t: number; index: number }): MilestoneGap => ({
+    secs: b.t - a.t,
+    where: `${milestoneName(a.index)} to ${milestoneName(b.index)}, ${fmtHms(a.t)} to ${fmtHms(b.t)}`,
+  });
+  let longest: MilestoneGap = until.length ? { secs: until[0].t, where: `the start to ${milestoneName(until[0].index)}` } : { secs: r.secs, where: 'no milestone' };
+  let shortest: MilestoneGap | null = null;
+  let floor: MilestoneGap | null = null;
+  for (let i = 1; i < until.length; i++) {
+    const g = span(until[i - 1], until[i]);
+    if (g.secs > longest.secs) longest = g;
+    if (shortest === null || g.secs < shortest.secs) shortest = g;
+    const chosen = !namedByBrief(MILESTONES[until[i - 1].index]) || !namedByBrief(MILESTONES[until[i].index]);
+    if (chosen && (floor === null || g.secs < floor.secs)) floor = g;
+  }
+  if (cd < 0 && until.length) {
+    const last = until[until.length - 1];
+    if (r.secs - last.t > longest.secs) longest = { secs: r.secs - last.t, where: `${milestoneName(last.index)} at ${fmtHms(last.t)} to the end of the run, ${fmtHms(r.secs)}` };
+  }
+  return { longest, shortest, floor };
+}
+
+/** The brief's spacing of milestones until the countdown: at most this long between two... */
+export const MILESTONE_GAP_MAX = 15 * MIN;
+/** ... and at least this long where a threshold was chosen for the curve (D199). */
+export const MILESTONE_GAP_MIN = 5 * MIN;
+
+/** The milestone spacing bands of one run (D199): gated for the reference, reported for the other players of the matrix. */
+export function milestoneBands(r: RunResult): BandResult[] {
+  const { longest, shortest, floor } = milestoneSpacing(r);
+  return [
+    {
+      id: 'milestone.gap',
+      text: 'a milestone at least every 15 minutes until the countdown (the shortest gap shown beside)',
+      value: `longest ${fmtClock(longest.secs)} (${longest.where}); shortest ${shortest ? `${fmtClock(shortest.secs)} (${shortest.where})` : '-'}`,
+      pass: longest.secs <= MILESTONE_GAP_MAX,
+      gate: true,
+    },
+    {
+      id: 'milestone.floor',
+      text: "no gap under 5 minutes until the countdown where a threshold was chosen for the curve (the brief's own 1-2-5 rungs and tenths may come faster)",
+      value: floor ? `shortest ${fmtClock(floor.secs)} (${floor.where})` : 'none yet',
+      pass: floor === null || floor.secs >= MILESTONE_GAP_MIN,
+      gate: true,
+    },
+  ];
+}
+
+/**
+ * One cell of the matrix report's milestone table (D199): the longest gap until the countdown and the shortest
+ * where a threshold was chosen, each in bold when it is out of the brief's band.
+ */
+export function milestoneSpacingCell(r: RunResult): string {
+  const { longest, floor } = milestoneSpacing(r);
+  const hi = fmtClock(longest.secs);
+  const lo = floor ? fmtClock(floor.secs) : '-';
+  return `${longest.secs <= MILESTONE_GAP_MAX ? hi : `**${hi}**`} / ${floor === null || floor.secs >= MILESTONE_GAP_MIN ? lo : `**${lo}**`}`;
+}
+
+/**
+ * The matrix report's milestone table (D199): for every player and seed, the longest gap between milestones until
+ * the countdown and the shortest where a threshold was chosen. The reference's are gated through its bands
+ * (`milestone.gap`, `milestone.floor`); the other players' are shown.
+ */
+export function milestoneSpacingTable(all: readonly RunResult[], players: readonly PolicyId[]): string[] {
+  const seedName = (seed: number): string => (seed === HOUSE_SEED ? 'house' : String(seed));
+  const seeds = [...new Set(all.map((r) => r.seed))];
+  const L: string[] = [];
+  L.push('## Milestone spacing, every player', '');
+  L.push(
+    'Until the countdown: the longest gap between milestones (the brief: at most 15 minutes) and, after the slash, the shortest where a threshold was chosen for the curve (at least 5; the brief\'s own 1-2-5 rungs and tenths may come faster). Gated for the reference (its table above), shown for the other players; bold is out of the band (D199).',
+    '',
+  );
+  L.push(`| Player | ${seeds.map(seedName).join(' | ')} |`);
+  L.push(`|---|${seeds.map(() => '---').join('|')}|`);
+  for (const model of players) {
+    const cells = seeds.map((seed) => {
+      const r = all.find((x) => x.model === model && x.seed === seed);
+      return r ? milestoneSpacingCell(r) : '-';
+    });
+    L.push(`| ${MODELS[model].label}${model === 'steady' ? ' (gated)' : ''} | ${cells.join(' | ')} |`);
+  }
+  L.push('');
+  return L;
 }
 
 /** Gaps between events at times `ts` (seconds), from the start of the shift to the end of the run. */
@@ -447,12 +566,15 @@ export function steadyBands(r: RunResult): BandResult[] {
     pass: missing.length === 0 && lastShare >= 0.75 && lastShare <= 0.92,
     gate: true,
   });
-  // novelty: gated from M4, whose tickets, milestones and finds bring the beats between the tools (D136)
+  // novelty: gated from M4, whose tickets, milestones and finds bring the beats between the tools (D136); a zone
+  // counts when its certificate opens it, and a zone finished is a closed loop, not something new (D199)
   const bg = beatGaps(r);
   const bm = median(bg);
   const bx = Math.max(...bg);
   out.push({ id: 'novelty.median', text: 'something new: median gap 8 minutes or less', value: fmtSecs(bm), pass: bm <= 8 * MIN, gate: true });
   out.push({ id: 'novelty.max', text: 'something new: no gap longer than 15 minutes', value: fmtSecs(bx), pass: bx <= 15 * MIN, gate: true });
+  // milestones: one every 5 to 15 minutes until the countdown, on the measured run (D199)
+  out.push(...milestoneBands(r));
   // payback: gated from M3 (D93, D107)
   out.push(...paybackBands(r));
   // a new tool opens ahead of the old one (D36): the player's own removal in the

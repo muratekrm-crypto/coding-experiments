@@ -23,7 +23,7 @@ import { PERKS } from '../../src/content/perks.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { MODE_NO_CREW, MODE_SECONDS } from '../../src/sim/modes.ts';
-import { CATALOG_LEVELS, GATED_TO_TWO_HOURS, OPEN_UNTIL_M5_EXIT, beatGaps, bestGapBand, finishBand, fmtClock, fmtHms, median, paybacks, playerShareMin, purchaseGaps, shareAtSec, steadyBands } from './bands.ts';
+import { CATALOG_LEVELS, GATED_TO_TWO_HOURS, OPEN_UNTIL_M5_EXIT, beatGaps, bestGapBand, finishBand, fmtClock, fmtHms, median, milestoneSpacingTable, paybacks, playerShareMin, purchaseGaps, shareAtSec, steadyBands } from './bands.ts';
 import { MATRIX_POLICIES, MODELS, type PolicyId } from './models.ts';
 import { runAll, type Job } from './pool.ts';
 import { runModel, type RunResult } from './sim-run.ts';
@@ -403,6 +403,9 @@ async function matrix(): Promise<void> {
     '',
   );
 
+  // ---- milestone spacing: gated for the reference on every seed (its bands above), shown for every other player (D199)
+  L.push(...milestoneSpacingTable(all, players));
+
   // ---- perks: each built perk taken by at least one player (PACE-053), over the whole game (gated from M5)
   L.push('## Perks', '');
   L.push(`Every built perk is taken by at least one player of the matrix: a perk nobody takes is filler. ${untaken.length === 0 ? '**Every built perk was taken.**' : `**MISSED**: not taken by anyone: ${untaken.join(', ')}.`}`, '');
@@ -449,7 +452,7 @@ async function matrix(): Promise<void> {
   L.push('');
   L.push('## Beats on the house seed (reference player)', '');
   for (const b of house.beats) L.push(`- ${fmtMin(b.t)} ${b.what}`);
-  L.push('', `Gaps: median ${fmtMin(median(beatGaps(house)))}, longest ${fmtMin(Math.max(...beatGaps(house)))}. The beat list grows with tickets, milestones and finds (M4).`, '');
+  L.push('', `Gaps: median ${fmtMin(median(beatGaps(house)))}, longest ${fmtMin(Math.max(...beatGaps(house)))}. A zone counts when its certificate opens it; a zone finished is a closed loop, counted in the loop bands, not something new (D199).`, '');
 
   const planGaps = BEATS.map((b, i) => b.at - (i ? BEATS[i - 1].at : 0));
   L.push('## Planned beats', '');

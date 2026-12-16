@@ -8,7 +8,8 @@ import { CATALOG, levelCount, priceMc, worthOf } from '../../src/content/catalog
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { PAYBACK_WINDOW, createSim, playWindow, refreshDerived, requirementsMet, type Sim, type Window } from '../../src/sim/index.ts';
-import { CATALOG_LEVELS, COMPLETE_STARS, GATED_TO_TWO_HOURS, OPEN_UNTIL_M5_EXIT, WHOLE_GAME_BANDS, bestGapBand, finishBand, fmtClock, fmtHms, paybacks, playerShareMin, steadyBands, timeSavers } from '../../tools/balance/bands.ts';
+import { MILESTONES } from '../../src/content/milestones.ts';
+import { CATALOG_LEVELS, COMPLETE_STARS, GATED_TO_TWO_HOURS, OPEN_UNTIL_M5_EXIT, WHOLE_GAME_BANDS, bestGapBand, finishBand, fmtClock, fmtHms, milestoneBands, milestoneSpacingTable, paybacks, playerShareMin, steadyBands, timeSavers } from '../../tools/balance/bands.ts';
 import { FIND_DETOUR } from '../../tools/balance/bot.ts';
 import { MODELS } from '../../tools/balance/models.ts';
 import { Policy, incomeRate, openItems, policyPayback } from '../../tools/balance/policies.ts';
@@ -301,6 +302,71 @@ describe('the band limits are the brief\'s', () => {
     // short gaps around one of exactly 15 minutes, then a second longer
     expect(gate(beats([5, 10, 15, 20, 35, 40, 45, 50, 55, 60]), 'novelty.max')).toBe(true);
     expect(gate(beats([5, 10, 15, 20, 35.02, 40, 45, 50, 55, 60]), 'novelty.max')).toBe(false);
+  });
+
+  it('milestones: one at least every 15 minutes until the countdown; none within 5 where a threshold was chosen (D199)', () => {
+    const at = (kind: string, n: number): number => {
+      const i = MILESTONES.findIndex((m) => m.kind === kind && Math.abs(m.n - n) < 1e-12);
+      if (i < 0) throw new Error(`no milestone ${kind} ${n}`);
+      return i;
+    };
+    // milestones at the given minutes, in the table's order of arrival; the run ends at `end` minutes
+    const run = (pairs: [string, number, number][], end = 300): RunResult => ({ ...base, secs: end * 60, milestones: pairs.map(([kind, n, m]) => ({ t: m * 60, index: at(kind, n) })) });
+    const band = (r: RunResult, id: string): boolean => {
+      const b = milestoneBands(r).find((x) => x.id === id)!;
+      expect(b.gate).toBe(true);
+      // the reference's bands carry them
+      expect(steadyBands(r).find((x) => x.id === id)!.pass).toBe(b.pass);
+      return b.pass;
+    };
+    const early: [string, number, number][] = [['ladder', 1000, 6], ['ladder', 2000, 8], ['ladder', 5000, 12], ['ladder', 10_000, 15]];
+    // the brief's own first rungs, two to four minutes apart, are not held to the five-minute floor
+    expect(band(run(early, 20), 'milestone.floor')).toBe(true);
+    expect(band(run(early, 20), 'milestone.gap')).toBe(true);
+    // a gap of exactly 15 minutes passes, a second more does not; the start of the shift counts as the first end
+    expect(band(run([...early, ['ladder', 20_000, 30]], 31), 'milestone.gap')).toBe(true);
+    expect(band(run([...early, ['ladder', 20_000, 30 + 1 / 60]], 31), 'milestone.gap')).toBe(false);
+    expect(band(run([['ladder', 1000, 15 + 1 / 60]], 16), 'milestone.gap')).toBe(false);
+    // a run cut off before the countdown: the stretch since its last milestone counts too
+    expect(band(run(early, 30), 'milestone.gap')).toBe(true);
+    expect(band(run(early, 30 + 1 / 60), 'milestone.gap')).toBe(false);
+    // the countdown's first step ends the last gap; the countdown itself may come fast
+    // (every milestone before it ten minutes apart, the last of them, 90%, at `last` minutes)
+    const upTo = (last: number): [string, number, number][] => {
+      const before = MILESTONES.filter((m) => m.kind !== 'countdown');
+      return before.map((m, k) => [m.kind, m.n, last - 10 * (before.length - 1 - k)]);
+    };
+    const late = (cd: number): [string, number, number][] => [...upTo(300), ['countdown', 1_000_000, cd], ['countdown', 100_000, cd + 1], ['countdown', 10_000, cd + 1.5]];
+    expect(band(run(late(315), 400), 'milestone.gap')).toBe(true);
+    expect(band(run(late(315 + 1 / 60), 400), 'milestone.gap')).toBe(false);
+    expect(band(run(late(315), 400), 'milestone.floor')).toBe(true);
+    // a chosen threshold (1,250,000 or 45%) at either end of a gap: five minutes is enough, a second less is not
+    expect(band(run([['ladder', 1_000_000, 90], ['ladder', 1_250_000, 95], ['ladder', 1_500_000, 100]], 101), 'milestone.floor')).toBe(true);
+    expect(band(run([['ladder', 1_000_000, 90], ['ladder', 1_250_000, 95 - 1 / 60], ['ladder', 1_500_000, 104]], 105), 'milestone.floor')).toBe(false);
+    expect(band(run([['share', 0.4, 190], ['share', 0.45, 200], ['share', 0.5, 205 - 1 / 60]], 206), 'milestone.floor')).toBe(false);
+    // two of the brief's own (the tenths) closer than five minutes: shown, not held to the floor
+    expect(band(run([['share', 0.7, 190], ['share', 0.8, 194]], 200), 'milestone.floor')).toBe(true);
+  });
+
+  it('milestones in the matrix report: every player and seed, what is out of the band in bold (D199)', () => {
+    const idx = (n: number): number => MILESTONES.findIndex((m) => m.kind === 'ladder' && m.n === n);
+    // two milestones, at 6 and 10 minutes, and a run that ends at `end` minutes
+    const run = (model: RunResult['model'], seed: number, end: number, second = 2000): RunResult => ({
+      ...base,
+      model,
+      seed,
+      secs: end * 60,
+      milestones: [
+        { t: 6 * 60, index: idx(second === 2000 ? 1000 : 1_000_000) },
+        { t: 10 * 60, index: idx(second) },
+      ],
+    });
+    const L = milestoneSpacingTable([run('steady', HOUSE_SEED, 20), run('steady', 11, 26), run('casual', HOUSE_SEED, 20, 1_250_000), run('casual', 11, 20)], ['steady', 'casual']);
+    expect(L[0]).toBe('## Milestone spacing, every player');
+    expect(L).toContain('| Player | house | 11 |');
+    // the longest gap (here the stretch to the end of the run), then the shortest where a threshold was chosen
+    expect(L).toContain(`| ${MODELS.steady.label} (gated) | 10:00 / - | **16:00** / - |`);
+    expect(L).toContain(`| ${MODELS.casual.label} | 10:00 / **4:00** | 10:00 / - |`);
   });
 
   it('payback: a median of a minute or two in the first five minutes', () => {

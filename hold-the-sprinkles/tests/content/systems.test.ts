@@ -12,7 +12,7 @@ import { CATALOG, catalogIndex, findItem, levelCount } from '../../src/content/c
 import { CREW, INLET_CAP } from '../../src/content/crew.ts';
 import { DAYLIGHT } from '../../src/content/daylight.ts';
 import { FINDS, FIND_TUNING, HAIR_INDEX } from '../../src/content/finds.ts';
-import { MILESTONES, NAMED_RUNGS, milestoneRemoved } from '../../src/content/milestones.ts';
+import { MILESTONES, NAMED_RUNGS, milestoneRemoved, namedByBrief } from '../../src/content/milestones.ts';
 import { MOMENTS } from '../../src/content/moments.ts';
 import { PARTY, partyMc } from '../../src/content/party.ts';
 import { PERKS, ZONE_STARS } from '../../src/content/perks.ts';
@@ -180,6 +180,23 @@ describe('milestones table', () => {
     for (const m of MILESTONES) expect(m.stars).toBeGreaterThanOrEqual(1);
   });
 
+  it("knows which thresholds the brief names (the 1-2-5 rungs, the tenths, the countdown) and which were chosen for the curve (D199)", () => {
+    expect(MILESTONES.filter((m) => m.fromRuns).map((m) => `${m.kind} ${m.n}`)).toEqual(['ladder 1250000', 'share 0.45']);
+    const chosen = MILESTONES.filter((m) => !namedByBrief(m)).map((m) => `${m.kind} ${m.n}`);
+    expect(chosen).toEqual([
+      'ladder 300000',
+      'ladder 700000',
+      'ladder 1250000',
+      'ladder 1500000',
+      'ladder 2500000',
+      'share 0.125',
+      'share 0.15',
+      'share 0.25',
+      'share 0.35',
+      'share 0.45',
+    ]);
+  });
+
   it('lands one every 5 to 15 minutes until the countdown, on the planned curve', () => {
     const before = MILESTONES.map((m, i) => ({ m, t: minutes[i] })).filter((x) => x.m.kind !== 'countdown');
     expect(before[0].t).toBeLessThanOrEqual(15);
@@ -187,9 +204,11 @@ describe('milestones table', () => {
       const gap = before[i].t - before[i - 1].t;
       const label = `${before[i - 1].m.kind} ${before[i - 1].m.n} -> ${before[i].m.kind} ${before[i].m.n}: ${gap.toFixed(1)} min`;
       expect(gap, label).toBeLessThanOrEqual(15);
-      // the brief names the first rungs, which come faster than that in the first quarter hour
+      // the brief names the first rungs, which come faster than that in the first quarter hour; a threshold
+      // chosen from the measured runs (D199) is held to the floor there (tools/balance/bands.ts, milestone.floor)
       const named = before[i].m.kind === 'ladder' && NAMED_RUNGS.includes(before[i].m.n);
-      if (!named) expect(gap, label).toBeGreaterThanOrEqual(5);
+      const fromRuns = before[i].m.fromRuns === true || before[i - 1].m.fromRuns === true;
+      if (!named && !fromRuns) expect(gap, label).toBeGreaterThanOrEqual(5);
     }
   });
 });
@@ -466,6 +485,14 @@ describe('planned beats', () => {
     for (let lv = 1; lv <= 9; lv++) expect(items).toContain(`paper.cert ${lv}`);
     for (let k = 1; k <= 9; k++) expect(BEATS.some((b) => b.kind === 'milestone' && b.share === k / 10), `${k}0%`).toBe(true);
     expect(BEATS[BEATS.length - 1].kind).toBe('ending');
+  });
+
+  it('counts a zone when it opens, not when it is finished, and only the tenths and the countdown among the milestones (D199)', () => {
+    // a zone finished is a closed loop (docs/SPEC.md, "Cadence"), not something new
+    for (const b of BEATS.filter((x) => x.kind === 'zone')) expect(b.item, b.id).toBe('paper.cert');
+    const shares = BEATS.filter((b) => b.kind === 'milestone').map((b) => b.share!);
+    expect(shares.slice(0, 9).map((x) => Math.round(x * 10))).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(shares.slice(9)).toEqual([1 - 1_000_000 / TOTAL_SPRINKLES]);
   });
 });
 

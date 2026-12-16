@@ -3136,3 +3136,46 @@ Numbered, newest last. One or two sentences of reasoning each.
     - `tests/tools/yardstick.test.ts`, "payback: one rule for the catalog card and the band (D198)";
     - `tests/rules/timeclock.test.ts`: `savedPerMinute` against `estimateGain`'s arithmetic;
     - `tests/rules/clockdata.test.ts`: friction and hookup cards in English and Turkish.
+- **D199. A zone is something new when it opens; the major milestones are the tenths and the countdown;
+  milestone spacing is gated on measured runs; 1,250,000 and 45% added (M5, jobs M5-9 and M5-10).**
+  - *Novelty.* The brief's "something new" is "a tool, a crew type, a zone, a system, a major milestone",
+    and it lists "a zone finished" separately, among the closed loops. So a zone counts once, when its
+    certificate opens it. `tools/balance/sim-run.ts` no longer counts the ten zone-finished beats as new;
+    they still count in `loops.15` and `loops.45`. `zone.1.done` leaves the planned beat list, which now
+    holds 45 beats (planned gaps: median 5 minutes, longest 14).
+  - *Major milestones.* The tenths of the donut and the start of the countdown: the brief names exactly
+    these, with the Staff Party Fund and Last Call, for the stretch after the catalog is bought out. The
+    1-2-5 rungs and the shares between the tenths are milestones, not "something new".
+  - *Spacing on measured runs.* The brief: "Choose the thresholds from the measured progress curve so
+    that one lands every 5 to 15 minutes until the countdown". Two new bands, gated for the reference on
+    every seed and shown for every player in the matrix report ("Milestone spacing, every player"):
+    - `milestone.gap`: the longest gap until the countdown's first step, counted from the start of the
+      shift (and to the end of a run cut off earlier): at most 15 minutes, with the shortest gap shown;
+    - `milestone.floor`: at least 5 minutes for every gap with a chosen threshold at one end or both.
+  - *Why the floor is read that way.* The brief prescribes the 1-2-5 ladder, the tenths and the countdown
+    itself, and its own first rungs land 2:19 to 2:37 apart (10,000 to 20,000 can take 4:16). Only the
+    thresholds chosen to fit the measured curve can be held to the floor (`namedByBrief` in
+    `src/content/milestones.ts`). The planned-curve test excuses the thresholds chosen from the runs
+    (`fromRuns`); the bands hold them.
+  - *Thresholds.* Measured before this change, 1,000,000 to 1,500,000 took 13:45 to 16:10 (seed 33
+    missed) and 40% to 50% took 12:34 to 14:12. Adding 1,250,000 and 45% (a star each, with a ceremony
+    line in both languages) brings the longest gap to 12:11 to 12:49 on the five seeds, and the floor to
+    6:32 to 6:44.
+  - *Stars.* A complete run now earns 228 stars (was 226). The perk prices were scaled by 228/226 as in
+    D162, the two stars going to the largest remainders: the colour chain 15 and the third hand 14 (the
+    first of the 13s in table order). The reference earns 68% to 70% of them (was 66% to 76%, two seeds
+    outside the band).
+  - *Opened until the M5 exit (D160).* The two new stars move the reference's perks a few minutes
+    earlier, and the late game answers strongly: on the house seed the bell went from 4:19:30 to 4:15:50,
+    the share at 4:00 to 81.8% (band 55% to 80%) and the finds to one every 12:11 (band 10 to 12
+    minutes). Other ways of spreading the two stars over the perk prices were tried; none kept the house
+    seed inside, and one moved its bell to 4:08:20. No variant was chosen for its luck. `share.4:00`
+    (which already missed on seeds 11, 33 and 44) and `finds.pace` join `OPEN_UNTIL_M5_EXIT`: `npm run
+    check` reports them, and the full balance run and `npm run verify` still gate them. They are LG-4's,
+    with the bell and the stars. Across the five seeds the gated misses went from 7 to 6.
+  - *Left open.* `novelty.max` misses on seeds 11 (15:24) and 44 (15:35): zone 8 is certified about ten
+    minutes ahead of its plan (2:20 to 2:23, planned 2:32), and nothing new comes before 20% (2:36 to
+    2:38). LG-4's too. A save made before this change past 1,250,000 removed may be refused on load
+    (`SaveError` 'stars': its stars no longer match the table), and one holding the colour chain or the
+    third hand may see that perk refused (both prices rose). There are no players yet; M7-9 owns
+    migrations across content changes.

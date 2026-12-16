@@ -9,6 +9,14 @@
 // progress names a share of the donut, and its time is where the planned curve
 // (PLAN_SHARE) reaches it; tests/content/systems.test.ts keeps them in step.
 // The rest are stated here with a reason.
+//
+// A zone is something new when it opens (its certificate). A zone finished is
+// a closed loop (docs/SPEC.md lists "a zone finished" among those, apart from
+// something new), so it is not a beat here and the balance simulator's novelty
+// bands do not count it; the closed-loop bands do (D199). The major milestones
+// are the tenths of the donut and the start of the countdown, the ones the
+// brief names for the stretch after the catalog is bought out; the rungs of the
+// ladder and the shares between the tenths are not (D199).
 
 export type BeatKind = 'tool' | 'crew' | 'zone' | 'system' | 'milestone' | 'ending';
 
@@ -33,7 +41,6 @@ export const BEATS: readonly BeatDef[] = [
   { id: 'zone.2', kind: 'zone', at: 19, item: 'paper.cert', level: 1 },
   { id: 'crew.ants', kind: 'crew', at: 21, item: 'crew.ants', level: 1 },
   { id: 'system.moments', kind: 'system', at: 25, note: 'the first small moment' },
-  { id: 'zone.1.done', kind: 'zone', at: 30, note: 'the first zone finished (the 0:30 share band: zone 1 is finished around here)' },
   { id: 'zone.3', kind: 'zone', at: 38, item: 'paper.cert', level: 2 },
   { id: 'system.candy', kind: 'system', at: 39, note: 'the first popping-candy chain, in zone 3' },
   { id: 'tool.scraper', kind: 'tool', at: 40, item: 'scraper.unlock', level: 1 },
