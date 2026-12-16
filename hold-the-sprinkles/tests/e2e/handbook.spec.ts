@@ -10,6 +10,7 @@
 // buttons held for real; the hooks stage a purchase, the clock and observe.
 
 import type { Page } from '@playwright/test';
+import { HANDBOOK } from '../../src/content/handbook.ts';
 import { expect, test } from './fixtures.ts';
 
 interface FakePad {
@@ -132,10 +133,12 @@ test('its key opens the Employee Handbook on the controls page, as the keys are 
   await pressFor(page, 'KeyH', 'handbook');
   const v = await peek(page);
   expect(v.page).toBe('controls');
-  // the pages issued from the start; the rest of the binder folded into one line of the index
+  // the pages issued from the start; the rest of the binder, up to the handbook's last page as its table
+  // stands (it grows with the game), folded into one line of the index
   expect(v.issued).toEqual(FROM_START);
   expect(v.unread).toEqual([]);
-  expect(v.index.at(-1)).toBe('Pages 10 to 29: not yet issued');
+  expect(v.index).toHaveLength(FROM_START.length + 1);
+  expect(v.index.at(-1)).toBe(`Pages ${FROM_START.length + 1} to ${HANDBOOK.length}: not yet issued`);
   await expect(page.locator('.hb-sheet .hb-title')).toHaveText('Controls');
   // a row for every control but the fork's, which is not owned yet
   await expect(page.locator('.hb-controls tbody tr')).toHaveCount(17);

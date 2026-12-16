@@ -3655,3 +3655,51 @@ Numbered, newest last. One or two sentences of reasoning each.
     and at 1 or more in play. The scraper still arrives before 40 minutes on most seeds, and the vac once
     just under 70 (69:09, seed 44): any gate on arrival times (TOOL-006) has to protect the
     60-to-90-minute payback median.
+- **D213. The layout check sees what the player sees, where it rests (M5, job M5-14).** `layoutProblems`
+  (`tests/e2e/fixtures.ts`, verification layer 7) skipped opacity 0 only on the element itself. A plaque
+  or find card at the start or end of its slide is transparent and 336 px past the right edge as a whole
+  card, while its lines keep opacity 1, so the check called the lines off-screen. Staged screens meet this
+  often: the card's timer runs on display time and its CSS animation on real time, and a busy software
+  renderer can hold the animation at its first frame (in a diagnostic run of `last-call-map` the Last
+  Call plaque was still at its first frame 4 s after it started). The title's screen test met the end of
+  the slide, `last-call-map` and `-tr` the start.
+  - *Visible* now means `checkVisibility({ opacityProperty: true, visibilityProperty: true })`: nothing
+    under display none, visibility hidden or opacity 0, on the element or any ancestor.
+  - *Where it rests.* Text that is off the edge while a running animation moves it or an ancestor is
+    looked at again every 100 ms by the animations' clock. It counts once it has stayed put off the edge
+    for 80 ms, or if it is still off the edge after 2 s; it does not count if it comes on screen or goes
+    out of sight. A check can take up to 2 s longer when something is moving off the edge.
+  - *Rejected:* ancestor opacity alone (a card caught on its way in, partly transparent and partly past
+    the edge, would still be flagged); making the screens wait for the cards' animations (up to 6 s a
+    picture, and the cards would vanish from the pictures they belong in); skipping everything under a
+    running animation (a card's animation runs all 4.5 s it is up, so its place would never be checked).
+  - *Kept honest:* `tests/e2e/layout.spec.ts` drives the real plaque card through its slide: transparent at
+    0 ms or 4,500 ms, or on its way in, is passed over; stopped past the edge, or resting past it while its
+    animation runs, is found. Against the old check the same test fails at 0 ms with exactly the three
+    plaque lines of the flakes.
+- **D214. Browser tests that failed before the M5 exit, and the rate panel after the bell (M5, job M5-14).**
+  - *The handbook's index.* The binder grew from 29 to 31 pages with the flies and the fan (M5b); the test
+    expected "Pages 10 to 29". It now reads the count from the `HANDBOOK` table and checks that the pages
+    not yet issued fold into one line.
+  - *"Reprint the receipt".* No style hid `.menu-link.hidden` (only the map had a rule), so the Time
+    Clock's reprint link showed from minute one; clicked before the bell it printed the final receipt,
+    stamped SPRINKLES HELD, at 0:00, against D176 ("after the bell"). Being the footer's first link it also
+    took the run-log test's click, so the download never came. `.menu-link.hidden` is now `display: none`
+    (`src/ui/title.css`); the test clicks the export link by its key and first checks the reprint link is
+    hidden before the bell. The whole-game test still reprints after the bell. (The map's own
+    `.map .menu-link.hidden` rule is now redundant and is left as it is.)
+  - *The heads-up display over the title.* `.plaque-card.show`, `.find-card.show` and `.hud-banner.show`
+    set `visibility: visible`, which overrides the hidden they inherit from `.hud.title-open`: a plaque
+    earned just before clocking out showed behind slot 1's time card. They are now hidden by name while the
+    title is up, and the title's screen test checks that nothing of the heads-up display can be seen over
+    it (on a build without the fix it fails in both languages, naming the plaque card's four parts). A
+    heads-up element added later that sets itself visible while showing joins that list.
+  - *The rate panel after the bell is right (D197).* The pictures in `docs/screenshots/m5` that show the
+    crew working after the bell (busbots about 1,170 a second with a rising arrow) predate D197: M5-5
+    retook `ending-held` from a worktree without it. A played ending (the `ending-held` stage, which plays
+    the reference's own shift to one left, then the ride home, the pluck and the bell) shows every crew
+    row at 0.0/s and $0.00/min with no arrow from the first frame after the end; with `rateFrom` forced
+    back to 0 the same stage shows the stale picture. The fixture's `crewRemove` happens before the tick
+    the end begins, so it falls outside the panel's window. The whole-game test now checks the crew rows
+    with one left and with the plate held up after the bell. The stale end-of-shift pictures are retaken
+    at M5-13.

@@ -73,8 +73,16 @@ and at each milestone exit.
   in the report, shown. No tool row changed: on the five seeds after D211 the rates are 1.41 to 2.87 and
   play 1.25 to 3.69 (`npm run check`: PASS, 11/11 steps, 250 s). On those runs the bell rings before
   4:15 on seeds 11 (4:14:42), 33 (4:13:35) and 44 (4:14:36), a `finish` miss in the matrix for LG-4.
+- Merged: M5-14 (tier 2, D213 and D214): every browser test that failed before verify passes. The handbook
+  test reads its page count from the table; two real faults fixed in the style sheet (the receipt's
+  reprint link showed all shift and printed the receipt at 0:00; the plaque and find cards and the banner
+  showed over the title); the layout check now judges visibility through every ancestor and off-screen
+  text where it rests, with `layout.spec.ts` to prove it still finds what rests past the edge. The rate
+  panel after the bell is right (D197): the end-of-shift pictures in `docs/screenshots/m5` predate D197
+  and are retaken at M5-13; the whole-game test now checks the panel. `npm run check`: PASS (11/11 steps,
+  226 s).
 - Back, being merged: LG-2 (tier 4, the gust aimed at a point; its own quick run rang the house bell at
-  4:13:33, under the band) and M5-14 (tier 2, the browser tests). Then LG-4 (tier 5, after LG-1 to LG-3) and M5-13, the M5 exit.
+  4:13:33, under the band). Then LG-4 (tier 5, after LG-1 to LG-3) and M5-13, the M5 exit.
   Demos: after LG-2 and LG-3 (one demo if they come back close together), after LG-4, and at the M5 exit.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,

@@ -90,6 +90,19 @@ const dialog = (page: Page) => page.locator('.dialog:not(.hidden)');
 const sum = (xs: readonly number[]): number => xs.reduce((a, b) => a + b, 0);
 /** Waits that would otherwise wait for as long as the test may run. */
 const WAIT = { timeout: 60_000 };
+/** The heads-up rate panel's crew rows as drawn: who, sprinkles a second, dollars a minute and the trend's class. */
+const crewPanel = (page: Page): Promise<string[]> =>
+  page.locator('.hud-panel .panel-row:not([data-who="you"])').evaluateAll((rows) =>
+    rows.map((r) => {
+      const q = (sel: string): Element => r.querySelector(sel)!;
+      return `${(r as HTMLElement).dataset.who} ${q('.panel-rate').textContent} ${q('.panel-money').textContent} ${q('.panel-trend').className}`;
+    }),
+  );
+/** From the end on the crew have stopped, and the panel counts only since then (D197): every crew row reads nothing, with no arrow. */
+function expectStopped(rows: string[] | null, when: string): void {
+  expect(rows?.length ?? 0, `crew rows on the panel ${when}`).toBeGreaterThan(0);
+  for (const row of rows!) expect(row, when).toMatch(/^\w+ 0\.0\/s \$0\.00\/min panel-trend trend-flat$/);
+}
 
 /**
  * The reference player's shift played headless, as the balance runs play it (tools/balance/sim-run.ts),
@@ -151,9 +164,11 @@ test('the whole game: a full shift played to the ending on the live game, then t
   expect(s.lastCall).toBeLessThan(s.lastOne);
   expect(s.ach).toContain('lastCall');
 
-  // The last sprinkle: the counter reads 1 and the call home goes up; then the pluck, every frame drawn.
+  // The last sprinkle: the counter reads 1 and the call home goes up, the crew stopped on the rate panel;
+  // then the pluck, every frame drawn.
   let banner = false;
   let one = false;
+  let stopped: string[] | null = null;
   for (let i = 0; i < 120 && s.remaining > 0; i++) {
     await drive(page, 0.5, { fps: 10, until: 'cleared' });
     s = await state(page);
@@ -163,11 +178,13 @@ test('the whole game: a full shift played to the ending on the live game, then t
         const b = document.querySelector<HTMLElement>('.hud-banner')!;
         return b.classList.contains('show') && b.dataset.kind === 'lastOne';
       });
+      stopped ??= await crewPanel(page);
     }
   }
   progress(`the last one plucked at tick ${s.tick}`);
   expect(one).toBe(true);
   expect(banner).toBe(true);
+  expectStopped(stopped, 'with one left');
   expect(s.remaining).toBe(0);
   const plucked = s.tick;
   // every one of them removed, each one counted once, the last by hand
@@ -209,6 +226,7 @@ test('the whole game: a full shift played to the ending on the live game, then t
   d = await drawn(page);
   expect(d.endLift).toBeCloseTo(1, 6);
   expect((await state(page)).remaining).toBe(0);
+  expectStopped(await crewPanel(page), 'with the plate held up after the bell');
   await until(page, ENDING_SHOW.ticket + 0.2);
   const last = page.locator('.hud-rail .check-last');
   await expect(last).toHaveCount(1);

@@ -90,30 +90,33 @@ export async function pixelAt(page: Page, x: number, y: number): Promise<number[
   );
 }
 
-/** Layout problems in the interface: text that overflows its box, or anything visible off-screen. */
+/**
+ * Layout problems in the interface: text that overflows its box, text smaller than 12 px, or anything
+ * visible off-screen.
+ *
+ * Visible means it can be seen: nothing that is under display none, visibility hidden or opacity 0, its
+ * own or an ancestor's. A card at the start or the end of its slide is still in the page, at opacity 0
+ * and past the edge, and is not seen there.
+ *
+ * Where a thing is on screen is judged where it rests, not in the middle of a movement. Text that is off
+ * the edge while a running animation moves it or an ancestor (a card sliding or fading in or out) is looked
+ * at again, a tenth of a second at a time, by the animations' own clock: it counts once it has stopped
+ * moving off the edge (the clock moved on and it did not), or if it is still off the edge after two
+ * seconds; it does not count if it comes on screen or goes out of sight. A card that rests off the edge is
+ * still found; one on its way in or out is not taken for one.
+ */
 export async function layoutProblems(page: Page): Promise<string[]> {
-  return page.evaluate(() => {
+  return page.evaluate(async () => {
     const out: string[] = [];
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const root = document.getElementById('ui');
     if (!root) return ['no #ui root'];
-    for (const el of root.querySelectorAll<HTMLElement>('*')) {
-      const cs = getComputedStyle(el);
-      if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
-      if (el.closest('.hidden, .sr-only')) continue;
-      // Hidden from screen readers is not hidden from eyes: the rail, the compass, the fork's gauge and the
-      // counter are aria-hidden (their words are given another way), and their text must still be on screen
-      // and large enough. Only the overflow test passes them over: the counter's digit strips and the
-      // compass strip run past their boxes by design, clipped.
-      const decorative = el.closest('[aria-hidden="true"]') !== null;
-      const hasText = [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '');
-      if (!hasText) continue;
+    const seen = (el: HTMLElement): boolean => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !el.closest('.hidden, .sr-only');
+    // What of it can be seen: its box cut by every ancestor that clips (a
+    // scrolling list, a card). Rows scrolled out of a list are not off-screen.
+    const seenBox = (el: HTMLElement): number[] => {
       const r = el.getBoundingClientRect();
-      if (r.width === 0 || r.height === 0) continue;
-      const label = `${el.className || el.tagName} "${(el.textContent ?? '').trim().slice(0, 30)}"`;
-      // What of it can be seen: its box cut by every ancestor that clips (a
-      // scrolling list, a card). Rows scrolled out of a list are not off-screen.
       let l = r.left;
       let t = r.top;
       let rr = r.right;
@@ -127,13 +130,61 @@ export async function layoutProblems(page: Page): Promise<string[]> {
         rr = Math.min(rr, ar.right);
         b = Math.min(b, ar.bottom);
       }
-      const seen = rr > l && b > t;
-      if (seen && (l < -1 || t < -1 || rr > vw + 1 || b > vh + 1)) out.push(`off-screen: ${label}`);
+      return [l, t, rr, b];
+    };
+    const offScreen = ([l, t, rr, b]: number[]): boolean => rr > l && b > t && (l < -1 || t < -1 || rr > vw + 1 || b > vh + 1);
+    const moving = (el: HTMLElement): boolean => {
+      for (let a: HTMLElement | null = el; a && a !== root; a = a.parentElement) if (a.getAnimations().some((x) => x.playState === 'running')) return true;
+      return false;
+    };
+    const clock = (): number => Number(document.timeline.currentTime ?? 0);
+    const later: { el: HTMLElement; label: string; box: number[]; at: number }[] = [];
+    for (const el of root.querySelectorAll<HTMLElement>('*')) {
+      if (!seen(el)) continue;
+      const cs = getComputedStyle(el);
+      // Hidden from screen readers is not hidden from eyes: the rail, the compass, the fork's gauge and the
+      // counter are aria-hidden (their words are given another way), and their text must still be on screen
+      // and large enough. Only the overflow test passes them over: the counter's digit strips and the
+      // compass strip run past their boxes by design, clipped.
+      const decorative = el.closest('[aria-hidden="true"]') !== null;
+      const hasText = [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '');
+      if (!hasText) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      const label = `${el.className || el.tagName} "${(el.textContent ?? '').trim().slice(0, 30)}"`;
+      const box = seenBox(el);
+      if (offScreen(box)) {
+        if (moving(el)) later.push({ el, label, box, at: clock() });
+        else out.push(`off-screen: ${label}`);
+      }
       if (!decorative && cs.display !== 'inline' && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 2)) {
         out.push(`overflows its box (${el.scrollWidth}x${el.scrollHeight} in ${el.clientWidth}x${el.clientHeight}): ${label}`);
       }
       const size = parseFloat(cs.fontSize);
       if (size < 12) out.push(`text smaller than 12 px (${size}): ${label}`);
+    }
+    // off the edge in the middle of a movement: looked at again until it rests, is seen on screen or not at all
+    const until = performance.now() + 2000;
+    while (later.length > 0) {
+      await new Promise((go) => setTimeout(go, 100));
+      const last = performance.now() >= until;
+      for (let i = later.length - 1; i >= 0; i--) {
+        const w = later[i];
+        const box = w.el.isConnected && seen(w.el) ? seenBox(w.el) : null;
+        if (box === null || !offScreen(box)) {
+          later.splice(i, 1);
+          continue;
+        }
+        const now = clock();
+        const still = box.every((x, k) => Math.abs(x - w.box[k]) < 0.5);
+        if (last || (still && now - w.at >= 80)) {
+          out.push(`off-screen: ${w.label}`);
+          later.splice(i, 1);
+        } else if (!still) {
+          w.box = box;
+          w.at = now;
+        }
+      }
     }
     return out;
   });

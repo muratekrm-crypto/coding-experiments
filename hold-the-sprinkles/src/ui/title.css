@@ -18,8 +18,13 @@
   display: none;
 }
 
-/* While the title is up the HUD (counter, wages, cards) is not shown at all. */
-.hud.title-open {
+/* While the title is up the HUD (counter, wages, cards) is not shown at all. The banner and the cards that
+   slide in at the right set themselves visible while they show, which overrides the hidden they inherit:
+   without these lines a plaque earned just before clocking out showed behind the time cards. */
+.hud.title-open,
+.hud.title-open .hud-banner,
+.hud.title-open .plaque-card,
+.hud.title-open .find-card {
   visibility: hidden;
 }
 
@@ -647,6 +652,12 @@
   border: none;
   text-decoration: underline;
   text-underline-offset: 0.2em;
+}
+
+/* A link the screen does not offer yet is not drawn: the Time Clock's "Reprint the receipt" is there only
+   from the bell on (D176). Without this it showed all shift and printed the receipt at minute zero. */
+.menu-link.hidden {
+  display: none;
 }
 
 /* Narrow or short windows: the cards go under the menu and the page scrolls. */

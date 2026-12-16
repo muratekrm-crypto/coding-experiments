@@ -377,7 +377,10 @@ test('the run log comes out of the Time Clock as CSV, one line per purchase and 
     h.overlay('none');
     h.screen('clock');
   });
-  const [download] = await Promise.all([page.waitForEvent('download'), page.click('.menu-link')]);
+  // the Time Clock has two links; before the bell only this one is offered (the receipt is reprinted from the
+  // bell on, D176)
+  await expect(page.locator('.screen.timeclock .menu-link[data-key="clock.reprint"]')).toBeHidden();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('.screen.timeclock .menu-link[data-key="clock.exportLog"]')]);
   expect(download.suggestedFilename()).toBe('hold-the-sprinkles-slot-1-run-log-0h01m.csv');
   const lines = readFileSync(await download.path(), 'utf8').trim().split('\n');
   expect(lines[0]).toBe('seconds,shift_time,event,what,level,price_usd,on_credit,bonus_usd,remaining,money_usd,earned_usd,per_s_tweezers,per_s_tools,per_s_crew');
@@ -454,6 +457,10 @@ for (const locale of ['en', 'tr'] as const) {
     await page.waitForTimeout(300);
     await page.screenshot({ path: `${OUT}/title-cards-1280x800${suffix}.jpg`, type: 'jpeg', quality: 85 });
     expect(await layoutProblems(page)).toEqual([]);
+    // the heads-up display shows nothing over the title, not even the plaque that slot 2's first pluck earned
+    // just before the clock-out
+    const hudShown = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.hud *')].filter((e) => e.checkVisibility({ visibilityProperty: true })).map((e) => e.className));
+    expect(hudShown).toEqual([]);
 
     await page.click('[data-key="2:play"]');
     await expect(dialog(page)).toBeVisible();
