@@ -54,11 +54,16 @@ and at each milestone exit.
 - M5-7, the interface-and-glue review, reported nine findings (2026-12-16; `docs/reviews/M5-review-B.md`);
   its fixes are M5-7a to M5-7f (finding 6 is D197, finding 9 is M5-5, finding 8 goes to M6-17).
 - Demo for M5-7 (a tier 4 job) shown 2026-12-16 at about 20:40 UTC: a private page on claude.ai ("Hold the
-  Sprinkles", built from 93b18385 with `npm run build:demo`, and updated at 20:55 from e475d733 with D210), with the four demo saves and screenshots of
-  Last Call and the last sprinkle. Waiting for the user's opinion and their weekly usage figure; no new
-  job starts before they answer (D194).
-- Next, once the user has answered: what they ask for, then M5-14 (the failures above), LG-1 to LG-4,
-  M5-3, and the M5 exit (M5-13) with its demo.
+  Sprinkles", built with `npm run build:demo`, updated at 20:55 from e475d733 with D210), with the four
+  demo saves and screenshots of Last Call and the last sprinkle. The user's answer (about 20:58 UTC):
+  "good, 7% continue": no changes asked for.
+- Weekly usage (the user's limit: stop at 50%, D194): 7% at 20:58 UTC, when this window's spend was $180
+  in the session's cost units. Conservatively 1% is about $12 of those units (the $85 spent between the
+  user's "under 25 percent" and "7%"), so 50% is at least about $520 away. Ask for the figure at each
+  demo, and pause to ask if the window's spend passes about $580 first.
+- Running (from 11a7d595): LG-1 (tier 3), LG-2 (tier 4), LG-3 (tier 4), M5-14 (tier 2) and M5-3 (tier 1),
+  each in its own worktree. Then LG-4 (tier 5, after LG-1 to LG-3) and M5-13, the M5 exit. Demos: after
+  LG-2 and LG-3 (one demo if they come back close together), after LG-4, and at the M5 exit.
 
 ## Current milestone: M5 The full arc (in progress)
 
