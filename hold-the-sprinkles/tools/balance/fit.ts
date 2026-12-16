@@ -24,8 +24,9 @@
 // opened is moved by how far its payback at purchase was from the target
 // instead. These steps are near full (PAY_DAMP): the target is measured, not
 // inferred from timing. Gates
-// (unlocks, certificates) and stated-worth rows keep their planned times, and
-// levels whose purpose comes later are left alone.
+// (unlocks, certificates) and stated-worth rows keep their planned times. The
+// late tweezers, the multi-pluck and the hand premium are fitted like any rate
+// or value level: the band judges them too (D198).
 //
 //   node tools/balance/fit.ts [rounds] [minutes] [seeds,comma,separated]
 //   (writes the fitted prices as JSON to the path in HTS_FIT_OUT if set;
@@ -38,7 +39,7 @@ import { writeFileSync } from 'node:fs';
 import { CATALOG, CATALOG_INDEX, levelCount } from '../../src/content/catalog.ts';
 import { estimateGain, requirementsMet } from '../../src/sim/index.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
-import { PLAN, laterPurpose, nice, paybackTarget } from './design.ts';
+import { PLAN, nice, paybackTarget } from './design.ts';
 import { runModel } from './sim-run.ts';
 
 const rounds = Number(process.argv[2] ?? 12);
@@ -86,7 +87,7 @@ const TIME_FROM = Number(process.env.HTS_FIT_TIME_FROM ?? Infinity);
 /** Items priced by payback whatever their planned times (HTS_FIT_PAY, comma-separated ids). */
 const PAY_IDS = new Set((process.env.HTS_FIT_PAY ?? '').split(',').filter(Boolean));
 function byPayback(kind: string, id: string, level: number): boolean {
-  if (!BY_PAYBACK || (kind !== 'rate' && kind !== 'value') || laterPurpose(id, level)) return false;
+  if (!BY_PAYBACK || (kind !== 'rate' && kind !== 'value')) return false;
   if (PAY_IDS.has(id)) return true;
   const t = target.get(id)?.[level - 1];
   return t === undefined || t < TIME_FROM;

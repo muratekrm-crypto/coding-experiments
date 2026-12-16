@@ -18,12 +18,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ACHIEVEMENTS } from '../../src/content/achievements.ts';
 import { BEATS } from '../../src/content/beats.ts';
-import { CATALOG, CATALOG_INDEX, priceMc } from '../../src/content/catalog.ts';
+import { CATALOG, CATALOG_INDEX, priceMc, worthOf } from '../../src/content/catalog.ts';
 import { PERKS } from '../../src/content/perks.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { MODE_NO_CREW, MODE_SECONDS } from '../../src/sim/modes.ts';
-import { CATALOG_LEVELS, beatGaps, bestGapBand, finishBand, fmtClock, fmtHms, median, paybacks, playerShareMin, purchaseGaps, shareAtSec, steadyBands } from './bands.ts';
+import { CATALOG_LEVELS, GATED_TO_TWO_HOURS, OPEN_UNTIL_M5_EXIT, beatGaps, bestGapBand, finishBand, fmtClock, fmtHms, median, paybacks, playerShareMin, purchaseGaps, shareAtSec, steadyBands } from './bands.ts';
 import { MATRIX_POLICIES, MODELS, type PolicyId } from './models.ts';
 import { runAll, type Job } from './pool.ts';
 import { runModel, type RunResult } from './sim-run.ts';
@@ -41,22 +41,9 @@ export function capMin(model: PolicyId): number {
   if (model === 'casual') return 420;
   return 600;
 }
-/**
- * Whole-game bands the reference does not meet yet while M5 tunes the late
- * game (D160). `--quick` (npm run check, for every commit) prints them, and
- * gates the ones that were gated before the runs reached the bell on the first
- * two hours, as it did then; the full run (npm run balance, inside npm run
- * verify) gates all of them on the whole game, so the M5 exit cannot pass while
- * one is open. An id leaves this list once its band is met on every seed; the
- * list is empty at the M5 exit.
- */
-// stars.share left the list in M5d: met on every seed of the matrix (71% to 75%). cadence.max left it when the
-// four-minute ceiling moved to the best-payback policy as the brief words it; that policy's band is cadence.best (D186)
-export const OPEN_UNTIL_M5_EXIT = new Set<string>(['cadence.best', 'novelty.max', 'payback.rise', 'removal.rising']);
+// OPEN_UNTIL_M5_EXIT and GATED_TO_TWO_HOURS, the bands open until the M5 exit (D160), live in bands.ts, where the yardstick tests read them too (D198)
 /** The quick gate's first-two-hours horizon for the open bands: the runs' horizon before they reached the bell (D158). */
 const TWO_HOURS_MIN = 122;
-/** Open bands that were gated on the first two hours before the runs reached the bell; the rest were reported only. */
-const GATED_TO_TWO_HOURS = new Set<string>(['novelty.max', 'payback.rise']);
 
 /** The seeds of the matrix; the house seed is the one every first shift uses. */
 export const MATRIX_SEEDS = [HOUSE_SEED, 11, 22, 33, 44];
@@ -321,10 +308,10 @@ async function matrix(): Promise<void> {
     runRows.push([r.model, seedName(r.seed), n(f.pluck), n(f.sale), n(f.purchase), n(f.brush), n(f.tile), n(f.inlet), n(f.cert2), n(f.crew), n(f.scraper), b10, b30, sh(30), sh(60), sh(120), sh(180), sh(240), n(r.lastCall), n(r.finish), n(r.secs), playerShareMin(r).min.toFixed(4), Math.round(r.ms)]);
   }
   writeFileSync(join(outDir, 'runs.csv'), csv(runRows));
-  const buyRows: (string | number)[][] = [['model', 'seed', 'minute', 'item', 'level', 'price_usd', 'payback_s', 'why']];
+  const buyRows: (string | number)[][] = [['model', 'seed', 'minute', 'item', 'level', 'price_usd', 'payback_s', 'saves_s_a_minute', 'why']];
   for (const r of all)
     for (const p of r.purchases)
-      buyRows.push([r.model, seedName(r.seed), (p.tick / 3600).toFixed(2), p.item, p.level, (p.mc / 100_000).toFixed(2), p.payback === null || !Number.isFinite(p.payback) ? '' : p.payback.toFixed(0), p.why]);
+      buyRows.push([r.model, seedName(r.seed), (p.tick / 3600).toFixed(2), p.item, p.level, (p.mc / 100_000).toFixed(2), p.payback === null || !Number.isFinite(p.payback) ? '' : p.payback.toFixed(0), p.saves === null ? '' : p.saves.toFixed(1), p.why]);
   writeFileSync(join(outDir, 'purchases.csv'), csv(buyRows));
   const sampleRows: (string | number)[][] = [['model', 'seed', 'minute', 'share', 'removed_player', 'removed_crew', 'removed_nobody', 'earned_usd', 'money_usd', 'tool', 'top_zone', 'colonies', 'inlets']];
   for (const r of all)
@@ -374,7 +361,7 @@ async function matrix(): Promise<void> {
   }
   L.push('');
   L.push('Why some bands are reported but not gated yet:', '');
-  L.push('- Payback is gated (D93, D107, D108) except for levels whose worth is not income (the late tweezers and the hand premium, for the hand orders and the last sprinkle: tools/balance/design.ts, `LATER_PURPOSE`, D136) and levels bought on the random fifth with no payback in view, which the catalog card does not estimate either (D136); both are counted and shown.');
+  L.push('- Payback is gated (D93, D107, D108) for every level whose worth is income (rate and value levels, and the unlocks of tools and crew) bought with a payback in view, as the catalog card shows one (D198). Levels bought on the random fifth with no payback in view, which the card does not estimate either, are counted and shown (D136). Levels whose worth is the player\'s own time (friction, the hookup) are not judged by payback: their card shows the seconds a minute they save, and the band shows how many were bought, how they were chosen and what they saved, for the repricing (D198).');
   L.push('- A new tool about 1.5 times ahead is read on the delivered rate (D36): five minutes of the player\'s own removal before the unlock against five minutes from two minutes after. It is shown, not gated: those minutes also hold whatever else the player was doing (D109).');
   L.push('- The removal rate is read in ten-minute windows that end before Last Call begins; a window that falls is shown in bold.', '');
 
@@ -477,16 +464,22 @@ async function matrix(): Promise<void> {
 
   L.push('## Purchases on the house seed (reference player)', '');
   L.push('Why it was bought: *best*, the best payback on offer; *random*, the reference player\'s one purchase in five of anything affordable; *gate*, a certificate or a tool unlock it saved up for; *stuck*, the next certificate when no certified zone had work left.', '');
-  L.push('| Time | Item | Kind | Level | Price | Payback at purchase | Why |');
+  L.push('| Time | Item | Kind | Level | Price | Payback (or time saved) at purchase | Why |');
   L.push('|---|---|---|---|---|---|---|');
   for (const p of house.purchases) {
     const item = CATALOG[CATALOG_INDEX.get(p.item)!];
-    const pb = item.kind === 'cert' ? 'gate' : p.payback === null ? 'n/a' : Number.isFinite(p.payback) ? fmtMin(p.payback) : 'no gain measured';
+    // a level whose worth is the player's own time shows what its card showed: the seconds a minute it saves (D198)
+    const pb =
+      item.kind === 'cert'
+        ? 'gate'
+        : worthOf(item) === 'time'
+          ? p.saves === null ? 'n/a' : `saves ${p.saves.toFixed(1)} s a minute`
+          : p.payback === null ? 'n/a' : Number.isFinite(p.payback) ? fmtMin(p.payback) : 'no gain measured';
     L.push(`| ${fmtMin(p.tick / 60)} | ${p.item} | ${item.kind} | ${p.level} | ${usd(priceMc(item, p.level))} | ${pb} | ${p.why} |`);
   }
   L.push('');
   const pbAll = paybacks(house).filter((p) => Number.isFinite(p.s));
-  L.push(`Median gap between purchases: ${median(purchaseGaps(house, 0, 1800)).toFixed(0)} s in the first 30 minutes, ${median(purchaseGaps(house, 1800, house.secs)).toFixed(0)} s after. Median payback of rate and value levels: ${fmtMin(median(pbAll.map((p) => p.s)))}.`, '');
+  L.push(`Median gap between purchases: ${median(purchaseGaps(house, 0, 1800)).toFixed(0)} s in the first 30 minutes, ${median(purchaseGaps(house, 1800, house.secs)).toFixed(0)} s after. Median payback of the levels whose worth is income: ${fmtMin(median(pbAll.map((p) => p.s)))}.`, '');
 
   L.push('## Changes since the previous report', '');
   const changed = Object.keys(summary).filter((k) => before[k] !== undefined && before[k] !== summary[k]);

@@ -2,7 +2,7 @@
 // and the payback estimate read from it.
 
 import { describe, expect, it } from 'vitest';
-import { CATALOG, CERT_ITEM, catalogIndex, levelCount, priceMc } from '../../src/content/catalog.ts';
+import { CATALOG, CERT_ITEM, catalogIndex, levelCount, priceMc, worthOf } from '../../src/content/catalog.ts';
 import { TOOL_BRUSH, TOOL_RIDE, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import {
@@ -32,6 +32,7 @@ import {
   playWindow,
   rawRate,
   recent,
+  savedPerMinute,
   step,
   type Sim,
 } from '../../src/sim/index.ts';
@@ -160,6 +161,47 @@ describe('the payback estimate', () => {
     run(idle, 150 * 60);
     expect(estimateGain(idle, idx('carry.apron'))).toBe(0);
     expect(estimateGain(idle, idx('legs.walk'))).toBe(0);
+  });
+
+  it('gives the seconds a minute a time-saving level would save, by the income estimate\'s own arithmetic (D198)', () => {
+    const sim = session(8 * 60);
+    const w = playWindow(sim, PAYBACK_WINDOW);
+    const you = w.c[H_VAL + G_HAND] + w.c[H_VAL + G_TOOLS];
+    expect(you).toBeGreaterThan(0);
+    // the loop: the window's time at play over the share of the last ten minutes spent at play
+    const loop = (w.secs - w.c[H_ACT + ACT_IDLE] / 60) / playShare(sim);
+    let seen = 0;
+    for (let i = 0; i < CATALOG.length; i++) {
+      const item = CATALOG[i];
+      // income levels show a payback, convenience items and certificates nothing: no seconds a minute for any of them
+      if (worthOf(item) !== 'time') {
+        expect(savedPerMinute(sim, i), item.id).toBeNull();
+        continue;
+      }
+      if (sim.s.levels[i] >= levelCount(item)) {
+        expect(savedPerMinute(sim, i), `${item.id} maxed`).toBeNull();
+        continue;
+      }
+      const perMin = savedPerMinute(sim, i, w)!;
+      expect(perMin, item.id).toBeGreaterThanOrEqual(0);
+      expect(perMin, item.id).toBeLessThanOrEqual(54);
+      expect(savedPerMinute(sim, i), item.id).toBe(perMin);
+      const gain = estimateGain(sim, i, w)!;
+      if (perMin === 0) {
+        expect(gain, item.id).toBe(0);
+        continue;
+      }
+      // the policies' estimate is the player's income over the loop shortened by the same seconds
+      const saved = (perMin * loop) / 60;
+      expect(gain / (you / (loop - saved) - you / loop), item.id).toBeCloseTo(1, 9);
+      seen++;
+    }
+    expect(seen).toBeGreaterThanOrEqual(3);
+    // too little play, or none at all, to judge from
+    expect(savedPerMinute(session(PAYBACK_MIN_SECS - 2), idx('carry.funnel'))).toBeNull();
+    const idle = newSim();
+    run(idle, 150 * 60);
+    expect(savedPerMinute(idle, idx('legs.walk'))).toBeNull();
   });
 
   it('reads the player\'s last two minutes of play: standing still stretches the window back', () => {

@@ -2,11 +2,13 @@
 // simulation's history ring (D45): removal and pay split into the player and
 // each crew type, with a trend against the minute before, the share of recent
 // time spent on each activity, and the efficiency report's one suggestion.
+// From the end on (the protected sprinkle the only one left), the rates count
+// only since it began: everything else stopped then (rateFrom).
 // Pure functions of the state, so they can be checked under Node.
 
 import { CATALOG, findItem, levelCount } from '../content/catalog.ts';
 import { EFFICIENCY_HINTS, type HintAct, type HintWhen } from '../content/hints.ts';
-import { recent, type Window } from '../sim/history.ts';
+import { recent, recentFrom, type Window } from '../sim/history.ts';
 import { freeToPlace } from '../sim/place.ts';
 import {
   ACT_FULL,
@@ -65,9 +67,9 @@ export function whoRows(sim: Sim): Who[] {
 
 export interface RateRow {
   who: Who;
-  /** Sprinkles a second over the last minute. */
+  /** Sprinkles a second over the last minute (from the end on, no further back than its beginning: rateFrom). */
   perSec: number;
-  /** Dollars a minute over the last minute, in mc. */
+  /** Dollars a minute over the same window, in mc. */
   mcPerMin: number;
   /** Against the minute before: 1 up, -1 down, 0 about the same (or too early to tell). */
   trend: -1 | 0 | 1;
@@ -85,10 +87,27 @@ function sum(c: Float64Array, base: number, groups: readonly number[]): number {
   return v;
 }
 
-/** Rates for the player, each crew type that exists and anything else that earned, over the last minute. */
+/**
+ * The tick the rates count from: the start of the shift, until the protected
+ * sprinkle is the only one left. Then everything but the player's hand stops
+ * (sim/endgame.ts), and a window that reached back past that moment would show
+ * the crew still removing and earning after they stopped, with trends against
+ * a minute that says nothing about now. So from then on the windows start no
+ * earlier than the end of the tick it happened in (s.lastOne): that tick's own
+ * work, the removal that left one, is before it. The ring holds a snapshot
+ * every ten seconds, so a window starts at the first one taken since, and is
+ * empty until there is one; the minute before, for the trend, likewise, so no
+ * arrow can show until both minutes lie after the end.
+ */
+export function rateFrom(sim: Sim): number {
+  return sim.s.lastOne >= 0 ? sim.s.lastOne + 1 : 0;
+}
+
+/** Rates for the player, each crew type that exists and anything else that earned, over the last minute (rateFrom). */
 export function rateRows(sim: Sim): RateRow[] {
-  recent(sim, 60, wNow);
-  recent(sim, 120, wTwo);
+  const from = rateFrom(sim);
+  recentFrom(sim, 60, from, wNow);
+  recentFrom(sim, 120, from, wTwo);
   const out: RateRow[] = [];
   const rows = whoRows(sim);
   const other = WHO_GROUPS.other;
@@ -113,12 +132,14 @@ export function rateRows(sim: Sim): RateRow[] {
 
 /**
  * What the whole shift (the player and every crew) is earning a minute, over
- * the last minute of the history ring: the HUD's rate. A pure function of the
- * saved state, so it is right the moment a shift starts or a save is loaded.
- * `secs` is how much play the window covers (less in a young shift).
+ * the last minute of the history ring (from the end on, no further back than
+ * its beginning: rateFrom): the HUD's rate. A pure function of the saved
+ * state, so it is right the moment a shift starts or a save is loaded.
+ * `secs` is how much play the window covers (less in a young shift, and just
+ * after the end began).
  */
 export function earnRate(sim: Sim): { mcPerMin: number; secs: number } {
-  recent(sim, 60, wNow);
+  recentFrom(sim, 60, rateFrom(sim), wNow);
   let val = 0;
   for (let g = 0; g < G_COUNT; g++) val += wNow.c[H_VAL + g];
   return { mcPerMin: wNow.secs > 0 ? (val / wNow.secs) * 60 : 0, secs: wNow.secs };
@@ -137,7 +158,7 @@ export const RATE_MIN_SECS = 5;
  */
 export interface RateSnapshot {
   readonly tick: number;
-  /** How much play the window covers (less in a young shift). */
+  /** How much play the window covers (less in a young shift, and just after the end began). */
   readonly secs: number;
   readonly rows: readonly RateRow[];
   /** Sprinkles a second, every row together. */
@@ -149,17 +170,19 @@ export interface RateSnapshot {
 /** The rates are read again every this many ticks (a second of play), and at once for another shift. */
 export const RATE_EVERY = 60;
 
-const held = new WeakMap<Sim, { s: Sim['s']; snap: RateSnapshot; crew: string }>();
+const held = new WeakMap<Sim, { s: Sim['s']; snap: RateSnapshot; crew: string; from: number }>();
 
 /**
  * The rates as of the last reading: a new one once RATE_EVERY ticks have passed, the shift has changed, time
- * went back, or a crew type has been hired (its row comes at once, with the plaque for hiring it).
+ * went back, a crew type has been hired (its row comes at once, with the plaque for hiring it), or the end has
+ * begun (everything else stops at once, and so do its rates).
  */
 export function rateSnapshot(sim: Sim): RateSnapshot {
   const s = sim.s;
   const h = held.get(sim);
   const crew = whoRows(sim).join();
-  if (h !== undefined && h.s === s && h.crew === crew && s.tick >= h.snap.tick && s.tick - h.snap.tick < RATE_EVERY) return h.snap;
+  const from = rateFrom(sim);
+  if (h !== undefined && h.s === s && h.crew === crew && h.from === from && s.tick >= h.snap.tick && s.tick - h.snap.tick < RATE_EVERY) return h.snap;
   const rows = rateRows(sim);
   let perSec = 0;
   let mcPerMin = 0;
@@ -167,8 +190,8 @@ export function rateSnapshot(sim: Sim): RateSnapshot {
     perSec += r.perSec;
     mcPerMin += r.mcPerMin;
   }
-  const snap: RateSnapshot = { tick: s.tick, secs: recent(sim, 60, wNow).secs, rows, perSec, mcPerMin };
-  held.set(sim, { s, snap, crew });
+  const snap: RateSnapshot = { tick: s.tick, secs: recentFrom(sim, 60, from, wNow).secs, rows, perSec, mcPerMin };
+  held.set(sim, { s, snap, crew, from });
   return snap;
 }
 

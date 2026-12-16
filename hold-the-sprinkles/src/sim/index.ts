@@ -32,7 +32,7 @@ export { callGust, fanReady, gustAsked, updateFan } from './fan.ts';
 export { flagRate, flagShare, followShare, hasSwarm, swarmFollow, swarmParked } from './swarm.ts';
 export { amendReview, atBell, endgameStopped, ended, lastCallAt, lastCallOn, lastSprinkleAt, ringBell, rideHome, updateEndgame } from './endgame.ts';
 export { playWindow, recent, fillCounters, type Window } from './history.ts';
-export { estimateGain, paybackSeconds, playShare, rawRate, workRate, PAYBACK_WINDOW, PAYBACK_MIN_SECS } from './econ.ts';
+export { estimateGain, paybackSeconds, savedPerMinute, playShare, rawRate, workRate, PAYBACK_WINDOW, PAYBACK_MIN_SECS } from './econ.ts';
 export { SAVE_FORMAT, REGIONS, REGION_BYTES, SaveError, encodeRegion, encodeRegionCells, regionCells, makeHeader, migrateHeader, restoreState, regionOfTile, unreadable, type SaveHeader } from './serialize.ts';
 export * as geom from './geom.ts';
 export * as dmath from './dmath.ts';

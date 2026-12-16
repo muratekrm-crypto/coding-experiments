@@ -3,12 +3,17 @@
 // and its own derived stats: neither may promise what the game does not do.
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { CATALOG, CERT_ITEM, catalogIndex, levelCount } from '../../src/content/catalog.ts';
+import { CATALOG, CERT_ITEM, catalogIndex, levelCount, worthOf } from '../../src/content/catalog.ts';
 import { CREW } from '../../src/content/crew.ts';
+import { passProp } from '../../src/content/pass.ts';
 import { STAT_UNITS } from '../../src/content/stats.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { setLocale } from '../../src/i18n/index.ts';
+import { EYE_HEIGHT, R_MAJOR, R_TUBE, TILES, aimAngles, ringAt } from '../../src/sim/geom.ts';
+import { recentFrom } from '../../src/sim/history.ts';
+import { MODE_SECONDS } from '../../src/sim/modes.ts';
 import {
+  BTN_USE,
   G_ANTS,
   G_BOTS,
   G_COUNT,
@@ -25,17 +30,24 @@ import {
   HIST_TICKS,
   REGIONS,
   SRC_MOMENT,
+  SRC_POSTS,
   attachSim,
   buy,
   clearDirty,
   deriveStats,
   encodeRegion,
+  fillCounters,
+  lastSprinkleAt,
   makeHeader,
   neutralInput,
   recent,
   refreshDerived,
   restoreState,
+  savedPerMinute,
+  secondHelping,
   step,
+  sweepTile,
+  type InputFrame,
   type SaveHeader,
   type Sim,
   applyCommand,
@@ -43,20 +55,23 @@ import {
 import {
   CREW_GROUPS,
   RATE_EVERY,
+  RATE_MIN_SECS,
   REPORT_MIN_SECS,
   WHO_GROUPS,
   activityShares,
   earnRate,
+  rateFrom,
   rateRows,
   rateSnapshot,
   removalSeries,
   suggestion,
   type ActivityShares,
+  type RateRow,
 } from '../../src/ui/clockdata.ts';
 import { fmtAbout, fmtNum, fmtStat, itemValues, paybackText } from '../../src/ui/values.ts';
 import { Bot } from '../../tools/balance/bot.ts';
 import { MODELS } from '../../tools/balance/models.ts';
-import { aimAtNearest, goodSpot, newSim, own, run } from './helpers.ts';
+import { aimAtNearest, goodSpot, newSim, own, run, worldFor } from './helpers.ts';
 
 const idx = (id: string): number => catalogIndex(id);
 
@@ -87,6 +102,53 @@ function hoard(sim: Sim, secs: number): void {
 }
 
 const shareSum = (a: ActivityShares): number => a.work + a.walk + a.pour + a.full + a.idle;
+
+/** Every zone certified and suction posts hired: a crew with a row of its own. */
+function certifiedWithPosts(): Sim {
+  const sim = newSim();
+  own(sim, { [CERT_ITEM]: CATALOG[idx(CERT_ITEM)].zones!.length, 'crew.posts': 1 });
+  return sim;
+}
+
+/**
+ * The end begins: everything but the protected sprinkle goes at once, by the
+ * posts (their last and biggest work), and the next tick finds the protected
+ * sprinkle the only one left. Returns the tick the rates count from.
+ */
+function endBegins(sim: Sim): number {
+  for (let t = 0; t < TILES && sim.s.remaining > 1; t++) if (sim.s.tileDone[t] === 0) sweepTile(sim, t, SRC_POSTS);
+  expect(sim.s.remaining).toBe(1);
+  const tick = sim.s.tick;
+  run(sim, 1);
+  expect(sim.s.lastOne).toBe(tick);
+  return rateFrom(sim);
+}
+
+/** Every row at nothing removed and nothing earned, with no arrow. */
+function expectStill(rows: readonly RateRow[], why: string): void {
+  for (const r of rows) expect([r.perSec, r.mcPerMin, r.trend], `${why}: ${r.who}`).toEqual([0, 0, 0]);
+}
+
+/** A metre short of the protected sprinkle, aiming the tweezers at it. */
+function aimAtLast(sim: Sim): InputFrame {
+  const p = sim.s.p;
+  const l = lastSprinkleAt(sim.world);
+  p.u = l.u - 1 / ringAt(l.v);
+  p.v = l.v;
+  const out = [0, 0];
+  aimAngles(p.u, p.v, EYE_HEIGHT, l.u, l.v, out);
+  return { mf: 0, ms: 0, yaw: p.yaw, aimYaw: out[0], aimPitch: out[1], buttons: BTN_USE };
+}
+
+/** The shift saved and loaded again, as Continue loads it. */
+function reloaded(sim: Sim): Sim {
+  const regions: Uint8Array[] = [];
+  for (let k = 0; k < REGIONS; k++) regions.push(encodeRegion(sim.world, sim.s, k));
+  const header = JSON.parse(JSON.stringify(makeHeader(sim.s))) as SaveHeader;
+  const back = attachSim(sim.world, restoreState(sim.world, header, regions, sim.s.tileDone.slice()));
+  refreshDerived(back);
+  return back;
+}
 
 afterEach(() => setLocale('en'));
 
@@ -332,6 +394,161 @@ describe('the Time Clock numbers', () => {
   });
 });
 
+describe('the rates at the end of the shift', () => {
+  it('reads a window from a given tick: from its first snapshot on, empty before there is one, recent() from tick 0', () => {
+    const young = session(95);
+    const old = newSim();
+    run(old, 11 * 60 * 60); // the ring has gone round
+    for (const sim of [young, old]) {
+      for (const secs of [10, 60, 120, 3600]) expect(recentFrom(sim, secs, 0)).toEqual(recent(sim, secs));
+    }
+    const s = young.s;
+    const now = new Float64Array(H_W);
+    fillCounters(young, now, 0);
+    const at = (k: number, i: number): number => s.hist[(k % HIST_LEN) * H_W + i];
+    const minuteSteps = (60 * 60) / HIST_TICKS;
+    for (const from of [1, HIST_TICKS, 3 * HIST_TICKS + 7, (s.histN - 1) * HIST_TICKS]) {
+      // snapshot k holds the counters as the clock reached k * HIST_TICKS: the first one at `from` or later
+      const k = Math.ceil(from / HIST_TICKS);
+      const w = recentFrom(young, 3600, from);
+      expect(w.secs, `from ${from}`).toBeCloseTo((s.tick - k * HIST_TICKS) / 60, 9);
+      for (let i = 0; i < H_W; i++) expect(w.c[i], `from ${from}, counter ${i}`).toBe(now[i] - at(k, i));
+      // and never longer than asked: the last minute, or less of it when `from` falls inside it
+      expect(recentFrom(young, 60, from)).toEqual(k <= s.histN - 1 - minuteSteps ? recent(young, 60) : w);
+    }
+    // a tick after the newest snapshot: nothing in the ring yet, so nothing at all
+    const none = recentFrom(young, 60, (s.histN - 1) * HIST_TICKS + 1);
+    expect(none.secs).toBe(0);
+    expect(none.c.every((v) => v === 0)).toBe(true);
+  });
+
+  it('counts from the end on only since it began: the crew that stopped show nothing, and no arrow', () => {
+    const sim = certifiedWithPosts();
+    // a post put to work a minute in: its row rises against the quiet minute before
+    run(sim, 65 * 60);
+    expect(applyCommand(sim, { t: 'place', kind: 'post', ...goodSpot(sim, 'post', 8) })).toBe(true);
+    run(sim, 65 * 60);
+    // before the end nothing changes: the last minute, and the minute before it for the trend
+    expect(rateFrom(sim)).toBe(0);
+    for (const secs of [60, 120]) expect(recentFrom(sim, secs, rateFrom(sim))).toEqual(recent(sim, secs));
+    const before = rateSnapshot(sim);
+    expect(before.secs).toBe(recent(sim, 60).secs);
+    const post = before.rows.find((r) => r.who === 'posts')!;
+    expect(post.perSec).toBeGreaterThan(1);
+    expect(post.trend).toBe(1);
+
+    const from = endBegins(sim);
+    // from the end of the tick it began in: that tick's own work, which left one, is before it
+    expect(from).toBe(sim.s.lastOne + 1);
+    expect(from).toBe(sim.s.tick);
+    // a new reading at once, as the banner says everything else has stopped: no time since, nothing counted
+    const at = rateSnapshot(sim);
+    expect(at).not.toBe(before);
+    expect(at.tick).toBe(sim.s.tick);
+    expect(at.rows.map((r) => r.who)).toEqual(['you', 'posts']);
+    expectStill(at.rows, 'as the end begins');
+    expect([at.secs, at.perSec, at.mcPerMin]).toEqual([0, 0, 0]);
+    expect(at.secs).toBeLessThan(RATE_MIN_SECS); // the wages show no rate for a moment
+    expect(earnRate(sim)).toEqual({ mcPerMin: 0, secs: 0 });
+    expect(rateSnapshot(sim)).toBe(at);
+
+    // a reading each second for three minutes: nothing, never an arrow, and never a window that reaches
+    // back past the end; once the end is a whole window behind, the window is the last minute again
+    for (let k = 1; k <= 180; k++) {
+      run(sim, RATE_EVERY);
+      const r = rateSnapshot(sim);
+      expect(r.tick).toBe(sim.s.tick);
+      expectStill(r.rows, `${k} s after the end`);
+      expect([r.perSec, r.mcPerMin]).toEqual([0, 0]);
+      expect(r.secs).toBeLessThanOrEqual((sim.s.tick - from) / 60 + 1e-9);
+      expect(r.secs).toBe(earnRate(sim).secs);
+      if (sim.s.tick - from >= 70 * 60) expect(r.secs).toBe(recent(sim, 60).secs);
+    }
+    // by then the wages show a rate again: what the shift earns now, which is nothing
+    const late = rateSnapshot(sim);
+    expect(late.secs).toBeGreaterThanOrEqual(RATE_MIN_SECS);
+    expect(late.mcPerMin).toBe(0);
+  });
+
+  it('starts after the tick the end began in, wherever that falls in the ring’s ten-second steps', () => {
+    // the snapshot written at the end of that very tick, the one written just before it (which holds the
+    // crew's last work), and one between two snapshots
+    for (const end of [3 * HIST_TICKS - 1, 3 * HIST_TICKS, 3 * HIST_TICKS + HIST_TICKS / 2]) {
+      const sim = certifiedWithPosts();
+      run(sim, end);
+      const from = endBegins(sim);
+      expect(sim.s.lastOne).toBe(end);
+      for (let i = 0; i <= 80 * 60; i++) {
+        const why = `the end at tick ${end}, ${i} ticks on`;
+        expectStill(rateRows(sim), why);
+        expect(earnRate(sim).mcPerMin, why).toBe(0);
+        // never further back than the end, never longer than the last minute, and as long as the ring's
+        // ten-second steps allow
+        const w = recentFrom(sim, 60, from).secs;
+        const since = (sim.s.tick - from) / 60;
+        const minute = recent(sim, 60).secs;
+        expect(w, why).toBeLessThanOrEqual(Math.min(since, minute) + 1e-9);
+        expect(w, why).toBeGreaterThanOrEqual(Math.min(since - HIST_TICKS / 60, minute) - 1e-9);
+        run(sim, 1);
+      }
+    }
+  });
+
+  it('shows the hand that plucks the last one, nothing after the bell, the same once loaded, and none of it in a Second Helping', () => {
+    const sim = certifiedWithPosts();
+    run(sim, 30 * 60);
+    const from = endBegins(sim);
+    // twenty seconds on, the player plucks the last one: the hand's work, in the window since the end
+    run(sim, 20 * 60);
+    const mc = sim.valHand[1];
+    for (let i = 0; i < 30 && sim.s.remaining > 0; i++) step(sim, aimAtLast(sim));
+    expect(sim.s.remaining).toBe(0);
+    run(sim, RATE_EVERY);
+    const r = rateSnapshot(sim);
+    expect(r.tick).toBe(sim.s.tick);
+    expect(r.secs).toBeLessThanOrEqual((sim.s.tick - from) / 60);
+    const [you, ...crew] = r.rows;
+    expect(you.who).toBe('you');
+    expect(you.perSec * r.secs).toBeCloseTo(1, 9);
+    expect((you.mcPerMin * r.secs) / 60).toBeCloseTo(mc, 6);
+    expect(you.trend).toBe(0);
+    expectStill(crew, 'after the pluck');
+    // a save made now loads with the same reading: the window since the end is read from the saved record
+    expect(rateSnapshot(reloaded(sim))).toEqual(r);
+
+    // the bell, and the shift goes on on the clean donut: no arrow while the pluck leaves the window, then nothing
+    const bell = passProp('bell');
+    sim.s.p.u = bell.x / R_MAJOR;
+    sim.s.p.v = bell.y / R_TUBE;
+    expect(applyCommand(sim, { t: 'bell' })).toBe(true);
+    expect(sim.s.endTick).toBeGreaterThanOrEqual(0);
+    for (let k = 0; k < 120; k++) {
+      run(sim, RATE_EVERY);
+      for (const row of rateSnapshot(sim).rows) expect(row.trend, `${k} s after the bell: ${row.who}`).toBe(0);
+    }
+    const after = rateSnapshot(sim);
+    expect(after.tick).toBe(sim.s.tick);
+    expectStill(after.rows, 'after the bell');
+    expect(after.secs).toBe(recent(sim, 60).secs);
+    expect([after.perSec, after.mcPerMin]).toEqual([0, 0]);
+    // the continued save shows the same
+    const cont = reloaded(sim);
+    expect(cont.s.lastOne).toBe(sim.s.lastOne);
+    expect(rateSnapshot(cont)).toEqual(after);
+
+    // a Second Helping is a new shift: the end not begun, the rates from its own start
+    const w = worldFor(0x5eed_0002);
+    const next = attachSim(w, secondHelping(sim.s, w, MODE_SECONDS));
+    refreshDerived(next);
+    expect(next.s.lastOne).toBe(-1);
+    expect(rateFrom(next)).toBe(0);
+    expect(rateSnapshot(next)).toEqual({ tick: 0, secs: 0, rows: [{ who: 'you', perSec: 0, mcPerMin: 0, trend: 0 }], perSec: 0, mcPerMin: 0 });
+    work(next, 75);
+    for (const secs of [60, 120]) expect(recentFrom(next, secs, rateFrom(next))).toEqual(recent(next, secs));
+    expect(rateSnapshot(next).secs).toBe(recent(next, 60).secs);
+  });
+});
+
 describe('the values the catalog prints', () => {
   it('prints a number with as few decimals as show it, and rounds down past the last one', () => {
     expect(fmtNum(4, 2)).toBe('4');
@@ -406,5 +623,31 @@ describe('the values the catalog prints', () => {
     expect(CATALOG[idx('tweezers.snap')].kind).toBe('convenience');
     expect(paybackText(sim, idx('tweezers.snap'))).toBeNull();
     expect(paybackText(sim, idx('paper.raise'))).toMatch(/^Pays for itself in /);
+  });
+
+  it('shows the seconds a minute, not a payback, for a level whose worth is the player\'s own time (D198)', () => {
+    const sim = session(8 * 60);
+    let saves = 0;
+    for (let i = 0; i < CATALOG.length; i++) {
+      const item = CATALOG[i];
+      const text = paybackText(sim, i);
+      if (worthOf(item) !== 'time') {
+        if (worthOf(item) === 'none') expect(text, item.id).toBeNull();
+        continue;
+      }
+      // friction and the hookup: never a payback; the seconds a minute, whole, or "under a second"
+      const secs = savedPerMinute(sim, i);
+      if (secs === null || secs === 0) {
+        expect(text, item.id).toBeNull();
+        continue;
+      }
+      expect(text, item.id).toBe(secs < 0.5 ? 'Saves under a second a minute' : `Saves about ${Math.round(secs)} s a minute`);
+      saves++;
+    }
+    expect(saves).toBeGreaterThanOrEqual(3);
+    expect(worthOf(CATALOG[idx('carry.hookup')])).toBe('time');
+    expect(paybackText(sim, idx('carry.hookup'))).toMatch(/^Saves (about \d+ s|under a second) a minute$/);
+    setLocale('tr');
+    expect(paybackText(sim, idx('carry.hookup'))).toMatch(/^Dakikada (yaklaşık \d+ sn|bir saniyeden az) kazandırır$/);
   });
 });

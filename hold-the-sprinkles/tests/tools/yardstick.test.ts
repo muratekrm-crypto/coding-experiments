@@ -4,11 +4,11 @@
 // failing test and has to be recorded, never made quietly to reach green.
 
 import { beforeAll, describe, expect, it } from 'vitest';
-import { CATALOG, levelCount, priceMc } from '../../src/content/catalog.ts';
+import { CATALOG, levelCount, priceMc, worthOf } from '../../src/content/catalog.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { PAYBACK_WINDOW, createSim, playWindow, refreshDerived, requirementsMet, type Sim, type Window } from '../../src/sim/index.ts';
-import { CATALOG_LEVELS, COMPLETE_STARS, WHOLE_GAME_BANDS, bestGapBand, finishBand, fmtClock, fmtHms, playerShareMin, steadyBands } from '../../tools/balance/bands.ts';
+import { CATALOG_LEVELS, COMPLETE_STARS, GATED_TO_TWO_HOURS, OPEN_UNTIL_M5_EXIT, WHOLE_GAME_BANDS, bestGapBand, finishBand, fmtClock, fmtHms, paybacks, playerShareMin, steadyBands, timeSavers } from '../../tools/balance/bands.ts';
 import { FIND_DETOUR } from '../../tools/balance/bot.ts';
 import { MODELS } from '../../tools/balance/models.ts';
 import { Policy, incomeRate, openItems, policyPayback } from '../../tools/balance/policies.ts';
@@ -226,9 +226,9 @@ describe('the band limits are the brief\'s', () => {
   };
   const withFirst = (key: string, secs: number): RunResult => ({ ...base, firsts: { ...base.firsts, [key]: secs } });
 
-  it('the reference run meets every gated band it can measure (the whole-game bands need the bell)', () => {
+  it('the reference run meets every gated band it can measure (the whole-game bands need the bell; the open ones wait for the M5 exit, D160)', () => {
     const missed = steadyBands(base)
-      .filter((b) => b.gate && !b.pass && !WHOLE_GAME_BANDS.includes(b.id))
+      .filter((b) => b.gate && !b.pass && !WHOLE_GAME_BANDS.includes(b.id) && !(OPEN_UNTIL_M5_EXIT.has(b.id) && !GATED_TO_TWO_HOURS.has(b.id)))
       .map((b) => `${b.id} ${b.value}`);
     expect(missed).toEqual([]);
   });
@@ -317,6 +317,51 @@ describe('the band limits are the brief\'s', () => {
     expect(gate(at(120), 'payback.start')).toBe(true);
     expect(gate(at(59.9), 'payback.start')).toBe(false);
     expect(gate(at(120.1), 'payback.start')).toBe(false);
+  });
+
+  it('payback: one rule for the catalog card and the band (D198)', () => {
+    // which levels are which, read from the table: time is friction and the hookup; the unlocks that earn are income
+    const of = (w: string): string[] => CATALOG.filter((c) => worthOf(c) === w).map((c) => c.id);
+    expect(of('time')).toEqual(CATALOG.filter((c) => c.kind === 'friction' || c.id === 'carry.hookup').map((c) => c.id));
+    expect(of('income').filter((id) => CATALOG.find((c) => c.id === id)!.kind === 'unlock')).toEqual([
+      'brush.unlock', 'scraper.unlock', 'vac.unlock', 'ride.unlock', 'fan.unlock', 'crew.ants', 'crew.bots', 'crew.posts', 'crew.flies', 'crew.flag',
+    ]);
+    expect(of('none')).toEqual(CATALOG.filter((c) => c.kind === 'convenience' || c.kind === 'cert').map((c) => c.id));
+    type Buy = RunResult['purchases'][number];
+    const buy = (item: string, level: number, payback: number | null, why: Buy['why'] = 'best', saves: number | null = null): Buy => ({
+      ...base.purchases[0], item, level, tick: 10 * 3600, payback, saves, why,
+    });
+    const r: RunResult = {
+      ...base,
+      purchases: [
+        // the player's own time: friction and the hookup, never judged however their income estimate reads
+        buy('carry.tub', 1, 5, 'best', 2.1),
+        buy('legs.skates', 1, 5, 'random', 0.4),
+        buy('carry.hookup', 1, 5, 'gate', 4.3),
+        // the late tweezers: judged with a payback in view, unseen with none
+        buy('tweezers.speed', 3, 600),
+        buy('tweezers.speed', 4, Infinity, 'random'),
+        // unlocks that earn: a tool, a crew, the flag (a stated share of income)
+        buy('brush.unlock', 1, 600, 'gate'),
+        buy('crew.ants', 1, 600, 'gate'),
+        buy('crew.flag', 1, 600, 'gate'),
+        // convenience items and certificates: never
+        buy('legs.permits', 1, 5),
+        buy('tweezers.snap', 1, 5),
+        buy('paper.cert', 1, null, 'gate'),
+      ],
+    };
+    const ids = (xs: { item: string; level: number }[]): string[] => xs.map((p) => `${p.item} ${p.level}`);
+    expect(ids(paybacks(r))).toEqual(['tweezers.speed 3', 'brush.unlock 1', 'crew.ants 1', 'crew.flag 1']);
+    expect(ids(paybacks(r, 'unseen'))).toEqual(['tweezers.speed 4']);
+    expect(ids(timeSavers(r))).toEqual(['carry.tub 1', 'legs.skates 1', 'carry.hookup 1']);
+    // a friction level or a convenience paying back in 5 s does not trip the 20-s floor; a judged level does
+    expect(gate(r, 'payback.min')).toBe(true);
+    expect(gate({ ...r, purchases: [...r.purchases, buy('tweezers.speed', 5, 5)] }, 'payback.min')).toBe(false);
+    // the time savers are shown for the repricing, never gated
+    const time = steadyBands(r).find((b) => b.id === 'payback.time')!;
+    expect(time.gate).toBe(false);
+    expect(time.value).toBe('3 bought, 2 chosen, 1 random; saving 0.4 s to 4.3 s a minute, median 2.1 s');
   });
 
   it('share removed: 0.1-0.3% at 0:30, 0.6-1.6% at 1:00', () => {

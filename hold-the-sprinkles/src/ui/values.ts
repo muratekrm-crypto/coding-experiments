@@ -2,12 +2,12 @@
 // current and next value from the same derived stats the rules use, so the card
 // can never promise what the game does not do.
 
-import { CATALOG, CERT_ITEM, levelCount, type CatalogItem } from '../content/catalog.ts';
+import { CATALOG, CERT_ITEM, levelCount, worthOf, type CatalogItem } from '../content/catalog.ts';
 import { CREW } from '../content/crew.ts';
 import { STAT_DEFAULTS, STAT_SHOW_ADD, STAT_UNITS, type Derived, type StatKey } from '../content/stats.ts';
 import { UNIT_KEYS, fmtDuration, fmtFixed, fmtInt, t, zoneNameKey, type StrKey } from '../i18n/index.ts';
 import { deriveStats } from '../sim/catalog.ts';
-import { paybackSeconds } from '../sim/econ.ts';
+import { paybackSeconds, savedPerMinute } from '../sim/econ.ts';
 import type { Sim } from '../sim/state.ts';
 
 /** The fewest decimals (up to max) that print x exactly. */
@@ -93,15 +93,27 @@ export function fmtAbout(secs: number): string {
 }
 
 /**
- * The payback line from the player's own last two minutes, or null where the
- * card shows none: certificates, convenience items, maxed levels, and levels
- * that would add nothing measurable to what the player has been doing.
+ * The card's estimate line from the player's own last two minutes (D198): for
+ * a level whose worth is income, when it pays for itself; for one whose worth
+ * is the player's own time (friction, the hookup), the seconds a minute it
+ * saves. Null where the card shows none: certificates, convenience items,
+ * maxed levels, and levels that would change nothing measurable in what the
+ * player has been doing.
  */
 export function paybackText(sim: Sim, idx: number): string | null {
-  const item = CATALOG[idx];
-  if (item.kind === 'convenience' || item.kind === 'cert') return null;
+  const worth = worthOf(CATALOG[idx]);
+  if (worth === 'none') return null;
+  if (worth === 'time') return savesText(sim, idx);
   const secs = paybackSeconds(sim, idx);
   if (secs === null || !Number.isFinite(secs)) return null;
   if (secs >= 3600) return t('cat.paybackLong');
   return t('cat.payback', { t: fmtAbout(secs) });
+}
+
+/** "Saves about 4 s a minute", whole seconds; "under a second" when it rounds to none. */
+function savesText(sim: Sim, idx: number): string | null {
+  const secs = savedPerMinute(sim, idx);
+  if (secs === null || !(secs > 0)) return null;
+  if (secs < 0.5) return t('cat.savesLittle');
+  return t('cat.saves', { t: fmtDuration(Math.round(secs)) });
 }

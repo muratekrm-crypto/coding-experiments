@@ -34,6 +34,12 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M5-5** The ending's staging: from the bell spot the party decorations hide the hand and the plate.
 - **M5-6** Payback "rises smoothly": the one-fifth tolerance recorded as a decision, and the payback
   bands and their exclusions pinned in the yardstick tests (review A, finding 3).
+- **M5-7c** Last Call: a beacon on every unfinished tile and a mark for each on the map (today the 512
+  nearest; review B, finding 3).
+- **M5-7d** One sprinkle left: say plainly that only the tweezers take it (the blocked event, the banner,
+  a hint when another tool is used on it; review B, finding 4).
+- **M5-7e** A lunch rush only when a ticket can still follow it (review B, finding 5).
+- **M5-7f** The milestone flourish never shows a number above the true count (review B, finding 7).
 - **M5-13** The M5 exit: `npm run verify`, the decision record for the review fixes, ledger, PROGRESS,
   commit and push; then the demo.
 - **M6-2** Small heads-up fixes: the fork shown on the tool card while held; the compass toward the
@@ -66,6 +72,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   (review A, finding 5).
 - **M5-12** The Staff Party Fund takes spare dollars (today it only watches the money in hand;
   review A, finding 7).
+- **M5-7a** Two presses of Escape from anywhere leave no menu open, with at most a click-to-resume
+  prompt (review B, finding 1; D192 superseded).
+- **M5-7b** "Every ticket on the spike" stays earnable when tickets are swapped (review B, finding 2).
 - **LG-1** The late hand order (a thousand by hand at 74% removed): where it prints, how much it asks,
   and when the reference player takes it.
 - **M6-5** The tools in first person: chunky models, a snappy use animation, their own silhouette,
@@ -101,13 +110,15 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 ## Tier 4: hard
 
 - **M5-7** The interface-and-glue review of M5 (the second reviewer stopped at the usage limit after
-  looking at the images): a fresh reviewer, then its findings fixed.
+  looking at the images): a fresh reviewer, then its findings fixed. Reviewed on 2026-12-16
+  (`docs/reviews/M5-review-B.md`); the fixes are M5-7a to M5-7f, then the demo.
 - **LG-2** The fan's gust sent to a point ("point and call a gust"): rules, the footprint shown before
   the gust, the picture, the heads-up display, the model player, tests, both languages.
 - **LG-3** New tools open about 1.5 times ahead of the tool before (the Glazier 1.21 times on the house
   seed, the scraper 1.28 on seed 44), gated (review A, finding 6).
 - **M6-17** Art direction everywhere: the glaze's material, lighting, tone mapping, fog, the palette,
-  clean glaze that looks better than sprinkled, readable in every zone and at every time of day.
+  clean glaze that looks better than sprinkled, readable in every zone and at every time of day (review
+  B, finding 8: the morning and lunch light are nearly the same).
 - **M6-18** The diner around the donut (counter, mug, napkin dispenser, neon window, lamps) and the
   customer at Table 7.
 - **M6-19** The near and far field agree: no ring at the field radius, true far colours, no ground that

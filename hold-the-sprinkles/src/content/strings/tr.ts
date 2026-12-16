@@ -408,6 +408,8 @@ export const TR: Record<StrKey, string> = {
   'cat.opens': '{zone} açılır',
   'cat.payback': 'Kendini yaklaşık {t} içinde öder',
   'cat.paybackLong': 'Kendini bir saatten uzun sürede öder',
+  'cat.saves': 'Dakikada yaklaşık {t} kazandırır',
+  'cat.savesLittle': 'Dakikada bir saniyeden az kazandırır',
   'cat.paid': 'ÖDENDİ',
   'cat.buy': '{item} al, {price}',
   'cat.saving': 'Biriken: fiyatın {pct}',

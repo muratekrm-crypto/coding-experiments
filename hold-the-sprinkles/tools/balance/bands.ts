@@ -6,14 +6,13 @@
 // The bands are a fixed yardstick. Change a limit only to correct a plain error
 // and record why in docs/DECISIONS.md.
 
-import { CATALOG_INDEX, CATALOG } from '../../src/content/catalog.ts';
+import { CATALOG_INDEX, CATALOG, worthOf } from '../../src/content/catalog.ts';
 import { FINDS } from '../../src/content/finds.ts';
 import { MILESTONES } from '../../src/content/milestones.ts';
 import { ZONE_STARS } from '../../src/content/perks.ts';
 import { TICKETS } from '../../src/content/tickets.ts';
 import { ZONES } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
-import { LATER_PURPOSE, laterPurpose } from './design.ts';
 import type { RunResult } from './sim-run.ts';
 
 export interface BandResult {
@@ -67,6 +66,24 @@ export function shareAtSec(r: RunResult, secs: number): number {
 export function shareAtCheckpoint(r: RunResult, m: number): number | undefined {
   return r.share[m] ?? (r.finish !== null && r.finish <= m * MIN ? 1 : undefined);
 }
+
+/**
+ * Whole-game bands the reference does not meet yet while M5 tunes the late
+ * game (D160). `--quick` (npm run check, for every commit) prints them (tools/balance/run.ts), and
+ * gates the ones that were gated before the runs reached the bell on the first
+ * two hours, as it did then; the full run (npm run balance, inside npm run
+ * verify) gates all of them on the whole game, so the M5 exit cannot pass while
+ * one is open. The yardstick tests' reference run (tests/tools/yardstick.test.ts)
+ * passes over the ones `--quick` does not gate. An id leaves this list once its band is met
+ * on every seed; the list is empty at the M5 exit.
+ */
+// stars.share left the list in M5d: met on every seed of the matrix (71% to 75%). cadence.max left it when the
+// four-minute ceiling moved to the best-payback policy as the brief words it; that policy's band is cadence.best (D186)
+// payback.start and payback.outliers joined it with D198: the band now judges every level whose worth is income, as
+// the catalog card does (the late tweezers, the hand premium and the earning unlocks); their misses are LG-4's repricing
+export const OPEN_UNTIL_M5_EXIT = new Set<string>(['cadence.best', 'novelty.max', 'payback.outliers', 'payback.rise', 'payback.start', 'removal.rising']);
+/** Open bands that were gated on the first two hours before the runs reached the bell; the rest were reported only. */
+export const GATED_TO_TWO_HOURS = new Set<string>(['novelty.max', 'payback.rise']);
 
 /**
  * Bands read over the whole game: a run cut off before the bell cannot meet them (the yardstick
@@ -242,29 +259,45 @@ export function systemBands(r: RunResult): BandResult[] {
 }
 
 /**
- * Paybacks (seconds) at purchase for levels that change a rate or a value (gates and convenience left
- * out). 'judged': the band's levels. 'later': levels whose worth is not income (the late tweezers
- * and the hand premium: D107, D136). 'unseen': levels bought with no payback in view, because what they raise had no part in
- * the last two minutes of play (the catalog card shows none for them either: src/ui/values.ts), or because they would take
- * longer than a whole game to pay for themselves (NEVER_SECS; the card says "over an hour"), so the band has no payback
- * to judge (D136, D143).
+ * Paybacks (seconds) at purchase for levels whose worth is income (D198, `worthOf` in the catalog: kinds
+ * rate and value, and the unlocks of tools and crew), which the catalog card shows a payback for.
+ * 'judged': the band's levels, every one bought with a payback in view, whatever its purpose. 'unseen':
+ * levels bought with no payback in view, because what they raise had no part in the last two minutes of
+ * play (the catalog card shows none for them either: src/ui/values.ts), or because they would take longer
+ * than a whole game to pay for themselves (NEVER_SECS; the card says "over an hour"), so the band has no
+ * payback to judge (D136, D143). Levels whose worth is the player's own time (friction, the hookup) are
+ * never here: the card shows the seconds a minute they save instead (`timeSavers`), and convenience items
+ * and certificates show neither.
  */
-export function paybacks(r: RunResult, which: 'judged' | 'later' | 'unseen' = 'judged'): { t: number; item: string; level: number; s: number; why: string }[] {
+export function paybacks(r: RunResult, which: 'judged' | 'unseen' = 'judged'): { t: number; item: string; level: number; s: number; why: string }[] {
   const out: { t: number; item: string; level: number; s: number; why: string }[] = [];
   for (const p of r.purchases) {
     const item = CATALOG[CATALOG_INDEX.get(p.item)!];
-    // the brief's band covers levels that change a rate or a value (friction levels save time: D107)
-    if (item.kind !== 'rate' && item.kind !== 'value') continue;
+    if (worthOf(item) !== 'income') continue;
     if (p.payback === null) continue;
-    const later = laterPurpose(p.item, p.level);
-    const kind = later ? 'later' : Number.isFinite(p.payback) ? 'judged' : 'unseen';
+    const kind = Number.isFinite(p.payback) ? 'judged' : 'unseen';
     if (kind !== which) continue;
     out.push({ t: p.tick / 60, item: p.item, level: p.level, s: p.payback, why: p.why });
   }
   return out;
 }
 
-/** The payback bands (D107): what the brief asks of the levels that change a rate or a value. */
+/**
+ * Levels whose worth is the player's own time (D198: kind friction, and rows marked `savesTime`, the
+ * hookup) as the reference bought them, with the seconds a minute each would save at purchase (null when
+ * there was too little play to judge from). The brief's stated-worth rule counts them among the purchases
+ * "whose benefit is not income"; the payback band does not judge them.
+ */
+export function timeSavers(r: RunResult): { t: number; item: string; level: number; saves: number | null; why: string }[] {
+  const out: { t: number; item: string; level: number; saves: number | null; why: string }[] = [];
+  for (const p of r.purchases) {
+    if (worthOf(CATALOG[CATALOG_INDEX.get(p.item)!]) !== 'time') continue;
+    out.push({ t: p.tick / 60, item: p.item, level: p.level, saves: p.saves, why: p.why });
+  }
+  return out;
+}
+
+/** The payback bands (D107, D198): what the brief asks of the levels whose worth is income, which change a rate or a value. */
 export function paybackBands(r: RunResult): BandResult[] {
   const out: BandResult[] = [];
   const pb = paybacks(r);
@@ -307,12 +340,15 @@ export function paybackBands(r: RunResult): BandResult[] {
     pass: outliers === 0,
     gate: true,
   });
-  const later = paybacks(r, 'later');
-  const why = [...new Set(LATER_PURPOSE.map((x) => x.why))].join('; ');
+  // levels whose worth is the player's own time: not judged by payback; shown for LG-4, which owns any repricing (D198)
+  const time = timeSavers(r);
+  const random = time.filter((p) => p.why === 'random').length;
+  const saved = time.map((p) => p.saves).filter((x): x is number => x !== null);
+  const per = (x: number): string => `${x.toFixed(1)} s`;
   out.push({
-    id: 'payback.later',
-    text: `levels whose worth is not income are not judged by payback (${why}: stars and tips)`,
-    value: `${later.length} bought${later.length ? ', ' + later.filter((p) => p.why === 'random').length + ' of them on the random fifth' : ''}`,
+    id: 'payback.time',
+    text: 'levels whose worth is the player\'s own time (friction, the hookup) are not judged by payback; their card shows the seconds a minute they save (bought; chosen and random-fifth buys; saved at purchase)',
+    value: `${time.length} bought, ${time.length - random} chosen, ${random} random${saved.length ? `; saving ${per(Math.min(...saved))} to ${per(Math.max(...saved))} a minute, median ${per(median(saved))}` : ''}`,
     pass: true,
     gate: false,
   });

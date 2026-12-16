@@ -103,25 +103,6 @@ export function paybackTarget(t: number): number {
  */
 export const NEVER_SECS = 5 * 3600;
 
-/**
- * Levels whose worth is not income, so that a payback from income cannot judge
- * them (D107, D136). The tweezers past their opening levels, the multi-pluck and
- * the hand premium are for the hand orders and the last sprinkle: once the
- * brush is in hand the reference player plucks only for those, and what they
- * pay is stars and tips. In a full reference run 11 of their 12 levels are
- * bought on the random fifth, eight with no payback in view at all.
- */
-export const LATER_PURPOSE: readonly { id: string; from: number; why: string }[] = [
-  { id: 'tweezers.speed', from: 3, why: 'hand orders and the last sprinkle' },
-  { id: 'tweezers.multi', from: 1, why: 'hand orders and the last sprinkle' },
-  { id: 'paper.premium', from: 1, why: 'hand orders and the last sprinkle' },
-];
-
-/** Is this level left out of the payback band (its worth is not income)? */
-export function laterPurpose(id: string, level: number): boolean {
-  return LATER_PURPOSE.some((r) => r.id === id && level >= r.from);
-}
-
 export interface PlanRow {
   id: string;
   weight: number;

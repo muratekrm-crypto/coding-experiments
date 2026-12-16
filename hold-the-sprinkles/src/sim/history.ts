@@ -126,6 +126,26 @@ export function recent(sim: Sim, secs: number, out: Window = { secs: 0, c: new F
 }
 
 /**
+ * recent(), reaching back to no snapshot from before tick `from`. Snapshot k
+ * holds the counters as the shift clock reached k * HIST_TICKS, so the window
+ * starts at the oldest snapshot within `secs` taken at `from` or later; until
+ * the ring holds one, it is empty (no seconds, nothing counted). With `from` 0
+ * it is recent(). A read for the displays: no rule calls it. The rates on the
+ * heads-up display and the Time Clock read the end of a shift this way
+ * (ui/clockdata.ts, rateFrom).
+ */
+export function recentFrom(sim: Sim, secs: number, from: number, out: Window = { secs: 0, c: new Float64Array(H_W) }): Window {
+  const back = Math.min(bucketsFor(secs), oldest(sim), sim.s.histN - 1 - Math.ceil(from / HIST_TICKS));
+  if (back < 0) {
+    out.secs = 0;
+    out.c.fill(0);
+    return out;
+  }
+  fillCounters(sim, _now, 0);
+  return since(sim, back, out);
+}
+
+/**
  * Counter totals over the window ending now that holds about `playSecs` seconds
  * of play: ticks spent working, walking, pouring or waiting with a full pouch.
  * Standing still (reading the catalog or the map, a pause) stretches the window

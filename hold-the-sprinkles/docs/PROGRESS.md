@@ -20,9 +20,12 @@
 weekly usage reaches 50% (D194).** Every job left is in `docs/JOBS.md`, by tier, each run as a subagent
 in its own worktree and squash-merged after review. A demo goes to the user after every tier 4 or 5 job
 and at each milestone exit.
-- Merged so far (2026-12-16): M5-1 and M5-2 (D195), M5-12 (D196).
-- Running: M5-4 (heads-up rates after the end), M5-7 (the interface-and-glue review), M5-8 (which levels
-  the payback band judges, D198), M5-9 with M5-10 (milestones and novelty on measured runs, D199).
+- Merged so far (2026-12-16): M5-1 and M5-2 (D195), M5-12 (D196), M5-4 (D197), M5-8 (D198; payback.start
+  and payback.outliers now miss and are open until the M5 exit, for LG-4).
+- Running: M5-5 (the ending's decorations), M5-9 with M5-10 (milestones and novelty on measured runs,
+  D199), M5-11 (Second Helping clearly faster, D200).
+- M5-7, the interface-and-glue review, reported nine findings (2026-12-16); its fixes are jobs M5-7a to
+  M5-7f in `docs/JOBS.md` (finding 6 is D197, finding 9 is M5-5, finding 8 goes to M6-17).
 - Next: M5-5, M5-11, M5-6, the M5-7 fixes, LG-1 to LG-4, M5-3, then the M5 exit (M5-13) and its demo.
 
 ## Current milestone: M5 The full arc (in progress)

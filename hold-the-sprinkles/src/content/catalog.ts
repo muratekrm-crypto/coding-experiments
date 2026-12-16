@@ -32,8 +32,10 @@ export const BRANCHES: readonly Branch[] = ['hands', 'carry', 'legs', 'crew', 'p
  *  - friction: saves the player's own time between removals (carrying, pouring,
  *    walking); its worth is the seconds it saves per minute, which the time
  *    clock estimates, so it sits outside the payback band, which the brief keeps
- *    for levels that change a rate or a value (D107);
- *  - unlock: a new tool or crew type;
+ *    for levels that change a rate or a value (D107), and its card shows the
+ *    seconds a minute instead of a payback (D198);
+ *  - unlock: a new tool or crew type (or a new way of working: the hookup, which
+ *    saves time and says so with `savesTime`);
  *  - cert: a zone certificate, a gate (no payback);
  *  - convenience: no direct effect on income; `worth` states the share of time it saves
  *    (an unlock with no income of its own may state one as well: the flag, D185).
@@ -60,6 +62,12 @@ export interface CatalogItem {
    * benefit is not income (the flag) states one too, as a share of the player's income (D185).
    */
   worth?: number;
+  /**
+   * The level's worth is the player's own time though its kind is not friction: it cuts the
+   * overhead around the work (the hookup, an unlock that ends pouring). Its card shows the seconds
+   * a minute it saves, and the payback band does not judge it (D198; see `worthOf`).
+   */
+  savesTime?: true;
   /** The system behind the row is not built yet. */
   planned?: boolean;
 }
@@ -95,7 +103,7 @@ export const CATALOG: readonly CatalogItem[] = [
   { id: 'carry.funnel', branch: 'carry', group: 'funnel', stat: 'pourRate', kind: 'friction', values: [35, 70, 130, 250, 450], price: [0.3, 0.8, 2.5, 4, 8], requires: [['carry.apron', 1]] },
   { id: 'carry.instant', branch: 'carry', group: 'funnel', stat: 'instantDeposit', kind: 'friction', values: [1], price: [150], requires: [['carry.funnel', 5]] },
   { id: 'carry.intake', branch: 'carry', group: 'funnel', stat: 'inletIntake', kind: 'friction', values: [1.25, 1.5, 1.8, 2.2], price: [2, 4, 10, 40], requires: [['carry.funnel', 2]] },
-  { id: 'carry.hookup', branch: 'carry', group: 'hookup', stat: 'hookupUnlocked', kind: 'unlock', values: [1], price: [7000], requires: [['carry.instant', 1]] },
+  { id: 'carry.hookup', branch: 'carry', group: 'hookup', stat: 'hookupUnlocked', kind: 'unlock', values: [1], price: [7000], requires: [['carry.instant', 1]], savesTime: true },
   { id: 'carry.hookupRange', branch: 'carry', group: 'hookup', stat: 'hookupRange', kind: 'convenience', values: [15, 19, 24, 30, 38], price: [7200, 13_000, 30_000, 120_000, 10_000_000], requires: [['carry.hookup', 1]], worth: 0.02 },
   { id: 'carry.rideHopper', branch: 'carry', group: 'hookup', stat: 'hopperCap', kind: 'friction', values: [26_000, 34_000, 44_000, 57_000, 74_000, 96_000], price: [400_000, 400_000, 2_000_000, 8_000_000, 10_000_000, 15_000_000], requires: [['ride.unlock', 1]] },
   { id: 'legs.walk', branch: 'legs', group: 'legs', stat: 'walkSpeed', kind: 'friction', values: [5.5, 6.1, 6.75, 7.45, 8.2], price: [0.5, 8, 150, 300, 6000], requires: [['carry.apron', 2]] },
@@ -128,6 +136,25 @@ export const CATALOG: readonly CatalogItem[] = [
   { id: 'paper.tips', branch: 'paperwork', group: 'pay', stat: 'tipMult', kind: 'value', values: [1.5, 2.0, 2.5, 3.0], price: [3900, 30_000, 400_000, 40_000_000], requires: [['paper.cert', 3]] },
   { id: 'paper.premium', branch: 'paperwork', group: 'pay', stat: 'handPremium', kind: 'value', values: [2, 2.5, 3, 3.5, 4], price: [250, 520, 5000, 20_000, 600_000], requires: [['tweezers.speed', 3]] },
 ];
+
+/**
+ * What a level's worth is, for the catalog card and the payback band (D198):
+ *  - 'income': it makes the player's tools, the crew or the sprinkles earn more (kinds rate and
+ *    value, and the unlocks of tools and crew; a stated `worth` on such a row is a share of
+ *    income: the flag). The card shows a payback, and the band judges it whenever the card has one.
+ *  - 'time': it cuts the overhead around the work (walking, carrying, pouring, unloading): kind
+ *    friction, and rows marked `savesTime`. The card shows the seconds a minute it saves; the band
+ *    does not judge it by payback (the brief's stated-worth rule counts it among the purchases
+ *    "whose benefit is not income").
+ *  - 'none': convenience items (the brief: "convenience items show none") and certificates (gates).
+ */
+export type WorthKind = 'income' | 'time' | 'none';
+
+export function worthOf(item: CatalogItem): WorthKind {
+  if (item.kind === 'cert' || item.kind === 'convenience') return 'none';
+  if (item.kind === 'friction' || item.savesTime) return 'time';
+  return 'income';
+}
 
 export const CATALOG_INDEX: ReadonlyMap<string, number> = new Map(CATALOG.map((c, i) => [c.id, i]));
 

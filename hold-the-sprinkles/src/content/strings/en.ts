@@ -411,6 +411,8 @@ export const EN = {
   'cat.opens': 'Opens {zone}',
   'cat.payback': 'Pays for itself in about {t}',
   'cat.paybackLong': 'Pays for itself in over an hour',
+  'cat.saves': 'Saves about {t} a minute',
+  'cat.savesLittle': 'Saves under a second a minute',
   'cat.paid': 'PAID',
   'cat.buy': 'Buy {item}, {price}',
   'cat.saving': '{pct} of the price saved',

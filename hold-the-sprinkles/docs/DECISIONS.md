@@ -1208,6 +1208,8 @@ Numbered, newest last. One or two sentences of reasoning each.
     row, a built perk or a find sets is read outside the tables (by name, or through the tool table's
     unlock flags and the moments' rates); each tool's flag has the row that unlocks it; built rows and
     perks wait only on built rows; tickets, milestones and moments start before the donut runs out.
+  - *Replaced in part by D198 (M5-8):* the `LATER_PURPOSE` exclusion ended; the late tweezers and the
+    hand premium are judged like any level that earns, whenever a payback is in view.
 - **D137. The payback estimate reads the player's last two minutes of play.** The catalog card, the
   Time Clock hint and the policies estimated a level's gain from the last two minutes of the shift.
   Those two minutes held 17 to 60% standing still (the catalog, the map, reading a card, a pause;
@@ -3057,3 +3059,80 @@ Numbered, newest last. One or two sentences of reasoning each.
     later payments, a payment while a certificate on credit is owed, the thresholds, the round trip, the
     refusals, the 7 to 8 migration open and closed), `tests/rules/serialize.test.ts`,
     `tests/rules/receiptdata.test.ts`.
+- **D197. The rates after the last sprinkle count from the end on (M5, job M5-4).**
+  - *The problem.* Once the protected sprinkle is the only one left, everything but the player's hand
+    stops (D152). The heads-up display and the Time Clock read their rates over the last minute of the
+    history ring, so for up to a minute after the crew stopped they still showed it removing and earning,
+    with rising arrows. On the reference's `last` fixture, busbots still showed 1,365.7/s 45 s after the
+    end.
+  - *The fix.* From the tick the end begins, the rate windows reach back no further than the end of that
+    tick. This is `rateFrom` in `src/ui/clockdata.ts`, reading through `recentFrom` in
+    `src/sim/history.ts`, a read for the displays that no rule calls. The crew rows then show 0/s,
+    $0.00/min and no arrow.
+  - *What the player sees just after the end.* The ring keeps a snapshot every ten seconds, so the window
+    starts at the first snapshot taken after the end:
+    - the wages show "—" for 5 to 15 s, then $0.00/min;
+    - an arrow can show only once two whole minutes lie after the end.
+  - *What does not change.*
+    - Before the end, nothing changes.
+    - A loaded save reads the same as the live game.
+    - A Second Helping counts from its own start.
+  - *Tests:* `tests/rules/clockdata.test.ts`. They cover:
+    - the window itself;
+    - the reading before, at and after the end;
+    - the end at each point of the ten-second step;
+    - the last pluck and the bell;
+    - a continued save and a Second Helping.
+- **D198. One rule for the catalog card and the payback band (M5, job M5-8; review A, finding 1;
+  replaces D136's `LATER_PURPOSE` exclusion).**
+  - *The rule.* A level that earns shows a payback and is judged by it. A level that saves the player's
+    time shows the seconds a minute it saves. Everything else shows neither.
+  - *What review A found.* Two rules were in use:
+    - the band judged only kinds rate and value, and left out `LATER_PURPOSE` (tweezers speed 3 to 6,
+      multi-pluck 1 to 3, hand premium 1 to 5) and every friction level (D107);
+    - the card showed a payback for everything except convenience items and certificates.
+  - *Income* (`worthOf` gives 'income', `src/content/catalog.ts`). These are kinds rate and value, and
+    the unlocks that earn: the brush, scraper, vac, Glazier and fan, the ants, busbots, posts and flies,
+    and the flag, whose stated `worth` is a share of income.
+    - The card shows a payback whenever the player's last two minutes give a finite one.
+    - The band judges every one bought with a payback in view, whatever its purpose, so the late
+      tweezers and the hand premium are judged like the rest.
+    - With no payback in view a level is 'unseen', and `payback.unseen` still requires those to be
+      random buys: 9 to 12 per seed, all random.
+  - *Time* ('time': kind friction, and rows marked `savesTime`, which today is only the hookup). The
+    hookup stays an unlock, because the "new tool" chip, the gate rule and the bot read the kind.
+    - These cut the overhead around the work: walking, carrying, pouring, unloading. The brief's
+      stated-worth rule counts such purchases among those "whose benefit is not income"; its own example
+      is inlet permits, which shorten a walk. So the band does not judge them by payback, as D107
+      already had it.
+    - The card now shows "Saves about {t} a minute", or "Saves under a second a minute" below half a
+      second. The figure comes from `savedPerMinute` (`src/sim/econ.ts`), on the same window and the
+      same saved-seconds-over-the-loop arithmetic as `estimateGain`, whose results are unchanged.
+    - The policies still rank them by what the seconds are worth in income. The purchase sequences on
+      all five seeds are byte-identical before and after.
+    - The report's `payback.time` band (reported, not gated) shows them for LG-4: 41 bought per seed,
+      9 to 18 of them on the random fifth, saving 0.2 to 7.9 s a minute at purchase (medians 1.1 to
+      1.6 s).
+  - *Neither* ('none'). Convenience items (the brief: "convenience items show none") and certificates,
+    which are gates.
+  - *Results.* Reference player, run to the bell on five seeds:
+    - judged levels went from 114 to between 124 and 127;
+    - `payback.min` is unchanged (38.2 to 108.5 s);
+    - `payback.start` now holds three levels, the third being the brush unlock at about 3:35. It misses
+      on the house seed (2:10) and seed 22 (2:03), and is 107 to 113 s elsewhere;
+    - `payback.outliers` misses on every seed (2, 2, 1, 2 and 4 outliers):
+      - the late tweezers and the hand premium, bought at 48 to 51 minutes, run 3.1 to 20 times their
+        half hour's median;
+      - seed 22's busbots run 3.4 times;
+      - on seed 44, tweezers speed 6 runs 9.1 times and the flag 3.8 times.
+  - *Left to LG-4.*
+    - `payback.start` and `payback.outliers` are open until the M5 exit (D160). `OPEN_UNTIL_M5_EXIT` now
+      lives in `tools/balance/bands.ts`, so that the yardstick test, like `--quick`, passes over the
+      open bands it does not gate. They stay gated in the full balance report and in `npm run verify`.
+    - LG-4 owns repricing the late tweezers, the premium, the brush unlock's place in the opening, the
+      busbots and the flag, and any friction price the `payback.time` figures call for.
+    - Nothing was repriced, no policy changed and no threshold moved.
+  - *Tests.*
+    - `tests/tools/yardstick.test.ts`, "payback: one rule for the catalog card and the band (D198)";
+    - `tests/rules/timeclock.test.ts`: `savedPerMinute` against `estimateGain`'s arithmetic;
+    - `tests/rules/clockdata.test.ts`: friction and hookup cards in English and Turkish.

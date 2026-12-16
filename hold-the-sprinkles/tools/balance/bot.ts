@@ -132,6 +132,7 @@ import {
   inletInReach,
   postIdle,
   rawRate,
+  savedPerMinute,
   spotRefusal,
   tilesInRange,
   unloadTarget,
@@ -262,6 +263,11 @@ export interface Purchase {
   level: number;
   mc: number;
   payback: number | null;
+  /**
+   * For a level whose worth is the player's own time (friction, the hookup), the seconds a minute
+   * it would save as its card showed it at purchase (src/sim/econ.ts savedPerMinute, D198); else null.
+   */
+  saves: number | null;
   /** Why the policy chose it. */
   why: Why;
 }
@@ -2013,8 +2019,9 @@ export class Bot {
       const item = CATALOG[c.idx];
       const level = s.levels[c.idx] + 1;
       const before = s.money;
+      const saves = savedPerMinute(sim, c.idx);
       if (!this.send({ t: 'buy', item: item.id })) break;
-      this.purchases.push({ tick: s.tick, item: item.id, level, mc: before - s.money, payback: c.payback, why: c.why });
+      this.purchases.push({ tick: s.tick, item: item.id, level, mc: before - s.money, payback: c.payback, saves, why: c.why });
       n++;
       const thing =
         item.kind === 'unlock' || NEW_SYSTEMS.has(item.id) ? item.id : item.kind === 'cert' ? 'certificates' : item.stat === 'inletPermits' ? 'inlets' : '';

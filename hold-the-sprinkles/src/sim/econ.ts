@@ -9,9 +9,12 @@
 // gain is V/T' - V/T. Value levels scale the money directly. Crew levels add
 // their own rate. Certificates are gates and have no payback; convenience
 // levels state the share of time they save (`worth` in the catalog), of all the
-// work or of the part they help (the vac's reach helps the vac's).
+// work or of the part they help (the vac's reach helps the vac's). Levels whose
+// worth is the player's own time (friction, the hookup) are estimated the same
+// way for the policies, and the card shows the seconds a minute they save
+// instead of a payback (savedPerMinute, D198).
 
-import { CATALOG, priceMc } from '../content/catalog.ts';
+import { CATALOG, priceMc, worthOf } from '../content/catalog.ts';
 import { TOOL_BRUSH, TOOL_COUNT, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../content/tools.ts';
 import type { Derived, StatKey } from '../content/stats.ts';
 import { BOT_TUNING, FLY_TUNING } from '../content/crew.ts';
@@ -157,6 +160,49 @@ function botsRate(sim: Sim, x: Derived): number {
 }
 
 /**
+ * Seconds of the window's play a level that cuts the overhead around the work
+ * would have saved (walking, carrying, pouring, unloading: kind friction and
+ * the hookup), from the stats now (d) and after buying (n); null for any other
+ * stat. Both the income estimate and the card's seconds a minute read it (D198).
+ */
+function overheadSaved(sim: Sim, stat: StatKey, c: Float64Array, d: Derived, n: Derived): number | null {
+  const secs = (k: number): number => c[H_ACT + k] / 60;
+  switch (stat) {
+    case 'pouchCap': {
+      const ratio = d.pouchCap / n.pouchCap;
+      return (secs(ACT_WALK) + secs(ACT_FULL)) * (1 - ratio);
+    }
+    case 'hopperCap': {
+      // the Glazier's own pouch: fewer trips to unload, for the share of the work it does
+      let all = 0;
+      for (let t = 0; t < 6; t++) all += c[H_TOOL + t] / 60;
+      const share = all > 0 ? c[H_TOOL + TOOL_RIDE] / 60 / all : 0;
+      return (secs(ACT_WALK) + secs(ACT_FULL)) * share * (1 - d.hopperCap / n.hopperCap);
+    }
+    case 'hookupUnlocked':
+      // no more pouring: the time at inlets, waiting with a full pouch, and the walks to an
+      // inlet and back (taken as half the walking)
+      return secs(ACT_POUR) + secs(ACT_FULL) + 0.5 * secs(ACT_WALK);
+    case 'pourRate':
+    case 'inletIntake':
+    case 'instantDeposit': {
+      const s0 = pourSpeed(sim);
+      const s1 = n.instantDeposit >= 1 ? Infinity : n.pourRate * n.inletIntake;
+      if (s1 <= s0) return 0;
+      return secs(ACT_POUR) * (1 - (s1 === Infinity ? 0 : s0 / s1));
+    }
+    case 'walkSpeed':
+    case 'sprintMult': {
+      const v0 = d.walkSpeed * d.sprintMult;
+      const v1 = n.walkSpeed * n.sprintMult;
+      return secs(ACT_WALK) * (1 - v0 / v1);
+    }
+    default:
+      return null;
+  }
+}
+
+/**
  * Income a level would add, in mc a second, judged from the window; null for
  * certificates and rows that are not built. Zero means "no change to what you
  * have been doing lately".
@@ -288,34 +334,19 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
       if (rNew <= rMain) return 0;
       return timeGain(tool(main) * (1 - rMain / rNew));
     }
-    case 'pouchCap': {
-      const ratio = d.pouchCap / n.pouchCap;
-      return timeGain((secs(ACT_WALK) + secs(ACT_FULL)) * (1 - ratio));
-    }
+    case 'pouchCap':
     case 'hopperCap':
-      // the Glazier's own pouch: fewer trips to unload, for the share of the work it does
-      return timeGain((secs(ACT_WALK) + secs(ACT_FULL)) * workShare(TOOL_RIDE) * (1 - d.hopperCap / n.hopperCap));
     case 'hookupUnlocked':
-      // no more pouring: the time at inlets, waiting with a full pouch, and the walks to an
-      // inlet and back (taken as half the walking)
-      return timeGain(secs(ACT_POUR) + secs(ACT_FULL) + 0.5 * secs(ACT_WALK));
+    case 'pourRate':
+    case 'inletIntake':
+    case 'instantDeposit':
+    case 'walkSpeed':
+    case 'sprintMult':
+      // the player's same work in less time: the overhead around it cut (D107, D198)
+      return timeGain(overheadSaved(sim, stat, c, d, n)!);
     case 'hookupRange':
       // reach, not rate: inlets need moving less often; a stated share of the player's own work
       return (item.worth ?? 0) * youRate(vYou);
-    case 'pourRate':
-    case 'inletIntake':
-    case 'instantDeposit': {
-      const s0 = pourSpeed(sim);
-      const s1 = n.instantDeposit >= 1 ? Infinity : n.pourRate * n.inletIntake;
-      if (s1 <= s0) return 0;
-      return timeGain(secs(ACT_POUR) * (1 - (s1 === Infinity ? 0 : s0 / s1)));
-    }
-    case 'walkSpeed':
-    case 'sprintMult': {
-      const v0 = d.walkSpeed * d.sprintMult;
-      const v1 = n.walkSpeed * n.sprintMult;
-      return timeGain(secs(ACT_WALK) * (1 - v0 / v1));
-    }
     case 'inletPermits': {
       // a stated worth (D107): an inlet near the work cuts the walk back by `worth`; each further one cuts less
       const w = item.worth ?? 0;
@@ -416,6 +447,39 @@ export function estimateGain(sim: Sim, idx: number, w?: Window): number | null {
       if (item.kind === 'convenience' || item.worth !== undefined) return (item.worth ?? 0) * (youRate(vYou) + vCrew / T);
       return 0;
   }
+}
+
+/**
+ * Seconds a minute a level whose worth is the player's own time (kind friction,
+ * the hookup: `worthOf` in the catalog) would save, judged from the same window
+ * and with the same arithmetic as its income estimate: the seconds of play it
+ * would have saved over the loop of play and the standing that goes with it,
+ * scaled to a minute, and never more than the nine tenths of the loop the
+ * estimate allows. The catalog card shows it instead of a payback (D198). Zero
+ * means "no change to what you have been doing lately"; null for any other
+ * level, a maxed or unbuilt one, or too little play to judge from.
+ */
+export function savedPerMinute(sim: Sim, idx: number, w?: Window): number | null {
+  const item = CATALOG[idx];
+  if (item.planned || worthOf(item) !== 'time' || !item.stat || !item.values) return null;
+  const lv = sim.s.levels[idx];
+  if (lv >= item.values.length) return null;
+  const win = w ?? playWindow(sim, PAYBACK_WINDOW, _w);
+  const T = win.secs;
+  if (T < PAYBACK_MIN_SECS) return null;
+  const c = win.c;
+  const levels = sim.s.levels.slice();
+  levels[idx] = lv + 1;
+  deriveStats(levels, _next, sim.s.perks, sim.s.finds);
+  const saved = overheadSaved(sim, item.stat, c, sim.d, _next);
+  if (saved === null) return null;
+  // the loop, as estimateGain reads it: the window's time at play over the share of the last ten minutes at play
+  const Tp = T - c[H_ACT + ACT_IDLE] / 60;
+  const share = playShare(sim);
+  const Tl = share > 0 ? Tp / share : 0;
+  if (Tl <= 0) return null;
+  if (saved <= 0) return 0;
+  return (60 * Math.min(saved, Tl * 0.9)) / Tl;
 }
 
 /** Seconds a level takes to pay for itself; Infinity with no gain, null for gates. */
