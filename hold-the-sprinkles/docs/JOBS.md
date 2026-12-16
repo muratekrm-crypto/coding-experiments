@@ -43,7 +43,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M5-14** Browser tests that fail before verify, on the base before M5-7a too: the handbook index's
   page range, the run-log download from the Time Clock, and the layout check that finds a plaque card or
   plate off-screen while it is still fading in (`saves.spec.ts`, the screens `last-call-map` and
-  `last-call-map-tr`). Fix the checks or the game, whichever is wrong, and record why.
+  `last-call-map-tr`). Fix the checks or the game, whichever is wrong, and record why. Also: in the
+  ending's screens the rate panel still shows the crew working seconds after the bell, against D197;
+  find whether a played ending does the same, and fix it if so.
 - **M5-13** The M5 exit: `npm run verify`, the decision record for the review fixes, ledger, PROGRESS,
   commit and push; then the demo.
 - **M6-2** Small heads-up fixes: the fork shown on the tool card while held; the compass toward the

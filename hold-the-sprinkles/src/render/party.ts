@@ -4,13 +4,21 @@
 // The plaque board's plates are in the Pass's own model, dull and empty
 // (render/pass.ts); a plaque earned is a polished brass plate over its place,
 // a badge a cherry medallion. The decorations the fund puts up are one mesh
-// each, built once and shown in the order they went up: bunting from the
-// jukebox to the plaque board, balloons tied to the service bell, string
-// lights along the ticket rail, a banner over the Pass, a plain cake on the
+// each, built once and shown in the order they went up: bunting along a
+// gantry across the Pass, balloons tied to the service bell, string lights
+// along the ticket rail, a banner hung from the gantry, a plain cake on the
 // Time Clock, new records in the jukebox, confetti that falls when the bell
-// is rung, and a mirror ball that turns slowly. Everything follows the rules'
-// state each frame; nothing here decides anything. With reduced motion the
-// ball does not turn and the confetti is already down.
+// is rung, and a mirror ball on the gantry that turns slowly. Everything
+// follows the rules' state each frame; nothing here decides anything. With
+// reduced motion the ball does not turn and the confetti is already down.
+//
+// The ending is seen from the bell: the hand comes down to the rim across the
+// hole, straight on past the bell and the back of the Pass, and fills a
+// corridor about 15 degrees either side of that line, from the far side of
+// the donut up past the top of the view (render/ending.ts). Nothing stands in
+// it: the gantry crosses the Pass over the way to the bell, overhead or
+// behind a player ringing it; the balloons drift off to one side; and the
+// lights sit low on the rail, under the line of sight.
 
 import { BufferAttribute, BufferGeometry, CanvasTexture, Group, LinearFilter, Matrix4, Mesh, SRGBColorSpace, Vector3, type IUniform, type RawShaderMaterial } from 'three';
 import { ACHIEVEMENTS } from '../content/achievements.ts';
@@ -38,18 +46,26 @@ const BRASS_DARK = '#8A6A32';
 /** The decorations, by id (content/party.ts). */
 const DECO = (id: string): number => PARTY.findIndex((p) => p.id === id);
 
-/** The gantry the banner and the mirror ball hang from: its two poles (Pass metres) and its height. */
-const GANTRY_A = [-1.9, -2.55] as const;
-const GANTRY_B = [1.95, -2.65] as const;
+/**
+ * The gantry across the middle of the Pass, over the way to the bell, that the bunting is strung along and
+ * the banner and the mirror ball hang from: its two poles (Pass metres; one behind the Supply Locker, one
+ * behind the chute's sign) and its height. It goes up with the bunting.
+ */
+const GANTRY_A = [-2.6, -0.75] as const;
+const GANTRY_B = [2.55, -0.75] as const;
 const GANTRY_TOP = 2.9;
-/** The banner: half its width, its bottom and top, metres. */
+/** The bunting along the gantry: swags, how far each sags, and how much lower it hangs at the chute's end (slightly crooked), metres. */
+const BUNTING_SWAGS = 4;
+const BUNTING_SAG = 0.07;
+const BUNTING_CROOK = 0.04;
+/** The banner: half its width, its bottom and top, metres (under the bunting). */
 const BANNER_HALF = 1.15;
-const BANNER_Z0 = 2.38;
-const BANNER_Z1 = 2.78;
-/** The mirror ball: how far along the gantry from its middle, its radius and the height of its centre. */
-const BALL_X = 1.5;
+const BANNER_Z0 = 2.18;
+const BANNER_Z1 = 2.58;
+/** The mirror ball: the Pass x it hangs at along the gantry (past the banner's end), its radius and the height of its centre. */
+const BALL_X = 1.75;
 const BALL_R = 0.16;
-const BALL_Z = 2.42;
+const BALL_Z = 2.45;
 /** Radians a second the ball turns. */
 const BALL_SPIN = 0.4;
 
@@ -118,45 +134,53 @@ export function buildPlates(held: readonly boolean[]): MeshBuilder {
   return b;
 }
 
-/** Bunting from a hook on the jukebox to one on the plaque board, sagging over the rail. */
+/**
+ * Bunting along the front of the gantry's beam (the side the banner faces), in swags tied under the beam
+ * from pole to pole, a little lower at the chute's end.
+ */
 function bunting(): MeshBuilder {
-  const juke = passProp('jukebox');
-  const board = passProp('plaques');
   const b = new MeshBuilder();
-  const a = [juke.x, juke.y, 1.8];
-  const c = [board.x, board.y, 1.96];
-  b.color(CHROME, 0.9);
-  rod(b, [juke.x, juke.y, 1.42], a, 0.008, 6);
-  rod(b, [board.x, board.y, 1.84], c, 0.008, 6);
-  const sag = 0.14;
-  const at = (k: number): number[] => [a[0] + (c[0] - a[0]) * k, a[1] + (c[1] - a[1]) * k, a[2] + (c[2] - a[2]) * k - sag * 4 * k * (1 - k)];
-  const SEG = 24;
-  b.color(WHITE, 0.2);
-  for (let i = 0; i < SEG; i++) rod(b, at(i / SEG), at((i + 1) / SEG), 0.004, 4);
+  const tie = (i: number): number[] => {
+    const k = i / BUNTING_SWAGS;
+    return [GANTRY_A[0] + (GANTRY_B[0] - GANTRY_A[0]) * k, GANTRY_A[1] + (GANTRY_B[1] - GANTRY_A[1]) * k + 0.035, GANTRY_TOP - 0.03 - BUNTING_CROOK * (1 - k)];
+  };
   const colours = [CHERRY, BUTTER, TEAL, MINT, PINK];
-  const N = 17;
-  for (let i = 0; i < N; i++) {
-    const k = (i + 0.5) / N;
-    const half = 0.38 / N;
-    const l = at(k - half);
-    const r = at(k + half);
-    const m = at(k);
-    b.color(colours[i % colours.length], 0.35);
-    tri2(b, l, r, [m[0], m[1], m[2] - 0.15]);
+  const SEG = 8;
+  const N = 7;
+  for (let s = 0; s < BUNTING_SWAGS; s++) {
+    const a = tie(s);
+    const c = tie(s + 1);
+    const at = (k: number): number[] => [a[0] + (c[0] - a[0]) * k, a[1] + (c[1] - a[1]) * k, a[2] + (c[2] - a[2]) * k - BUNTING_SAG * 4 * k * (1 - k)];
+    b.color(WHITE, 0.2);
+    for (let i = 0; i < SEG; i++) rod(b, at(i / SEG), at((i + 1) / SEG), 0.004, 4);
+    for (let i = 0; i < N; i++) {
+      const k = (i + 0.5) / N;
+      const half = 0.36 / N;
+      const l = at(k - half);
+      const r = at(k + half);
+      const m = at(k);
+      b.color(colours[(s * N + i) % colours.length], 0.35);
+      tri2(b, l, r, [m[0], m[1], m[2] - 0.15]);
+    }
   }
   return b;
 }
 
-/** Three balloons on strings, tied to the handle of the service bell. */
+/**
+ * Three balloons on strings tied round the service bell's stand, the bunch leaning off toward the plaque board
+ * (Pass +x): seen from the bell they float to the left of the hand's corridor, strings and all.
+ */
 function balloons(): MeshBuilder {
   const bell = passProp('bell');
-  const tie = [bell.x, bell.y, 1.1];
+  const tie = [bell.x + 0.17, bell.y - 0.02, 0.45];
   const b = new MeshBuilder();
   const list: [number, number, number, number, string][] = [
-    [-0.2, -0.18, 1.95, 0.14, CHERRY],
-    [0.17, -0.2, 2.08, 0.15, BUTTER],
-    [-0.01, -0.32, 2.25, 0.13, TEAL],
+    [0.69, -0.1, 1.98, 0.14, CHERRY],
+    [0.71, 0.1, 2.18, 0.15, BUTTER],
+    [0.78, -0.3, 2.45, 0.13, TEAL],
   ];
+  // a ribbon round the stand where the strings are tied
+  b.color(WHITE, 0.2).cyl(bell.x, bell.y, tie[2] - 0.012, tie[2] + 0.012, 0.176, 14);
   for (const [dx, dy, z, r, col] of list) {
     const x = bell.x + dx;
     const y = bell.y + dy;
@@ -170,12 +194,12 @@ function balloons(): MeshBuilder {
   return b;
 }
 
-/** String lights along the top of the ticket rail; two bulbs are out. */
+/** String lights along the top of the ticket rail, low enough to stay under the line of sight from the bell; two bulbs are out. */
 function stringLights(): MeshBuilder {
   const b = new MeshBuilder();
   // in the rail's own frame: its posts stand at y = ±0.82 and its bar is 1.625 m high
-  b.color(CHROME, 0.9).cyl(0, -0.82, 1.6, 1.75, 0.008, 6).cyl(0, 0.82, 1.6, 1.75, 0.008, 6);
-  const wire = (y: number): number => 1.745 - 0.04 * (1 - (y / 0.82) ** 2);
+  b.color(CHROME, 0.9).cyl(0, -0.82, 1.6, 1.695, 0.008, 6).cyl(0, 0.82, 1.6, 1.695, 0.008, 6);
+  const wire = (y: number): number => 1.69 - 0.012 * (1 - (y / 0.82) ** 2);
   const SEG = 16;
   b.color(CHOC, 0.3);
   for (let i = 0; i < SEG; i++) {
@@ -194,7 +218,7 @@ function stringLights(): MeshBuilder {
   return b;
 }
 
-/** The gantry over the back of the Pass that the banner (and later the mirror ball) hangs from. */
+/** The gantry across the Pass: two poles and a beam, for the bunting, then the banner and the mirror ball. */
 function gantry(): MeshBuilder {
   const b = new MeshBuilder().color(CHROME, 0.9);
   b.cyl(GANTRY_A[0], GANTRY_A[1], -0.05, GANTRY_TOP + 0.04, 0.025, 8);
@@ -462,10 +486,10 @@ export class PartyView {
       return b;
     };
 
+    add('bunting', wrapPass(gantry()));
     add('bunting', wrapPass(bunting()), this.twoSided);
     add('balloons', wrapPass(balloons()));
     add('stringLights', wrapProp(stringLights(), 'rail'));
-    add('banner', wrapPass(gantry()));
     {
       const [mx, my, facing] = bannerFrame();
       const { front, back } = bannerCloth();

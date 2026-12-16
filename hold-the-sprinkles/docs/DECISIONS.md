@@ -3512,3 +3512,29 @@ Numbered, newest last. One or two sentences of reasoning each.
   with 31,370,305 left, 2:00 with 29,333,339, Last Call at 4:14 with 159,012, and 4:15 with only the last
   one left; 26 to 43 KB each. The files go to `demo-saves/`, which git ignores. The game does not depend
   on the tool, and the built game has no way to start from these files except the IMPORT every player has.
+- **D210. The party is staged round the bell, so the decorations never hide the hand (M5, job M5-5; review
+  B, finding 9).** From the bell spot, the fund's decorations covered 54% to 68% of the visible hand at the
+  ending's moments (reach 62.6%, held 65.2%, lift 68.1%, let go 53.7%): the gantry stood at the back of the
+  Pass, in line between the bell and the hand, and the bunting ran from the jukebox to the plaque board
+  across the line of sight. The ending is seen from the bell, and the hand comes down across the hole in
+  a corridor about 15 degrees either side of the line from the bell, so nothing may stand in that
+  corridor. Only `src/render/party.ts` changes; the rules, the hand's path, the ending's camera, the Pass's
+  props and every string are as they were.
+  - The gantry crosses the middle of the Pass (y = -0.75 m), its poles behind the chute's sign and the
+    Supply Locker: overhead or behind a player at the bell. The bunting hangs along it in four swags,
+    a little lower at the chute's end ("slightly crooked"), and the gantry now goes up with the bunting,
+    the first decoration, instead of with the banner.
+  - The WELL DONE banner hangs from the gantry, under the bunting (2.18 to 2.58 m); the mirror ball hangs
+    from it at Pass x = 1.75, 2.45 m up.
+  - The balloons are tied round the bell's stand (a ribbon at 0.45 m), the bunch leaning toward the plaque
+    board, so that from the bell they float to the left of the hand, strings and all.
+  - The string lights sit about 5 cm lower on the rail, under the line of sight.
+  - *Measured* (a script measuring how much of the visible hand the decorations cover): 0% at all four
+    moments, and 0% from 13 other spots and directions except two side spots (0.3% and 4.6%, the
+    balloons). The plaque board, a Pass prop and not a decoration, still clips the hand's lower left by 0.4%
+    to 3.2% at the suite's moments. In the ending-ticket shot the balloons' strings no longer cross the
+    TABLE 7 check.
+  - *Pinned.* A new screen, `ending-lift-party`: rung with the fund paid up, the plate lifted at 5.5 s,
+    the stage checks that all eight decorations are up and drawn, the confetti shown and the hand drawn.
+  - *Left.* The mirror ball is now 3.10 m from the middle of the Pass, inside `seconds.spec.ts`'s bounds
+    of 3 to 4.5 m but near the bottom.

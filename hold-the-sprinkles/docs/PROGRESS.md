@@ -38,7 +38,13 @@ and at each milestone exit.
   anywhere leave no menu open and the world running, with at most the click-to-resume prompt), and the
   demo saves (D209: `npm run demo:saves` writes the reference shift at 0:30, 2:00, Last Call and the last
   sprinkle as files IMPORT reads).
-- Running: M5-5 (the ending's decorations).
+- Merged after the demo: M5-5 (D210: the party is staged round the bell; the decorations covered 54% to
+  68% of the hand from the bell spot and now cover none). Every job of the M5 review fixes is in; nothing
+  is running.
+- Seen in the ending shots, before M5-5 too (for M5-14): the heads-up rate panel still shows the crew
+  removing and earning a few seconds after the bell (busbots 1,154/s with a rising arrow at 5.5 s), where
+  D197 says the crew rows read 0 once the end has begun. The staged fixtures take every sprinkle but one
+  in a moment just before the end, so this may be the fixture; check it in a played ending.
 - Known failures before verify, on the base before M5-7a too (job M5-14, before M5-13):
   `handbook.spec.ts:128` expects "Pages 10 to 29", the index now says 31; `saves.spec.ts:366`, the run-log
   download from the Time Clock never comes; `saves.spec.ts:433` (English and Turkish) and the screens
@@ -50,7 +56,7 @@ and at each milestone exit.
 - Demo for M5-7 (a tier 4 job) shown 2026-12-16 at about 20:40 UTC: a private page on claude.ai ("Hold the
   Sprinkles", built from 93b18385 with `npm run build:demo`), with the four demo saves and screenshots of
   Last Call and the last sprinkle. Waiting for the user's opinion and their weekly usage figure; no new
-  job starts before they answer (D194). M5-5 is merged when it comes back.
+  job starts before they answer (D194).
 - Next, once the user has answered: what they ask for, then M5-14 (the failures above), LG-1 to LG-4,
   M5-3, and the M5 exit (M5-13) with its demo.
 

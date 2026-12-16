@@ -621,6 +621,20 @@ const FIXTURES: Fixture[] = [
       Math.PI,
     ),
   },
+  // ... and rung facing the bell with every decoration up, the plate lifted: the party stands clear of the
+  // way across the hole that the hand comes down (render/party.ts), so the hand and the plate stay in view.
+  {
+    name: 'ending-lift-party',
+    stage: `${RUNG(
+      5.5,
+      `h.grant(${partyMc(PARTY.length - 1)});
+      h.look(-Math.PI / 2 + 0.1, 0.1);`,
+    )}
+  if (h.state().party !== ${PARTY.length}) throw new Error('decorations up: ' + h.state().party);
+  // every decoration drawn (the confetti is counted apart), and the hand
+  const drawn = h.render();
+  if (drawn.partyShown !== ${PARTY.length - 1} || drawn.confetti !== 1 || drawn.endHand !== 1) throw new Error('drawn: ' + drawn.partyShown + ' decorations, confetti ' + drawn.confetti + ', the hand ' + drawn.endHand);`,
+  },
   // ... and the receipt: the decorations listed under the fund, the plaques, and a Second Helping offered.
   { name: 'ending-receipt-party', stage: PARTY_RECEIPT },
   { name: 'ending-receipt-party-tr', locale: 'tr', stage: PARTY_RECEIPT },
