@@ -642,18 +642,75 @@ async function boot(): Promise<void> {
     hud.setOverlay('none');
     syncRunning();
   }
-  // The pause key again on the break card: the break is over and the world runs. A gamepad or
-  // drag-to-look goes straight back to work; the pointer needs a click first (a browser gives
-  // no lock straight after Escape), so a click-to-resume prompt is left on screen.
+  // The pause key again on the break card: the break is over and the world runs. A gamepad goes
+  // straight back to work; from the keyboard a click-to-resume prompt is left on screen, with the
+  // pointer lock (a browser gives none straight after Escape) and in drag-to-look mode alike: one
+  // rule, and a second Escape finds no menu to open.
   const leaveBreak = (): void => {
-    if (input.device === 'pad' || input.dragLook) {
+    if (input.device === 'pad') {
       backToWork();
       return;
     }
     onBreak = false;
+    input.setContext('menu');
+    controls.release();
     hud.setOverlay('prompt');
     syncRunning();
   };
+  /** A menu is open: a dialog, a screen, or the break card. The title alone is not one, nor a prompt. */
+  const menuOpen = (): boolean => title.dialog.open || screens.current !== null || (mode === 'play' && hud.overlayShown === 'resume');
+  // The pause key (Escape, or the gamepad's Start) once: back one level. A screen closes (over play,
+  // by Escape, to the prompt); a dialog on the title is cancelled; the break card ends. On the
+  // click-to-resume prompt (and the clock-in card of test builds) Escape does nothing: the prompt
+  // is not a menu and the world is already running (a gamepad, which needs no pointer, goes back
+  // to work from the prompt). From play with no card on screen it is a break. Under the pointer
+  // lock the browser keeps Escape from the page: the lock lost with the focus kept is the pause key
+  // there (input.onLock above), and it can only be lost from play with no card.
+  const pauseOnce = (): void => {
+    if (screens.action('pause')) return;
+    if (mode === 'title') {
+      title.dialog.cancel();
+      return;
+    }
+    if (onBreak) leaveBreak();
+    else if (hud.overlayShown === 'prompt') {
+      if (input.device === 'pad') backToWork();
+    } else if (hud.overlayShown === 'none') takeBreak();
+  };
+  // Every menu at once: the dialog, the screen (to what it was opened over), then the break card.
+  const closeEveryMenu = (): void => {
+    title.dialog.cancel();
+    while (screens.current) screens.close(true);
+    if (mode === 'play' && onBreak) leaveBreak();
+  };
+  /**
+   * The last press of the pause key left a menu open: the very next one closes every menu, so two
+   * presses close them all at any depth. Any other key, click or gamepad input in between clears it.
+   */
+  let pauseArmed = false;
+  const pausePressed = (): void => {
+    const armed = pauseArmed;
+    pauseArmed = false;
+    if (armed && menuOpen()) closeEveryMenu();
+    else pauseOnce();
+    pauseArmed = menuOpen();
+  };
+  const disarm = (): void => {
+    pauseArmed = false;
+  };
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (!input.getBindings().pause.includes('key:' + e.code)) disarm();
+    },
+    true,
+  );
+  window.addEventListener('pointerdown', disarm, true);
+  window.addEventListener('wheel', disarm, { capture: true, passive: true });
+  input.onUiNav(disarm);
+  input.onPress((a) => {
+    if (a !== 'pause') disarm();
+  });
   // The gamepad on the title and on the break card (screens take their own navigation, and
   // what a screen took is not used again here: B closing a screen opened from the break card
   // goes back to the card, not on to work).
@@ -679,12 +736,15 @@ async function boot(): Promise<void> {
     }
   });
   controls.onAction = (a) => {
+    if (a === 'pause') {
+      pausePressed();
+      return;
+    }
     if (screens.action(a)) return;
     if (mode === 'title') {
       // the stick also arrives as navigation; the keyboard's movement keys move the focus
       if (a.startsWith('move') && input.device !== 'kbm') return;
-      if (a === 'pause') title.dialog.cancel();
-      else if (a === 'moveF') title.nav('up');
+      if (a === 'moveF') title.nav('up');
       else if (a === 'moveB') title.nav('down');
       else if (a === 'moveL') title.nav('left');
       else if (a === 'moveR') title.nav('right');
@@ -694,10 +754,6 @@ async function boot(): Promise<void> {
     // wait for work (the handbook does not)
     if (onBreak && (a === 'catalog' || a === 'map' || a === 'tickets' || a === 'laneLock')) return;
     switch (a) {
-      case 'pause':
-        if (onBreak) leaveBreak();
-        else takeBreak();
-        break;
       case 'catalog':
         toggleCatalog();
         break;

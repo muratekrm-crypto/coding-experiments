@@ -4,6 +4,9 @@
 // running. One press of Escape or the gamepad's back button closes the screen,
 // and the key that opened a screen closes it again. A screen opened from the
 // title or the break card (settings, credits) returns there instead of to play.
+// Closed over play by its key (or its own button, or the gamepad), it takes the
+// pointer back; closed by Escape, it does not: the world runs at once behind a
+// click-to-resume prompt, so a second Escape finds no menu to open.
 
 import type { Action, Input, UiNav } from '../platform/input.ts';
 import type { Hud } from '../ui/hud.ts';
@@ -66,7 +69,12 @@ export class Screens {
     screen.show();
   }
 
-  close(): void {
+  /**
+   * Close the screen. `byEscape`: closed with the keyboard's pause key (Escape). Over
+   * play that leaves the click-to-resume prompt, the world running, and does not
+   * take the pointer back; in drag-to-look mode too, so that it is one rule.
+   */
+  close(byEscape = false): void {
     const s = this.current;
     if (!s) return;
     this.current = null;
@@ -75,7 +83,8 @@ export class Screens {
     const base = this.base;
     this.base = 'play';
     if (base === 'play') {
-      if (this.input.dragLook) this.input.setContext('play');
+      if (byEscape && this.input.device !== 'pad') this.hud.setOverlay('prompt');
+      else if (this.input.dragLook) this.input.setContext('play');
       else this.input.requestLock(true);
     } else if (base === 'pause') this.hud.setOverlay('resume');
     this.onClose?.(base);
@@ -96,7 +105,7 @@ export class Screens {
     if (a.startsWith('move') && this.input.device !== 'kbm') return true;
     switch (a) {
       case 'pause':
-        this.close();
+        this.close(true);
         return true;
       case 'moveF':
         this.current.nav('up');

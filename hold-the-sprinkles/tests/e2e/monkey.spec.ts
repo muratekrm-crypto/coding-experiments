@@ -5,8 +5,9 @@
 // clock-in card, the first tickets, the title after a clock-out); a shift with every system out, just
 // short of Last Call; and the end (the last sprinkle plucked, the bell rung with a real key, the hand, the
 // receipt and the credits, the Time Clock, a Second Helping offered). There must be no uncaught error,
-// console error or warning, and Escape, pressed as a real key once and again if a menu is still open,
-// must always leave no menu open (D192). The full Chromium run, with the pointer lock real, is
+// console error or warning, and two presses of Escape as a real key, wherever the game is, must always
+// leave no menu open, with the world running behind at most the click-to-resume prompt. The full
+// Chromium run, with the pointer lock real, is
 // monkey.lock.spec.ts. HTS_MONKEY_SECONDS sets each stretch's length; HTS_MONKEY_SEED the monkey's seed.
 
 import type { Page } from '@playwright/test';

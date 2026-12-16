@@ -12,6 +12,7 @@
     "build": "vite build",
     "build:test": "vite build --mode test",
     "build:demo": "vite build --mode demo",
+    "demo:saves": "node tools/demo-saves.ts",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.sim.json",
     "lint": "oxlint --deny-warnings",

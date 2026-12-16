@@ -313,6 +313,10 @@ test('the Staff Party Fund decorates the Pass and the ending, the receipt lists 
   await expect(page.locator('.screen.catalog .menu-tab[data-branch="crew"]')).toBeHidden();
   await page.keyboard.press('Escape');
   await tick(page, 0.1);
+  // closed by Escape: the click-to-resume prompt, which a click takes away
+  expect((await page.evaluate(() => window.__hts!.state().overlay)) as string).toBe('prompt');
+  await page.click('.overlay');
+  await page.waitForFunction(() => window.__hts!.state().context === 'play');
 
   // back at the title: the finished shift's card says when it ended and offers another Second Helping;
   // the new one's card says what kind of shift it is

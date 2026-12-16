@@ -3,8 +3,9 @@
 // the pointer back and takes it again when it closes, and a lock asked for too soon is refused. The
 // monkey (tests/e2e/monkey.ts) clicks and presses at random through a shift two hours in, the world
 // playing on between its actions. There must be no uncaught error (a refused lock included), console
-// error or warning, and Escape, pressed as a real key once and again if a menu is still open, must
-// always leave no menu open (D192). The headless shell's run is monkey.spec.ts.
+// error or warning, and two presses of Escape as a real key, wherever the game is, must always leave no
+// menu open, with the world running behind at most the click-to-resume prompt. The headless shell's run
+// is monkey.spec.ts.
 
 import { expect, test } from './fixtures.ts';
 import { loose, newMonkey, report, rng } from './monkey.ts';

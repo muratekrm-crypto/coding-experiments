@@ -40,6 +40,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   a hint when another tool is used on it; review B, finding 4).
 - **M5-7e** A lunch rush only when a ticket can still follow it (review B, finding 5).
 - **M5-7f** The milestone flourish never shows a number above the true count (review B, finding 7).
+- **M5-14** Browser tests that fail before verify, on the base before M5-7a too: the handbook index's
+  page range, the run-log download from the Time Clock, and the layout check that finds a plaque card or
+  plate off-screen while it is still fading in (`saves.spec.ts`, the screens `last-call-map` and
+  `last-call-map-tr`). Fix the checks or the game, whichever is wrong, and record why.
 - **M5-13** The M5 exit: `npm run verify`, the decision record for the review fixes, ledger, PROGRESS,
   commit and push; then the demo.
 - **M6-2** Small heads-up fixes: the fork shown on the tool card while held; the compass toward the
@@ -151,7 +155,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 ## Order of work
 
 1. M5 exit: M5-1, M5-2, M5-3, M5-4, M5-5, M5-6, M5-7, M5-8, M5-9, M5-10, M5-11, M5-12.
-2. The late game (D190): LG-1, LG-2, LG-3, LG-4; then M5-13 (verify, commit, demo).
+2. The late game (D190): LG-1, LG-2, LG-3, LG-4; M5-14; then M5-13 (verify, commit, demo).
 3. M6: M6-1 to M6-24, then M6-25 (demo).
 4. M7: M7-1 to M7-13, then M7-14 (the final review) and the demo.
 5. Stretch goals S-1 to S-4, only after every check passes.

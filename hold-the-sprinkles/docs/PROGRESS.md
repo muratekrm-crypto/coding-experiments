@@ -32,13 +32,23 @@ and at each milestone exit.
   tweezers take the last sprinkle, and the game says so), M5-7f (D206: the counter is an honest odometer;
   a milestone flips its wheels within half a digit). `npm run check` passed on them (11/11 steps, 319 s;
   the house bell at 4:15:13, 13 s inside the finish band's lower edge: LG-4's).
-- Running: M5-7a (two presses of Escape leave no menu open; supersedes D192) and M5-5 (the ending's
-  decorations). M5-6 (the payback bands pinned) is back and waits to be merged. Their decisions are
-  numbered at merge, from D207 on.
+- Merged since: M5-6 (D207: payback.rise's fifth and 44 minutes kept with their measurement; every
+  payback band pinned by tests; a half-hour median moves about 18% by chance, and the pooled medians
+  show a real bump at 2:30 to 3:00, for LG-4), M5-7a (D208, supersedes D192: two presses of Escape from
+  anywhere leave no menu open and the world running, with at most the click-to-resume prompt), and the
+  demo saves (D209: `npm run demo:saves` writes the reference shift at 0:30, 2:00, Last Call and the last
+  sprinkle as files IMPORT reads).
+- Running: M5-5 (the ending's decorations).
+- Known failures before verify, on the base before M5-7a too (job M5-14, before M5-13):
+  `handbook.spec.ts:128` expects "Pages 10 to 29", the index now says 31; `saves.spec.ts:366`, the run-log
+  download from the Time Clock never comes; `saves.spec.ts:433` (English and Turkish) and the screens
+  `last-call-map`, `last-call-map-tr`, where the layout check finds a plaque card or plate off-screen while
+  it is still fading in (skip elements under an ancestor at opacity 0, or hold the plate's animation in
+  the screens harness).
 - M5-7, the interface-and-glue review, reported nine findings (2026-12-16; `docs/reviews/M5-review-B.md`);
-  its fixes are the six jobs above (finding 6 is D197, finding 9 is M5-5, finding 8 goes to M6-17).
-- Next: merge M5-6, M5-7a and M5-5, then the demo for M5-7 (a tier 4 job), then LG-1 to LG-4, M5-3, and
-  the M5 exit (M5-13) with its demo.
+  its fixes are M5-7a to M5-7f (finding 6 is D197, finding 9 is M5-5, finding 8 goes to M6-17).
+- Next: merge M5-5, then the demo for M5-7 (a tier 4 job) with the user's opinion and their weekly usage
+  figure; then M5-14 (the failures above), LG-1 to LG-4, M5-3, and the M5 exit (M5-13) with its demo.
 
 ## Current milestone: M5 The full arc (in progress)
 

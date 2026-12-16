@@ -427,12 +427,18 @@ export function paybackBands(r: RunResult): BandResult[] {
   // that pays back in half a minute is not "a minute or two" either (D147)
   const start = median(pb.filter((p) => p.t < 5 * MIN).map((p) => p.s));
   out.push({ id: 'payback.start', text: 'median payback a minute or two at the start (first 5 minutes)', value: fmtSecs(start), pass: start >= MIN && start <= 2 * MIN, gate: true });
-  // half-hour medians: rising smoothly (never more than a fifth below the highest so far), at most about 40 minutes
+  // "a median that rises smoothly ... to no more than about 40 minutes in the last hour", read on the half hours the
+  // run covers in full (D108): no median more than a fifth below the highest before it, and none over 44 minutes
+  // ("about" as D50 reads it, a tenth over) in any of them. After the first hour a half hour holds 9 to 17 judged
+  // levels, and its median moves by about a fifth (one standard error) by chance: on runs that rise smoothly by
+  // construction the fifth already sees a fall on a quarter to two thirds of them, so it is not tightened, and the
+  // yardstick is not loosened (D207, which holds the measurements)
   const halves: string[] = [];
   const meds: number[] = [];
   let outliers = 0;
   const worst: string[] = [];
-  // half-hours the run covers in full (a run to 2:02 has four; the stub after them is no half hour)
+  // half-hours the run covers in full (a run to 2:02 has four; the stub after them is no half hour: in a run to the
+  // bell its last 12 to 23 minutes, whose 2 to 8 judged levels are in no median and judged by neither band)
   for (let h = 0; (h + 1) * 30 * MIN <= r.secs; h++) {
     const inHalf = pb.filter((p) => p.t >= h * 30 * MIN && p.t < (h + 1) * 30 * MIN);
     const med = median(inHalf.map((p) => p.s));
@@ -451,7 +457,13 @@ export function paybackBands(r: RunResult): BandResult[] {
     if (m < 0.8 * high) smooth = false;
     high = Math.max(high, m);
   }
-  out.push({ id: 'payback.rise', text: 'median payback rises smoothly by half hour, to no more than about 40 minutes', value: halves.join('; ') || 'n/a', pass: smooth && high <= 44 * MIN, gate: true });
+  out.push({
+    id: 'payback.rise',
+    text: 'median payback rises smoothly by half hour (none more than a fifth below the highest before it), to no more than about 40 minutes (at most 44)',
+    value: halves.join('; ') || 'n/a',
+    pass: smooth && high <= 44 * MIN,
+    gate: true,
+  });
   out.push({
     id: 'payback.outliers',
     text: 'no level over 3x the median payback of its half hour',

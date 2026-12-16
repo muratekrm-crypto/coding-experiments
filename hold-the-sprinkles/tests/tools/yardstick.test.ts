@@ -11,6 +11,7 @@ import { PAYBACK_WINDOW, createSim, playWindow, refreshDerived, requirementsMet,
 import { MILESTONES } from '../../src/content/milestones.ts';
 import { CATALOG_LEVELS, COMPLETE_STARS, GATED_TO_TWO_HOURS, OPEN_UNTIL_M5_EXIT, WHOLE_GAME_BANDS, bestGapBand, finishBand, fmtClock, fmtHms, milestoneBands, milestoneSpacingTable, paybacks, playerShareMin, steadyBands, timeSavers } from '../../tools/balance/bands.ts';
 import { FIND_DETOUR } from '../../tools/balance/bot.ts';
+import { NEVER_SECS } from '../../tools/balance/design.ts';
 import { MODELS } from '../../tools/balance/models.ts';
 import { Policy, incomeRate, openItems, policyPayback } from '../../tools/balance/policies.ts';
 import { runModel, worldOf, type RunResult, type Sample } from '../../tools/balance/sim-run.ts';
@@ -428,6 +429,156 @@ describe('the band limits are the brief\'s', () => {
     const time = steadyBands(r).find((b) => b.id === 'payback.time')!;
     expect(time.gate).toBe(false);
     expect(time.value).toBe('3 bought, 2 chosen, 1 random; saving 0.4 s to 4.3 s a minute, median 2.1 s');
+  });
+
+  // Every payback band, limit by limit (docs/SPEC.md, "Economy health"; D107, D108, D143, D198, and D207's reading
+  // of "rises smoothly" and "about 40 minutes"): small lists of purchases just inside and just outside each limit, and
+  // the same lists bought as each kind of level the bands leave out, so that a change to a limit or an exclusion fails
+  describe('the payback bands, limit by limit', () => {
+    type Bought = RunResult['purchases'][number];
+    /** A purchase `t` seconds into the shift that paid back in `s` seconds at purchase (null: no estimate; Infinity: none in view). */
+    const at = (t: number, s: number | null, item = 'brush.radius', why: Bought['why'] = 'best', level = 1): Bought => ({
+      ...base.purchases[0],
+      item,
+      level,
+      tick: Math.round(t * 60),
+      payback: s,
+      saves: null,
+      why,
+    });
+    /** One judged level a half hour, ten minutes in, paying back in `mins[h]` minutes (null: none that half hour). */
+    const halves = (mins: (number | null)[], extra: Bought[] = [], secs = mins.length * 1800): RunResult => ({
+      ...base,
+      secs,
+      purchases: [...mins.flatMap((m, h) => (m === null ? [] : [at(h * 1800 + 600, m * 60)])), ...extra],
+    });
+    const valueOf = (r: RunResult, id: string): string => steadyBands(r).find((b) => b.id === id)!.value;
+
+    it('payback.min: no level that earns pays back in under 20 s, however it was chosen', () => {
+      const r = (s: number, why: Bought['why'] = 'best'): RunResult => ({ ...base, purchases: [at(600, 300), at(900, s, 'paper.raise', why)] });
+      expect(gate(r(20), 'payback.min')).toBe(true);
+      expect(gate(r(19.9), 'payback.min')).toBe(false);
+      for (const why of ['random', 'gate', 'stuck'] as const) expect(gate(r(19.9, why), 'payback.min'), why).toBe(false);
+    });
+
+    it('payback.start: the median of the levels bought before 5:00, from 60 to 120 s', () => {
+      const r = (buys: Bought[]): RunResult => ({ ...base, purchases: [...buys, at(600, 2000)] });
+      // two levels: the mean of the two (50 and 130 s: 90 s; 50 and 191 s: 120.5 s)
+      expect(gate(r([at(60, 50), at(120, 130)]), 'payback.start')).toBe(true);
+      expect(gate(r([at(60, 50), at(120, 191)]), 'payback.start')).toBe(false);
+      // the five minutes end at 5:00: a level bought a tick before counts, one bought at 5:00 does not
+      expect(gate(r([at(60, 90), at(300 - 1 / 60, 400)]), 'payback.start')).toBe(false);
+      expect(gate(r([at(60, 90), at(300, 400)]), 'payback.start')).toBe(true);
+      // nothing judged in the first five minutes is not "a minute or two"
+      expect(gate(r([]), 'payback.start')).toBe(false);
+    });
+
+    it('payback.rise: no half-hour median more than a fifth below the highest before it', () => {
+      const rise = (mins: (number | null)[]): boolean => gate(halves(mins), 'payback.rise');
+      expect(rise([7, 14, 20, 16])).toBe(true);
+      expect(rise([7, 14, 20, 16 - 1 / 60])).toBe(false);
+      // against the highest so far, not the half hour before: a slow slide adds up (15.9 is 94% of 17, 79.5% of 20)
+      expect(rise([10, 20, 17, 16.1])).toBe(true);
+      expect(rise([10, 20, 17, 15.9])).toBe(false);
+      // a pause, or a rise of any size, is met; a spike is a fall after it
+      expect(rise([10, 10, 10, 10])).toBe(true);
+      expect(rise([1, 20, 40])).toBe(true);
+      expect(rise([10, 30, 23.9])).toBe(false);
+      // a half hour with nothing judged is passed over, and the highest so far carries across it
+      expect(rise([20, null, 16])).toBe(true);
+      expect(rise([20, null, 15.9])).toBe(false);
+      expect(valueOf(halves([20, null, 16]), 'payback.rise')).toBe('0-30: 20:00; 60-90: 16:00');
+    });
+
+    it('payback.rise: no half-hour median over 44 minutes ("about 40", a tenth over, as D50 reads "about")', () => {
+      const rise = (mins: number[]): boolean => gate(halves(mins), 'payback.rise');
+      expect(rise([10, 20, 30, 44])).toBe(true);
+      expect(rise([10, 20, 30, 44 + 1 / 600])).toBe(false);
+      // in every half hour, not only the last hour's (40 is 91% of 44: nothing falls by a fifth here)
+      expect(rise([10, 44, 40, 40])).toBe(true);
+      expect(rise([10, 44 + 1 / 600, 40, 40])).toBe(false);
+    });
+
+    it('payback.rise and payback.outliers read only the half hours the run covers in full (D108)', () => {
+      // two full half hours, then levels bought from 1:00:30, every 30 s, paying back in the given minutes
+      const run = (secs: number, stub: number[]): RunResult => halves([10, 20], stub.map((m, k) => at(3630 + 30 * k, m * 60)), secs);
+      // a level that would be a fall, and one that would be over the ceiling: judged once 1:00 to 1:30 is covered in full
+      for (const stub of [[1], [50]]) {
+        expect(gate(run(62 * 60, stub), 'payback.rise'), `${stub}`).toBe(true);
+        expect(gate(run(90 * 60 - 1 / 60, stub), 'payback.rise'), `${stub}`).toBe(true);
+        expect(gate(run(90 * 60, stub), 'payback.rise'), `${stub}`).toBe(false);
+      }
+      // three levels, one of them twelve times the others
+      expect(gate(run(62 * 60, [10, 10, 120]), 'payback.outliers')).toBe(true);
+      expect(gate(run(90 * 60, [10, 10, 120]), 'payback.outliers')).toBe(false);
+    });
+
+    it('payback.outliers: no level over three times the median of its own half hour', () => {
+      // 0:00-0:30, three levels at 10 minutes; 0:30-1:00, three at 40 minutes; and one more
+      const run = (extra: Bought): RunResult => ({
+        ...base,
+        secs: 3600,
+        purchases: [at(300, 600), at(600, 600), at(900, 600), at(2100, 2400), at(2400, 2400), at(2700, 2400), extra],
+      });
+      expect(gate(run(at(1500, 1800)), 'payback.outliers')).toBe(true);
+      expect(gate(run(at(1500, 1801)), 'payback.outliers')).toBe(false);
+      // its own half hour's median, not a neighbour's: 3.5 times its 10 minutes is over, though under three times 40
+      expect(gate(run(at(1500, 2100)), 'payback.outliers')).toBe(false);
+      expect(valueOf(run(at(1500, 2100)), 'payback.outliers')).toBe('1 of 7: brush.radius 1 at 25:00 3.5x');
+      // and 2.5 times its own 40 minutes is not, though ten times the half hour before
+      expect(gate(run(at(1900, 6000)), 'payback.outliers')).toBe(true);
+    });
+
+    it('payback.unseen: a level bought with no payback in view is a random buy, never a chosen one', () => {
+      const r = (why: Bought['why']): RunResult => ({ ...base, purchases: [at(600, 600), at(900, Infinity, 'tweezers.speed', why, 4)] });
+      expect(gate(r('random'), 'payback.unseen')).toBe(true);
+      expect(valueOf(r('random'), 'payback.unseen')).toBe('1 bought: tweezers.speed 4 at 15:00 (random)');
+      for (const why of ['best', 'gate', 'stuck', 'cheapest'] as const) expect(gate(r(why), 'payback.unseen'), why).toBe(false);
+      // a payback in view, however long, is judged instead; the policies hold one over five hours (a whole game) as none (D143)
+      expect(NEVER_SECS).toBe(5 * 3600);
+      const long: RunResult = { ...base, purchases: [at(600, 600), at(900, NEVER_SECS, 'tweezers.speed', 'best', 4)] };
+      expect(paybacks(long).map((p) => `${p.item} ${p.level}`)).toEqual(['brush.radius 1', 'tweezers.speed 4']);
+      expect(paybacks(long, 'unseen')).toEqual([]);
+    });
+
+    it('payback.time: the time savers are shown for the repricing and never gated, whatever they save or their payback reads', () => {
+      const r: RunResult = {
+        ...base,
+        purchases: [at(600, 600), { ...at(700, 5, 'carry.tub'), saves: 0.04 }, { ...at(800, Infinity, 'legs.walk', 'random'), saves: 3 }, at(900, null, 'carry.hookup', 'gate')],
+      };
+      const b = steadyBands(r).find((x) => x.id === 'payback.time')!;
+      expect(b.gate).toBe(false);
+      expect(b.pass).toBe(true);
+      // a saving not known at purchase (null, the hookup's here) is left out of the range and the median
+      expect(b.value).toBe('3 bought, 2 chosen, 1 random; saving 0.0 s to 3.0 s a minute, median 1.5 s');
+    });
+
+    it('what the gated bands leave out: the time savers, convenience items, certificates, and a level with no estimate', () => {
+      // a run that meets every gated payback band: 90 and 100 s before 5:00, half-hour medians 6:40, 15:00 and 18:20
+      const kept = [at(60, 90), at(120, 100), at(600, 400), at(900, 500), at(1200, 600), at(2100, 800), at(2400, 900), at(2700, 1000), at(3900, 1000), at(4200, 1100), at(4500, 1200)];
+      const run = (extra: Bought[]): RunResult => ({ ...base, secs: 5400, purchases: [...kept, ...extra] });
+      const ids = ['payback.min', 'payback.start', 'payback.rise', 'payback.outliers', 'payback.unseen'];
+      for (const id of ids) expect(gate(run([]), id), id).toBe(true);
+      // purchases that break one band each when they are judged: seconds into the shift, payback in seconds
+      const breaks: [string, [number, number][]][] = [
+        ['payback.min', [[600, 5]]],
+        ['payback.start', [[150, 1000], [200, 1000]]],
+        ['payback.rise', [[3960, 30], [4020, 30], [4080, 30]]], // the last half hour's median falls to 8:35
+        ['payback.rise', [[3960, 5000], [4020, 5000], [4080, 5000]]], // or rises to 51:40
+        ['payback.outliers', [[2200, 9000]]],
+        ['payback.unseen', [[2200, Infinity]]],
+      ];
+      for (const [id, list] of breaks) {
+        const as = (item: string): Bought[] => list.map(([t, s]) => at(t, s, item));
+        expect(gate(run(as('brush.radius')), id), `${id}: a level that earns`).toBe(false);
+        // friction and the hookup (the player's own time), convenience items, certificates: whatever their estimate reads
+        for (const item of ['carry.tub', 'legs.walk', 'carry.hookup', 'tweezers.snap', 'legs.permits', 'paper.cert']) {
+          expect(gate(run(as(item)), id), `${id}: ${item}`).toBe(true);
+        }
+        // a level that earns, bought with no estimate (too little play to judge from)
+        expect(gate(run(list.map(([t]) => at(t, null))), id), `${id}: no estimate`).toBe(true);
+      }
+    });
   });
 
   it('share removed: 0.1-0.3% at 0:30, 0.6-1.6% at 1:00', () => {

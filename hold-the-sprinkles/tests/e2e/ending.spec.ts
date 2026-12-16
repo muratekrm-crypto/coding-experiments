@@ -22,6 +22,7 @@ import { LAST_ONE, PLUCK } from './stage.ts';
 
 interface State {
   context: string;
+  overlay: string;
   screen: string | null;
   tool: number;
   remaining: number;
@@ -176,6 +177,11 @@ test('the ending: the bell rung, the hand takes the plate, the last ticket, the 
   await page.keyboard.press('Escape');
   await tick(page, 0.1);
   expect((await state(page)).screen).toBeNull();
+  // closed by Escape: the world runs on behind the click-to-resume prompt, and a click gets back to work
+  expect((await state(page)).overlay).toBe('prompt');
+  await page.click('.overlay');
+  await tick(page, 0.1);
+  expect((await state(page)).context).toBe('play');
 
   // in Turkish, the last ticket and the receipt
   await page.evaluate(() => window.__hts!.locale('tr'));

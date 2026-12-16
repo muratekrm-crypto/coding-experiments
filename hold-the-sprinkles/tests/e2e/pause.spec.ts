@@ -5,6 +5,10 @@
 // close every menu). In the headless shell the pointer is refused, so the game
 // looks around by dragging and Escape reaches the page as a key (D120); the
 // browser's own Escape under pointer lock is in pause.lock.spec.ts. D123.
+// Escape that closes a menu over play (a screen, or the break card) leaves the
+// click-to-resume prompt with the world running, in drag-to-look mode as under
+// the lock; Escape on the prompt does nothing; the key that opened the map or
+// the tickets closes them straight back to play.
 
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
@@ -13,9 +17,13 @@ import { moving, still, type PauseState } from './pause.ts';
 const state = (page: Page): Promise<PauseState> => page.evaluate(() => window.__hts!.state() as unknown as PauseState);
 const overlay = async (page: Page): Promise<string> => (await state(page)).overlay;
 
-test('Escape takes a break and the world stands still; Escape again ends it; the map does not stop the world', async ({ page }) => {
+test('Escape takes a break and the world stands still; Escape again ends it on the prompt; the map does not stop the world', async ({ page }) => {
   await page.goto('./?test=1&fresh&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true);
+  // the clock-in card is a prompt: Escape on it does nothing
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  expect(await state(page)).toMatchObject({ overlay: 'start', onBreak: false, running: true });
   // clock in with a real click; the shell refuses the pointer, so dragging looks around
   await page.click('.overlay');
   await expect.poll(async () => (await state(page)).context).toBe('play');
@@ -38,13 +46,24 @@ test('Escape takes a break and the world stands still; Escape again ends it; the
   await page.keyboard.press('KeyM');
   await page.waitForTimeout(200);
   expect(await state(page)).toMatchObject({ screen: null, overlay: 'resume' });
-  // Escape again: back in play, no menu and no prompt, the world running
+  // Escape again: no menu, the world running, the click-to-resume prompt alone on screen (as under the lock)
   await page.keyboard.press('Escape');
-  await expect.poll(() => overlay(page)).toBe('none');
-  expect(await state(page)).toMatchObject({ running: true, onBreak: false, context: 'play' });
+  await expect.poll(() => overlay(page)).toBe('prompt');
+  expect(await state(page)).toMatchObject({ running: true, onBreak: false, screen: null });
   await moving(page);
+  await expect(card.getByRole('button', { name: 'Click to get back to work' })).toBeVisible();
+  await expect(card.locator('.overlay-actions')).toBeHidden();
+  // Escape on the prompt does nothing: it is not a menu, and the world is already running
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  expect(await state(page)).toMatchObject({ overlay: 'prompt', running: true, onBreak: false });
+  await moving(page);
+  // a click takes the prompt away: back to work
+  await page.click('.overlay');
+  await expect.poll(async () => (await state(page)).context).toBe('play');
+  expect(await state(page)).toMatchObject({ overlay: 'none', running: true });
 
-  // the map does not stop the world, open or closed
+  // the map does not stop the world, open or closed; its own key closes it straight back to play
   await page.keyboard.press('KeyM');
   await expect.poll(async () => (await state(page)).screen).toBe('map');
   expect((await state(page)).running).toBe(true);
@@ -52,7 +71,23 @@ test('Escape takes a break and the world stands still; Escape again ends it; the
   await page.keyboard.press('KeyM');
   await expect.poll(async () => (await state(page)).screen).toBe(null);
   await expect.poll(async () => (await state(page)).context).toBe('play');
+  expect((await state(page)).overlay).toBe('none');
   await moving(page);
+
+  // Escape closes the map to the prompt, the world running; a second Escape opens no menu
+  for (const [key, screen] of [['KeyM', 'map'], ['KeyT', 'tickets']] as const) {
+    await page.keyboard.press(key);
+    await expect.poll(async () => (await state(page)).screen).toBe(screen);
+    await page.keyboard.press('Escape');
+    await expect.poll(async () => (await state(page)).screen).toBe(null);
+    expect(await state(page)).toMatchObject({ overlay: 'prompt', running: true, onBreak: false });
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(200);
+    expect(await state(page)).toMatchObject({ overlay: 'prompt', running: true, onBreak: false, screen: null });
+    await moving(page);
+    await page.click('.overlay');
+    await expect.poll(async () => (await state(page)).context).toBe('play');
+  }
 
   // a break, then a click on the card: back to work
   await page.keyboard.press('Escape');
@@ -63,22 +98,27 @@ test('Escape takes a break and the world stands still; Escape again ends it; the
   expect((await state(page)).running).toBe(true);
   await moving(page);
 
-  // Settings from the break card: still a break under it; Escape back to the card, Escape back to work
-  await page.keyboard.press('Escape');
-  await expect.poll(() => overlay(page)).toBe('resume');
-  await card.getByRole('button', { name: 'Settings' }).click();
-  await expect.poll(async () => (await state(page)).screen).toBe('settings');
-  await still(page);
-  await page.keyboard.press('Escape');
-  await expect.poll(() => overlay(page)).toBe('resume');
-  expect((await state(page)).screen).toBe(null);
-  await still(page);
-  await page.keyboard.press('Escape');
-  await expect.poll(() => overlay(page)).toBe('none');
-  expect((await state(page)).running).toBe(true);
-  await moving(page);
+  // Settings from the break card: still a break under it; Escape back to the card, Escape closes every
+  // menu: the prompt, the world running. Another key between the two presses changes nothing.
+  for (const between of [null, 'KeyM']) {
+    await page.keyboard.press('Escape');
+    await expect.poll(() => overlay(page)).toBe('resume');
+    await card.getByRole('button', { name: 'Settings' }).click();
+    await expect.poll(async () => (await state(page)).screen).toBe('settings');
+    await still(page);
+    await page.keyboard.press('Escape');
+    await expect.poll(() => overlay(page)).toBe('resume');
+    expect((await state(page)).screen).toBe(null);
+    await still(page);
+    if (between) await page.keyboard.press(between);
+    await page.keyboard.press('Escape');
+    await expect.poll(() => overlay(page)).toBe('prompt');
+    expect(await state(page)).toMatchObject({ running: true, onBreak: false, screen: null });
+    await moving(page);
+    await page.click('.overlay');
+    await expect.poll(async () => (await state(page)).context).toBe('play');
+  }
 });
-
 
 test('losing the focus stops nothing, unless Pause on focus loss is on; getting it back ends no break', async ({ page }) => {
   await page.goto('./?test=1&fresh&preset=test');
@@ -106,7 +146,7 @@ test('losing the focus stops nothing, unless Pause on focus loss is on; getting 
   await focus();
   await still(page);
   await page.keyboard.press('Escape');
-  await expect.poll(() => overlay(page)).toBe('none');
+  await expect.poll(() => overlay(page)).toBe('prompt');
   await moving(page);
   // turned off while the focus is away: the world goes on at once
   await blur();

@@ -159,8 +159,9 @@ test('its key opens the Employee Handbook on the controls page, as the keys are 
   await page.evaluate(() => window.__hts!.settings({ bindings: { handbook: ['key:KeyJ'] } }));
   await page.evaluate(() => window.__hts!.advance(0.1, 10));
   expect(await cell(page, 'handbook', 'hb-kbm')).toBe('J');
+  // Escape closes it to the click-to-resume prompt, the world running; the screens' keys still work there
   await pressFor(page, 'Escape', null);
-  expect((await state(page)).overlay).toBe('none');
+  expect(await state(page)).toMatchObject({ overlay: 'prompt', running: true });
   await page.keyboard.press('KeyH');
   await page.evaluate(() => window.__hts!.advance(0.2, 10));
   expect((await state(page)).screen).toBeNull();
@@ -207,13 +208,14 @@ test('a page is issued when its system appears: one hint, a still dot on the bre
   await page.evaluate(() => window.__hts!.advance(0.1, 10));
   expect((await peek(page)).page).toBe('clock');
 
-  // one Escape: back to the break card, the dot gone; another: back to work
+  // one Escape: back to the break card, the dot gone; another: no menu, the world running behind the
+  // click-to-resume prompt
   await pressFor(page, 'Escape', null);
   expect(await state(page)).toMatchObject({ overlay: 'resume', onBreak: true, running: false });
   expect(await dotted(page)).toBe(false);
   await page.keyboard.press('Escape');
   await page.evaluate(() => window.__hts!.advance(0.1, 10));
-  expect(await state(page)).toMatchObject({ overlay: 'none', onBreak: false, running: true });
+  expect(await state(page)).toMatchObject({ overlay: 'prompt', onBreak: false, running: true });
 
   // the shift remembers what was read: after a reload and Continue, no dot and no hint
   await page.evaluate(async () => {

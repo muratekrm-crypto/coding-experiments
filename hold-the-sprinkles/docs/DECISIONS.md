@@ -2950,7 +2950,7 @@ Numbered, newest last. One or two sentences of reasoning each.
       rules kept, and two game minutes of play on it.
 
     It takes about five minutes in the headless shell and runs in `npm run verify`, not in `npm run check`.
-- **D192. "Two presses of Escape" means at most two (M5, task 86c; VER-036, UI-018).** The brief asks
+- **D192. "Two presses of Escape" means at most two (M5, task 86c; VER-036, UI-018; superseded by D208).** The brief asks
   that "two presses from anywhere close every menu", and that the monkey test confirm "two presses of
   Escape ... always leave no menu open". It also makes Escape the pause key in play, requires every screen
   to close with one press, and says to treat the browser's Escape under pointer lock as the pause key. So
@@ -3385,3 +3385,130 @@ Numbered, newest last. One or two sentences of reasoning each.
     proportion to the drop; critically damped, it has no overshoot at all).
   - *Fixed in passing.* `tests/e2e/perks.spec.ts` still expected swapAnytime at 3 stars; it has cost 4
     since M5a, so the spec earns a fourth star from a fourth milestone.
+- **D207. Payback "rises smoothly": no half-hour median a fifth below the highest before it, none over 44
+  minutes; both kept with their measurement, and every payback band pinned (M5, job M5-6; review A,
+  finding 3).**
+  - *The reading.* The brief asks for "a median that rises smoothly from a minute or two at the start to no
+    more than about 40 minutes in the last hour". `payback.rise` reads it on the half hours the run covers
+    in full (D108). No half-hour median may be more than a fifth below the highest before it, and none may
+    be over 44 minutes. Both limits came from the M3 balance pass with no decision of their own. Review A
+    found falls of 12% to 15% (seeds 11 and 33) called met.
+  - *What a half hour holds.* Measured on the reference player to the bell at 3303a3c4, seeds house, 11,
+    22, 33 and 44, with judged levels as D198 has them:
+    - 21 to 25 levels in each of the first two half hours;
+    - 9 to 17 (median 12) in each half hour after that;
+    - 2 to 8 in the 12 to 23 minutes after the last full half hour, which are in no median.
+  - *How far a half-hour median moves by chance.*
+    - Resampling a half hour's own levels (20,000 draws) gives a standard error of 5% to 11% in the first
+      half hour and 6% to 37% after the first hour (18% on average).
+    - Moving the half-hour boundaries by 5 to 25 minutes changes the deepest fall below the highest so far:
+      6% to 28% on the house seed, 0% to 33% on seed 11, 11% to 36% on seed 33.
+    - Runs built to rise smoothly: each seed's trend (log payback against log time and its square), with
+      its own residuals put back in blocks of four purchases, 4,000 runs a seed. On these, the fifth already
+      sees a fall on 27% to 66% of runs (41% on average).
+  - *The fifth is kept.*
+    - It is about one standard error of a half-hour median. On the smooth runs, 15% would see a fall on 43%
+      to 79% of them, and a tenth on 60% to 88%. A tighter tolerance would judge where purchases happen to
+      fall against the half-hour boundaries, not the economy.
+    - It still sees real changes in those smooth runs: a 30% dip lasting an hour from 2:00 on 64% to 86%
+      of them, a 45% dip for a half hour on 89% to 95%, a 60% spike for a half hour on 81% to 90%.
+  - *44 minutes is kept.*
+    - It is "about 40" with a tenth over, as D50 reads "about", held in every full half hour (a peak
+      anywhere misses, not only in the last hour).
+    - On smooth runs whose trend ends at 38 to 39 minutes, a half-hour median comes out over 44 on 19% to
+      21% of runs and over 40 on 45% to 46%. A ceiling of exactly 40 would miss runs within "about 40"
+      about half the time.
+  - *Pinned.* `tests/tools/yardstick.test.ts`, "the payback bands, limit by limit": 9 tests. Each of 25
+    mutations of the limits and exclusions in `bands.ts` and `design.ts` fails at least one.
+    - `payback.min`: 20 s is met.
+    - `payback.start`: the levels bought before 5:00, 60 to 120 s; none judged is a miss.
+    - `payback.rise`: measured from the highest so far, not the one before; 44 minutes in every half hour;
+      full half hours only. A half hour with nothing judged is passed over, and the highest carries across.
+    - `payback.outliers`: 3× the median of the level's own half hour; exactly 3× is met.
+    - `payback.unseen`: random buys only; a payback of five hours counts as never.
+    - `payback.time`: never gated.
+    - What the gated bands leave out: friction, the hookup, conveniences, certificates, and a level bought
+      with no estimate.
+  - *Rejected.*
+    - A tenth or 15%: more chance misses. Today a tenth would newly miss seeds 11 (14.2%) and 33 (11.2%).
+    - A fall measured only from the half hour before: looser on a slow slide (two falls of 15% end 28%
+      below the highest, which today's reading misses).
+    - Rolling hours instead of half hours: steadier, but looser. Seed 22 falls 9.7% on rolling hours against
+      20.7% on half hours.
+    - Taking the stub after the last full half hour into the rise: a median of 2 to 8 levels.
+  - *Open, for LG-4.*
+    - Results at 3303a3c4: met on the house seed (deepest fall 6.0%), 11 (14.2%) and 33 (11.2%); missed on
+      22 (20.7% below its highest) and 44 (48:05, then 43.3% below).
+    - At these rates even a smoothly rising economy meets the per-seed band on all five seeds only about
+      one time in twenty (4%). Repricing until one seed's half hour crosses the line would tune prices to
+      the boundaries.
+    - Pooled over the five seeds (53 to 118 levels a half hour), the medians are far steadier: a fifth sees
+      a fall on 0.5% of smooth pooled runs. Today's pooled medians are 6:56, 14:00, 17:26, 19:14, 26:14,
+      39:41, 33:23 and 33:21. The 16.0% fall after 2:30 to 3:00 shows on only 3% of smooth pooled runs, so
+      it is real. From 2:30 to 3:00 the reference buys post pull (median 56 min), the Glazier's third deck
+      and speed (45 and 56 min) and busbot speed (46 min). That bump is LG-4's target.
+    - LG-4 decides whether the matrix also gates a pooled reading. Replacing the per-seed reading with it
+      would loosen the band on some runs, so that needs the user.
+- **D208. Two presses of Escape close every menu, from anywhere, and leave the world running (M5, job
+  M5-7a; review B, finding 1; UI-018, UI-019, VER-036; supersedes D192).**
+  - *Why D192 goes.* The brief ("Screens"): "two presses from anywhere close every menu", and "'back in
+    play' means that no menu is open and the world is running, with at most a click-to-resume prompt on
+    screen". Layer 6: two presses of Escape "always leave no menu open". Review B showed with real keys,
+    from the catalog and from the receipt, what D192 allowed: the first Escape closed the screen and took
+    the lock back, and the second, made in play, opened the break card and stopped the world. The brief
+    itself gives the way through: back in play may have a click-to-resume prompt on screen.
+  - *What each press of Escape does* (keyboard and mouse; a rebound pause key gets the same rule):
+    - From play with no card on screen it is the pause key: the break card, and the world stops. Under
+      the pointer lock the browser keeps the key, so a lock lost while the window keeps the focus is the
+      pause key. A lock lost with the focus, or refused, is no pause: the prompt, and the world runs on
+      (D123).
+    - From a screen opened over play (catalog, map, tickets, house rules, Lost & Found, plaques, Time
+      Clock, handbook, away receipt, the receipt) one press closes it. The page does not take the lock back.
+      The world, which never stopped, runs behind the click-to-resume prompt; a click takes the lock and
+      removes the prompt.
+    - From the break card the break ends, on the prompt.
+    - From a screen over a menu (settings or the handbook over the break card; settings or credits over the
+      title; a dialog) one press goes back one level. If a menu is still open after that press, the very
+      next press closes every menu: the dialog, the screen, then the break card, landing on the prompt (or
+      on the title when no shift is open). Any other key, click, wheel or gamepad input in between clears
+      this. Menus are at most two deep today, so the result is the same as a plain second press; the rule
+      keeps the bound at any depth.
+    - On the prompt (and on the clock-in card of test builds) it does nothing: the prompt is not a menu and
+      the world is already running.
+    - In drag-to-look mode (no lock) the rule and the prompt are the same.
+  - *Not changed.* The key that opened a screen (the catalog's, the map's, the tickets', the handbook's,
+    Interact for the screens Interact opens) or a screen's own button goes straight back to play and takes
+    the lock again with no click, which a browser allows because the page, not Escape, released it. On the
+    title, Escape cancels a dialog or closes settings or credits, and otherwise does nothing.
+  - *Gamepad* (it needs no pointer). B closes a screen straight to play; from a screen over the break card
+    B goes back to the card and a second B back to work. Start ends the break straight back to work. On the
+    prompt, A, B or Start go back to work (Start used to open a break there).
+  - *Code.* `src/app/screens.ts` `close(byEscape)`; `src/main.ts` `pausePressed` (one place for the pause
+    key), `pauseOnce` (back one level), `leaveBreak` (always the prompt from the keyboard), and the arming
+    that sends the next press to `closeEveryMenu`.
+  - *Rejected.*
+    - D192's "at most two presses": a menu stays open after two presses from the catalog and the receipt.
+    - Taking the lock back on close and ignoring the next Escape for a moment: the pause key would sometimes
+      not pause, depending on timing, and under the real lock the window would also have to ignore a lock
+      loss (state the player cannot read).
+    - Escape on the prompt opening the break card, as before: the same failure one press later. The chosen
+      rule costs one click after leaving a screen with Escape, which the brief allows and which a browser
+      needs anyway to take the lock after Escape.
+  - *Checked.* The monkey sends two real Escapes wherever the game is. After them no menu may be open (a
+    dialog, a screen or the break card); at work the world's ticks must go on, with at most the prompt on
+    screen (when clocking out, the title must follow within 5 s). With the old code this check fails at
+    once ("two presses of Escape from the catalog screen left the break card open"). The exact sequences
+    are in `tests/e2e/pause.spec.ts` (shell, drag-to-look) and `pause.lock.spec.ts` (real pointer lock).
+  - *Assumed.* Chrome swallows the Escape keydown that releases the lock, as the old code also assumed. A
+    test cannot press the browser's own Escape; a browser that delivered both the lock loss and the keydown
+    would open and then end the break on one press.
+- **D209. Demo saves: the reference player's shift at four points, as files the title screen's IMPORT
+  reads (`npm run demo:saves`; D194, D201).** The working agreement shows the user a demo after every big
+  update, and the late game is hours from a fresh shift. `tools/demo-saves.ts` builds the balance fixtures
+  `30min`, `2h`, `lastCall` and `last` (the reference policy played from a fresh game on the house seed,
+  `tools/balance/fixtures.ts`) and writes each as a shift file (`RecordMaker`, `toFile`): an empty run
+  log, the view's yaw and pitch, and the catalog's tabs and the Locker marked as seen, as they would be by
+  then. Because the points are played, not written by hand, they follow every retune. At 98f1cb0e: 0:30
+  with 31,370,305 left, 2:00 with 29,333,339, Last Call at 4:14 with 159,012, and 4:15 with only the last
+  one left; 26 to 43 KB each. The files go to `demo-saves/`, which git ignores. The game does not depend
+  on the tool, and the built game has no way to start from these files except the IMPORT every player has.

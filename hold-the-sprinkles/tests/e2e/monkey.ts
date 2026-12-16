@@ -3,9 +3,10 @@
 // Chromium (monkey.lock.spec.ts: the pointer lock real). The monkey clicks and presses at random: keys
 // the game binds and keys it does not, tapped or held; clicks on whatever the page offers (buttons,
 // cards, rows, sliders, text, the world) and anywhere at all; drags, right clicks and the wheel; a word
-// typed; the window resized; and pauses that let the world run. Every so often Escape is pressed as a
-// real key, once, and again if a menu is still open: then no menu may be open (D192). Any uncaught error,
-// console error or warning stops it at once, with the actions that led there.
+// typed; the window resized; and pauses that let the world run. Every so often Escape is pressed twice
+// as a real key, wherever the game is: then no menu may be open and, at work, the world must be running
+// with nothing on screen but at most the click-to-resume prompt (docs/SPEC.md, "Screens"). Any uncaught
+// error, console error or warning stops it at once, with the actions that led there.
 //
 // The world runs between the actions, on the test's clock: after each one the game plays on for a moment
 // (a few frames, the last one drawn), and longer for a pause. In real time every key and click would wait
@@ -103,9 +104,9 @@ function targets(page: Page): Promise<{ x: number; y: number; w: number; h: numb
 export interface Monkey {
   /** What it did, oldest first (the last few go into every failure). */
   readonly log: string[];
-  /** Escape checks made, and how many needed the second press. */
+  /** Escape checks made, and how many of them ended at work on the click-to-resume prompt. */
   checks: number;
-  twice: number;
+  prompt: number;
   actions: number;
   /** Where each check found the game before the first press, counted. */
   readonly from: Map<string, number>;
@@ -116,25 +117,49 @@ function pass(page: Page, secs: number, drawEvery = 10): Promise<void> {
   return page.evaluate(([s, d]) => window.__hts!.advance(s, 10, { drawEvery: d }), [secs, drawEvery] as const);
 }
 
+/** What is on screen at work, for the Escape check. */
+function atWork(page: Page): Promise<{ mode: string; tick: number; overlay: string; screen: string | null }> {
+  return page.evaluate(() => {
+    const h = window.__hts!;
+    const s = h.state();
+    return { mode: h.mode(), tick: s.tick as number, overlay: s.overlay as string, screen: (s.screen as string | null) ?? null };
+  });
+}
+
 /**
- * Escape, sent as a real key: once, and once more if a menu is still open. Then no menu may be open.
+ * Escape, sent as a real key twice, wherever the game is: two presses from anywhere close every menu.
+ * Then no menu may be open, and at work the world must be running (its ticks go on over a short pass)
+ * with nothing on screen but at most the click-to-resume prompt (in test builds the clock-in card is
+ * that prompt before the first click). On the title no shift is open, so there is no world to run.
  * Before the first press the open menu is noted, so that the run can show which ones were met.
  */
 export async function escapeCheck(page: Page, m: Monkey): Promise<void> {
   const before = (await openMenu(page)) ?? `no menu (${await where(page)})`;
   m.from.set(before, (m.from.get(before) ?? 0) + 1);
   m.checks++;
+  m.log.push(`Escape check from ${before}`);
+  const last = (): string => `the monkey's last actions: ${m.log.slice(-16).join(' | ')}`;
   await page.keyboard.press('Escape');
   await pass(page, 0.1);
-  let after = await openMenu(page);
-  if (after !== null) {
-    m.twice++;
-    await page.keyboard.press('Escape');
-    await pass(page, 0.1);
-    after = await openMenu(page);
+  await page.keyboard.press('Escape');
+  await pass(page, 0.1);
+  const after = await openMenu(page);
+  expect(after, `two presses of Escape from ${before} left ${after} open; ${last()}`).toBeNull();
+  let w = await atWork(page);
+  if (w.mode !== 'play') return;
+  expect(['none', 'prompt', 'start'], `two presses of Escape from ${before} left the ${w.overlay} card on screen; ${last()}`).toContain(w.overlay);
+  expect(w.screen, `two presses of Escape from ${before} left the ${w.screen} screen; ${last()}`).toBeNull();
+  if (w.overlay === 'prompt') m.prompt++;
+  // the world runs: its ticks go on over a short pass (a moment's hit-pause holds them, so a few tries)
+  const t0 = w.tick;
+  for (let i = 0; i < 5 && w.mode === 'play' && w.tick <= t0; i++) {
+    await pass(page, 0.3);
+    w = await atWork(page);
   }
-  m.log.push(`Escape check from ${before}`);
-  expect(after, `two presses of Escape from ${before} left ${after} open; the monkey's last actions: ${m.log.slice(-16).join(' | ')}`).toBeNull();
+  // clocking out (Save and clock out) stops the world while the shift is saved: then the title is next
+  if (w.mode === 'play' && w.tick <= t0) {
+    await expect.poll(async () => (await atWork(page)).mode, { message: `the world stood still after two presses of Escape from ${before}; ${last()}`, timeout: 5000 }).toBe('title');
+  }
 }
 
 /**
@@ -226,11 +251,11 @@ export async function loose(page: Page, m: Monkey, r: () => number, ms: number, 
 }
 
 export function newMonkey(): Monkey {
-  return { log: [], checks: 0, twice: 0, actions: 0, from: new Map() };
+  return { log: [], checks: 0, prompt: 0, actions: 0, from: new Map() };
 }
 
 /** One line for the test's output: what the monkey did and which menus it met. */
 export function report(name: string, m: Monkey): string {
   const met = [...m.from.entries()].sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ');
-  return `${name}: ${m.actions} actions, ${m.checks} Escape checks (${m.twice} needed the second press); met: ${met}`;
+  return `${name}: ${m.actions} actions, ${m.checks} Escape checks (${m.prompt} ended on the click-to-resume prompt); started from: ${met}`;
 }

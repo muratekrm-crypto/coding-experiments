@@ -232,10 +232,15 @@ test('the whole game: a full shift played to the ending on the live game, then t
   await tick(page, ROLL_WAIT + 2);
   expect(await paperTop(page)).toBeGreaterThan(ROLL_SPEED * 1.5);
 
-  // One press of Escape puts it away, and the shift goes on after the bell: the player walks off.
+  // One press of Escape puts it away, and the shift goes on after the bell behind the click-to-resume
+  // prompt; a click on it, and the player walks off.
   await page.keyboard.press('Escape');
   await tick(page, 0.1);
   expect((await state(page)).screen).toBeNull();
+  expect((await state(page)).overlay).toBe('prompt');
+  await page.click('.overlay');
+  await tick(page, 0.1);
+  expect((await state(page)).context).toBe('play');
   const before = (await state(page)).player.dist;
   await hold(page, 'KeyW', 0.6);
   expect((await state(page)).player.dist).toBeGreaterThan(before + 0.5);
