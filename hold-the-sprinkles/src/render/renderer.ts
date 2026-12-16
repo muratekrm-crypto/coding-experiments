@@ -520,8 +520,8 @@ export class GameRenderer {
           live[i] = null;
           changed = true;
         }
-      } else if (cur === null || cur.k !== rt.k || cur.tip !== rt.tip) {
-        live[i] = { k: rt.k, tip: rt.tip };
+      } else if (cur === null || cur.k !== rt.k || cur.at !== rt.at || cur.tip !== rt.tip) {
+        live[i] = { k: rt.k, at: rt.at, tip: rt.tip, count: rt.count, zone: rt.zone, variant: rt.variant };
         changed = true;
       }
     }
@@ -1189,7 +1189,7 @@ export class GameRenderer {
     const spotMoved = this.spot.update(sim, view.u, view.v, dt);
     if (spotMoved) this.applySpot();
     if (this.daylight.update(removedShare(sim), dt) || spotMoved) this.applyDaylight();
-    this.beacons.update(sim, view.u, view.v, dt, this.reduceFlashing);
+    this.beacons.update(sim, dt, this.reduceFlashing);
     (this.shared.uKeyCol.value as Vector3).copy(this.keyBase).multiplyScalar(1 - this.moments.dim);
     const nb = this.placed.nearest(sim, view.u, view.v, this.blobTmp);
     const blobs = this.donut.uBlob.value as Vector4[];

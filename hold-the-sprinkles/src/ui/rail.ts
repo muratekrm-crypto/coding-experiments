@@ -7,7 +7,6 @@
 // (app/ending.ts), and is not one of the rules' tickets: there is nothing to
 // fill. It reads the simulation and plays what it sees; it never changes the game.
 
-import { TICKETS } from '../content/tickets.ts';
 import { t } from '../i18n/index.ts';
 import { TICKET_DONE, type RailTicket, type Sim, type SimEvent } from '../sim/state.ts';
 import { ticketProgress } from '../sim/tickets.ts';
@@ -23,6 +22,8 @@ interface Check {
   /** The ticket and the tick it printed: a swapped-in copy of the same ticket is another check. */
   id: string;
   k: number;
+  /** How many it asks for, as printed. */
+  need: number;
   root: HTMLElement;
   table: HTMLElement;
   stars: HTMLElement;
@@ -178,11 +179,11 @@ export class TicketRail {
     root.addEventListener('animationend', (e) => {
       if (e.animationName === 'check-print') root.classList.remove('print');
     });
-    return { id: idOf(rt), k: rt.k, root, table, stars, tip, order, where, fill, count, rush, got: -1, lang: -1, out: false, outIn: 0 };
+    return { id: idOf(rt), k: rt.k, need: rt.count, root, table, stars, tip, order, where, fill, count, rush, got: -1, lang: -1, out: false, outIn: 0 };
   }
 
   private draw(sim: Sim, c: Check, rt: RailTicket): void {
-    const got = Math.max(0, Math.min(TICKETS[rt.k].count, ticketProgress(sim, rt)));
+    const got = Math.max(0, Math.min(rt.count, ticketProgress(sim, rt)));
     if (got === c.got && c.lang === this.lang) return;
     const tx = ticketText(sim, rt);
     if (c.lang !== this.lang) {
@@ -211,7 +212,7 @@ export class TicketRail {
     if (reduced) c.root.classList.add('still');
     if (filled) {
       c.fill.style.width = '100%';
-      setText(c.count, progressText(c.k, TICKETS[c.k].count));
+      setText(c.count, progressText(c.k, c.need, c.need));
     }
     c.out = true;
     c.outIn = filled ? SPIKE_SECS : DROP_SECS;

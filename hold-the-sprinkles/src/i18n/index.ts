@@ -149,6 +149,22 @@ export const ticketOrderKey = (ticket: number): StrKey => k(`ticket.${TICKETS[ti
 export const ticketNoteKey = (ticket: number): StrKey => k(`ticket.${TICKETS[ticket].id}.note`);
 
 /**
+ * What a ticket asks for, in the current language, with the count printed on it: its row's order, or,
+ * for a colour ticket printed for another zone or colour than its row's (sim/tickets.ts), that colour
+ * of that zone's topping.
+ */
+export function ticketOrderText(rt: { k: number; count: number; zone: number; variant: number }): string {
+  const def = TICKETS[rt.k];
+  const n = F.fmtInt(rt.count, locale);
+  if (def.kind === 'colour' && rt.zone >= 1 && rt.zone <= ZONES.length) {
+    const top = ZONES[rt.zone - 1].topping;
+    const v = TOPPINGS[top].variants[rt.variant];
+    if (v && (rt.zone !== def.zone || v.key !== def.variant)) return t('ticket.colourOrder', { n, colour: t(variantNameKey(top, rt.variant)), topping: t(toppingNameKey(top)) });
+  }
+  return t(ticketOrderKey(rt.k), { n });
+}
+
+/**
  * Perks, shown as house rules: a short name, the rule in plain words (its numbers are filled in from
  * the perk's row, so retuning the table cannot leave the text behind) and a one-line flavour.
  */

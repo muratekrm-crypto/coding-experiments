@@ -23,6 +23,7 @@ import { PlaqueCard } from './plaquecard.ts';
 import { PARTY, partyMc } from '../content/party.ts';
 import { ForkGauge } from './forkgauge.ts';
 import { findsTaken } from './finddata.ts';
+import type { LastPrompt } from './lastonedata.ts';
 import { milestoneText, type CeremonyKind } from './milestonedata.ts';
 import { TicketRail } from './rail.ts';
 import { ticketPlace, ticketTarget, tutorialPrompt } from './ticketdata.ts';
@@ -50,6 +51,10 @@ export interface HudFrame {
   /** Labels of the bindings the prompts name, on the device in use. */
   useGlyph: string;
   catalogGlyph: string;
+  /** ... and of the one that takes the tweezers in hand (on a pad, which has no button for them, the one that steps back through the tools). */
+  tweezersGlyph: string;
+  /** What the prompt says by the last sprinkle, while it is the only one left (lastonedata.ts). */
+  last: LastPrompt;
   /** What Interact would do here (app/interact.ts), and placement mode. */
   target: Target;
   placing: PlaceKind | null;
@@ -493,7 +498,7 @@ export class Hud {
 
   /**
    * A milestone, with the ceremony the game decided for it: the counter's
-   * wheels spin a turn either way; the full ceremony also drops a ticket
+   * wheels flip either way; the full ceremony also drops a ticket
    * banner under the counter (the fanfare and the hit-pause are the game's).
    * Reduced motion comes with it, as the game read it for the hit-pause, so
    * a setting changed since the last frame cannot split the ceremony.
@@ -573,6 +578,7 @@ export class Hud {
         if (ev.why === 'cert') this.showHint('hud.notCertified', 4);
         else if (ev.why === 'cooldown') this.showHint('hud.fanCooling', 2);
         else if (ev.why === 'edge') this.showHint('hud.fanEdge', 3);
+        else if (ev.why === 'last') this.showHint('hud.tweezersOnly', 4);
         break;
       case 'buy': {
         if (ev.item === 'fork.unlock') this.forkHintDue = true;
@@ -876,6 +882,10 @@ export class Hud {
     else if (s.pouchN > 0 && f.atInlet >= 0 && !f.autoPour) prompt = t('hud.pourHold', { key });
     else if (riding && s.hopperN >= d.hopperCap) prompt = t('hud.hopperFull');
     else if (!riding && s.pouchN >= cap) prompt = t('hud.pouchFull');
+    // by the last one, or with the reticle on it, how it goes comes before what Interact would do there:
+    // the Time Clock stands a step from it, and just past the Pass the ride home is on offer
+    else if (f.last === 'pluck') prompt = t('hud.pluckLast', { key: keyMark(f.useGlyph) });
+    else if (f.last === 'switch') prompt = t('hud.pluckLastSwitch', { key: keyMark(f.tweezersGlyph) });
     else if (f.target?.t === 'home') prompt = t('hud.home', { key });
     else if (f.target?.t === 'bell') prompt = t(f.bellDue ? 'hud.bellEnd' : 'hud.bell', { key });
     else if (f.target?.t === 'catalog') prompt = t('hud.openCatalog', { key });
@@ -888,7 +898,6 @@ export class Hud {
     else if (f.target?.t === 'perks') prompt = t('hud.openPerks', { key });
     else if (f.target?.t === 'finds') prompt = t('hud.openLostFound', { key });
     else if (f.target?.t === 'plaques') prompt = t('hud.openPlaques', { key });
-    else if (s.remaining === 1 && s.lastOne >= 0 && f.sim.aim.ok && f.sim.aim.n > 0) prompt = t('hud.pluckLast', { key: keyMark(f.useGlyph) });
     else if (tp?.lead) prompt = tutorial;
     // at the end the Supply Locker's reminder would only stand in the way of the last one and the bell
     else if (f.atCatalog && s.lastOne < 0) prompt = t('hud.openCatalog', { key: keyMark(f.catalogGlyph) });

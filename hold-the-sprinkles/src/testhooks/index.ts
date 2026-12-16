@@ -189,8 +189,8 @@ export interface TestHooks {
   screen(name: ScreenName | null): void;
   /** Which screen is open, if any. */
   openScreen(): string | null;
-  /** The map: what it is doing, where its cursor is (map pixels), what a press would do, and the waypoint. */
-  mapPeek(): { mode: string; cursor: [number, number]; hover: string | null; act: string; base: number; zoom: number; waypoint: [number, number] | null };
+  /** The map: what it is doing, where its cursor is (map pixels), what a press would do, Last Call's marks in view when they were last drawn, and the waypoint. */
+  mapPeek(): { mode: string; cursor: [number, number]; hover: string | null; act: string; base: number; zoom: number; marks: number; waypoint: [number, number] | null };
   /** Put the map's cursor on map pixel (x, y), as the stick would. */
   mapPoint(x: number, y: number): void;
   /** A thing on the map ('inlet', 'bot', ...): where it is drawn (map pixels) and where it lies, or null. */
@@ -335,7 +335,7 @@ export interface ScreenHooks {
   open(name: ScreenName): void;
   close(): void;
   current(): string | null;
-  mapPeek(): { mode: string; cursor: [number, number]; hover: string | null; act: string; base: number; zoom: number };
+  mapPeek(): { mode: string; cursor: [number, number]; hover: string | null; act: string; base: number; zoom: number; marks: number };
   mapPoint(x: number, y: number): void;
   mapFind(kind: string, index: number): { x: number; y: number; u: number; v: number } | null;
   mapPixel(u: number, v: number): [number, number];

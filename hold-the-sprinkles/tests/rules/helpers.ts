@@ -17,11 +17,24 @@ export const SCHEMA7_FIELDS = ['ach', 'bigChain', 'perksTaken', 'perksBack', 'fu
 /** What schema 8 (the Staff Party Fund as a sink) added to the save header. */
 export const SCHEMA8_FIELDS = ['fund'];
 
+/** What schema 9 (what a ticket on the rail asks for) added to the save header, besides the rail's own fields. */
+export const SCHEMA9_FIELDS = ['ticketPaid'];
+
+/**
+ * Turn a header back into what a schema 8 build wrote: a ticket on the rail without what it asks for
+ * (every ticket asked what its row does), and no record of the stars each ticket done paid.
+ */
+export function before9(h: Record<string, unknown>): void {
+  if (Array.isArray(h.rail)) h.rail = h.rail.map((t: Record<string, unknown>) => ({ k: t.k, at: t.at, tip: t.tip, base: t.base, got: t.got }));
+  for (const k of SCHEMA9_FIELDS) delete h[k];
+}
+
 /**
  * Turn a header back into what a schema 7 build wrote: no fund of its own, so an open fund's total is
  * the money in hand (under schema 7 nothing was taken from it).
  */
 export function before8(h: Record<string, unknown>): void {
+  before9(h);
   if (typeof h.fundAt === 'number' && h.fundAt >= 0) h.money = h.fund;
   for (const k of SCHEMA8_FIELDS) delete h[k];
 }

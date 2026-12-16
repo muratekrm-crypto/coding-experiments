@@ -48,7 +48,7 @@ export function gustAsked(sim: Sim, inp: InputFrame): boolean {
   return (inp.buttons & BTN_USE) !== 0 && (p.tool === TOOL_FAN || p.tool === TOOL_RIDE);
 }
 
-function blocked(sim: Sim, why: 'cert' | 'edge' | 'cooldown'): void {
+function blocked(sim: Sim, why: 'cert' | 'edge' | 'cooldown' | 'last'): void {
   if (sim.blockCd <= 0) {
     sim.ev.push({ t: 'blocked', why });
     sim.blockCd = 0.6;
@@ -58,12 +58,18 @@ function blocked(sim: Sim, why: 'cert' | 'edge' | 'cooldown'): void {
 /**
  * Call a gust along the player's aim. Refused, with a 'blocked' event, while
  * the fan cools down or when the swath would start off the frosting or on
- * uncertified ground (nothing is spent then).
+ * uncertified ground (nothing is spent then). Once the last sprinkle is the
+ * only one left everything else has stopped (endgame.ts): a press then says
+ * that only the tweezers take it.
  */
 export function callGust(sim: Sim, pressed: boolean): boolean {
   const s = sim.s;
   const d = sim.d;
-  if (d.fanUnlocked < 1 || s.lastOne >= 0) return false;
+  if (d.fanUnlocked < 1) return false;
+  if (s.lastOne >= 0) {
+    if (pressed && s.remaining === 1) blocked(sim, 'last');
+    return false;
+  }
   if (s.gust !== null || s.fanCd > 0) {
     if (pressed) blocked(sim, 'cooldown');
     return false;

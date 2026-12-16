@@ -2,8 +2,8 @@
 // ending and after": "the map lists what is left, nearest first"). Every
 // unfinished tile with anything left, nearest to the player first; the
 // protected sprinkle is left out of its tile's count by the rules, so it never
-// shows here. No DOM: the map draws it, and tests/rules/lastcalldata.test.ts
-// checks it against the rules.
+// shows here. The map lists the nearest few and marks every one of them. No
+// DOM: tests/rules/lastcalldata.test.ts checks it against the rules.
 
 import { TILES, surfDist, tileCenterU, tileCenterV } from '../sim/geom.ts';
 import type { Sim } from '../sim/state.ts';
@@ -20,7 +20,7 @@ export interface LeftRow {
 }
 
 export interface LeftList {
-  /** The nearest few, nearest first. */
+  /** Nearest first: every one, or the nearest `max` when the caller asked for no more. */
   rows: LeftRow[];
   /** Every unfinished tile with something left, and what they hold together. */
   tiles: number;
@@ -28,7 +28,7 @@ export interface LeftList {
 }
 
 /** The list the map shows from Last Call until only the protected sprinkle is left; empty before and after. */
-export function leftList(sim: Sim, u: number, v: number, max: number): LeftList {
+export function leftList(sim: Sim, u: number, v: number, max = Infinity): LeftList {
   const s = sim.s;
   const out: LeftList = { rows: [], tiles: 0, left: 0 };
   if (s.lastCall < 0 || s.lastOne >= 0) return out;
@@ -43,6 +43,6 @@ export function leftList(sim: Sim, u: number, v: number, max: number): LeftList 
   }
   out.tiles = all.length;
   all.sort((a, b) => a.dist - b.dist || a.tile - b.tile);
-  out.rows = all.slice(0, max);
+  out.rows = all.length > max ? all.slice(0, max) : all;
   return out;
 }

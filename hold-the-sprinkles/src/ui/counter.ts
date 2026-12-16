@@ -1,22 +1,17 @@
 // The mechanical sprinkle counter: eight number wheels that roll like a real
-// tally counter. Each wheel follows a spring toward its target so that digits
-// roll in about 400 ms with a slight overshoot; counting down rolls the wheel
-// backwards, so 0 turns over to 9 the short way, as on the real thing. At a
-// milestone every wheel spins one whole turn and lands where it was.
+// tally counter. The motion is src/ui/counterdata.ts: one value drives every
+// wheel, rolls to the count in about 400 ms with a slight overshoot, and the
+// number read from the wheels only ever moves toward the true count, never past
+// it. At a milestone every wheel flips toward the next digit and springs back
+// past its own, the last digit first; no wheel ever shows another digit on the
+// way. This file only draws it.
 
-const DIGITS = 8;
-/** A milestone's flourish: each wheel starts its turn this long after the one to its right, seconds. */
-const SPIN_STAGGER = 0.035;
+import { CounterMotion, DIGITS } from './counterdata.ts';
 
 class Wheel {
   readonly el: HTMLElement;
   private readonly strip: HTMLElement;
-  private pos = 0;
-  private vel = 0;
-  private target = 0;
-  /** Seconds until a flourish turns this wheel, or -1. */
-  private spinIn = -1;
-  digit = 0;
+  private drawn = '';
 
   constructor() {
     this.el = document.createElement('div');
@@ -33,59 +28,13 @@ class Wheel {
     this.strip.style.transition = 'none';
   }
 
-  set(d: number, instant: boolean): void {
-    if (d === this.digit && !instant) return;
-    const down = (this.digit - d + 10) % 10;
-    const up = (d - this.digit + 10) % 10;
-    // Counting down is the normal direction; a larger number (a loaded game) rolls forward.
-    this.target += down <= up ? -down : up;
-    this.digit = d;
-    if (instant) {
-      this.pos = this.target;
-      this.vel = 0;
-      this.render();
-    }
-  }
-
-  /** One whole turn after `delay` seconds, landing on the digit it shows now. */
-  spin(delay: number): void {
-    this.spinIn = delay;
-  }
-
-  /** Advance the spring. Returns true while the wheel is still moving (or about to). */
-  step(dt: number): boolean {
-    let pending = false;
-    if (this.spinIn >= 0) {
-      this.spinIn -= dt;
-      if (this.spinIn < 0) this.target -= 10;
-      else pending = true;
-    }
-    const x = this.pos - this.target;
-    if (Math.abs(x) < 0.002 && Math.abs(this.vel) < 0.01) {
-      if (this.pos !== this.target) {
-        this.pos = this.target;
-        this.vel = 0;
-        this.render();
-      }
-      return pending;
-    }
-    // Slightly under-damped: settles in about 0.4 s with a small overshoot.
-    const k = 160;
-    const c = 19;
-    const n = Math.max(1, Math.ceil(dt / 0.004));
-    const h = dt / n;
-    for (let i = 0; i < n; i++) {
-      const a = -k * (this.pos - this.target) - c * this.vel;
-      this.vel += a * h;
-      this.pos += this.vel * h;
-    }
-    this.render();
-    return true;
-  }
-
-  private render(): void {
-    const m = ((this.pos % 10) + 10) % 10;
-    this.strip.style.transform = `translateY(${-(m + 1) * 1.12}em)`;
+  /** Stand at `pos` digits (counterdata's wheel position: within half a digit of 0 to 9). */
+  draw(pos: number): void {
+    const m = pos < 0 ? pos + 10 : pos;
+    const tf = `translateY(${-(m + 1) * 1.12}em)`;
+    if (tf === this.drawn) return;
+    this.drawn = tf;
+    this.strip.style.transform = tf;
   }
 }
 
@@ -93,7 +42,10 @@ export class RollingCounter {
   readonly el: HTMLElement;
   private readonly wheels: Wheel[] = [];
   private readonly seps: HTMLElement[] = [];
-  private value = -1;
+  private readonly motion = new CounterMotion();
+  private readonly pos: number[] = new Array<number>(DIGITS).fill(0);
+  /** The number whose leading zeros are dimmed. */
+  private leadFor = -1;
   private moving = false;
 
   constructor() {
@@ -112,6 +64,7 @@ export class RollingCounter {
       this.wheels.push(w);
       this.el.appendChild(w.el);
     }
+    this.draw();
   }
 
   /** The digit-group separator of the current language. */
@@ -119,22 +72,17 @@ export class RollingCounter {
     for (const s of this.seps) s.textContent = sep;
   }
 
+  /** The true count: the wheels roll to it, or (the first time, and with reduced motion) stand on it at once. */
   set(value: number, instant: boolean): void {
-    if (value === this.value && !instant) return;
-    this.value = value;
-    let lead = true;
-    for (let i = 0; i < DIGITS; i++) {
-      const d = Math.floor(value / 10 ** (DIGITS - 1 - i)) % 10;
-      if (d !== 0 || i === DIGITS - 1) lead = false;
-      this.wheels[i].set(d, instant);
-      this.wheels[i].el.classList.toggle('lead', lead);
-    }
-    this.moving = !instant;
+    if (value === this.motion.target && !instant) return;
+    this.motion.set(value, instant);
+    this.moving = this.motion.moving;
+    this.draw();
   }
 
   /**
-   * A milestone: every wheel spins one whole turn, the last digit first, and
-   * lands where it was. With reduced motion the wheels stay still and glow.
+   * A milestone: every wheel flips toward the next digit and springs back,
+   * the last digit first. With reduced motion the wheels stay still and glow.
    */
   flourish(reducedMotion: boolean): void {
     if (reducedMotion) {
@@ -143,19 +91,34 @@ export class RollingCounter {
       this.el.classList.add('glow');
       return;
     }
-    for (let i = 0; i < DIGITS; i++) this.wheels[i].spin((DIGITS - 1 - i) * SPIN_STAGGER);
+    this.motion.flip();
     this.moving = true;
   }
 
   frame(dt: number): void {
     if (!this.moving) return;
-    let any = false;
-    for (const w of this.wheels) if (w.step(dt)) any = true;
-    this.moving = any;
+    this.moving = this.motion.step(dt);
+    this.draw();
+  }
+
+  private draw(): void {
+    this.motion.positions(this.pos);
+    for (let i = 0; i < DIGITS; i++) this.wheels[i].draw(this.pos[i]);
+    // the zeros in front of the number shown are dimmed (never the last wheel)
+    const shown = this.motion.shown;
+    if (shown !== this.leadFor) {
+      this.leadFor = shown;
+      let lead = true;
+      for (let i = 0; i < DIGITS; i++) {
+        const d = Math.floor(shown / 10 ** (DIGITS - 1 - i)) % 10;
+        if (d !== 0 || i === DIGITS - 1) lead = false;
+        this.wheels[i].el.classList.toggle('lead', lead);
+      }
+    }
   }
 
   /** The digits the wheels are turning to, as text (for tests and screen readers). */
   get text(): string {
-    return this.wheels.map((w) => w.digit).join('');
+    return String(this.motion.target).padStart(DIGITS, '0');
   }
 }

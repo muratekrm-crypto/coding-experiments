@@ -18,6 +18,7 @@ import type { Input } from '../platform/input.ts';
 import type { SettingsStore } from '../platform/settings.ts';
 import type { GameRenderer, View } from '../render/renderer.ts';
 import type { Hud } from '../ui/hud.ts';
+import { lastPrompt } from '../ui/lastonedata.ts';
 import { Ceremonies } from '../ui/milestonedata.ts';
 import type { Controls } from './controls.ts';
 import { ForkTicks } from './forkticks.ts';
@@ -396,6 +397,8 @@ export class Game {
       highContrast: st.highContrastReticle,
       useGlyph: input.glyph('use'),
       catalogGlyph: input.glyph('catalog'),
+      tweezersGlyph: input.glyphOr('tool1', 'toolPrev'),
+      last: lastPrompt(this.sim, this.aimOut.yaw, this.aimOut.pitch),
       target: it.target,
       placing: it.placing,
       placeWhy: it.placing && it.ghost.why ? it.ghost.why : null,

@@ -1,16 +1,19 @@
 // The last sprinkle staged (docs/SPEC.md, "The last sprinkle" and the feedback
 // table): the call home on Interact, the bell offered from the end on, the
-// silence after the pluck and the bell that follows it (src/app/finale.ts), and
-// the light narrowing to a spotlight near the last one (src/render/spotlight.ts).
+// silence after the pluck and the bell that follows it (src/app/finale.ts), the
+// light narrowing to a spotlight near the last one (src/render/spotlight.ts),
+// and the prompt that says it goes only with the tweezers (src/ui/lastonedata.ts).
 
 import { describe, expect, it } from 'vitest';
 import { FinaleClock, SILENCE_SECONDS } from '../../src/app/finale.ts';
 import { Interact } from '../../src/app/interact.ts';
 import { CATALOG, CERT_ITEM, catalogIndex } from '../../src/content/catalog.ts';
 import { SPAWN, passProp } from '../../src/content/pass.ts';
+import { TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
 import { SPOT, SpotlightClock } from '../../src/render/spotlight.ts';
 import { EYE_HEIGHT, R_MAJOR, R_TUBE, TILES, aimAngles, ringAt, surfDist } from '../../src/sim/geom.ts';
 import { BTN_USE, SRC_ANTS, applyCommand, atBell, atPass, lastSprinkleAt, neutralInput, step, sweepTile, type InputFrame, type Sim, type SimEvent } from '../../src/sim/index.ts';
+import { LAST_AIM, LAST_NEAR, lastPrompt, type LastPrompt } from '../../src/ui/lastonedata.ts';
 import { newSim, own } from './helpers.ts';
 
 /** Every zone certified, everything swept but the protected sprinkle, and one tick run so that the end has begun. */
@@ -199,6 +202,106 @@ describe('the last sprinkle, staged', () => {
     expect(clock.hush).toBe(0);
     expect(clock.bellDue).toBe(true);
     expect(clock.update(1)).toBe(false);
+  });
+});
+
+describe('the prompt by the last one', () => {
+  const OTHERS = [TOOL_BRUSH, TOOL_SCRAPER, TOOL_VAC, TOOL_RIDE, TOOL_FAN];
+
+  /** Stand `metres` short of the last one along its ring, `side` metres beside it; the aim at that point. */
+  function standShort(sim: Sim, metres: number, side = 0): { yaw: number; pitch: number } {
+    const p = sim.s.p;
+    const l = lastSprinkleAt(sim.world);
+    p.u = l.u - metres / ringAt(l.v);
+    p.v = l.v;
+    const out = [0, 0];
+    aimAngles(p.u, p.v, EYE_HEIGHT, l.u, l.v + side / R_TUBE, out);
+    return { yaw: out[0], pitch: out[1] };
+  }
+
+  /** With `tool` in hand, a tick run aiming along (yaw, pitch) (as the game asks after its ticks): what the prompt says. */
+  function promptWith(sim: Sim, tool: number, yaw: number, pitch: number): LastPrompt {
+    expect(applyCommand(sim, { t: 'tool', tool })).toBe(true);
+    step(sim, { mf: 0, ms: 0, yaw: sim.s.p.yaw, aimYaw: yaw, aimPitch: pitch, buttons: 0 });
+    return lastPrompt(sim, yaw, pitch);
+  }
+
+  /** What it says with the tweezers in hand, then with each other tool. */
+  function promptsAt(sim: Sim, yaw: number, pitch: number): LastPrompt[] {
+    return [TOOL_TWEEZERS, ...OTHERS].map((tool) => promptWith(sim, tool, yaw, pitch));
+  }
+
+  const PLUCK_OR_SWITCH: LastPrompt[] = ['pluck', ...OTHERS.map((): LastPrompt => 'switch')];
+  const NOTHING: LastPrompt[] = [null, ...OTHERS.map((): LastPrompt => null)];
+
+  it('says how it goes near it or with the reticle on it: pluck with the tweezers, or the key that takes them in hand', () => {
+    const sim = lastOneLeft();
+    own(sim, { 'brush.unlock': 1, 'scraper.unlock': 1, 'vac.unlock': 1, 'ride.unlock': 1, 'fan.unlock': 1 });
+    expect(LAST_NEAR).toBe(TOOL_TUNING.tweezersReach);
+
+    // within the tweezers' reach of it, looking the other way
+    let a = standShort(sim, LAST_NEAR - 0.1);
+    expect(promptsAt(sim, a.yaw + Math.PI, -0.3)).toEqual(PLUCK_OR_SWITCH);
+    // a step past that, looking the other way: nothing
+    a = standShort(sim, LAST_NEAR + 0.3);
+    expect(promptsAt(sim, a.yaw + Math.PI, -0.3)).toEqual(NOTHING);
+
+    // four metres off: with the reticle on it, or just beside it; nothing with the reticle well past it
+    a = standShort(sim, 4);
+    expect(promptsAt(sim, a.yaw, a.pitch)).toEqual(PLUCK_OR_SWITCH);
+    expect(promptsAt(sim, a.yaw + Math.PI, -0.3)).toEqual(NOTHING);
+    a = standShort(sim, 4, LAST_AIM - 0.2);
+    expect(promptsAt(sim, a.yaw, a.pitch)).toEqual(PLUCK_OR_SWITCH);
+    a = standShort(sim, 4, LAST_AIM + 0.3);
+    expect(promptsAt(sim, a.yaw, a.pitch)).toEqual(NOTHING);
+
+    // past where the tools aim, even with the reticle on it: nothing
+    a = standShort(sim, TOOL_TUNING.aimMaxDist + 2);
+    expect(promptsAt(sim, a.yaw, a.pitch)).toEqual(NOTHING);
+    expect(sim.s.remaining).toBe(1);
+  });
+
+  it('is there where the player plucks it from, though Interact would open the Time Clock there', () => {
+    const sim = lastOneLeft();
+    own(sim, { 'brush.unlock': 1 });
+    const inp = aimAtLast(sim);
+    expect(promptWith(sim, TOOL_BRUSH, inp.aimYaw, inp.aimPitch)).toBe('switch');
+    expect(promptWith(sim, TOOL_TWEEZERS, inp.aimYaw, inp.aimPitch)).toBe('pluck');
+    // the Time Clock stands a step from the last one, and its reach takes in where it is plucked from
+    const it = new Interact();
+    it.update(sim, inp.aimYaw, inp.aimPitch);
+    expect(it.target).toEqual({ t: 'clock' });
+    // ... and, nearer the clock and looking at it (where the screens fixture last-tweezers stands), the same
+    const c = passProp('clock');
+    const [cu, cv] = [c.x / R_MAJOR, c.y / R_TUBE];
+    const l = lastSprinkleAt(sim.world);
+    const p = sim.s.p;
+    p.u = cu + (l.u - cu) * 0.45;
+    p.v = cv + (l.v - cv) * 0.45;
+    const look = [0, 0];
+    aimAngles(p.u, p.v, EYE_HEIGHT, cu, cv, look);
+    expect(promptWith(sim, TOOL_BRUSH, look[0], look[1])).toBe('switch');
+    it.update(sim, look[0], look[1]);
+    expect(it.target).toEqual({ t: 'clock' });
+  });
+
+  it('says nothing before the end, or once it is plucked', () => {
+    const before = newSim();
+    own(before, { 'brush.unlock': 1 });
+    const a = standShort(before, 1);
+    expect(promptWith(before, TOOL_TWEEZERS, a.yaw, a.pitch)).toBeNull();
+    expect(promptWith(before, TOOL_BRUSH, a.yaw, a.pitch)).toBeNull();
+
+    const sim = lastOneLeft();
+    own(sim, { 'brush.unlock': 1 });
+    // a tool change takes a moment before the tweezers work again
+    expect(applyCommand(sim, { t: 'tool', tool: TOOL_BRUSH })).toBe(true);
+    expect(applyCommand(sim, { t: 'tool', tool: TOOL_TWEEZERS })).toBe(true);
+    for (let i = 0; i < 20; i++) step(sim, neutralInput(sim.s.p.yaw));
+    pluckLast(sim);
+    const b = standShort(sim, 1);
+    expect(promptWith(sim, TOOL_TWEEZERS, b.yaw, b.pitch)).toBeNull();
+    expect(promptWith(sim, TOOL_BRUSH, b.yaw, b.pitch)).toBeNull();
   });
 });
 

@@ -180,6 +180,42 @@ const LAST_CALL_MAP = `${LAST_CALL}
   if (rows !== want) throw new Error('the map lists ' + rows + ' patches, not ' + want);`;
 
 /**
+ * Last Call with far more than 512 patches left (the casual model player reaches it with 1,244): every zone
+ * certified, every tile of zones 1 to 4 thinned to a tenth (well over its Clean Sweep), and the far zones
+ * taken by the crew's removal to under Last Call's bound. No crew works on, so nothing changes while the
+ * checks read it.
+ */
+const MANY_LEFT = `${own([ALL_CERTS])}
+  h.overlay('none');
+  const all = h.tiles(Array.from({ length: ${geom.TILES} }, (_, t) => t));
+  for (let t = 0; t < all.length; t++) if (all[t][1] > 0 && all[t][2] === 0 && all[t][3] <= 4) h.thinTile(0.1, t);
+  h.crewRemove(h.state().remaining - Math.floor(h.derived().lastCallShare * ${geom.TOTAL_SPRINKLES}) + 1000);
+  h.advance(0.5, 10);
+  if (h.state().lastCall < 0) throw new Error('Last Call did not begin');
+  const many = h.left(1).tiles;
+  if (many <= 512) throw new Error('only ' + many + ' patches left');`;
+
+/** ... seen from the zone beyond them: a beacon over every patch left, every one of them in the one draw. */
+const MANY_LEFT_VIEW = `${MANY_LEFT}
+  h.teleport(${45 / R_MAJOR}, ${-30 / R_TUBE});
+  h.lookAt(0, 0, 0.05);
+  h.advance(0.5, 10);
+  const drawn = h.render().beacons;
+  if (drawn !== many) throw new Error(drawn + ' beacons for ' + many + ' patches left');`;
+
+/** ... and the map on the whole placemat: a mark on every patch left, and the list of the nearest, counting them all. */
+const MANY_LEFT_MAP = `${MANY_LEFT}
+  h.screen('map');
+  h.mapZoom(1);
+  h.advance(0.6, 6);
+  const marks = h.mapPeek().marks;
+  if (marks !== many) throw new Error(marks + ' marks on the map for ' + many + ' patches left');
+  const rows = [...document.querySelectorAll('.map-left-row')].filter((e) => e.checkVisibility()).length;
+  if (rows !== 6) throw new Error('the map lists ' + rows + ' patches, not 6');
+  const note = document.querySelector('.map-left .map-note').textContent;
+  if (!note.includes((many - 6).toLocaleString('en-US'))) throw new Error('the list does not count them all: ' + note);`;
+
+/**
  * Everything gone but the protected sprinkle: Last Call played into in the page, then the crew take the
  * rest through the rules' own removal, and the end begins in the game's own path (the banner, the
  * register, the waypoint home).
@@ -236,6 +272,45 @@ const PLUCKED = `${SPOTLIT}
   h.advance(0.9, 18);
   if ((h.feedback().sounds.bell ?? 0) !== bells0 + 1) throw new Error('the bell did not ring after the silence');
   if (!h.state().bellDue) throw new Error('the bell is not due');`;
+
+/**
+ * ... the brush taken in hand instead (the reference shift owns every tool): the prompt names the tweezers
+ * and their key, also a step from the Time Clock, whose reach takes in the last one; and the brush held on
+ * it says, once, that only the tweezers take it.
+ */
+const TWEEZERS_ONLY = `${SPOTLIT}
+  const say = () => document.querySelector('.hud-prompt').textContent;
+  const pluck = ${JSON.stringify(LOCALES.map((l) => tIn(l, 'hud.pluckLast', { key: '' }).trim()))};
+  const swap = ${JSON.stringify(LOCALES.map((l) => tIn(l, 'hud.pluckLastSwitch', { key: '' }).trim()))};
+  const tg = h.nearestTarget();
+  if (!tg) throw new Error('the last one is not within reach of the tweezers');
+  h.look(tg.yaw, tg.pitch);
+  h.advance(0.2, 10);
+  if (!pluck.some((w) => say().includes(w))) throw new Error('with the tweezers the prompt says ' + say());
+  if (!h.command({ t: 'tool', tool: 1 })) throw new Error('the brush was refused');
+  h.advance(0.2, 10);
+  if (!swap.some((w) => say().includes(w))) throw new Error('with the brush the prompt says ' + say());
+  const cap = document.querySelector('.hud-prompt .keycap')?.textContent;
+  if (cap !== '1') throw new Error('the prompt names the key ' + cap);
+  // a step from the Time Clock (at: where the last one lies, as above), looking at it: the tweezers still, not the clock
+  const stood = h.state().player;
+  const cu = ${passProp('clock').x / R_MAJOR}, cv = ${passProp('clock').y / R_TUBE};
+  h.teleport(cu + (at[0] - cu) * 0.45, cv + (at[1] - cv) * 0.45);
+  h.lookAt(cu, cv, 0.9);
+  h.advance(0.2, 10);
+  if (!swap.some((w) => say().includes(w))) throw new Error('by the Time Clock the prompt says ' + say());
+  // back where it is plucked from, the brush held on it through its strokes: said once
+  h.teleport(stood.u, stood.v);
+  h.look(tg.yaw, tg.pitch);
+  h.advance(0.2, 10);
+  const dull0 = h.feedback().sounds.dull ?? 0;
+  h.play(150, { aimYaw: tg.yaw, aimPitch: tg.pitch, buttons: ${BTN_USE} }, 1 / 60);
+  if (h.state().remaining !== 1) throw new Error('the brush took the last one');
+  const dull = (h.feedback().sounds.dull ?? 0) - dull0;
+  if (dull !== 1) throw new Error('the dull sound played ' + dull + ' times');
+  const hint = document.querySelector('.hint.show')?.textContent;
+  if (!${JSON.stringify(LOCALES.map((l) => tIn(l, 'hud.tweezersOnly')))}.includes(hint)) throw new Error('the hint says ' + hint);
+  if (!swap.some((w) => say().includes(w))) throw new Error('after the brush the prompt says ' + say());`;
 
 /**
  * ... and the bell rung from in front of it, facing it (`facing` turns away from it), so that the hand
@@ -497,6 +572,9 @@ const FIXTURES: Fixture[] = [
   { name: 'last-call', stage: LAST_CALL_VIEW, settle: true },
   { name: 'last-call-map', stage: LAST_CALL_MAP, settle: true },
   { name: 'last-call-map-tr', locale: 'tr', stage: LAST_CALL_MAP, settle: true },
+  // ... with far more than 512 patches left: a beacon over every one, a mark on the map for every one
+  { name: 'last-call-many', stage: MANY_LEFT_VIEW, settle: true },
+  { name: 'last-call-many-map', stage: MANY_LEFT_MAP, settle: true },
   // the last sprinkle: called home; the light narrowed to a spotlight and the counter at 1; plucked, the silence, the bell
   // the protected sprinkle and its sign, there from the first minute of a new shift
   {
@@ -511,6 +589,9 @@ const FIXTURES: Fixture[] = [
   },
   { name: 'last-one', stage: CALL_HOME, settle: true },
   { name: 'last-spot', stage: SPOTLIT, settle: true },
+  // another tool in hand by the last one: the prompt names the tweezers, and using it says only they take it
+  { name: 'last-tweezers', stage: TWEEZERS_ONLY, settle: true },
+  { name: 'last-tweezers-tr', locale: 'tr', stage: TWEEZERS_ONLY, settle: true },
   { name: 'last-plucked', stage: PLUCKED, settle: true },
   // the ending: the hand comes down to the rim, the plate goes up (the room drops away round it), the last
   // ticket prints, and the receipt comes up with the credits on it

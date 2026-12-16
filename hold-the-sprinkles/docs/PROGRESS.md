@@ -24,15 +24,20 @@ and at each milestone exit.
   and payback.outliers now miss and are open until the M5 exit, for LG-4), M5-9 with M5-10 (D199:
   milestone spacing gated on measured runs, 1,250,000 and 45% added, zone finishes no longer count as new;
   the house bell moved to 4:15:50, and share.4:00 and finds.pace joined the bands open until the M5 exit,
-  for LG-4).
-- Running: M5-5 (the ending's decorations), M5-11 (Second Helping clearly faster, D200), and the six fixes from review B, from commit
-  cf67b84e: M5-7a (two presses of Escape leave no menu open; supersedes D192), M5-7b (every ticket stays
-  earnable after swaps), M5-7c (a beacon on every unfinished tile), M5-7d (only the tweezers take the
-  last sprinkle, said plainly), M5-7e (a rush only when a ticket can follow), M5-7f (the counter's
-  flourish never shows a larger number). Their decisions are numbered at merge, from D201 on.
+  for LG-4); the demo build (D201: `npm run build:demo` makes a playable preview page); M5-11 (D200: a
+  Second Helping measured over four draws of the reference's coin, and no first sights on it); and five
+  of review B's six fixes: M5-7b (D202: a ticket whose target is gone for good is dealt for something of
+  its kind; 40 of 40 tickets on every seed; save schema 9), M5-7e (D203: a lunch rush only when a ticket
+  can follow it), M5-7c (D204: a beacon and a map mark on every unfinished tile), M5-7d (D205: only the
+  tweezers take the last sprinkle, and the game says so), M5-7f (D206: the counter is an honest odometer;
+  a milestone flips its wheels within half a digit). `npm run check` passed on them (11/11 steps, 319 s;
+  the house bell at 4:15:13, 13 s inside the finish band's lower edge: LG-4's).
+- Running: M5-7a (two presses of Escape leave no menu open; supersedes D192) and M5-5 (the ending's
+  decorations). M5-6 (the payback bands pinned) is back and waits to be merged. Their decisions are
+  numbered at merge, from D207 on.
 - M5-7, the interface-and-glue review, reported nine findings (2026-12-16; `docs/reviews/M5-review-B.md`);
   its fixes are the six jobs above (finding 6 is D197, finding 9 is M5-5, finding 8 goes to M6-17).
-- Next: merge the running jobs, then the demo for M5-7 (a tier 4 job), then M5-6, LG-1 to LG-4, M5-3, and
+- Next: merge M5-6, M5-7a and M5-5, then the demo for M5-7 (a tier 4 job), then LG-1 to LG-4, M5-3, and
   the M5 exit (M5-13) with its demo.
 
 ## Current milestone: M5 The full arc (in progress)

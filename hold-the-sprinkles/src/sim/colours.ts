@@ -10,7 +10,8 @@
 // loaded game decides as the uninterrupted one would.
 //
 // The same pass counts the player's own removal of the colours the tickets on
-// the rail ask for. This file removes nothing, so removal.ts can call it
+// the rail ask for (the zone and colour printed on each, which may not be its
+// row's: tickets.ts). This file removes nothing, so removal.ts can call it
 // without an import cycle.
 
 import { TICKETS } from '../content/tickets.ts';
@@ -22,7 +23,7 @@ import { isPlayerSource, type Sim } from './state.ts';
 /** Colours (variants) of each zone's topping, by zone (index 1..10). */
 const VARIANTS: readonly number[] = [0, ...ZONES.map((z) => TOPPINGS[z.topping].variants.length)];
 
-/** The colour a ticket asks for, as an index into its zone's variants (-1 for other kinds). */
+/** The colour a ticket's row asks for, as an index into its zone's variants (-1 for other kinds). */
 export const TICKET_VARIANT: readonly number[] = TICKETS.map((t) =>
   t.kind === 'colour' && t.zone !== undefined ? TOPPINGS[ZONES[t.zone - 1].topping].variants.findIndex((v) => v.key === t.variant) : -1,
 );
@@ -65,10 +66,7 @@ function countZone(sim: Sim, z: number): Float64Array {
 /** Work out which colours of which zones the tickets on the rail are counting. */
 function watchColours(sim: Sim): void {
   sim.colourWatch.fill(0);
-  for (const t of sim.s.rail) {
-    const v = TICKET_VARIANT[t.k];
-    if (v >= 0) sim.colourWatch[TICKETS[t.k].zone!] |= 1 << v;
-  }
+  for (const t of sim.s.rail) if (TICKETS[t.k].kind === 'colour') sim.colourWatch[t.zone] |= 1 << t.variant;
   sim.watchStale = false;
 }
 
@@ -97,9 +95,6 @@ export function noteColours(sim: Sim, cell: number, m: number, zone: number, src
     }
   }
   if (!any) return;
-  for (const t of sim.s.rail) {
-    const v = TICKET_VARIANT[t.k];
-    if (v >= 0 && TICKETS[t.k].zone === zone) t.got += _mine[v];
-  }
+  for (const t of sim.s.rail) if (TICKETS[t.k].kind === 'colour' && t.zone === zone) t.got += _mine[t.variant];
   _mine.fill(0);
 }

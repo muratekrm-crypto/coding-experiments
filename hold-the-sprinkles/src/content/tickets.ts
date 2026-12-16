@@ -5,7 +5,9 @@
 // order). A ticket never expires, can be swapped once a minute (it goes to the
 // bottom of the deck, so it comes round again only at the end), and never
 // gates anything. The first four are the tutorial and are dealt one after
-// another.
+// another. A row is what a ticket asks for when it is dealt; once that is gone
+// for good (a colour order's zone finished, too little left on the donut), the
+// ticket is printed for something of the same kind that there is (DXXX).
 //
 // The reward is printed on the ticket: `stars` and a tip worth `tipSecs`
 // seconds of the player's income, averaged over the ten minutes before it
@@ -82,8 +84,15 @@ export interface TicketDef {
 /** Stars printed on a party order (D162: set so that the reference earns about 70% of a complete run's stars). */
 export const PARTY_STARS = 9;
 
+/**
+ * Stars printed on every other order, and on any order printed for something
+ * other than what its row asks, once that is gone for good (DXXX): a party
+ * order's extra stars are for its zone while it is the newest.
+ */
+export const PLAIN_STARS = 1;
+
 type Row = Omit<TicketDef, 'stars' | 'party'>;
-const row = (r: Row): TicketDef => ({ ...r, stars: 1 });
+const row = (r: Row): TicketDef => ({ ...r, stars: PLAIN_STARS });
 /** A party order: a colour order from the newest zone, worth PARTY_STARS (D162). */
 const party = (r: Row): TicketDef => ({ ...r, stars: PARTY_STARS, party: true });
 const CANDY: readonly [string, number] = ['paper.cert', 2];

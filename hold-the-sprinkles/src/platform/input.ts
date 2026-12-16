@@ -281,6 +281,15 @@ export class Input {
     return code ? this.codeLabel(code) : '?';
   }
 
+  /**
+   * As glyph(), or the label of `instead` when the action has no binding on the device in use (the
+   * pad has no button for each tool: it steps through them).
+   */
+  glyphOr(action: Action, instead: Action): string {
+    const wantPad = this.device === 'pad';
+    return this.bindings[action].some((c) => c.startsWith('pad:') === wantPad) ? this.glyph(action) : this.glyph(instead);
+  }
+
   codeLabel(code: string): string {
     const [dev, id] = code.split(':');
     if (dev === 'key') {

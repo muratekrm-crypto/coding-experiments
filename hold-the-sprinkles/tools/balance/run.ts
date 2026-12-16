@@ -22,9 +22,10 @@ import { CATALOG, CATALOG_INDEX, priceMc, worthOf } from '../../src/content/cata
 import { PERKS } from '../../src/content/perks.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
-import { MODE_NO_CREW, MODE_SECONDS } from '../../src/sim/modes.ts';
+import { MODE_FIRST, MODE_NO_CREW, MODE_SECONDS } from '../../src/sim/modes.ts';
 import { CATALOG_LEVELS, GATED_TO_TWO_HOURS, OPEN_UNTIL_M5_EXIT, beatGaps, bestGapBand, finishBand, fmtClock, fmtHms, median, milestoneSpacingTable, paybacks, playerShareMin, purchaseGaps, shareAtSec, steadyBands } from './bands.ts';
 import { MATRIX_POLICIES, MODELS, type PolicyId } from './models.ts';
+import { HELP_DRAWS, helpingVerdict } from './helping.ts';
 import { runAll, type Job } from './pool.ts';
 import { runModel, type RunResult } from './sim-run.ts';
 
@@ -263,27 +264,36 @@ async function matrix(): Promise<void> {
   });
   const unearned = earners.filter((e) => e.runs === 0 && !PLAQUES_BY_CHOICE.has(e.id)).map((e) => e.id);
   if (unearned.length) failed++;
-  // Second Helpings (D183): from the reference's house shift, its perks kept, on every other matrix seed: the
-  // reference's is faster than its first shift on the same donut ("a faster and different run"), and No Crew
-  // finishes within twice the reference's first shift there (the brief's band for a player who buys no crew)
+  // Second Helpings (D183, D200): from the reference's house shift, its perks kept and what it saw, on every other
+  // matrix seed: the reference's is clearly faster than its first shift on the same donut ("a faster and different
+  // run"; helping.ts: each shift played with HELP_DRAWS throws of the coin, every Second Helping draw before every
+  // first-shift draw), and No Crew finishes within twice the reference's first shift there (the brief's band for a
+  // player who buys no crew)
   const houseShift = steady.find((r) => r.seed === HOUSE_SEED)!;
   const helpSeeds = MATRIX_SEEDS.filter((x) => x !== HOUSE_SEED);
   const helpJobs: Job[] = [];
+  const kept = (mode: number) => ({ mode, perks: houseShift.perksHeld, seen: houseShift.seen });
   for (const seed of helpSeeds) {
-    helpJobs.push({ seed, model: 'steady', secs: capMin('steady') * 60, from: { mode: MODE_SECONDS, perks: houseShift.perksHeld } });
-    helpJobs.push({ seed, model: 'nocrew', secs: capMin('nocrew') * 60, from: { mode: MODE_NO_CREW, perks: houseShift.perksHeld } });
+    // the first shift's draw 0 is the matrix's own run
+    for (let draw = 1; draw < HELP_DRAWS; draw++) helpJobs.push({ seed, model: 'steady', secs: capMin('steady') * 60, draw });
+    for (let draw = 0; draw < HELP_DRAWS; draw++) helpJobs.push({ seed, model: 'steady', secs: capMin('steady') * 60, from: kept(MODE_SECONDS), draw });
+    helpJobs.push({ seed, model: 'nocrew', secs: capMin('nocrew') * 60, from: kept(MODE_NO_CREW) });
   }
   const helps = await runAll(helpJobs);
   const helpRows = helpSeeds.map((seed) => {
     const first = refOf(seed).finish;
-    const again = helps.find((r) => r.seed === seed && r.model === 'steady')!;
+    const firsts = [first, ...helps.filter((r) => r.seed === seed && r.model === 'steady' && r.mode === MODE_FIRST).map((r) => r.finish)];
+    const agains = helps.filter((r) => r.seed === seed && r.model === 'steady' && r.mode === MODE_SECONDS).map((r) => r.finish);
     const solo = helps.find((r) => r.seed === seed && r.model === 'nocrew')!;
+    const v = helpingVerdict(firsts, agains);
     return {
       seed,
       first,
-      again: again.finish,
+      firsts,
+      agains,
+      v,
       solo: solo.finish,
-      faster: first !== null && again.finish !== null && again.finish < first,
+      faster: v.faster,
       soloIn: first !== null && solo.finish !== null && solo.finish <= 2 * first,
     };
   });
@@ -414,14 +424,15 @@ async function matrix(): Promise<void> {
   for (const [id, who] of takers) L.push(`| ${id} | ${PERKS.find((p) => p.id === id)!.price} | ${who.size === 0 ? '-' : [...who].join(', ')} |`);
   L.push('');
 
-  // ---- Second Helping: faster than the first shift; No Crew within twice the reference (D183)
+  // ---- Second Helping: clearly faster than the first shift; No Crew within twice the reference (D183, D200)
   L.push('## Second Helping', '');
-  L.push(`A Second Helping starts from the reference's house shift, with the ${houseShift.perksHeld.filter((x) => x === 1).length} perks it held at the bell, on each other seed of the matrix. The reference's must ring the bell before its first shift on the same donut does (the brief: "a faster and different run"), and the no-crew policy's No Crew Second Helping within twice the reference's first shift there (the brief's band for a player who buys no crew). ${helpMissed.length === 0 ? '**Met on every seed.**' : `**MISSED** on ${helpMissed.map((x) => seedName(x.seed)).join(', ')}.`}`, '');
-  L.push('| Seed | First shift (reference) | Second Helping (reference) | Change | No Crew (no-crew policy) | Twice the first shift |');
-  L.push('|---|---|---|---|---|---|');
+  L.push(`A Second Helping starts from the reference's house shift, with the ${houseShift.perksHeld.filter((x) => x === 1).length} perks it held at the bell and the ${houseShift.seen.length} things it had seen and read (no first sight on a second shift: D200), on each other seed of the matrix. Each shift is played ${HELP_DRAWS} times on the same donut, with other throws of the reference's coin (draw 0 is the matrix's own run): one draw against one is a lottery, since the reference's bell spreads by minutes from draw to draw. The reference's Second Helping is clearly faster when every one of its draws rings the bell before every draw of its first shift there (by chance once in 70; the brief: "a faster and different run"); the change of the means is shown beside it. The no-crew policy's No Crew Second Helping must ring within twice the reference's first shift there (the brief's band for a player who buys no crew). ${helpMissed.length === 0 ? '**Met on every seed.**' : `**MISSED** on ${helpMissed.map((x) => seedName(x.seed)).join(', ')}.`}`, '');
+  L.push(`| Seed | First shift (reference, ${HELP_DRAWS} draws) | Second Helping (reference, ${HELP_DRAWS} draws) | Mean, first shift | Mean, Second Helping | Change of the means | Fastest first shift less slowest Second Helping | No Crew (no-crew policy) | Twice the first shift |`);
+  L.push('|---|---|---|---|---|---|---|---|---|');
   for (const x of helpRows) {
-    const change = x.first !== null && x.again !== null ? `${(((x.again - x.first) / x.first) * 100).toFixed(1)}%` : '-';
-    L.push(`| ${seedName(x.seed)} | ${fmtMin(x.first)} | ${fmtMin(x.again)}${x.faster ? '' : ' **MISSED**'} | ${change} | ${fmtMin(x.solo)}${x.soloIn ? '' : ' **MISSED**'} | ${x.first === null ? '-' : fmtMin(2 * x.first)} |`);
+    const change = x.v.change === null ? '-' : `${(x.v.change * 100).toFixed(1)}%`;
+    const gap = x.v.gap === null ? '-' : `${x.v.gap < 0 ? '-' : ''}${fmtMin(Math.abs(x.v.gap))}`;
+    L.push(`| ${seedName(x.seed)} | ${x.firsts.map(fmtMin).join(', ')} | ${x.agains.map(fmtMin).join(', ')} | ${fmtMin(x.v.firstMean)} | ${fmtMin(x.v.againMean)} | ${change} | ${gap}${x.faster ? '' : ' **MISSED**'} | ${fmtMin(x.solo)}${x.soloIn ? '' : ' **MISSED**'} | ${x.first === null ? '-' : fmtMin(2 * x.first)} |`);
   }
   L.push('');
 
@@ -504,7 +515,7 @@ async function matrix(): Promise<void> {
   for (const x of bestGapMissed) console.log(`MISSED  ${seedName(x.seed)}: best-payback policy: ${x.band.text}: ${x.band.value}`);
   if (untaken.length) console.log(`MISSED  perks nobody takes: ${untaken.join(', ')}`);
   if (unearned.length) console.log(`MISSED  plaques nobody earns: ${unearned.join(', ')}`);
-  for (const x of helpMissed) console.log(`MISSED  ${seedName(x.seed)}: Second Helping ${fmtMin(x.again)} against the first shift's ${fmtMin(x.first)}; No Crew ${fmtMin(x.solo)}`);
+  for (const x of helpMissed) console.log(`MISSED  ${seedName(x.seed)}: Second Helping ${x.agains.map(fmtMin).join(', ')} against the first shift's ${x.firsts.map(fmtMin).join(', ')}; No Crew ${fmtMin(x.solo)}`);
   console.log(`balance: ${all.length} runs to the bell in ${((performance.now() - t0) / 1000).toFixed(1)} s; ${failed ? failed + ' gated band result(s) missed' : 'every gated band met on every seed'}; wrote docs/BALANCE.md and docs/balance/*.csv`);
   process.exit(failed ? 1 : 0);
 }

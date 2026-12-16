@@ -1,13 +1,14 @@
 // The board of commendations at the Pass (src/ui/plaquedata.ts): every plaque
 // in the table's order, the badges apart; how each is earned, shown whatever
 // its state; its line once it is up, with when it went up or that it came from
-// an earlier shift; and, on a No Crew shift, the crew plaques that cannot come.
+// an earlier shift; how many are done of one that asks for all of a table; and,
+// on a No Crew shift, the crew plaques that cannot come.
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { ACHIEVEMENTS } from '../../src/content/achievements.ts';
 import { CATALOG, catalogIndex } from '../../src/content/catalog.ts';
 import { achKey, setLocale, t } from '../../src/i18n/index.ts';
-import { ACH_KEPT, MODE_NO_CREW, MODE_SECONDS, TICK_HZ } from '../../src/sim/index.ts';
+import { ACH_KEPT, MODE_NO_CREW, MODE_SECONDS, TICKET_DONE, TICK_HZ } from '../../src/sim/index.ts';
 import { plaqueKeyOf, plaqueState, plaqueView } from '../../src/ui/plaquedata.ts';
 import { newSim } from './helpers.ts';
 
@@ -39,7 +40,8 @@ describe('the board of commendations', () => {
       expect(p.name).toBe(t(achKey(p.index, 'name')));
       expect(p.how).toBe(t(achKey(p.index, 'how')));
       expect(p.line).toBe(null);
-      expect(p.note).toBe('Not yet');
+      const w = ACHIEVEMENTS[p.index].when;
+      expect(p.note, ACHIEVEMENTS[p.index].id).toBe(w.kind === 'zones' || w.kind === 'finds' || w.kind === 'tickets' ? `Not yet: 0 of ${w.n}` : 'Not yet');
     }
   });
 
@@ -85,7 +87,21 @@ describe('the board of commendations', () => {
     for (const p of v.badges) expect(p.state).toBe('open');
   });
 
-  it('is drawn again when a plaque goes up or the kind of shift changes, and not otherwise', () => {
+  it('says how many are done of a plaque that asks for all of a table, while it is still to come', () => {
+    const sim = newSim();
+    for (let k = 0; k < 33; k++) sim.s.ticketState[k] = TICKET_DONE;
+    const note = (id: string): string => plaqueView(sim).plaques.find((x) => x.index === A(id))!.note;
+    expect(note('allOrders')).toBe('Not yet: 33 of 40');
+    sim.s.ach[A('firstOrder')] = 61;
+    expect(note('firstOrder')).toBe('Earned 0:01 into the shift');
+    sim.s.zoneRem[1] = 0;
+    expect(note('allZones')).toBe('Not yet: 1 of 10');
+    expect(note('firstPluck')).toBe('Not yet');
+    setLocale('tr');
+    expect(note('allOrders')).toBe('Henüz değil: 40 içinden 33');
+  });
+
+  it('is drawn again when a plaque goes up, a table it counts moves on, or the kind of shift changes, and not otherwise', () => {
     const sim = newSim();
     const k0 = plaqueKeyOf(sim);
     sim.s.money += 1000;
@@ -94,8 +110,11 @@ describe('the board of commendations', () => {
     sim.s.ach[A('firstPluck')] = 61;
     const k1 = plaqueKeyOf(sim);
     expect(k1).not.toBe(k0);
+    sim.s.ticketState[0] = TICKET_DONE;
+    const k2 = plaqueKeyOf(sim);
+    expect(k2).not.toBe(k1);
     sim.s.mode = MODE_NO_CREW;
-    expect(plaqueKeyOf(sim)).not.toBe(k1);
+    expect(plaqueKeyOf(sim)).not.toBe(k2);
   });
 
   it('speaks Turkish', () => {

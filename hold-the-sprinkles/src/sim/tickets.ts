@@ -12,6 +12,20 @@
 // tutorial: dealt one at a time, in order, and never swapped. Tickets gate
 // nothing.
 //
+// What a ticket asks for is printed on it as it is dealt (DXXX): what its row
+// asks, while that is there in a certified zone; a ticket waits while it could
+// still come (a zone not yet certified). Once it is gone for good (the colour
+// short in its zone, too little of anything left on the whole donut), the
+// ticket is printed for something of the same kind that there is: a colour
+// order for the oldest certified zone that has as many of one colour (that
+// colour), waiting while only a zone not yet certified has, or else half the
+// most of one colour there is in a certified zone; the counting kinds
+// for half of what is left, a chain order for half the biggest chain. Its
+// reward is then the plain one star (a party's stars are for its zone while it
+// is new). So a swapped ticket, or one that ran out, can always be dealt
+// again, and every ticket can be filled; a ticket is gone only when nothing of
+// its kind is left on the donut at all.
+//
 // A ticket counts the player's own work only. Most kinds read a counter that
 // only grows (plucks, pours, purchases, tiles the player's tools finished, a
 // tool's removal, finds picked up), measured from its value at print. A colour
@@ -26,7 +40,7 @@ import { CATALOG, catalogIndex, levelCount } from '../content/catalog.ts';
 import { FINDS } from '../content/finds.ts';
 import { PERKS } from '../content/perks.ts';
 import { STAT_DEFAULTS } from '../content/stats.ts';
-import { TICKETS, TICKET_SLOTS, TICKET_SWAP_SECS } from '../content/tickets.ts';
+import { PLAIN_STARS, TICKETS, TICKET_SLOTS, TICKET_SWAP_SECS } from '../content/tickets.ts';
 import { TOOLS } from '../content/tools.ts';
 import { ZONES } from '../content/zones.ts';
 import { TICKET_VARIANT, zoneColours } from './colours.ts';
@@ -44,6 +58,20 @@ import { isCandyCell, type World } from './worldgen.ts';
 const TOOL_SRC: readonly number[] = TICKETS.map((t) => (t.kind === 'tool' ? TOOLS.findIndex((x) => x.id === t.tool) : -1));
 /** Per ticket: the catalog item it waits for (-1: none). */
 export const TICKET_NEEDS: readonly number[] = TICKETS.map((t) => (t.needs ? catalogIndex(t.needs[0]) : -1));
+
+/** Per ticket: the zone and colour its row asks for (0 and 0 for the kinds other than colour), as a rail ticket holds them. */
+export const ROW_ZONE: readonly number[] = TICKETS.map((t) => (t.kind === 'colour' ? t.zone! : 0));
+export const ROW_VARIANT: readonly number[] = TICKET_VARIANT.map((v) => Math.max(0, v));
+
+/** Was ticket `t` printed for something other than what its row asks (its own target was gone for good)? */
+export function retargeted(t: RailTicket): boolean {
+  return t.count !== TICKETS[t.k].count || t.zone !== ROW_ZONE[t.k] || t.variant !== ROW_VARIANT[t.k];
+}
+
+/** The stars printed on ticket `t`: its row's, or the plain one star when it was printed for something else. */
+export function ticketStars(t: RailTicket): number {
+  return retargeted(t) ? PLAIN_STARS : TICKETS[t.k].stars;
+}
 
 /** Ticks between two free swaps. */
 export const SWAP_TICKS = TICKET_SWAP_SECS * 60;
@@ -116,17 +144,17 @@ function sprinklesLeft(sim: Sim, anyZone: boolean): number {
   return n;
 }
 
-/** Are there `need` unfinished tiles in the certified zones, or in every zone? */
-function tilesLeft(sim: Sim, need: number, anyZone: boolean): boolean {
+/** Unfinished tiles in the certified zones, or in every zone, counted up to `cap`. */
+function tilesLeft(sim: Sim, cap: number, anyZone: boolean): number {
   const s = sim.s;
   const w = sim.world;
   let n = 0;
   for (let z = 1; z <= ZONES.length; z++) {
     if (!anyZone && s.zoneCert[z] !== 1) continue;
     const end = w.zoneTileOffset[z] + w.zoneTileCount[z];
-    for (let i = w.zoneTileOffset[z]; i < end; i++) if (s.tileDone[w.tilesByZone[i]] === 0 && ++n >= need) return true;
+    for (let i = w.zoneTileOffset[z]; i < end; i++) if (s.tileDone[w.tilesByZone[i]] === 0 && ++n >= cap) return n;
   }
-  return false;
+  return n;
 }
 
 /**
@@ -152,17 +180,17 @@ function anythingToBuy(sim: Sim): boolean {
 }
 
 /**
- * Can ticket `k` be done with `need` more of what it counts (a chain ticket:
- * one chain of `need` pieces), with what is in the certified zones now? With
- * `ever`: could it be once every zone is certified, the fork is whole and the
- * fuse reaches its furthest; false only when its target is gone for good (too
- * few sprinkles, tiles or finds left on the whole donut, its colour short in
- * its zone, nothing left to buy, no vein that big anywhere).
+ * Can ticket `k`, asking for colour `variant` of zone `zone` if it is a colour
+ * ticket, be done with `need` more of what it counts (a chain ticket: one chain
+ * of `need` pieces), with what is in the certified zones now? With `ever`:
+ * could it be once every zone is certified, the fork is whole and the fuse
+ * reaches its furthest; false only when its target is gone for good (too few
+ * sprinkles, tiles or finds left on the whole donut, its colour short in its
+ * zone, nothing left to buy, no vein that big anywhere).
  */
-function enough(sim: Sim, k: number, need: number, ever = false): boolean {
+function enough(sim: Sim, k: number, zone: number, variant: number, need: number, ever = false): boolean {
   if (need <= 0) return true;
-  const def = TICKETS[k];
-  switch (def.kind) {
+  switch (TICKETS[k].kind) {
     case 'pluck':
     case 'hand':
     case 'tool':
@@ -172,11 +200,9 @@ function enough(sim: Sim, k: number, need: number, ever = false): boolean {
     case 'buy':
       return anythingToBuy(sim);
     case 'tiles':
-      return tilesLeft(sim, need, ever);
-    case 'colour': {
-      const z = def.zone!;
-      return (ever || sim.s.zoneCert[z] === 1) && zoneColours(sim, z)[TICKET_VARIANT[k]] >= need;
-    }
+      return tilesLeft(sim, need, ever) >= need;
+    case 'colour':
+      return (ever || sim.s.zoneCert[zone] === 1) && zoneColours(sim, zone)[variant] >= need;
     case 'chain':
       return ever ? chainEver(sim, need) : chainPossible(sim, need);
     case 'find':
@@ -191,10 +217,143 @@ function enough(sim: Sim, k: number, need: number, ever = false): boolean {
  * whole count.)
  */
 function doable(sim: Sim, t: RailTicket): boolean {
-  const def = TICKETS[t.k];
-  if (def.kind !== 'chain') return enough(sim, t.k, def.count - ticketProgress(sim, t));
-  for (const ch of sim.s.chains) if (ch.id >= t.base && isPlayerSource(ch.src) && ch.pieces + ch.left >= def.count) return true;
-  return chainPossible(sim, def.count);
+  if (TICKETS[t.k].kind !== 'chain') return enough(sim, t.k, t.zone, t.variant, t.count - ticketProgress(sim, t));
+  for (const ch of sim.s.chains) if (ch.id >= t.base && isPlayerSource(ch.src) && ch.pieces + ch.left >= t.count) return true;
+  return chainPossible(sim, t.count);
+}
+
+// --- what a ticket is printed asking for ---------------------------------------------
+
+/** What the last call of aimOf settled on: the count, and a colour ticket's zone and colour (0 and 0 for the other kinds). */
+const _aim = { count: 0, zone: 0, variant: 0 };
+
+function setAim(count: number, zone: number, variant: number): true {
+  _aim.count = count;
+  _aim.zone = zone;
+  _aim.variant = variant;
+  return true;
+}
+
+/** Half of `n`, at least one: what a ticket printed for what is left asks for, so that the crew's share cannot take it away at once. */
+const half = (n: number): number => Math.max(1, Math.floor(n / 2));
+
+/**
+ * The biggest chain the player could set off now in the certified zones, up
+ * to `cap` pieces (0: none). Each "no" from chainPossible lowers the bound it
+ * keeps, so this asks it only a few times.
+ */
+function largestChain(sim: Sim, cap: number): number {
+  let need = cap;
+  while (need >= 1) {
+    if (chainPossible(sim, need)) return need;
+    need = Math.min(need - 1, sim.chainLook.upper);
+  }
+  return 0;
+}
+
+/** The colour zone `z` has most of (the first on a tie). */
+function mostColour(sim: Sim, z: number): number {
+  const c = zoneColours(sim, z);
+  let v = 0;
+  for (let j = 1; j < c.length; j++) if (c[j] > c[v]) v = j;
+  return v;
+}
+
+/**
+ * Ticket `k`'s own target is gone for good: something of its kind that there
+ * is in the certified zones now, in _aim, or false when there is none yet. A
+ * colour order: the oldest certified zone with at least its count of one
+ * colour, that colour (the one it has most of, the first on a tie), and its
+ * count; while none has, it waits if a zone not yet certified has; with none
+ * that big anywhere, half the most of one colour in a certified zone (the
+ * oldest on a tie). The other kinds: half of what is left of what they count,
+ * or half the biggest chain (always less than their count, since what their
+ * row asks is gone from the whole donut).
+ */
+function retarget(sim: Sim, k: number): boolean {
+  const def = TICKETS[k];
+  const s = sim.s;
+  if (def.kind === 'colour') {
+    let most = 0;
+    let mz = 0;
+    let mv = 0;
+    for (let z = 1; z <= ZONES.length; z++) {
+      if (s.zoneCert[z] !== 1) continue;
+      const v = mostColour(sim, z);
+      const n = zoneColours(sim, z)[v];
+      if (n >= def.count) return setAim(def.count, z, v);
+      if (n > most) {
+        most = n;
+        mz = z;
+        mv = v;
+      }
+    }
+    for (let z = 1; z <= ZONES.length; z++) if (s.zoneCert[z] !== 1 && zoneColours(sim, z)[mostColour(sim, z)] >= def.count) return false;
+    return most >= 1 && setAim(Math.min(def.count, half(most)), mz, mv);
+  }
+  let left: number;
+  switch (def.kind) {
+    case 'pluck':
+    case 'hand':
+    case 'tool':
+      left = sprinklesLeft(sim, false);
+      break;
+    case 'pour':
+      left = sprinklesLeft(sim, false) + s.pouchN;
+      break;
+    case 'tiles':
+      left = tilesLeft(sim, def.count, false);
+      break;
+    case 'chain':
+      left = largestChain(sim, def.count);
+      break;
+    case 'find':
+      left = findsLeft(sim, false);
+      break;
+    case 'buy':
+      left = anythingToBuy(sim) ? 1 : 0;
+      break;
+  }
+  return left >= 1 && setAim(Math.min(def.count, half(left)), 0, 0);
+}
+
+/**
+ * Could ticket `k` ever be printed for something of its kind, once every zone
+ * is certified, the fork is whole and the fuse reaches its furthest: is any of
+ * what it counts left on the donut at all?
+ */
+function retargetEver(sim: Sim, k: number): boolean {
+  switch (TICKETS[k].kind) {
+    case 'pluck':
+    case 'hand':
+    case 'tool':
+    case 'colour':
+      return sprinklesLeft(sim, true) >= 1;
+    case 'pour':
+      return sprinklesLeft(sim, true) + sim.s.pouchN >= 1;
+    case 'buy':
+      return anythingToBuy(sim);
+    case 'tiles':
+      return tilesLeft(sim, 1, true) >= 1;
+    case 'chain':
+      return chainEver(sim, 1);
+    case 'find':
+      return findsLeft(sim, true) >= 1;
+  }
+}
+
+/**
+ * What ticket `k` would be printed asking for now, in _aim, or false when it
+ * cannot be dealt now: what its row asks, while that is in a certified zone;
+ * nothing while that could still come (it waits, as a tutorial ticket always
+ * does); once it is gone for good, something of its kind that there is
+ * (retarget).
+ */
+function aimOf(sim: Sim, k: number): boolean {
+  const def = TICKETS[k];
+  if (enough(sim, k, ROW_ZONE[k], ROW_VARIANT[k], def.count)) return setAim(def.count, ROW_ZONE[k], ROW_VARIANT[k]);
+  if (def.tutorial || enough(sim, k, ROW_ZONE[k], ROW_VARIANT[k], def.count, true)) return false;
+  return retarget(sim, k);
 }
 
 // --- popping-candy chains that could still be set off --------------------------------
@@ -607,14 +766,14 @@ export function chainSite(sim: Sim, need: number, u: number, v: number): number 
 
 // --- dealing ----------------------------------------------------------------------
 
-/** May ticket `k` be dealt now? Its progress point, the tutorial's order, what it waits for, and its target. */
+/** May ticket `k` be dealt now? Its progress point, the tutorial's order, what it waits for, and what it would ask for (aimOf). */
 function dealable(sim: Sim, k: number, removed: number): boolean {
   const s = sim.s;
   const def = TICKETS[k];
   if (removed < def.at) return false;
   if (def.tutorial) for (let j = 0; j < k; j++) if (TICKETS[j].tutorial && s.ticketState[j] === TICKET_OPEN) return false;
   if (TICKET_NEEDS[k] >= 0 && s.levels[TICKET_NEEDS[k]] < def.needs![1]) return false;
-  return enough(sim, k, def.count);
+  return aimOf(sim, k);
 }
 
 /**
@@ -622,7 +781,9 @@ function dealable(sim: Sim, k: number, removed: number): boolean {
  * deck is dealt from the top: a ticket whose progress point has not come
  * stops the search, so a ticket swapped to the bottom waits for the rest of
  * the deck; one whose point has come but that waits for something else (a
- * tool, a certified zone, its target) is passed over.
+ * tool, a certified zone, its target while that could still come) is passed
+ * over. A ticket whose own target is gone for good is not passed over: it is
+ * dealt for something of its kind that there is (aimOf, DXXX).
  */
 export function nextInDeck(sim: Sim): number {
   const removed = TOTAL_SPRINKLES - sim.s.remaining;
@@ -641,14 +802,59 @@ function deckHasMore(sim: Sim): boolean {
   return false;
 }
 
-/** Print ticket `k` at `slot` (the end of the rail, or in place of the ticket there). Its tip is fixed now. */
+/**
+ * Is a ticket to come: one the deck can deal now, or one whose progress point
+ * is still ahead? A swap needs one (with neither, the swapped ticket would only
+ * come straight back), and so does the lunch rush before it comes (moments.ts):
+ * the ticket that will follow it, which a ticket filled or swapped makes room
+ * for.
+ */
+export function ticketToCome(sim: Sim): boolean {
+  return nextInDeck(sim) >= 0 || deckHasMore(sim);
+}
+
+/**
+ * Can ticket `k`, asking for `count` (a colour ticket: of colour `variant` in
+ * zone `zone`), ever be dealt again: is its target not gone for good, or, for
+ * any but the tutorial's, is something of its kind left on the donut to print
+ * it for (retargetEver)? A ticket that has run out goes back into the deck
+ * while it can, and is marked gone when it cannot (updateTickets); the deck is
+ * done when none in it can (deckDone).
+ */
+function canComeBack(sim: Sim, k: number, zone: number, variant: number, count: number): boolean {
+  return enough(sim, k, zone, variant, count, true) || (!TICKETS[k].tutorial && retargetEver(sim, k));
+}
+
+/**
+ * Is the deck done: can it deal nothing more, now or ever? Not while a ticket
+ * is to come, nor while it holds one that can still be dealt: one that waits
+ * for something that can still come (a tool or another purchase, a
+ * certificate, a longer fuse, the whole fork), or one whose own target is gone
+ * for good while something of its kind is left (canComeBack, the test that
+ * sends a ticket that has run out back into the deck rather than down for
+ * good). So a deck can be done without being empty. Once it is, a lunch rush
+ * that waits goes (moments.ts).
+ */
+export function deckDone(sim: Sim): boolean {
+  if (ticketToCome(sim)) return false;
+  for (const k of sim.s.deck) if (canComeBack(sim, k, ROW_ZONE[k], ROW_VARIANT[k], TICKETS[k].count)) return false;
+  return true;
+}
+
+/**
+ * Print ticket `k` at `slot` (the end of the rail, or in place of the ticket
+ * there), asking for what aimOf settles on now (what its row asks, when the
+ * test hooks stage one that could not be dealt). Its tip is fixed now.
+ */
 function print(sim: Sim, k: number, slot: number): void {
   const s = sim.s;
+  if (!aimOf(sim, k)) setAim(TICKETS[k].count, ROW_ZONE[k], ROW_VARIANT[k]);
   // seconds of the last ten minutes' income, times the tip multiplier, doubled while the lunch rush waits
   const tip = Math.floor(TICKETS[k].tipSecs * recentIncome(sim, 600) * sim.d.tipMult * rushMult(sim));
   // a counter kind keeps its counter; a chain ticket the number the next fuse lit will get
   const c = ticketCounter(sim, k);
-  const t: RailTicket = { k, at: s.tick, tip, base: c >= 0 ? c : TICKETS[k].kind === 'chain' ? s.chainSeq : 0, got: 0 };
+  const base = c >= 0 ? c : TICKETS[k].kind === 'chain' ? s.chainSeq : 0;
+  const t: RailTicket = { k, at: s.tick, tip, base, got: 0, count: _aim.count, zone: _aim.zone, variant: _aim.variant };
   if (slot === s.rail.length) s.rail.push(t);
   else s.rail[slot] = t;
   sim.watchStale = true;
@@ -684,16 +890,17 @@ export function printFromDeck(sim: Sim, k: number, slot: number): boolean {
 function finish(sim: Sim, slot: number): void {
   const s = sim.s;
   const t = s.rail[slot];
-  const def = TICKETS[t.k];
+  const stars = ticketStars(t);
   s.rail.splice(slot, 1);
   s.ticketState[t.k] = TICKET_DONE;
+  s.ticketPaid[t.k] = stars;
   sim.watchStale = true;
-  addStars(sim, 'ticket', def.stars);
+  addStars(sim, 'ticket', stars);
   if (t.tip > 0) {
     pay(sim, t.tip);
     s.tipsMc += t.tip;
   }
-  sim.ev.push({ t: 'ticketDone', ticket: t.k, slot, stars: def.stars, mc: t.tip });
+  sim.ev.push({ t: 'ticketDone', ticket: t.k, slot, stars, mc: t.tip });
 }
 
 /** Where a ticket goes back into the deck next in line when nothing prints in its place: the head, behind the tutorial. */
@@ -708,9 +915,10 @@ function deckHead(deck: readonly number[]): number {
  * has run out and deal into free slots. A ticket that has run out goes back
  * into the deck next in line (not to the bottom, as a swapped one does), its
  * progress lost: the next ticket that can be dealt prints in its place, and it
- * is dealt again, with a new tip, once its target is back. Only when its
- * target can never come back is it marked gone. A tutorial ticket stays on the
- * rail and waits for its target.
+ * is dealt again, with a new tip, once its target is back, or for something
+ * else of its kind once its target is gone for good (aimOf). Only when nothing
+ * of its kind is left on the donut is it marked gone. A tutorial ticket stays
+ * on the rail and waits for its target.
  */
 export function updateTickets(sim: Sim): void {
   const s = sim.s;
@@ -718,14 +926,14 @@ export function updateTickets(sim: Sim): void {
   if (s.lastOne >= 0) return;
   for (let i = 0; i < s.rail.length; i++) {
     const t = s.rail[i];
-    if (ticketProgress(sim, t) >= TICKETS[t.k].count) finish(sim, i--);
+    if (ticketProgress(sim, t) >= t.count) finish(sim, i--);
   }
   if (s.tick % 60 !== 0) return;
   for (let i = 0; i < s.rail.length; i++) {
     const t = s.rail[i];
     if (doable(sim, t)) continue;
     const def = TICKETS[t.k];
-    const back = enough(sim, t.k, def.count, true);
+    const back = canComeBack(sim, t.k, t.zone, t.variant, t.count);
     if (back && def.tutorial) continue;
     sim.watchStale = true;
     const pos = nextInDeck(sim);
@@ -768,9 +976,9 @@ export function swapRefusal(sim: Sim, slot: number): RefuseReason | null {
   const t = s.rail[slot];
   if (TICKETS[t.k].tutorial) return 'locked';
   // filled by a command this frame and spiked on the next tick: nothing to swap
-  if (ticketProgress(sim, t) >= TICKETS[t.k].count) return 'maxed';
+  if (ticketProgress(sim, t) >= t.count) return 'maxed';
   if (sim.d.ticketSwapFree < 1 && s.swapAt >= 0 && s.tick - s.swapAt < SWAP_TICKS) return 'tooSoon';
-  if (nextInDeck(sim) < 0 && !deckHasMore(sim)) return 'noOther';
+  if (!ticketToCome(sim)) return 'noOther';
   return null;
 }
 

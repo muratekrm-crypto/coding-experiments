@@ -699,6 +699,7 @@ describe('the last perks in a save', () => {
     for (let t = 0; t < TILES; t++) if (w.tileZone[t] <= 4 && sim.s.tileRem[t] > 0) sweepTile(sim, t, SRC_ANTS);
     const party = TICKETS.findIndex((t) => t.party === true && t.zone === 2);
     sim.s.ticketState[party] = TICKET_DONE;
+    sim.s.ticketPaid[party] = TICKETS[party].stars;
     sim.s.deck = sim.s.deck.filter((k) => k !== party);
     sim.s.starsBy[2] += TICKETS[party].stars;
     run(sim, 1);

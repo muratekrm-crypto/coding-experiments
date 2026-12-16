@@ -24,7 +24,7 @@ export { updateChains } from './candy.ts';
 export { coverClear, checkUncover, COVER } from './uncover.ts';
 export { findDist, findInReach, findRefusal, findU, findV, forkFull, recentIncome, takeFind, updateFinds } from './finds.ts';
 export { forkFeels, forkHeld, forkRange, updateFork, candyByTile, type CandyTiles } from './fork.ts';
-export { RAIL_MAX, SWAP_TICKS, chainPossible, counterIn, nextInDeck, noteChain, swapRefusal, swapTicket, swapWait, ticketCounter, ticketProgress, ticketSlots, updateTickets } from './tickets.ts';
+export { RAIL_MAX, SWAP_TICKS, chainPossible, counterIn, deckDone, nextInDeck, noteChain, retargeted, swapRefusal, swapTicket, swapWait, ticketCounter, ticketProgress, ticketSlots, ticketStars, ticketToCome, updateTickets } from './tickets.ts';
 export { TICKET_VARIANT, zoneColours } from './colours.ts';
 export { DRIP_FALL_TICKS, MOMENT_FLY, MOMENT_MUG, MOMENT_RUSH, momentLeftMax, rushMult, updateMoments } from './moments.ts';
 export { updateCrew, crewWork, crewHasWork, colonyIdle, postIdle, tilesInRange, CREW_EVERY, BLOCKS, BLOCKS_U, BLOCKS_V, BLOCK_CELLS, blockOfTile, blockCenterU, blockCenterV, botCellOf, blockWorkable, botDuty, botRate, botTripSecs, nextBlock, nearestInletDist, assignBot, syncBots, colonySpot, playerBlock, botFollows, COLONY_MOVE_EVERY, flagIdle, retargeting } from './crew.ts';

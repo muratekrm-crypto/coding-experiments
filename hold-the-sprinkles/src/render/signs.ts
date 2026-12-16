@@ -4,7 +4,8 @@
 
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace } from 'three';
 import { TICKETS } from '../content/tickets.ts';
-import { fmtInt, fmtMoney, perkKey, t, ticketOrderKey, zoneNameKey } from '../i18n/index.ts';
+import { fmtInt, fmtMoney, perkKey, t, ticketOrderText, zoneNameKey } from '../i18n/index.ts';
+import type { RailTicket } from '../sim/state.ts';
 
 export interface AtlasRect {
   u0: number;
@@ -266,7 +267,7 @@ function drawStar(g: CanvasRenderingContext2D, x: number, y: number, r: number):
  * it. An empty place on the rail draws nothing. The text is written when the
  * atlas is drawn, in the language of that moment.
  */
-export function railCheck(get: () => { k: number; tip: number } | null): DrawFn {
+export function railCheck(get: () => Pick<RailTicket, 'k' | 'tip' | 'count' | 'zone' | 'variant'> | null): DrawFn {
   return (g, w, h) => {
     const rt = get();
     if (!rt) return;
@@ -277,7 +278,7 @@ export function railCheck(get: () => { k: number; tip: number } | null): DrawFn 
     g.textBaseline = 'middle';
     g.font = `700 ${Math.floor(h * 0.1)}px ${FONT_MONO}`;
     g.fillText(def.table === 0 ? t('ticket.mgmt') : t('ticket.table', { n: def.table }), w / 2, h * 0.11);
-    const order = t(ticketOrderKey(rt.k), { n: fmtInt(def.count) });
+    const order = ticketOrderText(rt);
     let size = Math.floor(h * 0.085);
     let lines: string[] = [];
     for (; size > 6; size--) {
@@ -286,8 +287,8 @@ export function railCheck(get: () => { k: number; tip: number } | null): DrawFn 
       if (lines.length <= 3 && lines.every((l) => g.measureText(l).width <= w - 16)) break;
     }
     for (let i = 0; i < lines.length; i++) g.fillText(lines[i], w / 2, h * (0.31 + i * 0.11));
-    if (def.kind === 'colour' && def.zone !== undefined) {
-      const where = t(zoneNameKey(def.zone));
+    if (def.kind === 'colour') {
+      const where = t(zoneNameKey(rt.zone));
       let ws = Math.floor(h * 0.07);
       for (; ws > 6; ws--) {
         g.font = `400 ${ws}px ${FONT_MONO}`;

@@ -22,7 +22,8 @@
 // perks, popping candy, finds and order tickets (M4), 5 the fan, the flies and
 // the end of the shift, 6 the progress record, 7 achievements, the Staff Party
 // Fund and the Second Helping (M5), 8 the fund as a sink: its own total, paid
-// from the buy-out on.
+// from the buy-out on, 9 what each ticket on the rail asks for and the stars
+// each ticket done paid.
 
 import { CATALOG, CERT_ITEM, catalogIndex, findItem, levelCount } from '../content/catalog.ts';
 import { BOT_TUNING } from '../content/crew.ts';
@@ -32,7 +33,8 @@ import { STAT_DEFAULTS, type Derived } from '../content/stats.ts';
 import { FINDS, HAIR_INDEX } from '../content/finds.ts';
 import { MOMENTS } from '../content/moments.ts';
 import { PERKS, STAR_KEPT, STAR_SOURCES, ZONE_STARS, perkIndex } from '../content/perks.ts';
-import { TICKETS } from '../content/tickets.ts';
+import { PLAIN_STARS, TICKETS } from '../content/tickets.ts';
+import { TOPPINGS } from '../content/toppings.ts';
 import { TRAVEL } from '../content/travel.ts';
 import { ZONES, WORLD_TABLE_VERSION } from '../content/zones.ts';
 import { earnAchievements } from './achieve.ts';
@@ -41,7 +43,7 @@ import { BLOCK_CELLS, BLOCKS } from './crew.ts';
 import { DRIP_FALL_TICKS, MOMENT_FLY, MOMENT_MUG, MOMENT_RUSH, momentLeftMax } from './moments.ts';
 import { MILESTONE_ORDER } from './stars.ts';
 import { MODE_FIRST, MODES } from './modes.ts';
-import { RAIL_MAX, TICKET_NEEDS, counterIn } from './tickets.ts';
+import { RAIL_MAX, ROW_VARIANT, ROW_ZONE, TICKET_NEEDS, counterIn } from './tickets.ts';
 import { TAU } from './dmath.ts';
 import { CELLS, GU, GU_SHIFT, GV, TILE_SHIFT, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, V_MAX, surfDist, tileAt, tileCenterU, tileCenterV, tileOfCell } from './geom.ts';
 import { popcount16 } from './hash.ts';
@@ -119,10 +121,11 @@ export interface SaveHeader {
   findAt: number[];
   forkDry: number;
   tipsMc: number;
-  /** Order tickets: the rail, the deck still to deal (in order), each ticket's state, the tick of the last swap. */
+  /** Order tickets: the rail, the deck still to deal (in order), each ticket's state and the stars it paid, the tick of the last swap. */
   rail: RailTicket[];
   deck: number[];
   ticketState: number[];
+  ticketPaid: number[];
   swapAt: number;
   /** The counters tickets are measured by. */
   plucked: number;
@@ -287,6 +290,7 @@ export function makeHeader(s: GameState): SaveHeader {
     rail: s.rail.map((t) => ({ ...t })),
     deck: s.deck.slice(),
     ticketState: Array.from(s.ticketState),
+    ticketPaid: Array.from(s.ticketPaid),
     swapAt: s.swapAt,
     plucked: s.plucked,
     poured: s.poured,
@@ -336,7 +340,7 @@ function levelsById(levels: Uint8Array): Record<string, number> {
 }
 
 /** State schemas this build can bring up to date (the current one needs nothing). */
-const MIGRATABLE_SCHEMAS = new Set([2, 3, 4, 5, 6, 7, STATE_SCHEMA]);
+const MIGRATABLE_SCHEMAS = new Set([2, 3, 4, 5, 6, 7, 8, STATE_SCHEMA]);
 
 /**
  * Schema 2 to 3: logistics and crew arrived. Nobody had any of it yet, so it
@@ -503,6 +507,31 @@ function schema7to8(h: Record<string, unknown>): Record<string, unknown> {
 }
 
 /**
+ * Schema 8 to 9: a ticket on the rail holds what it asks for, since one whose
+ * own target is gone for good is printed for something else of its kind, and
+ * each ticket done the stars it paid. Every ticket under schema 8 was printed
+ * for what its row asks and paid its row's stars.
+ */
+function schema8to9(h: Record<string, unknown>): Record<string, unknown> {
+  const rail = Array.isArray(h.rail)
+    ? h.rail.map((t: unknown) => {
+        if (!t || typeof t !== 'object') return t;
+        const r = t as Record<string, unknown>;
+        const k = r.k;
+        const ok = typeof k === 'number' && Number.isInteger(k) && k >= 0 && k < TICKETS.length;
+        return { ...r, count: ok ? TICKETS[k].count : 0, zone: ok ? ROW_ZONE[k] : 0, variant: ok ? ROW_VARIANT[k] : 0 };
+      })
+    : h.rail;
+  const state = Array.isArray(h.ticketState) ? (h.ticketState as unknown[]) : [];
+  return {
+    ...h,
+    schema: 9,
+    rail,
+    ticketPaid: TICKETS.map((t, k) => (state[k] === TICKET_DONE ? t.stars : 0)),
+  };
+}
+
+/**
  * Bring an older header up to the current format and schema. Format 1 (the
  * toy) had no catalog, colonies, debt or Time Clock: they start empty, exactly
  * as they would have in a new game. Each later schema step adds what arrived
@@ -538,6 +567,7 @@ export function migrateHeader(raw: unknown): { header: SaveHeader; from: number;
   if (h.schema === 5) h = schema5to6(h);
   if (h.schema === 6) h = schema6to7(h);
   if (h.schema === 7) h = schema7to8(h);
+  if (h.schema === 8) h = schema8to9(h);
   return { header: h as unknown as SaveHeader, from: from as number, fromSchema };
 }
 
@@ -772,7 +802,9 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
   // replaced is in neither. The rail holds no more than it ever can, each ticket printed at a tick
   // of this shift, in a certified zone, with what it waits for owned, the tutorial's in order. The
   // counters agree with what they count, and a ticket's counter has not gone back past its print.
-  // The ticket stars are those of the tickets done.
+  // What a ticket asks for is no more than its row's count, and a colour ticket's colour is one of
+  // its certified zone's (another than its row's only when printed for something else, which pays
+  // the plain star). The ticket stars are those the tickets done paid: each its row's or the plain.
   const plucked = count(h.plucked, 'plucked');
   const poured = count(h.poured, 'poured');
   const bought = count(h.bought, 'bought');
@@ -794,23 +826,40 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
   }
   if (h.rail.length > RAIL_MAX) throw new SaveError('tickets', `${h.rail.length} on the rail`);
   const rail: RailTicket[] = h.rail.map((t: RailTicket, i: number) => {
-    const r = { k: count(t.k, `rail[${i}].k`), at: count(t.at, `rail[${i}].at`), tip: count(t.tip, `rail[${i}].tip`), base: count(t.base, `rail[${i}].base`), got: count(t.got, `rail[${i}].got`) };
+    const r: RailTicket = {
+      k: count(t.k, `rail[${i}].k`),
+      at: count(t.at, `rail[${i}].at`),
+      tip: count(t.tip, `rail[${i}].tip`),
+      base: count(t.base, `rail[${i}].base`),
+      got: count(t.got, `rail[${i}].got`),
+      count: count(t.count, `rail[${i}].count`),
+      zone: count(t.zone, `rail[${i}].zone`),
+      variant: count(t.variant, `rail[${i}].variant`),
+    };
     if (r.k >= nt || placed[r.k] !== 0 || r.at > tick) throw new SaveError('tickets', `rail[${i}]`);
     placed[r.k] = 1;
     const def = TICKETS[r.k];
+    if (r.count < 1 || r.count > def.count) throw new SaveError('tickets', `rail[${i}] asks for ${r.count}`);
+    if (def.kind === 'colour') {
+      if (r.zone < 1 || r.zone > ZONES.length || r.variant >= TOPPINGS[ZONES[r.zone - 1].topping].variants.length) throw new SaveError('tickets', `rail[${i}] colour ${r.zone}, ${r.variant}`);
+    } else if (r.zone !== 0 || r.variant !== 0) throw new SaveError('tickets', `rail[${i}] zone ${r.zone}, ${r.variant}`);
+    if (def.tutorial && r.count !== def.count) throw new SaveError('tickets', `rail[${i}] tutorial asks for ${r.count}`);
     const c = counterIn(counters, r.k);
     if (c >= 0 ? r.base > c || r.got !== 0 : r.base > (def.kind === 'chain' ? chainSeq : 0)) throw new SaveError('tickets', `rail[${i}] counted ${r.base}, ${r.got}`);
-    if (def.kind === 'colour' && (zoneCert[def.zone!] !== 1 || r.got > world.zoneStart[def.zone!] - zoneRem[def.zone!])) throw new SaveError('tickets', `rail[${i}] colour`);
+    if (def.kind === 'colour' && (zoneCert[r.zone] !== 1 || r.got > world.zoneStart[r.zone] - zoneRem[r.zone])) throw new SaveError('tickets', `rail[${i}] colour`);
     if (def.kind === 'chain' && r.got > world.veinCells) throw new SaveError('tickets', `rail[${i}] chain`);
     if (TICKET_NEEDS[r.k] >= 0 && levels[TICKET_NEEDS[r.k]] < def.needs![1]) throw new SaveError('tickets', `rail[${i}] needs ${def.needs![0]}`);
     if (def.tutorial) for (let j = 0; j < r.k; j++) if (TICKETS[j].tutorial && ticketState[j] === TICKET_OPEN) throw new SaveError('tickets', `rail[${i}] before the tutorial's ${j}`);
     return r;
   });
+  const ticketPaid = Uint8Array.from(nums(h.ticketPaid, nt, 'ticketPaid').map((v, k) => count(v, `ticketPaid[${k}]`)));
   let ticketStars = 0;
   for (let k = 0; k < nt; k++) {
     const st = ticketState[k];
     if (st > TICKET_GONE || (st === TICKET_OPEN) !== (placed[k] !== 0)) throw new SaveError('tickets', `ticket ${k}`);
-    if (st === TICKET_DONE) ticketStars += TICKETS[k].stars;
+    const paid = ticketPaid[k];
+    if (st === TICKET_DONE ? paid !== TICKETS[k].stars && paid !== PLAIN_STARS : paid !== 0) throw new SaveError('tickets', `ticket ${k} paid ${paid}`);
+    ticketStars += paid;
   }
   if (starsBy[2] !== ticketStars) throw new SaveError('stars', `${starsBy[2]} from tickets, ${ticketStars} expected`);
   const swapAt = num(h.swapAt, 'swapAt');
@@ -995,6 +1044,7 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
     rail,
     deck,
     ticketState,
+    ticketPaid,
     swapAt,
     plucked,
     poured,

@@ -14,6 +14,7 @@ import { RAIL_MAX } from '../sim/tickets.ts';
 import { DU, DV, GU, R_MAJOR, R_TUBE, V_MAX, ringAt, slotHash, slotU, slotV, surfaceFrame, surfacePoint } from '../sim/geom.ts';
 import { TAU } from '../sim/dmath.ts';
 import type { World } from '../sim/worldgen.ts';
+import type { RailTicket } from '../sim/state.ts';
 import { t } from '../i18n/index.ts';
 import { MeshBuilder } from './build.ts';
 import { chalkBoard, enamelPlate, guestCheck, paperNote, quoteCheck, railCheck, type BoardLive, type SignAtlas } from './signs.ts';
@@ -83,8 +84,11 @@ export const PLACED_INLET_MOUTH = 0.8;
  * when it changes; the text is written when drawn, so a change of language
  * reaches it too.
  */
+/** A ticket as the Pass's rail shows it: which, printed when, its tip and what it asks for (as on the rail ticket). */
+export type PassCheck = Pick<RailTicket, 'k' | 'at' | 'tip' | 'count' | 'zone' | 'variant'>;
+
 export interface PassLive {
-  rail: ({ k: number; tip: number } | null)[];
+  rail: (PassCheck | null)[];
   perks: BoardLive;
   /** After the bell: the last ticket hangs where the order that started it all did. */
   last: boolean;

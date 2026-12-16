@@ -146,7 +146,7 @@ export class TicketsScreen {
     for (let i = 0; i < this.cards.length; i++) {
       const c = this.cards[i];
       const rt = s.rail[i];
-      const got = Math.min(TICKETS[rt.k].count, Math.max(0, ticketProgress(sim, rt)));
+      const got = Math.min(rt.count, Math.max(0, ticketProgress(sim, rt)));
       if (got === c.got) continue;
       const tx = ticketText(sim, rt);
       c.fill.style.width = `${(tx.frac * 100).toFixed(1)}%`;
@@ -169,7 +169,7 @@ export class TicketsScreen {
     const spindleKey = `${this.lang}|${filled.join(',')}`;
     if (spindleKey !== this.spindleKey) {
       this.spindleKey = spindleKey;
-      this.drawSpindle(filled);
+      this.drawSpindle(filled, s.ticketPaid);
     }
     this.drawHelp();
   }
@@ -205,7 +205,7 @@ export class TicketsScreen {
     });
   }
 
-  private drawSpindle(filled: number[]): void {
+  private drawSpindle(filled: number[], paid: ArrayLike<number>): void {
     this.spindle.textContent = '';
     if (filled.length === 0) {
       el('p', 'spindle-empty', this.spindle).textContent = t('tickets.spindle.empty');
@@ -218,7 +218,7 @@ export class TicketsScreen {
       const row = el('div', 'spindle-row', this.spindle);
       el('span', 'spindle-table', row).textContent = def.table === 0 ? t('ticket.mgmt') : t('ticket.table', { n: def.table });
       el('span', 'spindle-order', row).textContent = t(ticketOrderKey(k), { n: fmtInt(def.count) });
-      el('span', 'check-stars', row).innerHTML = `${STAR}<b>${def.stars}</b>`;
+      el('span', 'check-stars', row).innerHTML = `${STAR}<b>${paid[k]}</b>`;
     }
   }
 

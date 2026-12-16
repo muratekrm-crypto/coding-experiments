@@ -389,9 +389,9 @@ export function ticketInArea(sim: Sim, r: RailTicket, zone: number, dowses: bool
       return t >= 0 && ownsTool(sim, t);
     }
     case 'colour':
-      return def.zone === zone;
+      return r.zone === zone;
     case 'chain':
-      return zone >= WORLD_GEN.candyFirstZone && chainPossible(sim, def.count);
+      return zone >= WORLD_GEN.candyFirstZone && chainPossible(sim, r.count);
     case 'find':
       return dowses;
     default:
@@ -476,7 +476,12 @@ export class Bot {
   private goal: Goal = { k: 'work' };
   private dwell = 0;
   private idleDue = 0;
-  private seen = new Set<string>();
+  /**
+   * What the player has seen and read: the catalog, the perks, the map and each new tool, crew type or system. The
+   * brief's model pauses to read only at the first sight of one (readPause), so on a Second Helping, which follows a
+   * finished shift, what that shift saw comes along and is not read again (D200).
+   */
+  readonly seen: Set<string>;
   private lastVisit = -1e9;
   private lastPass = -1e9;
   private lastMap = -1e9;
@@ -533,9 +538,11 @@ export class Bot {
   /** The tick the last sprinkle was plucked (the `cleared` event), or -1. */
   private clearedAt = -1;
 
-  constructor(sim: Sim, model: ModelPlayer, seed: number) {
+  /** `seen`: what the player saw on the shift before (a Second Helping); nothing on a first shift. */
+  constructor(sim: Sim, model: ModelPlayer, seed: number, seen: Iterable<string> = []) {
     this.sim = sim;
     this.m = model;
+    this.seen = new Set(seen);
     this.policy = new Policy(model.policy, seed, model.handsUntil);
     const chute = sim.s.inlets[0];
     this.setAnchor(chute.u, chute.v);
@@ -2523,7 +2530,7 @@ export class Bot {
    * seconds of income its tip is worth. The star comes on top.
    */
   private pays(r: RailTicket, t: number): boolean {
-    const left = TICKETS[r.k].count - ticketProgress(this.sim, r);
+    const left = r.count - ticketProgress(this.sim, r);
     if (left <= 0) return true;
     const rate = this.areaRate(t);
     const best = this.areaRate(this.bestTool());
@@ -2564,10 +2571,7 @@ export class Bot {
   private orderZone(): number {
     if (this.m.tickets !== 'all') return 0;
     const s = this.sim.s;
-    for (const r of s.rail) {
-      const z = TICKETS[r.k].zone;
-      if (TICKETS[r.k].kind === 'colour' && z !== undefined && s.zoneCert[z] === 1 && s.zoneRem[z] > 0) return z;
-    }
+    for (const r of s.rail) if (TICKETS[r.k].kind === 'colour' && s.zoneCert[r.zone] === 1 && s.zoneRem[r.zone] > 0) return r.zone;
     return 0;
   }
 

@@ -687,7 +687,7 @@ export function fanfare(): Float32Array {
   return finish(buf, 0.4, 30);
 }
 
-/** The counter's flourish: every wheel spinning a turn, a run of small clicks that slows as they settle. */
+/** The counter's flourish: every wheel flipping in turn, a run of small clicks that slows as they settle. */
 export function ratchet(): Float32Array {
   const buf = new Float32Array(len(0.42));
   const n = new Noise(8128);

@@ -4,12 +4,12 @@
 // simulation and decides nothing; no DOM here, so the content tests can run it.
 
 import { TICKETS } from '../content/tickets.ts';
-import { fmtDuration, fmtInt, fmtMoney, t, ticketNoteKey, ticketOrderKey, zoneNameKey, type StrKey } from '../i18n/index.ts';
+import { fmtDuration, fmtInt, fmtMoney, t, ticketNoteKey, ticketOrderText, zoneNameKey, type StrKey } from '../i18n/index.ts';
 import { findDist, findU, findV } from '../sim/finds.ts';
 import { DU, GU_MASK, GU_SHIFT, R_MAJOR, R_TUBE, ROW_V, surfDist, tileCenterU, tileCenterV } from '../sim/geom.ts';
 import { wrapTau } from '../sim/dmath.ts';
 import { FIND_OUT, MARK_NONE, TICKET_DONE, type RailTicket, type Sim } from '../sim/state.ts';
-import { chainSite, swapRefusal, swapWait, ticketProgress } from '../sim/tickets.ts';
+import { chainSite, retargeted, swapRefusal, swapWait, ticketProgress, ticketStars } from '../sim/tickets.ts';
 import { passProp } from '../content/pass.ts';
 import { ZONES } from '../content/zones.ts';
 
@@ -34,27 +34,28 @@ export interface TicketText {
   tip: string;
 }
 
-/** "140 / 200", or for a chain ticket the longest chain set off since it printed, of what it asks. */
-export function progressText(k: number, got: number): string {
-  const need = fmtInt(TICKETS[k].count);
-  return TICKETS[k].kind === 'chain' ? t('ticket.chainBest', { got: fmtInt(got), need }) : t('ticket.progress', { got: fmtInt(got), need });
+/** "140 / 200", or for a chain ticket (`k`) the longest chain set off since it printed, of the `need` it asks. */
+export function progressText(k: number, got: number, need: number): string {
+  const n = fmtInt(need);
+  return TICKETS[k].kind === 'chain' ? t('ticket.chainBest', { got: fmtInt(got), need: n }) : t('ticket.progress', { got: fmtInt(got), need: n });
 }
 
-/** The text of ticket `rt` on the rail. */
+/** The text of ticket `rt` on the rail: what is printed on it (a ticket printed for something other than its row's asks for that, as a plain order). */
 export function ticketText(sim: Sim, rt: RailTicket): TicketText {
   const def = TICKETS[rt.k];
-  const need = def.count;
+  const need = rt.count;
   const got = Math.max(0, Math.min(need, ticketProgress(sim, rt)));
+  const stars = ticketStars(rt);
   return {
-    table: def.table === 0 ? t('ticket.mgmt') : def.party ? t('ticket.party', { n: def.table, p: def.stars }) : t('ticket.table', { n: def.table }),
-    order: t(ticketOrderKey(rt.k), { n: fmtInt(need) }),
-    where: def.kind === 'colour' && def.zone !== undefined ? t(zoneNameKey(def.zone)) : '',
+    table: def.table === 0 ? t('ticket.mgmt') : def.party && !retargeted(rt) ? t('ticket.party', { n: def.table, p: stars }) : t('ticket.table', { n: def.table }),
+    order: ticketOrderText(rt),
+    where: def.kind === 'colour' ? t(zoneNameKey(rt.zone)) : '',
     note: t(ticketNoteKey(rt.k)),
     got,
     need,
     frac: need > 0 ? got / need : 1,
-    progress: progressText(rt.k, got),
-    stars: def.stars,
+    progress: progressText(rt.k, got, need),
+    stars,
     tip: rt.tip > 0 ? t('ticket.tip', { tip: fmtMoney(rt.tip) }) : t('ticket.noTip'),
   };
 }
@@ -107,9 +108,9 @@ export function ticketTarget(sim: Sim, rt: RailTicket, out: { u: number; v: numb
   const s = sim.s;
   const p = s.p;
   let best = Infinity;
-  if (def.kind === 'colour' && def.zone !== undefined && s.zoneCert[def.zone] === 1) {
+  if (def.kind === 'colour' && s.zoneCert[rt.zone] === 1) {
     const w = sim.world;
-    const z = def.zone;
+    const z = rt.zone;
     const end = w.zoneTileOffset[z] + w.zoneTileCount[z];
     for (let i = w.zoneTileOffset[z]; i < end; i++) {
       const tile = w.tilesByZone[i];
@@ -156,7 +157,7 @@ export function ticketPlace(sim: Sim, rt: RailTicket, out: { u: number; v: numbe
     case 'find':
       return ticketTarget(sim, rt, out);
     case 'chain': {
-      const cell = chainSite(sim, def.count, p.u, p.v);
+      const cell = chainSite(sim, rt.count, p.u, p.v);
       if (cell < 0) return false;
       out.u = ((cell & GU_MASK) + 0.5) * DU;
       out.v = ROW_V[cell >>> GU_SHIFT];

@@ -21,7 +21,7 @@ import { FIND_TAKEN, MARK_NONE, type RefuseReason, type Sim, type SimEvent } fro
 import type { Command } from '../sim/step.ts';
 import { boardingInlet, travelling, zipAnchor } from '../sim/travel.ts';
 import { el, fillRich, keyMark, setText } from './dom.ts';
-import { leftList, type LeftList } from './lastcalldata.ts';
+import { leftList, type LeftList, type LeftRow } from './lastcalldata.ts';
 import { blockBounds, fromMap, mapAngle, mapCircle, mapHeading, mapProj, mapRadius, pixelTiles, toMap, zoomKey } from './mapgeom.ts';
 
 /** Side of the drawn map in its own pixels (the screen scales it to fit). */
@@ -55,9 +55,12 @@ const BADGE_R = 8.5;
 const PASS_REACH = 10;
 /** Base pixels kept clear round the Pass when a zone's number is placed: the Pass sits over its zone's middle. */
 const PASS_CLEAR = 6;
-/** At Last Call: rows in the list of what is left, and leftover tiles marked on the map at most (the nearest). */
+/** At Last Call: rows in the list of what is left (the nearest); every tile left is marked on the map. */
 const LEFT_ROWS = 6;
-const LEFT_MARKS = 512;
+/** A Last Call mark: a ring this big round the tile's middle, an ink line under a butter one (CSS pixels). */
+const MARK_R = 5.25;
+const MARK_INK = 3.5;
+const MARK_BUTTER = 2;
 
 type RGB = readonly [number, number, number];
 const hex = (h: string): RGB => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -167,6 +170,12 @@ function mix(c: ArrayLike<number>, d: RGB, a: number, out: number[]): void {
   out[0] = c[0] + (d[0] - c[0]) * a;
   out[1] = c[1] + (d[1] - c[1]) * a;
   out[2] = c[2] + (d[2] - c[2]) * a;
+}
+
+function sameList(a: readonly number[], b: readonly number[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
 }
 
 /**
@@ -370,6 +379,21 @@ export class MapScreen {
   private readonly leftNote: HTMLElement;
   private leftRows: { btn: HTMLButtonElement; zone: HTMLElement; info: HTMLElement }[] = [];
   private left: LeftList = { rows: [], tiles: 0, left: 0 };
+  /**
+   * Last Call's marks, a ring on every tile left (there can be thousands): drawn into a layer of their
+   * own at the sheet's size when the tiles marked or the view change, and copied onto the sheet every
+   * frame. One ring is drawn once into the stamp and copied onto every tile in view.
+   */
+  private markLayer: HTMLCanvasElement | null = null;
+  private markStamp: HTMLCanvasElement | null = null;
+  private stampDpr = 0;
+  /** The tiles on the layer (ascending), the ones listed now, and the view it was drawn for. */
+  private readonly markTiles: number[] = [];
+  private readonly listTiles: number[] = [];
+  private readonly markView = [0, 0, 0, 0];
+  private marksStale = true;
+  /** For tests: marks on the layer as last drawn. */
+  private marksDrawn = 0;
 
   private isOpen = false;
   private mode: Mode = { m: 'look' };
@@ -567,6 +591,7 @@ export class MapScreen {
     this.isOpen = false;
     this.root.classList.add('hidden');
     this.mode = { m: 'look' };
+    this.dropMarks();
     (document.activeElement as HTMLElement | null)?.blur?.();
   }
 
@@ -1243,7 +1268,7 @@ export class MapScreen {
     this.drawBlocks(ctx, sim, s1);
     this.drawRanges(ctx, sim, s1);
     this.drawZip(ctx, sim, s1);
-    this.drawLeftMarks(ctx, s1);
+    this.drawLeftMarks(ctx);
     const s = sim.s;
     const m = this.mode;
     for (let i = 0; i < this.nPois; i++) {
@@ -1636,8 +1661,18 @@ export class MapScreen {
    */
   private drawLeft(sim: Sim): void {
     const p = sim.s.p;
-    this.left = leftList(sim, p.u, p.v, LEFT_MARKS);
+    this.left = leftList(sim, p.u, p.v);
     const L = this.left;
+    // the marks are drawn again when the tiles left change (the list's order follows the player; the marks do not)
+    const ids = this.listTiles;
+    ids.length = 0;
+    for (const r of L.rows) ids.push(r.tile);
+    ids.sort((a, b) => a - b);
+    if (!sameList(ids, this.markTiles)) {
+      this.markTiles.length = 0;
+      for (const t of ids) this.markTiles.push(t);
+      this.marksStale = true;
+    }
     this.leftBox.classList.toggle('hidden', L.tiles === 0);
     if (L.tiles === 0) return;
     const shown = Math.min(LEFT_ROWS, L.rows.length);
@@ -1670,22 +1705,84 @@ export class MapScreen {
     setText(this.leftNote, L.tiles > shown ? t('map.left.more', { n: fmtInt(L.tiles - shown), total: fmtInt(L.left) }) : t('map.left.all', { total: fmtInt(L.left) }));
   }
 
-  /** Last Call: a ring round every tile with something left (the nearest LEFT_MARKS). */
-  private drawLeftMarks(ctx: CanvasRenderingContext2D, s1: number): void {
+  /**
+   * Last Call: a ring round every tile with something left, the same size at every zoom. Drawn one by one
+   * every frame, a thousand rings cost tens of milliseconds a frame in a software-drawn browser, so they
+   * are drawn into their own layer when the tiles or the view change, and the layer is copied onto the
+   * sheet (the marks stand still: the placemat is paper).
+   */
+  private drawLeftMarks(ctx: CanvasRenderingContext2D): void {
     const rows = this.left.rows;
-    if (rows.length === 0) return;
-    const pulse = 0.5 + 0.5 * Math.sin(this.clock * 3);
-    ctx.lineWidth = 2 * s1;
-    for (const r of rows) {
-      toMap(this.proj, r.u, r.v, this.q);
-      ctx.beginPath();
-      ctx.arc(this.q[0], this.q[1], (4.5 + pulse * 1.5) * s1, 0, Math.PI * 2);
-      ctx.strokeStyle = COL.ink;
-      ctx.lineWidth = 3.5 * s1;
-      ctx.stroke();
-      ctx.strokeStyle = COL.butter;
-      ctx.lineWidth = 2 * s1;
-      ctx.stroke();
+    if (rows.length === 0) {
+      this.dropMarks();
+      return;
+    }
+    const layer = this.markLayer ?? (this.markLayer = document.createElement('canvas'));
+    if (layer.width !== this.W || layer.height !== this.H) {
+      layer.width = this.W;
+      layer.height = this.H;
+      this.marksStale = true;
+    }
+    const v = this.markView;
+    if (v[0] !== this.vx || v[1] !== this.vy || v[2] !== this.zoom || v[3] !== this.dpr) {
+      v[0] = this.vx;
+      v[1] = this.vy;
+      v[2] = this.zoom;
+      v[3] = this.dpr;
+      this.marksStale = true;
+    }
+    if (this.marksStale) this.paintMarks(layer, rows);
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(layer, 0, 0);
+    ctx.restore();
+  }
+
+  /** Draw the marks' layer: the ring stamped on every tile left that is in view, the farthest first, so the nearest lie on top. */
+  private paintMarks(layer: HTMLCanvasElement, rows: readonly LeftRow[]): void {
+    this.marksStale = false;
+    const lc = layer.getContext('2d')!;
+    lc.setTransform(1, 0, 0, 1, 0, 0);
+    lc.clearRect(0, 0, layer.width, layer.height);
+    const d = this.dpr;
+    const half = Math.ceil((MARK_R + MARK_INK / 2 + 1) * d);
+    const stamp = this.markStamp ?? (this.markStamp = document.createElement('canvas'));
+    if (this.stampDpr !== d) {
+      this.stampDpr = d;
+      stamp.width = stamp.height = 2 * half;
+      const sc = stamp.getContext('2d')!;
+      sc.beginPath();
+      sc.arc(half, half, MARK_R * d, 0, Math.PI * 2);
+      sc.strokeStyle = COL.ink;
+      sc.lineWidth = MARK_INK * d;
+      sc.stroke();
+      sc.strokeStyle = COL.butter;
+      sc.lineWidth = MARK_BUTTER * d;
+      sc.stroke();
+    }
+    const k = this.kz();
+    const ox = this.tx() - half;
+    const oy = this.ty() - half;
+    let n = 0;
+    for (let i = rows.length - 1; i >= 0; i--) {
+      toMap(this.proj, rows[i].u, rows[i].v, this.q);
+      const x = Math.round(ox + this.q[0] * k);
+      const y = Math.round(oy + this.q[1] * k);
+      if (x >= layer.width || y >= layer.height || x <= -2 * half || y <= -2 * half) continue;
+      lc.drawImage(stamp, x, y);
+      n++;
+    }
+    this.marksDrawn = n;
+  }
+
+  /** Nothing to mark, or the map put away: give the layer's pixels back (it is drawn again when needed). */
+  private dropMarks(): void {
+    this.marksDrawn = 0;
+    this.marksStale = true;
+    this.markTiles.length = 0;
+    if (this.markLayer && this.markLayer.width > 1) {
+      this.markLayer.width = 1;
+      this.markLayer.height = 1;
     }
   }
 
@@ -1729,14 +1826,14 @@ export class MapScreen {
   // --- for the test hooks ------------------------------------------------------------------
 
   /** What the map is doing and what a press would do (test builds read this). */
-  peek(): { mode: string; cursor: [number, number]; hover: string | null; act: string; base: number; zoom: number } {
+  peek(): { mode: string; cursor: [number, number]; hover: string | null; act: string; base: number; zoom: number; marks: number } {
     const sim = this.host.sim();
     this.collect(sim);
     this.hover = this.nearest();
     const h = this.hover;
     const it = this.intent(sim, false);
     const ok = it.a === 'put' ? it.why === null : it.a === 'assign' || it.a === 'waypoint' ? it.ok : true;
-    return { mode: this.mode.m, cursor: [this.cx, this.cy], hover: h ? `${h.kind}:${h.index}` : null, act: `${it.a}:${ok ? 'ok' : 'no'}`, base: MAP_BASE, zoom: this.zoom };
+    return { mode: this.mode.m, cursor: [this.cx, this.cy], hover: h ? `${h.kind}:${h.index}` : null, act: `${it.a}:${ok ? 'ok' : 'no'}`, base: MAP_BASE, zoom: this.zoom, marks: this.marksDrawn };
   }
 
   /** Put the cursor on map pixel (x, y), as a stick would. */

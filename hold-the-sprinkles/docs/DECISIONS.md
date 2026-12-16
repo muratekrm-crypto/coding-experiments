@@ -1308,7 +1308,7 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Ceremonies:* the game decides each milestone's ceremony once (`Ceremonies` in
     src/ui/milestonedata.ts), so the picture and the sound agree. The full one: a check under the
     counter for 4.5 s (MILESTONE, its stars, the milestone and a flavour line), every counter wheel
-    turning once, right to left 35 ms apart, settling with the counter's own small overshoot, a short
+    turning once (since D206, a flip within half a digit), right to left 35 ms apart, settling with the counter's own small overshoot, a short
     fanfare and an 80 ms hit-pause. A milestone less than 60 s of play after the last one, whatever
     that one got, gets the flourish only: the wheels turn and a ratchet sounds. Two in one tick get one
     of each. Play time, so a pause does not count; a shift's first milestone always gets the full one.
@@ -2418,7 +2418,7 @@ Numbered, newest last. One or two sentences of reasoning each.
 - **D169. Last Call on screen (M5, task M5c).**
   - *Beacons* (`src/render/beacons.ts`). From Last Call until only the protected sprinkle is left, every
     unfinished tile with anything left gets a soft column of light standing up from its middle: at most
-    512 of them, the nearest, looked at again every quarter second. Each column is drawn additively and
+    512 of them, the nearest (every one of them since D204), looked at again every quarter second. Each column is drawn additively and
     never into depth, so the donut's body hides those beyond it. Its foot is 0.2 m wide, and past 36 m
     it widens so that it stays a few pixels across. Between 10 m and 4 m from the camera it fades out,
     because there the patch itself is in plain view. With reduced flashing it does not pulse.
@@ -2459,7 +2459,7 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *The call home.* When the protected sprinkle becomes the only one left, a banner reads "One left /
     Everything else has stopped". Interact offers the free ride home anywhere but the Pass. If the player
     is more than 3 m from the last one, a waypoint is set on it, for those who would rather walk; the
-    waypoint is cleared by the pluck. Under the reticle the prompt reads "Pluck the last one".
+    waypoint is cleared by the pluck. Under the reticle the prompt reads "Pluck the last one" (superseded by D205).
   - *Everything else stops, on screen too.* The flies leave: the swarm thins to nothing over 2.5 s. The
     rail promises no rush. The Supply Locker's reminder is off. From then until the bell, Interact
     offers no free inlet, post, colony or flag to put down, because nothing is left for them to work on.
@@ -3179,3 +3179,209 @@ Numbered, newest last. One or two sentences of reasoning each.
     (`SaveError` 'stars': its stars no longer match the table), and one holding the colour chain or the
     third hand may see that perk refused (both prices rose). There are no players yet; M7-9 owns
     migrations across content changes.
+- **D200. A Second Helping is measured against the reference's own spread, and has no first sights (M5, job
+  M5-11; review A, finding 5; amends D183).**
+  - *Why.* Review A measured seed 11's Second Helping as 0.6% faster than its first shift (4:11:09 against
+    4:12:34). The reference buys a random affordable item one time in five, and that coin alone moves its
+    bell by 4 to 9 minutes on one donut: over six draws seed 11's first shift rings at 4:12:34 to 4:21:44
+    (standard deviation 1.5%), seed 44's at 4:13:31 to 4:18:27 (0.9%). The matrix had paired seed 11's
+    fastest first shift with its slowest Second Helping of four, where the means of four were 3.9% apart.
+    One run against one was a lottery.
+  - *Where the lead comes from, and where it stops.* In the first 15 minutes a Second Helping is behind:
+    the kept wideChute empties the pouch into the Pass's chute from where the model works, so it makes no
+    pour trip, never reaches the catalog, and buys nothing until 6.7 minutes. By 10% removed (about 2:10)
+    it is 4 to 10 minutes ahead, from the perks on hand work. After that the lead holds but does not grow:
+    the late game is the Glazier, crew, fan and swarm, paced by prices against income, and the perks
+    barely act on it. All 23 non-trap perks held from minute one ring at 4:04:46 and 4:03:26 on seeds 11
+    and 44, about 5% under the first shift's mean: that is the perks' ceiling today.
+  - *The measure* (`tools/balance/helping.ts`). Each shift is played four times on the same donut, with
+    draws 1 to 3 of the coin (`coinSeed`); draw 0 is the matrix's own run, so no first shift moves. A
+    Second Helping is clearly faster when every one of its draws rings before every first-shift draw,
+    which would happen by chance once in 70 if the two were equally fast; the change of the means is
+    reported beside it. A 5% bar on the means would sit at the perks' ceiling and pass or fail by chance
+    on three seeds. This gate is stronger than the one it replaces (one draw faster than one draw). The
+    No Crew band is unchanged. The matrix plays 24 more runs (about 2.5 minutes on four cores).
+  - *No first sights on a second shift.* The brief's model pauses 15 s "at the first sight of a new tool,
+    crew type or system". A Second Helping follows a finished shift, so its player brings what that shift
+    saw (21 things on the house shift; `RunResult.seen`, `HelpingFrom.seen`). This corrects the model; it
+    cannot touch a first shift.
+  - *Measured* (seeds 11, 22, 33, 44; means of four draws): first shifts 4:17:36, 4:21:22, 4:16:28,
+    4:15:13, unchanged; Second Helpings 4:04:47, 4:05:11, 4:03:37, 4:04:12, which is 5.0%, 6.2%, 5.0% and
+    4.3% faster (before: 3.9%, 6.2%, 3.1%, 3.2%). Fastest first shift less slowest Second Helping: 6.4,
+    12.2, 5.9 and 6.0 minutes. No Crew Second Helpings 6:28 to 7:36, inside twice the first shift (8:25 to
+    8:44). These were measured on the code before D199 and D202; the matrix at the M5 exit measures them
+    again.
+  - *Left to LG-4.* Perks that act on the Glazier, crew, fan or swarm, if a Second Helping is to be 5% or
+    more faster on every seed. swarmSplit is a trap (half the swarm parked earns about 55% of what it earns
+    following the player): only Second Helpings take it, at about 3:05, and it costs about 2.5 minutes.
+    The model's shopping when its pouch pours itself in reach of the Pass (the general fix moves first
+    shifts: one extra visit at 7.5 minutes moved seed 11's bell by 5 minutes). In a Second Helping 70 to
+    80 stars are left with nothing to buy.
+- **D201. A demo build for a hosted preview page (`npm run build:demo`, 2026-12-16; D194).** The working
+  agreement shows the user a demo after every big update, and the easiest demo to judge is the game
+  itself, played in the browser from a private page on claude.ai. Such a page loads its own files, and
+  scripts, stylesheets and fonts only from a few public CDNs.
+  - `vite build --mode demo` writes `dist-demo/`. It is the production game (no test hooks), except
+    that three.js (the core module and `BufferGeometryUtils`) and the three font families load from the
+    jsDelivr CDN at the exact versions pinned in `package.json`. An import map in `index.html` resolves
+    the `three` specifiers, and `src/ui/fonts.css`'s `url()`s are rewritten at build time. The upload is
+    then only the game's own code: `index.html`, one script and one stylesheet (about 0.8 MB).
+  - The build refuses a package that is not pinned to an exact version, so the CDN copy is the one the
+    tests ran against.
+  - The page also carries a `claude:search` description, which the hosting page asks for.
+  - The game itself still makes no network requests: `npm run build` and `npm run build:test` are
+    unchanged, and the brief's rule on network requests applies to them. The demo build is for previews
+    only and is not shipped.
+  - Checked: `npm run build:demo`, then the page served locally and opened in Chromium: the title screen
+    with the right fonts, no errors, no `window.__hts`.
+- **D202. Every ticket stays earnable: a ticket whose own target is gone for good is dealt for something of
+  its kind (M5, job M5-7b; review B, finding 2).**
+  - *Problem.* A swapped ticket went to the bottom of the deck and was dealt again only while its own
+    target was in a certified zone. Once that zone was finished it was never dealt again: the steady
+    model swapped 7 colour tickets between 0.32 and 2.47 h and ended with 33 of 40, so "Every ticket on
+    the spike" could not be earned. The brief says a swapped ticket "returns to the deck" and that one
+    whose target has run out "is replaced at no cost": a swap must never take a ticket out of reach.
+  - *Rule* (at deal time, deterministic, nothing random stored). A ticket asks for its row's target while
+    that is in a certified zone, and waits in the deck while it could still appear (a zone not yet
+    certified has it). Once its target is gone for good it is printed for something of the same kind:
+    - a colour order: the oldest certified zone that has at least the row's count of one colour, its
+      commonest colour (the first in table order on a tie), the same count; while only a zone not yet
+      certified has that much, it waits; otherwise half the most of one colour left in a certified zone;
+    - the counting kinds: the smaller of the row's count and half of what is left in certified zones;
+    - a chain order: half the biggest chain that can be set off now.
+    Half is max(1, floor(n/2)). The four tutorial tickets are never re-aimed. A re-aimed ticket pays
+    `PLAIN_STARS` (1 star) and the usual tip. A ticket that runs out on the rail goes back to the deck
+    while anything of its kind is left anywhere, and is gone only when nothing of its kind is left, so it
+    can never be why the deck cannot be finished. The same test (`canComeBack`) says when the deck is
+    done (D203).
+  - *Why these choices.* Re-aiming keeps the ticket a job to do rather than a free tick. The oldest zone
+    and its commonest colour give the most room and stay the same from one deal to the next. Keeping the
+    count keeps the job the size the deck meant; halving where less is left keeps it possible and bounds
+    repeated run-outs near the end. Waiting while a zone not yet certified has enough avoids a tiny order
+    just before a certificate brings plenty.
+  - *Why one star.* A party ticket carries 9 stars because it rewards going to the newest zone (D162). A
+    swapped party ticket re-aimed to an old zone has lost that reason; keeping its 9 stars would give the
+    reference every party star (about 63 more, near 99% of a complete run's) and make a swap a free way
+    round D162. A swapped party ticket that comes back while its zone still has the colour pays its 9.
+  - *Saves.* Schema 9: each rail ticket holds the count, zone and colour printed on it, and `ticketPaid`
+    the stars each ticket done paid. Schema 8 saves migrate (rail fields from the row; paid = the row's
+    stars for each ticket done), and loading checks every new field.
+  - *Shown.* The rail, the tickets screen and the Pass's check print what the ticket asks for; a re-aimed
+    colour order names its zone and colour ("{n} {topping} ({colour})"). The handbook and the "back in the
+    deck" line say the ticket comes back asking for what there is. The zones, finds and tickets plaques
+    say "Not yet: 33 of 40".
+  - *Measured* (steady model, base before D199): 40 of 40 on the house seed and seeds 11, 22, 33 and 44
+    (the house seed had 33); 7 party tickets on the house seed re-aimed to zone 9 at one star; no model
+    swaps one ticket more than twice. House bell 4:19:33 (4:19:30 before). Seed 22's stars rise to 178 of
+    226 (79%), above the stars band, which it already missed (76%): LG-4's, with the stars.
+  - *Rejected.* Retiring a gone ticket or counting it done (the plaque would be free, not earned); keeping
+    the row's stars on a re-aimed party ticket (breaks D162); aiming at the zone nearest the player
+    (depends on position) or with the most left (usually the newest zone, which brings back D162's reward).
+  - *Left.* A find ticket with no finds left anywhere, or a buy ticket with nothing left to buy, still
+    goes. Near the very end, under fast crew, a re-aimed counting ticket can run out and be reprinted a
+    few times, each with the "back in the deck" line; halving bounds it.
+- **D203. A lunch rush only when a ticket can follow it (M5, job M5-7e; review B, finding 5).** The rush
+  promises that the next ticket pays double, so a rush that no ticket can follow breaks the brief's
+  "positive only". It used to come with the deck unable to deal anything and stay on the rail: on the
+  house seed it came at 4:04:17 with the rail empty and seven colour tickets the deck could never deal,
+  and waited 15.2 minutes until the last sprinkle (seeds 11, 22, 33, 44: 3.8, 20.5, 18.8 and 20.1 minutes).
+  - It comes only when a ticket is to come (`ticketToCome`): one the deck can deal now, or one whose
+    progress point is still ahead. That is the swap's own test, so the player can always cash the rush by
+    filling or swapping a ticket. With none, it looks again a minute later, as any moment that cannot
+    happen does (D134), with no draw from the random stream.
+  - A rush already waiting goes, quietly (nothing paid, served or printed), only when nothing can follow
+    it any more: when the deck is done (`deckDone`, looked at once a second), or on the first tick the
+    last sprinkle is the only one left. The deck is done when no ticket is to come and none in it can
+    ever be dealt, by the test that decides whether a ticket that ran out goes back or is gone (D202's
+    `canComeBack`). With D202 that is an empty deck, or one holding only tickets of which nothing at all
+    is left (a chain order with no candy left on the donut, a find order with no finds left). It is never
+    taken back while a ticket waits for a purchase, a certificate, a longer fuse or the whole fork.
+  - The two tests lean opposite ways on purpose: the rush comes only for a ticket the player can reach
+    now, and goes only when no ticket could ever come. Both are built from the deck's own functions, so
+    they follow any change to dealing. Saved state keeps its shape; a loaded save whose rush nothing can
+    follow loses it on the next look. moments.ts and tickets.ts import each other's functions (only a
+    running tick calls them; nothing crosses while the modules load).
+  - Measured (steady model, base before D199 and D202): the dead rushes are gone on all five seeds; rushes
+    actually served are unchanged; the bell moves by -46 s to +15 s.
+  - Rejected: clearing when nothing can be dealt now (it would take a rush back while a ticket waits for a
+    certificate or a tool); firing whenever the deck could ever deal (it would promise a ticket that needs a
+    purchase first, while the swap is refused); hiding the tag only on screen (the tickets screen and the
+    rules would still hold the promise).
+- **D204. At Last Call every unfinished tile has its beacon and its map mark, however many there are (M5,
+  job M5-7c; review B, finding 3; replaces D169's limit of 512).**
+  - *Why.* D169 limited the beacons and the map's marks to the nearest 512. The casual model reaches Last
+    Call with 1,244 unfinished tiles, all whole and clustered in zones 9 and 10, because it takes the 2%
+    early-Last-Call perk; the steady model reaches it with 368. The tables give no tighter limit than every
+    tile: Last Call can begin with 157,079 sprinkles left (628,318 with the perk), and every unfinished
+    tile holds at least one.
+  - *Beacons.* The capacity is `TILES`. An instance is only its tile number (4 bytes); the vertex shader
+    works out the column from the tile's middle on the same torus the glaze uses. All 65,536 tiles cost
+    256 KB, a rescan (every 0.25 s) is a plain scan with no sort and no trigonometry and uploads only what
+    changed, and it stays one draw call. Reduced flashing still stops the pulse.
+  - *Map.* Every unfinished tile gets a ring. Drawing every ring every frame costs 6 ms at 512, 27 ms at
+    1,244 and 138 ms at 5,000 in the software-drawn browser, so the rings go into a cached layer the size
+    of the sheet, repainted only when the tiles left or the view change, and copied each frame (0.2 to 0.4
+    ms). The rings no longer pulse (a pulse would force a repaint every frame; the placemat is paper). The
+    list is unchanged: the six nearest, then a line counting the rest.
+  - *Measured.* A Last Call with about 1,820 tiles left at the High preset: 30 to 32 draw calls, about 224k
+    triangles, 10,832 instances (inside the budgets); beacons drawn = marks drawn = tiles left.
+  - *Rejected.* A bigger fixed limit (still a number the tables do not give); positions computed on the CPU
+    for every tile (1.8 MB, trigonometry and a sort each rescan); every ring every frame.
+  - *Left.* From inside a dense field the beacons read as a bright wall, as they did with 512; whether a
+    row still reads as a row of columns (D169) is for the art pass (M6). At whole-placemat zoom the marks
+    of neighbouring tiles merge into one patch; zooming in separates them.
+- **D205. Only the tweezers take the last sprinkle, and the game says so (M5, job M5-7d; review B, finding
+  4; supersedes D171's "Under the reticle the prompt reads 'Pluck the last one'").**
+  - *The event.* From the moment the protected sprinkle is the only one left until it is plucked, another
+    tool used on it sends `blocked` with the reason `last` (declared before, never sent): the brush when
+    its disc covers it on a stroke that takes nothing, the scraper when its blade covers it, the vac when
+    its cone covers it, the Glazier when its deck is driven over it (parked over it, nothing), and a gust
+    whenever one is asked for, since the fan is stopped everywhere at the end. Each check measures the last
+    sprinkle the way that tool's own gathering measures every sprinkle, and runs only while it is the only
+    one left.
+  - *Once per use.* A latch kept for the screen only (`sim.lastSaid`, beside `blockCd`, neither saved nor
+    hashed) is set when it is said and let go when the use ends: the button coming up for a hand tool, the
+    deck leaving the last one for the Glazier, or any change of tool. A gust says it once per press. It is
+    never said for the tweezers, before the end, or after the pluck.
+  - *On screen.* The hint "Only the tweezers can take the last one." with the usual dull sound. A prompt
+    while it is the only one left and the player is near it (the tweezers' reach, 2.5 m) or has the
+    reticle on it (the aim meets the glaze within 0.5 m of it, no further than 6 m): "[Use] Pluck the last
+    one" with the tweezers in hand, "[1] Switch to the tweezers for the last one" otherwise (on a pad, the
+    step-back key). The prompt comes before Interact's targets: the Time Clock and the ride home both used
+    to hide it. The call-home banner names the tweezers, in two lines.
+  - *Rejected.* Saying it only on a fresh press (the scraper, vac and Glazier take while held or driven);
+    `blockCd` alone (a held brush or vac would repeat it every 0.6 s); "near" as the spotlight's 9 m (it
+    would hide every prompt at the Pass) or the waypoint's 3 m (it would offer a pluck that does nothing).
+  - *Left.* A pad has no button for the tweezers; M6's gamepad pass may give them one.
+- **D206. The counter is an honest odometer; a milestone flips its wheels within half a digit (M5, job
+  M5-7f; review B, finding 7; replaces D139's "every counter wheel turning once").**
+  - *What review B found.* The milestone flourish turned every wheel a whole turn, each on its own spring.
+    Read every 25 ms, the counter showed 39,157,933 and 95,725,722 on its way back to 31,414,722. The
+    ordinary roll had the same fault on a small scale: 31,415,926 to 31,415,919 showed 31,415,927 on the
+    way, and 100 to 87 showed 199. The number only goes down (pillar 1), on screen too.
+  - *The rule.* At every frame, the number read from the wheels (each at its nearest digit) is never above
+    the one read just before and never below the true count. The overshoot and the flip stay within 0.49
+    of a digit, so no wheel ever shows another digit.
+  - *One driving value* (`src/ui/counterdata.ts`, no DOM; `counter.ts` only draws). As in a tally counter,
+    a wheel turns only while every wheel to its right turns over, and with them. The value follows the
+    count on a spring on ln(1 + distance), so one sprinkle and a million take about the same time:
+    critically damped (18 rad/s) further than 1.7 sprinkles out, slightly under-damped (12.65 rad/s, 0.6)
+    near the count, which gives the overshoot. Steps are at most 1 ms, so the frame rate does not change
+    the path. A clamp keeps the reading moving only toward the count; it never engaged in 2,000 random
+    trials (3.7 million frames).
+  - *The flip.* Each wheel gets a damped kick of -0.82·e^(-6.5t)·sin(14.7t) digits: 0.45 of a digit toward
+    the next digit down at 79 ms, then 0.11 past its own at 292 ms. It starts with the last wheel and moves
+    left 35 ms a wheel, and lasts 1.17 s (the old turn, 1.16 s). The kick is scaled by the room the roll
+    leaves, so a roll and a flip together stay under half a digit.
+  - *Measured.* In the browser, read every 25 ms through a milestone: the most shown was 31,415,503
+    (31,415,926 just before, 31,414,922 after); never a rise, never below the count. One sprinkle: the
+    digit changes at 0.09 s, settles within 0.05 of a digit at 0.38 s. Drops of a million or more take
+    about 0.6 s to come within 0.05 and overshoot up to 0.26 of a digit.
+  - *Kept.* Reduced motion as D139 has it (the counter stands on each new count; at a milestone the wheels
+    glow and stay still); the ratchet sound, the fanfare, the hidden plain number (D25), the test hooks'
+    `counterText`. Leading zeros now dim by the number shown, not the count.
+  - *Rejected.* A spring per wheel (cannot be honest across a carry); any turn of a whole digit or more
+    (must show other numbers on the way); a linear spring on the value (under-damped, it overshoots in
+    proportion to the drop; critically damped, it has no overshoot at all).
+  - *Fixed in passing.* `tests/e2e/perks.spec.ts` still expected swapAnytime at 3 stars; it has cost 4
+    since M5a, so the spec earns a fourth star from a fourth milestone.

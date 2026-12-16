@@ -64,6 +64,13 @@ describe('string table', () => {
     expect(unused).toEqual([]);
   });
 
+  it('names the tweezers wherever it says how the last sprinkle goes: the banner, the prompt and the hint', () => {
+    for (const key of ['lastOne.line', 'hud.pluckLastSwitch', 'hud.tweezersOnly']) {
+      expect(en[key].toLowerCase(), key).toContain('tweezers');
+      expect(tr[key].toLocaleLowerCase('tr'), key).toContain('cımbız');
+    }
+  });
+
   it('keeps catalog text inside its limits: names 22 characters, descriptions two short lines, flavour one line', () => {
     for (const item of CATALOG) {
       if (item.planned) continue;

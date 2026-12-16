@@ -56,6 +56,6 @@ export const MOMENTS: readonly MomentDef[] = [
     every: [15, 25],
     from: 20_000,
     params: { tipMult: 2 },
-    note: 'The lunch rush: the next order ticket to print pays a double tip. Shown on the rail until that ticket prints.',
+    note: 'The lunch rush: the next order ticket to print pays a double tip. Shown on the rail until that ticket prints. It comes only when a ticket is to come, and goes if none can follow any more.',
   },
 ];

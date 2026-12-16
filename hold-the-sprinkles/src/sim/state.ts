@@ -28,9 +28,12 @@ export const DT = 1 / TICK_HZ;
  * sprinkle and the ending. 6: the progress record and the receipt's figures.
  * 7: achievements, the Staff Party Fund, and the stars a Second Helping keeps.
  * 8: the Staff Party Fund as a sink, with its own total, paid from the
- * buy-out on. serialize.ts migrates older shapes.
+ * buy-out on. 9: what each ticket on the rail asks for (its count, and a
+ * colour ticket's zone and colour), since a ticket whose own target is gone
+ * for good is printed for something else of its kind, and the stars each
+ * ticket done paid. serialize.ts migrates older shapes.
  */
-export const STATE_SCHEMA = 8;
+export const STATE_SCHEMA = 9;
 
 // Buttons in InputFrame.buttons
 export const BTN_USE = 1;
@@ -333,8 +336,10 @@ export interface GameState {
   rail: RailTicket[];
   /** Tickets still to be dealt (TICKETS indices), in dealing order: one whose target ran out goes back in next in line, a swapped one at the bottom (D162). */
   deck: number[];
-  /** Per ticket (TICKETS order): TICKET_OPEN (in the deck or on the rail), TICKET_DONE, or TICKET_GONE (taken off the rail: its target can never come back). */
+  /** Per ticket (TICKETS order): TICKET_OPEN (in the deck or on the rail), TICKET_DONE, or TICKET_GONE (taken off the rail: nothing of its kind can ever be asked for again). */
   ticketState: Uint8Array;
+  /** Per ticket (TICKETS order): the stars it paid when it was spiked (0 until then). */
+  ticketPaid: Uint8Array;
   /** The tick of the last swap (-1: none yet). */
   swapAt: number;
   /** Sprinkles plucked with the tweezers (the plucks themselves, not what their chains and sweeps take). */
@@ -432,6 +437,10 @@ export const ACH_KEPT = -1;
  * ticket keeps the largest chain set off since it printed, in `got`; its
  * `base` is the number the next fuse lit would get when it printed (chainSeq),
  * and only chains numbered from there count (a colour ticket's is 0).
+ *
+ * What it asks for is printed on it: its row's count, zone and colour, or,
+ * when that was gone for good as it was dealt, something else of its kind that
+ * there was (tickets.ts, DXXX).
  */
 export interface RailTicket {
   /** The ticket (TICKETS index). */
@@ -442,6 +451,11 @@ export interface RailTicket {
   tip: number;
   base: number;
   got: number;
+  /** How many it asks for (a chain ticket: the pieces of one chain). */
+  count: number;
+  /** A colour ticket's zone (1..10) and colour (an index into that zone's topping's variants); 0 and 0 for the other kinds. */
+  zone: number;
+  variant: number;
 }
 
 // A ticket's state.
@@ -495,6 +509,11 @@ export interface AimState {
 export type SimEvent =
   | { t: 'pluck'; cell: number; slot: number; u: number; v: number; zone: number; variant: number; index: number; toPouch: boolean }
   | { t: 'pouchFull' }
+  /**
+   * A use came to nothing, and why: the pouch or the hopper full, an uncertified zone, a gust refused
+   * (cooling down, no frosting ahead), or ('last') another tool on the last sprinkle, which only the
+   * tweezers take (sent once per use).
+   */
   | { t: 'blocked'; why: 'full' | 'cert' | 'last' | 'hopper' | 'edge' | 'cooldown' }
   | { t: 'pourStart'; inlet: number }
   | { t: 'pourEnd'; inlet: number; n: number; mc: number }
@@ -663,6 +682,11 @@ export interface DirtyTiles {
 export interface Sim {
   /** Seconds until another 'blocked' event may be emitted (presentation only). */
   blockCd: number;
+  /**
+   * The 'last' blocked event has been sent during the use under way (presentation only): it is said
+   * once per use, and the latch is let go when the use ends (tools.ts).
+   */
+  lastSaid: boolean;
   world: World;
   s: GameState;
   /** Derived stats: defaults changed by owned catalog levels and perks. */
@@ -802,6 +826,7 @@ export function createSim(opts: NewGameOptions = {}): Sim {
 export function attachSim(world: World, s: GameState): Sim {
   const sim: Sim = {
     blockCd: 0,
+    lastSaid: false,
     world,
     s,
     d: freshDerived(),
@@ -923,6 +948,7 @@ export function newGameState(world: World, mode: number): GameState {
     rail: [],
     deck: TICKETS.map((_, k) => k),
     ticketState: new Uint8Array(TICKETS.length),
+    ticketPaid: new Uint8Array(TICKETS.length),
     swapAt: -1,
     plucked: 0,
     poured: 0,

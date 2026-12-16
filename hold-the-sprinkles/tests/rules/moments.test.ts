@@ -12,9 +12,23 @@ import { PASS_PROPS, PLAYER_RADIUS, SPAWN } from '../../src/content/pass.ts';
 import { perkIndex } from '../../src/content/perks.ts';
 import { TICKETS } from '../../src/content/tickets.ts';
 import { TRAVEL } from '../../src/content/travel.ts';
+import { ZONES } from '../../src/content/zones.ts';
 import { tilesInRange } from '../../src/sim/crew.ts';
 import { TAU, dcos, dsin, wrapPi, wrapTau } from '../../src/sim/dmath.ts';
-import { GU_SHIFT, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, V_MAX, ringAt, surfDist, tileAt, tileCenterU, tileCenterV, tileOfCell } from '../../src/sim/geom.ts';
+import {
+  GU_SHIFT,
+  R_MAJOR,
+  R_TUBE,
+  TILES,
+  TOTAL_SPRINKLES,
+  V_MAX,
+  ringAt,
+  surfDist,
+  tileAt,
+  tileCenterU,
+  tileCenterV,
+  tileOfCell,
+} from '../../src/sim/geom.ts';
 import { sweepTile, tileOriginCell } from '../../src/sim/removal.ts';
 import {
   DRIP_FALL_TICKS,
@@ -32,19 +46,24 @@ import {
   TICKET_DONE,
   applyCommand,
   attachSim,
+  candySlot,
+  deckDone,
   encodeRegion,
   groupOf,
   hashState,
+  isCandyCell,
   isCrewSource,
   isPlayerSource,
   makeHeader,
   momentLeftMax,
+  pieceInPlace,
   propAt,
   recentIncome,
   refreshDerived,
   removeBits,
   restoreState,
   ticketProgress,
+  ticketToCome,
   travelling,
   type SaveHeader,
   type Sim,
@@ -136,6 +155,7 @@ function pastTutorial(sim: Sim): void {
   for (let k = 0; k < TICKETS.length; k++) {
     if (!TICKETS[k].tutorial) continue;
     s.ticketState[k] = TICKET_DONE;
+    s.ticketPaid[k] = TICKETS[k].stars;
     s.starsBy[2] += TICKETS[k].stars;
   }
   s.deck = s.deck.filter((k) => !TICKETS[k].tutorial);
@@ -687,6 +707,157 @@ describe('small moments: the lunch rush', () => {
     expect(eventsOf(sim, 'ticketPrinted').map((e) => e.tip)).toEqual([0]);
     expect(eventsOf(sim, 'rushServed')).toHaveLength(0);
     expect(sim.s.rush).toBe(1);
+  });
+
+  const T = (id: string): number => {
+    const k = TICKETS.findIndex((t) => t.id === id);
+    expect(k, id).toBeGreaterThanOrEqual(0);
+    return k;
+  };
+  const railIds = (sim: Sim): string[] => sim.s.rail.map((t) => TICKETS[t.k].id);
+  const deckIds = (sim: Sim): string[] => sim.s.deck.map((k) => TICKETS[k].id);
+
+  /**
+   * Past the tutorial, the deck cut down to these tickets in its order (the rest
+   * as if dealt and done), and the next check run: the first of them that can be
+   * dealt is on the rail, in its one slot (two only from 200,000 removed).
+   */
+  function dealOnly(sim: Sim, ...ids: string[]): void {
+    pastTutorial(sim);
+    const keep = new Set(ids.map(T));
+    for (const k of sim.s.deck) if (!keep.has(k)) sim.s.ticketState[k] = TICKET_DONE;
+    sim.s.deck = sim.s.deck.filter((k) => keep.has(k));
+    toCheck(sim);
+    run(sim, 1);
+  }
+
+  it('does not come with nothing left to deal: the deck empty, it looks again each minute and never comes', () => {
+    const sim = readyGame();
+    // hand50 on the rail and nothing left in the deck: no ticket could follow a rush
+    dealOnly(sim, 'hand50');
+    expect(railIds(sim)).toEqual(['hand50']);
+    expect(deckIds(sim)).toEqual([]);
+    expect([ticketToCome(sim), deckDone(sim)]).toEqual([false, true]);
+    due(sim, MOMENT_RUSH);
+    run(sim, 1);
+    expect(eventsOf(sim, 'lunchRush')).toHaveLength(0);
+    expect([sim.s.rush, sim.s.momentLeft[MOMENT_RUSH]]).toEqual([0, MIN]);
+    // half an hour on it has looked again every minute (drawing no spacing) and not come; no ticket has printed
+    for (let i = 0; i < 30; i++) {
+      sim.ev.length = 0;
+      run(sim, MIN);
+      expect(sim.s.momentLeft[MOMENT_RUSH]).toBe(MIN);
+      expect(eventsOf(sim, 'lunchRush')).toHaveLength(0);
+      expect(eventsOf(sim, 'ticketPrinted')).toHaveLength(0);
+    }
+    expect([sim.s.rush, sim.s.momentN[MOMENT_RUSH]]).toEqual([0, 0]);
+    expect(railIds(sim)).toEqual(['hand50']);
+    expect(deckDone(sim)).toBe(true);
+  });
+
+  it('comes only when a ticket is to come: not while the one ticket left waits for its zone’s certificate; then the ticket that follows pays double', () => {
+    const sim = readyGame();
+    // hand50 on the rail, and left in the deck only dark2k, for zone 2, not certified: nothing can be dealt now and
+    // no point is still ahead, though dark2k could be dealt later (the deck is not done)
+    dealOnly(sim, 'hand50', 'dark2k');
+    expect(railIds(sim)).toEqual(['hand50']);
+    expect([ticketToCome(sim), deckDone(sim)]).toEqual([false, false]);
+    due(sim, MOMENT_RUSH);
+    run(sim, 1);
+    expect(eventsOf(sim, 'lunchRush')).toHaveLength(0);
+    expect([sim.s.rush, sim.s.momentLeft[MOMENT_RUSH]]).toEqual([0, MIN]);
+    run(sim, 2 * MIN);
+    expect(eventsOf(sim, 'lunchRush')).toHaveLength(0);
+    expect([sim.s.rush, sim.s.momentLeft[MOMENT_RUSH]]).toEqual([0, MIN]);
+    // zone 2 certified: dark2k can be dealt (once the slot is free), and the rush comes when it next looks
+    own(sim, { [CERT_ITEM]: 1 });
+    expect(ticketToCome(sim)).toBe(true);
+    sim.ev.length = 0;
+    run(sim, MIN);
+    expect(eventsOf(sim, 'lunchRush')).toHaveLength(1);
+    expect(sim.s.rush).toBe(1);
+    expectSpacing(sim.s.momentLeft[MOMENT_RUSH], MOMENT_RUSH);
+    // a swap makes room, and the ticket that follows the rush pays double
+    const inc = recentIncome(sim, 600) * sim.d.tipMult;
+    sim.ev.length = 0;
+    expect(applyCommand(sim, { t: 'swapTicket', slot: 0 })).toBe(true);
+    const [printed] = eventsOf(sim, 'ticketPrinted');
+    expect(printed.ticket).toBe(T('dark2k'));
+    expect(printed.tip).toBeGreaterThan(0);
+    expect(printed.tip).toBe(Math.floor(TICKETS[printed.ticket].tipSecs * inc * 2));
+    expect(eventsOf(sim, 'rushServed')).toEqual([{ t: 'rushServed', ticket: printed.ticket, slot: 0 }]);
+    expect([sim.s.rush, sim.s.momentN[MOMENT_RUSH]]).toEqual([0, 1]);
+  });
+
+  it('a rush waiting goes once the deck is done, quietly, and not before: never while a ticket could still use it', () => {
+    const sim = newSim();
+    own(sim, { [CERT_ITEM]: CATALOG[catalogIndex(CERT_ITEM)].zones!.length });
+    // past chain30's point, zone after zone (the far tiles first), as a crew's Clean Sweeps would
+    const w = sim.world;
+    const at = TICKETS[T('chain30')].at;
+    for (let z = 1; z <= ZONES.length && removed(sim) < at; z++) {
+      for (let k = w.zoneTileCount[z] - 1; k >= 0 && removed(sim) < at; k--) sweepTile(sim, w.tilesByZone[w.zoneTileOffset[z] + k], SRC_ANTS);
+    }
+    run(sim, 600);
+    // hand50 and tiles4 fill the rail's two places, and chain30, which could be dealt now, waits in the deck behind
+    // them: the rush comes, and waits
+    pastTutorial(sim);
+    const keep = ['hand50', 'tiles4', 'chain30'].map(T);
+    for (const k of sim.s.deck) if (!keep.includes(k)) sim.s.ticketState[k] = TICKET_DONE;
+    sim.s.deck = keep;
+    toCheck(sim);
+    run(sim, 1);
+    expect(railIds(sim)).toEqual(['hand50', 'tiles4']);
+    expect(deckIds(sim)).toEqual(['chain30']);
+    expect([ticketToCome(sim), deckDone(sim)]).toEqual([true, false]);
+    due(sim, MOMENT_RUSH);
+    run(sim, 1);
+    expect(eventsOf(sim, 'lunchRush')).toHaveLength(1);
+    run(sim, 5 * MIN);
+    expect(sim.s.rush).toBe(1);
+    // every piece of candy on the donut goes: no chain of any size can be set off again, so chain30 can never be
+    // dealt, for what its row asks or for a smaller chain, and the deck is done though it is not empty
+    for (let tile = 0; tile < TILES; tile++) {
+      const c0 = tileOriginCell(tile);
+      for (let q = 0; q < 64; q++) {
+        const cell = c0 + ((q >> 3) << GU_SHIFT) + (q & 7);
+        if (isCandyCell(w, cell) && pieceInPlace(sim, cell)) removeBits(sim, cell, 1 << candySlot(w, cell), SRC_ANTS);
+      }
+    }
+    expect([ticketToCome(sim), deckDone(sim)]).toEqual([false, true]);
+    // the rush goes at the next check, the tick the deck deals: nothing served, paid or printed
+    toCheck(sim);
+    expect(sim.s.rush).toBe(1);
+    sim.ev.length = 0;
+    run(sim, 1);
+    expect([sim.s.rush, sim.s.momentN[MOMENT_RUSH]]).toEqual([0, 0]);
+    for (const t of ['rushServed', 'ticketPrinted', 'lunchRush'] as const) expect(eventsOf(sim, t), t).toHaveLength(0);
+    expect(railIds(sim)).toEqual(['hand50', 'tiles4']);
+    assertConservation(sim);
+    assertHealthy(sim);
+  });
+
+  it('a rush waiting goes once the last sprinkle is the only one left, with tickets still in the deck: none is dealt after it', () => {
+    const sim = newSim();
+    own(sim, { [CERT_ITEM]: CATALOG[catalogIndex(CERT_ITEM)].zones!.length });
+    pastTutorial(sim);
+    for (let t = 0; t < TILES; t++) if (sim.s.tileDone[t] === 0) sweepTile(sim, t, SRC_ANTS);
+    expect(sim.s.remaining).toBe(1);
+    // a rush waiting, as one that came while the rail was full would; the deck is not done (the finds lie on the
+    // glaze, so a find ticket could still be dealt once the fork has its needle)
+    sim.s.momentLeft[MOMENT_RUSH] = momentLeftMax(MOMENT_RUSH);
+    sim.s.rush = 1;
+    expect(deckDone(sim)).toBe(false);
+    run(sim, 1);
+    expect(sim.s.lastOne).toBe(0);
+    // with it the only one left, everything else stops, and no ticket comes after it: the rush goes on the next tick
+    sim.ev.length = 0;
+    run(sim, 1);
+    expect([sim.s.rush, sim.s.momentN[MOMENT_RUSH]]).toEqual([0, 0]);
+    expect(deckDone(sim)).toBe(false);
+    run(sim, 20 * MIN);
+    for (const t of ['rushServed', 'ticketPrinted', 'lunchRush'] as const) expect(eventsOf(sim, t), t).toHaveLength(0);
+    expect(sim.s.rush).toBe(0);
   });
 });
 

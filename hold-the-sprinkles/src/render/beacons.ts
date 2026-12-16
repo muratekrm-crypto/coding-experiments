@@ -8,14 +8,24 @@
 // beyond it; faint enough that a row of them seen end on stays a row of
 // columns, not a wall, and faded out close by, where the patch itself is in
 // plain view. With reduced flashing they do not pulse.
+//
+// All of them are one instanced draw. An instance holds nothing but its tile:
+// the column's foot and upright are worked out on the GPU from the tile's
+// middle, on the same torus the glaze is drawn with (glsl.ts, TORUS), so every
+// tile in the game can have its beacon for 4 bytes each.
 
-import { AdditiveBlending, BufferAttribute, GLSL3, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, RawShaderMaterial, Vector2, Vector3, type IUniform } from 'three';
-import { TILES, surfDist, surfacePoint, tileCenterU, tileCenterV } from '../sim/geom.ts';
+import { AdditiveBlending, BufferAttribute, DynamicDrawUsage, GLSL3, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, RawShaderMaterial, Vector2, Vector3, type IUniform } from 'three';
+import { TILE_SHIFT, TILES, TU } from '../sim/geom.ts';
 import type { Sim } from '../sim/state.ts';
-import { HEADER, LIGHTING } from './glsl.ts';
+import { HEADER, LIGHTING, TORUS } from './glsl.ts';
 
-/** Beacons drawn at once, at most: the nearest, when more tiles than this are left. */
-export const MAX_BEACONS = 512;
+/**
+ * Beacons that can stand at once: one for every tile in the game. An unfinished tile holds a sprinkle at
+ * least, and Last Call can begin with 157,079 left (fewer than lastCallShare of the 31,415,926: 0.5% in
+ * src/content/stats.ts; 628,318 with the 2% perk in perks.ts), more than there are tiles: the tables bound
+ * the unfinished tiles no tighter than every tile in the game.
+ */
+export const MAX_BEACONS = TILES;
 /** A column's height and half width at its foot, metres. */
 const BEAM_H = 16;
 const BEAM_W = 0.2;
@@ -25,12 +35,14 @@ const WIDEN_FROM = 36;
 const NEAR_FADE: readonly [number, number] = [4, 10];
 /** How often the set of beacons is looked at again, display seconds. */
 const RESCAN = 0.25;
+/** Cells along a tile's side. */
+const TILE_CELLS = 1 << TILE_SHIFT;
 
 const VERT = /* glsl */ `
 ${HEADER}
+${TORUS}
 in vec3 position;          // x: across (-1..1), y: up (0..1)
-in vec3 iBase;             // the column's foot on the glaze (world)
-in vec4 iAxis;             // the glaze's normal there (world), and a phase for the pulse
+in float iTile;            // the tile the column stands on
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
 uniform vec3 uCamPos;
@@ -39,16 +51,23 @@ out vec2 vC;
 out float vPhase;
 out float vNear;
 void main() {
-  vec3 n = iAxis.xyz;
-  vec3 toCam = uCamPos - iBase;
+  // the tile's middle, as src/sim/geom.ts has it (tileCenterU, tileCenterV); exact in floats for every tile
+  float tu = mod(iTile, ${TU.toFixed(1)});
+  float tv = floor(iTile / ${TU.toFixed(1)});
+  float u = (tu * ${TILE_CELLS.toFixed(1)} + ${(TILE_CELLS / 2).toFixed(1)}) * DU;
+  float v = -V_MAX + (tv * ${TILE_CELLS.toFixed(1)} + ${(TILE_CELLS / 2).toFixed(1)}) * DV;
+  vec3 base = torusPos(u, v, 0.0);
+  vec3 n = torusNormal(u, v);
+  vec3 toCam = uCamPos - base;
   vec3 side = cross(n, toCam);
   float sl = length(side);
   side = sl > 1e-4 ? side / sl : vec3(1.0, 0.0, 0.0);
   float dist = length(toCam);
   float w = uBeam.y * max(1.0, dist / ${WIDEN_FROM.toFixed(1)});
-  vec3 p = iBase + side * position.x * w + n * position.y * uBeam.x;
+  vec3 p = base + side * position.x * w + n * position.y * uBeam.x;
   vC = position.xy;
-  vPhase = iAxis.w;
+  // neighbours swell out of step: the golden angle from one tile to the next
+  vPhase = fract(iTile * 0.3819660113) * TAU;
   vNear = smoothstep(${NEAR_FADE[0].toFixed(1)}, ${NEAR_FADE[1].toFixed(1)}, dist);
   gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
 }
@@ -75,21 +94,15 @@ void main() {
 }
 `;
 
-const _p = new Float64Array(3);
-const _n = new Float64Array(3);
-
-/** Which tiles get a beacon now: unfinished, something left, nearest first, at most `max` (sorted by distance from u, v). */
-export function beaconTiles(sim: Sim, u: number, v: number, max: number, out: number[]): number[] {
+/**
+ * Which tiles get a beacon now: every unfinished tile with anything left, in tile order, from Last Call
+ * until only the protected sprinkle is left; none before or after.
+ */
+export function beaconTiles(sim: Sim, out: number[]): number[] {
   out.length = 0;
   const s = sim.s;
   if (s.lastCall < 0 || s.lastOne >= 0) return out;
-  const near: { t: number; d: number }[] = [];
-  for (let t = 0; t < TILES; t++) {
-    if (s.tileRem[t] <= 0 || s.tileDone[t]) continue;
-    near.push({ t, d: surfDist(u, v, tileCenterU(t), tileCenterV(t)) });
-  }
-  near.sort((a, b) => a.d - b.d || a.t - b.t);
-  for (let i = 0; i < near.length && i < max; i++) out.push(near[i].t);
+  for (let t = 0; t < TILES; t++) if (s.tileRem[t] > 0 && s.tileDone[t] === 0) out.push(t);
   return out;
 }
 
@@ -98,8 +111,8 @@ export class Beacons {
   /** For tests: beacons standing now. */
   count = 0;
   private readonly geo: InstancedBufferGeometry;
-  private readonly base: InstancedBufferAttribute;
-  private readonly axis: InstancedBufferAttribute;
+  /** Each beacon's tile. */
+  private readonly tile: InstancedBufferAttribute;
   private readonly uniforms: Record<string, IUniform>;
   private wait = 0;
   private readonly tiles: number[] = [];
@@ -108,10 +121,9 @@ export class Beacons {
     const geo = new InstancedBufferGeometry();
     geo.setAttribute('position', new BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, 1, 1, 0, -1, 1, 0]), 3));
     geo.setIndex([0, 1, 2, 0, 2, 3]);
-    this.base = new InstancedBufferAttribute(new Float32Array(MAX_BEACONS * 3), 3);
-    this.axis = new InstancedBufferAttribute(new Float32Array(MAX_BEACONS * 4), 4);
-    geo.setAttribute('iBase', this.base);
-    geo.setAttribute('iAxis', this.axis);
+    this.tile = new InstancedBufferAttribute(new Float32Array(MAX_BEACONS), 1);
+    this.tile.setUsage(DynamicDrawUsage);
+    geo.setAttribute('iTile', this.tile);
     geo.instanceCount = 0;
     this.geo = geo;
     this.uniforms = {
@@ -142,39 +154,38 @@ export class Beacons {
     this.wait = 0;
   }
 
-  /** Follow the rules' tiles; the set is looked at again a few times a second. */
-  update(sim: Sim, u: number, v: number, dt: number, reduceFlashing: boolean): void {
+  /** Follow the rules' tiles; the set is looked at again a few times a second, and sent to the GPU only when it changed. */
+  update(sim: Sim, dt: number, reduceFlashing: boolean): void {
     this.uniforms.uBeamPulse.value = reduceFlashing ? 0 : 1;
     const on = sim.s.lastCall >= 0 && sim.s.lastOne < 0;
     if (!on) {
       this.mesh.visible = false;
       this.count = 0;
+      this.geo.instanceCount = 0;
       return;
     }
     this.wait -= dt;
     if (this.wait > 0) return;
     this.wait = RESCAN;
-    const tiles = beaconTiles(sim, u, v, MAX_BEACONS, this.tiles);
-    const b = this.base.array as Float32Array;
-    const a = this.axis.array as Float32Array;
-    for (let i = 0; i < tiles.length; i++) {
-      const t = tiles[i];
-      const tu = tileCenterU(t);
-      const tv = tileCenterV(t);
-      surfacePoint(tu, tv, 0, _p);
-      surfacePoint(tu, tv, 1, _n);
-      b[i * 3] = _p[0];
-      b[i * 3 + 1] = _p[1];
-      b[i * 3 + 2] = _p[2];
-      a[i * 4] = _n[0] - _p[0];
-      a[i * 4 + 1] = _n[1] - _p[1];
-      a[i * 4 + 2] = _n[2] - _p[2];
-      a[i * 4 + 3] = (t * 2.399963) % 6.283185;
+    const tiles = beaconTiles(sim, this.tiles);
+    const n = tiles.length;
+    const a = this.tile.array as Float32Array;
+    let changed = false;
+    for (let i = 0; i < n; i++) {
+      if (a[i] === tiles[i]) continue;
+      a[i] = tiles[i];
+      changed = true;
     }
-    this.base.needsUpdate = true;
-    this.axis.needsUpdate = true;
-    this.geo.instanceCount = tiles.length;
-    this.count = tiles.length;
-    this.mesh.visible = tiles.length > 0;
+    if (changed) {
+      // only the part in use goes up, with any part asked for earlier and not sent yet (each starts at 0)
+      const asked = this.tile.updateRanges;
+      const end = asked.length > 0 ? Math.max(n, asked[0].start + asked[0].count) : n;
+      this.tile.clearUpdateRanges();
+      this.tile.addUpdateRange(0, end);
+      this.tile.needsUpdate = true;
+    }
+    this.geo.instanceCount = n;
+    this.count = n;
+    this.mesh.visible = n > 0;
   }
 }

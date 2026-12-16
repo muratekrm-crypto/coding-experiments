@@ -36,7 +36,7 @@ import {
 } from '../../src/sim/index.ts';
 import { Bot } from '../../tools/balance/bot.ts';
 import { MODELS } from '../../tools/balance/models.ts';
-import { SCHEMA7_FIELDS, SCHEMA8_FIELDS, aimAtNearest, assertConservation, assertHealthy, before7, newSim, own, worldFor } from './helpers.ts';
+import { SCHEMA7_FIELDS, SCHEMA8_FIELDS, SCHEMA9_FIELDS, aimAtNearest, assertConservation, assertHealthy, before7, newSim, own, worldFor } from './helpers.ts';
 
 interface Snapshot {
   header: SaveHeader;
@@ -329,7 +329,7 @@ describe('saves, schema 3 (logistics and crew)', () => {
     refreshDerived(back);
     const fresh = newGameState(w, sim.s.mode) as unknown as Record<string, unknown>;
     const want = { ...sim.s } as unknown as Record<string, unknown>;
-    for (const k of [...SCHEMA4_FIELDS, ...SCHEMA6_FIELDS, ...SCHEMA7_FIELDS, ...SCHEMA8_FIELDS]) want[k] = fresh[k];
+    for (const k of [...SCHEMA4_FIELDS, ...SCHEMA6_FIELDS, ...SCHEMA7_FIELDS, ...SCHEMA8_FIELDS, ...SCHEMA9_FIELDS]) want[k] = fresh[k];
     // the achievements the migrated state already meets are earned as it loads, quietly
     want.ach = new Float64Array(fresh.ach as Float64Array);
     earnAchievements(want as unknown as GameState, null);

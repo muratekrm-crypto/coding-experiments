@@ -137,6 +137,58 @@ function blockedEvent(sim: Sim, why: 'full' | 'cert' | 'last' | 'hopper'): void 
   }
 }
 
+// --- the last sprinkle under another tool -------------------------------------
+//
+// From the moment the protected sprinkle is the only one left until it is
+// plucked, only the tweezers take it (docs/SPEC.md, "The last sprinkle"): the
+// brush, the scraper, the vac and the Glazier pass over it. One of them used on
+// it says why ('blocked', 'last'), once per use: a hand tool's use ends when the
+// button comes up (useTool), the Glazier's when its deck leaves it (useRide),
+// and any use ends with a change of tool. Each test below measures the last
+// sprinkle as its tool's gathering measures every other sprinkle; they run only
+// while it is the only one left.
+
+const _last = new Float64Array(2);
+
+/** Is the protected sprinkle the only one left? If so, where it lies is written into _last. */
+function onlyLastLeft(sim: Sim): boolean {
+  const s = sim.s;
+  if (s.remaining !== 1 || s.lastAlive !== 1) return false;
+  const w = sim.world;
+  const h = slotHash(w.lastCell, w.lastSlot);
+  _last[0] = slotU(w.lastCell, w.lastSlot, h);
+  _last[1] = slotV(w.lastCell, w.lastSlot, h);
+  return true;
+}
+
+/** Another tool was used on the last sprinkle: say that only the tweezers take it, once per use. */
+function lastBlocked(sim: Sim): void {
+  if (sim.lastSaid || sim.blockCd > 0) return;
+  blockedEvent(sim, 'last');
+  sim.lastSaid = true;
+}
+
+/** Does the brush's disc of `radius` round (au, av) cover the last sprinkle (as gatherDisc measures)? */
+function lastInDisc(au: number, av: number, radius: number): boolean {
+  const ring = ringAt(av);
+  const dx = wrapPi(_last[0] - au) * ring;
+  const dy = (_last[1] - av) * R_TUBE;
+  return dx * dx + dy * dy <= radius * radius;
+}
+
+/**
+ * Does the rectangle centred on (cu, cv), `along` metres either way of the heading (cy, sy) and
+ * `across` metres either side of it, cover the last sprinkle? As the scraper's blade and the Glazier's
+ * deck measure, with the ring radius they use (`ring`).
+ */
+function lastInRect(cu: number, cv: number, ring: number, cy: number, sy: number, along: number, across: number): boolean {
+  const dx = wrapPi(_last[0] - cu) * ring;
+  const dy = (_last[1] - cv) * R_TUBE;
+  const a = dx * cy + dy * sy;
+  const b = -dx * sy + dy * cy;
+  return a >= -along && a <= along && b >= -across && b <= across;
+}
+
 /** Room for what the tools collect: the pouch's, or no limit while hooked up to an inlet. */
 export function pouchRoom(sim: Sim): number {
   return sim.hooked >= 0 ? HOOKED_ROOM : sim.d.pouchCap - sim.s.pouchN;
@@ -441,6 +493,7 @@ function useBrush(sim: Sim, held: boolean, pressed: boolean): number {
   const blocked = gatherDisc(sim, aim.u, aim.v, d.brushRadius);
   const n = takeCandidates(sim, room, SRC_BRUSH);
   if (n === 0 && blocked > 0 && pressed) blockedEvent(sim, 'cert');
+  else if (n === 0 && onlyLastLeft(sim) && lastInDisc(aim.u, aim.v, d.brushRadius)) lastBlocked(sim);
   sim.ev.push({ t: 'stroke', u: aim.u, v: aim.v, r: d.brushRadius, n });
   p.cd += 1 / d.brushRate;
   return n;
@@ -519,6 +572,7 @@ function useScraper(sim: Sim, held: boolean): number {
   const n = takeCandidates(sim, room, SRC_SCRAPER);
   if (n > 0) p.load = TOOL_TUNING.bladeLoadTicks;
   else if (blocked > 0) blockedEvent(sim, 'cert');
+  else if (onlyLastLeft(sim) && lastInRect(cu, cv, ring, cy, sy, halfLen, half)) lastBlocked(sim);
   return n;
 }
 
@@ -700,7 +754,26 @@ function useVac(sim: Sim, held: boolean, pressed: boolean): number {
   const n = takeCandidates(sim, want, SRC_VAC);
   if (n > 0) p.cd += n / d.vacSuction;
   else if (blocked > 0 && pressed) blockedEvent(sim, 'cert');
+  else if (onlyLastLeft(sim) && lastInCone(sim)) lastBlocked(sim);
   return n;
+}
+
+/** Does the vac's cone cover the last sprinkle (as gatherCone measures each sprinkle)? */
+function lastInCone(sim: Sim): boolean {
+  const d = sim.d;
+  vacNozzle(sim, _noz);
+  const yaw = sim.s.p.aimYaw;
+  const cy = dcos(yaw);
+  const sy = dsin(yaw);
+  const ring = ringAt(_noz[1]);
+  const half = d.vacCone * DEG;
+  const tanH = dsin(half) / dcos(half);
+  const dx = wrapPi(_last[0] - _noz[0]) * ring;
+  const dy = (_last[1] - _noz[1]) * R_TUBE;
+  const a = dx * cy + dy * sy;
+  if (a <= 0) return false;
+  const b = -dx * sy + dy * cy;
+  return a * a + b * b <= d.vacRange * d.vacRange && (b < 0 ? -b : b) <= a * tanH;
 }
 
 // --- the Glazier -----------------------------------------------------------------
@@ -789,6 +862,10 @@ function useRide(sim: Sim): number {
   const n = takeCandidates(sim, room, SRC_RIDE);
   if (n > 0) p.lastUse = s.tick;
   else if (blocked > 0 && p.rideV > 0.5) blockedEvent(sim, 'cert');
+  // the last one under the deck: said once as it is driven over it (either way), again on another pass
+  if (onlyLastLeft(sim) && lastInRect(cu, cv, ring, cy, sy, halfD, halfW)) {
+    if (p.rideV > 0.5 || p.rideV < -0.5) lastBlocked(sim);
+  } else sim.lastSaid = false;
   return n;
 }
 
@@ -798,6 +875,8 @@ export function useTool(sim: Sim, inp: InputFrame): void {
   if (sim.blockCd > 0) sim.blockCd -= DT;
   const held = (inp.buttons & BTN_USE) !== 0;
   const pressed = held && (p.prevButtons & BTN_USE) === 0;
+  // a hand tool's use ends when the button comes up (the Glazier's when its deck leaves the last one)
+  if (!held && p.tool !== TOOL_RIDE) sim.lastSaid = false;
   // The Glazier's deck works whenever it is driven; the hand tools are put away.
   if (held && p.tool !== TOOL_RIDE) p.lastUse = s.tick;
   if (p.cd > 0) p.cd -= DT;
@@ -857,6 +936,7 @@ export function selectTool(sim: Sim, tool: number): boolean {
     p.tool = tool;
     p.cd = 0.15;
     p.load = 0;
+    sim.lastSaid = false;
     sim.ev.push({ t: 'tool', tool });
   }
   return true;

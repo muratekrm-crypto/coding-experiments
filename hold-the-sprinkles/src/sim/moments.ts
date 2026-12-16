@@ -3,7 +3,13 @@
 // spacing of minutes of play drawn from the run's random stream, once the
 // counter has passed its `from`; time away does not count. They only give:
 // tiles dissolved and paid for, a tip, a doubled tip. Nothing waits on them,
-// nothing is lost when they are ignored, and none of them counts down.
+// nothing is lost when they are ignored, and none of them counts down. The
+// rush promises the next ticket, so it comes only when a ticket is to come, and
+// one that waits goes once none can follow it any more: the deck done, or the
+// last sprinkle the only one left. For that it asks the deck (tickets.ts),
+// which in turn asks it what a ticket's tip is multiplied by: the two files
+// import each other's functions, which only a running tick calls (nothing
+// crosses while the modules load).
 
 import { MOMENTS } from '../content/moments.ts';
 import { tilesInRange } from './crew.ts';
@@ -14,6 +20,7 @@ import { rngFloat, rngInt } from './hash.ts';
 import { propAt } from './player.ts';
 import { pay, sweepTile } from './removal.ts';
 import { SRC_MOMENT, TICK_HZ, type Sim } from './state.ts';
+import { deckDone, ticketToCome } from './tickets.ts';
 import { travelling } from './travel.ts';
 
 /** The three moments' places in the table. */
@@ -43,11 +50,20 @@ export function momentLeftMax(k: number): number {
 /** Ticks from the mug being lifted to its drip landing. */
 export const DRIP_FALL_TICKS = Math.round(MOMENTS[MOMENT_MUG].params.landSecs * TICK_HZ);
 
-/** One tick of play: a drip on its way falls, the clocks run, a moment that is due happens, a fly waiting is watched. */
+/**
+ * One tick of play: a rush that no ticket can follow any more goes, a drip on
+ * its way falls, the clocks run, a moment that is due happens, a fly waiting is
+ * watched.
+ */
 export function updateMoments(sim: Sim): void {
   const s = sim.s;
-  // with one sprinkle left, everything else stops (endgame.ts)
-  if (s.lastOne >= 0) return;
+  // with one sprinkle left, everything else stops (endgame.ts): no ticket comes after it, so a rush waiting goes
+  if (s.lastOne >= 0) {
+    s.rush = 0;
+    return;
+  }
+  // and once the deck can deal nothing more (looked at once a second, on the tick the deck deals)
+  if (s.rush !== 0 && s.tick % 60 === 0 && deckDone(sim)) s.rush = 0;
   if (s.dripLeft > 0 && --s.dripLeft === 0) landDrip(sim);
   const removed = TOTAL_SPRINKLES - s.remaining;
   for (let k = 0; k < MOMENTS.length; k++) {
@@ -192,13 +208,19 @@ function watchFly(sim: Sim): void {
   } else if (d > p.followMetres && certifiedAt(sim, s.p.u, s.p.v)) placeFly(sim);
 }
 
-/** The lunch rush: the next ticket to print pays double. One waiting is enough: another adds nothing. */
+/**
+ * The lunch rush: the next ticket to print pays double. One waiting is enough:
+ * another adds nothing. It comes only when a ticket is to come to use it (one
+ * the deck can deal now, or one whose progress point is still ahead:
+ * tickets.ts), for which a ticket filled or swapped makes room; with none, it
+ * looks again a minute later.
+ */
 function rush(sim: Sim): boolean {
   const s = sim.s;
-  if (s.rush === 0) {
-    s.rush = 1;
-    sim.ev.push({ t: 'lunchRush' });
-  }
+  if (s.rush !== 0) return true;
+  if (!ticketToCome(sim)) return false;
+  s.rush = 1;
+  sim.ev.push({ t: 'lunchRush' });
   return true;
 }
 

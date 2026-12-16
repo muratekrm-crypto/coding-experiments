@@ -14,6 +14,8 @@ export interface Job {
   secs: number;
   /** A Second Helping, not a first shift. */
   from?: HelpingFrom;
+  /** Which draw of the player's coin (sim-run.ts coinSeed); 0, the matrix's own, when not given. */
+  draw?: number;
 }
 
 /** Run every job on up to `threads` workers (default: one a core). */

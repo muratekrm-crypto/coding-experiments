@@ -8,6 +8,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { EN } from '../../src/content/strings/en.ts';
 import { TR } from '../../src/content/strings/tr.ts';
 import { TICKETS } from '../../src/content/tickets.ts';
+import { TOPPINGS } from '../../src/content/toppings.ts';
+import { ZONES } from '../../src/content/zones.ts';
 import { fmtDuration, fmtInt, fmtMoney, setLocale, t, ticketNoteKey, ticketOrderKey, zoneNameKey } from '../../src/i18n/index.ts';
 import { CATALOG, CERT_ITEM, catalogIndex } from '../../src/content/catalog.ts';
 import { passProp } from '../../src/content/pass.ts';
@@ -45,7 +47,10 @@ const T = (id: string): number => {
 
 /** Ticket `k` as if it had just printed: its counter starts from where the game stands. */
 function fresh(sim: Sim, k: number, tip = 0): RailTicket {
-  const rt: RailTicket = { k, at: sim.s.tick, tip, base: 0, got: 0 };
+  const def = TICKETS[k];
+  const zone = def.kind === 'colour' ? def.zone! : 0;
+  const variant = def.kind === 'colour' ? TOPPINGS[ZONES[zone - 1].topping].variants.findIndex((v) => v.key === def.variant) : 0;
+  const rt: RailTicket = { k, at: sim.s.tick, tip, base: 0, got: 0, count: def.count, zone, variant };
   rt.base = ticketProgress(sim, rt);
   return rt;
 }
@@ -135,10 +140,10 @@ describe('order ticket text', () => {
   it('prints a full count the way it prints a count in progress: with its separators, and a chain as the longest yet', () => {
     for (const loc of ['en', 'tr'] as const) {
       setLocale(loc);
-      expect(progressText(T('dark2k'), 2_000)).toBe(t('ticket.progress', { got: fmtInt(2_000), need: fmtInt(2_000) }));
-      expect(progressText(T('dark2k'), 2_000)).toContain(fmtInt(2_000));
+      expect(progressText(T('dark2k'), 2_000, 2_000)).toBe(t('ticket.progress', { got: fmtInt(2_000), need: fmtInt(2_000) }));
+      expect(progressText(T('dark2k'), 2_000, 2_000)).toContain(fmtInt(2_000));
       expect(fmtInt(2_000)).not.toBe('2000');
-      expect(progressText(T('chain30'), 30)).toBe(t('ticket.chainBest', { got: '30', need: '30' }));
+      expect(progressText(T('chain30'), 30, 30)).toBe(t('ticket.chainBest', { got: '30', need: '30' }));
     }
   });
 });

@@ -1,9 +1,10 @@
 // Milestones, Gold Stars and house rules in the browser (docs/SPEC.md,
 // "Milestones", "Gold Stars and perks" and the feedback table; M4). A
-// milestone gets its ceremony: the counter's wheels spin a turn, a ticket
-// banner drops under the counter, the fanfare plays and the world holds still
-// for 80 ms; one within a minute of the last gets only the flourish on the
-// counter. The first star brings the stars tag beside the wages and a hint
+// milestone gets its ceremony: the counter's wheels flip with an overshoot and
+// the number on them never goes above the one before nor below the count, a
+// ticket banner drops under the counter, the fanfare plays and the world holds
+// still for 80 ms; one within a minute of the last gets only the flourish on
+// the counter. The first star brings the stars tag beside the wages and a hint
 // about the chalkboard. Interact at the chalkboard opens the house rules; a
 // click or Enter takes a rule, a click puts it back for all its stars, and
 // Interact or Escape closes it. The hooks stage the sprinkles removed; the
@@ -11,6 +12,7 @@
 
 import type { Page } from '@playwright/test';
 import { passProp } from '../../src/content/pass.ts';
+import { PERKS } from '../../src/content/perks.ts';
 import { fmtInt, t } from '../../src/i18n/index.ts';
 import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 import { expect, test } from './fixtures.ts';
@@ -26,6 +28,7 @@ interface State {
 
 const state = (page: Page): Promise<State> => page.evaluate(() => window.__hts!.state() as unknown as State);
 const sounds = (page: Page): Promise<Record<string, number>> => page.evaluate(() => window.__hts!.feedback().sounds as Record<string, number>);
+const remaining = (page: Page): Promise<number> => page.evaluate(() => window.__hts!.state().remaining as number);
 
 /** Play on for a while (the clock is frozen), at `fps` frames a second; then the open screen. */
 const tick = (page: Page, secs = 0.1, fps = 10): Promise<string | null> =>
@@ -42,18 +45,40 @@ async function backToPlay(page: Page): Promise<void> {
   await expect.poll(async () => (await state(page)).context).toBe('play');
 }
 
-/** Where the leftmost wheel of the counter stands, frame by frame, for `secs` (20 frames a second). */
-const leftWheel = (page: Page, secs: number): Promise<string[]> =>
+interface Wheels {
+  /** Where the leftmost wheel stands (its strip's transform), frame by frame. */
+  left: string[];
+  /** The number read from the wheels, each at its nearest digit, frame by frame. */
+  reads: number[];
+}
+
+/**
+ * The counter's wheels, frame by frame, for `secs` (40 frames a second, one every 25 ms): where the
+ * leftmost stands, and the number read from all eight (each strip's offset in digits, rounded).
+ */
+const watchWheels = (page: Page, secs: number): Promise<Wheels> =>
   page.evaluate((s) => {
     const h = window.__hts!;
-    const strip = document.querySelector<HTMLElement>('.wheels .wheel .wheel-strip')!;
-    const out: string[] = [];
-    for (let i = 0; i < Math.round(s * 20); i++) {
-      h.advance(1 / 20, 20);
-      out.push(strip.style.transform);
+    const strips = [...document.querySelectorAll<HTMLElement>('.wheels .wheel .wheel-strip')];
+    const out: Wheels = { left: [], reads: [] };
+    for (let i = 0; i < Math.round(s * 40); i++) {
+      h.advance(1 / 40, 40);
+      out.left.push(strips[0].style.transform);
+      // translateY(-(m + 1) * 1.12em) shows digit m mod 10
+      out.reads.push(strips.reduce((v, st) => v * 10 + (Math.round(-parseFloat(st.style.transform.slice(11)) / 1.12 - 1) % 10), 0));
     }
     return out;
   }, secs);
+
+/** The number on the wheels only went down from `before`, and never below `count`. */
+function honest(reads: number[], before: number, count: number): void {
+  let prev = before;
+  for (const r of reads) {
+    expect(r, `${r} after ${prev}`).toBeLessThanOrEqual(prev);
+    expect(r).toBeGreaterThanOrEqual(count);
+    prev = r;
+  }
+}
 
 /** Play on through the game's own ticks and draw once at the end: a wait that costs one frame, not hundreds. */
 const playOn = (page: Page, secs: number): Promise<void> => page.evaluate((s) => window.__hts!.play(Math.round(s * 60), {}, s), secs);
@@ -71,6 +96,7 @@ test('milestones and house rules: the banner, fanfare and hit-pause, a flourish 
 
   // --- the first milestone: the whole ceremony ------------------------------------------------
   const rest = await page.evaluate(() => document.querySelector<HTMLElement>('.wheels .wheel .wheel-strip')!.style.transform);
+  const before = await remaining(page);
   const t0 = await page.evaluate(() => {
     const h = window.__hts!;
     h.crewRemove(1000);
@@ -108,11 +134,17 @@ test('milestones and house rules: the banner, fanfare and hit-pause, a flourish 
   await expect(page.locator('.hint.show')).toHaveText(t('hint.firstStar'));
   const [bb, hb] = await Promise.all([banner.boundingBox(), page.locator('.hint').boundingBox()]);
   expect(hb!.y).toBeGreaterThanOrEqual(bb!.y + bb!.height);
-  // the counter's wheels spin a turn: the leftmost one, whose digit did not change, goes round and lands where it was
-  // (it starts a quarter of a second after the last digit and is still easing in after the first second)
-  const turns = await leftWheel(page, 1.5);
-  expect(new Set(turns).size).toBeGreaterThan(4);
-  expect(turns[turns.length - 1]).toBe(rest);
+  // the counter's wheels flip: the leftmost one, whose digit did not change, kicks toward the next digit,
+  // springs back past its own and lands where it was (it starts a quarter of a second after the last
+  // digit); the number on the wheels, read every 25 ms, only goes down to the count
+  const count = await remaining(page);
+  expect(count).toBeLessThanOrEqual(before - 1000);
+  const turns = await watchWheels(page, 1.5);
+  expect(new Set(turns.left).size).toBeGreaterThan(4);
+  expect(turns.left[turns.left.length - 1]).toBe(rest);
+  expect(await remaining(page)).toBe(count);
+  honest(turns.reads, before, count);
+  expect(turns.reads[turns.reads.length - 1]).toBe(count);
   // the banner goes after a few seconds
   await playOn(page, 4.5);
   await expect(banner).toBeHidden();
@@ -133,8 +165,12 @@ test('milestones and house rules: the banner, fanfare and hit-pause, a flourish 
   expect(after.fanfare).toBe(1);
   expect(after.ratchet).toBe(1);
   await expect(banner).toBeHidden();
-  const spun = await leftWheel(page, 1.5);
-  expect(new Set(spun).size).toBeGreaterThan(4);
+  const count2 = await remaining(page);
+  const spun = await watchWheels(page, 1.5);
+  expect(new Set(spun.left).size).toBeGreaterThan(4);
+  expect(await remaining(page)).toBe(count2);
+  honest(spun.reads, count, count2);
+  expect(spun.reads[spun.reads.length - 1]).toBe(count2);
   await expect(page.locator('.hud-stars .stars-value')).toHaveText('2');
 
   // --- a minute later the whole ceremony again, now with reduced motion: no hit-pause, a fade, a glow ---
@@ -156,9 +192,24 @@ test('milestones and house rules: the banner, fanfare and hit-pause, a flourish 
   await expect(banner.locator('.banner-title')).toHaveText(t('milestone.removed', { n: fmtInt(5000) }));
   expect(await banner.evaluate((e) => getComputedStyle(e).animationName)).toBe('banner-fade');
   await expect(page.locator('.wheels')).toHaveClass(/\bglow\b/);
-  expect(new Set(await leftWheel(page, 0.5))).toEqual(new Set([rest]));
+  expect(new Set((await watchWheels(page, 0.5)).left)).toEqual(new Set([rest]));
   await page.evaluate(() => window.__hts!.settings({ reducedMotion: false }));
   await playOn(page, 5);
+
+  // --- a fourth milestone (10,000 removed; only a flourish, this soon after the third) pays a fourth
+  // star: the cheapest rule, free to take from the start, costs four (it cost three until M5a)
+  const cheapest = Math.min(...PERKS.filter((p) => !p.needs && !p.planned).map((p) => p.price));
+  expect(cheapest).toBe(4);
+  expect(PERKS.find((p) => p.id === 'swapAnytime')!.price).toBe(cheapest);
+  await page.evaluate(() => {
+    const h = window.__hts!;
+    h.crewRemove(5000);
+    h.advance(1 / 60, 60);
+  });
+  await playOn(page, 2);
+  st = await state(page);
+  expect(st.milestones).toBe(4);
+  expect(st.stars.free).toBe(4);
 
   // --- the chalkboard -----------------------------------------------------------------------------
   // in front of it, Interact offers the house rules and opens them
@@ -177,9 +228,9 @@ test('milestones and house rules: the banner, fanfare and hit-pause, a flourish 
   expect(await tick(page)).toBe('perks');
   const screen = page.locator('.screen.perks');
   await expect(screen.locator('.menu-title')).toHaveText(t('perks.title'));
-  await expect(screen.locator('.perks-free')).toHaveText(t('perks.free', { n: fmtInt(3) }));
-  await expect(screen.locator('.perks-earned')).toHaveText(t('perks.earned', { n: '3', m: '3', z: '0', t: '0', f: '0' }));
-  // nothing in force yet; three stars buy the cheapest rule, the dearer ones say so, the later ones what they come with
+  await expect(screen.locator('.perks-free')).toHaveText(t('perks.free', { n: fmtInt(4) }));
+  await expect(screen.locator('.perks-earned')).toHaveText(t('perks.earned', { n: '4', m: '4', z: '0', t: '0', f: '0' }));
+  // nothing in force yet; four stars buy the cheapest rule, the dearer ones say so, the later ones what they come with
   await expect(screen.locator('.perk-card.held')).toHaveCount(0);
   const take = screen.locator('[data-perk="swapAnytime"]');
   await expect(take).toHaveText(t('perks.take'));
@@ -204,7 +255,7 @@ test('milestones and house rules: the banner, fanfare and hit-pause, a flourish 
   await tick(page);
   st = await state(page);
   expect(st.perks).toEqual([]);
-  expect(st.stars.free).toBe(3);
+  expect(st.stars.free).toBe(4);
   expect((await sounds(page)).erase).toBe(1);
   // Interact closes it again, straight back to play
   await page.keyboard.press('KeyE');

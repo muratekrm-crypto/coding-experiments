@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENTS } from '../../src/content/achievements.ts';
 import { CATALOG, CERT_ITEM, catalogIndex } from '../../src/content/catalog.ts';
 import { FINDS, HAIR_INDEX } from '../../src/content/finds.ts';
-import { FORK_TUNING, TOOL_BRUSH } from '../../src/content/tools.ts';
+import { FORK_TUNING, TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
 import { passProp } from '../../src/content/pass.ts';
 import { EYE_HEIGHT, R_MAJOR, R_TUBE, TILES, TOTAL_SPRINKLES, aimAngles, ringAt, slotHash, slotU, slotV, tileOfCell } from '../../src/sim/geom.ts';
 import { passTicks } from '../../src/sim/history.ts';
@@ -22,6 +22,7 @@ import {
   PROG_TICKS,
   REGIONS,
   SRC_ANTS,
+  SRC_BRUSH,
   SRC_TWEEZERS,
   STATE_SCHEMA,
   SaveError,
@@ -287,6 +288,99 @@ describe('the last sprinkle', () => {
     expect(sim.s.rem[sim.world.lastCell]).toBe(0);
     expect(sim.s.tileRem[tileOfCell(sim.world.lastCell)]).toBe(0);
     assertConservation(sim);
+  });
+
+  it('says that only the tweezers take it when another tool is used on it: once a use, never for the tweezers, never before the end', () => {
+    const sim = lastOneLeft({ 'brush.unlock': 1, 'scraper.unlock': 1, 'vac.unlock': 1, 'ride.unlock': 1, 'fan.unlock': 1 });
+    const said = (s: Sim = sim): number => eventsOf(s, 'blocked').filter((e) => e.why === 'last').length;
+    const l = lastAt(sim);
+    const ring = ringAt(l.v);
+    const p = sim.s.p;
+    const still = (buttons = 0): InputFrame => ({ mf: 0, ms: 0, yaw: 0, aimYaw: 0, aimPitch: -0.3, buttons });
+    const rest = (): void => {
+      for (let i = 0; i < TICK_HZ; i++) step(sim, still());
+    };
+
+    // the brush held on it through three strokes: said once; let go and pressed again: said again
+    expect(applyCommand(sim, { t: 'tool', tool: TOOL_BRUSH })).toBe(true);
+    const brush = aimAtLast(sim);
+    sim.ev.length = 0;
+    for (let i = 0; i < 3 * TICK_HZ; i++) step(sim, brush);
+    expect(eventsOf(sim, 'stroke').length).toBeGreaterThanOrEqual(3);
+    expect(said()).toBe(1);
+    for (let i = 0; i < TICK_HZ; i++) step(sim, { ...brush, buttons: 0 });
+    for (let i = 0; i < TICK_HZ; i++) step(sim, brush);
+    expect(said()).toBe(2);
+    expect(sim.s.remaining).toBe(1);
+
+    // the scraper walked over it, blade down: said as the blade passes over it, once
+    rest();
+    expect(applyCommand(sim, { t: 'tool', tool: TOOL_SCRAPER })).toBe(true);
+    p.u = l.u - 2 / ring;
+    p.v = l.v;
+    sim.ev.length = 0;
+    for (let i = 0; i < TICK_HZ; i++) step(sim, { ...still(BTN_USE), mf: 1 });
+    expect((p.u - l.u) * ring).toBeGreaterThan(1);
+    expect(said()).toBe(1);
+
+    // the vac held with it in the cone: said once
+    rest();
+    expect(applyCommand(sim, { t: 'tool', tool: TOOL_VAC })).toBe(true);
+    const vac = aimAtLast(sim);
+    sim.ev.length = 0;
+    for (let i = 0; i < 2 * TICK_HZ; i++) step(sim, vac);
+    expect(said()).toBe(1);
+
+    // the Glazier: parked with its deck over it, nothing; driven over it, said once a pass
+    rest();
+    p.u = l.u - TOOL_TUNING.deckAhead / ring;
+    p.v = l.v;
+    expect(applyCommand(sim, { t: 'tool', tool: TOOL_RIDE })).toBe(true);
+    sim.ev.length = 0;
+    for (let i = 0; i < 30; i++) step(sim, still());
+    expect(said()).toBe(0);
+    for (let i = 0; i < TICK_HZ; i++) step(sim, { ...still(), mf: 1 });
+    expect(said()).toBe(1);
+    p.u = l.u - (TOOL_TUNING.deckAhead + 1) / ring;
+    for (let i = 0; i < 30; i++) step(sim, { ...still(), mf: 1 });
+    expect((p.u - l.u) * ring + TOOL_TUNING.deckAhead).toBeGreaterThan(1);
+    expect(said()).toBe(2);
+    expect(sim.s.remaining).toBe(1);
+
+    // the fan, well away from it: the gust is refused, and says why once a press, not once a tick
+    expect(applyCommand(sim, { t: 'tool', tool: TOOL_TWEEZERS })).toBe(true);
+    p.u = l.u + 12 / ring;
+    rest();
+    sim.ev.length = 0;
+    for (let i = 0; i < TICK_HZ; i++) step(sim, still(BTN_GUST));
+    expect(said()).toBe(1);
+    step(sim, still());
+    step(sim, still(BTN_GUST));
+    expect(said()).toBe(2);
+    expect(eventsOf(sim, 'gust')).toHaveLength(0);
+    expect(sim.s.gusts).toBe(0);
+
+    // the tweezers take it, and say nothing of the kind; then there is nothing left to say it about
+    rest();
+    sim.ev.length = 0;
+    for (let i = 0; i < 30 && sim.s.remaining > 0; i++) step(sim, aimAtLast(sim));
+    expect(sim.s.remaining).toBe(0);
+    rest();
+    step(sim, still(BTN_GUST));
+    expect(applyCommand(sim, { t: 'tool', tool: TOOL_BRUSH })).toBe(true);
+    for (let i = 0; i < TICK_HZ; i++) step(sim, aimAtLast(sim));
+    expect(said()).toBe(0);
+    assertConservation(sim);
+
+    // before the end the brush passes over it quietly, taking the sprinkles round it
+    const early = certified({ 'brush.unlock': 1 });
+    expect(applyCommand(early, { t: 'tool', tool: TOOL_BRUSH })).toBe(true);
+    const e = aimAtLast(early);
+    early.ev.length = 0;
+    for (let i = 0; i < 3 * TICK_HZ; i++) step(early, e);
+    expect(early.s.removedBy[SRC_BRUSH]).toBeGreaterThan(0);
+    expect(early.s.rem[early.world.lastCell] & (1 << early.world.lastSlot)).not.toBe(0);
+    expect(said(early)).toBe(0);
   });
 });
 

@@ -60,6 +60,8 @@ export interface RunResult {
   /** The kind of shift (sim/modes.ts), and the perks held at the end (1: held), which a Second Helping keeps. */
   mode: number;
   perksHeld: number[];
+  /** What the player had seen and read by the end (Bot.seen), which a Second Helping brings along. */
+  seen: string[];
   /** Stars earned by the end, and the perks taken (in order). */
   stars: number;
   perks: PerkTaken[];
@@ -134,18 +136,32 @@ const MILESTONE_BEATS = new Map(
 /** Checkpoints (minutes) at which the share removed is recorded. */
 export const CHECKPOINTS = [10, 20, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300];
 
-/** A Second Helping to start from instead of a first shift: its mode, and the perks the shift before held at its end. */
+/**
+ * A Second Helping to start from instead of a first shift: its mode, the perks the shift before held at its end, and
+ * what its player saw on it (RunResult.seen), which is no first sight on this one (D200).
+ */
 export interface HelpingFrom {
   mode: number;
   perks: number[];
+  seen: readonly string[];
 }
 
-export function runModel(seed: number, model: PolicyId, untilSecs: number, onMinute?: (sim: Sim, bot: Bot) => void, from?: HelpingFrom): RunResult {
+/**
+ * The seed of a model player's coin (the one purchase in five that is any affordable item, and the random players'
+ * choices) for one draw of it on a seed. Draw 0 is the seed itself, as every run of the matrix plays it; other draws
+ * play the same donut with the same policy and other throws of the coin, to measure how far the result of one run
+ * is from the policy's own (D200).
+ */
+export function coinSeed(seed: number, draw: number): number {
+  return draw === 0 ? seed : seed + 7919 * draw;
+}
+
+export function runModel(seed: number, model: PolicyId, untilSecs: number, onMinute?: (sim: Sim, bot: Bot) => void, from?: HelpingFrom, draw = 0): RunResult {
   const t0 = performance.now();
   const world = worldOf(seed);
   const sim = from ? attachSim(world, secondHelpingFrom(world, from.mode, from.perks, ACHIEVEMENTS.map(() => 0))) : createSim({ seed, world });
   refreshDerived(sim);
-  const bot = new Bot(sim, MODELS[model], seed);
+  const bot = new Bot(sim, MODELS[model], coinSeed(seed, draw), from?.seen ?? []);
   const firsts: Record<string, number | null> = {
     pluck: null,
     sale: null,
@@ -319,6 +335,7 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
     plaques: ACHIEVEMENTS.map((_, i) => (s.ach[i] > 0 ? (s.ach[i] - 1) / 60 : -1)),
     mode: s.mode,
     perksHeld: Array.from(s.perks),
+    seen: [...bot.seen],
     stars: starsEarned(s),
     perks: bot.perks,
     habits: bot.habits,
