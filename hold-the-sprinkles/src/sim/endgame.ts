@@ -56,9 +56,14 @@ export function ended(sim: Sim): boolean {
   return sim.s.endTick >= 0;
 }
 
-/** Sprinkles left below which Last Call begins. */
+/**
+ * The bound Last Call is tested against: it begins while `remaining < lastCallAt(sim)`, that is while fewer
+ * than lastCallShare of the sprinkles are left, exactly (the share is taken in millionths, in integers).
+ */
 export function lastCallAt(sim: Sim): number {
-  return Math.floor(sim.d.lastCallShare * TOTAL_SPRINKLES);
+  const ppm = Math.round(sim.d.lastCallShare * 1_000_000);
+  const n = ppm * TOTAL_SPRINKLES;
+  return (n - (n % 1_000_000)) / 1_000_000 + (n % 1_000_000 === 0 ? 0 : 1);
 }
 
 /** The end's part of a tick: Last Call begins, and the protected sprinkle is left alone. */

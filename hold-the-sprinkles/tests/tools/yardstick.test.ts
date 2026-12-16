@@ -8,7 +8,7 @@ import { CATALOG, levelCount, priceMc } from '../../src/content/catalog.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { PAYBACK_WINDOW, createSim, playWindow, refreshDerived, requirementsMet, type Sim, type Window } from '../../src/sim/index.ts';
-import { CATALOG_LEVELS, COMPLETE_STARS, WHOLE_GAME_BANDS, bestGapBand, finishBand, fmtClock, fmtHms, steadyBands } from '../../tools/balance/bands.ts';
+import { CATALOG_LEVELS, COMPLETE_STARS, WHOLE_GAME_BANDS, bestGapBand, finishBand, fmtClock, fmtHms, playerShareMin, steadyBands } from '../../tools/balance/bands.ts';
 import { FIND_DETOUR } from '../../tools/balance/bot.ts';
 import { MODELS } from '../../tools/balance/models.ts';
 import { Policy, incomeRate, openItems, policyPayback } from '../../tools/balance/policies.ts';
@@ -440,13 +440,23 @@ describe('the band limits are the brief\'s', () => {
         // one minute with no player work at all, the rest at the given share
         const total = 100 * (k + 1);
         const dip = k >= dipAt ? 100 : 0;
-        return { ...s, removedPlayer: playerShare * total - playerShare * dip, removedCrew: (1 - playerShare) * total + playerShare * dip };
+        return { ...s, removedNobody: 0, removedPlayer: playerShare * total - playerShare * dip, removedCrew: (1 - playerShare) * total + playerShare * dip };
       });
     expect(gate({ ...base, samples: samples(0.42, 1e9) }, 'player.share')).toBe(true);
     // a 30-minute window that holds the dip sits at 0.42 x 29/30 = 40.6%: still met
     expect(gate({ ...base, samples: samples(0.42, 20) }, 'player.share')).toBe(true);
     expect(gate({ ...base, samples: samples(0.399, 1e9) }, 'player.share')).toBe(false);
     expect(gate({ ...base, samples: samples(0.41, 20) }, 'player.share')).toBe(false);
+  });
+
+  it('the share denominator counts the small moments (nobody) as removed sprinkles', () => {
+    // per minute: player 40, crew 40, nobody 20 -> 40% of everything removed; without nobody it would read 50%
+    const samples: Sample[] = base.samples.map((s, k) => ({ ...s, removedPlayer: 40 * (k + 1), removedCrew: 40 * (k + 1), removedNobody: 20 * (k + 1) }));
+    expect(playerShareMin({ ...base, samples }).min).toBeCloseTo(0.4, 9);
+    expect(gate({ ...base, samples }, 'player.share')).toBe(true);
+    const worse = samples.map((s, k) => ({ ...s, removedNobody: 25 * (k + 1) }));
+    expect(playerShareMin({ ...base, samples: worse }).min).toBeLessThan(0.4);
+    expect(gate({ ...base, samples: worse }, 'player.share')).toBe(false);
   });
 
   it('formats times by rounding to the second first', () => {

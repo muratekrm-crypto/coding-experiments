@@ -25,7 +25,7 @@ import {
 } from '../../src/sim/index.ts';
 import { SOURCE_LINES, graphPath, receiptOf, type GraphPoint } from '../../src/ui/receiptdata.ts';
 import { ACHIEVEMENTS } from '../../src/content/achievements.ts';
-import { PARTY } from '../../src/content/party.ts';
+import { PARTY, partyMc } from '../../src/content/party.ts';
 import { attachSim, MODE_FIRST, MODE_NO_CREW, refreshDerived, secondHelping } from '../../src/sim/index.ts';
 import { newSim, own, worldFor } from './helpers.ts';
 
@@ -131,7 +131,7 @@ describe('the receipt at the ending', () => {
 
   it('names the kind of shift, the plaques and badges up, and the Staff Party Fund once it is open', () => {
     const fresh = receiptOf(newSim());
-    expect([fresh.ticks, fresh.mode, fresh.plaques, fresh.badges, fresh.fund, fresh.party]).toEqual([0, MODE_FIRST, 0, [], false, 0]);
+    expect([fresh.ticks, fresh.mode, fresh.plaques, fresh.badges, fresh.fund, fresh.fundMc, fresh.party]).toEqual([0, MODE_FIRST, 0, [], false, 0, 0]);
     expect(fresh.plaquesTotal).toBe(ACHIEVEMENTS.filter((a) => !a.badge).length);
     const sim = rungUp();
     const r = receiptOf(sim);
@@ -151,9 +151,10 @@ describe('the receipt at the ending', () => {
     const badges = ACHIEVEMENTS.flatMap((a, i) => (a.badge ? [i] : []));
     next.s.ach[badges[1]] = 99;
     next.s.fundAt = 1200;
+    next.s.fund = partyMc(PARTY.length - 1) + 5;
     next.s.party = PARTY.length;
     const r3 = receiptOf(next);
-    expect([r3.badges, r3.fund, r3.party, r3.plaques]).toEqual([[badges[1]], true, PARTY.length, held.length]);
+    expect([r3.badges, r3.fund, r3.fundMc, r3.party, r3.plaques]).toEqual([[badges[1]], true, partyMc(PARTY.length - 1) + 5, PARTY.length, held.length]);
   });
 
   it('reads up to now before the bell', () => {

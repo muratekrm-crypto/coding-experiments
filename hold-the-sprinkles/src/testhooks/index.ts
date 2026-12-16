@@ -121,7 +121,7 @@ export interface TestHooks {
   /** Where the inlets stand and what each is: [u, v, kind] (0 the chute, 1 a tube inlet, 2 a suction post). */
   inletsAt(): [number, number, number][];
   command(cmd: Command): boolean;
-  /** Staging only: add money (mc) to the wallet, as if earned. */
+  /** Staging only: add money (mc) to the wallet (the Staff Party Fund once it is open), as if earned. */
   grant(mc: number): void;
   /**
    * Staging only: remove at least `n` more sprinkles as the ants would, through the rules' own
@@ -492,8 +492,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         // the plaques and badges up (ids; those brought along from an earlier shift too) and the ones brought along
         ach: ACHIEVEMENTS.flatMap((a, i) => (s.ach[i] !== 0 ? [a.id] : [])),
         achKept: ACHIEVEMENTS.flatMap((a, i) => (s.ach[i] === ACH_KEPT ? [a.id] : [])),
-        // the Staff Party Fund: the tick it opened (-1: not yet), and the decorations up
+        // the Staff Party Fund: the tick it opened (-1: not yet), its total in mc, and the decorations up
         fundAt: s.fundAt,
+        fund: s.fund,
         party: s.party,
       };
     },
@@ -685,7 +686,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     grant(mc) {
       const s = need().sim.s;
       const n = Math.max(0, Math.floor(mc));
-      s.money += n;
+      // once the catalog is bought out, money arrives in the Staff Party Fund (sim/removal.ts, pay)
+      if (s.fundAt >= 0) s.fund += n;
+      else s.money += n;
       s.earned += n;
     },
     crewRemove(n) {

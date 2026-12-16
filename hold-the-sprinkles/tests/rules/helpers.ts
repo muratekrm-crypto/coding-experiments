@@ -14,8 +14,21 @@ const cache = new Map<number, World>();
 /** What schema 7 (M5: achievements, the Staff Party Fund, the Second Helping) added to the save header. */
 export const SCHEMA7_FIELDS = ['ach', 'bigChain', 'perksTaken', 'perksBack', 'fundAt', 'party'];
 
-/** Turn a header back into what a schema 6 build wrote: no schema 7 fields, and four sources of stars. */
+/** What schema 8 (the Staff Party Fund as a sink) added to the save header. */
+export const SCHEMA8_FIELDS = ['fund'];
+
+/**
+ * Turn a header back into what a schema 7 build wrote: no fund of its own, so an open fund's total is
+ * the money in hand (under schema 7 nothing was taken from it).
+ */
+export function before8(h: Record<string, unknown>): void {
+  if (typeof h.fundAt === 'number' && h.fundAt >= 0) h.money = h.fund;
+  for (const k of SCHEMA8_FIELDS) delete h[k];
+}
+
+/** Turn a header back into what a schema 6 build wrote: no schema 7 or 8 fields, and four sources of stars. */
 export function before7(h: Record<string, unknown>): void {
+  before8(h);
   for (const k of SCHEMA7_FIELDS) delete h[k];
   if (Array.isArray(h.starsBy)) h.starsBy = h.starsBy.slice(0, 4);
 }

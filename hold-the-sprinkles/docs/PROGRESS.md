@@ -16,11 +16,14 @@
 - The image viewer in this environment can show an earlier copy of a file already opened under the
   same path: copy a retaken screenshot to a new name before judging it (checked 2026-12-10).
 
-**Status: stopped on 2026-12-15 at the user's request, waiting for the user to type "continue" (D194).**
-Every job left is in `docs/JOBS.md`, by tier. Next when the user says continue: the M5 exit jobs
-(M5-1 to M5-12: review A's findings, and a fresh interface-and-glue review, since the second reviewer
-stopped at the usage limit after looking at the images), then the late game (LG-1 to LG-4).
-Uncommitted before this note: nothing (`docs/screenshots/m5/` with its README is in the same commit).
+**Status: working again since 2026-12-16: the user typed "continue", with a limit: stop when the
+weekly usage reaches 50% (D194).** Every job left is in `docs/JOBS.md`, by tier, each run as a subagent
+in its own worktree and squash-merged after review. A demo goes to the user after every tier 4 or 5 job
+and at each milestone exit.
+- Merged so far (2026-12-16): M5-1 and M5-2 (D195), M5-12 (D196).
+- Running: M5-4 (heads-up rates after the end), M5-7 (the interface-and-glue review), M5-8 (which levels
+  the payback band judges, D198), M5-9 with M5-10 (milestones and novelty on measured runs, D199).
+- Next: M5-5, M5-11, M5-6, the M5-7 fixes, LG-1 to LG-4, M5-3, then the M5 exit (M5-13) and its demo.
 
 ## Current milestone: M5 The full arc (in progress)
 

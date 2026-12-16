@@ -27,9 +27,10 @@ export const DT = 1 / TICK_HZ;
  * (M5): the fan and its gust, the swarm and its flag, Last Call, the last
  * sprinkle and the ending. 6: the progress record and the receipt's figures.
  * 7: achievements, the Staff Party Fund, and the stars a Second Helping keeps.
- * serialize.ts migrates older shapes.
+ * 8: the Staff Party Fund as a sink, with its own total, paid from the
+ * buy-out on. serialize.ts migrates older shapes.
  */
-export const STATE_SCHEMA = 7;
+export const STATE_SCHEMA = 8;
 
 // Buttons in InputFrame.buttons
 export const BTN_USE = 1;
@@ -410,6 +411,11 @@ export interface GameState {
   // --- the Staff Party Fund ---
   /** The tick the catalog was bought out, from when spare wages go to the fund, or -1. */
   fundAt: number;
+  /**
+   * The fund's total, mc: the money in hand at the buy-out, then every payment the player keeps (after
+   * the credit's half). Once it is open the money in hand stays at 0.
+   */
+  fund: number;
   /** Decorations up (PARTY order): the fund has passed this many of their thresholds. */
   party: number;
 }
@@ -526,7 +532,7 @@ export type SimEvent =
   | { t: 'bell' }
   /** Achievement `index` (ACHIEVEMENTS order) was earned: a plaque at the Pass, or a Second Helping badge. */
   | { t: 'achievement'; index: number }
-  /** The catalog is bought out: from now on spare wages go to the Staff Party Fund. */
+  /** The catalog is bought out: the money in hand, and from now on every spare payment, goes into the Staff Party Fund. */
   | { t: 'fundOpen' }
   /** The fund passed decoration `index`'s threshold (PARTY order): it goes up at the Pass. */
   | { t: 'party'; index: number }
@@ -948,6 +954,7 @@ export function newGameState(world: World, mode: number): GameState {
     perksTaken: 0,
     perksBack: 0,
     fundAt: -1,
+    fund: 0,
     party: 0,
   };
 }

@@ -2618,6 +2618,8 @@ Numbered, newest last. One or two sentences of reasoning each.
     after every tick and every command. Test: `tests/rules/achieve.test.ts` ("the Staff Party Fund":
     opens only at the buy-out, once; each decoration in order; no money taken; opens on the last
     purchase itself).
+  - *Replaced in part by D196 (M5-12):* the fund now takes the spare money; the thresholds and decorations
+    are unchanged.
 - **D180. The continued save, the Second Helping and No Crew (M5, task M5d).**
   - *After the bell* the shift stays open on the clean donut. The player can walk, look, pick up the Hair
     and reprint the receipt. A save loaded after its ending stages nothing again (D174).
@@ -3016,3 +3018,42 @@ Numbered, newest last. One or two sentences of reasoning each.
   - after every big update (each milestone exit, and every tier 4 or 5 job) the user is shown a demo of
     the game and asked for an opinion; what they say is reviewed and what they ask for is done before the
     game goes on.
+- **D195. Last Call begins at exactly 0.5% left, and the player's share counts every sprinkle removed
+  (M5, jobs M5-1 and M5-2; review A, finding 9).**
+  - *Last Call.* The brief: "When fewer than 0.5% of sprinkles remain". That is 157,079.63 of
+    31,415,926, so Last Call must begin with 157,079 left. The rule tested `remaining <
+    floor(0.005 x 31,415,926) = 157,079` and began one sprinkle late, at 157,078 left; the perk's 2%
+    (628,318.52) had the same off-by-one. `lastCallAt` (`src/sim/endgame.ts`) now takes the share in
+    millionths, in integers, and rounds the bound up (157,080; 628,319 with the perk), and Last Call begins
+    while fewer than that are left: with 157,079 left, or 628,318 with the perk. Test:
+    `tests/rules/endgame.test.ts` (both sides of both bounds).
+  - *The player's share.* The band "the player's own work at least 40% of sprinkles removed in every
+    30-minute window" divided by the player's and the crew's removals only; the brief says "sprinkles
+    removed", so the small moments' removals now count in the denominator too
+    (`tools/balance/bands.ts`, `playerShareMin`). On the house seed that is 66,091 sprinkles over the
+    game, and no verdict changes: `--quick` before and after, every gated band met and the bell at 4:19:30.
+    Test: `tests/tools/yardstick.test.ts` (the denominator).
+- **D196. The Staff Party Fund takes the spare money (M5, job M5-12; review A, finding 7; replaces D179's
+  "nothing is taken").** The brief: "After that, spare dollars go to a cosmetic sink (the Staff Party Fund,
+  which decorates the ending)". Under D179 the fund only watched the money in hand, so nothing was sunk.
+  - *How it fills.* Once the catalog is bought out, the money in hand moves into the fund, and every later
+    payment goes in after the half still owed on a certificate issued on credit (`src/sim/removal.ts`,
+    `pay`; `src/sim/party.ts`). Money is spent only in the catalog, and nothing is left there, so the fund
+    needs no input and changes nothing about play: it is no chore.
+  - *The balance does not move.* The fund's totals equal what D179's money in hand would have been,
+    exactly, so the eight thresholds and decorations are unchanged. `--quick` before and after: the bell
+    at 4:19:30, 76.963% removed at 4:00, the last purchase at 4:07:32, every gated band met. The balance
+    CSV's money column reads 0 once the fund is open.
+  - *On screen.* The money box and the catalog's wages line show the fund's total once it is open, and
+    the receipt prints what was paid in beside the decorations. On a continued save after the bell the
+    fund stays open and keeps taking spare payments. Like the review, the receipt's fund reads as it now
+    stands, while the money left at the bell stays as printed (0 once the fund was open).
+  - *Second Helping.* It starts a new, closed fund with no decorations; the kept Staff Party plaque stays
+    up.
+  - *Saves* are schema 8 (`fund`). An open schema 7 fund takes the money in hand as its total, which is
+    what its money box already showed. A save is refused if the fund holds a total while closed, if money
+    is in hand while it is open, or if more decorations are up than its total has reached.
+  - *Tests.* `tests/rules/achieve.test.ts` ("the Staff Party Fund": the money in hand at the buy-out,
+    later payments, a payment while a certificate on credit is owed, the thresholds, the round trip, the
+    refusals, the 7 to 8 migration open and closed), `tests/rules/serialize.test.ts`,
+    `tests/rules/receiptdata.test.ts`.

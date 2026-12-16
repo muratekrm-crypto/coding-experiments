@@ -456,7 +456,9 @@ export class CatalogScreen {
     if (doPayback) this.paybackIn = 1;
     const paybackOn = this.host.paybackOn();
     for (const r of this.order) this.updateRow(sim, r, doPayback, paybackOn);
-    setText(this.wages, `${t('hud.money')} ${fmtMoney(sim.s.money)}`);
+    // bought out: the spare wages go to the Staff Party Fund, as on the heads-up display
+    const fund = sim.s.fundAt >= 0;
+    setText(this.wages, `${t(fund ? 'hud.fund' : 'hud.money')} ${fmtMoney(fund ? sim.s.fund : sim.s.money)}`);
     setText(this.help, t('cat.help'));
   }
 

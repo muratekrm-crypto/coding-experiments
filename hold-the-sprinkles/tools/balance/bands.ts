@@ -126,13 +126,16 @@ function buysBetween(r: RunResult, from: number, to: number): number {
   return n;
 }
 
-/** The lowest share of removal by the player's own tools over any 30-minute window (minute resolution). */
+/**
+ * The lowest share of removal by the player's own tools over any 30-minute window (minute resolution).
+ * The denominator is every sprinkle removed: player, crew and the small moments ("nobody").
+ */
 export function playerShareMin(r: RunResult): { min: number; at: number } {
   const player = [0];
   const total = [0];
   for (const s of r.samples) {
     player.push(s.removedPlayer);
-    total.push(s.removedPlayer + s.removedCrew);
+    total.push(s.removedPlayer + s.removedCrew + s.removedNobody);
   }
   let min = 1;
   let at = 0;
@@ -379,7 +382,7 @@ export function steadyBands(r: RunResult): BandResult[] {
     gate: true,
   });
   const ps = playerShareMin(r);
-  out.push({ id: 'player.share', text: "player's own work at least 40% of removal in every 30-minute window", value: `${(ps.min * 100).toFixed(1)}% (from ${ps.at} min)`, pass: ps.min >= 0.4, gate: true });
+  out.push({ id: 'player.share', text: "player's own work at least 40% of all sprinkles removed (crew and small moments included) in every 30-minute window", value: `${(ps.min * 100).toFixed(1)}% (from ${ps.at} min)`, pass: ps.min >= 0.4, gate: true });
 
   // purchase cadence: gated over the horizon of the run (everything it measures exists)
   const g1 = purchaseGaps(r, 0, 30 * MIN);

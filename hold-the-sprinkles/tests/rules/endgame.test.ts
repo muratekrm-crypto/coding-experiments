@@ -122,7 +122,7 @@ describe('Last Call', () => {
   it('begins once fewer than half a percent are left: every find still out there but the Hair is marked', () => {
     const sim = certified();
     const at = lastCallAt(sim);
-    expect(at).toBe(Math.floor(0.005 * 31_415_926));
+    expect(at).toBe(157_080);
     // sweep until the next tile would cross the line
     let t = 0;
     for (; t < TILES; t++) {
@@ -158,10 +158,25 @@ describe('Last Call', () => {
     const sim = certified();
     sim.s.perks[sim.s.perks.length > 0 ? perkSlot('earlyLastCall') : 0] = 1;
     refreshDerived(sim);
-    expect(lastCallAt(sim)).toBe(Math.floor(0.02 * 31_415_926));
+    expect(lastCallAt(sim)).toBe(628_319);
     sweepDownTo(sim, lastCallAt(sim));
     tick(sim);
     expect(sim.s.lastCall).toBeGreaterThanOrEqual(0);
+  });
+
+  it('is exact at the boundary: floor(share x total) left has begun it, one more has not (0.5% and 2%)', () => {
+    for (const [perk, floorLeft] of [[false, 157_079], [true, 628_318]] as const) {
+      for (const [left, begun] of [[floorLeft, true], [floorLeft + 1, false]] as const) {
+        const sim = certified();
+        if (perk) {
+          sim.s.perks[perkSlot('earlyLastCall')] = 1;
+          refreshDerived(sim);
+        }
+        sim.s.remaining = left;
+        tick(sim);
+        expect(sim.s.lastCall >= 0).toBe(begun);
+      }
+    }
   });
 
   it('sends a colony with nothing left in reach to open ground, perk or no perk', () => {

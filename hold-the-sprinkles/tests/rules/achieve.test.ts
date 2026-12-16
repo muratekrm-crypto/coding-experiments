@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENTS, type AchievementWhen } from '../../src/content/achievements.ts';
 import { CATALOG, CERT_ITEM, catalogIndex, levelCount } from '../../src/content/catalog.ts';
 import { HAIR_INDEX } from '../../src/content/finds.ts';
-import { PARTY, partyMc } from '../../src/content/party.ts';
+import { PARTY, partyMc, partyUp } from '../../src/content/party.ts';
 import { STAR_KEPT } from '../../src/content/perks.ts';
 import { passProp } from '../../src/content/pass.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
@@ -49,12 +49,13 @@ import {
   starsFree,
   step,
   sweepTile,
+  unreadable,
   type InputFrame,
   type SaveHeader,
   type Sim,
 } from '../../src/sim/index.ts';
-import { tileOriginCell } from '../../src/sim/removal.ts';
-import { aimAtNearest, before7, eventsOf, newSim, own, perkPrice, run, worldFor } from './helpers.ts';
+import { pay, tileOriginCell } from '../../src/sim/removal.ts';
+import { aimAtNearest, before7, before8, eventsOf, newSim, own, perkPrice, run, worldFor } from './helpers.ts';
 
 /** A donut other than the house one, for Second Helpings. */
 const OTHER_SEED = 0x5eed_0002;
@@ -377,10 +378,10 @@ describe('achievements', () => {
 describe('the Staff Party Fund', () => {
   it('opens when the catalog is bought out, once, and not before, however much is in hand', () => {
     const sim = newSim();
-    sim.s.money = partyMc(PARTY.length - 1) * 2;
+    const hand = partyMc(PARTY.length - 1) * 2;
+    sim.s.money = hand;
     tick(sim, 3);
-    expect(sim.s.fundAt).toBe(-1);
-    expect(sim.s.party).toBe(0);
+    expect([sim.s.fundAt, sim.s.fund, sim.s.party, sim.s.money]).toEqual([-1, 0, 0, hand]);
     expect(eventsOf(sim, 'fundOpen')).toEqual([]);
     buyOut(sim);
     expect(boughtOut(sim.s)).toBe(true);
@@ -388,36 +389,71 @@ describe('the Staff Party Fund', () => {
     tick(sim);
     expect(sim.s.fundAt).toBe(sim.s.tick - 1);
     expect(eventsOf(sim, 'fundOpen')).toHaveLength(1);
+    // the money in hand at the buy-out goes into the fund, and puts up every decoration it reaches
+    expect([sim.s.money, sim.s.fund, sim.s.party]).toEqual([0, hand, PARTY.length]);
     sim.ev.length = 0;
     tick(sim, 5);
     expect(eventsOf(sim, 'fundOpen')).toEqual([]);
   });
 
-  it('puts up each decoration as the wages pass its total, in order, and takes no money', () => {
+  it('takes every payment from then on, puts up each decoration as its total passes the threshold, in order', () => {
     const sim = newSim();
     buyOut(sim);
-    sim.s.money = partyMc(2);
+    tick(sim);
+    expect([sim.s.money, sim.s.fund, sim.s.party]).toEqual([0, 0, 0]);
+    const earned0 = sim.s.earned;
+    pay(sim, partyMc(2));
+    expect([sim.s.money, sim.s.fund, sim.s.earned]).toEqual([0, partyMc(2), earned0 + partyMc(2)]);
     tick(sim);
     expect(sim.s.party).toBe(3);
     expect(eventsOf(sim, 'party').map((e) => e.index)).toEqual([0, 1, 2]);
-    expect(sim.s.money).toBe(partyMc(2));
     expect(earned(sim)).toContain('staffParty');
     sim.ev.length = 0;
-    sim.s.money = partyMc(3) - 1;
+    pay(sim, partyMc(3) - partyMc(2) - 1);
     tick(sim, 3);
     expect(eventsOf(sim, 'party')).toEqual([]);
-    sim.s.money = partyMc(3);
+    pay(sim, 1);
     tick(sim);
     expect(eventsOf(sim, 'party').map((e) => e.index)).toEqual([3]);
-    sim.s.money = partyMc(PARTY.length - 1) * 10;
+    expect(sim.s.fund).toBe(partyMc(3));
+    pay(sim, partyMc(PARTY.length - 1) * 10);
     tick(sim);
     expect(sim.s.party).toBe(PARTY.length);
+    expect(partyUp(sim.s.fund)).toBe(PARTY.length);
     sim.ev.length = 0;
+    pay(sim, partyMc(PARTY.length - 1));
     tick(sim, 3);
     expect(eventsOf(sim, 'party')).toEqual([]);
+    expect(sim.s.money).toBe(0);
   });
 
-  it('opens on the last purchase itself, with the plaque for buying the catalog out', () => {
+  it('takes only what the player would have kept while a certificate issued on credit is still owed', () => {
+    const sim = newSim();
+    buyOut(sim);
+    // the last certificate taken back, every certified zone finished and too little in hand to pay for it
+    const cert = catalogIndex(CERT_ITEM);
+    const zones = CATALOG[cert].zones!;
+    sim.s.levels[cert]--;
+    sim.s.zoneCert[zones[zones.length - 1]] = 0;
+    refreshDerived(sim);
+    expect(boughtOut(sim.s)).toBe(false);
+    for (let z = 1; z < zones[zones.length - 1]; z++) sim.s.zoneRem[z] = 0;
+    sim.s.money = 12_345;
+    sim.ev.length = 0;
+    tick(sim);
+    // management issues it on credit, which buys the catalog out: the money in hand goes into the fund
+    const owed = CATALOG[cert].price[zones.length - 1] * 100_000;
+    expect(eventsOf(sim, 'cert')).toEqual([{ t: 'cert', zone: zones[zones.length - 1], credit: true, mc: owed }]);
+    expect(eventsOf(sim, 'fundOpen')).toHaveLength(1);
+    expect([sim.s.debt, sim.s.money, sim.s.fund]).toEqual([owed, 0, 12_345]);
+    // half of each payment still goes to the debt; the fund takes the half the player would have kept
+    pay(sim, 1_001);
+    expect([sim.s.debt, sim.s.money, sim.s.fund]).toEqual([owed - 500, 0, 12_345 + 501]);
+    pay(sim, owed * 4);
+    expect([sim.s.debt, sim.s.money, sim.s.fund]).toEqual([0, 0, 12_345 + 501 + owed * 4 - (owed - 500)]);
+  });
+
+  it('opens on the last purchase itself, with the money left in hand and the plaque for buying the catalog out', () => {
     const sim = newSim();
     buyOut(sim);
     // take the last level of one row back, and buy it again
@@ -425,10 +461,10 @@ describe('the Staff Party Fund', () => {
     sim.s.levels[row]--;
     refreshDerived(sim);
     expect(boughtOut(sim.s)).toBe(false);
-    sim.s.money = CATALOG[row].price[levelCount(CATALOG[row]) - 1] * 100_000;
+    sim.s.money = CATALOG[row].price[levelCount(CATALOG[row]) - 1] * 100_000 + 4_321;
     sim.ev.length = 0;
     expect(applyCommand(sim, { t: 'buy', item: 'carry.apron' })).toBe(true);
-    expect(sim.s.money).toBe(0);
+    expect([sim.s.money, sim.s.fund]).toEqual([0, 4_321]);
     expect(sim.ev.map((e) => e.t).filter((t) => t === 'buy' || t === 'fundOpen' || t === 'party')).toEqual(['buy', 'fundOpen']);
     expect(sim.s.fundAt).toBe(sim.s.tick);
     expect(plaqueEvents(sim)).toContain('catalogOut');
@@ -472,7 +508,7 @@ describe('the Second Helping', () => {
     const s = secondHelping(prev.s, w, MODE_SECONDS);
     expect(s.seed).toBe(OTHER_SEED);
     expect(s.mode).toBe(MODE_SECONDS);
-    expect([s.tick, s.money, s.endTick, s.fundAt, s.party, s.remaining]).toEqual([0, 0, -1, -1, 0, TOTAL_SPRINKLES]);
+    expect([s.tick, s.money, s.endTick, s.fundAt, s.fund, s.party, s.remaining]).toEqual([0, 0, -1, -1, 0, 0, TOTAL_SPRINKLES]);
     expect(s.levels.every((x) => x === 0)).toBe(true);
     expect(Array.from(s.finds).every((f) => f === FIND_BURIED)).toBe(true);
     expect(Array.from(s.perks)).toEqual(Array.from(prev.s.perks));
@@ -512,7 +548,7 @@ describe('the Second Helping', () => {
   });
 });
 
-describe('saves (schema 7)', () => {
+describe('saves (schemas 7 and 8)', () => {
   it('round-trip the achievements, kept ones included, the largest chain, the perk counts and the fund', () => {
     const prev = certified();
     finish(prev);
@@ -521,8 +557,10 @@ describe('saves (schema 7)', () => {
     pluckSome(sim, 3);
     buyOut(sim);
     sim.s.money = partyMc(1);
+    const e0 = sim.s.earned;
     tick(sim, 2);
-    expect(sim.s.party).toBe(2);
+    // the money in hand, and what the two ticks paid (a pluck in hand may land on them)
+    expect([sim.s.party, sim.s.money, sim.s.fund]).toEqual([2, 0, partyMc(1) + sim.s.earned - e0]);
     sim.s.perksTaken = 4;
     sim.s.perksBack = 2;
     const x = snap(sim);
@@ -552,15 +590,64 @@ describe('saves (schema 7)', () => {
     refused(() => load(sim, x, { bigChain: 4 }));
     refused(() => load(sim, x, { perksTaken: -1 }));
     refused(() => load(sim, x, { fundAt: 0 }));
+    refused(() => load(sim, x, { fund: 1 }));
+    refused(() => load(sim, x, { fund: -1 }));
     refused(() => load(sim, x, { party: 1 }));
     refused(() => load(sim, x, { mode: 3 }));
-    // a bought-out catalog may have its fund open, with no more decorations than there are
+    // a bought-out catalog may have its fund open, holding all the spare money, with no decoration its total has not reached
     buyOut(sim);
+    sim.s.money = partyMc(1) + 7;
+    const e0 = sim.s.earned;
     tick(sim);
+    expect([sim.s.money, sim.s.fund, sim.s.party]).toEqual([0, partyMc(1) + 7 + sim.s.earned - e0, 2]);
     const y = snap(sim);
     expect(() => load(sim, y)).not.toThrow();
+    expect(() => load(sim, y, { party: 1 })).not.toThrow();
     refused(() => load(sim, y, { fundAt: sim.s.tick + 1 }));
+    refused(() => load(sim, y, { money: 1 }));
+    refused(() => load(sim, y, { fund: 1.5 }));
+    refused(() => load(sim, y, { party: 3 }));
+    refused(() => load(sim, y, { fund: partyMc(1) - 1 }));
     refused(() => load(sim, y, { party: PARTY.length + 1 }));
+  });
+
+  it('migrate a schema 7 save: an open fund takes the money in hand as its total; a closed one leaves it in hand', () => {
+    // open: under schema 7 the fund was the money in hand, and the money box showed it as the fund
+    const sim = newSim();
+    pluckSome(sim, 1);
+    buyOut(sim);
+    sim.s.money = partyMc(2) + 99;
+    const e0 = sim.s.earned;
+    tick(sim);
+    const total = partyMc(2) + 99 + sim.s.earned - e0;
+    expect([sim.s.money, sim.s.fund, sim.s.party]).toEqual([0, total, 3]);
+    const x = snap(sim);
+    const old = JSON.parse(x.json) as Record<string, unknown>;
+    old.schema = 7;
+    before8(old);
+    expect([old.money, 'fund' in old]).toEqual([total, false]);
+    expect(unreadable(old)).toBeNull();
+    const back = attachSim(sim.world, restoreState(sim.world, old as unknown as SaveHeader, x.regions, x.tileDone));
+    refreshDerived(back);
+    expect(hashState(back.s)).toBe(hashState(sim.s));
+    // it plays on alike, with nothing put up again
+    sim.ev.length = 0;
+    tick(sim, 30);
+    tick(back, 30);
+    expect(hashState(back.s)).toBe(hashState(sim.s));
+    expect(eventsOf(back, 'party')).toEqual([]);
+    expect(eventsOf(back, 'fundOpen')).toEqual([]);
+    // closed: the money stays in hand, and the fund starts at nothing
+    const going = newSim();
+    pluckSome(going, 1);
+    going.s.money = 5_000_000;
+    const z = snap(going);
+    const old2 = JSON.parse(z.json) as Record<string, unknown>;
+    old2.schema = 7;
+    before8(old2);
+    const s2 = restoreState(going.world, old2 as unknown as SaveHeader, z.regions, z.tileDone);
+    expect([s2.money, s2.fund, s2.fundAt, s2.party]).toEqual([5_000_000, 0, -1, 0]);
+    expect(hashState(s2)).toBe(hashState(going.s));
   });
 
   it('migrate a schema 6 save: what it has earned, quietly; one piece for a chain gone off; the perks held as taken', () => {

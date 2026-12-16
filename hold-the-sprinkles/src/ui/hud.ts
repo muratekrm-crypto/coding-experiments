@@ -719,12 +719,14 @@ export class Hud {
     this.counter.frame(f.dt);
     this.first = false;
 
-    if (s.money !== sh.money) {
-      this.moneyValue.textContent = fmtMoney(s.money);
-      sh.money = s.money;
-    }
-    // once the catalog is bought out, the wages are the Staff Party Fund, and the next decoration is in view
+    // once the catalog is bought out, nothing is left to spend on: the box shows the Staff Party Fund,
+    // where the spare wages go, and the next decoration is in view
     const fund = s.fundAt >= 0;
+    const shown = fund ? s.fund : s.money;
+    if (shown !== sh.money) {
+      this.moneyValue.textContent = fmtMoney(shown);
+      sh.money = shown;
+    }
     const label = t(fund ? 'hud.fund' : 'hud.money');
     if (label !== sh.label) {
       this.moneyLabel.textContent = label;

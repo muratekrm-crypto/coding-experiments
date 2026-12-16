@@ -190,7 +190,9 @@ export function removeLastSprinkle(sim: Sim, src: number): boolean {
 
 /**
  * Money arrives. All payments go through here. While a certificate issued on
- * credit is being paid off, half of each payment goes to the debt.
+ * credit is being paid off, half of each payment goes to the debt. Once the
+ * catalog is bought out, what the player keeps is spare and goes into the
+ * Staff Party Fund (party.ts).
  */
 export function pay(sim: Sim, mc: number): void {
   if (mc <= 0) return;
@@ -200,7 +202,8 @@ export function pay(sim: Sim, mc: number): void {
     cut = Math.min(s.debt, Math.floor(mc / 2));
     s.debt -= cut;
   }
-  s.money += mc - cut;
+  if (s.fundAt >= 0) s.fund += mc - cut;
+  else s.money += mc - cut;
   s.earned += mc;
 }
 

@@ -92,8 +92,12 @@ export interface Receipt {
   plaquesTotal: number;
   /** The Second Helping badges held, as indices into ACHIEVEMENTS. */
   badges: number[];
-  /** The Staff Party Fund: open (the catalog is bought out), and how many decorations are up. */
+  /**
+   * The Staff Party Fund: open (the catalog is bought out), what has been paid into it (mc), and how many
+   * decorations are up. Like the review, these stand as they are now: the party goes on after the bell.
+   */
   fund: boolean;
+  fundMc: number;
   party: number;
 }
 
@@ -140,6 +144,7 @@ export function receiptOf(sim: Sim): Receipt {
     plaquesTotal: ACHIEVEMENTS.filter((a) => !a.badge).length,
     badges: ACHIEVEMENTS.flatMap((a, i) => (a.badge && s.ach[i] !== 0 ? [i] : [])),
     fund: s.fundAt >= 0,
+    fundMc: s.fund,
     party: s.party,
   };
 }

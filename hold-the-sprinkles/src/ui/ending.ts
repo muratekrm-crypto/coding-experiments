@@ -208,9 +208,10 @@ export class EndingScreen {
     row(t('receipt.walked'), walkedText(r.walked));
     rule();
 
-    // the Staff Party Fund, once the catalog is bought out: the decorations up so far
+    // the Staff Party Fund, once the catalog is bought out: what the spare wages paid in, and the decorations up so far
     if (r.fund) {
       head('receipt.party');
+      row(t('receipt.fundPaid'), fmtMoney(r.fundMc));
       if (r.party === 0) line('receipt-note', t('receipt.partyNone'));
       for (let i = 0; i < r.party; i++) line('receipt-party', t(partyKey(i, 'name')));
       rule();

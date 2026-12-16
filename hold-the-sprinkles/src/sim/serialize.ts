@@ -21,12 +21,13 @@
 // grows: 3 brought logistics and crew (M3), 4 the Gold Stars, milestones,
 // perks, popping candy, finds and order tickets (M4), 5 the fan, the flies and
 // the end of the shift, 6 the progress record, 7 achievements, the Staff Party
-// Fund and the Second Helping (M5).
+// Fund and the Second Helping (M5), 8 the fund as a sink: its own total, paid
+// from the buy-out on.
 
 import { CATALOG, CERT_ITEM, catalogIndex, findItem, levelCount } from '../content/catalog.ts';
 import { BOT_TUNING } from '../content/crew.ts';
 import { ACHIEVEMENTS } from '../content/achievements.ts';
-import { PARTY } from '../content/party.ts';
+import { partyUp } from '../content/party.ts';
 import { STAT_DEFAULTS, type Derived } from '../content/stats.ts';
 import { FINDS, HAIR_INDEX } from '../content/finds.ts';
 import { MOMENTS } from '../content/moments.ts';
@@ -162,8 +163,9 @@ export interface SaveHeader {
   bigChain: number;
   perksTaken: number;
   perksBack: number;
-  /** The Staff Party Fund: the tick it opened (-1: not yet), and the decorations up. */
+  /** The Staff Party Fund: the tick it opened (-1: not yet), its total in mc, and the decorations up. */
   fundAt: number;
+  fund: number;
   party: number;
 }
 
@@ -316,6 +318,7 @@ export function makeHeader(s: GameState): SaveHeader {
     perksTaken: s.perksTaken,
     perksBack: s.perksBack,
     fundAt: s.fundAt,
+    fund: s.fund,
     party: s.party,
   };
 }
@@ -333,7 +336,7 @@ function levelsById(levels: Uint8Array): Record<string, number> {
 }
 
 /** State schemas this build can bring up to date (the current one needs nothing). */
-const MIGRATABLE_SCHEMAS = new Set([2, 3, 4, 5, 6, STATE_SCHEMA]);
+const MIGRATABLE_SCHEMAS = new Set([2, 3, 4, 5, 6, 7, STATE_SCHEMA]);
 
 /**
  * Schema 2 to 3: logistics and crew arrived. Nobody had any of it yet, so it
@@ -483,6 +486,23 @@ function schema6to7(h: Record<string, unknown>): Record<string, unknown> {
 }
 
 /**
+ * Schema 7 to 8: the Staff Party Fund became a sink. Under schema 7 the fund
+ * was the money in hand once the catalog was bought out (nothing was taken),
+ * and the money box showed it as the fund: so an open fund takes that money as
+ * its total, and the money in hand becomes 0, which is what the player saw.
+ * The receipt's money left at the bell stays as it was printed.
+ */
+function schema7to8(h: Record<string, unknown>): Record<string, unknown> {
+  const open = typeof h.fundAt === 'number' && h.fundAt >= 0;
+  return {
+    ...h,
+    schema: 8,
+    money: open ? 0 : h.money,
+    fund: open ? h.money : 0,
+  };
+}
+
+/**
  * Bring an older header up to the current format and schema. Format 1 (the
  * toy) had no catalog, colonies, debt or Time Clock: they start empty, exactly
  * as they would have in a new game. Each later schema step adds what arrived
@@ -517,6 +537,7 @@ export function migrateHeader(raw: unknown): { header: SaveHeader; from: number;
   if (h.schema === 4) h = schema4to5(h);
   if (h.schema === 5) h = schema5to6(h);
   if (h.schema === 6) h = schema6to7(h);
+  if (h.schema === 7) h = schema7to8(h);
   return { header: h as unknown as SaveHeader, from: from as number, fromSchema };
 }
 
@@ -905,7 +926,8 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
   if (!MODES.includes(mode)) throw new SaveError('field', 'mode');
   if (mode === MODE_FIRST && starsBy[STAR_KEPT] !== 0) throw new SaveError('stars', `${starsBy[STAR_KEPT]} kept on a first shift`);
   // Achievements: known ones, earned by now (or kept from an earlier shift); the largest chain, and
-  // perks taken and put back; the fund opened only on a bought-out catalog, decorations only with it.
+  // perks taken and put back; the fund opened only on a bought-out catalog, taking all the money in hand,
+  // with a total only once open and no decoration its total has not reached.
   const ach = readAch(h.ach, tick);
   const bigChain = count(h.bigChain, 'bigChain');
   if (bigChain > 0 && chainSeq === 0) throw new SaveError('field', 'bigChain');
@@ -913,8 +935,10 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
   const perksBack = count(h.perksBack, 'perksBack');
   const fundAt = num(h.fundAt, 'fundAt');
   if (!tickOk(fundAt) || (fundAt >= 0 && !boughtOut({ mode, levels }))) throw new SaveError('field', 'fundAt');
+  const fund = count(h.fund, 'fund');
+  if ((fundAt < 0 && fund > 0) || (fundAt >= 0 && money > 0)) throw new SaveError('field', 'fund');
   const party = count(h.party, 'party');
-  if (party > PARTY.length || (party > 0 && fundAt < 0)) throw new SaveError('field', 'party');
+  if (party > partyUp(fund)) throw new SaveError('field', 'party');
 
   const state: GameState = {
     schema: STATE_SCHEMA,
@@ -1002,6 +1026,7 @@ export function restoreState(world: World, raw: SaveHeader, regions: Uint8Array[
     perksTaken,
     perksBack,
     fundAt,
+    fund,
     party,
   };
   // a save from before the achievements gets those it has already earned, quietly
