@@ -3703,3 +3703,26 @@ Numbered, newest last. One or two sentences of reasoning each.
     the end begins, so it falls outside the panel's window. The whole-game test now checks the crew rows
     with one left and with the plate held up after the bell. The stale end-of-shift pictures are retaken
     at M5-13.
+- **D216. The payback medians' rise is judged on the five seeds pooled (the user's answer, 2026-12-17;
+  D207's open question).**
+  - *The question.* D207 kept `payback.rise` per seed (no half-hour median a fifth below the highest
+    before it, none over 44 minutes) and measured that on this content even a smoothly rising economy
+    meets it on all five seeds only about one time in twenty, while pooled over the five seeds (53 to 118
+    judged levels a half hour) a fifth sees a fall on 0.5% of smooth pooled runs. It left the pooled
+    reading to the user, because it loosens the band for a single run. LG-4 (its decisions are numbered at
+    its merge) then found no price table that met the per-seed reading together with the finish band and
+    the best-payback policy's four-minute gap.
+  - *The user's answer.* Asked on 2026-12-17 at about 03:40 UTC ("May the payback check judge the five
+    test runs together instead of one at a time?"), with the limits unchanged and judging together
+    recommended. The answer, at about 06:03 UTC: "Judge them together".
+  - *The reading.* The matrix reads `payback.rise` on the reference player's judged levels (D198's set)
+    from all five seeds together, by half hour of the shift clock: in each half hour that every seed's run
+    covers in full (D108's rule, applied to all five), the median of the pooled levels. No pooled median a
+    fifth below the highest pooled median before it, and none over 44 minutes. Each seed's own medians stay
+    in the report, shown and not gated.
+  - *What stays as it was.* `payback.min`, `payback.start` and `payback.outliers` are read run by run (an
+    outlier is still judged against its own run's half-hour median: the answer covered the rise), and the
+    limits (a fifth, 44 minutes) are unchanged. `npm run check` runs the house seed alone and cannot pool:
+    it reports that seed's reading of the rise without gating it; the matrix (`npm run balance`, and so
+    `npm run verify`) gates the pooled reading.
+  - *Built by* LG-5, with tests that pin the pooled reading as D207's pin the per-seed one.

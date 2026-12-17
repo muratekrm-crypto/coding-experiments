@@ -155,12 +155,17 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   the deck running out at 3:50 (D211): once the last ticket prints, the swapped party orders come round
   together and the reference's window fills with shopping and perk trips; decide when they come round,
   or a longer deck.
+- **LG-5** The late game's balance, second pass (after LG-4, from its branch; D216): the payback medians'
+  rise read on the five seeds pooled; the bell near 4:25 on the house seed and every seed inside 4:15 to
+  5:00 with room; share.4:00, payback.outliers (the late hand levels), removal.rising, novelty.max (the
+  gaps after the zone 8 and 9 certificates) and the expert's floor; `OPEN_UNTIL_M5_EXIT` emptied; merged
+  with LG-2 and LG-4 once `npm run check` is green.
 - **M7-14** The final independent review against the brief, with screenshots, and its findings fixed.
 
 ## Order of work
 
 1. M5 exit: M5-1, M5-2, M5-3, M5-4, M5-5, M5-6, M5-7, M5-8, M5-9, M5-10, M5-11, M5-12.
-2. The late game (D190): LG-1, LG-2, LG-3, LG-4; M5-14; then M5-13 (verify, commit, demo).
+2. The late game (D190): LG-1, LG-2, LG-3, LG-4, LG-5; M5-14; then M5-13 (verify, commit, demo).
 3. M6: M6-1 to M6-24, then M6-25 (demo).
 4. M7: M7-1 to M7-13, then M7-14 (the final review) and the demo.
 5. Stretch goals S-1 to S-4, only after every check passes.

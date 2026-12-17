@@ -111,8 +111,12 @@ and at each milestone exit.
   certificates as the soak for late money; the 2:30 to 3:00 bump (D207) is the place to flatten.
 - Asked the user (about 03:40 UTC): D207 left to the user whether the payback medians are judged on the
   five seeds pooled rather than seed by seed (per seed, even a smoothly rising economy meets payback.rise
-  on all five seeds about one time in twenty). The next job (LG-5, tier 5, from 65247c86) waits for the
-  answer. No demo this time: LG-4 changes nothing a player can see and nothing is merged.
+  on all five seeds about one time in twenty). No demo this time: LG-4 changes nothing a player can see
+  and nothing is merged. The user's answer (about 06:03 UTC): "Judge them together", recorded as D216.
+- Running since about 06:10 UTC: LG-5 (tier 5; brief in the session's scratchpad, `briefs/lg-5.md`) in
+  its own worktree on `job/lg-5`, from LG-4's 65247c86: D216's pooled reading, then the late game's bands
+  (`docs/JOBS.md`). LG-2, LG-4 and LG-5 merge together once `npm run check` is green; D215 is LG-2's,
+  LG-4's and LG-5's decisions take D217 on.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
