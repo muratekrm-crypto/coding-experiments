@@ -106,6 +106,7 @@ out vec3 vCol;
 out vec3 vLocal;
 out float vPattern;
 out float vGlow;          // the field's straggler glow (field.ts): a piece in flight has left its tile
+out float vGust;          // the field's Fan Remote swath (field.ts): likewise
 #ifdef CANDY
 out float vSeed;
 #endif
@@ -115,6 +116,7 @@ vec3 rotZ(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(c * p.x -
 
 void main() {
   vGlow = 0.0;
+  vGust = 0.0;
   float t = (uFxTime - aAnim.x) / aAnim.y;
   if (t < 0.0 || t >= 1.0) {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);

@@ -1,15 +1,18 @@
 // The Fan Remote with real input (docs/SPEC.md, "Tools": the fan; M5). Bought,
-// it says how a gust is called; G calls one along the aim with any tool in
-// hand: the gust clears its strip and pays at once, the fan's key on the tool
-// card drains and fills again as the fan comes round, and a press while it
-// cools says so. The remote's own key puts it in hand, with its footer. The
-// hooks stage purchases and positions and read the results; every action is a
-// real key.
+// it says how a gust is called; G calls one at the reticle's point with any
+// tool in hand: the gust lands there, clears its strip on away from the player
+// and pays at once, the fan's key on the tool card drains and fills again as
+// the fan comes round, and a press while it cools says so. The remote's own key
+// puts it in hand, with its footer, and the strip a gust would take shows on
+// the glaze; pointed beyond the fan's reach it shows the reach instead and a
+// press says so. From the Glazier's seat the reticle stays up and the use
+// button calls it there too. The hooks stage purchases and positions, point
+// the camera and read the results; every action is a real key or button.
 
 import type { Page } from '@playwright/test';
 import { STAT_DEFAULTS } from '../../src/content/stats.ts';
-import { TOOL_FAN, TOOL_TUNING } from '../../src/content/tools.ts';
-import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
+import { TOOL_FAN, TOOL_RIDE, TOOL_TUNING } from '../../src/content/tools.ts';
+import { R_MAJOR, R_TUBE, ringAt, surfDist } from '../../src/sim/geom.ts';
 import { SRC_FAN } from '../../src/sim/state.ts';
 import { expect, test } from './fixtures.ts';
 import { ALL_CERTS, own } from './stage.ts';
@@ -19,7 +22,19 @@ interface State {
   tool: number;
   earned: number;
   removedBy: number[];
-  fan: { cd: number; gusts: number; going: boolean };
+  fan: { cd: number; gusts: number; going: boolean; plan: { why: string; u: number; v: number; yaw: number; len: number } };
+  player: { u: number; v: number; yaw: number; rideYaw: number };
+  camera: { yaw: number; pitch: number };
+}
+
+interface GustFoot {
+  shown: number;
+  u: number;
+  v: number;
+  yaw: number;
+  len: number;
+  fill: number;
+  reach: number;
 }
 
 const state = (page: Page): Promise<State> => page.evaluate(() => window.__hts!.state() as unknown as State);
@@ -32,6 +47,18 @@ const fanKey = (page: Page): Promise<{ charge: number; ready: boolean; text: str
     if (!k) return null;
     return { charge: Number.parseFloat(k.style.getPropertyValue('--charge') || '100'), ready: k.classList.contains('ready'), text: k.textContent ?? '' };
   });
+
+/** The Fan Remote's swath as drawn on the glaze this frame. */
+const foot = (page: Page): Promise<GustFoot> => page.evaluate(() => (window.__hts!.feedback() as { gustFoot: GustFoot }).gustFoot);
+/** Press a key for a tenth of a second, and a tenth of a second more. */
+async function press(page: Page, key: string): Promise<void> {
+  await page.keyboard.down(key);
+  await tick(page, 0.1);
+  await page.keyboard.up(key);
+  await tick(page, 0.1);
+}
+/** The point `along` metres ahead along +u and `across` metres toward +v of (u, v). */
+const off = (u: number, v: number, along: number, across: number): [number, number] => [u + along / ringAt(v), v + across / R_TUBE];
 
 /** Load a fresh shift, run the staging code in the page, and be at work with the world frozen. */
 async function begin(page: Page, stage: string): Promise<void> {
@@ -121,4 +148,101 @@ test('the Fan Remote: bought, it says how; G calls a gust that clears its strip 
   await page.mouse.up();
   await tick(page, 0.1);
   expect((await state(page)).fan.gusts).toBe(2);
+});
+
+
+test('the Fan Remote aimed: its strip shows where the reticle points; the gust lands there, away from the player; beyond the reach it shows the reach and says so; from the seat it is aimed and called too', async ({ page }) => {
+  // out on open frosting, 20 m from the Pass, facing along the ring away from it
+  await begin(page, `${own([['fan.unlock', 1], ALL_CERTS])}
+    const s0 = h.state();
+    h.teleport(s0.player.u + 20 / (${R_MAJOR} + ${R_TUBE} * Math.sin(s0.player.v)), s0.player.v);
+    h.look(0, -0.2);
+    h.advance(0.3, 10);`);
+  const hint = page.locator('.hint');
+  const reticle = page.locator('.reticle');
+  // the remote in hand, by its own key: nothing shows until it points at the glaze
+  await press(page, `Digit${TOOL_FAN + 1}`);
+  const s0 = await state(page);
+  expect(s0.tool).toBe(TOOL_FAN);
+  const { u: pu, v: pv } = s0.player;
+
+  // point at the glaze 10 m ahead and 8 m to the left: the strip it would take shows there, ready
+  const [tu, tv] = off(pu, pv, 10, 8);
+  await page.evaluate(([u, v]) => window.__hts!.lookAt(u, v), [tu, tv]);
+  await tick(page, 0.1);
+  const f0 = await foot(page);
+  expect(f0.shown).toBe(1);
+  expect(surfDist(f0.u, f0.v, tu, tv)).toBeLessThan(0.4);
+  expect(f0.fill).toBe(1);
+  expect(f0.len).toBeCloseTo(STAT_DEFAULTS.gustLength, 3);
+  // it runs on away from the player, along the bearing to the point
+  expect(Math.abs(f0.yaw - Math.atan2(8, 10))).toBeLessThan(0.05);
+  await expect(reticle).not.toHaveClass(/far|hidden/);
+
+  // what lies down the strip, and round the player's feet
+  const down: [number, number] = [tu + (15 * Math.cos(f0.yaw)) / ringAt(tv), tv + (15 * Math.sin(f0.yaw)) / R_TUBE];
+  const count = (pts: number[]): Promise<number[]> => page.evaluate((p) => window.__hts!.discCounts(p, 1.5, 1e6), pts);
+  const [down0, feet0] = await count([down[0], down[1], pu, pv]);
+  expect(down0).toBeGreaterThan(500);
+
+  // G: the gust lands at the point and is drawn landing, its front on its way
+  await page.keyboard.down('KeyG');
+  await tick(page, 0.1);
+  await page.keyboard.up('KeyG');
+  expect((await state(page)).fan.gusts).toBe(1);
+  const f1 = await foot(page);
+  expect(f1.shown).toBe(2);
+  expect(surfDist(f1.u, f1.v, f0.u, f0.v)).toBeLessThan(0.4);
+  await tick(page, TOOL_TUNING.gustTravel + 0.3);
+  const after = await state(page);
+  expect(after.fan.going).toBe(false);
+  // the strip down from the point is bare; the ground at the player's feet is as it was
+  const [down1, feet1] = await count([down[0], down[1], pu, pv]);
+  expect(down1).toBeLessThan(down0 * 0.05);
+  expect(feet1).toBe(feet0);
+  expect(after.removedBy[SRC_FAN]).toBeGreaterThan(5000);
+  // cooling down, the strip is drawn again, washed in only part way
+  const f2 = await foot(page);
+  expect(f2.shown).toBe(1);
+  expect(f2.fill).toBeGreaterThan(0);
+  expect(f2.fill).toBeLessThan(0.5);
+
+  // pointed far beyond the reach: the reach is drawn round the feet, the reticle dims, and a press says so
+  await tick(page, STAT_DEFAULTS.fanCooldown);
+  expect((await state(page)).fan.cd).toBe(0);
+  const [fu, fv] = off(pu, pv, TOOL_TUNING.gustReach + 12, 0);
+  await page.evaluate(([u, v]) => window.__hts!.lookAt(u, v), [fu, fv]);
+  await tick(page, 0.1);
+  const f3 = await foot(page);
+  expect(f3.shown).toBe(0);
+  expect(f3.reach).toBe(1);
+  await expect(reticle).toHaveClass(/far/);
+  await press(page, 'KeyG');
+  expect((await state(page)).fan.gusts).toBe(1);
+  expect((await state(page)).fan.cd).toBe(0);
+  await expect(hint).toContainText(`Too far for a gust. Point within ${TOOL_TUNING.gustReach} m.`);
+
+  // on the Glazier, the camera behind it: the reticle stays up, the strip shows where it points,
+  // and the use button calls the gust there, off to the Glazier's side
+  await press(page, `Digit${TOOL_RIDE + 1}`);
+  await tick(page, 0.5);
+  const r0 = await state(page);
+  expect(r0.tool).toBe(TOOL_RIDE);
+  const [su, sv] = off(r0.player.u, r0.player.v, 2, -10);
+  await page.evaluate(([u, v]) => window.__hts!.lookAt(u, v), [su, sv]);
+  await tick(page, 0.1);
+  await expect(reticle).not.toHaveClass(/far|hidden/);
+  const f4 = await foot(page);
+  expect(f4.shown).toBe(1);
+  expect(surfDist(f4.u, f4.v, su, sv)).toBeLessThan(0.4);
+  const side: [number, number] = [su + (12 * Math.cos(f4.yaw)) / ringAt(sv), sv + (12 * Math.sin(f4.yaw)) / R_TUBE];
+  const [side0] = await count([side[0], side[1]]);
+  expect(side0).toBeGreaterThan(500);
+  await page.mouse.down();
+  await tick(page, 0.1);
+  await page.mouse.up();
+  await tick(page, TOOL_TUNING.gustTravel + 0.3);
+  expect((await state(page)).fan.gusts).toBe(2);
+  const [side1] = await count([side[0], side[1]]);
+  expect(side1).toBeLessThan(side0 * 0.05);
 });

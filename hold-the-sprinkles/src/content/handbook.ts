@@ -72,7 +72,7 @@ export const HANDBOOK: readonly HandbookPage[] = [
   { id: 'posts', opens: [{ stat: 'postsUnlocked' }], lines: 3, rule: true },
   { id: 'glazier', opens: [{ stat: 'rideUnlocked' }], lines: 4, rule: true },
   { id: 'flies', opens: [{ stat: 'fliesUnlocked' }, { stat: 'flyFlag' }], lines: 4, rule: true },
-  { id: 'fan', opens: [{ stat: 'fanUnlocked' }], lines: 4, rule: true },
+  { id: 'fan', opens: [{ stat: 'fanUnlocked' }], lines: 5, rule: true },
 ];
 
 /** A page's place in HANDBOOK by id (-1 if there is none). */

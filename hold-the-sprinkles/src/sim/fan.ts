@@ -1,19 +1,29 @@
 // The Fan Remote (docs/SPEC.md, "Tools"): point, and the diner's ceiling fan
-// sends a gust that scours a long swath. A cooldown, not a resource.
+// sends a gust that scours a long swath from there. A cooldown, not a
+// resource.
 //
-// A gust is called along the aim's heading, on foot or from the Glazier's
-// seat: with the remote in hand the use button calls it, from the seat the use
-// button calls it too (the hands are on the wheel and have nothing else to
-// do), and the gust key calls it whatever is in hand. Its swath starts
-// gustStart metres ahead of the player and is gustWidth wide; its front runs
-// gustLength metres in gustTravel seconds and takes everything it passes,
-// paid at once at the tool value, like a popping-candy chain: a gust's forty
-// thousand sprinkles would not fit any pouch, and a fan that stopped at a full
-// pouch would be a chore. It is the player's own work (SRC_FAN): it uncovers
-// finds and lights the popping candy it passes. Like everything else it stops
-// at the border of an uncertified zone and leaves the last sprinkle alone. At
-// the frosting's edge it dies away, or, with the fanBounce perk, comes back
-// once. The cooldown starts when the gust is called.
+// Where it lands: the reticle's point on the glaze, no further than gustReach
+// from the player's feet, is where the gust touches down; from there it
+// scours a swath gustLength long and gustWidth wide, straight on away from the
+// player (along the line from the player's feet through the point; for a
+// point at the feet, the way the player faces). Pointed at the glaze just
+// ahead, it runs down the way ahead; pointed off to the side of the Glazier,
+// it runs out across the glaze beside the lanes being driven. Its front runs
+// the swath in gustTravel seconds and takes everything it passes, paid at once
+// at the tool value, like a popping-candy chain: a gust's forty thousand
+// sprinkles would not fit any pouch, and a fan that stopped at a full pouch
+// would be a chore. It is the player's own work (SRC_FAN): it uncovers finds
+// and lights the popping candy it passes. Like everything else it stops at the
+// border of an uncertified zone and leaves the last sprinkle alone. At the
+// frosting's edge it dies away, or, with the fanBounce perk, comes back once.
+// A point beyond reach, off the frosting or in an uncertified zone, or no
+// point at all, is refused with a reason and costs nothing. The cooldown
+// starts when the gust is called.
+//
+// It is called with the gust key whatever is in hand, and with the use button
+// with the remote in hand or from the Glazier's seat (the hands are on the
+// wheel and have nothing else to do); held, the use button calls the next gust
+// the moment the fan is cool, wherever the reticle then points.
 //
 // The front moves along a line of constant heading on the unrolled frosting
 // (the frame the player walks in), a slab of the swath a tick: what the front
@@ -21,8 +31,8 @@
 // the local frame at the slab's middle, as the Glazier's deck is.
 
 import { TOOL_FAN, TOOL_RIDE, TOOL_TUNING } from '../content/tools.ts';
-import { dcos, dsin, wrapPi, wrapTau } from './dmath.ts';
-import { CELL_H, DU, DV, GU_MASK, GU_SHIFT, GV, ROW_V, R_TUBE, V_MAX, ringAt, slotHash, slotU, slotV, tileAt, tileOfCell } from './geom.ts';
+import { datan2, dcos, dsin, wrapPi, wrapTau } from './dmath.ts';
+import { CELL_H, DU, DV, EYE_HEIGHT, GU_MASK, GU_SHIFT, GV, ROW_V, R_TUBE, V_MAX, castAim, ringAt, slotHash, slotU, slotV, tileAt, tileOfCell } from './geom.ts';
 import { pay, removeBitsFx } from './removal.ts';
 import { BTN_GUST, BTN_USE, DT, SRC_FAN, TICK_HZ, type Gust, type InputFrame, type Sim } from './state.ts';
 
@@ -30,6 +40,114 @@ import { BTN_GUST, BTN_USE, DT, SRC_FAN, TICK_HZ, type Gust, type InputFrame, ty
 const CELL_HALF_DIAG = 0.21;
 /** Each slab reaches this far back over the last one, so that no sprinkle falls between two slabs. */
 const OVERLAP = 0.02;
+/** The reticle's ray is followed this many times the reach, so that a point too far away can be told from none at all. */
+const AIM_FAR = 3;
+/** A point closer to the feet than this (metres) has no clear way away from the player: the gust runs the way the player faces. */
+const AT_FEET = 1;
+/** The swath is walked from its point in steps of this many metres to find where the gust will stop (for the footprint). */
+const PLAN_STEP = 0.5;
+
+/**
+ * What a gust called now would do (planGust): why it would be refused ('' when
+ * it would not), the point it touches down at (tu, tv), the way it runs from
+ * there, how far it will run (its length, or less where it will die at the
+ * frosting's edge or an uncertified zone), and its width.
+ */
+export interface GustPlan {
+  why: '' | 'aim' | 'far' | 'edge' | 'cert';
+  tu: number;
+  tv: number;
+  yaw: number;
+  len: number;
+  wid: number;
+}
+
+export function newGustPlan(): GustPlan {
+  return { why: 'aim', tu: 0, tv: 0, yaw: 0, len: 0, wid: 0 };
+}
+
+const _plan = newGustPlan();
+const _hit = new Float64Array(2);
+
+/** Height over the glaze the fan is aimed from: the seat's on the Glazier, else the eye's. */
+export function fanEye(sim: Sim): number {
+  const p = sim.s.p;
+  return p.tool === TOOL_RIDE ? TOOL_TUNING.seatEye : EYE_HEIGHT + p.hop;
+}
+
+/** The way the player faces: the Glazier's heading from its seat, else the way the player looks and walks. */
+export function gustHeading(sim: Sim): number {
+  const p = sim.s.p;
+  return wrapPi(p.tool === TOOL_RIDE ? p.rideYaw : p.yaw);
+}
+
+function gustGround(sim: Sim, u: number, v: number): boolean {
+  return v > -V_MAX && v < V_MAX && sim.s.zoneCert[sim.world.tileZone[tileAt(u, v)]] === 1;
+}
+
+/**
+ * Where a gust called along this aim would land, written into `out`; false,
+ * with the reason in out.why, when it could not be called there: the ray meets
+ * no glaze ('aim'), or planGustAt refuses the point it meets. It changes
+ * nothing: the footprint on the glaze reads it too.
+ */
+export function planGust(sim: Sim, aimYaw: number, aimPitch: number, out: GustPlan): boolean {
+  const p = sim.s.p;
+  out.wid = sim.d.gustWidth;
+  out.len = 0;
+  out.why = 'aim';
+  if (castAim(p.u, p.v, fanEye(sim), aimYaw, aimPitch, AIM_FAR * TOOL_TUNING.gustReach, _hit) < 0) return false;
+  return planGustAt(sim, _hit[0], _hit[1], out);
+}
+
+/**
+ * The swath of a gust touching down at (tu, tv), written into `out`; false,
+ * with the reason in out.why, when the point is beyond gustReach of the
+ * player's feet ('far'), off the frosting ('edge') or in an uncertified zone
+ * ('cert'). It runs from the point straight on away from the player, to its
+ * length or to where it will die first (the frosting's edge or a border).
+ */
+export function planGustAt(sim: Sim, tu: number, tv: number, out: GustPlan): boolean {
+  const p = sim.s.p;
+  out.wid = sim.d.gustWidth;
+  out.len = 0;
+  out.tu = tu;
+  out.tv = tv;
+  // the way away from the player through the point, on the unrolled frosting
+  const dx = wrapPi(tu - p.u) * ringAt(0.5 * (p.v + tv));
+  const dy = (tv - p.v) * R_TUBE;
+  const dist = Math.sqrt(dx * dx + dy * dy);
+  out.yaw = dist < AT_FEET ? gustHeading(sim) : datan2(dy, dx);
+  if (dist > TOOL_TUNING.gustReach) {
+    out.why = 'far';
+    return false;
+  }
+  if (tv <= -V_MAX || tv >= V_MAX) {
+    out.why = 'edge';
+    return false;
+  }
+  if (!gustGround(sim, tu, tv)) {
+    out.why = 'cert';
+    return false;
+  }
+  // on from the point, to where the front will die (for the footprint: the gust itself finds out as it goes)
+  const L = sim.d.gustLength;
+  const cy = dcos(out.yaw);
+  const sy = dsin(out.yaw);
+  let u = tu;
+  let v = tv;
+  while (out.len < L) {
+    const st = Math.min(PLAN_STEP, L - out.len);
+    const nu = wrapTau(u + (st * cy) / ringAt(v));
+    const nv = v + (st * sy) / R_TUBE;
+    if (!gustGround(sim, nu, nv)) break;
+    u = nu;
+    v = nv;
+    out.len += st;
+  }
+  out.why = '';
+  return true;
+}
 
 /** Can a gust be called now (the remote owned, no gust on its way, the cooldown over)? */
 export function fanReady(sim: Sim): boolean {
@@ -48,7 +166,7 @@ export function gustAsked(sim: Sim, inp: InputFrame): boolean {
   return (inp.buttons & BTN_USE) !== 0 && (p.tool === TOOL_FAN || p.tool === TOOL_RIDE);
 }
 
-function blocked(sim: Sim, why: 'cert' | 'edge' | 'cooldown' | 'last'): void {
+function blocked(sim: Sim, why: 'cert' | 'edge' | 'cooldown' | 'last' | 'far' | 'aim'): void {
   if (sim.blockCd <= 0) {
     sim.ev.push({ t: 'blocked', why });
     sim.blockCd = 0.6;
@@ -56,11 +174,11 @@ function blocked(sim: Sim, why: 'cert' | 'edge' | 'cooldown' | 'last'): void {
 }
 
 /**
- * Call a gust along the player's aim. Refused, with a 'blocked' event, while
- * the fan cools down or when the swath would start off the frosting or on
- * uncertified ground (nothing is spent then). Once the last sprinkle is the
- * only one left everything else has stopped (endgame.ts): a press then says
- * that only the tweezers take it.
+ * Call a gust at the reticle's point (planGust). Refused, with a 'blocked'
+ * event, while the fan cools down or when there is nowhere for it to land
+ * (nothing is spent then). Once the last sprinkle is the only one left
+ * everything else has stopped (endgame.ts): a press then says that only the
+ * tweezers take it.
  */
 export function callGust(sim: Sim, pressed: boolean): boolean {
   const s = sim.s;
@@ -75,22 +193,16 @@ export function callGust(sim: Sim, pressed: boolean): boolean {
     return false;
   }
   const p = s.p;
-  const yaw = p.aimYaw;
-  const start = TOOL_TUNING.gustStart;
-  const u = wrapTau(p.u + (start * dcos(yaw)) / ringAt(p.v));
-  const v = p.v + (start * dsin(yaw)) / R_TUBE;
-  if (v <= -V_MAX || v >= V_MAX) {
-    if (pressed) blocked(sim, 'edge');
-    return false;
-  }
-  if (s.zoneCert[sim.world.tileZone[tileAt(u, v)]] !== 1) {
-    if (pressed) blocked(sim, 'cert');
+  const plan = _plan;
+  if (!planGust(sim, p.aimYaw, p.aimPitch, plan)) {
+    if (pressed && plan.why !== '') blocked(sim, plan.why);
     return false;
   }
   const g: Gust = {
-    u,
-    v,
-    yaw,
+    u: plan.tu,
+    v: plan.tv,
+    yaw: plan.yaw,
+    // its whole length: it finds the edge or a border on the way
     left: d.gustLength,
     wid: d.gustWidth,
     step: d.gustLength / (TOOL_TUNING.gustTravel * TICK_HZ),
@@ -101,7 +213,7 @@ export function callGust(sim: Sim, pressed: boolean): boolean {
   s.gust = g;
   s.fanCd = d.fanCooldown;
   s.gusts++;
-  sim.ev.push({ t: 'gust', u, v, yaw, len: g.left, wid: g.wid });
+  sim.ev.push({ t: 'gust', u: g.u, v: g.v, yaw: g.yaw, len: g.left, wid: g.wid, run: plan.len });
   return true;
 }
 

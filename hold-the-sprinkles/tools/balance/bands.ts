@@ -87,9 +87,15 @@ export function shareAtCheckpoint(r: RunResult, m: number): number | undefined {
 // with them, the reference takes its perks a few minutes sooner, and the late game answers that strongly (the house
 // seed's share at 4:00 went to 81.8%, its finds to one every 12:11); share.4:00 already missed on three matrix seeds.
 // Both are LG-4's, with the bell and the stars
-export const OPEN_UNTIL_M5_EXIT = new Set<string>(['cadence.best', 'finds.pace', 'novelty.max', 'payback.outliers', 'payback.rise', 'payback.start', 'removal.rising', 'share.4:00']);
+// payback.start, finds.pace and cadence.best left it in LG-4: met on every seed of the matrix (the first tweezers
+// level cheaper and the second a bigger step; the crew's spots and the Glazier's stretches as a player picks them)
+// payback.rise left it with D216: the matrix gates it on the five seeds pooled (paybackRiseBand); one seed's reading,
+// payback.rise.seed, is shown and gated nowhere, so --quick no longer gates it on the first two hours either
+// share.4:00 left it in LG-5: met on every seed of the matrix (71.7% to 77.7%) once the late tickets tipped less,
+// the crew's late levels gave less and the late levels were repriced (the bell at 4:18 to 4:25)
+export const OPEN_UNTIL_M5_EXIT = new Set<string>(['novelty.max', 'payback.outliers', 'removal.rising']);
 /** Open bands that were gated on the first two hours before the runs reached the bell; the rest were reported only. */
-export const GATED_TO_TWO_HOURS = new Set<string>(['novelty.max', 'payback.rise']);
+export const GATED_TO_TWO_HOURS = new Set<string>(['novelty.max']);
 
 /**
  * Bands read over the whole game: a run cut off before the bell cannot meet them (the yardstick
@@ -525,6 +531,106 @@ export function timeSavers(r: RunResult): { t: number; item: string; level: numb
   return out;
 }
 
+/**
+ * "A median that rises smoothly ... to no more than about 40 minutes in the last hour" (D207): no half-hour median
+ * more than this share below the highest before it...
+ */
+export const RISE_FALL = 0.2;
+/** ... and none over this many seconds ("about 40" minutes, a tenth over, as D50 reads "about"). */
+export const RISE_MAX = 44 * MIN;
+
+/** One half hour of the shift clock in the payback reading: which (0 is 0:00 to 0:30), its median payback (seconds) and the judged levels it holds. */
+export interface PaybackHalf {
+  h: number;
+  med: number;
+  n: number;
+}
+
+/**
+ * The half-hour medians of the judged paybacks (D198's levels, `paybacks`) of one run, or of several pooled (D216): in
+ * each half hour that every run covers in full (D108), the median of all the levels the runs bought in it together, not
+ * a median of their medians. A half hour with no judged level is passed over. The stub after the last full half hour is
+ * no half hour (in a run to the bell its last 12 to 23 minutes, whose 2 to 8 judged levels are in no median).
+ */
+export function paybackHalves(runs: readonly RunResult[]): PaybackHalf[] {
+  if (runs.length === 0) return [];
+  const secs = Math.min(...runs.map((r) => r.secs));
+  const pbs = runs.map((r) => paybacks(r));
+  const out: PaybackHalf[] = [];
+  for (let h = 0; (h + 1) * 30 * MIN <= secs; h++) {
+    const xs = pbs.flatMap((pb) => pb.filter((p) => p.t >= h * 30 * MIN && p.t < (h + 1) * 30 * MIN).map((p) => p.s));
+    if (xs.length === 0) continue;
+    out.push({ h, med: median(xs), n: xs.length });
+  }
+  return out;
+}
+
+/** Do half-hour medians rise smoothly (D207): none more than a fifth below the highest before it, and none over 44 minutes? */
+export function risesSmoothly(meds: readonly number[]): boolean {
+  let high = 0;
+  for (const m of meds) {
+    if (m < (1 - RISE_FALL) * high || m > RISE_MAX) return false;
+    high = Math.max(high, m);
+  }
+  return true;
+}
+
+/** Half-hour medians as the report shows them ("0-30: 6:25; 30-60: 16:01"), with the levels each holds when `counts`. */
+export function halvesText(hs: readonly PaybackHalf[], counts = false): string {
+  return hs.map((x) => `${x.h * 30}-${(x.h + 1) * 30}: ${fmtClock(x.med)}${counts ? ` (${x.n})` : ''}`).join('; ') || 'n/a';
+}
+
+/** What `payback.rise` asks, in words. */
+const RISE_TEXT = 'median payback rises smoothly by half hour (none more than a fifth below the highest before it), to no more than about 40 minutes (at most 44)';
+
+/**
+ * The matrix's `payback.rise` (D216, the user's answer to D207's question): the reference's judged levels from every
+ * seed of the matrix together, by half hour of the shift clock, in each half hour that every seed's run covers in full;
+ * the pooled medians must rise smoothly (`risesSmoothly`). Gated by the matrix. A half hour pools 53 to 118 levels,
+ * where one seed's holds 9 to 17 and moves about a fifth by chance (D207); each seed's own reading is
+ * `payback.rise.seed`, shown and not gated.
+ */
+export function paybackRiseBand(runs: readonly RunResult[]): BandResult {
+  const hs = paybackHalves(runs);
+  return {
+    id: 'payback.rise',
+    text: `${RISE_TEXT}: the reference's levels from the ${runs.length} seeds pooled, in the half hours every seed's run covers in full`,
+    value: halvesText(hs, true),
+    pass: risesSmoothly(hs.map((x) => x.med)),
+    gate: true,
+  };
+}
+
+/**
+ * The matrix report's payback table (D216): the half-hour medians of each seed's reference run and of the seeds pooled,
+ * each with the levels it holds. A median more than a fifth below the highest before it in its column, or over 44
+ * minutes, is in bold; the pooled column is the gated one, the seeds' are shown.
+ */
+export function paybackRiseTable(runs: readonly RunResult[]): string[] {
+  const seedName = (seed: number): string => (seed === HOUSE_SEED ? 'house' : String(seed));
+  const cols = [...runs.map((r) => paybackHalves([r])), paybackHalves(runs)];
+  const rows = [...new Set(cols.flatMap((c) => c.map((x) => x.h)))].sort((a, b) => a - b);
+  // each column judged as the band judges it: against the highest before it, and the ceiling
+  const marked = cols.map((c) => {
+    let high = 0;
+    return new Map(
+      c.map((x) => {
+        const bad = x.med < (1 - RISE_FALL) * high || x.med > RISE_MAX;
+        high = Math.max(high, x.med);
+        const cell = `${fmtClock(x.med)} (${x.n})`;
+        return [x.h, bad ? `**${cell}**` : cell];
+      }),
+    );
+  });
+  // the shift clock in hours and minutes: half hour 5 is 2:30-3:00
+  const hm = (m: number): string => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+  const L: string[] = [];
+  L.push(`| Half hour | ${runs.map((r) => seedName(r.seed)).join(' | ')} | The ${runs.length} pooled (gated) |`);
+  L.push(`|---|${runs.map(() => '---').join('|')}|---|`);
+  for (const h of rows) L.push(`| ${hm(h * 30)}-${hm((h + 1) * 30)} | ${marked.map((m) => m.get(h) ?? '-').join(' | ')} |`);
+  return L;
+}
+
 /** The payback bands (D107, D198): what the brief asks of the levels whose worth is income, which change a rate or a value. */
 export function paybackBands(r: RunResult): BandResult[] {
   const out: BandResult[] = [];
@@ -541,38 +647,26 @@ export function paybackBands(r: RunResult): BandResult[] {
   // ("about" as D50 reads it, a tenth over) in any of them. After the first hour a half hour holds 9 to 17 judged
   // levels, and its median moves by about a fifth (one standard error) by chance: on runs that rise smoothly by
   // construction the fifth already sees a fall on a quarter to two thirds of them, so it is not tightened, and the
-  // yardstick is not loosened (D207, which holds the measurements)
-  const halves: string[] = [];
-  const meds: number[] = [];
+  // yardstick is not loosened (D207, which holds the measurements). The matrix gates the reading on the five seeds
+  // pooled (`paybackRiseBand`, D216); one seed's own reading is shown beside it and not gated, here and in --quick
+  const own = paybackHalves([r]);
+  out.push({
+    id: 'payback.rise.seed',
+    text: `${RISE_TEXT}, on this seed alone (shown: the matrix gates the five seeds pooled, D216)`,
+    value: halvesText(own),
+    pass: risesSmoothly(own.map((x) => x.med)),
+    gate: false,
+  });
+  // no level over three times the median of its own half hour, in this run's own half hours (D216 pooled the rise only)
   let outliers = 0;
   const worst: string[] = [];
-  // half-hours the run covers in full (a run to 2:02 has four; the stub after them is no half hour: in a run to the
-  // bell its last 12 to 23 minutes, whose 2 to 8 judged levels are in no median and judged by neither band)
-  for (let h = 0; (h + 1) * 30 * MIN <= r.secs; h++) {
-    const inHalf = pb.filter((p) => p.t >= h * 30 * MIN && p.t < (h + 1) * 30 * MIN);
-    const med = median(inHalf.map((p) => p.s));
-    if (!Number.isFinite(med)) continue;
-    meds.push(med);
-    halves.push(`${h * 30}-${(h + 1) * 30}: ${fmtClock(med)}`);
-    for (const p of inHalf) {
-      if (p.s <= 3 * med) continue;
+  for (const { h, med } of own) {
+    for (const p of pb) {
+      if (p.t < h * 30 * MIN || p.t >= (h + 1) * 30 * MIN || p.s <= 3 * med) continue;
       outliers++;
       worst.push(`${p.item} ${p.level} at ${fmtClock(p.t)} ${p.s === Infinity ? 'never' : (p.s / med).toFixed(1) + 'x'}`);
     }
   }
-  let smooth = true;
-  let high = 0;
-  for (const m of meds) {
-    if (m < 0.8 * high) smooth = false;
-    high = Math.max(high, m);
-  }
-  out.push({
-    id: 'payback.rise',
-    text: 'median payback rises smoothly by half hour (none more than a fifth below the highest before it), to no more than about 40 minutes (at most 44)',
-    value: halves.join('; ') || 'n/a',
-    pass: smooth && high <= 44 * MIN,
-    gate: true,
-  });
   out.push({
     id: 'payback.outliers',
     text: 'no level over 3x the median payback of its half hour',

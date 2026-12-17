@@ -426,7 +426,7 @@ describe('the sound bank', () => {
     const sfx = new Sfx(fake);
     const sim = newSim();
     const s = sim.s;
-    sfx.event({ t: 'gust', u: 0, v: 0, yaw: 0, len: 30, wid: 6 }, sim);
+    sfx.event({ t: 'gust', u: 0, v: 0, yaw: 0, len: 30, wid: 6, run: 30 }, sim);
     sfx.event({ t: 'gustBounce', u: 0, v: 0, yaw: Math.PI }, sim);
     sfx.event({ t: 'gustEnd', n: 10, mc: 100, why: 'edge' }, sim);
     expect(played).toEqual(['gust', 'whoosh']);

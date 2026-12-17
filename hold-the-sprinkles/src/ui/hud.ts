@@ -2,12 +2,13 @@
 // only when something it shows has changed. It never changes the game.
 
 import { CATALOG, findItem } from '../content/catalog.ts';
-import { TOOLS, TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_VAC } from '../content/tools.ts';
+import { TOOLS, TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_VAC } from '../content/tools.ts';
 import { catKey, fmtInt, fmtMoney, fmtPercent, fmtRate, getLocale, partyKey, t, toolNameKey, zoneNameKey, type Params, type StrKey } from '../i18n/index.ts';
 import { MC_PER_DOLLAR } from '../i18n/format.ts';
 import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES, ringAt } from '../sim/geom.ts';
 import { wrapPi } from '../sim/dmath.ts';
 import { SPAWN } from '../content/pass.ts';
+import type { GustPlan } from '../sim/fan.ts';
 import type { PlaceKind } from '../sim/place.ts';
 import type { RefuseReason, Sim, SimEvent } from '../sim/state.ts';
 import { starsEarned, starsFree } from '../sim/stars.ts';
@@ -62,8 +63,10 @@ export interface HudFrame {
   /** The player stands where the catalog can be opened. */
   atCatalog: boolean;
   laneLocked: boolean;
-  /** The camera is behind the Glazier (no reticle). */
+  /** The camera is behind the Glazier (no reticle, unless the Fan Remote is aimed from the seat). */
   third: boolean;
+  /** The Fan Remote, aimed (in hand, or from the Glazier's seat): where a gust would land now; null when it is not aimed. */
+  fan: GustPlan | null;
   /** A trip under way (View.trip: 1 tube, 2 zipline, 3 a plain fade) and how far along, 0..1. */
   trip: number;
   tripT: number;
@@ -578,6 +581,8 @@ export class Hud {
         if (ev.why === 'cert') this.showHint('hud.notCertified', 4);
         else if (ev.why === 'cooldown') this.showHint('hud.fanCooling', 2);
         else if (ev.why === 'edge') this.showHint('hud.fanEdge', 3);
+        else if (ev.why === 'far') this.showText(t('hud.fanFar', { m: fmtInt(TOOL_TUNING.gustReach) }), 3);
+        else if (ev.why === 'aim') this.showHint('hud.fanAim', 3);
         else if (ev.why === 'last') this.showHint('hud.tweezersOnly', 4);
         break;
       case 'buy': {
@@ -915,17 +920,19 @@ export class Hud {
     }
 
     const aim = f.sim.aim;
-    const ret = `${aim.ok ? 1 : 0}${aim.ok && aim.n > 0 ? 1 : 0}${f.centreDot ? 1 : 0}${f.highContrast ? 1 : 0}`;
+    // with the Fan Remote aimed, the reticle says whether a gust can land where it points
+    const ok = f.fan !== null ? f.fan.why === '' : aim.ok;
+    const ret = `${ok ? 1 : 0}${aim.ok && aim.n > 0 ? 1 : 0}${f.centreDot ? 1 : 0}${f.highContrast ? 1 : 0}`;
     if (ret !== sh.reticle) {
       sh.reticle = ret;
-      this.reticle.classList.toggle('far', !aim.ok);
+      this.reticle.classList.toggle('far', !ok);
       this.reticle.classList.toggle('target', aim.ok && aim.n > 0);
       this.reticle.classList.toggle('centre-dot', f.centreDot);
       this.reticle.classList.toggle('contrast', f.highContrast);
     }
     this.reticle.style.transform = f.reticleX !== 0 || f.reticleY !== 0 ? `translate(${f.reticleX}px, ${f.reticleY}px)` : '';
-    // no reticle behind the Glazier (nothing is aimed from the seat) or on the way somewhere
-    this.reticle.classList.toggle('hidden', f.third || f.trip > 0);
+    // no reticle behind the Glazier (unless the Fan Remote is aimed from the seat) or on the way somewhere
+    this.reticle.classList.toggle('hidden', (f.third && f.fan === null) || f.trip > 0);
 
     this.updateTravel(f);
     this.updateCompass(f);

@@ -427,6 +427,47 @@ const PLAQUES_OPEN = `${TICKET_WAITING}
   if (shown !== up) throw new Error('the board shows ' + shown + ' plaques up, not ' + up);
   if (up < 10) throw new Error('only ' + up + ' plaques two hours in');`;
 
+/**
+ * The Fan Remote aimed (in hand on foot, or from the Glazier's seat with the camera behind it), 14 m out
+ * from the Pass, the camera pointed at the glaze `along` metres ahead and `across` metres to the left:
+ * the strip a gust would take shows there. Then `then` runs, with `aim` the input that points the remote
+ * the same way. Runs in the page.
+ */
+const FAN_AIMED = (seat: boolean, along: number, across: number, then = ''): string => `${own([['fan.unlock', 1], ALL_CERTS])}
+  const s0 = h.state();
+  h.teleport(s0.player.u + 14 / ${R_MAJOR}, s0.player.v + 4 / ${R_TUBE});
+  h.play(1, { yaw: 0, aimYaw: 0, aimPitch: -0.2 }, 0);
+  if (!h.command({ t: 'tool', tool: ${seat ? 4 : 5} })) throw new Error('tool refused');
+  h.overlay('none');
+  // the camera swings round behind the Glazier
+  for (let i = 0; i < 5; i++) h.play(1, {}, 0.1);
+  const p = h.state().player;
+  h.lookAt(p.u + ${along} / (${R_MAJOR} + ${R_TUBE} * Math.sin(p.v)), p.v + ${across} / ${R_TUBE});
+  h.play(1, {}, 0.05);
+  const foot = h.feedback().gustFoot;
+  if (foot.shown !== 1 || foot.fill < 1) throw new Error('no strip shown: ' + JSON.stringify(foot));
+  const cam = h.state().camera;
+  const aim = { yaw: h.state().player.yaw, aimYaw: cam.yaw, aimPitch: cam.pitch };
+  ${then}`;
+
+/** ... and a gust called there, a little under half a second on: it lands away from the player. */
+const GUST_AWAY = `
+  h.play(1, { ...aim, buttons: ${BTN_GUST} }, 0.05);
+  for (let i = 0; i < 9; i++) h.play(3, aim, 0.05);
+  const f = h.feedback();
+  if (f.gustFoot.shown !== 2 || f.winds < 10 || f.gusted < 20) throw new Error('no gust drawn: ' + JSON.stringify(f));`;
+
+/** Pointed far beyond the fan's reach, a press: the reach is drawn round the feet and the hint says why. */
+const GUST_FAR = `
+  const q = h.state().player;
+  h.lookAt(q.u + 34 / (${R_MAJOR} + ${R_TUBE} * Math.sin(q.v)), q.v + 3 / ${R_TUBE});
+  const c2 = h.state().camera;
+  const far = { yaw: q.yaw, aimYaw: c2.yaw, aimPitch: c2.pitch };
+  h.play(1, { ...far, buttons: ${BTN_GUST} }, 0.05);
+  h.play(2, far, 0.05);
+  const g = h.feedback().gustFoot;
+  if (g.reach !== 1 || h.state().fan.gusts !== 0) throw new Error('no reach drawn: ' + JSON.stringify(g));`;
+
 /** A find of zone 3, away from the Pass. */
 const FIND_A = FINDS.findIndex((f) => f.id === 'fortuneSlip');
 /** The Hair: the last finds row, somewhere in zones 6 to 9. */
@@ -1283,6 +1324,20 @@ const FIXTURES: Fixture[] = [
       const f = h.feedback();
       if (f.winds < 10 || f.gusted < 20) throw new Error('no gust drawn: ' + JSON.stringify(f));`,
   },
+  // The Fan Remote in hand, pointed at the glaze a little to the left: the strip a gust would take,
+  // outlined and washed in from where it touches down, chevrons the way it runs on, away from the player.
+  { name: 'gust-aim', stage: FAN_AIMED(false, 6, 1.5) },
+  { name: 'gust-aim-tr', locale: 'tr', stage: FAN_AIMED(false, 6, 1.5) },
+  // From the Glazier's seat, the camera behind it and turned to the Glazier's side: the reticle up, the
+  // strip running out from there along the ring.
+  { name: 'gust-seat', stage: FAN_AIMED(true, 8, 1) },
+  { name: 'gust-seat-tr', locale: 'tr', stage: FAN_AIMED(true, 8, 1) },
+  // The gust called there: it lands away from the player and runs on, its front and the ground ahead drawn.
+  { name: 'gust-away', stage: FAN_AIMED(false, 9, 2, GUST_AWAY) },
+  { name: 'gust-away-tr', locale: 'tr', stage: FAN_AIMED(false, 9, 2, GUST_AWAY) },
+  // Pointed beyond the reach and pressed: the reach drawn round the feet, the reticle dimmed, the refusal.
+  { name: 'gust-far', stage: FAN_AIMED(false, 6, 1.5, GUST_FAR) },
+  { name: 'gust-far-tr', locale: 'tr', stage: FAN_AIMED(false, 6, 1.5, GUST_FAR) },
   {
     // Looking up from the top of the donut: the diner's ceiling fan turning lazily overhead.
     name: 'ceiling-fan',

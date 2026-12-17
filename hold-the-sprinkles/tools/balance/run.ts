@@ -23,7 +23,27 @@ import { PERKS } from '../../src/content/perks.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { MODE_FIRST, MODE_NO_CREW, MODE_SECONDS } from '../../src/sim/modes.ts';
-import { CATALOG_LEVELS, GATED_TO_TWO_HOURS, OPEN_UNTIL_M5_EXIT, beatGaps, bestGapBand, finishBand, fmtClock, fmtHms, median, milestoneSpacingTable, paybacks, playerShareMin, purchaseGaps, shareAtSec, steadyBands } from './bands.ts';
+import {
+  CATALOG_LEVELS,
+  GATED_TO_TWO_HOURS,
+  OPEN_UNTIL_M5_EXIT,
+  RISE_FALL,
+  RISE_MAX,
+  beatGaps,
+  bestGapBand,
+  finishBand,
+  fmtClock,
+  fmtHms,
+  median,
+  milestoneSpacingTable,
+  paybackRiseBand,
+  paybackRiseTable,
+  paybacks,
+  playerShareMin,
+  purchaseGaps,
+  shareAtSec,
+  steadyBands,
+} from './bands.ts';
 import { MATRIX_POLICIES, MODELS, type PolicyId } from './models.ts';
 import { HELP_DRAWS, helpingVerdict } from './helping.ts';
 import { runAll, type Job } from './pool.ts';
@@ -99,6 +119,9 @@ function quick(): void {
     if (!b.pass) failed++;
     console.log(`${b.pass ? 'pass' : 'FAIL'}  ${b.text}: ${b.value}`);
   }
+  // one seed cannot pool: the house seed's own reading of the payback rise is shown, not gated (D216; the matrix gates the five seeds pooled)
+  const rise = bands.find((b) => b.id === 'payback.rise.seed')!;
+  console.log(`note  ${rise.text}: ${rise.value} (alone it would ${rise.pass ? 'meet' : 'miss'} the band)`);
   // the open bands that were gated before the runs reached the bell: still gated on the first two hours
   const early = runModel(HOUSE_SEED, 'steady', TWO_HOURS_MIN * 60);
   for (const b of steadyBands(early)) {
@@ -225,6 +248,9 @@ async function matrix(): Promise<void> {
   const ids = bandsBySeed[0].map((b) => b.id);
   let failed = 0;
   for (const bs of bandsBySeed) for (const b of bs) if (b.gate && !b.pass) failed++;
+  // the payback medians' rise, read on the reference's levels from every seed pooled by half hour (D216)
+  const rise = paybackRiseBand(steady);
+  if (!rise.pass) failed++;
   // the matrix: finishing bands by player; every level bought by the best-payback policy before 95% of the donut
   const finishBands = new Map<PolicyId, { text: string; pass: boolean }>();
   for (const model of players) {
@@ -336,6 +362,7 @@ async function matrix(): Promise<void> {
   // ---- summary (what the next report compares against)
   const summary: Summary = {};
   for (let i = 0; i < steady.length; i++) for (const b of bandsBySeed[i]) summary[`steady ${seedName(steady[i].seed)} ${b.id}`] = b.value;
+  summary['steady pooled payback.rise'] = rise.value;
   for (const r of runs) {
     if (r.model === 'steady') continue;
     summary[`${r.model} ${seedName(r.seed)} share.0:30`] = `${((r.share[30] ?? 0) * 100).toFixed(3)}%`;
@@ -373,7 +400,16 @@ async function matrix(): Promise<void> {
   L.push('Why some bands are reported but not gated yet:', '');
   L.push('- Payback is gated (D93, D107, D108) for every level whose worth is income (rate and value levels, and the unlocks of tools and crew) bought with a payback in view, as the catalog card shows one (D198). Levels bought on the random fifth with no payback in view, which the card does not estimate either, are counted and shown (D136). Levels whose worth is the player\'s own time (friction, the hookup) are not judged by payback: their card shows the seconds a minute they save, and the band shows how many were bought, how they were chosen and what they saved, for the repricing (D198).');
   L.push('- A new tool about 1.5 times ahead (D212) is gated on the tools\' rates, the power budget\'s own unit: the new tool\'s work rate as it opens against the tool in use with the levels owned then (the fan, a second source, with the Glazier against the Glazier alone), at least 1.35; and in play it is never behind: what the new tool takes a second at work in its first five minutes against the old tool in the five before, at least 1. The player\'s own removal a second of the shift in those minutes (D36\'s reading) is shown, not gated: they also hold the shopping, the map, the reading pause and the first trips, and on the same donut another throw of the reference\'s coin moves it by a fifth either way.');
-  L.push('- The removal rate is read in ten-minute windows that end before Last Call begins; a window that falls is shown in bold.', '');
+  L.push('- The removal rate is read in ten-minute windows that end before Last Call begins; a window that falls is shown in bold.');
+  L.push("- The payback medians' rise is gated on the five seeds pooled (D216, below); each seed's own reading is shown in the table above and not gated.", '');
+
+  // ---- the payback medians' rise: gated on the seeds pooled, each seed's own shown beside it (D216)
+  L.push('## Payback by half hour, every seed and the seeds pooled', '');
+  L.push(
+    `The brief's "a median that rises smoothly from a minute or two at the start to no more than about 40 minutes in the last hour", read on the reference's levels whose payback is judged (D198), by half hour of the shift clock. The matrix gates it on the ${steady.length} seeds pooled (D216): in each half hour that every seed's run covers in full (D108), the median of all their levels together, none more than a fifth below the highest pooled median before it and none over ${fmtClock(RISE_MAX)} (D207). Each seed's own medians are shown and not gated: one seed's half hour holds 9 to 17 levels, and its median moves by about a fifth by chance. A cell is the median payback and, in brackets, the levels it holds; bold is more than a fifth (${(RISE_FALL * 100).toFixed(0)}%) below the highest before it in its column, or over the ceiling. Pooled: ${rise.pass ? '**met**' : '**MISSED**'}.`,
+    '',
+  );
+  L.push(...paybackRiseTable(steady), '');
 
   L.push('## All three model players', '');
   L.push('| Model | Seed | Brush | First tile | Zone 2 | First crew | Scraper | Buys by 10 / 30 min | Share 0:30 | Share 1:00 | Share 3:00 | Last Call | Finish | Player share (worst 30 min) |');
@@ -510,6 +546,7 @@ async function matrix(): Promise<void> {
 
   for (let i = 0; i < steady.length; i++)
     for (const b of bandsBySeed[i]) if (b.gate && !b.pass) console.log(`MISSED  ${seedName(steady[i].seed)}: ${b.text}: ${b.value}`);
+  if (!rise.pass) console.log(`MISSED  pooled: ${rise.text}: ${rise.value}`);
   for (const [model, fb] of finishBands) if (!fb.pass) console.log(`MISSED  ${model}: ${fb.text}`);
   if (bestLate.length) console.log(`MISSED  best: every level before 95% of the donut: ${bestLate.join('; ')}`);
   for (const x of bestGapMissed) console.log(`MISSED  ${seedName(x.seed)}: best-payback policy: ${x.band.text}: ${x.band.value}`);

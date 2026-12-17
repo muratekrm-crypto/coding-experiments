@@ -8,10 +8,11 @@ import { candySlot, generateWorld, isCandyCell } from '../sim/worldgen.ts';
 import { pieceInPlace } from '../sim/fuse.ts';
 import { DU, DV, EYE_HEIGHT, GU, GU_MASK, GU_SHIFT, GV, R_MAJOR, R_TUBE, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, V_MAX, aimAngles, cellAt, slotHash, slotU, slotV, surfDist, tileCenterU, tileCenterV, tileOfCell } from '../sim/geom.ts';
 import { findPluckTargets } from '../sim/tools.ts';
+import { fanEye, newGustPlan, planGust } from '../sim/fan.ts';
 import { DENSITY_LUT } from '../render/worldtex.ts';
 import { inletInReach } from '../sim/inlets.ts';
 import { hashState } from '../sim/digest.ts';
-import { ACH_KEPT, FIND_BURIED, MARK_NONE, MARK_PINNED, SRC_ANTS, SRC_TWEEZERS, TICKET_DONE, neutralInput, type InputFrame, type RailTicket, type SimEvent } from '../sim/state.ts';
+import { ACH_KEPT, FIND_BURIED, MARK_NONE, MARK_PINNED, SRC_ANTS, SRC_TWEEZERS, TICKET_DONE, neutralInput, type InputFrame, type RailTicket, type Sim, type SimEvent } from '../sim/state.ts';
 import { COVER } from '../sim/uncover.ts';
 import { findU, findV } from '../sim/finds.ts';
 import { removeBits, tileOriginCell } from '../sim/removal.ts';
@@ -359,6 +360,13 @@ export interface ShiftHooks {
   title: TitleScreen;
 }
 
+/** Where a gust would land if called now, with the aim of the last tick (sim/fan.ts planGust). */
+function fanPlan(sim: Sim): { why: string; u: number; v: number; yaw: number; len: number } {
+  const plan = newGustPlan();
+  planGust(sim, sim.s.p.aimYaw, sim.s.p.aimPitch, plan);
+  return { why: plan.why, u: plan.tu, v: plan.tv, yaw: plan.yaw, len: plan.len };
+}
+
 export function installTestHooks(info: Record<string, unknown>, game?: Game, screens?: ScreenHooks, shifts?: ShiftHooks): void {
   const g = game;
   const need = (): Game => {
@@ -472,8 +480,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         findMarks: Array.from(s.findMark),
         // what the dowsing fork feels this tick
         fork: { ...gm.sim.fork },
-        // the Fan Remote: seconds until the fan comes round, gusts called, one on its way; the flies' flag
-        fan: { cd: s.fanCd, gusts: s.gusts, going: s.gust !== null },
+        // the Fan Remote: seconds until the fan comes round, gusts called, one on its way, and where a gust
+        // would land if called now with the last tick's aim ('' or why it would be refused); the flies' flag
+        fan: { cd: s.fanCd, gusts: s.gusts, going: s.gust !== null, plan: fanPlan(gm.sim) },
         flag: s.flag ? { u: s.flag.u, v: s.flag.v } : null,
         // the end: the tick Last Call began, the tick the protected sprinkle was left alone, the tick the bell rang (-1: not yet)
         lastCall: s.lastCall,
@@ -934,7 +943,8 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const gm = need();
       const p = gm.sim.s.p;
       const out = [0, 0];
-      aimAngles(p.u, p.v, EYE_HEIGHT + p.hop, u, v, out);
+      // from the eye on foot, from the point the camera orbits on the Glazier's seat (as the fan aims)
+      aimAngles(p.u, p.v, fanEye(gm.sim), u, v, out);
       gm.parts.controls.setView(out[0], out[1] + lift);
     },
     teleport(u, v) {
@@ -989,6 +999,8 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         gusted: r.fx.fired.gusted,
         winds: r.fx.fired.wind,
         fanSpin: r.fanSpin,
+        // the Fan Remote's swath as drawn on the glaze this frame (0 none, 1 where a gust would land, 2 one landing)
+        gustFoot: { ...r.gustFoot },
         // flies drawn in the cloud that follows and in the cloud at the flag
         swarm: [r.swarm.drawn[0], r.swarm.drawn[1]],
         // where each cloud is: u, v and metres over the glaze (null while it is not drawn)

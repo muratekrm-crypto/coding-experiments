@@ -40,7 +40,7 @@ import { CATALOG, catalogIndex, levelCount } from '../content/catalog.ts';
 import { FINDS } from '../content/finds.ts';
 import { PERKS } from '../content/perks.ts';
 import { STAT_DEFAULTS } from '../content/stats.ts';
-import { PLAIN_STARS, TICKETS, TICKET_SLOTS, TICKET_SWAP_SECS } from '../content/tickets.ts';
+import { PLAIN_STARS, RETURN_LAST, RETURN_STEP, TICKETS, TICKET_SLOTS, TICKET_SWAP_SECS } from '../content/tickets.ts';
 import { TOOLS } from '../content/tools.ts';
 import { ZONES } from '../content/zones.ts';
 import { TICKET_VARIANT, zoneColours } from './colours.ts';
@@ -780,7 +780,8 @@ function dealable(sim: Sim, k: number, removed: number): boolean {
  * The place in the deck of the next ticket that may be dealt now, or -1. The
  * deck is dealt from the top: a ticket whose progress point has not come
  * stops the search, so a ticket swapped to the bottom waits for the rest of
- * the deck; one whose point has come but that waits for something else (a
+ * the deck, and what is left once the last row's point has come comes round
+ * one at a time by progress (roundWaits); one whose point has come but that waits for something else (a
  * tool, a certified zone, its target while that could still come) is passed
  * over. A ticket whose own target is gone for good is not passed over: it is
  * dealt for something of its kind that there is (aimOf, D202).
@@ -788,6 +789,7 @@ function dealable(sim: Sim, k: number, removed: number): boolean {
 export function nextInDeck(sim: Sim): number {
   const removed = TOTAL_SPRINKLES - sim.s.remaining;
   const deck = sim.s.deck;
+  if (roundWaits(sim, removed)) return -1;
   for (let i = 0; i < deck.length; i++) {
     if (removed < TICKETS[deck[i]].at) return -1;
     if (dealable(sim, deck[i], removed)) return i;
@@ -795,11 +797,23 @@ export function nextInDeck(sim: Sim): number {
   return -1;
 }
 
-/** Does the deck hold a ticket whose progress point has not come yet (one that is sure to be dealt later)? */
+/** The progress point of the deck's last row: past it, no row is still to come. */
+const LAST_AT = TICKETS.reduce((m, t) => Math.max(m, t.at), 0);
+
+/**
+ * Once the last row's point has come, what is left in the deck comes round one at a time by progress
+ * (RETURN_LAST, RETURN_STEP): with n left, must the next still wait?
+ */
+function roundWaits(sim: Sim, removed: number): boolean {
+  const n = sim.s.deck.length;
+  return n > 0 && removed >= LAST_AT && removed < RETURN_LAST - n * RETURN_STEP;
+}
+
+/** Does the deck hold a ticket whose progress point has not come yet, or one waiting its turn to come round (one that is sure to be dealt later)? */
 function deckHasMore(sim: Sim): boolean {
   const removed = TOTAL_SPRINKLES - sim.s.remaining;
   for (const k of sim.s.deck) if (removed < TICKETS[k].at) return true;
-  return false;
+  return roundWaits(sim, removed);
 }
 
 /**

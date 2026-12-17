@@ -99,6 +99,26 @@ vec3 vnoiseD(vec2 p) {
 `;
 
 /**
+ * The Fan Remote's swath (renderer.ts, gustFootprint), drawn on the glaze
+ * (donut.ts) and on the pieces lying in it (field.ts). Needs TORUS.
+ */
+export const GUST = /* glsl */ `
+uniform vec4 uGust;      // where it touches down (cell x, cell y), half width, length (metres)
+uniform vec4 uGustDir;   // its heading (cos, sin in metres along u, v), strength (0: not drawn), share of its length washed in
+uniform vec4 uGustK;     // the front of a gust on its way, metres from where it touched down (-1: none on its way)
+
+// Metres along the swath from where it touches down, and across it, for a point in cell coordinates.
+vec2 gustFrame(vec2 cc) {
+  float du = cc.x - uGust.x;
+  du -= GU * round(du / GU);
+  float vm = -V_MAX + 0.5 * (cc.y + uGust.y) * DV;
+  vec2 d = vec2(du * (R_MAJOR + R_TUBE * sin(vm)) * DU, (cc.y - uGust.y) * CELL_H);
+  vec2 f = uGustDir.xy;
+  return vec2(dot(d, f), f.x * d.y - f.y * d.x);
+}
+`;
+
+/**
  * Lighting, environment, fog and the output transform. The light rig is the
  * diner: a warm key from the pendant lamps, a cool fill from the window, and a
  * soft bounce from the plate so that no side of the donut is ever dark.

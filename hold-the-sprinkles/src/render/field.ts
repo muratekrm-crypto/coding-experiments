@@ -38,7 +38,7 @@ import type { Sim } from '../sim/state.ts';
 import { candySlot, isCandyCell, type World } from '../sim/worldgen.ts';
 import { linearRgb } from './build.ts';
 import { MESH_U, MESH_V } from './donut.ts';
-import { HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
+import { GUST, HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
 import { CANDY_GRANULES, LOD_COUNT, buildCandyGeometry, buildSprinkleGeometry, isThinShape } from './shapes.ts';
 import type { WorldTextures } from './worldtex.ts';
 
@@ -107,6 +107,7 @@ ${HEADER}
 ${TORUS}
 ${HASH}
 ${PLACE}
+${GUST}
 in vec3 position;
 in vec3 normal;
 in uint aSlot;
@@ -124,12 +125,28 @@ out vec3 vCol;
 out vec3 vLocal;
 out float vPattern;
 out float vGlow;
+out float vGust;
 #ifdef CANDY
 out float vSeed;
 #endif
 void main() {
   Placed pl = placeSlot(aSlot);
   uint cell = aSlot >> 4u;
+  // In the Fan Remote's swath (and still ahead of a gust's front), as the glaze under it is drawn
+  // (donut.ts): the pieces along its rim and on its chevrons lit up, the rest paled where it is washed in.
+  vGust = 0.0;
+  if (uGustDir.z > 0.0) {
+    vec2 sp = slotPos(aSlot & 15u, pl.h);
+    vec2 ab = gustFrame(vec2(float(cell & 4095u) + sp.x, float(cell >> 12u) + sp.y));
+    float L = uGust.w;
+    if (ab.x >= 0.0 && ab.x <= L && abs(ab.y) <= uGust.z && ab.x >= uGustK.x) {
+      float rim = min(min(ab.x, L - ab.x), uGust.z - abs(ab.y));
+      float chev = abs(fract((ab.x + 0.6 * abs(ab.y)) / 3.0) - 0.5) * 2.57;
+      float washed = ab.x <= uGustDir.w * L ? 1.0 : 0.4;
+      float k = rim < 0.4 ? 1.0 : chev < 0.25 ? 0.75 * washed : 0.45 * washed;
+      vGust = min(1.0, uGustDir.z * 1.5) * k;
+    }
+  }
   uint flags = uint(texelFetch(uTileData, ivec2(int(cell & 4095u) >> 3, int(cell >> 12u) >> 3), 0).g * 255.0 + 0.5);
   vGlow = (flags & 4u) != 0u ? 1.0 : 0.0;
   float size = uScale * (0.9 + 0.2 * float(pl.h2 & 255u) / 255.0);
@@ -192,6 +209,7 @@ in vec3 vCol;
 in vec3 vLocal;
 in float vPattern;
 in float vGlow;
+in float vGust;
 out vec4 fragColor;
 uniform float uGloss;
 uniform vec3 uStraggler;     // the straggler glow on the pieces (x; y and z are the glaze's, donut.ts)
@@ -237,6 +255,8 @@ void main() {
   col *= shadeAt(vWorld);
   // a straggler lit from within: not shaded, as it gives light, and a little warmer
   col = mix(col, albedo * 1.1 + uStragglerCol * 0.3, vGlow * uStraggler.x);
+  // in the Fan Remote's swath: lit toward white, as the glaze under it is (donut.ts)
+  col = mix(col, vec3(1.0), vGust * 0.85);
   col = applyFog(col, length(uCamPos - vWorld));
   col = mix(col, uFlat.rgb, uFlat.a);
   fragColor = finalize(col);

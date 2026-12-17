@@ -13,7 +13,7 @@ import { passProp } from '../../src/content/pass.ts';
 import { perkIndex } from '../../src/content/perks.ts';
 import { CATALOG } from '../../src/content/catalog.ts';
 import { FINDS } from '../../src/content/finds.ts';
-import { TICKETS } from '../../src/content/tickets.ts';
+import { RETURN_LAST, RETURN_STEP, TICKETS } from '../../src/content/tickets.ts';
 import { TOOLS } from '../../src/content/tools.ts';
 import { t, ticketNoteKey, toppingNameKey, variantNameKey, zoneNameKey } from '../../src/i18n/index.ts';
 import { ticketsDone } from '../../src/sim/achieve.ts';
@@ -1036,6 +1036,42 @@ describe('order tickets: what is still to come (for the lunch rush)', () => {
     expect(now()).toEqual([false, true]);
     sim.s.deck = [];
     expect(now()).toEqual([false, true]);
+  });
+});
+
+describe('order tickets: after the last row (LG-4)', () => {
+  it('once the point of the last row has come, what is left in the deck comes round one at a time by progress, not all together', () => {
+    const sim = newSim();
+    own(sim, { 'paper.cert': ZONES.length - 1 });
+    pastTutorial(sim);
+    const last = Math.max(...TICKETS.map((r) => r.at));
+    expect(last).toBe(TICKETS[T('hand1k')].at);
+    // two orders swapped away earlier are all that is left in the deck once the last row's point has come
+    onlyInDeck(sim, 'hand50', 'hand100');
+    const zones = ZONES.map((_, i) => i + 1);
+    removeUntil(sim, last, SRC_ANTS, zones);
+    throughCheck(sim);
+    // with two left, the first waits until RETURN_LAST - 2 x RETURN_STEP have gone; a ticket is still to come
+    expect(railIds(sim)).toEqual([]);
+    expect(nextInDeck(sim)).toBe(-1);
+    expect([ticketToCome(sim), deckDone(sim)]).toEqual([true, false]);
+    removeUntil(sim, RETURN_LAST - 2 * RETURN_STEP - 100, SRC_ANTS, zones);
+    throughCheck(sim);
+    expect(railIds(sim)).toEqual([]);
+    removeUntil(sim, RETURN_LAST - 2 * RETURN_STEP, SRC_ANTS, zones);
+    throughCheck(sim);
+    expect(railIds(sim)).toEqual(['hand50']);
+    expect(sim.s.deck).toEqual([T('hand100')]);
+    // the last one waits for its own turn, RETURN_STEP later; the ticket on the rail can still be swapped meanwhile
+    expect(nextInDeck(sim)).toBe(-1);
+    expect(swapRefusal(sim, 0)).toBeNull();
+    removeUntil(sim, RETURN_LAST - RETURN_STEP - 100, SRC_ANTS, zones);
+    throughCheck(sim);
+    expect(railIds(sim)).toEqual(['hand50']);
+    removeUntil(sim, RETURN_LAST - RETURN_STEP, SRC_ANTS, zones);
+    throughCheck(sim);
+    expect(railIds(sim)).toEqual(['hand50', 'hand100']);
+    expect(sim.s.deck).toEqual([]);
   });
 });
 

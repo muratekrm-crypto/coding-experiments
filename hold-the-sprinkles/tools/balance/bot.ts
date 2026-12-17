@@ -46,9 +46,10 @@
 // past or on a trip made for them when stars are waiting.
 //
 // The Fan Remote: it calls the model's share of the gusts the cooldown allows
-// (the brief's share of a tool's raw rate), with the gust key, along the way
-// the work is going or the point of the compass whose strip holds the most
-// glaze, when that strip is worth a gust; the hands go on with the work. The
+// (the brief's share of a tool's raw rate), with the gust key, aimed at the
+// point within the fan's reach whose swath adds the most: glaze that the lanes
+// it is still to drive (and the swarm round them) will not take anyway, when
+// that is worth a gust; the hands go on with the work. The
 // swarm follows the player while the hands work (it multiplies their own
 // take); the flag is planted with the swarmSplit perk (half the swarm stays)
 // or by the crew manager, whose hands are down, and moved on the map when it
@@ -109,9 +110,13 @@ import {
   atBell,
   atPass,
   chainPossible,
+  fanEye,
   fanReady,
   flagIdle,
   followShare,
+  newGustPlan,
+  planGust,
+  planGustAt,
   travelling,
   boardingInlet,
   zipAnchor,
@@ -139,6 +144,7 @@ import {
   tilesInRange,
   unloadTarget,
   type Command,
+  type GustPlan,
   type InputFrame,
   type PlaceKind,
   type RailTicket,
@@ -197,8 +203,12 @@ const LANE_STEP = 1.5;
 const BLOCK_CHOICES = 12;
 /** A colony, a post or the flag goes to the fullest of this many spots that would do (D188). */
 const CREW_CHOICES = 16;
+/** With the Glazier, a colony or a post stays in the oldest zone's leftovers while the fullest spot there holds this many seconds of its work (LG-4). */
+const CREW_WORTH_SECS = 120;
 /** Fresh tiles tried as the start of a Glazier plan per look for work (a pocket costs one try). */
 const RIDE_TRIES = 40;
+/** Of the Glazier's stretches tried nearest first, the first that clears at least this share of the deck's own rate is taken; else the best of those tried (LG-4). */
+const RIDE_GOOD = 0.5;
 /** The Glazier looks for its next stretch this many tile columns and rows around it first (about 40 m by 35 m). */
 const NEAR_COLS = 15;
 const NEAR_ROWS = 20;
@@ -243,13 +253,13 @@ const DOWSE_LOOK = 1.5;
 const TRIP_LIMIT = 180;
 /** A ticket is swapped at most once a minute, whatever the rules allow, and a ticket swapped away is kept if it comes back within this many minutes. */
 const SWAP_AGAIN = 10;
-/** The fan: a strip is worth a gust when at least this share of it still holds glaze. */
+/** The fan: a swath is worth a gust when what it would add is at least this share of a full swath of glaze (gustWorth). */
 const GUST_FILL = 0.35;
-/** ... the way the work is going wins over a point of the compass by this much (no turning round to call it). */
-const GUST_AHEAD = 0.1;
-/** ... the strip is sampled every this many metres along, three across. */
+/** ... the points it may touch down at are tried on a grid this many metres apart round the player. */
+const GUST_GRID = 4.5;
+/** ... a swath is sampled every this many metres along, three across. */
 const GUST_STEP = 1.5;
-/** ... and looked at no more often than this, ticks. */
+/** ... and a point is looked for no more often than this, ticks. */
 const GUST_LOOK = 30;
 
 /**
@@ -329,6 +339,9 @@ interface Band {
 }
 
 const _aim = [0, 0];
+const _gplan = newGustPlan();
+/** Points a gust could be sent to: worth, u, v. */
+const _gcand: number[] = [];
 const _a = [0, 0];
 const _b = [0, 0];
 const _wp = [0, 0];
@@ -510,6 +523,8 @@ export class Bot {
   private onFoot = new Set<number>();
   /** The zone the Glazier is working: where the last search found a stretch worth driving. */
   private rideZone = 0;
+  /** The rate (a second, the drive counted) of the last Glazier plan buildLanes made. */
+  private planRate = 0;
   private noWorkUntil = 0;
 
   // tool plans
@@ -625,8 +640,8 @@ export class Bot {
 
   /**
    * The Fan Remote: the model calls its share of the gusts the cooldown allows,
-   * at most one banked, with the gust key along the heading gustHeading picks.
-   * The hands go on with the work (the aim turns for the one tick of the press).
+   * at most one banked, with the gust key, at the point gustTarget picks. The
+   * hands go on with the work (the aim turns for the one tick of the press).
    */
   private maybeGust(): void {
     const sim = this.sim;
@@ -636,67 +651,105 @@ export class Bot {
     this.fanBudget = Math.min(1, this.fanBudget + (this.m.share * DT) / Math.max(0.5, d.fanCooldown));
     if (this.fanBudget < 1 || s.tick < this.nextGustLook || !fanReady(sim) || travelling(sim)) return;
     this.nextGustLook = s.tick + GUST_LOOK;
-    const yaw = this.gustHeading();
-    if (yaw === null) return;
-    this.inp.aimYaw = yaw;
+    if (!this.gustTarget()) return;
+    this.inp.aimYaw = _aim[0];
+    this.inp.aimPitch = _aim[1];
     this.inp.buttons |= BTN_GUST;
     this.fanBudget -= 1;
     this.habits.gusts++;
   }
 
   /**
-   * The heading for a gust: the way the work is going (the Glazier's heading,
-   * else the aim) unless a point of the compass has a strip fuller by
-   * GUST_AHEAD; null when the best strip is less than GUST_FILL glaze.
+   * Where to point a gust (the aim written into _aim): of the points on a grid
+   * GUST_GRID apart within the fan's reach, the one whose swath (from the point
+   * on, away from the player) would take the most that the work in hand is not
+   * about to take anyway (gustWorth); false when the best is under GUST_FILL of
+   * a full swath, or the aim at it would land somewhere else (the glaze hides
+   * it from the eye).
    */
-  private gustHeading(): number | null {
-    const p = this.sim.s.p;
-    const ahead = p.tool === TOOL_RIDE ? (p.rideV < 0 ? p.rideYaw + PI : p.rideYaw) : p.aimYaw;
-    let best = this.gustFill(ahead) + GUST_AHEAD;
-    let yaw = ahead;
-    for (let k = 0; k < 8; k++) {
-      const f = this.gustFill((k * PI) / 4);
-      if (f > best) {
-        best = f;
-        yaw = (k * PI) / 4;
+  private gustTarget(): boolean {
+    const sim = this.sim;
+    const p = sim.s.p;
+    const plan = _gplan;
+    const reach = TOOL_TUNING.gustReach - 0.5;
+    const ring = ringAt(p.v);
+    const n = Math.floor(reach / GUST_GRID);
+    _gcand.length = 0;
+    for (let i = -n; i <= n; i++) {
+      for (let j = -n; j <= n; j++) {
+        const a = i * GUST_GRID;
+        const b = j * GUST_GRID;
+        if ((i === 0 && j === 0) || a * a + b * b > reach * reach) continue;
+        const tv = p.v + b / R_TUBE;
+        if (tv <= -V_MAX || tv >= V_MAX) continue;
+        const tu = wrapTau(p.u + a / ring);
+        if (!planGustAt(sim, tu, tv, plan)) continue;
+        const worth = this.gustWorth(plan);
+        if (worth >= GUST_FILL) _gcand.push(worth, tu, tv);
       }
     }
-    if (yaw === ahead) best -= GUST_AHEAD;
-    return best >= GUST_FILL ? yaw : null;
+    // the best first; at most three tried
+    for (let k = 0; k < 3 && _gcand.length > 0; k++) {
+      let best = 0;
+      for (let c = 3; c < _gcand.length; c += 3) if (_gcand[c] > _gcand[best]) best = c;
+      const tu = _gcand[best + 1];
+      const tv = _gcand[best + 2];
+      _gcand.splice(best, 3);
+      aimAngles(p.u, p.v, fanEye(sim), tu, tv, _aim);
+      if (planGust(sim, _aim[0], _aim[1], plan) && surfDist(plan.tu, plan.tv, tu, tv) < 1) return true;
+    }
+    return false;
   }
 
   /**
-   * Share of a gust's strip along `yaw` that still holds glaze, sampled every
-   * GUST_STEP metres along it, at its middle and a third of its width either
-   * side; the strip ends where a gust would die (the frosting's edge, an
-   * uncertified zone), and what lies beyond counts as bare.
+   * What a gust's swath would add, as a share of a full swath: its glaze,
+   * sampled every GUST_STEP metres along it, at its middle and a third of its
+   * width either side, up to where it will die, leaving out what lies on the
+   * lanes the vac or the Glazier is about to work (the lane in hand and the
+   * lanes after it, as wide as each clears): a gust there takes only
+   * what the deck would have taken, and the deck then drives over bare glaze.
    */
-  private gustFill(yaw: number): number {
+  private gustWorth(plan: GustPlan): number {
     const sim = this.sim;
     const s = sim.s;
-    const w = sim.world;
-    const p = s.p;
-    const cy = Math.cos(yaw);
-    const sy = Math.sin(yaw);
-    const side = sim.d.gustWidth / 3;
-    const start = TOOL_TUNING.gustStart;
-    const steps = Math.max(1, Math.floor(sim.d.gustLength / GUST_STEP));
-    let full = 0;
-    let u = p.u;
-    let v = p.v;
+    const lanes = this.lanes;
+    let half = 0;
+    let u0 = 0;
+    let run = 0;
+    if (lanes && lanes.lane < lanes.lanes.length) {
+      half = lanes.tool === TOOL_RIDE ? (sim.d.deckWidth * (1 + followShare(sim) * sim.d.flySwarm)) / 2 : lanes.half;
+      u0 = lanes.ti0 * 8 * DU;
+      run = lanes.n * 8 * DU;
+    }
+    const cy = Math.cos(plan.yaw);
+    const sy = Math.sin(plan.yaw);
+    const side = plan.wid / 3;
+    const steps = Math.floor(plan.len / GUST_STEP);
+    let u = plan.tu;
+    let v = plan.tv;
+    let worth = 0;
     for (let i = 0; i <= steps; i++) {
-      const a = i === 0 ? start : GUST_STEP;
-      u = wrapTau(u + (a * cy) / ringAt(v));
-      v += (a * sy) / R_TUBE;
-      if (v <= -V_MAX || v >= V_MAX || s.zoneCert[w.tileZone[tileAt(u, v)]] !== 1) break;
+      if (i > 0) {
+        u = wrapTau(u + (GUST_STEP * cy) / ringAt(v));
+        v += (GUST_STEP * sy) / R_TUBE;
+      }
       for (let j = -1; j <= 1; j++) {
         const vv = v + (j * side * cy) / R_TUBE;
         if (vv <= -V_MAX || vv >= V_MAX) continue;
         const uu = wrapTau(u - (j * side * sy) / ringAt(vv));
-        if (s.rem[cellAt(uu, vv)] !== 0) full++;
+        if (s.rem[cellAt(uu, vv)] === 0) continue;
+        if (half > 0 && wrapTau(uu - u0) <= run && this.onLanes(vv, half)) continue;
+        worth++;
       }
     }
-    return full / (3 * (steps + 1));
+    return worth / (3 * (Math.floor(sim.d.gustLength / GUST_STEP) + 1));
+  }
+
+  /** Does v lie on the lane in hand or a lane after it (each `half` metres either side of its middle)? */
+  private onLanes(v: number, half: number): boolean {
+    const plan = this.lanes!;
+    for (let k = plan.lane; k < plan.lanes.length; k++) if (Math.abs(v - plan.lanes[k]) * R_TUBE <= half) return true;
+    return false;
   }
 
   // --------------------------------------------------------------------------
@@ -1025,7 +1078,9 @@ export class Bot {
 
   /**
    * A stretch for the Glazier near the player (zones up to `maxZone`), nearest
-   * first: the tile it starts from, with the plan set, or -1.
+   * first: the first whose plan clears RIDE_GOOD of the deck's rate, else the
+   * best of the RIDE_TRIES tried (LG-4): the tile it starts from, with the plan
+   * set, or -1.
    */
   private rideNear(maxZone: number): number {
     const sim = this.sim;
@@ -1047,17 +1102,27 @@ export class Bot {
     }
     const idx = cand.map((_, k) => k).sort((a, b) => dist[a] - dist[b] || cand[a] - cand[b]);
     let tries = 0;
+    const good = RIDE_GOOD * this.m.share * this.areaRate(TOOL_RIDE);
+    let best: LanePlan | null = null;
+    let bestT = -1;
+    let bestRate = 0;
     for (const k of idx) {
       if (tries++ >= RIDE_TRIES) break;
       const t = cand[k];
       const plan = this.buildLanes(t, TOOL_RIDE);
       if (plan) {
-        this.lanes = plan;
-        return t;
+        if (this.planRate > bestRate) {
+          best = plan;
+          bestT = t;
+          bestRate = this.planRate;
+        }
+        if (bestRate >= good) break;
+        continue;
       }
       this.onFoot.add(t);
     }
-    return -1;
+    if (best) this.lanes = best;
+    return bestT;
   }
 
   private standPoint(t: number, out: number[]): void {
@@ -1623,6 +1688,7 @@ export class Bot {
       }
       // the model's hands take their share of either tool's rate; the plan's own geometry may limit the deck further
       if (!best || Math.min(bestRate, this.m.share * this.areaRate(TOOL_RIDE)) <= this.m.share * this.areaRate(this.bestTool())) return null;
+      this.planRate = bestRate;
       band = best;
       const H = band.rows * ROW_H;
       const v0 = -V_MAX + band.tj0 * 8 * DV;
@@ -2335,7 +2401,10 @@ export class Bot {
    * circle holds the most glaze (D188). With the Glazier, a colony or a post goes first
    * to the leftovers of the oldest zone with work left (the tiles the deck no
    * longer drives for), anywhere when it is moved on the map: the crew finish
-   * the zone while the player drives on (D184). `moving` is the one being
+   * the zone while the player drives on (D184). A spot there must hold two
+   * minutes of the crew's work (CREW_WORTH_SECS); when none does, the fullest
+   * leftovers of any zone, then any work, as a player would not park a colony
+   * on a few crumbs (LG-4). `moving` is the one being
    * moved (a colony index, a post's inlet index, 0 for the flag; -1 for a new
    * one, carried out by hand).
    */
@@ -2350,16 +2419,20 @@ export class Bot {
     const order = this.order;
     const zoneOf = sim.world.tileZone;
     const oldest = kind !== 'flag' && this.rideBest() ? this.oldestWork() : 0;
-    for (let pass = oldest > 0 ? 0 : 1; pass < 2; pass++) {
-      const leftovers = pass === 0;
+    // what the crew takes a second there, for a spot's minutes of work
+    const pull = kind === 'colony' ? sim.d.antRate : kind === 'post' ? sim.d.postPull : 0;
+    let kept: [number, number] | null = null;
+    let keptGlaze = -1;
+    for (let pass = oldest > 0 ? 0 : 2; pass < 3; pass++) {
+      const leftovers = pass < 2;
       let tried = 0;
       let found = 0;
-      let best: [number, number] | null = null;
-      let bestGlaze = -1;
+      let best: [number, number] | null = kept;
+      let bestGlaze = keptGlaze;
       for (let k = this.ptr; k < order.length && tried < 4000 && found < CREW_CHOICES; k++) {
         const t = order[k];
         if (!this.workable(t)) continue;
-        if (leftovers && (zoneOf[t] !== oldest || (this.fresh(t) && !this.onFoot.has(t)))) continue;
+        if (leftovers && ((pass === 0 && zoneOf[t] !== oldest) || (this.fresh(t) && !this.onFoot.has(t)))) continue;
         tried++;
         const u = tileCenterU(t);
         const v = tileCenterV(t);
@@ -2384,6 +2457,12 @@ export class Bot {
           bestGlaze = g;
           best = [u, v];
         }
+      }
+      // the oldest zone's leftovers while a spot there holds a few minutes' work; else the fullest leftovers anywhere
+      if (pass === 0 && best && pull > 0 && bestGlaze < CREW_WORTH_SECS * pull) {
+        kept = best;
+        keptGlaze = bestGlaze;
+        continue;
       }
       if (best) return best;
     }

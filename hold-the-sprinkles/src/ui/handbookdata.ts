@@ -9,6 +9,7 @@
 
 import { CONTROL_ROWS, HANDBOOK, type ControlRow, type HandbookPage, type PageOpens } from '../content/handbook.ts';
 import { MOMENTS } from '../content/moments.ts';
+import { TOOL_TUNING } from '../content/tools.ts';
 import { WORLD_GEN, ZONES } from '../content/zones.ts';
 import { fmtInt, fmtMoney, fmtMoneyExact, hbControlKey, hbLineKey, hbTitleKey, t, zoneNameKey, type Params, type StrKey } from '../i18n/index.ts';
 import { TOTAL_SPRINKLES } from '../sim/geom.ts';
@@ -102,6 +103,7 @@ export function pageParams(sim: Sim, keys: PageKeys): Params {
     candyZone: t(zoneNameKey(WORLD_GEN.candyFirstZone)),
     away: fmtStat('awayMinutes', sim.d.awayMinutes),
     flyTip: t('unit.sec', { v: fmtInt(FLY_TIP_SECS) }),
+    gustReach: fmtInt(TOOL_TUNING.gustReach),
     swap: t(sim.d.ticketSwapFree >= 1 ? 'hb.swap.free' : 'hb.swap.wait'),
     pour: keys.autoPour ? t('hb.pour.auto') : t('hb.pour.hold', { interact: k('interact') }),
     use: k('use'),

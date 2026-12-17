@@ -66,9 +66,25 @@ export const TOOL_TUNING = {
   /** Within this distance of an inlet the Glazier unloads itself. */
   rideUnloadRange: 9,
   rideUnloadRate: 4000,
-  /** Fan: seconds for a gust to travel its length. The swath starts this far ahead. */
+  /**
+   * Fan: a gust touches down where the reticle meets the glaze, no further
+   * than this from the player's feet along the surface, and runs on away from
+   * the player (fan.ts): far enough to start it clear of the strip the Glazier
+   * and its swarm are clearing (about 8 m to each side) with room to spare,
+   * near enough that the point is plainly on the glaze (at 20 m it is 5
+   * degrees under the eye; across the outside of the tube the glaze drops
+   * under the eye's horizon at about 14 m anyway).
+   */
+  gustReach: 20,
+  /** ... and its front runs the swath's length in this many seconds. */
   gustTravel: 1.4,
-  gustStart: 3,
+  /**
+   * The fan's aim from the Glazier's seat starts this high over the glaze at
+   * the driver (the point the third-person camera orbits, render/renderer.ts),
+   * so that the reticle, the footprint and the gust agree; on foot it starts at
+   * the eye.
+   */
+  seatEye: 1.45,
   /** Share of a gust's swath that lands on sprinkled frosting in the late game, for judging the fan's levels (econ.ts; measured in docs/BALANCE.md). */
   gustFresh: 0.7,
   /** Walking: acceleration and hop. */

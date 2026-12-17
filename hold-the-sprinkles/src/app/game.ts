@@ -4,13 +4,14 @@
 
 import { EYE_HEIGHT } from '../sim/geom.ts';
 import { atPass } from '../sim/catalog.ts';
+import { newGustPlan, planGust } from '../sim/fan.ts';
 import { inletInReach } from '../sim/inlets.ts';
 import { DT, attachSim, clearDirty, clearFx, createSim, neutralInput, type GameState, type InputFrame, type Sim, type SimEvent } from '../sim/state.ts';
 import { secondHelping } from '../sim/seconds.ts';
 import { applyCommand, refreshDerived, step, type Command } from '../sim/step.ts';
 import type { World } from '../sim/worldgen.ts';
 import { SPAWN } from '../content/pass.ts';
-import { TOOL_RIDE, TOOLS } from '../content/tools.ts';
+import { TOOL_FAN, TOOL_RIDE, TOOLS } from '../content/tools.ts';
 import { TRAVEL } from '../content/travel.ts';
 import type { AudioEngine } from '../audio/engine.ts';
 import type { Sfx } from '../audio/sfx.ts';
@@ -142,7 +143,10 @@ export class Game {
     fly: this.fly.pose,
     ending: -1,
     lastTicket: false,
+    fan: null,
   };
+  /** Where a gust would land now, while the Fan Remote is aimed (the view's `fan`). */
+  private readonly fanPlan = newGustPlan();
   /** The fork's ticks: one clock for the sound and the hand. */
   readonly forkTicks = new ForkTicks();
   /** The silence after the last pluck and the bell that follows: one clock for the sound, the heads-up display and Interact. */
@@ -322,6 +326,10 @@ export class Game {
     v.pitchRate = controls.pitchRate;
     controls.aim(this.aimOut);
     v.aimYaw = this.aimOut.yaw;
+    // the Fan Remote is aimed with it in hand, or from the Glazier's seat: where a gust would land now
+    const fanAimed = this.sim.d.fanUnlocked >= 1 && p.travelT === 0 && s.lastOne < 0 && (p.tool === TOOL_FAN || riding);
+    if (fanAimed) planGust(this.sim, this.aimOut.yaw, this.aimOut.pitch, this.fanPlan);
+    v.fan = fanAimed ? this.fanPlan : null;
     v.rideYaw = this.prevRideYaw + wrapPi(p.rideYaw - this.prevRideYaw) * a;
     v.riding = riding;
     // the fork ticks while the world runs, faster the warmer it is; the hand twitches on the tick it plays
@@ -407,6 +415,7 @@ export class Game {
       atCatalog: atPass(this.sim) && !(this.parts.screenOpen?.() ?? false),
       laneLocked: controls.laneLocked,
       third: v.third > 0.5,
+      fan: v.fan,
       trip: v.trip,
       tripT: v.tripT,
       yaw: controls.yaw,

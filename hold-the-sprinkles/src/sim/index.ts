@@ -28,7 +28,7 @@ export { RAIL_MAX, SWAP_TICKS, chainPossible, counterIn, deckDone, nextInDeck, n
 export { TICKET_VARIANT, zoneColours } from './colours.ts';
 export { DRIP_FALL_TICKS, MOMENT_FLY, MOMENT_MUG, MOMENT_RUSH, momentLeftMax, rushMult, updateMoments } from './moments.ts';
 export { updateCrew, crewWork, crewHasWork, colonyIdle, postIdle, tilesInRange, CREW_EVERY, BLOCKS, BLOCKS_U, BLOCKS_V, BLOCK_CELLS, blockOfTile, blockCenterU, blockCenterV, botCellOf, blockWorkable, botDuty, botRate, botTripSecs, nextBlock, nearestInletDist, assignBot, syncBots, colonySpot, playerBlock, botFollows, COLONY_MOVE_EVERY, flagIdle, retargeting } from './crew.ts';
-export { callGust, fanReady, gustAsked, updateFan } from './fan.ts';
+export { callGust, fanEye, fanReady, gustAsked, gustHeading, newGustPlan, planGust, planGustAt, updateFan, type GustPlan } from './fan.ts';
 export { flagRate, flagShare, followShare, hasSwarm, swarmFollow, swarmParked } from './swarm.ts';
 export { amendReview, atBell, endgameStopped, ended, lastCallAt, lastCallOn, lastSprinkleAt, ringBell, rideHome, updateEndgame } from './endgame.ts';
 export { playWindow, recent, fillCounters, type Window } from './history.ts';

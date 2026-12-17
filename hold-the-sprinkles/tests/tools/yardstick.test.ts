@@ -10,7 +10,29 @@ import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { PAYBACK_WINDOW, createSim, playWindow, refreshDerived, requirementsMet, type Sim, type Window } from '../../src/sim/index.ts';
 import { MILESTONES } from '../../src/content/milestones.ts';
 import { TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
-import { CATALOG_LEVELS, COMPLETE_STARS, GATED_TO_TWO_HOURS, OPEN_UNTIL_M5_EXIT, WHOLE_GAME_BANDS, bestGapBand, finishBand, fmtClock, fmtHms, milestoneBands, milestoneSpacingTable, paybacks, playerShareMin, steadyBands, timeSavers, toolOpenings, type BandResult } from '../../tools/balance/bands.ts';
+import {
+  CATALOG_LEVELS,
+  COMPLETE_STARS,
+  GATED_TO_TWO_HOURS,
+  OPEN_UNTIL_M5_EXIT,
+  RISE_FALL,
+  RISE_MAX,
+  WHOLE_GAME_BANDS,
+  bestGapBand,
+  finishBand,
+  fmtClock,
+  fmtHms,
+  milestoneBands,
+  milestoneSpacingTable,
+  paybackRiseBand,
+  paybackRiseTable,
+  paybacks,
+  playerShareMin,
+  steadyBands,
+  timeSavers,
+  toolOpenings,
+  type BandResult,
+} from '../../tools/balance/bands.ts';
 import { FIND_DETOUR } from '../../tools/balance/bot.ts';
 import { NEVER_SECS } from '../../tools/balance/design.ts';
 import { MODELS } from '../../tools/balance/models.ts';
@@ -474,8 +496,17 @@ describe('the band limits are the brief\'s', () => {
       expect(gate(r([]), 'payback.start')).toBe(false);
     });
 
+    /** The matrix's payback.rise on these runs pooled (D216): it is gated; is it met? */
+    const pooled = (runs: RunResult[]): boolean => {
+      const b = paybackRiseBand(runs);
+      expect(b.id).toBe('payback.rise');
+      expect(b.gate).toBe(true);
+      return b.pass;
+    };
+
     it('payback.rise: no half-hour median more than a fifth below the highest before it', () => {
-      const rise = (mins: (number | null)[]): boolean => gate(halves(mins), 'payback.rise');
+      // one run pooled alone is read as the run's own half hours
+      const rise = (mins: (number | null)[]): boolean => pooled([halves(mins)]);
       expect(rise([7, 14, 20, 16])).toBe(true);
       expect(rise([7, 14, 20, 16 - 1 / 60])).toBe(false);
       // against the highest so far, not the half hour before: a slow slide adds up (15.9 is 94% of 17, 79.5% of 20)
@@ -488,11 +519,11 @@ describe('the band limits are the brief\'s', () => {
       // a half hour with nothing judged is passed over, and the highest so far carries across it
       expect(rise([20, null, 16])).toBe(true);
       expect(rise([20, null, 15.9])).toBe(false);
-      expect(valueOf(halves([20, null, 16]), 'payback.rise')).toBe('0-30: 20:00; 60-90: 16:00');
+      expect(paybackRiseBand([halves([20, null, 16])]).value).toBe('0-30: 20:00 (1); 60-90: 16:00 (1)');
     });
 
     it('payback.rise: no half-hour median over 44 minutes ("about 40", a tenth over, as D50 reads "about")', () => {
-      const rise = (mins: number[]): boolean => gate(halves(mins), 'payback.rise');
+      const rise = (mins: number[]): boolean => pooled([halves(mins)]);
       expect(rise([10, 20, 30, 44])).toBe(true);
       expect(rise([10, 20, 30, 44 + 1 / 600])).toBe(false);
       // in every half hour, not only the last hour's (40 is 91% of 44: nothing falls by a fifth here)
@@ -500,18 +531,79 @@ describe('the band limits are the brief\'s', () => {
       expect(rise([10, 44 + 1 / 600, 40, 40])).toBe(false);
     });
 
+    it('payback.rise: the seeds pooled, each half hour the median of all their levels together (D216)', () => {
+      // one seed falls by a quarter alone (20 to 15), the other rises; pooled, 17 then 16.5: met
+      const a = halves([10, 20, 15]);
+      const b = { ...halves([10, 14, 18]), seed: 11 };
+      expect([pooled([a]), pooled([b]), pooled([a, b])]).toEqual([false, true, true]);
+      expect(paybackRiseBand([a, b]).value).toBe('0-30: 10:00 (2); 30-60: 17:00 (2); 60-90: 16:30 (2)');
+      // the median of the levels, not of the seeds' medians: three levels at 30 and one at 10 make 30, where the two
+      // seeds' medians (30 and 10) would make 20; so 23 after it is a fall of more than a fifth
+      const three = (mins: number): Bought[] => [at(1800 + 300, mins * 60), at(1800 + 600, mins * 60), at(1800 + 900, mins * 60)];
+      const c = halves([10, null, 23], three(30));
+      const d = { ...halves([10, 10, 23]), seed: 22 };
+      expect(paybackRiseBand([c, d]).value).toBe('0-30: 10:00 (2); 30-60: 30:00 (4); 60-90: 23:00 (2)');
+      expect(pooled([c, d])).toBe(false);
+      // and the pooled ceiling: one seed's half hour over 44 minutes is no miss while the pool's median is under it
+      expect([pooled([halves([10, 50])]), pooled([halves([10, 50]), { ...halves([10, 30]), seed: 33 }, { ...halves([10, 40]), seed: 44 }])]).toEqual([false, true]);
+    });
+
     it('payback.rise and payback.outliers read only the half hours the run covers in full (D108)', () => {
       // two full half hours, then levels bought from 1:00:30, every 30 s, paying back in the given minutes
       const run = (secs: number, stub: number[]): RunResult => halves([10, 20], stub.map((m, k) => at(3630 + 30 * k, m * 60)), secs);
       // a level that would be a fall, and one that would be over the ceiling: judged once 1:00 to 1:30 is covered in full
       for (const stub of [[1], [50]]) {
-        expect(gate(run(62 * 60, stub), 'payback.rise'), `${stub}`).toBe(true);
-        expect(gate(run(90 * 60 - 1 / 60, stub), 'payback.rise'), `${stub}`).toBe(true);
-        expect(gate(run(90 * 60, stub), 'payback.rise'), `${stub}`).toBe(false);
+        expect(pooled([run(62 * 60, stub)]), `${stub}`).toBe(true);
+        expect(pooled([run(90 * 60 - 1 / 60, stub)]), `${stub}`).toBe(true);
+        expect(pooled([run(90 * 60, stub)]), `${stub}`).toBe(false);
+        // pooled, only the half hours that every seed's run covers in full: the shorter run decides
+        const longer = { ...halves([10, 20, stub[0]]), seed: 11 };
+        expect(pooled([run(90 * 60 - 1 / 60, stub), longer]), `${stub}`).toBe(true);
+        expect(pooled([longer, run(90 * 60 - 1 / 60, stub)]), `${stub}`).toBe(true);
+        expect(pooled([run(90 * 60, stub), longer]), `${stub}`).toBe(false);
       }
       // three levels, one of them twelve times the others
       expect(gate(run(62 * 60, [10, 10, 120]), 'payback.outliers')).toBe(true);
       expect(gate(run(90 * 60, [10, 10, 120]), 'payback.outliers')).toBe(false);
+    });
+
+    it("payback.rise.seed: one seed's own reading, the same rule, shown and never gated (D216)", () => {
+      for (const mins of [[7, 14, 20, 16], [7, 14, 20, 15.9], [10, 44, 40], [10, 44 + 1 / 600, 40], [20, null, 16]]) {
+        const r = halves(mins);
+        const own = steadyBands(r).find((x) => x.id === 'payback.rise.seed')!;
+        expect(own.gate, `${mins}`).toBe(false);
+        expect(own.pass, `${mins}`).toBe(pooled([r]));
+      }
+      expect(valueOf(halves([20, null, 16]), 'payback.rise.seed')).toBe('0-30: 20:00; 60-90: 16:00');
+      // no band of one run is called payback.rise: that id is the matrix's pooled band, and nothing holds it open
+      expect(steadyBands(halves([10, 20, 15])).some((x) => x.id === 'payback.rise')).toBe(false);
+      expect([OPEN_UNTIL_M5_EXIT.has('payback.rise'), GATED_TO_TWO_HOURS.has('payback.rise')]).toEqual([false, false]);
+      expect(RISE_FALL).toBe(0.2);
+      expect(RISE_MAX).toBe(44 * 60);
+    });
+
+    it('payback.outliers: judged against its own run\'s half-hour median, not the pooled one (D216)', () => {
+      // a level at 35 minutes among two at 10: 3.5 times its own run's median, though the pool's would be 37:30
+      const r = halves([10, null], [at(1800 + 300, 600), at(1800 + 600, 600), at(1800 + 900, 35 * 60)]);
+      const other = { ...halves([10, null], [at(1800 + 300, 2400), at(1800 + 600, 2400), at(1800 + 900, 2400)]), seed: 11 };
+      expect(paybackRiseBand([r, other]).value).toBe('0-30: 10:00 (2); 30-60: 37:30 (6)');
+      expect(gate(r, 'payback.outliers')).toBe(false);
+      expect(valueOf(r, 'payback.outliers')).toBe('1 of 4: brush.radius 1 at 45:00 3.5x');
+    });
+
+    it('payback.rise in the matrix report: every seed\'s medians beside the pooled, what the band would judge in bold (D216)', () => {
+      // the house seed slides (17 is 85% of its highest, 15.9 is 79.5%); seed 11 falls, then goes over the ceiling in a
+      // half hour the house run does not cover, so the pool stops before it; the pool falls too (13.95 is 79.7% of 17.5)
+      const L = paybackRiseTable([halves([10, 20, 17, 15.9]), { ...halves([10, 14, 18, 12, 50]), seed: 11 }]);
+      expect(L).toEqual([
+        '| Half hour | house | 11 | The 2 pooled (gated) |',
+        '|---|---|---|---|',
+        '| 0:00-0:30 | 10:00 (1) | 10:00 (1) | 10:00 (2) |',
+        '| 0:30-1:00 | 20:00 (1) | 14:00 (1) | 17:00 (2) |',
+        '| 1:00-1:30 | 17:00 (1) | 18:00 (1) | 17:30 (2) |',
+        '| 1:30-2:00 | **15:54 (1)** | **12:00 (1)** | **13:57 (2)** |',
+        '| 2:00-2:30 | - | **50:00 (1)** | - |',
+      ]);
     });
 
     it('payback.outliers: no level over three times the median of its own half hour', () => {
@@ -558,8 +650,10 @@ describe('the band limits are the brief\'s', () => {
       // a run that meets every gated payback band: 90 and 100 s before 5:00, half-hour medians 6:40, 15:00 and 18:20
       const kept = [at(60, 90), at(120, 100), at(600, 400), at(900, 500), at(1200, 600), at(2100, 800), at(2400, 900), at(2700, 1000), at(3900, 1000), at(4200, 1100), at(4500, 1200)];
       const run = (extra: Bought[]): RunResult => ({ ...base, secs: 5400, purchases: [...kept, ...extra] });
+      // payback.rise is the matrix's band, read here on the one run pooled alone (D216); the others are each run's own
+      const judge = (r: RunResult, id: string): boolean => (id === 'payback.rise' ? pooled([r]) : gate(r, id));
       const ids = ['payback.min', 'payback.start', 'payback.rise', 'payback.outliers', 'payback.unseen'];
-      for (const id of ids) expect(gate(run([]), id), id).toBe(true);
+      for (const id of ids) expect(judge(run([]), id), id).toBe(true);
       // purchases that break one band each when they are judged: seconds into the shift, payback in seconds
       const breaks: [string, [number, number][]][] = [
         ['payback.min', [[600, 5]]],
@@ -571,13 +665,13 @@ describe('the band limits are the brief\'s', () => {
       ];
       for (const [id, list] of breaks) {
         const as = (item: string): Bought[] => list.map(([t, s]) => at(t, s, item));
-        expect(gate(run(as('brush.radius')), id), `${id}: a level that earns`).toBe(false);
+        expect(judge(run(as('brush.radius')), id), `${id}: a level that earns`).toBe(false);
         // friction and the hookup (the player's own time), convenience items, certificates: whatever their estimate reads
         for (const item of ['carry.tub', 'legs.walk', 'carry.hookup', 'tweezers.snap', 'legs.permits', 'paper.cert']) {
-          expect(gate(run(as(item)), id), `${id}: ${item}`).toBe(true);
+          expect(judge(run(as(item)), id), `${id}: ${item}`).toBe(true);
         }
         // a level that earns, bought with no estimate (too little play to judge from)
-        expect(gate(run(list.map(([t]) => at(t, null))), id), `${id}: no estimate`).toBe(true);
+        expect(judge(run(list.map(([t]) => at(t, null))), id), `${id}: no estimate`).toBe(true);
       }
     });
   });

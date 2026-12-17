@@ -7,6 +7,8 @@ import { DAYLIGHT } from '../content/daylight.ts';
 import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_VAC } from '../content/tools.ts';
 import { ZONES } from '../content/zones.ts';
 import type { Settings } from '../platform/settings.ts';
+import { wrapPi } from '../sim/dmath.ts';
+import type { GustPlan } from '../sim/fan.ts';
 import { DU, DV, GU, GU_MASK, GU_SHIFT, R_TUBE, TOTAL_SPRINKLES, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint, tileOfCell, uvOfPoint } from '../sim/geom.ts';
 import type { PlaceKind } from '../sim/place.ts';
 import { starsFree } from '../sim/stars.ts';
@@ -95,6 +97,8 @@ export interface View {
   ending: number;
   /** The last ticket hangs on the rail at the Pass. */
   lastTicket: boolean;
+  /** The Fan Remote, aimed (in hand, or from the Glazier's seat): where a gust would land now (sim/fan.ts planGust); null when it is not aimed. */
+  fan: GustPlan | null;
 }
 
 /** Third person: the camera orbits a point this high over the seat, keeps this elevation range and stays this far off the glaze. */
@@ -206,6 +210,15 @@ const GUST_PIECES_RATE = 1100;
 const GUST_PIECES_PER_FRAME = 48;
 const GUST_FX_RANGE = 70;
 const GUST_SPREAD = 0.35;
+/**
+ * The Fan Remote's swath on the glaze: how strong it is drawn while the fan
+ * comes round and once it is ready, and while a gust lands; the fan's reach
+ * round the feet when the remote points beyond it.
+ */
+const GUST_FOOT_COOLING = 0.35;
+const GUST_FOOT_READY = 0.55;
+const GUST_FOOT_LANDING = 0.6;
+const GUST_REACH_RING = 0.4;
 /**
  * The ceiling fan: its lazy turn and the most a gust adds (radians a second),
  * how fast that dies away (per second), and the speeds between which its blades
@@ -328,6 +341,15 @@ export class GameRenderer {
   /** The ceiling fan: how much of a gust's spin is left (0..1), and the heading of the last gust (for pieces it took as it ended). */
   private fanBoost = 0;
   private gustYaw = 0;
+  /** The gust on its way: where it touched down, its heading and how far it gets (a bounce starts it again from the edge). */
+  private readonly gustLeg = { u: 0, v: 0, yaw: 0, run: 0 };
+  /**
+   * For tests: the Fan Remote's swath as drawn this frame (0 none, 1 where a
+   * gust would land, 2 a gust landing), where it touches down, its heading and
+   * length (metres), how far it is washed in (0..1), and whether the reach
+   * ring is drawn instead (1).
+   */
+  readonly gustFoot = { shown: 0, u: 0, v: 0, yaw: 0, len: 0, fill: 0, reach: 0 };
   /** Wind streaks owed to the next frame (they are emitted at a rate, not per frame). */
   private windOwed = 0;
   /** Blown pieces owed to the display (they are thrown by display time, up to a frame's cap). */
@@ -350,6 +372,10 @@ export class GameRenderer {
     this.shared.uTileData = { value: this.tex.tileData };
     this.shared.uStraggler = { value: new Vector3(0, 0, 0) };
     this.shared.uStragglerCol = { value: new Vector3(...linearRgb(STRAGGLER_GLOW)) };
+    // the Fan Remote's swath, on the glaze and on the pieces lying in it (glsl.ts, GUST)
+    this.shared.uGust = { value: new Vector4(0, 0, 3, 30) };
+    this.shared.uGustDir = { value: new Vector4(1, 0, 0, 0) };
+    this.shared.uGustK = { value: new Vector4(-1, 0, 0, 0) };
     this.assets = makeToppingAssets(this.shared, false);
     const donut = makeDonut(this.shared, this.tex, false);
     this.donut = donut.uniforms;
@@ -601,8 +627,10 @@ export class GameRenderer {
       this.hand.click();
       this.fanBoost = 1;
       this.gustYaw = ev.yaw;
+      this.setGustLeg(ev.u, ev.v, ev.yaw, ev.run);
     } else if (ev.t === 'gustBounce') {
       this.gustYaw = ev.yaw;
+      this.setGustLeg(ev.u, ev.v, ev.yaw, sim.s.gust?.left ?? 0);
     } else if (ev.t === 'pourStart') {
       this.pourSeen = 0;
     } else if (ev.t === 'pourEnd') {
@@ -872,6 +900,66 @@ export class GameRenderer {
     this.piecesOwed -= blown;
     // nothing left to throw: owe nothing (a later gust starts from its own frame)
     if (blown < most) this.piecesOwed = 0;
+  }
+
+  private setGustLeg(u: number, v: number, yaw: number, run: number): void {
+    const leg = this.gustLeg;
+    leg.u = u;
+    leg.v = v;
+    leg.yaw = yaw;
+    leg.run = run;
+  }
+
+  /**
+   * The Fan Remote's swath on the glaze. While a gust blows: where it lands,
+   * its front, and the ground still ahead of it. Before one, while the remote
+   * is aimed (view.fan): where it would land, washed in from where it touches
+   * down as far as the fan has come round, stronger once it is ready; a point
+   * beyond the reach (or no glaze at all) shows the reach round the feet
+   * instead. Nothing on it flashes or moves but the gust's own front.
+   */
+  private gustFootprint(sim: Sim, view: View): void {
+    const gust = this.shared.uGust.value as Vector4;
+    const dir = this.shared.uGustDir.value as Vector4;
+    const front = this.shared.uGustK.value as Vector4;
+    const reach = this.donut.uGustReach.value as Vector4;
+    const foot = this.gustFoot;
+    const g = sim.s.gust;
+    const plan = view.fan;
+    dir.z = 0;
+    reach.w = 0;
+    foot.shown = 0;
+    foot.reach = 0;
+    if (g !== null) {
+      const leg = this.gustLeg;
+      const c = Math.cos(leg.yaw);
+      const sn = Math.sin(leg.yaw);
+      // how far the front has come from where this leg started, metres
+      const along = wrapPi(g.u - leg.u) * ringAt(0.5 * (g.v + leg.v)) * c + (g.v - leg.v) * R_TUBE * sn;
+      gust.set(cellX(leg.u), cellY(leg.v), g.wid / 2, leg.run);
+      dir.set(c, sn, GUST_FOOT_LANDING, 1);
+      front.x = Math.max(0, along);
+      this.setFoot(2, leg.u, leg.v, leg.yaw, leg.run, 1);
+    } else if (plan !== null && plan.why === '') {
+      const fill = sim.d.fanCooldown > 0 ? Math.min(1, Math.max(0, 1 - sim.s.fanCd / sim.d.fanCooldown)) : 1;
+      gust.set(cellX(plan.tu), cellY(plan.tv), sim.d.gustWidth / 2, plan.len);
+      dir.set(Math.cos(plan.yaw), Math.sin(plan.yaw), fill >= 1 ? GUST_FOOT_READY : GUST_FOOT_COOLING, fill);
+      front.x = -1;
+      this.setFoot(1, plan.tu, plan.tv, plan.yaw, plan.len, fill);
+    } else if (plan !== null && (plan.why === 'far' || plan.why === 'aim')) {
+      reach.set(cellX(view.u), cellY(view.v), TOOL_TUNING.gustReach, GUST_REACH_RING);
+      foot.reach = 1;
+    }
+  }
+
+  private setFoot(shown: number, u: number, v: number, yaw: number, len: number, fill: number): void {
+    const foot = this.gustFoot;
+    foot.shown = shown;
+    foot.u = u;
+    foot.v = v;
+    foot.yaw = yaw;
+    foot.len = len;
+    foot.fill = fill;
   }
 
   private rnd(): number {
@@ -1153,6 +1241,7 @@ export class GameRenderer {
     } else {
       cone.w = 0;
     }
+    this.gustFootprint(sim, view);
     if (riding) {
       this.glazier.update({
         u: view.u,

@@ -511,10 +511,10 @@ export type SimEvent =
   | { t: 'pouchFull' }
   /**
    * A use came to nothing, and why: the pouch or the hopper full, an uncertified zone, a gust refused
-   * (cooling down, no frosting ahead), or ('last') another tool on the last sprinkle, which only the
-   * tweezers take (sent once per use).
+   * (cooling down; pointed off the frosting, beyond its reach, or at no glaze at all), or ('last')
+   * another tool on the last sprinkle, which only the tweezers take (sent once per use).
    */
-  | { t: 'blocked'; why: 'full' | 'cert' | 'last' | 'hopper' | 'edge' | 'cooldown' }
+  | { t: 'blocked'; why: 'full' | 'cert' | 'last' | 'hopper' | 'edge' | 'cooldown' | 'far' | 'aim' }
   | { t: 'pourStart'; inlet: number }
   | { t: 'pourEnd'; inlet: number; n: number; mc: number }
   | { t: 'hopperFull' }
@@ -529,8 +529,12 @@ export type SimEvent =
   | { t: 'place'; kind: 'inlet' | 'colony' | 'post' | 'flag'; index: number }
   | { t: 'pickup'; kind: 'inlet' | 'colony' | 'post' | 'flag' }
   | { t: 'move'; kind: 'inlet' | 'colony' | 'post' | 'flag'; index: number }
-  /** A gust was called: its swath starts at (u, v) and runs `len` metres along `yaw`, `wid` wide. */
-  | { t: 'gust'; u: number; v: number; yaw: number; len: number; wid: number }
+  /**
+   * A gust was called: it touches down at (u, v), the point aimed at, and its swath runs `len` metres
+   * along `yaw`, `wid` wide; `run` is how far it will get before the frosting's edge or an uncertified
+   * zone stops it (`len` when nothing does; with the fanBounce perk it comes back from the edge).
+   */
+  | { t: 'gust'; u: number; v: number; yaw: number; len: number; wid: number; run: number }
   /** The gust reached the frosting's edge and came back (the fanBounce perk), from (u, v) along `yaw`. */
   | { t: 'gustBounce'; u: number; v: number; yaw: number }
   /** The gust died away: it ran its length, reached the edge, or met an uncertified zone. */

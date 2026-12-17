@@ -81,23 +81,21 @@ and at each milestone exit.
   panel after the bell is right (D197): the end-of-shift pictures in `docs/screenshots/m5` predate D197
   and are retaken at M5-13; the whole-game test now checks the panel. `npm run check`: PASS (11/11 steps,
   226 s).
-- Held, not merged: LG-2 (tier 4; D215 reserved): the fan's gust lands where the reticle points, up to
+- Held, then merged with LG-4 and LG-5 on 2026-12-17 (below): LG-2 (tier 4; D215): the fan's gust lands where the reticle points, up to
   20 m away, with its footprint drawn before and during, and from the seat too. It now adds 691 to 1,221
   sprinkles a second over a run with no gusts (241 to 660 before). With it on main (LG-1, LG-3 and M5-14
   in) the house bell rings at 4:14:38, 22 s under the gated finish band, so `npm run check` fails (10/11
   steps, 236 s); seeds 11, 33 and 44 ring at 4:11:48, 4:12:44 and 4:12:40, seed 22 at 4:20:18. The band
   is not bent for it: LG-4 (tier 5) starts from LG-2 and the two merge together once the check is green.
   LG-3's gates pass with it (the fan with the Glazier 1.75 by rates; in play 1.43 to 1.92). The change
-  and D215's draft are kept in `docs/held/lg-2.patch` (applies to 9a67b6c4 with `git apply --3way`;
-  delete the file at that merge). Then LG-4 and M5-13, the M5 exit.
+  and D215's draft were kept in `docs/held/lg-2.patch` until that merge, which removed it.
 - Demo for LG-2 and LG-3 (tier 4 jobs) shown 2026-12-16 at about 22:30 UTC: the preview page updated at
   22:24 from LG-2 on 9a67b6c4, with saves at 4:00 (the fan owned, on the Glazier) and at Last Call; LG-3
   changes nothing in the game. The user's answer (2026-12-17, about 01:18 UTC): "Continue to LG-4", with
   no changes asked for and no usage figure given (by the session's own count about 12%: $246 in its cost
   units against $180 at 7%).
 - Back 03:33 UTC, partial: LG-4 (tier 5; brief in the session's scratchpad, `briefs/lg-4.md`), on
-  `job/lg-4` at 65247c86 on top of LG-2, kept as `docs/held/lg-4.patch` (apply after `lg-2.patch`; the two
-  rebuild 65247c86 exactly, outside the matrix's own output). Gated misses in the matrix 27 -> 24:
+  `job/lg-4` at 65247c86 on top of LG-2, kept as `docs/held/lg-4.patch` until it merged with LG-5 (below). Gated misses in the matrix 27 -> 24:
   payback.start, finds.pace and cadence.best now met on every seed and gated; the stars met. Still missed:
   the finish on house (4:12:26) and seed 11 (4:10:10), so `npm run check` still fails its balance step;
   share.4:00, payback.rise, payback.outliers (late hand levels), removal.rising, novelty.max (15 to 17
@@ -113,10 +111,24 @@ and at each milestone exit.
   five seeds pooled rather than seed by seed (per seed, even a smoothly rising economy meets payback.rise
   on all five seeds about one time in twenty). No demo this time: LG-4 changes nothing a player can see
   and nothing is merged. The user's answer (about 06:03 UTC): "Judge them together", recorded as D216.
-- Running since about 06:10 UTC: LG-5 (tier 5; brief in the session's scratchpad, `briefs/lg-5.md`) in
-  its own worktree on `job/lg-5`, from LG-4's 65247c86: D216's pooled reading, then the late game's bands
-  (`docs/JOBS.md`). LG-2, LG-4 and LG-5 merge together once `npm run check` is green; D215 is LG-2's,
-  LG-4's and LG-5's decisions take D217 on.
+- Merged 2026-12-17 at about 11:45 UTC: LG-2, LG-4 and LG-5 together (D215, D217 to D227), the tree of
+  `job/lg-5` (9844eccd) on 9a67b6c4; `docs/held` removed. LG-5 (tier 5; brief in the session's scratchpad,
+  `briefs/lg-5.md`) came back partial at about 11:25 UTC. It built D216 (the matrix gates payback.rise on
+  the five seeds pooled; each seed's own reading is shown) and paced the late game to a bell near 4:25:
+  the tickets from the Glazier's order on tip 30 s (D222), the crew's top levels and the Glazier's give a
+  little less (D223), the late ladder repriced (D224), zone 10's certificate and the fan kept at $12M and
+  $50M (D225). Reference bells 4:18:50 to 4:25:09 (house 4:25:09); 71.7% to 77.7% removed at 4:00, now
+  gated; the expert 3:20:12 to 3:27:05; the casual 6:15:23 to 6:23:50; best-payback gaps 3:11 to 3:33;
+  the pooled payback medians rise to 38:53 (D226). Gated misses in the matrix 27 -> 24 -> 13, all in the
+  three bands still open: novelty.max, payback.outliers and removal.rising (D227: the measured case; how
+  to settle them is the user's choice). `npm run check` on the merged main: PASS (11/11 steps, 252 s;
+  rules 509, content 52, tools 72, the @check browser tests 8). Ledger: TOOL-015, PACE-027, PACE-028,
+  PACE-035 and ECO-028 done; TOOL-016 doing (the user's verdict on the demo); the rest refreshed. Also
+  from LG-5: payback.start reads 2:36 on 9 of 10 runs at the reference's draws 1 and 2 (met on the
+  matrix's draw 0), so PACE-056 stays doing; the check's first-two-hours novelty gate passes on the house
+  seed (14:31), but that gap is over 15 minutes on 4 of 15 runs; the fan opens 2 to 16 minutes after the
+  brief's 3:40; the Glazier's planner still plans over ground a gust has cleared; `npm run verify` not
+  run (M5-13). Usage by the session's own count about 20% ($337.9 in its cost units at 11:27 UTC).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

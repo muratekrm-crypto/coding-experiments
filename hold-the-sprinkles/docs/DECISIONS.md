@@ -3726,3 +3726,166 @@ Numbered, newest last. One or two sentences of reasoning each.
     it reports that seed's reading of the rise without gating it; the matrix (`npm run balance`, and so
     `npm run verify`) gates the pooled reading.
   - *Built by* LG-5, with tests that pin the pooled reading as D207's pin the per-seed one.
+- **D215. The Fan Remote's gust lands where the reticle points and runs on away from the player (M5, job
+  LG-2; D190's plan). Held until the late game was retuned, then merged with LG-4 and LG-5.**
+  - *The brief.* "Point and call a gust from the diner's ceiling fan that scours a long swath ... 3,000 to
+    8,000, averaged over its cooldown ... A cooldown, not a resource. It is a second source used alongside
+    the ride-on, so make calling a gust from the seat effortless." And: "Area tools show their footprint on
+    the surface before and while they act."
+  - *Reach.* 20 m along the surface from the feet: far enough to start a gust clear of the strip the
+    Glazier and its swarm clear (about 8 m each side), near enough that the point is plainly on the glaze
+    (at 20 m it is 5 degrees under the eye; across the tube the glaze drops under the eye's horizon at
+    about 14 m). The aim's ray is followed to three times the reach, so a point too far is told from no
+    glaze at all.
+  - *Swath.* It touches down at the point and runs its full length along the line from the feet through
+    the point (for a point under 1 m from the feet, along the heading). Looking just ahead gives back the
+    old strip; pointing to the side of the Glazier sends it out beside the lanes. It stops at an
+    uncertified zone and dies at the frosting's edge (with the perk, it bounces). Refused with a reason and
+    nothing spent: beyond reach (far), no glaze (aim), off the frosting (edge), uncertified (cert), cooling
+    down.
+  - *From the seat* it aims from 1.45 m above the driver, the point the third-person camera orbits, so the
+    reticle, the footprint and the gust agree. Controls unchanged: G with any tool; use with the remote in
+    hand or from the seat; the use trigger on a gamepad.
+  - *Footprint.* Before a gust, drawn on the glaze and the pieces in it (outline, a wash that fills as the
+    fan comes round, chevrons the way it will run); during one, the landed swath and its front; beyond
+    reach, a dashed ring at 20 m. Nothing flashes; only the gust's own front moves. Sound and map
+    unchanged. No schema change (the gust's state is as it was); the gust event carries the landing point
+    and how far it will run.
+  - *The model player* tries points on a 4.5 m grid within reach every 30 ticks while a gust is banked, and
+    scores each swath by the glaze on it that the lanes it is still to drive (and the swarm round them)
+    will not take anyway; the best point wins if it is worth at least 35% of a full swath, and the aim at
+    it must land within 1 m.
+  - *Rejected:* a swath centred on the point along the view (added 33% to 54%, but the fan's own take fell
+    to 1,183 to 1,425 a second, and it reaches back toward the player); the old strip from 3 m ahead (a
+    heading, not a point); in the model, counting all glaze (gusts on lanes ahead take only what the deck
+    would have), only fresh glaze across lanes (added 25% to 49%), or only leftover ground (never worth a
+    gust).
+  - *Measured.* By LG-2 on its own base (gusts off, before, after): each gust over its cooldown 4,532 to
+    4,988 a second; the fan's own 1,683 to 1,879 a second; what it adds over a gusts-off run 691 to 1,221 a
+    second (38% to 64%), against 241 to 660 (14% to 31%) before. That brought the house bell to 4:14:38,
+    under the finish band, so the change was held (as a patch in `docs/held`, removed at the merge) until
+    LG-4 and LG-5 had retuned the late game, and the three went in together. On the merged tables (LG-5's
+    final matrix): the fan opens at 3:42:30 to 3:56:16 (house 3:49:07) and is in play 24 to 34 minutes
+    before Last Call; each gust over its cooldown in the last half hour before Last Call 4,566 to 4,876 a
+    second (95 to 127 gusts a run); the fan's own rate while it is open 1,893 to 2,070 a second, 31.8% to
+    34.8% of all removal; against the Glazier 1.76 to 1.78 by rates and 1.51 to 2.28 in play (D212's gates
+    met). What it adds over a gusts-off run was not measured again.
+  - *Open:* behind the Glazier the reticle sits on the driver's head (the landing point hides behind it;
+    the strip beyond shows); across the tube a swath is partly under the horizon; the Glazier's lane
+    planner still plans over ground a gust has cleared; `gustFresh` 0.7 is not retuned; CMF-026's
+    reduced-flashing frames are not extended to the gust. Whether a gust from the seat is "effortless" is
+    the user's to judge in the demo (TOOL-016).
+- **D217. The model's crew go only where a spot holds at least two minutes of their work (M5, job LG-4).**
+  `CREW_WORTH_SECS` is 120 s of the crew's pull: in the oldest zone's leftovers, else the fullest leftovers
+  of any zone, else any work within 45 m. A player does not carry a colony out to a few hundred sprinkles.
+  Over 15 runs (five seeds, draws 0 to 2) the removal rate's falls went from 1.87 to 1.27 a run, their depth
+  from 9.8% to 6.6%. *Rejected:* dropping D184's rule (the crew no longer finish zones).
+- **D218. The model's Glazier drives a stretch worth driving (LG-4).** Of up to 40 nearest plans, the first
+  that clears half the deck's own rate (`RIDE_GOOD` 0.5), else the best of those tried. Falls 1.47 to 1.27 a
+  run, depth 7.1% to 6.6%. *Rejected:* moving on to the next zone when the nearby stretches are poor (falls
+  1.33, depth 9.4%).
+- **D219. The first tweezers level is the smaller, cheaper step (LG-4).** `tweezers.speed` 1 is 3.6 (+26%)
+  for $0.15 (was 3.85 for $0.20); level 2 stays 5.0 for $0.20 (+39%). The start median (D198's levels) went
+  from 2:03 to 2:10 to 95.6 to 104.3 s on every seed, so `payback.start` is met and gated. Full tweezers
+  29.6 a second (limit 30). *Rejected:* higher top values (32.3 a second fails the catalog test); cheaper
+  late hand levels (the expert under its 3:15 floor, the game 2 to 3 minutes faster).
+- **D220. The swarm flag costs $8M (was $15M) and needs swarm level 2 (LG-4).** At $15M it paid back at 3.4
+  to 3.8 times its half hour's median on seeds 11, 33 and 44; now it is bought at 3:23 to 3:30 (PLAN 204 and
+  its beat) and is no outlier. *Rejected:* changing the flag's rule.
+- **D221. After the deck's last row, the tickets left come round one at a time (LG-4; D211's question).**
+  Past hand1k's point (23,200,000 removed), with n tickets left the next waits until 29,000,000 - n x
+  600,000 removed (`RETURN_LAST`, `RETURN_STEP` in `src/content/tickets.ts`), so they come from 24.2M to
+  28.4M instead of all at once at about 3:50. Read from the deck and progress: no new state, no schema bump.
+  Falls unchanged (1.33 against 1.27 a run), about 7 fewer stars a run, the bell 0 to 0.5 minutes later.
+  Pinned in `tests/rules/tickets.test.ts`. *Rejected:* a longer deck (more late money and stars, an earlier
+  bell); a pacer with stored state (the same play, and `STATE_SCHEMA` 10).
+- **D222. From the Glazier's order on, the tickets tip 30 seconds, the low end of the brief's 30 to 60
+  (LG-5).** From ride200k (2,430,000 removed) every ticket but the three hand orders tips 30 s (they tipped
+  40 to 60 s). The hand orders keep 40 s, because their counts are set from their tips (D211).
+  - *Why.* On LG-4's tables the tickets paid the reference about two fifths of its income in its last half
+    hour before 4:00 (with the flies and the finds, nearly half): the main reason for its bells at 4:10 to
+    4:17 and its 79% to 87% removed at 4:00.
+  - *Rejected:* the housefly's tip at 8 s instead of 20 s (it slowed the early game too, and `npm run
+    check` failed its first-two-hours novelty gate on the house seed at 17:49; over 15 runs that early gap
+    was over 15 minutes in 4 of 15 at 8 s and at 20 s alike, so it is chance, and 20 s is kept rather than
+    tuned to the house draw); cheaper posts to close that early gap (3 to 6 of 15 still over); the hand
+    orders at 30 s (D211); tips under 30 s (outside the brief).
+- **D223. The crew's top levels give less, and the Glazier's a little less (LG-5).** `ride.deck` 3.7, 4.1,
+  4.52 to 3.63, 4.0, 4.4; `ride.speed` 6.2, 6.85, 7.55 to 6.16, 6.78, 7.46; `crew.swarm` 0.45 to 1.15 to
+  0.42, 0.5, 0.6, 0.7, 0.8, 0.9; `crew.botWidth` 3 1.6 to 1.3; `crew.botSpeed` 3 and 4 1.3 and 1.6 to 1.2
+  and 1.35; `crew.postPull` 3 and 4 115 and 160 to 105 and 125.
+  - *Why.* With the tips cut the late game still ran ahead. Taking from the top crew levels slows it and
+    keeps the player the largest contributor (worst half hour 55.8% to 58.7%); the bell lands near 4:25
+    with under 80% removed at 4:00.
+  - *Cost.* `crew.botSpeed` 4 (3.4 to 5.4 times its half hour's median, in 13 of 15 runs) and `crew.swarm`
+    4 and 6 (3.1 to 3.3 times) became payback outliers (D227).
+  - *Rejected:* the swarm alone (the bell too early; the expert at 0.744 of the reference on seed 22); the
+    bot levels back at LG-4's (mean bell 4:19, seed 11 at 81.3% at 4:00, finds and stars missed on seed
+    33); the fleet's top level at 6 bots (fails the systems test on the brief's cap of eight busbots).
+- **D224. The late ladder is repriced (LG-5).** `ride.deck` 3 $1.5M to $1.2M; `ride.speed` 3 $2.5M to
+  $1.8M; `crew.botSpeed` 3 and 4 $3M and $8M to $2M and $6M; `crew.postPull` 2 and 3 $2M and $4M to $1M and
+  $1.6M; `fork.range` 3 $8M to $3.5M; `carry.rideHopper` 4 $8M to $4M; `legs.permits` 8 $8M to $3.5M;
+  `crew.fleet` 5 $8M to $10M; `crew.postCount` 4 $40M to $30M; `crew.postRadius` 4 and 5 $8M and $50M to $4M
+  and $30M; `crew.flies` $8M to $6M; `paper.raise` 12 and 13 $40M and $60M to $35M and $50M;
+  `paper.seniority` 4 $8M to $6M and 7 to 9 $50M, $80M, $100M to $40M, $55M, $65M; `paper.tips` 4 $40M to
+  $30M.
+  - *Why.* It keeps the best-payback policy's gaps under 4 minutes (3:11 to 3:33), no later level cheaper
+    than an earlier one along any path (the economy test), and seniority 7 at $40M for that policy's
+    cadence.
+  - *Rejected:* raise 13 at $40M (seed 11's best-policy gap 4:06); cheaper `crew.botSpeed` 4 ($4M) and
+    `crew.botWidth` 3 ($6M) (still 3.0 to 4.1 times, only bought earlier; seed 22's gap 4:09); LG-4's x1.2
+    and x1.4 ladders (D227).
+- **D225. Zone 10's certificate and the fan stay at $12M and $50M (LG-5).** Both were tried dearer. At $15M
+  zone 10 opened after 40% (3:12 to 3:32) and left 15 to 17 minutes with nothing new from about 30% on in 11
+  of 15 runs (3 of 15 at $12M). At $60M the fan came at 3:41 to 4:03, at $50M at 3:38 to 3:59 (the brief:
+  about 3:40). $60M had been for an earlier draft's expert at 0.748 of the reference; on the final tables
+  the expert holds 0.754 or more over 15 runs at $50M, and the mean bell is about the same either way.
+  *Rejected:* a cheaper zone 8 certificate ($0.9M or $1.0M): the gap only moves from planner-to-zone-8 to
+  zone-8-to-20% (12 of 15 runs over 15 minutes).
+- **D226. The late game paced to a bell near 4:25; the share at 4:00 gated (LG-5, with LG-2 and LG-4).**
+  - *Reference, by seed (house, 11, 22, 33, 44), LG-4 then LG-5.* Bells 4:12:26, 4:10:10, 4:16:28, 4:17:22,
+    4:15:25 to 4:25:09, 4:23:19, 4:18:50, 4:20:09, 4:22:40. At 4:00 83.1%, 87.3%, 80.6%, 79.3%, 80.5% to
+    71.7%, 75.1%, 77.7%, 77.2%, 74.5% (the brief: 55% to 80%). Stars 157 to 167 of 228; finds every 10:21
+    to 11:50; the catalog's last purchase at 82.9% to 85.0%; the player's worst half hour 55.8% to 58.7%.
+    Over 15 runs: bells 4:17:22 to 4:27:32 (mean 4:22:11), 70.7% to 80.1% at 4:00 (one draw, house d1, at
+    80.1%).
+  - *Other players.* Expert 3:20:12 to 3:27:05 (0.77 to 0.79 of the reference; 0.754 at least over 15
+    runs); casual 6:15:23 to 6:23:50 (1.43 to 1.47 times); best payback 1.00 times, longest gaps 3:11 to
+    3:33, every level bought before 95% of the donut; no crew 1.66 times. The payback medians pooled
+    (D216): 6:48, 13:39, 20:56, 19:30, 31:34, 36:54, 34:54, 38:53 (met; LG-4's 27:53 after 38:06 missed).
+  - *Gated now.* `share.4:00` leaves `OPEN_UNTIL_M5_EXIT`. The matrix's gated misses: 27 on LG-2 alone, 24
+    after LG-4, 13 after LG-5, all in the three bands still open (D227). `npm run check` passes (house bell
+    4:25:09).
+  - *Margins at the bell near 4:25:* the expert's least 0.754 (floor 0.75); the casual up to 6:23:50
+    (limit 6:30); finds every 11:50 on seed 33 (limit 12:00); 80.1% at 4:00 on one draw.
+- **D227. Three late bands stay open after LG-5: novelty.max, payback.outliers and removal.rising (the
+  measured case; the choices are the user's).**
+  - *novelty.max* (the brief: "no gap longer than 15"). Over 15 runs 9 have a gap over 15 minutes (LG-4:
+    10), the longest 20:38 (LG-4: 17:04). Where: 2:10 to 2:40 holds only the 10% milestone, the route
+    planner and zone 8, and the planner, placed by the payback order, now comes about 6 minutes earlier
+    (5 of 15 runs); 1:15 to 1:45, unchanged from LG-4 (4 of 15); 30% to 40% (3 of 15). The plan itself
+    (`tools/balance/beats.ts`) has 12 to 14 minute gaps from 2:20 to 3:00 and runs differ by several
+    minutes, so repricing only moves the gap: closing it needs another beat in those stretches.
+  - *payback.outliers* (the brief: "no level with more than about three times the median payback of the
+    half hour it is bought in"). Matrix: house 3, 11 4, 33 3, 44 5, 22 none. The hand levels bought at
+    0:48 to 0:51 (`tweezers.speed` 3, `paper.premium` 1 and 2: 3.9 to 19.2 times) are as they were; LG-4's
+    proposal to judge them against the hand's own use is not adopted (it reads the band differently, and
+    prices low enough to bring them under three times broke the expert's floor). New with D223:
+    `crew.botSpeed` 4 and `crew.swarm` 4 and 6.
+  - *removal.rising* (the brief: "Averaged over ten-minute windows, the removal rate keeps rising until
+    Last Call begins"). One run's rate grows 16.8% a window on average, with a spread of 13.7%, so about
+    one window in nine falls by chance; every one of the 15 runs has 1 to 3 falls (house 2, 11 1, 22 2, 33
+    2, 44 1 in the matrix), the deepest on seed 22, 4,708 to 4,207 a second at 3:40. No price table holds
+    it on one run at a time. Read on the five seeds pooled, as D216 reads the payback rise (each window the
+    five runs' removal together, in the windows that end before the earliest Last Call), LG-5's final
+    matrix has no fall: 25 windows to 4:17:32, the smallest rise 4.2% (3:20 to 3:30), computed from
+    `docs/balance/samples.csv` at the merge. The brief names ten-minute windows, so longer windows are not
+    an option.
+  - *LG-4's conflict and proposal.* LG-4 found no price table with the bell near 4:25, every per-seed
+    half-hour median at or under 44 minutes and every best-policy gap at or under 4 minutes, and proposed
+    reading "about 40" as about 48 from 2:30 on. Not adopted: D216 (pooled) made it moot, the pooled
+    medians reach 38:53 at most.
+  - *Put to the user with the demo:* removal.rising read on the five seeds pooled; another beat in each
+    long stretch for novelty.max (content and design work, a new job); for payback.outliers, the hand
+    levels and the top crew steps reworked in a new balance job, or a ruling on how the hand levels are
+    judged.

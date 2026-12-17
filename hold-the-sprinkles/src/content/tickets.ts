@@ -15,6 +15,13 @@
 // zone (colour tickets name their zone; tool and chain tickets wait for what
 // they need), and one whose target has run out is replaced at no cost.
 //
+// From the Glazier's order on (ride200k), every ticket but a hand order tips
+// 30 s, the low end of the brief's 30 to 60 (LG-5). The late deck deals one
+// every few minutes, and at its first tips the tickets paid the reference
+// about two fifths of its income in its last half hour before 4:00 (with the
+// flies and the finds, nearly half), which brought the bell to 4:10 to 4:17.
+// The hand orders keep 40 s: their counts are set from their tips (D211).
+//
 // Two sorts (D162). Most tickets ask for something a player finds wherever
 // they work: plucks, tiles, chains, finds, a tool they own; each pays a star.
 // Party orders ask for a colour in the newest zone, dealt as its certificate
@@ -127,23 +134,23 @@ export const TICKETS: readonly TicketDef[] = [
   row({ id: 'tiles20', kind: 'tiles', count: 20, at: 1_430_000, table: 1, tipSecs: 50, note: 'Table 1 would like twenty tiles to dance on. Figuratively.' }),
   party({ id: 'pistachio50k', kind: 'colour', count: 50_000, zone: 7, variant: 'pistachio', at: 1_530_000, table: 8, tipSecs: 45, note: 'Table 8: pistachio. Shelled, please.' }),
   row({ id: 'chain40', kind: 'chain', count: 40, at: 2_070_000, needs: CANDY, table: 9, tipSecs: 45, note: 'Table 9 liked the noise. A chain of forty.' }),
-  row({ id: 'ride200k', kind: 'tool', count: 200_000, tool: 'rideon', at: 2_430_000, needs: ['ride.unlock', 1], table: 12, tipSecs: 40, note: 'Table 12 would like to see the Glazier do a lap.' }),
-  row({ id: 'find2', kind: 'find', count: 1, at: 2_790_000, needs: ['fork.needle', 1], table: 11, tipSecs: 60, note: 'Table 11 is missing an earring. Or something. Bring anything.' }),
+  row({ id: 'ride200k', kind: 'tool', count: 200_000, tool: 'rideon', at: 2_430_000, needs: ['ride.unlock', 1], table: 12, tipSecs: 30, note: 'Table 12 would like to see the Glazier do a lap.' }),
+  row({ id: 'find2', kind: 'find', count: 1, at: 2_790_000, needs: ['fork.needle', 1], table: 11, tipSecs: 30, note: 'Table 11 is missing an earring. Or something. Bring anything.' }),
   row({ id: 'hand300', kind: 'hand', count: 300, at: 3_460_000, table: 10, tipSecs: 40, note: 'Table 10: three hundred by hand. For the photographer.' }),
-  party({ id: 'toasted80k', kind: 'colour', count: 80_000, zone: 8, variant: 'toasted', at: 3_580_000, table: 4, tipSecs: 45, note: 'Table 4: toasted coconut. Not the snow. The toasted.' }),
-  row({ id: 'chain60', kind: 'chain', count: 60, at: 4_290_000, needs: CANDY, table: 6, tipSecs: 45, note: 'Table 6 heard about the candy. A chain of sixty.' }),
-  row({ id: 'find3', kind: 'find', count: 1, at: 5_030_000, needs: ['fork.needle', 1], table: 2, tipSecs: 60, note: 'Table 2 dropped something years ago. Maybe it is still there.' }),
-  party({ id: 'aqua70k', kind: 'colour', count: 70_000, zone: 9, variant: 'aqua', at: 5_270_000, table: 9, tipSecs: 45, note: 'Table 9: aqua rock candy, to match the neon.' }),
-  row({ id: 'tiles40', kind: 'tiles', count: 40, at: 6_920_000, table: 3, tipSecs: 50, note: 'Table 3 would like forty tiles. The birthday has grown.' }),
-  row({ id: 'chain90', kind: 'chain', count: 90, at: 8_020_000, needs: CANDY, table: 11, tipSecs: 45, note: 'Table 11: a chain of ninety. They brought earplugs.' }),
-  party({ id: 'gold200k', kind: 'colour', count: 200_000, zone: 10, variant: 'gold', at: 8_560_000, table: 12, tipSecs: 45, note: 'Table 12: gold leaf, for a cake that is now a wedding.' }),
+  party({ id: 'toasted80k', kind: 'colour', count: 80_000, zone: 8, variant: 'toasted', at: 3_580_000, table: 4, tipSecs: 30, note: 'Table 4: toasted coconut. Not the snow. The toasted.' }),
+  row({ id: 'chain60', kind: 'chain', count: 60, at: 4_290_000, needs: CANDY, table: 6, tipSecs: 30, note: 'Table 6 heard about the candy. A chain of sixty.' }),
+  row({ id: 'find3', kind: 'find', count: 1, at: 5_030_000, needs: ['fork.needle', 1], table: 2, tipSecs: 30, note: 'Table 2 dropped something years ago. Maybe it is still there.' }),
+  party({ id: 'aqua70k', kind: 'colour', count: 70_000, zone: 9, variant: 'aqua', at: 5_270_000, table: 9, tipSecs: 30, note: 'Table 9: aqua rock candy, to match the neon.' }),
+  row({ id: 'tiles40', kind: 'tiles', count: 40, at: 6_920_000, table: 3, tipSecs: 30, note: 'Table 3 would like forty tiles. The birthday has grown.' }),
+  row({ id: 'chain90', kind: 'chain', count: 90, at: 8_020_000, needs: CANDY, table: 11, tipSecs: 30, note: 'Table 11: a chain of ninety. They brought earplugs.' }),
+  party({ id: 'gold200k', kind: 'colour', count: 200_000, zone: 10, variant: 'gold', at: 8_560_000, table: 12, tipSecs: 30, note: 'Table 12: gold leaf, for a cake that is now a wedding.' }),
   row({ id: 'hand500', kind: 'hand', count: 500, at: 10_300_000, table: 6, tipSecs: 40, note: 'Table 6: five hundred, picked one by one. Or five by five.' }),
-  row({ id: 'tiles50', kind: 'tiles', count: 50, at: 11_500_000, table: 1, tipSecs: 50, note: 'Table 1 would like fifty tiles. The milkshake is back, with friends.' }),
-  row({ id: 'find4', kind: 'find', count: 1, at: 12_900_000, needs: ['fork.needle', 1], table: 5, tipSecs: 60, note: 'Table 5 is sure something is down there. Bring it up.' }),
-  row({ id: 'fan200k', kind: 'tool', count: 200_000, tool: 'fan', at: 15_100_000, needs: ['fan.unlock', 1], table: 10, tipSecs: 40, note: 'Table 10 wants a gust. The photographer is ready.' }),
-  row({ id: 'chain150', kind: 'chain', count: 150, at: 16_800_000, needs: CANDY, table: 8, tipSecs: 45, note: 'Table 8: the biggest chain you can find. A hundred and fifty, at least.' }),
-  row({ id: 'tiles60', kind: 'tiles', count: 60, at: 18_800_000, table: 4, tipSecs: 50, note: 'Table 4 would like sixty tiles. They have stopped asking how.' }),
-  row({ id: 'fan1m', kind: 'tool', count: 1_000_000, tool: 'fan', at: 21_000_000, needs: ['fan.unlock', 1], table: 2, tipSecs: 40, note: 'Table 2 wants the fan on full. The mocha has gone upmarket.' }),
+  row({ id: 'tiles50', kind: 'tiles', count: 50, at: 11_500_000, table: 1, tipSecs: 30, note: 'Table 1 would like fifty tiles. The milkshake is back, with friends.' }),
+  row({ id: 'find4', kind: 'find', count: 1, at: 12_900_000, needs: ['fork.needle', 1], table: 5, tipSecs: 30, note: 'Table 5 is sure something is down there. Bring it up.' }),
+  row({ id: 'fan200k', kind: 'tool', count: 200_000, tool: 'fan', at: 15_100_000, needs: ['fan.unlock', 1], table: 10, tipSecs: 30, note: 'Table 10 wants a gust. The photographer is ready.' }),
+  row({ id: 'chain150', kind: 'chain', count: 150, at: 16_800_000, needs: CANDY, table: 8, tipSecs: 30, note: 'Table 8: the biggest chain you can find. A hundred and fifty, at least.' }),
+  row({ id: 'tiles60', kind: 'tiles', count: 60, at: 18_800_000, table: 4, tipSecs: 30, note: 'Table 4 would like sixty tiles. They have stopped asking how.' }),
+  row({ id: 'fan1m', kind: 'tool', count: 1_000_000, tool: 'fan', at: 21_000_000, needs: ['fan.unlock', 1], table: 2, tipSecs: 30, note: 'Table 2 wants the fan on full. The mocha has gone upmarket.' }),
   row({ id: 'hand1k', kind: 'hand', count: 1_000, at: 23_200_000, table: 11, tipSecs: 40, note: 'Table 11: a thousand by hand, to say thank you. Somehow.' }),
   // the last of the deck: a ticket swapped away comes round again only once this one has printed (D162)
 ];
@@ -154,6 +161,15 @@ export const TICKET_SLOTS: readonly { at: number; slots: number }[] = [
   { at: 200_000, slots: 2 },
   { at: 3_000_000, slots: 3 },
 ];
+
+/**
+ * Once the last row's point has come, what is left in the deck (tickets swapped away, or back after
+ * running out) comes round one at a time by progress, not all together: with n left, the next waits
+ * until RETURN_LAST - n x RETURN_STEP sprinkles have been removed, so the last of them comes once
+ * RETURN_LAST - RETURN_STEP have (LG-4).
+ */
+export const RETURN_LAST = 29_000_000;
+export const RETURN_STEP = 600_000;
 
 /** A ticket can be swapped for free once this many seconds have passed since the last swap. */
 export const TICKET_SWAP_SECS = 60;

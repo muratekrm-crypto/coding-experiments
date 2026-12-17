@@ -19,7 +19,7 @@ import { ZONES } from '../content/zones.ts';
 import { TAU } from '../sim/dmath.ts';
 import { DENSITY, DV, GU, GV, R_MAJOR, R_TUBE } from '../sim/geom.ts';
 import { linearRgb } from './build.ts';
-import { HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
+import { GUST, HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
 import { candyFarColour, paintedShape } from './shapes.ts';
 
 /** Soft shadows on the glaze: the Pass props first, then the nearest placed things. */
@@ -93,6 +93,7 @@ ${HEADER}
 ${TORUS}
 ${HASH}
 ${LIGHTING}
+${GUST}
 in vec2 vCell;
 in vec3 vWorld;
 out vec4 fragColor;
@@ -118,6 +119,7 @@ uniform vec4 uStrip;           // scraper blade footprint: centre cell x, cell y
 uniform vec4 uStripDir;        // its heading (cos, sin in metres along u, v), strength, 1 while loaded
 uniform vec4 uCone;            // the vac's cone: apex cell x, cell y, reach in metres, strength
 uniform vec4 uConeDir;         // its heading (cos, sin in metres along u, v), half-angle in radians, inflow speed (0 when still)
+uniform vec4 uGustReach;       // the fan's reach, round the feet: cell x, cell y, radius in metres, strength
 uniform vec4 uGuide;           // edge of the previous lane: a point on it (cell x, y) and its heading (cos, sin)
 uniform vec4 uGuideS;          // strength, unused, and the player (cell x, cell y) it fades around
 uniform vec4 uBlob[${BLOB_SLOTS}];        // soft shadows under props: cell x, cell y, radius in metres, strength
@@ -527,6 +529,42 @@ void main() {
     col = mix(col, vec3(1.0), uCone.w * max(edge * 0.7, wash + flow));
   }
 
+  // The Fan Remote's swath on the glaze. Before a gust: where it would land, outlined, washed in from
+  // where it touches down as far as the fan has come round, with chevrons the way it will run. While
+  // one blows: where it is landing, its front, and the ground still ahead of the front.
+  if (uGustDir.z > 0.0) {
+    vec2 ab = gustFrame(cc);
+    float a = ab.x;
+    float b = ab.y;
+    float L = uGust.w;
+    vec2 q = vec2(abs(a - 0.5 * L) - 0.5 * L, abs(b) - uGust.z);
+    float sd = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
+    float fw = max(length(ex) + length(ey), 0.002) * 0.6;
+    float edge = 1.0 - smoothstep(fw * 0.7, fw * 1.6, abs(sd));
+    float inside = 1.0 - smoothstep(-fw, 0.0, sd);
+    float front = uGustK.x;
+    float ahead = front < 0.0 ? 1.0 : smoothstep(front - fw, front + fw, a);
+    float washTo = uGustDir.w * L;
+    float wash = inside * ahead * 0.16 * (1.0 - smoothstep(washTo - fw, washTo + fw, a));
+    // chevrons every 3 m pointing on, drawn only where a pixel is narrow enough to show them
+    float cd = abs(fract((a + 0.6 * abs(b)) / 3.0) - 0.5) * 3.0 * 0.857;
+    float chev = inside * ahead * (1.0 - smoothstep(0.12, 0.12 + fw * 1.5, cd)) * 0.22 * (1.0 - smoothstep(0.25, 0.6, fw));
+    float band = front < 0.0 ? 0.0 : inside * (1.0 - smoothstep(0.4, 1.4, abs(a - front))) * 0.55;
+    col = mix(col, vec3(1.0), uGustDir.z * max(max(edge * 0.8, wash + chev), band));
+  }
+
+  // The fan's reach round the feet, dashed, when the remote points beyond it (or at no glaze at all).
+  if (uGustReach.w > 0.0) {
+    vec2 rd = surfDelta(cc, uGustReach.xy);
+    float rl = max(length(rd), 1e-5);
+    vec2 rn = rd / rl;
+    float fw = max(abs(dot(rn, ex)) + abs(dot(rn, ey)), 0.002);
+    float line = 1.0 - smoothstep(fw * 1.2, fw * 2.4, abs(rl - uGustReach.z));
+    float k = fract(atan(rd.y, rd.x) * uGustReach.z / 1.6);
+    float dash = smoothstep(0.0, 0.08, k) * (1.0 - smoothstep(0.55, 0.63, k));
+    col = mix(col, vec3(1.0), uGustReach.w * line * dash);
+  }
+
   // A faint dashed guide along the edge of the previous lane, fading away from the player.
   if (uGuideS.x > 0.0) {
     vec2 d = surfDelta(cc, uGuide.xy);
@@ -589,6 +627,7 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     uGuideS: { value: new Vector4(0, 0, 0, 0) },
     uCone: { value: new Vector4(0, 0, 1, 0) },
     uConeDir: { value: new Vector4(1, 0, 0.3, 0) },
+    uGustReach: { value: new Vector4(0, 0, 20, 0) },
     uBlob: { value: blobs },
     uBlobCount: { value: 0 },
     uSpill: { value: [0, 1, 2, 3].map(() => new Vector4(0, 0, 1, 1)) },
