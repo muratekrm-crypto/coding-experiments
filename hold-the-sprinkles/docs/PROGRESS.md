@@ -95,10 +95,24 @@ and at each milestone exit.
   changes nothing in the game. The user's answer (2026-12-17, about 01:18 UTC): "Continue to LG-4", with
   no changes asked for and no usage figure given (by the session's own count about 12%: $246 in its cost
   units against $180 at 7%).
-- Running since 01:25 UTC: LG-4 (tier 5; brief in the session's scratchpad, `briefs/lg-4.md`) in its own
-  worktree on `job/lg-4`, starting from LG-2. Its done: every band for every model player and policy on
-  the five seeds, the open bands closed and gated, the bell near 4:25, `npm run check` green with LG-2 in.
-  Its D-numbers start at D216 when merged.
+- Back 03:33 UTC, partial: LG-4 (tier 5; brief in the session's scratchpad, `briefs/lg-4.md`), on
+  `job/lg-4` at 65247c86 on top of LG-2, kept as `docs/held/lg-4.patch` (apply after `lg-2.patch`; the two
+  rebuild 65247c86 exactly, outside the matrix's own output). Gated misses in the matrix 27 -> 24:
+  payback.start, finds.pace and cadence.best now met on every seed and gated; the stars met. Still missed:
+  the finish on house (4:12:26) and seed 11 (4:10:10), so `npm run check` still fails its balance step;
+  share.4:00, payback.rise, payback.outliers (late hand levels), removal.rising, novelty.max (15 to 17
+  minutes between the zone 8 or 9 certificate and the 20% or 30% milestone), the expert's 3:15 floor on
+  seeds 22 and 44. Its decision drafts (crew spots, Glazier stretches, the first tweezers levels, the swarm
+  flag, the deck's leftovers paced by progress) are in the patch's header. Its finding: no price table it
+  tried gives the bell near 4:25 with every per-seed half-hour payback median at or under 44 minutes and
+  every best-policy gap at or under 4 minutes; dearer prices also push the last purchase past 92%
+  (catalog.last). Note for the next job: money at a given progress is set by the value per sprinkle, not
+  by time, so yields (not prices) move the clock without moving catalog.last; the brief names
+  certificates as the soak for late money; the 2:30 to 3:00 bump (D207) is the place to flatten.
+- Asked the user (about 03:40 UTC): D207 left to the user whether the payback medians are judged on the
+  five seeds pooled rather than seed by seed (per seed, even a smoothly rising economy meets payback.rise
+  on all five seeds about one time in twenty). The next job (LG-5, tier 5, from 65247c86) waits for the
+  answer. No demo this time: LG-4 changes nothing a player can see and nothing is merged.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
