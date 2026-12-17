@@ -129,6 +129,14 @@ and at each milestone exit.
   seed (14:31), but that gap is over 15 minutes on 4 of 15 runs; the fan opens 2 to 16 minutes after the
   brief's 3:40; the Glazier's planner still plans over ground a gust has cleared; `npm run verify` not
   run (M5-13). Usage by the session's own count about 20% ($337.9 in its cost units at 11:27 UTC).
+- Demo for LG-2, LG-4 and LG-5 (tier 4 and 5 jobs) shown 2026-12-17 at about 11:45 UTC: the preview page
+  updated from 974783e1 (`npm run build:demo`; it boots to the title with no errors), with saves from the
+  merged tables at 2:00, 4:00 (on the Glazier with the fan, 71.7% removed) and Last Call (4:23). Asked
+  the user for their opinion and their weekly usage figure (by the session's own count about 21%, $343 at
+  11:39 UTC), and whether to settle D227's three open bands as recommended: removal.rising read on the
+  five seeds pooled like D216 (no fall on LG-5's matrix); one more job (LG-6, tier 5) for novelty.max
+  (another new thing in the long stretches) and payback.outliers (the early hand levels and the top
+  busbot-speed and swarm levels reworked). Then M5-13, the M5 exit. Waiting for the answer.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
