@@ -92,7 +92,13 @@ and at each milestone exit.
   delete the file at that merge). Then LG-4 and M5-13, the M5 exit.
 - Demo for LG-2 and LG-3 (tier 4 jobs) shown 2026-12-16 at about 22:30 UTC: the preview page updated at
   22:24 from LG-2 on 9a67b6c4, with saves at 4:00 (the fan owned, on the Glazier) and at Last Call; LG-3
-  changes nothing in the game. Waiting for the user's answer before LG-4.
+  changes nothing in the game. The user's answer (2026-12-17, about 01:18 UTC): "Continue to LG-4", with
+  no changes asked for and no usage figure given (by the session's own count about 12%: $246 in its cost
+  units against $180 at 7%).
+- Running since 01:25 UTC: LG-4 (tier 5; brief in the session's scratchpad, `briefs/lg-4.md`) in its own
+  worktree on `job/lg-4`, starting from LG-2. Its done: every band for every model player and policy on
+  the five seeds, the open bands closed and gated, the bell near 4:25, `npm run check` green with LG-2 in.
+  Its D-numbers start at D216 when merged.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
