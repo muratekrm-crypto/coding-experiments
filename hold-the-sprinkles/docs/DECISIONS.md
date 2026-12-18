@@ -3889,3 +3889,24 @@ Numbered, newest last. One or two sentences of reasoning each.
     long stretch for novelty.max (content and design work, a new job); for payback.outliers, the hand
     levels and the top crew steps reworked in a new balance job, or a ruling on how the hand levels are
     judged.
+- **D228. The removal rate's rise is judged on the five seeds pooled (the user's answer; D227's first
+  question).**
+  - *The question.* D227 measured that one run's removal rate grows 16.8% a ten-minute window on average,
+    with a spread of 13.7%, so about one window in nine falls by chance; every one of 15 runs (five seeds,
+    three draws) had 1 to 3 falls, while on the five seeds pooled LG-5's final matrix had none. The brief:
+    "Averaged over ten-minute windows, the removal rate keeps rising until Last Call begins."
+  - *The user's answer.* Asked with the demo of LG-2, LG-4 and LG-5 on 2026-12-17 at about 11:45 UTC, with
+    three recommendations: judge the removal rate on the five runs together, as D216 judges the payback
+    rise; and one more job, LG-6 (tier 5), that adds or moves something new into the long stretches
+    (novelty.max) and reworks the upgrades that pay back too slowly (payback.outliers). The answer (read
+    2026-12-18 at about 11:28 UTC): "Start LG-6", the button that approves all three. No change was asked
+    for in the demo, and no usage figure was given.
+  - *The reading.* The matrix reads `removal.rising` on the reference's runs of all five seeds together:
+    in each ten-minute window of the shift clock that ends before Last Call in every seed's run (before the
+    earliest of the five), the five runs' removal together; no window below the one before it. Each seed's
+    own windows stay in the report, shown and not gated. The windows stay the brief's ten minutes.
+    `npm run check` runs the house seed alone and cannot pool: it reports that seed's reading without
+    gating it; the matrix (`npm run balance`, and so `npm run verify`) gates the pooled reading.
+  - *The rest of the answer.* novelty.max and payback.outliers stay as the brief words them, read run by
+    run, with their limits unchanged; LG-6 closes them by changing the game, not the reading. LG-6 also
+    builds this reading, with tests that pin it as D216's are pinned.

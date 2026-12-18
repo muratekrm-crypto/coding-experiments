@@ -160,12 +160,16 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   5:00 with room; share.4:00, payback.outliers (the late hand levels), removal.rising, novelty.max (the
   gaps after the zone 8 and 9 certificates) and the expert's floor; `OPEN_UNTIL_M5_EXIT` emptied; merged
   with LG-2 and LG-4 once `npm run check` is green.
+- **LG-6** The last open late-game bands (D227, D228): removal.rising read on the five seeds pooled
+  (D228); novelty.max met on every seed (another new thing in the long stretches near 1:15 to 1:45, 2:10
+  to 2:40 and 30% to 40%); payback.outliers met on every seed (the hand levels bought near 0:50,
+  `crew.botSpeed` 4, `crew.swarm` 4 and 6); `OPEN_UNTIL_M5_EXIT` emptied; `npm run check` green.
 - **M7-14** The final independent review against the brief, with screenshots, and its findings fixed.
 
 ## Order of work
 
 1. M5 exit: M5-1, M5-2, M5-3, M5-4, M5-5, M5-6, M5-7, M5-8, M5-9, M5-10, M5-11, M5-12.
-2. The late game (D190): LG-1, LG-2, LG-3, LG-4, LG-5; M5-14; then M5-13 (verify, commit, demo).
+2. The late game (D190): LG-1, LG-2, LG-3, LG-4, LG-5, LG-6; M5-14; then M5-13 (verify, commit, demo).
 3. M6: M6-1 to M6-24, then M6-25 (demo).
 4. M7: M7-1 to M7-13, then M7-14 (the final review) and the demo.
 5. Stretch goals S-1 to S-4, only after every check passes.

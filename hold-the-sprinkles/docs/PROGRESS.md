@@ -137,6 +137,13 @@ and at each milestone exit.
   five seeds pooled like D216 (no fall on LG-5's matrix); one more job (LG-6, tier 5) for novelty.max
   (another new thing in the long stretches) and payback.outliers (the early hand levels and the top
   busbot-speed and swarm levels reworked). Then M5-13, the M5 exit. Waiting for the answer.
+- The user's answer (read 2026-12-18 at about 11:28 UTC): "Start LG-6", which approves all three
+  recommendations; no change asked for in the demo, no usage figure given (by the session's own count
+  about 21%, $344 in its cost units). Recorded as D228 (removal.rising read on the five seeds pooled).
+- Running since about 11:40 UTC: LG-6 (tier 5; brief in the session's scratchpad, `briefs/lg-6.md`) in its
+  own worktree on `job/lg-6`, from main after D228: the pooled removal-rate reading, then novelty.max and
+  payback.outliers closed by changes to the game, `OPEN_UNTIL_M5_EXIT` emptied. Its decisions take D229
+  on. Then M5-13, the M5 exit.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
