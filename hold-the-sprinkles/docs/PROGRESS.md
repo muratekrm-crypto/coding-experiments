@@ -159,7 +159,13 @@ and at each milestone exit.
   recommendation: keep both as the brief words them, recorded as misses with LG-6's evidence (the
   brief: "record the problem and the evidence and choose the smallest change of plan that keeps the
   fixed points"), go on to M5-13 (the M5 exit) and M6, and close them before M7's final review; or
-  another tier 5 job now. Waiting for the answer.
+  another tier 5 job now.
+- The user's answer (2026-12-18, about 17:25 UTC): "Retry balance job". No looser reading was approved.
+  Running since about 17:35 UTC: LG-7 (tier 5; brief in the session's scratchpad, `briefs/lg-7.md`) in
+  its own worktree on `job/lg-7`, from be29330e. It first seeds the policies' Coin through a mixer, so
+  the five seeds' openings are independent (D232). Then it closes novelty.max and payback.outliers by
+  changing the game, robust over the reference's draws 0 to 2. Its decisions take D233 on. Then M5-13,
+  the M5 exit, with a demo.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

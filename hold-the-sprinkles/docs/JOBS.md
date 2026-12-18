@@ -166,12 +166,17 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   `crew.botSpeed` 4, `crew.swarm` 4 and 6); `OPEN_UNTIL_M5_EXIT` emptied; `npm run check` green.
   *Ran 2026-12-18, partial:* the pooled reading built and met (D229); novelty.max and payback.outliers
   not met after about 120 variants, the game unchanged (D230, D231, D232); the user decides how next.
+- **LG-7** novelty.max and payback.outliers, the second attempt (the user's answer to D230 and D231:
+  "Retry balance job"): the policies' Coin seeded through a mixer first (D232); then both bands met on
+  every seed of the matrix by changing the game, and robust over the reference's draws 0 to 2; their
+  reading unchanged; every other band kept with its margin; `OPEN_UNTIL_M5_EXIT` emptied; `npm run check`
+  green.
 - **M7-14** The final independent review against the brief, with screenshots, and its findings fixed.
 
 ## Order of work
 
 1. M5 exit: M5-1, M5-2, M5-3, M5-4, M5-5, M5-6, M5-7, M5-8, M5-9, M5-10, M5-11, M5-12.
-2. The late game (D190): LG-1, LG-2, LG-3, LG-4, LG-5, LG-6; M5-14; then M5-13 (verify, commit, demo).
+2. The late game (D190): LG-1, LG-2, LG-3, LG-4, LG-5, LG-6, LG-7; M5-14; then M5-13 (verify, commit, demo).
 3. M6: M6-1 to M6-24, then M6-25 (demo).
 4. M7: M7-1 to M7-13, then M7-14 (the final review) and the demo.
 5. Stretch goals S-1 to S-4, only after every check passes.
