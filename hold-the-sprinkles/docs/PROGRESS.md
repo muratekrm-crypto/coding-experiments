@@ -166,6 +166,23 @@ and at each milestone exit.
   the five seeds' openings are independent (D232). Then it closes novelty.max and payback.outliers by
   changing the game, robust over the reference's draws 0 to 2. Its decisions take D233 on. Then M5-13,
   the M5 exit, with a demo.
+- LG-7 outcome (2026-12-18, about 17:31 to 21:45 UTC; D233-D236): stopped under its stop rule, nothing
+  merged, main unchanged. (1) The policies' Coin really was flawed: seeds 11, 22, 33 and 44 started from
+  nearly the same flips at every draw, so the matrix's five seeds were close to two players (reproduced by
+  the main session with its own script). Seeded through fmix32 it is fair, held as
+  `docs/held/lg-7-coin.patch`. (2) On the fair coin the unchanged game misses 19 gated bands at draw 0
+  (payback.start on all five seeds, seed 11's share at 4:00 and stars, seed 33's finds, seed 22's expert,
+  besides the two open bands). (3) Why: the reference's one random pick in five spreads its bell with an
+  sd of about 3.3 minutes, while the pace bands together leave a corridor of about 6 to 7.5 minutes, so
+  five single runs all fit about one time in four to seven; no table set tried changed the spread much.
+  (4) The candidate W1 (`docs/held/lg-7-candidate-W1.patch`: share-tied arrivals, the fork's needle and
+  readout as system beats, tile orders, busbot speed in three levels with save schema 10, many prices)
+  brings novelty.max to one run of 15 over (15:08) and the outliers from 42 to 6, but it is about two
+  minutes fast, misses several other bands and fails four tests. The game did not change, so the demo
+  page stays as it was. Usage by the session's own count about 33% ($494 in its cost units at 21:45 UTC).
+- Asked the user (2026-12-18, about 22:00 UTC; D236): judge each band on a seed by at least two of that
+  seed's three runs on the fair coin, then one more balance job from W1 (recommended); or record the
+  misses and go on to the M5 exit, taking the bands up again before M7's final review.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

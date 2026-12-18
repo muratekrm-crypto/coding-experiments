@@ -4019,3 +4019,76 @@ Numbered, newest last. One or two sentences of reasoning each.
     step (splitmix32, say) would make the seeds independent from the first flip, but it re-rolls every run
     of the matrix: a tools change to be measured as its own job. The Glazier's route planner over
     gust-cleared ground was not studied.
+- **D233. The reference's coin is seeded through a standard integer mixer; held as a patch, not merged (LG-7).**
+  - *Flaw (D232).* `Coin` set xorshift32's state from (seed x 31 + the policy id's length) XOR a constant,
+    and an xorshift's first outputs from nearby states are nearly equal. The reference's first flips on
+    house, 11, 22, 33 and 44: draw 0 0.430, 0.892, 0.921, 0.944, 0.957; draw 1 0.980, 0.595, 0.625, 0.574,
+    0.535; draw 2 0.442, 0.949, 0.076, 0.088, 0.114. Over seeds 1 to 4,000 the first flips of seeds 11
+    apart correlate 0.882 (mean difference 0.067). The matrix's five seeds were close to two players.
+  - *Fix.* The state is `fmix32(seed x 31 + id length) || 1`, MurmurHash3's 32-bit finaliser, chosen
+    before measuring: correlation -0.003, mean difference 0.330; draw 0's first flips become 0.709, 0.731,
+    0.157, 0.046 and 0.089. A test pins fmix32's known answers, the first flips at draws 0 to 2 and the
+    independence figures.
+  - *Checked.* The main session reproduced every figure above with its own script.
+  - *Held.* `docs/held/lg-7-coin.patch` (applies to 37701852). Not merged: with it the unchanged game
+    misses gated bands that main meets (D234), payback.start on the house seed among them, so
+    `npm run check` would fail.
+- **D234. On a fair coin, one run a seed is a lottery for the pace bands (LG-7's measurement).**
+  - *Baseline.* The matrix on the new coin, game unchanged, exits 1 with 19 gated misses at draw 0:
+    novelty.max on all five seeds (15:30 to 21:22) and payback.outliers on all five (both open, D160);
+    payback.start at 2:36 on all five; the share at 4:00 81.08% on seed 11; a find every 12:25 on seed 33;
+    172 stars on seed 11; the fast expert at 0.74x on seed 22. Main's draw-0 matrix meets all but the two
+    open bands (8 gated misses, all in those two).
+  - *Spread.* Over 60 runs of LG-7's candidate the time to reach a share of the donut has an sd of 0.5
+    minutes at 0.1%, 1.2 at 1%, 1.9 at 10%, 2.4 at 50%, 3.1 at 80% and 3.3 at the bell (range 16 minutes):
+    1.2 to 1.9% of the time elapsed, built up evenly from the first half hour. No one purchase carries it
+    (no level's progress when bought correlates with the bell by more than 0.40). Over 15 runs, nine table
+    sets gave a bell sd of 3.0 to 5.1 minutes; certificates at half or a fifth of their price, 4.6 and 2.7.
+    With no random picks the five worlds spread 4 minutes; with one pick in twenty random, 11.
+  - *Corridor.* The pace bands together leave the bell a window about 6 to 7.5 minutes wide: a share at
+    4:00 of 80% or less needs a bell after about 4:18:30 (the last fifth takes about 18 minutes); a find
+    every 12 minutes or less needs one before about 4:24 on seed 33 (22 finds; about 4:12 with 21); the
+    fast expert's 0.75 binds near 4:27 on seed 22. Five independent runs all land inside it about one time
+    in four to seven, and LG-5's 15-run margins hold a few times in a hundred.
+  - *The yardstick's own spread.* The brief's reference "buys the best payback among affordable items four
+    times in five, otherwise any affordable item", and "the model is part of the specification": the
+    random fifth, and the spread it brings, cannot be quietened to pass a band. Main's draw-0 matrix met
+    the pace bands with its five seeds close to two players (D233).
+- **D235. LG-7 stops under its stop rule: nothing merged; its candidate is held as a patch.**
+  - *Candidate W1* (21 files, `docs/held/lg-7-candidate-W1.patch`, applies to 37701852): the coin (D233);
+    a catalog row may carry `opensAt`, a share of the donut before which it is not on sale, its card
+    saying "Arrives when {p} of the donut is clear" (posts 4.7%, planner 13%, the fork's needle 16% and
+    readout 25%, flies 33%, the flag 45%; never a certificate); the needle and readout counted as system
+    beats (plan 2:27 and 2:45); LG-6's tile orders (D231); busbot speed in three levels, STATE_SCHEMA 10
+    with a 9-to-10 migration that refunds a fourth level ($6,000,000); a faster tweezers ladder; cheaper
+    or larger levels of multi-pluck 3, hand premium 5, the Glazier, busbots, posts, the planner, busbot
+    width, post pull 4, swarm 6, certificates 5 and 7 and raise 10; zones 6 to 10 worth 6 to 16% less a
+    sprinkle; `OPEN_UNTIL_M5_EXIT` and `GATED_TO_TWO_HOURS` removed.
+  - *Measured* (15 reference runs on the new coin): one run over 15 minutes (15:08), against all 15 for the
+    unchanged game; 6 payback outliers against 42 (5 of them on the swarm ladder); bells 4:12:01 to
+    4:23:29.
+  - *Not met.* At draw 0: seed 11's share at 3:00 (34.7%) and 4:00 (83.5%) and its stars (172); seed 22's
+    share at 4:00 (80.1%); the cadence after 3:00 on house (124 s); the best policy on seed 44 (4:37); the
+    pooled payback median from 2:30 to 3:00 (50:23 against 44:00) at every draw. About 2 minutes fast on
+    average (the share at 4:00 is over 80% on 23 of 60 runs). Four tests fail: fully upgraded tweezers at
+    33.4 a second (the test allows 30; the brief's tool table says 3 to 25); the ticket deck's longest
+    planned gap, 15.5 (limit 10); find1 dealt at plan minute 92, before the share-tied needle (147); the
+    Time Clock's payback estimate, 103.97 (limit 80). `npm run check`, the matrix and the browser tests
+    were not run on it.
+  - *Cautions.* Its novelty result needs the needle and readout counted as systems (without them 13 of 15
+    runs are over 15 minutes). The readout lands within a minute of zone 9 on 5 of 15 runs, where the job
+    brief asked for a stretch of its own, so its share needs moving.
+  - *Kept.* `docs/held/lg-6-tile-orders.patch` stays (W1 contains it). LG-7's measuring harness and run
+    data stay in the session's scratch folder, which is not durable. Time used: about 4 h 15 min.
+- **D236. The case put to the user: how a band is read on a fair coin.**
+  - *Options.* (1) Merge the coin, and judge each band on a seed by at least two of that seed's three runs
+    (the median of three draws) for every policy that flips a coin, with D216's and D228's pooled readings
+    kept and the margins re-measured; then one more balance job from W1. (2) Record the cause and the
+    evidence and go on to the M5 exit with the misses as known issues, the brief's "record the problem and
+    the evidence and choose the smallest change of plan that keeps the fixed points"; the bands are taken
+    up again before M7's final review (task 92d). (3) Keep the old coin: not recommended, since it is a
+    known flaw.
+  - *Not offered.* A quieter reference (fewer random picks): the brief defines its model (D234).
+  - *Recommended.* (1). The numbers stay as the brief gives them (15 minutes, three times, 80% at 4:00);
+    what changes is that one unlucky run in three on a seed is not read as the game's pace. The brief reads
+    its other noisy figures the same way ("Take the median of several runs", for timings).

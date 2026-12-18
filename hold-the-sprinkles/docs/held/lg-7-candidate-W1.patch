@@ -1,0 +1,923 @@
+diff --git a/hold-the-sprinkles/src/content/beats.ts b/hold-the-sprinkles/src/content/beats.ts
+index 649d9493..0bad018e 100644
+--- a/hold-the-sprinkles/src/content/beats.ts
++++ b/hold-the-sprinkles/src/content/beats.ts
+@@ -59,7 +59,9 @@ export const BEATS: readonly BeatDef[] = [
+   { id: 'tool.ride', kind: 'tool', at: 126, item: 'ride.unlock', level: 1 },
+   { id: 'system.planner', kind: 'system', at: 140, item: 'crew.planner', level: 1 },
+   { id: 'milestone.10', kind: 'milestone', at: 140.3, share: 0.1 },
++  { id: 'system.needle', kind: 'system', at: 147, item: 'fork.needle', level: 1 },
+   { id: 'zone.8', kind: 'zone', at: 152, item: 'paper.cert', level: 7 },
++  { id: 'system.readout', kind: 'system', at: 165, item: 'fork.readout', level: 1 },
+   { id: 'zone.9', kind: 'zone', at: 166, item: 'paper.cert', level: 8 },
+   { id: 'milestone.20', kind: 'milestone', at: 170.7, share: 0.2 },
+   { id: 'crew.flies', kind: 'crew', at: 180, item: 'crew.flies', level: 1 },
+diff --git a/hold-the-sprinkles/src/content/catalog.ts b/hold-the-sprinkles/src/content/catalog.ts
+index 1aae9d64..ec143e6b 100644
+--- a/hold-the-sprinkles/src/content/catalog.ts
++++ b/hold-the-sprinkles/src/content/catalog.ts
+@@ -57,6 +57,12 @@ export interface CatalogItem {
+   price: readonly number[];
+   /** [item id, level] pairs that must be owned before the first level is offered. */
+   requires?: readonly (readonly [string, number])[];
++  /**
++   * The share of the donut (0 to 1) that must be clear before the first level is offered: the item
++   * arrives with the progress, not with the money, and its card says when (LG-7). A beat tied to
++   * progress lands at the same share on every run, where a bought one lands wherever the money is.
++   */
++  opensAt?: number;
+   /**
+    * Convenience items: share of the player's time a level is taken to save. An unlock whose
+    * benefit is not income (the flag) states one too, as a share of the player's income (D185).
+@@ -73,9 +79,9 @@ export interface CatalogItem {
+ }
+ 
+ export const CATALOG: readonly CatalogItem[] = [
+-  { id: 'tweezers.speed', branch: 'hands', group: 'tweezers', stat: 'pluckRate', kind: 'rate', values: [3.6, 5.0, 5.5, 6.05, 6.7, 7.4], price: [0.15, 0.2, 200, 2300, 8000, 500_000] },
++  { id: 'tweezers.speed', branch: 'hands', group: 'tweezers', stat: 'pluckRate', kind: 'rate', values: [3.6, 5.6, 6.2, 6.85, 7.55, 8.35], price: [0.15, 0.17, 200, 2300, 8000, 25_000] },
+   { id: 'tweezers.snap', branch: 'hands', group: 'tweezers', stat: 'snapRadius', kind: 'convenience', values: [0.065, 0.08, 0.1, 0.13], price: [0.25, 0.3, 520, 11_000], worth: 0.04 },
+-  { id: 'tweezers.multi', branch: 'hands', group: 'tweezers', stat: 'multiPluck', kind: 'rate', values: [2, 3, 4], price: [3600, 15_000, 400_000], requires: [['tweezers.speed', 4], ['tweezers.snap', 3]] },
++  { id: 'tweezers.multi', branch: 'hands', group: 'tweezers', stat: 'multiPluck', kind: 'rate', values: [2, 3, 4], price: [3600, 15_000, 30_000], requires: [['tweezers.speed', 4], ['tweezers.snap', 3]] },
+   { id: 'brush.unlock', branch: 'hands', group: 'brush', stat: 'brushUnlocked', kind: 'unlock', values: [1], price: [3], requires: [['tweezers.speed', 1], ['carry.apron', 1]] },
+   { id: 'brush.radius', branch: 'hands', group: 'brush', stat: 'brushRadius', kind: 'rate', values: [0.22, 0.245, 0.27, 0.3, 0.33, 0.365], price: [3, 3, 4, 5, 10, 15], requires: [['brush.unlock', 1]] },
+   { id: 'brush.rate', branch: 'hands', group: 'brush', stat: 'brushRate', kind: 'rate', values: [1.15, 1.3, 1.5, 1.7, 1.9], price: [3, 3, 4, 5, 10], requires: [['brush.unlock', 1]] },
+@@ -86,7 +92,7 @@ export const CATALOG: readonly CatalogItem[] = [
+   { id: 'vac.range', branch: 'hands', group: 'vac', stat: 'vacRange', kind: 'convenience', values: [5.2, 6, 7, 8.2, 9.5], price: [15_000, 20_000, 30_000, 30_000, 50_000], requires: [['vac.unlock', 1]], worth: 0.05 },
+   { id: 'vac.cone', branch: 'hands', group: 'vac', stat: 'vacCone', kind: 'convenience', values: [19, 22, 26, 30], price: [15_000, 20_000, 30_000, 40_000], requires: [['vac.unlock', 1]], worth: 0.04 },
+   { id: 'vac.suction', branch: 'hands', group: 'vac', stat: 'vacSuction', kind: 'rate', values: [740, 850, 980, 1130, 1300, 1500], price: [15_000, 26_000, 34_000, 40_000, 40_000, 40_000], requires: [['vac.unlock', 1]] },
+-  { id: 'ride.unlock', branch: 'hands', group: 'ride', stat: 'rideUnlocked', kind: 'unlock', values: [1], price: [400_000], requires: [['vac.suction', 6], ['paper.cert', 6]] },
++  { id: 'ride.unlock', branch: 'hands', group: 'ride', stat: 'rideUnlocked', kind: 'unlock', values: [1], price: [300_000], requires: [['vac.suction', 6], ['paper.cert', 6]] },
+   { id: 'ride.deck', branch: 'hands', group: 'ride', stat: 'deckWidth', kind: 'rate', values: [3.63, 4.0, 4.4], price: [400_000, 500_000, 1_200_000], requires: [['ride.unlock', 1]] },
+   { id: 'ride.speed', branch: 'hands', group: 'ride', stat: 'rideSpeed', kind: 'rate', values: [6.16, 6.78, 7.46], price: [400_000, 500_000, 1_800_000], requires: [['ride.unlock', 1]] },
+   { id: 'fan.unlock', branch: 'hands', group: 'fan', stat: 'fanUnlocked', kind: 'unlock', values: [1], price: [50_000_000], requires: [['ride.deck', 3], ['paper.cert', 9]] },
+@@ -95,8 +101,8 @@ export const CATALOG: readonly CatalogItem[] = [
+   { id: 'fan.cooldown', branch: 'hands', group: 'fan', stat: 'fanCooldown', kind: 'rate', values: [6.8, 5.6], price: [50_000_000, 50_000_000], requires: [['fan.unlock', 1]] },
+   { id: 'fork.unlock', branch: 'hands', group: 'fork', stat: 'forkUnlocked', kind: 'convenience', values: [1], price: [400], requires: [['paper.cert', 2]], worth: 0.03 },
+   { id: 'fork.range', branch: 'hands', group: 'fork', stat: 'forkRange', kind: 'convenience', values: [32, 40, 50], price: [430, 25_000, 3_500_000], requires: [['fork.unlock', 1]], worth: 0.01 },
+-  { id: 'fork.needle', branch: 'hands', group: 'fork', stat: 'forkNeedle', kind: 'convenience', values: [1], price: [2500], requires: [['fork.range', 1]], worth: 0.02 },
+-  { id: 'fork.readout', branch: 'hands', group: 'fork', stat: 'forkReadout', kind: 'convenience', values: [1], price: [150_000], requires: [['fork.needle', 1]], worth: 0.02 },
++  { id: 'fork.needle', branch: 'hands', group: 'fork', stat: 'forkNeedle', kind: 'convenience', values: [1], price: [2500], opensAt: 0.16, requires: [['fork.range', 1]], worth: 0.02 },
++  { id: 'fork.readout', branch: 'hands', group: 'fork', stat: 'forkReadout', kind: 'convenience', values: [1], price: [150_000], opensAt: 0.25, requires: [['fork.needle', 1]], worth: 0.02 },
+   { id: 'carry.apron', branch: 'carry', group: 'pouch', stat: 'pouchCap', kind: 'friction', values: [20, 50, 90, 150, 240], price: [0.3, 0.4, 0.5, 2.5, 4] },
+   { id: 'carry.tub', branch: 'carry', group: 'pouch', stat: 'pouchCap', kind: 'friction', values: [240, 540, 940, 1440, 2140], price: [10, 12, 50, 200, 250], requires: [['carry.apron', 5]] },
+   { id: 'carry.hopper', branch: 'carry', group: 'pouch', stat: 'pouchCap', kind: 'friction', values: [1100, 2600, 4600, 7600, 11_600], price: [250, 530, 2300, 7300, 13_000], requires: [['carry.tub', 5]] },
+@@ -116,25 +122,25 @@ export const CATALOG: readonly CatalogItem[] = [
+   { id: 'crew.colonies', branch: 'crew', group: 'ants', stat: 'antColonies', kind: 'rate', values: [1, 2, 3, 4, 5, 6, 7], price: [50, 150, 200, 300, 640, 2900, 13_000], requires: [['crew.ants', 1]] },
+   { id: 'crew.antRate', branch: 'crew', group: 'ants', stat: 'antRate', kind: 'rate', values: [6, 7.5, 9.5, 12, 15, 19], price: [50, 150, 250, 630, 2900, 10_000], requires: [['crew.colonies', 1]] },
+   { id: 'crew.antRange', branch: 'crew', group: 'ants', stat: 'antRange', kind: 'convenience', values: [10, 12.5, 15, 18, 22], price: [150, 860, 9900, 25_000, 300_000], requires: [['crew.antRate', 1]], worth: 0.05 },
+-  { id: 'crew.bots', branch: 'crew', group: 'bots', stat: 'botsUnlocked', kind: 'unlock', values: [1], price: [19_000], requires: [['crew.colonies', 4]] },
++  { id: 'crew.bots', branch: 'crew', group: 'bots', stat: 'botsUnlocked', kind: 'unlock', values: [1], price: [15_000], requires: [['crew.colonies', 4]] },
+   { id: 'crew.fleet', branch: 'crew', group: 'bots', stat: 'botFleet', kind: 'rate', values: [1, 2, 3, 5, 7], price: [26_000, 30_000, 80_000, 500_000, 10_000_000], requires: [['crew.bots', 1]] },
+-  { id: 'crew.botWidth', branch: 'crew', group: 'bots', stat: 'botWidth', kind: 'rate', values: [0.78, 1.1, 1.3], price: [40_000, 400_000, 8_000_000], requires: [['crew.fleet', 2]] },
+-  { id: 'crew.botSpeed', branch: 'crew', group: 'bots', stat: 'botSpeed', kind: 'rate', values: [0.8, 1.0, 1.2, 1.35], price: [40_000, 600_000, 2_000_000, 6_000_000], requires: [['crew.fleet', 2]] },
+-  { id: 'crew.planner', branch: 'crew', group: 'bots', stat: 'botPlanner', kind: 'convenience', values: [1], price: [400_000], requires: [['crew.fleet', 3]], worth: 0.05 },
+-  { id: 'crew.posts', branch: 'crew', group: 'posts', stat: 'postsUnlocked', kind: 'unlock', values: [1], price: [100_000], requires: [['crew.bots', 1]] },
++  { id: 'crew.botWidth', branch: 'crew', group: 'bots', stat: 'botWidth', kind: 'rate', values: [0.78, 1.1, 1.45], price: [40_000, 400_000, 4_000_000], requires: [['crew.fleet', 2]] },
++  { id: 'crew.botSpeed', branch: 'crew', group: 'bots', stat: 'botSpeed', kind: 'rate', values: [0.8, 1.0, 1.2], price: [40_000, 600_000, 2_000_000], requires: [['crew.fleet', 2]] },
++  { id: 'crew.planner', branch: 'crew', group: 'bots', stat: 'botPlanner', kind: 'convenience', values: [1], price: [300_000], opensAt: 0.13, requires: [['crew.fleet', 3]], worth: 0.05 },
++  { id: 'crew.posts', branch: 'crew', group: 'posts', stat: 'postsUnlocked', kind: 'unlock', values: [1], price: [70_000], opensAt: 0.047, requires: [['crew.bots', 1]] },
+   { id: 'crew.postCount', branch: 'crew', group: 'posts', stat: 'postCount', kind: 'rate', values: [1, 3, 5, 7], price: [100_000, 400_000, 8_000_000, 30_000_000], requires: [['crew.posts', 1]] },
+   { id: 'crew.postRadius', branch: 'crew', group: 'posts', stat: 'postRadius', kind: 'convenience', values: [12, 14.5, 17, 20, 24], price: [100_000, 500_000, 1_200_000, 4_000_000, 30_000_000], requires: [['crew.posts', 1]], worth: 0.05 },
+-  { id: 'crew.postPull', branch: 'crew', group: 'posts', stat: 'postPull', kind: 'rate', values: [62, 85, 105, 125], price: [600_000, 1_000_000, 1_600_000, 12_000_000], requires: [['crew.postCount', 2]] },
+-  { id: 'crew.flies', branch: 'crew', group: 'flies', stat: 'fliesUnlocked', kind: 'unlock', values: [1], price: [6_000_000], requires: [['crew.postCount', 2], ['paper.cert', 8]] },
+-  { id: 'crew.swarm', branch: 'crew', group: 'flies', stat: 'flySwarm', kind: 'rate', values: [0.42, 0.5, 0.6, 0.7, 0.8, 0.9], price: [8_000_000, 8_000_000, 10_000_000, 10_000_000, 12_000_000, 30_000_000], requires: [['crew.flies', 1]] },
+-  { id: 'crew.flag', branch: 'crew', group: 'flies', stat: 'flyFlag', kind: 'unlock', values: [1], price: [8_000_000], requires: [['crew.flies', 1], ['crew.swarm', 2]], worth: 0.05 },
+-  { id: 'paper.cert', branch: 'paperwork', group: 'certs', kind: 'cert', zones: [2, 3, 4, 5, 6, 7, 8, 9, 10], price: [50, 400, 3300, 19_000, 70_000, 150_000, 1_200_000, 4_000_000, 12_000_000] },
+-  { id: 'paper.raise', branch: 'paperwork', group: 'pay', stat: 'raiseMult', kind: 'value', values: [1.2, 1.4, 1.6, 1.8, 2.0, 2.25, 2.5, 2.75, 3.05, 3.4, 3.75, 4.15, 4.6], price: [3, 15, 60, 150, 840, 3600, 30_000, 150_000, 600_000, 5_000_000, 8_000_000, 35_000_000, 50_000_000], requires: [['brush.unlock', 1]] },
++  { id: 'crew.postPull', branch: 'crew', group: 'posts', stat: 'postPull', kind: 'rate', values: [62, 85, 105, 135], price: [600_000, 1_000_000, 1_600_000, 10_000_000], requires: [['crew.postCount', 2]] },
++  { id: 'crew.flies', branch: 'crew', group: 'flies', stat: 'fliesUnlocked', kind: 'unlock', values: [1], price: [6_000_000], opensAt: 0.33, requires: [['crew.postCount', 2], ['paper.cert', 8]] },
++  { id: 'crew.swarm', branch: 'crew', group: 'flies', stat: 'flySwarm', kind: 'rate', values: [0.42, 0.5, 0.6, 0.7, 0.8, 0.9], price: [8_000_000, 8_000_000, 10_000_000, 10_000_000, 12_000_000, 20_000_000], requires: [['crew.flies', 1]] },
++  { id: 'crew.flag', branch: 'crew', group: 'flies', stat: 'flyFlag', kind: 'unlock', values: [1], price: [8_000_000], opensAt: 0.45, requires: [['crew.flies', 1], ['crew.swarm', 2]], worth: 0.05 },
++  { id: 'paper.cert', branch: 'paperwork', group: 'certs', kind: 'cert', zones: [2, 3, 4, 5, 6, 7, 8, 9, 10], price: [50, 400, 3300, 19_000, 50_000, 150_000, 800_000, 4_000_000, 12_000_000] },
++  { id: 'paper.raise', branch: 'paperwork', group: 'pay', stat: 'raiseMult', kind: 'value', values: [1.2, 1.4, 1.6, 1.8, 2.0, 2.25, 2.5, 2.75, 3.05, 3.4, 3.75, 4.15, 4.6], price: [3, 15, 60, 150, 840, 3600, 30_000, 150_000, 600_000, 3_500_000, 8_000_000, 35_000_000, 50_000_000], requires: [['brush.unlock', 1]] },
+   { id: 'paper.seniority', branch: 'paperwork', group: 'pay', stat: 'seniorityMult', kind: 'value', values: [1.15, 1.32, 1.52, 1.75, 2.0, 2.3, 2.65, 3.05, 3.5], price: [400_000, 500_000, 2_000_000, 6_000_000, 8_000_000, 20_000_000, 40_000_000, 55_000_000, 65_000_000], requires: [['paper.cert', 6]] },
+   { id: 'paper.tileBonus', branch: 'paperwork', group: 'pay', stat: 'tileBonus', kind: 'value', values: [0.1, 0.15, 0.2, 0.25, 0.3], price: [3, 9, 200, 1100, 10_000], requires: [['brush.radius', 1]] },
+   { id: 'paper.zoneBonus', branch: 'paperwork', group: 'pay', stat: 'zoneBonus', kind: 'value', values: [0.2, 0.3, 0.4], price: [50, 650, 30_000], requires: [['paper.cert', 1]] },
+   { id: 'paper.tips', branch: 'paperwork', group: 'pay', stat: 'tipMult', kind: 'value', values: [1.5, 2.0, 2.5, 3.0], price: [3900, 30_000, 400_000, 30_000_000], requires: [['paper.cert', 3]] },
+-  { id: 'paper.premium', branch: 'paperwork', group: 'pay', stat: 'handPremium', kind: 'value', values: [2, 2.5, 3, 3.5, 4], price: [250, 520, 5000, 20_000, 600_000], requires: [['tweezers.speed', 3]] },
++  { id: 'paper.premium', branch: 'paperwork', group: 'pay', stat: 'handPremium', kind: 'value', values: [2, 2.5, 3, 3.5, 4], price: [250, 520, 5000, 20_000, 30_000], requires: [['tweezers.speed', 3]] },
+ ];
+ 
+ /**
+diff --git a/hold-the-sprinkles/src/content/strings/en.ts b/hold-the-sprinkles/src/content/strings/en.ts
+index 3e58bb61..71ce2bfd 100644
+--- a/hold-the-sprinkles/src/content/strings/en.ts
++++ b/hold-the-sprinkles/src/content/strings/en.ts
+@@ -180,8 +180,8 @@ export const EN = {
+   'ticket.tiles8.note': 'A photographer is on the way.',
+   'ticket.blue6k.order': '{n} blue nonpareils',
+   'ticket.blue6k.note': 'For a cake that is no longer a surprise.',
+-  'ticket.hand200.order': 'Pluck {n} with the tweezers',
+-  'ticket.hand200.note': 'Back again. They can still tell.',
++  'ticket.tiles10.order': 'Finish {n} tiles',
++  'ticket.tiles10.note': 'Back again. They have taken up tiles.',
+   'ticket.chain40.order': 'Set off a candy chain of {n}',
+   'ticket.chain40.note': 'They liked the noise.',
+   'ticket.yellow18k.order': '{n} yellow sugar stars',
+@@ -198,8 +198,8 @@ export const EN = {
+   'ticket.chain60.note': 'They heard about the candy.',
+   'ticket.pistachio50k.order': '{n} crushed pistachios',
+   'ticket.pistachio50k.note': 'Shelled, please.',
+-  'ticket.hand300.order': 'Pluck {n} with the tweezers',
+-  'ticket.hand300.note': 'For the photographer.',
++  'ticket.tiles30.order': 'Finish {n} tiles',
++  'ticket.tiles30.note': 'The photographer wants a wider shot.',
+   'ticket.ride200k.order': 'Remove {n} with the Glazier',
+   'ticket.ride200k.note': 'They would like to see it do a lap.',
+   'ticket.toasted80k.order': '{n} toasted coconut curls',
+@@ -412,6 +412,7 @@ export const EN = {
+   'cat.maxed': 'Maxed',
+   'cat.needs': 'Needs {item}, level {n}',
+   'cat.needsZone': 'Needs {zone} certified',
++  'cat.needsShare': 'Arrives when {p} of the donut is clear',
+   'cat.newTool': 'New tool',
+   'cat.newCrew': 'New crew',
+   'cat.new': 'New',
+diff --git a/hold-the-sprinkles/src/content/strings/tr.ts b/hold-the-sprinkles/src/content/strings/tr.ts
+index ef676f4b..e62dda2a 100644
+--- a/hold-the-sprinkles/src/content/strings/tr.ts
++++ b/hold-the-sprinkles/src/content/strings/tr.ts
+@@ -177,8 +177,8 @@ export const TR: Record<StrKey, string> = {
+   'ticket.tiles8.note': 'Fotoğrafçı yolda.',
+   'ticket.blue6k.order': '{n} mavi boncuk şeker',
+   'ticket.blue6k.note': 'Artık sürpriz olmayan bir pasta için.',
+-  'ticket.hand200.order': 'Cımbızla {n} şeker topla',
+-  'ticket.hand200.note': 'Yine onlar. Hâlâ anlıyorlar.',
++  'ticket.tiles10.order': '{n} karo bitir',
++  'ticket.tiles10.note': 'Yine onlar. Artık karoya merak sardılar.',
+   'ticket.chain40.order': '{n} parçalık bir şeker zinciri patlat',
+   'ticket.chain40.note': 'Sesini sevmişler.',
+   'ticket.yellow18k.order': '{n} sarı yıldız şeker',
+@@ -195,8 +195,8 @@ export const TR: Record<StrKey, string> = {
+   'ticket.chain60.note': 'Patlayan şekeri duymuşlar.',
+   'ticket.pistachio50k.order': '{n} Antep fıstığı kırığı',
+   'ticket.pistachio50k.note': 'Kabuksuz olsun lütfen.',
+-  'ticket.hand300.order': 'Cımbızla {n} şeker topla',
+-  'ticket.hand300.note': 'Fotoğrafçı için.',
++  'ticket.tiles30.order': '{n} karo bitir',
++  'ticket.tiles30.note': 'Fotoğrafçı daha geniş bir kare istiyor.',
+   'ticket.ride200k.order': 'Cilacı ile {n} şeker temizle',
+   'ticket.ride200k.note': 'Bir tur atmasını görmek istiyorlar.',
+   'ticket.toasted80k.order': '{n} kavrulmuş hindistan cevizi',
+@@ -409,6 +409,7 @@ export const TR: Record<StrKey, string> = {
+   'cat.maxed': 'Son seviye',
+   'cat.needs': 'Gerekli: {item}, seviye {n}',
+   'cat.needsZone': 'Gerekli: {zone} sertifikası',
++  'cat.needsShare': 'Donutun {p} kadarı temizlenince gelir',
+   'cat.newTool': 'Yeni alet',
+   'cat.newCrew': 'Yeni ekip',
+   'cat.new': 'Yeni',
+diff --git a/hold-the-sprinkles/src/content/tickets.ts b/hold-the-sprinkles/src/content/tickets.ts
+index 205c006f..c4c6839f 100644
+--- a/hold-the-sprinkles/src/content/tickets.ts
++++ b/hold-the-sprinkles/src/content/tickets.ts
+@@ -123,7 +123,7 @@ export const TICKETS: readonly TicketDef[] = [
+   row({ id: 'hand100', kind: 'hand', count: 100, at: 46_500, table: 11, tipSecs: 40, note: 'Table 11 asks for a hundred by hand. Gently.' }),
+   party({ id: 'mint4k', kind: 'colour', count: 4_000, zone: 3, variant: 'mint', at: 50_000, table: 1, tipSecs: 45, note: 'Table 1: mint, for a milkshake that has gone too far.' }),
+   row({ id: 'tiles8', kind: 'tiles', count: 8, at: 104_000, table: 10, tipSecs: 50, note: 'Table 10 is expecting a photographer. Eight clean tiles.' }),
+-  row({ id: 'hand200', kind: 'hand', count: 200, at: 157_000, table: 4, tipSecs: 40, note: 'Table 4 again. Two hundred by hand. They can still tell.' }),
++  row({ id: 'tiles10', kind: 'tiles', count: 10, at: 157_000, table: 4, tipSecs: 40, note: 'Table 4 again. Ten tiles this time: they have taken up tiles.' }),
+   party({ id: 'blue6k', kind: 'colour', count: 6_000, zone: 4, variant: 'blue', at: 184_000, table: 12, tipSecs: 45, note: 'Table 12: blue, for a cake that is no longer a surprise.' }),
+   row({ id: 'scraper20k', kind: 'tool', count: 20_000, tool: 'scraper', at: 308_000, needs: ['scraper.unlock', 1], table: 6, tipSecs: 40, note: 'Table 6 wants them scraped. Not brushed. Scraped.' }),
+   row({ id: 'chain30', kind: 'chain', count: 30, at: 420_000, needs: CANDY, table: 5, tipSecs: 45, note: 'Table 5 wants to hear one go off. A chain of thirty.' }),
+@@ -136,7 +136,7 @@ export const TICKETS: readonly TicketDef[] = [
+   row({ id: 'chain40', kind: 'chain', count: 40, at: 2_070_000, needs: CANDY, table: 9, tipSecs: 45, note: 'Table 9 liked the noise. A chain of forty.' }),
+   row({ id: 'ride200k', kind: 'tool', count: 200_000, tool: 'rideon', at: 2_430_000, needs: ['ride.unlock', 1], table: 12, tipSecs: 30, note: 'Table 12 would like to see the Glazier do a lap.' }),
+   row({ id: 'find2', kind: 'find', count: 1, at: 2_790_000, needs: ['fork.needle', 1], table: 11, tipSecs: 30, note: 'Table 11 is missing an earring. Or something. Bring anything.' }),
+-  row({ id: 'hand300', kind: 'hand', count: 300, at: 3_460_000, table: 10, tipSecs: 40, note: 'Table 10: three hundred by hand. For the photographer.' }),
++  row({ id: 'tiles30', kind: 'tiles', count: 30, at: 3_460_000, table: 10, tipSecs: 40, note: 'Table 10: thirty tiles. The photographer wants a wider shot.' }),
+   party({ id: 'toasted80k', kind: 'colour', count: 80_000, zone: 8, variant: 'toasted', at: 3_580_000, table: 4, tipSecs: 30, note: 'Table 4: toasted coconut. Not the snow. The toasted.' }),
+   row({ id: 'chain60', kind: 'chain', count: 60, at: 4_290_000, needs: CANDY, table: 6, tipSecs: 30, note: 'Table 6 heard about the candy. A chain of sixty.' }),
+   row({ id: 'find3', kind: 'find', count: 1, at: 5_030_000, needs: ['fork.needle', 1], table: 2, tipSecs: 30, note: 'Table 2 dropped something years ago. Maybe it is still there.' }),
+diff --git a/hold-the-sprinkles/src/content/zones.ts b/hold-the-sprinkles/src/content/zones.ts
+index 46789012..caf77d31 100644
+--- a/hold-the-sprinkles/src/content/zones.ts
++++ b/hold-the-sprinkles/src/content/zones.ts
+@@ -27,11 +27,11 @@ export const ZONES: ZoneDef[] = [
+   { id: 3, key: 'confetti', share: 0.006, topping: 2, valueMc: 4_000, frosting: '#C9B4F4', glazeTint: '#E8DDFF' },
+   { id: 4, key: 'hundreds', share: 0.015, topping: 3, valueMc: 8_000, frosting: '#9FE3C8', glazeTint: '#D5F7EA' },
+   { id: 5, key: 'stars', share: 0.025, topping: 4, valueMc: 15_000, frosting: '#8FC4F7', glazeTint: '#CFE7FF' },
+-  { id: 6, key: 'pearls', share: 0.05, topping: 5, valueMc: 30_000, frosting: '#7A4A34', glazeTint: '#B98463' },
+-  { id: 7, key: 'crunch', share: 0.1, topping: 6, valueMc: 60_000, frosting: '#FBE9C2', glazeTint: '#FFF7E3' },
+-  { id: 8, key: 'coconut', share: 0.2, topping: 7, valueMc: 110_000, frosting: '#B9DF86', glazeTint: '#E0F5C0' },
+-  { id: 9, key: 'rockcandy', share: 0.3, topping: 8, valueMc: 220_000, frosting: '#5A56B8', glazeTint: '#9C99E6' },
+-  { id: 10, key: 'gilded', share: 0.3, topping: 9, valueMc: 440_000, frosting: '#5C1F3D', glazeTint: '#9A4A6E' },
++  { id: 6, key: 'pearls', share: 0.05, topping: 5, valueMc: 28_000, frosting: '#7A4A34', glazeTint: '#B98463' },
++  { id: 7, key: 'crunch', share: 0.1, topping: 6, valueMc: 56_000, frosting: '#FBE9C2', glazeTint: '#FFF7E3' },
++  { id: 8, key: 'coconut', share: 0.2, topping: 7, valueMc: 104_000, frosting: '#B9DF86', glazeTint: '#E0F5C0' },
++  { id: 9, key: 'rockcandy', share: 0.3, topping: 8, valueMc: 185_000, frosting: '#5A56B8', glazeTint: '#9C99E6' },
++  { id: 10, key: 'gilded', share: 0.3, topping: 9, valueMc: 400_000, frosting: '#5C1F3D', glazeTint: '#9A4A6E' },
+ ];
+ 
+ export const ZONE_COUNT = ZONES.length;
+diff --git a/hold-the-sprinkles/src/sim/catalog.ts b/hold-the-sprinkles/src/sim/catalog.ts
+index dea266a6..8d82367e 100644
+--- a/hold-the-sprinkles/src/sim/catalog.ts
++++ b/hold-the-sprinkles/src/sim/catalog.ts
+@@ -6,7 +6,7 @@ import { FINDS } from '../content/finds.ts';
+ import { PERKS } from '../content/perks.ts';
+ import { STAT_COMBINE, STAT_DEFAULTS, STAT_KEYS, STAT_UNITS, type Derived, type StatKey } from '../content/stats.ts';
+ import { ZONES } from '../content/zones.ts';
+-import { surfDist } from './geom.ts';
++import { TOTAL_SPRINKLES, surfDist } from './geom.ts';
+ import { rowOffered } from './modes.ts';
+ import { refreshValues } from './removal.ts';
+ import type { GameState, RefuseReason, Sim } from './state.ts';
+@@ -94,11 +94,20 @@ export function atCatalog(sim: Sim): boolean {
+ }
+ 
+ export function requirementsMet(sim: Sim, item: CatalogItem): boolean {
++  if (!shareReached(sim.s, item)) return false;
+   if (!item.requires) return true;
+   for (const [id, lv] of item.requires) if (sim.s.levels[catalogIndex(id)] < lv) return false;
+   return true;
+ }
+ 
++/**
++ * Has the share of the donut an item waits for (`opensAt`) been cleared? Counted in whole sprinkles,
++ * as the milestones count theirs; true for an item that waits for none.
++ */
++export function shareReached(s: Pick<GameState, 'remaining'>, item: CatalogItem): boolean {
++  return item.opensAt === undefined || TOTAL_SPRINKLES - s.remaining >= Math.ceil(item.opensAt * TOTAL_SPRINKLES);
++}
++
+ /**
+  * Where an item stands for the player right now. 'closed': a crew row on a
+  * shift with the No Crew modifier (it is not offered at all).
+diff --git a/hold-the-sprinkles/src/sim/index.ts b/hold-the-sprinkles/src/sim/index.ts
+index f009c456..fc579c7f 100644
+--- a/hold-the-sprinkles/src/sim/index.ts
++++ b/hold-the-sprinkles/src/sim/index.ts
+@@ -10,7 +10,7 @@ export { findPluckTargets, variantAt, selectTool, toolReach, pluckCatchment, pou
+ export { inletInReach, inletRange, pourRange, hookupReach, pourSpeed, hookupInlet, unloadTarget } from './inlets.ts';
+ export { travelling, boardingInlet, zipAnchor, zipAnchorInReach } from './travel.ts';
+ export { movementOptions, pushOutOfProps, insideProps, propAt, resolvePropStep } from './player.ts';
+-export { buy, buyRefusal, boughtOut, itemState, nextPrice, atCatalog, atPass, requirementsMet, topCertified, colonyCap, botCap, postCap, deriveStats, checkCredit, SHOP_RANGE, type ItemState } from './catalog.ts';
++export { buy, buyRefusal, boughtOut, itemState, nextPrice, atCatalog, atPass, requirementsMet, shareReached, topCertified, colonyCap, botCap, postCap, deriveStats, checkCredit, SHOP_RANGE, type ItemState } from './catalog.ts';
+ export { achievementMet, achievementOpen, checkAchievements, earnAchievements, findsTaken, ticketsDone, zonesDone } from './achieve.ts';
+ export { updateParty } from './party.ts';
+ export { secondHelping, secondHelpingFrom, secondsOpen } from './seconds.ts';
+diff --git a/hold-the-sprinkles/src/sim/serialize.ts b/hold-the-sprinkles/src/sim/serialize.ts
+index e74ed825..dd05d859 100644
+--- a/hold-the-sprinkles/src/sim/serialize.ts
++++ b/hold-the-sprinkles/src/sim/serialize.ts
+@@ -23,7 +23,8 @@
+ // the end of the shift, 6 the progress record, 7 achievements, the Staff Party
+ // Fund and the Second Helping (M5), 8 the fund as a sink: its own total, paid
+ // from the buy-out on, 9 what each ticket on the rail asks for and the stars
+-// each ticket done paid.
++// each ticket done paid, 10 the two mid-game hand orders turned tile orders
++// and the busbots' speed in three levels, not four.
+ 
+ import { CATALOG, CERT_ITEM, catalogIndex, findItem, levelCount } from '../content/catalog.ts';
+ import { BOT_TUNING } from '../content/crew.ts';
+@@ -340,7 +341,7 @@ function levelsById(levels: Uint8Array): Record<string, number> {
+ }
+ 
+ /** State schemas this build can bring up to date (the current one needs nothing). */
+-const MIGRATABLE_SCHEMAS = new Set([2, 3, 4, 5, 6, 7, 8, STATE_SCHEMA]);
++const MIGRATABLE_SCHEMAS = new Set([2, 3, 4, 5, 6, 7, 8, 9, STATE_SCHEMA]);
+ 
+ /**
+  * Schema 2 to 3: logistics and crew arrived. Nobody had any of it yet, so it
+@@ -531,6 +532,50 @@ function schema8to9(h: Record<string, unknown>): Record<string, unknown> {
+   };
+ }
+ 
++/**
++ * The deck's rows whose order changed with schema 10 (LG-6): the hand orders
++ * of 200 and 300 became tile orders of 10 and 30, in the same places.
++ */
++export const REPRINTED_AT_10: readonly number[] = ['tiles10', 'tiles30'].map((id) => TICKETS.findIndex((t) => t.id === id));
++
++/**
++ * The catalog rows that lost levels with schema 10 (LG-7), with what the lost
++ * levels cost: the busbots' speed went from four levels to three, and the
++ * fourth cost $6,000,000.
++ */
++export const RECOUNTED_AT_10: readonly { id: string; levels: number; refundMc: number }[] = [{ id: 'crew.botSpeed', levels: 3, refundMc: 6_000_000 * 100_000 }];
++
++/**
++ * Schema 9 to 10: one of those rows on the rail was printed as a hand order;
++ * it goes back to the top of the deck and prints again, as a tile order, on
++ * the first tick (its point has come, and its slot is free). Done, gone or
++ * still in the deck, nothing about it changes: the stars it paid were the
++ * plain one either way. A row bought past its new last level keeps the last
++ * level, and the money for the levels it lost goes back into the pocket.
++ */
++function schema9to10(h: Record<string, unknown>): Record<string, unknown> {
++  const isOld = (t: unknown): boolean => !!t && typeof t === 'object' && REPRINTED_AT_10.includes((t as { k?: unknown }).k as number);
++  let out: Record<string, unknown> = { ...h, schema: 10 };
++  if (Array.isArray(h.rail) && Array.isArray(h.deck)) {
++    const back = (h.rail as unknown[]).filter(isOld).map((t) => (t as { k: number }).k);
++    out = { ...out, rail: (h.rail as unknown[]).filter((t) => !isOld(t)), deck: [...back, ...(h.deck as unknown[])] };
++  }
++  const levels = h.levels;
++  if (levels && typeof levels === 'object' && !Array.isArray(levels) && typeof h.money === 'number') {
++    const lv = { ...(levels as Record<string, unknown>) };
++    let money = h.money;
++    for (const r of RECOUNTED_AT_10) {
++      const n = lv[r.id];
++      if (typeof n === 'number' && n > r.levels) {
++        lv[r.id] = r.levels;
++        money += r.refundMc;
++      }
++    }
++    out = { ...out, levels: lv, money };
++  }
++  return out;
++}
++
+ /**
+  * Bring an older header up to the current format and schema. Format 1 (the
+  * toy) had no catalog, colonies, debt or Time Clock: they start empty, exactly
+@@ -568,6 +613,7 @@ export function migrateHeader(raw: unknown): { header: SaveHeader; from: number;
+   if (h.schema === 6) h = schema6to7(h);
+   if (h.schema === 7) h = schema7to8(h);
+   if (h.schema === 8) h = schema8to9(h);
++  if (h.schema === 9) h = schema9to10(h);
+   return { header: h as unknown as SaveHeader, from: from as number, fromSchema };
+ }
+ 
+diff --git a/hold-the-sprinkles/src/sim/state.ts b/hold-the-sprinkles/src/sim/state.ts
+index 7facf445..7502f6a6 100644
+--- a/hold-the-sprinkles/src/sim/state.ts
++++ b/hold-the-sprinkles/src/sim/state.ts
+@@ -31,9 +31,13 @@ export const DT = 1 / TICK_HZ;
+  * buy-out on. 9: what each ticket on the rail asks for (its count, and a
+  * colour ticket's zone and colour), since a ticket whose own target is gone
+  * for good is printed for something else of its kind, and the stars each
+- * ticket done paid. serialize.ts migrates older shapes.
++ * ticket done paid. 10: no new field; the two mid-game hand orders became
++ * tile orders (LG-6), so one of them on the rail is printed again as its row
++ * asks now, and the busbots' speed has three levels, not four (LG-7), so a
++ * save at the fourth keeps the third and gets the fourth's price back.
++ * serialize.ts migrates older shapes.
+  */
+-export const STATE_SCHEMA = 9;
++export const STATE_SCHEMA = 10;
+ 
+ // Buttons in InputFrame.buttons
+ export const BTN_USE = 1;
+diff --git a/hold-the-sprinkles/src/ui/catalog.ts b/hold-the-sprinkles/src/ui/catalog.ts
+index 13a992b8..45339b06 100644
+--- a/hold-the-sprinkles/src/ui/catalog.ts
++++ b/hold-the-sprinkles/src/ui/catalog.ts
+@@ -8,7 +8,7 @@ import { BRANCHES, CATALOG, CERT_ITEM, catalogIndex, groupsOf, levelCount, type
+ import type { StatKey } from '../content/stats.ts';
+ import { branchKey, catKey, fmtMoney, fmtPrice, fmtShare, groupKey, t, zoneNameKey } from '../i18n/index.ts';
+ import type { UiNav } from '../platform/input.ts';
+-import { itemState, nextPrice, requirementsMet } from '../sim/catalog.ts';
++import { itemState, nextPrice, requirementsMet, shareReached } from '../sim/catalog.ts';
+ import { rowOffered } from '../sim/modes.ts';
+ import { freeToPlace, type PlaceKind } from '../sim/place.ts';
+ import type { Sim, SimEvent } from '../sim/state.ts';
+@@ -509,8 +509,9 @@ export class CatalogScreen {
+     }
+   }
+ 
+-  /** "Needs Apron Pockets, level 2" for the first requirement not yet met. */
++  /** "Arrives when 15% of the donut is clear", or "Needs Apron Pockets, level 2" for the first requirement not yet met. */
+   private needsText(sim: Sim, item: CatalogItem): string {
++    if (!shareReached(sim.s, item)) return t('cat.needsShare', { p: fmtShare(item.opensAt!) });
+     for (const [id, n] of item.requires ?? []) {
+       const idx = catalogIndex(id);
+       if (sim.s.levels[idx] >= n) continue;
+diff --git a/hold-the-sprinkles/tests/content/catalog.test.ts b/hold-the-sprinkles/tests/content/catalog.test.ts
+index bf111fee..d451a279 100644
+--- a/hold-the-sprinkles/tests/content/catalog.test.ts
++++ b/hold-the-sprinkles/tests/content/catalog.test.ts
+@@ -28,7 +28,7 @@ const SKELETON: Record<string, number> = {
+   'legs.walk': 5, 'legs.skates': 4, 'legs.permits': 8, 'legs.tubePass': 1, 'legs.pager': 1, 'legs.zipline': 1,
+   // Crew
+   'crew.ants': 1, 'crew.colonies': 7, 'crew.antRate': 6, 'crew.antRange': 5,
+-  'crew.bots': 1, 'crew.fleet': 5, 'crew.botWidth': 3, 'crew.botSpeed': 4, 'crew.planner': 1, // fewer, bigger levels (D159, D161); speed in four (D166)
++  'crew.bots': 1, 'crew.fleet': 5, 'crew.botWidth': 3, 'crew.botSpeed': 3, 'crew.planner': 1, // fewer, bigger levels (D159, D161); speed in four (D166), then three (LG-7: the fourth's payback was 3 to 6 times its half hour's)
+   'crew.posts': 1, 'crew.postCount': 4, 'crew.postRadius': 5, 'crew.postPull': 4, // posts two at a time (D161), pull in four (D166)
+   'crew.flies': 1, 'crew.swarm': 6, 'crew.flag': 1, // the brief's six, all bought before the fan (D166)
+   // Paperwork
+@@ -64,6 +64,18 @@ describe('the catalog table', () => {
+     }
+   });
+ 
++  it('ties a row to the progress only at a share its card prints exactly (LG-7)', () => {
++    const tied = CATALOG.filter((c) => c.opensAt !== undefined);
++    expect(tied.length).toBeGreaterThan(0);
++    for (const c of tied) {
++      const p = c.opensAt! * 100;
++      expect(p > 0 && p < 100, c.id).toBe(true);
++      // "Arrives when 16% of the donut is clear": whole percents from 10%, tenths below (fmtShare)
++      const printed = p >= 10 ? Math.round(p) : Math.round(p * 10) / 10;
++      expect(Math.abs(p - printed), `${c.id} at ${p}%`).toBeLessThan(1e-9);
++    }
++  });
++
+   it('makes every built level change what the player sees by at least 10%, or add something new', () => {
+     // judge each level at the moment the plan buys it, with everything planned before it owned
+     const order: { id: string; level: number; t: number }[] = [];
+diff --git a/hold-the-sprinkles/tests/rules/economy.test.ts b/hold-the-sprinkles/tests/rules/economy.test.ts
+index 3e2bdfa5..42e8e144 100644
+--- a/hold-the-sprinkles/tests/rules/economy.test.ts
++++ b/hold-the-sprinkles/tests/rules/economy.test.ts
+@@ -7,7 +7,7 @@ import { CATALOG, CERT_ITEM, catalogIndex, levelCount, priceMc } from '../../src
+ import { PLACE_TUNING } from '../../src/content/place.ts';
+ import { HOUSE_SEED } from '../../src/content/zones.ts';
+ import { wrapPi } from '../../src/sim/dmath.ts';
+-import { GU_SHIFT, R_MAJOR, R_TUBE, TILES, V_MAX, ringAt, surfDist, tileCenterU, tileCenterV, tileOfCell } from '../../src/sim/geom.ts';
++import { GU_SHIFT, R_MAJOR, R_TUBE, TILES, TOTAL_SPRINKLES, V_MAX, ringAt, surfDist, tileCenterU, tileCenterV, tileOfCell } from '../../src/sim/geom.ts';
+ import { tileOriginCell } from '../../src/sim/removal.ts';
+ import {
+   SRC_ANTS,
+@@ -24,6 +24,7 @@ import {
+   nextPrice,
+   pay,
+   removeBits,
++  shareReached,
+   spotRefusal,
+   step,
+   sweepTile,
+@@ -104,6 +105,28 @@ describe('buying from the catalog', () => {
+     assertHealthy(sim);
+   });
+ 
++  it('offers an item that arrives with the progress only once its share of the donut is clear (LG-7)', () => {
++    const tied = CATALOG.filter((item) => item.opensAt !== undefined);
++    expect(tied.length).toBeGreaterThan(0);
++    for (const item of tied) {
++      // counted in whole sprinkles: one short of the share is too early
++      const need = Math.ceil(item.opensAt! * TOTAL_SPRINKLES);
++      expect(shareReached({ remaining: TOTAL_SPRINKLES - need + 1 }, item), item.id).toBe(false);
++      expect(shareReached({ remaining: TOTAL_SPRINKLES - need }, item), item.id).toBe(true);
++      // in a shift, with every other requirement met and the price in hand: locked until then, bought after
++      const sim = newSim();
++      own(sim, Object.fromEntries(item.requires ?? []));
++      sim.s.money = priceMc(item, 1);
++      expect(buyRefusal(sim, idx(item.id)), item.id).toBe('locked');
++      sim.s.remaining = TOTAL_SPRINKLES - need;
++      expect(buyRefusal(sim, idx(item.id)), item.id).toBe(null);
++      expect(buy(sim, idx(item.id)), item.id).toBe(true);
++      expect(sim.s.levels[idx(item.id)]).toBe(1);
++    }
++    // an item without a share waits for nothing but its requirements
++    expect(shareReached({ remaining: TOTAL_SPRINKLES }, CATALOG[idx('tweezers.speed')])).toBe(true);
++  });
++
+   it('never makes a later level cheaper than an earlier one, along every path', () => {
+     for (const item of CATALOG) {
+       for (let k = 1; k < item.price.length; k++) expect(item.price[k], `${item.id} level ${k + 1}`).toBeGreaterThanOrEqual(item.price[k - 1]);
+diff --git a/hold-the-sprinkles/tests/rules/tickets.test.ts b/hold-the-sprinkles/tests/rules/tickets.test.ts
+index 23769266..77a1c9d3 100644
+--- a/hold-the-sprinkles/tests/rules/tickets.test.ts
++++ b/hold-the-sprinkles/tests/rules/tickets.test.ts
+@@ -31,6 +31,7 @@ import {
+   SRC_POSTS,
+   SRC_SCRAPER,
+   SRC_TWEEZERS,
++  STATE_SCHEMA,
+   TICKET_DONE,
+   TICKET_GONE,
+   TICKET_OPEN,
+@@ -46,6 +47,7 @@ import {
+   ticketStars,
+   isCandyCell,
+   makeHeader,
++  migrateHeader,
+   unreadable,
+   neutralInput,
+   nextInDeck,
+@@ -1476,6 +1478,62 @@ describe('order tickets: saves', () => {
+     expect(hashState(back.s)).toBe(hashState(sim.s));
+   });
+ 
++  it('migrate a schema 9 save: a mid-game hand order on the rail, a tile order now, goes back to the top of the deck and prints again as its row asks', () => {
++    const sim = midShift();
++    const tiles = T('tiles10');
++    expect(TICKETS[tiles]).toMatchObject({ kind: 'tiles', count: 10 });
++    expect(removed(sim)).toBeGreaterThanOrEqual(TICKETS[tiles].at);
++    const { header, regions, tileDone } = snap(sim);
++    // under schema 9 the row was a hand order of 200: printed in the second slot, the colour order there back in the deck
++    const colour = header.rail[1].k;
++    const old = JSON.parse(JSON.stringify(header)) as Record<string, unknown>;
++    old.schema = 9;
++    old.rail = [header.rail[0], { k: tiles, at: header.tick, tip: 1234, base: header.plucked, got: 0, count: 200, zone: 0, variant: 0 }];
++    old.deck = [colour, ...header.deck.filter((k) => k !== tiles)];
++    expect(unreadable(old)).toBeNull();
++    const back = attachSim(w, restoreState(w, old as unknown as SaveHeader, regions, tileDone.slice()));
++    refreshDerived(back);
++    expect(back.s.schema).toBe(STATE_SCHEMA);
++    expect(railIds(back)).toEqual(['hand50']);
++    expect(back.s.deck.slice(0, 2)).toEqual([tiles, colour]);
++    expect(back.s.ticketState[tiles]).toBe(TICKET_OPEN);
++    // its point has come and its slot is free: it prints on the next check, for ten tiles, with a tip of now
++    throughCheck(back);
++    expect(railIds(back)).toEqual(['hand50', 'tiles10']);
++    expect(back.s.rail[1]).toMatchObject({ count: 10, got: 0, zone: 0, variant: 0 });
++    expect(back.s.rail[1].tip).not.toBe(1234);
++    // a schema 9 save without one on the rail loads as it was saved
++    const plain = JSON.parse(JSON.stringify(header)) as Record<string, unknown>;
++    plain.schema = 9;
++    const same = attachSim(w, restoreState(w, plain as unknown as SaveHeader, regions, tileDone.slice()));
++    refreshDerived(same);
++    expect(hashState(same.s)).toBe(hashState(sim.s));
++  });
++
++  it('migrate a schema 9 save with the busbots at a fourth speed level: the third stays and the fourth is paid back (LG-7)', () => {
++    const sim = midShift();
++    const { header } = snap(sim);
++    const botSpeed = CATALOG.find((c) => c.id === 'crew.botSpeed')!;
++    expect(botSpeed.values?.length).toBe(3);
++    const old = JSON.parse(JSON.stringify(header)) as Record<string, unknown>;
++    old.schema = 9;
++    old.levels = { ...(old.levels as Record<string, number>), 'crew.botSpeed': 4 };
++    const { header: up, fromSchema } = migrateHeader(old);
++    expect(fromSchema).toBe(9);
++    expect(up.schema).toBe(STATE_SCHEMA);
++    expect(up.levels['crew.botSpeed']).toBe(3);
++    expect(up.money).toBe(header.money + 6_000_000 * 100_000);
++    // at the third level or below, nothing changes
++    for (const n of [1, 3]) {
++      const ok = JSON.parse(JSON.stringify(header)) as Record<string, unknown>;
++      ok.schema = 9;
++      ok.levels = { ...(ok.levels as Record<string, number>), 'crew.botSpeed': n };
++      const { header: same } = migrateHeader(ok);
++      expect(same.levels['crew.botSpeed']).toBe(n);
++      expect(same.money).toBe(header.money);
++    }
++  });
++
+   it('refuse a tutorial ticket on the rail before the one ahead of it is done, and a ticket whose wait is not over', () => {
+     const sim = newSim();
+     run(sim, 1);
+diff --git a/hold-the-sprinkles/tests/tools/policies.test.ts b/hold-the-sprinkles/tests/tools/policies.test.ts
+index 4c332498..1015d8a8 100644
+--- a/hold-the-sprinkles/tests/tools/policies.test.ts
++++ b/hold-the-sprinkles/tests/tools/policies.test.ts
+@@ -1,11 +1,16 @@
+-// The policies' perk tastes (tools/balance/policies.ts): the players that take
+-// perks in their own order name only real perks, each once, and every perk that
+-// is built, so a perk added later is not silently left untaken by the balance
+-// runs (PACE-053 reads which perks the matrix takes).
++// The policies (tools/balance/policies.ts).
++// - Their perk tastes: the players that take perks in their own order name only
++//   real perks, each once, and every perk that is built, so a perk added later is
++//   not silently left untaken by the balance runs (PACE-053 reads which perks the
++//   matrix takes).
++// - Their coin: deterministic, and every seed and draw of the matrix flips its own
++//   from the first flip on (D232; LG-7).
+ 
+ import { describe, expect, it } from 'vitest';
+ import { PERKS } from '../../src/content/perks.ts';
+-import { PERK_TASTE } from '../../tools/balance/policies.ts';
++import { HOUSE_SEED } from '../../src/content/zones.ts';
++import { PERK_TASTE, coinFor, fmix32 } from '../../tools/balance/policies.ts';
++import { coinSeed } from '../../tools/balance/sim-run.ts';
+ 
+ describe('perk tastes', () => {
+   it('name only perks, each once', () => {
+@@ -22,3 +27,86 @@ describe('perk tastes', () => {
+     for (const [who, list] of Object.entries(PERK_TASTE)) expect([...list].sort(), who).toEqual(built);
+   });
+ });
++
++describe("the policies' coin (D232; LG-7)", () => {
++  /** The first flips of the reference's coin on a seed and draw, as the matrix seeds it. */
++  const flips = (seed: number, draw: number, n: number): number[] => {
++    const c = coinFor('steady', coinSeed(seed, draw));
++    return Array.from({ length: n }, () => c.next());
++  };
++  /** The seeding before LG-7, xorshift32 started from the seed itself: kept here to show that the checks below see it bunch. */
++  const oldFirst = (seed: number, draw: number): number => {
++    let x = ((coinSeed(seed, draw) * 31 + 'steady'.length) ^ 0x2545f491) >>> 0 || 1;
++    x ^= x << 13;
++    x >>>= 0;
++    x ^= x >>> 17;
++    x ^= x << 5;
++    return (x >>> 0) / 4294967296;
++  };
++  const corr = (a: number[], b: number[]): number => {
++    const ma = a.reduce((x, y) => x + y, 0) / a.length;
++    const mb = b.reduce((x, y) => x + y, 0) / b.length;
++    let ab = 0;
++    let aa = 0;
++    let bb = 0;
++    for (let i = 0; i < a.length; i++) {
++      ab += (a[i] - ma) * (b[i] - mb);
++      aa += (a[i] - ma) ** 2;
++      bb += (b[i] - mb) ** 2;
++    }
++    return ab / Math.sqrt(aa * bb);
++  };
++  const meanGap = (a: number[], b: number[]): number => a.reduce((m, x, i) => m + Math.abs(x - b[i]), 0) / a.length;
++  const SEEDS = Array.from({ length: 4000 }, (_, i) => i + 1);
++
++  it("mixes the seed with MurmurHash3's finaliser (fmix32)", () => {
++    expect(fmix32(0)).toBe(0);
++    expect(fmix32(1)).toBe(0x514e28b7);
++    expect(fmix32(0xdeadbeef)).toBe(0x0de5c6a9);
++  });
++
++  it('is deterministic: the same seed and draw flip the same, each flip in [0, 1)', () => {
++    for (const seed of [HOUSE_SEED, 11, 44]) {
++      for (const draw of [0, 1, 2]) {
++        const a = flips(seed, draw, 64);
++        expect(flips(seed, draw, 64)).toEqual(a);
++        for (const x of a) expect(x >= 0 && x < 1).toBe(true);
++      }
++    }
++    // the first flip of each seed and draw of the matrix (the reference's first choice of a level: under 0.8 its best payback)
++    const first = [0, 1, 2].map((draw) => [HOUSE_SEED, 11, 22, 33, 44].map((seed) => +flips(seed, draw, 1)[0].toFixed(3)));
++    expect(first).toEqual([
++      [0.709, 0.731, 0.157, 0.046, 0.089],
++      [0.146, 0.622, 0.963, 0.079, 0.664],
++      [0.734, 0.486, 0.122, 0.249, 0.612],
++    ]);
++  });
++
++  it('gives nearby seeds and the draws of a seed unrelated flips from the first one (the seeding before LG-7 did not)', () => {
++    // the matrix's seeds lie 11 apart; independent flips correlate about 0 and differ by a third on average
++    for (const k of [1, 2, 3]) {
++      const a = SEEDS.map((s) => flips(s, 0, k)[k - 1]);
++      const b = SEEDS.map((s) => flips(s + 11, 0, k)[k - 1]);
++      const d1 = SEEDS.map((s) => flips(s, 1, k)[k - 1]);
++      expect(Math.abs(corr(a, b)), `flip ${k}, seeds 11 apart`).toBeLessThan(0.05);
++      expect(meanGap(a, b), `flip ${k}, seeds 11 apart`).toBeGreaterThan(0.3);
++      expect(Math.abs(corr(a, d1)), `flip ${k}, draws 0 and 1`).toBeLessThan(0.05);
++      expect(meanGap(a, d1), `flip ${k}, draws 0 and 1`).toBeGreaterThan(0.3);
++    }
++    // the old seeding's first flips of seeds 11 apart correlated 0.88 and differed by 0.07 on average: one run
++    const oa = SEEDS.map((s) => oldFirst(s, 0));
++    const ob = SEEDS.map((s) => oldFirst(s + 11, 0));
++    expect(corr(oa, ob)).toBeGreaterThan(0.8);
++    expect(meanGap(oa, ob)).toBeLessThan(0.1);
++  });
++
++  it('no longer flips alike on seeds 11, 22, 33 and 44: their first flips spread over the coin at every draw', () => {
++    for (const draw of [0, 1, 2]) {
++      const mine = [11, 22, 33, 44].map((seed) => flips(seed, draw, 1)[0]);
++      const old = [11, 22, 33, 44].map((seed) => oldFirst(seed, draw));
++      // before LG-7 they lay within 0.07 of each other at draws 0 and 1 (0.89 to 0.96; 0.54 to 0.63)
++      if (draw < 2) expect(Math.max(...old) - Math.min(...old), `draw ${draw}, before`).toBeLessThan(0.1);
++      expect(Math.max(...mine) - Math.min(...mine), `draw ${draw}`).toBeGreaterThan(0.4);
++    }
++  });
++});
+diff --git a/hold-the-sprinkles/tests/tools/yardstick.test.ts b/hold-the-sprinkles/tests/tools/yardstick.test.ts
+index c368b9a1..cb45aff1 100644
+--- a/hold-the-sprinkles/tests/tools/yardstick.test.ts
++++ b/hold-the-sprinkles/tests/tools/yardstick.test.ts
+@@ -13,8 +13,6 @@ import { TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC
+ import {
+   CATALOG_LEVELS,
+   COMPLETE_STARS,
+-  GATED_TO_TWO_HOURS,
+-  OPEN_UNTIL_M5_EXIT,
+   RISE_FALL,
+   RISE_MAX,
+   WHOLE_GAME_BANDS,
+@@ -254,9 +252,9 @@ describe('the band limits are the brief\'s', () => {
+   };
+   const withFirst = (key: string, secs: number): RunResult => ({ ...base, firsts: { ...base.firsts, [key]: secs } });
+ 
+-  it('the reference run meets every gated band it can measure (the whole-game bands need the bell; the open ones wait for the M5 exit, D160)', () => {
++  it('the reference run meets every gated band it can measure (the whole-game bands need the bell; none is held open since LG-7)', () => {
+     const missed = steadyBands(base)
+-      .filter((b) => b.gate && !b.pass && !WHOLE_GAME_BANDS.includes(b.id) && !(OPEN_UNTIL_M5_EXIT.has(b.id) && !GATED_TO_TWO_HOURS.has(b.id)))
++      .filter((b) => b.gate && !b.pass && !WHOLE_GAME_BANDS.includes(b.id))
+       .map((b) => `${b.id} ${b.value}`);
+     expect(missed).toEqual([]);
+   });
+@@ -580,7 +578,6 @@ describe('the band limits are the brief\'s', () => {
+       expect(valueOf(halves([20, null, 16]), 'payback.rise.seed')).toBe('0-30: 20:00; 60-90: 16:00');
+       // no band of one run is called payback.rise: that id is the matrix's pooled band, and nothing holds it open
+       expect(steadyBands(halves([10, 20, 15])).some((x) => x.id === 'payback.rise')).toBe(false);
+-      expect([OPEN_UNTIL_M5_EXIT.has('payback.rise'), GATED_TO_TWO_HOURS.has('payback.rise')]).toEqual([false, false]);
+       expect(RISE_FALL).toBe(0.2);
+       expect(RISE_MAX).toBe(44 * 60);
+     });
+@@ -941,7 +938,6 @@ describe('the band limits are the brief\'s', () => {
+       }
+       // no band of one run is called removal.rising: that id is the matrix's pooled band, and nothing holds it open
+       expect(steadyBands(windows([10, 20, 19])).some((x) => x.id === 'removal.rising')).toBe(false);
+-      expect(OPEN_UNTIL_M5_EXIT.has('removal.rising')).toBe(false);
+     });
+ 
+     it("removal.rising in the matrix report: every seed's windows to its own Last Call beside the pooled, a fall in bold", () => {
+diff --git a/hold-the-sprinkles/tools/balance/bands.ts b/hold-the-sprinkles/tools/balance/bands.ts
+index 17f77858..5773dbe9 100644
+--- a/hold-the-sprinkles/tools/balance/bands.ts
++++ b/hold-the-sprinkles/tools/balance/bands.ts
+@@ -69,35 +69,9 @@ export function shareAtCheckpoint(r: RunResult, m: number): number | undefined {
+   return r.share[m] ?? (r.finish !== null && r.finish <= m * MIN ? 1 : undefined);
+ }
+ 
+-/**
+- * Whole-game bands the reference does not meet yet while M5 tunes the late
+- * game (D160). `--quick` (npm run check, for every commit) prints them (tools/balance/run.ts), and
+- * gates the ones that were gated before the runs reached the bell on the first
+- * two hours, as it did then; the full run (npm run balance, inside npm run
+- * verify) gates all of them on the whole game, so the M5 exit cannot pass while
+- * one is open. The yardstick tests' reference run (tests/tools/yardstick.test.ts)
+- * passes over the ones `--quick` does not gate. An id leaves this list once its band is met
+- * on every seed; the list is empty at the M5 exit.
+- */
+-// stars.share left the list in M5d: met on every seed of the matrix (71% to 75%). cadence.max left it when the
+-// four-minute ceiling moved to the best-payback policy as the brief words it; that policy's band is cadence.best (D186)
+-// payback.start and payback.outliers joined it with D198: the band now judges every level whose worth is income, as
+-// the catalog card does (the late tweezers, the hand premium and the earning unlocks); their misses are LG-4's repricing
+-// share.4:00 and finds.pace joined it with D199: the two milestones it added pay a star each and the perk prices rose
+-// with them, the reference takes its perks a few minutes sooner, and the late game answers that strongly (the house
+-// seed's share at 4:00 went to 81.8%, its finds to one every 12:11); share.4:00 already missed on three matrix seeds.
+-// Both are LG-4's, with the bell and the stars
+-// payback.start, finds.pace and cadence.best left it in LG-4: met on every seed of the matrix (the first tweezers
+-// level cheaper and the second a bigger step; the crew's spots and the Glazier's stretches as a player picks them)
+-// payback.rise left it with D216: the matrix gates it on the five seeds pooled (paybackRiseBand); one seed's reading,
+-// payback.rise.seed, is shown and gated nowhere, so --quick no longer gates it on the first two hours either
+-// share.4:00 left it in LG-5: met on every seed of the matrix (71.7% to 77.7%) once the late tickets tipped less,
+-// the crew's late levels gave less and the late levels were repriced (the bell at 4:18 to 4:25)
+-// removal.rising left it with D228: the matrix gates it on the five seeds pooled (removalRisingBand); one seed's
+-// reading, removal.rising.seed, is shown and gated nowhere
+-export const OPEN_UNTIL_M5_EXIT = new Set<string>(['novelty.max', 'payback.outliers']);
+-/** Open bands that were gated on the first two hours before the runs reached the bell; the rest were reported only. */
+-export const GATED_TO_TWO_HOURS = new Set<string>(['novelty.max']);
++// The bands held open while M5 tuned the late game (D160) all closed: novelty.max and payback.outliers were the
++// last, met on every seed of the matrix in LG-7, so every band is gated on the whole game (`--quick` on the house
++// seed, the matrix on every seed) and nothing is held open.
+ 
+ /**
+  * Bands read over the whole game: a run cut off before the bell cannot meet them (the yardstick
+diff --git a/hold-the-sprinkles/tools/balance/design.ts b/hold-the-sprinkles/tools/balance/design.ts
+index 590c99a0..9a6423f9 100644
+--- a/hold-the-sprinkles/tools/balance/design.ts
++++ b/hold-the-sprinkles/tools/balance/design.ts
+@@ -134,8 +134,8 @@ export const PLAN: PlanRow[] = [
+   { id: 'fan.cooldown', weight: 1.5, t: [228, 239] },
+   { id: 'fork.unlock', weight: 2, t: [45] },
+   { id: 'fork.range', weight: 1, t: [60, 100, 210] },
+-  { id: 'fork.needle', weight: 1.5, t: [80] },
+-  { id: 'fork.readout', weight: 1.5, t: [124] },
++  { id: 'fork.needle', weight: 1.5, t: [147] },
++  { id: 'fork.readout', weight: 1.5, t: [165] },
+   { id: 'carry.apron', weight: 1, t: [1, 2, 4, 7, 11] },
+   { id: 'carry.tub', weight: 1, t: [15, 21, 28, 39, 46] },
+   { id: 'carry.hopper', weight: 1, t: [50, 57, 66, 78, 92] },
+@@ -158,7 +158,7 @@ export const PLAN: PlanRow[] = [
+   { id: 'crew.bots', weight: 3, t: [80] },
+   { id: 'crew.fleet', weight: 1.5, t: [86, 100, 118, 149, 199] },
+   { id: 'crew.botWidth', weight: 1, t: [100, 139, 187] },
+-  { id: 'crew.botSpeed', weight: 1, t: [115, 154, 173, 207] },
++  { id: 'crew.botSpeed', weight: 1, t: [115, 154, 173] },
+   { id: 'crew.planner', weight: 1.5, t: [140] },
+   { id: 'crew.posts', weight: 3, t: [107] },
+   { id: 'crew.postCount', weight: 1.5, t: [116, 137, 191, 231] },
+diff --git a/hold-the-sprinkles/tools/balance/policies.ts b/hold-the-sprinkles/tools/balance/policies.ts
+index aff222c6..32caf189 100644
+--- a/hold-the-sprinkles/tools/balance/policies.ts
++++ b/hold-the-sprinkles/tools/balance/policies.ts
+@@ -57,11 +57,31 @@ import type { PolicyId } from './models.ts';
+ 
+ const CERT = catalogIndex(CERT_ITEM);
+ 
+-/** A small deterministic generator for the policies' coin flips (not the simulation's). */
++/**
++ * MurmurHash3's 32-bit finaliser (fmix32): a standard integer mixer, a bijection on 32-bit integers in which every
++ * input bit moves about half of the output bits. Seeds that differ by a few units come out unrelated.
++ */
++export function fmix32(h: number): number {
++  h >>>= 0;
++  h ^= h >>> 16;
++  h = Math.imul(h, 0x85ebca6b);
++  h ^= h >>> 13;
++  h = Math.imul(h, 0xc2b2ae35);
++  h ^= h >>> 16;
++  return h >>> 0;
++}
++
++/**
++ * A small deterministic generator for the policies' coin flips (not the simulation's): xorshift32, its state the seed
++ * through `fmix32`. Seeded straight from the seed, as it was before LG-7, the nearby seeds of the matrix (11, 22, 33,
++ * 44) and the draws of one seed started from nearby states, and an xorshift's first outputs from nearby states are
++ * nearly equal: the five seeds' openings were nearly one run (D232). Mixed first, every seed and draw flips its own
++ * coin from the first flip on.
++ */
+ export class Coin {
+   private x: number;
+   constructor(seed: number) {
+-    this.x = (seed ^ 0x2545f491) >>> 0 || 1;
++    this.x = fmix32(seed) || 1;
+   }
+   next(): number {
+     let x = this.x;
+@@ -75,6 +95,11 @@ export class Coin {
+   }
+ }
+ 
++/** The coin a player of the matrix flips on a seed (`coinSeed` in sim-run.ts gives the seed of each draw). */
++export function coinFor(id: PolicyId, seed: number): Coin {
++  return new Coin(seed * 31 + id.length);
++}
++
+ /** Why a policy chose what it bought: a gate it saves for, its best payback, its random pick, the cheapest item, or a certificate it needs to go on. */
+ export type Why = 'gate' | 'best' | 'random' | 'cheapest' | 'stuck';
+ 
+@@ -196,7 +221,7 @@ export class Policy {
+   private readonly handsUntil: number;
+   constructor(id: PolicyId, seed: number, handsUntil = Infinity) {
+     this.id = id;
+-    this.coin = new Coin(seed * 31 + id.length);
++    this.coin = coinFor(id, seed);
+     this.handsUntil = handsUntil;
+   }
+ 
+diff --git a/hold-the-sprinkles/tools/balance/run.ts b/hold-the-sprinkles/tools/balance/run.ts
+index c062855e..24d64273 100644
+--- a/hold-the-sprinkles/tools/balance/run.ts
++++ b/hold-the-sprinkles/tools/balance/run.ts
+@@ -25,8 +25,6 @@ import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
+ import { MODE_FIRST, MODE_NO_CREW, MODE_SECONDS } from '../../src/sim/modes.ts';
+ import {
+   CATALOG_LEVELS,
+-  GATED_TO_TWO_HOURS,
+-  OPEN_UNTIL_M5_EXIT,
+   RISE_FALL,
+   RISE_MAX,
+   beatGaps,
+@@ -64,9 +62,6 @@ export function capMin(model: PolicyId): number {
+   if (model === 'casual') return 420;
+   return 600;
+ }
+-// OPEN_UNTIL_M5_EXIT and GATED_TO_TWO_HOURS, the bands open until the M5 exit (D160), live in bands.ts, where the yardstick tests read them too (D198)
+-/** The quick gate's first-two-hours horizon for the open bands: the runs' horizon before they reached the bell (D158). */
+-const TWO_HOURS_MIN = 122;
+ 
+ /** The seeds of the matrix; the house seed is the one every first shift uses. */
+ export const MATRIX_SEEDS = [HOUSE_SEED, 11, 22, 33, 44];
+@@ -110,14 +105,8 @@ function quick(): void {
+   const r = runModel(HOUSE_SEED, 'steady', capMin('steady') * 60);
+   const bands = steadyBands(r);
+   let failed = 0;
+-  let open = 0;
+   for (const b of bands) {
+     if (!b.gate) continue;
+-    if (!b.pass && OPEN_UNTIL_M5_EXIT.has(b.id)) {
+-      open++;
+-      console.log(`open  ${b.text}: ${b.value} (to meet by the M5 exit, D160)`);
+-      continue;
+-    }
+     if (!b.pass) failed++;
+     console.log(`${b.pass ? 'pass' : 'FAIL'}  ${b.text}: ${b.value}`);
+   }
+@@ -127,29 +116,16 @@ function quick(): void {
+     const own = bands.find((b) => b.id === id)!;
+     console.log(`note  ${own.text}: ${own.value} (alone it would ${own.pass ? 'meet' : 'miss'} the band)`);
+   }
+-  // the open bands that were gated before the runs reached the bell: still gated on the first two hours
+-  const early = runModel(HOUSE_SEED, 'steady', TWO_HOURS_MIN * 60);
+-  for (const b of steadyBands(early)) {
+-    if (!GATED_TO_TWO_HOURS.has(b.id)) continue;
+-    if (!b.pass) failed++;
+-    console.log(`${b.pass ? 'pass' : 'FAIL'}  ${b.text}, to ${TWO_HOURS_MIN} min: ${b.value}`);
+-  }
+   // the brief's four-minute ceiling on the gap between purchases is for a policy that buys the best affordable
+   // item: the best-payback policy, on the house seed to the bell (D186)
+   const best = runModel(HOUSE_SEED, 'best', capMin('best') * 60);
+   const gap = bestGapBand(best);
+-  if (!gap.pass && OPEN_UNTIL_M5_EXIT.has(gap.id)) {
+-    open++;
+-    console.log(`open  ${gap.text}: ${gap.value} (to meet by the M5 exit, D160)`);
+-  } else {
+-    if (!gap.pass) failed++;
+-    console.log(`${gap.pass ? 'pass' : 'FAIL'}  ${gap.text}: ${gap.value}`);
+-  }
++  if (!gap.pass) failed++;
++  console.log(`${gap.pass ? 'pass' : 'FAIL'}  ${gap.text}: ${gap.value}`);
+   const pl = plaquesOf(r);
+   console.log(`note  plaques by the bell: ${pl.n} of ${PLAQUE_ROWS.length}${pl.missing.length ? ` (not: ${pl.missing.join(', ')})` : ''}; the matrix gates them`);
+   const ending = r.finish === null ? `no bell by ${fmtHms(r.secs)}` : `the bell at ${fmtHms(r.finish)}`;
+-  const opened = open ? `; ${open} band(s) open until the M5 exit` : '';
+-  console.log(`balance --quick: reference player, house seed, ${ending}, in ${((r.ms + early.ms + best.ms) / 1000).toFixed(1)} s (with the best-payback policy's run); ${failed ? failed + ' gated band(s) missed' : 'every gated band met'}${opened}`);
++  console.log(`balance --quick: reference player, house seed, ${ending}, in ${((r.ms + best.ms) / 1000).toFixed(1)} s (with the best-payback policy's run); ${failed ? failed + ' gated band(s) missed' : 'every gated band met'}`);
+   process.exit(failed ? 1 : 0);
+ }
+ 
+@@ -402,7 +378,7 @@ async function matrix(): Promise<void> {
+     const cells = bandsBySeed.map((bs) => bs.find((b) => b.id === id)!);
+     const b0 = cells[0];
+     const ok = cells.every((c) => c.pass);
+-    const result = ok ? 'met' : b0.gate ? (OPEN_UNTIL_M5_EXIT.has(b0.id) ? '**MISSED** (open until the M5 exit, D160)' : '**MISSED**') : 'not met (reported)';
++    const result = ok ? 'met' : b0.gate ? '**MISSED**' : 'not met (reported)';
+     L.push(`| ${b0.text}${b0.gate ? '' : ' *(reported)*'} | ${cells.map((c) => c.value).join(' | ')} | ${result} |`);
+   }
+   L.push('');
+diff --git a/hold-the-sprinkles/tools/balance/sim-run.ts b/hold-the-sprinkles/tools/balance/sim-run.ts
+index 856edf7b..d1e4568a 100644
+--- a/hold-the-sprinkles/tools/balance/sim-run.ts
++++ b/hold-the-sprinkles/tools/balance/sim-run.ts
+@@ -141,6 +141,8 @@ const BEAT_TEXT: Record<string, string> = {
+   'system.zipline': 'system: zipline',
+   'system.planner': 'system: route planner',
+   'system.flag': 'system: the swarm flag',
++  'system.needle': "system: the fork's needle",
++  'system.readout': "system: the fork's readout",
+ };
+ 
+ /** The milestones that are beats (something new, "a major milestone"): the tenths of the donut and the start of the countdown (content/beats.ts, D199). */

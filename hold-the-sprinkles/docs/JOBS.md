@@ -171,6 +171,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   every seed of the matrix by changing the game, and robust over the reference's draws 0 to 2; their
   reading unchanged; every other band kept with its margin; `OPEN_UNTIL_M5_EXIT` emptied; `npm run check`
   green.
+  *Ran 2026-12-18, stopped:* the Coin's flaw confirmed and fixed as a held patch (D233); on the fair coin
+  one run a seed is a lottery for the pace bands (D234); the candidate W1 held, not merged (D235); how a
+  band is read on a fair coin is put to the user (D236).
 - **M7-14** The final independent review against the brief, with screenshots, and its findings fixed.
 
 ## Order of work
