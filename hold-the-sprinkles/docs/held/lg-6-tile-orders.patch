@@ -1,0 +1,200 @@
+diff --git a/hold-the-sprinkles/src/content/strings/en.ts b/hold-the-sprinkles/src/content/strings/en.ts
+index 3e58bb61..fd4e3a9b 100644
+--- a/hold-the-sprinkles/src/content/strings/en.ts
++++ b/hold-the-sprinkles/src/content/strings/en.ts
+@@ -180,8 +180,8 @@ export const EN = {
+   'ticket.tiles8.note': 'A photographer is on the way.',
+   'ticket.blue6k.order': '{n} blue nonpareils',
+   'ticket.blue6k.note': 'For a cake that is no longer a surprise.',
+-  'ticket.hand200.order': 'Pluck {n} with the tweezers',
+-  'ticket.hand200.note': 'Back again. They can still tell.',
++  'ticket.tiles10.order': 'Finish {n} tiles',
++  'ticket.tiles10.note': 'Back again. They have taken up tiles.',
+   'ticket.chain40.order': 'Set off a candy chain of {n}',
+   'ticket.chain40.note': 'They liked the noise.',
+   'ticket.yellow18k.order': '{n} yellow sugar stars',
+@@ -198,8 +198,8 @@ export const EN = {
+   'ticket.chain60.note': 'They heard about the candy.',
+   'ticket.pistachio50k.order': '{n} crushed pistachios',
+   'ticket.pistachio50k.note': 'Shelled, please.',
+-  'ticket.hand300.order': 'Pluck {n} with the tweezers',
+-  'ticket.hand300.note': 'For the photographer.',
++  'ticket.tiles30.order': 'Finish {n} tiles',
++  'ticket.tiles30.note': 'The photographer wants a wider shot.',
+   'ticket.ride200k.order': 'Remove {n} with the Glazier',
+   'ticket.ride200k.note': 'They would like to see it do a lap.',
+   'ticket.toasted80k.order': '{n} toasted coconut curls',
+diff --git a/hold-the-sprinkles/src/content/strings/tr.ts b/hold-the-sprinkles/src/content/strings/tr.ts
+index ef676f4b..fad98216 100644
+--- a/hold-the-sprinkles/src/content/strings/tr.ts
++++ b/hold-the-sprinkles/src/content/strings/tr.ts
+@@ -177,8 +177,8 @@ export const TR: Record<StrKey, string> = {
+   'ticket.tiles8.note': 'Fotoğrafçı yolda.',
+   'ticket.blue6k.order': '{n} mavi boncuk şeker',
+   'ticket.blue6k.note': 'Artık sürpriz olmayan bir pasta için.',
+-  'ticket.hand200.order': 'Cımbızla {n} şeker topla',
+-  'ticket.hand200.note': 'Yine onlar. Hâlâ anlıyorlar.',
++  'ticket.tiles10.order': '{n} karo bitir',
++  'ticket.tiles10.note': 'Yine onlar. Artık karoya merak sardılar.',
+   'ticket.chain40.order': '{n} parçalık bir şeker zinciri patlat',
+   'ticket.chain40.note': 'Sesini sevmişler.',
+   'ticket.yellow18k.order': '{n} sarı yıldız şeker',
+@@ -195,8 +195,8 @@ export const TR: Record<StrKey, string> = {
+   'ticket.chain60.note': 'Patlayan şekeri duymuşlar.',
+   'ticket.pistachio50k.order': '{n} Antep fıstığı kırığı',
+   'ticket.pistachio50k.note': 'Kabuksuz olsun lütfen.',
+-  'ticket.hand300.order': 'Cımbızla {n} şeker topla',
+-  'ticket.hand300.note': 'Fotoğrafçı için.',
++  'ticket.tiles30.order': '{n} karo bitir',
++  'ticket.tiles30.note': 'Fotoğrafçı daha geniş bir kare istiyor.',
+   'ticket.ride200k.order': 'Cilacı ile {n} şeker temizle',
+   'ticket.ride200k.note': 'Bir tur atmasını görmek istiyorlar.',
+   'ticket.toasted80k.order': '{n} kavrulmuş hindistan cevizi',
+diff --git a/hold-the-sprinkles/src/content/tickets.ts b/hold-the-sprinkles/src/content/tickets.ts
+index 205c006f..c4c6839f 100644
+--- a/hold-the-sprinkles/src/content/tickets.ts
++++ b/hold-the-sprinkles/src/content/tickets.ts
+@@ -123,7 +123,7 @@ export const TICKETS: readonly TicketDef[] = [
+   row({ id: 'hand100', kind: 'hand', count: 100, at: 46_500, table: 11, tipSecs: 40, note: 'Table 11 asks for a hundred by hand. Gently.' }),
+   party({ id: 'mint4k', kind: 'colour', count: 4_000, zone: 3, variant: 'mint', at: 50_000, table: 1, tipSecs: 45, note: 'Table 1: mint, for a milkshake that has gone too far.' }),
+   row({ id: 'tiles8', kind: 'tiles', count: 8, at: 104_000, table: 10, tipSecs: 50, note: 'Table 10 is expecting a photographer. Eight clean tiles.' }),
+-  row({ id: 'hand200', kind: 'hand', count: 200, at: 157_000, table: 4, tipSecs: 40, note: 'Table 4 again. Two hundred by hand. They can still tell.' }),
++  row({ id: 'tiles10', kind: 'tiles', count: 10, at: 157_000, table: 4, tipSecs: 40, note: 'Table 4 again. Ten tiles this time: they have taken up tiles.' }),
+   party({ id: 'blue6k', kind: 'colour', count: 6_000, zone: 4, variant: 'blue', at: 184_000, table: 12, tipSecs: 45, note: 'Table 12: blue, for a cake that is no longer a surprise.' }),
+   row({ id: 'scraper20k', kind: 'tool', count: 20_000, tool: 'scraper', at: 308_000, needs: ['scraper.unlock', 1], table: 6, tipSecs: 40, note: 'Table 6 wants them scraped. Not brushed. Scraped.' }),
+   row({ id: 'chain30', kind: 'chain', count: 30, at: 420_000, needs: CANDY, table: 5, tipSecs: 45, note: 'Table 5 wants to hear one go off. A chain of thirty.' }),
+@@ -136,7 +136,7 @@ export const TICKETS: readonly TicketDef[] = [
+   row({ id: 'chain40', kind: 'chain', count: 40, at: 2_070_000, needs: CANDY, table: 9, tipSecs: 45, note: 'Table 9 liked the noise. A chain of forty.' }),
+   row({ id: 'ride200k', kind: 'tool', count: 200_000, tool: 'rideon', at: 2_430_000, needs: ['ride.unlock', 1], table: 12, tipSecs: 30, note: 'Table 12 would like to see the Glazier do a lap.' }),
+   row({ id: 'find2', kind: 'find', count: 1, at: 2_790_000, needs: ['fork.needle', 1], table: 11, tipSecs: 30, note: 'Table 11 is missing an earring. Or something. Bring anything.' }),
+-  row({ id: 'hand300', kind: 'hand', count: 300, at: 3_460_000, table: 10, tipSecs: 40, note: 'Table 10: three hundred by hand. For the photographer.' }),
++  row({ id: 'tiles30', kind: 'tiles', count: 30, at: 3_460_000, table: 10, tipSecs: 40, note: 'Table 10: thirty tiles. The photographer wants a wider shot.' }),
+   party({ id: 'toasted80k', kind: 'colour', count: 80_000, zone: 8, variant: 'toasted', at: 3_580_000, table: 4, tipSecs: 30, note: 'Table 4: toasted coconut. Not the snow. The toasted.' }),
+   row({ id: 'chain60', kind: 'chain', count: 60, at: 4_290_000, needs: CANDY, table: 6, tipSecs: 30, note: 'Table 6 heard about the candy. A chain of sixty.' }),
+   row({ id: 'find3', kind: 'find', count: 1, at: 5_030_000, needs: ['fork.needle', 1], table: 2, tipSecs: 30, note: 'Table 2 dropped something years ago. Maybe it is still there.' }),
+diff --git a/hold-the-sprinkles/src/sim/serialize.ts b/hold-the-sprinkles/src/sim/serialize.ts
+index e74ed825..a06cce9e 100644
+--- a/hold-the-sprinkles/src/sim/serialize.ts
++++ b/hold-the-sprinkles/src/sim/serialize.ts
+@@ -23,7 +23,7 @@
+ // the end of the shift, 6 the progress record, 7 achievements, the Staff Party
+ // Fund and the Second Helping (M5), 8 the fund as a sink: its own total, paid
+ // from the buy-out on, 9 what each ticket on the rail asks for and the stars
+-// each ticket done paid.
++// each ticket done paid, 10 the two mid-game hand orders turned tile orders.
+ 
+ import { CATALOG, CERT_ITEM, catalogIndex, findItem, levelCount } from '../content/catalog.ts';
+ import { BOT_TUNING } from '../content/crew.ts';
+@@ -340,7 +340,7 @@ function levelsById(levels: Uint8Array): Record<string, number> {
+ }
+ 
+ /** State schemas this build can bring up to date (the current one needs nothing). */
+-const MIGRATABLE_SCHEMAS = new Set([2, 3, 4, 5, 6, 7, 8, STATE_SCHEMA]);
++const MIGRATABLE_SCHEMAS = new Set([2, 3, 4, 5, 6, 7, 8, 9, STATE_SCHEMA]);
+ 
+ /**
+  * Schema 2 to 3: logistics and crew arrived. Nobody had any of it yet, so it
+@@ -531,6 +531,26 @@ function schema8to9(h: Record<string, unknown>): Record<string, unknown> {
+   };
+ }
+ 
++/**
++ * The deck's rows whose order changed with schema 10 (LG-6): the hand orders
++ * of 200 and 300 became tile orders of 10 and 30, in the same places.
++ */
++export const REPRINTED_AT_10: readonly number[] = ['tiles10', 'tiles30'].map((id) => TICKETS.findIndex((t) => t.id === id));
++
++/**
++ * Schema 9 to 10: one of those rows on the rail was printed as a hand order;
++ * it goes back to the top of the deck and prints again, as a tile order, on
++ * the first tick (its point has come, and its slot is free). Done, gone or
++ * still in the deck, nothing about it changes: the stars it paid were the
++ * plain one either way.
++ */
++function schema9to10(h: Record<string, unknown>): Record<string, unknown> {
++  const isOld = (t: unknown): boolean => !!t && typeof t === 'object' && REPRINTED_AT_10.includes((t as { k?: unknown }).k as number);
++  if (!Array.isArray(h.rail) || !Array.isArray(h.deck)) return { ...h, schema: 10 };
++  const back = (h.rail as unknown[]).filter(isOld).map((t) => (t as { k: number }).k);
++  return { ...h, schema: 10, rail: (h.rail as unknown[]).filter((t) => !isOld(t)), deck: [...back, ...(h.deck as unknown[])] };
++}
++
+ /**
+  * Bring an older header up to the current format and schema. Format 1 (the
+  * toy) had no catalog, colonies, debt or Time Clock: they start empty, exactly
+@@ -568,6 +588,7 @@ export function migrateHeader(raw: unknown): { header: SaveHeader; from: number;
+   if (h.schema === 6) h = schema6to7(h);
+   if (h.schema === 7) h = schema7to8(h);
+   if (h.schema === 8) h = schema8to9(h);
++  if (h.schema === 9) h = schema9to10(h);
+   return { header: h as unknown as SaveHeader, from: from as number, fromSchema };
+ }
+ 
+diff --git a/hold-the-sprinkles/src/sim/state.ts b/hold-the-sprinkles/src/sim/state.ts
+index 7facf445..940ae537 100644
+--- a/hold-the-sprinkles/src/sim/state.ts
++++ b/hold-the-sprinkles/src/sim/state.ts
+@@ -31,9 +31,11 @@ export const DT = 1 / TICK_HZ;
+  * buy-out on. 9: what each ticket on the rail asks for (its count, and a
+  * colour ticket's zone and colour), since a ticket whose own target is gone
+  * for good is printed for something else of its kind, and the stars each
+- * ticket done paid. serialize.ts migrates older shapes.
++ * ticket done paid. 10: no new field; the two mid-game hand orders became
++ * tile orders (LG-6), so one of them on the rail is printed again as its row
++ * asks now. serialize.ts migrates older shapes.
+  */
+-export const STATE_SCHEMA = 9;
++export const STATE_SCHEMA = 10;
+ 
+ // Buttons in InputFrame.buttons
+ export const BTN_USE = 1;
+diff --git a/hold-the-sprinkles/tests/rules/tickets.test.ts b/hold-the-sprinkles/tests/rules/tickets.test.ts
+index 23769266..591fcfd1 100644
+--- a/hold-the-sprinkles/tests/rules/tickets.test.ts
++++ b/hold-the-sprinkles/tests/rules/tickets.test.ts
+@@ -31,6 +31,7 @@ import {
+   SRC_POSTS,
+   SRC_SCRAPER,
+   SRC_TWEEZERS,
++  STATE_SCHEMA,
+   TICKET_DONE,
+   TICKET_GONE,
+   TICKET_OPEN,
+@@ -1476,6 +1477,38 @@ describe('order tickets: saves', () => {
+     expect(hashState(back.s)).toBe(hashState(sim.s));
+   });
+ 
++  it('migrate a schema 9 save: a mid-game hand order on the rail, a tile order now, goes back to the top of the deck and prints again as its row asks', () => {
++    const sim = midShift();
++    const tiles = T('tiles10');
++    expect(TICKETS[tiles]).toMatchObject({ kind: 'tiles', count: 10 });
++    expect(removed(sim)).toBeGreaterThanOrEqual(TICKETS[tiles].at);
++    const { header, regions, tileDone } = snap(sim);
++    // under schema 9 the row was a hand order of 200: printed in the second slot, the colour order there back in the deck
++    const colour = header.rail[1].k;
++    const old = JSON.parse(JSON.stringify(header)) as Record<string, unknown>;
++    old.schema = 9;
++    old.rail = [header.rail[0], { k: tiles, at: header.tick, tip: 1234, base: header.plucked, got: 0, count: 200, zone: 0, variant: 0 }];
++    old.deck = [colour, ...header.deck.filter((k) => k !== tiles)];
++    expect(unreadable(old)).toBeNull();
++    const back = attachSim(w, restoreState(w, old as unknown as SaveHeader, regions, tileDone.slice()));
++    refreshDerived(back);
++    expect(back.s.schema).toBe(STATE_SCHEMA);
++    expect(railIds(back)).toEqual(['hand50']);
++    expect(back.s.deck.slice(0, 2)).toEqual([tiles, colour]);
++    expect(back.s.ticketState[tiles]).toBe(TICKET_OPEN);
++    // its point has come and its slot is free: it prints on the next check, for ten tiles, with a tip of now
++    throughCheck(back);
++    expect(railIds(back)).toEqual(['hand50', 'tiles10']);
++    expect(back.s.rail[1]).toMatchObject({ count: 10, got: 0, zone: 0, variant: 0 });
++    expect(back.s.rail[1].tip).not.toBe(1234);
++    // a schema 9 save without one on the rail loads as it was saved
++    const plain = JSON.parse(JSON.stringify(header)) as Record<string, unknown>;
++    plain.schema = 9;
++    const same = attachSim(w, restoreState(w, plain as unknown as SaveHeader, regions, tileDone.slice()));
++    refreshDerived(same);
++    expect(hashState(same.s)).toBe(hashState(sim.s));
++  });
++
+   it('refuse a tutorial ticket on the rail before the one ahead of it is done, and a ticket whose wait is not over', () => {
+     const sim = newSim();
+     run(sim, 1);

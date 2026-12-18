@@ -93,7 +93,9 @@ export function shareAtCheckpoint(r: RunResult, m: number): number | undefined {
 // payback.rise.seed, is shown and gated nowhere, so --quick no longer gates it on the first two hours either
 // share.4:00 left it in LG-5: met on every seed of the matrix (71.7% to 77.7%) once the late tickets tipped less,
 // the crew's late levels gave less and the late levels were repriced (the bell at 4:18 to 4:25)
-export const OPEN_UNTIL_M5_EXIT = new Set<string>(['novelty.max', 'payback.outliers', 'removal.rising']);
+// removal.rising left it with D228: the matrix gates it on the five seeds pooled (removalRisingBand); one seed's
+// reading, removal.rising.seed, is shown and gated nowhere
+export const OPEN_UNTIL_M5_EXIT = new Set<string>(['novelty.max', 'payback.outliers']);
 /** Open bands that were gated on the first two hours before the runs reached the bell; the rest were reported only. */
 export const GATED_TO_TWO_HOURS = new Set<string>(['novelty.max']);
 
@@ -794,20 +796,103 @@ export function steadyBands(r: RunResult): BandResult[] {
   out.push(...paybackBands(r));
   // a new tool opens about 1.5 times ahead of the tool in use, never behind it (D212)
   out.push(...openingBands(r));
-  // removal rate over ten-minute windows keeps rising until Last Call begins (windows that end before it)
-  const removed = [0, ...r.samples.map((s) => TOTAL_SPRINKLES - s.remaining)];
-  const stop = r.lastCall ?? r.secs;
-  const rates: number[] = [];
-  for (let a = 0; a + 10 < removed.length && (a + 10) * MIN <= stop; a += 10) rates.push((removed[a + 10] - removed[a]) / 600);
-  let rising = true;
-  for (let i = 1; i < rates.length; i++) if (rates[i] < rates[i - 1]) rising = false;
+  // removal rate over ten-minute windows keeps rising until Last Call begins (windows that end before it). One run's
+  // rate grows about 17% a window with a spread of about 14%, so about one window in nine falls by chance; the matrix
+  // gates the five seeds pooled (`removalRisingBand`, D228), and this seed's own windows are shown, here and in --quick
+  const own = removalWindows([r]);
   out.push({
-    id: 'removal.rising',
-    text: 'removal rate rises from each ten-minute window to the next until Last Call',
-    value: rates.map((x, i) => (i && x < rates[i - 1] ? '**' + x.toFixed(0) + '**' : x.toFixed(0))).join(' < ') + ' /s',
-    pass: rising,
-    gate: true,
+    id: 'removal.rising.seed',
+    text: `${REMOVAL_TEXT}, on this seed alone (shown: the matrix gates the five seeds pooled, D228)`,
+    value: windowsText(own),
+    pass: risesEveryWindow(own),
+    gate: false,
   });
   out.push(...systemBands(r));
   return out;
+}
+
+/** What `removal.rising` asks, in words. */
+const REMOVAL_TEXT = 'removal rate rises from each ten-minute window to the next until Last Call';
+
+/** The removal reading's windows, in minutes of the shift clock (the brief's "ten-minute windows"). */
+export const REMOVAL_WINDOW_MIN = 10;
+
+/** One ten-minute window of the shift clock in the removal reading: which (0 is 0:00 to 0:10), and the sprinkles removed a second in it. */
+export interface RemovalWindow {
+  w: number;
+  /** Sprinkles removed a second in the window: one run's; for several pooled, their removal together over the runs (a run's average). */
+  rate: number;
+}
+
+/**
+ * "Averaged over ten-minute windows, the removal rate keeps rising until Last Call begins" (docs/SPEC.md), read on one
+ * run or on several pooled (D228, the user's answer to D227's question): in each ten-minute window of the shift clock
+ * that ends before Last Call in every run (a run with no Last Call: before its end), so before the earliest of their
+ * Last Calls, the runs' removal in the window together. Not a median of the runs' rates, nor a count of the runs that
+ * rise: one run's fall is outweighed by the others' rise, as one seed's half-hour median is in `paybackHalves` (D216).
+ * The rate is shown as a run's average (the runs' removal together over their number), which rises and falls with the
+ * total.
+ */
+export function removalWindows(runs: readonly RunResult[]): RemovalWindow[] {
+  if (runs.length === 0) return [];
+  const stop = Math.min(...runs.map((r) => r.lastCall ?? r.secs));
+  /** Sprinkles removed by whole minute m of a run (0 at the start). */
+  const removedBy = (r: RunResult, m: number): number => (m <= 0 ? 0 : TOTAL_SPRINKLES - r.samples[m - 1].remaining);
+  const out: RemovalWindow[] = [];
+  const span = REMOVAL_WINDOW_MIN;
+  for (let a = 0; (a + span) * MIN <= stop && runs.every((r) => a + span <= r.samples.length); a += span) {
+    let n = 0;
+    for (const r of runs) n += removedBy(r, a + span) - removedBy(r, a);
+    out.push({ w: a / span, rate: n / (span * MIN) / runs.length });
+  }
+  return out;
+}
+
+/** Does the removal rate rise in every window, none below the one before it? */
+export function risesEveryWindow(ws: readonly RemovalWindow[]): boolean {
+  for (let i = 1; i < ws.length; i++) if (ws[i].rate < ws[i - 1].rate) return false;
+  return true;
+}
+
+/** Windows as the report shows them ("5 < 20 < **19** < 51 /s"): a window below the one before it in bold. */
+export function windowsText(ws: readonly RemovalWindow[]): string {
+  if (ws.length === 0) return 'n/a';
+  return ws.map((x, i) => (i && x.rate < ws[i - 1].rate ? `**${x.rate.toFixed(0)}**` : x.rate.toFixed(0))).join(' < ') + ' /s';
+}
+
+/**
+ * The matrix's `removal.rising` (D228): the reference's runs of every seed of the matrix together, in each ten-minute
+ * window that ends before the earliest of their Last Calls, their removal together rising from each window to the next.
+ * Gated by the matrix. One run's rate falls in about one window in nine by chance (D227), so every one of fifteen runs
+ * had a fall somewhere while the five pooled had none; each seed's own reading is `removal.rising.seed`, shown and not
+ * gated.
+ */
+export function removalRisingBand(runs: readonly RunResult[]): BandResult {
+  const ws = removalWindows(runs);
+  return {
+    id: 'removal.rising',
+    text: `${REMOVAL_TEXT}: the reference's runs of the ${runs.length} seeds pooled (their removal together, shown as a run's average), in the windows that end before the earliest Last Call`,
+    value: windowsText(ws),
+    pass: risesEveryWindow(ws),
+    gate: true,
+  };
+}
+
+/**
+ * The matrix report's removal table (D228): each seed's ten-minute windows to its own Last Call and the seeds' pooled
+ * to the earliest, a second. A window below the one before it in its column is in bold; the pooled column is the gated
+ * one, the seeds' are shown.
+ */
+export function removalRisingTable(runs: readonly RunResult[]): string[] {
+  const seedName = (seed: number): string => (seed === HOUSE_SEED ? 'house' : String(seed));
+  const cols = [...runs.map((r) => removalWindows([r])), removalWindows(runs)];
+  const rows = [...new Set(cols.flatMap((c) => c.map((x) => x.w)))].sort((a, b) => a - b);
+  const marked = cols.map((c) => new Map(c.map((x, i) => [x.w, i && x.rate < c[i - 1].rate ? `**${x.rate.toFixed(0)}**` : x.rate.toFixed(0)])));
+  const hm = (m: number): string => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+  const span = REMOVAL_WINDOW_MIN;
+  const L: string[] = [];
+  L.push(`| Window | ${runs.map((r) => seedName(r.seed)).join(' | ')} | The ${runs.length} pooled (gated) |`);
+  L.push(`|---|${runs.map(() => '---').join('|')}|---|`);
+  for (const w of rows) L.push(`| ${hm(w * span)}-${hm((w + 1) * span)} | ${marked.map((m) => m.get(w) ?? '-').join(' | ')} |`);
+  return L;
 }

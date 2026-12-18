@@ -164,6 +164,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   (D228); novelty.max met on every seed (another new thing in the long stretches near 1:15 to 1:45, 2:10
   to 2:40 and 30% to 40%); payback.outliers met on every seed (the hand levels bought near 0:50,
   `crew.botSpeed` 4, `crew.swarm` 4 and 6); `OPEN_UNTIL_M5_EXIT` emptied; `npm run check` green.
+  *Ran 2026-12-18, partial:* the pooled reading built and met (D229); novelty.max and payback.outliers
+  not met after about 120 variants, the game unchanged (D230, D231, D232); the user decides how next.
 - **M7-14** The final independent review against the brief, with screenshots, and its findings fixed.
 
 ## Order of work

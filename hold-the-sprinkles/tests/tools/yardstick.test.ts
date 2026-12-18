@@ -28,6 +28,9 @@ import {
   paybackRiseTable,
   paybacks,
   playerShareMin,
+  removalRisingBand,
+  removalRisingTable,
+  removalWindows,
   steadyBands,
   timeSavers,
   toolOpenings,
@@ -854,14 +857,105 @@ describe('the band limits are the brief\'s', () => {
     expect(gate(run(250, 1), 'catalog.last')).toBe(false);
   });
 
-  it('the removal rate rises from each ten-minute window to the next until Last Call', () => {
-    // removed grows as m^2 (a rising rate), except that the window from 100 to 110 minutes is slower than the one before
+  // The removal rate's rise (docs/SPEC.md: "Averaged over ten-minute windows, the removal rate keeps rising until Last
+  // Call begins"), as the matrix gates it on the seeds pooled (D228) and as one seed's own reading is shown
+  describe('the removal rate\'s rise, limit by limit (D228)', () => {
+    /** The matrix's removal.rising on these runs pooled: it is gated; is it met? */
+    const pooled = (runs: RunResult[]): boolean => {
+      const b = removalRisingBand(runs);
+      expect(b.id).toBe('removal.rising');
+      expect(b.gate).toBe(true);
+      return b.pass;
+    };
+    /**
+     * A run of `rates.length` ten-minute windows, with no Last Call and no tool opened, removing `rates[k]` sprinkles a
+     * second in window k (whole counts, minute by minute).
+     */
+    const windows = (rates: number[], extra: Partial<RunResult> = {}): RunResult => {
+      const removed = [0];
+      for (const r of rates) for (let k = 0; k < 10; k++) removed.push(removed[removed.length - 1] + r * 60);
+      const samples = removed.slice(1).map((n, k) => ({ ...base.samples[0], t: (k + 1) * 60, remaining: TOTAL_SPRINKLES - n }));
+      return { ...base, secs: rates.length * 600, lastCall: null, openings: [], samples, ...extra };
+    };
+    /** removed grows as m^2 (a rising rate), except that the window from 100 to 110 minutes is slower than the one before */
     const dip = (m: number): number => (m <= 100 ? m * m : m <= 110 ? 10_000 + (m - 100) * 150 : 11_500 + (m * m - 110 * 110));
     const share = (f: (m: number) => number) => (m: number): number => f(m) / 1e5;
-    expect(gate(whole(200, share((m) => m * m)), 'removal.rising')).toBe(true);
-    expect(gate(whole(200, share(dip)), 'removal.rising')).toBe(false);
-    // Last Call at 1:45: the window that falls ends after it begins, so it is not read
-    expect(gate(whole(200, share(dip), { lastCall: 105 * 60 }), 'removal.rising')).toBe(true);
+
+    it('one run pooled alone is read as its own windows: a window below the one before it is a fall', () => {
+      expect(pooled([whole(200, share((m) => m * m))])).toBe(true);
+      expect(pooled([whole(200, share(dip))])).toBe(false);
+      // Last Call at 1:45: the window that falls ends after it begins, so it is not read
+      expect(pooled([whole(200, share(dip), { lastCall: 105 * 60 })])).toBe(true);
+      // a window as fast as the one before is no fall; one sprinkle a second slower is
+      expect(pooled([windows([10, 20, 20, 30])])).toBe(true);
+      expect(pooled([windows([10, 20, 19, 30])])).toBe(false);
+      expect(removalRisingBand([windows([10, 20, 19, 30])]).value).toBe('10 < 20 < **19** < 30 /s');
+    });
+
+    it('the seeds pooled: the windows that end before the earliest Last Call, a run with none counting to its end', () => {
+      // seed 11 falls in its third window (2:20 to 2:30 in shift minutes: 20 to 30 here)
+      const falls = { ...windows([10, 20, 5, 40, 50]), seed: 11 };
+      const rises = windows([10, 20, 30, 40, 50]);
+      expect(pooled([rises, falls])).toBe(false);
+      // with the house seed's Last Call at 0:25 the window from 0:20 to 0:30 ends after it begins: not read for either
+      expect(removalWindows([{ ...rises, lastCall: 25 * 60 }, falls]).map((x) => x.w)).toEqual([0, 1]);
+      expect(pooled([{ ...rises, lastCall: 25 * 60 }, falls])).toBe(true);
+      // a window that ends as Last Call begins is read
+      expect(pooled([{ ...rises, lastCall: 30 * 60 }, falls])).toBe(false);
+      // a run with no Last Call counts to its end: cut off at 0:20, it ends the pooled reading there
+      const cut = { ...windows([10, 20]), lastCall: null };
+      expect(removalWindows([cut, falls]).map((x) => x.w)).toEqual([0, 1]);
+      expect(pooled([cut, falls])).toBe(true);
+      expect(pooled([{ ...windows([10, 20, 30]), lastCall: null }, falls])).toBe(false);
+    });
+
+    it("the runs' removal together, not a median or a vote of the seeds", () => {
+      // two seeds of three rise from the first window to the second, and the median of the three rises (10 to 50), but
+      // the three together fall (220 to 170 a second): a miss
+      const a = windows([10, 100]);
+      const b = { ...windows([10, 20]), seed: 11 };
+      const c = { ...windows([200, 50]), seed: 22 };
+      expect([pooled([a]), pooled([b]), pooled([c])]).toEqual([true, true, false]);
+      expect(pooled([a, b, c])).toBe(false);
+      // shown as a run's average: the three together over three
+      expect(removalWindows([a, b, c]).map((x) => Math.round(x.rate * 3))).toEqual([220, 170]);
+      expect(removalRisingBand([a, b, c]).value).toBe('73 < **57** /s');
+    });
+
+    it("one seed's fall is no miss when the pool rises; a pooled fall is one", () => {
+      const a = windows([10, 20, 30]);
+      const b = { ...windows([30, 25, 40]), seed: 11 };
+      expect(pooled([b])).toBe(false);
+      expect(pooled([a, b])).toBe(true);
+      const c = { ...windows([30, 15, 40]), seed: 22 };
+      expect(pooled([a, c])).toBe(false);
+    });
+
+    it("removal.rising.seed: one seed's own windows, the same rule, shown and never gated", () => {
+      for (const rates of [[10, 20, 30], [10, 20, 19], [30, 25, 40], [5, 5, 5]]) {
+        const r = windows(rates);
+        const own = steadyBands(r).find((x) => x.id === 'removal.rising.seed')!;
+        expect(own.gate, `${rates}`).toBe(false);
+        expect(own.pass, `${rates}`).toBe(pooled([r]));
+        expect(own.value, `${rates}`).toBe(removalRisingBand([r]).value);
+      }
+      // no band of one run is called removal.rising: that id is the matrix's pooled band, and nothing holds it open
+      expect(steadyBands(windows([10, 20, 19])).some((x) => x.id === 'removal.rising')).toBe(false);
+      expect(OPEN_UNTIL_M5_EXIT.has('removal.rising')).toBe(false);
+    });
+
+    it("removal.rising in the matrix report: every seed's windows to its own Last Call beside the pooled, a fall in bold", () => {
+      // the house seed rises; seed 11 falls in its second window and runs a window longer than the house seed's Last Call
+      const L = removalRisingTable([{ ...windows([10, 20, 30]), lastCall: 30 * 60 }, { ...windows([30, 25, 40, 50]), seed: 11 }]);
+      expect(L).toEqual([
+        '| Window | house | 11 | The 2 pooled (gated) |',
+        '|---|---|---|---|',
+        '| 0:00-0:10 | 10 | 30 | 20 |',
+        '| 0:10-0:20 | 20 | **25** | 23 |',
+        '| 0:20-0:30 | 30 | 40 | 35 |',
+        '| 0:30-0:40 | - | 50 | - |',
+      ]);
+    });
   });
 
   it('finds: one every 10 to 12 minutes over the whole run', () => {

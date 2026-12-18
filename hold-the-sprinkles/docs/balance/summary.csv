@@ -34,7 +34,7 @@ steady house payback.unseen,"10 bought: paper.premium 2 at 55:09 (random), tweez
 steady house tool.ahead,"brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.78x"
 steady house tool.ahead.play,"brush 3.06x, scraper 2.38x, vac 1.63x, Glazier 1.49x, fan with the Glazier 1.51x"
 steady house tool.ahead.shift,"brush 4.37x, scraper 1.86x, vac 1.72x, Glazier 1.32x, fan with the Glazier 1.07x"
-steady house removal.rising,5 < 20 < 51 < 70 < 122 < 188 < 266 < 324 < 454 < 549 < 645 < 714 < 1099 < 1408 < 1738 < **1737** < 2277 < 2724 < 3141 < **2976** < 3438 < 3703 < 4656 < 5235 < 5646 < 7059 /s
+steady house removal.rising.seed,5 < 20 < 51 < 70 < 122 < 188 < 266 < 324 < 454 < 549 < 645 < 714 < 1099 < 1408 < 1738 < **1737** < 2277 < 2724 < 3141 < **2976** < 3438 < 3703 < 4656 < 5235 < 5646 < 7059 /s
 steady house tickets.pace,"36 by 265:09, one every 6:46; 40 done"
 steady house finds.pace,"23 by 265:09, one every 11:32"
 steady house loops.15,longest gap 7:30
@@ -75,7 +75,7 @@ steady 11 payback.unseen,"9 bought: tweezers.speed 4 at 62:37 (random), paper.pr
 steady 11 tool.ahead,"brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.45x, fan with the Glazier 1.78x"
 steady 11 tool.ahead.play,"brush 3.24x, scraper 1.95x, vac 1.54x, Glazier 1.55x, fan with the Glazier 2.28x"
 steady 11 tool.ahead.shift,"brush 3.91x, scraper 1.80x, vac 1.60x, Glazier 1.76x, fan with the Glazier 1.20x"
-steady 11 removal.rising,5 < 20 < 54 < 74 < 117 < 200 < 282 < 458 < 488 < 553 < 743 < 932 < 1237 < 1581 < 1760 < 2392 < 2657 < 2837 < 3192 < **3014** < 3397 < 3697 < 4772 < 4842 < 5276 < 6989 /s
+steady 11 removal.rising.seed,5 < 20 < 54 < 74 < 117 < 200 < 282 < 458 < 488 < 553 < 743 < 932 < 1237 < 1581 < 1760 < 2392 < 2657 < 2837 < 3192 < **3014** < 3397 < 3697 < 4772 < 4842 < 5276 < 6989 /s
 steady 11 tickets.pace,"36 by 263:19, one every 6:40; 40 done"
 steady 11 finds.pace,"24 by 263:19, one every 10:58"
 steady 11 loops.15,longest gap 11:16
@@ -116,7 +116,7 @@ steady 22 payback.unseen,"12 bought: tweezers.speed 3 at 40:32 (random), paper.p
 steady 22 tool.ahead,"brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.45x, fan with the Glazier 1.78x"
 steady 22 tool.ahead.play,"brush 3.20x, scraper 1.76x, vac 1.31x, Glazier 1.22x, fan with the Glazier 1.65x"
 steady 22 tool.ahead.shift,"brush 3.75x, scraper 1.54x, vac 1.62x, Glazier 1.39x, fan with the Glazier 1.00x"
-steady 22 removal.rising,5 < 21 < 46 < 68 < 109 < 186 < 275 < 421 < 511 < 545 < 649 < 914 < 1210 < 1615 < 1946 < 2097 < 2519 < 2942 < 3182 < 3556 < **3516** < 4708 < **4207** < 5461 < 6747 /s
+steady 22 removal.rising.seed,5 < 21 < 46 < 68 < 109 < 186 < 275 < 421 < 511 < 545 < 649 < 914 < 1210 < 1615 < 1946 < 2097 < 2519 < 2942 < 3182 < 3556 < **3516** < 4708 < **4207** < 5461 < 6747 /s
 steady 22 tickets.pace,"36 by 258:50, one every 6:35; 40 done"
 steady 22 finds.pace,"25 by 258:50, one every 10:21"
 steady 22 loops.15,longest gap 9:14
@@ -157,7 +157,7 @@ steady 33 payback.unseen,"11 bought: tweezers.speed 3 at 41:00 (random), paper.p
 steady 33 tool.ahead,"brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.78x"
 steady 33 tool.ahead.play,"brush 3.72x, scraper 2.27x, vac 1.57x, Glazier 1.53x, fan with the Glazier 1.84x"
 steady 33 tool.ahead.shift,"brush 4.12x, scraper 1.91x, vac 1.70x, Glazier 1.51x, fan with the Glazier 1.48x"
-steady 33 removal.rising,5 < 25 < 50 < 72 < 127 < 212 < 281 < 459 < **457** < 589 < 742 < 1074 < 1412 < 1558 < 1645 < 1858 < 2661 < 2944 < 3025 < 3663 < **3491** < 3703 < 4703 < 5656 < 6165 /s
+steady 33 removal.rising.seed,5 < 25 < 50 < 72 < 127 < 212 < 281 < 459 < **457** < 589 < 742 < 1074 < 1412 < 1558 < 1645 < 1858 < 2661 < 2944 < 3025 < 3663 < **3491** < 3703 < 4703 < 5656 < 6165 /s
 steady 33 tickets.pace,"36 by 260:09, one every 6:35; 40 done"
 steady 33 finds.pace,"22 by 260:09, one every 11:50"
 steady 33 loops.15,longest gap 12:03
@@ -198,13 +198,14 @@ steady 44 payback.unseen,"9 bought: tweezers.speed 4 at 82:29 (random), paper.pr
 steady 44 tool.ahead,"brush 2.87x, scraper 1.41x, vac 1.49x, Glazier 1.41x, fan with the Glazier 1.76x"
 steady 44 tool.ahead.play,"brush 3.58x, scraper 1.76x, vac 1.82x, Glazier 1.51x, fan with the Glazier 2.02x"
 steady 44 tool.ahead.shift,"brush 3.88x, scraper 1.30x, vac 2.26x, Glazier 1.37x, fan with the Glazier 1.40x"
-steady 44 removal.rising,5 < 22 < 47 < 69 < 121 < 204 < 280 < 363 < 470 < **467** < 648 < 823 < 1212 < 1485 < 1671 < 2003 < 2366 < 2737 < 2946 < 3409 < 3482 < 4290 < 4727 < 5164 < 5778 < 6857 /s
+steady 44 removal.rising.seed,5 < 22 < 47 < 69 < 121 < 204 < 280 < 363 < 470 < **467** < 648 < 823 < 1212 < 1485 < 1671 < 2003 < 2366 < 2737 < 2946 < 3409 < 3482 < 4290 < 4727 < 5164 < 5778 < 6857 /s
 steady 44 tickets.pace,"36 by 262:40, one every 6:41; 40 done"
 steady 44 finds.pace,"25 by 262:40, one every 10:30"
 steady 44 loops.15,longest gap 8:19
 steady 44 loops.45,longest gap 12:40
 steady 44 stars.share,164 by 262:40 (72%); 16 perks taken
 steady pooled payback.rise,0-30: 6:48 (121); 30-60: 13:39 (117); 60-90: 20:56 (52); 90-120: 19:30 (70); 120-150: 31:34 (60); 150-180: 36:54 (51); 180-210: 34:54 (56); 210-240: 38:53 (62)
+steady pooled removal.rising,5 < 22 < 50 < 71 < 119 < 198 < 277 < 405 < 476 < 540 < 685 < 891 < 1234 < 1529 < 1752 < 2017 < 2496 < 2837 < 3097 < 3324 < 3465 < 4020 < 4613 < 5271 < 5922 /s
 expert house share.0:30,0.305%
 expert house share.1:00,2.233%
 expert 11 share.0:30,0.284%

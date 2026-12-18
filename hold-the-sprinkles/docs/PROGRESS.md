@@ -140,10 +140,26 @@ and at each milestone exit.
 - The user's answer (read 2026-12-18 at about 11:28 UTC): "Start LG-6", which approves all three
   recommendations; no change asked for in the demo, no usage figure given (by the session's own count
   about 21%, $344 in its cost units). Recorded as D228 (removal.rising read on the five seeds pooled).
-- Running since about 11:40 UTC: LG-6 (tier 5; brief in the session's scratchpad, `briefs/lg-6.md`) in its
-  own worktree on `job/lg-6`, from main after D228: the pooled removal-rate reading, then novelty.max and
-  payback.outliers closed by changes to the game, `OPEN_UNTIL_M5_EXIT` emptied. Its decisions take D229
-  on. Then M5-13, the M5 exit.
+- LG-6 (tier 5) ran from about 11:40 to 16:50 UTC and came back partial. Merged: D228 as built (D229):
+  the matrix gates removal.rising on the five seeds pooled, and it is met (25 windows to 4:17:32, the
+  smallest rise +4.2%); each seed's own windows are shown and not gated; `OPEN_UNTIL_M5_EXIT` now holds
+  novelty.max and payback.outliers; the matrix's gated misses 13 -> 8. Not met, with the game left
+  unchanged from 274561b1 after about 120 measured variants: novelty.max (D230: 9 of 15 runs over 15
+  minutes, the worst 20:38; the plan is thin from 2:06 to 2:46, the reference's coin decides the rest,
+  and the bell's corridor is about 7 minutes wide) and payback.outliers (D231: the hand levels bought
+  near 0:50 while the 200-by-hand order is up, and `crew.botSpeed` 4; 47 over 15 runs). Also D232:
+  payback.start at draws 1 and 2 measured, not changed; the policies' Coin gives nearly the same first
+  flips on the small seeds (a tools change to measure as its own job). The tile-order swap LG-6 tried is
+  kept as `docs/held/lg-6-tile-orders.patch`. `npm run check` on the merged main: PASS (11/11 steps,
+  225 s; rules 509, content 52, tools 77, the @check browser tests 8). Ledger: PACE-029 done; PACE-037,
+  PACE-056, PACE-057, VER-027 and MS-018 doing, with the new figures. The game did not change, so the
+  demo page stays as it was. Usage by the session's own count about 28% ($428 in its cost units at
+  16:50 UTC).
+- Asked the user (2026-12-18, about 17:00 UTC) how to settle novelty.max and payback.outliers, with a
+  recommendation: keep both as the brief words them, recorded as misses with LG-6's evidence (the
+  brief: "record the problem and the evidence and choose the smallest change of plan that keeps the
+  fixed points"), go on to M5-13 (the M5 exit) and M6, and close them before M7's final review; or
+  another tier 5 job now. Waiting for the answer.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

@@ -3910,3 +3910,112 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *The rest of the answer.* novelty.max and payback.outliers stay as the brief words them, read run by
     run, with their limits unchanged; LG-6 closes them by changing the game, not the reading. LG-6 also
     builds this reading, with tests that pin it as D216's are pinned.
+- **D229. D228 as built: the matrix gates the removal rate's rise on the five seeds pooled; each seed's own
+  windows are shown and gated nowhere (LG-6).**
+  - *Reading.* `removalWindows(runs)` in `tools/balance/bands.ts`: ten-minute windows of the shift clock that
+    end before the earliest Last Call of the runs (a run with no Last Call counts to its end); in each, the
+    runs' removal added together and shown as one run's average; no window below the one before it.
+  - *Bands.* `removal.rising` (`removalRisingBand`, the pooled reading) is gated by the matrix, which prints
+    `MISSED  pooled:` on a fall. `removal.rising.seed` is one run's own windows to its own Last Call, shown in
+    each seed's column and never gated; `--quick` prints the house seed's as a note beside
+    `payback.rise.seed`. `removal.rising` left `OPEN_UNTIL_M5_EXIT`, which now holds novelty.max and
+    payback.outliers.
+  - *Report.* `docs/BALANCE.md` has "Removal rate by ten-minute window, every seed and the seeds pooled";
+    `summary.csv` has `steady pooled removal.rising`.
+  - *Pinned* in `tests/tools/yardstick.test.ts`, "the removal rate's rise, limit by limit (D228)", six tests:
+    one run read alone; pooled windows end before the earliest Last Call, a run with none counting to its
+    end; removal added across runs, not a median or a vote of the seeds; one seed's fall is no miss while
+    the pool rises, and a pooled fall is one; the per-seed reading is never gated; the report table.
+  - *Measured* (LG-6's final matrix, 55 runs; the game unchanged from 274561b1): pooled, 25 windows to
+    4:17:32 (seed 22's Last Call), each above the one before; the smallest rise +4.2% (3:20 to 3:30, 3,324
+    to 3,465 a second). Each seed's own windows fall 8 times (house 2, 11 1, 22 2, 33 2, 44 1). The matrix's
+    gated misses went from 13 to 8, all in novelty.max and payback.outliers (D230, D231).
+  - *Chance remains.* At the reference's draw 1 the pool also rises in every window; at draw 2 it falls
+    once (3:20 to 3:30, 3,471 to 3,312, -4.6%). A later change that re-rolls the reference's coin can make
+    this band miss at about one draw in three.
+  - *Rejected.* A median or a vote of the seeds' rates: D228 asks for the runs' removal together.
+- **D230. novelty.max is not met after LG-6: the plan is thin from 2:06 to 2:46, and the reference's coin
+  decides the rest. The game is unchanged; the case is put to the user (LG-6).**
+  - *State.* Matrix: the longest gap house 20:18, 11 14:44, 22 20:38, 33 15:15, 44 15:18. Over 15 runs (five
+    seeds, draws 0 to 2) 9 are over 15 minutes, the worst 20:38.
+  - *Where.* The plan (`src/content/beats.ts`, 45 beats, planned gaps median 5:00, longest 14:00) has only
+    the Glazier 2:06, the planner 2:20, the 10% at 2:20:18, zone 8 at 2:32 and zone 9 at 2:46 in that
+    stretch. In the runs the tenths come 5 to 7 minutes ahead of the plan and zone 8's certificate 5 to 7
+    behind it, so planner to zone 8 is the longest gap on 6 of 15 runs; next come posts to zone 7 or zone 6
+    to posts (1:38 to 1:52) on 3, and zone 8 to 20% on 3.
+  - *Tried* (about 120 variants of 15 runs each, the catalog, zone, ticket and beat tables overlaid in
+    memory; scratch only):
+    - re-timing by price (the Glazier, the planner, certificates 6 to 10, the posts, the zipline): moving
+      one beat moves the gap;
+    - the fork's direction needle and distance readout (single-level items of the pager's kind; the
+      brief's fork goes "from vague warmth to a direction and a distance") counted as beats and priced to
+      land at about 2:31 and 2:44, with the late catalog repriced around them: 3 to 10 of 15 runs over; in
+      the best two no gap after 2:00 is over 15, and the misses left are posts to zipline (1:28 to 1:36);
+    - every variant that closed more broke another band: the share at 4:00 (to 82-84%), bells under 4:15,
+      catalog.last, finds.pace (to 13:31) or the pooled payback ceiling (45:08).
+  - *Chance.* Once the stretch is filled, the median longest gap is 13 to 14 minutes with a spread (sd) of
+    about 2 within one seed: about one run in four or five goes over 15, and the five matrix seeds all meet
+    the band about one time in three or four. Bought beats spread 1 to 6 minutes (sd) about the 10%; the
+    tenths spread only 0.5 to 1.7.
+  - *The pace corridor.* With every other margin kept, the bell must land between about 4:17 (the share at
+    4:00 at most 80% on the fast draws) and about 4:24 (seed 33's finds, at most one every 12:00): 7 minutes.
+    One seed's bell already spreads 7:47 over three draws (house 4:17:22 to 4:25:09), and main itself misses
+    share.4:00 once (house draw 1, 80.1%) and finds.pace twice (33 draw 1 12:07, 22 draw 2 12:04) at draws
+    the matrix does not gate.
+  - *Options for the user* (only the user loosens a band): judge the band over the coin, as D216 and D228
+    judge theirs over the seeds (main would still miss: the median of three draws is over 15 on house, 11
+    and 22); count the fork's needle and readout as systems and place them in the thin stretch (does not
+    reach the misses before 2:00); count the 15%, 25% and 35% marks as major milestones (reverses D199);
+    widen the pace corridor first (finds.pace binds at 4:24).
+  - *Kept.* `novelty.max` stays in `OPEN_UNTIL_M5_EXIT` and in `GATED_TO_TWO_HOURS` (`npm run check`: 14:31
+    on the first two hours).
+  - *Rejected.* A variant chosen because it happens to meet all five seeds at draw 0 (D199); changing how
+    the reference shops, or its random fifth, only to land the band; smaller order tips (the brief fixes a
+    tip at 30 to 60 s of income).
+- **D231. payback.outliers is not met after LG-6: two systematic outliers and a chance tail, with no room in
+  the pace to reprice them. The game is unchanged; the case is put to the user (LG-6).**
+  - *State.* Matrix: house 3 of 126, 11 4 of 127, 22 0 of 124, 33 3 of 125, 44 5 of 127; 47 over 15 runs,
+    with crew.botSpeed 4 among them on 13 runs, paper.premium 1 on 9 and tweezers.speed 3 on 6.
+  - *Systematic: the hand levels at 0:48 to 0:51.* The 200-by-hand order (`hand200`, dealt at 157,000
+    removed) is on the rail at about 0:49 on every seed. While the reference plucks for it, the hand levels
+    at $200 and $250 are what it can afford (it holds $100 to $250 then), so it buys them as its best; they
+    read 52 minutes to 5 hours against half-hour medians of 13 to 16 minutes.
+  - *Systematic: crew.botSpeed 4* ($6M, 1.20 to 1.35, +12.5%) at 3:06 to 3:16 pays back in 1.8 to 2.8 hours
+    against medians of 31 to 40 minutes.
+  - *Chance.* Fourteen other levels miss on one to three runs each, bought on the coin into a half hour
+    whose median happens to be low.
+  - *Tried.*
+    - Tile orders (10 and 30 tiles, the brief's own kind of order) in place of the two mid-game hand
+      orders, at the same print points, tables and tips, with STATE_SCHEMA 10 and a migration that sends
+      such an order on the rail back to the top of the deck: the hand outliers vanish on all 15 runs, 20
+      outliers remain (botSpeed 4 on 13), the share at 4:00 reaches 80.4%, and novelty gets worse (14 of 15
+      over, the re-rolled coin moving zone 8). With larger or cheaper late crew levels on top: 16 outliers,
+      the share at 4:00 up to 85.0%, bells from 4:12:46. The patch is kept as
+      `docs/held/lg-6-tile-orders.patch` (it applies to 841e6da3; not merged).
+    - One broad re-tune (hand levels 3 to 6 dearer and later, late crew levels larger or cheaper, cheaper
+      Glazier and certificates 6 to 8, zone 10's dearer, smaller tips): 2 to 11 outliers, but the share at
+      4:00 83-84% and bells from 4:12:40; slowing the zones to win the pace back broke finds.pace and
+      catalog.last.
+  - *Why not closed.* Any repricing large enough to clear the systematic outliers makes purchases worth
+    more, and the late game answers inside the 7-minute corridor (D230).
+  - *Options for the user:* the tile-order swap as a first step, then the late crew re-timed; fewer, larger
+    late crew steps (a level-count decision); a reading over the draws (main would still miss on the two
+    systematic outliers).
+  - *Kept.* `payback.outliers` stays in `OPEN_UNTIL_M5_EXIT`.
+  - *Rejected.* Making the reference skip slow-payback levels: a policy tuned to the band.
+- **D232. payback.start at the reference's other draws: measured, not changed; the five seeds' openings are
+  nearly one run (LG-6).**
+  - *State.* Met at draw 0 on all five seeds (95.6 to 104.3 s); it reads 2:36 on 9 of 10 runs at draws 1
+    and 2.
+  - *Why.* The band is the median of the three judged levels (tweezers speed 1 and 2, the brush), so it is
+    speed 2's payback. Bought at 0:45, the first shop that can afford it, the two-minute income estimate
+    still holds the slow first half minute and reads 156 s; at draw 0 the random fifth spends that shop
+    elsewhere, so speed 2 comes at 0:58 to 1:30 and reads 85 to 104 s.
+  - *Nearly one run.* The policies' `Coin` (`tools/balance/policies.ts`) is an xorshift seeded with
+    (seed x 31 + 6) XOR a constant, draw n adding 7,919 n. On the small seeds its first flips are nearly
+    equal (draw 0: 0.89, 0.92, 0.94, 0.96 on 11, 22, 33 and 44; draw 1: 0.60, 0.63, 0.57, 0.54), so the
+    first two judged levels come at the same seconds with the same paybacks on most seeds of a draw.
+  - *Not changed.* A cheaper or larger speed 2 re-rolls every later flip. Seeding the Coin through a mixing
+    step (splitmix32, say) would make the seeds independent from the first flip, but it re-rolls every run
+    of the matrix: a tools change to be measured as its own job. The Glazier's route planner over
+    gust-cleared ground was not studied.
