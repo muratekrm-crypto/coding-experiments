@@ -1,0 +1,284 @@
+{
+  "id": "forum-istanbul",
+  "name": "Forum İstanbul",
+  "storeCountClaimed": 265,
+  "floors": [
+    {
+      "level": -1,
+      "name": "B1 Kat"
+    },
+    {
+      "level": 0,
+      "name": "Zemin Kat"
+    },
+    {
+      "level": 1,
+      "name": "1. Kat"
+    },
+    {
+      "level": 2,
+      "name": "2. Kat"
+    }
+  ],
+  "shapeNotes": "Opened 2009; 'city within a city' concept by Dutch architects TCONCEPT — a low-rise urban-block complex with varied facades (aluminium, natural stone, wood, copper) and Turkish architectural elements such as domes, courtyards and cumba bays. About 175,000 m2 GLA with roughly 265 stores spread over five levels, with a direct internal connection to the IKEA big-box; anchors include Cinemaximum (10 s",
+  "sources": [
+    "https://forumistanbul.com.tr/magazalar",
+    "https://www.forumistanbul.com.tr/hakkinda",
+    "https://tr.wikipedia.org/wiki/Forum_%C4%B0stanbul",
+    "https://www.bluediamond.com.tr/magazalar/Bayrampasa-Forum-istanbul-AVM",
+    "https://www.eleman.net/avm/forum-istanbul-avm/magazalar",
+    "https://www.avm.gen.tr/magaza/forum-istanbul-avm/",
+    "https://ipektatil.com/forum-istanbul-magazalar/",
+    "https://www.alisverisrehberi.com/avm/forum_istanbul-22-magazalari.html",
+    "https://2istanbul.com/shopping-general/forum-istanbul/",
+    "https://isthaberler.com/forum-istanbul-avm-rehberi-2026-magazalar-sinema-seferleri-akvaryum-ve-calisma-saatleri/",
+    "https://www.arkiv.com.tr/proje/forum-istanbul-alisveris-merkezi/4485",
+    "https://forumistanbul.com.tr/kat-plani"
+  ],
+  "confidence": "high",
+  "stores": [
+    {
+      "name": "Adidas",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Altınbaş",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Altınyıldız Classics",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Arçelik",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Arifoğlu",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Armine",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Atasay",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Avva",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Ayakkabı Dünyası",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Bambi",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Benetton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Bernardo",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Bershka",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Beymen",
+      "floor": null,
+      "category": "department"
+    },
+    {
+      "name": "Bosch",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Boyner",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Cinemaximum",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "D&R",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "Damat",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Decathlon",
+      "floor": null,
+      "category": "sports",
+      "anchor": true
+    },
+    {
+      "name": "DeFacto",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Flo",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Flormar",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Gratis",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "GS Store",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "H&M",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Hotiç",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "IKEA",
+      "floor": null,
+      "category": "home",
+      "anchor": true
+    },
+    {
+      "name": "Kartal Yuvası",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "LC Waikiki",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Legoland Discovery Centre",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Levi's",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "MAC",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Mango",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Marks & Spencer",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Mavi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "MediaMarkt",
+      "floor": null,
+      "category": "electronics",
+      "anchor": true
+    },
+    {
+      "name": "Mudo",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Rossmann",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "SEA LIFE İstanbul",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Sephora",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Teknosa",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Twist",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "U.S. Polo Assn.",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Watsons",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Zara",
+      "floor": null,
+      "category": "fashion"
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+{
+  "id": "hilltown",
+  "name": "Hilltown AVM (Hilltown Küçükyalı)",
+  "storeCountClaimed": 218,
+  "floors": [
+    {
+      "level": -1,
+      "name": "Otopark Katı"
+    },
+    {
+      "level": 0,
+      "name": "Zemin Kat"
+    },
+    {
+      "level": 1,
+      "name": "Kat 1"
+    },
+    {
+      "level": 2,
+      "name": "Sinema Katı"
+    }
+  ],
+  "shapeNotes": "Opened October 2017 on a hillside site in Küçükyalı (developer Rönesans, concept architecture by Elkus Manfredi Architects); neoclassical-styled and LEED Gold certified, Turkey's first green-building-certified mall, with about 62,700 m2 of leasable area, 218 stores, 40+ cafes/restaurants and parking for about 2,400 cars. Official floor-plan navigation names the levels Otopark Katı, Zemin Kat, Kat ",
+  "sources": [
+    "https://www.kariyer.net/avm-rehberi/hilltown+kucukyali+avm",
+    "https://www.eleman.net/avm/hilltown-kucukyali-avm/magazalar",
+    "https://hilltownkucukyali.com/tr/markalar",
+    "https://hilltownavm.com/tr/hilltown-kucukyali/stores",
+    "https://www.alisverisrehberi.com/avm/hilltown-221-magazalari.html",
+    "https://ronesans.com/en/projects/investment/kucukyali-hilltown-shopping-center-office",
+    "https://www.sinemalar.com/sinemasalonu/2135/kucukyali-paribu-cineverse-hilltown",
+    "https://www.avmgezgini.com/hilltown-avm-magazalari-280.html",
+    "https://hilltownavm.com/tr/hilltown-kucukyali/floorplan/hilltown-sahne",
+    "https://www.insaatderyasi.com/hilltown-avm-turkiyenin-ilk-yesil-bina-sertifikali-avmsi-7647h.htm",
+    "https://www.sneaksup.com/pages/hilltown-kucukyali-magaza",
+    "https://hilltownkucukyali.com/tr/marka/mavi"
+  ],
+  "confidence": "medium",
+  "stores": [
+    {
+      "name": "Adil Işık",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Arçelik",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Art of Bakery",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Barbour",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Bershka",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Beymen Club",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Birkenstock",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Boyner",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Brooks Brothers",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Carter's",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "D&R",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "H&M",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Happy Moon's",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Hilltown Sahne",
+      "floor": null,
+      "category": "entertainment"
+    },
+    {
+      "name": "Kahve Dünyası",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Kırıntı",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Kiğılı",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Kiko Milano",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Lacoste",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Lego Store",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "MacFit",
+      "floor": null,
+      "category": "sports",
+      "anchor": true
+    },
+    {
+      "name": "Macrocenter",
+      "floor": null,
+      "category": "market",
+      "anchor": true
+    },
+    {
+      "name": "Magnolia Shop",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Mango",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Massimo Dutti",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Mavi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "MediaMarkt",
+      "floor": null,
+      "category": "electronics",
+      "anchor": true
+    },
+    {
+      "name": "Paribu Cineverse",
+      "floor": 2,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Penti",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Ramsey",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Sephora",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Sneaks Up",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Starbucks",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Vakkorama",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "White Burger",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Yargıcı",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Zara",
+      "floor": null,
+      "category": "fashion"
+    }
+  ]
+}

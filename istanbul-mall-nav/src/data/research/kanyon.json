@@ -1,0 +1,221 @@
+{
+  "id": "kanyon",
+  "name": "Kanyon AVM",
+  "storeCountClaimed": 160,
+  "floors": null,
+  "shapeNotes": "Open-air 'canyon' mall (Jerde + Tabanlıoğlu, 2006): a central curved pedestrian walkway carves a dramatic multi-level gorge between undulating buildings, with four retail levels running the full length of the site (37,500 m2 rentable retail) beneath a 30-floor office tower and a residential block. Semi-open design uses heat panels for climate comfort instead of full enclosure; a level -2 and a Zem",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Kanyon_Shopping_Mall",
+    "https://www.jerde.com/projects/7511/kanyon",
+    "https://www.e-architect.com/istanbul/kanyon-levent",
+    "https://onedio.com/haber/160-magaza-ve-4-kattan-olusan-kanyon-alisveris-merkezinde-hangi-magazalar-var-1133608",
+    "https://www.kariyer.net/avm-rehberi/kanyon+avm",
+    "https://www.eleman.net/avm/kanyon-avm/magazalar",
+    "https://ipektatil.com/kanyon-avm/",
+    "https://www.avm.gen.tr/kanyon-alisveris-merkezi/harvey-nichols/",
+    "https://wwfmarket.com/tr/pages/magazalar-kanyon",
+    "https://www.remzi.com.tr/magazalarimiz/kanyon",
+    "https://www.paribucineverse.com/sinemalar/kanyon",
+    "https://www.starbucks.com/store-locator/store/5939/kanyon-zemin-kat-buyukdere-cad-levent-kanyon-alisveris-istanbul-34-"
+  ],
+  "confidence": "medium",
+  "stores": [
+    {
+      "name": "Açai Vibes",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Ametist İstanbul",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Atasay",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Aydın Saat",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Beyaz Fırın",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Beymen",
+      "floor": null,
+      "category": "department"
+    },
+    {
+      "name": "Big Chefs",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Caffè Nero",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Calvin Klein",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Carl's Jr",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Divan Pub",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Dyson",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Eat",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Fikret Adana Ocakbaşı",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "GAP",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Gina",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Günaydın Steakhouse",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Harvey Nichols",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Mango",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Massimo Dutti",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Midpoint",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "New Frank's",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Numnum",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Pandora",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Paribu Cineverse",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Remzi Kitabevi",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "Samsung",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Sosa",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Starbucks",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Sunglass Hut",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Swarovski",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Takika",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "The House Cafe",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "The Steeve by Ismet Saz",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Time Square",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Tommy Hilfiger",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Troy Apple Premium Reseller",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Vakko",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "WWF Market",
+      "floor": null,
+      "category": "books-toys"
+    }
+  ]
+}

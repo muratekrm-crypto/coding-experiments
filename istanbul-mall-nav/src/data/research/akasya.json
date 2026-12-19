@@ -1,0 +1,308 @@
+{
+  "id": "akasya",
+  "name": "Akasya AVM",
+  "storeCountClaimed": 237,
+  "floors": [
+    {
+      "level": -1,
+      "name": "-1. Kat"
+    },
+    {
+      "level": 0,
+      "name": "Zemin"
+    },
+    {
+      "level": 1,
+      "name": "1. Kat"
+    },
+    {
+      "level": 2,
+      "name": "2. Kat"
+    },
+    {
+      "level": 3,
+      "name": "3. Kat"
+    }
+  ],
+  "shapeNotes": "Multi-level mall in the Akasya Acıbadem mixed-use complex, designed by Development Design Group (architects of Akmerkez) with about 83,000 m2 of leasable area; sources describe daylight-lit corridors and large atriums. Retail spans roughly from -1 up to level 3, with the 15-screen cinema block on the 3rd floor; including basements/parking the structure has up to 10 levels.",
+  "sources": [
+    "https://onedio.com/haber/sinema-restoranlar-ve-230-da-fazla-markayi-bir-arada-bulunduran-akasya-avm-nerede-hangi-markalar-var-1133567",
+    "https://ipektatil.com/akasya-avm-magazalar/",
+    "https://www.eleman.net/avm/akasya-avm/magazalar",
+    "https://www.kariyer.net/avm-rehberi/akasya+avm",
+    "https://emlakkulisi.com/guncel/akasya-avmde-hangi-magazalar-var/629714",
+    "https://www.avm.gen.tr/akasya-avm/akasya-avm-sinema/",
+    "https://www.altinbas.com/magazalar/akasya-avm",
+    "https://www.guzelforum.com.tr/threads/akasya-avm-kac-katli.22753/",
+    "https://www.alisverisrehberi.com/avm/akasya_acibadem_avm-158-magazalari.html"
+  ],
+  "confidence": "high",
+  "stores": [
+    {
+      "name": "adidas",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Altınbaş",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Apple",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Arifoğlu",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Atelier Rebul",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Bee Goddess",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Beymen",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Boyner",
+      "floor": -1,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Brandroom",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "DeFacto",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Derimod",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Desa",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Flormar",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Golden Rose Studio",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Gratis",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Guess",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "H&M",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Hogan",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "KidZania",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Kiehl's",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Kiko Milano",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "L'Occitane",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Lacoste",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "LC Waikiki",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Levi's",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Lolabomb",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "M.A.C",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Macrocenter",
+      "floor": 0,
+      "category": "market",
+      "anchor": true
+    },
+    {
+      "name": "Mango",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Marks & Spencer",
+      "floor": null,
+      "category": "department"
+    },
+    {
+      "name": "Mavi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Max & Co.",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Mudo",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Nike",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Oysho",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Paribu Cineverse",
+      "floor": 3,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Penti",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Retro Lunapark",
+      "floor": null,
+      "category": "entertainment"
+    },
+    {
+      "name": "Samsung",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Sephora",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Sevil",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Starbucks",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Teknosa",
+      "floor": -1,
+      "category": "electronics",
+      "anchor": true
+    },
+    {
+      "name": "Tod's",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Tory Burch",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Vakko",
+      "floor": 1,
+      "category": "fashion"
+    },
+    {
+      "name": "Vakko Patisserie",
+      "floor": 1,
+      "category": "cafe"
+    },
+    {
+      "name": "Vakkorama",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Watsons",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Yves Rocher",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Zara",
+      "floor": 0,
+      "category": "fashion"
+    }
+  ]
+}

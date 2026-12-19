@@ -1,0 +1,152 @@
+{
+  "id": "historia",
+  "name": "Historia AVM",
+  "storeCountClaimed": 92,
+  "floors": null,
+  "shapeNotes": "8-story building on Vatan Caddesi in Fatih (opened 2008) with a glass 'cage' roof letting daylight into the interior, a fountain pool at the entrance level and open-air cafes; retail floors topped by an 8-screen Cinemaximum, bowling and a kids' entertainment center.",
+  "sources": [
+    "https://www.historia.com.tr/TR/magazalarimiz",
+    "https://ipektatil.com/historia-avm-magazalar/",
+    "https://www.kariyer.net/avm-rehberi/historia+avm",
+    "https://www.avmgezgini.com/historia-avm-magazalari-21.html",
+    "https://www.avm.gen.tr/magaza/historia-avm/",
+    "https://www.alisverisrehberi.com/avm/historia-133-magazalari.html",
+    "https://www.eleman.net/avm/historia-avm/magazalar",
+    "https://www.i24haber.com/840-historia-avm-hakkinda"
+  ],
+  "confidence": "medium",
+  "stores": [
+    {
+      "name": "Adidas",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Atasun Optik",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "Bershka",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Blue Diamond",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Cinemaximum",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Colin's",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "DeFacto",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "English Home",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Flo",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Gratis",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Guess",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "LC Waikiki",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Mango",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Mavi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Migros",
+      "floor": null,
+      "category": "market",
+      "anchor": true
+    },
+    {
+      "name": "Nike",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Pull&Bear",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Samsung",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Sephora",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Starbucks",
+      "floor": 1,
+      "category": "cafe"
+    },
+    {
+      "name": "Stradivarius",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Teknosa",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Watsons",
+      "floor": 0,
+      "category": "beauty"
+    },
+    {
+      "name": "Yves Rocher",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Zara",
+      "floor": null,
+      "category": "fashion"
+    }
+  ]
+}

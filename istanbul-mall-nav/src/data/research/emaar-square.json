@@ -1,0 +1,261 @@
+{
+  "id": "emaar-square",
+  "name": "Emaar Square Mall",
+  "storeCountClaimed": 491,
+  "floors": null,
+  "shapeNotes": "Opened 2017 within the Emaar Square mixed-use development; about 138,000 m2 of leasable area spread over 6 floors, making it one of Turkey's largest malls. Interior combines a classic multi-level mall with special zones: a Food Hall gourmet market, a Turkish Bazaar section, and open-air Terrace Restaurants with city and sea views; a 4-storey car park holds about 4,200 vehicles.",
+  "sources": [
+    "https://emlakkulisi.com/guncel/emaar-square-mall-avm-magaza-listesi/1605835",
+    "https://www.eleman.net/avm/emaar-avm/magazalar",
+    "https://www.emaarsquaremall.com/en/shop/",
+    "https://www.emaarsquaremall.com/en/dine-directory/",
+    "https://www.emaar.com/en/press-release-listing/istanbuls-new-centre-of-attraction-emaar-square-mall-opens-its-doors",
+    "https://www.paribucineverse.com/sinemalar/emaar-square-mall",
+    "https://www.alisverisrehberi.com/avm/emaar_square_avm-209-magazalari.html",
+    "https://www.avmgezgini.com/emaar-square-avm-magazalari-262.html",
+    "https://travellingtopics.com/emaar-mall-istanbul/",
+    "https://www.zenpirlanta.com/magazalar/istanbul-Emaar",
+    "https://www.malls.com/malls/emaar-square/"
+  ],
+  "confidence": "high",
+  "stores": [
+    {
+      "name": "Altınbaş",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Bershka",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Beymen",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Big Chefs",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Blue Diamond",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Burger King",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Cantinery",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Cartier",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Emaar Skyview",
+      "floor": null,
+      "category": "entertainment"
+    },
+    {
+      "name": "Food Hall",
+      "floor": null,
+      "category": "market"
+    },
+    {
+      "name": "Galeries Lafayette",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Gucci",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "H&M",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Harry Winston",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Hermès",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Huqqa",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "KNITSS",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "LC Waikiki",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Louis Vuitton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Mango",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Massimo Dutti",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Nike",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Nusr-Et",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Paps Italian",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Paribu Cineverse",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Penelope",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "PlayBowling",
+      "floor": null,
+      "category": "entertainment"
+    },
+    {
+      "name": "Prada",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Rossmann",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Sephora",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Simit Sarayı",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Starbucks",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "SushiCo",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Swarovski",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Swatch",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "The Galliard",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "The House Café",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "The Jump",
+      "floor": null,
+      "category": "entertainment"
+    },
+    {
+      "name": "U.S. Polo Assn.",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Vakko",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Vakko Bistrot",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Victoria's Secret",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "VR Room",
+      "floor": null,
+      "category": "entertainment"
+    },
+    {
+      "name": "Walter's Coffee Roastery",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Zara",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "ZEN Pırlanta",
+      "floor": null,
+      "category": "jewelry"
+    }
+  ]
+}

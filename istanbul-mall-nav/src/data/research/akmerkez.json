@@ -1,0 +1,414 @@
+{
+  "id": "akmerkez",
+  "name": "Akmerkez",
+  "storeCountClaimed": 150,
+  "floors": [
+    {
+      "level": -1,
+      "name": "-1. Kat"
+    },
+    {
+      "level": 0,
+      "name": "Zemin Kat"
+    },
+    {
+      "level": 1,
+      "name": "1. Kat"
+    },
+    {
+      "level": 2,
+      "name": "2. Kat"
+    }
+  ],
+  "shapeNotes": "Triangular-plan complex (opened 1993): three interconnected atriums laid out across a triangular site and linked by main circulation routes, with 8 levels in total - four retail floors over four parking floors - served by 35 escalators, 2 panoramic elevators and 28 lifts; two office blocks (14 and 17 floors) and a 23-story residence rise from the corners. Store listings name a Zemin Kat (ground, e",
+  "sources": [
+    "https://www.akmerkez.com.tr/hakkimizda",
+    "https://www.akmgyo.com/kurumsal/tarihce",
+    "https://www.akmerkez.com.tr/magazalar/midpoint",
+    "https://www.akmerkez.com.tr/magazalar/starbucks",
+    "https://www.akmerkez.com.tr/magazalar/akmerkez-eczanesi",
+    "https://www.akmerkez.com.tr/magazalar/sephora",
+    "https://www.akmerkez.com.tr/magazalar/l-occitane",
+    "https://www.akmerkez.com.tr/kat-planlari",
+    "https://cabistanbul.com/tr/post/akmerkez",
+    "https://www.kariyer.net/avm-rehberi/akmerkez+avm",
+    "https://www.eleman.net/avm/akmerkez-avm/magazalar",
+    "https://www.avm.gen.tr/magaza/akmerkez-avm/"
+  ],
+  "confidence": "medium",
+  "stores": [
+    {
+      "name": "Arçelik",
+      "floor": -1,
+      "floorVerified": true,
+      "category": "electronics"
+    },
+    {
+      "name": "Armani Jeans",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Atasay",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Atasun Optik",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "Beymen",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Beymen Club",
+      "floor": 1,
+      "floorVerified": true,
+      "category": "fashion"
+    },
+    {
+      "name": "Big Chefs",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Boyner",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Calzedonia",
+      "floor": 0,
+      "category": "fashion"
+    },
+    {
+      "name": "Carter's",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Cinema Pink",
+      "floor": 1,
+      "floorVerified": true,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Damat",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Decathlon",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "dekk akmerkez",
+      "floor": 2,
+      "floorVerified": true,
+      "category": "cafe"
+    },
+    {
+      "name": "Desa",
+      "floor": 0,
+      "floorVerified": true,
+      "category": "fashion"
+    },
+    {
+      "name": "Diesel",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Divarese",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Fenerium",
+      "floor": -1,
+      "floorVerified": true,
+      "category": "sports"
+    },
+    {
+      "name": "Fenix",
+      "floor": 0,
+      "floorVerified": true,
+      "category": "jewelry"
+    },
+    {
+      "name": "G Lingerie",
+      "floor": 0,
+      "floorVerified": true,
+      "category": "fashion"
+    },
+    {
+      "name": "GAP",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Günaydın",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Hugo Boss",
+      "floor": 0,
+      "floorVerified": true,
+      "category": "fashion"
+    },
+    {
+      "name": "İkon",
+      "floor": 0,
+      "floorVerified": true,
+      "category": "food"
+    },
+    {
+      "name": "İpekyol",
+      "floor": 0,
+      "floorVerified": true,
+      "category": "fashion"
+    },
+    {
+      "name": "Jeogem",
+      "floor": -1,
+      "floorVerified": true,
+      "category": "jewelry"
+    },
+    {
+      "name": "Kitchenette",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Köşebaşı",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "L'Occitane",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Lipa",
+      "floor": -1,
+      "floorVerified": true,
+      "category": "electronics"
+    },
+    {
+      "name": "MAC",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Mac Athletic Club",
+      "floor": 2,
+      "floorVerified": true,
+      "category": "services"
+    },
+    {
+      "name": "Macrocenter",
+      "floor": 1,
+      "floorVerified": true,
+      "category": "market",
+      "anchor": true
+    },
+    {
+      "name": "Mango",
+      "floor": 1,
+      "floorVerified": true,
+      "category": "fashion"
+    },
+    {
+      "name": "Marks & Spencer",
+      "floor": -1,
+      "floorVerified": true,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Midpoint",
+      "floor": 0,
+      "category": "food"
+    },
+    {
+      "name": "Mobil Teknoloji",
+      "floor": -1,
+      "floorVerified": true,
+      "category": "services"
+    },
+    {
+      "name": "Mudo City",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Nars",
+      "floor": 0,
+      "floorVerified": true,
+      "category": "beauty"
+    },
+    {
+      "name": "New Balance",
+      "floor": 0,
+      "floorVerified": true,
+      "category": "sports"
+    },
+    {
+      "name": "Nike",
+      "floor": 0,
+      "floorVerified": true,
+      "category": "sports"
+    },
+    {
+      "name": "Oysho",
+      "floor": 1,
+      "floorVerified": true,
+      "category": "fashion"
+    },
+    {
+      "name": "Philips",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Popeyes",
+      "floor": 2,
+      "floorVerified": true,
+      "category": "food"
+    },
+    {
+      "name": "Sait Koç",
+      "floor": 0,
+      "floorVerified": true,
+      "category": "jewelry"
+    },
+    {
+      "name": "Samsung",
+      "floor": -1,
+      "floorVerified": true,
+      "category": "electronics"
+    },
+    {
+      "name": "Selamlique",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Sephora",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Serafina",
+      "floor": 0,
+      "floorVerified": true,
+      "category": "food"
+    },
+    {
+      "name": "Siemens",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "So CHIC",
+      "floor": 1,
+      "floorVerified": true,
+      "category": "jewelry"
+    },
+    {
+      "name": "Sosa",
+      "floor": 2,
+      "floorVerified": true,
+      "category": "food"
+    },
+    {
+      "name": "SPX",
+      "floor": 1,
+      "floorVerified": true,
+      "category": "sports"
+    },
+    {
+      "name": "Starbucks",
+      "floor": 0,
+      "floorVerified": true,
+      "category": "cafe"
+    },
+    {
+      "name": "Tefal",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Tru.",
+      "floor": 1,
+      "floorVerified": true,
+      "category": "fashion"
+    },
+    {
+      "name": "Tumi",
+      "floor": 0,
+      "floorVerified": true,
+      "category": "fashion"
+    },
+    {
+      "name": "Turkcell",
+      "floor": -1,
+      "floorVerified": true,
+      "category": "services"
+    },
+    {
+      "name": "Vakko",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Vakko Patisserie",
+      "floor": 0,
+      "floorVerified": true,
+      "category": "cafe"
+    },
+    {
+      "name": "Vakkorama",
+      "floor": 0,
+      "floorVerified": true,
+      "category": "fashion"
+    },
+    {
+      "name": "Vetrina",
+      "floor": 1,
+      "floorVerified": true,
+      "category": "fashion"
+    },
+    {
+      "name": "Yargıcı",
+      "floor": 0,
+      "floorVerified": true,
+      "category": "fashion"
+    },
+    {
+      "name": "Yücel Kuyumculuk",
+      "floor": -1,
+      "floorVerified": true,
+      "category": "jewelry"
+    },
+    {
+      "name": "Zara",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "ZEN Pırlanta",
+      "floor": null,
+      "category": "jewelry"
+    }
+  ]
+}

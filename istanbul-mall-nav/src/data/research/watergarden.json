@@ -1,0 +1,318 @@
+{
+  "id": "watergarden",
+  "name": "Watergarden İstanbul",
+  "storeCountClaimed": 200,
+  "floors": null,
+  "shapeNotes": "Open-air 'life and gusto' center (opened 2016, ~165,000 m2 complex) organized around a central 5,000 m2 show pool with hourly water-fire-light-music shows; interior design by Dutch firm T Concept balances open, semi-open and enclosed retail blocks rather than a classic corridor mall, and includes a 10-screen cinema, a theatre/event hall for ~4,000 people and a 'Nostalji Sokağı' street of tradition",
+  "sources": [
+    "https://ipektatil.com/watergarden-avm/",
+    "https://yolcu360.com/lokasyonlar/turkiye/istanbul/watergarden-avm",
+    "https://www.kariyer.net/avm-rehberi/watergarden+avm",
+    "https://www.avmgezgini.com/watergarden-istanbul-magazalari-319.html",
+    "https://watergarden.com.tr/magazalar",
+    "https://www.arkiv.com.tr/proje/watergarden-istanbul-ic-mekan-tasarimi/7581",
+    "https://www.paribucineverse.com/sinemalar/watergarden",
+    "https://www.sinemalar.com/sinemasalonu/2101/atasehir-watergarden-cinehall",
+    "https://www.gratis.com/magazalarimiz/istanbul/atasehir/ist-watergarden-avm"
+  ],
+  "confidence": "high",
+  "stores": [
+    {
+      "name": "Accessories A&A",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Alaçatı Muhallebicisi",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Bahçeşehir Pide",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Bargello Perfume",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Beylerbeyi Profiterol",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Biber",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Big Chefs",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Burger King",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Carl's Jr.",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Cinemaximum",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Cold Stone",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Colin's",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Cookshop",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Çardak Köfte",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "D&R",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "DeFacto",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Douwe Egberts",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Döviz",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "English Home",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Espressolab",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Etabal Honeyci",
+      "floor": null,
+      "category": "market"
+    },
+    {
+      "name": "Etiler Marmaris Concept",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "ETS Tur",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "Evce",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Eyüp Sabri Tuncer",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Ferruh Filiz",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Flo Kids",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Flormar",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Gaggenau",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Galeri Optik",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "Garden Tobacco",
+      "floor": null,
+      "category": "market"
+    },
+    {
+      "name": "Gloria Jean's",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Gönül Kahvesi",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Gratis",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Günaydın Steakhouse",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Kahve Dünyası",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Karaca",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Kaşıbeyaz",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Konoha",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "LC Waikiki",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Macrocenter",
+      "floor": null,
+      "category": "market"
+    },
+    {
+      "name": "Mango",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Mavi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Midpoint",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Miele",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Migros",
+      "floor": null,
+      "category": "market",
+      "anchor": true
+    },
+    {
+      "name": "MR. DIY",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Samsung",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Sport In Street",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "SPX Mega",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Starbucks",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Superstep",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Taç",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Teknosa",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Together Food Hall",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "U.S. Polo Assn.",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Watsons",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Yves Rocher",
+      "floor": null,
+      "category": "beauty"
+    }
+  ]
+}

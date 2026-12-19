@@ -1,0 +1,270 @@
+{
+  "id": "brandium",
+  "name": "Brandium AVYM",
+  "storeCountClaimed": 200,
+  "floors": null,
+  "shapeNotes": "Part of a 320,000 m2 mixed-use complex on 70,000 m2 of land in Ataşehir Küçükbakkalköy, with five residence blocks of 27-36 storeys, hotel and conference blocks around the shopping center. The AVYM itself covers about 120,000 m2 and combines a DIY store (Koçtaş, 5,567 m2), a two-level Boyner department store (4,000 m2), Teknosa Exxtra (1,912 m2), Macro Center hypermarket (1,637 m2), bowling, child",
+  "sources": [
+    "https://www.kariyer.net/avm-rehberi/brandium+avm",
+    "https://www.avmgezgini.com/brandium-atasehir-avm-magazalari-160.html",
+    "https://www.emlakkonulari.com/brandium-avm-magazalari/",
+    "https://www.alisverisrehberi.com/avm/brandium-57-magazalari.html",
+    "https://www.avm.gen.tr/brandium-sinema/",
+    "https://www.tikla.com.tr/cinemaximum-brandium-avm.html",
+    "https://menuburada.com/araclar/avm-listesi-ve-restoranlari/brandium-avm-atasehir-istanbul",
+    "https://www.emlakjet.com/projeler/proje/brandium-atasehir",
+    "https://www.haberturk.com/ekonomi/alisveris/haber/787170-atasehirde-1150-residence-daire",
+    "https://www.gratis.com/magazalarimiz/istanbul/atasehir/ist-brandium-avm",
+    "https://www.defacto.com.tr/magazalar/brandium-382",
+    "https://www.atasunoptik.com.tr/kurumsal/brandium-avm"
+  ],
+  "confidence": "high",
+  "stores": [
+    {
+      "name": "Adidas",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Aeropostale",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Alaçatı Muhallebicisi",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Arby's",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Atalar",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Atasun Optik",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "Baydöner Express",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Beeves Burger",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Bereket Döner",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Bisse",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Boyner",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Burger King",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Bursa Kebap Evi",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Cafe Pele",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Cezve Kahve Durağı",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "D&R",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "Dagi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Damat",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Decathlon",
+      "floor": null,
+      "category": "sports",
+      "anchor": true
+    },
+    {
+      "name": "DeFacto",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Gratis",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Güllüoğlu",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "İpekyol",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Jeans Lab",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "KFC",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Kiğılı",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Koçtaş",
+      "floor": null,
+      "category": "home",
+      "anchor": true
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "LC Waikiki",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Macro Center",
+      "floor": null,
+      "category": "market",
+      "anchor": true
+    },
+    {
+      "name": "Mango",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Marks & Spencer",
+      "floor": null,
+      "category": "department"
+    },
+    {
+      "name": "Mavi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Nike",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Paribu Cineverse",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Paşabahçe",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Perspective",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Polo Garage",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Popeyes",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Sarar",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Silk & Cashmere",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Starbucks",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Teknosa Exxtra",
+      "floor": null,
+      "category": "electronics",
+      "anchor": true
+    },
+    {
+      "name": "The North Face",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Twist",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "U.S. Polo Assn.",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Vakko",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "W Collection",
+      "floor": null,
+      "category": "fashion"
+    }
+  ]
+}

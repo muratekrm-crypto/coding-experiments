@@ -1,0 +1,257 @@
+{
+  "id": "metrocity",
+  "name": "Metrocity AVM",
+  "storeCountClaimed": 175,
+  "floors": null,
+  "shapeNotes": "Mixed-use complex in Levent (opened 2003): a 5-level shopping mall at the base of three towers of 27, 31 and 35 floors. The mall spreads 175 stores, restaurants and cafes over five retail levels and has a rare direct metro connection to the 1. Levent station at its third basement level (MMM Migros sits on the -3 floor); food court plus cinema, bowling and kids' play areas.",
+  "sources": [
+    "https://metrocity.com.tr/kurumsal/",
+    "https://metrocity.com.tr/magazalar",
+    "https://en.wikipedia.org/wiki/MetroCity_AVM",
+    "https://ipektatil.com/metrocity-avm-magazalar-ve-restoranlar/",
+    "https://www.avm.gen.tr/cafe-restorant/metrocity-avm/",
+    "https://www.timeout.com/istanbul/tr/alisveris-stil/metro-city",
+    "https://www.eleman.net/avm/metrocity-avm/magazalar",
+    "https://www.alisverisrehberi.com/avm/metrocity_alisveris_merkezi.132.html",
+    "https://www.tikla.com.tr/migros-metro-city-avm.html",
+    "https://www.heradres.com/firma/Migros-Metrocity-AVM-MMM-_148111"
+  ],
+  "confidence": "high",
+  "stores": [
+    {
+      "name": "Anadolum Ev Yemekleri",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Beymen Club",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Bilakis",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Boyner",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Burger House",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Burger King",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Chocnette",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Çook Şeker",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "D&R",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "Decathlon",
+      "floor": null,
+      "category": "sports",
+      "anchor": true
+    },
+    {
+      "name": "ebebek",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "Ender Etli Ekmek",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Essporto",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Flo",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "HD İskender",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "İpekyol",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "İsot Lahmacun",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Joker",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Krispy Kreme",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Küçük Ev",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Lacoste",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "LC Waikiki",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Lunchbox",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Malatya Pazarı",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Marks & Spencer",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "McDonald's",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "MMM Migros",
+      "floor": -3,
+      "floorVerified": true,
+      "category": "market",
+      "anchor": true
+    },
+    {
+      "name": "Network",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Nine West",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Park Bravo",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Pidem",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Pilove",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Ramiz Köfte",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Robert's Coffee",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Sarar",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Sevil Parfümeri",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Starbucks Coffee",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Sultanahmet Köftecisi",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Swatch",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Tarchy",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Tavuk Dünyası",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Tchibo",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Teknosa",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Vabi",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Zara",
+      "floor": null,
+      "category": "fashion"
+    }
+  ]
+}

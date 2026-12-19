@@ -1,0 +1,474 @@
+{
+  "id": "venezia-mega-outlet",
+  "name": "Venezia Mega Outlet",
+  "storeCountClaimed": 150,
+  "floors": null,
+  "shapeNotes": "Venice-themed outlet center at the base of the Viaport Venezia towers in Gaziosmanpasa: a replica San Marco square and about 1 km of artificial canals with gondola rides link the open-air retail streets, alongside an enclosed mall section, a 16,000 m2 'Carsi Pazar' bazaar zone (cited at close to 500 small units), a Cinens multiplex and the Galaxia Game Park. Source store counts vary between 106 an",
+  "sources": [
+    "https://www.alisverisrehberi.com/avm/venezia_mega_outlet-187-magazalari.html",
+    "http://www.alisverisrehberi.com/avm/venezia_mega_outlet.187.html",
+    "https://ipektatil.com/venezia-mega-outlet-magazalar/",
+    "https://veneziamegaoutlet.com/",
+    "https://cabistanbul.com/tr/post/venezia-mega-outlet",
+    "https://www.aa.com.tr/tr/ekonomi/venezia-mega-outlet-dunyada-ilk-3te-/688139",
+    "https://www.istanbul.net.tr/gaziosmanpasa-venezia-cinens-sinema-salonu-656/",
+    "https://www.avmgezgini.com/viaport-venezia-mega-outlet-avm-magazalari-247.html",
+    "https://geziplatformu.com/venezia-mega-outlet-avm-magazalari"
+  ],
+  "confidence": "high",
+  "stores": [
+    {
+      "name": "Adidas",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "ADL",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Aker",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Altınyıldız",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Arma Life",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Atasun Optik",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "B&G Store",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Bambi",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Bay Döner",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Bernardo",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Beymen",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Burger King",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Caribou Coffee",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "CarrefourSA",
+      "floor": null,
+      "category": "market",
+      "anchor": true
+    },
+    {
+      "name": "Cinens",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Colin's",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Cosmo Home",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Crispino",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Çift Geyik Karaca",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "DeFacto",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Deniz Kabuğu",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Derimod",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Dockers",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Dryman Kuru Temizleme",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "DS Damat",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "English Home",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Fırın İstanbul",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "FLO",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Flormar",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Galaxia Game Park",
+      "floor": null,
+      "category": "entertainment"
+    },
+    {
+      "name": "Golden Rose",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Gönül Kahvesi",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Gratis",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Greyder",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Hammer Jack",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Hotiç",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Hummel",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Idasil",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "In Street",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "İpekyol",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Joker",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "Journey",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Kahve Sarayı",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Karaca",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Kasap Döner",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Kelebek Mobilya",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Kemal Tanca",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Kılıfcım",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Kiğılı",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "KRC Porselen",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "La Gazzetta",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "LC Waikiki",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Levi's",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Loft",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Loya",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Mado",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Mamma Mia",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Mango",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Mavi Jeans",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Network",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Nike",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Opmar Optik",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "Özdilek",
+      "floor": null,
+      "category": "home",
+      "anchor": true
+    },
+    {
+      "name": "Pamidor",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Penti",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Popeyes",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Puma",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Saat & Saat",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Samsung",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Sarar",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Simit Sarayı",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Soobe",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Superstep",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Süvari",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Tavuk Dünyası",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Teknosa",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Tekzen",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Tergan",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Tobacco Shop",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "Toyzz Shop",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "Tuğba & Venn",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Turkcell",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "U.S. Polo Assn.",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Vakko",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Vestel",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Vodafone",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "Watsons",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "White & Beige",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Yataş",
+      "floor": null,
+      "category": "home"
+    }
+  ]
+}

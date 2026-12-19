@@ -1,0 +1,116 @@
+{
+  "id": "citys-nisantasi",
+  "name": "City's Nişantaşı",
+  "storeCountClaimed": 150,
+  "floors": null,
+  "shapeNotes": "Boutique in-city mall on Teşvikiye Caddesi in the upscale Nişantaşı quarter, built on about 51,500 m2 with retail stacked on roughly five levels — a compact vertical mall rather than a sprawling one. The cinema (now operated by Cinewam; the former CityLife Cinema closed) sits on the uppermost level and food & beverage occupies the top two levels; sources variously cite ~90-150 units.",
+  "sources": [
+    "https://www.citysnisantasi.com/",
+    "https://www.eleman.net/avm/city-s-nisantasi-avm/magazalar",
+    "https://www.avm.gen.tr/magaza/citys-nisantasi-avm/",
+    "http://www.alisverisrehberi.com/avm/city_s_nisantasi_avm-93-magazalari.html",
+    "https://www.istanbul.net.tr/alis-veris/mekanlar/alisveris-merkezleri/-city-s-nisantasi-avm/253818/1004",
+    "https://www.zenpirlanta.com/magazalar/istanbul-Nisantasi-Citys-AVM",
+    "https://cinewam.com/subelerimiz/2069",
+    "https://www.yelp.com/biz/starbucks-istanbul-132",
+    "https://atriptoistanbul.com/where-to-go/shopping/citys-nisantasi/",
+    "https://www.justistanbultours.com/ru/blog/shopping-brendovykh-veshchey-v-9-luchshikh-torgovykh-tsentrakh-i-magazinakh-stambula",
+    "https://www.superstep.com.tr/stores/1166/",
+    "https://www.eleman.net/is-ilani/magaza-satis-danismani-city-s-avm-i4322400"
+  ],
+  "confidence": "medium",
+  "stores": [
+    {
+      "name": "Accessorize",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Agatha",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Aldo",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Calvin Klein",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Cinewam",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "D&R",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "Gizia",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Lacoste",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "MAC",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Marks & Spencer",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Mavi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Network",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Nezih Kitap Kırtasiye",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "Sephora",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Starbucks",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "SuperStep",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "ZEN Pırlanta",
+      "floor": null,
+      "category": "jewelry"
+    }
+  ]
+}

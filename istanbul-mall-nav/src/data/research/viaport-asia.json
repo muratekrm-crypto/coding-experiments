@@ -1,0 +1,290 @@
+{
+  "id": "viaport-asia",
+  "name": "Viaport Asia Outlet",
+  "storeCountClaimed": 188,
+  "floors": null,
+  "shapeNotes": "Open-air, street-concept outlet center in Pendik Kurtköy, described as Turkey's largest outlet-concept mall (365,000 m2 site per one source): wide squares and pedestrian shopping streets with lettered blocks instead of an enclosed corridor mall. A landmark hand-decorated dome 34 m in diameter and 10 m high (worked by 70 artists over 120 days) marks the center; parking for about 4,500 cars. Store f",
+  "sources": [
+    "https://www.avm.gen.tr/magaza/viaport-asia-outlet-avm/",
+    "https://www.alisverisrehberi.com/avm/viaport-74-magazalari.html",
+    "https://ipektatil.com/viaport-asya-avm-magazalari/",
+    "https://www.viaport.com.tr/tr/kurumsal",
+    "https://www.avmgezgini.com/viaport-avm-magazalari-66.html",
+    "https://www.kartal24.com/107050-viaport-avm-calisma-saatleri-magazalar-ve-diger-bilgiler",
+    "https://getoccupi.com/malls/viaport-asia",
+    "https://www.defacto.com.tr/magazalar/viaport-3-2181",
+    "https://www.avm.gen.tr/cafe-restorant/viaport-asia-outlet-avm/",
+    "https://www.istanbul.net.tr/yeme-icme/kafe/starbucks-coffee-viaport/9828/1"
+  ],
+  "confidence": "high",
+  "stores": [
+    {
+      "name": "Adidas",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Altınyıldız",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Arby's",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Arifoğlu & Hazerbaba",
+      "floor": null,
+      "category": "market"
+    },
+    {
+      "name": "Ariş Pırlanta",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Arma Life",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Asics",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Asra Pırlanta",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Avenna",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Ayakkabı Dünyası",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Ayyıldız",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Benetton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Beymen",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Bisse",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "BKE Cafe Restaurant",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Burger King",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Burger Yiyelim",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Cacharel",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Captain Burger",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Centone",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Ceyo",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Cinemaximum",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Colin's",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Dagi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Damat",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "DeFacto",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Divarese",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Dürümle",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Faruk Güllüoğlu",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Firuz Baklava",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Forever New",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Gloria Jean's",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Happy Moon's",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Hatemoğlu",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "HD İskender",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "KFC",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Kırkpınar Lokantası",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Köfteci Ramiz",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Lavazza",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "LC Waikiki",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Maydonoz Döner",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Migros",
+      "floor": null,
+      "category": "market",
+      "anchor": true
+    },
+    {
+      "name": "Moena Cafe",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Nike",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Perlina",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Pierre Cardin",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Quiksilver",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "S&D",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Simit Sarayı",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Starbucks",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Sütliye",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Twigy",
+      "floor": null,
+      "category": "shoes"
+    }
+  ]
+}

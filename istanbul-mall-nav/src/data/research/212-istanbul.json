@@ -1,0 +1,226 @@
+{
+  "id": "212-istanbul",
+  "name": "212 İstanbul Power Outlet",
+  "storeCountClaimed": 175,
+  "floors": [
+    {
+      "level": -3,
+      "name": "Kat -3"
+    },
+    {
+      "level": -2,
+      "name": "Kat -2"
+    },
+    {
+      "level": -1,
+      "name": "Kat -1"
+    },
+    {
+      "level": 0,
+      "name": "Zemin Kat"
+    },
+    {
+      "level": 1,
+      "name": "Kat 1"
+    },
+    {
+      "level": 2,
+      "name": "Kat 2"
+    }
+  ],
+  "shapeNotes": "Turkey's first 'power outlet' concept mall (opened 2009) in Mahmutbey, Bagcilar: about 175 outlet stores on 56,000 m2. The official floor plan spans six levels from Kat -3 up to Kat 2 (retail concentrated on Zemin-Kat 2, lower levels largely parking); some sources describe it as a 4-floor mall. Amenities cited include a Cinemarine cinema, an ice rink and a 3,000 m2 children's play area, anchored b",
+  "sources": [
+    "https://www.malls.com/malls/212_stanbul_power_outlet/",
+    "https://212outlet.com/en/katlar/",
+    "https://212outlet.com/en/corporate/about-us/",
+    "https://www.avm.gen.tr/212-istanbul-power-outlet-avm/212-avm-sinema/",
+    "https://www.alisverisrehberi.com/avm/212_istanbul_avm-23-magazalari.html",
+    "https://www.eleman.net/avm/212-avm/magazalar",
+    "https://www.avmgezgini.com/212-avm-magazalari-24.html",
+    "https://biletinial.com/tr-tr/mekan/212-avm-istanbul-cinemarine",
+    "https://www.gezintist.com/212-outlet-avm-nerede-nasil-gidilir-hangi-magazalar-var/"
+  ],
+  "confidence": "medium",
+  "stores": [
+    {
+      "name": "Adidas",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Berfini",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Brown Planet Coffee",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Cacharel",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Carrefour",
+      "floor": null,
+      "category": "market",
+      "anchor": true
+    },
+    {
+      "name": "Cinemarine",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Colin's",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Çift Geyik Karaca",
+      "floor": 0,
+      "category": "fashion"
+    },
+    {
+      "name": "Danielle Lopez",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "DeFacto",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Deichmann",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Derimod",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Edirne Kırkpınar Restaurant",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Fashion Republic",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "FLO",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Kappa",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Kartal Yuvası",
+      "floor": 1,
+      "category": "fashion"
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "LC Waikiki",
+      "floor": null,
+      "category": "fashion",
+      "anchor": true
+    },
+    {
+      "name": "Madam Home",
+      "floor": 2,
+      "category": "home"
+    },
+    {
+      "name": "Mado",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Mavi Jeans",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Media Markt",
+      "floor": null,
+      "category": "electronics",
+      "anchor": true
+    },
+    {
+      "name": "Mudo",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Nike",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Nine West",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Penti",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Pierre Cardin",
+      "floor": 0,
+      "category": "fashion"
+    },
+    {
+      "name": "Polaris",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Puma",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Reebok",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Starbucks",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Tommy Hilfiger",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "U.S. Polo Assn.",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Watsons",
+      "floor": null,
+      "category": "beauty"
+    }
+  ]
+}

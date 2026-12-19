@@ -1,0 +1,189 @@
+{
+  "id": "palladium",
+  "name": "Palladium AVM (Palladium Ataşehir)",
+  "storeCountClaimed": 190,
+  "floors": null,
+  "shapeNotes": "Opened September 2008 (architect Ergün Mimarlık, developer Tahincioğlu); a 5-storey mall with about 40,000 m2 of leasable area, best known for the giant glass dome/sphere over its atrium. Part of a mixed-use complex with the 32-storey Palladium Tower; the 3rd floor holds the food court area and the former cinema space, now the MAX cinema/theatre/stage venue; 5-level enclosed car park for 2,500 veh",
+  "sources": [
+    "https://www.eleman.net/avm/palladium-atasehir-avm/magazalar",
+    "https://www.palladiumatasehir.com.tr/magazalar/",
+    "https://ipektatil.com/palladium-avm-magazalar/",
+    "https://www.tahincioglu.com/palladium-atasehir/hakkinda.php",
+    "https://www.avm.gen.tr/atasehir-palladium-alisveris-merkezi/atasehir-palladium-avm-sinema/",
+    "https://www.alisverisrehberi.com/avm/palladium_atasehir_avm-112-magazalari.html",
+    "https://www.bluediamond.com.tr/magazalar/Atasehir-Palladium-AVM",
+    "https://www.zara.com/tr/tr/stores-locator/zara-i%CC%87stanbul-palladium-s3837",
+    "https://www.palladiumatasehir.com.tr/magaza/burger-king/",
+    "https://www.palladiumatasehir.com.tr/magaza/watsons/"
+  ],
+  "confidence": "medium",
+  "stores": [
+    {
+      "name": "Abdullah Kığılı",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "adidas",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Armani Jeans",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Atasay",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Benetton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Bershka",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "BigChefs",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Blue Diamond",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Boyner",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Burger King",
+      "floor": 3,
+      "category": "food"
+    },
+    {
+      "name": "Bursa Kebap Evi",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "C&A",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Clarks",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Crocs",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Derimod",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "ebebek",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "English Home",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "GAP",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Guess",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Happy Moon's",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Kahve Dünyası",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Mango",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Marks & Spencer",
+      "floor": null,
+      "category": "department"
+    },
+    {
+      "name": "Mavi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "MAX (Sinema/Tiyatro/Sahne)",
+      "floor": 3,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Midpoint",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Sephora",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Starbucks",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "U.S. Polo Assn.",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Vakko Boutique",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Watsons",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Zara",
+      "floor": null,
+      "category": "fashion"
+    }
+  ]
+}

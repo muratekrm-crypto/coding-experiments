@@ -1,0 +1,278 @@
+{
+  "id": "mall-of-istanbul",
+  "name": "Mall of İstanbul",
+  "storeCountClaimed": 350,
+  "floors": [
+    {
+      "level": 0,
+      "name": "Zemin Kat"
+    },
+    {
+      "level": 1,
+      "name": "1. Kat"
+    },
+    {
+      "level": 2,
+      "name": "2. Kat"
+    },
+    {
+      "level": 3,
+      "name": "3. Kat"
+    }
+  ],
+  "shapeNotes": "Part of a large mixed-use complex (mall + hotel + residence + office towers) with retail spread across four levels plus parking below; daylight-filled architecture with wide corridors and airy atriums. Anchored by the 16-screen / 3,050-seat Cinetech cinema, the MOİPark indoor theme park and the 700-seat MOİ Sahne performance hall.",
+  "sources": [
+    "https://www.mallofistanbul.com.tr/",
+    "https://en.wikipedia.org/wiki/Mall_of_Istanbul",
+    "https://www.torunlargyo.com.tr/mall-of-istanbul",
+    "https://www.bctdesigngroup.com/project/mall-of-istanbul/",
+    "https://www.avm.gen.tr/magaza/mall-of-istanbul-avm/",
+    "https://ipektatil.com/mall-of-istanbul-magazalar-ve-restoranlar/",
+    "https://www.alisverisrehberi.com/avm/mall_of_istanbul-157-magazalari.html",
+    "https://www.bluediamond.com.tr/magazalar/Basaksehir-Mall-of-istanbul-AVM",
+    "https://www.altinbas.com/magazalar/mall-of-istanbul-avm",
+    "https://www.mallofistanbul.com.tr/en/stores/massimo-dutti",
+    "https://doyuyo.com/en/branch/doyuyo-mall-of-istanbul-branch",
+    "https://www.istanbul.net.tr/basaksehir-cinetech-mall-of-istanbul-sinema-salonu-513/"
+  ],
+  "confidence": "high",
+  "stores": [
+    {
+      "name": "Adidas",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Aldo",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Altınbaş",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Arzu Kaprol",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Atalar",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Atasay",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Benetton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Bershka",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Blue Diamond",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Bosch",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Boyner",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Brandroom",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Cacharel",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Carnevale",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Cinetech",
+      "floor": 1,
+      "floorVerified": true,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Colin's",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "D&R",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "Decathlon",
+      "floor": null,
+      "category": "sports",
+      "anchor": true
+    },
+    {
+      "name": "DeFacto",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Derimod",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Dockers",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Doyuyo",
+      "floor": 3,
+      "floorVerified": true,
+      "category": "food"
+    },
+    {
+      "name": "Dufy",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Efor",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Elle",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "English Home",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Fabrika",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "H&M",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Home Store",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Jack & Jones",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Koçtaş",
+      "floor": null,
+      "category": "home",
+      "anchor": true
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "LC Waikiki",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Mango",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Massimo Dutti",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Mavi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "MOİPark",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Penti",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Pull & Bear",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Samsung",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Starbucks",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Stradivarius",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Tommy Hilfiger",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Toyzz Shop",
+      "floor": null,
+      "category": "books-toys"
+    },
+    {
+      "name": "Victoria's Secret",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Zara",
+      "floor": null,
+      "category": "fashion"
+    }
+  ]
+}

@@ -1,0 +1,269 @@
+{
+  "id": "optimum",
+  "name": "Optimum Outlet İstanbul",
+  "storeCountClaimed": 132,
+  "floors": [
+    {
+      "level": -2,
+      "name": "Kat -2"
+    },
+    {
+      "level": 2,
+      "name": "2. Kat"
+    },
+    {
+      "level": 3,
+      "name": "3. Kat"
+    }
+  ],
+  "shapeNotes": "City-center outlet mall (İstanbul Optimum Premium Outlet) beside the E-5 in Ataşehir Yenisahra, opened November 2008 and hosting about 9 million visitors a year. Sources highlight a 2,500-seat food court, outdoor terraces, children's play areas and a 541 m2 ice-skating rink described as the first and only one on the Anatolian side; exact floor levels were not stated in search results.",
+  "sources": [
+    "https://www.avm.gen.tr/magaza/istanbul-optimum-outlet-avm/",
+    "https://www.avm.gen.tr/avm/istanbul-optimum-outlet-avm/",
+    "https://www.alisverisrehberi.com/avm/istanbul_optimum_outlet_avm-65-magazalari.html",
+    "https://optimumistanbul.com/tr/markalar",
+    "https://optimumistanbul.com/tr/marka/migros",
+    "https://optimumistanbul.com/tr/marka/kigili",
+    "https://www.tergan.com.tr/optimum-outlet-istanbul-magaza",
+    "https://sarar.com/optimum-istanbul",
+    "https://www.zenpirlanta.com/magazalar/istanbul-Goztepe-Optimum-AVM",
+    "https://www.avm.gen.tr/optimum-5d-sinema/",
+    "https://www.avmgezgini.com/optimum-outlet-avm-magazalari-71.html",
+    "https://optimumistanbul.com/tr/kat-plani/beymen-outlet"
+  ],
+  "confidence": "high",
+  "stores": [
+    {
+      "name": "Adidas",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Atasay",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Atasun Optik",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "Autowax",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "Ayakkabı Dünyası",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Back&Bond",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Bambi",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Bargello",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Bay Döner",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Beauty Omelette",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Beymen Business",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Beymen Club",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Beymen Outlet",
+      "floor": 2,
+      "floorVerified": true,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Birkenstock",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Burger King",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Ciel Pierre",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "DeFacto",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Derimod",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Diesel",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "English Home",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Esse",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Flo",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Hummel",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "KFC",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Kiğılı",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Koçtaş",
+      "floor": null,
+      "category": "home",
+      "anchor": true
+    },
+    {
+      "name": "Koton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "LC Waikiki",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Marks & Spencer",
+      "floor": null,
+      "category": "department"
+    },
+    {
+      "name": "Mavi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "McDonald's",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "MediaMarkt",
+      "floor": 3,
+      "floorVerified": true,
+      "category": "electronics",
+      "anchor": true
+    },
+    {
+      "name": "Migros",
+      "floor": -2,
+      "floorVerified": true,
+      "category": "market",
+      "anchor": true
+    },
+    {
+      "name": "Nike",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Optimum 5D Sinema",
+      "floor": null,
+      "category": "entertainment"
+    },
+    {
+      "name": "Polo Ralph Lauren",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Popeyes",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Puma",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Sarar",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Starbucks",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Teknosa",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Tergan",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Tommy Hilfiger",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "U.S. Polo Assn.",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Zen Pırlanta",
+      "floor": null,
+      "category": "jewelry"
+    }
+  ]
+}

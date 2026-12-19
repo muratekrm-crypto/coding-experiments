@@ -1,0 +1,208 @@
+{
+  "id": "capacity",
+  "name": "Capacity AVM",
+  "storeCountClaimed": 200,
+  "floors": null,
+  "shapeNotes": "Six-level shopping and life center in Bakirkoy/Atakoy (opened 2008, cited at 135,000-155,000 m2 total area) combining shopping, food and entertainment zones with 200+ stores and 217 brands; the 9-screen, 1,029-seat Paribu Cineverse multiplex sits on floor 2 (K:2).",
+  "sources": [
+    "https://www.capacity.com.tr/magazalar",
+    "https://ipektatil.com/capacity-avm-magazalari/",
+    "https://www.kariyer.net/avm-rehberi/capacity+avm",
+    "https://www.eleman.net/avm/capacity-avm/magazalar",
+    "https://www.avmgezgini.com/capacity-avm-magazalari-3.html",
+    "https://www.avm.gen.tr/capacity-avm-sinema/",
+    "https://www.paribucineverse.com/sinemalar/capacity",
+    "https://www.istanbul.net.tr/bakirkoy-paribu-cineverse-capacity-sinema-salonu-156/",
+    "https://menuburada.com/araclar/avm-listesi-ve-restoranlari/capacity-avm-bakirkoy-istanbul"
+  ],
+  "confidence": "medium",
+  "stores": [
+    {
+      "name": "Adidas",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Arby's",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Atasay",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Bavra Pide",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Beymen Club",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Blue Diamond",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Boble Bubble Tea",
+      "floor": null,
+      "category": "cafe"
+    },
+    {
+      "name": "Burger King",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Bursa Kebap Evi",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Columbia",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Doyuyo",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Ender Spor",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Gratis",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Guess",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "H&M",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Lacoste",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "LC Waikiki",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Lee Wrangler",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Lizay",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Mango",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Massimo Dutti",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "MediaMarkt",
+      "floor": null,
+      "category": "electronics",
+      "anchor": true
+    },
+    {
+      "name": "Nike",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Pandora",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Paribu Cineverse",
+      "floor": 2,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Popeyes",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Saat&Saat",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "So Chic",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Storks",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Swarovski",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Teknosa",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "The North Face",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Usta Dönerci",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Vakko",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Watsons",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Zara",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "ZEN Pırlanta",
+      "floor": null,
+      "category": "jewelry"
+    }
+  ]
+}

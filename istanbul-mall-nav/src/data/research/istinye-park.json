@@ -1,0 +1,260 @@
+{
+  "id": "istinye-park",
+  "name": "İstinyePark",
+  "storeCountClaimed": 291,
+  "floors": [
+    {
+      "level": -3,
+      "name": "-3. Kat"
+    },
+    {
+      "level": -2,
+      "name": "-2. Kat"
+    },
+    {
+      "level": -1,
+      "name": "-1. Kat"
+    },
+    {
+      "level": 0,
+      "name": "Giriş Katı"
+    },
+    {
+      "level": 1,
+      "name": "1. Kat"
+    }
+  ],
+  "shapeNotes": "Omnicenter of three architecturally distinct parts: a glass-roofed indoor retail 'Fashion District', an open-air lifestyle center wrapped around a green central park, and a Grand Rotunda - a four-level arena-like space under a 75 m diameter scalloped shell - plus a Turkish-styled food bazaar quarter. About 85,250 m2 of retail on roughly three shopping levels with four underground parking levels; o",
+  "sources": [
+    "https://en.wikipedia.org/wiki/%C4%B0stinye_Park",
+    "https://istinyepark.com.tr/kat-planlari/",
+    "https://istinyepark.com.tr/kat-planlari/eksi-1-kat/",
+    "https://istinyepark.com.tr/kat-planlari/eksi-3-kat/",
+    "https://istinyepark.com.tr/store-directory/",
+    "https://directory.visitistanbul.com/places/istinye-park/",
+    "https://istanbul.com/blog/istinye-park-mall",
+    "https://www.avm.gen.tr/magaza/istinye-park-alisveris-merkezi/",
+    "https://www.eleman.net/avm/istinye-park-avm/magazalar",
+    "https://www.yelp.com/biz/louis-vuitton-istanbul-2",
+    "https://www.yelp.com/biz/macrocenter-istanbul-6",
+    "https://www.sephora.com.tr/magazalar-hakk%C4%B1nda?storeID=S1"
+  ],
+  "confidence": "high",
+  "stores": [
+    {
+      "name": "Abdullah Kiğılı",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Adidas",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Adil Işık",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Aldo",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Altınyıldız Classics",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Arçelik",
+      "floor": null,
+      "category": "electronics"
+    },
+    {
+      "name": "Asics",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Atasay",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Atasun Optik",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "Balenciaga",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Beymen",
+      "floor": null,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Bottega Veneta",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Boyner",
+      "floor": -1,
+      "floorVerified": true,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Burberry",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Calvin Klein",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Cartier",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Celine",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Chanel",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Christian Louboutin",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Dior",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Dolce & Gabbana",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Etro",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Fendi",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Giorgio Armani",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Gucci",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Hermès",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Hugo Boss",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Lacoste",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Loro Piana",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Louis Vuitton",
+      "floor": 1,
+      "floorVerified": true,
+      "category": "fashion"
+    },
+    {
+      "name": "Macrocenter",
+      "floor": -2,
+      "floorVerified": true,
+      "category": "market",
+      "anchor": true
+    },
+    {
+      "name": "Miu Miu",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Nike",
+      "floor": -1,
+      "floorVerified": true,
+      "category": "sports"
+    },
+    {
+      "name": "Paribu Cineverse",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Prada",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Sephora",
+      "floor": 0,
+      "floorVerified": true,
+      "category": "beauty"
+    },
+    {
+      "name": "Storks",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Tommy Hilfiger",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Vakko",
+      "floor": null,
+      "category": "fashion",
+      "anchor": true
+    },
+    {
+      "name": "Zara",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Zegna",
+      "floor": null,
+      "category": "fashion"
+    }
+  ]
+}

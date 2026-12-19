@@ -1,0 +1,327 @@
+{
+  "id": "tepe-nautilus",
+  "name": "Tepe Nautilus AVM",
+  "storeCountClaimed": 116,
+  "floors": [
+    {
+      "level": -1,
+      "name": "Kat -1"
+    },
+    {
+      "level": 0,
+      "name": "Zemin Kat"
+    },
+    {
+      "level": 1,
+      "name": "1. Kat"
+    },
+    {
+      "level": 2,
+      "name": "2. Kat"
+    }
+  ],
+  "shapeNotes": "Turkey's first themed shopping mall (opened September 2002 in Kadıköy Acıbadem), designed entirely around a maritime/navigation concept: wide, spacious corridors, large compass motifs on the floors and architectural details evoking ship masts. Sources describe three retail levels within a total area of about 155,000-156,000 m2, a 16-unit food court, an 8-screen Paribu Cineverse cinema and a 2,675-",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Tepe_Nautilus",
+    "https://www.avm.gen.tr/magaza/tepe-nautilus-avm/",
+    "https://www.eleman.net/avm/tepe-nautilus-avm/magazalar",
+    "https://avmkurdu.wordpress.com/2010/10/23/tepe-nautilus-alisveris-merkezi/",
+    "http://www.alisverisrehberi.com/avm/tepe_nautilus_alisveris_merkezi.115.html",
+    "https://yolcu360.com/lokasyonlar/turkiye/istanbul/tepe-nautilus-avm",
+    "https://www.bluediamond.com.tr/magazalar/Kadikoy-Tepe-Nautilus-AVM",
+    "https://www.paribucineverse.com/sinemalar/nautilus",
+    "https://www.istanbul.net.tr/kadikoy-paribu-cineverse-nautilus-sinema-salonu-192/",
+    "https://www.avmgezgini.com/tepe-nautilus-avm-magazalari-75.html",
+    "https://www.avm.gen.tr/tepe-nautilus-avm/carrefoursa/",
+    "https://www.avm.gen.tr/tepe-nautilus-avm/teknosa/"
+  ],
+  "confidence": "high",
+  "stores": [
+    {
+      "name": "Accessorize",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Adidas",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Atasun Optik",
+      "floor": null,
+      "category": "services"
+    },
+    {
+      "name": "Ayakkabı Dünyası",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Bambi",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Benetton",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Bernardo",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Beta",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Blue Diamond",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Boyner",
+      "floor": 1,
+      "floorVerified": true,
+      "category": "department",
+      "anchor": true
+    },
+    {
+      "name": "Calzedonia",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Carl's Jr.",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Carpisa",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Carrefour",
+      "floor": -1,
+      "floorVerified": true,
+      "category": "market",
+      "anchor": true
+    },
+    {
+      "name": "Claire's",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Columbia",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "Contesse",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "D&R",
+      "floor": -1,
+      "floorVerified": true,
+      "category": "books-toys"
+    },
+    {
+      "name": "DeFacto",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Desa",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Divarese",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Dockers",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Ecco",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Ender Spor",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "English Home",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Esse",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Flo",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Forever New",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "GNC",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Golden Rose",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Gratiae",
+      "floor": null,
+      "category": "beauty"
+    },
+    {
+      "name": "Guess Accessories",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Hotiç",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Hummel",
+      "floor": null,
+      "category": "sports"
+    },
+    {
+      "name": "İpekyol",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Jack & Jones",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Jeans Lab",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Jumbo",
+      "floor": null,
+      "category": "home"
+    },
+    {
+      "name": "Kemal Tanca",
+      "floor": null,
+      "category": "shoes"
+    },
+    {
+      "name": "Kiğılı",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Koton",
+      "floor": 1,
+      "floorVerified": true,
+      "category": "fashion"
+    },
+    {
+      "name": "KRC",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Kurshuni",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Kuz Saat",
+      "floor": null,
+      "category": "jewelry"
+    },
+    {
+      "name": "Lacoste",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "LC Waikiki",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Little Big",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Madame Coco",
+      "floor": 2,
+      "floorVerified": true,
+      "category": "home"
+    },
+    {
+      "name": "Majori Çikolata",
+      "floor": null,
+      "category": "food"
+    },
+    {
+      "name": "Mavi",
+      "floor": 1,
+      "floorVerified": true,
+      "category": "fashion"
+    },
+    {
+      "name": "Paribu Cineverse",
+      "floor": null,
+      "category": "entertainment",
+      "anchor": true
+    },
+    {
+      "name": "Sephora",
+      "floor": 0,
+      "floorVerified": true,
+      "category": "beauty"
+    },
+    {
+      "name": "Teknosa",
+      "floor": -1,
+      "floorVerified": true,
+      "category": "electronics"
+    },
+    {
+      "name": "U.S. Polo Assn.",
+      "floor": null,
+      "category": "fashion"
+    },
+    {
+      "name": "Watsons",
+      "floor": null,
+      "category": "beauty"
+    }
+  ]
+}
