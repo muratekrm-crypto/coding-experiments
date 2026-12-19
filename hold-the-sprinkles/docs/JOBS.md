@@ -174,12 +174,19 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   *Ran 2026-12-18, stopped:* the Coin's flaw confirmed and fixed as a held patch (D233); on the fair coin
   one run a seed is a lottery for the pace bands (D234); the candidate W1 held, not merged (D235); how a
   band is read on a fair coin is put to the user (D236).
+- **LG-8** Every band met on the fair coin, read on two of each seed's three runs (D237, the user's answer
+  to D236): LG-7's candidate W1 (`docs/held/lg-7-candidate-W1.patch`) applied as the start, the coin
+  (D233) merged, the reading built into the matrix, `--quick` and their tests; then the game tuned until
+  every band is met on every seed with room (W1 is about two minutes fast; its open items are in D235),
+  checked on the unjudged draws 3 to 5; W1's four failing tests passing; `OPEN_UNTIL_M5_EXIT` and
+  `GATED_TO_TWO_HOURS` removed; the matrix exits 0; `npm run check` green.
 - **M7-14** The final independent review against the brief, with screenshots, and its findings fixed.
 
 ## Order of work
 
 1. M5 exit: M5-1, M5-2, M5-3, M5-4, M5-5, M5-6, M5-7, M5-8, M5-9, M5-10, M5-11, M5-12.
-2. The late game (D190): LG-1, LG-2, LG-3, LG-4, LG-5, LG-6, LG-7; M5-14; then M5-13 (verify, commit, demo).
+2. The late game (D190): LG-1, LG-2, LG-3, LG-4, LG-5, LG-6, LG-7, LG-8; M5-14; then M5-13 (verify, commit,
+   demo).
 3. M6: M6-1 to M6-24, then M6-25 (demo).
 4. M7: M7-1 to M7-13, then M7-14 (the final review) and the demo.
 5. Stretch goals S-1 to S-4, only after every check passes.

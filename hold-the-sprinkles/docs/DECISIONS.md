@@ -4092,3 +4092,17 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Recommended.* (1). The numbers stay as the brief gives them (15 minutes, three times, 80% at 4:00);
     what changes is that one unlucky run in three on a seed is not read as the game's pace. The brief reads
     its other noisy figures the same way ("Take the median of several runs", for timings).
+- **D237. The user's answer to D236: on the fair coin, a band is met on a seed when at least two of that
+  seed's three runs meet it.**
+  - *The answer* (2026-12-19): "Judge on two of three", D236's option (1): the coin of D233 is merged, and
+    one more balance job (LG-8) starts from LG-7's candidate W1.
+  - *The reading.* For every player of the matrix whose run depends on its coin, a band judged on one
+    seed's run is judged on that seed's draws 0, 1 and 2, and is met when at least two of the three runs
+    meet it. Players that flip no coin keep their one run. A band read on the five seeds pooled (D216's
+    payback medians, D228's removal rate) is pooled at each draw and is met when at least two of the
+    three draws' pools meet it (the main session's extension of the answer, the same rule). The
+    `--quick` run of `npm run check` plays the house seed's three draws.
+  - *Unchanged.* The brief's limits, the judged levels (D198), what counts as new (D199), certificates
+    exempt from payback, and the brief's model players with their random fifth.
+  - *Why.* The reference's random fifth is part of the model (D234), so one run is one throw of it; with
+    three throws the middle one decides, and one unlucky throw in three is not read as the game's pace.

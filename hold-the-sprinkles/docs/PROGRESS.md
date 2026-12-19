@@ -183,6 +183,11 @@ and at each milestone exit.
 - Asked the user (2026-12-18, about 22:00 UTC; D236): judge each band on a seed by at least two of that
   seed's three runs on the fair coin, then one more balance job from W1 (recommended); or record the
   misses and go on to the M5 exit, taking the bands up again before M7's final review.
+- The user's answer (2026-12-19): "Judge on two of three" (D237). On the fair coin a band is met on a
+  seed when at least two of the seed's three runs meet it; the pooled readings are read the same way
+  over the three draws; the brief's limits are unchanged. Running: LG-8 (tier 5; brief in the session's
+  scratchpad, `briefs/lg-8.md`) in its own worktree on `job/lg-8`: W1 as the start, the coin merged, the
+  reading built, then every band met. Its decisions take D238 on. Then M5-13, the M5 exit, with a demo.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
