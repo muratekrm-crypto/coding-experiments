@@ -4288,7 +4288,8 @@ Numbered, newest last. One or two sentences of reasoning each.
     @check, so `npm run check` never ran it. It now takes the next ordinary ticket from `TICKETS` (not a
     tutorial or party ticket, nothing it waits for, its threshold above what is removed). Run alone, it
     passes.
-- **D254. The fifteen-minute real-input test fails at 14:00, on main before LG-9 too (LG-9).**
+- **D254. The fifteen-minute real-input test fails at 14:00, on main before LG-9 too (LG-9; its reading of
+  the cause is corrected by D256).**
   - "The first fifteen minutes through real input agree with the headless reference"
     (`tests/e2e/opening.lock.spec.ts:130`) stops at about 14:00 of the house seed with "Tab did not open
     the Supply Locker (screen null)" (`tests/e2e/hands.ts:968`), in LG-9's `npm run verify` and on main's
@@ -4317,3 +4318,35 @@ Numbered, newest last. One or two sentences of reasoning each.
     3:47:20 to 3:56:41; 93 to 111 gusts in that half hour. Still inside 3,000 to 8,000.
   - *Next.* Room on these edges goes to a new job, LG-10 (tier 4), taken with the late bands revisited
     before M7's final review (D190), not now: the M5 exit's bands are met. LG-9 took about 3 h 50 min.
+- **D256. The fifteen-minute real-input test: the hands went shopping where the pouch ran empty (M5, job
+  M5-15; closes D254 and corrects its reading).**
+  - *Cause.* A test build logged every pointer-lock call and change, with focus, keys and clicks. The game
+    never let go of the pointer: the last lock change before the failure was the lock taken back when the
+    Supply Locker closed, and the last Tab came with the lock held. On their way to the chute to shop, the
+    hands stood at the inlet they had placed about 30 s before, and the pouch emptied into it (an inlet
+    pours wherever the player stands at one). Their `doPour` then went shopping on the spot, 5.32 m from
+    the Pass, beyond `SHOP_RANGE` (4.2 m), with no pager. Tab there shows "The catalog is in the Supply
+    Locker at the Pass.", as the brief means it to: "Shopping only at the Pass | A pager that opens the
+    catalog anywhere" is a friction a purchase removes. The reference's `doPour` (`tools/balance/bot.ts`)
+    walks on to the inlet it set out for whatever the pouch holds; the hands had differed from it here
+    since D148, and whether a run meets it depends on where the work is when an inlet goes down, so a
+    change of tables brings it on or takes it away.
+  - *What misled D254.* The "Click to get back to work" prompt in the failure's page snapshot is the
+    hidden overlay: `.overlay.hidden` is only `opacity: 0`, so its button stays in the accessibility tree
+    that the snapshot lists. The "Commendation: Plumbing." plaque stays up only because the test freezes
+    the display clock its timer runs on.
+  - *Fix, in the test only.* The hands' `doPour` follows the reference's step for step: on to the inlet
+    it set out for unless already within 0.35 m of it (or pouring there within 1.0 m), stand while the
+    pouch drains, and only then visit the catalog. `openCatalog`'s error names the distance from the Pass
+    and `SHOP_RANGE`. The game is unchanged: a player with mouse and keyboard keeps the pointer there, and
+    every catalog visit released and took back the lock as the brief asks ("Menus release the lock
+    themselves and take it back when they close"), with no click after a Tab close.
+  - *Rejected.* Opening the catalog a little further from the Pass: it bends a rule the brief sets to suit
+    a test. Having the hands buy the pager early: it departs from the reference's buying rule, which the
+    test must follow.
+  - *Measured* (three passing runs on ports 4417 and 4418; limit 20%): minute 5, 738 removed against
+    761 (3.0%), $8.73 against $9.30 (6.1%), 12 purchases against 12; minute 10, 2,764 against 2,943
+    (6.1%), $33.61 against $36.58 (8.1%), 20 against 21 (4.8%); minute 15, 6,290 to 6,366 against 7,084
+    (10.1% to 11.2%), $84.40 to $84.62 against $96.97 (12.7% to 13.0%), 30 against 31 (3.2%). The gap in
+    earnings widens with the minutes: one to watch if later tables slow the hands.
+  - *Left.* The hidden overlay readable to a screen reader is job M6-26 (tier 1).

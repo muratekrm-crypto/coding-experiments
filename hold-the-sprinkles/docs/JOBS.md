@@ -26,6 +26,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M5-3** Ledger catch-up: rows built or met but still `todo`, and evidence that has gone stale
   (review A, finding 8).
 - **M6-1** The page's title and its own icon.
+- **M6-26** Hidden overlays out of the accessibility tree: `.overlay.hidden` is only `opacity: 0`, so its
+  "Click to get back to work" button stays readable to a screen reader and in every Playwright page
+  snapshot (it misled D254; D256). Hide it from assistive technology while hidden (`visibility: hidden`
+  kept in step with the fade, or `aria-hidden`), and check the other faded elements the same way.
 
 ## Tier 2: easy
 
@@ -88,7 +92,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   on main before LG-9 too; the M4 exit was the last verify it passed (D254). Find why the pointer was let
   go; fix the game if a player loses it there too, otherwise the test's player; VER-030 and VER-032 back
   to done with fresh figures for minutes 5, 10 and 15.
-  *Running from 2026-12-19* (the user's "Run M5-15").
+  *Ran 2026-12-19, merged* (D256): the game kept the pointer; the test's player went shopping where its
+  pouch ran empty, 5.32 m from the Pass. Its `doPour` now follows the reference's, and the test passes.
 - **M5-7b** "Every ticket on the spike" stays earnable when tickets are swapped (review B, finding 2).
 - **LG-1** The late hand order (a thousand by hand at 74% removed): where it prints, how much it asks,
   and when the reference player takes it.
@@ -216,6 +221,6 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 1. M5 exit: M5-1, M5-2, M5-3, M5-4, M5-5, M5-6, M5-7, M5-8, M5-9, M5-10, M5-11, M5-12.
 2. The late game (D190): LG-1, LG-2, LG-3, LG-4, LG-5, LG-6, LG-7, LG-8, LG-9 (M5-14 ran on
    2026-12-16); M5-15; then M5-13 (verify, commit, demo).
-3. M6: M6-1 to M6-24, then M6-25 (demo).
+3. M6: M6-1 to M6-24 and M6-26, then M6-25 (demo).
 4. M7: M7-1 to M7-13, LG-10 (with the late bands of D190), then M7-14 (the final review) and the demo.
 5. Stretch goals S-1 to S-4, only after every check passes.

@@ -23,6 +23,7 @@ import type { Page } from '@playwright/test';
 import { CATALOG, CATALOG_INDEX } from '../../src/content/catalog.ts';
 import { TOOL_BRUSH, TOOL_TUNING, TOOL_TWEEZERS } from '../../src/content/tools.ts';
 import { wrapPi, wrapTau } from '../../src/sim/dmath.ts';
+import { SHOP_RANGE } from '../../src/sim/catalog.ts';
 import { rawRate } from '../../src/sim/econ.ts';
 import { DENSITY, DU, DV, EYE_HEIGHT, GU_SHIFT, R_MAJOR, R_TUBE, TILES, TU, TU_SHIFT, V_MAX, aimAngles, ringAt, slotHash, slotU, slotV, surfDist, tileCenterU, tileCenterV } from '../../src/sim/geom.ts';
 import type { Derived } from '../../src/content/stats.ts';
@@ -942,14 +943,16 @@ export class Hands {
     const s = this.snap;
     const p = s.player;
     const at = s.atInlet;
+    const dd = surfDist(p.u, p.v, g.u, g.v);
+    // On to the inlet it set out for, even when the pouch emptied into another one on the way (an inlet
+    // pours wherever the player stands at one): a shopping trip ends at the chute at the Pass, where the
+    // Supply Locker is (the reference's doPour; D254).
+    const pouring = s.pouchN > 0 && at === g.inlet && dd < 1.0;
+    if ((at !== g.inlet || dd > 0.35) && !pouring) {
+      await this.walk(g.u, g.v, true);
+      return;
+    }
     if (s.pouchN > 0) {
-      const dd = surfDist(p.u, p.v, g.u, g.v);
-      if (at !== g.inlet || dd > 0.35) {
-        if (!(at === g.inlet && dd < 1.0)) {
-          await this.walk(g.u, g.v, true);
-          return;
-        }
-      }
       // standing at the inlet: it pours by itself
       await this.halt();
       await this.frames(FRAME, 1);
@@ -965,7 +968,10 @@ export class Hands {
     await this.letGo();
     await this.press('Tab');
     await this.frames(1, 1);
-    if (this.snap.screen !== 'catalog') throw new Error(`Tab did not open the Supply Locker (screen ${this.snap.screen})`);
+    if (this.snap.screen !== 'catalog') {
+      const p = this.snap.player;
+      throw new Error(`Tab did not open the Supply Locker (screen ${this.snap.screen}, ${surfDist(p.u, p.v, 0, 0).toFixed(2)} m from the Pass, which reaches ${SHOP_RANGE} m)`);
+    }
     await this.page.waitForFunction(() => document.pointerLockElement === null, null, { timeout: 10_000 });
   }
 

@@ -239,6 +239,15 @@ and at each milestone exit.
   `job/m5-15` from 72fad3a3: why the game lets go of the pointer at 14:00 of the fifteen-minute real-input
   test (D254), fixed in the game if a player loses it there too, otherwise in the test's player. Its decisions
   take D256 on. Then M5-13, the M5 exit, with a demo.
+- Merged 2026-12-19 at about 19:45 UTC: M5-15 (tier 3, D256), back at about 19:35 after 28 minutes. The game
+  never let go of the pointer: on a shopping trip the test's player stood at the inlet it had just placed, its
+  pouch emptied there, and it pressed Tab 5.32 m from the Pass, beyond the Supply Locker's 4.2 m (without a
+  pager the catalog opens only at the Pass, as the brief means). D254's "Click to get back to work" was the
+  hidden overlay, which is only transparent and stays in the page's accessibility tree (job M6-26, tier 1).
+  The player's `doPour` now follows the reference's; the fifteen-minute test passed three times (at minute 15:
+  10.1% to 11.2% fewer removed, 12.7% to 13.0% less earned, 30 purchases against 31; limit 20%). The game is
+  unchanged, so no demo. Ledger: VER-030, VER-032, VER-014 and DEL-020 done. `npm run check` on the merge:
+  PASS (11/11 steps, 308 s). Next: M5-13, the M5 exit, with a demo.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
