@@ -88,6 +88,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   on main before LG-9 too; the M4 exit was the last verify it passed (D254). Find why the pointer was let
   go; fix the game if a player loses it there too, otherwise the test's player; VER-030 and VER-032 back
   to done with fresh figures for minutes 5, 10 and 15.
+  *Running from 2026-12-19* (the user's "Run M5-15").
 - **M5-7b** "Every ticket on the spike" stays earnable when tickets are swapped (review B, finding 2).
 - **LG-1** The late hand order (a thousand by hand at 74% removed): where it prints, how much it asks,
   and when the reference player takes it.

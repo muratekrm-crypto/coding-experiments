@@ -234,6 +234,11 @@ and at each milestone exit.
   with the Tip Jar at $26.0M, and More Posts at $7.00M with Stronger Pull at $8.50M. Asked the user for their
   opinion and their usage figure, whether to go on with M5-15, and again about TOOL-016 (a gust called from
   the Glazier's seat). Usage by the session's own count about 31% ($612 in its cost units at 17:25 UTC).
+- The user's answer (2026-12-19, about 19:07 UTC): "Run M5-15"; no change asked for in the demo, no usage
+  figure. Running: M5-15 (tier 3; brief in the session's scratchpad, `briefs/m5-15.md`) in its own worktree on
+  `job/m5-15` from 72fad3a3: why the game lets go of the pointer at 14:00 of the fifteen-minute real-input
+  test (D254), fixed in the game if a player loses it there too, otherwise in the test's player. Its decisions
+  take D256 on. Then M5-13, the M5 exit, with a demo.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
