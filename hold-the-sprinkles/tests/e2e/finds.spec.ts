@@ -84,7 +84,9 @@ const A = FINDS.findIndex((f) => f.id === 'fortuneSlip');
 const B = FINDS.findIndex((f) => f.id === 'paperUmbrella');
 
 test('a find: its glint within range, then picked up: the sting, the card, a slower moment, the hints in turn; the shelf and its screen', async ({ page }) => {
-  await begin(page, own([ALL_CERTS]));
+  // a new shift that has not been through its tutorial: the find's stars are its first, so the first find's
+  // hint has to wait its turn behind the first star's (D145; the order is also tested in uilogic.test.ts)
+  await begin(page, own([ALL_CERTS], { tutorial: false }));
   await tick(page, 0.3);
 
   // an uncovered find glints only within the glint range, where the rules see it and mark it on the map

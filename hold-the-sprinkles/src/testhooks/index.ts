@@ -133,11 +133,12 @@ export interface TestHooks {
   dealTicket(id: string, slot: number): void;
   /**
    * Staging only: take sprinkles scattered over one tile, a sprinkle at a time through the rules' own
-   * removal (as the ants would), until `share` of its starting count or less is left, short of its Clean
-   * Sweep; with `share` 0, until its Clean Sweep takes the rest. With no `tile`, the open tile of a
+   * removal (as the ants would, or the hand with `by` 'hand': then its Clean Sweep is the player's, a tile
+   * the player finished), until `share` of its starting count or less is left, short of its Clean Sweep;
+   * with `share` 0, until its Clean Sweep takes the rest. With no `tile` (or -1), the open tile of a
    * certified zone nearest the player. Returns the tile, and how many it has left of how many it started with.
    */
-  thinTile(share: number, tile?: number): { tile: number; rem: number; start: number };
+  thinTile(share: number, tile?: number, by?: 'hand' | 'crew'): { tile: number; rem: number; start: number };
   /**
    * Staging: take every sprinkle over find `k` through the rules' removal, credited to the hand (tweezers)
    * or the crew (ants), which uncovers it as any removal would. Throws if it stays covered (an uncertified zone).
@@ -722,10 +723,11 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const k = TICKETS.findIndex((d) => d.id === id);
       if (k < 0 || !printFromDeck(need().sim, k, slot)) throw new Error(`could not print ticket ${id} at slot ${slot}`);
     },
-    thinTile(share, tile) {
+    thinTile(share, tile, by = 'crew') {
       const sim = need().sim;
       const s = sim.s;
       const w = sim.world;
+      const src = by === 'hand' ? SRC_TWEEZERS : SRC_ANTS;
       let t = tile ?? -1;
       if (t < 0) {
         let best = Infinity;
@@ -750,7 +752,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         for (let q = 0; q < 64 && open(); q++) {
           const k = (q * 37) & 63;
           const cell = c0 + ((k >> 3) << GU_SHIFT) + (k & 7);
-          if ((s.rem[cell] & bit) !== 0) removeBits(sim, cell, bit, SRC_ANTS);
+          if ((s.rem[cell] & bit) !== 0) removeBits(sim, cell, bit, src);
         }
       }
       if (s.tileRem[t] > goal) throw new Error(`tile ${t} kept ${s.tileRem[t]} of ${w.tileStart[t]}`);

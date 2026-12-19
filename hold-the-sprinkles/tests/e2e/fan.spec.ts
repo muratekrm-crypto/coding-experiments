@@ -60,27 +60,38 @@ async function press(page: Page, key: string): Promise<void> {
 /** The point `along` metres ahead along +u and `across` metres toward +v of (u, v). */
 const off = (u: number, v: number, along: number, across: number): [number, number] => [u + along / ringAt(v), v + across / R_TUBE];
 
-/** Load a fresh shift, run the staging code in the page, and be at work with the world frozen. */
-async function begin(page: Page, stage: string): Promise<void> {
+/**
+ * Load a new shift, run the staging code in the page, and be at work with the world frozen. Returns what the
+ * staging code returned, before the click on the test build's clock-in card.
+ */
+async function begin(page: Page, stage: string): Promise<unknown> {
   await page.goto('./?test=1&fresh&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true);
-  await page.evaluate((code) => {
+  const staged = await page.evaluate((code) => {
     const h = window.__hts!;
     h.freeze(true);
-    new Function('h', code)(h);
+    return new Function('h', code)(h) as unknown;
   }, stage);
   await page.click('.overlay');
   await expect.poll(async () => (await state(page)).context).toBe('play');
+  return staged;
 }
 
 test('the Fan Remote: bought, it says how; G calls a gust that clears its strip and pays; its key drains and fills; a press while it cools says so', async ({ page }) => {
   // out on open frosting, 20 m from the Pass, facing along the ring away from it
-  await begin(page, `${own([['fan.unlock', 1], ALL_CERTS])}
+  const bought = await begin(page, `${own([['fan.unlock', 1], ALL_CERTS])}
     const s0 = h.state();
     h.teleport(s0.player.u + 20 / (${R_MAJOR} + ${R_TUBE} * Math.sin(s0.player.v)), s0.player.v);
     h.look(0, -0.2);
-    h.advance(0.3, 10);`);
+    h.advance(0.3, 10);
+    return document.querySelector('.hint.show')?.textContent ?? '';`);
   const hint = page.locator('.hint');
+  // Bought, it says how, at once: past the tutorial, the first Gold Star's hint is not ahead of it (M5-13), and
+  // the handbook page's notice waits behind it (D145, D251). Read before the click on the clock-in card, whose
+  // pointer hints (the test build's start, then drag-to-look, as the browser here refuses the pointer) take
+  // the line after it; until M5-13 the purchase's hint waited behind the first star's and showed after them.
+  expect(bought).toContain('ceiling fan');
+  expect(bought).toContain('G');
 
   // the fan's key sits on the tool card, ready
   const k0 = await fanKey(page);
@@ -133,9 +144,9 @@ test('the Fan Remote: bought, it says how; G calls a gust that clears its strip 
   const k3 = await fanKey(page);
   expect(k3!.ready).toBe(true);
   expect((await state(page)).fan.cd).toBe(0);
-  // by now the purchase's hint has had its turn (after the refusal's): it names the key
-  await expect(hint).toContainText('ceiling fan');
-  await expect(hint).toContainText('G');
+  // by now the refusal's hint has gone and the page's notice has had its turn, after the purchase's
+  await expect(hint).toContainText('Employee Handbook');
+  await expect(hint).toContainText('The Fan Remote');
 
   // the remote's own key puts it in hand, with its footer; use calls the next gust
   await page.keyboard.press(`Digit${TOOL_FAN + 1}`);

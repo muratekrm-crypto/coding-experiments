@@ -5,9 +5,11 @@
 import type { Page } from '@playwright/test';
 import { CATALOG as ROWS, CATALOG_INDEX, priceMc } from '../../src/content/catalog.ts';
 import { passProp } from '../../src/content/pass.ts';
+import { TICKETS } from '../../src/content/tickets.ts';
 import { ZONES } from '../../src/content/zones.ts';
+import { STAGE_EASE } from '../../src/render/daylight.ts';
 import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
-import { BTN_USE } from '../../src/sim/state.ts';
+import { BTN_POUR, BTN_USE } from '../../src/sim/state.ts';
 
 /** Buy through the rules, failing the stage if a purchase is refused. Runs in the page. */
 export const BUY = `
@@ -33,12 +35,12 @@ function certsFor(share: number): number {
 
 /**
  * Every purchase needed to own each target at its level, requirements first,
- * and what they cost in all (mc). A row that arrives with the progress (`opensAt`, LG-7) waits for its
- * share of the donut: the certificates for the zones that hold it come first, then a step
- * `clear <share>` that own() turns into the crew clearing it through the rules.
+ * and what they cost in all (mc), from the levels `owned` already. A row that arrives with the progress
+ * (`opensAt`, LG-7) waits for its share of the donut: the certificates for the zones that hold it come
+ * first, then a step `clear <share>` that own() turns into the crew clearing it through the rules.
  */
-export function plan(targets: readonly (readonly [string, number])[]): { ids: string[]; mc: number } {
-  const have = new Map<string, number>();
+export function plan(targets: readonly (readonly [string, number])[], owned: readonly (readonly [string, number])[] = []): { ids: string[]; mc: number } {
+  const have = new Map<string, number>(owned);
   const ids: string[] = [];
   let mc = 0;
   const need = (id: string, level: number): void => {
@@ -78,24 +80,98 @@ export const CLEAR_TO = `
 `;
 
 /**
+ * In the page: the light is the time of day the share removed brings (D168), eased in long since, as a player sees
+ * it once the ease's display seconds have gone by: one frame that long, with no time in the world. Just short of
+ * the whole ease (to a hundred-thousandth of the way): the renderer copies the light into its shaders only while it
+ * is still changing, so a frame that finished the ease would leave the old light on screen (M5-13). Without it a
+ * staged clear was caught a second or two into the six-second ease from the morning, and a shift two thirds
+ * cleared stood in the morning light.
+ */
+export const SETTLED = `h.play(0, {}, ${STAGE_EASE - 0.01});`;
+
+/**
  * In the page: a clear stands for hours of work, and the player stands after them, as one who saw them go by
  * (LG-9). What they left in the rules' event list (tens of thousands of finished tiles, and the certificates and
  * purchases before them) is past: one tick of the rules takes it (h.stepTicks drops the events it stepped over),
  * so that what is bought next reaches the game as it happens. Without it the rules let go of a backlog of over
  * 8,192 events all at once on the first tick of play, the next purchase's own with it, and the Fan Remote's
- * purchase hint was never shown. And the pages the Employee Handbook issued on the way were read as they came.
+ * purchase hint was never shown. And the pages the Employee Handbook issued on the way were read as they came,
+ * and the light has settled into the time of day the clear brought (SETTLED).
  */
 export const PAST = `
   const past = () => {
     h.stepTicks(1, {});
     for (const id of h.handbook().unread) h.handbookTurn(id);
+    ${SETTLED}
   };
 `;
 
-/** Buy everything the targets need, in order, with the money for it granted first. Runs in the page (h is the hooks). */
-export function own(targets: readonly (readonly [string, number])[]): string {
-  const p = plan(targets);
-  return `${BUY}${CLEAR_TO}${PAST}
+/** What the tutorial buys: the reference player's first purchase (docs/BALANCE.md: the tweezers' speed, 0:12 into its shift). */
+export const TUTORIAL_BUY = ['tweezers.speed', 1] as const;
+
+const chute = passProp('chute');
+
+/**
+ * In the page, on a new shift: `tutorial()` plays the tutorial through the rules as a player does in a shift's
+ * first minutes, so that a stage that stands for a later point stands where a played shift would (M5-13): its
+ * tickets (the rows marked tutorial in content/tickets.ts) come one at a time and each is filled by the
+ * player's own work. Ten plucked by hand where the shift begins; poured down the chute; the tweezers' first
+ * level bought with what they paid (TUTORIAL_BUY); the open tile nearest the player finished by hand (the hooks'
+ * thinTile credits the tweezers, so its Clean Sweep is the player's). The rules' events of those seconds are
+ * past (h.stepTicks drops them), as are the pages the handbook issued. Then the interface has a few seconds of
+ * play, as the player gave it: it sees the stars, and the first Gold Star's hint ("A Gold Star. Trade it for a
+ * house rule...") shows and goes, with whatever waited behind it. The player is back where the shift began,
+ * looking the same way, the pouch empty.
+ */
+export const TUTORIAL = `
+  const tutorial = () => {
+    const begun = h.state();
+    const home = begun.player;
+    const view = begun.camera;
+    const onRail = (id) => h.state().rail.includes(id);
+    for (const [id, kind] of ${JSON.stringify(TICKETS.filter((d) => d.tutorial).map((d) => [d.id, d.kind]))}) {
+      // dealt once a second, once the one before it is filled
+      for (let i = 0; i < 120 && !onRail(id); i++) h.stepTicks(1, { buttons: 0 });
+      if (!onRail(id)) throw new Error('the tutorial ticket ' + id + ' was not dealt');
+      for (let n = 0; n < 40 && onRail(id); n++) {
+        if (kind === 'pluck') {
+          const tg = h.nearestTarget();
+          if (!tg) throw new Error('nothing within reach to pluck');
+          h.stepTicks(22, { aimYaw: tg.yaw, aimPitch: tg.pitch, buttons: ${BTN_USE} });
+        } else if (kind === 'pour') {
+          h.teleport(${(chute.x + 1.05) / R_MAJOR}, ${(chute.y + 0.75) / R_TUBE});
+          h.stepTicks(30, { buttons: ${BTN_POUR} });
+        } else if (kind === 'buy') {
+          if (!h.command({ t: 'buy', item: '${TUTORIAL_BUY[0]}' })) throw new Error('the tutorial purchase was refused, with ' + h.state().money + ' mc');
+          h.stepTicks(1, { buttons: 0 });
+        } else if (kind === 'tiles') {
+          h.teleport(home.u, home.v);
+          h.thinTile(0, -1, 'hand');
+          h.stepTicks(1, { buttons: 0 });
+        } else throw new Error('no staging for a tutorial ticket of kind ' + kind);
+      }
+      if (onRail(id)) throw new Error('the tutorial ticket ' + id + ' was not filled');
+    }
+    if (h.state().pouchN !== 0) throw new Error('the pouch holds ' + h.state().pouchN + ' after the tutorial');
+    h.teleport(home.u, home.v);
+    h.look(view.yaw, view.pitch);
+    for (const id of h.handbook().unread) h.handbookTurn(id);
+    h.advance(1, 4, { drawEvery: 4 });
+    for (let i = 0; i < 30 && document.querySelector('.hint.show'); i++) h.advance(1, 4, { drawEvery: 4 });
+    if (document.querySelector('.hint.show')) throw new Error('the hint line is still busy after the tutorial: ' + document.querySelector('.hint.show').textContent);
+  };
+`;
+
+/**
+ * Buy everything the targets need, in order, with the money for it granted first, on a shift that has been
+ * through its tutorial (a stage that buys stands for a point past it). With `tutorial` false, on a new shift
+ * that has not: for a test whose subject comes before it (a find's stars as the shift's first), or one whose
+ * check reads display time the tutorial would move (perkview.spec.ts). Runs in the page (h is the hooks).
+ */
+export function own(targets: readonly (readonly [string, number])[], opts: { tutorial?: boolean } = {}): string {
+  const tutorial = opts.tutorial ?? true;
+  const p = plan(targets, tutorial ? [TUTORIAL_BUY] : []);
+  return `${BUY}${CLEAR_TO}${PAST}${tutorial ? `${TUTORIAL}\n  tutorial();` : ''}
   h.grant(${p.mc + 10_000_000});
   for (const id of ${JSON.stringify(p.ids)}) {
     if (id.startsWith('clear ')) {
@@ -104,6 +180,24 @@ export function own(targets: readonly (readonly [string, number])[]): string {
     } else buy(id);
   }`;
 }
+
+/**
+ * Defines `railAs(ids)` in the page: order tickets `ids` on the rail, the first in slot 0 and so on, each printed
+ * out of the deck (h.dealTicket: the ticket its slot held goes back into the deck). The deck deals what it holds
+ * as the progress comes, so the rail can already hold one of them in another slot (past the tutorial, 210,000
+ * removed deals hand50 and red200): that slot is printed over first, which puts it back into the deck before its
+ * own turn comes. Then the rail is checked.
+ */
+export const RAIL_AS = `
+  const railAs = (ids) => {
+    const rail = () => h.state().rail;
+    const r0 = rail();
+    const misplaced = ids.map((id, i) => i < r0.length && r0[i] !== id && ids.includes(r0[i]));
+    const order = ids.map((_, i) => i).sort((a, b) => Number(misplaced[b]) - Number(misplaced[a]) || a - b);
+    for (const i of order) if (rail()[i] !== ids[i]) h.dealTicket(ids[i], i);
+    if (JSON.stringify(rail().slice(0, ids.length)) !== JSON.stringify(ids)) throw new Error('the rail holds ' + rail().join(', '));
+  };
+`;
 
 /**
  * Defines `compassClash()` in the page: '' when every label shown on the compass strip lies on the

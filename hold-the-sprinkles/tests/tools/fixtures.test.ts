@@ -3,8 +3,11 @@
 // balance simulator's reference run passes through.
 
 import { describe, expect, it } from 'vitest';
+import { TICKETS } from '../../src/content/tickets.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { hashState } from '../../src/sim/index.ts';
+import { starsEarned } from '../../src/sim/stars.ts';
+import { TICKET_DONE } from '../../src/sim/state.ts';
 import { FIXTURES, buildFixture } from '../../tools/balance/fixtures.ts';
 import { runModel } from '../../tools/balance/sim-run.ts';
 
@@ -30,6 +33,16 @@ describe('fixtures', () => {
     expect(thirty.sim.s.remaining).toBeLessThan(five.sim.s.remaining);
     expect(thirty.sim.s.earned).toBeGreaterThan(five.sim.s.earned);
     expect(thirty.sim.s.levels.some((l) => l > 0)).toBe(true);
+  });
+
+  it('are past the tutorial from five minutes on: its tickets filled and none on the rail, Gold Stars earned (the screens stage the later points from them, M5-13)', () => {
+    // the later fixtures are the same shift played on, and a filled ticket stays filled
+    const { s } = buildFixture('5min').sim;
+    const tutorial = TICKETS.flatMap((d, k) => (d.tutorial ? [k] : []));
+    expect(tutorial.length).toBeGreaterThan(0);
+    for (const k of tutorial) expect(s.ticketState[k], TICKETS[k].id).toBe(TICKET_DONE);
+    expect(s.rail.filter((r) => TICKETS[r.k].tutorial)).toEqual([]);
+    expect(starsEarned(s)).toBeGreaterThan(0);
   });
 
   it('are rebuilt the same every time', () => {

@@ -4350,3 +4350,59 @@ Numbered, newest last. One or two sentences of reasoning each.
     (10.1% to 11.2%), $84.40 to $84.62 against $96.97 (12.7% to 13.0%), 30 against 31 (3.2%). The gap in
     earnings widens with the minutes: one to watch if later tables slow the hands.
   - *Left.* The hidden overlay readable to a screen reader is job M6-26 (tier 1).
+- **D257. Staged screens stand past the tutorial (M5, job M5-13).**
+  - *Why.* A stage that buys (`own()` in `tests/e2e/stage.ts`) started on a new shift, so a picture standing
+    for hours into a shift still showed the tutorial's first ticket, its prompt and the first Gold Star's
+    hint (D252 left them).
+  - *How.* `own()` first plays the tutorial through the rules, each of its four tickets filled by the
+    player's own work: ten plucked at the nearest target; a pour at the chute; the cheapest real purchase
+    (`TUTORIAL_BUY`, the tweezers' speed 1, the reference player's first, counted in the plan); and the open
+    tile nearest the player finished with `thinTile(0, -1, 'hand')`, a new option of the test hook that
+    credits the tweezers, so the tile's Clean Sweep is the player's. Then the handbook's pages are read and
+    display time runs until the first Gold Star's hint, and whatever waited behind it, has shown and gone.
+    It throws if a ticket is never dealt or filled, or if the hint line stays busy.
+  - *Fixtures.* '5min' to 'last' were already past the tutorial. A new test in `tests/tools/fixtures.test.ts`
+    checks '5min' (every tutorial ticket done, none on the rail, stars earned); the job checked the later
+    ones by hand (stars earned 63, 90, 119, 150 and 159), so the screens staged from fixtures are unchanged.
+  - *Kept.* `own(targets, { tutorial: false })` keeps the new-shift staging for finds.spec's first test (the
+    find's stars are the shift's first) and perkview's straggler glow (D260).
+  - *Rejected.* Starting from fixture('5min'): another shift, with the reference player's money, purchases
+    and position for every plan to undo. A hook that marks the tutorial's tickets filled: it skips the rules
+    and the first star's hint. Finishing the tile with real plucks: hundreds of ticks a stage for nothing a
+    picture shows.
+- **D258. Tickets are put on the rail in a set order (M5, job M5-13).**
+  - Past the tutorial the rail already holds dealt tickets, so the ticket-radar stages (screens.spec and
+    perkview.spec), which printed red200 into slot 0 again, threw. `railAs(ids)` (`RAIL_AS` in
+    `tests/e2e/stage.ts`) prints from the deck (`h.dealTicket`) only the tickets not yet in their place,
+    the misplaced ones first, and then checks the rail.
+  - *Rejected.* Staging the ticket radar without the tutorial: its pictures would stand before it again. A
+    hook that takes tickets off the rail: no rule has that power.
+- **D259. A staged clear is seen in the light it brings (M5, job M5-13).**
+  - After each staged clear, `PAST` draws one frame of 5.99 s with no time passing in the world (`SETTLED`:
+    `STAGE_EASE` less 0.01 s), so the time of day (D168) has eased in to within a hundred-thousandth.
+    Before, a picture was caught a second or two into the six-second ease from the morning, and a shift
+    two thirds cleared stood in morning light; now gust and ceiling-fan are in dusk, swarm and flag in
+    golden hour.
+  - *Not 6 s.* The frame that finishes the ease is never copied into the shaders: `DaylightEase.update`
+    (`src/render/daylight.ts`) returns false on it, and `src/render/renderer.ts` copies the light only on
+    true, so a six-second frame leaves the old stage's light. In play frames are capped at 0.1 s and the
+    light stops at most 0.08% short, which nobody can see. The fix is job M6-27 (tier 1).
+  - *Rejected.* A hook that snaps the light: a test-only path into the renderer. Six seconds of world time:
+    the crew would keep working and move the counter and the rail.
+- **D260. Browser tests read a shift past its tutorial (M5, job M5-13).**
+  - *candy.spec* counts the chain from before the pluck: the tutorial's sprinkles are already gone.
+  - *fan.spec* reads the Fan Remote's purchase hint right after the purchase, before the click on the test
+    build's clock-in card. With no first-star hint ahead of it, the purchase's hint shows at once, and the
+    click's pointer hints (the start, then drag-to-look, as the test browser refuses the pointer) replace
+    it; until now it waited behind the first star's hint and showed after them. Where the old check stood,
+    the test now checks the handbook page's notice.
+  - *finds.spec's first test and perkview's straggler glow* keep the new-shift staging (`tutorial: false`).
+    The glow swells by a quarter every 2.8 s of display time, and the check's frames fall wherever the
+    staging leaves the swell: after the tutorial's seconds the near view changes 7.8 against more than 8
+    (9.1 without). The threshold stands. Measuring at a fixed point of the swell is job M6-28 (tier 2).
+  - *Rejected.* Lowering the glow threshold: it weakens a check. A hook to bring the purchase hint back: the
+    test build's click covers it, not the game.
+  - *A covered hint is lost.* `Hud.showHint` (`src/ui/hud.ts`) writes over the hint line, so a hint on
+    screen is dropped, not queued again, when another is shown over it. In play this can happen when the
+    browser refuses the pointer right after a purchase: the purchase's hint, which names the new tool's
+    key, gives way to the pointer's. Job M6-29 (tier 2) puts a covered hint back.

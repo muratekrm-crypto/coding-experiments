@@ -254,6 +254,15 @@ and at each milestone exit.
   prices), the fan's footprint pictured for TOOL-024. Then, in the main session: `npm run verify` on the
   merged main, the exit's decision record, the ledger (MS-017, MS-018), PROGRESS, commit, push and the demo.
   Its decisions take D257 on.
+- Merged 2026-12-19 at about 21:55 UTC: M5-13's job (tier 2, D257 to D260), back at about 21:20 after about
+  1 h 40 min. Staged screens now play the tutorial through the rules first and stand in the light their
+  clear brings; every picture in `docs/screenshots/m5` was retaken and opened, and gust-aim and gust-away
+  show the fan's footprint (TOOL-024 done). Tests changed with the staging: candy, fan, finds, perkview and
+  screens; a fixtures test checks the fixtures are past the tutorial. The job found a render fault nobody
+  can see in play (the daylight ease's last frame is never drawn: job M6-27), a check that depends on where
+  a glow's swell falls (M6-28) and a hint that is lost when another covers it (M6-29). Nothing a player sees
+  changed. `npm run check` on the merge: PASS (11/11 steps, 252 s). Next: `npm run verify` on main, then the
+  exit's record (D261) and the demo.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

@@ -27,7 +27,7 @@ import { BTN_FORK } from '../../src/sim/index.ts';
 import { CARRY_LIFT, CARRY_MAX, CARRY_MIN } from '../../src/render/placed.ts';
 import { decodePng, type Image } from '../../tools/png.ts';
 import { expect, test } from './fixtures.ts';
-import { ALL_CERTS, COMPASS_CLEAR, hintsDone, own } from './stage.ts';
+import { ALL_CERTS, COMPASS_CLEAR, RAIL_AS, hintsDone, own } from './stage.ts';
 
 interface State {
   context: string;
@@ -41,15 +41,18 @@ interface State {
 const state = (page: Page): Promise<State> => page.evaluate(() => window.__hts!.state() as unknown as State);
 const glowing = (page: Page): Promise<number> => page.evaluate(() => window.__hts!.render().glowing);
 
-/** Load a fresh shift with every zone certified (and anything else asked for), and be at work with the world frozen. */
-async function begin(page: Page, more: readonly (readonly [string, number])[] = []): Promise<void> {
+/**
+ * Load a new shift with every zone certified (and anything else asked for), past its tutorial unless `tutorial`
+ * is false, and be at work with the world frozen.
+ */
+async function begin(page: Page, more: readonly (readonly [string, number])[] = [], tutorial = true): Promise<void> {
   await page.goto('./?test=1&fresh&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true);
   await page.evaluate((code) => {
     const h = window.__hts!;
     h.freeze(true);
     new Function('h', code)(h);
-  }, own([ALL_CERTS, ...more]));
+  }, own([ALL_CERTS, ...more], { tutorial }));
   await page.click('.overlay');
   await expect.poll(async () => (await state(page)).context).toBe('play');
 }
@@ -113,7 +116,10 @@ function meanDiff(a: Image, b: Image, cx: number, cy: number, w: number, h: numb
 }
 
 test('straggler glow: taken at the Pass, a tile with a tenth or less left lights its last sprinkles from a distance; put back, it does not', async ({ page }) => {
-  await begin(page);
+  // Not through the tutorial: the glow swells by a quarter every 2.8 s of display time, and the frames below
+  // are taken wherever in the swell the staging leaves them. The tutorial's seconds move that point to one
+  // where the near view changes 7.8 (M5-13), so this test keeps the staging its margins were measured on.
+  await begin(page, [], false);
   const glow = PERKS.find((p) => p.id === 'stragglerGlow')!;
   // stars for it: the ladder milestones up to its price, removed the ants' way, far off in the last zone
   await page.evaluate((n) => {
@@ -231,14 +237,13 @@ test('ticket radar: taken at the Pass, the compass marks where each ticket on th
   const table = (id: string): number => TICKETS.find((d) => d.id === id)!.table;
   // two slots on the rail and stars for the rule: 210,000 sprinkles removed by the crew; then a colour
   // ticket and a chain ticket on the rail, the colour one first
-  await page.evaluate(() => {
+  await page.evaluate((code) => {
     const h = window.__hts!;
     h.crewRemove(210_000);
     h.advance(6, 4);
-    h.dealTicket('red200', 0);
-    h.dealTicket('chain30', 1);
+    new Function('h', `${code}\nrailAs(['red200', 'chain30']);`)(h);
     h.advance(1.2, 4);
-  });
+  }, RAIL_AS);
   const s0 = await state(page);
   expect(s0.rail).toEqual(['red200', 'chain30']);
   expect(s0.stars.free).toBeGreaterThanOrEqual(radar.price);

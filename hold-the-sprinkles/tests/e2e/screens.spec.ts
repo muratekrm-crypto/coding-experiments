@@ -30,7 +30,7 @@ import { PARTY, partyMc } from '../../src/content/party.ts';
 import { MILESTONES } from '../../src/content/milestones.ts';
 import { PERKS } from '../../src/content/perks.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
-import { ALL_CERTS, BUY, COMPASS_CLEAR, own } from './stage.ts';
+import { ALL_CERTS, BUY, COMPASS_CLEAR, RAIL_AS, SETTLED, own } from './stage.ts';
 
 // Not under test-results/: Playwright empties that folder at the start of every run.
 const OUT = 'artifacts/screens';
@@ -216,6 +216,7 @@ const MANY_LEFT = `${own([ALL_CERTS])}
   const all = h.tiles(Array.from({ length: ${geom.TILES} }, (_, t) => t));
   for (let t = 0; t < all.length; t++) if (all[t][1] > 0 && all[t][2] === 0 && all[t][3] <= 4) h.thinTile(0.1, t);
   h.crewRemove(h.state().remaining - Math.floor(h.derived().lastCallShare * ${geom.TOTAL_SPRINKLES}) + 1000);
+  ${SETTLED}
   h.advance(0.5, 10);
   if (h.state().lastCall < 0) throw new Error('Last Call did not begin');
   const many = h.left(1).tiles;
@@ -1207,14 +1208,13 @@ const FIXTURES: Fixture[] = [
   // zone 1's (Table 3) and the Pass's own, each named, none running into another.
   {
     name: 'ticket-radar',
-    stage: `${own([ALL_CERTS])}${COMPASS_CLEAR}
+    stage: `${own([ALL_CERTS])}${COMPASS_CLEAR}${RAIL_AS}
       h.overlay('none');
       h.crewRemove(210000);
       h.advance(6, 4);
       h.uncoverFind(${FIND_SCREW}, 'crew');
       h.markFind(${FIND_SCREW});
-      h.dealTicket('red200', 0);
-      h.dealTicket('find3', 1);
+      railAs(['red200', 'find3']);
       h.teleport(0, ${0.6 / R_TUBE});
       if (!h.command({ t: 'perk', id: 'ticketRadar', on: true })) throw new Error('could not take the rule');
       // on the frosting unrolled about the Pass, as the compass takes bearings

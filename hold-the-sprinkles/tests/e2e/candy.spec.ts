@@ -40,7 +40,7 @@ const state = (page: Page): Promise<State> => page.evaluate(() => window.__hts!.
 const view = (page: Page): Promise<CandyView> => page.evaluate(() => window.__hts!.candyView());
 const sounds = (page: Page): Promise<Record<string, number>> => page.evaluate(() => window.__hts!.feedback().sounds as Record<string, number>);
 
-/** Load a fresh shift with every zone certified, and be at work with the world frozen. */
+/** Load a new shift past its tutorial with every zone certified, and be at work with the world frozen. */
 async function begin(page: Page, reduceFlashing: boolean): Promise<void> {
   await page.goto('./?test=1&fresh&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true);
@@ -92,7 +92,8 @@ test('a pluck sets off a vein of popping candy: rings of pops with sparks, burst
   expect(v0.drawn).toBeGreaterThan(0);
   expect(s0.aim.ok).toBe(true);
   expect(s0.aim.n).toBeGreaterThanOrEqual(1);
-  expect(s0.removed).toBe(0);
+  // past the tutorial (M5-13): its sprinkles are gone and its pouch poured, so the pluck's are counted from here
+  expect(s0.pouchN).toBe(0);
   const snd0 = await sounds(page);
   const pops = (s: Record<string, number>): number => [0, 1, 2, 3].reduce((a, k) => a + (s[`pop${k}`] ?? 0) - (snd0[`pop${k}`] ?? 0), 0);
 
@@ -113,12 +114,13 @@ test('a pluck sets off a vein of popping candy: rings of pops with sparks, burst
 
   const s1 = await state(page);
   const v1 = await view(page);
+  const took = s1.removed - s0.removed;
   console.log(`removed by 50 ms: ${removed.join(', ')}`);
-  console.log(`chain of ${chain}: ${s1.removed} sprinkles; sparks ${v1.sparks}, bursts ${v1.bursts}, pieces blown off ${v1.blasts}, candy drawn ${v0.drawn} -> ${v1.drawn}`);
+  console.log(`chain of ${chain}: ${took} sprinkles; sparks ${v1.sparks}, bursts ${v1.bursts}, pieces blown off ${v1.blasts}, candy drawn ${v0.drawn} -> ${v1.drawn}`);
   // honest: every one of them is one fewer on the donut, to the tweezers' name, and paid without the pouch
-  expect(s1.removed).toBeGreaterThan(chain);
+  expect(took).toBeGreaterThan(chain);
   expect(s1.remaining).toBe(TOTAL_SPRINKLES - s1.removed);
-  expect(s1.removedBy[0]).toBe(s1.removed);
+  expect(s1.removedBy[0] - s0.removedBy[0]).toBe(took);
   expect(s1.pouchN).toBe(1);
   expect(s1.money).toBeGreaterThan(s0.money);
   await expect.poll(async () => String(await page.evaluate(() => window.__hts!.feedback().counterText)).replace(/\D/g, '')).toBe(String(s1.remaining));
@@ -163,12 +165,12 @@ test('with reduced flashing, a chain holds to three flashes a second on frames c
   const s1 = await state(page);
   const v1 = await view(page);
   const r = meter.report();
-  console.log(`chain of ${chain}: ${s1.removed} sprinkles over ${r.frames} frames; most window swings in a second ${r.maxSwings}, flashes ${r.flashesPerSecond}, largest share swinging together ${(100 * r.maxShare).toFixed(1)}%`);
+  console.log(`chain of ${chain}: ${s1.removed - s0.removed} sprinkles over ${r.frames} frames; most window swings in a second ${r.maxSwings}, flashes ${r.flashesPerSecond}, largest share swinging together ${(100 * r.maxShare).toFixed(1)}%`);
   // the camera did not move while the frames were captured
   expect(s1.camera).toEqual(s0.camera);
   expect(s1.player).toEqual(s0.player);
   // the chain went off in view: sparks and pieces blown off, but no bursts
-  expect(s1.removed).toBeGreaterThan(chain);
+  expect(s1.removed - s0.removed).toBeGreaterThan(chain);
   expect(v1.sparks).toBeGreaterThan(0);
   expect(v1.blasts).toBeGreaterThan(0);
   expect(v1.bursts).toBe(0);
