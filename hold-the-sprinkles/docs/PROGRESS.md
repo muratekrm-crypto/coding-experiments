@@ -207,6 +207,11 @@ and at each milestone exit.
   their opinion and their usage figure, whether to run LG-9, and again about TOOL-016 (a gust called from
   the Glazier's seat). Usage by the session's own count about 29% ($579 in its cost units at
   12:50 UTC, on the user's 26% at $525 and about $18 a point).
+- The user's answer (2026-12-19, about 13:00 UTC): "Run LG-9"; no change asked for in the demo, no usage
+  figure. Running: LG-9 (tier 4; brief in the session's scratchpad, `briefs/lg-9.md`) in its own worktree
+  on `job/lg-9` from e347ace2: seed 22's best-payback gap closed with every other band kept, room on the
+  tightest edges, the unjudged draws, the fan's purchase hint, the staged screens and `npm run verify`.
+  Its decisions take D250 on. Then M5-14, and M5-13, the M5 exit, with a demo.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

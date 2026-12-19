@@ -153,6 +153,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   to 3:00, seed 44's finds pace); the fan's purchase hint lost behind the handbook notice in
   `fan.spec.ts` (D248: a staging artifact, or a hint a player can lose too; fixed where it belongs); the
   screens that stage share-tied rows; the matrix exits 0 and `npm run verify` is green.
+  *Running from 2026-12-19* (the user's "Run LG-9").
 
 ## Tier 5: very hard
 
