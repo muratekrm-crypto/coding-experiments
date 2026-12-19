@@ -1,0 +1,13 @@
+{
+  "name": "tiny-flight",
+  "private": true,
+  "version": "6.0.0",
+  "description": "Browser flight simulator: 6-DOF flight physics, real-scale city, 12 aircraft.",
+  "scripts": {
+    "build": "node tools/build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "three": "0.186.1"
+  }
+}
