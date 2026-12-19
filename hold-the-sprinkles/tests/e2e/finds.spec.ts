@@ -15,7 +15,7 @@ import { CATALOG, CATALOG_INDEX, priceMc } from '../../src/content/catalog.ts';
 import { FINDS } from '../../src/content/finds.ts';
 import { passProp } from '../../src/content/pass.ts';
 import { t } from '../../src/i18n/index.ts';
-import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
+import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { findBonusText } from '../../src/ui/finddata.ts';
 import { expect, test } from './fixtures.ts';
 import { ALL_CERTS, own } from './stage.ts';
@@ -229,19 +229,23 @@ test('the dowsing fork: held on F, its gauge warms, points and measures, it tick
   expect((await state(page)).fork.out).toBe(false);
   await expect(gauge).not.toHaveClass(/\bshow\b/);
 
-  // the needle and the readout (and a longer reach), bought at the Locker with the money for them
+  // the needle and the readout (and a longer reach), bought at the Locker with the money for them, once
+  // the share of the donut they wait for (opensAt) is clear: cleared first as the crew would, through the rules
   const upgrades = ['fork.range', 'fork.needle', 'fork.readout'];
   const cost = upgrades.reduce((sum, id) => sum + priceMc(CATALOG[CATALOG_INDEX.get(id)!], 1), 0);
+  const goal = Math.ceil(Math.max(...upgrades.map((id) => CATALOG[CATALOG_INDEX.get(id)!].opensAt ?? 0)) * TOTAL_SPRINKLES);
   const locker = passProp('locker');
   await page.evaluate(
-    ([ids, mc, u, v]) => {
+    ([ids, mc, goal, u, v]) => {
       const h = window.__hts!;
+      const removed = h.state().removed as number;
+      if (removed < goal) h.crewRemove(goal - removed);
       h.grant(mc);
       h.teleport(u, v);
       h.advance(0.1, 10);
       for (const id of ids) if (!h.command({ t: 'buy', item: id })) throw new Error('refused ' + id);
     },
-    [upgrades, cost, (locker.x + 0.9 * Math.cos(locker.facing)) / R_MAJOR, (locker.y + 0.9 * Math.sin(locker.facing)) / R_TUBE] as const,
+    [upgrades, cost, goal, (locker.x + 0.9 * Math.cos(locker.facing)) / R_MAJOR, (locker.y + 0.9 * Math.sin(locker.facing)) / R_TUBE] as const,
   );
   await at(14);
   // turned a right angle to the left of it: the needle points right

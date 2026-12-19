@@ -190,7 +190,7 @@ describe('milestones table', () => {
       'ladder 1500000',
       'ladder 2500000',
       'share 0.125',
-      'share 0.15',
+      'share 0.16',
       'share 0.25',
       'share 0.35',
       'share 0.45',

@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { PERKS } from '../../src/content/perks.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { MODE_SECONDS } from '../../src/sim/modes.ts';
+import { JUDGED_DRAWS } from '../../tools/balance/bands.ts';
 import { HELP_DRAWS, helpingVerdict } from '../../tools/balance/helping.ts';
 import { MODELS } from '../../tools/balance/models.ts';
 import { coinSeed, runModel } from '../../tools/balance/sim-run.ts';
@@ -40,8 +41,10 @@ describe('the Second Helping measure', () => {
     expect(helpingVerdict([], []).faster).toBe(false);
   });
 
-  it('plays the matrix own run as draw 0 and other throws of the coin as the other draws', () => {
+  it('plays the matrix own runs as the first draws and other throws of the coin as the other draws', () => {
     expect(HELP_DRAWS).toBeGreaterThanOrEqual(4);
+    // the matrix's judged draws (D237) are the first shifts' first draws: the Second Helping plays on past them
+    expect(HELP_DRAWS).toBeGreaterThan(JUDGED_DRAWS);
     for (const seed of [HOUSE_SEED, 11, 44]) {
       expect(coinSeed(seed, 0)).toBe(seed);
       const seeds = new Set(Array.from({ length: HELP_DRAWS }, (_, d) => coinSeed(seed, d)));

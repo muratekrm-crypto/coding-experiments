@@ -28,7 +28,7 @@ const SKELETON: Record<string, number> = {
   'legs.walk': 5, 'legs.skates': 4, 'legs.permits': 8, 'legs.tubePass': 1, 'legs.pager': 1, 'legs.zipline': 1,
   // Crew
   'crew.ants': 1, 'crew.colonies': 7, 'crew.antRate': 6, 'crew.antRange': 5,
-  'crew.bots': 1, 'crew.fleet': 5, 'crew.botWidth': 3, 'crew.botSpeed': 4, 'crew.planner': 1, // fewer, bigger levels (D159, D161); speed in four (D166)
+  'crew.bots': 1, 'crew.fleet': 5, 'crew.botWidth': 3, 'crew.botSpeed': 3, 'crew.planner': 1, // fewer, bigger levels (D159, D161); speed in four (D166), then three (LG-7: the fourth's payback was 3 to 6 times its half hour's)
   'crew.posts': 1, 'crew.postCount': 4, 'crew.postRadius': 5, 'crew.postPull': 4, // posts two at a time (D161), pull in four (D166)
   'crew.flies': 1, 'crew.swarm': 6, 'crew.flag': 1, // the brief's six, all bought before the fan (D166)
   // Paperwork
@@ -61,6 +61,18 @@ describe('the catalog table', () => {
         expect(r, `${c.id} requires ${req}`).toBeGreaterThanOrEqual(0);
         expect(lv, `${c.id} requires ${req} ${lv}`).toBeLessThanOrEqual(levelCount(CATALOG[r]));
       }
+    }
+  });
+
+  it('ties a row to the progress only at a share its card prints exactly (LG-7)', () => {
+    const tied = CATALOG.filter((c) => c.opensAt !== undefined);
+    expect(tied.length).toBeGreaterThan(0);
+    for (const c of tied) {
+      const p = c.opensAt! * 100;
+      expect(p > 0 && p < 100, c.id).toBe(true);
+      // "Arrives when 16% of the donut is clear": whole percents from 10%, tenths below (fmtShare)
+      const printed = p >= 10 ? Math.round(p) : Math.round(p * 10) / 10;
+      expect(Math.abs(p - printed), `${c.id} at ${p}%`).toBeLessThan(1e-9);
     }
   });
 

@@ -13,8 +13,6 @@ import { TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC 
 import {
   CATALOG_LEVELS,
   COMPLETE_STARS,
-  GATED_TO_TWO_HOURS,
-  OPEN_UNTIL_M5_EXIT,
   RISE_FALL,
   RISE_MAX,
   WHOLE_GAME_BANDS,
@@ -254,9 +252,9 @@ describe('the band limits are the brief\'s', () => {
   };
   const withFirst = (key: string, secs: number): RunResult => ({ ...base, firsts: { ...base.firsts, [key]: secs } });
 
-  it('the reference run meets every gated band it can measure (the whole-game bands need the bell; the open ones wait for the M5 exit, D160)', () => {
+  it('the reference run meets every gated band it can measure (the whole-game bands need the bell; none is held open since LG-7)', () => {
     const missed = steadyBands(base)
-      .filter((b) => b.gate && !b.pass && !WHOLE_GAME_BANDS.includes(b.id) && !(OPEN_UNTIL_M5_EXIT.has(b.id) && !GATED_TO_TWO_HOURS.has(b.id)))
+      .filter((b) => b.gate && !b.pass && !WHOLE_GAME_BANDS.includes(b.id))
       .map((b) => `${b.id} ${b.value}`);
     expect(missed).toEqual([]);
   });
@@ -580,7 +578,6 @@ describe('the band limits are the brief\'s', () => {
       expect(valueOf(halves([20, null, 16]), 'payback.rise.seed')).toBe('0-30: 20:00; 60-90: 16:00');
       // no band of one run is called payback.rise: that id is the matrix's pooled band, and nothing holds it open
       expect(steadyBands(halves([10, 20, 15])).some((x) => x.id === 'payback.rise')).toBe(false);
-      expect([OPEN_UNTIL_M5_EXIT.has('payback.rise'), GATED_TO_TWO_HOURS.has('payback.rise')]).toEqual([false, false]);
       expect(RISE_FALL).toBe(0.2);
       expect(RISE_MAX).toBe(44 * 60);
     });
@@ -941,7 +938,6 @@ describe('the band limits are the brief\'s', () => {
       }
       // no band of one run is called removal.rising: that id is the matrix's pooled band, and nothing holds it open
       expect(steadyBands(windows([10, 20, 19])).some((x) => x.id === 'removal.rising')).toBe(false);
-      expect(OPEN_UNTIL_M5_EXIT.has('removal.rising')).toBe(false);
     });
 
     it("removal.rising in the matrix report: every seed's windows to its own Last Call beside the pooled, a fall in bold", () => {

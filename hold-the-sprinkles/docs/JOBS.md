@@ -146,6 +146,13 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   combination, regressions, input lost at pointer-lock changes, layouts, real clicks against direct
   calls.
 - **S-4** (stretch) The second order: "one everything bagel, hold everything".
+- **LG-9** The last late-game band, and room (D249): the best-payback policy's longest gap on seed 22
+  under 4 minutes (4:10 now) with every other band still met under D237; room on the tightest edges
+  (seed 33's share at 4:00, finds pace on house and seed 33, the best gaps of house, 33 and 44); the
+  unjudged draws 3 to 5 checked again, aiming at four seeds of five (the pooled payback median from 2:30
+  to 3:00, seed 44's finds pace); the fan's purchase hint lost behind the handbook notice in
+  `fan.spec.ts` (D248: a staging artifact, or a hint a player can lose too; fixed where it belongs); the
+  screens that stage share-tied rows; the matrix exits 0 and `npm run verify` is green.
 
 ## Tier 5: very hard
 
@@ -180,13 +187,17 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   every band is met on every seed with room (W1 is about two minutes fast; its open items are in D235),
   checked on the unjudged draws 3 to 5; W1's four failing tests passing; `OPEN_UNTIL_M5_EXIT` and
   `GATED_TO_TWO_HOURS` removed; the matrix exits 0; `npm run check` green.
+  *Ran 2026-12-19, merged with one gated band missed* (D238 to D249): the reading built and pinned; W1
+  merged part by part; novelty.max and payback.outliers met on every seed and the open sets removed; the
+  best-payback gap on seed 22 (4:10) missed, and room, the unjudged draws, one fan browser test and the
+  full verify left to LG-9.
 - **M7-14** The final independent review against the brief, with screenshots, and its findings fixed.
 
 ## Order of work
 
 1. M5 exit: M5-1, M5-2, M5-3, M5-4, M5-5, M5-6, M5-7, M5-8, M5-9, M5-10, M5-11, M5-12.
-2. The late game (D190): LG-1, LG-2, LG-3, LG-4, LG-5, LG-6, LG-7, LG-8; M5-14; then M5-13 (verify, commit,
-   demo).
+2. The late game (D190): LG-1, LG-2, LG-3, LG-4, LG-5, LG-6, LG-7, LG-8, LG-9; M5-14; then M5-13 (verify,
+   commit, demo).
 3. M6: M6-1 to M6-24, then M6-25 (demo).
 4. M7: M7-1 to M7-13, then M7-14 (the final review) and the demo.
 5. Stretch goals S-1 to S-4, only after every check passes.

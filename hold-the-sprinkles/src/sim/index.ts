@@ -10,7 +10,7 @@ export { findPluckTargets, variantAt, selectTool, toolReach, pluckCatchment, pou
 export { inletInReach, inletRange, pourRange, hookupReach, pourSpeed, hookupInlet, unloadTarget } from './inlets.ts';
 export { travelling, boardingInlet, zipAnchor, zipAnchorInReach } from './travel.ts';
 export { movementOptions, pushOutOfProps, insideProps, propAt, resolvePropStep } from './player.ts';
-export { buy, buyRefusal, boughtOut, itemState, nextPrice, atCatalog, atPass, requirementsMet, topCertified, colonyCap, botCap, postCap, deriveStats, checkCredit, SHOP_RANGE, type ItemState } from './catalog.ts';
+export { buy, buyRefusal, boughtOut, itemState, nextPrice, atCatalog, atPass, requirementsMet, shareReached, topCertified, colonyCap, botCap, postCap, deriveStats, checkCredit, SHOP_RANGE, type ItemState } from './catalog.ts';
 export { achievementMet, achievementOpen, checkAchievements, earnAchievements, findsTaken, ticketsDone, zonesDone } from './achieve.ts';
 export { updateParty } from './party.ts';
 export { secondHelping, secondHelpingFrom, secondsOpen } from './seconds.ts';

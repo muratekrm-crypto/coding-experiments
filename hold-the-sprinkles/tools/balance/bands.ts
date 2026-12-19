@@ -69,35 +69,9 @@ export function shareAtCheckpoint(r: RunResult, m: number): number | undefined {
   return r.share[m] ?? (r.finish !== null && r.finish <= m * MIN ? 1 : undefined);
 }
 
-/**
- * Whole-game bands the reference does not meet yet while M5 tunes the late
- * game (D160). `--quick` (npm run check, for every commit) prints them (tools/balance/run.ts), and
- * gates the ones that were gated before the runs reached the bell on the first
- * two hours, as it did then; the full run (npm run balance, inside npm run
- * verify) gates all of them on the whole game, so the M5 exit cannot pass while
- * one is open. The yardstick tests' reference run (tests/tools/yardstick.test.ts)
- * passes over the ones `--quick` does not gate. An id leaves this list once its band is met
- * on every seed; the list is empty at the M5 exit.
- */
-// stars.share left the list in M5d: met on every seed of the matrix (71% to 75%). cadence.max left it when the
-// four-minute ceiling moved to the best-payback policy as the brief words it; that policy's band is cadence.best (D186)
-// payback.start and payback.outliers joined it with D198: the band now judges every level whose worth is income, as
-// the catalog card does (the late tweezers, the hand premium and the earning unlocks); their misses are LG-4's repricing
-// share.4:00 and finds.pace joined it with D199: the two milestones it added pay a star each and the perk prices rose
-// with them, the reference takes its perks a few minutes sooner, and the late game answers that strongly (the house
-// seed's share at 4:00 went to 81.8%, its finds to one every 12:11); share.4:00 already missed on three matrix seeds.
-// Both are LG-4's, with the bell and the stars
-// payback.start, finds.pace and cadence.best left it in LG-4: met on every seed of the matrix (the first tweezers
-// level cheaper and the second a bigger step; the crew's spots and the Glazier's stretches as a player picks them)
-// payback.rise left it with D216: the matrix gates it on the five seeds pooled (paybackRiseBand); one seed's reading,
-// payback.rise.seed, is shown and gated nowhere, so --quick no longer gates it on the first two hours either
-// share.4:00 left it in LG-5: met on every seed of the matrix (71.7% to 77.7%) once the late tickets tipped less,
-// the crew's late levels gave less and the late levels were repriced (the bell at 4:18 to 4:25)
-// removal.rising left it with D228: the matrix gates it on the five seeds pooled (removalRisingBand); one seed's
-// reading, removal.rising.seed, is shown and gated nowhere
-export const OPEN_UNTIL_M5_EXIT = new Set<string>(['novelty.max', 'payback.outliers']);
-/** Open bands that were gated on the first two hours before the runs reached the bell; the rest were reported only. */
-export const GATED_TO_TWO_HOURS = new Set<string>(['novelty.max']);
+// The bands held open while M5 tuned the late game (D160) all closed: novelty.max and payback.outliers were the
+// last, met on every seed of the matrix in LG-7, so every band is gated on the whole game (`--quick` on the house
+// seed, the matrix on every seed) and nothing is held open.
 
 /**
  * Bands read over the whole game: a run cut off before the bell cannot meet them (the yardstick
@@ -134,6 +108,92 @@ export function finishBand(model: string, pairs: readonly FinishPair[]): { text:
     };
   }
   return { text: 'finishes within twice the reference time', pass: pairs.every((x) => x.finish !== null && x.ref !== null && x.finish <= 2 * x.ref) };
+}
+
+/** A finishing band's reading of one run against the reference's (`finishBand`), as the matrix report shows it. */
+export function finishValue(model: string, x: FinishPair): string {
+  if (x.finish === null) return `not by ${fmtHms(x.secs)}`;
+  if (model === 'casual') return fmtHms(x.finish);
+  const ratio = x.ref === null ? '-' : `${(x.finish / x.ref).toFixed(2)}x`;
+  return model === 'expert' ? `${fmtHms(x.finish)}, ${ratio}` : ratio;
+}
+
+// ---- two of three (D237)
+
+/**
+ * The draws of a player's coin that a band is judged on (D237, the user's answer to D236): a player whose run depends
+ * on its coin (policies.ts COIN_PLAYERS) plays every seed's draws 0, 1 and 2 (sim-run.ts coinSeed). A band judged on
+ * one seed's run is met there when at least two of that seed's three runs meet it; a band read on the seeds pooled
+ * (D216's payback medians, D228's removal rate) is pooled at each draw and met when at least two of the three draws'
+ * pools meet it. A player that flips no coin plays one run, which is every draw of its own. With three throws of the
+ * reference's random fifth the middle one decides: one unlucky throw in three is not read as the game's pace.
+ */
+export const JUDGED_DRAWS = 3;
+/** How many of the JUDGED_DRAWS readings must meet a band (D237: two of three). */
+export const MET_OF = 2;
+/** The draws judged: 0, 1 and 2. */
+export const DRAWS: readonly number[] = Array.from({ length: JUDGED_DRAWS }, (_, d) => d);
+
+/** Two of three (D237): is a band met, from whether each of a seed's three runs (or each draw's pool) met it? */
+export function metOnDraws(passes: readonly boolean[]): boolean {
+  if (passes.length !== JUDGED_DRAWS) throw new Error(`a band is judged on ${JUDGED_DRAWS} draws, not ${passes.length}`);
+  return passes.filter(Boolean).length >= MET_OF;
+}
+
+/** One draw's reading of a band: what it measured and whether it met the band. */
+export interface DrawReading {
+  value: string;
+  pass: boolean;
+}
+
+/** A band judged on the three draws (D237): each draw's reading, in draw order, and the verdict. */
+export interface DrawnBand {
+  id: string;
+  text: string;
+  gate: boolean;
+  runs: DrawReading[];
+  pass: boolean;
+}
+
+/**
+ * The bands of a seed's three runs (one list a draw, each as `steadyBands` gives it, in draw order), or of the three
+ * draws' pools (one band a list), judged two of three.
+ */
+export function judgeOnDraws(byDraw: readonly (readonly BandResult[])[]): DrawnBand[] {
+  if (byDraw.length !== JUDGED_DRAWS) throw new Error(`a band is judged on ${JUDGED_DRAWS} draws, not ${byDraw.length}`);
+  return byDraw[0].map((b0, k) => {
+    const runs = byDraw.map((bs) => {
+      const b = bs[k];
+      if (b === undefined || b.id !== b0.id) throw new Error(`the draws' bands differ at ${b0.id}`);
+      return { value: b.value, pass: b.pass };
+    });
+    return { id: b0.id, text: b0.text, gate: b0.gate, runs, pass: metOnDraws(runs.map((r) => r.pass)) };
+  });
+}
+
+/** A band read on the seeds pooled (`paybackRiseBand`, `removalRisingBand`), pooled at each draw (one list of runs a draw) and judged two of three. */
+export function pooledOnDraws(byDraw: readonly (readonly RunResult[])[], band: (runs: readonly RunResult[]) => BandResult): DrawnBand {
+  return judgeOnDraws(byDraw.map((runs) => [band(runs)]))[0];
+}
+
+/**
+ * A finishing band on one seed (D237): each of the player's draws against the reference's run of the same draw (a
+ * player that flips no coin has one run, set against each of the reference's three), met when two of the three meet
+ * it (`finishBand`).
+ */
+export function finishOnDraws(model: string, pairs: readonly FinishPair[]): { runs: DrawReading[]; pass: boolean } {
+  const runs = pairs.map((x) => ({ value: finishValue(model, x), pass: finishBand(model, [x]).pass }));
+  return { runs, pass: metOnDraws(runs.map((r) => r.pass)) };
+}
+
+/**
+ * A judged band's cell in the report: the three readings in draw order, a reading that missed in bold (its own bold
+ * dropped), and how many met it ("79.7% · **81.3%** · 78.0% (2 of 3)"). `missed` marks a reading that missed, for text
+ * that is not markdown.
+ */
+export function drawnCell(b: { runs: readonly DrawReading[] }, missed: (v: string) => string = (v) => `**${v}**`): string {
+  const met = b.runs.filter((r) => r.pass).length;
+  return `${b.runs.map((r) => (r.pass ? r.value : missed(r.value.replace(/\*\*/g, '')))).join(' · ')} (${met} of ${b.runs.length})`;
 }
 
 /** Every built catalog level, as "item#level". */
@@ -425,15 +485,15 @@ export function milestoneSpacingTable(all: readonly RunResult[], players: readon
   const L: string[] = [];
   L.push('## Milestone spacing, every player', '');
   L.push(
-    'Until the countdown: the longest gap between milestones (the brief: at most 15 minutes) and, after the slash, the shortest where a threshold was chosen for the curve (at least 5; the brief\'s own 1-2-5 rungs and tenths may come faster). Gated for the reference (its table above), shown for the other players; bold is out of the band (D199).',
+    'Until the countdown: the longest gap between milestones (the brief: at most 15 minutes) and, after the slash, the shortest where a threshold was chosen for the curve (at least 5; the brief\'s own 1-2-5 rungs and tenths may come faster). Gated for the reference (its table above, two of three: D237), shown for the other players; a player that flips a coin shows its draws 0, 1 and 2 in order; bold is out of the band (D199).',
     '',
   );
   L.push(`| Player | ${seeds.map(seedName).join(' | ')} |`);
   L.push(`|---|${seeds.map(() => '---').join('|')}|`);
   for (const model of players) {
     const cells = seeds.map((seed) => {
-      const r = all.find((x) => x.model === model && x.seed === seed);
-      return r ? milestoneSpacingCell(r) : '-';
+      const rs = all.filter((x) => x.model === model && x.seed === seed).sort((a, b) => a.draw - b.draw);
+      return rs.length ? rs.map(milestoneSpacingCell).join(' · ') : '-';
     });
     L.push(`| ${MODELS[model].label}${model === 'steady' ? ' (gated)' : ''} | ${cells.join(' | ')} |`);
   }

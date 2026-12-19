@@ -57,13 +57,36 @@ import type { PolicyId } from './models.ts';
 
 const CERT = catalogIndex(CERT_ITEM);
 
-/** A small deterministic generator for the policies' coin flips (not the simulation's). */
+/**
+ * MurmurHash3's 32-bit finaliser (fmix32): a standard integer mixer, a bijection on 32-bit integers in which every
+ * input bit moves about half of the output bits. Seeds that differ by a few units come out unrelated.
+ */
+export function fmix32(h: number): number {
+  h >>>= 0;
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x85ebca6b);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0xc2b2ae35);
+  h ^= h >>> 16;
+  return h >>> 0;
+}
+
+/**
+ * A small deterministic generator for the policies' coin flips (not the simulation's): xorshift32, its state the seed
+ * through `fmix32`. Seeded straight from the seed, as it was before LG-7, the nearby seeds of the matrix (11, 22, 33,
+ * 44) and the draws of one seed started from nearby states, and an xorshift's first outputs from nearby states are
+ * nearly equal: the five seeds' openings were nearly one run (D232). Mixed first, every seed and draw flips its own
+ * coin from the first flip on.
+ */
 export class Coin {
   private x: number;
+  /** How many times it has been flipped: a player that flips no coin plays one run for every draw (D237). */
+  flips = 0;
   constructor(seed: number) {
-    this.x = (seed ^ 0x2545f491) >>> 0 || 1;
+    this.x = fmix32(seed) || 1;
   }
   next(): number {
+    this.flips++;
     let x = this.x;
     x ^= x << 13;
     x >>>= 0;
@@ -74,6 +97,21 @@ export class Coin {
     return x / 4294967296;
   }
 }
+
+/** The coin a player of the matrix flips on a seed (`coinSeed` in sim-run.ts gives the seed of each draw). */
+export function coinFor(id: PolicyId, seed: number): Coin {
+  return new Coin(seed * 31 + id.length);
+}
+
+/**
+ * The players whose run depends on their coin (D237), as `decide` and `perkChoice` below flip it: the reference rule's
+ * random fifth (the reference, and the policies of the matrix that fall back on it: the saver when no tool unlock is
+ * ahead, the rusher when no certificate is affordable, no-crew, the crew manager and the completionist) and every pick
+ * of the random policy. They play every seed's draws 0, 1 and 2 and are judged two of three. The fast expert, the
+ * casual player and the best-payback and cheapest policies flip no coin: their one run is every draw of theirs (the
+ * matrix checks that they flipped none).
+ */
+export const COIN_PLAYERS: ReadonlySet<PolicyId> = new Set<PolicyId>(['steady', 'random', 'saver', 'rusher', 'nocrew', 'manager', 'completionist']);
 
 /** Why a policy chose what it bought: a gate it saves for, its best payback, its random pick, the cheapest item, or a certificate it needs to go on. */
 export type Why = 'gate' | 'best' | 'random' | 'cheapest' | 'stuck';
@@ -196,8 +234,13 @@ export class Policy {
   private readonly handsUntil: number;
   constructor(id: PolicyId, seed: number, handsUntil = Infinity) {
     this.id = id;
-    this.coin = new Coin(seed * 31 + id.length);
+    this.coin = coinFor(id, seed);
     this.handsUntil = handsUntil;
+  }
+
+  /** How many times this player has flipped its coin so far. */
+  get flips(): number {
+    return this.coin.flips;
   }
 
   /** May this player buy the item at all (now)? */

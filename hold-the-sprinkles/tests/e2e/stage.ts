@@ -5,7 +5,8 @@
 import type { Page } from '@playwright/test';
 import { CATALOG as ROWS, CATALOG_INDEX, priceMc } from '../../src/content/catalog.ts';
 import { passProp } from '../../src/content/pass.ts';
-import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
+import { ZONES } from '../../src/content/zones.ts';
+import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { BTN_USE } from '../../src/sim/state.ts';
 
 /** Buy through the rules, failing the stage if a purchase is refused. Runs in the page. */
@@ -16,8 +17,25 @@ export const BUY = `
 `;
 
 /**
+ * The certificate level whose zones, with the first, hold `share` of the donut and a point more (the
+ * crew's staging leaves the Pass its own tiles: h.crewRemove).
+ */
+function certsFor(share: number): number {
+  const zones = ROWS[CATALOG_INDEX.get('paper.cert')!].zones ?? [];
+  const shareOf = (id: number): number => ZONES.find((z) => z.id === id)!.share;
+  let held = shareOf(1);
+  for (let l = 0; l < zones.length; l++) {
+    if (held >= share + 0.01) return l;
+    held += shareOf(zones[l]);
+  }
+  return zones.length;
+}
+
+/**
  * Every purchase needed to own each target at its level, requirements first,
- * and what they cost in all (mc).
+ * and what they cost in all (mc). A row that arrives with the progress (`opensAt`, LG-7) waits for its
+ * share of the donut: the certificates for the zones that hold it come first, then a step
+ * `clear <share>` that own() turns into the crew clearing it through the rules.
  */
 export function plan(targets: readonly (readonly [string, number])[]): { ids: string[]; mc: number } {
   const have = new Map<string, number>();
@@ -28,6 +46,10 @@ export function plan(targets: readonly (readonly [string, number])[]): { ids: st
     if (i === undefined) throw new Error('no catalog row ' + id);
     const item = ROWS[i];
     for (const [r, l] of item.requires ?? []) need(r, l);
+    if (item.opensAt !== undefined && level > 0 && (have.get(id) ?? 0) === 0) {
+      need('paper.cert', certsFor(item.opensAt));
+      ids.push(`clear ${item.opensAt}`);
+    }
     while ((have.get(id) ?? 0) < level) {
       const next = (have.get(id) ?? 0) + 1;
       mc += priceMc(item, next);
@@ -42,12 +64,28 @@ export function plan(targets: readonly (readonly [string, number])[]): { ids: st
 /** Every zone's certificate: area tools and the crew only work where a zone is certified. */
 export const ALL_CERTS = ['paper.cert', ROWS[CATALOG_INDEX.get('paper.cert')!].price.length] as const;
 
+/**
+ * In the page: clear `share` of the donut, if it is not clear yet, as the crew would, through the rules
+ * (h.crewRemove: whole cells from the far tiles of the certified zones). For the rows that arrive with
+ * the progress (`opensAt`).
+ */
+export const CLEAR_TO = `
+  const clearTo = (share) => {
+    const goal = Math.ceil(share * ${TOTAL_SPRINKLES});
+    const done = ${TOTAL_SPRINKLES} - h.state().remaining;
+    if (done < goal) h.crewRemove(goal - done);
+  };
+`;
+
 /** Buy everything the targets need, in order, with the money for it granted first. Runs in the page (h is the hooks). */
 export function own(targets: readonly (readonly [string, number])[]): string {
   const p = plan(targets);
-  return `${BUY}
+  return `${BUY}${CLEAR_TO}
   h.grant(${p.mc + 10_000_000});
-  for (const id of ${JSON.stringify(p.ids)}) buy(id);`;
+  for (const id of ${JSON.stringify(p.ids)}) {
+    if (id.startsWith('clear ')) clearTo(Number(id.slice(6)));
+    else buy(id);
+  }`;
 }
 
 /**

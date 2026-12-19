@@ -60,6 +60,9 @@ export interface Loop {
 export interface RunResult {
   model: PolicyId;
   seed: number;
+  /** Which draw of the player's coin it played (`coinSeed`), and how many times it flipped the coin (D237). */
+  draw: number;
+  flips: number;
   secs: number;
   firsts: Record<string, number | null>;
   purchases: Purchase[];
@@ -141,6 +144,8 @@ const BEAT_TEXT: Record<string, string> = {
   'system.zipline': 'system: zipline',
   'system.planner': 'system: route planner',
   'system.flag': 'system: the swarm flag',
+  'system.needle': "system: the fork's needle",
+  'system.readout': "system: the fork's readout",
 };
 
 /** The milestones that are beats (something new, "a major milestone"): the tenths of the donut and the start of the countdown (content/beats.ts, D199). */
@@ -167,9 +172,9 @@ export interface HelpingFrom {
 
 /**
  * The seed of a model player's coin (the one purchase in five that is any affordable item, and the random players'
- * choices) for one draw of it on a seed. Draw 0 is the seed itself, as every run of the matrix plays it; other draws
- * play the same donut with the same policy and other throws of the coin, to measure how far the result of one run
- * is from the policy's own (D200).
+ * choices) for one draw of it on a seed. Draw 0 is the seed itself; other draws play the same donut with the same
+ * policy and other throws of the coin. The matrix plays draws 0, 1 and 2 of every player whose run depends on its coin
+ * and judges a band two of three (D237); the Second Helping reading plays one more (D200).
  */
 export function coinSeed(seed: number, draw: number): number {
   return draw === 0 ? seed : seed + 7919 * draw;
@@ -347,6 +352,8 @@ export function runModel(seed: number, model: PolicyId, untilSecs: number, onMin
   return {
     model,
     seed,
+    draw,
+    flips: bot.policy.flips,
     secs: s.tick / 60,
     firsts,
     openings,

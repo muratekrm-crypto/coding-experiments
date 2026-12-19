@@ -23,7 +23,8 @@
 // the end of the shift, 6 the progress record, 7 achievements, the Staff Party
 // Fund and the Second Helping (M5), 8 the fund as a sink: its own total, paid
 // from the buy-out on, 9 what each ticket on the rail asks for and the stars
-// each ticket done paid.
+// each ticket done paid, 10 four mid-game orders (two by hand, two for a
+// find) turned tile orders and the busbots' speed in three levels, not four.
 
 import { CATALOG, CERT_ITEM, catalogIndex, findItem, levelCount } from '../content/catalog.ts';
 import { BOT_TUNING } from '../content/crew.ts';
@@ -340,7 +341,7 @@ function levelsById(levels: Uint8Array): Record<string, number> {
 }
 
 /** State schemas this build can bring up to date (the current one needs nothing). */
-const MIGRATABLE_SCHEMAS = new Set([2, 3, 4, 5, 6, 7, 8, STATE_SCHEMA]);
+const MIGRATABLE_SCHEMAS = new Set([2, 3, 4, 5, 6, 7, 8, 9, STATE_SCHEMA]);
 
 /**
  * Schema 2 to 3: logistics and crew arrived. Nobody had any of it yet, so it
@@ -532,6 +533,53 @@ function schema8to9(h: Record<string, unknown>): Record<string, unknown> {
 }
 
 /**
+ * The deck's rows whose order changed with schema 10: the hand orders of 200
+ * and 300 became tile orders of 10 and 30 (LG-6), and the find orders at
+ * 712,000 and 2,790,000 tile orders of 15 and 25 (LG-8: a find order waits for
+ * the fork's needle, which now arrives at 16%), all in the same places.
+ */
+export const REPRINTED_AT_10: readonly number[] = ['tiles10', 'tiles15', 'tiles25', 'tiles30'].map((id) => TICKETS.findIndex((t) => t.id === id));
+
+/**
+ * The catalog rows that lost levels with schema 10 (LG-7), with what the lost
+ * levels cost: the busbots' speed went from four levels to three, and the
+ * fourth cost $6,000,000.
+ */
+export const RECOUNTED_AT_10: readonly { id: string; levels: number; refundMc: number }[] = [{ id: 'crew.botSpeed', levels: 3, refundMc: 6_000_000 * 100_000 }];
+
+/**
+ * Schema 9 to 10: one of those rows on the rail was printed as a hand order
+ * or a find order; it goes back to the top of the deck and prints again, as a
+ * tile order, on the first tick (its point has come, and its slot is free).
+ * Done, gone or still in the deck, nothing about it changes: the stars it paid
+ * were the plain one either way. A row bought past its new last level keeps
+ * the last level, and the money for the levels it lost goes back into the
+ * pocket.
+ */
+function schema9to10(h: Record<string, unknown>): Record<string, unknown> {
+  const isOld = (t: unknown): boolean => !!t && typeof t === 'object' && REPRINTED_AT_10.includes((t as { k?: unknown }).k as number);
+  let out: Record<string, unknown> = { ...h, schema: 10 };
+  if (Array.isArray(h.rail) && Array.isArray(h.deck)) {
+    const back = (h.rail as unknown[]).filter(isOld).map((t) => (t as { k: number }).k);
+    out = { ...out, rail: (h.rail as unknown[]).filter((t) => !isOld(t)), deck: [...back, ...(h.deck as unknown[])] };
+  }
+  const levels = h.levels;
+  if (levels && typeof levels === 'object' && !Array.isArray(levels) && typeof h.money === 'number') {
+    const lv = { ...(levels as Record<string, unknown>) };
+    let money = h.money;
+    for (const r of RECOUNTED_AT_10) {
+      const n = lv[r.id];
+      if (typeof n === 'number' && n > r.levels) {
+        lv[r.id] = r.levels;
+        money += r.refundMc;
+      }
+    }
+    out = { ...out, levels: lv, money };
+  }
+  return out;
+}
+
+/**
  * Bring an older header up to the current format and schema. Format 1 (the
  * toy) had no catalog, colonies, debt or Time Clock: they start empty, exactly
  * as they would have in a new game. Each later schema step adds what arrived
@@ -568,6 +616,7 @@ export function migrateHeader(raw: unknown): { header: SaveHeader; from: number;
   if (h.schema === 6) h = schema6to7(h);
   if (h.schema === 7) h = schema7to8(h);
   if (h.schema === 8) h = schema8to9(h);
+  if (h.schema === 9) h = schema9to10(h);
   return { header: h as unknown as SaveHeader, from: from as number, fromSchema };
 }
 

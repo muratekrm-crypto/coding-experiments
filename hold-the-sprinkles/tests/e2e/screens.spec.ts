@@ -1176,7 +1176,7 @@ const FIXTURES: Fixture[] = [
   // Ticket radar taken at the Pass (stars from the milestones to 200,000 removed, which open a second slot
   // on the rail): a colour ticket for zone 1 and a find ticket on the rail, a find (the tiny screw, 39 m
   // out) uncovered and marked. The player stands 10 m to the side of the find and 4 m beyond it from the
-  // Pass, looking half way between the find and the Pass: the find's mark (Table 8) and, around the Pass,
+  // Pass, looking half way between the find and the Pass: the find's mark (Table 2) and, around the Pass,
   // zone 1's (Table 3) and the Pass's own, each named, none running into another.
   {
     name: 'ticket-radar',
@@ -1187,7 +1187,7 @@ const FIXTURES: Fixture[] = [
       h.uncoverFind(${FIND_SCREW}, 'crew');
       h.markFind(${FIND_SCREW});
       h.dealTicket('red200', 0);
-      h.dealTicket('find1', 1);
+      h.dealTicket('find3', 1);
       h.teleport(0, ${0.6 / R_TUBE});
       if (!h.command({ t: 'perk', id: 'ticketRadar', on: true })) throw new Error('could not take the rule');
       // on the frosting unrolled about the Pass, as the compass takes bearings

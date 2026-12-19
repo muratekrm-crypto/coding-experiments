@@ -3,11 +3,16 @@
 // measured on what they do.
 //
 //   node tools/balance/run.ts            the matrix: every model player and every policy
-//                                        of the matrix on every seed (one worker thread a
-//                                        core); writes docs/BALANCE.md and docs/balance/*.csv
-//   node tools/balance/run.ts --quick    the reference player on the house seed
+//                                        of the matrix on every seed, draws 0, 1 and 2 of
+//                                        every player that flips a coin (one worker thread
+//                                        a core); writes docs/BALANCE.md and docs/balance/*.csv
+//   node tools/balance/run.ts --quick    the reference player on the house seed, its three
+//                                        draws side by side, and the best-payback policy
 //                                        (for npm run check); writes nothing
 //
+// Two of three (D237): a band judged on one seed's run is met there when at least
+// two of the seed's three runs meet it, and a band read on the seeds pooled is
+// pooled at each draw and met when at least two of the three pools meet it.
 // Exit code 1 when a gated band is missed on any seed. Every run goes to the
 // bell (the whole game, M5), cut off at capMin if it has not rung it; the bands
 // that are still reported say why (see docs/BALANCE.md).
@@ -25,31 +30,39 @@ import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { MODE_FIRST, MODE_NO_CREW, MODE_SECONDS } from '../../src/sim/modes.ts';
 import {
   CATALOG_LEVELS,
-  GATED_TO_TWO_HOURS,
-  OPEN_UNTIL_M5_EXIT,
+  DRAWS,
+  JUDGED_DRAWS,
   RISE_FALL,
   RISE_MAX,
   beatGaps,
   bestGapBand,
+  drawnCell,
   finishBand,
+  finishOnDraws,
   fmtClock,
   fmtHms,
+  judgeOnDraws,
   median,
+  metOnDraws,
   milestoneSpacingTable,
   paybackRiseBand,
   paybackRiseTable,
   paybacks,
   playerShareMin,
+  pooledOnDraws,
   purchaseGaps,
   removalRisingBand,
   removalRisingTable,
   shareAtSec,
   steadyBands,
+  type DrawReading,
+  type FinishPair,
 } from './bands.ts';
 import { MATRIX_POLICIES, MODELS, type PolicyId } from './models.ts';
 import { HELP_DRAWS, helpingVerdict } from './helping.ts';
+import { COIN_PLAYERS } from './policies.ts';
 import { runAll, type Job } from './pool.ts';
-import { runModel, type RunResult } from './sim-run.ts';
+import { type RunResult } from './sim-run.ts';
 
 /**
  * How far a run may go, in minutes: every run stops at the bell and is cut off
@@ -64,13 +77,27 @@ export function capMin(model: PolicyId): number {
   if (model === 'casual') return 420;
   return 600;
 }
-// OPEN_UNTIL_M5_EXIT and GATED_TO_TWO_HOURS, the bands open until the M5 exit (D160), live in bands.ts, where the yardstick tests read them too (D198)
-/** The quick gate's first-two-hours horizon for the open bands: the runs' horizon before they reached the bell (D158). */
-const TWO_HOURS_MIN = 122;
 
 /** The seeds of the matrix; the house seed is the one every first shift uses. */
 export const MATRIX_SEEDS = [HOUSE_SEED, 11, 22, 33, 44];
 const MODELS_RUN: PolicyId[] = ['steady', 'expert', 'casual'];
+
+/** The draws of its coin a player plays on each seed (D237): 0, 1 and 2 when its run depends on the coin, else its one run. */
+export function drawsOf(model: PolicyId): readonly number[] {
+  return COIN_PLAYERS.has(model) ? DRAWS : [0];
+}
+
+/** A player that flips no coin plays one run for every draw (D237): it must not have flipped one. */
+function checkCoins(runs: readonly RunResult[]): void {
+  for (const r of runs) {
+    if (!COIN_PLAYERS.has(r.model) && r.flips > 0) {
+      throw new Error(`${r.model} flipped its coin ${r.flips} times on seed ${r.seed}: a player whose run depends on its coin plays three draws (policies.ts COIN_PLAYERS)`);
+    }
+  }
+}
+
+/** A reading that missed, in text that is not markdown (the console). */
+const missedPlain = (v: string): string => `${v} (missed)`;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const docs = join(root, 'docs');
@@ -106,50 +133,38 @@ function plaquesOf(r: RunResult): { n: number; missing: string[] } {
   return { n: PLAQUE_ROWS.length - missing.length, missing };
 }
 
-function quick(): void {
-  const r = runModel(HOUSE_SEED, 'steady', capMin('steady') * 60);
-  const bands = steadyBands(r);
+async function quick(): Promise<void> {
+  const t0 = performance.now();
+  // the reference's three draws (D237) and the best-payback policy's one run, side by side
+  const jobs: Job[] = [...DRAWS.map((draw): Job => ({ seed: HOUSE_SEED, model: 'steady', secs: capMin('steady') * 60, draw })), { seed: HOUSE_SEED, model: 'best', secs: capMin('best') * 60 }];
+  const done = await runAll(jobs);
+  checkCoins(done);
+  const refs = done.slice(0, JUDGED_DRAWS);
+  const best = done[JUDGED_DRAWS];
+  const bands = judgeOnDraws(refs.map((r) => steadyBands(r)));
   let failed = 0;
-  let open = 0;
   for (const b of bands) {
     if (!b.gate) continue;
-    if (!b.pass && OPEN_UNTIL_M5_EXIT.has(b.id)) {
-      open++;
-      console.log(`open  ${b.text}: ${b.value} (to meet by the M5 exit, D160)`);
-      continue;
-    }
     if (!b.pass) failed++;
-    console.log(`${b.pass ? 'pass' : 'FAIL'}  ${b.text}: ${b.value}`);
+    console.log(`${b.pass ? 'pass' : 'FAIL'}  ${b.text}: ${drawnCell(b, missedPlain)}`);
   }
   // one seed cannot pool: the house seed's own readings of the payback rise and the removal rate's rise are shown, not
-  // gated (D216, D228; the matrix gates the five seeds pooled)
+  // gated (D216, D228; the matrix gates the five seeds pooled at each draw)
   for (const id of ['payback.rise.seed', 'removal.rising.seed']) {
     const own = bands.find((b) => b.id === id)!;
-    console.log(`note  ${own.text}: ${own.value} (alone it would ${own.pass ? 'meet' : 'miss'} the band)`);
-  }
-  // the open bands that were gated before the runs reached the bell: still gated on the first two hours
-  const early = runModel(HOUSE_SEED, 'steady', TWO_HOURS_MIN * 60);
-  for (const b of steadyBands(early)) {
-    if (!GATED_TO_TWO_HOURS.has(b.id)) continue;
-    if (!b.pass) failed++;
-    console.log(`${b.pass ? 'pass' : 'FAIL'}  ${b.text}, to ${TWO_HOURS_MIN} min: ${b.value}`);
+    console.log(`note  ${own.text}: ${drawnCell(own, missedPlain)} (alone it would ${own.pass ? 'meet' : 'miss'} the band)`);
   }
   // the brief's four-minute ceiling on the gap between purchases is for a policy that buys the best affordable
-  // item: the best-payback policy, on the house seed to the bell (D186)
-  const best = runModel(HOUSE_SEED, 'best', capMin('best') * 60);
+  // item: the best-payback policy, on the house seed to the bell (D186); it flips no coin, so it plays one run
   const gap = bestGapBand(best);
-  if (!gap.pass && OPEN_UNTIL_M5_EXIT.has(gap.id)) {
-    open++;
-    console.log(`open  ${gap.text}: ${gap.value} (to meet by the M5 exit, D160)`);
-  } else {
-    if (!gap.pass) failed++;
-    console.log(`${gap.pass ? 'pass' : 'FAIL'}  ${gap.text}: ${gap.value}`);
-  }
-  const pl = plaquesOf(r);
-  console.log(`note  plaques by the bell: ${pl.n} of ${PLAQUE_ROWS.length}${pl.missing.length ? ` (not: ${pl.missing.join(', ')})` : ''}; the matrix gates them`);
-  const ending = r.finish === null ? `no bell by ${fmtHms(r.secs)}` : `the bell at ${fmtHms(r.finish)}`;
-  const opened = open ? `; ${open} band(s) open until the M5 exit` : '';
-  console.log(`balance --quick: reference player, house seed, ${ending}, in ${((r.ms + early.ms + best.ms) / 1000).toFixed(1)} s (with the best-payback policy's run); ${failed ? failed + ' gated band(s) missed' : 'every gated band met'}${opened}`);
+  if (!gap.pass) failed++;
+  console.log(`${gap.pass ? 'pass' : 'FAIL'}  ${gap.text}: ${gap.value}`);
+  const pl = refs.map(plaquesOf);
+  console.log(`note  plaques by the bell: ${pl.map((x) => x.n).join(' · ')} of ${PLAQUE_ROWS.length} (draws 0, 1 and 2); the matrix gates them`);
+  const ending = refs.map((r) => (r.finish === null ? `no bell by ${fmtHms(r.secs)}` : fmtHms(r.finish))).join(', ');
+  console.log(
+    `balance --quick: reference player, house seed, draws 0, 1 and 2 judged two of three (D237), the bell at ${ending}; with the best-payback policy's run, ${((performance.now() - t0) / 1000).toFixed(1)} s side by side; ${failed ? failed + ' gated band(s) missed' : 'every gated band met'}`,
+  );
   process.exit(failed ? 1 : 0);
 }
 
@@ -192,10 +207,12 @@ function reachMin(r: RunResult, share: number): number | null {
   return null;
 }
 
-/** One policy on one seed against the reference player on the same seed. */
+/** One policy on one seed against the reference player on the same seed and draw. */
 interface PolicyRow {
   model: PolicyId;
   seed: number;
+  /** The reference's draw it is set against: its own draw, or for a player that flips no coin its one run against each. */
+  draw: number;
   s30: number;
   s60: number;
   s120: number;
@@ -218,6 +235,7 @@ function policyRow(r: RunResult, ref: RunResult): PolicyRow {
   return {
     model: r.model,
     seed: r.seed,
+    draw: ref.draw,
     s30: s(r, 30),
     s60: s(r, 60),
     s120: s(r, 120),
@@ -241,37 +259,52 @@ async function matrix(): Promise<void> {
   const t0 = performance.now();
   const players: PolicyId[] = [...MODELS_RUN, ...MATRIX_POLICIES];
   const jobs: Job[] = [];
-  for (const model of players) for (const seed of MATRIX_SEEDS) jobs.push({ seed, model, secs: capMin(model) * 60 });
+  for (const model of players) for (const seed of MATRIX_SEEDS) for (const draw of drawsOf(model)) jobs.push({ seed, model, secs: capMin(model) * 60, draw });
   // in the order of the jobs, whatever order the workers finished in (the CSV and the report are stable)
-  const order = new Map(jobs.map((j, i) => [`${j.model}/${j.seed}`, i]));
-  const all = (await runAll(jobs)).sort((a, b) => order.get(`${a.model}/${a.seed}`)! - order.get(`${b.model}/${b.seed}`)!);
+  const key = (model: PolicyId, seed: number, draw: number): string => `${model}/${seed}/${draw}`;
+  const order = new Map(jobs.map((j, i) => [key(j.model, j.seed, j.draw ?? 0), i]));
+  const all = (await runAll(jobs)).sort((a, b) => order.get(key(a.model, a.seed, a.draw))! - order.get(key(b.model, b.seed, b.draw))!);
+  checkCoins(all);
+  const byKey = new Map(all.map((r) => [key(r.model, r.seed, r.draw), r]));
+  /** A player's run on a seed at a draw: a player that flips no coin has one run, which is every draw of its own. */
+  const runOf = (model: PolicyId, seed: number, draw: number): RunResult => byKey.get(key(model, seed, COIN_PLAYERS.has(model) ? draw : 0))!;
+  /** The reference's runs of one draw, a seed each: the pools of D216 and D228 at that draw. */
+  const steadyAt = (draw: number): RunResult[] => MATRIX_SEEDS.map((seed) => runOf('steady', seed, draw));
+  /** The matrix at one draw: every player on every seed (a player that flips no coin, its one run). */
+  const matrixAt = (draw: number): RunResult[] => players.flatMap((model) => MATRIX_SEEDS.map((seed) => runOf(model, seed, draw)));
   const runs = all.filter((r) => MODELS_RUN.includes(r.model));
-  const steady = runs.filter((r) => r.model === 'steady');
-  const refOf = (seed: number): RunResult => steady.find((r) => r.seed === seed)!;
-  const policyRows = all.filter((r) => r.model !== 'steady').map((r) => policyRow(r, refOf(r.seed)));
-  const bandsBySeed = steady.map((r) => steadyBands(r));
-  const ids = bandsBySeed[0].map((b) => b.id);
+  // every player against the reference on the same seed and draw
+  const policyRows = players.filter((m) => m !== 'steady').flatMap((model) => MATRIX_SEEDS.flatMap((seed) => DRAWS.map((d) => policyRow(runOf(model, seed, d), runOf('steady', seed, d)))));
+  // the reference's bands on each seed, its three draws judged two of three (D237)
+  const judged = MATRIX_SEEDS.map((seed) => judgeOnDraws(DRAWS.map((d) => steadyBands(runOf('steady', seed, d)))));
+  const ids = judged[0].map((b) => b.id);
   let failed = 0;
-  for (const bs of bandsBySeed) for (const b of bs) if (b.gate && !b.pass) failed++;
-  // the payback medians' rise, read on the reference's levels from every seed pooled by half hour (D216)
-  const rise = paybackRiseBand(steady);
+  for (const bs of judged) for (const b of bs) if (b.gate && !b.pass) failed++;
+  // the payback medians' rise, read on the reference's levels from every seed pooled by half hour (D216), at each draw
+  const rise = pooledOnDraws(DRAWS.map(steadyAt), paybackRiseBand);
   if (!rise.pass) failed++;
-  // the removal rate's rise, read on the reference's runs of every seed pooled by ten-minute window (D228)
-  const removal = removalRisingBand(steady);
+  // the removal rate's rise, read on the reference's runs of every seed pooled by ten-minute window (D228), at each draw
+  const removal = pooledOnDraws(DRAWS.map(steadyAt), removalRisingBand);
   if (!removal.pass) failed++;
-  // the matrix: finishing bands by player; every level bought by the best-payback policy before 95% of the donut
-  const finishBands = new Map<PolicyId, { text: string; pass: boolean }>();
+  // the matrix's finishing bands by player, on each seed: each draw against the reference's of the same draw
+  const finishBands = new Map<PolicyId, { text: string; seeds: { seed: number; runs: DrawReading[]; pass: boolean }[]; pass: boolean }>();
   for (const model of players) {
     if (model === 'steady') continue;
-    const fb = finishBand(
-      model,
-      policyRows.filter((x) => x.model === model).map((x) => ({ finish: x.finish, secs: x.secs, ref: refOf(x.seed).finish })),
-    );
+    const seeds = MATRIX_SEEDS.map((seed) => {
+      const pairs: FinishPair[] = DRAWS.map((d) => {
+        const r = runOf(model, seed, d);
+        return { finish: r.finish, secs: r.secs, ref: runOf('steady', seed, d).finish };
+      });
+      return { seed, ...finishOnDraws(model, pairs) };
+    });
+    const fb = { text: finishBand(model, []).text, seeds, pass: seeds.every((x) => x.pass) };
     finishBands.set(model, fb);
     if (!fb.pass) failed++;
   }
+  // every level bought by the best-payback policy before 95% of the donut (it flips no coin: one run a seed)
+  const bestRuns = MATRIX_SEEDS.map((seed) => runOf('best', seed, 0));
   const bestLate: string[] = [];
-  for (const r of all.filter((x) => x.model === 'best')) {
+  for (const r of bestRuns) {
     const by = new Map<string, number>();
     for (const p of r.purchases) {
       const k = `${p.item}#${p.level}`;
@@ -282,54 +315,69 @@ async function matrix(): Promise<void> {
   }
   if (bestLate.length) failed++;
   // the brief's four-minute ceiling on the gap between purchases, for the policy that buys the best affordable item (D186)
-  const bestGaps = all.filter((x) => x.model === 'best').map((x) => ({ seed: x.seed, band: bestGapBand(x) }));
+  const bestGaps = bestRuns.map((x) => ({ seed: x.seed, band: bestGapBand(x) }));
   const bestGapMissed = bestGaps.filter((x) => !x.band.pass);
   if (bestGapMissed.length) failed++;
-  // every built perk taken by at least one player of the matrix
-  const takers = new Map<string, Set<string>>();
-  for (const perk of PERKS) if (!perk.planned) takers.set(perk.id, new Set());
-  for (const r of all) for (const p of r.perks) takers.get(p.id)?.add(MODELS[r.model].label);
-  const untaken = [...takers].filter(([, who]) => who.size === 0).map(([id]) => id);
-  if (untaken.length) failed++;
-  // every plaque earned by at least one run of the matrix by the bell, but the two earned by choice (D178)
+  // every built perk taken by at least one player of the matrix: at each draw, met on two of three (D237)
+  const perkIds = PERKS.filter((perk) => !perk.planned).map((perk) => perk.id);
+  const takersAt = DRAWS.map((d) => {
+    const takers = new Map<string, Set<string>>(perkIds.map((id) => [id, new Set<string>()]));
+    for (const r of matrixAt(d)) for (const p of r.perks) takers.get(p.id)?.add(MODELS[r.model].label);
+    return takers;
+  });
+  const untakenAt = takersAt.map((t) => perkIds.filter((id) => t.get(id)!.size === 0));
+  const perksMet = metOnDraws(untakenAt.map((u) => u.length === 0));
+  if (!perksMet) failed++;
+  // every plaque earned by at least one run of the matrix by the bell, but the two earned by choice (D178): at each
+  // draw, met on two of three (D237)
+  const unearnedAt = DRAWS.map((d) => {
+    const m = matrixAt(d);
+    return PLAQUE_ROWS.filter((p) => !PLAQUES_BY_CHOICE.has(p.id) && !m.some((r) => r.plaques[p.i] >= 0)).map((p) => p.id);
+  });
+  const plaquesMet = metOnDraws(unearnedAt.map((u) => u.length === 0));
+  if (!plaquesMet) failed++;
   const earners = PLAQUE_ROWS.map((p) => {
     const by = all.filter((r) => r.plaques[p.i] >= 0);
-    return { id: p.id, runs: by.length, first: by.length ? Math.min(...by.map((r) => r.plaques[p.i])) : null, players: new Set(by.map((r) => r.model)).size };
+    return {
+      id: p.id,
+      runs: by.length,
+      first: by.length ? Math.min(...by.map((r) => r.plaques[p.i])) : null,
+      players: new Set(by.map((r) => r.model)).size,
+      draws: DRAWS.filter((d) => matrixAt(d).some((r) => r.plaques[p.i] >= 0)),
+    };
   });
-  const unearned = earners.filter((e) => e.runs === 0 && !PLAQUES_BY_CHOICE.has(e.id)).map((e) => e.id);
-  if (unearned.length) failed++;
-  // Second Helpings (D183, D200): from the reference's house shift, its perks kept and what it saw, on every other
-  // matrix seed: the reference's is clearly faster than its first shift on the same donut ("a faster and different
-  // run"; helping.ts: each shift played with HELP_DRAWS throws of the coin, every Second Helping draw before every
-  // first-shift draw), and No Crew finishes within twice the reference's first shift there (the brief's band for a
-  // player who buys no crew)
-  const houseShift = steady.find((r) => r.seed === HOUSE_SEED)!;
+  // Second Helpings (D183, D200): from the reference's house shift (draw 0), its perks kept and what it saw, on every
+  // other matrix seed: the reference's is clearly faster than its first shift on the same donut ("a faster and
+  // different run"; helping.ts: each shift played with HELP_DRAWS throws of the coin, every Second Helping draw before
+  // every first-shift draw), and No Crew finishes within twice the reference's first shift there (the brief's band for
+  // a player who buys no crew), the no-crew policy's draws 0, 1 and 2 each against the first shift of the same draw,
+  // two of three (D237)
+  const houseShift = runOf('steady', HOUSE_SEED, 0);
   const helpSeeds = MATRIX_SEEDS.filter((x) => x !== HOUSE_SEED);
   const helpJobs: Job[] = [];
   const kept = (mode: number) => ({ mode, perks: houseShift.perksHeld, seen: houseShift.seen });
   for (const seed of helpSeeds) {
-    // the first shift's draw 0 is the matrix's own run
-    for (let draw = 1; draw < HELP_DRAWS; draw++) helpJobs.push({ seed, model: 'steady', secs: capMin('steady') * 60, draw });
+    // the first shift's draws 0, 1 and 2 are the matrix's own runs
+    for (let draw = JUDGED_DRAWS; draw < HELP_DRAWS; draw++) helpJobs.push({ seed, model: 'steady', secs: capMin('steady') * 60, draw });
     for (let draw = 0; draw < HELP_DRAWS; draw++) helpJobs.push({ seed, model: 'steady', secs: capMin('steady') * 60, from: kept(MODE_SECONDS), draw });
-    helpJobs.push({ seed, model: 'nocrew', secs: capMin('nocrew') * 60, from: kept(MODE_NO_CREW) });
+    for (const draw of drawsOf('nocrew')) helpJobs.push({ seed, model: 'nocrew', secs: capMin('nocrew') * 60, from: kept(MODE_NO_CREW), draw });
   }
   const helps = await runAll(helpJobs);
+  checkCoins(helps);
   const helpRows = helpSeeds.map((seed) => {
-    const first = refOf(seed).finish;
-    const firsts = [first, ...helps.filter((r) => r.seed === seed && r.model === 'steady' && r.mode === MODE_FIRST).map((r) => r.finish)];
-    const agains = helps.filter((r) => r.seed === seed && r.model === 'steady' && r.mode === MODE_SECONDS).map((r) => r.finish);
-    const solo = helps.find((r) => r.seed === seed && r.model === 'nocrew')!;
+    const firstRuns = [...DRAWS.map((d) => runOf('steady', seed, d)), ...helps.filter((r) => r.seed === seed && r.model === 'steady' && r.mode === MODE_FIRST)].sort((a, b) => a.draw - b.draw);
+    const firsts = firstRuns.map((r) => r.finish);
+    const agains = helps
+      .filter((r) => r.seed === seed && r.model === 'steady' && r.mode === MODE_SECONDS)
+      .sort((a, b) => a.draw - b.draw)
+      .map((r) => r.finish);
+    const solos = DRAWS.map((d) => helps.find((r) => r.seed === seed && r.model === 'nocrew' && r.draw === (COIN_PLAYERS.has('nocrew') ? d : 0))!);
     const v = helpingVerdict(firsts, agains);
-    return {
-      seed,
-      first,
-      firsts,
-      agains,
-      v,
-      solo: solo.finish,
-      faster: v.faster,
-      soloIn: first !== null && solo.finish !== null && solo.finish <= 2 * first,
-    };
+    const solo = finishOnDraws(
+      'nocrew',
+      solos.map((r, d) => ({ finish: r.finish, secs: r.secs, ref: firsts[d] })),
+    );
+    return { seed, firsts, agains, v, solo, faster: v.faster, soloIn: solo.pass };
   });
   const helpMissed = helpRows.filter((x) => !x.faster || !x.soloIn);
   if (helpMissed.length) failed++;
@@ -341,7 +389,7 @@ async function matrix(): Promise<void> {
 
   // ---- CSV
   const runRows: (string | number)[][] = [
-    ['model', 'seed', 'first_pluck_s', 'first_sale_s', 'first_purchase_s', 'brush_s', 'first_tile_s', 'first_inlet_s', 'zone2_cert_s', 'first_crew_s', 'scraper_s', 'buys_10', 'buys_30', 'share_30', 'share_60', 'share_120', 'share_180', 'share_240', 'last_call_s', 'finish_s', 'run_s', 'player_share_min', 'ms'],
+    ['model', 'seed', 'draw', 'first_pluck_s', 'first_sale_s', 'first_purchase_s', 'brush_s', 'first_tile_s', 'first_inlet_s', 'zone2_cert_s', 'first_crew_s', 'scraper_s', 'buys_10', 'buys_30', 'share_30', 'share_60', 'share_120', 'share_180', 'share_240', 'last_call_s', 'finish_s', 'run_s', 'player_share_min', 'ms'],
   ];
   const n = (v: number | null): string | number => (v === null ? '' : Number(v.toFixed(2)));
   for (const r of all) {
@@ -349,38 +397,46 @@ async function matrix(): Promise<void> {
     const b10 = r.purchases.filter((p) => p.tick < 600 * 60).length;
     const b30 = r.purchases.filter((p) => p.tick < 1800 * 60).length;
     const sh = (m: number): string => (r.share[m] ?? (r.finish !== null && r.finish <= m * 60 ? 1 : 0)).toFixed(6);
-    runRows.push([r.model, seedName(r.seed), n(f.pluck), n(f.sale), n(f.purchase), n(f.brush), n(f.tile), n(f.inlet), n(f.cert2), n(f.crew), n(f.scraper), b10, b30, sh(30), sh(60), sh(120), sh(180), sh(240), n(r.lastCall), n(r.finish), n(r.secs), playerShareMin(r).min.toFixed(4), Math.round(r.ms)]);
+    runRows.push([r.model, seedName(r.seed), r.draw, n(f.pluck), n(f.sale), n(f.purchase), n(f.brush), n(f.tile), n(f.inlet), n(f.cert2), n(f.crew), n(f.scraper), b10, b30, sh(30), sh(60), sh(120), sh(180), sh(240), n(r.lastCall), n(r.finish), n(r.secs), playerShareMin(r).min.toFixed(4), Math.round(r.ms)]);
   }
   writeFileSync(join(outDir, 'runs.csv'), csv(runRows));
-  const buyRows: (string | number)[][] = [['model', 'seed', 'minute', 'item', 'level', 'price_usd', 'payback_s', 'saves_s_a_minute', 'why']];
+  const buyRows: (string | number)[][] = [['model', 'seed', 'draw', 'minute', 'item', 'level', 'price_usd', 'payback_s', 'saves_s_a_minute', 'why']];
   for (const r of all)
     for (const p of r.purchases)
-      buyRows.push([r.model, seedName(r.seed), (p.tick / 3600).toFixed(2), p.item, p.level, (p.mc / 100_000).toFixed(2), p.payback === null || !Number.isFinite(p.payback) ? '' : p.payback.toFixed(0), p.saves === null ? '' : p.saves.toFixed(1), p.why]);
+      buyRows.push([r.model, seedName(r.seed), r.draw, (p.tick / 3600).toFixed(2), p.item, p.level, (p.mc / 100_000).toFixed(2), p.payback === null || !Number.isFinite(p.payback) ? '' : p.payback.toFixed(0), p.saves === null ? '' : p.saves.toFixed(1), p.why]);
   writeFileSync(join(outDir, 'purchases.csv'), csv(buyRows));
-  const sampleRows: (string | number)[][] = [['model', 'seed', 'minute', 'share', 'removed_player', 'removed_crew', 'removed_nobody', 'earned_usd', 'money_usd', 'tool', 'top_zone', 'colonies', 'inlets']];
+  const sampleRows: (string | number)[][] = [['model', 'seed', 'draw', 'minute', 'share', 'removed_player', 'removed_crew', 'removed_nobody', 'earned_usd', 'money_usd', 'tool', 'top_zone', 'colonies', 'inlets']];
   for (const r of all)
     for (const s of r.samples)
-      sampleRows.push([r.model, seedName(r.seed), s.t / 60, ((TOTAL_SPRINKLES - s.remaining) / TOTAL_SPRINKLES).toFixed(6), s.removedPlayer, s.removedCrew, s.removedNobody, (s.earned / 100_000).toFixed(2), (s.money / 100_000).toFixed(2), s.tool, s.topZone, s.colonies, s.inlets]);
+      sampleRows.push([r.model, seedName(r.seed), r.draw, s.t / 60, ((TOTAL_SPRINKLES - s.remaining) / TOTAL_SPRINKLES).toFixed(6), s.removedPlayer, s.removedCrew, s.removedNobody, (s.earned / 100_000).toFixed(2), (s.money / 100_000).toFixed(2), s.tool, s.topZone, s.colonies, s.inlets]);
   writeFileSync(join(outDir, 'samples.csv'), csv(sampleRows));
   const mins = (m: number | null): string | number => (m === null ? '' : Number(m.toFixed(1)));
-  const polRows: (string | number)[][] = [['model', 'seed', 'share_30', 'share_60', 'share_120', 'share_120_vs_reference', 'reach_reference_60_min', 'reach_reference_120_min', 'removed_60_120_vs_reference', 'finish_min', 'finish_vs_reference']];
-  for (const x of policyRows) polRows.push([x.model, seedName(x.seed), x.s30.toFixed(6), x.s60.toFixed(6), x.s120.toFixed(6), x.vsRef.toFixed(3), mins(x.reach60), mins(x.reach120), x.after60.toFixed(3), mins(x.finish === null ? null : x.finish / 60), x.vsRefFinish === null ? '' : x.vsRefFinish.toFixed(3)]);
+  const polRows: (string | number)[][] = [['model', 'seed', 'reference_draw', 'share_30', 'share_60', 'share_120', 'share_120_vs_reference', 'reach_reference_60_min', 'reach_reference_120_min', 'removed_60_120_vs_reference', 'finish_min', 'finish_vs_reference']];
+  for (const x of policyRows) polRows.push([x.model, seedName(x.seed), x.draw, x.s30.toFixed(6), x.s60.toFixed(6), x.s120.toFixed(6), x.vsRef.toFixed(3), mins(x.reach60), mins(x.reach120), x.after60.toFixed(3), mins(x.finish === null ? null : x.finish / 60), x.vsRefFinish === null ? '' : x.vsRefFinish.toFixed(3)]);
   writeFileSync(join(outDir, 'policies.csv'), csv(polRows));
 
   // ---- summary (what the next report compares against)
+  // a band judged on three draws holds the three readings in draw order and how many met it (D237)
   const summary: Summary = {};
-  for (let i = 0; i < steady.length; i++) for (const b of bandsBySeed[i]) summary[`steady ${seedName(steady[i].seed)} ${b.id}`] = b.value;
-  summary['steady pooled payback.rise'] = rise.value;
-  summary['steady pooled removal.rising'] = removal.value;
+  for (let i = 0; i < MATRIX_SEEDS.length; i++) for (const b of judged[i]) summary[`steady ${seedName(MATRIX_SEEDS[i])} ${b.id}`] = drawnCell(b);
+  summary['steady pooled payback.rise'] = drawnCell(rise);
+  summary['steady pooled removal.rising'] = drawnCell(removal);
   for (const r of runs) {
     if (r.model === 'steady') continue;
     summary[`${r.model} ${seedName(r.seed)} share.0:30`] = `${((r.share[30] ?? 0) * 100).toFixed(3)}%`;
     summary[`${r.model} ${seedName(r.seed)} share.1:00`] = `${((r.share[60] ?? 0) * 100).toFixed(3)}%`;
   }
-  for (const x of policyRows) {
-    summary[`${x.model} ${seedName(x.seed)} finish`] = x.finish === null ? `not by ${fmtHms(x.secs)}` : fmtHms(x.finish);
-    if (MODELS_RUN.includes(x.model)) continue;
-    summary[`${x.model} ${seedName(x.seed)} share.2:00 vs reference`] = `${x.vsRef.toFixed(2)}x`;
+  for (const model of players) {
+    if (model === 'steady') continue;
+    for (const seed of MATRIX_SEEDS) {
+      const own = drawsOf(model).map((d) => runOf(model, seed, d));
+      summary[`${model} ${seedName(seed)} finish`] = own.map((r) => (r.finish === null ? `not by ${fmtHms(r.secs)}` : fmtHms(r.finish))).join(' · ');
+      if (MODELS_RUN.includes(model)) continue;
+      summary[`${model} ${seedName(seed)} share.2:00 vs reference`] = policyRows
+        .filter((x) => x.model === model && x.seed === seed)
+        .map((x) => `${x.vsRef.toFixed(2)}x`)
+        .join(' · ');
+    }
   }
   writeFileSync(summaryFile, csv([['metric', 'value'], ...Object.entries(summary).map(([k, v]) => [k, v])]));
 
@@ -392,56 +448,60 @@ async function matrix(): Promise<void> {
   const unplanned = (process.env.HTS_UNPLAN ?? '').split(',').filter(Boolean);
   if (unplanned.length) L.push(`- Played with the rows of ${unplanned.join(', ').toUpperCase()} as built (\`HTS_UNPLAN=${unplanned.join(',')}\`): their rules are done and their cards and screens are still being made, so the shipped tables still mark them planned.`);
   L.push(`- Seeds: ${MATRIX_SEEDS.map(seedName).join(', ')}. Model players: ${MODELS_RUN.join(', ')}. Policies of the matrix: ${MATRIX_POLICIES.join(', ')} (the completionist comes with tickets and finds, M4).`);
+  L.push(
+    `- Two of three (D237): every player whose run depends on its coin (${players.filter((m) => COIN_PLAYERS.has(m)).join(', ')}) plays draws ${DRAWS.join(', ')} of its coin on every seed, and a band judged on one seed's run is met there when at least two of that seed's three runs meet it; a band read on the seeds pooled is pooled at each draw and met when at least two of the three draws' pools meet it. The players that flip no coin (${players.filter((m) => !COIN_PLAYERS.has(m)).join(', ')}) play one run, which is every draw of theirs; a finishing band sets it against each of the reference's three runs.`,
+  );
   L.push(`- Gated bands: ${failed === 0 ? '**all met on every seed**' : `**${failed} missed**`}. Reported bands are shown with their result but do not fail the run yet; the reason is given with each.`);
   L.push(`- CSV: \`docs/balance/runs.csv\` (one row per run), \`purchases.csv\` (with the reason for each), \`samples.csv\` (one row a minute), \`policies.csv\` (the matrix against the reference), \`summary.csv\`. The previous report is kept as \`docs/balance/BALANCE.previous.md\`.`, '');
 
   L.push('## Reference player (steady), every seed', '');
-  L.push(`| Band | ${steady.map((r) => seedName(r.seed)).join(' | ')} | Result |`);
-  L.push(`|---|${steady.map(() => '---').join('|')}|---|`);
+  L.push(`Each cell holds the seed's three runs, draws ${DRAWS.join(', ')} in order: a run that missed the band is in bold, and the count is how many of the three met it. A band is met on a seed when two or three of its runs meet it (D237).`, '');
+  L.push(`| Band | ${MATRIX_SEEDS.map(seedName).join(' | ')} | Result |`);
+  L.push(`|---|${MATRIX_SEEDS.map(() => '---').join('|')}|---|`);
   for (const id of ids) {
-    const cells = bandsBySeed.map((bs) => bs.find((b) => b.id === id)!);
+    const cells = judged.map((bs) => bs.find((b) => b.id === id)!);
     const b0 = cells[0];
-    const ok = cells.every((c) => c.pass);
-    const result = ok ? 'met' : b0.gate ? (OPEN_UNTIL_M5_EXIT.has(b0.id) ? '**MISSED** (open until the M5 exit, D160)' : '**MISSED**') : 'not met (reported)';
-    L.push(`| ${b0.text}${b0.gate ? '' : ' *(reported)*'} | ${cells.map((c) => c.value).join(' | ')} | ${result} |`);
+    const missedOn = MATRIX_SEEDS.filter((_, i) => !cells[i].pass).map(seedName);
+    const result = missedOn.length === 0 ? 'met' : b0.gate ? `**MISSED** on ${missedOn.join(', ')}` : `not met on ${missedOn.join(', ')} (reported)`;
+    L.push(`| ${b0.text}${b0.gate ? '' : ' *(reported)*'} | ${cells.map((c) => drawnCell(c)).join(' | ')} | ${result} |`);
   }
   L.push('');
   L.push('Why some bands are reported but not gated yet:', '');
   L.push('- Payback is gated (D93, D107, D108) for every level whose worth is income (rate and value levels, and the unlocks of tools and crew) bought with a payback in view, as the catalog card shows one (D198). Levels bought on the random fifth with no payback in view, which the card does not estimate either, are counted and shown (D136). Levels whose worth is the player\'s own time (friction, the hookup) are not judged by payback: their card shows the seconds a minute they save, and the band shows how many were bought, how they were chosen and what they saved, for the repricing (D198).');
   L.push('- A new tool about 1.5 times ahead (D212) is gated on the tools\' rates, the power budget\'s own unit: the new tool\'s work rate as it opens against the tool in use with the levels owned then (the fan, a second source, with the Glazier against the Glazier alone), at least 1.35; and in play it is never behind: what the new tool takes a second at work in its first five minutes against the old tool in the five before, at least 1. The player\'s own removal a second of the shift in those minutes (D36\'s reading) is shown, not gated: they also hold the shopping, the map, the reading pause and the first trips, and on the same donut another throw of the reference\'s coin moves it by a fifth either way.');
-  L.push("- The removal rate's rise is gated on the five seeds pooled (D228, below): ten-minute windows that end before the earliest Last Call, a window that falls in bold; each seed's own windows are shown in the table above and not gated.");
-  L.push("- The payback medians' rise is gated on the five seeds pooled (D216, below); each seed's own reading is shown in the table above and not gated.", '');
+  L.push("- The removal rate's rise is gated on the five seeds pooled at each draw (D228, D237, below): ten-minute windows that end before the earliest Last Call, a window that falls in bold; each seed's own windows are shown in the table above and not gated.");
+  L.push("- The payback medians' rise is gated on the five seeds pooled at each draw (D216, D237, below); each seed's own reading is shown in the table above and not gated.", '');
 
   // ---- the payback medians' rise: gated on the seeds pooled, each seed's own shown beside it (D216)
   L.push('## Payback by half hour, every seed and the seeds pooled', '');
   L.push(
-    `The brief's "a median that rises smoothly from a minute or two at the start to no more than about 40 minutes in the last hour", read on the reference's levels whose payback is judged (D198), by half hour of the shift clock. The matrix gates it on the ${steady.length} seeds pooled (D216): in each half hour that every seed's run covers in full (D108), the median of all their levels together, none more than a fifth below the highest pooled median before it and none over ${fmtClock(RISE_MAX)} (D207). Each seed's own medians are shown and not gated: one seed's half hour holds 9 to 17 levels, and its median moves by about a fifth by chance. A cell is the median payback and, in brackets, the levels it holds; bold is more than a fifth (${(RISE_FALL * 100).toFixed(0)}%) below the highest before it in its column, or over the ceiling. Pooled: ${rise.pass ? '**met**' : '**MISSED**'}.`,
+    `The brief's "a median that rises smoothly from a minute or two at the start to no more than about 40 minutes in the last hour", read on the reference's levels whose payback is judged (D198), by half hour of the shift clock. The matrix gates it on the ${MATRIX_SEEDS.length} seeds pooled (D216): in each half hour that every seed's run covers in full (D108), the median of all their levels together, none more than a fifth below the highest pooled median before it and none over ${fmtClock(RISE_MAX)} (D207). It is pooled at each of the draws ${DRAWS.join(', ')} and met when two or three of the draws' pools meet it (D237). Each seed's own medians are shown and not gated: one seed's half hour holds 9 to 17 levels, and its median moves by about a fifth by chance. A cell is the median payback and, in brackets, the levels it holds; bold is more than a fifth (${(RISE_FALL * 100).toFixed(0)}%) below the highest before it in its column, or over the ceiling. Pooled, draw by draw: ${rise.runs.map((x, d) => `draw ${d} ${x.pass ? 'met' : 'missed'}`).join(', ')}: ${rise.pass ? '**met**' : '**MISSED**'}.`,
     '',
   );
-  L.push(...paybackRiseTable(steady), '');
+  for (const d of DRAWS) L.push(`Draw ${d}:`, '', ...paybackRiseTable(steadyAt(d)), '');
 
   // ---- the removal rate's rise: gated on the seeds pooled, each seed's own windows shown beside them (D228)
   L.push('## Removal rate by ten-minute window, every seed and the seeds pooled', '');
   L.push(
-    `The brief's "averaged over ten-minute windows, the removal rate keeps rising until Last Call begins", read on the reference's runs, in sprinkles removed a second. The matrix gates it on the ${steady.length} seeds pooled (D228): in each ten-minute window of the shift clock that ends before Last Call in every seed's run (before the earliest of their Last Calls), the runs' removal together, shown as a run's average; no window below the one before it. Each seed's own windows, to its own Last Call, are shown and not gated: one run's rate grows about a sixth a window with a spread of about as much, so about one window in nine falls by chance (D227). Bold is below the window before it in its column. Pooled: ${removal.pass ? '**met**' : '**MISSED**'}.`,
+    `The brief's "averaged over ten-minute windows, the removal rate keeps rising until Last Call begins", read on the reference's runs, in sprinkles removed a second. The matrix gates it on the ${MATRIX_SEEDS.length} seeds pooled (D228): in each ten-minute window of the shift clock that ends before Last Call in every seed's run (before the earliest of their Last Calls), the runs' removal together, shown as a run's average; no window below the one before it. It is pooled at each of the draws ${DRAWS.join(', ')} and met when two or three of the draws' pools meet it (D237). Each seed's own windows, to its own Last Call, are shown and not gated: one run's rate grows about a sixth a window with a spread of about as much, so about one window in nine falls by chance (D227). Bold is below the window before it in its column. Pooled, draw by draw: ${removal.runs.map((x, d) => `draw ${d} ${x.pass ? 'met' : 'missed'}`).join(', ')}: ${removal.pass ? '**met**' : '**MISSED**'}.`,
     '',
   );
-  L.push(...removalRisingTable(steady), '');
+  for (const d of DRAWS) L.push(`Draw ${d}:`, '', ...removalRisingTable(steadyAt(d)), '');
 
   L.push('## All three model players', '');
-  L.push('| Model | Seed | Brush | First tile | Zone 2 | First crew | Scraper | Buys by 10 / 30 min | Share 0:30 | Share 1:00 | Share 3:00 | Last Call | Finish | Player share (worst 30 min) |');
-  L.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+  L.push('| Model | Seed | Draw | Brush | First tile | Zone 2 | First crew | Scraper | Buys by 10 / 30 min | Share 0:30 | Share 1:00 | Share 3:00 | Last Call | Finish | Player share (worst 30 min) |');
+  L.push('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
   for (const r of runs) {
     const f = r.firsts;
     const b10 = r.purchases.filter((p) => p.tick < 600 * 60).length;
     const b30 = r.purchases.filter((p) => p.tick < 1800 * 60).length;
     const s3 = r.share[180] ?? (r.finish !== null && r.finish <= 180 * 60 ? 1 : null);
-    L.push(`| ${r.model} | ${seedName(r.seed)} | ${fmtMin(f.brush)} | ${fmtMin(f.tile)} | ${fmtMin(f.cert2)} | ${fmtMin(f.crew)} | ${fmtMin(f.scraper)} | ${b10} / ${b30} | ${((r.share[30] ?? 0) * 100).toFixed(3)}% | ${((r.share[60] ?? 0) * 100).toFixed(3)}% | ${s3 === null ? '-' : (s3 * 100).toFixed(1) + '%'} | ${r.lastCall === null ? '-' : fmtHms(r.lastCall)} | ${r.finish === null ? `not by ${fmtHms(r.secs)}` : fmtHms(r.finish)} | ${(playerShareMin(r).min * 100).toFixed(1)}% |`);
+    L.push(`| ${r.model} | ${seedName(r.seed)} | ${COIN_PLAYERS.has(r.model) ? r.draw : 'one run'} | ${fmtMin(f.brush)} | ${fmtMin(f.tile)} | ${fmtMin(f.cert2)} | ${fmtMin(f.crew)} | ${fmtMin(f.scraper)} | ${b10} / ${b30} | ${((r.share[30] ?? 0) * 100).toFixed(3)}% | ${((r.share[60] ?? 0) * 100).toFixed(3)}% | ${s3 === null ? '-' : (s3 * 100).toFixed(1) + '%'} | ${r.lastCall === null ? '-' : fmtHms(r.lastCall)} | ${r.finish === null ? `not by ${fmtHms(r.secs)}` : fmtHms(r.finish)} | ${(playerShareMin(r).min * 100).toFixed(1)}% |`);
   }
   L.push('');
 
   L.push('## Policy matrix', '');
-  L.push("Every player against the reference player on the same seed: the median of the seeds, with the lowest and highest. The finish is the bell; a run cut off at its cap shows how far it went. *Pace* is the time a player takes to reach the share the reference had at 1:00 (or 2:00), over that time.", '');
+  L.push("Every player against the reference player on the same seed and draw (a player that flips no coin has one run, set against each of the reference's three): the median of the seeds' runs, with the lowest and highest. The finish is the bell; a run cut off at its cap shows how far it went. *Pace* is the time a player takes to reach the share the reference had at 1:00 (or 2:00), over that time. The band is judged seed by seed, two of three (D237: the next table).", '');
   L.push('| Player | Finish | Against the reference\'s finish | Share at 2:00 | Against the reference at 2:00 | Pace at the reference\'s 1:00 share | Pace at its 2:00 share | Band | Result |');
   L.push('|---|---|---|---|---|---|---|---|---|');
   const pct3 = (x: number): string => `${(x * 100).toFixed(2)}%`;
@@ -460,6 +520,11 @@ async function matrix(): Promise<void> {
     L.push(`| ${MODELS[model].label} | ${spread(fins, fmtHms)}${cut ? `; ${cut} cut off at ${fmtHms(capMin(model) * 60)}` : ''} | ${spread(vs, times)} | ${spread(rows.map((x) => x.s120), pct3)} | ${spread(rows.map((x) => x.vsRef), times)} | ${spread(r60, times)}${miss60 ? `; not reached on ${miss60}` : ''} | ${spread(r120, times)}${miss120 ? `; not reached on ${miss120}` : ''} | ${fb.text} | ${fb.pass ? 'met' : '**MISSED**'} |`);
   }
   L.push('');
+  L.push('Each finishing band seed by seed: the player\'s finish against the reference\'s of the same draw, draws 0, 1 and 2 in order (the expert\'s bell and its ratio, the casual player\'s bell, the others\' ratio); a run that missed is in bold, and the band is met on a seed when two or three of its runs meet it (D237).', '');
+  L.push(`| Player | Band | ${MATRIX_SEEDS.map(seedName).join(' | ')} | Result |`);
+  L.push(`|---|---|${MATRIX_SEEDS.map(() => '---').join('|')}|---|`);
+  for (const [model, fb] of finishBands) L.push(`| ${MODELS[model].label} | ${fb.text} | ${fb.seeds.map((x) => drawnCell(x)).join(' | ')} | ${fb.pass ? 'met' : `**MISSED** on ${fb.seeds.filter((x) => !x.pass).map((x) => seedName(x.seed)).join(', ')}`} |`);
+  L.push('');
   L.push(`Every catalog level is bought by the best-payback policy before 95% of the donut: ${bestLate.length === 0 ? '**met on every seed**' : `**MISSED**: ${bestLate.join('; ')}`}.`, '');
   L.push(
     `No gap between purchases longer than 4 minutes until the catalog is bought out, for the best-payback policy (the brief: "for a policy that buys the best affordable item"; the reference's own longest gap is in its table above, D186): ${bestGapMissed.length === 0 ? '**met on every seed**' : '**MISSED**'} (${bestGaps.map((x) => `${seedName(x.seed)} ${x.band.value}`).join(', ')}).`,
@@ -471,38 +536,48 @@ async function matrix(): Promise<void> {
 
   // ---- perks: each built perk taken by at least one player (PACE-053), over the whole game (gated from M5)
   L.push('## Perks', '');
-  L.push(`Every built perk is taken by at least one player of the matrix: a perk nobody takes is filler. ${untaken.length === 0 ? '**Every built perk was taken.**' : `**MISSED**: not taken by anyone: ${untaken.join(', ')}.`}`, '');
-  L.push('| Perk | Stars | Taken by |');
-  L.push('|---|---|---|');
-  for (const [id, who] of takers) L.push(`| ${id} | ${PERKS.find((p) => p.id === id)!.price} | ${who.size === 0 ? '-' : [...who].join(', ')} |`);
+  L.push(
+    `Every built perk is taken by at least one player of the matrix: a perk nobody takes is filler. Read on the matrix at each draw, met when two or three of the draws meet it (D237): ${untakenAt.map((u, d) => `draw ${d} ${u.length === 0 ? 'met' : `missed (not taken: ${u.join(', ')})`}`).join(', ')}. ${perksMet ? '**Met.**' : '**MISSED.**'}`,
+    '',
+  );
+  L.push('| Perk | Stars | Taken by (any draw) | Taken at draws |');
+  L.push('|---|---|---|---|');
+  for (const id of perkIds) {
+    const who = new Set(takersAt.flatMap((t) => [...t.get(id)!]));
+    const at = DRAWS.filter((d) => takersAt[d].get(id)!.size > 0);
+    L.push(`| ${id} | ${PERKS.find((p) => p.id === id)!.price} | ${who.size === 0 ? '-' : [...who].join(', ')} | ${at.length === 0 ? '-' : at.join(', ')} |`);
+  }
   L.push('');
 
   // ---- Second Helping: clearly faster than the first shift; No Crew within twice the reference (D183, D200)
   L.push('## Second Helping', '');
-  L.push(`A Second Helping starts from the reference's house shift, with the ${houseShift.perksHeld.filter((x) => x === 1).length} perks it held at the bell and the ${houseShift.seen.length} things it had seen and read (no first sight on a second shift: D200), on each other seed of the matrix. Each shift is played ${HELP_DRAWS} times on the same donut, with other throws of the reference's coin (draw 0 is the matrix's own run): one draw against one is a lottery, since the reference's bell spreads by minutes from draw to draw. The reference's Second Helping is clearly faster when every one of its draws rings the bell before every draw of its first shift there (by chance once in 70; the brief: "a faster and different run"); the change of the means is shown beside it. The no-crew policy's No Crew Second Helping must ring within twice the reference's first shift there (the brief's band for a player who buys no crew). ${helpMissed.length === 0 ? '**Met on every seed.**' : `**MISSED** on ${helpMissed.map((x) => seedName(x.seed)).join(', ')}.`}`, '');
-  L.push(`| Seed | First shift (reference, ${HELP_DRAWS} draws) | Second Helping (reference, ${HELP_DRAWS} draws) | Mean, first shift | Mean, Second Helping | Change of the means | Fastest first shift less slowest Second Helping | No Crew (no-crew policy) | Twice the first shift |`);
-  L.push('|---|---|---|---|---|---|---|---|---|');
+  L.push(`A Second Helping starts from the reference's house shift (draw 0), with the ${houseShift.perksHeld.filter((x) => x === 1).length} perks it held at the bell and the ${houseShift.seen.length} things it had seen and read (no first sight on a second shift: D200), on each other seed of the matrix. Each shift is played ${HELP_DRAWS} times on the same donut, with other throws of the reference's coin (draws 0 to ${JUDGED_DRAWS - 1} of the first shift are the matrix's own runs): one draw against one is a lottery, since the reference's bell spreads by minutes from draw to draw. The reference's Second Helping is clearly faster when every one of its draws rings the bell before every draw of its first shift there (by chance once in 70; the brief: "a faster and different run"); the change of the means is shown beside it. The no-crew policy's No Crew Second Helping must ring within twice the reference's first shift there (the brief's band for a player who buys no crew): its draws ${DRAWS.join(', ')}, each against the first shift of the same draw (the ratio shown; a run that missed in bold), met when two or three of them meet it (D237). ${helpMissed.length === 0 ? '**Met on every seed.**' : `**MISSED** on ${helpMissed.map((x) => seedName(x.seed)).join(', ')}.`}`, '');
+  L.push(`| Seed | First shift (reference, ${HELP_DRAWS} draws) | Second Helping (reference, ${HELP_DRAWS} draws) | Mean, first shift | Mean, Second Helping | Change of the means | Fastest first shift less slowest Second Helping | No Crew (no-crew policy) against the first shift, within twice |`);
+  L.push('|---|---|---|---|---|---|---|---|');
   for (const x of helpRows) {
     const change = x.v.change === null ? '-' : `${(x.v.change * 100).toFixed(1)}%`;
     const gap = x.v.gap === null ? '-' : `${x.v.gap < 0 ? '-' : ''}${fmtMin(Math.abs(x.v.gap))}`;
-    L.push(`| ${seedName(x.seed)} | ${x.firsts.map(fmtMin).join(', ')} | ${x.agains.map(fmtMin).join(', ')} | ${fmtMin(x.v.firstMean)} | ${fmtMin(x.v.againMean)} | ${change} | ${gap}${x.faster ? '' : ' **MISSED**'} | ${fmtMin(x.solo)}${x.soloIn ? '' : ' **MISSED**'} | ${x.first === null ? '-' : fmtMin(2 * x.first)} |`);
+    L.push(`| ${seedName(x.seed)} | ${x.firsts.map(fmtMin).join(', ')} | ${x.agains.map(fmtMin).join(', ')} | ${fmtMin(x.v.firstMean)} | ${fmtMin(x.v.againMean)} | ${change} | ${gap}${x.faster ? '' : ' **MISSED**'} | ${drawnCell(x.solo)}${x.soloIn ? '' : ' **MISSED**'} |`);
   }
   L.push('');
 
   // ---- plaques: each earned in a normal first playthrough (ACH-001), over the whole game
   const houseRef = houseShift;
   L.push('## Plaques', '');
-  L.push(`Every plaque is earned by at least one run of the matrix by the bell, except the ${PLAQUES_BY_CHOICE.size} that ask for one deliberate act no model player is written to do (${[...PLAQUES_BY_CHOICE].join(', ')}; D178). ${unearned.length === 0 ? '**Every other plaque was earned.**' : `**MISSED**: earned by nobody: ${unearned.join(', ')}.`} The reference earns ${plaquesOf(houseRef).n} of ${PLAQUE_ROWS.length} on the house seed.`, '');
-  L.push('| Plaque | Runs that earn it | Players | Earliest | Reference, house seed |');
-  L.push('|---|---|---|---|---|');
+  L.push(
+    `Every plaque is earned by at least one run of the matrix by the bell, except the ${PLAQUES_BY_CHOICE.size} that ask for one deliberate act no model player is written to do (${[...PLAQUES_BY_CHOICE].join(', ')}; D178). Read on the matrix at each draw, met when two or three of the draws meet it (D237): ${unearnedAt.map((u, d) => `draw ${d} ${u.length === 0 ? 'met' : `missed (earned by nobody: ${u.join(', ')})`}`).join(', ')}. ${plaquesMet ? '**Met.**' : '**MISSED.**'} The reference earns ${DRAWS.map((d) => plaquesOf(runOf('steady', HOUSE_SEED, d)).n).join(' · ')} of ${PLAQUE_ROWS.length} on the house seed (draws ${DRAWS.join(', ')}).`,
+    '',
+  );
+  L.push('| Plaque | Runs that earn it | Players | Earliest | Earned at draws | Reference, house seed (draw 0) |');
+  L.push('|---|---|---|---|---|---|');
   for (const e of earners) {
     const ref = houseRef.plaques[PLAQUE_ROWS.find((p) => p.id === e.id)!.i];
-    L.push(`| ${e.id} | ${e.runs} of ${all.length}${e.runs === 0 && PLAQUES_BY_CHOICE.has(e.id) ? ' (by choice)' : ''} | ${e.players} of ${players.length} | ${fmtMin(e.first)} | ${ref < 0 ? '-' : fmtMin(ref)} |`);
+    L.push(`| ${e.id} | ${e.runs} of ${all.length}${e.runs === 0 && PLAQUES_BY_CHOICE.has(e.id) ? ' (by choice)' : ''} | ${e.players} of ${players.length} | ${fmtMin(e.first)} | ${e.draws.length === 0 ? '-' : e.draws.join(', ')} | ${ref < 0 ? '-' : fmtMin(ref)} |`);
   }
   L.push('');
 
-  const house = steady.find((r) => r.seed === HOUSE_SEED)!;
-  L.push('## Reference player on the house seed, minute by minute', '');
+  const house = houseShift;
+  L.push('## Reference player on the house seed (draw 0), minute by minute', '');
   L.push('| Minute | Share | You /s | Crew /s | Income $/min | Earned | Tool | Pouch | Top zone | Inlets | Colonies |');
   L.push('|---|---|---|---|---|---|---|---|---|---|---|');
   let prev = { t: 0, p: 0, c: 0, e: 0 };
@@ -514,13 +589,13 @@ async function matrix(): Promise<void> {
     prev = { t: s.t, p: s.removedPlayer, c: s.removedCrew, e: s.earned };
   }
   L.push('');
-  L.push('## Beats on the house seed (reference player)', '');
+  L.push('## Beats on the house seed (reference player, draw 0)', '');
   for (const b of house.beats) L.push(`- ${fmtMin(b.t)} ${b.what}`);
   L.push('', `Gaps: median ${fmtMin(median(beatGaps(house)))}, longest ${fmtMin(Math.max(...beatGaps(house)))}. A zone counts when its certificate opens it; a zone finished is a closed loop, counted in the loop bands, not something new (D199).`, '');
 
   const planGaps = BEATS.map((b, i) => b.at - (i ? BEATS[i - 1].at : 0));
   L.push('## Planned beats', '');
-  L.push(`Something new for the reference player, with its target time (src/content/beats.ts: ${BEATS.length} beats; planned gaps ${fmtClock(median(planGaps) * 60)} median, ${fmtClock(Math.max(...planGaps) * 60)} at most). Times are h:mm:ss. The last column is what the house run above measured; a dash means the system is not built yet or lies past the horizon.`, '');
+  L.push(`Something new for the reference player, with its target time (src/content/beats.ts: ${BEATS.length} beats; planned gaps ${fmtClock(median(planGaps) * 60)} median, ${fmtClock(Math.max(...planGaps) * 60)} at most). Times are h:mm:ss. The last column is what the house run above (draw 0) measured; a dash means the system is not built yet or lies past the horizon.`, '');
   L.push('| Target | Beat | Kind | Measured (house) |');
   L.push('|---|---|---|---|');
   for (const b of BEATS) {
@@ -529,7 +604,7 @@ async function matrix(): Promise<void> {
   }
   L.push('');
 
-  L.push('## Purchases on the house seed (reference player)', '');
+  L.push('## Purchases on the house seed (reference player, draw 0)', '');
   L.push('Why it was bought: *best*, the best payback on offer; *random*, the reference player\'s one purchase in five of anything affordable; *gate*, a certificate or a tool unlock it saved up for; *stuck*, the next certificate when no certified zone had work left.', '');
   L.push('| Time | Item | Kind | Level | Price | Payback (or time saved) at purchase | Why |');
   L.push('|---|---|---|---|---|---|---|');
@@ -561,19 +636,21 @@ async function matrix(): Promise<void> {
   L.push('');
   writeFileSync(join(docs, 'BALANCE.md'), L.join('\n'));
 
-  for (let i = 0; i < steady.length; i++)
-    for (const b of bandsBySeed[i]) if (b.gate && !b.pass) console.log(`MISSED  ${seedName(steady[i].seed)}: ${b.text}: ${b.value}`);
-  if (!rise.pass) console.log(`MISSED  pooled: ${rise.text}: ${rise.value}`);
-  if (!removal.pass) console.log(`MISSED  pooled: ${removal.text}: ${removal.value}`);
-  for (const [model, fb] of finishBands) if (!fb.pass) console.log(`MISSED  ${model}: ${fb.text}`);
+  for (let i = 0; i < MATRIX_SEEDS.length; i++)
+    for (const b of judged[i]) if (b.gate && !b.pass) console.log(`MISSED  ${seedName(MATRIX_SEEDS[i])}: ${b.text}: ${drawnCell(b, missedPlain)}`);
+  if (!rise.pass) console.log(`MISSED  pooled: ${rise.text}: ${drawnCell(rise, missedPlain)}`);
+  if (!removal.pass) console.log(`MISSED  pooled: ${removal.text}: ${drawnCell(removal, missedPlain)}`);
+  for (const [model, fb] of finishBands) if (!fb.pass) console.log(`MISSED  ${model}: ${fb.text}: ${fb.seeds.map((x) => `${seedName(x.seed)} ${drawnCell(x, missedPlain)}`).join('; ')}`);
   if (bestLate.length) console.log(`MISSED  best: every level before 95% of the donut: ${bestLate.join('; ')}`);
   for (const x of bestGapMissed) console.log(`MISSED  ${seedName(x.seed)}: best-payback policy: ${x.band.text}: ${x.band.value}`);
-  if (untaken.length) console.log(`MISSED  perks nobody takes: ${untaken.join(', ')}`);
-  if (unearned.length) console.log(`MISSED  plaques nobody earns: ${unearned.join(', ')}`);
-  for (const x of helpMissed) console.log(`MISSED  ${seedName(x.seed)}: Second Helping ${x.agains.map(fmtMin).join(', ')} against the first shift's ${x.firsts.map(fmtMin).join(', ')}; No Crew ${fmtMin(x.solo)}`);
-  console.log(`balance: ${all.length} runs to the bell in ${((performance.now() - t0) / 1000).toFixed(1)} s; ${failed ? failed + ' gated band result(s) missed' : 'every gated band met on every seed'}; wrote docs/BALANCE.md and docs/balance/*.csv`);
+  if (!perksMet) console.log(`MISSED  perks nobody takes: ${untakenAt.map((u, d) => `draw ${d}: ${u.join(', ') || 'none'}`).join('; ')}`);
+  if (!plaquesMet) console.log(`MISSED  plaques nobody earns: ${unearnedAt.map((u, d) => `draw ${d}: ${u.join(', ') || 'none'}`).join('; ')}`);
+  for (const x of helpMissed) console.log(`MISSED  ${seedName(x.seed)}: Second Helping ${x.agains.map(fmtMin).join(', ')} against the first shift's ${x.firsts.map(fmtMin).join(', ')}; No Crew ${drawnCell(x.solo, missedPlain)}`);
+  console.log(
+    `balance: ${all.length + helps.length} runs to the bell (draws ${DRAWS.join(', ')} of every player that flips a coin, judged two of three: D237) in ${((performance.now() - t0) / 1000).toFixed(1)} s; ${failed ? failed + ' gated band result(s) missed' : 'every gated band met on every seed'}; wrote docs/BALANCE.md and docs/balance/*.csv`,
+  );
   process.exit(failed ? 1 : 0);
 }
 
-if (process.argv.includes('--quick')) quick();
+if (process.argv.includes('--quick')) await quick();
 else await matrix();

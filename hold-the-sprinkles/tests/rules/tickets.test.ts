@@ -31,6 +31,7 @@ import {
   SRC_POSTS,
   SRC_SCRAPER,
   SRC_TWEEZERS,
+  STATE_SCHEMA,
   TICKET_DONE,
   TICKET_GONE,
   TICKET_OPEN,
@@ -46,6 +47,7 @@ import {
   ticketStars,
   isCandyCell,
   makeHeader,
+  migrateHeader,
   unreadable,
   neutralInput,
   nextInDeck,
@@ -428,20 +430,20 @@ describe('order tickets: dealing', () => {
 
   it('waits for what a ticket needs: a find ticket only once the fork has its needle, passed over meanwhile', () => {
     const sim = newSim();
-    own(sim, { 'paper.cert': 4, 'fork.unlock': 1 });
+    own(sim, { 'paper.cert': 6, 'fork.unlock': 1 });
     pastTutorial(sim);
-    dealFirst(sim, 'find1', 'hand50', 'tiles4', 'hand100');
-    removeUntil(sim, TICKETS[T('find1')].at, SRC_ANTS, [5]);
+    dealFirst(sim, 'find3', 'hand50', 'tiles4', 'hand100', 'tiles8');
+    removeUntil(sim, TICKETS[T('find3')].at, SRC_ANTS, [5, 6, 7]);
     throughCheck(sim);
     // its point has come but not its needle: it stays at the head of the deck while the next ones are dealt
-    expect(railIds(sim)).toEqual(['hand50', 'tiles4']);
-    expect(sim.s.deck[0]).toBe(T('find1'));
+    expect(railIds(sim)).toEqual(['hand50', 'tiles4', 'hand100']);
+    expect(sim.s.deck[0]).toBe(T('find3'));
     own(sim, { 'fork.needle': 1 });
     throughCheck(sim);
-    expect(railIds(sim)).toEqual(['hand50', 'tiles4']); // the rail is full
+    expect(railIds(sim)).toEqual(['hand50', 'tiles4', 'hand100']); // the rail is full
     pluck(sim, 50);
     throughCheck(sim);
-    expect(railIds(sim)).toEqual(['tiles4', 'find1']);
+    expect(railIds(sim)).toEqual(['tiles4', 'hand100', 'find3']);
   });
 });
 
@@ -891,20 +893,20 @@ describe('order tickets: chains and finds', () => {
     const sim = newSim();
     own(sim, { 'paper.cert': 9, 'fork.unlock': 1, 'fork.needle': 1 });
     pastTutorial(sim);
-    dealFirst(sim, 'find1');
-    removeUntil(sim, TICKETS[T('find1')].at, SRC_ANTS, [1, 2, 3, 4]);
+    dealFirst(sim, 'find3');
+    removeUntil(sim, TICKETS[T('find3')].at, SRC_ANTS, [1, 2, 3, 4, 5, 6, 7]);
     const hair = sim.world.finds.length - 1;
     for (let k = 0; k < hair; k++) sim.s.finds[k] = FIND_TAKEN;
     throughCheck(sim);
     // the needle, but only the Hair is left, and the fork is not whole
-    expect(railIds(sim)).not.toContain('find1');
+    expect(railIds(sim)).not.toContain('find3');
     own(sim, { 'fork.range': 3, 'fork.readout': 1 });
     sim.s.rail = [];
     throughCheck(sim);
-    expect(railIds(sim)[0]).toBe('find1');
+    expect(railIds(sim)[0]).toBe('find3');
     sim.s.finds[hair] = FIND_TAKEN; // picked up
     run(sim, 1);
-    expect(sim.s.ticketState[T('find1')]).toBe(TICKET_DONE);
+    expect(sim.s.ticketState[T('find3')]).toBe(TICKET_DONE);
   });
 });
 
@@ -1474,6 +1476,97 @@ describe('order tickets: saves', () => {
     expect(back.s.rail.map((r) => retargeted(r))).toEqual(sim.s.rail.map(() => false));
     for (const s of [sim, back]) run(s, 125);
     expect(hashState(back.s)).toBe(hashState(sim.s));
+  });
+
+  it('migrate a schema 9 save: a mid-game hand order on the rail, a tile order now, goes back to the top of the deck and prints again as its row asks', () => {
+    const sim = midShift();
+    const tiles = T('tiles10');
+    expect(TICKETS[tiles]).toMatchObject({ kind: 'tiles', count: 10 });
+    expect(removed(sim)).toBeGreaterThanOrEqual(TICKETS[tiles].at);
+    const { header, regions, tileDone } = snap(sim);
+    // under schema 9 the row was a hand order of 200: printed in the second slot, the colour order there back in the deck
+    const colour = header.rail[1].k;
+    const old = JSON.parse(JSON.stringify(header)) as Record<string, unknown>;
+    old.schema = 9;
+    old.rail = [header.rail[0], { k: tiles, at: header.tick, tip: 1234, base: header.plucked, got: 0, count: 200, zone: 0, variant: 0 }];
+    old.deck = [colour, ...header.deck.filter((k) => k !== tiles)];
+    expect(unreadable(old)).toBeNull();
+    const back = attachSim(w, restoreState(w, old as unknown as SaveHeader, regions, tileDone.slice()));
+    refreshDerived(back);
+    expect(back.s.schema).toBe(STATE_SCHEMA);
+    expect(railIds(back)).toEqual(['hand50']);
+    expect(back.s.deck.slice(0, 2)).toEqual([tiles, colour]);
+    expect(back.s.ticketState[tiles]).toBe(TICKET_OPEN);
+    // its point has come and its slot is free: it prints on the next check, for ten tiles, with a tip of now
+    throughCheck(back);
+    expect(railIds(back)).toEqual(['hand50', 'tiles10']);
+    expect(back.s.rail[1]).toMatchObject({ count: 10, got: 0, zone: 0, variant: 0 });
+    expect(back.s.rail[1].tip).not.toBe(1234);
+    // a schema 9 save without one on the rail loads as it was saved
+    const plain = JSON.parse(JSON.stringify(header)) as Record<string, unknown>;
+    plain.schema = 9;
+    const same = attachSim(w, restoreState(w, plain as unknown as SaveHeader, regions, tileDone.slice()));
+    refreshDerived(same);
+    expect(hashState(same.s)).toBe(hashState(sim.s));
+  });
+
+  it('migrate a schema 9 save: a find order on the rail, a tile order now (LG-8), goes back to the top of the deck and prints again as its row asks', () => {
+    for (const [id, count] of [
+      ['tiles15', 15],
+      ['tiles25', 25],
+    ] as const) {
+      const sim = midShift();
+      const k = T(id);
+      expect(TICKETS[k]).toMatchObject({ kind: 'tiles', count });
+      expect(TICKETS[k].needs).toBeUndefined();
+      // played on to the row's point, with the zones it took certified
+      own(sim, { 'paper.cert': 5 });
+      removeUntil(sim, TICKETS[k].at, SRC_ANTS, [4, 5, 6]);
+      const { header, regions, tileDone } = snap(sim);
+      expect(header.rail.length).toBe(ticketSlots(sim));
+      // under schema 9 the row was a find order: printed in the second slot, the colour order there back in the deck
+      const colour = header.rail[1].k;
+      const old = JSON.parse(JSON.stringify(header)) as Record<string, unknown>;
+      old.schema = 9;
+      old.rail = [header.rail[0], { k, at: header.tick, tip: 1234, base: 0, got: 0, count: 1, zone: 0, variant: 0 }];
+      old.deck = [colour, ...header.deck.filter((x) => x !== k)];
+      expect(unreadable(old), id).toBeNull();
+      const back = attachSim(w, restoreState(w, old as unknown as SaveHeader, regions, tileDone.slice()));
+      refreshDerived(back);
+      expect(back.s.schema).toBe(STATE_SCHEMA);
+      expect(railIds(back), id).toEqual(['hand50']);
+      expect(back.s.deck.slice(0, 2), id).toEqual([k, colour]);
+      expect(back.s.ticketState[k], id).toBe(TICKET_OPEN);
+      // its point has come and its slot is free: it prints on the next check, as a tile order, with a tip of now
+      throughCheck(back);
+      expect(railIds(back), id).toEqual(['hand50', id]);
+      expect(back.s.rail[1], id).toMatchObject({ count, got: 0, zone: 0, variant: 0 });
+      expect(back.s.rail[1].tip, id).not.toBe(1234);
+    }
+  });
+
+  it('migrate a schema 9 save with the busbots at a fourth speed level: the third stays and the fourth is paid back (LG-7)', () => {
+    const sim = midShift();
+    const { header } = snap(sim);
+    const botSpeed = CATALOG.find((c) => c.id === 'crew.botSpeed')!;
+    expect(botSpeed.values?.length).toBe(3);
+    const old = JSON.parse(JSON.stringify(header)) as Record<string, unknown>;
+    old.schema = 9;
+    old.levels = { ...(old.levels as Record<string, number>), 'crew.botSpeed': 4 };
+    const { header: up, fromSchema } = migrateHeader(old);
+    expect(fromSchema).toBe(9);
+    expect(up.schema).toBe(STATE_SCHEMA);
+    expect(up.levels['crew.botSpeed']).toBe(3);
+    expect(up.money).toBe(header.money + 6_000_000 * 100_000);
+    // at the third level or below, nothing changes
+    for (const n of [1, 3]) {
+      const ok = JSON.parse(JSON.stringify(header)) as Record<string, unknown>;
+      ok.schema = 9;
+      ok.levels = { ...(ok.levels as Record<string, number>), 'crew.botSpeed': n };
+      const { header: same } = migrateHeader(ok);
+      expect(same.levels['crew.botSpeed']).toBe(n);
+      expect(same.money).toBe(header.money);
+    }
   });
 
   it('refuse a tutorial ticket on the rail before the one ahead of it is done, and a ticket whose wait is not over', () => {

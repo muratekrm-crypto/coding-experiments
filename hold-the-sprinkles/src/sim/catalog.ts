@@ -6,7 +6,7 @@ import { FINDS } from '../content/finds.ts';
 import { PERKS } from '../content/perks.ts';
 import { STAT_COMBINE, STAT_DEFAULTS, STAT_KEYS, STAT_UNITS, type Derived, type StatKey } from '../content/stats.ts';
 import { ZONES } from '../content/zones.ts';
-import { surfDist } from './geom.ts';
+import { TOTAL_SPRINKLES, surfDist } from './geom.ts';
 import { rowOffered } from './modes.ts';
 import { refreshValues } from './removal.ts';
 import type { GameState, RefuseReason, Sim } from './state.ts';
@@ -94,9 +94,18 @@ export function atCatalog(sim: Sim): boolean {
 }
 
 export function requirementsMet(sim: Sim, item: CatalogItem): boolean {
+  if (!shareReached(sim.s, item)) return false;
   if (!item.requires) return true;
   for (const [id, lv] of item.requires) if (sim.s.levels[catalogIndex(id)] < lv) return false;
   return true;
+}
+
+/**
+ * Has the share of the donut an item waits for (`opensAt`) been cleared? Counted in whole sprinkles,
+ * as the milestones count theirs; true for an item that waits for none.
+ */
+export function shareReached(s: Pick<GameState, 'remaining'>, item: CatalogItem): boolean {
+  return item.opensAt === undefined || TOTAL_SPRINKLES - s.remaining >= Math.ceil(item.opensAt * TOTAL_SPRINKLES);
 }
 
 /**

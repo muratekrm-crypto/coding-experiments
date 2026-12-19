@@ -31,9 +31,14 @@ export const DT = 1 / TICK_HZ;
  * buy-out on. 9: what each ticket on the rail asks for (its count, and a
  * colour ticket's zone and colour), since a ticket whose own target is gone
  * for good is printed for something else of its kind, and the stars each
- * ticket done paid. serialize.ts migrates older shapes.
+ * ticket done paid. 10: no new field; the two mid-game hand orders (LG-6)
+ * and the two early find orders (LG-8) became tile orders, so one of them on
+ * the rail is printed again as its row asks now, and the busbots' speed has
+ * three levels, not four (LG-7), so a save at the fourth keeps the third and
+ * gets the fourth's price back.
+ * serialize.ts migrates older shapes.
  */
-export const STATE_SCHEMA = 9;
+export const STATE_SCHEMA = 10;
 
 // Buttons in InputFrame.buttons
 export const BTN_USE = 1;

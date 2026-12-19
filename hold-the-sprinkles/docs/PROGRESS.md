@@ -60,7 +60,9 @@ and at each milestone exit.
 - Weekly usage (the user's limit: stop at 50%, D194): 7% at 20:58 UTC, when this window's spend was $180
   in the session's cost units. Conservatively 1% is about $12 of those units (the $85 spent between the
   user's "under 25 percent" and "7%"), so 50% is at least about $520 away. Ask for the figure at each
-  demo, and pause to ask if the window's spend passes about $580 first.
+  demo, and pause to ask if the window's spend passes about $580 first. The user's figure on 2026-12-19
+  (about 08:14 UTC): 26%, when the spend was $525, so 1% is about $18 of those units (the $12 was too
+  high) and 50% is at about $960; pause to ask if the spend passes about $850 (44%) first.
 - Merged: LG-1 (tier 3, D211): the late hand order prints where it did and asks a thousand, and the
   reference still takes it at once, but now plucks it on full glaze next to the Glazier's stretch instead
   of in its wake: 42 to 59 s with the tweezers on five seeds (55 to 181 s before). The window that held it
@@ -188,6 +190,16 @@ and at each milestone exit.
   over the three draws; the brief's limits are unchanged. Running: LG-8 (tier 5; brief in the session's
   scratchpad, `briefs/lg-8.md`) in its own worktree on `job/lg-8`: W1 as the start, the coin merged, the
   reading built, then every band met. Its decisions take D238 on. Then M5-13, the M5 exit, with a demo.
+- Merged: LG-8 (tier 5, 2026-12-19, 07:05 to 12:30 UTC; D238 to D249). The reading of D237 is built into
+  the matrix, `--quick` and their tests (`tests/tools/draws.test.ts`); LG-7's candidate W1 is merged part
+  by part with the fair coin (rows that arrive with the progress, tile orders, save schema 10, new
+  prices); novelty.max and payback.outliers are met on every seed, and `OPEN_UNTIL_M5_EXIT` is gone. The
+  matrix (157 runs in about 12 minutes) misses one gated band, against main's 8 before: the best-payback
+  policy's longest gap between purchases on seed 22, 4:10 against 4 minutes (D249). Left for LG-9 (tier
+  4): that gap; room on the tightest edges; the unjudged draws 3 to 5, where the middle run meets every
+  band on 3 seeds of 5; the fan's purchase hint in `fan.spec.ts` (D248); the screens that stage
+  share-tied rows; `npm run verify`. `npm run check` passed on the merge (11/11 steps, 264 s). The held
+  patches are gone (all in main).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

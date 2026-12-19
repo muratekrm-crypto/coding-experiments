@@ -239,7 +239,7 @@ describe('ticket targets on the compass', () => {
     const sim = newSim();
     const s = sim.s;
     const out = { u: 0, v: 0 };
-    const rt = fresh(sim, T('find1'));
+    const rt = fresh(sim, T('find3'));
     expect(ticketTarget(sim, rt, out)).toBe(false);
     const ks = [0, 1, 2].filter((k) => k < s.finds.length);
     expect(ks.length).toBe(3);
@@ -277,7 +277,7 @@ describe('the ticket radar: where each ticket can be worked', () => {
     expect(ticketTarget(sim, red, one)).toBe(true);
     expect(out).toEqual(one);
     // no find marked yet: nowhere, as for the single target
-    expect(ticketPlace(sim, fresh(sim, T('find1')), out)).toBe(false);
+    expect(ticketPlace(sim, fresh(sim, T('find3')), out)).toBe(false);
     for (const id of ['tut.pluck', 'hand50', 'scraper20k']) expect(ticketPlace(sim, fresh(sim, T(id)), out), id).toBe(false);
     // a fresh shift has the chute and nothing else to pour into
     expect(s.inlets.length).toBe(1);

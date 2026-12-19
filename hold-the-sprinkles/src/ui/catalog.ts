@@ -8,7 +8,7 @@ import { BRANCHES, CATALOG, CERT_ITEM, catalogIndex, groupsOf, levelCount, type 
 import type { StatKey } from '../content/stats.ts';
 import { branchKey, catKey, fmtMoney, fmtPrice, fmtShare, groupKey, t, zoneNameKey } from '../i18n/index.ts';
 import type { UiNav } from '../platform/input.ts';
-import { itemState, nextPrice, requirementsMet } from '../sim/catalog.ts';
+import { itemState, nextPrice, requirementsMet, shareReached } from '../sim/catalog.ts';
 import { rowOffered } from '../sim/modes.ts';
 import { freeToPlace, type PlaceKind } from '../sim/place.ts';
 import type { Sim, SimEvent } from '../sim/state.ts';
@@ -509,8 +509,9 @@ export class CatalogScreen {
     }
   }
 
-  /** "Needs Apron Pockets, level 2" for the first requirement not yet met. */
+  /** "Arrives when 15% of the donut is clear", or "Needs Apron Pockets, level 2" for the first requirement not yet met. */
   private needsText(sim: Sim, item: CatalogItem): string {
+    if (!shareReached(sim.s, item)) return t('cat.needsShare', { p: fmtShare(item.opensAt!) });
     for (const [id, n] of item.requires ?? []) {
       const idx = catalogIndex(id);
       if (sim.s.levels[idx] >= n) continue;

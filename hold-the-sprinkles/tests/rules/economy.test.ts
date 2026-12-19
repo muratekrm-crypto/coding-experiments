@@ -7,7 +7,7 @@ import { CATALOG, CERT_ITEM, catalogIndex, levelCount, priceMc } from '../../src
 import { PLACE_TUNING } from '../../src/content/place.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { wrapPi } from '../../src/sim/dmath.ts';
-import { GU_SHIFT, R_MAJOR, R_TUBE, TILES, V_MAX, ringAt, surfDist, tileCenterU, tileCenterV, tileOfCell } from '../../src/sim/geom.ts';
+import { GU_SHIFT, R_MAJOR, R_TUBE, TILES, TOTAL_SPRINKLES, V_MAX, ringAt, surfDist, tileCenterU, tileCenterV, tileOfCell } from '../../src/sim/geom.ts';
 import { tileOriginCell } from '../../src/sim/removal.ts';
 import {
   SRC_ANTS,
@@ -24,6 +24,7 @@ import {
   nextPrice,
   pay,
   removeBits,
+  shareReached,
   spotRefusal,
   step,
   sweepTile,
@@ -102,6 +103,28 @@ describe('buying from the catalog', () => {
     expect(applyCommand(sim, { t: 'buy', item: 'tweezers.speed' })).toBe(true);
     expect(sim.s.levels[idx('tweezers.speed')]).toBe(1);
     assertHealthy(sim);
+  });
+
+  it('offers an item that arrives with the progress only once its share of the donut is clear (LG-7)', () => {
+    const tied = CATALOG.filter((item) => item.opensAt !== undefined);
+    expect(tied.length).toBeGreaterThan(0);
+    for (const item of tied) {
+      // counted in whole sprinkles: one short of the share is too early
+      const need = Math.ceil(item.opensAt! * TOTAL_SPRINKLES);
+      expect(shareReached({ remaining: TOTAL_SPRINKLES - need + 1 }, item), item.id).toBe(false);
+      expect(shareReached({ remaining: TOTAL_SPRINKLES - need }, item), item.id).toBe(true);
+      // in a shift, with every other requirement met and the price in hand: locked until then, bought after
+      const sim = newSim();
+      own(sim, Object.fromEntries(item.requires ?? []));
+      sim.s.money = priceMc(item, 1);
+      expect(buyRefusal(sim, idx(item.id)), item.id).toBe('locked');
+      sim.s.remaining = TOTAL_SPRINKLES - need;
+      expect(buyRefusal(sim, idx(item.id)), item.id).toBe(null);
+      expect(buy(sim, idx(item.id)), item.id).toBe(true);
+      expect(sim.s.levels[idx(item.id)]).toBe(1);
+    }
+    // an item without a share waits for nothing but its requirements
+    expect(shareReached({ remaining: TOTAL_SPRINKLES }, CATALOG[idx('tweezers.speed')])).toBe(true);
   });
 
   it('never makes a later level cheaper than an earlier one, along every path', () => {

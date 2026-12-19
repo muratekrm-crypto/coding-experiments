@@ -8,10 +8,12 @@
 // the measured progress curve. The ladder alone is too coarse where progress
 // slows (2.5x a rung is half an hour around 1:30), and so are the tenths before
 // 40% (a tenth is half an hour around 2:30), so the first values fill those
-// stretches with 3-and-7 rungs and with 12.5%, 15%, 25% and 35%: see
-// docs/DECISIONS.md D84. tests/content/systems.test.ts checks the spacing on
-// the planned curve (tools/balance/design.ts); the balance simulator measures
-// it on the real one and gates it on every reference run (tools/balance/bands.ts,
+// stretches with 3-and-7 rungs and with 12.5%, 16%, 25% and 35%: see
+// docs/DECISIONS.md D84 (16% was 15% until LG-8, which split the stretch from
+// 12.5% to 20% evenly on the measured runs). tests/content/systems.test.ts
+// checks the spacing on the planned curve (tools/balance/design.ts); the
+// balance simulator measures it on the real one and gates it on every
+// reference run (tools/balance/bands.ts,
 // `milestone.gap` and `milestone.floor`). Chosen again from the measured curve
 // in D199: 1,250,000 (1,000,000 to 1,500,000 took 13:45 to 16:10 on the five
 // matrix seeds) and 45% (40% to 50% took 12:34 to 14:12).
@@ -44,7 +46,7 @@ const fromRuns = (m: MilestoneDef): MilestoneDef => (FROM_RUNS.has(m.n) ? { ...m
 
 export const MILESTONES: readonly MilestoneDef[] = [
   ...[1_000, 2_000, 5_000, 10_000, 20_000, 50_000, 100_000, 200_000, 300_000, 500_000, 700_000, 1_000_000, 1_250_000, 1_500_000, 2_000_000, 2_500_000].map(ladder).map(fromRuns),
-  ...[0.1, 0.125, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8, 0.9].map(share).map(fromRuns),
+  ...[0.1, 0.125, 0.16, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.6, 0.7, 0.8, 0.9].map(share).map(fromRuns),
   ...[1_000_000, 100_000, 10_000, 1_000, 100, 10].map(left),
 ];
 

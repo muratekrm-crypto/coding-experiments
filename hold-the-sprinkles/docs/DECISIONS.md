@@ -4106,3 +4106,135 @@ Numbered, newest last. One or two sentences of reasoning each.
     exempt from payback, and the brief's model players with their random fifth.
   - *Why.* The reference's random fifth is part of the model (D234), so one run is one throw of it; with
     three throws the middle one decides, and one unlucky throw in three is not read as the game's pace.
+- **D238. The reading of D237 built into the balance simulator (LG-8).**
+  - *Who plays three draws.* Every player whose run depends on its coin plays draws 0, 1 and 2 on every
+    seed (`COIN_PLAYERS` in `tools/balance/policies.ts`: the reference, random, saver, rusher, no-crew,
+    manager and completionist). Draw d is thrown from `coinSeed` (the seed itself for draw 0, the seed
+    plus 7,919 times d otherwise) through D233's mixer. The expert, the casual player and the best-payback
+    and cheapest-first policies throw no coin: each plays one run, which stands for every draw. The coin
+    counts its throws, and the matrix stops if a player outside the set threw one or a player in it threw
+    none.
+  - *How a band is judged.* A band read on one seed's run is met when two or three of the seed's runs
+    meet it. A pooled band (D216's payback medians, D228's removal rate) is pooled at each draw and met on
+    two or three draws. A finishing band sets each draw against the reference's run of the same draw (a
+    one-run player against each of the reference's three), two of three. Perks and plaques are read per
+    draw, two of three; the best-payback policy's gap is its one run. The Second Helping plays four draws
+    (`HELP_DRAWS`), the first three shared with the matrix; No Crew is judged two of three against the
+    first shift of the same draw.
+  - *`npm run check`.* Its `--quick` step plays the house seed's draws 0 to 2 and the best-payback policy
+    side by side (about 28 s) and prints each band's three readings and its verdict.
+  - *The report.* Each judged cell shows the seed's three runs (a miss in bold), how many met the band
+    and the verdict; the pooled tables are shown draw by draw, and the CSVs gain the draw.
+  - *Cost.* 157 runs in 12:12 on the 4 cores (the brief's budget: under an hour). Pinned by
+    `tests/tools/draws.test.ts` (10 tests).
+- **D239. LG-7's candidate W1 merged, part by part (LG-8).**
+  - *Kept as W1 had it* (D235): the fair coin (D233); `OPEN_UNTIL_M5_EXIT` and `GATED_TO_TWO_HOURS`
+    removed with the two-hour run; rows that arrive with the progress (`opensAt`, `shareReached` in
+    `src/sim/catalog.ts`; never a certificate) and their card line "Arrives when N% of the donut is clear"
+    in both languages; save schema 10 and its tested migration (a hand order of Table 4 or 10 on the rail
+    is printed again as its tile order; busbot speed 4 becomes 3 with the fourth's $6,000,000 back); the
+    suction posts at 4.7% for $70,000, the needle at 16%, the flies at 33% and the flag at 45%; zones 6 to
+    10 paying $0.28, $0.56, $1.04, $1.85 and $4.00 a sprinkle; Table 4's and Table 10's hand orders turned
+    tile orders of 10 and 30 (LG-6's held patch, D231, carried by W1); the busbots $15,000, post pull 4 at
+    135 for $10,000,000, raise 10 $3,500,000, hand premium 5 $30,000, multi-pluck 3 $30,000, the Glazier
+    $300,000, busbot width 3 at 1.45, the busbots' speed in three levels, tweezers level 2 at $0.17 and
+    level 6 at $25,000; the beats and the plan for the needle (147) and the busbots' speed.
+  - *Changed by LG-8.* The tweezers' values (D240), the early find orders (D241), the readout's share
+    (D242), the Glazier's tie (D243), the planner (D244), the fan (D245), the middle prices (D246) and the
+    15% milestone (D247). Nothing was dropped.
+  - *W1's four failing tests* (D235) pass through the game's data; no test was changed to make it pass.
+- **D240. The tweezers pluck 3.2, 5.0, 5.5, 6.05, 6.7 and 7.4 a second, at $0.15, $0.17, $200, $2,300,
+  $8,000 and $25,000 (LG-8).**
+  - W1's faster ladder (3.6 and 5.6 up to 8.35) reached 33.4 a second fully upgraded, over the catalog
+    test's 30 (the brief's tool table gives the Plating Tweezers "3 to 25" a second), and it failed the
+    Time Clock's payback estimate. Main's upper values (to 7.4, 29.6 a second with every hand upgrade)
+    pass both.
+  - With the first level at 3.6 and level 2 at $0.17, payback.start reads 2:12 on all three house runs
+    (missed); at 3.2 (11.9% over the bare 2.86) it reads 97.4 s.
+- **D241. Table 8's and Table 11's find orders become tile orders of 15 and 25 (LG-8).**
+  - With the needle tied to 16% (about 2:28), the find orders at 712,000 and 2,790,000 removed were dealt
+    before a player could buy the needle they need (about 1:25 and 2:05). Each became a tile order in the
+    same place: Table 8, 15 tiles, tip 50 s; Table 11, 25 tiles, tip 40 s; their lines in both languages.
+    The later find orders (find3 and find4) stay.
+  - A schema 9 save holding either on the rail prints it again as its tile order (`REPRINTED_AT_10` in
+    `src/sim/serialize.ts`, tested in `tests/rules/tickets.test.ts`).
+- **D242. The fork's needle and readout count as system beats, each in a stretch of its own (LG-8).**
+  - LG-8's brief allowed it if each arrives as something new in a stretch of its own, not in the same
+    minute as another beat. The brief's "something new" names "a system", and D199's list is otherwise
+    unchanged.
+  - Measured on 30 runs (draws 0 to 5): the needle, at 16%, arrives at 2:24:37 to 2:31:57, zone 8 opening
+    a median 8.0 minutes later; it fell within a minute of another beat once (seed 44, draw 4, not
+    judged). The readout, moved from W1's 25% to 28% because it shared zone 9's minute, arrives at 2:50:41
+    to 3:00:53 and is never within 2.6 minutes of another beat (median 3.5). The plan and the beat table
+    time them at 2:27 (147) and 2:54 (174).
+- **D243. The Glazier arrives at 12% of the donut, for $300,000 (LG-8).**
+  - Measured arrival 2:13:31 to 2:21:40, never within 6.8 minutes of another beat. It takes a stretch of
+    its own between the 10% milestone and the needle, where on its price alone it crowded zone 7 and the
+    planner, and the tie slows the middle of the run. The plan keeps 2:06, as LG-7's tied rows kept
+    theirs.
+- **D244. The route planner arrives at 8% of the donut, for $80,000 (was $400,000) (LG-8).**
+  - Measured arrival 1:57:08 to 2:04:51, between zone 7 and the 10% milestone (within a minute of another
+    beat once in 30 runs). Its price can be no lower than the third busbot's $80,000: the economy test
+    holds that a later level along a path is never cheaper.
+- **D245. The fan arrives at 66% of the donut and costs $35,000,000, as do its six levels (all were
+  $50,000,000) (LG-8).**
+  - On its price alone it came at 3:40 to 3:55, and the share at 4:00 followed it: a fan at 3:40 gave 80%
+    to 83%, one at 3:50 to 3:55 gave 73% to 76%. Tied, it opens at 3:45:34 to 3:56:36 (D226 accepted
+    3:42:30 to 3:56:16 for the brief's "about 3 h 40"). Its levels cannot cost less than the fan (the
+    economy test).
+  - The gust on the 15 judged runs (LG-6's method): 95 to 109 gusts a run; 25 to 29 whole minutes in play
+    before Last Call; the fan's own rate 1,805 to 2,288 a second, 31.1% to 36.4% of all removal; 1.76 to
+    1.81 times the Glazier by rates and 1.40 to 2.43 in play (D212's gates: at least 1.35 and 1; LG-3's
+    gates met three of three on every seed). The raw rate stays within the content test's 3,000 to 8,000
+    a second.
+- **D246. Prices in the middle of the run (LG-8).**
+  - *Certificates 5 to 8* at $68,000, $205,000, $1,280,000 and $3,500,000 (W1: $50,000, $150,000,
+    $800,000 and $4,000,000): W1 ran about two minutes fast, and with certificate 8 at $4,000,000 the
+    best-payback gap was 4:21 on house and seed 11.
+  - *Seniority* at $600,000, $750,000, $3,000,000, $7,500,000 and $12,000,000, then $20,000,000,
+    $35,000,000, $55,000,000 and $65,000,000: its levels paid back in 16 to 28 minutes against their half
+    hour's median of 30 to 45. Priced up, the middle slows by about 1.3 minutes and the share at 4:00
+    falls by about 1.1 points.
+  - *Busbot width 3 at $2,800,000 and speed 3 at $1,500,000* (W1: $4,000,000 and $2,000,000): they paid
+    back in 64 to 87 minutes, the top of the 2:30-to-3:00 half hour whose pooled median broke the
+    44-minute ceiling; cheaper, that half hour meets it on two draws of three.
+  - *Swarm 5 and 6 at $10,000,000 and $15,000,000* (W1: $12,000,000 and $20,000,000; main: $12,000,000
+    and $30,000,000): no swarm outlier in 30 runs (W1's run had 5 of its 6 outliers on the swarm).
+- **D247. The 15% milestone moves to 16% (LG-8).**
+  - On the final tables the stretch from 15% to 20% measured 12:30 to 15:41 over 30 runs, over 15 minutes
+    once. At 16%, 12.5% to 16% measures 8:43 to 10:28 and 16% to 20% 9:34 to 12:55: the brief's "Choose
+    the thresholds from the measured progress curve". Same stars and the same line
+    (`milestone.line.share.160`, both languages).
+- **D248. Browser tests stage the rows that arrive with the progress (LG-8).**
+  - `own()` in `tests/e2e/stage.ts` buys a row with `opensAt` only after certifying the zones that hold
+    its share and a point more and clearing that share through the rules, as the crew would
+    (`h.crewRemove`); `finds.spec.ts` does the same for the readout. Without it the staged purchases were
+    refused ("purchase refused: ride.unlock").
+  - Run on ports 4417 and 4418: the ride, fan, finds, perk view and Second Helping specs, 12 of 13 passed.
+    `fan.spec.ts` "the Fan Remote: bought, it says how" fails: clearing 66% at once issues 8 handbook
+    pages, whose notice holds the hint line, so the fan's purchase hint is not seen. Open (D249).
+- **D249. LG-8 merged with one gated band missed (the main session's call).**
+  - *What is missed.* Under D237 on the fair coin the matrix (157 runs) misses one gated band: the
+    best-payback policy's longest gap between purchases on seed 22, 4:10 against 4 minutes (main 3:33;
+    house 3:51, 11 3:32, 33 3:50, 44 3:46). It buys the flies ($6,000,000) at 3:08:06 and can afford
+    nothing more until seniority 4 ($7,500,000) at 3:12:16. Seniority was priced up to bring the share at
+    4:00 into its band (D246), and the probes that closed seed 22 opened something else: seniority 4 at
+    $6,000,000 opened seed 33's gap (4:33 and 4:27), dropped the pooled payback rise to one draw of three
+    and added outliers on seed 44; $6,500,000 and $7,000,000 left two or three misses; certificate 8 at
+    $4,000,000 gave 4:21 on house and seed 11.
+  - *Why merged.* Main's own matrix missed 8 gated bands (novelty.max and payback.outliers, open for
+    `npm run check` since D160 but gated in the full run), on the coin D233 found flawed; on the fair coin
+    the same game missed 19 (D234). With LG-8, under the reading the user chose (D237), one band is
+    missed, novelty.max and payback.outliers are met on every seed with their open sets gone, W1's four
+    failing tests pass, and `npm run check` is green. The job's stop rule (keep patches unless every band
+    main meets is met) kept a job from trading one band for others on its own; weighed band by band
+    against the yardstick of D233 and D237, main is clearly nearer the brief with it.
+  - *Still open (LG-9).* Seed 22's best gap. Room: seed 33's share at 4:00 is decided by a minute, finds
+    pace on house and seed 33 has no find to spare, and the best gaps of house, 33 and 44 are within 9 to
+    14 s of the limit. The unjudged draws 3 to 5 do clearly worse: the pooled payback rise is missed on
+    all three, seed 44 misses finds pace and seed 22 its gap, so the middle run meets every band on 3
+    seeds of 5 (the aim was 4). `fan.spec.ts` (D248), the screens that stage share-tied rows and
+    `npm run verify` are not yet green.
+  - *Kept.* `docs/held/lg-7-coin.patch`, `docs/held/lg-7-candidate-W1.patch` and
+    `docs/held/lg-6-tile-orders.patch` are removed: all three are in main now. LG-8's harness and run data
+    stay in the session's scratch folder, which is not durable. Time used: about 5 h 25 min.
