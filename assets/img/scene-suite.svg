@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Premium wellness suite interior">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#efe8db"/><stop offset="1" stop-color="#e3d9c7"/>
+    </linearGradient>
+    <linearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c8ba9f"/><stop offset=".28" stop-color="#d7cab2"/><stop offset="1" stop-color="#eadfcc"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#b59a71"/><stop offset=".5" stop-color="#c9ac80"/><stop offset="1" stop-color="#a98c64"/>
+    </linearGradient>
+    <radialGradient id="winlight" cx="50%" cy="42%" r="62%">
+      <stop offset="0" stop-color="#fdf9ef"/><stop offset=".7" stop-color="#f4ead4"/><stop offset="1" stop-color="#e7d9bd"/>
+    </radialGradient>
+    <radialGradient id="spot" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff7e8" stop-opacity=".9"/><stop offset="1" stop-color="#fff7e8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff3dd" stop-opacity=".7"/><stop offset="1" stop-color="#fff3dd" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vig" cx="50%" cy="46%" r="72%">
+      <stop offset="0" stop-color="#2a2013" stop-opacity="0"/><stop offset=".72" stop-color="#2a2013" stop-opacity="0"/><stop offset="1" stop-color="#2a2013" stop-opacity=".22"/>
+    </radialGradient>
+    <linearGradient id="plantg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5c7a53"/><stop offset="1" stop-color="#38503a"/>
+    </linearGradient>
+    <filter id="blurS" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter>
+    <filter id="blurM" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="13"/></filter>
+    <filter id="blurL" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="26"/></filter>
+  </defs>
+
+  <!-- wall -->
+  <rect width="1200" height="500" fill="url(#wall)"/>
+
+  <!-- wood-slat feature wall (left), soft depth blur -->
+  <g filter="url(#blurS)" opacity="0.9">
+    <rect x="34"  y="0" width="46" height="500" fill="url(#wood)"/>
+    <rect x="92"  y="0" width="46" height="500" fill="url(#wood)" opacity=".92"/>
+    <rect x="150" y="0" width="46" height="500" fill="url(#wood)" opacity=".86"/>
+    <rect x="208" y="0" width="46" height="500" fill="url(#wood)" opacity=".8"/>
+    <rect x="266" y="0" width="40" height="500" fill="url(#wood)" opacity=".72"/>
+  </g>
+
+  <!-- large window with warm daylight (right) -->
+  <g filter="url(#blurM)"><rect x="700" y="46" width="470" height="410" rx="10" fill="url(#winlight)"/></g>
+  <g opacity=".5" stroke="#cbb892" stroke-width="4">
+    <rect x="700" y="46" width="470" height="410" rx="10" fill="none"/>
+    <line x1="935" y1="52" x2="935" y2="450"/><line x1="706" y1="250" x2="1164" y2="250"/>
+  </g>
+  <!-- greenery hint beyond the glass -->
+  <g filter="url(#blurL)" opacity=".5">
+    <circle cx="820" cy="330" r="70" fill="#8fa87f"/><circle cx="1010" cy="150" r="90" fill="#a7bd93"/><circle cx="1090" cy="360" r="60" fill="#809973"/>
+  </g>
+
+  <!-- soft warm light pools on the wall -->
+  <ellipse cx="560" cy="150" rx="360" ry="200" fill="url(#glow)" opacity=".7"/>
+
+  <!-- wall/floor contact shadow -->
+  <rect x="0" y="486" width="1200" height="26" fill="#b7a888" opacity=".5" filter="url(#blurS)"/>
+
+  <!-- floor -->
+  <rect x="0" y="500" width="1200" height="320" fill="url(#floor)"/>
+  <!-- marble veining -->
+  <g stroke-linecap="round" fill="none" opacity=".5">
+    <path d="M120 560 C360 540 520 610 760 585 C960 566 1050 612 1180 596" stroke="#fff8ec" stroke-width="2.4" opacity=".6"/>
+    <path d="M60 662 C300 690 520 640 820 672 C980 690 1080 656 1190 676" stroke="#c7b899" stroke-width="1.6" opacity=".5"/>
+    <path d="M240 740 C520 720 720 764 1040 736" stroke="#fff8ec" stroke-width="2" opacity=".45"/>
+  </g>
+  <!-- window light spill on floor -->
+  <polygon points="770,500 1120,500 1020,760 640,760" fill="#fff6e6" opacity=".28" filter="url(#blurM)"/>
+  <!-- product floor spotlight -->
+  <ellipse cx="600" cy="655" rx="470" ry="150" fill="url(#spot)"/>
+
+  <!-- potted palm, left foreground, depth blur -->
+  <g filter="url(#blurS)">
+    <path d="M250 470 L214 610 L322 610 L286 470 Z" fill="#3b2f22"/>
+    <path d="M268 470 C250 380 205 330 160 316 C214 348 240 402 250 470 Z" fill="url(#plantg)"/>
+    <path d="M268 470 C300 372 356 338 404 332 C346 356 306 404 288 472 Z" fill="url(#plantg)" opacity=".95"/>
+    <path d="M268 476 C238 360 250 292 300 250 C286 320 292 402 288 476 Z" fill="url(#plantg)" opacity=".9"/>
+    <path d="M270 470 C214 402 150 404 120 420 C182 398 236 430 268 476 Z" fill="#33482f"/>
+  </g>
+
+  <!-- global vignette -->
+  <rect width="1200" height="820" fill="url(#vig)"/>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 470" fill="none" role="img" aria-label="Oxygen delivered into living tissue">
+  <defs>
+    <linearGradient id="t-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2024"/><stop offset="1" stop-color="#121518"/></linearGradient>
+    <radialGradient id="t-halo" cx="50%" cy="48%" r="52%"><stop offset="0" stop-color="#4f97ad" stop-opacity=".42"/><stop offset="1" stop-color="#4f97ad" stop-opacity="0"/></radialGradient>
+    <radialGradient id="t-core" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#bfe6ee"/><stop offset=".45" stop-color="#4f97ad"/><stop offset="1" stop-color="#22505d" stop-opacity="0"/></radialGradient>
+    <linearGradient id="t-vessel" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#b7935c" stop-opacity="0"/><stop offset="1" stop-color="#e9dcc4"/></linearGradient>
+    <radialGradient id="t-vig" cx="50%" cy="46%" r="70%"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#05070a" stop-opacity=".55"/></radialGradient>
+    <filter id="t-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="t-soft"><feGaussianBlur stdDeviation="9"/></filter>
+  </defs>
+
+  <rect width="560" height="470" rx="18" fill="url(#t-bg)"/>
+  <ellipse cx="285" cy="232" rx="230" ry="200" fill="url(#t-halo)"/>
+
+  <!-- concentric measurement guides -->
+  <g stroke="#b7935c" fill="none" opacity=".22">
+    <circle cx="285" cy="232" r="150"/><circle cx="285" cy="232" r="200" stroke-dasharray="2 8"/>
+  </g>
+  <!-- tick marks -->
+  <g stroke="#e9dcc4" stroke-width="1" opacity=".35">
+    <path d="M285 22v12M285 430v12M63 232h12M497 232h12"/>
+    <path d="M128 75l8 8M442 75l-8 8M128 389l8 -8M442 389l-8 -8" opacity=".6"/>
+  </g>
+
+  <!-- orbits with oxygen molecules -->
+  <g stroke="#b7935c" fill="none" opacity=".5">
+    <ellipse cx="285" cy="232" rx="185" ry="78" transform="rotate(-18 285 232)"/>
+    <ellipse cx="285" cy="232" rx="150" ry="150" opacity=".3"/>
+    <ellipse cx="285" cy="232" rx="180" ry="86" transform="rotate(24 285 232)" opacity=".7"/>
+  </g>
+  <g filter="url(#t-glow)" fill="#cfe4ea">
+    <g transform="translate(108 196)"><circle r="6"/><circle cx="12" r="6"/></g>
+    <g transform="translate(452 250)"><circle r="6"/><circle cx="12" r="6"/></g>
+    <g transform="translate(330 96)"><circle r="5.5"/><circle cx="11" r="5.5"/></g>
+    <g transform="translate(232 372)"><circle r="5.5"/><circle cx="11" r="5.5"/></g>
+  </g>
+
+  <!-- capillary feeding the cell -->
+  <path d="M40 430 C150 380 150 300 250 270" stroke="url(#t-vessel)" stroke-width="7" stroke-linecap="round"/>
+  <g fill="#cfe4ea" filter="url(#t-glow)"><circle cx="96" cy="392" r="4"/><circle cx="150" cy="336" r="4"/><circle cx="210" cy="290" r="4"/></g>
+
+  <!-- central cell -->
+  <circle cx="285" cy="232" r="96" fill="url(#t-core)" opacity=".5" filter="url(#t-soft)"/>
+  <circle cx="285" cy="232" r="92" fill="none" stroke="#e9dcc4" stroke-width="1.6" opacity=".9"/>
+  <circle cx="285" cy="232" r="92" fill="none" stroke="#4f97ad" stroke-width="6" opacity=".35" filter="url(#t-soft)"/>
+  <circle cx="285" cy="232" r="34" fill="url(#t-core)"/>
+  <circle cx="285" cy="232" r="34" fill="none" stroke="#bfe6ee" stroke-width="1" opacity=".8"/>
+  <circle cx="285" cy="232" r="9" fill="#eaf6f9" filter="url(#t-glow)"/>
+
+  <rect width="560" height="470" rx="18" fill="url(#t-vig)"/>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300" fill="none" role="img" aria-label="Aurenqia Sirius V1 single premium seated chamber">
+  <defs>
+    <linearGradient id="s-shell" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fdfcf8"/><stop offset="1" stop-color="#e3ddd0"/>
+    </linearGradient>
+    <linearGradient id="s-glass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f0f6f8"/><stop offset="1" stop-color="#cfe0e8"/>
+    </linearGradient>
+    <linearGradient id="s-gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9dcc4"/><stop offset="1" stop-color="#b7935c"/>
+    </linearGradient>
+  </defs>
+
+  <ellipse cx="222" cy="258" rx="120" ry="12" fill="#12130f" opacity=".07"/>
+
+  <!-- pedestal -->
+  <path d="M180 236 L264 236 L280 250 L164 250 Z" fill="#d3ccbe"/>
+  <rect x="200" y="214" width="44" height="26" rx="8" fill="#cfc7b7"/>
+
+  <!-- upright pod shell -->
+  <rect x="140" y="52" width="164" height="176" rx="82" fill="url(#s-shell)" stroke="#cdc6b8" stroke-width="1.4"/>
+  <path d="M175 60 C150 96 150 150 158 196" stroke="#ffffff" stroke-width="3" opacity=".5" stroke-linecap="round"/>
+
+  <!-- glass canopy -->
+  <rect x="160" y="72" width="130" height="140" rx="62" fill="url(#s-glass)" stroke="url(#s-gold)" stroke-width="2.4"/>
+  <polygon points="182,196 214,86 232,86 200,196" fill="#ffffff" opacity=".4"/>
+
+  <!-- seat seen through glass -->
+  <g fill="#12130f" opacity=".13">
+    <rect x="196" y="96" width="58" height="70" rx="16"/>            <!-- backrest -->
+    <rect x="186" y="150" width="74" height="30" rx="12"/>           <!-- cushion -->
+  </g>
+  <g stroke="#9c7a45" stroke-width="1" opacity=".45" fill="none">
+    <rect x="196" y="96" width="58" height="70" rx="16"/>
+  </g>
+
+  <!-- control panel -->
+  <rect x="286" y="120" width="16" height="52" rx="8" fill="url(#s-gold)"/>
+  <circle cx="294" cy="132" r="2.6" fill="#fff"/><circle cx="294" cy="146" r="2.6" fill="#fff" opacity=".7"/><circle cx="294" cy="160" r="2.6" fill="#fff" opacity=".45"/>
+
+  <!-- O2 -->
+  <g fill="#4f97ad" opacity=".9">
+    <g transform="translate(316 74)"><circle r="6"/><circle cx="11" r="6"/></g>
+    <g transform="translate(120 118)"><circle r="5"/><circle cx="10" r="5"/></g>
+    <g transform="translate(336 168)"><circle r="4.5"/><circle cx="9" r="4.5"/></g>
+  </g>
+</svg>

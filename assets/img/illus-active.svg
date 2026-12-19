@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 470" fill="none" role="img" aria-label="Vitality, cardiac performance and recovery">
+  <defs>
+    <linearGradient id="a-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b2024"/><stop offset="1" stop-color="#121518"/></linearGradient>
+    <radialGradient id="a-halo" cx="46%" cy="52%" r="56%"><stop offset="0" stop-color="#b7935c" stop-opacity=".28"/><stop offset="1" stop-color="#b7935c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="a-pulse" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4f97ad"/><stop offset=".5" stop-color="#bfe6ee"/><stop offset="1" stop-color="#e9dcc4"/></linearGradient>
+    <linearGradient id="a-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f97ad" stop-opacity=".34"/><stop offset="1" stop-color="#4f97ad" stop-opacity="0"/></linearGradient>
+    <linearGradient id="a-arc" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#9c7a45"/><stop offset="1" stop-color="#e9dcc4"/></linearGradient>
+    <radialGradient id="a-vig" cx="50%" cy="50%" r="70%"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#05070a" stop-opacity=".5"/></radialGradient>
+    <filter id="a-glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+
+  <rect width="560" height="470" rx="18" fill="url(#a-bg)"/>
+  <ellipse cx="270" cy="245" rx="250" ry="200" fill="url(#a-halo)"/>
+
+  <!-- monitor baseline grid -->
+  <g stroke="#e9dcc4" stroke-width="1" opacity=".1"><path d="M40 175h480M40 250h480M40 325h480"/></g>
+  <g stroke="#b7935c" stroke-width="1" opacity=".3"><path d="M40 145v190M520 145v190"/></g>
+
+  <!-- ascending performance arc -->
+  <path d="M60 400 C220 380 300 250 520 96" stroke="url(#a-arc)" stroke-width="2" stroke-dasharray="1 10" stroke-linecap="round" opacity=".8"/>
+  <g fill="#e9dcc4" opacity=".85"><circle cx="150" cy="372" r="3"/><circle cx="262" cy="300" r="3.5"/><circle cx="360" cy="220" r="4"/></g>
+  <circle cx="520" cy="96" r="7" fill="#e9dcc4" filter="url(#a-glow)"/>
+
+  <!-- pulse area + trace -->
+  <path d="M40 250 H150 l20 -12 l15 28 l20 -120 l24 188 l17 -112 l15 26 H330 C378 160 432 300 520 214 L520 340 L40 340 Z" fill="url(#a-fill)"/>
+  <path d="M40 250 H150 l20 -12 l15 28 l20 -120 l24 188 l17 -112 l15 26 H330 C378 160 432 300 520 214"
+        stroke="url(#a-pulse)" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" filter="url(#a-glow)"/>
+  <!-- luminous peak -->
+  <circle cx="209" cy="134" r="6.5" fill="#eaf6f9" filter="url(#a-glow)"/>
+
+  <!-- oxygen molecule -->
+  <g fill="#cfe4ea" filter="url(#a-glow)"><g transform="translate(430 360)"><circle r="5.5"/><circle cx="11" r="5.5"/></g></g>
+
+  <rect width="560" height="470" rx="18" fill="url(#a-vig)"/>
+</svg>
