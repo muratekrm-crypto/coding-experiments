@@ -211,7 +211,22 @@ and at each milestone exit.
   figure. Running: LG-9 (tier 4; brief in the session's scratchpad, `briefs/lg-9.md`) in its own worktree
   on `job/lg-9` from e347ace2: seed 22's best-payback gap closed with every other band kept, room on the
   tightest edges, the unjudged draws, the fan's purchase hint, the staged screens and `npm run verify`.
-  Its decisions take D250 on. Then M5-14, and M5-13, the M5 exit, with a demo.
+  Its decisions take D250 on.
+- Merged 2026-12-19 at about 17:30 UTC: LG-9 (tier 4, D250 to D255), back at about 17:10 after 3 h 50 min. The
+  late price ladder is filled (seniority 4 cheaper and 5 to 7 dearer; more posts, the swarm, the flag and four
+  $10M rows cheaper; tips 4 at $26M), so the best-payback policy's longest gap is 3:15 to 3:45 (seed 22 had
+  4:10), and under D237 every gated band is met for every policy on every seed: the matrix exits 0 (157 runs,
+  in LG-9's run and in verify's). The fan's lost purchase hint was staging's and is fixed in
+  `tests/e2e/stage.ts` (the game unchanged); the screens read their stars from the tables and step past a
+  staged clear; the lunch-rush test reads its next ticket from the deck. Room is thinner on seed 33's share at
+  4:00 (79.9% against 80%) and seed 11's cadence after 3:00 (118 s against 120 s): job LG-10, before M7's
+  final review. On the unjudged draws 3 to 5 the middle run meets every band on 4 seeds of 5 (3 before). `npm
+  run verify` at LG-9's tables: 12/13 steps; its one red test, the fifteen-minute real-input test, stops at
+  14:00 on main before LG-9 too (D254): job M5-15 (tier 3), then M5-13. Ledger: PACE-035, PACE-056 and VER-027
+  done; VER-030 and VER-032 back to doing. `npm run check` on the merge: PASS (11/11 steps, 297 s; rules 513,
+  content 53, tools 91, sound 12, the @check browser tests 8). JOBS.md's order still listed M5-14, which ran
+  on 2026-12-16 (D213, D214): corrected. Usage by the session's own count about 31% ($611 in its cost units at
+  17:15 UTC).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

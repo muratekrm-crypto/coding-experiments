@@ -77,14 +77,31 @@ export const CLEAR_TO = `
   };
 `;
 
+/**
+ * In the page: a clear stands for hours of work, and the player stands after them, as one who saw them go by
+ * (LG-9). What they left in the rules' event list (tens of thousands of finished tiles, and the certificates and
+ * purchases before them) is past: one tick of the rules takes it (h.stepTicks drops the events it stepped over),
+ * so that what is bought next reaches the game as it happens. Without it the rules let go of a backlog of over
+ * 8,192 events all at once on the first tick of play, the next purchase's own with it, and the Fan Remote's
+ * purchase hint was never shown. And the pages the Employee Handbook issued on the way were read as they came.
+ */
+export const PAST = `
+  const past = () => {
+    h.stepTicks(1, {});
+    for (const id of h.handbook().unread) h.handbookTurn(id);
+  };
+`;
+
 /** Buy everything the targets need, in order, with the money for it granted first. Runs in the page (h is the hooks). */
 export function own(targets: readonly (readonly [string, number])[]): string {
   const p = plan(targets);
-  return `${BUY}${CLEAR_TO}
+  return `${BUY}${CLEAR_TO}${PAST}
   h.grant(${p.mc + 10_000_000});
   for (const id of ${JSON.stringify(p.ids)}) {
-    if (id.startsWith('clear ')) clearTo(Number(id.slice(6)));
-    else buy(id);
+    if (id.startsWith('clear ')) {
+      clearTo(Number(id.slice(6)));
+      past();
+    } else buy(id);
   }`;
 }
 

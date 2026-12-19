@@ -268,8 +268,10 @@ test('the lunch rush rings the bell twice and hangs a tag under the rail until t
 
   // the next ticket to print has its tip doubled (the rules test that) and the stamp; the tag goes.
   // Half an hour in nothing else in the deck can be dealt yet: the crew clears past the next one's
-  // threshold, and a swap prints it (unless a filled ticket made room for it first)
-  const next = TICKETS.find((tk) => tk.id === 'hand100')!;
+  // threshold, and a swap prints it (unless a filled ticket made room for it first). The next one is read
+  // from the deck: the first row past what the half hour has removed that waits for nothing else (no zone's
+  // certificate, no purchase). It was hand100 by name, which the half hour now passes (LG-9).
+  const next = TICKETS.find((tk) => !tk.tutorial && !tk.party && !tk.needs && tk.at > s.removed)!;
   await page.evaluate((n) => {
     const h = window.__hts!;
     h.crewRemove(n);

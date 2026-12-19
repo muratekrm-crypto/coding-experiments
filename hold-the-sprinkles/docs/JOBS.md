@@ -46,8 +46,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   `last-call-map-tr`). Fix the checks or the game, whichever is wrong, and record why. Also: in the
   ending's screens the rate panel still shows the crew working seconds after the bell, against D197;
   find whether a played ending does the same, and fix it if so.
+  *Ran 2026-12-16, merged* (D213, D214).
 - **M5-13** The M5 exit: `npm run verify`, the decision record for the review fixes, ledger, PROGRESS,
-  commit and push; then the demo.
+  commit and push; then the demo. The m5 screens are retaken with staging that finishes the tutorial
+  first (the staged late screens still show its prompt and ticket and the first Gold Star hint, D252).
 - **M6-2** Small heads-up fixes: the fork shown on the tool card while held; the compass toward the
   true 3D bearing.
 - **M6-3** Fonts: three bundled open-licence faces, a script that checks the Turkish letters and
@@ -80,6 +82,12 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   review A, finding 7).
 - **M5-7a** Two presses of Escape from anywhere leave no menu open, with at most a click-to-resume
   prompt (review B, finding 1; D192 superseded).
+- **M5-15** The fifteen-minute real-input test (`tests/e2e/opening.lock.spec.ts:130`) stops at about
+  14:00 of the house seed: "Tab did not open the Supply Locker (screen null)"; on the page are the "Click
+  to get back to work" prompt and the plaque "Commendation: Plumbing." (the first inlet placed). It fails
+  on main before LG-9 too; the M4 exit was the last verify it passed (D254). Find why the pointer was let
+  go; fix the game if a player loses it there too, otherwise the test's player; VER-030 and VER-032 back
+  to done with fresh figures for minutes 5, 10 and 15.
 - **M5-7b** "Every ticket on the spike" stays earnable when tickets are swapped (review B, finding 2).
 - **LG-1** The late hand order (a thousand by hand at 74% removed): where it prints, how much it asks,
   and when the reference player takes it.
@@ -153,7 +161,15 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   to 3:00, seed 44's finds pace); the fan's purchase hint lost behind the handbook notice in
   `fan.spec.ts` (D248: a staging artifact, or a hint a player can lose too; fixed where it belongs); the
   screens that stage share-tied rows; the matrix exits 0 and `npm run verify` is green.
-  *Running from 2026-12-19* (the user's "Run LG-9").
+  *Ran 2026-12-19, merged* (D250 to D255): the late price ladder filled; seed 22's best gap 3:39 and
+  every gated band met on every seed (the matrix exits 0); the fan's hint was lost to staging only (fixed
+  there); room thinner on seed 33's share at 4:00 and seed 11's cadence after 3:00 (LG-10); verify red on
+  one test that fails on main too (M5-15).
+- **LG-10** Room on the late bands (D255): seed 33's share at 4:00 (middle run 79.9% against 80%), seed
+  11's cadence after 3:00 (118 s against 120 s), the pooled payback median from 2:30 to 3:00 (43:13
+  against 44:00), and on the unjudged draws 3 to 5 seed 11's share at 4:00 (82.4% and 84.5%) and seed 44's
+  finds pace (11:58); every band still met under D237. Taken with the late bands revisited before M7's
+  final review (D190).
 
 ## Tier 5: very hard
 
@@ -197,8 +213,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 ## Order of work
 
 1. M5 exit: M5-1, M5-2, M5-3, M5-4, M5-5, M5-6, M5-7, M5-8, M5-9, M5-10, M5-11, M5-12.
-2. The late game (D190): LG-1, LG-2, LG-3, LG-4, LG-5, LG-6, LG-7, LG-8, LG-9; M5-14; then M5-13 (verify,
-   commit, demo).
+2. The late game (D190): LG-1, LG-2, LG-3, LG-4, LG-5, LG-6, LG-7, LG-8, LG-9 (M5-14 ran on
+   2026-12-16); M5-15; then M5-13 (verify, commit, demo).
 3. M6: M6-1 to M6-24, then M6-25 (demo).
-4. M7: M7-1 to M7-13, then M7-14 (the final review) and the demo.
+4. M7: M7-1 to M7-13, LG-10 (with the late bands of D190), then M7-14 (the final review) and the demo.
 5. Stretch goals S-1 to S-4, only after every check passes.

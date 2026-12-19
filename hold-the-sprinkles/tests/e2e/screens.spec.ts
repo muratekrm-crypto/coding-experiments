@@ -27,11 +27,37 @@ import { tilesInRange } from '../../src/sim/crew.ts';
 import { CARRY_MAX, CARRY_MIN } from '../../src/render/placed.ts';
 import { ACHIEVEMENTS } from '../../src/content/achievements.ts';
 import { PARTY, partyMc } from '../../src/content/party.ts';
+import { MILESTONES } from '../../src/content/milestones.ts';
+import { PERKS } from '../../src/content/perks.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
 import { ALL_CERTS, BUY, COMPASS_CLEAR, own } from './stage.ts';
 
 // Not under test-results/: Playwright empties that folder at the start of every run.
 const OUT = 'artifacts/screens';
+
+/**
+ * Sprinkles the crew's staging removes for the ladder milestones, a star each, to have paid at least the house
+ * rule's price, with room to spare: read from the tables, so the stars follow the rule's price (as in
+ * perkview.spec.ts; LG-9: a fixed 60,000 paid six stars for rules that cost seven).
+ */
+function removalForRule(id: string): number {
+  const price = PERKS.find((p) => p.id === id)!.price;
+  let paid = 0;
+  for (const m of MILESTONES) {
+    if (m.kind !== 'ladder') continue;
+    paid += m.stars;
+    if (paid >= price) return m.n + 10_000;
+  }
+  throw new Error(`the ladder pays fewer than ${price} stars`);
+}
+
+/**
+ * In the page, after a stage that cleared part of the donut for a row that arrives with the progress: two minutes
+ * of the rules, so that the rates panel's minute holds none of the clear. The clear stands for the crew's hours,
+ * not for a rate of millions a second (LG-9). A minute is not enough on a young shift: while the rules' history
+ * holds less than a minute and a bucket past the clear, the panel's minute reaches back over it.
+ */
+const RATES_PAST = 'h.stepTicks(122 * 60, {});';
 
 interface Fixture {
   name: string;
@@ -847,6 +873,7 @@ const FIXTURES: Fixture[] = [
     // growing round it, pieces skidding in to its intake.
     name: 'post',
     stage: `${own([['crew.posts', 1]])}
+      ${RATES_PAST}
       const s0 = h.state();
       const u0 = s0.player.u + 9 / ${R_MAJOR};
       const v0 = s0.player.v + 3 / ${R_TUBE};
@@ -1153,14 +1180,14 @@ const FIXTURES: Fixture[] = [
       if (!m.drawn || m.flying) throw new Error('no fly sitting on screen');
       if (h.state().fly !== 1) throw new Error('the fly left');`,
   },
-  // Straggler glow taken at the Pass (stars from the milestones to 50,000 removed): in a block of tiles
+  // Straggler glow taken at the Pass (stars from the milestones, enough for the rule): in a block of tiles
   // cleared ahead, four left with a tenth or less, their last sprinkles haloed in gold up close, the tiles
   // golden further off; the clean tiles and the full ones beyond plain.
   {
     name: 'straggler-glow',
     stage: `${own([ALL_CERTS])}
       h.overlay('none');
-      h.crewRemove(60000);
+      h.crewRemove(${removalForRule('stragglerGlow')});
       h.advance(6, 4);
       h.teleport(0, ${0.6 / R_TUBE});
       if (!h.command({ t: 'perk', id: 'stragglerGlow', on: true })) throw new Error('could not take the rule');
@@ -1222,7 +1249,7 @@ const FIXTURES: Fixture[] = [
     name: 'colony-move',
     stage: `${own([ALL_CERTS, ['crew.ants', 1]])}
       h.overlay('none');
-      h.crewRemove(60000);
+      h.crewRemove(${removalForRule('colonyMove')});
       h.advance(6, 4);
       for (const t of ${JSON.stringify(COLONY_REACH)}) h.thinTile(0, t);
       h.stepTicks(${62 * 60}, {});
@@ -1353,6 +1380,7 @@ const FIXTURES: Fixture[] = [
     // beside it, and what they take flies up into their cloud.
     name: 'swarm',
     stage: `${own([['scraper.unlock', 1], ['crew.swarm', 3], ALL_CERTS])}
+      ${RATES_PAST}
       const s0 = h.state();
       h.teleport(s0.player.u + 8 / ${R_MAJOR}, s0.player.v + 4 / ${R_TUBE});
       h.play(1, { yaw: 0, aimYaw: 0, aimPitch: -0.5 }, 0);
@@ -1373,6 +1401,7 @@ const FIXTURES: Fixture[] = [
     // The flies' flag planted on open glaze, and the swarm working the glaze around it.
     name: 'flag',
     stage: `${own([['crew.flag', 1], ALL_CERTS])}
+      ${RATES_PAST}
       const s0 = h.state();
       const u0 = s0.player.u + 10 / ${R_MAJOR};
       const v0 = s0.player.v + 4 / ${R_TUBE};

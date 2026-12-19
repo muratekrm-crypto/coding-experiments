@@ -4238,3 +4238,82 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Kept.* `docs/held/lg-7-coin.patch`, `docs/held/lg-7-candidate-W1.patch` and
     `docs/held/lg-6-tile-orders.patch` are removed: all three are in main now. LG-8's harness and run data
     stay in the session's scratch folder, which is not durable. Time used: about 5 h 25 min.
+- **D250. The late price ladder is filled (LG-9).**
+  - *What.* Seniority 4 at $6,500,000 (was $7,500,000) and seniority 5 to 7 at $15,000,000, $30,000,000
+    and $40,000,000 (were $12,000,000, $20,000,000 and $35,000,000). More posts 3 and 4 at $7,000,000 and
+    $22,000,000 (were $8,000,000 and $30,000,000). Swarm 1 to 5 at $7,000,000, $7,000,000, then
+    $8,500,000 three times (were $8,000,000 twice and $10,000,000 three times), the flag at $7,000,000
+    (was $8,000,000). Fleet 5, post pull 4, ride hopper 5 and hookup range 5 at $8,500,000 (were
+    $10,000,000). Tips 4 at $26,000,000 (was $30,000,000). Raise 11 stays $8,000,000. No row's length,
+    `opensAt`, certificate or save field changed, so the save schema stays 10.
+  - *Why.* The best-payback policy spends all it has, so its longest gap is the next price over its
+    income. From 3:05 to 3:55 the ladder had three holes that sat near 4 minutes depending on the seed:
+    $6,000,000 to $7,500,000, the $10,000,000 step before zone 10, and $20,000,000 to $30,000,000 before
+    the fan. Closing one moved the gap to another seed (D249's probes), so the ladder is filled. Seniority
+    5 to 7 rise so that cheap value levels leave the last half hour before 4:00, whose pooled median
+    payback otherwise fell by more than a fifth.
+  - *Measured.* About 25 candidate ladders, each on draws 0 to 5 of every seed plus the best-payback
+    policy, not on the 15 judged runs alone. Rejected: outliers on seed 44 (swarm 2) and the pooled
+    payback; raise 11 back at $8,000,000 cheaper (the 3:30-to-4:00 median fell more than a fifth); cheaper
+    crew at 2:30 to 3:00 (best gaps over 4:00, ride outliers); seed 11's best gap at 3:58; seed 33's share
+    at 4:00; seniority 5 at $9,000,000 (pooled removal dipped at 3:30 to 3:40). Best-payback gaps now:
+    house 3:31, 11 3:17, 22 3:39 (was 4:10), 33 3:45, 44 3:15. The matrix (157 runs, D237) meets every
+    gated band on every seed and exits 0, in LG-9's run (851.2 s) and in `npm run verify`'s matrix step
+    at the final tables (756.1 s).
+- **D251. Browser staging stands where a player would: a tick past each clear, its pages read (LG-9).**
+  - A clear staged inside one page evaluate makes tens of thousands of events (42,532 for 66% of the
+    donut, 42,461 of them finished tiles). `step()` lets go of a backlog over 8,192 events at once, and
+    the Fan Remote's own `buy` event went with it; eight handbook pages also came at once, and their
+    notice held the hint line (D248). In a played shift the interface takes the events every tick: in the
+    reference run (house, draw 0) the fan is bought at 3:51:43 with one page and one achievement in that
+    tick, and its purchase hint (high priority) goes ahead of the page's notice (low).
+  - So the game is unchanged. `own()` in `tests/e2e/stage.ts` steps one tick after each clear and turns
+    the pages that came (`PAST`), as a player who saw those hours go by. `fan.spec.ts` is unchanged and
+    passes (2 tests); D248's open item is closed.
+- **D252. The screens read a house rule's stars from the tables and step past a staged clear (LG-9).**
+  - *Stars.* `straggler-glow` and `colony-move` removed a fixed 60,000, which pays six stars; the two
+    rules cost seven, so the rule could not be taken. They now read from `MILESTONES` and `PERKS` how much
+    removal pays the rule's price (`removalForRule`), as `perkview.spec.ts` does.
+  - *Rates.* The heads-up rates read the last minute of the rules' history, so a staged clear showed as a
+    crew rate of millions a second (the post screen 6.28M/s, the swarm 4.60M/s). The post, swarm and flag
+    screens now step 122 s past the clear (`RATES_PAST`; 62 s only diluted it): the flag screen then reads
+    ANTS 0.0/s, FLIES 19.4/s and $32.54/min.
+  - *Left.* The staged late screens still show the first Gold Star hint, the tutorial prompt ("Aim at the
+    sprinkles and hold LMB to pluck") and the MGMT tutorial ticket, as the m5 pictures already did: a
+    staged save never plucked. The staging finishes the tutorial before M5-13 retakes them.
+- **D253. The lunch-rush test reads the next ticket from the deck (LG-9).**
+  - "The lunch rush rings the bell twice…" (`tests/e2e/moments.spec.ts`) named hand100 as the next
+    ticket to print. The half-hour fixture (state hash 85e00ce17ebcd04d, the same before and after LG-9)
+    has 46,848 removed, past hand100's 46,500, so the test failed on main as well; it is not tagged
+    @check, so `npm run check` never ran it. It now takes the next ordinary ticket from `TICKETS` (not a
+    tutorial or party ticket, nothing it waits for, its threshold above what is removed). Run alone, it
+    passes.
+- **D254. The fifteen-minute real-input test fails at 14:00, on main before LG-9 too (LG-9).**
+  - "The first fifteen minutes through real input agree with the headless reference"
+    (`tests/e2e/opening.lock.spec.ts:130`) stops at about 14:00 of the house seed with "Tab did not open
+    the Supply Locker (screen null)" (`tests/e2e/hands.ts:968`), in LG-9's `npm run verify` and on main's
+    e347ace2 built alone. Up to there it keeps to the reference (10:00: 2,764 removed against 2,943,
+    $33.62 against $36.58, 20 purchases against 21). On the page at the failure are the "Click to get back
+    to work" prompt and the plaque "Commendation: Plumbing." (the first inlet placed, an achievement
+    since M5d): the game had let go of the pointer and Tab never reached the catalog. Not traced further.
+    The 5-minute @check part passes; the M4 exit was the last verify that passed the 15-minute test.
+  - VER-030 and VER-032 go back to doing. Job M5-15 (tier 3) finds the cause and fixes the game if a
+    player loses the pointer there too, otherwise the test's player, before M5-13.
+- **D255. LG-9 merged (the main session's call).**
+  - *Merged.* LG-9's four commits as they are: the catalog (D250), the balance report and its tables
+    (`BALANCE.previous.md` is main's report before it, checked byte for byte), and three browser test
+    files (D251 to D253). `npm run check` on the merge: PASS. Under D237 every gated band is met for every
+    policy on every seed, the first time since the late bands were gated (D249 had one miss, main before
+    it eight). `npm run verify` at LG-9's final tables: 12 of 13 steps; its browser step had 173 passed
+    and 2 failed, the lunch rush (fixed after, D253) and the fifteen-minute test (D254, M5-15).
+  - *Room.* Wider than LG-8's: the best-payback gaps (15 to 45 s to spare) and finds pace (37 to 65 s).
+    Thinner: seed 33's share at 4:00 (middle run 79.9% against 80%; its draw 0 is over at 80.65%) and seed
+    11's cadence after 3:00 (middle 118 s against 120 s). Unchanged: the pooled payback median from 2:30 to
+    3:00 (43:13 against 44:00; draw 2 over at 46:14, as before). On the unjudged draws 3 to 5 the middle
+    run meets every band on 4 seeds of 5 (main 3): seed 11 misses its share at 4:00 (82.4% and 84.5%), and
+    seed 44's finds pace is 11:58.
+  - *Gust figures (TOOL-014).* Each gust over its cooldown in the last half hour 4,709 to 5,482 a second
+    (LG-8 4,721 to 5,366); the fan's share of the last half hour's removal 28.0% to 34.9%; the fan opens
+    3:47:20 to 3:56:41; 93 to 111 gusts in that half hour. Still inside 3,000 to 8,000.
+  - *Next.* Room on these edges goes to a new job, LG-10 (tier 4), taken with the late bands revisited
+    before M7's final review (D190), not now: the M5 exit's bands are met. LG-9 took about 3 h 50 min.
