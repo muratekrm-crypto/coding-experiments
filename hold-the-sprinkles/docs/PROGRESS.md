@@ -227,6 +227,13 @@ and at each milestone exit.
   content 53, tools 91, sound 12, the @check browser tests 8). JOBS.md's order still listed M5-14, which ran
   on 2026-12-16 (D213, D214): corrected. Usage by the session's own count about 31% ($611 in its cost units at
   17:15 UTC).
+- Demo for LG-9 (a tier 4 job) shown 2026-12-19 at about 17:30 UTC: the private page on claude.ai updated from
+  1b4af08e (`npm run build:demo`; booted locally to the title screen with no test hooks and no failed
+  requests), with demo saves of the house shift at 2:00, 3:00 and 4:00 (the 4:00 save now 7,737,932 left, the
+  fan owned) and two screenshots of the catalog at 3:00: Seniority's next level at $6.50M (x1.52 to x1.75)
+  with the Tip Jar at $26.0M, and More Posts at $7.00M with Stronger Pull at $8.50M. Asked the user for their
+  opinion and their usage figure, whether to go on with M5-15, and again about TOOL-016 (a gust called from
+  the Glazier's seat). Usage by the session's own count about 31% ($612 in its cost units at 17:25 UTC).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
