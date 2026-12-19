@@ -23,16 +23,23 @@
 
   /* ---------- theme ---------- */
 
+  /* Storage can throw (sandboxed iframes, blocked site data); the theme
+     preference is a nicety and must never take the app down with it. */
+  const prefs = {
+    get(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* not persisted */ } },
+  };
+
   const themeBtn = $('#themeToggle');
-  const storedTheme = localStorage.getItem('ensemble-theme');
-  if (storedTheme) document.documentElement.dataset.theme = storedTheme;
+  const storedTheme = prefs.get('ensemble-theme');
+  if (storedTheme === 'dark' || storedTheme === 'light') document.documentElement.dataset.theme = storedTheme;
   themeBtn.addEventListener('click', () => {
     const root = document.documentElement;
     const dark = root.dataset.theme
       ? root.dataset.theme === 'dark'
       : matchMedia('(prefers-color-scheme: dark)').matches;
     root.dataset.theme = dark ? 'light' : 'dark';
-    localStorage.setItem('ensemble-theme', root.dataset.theme);
+    prefs.set('ensemble-theme', root.dataset.theme);
   });
 
   /* ---------- step rail ---------- */
@@ -45,10 +52,18 @@
     });
   }
 
-  function unlock(sectionId) {
+  function unlock(sectionId, focusTarget) {
     const el = $(sectionId);
     el.classList.remove('is-locked');
+    el.inert = false;
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (focusTarget) $(focusTarget).focus({ preventScroll: true });
+  }
+
+  function lock(sectionId) {
+    const el = $(sectionId);
+    el.classList.add('is-locked');
+    el.inert = true;
   }
 
   /* ---------- upload ---------- */
@@ -172,7 +187,7 @@
 
   $('#toMallBtn').addEventListener('click', () => {
     setStep(2);
-    unlock('#stepMall');
+    unlock('#stepMall', '#mallSearch');
   });
 
   /* ---------- malls: search + side filter over all of İstanbul ---------- */
@@ -232,12 +247,12 @@
   renderMalls();
 
   function selectMall(mallId) {
-    if (state.checking) return;
+    if (state.checking || !state.hex) return;
     state.mallId = mallId;
     document.querySelectorAll('.mall').forEach((el) =>
       el.classList.toggle('is-active', el.dataset.mallId === mallId));
     setStep(3);
-    unlock('#stepLook');
+    unlock('#stepLook', '#stockbar');
     runStockCheck();
   }
 
@@ -248,6 +263,7 @@
   const resultsGrid = $('#resultsGrid');
   const pairingCard = $('#pairingCard');
   const resultsFoot = $('#resultsFoot');
+  const STOCK_TIMEOUT_MS = 10000;
 
   function runStockCheck() {
     state.checking = true;
@@ -260,10 +276,16 @@
     stockbarText.innerHTML = `Connecting to <strong>${mall.name}</strong> store systems…`;
     resultsGrid.innerHTML = '<div class="skel"></div>'.repeat(6);
 
-    checkMallStock(state.mallId, (store) => {
-      stockbarText.innerHTML = `Checking stock — <strong>${BRANDS[store.brand].name}</strong>, floor ${store.floor}…`;
-    }).then(({ inventory, checkedAt }) => {
-      state.checking = false;
+    stockbar.classList.remove('is-error');
+    const timeout = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('timeout')), STOCK_TIMEOUT_MS));
+
+    Promise.race([
+      checkMallStock(state.mallId, (store) => {
+        stockbarText.innerHTML = `Checking stock — <strong>${BRANDS[store.brand].name}</strong>, floor ${store.floor}…`;
+      }),
+      timeout,
+    ]).then(({ inventory, checkedAt }) => {
       const time = checkedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       const matches = buildMatches(
         { hex: state.hex, category: state.category, style: state.style },
@@ -273,6 +295,16 @@
         `Live stock confirmed at <strong>${mall.name}</strong> · ${mall.stores.length} stores checked · ${time} · ` +
         `${matches.length} matching piece${matches.length === 1 ? '' : 's'} available now`;
       renderResults(matches);
+    }).catch(() => {
+      stockbar.classList.add('is-error');
+      stockbarText.innerHTML = `Couldn’t reach the stores at <strong>${mall.name}</strong>. Tap the mall again to retry.`;
+      pairingCard.classList.add('is-hidden');
+      resultsGrid.innerHTML =
+        `<div class="results__empty"><h3>Stock check didn’t finish</h3>
+         <p>We only show pieces we can confirm are on the shelf, so nothing is listed yet.<br>Tap ${mall.name} again, or pick another mall.</p></div>`;
+      resultsFoot.classList.remove('is-hidden');
+    }).finally(() => {
+      state.checking = false;
     });
   }
 
@@ -347,13 +379,14 @@
   /* ---------- restart ---------- */
 
   $('#restartBtn').addEventListener('click', () => {
-    Object.assign(state, { photo: null, palette: [], hex: null, category: 'top', style: null, mallId: null });
+    Object.assign(state, { photo: null, palette: [], hex: null, category: 'top', style: null, mallId: null, checking: false });
     $('#confirmPanel').classList.add('is-hidden');
     $('#uploadPanel').classList.remove('is-hidden');
     fileInput.value = '';
-    $('#stepMall').classList.add('is-locked');
-    $('#stepLook').classList.add('is-locked');
+    lock('#stepMall');
+    lock('#stepLook');
     stockbar.classList.add('is-hidden');
+    stockbar.classList.remove('is-error');
     pairingCard.classList.add('is-hidden');
     resultsFoot.classList.add('is-hidden');
     resultsGrid.innerHTML = '';
@@ -363,10 +396,6 @@
     $('#lookSub').textContent = 'Pick a mall and we’ll do the legwork.';
     setStep(1);
     $('#stepPiece').scrollIntoView({ behavior: 'smooth' });
+    $('#dropzone').focus({ preventScroll: true });
   });
-
-  /* ---------- hidden-panel helper class ---------- */
-  const style = document.createElement('style');
-  style.textContent = '.is-hidden{display:none !important}';
-  document.head.appendChild(style);
 })();

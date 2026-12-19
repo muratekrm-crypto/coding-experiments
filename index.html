@@ -79,7 +79,7 @@
   </section>
 
   <!-- ACT 2 · MALL -->
-  <section class="section is-locked" id="stepMall" data-step="2">
+  <section class="section is-locked" id="stepMall" data-step="2" inert>
     <div class="section__head">
       <p class="eyebrow">Step two</p>
       <h2>Where are you shopping?</h2>
@@ -101,14 +101,14 @@
   </section>
 
   <!-- ACT 3 · RESULTS -->
-  <section class="section is-locked" id="stepLook" data-step="3">
+  <section class="section is-locked" id="stepLook" data-step="3" inert>
     <div class="section__head">
       <p class="eyebrow">Step three</p>
       <h2>The look</h2>
       <p class="section__sub" id="lookSub">Pick a mall and we'll do the legwork.</p>
     </div>
 
-    <div class="stockbar is-hidden" id="stockbar">
+    <div class="stockbar is-hidden" id="stockbar" role="status" tabindex="-1">
       <span class="stockbar__pulse" aria-hidden="true"></span>
       <span id="stockbarText">Checking live stock…</span>
     </div>

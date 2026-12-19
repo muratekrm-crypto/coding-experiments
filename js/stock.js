@@ -51,7 +51,7 @@
     const mall = MALLS.find((m) => m.id === mallId);
     if (!mall) return Promise.reject(new Error('Unknown mall: ' + mallId));
 
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       const perStore = 160 + Math.random() * 120;
       mall.stores.forEach((store, i) => {
         setTimeout(() => {
@@ -59,7 +59,11 @@
         }, perStore * (i + 1));
       });
       setTimeout(() => {
-        resolve({ mall, inventory: buildMallInventory(mall), checkedAt: new Date() });
+        try {
+          resolve({ mall, inventory: buildMallInventory(mall), checkedAt: new Date() });
+        } catch (err) {
+          reject(err);
+        }
       }, perStore * (mall.stores.length + 1) + 200);
     });
   }

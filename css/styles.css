@@ -98,6 +98,7 @@ body {
 }
 
 img { max-width: 100%; display: block; }
+.is-hidden { display: none !important; }
 button { font: inherit; color: inherit; cursor: pointer; background: none; border: none; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
@@ -353,6 +354,9 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
   background: var(--good);
   animation: pulse 1.6s ease-out infinite;
 }
+.stockbar:focus { outline: none; }
+.stockbar.is-error { border-color: color-mix(in srgb, var(--warn) 45%, transparent); background: var(--warn-soft); color: var(--ink); }
+.stockbar.is-error .stockbar__pulse { animation: none; background: var(--warn); }
 @keyframes pulse {
   0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 45%, transparent); }
   75% { box-shadow: 0 0 0 9px transparent; }
