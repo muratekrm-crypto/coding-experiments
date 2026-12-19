@@ -265,6 +265,12 @@ and at each milestone exit.
   verify` on main at 218c324e (about 1.5 h); then the exit's record (D261), the ledger (MS-017, MS-018) and
   the demo. The demo page needs no rebuild: since its build (LG-9) only the test hooks changed, which the
   demo build leaves out.
+- The M5 exit, 2026-12-19 at about 23:10 UTC (D261): `npm run verify` on main at 218c324e passed all 13
+  steps in 5,400 s; the policy matrix exits 0 and reproduced LG-9's report to the digit, and 175 browser
+  tests passed, among them the whole-game test and the fifteen-minute real-input test. MS-017 and MS-018
+  done (the ledger: 286 done, 66 doing, 309 todo). The exit's demo is LG-9's page, unchanged (only the test
+  hooks changed since), with the new pictures. Next: M6, once the user answers the demo (D194). Usage by the
+  session's own count about 36% ($654 in its cost units at 23:00 UTC).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
@@ -275,155 +281,18 @@ and at each milestone exit.
   while any row is still planned), VER-021 (text length limits for every table, not only the catalog and
   tickets), TECH-003 (the licence list it names, `docs/CREDITS.md`, does not exist yet: M7).
 
-## Current milestone: M5 The full arc (in progress)
+## Current milestone: M6 Presentation (next, once the user answers the M5 exit's demo)
 
-(M4 is done; its notes follow M3's below.)
+(M5 is done, exit met 2026-12-19, D261; its notes follow M4's below.)
 
-### Done in M5 so far
-- M5b rules (D150-D153): the Fan Remote (a gust down a strip ahead, called by G or by holding use with
-  the remote or from the Glazier's seat; a cooldown, not a resource), the trained flies (the swarm that
-  follows multiplies the tool's own take from beside and behind; flag training parks it on a flag as
-  crew, also while away; the swarmSplit perk), Last Call, the last sprinkle and the ride home, the bell
-  and the review, save schema 5 with its migration. Tests: `tests/rules/fan.test.ts`, `flies.test.ts`,
-  `endgame.test.ts`, the schema 5 round trip and refusals.
-- M5b screen and ear (D154): the gust drawn (wind strips, the spray off the whole width, the fan's
-  blades blurring overhead; the camera can now look straight up at it), the swarm and the flag drawn
-  (flies seen from above; the pennant turns to face the player), the fan's key filling on the tool bar
-  as it comes round, plain refusals, the fan hint, icons for every tool and late group, the gust rush
-  and the swarm's loop. The parked swarm is crew on every report (D155): its own row on the rate panel,
-  the Time Clock and the away receipt. Tests: `tests/e2e/fan.spec.ts` (a gust by real keys and a click,
-  the key's charge, the refusal), `tests/sound/bank.test.ts`, the away and rate-row tests; screens
-  `gust`, `ceiling-fan`, `swarm`, `flag` looked at.
-- M5b balance (D156): the model players call their share of the gusts the cooldown allows along the
-  fullest strip ahead, keep the swarm with their hands, plant the flag with the swarmSplit perk or once
-  their hands are down, and at the end ride home, pluck the last sprinkle and ring the bell; the runner
-  stops at the ending and records Last Call, the last sprinkle alone and the finish. A whole game plays
-  in about 11 s (`node tools/balance/try.ts steady 480 house 10`).
-
-- M5a so far (D157-D160): the runs go to the bell, with the finishing bands gated (D158); a fan order
-  is filled by the gusts (D157); the late catalog re-planned in fewer, bigger levels (the Glazier, the
-  fan, the late busbots, posts and swarm, tips; D159) and refitted to the planned times. Reference,
-  five seeds: the bell at 4:21 to 4:30, 29.0% to 31.2% at 3:00 and 70.4% to 79.3% at 4:00, the
-  catalog bought out between 89.1% and 91.8% of the donut (both near their bands' edges), the
-  player's own work at 53% or more in every half hour; payback medians 18 to 22 minutes from 3:30 to
-  4:00 (they were about 50).
-
-- M5a since (D161-D165): seniority, a second pay item, posts two at a time and the fan back in the
-  brief's 3,000 to 8,000 a second (D161); party orders and a deck dealt from the top, so that about a
-  quarter of a complete run's stars lie off the reference's way (D162); the second half re-planned
-  around the brief's arrival times (the Glazier at 2:06, the flies at 3:00, the fan at 3:40) with more
-  late levels, prices refitted, the tip jar back on the zone 4 certificate in bigger steps, party orders
-  at 9 stars (D163); the reference rides the tubes and the zipline (D164) and finishes a zone's last
-  pockets on foot before the Glazier drives on (D165). House seed (`npm run check`): the bell at 4:18,
-  30.7% at 3:00 and 79.5% at 4:00, the catalog bought out at 83.7%, every gated band met; the open
-  bands are payback.rise and removal.rising.
-
-- M5a since (D166-D167): the late catalog reshaped round the fan (the fan and its six levels at $50M),
-  the swarm in even steps at the flies' $10M, seniority in nine levels, a sixth Glazier hopper level,
-  busbot speed and post pull in four (232 levels), prices from a seventh fitting round (D166); the
-  Glazier's levels and the swarm's follow gain judged on the last ten minutes while a zone's last
-  pockets are finished on foot (D167). Twelve seeds (reference to the bell): the bell at 4:17 to 4:27,
-  72.2% to 81.1% at 4:00, the last purchase at 83.3% to 86.4% of the donut, the median purchase gap
-  after 3:00 84 to 112 s, the Glazier at 1:59 to 2:11, the flies at 2:57 to 3:08, the fan at 3:31 to
-  3:44, no payback outliers on any seed; every gated band met on the five matrix seeds. House seed
-  (`npm run check`): the bell at 4:27, 26.7% at 3:00 and 72.2% at 4:00, every gated band met; open:
-  novelty.max (15:55) and removal.rising.
-
-- M5c so far (D168-D171): time of day follows progress (four stages by share removed, eased over 6 s,
-  never below nine tenths of the morning's light); Last Call on screen (soft beacons on every unfinished
-  tile, the stragglers glowing, the map's list of what is left nearest first, a ranked banner and three
-  bells); the last sprinkle staged (the banner and the ride home or a waypoint, the flies leaving, no
-  placing until the bell, the spotlight narrowing to it, "Pluck the last one", 1.2 s of silence after
-  the pluck and then the bell's call, the bell offered at the Pass from the end on). Tests:
-  `tests/rules/daylight.test.ts`, `lastcalldata.test.ts`, `finale.test.ts`; screens `day-morning`,
-  `day-lunch`, `day-golden`, `day-closing`, `last-call`, `last-call-map` (and Turkish), `last-one`,
-  `last-spot`, `last-plucked` looked at.
-
-- M5c, the ending (D172-D177): the progress record and the receipt's figures kept at the bell, in save
-  schema 6 (D173). The ending is staged with the mechanics intact (D174). The giant hand comes down to
-  the rim on the side the player faces, sized by its distance. The plate goes up, turned, and is set
-  down: the room moves round the fixed plate, and with reduced motion it stays still. The bell goes
-  first at Interact while it is due, and its call is taken down once it is rung. At the bell the rail's
-  tickets come down as gone, and the last ticket, TABLE 7 with the customer's line, prints on the
-  heads-up rail and the Pass's rail (D175). The receipt of the run comes up at 10.5 s with the credits
-  rolling over it. It holds the order and its stamp, the shift clock, the ledger, the sprinkles by type
-  and by source, wages and distance, the dotted graph, the review card and the credits with the maker's
-  placeholder. Escape puts it away and the Time Clock reprints it; the compass steps aside under every
-  screen (D176). The Hair found after the ending amends the review (D177). D172 checks the
-  waiting-busbots budget's floor by its purpose. Tests: `tests/rules/ending.test.ts`,
-  `receiptdata.test.ts`, `finale.test.ts`, `endgame.test.ts`, `serialize.test.ts`;
-  `tests/e2e/ending.spec.ts` (the bell, the hand, the lift, the ticket, the receipt and its roll,
-  Escape, the reprint, Turkish, the Hair after, by real keys and clicks; reduced motion). Screens
-  `last-sign`, `ending-reach`, `ending-held`, `ending-lift`, `ending-letgo`, `ending-near`,
-  `ending-ticket` (and Turkish), `ending-receipt` (and Turkish), `ending-graph` and `ending-credits`
-  looked at.
-
-- M5d, the continued save, Second Helping, the Staff Party Fund and achievements (D178-D183). 33
-  plaques and two Second Helping badges, each a condition on the state, earned once and kept (save
-  schema 7, with its quiet catch-up for older saves; D178). The fund opens at the buy-out and puts up eight
-  decorations at the Pass as the wages pass their totals: bunting, balloons, string lights, a WELL DONE
-  banner, a cake, records, confetti for the ending, a mirror ball. It takes no money (D179). After the bell
-  the save continues; a Second Helping starts on a new donut with the perks and plaques kept and the
-  catalog reset. It goes into the first empty slot, or in place of the finished shift if the player says
-  so, optionally with No Crew (D180). Best times are kept per mode on the device (D181). On screen: a
-  brass card that keeps clear of the rate panel and of a find's tag, plates on a board at the Pass, the
-  board of commendations by Interact, a plaque chime and a party horn (D182). A Second Helping is faster
-  than the first shift on the same donut, and No Crew finishes within twice the reference (D183, gated in
-  the balance report, as is every plaque earned by some run of the matrix). Tests:
-  `tests/rules/achieve.test.ts`, `plaquedata.test.ts`, `receiptdata.test.ts`, `seed.test.ts`,
-  `clockdata.test.ts` (a crew hired gets its row at once), `tests/e2e/seconds.spec.ts` (three tests:
-  the card and the board of commendations; the cards clear of the panel and of each other; the fund, the
-  receipt, the best time and a No Crew Second Helping from the receipt and from the title),
-  `tests/e2e/ending.spec.ts` (the Hair picked up after the ending earns its plaque). Screens
-  `plaque-card`, `plaques` (and Turkish), `pass-plaques`, `ending-party`, `ending-receipt-party` (and
-  Turkish) looked at.
-
-- M5a, task 92d (D184-D190): the Glazier passes lanes already cleared and leaves a zone's leftovers to
-  the crew (D184); the flag has a stated worth and the parked swarm takes 1,000 a second per unit of
-  swarm, so the best-payback policy buys the flag (3:29 to 3:37) and every level before 95% (D185); the
-  four-minute ceiling on purchase gaps is the best-payback policy's, as the brief words it (D186); a slower
-  last hour: the Glazier's levels a tenth each, the swarm from 0.45 to 1.15, zones 8 to 10 at $1.10,
-  $2.20 and $4.40, an even last hour in the plan and late prices refitted (D187); crew put on the fullest
-  spot that would do (D188); the zone 6 certificate at $70,000, on its planned 1:39 (D189). The task's
-  report items (task 82c) were already in place: every run goes to the bell, capped by policy, with the
-  shares at 3:00 and 4:00, the finish, the expert's and casual player's limits, the matrix within twice
-  the reference, the manager at least twice, the last purchase, every level before 95%, every perk, the
-  rate to Last Call and the cadence to the end gated in `docs/BALANCE.md`. The late game's bands are
-  still open (D190): matrix, 15 gated results missed (`npm run balance`); `npm run check` green.
-
-- M5e, the whole-game, random-action and monkey tests (D191-D193). The whole game
-  (`tests/e2e/wholegame.spec.ts`, VER-034, about 4 minutes, in `npm run verify`): the reference player's
-  hands drive the live game's own loop (`window.__hts.drive`, `Game.autopilot`, frames mostly undrawn with
-  `Game.skipDraw`) from tick 0 to the bell, which rings on the same tick (934,195) with the same state
-  hash as the shift played headless in Node; then the last sprinkle, the bell, the ending, the credits,
-  the continued save (the page loaded again, the finished card opened as saved) and a Second Helping
-  start. The reference player now waits for the bell's call before ringing it, as the interface makes
-  the player do (D170, D191). The random-action test (`tests/game/random.test.ts`, VER-035): the
-  reference player broken every 40 s by random commands and random hands, checked for being stuck after
-  every tick; three shifts to the bell in `npm run verify` (5:34 to 6:29 simulated), half an hour in
-  `npm run check` (D193). The interface monkey (`tests/e2e/monkey.spec.ts` in the headless shell: three
-  stretches of 75 s, from a new shift's first minute, with every system out and from the bell on, and 20 s
-  of a new shift tagged @check; `monkey.lock.spec.ts`: 75 s two hours in, in full Chromium with the
-  pointer lock real; VER-036): random keys, clicks, drags, the wheel, typing and resizes, the game's clock
-  run between the actions (D192 also says why). One run of all five: 937 actions, no uncaught error, and
-  in 70 checks Escape once, and again only if a menu was still open (52 times), always left no menu open
-  ("two presses" read as at most two, D192). `advance` takes a `drawEvery` for the monkey.
-
-### Next in M5
-- The late game's bands (D190) are open on the matrix: the removal rate falls 12 times in all; the
-  payback medians peak at 2:30 to 3:00 on three seeds; the best-payback policy has a 4:03 gap on seed 44;
-  and, met at M5d and missed now, the share at 4:00 on seeds 11, 33 and 44, the bell on 11 and 44 (4:12
-  and 4:13) and the stars on 22 and 44. `npm run check` is green (the house seed);
-  `npm run balance` and `npm run verify` fail on these. They are taken up again before M7's final review:
-  the late hand order first (it prints at 73.8% and its window falls on three seeds of five), then the fan
-  (a gust sent to a point), then the pace (the bell at about 4:25). M5 is not called finished while they
-  fail.
-- M5e: the exit: `docs/screenshots/m5/` with its README, `npm run verify` (which fails on the D190
-  bands only), and the second independent review, then its findings fixed.
-- UI-005 still lacks a sales receipt (a slip for a pour's pay, on the same thermal paper): M6, with
-  the interface polish.
-- M6, the comfort set: the optional on-screen shift clock (`settings.shiftClock` exists; nothing shows
-  it and the settings screen has no switch for it yet). Best times already use the shift clock (D181).
+### Next in M6
+- The order in `docs/JOBS.md`: M6-1 to M6-24 and M6-26 to M6-29, then M6-25, the M6 exit with its demo.
+- Carried from M5: UI-005's sales slip for a pour's pay (M6-20); the optional on-screen shift clock
+  (`settings.shiftClock` exists, but nothing shows it and the settings screen has no switch for it yet;
+  M6-23; best times already use the shift clock, D181); review B's finding 8, the morning and lunch light
+  nearly the same (M6-17); VER-021, text length limits for every table (M6-12).
+- Left for M7: LG-10 (room on the thinnest band edges, D255) with the late bands of D190 (task 92d) before
+  M7-14, the final review; VER-022 and TECH-003 (M7-4 writes `docs/CREDITS.md`).
 
 ### Done in M0
 - `docs/SPEC.md` saved unchanged; project skeleton; `npm run check` / `npm run verify` pipeline; the
@@ -961,6 +830,151 @@ and at each milestone exit.
   balance step reproduced the committed `docs/BALANCE.md` exactly (only run times and row order in
   `docs/balance/runs.csv` differed), so the committed report stands.
 
+### Done in M5 (exit met 2026-12-19)
+- M5b rules (D150-D153): the Fan Remote (a gust down a strip ahead, called by G or by holding use with
+  the remote or from the Glazier's seat; a cooldown, not a resource), the trained flies (the swarm that
+  follows multiplies the tool's own take from beside and behind; flag training parks it on a flag as
+  crew, also while away; the swarmSplit perk), Last Call, the last sprinkle and the ride home, the bell
+  and the review, save schema 5 with its migration. Tests: `tests/rules/fan.test.ts`, `flies.test.ts`,
+  `endgame.test.ts`, the schema 5 round trip and refusals.
+- M5b screen and ear (D154): the gust drawn (wind strips, the spray off the whole width, the fan's
+  blades blurring overhead; the camera can now look straight up at it), the swarm and the flag drawn
+  (flies seen from above; the pennant turns to face the player), the fan's key filling on the tool bar
+  as it comes round, plain refusals, the fan hint, icons for every tool and late group, the gust rush
+  and the swarm's loop. The parked swarm is crew on every report (D155): its own row on the rate panel,
+  the Time Clock and the away receipt. Tests: `tests/e2e/fan.spec.ts` (a gust by real keys and a click,
+  the key's charge, the refusal), `tests/sound/bank.test.ts`, the away and rate-row tests; screens
+  `gust`, `ceiling-fan`, `swarm`, `flag` looked at.
+- M5b balance (D156): the model players call their share of the gusts the cooldown allows along the
+  fullest strip ahead, keep the swarm with their hands, plant the flag with the swarmSplit perk or once
+  their hands are down, and at the end ride home, pluck the last sprinkle and ring the bell; the runner
+  stops at the ending and records Last Call, the last sprinkle alone and the finish. A whole game plays
+  in about 11 s (`node tools/balance/try.ts steady 480 house 10`).
+
+- M5a so far (D157-D160): the runs go to the bell, with the finishing bands gated (D158); a fan order
+  is filled by the gusts (D157); the late catalog re-planned in fewer, bigger levels (the Glazier, the
+  fan, the late busbots, posts and swarm, tips; D159) and refitted to the planned times. Reference,
+  five seeds: the bell at 4:21 to 4:30, 29.0% to 31.2% at 3:00 and 70.4% to 79.3% at 4:00, the
+  catalog bought out between 89.1% and 91.8% of the donut (both near their bands' edges), the
+  player's own work at 53% or more in every half hour; payback medians 18 to 22 minutes from 3:30 to
+  4:00 (they were about 50).
+
+- M5a since (D161-D165): seniority, a second pay item, posts two at a time and the fan back in the
+  brief's 3,000 to 8,000 a second (D161); party orders and a deck dealt from the top, so that about a
+  quarter of a complete run's stars lie off the reference's way (D162); the second half re-planned
+  around the brief's arrival times (the Glazier at 2:06, the flies at 3:00, the fan at 3:40) with more
+  late levels, prices refitted, the tip jar back on the zone 4 certificate in bigger steps, party orders
+  at 9 stars (D163); the reference rides the tubes and the zipline (D164) and finishes a zone's last
+  pockets on foot before the Glazier drives on (D165). House seed (`npm run check`): the bell at 4:18,
+  30.7% at 3:00 and 79.5% at 4:00, the catalog bought out at 83.7%, every gated band met; the open
+  bands are payback.rise and removal.rising.
+
+- M5a since (D166-D167): the late catalog reshaped round the fan (the fan and its six levels at $50M),
+  the swarm in even steps at the flies' $10M, seniority in nine levels, a sixth Glazier hopper level,
+  busbot speed and post pull in four (232 levels), prices from a seventh fitting round (D166); the
+  Glazier's levels and the swarm's follow gain judged on the last ten minutes while a zone's last
+  pockets are finished on foot (D167). Twelve seeds (reference to the bell): the bell at 4:17 to 4:27,
+  72.2% to 81.1% at 4:00, the last purchase at 83.3% to 86.4% of the donut, the median purchase gap
+  after 3:00 84 to 112 s, the Glazier at 1:59 to 2:11, the flies at 2:57 to 3:08, the fan at 3:31 to
+  3:44, no payback outliers on any seed; every gated band met on the five matrix seeds. House seed
+  (`npm run check`): the bell at 4:27, 26.7% at 3:00 and 72.2% at 4:00, every gated band met; open:
+  novelty.max (15:55) and removal.rising.
+
+- M5c so far (D168-D171): time of day follows progress (four stages by share removed, eased over 6 s,
+  never below nine tenths of the morning's light); Last Call on screen (soft beacons on every unfinished
+  tile, the stragglers glowing, the map's list of what is left nearest first, a ranked banner and three
+  bells); the last sprinkle staged (the banner and the ride home or a waypoint, the flies leaving, no
+  placing until the bell, the spotlight narrowing to it, "Pluck the last one", 1.2 s of silence after
+  the pluck and then the bell's call, the bell offered at the Pass from the end on). Tests:
+  `tests/rules/daylight.test.ts`, `lastcalldata.test.ts`, `finale.test.ts`; screens `day-morning`,
+  `day-lunch`, `day-golden`, `day-closing`, `last-call`, `last-call-map` (and Turkish), `last-one`,
+  `last-spot`, `last-plucked` looked at.
+
+- M5c, the ending (D172-D177): the progress record and the receipt's figures kept at the bell, in save
+  schema 6 (D173). The ending is staged with the mechanics intact (D174). The giant hand comes down to
+  the rim on the side the player faces, sized by its distance. The plate goes up, turned, and is set
+  down: the room moves round the fixed plate, and with reduced motion it stays still. The bell goes
+  first at Interact while it is due, and its call is taken down once it is rung. At the bell the rail's
+  tickets come down as gone, and the last ticket, TABLE 7 with the customer's line, prints on the
+  heads-up rail and the Pass's rail (D175). The receipt of the run comes up at 10.5 s with the credits
+  rolling over it. It holds the order and its stamp, the shift clock, the ledger, the sprinkles by type
+  and by source, wages and distance, the dotted graph, the review card and the credits with the maker's
+  placeholder. Escape puts it away and the Time Clock reprints it; the compass steps aside under every
+  screen (D176). The Hair found after the ending amends the review (D177). D172 checks the
+  waiting-busbots budget's floor by its purpose. Tests: `tests/rules/ending.test.ts`,
+  `receiptdata.test.ts`, `finale.test.ts`, `endgame.test.ts`, `serialize.test.ts`;
+  `tests/e2e/ending.spec.ts` (the bell, the hand, the lift, the ticket, the receipt and its roll,
+  Escape, the reprint, Turkish, the Hair after, by real keys and clicks; reduced motion). Screens
+  `last-sign`, `ending-reach`, `ending-held`, `ending-lift`, `ending-letgo`, `ending-near`,
+  `ending-ticket` (and Turkish), `ending-receipt` (and Turkish), `ending-graph` and `ending-credits`
+  looked at.
+
+- M5d, the continued save, Second Helping, the Staff Party Fund and achievements (D178-D183). 33
+  plaques and two Second Helping badges, each a condition on the state, earned once and kept (save
+  schema 7, with its quiet catch-up for older saves; D178). The fund opens at the buy-out and puts up eight
+  decorations at the Pass as the wages pass their totals: bunting, balloons, string lights, a WELL DONE
+  banner, a cake, records, confetti for the ending, a mirror ball. It takes no money (D179). After the bell
+  the save continues; a Second Helping starts on a new donut with the perks and plaques kept and the
+  catalog reset. It goes into the first empty slot, or in place of the finished shift if the player says
+  so, optionally with No Crew (D180). Best times are kept per mode on the device (D181). On screen: a
+  brass card that keeps clear of the rate panel and of a find's tag, plates on a board at the Pass, the
+  board of commendations by Interact, a plaque chime and a party horn (D182). A Second Helping is faster
+  than the first shift on the same donut, and No Crew finishes within twice the reference (D183, gated in
+  the balance report, as is every plaque earned by some run of the matrix). Tests:
+  `tests/rules/achieve.test.ts`, `plaquedata.test.ts`, `receiptdata.test.ts`, `seed.test.ts`,
+  `clockdata.test.ts` (a crew hired gets its row at once), `tests/e2e/seconds.spec.ts` (three tests:
+  the card and the board of commendations; the cards clear of the panel and of each other; the fund, the
+  receipt, the best time and a No Crew Second Helping from the receipt and from the title),
+  `tests/e2e/ending.spec.ts` (the Hair picked up after the ending earns its plaque). Screens
+  `plaque-card`, `plaques` (and Turkish), `pass-plaques`, `ending-party`, `ending-receipt-party` (and
+  Turkish) looked at.
+
+- M5a, task 92d (D184-D190): the Glazier passes lanes already cleared and leaves a zone's leftovers to
+  the crew (D184); the flag has a stated worth and the parked swarm takes 1,000 a second per unit of
+  swarm, so the best-payback policy buys the flag (3:29 to 3:37) and every level before 95% (D185); the
+  four-minute ceiling on purchase gaps is the best-payback policy's, as the brief words it (D186); a slower
+  last hour: the Glazier's levels a tenth each, the swarm from 0.45 to 1.15, zones 8 to 10 at $1.10,
+  $2.20 and $4.40, an even last hour in the plan and late prices refitted (D187); crew put on the fullest
+  spot that would do (D188); the zone 6 certificate at $70,000, on its planned 1:39 (D189). The task's
+  report items (task 82c) were already in place: every run goes to the bell, capped by policy, with the
+  shares at 3:00 and 4:00, the finish, the expert's and casual player's limits, the matrix within twice
+  the reference, the manager at least twice, the last purchase, every level before 95%, every perk, the
+  rate to Last Call and the cadence to the end gated in `docs/BALANCE.md`. The late game's bands are
+  still open (D190): matrix, 15 gated results missed (`npm run balance`); `npm run check` green.
+
+- M5e, the whole-game, random-action and monkey tests (D191-D193). The whole game
+  (`tests/e2e/wholegame.spec.ts`, VER-034, about 4 minutes, in `npm run verify`): the reference player's
+  hands drive the live game's own loop (`window.__hts.drive`, `Game.autopilot`, frames mostly undrawn with
+  `Game.skipDraw`) from tick 0 to the bell, which rings on the same tick (934,195) with the same state
+  hash as the shift played headless in Node; then the last sprinkle, the bell, the ending, the credits,
+  the continued save (the page loaded again, the finished card opened as saved) and a Second Helping
+  start. The reference player now waits for the bell's call before ringing it, as the interface makes
+  the player do (D170, D191). The random-action test (`tests/game/random.test.ts`, VER-035): the
+  reference player broken every 40 s by random commands and random hands, checked for being stuck after
+  every tick; three shifts to the bell in `npm run verify` (5:34 to 6:29 simulated), half an hour in
+  `npm run check` (D193). The interface monkey (`tests/e2e/monkey.spec.ts` in the headless shell: three
+  stretches of 75 s, from a new shift's first minute, with every system out and from the bell on, and 20 s
+  of a new shift tagged @check; `monkey.lock.spec.ts`: 75 s two hours in, in full Chromium with the
+  pointer lock real; VER-036): random keys, clicks, drags, the wheel, typing and resizes, the game's clock
+  run between the actions (D192 also says why). One run of all five: 937 actions, no uncaught error, and
+  in 70 checks Escape once, and again only if a menu was still open (52 times), always left no menu open
+  ("two presses" read as at most two, D192). `advance` takes a `drawEvery` for the monkey.
+
+### M5 exit
+- Work after the review (2026-12-15 to 2026-12-19), as jobs by tier (D194, `docs/JOBS.md`): M5-1 to M5-15
+  and LG-1 to LG-9, decisions D195 to D260. The second independent review's findings are fixed (D195 to
+  D215) or are jobs (B8 is M6-17).
+- The late game's bands (D190): every gated band met for every policy on every seed, judged two of three
+  (D237); LG-9 (D255) met the last one.
+- Screens looked at: `docs/screenshots/m5/README.md`, all 36 retaken or taken by M5-13 (D257 to D259): the
+  gust, the ceiling fan, the swarm and the flag, the fan's footprint (gust-aim, gust-away), the four times
+  of day, Last Call and its map, the last sprinkle, the ending in 15 pictures, the plaques; Turkish copies.
+- `npm run verify`: all 13 steps passed in 5,400 s on 2026-12-19 (`docs/VERIFY_REPORT.txt`): 1,000 find
+  seeds, the content tests, the model players, the policy matrix exiting 0, the sound bank, random actions
+  to the bell three times, the budgets in Node and in the browser, and 175 browser tests with the whole-game
+  test and the fifteen-minute real-input test. The matrix reproduced the committed `docs/BALANCE.md` to the
+  digit (only run times in `docs/balance/runs.csv` differed), so the committed report stands (D261).
+
 ### Open problems
 - Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to
   2% later (6,251 and 6,218 removed at minute 15; D148).
@@ -975,9 +989,9 @@ and at each milestone exit.
 - The compass's bearings are taken on the unrolled frosting, as the map's are; against the true 3D
   direction they are off by up to 3.4 degrees at 20 m and 13 to 14 at 80 m (D144). M6's interface pass
   may blend toward the 3D direction.
-- The late game's bands (D190): the removal rate's falls between ten-minute windows, the payback medians'
-  peak at 2:30 to 3:00, the share at 4:00 and the bell on the fastest seeds, and the stars on two seeds.
-  Taken up again before M7's final review, in the order D190 gives.
+- The late game's bands (D190) are met, judged two of three (D237, D255), some with little room: seed 33's
+  share at 4:00 (its middle run 79.9% against 80%) and seed 11's purchase gap after 3:00 (118 s against 120
+  s). LG-10 widens the room before M7's final review.
 - A milestone that crosses a time-of-day step shifts the light (the brief's feedback table); it comes
   with the time-of-day stages in M5.
 - The drip's share of income and the moments' thresholds are judged with the whole arc (M5); at the

@@ -4406,3 +4406,32 @@ Numbered, newest last. One or two sentences of reasoning each.
     screen is dropped, not queued again, when another is shown over it. In play this can happen when the
     browser refuses the pointer right after a purchase: the purchase's hint, which names the new tool's
     key, gives way to the pointer's. Job M6-29 (tier 2) puts a covered hint back.
+- **D261. The M5 exit (the main session's call, 2026-12-19).**
+  - *Called.* M5 is finished: its scope (MS-017) is built and pictured, every gated band is met for every
+    policy on every seed under D237 (LG-9, D255), the whole-game test passes, the second independent
+    review is answered, and `npm run verify` passes on main at 218c324e.
+  - *Verify.* 13 of 13 steps in 5,400 s, 21:30 to 23:00 UTC (`docs/VERIFY_REPORT.txt`): the rule tests
+    with 1,000 find seeds; the content tests; the model players and band limits; the policy matrix, draws
+    0 to 2 judged two of three, exiting 0; the sound bank; random actions to the bell three times; the
+    budgets in Node; 175 browser tests, among them the whole-game test (6.0 min) and the fifteen-minute
+    real-input test; the autosave budget in the browser. The matrix reproduced LG-9's report to the
+    digit ("Nothing measured changed"; `docs/balance/runs.csv` differs only in its run times), so the
+    committed report, with its comparison against the one before LG-9, stands and the rewrite is not
+    committed.
+  - *Pictures.* M5-13 retook the 34 pictures of `docs/screenshots/m5/` past the tutorial and in the light
+    their clear brings (D257 to D259) and added gust-aim and gust-away, the fan's footprint (TOOL-024).
+    The job opened all 36; the main session opened gust-aim, gust-away, day-closing (dusk, the flies, the
+    fan's order at 551,178 of 1,000,000, rows at 75.3%) and ending-receipt (the shift clock at 4:22:13,
+    31,415,926 removed, 0 added back, BACK TO THE DONUT and SECOND HELPING). LICENSED TO GLAZE is dull on
+    the plaque board, rightly: the board is staged from the '2h' fixture, and the reference player buys
+    the Glazier at 2:18:20.
+  - *Scope.* Each of the brief's nine M5 items has its pictures and its tests, listed in the ledger's
+    MS-017. No M5 picture shows a continued save or a Second Helping under way; the whole-game test
+    drives both on the live game.
+  - *Reviews.* `docs/reviews/M5-review-A.md` and `M5-review-B.md`: every finding is fixed (D195 to D215)
+    or is a job: B8, the morning and lunch light nearly the same, is M6-17.
+  - *Left, by plan.* LG-10, room on the thinnest band edges (D255), with the late bands of D190 (task 92d)
+    before M7's final review; M6-26 to M6-29 (D256, D259, D260); VER-021 with M6-12; VER-022 and TECH-003
+    in M7 (TECH-003 names `docs/CREDITS.md`, which M7-4 writes). TOOL-016, a gust called from the
+    Glazier's seat without effort, waits for the user's word at this exit's demo.
+  - *Next.* The demo, then M6 once the user answers it (D194).
