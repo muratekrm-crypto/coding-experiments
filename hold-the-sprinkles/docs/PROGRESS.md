@@ -200,6 +200,13 @@ and at each milestone exit.
   band on 3 seeds of 5; the fan's purchase hint in `fan.spec.ts` (D248); the screens that stage
   share-tied rows; `npm run verify`. `npm run check` passed on the merge (11/11 steps, 264 s). The held
   patches are gone (all in main).
+- Demo for LG-8 (a tier 5 job) shown 2026-12-19 at about 12:50 UTC: the private page on claude.ai updated
+  from 4f640706 (`npm run build:demo`; booted locally to the title screen, no failed requests), with demo
+  saves of the house shift at 2:00, 3:00 and 4:00 and two screenshots: the Glazier's card "Arrives when
+  12% of the donut is clear" at 2:00, and Table 11's "Finish 25 tiles" on the rail. Asked the user for
+  their opinion and their usage figure, whether to run LG-9, and again about TOOL-016 (a gust called from
+  the Glazier's seat). Usage by the session's own count about 29% ($579 in its cost units at
+  12:50 UTC, on the user's 26% at $525 and about $18 a point).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
