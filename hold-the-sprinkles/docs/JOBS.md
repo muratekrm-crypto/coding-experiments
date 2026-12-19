@@ -54,6 +54,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M5-13** The M5 exit: `npm run verify`, the decision record for the review fixes, ledger, PROGRESS,
   commit and push; then the demo. The m5 screens are retaken with staging that finishes the tutorial
   first (the staged late screens still show its prompt and ticket and the first Gold Star hint, D252).
+  *Running from 2026-12-19:* the pictures and their staging as a job, then verify and the records in the
+  main session.
 - **M6-2** Small heads-up fixes: the fork shown on the tool card while held; the compass toward the
   true 3D bearing.
 - **M6-3** Fonts: three bundled open-licence faces, a script that checks the Turkish letters and

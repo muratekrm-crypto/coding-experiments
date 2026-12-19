@@ -248,6 +248,12 @@ and at each milestone exit.
   10.1% to 11.2% fewer removed, 12.7% to 13.0% less earned, 30 purchases against 31; limit 20%). The game is
   unchanged, so no demo. Ledger: VER-030, VER-032, VER-014 and DEL-020 done. `npm run check` on the merge:
   PASS (11/11 steps, 308 s). Next: M5-13, the M5 exit, with a demo.
+- Running from about 19:45 UTC: M5-13, the M5 exit, in two parts. First a job (tier 2; brief in the session's
+  scratchpad, `briefs/m5-13.md`) on `job/m5-13` from 4ad909f6: the staged screens finish the tutorial first
+  (D252), every picture in `docs/screenshots/m5` retaken and looked at (they predate D197 and the late
+  prices), the fan's footprint pictured for TOOL-024. Then, in the main session: `npm run verify` on the
+  merged main, the exit's decision record, the ledger (MS-017, MS-018), PROGRESS, commit, push and the demo.
+  Its decisions take D257 on.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
