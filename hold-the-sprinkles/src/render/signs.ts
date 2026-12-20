@@ -187,27 +187,37 @@ export function guestCheck(lines: () => string[], stamp?: () => string): DrawFn 
       }
       g.fillText(ls[i], w / 2, h * (0.28 + i * 0.13));
     }
-    if (stamp) {
-      g.save();
-      g.translate(w / 2, h * 0.72);
-      g.rotate(-0.16);
-      const text = stamp();
-      let s = Math.floor(h * 0.12);
-      for (; s > 6; s--) {
-        g.font = `800 ${s}px ${FONT_DISPLAY}`;
-        if (g.measureText(text).width <= w * 0.82) break;
-      }
-      const tw = g.measureText(text).width;
-      g.strokeStyle = '#D7263D';
-      g.fillStyle = '#D7263D';
-      g.lineWidth = 3;
-      g.strokeRect(-tw / 2 - 8, -s * 0.7, tw + 16, s * 1.4);
-      g.fillText(text, 0, 1);
-      g.restore();
-    }
+    if (stamp) checkStamp(stamp)(g, w, h);
     tornEdge(g, w, h);
   };
 }
+
+/** The red stamp across a guest check of w x h, alone (a new shift's cold open lands it on the order). */
+export function checkStamp(stamp: () => string): DrawFn {
+  return (g, w, h) => {
+    g.save();
+    g.translate(w / 2, h * STAMP_AT);
+    g.rotate(-0.16);
+    const text = stamp();
+    let s = Math.floor(h * 0.12);
+    for (; s > 6; s--) {
+      g.font = `800 ${s}px ${FONT_DISPLAY}`;
+      if (g.measureText(text).width <= w * 0.82) break;
+    }
+    const tw = g.measureText(text).width;
+    g.strokeStyle = '#D7263D';
+    g.fillStyle = '#D7263D';
+    g.lineWidth = 3 * Math.max(1, w / 180);
+    g.strokeRect(-tw / 2 - 8, -s * 0.7, tw + 16, s * 1.4);
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText(text, 0, 1);
+    g.restore();
+  };
+}
+
+/** Where the stamp's centre sits down a guest check, as a share of its height from the top. */
+export const STAMP_AT = 0.72;
 
 /** A guest check with the table across the top and a line in the customer's own words below, wrapped, in italics. */
 export function quoteCheck(table: () => string, quote: () => string): DrawFn {

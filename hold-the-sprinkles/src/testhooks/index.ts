@@ -372,6 +372,8 @@ export interface ShiftHooks {
   onBreak(): boolean;
   shift(): ShiftManager;
   begun(): { tick: number; hash: string; fromBackup: boolean } | null;
+  /** `?fresh&coldopen`: the clock-in card is up and its click will play the cold open (the world waits meanwhile). */
+  coldDue(): boolean;
   slots: Slots;
   title: TitleScreen;
 }
@@ -514,6 +516,12 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         review: s.review,
         // the kind of shift (0 first, 1 Second Helping, 2 No Crew)
         mode: s.mode,
+        // `?fresh&coldopen`: the clock-in card is up and its click plays the cold open
+        coldDue: shifts?.coldDue() ?? false,
+        // the buttons the last tick was stepped with (sim/state.ts BTN_*)
+        buttons: p.prevButtons,
+        // a new shift's cold open while it plays (app/coldopen.ts): seconds in, the counter's number, the fade, the beats' progress
+        cold: gm.coldOpen.active ? { count: gm.coldOpen.count, fade: gm.coldOpen.fade, ...gm.coldOpen.view, end: gm.coldOpen.timeline.end } : null,
         // the plaques and badges up (ids; those brought along from an earlier shift too) and the ones brought along
         ach: ACHIEVEMENTS.flatMap((a, i) => (s.ach[i] !== 0 ? [a.id] : [])),
         achKept: ACHIEVEMENTS.flatMap((a, i) => (s.ach[i] === ACH_KEPT ? [a.id] : [])),
@@ -1009,7 +1017,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const r = need().parts.renderer;
       const party = r.party.probe();
       const drawnPatterns = r.patternsDrawn();
-      return { ...r.stats, patternsNear: drawnPatterns.near, patternsPainted: drawnPatterns.painted, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, staffSee: r.glazier.seeing ? 1 : 0, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height, glowing: r.tex.glowingTiles(), glowPhase: r.glowPhase, glowSwell: r.glowSwell, beacons: r.beacons.count, daylight: r.daylight.stage, spot: r.spot.share, endHand: r.ending.seen.hand ? 1 : 0, endAway: r.ending.seen.away, endLift: r.ending.seen.lift, partyShown: party.shown, plates: party.plates, confetti: party.confettiShown ? 1 : 0, ballFromPass: party.ballFromPass };
+      const cm = r.camera.matrixWorld.elements;
+      const cold = r.coldOpen.probe();
+      return { ...r.stats, patternsNear: drawnPatterns.near, patternsPainted: drawnPatterns.painted, camX: cm[12], camY: cm[13], camZ: cm[14], fwdX: -cm[8], fwdY: -cm[9], fwdZ: -cm[10], hand: r.handDrawn ? 1 : 0, coldPaper: cold.paper, coldStamp: cold.stamp, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, staffSee: r.glazier.seeing ? 1 : 0, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height, glowing: r.tex.glowingTiles(), glowPhase: r.glowPhase, glowSwell: r.glowSwell, beacons: r.beacons.count, daylight: r.daylight.stage, spot: r.spot.share, endHand: r.ending.seen.hand ? 1 : 0, endAway: r.ending.seen.away, endLift: r.ending.seen.lift, partyShown: party.shown, plates: party.plates, confetti: party.confettiShown ? 1 : 0, ballFromPass: party.ballFromPass };
     },
     feedback() {
       const gm = need();

@@ -1,8 +1,8 @@
 // The interface monkey test (docs/SPEC.md, "Verification", layer 6; VER-036), in the headless shell: the
 // pointer is refused, so the game looks around by dragging and Escape always reaches the page as a key
 // (D120). For several minutes a monkey clicks and presses at random (tests/e2e/monkey.ts) over three
-// stretches of a shift, the world playing on between its actions: a new shift from its first minute (the
-// clock-in card, the first tickets, the title after a clock-out); a shift with every system out, just
+// stretches of a shift, the world playing on between its actions: a new shift from its first minute (its
+// cold open, the first tickets, the title after a clock-out); a shift with every system out, just
 // short of Last Call; and the end (the last sprinkle plucked, the bell rung with a real key, the hand, the
 // receipt and the credits, the Time Clock, a Second Helping offered). There must be no uncaught error,
 // console error or warning, and two presses of Escape as a real key, wherever the game is, must always
@@ -30,9 +30,20 @@ async function open(page: Page, stage?: string): Promise<void> {
   if (stage) await page.evaluate((code) => new Function('h', code)(window.__hts!), stage);
 }
 
+/**
+ * A new shift as a player meets it: clocked in with a real click, its cold open playing (the world waits)
+ * when the monkey is let loose, and New Shift from the title after a clock-out playing it again.
+ */
+async function openNew(page: Page): Promise<void> {
+  await page.goto('./?test=1&fresh&coldopen&preset=test');
+  await page.waitForFunction(() => window.__hts?.ready === true);
+  await page.getByRole('button', { name: /clock in/i }).click();
+  await expect.poll(async () => (await page.evaluate(() => window.__hts!.state().cold)) !== null).toBe(true);
+}
+
 test('the interface monkey, briefly: twenty seconds of a new shift @check', async ({ page, watch }) => {
   guard(page, watch.problems);
-  await open(page);
+  await openNew(page);
   const m = newMonkey();
   await loose(page, m, rng(SEED ^ 0x5eed), 20_000, watch.problems);
   console.log(report('briefly', m));
@@ -41,7 +52,7 @@ test('the interface monkey, briefly: twenty seconds of a new shift @check', asyn
 test('the interface monkey: a new shift from its first minute, the title after a clock-out', async ({ page, watch }) => {
   test.setTimeout(SECONDS * 1000 + 120_000);
   guard(page, watch.problems);
-  await open(page);
+  await openNew(page);
   const m = newMonkey();
   await loose(page, m, rng(SEED), SECONDS * 1000, watch.problems);
   console.log(report('the first minutes', m));

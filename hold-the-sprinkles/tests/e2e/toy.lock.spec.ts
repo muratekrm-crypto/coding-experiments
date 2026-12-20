@@ -1,5 +1,7 @@
 // The first minutes played through real input only. A real click clocks in
-// (pointer lock and audio need a real gesture), relative mouse movement under
+// (pointer lock and audio need a real gesture) and plays the new shift's cold
+// open, which a second click skips at once, plucking nothing (the world waits
+// until then: not a tick has run). Relative mouse movement under
 // pointer lock turns the view, the left button plucks, W walks to the chute and
 // standing there pours. A second trip pays for the first purchase: Tab opens
 // the Supply Locker, a real click buys, and a click on Close takes the pointer
@@ -35,6 +37,9 @@ interface GameState {
   removedBy: number[];
   levels: Record<string, number>;
   screen: string | null;
+  tick: number;
+  plucked: number;
+  cold: { t: number } | null;
 }
 interface Feedback {
   flyers: number;
@@ -138,7 +143,7 @@ async function walkTo(page: Page, mouse: Mouse, u: number, v: number, near: numb
 
 test('the first minutes through real input: clock in, pluck, pour, get paid, buy from the Supply Locker @check', async ({ page }) => {
   test.setTimeout(240_000);
-  await page.goto('./?test=1&fresh&preset=test');
+  await page.goto('./?test=1&fresh&coldopen&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true);
   // Settings a player could choose: a fast mouse, and half resolution so that software rendering keeps up.
   await page.evaluate((sens) => window.__hts!.settings({ mouseSens: sens, renderScale: 50 }), SENS);
@@ -163,6 +168,20 @@ test('the first minutes through real input: clock in, pluck, pour, get paid, buy
   await page.waitForFunction(() => document.pointerLockElement !== null, null, { timeout: 10_000 });
   await expect.poll(async () => (await state(page)).locked).toBe(true);
   expect((await state(page)).overlay).toBe('none');
+  // The cold open plays, the world waiting; a real click skips it and does nothing else.
+  const c0 = await state(page);
+  expect(c0.cold).not.toBeNull();
+  expect(c0.tick).toBe(0);
+  await page.mouse.click(mouse.x, mouse.y);
+  await expect.poll(async () => (await state(page)).cold).toBeNull();
+  const c1 = await state(page);
+  expect(c1.locked).toBe(true);
+  expect(c1.overlay).toBe('none');
+  expect(c1.context).toBe('play');
+  expect(c1.plucked).toBe(0);
+  // what the cold open played, so that the sounds below are counted from here
+  const heard0 = (await feedback(page)).sounds;
+  const heard = (f: Feedback, name: string): number => (f.sounds[name] ?? 0) - (heard0[name] ?? 0);
 
   const t0 = Date.now();
   const mark = (what: string): void => console.log(`${((Date.now() - t0) / 1000).toFixed(1)} s: ${what}`);
@@ -213,8 +232,8 @@ test('the first minutes through real input: clock in, pluck, pour, get paid, buy
   expect(s2.remaining).toBe(s1.remaining);
   expect(s2.removed).toBe(s1.removed);
   const f2 = await feedback(page);
-  expect(f2.sounds.register ?? 0).toBeGreaterThanOrEqual(1);
-  expect(f2.sounds.tally ?? 0).toBeGreaterThanOrEqual(1);
+  expect(heard(f2, 'register')).toBeGreaterThanOrEqual(1);
+  expect(heard(f2, 'tally')).toBeGreaterThanOrEqual(1);
   // the stream: a piece for each sprinkle poured (a fast pour would merge them, but this pouch is small)
   expect(f2.pours).toBe(s1.pouchN);
   await expect(page.locator('.hud-money')).not.toContainText('$0.00');
@@ -258,7 +277,7 @@ test('the first minutes through real input: clock in, pluck, pour, get paid, buy
   expect(s5.money).toBe(s4.money - PRICE + (s5.tipsMc - s4.tipsMc));
   expect(s5.remaining).toBe(s4.remaining);
   await expect(page.locator('.cat-stamp.show')).toHaveCount(1);
-  expect((await feedback(page)).sounds.stamp ?? 0).toBeGreaterThanOrEqual(1);
+  expect(heard(await feedback(page), 'stamp')).toBeGreaterThanOrEqual(1);
   // the next level's price is on the button now
   await expect(page.getByRole('button', { name: /^Buy Forgiving Tips, \$0\.30$/ })).toBeVisible();
 

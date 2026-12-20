@@ -147,8 +147,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   2026-12-20, merged* (job M6-6; D284 to D286).
 - **M6-7** Zone outlines warped with noise and the colour boundary softened (a world-generation change:
   balance checked again).
-- **M6-8** The cold open (at most 20 s, skippable), with control starting at the Pass. *Running from
-  2026-12-20* (job M6-8).
+- **M6-8** The cold open (at most 20 s, skippable), with control starting at the Pass. *Ran 2026-12-20,
+  merged* (job M6-8; D302 to D307).
 - **M6-9** Heads-up layout at 1280 x 800, scaling, small and ultrawide windows, text scale 80 to 150%,
   minimum text sizes.
 - **M6-10** The audio mix: five volume controls, the limiter, the voice cap, resuming the audio, variation

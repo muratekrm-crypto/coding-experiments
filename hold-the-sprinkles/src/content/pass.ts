@@ -40,8 +40,12 @@ export function passProp(id: PassProp['id']): PassProp {
   return p;
 }
 
-/** Where a new shift begins, and which way the new hire faces (toward the Pass). One step from the nearest sprinkles, with the chute and the Supply Locker in view. */
-export const SPAWN = { x: 0.4, y: 2.45, yaw: -1.5708 } as const;
+/**
+ * Where a new shift begins, which way the new hire faces (toward the Pass) and how far the camera looks
+ * down (radians; the rules do not use it). One step from the nearest sprinkles, with the chute and the
+ * Supply Locker in view.
+ */
+export const SPAWN = { x: 0.4, y: 2.45, yaw: -1.5708, pitch: -0.32 } as const;
 
 /** Radius of the player's body for bumping into furniture, metres. */
 export const PLAYER_RADIUS = 0.3;

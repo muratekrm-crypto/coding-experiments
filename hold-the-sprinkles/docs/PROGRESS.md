@@ -465,6 +465,19 @@ and at each milestone exit.
   `type.spec.ts`'s menus in both languages: 8 of 8 in 4.2 minutes. Pictures of every zone with and without
   the option in `docs/screenshots/m6/colour-blind/` (8.2 MB, the largest folder; looked at: zone 1 off and
   on).
+- Merged 2026-12-20 at about 17:25 UTC: M6-8 (tier 3, the cold open, D302 to D307), back after 69 minutes.
+  New Shift and a Second Helping open with an 11 s wordless cold open (9.4 s with reduced motion) made of
+  the game's own things and sounds: the order prints on the rail, the red stamp lands, the camera lifts
+  about 58 m over the Pass while the counter rolls up to 31,415,926, comes down to the spawn, and the
+  tweezers rise into the hand. Any key, click or button skips it and does nothing else; Continue never plays
+  it; no tick runs before control. Test pages start at work unless they add `&coldopen` (D306); the
+  real-input specs meet it as a player does. The spawn already met ONB-002 (D307); the rail's tickets moved
+  in 6 cm to clear the uprights, which shifts every picture of the rail a little. ONB-001 and ONB-002 done.
+  `npm run check` on the merge: PASS (11/11 steps, 373 s); on the merged tree the cold-open spec 7/7, the
+  colour-blind spec 6/6, toy.lock, smoke 2/2 and the monkey's two new-shift tests all pass (18 tests, 12.4
+  min). Pictures in `docs/screenshots/m6/cold-open/` (looked at: the stamp, the whole donut, control). Open:
+  the high shots are hazy with the game's own distance fog (the user may want them clearer); Escape skipping
+  it under a real pointer lock is written but untested (the shell refuses the lock).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

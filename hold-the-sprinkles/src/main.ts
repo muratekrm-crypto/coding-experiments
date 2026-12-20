@@ -110,6 +110,10 @@ async function boot(): Promise<void> {
   // The title goes up first and stays while the donut is made (about a second).
   // `?fresh` (test builds only) skips it and starts a new shift in slot 1 at once.
   const skipTitle = __TEST_HOOKS__ && params.has('fresh');
+  // A new shift opens with its cold open, except on a page the browser tests stage (`?test`), whose
+  // shifts start at work unless it asks for the cold open with `&coldopen` (with `?fresh`, the clock-in
+  // card's click then plays it, as New Shift does).
+  const coldWanted = !__TEST_HOOKS__ || !params.has('test') || params.has('coldopen');
   // the first text on the page (the title, or the heads-up display) waits for the faces
   await fontsIn(fonts);
   let shift: ShiftManager | null = null;
@@ -165,7 +169,7 @@ async function boot(): Promise<void> {
   const jukebox = new Jukebox(audio, Math.floor(Math.random() * 2 ** 32));
   jukebox.setChoice(settings.s.music);
   const game = new Game(sim, { renderer, input, controls, hud, audio, sfx, settings, music: jukebox });
-  game.setSim(sim, Game.SPAWN_YAW, -0.32);
+  game.setSim(sim, Game.SPAWN_YAW, Game.SPAWN_PITCH);
 
   /** Where the player is: on the title, or at work. */
   let mode: 'title' | 'play' = 'title';
@@ -179,8 +183,14 @@ async function boot(): Promise<void> {
   let halted = false;
   /** The window does not have the focus (stops the world only with Pause on focus loss). */
   let blurred = !document.hasFocus();
+  /**
+   * Test builds, `?fresh&coldopen`: the clock-in card is up and its click will play the cold open. Until
+   * then, and while the cold open plays (game.coldOpen), the world waits: no tick runs before control.
+   */
+  let coldDue = false;
+  const coldHeld = (): boolean => coldDue || game.coldOpen.active;
   const syncRunning = (): void => {
-    game.running = mode === 'play' && !onBreak && !halted && !(settings.s.pauseOnBlur && blurred);
+    game.running = mode === 'play' && !onBreak && !halted && !coldHeld() && !(settings.s.pauseOnBlur && blurred);
   };
   game.running = false;
   game.quiet = true;
@@ -348,7 +358,7 @@ async function boot(): Promise<void> {
     plaques.frame(dt);
     handbook.frame(dt);
     endingScreen.frame(dt);
-    if (mode === 'play') {
+    if (mode === 'play' && !coldHeld()) {
       // the receipt, a few seconds after the bell (app/ending.ts); a screen the player has open goes first
       if (game.ending.receiptDue && !screens.current && game.ending.takeReceipt()) {
         it.cancel();
@@ -382,6 +392,61 @@ async function boot(): Promise<void> {
 
   /** The first shift of this visit has been clocked into (the pointer hint shows once). */
   let started = false;
+  /** What to say once control begins: storage is off, a backup was loaded, how to look and pluck (the first shift of the visit). */
+  let hintsDue: { storage: boolean; backup: boolean; pointer: boolean } | null = null;
+  const sayHints = (): void => {
+    const h = hintsDue;
+    hintsDue = null;
+    if (!h) return;
+    if (h.storage) hud.showHint('hud.storageOff', 8);
+    else if (h.backup) hud.showHint('hud.loadedBackup', 8);
+    // unless the pointer was refused already (the drag hint says how to look then, and the pointer's would not hold)
+    else if (h.pointer && !input.dragLook) hud.showHint('hud.pointerHint', 6);
+  };
+  /**
+   * Control begins (a shift opened, or its cold open over): at work at once when the pointer is held or not
+   * needed; while it is still being asked for, nothing (it comes back through input.onLock); otherwise the
+   * click-to-resume prompt. A cold open skipped with the pause key leaves the prompt, as the pause key does
+   * when it ends a break: the world runs, and a second press finds no menu to close.
+   */
+  const takeControl = (byPause: boolean): void => {
+    if (game.coldOpen.active) {
+      // the cold open ends on the player's own eyes at the spawn: whatever the mouse did meanwhile is let go
+      game.coldOpen.stop();
+      controls.setView(Game.SPAWN_YAW, Game.SPAWN_PITCH);
+      controls.release();
+    }
+    coldDue = false;
+    syncRunning();
+    if (byPause && !input.locked) {
+      input.setContext('menu');
+      hud.setOverlay('prompt');
+    } else if (input.locked || input.dragLook) {
+      input.setContext('play');
+      hud.setOverlay('none');
+      if (input.dragLook) hud.showHint('hud.dragToLook', 6);
+    } else if (!input.lockPending) hud.setOverlay('prompt');
+    sayHints();
+  };
+  /**
+   * A new shift's cold open (app/coldopen.ts): the world waits, the view is the cold open's, and any key,
+   * click or button skips it. Input stays in the menu context meanwhile, so what is held when control
+   * begins does nothing until it is let go: the press that skips does not also pluck.
+   */
+  const playColdOpen = (): void => {
+    coldDue = false;
+    const st = settings.s;
+    game.coldOpen.start(st.reducedMotion, st.reduceFlashing, st.shake);
+    input.setContext('menu');
+    controls.release();
+    hud.setOverlay('none');
+    syncRunning();
+  };
+  /** Skip the cold open now (nothing when none is playing). */
+  const skipCold = (byPause: boolean): void => {
+    if (game.coldOpen.active) takeControl(byPause);
+  };
+  game.parts.coldDone = () => skipCold(false);
   /** Test builds: the state a shift began with, as it came out of its save. */
   let begun: { tick: number; hash: string; fromBackup: boolean } | null = null;
   /** Called inside the click that starts or resumes work: take the pointer, start the sound. */
@@ -405,11 +470,11 @@ async function boot(): Promise<void> {
     },
     gesture: takePointer,
     releasePointer: () => input.releaseLock(),
-    began: ({ sim: next, extras, fromBackup, savedAt }) => {
+    began: ({ sim: next, extras, fromBackup, savedAt, isNew }) => {
       if (__TEST_HOOKS__) begun = { tick: next.s.tick, hash: hashState(next.s), fromBackup };
       // a finished shift opened again: its time counts (it may have been finished in an earlier version)
       if (next.s.endTick >= 0) bestTimes.record(next.s.mode, next.s.endTick);
-      game.setSim(next, extras ? extras.yaw : Game.SPAWN_YAW, extras ? extras.pitch : -0.32);
+      game.setSim(next, extras ? extras.yaw : Game.SPAWN_YAW, extras ? extras.pitch : Game.SPAWN_PITCH);
       // the time since the save it came from was time away: the crew worked on
       awayWatch.cancel();
       const gone = savedAt !== null ? absenceTicks(savedAt, Date.now()) : 0;
@@ -433,28 +498,32 @@ async function boot(): Promise<void> {
       mode = 'play';
       onBreak = false;
       halted = false;
-      syncRunning();
       game.quiet = false;
-      if (skipTitle && !started) {
-        // test builds: the clock-in card, as before there was a title
-        hud.setOverlay('start');
-      } else if (input.locked || input.dragLook) {
-        input.setContext('play');
-        hud.setOverlay('none');
-        if (input.dragLook) hud.showHint('hud.dragToLook', 6);
-      } else if (!input.lockPending) hud.setOverlay('prompt');
-      if (!slots.available) hud.showHint('hud.storageOff', 8);
-      else if (fromBackup) hud.showHint('hud.loadedBackup', 8);
-      // the first shift of the visit: how to look and pluck, unless the pointer was refused already (the drag
-      // hint says how to look then, and the pointer's would not hold; refused later, it is dropped)
-      else if (!started && !skipTitle && !input.dragLook) hud.showHint('hud.pointerHint', 6);
+      // the first shift of the visit: how to look and pluck (refused later, the pointer's hint is dropped)
+      hintsDue = { storage: !slots.available, backup: fromBackup, pointer: !started && !skipTitle };
+      const testCard = skipTitle && !started;
       if (!skipTitle) started = true;
+      game.coldOpen.stop();
+      coldDue = false;
+      if (testCard) {
+        // test builds: the clock-in card, as before there was a title (with `&coldopen` its click plays the cold open)
+        hud.setOverlay('start');
+        coldDue = isNew && coldWanted;
+        syncRunning();
+        if (!coldDue) sayHints();
+      } else if (isNew && coldWanted) {
+        // a new shift (a first one or a Second Helping) opens with its cold open; Continue never plays it
+        playColdOpen();
+      } else takeControl(false);
     },
     halt: () => {
       halted = true;
       syncRunning();
     },
     ended: () => {
+      game.coldOpen.stop();
+      coldDue = false;
+      hintsDue = null;
       mode = 'title';
       onBreak = false;
       halted = false;
@@ -605,6 +674,13 @@ async function boot(): Promise<void> {
   hud.overlay.addEventListener('click', () => {
     if (mode !== 'play') return;
     takePointer();
+    if (coldDue) {
+      // test builds, `&coldopen`: clocking in plays the cold open, as New Shift does
+      started = true;
+      hintsDue = { storage: hintsDue?.storage ?? false, backup: hintsDue?.backup ?? false, pointer: true };
+      playColdOpen();
+      return;
+    }
     if (!started) {
       started = true;
       hud.showHint('hud.pointerHint', 6);
@@ -621,6 +697,11 @@ async function boot(): Promise<void> {
   input.onLock((locked, byEscape) => {
     // on the title the pointer is not used; a screen gives it back on purpose
     if (mode !== 'play' || screens.current) return;
+    // the cold open holds the view and hands control over when it ends; lost to Escape (the pause key), it is skipped
+    if (coldHeld()) {
+      if (!locked && byEscape) skipCold(true);
+      return;
+    }
     if (locked) {
       backToWork();
     } else if (!input.dragLook) {
@@ -726,6 +807,13 @@ async function boot(): Promise<void> {
     true,
   );
   window.addEventListener('pointerdown', disarm, true);
+  // The cold open: a key or a mouse button the game does not bind skips it too (bound ones arrive as
+  // actions, above). Listened to after the input's own handlers, so a bound press has already skipped it.
+  window.addEventListener('keydown', (e) => {
+    if (!game.coldOpen.active || e.repeat || /^(Alt|Control|Meta|OS|F\d+)/.test(e.code)) return;
+    skipCold(input.getBindings().pause.includes('key:' + e.code));
+  });
+  window.addEventListener('mousedown', () => skipCold(false));
   window.addEventListener('wheel', disarm, { capture: true, passive: true });
   input.onUiNav(disarm);
   input.onPress((a) => {
@@ -735,6 +823,10 @@ async function boot(): Promise<void> {
   // what a screen took is not used again here: B closing a screen opened from the break card
   // goes back to the card, not on to work).
   input.onUiNav((n) => {
+    if (game.coldOpen.active) {
+      if (n === 'accept' || n === 'back') skipCold(false);
+      return;
+    }
     if (screens.current || screens.navTaken) return;
     if (mode === 'title') {
       title.nav(n);
@@ -756,6 +848,11 @@ async function boot(): Promise<void> {
     }
   });
   controls.onAction = (a) => {
+    // the cold open: any press skips it and does nothing else (full screen still toggles)
+    if (game.coldOpen.active && a !== 'fullscreen') {
+      skipCold(a === 'pause');
+      return;
+    }
     if (a === 'pause') {
       pausePressed();
       return;
@@ -839,9 +936,10 @@ async function boot(): Promise<void> {
     audio.suspend(hidden);
     if (hidden) {
       if (mode === 'play') {
-        // the player's own tools stop now, whatever was toggled or locked; the crew work on
+        // the player's own tools stop now, whatever was toggled or locked; the crew work on (not before
+        // control has begun: the world has not started)
         controls.release();
-        awayWatch.leave();
+        if (!coldHeld()) awayWatch.leave();
       }
       void game.save();
     } else {
@@ -927,6 +1025,7 @@ async function boot(): Promise<void> {
       onBreak: () => onBreak,
       shift: () => shift!,
       begun: () => begun,
+      coldDue: () => coldDue,
       slots,
       title,
     });

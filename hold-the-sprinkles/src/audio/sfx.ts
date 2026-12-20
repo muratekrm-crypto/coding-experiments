@@ -445,6 +445,22 @@ export class Sfx {
   }
 
   /**
+   * A new shift's cold open (app/coldopen.ts), from the bank as it is: the order prints at the Pass, the
+   * stamp comes down on it with a knock, the air goes by as the camera lifts, the counter's tally ticks as
+   * its leading wheels turn over, and the tweezers are picked up.
+   */
+  coldOpen(beat: 'print' | 'stamp' | 'lift' | 'tally' | 'hand'): void {
+    const a = this.audio;
+    if (beat === 'print') a.play('printer');
+    else if (beat === 'stamp') {
+      a.play('stamp', { rate: 0.9 });
+      a.play('thump', { gain: 0.5, delay: 0.01 });
+    } else if (beat === 'lift') a.play('whoosh', { rate: 0.55, gain: 0.45 });
+    else if (beat === 'tally') a.play('tally', { gain: 0.6, rate: 1 + (this.rnd() - 0.5) * 0.05 });
+    else a.play('pickup', { rate: 1.2, gain: 0.8 });
+  }
+
+  /**
    * Once per display frame: the pour's tally ticks, the pouch's fill warning,
    * the textures and the hums. `live` is false while the world is stopped (the
    * title, a window left with pause-on-blur): then nothing runs on.

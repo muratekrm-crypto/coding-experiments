@@ -25,6 +25,7 @@ export const EN = {
   'hud.pouchCount': '{n} / {cap}',
   'hud.pouchFull': 'Pouch full. Pour it down a tube.',
   'hud.pouring': 'Pouring',
+  'hud.skip': 'Skip',
   'hud.clickToStart': 'Click to clock in',
   'hud.clickToResume': 'Click to get back to work',
   'hud.dragToLook': 'Hold the mouse button and drag to look around',

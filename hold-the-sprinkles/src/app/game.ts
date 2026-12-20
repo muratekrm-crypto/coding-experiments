@@ -27,6 +27,7 @@ import { ForkTicks } from './forkticks.ts';
 import { Interact } from './interact.ts';
 import { BEAT_DOWN, BEAT_LIFT, BEAT_RECEIPT, BEAT_TICKET, EndingClock } from './ending.ts';
 import { FinaleClock } from './finale.ts';
+import { COLD_DONE, COLD_HAND, COLD_LIFT, COLD_PRINT, COLD_STAMP, COLD_TALLY, ColdOpenClock } from './coldopen.ts';
 import { DripClock, FlyClock } from './moments.ts';
 import type { UiMemory } from './save.ts';
 
@@ -67,6 +68,8 @@ export interface GameParts {
   onFrame?: (dt: number) => void;
   /** The jukebox's band (absent in tests that build a game without one). */
   music?: Jukebox;
+  /** A new shift's cold open has played to its end: control begins (the entry point hands it over). */
+  coldDone?: () => void;
 }
 
 export class Game {
@@ -147,6 +150,7 @@ export class Game {
     ending: -1,
     lastTicket: false,
     fan: null,
+    cold: null,
   };
   /** Where a gust would land now, while the Fan Remote is aimed (the view's `fan`). */
   private readonly fanPlan = newGustPlan();
@@ -156,6 +160,11 @@ export class Game {
   readonly finale = new FinaleClock();
   /** The ending, staged: one clock for the hand and the plate, the sound, the last ticket and the receipt. */
   readonly ending = new EndingClock();
+  /**
+   * A new shift's cold open: one clock for the camera, the ticket, the counter and the sound. It runs on
+   * display time while the world waits (the entry point keeps `running` false until control begins).
+   */
+  readonly coldOpen = new ColdOpenClock();
   private readonly aimOut = { yaw: 0, pitch: 0 };
 
   constructor(sim: Sim, parts: GameParts) {
@@ -181,6 +190,7 @@ export class Game {
     this.fly.reset();
     this.finale.reset(sim);
     this.ending.reset(sim);
+    this.coldOpen.stop();
     this.syncPrev();
   }
 
@@ -198,6 +208,7 @@ export class Game {
   }
 
   static readonly SPAWN_YAW = SPAWN.yaw;
+  static readonly SPAWN_PITCH = SPAWN.pitch;
 
   /** Make the drawn view start from the current state (after a load or a staged move). */
   syncPrev(): void {
@@ -360,6 +371,18 @@ export class Game {
     }
     v.ending = this.ending.t;
     v.lastTicket = this.ending.ticket;
+    // a new shift's cold open: the beats in the ear, and control handed over at its end
+    let coldDone = false;
+    if (this.coldOpen.active) {
+      const beats = this.coldOpen.update(dt);
+      if (beats & COLD_PRINT) sfx.coldOpen('print');
+      if (beats & COLD_STAMP) sfx.coldOpen('stamp');
+      if (beats & COLD_LIFT) sfx.coldOpen('lift');
+      if (beats & COLD_TALLY) sfx.coldOpen('tally');
+      if (beats & COLD_HAND) sfx.coldOpen('hand');
+      coldDone = (beats & COLD_DONE) !== 0;
+    }
+    v.cold = this.coldOpen.active ? this.coldOpen.view : null;
     const thirdTo = riding && st.rideCamera === 'third' ? 1 : 0;
     this.third = st.reducedMotion ? thirdTo : thirdTo > this.third ? Math.min(thirdTo, this.third + dt / 0.35) : Math.max(thirdTo, this.third - dt / 0.35);
     v.third = this.third;
@@ -429,10 +452,12 @@ export class Game {
       bellDue: this.finale.bellDue,
       music: st.music,
       lastTicket: this.ending.ticket,
+      cold: this.coldOpen.active ? { count: this.coldOpen.count, counter: this.coldOpen.counterUp, fade: this.coldOpen.fade, skip: input.glyph('use') } : null,
     });
     sfx.frame(this.sim, dt, this.running && !this.quiet);
     sfx.fly(this.fly.pose, p.u, p.v, dt, this.running && !this.quiet && !held);
     this.parts.onFrame?.(dt);
+    if (coldDone) this.parts.coldDone?.();
 
     if (this.running) {
       this.saveIn -= dt;

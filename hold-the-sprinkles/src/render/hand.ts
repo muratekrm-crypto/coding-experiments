@@ -366,6 +366,8 @@ export interface HandMotion {
   pushing: number;
   /** Something is being placed: the tool rests, lowered out of view. */
   resting: boolean;
+  /** 1: the tool is not in the hand yet, held below the view (a new shift's cold open); 0: in the hand. */
+  away?: number;
   /** 1 while the vac pulls. */
   pulling: number;
   /** The dowsing fork: held (1) or not, its warmth 0..1, whether it ticked this frame, and where it leans (radians, + right). */
@@ -539,7 +541,8 @@ export class Hand {
     if (this.swap < 1) this.swap = Math.min(1, this.swap + dt / (motion.calm > 0 ? 0.001 : 0.26));
     const restTo = motion.resting ? 1 : 0;
     this.rest = motion.calm > 0 ? restTo : this.rest + (restTo - this.rest) * Math.min(1, dt * 10);
-    const drop = (this.swap < 1 ? Math.sin(this.swap * Math.PI) * 0.09 : 0) + this.rest * 0.16;
+    const away = motion.away ?? 0;
+    const drop = (this.swap < 1 ? Math.sin(this.swap * Math.PI) * 0.09 : 0) + this.rest * 0.16 + away * 0.3;
     if (this.dab < 1) this.dab = Math.min(1, this.dab + dt / this.dabDur);
     if (this.jab < 1) this.jab = Math.min(1, this.jab + dt / this.jabDur);
     if (this.clickT < 1) this.clickT = Math.min(1, this.clickT + dt / 0.28);

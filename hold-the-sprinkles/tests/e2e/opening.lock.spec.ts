@@ -49,7 +49,8 @@ const mmss = (s: number | null): string => (s === null ? '-' : `${Math.floor(s /
 
 async function playOpening(page: Page, mins: number): Promise<void> {
   const ref = reference(mins);
-  await page.goto('./?test=1&fresh&preset=test');
+  // a new shift as a player meets it: the clock-in card's click plays the cold open, which the hands skip
+  await page.goto('./?test=1&fresh&coldopen&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true);
   // Settings a player could choose: a fast mouse, and a low render scale so that software rendering keeps up.
   await page.evaluate((sens) => window.__hts!.settings({ mouseSens: sens, renderScale: 10 }), SENS);

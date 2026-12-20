@@ -3,6 +3,7 @@
 // It reads the simulation and the camera view each frame and decides nothing.
 
 import { Color, Matrix4, PerspectiveCamera, Scene, Vector2, Vector3, Vector4, WebGLRenderer, type IUniform, type Mesh } from 'three';
+import { coldTimeline } from '../content/coldopen.ts';
 import { DAYLIGHT } from '../content/daylight.ts';
 import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_VAC } from '../content/tools.ts';
 import { TOPPINGS } from '../content/toppings.ts';
@@ -33,6 +34,7 @@ import { POST_MOUTH, Placed, standAt } from './placed.ts';
 import { FindsView } from './finds.ts';
 import { MomentsView, type DripView, type FlyPose } from './moments.ts';
 import { EndingView } from './ending.ts';
+import { ColdOpenView, coldCamera, newColdPose, type ColdView } from './coldopen.ts';
 import { PartyView } from './party.ts';
 import { CrewView } from './crewview.ts';
 import { SignAtlas } from './signs.ts';
@@ -115,6 +117,8 @@ export interface View {
   lastTicket: boolean;
   /** The Fan Remote, aimed (in hand, or from the Glazier's seat): where a gust would land now (sim/fan.ts planGust); null when it is not aimed. */
   fan: GustPlan | null;
+  /** A new shift's cold open, playing (app/coldopen.ts): it holds the camera until control begins. Null otherwise. */
+  cold: ColdView | null;
 }
 
 /** Third person: the camera orbits a point this high over the seat, keeps this elevation range and stays this far off the glaze. */
@@ -293,6 +297,11 @@ export class GameRenderer {
   readonly ending: EndingView;
   /** The plaques earned on the board at the Pass, and the Staff Party's decorations. */
   readonly party: PartyView;
+  /** A new shift's cold open: the order printing on the rail and its stamp. */
+  readonly coldOpen: ColdOpenView;
+  private readonly coldPose = newColdPose();
+  /** The tool in the hand was drawn in the last frame (for tests). */
+  handDrawn = false;
   /** The key light's colour before the mug dims it. */
   private readonly keyBase: Vector3;
   /** Last Call: a column of light over every unfinished tile. */
@@ -429,6 +438,7 @@ export class GameRenderer {
     this.moments = new MomentsView(this.shared, this.donut, false);
     this.ending = new EndingView(this.shared, false);
     this.party = new PartyView(this.shared, false);
+    this.coldOpen = new ColdOpenView(this.shared);
     this.keyBase = (this.shared.uKeyCol.value as Vector3).clone();
     this.glazier = new GlazierView(this.shared, false);
     this.crew = new CrewView(this.shared, false);
@@ -441,7 +451,7 @@ export class GameRenderer {
     this.field.group.renderOrder = 1;
     this.highlight.group.renderOrder = 2;
     this.fx.group.renderOrder = 4;
-    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.backdrop.mesh, this.placed.group, this.finds.group, this.moments.group, this.ending.group, this.party.group, this.glazier.group, this.crew.group, this.swarm.mesh, this.beacons.mesh);
+    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.backdrop.mesh, this.placed.group, this.finds.group, this.moments.group, this.ending.group, this.party.group, this.coldOpen.group, this.glazier.group, this.crew.group, this.swarm.mesh, this.beacons.mesh);
     this.scene.matrixAutoUpdate = false;
     this.scene.matrixWorldAutoUpdate = false;
     this.camera.matrixAutoUpdate = false;
@@ -479,7 +489,8 @@ export class GameRenderer {
     }
     this.atlas.clear();
     // a game loaded after its ending has the last ticket up already (app/ending.ts)
-    this.syncLive(sim, sim.s.endTick >= 0);
+    this.passLive.orderHidden = false;
+    this.syncLive(sim, sim.s.endTick >= 0, false);
     const model = buildPass(sim.world, this.atlas, this.passLive);
     const pass = makePassMeshes(model, this.shared, this.atlas, false);
     this.passMeshes = pass.all;
@@ -545,11 +556,14 @@ export class GameRenderer {
   }
 
   /** Copy what the Pass shows from the rules (the rail, the chalkboard); true when any of it changed. */
-  private syncLive(sim: Sim, lastTicket: boolean): boolean {
+  private syncLive(sim: Sim, lastTicket: boolean, cold: boolean): boolean {
     const rail = this.syncRail(sim);
     const last = this.passLive.last !== lastTicket;
     this.passLive.last = lastTicket;
-    return this.syncBoard(sim) || rail || last;
+    // the cold open prints the order where it hangs (coldopen.ts): its place on the rail is empty meanwhile
+    const order = this.passLive.orderHidden !== cold;
+    this.passLive.orderHidden = cold;
+    return this.syncBoard(sim) || rail || last || order;
   }
 
   /** The chalkboard: stars free to spend and the rules in force, in the table's order. */
@@ -1131,6 +1145,10 @@ export class GameRenderer {
   }
 
   private placeCamera(view: View): void {
+    if (view.cold) {
+      this.coldCamera(view.cold);
+      return;
+    }
     if (view.riding) {
       // seated on the Glazier: over the seat, a little behind where the player stands, and lower
       const c = Math.cos(view.rideYaw);
@@ -1180,6 +1198,25 @@ export class GameRenderer {
     }
     this.camAway = Math.hypot(at.x - _p[0], at.y - _p[1], at.z - _p[2]);
     if (view.trip === 2) this.zipCamera(view);
+    const r = this.right;
+    const u = this.up;
+    const w = this.fwd;
+    this.camMatrix.set(r.x, u.x, -w.x, at.x, r.y, u.y, -w.y, at.y, r.z, u.z, -w.z, at.z, 0, 0, 0, 1);
+    this.camera.matrix.copy(this.camMatrix);
+    this.camera.matrixWorld.copy(this.camMatrix);
+    this.camera.matrixWorldInverse.copy(this.camMatrix).invert();
+    (this.shared.uCamPos.value as Vector3).copy(at);
+  }
+
+  /** A new shift's cold open holds the camera: at the ticket, lifting to show the donut, and down to the player's eyes. */
+  private coldCamera(c: ColdView): void {
+    const q = this.coldPose;
+    coldCamera(c.t, coldTimeline(c.reduced), c.reduced, c.jolt, q);
+    this.right.set(q.right[0], q.right[1], q.right[2]);
+    this.up.set(q.up[0], q.up[1], q.up[2]);
+    this.fwd.set(q.fwd[0], q.fwd[1], q.fwd[2]);
+    const at = this.camAt.set(q.pos[0], q.pos[1], q.pos[2]);
+    this.camAway = 0;
     const r = this.right;
     const u = this.up;
     const w = this.fwd;
@@ -1273,16 +1310,19 @@ export class GameRenderer {
     this.glowPhase = stragglerPhase(this.time);
     this.glowSwell = swell;
     (this.shared.uStraggler.value as Vector3).set(STRAGGLER_PIECE * (1 - swell), STRAGGLER_HALO * (1 - swell), STRAGGLER_FAR * (1 - swell));
-    if (this.syncLive(sim, view.lastTicket)) this.atlas.redraw();
+    if (this.syncLive(sim, view.lastTicket, view.cold !== null)) this.atlas.redraw();
+    this.coldOpen.update(view.cold);
 
     // The aim: an outline on the sprinkles the next pluck will take, and a faint ring on the glaze.
+    // nothing is aimed at while the cold open holds the camera
     const aim = sim.aim;
+    const aimOk = aim.ok && !view.cold;
     this.pulse = Math.max(0, this.pulse - dt * 6);
     const idle = this.reducedMotion ? 0.5 : 0.5 + 0.5 * Math.sin(this.time * 5.2);
     const pulse = Math.max(this.pulse, idle * 0.4);
     let n = 0;
     let topping = -1;
-    if (aim.ok && aim.n > 0) {
+    if (aimOk && aim.n > 0) {
       for (let i = 0; i < aim.n && i < 8; i++) {
         const cell = aim.cells[i];
         const tp = pieceAsset(sim.world, cell, aim.slots[i]);
@@ -1298,7 +1338,7 @@ export class GameRenderer {
     const p = sim.s.p;
     const tool = p.tool;
     const ring = this.donut.uRing.value as Vector4;
-    if (aim.ok && tool !== TOOL_SCRAPER) {
+    if (aimOk && tool !== TOOL_SCRAPER) {
       const brush = tool === TOOL_BRUSH;
       const r = brush ? sim.d.brushRadius : sim.d.snapRadius + (sim.d.multiPluck > 1 ? 0.09 : 0);
       ring.set(cellX(aim.u), cellY(aim.v), r, brush ? 0.8 : n > 0 ? 0.35 : 0.6);
@@ -1439,6 +1479,8 @@ export class GameRenderer {
       loaded: p.load > 0 ? 1 : 0,
       pushing: tool === TOOL_SCRAPER && (p.prevButtons & BTN_USE) !== 0 && view.speed > 0.05 ? 1 : 0,
       resting: this.placing,
+      // the cold open puts the tweezers in the hand: away until then, then coming up into view
+      away: view.cold ? 1 - view.cold.hand : 0,
       pulling: pulling ? 1 : 0,
       fork: view.fork,
       forkHeat: view.forkHeat,
@@ -1464,7 +1506,8 @@ export class GameRenderer {
     // The tool in the hand, over the finished frame and tone-mapped in its own shaders (as on Low): the
     // tilt-shift never softens it, and its colours do not bleed into the softened margins. Not while riding
     // (the hand tools are put away; the fork is held out from the seat in first person) or travelling.
-    if (view.trip === 0 && (tool !== TOOL_RIDE || (view.fork > 0 && view.third === 0))) {
+    this.handDrawn = view.trip === 0 && (tool !== TOOL_RIDE || (view.fork > 0 && view.third === 0)) && (!view.cold || view.cold.hand > 0);
+    if (this.handDrawn) {
       gl.clearDepth();
       gl.render(this.hand.scene, this.hand.camera);
     }
@@ -1490,6 +1533,7 @@ export class GameRenderer {
     this.finds.dispose();
     this.moments.dispose();
     this.ending.dispose();
+    this.coldOpen.dispose();
     this.party.dispose();
     this.glazier.dispose();
     this.crew.dispose();

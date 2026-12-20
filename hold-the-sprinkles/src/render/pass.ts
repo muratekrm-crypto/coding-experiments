@@ -72,6 +72,29 @@ function plateCorners(x: number, zc: number, w: number, h: number): Quad {
   ];
 }
 
+/** A check on the ticket rail, in the rail's own frame: its face this far in front, its centre this high, its width and height, metres. */
+export const RAIL_CHECK = { x: 0.022, z: 1.37, w: 0.27, h: 0.39 } as const;
+
+/**
+ * Where check `i` of `places` hangs along the rail (across, metres) and how far it is turned about the
+ * vertical (radians). The ends stay clear of the rail's two uprights (0.82 m out, 0.028 m thick): at
+ * 0.7 m the outer checks ran 4 cm into them, which hid the first word of every line on the order.
+ */
+export function railPlace(i: number, places: number): { y: number; tilt: number } {
+  return { y: -RAIL_SPAN + (2 * RAIL_SPAN * i) / (places - 1), tilt: (((i * 3) % 5) - 2) * 0.025 };
+}
+
+/** How far the outermost checks hang from the middle of the rail, metres. */
+const RAIL_SPAN = 0.64;
+
+/** The order that started it all: TABLE 7 · 1 DONUT, GLAZED · HOLD THE SPRINKLES, stamped SPRINKLES NOT HELD (or not yet). */
+export function orderCheck(stamped: boolean): ReturnType<typeof guestCheck> {
+  return guestCheck(
+    () => [t('ticket.order.table'), t('ticket.order.item'), t('ticket.order.note')],
+    stamped ? () => t('ticket.order.stamp') : undefined,
+  );
+}
+
 /** Height of the point poured sprinkles aim for: just inside the chute's funnel (rim at 1.09 m). */
 export const CHUTE_MOUTH = 0.98;
 /** The same for inlets the player places (built in a later milestone). */
@@ -92,10 +115,12 @@ export interface PassLive {
   perks: BoardLive;
   /** After the bell: the last ticket hangs where the order that started it all did. */
   last: boolean;
+  /** A new shift's cold open is printing the order (render/coldopen.ts): its place on the rail is empty meanwhile. */
+  orderHidden: boolean;
 }
 
 export function newPassLive(): PassLive {
-  return { rail: Array.from({ length: RAIL_MAX }, () => null), perks: { free: 0, held: [] }, last: false };
+  return { rail: Array.from({ length: RAIL_MAX }, () => null), perks: { free: 0, held: [] }, last: false, orderHidden: false };
 }
 
 /**
@@ -209,20 +234,23 @@ const PROPS: Record<PassProp['id'], PropFn> = {
     );
     // Checks hang along the rail: the order that started it all at one end (after the bell, the
     // last ticket in its place), then a place for each ticket the rail can hold (empty places draw nothing).
+    // While a new shift's cold open prints the order (render/coldopen.ts) its place here is empty.
     const places = 1 + live.rail.length;
-    const order = guestCheck(
-      () => [t('ticket.order.table'), t('ticket.order.item'), t('ticket.order.note')],
-      () => t('ticket.order.stamp'),
-    );
+    const order = orderCheck(true);
     const last = quoteCheck(
       () => t('ticket.order.table'),
       () => t('ticket.last.line'),
     );
     for (let i = 0; i < places; i++) {
-      const y = -0.7 + (1.4 * i) / (places - 1);
-      const r = i === 0 ? atlas.add(180, 260, (g, w, h) => (live.last ? last : order)(g, w, h)) : atlas.add(180, 260, railCheck(() => live.rail[i - 1]));
-      const tilt = (((i * 3) % 5) - 2) * 0.025;
-      sg.color('#FFFFFF', 0.12).push().translate(0, y, 0).rotate(2, tilt).texQuad(...plateCorners(0.022, 1.37, 0.27, 0.39), r).pop();
+      const { y, tilt } = railPlace(i, places);
+      const r =
+        i === 0
+          ? atlas.add(180, 260, (g, w, h) => {
+              if (live.last) last(g, w, h);
+              else if (!live.orderHidden) order(g, w, h);
+            })
+          : atlas.add(180, 260, railCheck(() => live.rail[i - 1]));
+      sg.color('#FFFFFF', 0.12).push().translate(0, y, 0).rotate(2, tilt).texQuad(...plateCorners(RAIL_CHECK.x, RAIL_CHECK.z, RAIL_CHECK.w, RAIL_CHECK.h), r).pop();
       b.color(CHERRY, 0.6).box(0.02, y, 1.585, 0.02, 0.06, 0.03);
     }
   },

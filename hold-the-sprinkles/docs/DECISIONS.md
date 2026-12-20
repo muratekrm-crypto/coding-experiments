@@ -5146,3 +5146,65 @@ Numbered, newest last. One or two sentences of reasoning each.
     piece's outline and the name tag, except in the 0.5 s after a pluck and in third person); the crew bot's
     `botDone` sound has no sight of its own (it asks nothing of the player). Sound captions would be a job
     of their own.
+- **D302. The cold open: 11 s (9.4 s with reduced motion), wordless, made of the game's own things and
+  sounds (M6, job M6-8; ONB-001).**
+  - The brief: "A new shift opens with a wordless cold open of at most 20 seconds, which can be skipped: the
+    ticket prints, the red stamp lands, the camera lifts to show the donut while the counter rolls up to
+    31,415,926, and a pair of tweezers is put in the player's hand. Control begins at the Pass." The timing
+    is a table (`src/content/coldopen.ts`). The picture fades in from the dark chocolate colour; the order
+    ticket prints on its own place on the rail (0.5 to 2.3 s); the stamp lands (2.7 to 3.0 s, with a jolt
+    scaled by the Shake setting and a 0.12 s flash); the camera lifts to about 58 m over the Pass (3.9 to
+    8.4 s) while the counter, shown only from the lift on, rolls from 0 to exactly 31,415,926 (4.4 to 7.9
+    s); the camera comes down to exactly the spawn view (8.6 to 10.6 s); the tweezers rise into the hand
+    (10.0 to 10.8 s); control begins at 11.0 s.
+  - Nothing else is on screen but a skip mark in the bottom-right corner: the Use key's cap and a
+    fast-forward mark, with a label for screen readers ("Skip" / "Atla"). The sounds are the bank's own: the
+    printer, the stamp and its thump, a whoosh, the tally's ticks, the pickup.
+  - With reduced motion the camera never flies: each move is a cut in the middle of a plain fade, the stamp
+    is simply there, and the tweezers are in the hand at once. With reduce flashing there is no flash.
+  - *Rejected:* a 15 to 20 s version (too long to sit through at every New Shift); the counter shown from
+    the start (it covered the ticket).
+- **D303. Skipping takes the press and nothing else (M6, job M6-8; ONB-001).**
+  - Any key but the modifier and F-keys, any mouse button, and a gamepad's accept or back skip the cold open
+    at once; Fullscreen still toggles. Input stays in the menu context while it plays, so whatever is held
+    when control begins counts as stale: the press that skipped never plucks or opens anything (tested with
+    Tab at the Supply Locker and with a held click).
+  - The pause key, or Escape releasing the pointer lock, skips to the click-to-resume prompt with the world
+    running, so two Escapes still leave no menu open. Control always begins at the spawn view, whatever the
+    mouse did meanwhile.
+  - *Rejected:* one dedicated skip key (one more thing to learn); letting the skipping press through (it
+    would pluck, or open the catalog).
+- **D304. Every new shift plays the cold open; Continue and loaded saves never do (M6, job M6-8; ONB-001).**
+  - New Shift and a Second Helping both play it: a Second Helping is a new shift on a new donut, and the
+    skip makes the cold open cost nothing. Continue and every loaded save, backups and imports included,
+    never play it. Nothing about having seen it is stored.
+  - *Rejected:* the first shift only (a Second Helping is its own fresh start); a "seen" flag in the save (a
+    change to the save for no gain).
+- **D305. The world waits for control (M6, job M6-8; ONB-001).**
+  - No tick runs while the cold open plays: `running` stays false, the play-frame work (the receipt and the
+    like) is off, and leaving the page meanwhile is not counted as time away. The first tick is stepped on
+    the first frame of control, so the crew earn nothing during it, and a watched and a skipped cold open
+    leave the same game.
+  - *Rejected:* letting the world tick underneath (control would not begin at the Pass at tick 0, and the
+    crew would earn during it).
+- **D306. Test pages start at work unless they ask for the cold open (M6, job M6-8; ONB-001).**
+  - Pages with `?test` start at work as before unless they add `&coldopen`; this leaves the 25 or so staging
+    specs (saves, handbook, locker, money, screens and others) unchanged. With `?fresh&coldopen` the
+    clock-in card's click plays the cold open, and the world is held from the card on. The real-input specs
+    meet it as a player does: opening.lock (through `hands.clockIn`), toy.lock and the monkey's new-shift
+    tests add `&coldopen` and skip it with a real click, and the monkey meets it again through New Shift on
+    the title. Production, demo and dev builds always play it (the `?test` switch exists only in test
+    builds).
+  - *Rejected:* the cold open on every `?fresh` page (dozens of specs would need a skip step that tests
+    nothing).
+- **D307. The spawn already meets ONB-002; the rail's tickets moved in to clear the uprights (M6, job M6-8;
+  ONB-002).**
+  - Measured from the spawn (`tests/rules/coldopen.test.ts`): the nearest sprinkle is 0.710 m away, less
+    than one 0.8 m step; at 1280 x 800 and the default field of view the chute is 32.5 degrees to one side
+    (46 of the 48 points of its outline in view) and the Supply Locker 24.9 degrees to the other (48 of 48).
+    The spawn is unchanged; its pitch (-0.32) moved from a literal in `main.ts` into `SPAWN` in
+    `src/content/pass.ts`.
+  - The rail's tickets now span 0.64 m to each side of its middle instead of 0.7 m: the outer ones ran 4 cm
+    into the rail's uprights, which hid "1 " and "HO" on the order ticket in normal play too. Every picture
+    of the rail shifts slightly.
+  - *Rejected:* moving the uprights (a change to the Pass's footprint).

@@ -252,6 +252,13 @@ export const ROSETTE = svg(
 // State marks on the price tag: shape carries the meaning as well as colour.
 
 /** Affordable: a full coin. */
+/** Skip ahead: two triangles pointing on, and a bar (the cold open's skip mark, next to the key that does it). */
+export const SKIP = svg(
+  '0 0 24 24',
+  '<path d="M3 5 L11 12 L3 19 Z M11 5 L19 12 L11 19 Z" fill="currentColor" stroke="#3B2218" stroke-width="1.6" stroke-linejoin="round"/><path d="M20.5 5 V19" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+  'icon-skip',
+);
+
 /** A five-pointed star: the stars a ticket, a find or a milestone pays (butter yellow, chocolate outline). */
 export const STAR = svg(
   '0 0 24 24',

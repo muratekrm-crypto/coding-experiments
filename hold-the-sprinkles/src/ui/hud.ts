@@ -18,7 +18,7 @@ import { COMPASS_HALF, compassAngle, compassX } from './compassdata.ts';
 import { RollingCounter } from './counter.ts';
 import { el, fillRich, keyMark } from './dom.ts';
 import { HintLine, type HintKind } from './hintqueue.ts';
-import { FORK, POUCH, STAR, TOOL_ICONS, TWEEZERS, arrow } from './icons.ts';
+import { FORK, POUCH, SKIP, STAR, TOOL_ICONS, TWEEZERS, arrow, keycap } from './icons.ts';
 import { FindCard } from './findcard.ts';
 import { PlaqueCard } from './plaquecard.ts';
 import { PARTY, partyMc } from '../content/party.ts';
@@ -84,6 +84,12 @@ export interface HudFrame {
   music: string;
   /** After the bell: the last ticket has printed and hangs on the rail (app/ending.ts). */
   lastTicket: boolean;
+  /**
+   * A new shift's cold open, playing (app/coldopen.ts): the number the counter rolls up through and
+   * whether it is up yet, how much of the view is faded to dark (0..1), and the glyph of the key that
+   * skips it. Null otherwise.
+   */
+  cold?: { count: number; counter: boolean; fade: number; skip: string } | null;
 }
 
 /** Labels on the compass strip keep at least this far apart (CSS pixels); one that cannot shows its mark alone. */
@@ -284,6 +290,13 @@ export class Hud {
   private bellCalled = false;
   private first = true;
   private readonly counterValue: HTMLSpanElement;
+  /** A new shift's cold open: the dark it fades in from (and, with reduced motion, cuts through), and the skip mark. */
+  private readonly coldFade: HTMLElement;
+  private readonly coldSkip: HTMLElement;
+  private readonly coldSkipKey: HTMLElement;
+  private readonly coldSkipLabel: HTMLElement;
+  private coldOn = false;
+  private coldGlyph = '';
 
   constructor(parent: HTMLElement) {
     this.root = el('div', 'hud', parent);
@@ -358,6 +371,15 @@ export class Hud {
     this.compass.setAttribute('aria-hidden', 'true');
     el('div', 'compass-tick', this.compass);
 
+    // A new shift's cold open: wordless, so only the counter shows, over a dark it fades in from; a key cap
+    // and a fast-forward mark in the corner say how to skip it (any key, click or button does).
+    this.coldFade = el('div', 'cold-fade', this.root);
+    this.coldFade.setAttribute('aria-hidden', 'true');
+    this.coldSkip = el('div', 'cold-skip', this.root);
+    this.coldSkipKey = el('span', 'cold-skip-key', this.coldSkip);
+    el('span', 'cold-skip-icon', this.coldSkip).innerHTML = SKIP;
+    this.coldSkipLabel = el('span', 'sr-only', this.coldSkip);
+
     // Tube rides: a short ride down the tube, or a plain fade.
     this.travel = el('div', 'hud-travel hidden', this.root);
     const tunnel = el('div', 'travel-tunnel', this.travel);
@@ -390,6 +412,7 @@ export class Hud {
     this.counter.setSeparator(getLocale() === 'tr' ? '.' : ',');
     this.moneyLabel.textContent = t('hud.money');
     this.pouchLabel.textContent = t('hud.pouch');
+    this.coldSkipLabel.textContent = t('hud.skip');
     for (const [a, b] of this.pauseBtns) b.textContent = t(PAUSE_KEYS[a]);
     this.setOverlay(this.overlayMode);
     this.shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '', label: '', fund: '', name: '' };
@@ -482,6 +505,36 @@ export class Hud {
     this.bellCalled = false;
     this.forkHintDue = false;
     this.fanHintDue = false;
+  }
+
+  /**
+   * A new shift's cold open: only the counter shows, rolling up to the full count, over the dark it fades
+   * in from. When it ends (or is skipped) the counter stands on the true count at once and the rest of
+   * the heads-up display is back.
+   */
+  private drawCold(f: HudFrame): void {
+    const c = f.cold ?? null;
+    if (!c && !this.coldOn) return;
+    if (c) {
+      if (!this.coldOn) {
+        this.coldOn = true;
+        this.root.classList.add('cold-open');
+        this.counter.set(0, true);
+      }
+      this.root.classList.toggle('cold-quiet', !c.counter);
+      this.counter.set(c.count, f.reducedMotion);
+      this.coldFade.style.opacity = c.fade > 0 ? c.fade.toFixed(3) : '0';
+      if (c.skip !== this.coldGlyph) {
+        this.coldGlyph = c.skip;
+        this.coldSkipKey.innerHTML = keycap(c.skip);
+      }
+      return;
+    }
+    this.coldOn = false;
+    this.root.classList.remove('cold-open', 'cold-quiet');
+    this.coldFade.style.opacity = '0';
+    this.counter.set(f.sim.s.remaining, true);
+    this.shown.remaining = -1;
   }
 
   /** The hint line drawn as it stands: its words while it holds any (they stay while it fades). */
@@ -749,8 +802,9 @@ export class Hud {
     const d = f.sim.d;
     const sh = this.shown;
     this.root.classList.toggle('reduced-motion', f.reducedMotion);
+    this.drawCold(f);
 
-    if (s.remaining !== sh.remaining) {
+    if (!this.coldOn && s.remaining !== sh.remaining) {
       this.counter.set(s.remaining, this.first || f.reducedMotion);
       sh.remaining = s.remaining;
       const done = (TOTAL_SPRINKLES - s.remaining) / TOTAL_SPRINKLES;

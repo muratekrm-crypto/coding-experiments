@@ -25,6 +25,7 @@ export const TR: Record<StrKey, string> = {
   'hud.pouchCount': '{n} / {cap}',
   'hud.pouchFull': 'Kese doldu. Boruya boşalt.',
   'hud.pouring': 'Boşaltılıyor',
+  'hud.skip': 'Atla',
   'hud.clickToStart': 'Mesaiye başlamak için tıkla',
   'hud.clickToResume': 'İşe dönmek için tıkla',
   'hud.dragToLook': 'Etrafa bakmak için fare tuşunu basılı tutup sürükle',

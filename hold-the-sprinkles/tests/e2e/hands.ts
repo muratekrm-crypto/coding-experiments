@@ -411,7 +411,11 @@ export class Hands {
   // --------------------------------------------------------------------------
   // starting
 
-  /** Clock in by a real click on the card, then freeze the display clock: frames come from the test. */
+  /**
+   * Clock in by a real click on the card, then freeze the display clock: frames come from the test. On a
+   * page that asks for the new shift's cold open (`&coldopen`), the click plays it, and the player skips it
+   * with a real click as soon as the pointer is held: the world has waited, and the shift starts at tick 0.
+   */
   async clockIn(): Promise<void> {
     const button = this.page.getByRole('button', { name: /clock in/i });
     const box = await button.boundingBox();
@@ -419,6 +423,16 @@ export class Hands {
     await this.clickAt(box.x + box.width / 2, box.y + box.height / 2);
     await this.page.waitForFunction(() => document.pointerLockElement !== null, null, { timeout: 10_000 });
     await this.page.evaluate(() => window.__hts!.freeze(true));
+    const cold = await this.page.evaluate(() => {
+      const s = window.__hts!.state();
+      return { on: s.cold !== null, tick: s.tick as number };
+    });
+    if (cold.on) {
+      if (cold.tick !== 0) throw new Error(`the world ran during the cold open: tick ${cold.tick}`);
+      await this.clickAt(this.x, this.y);
+      const after = await this.page.evaluate(() => window.__hts!.state().cold);
+      if (after !== null) throw new Error('a click did not skip the cold open');
+    }
     await this.frames(1, 1);
     // the reference counts its tiles from the chute, where it pours
     this.setAnchor(wrapTau(-1.6 / R_MAJOR), -0.5 / R_TUBE);
