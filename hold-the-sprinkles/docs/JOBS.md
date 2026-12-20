@@ -176,7 +176,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   limits. Runs after M6-23, so that its read-through covers the comfort set's new settings text. Notes from
   M6-23: the comfort set's Turkish (the settings groups, the Controls page with its informal imperatives,
   "Teker" for the wheel) is a first draft; the map's own click hints (`src/ui/map.ts`, `keyMark('LMB')` and
-  `keyMark('RMB')`) skip the string table, so Turkish shows LMB there instead of Sol tık.
+  `keyMark('RMB')`) skip the string table, so Turkish shows LMB there instead of Sol tık. *Running from
+  2026-12-20* (job M6-12).
 - **M6-13** Colour-blind mode: a safe palette and a pattern per variant; colour orders and the reticle name
   the colour; nothing carried by colour or sound alone. Found by M6-32 (D282): zone 1's purple in the safe
   palette (`#CC79A7`) is 10.9 to 15.4 ΔE from the pink frosting as lit, under the 20 the other pieces keep;

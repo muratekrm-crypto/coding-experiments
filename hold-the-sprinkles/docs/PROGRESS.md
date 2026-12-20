@@ -547,6 +547,12 @@ wait for the answer.
   and comfort.lock.spec pass, 22 of 22 (10.1 min; the Steady Hands test with the capped glide included).
   Pictures in `docs/screenshots/m6/comfort/` (looked at: the Controls page, a conflict, the Turkish hands
   group, Steady Hands at the edge).
+- Started 2026-12-20 at about 20:25 UTC, straight after M6-23's merge (D320): M6-12 (tier 3, Turkish
+  complete and natural: every Turkish string read through against its English in the same deadpan voice, one
+  word for each term, the Sade Olsun pair checked on screen, the length limits held by a test in both
+  languages, no text joined from fragments, the mouse key names from the string table), from 1328bbb7. Usage
+  at the start, by the estimate anchored on the user's 38%: about 44.6%. The demo of M6-23 goes to the user
+  while it runs.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
