@@ -1,6 +1,7 @@
 // The small rules the interface and the renderer follow (they decide nothing in
 // the game, but a player reads them): which catalog rows show and how, the ants'
-// march, the scraper's lane guide, and the interface memory kept in a save.
+// march, the scraper's lane guide, the interface memory kept in a save, and the
+// hint line under the counter.
 
 import { describe, expect, it } from 'vitest';
 import { BRANCHES, CATALOG, CERT_ITEM, catalogIndex, groupsOf, levelCount, priceMc } from '../../src/content/catalog.ts';
@@ -10,7 +11,7 @@ import { antMarch } from '../../src/render/placed.ts';
 import { R_TUBE, ringAt } from '../../src/sim/geom.ts';
 import { buy, requirementsMet } from '../../src/sim/index.ts';
 import { NEAR_SHARE, branchOpen, rowState, visibleItems } from '../../src/ui/catalog.ts';
-import { enqueue } from '../../src/ui/hintqueue.ts';
+import { BACK_MIN, HintLine, enqueue, type HintKind } from '../../src/ui/hintqueue.ts';
 import { newSim, withPlanned } from './helpers.ts';
 
 const idx = (id: string): number => catalogIndex(id);
@@ -191,5 +192,178 @@ describe('the hints waiting under the counter', () => {
     expect(enqueue(q, { id: 'other', low: true })).toBe(true);
     expect(enqueue(q, { id: 'hint.colonyMoved', low: false })).toBe(true);
     expect(ids(q)).toEqual(['hint.firstStar', 'hint.firstFind', 'hint.fork', 'hint.colonyMoved', 'handbook', 'other']);
+  });
+});
+
+describe('the hint line: a hint covered by another comes back (M6-29)', () => {
+  const hint = (id: string, text: string, secs: number, low = false, kind: HintKind = 'lasting') => ({ id, secs, kind, low, make: () => text });
+  /**
+   * Run the line on in frames of a tenth of a second for `secs`: each stretch of what it says ('' while it
+   * is clear) and how many tenths it lasted.
+   */
+  const run = (line: HintLine, secs: number): [string, number][] => {
+    const out: [string, number][] = [];
+    for (let i = 0; i < Math.round(secs * 10); i++) {
+      line.frame(0.1);
+      const now = line.on ? line.text : '';
+      const last = out[out.length - 1];
+      if (last && last[0] === now) last[1]++;
+      else out.push([now, 1]);
+    }
+    return out;
+  };
+  const words = (st: [string, number][]): string[] => st.map(([w]) => w);
+  /** A stretch's length in tenths, to within a frame (the seconds count down in floating point). */
+  const lasted = (st: [string, number][], w: string, tenths: number): void => {
+    const found = st.find(([x]) => x === w);
+    expect(found, w).toBeDefined();
+    expect(Math.abs(found![1] - tenths), `${w}: ${found![1]} tenths, not ${tenths}`).toBeLessThanOrEqual(1);
+  };
+
+  it('puts the hint it covers back at the front of the queue with the time it had left, ahead of what waited', () => {
+    const line = new HintLine();
+    line.wait(hint('hint.fan', 'fan', 8));
+    line.wait(hint('handbook', 'page', 6, true));
+    line.frame(0.1);
+    expect([line.text, line.left]).toEqual(['fan', 8]);
+    run(line, 0.3);
+    line.show('pointer', 6, 'hud.pointerHint');
+    expect(line.text).toBe('pointer');
+    expect(line.queue.map((q) => q.id)).toEqual(['hint.fan', 'handbook']);
+    expect(line.queue[0].secs).toBeCloseTo(7.7, 9);
+    // a hint queued meanwhile goes behind the one put back, still ahead of the notice
+    line.wait(hint('hint.firstFind', 'find', 6));
+    expect(line.queue.map((q) => q.id)).toEqual(['hint.fan', 'hint.firstFind', 'handbook']);
+    const st = run(line, 40);
+    expect(words(st)).toEqual(['pointer', 'fan', 'find', 'page', '']);
+    lasted(st, 'pointer', 60);
+    lasted(st, 'fan', 77);
+    lasted(st, 'find', 60);
+    lasted(st, 'page', 60);
+  });
+
+  it('after a purchase, the pointer hints at the first click, and a refused press: the purchase hint comes back', () => {
+    // the Fan Remote bought: its hint, then the handbook page's notice behind it
+    const line = new HintLine();
+    line.wait(hint('hint.fan', 'G calls a gust', 8));
+    line.wait(hint('handbook', 'New page: The Fan Remote', 6, true));
+    run(line, 0.3);
+    // the click on the clock-in card: the pointer's hint; the browser refuses the pointer, so dragging looks
+    // instead and the pointer's hint no longer holds (main.ts drops it)
+    line.show('Move the mouse to look', 6, 'hud.pointerHint');
+    line.drop('hud.pointerHint');
+    line.show('Drag to look', 6, 'hud.dragToLook');
+    run(line, 2);
+    // G while the fan comes round: the refusal covers the drag hint, which comes back after it
+    line.show('Still coming round', 2, 'hud.fanCooling', 'passing');
+    const st = run(line, 30);
+    expect(words(st)).toEqual(['Still coming round', 'Drag to look', 'G calls a gust', 'New page: The Fan Remote', '']);
+    lasted(st, 'Still coming round', 20);
+    lasted(st, 'Drag to look', 40);
+    lasted(st, 'G calls a gust', 78);
+    lasted(st, 'New page: The Fan Remote', 60);
+  });
+
+  it('does not show the same words twice', () => {
+    const line = new HintLine();
+    line.show('drag', 6, 'hud.dragToLook');
+    run(line, 2);
+    // the same again: it stays on the line, for its new time, and nothing is put back
+    line.show('drag', 6, 'hud.dragToLook');
+    expect([line.text, line.left, line.queue.length]).toEqual(['drag', 6, 0]);
+    // covered, then shown again while it waits to come back: the copy waiting goes
+    line.show('news', 5, 'hud.reported');
+    expect(line.queue.map((q) => q.said)).toEqual(['drag']);
+    line.show('drag', 6, 'hud.dragToLook');
+    expect(line.queue.map((q) => q.said)).toEqual(['news']);
+    expect(words(run(line, 20))).toEqual(['drag', 'news', '']);
+  });
+
+  it('does not put back a passing hint (the answer to a press), nor one with under a second left', () => {
+    const line = new HintLine();
+    line.show('Still coming round', 2, 'hud.fanCooling', 'passing');
+    line.show('Lane lock on', 3, 'hud.laneLock.on', 'passing');
+    line.show('Lane lock off', 3, 'hud.laneLock.off', 'passing');
+    expect(line.queue).toEqual([]);
+    expect(words(run(line, 5))).toEqual(['Lane lock off', '']);
+    // a lasting one near its end has been read
+    line.show('read', 4, 'hud.ticketGone');
+    run(line, 4 - BACK_MIN + 0.2);
+    line.show('next', 3, 'hud.lunchRush');
+    expect(line.queue).toEqual([]);
+    // with a second or more left it comes back, the same kind as it was
+    line.show('read', 4, 'hud.ticketGone');
+    run(line, 4 - BACK_MIN - 0.5);
+    line.show('next', 3, 'hud.lunchRush');
+    expect(line.queue.map((q) => [q.said, q.kind])).toEqual([['read', 'lasting']]);
+    expect(line.queue[0].secs).toBeCloseTo(BACK_MIN + 0.5, 9);
+  });
+
+  it('brings a notice back with the words it showed, behind the hints waiting, and a new notice under its id behind it', () => {
+    const line = new HintLine();
+    let issued = ['Popping candy'];
+    let made = 0;
+    // the handbook's notice names the pages issued and not yet named when it shows (main.ts)
+    const notice = () => ({
+      id: 'handbook',
+      secs: 6,
+      kind: 'lasting' as const,
+      low: true,
+      make: () => {
+        made++;
+        const pages = issued;
+        issued = [];
+        return pages.length > 0 ? `New page: ${pages.join(', ')}` : null;
+      },
+    });
+    expect(line.wait(notice())).toBe(true);
+    // one waiting with its words still to make covers what is issued meanwhile
+    expect(line.wait(notice())).toBe(false);
+    run(line, 1);
+    expect(line.text).toBe('New page: Popping candy');
+    // a find picked up: its hint waits; the first star's shows at once over the notice, which goes back to
+    // the front of the notices, behind the hint waiting (a notice can wait)
+    line.wait(hint('hint.firstFind', 'find', 6));
+    line.show('A Gold Star', 7, 'hint.firstStar');
+    expect(line.queue.map((q) => q.said ?? q.id)).toEqual(['hint.firstFind', 'New page: Popping candy']);
+    issued = ['The Fan Remote'];
+    expect(line.wait(notice())).toBe(true);
+    // a hint queued now still goes ahead of both notices
+    line.wait(hint('hint.colonyMoved', 'colony', 6));
+    const st = run(line, 40);
+    expect(words(st)).toEqual(['A Gold Star', 'find', 'colony', 'New page: Popping candy', 'New page: The Fan Remote', '']);
+    lasted(st, 'New page: Popping candy', 51);
+    expect(made).toBe(2);
+  });
+
+  it('drops what no longer holds, on the line or waiting to come back; at the ending what was covered; a new shift clears it all', () => {
+    const line = new HintLine();
+    line.show('Ring the bell', 8, 'hud.ringBell');
+    line.show('News', 5, 'hud.reported');
+    expect(line.queue.map((q) => q.id)).toEqual(['hud.ringBell']);
+    // the bell rung: its call goes from the queue
+    line.drop('hud.ringBell');
+    expect(line.queue).toEqual([]);
+    expect(line.text).toBe('News');
+    // and from the line
+    line.wait(hint('hint.firstFind', 'find', 6));
+    line.show('Ring the bell', 8, 'hud.ringBell');
+    line.drop('hud.ringBell');
+    expect(line.on).toBe(false);
+    expect(line.queue.map((q) => q.said ?? q.id)).toEqual(['News', 'hint.firstFind']);
+    expect(words(run(line, 20))).toEqual(['News', 'find', '']);
+    // the bell rung (the ending): what was covered before does not come back; what waits its turn still shows
+    line.show('Zone finished', 5, 'zoneDone');
+    line.wait(hint('handbook', 'page', 6, true));
+    line.show('Ring the bell', 8, 'hud.ringBell');
+    expect(line.queue.map((q) => q.said ?? q.id)).toEqual(['Zone finished', 'handbook']);
+    line.dropCovered();
+    line.drop('hud.ringBell');
+    expect(words(run(line, 10))).toEqual(['page', '']);
+    // a new shift: nothing on the line, nothing waiting
+    line.show('Ring the bell', 8, 'hud.ringBell');
+    line.wait(hint('hint.firstFind', 'find', 6));
+    line.clear();
+    expect([line.on, line.queue.length]).toEqual([false, 0]);
   });
 });

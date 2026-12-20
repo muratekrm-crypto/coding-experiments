@@ -1,19 +1,130 @@
-// The order hints wait in under the counter (ui/hud.ts): hints in the order
-// they came, every one of them ahead of a notice that can wait (a new page in
-// the Employee Handbook), and nothing queued twice under one id.
+// The hint line under the counter (ui/hud.ts) and the hints waiting for it:
+// hints in the order they came, every one of them ahead of a notice that can
+// wait (a new page in the Employee Handbook), and nothing queued twice under one
+// id. A hint shown at once over another still on the line does not lose that
+// one: the hint it covered goes back to the front of the queue with the time it
+// had left (a notice that can wait, to the front of the notices), and shows again
+// when the line is free (M6-29). No DOM here: the HUD writes what the line holds.
+
+/** How a hint takes being covered by another before its time is up. */
+export type HintKind =
+  /** Something to read (how a new tool works, news, a warning): covered, it comes back after. */
+  | 'lasting'
+  /** The answer to what the player just did (a refusal, a toggle, a confirmation): covered, its moment has gone. */
+  | 'passing';
 
 export interface Waiting {
-  /** Queued under this id, it is not queued again while it waits. */
+  /** Queued under this id, it is not queued again while it waits (one put back does not count: its words are made). */
   id: string;
   /** A notice that can wait: hints queued after it still go first. */
   low: boolean;
+  /** The words it showed, for a hint put back after it was covered. */
+  said?: string;
 }
 
-/** Put `q` in its place in `queue`: false when one is already waiting under its id. */
+/** A hint waiting its turn. */
+export interface Queued extends Waiting {
+  /** Seconds on the line once it shows. */
+  secs: number;
+  kind: HintKind;
+  /** Its words, made when it shows (null: nothing left to say by then; it is passed over). */
+  make: () => string | null;
+}
+
+/**
+ * A covered hint with less than this left (seconds) has been read: it is not put back, so the line does not
+ * flicker with the tail of it.
+ */
+export const BACK_MIN = 1;
+
+/**
+ * Put `q` in its place in `queue`: false when one is already waiting under its id with its words still to be
+ * made (that one will say whatever this one would). A hint goes behind the hints and ahead of the notices
+ * that can wait; a notice goes last.
+ */
 export function enqueue<T extends Waiting>(queue: T[], q: T): boolean {
-  if (queue.some((w) => w.id === q.id)) return false;
+  if (queue.some((w) => w.id === q.id && w.said === undefined)) return false;
   const at = q.low ? -1 : queue.findIndex((w) => w.low);
   if (at < 0) queue.push(q);
   else queue.splice(at, 0, q);
   return true;
+}
+
+/** The hint line: what it says, for how much longer, and what waits for it. */
+export class HintLine {
+  /** The words on the line (kept once it has cleared, while they fade). */
+  text = '';
+  /** Seconds left for the words on the line; 0 when it is clear. */
+  left = 0;
+  /** Waiting for the line, in the order they will show. */
+  readonly queue: Queued[] = [];
+  private id = '';
+  private kind: HintKind = 'lasting';
+  private low = false;
+
+  /** Whether words are on the line. */
+  get on(): boolean {
+    return this.left > 0;
+  }
+
+  /**
+   * Show `text` now, for `secs` seconds. A lasting hint it covers, with other words and a second or more
+   * left, goes back to the front of the queue with the time it had left; a notice that can wait goes back
+   * to the front of the notices, so the hints waiting still go first. The same words shown again stay on
+   * the line, for the new time, and are not put back; a copy put back earlier does not show again.
+   */
+  show(text: string, secs: number, id: string = text, kind: HintKind = 'lasting'): void {
+    if (this.on && this.text !== text && this.kind === 'lasting' && this.left >= BACK_MIN) {
+      const said = this.text;
+      const back: Queued = { id: this.id, low: this.low, said, secs: this.left, kind: this.kind, make: () => said };
+      const at = this.low ? this.queue.findIndex((w) => w.low) : 0;
+      this.queue.splice(at < 0 ? this.queue.length : at, 0, back);
+    }
+    this.put(text, secs, id, kind, false);
+  }
+
+  /** Wait for the line (see enqueue): false when one is already waiting under its id. */
+  wait(q: Queued): boolean {
+    return enqueue(this.queue, q);
+  }
+
+  /** Take what was shown or queued under `id` off the line and out of the queue: what it says no longer holds. */
+  drop(id: string): void {
+    if (this.on && this.id === id) this.left = 0;
+    for (let i = this.queue.length - 1; i >= 0; i--) if (this.queue[i].id === id) this.queue.splice(i, 1);
+  }
+
+  /** Forget every hint waiting to come back: what was covered before now does not return (the ending). */
+  dropCovered(): void {
+    for (let i = this.queue.length - 1; i >= 0; i--) if (this.queue[i].said !== undefined) this.queue.splice(i, 1);
+  }
+
+  /**
+   * Run on `dt` seconds: the words on the line count down, and once the line is clear the next that waits
+   * shows (one with nothing left to say by then is passed over).
+   */
+  frame(dt: number): void {
+    if (this.left > 0) this.left = Math.max(0, this.left - dt);
+    while (this.left <= 0 && this.queue.length > 0) {
+      const next = this.queue.shift()!;
+      const text = next.said ?? next.make();
+      if (text !== null) this.put(text, next.secs, next.id, next.kind, next.low);
+    }
+  }
+
+  /** Nothing on the line and nothing waiting (a new shift). */
+  clear(): void {
+    this.queue.length = 0;
+    this.left = 0;
+  }
+
+  private put(text: string, secs: number, id: string, kind: HintKind, low: boolean): void {
+    // on the line now: a copy of the same words waiting to come back is not shown again
+    for (let i = this.queue.length - 1; i >= 0; i--) if (this.queue[i].said === text) this.queue.splice(i, 1);
+    this.text = text;
+    this.left = secs;
+    this.id = id;
+    this.kind = kind;
+    this.low = low;
+  }
 }

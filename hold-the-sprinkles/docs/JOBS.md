@@ -67,7 +67,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   2026-12-19, merged* (D257 to D261): the pictures and their staging as a job; then, in the main session,
   verify (13 of 13 steps) and the records.
 - **M6-2** Small heads-up fixes: the fork shown on the tool card while held; the compass toward the true 3D
-  bearing. *Running from 2026-12-20* (job M6-b).
+  bearing. *Ran 2026-12-20, merged* (job M6-b; D269, D270).
 - **M6-3** Fonts: three bundled open-licence faces, a script that checks the Turkish letters and tabular
   numerals, no system fallback. *Ran 2026-12-20, merged* (job M6-c; D266 to D268).
 - **M6-4** Tilt-shift at the top and bottom of the frame, off on the Low preset.
@@ -79,7 +79,12 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M6-29** A covered hint comes back (D260): `Hud.showHint` (`src/ui/hud.ts`) writes over a hint still on
   screen, so the hint is lost; when the browser refuses the pointer right after a purchase, the purchase's
   hint (which names the new tool's key) gives way to the pointer's. Put a covered hint back in the queue
-  with the time it had left, and test it. *Running from 2026-12-20* (job M6-b).
+  with the time it had left, and test it. *Ran 2026-12-20, merged* (job M6-b; D271).
+- **M6-31** The fork's needle toward the true 3D bearing (found by M6-b, D270): `point` in `src/sim/fork.ts`
+  takes the bearing on the frosting unrolled, up to 4.5° off at 25 m and 9° at 50 m. Take it from
+  `aimAngles` (`src/sim/geom.ts`) as the compass does, keep it positive to the right, and check it against a
+  camera as `tests/rules/compassdata.test.ts` does; `sim.fork` is the per-tick signal the gauge and the hand
+  read (no bot reads the bearing), so the saves and the balance are untouched.
 - **M6-25** The M6 exit: screenshot matrix clean, settings tests, sound checks, real-input and gamepad
   tests green; commit; then the demo.
 - **M7-1** No WebGL, or a lost context: plain words and recovery instead of a blank page.
@@ -243,6 +248,6 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 1. M5 exit: M5-1, M5-2, M5-3, M5-4, M5-5, M5-6, M5-7, M5-8, M5-9, M5-10, M5-11, M5-12.
 2. The late game (D190): LG-1, LG-2, LG-3, LG-4, LG-5, LG-6, LG-7, LG-8, LG-9 (M5-14 ran on
    2026-12-16); M5-15; then M5-13 (verify, commit, demo).
-3. M6: M6-1 to M6-24 and M6-26 to M6-30, then M6-25 (demo).
+3. M6: M6-1 to M6-24 and M6-26 to M6-31, then M6-25 (demo).
 4. M7: M7-1 to M7-13, LG-10 (with the late bands of D190), then M7-14 (the final review) and the demo.
 5. Stretch goals S-1 to S-4, only after every check passes.

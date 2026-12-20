@@ -369,7 +369,7 @@ async function boot(): Promise<void> {
       const p = game.sim.s.p;
       if (w && !screens.current && p.travelT === 0 && surfDist(p.u, p.v, w.u, w.v) <= WAYPOINT_REACHED) {
         game.waypoint = null;
-        hud.showHint('hud.waypointReached', 3);
+        hud.showHint('hud.waypointReached', 3, 'passing');
       }
     }
   };
@@ -440,7 +440,9 @@ async function boot(): Promise<void> {
       } else if (!input.lockPending) hud.setOverlay('prompt');
       if (!slots.available) hud.showHint('hud.storageOff', 8);
       else if (fromBackup) hud.showHint('hud.loadedBackup', 8);
-      else if (!started && !skipTitle) hud.showHint('hud.pointerHint', 6);
+      // the first shift of the visit: how to look and pluck, unless the pointer was refused already (the drag
+      // hint says how to look then, and the pointer's would not hold; refused later, it is dropped)
+      else if (!started && !skipTitle && !input.dragLook) hud.showHint('hud.pointerHint', 6);
       if (!skipTitle) started = true;
     },
     halt: () => {
@@ -509,7 +511,7 @@ async function boot(): Promise<void> {
     }
     if (!atCatalog(game.sim)) {
       // from another screen the key does nothing here, rather than leave a note behind it
-      if (!screens.current) hud.showHint('hud.catalogFar', 4);
+      if (!screens.current) hud.showHint('hud.catalogFar', 4, 'passing');
       return;
     }
     it.cancel();
@@ -587,7 +589,7 @@ async function boot(): Promise<void> {
     }
     return false;
   };
-  controls.onToolRefused = (tool) => hud.showText(t('hud.toolNotOwned', { tool: t(toolNameKey(tool)) }), 4);
+  controls.onToolRefused = (tool) => hud.showText(t('hud.toolNotOwned', { tool: t(toolNameKey(tool)) }), 4, 'passing', 'hud.toolNotOwned');
 
   // The clock-in card (test builds) and the break card: a click gets back to work.
   hud.overlay.addEventListener('click', () => {
@@ -621,8 +623,10 @@ async function boot(): Promise<void> {
       hud.setOverlay(onBreak ? 'resume' : 'prompt');
       syncRunning();
     } else {
-      // the browser refused the pointer: dragging looks around instead, and play goes on
+      // the browser refused the pointer: dragging looks around instead, and play goes on (the pointer's
+      // hint, to move the mouse to look, no longer holds: it does not come back after this one)
       backToWork();
+      hud.dropHint('hud.pointerHint');
       hud.showHint('hud.dragToLook', 6);
     }
   });
@@ -774,7 +778,7 @@ async function boot(): Promise<void> {
         break;
       case 'laneLock':
         // toggled only in play; in a menu the same key or button is the menu's own (the map's X)
-        if (input.context === 'play') hud.showHint(controls.laneLocked ? 'hud.laneLock.on' : 'hud.laneLock.off', 3);
+        if (input.context === 'play') hud.showHint(controls.laneLocked ? 'hud.laneLock.on' : 'hud.laneLock.off', 3, 'passing');
         break;
       case 'fullscreen':
         if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);

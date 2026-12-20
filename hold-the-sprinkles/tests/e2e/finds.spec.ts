@@ -5,7 +5,8 @@
 // for a moment (not with reduced motion), and the first find's hint waits for
 // the first star's. The find goes on the shelf at the Pass, where Interact
 // opens the Lost & Found screen zone by zone. Holding F takes the dowsing fork
-// out: its gauge shows how warm it is, the needle and the readout add which way
+// out: the tool card shows it in place of the tool it put away, with what its key
+// does, and its gauge shows how warm it is; the needle and the readout add which way
 // and how far, it ticks faster nearer, pins a find within six metres, and goes
 // away when F is let go. The hooks stage where finds lie and what is owned;
 // the keys are real.
@@ -17,8 +18,9 @@ import { passProp } from '../../src/content/pass.ts';
 import { t } from '../../src/i18n/index.ts';
 import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { findBonusText } from '../../src/ui/finddata.ts';
+import { FORK, TWEEZERS } from '../../src/ui/icons.ts';
 import { expect, test } from './fixtures.ts';
-import { ALL_CERTS, own } from './stage.ts';
+import { ALL_CERTS, hintsDone, own } from './stage.ts';
 
 interface State {
   tick: number;
@@ -88,6 +90,9 @@ test('a find: its glint within range, then picked up: the sting, the card, a slo
   // hint has to wait its turn behind the first star's (D145; the order is also tested in uilogic.test.ts)
   await begin(page, own([ALL_CERTS], { tutorial: false }));
   await tick(page, 0.3);
+  // the hints the staging and the click bring (the certificates', the pointer's) have their turn first: one
+  // covered by the first star's would come back ahead of the find's (M6-29)
+  await hintsDone(page);
 
   // an uncovered find glints only within the glint range, where the rules see it and mark it on the map
   const glints = (): Promise<number> => page.evaluate(() => window.__hts!.findsView().glints);
@@ -172,7 +177,7 @@ test('a find: its glint within range, then picked up: the sting, the card, a slo
   expect((await state(page)).screen).toBe(null);
 });
 
-test('the dowsing fork: held on F, its gauge warms, points and measures, it ticks faster nearer and pins a find, and goes away on release', async ({ page }) => {
+test('the dowsing fork: held on F, the tool card shows it, its gauge warms, points and measures, it ticks faster nearer and pins a find, and goes away on release', async ({ page }) => {
   await begin(page, own([ALL_CERTS, ['fork.unlock', 1]]));
   await tick(page, 0.3);
   // how to hold it, said once the hints the purchases brought have had their turn, with its key
@@ -202,11 +207,25 @@ test('the dowsing fork: held on F, its gauge warms, points and measures, it tick
       [u, v, d, R_MAJOR, R_TUBE] as const,
     );
   await at(14);
+  const card = page.locator('.hud-tool');
+  const pictured = (icon: string): Promise<boolean> =>
+    page.evaluate((svg) => {
+      const d = document.createElement('div');
+      d.innerHTML = svg;
+      return document.querySelector('.hud-tool .tool-pic')!.innerHTML === d.innerHTML;
+    }, icon);
+  await expect(card.locator('.tool-name')).toHaveText(t('tool.tweezers.name'));
+  expect(await pictured(TWEEZERS)).toBe(true);
   await page.keyboard.down('KeyF');
   await tick(page, 0.6);
   let st = await state(page);
   expect(st.fork.out).toBe(true);
   expect(st.fork.target).toBe(A);
+  // the tool card shows the fork in place of the tweezers it put away: its name, its picture, what its key does
+  await expect(card.locator('.tool-name')).toHaveText(t('tool.fork.name'));
+  expect(await pictured(FORK)).toBe(true);
+  await expect(card.locator('.tool-foot')).toHaveText(t('hud.foot.fork', { key: 'F' }));
+  await expect(card.locator('.tool-foot .keycap')).toHaveText('F');
   await expect(gauge).toHaveClass(/\bshow\b/);
   await expect(gauge.locator('.fork-word')).toHaveText(t('fork.warm'));
   await expect(gauge.locator('.fork-seg.lit')).toHaveCount(3);
@@ -225,11 +244,14 @@ test('the dowsing fork: held on F, its gauge warms, points and measures, it tick
   const near = ((await sounds(page)).dowse ?? 0) - near0;
   expect(near).toBeGreaterThan(far);
   await expect(gauge.locator('.fork-word')).toHaveText(t('fork.warmer'));
-  // let go: put away, the gauge goes
+  // let go: put away, the gauge goes, and the card shows the tweezers in hand again
   await page.keyboard.up('KeyF');
   await tick(page, 0.3);
   expect((await state(page)).fork.out).toBe(false);
   await expect(gauge).not.toHaveClass(/\bshow\b/);
+  await expect(card.locator('.tool-name')).toHaveText(t('tool.tweezers.name'));
+  expect(await pictured(TWEEZERS)).toBe(true);
+  await expect(card.locator('.tool-foot .keycap')).toHaveCount(0);
 
   // the needle and the readout (and a longer reach), bought at the Locker with the money for them, once
   // the share of the donut they wait for (opensAt) is clear: cleared first as the crew would, through the rules

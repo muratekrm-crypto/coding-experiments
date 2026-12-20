@@ -1567,9 +1567,9 @@ Numbered, newest last. One or two sentences of reasoning each.
       stage. It checks that every label shown is on the strip and clear of every other label and icon.
     - Why: when labels were kept clear of each other alone, a far mark's label could sit over a nearer
       mark's icon ("Table 8 15 m" over the Pass).
-  - *The compass bearings stay on the unrolled frosting.* They use the map's metres (the ring at the
-    middle row, as surfDist does), not the true 3D direction. Against the 3D direction, the gap at the
-    worst heading is:
+  - *The compass bearings stay on the unrolled frosting* (replaced by D270 in M6). They use the map's metres
+    (the ring at the middle row, as surfDist does), not the true 3D direction. Against the 3D direction, the
+    gap at the worst heading is:
     - 1.7° at 10 m;
     - 3.4° at 20 m;
     - about 7° at 40 m;
@@ -4402,10 +4402,10 @@ Numbered, newest last. One or two sentences of reasoning each.
     (9.1 without). The threshold stands. Measuring at a fixed point of the swell is job M6-28 (tier 2).
   - *Rejected.* Lowering the glow threshold: it weakens a check. A hook to bring the purchase hint back: the
     test build's click covers it, not the game.
-  - *A covered hint is lost.* `Hud.showHint` (`src/ui/hud.ts`) writes over the hint line, so a hint on
-    screen is dropped, not queued again, when another is shown over it. In play this can happen when the
-    browser refuses the pointer right after a purchase: the purchase's hint, which names the new tool's
-    key, gives way to the pointer's. Job M6-29 (tier 2) puts a covered hint back.
+  - *A covered hint is lost* (fixed by D271 in M6). `Hud.showHint` (`src/ui/hud.ts`) writes over the hint
+    line, so a hint on screen is dropped, not queued again, when another is shown over it. In play this can
+    happen when the browser refuses the pointer right after a purchase: the purchase's hint, which names the
+    new tool's key, gives way to the pointer's. Job M6-29 (tier 2) puts a covered hint back.
 - **D261. The M5 exit (the main session's call, 2026-12-19).**
   - *Called.* M5 is finished: its scope (MS-017) is built and pictured, every gated band is met for every
     policy on every seed under D237 (LG-9, D255), the whole-game test passes, the second independent
@@ -4536,3 +4536,70 @@ Numbered, newest last. One or two sentences of reasoning each.
     `title` attribute or SVG `<title>` on screen.
   - *Rejected.* A tooltip of our own: more interface for a figure the fill already shows, and a box that
     needs room in a scrolling list. Keeping it: text in a system face.
+- **D269. The tool card shows the dowsing fork while it is held (M6, job M6-b, M6-2a; UI-015).**
+  - *Why.* With the fork held out the hand tools are put away, but the tool card went on naming the hand
+    tool, with its icon and its footprint line (an open problem since M4).
+  - *How.* `src/ui/hud.ts` reads `sim.fork.out`, which the rules set each tick. While it is out, the card
+    shows the fork's name (`tool.fork.name`: "Dowsing Fork", "Arayıcı Çatal"), the gauge's own fork icon
+    (`FORK`) and what its key does (`hud.foot.fork`, the key drawn as a cap). On release the hand tool's
+    card comes back. The number-key slots keep the chosen tool marked, as it is what comes back to the hand.
+    On the Glazier's seat the card shows the fork too, as the hand draws it there.
+  - The cap in the card's small line is the line's own size (`.tool-foot .keycap`): at the usual 0.9 em it
+    measured 11.5 px, under the 12 px floor (the screens' text check caught it). The card keeps its height.
+  - *Checked.* finds.spec "the dowsing fork: held on F, the tool card shows it, …" (name, icon and key line
+    while F is held, the tweezers back after release); screens `fork` and `fork-tr` (new).
+  - *Rejected.* A seventh slot for the fork: it has no number key. Hiding the card while the fork is out:
+    the card is where the player looks for what is in hand.
+- **D270. The compass takes its bearings in 3D (M6, job M6-b, M6-2b; replaces D144's "The compass bearings
+  stay on the unrolled frosting").**
+  - *Why.* D144 took bearings on the frosting unrolled, as the map draws it. Against a camera placed as the
+    renderer places it, a mark at its worst heading sat 0.7° from where its target is drawn at 5 m, 1.8° at
+    20 m, 11.4° to 12.0° at 80 m and 61° across the hole.
+  - *How.* `compassAngle` (`src/ui/compassdata.ts`) takes the line from the eye to the target's point on the
+    glaze, lays it on the plane the player stands on, and measures it from the view's heading. It calls
+    `aimAngles` (`src/sim/geom.ts`), built on `surfacePoint` and `surfaceFrame`, which also place the camera
+    and serve the fan's aim and `h.lookAt`, so the surface maths is not written twice. The eye's height does
+    not change the result. The strip is still laid out by angle, ±75° (`COMPASS_HALF` and `compassX` moved
+    there from the HUD). A label's distance stays the walk on the frosting unrolled (`surfDist`), as the map
+    and the waypoint measure it.
+  - *Checked.* `tests/rules/compassdata.test.ts` (6 tests) projects each target into a three.js camera
+    placed as the renderer places it, at 72 headings near, at 20 m, at 80 m outside and inside the tube, and
+    across the hole: the compass agrees with the picture to within 1° (about 1e-13° in fact), and the old
+    bearing must miss by more than 1.5°, 10°, 10° and 45° in those cases, so the test tells the two apart
+    (with the old bearing put back, 4 of the 6 fail).
+  - *Screens.* The ticket-radar stage chose its view with the old bearings and stopped passing ("unnamed on
+    the compass"). It now aims with `h.lookAt`, which reckons as the compass does, half way between the find
+    and the Pass, and stands on the find's side away from the hole: from the other side, zone 1's nearest
+    tile lies about 4° from the Pass, too close for either name. Its checks are unchanged.
+  - *Left.* The fork's needle (`point` in `src/sim/fork.ts`) still takes the unrolled bearing, up to 4.5°
+    off at 25 m and 9° at 50 m: job M6-31.
+  - *Rejected.* Blending the two bearings: the 3D bearing is what the picture shows at every distance and
+    costs no more. A 3D distance on the labels: the walk is what the player covers, and the map gives the
+    same number.
+- **D271. A covered hint comes back (M6, job M6-b, M6-29; closes what D260 left).**
+  - *Why.* `Hud.showHint` wrote over the hint line, so a hint shown over another lost it. In play, the
+    purchase's hint, which names the new tool's key, was lost under the pointer's hints.
+  - *How.* The hint line is a `HintLine` (`src/ui/hintqueue.ts`, no DOM; the HUD draws what it holds). A
+    hint shown over another puts that one back at the front of the queue with the time it had left; a notice
+    that can wait goes back to the front of the notices, so the hints waiting still go first. Two covered in
+    a row come back most recent first. A notice put back keeps the words it showed (they carry the
+    handbook's news, so they are made once); a new notice under the same id queues behind it.
+  - *Not put back:* a `passing` hint, the answer to what the player just did: refusals (not certified, the
+    fan cooling or with no edge, too far or no aim, tweezers only, tool not owned, catalog far), lane lock
+    on and off, and confirmations (placed, on the Glazier, pinned, waypoint reached, a certificate bought).
+    Nor a hint with under a second left (`BACK_MIN`), so the line does not flicker, nor one replaced by the
+    same words: it stays for the new time, and a waiting copy is removed.
+  - *Dropped.* `dropHint(id)` takes a hint off the line and out of the queue. The bell rung drops its call
+    and every hint waiting to come back, so the last zone's bonus, covered by the call, does not return into
+    the staged ending; hints queued in their turn show as before. The pointer's hint is dropped when the
+    browser refuses the pointer, and is not shown at clock-in if the pointer was refused already: otherwise
+    the drag hint would come back after a hint that says the opposite.
+  - *Tests.* Six in `tests/rules/uilogic.test.ts`; taking out each rule fails some (the put-back 6, the
+    same-words rule 2, the notices behind hints 1, `dropCovered` 1). fan.spec now sees the purchase's hint
+    come back after the click's pointer hints, then the handbook's notice (where D260 had checked the notice
+    alone); finds.spec's first test waits for the staging's hints first, as one covered by the first star's
+    would come back ahead of the find's.
+  - *Rejected.* Queuing every hint: an answer to a key press would come late, behind older news. Putting
+    back every covered hint: lane lock would say "on" after "off", and certificates bought in a row would
+    replay backwards. A covered hint's full time again: it had been partly read. Clearing the queue at the
+    ending: hints queued in their turn showed there before, and still do.

@@ -88,8 +88,8 @@ test('the Fan Remote: bought, it says how; G calls a gust that clears its strip 
   const hint = page.locator('.hint');
   // Bought, it says how, at once: past the tutorial, the first Gold Star's hint is not ahead of it (M5-13), and
   // the handbook page's notice waits behind it (D145, D251). Read before the click on the clock-in card, whose
-  // pointer hints (the test build's start, then drag-to-look, as the browser here refuses the pointer) take
-  // the line after it; until M5-13 the purchase's hint waited behind the first star's and showed after them.
+  // pointer hints (the test build's start, then drag-to-look, as the browser here refuses the pointer) cover
+  // it; it comes back after them with the time it had left (M6-29), as checked below.
   expect(bought).toContain('ceiling fan');
   expect(bought).toContain('G');
 
@@ -144,9 +144,19 @@ test('the Fan Remote: bought, it says how; G calls a gust that clears its strip 
   const k3 = await fanKey(page);
   expect(k3!.ready).toBe(true);
   expect((await state(page)).fan.cd).toBe(0);
-  // by now the refusal's hint has gone and the page's notice has had its turn, after the purchase's
-  await expect(hint).toContainText('Employee Handbook');
-  await expect(hint).toContainText('The Fan Remote');
+  // By now the refusal's hint has gone, and so has the pointer's hint it covered (drag-to-look, as the browser
+  // here refuses the pointer), which came back after it: the purchase's hint, covered at the click, is back
+  // (D260, M6-29); once it has had its time, the handbook page's notice that waited behind it takes the line.
+  await expect(hint).toContainText('ceiling fan');
+  await expect(hint).toContainText('G');
+  const next = await page.evaluate(() => {
+    const h = window.__hts!;
+    const said = () => document.querySelector('.hint.show')?.textContent ?? '';
+    for (let i = 0; i < 90 && said().includes('ceiling fan'); i++) h.advance(0.1, 10);
+    return said();
+  });
+  expect(next).toContain('Employee Handbook');
+  expect(next).toContain('The Fan Remote');
 
   // the remote's own key puts it in hand, with its footer; use calls the next gust
   await page.keyboard.press(`Digit${TOOL_FAN + 1}`);

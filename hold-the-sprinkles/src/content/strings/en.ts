@@ -83,6 +83,8 @@ export const EN = {
   'hud.foot.ride': '{w} m deck · {s} m/s',
   'hud.rideOn': 'On the Glazier. Choose another tool to climb off.',
   'hud.foot.fan': '{l} m gust · {w} m wide · every {c} s',
+  // the tool card while the dowsing fork is held out (the tools are put away): what its key does
+  'hud.foot.fork': 'Hold {key} to feel for finds',
   'hud.fanCooling': 'The fan is still coming round.',
   'hud.fanEdge': 'A gust needs frosting to land on.',
   'hud.fanFar': 'Too far for a gust. Point within {m} m.',
@@ -730,6 +732,8 @@ export const EN = {
   'tool.vac.name': 'Crumb Vac',
   'tool.rideon.name': 'The Glazier',
   'tool.fan.name': 'Fan Remote',
+  // not one of the six tools (no number key), but the tool card names it while it is held out
+  'tool.fork.name': 'Dowsing Fork',
 
   'zone.classic.name': 'The Classic',
   'zone.chocolate.name': 'Chocolate Side',

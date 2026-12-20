@@ -5,8 +5,7 @@ import { CATALOG, findItem } from '../content/catalog.ts';
 import { TOOLS, TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_VAC } from '../content/tools.ts';
 import { catKey, fmtInt, fmtMoney, fmtPercent, fmtRate, getLocale, partyKey, t, toolNameKey, zoneNameKey, type Params, type StrKey } from '../i18n/index.ts';
 import { MC_PER_DOLLAR } from '../i18n/format.ts';
-import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES, ringAt } from '../sim/geom.ts';
-import { wrapPi } from '../sim/dmath.ts';
+import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES, surfDist } from '../sim/geom.ts';
 import { SPAWN } from '../content/pass.ts';
 import type { GustPlan } from '../sim/fan.ts';
 import type { PlaceKind } from '../sim/place.ts';
@@ -15,10 +14,11 @@ import { starsEarned, starsFree } from '../sim/stars.ts';
 import { MOMENT_FLY, MOMENT_MUG } from '../sim/moments.ts';
 import type { Target } from '../app/interact.ts';
 import { RATE_MIN_SECS, rateSnapshot, type RateRow, type RateSnapshot, type Who } from './clockdata.ts';
+import { COMPASS_HALF, compassAngle, compassX } from './compassdata.ts';
 import { RollingCounter } from './counter.ts';
 import { el, fillRich, keyMark } from './dom.ts';
-import { enqueue, type Waiting } from './hintqueue.ts';
-import { POUCH, STAR, TOOL_ICONS, TWEEZERS, arrow } from './icons.ts';
+import { HintLine, type HintKind } from './hintqueue.ts';
+import { FORK, POUCH, STAR, TOOL_ICONS, TWEEZERS, arrow } from './icons.ts';
 import { FindCard } from './findcard.ts';
 import { PlaqueCard } from './plaquecard.ts';
 import { PARTY, partyMc } from '../content/party.ts';
@@ -82,8 +82,6 @@ export interface HudFrame {
   lastTicket: boolean;
 }
 
-/** The compass strip shows this much of the horizon either side of the heading, radians. */
-const COMPASS_HALF = (75 * Math.PI) / 180;
 /** Labels on the compass strip keep at least this far apart (CSS pixels); one that cannot shows its mark alone. */
 const LABEL_GAP = 6;
 /** ... and at least this far from another mark's icon (CSS pixels). */
@@ -103,6 +101,9 @@ const RING_HINT_SECONDS = 8;
 
 /** Pixels kept between a card that slides in at the right and the panel or card above it. */
 const CARD_GAP = 10;
+
+/** What the tool card shows while the dowsing fork is held out, in place of a tool's index. */
+const FORK_CARD = -2;
 
 /** A thing on the compass strip; `label` names it (with its distance, and `n` if it has one) or is null for a plain mark. */
 interface CompassMark {
@@ -150,12 +151,6 @@ const PANEL_KEYS: Record<Who, StrKey> = {
  */
 export type OverlayMode = 'start' | 'resume' | 'prompt' | 'none';
 
-/** A hint waiting its turn under the counter. */
-interface QueuedHint extends Waiting {
-  secs: number;
-  /** Its words, made when it shows; null when there is nothing left to say. */
-  make: () => { key: StrKey; params?: Params } | null;
-}
 /** What the break card offers besides getting back to work. */
 export type PauseAction = 'handbook' | 'settings' | 'export' | 'leave';
 const PAUSE_KEYS: Record<PauseAction, StrKey> = { handbook: 'pause.handbook', settings: 'pause.settings', export: 'pause.export', leave: 'pause.leave' };
@@ -265,9 +260,10 @@ export class Hud {
   private lastDebt = 0;
   private shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '', label: '', fund: '' };
   private popTimer = 0;
-  private hintTimer = 0;
-  /** Hints waiting for the one on screen to go, in the order they show (queueHint, queueNotice). */
-  private readonly hintQueue: QueuedHint[] = [];
+  /** The hint line under the counter, and the hints and notices waiting for it (hintqueue.ts). */
+  private readonly line = new HintLine();
+  /** Whether the hint line is drawn showing words. */
+  private hintOn = false;
   /** The fork was just bought: how to use it is said at the end of the frame, with its key. */
   private forkHintDue = false;
   private fanHintDue = false;
@@ -418,9 +414,25 @@ export class Hud {
     this.pauseBtns.get(a)?.classList.toggle('has-new', on);
   }
 
-  /** A short hint under the counter, gone after a few seconds. */
-  showHint(key: StrKey, seconds = 5): void {
-    this.showText(t(key), seconds);
+  /**
+   * A short hint under the counter, shown at once and gone after a few seconds. A hint it covers comes back
+   * after it with the time it had left, unless that one was `passing` (the answer to what the player just
+   * did: a refusal, a toggle, a confirmation), or had under a second left, or says the same.
+   */
+  showHint(key: StrKey, seconds = 5, kind: HintKind = 'lasting'): void {
+    this.showText(t(key), seconds, kind, key);
+  }
+
+  /** As showHint, with text that is already filled in; `id` names it for dropHint. */
+  showText(text: string, seconds = 5, kind: HintKind = 'lasting', id: string = text): void {
+    this.line.show(text, seconds, id, kind);
+    this.drawHint();
+  }
+
+  /** The hint shown or waiting under `id` (a key, for showHint) no longer holds: off the line, and out of the queue. */
+  dropHint(id: string): void {
+    this.line.drop(id);
+    this.drawHint();
   }
 
   /**
@@ -431,7 +443,7 @@ export class Hud {
    * still waiting (queueNotice); one already waiting is not queued twice.
    */
   queueHint(key: StrKey, seconds = 5, params?: Params): void {
-    enqueue(this.hintQueue, { id: key, secs: seconds, make: () => ({ key, params }), low: false });
+    this.line.wait({ id: key, secs: seconds, kind: 'lasting', low: false, make: () => t(key, params) });
   }
 
   /**
@@ -439,10 +451,16 @@ export class Hud {
    * hint, but a hint queued after it while it waits still goes first, as that
    * one belongs to what just happened. Its words are made when it shows
    * (`make`; null when there is nothing left to say), so the one notice waiting
-   * under `id` covers whatever happened meanwhile: it is not queued twice.
+   * under `id` covers whatever happened meanwhile: it is not queued twice. One
+   * covered on the line comes back with the words it showed, so a notice queued
+   * after that waits behind it.
    */
   queueNotice(id: string, seconds: number, make: () => { key: StrKey; params?: Params } | null): void {
-    enqueue(this.hintQueue, { id, secs: seconds, make, low: true });
+    const words = (): string | null => {
+      const said = make();
+      return said ? t(said.key, said.params) : null;
+    };
+    this.line.wait({ id, secs: seconds, kind: 'lasting', low: true, make: words });
   }
 
   /**
@@ -451,12 +469,21 @@ export class Hud {
    */
   newShift(): void {
     this.plaqueCard.clear();
-    this.hintQueue.length = 0;
+    this.line.clear();
+    this.drawHint();
     this.bellCalled = false;
     this.forkHintDue = false;
     this.fanHintDue = false;
-    this.hintTimer = 0;
-    this.hint.classList.remove('show');
+  }
+
+  /** The hint line drawn as it stands: its words while it holds any (they stay while it fades). */
+  private drawHint(): void {
+    const on = this.line.on;
+    if (on && this.hint.textContent !== this.line.text) this.hint.textContent = this.line.text;
+    if (on !== this.hintOn) {
+      this.hintOn = on;
+      this.hint.classList.toggle('show', on);
+    }
   }
 
   /**
@@ -481,13 +508,6 @@ export class Hud {
     const plaque = this.plaqueCard.index >= 0;
     if (plaque) this.placeCard(this.plaqueCard.el, null);
     if (this.findCard.find >= 0) this.placeCard(this.findCard.el, plaque ? this.plaqueCard.el : null);
-  }
-
-  /** As showHint, with text that is already filled in. */
-  showText(text: string, seconds = 5): void {
-    this.hint.textContent = text;
-    this.hint.classList.add('show');
-    this.hintTimer = seconds;
   }
 
   /** After a purchase, the stat it changed shows its new value for two seconds. */
@@ -578,12 +598,13 @@ export class Hud {
         this.edgeTimer = 2.5;
         break;
       case 'blocked':
-        if (ev.why === 'cert') this.showHint('hud.notCertified', 4);
-        else if (ev.why === 'cooldown') this.showHint('hud.fanCooling', 2);
-        else if (ev.why === 'edge') this.showHint('hud.fanEdge', 3);
-        else if (ev.why === 'far') this.showText(t('hud.fanFar', { m: fmtInt(TOOL_TUNING.gustReach) }), 3);
-        else if (ev.why === 'aim') this.showHint('hud.fanAim', 3);
-        else if (ev.why === 'last') this.showHint('hud.tweezersOnly', 4);
+        // a refusal answers the press that met it: covered, it does not come back
+        if (ev.why === 'cert') this.showHint('hud.notCertified', 4, 'passing');
+        else if (ev.why === 'cooldown') this.showHint('hud.fanCooling', 2, 'passing');
+        else if (ev.why === 'edge') this.showHint('hud.fanEdge', 3, 'passing');
+        else if (ev.why === 'far') this.showText(t('hud.fanFar', { m: fmtInt(TOOL_TUNING.gustReach) }), 3, 'passing', 'hud.fanFar');
+        else if (ev.why === 'aim') this.showHint('hud.fanAim', 3, 'passing');
+        else if (ev.why === 'last') this.showHint('hud.tweezersOnly', 4, 'passing');
         break;
       case 'buy': {
         if (ev.item === 'fork.unlock') this.forkHintDue = true;
@@ -595,14 +616,16 @@ export class Hud {
         break;
       }
       case 'cert':
-        if (ev.credit) this.showText(t('hud.credit'), 7);
-        else this.showText(t('hud.certified', { zone: t(zoneNameKey(ev.zone)) }), 4);
+        // on credit, the terms; bought, a word that it went through (the catalog row says so too)
+        if (ev.credit) this.showText(t('hud.credit'), 7, 'lasting', 'hud.credit');
+        else this.showText(t('hud.certified', { zone: t(zoneNameKey(ev.zone)) }), 4, 'passing', 'hud.certified');
         break;
       case 'zoneDone':
         this.showText(ev.bonus > 0 ? t('hud.zoneDone', { zone: t(zoneNameKey(ev.zone)), v: fmtMoney(ev.bonus) }) : t('hud.zoneDoneNoBonus', { zone: t(zoneNameKey(ev.zone)) }), 5);
         break;
       case 'place':
-        this.showHint(ev.kind === 'inlet' ? 'hud.placed.inlet' : ev.kind === 'post' ? 'hud.placed.post' : ev.kind === 'flag' ? 'hud.placed.flag' : 'hud.placed.colony', 3);
+        // what the player just put down, said as it lands
+        this.showHint(ev.kind === 'inlet' ? 'hud.placed.inlet' : ev.kind === 'post' ? 'hud.placed.post' : ev.kind === 'flag' ? 'hud.placed.flag' : 'hud.placed.colony', 3, 'passing');
         break;
       case 'unloadEnd':
         this.moneyPop.textContent = '+' + fmtMoney(ev.mc);
@@ -616,7 +639,8 @@ export class Hud {
         this.pouch.classList.add('bounce');
         break;
       case 'tool':
-        if (ev.tool === TOOL_RIDE) this.showHint('hud.rideOn', 3);
+        // climbing on: how to get off, while it is news
+        if (ev.tool === TOOL_RIDE) this.showHint('hud.rideOn', 3, 'passing');
         break;
       case 'ticketDone':
         // money is shown rounded down to the cent: a tip under a cent (an early ticket, printed when
@@ -635,8 +659,9 @@ export class Hud {
         this.showHint('hud.ticketBack', 5);
         break;
       case 'findMarked':
-        // the fork pinned one, or (with the house rule) the crew turned one up: it is on the map now
-        if (ev.why === 'pinned') this.showHint('hud.pinned', 4);
+        // the fork pinned one (the player's own doing), or (with the house rule) the crew turned one up
+        // (news, so it comes back if covered): it is on the map now
+        if (ev.why === 'pinned') this.showHint('hud.pinned', 4, 'passing');
         else if (ev.why === 'reported') this.showHint('hud.reported', 5);
         break;
       case 'find':
@@ -663,11 +688,10 @@ export class Hud {
         this.showText(t('party.up', { name: t(partyKey(ev.index, 'name')) }), 5);
         break;
       case 'ending':
-        // the bell has been rung: the call to ring it is done with
-        if (this.hintTimer > 0 && this.hint.textContent === t('hud.ringBell')) {
-          this.hintTimer = 0;
-          this.hint.classList.remove('show');
-        }
+        // the bell has been rung: the call to ring it is done with, and what it or another covered before
+        // (the last zone's bonus, say) does not come back into the ending (hints queued show as before)
+        this.line.dropCovered();
+        this.dropHint('hud.ringBell');
         break;
       case 'lunchRush':
         this.showHint('hud.lunchRush', 5);
@@ -812,15 +836,22 @@ export class Hud {
       this.pouch.classList.toggle('full', fill >= 1);
     }
 
+    // The tool card names what is in the hand: the tool chosen, or the dowsing fork while it is held out.
+    // The fork puts the hand tools away; on the Glazier's seat it comes out as the deck drives on, and the
+    // hand shows it there too (render/hand.ts). The fork has no number key: its line says what its key does.
     const tool = s.p.tool;
-    if (tool !== sh.tool) {
-      sh.tool = tool;
-      this.toolName.textContent = t(toolNameKey(tool));
-      this.toolPic.innerHTML = TOOL_ICONS[tool] ?? TWEEZERS;
-      this.tool.style.setProperty('--accent', TOOLS[tool].accent);
+    const forkOut = f.sim.fork.out;
+    const card = forkOut ? FORK_CARD : tool;
+    if (card !== sh.tool) {
+      sh.tool = card;
+      this.toolName.textContent = t(forkOut ? 'tool.fork.name' : toolNameKey(tool));
+      this.toolPic.innerHTML = forkOut ? FORK : (TOOL_ICONS[tool] ?? TWEEZERS);
+      if (forkOut) this.tool.style.removeProperty('--accent');
+      else this.tool.style.setProperty('--accent', TOOLS[tool].accent);
     }
     let foot: string;
-    if (tool === TOOL_BRUSH) foot = t('hud.foot.brush', { r: fmtNum(d.brushRadius * 100, 1), n: fmtNum(d.brushRate, 2) });
+    if (forkOut) foot = t('hud.foot.fork', { key: keyMark(f.forkGlyph) });
+    else if (tool === TOOL_BRUSH) foot = t('hud.foot.brush', { r: fmtNum(d.brushRadius * 100, 1), n: fmtNum(d.brushRate, 2) });
     else if (tool === TOOL_SCRAPER) foot = t('hud.foot.scraper', { w: fmtNum(d.bladeWidth, 2), s: fmtNum(d.pushSpeed, 2) });
     else if (tool === TOOL_VAC) foot = t('hud.foot.vac', { r: fmtNum(d.vacRange, 2), a: fmtInt(Math.round(d.vacCone * 2)), n: fmtInt(Math.round(d.vacSuction)) });
     else if (tool === TOOL_RIDE) foot = t('hud.foot.ride', { w: fmtNum(d.deckWidth, 2), s: fmtNum(d.rideSpeed, 2) });
@@ -829,9 +860,11 @@ export class Hud {
     if (f.laneLocked) foot = t('hud.foot.laneLock', { foot });
     if (foot !== sh.foot) {
       sh.foot = foot;
-      this.toolFoot.textContent = foot;
+      // a key named in the line is drawn as a key cap
+      fillRich(this.toolFoot, foot);
     }
-    // The tools the player owns, by their number key; the one in hand is marked.
+    // The tools the player owns, by their number key; the one chosen is marked, also while the fork is out
+    // (it comes back to the hand when the fork is put away).
     let slots = '';
     for (let i = 0; i < TOOLS.length; i++) {
       const u = TOOLS[i].unlock;
@@ -938,10 +971,6 @@ export class Hud {
     this.updateCompass(f);
     this.rail.update(f.sim, f.dt, f.reducedMotion, f.lastTicket);
 
-    if (this.hintTimer > 0) {
-      this.hintTimer -= f.dt;
-      if (this.hintTimer <= 0) this.hint.classList.remove('show');
-    }
     // the fork bought: how to hold it, once whatever hint the purchase brought has had its turn
     if (this.forkHintDue) {
       this.forkHintDue = false;
@@ -953,13 +982,10 @@ export class Hud {
       if (f.gustGlyph) this.queueHint('hint.fan', 8, { key: f.gustGlyph });
       else this.queueHint('hint.fanPad', 8, { use: f.useGlyph });
     }
-    // a hint that waits for its turn shows once the one on screen has gone (a notice with
-    // nothing left to say by then is passed over)
-    while (this.hintTimer <= 0 && this.hintQueue.length > 0) {
-      const next = this.hintQueue.shift()!;
-      const said = next.make();
-      if (said) this.showText(t(said.key, said.params), next.secs);
-    }
+    // the hint on the line counts down; a hint that waits for its turn (or one covered, to come back) shows
+    // once the line is free (a notice with nothing left to say by then is passed over)
+    this.line.frame(f.dt);
+    this.drawHint();
   }
 
   /** The stars tag: free stars, shown from the first star on; the first star earned in a game says where to spend it. */
@@ -1035,10 +1061,10 @@ export class Hud {
    * The compass strip: the Pass, every inlet and post, the waypoint, and where
    * the tickets want the player (the first ticket with a target; with the
    * ticket radar, every ticket that has a place, named by its table), placed
-   * by their bearing from where the camera looks. Bearings are taken on the
-   * frosting unrolled, as the map draws it. The Pass, the waypoint and the
-   * tickets carry a name and a distance, written again only when the whole
-   * metres change.
+   * by their bearing from where the camera looks: where each lies as seen
+   * from the player (compassdata.ts). The Pass, the waypoint and the tickets
+   * carry a name and a distance (the walk on the frosting unrolled, as the
+   * map measures it), written again only when the whole metres change.
    */
   private updateCompass(f: HudFrame): void {
     const s = f.sim.s;
@@ -1084,17 +1110,15 @@ export class Hud {
         continue;
       }
       const mk = this.marks[i];
-      const ring = ringAt(0.5 * (p.v + mk.v));
-      const dx = wrapPi(mk.u - p.u) * ring;
-      const dy = (mk.v - p.v) * R_TUBE;
-      const dist = Math.hypot(dx, dy);
-      // bearing in the tangent frame, as the camera's yaw measures it (+u is 0, +v is a quarter turn)
-      const rel = wrapPi(Math.atan2(dy, dx) - f.yaw);
+      // how far: the walk on the frosting unrolled, as the map measures it
+      const dist = surfDist(p.u, p.v, mk.u, mk.v);
+      // which way: where it lies as seen from the player, from the view's heading (positive to the left)
+      const rel = compassAngle(p.u, p.v, f.yaw, mk.u, mk.v);
       const show = dist > 2 && Math.abs(rel) <= COMPASS_HALF;
       m.classList.toggle('hidden', !show);
       if (!show) continue;
       // turning left (positive yaw) moves things to the right of the strip
-      const x = (-rel / COMPASS_HALF) * 50 + 50;
+      const x = compassX(rel);
       m.style.left = `${x.toFixed(2)}%`;
       const d = mk.label ? Math.round(dist) : -1;
       const shown = this.marksShown[i];

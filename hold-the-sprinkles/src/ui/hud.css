@@ -924,6 +924,15 @@ textarea {
   font-weight: 700;
 }
 
+/* The fork's key in the card's small line: its letter as large as the line's own (no text under 12 px),
+   the cap no taller than it was at the usual 0.9 em, so the card keeps its height. */
+.tool-foot .keycap {
+  font-size: 1em;
+  min-width: 1.35em;
+  height: 1.35em;
+  padding: 0 0.25em;
+}
+
 /* The tool chip's picture and the owned-tool number slots. */
 .tool-pic {
   display: flex;

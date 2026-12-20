@@ -19,7 +19,7 @@ import { FINDS } from '../../src/content/finds.ts';
 import { DRIP_SHOW, MOMENTS } from '../../src/content/moments.ts';
 import { DRIP_FALL_TICKS } from '../../src/sim/moments.ts';
 import { TICK_HZ } from '../../src/sim/state.ts';
-import { passProp } from '../../src/content/pass.ts';
+import { SPAWN, passProp } from '../../src/content/pass.ts';
 import { TRAVEL } from '../../src/content/travel.ts';
 import { STAT_DEFAULTS } from '../../src/content/stats.ts';
 import { LOCALES, t, tIn } from '../../src/i18n/index.ts';
@@ -584,6 +584,26 @@ const BY_FIND_A = (d: number): string => `
   h.lookAt(fu, fv);
   h.advance(0.3, 10);`;
 
+/**
+ * The dowsing fork, fully upgraded but for its reach, held out nine metres from find A with the find off to the
+ * right (every other find marked, so it feels A). Runs in the page.
+ */
+const FORK_OUT = `${own([ALL_CERTS, ['fork.range', 1], ['fork.needle', 1], ['fork.readout', 1]])}
+  h.overlay('none');
+  const n = h.state().finds.length;
+  for (let k = 0; k < n; k++) if (k !== ${FIND_A}) h.markFind(k);
+  const [fu, fv] = h.findsView(${FIND_A}).lies;
+  h.teleport(fu + 9 / (${R_MAJOR} + ${R_TUBE} * Math.sin(fv)), fv);
+  h.lookAt(fu, fv);
+  const c = h.state().camera;
+  h.look(c.yaw + 0.6, -0.3);
+  h.advance(0.3, 10);
+  for (let i = 0; i < 4; i++) h.play(10, { buttons: ${BTN_FORK} }, 0.25);
+  const st = h.state();
+  if (!st.fork.out || st.fork.target !== ${FIND_A}) throw new Error('the fork feels nothing');
+  if (!document.querySelector('.hud-fork.show')) throw new Error('no gauge');
+  if (!document.querySelector('.hud-tool .tool-foot .keycap')) throw new Error('the tool card does not show the fork');`;
+
 /** On foot near the Pass, facing the diner's window and its neon sign: what the time of day changes. Runs in the page. */
 const DAY_VIEW = `
   h.overlay('none');
@@ -1095,24 +1115,10 @@ const FIXTURES: Fixture[] = [
   { name: 'handbook-page', stage: HANDBOOK_PAGE },
   { name: 'handbook-page-tr', locale: 'tr', stage: HANDBOOK_PAGE },
   // The dowsing fork, fully upgraded but for its reach, held out nine metres from a find with the find
-  // off to the right: the gauge warm, the needle pointing, the distance; the fork in the hand.
-  {
-    name: 'fork',
-    stage: `${own([ALL_CERTS, ['fork.range', 1], ['fork.needle', 1], ['fork.readout', 1]])}
-      h.overlay('none');
-      const n = h.state().finds.length;
-      for (let k = 0; k < n; k++) if (k !== ${FIND_A}) h.markFind(k);
-      const [fu, fv] = h.findsView(${FIND_A}).lies;
-      h.teleport(fu + 9 / (${R_MAJOR} + ${R_TUBE} * Math.sin(fv)), fv);
-      h.lookAt(fu, fv);
-      const c = h.state().camera;
-      h.look(c.yaw + 0.6, -0.3);
-      h.advance(0.3, 10);
-      for (let i = 0; i < 4; i++) h.play(10, { buttons: ${BTN_FORK} }, 0.25);
-      const st = h.state();
-      if (!st.fork.out || st.fork.target !== ${FIND_A}) throw new Error('the fork feels nothing');
-      if (!document.querySelector('.hud-fork.show')) throw new Error('no gauge');`,
-  },
+  // off to the right: the gauge warm, the needle pointing, the distance; the fork in the hand, and on the
+  // tool card in place of the tweezers it put away, with what its key does. In Turkish too, for the card.
+  { name: 'fork', stage: FORK_OUT },
+  { name: 'fork-tr', locale: 'tr', stage: FORK_OUT },
   // The Hair as play leaves it: the nine tiles nearest it swept clean by the crew (who never report it),
   // seen from two and a half metres. It is drawn as thin as a hair, with no glint and no marker.
   { name: 'hair', stage: hairStage(2.5, false) },
@@ -1203,9 +1209,11 @@ const FIXTURES: Fixture[] = [
   },
   // Ticket radar taken at the Pass (stars from the milestones to 200,000 removed, which open a second slot
   // on the rail): a colour ticket for zone 1 and a find ticket on the rail, a find (the tiny screw, 39 m
-  // out) uncovered and marked. The player stands 10 m to the side of the find and 4 m beyond it from the
-  // Pass, looking half way between the find and the Pass: the find's mark (Table 2) and, around the Pass,
-  // zone 1's (Table 3) and the Pass's own, each named, none running into another.
+  // out) uncovered and marked. The player stands 10 m to the side of the find, on its side away from the
+  // hole, and 4 m beyond it from the Pass, looking half way between the find and the Pass: the find's mark
+  // (Table 2) and, around the Pass, zone 1's (Table 3) and the Pass's own, each named, none running into
+  // another. (Seen from the find's other side, zone 1's nearest tile lies almost in line with the Pass:
+  // two marks too close together for either name.)
   {
     name: 'ticket-radar',
     stage: `${own([ALL_CERTS])}${COMPASS_CLEAR}${RAIL_AS}
@@ -1217,20 +1225,21 @@ const FIXTURES: Fixture[] = [
       railAs(['red200', 'find3']);
       h.teleport(0, ${0.6 / R_TUBE});
       if (!h.command({ t: 'perk', id: 'ticketRadar', on: true })) throw new Error('could not take the rule');
-      // on the frosting unrolled about the Pass, as the compass takes bearings
+      // where to stand: on the frosting unrolled about the Pass
       const ring = (v) => ${R_MAJOR} + ${R_TUBE} * Math.sin(v);
       const [fu, fv] = h.findsView(${FIND_SCREW}).lies;
       const fx = (fu - 2 * Math.PI * Math.round(fu / (2 * Math.PI))) * ring(fv), fy = fv * ${R_TUBE};
       const fd = Math.hypot(fx, fy);
       const ex = -fx / fd, ey = -fy / fd;
-      const px = fx - 4 * ex - 10 * ey, py = fy - 4 * ey + 10 * ex;
+      const px = fx - 4 * ex + 10 * ey, py = fy - 4 * ey - 10 * ex;
       h.teleport(px / ring(py / ${R_TUBE}), py / ${R_TUBE});
-      const ax = fx - px, ay = fy - py, bx = -px, by = -py;
-      const al = Math.hypot(ax, ay), bl = Math.hypot(bx, by);
-      const qx = px + 10 * (ax / al + bx / bl), qy = py + 10 * (ay / al + by / bl);
-      h.lookAt(qx / ring(qy / ${R_TUBE}), qy / ${R_TUBE});
-      const c = h.state().camera;
-      h.look(c.yaw, -0.15);
+      // which way to look: half way between where the find and the Pass lie as seen from there, the way
+      // the compass takes its bearings (h.lookAt aims as it does)
+      h.lookAt(fu, fv);
+      const toFind = h.state().camera.yaw;
+      h.lookAt(${SPAWN.x / R_MAJOR}, ${SPAWN.y / R_TUBE});
+      const toPass = h.state().camera.yaw;
+      h.look(toPass + Math.atan2(Math.sin(toFind - toPass), Math.cos(toFind - toPass)) / 2, -0.15);
       h.advance(0.6, 10);
       const marks = [...document.querySelectorAll('.compass-mark.ticket:not(.hidden), .compass-mark.pass:not(.hidden)')];
       if (marks.length !== 3) throw new Error('the compass shows ' + marks.length + ' of the two ticket marks and the Pass');

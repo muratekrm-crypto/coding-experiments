@@ -83,6 +83,7 @@ export const TR: Record<StrKey, string> = {
   'hud.foot.ride': '{w} m tabla · {s} m/sn',
   'hud.rideOn': 'Cilacı\'dasın. İnmek için başka bir alet seç.',
   'hud.foot.fan': '{l} m esinti · {w} m genişlik · her {c} sn',
+  'hud.foot.fork': 'Buluntuları hissetmek için {key} basılı tut',
   'hud.fanCooling': 'Vantilatör daha toparlanıyor.',
   'hud.fanEdge': 'Orada esintinin ineceği glazür yok.',
   'hud.fanFar': 'Esinti için fazla uzak. {m} m içinde bir yere nişan al.',
@@ -727,6 +728,7 @@ export const TR: Record<StrKey, string> = {
   'tool.vac.name': 'Kırıntı Süpürgesi',
   'tool.rideon.name': 'Cilacı',
   'tool.fan.name': 'Vantilatör Kumandası',
+  'tool.fork.name': 'Arayıcı Çatal',
 
   'zone.classic.name': 'Klasik',
   'zone.chocolate.name': 'Çikolata Yakası',

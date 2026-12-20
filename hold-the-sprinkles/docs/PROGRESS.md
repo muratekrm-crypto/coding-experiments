@@ -292,6 +292,13 @@ and at each milestone exit.
   the catalog's saving bar lost its browser tooltip. UI-010, UI-011 and UI-012 done. `npm run check` on the
   merge: PASS (11/11 steps, 602 s, with two jobs running). The new `tests/e2e/type.spec.ts` (5 tests, about
   2 minutes) is not tagged `@check`; it runs with the other specs once M6-b is merged.
+- Merged 2026-12-20 at about 08:45 UTC: M6-b (tier 2, D269 to D271), back after 2 h 16 min. The tool card
+  names the dowsing fork, with its icon and its key, while it is held; the compass marks sit where their
+  targets lie as seen from the player (a rule test against a camera placed as the renderer places it, within
+  1° near, at 20 m, at 80 m and across the hole; the old bearings were up to 12° off at 80 m and 61° across
+  the hole); a hint covered by another comes back with the time it had left, except answers to what the
+  player just did. The fork's needle still takes the old bearing: job M6-31 (tier 2). `npm run check` on the
+  merge: PASS (11/11 steps, 276 s, with one job running).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
@@ -307,7 +314,7 @@ and at each milestone exit.
 (M5 is done, exit met 2026-12-19, D261; its notes follow M4's below.)
 
 ### Next in M6
-- The order in `docs/JOBS.md`: M6-1 to M6-24 and M6-26 to M6-30, then M6-25, the M6 exit with its demo.
+- The order in `docs/JOBS.md`: M6-1 to M6-24 and M6-26 to M6-31, then M6-25, the M6 exit with its demo.
 - Carried from M5: UI-005's sales slip for a pour's pay (M6-20); the optional on-screen shift clock
   (`settings.shiftClock` exists, but nothing shows it and the settings screen has no switch for it yet;
   M6-23; best times already use the shift clock, D181); review B's finding 8, the morning and lunch light
@@ -1005,11 +1012,6 @@ and at each milestone exit.
   - The margins against the brief's 20% are wide.
 - The mouse's key labels (LMB, RMB, MMB, Wheel) are English in Turkish too, wherever a key is named
   (prompts, hints, the handbook's controls page); M6's Turkish pass decides on them.
-- The HUD's tool card keeps naming the hand tool while the fork is held (the tools are put away); the
-  interface pass in M6 may show the fork there instead.
-- The compass's bearings are taken on the unrolled frosting, as the map's are; against the true 3D
-  direction they are off by up to 3.4 degrees at 20 m and 13 to 14 at 80 m (D144). M6's interface pass
-  may blend toward the 3D direction.
 - The late game's bands (D190) are met, judged two of three (D237, D255), some with little room: seed 33's
   share at 4:00 (its middle run 79.9% against 80%) and seed 11's purchase gap after 3:00 (118 s against 120
   s). LG-10 widens the room before M7's final review.
