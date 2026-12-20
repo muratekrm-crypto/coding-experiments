@@ -25,16 +25,16 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M5-2** The player-share band counts the small moments in "sprinkles removed" (review A, finding 9).
 - **M5-3** Ledger catch-up: rows built or met but still `todo`, and evidence that has gone stale
   (review A, finding 8).
-- **M6-1** The page's title and its own icon. *Running from 2026-12-20* (job M6-a).
+- **M6-1** The page's title and its own icon. *Ran 2026-12-20, merged* (job M6-a; D262).
 - **M6-26** Hidden overlays out of the accessibility tree: `.overlay.hidden` is only `opacity: 0`, so its
   "Click to get back to work" button stays readable to a screen reader and in every Playwright page snapshot
   (it misled D254; D256). Hide it from assistive technology while hidden (`visibility: hidden` kept in step
-  with the fade, or `aria-hidden`), and check the other faded elements the same way. *Running from
-  2026-12-20* (job M6-a).
+  with the fade, or `aria-hidden`), and check the other faded elements the same way. *Ran 2026-12-20,
+  merged* (job M6-a; D263).
 - **M6-27** The daylight ease's last step drawn (D259): `DaylightEase.update` (`src/render/daylight.ts`)
   returns false on the frame that finishes the ease, so the renderer never copies the stage's own light
   (0.08% short in play; a frame of six seconds or more leaves the old stage's light). Return true there, and
-  let `SETTLED` in `tests/e2e/stage.ts` draw the whole ease. *Running from 2026-12-20* (job M6-a).
+  let `SETTLED` in `tests/e2e/stage.ts` draw the whole ease. *Ran 2026-12-20, merged* (job M6-a; D264).
 
 ## Tier 2: easy
 

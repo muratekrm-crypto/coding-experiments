@@ -81,13 +81,12 @@ export const CLEAR_TO = `
 
 /**
  * In the page: the light is the time of day the share removed brings (D168), eased in long since, as a player sees
- * it once the ease's display seconds have gone by: one frame that long, with no time in the world. Just short of
- * the whole ease (to a hundred-thousandth of the way): the renderer copies the light into its shaders only while it
- * is still changing, so a frame that finished the ease would leave the old light on screen (M5-13). Without it a
- * staged clear was caught a second or two into the six-second ease from the morning, and a shift two thirds
- * cleared stood in the morning light.
+ * it once the ease's display seconds have gone by: one frame that long, with no time in the world. The whole ease:
+ * the frame that finishes it hands the stage's own light to the shaders (M6-27). Without it a staged clear was
+ * caught a second or two into the six-second ease from the morning, and a shift two thirds cleared stood in the
+ * morning light.
  */
-export const SETTLED = `h.play(0, {}, ${STAGE_EASE - 0.01});`;
+export const SETTLED = `h.play(0, {}, ${STAGE_EASE});`;
 
 /**
  * In the page: a clear stands for hours of work, and the player stands after them, as one who saw them go by

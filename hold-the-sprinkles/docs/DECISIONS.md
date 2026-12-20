@@ -4377,7 +4377,7 @@ Numbered, newest last. One or two sentences of reasoning each.
     the misplaced ones first, and then checks the rail.
   - *Rejected.* Staging the ticket radar without the tutorial: its pictures would stand before it again. A
     hook that takes tickets off the rail: no rule has that power.
-- **D259. A staged clear is seen in the light it brings (M5, job M5-13).**
+- **D259. A staged clear is seen in the light it brings (M5, job M5-13; its "Not 6 s" replaced by D264).**
   - After each staged clear, `PAST` draws one frame of 5.99 s with no time passing in the world (`SETTLED`:
     `STAGE_EASE` less 0.01 s), so the time of day (D168) has eased in to within a hundred-thousandth.
     Before, a picture was caught a second or two into the six-second ease from the morning, and a shift
@@ -4435,3 +4435,33 @@ Numbered, newest last. One or two sentences of reasoning each.
     in M7 (TECH-003 names `docs/CREDITS.md`, which M7-4 writes). TOOL-016, a gust called from the
     Glazier's seat without effort, waits for the user's word at this exit's demo.
   - *Next.* The demo, then M6 once the user answers it (D194).
+- **D262. The page's icon is a file of its own (M6, job M6-a, M6-1; UI-022).**
+  - The drawing that was an inline SVG data URL is `public/icon.svg`, with PNG copies at 32 and 180 px
+    (`public/icon-32.png`, `public/apple-touch-icon.png`) rendered from it by `tools/make-icons.ts` with the
+    preinstalled Chromium, run once by hand; the PNGs are committed. `index.html` links all three by relative
+    paths, and Vite copies `public/` to the root of every build (`dist/`, `dist-test/`, `dist-demo/`).
+  - The title already followed the language (`relabelPage` runs on every change of language): "Hold the
+    Sprinkles", "Sade Olsun" in Turkish. A test in `tests/e2e/saves.spec.ts` switches on the title screen and in
+    the settings and checks the title, and that every icon link answers 200 by a relative path.
+  - *Rejected.* Keeping the data URL alone: browsers that do not take an SVG icon, and home-screen icons, need
+    the PNGs.
+- **D263. Hidden things leave the accessibility tree after their fade (M6, job M6-a, M6-26).**
+  - The click-to-resume card (`.overlay.hidden`) was hidden by opacity alone, so its button stayed readable to a
+    screen reader and in every Playwright page snapshot (it misled D254). It now turns `visibility: hidden` once
+    its fade is over (`visibility 0s linear var(--t-ui)` on the way out, no delay on the way in), which also
+    takes it out of reach of clicks. The fork's dial (`.hud-fork`), the prompt line (`.hud-prompt`) and the hint
+    line (`.hint`) hid text the same way and do the same now; the other `.hidden` rules are `display: none`, and
+    the banner, plaque and find cards already used visibility.
+  - *Left alone.* The one-shot pops and stamps (`.money-pop`, `.stars-pop`, `.stat-flash`, `.travel-ring`,
+    `.check-stamp`, `.cat-stamp`): they run on animations and are gone in moments.
+  - A test in `tests/e2e/pause.spec.ts`: with the card hidden no button of it is found by role, its visibility is
+    hidden and a click lands past it; shown, the button is found. Playwright counts `opacity: 0` as visible and
+    `visibility: hidden` as not, so a test that waits for these elements now waits for them to show.
+- **D264. The daylight ease hands over its last frame (M6, job M6-a, M6-27; replaces D259's "Not 6 s").**
+  - `DaylightClock.update` (`src/render/daylight.ts`) returned `k < 1`, false on the frame that finishes the ease,
+    and the renderer copies the light into its shaders only when `update` returns true (or the spot moved), so a
+    stage's own light was never drawn: about 0.08% short in play, and a frame of six seconds or more kept the
+    previous stage's light. It now returns true on every frame that changed the light, the finishing frame
+    included, and false only once the light is at rest. `SETTLED` (`tests/e2e/stage.ts`) draws the whole ease
+    (`STAGE_EASE`); the gust and day-closing screens taken with it look the same as M5's.
+  - *Rejected.* A separate changed-flag in the renderer: the clock already knows when the light changed.

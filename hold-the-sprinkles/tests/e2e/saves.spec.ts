@@ -410,6 +410,32 @@ test.describe('in a browser set to Turkish', () => {
   });
 });
 
+test('the page title follows the language without a reload, and the icon links all resolve (UI-022)', async ({ page, request }) => {
+  await openTitle(page);
+  await expect(page).toHaveTitle(EN['app.title']);
+  expect(EN['app.title']).toBe('Hold the Sprinkles');
+  // every icon link answers 200, from a relative path
+  const links = await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"], link[rel="apple-touch-icon"]')].map((l) => ({ rel: l.rel, sizes: l.sizes.toString(), raw: l.getAttribute('href') ?? '', href: l.href })),
+  );
+  expect(links.map((l) => l.rel).sort()).toEqual(['apple-touch-icon', 'icon', 'icon']);
+  expect(links.some((l) => l.sizes === '32x32')).toBe(true);
+  expect(links.some((l) => l.sizes === '180x180')).toBe(true);
+  for (const l of links) {
+    expect(l.raw.startsWith('/') || l.raw.includes(':')).toBe(false);
+    expect((await request.get(l.href)).status(), l.href).toBe(200);
+  }
+  // the switch on the title screen
+  await page.click('.title-lang-btn[data-locale="tr"]');
+  await expect(page).toHaveTitle(TR['app.title']);
+  expect(TR['app.title']).toBe('Sade Olsun');
+  // and in settings, back to English
+  await page.click('.title-btn.settings');
+  await page.waitForFunction(() => window.__hts!.openScreen() === 'settings');
+  await page.click('.set-row.kind-choice [data-value="en"]');
+  await expect(page).toHaveTitle(EN['app.title']);
+});
+
 test('the title works from the keyboard: arrows and Tab move, Enter presses, Escape goes back', async ({ page }) => {
   await openTitle(page);
   const focused = () => page.evaluate(() => (document.activeElement as HTMLElement | null)?.className ?? '');

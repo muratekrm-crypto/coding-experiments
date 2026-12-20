@@ -92,7 +92,10 @@ export class DaylightClock {
     mix(STAGE_LIGHT[this.stage], STAGE_LIGHT[this.stage], 0, this.now);
   }
 
-  /** Follow the share removed over dt display seconds; true while the light is still changing. */
+  /**
+   * Follow the share removed over dt display seconds; true when the light changed this frame, the frame that
+   * finishes the ease included (so that the stage's own light is handed over), false once it is at rest.
+   */
   update(share: number, dt: number): boolean {
     const want = stageAt(share);
     if (want !== this.stage) {
@@ -107,6 +110,6 @@ export class DaylightClock {
     // at the end of the ease the light is the stage's own, to the last bit
     if (this.k >= 1) mix(to, to, 0, this.now);
     else mix(this.from, to, this.k * this.k * (3 - 2 * this.k), this.now);
-    return this.k < 1;
+    return true;
   }
 }

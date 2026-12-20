@@ -154,3 +154,28 @@ test('losing the focus stops nothing, unless Pause on focus loss is on; getting 
   await page.evaluate(() => window.__hts!.settings({ pauseOnBlur: false }));
   await moving(page);
 });
+
+test('a hidden click-to-resume card is out of the accessibility tree; shown, it is there (M6-26)', async ({ page }) => {
+  await page.goto('./?test=1&fresh&preset=test');
+  await page.waitForFunction(() => window.__hts?.ready === true);
+  const resume = page.getByRole('button', { name: 'Click to get back to work' });
+  const start = page.getByRole('button', { name: 'Click to clock in' });
+  await expect(start).toBeVisible();
+  await expect(resume).toHaveCount(0);
+  await page.click('.overlay');
+  await expect.poll(() => overlay(page)).toBe('none');
+  // the fade is 150 ms; once it is over nothing of the card is left to find, and a click goes through it
+  await expect(start).toHaveCount(0);
+  await expect(resume).toHaveCount(0);
+  await expect(page.locator('.overlay')).toHaveCSS('visibility', 'hidden');
+  expect(await page.evaluate(() => { const o = document.querySelector('.overlay')!; const r = o.getBoundingClientRect(); return document.elementFromPoint(r.width / 2, r.height / 2)?.closest('.overlay') === null; })).toBe(true);
+  // shown again by the break and its second Escape
+  await page.keyboard.press('Escape');
+  await expect.poll(() => overlay(page)).toBe('resume');
+  await page.keyboard.press('Escape');
+  await expect.poll(() => overlay(page)).toBe('prompt');
+  await expect(resume).toBeVisible();
+  await page.click('.overlay');
+  await expect.poll(() => overlay(page)).toBe('none');
+  await expect(resume).toHaveCount(0);
+});

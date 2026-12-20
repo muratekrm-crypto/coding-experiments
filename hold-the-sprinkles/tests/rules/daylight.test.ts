@@ -45,18 +45,34 @@ describe('time of day', () => {
     // the 50% step: the light starts where it was and reaches closing time after STAGE_EASE seconds
     expect(c.update(0.5, 0)).toBe(true);
     expect(c.now).toEqual(STAGE_LIGHT[2]);
-    let t = 0;
+    let frames = 0;
     let prev = c.now.neon;
+    // true on every frame that changed the light, the one that finishes the ease included (M6-27)
     while (c.update(0.51, 0.25)) {
-      t += 0.25;
+      frames++;
       expect(c.now.neon).toBeGreaterThanOrEqual(prev);
       prev = c.now.neon;
+      expect(frames).toBeLessThan(100);
     }
-    t += 0.25;
     // the last step may be owed a rounding's worth of a quarter second
-    expect(t).toBeGreaterThanOrEqual(STAGE_EASE - 1e-9);
-    expect(t).toBeLessThanOrEqual(STAGE_EASE + 0.25 + 1e-9);
+    expect(frames * 0.25).toBeGreaterThanOrEqual(STAGE_EASE - 1e-9);
+    expect(frames * 0.25).toBeLessThanOrEqual(STAGE_EASE + 0.25 + 1e-9);
+    // false came only after the stage's own light was handed over
     expect(c.now).toEqual(STAGE_LIGHT[3]);
+  });
+
+  it('hands over the stage\'s own light on the frame that finishes the ease, even a frame of six seconds or more', () => {
+    const c = new DaylightClock();
+    c.snap(0.3);
+    c.update(0.5, 0);
+    expect(c.update(0.5, STAGE_EASE + 1)).toBe(true);
+    expect(c.now).toEqual(STAGE_LIGHT[3]);
+    expect(c.update(0.5, 1)).toBe(false);
+    // a step crossed with a frame that long from the start: the first frame is the last
+    c.snap(0.1);
+    expect(c.update(0.9, 10)).toBe(true);
+    expect(c.now).toEqual(STAGE_LIGHT[c.stage]);
+    expect(c.update(0.9, 10)).toBe(false);
   });
 
   it('eases on from what is drawn when a second step comes during an ease: no jump', () => {

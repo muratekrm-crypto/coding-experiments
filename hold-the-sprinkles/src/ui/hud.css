@@ -689,15 +689,19 @@ body {
   gap: 0.65rem;
   padding: 0.35rem 0.85rem;
   opacity: 0;
+  visibility: hidden;
   transform: translate(-50%, 0.4rem);
   transition:
     opacity var(--t-ui) var(--ease-out),
-    transform var(--t-ui) var(--ease-out);
+    transform var(--t-ui) var(--ease-out),
+    visibility 0s linear var(--t-ui);
   pointer-events: none;
 }
 
 .hud-fork.show {
   opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
   transform: translate(-50%, 0);
 }
 
@@ -1143,11 +1147,16 @@ body {
   font-size: 1.05rem;
   white-space: nowrap;
   opacity: 0;
-  transition: opacity var(--t-ui) var(--ease-out);
+  visibility: hidden;
+  transition:
+    opacity var(--t-ui) var(--ease-out),
+    visibility 0s linear var(--t-ui);
 }
 
 .hud-prompt.show {
   opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 /* --- click to start / resume ------------------------------------------------ */
@@ -1164,9 +1173,15 @@ body {
   transition: opacity var(--t-ui) var(--ease-out);
 }
 
+/* Hidden: faded, then out of the accessibility tree and out of reach of clicks (M6-26). The visibility flip
+   waits for the fade on the way out and has no delay on the way in. */
 .overlay.hidden {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
+  transition:
+    opacity var(--t-ui) var(--ease-out),
+    visibility 0s linear var(--t-ui);
 }
 
 .overlay.prompt {
@@ -1275,11 +1290,16 @@ body {
   font-weight: 700;
   font-size: 0.95rem;
   opacity: 0;
-  transition: opacity var(--t-ui) var(--ease-out);
+  visibility: hidden;
+  transition:
+    opacity var(--t-ui) var(--ease-out),
+    visibility 0s linear var(--t-ui);
 }
 
 .hint.show {
   opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
 }
 
 .notice {
