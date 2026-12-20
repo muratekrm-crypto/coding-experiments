@@ -277,6 +277,12 @@ and at each milestone exit.
   M6-2, M6-29), M6-c (tier 2: M6-28, M6-3) and M6-17 (tier 4: art direction, with a demo after it). M6-4
   (tilt-shift) waits for M6-17, which may add the post-processing pass it goes in. Usage by the session's
   own count about 33% ($657 at 06:20 UTC).
+- Merged 2026-12-20 at about 06:50 UTC: M6-a (tier 1, D262 to D264), back after 12 minutes. The page's icon
+  is files of its own (an SVG and two PNGs by relative links; the title already followed the language;
+  UI-022 done); the click-to-resume card, the fork's dial, the prompt line and the hint line leave the
+  accessibility tree once faded; the daylight ease hands over its last frame, and staged screens draw the
+  whole ease. `npm run check` on the merge: PASS (11/11 steps, 406 s, with three jobs running). The browser
+  specs that read those elements run together once M6-b and M6-c are merged.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
