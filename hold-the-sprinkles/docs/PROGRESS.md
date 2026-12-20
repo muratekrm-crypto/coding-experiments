@@ -591,6 +591,12 @@ the work does not wait for the answer.
   and whether to go on. Next when the work goes on, in order: M6-14 (a settings test for every comfort
   option), M6-9 (the heads-up layout), M6-7, M6-15 and M6-16 (tier 3); M6-19, M6-20, M6-21 and M6-24 (tier
   4); then M6-25, the M6 exit with a demo.
+- The user's answer (2026-12-20, about 21:50 UTC): "You can continue automaticly to other jobs without
+  asking me", then "No there is no usage limit anymore" (D339). The work goes on with no usage limit and no
+  asking, two jobs at a time in two streams (D340). Started at about 22:05 UTC, both from 0ff46538: M6-9
+  (tier 3, the heads-up layout at 1280 x 800, scaling, small and ultrawide windows, text scale 80 to 150%,
+  minimum text sizes) and M6-7 (tier 3, the zone outlines judged and the frosting's colour boundary softened
+  in the shader, with the world generation left as it is).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

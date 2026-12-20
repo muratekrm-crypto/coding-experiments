@@ -146,7 +146,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M6-6** The staff figure (apron, paper hat) for the ride-on's third-person view and the ending. *Ran
   2026-12-20, merged* (job M6-6; D284 to D286).
 - **M6-7** Zone outlines warped with noise and the colour boundary softened (a world-generation change:
-  balance checked again).
+  balance checked again). *Running from 2026-12-20* (job M6-7).
 - **M6-8** The cold open (at most 20 s, skippable), with control starting at the Pass. *Ran 2026-12-20,
   merged* (job M6-8; D302 to D307).
 - **M6-9** Heads-up layout at 1280 x 800, scaling, small and ultrawide windows, text scale 80 to 150%,
@@ -154,7 +154,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   layout wants. Note from M6-12: text on the page is never shrunk to fit a box (the brief: shorten the
   string instead); `scale.ts` scales the whole page with the window, and the two ellipsis rules
   (`.map-left-zone`, `.bind-slot`) stay only as a guard. `tests/e2e/turkish.spec.ts` compares each kind of
-  text's pixel size between English and Turkish: a change of sizes keeps the two equal.
+  text's pixel size between English and Turkish: a change of sizes keeps the two equal. *Running from
+  2026-12-20* (job M6-9).
 - **M6-10** The audio mix: five volume controls, the limiter, the voice cap, resuming the audio, variation
   in pitch and timing, the podcast preset. Since M6-5 (D283) the brush, scraper and vac textures sit apart
   in the spectrum (about 2.4 kHz, 640 Hz and 6.4 kHz), and every grain loop, the Glazier's deck too, is
@@ -321,6 +322,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 1. M5 exit: M5-1, M5-2, M5-3, M5-4, M5-5, M5-6, M5-7, M5-8, M5-9, M5-10, M5-11, M5-12.
 2. The late game (D190): LG-1, LG-2, LG-3, LG-4, LG-5, LG-6, LG-7, LG-8, LG-9 (M5-14 ran on
    2026-12-16); M5-15; then M5-13 (verify, commit, demo).
-3. M6: M6-1 to M6-24 and M6-26 to M6-33, then M6-25 (demo).
+3. M6: M6-1 to M6-24 and M6-26 to M6-33, then M6-25 (demo). From 2026-12-20 the jobs left run in two
+   streams, two at a time (D340): M6-9, M6-14, M6-20, M6-24, M6-15; and M6-7, M6-19, M6-21, M6-16.
 4. M7: M7-1 to M7-13, LG-10 (with the late bands of D190), then M7-14 (the final review) and the demo.
 5. Stretch goals S-1 to S-4, only after every check passes.
