@@ -58,12 +58,12 @@ describe('the Employee Handbook table', () => {
     }
   });
 
-  it('puts every control on the controls page once, but the one that does nothing yet', () => {
+  it('puts every control on the controls page once', () => {
     const listed = CONTROL_ROWS.flatMap((r) => r.actions);
     expect(new Set(listed).size).toBe(listed.length);
     for (const a of listed) expect(ACTIONS as readonly string[], a).toContain(a);
     for (const a of ACTIONS) expect(listed.includes(a) !== CONTROLS_UNLISTED.includes(a), a).toBe(true);
-    expect(CONTROLS_UNLISTED).toEqual(['perf']);
+    expect(CONTROLS_UNLISTED).toEqual([]);
     for (let i = 0; i < CONTROL_ROWS.length; i++) {
       for (const table of [EN, TR] as Record<string, string>[]) expect(table[hbControlKey(i)].length, CONTROL_ROWS[i].id).toBeLessThanOrEqual(30);
     }

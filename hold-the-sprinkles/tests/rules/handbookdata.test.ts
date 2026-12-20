@@ -181,7 +181,8 @@ describe('the Employee Handbook', () => {
     expect(r.get('interact')).toMatchObject({ kbm: 'E', pad: 'b0' });
     expect(r.get('handbook')).toMatchObject({ kbm: 'H', pad: '–' });
     expect(r.has('fork')).toBe(false);
-    expect([...r.keys()]).not.toContain('perf');
+    // the performance overlay's key (Backquote), on the keyboard only
+    expect(r.get('perf')).toMatchObject({ kbm: 'Backquote', pad: '–' });
     own(sim, { 'fork.unlock': 1 });
     r = rows(DEFAULT_BINDINGS);
     expect(r.get('fork')).toMatchObject({ label: 'Hold the dowsing fork', kbm: 'F', pad: 'b12' });

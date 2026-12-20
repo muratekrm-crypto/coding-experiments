@@ -2,7 +2,11 @@
 // abstract actions. Devices add together (handheld PCs send mouse and gamepad at
 // once). Bindings follow physical key positions (KeyboardEvent.code), so the
 // defaults work on keyboards that are not QWERTY. Only the prompts on screen
-// depend on which device was used last.
+// depend on which device was used last. Labels name the key the player's own
+// layout prints where the browser can tell (navigator.keyboard.getLayoutMap),
+// and the key's QWERTY name where it cannot.
+
+import { t } from '../i18n/index.ts';
 
 export const ACTIONS = [
   'moveF',
@@ -123,7 +127,6 @@ export function bindingConflicts(bindings: Record<Action, string[]>, action: Act
 }
 
 const KEY_LABELS: Record<string, string> = {
-  Space: 'Space',
   ShiftLeft: 'Shift',
   ShiftRight: 'Shift',
   ControlLeft: 'Ctrl',
@@ -169,6 +172,20 @@ const PAD_LABELS: Record<string, string> = {
   'a3+': 'R↓',
 };
 
+/** A stick pushed this far from the middle gives its direction to a listening slot. */
+const CAPTURE_AXIS = 0.6;
+/** While a gamepad slot listens, B held this long goes back instead of being bound (milliseconds). */
+export const BACK_HOLD_MS = 500;
+
+/** Upper-case a key's printed character as the keycap shows it: one character, Turkish i's kept apart on a Turkish layout. */
+export function capLabel(ch: string, turkish: boolean): string {
+  const up = turkish ? ch.toLocaleUpperCase('tr-TR') : ch.toUpperCase();
+  return [...up].length === 1 ? up : ch;
+}
+
+/** Which kind of press a listening slot takes: keys, mouse buttons and the wheel, or gamepad buttons and stick directions. */
+export type CaptureKind = 'kbm' | 'pad';
+
 export class Input {
   /** Which device the player touched last: decides the glyphs in prompts. */
   device: Device = 'kbm';
@@ -199,10 +216,22 @@ export class Input {
   private readonly deviceListeners: ((d: Device) => void)[] = [];
   private readonly lockListeners: ((locked: boolean, byEscape: boolean) => void)[] = [];
   private capture: ((code: string | null) => void) | null = null;
+  private captureKind: CaptureKind = 'kbm';
+  /** While a gamepad slot listens: when B went down (-1: it is not held), so a tap binds it and a hold goes back. */
+  private backSince = -1;
+  /** The sticks' raw position at the last poll, so a listening slot takes a push, not a stick already held over. */
+  private readonly capAxes = [0, 0, 0, 0];
+  /** Gamepad buttons a listening slot just took: they do nothing more until they are let go. */
+  private readonly padIgnore = new Uint8Array(20);
+  /** The mouse button a listening slot just took: its click, auxclick and context menu are swallowed. */
+  private swallowButton = -1;
   private readonly padPrev = new Uint8Array(20);
   private navRepeatAt = 0;
   private navHeld: UiNav | null = null;
   private layout: Map<string, string> | null = null;
+  private layoutTurkish = false;
+  /** The layout map arrived or changed (labels on screen may want redrawing). */
+  onLayout: (() => void) | null = null;
   private wantLock = false;
   /** Numbers each request for the pointer; a request that is no longer the latest one is ignored. */
   private lockSeq = 0;
@@ -232,15 +261,39 @@ export class Input {
     on(document, 'pointerlockerror', () => {
       if (!this.lockByPromise) this.lockFailed(this.lockSeq);
     });
+    // A listening slot takes the next mouse button or wheel turn anywhere on the page (the settings
+    // screen is over the canvas), before anything else hears it; the click that follows is swallowed.
+    on(window, 'mousedown', (e: MouseEvent) => this.captureMouse(e), { capture: true });
+    on(window, 'wheel', (e: WheelEvent) => this.captureWheel(e), { capture: true, passive: false });
+    const swallow = (e: MouseEvent): void => {
+      if (this.swallowButton < 0 || e.button !== this.swallowButton) return;
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    on(window, 'click', swallow, { capture: true });
+    on(window, 'auxclick', swallow, { capture: true });
+    on(window, 'contextmenu', swallow, { capture: true });
+    on(window, 'mouseup', (e: MouseEvent) => {
+      if (e.button === this.swallowButton) setTimeout(() => (this.swallowButton = -1), 0);
+    });
+    // the layout can change while the page is open: read it again when the window comes back
+    on(window, 'focus', () => this.refreshLayout());
+    this.refreshLayout();
+  }
+
+  /** Ask the browser which character each key prints on the player's layout (Chromium; elsewhere the QWERTY names stay). */
+  refreshLayout(): void {
     const kb = (navigator as Navigator & { keyboard?: { getLayoutMap?: () => Promise<Map<string, string>> } }).keyboard;
-    if (kb?.getLayoutMap) {
-      kb.getLayoutMap().then(
-        (m) => {
-          this.layout = m;
-        },
-        () => undefined,
-      );
-    }
+    if (!kb?.getLayoutMap) return;
+    kb.getLayoutMap().then(
+      (m) => {
+        const before = this.layout ? [...this.layout].join() : '';
+        this.layout = m;
+        this.layoutTurkish = [...m.values()].some((ch) => ch === 'ı' || ch === 'ğ' || ch === 'ş');
+        if ([...m].join() !== before) this.onLayout?.();
+      },
+      () => undefined,
+    );
   }
 
   destroy(): void {
@@ -270,9 +323,53 @@ export class Input {
     }
   }
 
-  /** The next key, button or pad press is reported here instead of acting. Null means it was cancelled with Escape. */
-  captureNext(fn: (code: string | null) => void): void {
+  /**
+   * The next press of one kind is reported here instead of acting: a key, mouse button or wheel turn
+   * ('kbm'), or a gamepad button or stick direction ('pad'). Presses of the other kind act as usual.
+   * Null means the listening stopped without a binding: Escape (which then goes on to do what it does
+   * everywhere: back), B held on the gamepad (which goes back), or cancelCapture().
+   */
+  captureNext(fn: (code: string | null) => void, kind: CaptureKind): void {
+    this.endCapture(null);
     this.capture = fn;
+    this.captureKind = kind;
+    this.backSince = -1;
+  }
+
+  /** A slot is listening. */
+  get capturing(): CaptureKind | null {
+    return this.capture ? this.captureKind : null;
+  }
+
+  /** Stop listening (the screen closed, the player chose another slot). */
+  cancelCapture(): void {
+    this.endCapture(null);
+  }
+
+  private endCapture(code: string | null): void {
+    const fn = this.capture;
+    this.capture = null;
+    this.backSince = -1;
+    fn?.(code);
+  }
+
+  private captureMouse(e: MouseEvent): void {
+    if (!this.capture || this.captureKind !== 'kbm') return;
+    // the listening panel's own buttons (Cancel) are clicked, not bound
+    if (e.target instanceof Element && e.target.closest('[data-capture-skip]')) return;
+    e.preventDefault();
+    e.stopPropagation();
+    this.setDevice('kbm');
+    this.swallowButton = e.button;
+    this.endCapture('mouse:' + e.button);
+  }
+
+  private captureWheel(e: WheelEvent): void {
+    if (!this.capture || this.captureKind !== 'kbm' || e.deltaY === 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    this.setDevice('kbm');
+    this.endCapture(e.deltaY > 0 ? 'wheel:down' : 'wheel:up');
   }
 
   /** A short label for the action's binding on the device in use ("E", "RT", "LMB"). */
@@ -296,15 +393,16 @@ export class Input {
     const [dev, id] = code.split(':');
     if (dev === 'key') {
       const fromLayout = this.layout?.get(id);
-      if (fromLayout && fromLayout.trim()) return fromLayout.toUpperCase();
+      if (fromLayout && fromLayout.trim()) return capLabel(fromLayout, this.layoutTurkish);
+      if (id === 'Space') return t('key.space');
       if (KEY_LABELS[id]) return KEY_LABELS[id];
       if (id.startsWith('Key')) return id.slice(3);
       if (id.startsWith('Digit')) return id.slice(5);
       if (id.startsWith('Numpad')) return 'Num ' + id.slice(6);
       return id;
     }
-    if (dev === 'mouse') return id === '0' ? 'LMB' : id === '1' ? 'MMB' : id === '2' ? 'RMB' : 'M' + (Number(id) + 1);
-    if (dev === 'wheel') return id === 'up' ? 'Wheel↑' : 'Wheel↓';
+    if (dev === 'mouse') return id === '0' ? t('key.lmb') : id === '1' ? t('key.mmb') : id === '2' ? t('key.rmb') : t('key.mouseN', { n: Number(id) + 1 });
+    if (dev === 'wheel') return t('key.wheel', { dir: id === 'up' ? '↑' : '↓' });
     if (dev === 'pad') return PAD_LABELS[id] ?? id;
     return code;
   }
@@ -489,14 +587,18 @@ export class Input {
   private onKey(e: KeyboardEvent, down: boolean): void {
     if (e.isComposing) return;
     const code = 'key:' + e.code;
-    if (!this.capture && this.passThrough?.(code) && !this.heldKeys.has(code)) return;
     if (down && this.capture) {
-      e.preventDefault();
-      const fn = this.capture;
-      this.capture = null;
-      fn(e.code === 'Escape' ? null : code);
-      return;
+      if (e.code === 'Escape') {
+        // never bound by pressing it: the listening stops, and Escape goes on to do what it does everywhere
+        this.endCapture(null);
+      } else if (this.captureKind === 'kbm') {
+        e.preventDefault();
+        this.setDevice('kbm');
+        if (!e.repeat) this.endCapture(code);
+        return;
+      }
     }
+    if (this.passThrough?.(code) && !this.heldKeys.has(code)) return;
     const bound = this.codeToActions.has(code);
     if (bound && !(e.ctrlKey || e.metaKey || e.altKey)) e.preventDefault();
     if (down) {
@@ -534,13 +636,6 @@ export class Input {
     const code = 'mouse:' + e.button;
     if (down) {
       this.setDevice('kbm');
-      if (this.capture) {
-        e.preventDefault();
-        const fn = this.capture;
-        this.capture = null;
-        fn(code);
-        return;
-      }
       this.heldButtons.add(e.button);
       if (this.dragLook) this.dragging = true;
       this.setCode(code, this.mouseVal, 1);
@@ -563,12 +658,6 @@ export class Input {
     e.preventDefault();
     if (e.deltaY === 0) return;
     const code = e.deltaY > 0 ? 'wheel:down' : 'wheel:up';
-    if (this.capture) {
-      const fn = this.capture;
-      this.capture = null;
-      fn(code);
-      return;
-    }
     const list = this.codeToActions.get(code);
     if (list) for (const i of list) this.fire(i);
   }
@@ -598,6 +687,9 @@ export class Input {
     for (let i = 0; i < N; i++) this.prevDown[i] = this.keyVal[i] + this.mouseVal[i] + pv[i] > 0.5 ? 1 : 0;
     pv.fill(0);
     let nav: UiNav | null = null;
+    // a gamepad slot listening: no menu navigation from the pad meanwhile (its presses are the binding)
+    const listening = this.capture !== null && this.captureKind === 'pad';
+    let quiet = listening;
     if (pad) {
       let active = false;
       // Sticks: radial dead zone, then the response curve on the magnitude.
@@ -614,6 +706,10 @@ export class Input {
         }
       }
       for (let a = 0; a < 4; a++) {
+        const raw = pad.axes[a] ?? 0;
+        // a listening slot takes a stick pushed past the mark from inside it, not one already held over
+        if (listening && this.capture && Math.abs(raw) > CAPTURE_AXIS && Math.abs(this.capAxes[a]) <= CAPTURE_AXIS) this.endCapture('pad:a' + a + (raw > 0 ? '+' : '-'));
+        this.capAxes[a] = raw;
         if (ax[a] === 0) continue;
         const list = this.codeToActions.get('pad:a' + a + (ax[a] > 0 ? '+' : '-'));
         if (list) for (const i of list) pv[i] = Math.max(pv[i], Math.abs(ax[a]));
@@ -622,15 +718,34 @@ export class Input {
       for (let b = 0; b < nb; b++) {
         const btn = pad.buttons[b];
         const pressed = btn.pressed || btn.value > 0.5;
-        if (pressed) {
-          active = true;
-          if (this.capture && !this.padPrev[b]) {
-            const fn = this.capture;
-            this.capture = null;
+        if (listening && this.capture) {
+          // B is bound by a tap, and held it goes back as it does in every menu (one press, held)
+          if (b === 1) {
+            if (pressed && !this.padPrev[b]) this.backSince = nowMs;
+            else if (pressed && this.backSince >= 0 && nowMs - this.backSince >= BACK_HOLD_MS) {
+              this.endCapture(null);
+              nav = 'back';
+              quiet = false;
+            } else if (!pressed && this.padPrev[b] && this.backSince >= 0) this.endCapture('pad:b1');
+          } else if (pressed && !this.padPrev[b]) {
+            this.opts.padPress?.();
+            this.padIgnore[b] = 1;
+            this.endCapture('pad:b' + b);
+          }
+          if (pressed) active = true;
+          this.padPrev[b] = pressed ? 1 : 0;
+          continue;
+        }
+        if (this.padIgnore[b]) {
+          if (pressed) {
+            active = true;
             this.padPrev[b] = 1;
-            fn('pad:b' + b);
             continue;
           }
+          this.padIgnore[b] = 0;
+        }
+        if (pressed) {
+          active = true;
           const list = this.codeToActions.get('pad:b' + b);
           if (list) for (const i of list) pv[i] = Math.max(pv[i], b === 6 || b === 7 ? Math.max(btn.value, 0.51) : 1);
         }
@@ -653,15 +768,17 @@ export class Input {
       if (dir !== this.navHeld) {
         this.navHeld = dir;
         this.navRepeatAt = nowMs + 380;
-        if (dir) nav = dir;
+        if (dir && !quiet) nav = dir;
       } else if (dir && nowMs >= this.navRepeatAt) {
         this.navRepeatAt = nowMs + 110;
-        nav = dir;
+        if (!quiet) nav = dir;
       }
       if (active) this.setDevice('pad');
     } else {
       this.padPrev.fill(0);
+      this.padIgnore.fill(0);
       this.navHeld = null;
+      this.capAxes.fill(0);
     }
     for (let i = 0; i < N; i++) {
       const after = this.keyVal[i] + this.mouseVal[i] + pv[i] > 0.5;

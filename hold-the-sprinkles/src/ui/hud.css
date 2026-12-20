@@ -1118,15 +1118,6 @@ textarea {
   stroke: var(--receipt);
   stroke-width: 2.2;
 }
-.reticle .dot {
-  fill: var(--receipt);
-  stroke: var(--choc);
-  stroke-width: 1.2;
-  display: none;
-}
-.reticle.centre-dot .dot {
-  display: inline;
-}
 .reticle.far svg {
   opacity: 0.45;
   transform: scale(0.7);
@@ -1158,9 +1149,86 @@ textarea {
 .reticle.contrast .hc-in {
   display: inline;
 }
-.reticle.contrast .dot {
+
+/* The centre dot (a comfort option, docs/SPEC.md "Stomach"; M6-23): its own element at the middle of the view,
+   so it stays put while Steady Hands moves the reticle, and over the tube and zipline rides and the Glazier's
+   camera from behind, when a still point helps most. The size of the dot that sat in the ring before. */
+.centre-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: -0.25rem 0 0 -0.25rem;
+  pointer-events: none;
+}
+.centre-dot.hidden {
+  display: none;
+}
+.centre-dot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.centre-dot circle {
+  fill: var(--receipt);
+  stroke: var(--choc);
+  stroke-width: 1.2;
+}
+.centre-dot.contrast circle {
   fill: #ffef00;
   stroke: #000;
+}
+
+/* The shift clock (a comfort option, off by default; "Attention"; M6-23): a small tag at the bottom middle,
+   between the tool card and the pouch and under the prompt line, so it covers neither. */
+.hud-clock {
+  position: absolute;
+  left: 50%;
+  bottom: 1.2rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  padding: 0.15rem 0.7rem;
+  font-family: var(--font-body);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.hud-clock.hidden {
+  display: none;
+}
+.hud-clock .clock-label {
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+.hud-clock .clock-value {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The performance overlay (a setting, off by default; its key is the backquote): plain lines at the left,
+   above the tool card, on a dark box that reads over every frosting. */
+.hud-perf {
+  position: absolute;
+  left: 1.2rem;
+  bottom: 5.4rem;
+  padding: 0.3rem 0.55rem;
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: var(--receipt);
+  background: rgba(40, 24, 16, 0.78);
+  border-radius: 6px;
+  pointer-events: none;
+}
+.hud-perf.hidden {
+  display: none;
 }
 
 /* The name of the piece under the reticle (reticledata.ts): small, just under the ring, on a dark tag that

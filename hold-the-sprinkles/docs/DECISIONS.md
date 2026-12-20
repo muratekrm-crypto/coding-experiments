@@ -5348,3 +5348,114 @@ Numbered, newest last. One or two sentences of reasoning each.
     2026-12-16: the work stops when the weekly usage reaches 50%. Usage is estimated from the user's last
     figure; no new job starts past about 46% by the estimate, and at about 48% the work stops and the user
     is told why.
+- **D321. The settings have two tabs, and the options are grouped as the brief groups them (M6, job M6-23;
+  CMF-001).**
+  - The Options tab runs Language, Hands, Stomach, Eyes, Attention, Sound and Graphics, Language first so
+    that the rest can be read. Hands: hold or toggle for the tool, the Glazier's throttle, sprint and Steady
+    Hands; pouring on arrival; mouse and stick sensitivity, invert for each device, the dead zone, the
+    curve, Steady Hands' speed and aim smoothing. Stomach: field of view, centre dot, top walking speed,
+    screen shake, reduced motion, the Glazier's camera rows, the tube fade, brightness and glow. Eyes:
+    reduce flashing, colour-blind, text size, the high-contrast reticle. Attention: pausing in the
+    background, the shift clock, payback estimates. Graphics: the preset, render scale, full screen and the
+    performance overlay.
+  - The Controls tab holds the rebinding page (D323). Both tabs are the same from the title and from the
+    break card, and nothing is locked at any point of a shift (the brief: "available from the first minute,
+    in settings, and none of it is an unlock").
+  - Tilt-shift gets no row: it follows the preset and reduced motion (D280), so the unused `tiltShift`
+    setting is removed; an old stored value is dropped when the settings are cleaned on load.
+  - *Rejected:* one long page with the 32 binding rows under the options (it buries the options); a separate
+    controls screen on the break card (a second way in to keep in step).
+- **D322. Full screen is a switch that shows the browser's state and is not stored (M6, job M6-23;
+  CMF-045).**
+  - The row reads `document.fullscreenElement` and follows `fullscreenchange`, so it is right when the
+    browser leaves full screen by itself (Escape, F11). The key (V) and the row share one toggle, which
+    works on the title, in menus and at work.
+  - *Rejected:* storing it. A browser refuses full screen without a click or a key press, so a stored "on"
+    could not be honoured at load, and it would be wrong whenever the browser left by itself.
+- **D323. Rebinding: two slots a device for every action; a conflict is named, and the player chooses (M6,
+  job M6-23; CMF-006).**
+  - Every action has two keyboard-and-mouse slots and two gamepad slots. Choosing a slot (a click, Enter, or
+    the pad's south button) makes it listen; a key, mouse button, wheel direction, pad button or stick
+    direction (past 0.6) binds it. Delete, Backspace or the pad's west button clears a slot; Default puts
+    one action back and Reset all puts back everything (`src/platform/rebind.ts`, `src/ui/bindings.ts`).
+  - When another action holds the press, a notice names it ("M already does Map.") and says what a swap
+    would do ("Swap gives Map Space instead."). The player chooses Swap (the other action takes this slot's
+    old press, or loses it if the slot was empty), Keep both, or Cancel.
+  - Walking forward, using the tool, interacting, taking a break and the catalog are never left with no
+    binding at all; the notice says so. Only actions that differ from the defaults are stored, in the
+    settings (apart from saves), and they are cleaned on load.
+  - *Rejected:* swapping without asking (surprising); forbidding one press on two actions (takes a choice
+    away); a required binding on each device (would stop a keyboard-only or pad-only player from clearing
+    the other device).
+- **D324. Escape always takes a break and binds nothing else; a listening slot never traps a menu (M6, job
+  M6-23; CMF-006).**
+  - The browser takes Escape to leave the pointer lock (D123), so Escape must always mean a break: it cannot
+    be bound to anything, and the first keyboard slot of Take a break is Escape and cannot change. A second
+    key can be added, and the pad's Menu binding can change.
+  - While a keyboard slot listens, one Escape stops the listening and leaves the menu, so every menu still
+    closes with one press. While a pad slot listens, a tap of B binds B and B held for half a second (by the
+    wall clock) stops the listening and goes back, as B does in every menu. A keyboard slot ignores the pad;
+    a pad slot ignores keys other than Escape.
+  - *Rejected:* Escape only stopping the listening (two presses to leave); B always going back (B, Hop's
+    default, could never be bound again).
+- **D325. Bindings are physical keys; their labels are what the player's own layout prints (M6, job M6-23;
+  CMF-007).**
+  - A binding is the key's position (`KeyboardEvent.code`), so the defaults work on keyboards that are not
+    QWERTY. The label is what the layout prints there, from `navigator.keyboard.getLayoutMap()` (read at
+    start and when the window gets the focus back), in capitals the Turkish way when the layout prints ı, ğ
+    or ş; without a layout map, the position's QWERTY name. Space, the mouse buttons and the wheel are named
+    from the string table (Space, LMB, MMB, RMB; Boşluk, Sol tık, Orta tık, Sağ tık).
+  - Pad labels use the common A, B, X, Y, LB, RB, LT, RT names for now; glyphs for each pad family are
+    M6-24's (CMF-011).
+  - *Rejected:* storing what the key prints (the defaults would break on AZERTY).
+- **D326. Steady Hands: the reticle goes to 85% of the way to the edge, pans slowly past it, and glides home
+  gently (M6, job M6-23, changed at the merge; CMF-012).**
+  - While Steady Hands is on the camera stays still and the reticle travels up to 85% of the way from the
+    middle to the edge of the view, measured as tangents so that it holds at any field of view and window
+    shape (at 80 degrees and 1280 x 800: about 33 degrees across and 22 up), with the ring and its name tag
+    still whole inside the view. The brief: "the view pans slowly only when the reticle reaches the edge".
+    Pushed on past the edge, the view turns by 35% of the push and never faster than 0.35 rad a second
+    (about 20 degrees a second), at any frame rate. Steady Hands' own sensitivity scales the reticle's speed
+    (50 gives 0.4 of the normal turn; 100 twice that). Plucking and the gust land where the reticle is.
+  - Let go, the view turns to where the reticle was while the reticle comes home, so the aim does not jump.
+    The job kept the old glide (a 0.12 s time constant, no cap), which with the wider range could swing the
+    view at up to about 270 degrees a second, too fast for the players this mode is for. At the merge it
+    became a capped ease (`glideStep`, `src/app/look.ts`): a 0.2 s time constant and never faster than 1.2
+    rad a second (about 69 degrees a second), settled in about two seconds from the edge
+    (tests/rules/comfort.test.ts 'let go, glides home gently').
+  - *Rejected:* a pan with no cap (fast at high mouse speeds); a range fixed in degrees (wrong on
+    ultrawide); a cut back to the middle on release (disorienting on a flat screen).
+- **D327. Aim smoothing, off unless chosen, is a lossless filter of 40 ms (M6, job M6-23; CMF-005).**
+  - The brief: "No aim smoothing or acceleration unless the player turns it on." Off (the default), the turn
+    is exactly 0.0016 rad a pixel at sensitivity 50 whatever the mouse's speed, under pointer lock or not.
+    On, a movement is paid out over the next frames with a 40 ms time constant (`smoothPay`): nothing is
+    lost and the result is the same at any frame rate. Turning it off pays out what is still owed at once.
+  - *Rejected:* a moving average over frames (depends on the frame rate).
+- **D328. The speed limiter holds walking speed and the Glazier's top speed, not its steering (M6, job
+  M6-23; CMF-016).**
+  - On foot the walk is held to one full push and then scaled by the limit (30 to 100%, default 100%), so a
+    diagonal is limited as much as a straight walk. On the Glazier the throttle is scaled, so its top speed
+    falls with the setting, and the steering is not, so it turns as sharply. The limit reaches the
+    simulation only through the input frames, so a seed and its command log still give the same hash.
+  - *Rejected:* limiting only the walk (it leaves the fastest motion in the game untouched).
+- **D329. Every shake of the view passes through one place, scaled by the setting (M6, job M6-23;
+  CMF-020).**
+  - `ViewShake` (`src/render/shake.ts`, the renderer's `shake`) takes the screen shake setting as its
+    percent; at 0 it moves nothing. The cold open's jolt and the Glazier's rumble pass through it. M6-21
+    adds the feedback table's shake tiers through `renderer.shake.kick(amp, secs, hz)` (at most 8 at once,
+    their directions spaced by the golden angle); the test hook is `__hts.shake(amp, secs, hz)`. The hand's
+    own trembles are the hand, not the view.
+  - *Rejected:* a scale at each source (easy to miss for the next one).
+- **D330. The shift clock: bottom centre, off by default, the simulation's own tick (M6, job M6-23;
+  CMF-039).**
+  - It sits at the bottom centre, clear of the prompt line, the tool card, the pouch and the counter, and
+    reads "Shift m:ss", or h:mm:ss past an hour ("Mesai" in Turkish). It shows `s.tick`, held at `endTick`
+    after the bell: the tick already includes the away time that was credited, so it is the brief's "time
+    played plus any away time that was credited", the clock best times use (D181). It stops while the world
+    is stopped. M6-9 may move it when the heads-up display is laid out.
+- **D331. The camera never bobs, sways or blurs; the hand's own walking bob stays (M6, job M6-23;
+  CMF-014).**
+  - Measured walking and riding: the eye keeps its height above the glaze within 1 mm and its roll stays
+    level, nothing blurs with motion, and standing still the view does not drift. The hand model's small bob
+    while walking is the hand, not the head (the brief: "No head bob, no motion blur, no camera sway by
+    default"), and reduced motion removes it.

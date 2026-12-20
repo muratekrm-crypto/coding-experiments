@@ -32,6 +32,8 @@ import { NAME_QUIET, reticleNameKey } from './reticledata.ts';
 import { ticketPlace, ticketTarget, tutorialPrompt } from './ticketdata.ts';
 import { TICKETS } from '../content/tickets.ts';
 import { fmtNum, itemValues } from './values.ts';
+import { fmtClock } from '../i18n/format.ts';
+import { PerfOverlay, type PerfReading } from './perf.ts';
 
 export interface HudFrame {
   sim: Sim;
@@ -49,8 +51,13 @@ export interface HudFrame {
   reticleX: number;
   reticleY: number;
   reducedMotion: boolean;
+  /** The centre dot: always at the middle of the view while it is on, wherever Steady Hands puts the reticle. */
   centreDot: boolean;
   highContrast: boolean;
+  /** The shift clock on screen (a setting, off by default): its seconds, or null when it is off. */
+  shiftClock: number | null;
+  /** The performance overlay (a setting, off by default): this frame's reading, or null when it is off. */
+  perf: PerfReading | null;
   /** Labels of the bindings the prompts name, on the device in use. */
   useGlyph: string;
   catalogGlyph: string;
@@ -221,6 +228,14 @@ export class Hud {
   /** Rows in the rate panel as last drawn (0: hidden): when it changes, a card that is up is put clear of it again. */
   private panelRows = 0;
   private readonly reticle: HTMLElement;
+  /** The centre dot, apart from the reticle: it stays at the middle of the view when Steady Hands moves the reticle. */
+  private readonly centreDot: HTMLElement;
+  /** The shift clock, under the prompt line at the bottom: its label and its time as last drawn. */
+  private readonly clock: HTMLElement;
+  private readonly clockLabel: HTMLElement;
+  private readonly clockValue: HTMLElement;
+  private clockShown = '';
+  private readonly perf: PerfOverlay;
   /** The name of the piece under the reticle (reticledata.ts), and seconds since the player's last pluck. */
   private readonly reticleName: HTMLElement;
   private sincePluck = NAME_QUIET;
@@ -344,7 +359,7 @@ export class Hud {
     this.toolSlots = el('div', 'tool-slots', ttext);
 
     this.reticle = el('div', 'reticle', this.root);
-    this.reticle.innerHTML = '<svg viewBox="-16 -16 32 32"><circle class="ring-out" r="8"/><circle class="ring-in" r="8"/><circle class="hc-out" r="9.4"/><circle class="hc-in" r="9.4"/><circle class="dot" r="2.2"/></svg>';
+    this.reticle.innerHTML = '<svg viewBox="-16 -16 32 32"><circle class="ring-out" r="8"/><circle class="ring-in" r="8"/><circle class="hc-out" r="9.4"/><circle class="hc-in" r="9.4"/></svg>';
     this.reticle.addEventListener('animationend', () => this.reticle.classList.remove('pulse'));
     this.reticleName = el('div', 'reticle-name', this.root);
 
@@ -386,6 +401,16 @@ export class Hud {
     for (let i = 0; i < 6; i++) el('div', 'travel-ring', tunnel).style.setProperty('--k', String(i));
     this.travelText = el('div', 'travel-text', this.travel);
 
+    // The centre dot (a comfort option): over the tube ride too, which is when a still point helps most.
+    this.centreDot = el('div', 'centre-dot hidden', this.root);
+    this.centreDot.setAttribute('aria-hidden', 'true');
+    this.centreDot.innerHTML = '<svg viewBox="-4 -4 8 8"><circle r="2.2"/></svg>';
+    // The shift clock (a comfort option, off by default): time played plus credited away time.
+    this.clock = el('div', 'hud-clock tag hidden', this.root);
+    this.clockLabel = el('span', 'clock-label', this.clock);
+    this.clockValue = el('span', 'clock-value', this.clock);
+    this.perf = new PerfOverlay(this.root);
+
     this.overlay = el('div', 'overlay', this.root);
     const card = el('div', 'overlay-card tag', this.overlay);
     this.overlayTitle = el('div', 'overlay-title', card);
@@ -413,6 +438,9 @@ export class Hud {
     this.moneyLabel.textContent = t('hud.money');
     this.pouchLabel.textContent = t('hud.pouch');
     this.coldSkipLabel.textContent = t('hud.skip');
+    this.clockLabel.textContent = t('hud.shiftClock');
+    this.clockShown = '';
+    this.perf.relabel();
     for (const [a, b] of this.pauseBtns) b.textContent = t(PAUSE_KEYS[a]);
     this.setOverlay(this.overlayMode);
     this.shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '', label: '', fund: '', name: '' };
@@ -1024,9 +1052,10 @@ export class Hud {
       sh.reticle = ret;
       this.reticle.classList.toggle('far', !ok);
       this.reticle.classList.toggle('target', aim.ok && aim.n > 0);
-      this.reticle.classList.toggle('centre-dot', f.centreDot);
       this.reticle.classList.toggle('contrast', f.highContrast);
       this.reticleName.classList.toggle('contrast', f.highContrast);
+      this.centreDot.classList.toggle('hidden', !f.centreDot);
+      this.centreDot.classList.toggle('contrast', f.highContrast);
     }
     const shift = f.reticleX !== 0 || f.reticleY !== 0 ? `translate(${f.reticleX}px, ${f.reticleY}px)` : '';
     this.reticle.style.transform = shift;
@@ -1042,6 +1071,15 @@ export class Hud {
       this.reticleName.classList.toggle('show', name !== '');
     }
     this.reticleName.style.translate = shift ? `${f.reticleX}px ${f.reticleY}px` : '';
+
+    // the shift clock: the rules' own clock, so it stands still whenever the world does
+    const clockText = f.shiftClock === null ? '' : fmtClock(f.shiftClock);
+    if (clockText !== this.clockShown) {
+      this.clockShown = clockText;
+      this.clock.classList.toggle('hidden', clockText === '');
+      if (clockText) this.clockValue.textContent = clockText;
+    }
+    this.perf.update(f.dt, f.perf);
 
     this.updateTravel(f);
     this.updateCompass(f);

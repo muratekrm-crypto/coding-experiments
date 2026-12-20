@@ -49,7 +49,6 @@ export class ColdOpenClock {
   readonly view: ColdView = { t: 0, reduced: false, print: 0, stamp: 0, flash: 0, jolt: 0, hand: 0 };
   private line: ColdTimeline = COLD_OPEN;
   private calmFlash = false;
-  private shake = 1;
   private lastMillions = 0;
 
   get active(): boolean {
@@ -60,13 +59,15 @@ export class ColdOpenClock {
     return this.line;
   }
 
-  /** Begin, with the comfort settings as they are now (they hold for this cold open). */
-  start(reducedMotion: boolean, reduceFlashing: boolean, shake: number): void {
+  /**
+   * Begin, with the comfort settings as they are now (they hold for this cold open). The stamp's jolt is
+   * made here at its size for a shake setting of 100%; the renderer scales it (render/shake.ts).
+   */
+  start(reducedMotion: boolean, reduceFlashing: boolean): void {
     this.t = 0;
     this.line = coldTimeline(reducedMotion);
     this.view.reduced = reducedMotion;
     this.calmFlash = reduceFlashing;
-    this.shake = Math.min(1, Math.max(0, shake / 100));
     this.lastMillions = 0;
     this.fill();
   }
@@ -125,7 +126,7 @@ export class ColdOpenClock {
     v.stamp = ease(t, line.stamp[0], line.stamp[1]);
     const since = t - line.stamp[1];
     v.flash = !this.calmFlash && since >= 0 && since < STAMP_FLASH_SECS ? 1 : 0;
-    v.jolt = !v.reduced && since >= 0 && since < STAMP_JOLT.secs ? STAMP_JOLT.amp * this.shake * Math.exp(-since * 12) * Math.cos(since * 70) : 0;
+    v.jolt = !v.reduced && since >= 0 && since < STAMP_JOLT.secs ? STAMP_JOLT.amp * Math.exp(-since * 12) * Math.cos(since * 70) : 0;
     v.hand = ease(t, line.hand[0], line.hand[1]);
   }
 }

@@ -22,6 +22,7 @@ import { Beacons } from './beacons.ts';
 import { linearRgb } from './build.ts';
 import { DaylightClock } from './daylight.ts';
 import { PostFx, type PostQuality } from './post.ts';
+import { ViewShake } from './shake.ts';
 import { FILL_DIR, KEY_DIR, groundOf } from './rig.ts';
 import { SPOT, SpotlightClock } from './spotlight.ts';
 import { BLOB_SLOTS, makeDonut, type DonutUniforms } from './donut.ts';
@@ -368,6 +369,9 @@ export class GameRenderer {
   private width = 1;
   private height = 1;
   private reducedMotion = false;
+  /** Every shake of the view, scaled by the Screen shake setting (shake.ts). */
+  readonly shake = new ViewShake();
+  private readonly shakeAt = { up: 0, right: 0 };
   private highContrast = false;
   private colourBlind = false;
   private patternsHeldOff = false;
@@ -656,6 +660,7 @@ export class GameRenderer {
     this.hfov = s.fov;
     this.renderScale = s.renderScale;
     this.reducedMotion = s.reducedMotion;
+    this.shake.setPercent(s.shake);
     this.reduceFlashing = s.reduceFlashing;
     this.highContrast = s.highContrastReticle;
     this.shared.uBrightness.value = 0.6 + (s.brightness / 100) * 0.4;
@@ -1233,6 +1238,9 @@ export class GameRenderer {
     const r = this.right;
     const u = this.up;
     const w = this.fwd;
+    // a shake of the view moves the camera along its own up and right (shake.ts; nothing at 0%)
+    const sk = this.shakeAt;
+    if (sk.up !== 0 || sk.right !== 0) at.set(at.x + u.x * sk.up + r.x * sk.right, at.y + u.y * sk.up + r.y * sk.right, at.z + u.z * sk.up + r.z * sk.right);
     this.camMatrix.set(r.x, u.x, -w.x, at.x, r.y, u.y, -w.y, at.y, r.z, u.z, -w.z, at.z, 0, 0, 0, 1);
     this.camera.matrix.copy(this.camMatrix);
     this.camera.matrixWorld.copy(this.camMatrix);
@@ -1243,7 +1251,8 @@ export class GameRenderer {
   /** A new shift's cold open holds the camera: at the ticket, lifting to show the donut, and down to the player's eyes. */
   private coldCamera(c: ColdView): void {
     const q = this.coldPose;
-    coldCamera(c.t, coldTimeline(c.reduced), c.reduced, c.jolt, q);
+    // the stamp's jolt reaches the view through the shake setting (shake.ts)
+    coldCamera(c.t, coldTimeline(c.reduced), c.reduced, this.shake.scale(c.jolt) + this.shakeAt.up, q);
     this.right.set(q.right[0], q.right[1], q.right[2]);
     this.up.set(q.up[0], q.up[1], q.up[2]);
     this.fwd.set(q.fwd[0], q.fwd[1], q.fwd[2]);
@@ -1326,6 +1335,7 @@ export class GameRenderer {
     const t0 = performance.now();
     this.time += dt;
     this.shared.uTime.value = this.time % 3600;
+    this.shake.update(dt, this.shakeAt);
     this.placeCamera(view);
 
     if (this.lamp) {
@@ -1424,6 +1434,7 @@ export class GameRenderer {
         driver: view.third > 0.35,
         speed: Math.abs(p.rideV),
         calm: this.reducedMotion ? 1 : 0,
+        shake: this.shake.factor,
         time: this.time,
         see: this.fanPointOnScreen(view),
       });

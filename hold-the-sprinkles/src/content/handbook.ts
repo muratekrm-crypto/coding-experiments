@@ -119,7 +119,8 @@ export const CONTROL_ROWS: readonly ControlRow[] = [
   { id: 'handbook', actions: ['handbook'], show: 'each' },
   { id: 'pause', actions: ['pause'], show: 'each' },
   { id: 'fullscreen', actions: ['fullscreen'], show: 'each' },
+  { id: 'perf', actions: ['perf'], show: 'each' },
 ];
 
-/** Actions the controls page leaves out, and why: the performance overlay's key does nothing yet. */
-export const CONTROLS_UNLISTED: readonly string[] = ['perf'];
+/** Actions the controls page leaves out: none since the performance overlay's key does something (M6-23). */
+export const CONTROLS_UNLISTED: readonly string[] = [];

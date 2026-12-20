@@ -6,7 +6,7 @@ import { EYE_HEIGHT } from '../sim/geom.ts';
 import { atPass } from '../sim/catalog.ts';
 import { newGustPlan, planGust } from '../sim/fan.ts';
 import { inletInReach } from '../sim/inlets.ts';
-import { DT, attachSim, clearDirty, clearFx, createSim, neutralInput, type GameState, type InputFrame, type Sim, type SimEvent } from '../sim/state.ts';
+import { DT, TICK_HZ, attachSim, clearDirty, clearFx, createSim, neutralInput, type GameState, type InputFrame, type Sim, type SimEvent } from '../sim/state.ts';
 import { secondHelping } from '../sim/seconds.ts';
 import { applyCommand, refreshDerived, step, type Command } from '../sim/step.ts';
 import type { World } from '../sim/worldgen.ts';
@@ -30,6 +30,7 @@ import { FinaleClock } from './finale.ts';
 import { COLD_DONE, COLD_HAND, COLD_LIFT, COLD_PRINT, COLD_STAMP, COLD_TALLY, ColdOpenClock } from './coldopen.ts';
 import { DripClock, FlyClock } from './moments.ts';
 import type { UiMemory } from './save.ts';
+import type { PerfReading } from '../ui/perf.ts';
 
 const AUTOSAVE_SECONDS = 30;
 /** Seconds between drawn frames while quiet. */
@@ -166,6 +167,8 @@ export class Game {
    */
   readonly coldOpen = new ColdOpenClock();
   private readonly aimOut = { yaw: 0, pitch: 0 };
+  /** What the performance overlay reads each frame while it is on (reused). */
+  private readonly perf: PerfReading = { calls: 0, triangles: 0, cpuMs: 0, ticks: 0, width: 0, height: 0, preset: '' };
 
   constructor(sim: Sim, parts: GameParts) {
     this.sim = sim;
@@ -303,6 +306,11 @@ export class Game {
   frame(dt: number): void {
     const { input, controls, renderer, hud, sfx, settings } = this.parts;
     input.poll(performance.now());
+    // Steady Hands' edge is the view's own: the field of view and the window's shape as drawn
+    const tanV = Math.tan((renderer.camera.fov * Math.PI) / 360);
+    const tanH = tanV * renderer.camera.aspect;
+    controls.viewTanV = tanV;
+    controls.viewTanH = tanH;
     controls.updateLook(dt);
     // during a hit-pause the world (the rules and the effects) holds still; the camera still turns
     const held = this.running && this.hitPause > 0;
@@ -414,8 +422,6 @@ export class Game {
     controls.currentTool = () => this.sim.s.p.tool;
     renderer.setGhost(it.ghost.on ? it.placing : null, it.ghost.u, it.ghost.v, it.ghost.ok, it.ghost.radius);
     renderer.setLockerCall(this.parts.lockerSeen ? !this.parts.lockerSeen() : false);
-    const tanV = Math.tan((renderer.camera.fov * Math.PI) / 360);
-    const tanH = tanV * renderer.camera.aspect;
     const w = window.innerWidth;
     const h = window.innerHeight;
     hud.update({
@@ -431,6 +437,10 @@ export class Game {
       reducedMotion: st.reducedMotion,
       centreDot: st.centreDot,
       highContrast: st.highContrastReticle,
+      // the shift clock is the rules' tick, which credited away time also moves (sim/history.ts passTicks);
+      // it stops at the bell
+      shiftClock: st.shiftClock ? (s.endTick >= 0 ? s.endTick : s.tick) / TICK_HZ : null,
+      perf: st.perfOverlay ? this.perfReading() : null,
       useGlyph: input.glyph('use'),
       catalogGlyph: input.glyph('catalog'),
       tweezersGlyph: input.glyphOr('tool1', 'toolPrev'),
@@ -466,6 +476,19 @@ export class Game {
         void this.save();
       }
     }
+  }
+
+  private perfReading(): PerfReading {
+    const r = this.parts.renderer;
+    const out = this.perf;
+    out.calls = r.stats.calls;
+    out.triangles = r.stats.triangles;
+    out.cpuMs = r.stats.cpuMs;
+    out.ticks = this.ticks;
+    out.width = r.canvas.width;
+    out.height = r.canvas.height;
+    out.preset = r.preset;
+    return out;
   }
 
   save(): Promise<boolean> {

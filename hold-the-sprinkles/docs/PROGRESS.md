@@ -532,6 +532,21 @@ wait for the answer.
   covers the new settings text. Usage at the start, by the estimate anchored on the user's 38%: about 42.8%.
   New jobs stop at about 46%; at about 48% the work stops and the user is asked. The demo follows M6-23's
   merge.
+- Merged 2026-12-20 at about 20:25 UTC: M6-23 (tier 4, the comfort controls, D321 to D331), back after 78
+  minutes. The settings have two tabs: Options, grouped as the brief groups them (hands, stomach, eyes,
+  attention, sound, graphics) with the missing rows added (aim smoothing, screen shake, reduce flashing, the
+  shift clock, full screen, the performance overlay), and Controls, where every action can be rebound on the
+  keyboard and mouse and on the pad, with a notice that names a conflict and offers Swap, Keep both or
+  Cancel, and Default and Reset all. Keys are physical and labelled as the player's layout prints them.
+  Steady Hands takes the reticle to near the edge and pans slowly past it; at the merge its release glide
+  was capped at about 69 degrees a second (the job's could swing at about 270). Aim smoothing exists and is
+  off; the speed limiter also holds the Glazier's top speed; every view shake passes through one place; the
+  shift clock shows at the bottom centre when switched on. CMF-002 to CMF-009, CMF-012 to CMF-016, CMF-020,
+  CMF-039 to CMF-042 and CMF-045 done; CMF-001 stays doing until M6-14 has a test for every option. `npm run
+  check` on the merge: PASS (11/11 steps, 373 s; 11 @check browser tests). On the merged tree comfort.spec
+  and comfort.lock.spec pass, 22 of 22 (10.1 min; the Steady Hands test with the capped glide included).
+  Pictures in `docs/screenshots/m6/comfort/` (looked at: the Controls page, a conflict, the Turkish hands
+  group, Steady Hands at the edge).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

@@ -292,7 +292,26 @@ async function boot(): Promise<void> {
     },
     colourBlind: () => settings.s.colourBlind,
   });
-  const settingsScreen = new SettingsScreen(ui, settings, { close: () => screens.close() });
+  /** Full screen from its key, the settings row and the cold open alike; the row reads the browser's own state. */
+  const toggleFullscreen = (): void => {
+    if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    else void document.documentElement.requestFullscreen().catch(() => undefined);
+  };
+  const settingsScreen = new SettingsScreen(ui, settings, {
+    close: () => screens.close(),
+    fullscreen: () => document.fullscreenElement !== null,
+    toggleFullscreen,
+    captureNext: (fn, kind) => input.captureNext(fn, kind),
+    cancelCapture: () => input.cancelCapture(),
+    capturing: () => input.capturing,
+    codeLabel: (code) => input.codeLabel(code),
+    pad: () => input.device === 'pad',
+  });
+  // the keyboard's layout changed (another layout chosen, the window back in focus): the key names follow
+  input.onLayout = () => {
+    settingsScreen.refresh();
+    if (screens.current === handbook) handbook.relabel();
+  };
   const creditsScreen = new CreditsScreen(ui, { close: () => screens.close() });
   const awayReceipt = new AwayReceipt(ui, { close: () => screens.close() });
   /** When the shift was left (the page hidden), to credit the crew's time on return. */
@@ -364,6 +383,7 @@ async function boot(): Promise<void> {
     lostFound.frame(dt);
     plaques.frame(dt);
     handbook.frame(dt);
+    settingsScreen.frame();
     endingScreen.frame(dt);
     if (mode === 'play' && !coldHeld()) {
       // the receipt, a few seconds after the bell (app/ending.ts); a screen the player has open goes first
@@ -443,7 +463,7 @@ async function boot(): Promise<void> {
   const playColdOpen = (): void => {
     coldDue = false;
     const st = settings.s;
-    game.coldOpen.start(st.reducedMotion, st.reduceFlashing, st.shake);
+    game.coldOpen.start(st.reducedMotion, st.reduceFlashing);
     input.setContext('menu');
     controls.release();
     hud.setOverlay('none');
@@ -869,6 +889,15 @@ async function boot(): Promise<void> {
       pausePressed();
       return;
     }
+    // full screen and the performance overlay work everywhere: in play, in a menu, on the title
+    if (a === 'fullscreen') {
+      toggleFullscreen();
+      return;
+    }
+    if (a === 'perf') {
+      settings.set('perfOverlay', !settings.s.perfOverlay);
+      return;
+    }
     if (screens.action(a)) return;
     if (mode === 'title') {
       // the stick also arrives as navigation; the keyboard's movement keys move the focus
@@ -898,10 +927,6 @@ async function boot(): Promise<void> {
       case 'laneLock':
         // toggled only in play; in a menu the same key or button is the menu's own (the map's X)
         if (input.context === 'play') hud.showHint(controls.laneLocked ? 'hud.laneLock.on' : 'hud.laneLock.off', 3, 'passing');
-        break;
-      case 'fullscreen':
-        if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
-        else void document.documentElement.requestFullscreen().catch(() => undefined);
         break;
       default:
         break;

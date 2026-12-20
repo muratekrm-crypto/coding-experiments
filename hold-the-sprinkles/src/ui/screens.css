@@ -22,6 +22,7 @@
 /* Under the clock-in card, the break card or a click-to-resume prompt no play key works, so
    what invites one steps aside; the rest of the heads-up display stays. */
 .hud.card-up .reticle,
+.hud.card-up .centre-dot,
 .hud.card-up .reticle-name,
 .hud.card-up .hud-prompt,
 .hud.card-up .hint {
@@ -30,6 +31,8 @@
 
 /* While a screen is open the play prompts and the compass step aside; counter and wages stay. */
 .hud.screen-open .reticle,
+.hud.screen-open .centre-dot,
+.hud.screen-open .hud-clock,
 .hud.screen-open .reticle-name,
 .hud.screen-open .hud-compass,
 .hud.screen-open .hud-prompt,

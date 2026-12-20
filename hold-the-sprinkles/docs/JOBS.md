@@ -150,7 +150,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M6-8** The cold open (at most 20 s, skippable), with control starting at the Pass. *Ran 2026-12-20,
   merged* (job M6-8; D302 to D307).
 - **M6-9** Heads-up layout at 1280 x 800, scaling, small and ultrawide windows, text scale 80 to 150%,
-  minimum text sizes.
+  minimum text sizes. Note from M6-23: the shift clock sits at the bottom centre (D330); move it if the
+  layout wants.
 - **M6-10** The audio mix: five volume controls, the limiter, the voice cap, resuming the audio, variation
   in pitch and timing, the podcast preset. Since M6-5 (D283) the brush, scraper and vac textures sit apart
   in the spectrum (about 2.4 kHz, 640 Hz and 6.4 kHz), and every grain loop, the Glazier's deck too, is
@@ -172,13 +173,20 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   being slow to build where frames are slow (an open problem from the wave 3 demo). *Ran 2026-12-20, merged*
   (job M6-11; D293 to D296).
 - **M6-12** Turkish complete and natural: the "Sade Olsun" joke pair, the mouse key names, text length
-  limits. Runs after M6-23, so that its read-through covers the comfort set's new settings text.
+  limits. Runs after M6-23, so that its read-through covers the comfort set's new settings text. Notes from
+  M6-23: the comfort set's Turkish (the settings groups, the Controls page with its informal imperatives,
+  "Teker" for the wheel) is a first draft; the map's own click hints (`src/ui/map.ts`, `keyMark('LMB')` and
+  `keyMark('RMB')`) skip the string table, so Turkish shows LMB there instead of Sol tık.
 - **M6-13** Colour-blind mode: a safe palette and a pattern per variant; colour orders and the reticle name
   the colour; nothing carried by colour or sound alone. Found by M6-32 (D282): zone 1's purple in the safe
   palette (`#CC79A7`) is 10.9 to 15.4 ΔE from the pink frosting as lit, under the 20 the other pieces keep;
   judge the safe palette as lit too (`litLab` in `tests/rules/look.test.ts`), with the pattern counted. *Ran
   2026-12-20, merged* (job M6-13; D297 to D301).
-- **M6-14** A settings test for every comfort option.
+- **M6-14** A settings test for every comfort option. Notes from M6-23: `tests/e2e/comfort.spec.ts` has one
+  test for each option M6-23 touched (hands, stomach, rebinding, full screen, the shift clock); add one for
+  each remaining option (reduce flashing, reduced motion, text scale, colour-blind, pausing in the
+  background, brightness and glow, the tube fade, the Glazier camera rows). Its @check test lists every
+  settings row by group: update the list when a row is added.
 - **M6-15** The screenshot matrix (six window sizes; English, Turkish and a pseudo-locale) with the
   overflow, overlap, off-screen and text-size checks, and the images looked at.
 - **M6-16** Sound checks: every feedback row triggered and recorded; every effect and mood rendered offline
@@ -187,7 +195,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   every row of the mood table offline and checks it: the music half of layer 10. Since M6-10 (D314, D315):
   `src/audio/offline.ts` renders the engine's own graph offline (`__hts.audioRender`), and
   `src/audio/cues.ts` lists every sound's bus, whether it carries information, and its wander.
-- **M7-7** The performance overlay and the run-log export.
+- **M7-7** The performance overlay and the run-log export. Note from M6-23: a minimal overlay exists (frames
+  a second, frame time, draw calls, canvas size and preset, on the Backquote key and in the settings,
+  `src/ui/perf.ts`).
 - **M7-8** Low, Medium and High presets chosen by a two-second benchmark; automatic resolution scaling.
 - **M7-9** Save migrations from every earlier schema.
 - **M7-10** Hot paths: no allocation per frame, no cost that grows with lifetime totals; Node and
@@ -219,15 +229,18 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   looks clean from afar.
 - **M6-20** The interface made of diner things: the rolling counter, enamel key-tag buttons, thermal
   receipts (a pour's sales slip too), the motion timings.
-- **M6-21** The full feedback table: a sight and a sound for every row, merging and caps, the shake
-  tiers, no full-screen flashes.
+- **M6-21** The full feedback table: a sight and a sound for every row, merging and caps, the shake tiers,
+  no full-screen flashes. Note from M6-23: every shake of the view goes through `renderer.shake.kick(amp,
+  secs, hz)` (`src/render/shake.ts`, scaled by the screen shake setting, D329); nothing calls it yet.
 - **M6-22** Music: the generative late-night diner band (70 to 84 beats a minute) at the jukebox, with Off.
   *Ran 2026-12-20, merged* (job M6-22; D287 to D291).
 - **M6-23** The comfort controls: hold or toggle, auto-walk, the look settings, full rebinding with physical
   keys, Steady Hands, field of view, centre dot, speed limiter, shake and brightness, fullscreen, the
-  pointer-lock fallback, the shift clock switch. *Running from 2026-12-20* (job M6-23).
-- **M6-24** Complete gamepad play (every menu, the catalog, the map, placement), glyphs that follow the
-  last device, and the stub-pad test.
+  pointer-lock fallback, the shift clock switch. *Ran 2026-12-20, merged* (job M6-23; D321 to D331).
+- **M6-24** Complete gamepad play (every menu, the catalog, the map, placement), glyphs that follow the last
+  device, and the stub-pad test. Notes from M6-23: the pad labels are the common A, B, X, Y, LB, RB, LT, RT
+  names (D325); the Controls page can already be driven by the pad, and a pad slot listens for a press or
+  stick direction (D323, D324).
 - **M7-12** Every budget measured: the tick with the fan and flies, a run's time, the matrix's time,
   draw calls, script time per frame, the memory soak, save size, bundle size, time to play.
 - **M7-13** The known-failure sweep: mechanics left out, data nothing reads, features that break in

@@ -8,6 +8,7 @@ import { PASS_PROPS, PLAYER_RADIUS, SPAWN, passProp } from '../../src/content/pa
 import { HOUSE_SEED, WORLD_GEN } from '../../src/content/zones.ts';
 import { COLD_DONE, COLD_HAND, COLD_LIFT, COLD_PRINT, COLD_STAMP, COLD_TALLY, ColdOpenClock, coldCount, coldFade } from '../../src/app/coldopen.ts';
 import { coldCamera, eyesShot, newColdPose, orderPoint } from '../../src/render/coldopen.ts';
+import { ViewShake } from '../../src/render/shake.ts';
 import { EYE_HEIGHT, GU_MASK, GU_SHIFT, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, colOf, rowOf, slotHash, slotU, slotV, surfDist, surfaceFrame, surfacePoint } from '../../src/sim/geom.ts';
 import { generateWorld } from '../../src/sim/worldgen.ts';
 
@@ -85,7 +86,7 @@ describe('the cold open (ONB-001)', () => {
   it('beats once each, in order, on display time; the counter ticks as its leading wheels turn over', () => {
     for (const reduced of [false, true]) {
       const c = new ColdOpenClock();
-      c.start(reduced, false, 100);
+      c.start(reduced, false);
       const seen: [number, number][] = [];
       let tallies = 0;
       for (let i = 0; i < 2000 && c.active; i++) {
@@ -188,14 +189,17 @@ describe('the cold open (ONB-001)', () => {
   it('keeps the comfort settings: no flash with reduce flashing, no jolt with reduced motion or no shake', () => {
     const peak = (reduced: boolean, calm: boolean, shake: number): { flash: number; jolt: number; hand: number[] } => {
       const c = new ColdOpenClock();
-      c.start(reduced, calm, shake);
+      c.start(reduced, calm);
+      // the jolt reaches the view through the one place every shake passes (render/shake.ts)
+      const view = new ViewShake();
+      view.setPercent(shake);
       let flash = 0;
       let jolt = 0;
       const hand: number[] = [];
       for (let i = 0; i < 2000 && c.active; i++) {
         if (c.update(1 / 60) & COLD_DONE) break;
         flash = Math.max(flash, c.view.flash);
-        jolt = Math.max(jolt, Math.abs(c.view.jolt));
+        jolt = Math.max(jolt, Math.abs(view.scale(c.view.jolt)));
         hand.push(c.view.hand);
       }
       return { flash, jolt, hand };
@@ -214,7 +218,7 @@ describe('the cold open (ONB-001)', () => {
 
   it('stops at once when skipped, and beats no more', () => {
     const c = new ColdOpenClock();
-    c.start(false, false, 100);
+    c.start(false, false);
     c.update(1.5);
     expect(c.active).toBe(true);
     c.stop();

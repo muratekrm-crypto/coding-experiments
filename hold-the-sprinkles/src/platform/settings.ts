@@ -3,6 +3,8 @@
 // with it. Every comfort option lives here and is available from the first
 // minute; nothing in this file is an unlock.
 
+import { sanitizeBindings } from './rebind.ts';
+
 export type HoldToggle = 'hold' | 'toggle';
 export type Preset = 'auto' | 'low' | 'medium' | 'high';
 export type LanguageSetting = 'auto' | 'en' | 'tr';
@@ -49,7 +51,6 @@ export interface Settings {
   /** 0..150 percent. */
   brightness: number;
   bloom: number;
-  tiltShift: boolean;
 
   // --- eyes ---
   reduceFlashing: boolean;
@@ -106,7 +107,6 @@ export const DEFAULT_SETTINGS: Settings = {
   centreDot: false,
   brightness: 100,
   bloom: 100,
-  tiltShift: true,
   reduceFlashing: false,
   colourBlind: false,
   textScale: 100,
@@ -185,11 +185,9 @@ export function sanitizeSettings(raw: unknown): Settings {
     const v = src[key];
     const def = DEFAULT_SETTINGS[key];
     if (key === 'bindings') {
-      if (v && typeof v === 'object') {
-        for (const [action, list] of Object.entries(v as Record<string, unknown>)) {
-          if (Array.isArray(list) && list.every((b) => typeof b === 'string') && list.length <= 6) out.bindings[action] = list.slice() as string[];
-        }
-      }
+      // known actions, codes the input layer reads, two slots a device, Escape on Pause only, no required
+      // action left empty (platform/rebind.ts)
+      out.bindings = sanitizeBindings(v);
     } else if (typeof def === 'number') {
       if (typeof v === 'number' && Number.isFinite(v)) {
         const [lo, hi] = RANGES[key as NumericKey];

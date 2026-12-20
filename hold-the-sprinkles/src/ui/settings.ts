@@ -1,15 +1,19 @@
 // The settings screen, built from a table. It lists only settings the game
-// already acts on; the rest of the comfort set joins as the things they adjust
-// arrive. A change is stored at once (settings are kept apart from saves) and
-// takes effect while the screen is open. Reached from the title and the break
-// menu; up and down move between rows, left and right change the row.
+// acts on (D75), grouped as the brief groups the comfort options: hands,
+// stomach, eyes, attention, then sound and graphics. A change is stored at once
+// (settings are kept apart from saves) and takes effect while the screen is
+// open. The same screen from the title and from the break card, nothing locked
+// at any point of a shift. Two pages: the options, and the controls (rebinding,
+// ui/bindings.ts); the tabs, or the gamepad's bumpers, change page. Up and down
+// move between rows, left and right change the row.
 
 import { LOCALES, LOCALE_NAMES, fmtFixed, fmtInt, t, type StrKey } from '../i18n/index.ts';
 import type { UiNav } from '../platform/input.ts';
 import { RANGES, effectiveMusic, type MusicMood, type Settings, type SettingsStore } from '../platform/settings.ts';
 import { choiceNameKey, musicChoices, shownChoice } from '../content/music.ts';
-import { el, setText } from './dom.ts';
+import { el, fillRich, setText } from './dom.ts';
 import { focusFirst, moveFocus, nudgeFocused, pressFocused } from './focusnav.ts';
+import { BindingsPage, type BindHost } from './bindings.ts';
 
 type NumKey = keyof typeof RANGES;
 type BoolKey = { [K in keyof Settings]: Settings[K] extends boolean ? K : never }[keyof Settings];
@@ -26,7 +30,9 @@ type Row =
       pick?: (store: SettingsStore, value: string) => void;
     }
   | { kind: 'toggle'; key: BoolKey }
-  | { kind: 'slider'; key: NumKey; show: (v: number) => string };
+  | { kind: 'slider'; key: NumKey; show: (v: number) => string }
+  /** Full screen: not stored (a page cannot open in full screen by itself); the switch shows the browser's own state. */
+  | { kind: 'fullscreen'; key: 'fullscreen' };
 
 const pct = (v: number): string => t('unit.pct', { v: fmtInt(v) });
 const plain = (v: number): string => fmtInt(v);
@@ -47,12 +53,13 @@ export const SETTING_SECTIONS: readonly { title: StrKey; rows: readonly Row[] }[
     ],
   },
   {
-    title: 'set.sec.controls',
+    // hands: hold or toggle, the look, and what smooths it (off unless the player turns it on)
+    title: 'set.sec.hands',
     rows: [
       { kind: 'choice', key: 'useMode', options: holdToggle },
+      { kind: 'choice', key: 'throttleMode', options: holdToggle },
       { kind: 'choice', key: 'sprintMode', options: holdToggle },
       { kind: 'choice', key: 'steadyMode', options: holdToggle },
-      { kind: 'choice', key: 'throttleMode', options: holdToggle },
       { kind: 'toggle', key: 'autoPour' },
       { kind: 'slider', key: 'mouseSens', show: plain },
       { kind: 'toggle', key: 'invertYMouse' },
@@ -62,13 +69,17 @@ export const SETTING_SECTIONS: readonly { title: StrKey; rows: readonly Row[] }[
       { kind: 'slider', key: 'deadZone', show: pct },
       { kind: 'slider', key: 'stickCurve', show: (v) => fmtFixed(v, 1) },
       { kind: 'slider', key: 'steadySens', show: plain },
+      { kind: 'toggle', key: 'aimSmoothing' },
     ],
   },
   {
-    title: 'set.sec.comfort',
+    // stomach: what moves the view, and how fast the player moves
+    title: 'set.sec.stomach',
     rows: [
       { kind: 'slider', key: 'fov', show: (v) => t('unit.deg', { v: fmtInt(v) }) },
+      { kind: 'toggle', key: 'centreDot' },
       { kind: 'slider', key: 'speedLimit', show: pct },
+      { kind: 'slider', key: 'shake', show: pct },
       { kind: 'toggle', key: 'reducedMotion' },
       {
         kind: 'choice',
@@ -80,12 +91,26 @@ export const SETTING_SECTIONS: readonly { title: StrKey; rows: readonly Row[] }[
       },
       { kind: 'toggle', key: 'rideRecentre' },
       { kind: 'toggle', key: 'tubeFade' },
-      { kind: 'toggle', key: 'centreDot' },
-      { kind: 'toggle', key: 'highContrastReticle' },
-      { kind: 'toggle', key: 'colourBlind' },
       { kind: 'slider', key: 'brightness', show: pct },
+      { kind: 'slider', key: 'bloom', show: pct },
+    ],
+  },
+  {
+    // eyes: flashing, colour, size, the reticle
+    title: 'set.sec.eyes',
+    rows: [
+      { kind: 'toggle', key: 'reduceFlashing' },
+      { kind: 'toggle', key: 'colourBlind' },
       { kind: 'slider', key: 'textScale', show: pct },
+      { kind: 'toggle', key: 'highContrastReticle' },
+    ],
+  },
+  {
+    // attention: the focus, the clock, the catalog's estimates
+    title: 'set.sec.attention',
+    rows: [
       { kind: 'toggle', key: 'pauseOnBlur' },
+      { kind: 'toggle', key: 'shiftClock' },
       { kind: 'toggle', key: 'paybackEstimates' },
     ],
   },
@@ -128,13 +153,17 @@ export const SETTING_SECTIONS: readonly { title: StrKey; rows: readonly Row[] }[
         ],
       },
       { kind: 'slider', key: 'renderScale', show: (v) => (v === 0 ? t('set.auto') : pct(v)) },
-      { kind: 'slider', key: 'bloom', show: pct },
+      { kind: 'fullscreen', key: 'fullscreen' },
+      { kind: 'toggle', key: 'perfOverlay' },
     ],
   },
 ];
 
-export interface SettingsHost {
+export interface SettingsHost extends BindHost {
   close(): void;
+  /** The page is in full screen now (the browser's own state), and the switch's press. */
+  fullscreen(): boolean;
+  toggleFullscreen(): void;
 }
 
 interface Bound {
@@ -143,18 +172,27 @@ interface Bound {
   relabel(): void;
 }
 
+export type SettingsTab = 'options' | 'controls';
+
 export class SettingsScreen {
   readonly root: HTMLElement;
   private readonly list: HTMLElement;
+  private readonly options: HTMLElement;
   private readonly title: HTMLElement;
   private readonly closeBtn: HTMLButtonElement;
+  private readonly help: HTMLElement;
+  private readonly tabs = new Map<SettingsTab, HTMLButtonElement>();
   private readonly bound: Bound[] = [];
   private readonly sectionHeads: { el: HTMLElement; key: StrKey }[] = [];
   private readonly store: SettingsStore;
+  private readonly host: SettingsHost;
+  readonly bindings: BindingsPage;
+  private tab: SettingsTab = 'options';
   private isOpen = false;
 
   constructor(parent: HTMLElement, store: SettingsStore, host: SettingsHost) {
     this.store = store;
+    this.host = host;
     this.root = el('div', 'screen settings hidden', parent);
     this.root.setAttribute('role', 'dialog');
     const menu = el('div', 'menu settings-menu', this.root);
@@ -162,22 +200,67 @@ export class SettingsScreen {
     this.title = el('div', 'menu-title', head);
     this.title.id = 'settings-title';
     this.root.setAttribute('aria-labelledby', this.title.id);
+    const tabs = el('div', 'menu-tabs', head);
+    tabs.setAttribute('role', 'tablist');
+    for (const k of ['options', 'controls'] as const) {
+      const tab = el('button', 'menu-tab', tabs);
+      tab.type = 'button';
+      tab.setAttribute('role', 'tab');
+      tab.dataset.tab = k;
+      tab.addEventListener('click', () => this.showTab(k, true));
+      this.tabs.set(k, tab);
+    }
     this.list = el('div', 'menu-list settings-body', menu);
+    this.options = el('div', 'set-page', this.list);
     for (const sec of SETTING_SECTIONS) {
-      const box = el('section', 'set-section', this.list);
+      const box = el('section', 'set-section', this.options);
       const h = el('h3', 'group-title', box);
       this.sectionHeads.push({ el: h, key: sec.title });
       for (const row of sec.rows) this.bound.push(this.buildRow(box, row));
     }
+    this.bindings = new BindingsPage(this.list, store, host);
     const foot = el('div', 'menu-foot', menu);
-    el('div', 'menu-help', foot);
+    this.help = el('div', 'menu-help', foot);
     this.closeBtn = el('button', 'menu-close tag', foot);
     this.closeBtn.type = 'button';
     this.closeBtn.addEventListener('click', () => host.close());
     store.onChange((s) => {
-      if (this.isOpen) for (const b of this.bound) b.sync(s);
+      if (!this.isOpen) return;
+      for (const b of this.bound) b.sync(s);
+      this.bindings.draw();
     });
+    // the browser leaves full screen by itself too (its own key, Escape): the switch follows
+    document.addEventListener('fullscreenchange', () => {
+      if (this.isOpen) for (const b of this.bound) if (b.row.kind === 'fullscreen') b.sync(this.store.s);
+    });
+    this.showTab('options', false);
     this.relabel();
+  }
+
+  /** Which page is up. */
+  get page(): SettingsTab {
+    return this.tab;
+  }
+
+  showTab(k: SettingsTab, focus: boolean): void {
+    if (this.tab !== k) this.bindings.leave();
+    this.tab = k;
+    for (const [name, tab] of this.tabs) {
+      tab.classList.toggle('current', name === k);
+      tab.setAttribute('aria-selected', name === k ? 'true' : 'false');
+    }
+    this.options.classList.toggle('hidden', k !== 'options');
+    this.bindings.root.classList.toggle('hidden', k !== 'controls');
+    this.list.scrollTop = 0;
+    this.drawHelp();
+    if (focus) this.tabs.get(k)?.focus({ preventScroll: true });
+  }
+
+  private drawHelp(): void {
+    const text = this.tab === 'controls' ? this.bindings.help() : '';
+    if (this.help.dataset.text === text) return;
+    this.help.dataset.text = text;
+    fillRich(this.help, text);
   }
 
   private buildRow(box: HTMLElement, row: Row): Bound {
@@ -210,6 +293,20 @@ export class SettingsScreen {
       };
       return { row, sync, relabel: () => setText(label, t(`set.${row.key}` as StrKey)) };
     }
+    if (row.kind === 'fullscreen') {
+      const btn = el('button', 'set-switch', line);
+      btn.type = 'button';
+      btn.id = id;
+      btn.setAttribute('role', 'switch');
+      btn.setAttribute('aria-labelledby', label.id);
+      btn.addEventListener('click', () => this.host.toggleFullscreen());
+      const sync = (): void => {
+        const on = this.host.fullscreen();
+        btn.setAttribute('aria-checked', String(on));
+        setText(btn, t(on ? 'set.on' : 'set.off'));
+      };
+      return { row, sync, relabel: () => setText(label, t('set.fullscreen')) };
+    }
     if (row.kind === 'toggle') {
       const btn = el('button', 'set-switch', line);
       btn.type = 'button';
@@ -225,6 +322,7 @@ export class SettingsScreen {
       return { row, sync, relabel: () => setText(label, t(`set.${row.key}` as StrKey)) };
     }
     const group = el('div', 'set-choices', line);
+    group.id = id;
     group.setAttribute('role', 'radiogroup');
     group.setAttribute('aria-labelledby', label.id);
     const buttons = row.options.map((o) => {
@@ -261,36 +359,68 @@ export class SettingsScreen {
   relabel(): void {
     setText(this.title, t('set.title'));
     setText(this.closeBtn, t('ui.close'));
+    setText(this.tabs.get('options')!, t('set.tab.options'));
+    setText(this.tabs.get('controls')!, t('set.tab.controls'));
     for (const h of this.sectionHeads) setText(h.el, t(h.key));
     for (const b of this.bound) {
       b.relabel();
       b.sync(this.store.s);
     }
+    this.bindings.relabel();
+    this.drawHelp();
   }
 
   show(): void {
     this.isOpen = true;
     for (const b of this.bound) b.sync(this.store.s);
+    this.bindings.draw();
     this.root.classList.remove('hidden');
     this.list.scrollTop = 0;
-    focusFirst(this.list);
+    this.drawHelp();
+    focusFirst(this.tab === 'options' ? this.options : this.bindings.root);
   }
 
   hide(): void {
     this.isOpen = false;
+    this.bindings.leave();
     this.root.classList.add('hidden');
     (document.activeElement as HTMLElement | null)?.blur?.();
   }
 
+  /** Each frame while open: the help line follows the device in use (cached, so nothing is redrawn idle). */
+  frame(): void {
+    if (this.isOpen) this.drawHelp();
+  }
+
+  /** The keyboard's layout changed: the key labels follow. */
+  refresh(): void {
+    if (this.isOpen) this.bindings.draw();
+  }
+
   nav(n: UiNav): void {
+    if (n === 'tabPrev' || n === 'tabNext') {
+      this.showTab(this.tab === 'options' ? 'controls' : 'options', true);
+      return;
+    }
+    if (this.tab === 'controls') {
+      if (n === 'alt') {
+        this.bindings.alt();
+        return;
+      }
+      if ((n === 'up' || n === 'down' || n === 'left' || n === 'right') && this.bindings.navGrid(n)) return;
+    }
     if (n === 'up' || n === 'down') {
       // one stop per row: a choice group is entered at its checked option
       const dir = n === 'up' ? -1 : 1;
       const from = document.activeElement as HTMLElement | null;
-      const fromRow = from?.closest('.set-row, .menu-foot');
+      const fromRow = from?.closest('.set-row, .menu-foot, .menu-tabs, .bind-notice-btns');
       let next = moveFocus(this.root, dir);
-      for (let guard = 0; next && guard < 8 && next.closest('.set-row, .menu-foot') === fromRow; guard++) next = moveFocus(this.root, dir);
-    } else if (n === 'left' || n === 'right') nudgeFocused(this.root, n === 'left' ? -1 : 1);
-    else if (n === 'accept') pressFocused(this.root);
+      for (let guard = 0; next && guard < 8 && next.closest('.set-row, .menu-foot, .menu-tabs, .bind-notice-btns') === fromRow; guard++) next = moveFocus(this.root, dir);
+    } else if (n === 'left' || n === 'right') {
+      if (!nudgeFocused(this.root, n === 'left' ? -1 : 1)) {
+        const f = document.activeElement as HTMLElement | null;
+        if (f?.closest('.menu-tabs, .bind-notice-btns')) moveFocus(f.parentElement as HTMLElement, n === 'left' ? -1 : 1);
+      }
+    } else if (n === 'accept') pressFocused(this.root);
   }
 }

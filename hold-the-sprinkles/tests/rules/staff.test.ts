@@ -209,7 +209,7 @@ describe('the staff figure on the Glazier', () => {
     });
     // five draws, as before the figure was redone: the machine, the figure, the deck and the hopper's fill and top
     expect(meshes.length).toBe(5);
-    const pose = { u: 0.3, v: 0.2, yaw: 0.4, deckWidth: 3.3, fill: 0.5, driver: true, speed: 2, calm: 0, time: 1, see: { x: 0.01, y: -0.02, aspect: 1.6 } };
+    const pose = { u: 0.3, v: 0.2, yaw: 0.4, deckWidth: 3.3, fill: 0.5, driver: true, speed: 2, calm: 0, shake: 1, time: 1, see: { x: 0.01, y: -0.02, aspect: 1.6 } };
     view.update(pose);
     expect(view.seeing).toBe(true);
     view.update({ ...pose, time: 1.02, see: null });
@@ -228,7 +228,7 @@ describe('the staff figure on the Glazier', () => {
       let yaw = 0;
       for (let f = 0; f < 120; f++) {
         if (f < turnFor) yaw += TOOL_TUNING.rideTurnRate / 60;
-        view.update({ u: 0.3, v: 0.2, yaw, deckWidth: 3.3, fill: 0, driver: true, speed: 3, calm, time: f / 60, see: null });
+        view.update({ u: 0.3, v: 0.2, yaw, deckWidth: 3.3, fill: 0, driver: true, speed: 3, calm, shake: 1, time: f / 60, see: null });
         // the figure's up against the machine's: how far it leans
         const e = driver().matrix.elements;
         const b = (view.group.children[0] as Mesh).matrix.elements;

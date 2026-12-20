@@ -252,6 +252,8 @@ export interface TestHooks {
    * settings decide again (true; reduced motion turns it off).
    */
   tiltShift(on: boolean): void;
+  /** Shake the view as job M6-21's feedback will (render/shake.ts): `amp` metres at 100%, over `secs`, `hz` a second. */
+  shake(amp: number, secs: number, hz: number): void;
   /** Draw the colour-blind palette without its patterns (false), or as the settings say (true) (M6-13). */
   patterns(on: boolean): void;
   locale(loc: Locale): void;
@@ -494,7 +496,8 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         travel: { t: p.travelT, kind: p.travelKind },
         tool: p.tool,
         player: { u: p.u, v: p.v, yaw: p.yaw, aimYaw: p.aimYaw, aimPitch: p.aimPitch, hop: p.hop, dist: p.dist, rideYaw: p.rideYaw, rideV: p.rideV },
-        camera: { yaw: gm.parts.controls.yaw, pitch: gm.parts.controls.pitch },
+        // the view, and Steady Hands' reticle (radians from the middle of the view, right and up) with its edge
+        camera: { yaw: gm.parts.controls.yaw, pitch: gm.parts.controls.pitch, reticleX: gm.parts.controls.reticleX, reticleY: gm.parts.controls.reticleY, edgeX: gm.parts.controls.steadyLimits().x, edgeY: gm.parts.controls.steadyLimits().y },
         aim: { ok: gm.sim.aim.ok, n: gm.sim.aim.n, reach: gm.sim.aim.reach },
         atInlet: inletInReach(gm.sim),
         chuteDistance: surfDist(p.u, p.v, chute.x / R_MAJOR, chute.y / R_TUBE),
@@ -1044,6 +1047,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     tiltShift(on) {
       need().parts.renderer.holdTiltOff(!on);
     },
+    shake(amp, secs, hz) {
+      need().parts.renderer.shake.kick(amp, secs, hz);
+    },
     patterns(on) {
       need().parts.renderer.holdPatternsOff(!on);
     },
@@ -1056,7 +1062,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const drawnPatterns = r.patternsDrawn();
       const cm = r.camera.matrixWorld.elements;
       const cold = r.coldOpen.probe();
-      return { ...r.stats, patternsNear: drawnPatterns.near, patternsPainted: drawnPatterns.painted, camX: cm[12], camY: cm[13], camZ: cm[14], fwdX: -cm[8], fwdY: -cm[9], fwdZ: -cm[10], hand: r.handDrawn ? 1 : 0, coldPaper: cold.paper, coldStamp: cold.stamp, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, staffSee: r.glazier.seeing ? 1 : 0, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height, glowing: r.tex.glowingTiles(), glowPhase: r.glowPhase, glowSwell: r.glowSwell, beacons: r.beacons.count, daylight: r.daylight.stage, spot: r.spot.share, endHand: r.ending.seen.hand ? 1 : 0, endAway: r.ending.seen.away, endLift: r.ending.seen.lift, partyShown: party.shown, plates: party.plates, confetti: party.confettiShown ? 1 : 0, ballFromPass: party.ballFromPass };
+      return { ...r.stats, patternsNear: drawnPatterns.near, patternsPainted: drawnPatterns.painted, camX: cm[12], camY: cm[13], camZ: cm[14], fwdX: -cm[8], fwdY: -cm[9], fwdZ: -cm[10], upX: cm[4], upY: cm[5], upZ: cm[6], rightX: cm[0], rightY: cm[1], rightZ: cm[2], handFov: r.hand.camera.fov, hand: r.handDrawn ? 1 : 0, coldPaper: cold.paper, coldStamp: cold.stamp, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, staffSee: r.glazier.seeing ? 1 : 0, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height, glowing: r.tex.glowingTiles(), glowPhase: r.glowPhase, glowSwell: r.glowSwell, beacons: r.beacons.count, daylight: r.daylight.stage, spot: r.spot.share, endHand: r.ending.seen.hand ? 1 : 0, endAway: r.ending.seen.away, endLift: r.ending.seen.lift, partyShown: party.shown, plates: party.plates, confetti: party.confettiShown ? 1 : 0, ballFromPass: party.ballFromPass };
     },
     feedback() {
       const gm = need();

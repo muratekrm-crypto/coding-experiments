@@ -573,6 +573,176 @@
   gap: 0.45rem;
 }
 
+/* The settings' two pages (M6-23): the options, and the controls (rebinding, ui/bindings.ts). The controls
+   page is a grid: the action's name, two keyboard-and-mouse slots, two gamepad slots and the row's Default. */
+.set-page.hidden,
+.bind-page.hidden {
+  display: none;
+}
+
+.bind-row {
+  display: grid;
+  grid-template-columns: minmax(8.5rem, 1fr) repeat(2, minmax(5rem, 6.6rem)) repeat(2, minmax(4.4rem, 5.8rem)) minmax(5.2rem, auto);
+  align-items: center;
+  gap: 0.3rem 0.4rem;
+  padding: 0.22rem 0.2rem;
+  border-bottom: 2px dashed rgba(59, 34, 24, 0.22);
+}
+
+.bind-head {
+  padding-bottom: 0.3rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  border-bottom: 2px solid var(--choc);
+}
+
+.bind-head-cell.kbm,
+.bind-head-cell.pad {
+  grid-column: span 2;
+  text-align: center;
+}
+
+.bind-group {
+  margin-top: 0.7rem;
+}
+
+.bind-name {
+  font-weight: 700;
+  font-size: 0.98rem;
+  line-height: 1.25;
+}
+
+.bind-slot {
+  appearance: none;
+  cursor: pointer;
+  min-width: 0;
+  min-height: 2.05rem;
+  padding: 0.1rem 0.3rem;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--choc);
+  background: var(--receipt);
+  border: 2px solid var(--choc);
+  border-radius: 7px;
+  box-shadow: 2px 2px 0 var(--choc);
+  transition: transform 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
+}
+
+.bind-slot:hover {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--choc);
+}
+
+.bind-slot .keycap {
+  margin: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* nothing bound: a dashed gap with a dash in it */
+.bind-slot.empty {
+  color: rgba(59, 34, 24, 0.55);
+  background: transparent;
+  border-style: dashed;
+  box-shadow: none;
+}
+
+/* Escape on Take a break: shown, never moved */
+.bind-slot.fixed {
+  cursor: default;
+  background: transparent;
+  border-style: dotted;
+  box-shadow: none;
+}
+
+.bind-slot.listening {
+  background: var(--butter);
+  outline: 3px solid var(--cherry);
+  outline-offset: 1px;
+}
+
+.bind-slot:focus-visible,
+.bind-reset:focus-visible,
+.bind-answer:focus-visible,
+.bind-reset-all:focus-visible {
+  outline: 3px solid var(--cherry);
+  outline-offset: 2px;
+}
+
+.bind-reset {
+  justify-self: end;
+  font-size: 0.85rem;
+}
+
+.bind-reset:disabled {
+  cursor: default;
+  color: rgba(59, 34, 24, 0.35);
+  text-decoration: none;
+}
+
+.bind-reset-all {
+  margin: 0.9rem 0 0.4rem;
+}
+
+.bind-reset-all:disabled,
+.bind-answer:disabled {
+  cursor: default;
+  opacity: 0.5;
+  transform: none;
+  box-shadow: 3px 3px 0 var(--choc);
+}
+
+/* What is happening, over the list while it scrolls: the slot listening, a warning to answer, a refusal. */
+.bind-notice {
+  position: sticky;
+  top: -0.8rem;
+  z-index: 2;
+  margin: 0 0 0.6rem;
+  padding: 0.5rem 0.7rem;
+  background: var(--receipt);
+  border: 3px solid var(--choc);
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 var(--choc);
+}
+
+.bind-notice.listening {
+  background: var(--butter);
+}
+
+.bind-notice.warn {
+  background: var(--pink);
+}
+
+.bind-notice-text {
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.bind-notice-note {
+  margin-top: 0.2rem;
+  font-size: 0.92rem;
+  line-height: 1.3;
+}
+
+.bind-notice-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.5rem;
+}
+
+.bind-notice.hidden,
+.bind-notice-note.hidden,
+.bind-notice-btns.hidden,
+.bind-answer.hidden {
+  display: none;
+}
+
 .credit-maker {
   margin: 0.2rem 0 0;
   padding: 0.5rem 0.7rem;
@@ -684,6 +854,19 @@
   }
 }
 
+/* Narrow windows: each action's name and Default over its four slots. */
+@media (max-width: 720px) {
+  .bind-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .bind-name {
+    grid-column: 1 / 4;
+  }
+  .bind-head-cell.what {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .title-btn,
   .tc-main,
@@ -692,6 +875,7 @@
   .title-lang-btn,
   .set-switch,
   .set-choice,
+  .bind-slot,
   .overlay-action {
     transition: none;
   }

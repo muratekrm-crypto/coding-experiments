@@ -249,6 +249,8 @@ export interface GlazierPose {
   speed: number;
   /** 0 with full motion effects, 1 when reduced motion is on. */
   calm: number;
+  /** The Screen shake setting as a factor, 0..1 (render/shake.ts): the rumble shakes the seat view. */
+  shake: number;
   time: number;
   /**
    * Where the Fan Remote's gust would land, on screen (normalised device coordinates), and the view's aspect:
@@ -316,8 +318,9 @@ export class GlazierView {
       this.deckW = p.deckWidth;
     }
     standAt(p.u, p.v, p.yaw, this.at);
-    // a working rumble: the body rides a few millimetres up and down
-    const rumble = (1 - p.calm) * Math.min(1, p.speed / 2) * Math.sin(p.time * 37) * 0.006;
+    // a working rumble: the body rides a few millimetres up and down (from the seat, the view's lower part
+    // shakes with it: the Screen shake setting scales it, and at 0 it is still)
+    const rumble = (1 - p.calm) * p.shake * Math.min(1, p.speed / 2) * Math.sin(p.time * 37) * 0.006;
     const e = this.at.elements;
     const lift = (m: Matrix4, z: number): void => {
       m.copy(this.at);

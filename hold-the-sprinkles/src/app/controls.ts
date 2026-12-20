@@ -1,13 +1,15 @@
 // Turns the input state into what the player's body does: the camera angles
 // (updated every display frame, never waiting for a tick), the reticle, and the
 // InputFrame the simulation steps with. Hold-or-toggle, the speed limiter,
-// auto-walk and Steady Hands live here, so the rules never see a setting.
+// auto-walk, aim smoothing and Steady Hands live here, so the rules never see a
+// setting (their arithmetic is in look.ts).
 
 import { TOOL_RIDE } from '../content/tools.ts';
 import type { Command } from '../sim/step.ts';
 import { BTN_FORK, BTN_GUST, BTN_HOP, BTN_POUR, BTN_SPRINT, BTN_USE, type InputFrame } from '../sim/state.ts';
 import type { Action, Input, InputContext } from '../platform/input.ts';
 import type { Settings } from '../platform/settings.ts';
+import { glideStep, limitMove, smoothPay, steadyLimits, steadyStep } from './look.ts';
 
 const PITCH_MIN = -1.45;
 // as far up as down: the diner's ceiling fan hangs straight overhead
@@ -15,9 +17,12 @@ const PITCH_MAX = 1.45;
 /** Radians per pixel of mouse movement at sensitivity 50. */
 const MOUSE_RAD_PER_PX = 0.0016;
 /** Radians per second at full stick deflection and sensitivity 50. */
-const STICK_RAD_PER_SEC = 2.6;
-/** How far the Steady Hands reticle may wander from the centre, radians. */
-const STEADY_MAX = 0.32;
+export const STICK_RAD_PER_SEC = 2.6;
+/** Up and down, the stick turns this share of its speed across (before the up-and-down sensitivity). */
+export const STICK_PITCH_SHARE = 0.75;
+/** Steady Hands moves the reticle at this share of the look's speed at its sensitivity 50. */
+export const STEADY_SHARE = 0.4;
+export { MOUSE_RAD_PER_PX };
 
 export class Controls {
   /** Camera heading and elevation, radians. */
@@ -26,6 +31,9 @@ export class Controls {
   /** The Steady Hands reticle's offset from the centre of the view, radians right and up. */
   reticleX = 0;
   reticleY = 0;
+  /** The view's half-extents as tangents (the game sets them from the camera each frame): Steady Hands' edge. */
+  viewTanH = Math.tan((80 * Math.PI) / 360);
+  viewTanV = Math.tan((80 * Math.PI) / 360) * 0.5625;
   /** Look rates of the last frame, for the hand's sway. */
   yawRate = 0;
   pitchRate = 0;
@@ -53,6 +61,14 @@ export class Controls {
   private readonly settings: () => Settings;
   private readonly commands: Command[] = [];
   private readonly look = { x: 0, y: 0 };
+  /** Aim smoothing: the movement still to be paid out (radians), and this frame's share. */
+  private readonly owed = { x: 0, y: 0 };
+  private readonly paid = { x: 0, y: 0 };
+  private readonly pan = { yaw: 0, pitch: 0 };
+  private readonly glide = { yaw: 0, pitch: 0 };
+  /** Steady Hands' reticle as look.ts moves it (the same as reticleX and reticleY). */
+  private readonly reticle = { x: 0, y: 0 };
+  private readonly limited = { mf: 0, ms: 0 };
   /** Called when a press asks for something outside play (open a screen, pause). */
   onAction: ((a: Action) => void) | null = null;
   /** A tool key was pressed for a tool the player does not own yet. */
@@ -70,6 +86,15 @@ export class Controls {
     this.pitch = Math.min(PITCH_MAX, Math.max(PITCH_MIN, pitch));
     this.reticleX = 0;
     this.reticleY = 0;
+    this.reticle.x = 0;
+    this.reticle.y = 0;
+    this.owed.x = 0;
+    this.owed.y = 0;
+  }
+
+  /** How far the Steady Hands reticle may go from the middle of the view now, radians across and up. */
+  steadyLimits(): { x: number; y: number } {
+    return steadyLimits(this.viewTanH, this.viewTanV);
   }
 
   /** Forget toggles and latches (a menu opened, the window lost focus). */
@@ -178,36 +203,52 @@ export class Controls {
     let dx = 0;
     let dy = 0;
     if (inp.context === 'play') {
+      // mouse and sticks add together; each exactly proportional to its own movement
       const k = MOUSE_RAD_PER_PX * (s.mouseSens / 50);
       dx = this.look.x * k;
       dy = this.look.y * k * (s.invertYMouse ? -1 : 1);
       const sx = (inp.value('lookR') - inp.value('lookL')) * STICK_RAD_PER_SEC * (s.stickSensX / 50) * dt;
-      const sy = (inp.value('lookD') - inp.value('lookU')) * STICK_RAD_PER_SEC * 0.75 * (s.stickSensY / 50) * dt * (s.invertYPad ? -1 : 1);
+      const sy = (inp.value('lookD') - inp.value('lookU')) * STICK_RAD_PER_SEC * STICK_PITCH_SHARE * (s.stickSensY / 50) * dt * (s.invertYPad ? -1 : 1);
       dx += sx;
       dy += sy;
     }
+    if (s.aimSmoothing) {
+      // only when the player turns it on: the movement is paid out over a few frames
+      smoothPay(this.owed, dx, dy, dt, this.paid);
+      dx = this.paid.x;
+      dy = this.paid.y;
+    } else if (this.owed.x !== 0 || this.owed.y !== 0) {
+      // turned off: whatever was still owed arrives now
+      dx += this.owed.x;
+      dy += this.owed.y;
+      this.owed.x = 0;
+      this.owed.y = 0;
+    }
     if (this.steady) {
-      // Steady Hands: the view holds still and the reticle moves, slower.
-      const k = s.steadySens / 50 / 2.5;
-      this.reticleX = Math.max(-STEADY_MAX, Math.min(STEADY_MAX, this.reticleX + dx * k));
-      this.reticleY = Math.max(-STEADY_MAX, Math.min(STEADY_MAX, this.reticleY - dy * k));
+      // Steady Hands: the view holds still and the reticle moves, slower, up to near the edge of the
+      // view; pushed on past it, the view pans slowly (look.ts)
+      const k = (s.steadySens / 50) * STEADY_SHARE;
+      steadyStep(this.reticle, dx * k, -dy * k, this.viewTanH, this.viewTanV, dt, this.pan);
+      this.reticleX = this.reticle.x;
+      this.reticleY = this.reticle.y;
+      this.yaw -= this.pan.yaw;
+      this.pitch = Math.min(PITCH_MAX, Math.max(PITCH_MIN, this.pitch + this.pan.pitch));
     } else {
       this.yaw -= dx;
       this.pitch = Math.min(PITCH_MAX, Math.max(PITCH_MIN, this.pitch - dy));
       if (this.reticleX !== 0 || this.reticleY !== 0) {
-        // Let go of Steady Hands: the view glides to where the reticle was, and the aim does not jump.
-        const f = Math.min(1, dt / 0.12);
-        const mx = this.reticleX * f;
-        const my = this.reticleY * f;
-        this.yaw -= mx;
-        this.pitch = Math.min(PITCH_MAX, Math.max(PITCH_MIN, this.pitch + my));
-        this.reticleX -= mx;
-        this.reticleY -= my;
-        if (Math.abs(this.reticleX) < 1e-4 && Math.abs(this.reticleY) < 1e-4) {
-          this.reticleX = 0;
-          this.reticleY = 0;
-        }
+        // Let go of Steady Hands: the view glides to where the reticle was, gently (look.ts, glideStep),
+        // and the aim does not jump.
+        this.reticle.x = this.reticleX;
+        this.reticle.y = this.reticleY;
+        glideStep(this.reticle, dt, this.glide);
+        this.yaw -= this.glide.yaw;
+        this.pitch = Math.min(PITCH_MAX, Math.max(PITCH_MIN, this.pitch + this.glide.pitch));
+        this.reticleX = this.reticle.x;
+        this.reticleY = this.reticle.y;
       }
+      this.reticle.x = this.reticleX;
+      this.reticle.y = this.reticleY;
     }
     if (this.yaw > Math.PI) this.yaw -= 2 * Math.PI;
     else if (this.yaw < -Math.PI) this.yaw += 2 * Math.PI;
@@ -264,9 +305,10 @@ export class Controls {
     const riding = this.currentTool() === TOOL_RIDE;
     if (!riding) this.cruise = false;
     if (this.autoWalk || (this.cruise && inp.value('moveB') < 0.1)) mf = Math.max(mf, 1);
-    const limit = s.speedLimit / 100;
-    out.mf = mf * limit;
-    out.ms = ms * limit;
+    // the speed limiter: a share of what the upgrades allow (on the Glazier, of its top speed; not its steering)
+    limitMove(mf, ms, s.speedLimit / 100, riding, this.limited);
+    out.mf = this.limited.mf;
+    out.ms = this.limited.ms;
     out.yaw = this.laneLocked ? this.laneYaw : this.yaw;
     this.aim(this.aimOut);
     out.aimYaw = this.aimOut.yaw;

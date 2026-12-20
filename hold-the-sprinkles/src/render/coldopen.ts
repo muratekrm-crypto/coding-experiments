@@ -30,7 +30,7 @@ export interface ColdView {
   stamp: number;
   /** The paper lit by the stamp landing (0 with reduce flashing). */
   flash: number;
-  /** The camera's jolt as the stamp lands, metres (0 with reduced motion or no shake). */
+  /** The camera's jolt as the stamp lands, metres at a shake setting of 100% (0 with reduced motion); the renderer scales it (shake.ts). */
   jolt: number;
   /** The tweezers: 0 away, 1 in the hand. */
   hand: number;
