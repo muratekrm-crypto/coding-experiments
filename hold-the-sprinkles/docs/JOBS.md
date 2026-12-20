@@ -159,7 +159,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   the band waits while the audio context is not running and picks up after; it holds one voice under the
   cap. Since M6-11 (D295) the kit is built in a worker; the 4 to 8 s from the click to the first bar where
   frames are slow (software drawing) are the pump mixing the first two bars on the page, at most 320 k
-  frames a pump: mixing off the page (a worker or worklet) would remove them.
+  frames a pump: mixing off the page (a worker or worklet) would remove them. *Running from 2026-12-20* (job
+  M6-10).
 - **M6-11** The other two jukebox moods. Since M6-22 (D287 to D291): add the rows `lunch` and `closing` to
   `MOODS` in `src/content/music.ts`, with `music.lunch` and `music.closing` in both languages; the jukebox,
   the settings and `tests/sound/band.test.ts` take them up by themselves. The kit is shared: give each row

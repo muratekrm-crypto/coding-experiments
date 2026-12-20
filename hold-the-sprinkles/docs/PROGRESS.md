@@ -478,6 +478,11 @@ and at each milestone exit.
   min). Pictures in `docs/screenshots/m6/cold-open/` (looked at: the stamp, the whole donut, control). Open:
   the high shots are hazy with the game's own distance fog (the user may want them clearer); Escape skipping
   it under a real pointer lock is written but untested (the shell refuses the lock).
+- Started 2026-12-20 at about 17:35 UTC, while M6-18 runs: M6-10 (tier 3, the audio mix: the five volume
+  sliders, the -1 dBFS ceiling measured at the output, the voice cap and merging, starting and recovering
+  the audio, one-shots only for hand plucks, small variations, and the podcast preset), from efe5c19b. Usage
+  at the start, by the estimate anchored on the user's 38%: about 41%. New jobs stop at about 46%; at about
+  48% the work stops and the user is asked.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
