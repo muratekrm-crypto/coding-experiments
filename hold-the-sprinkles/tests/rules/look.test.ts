@@ -3,6 +3,8 @@
 // colours that have to read against each other in every zone: on the tables, as the map shows them, and as
 // lit, through the exposure and the tone curve as the screen shows them (src/render/tone.ts; M6-32); and the
 // colour-blind palette and its patterns, as lit and as seen with each common kind of colour blindness (M6-13).
+// Where the frosting blends from one zone's colour to the next (src/render/zoneblend.ts; M6-7), the same
+// margins hold wherever a piece can lie on the blend: up to its zone's blendCap each way.
 
 import { describe, expect, it } from 'vitest';
 import { DAYLIGHT } from '../../src/content/daylight.ts';
@@ -12,6 +14,7 @@ import { STAGE_LIGHT, hexLinear, type Light } from '../../src/render/daylight.ts
 import { GROUND_ALBEDO, lightOn } from '../../src/render/rig.ts';
 import { PATTERNS, patternCover, patternMark } from '../../src/render/pattern.ts';
 import { toneMap } from '../../src/render/tone.ts';
+import { blendFrosting, blendTint } from '../../src/render/zoneblend.ts';
 
 const lum = (c: readonly number[]): number => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 
@@ -98,6 +101,27 @@ const LIGHTS: { when: string; l: Light }[] = [{ when: DAYLIGHT[0].id, l: STAGE_L
 for (let i = 1; i < STAGE_LIGHT.length; i++) {
   for (let k = 1; k <= 24; k++) LIGHTS.push({ when: k === 24 ? DAYLIGHT[i].id : `${DAYLIGHT[i - 1].id} to ${DAYLIGHT[i].id}, ${k}/24`, l: blend(STAGE_LIGHT[i - 1], STAGE_LIGHT[i], k / 24) });
 }
+
+/**
+ * The frosting a zone's pieces can lie on where it blends toward a neighbour (zoneblend.ts): its own colour
+ * mixed toward the zone before (`dir` -1) or after (+1), every hundredth of the way up to `cap`, as the shader
+ * mixes it. Linear colours.
+ */
+function blendsUpTo(zone: number, dir: -1 | 1, cap: number): { t: number; frost: [number, number, number] }[] {
+  const out: { t: number; frost: [number, number, number] }[] = [];
+  for (let k = 1; k <= Math.round(cap * 100); k++) out.push({ t: k / 100, frost: blendFrosting(zone + (dir * k) / 100) });
+  return out;
+}
+
+/** The zones each zone blends toward, with its cap that way. */
+const NEIGHBOURS = ZONES.flatMap((z) =>
+  ([
+    [-1, z.blendCap[0]],
+    [1, z.blendCap[1]],
+  ] as const)
+    .filter(([dir]) => z.id + dir >= 1 && z.id + dir <= ZONES.length)
+    .map(([dir, cap]) => ({ z, dir: dir as -1 | 1, cap })),
+);
 
 describe('the light on the glaze', () => {
   it('stays at nine tenths of the morning\'s or more, facing up and tilted, in every stage and on the way between (D168)', () => {
@@ -188,6 +212,72 @@ describe('the palette', () => {
       }
     }
   });
+
+  // Every piece lies on an unfinished tile of its zone, where the frosting blends toward a neighbour at most as far
+  // as the zone's blendCap (finished tiles hold no pieces and blend all the way).
+  it('lets every kind of piece stand out from the frosting where it blends toward the next zone, as far as the zone\'s cap, as lit, by the same margins', () => {
+    let low = { d: 1e9, at: '' };
+    let lowMean = { d: 1e9, at: '' };
+    for (const { z, dir, cap } of NEIGHBOURS) {
+      const kinds = TOPPINGS[z.topping].variants;
+      for (const { t, frost } of blendsUpTo(z.id, dir, cap)) {
+        for (const { when, l } of LIGHTS) {
+          const f = seenLab(frost, l, NORMAL);
+          const d = kinds.map((v) => dE(litLab(v.color, l), f));
+          const at = `${when}: zone ${z.id}, ${t.toFixed(2)} of the way to zone ${z.id + dir}`;
+          for (const [j, v] of kinds.entries()) {
+            expect(d[j], `${at}: ${v.key}`).toBeGreaterThanOrEqual(20);
+            if (d[j] < low.d) low = { d: d[j], at: `${at}: ${v.key}` };
+          }
+          const mean = d.reduce((s, x) => s + x, 0) / d.length;
+          expect(mean, `${at}: mean`).toBeGreaterThanOrEqual(30);
+          if (mean < lowMean.d) lowMean = { d: mean, at };
+        }
+      }
+    }
+    console.log(`on the blends, lowest piece: ${low.d.toFixed(1)} (${low.at}); lowest mean: ${lowMean.d.toFixed(1)} (${lowMean.at})`);
+  });
+
+  it('keeps the cleaned glaze\'s tint its own shade all the way across every blend between two zones, on the tables and as lit', () => {
+    let low = { d: 1e9, at: '' };
+    for (let z = 1; z < ZONES.length; z++) {
+      for (let k = 0; k <= 100; k++) {
+        const zb = z + k / 100;
+        const f = blendFrosting(zb);
+        const g = blendTint(zb);
+        expect(dE(lab(g), lab(f)), `zone ${zb.toFixed(2)} on the tables`).toBeGreaterThanOrEqual(10);
+        for (const { when, l } of LIGHTS) {
+          const d = dE(seenLab(g, l, NORMAL), seenLab(f, l, NORMAL));
+          expect(d, `${when}: zone ${zb.toFixed(2)}`).toBeGreaterThanOrEqual(10);
+          if (d < low.d) low = { d, at: `${when}: zone ${zb.toFixed(2)}` };
+        }
+      }
+    }
+    console.log(`the cleaned glaze's tint on the blends, lowest as lit: ${low.d.toFixed(1)} (${low.at})`);
+  });
+
+  it('blends each way from a zone as far as the largest step of 0.05 its pieces allow, so the caps soften all they can', () => {
+    // a cap one step further fails a margin above (display colours or the colour-blind palette), or is the whole way
+    for (const { z, dir, cap } of NEIGHBOURS) {
+      if (cap >= 1) continue;
+      const next = Math.round((cap + 0.05) * 100) / 100;
+      const frost = blendFrosting(z.id + dir * next);
+      const kinds = TOPPINGS[z.topping].variants;
+      const fails = LIGHTS.some(({ l }) => {
+        const d = kinds.map((v) => dE(litLab(v.color, l), seenLab(frost, l, NORMAL)));
+        if (Math.min(...d) < 20 || d.reduce((s, x) => s + x, 0) / d.length < 30) return true;
+        return Object.values(VISIONS).some((vis) => {
+          const f = seenLab(frost, l, vis);
+          return kinds.some((v) => {
+            const b = hexLinear(v.safeColor);
+            if (dE(seenLab(b, l, vis), f) >= 20) return false;
+            return patternCover(v.pattern) < 0.3 || dE(seenLab(patternMark(b), l, vis), f) < 20;
+          });
+        });
+      });
+      expect(fails, `zone ${z.id} toward zone ${z.id + dir}: ${next} would do`).toBe(true);
+    }
+  });
 });
 
 // The colour-blind palette (docs/SPEC.md, "Eyes": "Colour is never the only carrier of meaning. A colour-blind
@@ -255,6 +345,32 @@ describe('the colour-blind palette, as lit and as seen with each kind of colour 
       }
     }
     console.log(`lowest piece against its frosting by colour: ${low.d.toFixed(1)} (${low.at}); by its mark where its colour falls short: ${byMark.join(', ') || 'none'}`);
+  });
+
+  it('lets every piece stand out from the frosting where it blends toward the next zone, as far as the zone\'s cap: by colour, or by its mark', () => {
+    let low = { d: 1e9, at: '' };
+    for (const { z, dir, cap } of NEIGHBOURS) {
+      const kinds = TOPPINGS[z.topping].variants;
+      const base = kinds.map((v) => hexLinear(v.safeColor));
+      for (const { t, frost } of blendsUpTo(z.id, dir, cap)) {
+        for (const [name, vis] of Object.entries(VISIONS)) {
+          for (const { when, l } of LIGHTS) {
+            const f = seenLab(frost, l, vis);
+            for (const [j, v] of kinds.entries()) {
+              const d = dE(seenLab(base[j], l, vis), f);
+              const at = `${when}, ${name}: zone ${z.id} ${v.key}, ${t.toFixed(2)} of the way to zone ${z.id + dir}`;
+              if (d >= MARGIN) {
+                if (d < low.d) low = { d, at };
+                continue;
+              }
+              expect(patternCover(v.pattern) >= 0.3, `${at}: ${d.toFixed(1)} by its colour, and its pattern covers too little`).toBe(true);
+              expect(dE(seenLab(patternMark(base[j]), l, vis), f), `${at}: by its mark`).toBeGreaterThanOrEqual(MARGIN);
+            }
+          }
+        }
+      }
+    }
+    console.log(`on the blends, lowest piece against the frosting by colour where its colour suffices: ${low.d.toFixed(1)} (${low.at})`);
   });
 
   it('tells the pieces of each zone apart: by colour, or by patterns of their own; by colour alone with normal sight', () => {

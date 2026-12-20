@@ -13,7 +13,7 @@
 // A removed sprinkle disappears from all three at once. A piece of popping
 // candy is painted in its own colour (the candy texture says which slot it is).
 
-import { BufferAttribute, BufferGeometry, GLSL3, Mesh, RawShaderMaterial, Sphere, Vector3, Vector4, type IUniform } from 'three';
+import { BufferAttribute, BufferGeometry, GLSL3, Mesh, RawShaderMaterial, Sphere, Vector2, Vector3, Vector4, type IUniform } from 'three';
 import { TOPPINGS } from '../content/toppings.ts';
 import { ZONES } from '../content/zones.ts';
 import { TAU } from '../sim/dmath.ts';
@@ -22,6 +22,7 @@ import { linearRgb } from './build.ts';
 import { GUST, HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
 import { PATTERN_GLSL, PATTERN_STEP } from './pattern.ts';
 import { candyFarColour, paintedShape } from './shapes.ts';
+import { ZONE_BLEND_GLSL, srgbOf } from './zoneblend.ts';
 
 /** Soft shadows on the glaze: the Pass props first, then the nearest placed things. */
 export const BLOB_SLOTS = 14;
@@ -107,8 +108,11 @@ uniform sampler2D uTileMean;
 uniform sampler2D uDens;
 uniform sampler2D uTileData;
 uniform sampler2D uPalette;
+uniform sampler2D uZoneField;  // the zones blended across their boundaries (zoneblend.ts)
 uniform vec4 uZoneShape[11];   // painted piece: half-length, radius, height (metres), gloss
-uniform vec4 uZoneTint[11];    // colour of the cleaned glaze's sheen, variant count in w
+uniform vec4 uZoneTint[11];    // colour of the cleaned glaze's sheen (sRGB values), variant count in w
+uniform vec3 uZoneFrost[11];   // the frosting (sRGB values)
+uniform vec2 uZoneCap[11];     // how far an unfinished tile's frosting may blend toward the zone before and after
 uniform float uDensity;        // sprinkles per square metre on an untouched donut
 uniform float uCyWrap;
 uniform vec3 uDough;
@@ -180,6 +184,7 @@ vec2 surfDelta(vec2 a, vec2 b) {
 }
 
 ${PATTERN_GLSL}
+${ZONE_BLEND_GLSL}
 
 // A painted piece's colour at d (metres from its middle along u and v) for a piece lying along ax and span
 // metres long, seen through a footprint w metres wide: its variant's colour, and in colour-blind mode its
@@ -250,11 +255,8 @@ void main() {
   vec2 gy = dcy;
   if (!onGrid) { gx.y = 0.0; gy.y = 0.0; }
   vec2 inv = 1.0 / vec2(GU, GV);
-  // Zone colours, wobbled and filtered so that the edges between whole tiles look organic and soft.
-  vec2 wob = (vec2(vnoise(cc * 0.13), vnoise(cc * 0.13 + 40.0)) - 0.5) * 10.0;
-  vec2 tuv = (cc + wob) * inv;
-  vec3 frost = textureGrad(uTileLin, tuv, gx * inv, gy * inv).rgb;
-  vec3 colM = textureGrad(uTileMean, tuv, gx * inv, gy * inv).rgb;
+  // The mean colour of the toppings, where they are too far off to draw one by one: each tile's own, filtered.
+  vec3 colM = textureGrad(uTileMean, cc * inv, gx * inv, gy * inv).rgb;
   // Sprinkles per cell, averaged by the hardware over exactly this pixel's footprint.
   float dens = textureGrad(uDens, cc * inv, gx * inv, gy * inv).r * 16.0;
 
@@ -262,6 +264,16 @@ void main() {
   vec4 td = texelFetch(uTileData, tij, 0);
   uint zone = uint(td.r * 255.0 + 0.5);
   uint flags = uint(td.g * 255.0 + 0.5);
+
+  // The frosting: the zones blended across their boundaries, read through a noise warp, so that the colour
+  // changes along a line free of the tiles' staircase (zoneblend.ts). Under an unfinished tile, which may hold
+  // pieces, the blend reaches toward a neighbour only as far as the zone's pieces still stand out from it.
+  float zb = zoneZeta(cc, m, gx, gy) - float(zone);
+  if ((flags & 2u) == 0u) zb = clamp(zb, -uZoneCap[zone].x, uZoneCap[zone].y);
+  zb = clamp(float(zone) + zb, 1.0, ${ZONES.length}.0);
+  vec3 frost;
+  vec3 tint;
+  zoneBlend(zb, frost, tint);
   bool instanced = (flags & 1u) != 0u;
   bool glows = (flags & 4u) != 0u && onGrid;
   vec4 shp = uZoneShape[zone];
@@ -452,7 +464,6 @@ void main() {
   // the bead's side faces away from the covered ground
   vec2 tilt = wv - beadDir * bead * 0.55;
   vec3 Ng = normalize(N + Tu * tilt.x + Tv * (tilt.y + lipRound * 0.5 * (sideA ? 1.0 : -1.0)));
-  vec3 tint = uZoneTint[zone].rgb;
   // cleaned glaze is a shade lighter and clearer; near its lip the glaze thins and the dough shows through
   vec3 base = mix(frost, tint, 0.2 * clean);
   base *= mix(vec3(1.0), uDough * 1.6, lipRound * 0.35);
@@ -668,12 +679,17 @@ export interface DonutUniforms {
 export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, hdr: boolean): { mesh: Mesh; uniforms: DonutUniforms } {
   const zoneShape: Vector4[] = [new Vector4(0.03, 0.01, 0.02, 0.5)];
   const zoneTint: Vector4[] = [new Vector4(1, 1, 1, 1)];
+  const zoneFrost: Vector3[] = [new Vector3(1, 1, 1)];
+  const zoneCap: Vector2[] = [new Vector2(0, 0)];
   for (const z of ZONES) {
     const tp = TOPPINGS[z.topping];
     const p = paintedShape(tp);
     zoneShape.push(new Vector4(p.a, p.b, p.h, tp.gloss));
-    const t = linearRgb(z.glazeTint);
+    // the frosting and the tint go to the shader as sRGB values: it mixes them so, then decodes (zoneblend.ts)
+    const t = srgbOf(z.glazeTint);
     zoneTint.push(new Vector4(t[0], t[1], t[2], tp.variants.length));
+    zoneFrost.push(new Vector3(...srgbOf(z.frosting)));
+    zoneCap.push(new Vector2(z.blendCap[0], z.blendCap[1]));
   }
   const blobs: Vector4[] = [];
   for (let i = 0; i < BLOB_SLOTS; i++) blobs.push(new Vector4(0, 0, 1, 0));
@@ -691,6 +707,9 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     uPalette: { value: tex.palette },
     uZoneShape: { value: zoneShape },
     uZoneTint: { value: zoneTint },
+    uZoneFrost: { value: zoneFrost },
+    uZoneCap: { value: zoneCap },
+    uZoneField: { value: tex.zoneField },
     uDensity: { value: DENSITY },
     uCyWrap: { value: CY_WRAP },
     uDough: { value: new Vector3(dough[0], dough[1], dough[2]) },

@@ -597,6 +597,21 @@ the work does not wait for the answer.
   (tier 3, the heads-up layout at 1280 x 800, scaling, small and ultrawide windows, text scale 80 to 150%,
   minimum text sizes) and M6-7 (tier 3, the zone outlines judged and the frosting's colour boundary softened
   in the shader, with the world generation left as it is).
+- Merged 2026-12-20 at about 23:05 UTC: M6-7 (tier 3, the zone outlines, D341 to D344), back after 50
+  minutes. The outlines were already organic at map scale (D10's warp); at tile scale clean ground showed
+  straight edges and right-angle corners. The frosting's colour and the cleaned glaze's tint now run across
+  a zone boundary over about 2 m, along a noise-warped line, from a zone field blurred once per world; where
+  sprinkles remain the blend is capped per zone so that every piece keeps its contrast, so covered ground
+  keeps a step at the 2/3, 3/4 and 6/7 boundaries until it is finished. The simulation, the world
+  generation, every save and the map are unchanged; the frame was no slower at either preset. WLD-021 done.
+  `npm run check` on the merge: PASS (11/11 steps, 391 s). The job's own runs, on code identical to the
+  merged tree: the new `tests/rules/zoneblend.test.ts` and `look.test.ts`, 21 passed; `look.spec`,
+  `colourblind.spec` and `honesty.spec`, 10 passed; 17 `screens.spec` entries; the new `zones.spec` (14
+  pictures, about 2.5 minutes in verify). Pictures in `docs/screenshots/m6/zones/` (looked at: the 6/7
+  boundary and zone 8's cleaned ground, before and after).
+- Started 2026-12-20 at about 23:10 UTC, straight after M6-7's merge: M6-19 (tier 4, the near and far field
+  agree: no ring at the field radius, true far colours, no ground that looks clean from afar), the world
+  stream's next job (D340). M6-9 (the layout) runs on beside it. A demo follows M6-19's merge.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

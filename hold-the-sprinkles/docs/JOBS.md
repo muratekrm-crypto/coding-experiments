@@ -146,7 +146,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M6-6** The staff figure (apron, paper hat) for the ride-on's third-person view and the ending. *Ran
   2026-12-20, merged* (job M6-6; D284 to D286).
 - **M6-7** Zone outlines warped with noise and the colour boundary softened (a world-generation change:
-  balance checked again). *Running from 2026-12-20* (job M6-7).
+  balance checked again). *Ran 2026-12-20, merged* (job M6-7; D341 to D344).
 - **M6-8** The cold open (at most 20 s, skippable), with control starting at the Pass. *Ran 2026-12-20,
   merged* (job M6-8; D302 to D307).
 - **M6-9** Heads-up layout at 1280 x 800, scaling, small and ultrawide windows, text scale 80 to 150%,
@@ -240,7 +240,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   looks mauve under the closing light and fog (`docs/screenshots/m6/art/ending-reach`). *Ran 2026-12-20,
   merged* (job M6-18; D308 to D312).
 - **M6-19** The near and far field agree: no ring at the field radius, true far colours, no ground that
-  looks clean from afar.
+  looks clean from afar. Notes from M6-7: the frosting's colour now comes from the zone field
+  (`src/render/zoneblend.ts`), not `tileLin`'s colour, whose alpha still feeds `beadNear`; `colM`, the far
+  field's mean topping colour, reads `uTileMean` tile-exact and unwarped; `uZoneTint.rgb` holds sRGB values.
+  *Running from 2026-12-20* (job M6-19).
 - **M6-20** The interface made of diner things: the rolling counter, enamel key-tag buttons, thermal
   receipts (a pour's sales slip too), the motion timings.
 - **M6-21** The full feedback table: a sight and a sound for every row, merging and caps, the shake tiers,

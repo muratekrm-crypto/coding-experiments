@@ -17,22 +17,30 @@ export interface ZoneDef {
   frosting: string;
   /** Colour of the cleaned glaze highlight tint for this zone. */
   glazeTint: string;
+  /**
+   * How far the frosting under this zone's unfinished tiles may blend toward the zone before it and the zone
+   * after it, 0 to 1 of the way (the boundary softened in the shader, src/render/zoneblend.ts): the largest step
+   * of 0.05 at which every piece of the zone still stands out from it as lit, in every time of day, with the
+   * display colours and with the colour-blind palette (tests/rules/look.test.ts holds both ways). A finished
+   * tile holds no pieces and blends all the way. 0 where there is no such zone.
+   */
+  blendCap: readonly [down: number, up: number];
 }
 
 // Values are the brief's starting values, except zones 8 to 10, which pay 12% less ($1.10, $2.20 and $4.40):
 // the last hour was too rich for the pace bands once the crew finished the zones' leftovers (D187).
 export const ZONES: ZoneDef[] = [
-  { id: 1, key: 'classic', share: 0.001, topping: 0, valueMc: 1_000, frosting: '#FF9EC0', glazeTint: '#FFD3E3' },
-  { id: 2, key: 'chocolate', share: 0.003, topping: 1, valueMc: 2_000, frosting: '#F2B880', glazeTint: '#FFE2C2' },
-  { id: 3, key: 'confetti', share: 0.006, topping: 2, valueMc: 4_000, frosting: '#C9B4F4', glazeTint: '#E8DDFF' },
-  { id: 4, key: 'hundreds', share: 0.015, topping: 3, valueMc: 8_000, frosting: '#9FE3C8', glazeTint: '#D5F7EA' },
-  { id: 5, key: 'stars', share: 0.025, topping: 4, valueMc: 15_000, frosting: '#8FC4F7', glazeTint: '#CFE7FF' },
-  { id: 6, key: 'pearls', share: 0.05, topping: 5, valueMc: 28_000, frosting: '#7A4A34', glazeTint: '#B98463' },
+  { id: 1, key: 'classic', share: 0.001, topping: 0, valueMc: 1_000, frosting: '#FF9EC0', glazeTint: '#FFD3E3', blendCap: [0, 0.65] },
+  { id: 2, key: 'chocolate', share: 0.003, topping: 1, valueMc: 2_000, frosting: '#F2B880', glazeTint: '#FFE2C2', blendCap: [1, 0.15] },
+  { id: 3, key: 'confetti', share: 0.006, topping: 2, valueMc: 4_000, frosting: '#C9B4F4', glazeTint: '#E8DDFF', blendCap: [0.05, 0.35] },
+  { id: 4, key: 'hundreds', share: 0.015, topping: 3, valueMc: 8_000, frosting: '#9FE3C8', glazeTint: '#D5F7EA', blendCap: [0.25, 1] },
+  { id: 5, key: 'stars', share: 0.025, topping: 4, valueMc: 15_000, frosting: '#8FC4F7', glazeTint: '#CFE7FF', blendCap: [1, 1] },
+  { id: 6, key: 'pearls', share: 0.05, topping: 5, valueMc: 28_000, frosting: '#7A4A34', glazeTint: '#B98463', blendCap: [1, 0.3] },
   // zone 7's cleaned glaze is a clearer cream: #FFF7E3 was within 7 ΔE of the frosting in golden-hour light
-  { id: 7, key: 'crunch', share: 0.1, topping: 6, valueMc: 56_000, frosting: '#FBE9C2', glazeTint: '#FFFDF5' },
-  { id: 8, key: 'coconut', share: 0.2, topping: 7, valueMc: 104_000, frosting: '#B9DF86', glazeTint: '#E0F5C0' },
-  { id: 9, key: 'rockcandy', share: 0.3, topping: 8, valueMc: 185_000, frosting: '#5A56B8', glazeTint: '#9C99E6' },
-  { id: 10, key: 'gilded', share: 0.3, topping: 9, valueMc: 400_000, frosting: '#5C1F3D', glazeTint: '#9A4A6E' },
+  { id: 7, key: 'crunch', share: 0.1, topping: 6, valueMc: 56_000, frosting: '#FBE9C2', glazeTint: '#FFFDF5', blendCap: [0.05, 0.5] },
+  { id: 8, key: 'coconut', share: 0.2, topping: 7, valueMc: 104_000, frosting: '#B9DF86', glazeTint: '#E0F5C0', blendCap: [0.5, 1] },
+  { id: 9, key: 'rockcandy', share: 0.3, topping: 8, valueMc: 185_000, frosting: '#5A56B8', glazeTint: '#9C99E6', blendCap: [0.75, 1] },
+  { id: 10, key: 'gilded', share: 0.3, topping: 9, valueMc: 400_000, frosting: '#5C1F3D', glazeTint: '#9A4A6E', blendCap: [1, 0] },
 ];
 
 export const ZONE_COUNT = ZONES.length;

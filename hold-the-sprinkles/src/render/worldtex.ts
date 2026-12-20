@@ -8,11 +8,15 @@
 //             footprint at any distance and angle.
 //   tileLin   512 x 128, sRGB + alpha, mip-mapped: the frosting colour of each
 //             tile's zone, and in alpha the share of its sprinkles still there.
+//             The donut shader reads only the alpha now (the frosting comes from
+//             zoneField); its colour is still written but nothing reads it.
 //   tileData  512 x 128, RGBA8, nearest: zone id, flags (bit 0: the tile is
 //             drawn as instanced geometry right now, bit 1: finished, bit 2:
 //             its stragglers glow).
 //   tileMean  512 x 128, sRGB, mip-mapped: the mean colour of each tile's
 //             toppings, for the far field (filtered, so zone edges are soft).
+//   zoneField 2048 x 512, R8 with mipmaps: the zones blended across their boundaries, a zone coordinate per
+//             quarter tile (zoneblend.ts), made once per world. The frosting's colour is read from it.
 //   palette   8 x 16, sRGB: row = zone id, column = variant colour, and in alpha
 //             the colour-blind pattern times PATTERN_STEP (pattern.ts; 0 when the
 //             option is off); column 7 is the mean colour used where sprinkles are
@@ -28,6 +32,7 @@ import {
   LinearMipmapLinearFilter,
   NearestFilter,
   RGBAFormat,
+  RedFormat,
   RepeatWrapping,
   SRGBColorSpace,
   UnsignedByteType,
@@ -41,6 +46,7 @@ import type { Sim } from '../sim/state.ts';
 import { candySlot, isCandyCell, type World } from '../sim/worldgen.ts';
 import { linearRgb } from './build.ts';
 import { PATTERN_STEP, patternCover, patternMark } from './pattern.ts';
+import { FIELD_H, FIELD_W, zoneFieldBytes } from './zoneblend.ts';
 
 export const TILE_FLAG_INSTANCED = 1;
 export const TILE_FLAG_DONE = 2;
@@ -87,6 +93,9 @@ export class WorldTextures {
   readonly tileMean: DataTexture;
   readonly tileData: DataTexture;
   readonly palette: DataTexture;
+  readonly zoneField: DataTexture;
+  /** The world whose zones are in zoneField (they never change for a world). */
+  private fieldWorld: World | null = null;
   /** Average starting density of the world, sprinkles per square metre. */
   private readonly renderer: WebGLRenderer;
   private glMask!: WebGLTexture;
@@ -139,6 +148,13 @@ export class WorldTextures {
     this.palette.colorSpace = SRGBColorSpace;
     this.palette.magFilter = NearestFilter;
     this.palette.minFilter = NearestFilter;
+    this.zoneField = new DataTexture(new Uint8Array(FIELD_W * FIELD_H), FIELD_W, FIELD_H, RedFormat, UnsignedByteType);
+    this.zoneField.wrapS = RepeatWrapping;
+    this.zoneField.wrapT = ClampToEdgeWrapping;
+    this.zoneField.magFilter = LinearFilter;
+    this.zoneField.minFilter = LinearMipmapLinearFilter;
+    this.zoneField.generateMipmaps = true;
+    this.zoneField.anisotropy = this.tileLin.anisotropy;
     this.createMask();
     this.createDensity();
     this.createCandy();
@@ -309,6 +325,15 @@ export class WorldTextures {
     this.uploadDensity(0, 0, GU, GV);
     this.mipDensity();
     this.uploadCandy(w);
+    this.setField(w);
+  }
+
+  /** The zones blended (zoneblend.ts): computed once per world, about 30 ms. */
+  private setField(world: World): void {
+    if (this.fieldWorld === world) return;
+    this.fieldWorld = world;
+    (this.zoneField.image.data as Uint8Array).set(zoneFieldBytes(world.tileZone));
+    this.zoneField.needsUpdate = true;
   }
 
   setInstanced(tile: number, on: boolean): void {
@@ -485,6 +510,7 @@ export class WorldTextures {
     this.createCandy();
     this.setWorld(sim);
     this.palette.needsUpdate = true;
+    this.zoneField.needsUpdate = true;
   }
 
   dispose(): void {
@@ -496,6 +522,7 @@ export class WorldTextures {
     this.tileMean.dispose();
     this.tileData.dispose();
     this.palette.dispose();
+    this.zoneField.dispose();
   }
 }
 

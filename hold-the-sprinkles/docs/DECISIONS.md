@@ -5566,3 +5566,43 @@ Numbered, newest last. One or two sentences of reasoning each.
     the M6 exit with its demo, follows both streams.
   - *Rejected:* one job at a time (half the pace, and nothing needs it); more at once (four cores, and every
     job runs browser tests).
+- **D341. The frosting's colour runs across zone boundaries over about 2 m, broken up with noise (M6, job
+  M6-7; WLD-021).**
+  - The brief: "warp which tiles belong to which zone with noise so that the outlines look organic, and
+    soften the colour boundary in the shader". The warp was already in the world generation (D10: the
+    distance from the Pass warped by value noise), and at map scale the outlines already wander like
+    coastlines; but a zone is a set of whole tiles, and on clean ground the old picture showed straight
+    edges and right-angle corners. Only the tile-scale steps needed softening, so the simulation, every
+    seed's world, every save and `hashState` are unchanged.
+  - The tiles' zones are blurred once per world on the CPU (sigma 2 quarter-tile texels, radius 5) into a
+    2048 x 512 R8 texture with mipmaps (`src/render/zoneblend.ts`, `worldtex.ts`). The frosting shader reads
+    it through a periodic two-octave warp (1.0 m over 256 cells round the ring, 0.3 m over 640) and mixes
+    the two neighbouring zones' frosting in sRGB values before decoding to linear light. Only consecutive
+    zones ever touch (checked on seven seeds), so a mix of two colours is enough.
+  - Measured by `tests/rules/zoneblend.test.ts` on three seeds: the change runs 1.8 to 3.6 m (10 to 90%)
+    round the ring and 2.2 m across the tube; the tile staircase in the drawn boundary falls from 31% (the
+    old colour; 44% for raw tile edges) to under 6%; every zone keeps its own exact colour on 29 to 97% of
+    its ground. The zone field's read replaces the tile colour's, so there is no extra texture read, and the
+    frame was no slower at either preset (software rendering).
+  - *Rejected:* a narrower blur (sigma 1.5 leaves the staircase near 28%); a wider one (2.5: zone 2, a thin
+    ring, keeps its own colour on only 16% of its ground); mixing in linear light (the cleaned tint falls to
+    9.4 from the frosting at the 6/7 boundary); blurring on the GPU (more reads per pixel, and a width that
+    changes with distance); changing the world generation.
+- **D342. Where sprinkles remain, the blend is capped per zone so they keep their contrast; finished ground
+  blends fully (M6, job M6-7).**
+  - On a tile not yet finished, the colour may lean toward the zone before or after only as far as
+    `ZoneDef.blendCap` allows. Each cap is the largest 0.05 step at which every piece keeps 20 or more from
+    the frosting as lit, their mean 30 or more, and the colour-blind view 20 or more (D282's margins;
+    `tests/rules/look.test.ts` also checks that the cap plus 0.05 fails). Finished tiles hold no pieces and
+    blend fully.
+  - So covered ground keeps a visible step at the 2/3, 6/7 and 3/4 boundaries until those tiles are
+    finished, and a boundary tile's colour changes once when it is finished: one change, not a flash.
+  - *Rejected:* no cap (pieces fall under 20 at mid blends); new zone colours (other checks rest on them).
+- **D343. The cleaned glaze's tint follows the same blend (M6, job M6-7).**
+  - The same zone coordinate and sRGB mix as the frosting, so the two agree at every point; the tint stays
+    10 or more from the frosting along every blend (the lowest is 10.4).
+  - *Rejected:* a tint per tile (a hard line inside a soft change).
+- **D344. The map still draws the tiles exactly (M6, job M6-7).**
+  - The map shows the rules: each tile in one zone, as the reticle and the counts say. The world's half-way
+    line lies within about 2 m of the map's outline.
+  - *Rejected:* smoothing the map's outlines (a boundary the rules do not have).
