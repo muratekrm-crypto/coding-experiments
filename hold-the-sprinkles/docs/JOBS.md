@@ -39,7 +39,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   `.receipt-quote`, `.receipt-credit-maker`, `.map-flavour`) and no italic file is bundled, so the browser
   slants the upright face. Bundle the italic files those rules need from the same @fontsource packages (with
   `font-display: block`, in the type table and the content test), or set those lines upright; check the
-  receipt and the map in both languages.
+  receipt and the map in both languages. *Running from 2026-12-20* (job M6-d).
 
 ## Tier 2: easy
 
@@ -73,7 +73,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M6-4** Tilt-shift at the top and bottom of the frame, off on the Low preset. The frame now has a post
   pass (`src/render/post.ts`, D272) on Medium and High: the tilt-shift goes between the bloom's up passes
   and the composite, as the file's header says. Low and the test preset have no post pass, so it is off
-  there with no more work.
+  there with no more work. *Running from 2026-12-20* (job M6-e).
 - **M6-28** The straggler glow test measured at a fixed point of the glow's 2.8-second swell
   (`tests/e2e/perkview.spec.ts`; D260): its frames fall wherever the staging leaves the swell, and after the
   tutorial's seconds the near view changes 7.8 against more than 8. Measure where the swell is known (a hook
@@ -87,12 +87,14 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   takes the bearing on the frosting unrolled, up to 4.5° off at 25 m and 9° at 50 m. Take it from
   `aimAngles` (`src/sim/geom.ts`) as the compass does, keep it positive to the right, and check it against a
   camera as `tests/rules/compassdata.test.ts` does; `sim.fork` is the per-tick signal the gauge and the hand
-  read (no bot reads the bearing), so the saves and the balance are untouched.
+  read (no bot reads the bearing), so the saves and the balance are untouched. *Running from 2026-12-20*
+  (job M6-e).
 - **M6-32** ART-010 checked under each time of day's light (found by M6-17): `tests/rules/look.test.ts`
   holds the pieces 20 ΔE or more from their frosting and the cleaned glaze 10 ΔE or more from the covered,
   but on the table's colours, not as lit. Compute the same contrasts after each stage's key, fill and
   ambient light (`src/content/daylight.ts`, `src/render/rig.ts`) and the tone curve, for every zone, and fix
-  any colour that falls short (D168's floor holds); then ART-010 is done.
+  any colour that falls short (D168's floor holds); then ART-010 is done. *Running from 2026-12-20* (job
+  M6-e).
 - **M6-25** The M6 exit: screenshot matrix clean, settings tests, sound checks, real-input and gamepad
   tests green; commit; then the demo.
 - **M7-1** No WebGL, or a lost context: plain words and recovery instead of a blank page.
@@ -133,7 +135,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   and when the reference player takes it.
 - **M6-5** The tools in first person: chunky models, a snappy use animation, their own silhouette, colour
   and sound; the tweezers' size on screen. Found by M6-17: the tools' steel reflects the whole room (D273)
-  and shows bright patches (`docs/screenshots/m6/art/art-room` and `ceiling-fan`).
+  and shows bright patches (`docs/screenshots/m6/art/art-room` and `ceiling-fan`). *Running from 2026-12-20*
+  (job M6-5).
 - **M6-6** The staff figure (apron, paper hat) for the ride-on's third-person view and the ending.
 - **M6-7** Zone outlines warped with noise and the colour boundary softened (a world-generation change:
   balance checked again).

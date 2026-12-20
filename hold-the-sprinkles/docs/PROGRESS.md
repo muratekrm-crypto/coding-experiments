@@ -326,6 +326,12 @@ and at each milestone exit.
   calling a gust from the Glazier's seat feels easy (TOOL-016). Waiting for the answer. Meanwhile the full
   run of `screens.spec.ts` on the merged tree: 116 of 116 passed (43.7 minutes). Usage by the session's own
   count about 39% ($757 at 09:35 UTC).
+- The user's answer (2026-12-20, about 10:55 UTC): "Continue"; no change asked for in the new look, no usage
+  figure, no word on TOOL-016. Running from about 11:00 UTC, each in its own worktree from e7297627 (briefs
+  in the session's scratchpad, `briefs/m6-d.md`, `m6-e.md`, `m6-5.md`): M6-d (tier 1: M6-30, the italic
+  faces), M6-e (tier 2: M6-4 tilt-shift, M6-31 the fork's needle in 3D, M6-32 ART-010's contrasts as lit)
+  and M6-5 (tier 3: the tools in first person). No tier 4 job in this wave, to stay inside the usage limit:
+  by the session's own count about 39% ($762 at 10:56 UTC); the session stops to ask near 44% ($850).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
