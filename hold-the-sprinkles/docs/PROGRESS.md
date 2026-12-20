@@ -272,7 +272,7 @@ and at each milestone exit.
   hooks changed since), with the new pictures. Next: M6, once the user answers the demo (D194). Usage by the
   session's own count about 33% ($654 in its cost units at 23:00 UTC).
 - The user's answer (2026-12-20, about 06:20 UTC): "Start M6"; no change asked for in the demo, no usage
-  figure, no word yet on TOOL-016. Running from about 06:45 UTC, each in its own worktree from 9bacd4ed
+  figure, no word yet on TOOL-016. Running from about 06:25 UTC, each in its own worktree from 9bacd4ed
   (briefs in the session's scratchpad, `briefs/m6-*.md`): M6-a (tier 1: M6-1, M6-26, M6-27), M6-b (tier 2:
   M6-2, M6-29), M6-c (tier 2: M6-28, M6-3) and M6-17 (tier 4: art direction, with a demo after it). M6-4
   (tilt-shift) waits for M6-17, which may add the post-processing pass it goes in. Usage by the session's
@@ -283,6 +283,15 @@ and at each milestone exit.
   accessibility tree once faded; the daylight ease hands over its last frame, and staged screens draw the
   whole ease. `npm run check` on the merge: PASS (11/11 steps, 406 s, with three jobs running). The browser
   specs that read those elements run together once M6-b and M6-c are merged.
+- Merged 2026-12-20 at about 08:00 UTC: M6-c (tier 2, D265 to D268), back after 85 minutes. The straggler
+  glow test is staged past the tutorial and takes its frames at the fullest and the faintest of the swell
+  (threshold kept; 6 of 6 runs alike). The type is checked against the brief: a content test opens every
+  bundled file for the Turkish letters and tabular figures, no text shows before its face (the page waits
+  for all 7 faces, at most 3 s; `font-display: block`), every family comes from one table
+  (`src/content/type.ts`), the compass distances and the catalog's payback line are in tabular figures, and
+  the catalog's saving bar lost its browser tooltip. UI-010, UI-011 and UI-012 done. `npm run check` on the
+  merge: PASS (11/11 steps, 602 s, with two jobs running). The new `tests/e2e/type.spec.ts` (5 tests, about
+  2 minutes) is not tagged `@check`; it runs with the other specs once M6-b is merged.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
@@ -293,12 +302,12 @@ and at each milestone exit.
   while any row is still planned), VER-021 (text length limits for every table, not only the catalog and
   tickets), TECH-003 (the licence list it names, `docs/CREDITS.md`, does not exist yet: M7).
 
-## Current milestone: M6 Presentation (next, once the user answers the M5 exit's demo)
+## Current milestone: M6 Presentation (running since 2026-12-20)
 
 (M5 is done, exit met 2026-12-19, D261; its notes follow M4's below.)
 
 ### Next in M6
-- The order in `docs/JOBS.md`: M6-1 to M6-24 and M6-26 to M6-29, then M6-25, the M6 exit with its demo.
+- The order in `docs/JOBS.md`: M6-1 to M6-24 and M6-26 to M6-30, then M6-25, the M6 exit with its demo.
 - Carried from M5: UI-005's sales slip for a pour's pay (M6-20); the optional on-screen shift clock
   (`settings.shiftClock` exists, but nothing shows it and the settings screen has no switch for it yet;
   M6-23; best times already use the shift clock, D181); review B's finding 8, the morning and lunch light

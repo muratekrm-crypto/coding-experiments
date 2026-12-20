@@ -4389,7 +4389,7 @@ Numbered, newest last. One or two sentences of reasoning each.
     light stops at most 0.08% short, which nobody can see. The fix is job M6-27 (tier 1).
   - *Rejected.* A hook that snaps the light: a test-only path into the renderer. Six seconds of world time:
     the crew would keep working and move the counter and the rail.
-- **D260. Browser tests read a shift past its tutorial (M5, job M5-13).**
+- **D260. Browser tests read a shift past its tutorial (M5, job M5-13; the glow's exception ended by D265).**
   - *candy.spec* counts the chain from before the pluck: the tutorial's sprinkles are already gone.
   - *fan.spec* reads the Fan Remote's purchase hint right after the purchase, before the click on the test
     build's clock-in card. With no first-star hint ahead of it, the purchase's hint shows at once, and the
@@ -4465,3 +4465,74 @@ Numbered, newest last. One or two sentences of reasoning each.
     included, and false only once the light is at rest. `SETTLED` (`tests/e2e/stage.ts`) draws the whole ease
     (`STAGE_EASE`); the gust and day-closing screens taken with it look the same as M5's.
   - *Rejected.* A separate changed-flag in the renderer: the clock already knows when the light changed.
+- **D265. The straggler glow is measured at the fullest and the faintest of its swell (M6, job M6-c, M6-28;
+  ends D260's exception for it).**
+  - The swell (a quarter every 2.8 s of display time, D144) moved to `src/render/straggler.ts`, which the
+    renderer reads every frame. The test hooks' `render()` reports `glowPhase` (0 at the faintest, 0.5 at
+    the fullest) and `glowSwell`, which the renderer records for tests and decides nothing by.
+  - `perkview.spec.ts` stages the glow past the tutorial like every other test (D260). Before each lit view,
+    one frame with no world time (`h.play(0, {}, dt)`, the way `SETTLED` moves the clock) brings the display
+    clock to where the view's last settling frame lands on the point asked for. The test reads the phase
+    back and checks the swell to six decimal places.
+  - At the fullest the threshold stays at more than 8: the near view changes 9.4 and the far view 18.5, the
+    same in 6 of 6 runs. At the faintest the tile is still more than 8 warmer (16.2 near, 30.2 far), nothing
+    beside it changes, and both views change less than at the fullest (6.8 and 13.7), so the test sees the
+    swell itself and not one point of it.
+  - D257's and D260's note that the glow keeps the new-shift staging no longer holds: only the first test of
+    `finds.spec.ts` stages a shift before its tutorial (`tutorial: false`). A rule test in
+    `tests/rules/lastcalldata.test.ts` pins the swell's numbers, its phase and the steady glow with reduced
+    flashing.
+  - *Rejected.* Lowering the threshold to fit the faintest point: it weakens a check. A hook that sets the
+    renderer's phase: a test-only path into the renderer. Walking the clock in many short frames: about 68 s
+    for four views. Reduced flashing to hold the glow steady: it changes the thing under test.
+- **D266. No text before its face; the generic family stays as the very last resort (M6, job M6-c, M6-3;
+  UI-012).**
+  - The brief: "Do not fall back to system fonts". Before this, the fonts used `font-display: swap` and
+    nothing waited for them: the title's text showed from about 0.4 s in a system face, and no bundled face
+    had loaded until about 1.75 s. The signs waited for 4 of the 7 faces (`loadSignFonts`).
+  - `src/ui/fonts.ts` asks for all 7 faces at once, first thing in `boot()`, with sample text that needs
+    both files of each (Latin and Latin Extended, where Ğ ğ Ş ş İ live). The first text on the page (the
+    title, the heads-up display under `?fresh`, the message that WebGL is missing) waits for them, at most 3
+    s (`FONT_WAIT_MS`), and the signs are drawn again once they are in. In the browser test every face was
+    in at 0.4 to 1.1 s, before any text.
+  - The 14 `@font-face` rules use `font-display: block`, so a text that comes before its face anyway is held
+    invisible for a moment rather than drawn in a system face.
+  - The generic family (`sans-serif`, `monospace`) stays at the end of each stack. It is reached only when
+    the bundled files cannot load at all: an extension or a setting that refuses downloaded fonts, or a
+    broken cache. Then no list can keep a system face away; without the generic, the browser falls back to
+    its default face, most often a serif, and with it receipts stay monospaced and their columns line up.
+    The signage stack puts the bundled body face before the generic, so a missing Barlow Condensed falls
+    back on Atkinson Hyperlegible Next. In normal running no text is drawn in a system face
+    (`tests/e2e/type.spec.ts`, which asks DevTools which faces drew every text on screen); with the font
+    files blocked, the title shows after the wait and a shift starts (the same spec).
+  - *Rejected.* `swap`, the old setting: the fallback face first, then a jump. Dropping the generic: the
+    browser's default face is a worse system face. Waiting with no limit: a host that stops answering would
+    leave a blank page. The fonts as data URLs in the CSS: more to download before the first paint, and
+    blocked by the same settings.
+- **D267. Counters in tabular figures; the type in one table (M6, job M6-c, M6-3; UI-010, UI-011).**
+  - The brief asks for a script that checks each font covers the Turkish letters ç ğ ı İ ö ş ü in both cases
+    and has tabular numerals for the counters. `tests/content/type.test.ts` is that script: it opens all 14
+    bundled files with fontkit. Every face has the letters, each from a file whose range takes it. Barlow
+    Condensed and Atkinson Hyperlegible Next have proportional figures, made one width by `tnum` (498, 520,
+    632 and 632 units across their weights); IBM Plex Mono is tabular as it stands (600). D5 said the probe
+    runs as a content test; until now none existed.
+  - `src/content/type.ts` holds the three families, their bundled weights and their stacks. The `--font-*`
+    variables in `hud.css` must equal those stacks, every canvas font uses them (the map spelled one out
+    three times), form controls inherit the page's family, and nothing else in `src/` may name a font; the
+    content test checks all of it.
+  - The browser test compares two looks at the heads-up display, the compass and the catalog: any text whose
+    numbers alone changed must be in tabular figures or in the monospace. Two were not, the compass
+    distances and the catalog's payback line; `.compass-mark` and `.cat-payback` now set `tabular-nums`.
+    Digits that do not change while the player looks keep proportional figures.
+  - Canvas text cannot ask for `tnum` (a 2D context has no numeric variant). The perk board's star count and
+    the rail's tips change a step at a time and are centred again each time they are drawn.
+  - *Rejected.* Tabular figures for every digit: numbers in prose look spaced out.
+- **D268. No browser tooltip on the catalog's saving bar (M6, job M6-c, M6-3).**
+  - The saving bar carried a `title` ("45% of the price saved"). The browser draws tooltips itself, in the
+    system's face: the one text whose face the page cannot set. The bar's fill already shows the share; the
+    exact figure was a mouse hover over a strip 5 px high, which keyboard, gamepad and screen-reader players
+    never had (the buy button's own label speaks for the row).
+  - The `title` and the string `cat.saving` (both tables) are gone. `tests/e2e/type.spec.ts` fails on any
+    `title` attribute or SVG `<title>` on screen.
+  - *Rejected.* A tooltip of our own: more interface for a figure the fill already shows, and a box that
+    needs room in a scrolling list. Keeping it: text in a system face.

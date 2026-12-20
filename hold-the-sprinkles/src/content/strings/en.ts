@@ -423,7 +423,6 @@ export const EN = {
   'cat.savesLittle': 'Saves under a second a minute',
   'cat.paid': 'PAID',
   'cat.buy': 'Buy {item}, {price}',
-  'cat.saving': '{pct} of the price saved',
   'cat.toPlace': '{n} to place',
   'cat.placeNow': 'Place it',
   'cat.help': 'Hold to buy again and again',

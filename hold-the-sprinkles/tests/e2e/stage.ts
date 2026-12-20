@@ -164,8 +164,8 @@ export const TUTORIAL = `
 /**
  * Buy everything the targets need, in order, with the money for it granted first, on a shift that has been
  * through its tutorial (a stage that buys stands for a point past it). With `tutorial` false, on a new shift
- * that has not: for a test whose subject comes before it (a find's stars as the shift's first), or one whose
- * check reads display time the tutorial would move (perkview.spec.ts). Runs in the page (h is the hooks).
+ * that has not: for a test whose subject comes before it (a find's stars as the shift's first). Runs in the page
+ * (h is the hooks).
  */
 export function own(targets: readonly (readonly [string, number])[], opts: { tutorial?: boolean } = {}): string {
   const tutorial = opts.tutorial ?? true;

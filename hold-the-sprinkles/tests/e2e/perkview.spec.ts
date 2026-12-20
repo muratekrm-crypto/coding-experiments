@@ -2,14 +2,15 @@
 // perks" and "Removing friction"; M4, D144). Straggler glow: with the rule
 // taken at the Pass, the last sprinkles of a tile with a tenth or less of
 // them left get a gold halo on the glaze, and from further off the tile goes
-// gold, so a nearly finished tile shows from across the field; put back, they
-// are plain again. Ticket radar: with the rule, the compass marks where each
-// ticket on the rail can be worked, named by the table that ordered it;
-// without it, only the first ticket with a target, as "Order". Colonies on the
-// move: a colony with nothing left in reach moves itself in the rules at once,
-// and its box is carried over on screen. The fork at popping candy: with the
-// rule, the gauge reads "Popping candy" and its needle leans toward the piece.
-// The hooks stage the stars (sprinkles removed as the ants would), thinned or
+// gold, so a nearly finished tile shows from across the field, at the fullest
+// and at the faintest of its slow swell; put back, they are plain again.
+// Ticket radar: with the rule, the compass marks where each ticket on the
+// rail can be worked, named by the table that ordered it; without it, only
+// the first ticket with a target, as "Order". Colonies on the move: a colony
+// with nothing left in reach moves itself in the rules at once, and its box
+// is carried over on screen. The fork at popping candy: with the rule, the
+// gauge reads "Popping candy" and its needle leans toward the piece. The
+// hooks stage the stars (sprinkles removed as the ants would), thinned or
 // swept tiles, the tickets on the rail and the finds already marked; the
 // frames, the compass, the gauge and the sounds are the game's own.
 
@@ -25,6 +26,7 @@ import { tilesInRange } from '../../src/sim/crew.ts';
 import { R_MAJOR, R_TUBE, ringAt, surfDist, tileCenterU, tileCenterV } from '../../src/sim/geom.ts';
 import { BTN_FORK } from '../../src/sim/index.ts';
 import { CARRY_LIFT, CARRY_MAX, CARRY_MIN } from '../../src/render/placed.ts';
+import { STRAGGLER_PERIOD, STRAGGLER_SWELL } from '../../src/render/straggler.ts';
 import { decodePng, type Image } from '../../tools/png.ts';
 import { expect, test } from './fixtures.ts';
 import { ALL_CERTS, COMPASS_CLEAR, RAIL_AS, hintsDone, own } from './stage.ts';
@@ -40,19 +42,19 @@ interface State {
 
 const state = (page: Page): Promise<State> => page.evaluate(() => window.__hts!.state() as unknown as State);
 const glowing = (page: Page): Promise<number> => page.evaluate(() => window.__hts!.render().glowing);
+/** Points of the straggler glow's swell (render().glowPhase): its faintest, a quarter down, and its fullest. */
+const FAINTEST = 0;
+const FULLEST = 0.5;
 
-/**
- * Load a new shift with every zone certified (and anything else asked for), past its tutorial unless `tutorial`
- * is false, and be at work with the world frozen.
- */
-async function begin(page: Page, more: readonly (readonly [string, number])[] = [], tutorial = true): Promise<void> {
+/** Load a new shift with every zone certified (and anything else asked for), past its tutorial, and be at work with the world frozen. */
+async function begin(page: Page, more: readonly (readonly [string, number])[] = []): Promise<void> {
   await page.goto('./?test=1&fresh&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true);
   await page.evaluate((code) => {
     const h = window.__hts!;
     h.freeze(true);
     new Function('h', code)(h);
-  }, own([ALL_CERTS, ...more], { tutorial }));
+  }, own([ALL_CERTS, ...more]));
   await page.click('.overlay');
   await expect.poll(async () => (await state(page)).context).toBe('play');
 }
@@ -116,10 +118,7 @@ function meanDiff(a: Image, b: Image, cx: number, cy: number, w: number, h: numb
 }
 
 test('straggler glow: taken at the Pass, a tile with a tenth or less left lights its last sprinkles from a distance; put back, it does not', async ({ page }) => {
-  // Not through the tutorial: the glow swells by a quarter every 2.8 s of display time, and the frames below
-  // are taken wherever in the swell the staging leaves them. The tutorial's seconds move that point to one
-  // where the near view changes 7.8 (M5-13), so this test keeps the staging its margins were measured on.
-  await begin(page, [], false);
+  await begin(page);
   const glow = PERKS.find((p) => p.id === 'stragglerGlow')!;
   // stars for it: the ladder milestones up to its price, removed the ants' way, far off in the last zone
   await page.evaluate((n) => {
@@ -141,34 +140,51 @@ test('straggler glow: taken at the Pass, a tile with a tenth or less left lights
   expect(before).toBe(0);
   const tu = tileCenterU(tile);
   const tv = tileCenterV(tile);
-  const look = async (d: number, name: string): Promise<Image> => {
-    await page.evaluate(
-      ([u, v, du]) => {
+  /**
+   * Stand d metres along the ring from the tile, looking at it, and play on for 0.3 s in frames of a tenth of a
+   * second. The glow swells by a quarter every STRAGGLER_PERIOD seconds of the renderer's display clock, and the
+   * staging's frames leave that clock anywhere in its swell (the frames drawn on the page's own clock before the
+   * test froze it move it too). So for a lit view (`at`: FAINTEST or FULLEST), one frame with no time in the world
+   * first brings the display clock to where the last of those frames lands on that point of the swell (SETTLED
+   * moves the clock the same way), and the renderer's phase is read back from that last frame (M6-28).
+   */
+  const look = async (d: number, name: string, at: number | null = null): Promise<{ img: Image; swell: number }> => {
+    const swell = await page.evaluate(
+      ([u, v, du, at, period]) => {
         const h = window.__hts!;
         h.teleport(u + du, v);
         h.lookAt(u, v);
+        if (at !== null) {
+          const ahead = (((at - h.render().glowPhase - 0.3 / period) % 1) + 2) % 1;
+          if (ahead > 0) h.play(0, {}, ahead * period);
+        }
         h.advance(0.3, 10);
+        return h.render().glowSwell;
       },
-      [tu, tv, d / ringAt(tv)] as const,
+      [tu, tv, d / ringAt(tv), at, STRAGGLER_PERIOD] as const,
     );
     const png = await page.screenshot();
     writeFileSync(test.info().outputPath(`${name}.png`), png);
-    return decodePng(png);
+    return { img: decodePng(png), swell };
   };
   const near = 7;
   const far = 20;
   expect(await glowing(page)).toBe(0);
-  const plainNear = await look(near, 'plain-near');
-  const plainFar = await look(far, 'plain-far');
+  const plainNear = (await look(near, 'plain-near')).img;
+  const plainFar = (await look(far, 'plain-far')).img;
 
-  // taken: the tile's stragglers glow, and nothing else does
+  // taken: the tile's stragglers glow, and nothing else does; seen at the fullest and at the faintest of its swell
   expect(await atThePass(page, 'stragglerGlow', true)).toBe(true);
   const s1 = await state(page);
   expect(s1.perks).toContain('stragglerGlow');
   expect(s1.stars.free).toBe(s0.stars.free - glow.price);
   expect(await glowing(page)).toBe(1);
-  const litNear = await look(near, 'lit-near');
-  const litFar = await look(far, 'lit-far');
+  const lit = {
+    fullest: { near: await look(near, 'lit-near', FULLEST), far: await look(far, 'lit-far', FULLEST) },
+    faintest: { near: await look(near, 'lit-near-faintest', FAINTEST), far: await look(far, 'lit-far-faintest', FAINTEST) },
+  };
+  for (const l of [lit.fullest.near, lit.fullest.far]) expect(l.swell).toBeCloseTo(0, 6);
+  for (const l of [lit.faintest.near, lit.faintest.far]) expect(l.swell).toBeCloseTo(STRAGGLER_SWELL, 6);
 
   // put back for all its stars: plain again
   expect(await atThePass(page, 'stragglerGlow', false)).toBe(true);
@@ -176,7 +192,7 @@ test('straggler glow: taken at the Pass, a tile with a tenth or less left lights
   expect(s2.perks).not.toContain('stragglerGlow');
   expect(s2.stars.free).toBe(s0.stars.free);
   expect(await glowing(page)).toBe(0);
-  const againNear = await look(near, 'again-near');
+  const againNear = (await look(near, 'again-near')).img;
 
   // The tile is in the middle of the view (its far edge a little above the middle, its near edge below);
   // the glaze to either side of it at the same depth is the control.
@@ -190,15 +206,31 @@ test('straggler glow: taken at the Pass, a tile with a tenth or less left lights
     const beside = (meanDiff(a, b, cx - side, cy, w, h) + meanDiff(a, b, cx + side, cy, w, h)) / 2;
     return { on, beside, warmer: meanWarmth(b, cx, cy, w, h) - meanWarmth(a, cx, cy, w, h) };
   };
-  const rn = report('near', plainNear, litNear);
-  const rf = report('far', plainFar, litFar);
+  const rn = report('near', plainNear, lit.fullest.near.img);
+  const rf = report('far', plainFar, lit.fullest.far.img);
+  const qn = report('near', plainNear, lit.faintest.near.img);
+  const qf = report('far', plainFar, lit.faintest.far.img);
   const rb = report('near', plainNear, againNear);
   const f = (r: { on: number; beside: number; warmer: number }): string => `changed ${r.on.toFixed(1)} on the tile, ${r.beside.toFixed(1)} beside it, ${r.warmer.toFixed(1)} warmer`;
-  console.log(`lit from ${near} m: ${f(rn)}; from ${far} m: ${f(rf)}; put back: ${f(rb)}`);
+  console.log(`lit, at its fullest, from ${near} m: ${f(rn)}; from ${far} m: ${f(rf)}`);
+  console.log(`lit, at its faintest, from ${near} m: ${f(qn)}; from ${far} m: ${f(qf)}`);
+  console.log(`put back: ${f(rb)}`);
+  // At its fullest the glow is as strong as it gets, and about where the margins were first measured (M4: on a new
+  // shift the frames fell about a fiftieth short of it, and the near view changed 9.1).
   for (const r of [rn, rf]) {
     expect(r.on).toBeGreaterThan(8);
     expect(r.warmer).toBeGreaterThan(8);
     expect(r.beside).toBeLessThan(1);
+  }
+  // A quarter down at its faintest, it still warms the tile as much, and nothing beside it; and it does swell.
+  for (const [q, r] of [
+    [qn, rn],
+    [qf, rf],
+  ] as const) {
+    expect(q.warmer).toBeGreaterThan(8);
+    expect(q.beside).toBeLessThan(1);
+    expect(q.on).toBeLessThan(r.on);
+    expect(q.warmer).toBeLessThan(r.warmer);
   }
   expect(rb.on).toBeLessThan(1);
 });

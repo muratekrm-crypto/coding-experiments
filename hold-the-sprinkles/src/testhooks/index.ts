@@ -232,6 +232,11 @@ export interface TestHooks {
   settings(patch: Partial<Settings>): void;
   preset(id: PresetId): void;
   locale(loc: Locale): void;
+  /**
+   * The renderer's counters and what it showed in its last frame, as plain numbers. Among them: `glowing`, the
+   * tiles the straggler glow lights; `glowPhase`, where in its swell the glow was (0 at its faintest, 0.5 at its
+   * fullest; src/render/straggler.ts), and `glowSwell`, the share it was down by.
+   */
   render(): Record<string, number>;
   feedback(): Record<string, unknown>;
   save(): Promise<boolean>;
@@ -987,7 +992,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     render() {
       const r = need().parts.renderer;
       const party = r.party.probe();
-      return { ...r.stats, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height, glowing: r.tex.glowingTiles(), beacons: r.beacons.count, daylight: r.daylight.stage, spot: r.spot.share, endHand: r.ending.seen.hand ? 1 : 0, endAway: r.ending.seen.away, endLift: r.ending.seen.lift, partyShown: party.shown, plates: party.plates, confetti: party.confettiShown ? 1 : 0, ballFromPass: party.ballFromPass };
+      return { ...r.stats, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height, glowing: r.tex.glowingTiles(), glowPhase: r.glowPhase, glowSwell: r.glowSwell, beacons: r.beacons.count, daylight: r.daylight.stage, spot: r.spot.share, endHand: r.ending.seen.hand ? 1 : 0, endAway: r.ending.seen.away, endLift: r.ending.seen.lift, partyShown: party.shown, plates: party.plates, confetti: party.confettiShown ? 1 : 0, ballFromPass: party.ballFromPass };
     },
     feedback() {
       const gm = need();

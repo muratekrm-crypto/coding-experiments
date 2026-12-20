@@ -498,7 +498,6 @@ export class CatalogScreen {
       const name = t(catKey(item, 'name'));
       r.buy.setAttribute('aria-label', state === 'maxed' ? `${name}: ${t('cat.maxed')}` : t('cat.buy', { item: name, price: fmtPrice(price) }));
       (r.bar.firstChild as HTMLElement).style.width = `${(fill * 100).toFixed(1)}%`;
-      r.bar.title = fill > 0 ? t('cat.saving', { pct: fmtShare(fill) }) : '';
       r.needs.textContent = state === 'locked' ? this.needsText(sim, item) : free > 0 ? t('cat.toPlace', { n: free }) : '';
       r.place.classList.toggle('hidden', !(free > 0));
       r.needs.parentElement!.classList.toggle('empty', r.needs.textContent === '');

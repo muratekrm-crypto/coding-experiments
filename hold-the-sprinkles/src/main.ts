@@ -1,7 +1,8 @@
-// Entry point: settings and language first, then the renderer (with a plain
-// message if WebGL 2 is missing), the title screen (up while the donut is
-// made), the world, and the loop. A shift is opened from the title and the
-// shift manager saves it; nothing here decides anything about the game itself.
+// Entry point: the bundled faces asked for at once, settings and language,
+// then the renderer (with a plain message if WebGL 2 is missing), the title
+// screen (up while the donut is made, once the faces are in), the world, and
+// the loop. A shift is opened from the title and the shift manager saves it;
+// nothing here decides anything about the game itself.
 
 import './ui/fonts.css';
 import './ui/hud.css';
@@ -23,7 +24,6 @@ import { WebLocks } from './platform/locks.ts';
 import { IdbRecords } from './platform/storage.ts';
 import { AwayWatch, absenceTicks } from './platform/away.ts';
 import { GameRenderer, type PresetId } from './render/renderer.ts';
-import { loadSignFonts } from './render/signs.ts';
 import { AudioEngine } from './audio/engine.ts';
 import { Sfx } from './audio/sfx.ts';
 import { AwayReceipt, wantsReceipt } from './ui/away.ts';
@@ -41,6 +41,7 @@ import { PlaquesScreen } from './ui/plaques.ts';
 import { HandbookScreen } from './ui/handbook.ts';
 import { issuedHint } from './ui/handbookdata.ts';
 import { TitleScreen } from './ui/title.ts';
+import { fontsIn, loadFonts } from './ui/fonts.ts';
 import { applyScale } from './ui/scale.ts';
 import { moveFocus } from './ui/focusnav.ts';
 import { Controls } from './app/controls.ts';
@@ -76,6 +77,8 @@ function painted(): Promise<void> {
 }
 
 async function boot(): Promise<void> {
+  // every bundled face, asked for before anything else; no text shows until they are in (D266)
+  const fonts = loadFonts();
   const settings = new SettingsStore(browserStore());
   // best times per kind of shift, on this device (platform/best.ts)
   const bestTimes = new BestTimes(browserStore());
@@ -93,6 +96,7 @@ async function boot(): Promise<void> {
     renderer = new GameRenderer(canvas, { antialias: params.get('aa') !== '0' });
     if (!renderer.gl.capabilities.isWebGL2) throw new Error('no WebGL 2');
   } catch {
+    await fontsIn(fonts);
     Hud.notice(ui, t('app.noWebgl'));
     return;
   }
@@ -104,6 +108,8 @@ async function boot(): Promise<void> {
   // The title goes up first and stays while the donut is made (about a second).
   // `?fresh` (test builds only) skips it and starts a new shift in slot 1 at once.
   const skipTitle = __TEST_HOOKS__ && params.has('fresh');
+  // the first text on the page (the title, or the heads-up display) waits for the faces
+  await fontsIn(fonts);
   let shift: ShiftManager | null = null;
   // set once the screens exist; the title's buttons wait (disabled) until then
   let openFromTitle: ((which: 'settings' | 'credits') => void) | null = null;
@@ -857,7 +863,10 @@ async function boot(): Promise<void> {
     Hud.notice(ui, t('app.contextRestored'), 3);
   });
 
-  void loadSignFonts().then(() => renderer.redrawSigns());
+  // the signs are drawn again once the faces are in, should the title not have waited for them all
+  void fonts.then((ok) => {
+    if (ok) renderer.redrawSigns();
+  });
   game.start();
   // the map's lookup tables are built while nothing much is happening, not on its first opening
   const idle = (window as Window & { requestIdleCallback?: (fn: () => void, o?: { timeout: number }) => number }).requestIdleCallback;

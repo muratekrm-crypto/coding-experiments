@@ -35,6 +35,11 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   returns false on the frame that finishes the ease, so the renderer never copies the stage's own light
   (0.08% short in play; a frame of six seconds or more leaves the old stage's light). Return true there, and
   let `SETTLED` in `tests/e2e/stage.ts` draw the whole ease. *Ran 2026-12-20, merged* (job M6-a; D264).
+- **M6-30** Italic faces (found by M6-c, D266): four rules ask for italics (`.check-quote`,
+  `.receipt-quote`, `.receipt-credit-maker`, `.map-flavour`) and no italic file is bundled, so the browser
+  slants the upright face. Bundle the italic files those rules need from the same @fontsource packages (with
+  `font-display: block`, in the type table and the content test), or set those lines upright; check the
+  receipt and the map in both languages.
 
 ## Tier 2: easy
 
@@ -64,13 +69,13 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M6-2** Small heads-up fixes: the fork shown on the tool card while held; the compass toward the true 3D
   bearing. *Running from 2026-12-20* (job M6-b).
 - **M6-3** Fonts: three bundled open-licence faces, a script that checks the Turkish letters and tabular
-  numerals, no system fallback. *Running from 2026-12-20* (job M6-c).
+  numerals, no system fallback. *Ran 2026-12-20, merged* (job M6-c; D266 to D268).
 - **M6-4** Tilt-shift at the top and bottom of the frame, off on the Low preset.
 - **M6-28** The straggler glow test measured at a fixed point of the glow's 2.8-second swell
   (`tests/e2e/perkview.spec.ts`; D260): its frames fall wherever the staging leaves the swell, and after the
   tutorial's seconds the near view changes 7.8 against more than 8. Measure where the swell is known (a hook
   that reads the renderer's time, or frames at its faintest), keep the threshold, and stage the test past
-  the tutorial. *Running from 2026-12-20* (job M6-c).
+  the tutorial. *Ran 2026-12-20, merged* (job M6-c; D265).
 - **M6-29** A covered hint comes back (D260): `Hud.showHint` (`src/ui/hud.ts`) writes over a hint still on
   screen, so the hint is lost; when the browser refuses the pointer right after a purchase, the purchase's
   hint (which names the new tool's key) gives way to the pointer's. Put a covered hint back in the queue
@@ -238,6 +243,6 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 1. M5 exit: M5-1, M5-2, M5-3, M5-4, M5-5, M5-6, M5-7, M5-8, M5-9, M5-10, M5-11, M5-12.
 2. The late game (D190): LG-1, LG-2, LG-3, LG-4, LG-5, LG-6, LG-7, LG-8, LG-9 (M5-14 ran on
    2026-12-16); M5-15; then M5-13 (verify, commit, demo).
-3. M6: M6-1 to M6-24 and M6-26 to M6-29, then M6-25 (demo).
+3. M6: M6-1 to M6-24 and M6-26 to M6-30, then M6-25 (demo).
 4. M7: M7-1 to M7-13, LG-10 (with the late bands of D190), then M7-14 (the final review) and the demo.
 5. Stretch goals S-1 to S-4, only after every check passes.

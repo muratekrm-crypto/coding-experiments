@@ -420,7 +420,6 @@ export const TR: Record<StrKey, string> = {
   'cat.savesLittle': 'Dakikada bir saniyeden az kazandırır',
   'cat.paid': 'ÖDENDİ',
   'cat.buy': '{item} al, {price}',
-  'cat.saving': 'Biriken: fiyatın {pct}',
   'cat.toPlace': 'Yerleştirilecek: {n}',
   'cat.placeNow': 'Yerleştir',
   'cat.help': 'Basılı tutarak art arda al',

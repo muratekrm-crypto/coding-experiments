@@ -1,9 +1,11 @@
 // Text in the world (signs, the tickets on the rail, the flag by the last
-// sprinkle) is drawn into one canvas and used as a texture. The canvas is
-// redrawn when the fonts have loaded and whenever the language changes.
+// sprinkle) is drawn into one canvas and used as a texture, in the type roles'
+// own stacks (src/content/type.ts). The canvas is redrawn when the fonts have
+// loaded (src/ui/fonts.ts) and whenever the language changes.
 
 import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace } from 'three';
 import { TICKETS } from '../content/tickets.ts';
+import { FONT_STACK } from '../content/type.ts';
 import { fmtInt, fmtMoney, perkKey, t, ticketOrderText, zoneNameKey } from '../i18n/index.ts';
 import type { RailTicket } from '../sim/state.ts';
 
@@ -16,9 +18,9 @@ export interface AtlasRect {
 
 type DrawFn = (g: CanvasRenderingContext2D, w: number, h: number) => void;
 
-export const FONT_DISPLAY = '"Barlow Condensed"';
-export const FONT_BODY = '"Atkinson Hyperlegible Next"';
-export const FONT_MONO = '"IBM Plex Mono"';
+/** The signage face's stack and the monospace's, as a canvas font names them. */
+export const FONT_DISPLAY = FONT_STACK.display;
+export const FONT_MONO = FONT_STACK.mono;
 
 const SIZE = 1024;
 
@@ -388,16 +390,4 @@ export function paperNote(text: () => string, color = '#3B2218', bg = '#FAFAF7')
     g.fillRect(0, 0, w, h);
     fitText(g, text(), w, h, { font: FONT_DISPLAY, weight: 700, color, maxSize: h * 0.5, pad: 8 });
   };
-}
-
-/** Wait for the bundled fonts the signs use, so that the first drawing is not in a fallback face. */
-export async function loadSignFonts(): Promise<void> {
-  if (!document.fonts) return;
-  const sample = 'AĞİŞÇÖÜ ağışçöü 0123456789';
-  await Promise.all([
-    document.fonts.load(`800 32px ${FONT_DISPLAY}`, sample),
-    document.fonts.load(`700 32px ${FONT_DISPLAY}`, sample),
-    document.fonts.load(`500 32px ${FONT_MONO}`, sample),
-    document.fonts.load(`700 32px ${FONT_MONO}`, sample),
-  ]).catch(() => undefined);
 }

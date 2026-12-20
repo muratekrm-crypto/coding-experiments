@@ -305,6 +305,7 @@
   line-height: 1.25;
   color: var(--teal);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .cat-payback:empty {

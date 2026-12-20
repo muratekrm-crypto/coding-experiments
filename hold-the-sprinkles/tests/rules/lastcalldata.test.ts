@@ -2,7 +2,9 @@
 // map's list of what is left, nearest first, which the map marks every one of,
 // and the tiles that get a beacon, every one of them too, both read from the
 // rules' own tile counts; nothing before Last Call, and nothing once only the
-// protected sprinkle is left.
+// protected sprinkle is left. And the stragglers' glow's slow swell
+// (src/render/straggler.ts), which the browser test reads at its faintest and
+// at its fullest.
 
 import { describe, expect, it } from 'vitest';
 import { CATALOG, CERT_ITEM, catalogIndex } from '../../src/content/catalog.ts';
@@ -11,6 +13,7 @@ import { SRC_ANTS, lastCallAt, neutralInput, removeBits, step, sweepTile, type S
 import { tileOriginCell } from '../../src/sim/removal.ts';
 import type { InstancedBufferGeometry, RawShaderMaterial } from 'three';
 import { Beacons, MAX_BEACONS, beaconTiles } from '../../src/render/beacons.ts';
+import { STRAGGLER_PERIOD, STRAGGLER_SWELL, stragglerPhase, stragglerSwell } from '../../src/render/straggler.ts';
 import { glowShareOf, tileGlows } from '../../src/render/worldtex.ts';
 import { leftList } from '../../src/ui/lastcalldata.ts';
 import { newSim, own } from './helpers.ts';
@@ -137,5 +140,30 @@ describe('Last Call on screen', () => {
     expect(L.rows.every((r, i) => i === 0 || r.dist >= L.rows[i - 1].dist)).toBe(true);
     // nearest first means nearest: the first row is as near as any tile left
     for (const t of open) expect(surfDist(p.u, p.v, tileCenterU(t), tileCenterV(t))).toBeGreaterThanOrEqual(L.rows[0].dist);
+  });
+
+  it('swells the stragglers’ glow by a quarter every 2.8 s of display time, faintest at phase 0 and fullest at a half, and holds it at full strength with reduced flashing', () => {
+    expect(STRAGGLER_SWELL).toBe(0.25);
+    expect(STRAGGLER_PERIOD).toBe(2.8);
+    /** How far apart two phases are round the swell. */
+    const apart = (a: number, b: number): number => Math.min(Math.abs(a - b), 1 - Math.abs(a - b));
+    for (let k = 0; k < 6; k++) {
+      const t = k * STRAGGLER_PERIOD;
+      expect(stragglerSwell(t, false)).toBeCloseTo(STRAGGLER_SWELL, 9);
+      expect(apart(stragglerPhase(t), 0)).toBeLessThan(1e-9);
+      expect(stragglerSwell(t + STRAGGLER_PERIOD / 2, false)).toBeCloseTo(0, 9);
+      expect(apart(stragglerPhase(t + STRAGGLER_PERIOD / 2), 0.5)).toBeLessThan(1e-9);
+    }
+    for (let t = 0; t < 30; t += 0.037) {
+      const swell = stragglerSwell(t, false);
+      const phase = stragglerPhase(t);
+      expect(phase).toBeGreaterThanOrEqual(0);
+      expect(phase).toBeLessThan(1);
+      expect(swell).toBeGreaterThanOrEqual(0);
+      expect(swell).toBeLessThanOrEqual(STRAGGLER_SWELL);
+      // the phase says where the swell is: from the faintest down to nothing at a half and back
+      expect(swell).toBeCloseTo((STRAGGLER_SWELL * (1 + Math.cos(2 * Math.PI * phase))) / 2, 9);
+      expect(stragglerSwell(t, true)).toBe(0);
+    }
   });
 });

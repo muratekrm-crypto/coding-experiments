@@ -10,6 +10,7 @@
 import { FLY_TUNING } from '../content/crew.ts';
 import { placeRadius } from '../app/interact.ts';
 import { TOPPINGS } from '../content/toppings.ts';
+import { FONT_STACK } from '../content/type.ts';
 import { ZONES } from '../content/zones.ts';
 import { fmtDuration, fmtInt, fmtRate, fmtShare, t, zoneNameKey, type StrKey } from '../i18n/index.ts';
 import type { Action, Device, UiNav } from '../platform/input.ts';
@@ -266,7 +267,7 @@ export function drawMarker(ctx: CanvasRenderingContext2D, kind: PoiKind, x: numb
       ctx.stroke();
       if (opts.n !== undefined) {
         ctx.fillStyle = COL.ink;
-        ctx.font = '700 9px "Barlow Condensed", sans-serif';
+        ctx.font = `700 9px ${FONT_STACK.display}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(String(opts.n), 0, 0.5);
@@ -294,7 +295,7 @@ export function drawMarker(ctx: CanvasRenderingContext2D, kind: PoiKind, x: numb
       ctx.beginPath();
       ctx.arc(-4, 0, 1.5, 0, Math.PI * 2);
       ctx.fill();
-      ctx.font = '800 9px "Barlow Condensed", sans-serif';
+      ctx.font = `800 9px ${FONT_STACK.display}`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('?', 2.5, 0.5);
@@ -1303,7 +1304,7 @@ export class MapScreen {
 
   private drawZones(ctx: CanvasRenderingContext2D, sim: Sim, s1: number): void {
     ctx.save();
-    ctx.font = `800 ${11 * s1}px "Barlow Condensed", sans-serif`;
+    ctx.font = `800 ${11 * s1}px ${FONT_STACK.display}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const pass = this.passAt;
