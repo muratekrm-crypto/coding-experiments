@@ -586,10 +586,12 @@ each milestone exit; the work does not wait for the answer.
   Supply Locker's hands page, the cold open's stamp, the last ticket). No native speaker has read the jokes
   yet.
 - Stopped 2026-12-20 at about 21:45 UTC, after M6-12's merge: by the estimate anchored on the user's 38%,
-  the weekly usage is about 46%, where no new job starts (D194). Sent to the user: three Turkish pictures
-  for a native read. Asked: their weekly usage figure, and whether to go on. Next when the work goes on, in
-  order: M6-14 (a settings test for every comfort option), M6-9 (the heads-up layout), M6-7, M6-15 and M6-16
-  (tier 3); M6-19, M6-20, M6-21 and M6-24 (tier 4); then M6-25, the M6 exit with a demo.
+  the weekly usage is about 46%, where no new job starts (D194). The preview page updated to version
+  1797803123-c570 (booted clean with no hooks and no failed requests; a browser set to Turkish opens it in
+  Turkish). Sent to the user: three Turkish pictures for a native read. Asked: their weekly usage figure,
+  and whether to go on. Next when the work goes on, in order: M6-14 (a settings test for every comfort
+  option), M6-9 (the heads-up layout), M6-7, M6-15 and M6-16 (tier 3); M6-19, M6-20, M6-21 and M6-24 (tier
+  4); then M6-25, the M6 exit with a demo.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
