@@ -18,6 +18,8 @@ export interface Light {
   fog: [number, number, number];
   /** The fog's own colour (no strength): what the screen is cleared to. */
   clear: [number, number, number];
+  /** How thick the fog is (per metre). */
+  fogDensity: number;
   /** The street through the window, and the tint of the room's walls and booths. */
   window: [number, number, number];
   room: [number, number, number];
@@ -43,6 +45,7 @@ function lightOf(d: DaylightStage): Light {
     sky: hexLinear(...d.sky),
     fog: hexLinear(...d.fog),
     clear: hexLinear(d.fog[0]),
+    fogDensity: d.fogDensity,
     window: hexLinear(d.window),
     room: hexLinear(d.room),
     neon: d.neon,
@@ -60,7 +63,7 @@ export function stageAt(share: number): number {
 }
 
 function blank(): Light {
-  return { key: [0, 0, 0], fill: [0, 0, 0], sky: [0, 0, 0], fog: [0, 0, 0], clear: [0, 0, 0], window: [0, 0, 0], room: [0, 0, 0], neon: 0, exposure: 1 };
+  return { key: [0, 0, 0], fill: [0, 0, 0], sky: [0, 0, 0], fog: [0, 0, 0], clear: [0, 0, 0], fogDensity: 0, window: [0, 0, 0], room: [0, 0, 0], neon: 0, exposure: 1 };
 }
 
 const TRIPLES = ['key', 'fill', 'sky', 'fog', 'clear', 'window', 'room'] as const;
@@ -68,6 +71,7 @@ const TRIPLES = ['key', 'fill', 'sky', 'fog', 'clear', 'window', 'room'] as cons
 function mix(a: Light, b: Light, w: number, out: Light): void {
   for (const f of TRIPLES) for (let i = 0; i < 3; i++) out[f][i] = a[f][i] + (b[f][i] - a[f][i]) * w;
   out.neon = a.neon + (b.neon - a.neon) * w;
+  out.fogDensity = a.fogDensity + (b.fogDensity - a.fogDensity) * w;
   out.exposure = a.exposure + (b.exposure - a.exposure) * w;
 }
 

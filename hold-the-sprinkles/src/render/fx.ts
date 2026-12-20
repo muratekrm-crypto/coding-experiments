@@ -264,11 +264,7 @@ void main() {
   float fade = (1.0 - vLife) * (1.0 - vLife);
   vec3 hot = vHue < 0.55 ? vec3(1.0, 0.36, 0.66) : vHue < 0.8 ? vec3(0.45, 0.72, 1.0) : vec3(1.0, 0.9, 0.55);
   vec3 col = mix(hot, vec3(1.0), 0.5 * core) * core * fade * 2.6 * uSparkGain;
-#ifdef HDR_TARGET
-  fragColor = vec4(col, 1.0);
-#else
-  fragColor = vec4(linearToSrgb(col * uExposure * uBrightness), 1.0);
-#endif
+  fragColor = vec4(finalizeAdd(col), 1.0);
 }
 `;
 
@@ -286,11 +282,7 @@ void main() {
   float core = exp(-r * r * 9.0);
   float fade = (1.0 - vLife) * (1.0 - vLife);
   vec3 col = mix(vec3(1.0, 0.42, 0.7), vec3(1.0), core * 0.6) * (core + rays) * fade * 1.8;
-#ifdef HDR_TARGET
-  fragColor = vec4(col, 1.0);
-#else
-  fragColor = vec4(linearToSrgb(col * uExposure * uBrightness), 1.0);
-#endif
+  fragColor = vec4(finalizeAdd(col), 1.0);
 }
 `;
 
@@ -339,11 +331,7 @@ void main() {
   float fade = (1.0 - vLife) * (1.0 - vLife) * smoothstep(0.0, 0.12, vLife);
   float a = (ray * 0.7 + core) * fade;
   vec3 col = mix(uKeyCol, vec3(1.0), 0.6) * a * 1.6;
-#ifdef HDR_TARGET
-  fragColor = vec4(col, 1.0);
-#else
-  fragColor = vec4(linearToSrgb(col * uExposure * uBrightness), 1.0);
-#endif
+  fragColor = vec4(finalizeAdd(col), 1.0);
 }
 `;
 
@@ -410,11 +398,7 @@ void main() {
   float life = smoothstep(0.0, 0.15, vLife) * (1.0 - smoothstep(0.55, 1.0, vLife));
   float a = along * across * life * uWindA;
   vec3 col = mix(uSkyCol, vec3(1.0), 0.7);
-#ifdef HDR_TARGET
-  fragColor = vec4(col, a);
-#else
-  fragColor = vec4(linearToSrgb(col * uExposure * uBrightness), a);
-#endif
+  fragColor = vec4(finalizeAdd(col), a);
 }
 `;
 

@@ -241,13 +241,8 @@ void main() {
 #endif
   if (vPattern > 0.5) albedo = mix(albedo, albedo * 0.22 + 0.02, patternMask(vLocal, vPattern) * 0.85);
   // Darker where the piece meets the glaze.
-  float contact = mix(0.62, 1.0, smoothstep(0.0, uSize.y * 0.7, vLocal.z));
-  vec3 col = albedo * diffuseLight(n) * contact;
-  float ndv = max(dot(n, V), 0.0);
-  float fres = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
-  col += uKeyCol * specTerm(n, V, uKeyDir, mix(18.0, 140.0, uGloss)) * uGloss * 0.45;
-  col += uFillCol * specTerm(n, V, uFillDir, mix(12.0, 60.0, uGloss)) * uGloss * 0.12;
-  col += envColor(reflect(-V, n)) * fres * uGloss * 0.55 * contact;
+  float contact = mix(0.55, 1.0, smoothstep(0.0, uSize.y * 0.7, vLocal.z));
+  vec3 col = candyLight(albedo, n, V, uGloss, contact);
   col += albedo * uGlow;
 #ifdef CANDY
   col += candyFizz(n, gi);

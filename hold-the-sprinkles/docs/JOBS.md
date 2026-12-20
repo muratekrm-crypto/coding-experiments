@@ -70,7 +70,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   bearing. *Ran 2026-12-20, merged* (job M6-b; D269, D270).
 - **M6-3** Fonts: three bundled open-licence faces, a script that checks the Turkish letters and tabular
   numerals, no system fallback. *Ran 2026-12-20, merged* (job M6-c; D266 to D268).
-- **M6-4** Tilt-shift at the top and bottom of the frame, off on the Low preset.
+- **M6-4** Tilt-shift at the top and bottom of the frame, off on the Low preset. The frame now has a post
+  pass (`src/render/post.ts`, D272) on Medium and High: the tilt-shift goes between the bloom's up passes
+  and the composite, as the file's header says. Low and the test preset have no post pass, so it is off
+  there with no more work.
 - **M6-28** The straggler glow test measured at a fixed point of the glow's 2.8-second swell
   (`tests/e2e/perkview.spec.ts`; D260): its frames fall wherever the staging leaves the swell, and after the
   tutorial's seconds the near view changes 7.8 against more than 8. Measure where the swell is known (a hook
@@ -85,6 +88,11 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   `aimAngles` (`src/sim/geom.ts`) as the compass does, keep it positive to the right, and check it against a
   camera as `tests/rules/compassdata.test.ts` does; `sim.fork` is the per-tick signal the gauge and the hand
   read (no bot reads the bearing), so the saves and the balance are untouched.
+- **M6-32** ART-010 checked under each time of day's light (found by M6-17): `tests/rules/look.test.ts`
+  holds the pieces 20 ΔE or more from their frosting and the cleaned glaze 10 ΔE or more from the covered,
+  but on the table's colours, not as lit. Compute the same contrasts after each stage's key, fill and
+  ambient light (`src/content/daylight.ts`, `src/render/rig.ts`) and the tone curve, for every zone, and fix
+  any colour that falls short (D168's floor holds); then ART-010 is done.
 - **M6-25** The M6 exit: screenshot matrix clean, settings tests, sound checks, real-input and gamepad
   tests green; commit; then the demo.
 - **M7-1** No WebGL, or a lost context: plain words and recovery instead of a blank page.
@@ -123,8 +131,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M5-7b** "Every ticket on the spike" stays earnable when tickets are swapped (review B, finding 2).
 - **LG-1** The late hand order (a thousand by hand at 74% removed): where it prints, how much it asks,
   and when the reference player takes it.
-- **M6-5** The tools in first person: chunky models, a snappy use animation, their own silhouette,
-  colour and sound; the tweezers' size on screen.
+- **M6-5** The tools in first person: chunky models, a snappy use animation, their own silhouette, colour
+  and sound; the tweezers' size on screen. Found by M6-17: the tools' steel reflects the whole room (D273)
+  and shows bright patches (`docs/screenshots/m6/art/art-room` and `ceiling-fan`).
 - **M6-6** The staff figure (apron, paper hat) for the ride-on's third-person view and the ending.
 - **M6-7** Zone outlines warped with noise and the colour boundary softened (a world-generation change:
   balance checked again).
@@ -164,10 +173,12 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   seed, the scraper 1.28 on seed 44), gated (review A, finding 6).
 - **M6-17** Art direction everywhere: the glaze's material, lighting, tone mapping, fog, the palette, clean
   glaze that looks better than sprinkled, readable in every zone and at every time of day (review B, finding
-  8: the morning and lunch light are nearly the same). *Running from 2026-12-20* (its own job; a demo after
-  it).
-- **M6-18** The diner around the donut (counter, mug, napkin dispenser, neon window, lamps) and the
-  customer at Table 7.
+  8: the morning and lunch light are nearly the same). *Ran 2026-12-20, merged* (D272 to D277; the demo
+  after it).
+- **M6-18** The diner around the donut (counter, mug, napkin dispenser, neon window, lamps) and the customer
+  at Table 7. Found by M6-17: the diner must agree with the light rig and the room the glaze reflects
+  (`src/render/rig.ts`, the room functions in `src/render/glsl.ts`, D273); the giant hand at the ending
+  looks mauve under the closing light and fog (`docs/screenshots/m6/art/ending-reach`).
 - **M6-19** The near and far field agree: no ring at the field radius, true far colours, no ground that
   looks clean from afar.
 - **M6-20** The interface made of diner things: the rolling counter, enamel key-tag buttons, thermal
@@ -248,6 +259,6 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 1. M5 exit: M5-1, M5-2, M5-3, M5-4, M5-5, M5-6, M5-7, M5-8, M5-9, M5-10, M5-11, M5-12.
 2. The late game (D190): LG-1, LG-2, LG-3, LG-4, LG-5, LG-6, LG-7, LG-8, LG-9 (M5-14 ran on
    2026-12-16); M5-15; then M5-13 (verify, commit, demo).
-3. M6: M6-1 to M6-24 and M6-26 to M6-31, then M6-25 (demo).
+3. M6: M6-1 to M6-24 and M6-26 to M6-32, then M6-25 (demo).
 4. M7: M7-1 to M7-13, LG-10 (with the late bands of D190), then M7-14 (the final review) and the demo.
 5. Stretch goals S-1 to S-4, only after every check passes.

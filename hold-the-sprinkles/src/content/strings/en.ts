@@ -996,6 +996,7 @@ export const EN = {
   'set.preset.medium': 'Medium',
   'set.preset.high': 'High',
   'set.renderScale': 'Resolution',
+  'set.bloom': 'Glow round lights',
   'set.auto': 'Automatic',
   'set.on': 'On',
   'set.off': 'Off',

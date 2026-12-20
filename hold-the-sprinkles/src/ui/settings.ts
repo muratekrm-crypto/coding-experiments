@@ -101,6 +101,7 @@ export const SETTING_SECTIONS: readonly { title: StrKey; rows: readonly Row[] }[
         ],
       },
       { kind: 'slider', key: 'renderScale', show: (v) => (v === 0 ? t('set.auto') : pct(v)) },
+      { kind: 'slider', key: 'bloom', show: pct },
     ],
   },
 ];

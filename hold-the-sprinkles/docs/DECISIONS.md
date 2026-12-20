@@ -4578,7 +4578,8 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Screens.* The ticket-radar stage chose its view with the old bearings and stopped passing ("unnamed on
     the compass"). It now aims with `h.lookAt`, which reckons as the compass does, half way between the find
     and the Pass, and stands on the find's side away from the hole: from the other side, zone 1's nearest
-    tile lies about 4° from the Pass, too close for either name. Its checks are unchanged.
+    tile lies about 4° from the Pass, too close for either name. Its checks are unchanged. (It stands 2 m
+    beyond the find since D278, not 4 m.)
   - *Left.* The fork's needle (`point` in `src/sim/fork.ts`) still takes the unrolled bearing, up to 4.5°
     off at 25 m and 9° at 50 m: job M6-31.
   - *Rejected.* Blending the two bearings: the 3D bearing is what the picture shows at every distance and
@@ -4611,3 +4612,95 @@ Numbered, newest last. One or two sentences of reasoning each.
     back every covered hint: lane lock would say "on" after "off", and certificates bought in a row would
     replay backwards. A covered hint's full time again: it had been partly read. Clearing the queue at the
     ending: hints queued in their turn showed there before, and still do.
+- **D272. A post frame on Medium and High; none on Low or the test preset (M6, job M6-17; ART-002,
+  CMF-022).**
+  - *What.* `src/render/post.ts`. The world and the hand are drawn in linear light into one half-float
+    target (MSAA ×4 when antialias is on). Then the bright parts bloom: a prefilter (threshold 0.92, a soft
+    knee), a dual-filter chain down and back up (4 levels on Medium, 5 on High), gain 0.32 × the bloom
+    setting. Then one composite: the exposure of the time of day, the tone curve (a toe per channel and the
+    Khronos PBR Neutral shoulder, so hues are kept), brightness, sRGB and dither. Low tone-maps in its
+    shaders and draws straight to the screen, with no full-screen pass.
+  - *The test preset has none either.* With it, the ending test took 3.4 min of its 240 s; without it, 3.0
+    min (2.6 min before the job). The screens and `tests/e2e/look.spec.ts` ask for High, post pass and all.
+  - *Cost.* High at 1280×800: 38 draw calls (the scene's 28, unchanged, and 10 post passes), 1.67 screens of
+    pixels written by the post passes, 10.9 MB of targets and about 49 MB more in MSAA renderbuffers. In
+    software a frame costs 8 to 13% more on the test preset (the new materials).
+  - *Reduced flashing.* The light that can bloom is capped at 1.6 (24 otherwise), so a burst of sparks
+    cannot spread over the view.
+  - *Left.* With the post pass on, the canvas still allocates its own default MSAA buffer; an R11G11B10
+    target would halve the targets' memory. M6-4's tilt-shift goes in `post.ts`, between the up passes and
+    the composite (its header says how).
+  - *Rejected.* three.js's EffectComposer with UnrealBloom: more full-size passes, and colour handled its
+    own way. ACES: it pushes pinks toward orange and dulls the candy. One wide Gaussian blur: more taps for
+    the same reach. Bloom on Low: Low stays cheap.
+- **D273. One light rig and one room, made in code and shared by the backdrop and every reflection (M6, job
+  M6-17; ART-002).**
+  - *Why.* So that what the glaze reflects is what is on the walls.
+  - *How.* `src/render/rig.ts` holds the rig (a warm wrapped key from the pendant lamps, a cool fill from
+    the window, ambient light, the neon) and the room's layout (the pendant rows, ceiling strips, the cove,
+    pools of light on the wall, the window). `glsl.ts` draws that room as functions (`lampsAt`, `stripsAt`,
+    `coveAt`, `wallWash`, `windowAt`, `neonAt`), as `envLite` (the room's outline) and as `envColor` (the
+    whole room); `backdrop.ts` draws the same room on the walls. Reflected light is stronger than the wall
+    that shows it.
+  - Lamps far down the rows (low in the sky) are left out of reflections: through the glaze's swell they
+    broke into blotches. The strips and the cove sit only above the top of the wall.
+  - *Who reflects what.* `envLite`: Low, the sprinkles, the dough, covered glaze and matte props. The whole
+    room: clean glaze and props with a gloss above 0.7.
+  - *For later jobs.* M6-18's diner must agree with `rig.ts` (`LAMP_ROWS`, `STRIPS`, `COVE`, `WASH`) and
+    with the room functions in `glsl.ts`; `room()` in `backdrop.ts` is the drawn room.
+  - *Rejected.* Cube maps or an HDRI: they are assets, and the brief has the environment made in code. A
+    PMREM per time of day. Screen-space reflections.
+- **D274. Clean glaze is markedly better than covered (M6, job M6-17; ART-001, ART-004).**
+  - *How.* `src/render/donut.ts`: roughness falls with cleanliness² from 0.55 covered to 0.18 to 0.03 clean;
+    fresnel is capped at 0.3; a little light is scattered inside the glaze, and clean glaze is a shade
+    lighter. Covered glaze reflects `envLite`, blending to the whole room as cleanliness goes from 0.35 to
+    0.65. The glaze's swell is calmed by the pixel's footprint, so far ground does not break into blotches.
+  - *The edge.* A bead runs along the edge of cleaned ground, from density taps on either side at max(0.5,
+    1.25 × footprint) cells. The four taps run only where the pixel is mostly clean and the tiles' "share
+    left" mip shows covered ground within their reach: run on every pixel, they took the ending test past
+    its 240 s.
+  - *Dough and sprinkles.* Dough: pores, warm scatter and an `envLite` sheen. Sprinkle pieces and the
+    painted band: `candyLight` (saturated, with a soft sheen).
+  - *Checked.* `tests/rules/look.test.ts` holds each zone's cleaned glaze tint 10 ΔE or more from its
+    frosting; the pictures art-glaze, art-edge and art-edge-far (`docs/screenshots/m6/art/`).
+  - *Rejected.* An edge mesh or decal. Unpacking the mask's bits for each tap.
+- **D275. Four plainly different times of day (M6, job M6-17; ART-010; keeps D168; review B's finding 8).**
+  - *What.* Morning is cool, lunch warm and the brightest, golden amber, closing blue with the neon lit.
+    Each has its own fog density, 0.0011 to 0.0026 per metre (`src/content/daylight.ts`).
+  - *D168 kept.* The light on glaze facing up, and tilted 45°, stays at 0.9 of the morning's or more at
+    every 1/24 of each ease (`tests/rules/look.test.ts`).
+  - *Plainly different.* Neighbouring stages differ by ΔE 12 or more in the window's colour, and by ΔE 3 or
+    more in the light's hue or by 10% or more in its strength. Morning to lunch: light +11.9%, window ΔE
+    17.8.
+  - *Rejected.* A darker closing: it breaks D168. Changing the exposure alone.
+- **D276. Toasted almond is `#D9A86A` (M6, job M6-17; ART-010).**
+  - *Why.* The raw almond `#E8C89A` was ΔE 13 from zone 7's cream frosting and all but vanished on it; the
+    toasted one is ΔE 29. `tests/rules/look.test.ts` holds every kind of piece 20 ΔE or more from its zone's
+    frosting, 30 or more on average.
+  - *Rejected.* Changing zone 7's frosting: its glaze tint and its map colours follow it.
+- **D277. A bloom slider, "Glow round lights" (M6, job M6-17; CMF-022).**
+  - *What.* Graphics has a slider from 0 to 150% for the `bloom` setting (already in
+    `src/platform/settings.ts`; `set.bloom`, "Glow round lights", "Işık hâlesi"). It scales the post pass's
+    bloom and the halo drawn round the lamps and the neon (`uHalo`), so it does something on Low too.
+    Brightness stays a multiply before sRGB.
+  - *Checked.* look.spec "the bloom setting turns the bloom up and down, and brightness lifts the picture,
+    on High and on Low": the picture's mean luminance on High went 207.4 to 212.7 for bloom 0 to 150%, and
+    191.3 to 228.8 for brightness 50 to 150%; on Low, 206.1 to 208.6 and 188.2 to 225.2.
+  - *Rejected.* An on/off switch.
+- **D278. The ticket-radar screen stands 2 m beyond the find (M6, found when M6-17 merged; amends D270's
+  staging).**
+  - *Found.* The screen `ticket-radar` stopped passing once M6-b and M6-c were both in ("unnamed on the
+    compass: Table 3 34 m"). It is not in `npm run check`, and the browser specs run after those merges left
+    out `screens.spec.ts`, so it showed only with M6-17's screens. The art job did not cause it: the build
+    before it (4f0acd98) fails the same way.
+  - *Cause.* D267 set the compass marks in tabular figures, and "Table 2 10 m" grew from 79 to 83 px wide.
+    From 4 m beyond the find, Table 3's name, turned to its left because the Pass's icon holds its right,
+    then came 4.6 px from Table 2's, under the 6 px that names keep apart (`LABEL_GAP` in `src/ui/hud.ts`),
+    so the compass showed its mark alone, as it should.
+  - *Fix.* The staging, not the game: the player stands 2 m beyond the find instead of 4 m, still 10 m to
+    its side, and Table 3's name has 38 px to spare. The checks are unchanged: three marks, each named, none
+    running into another.
+  - *Rejected.* A smaller gap between names: 6 px is what tells two names apart at a glance. Proportional
+    figures on the compass: the distances would jitter as they count down (D267).
+  - *From now on.* A merge that changes text on the heads-up display runs `screens.spec.ts` as well, where
+    the checks on the hint line, the prompt and the compass live.

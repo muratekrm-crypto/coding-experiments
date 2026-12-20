@@ -991,6 +991,7 @@ export const TR: Record<StrKey, string> = {
   'set.preset.medium': 'Orta',
   'set.preset.high': 'Yüksek',
   'set.renderScale': 'Çözünürlük',
+  'set.bloom': 'Işık hâlesi',
   'set.auto': 'Otomatik',
   'set.on': 'Açık',
   'set.off': 'Kapalı',

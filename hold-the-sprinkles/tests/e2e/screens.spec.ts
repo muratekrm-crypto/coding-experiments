@@ -612,6 +612,38 @@ const DAY_VIEW = `
   h.look(${(3 * Math.PI) / 2}, 0.1);
   h.draw();`;
 
+/**
+ * The art pass (M6-17): two scraper lanes cut beside the Pass, one along +u and one back beside it, a few
+ * metres apart from the sprinkled ground round them; then the view from `back` metres behind their start,
+ * `side` metres across. Close up, the bead of glaze along the edge of the last pass; far off, the same
+ * edge still read as a line. Runs in the page.
+ */
+const ART_LANES = (back: number, side: number, look: (u0: string, v0: string) => string): string => `${own([['scraper.unlock', 1], ['carry.tub', 4]])}
+  if (!h.command({ t: 'tool', tool: 2 })) throw new Error('scraper refused');
+  const s0 = h.state();
+  const u0 = s0.player.u + 6 / ${R_MAJOR};
+  const v0 = s0.player.v + 4 / ${R_TUBE};
+  h.teleport(u0, v0);
+  h.overlay('none');
+  const push = { yaw: 0, aimYaw: 0, aimPitch: -0.5, mf: 1, buttons: ${BTN_USE} };
+  for (let i = 0; i < 3; i++) h.play(56, push, 0);
+  h.play(20, { yaw: 0, aimYaw: 0, aimPitch: -0.5 }, 0);
+  const s1 = h.state();
+  h.teleport(s1.player.u, s1.player.v + 1.0 / ${R_TUBE});
+  for (let i = 0; i < 2; i++) h.play(40, { yaw: Math.PI, aimYaw: Math.PI, aimPitch: -0.5, mf: 1, buttons: ${BTN_USE} }, 0);
+  h.play(20, { yaw: Math.PI, aimYaw: Math.PI, aimPitch: -0.5 }, 0);
+  if (!h.command({ t: 'tool', tool: 0 })) throw new Error('tweezers refused');
+  h.teleport(u0 - ${back} / ${R_MAJOR}, v0 + ${side} / ${R_TUBE});
+  ${look('u0', 'v0')}
+  ${SETTLED}`;
+
+/** On the Pass's pad, the cleaned glaze about it and the sprinkled ground beyond: what the glaze reflects. */
+const ART_PAD = (yaw: number, pitch: number): string => `h.overlay('none');
+  h.command({ t: 'tool', tool: 0 });
+  h.teleport(${0.4 / R_MAJOR}, ${1.6 / R_TUBE});
+  h.look(${yaw}, ${pitch});
+  h.draw();`;
+
 const FIXTURES: Fixture[] = [
   { name: 'clock-in', stage: `h.overlay('start'); h.draw();` },
   { name: 'spawn', stage: `h.overlay('none'); h.draw();` },
@@ -656,6 +688,13 @@ const FIXTURES: Fixture[] = [
   { name: 'day-lunch', stage: `h.fixture('2h'); ${DAY_VIEW}`, settle: true },
   { name: 'day-golden', stage: `h.fixture('3h'); ${DAY_VIEW}`, settle: true },
   { name: 'day-closing', stage: `h.fixture('4h'); ${DAY_VIEW}`, settle: true },
+  // the art pass (M6-17): the edge of the last pass close up and from across the zone, cleaned zones meeting
+  // at their boundaries, the cleaned glaze at the Pass and the room it reflects
+  { name: 'art-edge', stage: ART_LANES(2.5, 0.5, () => 'h.look(0, -0.38);') },
+  { name: 'art-edge-far', stage: ART_LANES(9, 0.5, (u0, v0) => `h.lookAt(${u0} + 3 / ${R_MAJOR}, ${v0} + 0.5 / ${R_TUBE}, 0.04);`) },
+  { name: 'art-zones', stage: `h.fixture('2h'); h.overlay('none'); h.command({ t: 'tool', tool: 0 }); h.look(Math.PI, -0.1); ${SETTLED}` },
+  { name: 'art-glaze', stage: ART_PAD(0, -0.6) },
+  { name: 'art-room', stage: ART_PAD(Math.PI / 2, 0.5) },
   // Last Call: a beacon over every patch left, every patch glowing, the banner; the map lists them, nearest first
   { name: 'last-call', stage: LAST_CALL_VIEW, settle: true },
   { name: 'last-call-map', stage: LAST_CALL_MAP, settle: true },
@@ -1210,10 +1249,12 @@ const FIXTURES: Fixture[] = [
   // Ticket radar taken at the Pass (stars from the milestones to 200,000 removed, which open a second slot
   // on the rail): a colour ticket for zone 1 and a find ticket on the rail, a find (the tiny screw, 39 m
   // out) uncovered and marked. The player stands 10 m to the side of the find, on its side away from the
-  // hole, and 4 m beyond it from the Pass, looking half way between the find and the Pass: the find's mark
+  // hole, and 2 m beyond it from the Pass, looking half way between the find and the Pass: the find's mark
   // (Table 2) and, around the Pass, zone 1's (Table 3) and the Pass's own, each named, none running into
   // another. (Seen from the find's other side, zone 1's nearest tile lies almost in line with the Pass:
-  // two marks too close together for either name.)
+  // two marks too close together for either name. From 4 m beyond, Table 3's name, turned to its left,
+  // came 4.6 px from Table 2's once the compass's figures were tabular, under the 6 px names keep apart;
+  // from 2 m there are 38 px, D278.)
   {
     name: 'ticket-radar',
     stage: `${own([ALL_CERTS])}${COMPASS_CLEAR}${RAIL_AS}
@@ -1231,7 +1272,7 @@ const FIXTURES: Fixture[] = [
       const fx = (fu - 2 * Math.PI * Math.round(fu / (2 * Math.PI))) * ring(fv), fy = fv * ${R_TUBE};
       const fd = Math.hypot(fx, fy);
       const ex = -fx / fd, ey = -fy / fd;
-      const px = fx - 4 * ex + 10 * ey, py = fy - 4 * ey - 10 * ex;
+      const px = fx - 2 * ex + 10 * ey, py = fy - 2 * ey - 10 * ex;
       h.teleport(px / ring(py / ${R_TUBE}), py / ${R_TUBE});
       // which way to look: half way between where the find and the Pass lie as seen from there, the way
       // the compass takes its bearings (h.lookAt aims as it does)

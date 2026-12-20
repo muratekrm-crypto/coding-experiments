@@ -74,7 +74,10 @@ void main() {
     float metal = smoothstep(0.8, 0.95, gloss);
     float ndv = max(dot(n, V), 0.0);
     float fres = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
-    vec3 env = envColor(reflect(-V, n));
+    // the whole room only in what is near a mirror (chrome, the tools' steel); anything rougher shows the
+    // room's outline, which is all a blurred reflection keeps (and a large prop costs far less per pixel)
+    vec3 rd = reflect(-V, n);
+    vec3 env = gloss > 0.7 ? envColor(rd, 1.0 - min(gloss, 1.0)) : envLite(rd, 1.0 - gloss);
     vec3 diff = albedo * diffuseLight(n);
 #ifdef USE_BOUNCE
     float bw = max(dot(n, uBounceDir) * 0.7 + 0.3, 0.0);

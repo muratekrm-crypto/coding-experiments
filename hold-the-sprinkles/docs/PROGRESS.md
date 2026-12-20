@@ -305,6 +305,20 @@ and at each milestone exit.
   showed over the title, because M6-a's `visibility: visible` on them overrode the title's hidden heads-up
   display. Fixed in `src/ui/title.css` (D263, its last part); both pass now, and `npm run check` on the fix:
   PASS (11/11 steps, 309 s).
+- Merged 2026-12-20 at about 09:25 UTC: M6-17 (tier 4, art direction, D272 to D277), back after 3 h. A post
+  pass on Medium and High (bloom, a filmic tone curve that keeps the hues, sRGB, dither); one light rig and
+  one room made in code, drawn on the walls and reflected in the glaze; clean glaze glossy with a lit bead
+  along the edge of the work, covered glaze matte; four plainly different times of day (morning to lunch:
+  light +11.9%, window ΔE 17.8; review B's finding 8) with D168's floor kept; toasted almond, which had all
+  but vanished on zone 7's cream; a "Glow round lights" slider. The simulation is untouched. ART-002,
+  ART-004, ART-012 to ART-015 and CMF-022 done; ART-001 waits for the user's view of the demo, ART-010 for
+  M6-32 (tier 2, its contrasts as lit). `npm run check` on the merge: PASS (11/11 steps, 266 s). On the
+  merged tree the browser specs the look touches (look, perkview, candy, ending, honesty, locker, fan and
+  type: 19 tests) passed in 10.8 minutes, and 18 of 19 screens (the art stages, the times of day, the fork,
+  Last Call, the ending's reach and others). The 19th, ticket-radar, had failed since M6-b and M6-c were
+  both in (the build before M6-17 fails the same way), unseen because those merges' spec runs left out the
+  screens: the compass's tabular figures made a name 4 px wider. Its staging moved 2 m (D278) and it passes;
+  a full run of the screens follows the demo.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
@@ -320,11 +334,10 @@ and at each milestone exit.
 (M5 is done, exit met 2026-12-19, D261; its notes follow M4's below.)
 
 ### Next in M6
-- The order in `docs/JOBS.md`: M6-1 to M6-24 and M6-26 to M6-31, then M6-25, the M6 exit with its demo.
+- The order in `docs/JOBS.md`: M6-1 to M6-24 and M6-26 to M6-32, then M6-25, the M6 exit with its demo.
 - Carried from M5: UI-005's sales slip for a pour's pay (M6-20); the optional on-screen shift clock
   (`settings.shiftClock` exists, but nothing shows it and the settings screen has no switch for it yet;
-  M6-23; best times already use the shift clock, D181); review B's finding 8, the morning and lunch light
-  nearly the same (M6-17); VER-021, text length limits for every table (M6-12).
+  M6-23; best times already use the shift clock, D181); VER-021, text length limits for every table (M6-12).
 - Left for M7: LG-10 (room on the thinnest band edges, D255) with the late bands of D190 (task 92d) before
   M7-14, the final review; VER-022 and TECH-003 (M7-4 writes `docs/CREDITS.md`).
 
@@ -1061,3 +1074,7 @@ and at each milestone exit.
   physically right, maybe not the most pleasing); revisit with the art pass in M6.
 - `vitest list` cannot collect the sharded find tests (they register in a loop); `vitest run` is fine.
 - The tweezers read large in frame at the default 80 degree field of view; revisit with the hand pass (M6).
+- The ending's browser test takes 3.0 minutes of its 240 s since M6-17 (2.6 before; 3.4 with the post pass
+  on the test preset, which is why the test preset has none, D272).
+- With the post pass on, the canvas still allocates its own default MSAA buffer, unused (D272); an R11G11B10
+  target would also halve the targets' memory. Weigh both with the memory budget in M7.

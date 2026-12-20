@@ -220,10 +220,15 @@ void main() {
   if (lip < 0.0) {
     // ---- bare dough: warm matte sponge, darker right under the glaze ----
     float grain = vnoise(vec2(cx * 1.9, cy * 1.5)) * 0.6 + vnoise(vec2(cx * 6.3, cy * 5.1)) * 0.4;
-    vec3 base = mix(uDoughShadow, uDough, 0.35 + 0.65 * grain);
+    // the crumb: open pores, darker inside, and a faint sheen of fried crust between them
+    float pore = smoothstep(0.62, 0.8, vnoise(vec2(cx * 14.0, cy * 11.0))) * uDetail;
+    vec3 base = mix(uDoughShadow, uDough, 0.35 + 0.65 * grain) * (1.0 - 0.35 * pore);
     float under = exp(lip * 0.35);                                // shadow of the glaze lip
-    base *= 1.0 - 0.38 * under;
-    vec3 col = base * diffuseLight(N);
+    base *= 1.0 - 0.42 * under;
+    vec3 dl = diffuseLight(N);
+    // light scattered in the sponge comes out warm, so its shade is a deeper orange, not grey
+    vec3 col = base * dl + base * base * uKeyCol * 0.08;
+    col += envLite(reflect(-V, N), 0.9) * fresnel(0.02, max(dot(N, V), 0.0)) * 0.3 * (1.0 - pore);
     col = applyFog(col, dist);
     fragColor = finalize(col);
     return;
@@ -388,17 +393,67 @@ void main() {
   // ---- the glaze ----
   float fill = mix(fillM, clamp(near9 / 4.2, 0.0, 1.0), wA);
   float clean = onGrid ? 1.0 - fill : 1.0;
-  // A slow swell on the surface so reflections move; busier where sprinkles sit in it.
-  vec2 wv = vnoiseD(cc * 0.31).yz * 0.035 + vnoiseD(cc * 1.7 + 31.0).yz * 0.012 * (1.0 - clean) * uDetail;
+
+  // The edge where work stopped: a bead of glaze along the line between cleaned and covered ground, as a
+  // scraper or a brush leaves it, catching the light on the clean side. It is read from the density on
+  // either side of the pixel, a cell apart close up and a pixel or two apart far off, so the line stays
+  // a line at every distance (the brief: the edge of the last pass is visible from a distance).
+  float bead = 0.0;
+  vec2 beadDir = vec2(0.0);
+  // (only where this pixel is mostly clean: the bead lies on the cleaned side, and under the sprinkles the
+  // four extra taps would buy nothing; and only where something is left within the taps' reach. One tap of
+  // the tiles' share still there, at the mip level whose texels cover that reach, tells it: on cleaned
+  // ground, most of the donut by the end, the four filtered taps are skipped. Far off, a remnant too small
+  // to survive the averaging of that level is too small to raise a bead the pixel could show.)
+  vec2 fpv = vec2(length(vec2(gx.x, gy.x)), length(vec2(gx.y, gy.y)));   // this pixel's footprint, cells
+  vec2 o = max(vec2(0.5), 1.25 * fpv);
+  bool beadNear = onGrid && fillM < 0.55;
+  if (beadNear) {
+    // the taps' centres, their footprints and a cell of filtering to spare, in tiles of eight cells; a
+    // bilinear tap at level L reaches at least half a texel, 2^(L-1) tiles, every way
+    vec2 reach = (o + fpv + 1.0) * 0.125;
+    float lod = max(0.0, ceil(log2(2.0 * max(reach.x, reach.y))));
+    beadNear = textureLod(uTileLin, cc * inv, lod).a > 0.0;
+  }
+  if (beadNear) {
+    float kf = 16.0 / (m.x * m.y * uDensity);   // density texel -> share of an untouched donut's sprinkles
+    vec2 gu = gx * inv;
+    vec2 gvv = gy * inv;
+    float fu = textureGrad(uDens, (cc + vec2(o.x, 0.0)) * inv, gu, gvv).r - textureGrad(uDens, (cc - vec2(o.x, 0.0)) * inv, gu, gvv).r;
+    float fv = textureGrad(uDens, (cc + vec2(0.0, o.y)) * inv, gu, gvv).r - textureGrad(uDens, (cc - vec2(0.0, o.y)) * inv, gu, gvv).r;
+    vec2 dlt = vec2(fu, fv) * kf;
+    float jump = length(dlt);
+    bead = smoothstep(0.3, 0.7, jump) * (1.0 - smoothstep(0.2, 0.55, fillM));
+    beadDir = jump > 1e-4 ? dlt / jump : vec2(0.0);
+  }
+
+  // A slow swell on the surface so reflections move; covered glaze is scuffed and dimpled where the pieces
+  // sit in it, cleaned glaze is left smooth.
+  // Seen from far off a pixel covers many swells: they average out to a flat surface a little rougher,
+  // instead of breaking the reflection into blotches (fpc: cells under one pixel).
+  float fpc = max(length(gx), length(gy));
+  float calm = 1.0 - smoothstep(0.35, 1.6, fpc);
+  vec2 wv = (vnoiseD(cc * 0.31).yz * 0.03 + vnoiseD(cc * 1.7 + 31.0).yz * 0.05 * (1.0 - clean) * uDetail) * calm;
   float lipRound = onGrid ? 0.0 : exp(-lip * 0.5);                 // the glaze rolls over at its lip
-  vec3 Ng = normalize(N + Tu * wv.x + Tv * (wv.y + lipRound * 0.5 * (sideA ? 1.0 : -1.0)));
+  // the bead's side faces away from the covered ground
+  vec2 tilt = wv - beadDir * bead * 0.55;
+  vec3 Ng = normalize(N + Tu * tilt.x + Tv * (tilt.y + lipRound * 0.5 * (sideA ? 1.0 : -1.0)));
   vec3 tint = uZoneTint[zone].rgb;
-  vec3 base = mix(frost, tint, 0.22 * clean);
+  // cleaned glaze is a shade lighter and clearer; near its lip the glaze thins and the dough shows through
+  vec3 base = mix(frost, tint, 0.2 * clean);
+  base *= mix(vec3(1.0), uDough * 1.6, lipRound * 0.35);
   vec3 dl = diffuseLight(Ng);
-  float ndl = max(dot(Ng, uKeyDir), 0.0);
-  // A hint of translucency: the glaze keeps its colour in the shade instead of going grey.
-  vec3 glaze = base * dl + base * base * (1.0 - ndl) * 0.22;
-  glaze *= 1.0 - ao * 0.5 * (0.4 + 0.6 * uDetail);
+  float ndv = max(dot(Ng, V), 0.0);
+  // reflectance of sugar glaze head-on is a few percent; at a grazing look it is held under 0.3 so far
+  // glaze keeps its zone's colour
+  float fr = min(fresnel(0.035, ndv), 0.3);
+  // A hint of translucency: light that went into the glaze comes back out coloured, so the glaze keeps
+  // its colour in the shade instead of going grey.
+  float kw = clamp(dot(Ng, uKeyDir) * 0.5 + 0.5, 0.0, 1.0);
+  vec3 sss = base * mix(vec3(1.0), base, 0.6) * (uKeyCol * kw + uFillCol * 0.5) * 0.16;
+  vec3 glaze = (base * dl + sss) * (1.0 - fr);
+  float occl = ao * 0.55 * (0.4 + 0.6 * uDetail);
+  glaze *= 1.0 - occl;
 
   // Soft shadows under the furniture of the Pass.
   float blob = 0.0;
@@ -410,18 +465,25 @@ void main() {
   }
   glaze *= 1.0 - blob;
 
-  float ndv = max(dot(Ng, V), 0.0);
-  float fres = 0.045 + 0.955 * pow(1.0 - ndv, 5.0);
-  float gloss = mix(0.22, 1.0, clean) * (1.0 - blob * 0.7);
-  vec3 refl = envColor(reflect(-V, Ng));
-  glaze += refl * fres * gloss * (1.0 - ao);
-  glaze += uKeyCol * specTerm(Ng, V, uKeyDir, mix(24.0, 180.0, clean)) * gloss * 0.35 * (1.0 - ao);
+  // Gloss: cleaned glaze is a wet mirror of the room (the lamps and the window sharp in it), covered glaze
+  // a dull scuffed sheen. That contrast is the reward.
+  float rough = mix(0.55, mix(0.18, 0.03, calm), clean * clean);
+  float spec = (1.0 - occl) * (1.0 - blob * 0.7);
+  // covered glaze is rough and mostly hidden: the room's outline is all it shows; the whole room comes in
+  // as the glaze is cleaned (and the many lamps are not paid for under the sprinkles)
+  vec3 rdir = reflect(-V, Ng);
+  vec3 envR = envLite(rdir, rough);
+  float roomIn = smoothstep(0.35, 0.65, clean);
+  if (roomIn > 0.0 && uFullRoom > 0.5) envR = mix(envR, envColor(rdir, rough), roomIn);
+  glaze += envR * fr * spec;
+  glaze += uKeyCol * specTerm(Ng, V, uKeyDir, mix(16.0, 420.0, clean)) * mix(0.06, 0.4, clean) * spec;
+  glaze += uKeyCol * specTerm(Ng, V, uKeyDir, 40.0) * 0.06 * clean * spec;
+  // the bead's crest: a thin bright line of light along the edge
+  glaze += (uKeyCol * 0.35 + envR * 0.3) * bead * spec * (0.5 + 0.5 * fr);
 
   // ---- sprinkles painted on top ----
-  vec3 spr = sprAlbedo * diffuseLight(sprN);
-  spr += uKeyCol * specTerm(sprN, V, uKeyDir, 60.0) * glossA * 0.25 * wA;
-  spr += envColor(reflect(-V, sprN)) * (0.04 + 0.5 * pow(1.0 - max(dot(sprN, V), 0.0), 5.0)) * glossA * 0.5;
-  vec3 col = mix(glaze, spr, cover);
+  vec3 col = glaze;
+  if (cover > 1e-3) col = mix(glaze, candyLight(sprAlbedo, sprN, V, glossA, mix(0.85, 1.0, wA)), cover);
 
   // Coffee from the mug's drip: one splashed puddle over the tiles it took, wet and glossy, drying to
   // the darker ring a drop leaves at its edge, which fades after it.

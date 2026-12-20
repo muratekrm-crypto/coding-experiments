@@ -47,8 +47,6 @@ ${HASH}
 in vec3 vDir;
 out vec4 fragColor;
 uniform float uNeonLevel;
-uniform vec3 uWindowCol;   // the street through the window (time of day)
-uniform vec3 uRoomTint;    // the light on the room's walls and booths (time of day)
 uniform float uFanAngle;   // the ceiling fan's turn, radians
 uniform float uFanBlur;    // 0 blades seen sharp .. 1 a faint even disc
 uniform mat3 uRoomRot;     // the room as the plate sees it (the identity unless the plate is up)
@@ -64,58 +62,78 @@ const float R_TUBE = ${R_TUBE.toFixed(1)};
 
 const vec3 C_CEIL = ${c('#F6E7CE')};
 const vec3 C_WALL = ${c('#EAD4B6')};
-const vec3 C_BOOTH = ${c('#7FB3AC')};
+const vec3 C_BOOTH_FAR = ${c('#7FB3AC')};
 const vec3 C_COUNTER = ${c('#BFE3D0')};
 const vec3 C_PLATE = ${c('#FAFAF7')};
-const vec3 C_LAMP = ${c('#FFE3AE')};
-const vec3 C_AQUA = ${c('#3FE0D0')};
-const vec3 C_PINK = ${c('#FF4FA3')};
+const vec3 C_SHADE = ${c('#D7263D')};
 const vec3 C_FAN = ${c('#A9876A')};
 
-float wrapAngle(float a) { return a - 6.283185307 * floor(a / 6.283185307 + 0.5); }
+// The pendant lamps as the room shows them (the glaze reflects the same, glsl.ts lampsAt): a cherry shade
+// on its cord, and the lit bowl under it. Light in units of the key's colour, and how much of the view
+// the lamp's shade and cord cover (0..1).
+vec4 pendants(vec3 d, out float glow) {
+  vec4 o = vec4(0.0);
+  glow = 0.0;
+  if (d.y < 0.03) return o;
+  for (int row = 0; row < ROW_N; row++) {
+    for (int j = -1; j <= 1; j++) {
+      float k;
+      vec4 l = lampNear(d, row, j, k);
+      if (k <= 0.0) continue;
+      // the soft glow round it: the bloom setting's halo, drawn in the room itself
+      float gc = length(d - l.xyz) / l.w;
+      glow += k * exp(-gc * gc * 0.35) * 0.25;
+      // the lamp's own frame on the sky: x across, y up, in units of its radius
+      vec3 ax = normalize(cross(vec3(0.0, 1.0, 0.0), l.xyz));
+      vec3 ay = cross(l.xyz, ax);
+      vec2 q = vec2(dot(d, ax), dot(d, ay)) / l.w;
+      float bowl = (1.0 - smoothstep(0.9, 1.0, length(q))) * step(q.y, 0.1);
+      float shade = (1.0 - smoothstep(1.15, 1.25, length(vec2(q.x, (q.y - 0.1) * 1.3)))) * step(0.1, q.y);
+      float cord = (1.0 - smoothstep(0.03, 0.06, abs(q.x))) * step(0.9, q.y) * (1.0 - smoothstep(6.0, 7.0, q.y));
+      o.rgb += vec3(bowl * k * smoothstep(0.03, 0.1, d.y));
+      o.a = max(o.a, max(shade, cord) * smoothstep(0.03, 0.1, d.y));
+    }
+  }
+  glow *= smoothstep(0.03, 0.1, d.y);
+  return o;
+}
 
 // The room, by direction. Everything here is far away and deliberately soft.
 vec3 room(vec3 d) {
   float up = d.y;
   float az = atan(d.z, d.x);
-  vec3 col = mix(C_BOOTH * 0.8, C_WALL, smoothstep(-0.03, 0.07, up));
+  vec3 col = mix(C_BOOTH_FAR * 0.8, C_WALL, smoothstep(-0.03, 0.07, up));
   col = mix(col, C_CEIL * 1.05, smoothstep(0.24, 0.42, up));
   col *= 0.9 + 0.1 * smoothstep(-0.2, 0.9, up);
   // a chrome trim line where the booths meet the wall, barely there
   col += vec3(0.05) * (1.0 - smoothstep(0.0, 0.012, abs(up - 0.02)));
   col *= uRoomTint;
 
-  // the window, on the side the cool fill light comes from: three tall panes
+  // the window, on the side the fill light comes from: three tall panes (the glaze reflects the same, glsl.ts)
   float wAz = atan(uFillDir.z, uFillDir.x);
   float da = wrapAngle(az - wAz);
-  float pane = da / 0.34;
-  float inPane = (1.0 - smoothstep(0.44, 0.5, abs(fract(pane + 0.5) - 0.5))) * (1.0 - smoothstep(1.42, 1.5, abs(pane)));
-  float tall = smoothstep(0.035, 0.06, up) * (1.0 - smoothstep(0.3, 0.34, up));
-  float win = inPane * tall;
+  float win = windowAt(d, 0.0);
   vec3 sky = uWindowCol * (1.15 + 0.5 * smoothstep(0.05, 0.3, up));
   col = mix(col, sky, win * 0.92);
+  // the pendants' light pooled on the wall (the glaze reflects the same, glsl.ts wallWash), softer here
+  // (Low reflects none of it, glsl.ts envLite, and draws none)
+  if (uFullRoom > 0.5) col += uKeyCol * C_LAMP * WASH_GAIN * 0.45 * wallWash(d, 0.0) * (1.0 - win);
   // window glow spilling onto the wall
   col += uFillCol * 0.1 * exp(-da * da * 2.2) * smoothstep(-0.1, 0.1, up) * (1.0 - smoothstep(0.3, 0.6, up));
 
-  // the neon sign hanging in the window: a pink ring over an aqua bar
-  vec2 np = vec2(da, up - 0.19);
-  float ring = abs(length(np) - 0.062);
-  float tube = 1.0 - smoothstep(0.004, 0.011, ring);
-  float halo = exp(-ring * ring * 900.0) * 0.35;
-  col += C_PINK * (tube * 2.2 + halo) * uNeonLevel;
-  float bar = max(abs(np.x) - 0.12, abs(np.y + 0.095) - 0.0015);
-  col += C_AQUA * ((1.0 - smoothstep(0.004, 0.011, bar)) * 2.0 + exp(-bar * bar * 900.0) * 0.3) * uNeonLevel;
+  // the neon sign hanging in the window: a pink ring over an aqua bar, its glow with the bloom setting
+  col += neonAt(d, 0.0, uHalo) * uNeonLevel;
 
-  // pendant lamps overhead: the same three the glaze reflects
-  vec3 l1 = normalize(vec3(0.25, 0.95, 0.15));
-  vec3 l2 = normalize(vec3(-0.45, 0.85, -0.25));
-  vec3 l3 = normalize(vec3(0.1, 0.8, -0.6));
-  float a1 = dot(d, l1);
-  float a2 = dot(d, l2);
-  float a3 = dot(d, l3);
-  float lamps = smoothstep(0.9965, 0.9982, a1) + smoothstep(0.997, 0.9984, a2) * 0.9 + smoothstep(0.9975, 0.9986, a3) * 0.85;
-  float glow = pow(max(a1, 0.0), 160.0) + pow(max(a2, 0.0), 190.0) * 0.8 + pow(max(a3, 0.0), 220.0) * 0.7;
-  col += C_LAMP * (lamps * 3.2 + glow * 0.5);
+  // the ceiling's light strips and the pendant lamps over the counter, the ones the glaze reflects; a soft
+  // glow round each lamp with the bloom setting
+  float px = length(fwidth(d));
+  col = mix(col, uSkyCol * STRIP_SEEN, 0.6 * stripsAt(d, 0.0, px) * (1.0 - smoothstep(0.85, 0.9, up)));
+  // the cove light round the top of the wall: warm, but paler than its reflection, so it reads as a light
+  col = mix(col, mix(uKeyCol * C_LAMP, uSkyCol, 0.5) * COVE_SEEN, coveAt(d, 0.0, px));
+  float glow;
+  vec4 pl = pendants(d, glow);
+  col = mix(col, C_SHADE * uSkyCol * 0.9, pl.a);
+  col += uKeyCol * C_LAMP * (LAMP_GAIN * pl.rgb + 0.6 * glow * uHalo);
 
   // the ceiling fan, straight above the plate: a hub and four blades; spun up by a gust, the blades
   // smear round into a disc (still plainly a fan, never a flicker)
@@ -158,7 +176,7 @@ void main() {
     // a soft sheen from the lamps
     counter += uKeyCol * 0.05 * pow(max(dot(reflect(dr, vec3(0.0, 1.0, 0.0)), uKeyDir), 0.0), 24.0);
     float keep = exp(-tc * 0.00035);
-    col = mix(mix(C_BOOTH * 0.8, C_WALL, 0.35) * uRoomTint, counter, keep);
+    col = mix(mix(C_BOOTH_FAR * 0.8, C_WALL, 0.35) * uRoomTint, counter, keep);
   }
   bool onPlate = false;
   if (d.y < -1e-4) {
@@ -199,8 +217,6 @@ export interface Backdrop {
   uCamFwd: IUniform<Vector3>;
   uTan: IUniform<Vector2>;
   uNeonLevel: IUniform<number>;
-  uWindowCol: IUniform<Vector3>;
-  uRoomTint: IUniform<Vector3>;
   uFanAngle: IUniform<number>;
   uFanBlur: IUniform<number>;
   uRoomRot: IUniform<Matrix3>;
@@ -216,8 +232,6 @@ export function makeBackdrop(shared: Record<string, IUniform>, hdr: boolean): Ba
   const uCamFwd = { value: new Vector3(0, 0, -1) };
   const uTan = { value: new Vector2(1, 1) };
   const uNeonLevel = { value: 1 };
-  const uWindowCol = { value: new Vector3(...linearRgb('#D6E9FF')) };
-  const uRoomTint = { value: new Vector3(1, 1, 1) };
   const uFanAngle = { value: 0 };
   const uFanBlur = { value: 0 };
   const uRoomRot = { value: new Matrix3() };
@@ -227,7 +241,7 @@ export function makeBackdrop(shared: Record<string, IUniform>, hdr: boolean): Ba
     glslVersion: GLSL3,
     vertexShader: VERT,
     fragmentShader: FRAG,
-    uniforms: { ...shared, uCamRight, uCamUp, uCamFwd, uTan, uNeonLevel, uWindowCol, uRoomTint, uFanAngle, uFanBlur, uRoomRot, uRoomLift, uRoomDrop },
+    uniforms: { ...shared, uCamRight, uCamUp, uCamFwd, uTan, uNeonLevel, uFanAngle, uFanBlur, uRoomRot, uRoomLift, uRoomDrop },
     defines: hdr ? { HDR_TARGET: 1 } : {},
     depthWrite: false,
   });
@@ -235,5 +249,5 @@ export function makeBackdrop(shared: Record<string, IUniform>, hdr: boolean): Ba
   mesh.frustumCulled = false;
   mesh.matrixAutoUpdate = false;
   mesh.renderOrder = 9;
-  return { mesh, uCamRight, uCamUp, uCamFwd, uTan, uNeonLevel, uWindowCol, uRoomTint, uFanAngle, uFanBlur, uRoomRot, uRoomLift, uRoomDrop };
+  return { mesh, uCamRight, uCamUp, uCamFwd, uTan, uNeonLevel, uFanAngle, uFanBlur, uRoomRot, uRoomLift, uRoomDrop };
 }

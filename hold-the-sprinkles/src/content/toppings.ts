@@ -126,7 +126,7 @@ export const TOPPINGS: ToppingDef[] = [
     thickness: 0.04,
     gloss: 0.12,
     variants: [
-      { key: 'almond', color: '#E8C89A', safeColor: OI.yellow, pattern: 0 },
+      { key: 'almond', color: '#D9A86A', safeColor: OI.yellow, pattern: 0 }, // toasted: raw almond (#E8C89A) all but vanished on the cream frosting
       { key: 'hazelnut', color: '#9A6238', safeColor: OI.vermilion, pattern: 1 },
       { key: 'pistachio', color: '#9CB85C', safeColor: OI.green, pattern: 2 },
     ],

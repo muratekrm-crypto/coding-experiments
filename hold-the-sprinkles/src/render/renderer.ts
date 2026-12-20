@@ -2,7 +2,7 @@
 // sprinkles, the Pass, the diner backdrop, effects, and the tool in the hand.
 // It reads the simulation and the camera view each frame and decides nothing.
 
-import { Color, Matrix4, PerspectiveCamera, Scene, Vector3, Vector4, WebGLRenderer, type IUniform, type Mesh } from 'three';
+import { Color, Matrix4, PerspectiveCamera, Scene, Vector2, Vector3, Vector4, WebGLRenderer, type IUniform, type Mesh } from 'three';
 import { DAYLIGHT } from '../content/daylight.ts';
 import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_VAC } from '../content/tools.ts';
 import { ZONES } from '../content/zones.ts';
@@ -18,6 +18,8 @@ import { makeBackdrop, type Backdrop } from './backdrop.ts';
 import { Beacons } from './beacons.ts';
 import { linearRgb } from './build.ts';
 import { DaylightClock } from './daylight.ts';
+import { PostFx, type PostQuality } from './post.ts';
+import { FILL_DIR, KEY_DIR, groundOf } from './rig.ts';
 import { SPOT, SpotlightClock } from './spotlight.ts';
 import { BLOB_SLOTS, makeDonut, type DonutUniforms } from './donut.ts';
 import { Highlight, SprinkleField, makeToppingAssets, pieceAsset, setCandyFizz, setToppingColours, type FieldQuality, type ToppingAssets } from './field.ts';
@@ -48,14 +50,26 @@ export interface QualityPreset {
   maxPixelRatio: number;
   /** Samples along the long side of a pixel's footprint where sprinkles are painted one by one (1..4). */
   aniso: number;
+  /** The frame after it is drawn (post.ts): Low has none (no full-screen pass at all). */
+  post: PostQuality;
+  /**
+   * The room as the glaze and the props reflect it (glsl.ts, envColor): the whole of it (the pendant rows,
+   * the strips, the wall's pools, the window's panes, the neon), or on Low only its outline (envLite: the
+   * gradients, the cove light, the window as one soft patch and the lamp overhead), at a fraction of the
+   * cost per pixel. Sprinkles and dough reflect the outline on every preset.
+   */
+  fullRoom: boolean;
 }
 
 export const PRESETS: Record<PresetId, QualityPreset> = {
-  high: { field: { radius: 17, lod0: 4, lod1: 8 }, detail: 1, maxPixelRatio: 2, aniso: 3 },
-  medium: { field: { radius: 13, lod0: 3.5, lod1: 7.5 }, detail: 0.7, maxPixelRatio: 1.5, aniso: 3 },
-  low: { field: { radius: 8.5, lod0: 3, lod1: 6 }, detail: 0.35, maxPixelRatio: 1, aniso: 2 },
-  // Software rendering in automated tests: small but still honest (the painted band takes over sooner).
-  test: { field: { radius: 4.5, lod0: 2.5, lod1: 3.5 }, detail: 0.5, maxPixelRatio: 1, aniso: 2 },
+  high: { field: { radius: 17, lod0: 4, lod1: 8 }, detail: 1, maxPixelRatio: 2, aniso: 3, post: { bloomLevels: 5 }, fullRoom: true },
+  medium: { field: { radius: 13, lod0: 3.5, lod1: 7.5 }, detail: 0.7, maxPixelRatio: 1.5, aniso: 3, post: { bloomLevels: 4 }, fullRoom: true },
+  low: { field: { radius: 8.5, lod0: 3, lod1: 6 }, detail: 0.35, maxPixelRatio: 1, aniso: 2, post: { bloomLevels: 0 }, fullRoom: false },
+  // Software rendering in automated tests: small but still honest (the painted band takes over sooner). The
+  // whole room in reflections, as Medium and High; no post pass, which in software adds about an eighth
+  // to a long browser test (the ending's: 3.0 min without it, 3.4 with it, 2.6 before the look had one).
+  // The screens and tests/e2e/look.spec.ts ask for High, post pass and all.
+  test: { field: { radius: 4.5, lod0: 2.5, lod1: 3.5 }, detail: 0.5, maxPixelRatio: 1, aniso: 2, post: { bloomLevels: 0 }, fullRoom: true },
 };
 
 /** Where the eye is and where it looks. Position is interpolated between ticks; angles are live. */
@@ -118,6 +132,10 @@ export interface RenderStats {
   texels: number;
   /** CPU time spent preparing and submitting the frame, milliseconds. */
   cpuMs: number;
+  /** The post pass (post.ts): full-screen passes this frame, the pixels they wrote (in whole frames), and its targets' bytes. */
+  postPasses: number;
+  postFrames: number;
+  postBytes: number;
 }
 
 /** Horizontal field of view at a 16:9 reference -> vertical field of view (Hor+ on wide screens). */
@@ -140,16 +158,21 @@ function lightRig(): Record<string, IUniform> {
   return {
     uCamPos: { value: v3(0, 0, 0) },
     uTime: { value: 0 },
-    uKeyDir: { value: v3(0.32, 0.9, 0.28).normalize() },
+    uKeyDir: { value: v3(...KEY_DIR).normalize() },
     uKeyCol: { value: col(...day.key) },
-    uFillDir: { value: v3(-0.82, 0.32, -0.48).normalize() },
+    uFillDir: { value: v3(...FILL_DIR).normalize() },
     uFillCol: { value: col(...day.fill) },
     uSkyCol: { value: col(...day.sky) },
-    uGroundCol: { value: col('#BFE3D0', 0.4) },
+    uGroundCol: { value: v3(0, 0, 0) },
+    uWindowCol: { value: col(day.window, 1) },
+    uRoomTint: { value: col(day.room, 1) },
     uFogCol: { value: col(...day.fog) },
-    uFogDensity: { value: 0.0022 },
+    uFogDensity: { value: day.fogDensity },
     uExposure: { value: day.exposure },
     uBrightness: { value: 1 },
+    uPost: { value: 0 },
+    uHalo: { value: 1 },
+    uFullRoom: { value: 1 },
     uNeon: { value: col('#FF4FA3', day.neon) },
     uShade: { value: new Vector4(0, 0, 0, 1) },
     uShadeK: { value: 0 },
@@ -185,6 +208,7 @@ const NEON_PINK = linearRgb('#FF4FA3');
 const NEON_SIGN_MIN = 0.6;
 
 const _v3 = new Vector3();
+const _buf = new Vector2();
 
 /** The eye in the Glazier's seat: this far behind the player's spot (over the seat) and this high, metres. */
 const SEAT_BACK = 0.2;
@@ -283,7 +307,11 @@ export class GameRenderer {
   readonly atlas = new SignAtlas();
   /** What the checks hanging on the Pass rail show; redrawn when the rules' rail changes. */
   private readonly passLive = newPassLive();
-  readonly stats: RenderStats = { calls: 0, triangles: 0, instances: 0, fieldDraws: 0, rebuilds: 0, uploads: 0, texels: 0, cpuMs: 0 };
+  readonly stats: RenderStats = { calls: 0, triangles: 0, instances: 0, fieldDraws: 0, rebuilds: 0, uploads: 0, texels: 0, cpuMs: 0, postPasses: 0, postFrames: 0, postBytes: 0 };
+  /** Bloom and the tone curve after the frame is drawn (not on Low). */
+  readonly post: PostFx;
+  /** The bloom setting, 0 to 1.5. */
+  private bloom = 1;
   /** Feedback counters for tests: the aim outline was shown this frame, and on how many sprinkles. */
   outlined = 0;
   /** The Supply Locker's lamp is lit this frame. */
@@ -372,6 +400,7 @@ export class GameRenderer {
     this.gl.autoClear = false;
     this.gl.setClearColor(new Color('#EAD4B6'), 1);
     this.shared = lightRig();
+    this.post = new PostFx(this.gl, this.shared, opts.antialias);
     this.tex = new WorldTextures(this.gl);
     // the straggler glow: where (the tile flags), how strong on the pieces and on the glaze, and its colour
     this.shared.uTileData = { value: this.tex.tileData };
@@ -472,13 +501,15 @@ export class GameRenderer {
     // under the spotlight the fog and the sky beyond go down with the room
     const room = 1 + (SPOT.room - 1) * this.spot.share;
     (this.shared.uFogCol.value as Vector3).set(...l.fog).multiplyScalar(room);
+    this.shared.uFogDensity.value = l.fogDensity;
+    (this.shared.uGroundCol.value as Vector3).set(...groundOf(l));
     this.shared.uExposure.value = l.exposure;
     const [r, g, b] = NEON_PINK;
     (this.shared.uNeon.value as Vector3).set(r * l.neon, g * l.neon, b * l.neon);
     // the sign in the window burns brighter toward closing time; it is never off
     this.backdrop.uNeonLevel.value = NEON_SIGN_MIN + (1 - NEON_SIGN_MIN) * l.neon;
-    this.backdrop.uWindowCol.value.set(...l.window);
-    this.backdrop.uRoomTint.value.set(...l.room);
+    (this.shared.uWindowCol.value as Vector3).set(...l.window);
+    (this.shared.uRoomTint.value as Vector3).set(...l.room);
     this.gl.setClearColor(this.clearCol.setRGB(l.clear[0] * room, l.clear[1] * room, l.clear[2] * room), 1);
   }
 
@@ -492,6 +523,8 @@ export class GameRenderer {
   /** The context came back: every GPU object is recreated from what the simulation holds. */
   restore(sim: Sim): void {
     this.lost = false;
+    this.post.dispose();
+    this.resize(this.width, this.height);
     this.tex.restore(sim);
     this.field.reset();
     this.atlas.redraw();
@@ -573,6 +606,9 @@ export class GameRenderer {
     this.reduceFlashing = s.reduceFlashing;
     this.highContrast = s.highContrastReticle;
     this.shared.uBrightness.value = 0.6 + (s.brightness / 100) * 0.4;
+    // the bloom setting: the post pass's bloom, and on every preset the glow drawn round the lamps and the neon
+    this.bloom = s.bloom / 100;
+    this.shared.uHalo.value = this.bloom;
     this.tex.setPalette(s.colourBlind);
     setToppingColours(this.assets, s.colourBlind);
     setCandyFizz(this.assets, s.reduceFlashing);
@@ -600,6 +636,9 @@ export class GameRenderer {
     const ratio = this.renderScale > 0 ? (dpr * this.renderScale) / 100 : Math.min(dpr, PRESETS[this.presetId].maxPixelRatio);
     this.gl.setPixelRatio(ratio);
     this.gl.setSize(this.width, this.height, false);
+    const buf = this.gl.getDrawingBufferSize(_buf);
+    this.post.configure(PRESETS[this.presetId].post, buf.x, buf.y, this.bloom * 100, this.reduceFlashing);
+    this.shared.uFullRoom.value = PRESETS[this.presetId].fullRoom ? 1 : 0;
     const aspect = this.width / this.height;
     this.camera.aspect = aspect;
     this.camera.fov = verticalFov(this.hfov, aspect);
@@ -1361,6 +1400,8 @@ export class GameRenderer {
 
     const gl = this.gl;
     gl.info.reset();
+    // into the post pass's target in linear light, or straight to the screen on Low (post.ts)
+    this.post.begin(gl);
     gl.clear(true, true, false);
     gl.render(this.scene, this.camera);
     // the tool in the hand: not while riding (the hand tools are put away; the fork is held out from the
@@ -1369,6 +1410,7 @@ export class GameRenderer {
       gl.clearDepth();
       gl.render(this.hand.scene, this.hand.camera);
     }
+    this.post.end(gl);
 
     const st = this.stats;
     st.calls = gl.info.render.calls;
@@ -1378,10 +1420,14 @@ export class GameRenderer {
     st.rebuilds = this.field.rebuilds;
     st.uploads = this.tex.uploads;
     st.texels = this.tex.texels;
+    st.postPasses = this.post.stats.passes;
+    st.postFrames = this.post.stats.frames;
+    st.postBytes = this.post.stats.bytes;
     st.cpuMs = performance.now() - t0;
   }
 
   dispose(): void {
+    this.post.dispose();
     this.placed.dispose();
     this.finds.dispose();
     this.moments.dispose();
