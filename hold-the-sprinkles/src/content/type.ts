@@ -2,7 +2,7 @@
 // condensed signage face for numerals and headings, a highly legible sans for
 // body text, and a monospace for tickets and receipts. Each is an open-licence
 // face bundled from its @fontsource package in the weights listed here
-// (src/ui/fonts.css: a Latin and a Latin Extended file for each weight, the
+// (src/ui/fonts.css: a Latin and a Latin Extended file for each weight and each italic weight, the
 // Turkish letters split between them). The interface's CSS variables
 // (--font-display, --font-body and --font-mono in src/ui/hud.css) and every
 // font drawn on a canvas name the stacks below; src/ui/fonts.ts loads every
@@ -17,12 +17,14 @@ export interface TypeFace {
   family: string;
   /** The weights bundled: every weight the interface asks of the family. */
   weights: readonly number[];
+  /** The italic weights bundled: only those the interface asks in italic (the check's quote, the receipt's quote and credit, the map's line, a canvas check). */
+  italics?: readonly number[];
 }
 
 export const TYPE: Readonly<Record<TypeRole, TypeFace>> = {
   display: { family: 'Barlow Condensed', weights: [700, 800] },
-  body: { family: 'Atkinson Hyperlegible Next', weights: [400, 700] },
-  mono: { family: 'IBM Plex Mono', weights: [400, 500, 700] },
+  body: { family: 'Atkinson Hyperlegible Next', weights: [400, 700], italics: [400] },
+  mono: { family: 'IBM Plex Mono', weights: [400, 500, 700], italics: [400, 500] },
 };
 
 const q = (family: string): string => `"${family}"`;

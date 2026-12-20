@@ -39,7 +39,13 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   `.receipt-quote`, `.receipt-credit-maker`, `.map-flavour`) and no italic file is bundled, so the browser
   slants the upright face. Bundle the italic files those rules need from the same @fontsource packages (with
   `font-display: block`, in the type table and the content test), or set those lines upright; check the
-  receipt and the map in both languages. *Running from 2026-12-20* (job M6-d).
+  receipt and the map in both languages. *Ran 2026-12-20, merged* (job M6-d; D279).
+- **M6-33** The screens staged after the bell (found when M6-d merged): every staging built on `RUNG` in
+  `tests/e2e/screens.spec.ts` (the ending's reach, ticket, receipt, graph, credits and party; some in both
+  languages) draws 20 frames on the High preset over up to 11 s after the bell, and `ending-receipt-tr` took
+  3.8 of its 4 minutes alone and timed out with two workers while two jobs ran their own browser tests. Draw
+  only the frames the pictures need (each must look the same; compare them), or mark those stagings slow,
+  and record which.
 
 ## Tier 2: easy
 
@@ -262,6 +268,6 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 1. M5 exit: M5-1, M5-2, M5-3, M5-4, M5-5, M5-6, M5-7, M5-8, M5-9, M5-10, M5-11, M5-12.
 2. The late game (D190): LG-1, LG-2, LG-3, LG-4, LG-5, LG-6, LG-7, LG-8, LG-9 (M5-14 ran on
    2026-12-16); M5-15; then M5-13 (verify, commit, demo).
-3. M6: M6-1 to M6-24 and M6-26 to M6-32, then M6-25 (demo).
+3. M6: M6-1 to M6-24 and M6-26 to M6-33, then M6-25 (demo).
 4. M7: M7-1 to M7-13, LG-10 (with the late bands of D190), then M7-14 (the final review) and the demo.
 5. Stretch goals S-1 to S-4, only after every check passes.

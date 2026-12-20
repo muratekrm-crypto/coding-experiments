@@ -1,9 +1,10 @@
 // No text before its face (docs/SPEC.md, "Type": "Do not fall back to system fonts"; D266). The page asks for
-// every bundled face (src/content/type.ts) in every weight, both files of each (the sample holds Latin and the
-// Turkish letters of Latin Extended), as soon as it starts, and shows no text until they are in: the title, the
-// heads-up display and a message that WebGL is missing all wait for them, and the canvases' signs are drawn
-// again once they are. The @font-face rules (src/ui/fonts.css) use font-display: block, so a text that shows
-// before its face anyway is held invisible for a moment rather than drawn in a system face.
+// every bundled face (src/content/type.ts) in every weight and every italic, both files of each (the sample
+// holds Latin and the Turkish letters of Latin Extended), as soon as it starts, and shows no text until they
+// are in: the title, the heads-up display and a message that WebGL is missing all wait for them, and the
+// canvases' signs are drawn again once they are. The @font-face rules (src/ui/fonts.css) use font-display:
+// block, so a text that shows before its face anyway is held invisible for a moment rather than drawn in a
+// system face.
 
 import { TYPE } from '../content/type.ts';
 
@@ -17,9 +18,9 @@ export const FONT_SAMPLE = 'AaÇçĞğIıİiÖöŞşÜü 0123456789';
  */
 export const FONT_WAIT_MS = 3000;
 
-/** Each bundled face, in each weight, as a CSS font that document.fonts.load can be asked for. */
+/** Each bundled face, in each weight and each italic weight, as a CSS font that document.fonts.load can be asked for. */
 export function faceFonts(): string[] {
-  return Object.values(TYPE).flatMap((f) => f.weights.map((w) => `${w} 32px "${f.family}"`));
+  return Object.values(TYPE).flatMap((f) => [...f.weights.map((w) => `${w} 32px "${f.family}"`), ...(f.italics ?? []).map((w) => `italic ${w} 32px "${f.family}"`)]);
 }
 
 /**

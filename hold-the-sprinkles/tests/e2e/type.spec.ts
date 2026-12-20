@@ -22,7 +22,7 @@ import { ALL_CERTS, own } from './stage.ts';
 const FAMILIES = Object.values(TYPE).map((f) => f.family);
 const MONO = TYPE.mono.family;
 /** The @font-face rules: each weight of each face in a Latin file and a Latin Extended file (tests/content/type.test.ts). */
-const FACES = Object.values(TYPE).reduce((n, f) => n + 2 * f.weights.length, 0);
+const FACES = Object.values(TYPE).reduce((n, f) => n + 2 * (f.weights.length + (f.italics?.length ?? 0)), 0);
 
 /** One text on screen: the element that holds it, its own text and its computed type. */
 interface Seen {
@@ -39,6 +39,8 @@ interface Seen {
   numeric: string;
   /** document.fonts.check for the element's own font and text: the face is in for every letter of it. */
   inFace: boolean;
+  /** For an italic text: a loaded italic FontFace of its family and weight is there, so the browser does not slant the upright face (true for upright text). */
+  realItalic: boolean;
 }
 
 /** The first text that showed on the page, and how many of the bundled faces were in when it did. */
@@ -124,6 +126,9 @@ function typeProbe(arg: { families: string[]; faces: number }): void {
         style: cs.fontStyle,
         size: cs.fontSize,
         numeric: cs.fontVariantNumeric,
+        realItalic:
+          cs.fontStyle !== 'italic' ||
+          [...document.fonts].some((f) => unquote(f.family) === family && f.style === 'italic' && f.weight === cs.fontWeight && f.status === 'loaded'),
         inFace: document.fonts.check(`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} "${family}"`, text),
       };
     });
@@ -158,6 +163,7 @@ async function inBundledFaces(page: Page, where: string): Promise<Seen[]> {
   for (const s of seen) {
     const what = `${s.cls} "${s.text.slice(0, 40)}"`;
     if (!FAMILIES.includes(s.family)) wrong.push(`${what}: asks for ${s.family}`);
+    if (!s.realItalic) wrong.push(`${what}: italic ${s.weight} ${s.family} has no bundled italic face (a faux italic)`);
     if (!s.inFace) wrong.push(`${what}: ${s.style} ${s.weight} ${s.family} is not in for its text`);
     const { nodeId } = await cdp.send('DOM.querySelector', { nodeId: root.nodeId, selector: `[data-type-id="${s.id}"]` });
     const fonts = nodeId ? ((await cdp.send('CSS.getPlatformFontsForNode', { nodeId })).fonts as Drawn[]) : [];
@@ -318,6 +324,44 @@ for (const lang of ['en', 'tr'] as const) {
       }, name);
       await inBundledFaces(page, `${name} (${lang})`);
     }
+  });
+}
+
+// The lines the interface sets in italic (the check's quote, the receipt's quote and its credit, the map's line) are
+// drawn in a bundled italic face, not in the upright face slanted by the browser. The map is the real screen; the
+// ending's receipt and the last check come after the bell, so their rules are put on screen in the containers the
+// game gives them (the same classes; the staged receipt and map pictures are tests/e2e/screens.spec.ts).
+for (const lang of ['en', 'tr'] as const) {
+  test(`draws the italic lines (${lang}) in the bundled italic faces`, async ({ page }) => {
+    await page.goto(`./?test=1&fresh&preset=test&lang=${lang}`);
+    await page.waitForFunction(() => window.__hts?.ready === true);
+    await noEarlyText(page);
+    await page.evaluate(() => {
+      const h = window.__hts!;
+      h.freeze(true);
+      h.screen('map');
+      h.advance(0.5, 10, { drawEvery: 5 });
+    });
+    const map = await inBundledFaces(page, `map (${lang})`);
+    expect(map.filter((s) => s.cls === 'map-flavour' && s.style === 'italic' && s.realItalic).length, 'the map line is italic').toBe(1);
+    await page.evaluate(() => {
+      const h = window.__hts!;
+      h.screen(null);
+      const box = document.createElement('div');
+      box.id = 'italic-probe';
+      box.style.cssText = 'position:fixed;left:0;top:0;z-index:99999;width:30rem;background:#fff';
+      box.innerHTML =
+        '<div class="receipt"><div class="receipt-quote">Çağrı ışığı, İstanbul’da şöyle ğüzel</div><div class="receipt-credit-maker">Ömür boyu Şükrü</div></div>' +
+        '<div class="check check-last"><div class="check-order check-quote">Çok iyi, ığ İŞ ÖÜ</div></div>';
+      document.body.append(box);
+    });
+    const seen = await inBundledFaces(page, `italic lines (${lang})`);
+    for (const cls of ['receipt-quote', 'receipt-credit-maker', 'check-quote']) {
+      expect(seen.filter((s) => s.cls.split(' ').includes(cls) && s.style === 'italic' && s.family === MONO && s.realItalic).length, cls).toBe(1);
+    }
+    // 500 for the check's quote, 400 for the receipt's lines: the weights the table bundles in italic
+    expect(seen.find((s) => s.cls.includes('check-quote'))!.weight).toBe('500');
+    expect(TYPE.mono.italics).toEqual([400, 500]);
   });
 }
 

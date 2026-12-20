@@ -51,7 +51,7 @@ function faceFiles(): FaceFile[] {
     };
     const url = /url\('([^']+)'\)/.exec(get('src'));
     if (!url) throw new Error(`an @font-face rule without a url: ${body}`);
-    const subset = /-(latin-ext|latin)-\d+-normal\.woff2$/.exec(url[1]);
+    const subset = /-(latin-ext|latin)-\d+-(?:normal|italic)\.woff2$/.exec(url[1]);
     out.push({
       family: get('font-family').replace(/^'|'$/g, ''),
       weight: Number(get('font-weight')),
@@ -69,7 +69,7 @@ function faceFiles(): FaceFile[] {
 function openFaces(): Map<string, { file: FaceFile; font: fontkit.Font }[]> {
   const faces = new Map<string, { file: FaceFile; font: fontkit.Font }[]>();
   for (const f of faceFiles()) {
-    const key = `${f.family} ${f.weight}`;
+    const key = `${f.family} ${f.style === 'italic' ? 'italic ' : ''}${f.weight}`;
     // The linter resolves fontkit's browser build, which has no openSync; Node
     // loads the node build (package.json "exports"), which does.
     // oxlint-disable-next-line import/namespace
@@ -109,14 +109,22 @@ describe('bundled type', () => {
         [...new Set(mine.map((f) => f.weight))].sort((a, b) => a - b),
         family,
       ).toEqual([...weights].sort((a, b) => a - b));
-      for (const w of weights) {
-        expect(
-          mine
-            .filter((f) => f.weight === w)
-            .map((f) => f.subset)
-            .sort(),
-          `${family} ${w}`,
-        ).toEqual(['latin', 'latin-ext']);
+      const italics = TYPE[role].italics ?? [];
+      // the italic weights are the table's own: only what the interface asks in italic
+      expect(
+        [...new Set(mine.filter((f) => f.style === 'italic').map((f) => f.weight))].sort((a, b) => a - b),
+        `${family} italic`,
+      ).toEqual([...italics].sort((a, b) => a - b));
+      for (const [style, list] of [['normal', weights], ['italic', italics]] as const) {
+        for (const w of list) {
+          expect(
+            mine
+              .filter((f) => f.weight === w && f.style === style)
+              .map((f) => f.subset)
+              .sort(),
+            `${family} ${style} ${w}`,
+          ).toEqual(['latin', 'latin-ext']);
+        }
       }
       // from its own @fontsource package, which the game depends on (it ships with it) and the credits name with its licence
       const credit = CREDITS.find((c) => c.group === 'type' && c.name === family);
@@ -125,18 +133,19 @@ describe('bundled type', () => {
       for (const f of mine) {
         expect(f.file.startsWith(join('node_modules', credit!.packages[0], 'files')), f.file).toBe(true);
         expect(f.file.endsWith('.woff2'), f.file).toBe(true);
+        expect(f.file.endsWith(`-${f.style}.woff2`), f.file).toBe(true);
       }
       expect(Object.keys(pkg.dependencies)).toContain(credit!.packages[0]);
     }
-    expect(files.length).toBe(ROLES.reduce((n, r) => n + 2 * TYPE[r].weights.length, 0));
+    expect(files.length).toBe(ROLES.reduce((n, r) => n + 2 * (TYPE[r].weights.length + (TYPE[r].italics?.length ?? 0)), 0));
     for (const f of files) {
-      expect(f.style, f.file).toBe('normal');
+      expect(['normal', 'italic'], f.file).toContain(f.style);
       // no fallback face drawn while a face loads (D266)
       expect(f.display, f.file).toBe('block');
     }
     expect(CREDITS.filter((c) => c.group === 'type').map((c) => c.name)).toEqual(ROLES.map((r) => TYPE[r].family));
     // the page asks for each face in each weight, with text that needs both of its files
-    expect(faceFonts()).toHaveLength(ROLES.reduce((n, r) => n + TYPE[r].weights.length, 0));
+    expect(faceFonts()).toHaveLength(ROLES.reduce((n, r) => n + TYPE[r].weights.length + (TYPE[r].italics?.length ?? 0), 0));
     const asked = [...FONT_SAMPLE].map((ch) => ch.codePointAt(0)!);
     for (const subset of ['latin', 'latin-ext']) {
       for (const f of files.filter((x) => x.subset === subset)) {
@@ -150,7 +159,7 @@ describe('bundled type', () => {
 
   it('covers the Turkish letters ç ğ ı İ ö ş ü in both cases in every face, each from a file whose range takes it', () => {
     const faces = openFaces();
-    expect(faces.size).toBe(7);
+    expect(faces.size).toBe(7 + 3);
     for (const [face, files] of faces) {
       const missing = [...TURKISH].filter((ch) => {
         const cp = ch.codePointAt(0)!;

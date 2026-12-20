@@ -332,6 +332,15 @@ and at each milestone exit.
   faces), M6-e (tier 2: M6-4 tilt-shift, M6-31 the fork's needle in 3D, M6-32 ART-010's contrasts as lit)
   and M6-5 (tier 3: the tools in first person). No tier 4 job in this wave, to stay inside the usage limit:
   by the session's own count about 39% ($762 at 10:56 UTC); the session stops to ask near 44% ($850).
+- Merged 2026-12-20 at about 11:45 UTC: M6-d (tier 1, M6-30, D279), back after 12 minutes. The italic lines
+  (the check's quote, the receipt's quote and its maker line, the map's flavour line) and the check drawn on
+  the table are set in real italic files from the same @fontsource packages, only in the weights used (6
+  files, about 90 KB), waited for at start with the other faces; the font test fails on a slanted upright
+  face. `npm run check` on the merge: PASS (11/11 steps, 331 s, with two jobs running).
+  `tests/e2e/type.spec.ts` (7 tests) and 29 screens (the ending's ticket, receipt and credits, Last Call's
+  map, the map with and without a find, the tickets, and 22 Turkish screens) ran together: 35 of 36 passed
+  in 18.3 minutes; the Turkish receipt timed out at 240 s with two jobs' browser tests running, and passed
+  alone in 3.8 minutes (job M6-33). The credits' maker line was looked at: a true italic.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
@@ -347,7 +356,7 @@ and at each milestone exit.
 (M5 is done, exit met 2026-12-19, D261; its notes follow M4's below.)
 
 ### Next in M6
-- The order in `docs/JOBS.md`: M6-1 to M6-24 and M6-26 to M6-32, then M6-25, the M6 exit with its demo.
+- The order in `docs/JOBS.md`: M6-1 to M6-24 and M6-26 to M6-33, then M6-25, the M6 exit with its demo.
 - Carried from M5: UI-005's sales slip for a pour's pay (M6-20); the optional on-screen shift clock
   (`settings.shiftClock` exists, but nothing shows it and the settings screen has no switch for it yet;
   M6-23; best times already use the shift clock, D181); VER-021, text length limits for every table (M6-12).
@@ -1088,6 +1097,8 @@ and at each milestone exit.
 - `vitest list` cannot collect the sharded find tests (they register in a loop); `vitest run` is fine.
 - The tweezers read large in frame at the default 80 degree field of view; revisit with the hand pass (M6).
 - The ending's browser test takes 3.0 minutes of its 240 s since M6-17 (2.6 before; 3.4 with the post pass
-  on the test preset, which is why the test preset has none, D272).
+  on the test preset, which is why the test preset has none, D272). The screens staged after the bell are as
+  close: `ending-receipt-tr` took 3.8 minutes alone with two jobs running, and timed out at 240 s with two
+  workers (M6-33).
 - With the post pass on, the canvas still allocates its own default MSAA buffer, unused (D272); an R11G11B10
   target would also halve the targets' memory. Weigh both with the memory budget in M7.

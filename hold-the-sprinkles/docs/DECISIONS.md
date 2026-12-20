@@ -4704,3 +4704,27 @@ Numbered, newest last. One or two sentences of reasoning each.
     figures on the compass: the distances would jitter as they count down (D267).
   - *From now on.* A merge that changes text on the heads-up display runs `screens.spec.ts` as well, where
     the checks on the hint line, the prompt and the compass live.
+- **D279. Real italics, only in the weights the interface asks for (M6, job M6-d, M6-30).**
+  - *Why.* Four rules ask for italics (`.check-quote`, `.receipt-quote`, `.receipt-credit-maker`,
+    `.map-flavour`), and so does the check drawn on a canvas (`src/render/signs.ts`, italic 500 mono), but
+    no italic file was bundled, so the browser slanted the upright face: a faux italic, not the bundled face
+    as it was designed (D266).
+  - *How.* The italics come from the same @fontsource packages, only in the weights used: IBM Plex Mono
+    italic 400 and 500 and Atkinson Hyperlegible Next italic 400, each in a Latin and a Latin Extended file
+    (6 files, about 90 KB), with `font-display: block`. They are listed in the type table's new `italics`
+    field (`src/content/type.ts`) and waited for at start with the other faces (`faceFonts` in
+    `src/ui/fonts.ts`). The demo build points them at the same pinned jsdelivr addresses as the upright
+    faces.
+  - *Checked.* `tests/content/type.test.ts`: the bundled italic weights are the table's, each with both
+    files, `font-display: block`, the open licence, the Turkish letters and tabular figures.
+    `tests/content/strings.test.ts` now checks the strings' letters per face with its style, so an italic
+    gap cannot hide behind an upright file. `tests/e2e/type.spec.ts` fails on a faux italic: an italic text
+    needs a loaded italic face of its family and weight (DevTools' names for the faces drawn do not tell
+    italic from upright); a new test per language opens the map and puts the receipt's and the check's lines
+    on screen. At start the faces are in about 30 ms later than before (20 files: 324 to 352 ms on the
+    title, against 295 to 330 ms with 14).
+  - *From now on.* A new `font-style: italic` rule needs its family and weight in the table's `italics`, or
+    `type.spec.ts` fails.
+  - *Rejected.* Setting the lines upright: the quotes read as quotes in italic, and the files were there.
+    Every italic weight, or Barlow Condensed's: nothing uses them. Raising the receipt's lines to weight 500
+    so that one mono italic would serve: a change of look to save about 30 KB.

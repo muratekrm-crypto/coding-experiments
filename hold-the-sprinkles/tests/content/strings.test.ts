@@ -107,12 +107,12 @@ describe('string table', () => {
     chars.delete('\n');
     const css = readFileSync('src/ui/fonts.css', 'utf8');
     const faces = new Map<string, string[]>();
-    for (const m of css.matchAll(/font-family: '([^']+)';[\s\S]*?font-weight: (\d+);[\s\S]*?url\('([^']+)'\)/g)) {
-      const key = `${m[1]} ${m[2]}`;
-      const file = join('src/ui', m[3]);
+    for (const m of css.matchAll(/font-family: '([^']+)';\s*font-style: (\w+);[\s\S]*?font-weight: (\d+);[\s\S]*?url\('([^']+)'\)/g)) {
+      const key = `${m[1]} ${m[2]} ${m[3]}`;
+      const file = join('src/ui', m[4]);
       faces.set(key, [...(faces.get(key) ?? []), file]);
     }
-    expect(faces.size).toBeGreaterThanOrEqual(5);
+    expect(faces.size).toBeGreaterThanOrEqual(10);
     for (const [face, files] of faces) {
       // The linter resolves fontkit's browser build, which has no openSync; Node
       // loads the node build (package.json "exports"), which does.
