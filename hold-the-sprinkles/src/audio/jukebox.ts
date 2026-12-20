@@ -1,9 +1,10 @@
 // The jukebox at the Pass: plays the band (src/audio/band.ts) on the music bus.
 //
-// - The kit is built a sample at a time from the moment a mood is first
-//   chosen (at load, unless the music is Off), each step a task of its own
-//   between frames (src/audio/kit.ts), so no frame waits for it; the band
-//   starts once it is complete.
+// - The kit is built from the moment a mood is first chosen (at load, unless
+//   the music is Off), in a worker (src/audio/kitWorker.ts), so neither the
+//   frames nor the kit wait for each other; the band starts once it is
+//   complete. Where there is no worker, the page builds it a sample at a time
+//   between frames (src/audio/kit.ts), a few milliseconds a task.
 // - Bars are composed and mixed a slice at a time on a timer (every PUMP_MS),
 //   up to AHEAD seconds ahead of the audio clock, and scheduled on that clock
 //   as one buffer each, laid end to end. A pump does at most SLICE frames of
@@ -25,7 +26,8 @@ import { ZONES } from '../content/zones.ts';
 import type { Sim } from '../sim/state.ts';
 import { Composer, OVERLAP, Tape, type BandProgress, type Note } from './band.ts';
 import type { AudioEngine } from './engine.ts';
-import { KitBuilder } from './kit.ts';
+import { KitBuilder, type Kit } from './kit.ts';
+import type { KitMessage } from './kitWorker.ts';
 
 /** How often the jukebox works, milliseconds. */
 export const PUMP_MS = 100;
@@ -39,6 +41,8 @@ const FADE_OUT = 1.2;
 const DUCK_AFTER = 0.14;
 const BACK_AFTER = 1.6;
 const BACK_TIME = 1.5;
+/** Milliseconds of kit-building a task may take on the page (where there is no worker): a step or more, never a long task. */
+const KIT_TASK_MS = 8;
 
 /** The party decoration that is the jukebox's new records. */
 const RECORDS = PARTY.findIndex((p) => p.id === 'jukebox');
@@ -191,10 +195,13 @@ export interface JukeboxProbe {
   choice: string;
   /** The mood playing (or fading in), or null. */
   mood: string | null;
-  /** The kit is built; the main-thread milliseconds it took (all steps, and the longest), from start to finish on the clock, and bytes it holds. */
+  /** The kit is built; where (in a worker, or on the page); the milliseconds its steps took (all, and the longest), from start to finish on the clock, and bytes it holds. */
   ready: boolean;
+  kitWhere: 'worker' | 'page' | null;
   kitMs: number;
   kitStepMs: number;
+  /** Built on the page: the longest task it took (its steps in one go), milliseconds; 0 in a worker. */
+  kitTaskMs: number;
   kitWallMs: number;
   kitBytes: number;
   /** Bytes held by the band playing (tape and buffers). */
@@ -221,7 +228,11 @@ export interface JukeboxProbe {
 
 export class Jukebox {
   private readonly engine: AudioEngine;
-  private readonly builder = new KitBuilder();
+  private kit: Kit | null = null;
+  private kitWhere: 'worker' | 'page' | null = null;
+  private kitMs = 0;
+  private kitLongest = 0;
+  private kitTask = 0;
   private choice = 'off';
   private progress: BandProgress = { zones: 1, records: false };
   private band: Band | null = null;
@@ -254,23 +265,66 @@ export class Jukebox {
     if (this.building || !moodFor(choice)) return;
     this.building = true;
     this.builtFrom = performance.now();
-    // the kit, a sample per task: in idle time with room for a step where the browser offers it (a step takes
-    // a few milliseconds; the first of each instrument longer, while the code warms up)
+    if (!this.buildInWorker()) this.buildHere();
+  }
+
+  /** The kit built in a worker, off the page's thread; false where the browser has no workers. */
+  private buildInWorker(): boolean {
+    if (typeof Worker === 'undefined') return false;
+    let w: Worker;
+    try {
+      w = new Worker(new URL('./kitWorker.ts', import.meta.url), { type: 'module' });
+    } catch {
+      return false;
+    }
+    w.onmessage = (e: MessageEvent<KitMessage>) => {
+      w.terminate();
+      this.built(e.data.kit, e.data.ms, e.data.longest, 'worker');
+    };
+    w.onerror = (e) => {
+      // a worker that will not run (its script refused): the page builds the kit itself
+      e.preventDefault();
+      w.terminate();
+      this.buildHere();
+    };
+    return true;
+  }
+
+  /**
+   * The kit built on the page, between frames: in idle time where the browser offers some, else on a timeout,
+   * and in either case as many samples as fit in about KIT_TASK_MS (a step takes a few milliseconds, the first
+   * of each instrument longer while the code warms up), so that where frames are slow and idle time never comes
+   * the kit still takes a few frames, not one frame a sample.
+   */
+  private buildHere(): void {
+    const builder = new KitBuilder();
     type Deadline = { timeRemaining(): number; didTimeout: boolean };
     const idle = (globalThis as { requestIdleCallback?: (cb: (d: Deadline) => void, o?: { timeout: number }) => number }).requestIdleCallback;
-    const next = (d?: Deadline): void => {
-      if (d && idle && !d.didTimeout && d.timeRemaining() < 8) {
-        idle(next, { timeout: 500 });
-        return;
-      }
-      if (!this.builder.step()) {
-        this.builtAt = performance.now();
-        return;
-      }
+    const again = (): void => {
       if (idle) idle(next, { timeout: 500 });
       else setTimeout(next, 0);
     };
+    const next = (d?: Deadline): void => {
+      if (d && !d.didTimeout && d.timeRemaining() < KIT_TASK_MS) {
+        again();
+        return;
+      }
+      const t0 = performance.now();
+      let more = true;
+      while (more && performance.now() - t0 < KIT_TASK_MS) more = builder.step();
+      this.kitTask = Math.max(this.kitTask, performance.now() - t0);
+      if (more) again();
+      else this.built(builder.kit!, builder.ms, builder.longest, 'page');
+    };
     setTimeout(next, 0);
+  }
+
+  private built(kit: Kit, ms: number, longest: number, where: 'worker' | 'page'): void {
+    this.kit = kit;
+    this.kitMs = ms;
+    this.kitLongest = longest;
+    this.kitWhere = where;
+    this.builtAt = performance.now();
   }
 
   /** Every display frame: the game's progress (read only) and whether the world has fallen silent for the last sprinkle. */
@@ -293,7 +347,7 @@ export class Jukebox {
   pump(): void {
     const out = this.engine.musicOut();
     if (!out || out.ctx.state !== 'running') return;
-    const kit = this.builder.kit;
+    const kit = this.kit;
     if (!kit) return;
     const t0 = performance.now();
     const ctx = out.ctx;
@@ -359,13 +413,15 @@ export class Jukebox {
       for (const x of this.probeBuf) sq += x * x;
       level = Math.sqrt(sq / this.probeBuf.length);
     }
-    const kit = this.builder.kit;
+    const kit = this.kit;
     return {
       choice: this.choice,
       mood: b ? b.row.id : null,
       ready: kit !== null,
-      kitMs: this.builder.ms,
-      kitStepMs: this.builder.longest,
+      kitWhere: this.kitWhere,
+      kitMs: this.kitMs,
+      kitStepMs: this.kitLongest,
+      kitTaskMs: this.kitTask,
       kitWallMs: this.builtAt > 0 ? this.builtAt - this.builtFrom : 0,
       kitBytes: kit ? kit.bytes : 0,
       bandBytes: b ? b.bytes : 0,

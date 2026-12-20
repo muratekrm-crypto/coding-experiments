@@ -1,7 +1,8 @@
-// The jukebox's moods (src/content/music.ts): each row is a band the rules can
-// play, at the brief's tempo, named in both languages; the jukebox and the
-// settings offer only Off and the moods that have a row, and a stored choice
-// with no row plays (and shows) the first mood.
+// The jukebox's moods (src/content/music.ts): the brief's three (Morning Shift,
+// Lunch Rush, Closing Time), each a band the rules can play, at the brief's
+// tempo, named in both languages; the jukebox and the settings offer Off and
+// the three, and a stored choice with no row (a save from a later version)
+// plays (and shows) the first mood.
 
 import { describe, expect, it } from 'vitest';
 import { MOODS, choiceNameKey, moodFor, musicChoices, nextChoice, shownChoice, type LayerId } from '../../src/content/music.ts';
@@ -18,10 +19,16 @@ const STORED: readonly MusicMood[] = ['off', 'morning', 'lunch', 'closing'];
 const PARTS: readonly LayerId[] = ['keys', 'bass', 'brushes', 'walk', 'vibes', 'kit'];
 
 describe('music moods', () => {
-  it('at least one mood ships, each with its own id, and each is a value the settings can hold', () => {
-    expect(MOODS.length).toBeGreaterThanOrEqual(1);
-    expect(new Set(MOODS.map((m) => m.id)).size).toBe(MOODS.length);
+  it('the three moods of the brief ship, in its order, each a value the settings can hold, and every value the settings hold has a row', () => {
+    expect(MOODS.map((m) => m.id)).toEqual(['morning', 'lunch', 'closing']);
     for (const m of MOODS) expect(STORED).toContain(m.id);
+    for (const v of STORED) if (v !== 'off') expect(MOODS.find((m) => m.id === v), v).toBeDefined();
+  });
+
+  it('each mood has a key, a tempo and a register of its own', () => {
+    expect(new Set(MOODS.map((m) => `${m.tonic % 12} ${m.scale.join(',')}`)).size).toBe(MOODS.length);
+    expect(new Set(MOODS.map((m) => m.bpm)).size).toBe(MOODS.length);
+    expect(new Set(MOODS.map((m) => m.feel.keysTop)).size).toBe(MOODS.length);
   });
 
   for (const m of MOODS) {
@@ -33,6 +40,25 @@ describe('music moods', () => {
         expect(m.swing).toBeLessThanOrEqual(2 / 3);
         expect(m.tonic).toBeGreaterThanOrEqual(48);
         expect(m.tonic).toBeLessThan(60);
+      });
+
+      it('has a scale of seven notes from its tonic, a register in the piano, and a touch given as chances', () => {
+        expect(m.scale.length).toBe(7);
+        expect(m.scale[0]).toBe(0);
+        for (let i = 1; i < 7; i++) {
+          expect(m.scale[i] - m.scale[i - 1]).toBeGreaterThanOrEqual(1);
+          expect(m.scale[i] - m.scale[i - 1]).toBeLessThanOrEqual(2);
+        }
+        expect(m.scale[6]).toBeLessThan(12);
+        // the top voice in the middle of the piano's range (D3 to G5): voicings fit above and below it
+        expect(m.feel.keysTop).toBeGreaterThanOrEqual(64);
+        expect(m.feel.keysTop).toBeLessThanOrEqual(76);
+        for (const k of ['pickup', 'approach', 'skip', 'ghost', 'ghostOne', 'fill'] as const) {
+          expect(m.feel[k], k).toBeGreaterThanOrEqual(0);
+          expect(m.feel[k], k).toBeLessThan(1);
+        }
+        expect(m.vibes.triplets).toBeGreaterThan(0);
+        expect(Math.abs(m.vibes.busy)).toBeLessThanOrEqual(2);
       });
 
       it('is named in English and Turkish', () => {
@@ -106,7 +132,7 @@ describe('the music choice', () => {
   it('plays nothing for Off, the row for a mood, and the first mood for a stored value with no row (and shows that one)', () => {
     expect(moodFor('off')).toBeNull();
     expect(shownChoice('off')).toBe('off');
-    for (const v of STORED) {
+    for (const v of [...STORED, 'brunch']) {
       if (v === 'off') continue;
       const row = MOODS.find((m) => m.id === v);
       expect(moodFor(v)).toBe(row ?? MOODS[0]);
@@ -126,6 +152,7 @@ describe('the music choice', () => {
       seen.push(c);
     }
     expect(seen).toEqual([...MOODS.map((m) => m.id), 'off']);
-    for (const v of STORED) expect(nextChoice(v)).toBe(nextChoice(shownChoice(v)));
+    for (const v of [...STORED, 'brunch']) expect(nextChoice(v)).toBe(nextChoice(shownChoice(v)));
+    expect(nextChoice('brunch')).toBe(MOODS[1].id);
   });
 });

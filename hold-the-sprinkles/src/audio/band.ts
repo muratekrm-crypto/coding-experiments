@@ -22,6 +22,12 @@
 // Parts enter as progress grows (the row's `layers`, by zones certified): a
 // change waits for the start of the next chord cycle, and a part coming in
 // fades up over two bars (one going out fades down), so the level never jumps.
+//
+// What makes one mood unlike another is all in its row: the tempo, swing, key
+// and scale (major or minor: the notes passed through and the colour tones
+// kept), the chords and their moves, how long each is held, the comping, the
+// piano's register, how often the bass reaches ahead and the brushes ghost, how
+// busy the vibraphone's figures are, and the instruments' colour.
 
 import type { CompPattern, LayerId, MoodRow, Quality } from '../content/music.ts';
 import { KIT_RATE, samplesFor, type Kit } from './kit.ts';
@@ -76,7 +82,6 @@ const KEYS_HI = 79;
 /** The vibraphone's range for figures (F4 to C6). */
 const VIBES_LO = 65;
 const VIBES_HI = 84;
-const MAJOR = [0, 2, 4, 5, 7, 9, 11];
 const PARTS: readonly LayerId[] = ['keys', 'bass', 'brushes', 'walk', 'vibes', 'kit'];
 
 const TONES: Record<Quality, readonly number[]> = {
@@ -159,9 +164,9 @@ export class Rng {
 
 const mod12 = (x: number): number => ((x % 12) + 12) % 12;
 
-/** The pitch classes of a key's major scale. */
-function keyScale(tonicPc: number): Set<number> {
-  return new Set(MAJOR.map((d) => mod12(tonicPc + d)));
+/** The pitch classes of a key: the row's scale on its tonic. */
+function keyScale(tonicPc: number, scale: readonly number[]): Set<number> {
+  return new Set(scale.map((d) => mod12(tonicPc + d)));
 }
 
 /** A chord's tones as pitch classes. */
@@ -173,8 +178,8 @@ function chordPcs(c: Chord): number[] {
  * The scale under a chord, for passing notes and figures: its tones, its colour tones that belong to the
  * key, and the key's other notes that stand clear of its tones (none a semitone from one).
  */
-function chordScale(c: Chord, tonicPc: number): number[] {
-  const key = keyScale(tonicPc + c.key);
+function chordScale(c: Chord, tonicPc: number, scale: readonly number[]): number[] {
+  const key = keyScale(tonicPc + c.key, scale);
   const tones = chordPcs(c);
   const out = new Set(tones);
   for (const t of TENSIONS[c.q]) {
@@ -196,8 +201,8 @@ function fixTension(iv: number, c: Chord, key: Set<number>): number {
 }
 
 /** Every voicing of a chord in the piano's range. */
-function voicingsOf(c: Chord, tonicPc: number): number[][] {
-  const key = keyScale(tonicPc + c.key);
+function voicingsOf(c: Chord, tonicPc: number, scale: readonly number[]): number[][] {
+  const key = keyScale(tonicPc + c.key, scale);
   const base = 48 + c.root;
   const out: number[][] = [];
   for (const form of FORMS[c.q]) {
@@ -210,10 +215,10 @@ function voicingsOf(c: Chord, tonicPc: number): number[][] {
   return out;
 }
 
-/** How far the hands move from one voicing to the next (with a pull toward the middle of the keyboard). */
-function moveCost(from: readonly number[] | null, to: readonly number[]): number {
+/** How far the hands move from one voicing to the next (with a pull toward the mood's register, its top voice at `top0`). */
+function moveCost(from: readonly number[] | null, to: readonly number[], top0: number): number {
   const top = to[to.length - 1];
-  const centre = Math.abs(top - 71) * 0.35;
+  const centre = Math.abs(top - top0) * 0.35;
   if (!from) return centre;
   let d = 0;
   const n = Math.min(from.length, to.length);
@@ -402,10 +407,11 @@ export class Composer {
         this.sinceBridge++;
       }
       const shift = bridge ? r.records.bridgeShift : 0;
+      // a turnaround is two chords (each held barsPerChord bars)
       const turnLen = 2;
       names.forEach((name, i) => {
         // a bridge's last chords are the turnaround home
-        const home = bridge && i >= names.length - Math.ceil(turnLen / r.barsPerChord);
+        const home = bridge && i >= names.length - turnLen;
         const ch = this.chord(name, home ? 0 : shift);
         for (let b = 0; b < r.barsPerChord; b++) this.plan.push({ chord: ch, bridge });
       });
@@ -425,7 +431,9 @@ export class Composer {
     const walk = this.parts.get('walk')!.on;
     if (lv('keys', 0) > 0 || lv('keys', 4) > 0) this.comp(chord, next, walk, notes, lv);
     else this.anticipated = false;
-    if (lv('bass', 0) > 0 || lv('bass', 4) > 0) this.bass(chord, next, walk, notes, lv);
+    // a chord held more than a bar: this is one of its later bars
+    const held = inCycle % r.barsPerChord > 0;
+    if (lv('bass', 0) > 0 || lv('bass', 4) > 0) this.bass(chord, next, walk, held, notes, lv);
     if (lv('brushes', 0) > 0 || lv('brushes', 4) > 0 || lv('kit', 0) > 0 || lv('kit', 4) > 0) this.drums(inCycle === r.cycleBars - 1, notes, lv);
     this.vibes(chord, inCycle, p.records, notes, lv);
     const parts = {} as Record<LayerId, number>;
@@ -450,8 +458,8 @@ export class Composer {
       const anticipate = at8 >= 7;
       const c = anticipate ? next : chord;
       if (!this.voiced || this.voiced.name !== c.name || this.voiced.key !== c.key || !this.voicing) {
-        const options = voicingsOf(c, this.tonicPc)
-          .map((v) => ({ v, cost: moveCost(this.voicing, v) }))
+        const options = voicingsOf(c, this.tonicPc, r.scale)
+          .map((v) => ({ v, cost: moveCost(this.voicing, v, r.feel.keysTop) }))
           .sort((a, b) => a.cost - b.cost);
         // now and then the next-smoothest, when it is nearly as smooth: the same move is not always made the same way
         const choice = options.length > 1 && options[1].cost - options[0].cost <= 4 && rng.chance(0.3) ? options[1] : options[0];
@@ -459,7 +467,7 @@ export class Composer {
         this.voiced = c;
       } else if (hitIndex > 0 && rng.chance(0.3)) {
         // the top voice steps to a neighbouring tone of the chord's scale on a later hit
-        const scale = chordScale(c, this.tonicPc);
+        const scale = chordScale(c, this.tonicPc, this.row.scale);
         const top = this.voicing[this.voicing.length - 1];
         const below = this.voicing[this.voicing.length - 2];
         const moves = [-2, -1, 1, 2].map((d) => top + d).filter((m) => scale.includes(mod12(m)) && m > below + 1 && m <= KEYS_HI);
@@ -483,11 +491,14 @@ export class Composer {
     }
   }
 
-  /** The bass: in two (root and fifth, a pickup now and then), or walking four to the bar. */
-  private bass(chord: Chord, next: Chord, walk: boolean, notes: Note[], lv: (id: LayerId, at: number) => number): void {
+  /**
+   * The bass: in two (root and fifth, a pickup now and then; on a held chord's later bars, now and then the
+   * fifth first and back to the root), or walking four to the bar.
+   */
+  private bass(chord: Chord, next: Chord, walk: boolean, held: boolean, notes: Note[], lv: (id: LayerId, at: number) => number): void {
     const r = this.row;
     const rng = this.rngBass;
-    const scale = chordScale(chord, this.tonicPc);
+    const scale = chordScale(chord, this.tonicPc, this.row.scale);
     const tones = chordPcs(chord);
     const centre = 39;
     let first = nearest(chord.root, this.bassLast, BASS_LO + 3, BASS_HI, centre);
@@ -500,7 +511,7 @@ export class Composer {
         [target + 7, 0.8],
         [target - 5, 0.8],
       ];
-      const nScale = chordScale(next, this.tonicPc);
+      const nScale = chordScale(next, this.tonicPc, this.row.scale);
       for (const d of [-2, 2]) if (scale.includes(mod12(target + d)) || nScale.includes(mod12(target + d))) opts.push([target + d, 1.2]);
       const ok = opts.filter(([m]) => m >= BASS_LO && m <= BASS_HI && m !== first);
       return rng.pick(ok.length > 0 ? ok : opts, (o) => o[1])[0];
@@ -510,9 +521,12 @@ export class Composer {
       notes.push({ inst: 'bass', at: at + rng.jitter(0.008), dur, midi, vel: vel(v, at) });
     };
     if (!walk) {
-      const pickup = rng.chance(0.3);
+      const pickup = rng.chance(r.feel.pickup);
       const third = rng.chance(0.2);
-      const second = rng.chance(0.22) ? approach() : nearest(third ? tones[1] : tones[2], first, BASS_LO, BASS_HI, centre);
+      // (no chance is drawn on a chord's first bar, so a mood whose chords last a bar plays as it always did)
+      const away = held && rng.chance(0.5);
+      if (away) first = nearest(tones[2], this.bassLast, BASS_LO + 3, BASS_HI, centre);
+      const second = rng.chance(r.feel.approach) ? approach() : nearest(away ? chord.root : third ? tones[1] : tones[2], first, BASS_LO, BASS_HI, centre);
       push(0, 1.9, first, 0.8);
       const at3 = 3 + r.swing;
       push(2, pickup ? at3 - 2 - 0.08 : 1.9, second, 0.72);
@@ -548,7 +562,7 @@ export class Composer {
     const four = [first, line.a, line.b, last];
     for (let k = 0; k < 4; k++) {
       // now and then a skip: a ghosted triplet note raked into the next beat
-      const skip = k < 3 && rng.chance(0.09);
+      const skip = k < 3 && rng.chance(r.feel.skip);
       // four notes a bar where there were two, each a little lighter: the level holds as the bass starts to walk
       push(k, skip ? 0.55 : 0.92, four[k], k === 0 ? 0.7 : 0.6);
       if (skip) notes.push({ inst: 'bass', at: k + 2 / 3, dur: 0.28, midi: four[k + 1] + (rng.chance(0.5) ? 0 : 1), vel: 0.36 * lv('bass', k) });
@@ -568,19 +582,20 @@ export class Composer {
       const l = lv(part, at);
       if (l > 0) notes.push({ inst, at: at + lean, dur, midi: 60, vel: v * l });
     };
-    const fill = lastOfCycle && rng.chance(0.35);
+    const f = r.feel;
+    const fill = lastOfCycle && rng.chance(f.fill);
     hit('sweep', 0, 2.1, 0.6, 'brushes');
     hit('sweep', 2, 2.1, 0.55, 'brushes');
     hit('tap', 1, 0.5, 0.8, 'brushes');
-    if (rng.chance(0.5)) hit('tap', 1 + sw, 0.3, 0.32, 'brushes');
-    if (rng.chance(0.25)) hit('tap', 0, 0.3, 0.22, 'brushes');
+    if (rng.chance(f.ghost)) hit('tap', 1 + sw, 0.3, 0.32, 'brushes');
+    if (rng.chance(f.ghostOne)) hit('tap', 0, 0.3, 0.22, 'brushes');
     if (fill) {
       hit('tap', 3, 0.3, 0.5, 'brushes');
       hit('tap', 3 + 1 / 3, 0.3, 0.58, 'brushes');
       hit('tap', 3 + 2 / 3, 0.3, 0.7, 'brushes');
     } else {
       hit('tap', 3, 0.5, 0.8, 'brushes');
-      if (rng.chance(0.5)) hit('tap', 3 + sw, 0.3, 0.32, 'brushes');
+      if (rng.chance(f.ghost)) hit('tap', 3 + sw, 0.3, 0.32, 'brushes');
     }
     hit('kick', 0, 1, 0.62, 'kit');
     hit('kick', 2, 1, 0.5, 'kit');
@@ -625,7 +640,7 @@ export class Composer {
   private figure(chord: Chord, records: boolean): Note[] {
     const r = this.row;
     const rng = this.rngVibes;
-    const scale = chordScale(chord, this.tonicPc);
+    const scale = chordScale(chord, this.tonicPc, this.row.scale);
     const tones = chordPcs(chord);
     const notesIn: number[] = [];
     for (let m = VIBES_LO - 4; m <= VIBES_HI + 4; m++) if (scale.includes(mod12(m))) notesIn.push(m);
@@ -634,7 +649,8 @@ export class Composer {
       // the last figure again, as a sequence on this chord
       fig = this.lastFigure;
     } else {
-      const cell = CELLS[Math.floor(rng.next() * CELLS.length)];
+      const v = r.vibes;
+      const cell = rng.pick(CELLS, (c) => (c.trip ? v.triplets : 1) * c.hits.length ** v.busy);
       const n = cell.hits.length;
       const shape = rng.pick(['up', 'down', 'arch', 'turn'] as const, () => 1);
       const steps: number[] = [];

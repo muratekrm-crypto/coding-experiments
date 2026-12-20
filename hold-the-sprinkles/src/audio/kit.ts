@@ -366,8 +366,9 @@ function ride(noise: Noise): Float32Array {
 
 /**
  * The kit, built one sample at a time: `step()` builds the next and says whether more are left. The
- * browser takes a step at a time between frames from the moment the page loads (src/audio/jukebox.ts), so
- * no frame waits for it; `buildKit` takes them all at once (the tests).
+ * browser takes them all in a worker once a mood is first chosen (src/audio/kitWorker.ts), or, with no
+ * worker, a few at a time between frames (src/audio/jukebox.ts), so no frame waits for it; `buildKit` takes
+ * them all at once (the tests).
  */
 export class KitBuilder {
   private readonly noise = new Noise(9119);

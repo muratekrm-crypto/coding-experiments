@@ -5023,3 +5023,64 @@ Numbered, newest last. One or two sentences of reasoning each.
     are the spotlight's own moments.
   - *Rejected:* marking the stagings slow (the limit tripled, the runs as long); drawing nothing until the
     picture (what is eased by drawn time would not have settled).
+- **D293. The other two moods: Lunch Rush and Closing Time, told apart by ear (M6, job M6-11; AUD-012).**
+  - *Lunch Rush* ("the room is full"): D major, 82 beats a minute, swing 0.64; the brushes from zone 1, the
+    walk at 2, the vibraphone at 4, kick and ride at 6. Chains of dominants (III7 VI7 II7 V, and I7 to IV)
+    with a backdoor bVII7; busier comping (Charleston, Bounce, Skip) with the piano higher (its top voice
+    drawn toward D5); more bass pickups, approach notes and brush ghost taps; the vibraphone in 40% of its
+    slots, leaning to triplet and busier cells; a quicker, shallower tremolo (5.4 Hz, depth 0.15); the
+    records' bridge a minor third up. Its level stays with the others (RMS -23.5 to -24.3 dBFS): livelier,
+    still out of the way.
+  - *Closing Time* ("the chairs are on the tables"): C natural minor, 71 beats a minute, swing 0.58; each
+    chord held two bars in a 16-bar cycle (i, i6, iv, iv6, bVI, bVI7, bIII, iiø, V7 voiced b9 b13 by the
+    minor scale, the backdoor bVII7 and the tritone bII7). The piano lower (top toward Ab4) and sparer
+    (whole notes, Drift, Push, bars left out); the bass mostly in two, walking only from zone 5; the
+    vibraphone early (zone 3) but in 25% of its slots, with long sparse cells; a slow, deep tremolo (3.3 Hz,
+    depth 0.32); the bridge up a fourth to the iv.
+  - The keys sit apart on the circle of fifths (F one flat, D two sharps, C minor three flats), so the notes
+    in play differ as well as the tempo (71, 76, 82) and the register. The jukebox, the settings and
+    `musicChoices()` took the rows up by themselves (D289): Interact goes round Off and the three moods; the
+    settings show the four on one line.
+  - *Rejected:* neighbouring keys such as Bb for Lunch Rush (6 of 7 notes shared with F); D minor for
+    Closing Time (Morning Shift's notes); two chords a bar for Lunch Rush (the bass and comping are planned
+    a bar at a time: risk for little gain); 8-bar cycles of 2-bar chords for Closing Time (too few different
+    cycles an hour); a second kit per mood (the rows already separate them).
+- **D294. What a mood's row says and the composer reads (M6, job M6-11).**
+  - The row now says its `scale` (major or natural minor), its `feel` (the piano's register `keysTop`; the
+    chances of a bass pickup, an approach note and a raked skip; of brush ghost taps, a tap on one and a
+    fill) and how its vibraphone picks rhythm cells (`vibes.triplets`, `vibes.busy`). Before, the major
+    scale, the piano's centre (B4) and those chances were fixed in `src/audio/band.ts`. Morning Shift's row
+    carries the old constants, and its render is bit-identical (the same sha256 at zones 1, 3 and 10 with
+    the records).
+  - Fixed: a bridge's turnaround home is its last two chords, however many bars each is held (it was `ceil(2
+    / barsPerChord)` chords, one for Closing Time); nothing changes where chords last a bar.
+  - New: on a held chord's later bars the bass in two may start on the fifth and come back to the root. No
+    chance is drawn on a chord's first bar, so moods with one-bar chords play as before; Closing Time's
+    repeated two-bar stretches at zone 1 fell from 14 to 30 an hour to 8 to 18.
+  - *Rejected:* a low-pass on each piano note for a darker Closing Time (the register and the minor key
+    already show in the spectrum, and it would add work to the mixing loop).
+- **D295. The band's kit is built in a worker; on the page only where there is none (M6, job M6-11; the open
+  problem after D287).**
+  - The kit's 29 steps run in a module worker (`src/audio/kitWorker.ts`, a 5.4 kB chunk) from the moment a
+    mood is first chosen, and come back as transferred buffers, not copies; the worker is then ended. Where
+    `Worker` is missing, will not start or fails, the page builds the kit itself, each idle or timed-out
+    task taking steps until about 8 ms have passed (the longest measured 9.7 and 12.3 ms, far under a long
+    task's 50).
+  - Demo build at 1280 x 800, drawn in software: from the click to the first bar 40.6 to 119 s before (52 to
+    61 frames), 4.2 to 7.7 s with the worker (6 to 10 frames), 8.7 to 15.3 s on the page without one. What
+    remains is the pump mixing the first two bars, at most 320 k frames a pump, about one a frame there;
+    faster would need the mixing off the page (M6-10 or M7-10).
+  - *Rejected:* batching the page's steps alone (still tied to frames, 11 to 19 of them); building the kit
+    at load whatever the setting (with the music Off nothing is made, D289).
+- **D296. The three moods are tested as told apart in two bars (M6, job M6-11; VER-046).**
+  - Each two-bar stretch is measured three ways: the tempo heard in its onsets (66 to 88 beats a minute),
+    its power spectral centroid, and the share of its notes in each mood's key. Stretches from one seed set
+    each mood's centre; at zone 1 and at zone 7, every stretch from other seeds must lie nearest its own
+    mood's centre at least 90% of the time (measured: 38 to 40 of 40).
+  - Over ten minutes: Lunch Rush has at least 10% more notes a second than Morning Shift and is at least 10%
+    brighter; Closing Time at least 10% fewer and darker. Closing Time's home note takes the minor third
+    (over 90% of the time), the others the major third (under 25%; Lunch Rush's IV7 carries the minor third
+    as a blue note). Each mood's notes lie in its own key at least 10 points more than in either other
+    mood's.
+  - *Rejected:* a key finder over all 24 keys (it names the major moods' relative minors); the share of bars
+    on minor chords (55% for Closing Time, whose bVI, bIII, V7 and bII7 are major in quality).

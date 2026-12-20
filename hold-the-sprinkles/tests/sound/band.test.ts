@@ -281,3 +281,217 @@ for (const row of MOODS) {
     }
   });
 }
+
+// The three moods told apart (docs/SPEC.md: "Three moods chosen at the jukebox"). A player should know which mood
+// is on within a bar or two, so each two-bar stretch is measured as a listener would place it: the tempo heard
+// in its onsets, how bright it is (the spectral centroid), and which mood's key its notes sit in. Each mood's
+// stretches from one performance give it a centre; every stretch of another performance (another seed) must lie
+// nearest its own mood's centre. Over ten minutes the moods differ the way their rows say: Lunch Rush the busiest
+// and brightest, Closing Time the sparest, darkest and the only one in a minor key.
+
+/** In-place radix-2 FFT. */
+function fft(re: Float64Array, im: Float64Array): void {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) {
+      [re[i], re[j]] = [re[j], re[i]];
+      [im[i], im[j]] = [im[j], im[i]];
+    }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const half = len / 2;
+    const a = (-2 * Math.PI) / len;
+    const wr = Math.cos(a);
+    const wi = Math.sin(a);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1;
+      let ci = 0;
+      for (let k = 0; k < half; k++) {
+        const p = i + k;
+        const q = p + half;
+        const vr = re[q] * cr - im[q] * ci;
+        const vi = re[q] * ci + im[q] * cr;
+        re[q] = re[p] - vr;
+        im[q] = im[p] - vi;
+        re[p] += vr;
+        im[p] += vi;
+        const t = cr * wr - ci * wi;
+        ci = cr * wi + ci * wr;
+        cr = t;
+      }
+    }
+  }
+}
+
+const FFT_N = 4096;
+const HANN = Float64Array.from({ length: FFT_N }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / FFT_N));
+
+/** The spectral centroid of samples a to b (power-weighted, Hann windows of 85 ms): where the sound's weight sits. */
+function centroidOf(x: Float32Array, a: number, b: number): number {
+  const re = new Float64Array(FFT_N);
+  const im = new Float64Array(FFT_N);
+  let num = 0;
+  let den = 0;
+  for (let s = a; s + FFT_N <= b; s += FFT_N) {
+    for (let i = 0; i < FFT_N; i++) {
+      re[i] = x[s + i] * HANN[i];
+      im[i] = 0;
+    }
+    fft(re, im);
+    for (let k = 1; k < FFT_N / 2; k++) {
+      const p = re[k] * re[k] + im[k] * im[k];
+      num += (p * k * SR) / FFT_N;
+      den += p;
+    }
+  }
+  return num / den;
+}
+
+/** The tempo heard in a short stretch: the beat (66 to 88 a minute) whose echoes at one, two and four beats best line up with the onsets. */
+function tempoIn(x: Float32Array, a: number, b: number): number {
+  const hop = 256;
+  const n = Math.floor((b - a) / hop);
+  const e = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    let s = 0;
+    for (let j = 0; j < hop; j++) s += x[a + i * hop + j] ** 2;
+    e[i] = Math.sqrt(s / hop);
+  }
+  const o = new Float32Array(n);
+  for (let i = 1; i < n; i++) o[i] = Math.max(0, e[i] - e[i - 1]);
+  const R = (lag: number): number => {
+    const l0 = Math.floor(lag);
+    const f = lag - l0;
+    let s = 0;
+    for (let i = 0; i + l0 + 1 < n; i++) s += o[i] * (o[i + l0] * (1 - f) + o[i + l0 + 1] * f);
+    return s / (n - lag);
+  };
+  const fps = SR / hop;
+  let best = 0;
+  let bestR = -1;
+  for (let bpm = 66; bpm <= 88; bpm += 0.25) {
+    const lag = (60 / bpm) * fps;
+    const r = R(lag) + R(2 * lag) + R(4 * lag);
+    if (r > bestR) {
+      bestR = r;
+      best = bpm;
+    }
+  }
+  return best;
+}
+
+const PITCHED: ReadonlySet<Inst> = new Set(['keys', 'bass', 'vibes']);
+/** Each mood's key: the pitch classes of its scale on its tonic. */
+const KEYS = MOODS.map((m) => new Set(m.scale.map((d) => (m.tonic + d) % 12)));
+/** Of a set of bars' pitched notes (weighted by length and strength), the share in each mood's key. */
+function keyFits(scores: readonly BarScore[]): number[] {
+  const pc = new Array<number>(12).fill(0);
+  let all = 0;
+  for (const s of scores) {
+    for (const n of s.notes) {
+      if (!PITCHED.has(n.inst)) continue;
+      pc[n.midi % 12] += n.dur * n.vel;
+      all += n.dur * n.vel;
+    }
+  }
+  return KEYS.map((k) => pc.reduce((a, w, i) => a + (k.has(i) ? w : 0), 0) / all);
+}
+
+/** The measures of every two-bar stretch: tempo heard, log of the centroid, share of notes in each mood's key. */
+function stretches(row: MoodRow, zones: number, seed: number, bars: number): number[][] {
+  const { samples, scores, tape } = renderBand(row, kit, seed, SR, bars, () => ({ zones, records: false }));
+  const L = tape.barFrames;
+  const out: number[][] = [];
+  for (let b = 0; b + 2 <= bars; b += 2) out.push([tempoIn(samples, b * L, (b + 2) * L), Math.log(centroidOf(samples, b * L, (b + 2) * L)), ...keyFits(scores.slice(b, b + 2))]);
+  return out;
+}
+
+describe('the three moods, told apart', () => {
+  it('are the three the brief names, at tempos at least 4 beats a minute apart', () => {
+    expect(MOODS.map((m) => m.id)).toEqual(['morning', 'lunch', 'closing']);
+    const bpm = MOODS.map((m) => m.bpm).sort((a, b) => a - b);
+    for (let i = 1; i < bpm.length; i++) expect(bpm[i] - bpm[i - 1]).toBeGreaterThanOrEqual(4);
+  });
+
+  for (const zones of [1, 7]) {
+    it(`within two bars, early in a shift and with the whole band (zones ${zones}): each stretch lies nearest its own mood`, () => {
+      const bars = 80;
+      const centres = MOODS.map((m) => {
+        const w = stretches(m, zones, 5, bars);
+        return w[0].map((_, d) => mean(w.map((f) => f[d])));
+      });
+      const tests = MOODS.map((m) => stretches(m, zones, 99, bars));
+      // each measure scaled by its spread over every stretch, so that none counts for more by its units
+      const pooled = tests.flat();
+      const sd = pooled[0].map((_, d) => {
+        const m = mean(pooled.map((f) => f[d]));
+        return Math.sqrt(mean(pooled.map((f) => (f[d] - m) ** 2)));
+      });
+      const nearest = (f: number[]): number => {
+        let best = -1;
+        let bestD = Infinity;
+        centres.forEach((c, j) => {
+          const d = c.reduce((a, v, k) => a + ((f[k] - v) / sd[k]) ** 2, 0);
+          if (d < bestD) {
+            bestD = d;
+            best = j;
+          }
+        });
+        return best;
+      };
+      const lines: string[] = [];
+      MOODS.forEach((m, i) => {
+        const right = tests[i].filter((f) => nearest(f) === i).length;
+        const c = centres[i];
+        lines.push(`${m.id}: ${right}/${tests[i].length} (tempo heard ${c[0].toFixed(1)}, centroid ${Math.exp(c[1]).toFixed(0)} Hz, notes in its key ${(c[2 + i] * 100).toFixed(0)}%)`);
+        expect(right / tests[i].length, m.id).toBeGreaterThanOrEqual(0.9);
+      });
+      console.log(`two-bar stretches nearest their own mood, zones ${zones}: ${lines.join('; ')}`);
+    });
+  }
+
+  it('over ten minutes: Lunch Rush the busiest and brightest, Closing Time the sparest and darkest, in a minor key; each in its own key', () => {
+    const lines: string[] = [];
+    for (const zones of [1, 7]) {
+      const m = MOODS.map((row, i) => {
+        const bars = Math.ceil(600 / barSecs(row));
+        const { samples, scores } = renderBand(row, kit, 31, SR, bars, () => ({ zones, records: false }));
+        const notes = scores.reduce((a, s) => a + s.notes.filter((n) => PITCHED.has(n.inst)).length, 0) / (bars * barSecs(row));
+        // the mode: of the notes a minor or a major third above the home note, the share on the minor one
+        let m3 = 0;
+        let M3 = 0;
+        for (const s of scores) {
+          for (const n of s.notes) {
+            if (!PITCHED.has(n.inst)) continue;
+            const iv = (((n.midi - row.tonic) % 12) + 12) % 12;
+            if (iv === 3) m3 += n.dur * n.vel;
+            if (iv === 4) M3 += n.dur * n.vel;
+          }
+        }
+        const minor = m3 / (m3 + M3);
+        const fits = keyFits(scores);
+        // its notes sit in its own key more than in either other mood's
+        for (let j = 0; j < fits.length; j++) if (j !== i) expect(fits[i], `${row.id} in its own key`).toBeGreaterThan(fits[j] + 0.1);
+        return { id: row.id, notes, centroid: centroidOf(samples, 0, samples.length), minor, fit: fits[i] };
+      });
+      const [morning, lunch, closing] = m;
+      expect(lunch.notes).toBeGreaterThan(morning.notes * 1.1);
+      expect(closing.notes).toBeLessThan(morning.notes * 0.9);
+      expect(lunch.centroid).toBeGreaterThan(morning.centroid * 1.1);
+      expect(closing.centroid).toBeLessThan(morning.centroid * 0.9);
+      // the minor key: Closing Time's home note takes a minor third, the others' a major third (Lunch Rush's IV7
+      // carries the minor third as its seventh, a blue note, so a little of it is heard there too)
+      expect(closing.minor).toBeGreaterThan(0.9);
+      expect(morning.minor).toBeLessThan(0.25);
+      expect(lunch.minor).toBeLessThan(0.25);
+      lines.push(
+        `zones ${zones}: ` +
+          m.map((x) => `${x.id} ${x.notes.toFixed(2)} notes/s, centroid ${x.centroid.toFixed(0)} Hz, minor third over the home note ${(x.minor * 100).toFixed(0)}%, ${(x.fit * 100).toFixed(0)}% of notes in its key`).join('; '),
+      );
+    }
+    console.log(`the moods over ten minutes:\n  ${lines.join('\n  ')}`);
+  });
+});

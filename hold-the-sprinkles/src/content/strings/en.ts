@@ -1338,6 +1338,8 @@ export const EN = {
   // the jukebox's music (content/music.ts): Off, and each mood by name
   'music.off': 'Off',
   'music.morning': 'Morning Shift',
+  'music.lunch': 'Lunch Rush',
+  'music.closing': 'Closing Time',
 
   // plaques at the Pass and Second Helping badges (content/achievements.ts): name, line, how
   'ach.firstPluck.name': 'One Down',

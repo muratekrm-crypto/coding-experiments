@@ -423,6 +423,20 @@ and at each milestone exit.
   `ending-receipt-tr` and `staff-ending` on the merged tree, one worker: 3 of 3 in 4.0 minutes (50 s, 1.4
   and 1.8 minutes; 3.8 and 3.6 minutes before for the last two), the pictures looked at next to the
   full-draw ones (within 2.4% of their pixels; only the confetti and the fund's rate differ).
+- Merged 2026-12-20 at about 15:45 UTC: M6-11 (tier 3, the other two moods and the kit built off the page,
+  D293 to D296), back after 53 minutes. The jukebox now offers three moods besides Off, the brief's three:
+  Morning Shift (F major, 76 beats a minute), Lunch Rush (D major, 82: the brushes from the first bar,
+  chains of dominants, the piano higher and busier, a quicker tremolo) and Closing Time (C minor, 71: chords
+  held two bars, the piano lower and sparer, a slow deep tremolo, the bass walking only from zone 5).
+  Interact goes round all four and the settings show them on one line in both languages. Measured apart:
+  within two bars each stretch lies nearest its own mood 38 to 40 times in 40; each at about the same level
+  (RMS -23.5 to -25.3 dBFS). The band's kit is built in a worker: in the demo build, drawn in software, the
+  first bar came 4 to 8 s after the click (40 to 119 s before), which closes the open problem from the wave
+  3 demo. AUD-012 and VER-046 done; AUD-010, AUD-011, AUD-013 and CTX-029 have the new evidence. `npm run
+  check` on the merge: PASS (11/11 steps, 364 s; the sound step 77 s with the three moods);
+  `tests/e2e/jukebox.spec.ts` on the merged tree: 6 of 6 in 5.4 minutes (the kit made in a worker in 71 ms;
+  without workers on the page in 9.1 s, its longest task 12.3 ms). Nobody has listened yet: the demo asks
+  the user's ear.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
@@ -1185,8 +1199,3 @@ and at each milestone exit.
 - With the post pass on, the canvas allocates its own default MSAA buffer, which since D280 serves only the
   tool in the hand; an R11G11B10 target would also halve the targets' memory. Weigh both with the memory
   budget in M7.
-- The band's kit is built in 29 steps, one per idle callback, each waiting up to 500 ms (D287). Where frames
-  are slow the steps wait for frames: in this container's software-drawn browser at 1280 x 800 the demo
-  build's first bar came 77 s after the click (about 0.6 s a frame); in the test build it was built in about
-  half a second, and on a machine with a GPU it should take a second or two. If a slow machine shows it, run
-  several steps per timed-out callback or build the kit in a worker (M6-10 or M7-10).

@@ -156,13 +156,15 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   filtered as a seamless loop: mix them as they are now. Since M6-22 (D287 to D291): `volMusic` (60) drives
   the music bus but has no slider yet; the podcast preset sets `music` to Off (the kit is then never built);
   the band waits while the audio context is not running and picks up after; it holds one voice under the
-  cap.
+  cap. Since M6-11 (D295) the kit is built in a worker; the 4 to 8 s from the click to the first bar where
+  frames are slow (software drawing) are the pump mixing the first two bars on the page, at most 320 k
+  frames a pump: mixing off the page (a worker or worklet) would remove them.
 - **M6-11** The other two jukebox moods. Since M6-22 (D287 to D291): add the rows `lunch` and `closing` to
   `MOODS` in `src/content/music.ts`, with `music.lunch` and `music.closing` in both languages; the jukebox,
   the settings and `tests/sound/band.test.ts` take them up by themselves. The kit is shared: give each row
   its own key, tempo, moves and colour, and let the user hear them at a demo. It also takes the band's kit
-  being slow to build where frames are slow (an open problem from the wave 3 demo). *Running from
-  2026-12-20* (job M6-11).
+  being slow to build where frames are slow (an open problem from the wave 3 demo). *Ran 2026-12-20, merged*
+  (job M6-11; D293 to D296).
 - **M6-12** Turkish complete and natural: the "Sade Olsun" joke pair, the mouse key names, text length
   limits.
 - **M6-13** Colour-blind mode: a safe palette and a pattern per variant; colour orders and the reticle name

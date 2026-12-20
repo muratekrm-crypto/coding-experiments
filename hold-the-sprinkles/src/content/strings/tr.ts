@@ -1333,6 +1333,8 @@ export const TR: Record<StrKey, string> = {
   // müzik kutusunun müziği (content/music.ts): Kapalı ve her havanın adı
   'music.off': 'Kapalı',
   'music.morning': 'Sabah Vardiyası',
+  'music.lunch': 'Öğle Telaşı',
+  'music.closing': 'Kapanış Saati',
 
   // tezgâhtaki plaketler ve Bir Tabak Daha rozetleri (content/achievements.ts): ad, satır, nasıl
   'ach.firstPluck.name': 'Bir Tane Gitti',
