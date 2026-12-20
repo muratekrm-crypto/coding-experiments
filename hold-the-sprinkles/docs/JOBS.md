@@ -160,7 +160,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M6-11** The other two jukebox moods. Since M6-22 (D287 to D291): add the rows `lunch` and `closing` to
   `MOODS` in `src/content/music.ts`, with `music.lunch` and `music.closing` in both languages; the jukebox,
   the settings and `tests/sound/band.test.ts` take them up by themselves. The kit is shared: give each row
-  its own key, tempo, moves and colour, and let the user hear them at a demo.
+  its own key, tempo, moves and colour, and let the user hear them at a demo. It also takes the band's kit
+  being slow to build where frames are slow (an open problem from the wave 3 demo). *Running from
+  2026-12-20* (job M6-11).
 - **M6-12** Turkish complete and natural: the "Sade Olsun" joke pair, the mouse key names, text length
   limits.
 - **M6-13** Colour-blind mode: a safe palette and a pattern per variant; colour orders and the reticle name

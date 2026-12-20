@@ -408,6 +408,11 @@ and at each milestone exit.
   staff figure, whether a gust from the Glazier's seat now feels easy (TOOL-016), and the weekly usage
   figure. Usage by the session's own count about 44.5% ($860 at 13:51 UTC). M6-33 (tier 1, test stagings
   only) is still running and is merged when it reports; nothing new starts until the user answers.
+- The user's answer to the wave 3 demo, 2026-12-20 at about 14:35 UTC: "Looks good continue". No change was
+  asked for; no usage figure and no word on TOOL-016, asked again at the next demo. M6-11 (tier 3, the other
+  two moods, Lunch Rush and Closing Time, and the kit's slow build) started at about 14:40 UTC from
+  323c2c82; M6-33 still runs. Usage by the session's own count about 44.6% ($863 at 14:36 UTC); this is the
+  last job started before about 46%, and the work stops to ask before 48%.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
