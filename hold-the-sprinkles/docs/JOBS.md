@@ -172,7 +172,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   being slow to build where frames are slow (an open problem from the wave 3 demo). *Ran 2026-12-20, merged*
   (job M6-11; D293 to D296).
 - **M6-12** Turkish complete and natural: the "Sade Olsun" joke pair, the mouse key names, text length
-  limits.
+  limits. Runs after M6-23, so that its read-through covers the comfort set's new settings text.
 - **M6-13** Colour-blind mode: a safe palette and a pattern per variant; colour orders and the reticle name
   the colour; nothing carried by colour or sound alone. Found by M6-32 (D282): zone 1's purple in the safe
   palette (`#CC79A7`) is 10.9 to 15.4 ΔE from the pink frosting as lit, under the 20 the other pieces keep;
@@ -223,9 +223,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   tiers, no full-screen flashes.
 - **M6-22** Music: the generative late-night diner band (70 to 84 beats a minute) at the jukebox, with Off.
   *Ran 2026-12-20, merged* (job M6-22; D287 to D291).
-- **M6-23** The comfort controls: hold or toggle, auto-walk, the look settings, full rebinding with
-  physical keys, Steady Hands, field of view, centre dot, speed limiter, shake and brightness,
-  fullscreen, the pointer-lock fallback, the shift clock switch.
+- **M6-23** The comfort controls: hold or toggle, auto-walk, the look settings, full rebinding with physical
+  keys, Steady Hands, field of view, centre dot, speed limiter, shake and brightness, fullscreen, the
+  pointer-lock fallback, the shift clock switch. *Running from 2026-12-20* (job M6-23).
 - **M6-24** Complete gamepad play (every menu, the catalog, the map, placement), glyphs that follow the
   last device, and the stub-pad test.
 - **M7-12** Every budget measured: the tick with the fan and flies, a run's time, the matrix's time,

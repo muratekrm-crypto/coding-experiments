@@ -520,6 +520,17 @@ and at each milestone exit.
   Glazier's seat feels easy (TOOL-016, still open), whether the cold open's high view should be clearer, and
   whether the reticle's name tag should show only in colour-blind mode (D299). Usage by the estimate
   anchored on the user's 38%: about 42.6%. No job runs while the answer is awaited.
+- The user's answer to the wave 4 demo (2026-12-20, about 18:40 UTC): "Looks good continue". Taken as
+  approval of the update as it is: the cold open's hazy high view and the reticle's name tag in every mode
+  (D299) stay; TOOL-016 (a gust from the Glazier's seat) stays open until a person has tried it. The smaller
+  questions and the usage figure were not answered.
+- Started 2026-12-20 at about 18:50 UTC: M6-23 (tier 4, the comfort controls: every option on the settings
+  screen from the first minute, full rebinding with conflict warnings and reset, Steady Hands' slow pan at
+  the edge, aim smoothing only when asked, screen shake, fullscreen, the on-screen shift clock, and a test
+  for each option it touches), from 51891f3f, alone: M6-12 (Turkish) waits for it so that its read-through
+  covers the new settings text. Usage at the start, by the estimate anchored on the user's 38%: about 42.8%.
+  New jobs stop at about 46%; at about 48% the work stops and the user is asked. The demo follows M6-23's
+  merge.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
