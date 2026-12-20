@@ -445,6 +445,13 @@ and at each milestone exit.
   two new moods sound beside Morning Shift, the weekly usage figure, and whether a gust from the Glazier's
   seat feels easy (TOOL-016). Usage by the session's own count about 45.6% ($881 at 15:45 UTC): no new job
   starts, and the work waits for the user's answer.
+- The user's answer to the M6-11 demo, 2026-12-20 at about 16:00 UTC: "Moods sound good" and "usage 38". The
+  three moods stay as they are. The weekly usage, 38%, is below the session's own count (45.6%): the count
+  is re-anchored to it (38% at $881, about $18 a point), so no new job starts past about 46% (about $1,026)
+  and the work stops to ask before 48% (about $1,062). No word on TOOL-016 yet; asked again at the next
+  demo. Wave 4 started at about 16:10 UTC from the commit that records this: M6-18 (tier 4, the diner around
+  the donut and the customer at Table 7; a demo follows it), M6-8 (tier 3, the cold open and control at the
+  Pass) and M6-13 (tier 3, colour-blind mode, the reticle naming the variant, a high-contrast reticle).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

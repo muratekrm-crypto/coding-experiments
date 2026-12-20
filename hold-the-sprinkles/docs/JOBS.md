@@ -147,7 +147,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   2026-12-20, merged* (job M6-6; D284 to D286).
 - **M6-7** Zone outlines warped with noise and the colour boundary softened (a world-generation change:
   balance checked again).
-- **M6-8** The cold open (at most 20 s, skippable), with control starting at the Pass.
+- **M6-8** The cold open (at most 20 s, skippable), with control starting at the Pass. *Running from
+  2026-12-20* (job M6-8).
 - **M6-9** Heads-up layout at 1280 x 800, scaling, small and ultrawide windows, text scale 80 to 150%,
   minimum text sizes.
 - **M6-10** The audio mix: five volume controls, the limiter, the voice cap, resuming the audio, variation
@@ -171,6 +172,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   the colour; nothing carried by colour or sound alone. Found by M6-32 (D282): zone 1's purple in the safe
   palette (`#CC79A7`) is 10.9 to 15.4 ΔE from the pink frosting as lit, under the 20 the other pieces keep;
   judge the safe palette as lit too (`litLab` in `tests/rules/look.test.ts`), with the pattern counted.
+  *Running from 2026-12-20* (job M6-13).
 - **M6-14** A settings test for every comfort option.
 - **M6-15** The screenshot matrix (six window sizes; English, Turkish and a pseudo-locale) with the
   overflow, overlap, off-screen and text-size checks, and the images looked at.
@@ -204,7 +206,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M6-18** The diner around the donut (counter, mug, napkin dispenser, neon window, lamps) and the customer
   at Table 7. Found by M6-17: the diner must agree with the light rig and the room the glaze reflects
   (`src/render/rig.ts`, the room functions in `src/render/glsl.ts`, D273); the giant hand at the ending
-  looks mauve under the closing light and fog (`docs/screenshots/m6/art/ending-reach`).
+  looks mauve under the closing light and fog (`docs/screenshots/m6/art/ending-reach`). *Running from
+  2026-12-20* (job M6-18).
 - **M6-19** The near and far field agree: no ring at the field radius, true far colours, no ground that
   looks clean from afar.
 - **M6-20** The interface made of diner things: the rolling counter, enamel key-tag buttons, thermal
