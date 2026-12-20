@@ -207,8 +207,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M6-18** The diner around the donut (counter, mug, napkin dispenser, neon window, lamps) and the customer
   at Table 7. Found by M6-17: the diner must agree with the light rig and the room the glaze reflects
   (`src/render/rig.ts`, the room functions in `src/render/glsl.ts`, D273); the giant hand at the ending
-  looks mauve under the closing light and fog (`docs/screenshots/m6/art/ending-reach`). *Running from
-  2026-12-20* (job M6-18).
+  looks mauve under the closing light and fog (`docs/screenshots/m6/art/ending-reach`). *Ran 2026-12-20,
+  merged* (job M6-18; D308 to D312).
 - **M6-19** The near and far field agree: no ring at the field radius, true far colours, no ground that
   looks clean from afar.
 - **M6-20** The interface made of diner things: the rolling counter, enamel key-tag buttons, thermal

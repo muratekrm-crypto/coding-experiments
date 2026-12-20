@@ -6,9 +6,13 @@
 // above the plate: it turns lazily, and a gust called with the Fan Remote spins
 // it up. Its blades blur into a faint disc as it speeds up, so it never
 // flickers (the brief's flash threshold), and with reduced flashing they blur
-// sooner and fainter. At the ending, while the giant hand has the plate up
-// (render/ending.ts), the room and the counter are seen turned and dropped
-// away around the plate; the plate itself does not move.
+// sooner and fainter. Across the room, beyond the plate, the customer at
+// Table 7 sits at the counter with the coffee mug and the napkin dispenser
+// (render/customer.ts; glsl.ts tableSeven, which the glaze's reflection of the
+// room draws too): soft shapes over the room, under the plate. At the ending,
+// while the giant hand has the plate up (render/ending.ts), the room, the
+// counter and Table 7 are seen turned and dropped away around the plate; the
+// plate itself does not move.
 
 import { BufferAttribute, BufferGeometry, GLSL3, Matrix3, Mesh, RawShaderMaterial, Vector2, Vector3, type IUniform } from 'three';
 import { R_MAJOR, R_TUBE } from '../sim/geom.ts';
@@ -177,33 +181,38 @@ void main() {
     counter += uKeyCol * 0.05 * pow(max(dot(reflect(dr, vec3(0.0, 1.0, 0.0)), uKeyDir), 0.0), 24.0);
     float keep = exp(-tc * 0.00035);
     col = mix(mix(C_BOOTH_FAR * 0.8, C_WALL, 0.35) * uRoomTint, counter, keep);
+    col = applyFog(col, tc * 0.5);
   }
-  bool onPlate = false;
+  // the plate, where the ray meets it
+  float tp = -1.0;
+  vec3 pp = vec3(0.0);
+  float r = 1e9;
   if (d.y < -1e-4) {
-    // the plate
-    float tp = (PLATE_Y - o.y) / d.y;
-    vec3 pp = o + d * tp;
-    float r = length(pp.xz);
-    if (r < PLATE_R) {
-      vec2 rd = pp.xz / max(r, 1e-3);
-      // the rim rises from the flat part; tilt the normal there
-      float rim = smoothstep(PLATE_FLAT, PLATE_R - 14.0, r) * (1.0 - smoothstep(PLATE_R - 10.0, PLATE_R, r));
-      vec3 n = normalize(vec3(-rd.x * rim * 0.55, 1.0, -rd.y * rim * 0.55));
-      vec3 plate = C_PLATE * diffuseLight(n) * 0.64;
-      // the donut's own soft shadow, a ring under the tube
-      float under = abs(r - R_MAJOR);
-      plate *= 1.0 - 0.42 * (1.0 - smoothstep(R_TUBE - 30.0, R_TUBE + 34.0, under));
-      // a glaze of light across the ceramic
-      vec3 refl = reflect(d, n);
-      float fres = 0.04 + 0.96 * pow(1.0 - max(dot(-d, n), 0.0), 5.0);
-      plate += envColor(refl) * fres * 0.35;
-      plate *= 1.0 - 0.1 * (1.0 - smoothstep(0.0, 3.0, abs(r - PLATE_FLAT)));
-      float edge = 1.0 - smoothstep(PLATE_R - 1.5, PLATE_R, r);
-      col = mix(tc > 0.0 ? col : applyFog(col, tp), applyFog(plate, tp), edge);
-      onPlate = true;
-    }
+    tp = (PLATE_Y - o.y) / d.y;
+    pp = o + d * tp;
+    r = length(pp.xz);
   }
-  if (!onPlate && tc > 0.0) col = applyFog(col, tc * 0.5);
+  bool onPlate = tp > 0.0 && r < PLATE_R;
+  // the customer at Table 7, the mug and the napkin dispenser, on the counter beyond the plate (glsl.ts); they
+  // turn and drop away with the room while the plate is up
+  col = tableSeven(col, orr, dr, onPlate ? tp : (tc > 0.0 ? tc : 1e9), 0.0);
+  if (onPlate) {
+    vec2 rd = pp.xz / max(r, 1e-3);
+    // the rim rises from the flat part; tilt the normal there
+    float rim = smoothstep(PLATE_FLAT, PLATE_R - 14.0, r) * (1.0 - smoothstep(PLATE_R - 10.0, PLATE_R, r));
+    vec3 n = normalize(vec3(-rd.x * rim * 0.55, 1.0, -rd.y * rim * 0.55));
+    vec3 plate = C_PLATE * diffuseLight(n) * 0.64;
+    // the donut's own soft shadow, a ring under the tube
+    float under = abs(r - R_MAJOR);
+    plate *= 1.0 - 0.42 * (1.0 - smoothstep(R_TUBE - 30.0, R_TUBE + 34.0, under));
+    // a glaze of light across the ceramic
+    vec3 refl = reflect(d, n);
+    float fres = 0.04 + 0.96 * pow(1.0 - max(dot(-d, n), 0.0), 5.0);
+    plate += envColorFrom(pp, refl, 0.0) * fres * 0.35;
+    plate *= 1.0 - 0.1 * (1.0 - smoothstep(0.0, 3.0, abs(r - PLATE_FLAT)));
+    float edge = 1.0 - smoothstep(PLATE_R - 1.5, PLATE_R, r);
+    col = mix(tc > 0.0 ? col : applyFog(col, tp), applyFog(plate, tp), edge);
+  }
   // under the spotlight on the last sprinkle the room goes down (render/spotlight.ts)
   col *= spotRoom();
   fragColor = finalize(col);

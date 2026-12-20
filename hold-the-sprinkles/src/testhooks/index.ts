@@ -186,6 +186,15 @@ export interface TestHooks {
     counts: { in: number; follow: number; out: number; hops: number; turns: number; rubs: number };
     buzz: number;
   };
+  /**
+   * The customer at Table 7 as drawn (render/customer.ts): how far the mug is on its way to the mouth (0 on the
+   * table, 1 at the mouth), the mug on the table (1) or away for the drip (0), the right arm out over the counter
+   * with it (1) or not (0), the customer at the table (1) or leaning in for the plate (0), and the lifts begun
+   * this shift.
+   */
+  dinerView(): { lift: number; mug: number; out: number; figure: number; sips: number };
+  /** Staging only: the customer at Table 7 begins to lift the mug now (unless a lift is under way). */
+  sip(): void;
   /** Staging only: put a debt (mc) on the shift, as if a certificate had been issued on credit. */
   owe(mc: number): void;
   /** Open a screen the way the game does, or close the open one (null). */
@@ -893,6 +902,13 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         counts: { ...game.fly.counts },
         buzz: game.parts.sfx.buzzLevel,
       };
+    },
+    dinerView() {
+      const c = need().parts.renderer.customer;
+      return { lift: c.lift, mug: c.mug, out: c.out, figure: c.figure, sips: c.sips };
+    },
+    sip() {
+      need().parts.renderer.customer.sipNow();
     },
     owe(mc) {
       need().sim.s.debt += Math.max(0, Math.floor(mc));

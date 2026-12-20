@@ -4,6 +4,8 @@
 //
 //   gloss 0..1     matte to shiny; above 0.8 the surface reads as metal (chrome)
 //   gloss 2..3     unlit and glowing (neon, lamps): brightness is gloss - 1
+//   gloss -1..0    skin (the giant's hands), with a gloss of -gloss: lit as skin (glsl.ts skinLight) and
+//                  hazed at most rig.ts SKIN.fog of the glaze's haze, so it reads as skin across the room
 //
 // With `brushed` (the tools in the hand), metal is brushed steel: it shows the
 // room only blurred to its outline, its highlights roll off before a facet can
@@ -96,6 +98,8 @@ void main() {
   vec3 V = normalize(uCamPos - vWorld);
   vec3 albedo = vColor.rgb;
   float gloss = vColor.a;
+  bool skin = gloss < 0.0;
+  if (skin) gloss = -gloss;
 #ifdef USE_MAP
   vec4 tx = texture(uMap, vUv);
   // Paper cut out of the atlas (the torn teeth, an empty place on the rail)
@@ -121,7 +125,7 @@ void main() {
     // brightest light rolled off, a broad sheen for the glint, and the grain: a faint stripe of lighter and
     // darker lines across the metal, faded out where they get finer than a pixel so it never shimmers.
     // Whatever is not metal (wood, bristles, plastic) is lit as it is everywhere else.
-    vec3 env = metal >= 1.0 ? vec3(0.0) : gloss > 0.7 ? envColor(rd, 1.0 - min(gloss, 1.0)) : envLite(rd, 1.0 - gloss);
+    vec3 env = metal >= 1.0 ? vec3(0.0) : gloss > 0.7 ? envColorFrom(vWorld, rd, 1.0 - min(gloss, 1.0)) : envLite(rd, 1.0 - gloss);
     vec3 satin = envLite(rd, mix(0.62, 0.3, smoothstep(0.85, 1.0, gloss)));
     satin /= 1.0 + 0.5 * max(satin.r, max(satin.g, satin.b));
     float gc = dot(vLocal, uGrainA) + 0.61 * dot(vLocal, uGrainB);
@@ -129,9 +133,9 @@ void main() {
     env = mix(env, satin, metal);
     spec = mix(spec, uKeyCol * specTerm(n, V, uKeyDir, 40.0) * gloss * 0.3 + uFillCol * specTerm(n, V, uFillDir, 24.0) * gloss * 0.1, metal);
 #else
-    vec3 env = gloss > 0.7 ? envColor(rd, 1.0 - min(gloss, 1.0)) : envLite(rd, 1.0 - gloss);
+    vec3 env = gloss > 0.7 ? envColorFrom(vWorld, rd, 1.0 - min(gloss, 1.0)) : envLite(rd, 1.0 - gloss);
 #endif
-    vec3 diff = albedo * diffuseLight(n);
+    vec3 diff = skin ? skinLight(albedo, n) : albedo * diffuseLight(n);
 #ifdef USE_BOUNCE
     float bw = max(dot(n, uBounceDir) * 0.7 + 0.3, 0.0);
     diff += albedo * uBounceCol * bw * bw;
@@ -140,7 +144,7 @@ void main() {
     vec3 metallic = albedo * (env * 1.15 + diff * 0.25) + spec * albedo;
     col = mix(dielectric, metallic, metal) * shadeAt(vWorld);
   }
-  col = applyFog(col, length(uCamPos - vWorld) * uFogScale);
+  col = applyFog(col, length(uCamPos - vWorld) * (skin ? min(uFogScale, SKIN_FOG) : uFogScale));
   fragColor = finalize(col);
 #ifdef SEE_THROUGH
   if (uSee.w > 0.5) {

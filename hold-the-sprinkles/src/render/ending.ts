@@ -4,7 +4,9 @@
 // rang the bell, takes hold of it, and the plate goes up, is turned a little
 // for the customer to look it over, and comes back down; the hand lets go and
 // goes back up. It is the hand that lifts the mug (render/moments.ts), as big
-// again as the plate is to the mug.
+// again as the plate is to the mug: the customer's at Table 7, who leans in for
+// the plate meanwhile (render/customer.ts). Its skin is lit as skin and hazed
+// less than the glaze (rig.ts SKIN), so it reads as a hand in every light.
 //
 // While the plate is up it is the room that moves, not the plate: the backdrop
 // turns the room and lets it drop away around the plate (render/backdrop.ts),
@@ -17,15 +19,15 @@ import { ENDING_SHOW, PLATE_HAND, PLATE_LIFT } from '../content/ending.ts';
 import { R_MAJOR } from '../sim/geom.ts';
 import { PLATE_R, PLATE_Y } from './backdrop.ts';
 import { MeshBuilder, ellipsoid, wire } from './build.ts';
+import { SKIN } from './rig.ts';
 import { makeSolidMaterial } from './solid.ts';
 
-const SKIN = '#C99B7E';
 const SLEEVE = '#5A6A7E';
 const CUFF = '#E9E4DA';
 
 /** How far the plate goes up at the top of the lift, metres (the room's horizon drops PLATE_LIFT.drop with it). */
 export const LIFT_METRES = 170;
-/** The hand is far off and drawn this much less fogged than the glaze, so that it reads against the room. */
+/** The hand is far off and drawn this much less fogged than the glaze, so that it reads against the room (its skin less again: rig.ts SKIN.fog). */
 const HAND_FOG = 0.45;
 
 const clamp01 = (x: number): number => (x < 0 ? 0 : x > 1 ? 1 : x);
@@ -73,7 +75,8 @@ export function handAway(t: number): number {
 export function buildPlateHand(k = PLATE_HAND.scale): MeshBuilder {
   const b = new MeshBuilder();
   const at = (pts: number[][]): number[][] => pts.map((q) => q.map((c) => c * k));
-  b.color(SKIN, 0.25);
+  // skin (a gloss below 0: solid.ts lights it as skin, rig.ts SKIN)
+  b.color(SKIN.albedo, -0.25);
   // the thumb, along the plate's face
   const thumb = at([
     [30, 40, -50],

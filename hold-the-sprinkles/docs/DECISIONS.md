@@ -5208,3 +5208,51 @@ Numbered, newest last. One or two sentences of reasoning each.
     into the rail's uprights, which hid "1 " and "HO" on the order ticket in normal play too. Every picture
     of the rail shifts slightly.
   - *Rejected:* moving the uprights (a change to the Pass's footprint).
+- **D308. Table 7 stands left of the window, on the counter, 1.2 km out, and its mug is the drip moment's
+  mug (M6, job M6-18; WLD-039, WLD-040).**
+  - The customer sits at an azimuth of 160 degrees, 1,180 m out, at a table on the counter's plane: from the
+    Pass that is left of the window, head and shoulders over the counter (the top of the head 19.6 degrees
+    up). The coffee mug on the table is the one the small moment brings in for its drip (D134, D142), 40 m
+    in radius and 92 m tall, not a second mug. A chrome napkin dispenser (`#C9CED6`, napkins `#FAFAF7`, 100
+    by 152 by 172 m) stands to the giant's right.
+  - *Rejected:* a lower table of its own (the counter is the diner's one surface); the table in front of the
+    window (the window is the room's brightest feature and stays clear, which a test holds); nearer (it
+    pulled the eye).
+- **D309. The customer is a soft shape who rarely and slowly lifts the mug (M6, job M6-18; WLD-040).**
+  - Soft analytic shapes drawn in the backdrop's one pass: edges blurred by 0.007 rad plus the pixel's
+    footprint, lit by the shared rig with the skin greyed by half, and hazed with distance toward 35% fog
+    and 65% of whatever lies behind. The lift comes first 40 s into a shift, then every 80 to 130 s on a
+    fixed hash (the same in every shift): 3.0 s up, 2.4 s at the mouth, 3.4 s down, the mug held by its
+    handle on a two-bone arm. With reduced motion there is no lift, and one under way stops at once.
+  - While the drip moment has the mug, it leaves the table in 0.5 s and the right arm reaches out in 1.2 s;
+    both come back after. At the ending the hand over the donut is the customer's, so the figure fades from
+    its seat in 1.5 s while the hand is out. It all runs on a clock in the renderer; nothing is saved.
+  - *Rejected:* a mesh figure (its edges stay sharp); a flat card (it breaks with parallax and in the
+    reflections); random lift times (not reproducible); the figure staying in its seat while its hand is
+    over the donut.
+- **D310. One room in the reflections, the customer included (M6, job M6-18; ART-002, D273).**
+  - The glaze, the plate and the coffee reflect through `envColorFrom`, from the reflecting point instead of
+    from infinity, so the counter hides what lies behind it and Table 7 shows where it stands; reflections
+    blur by the pixel's footprint, so the horizon gives no crisp streaks. Left out: Table 7 in the Low
+    preset's reflections (`envLite`); the sprinkles and the covered glaze (as before); turning the
+    reflections with the room during the ending's lift (as before).
+  - *Rejected:* Table 7 left out of the reflections (it would break D273's one room); reflections taken from
+    infinity (they put the table in the wrong place).
+- **D311. The giant's hands are lit as skin under every light (M6, job M6-18; WLD-041).**
+  - Why the hand at the ending was mauve: it was `#C99B7E` hazed like everything else (0.45), so it read
+    mauve at closing and grey in the morning (152 and 208 of 310 views fail the new test). Skin now has a
+    shading of its own, marked by a negative gloss: albedo `#CB9478`, a scatter of 0.6 that follows only the
+    light's brightness, a key share of 0.6, and haze capped at 0.1 (`SKIN` in `src/render/rig.ts`,
+    `skinLight` in `src/render/glsl.ts`). The test holds the hue between 0 and 70 degrees and the chroma
+    over 12 on the lit side (over 7 in shade), from 20 to 700 m, at every time of day, for the drip moment's
+    hand and the ending's.
+  - *Rejected:* a warmer albedo with coloured scatter (it looked like orange paint); no haze at all; a tint
+    for each time of day (it would break the one set of functions).
+- **D312. What Table 7 costs (M6, job M6-18).**
+  - Measured on High at 1280 x 800 with software drawing, the builds before and after alternating in fresh
+    pages of the same browser (4 warm-up frames, then the draw and a one-pixel read-back, median of 30): the
+    diner view +4.2%, the day view +1.4%, the glaze reflecting the table +7.8%, close to the table +18.4%,
+    looking away +0.9% (noise). To keep it there, a layer is shaded only where a ray meets it, rays skip the
+    table outside its bounding sphere, and the handle is tested as a group. The Low preset still draws Table
+    7 in the backdrop.
+  - *Rejected:* shading every layer for every pixel (+63% close to the table).

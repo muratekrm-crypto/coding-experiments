@@ -24,6 +24,7 @@ import { TICK_HZ } from '../sim/state.ts';
 import { MeshBuilder, ellipsoid, wire } from './build.ts';
 import { HEADER, LIGHTING } from './glsl.ts';
 import { standAt } from './placed.ts';
+import { SKIN } from './rig.ts';
 import { makeSolidMaterial } from './solid.ts';
 
 /** Where the housefly is and what it does this frame (from the fly clock). */
@@ -65,7 +66,7 @@ export interface MomentsFrame {
 const LAND = DRIP_FALL_TICKS / TICK_HZ;
 /** The mug: radius and height, metres; the rim's lowest point hangs this high over the spot, the mug tilted this much toward the player. */
 export const MUG_R = 40;
-const MUG_H = 92;
+export const MUG_H = 92;
 export const DROP_FROM = 36;
 const MUG_TILT = 0.14;
 /** Where the mug comes in from and is taken off to: metres farther from the player, and up. */
@@ -96,7 +97,6 @@ const MUG_WHITE = '#EFE6D6';
 const MUG_FOOT = '#C9B496';
 const MUG_STRIPE = '#B8463A';
 const COFFEE = '#3A2213';
-const SKIN = '#C99B7E';
 const SLEEVE = '#5A6A7E';
 const CUFF = '#E9E4DA';
 const FLY_DARK = '#3D3C40';
@@ -189,7 +189,8 @@ function buildMug(): MeshBuilder {
   wire(b, handle, 4.6, 12);
   // the hand: fingers through the loop, wrapped round its outer bar; the thumb on top; the palm outside
   const barY = hy(20.5);
-  b.color(SKIN, 0.25);
+  // skin (a gloss below 0: solid.ts lights it as skin, rig.ts SKIN)
+  b.color(SKIN.albedo, -0.25);
   for (let i = 0; i < 4; i++) {
     const z = 62 - i * 8.5;
     const rf = 8.6 - i * 0.5;

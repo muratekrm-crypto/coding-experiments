@@ -483,6 +483,21 @@ and at each milestone exit.
   the audio, one-shots only for hand plucks, small variations, and the podcast preset), from efe5c19b. Usage
   at the start, by the estimate anchored on the user's 38%: about 41%. New jobs stop at about 46%; at about
   48% the work stops and the user is asked.
+- Merged 2026-12-20 at about 18:05 UTC: M6-18 (tier 4, the diner and the customer at Table 7, D308 to D312),
+  back after 109 minutes. The giant customer sits at Table 7, left of the window from the Pass and 1.2 km
+  out, as a soft, blurred shape hazed toward the room, with the drip moment's own silo-sized mug and a
+  chrome napkin dispenser on the table; first 40 s into a shift and then every 80 to 130 s the customer
+  slowly lifts the mug for a sip (never with reduced motion); the mug leaves the table for the drip, and the
+  figure fades while its hand takes the plate at the ending. The glaze, the plate and the coffee reflect the
+  same room from where they are. The giant's hands are lit as skin under every light (the mauve hand at the
+  ending is gone). Contrast where the room meets the glaze is 1 to 7% lower in every view measured; the
+  frame costs 1 to 8% more in most views and 18% close to the table. WLD-039, WLD-040 and FIC-001 done. `npm
+  run check` on the merge: PASS (11/11 steps, 357 s); on the merged tree look.spec 3/3, moments.spec 3/3,
+  the cold open's main test, the colour-blind VER-055 test and the 12 diner screens all pass (the merged
+  diner-table and diner-morning are identical to the job's pictures). Pictures in
+  `docs/screenshots/m6/diner/` (looked at: morning, closing, the table, the hand before and after). Open:
+  the drip's mug still flies in from beyond the drip spot, not from Table 7's side; the Low preset's
+  reflections leave the table out; the figure stands out most at lunch.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

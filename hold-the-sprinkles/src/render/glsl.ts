@@ -4,7 +4,8 @@
 
 import { DU, DV, GU, GV, R_MAJOR, R_TUBE, SLOT_JITTER, SLOT_SALT, V_MAX } from '../sim/geom.ts';
 import { linearRgb } from './build.ts';
-import { AMBIENT_W, COVE, FILL_BASE, FILL_W, KEY_WRAP, LAMP_GAIN, LAMP_ROWS, NEON_W, STRIPS, WASH, WINDOW_GAIN } from './rig.ts';
+import { BLUR, DISPENSER, FIGURE, MUG, leftArm, rightShoulder, worldDir, worldOf } from './customer.ts';
+import { AMBIENT_W, COVE, FILL_BASE, FILL_W, KEY_WRAP, LAMP_GAIN, LAMP_ROWS, NEON_W, SKIN, STRIPS, WASH, WINDOW_GAIN } from './rig.ts';
 import { TONE_GLSL } from './tone.ts';
 
 const f = (x: number): string => {
@@ -143,6 +144,266 @@ vec3 displayColour(vec3 hdr, float exposure, float brightness) {
 
 const v3 = (a: readonly number[]): string => `vec3(${f(a[0])}, ${f(a[1])}, ${f(a[2])})`;
 
+/** Numbers for the shader, rounded to a centimetre (or 1e-5 for directions). */
+const v3m = (a: readonly number[]): string => v3(a.map((x) => Math.round(x * 100) / 100));
+const v3d = (a: readonly number[]): string => v3(a.map((x) => Math.round(x * 1e5) / 1e5));
+
+/**
+ * The customer at Table 7, the mug and the napkin dispenser (customer.ts): soft shapes found along a ray, each
+ * with its edge blurred over a fixed angle, so that it stays out of focus however near it is; lit by the rig,
+ * hazed with distance, and drawn over whatever lies behind. The backdrop draws it (backdrop.ts) and the whole
+ * room's reflection shows it (envColorFrom). Needs LIGHTING's lights and fog.
+ */
+const LEFT = leftArm();
+const SEVEN_FRAME = { f: worldDir([1, 0, 0]), r: worldDir([0, 1, 0]) };
+/** The group's bounding sphere: round the chest, wide enough for the elbows, the mug at the mouth and the dispenser. */
+const SEVEN_C = worldOf([180, 60, 230]);
+const SEVEN_R = 640;
+const TABLE_SEVEN = /* glsl */ `
+const vec3 SEVEN_C = ${v3m(SEVEN_C)};
+const float SEVEN_R2 = ${f(SEVEN_R * SEVEN_R)};
+const vec3 SEVEN_F = ${v3d(SEVEN_FRAME.f)};
+const vec3 SEVEN_RT = ${v3d(SEVEN_FRAME.r)};
+const vec3 SEVEN_TORSO = ${v3m(worldOf(FIGURE.torso.c))};
+const vec3 SEVEN_TORSO_R = ${v3m(FIGURE.torso.r)};
+const vec3 SEVEN_NECK_A = ${v3m(worldOf(FIGURE.neck.a))};
+const vec3 SEVEN_NECK_B = ${v3m(worldOf(FIGURE.neck.b))};
+const float SEVEN_NECK_R = ${f(FIGURE.neck.r)};
+const vec3 SEVEN_HEAD = ${v3m(worldOf(FIGURE.head.c))};
+const vec3 SEVEN_HEAD_R = ${v3m(FIGURE.head.r)};
+const vec3 SEVEN_SH_R = ${v3m(rightShoulder())};
+const vec3 SEVEN_SH_L = ${v3m(LEFT.shoulder)};
+const vec3 SEVEN_EL_L = ${v3m(LEFT.elbow)};
+const vec3 SEVEN_WR_L = ${v3m(LEFT.wrist)};
+const vec3 SEVEN_TIP_L = ${v3m(LEFT.tip)};
+const float SEVEN_UPPER_R = ${f(FIGURE.upperR)};
+const float SEVEN_FORE_R = ${f(FIGURE.foreR)};
+const float SEVEN_HAND_R = ${f(FIGURE.handR)};
+const float MUG7_R = ${f(MUG.radius)};
+const float MUG7_H = ${f(MUG.height)};
+const float MUG7_HANDLE = ${f(MUG.handleR)};
+const vec3 DISP_C = ${v3m(worldOf([DISPENSER.at[0], DISPENSER.at[1], DISPENSER.height / 2]))};
+const vec3 DISP_HALF = ${v3m([DISPENSER.half[0], DISPENSER.half[1], DISPENSER.height / 2])};
+const float DISP_ROUND = ${f(DISPENSER.round)};
+const float BLUR_FIGURE = ${f(BLUR.figure)};
+const float BLUR_THINGS = ${f(BLUR.things)};
+// The haze over Table 7: the room's own air across a kilometre and more, whatever the time of day (per metre),
+// and the time of day's fog, this share of the glaze's; and how much of that haze takes the colour of what is
+// behind it rather than the fog's (the far wall is not hazed: a shape hazed to the fog alone stood out against
+// it, darker at closing time). A soft shape across the room in every light: at lunch, the clearest air, it
+// stood out most.
+const float SEVEN_AIR = 0.0003;
+const float SEVEN_FOG = 0.3;
+const float SEVEN_ROOM = 0.65;
+const vec3 C_SHIRT = ${v3(linearRgb('#5A6A7E'))};
+const vec3 C_HAIR = ${v3(linearRgb('#4A3A30'))};
+const vec3 C_MUG7 = ${v3(linearRgb('#EFE6D6'))};
+const vec3 C_STRIPE7 = ${v3(linearRgb('#B8463A'))};
+const vec3 C_COFFEE7 = ${v3(linearRgb('#3A2213'))};
+const vec3 C_CHROME7 = ${v3(linearRgb('#C9CED6'))};
+const vec3 C_NAPKIN = ${v3(linearRgb('#FAFAF7'))};
+
+// A capsule (a..b, radius r) along the ray o + t d (d of unit length): x how much of the ray it covers (its
+// edge blurred over blur * t), y where its front is along the ray, n its normal there.
+vec2 sevenCapsule(vec3 o, vec3 d, vec3 a, vec3 b, float r, float blur, out vec3 n) {
+  vec3 ba = b - a;
+  vec3 w = o - a;
+  float bb = dot(ba, ba);
+  float bd = dot(ba, d);
+  float dw = dot(d, w);
+  float den = bb - bd * bd;
+  float s = clamp(den > 1e-6 ? (dot(ba, w) - dw * bd) / den : 0.0, 0.0, 1.0);
+  float t = s * bd - dw;
+  vec3 q = a + ba * s;
+  float dist = length(o + d * t - q);
+  float wd = blur * max(t, 0.0);
+  float cov = t > 0.0 ? 1.0 - smoothstep(r - wd, r + wd, dist) : 0.0;
+  float tf = t - sqrt(max(r * r - dist * dist, 0.0));
+  n = normalize(o + d * tf - q);
+  return vec2(cov, tf);
+}
+
+// An ellipsoid (centre c, radii along the giant's forward, right and up), as for a capsule.
+vec2 sevenEllipsoid(vec3 o, vec3 d, vec3 c, vec3 rad, float blur, out vec3 n) {
+  vec3 oc = o - c;
+  vec3 ol = vec3(dot(oc, SEVEN_F), dot(oc, SEVEN_RT), oc.y) / rad;
+  vec3 dl = vec3(dot(d, SEVEN_F), dot(d, SEVEN_RT), d.y) / rad;
+  float dd = dot(dl, dl);
+  float t = -dot(ol, dl) / dd;
+  float dist = length(ol + dl * t);
+  float wd = blur * max(t, 0.0) * 3.0 / (rad.x + rad.y + rad.z);
+  float cov = t > 0.0 ? 1.0 - smoothstep(1.0 - wd, 1.0 + wd, dist) : 0.0;
+  float tf = t - sqrt(max(1.0 - dist * dist, 0.0) / dd);
+  vec3 g = (ol + dl * tf) / rad;
+  n = normalize(SEVEN_F * g.x + SEVEN_RT * g.y + vec3(0.0, g.z, 0.0));
+  return vec2(cov, tf);
+}
+
+// Whether a shape found along the ray shows at all: some cover, nearer than what hides it (tMax). Only then is
+// it lit (most of the rays round Table 7 miss most of its shapes).
+bool sevenShows(vec2 h, float tMax) { return h.x > 0.0 && h.y < tMax; }
+
+// c (lit, not yet hazed) over col by cover h.x times k, hazed from h.y toward the fog and what is behind it.
+vec3 sevenOver(vec3 col, vec3 c, vec2 h, float k) {
+  float fog = 1.0 - exp(-h.y * (SEVEN_AIR + SEVEN_FOG * uFogDensity));
+  return mix(col, mix(c, mix(uFogCol, col, SEVEN_ROOM), fog), h.x * k);
+}
+
+// The figure's cloth and skin, lit softly: the normal leans up, so the shape reads with little shading. The
+// face and hands are skin (skinLight), greyed by half: a shape across the room, not a portrait.
+vec3 sevenShirt(vec3 n) { return C_SHIRT * diffuseLight(normalize(n + vec3(0.0, 0.5, 0.0))); }
+vec3 sevenSkin(vec3 n) {
+  vec3 s = skinLight(C_SKIN, normalize(n + vec3(0.0, 0.3, 0.0)));
+  return mix(vec3(dot(s, vec3(0.2126, 0.7152, 0.0722))), s, 0.5);
+}
+
+// The mug: a cylinder from its foot along its axis, two stripes under the rim, coffee in it. x, y as for a
+// capsule; c its lit colour.
+vec2 sevenMug(vec3 o, vec3 d, float blur, out vec3 c) {
+  vec3 S = uSevenMugSide;
+  vec3 A = uSevenMugAxis;
+  vec3 T = cross(A, S);
+  vec3 ol = o - uSevenMug;
+  vec3 lo = vec3(dot(ol, S), dot(ol, A), dot(ol, T));
+  vec3 ld = vec3(dot(d, S), dot(d, A), dot(d, T));
+  vec2 o2 = lo.xz;
+  vec2 d2 = ld.xz;
+  float dd = max(dot(d2, d2), 1e-6);
+  float tc = -dot(o2, d2) / dd;
+  float dist = length(o2 + d2 * tc);
+  float hc = sqrt(max(MUG7_R * MUG7_R - dist * dist, 0.0) / dd);
+  float ya = lo.y + ld.y * (tc - hc);
+  float yb = lo.y + ld.y * (tc + hc);
+  float e = min(MUG7_R - dist, min(max(ya, yb), MUG7_H - min(ya, yb)));
+  float wd = blur * max(tc, 0.0);
+  float cov = tc > 0.0 ? smoothstep(-wd, wd, e) : 0.0;
+  c = vec3(0.0);
+  if (cov <= 0.0) return vec2(0.0, 1e9);
+  // the front: the top if the ray comes down through it, else the side
+  float tTop = abs(ld.y) > 1e-5 ? (MUG7_H - lo.y) / ld.y : -1.0;
+  vec3 pt = lo + ld * tTop;
+  bool top = tTop > 0.0 && dot(pt.xz, pt.xz) < MUG7_R * MUG7_R && ld.y < 0.0 && ya > MUG7_H;
+  float tf = top ? tTop : tc - hc;
+  vec3 pl = lo + ld * tf;
+  if (top) {
+    float inside = 1.0 - smoothstep(MUG7_R - 5.0, MUG7_R - 3.0, length(pl.xz));
+    c = mix(C_MUG7 * diffuseLight(A), C_COFFEE7 * diffuseLight(A) * 0.8, inside);
+  } else {
+    vec2 rd = normalize(pl.xz + vec2(1e-4, 0.0));
+    vec3 n = S * rd.x + T * rd.y;
+    float y = pl.y;
+    float stripe = (step(MUG7_H - 22.0, y) - step(MUG7_H - 17.0, y)) + (step(MUG7_H - 27.0, y) - step(MUG7_H - 25.5, y));
+    vec3 alb = mix(C_MUG7, C_STRIPE7, stripe);
+    // glazed white: lit as if a little more toward the lamps, with a soft sheen of the room
+    c = alb * diffuseLight(normalize(n + A * 0.4)) + envLite(reflect(d, n), 0.5) * 0.08;
+  }
+  return vec2(cov, tf);
+}
+
+// The napkin dispenser: a chrome box with rounded edges, a white napkin in its face toward the donut. x, y as
+// for a capsule; c its lit colour.
+vec2 sevenDispenser(vec3 o, vec3 d, float blur, out vec3 c) {
+  vec3 oc = o - DISP_C;
+  vec3 lo = vec3(dot(oc, SEVEN_F), dot(oc, SEVEN_RT), oc.y);
+  vec3 ld = vec3(dot(d, SEVEN_F), dot(d, SEVEN_RT), d.y);
+  // its edge from the rounded box's distance where the ray passes nearest its middle
+  float tm = max(-dot(lo, ld), 0.0);
+  vec3 q = abs(lo + ld * tm) - DISP_HALF + DISP_ROUND;
+  float sd = length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0) - DISP_ROUND;
+  float wd = blur * tm;
+  float cov = tm > 0.0 ? 1.0 - smoothstep(-wd, wd, sd) : 0.0;
+  c = vec3(0.0);
+  if (cov <= 0.0) return vec2(0.0, 1e9);
+  // its front: where the ray enters the box
+  vec3 sl = vec3(ld.x < 0.0 ? -1.0 : 1.0, ld.y < 0.0 ? -1.0 : 1.0, ld.z < 0.0 ? -1.0 : 1.0);
+  vec3 inv = sl / max(abs(ld), vec3(1e-6));
+  vec3 t1 = (-DISP_HALF - lo) * inv;
+  vec3 t2 = (DISP_HALF - lo) * inv;
+  vec3 tn = min(t1, t2);
+  float tf = max(tn.x, max(tn.y, tn.z));
+  vec3 nl = tf == tn.x ? vec3(-sl.x, 0.0, 0.0) : tf == tn.y ? vec3(0.0, -sl.y, 0.0) : vec3(0.0, 0.0, -sl.z);
+  if (tf <= 0.0) tf = tm;
+  vec3 n = SEVEN_F * nl.x + SEVEN_RT * nl.y + vec3(0.0, nl.z, 0.0);
+  vec3 p = lo + ld * tf;
+  float napkin = nl.x > 0.5 ? (1.0 - step(DISP_HALF.y - 14.0, abs(p.y))) * step(-DISP_HALF.z + 34.0, p.z) * (1.0 - step(DISP_HALF.z - 16.0, p.z)) : 0.0;
+  vec3 chrome = C_CHROME7 * (diffuseLight(n) * 0.35 + envLite(reflect(d, n), 0.4) * 0.6);
+  // the napkin: paper, lit softly (as the figure's cloth), so it reads white in the chrome
+  c = mix(chrome, C_NAPKIN * diffuseLight(normalize(n + vec3(0.0, 0.6, 0.0))), napkin);
+  return vec2(cov, tf);
+}
+
+vec3 tableSeven(vec3 col, vec3 o, vec3 d, float tMax, float soft) {
+  vec3 oc = SEVEN_C - o;
+  float tb = dot(oc, d);
+  if (tb < -${f(SEVEN_R)} || dot(oc, oc) - tb * tb > SEVEN_R2) return col;
+  float bf = BLUR_FIGURE + soft + sevenPx;
+  float bt = BLUR_THINGS + soft + sevenPx;
+  float on = uSevenOn.x;
+  vec3 n;
+  vec3 c;
+  vec2 h;
+  if (on > 0.0) {
+    // back to front as the donut sees it: the body, the upper arms, the neck and head
+    h = sevenEllipsoid(o, d, SEVEN_TORSO, SEVEN_TORSO_R, bf, n);
+    if (sevenShows(h, tMax)) col = sevenOver(col, sevenShirt(n), h, on);
+    h = sevenCapsule(o, d, SEVEN_SH_L, SEVEN_EL_L, SEVEN_UPPER_R, bf, n);
+    if (sevenShows(h, tMax)) col = sevenOver(col, sevenShirt(n), h, on);
+    h = sevenCapsule(o, d, SEVEN_SH_R, uSevenElbow, SEVEN_UPPER_R, bf, n);
+    if (sevenShows(h, tMax)) col = sevenOver(col, sevenShirt(n), h, on);
+    h = sevenCapsule(o, d, SEVEN_NECK_A, SEVEN_NECK_B, SEVEN_NECK_R, bf, n);
+    if (sevenShows(h, tMax)) col = sevenOver(col, sevenSkin(n), h, on);
+    h = sevenEllipsoid(o, d, SEVEN_HEAD, SEVEN_HEAD_R, bf, n);
+    if (sevenShows(h, tMax)) {
+      // hair over the top and the back of the head
+      vec3 hp = o + d * h.y - SEVEN_HEAD;
+      float hair = smoothstep(0.1, 0.3, hp.y / SEVEN_HEAD_R.z - 0.6 * dot(hp, SEVEN_F) / SEVEN_HEAD_R.x);
+      col = sevenOver(col, mix(sevenSkin(n), C_HAIR * diffuseLight(n), hair), h, on);
+    }
+    // the forearms and hands, in front of the body
+    h = sevenCapsule(o, d, SEVEN_EL_L, SEVEN_WR_L, SEVEN_FORE_R, bf, n);
+    if (sevenShows(h, tMax)) col = sevenOver(col, sevenShirt(n), h, on);
+    h = sevenCapsule(o, d, SEVEN_WR_L, SEVEN_TIP_L, SEVEN_HAND_R, bf, n);
+    if (sevenShows(h, tMax)) col = sevenOver(col, sevenSkin(n), h, on);
+    h = sevenCapsule(o, d, uSevenElbow, uSevenWrist, SEVEN_FORE_R, bf, n);
+    if (sevenShows(h, tMax)) col = sevenOver(col, sevenShirt(n), h, on);
+  }
+  // the napkin dispenser, and the mug (when it is on the table) with its handle
+  h = sevenDispenser(o, d, bt, c);
+  if (sevenShows(h, tMax)) col = sevenOver(col, c, h, 1.0);
+  float mug = uSevenOn.y;
+  if (mug > 0.0) {
+    h = sevenMug(o, d, bt, c);
+    if (sevenShows(h, tMax)) col = sevenOver(col, c, h, mug);
+    vec3 S = uSevenMugSide;
+    vec3 A = uSevenMugAxis;
+    // the handle, only for rays that pass near it
+    vec3 hc = uSevenMug + S * (MUG7_R + 10.0) + A * 50.0 - o;
+    float hb = dot(hc, d);
+    if (dot(hc, hc) - hb * hb < 40.0 * 40.0) {
+      vec3 p0 = uSevenMug + S * (MUG7_R - 2.0) + A * 71.0;
+      vec3 p1 = uSevenMug + S * (MUG7_R + 15.0) + A * 67.0;
+      vec3 p2 = uSevenMug + S * (MUG7_R + 20.0) + A * 50.0;
+      vec3 p3 = uSevenMug + S * (MUG7_R + 15.0) + A * 33.0;
+      vec3 p4 = uSevenMug + S * (MUG7_R - 2.0) + A * 30.0;
+      h = sevenCapsule(o, d, p0, p1, MUG7_HANDLE, bt, n);
+      if (sevenShows(h, tMax)) col = sevenOver(col, C_MUG7 * diffuseLight(n), h, mug);
+      h = sevenCapsule(o, d, p1, p2, MUG7_HANDLE, bt, n);
+      if (sevenShows(h, tMax)) col = sevenOver(col, C_MUG7 * diffuseLight(n), h, mug);
+      h = sevenCapsule(o, d, p2, p3, MUG7_HANDLE, bt, n);
+      if (sevenShows(h, tMax)) col = sevenOver(col, C_MUG7 * diffuseLight(n), h, mug);
+      h = sevenCapsule(o, d, p3, p4, MUG7_HANDLE, bt, n);
+      if (sevenShows(h, tMax)) col = sevenOver(col, C_MUG7 * diffuseLight(n), h, mug);
+    }
+  }
+  if (on > 0.0) {
+    // the right hand last: it holds the handle
+    h = sevenCapsule(o, d, uSevenWrist, uSevenTip, SEVEN_HAND_R, bf, n);
+    if (sevenShows(h, tMax)) col = sevenOver(col, sevenSkin(n), h, on);
+  }
+  return col;
+}
+`;
+
 /**
  * Lighting, environment, fog and the output transform. The light rig is the
  * diner (rig.ts): a warm key from the pendant lamps, a cool fill from the
@@ -178,6 +439,16 @@ uniform float uShadeK;  // how dark at its middle (0: none)
 uniform vec4 uSpot;     // the light narrowed to a spotlight on the last sprinkle: world centre, radius in metres
 uniform float uSpotK;   // how far it has narrowed (0: not at all)
 uniform vec3 uSpotLevels; // at full narrowing: light outside the circle, on the room beyond the donut, inside the circle
+// The customer at Table 7 (customer.ts): x the figure at the table (0: leaning in for the plate), y the mug on it
+// (0: away for the drip); the right arm (elbow, wrist, the hand's end) and the mug (its foot, its axis, the way
+// its handle points), world space.
+uniform vec2 uSevenOn;
+uniform vec3 uSevenElbow;
+uniform vec3 uSevenWrist;
+uniform vec3 uSevenTip;
+uniform vec3 uSevenMug;
+uniform vec3 uSevenMugAxis;
+uniform vec3 uSevenMugSide;
 
 const float KEY_WRAP = ${f(KEY_WRAP)};
 const float FILL_BASE = ${f(FILL_BASE)};
@@ -210,6 +481,18 @@ const vec3 C_LAMP = ${v3(linearRgb('#FFE3AE'))};
 const vec3 C_NEON_AQUA = ${v3(linearRgb('#3FE0D0'))};
 const vec3 C_NEON_PINK = ${v3(linearRgb('#FF4FA3'))};
 const vec3 C_BOOTH = ${v3(linearRgb('#1F7A78'))};
+const vec3 C_SKIN = ${v3(linearRgb(SKIN.albedo))};
+const float SKIN_SCATTER = ${f(SKIN.scatter)};
+const float SKIN_KEY = ${f(SKIN.keyShare)};
+const float SKIN_FOG = ${f(SKIN.fog)};
+// the counter's top, where Table 7 stands (customer.ts)
+const float COUNTER_TOP = ${f(worldOf([0, 0, 0])[1])};
+
+vec3 tableSeven(vec3 col, vec3 o, vec3 d, float tMax, float soft);
+// How far the reflected ray turns from one pixel to the next (radians), where a shader knows it (the glaze,
+// donut.ts): Table 7 is blurred at least that much in reflections, so the glaze's swell never breaks its edges
+// into streaks that shimmer near the horizon.
+float sevenPx = 0.0;
 
 // The spotlight on the last sprinkle (render/spotlight.ts): a little more light inside its circle, less outside.
 float spotAt(vec3 p) {
@@ -354,7 +637,10 @@ vec3 envLite(vec3 d, float rough) {
   return col;
 }
 
-vec3 envColor(vec3 d, float rough) {
+// The whole room in direction d as a surface at p reflects it: the outline, the wall's pools, the window and
+// its neon, the strips, the lamps, and the customer at Table 7 with the mug and the napkin dispenser (they are
+// not far off, so where they show depends on where the surface is).
+vec3 envColorFrom(vec3 p, vec3 d, float rough) {
   if (uFullRoom < 0.5) return envLite(d, rough);
   float up = d.y;
   float soft = rough * rough * 0.5;
@@ -367,8 +653,11 @@ vec3 envColor(vec3 d, float rough) {
   // the lamps far down the rows, low in the sky, are left out of reflections: through the glaze's swell
   // they broke into blotches across the far ground
   col += uKeyCol * C_LAMP * LAMP_GAIN * lampsAt(d, soft) * smoothstep(0.12, 0.26, up);
-  return col;
+  // the counter hides what is below its top (the customer's lap)
+  float tc = d.y < -1e-4 ? (COUNTER_TOP - p.y) / d.y : 1e9;
+  return tableSeven(col, p, d, tc, soft);
 }
+vec3 envColor(vec3 d, float rough) { return envColorFrom(uCamPos, d, rough); }
 vec3 envColor(vec3 d) { return envColor(d, 0.0); }
 
 // The light falling on a surface facing n (world normal), without its shadows. Weights in rig.ts.
@@ -418,6 +707,16 @@ vec3 applyFog(vec3 col, float dist) {
   float fog = 1.0 - exp(-dist * uFogDensity);
   return mix(col, uFogCol, fog);
 }
+
+// Skin: the giant's hands and the customer's face (rig.ts SKIN, skinOn). Light goes into skin and comes back
+// out warm, red farthest, as much as the light round it is bright: the side away from the lamps stays warm
+// instead of taking the window's blue.
+vec3 skinLight(vec3 albedo, vec3 n) {
+  vec3 around = uKeyCol * SKIN_KEY + uSkyCol * AMBIENT_W + uFillCol * (FILL_W * FILL_BASE);
+  float through = dot(around, vec3(0.2126, 0.7152, 0.0722));
+  return albedo * diffuseLight(n) + albedo * albedo * through * SKIN_SCATTER;
+}
+${TABLE_SEVEN}
 
 // Every fragment shader ends by calling this: straight to the screen (Low), or linear light into the
 // post pass's target (the other presets; post.ts tone-maps it).

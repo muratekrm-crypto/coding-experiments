@@ -25,6 +25,7 @@ import { STAT_DEFAULTS } from '../../src/content/stats.ts';
 import { LOCALES, t, tIn } from '../../src/i18n/index.ts';
 import { tilesInRange } from '../../src/sim/crew.ts';
 import { CARRY_MAX, CARRY_MIN } from '../../src/render/placed.ts';
+import { SEAT } from '../../src/render/customer.ts';
 import { ACHIEVEMENTS } from '../../src/content/achievements.ts';
 import { PARTY, partyMc } from '../../src/content/party.ts';
 import { MILESTONES } from '../../src/content/milestones.ts';
@@ -636,6 +637,51 @@ const DAY_VIEW = `
   h.draw();`;
 
 /**
+ * The diner complete (M6-18): from the spot of DAY_VIEW, turned to the customer at Table 7 across the hole
+ * (render/customer.ts; their chest is at azimuth 164 degrees from here, the window's left edge at 181: the view
+ * is centred on 172), a little up. Runs in the page.
+ */
+const DINER_VIEW = `
+  h.overlay('none');
+  h.command({ t: 'tool', tool: 0 });
+  h.teleport(0.25, 0.02);
+  h.look(${0.25 + Math.PI / 2 - (172 * Math.PI) / 180}, 0.12);
+  h.draw();`;
+
+/**
+ * ... and up close: on the outer slope across from Table 7 (9 degrees round from the customer's seat), looking
+ * out and up at the mug in front of the customer's right hand and the napkin dispenser beside it. Runs in the page.
+ */
+const TABLE_VIEW = `
+  h.overlay('none');
+  h.command({ t: 'tool', tool: 0 });
+  h.teleport(${SEAT.az - 0.17}, 0.9);
+  h.look(${Math.PI / 2}, 1.05);
+  h.draw();`;
+
+/** ... the customer `secs` seconds into a lift of the mug, from close up. Runs in the page. */
+const SIP_VIEW = (secs: number, k0: number, k1: number): string => `${TABLE_VIEW}
+  h.sip();
+  h.advance(${secs}, 20);
+  const dv = h.dinerView();
+  if (!(dv.lift >= ${k0} && dv.lift <= ${k1})) throw new Error('the mug is not where it should be: ' + JSON.stringify(dv));`;
+
+/**
+ * ... during the drip (the small moment): the mug has left the table for the giant hand over the donut, and the
+ * customer's right arm has gone out over the counter with it. Runs in the page.
+ */
+const DRIP_TABLE = `${own([ALL_CERTS])}
+  h.crewRemove(${Math.max(...MOMENTS.map((m) => m.from)) + 1_000});
+  h.advance(9, 2);
+  h.momentNow('mugDrip');
+  h.advance(${DRIP_SHOW.mugIn}, 20);
+  ${TABLE_VIEW}
+  h.advance(0.5, 20);
+  const dm = h.momentsView();
+  const dd = h.dinerView();
+  if (!dm.mug || dd.mug !== 0 || dd.out !== 1) throw new Error('the mug is on the table during the drip: ' + JSON.stringify(dd));`;
+
+/**
  * The art pass (M6-17): two scraper lanes cut beside the Pass, one along +u and one back beside it, a few
  * metres apart from the sprinkled ground round them; then the view from `back` metres behind their start,
  * `side` metres across. Close up, the bead of glaze along the edge of the last pass; far off, the same
@@ -809,6 +855,26 @@ const FIXTURES: Fixture[] = [
   { name: 'day-lunch', stage: `h.fixture('2h'); ${DAY_VIEW}`, settle: true },
   { name: 'day-golden', stage: `h.fixture('3h'); ${DAY_VIEW}`, settle: true },
   { name: 'day-closing', stage: `h.fixture('4h'); ${DAY_VIEW}`, settle: true },
+  // the diner complete (M6-18): the customer at Table 7 across the room in each time of day; up close, the mug
+  // and the napkin dispenser on the table, the customer lifting the mug (half way, at the mouth), and the table
+  // while the drip has the mug; the glaze reflecting them; the giant hand at the ending, in the closing light
+  { name: 'diner-morning', stage: DINER_VIEW, settle: true },
+  { name: 'diner-lunch', stage: `h.fixture('2h'); ${DINER_VIEW}`, settle: true },
+  { name: 'diner-golden', stage: `h.fixture('3h'); ${DINER_VIEW}`, settle: true },
+  { name: 'diner-closing', stage: `h.fixture('4h'); ${DINER_VIEW}`, settle: true },
+  { name: 'diner-table', stage: TABLE_VIEW, settle: true },
+  { name: 'diner-lift', stage: SIP_VIEW(1.5, 0.3, 0.7) },
+  { name: 'diner-sip', stage: SIP_VIEW(4.0, 1, 1) },
+  { name: 'diner-drip', stage: DRIP_TABLE },
+  {
+    name: 'diner-reflection',
+    stage: `h.fixture('last'); h.overlay('none'); h.command({ t: 'tool', tool: 0 });
+      h.teleport(${SEAT.az - 0.09}, 0);
+      h.look(${Math.PI / 2}, -0.35);
+      h.draw();`,
+    settle: true,
+  },
+  { name: 'diner-hand', stage: RUNG(2.0, 'h.look(-Math.PI / 2, 0.15);') },
   // the art pass (M6-17): the edge of the last pass close up and from across the zone, cleaned zones meeting
   // at their boundaries, the cleaned glaze at the Pass and the room it reflects
   { name: 'art-edge', stage: ART_LANES(2.5, 0.5, () => 'h.look(0, -0.38);') },

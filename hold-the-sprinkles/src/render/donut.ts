@@ -486,9 +486,10 @@ void main() {
   // covered glaze is rough and mostly hidden: the room's outline is all it shows; the whole room comes in
   // as the glaze is cleaned (and the many lamps are not paid for under the sprinkles)
   vec3 rdir = reflect(-V, Ng);
+  sevenPx = length(fwidth(rdir));
   vec3 envR = envLite(rdir, rough);
   float roomIn = smoothstep(0.35, 0.65, clean);
-  if (roomIn > 0.0 && uFullRoom > 0.5) envR = mix(envR, envColor(rdir, rough), roomIn);
+  if (roomIn > 0.0 && uFullRoom > 0.5) envR = mix(envR, envColorFrom(vWorld, rdir, rough), roomIn);
   glaze += envR * fr * spec;
   glaze += uKeyCol * specTerm(Ng, V, uKeyDir, mix(16.0, 420.0, clean)) * mix(0.06, 0.4, clean) * spec;
   glaze += uKeyCol * specTerm(Ng, V, uKeyDir, 40.0) * 0.06 * clean * spec;
@@ -520,7 +521,7 @@ void main() {
     // or at a glancing look the puddle turns the colour of the backdrop.
     vec3 coffee = vec3(0.16, 0.075, 0.03);
     float fc = pow(1.0 - max(dot(N, V), 0.0), 5.0);
-    vec3 wetCol = coffee * diffuseLight(N) * 0.9 + envColor(reflect(-V, N)) * vec3(1.0, 0.82, 0.66) * (0.04 + 0.3 * fc)
+    vec3 wetCol = coffee * diffuseLight(N) * 0.9 + envColorFrom(vWorld, reflect(-V, N), 0.0) * vec3(1.0, 0.82, 0.66) * (0.04 + 0.3 * fc)
                 + uKeyCol * specTerm(N, V, uKeyDir, 240.0) * 0.6;
     col = mix(col, wetCol, inside * uSpillK.x * 0.94);
     // the ring a drying drop leaves, wide enough to see from a few metres off at a glancing look

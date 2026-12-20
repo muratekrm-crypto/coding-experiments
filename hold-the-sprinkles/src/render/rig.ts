@@ -98,6 +98,17 @@ export const WINDOW_GAIN = 1.9;
 
 
 /**
+ * The giant's skin (its hands, at the drip and at the ending, and the customer at Table 7): its colour; how
+ * much light comes back out of it warm after going in, as much as the light all round it is bright whatever its
+ * colour (red goes farthest in skin, so the shaded side stays warm instead of taking the window's blue, and the
+ * warm light of the late stages is not doubled into orange); the key's share of that light (then the room's and
+ * the window's as in the rig); and how much of the haze lies over it, against the glaze's (the hands are seen
+ * across the room and must still read as hands: under the closing light and its violet haze the old hand,
+ * hazed at 0.45 of the glaze's, went mauve). glsl.ts skinLight() and skinOn() below are the same sum.
+ */
+export const SKIN = { albedo: '#CB9478', scatter: 0.6, keyShare: 0.6, fog: 0.1 } as const;
+
+/**
  * The light that falls on a surface facing `n` (linear RGB, after exposure), as diffuseLight() in glsl.ts
  * computes it (the neon left out, as it only adds). For the tests: the glaze facing up and facing sideways.
  */
@@ -114,6 +125,24 @@ export function lightOn(l: Light, n: readonly [number, number, number]): [number
     const wall = l.sky[i] * 0.85;
     const amb = n[1] >= 0 ? wall + (l.sky[i] - wall) * n[1] : wall + (ground[i] - wall) * -n[1];
     out[i] = (l.key[i] * k + l.fill[i] * fl + amb * AMBIENT_W) * l.exposure;
+  }
+  return out;
+}
+
+/**
+ * The giant's skin as the screen shows it, before the tone curve (linear RGB, after exposure): skin facing `n`
+ * in light `l`, `metres` from the eye, hazed as the renderer hazes it (glsl.ts skinLight and applyFog, at
+ * SKIN.fog of the glaze's haze). `albedo` is linear RGB.
+ */
+export function skinOn(l: Light, n: readonly [number, number, number], metres: number, albedo: readonly number[]): [number, number, number] {
+  const lit = lightOn(l, n);
+  const fog = 1 - Math.exp(-metres * SKIN.fog * l.fogDensity);
+  const out: [number, number, number] = [0, 0, 0];
+  const t = [0, 1, 2].map((i) => l.key[i] * SKIN.keyShare + l.sky[i] * AMBIENT_W + l.fill[i] * FILL_W * FILL_BASE);
+  const through = 0.2126 * t[0] + 0.7152 * t[1] + 0.0722 * t[2];
+  for (let i = 0; i < 3; i++) {
+    const c = albedo[i] * (lit[i] / l.exposure) + albedo[i] * albedo[i] * through * SKIN.scatter;
+    out[i] = (c * (1 - fog) + l.fog[i] * fog) * l.exposure;
   }
   return out;
 }

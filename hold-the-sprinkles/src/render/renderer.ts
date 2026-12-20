@@ -17,6 +17,7 @@ import { starsFree } from '../sim/stars.ts';
 import { BTN_USE, SRC_FAN, SRC_FLIES, SRC_FLIES_PARKED, SRC_POSTS, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
 import { candySlot } from '../sim/worldgen.ts';
 import { makeBackdrop, type Backdrop } from './backdrop.ts';
+import { CustomerClock, poseAt } from './customer.ts';
 import { Beacons } from './beacons.ts';
 import { linearRgb } from './build.ts';
 import { DaylightClock } from './daylight.ts';
@@ -162,6 +163,7 @@ function lightRig(): Record<string, IUniform> {
   };
   // the morning light to begin with; the renderer follows progress from there (render/daylight.ts)
   const day = DAYLIGHT[0];
+  const rest = poseAt(0);
   return {
     uCamPos: { value: v3(0, 0, 0) },
     uTime: { value: 0 },
@@ -186,6 +188,14 @@ function lightRig(): Record<string, IUniform> {
     uSpot: { value: new Vector4(0, 0, 0, SPOT.wide) },
     uSpotK: { value: 0 },
     uSpotLevels: { value: v3(SPOT.dim, SPOT.room, SPOT.lift) },
+    // the customer at Table 7 (render/customer.ts): at the table, the mug on it, the right arm and the mug at rest
+    uSevenOn: { value: new Vector2(1, 1) },
+    uSevenElbow: { value: v3(...rest.elbow) },
+    uSevenWrist: { value: v3(...rest.wrist) },
+    uSevenTip: { value: v3(...rest.tip) },
+    uSevenMug: { value: v3(...rest.mugAt) },
+    uSevenMugAxis: { value: v3(...rest.mugAxis) },
+    uSevenMugSide: { value: v3(...rest.mugSide) },
   };
 }
 
@@ -308,6 +318,11 @@ export class GameRenderer {
   readonly beacons: Beacons;
   /** Time of day: the light follows the share of the donut removed (content/daylight.ts). */
   readonly daylight = new DaylightClock();
+  /** The customer at Table 7: when they lift the mug, whether it is on the table, whether they are at it. */
+  readonly customer = new CustomerClock();
+  /** The lift and the reach the customer's pose was last written for (-1: none yet). */
+  private customerLift = -1;
+  private customerOut = -1;
   private readonly clearCol = new Color();
   /** The light narrowed to a spotlight on the last sprinkle (render/spotlight.ts). */
   readonly spot = new SpotlightClock();
@@ -478,6 +493,7 @@ export class GameRenderer {
     this.field.reset();
     this.moments.reset();
     this.ending.reset();
+    this.customer.reset();
     this.party.reset();
     this.finds.reset();
     this.popsNew.length = 0;
@@ -529,6 +545,22 @@ export class GameRenderer {
     (this.shared.uWindowCol.value as Vector3).set(...l.window);
     (this.shared.uRoomTint.value as Vector3).set(...l.room);
     this.gl.setClearColor(this.clearCol.setRGB(l.clear[0] * room, l.clear[1] * room, l.clear[2] * room), 1);
+  }
+
+  /** The customer at Table 7 into the shaders' uniforms: at the table, the mug on it, and the pose (only when the lift moved). */
+  private applyCustomer(): void {
+    const c = this.customer;
+    (this.shared.uSevenOn.value as Vector2).set(c.figure, c.mug);
+    if (c.lift === this.customerLift && c.out === this.customerOut) return;
+    this.customerLift = c.lift;
+    this.customerOut = c.out;
+    const p = poseAt(c.lift, c.out);
+    (this.shared.uSevenElbow.value as Vector3).set(...p.elbow);
+    (this.shared.uSevenWrist.value as Vector3).set(...p.wrist);
+    (this.shared.uSevenTip.value as Vector3).set(...p.tip);
+    (this.shared.uSevenMug.value as Vector3).set(...p.mugAt);
+    (this.shared.uSevenMugAxis.value as Vector3).set(...p.mugAxis);
+    (this.shared.uSevenMugSide.value as Vector3).set(...p.mugSide);
   }
 
   /** The spotlight's circle and how far the light has narrowed (render/spotlight.ts). */
@@ -1455,6 +1487,10 @@ export class GameRenderer {
     // The ending: the giant hand at the rim, and the room seen from the plate while it is up.
     this.ending.update(view.ending, this.camAt, this.fwd, this.up, this.reducedMotion);
     this.party.update(sim, view.ending, dt, this.reducedMotion);
+    // The customer at Table 7: the mug leaves the table while the small moment has it, the customer leans in
+    // while the giant hand is out for the plate, and now and then (not with reduced motion) lifts the mug.
+    this.customer.update(dt, this.moments.seen.mug, this.ending.seen.hand, this.reducedMotion);
+    this.applyCustomer();
     this.backdrop.uRoomRot.value.copy(this.ending.roomRot);
     this.backdrop.uRoomLift.value = this.ending.roomLift;
     this.backdrop.uRoomDrop.value = this.ending.roomDrop;
