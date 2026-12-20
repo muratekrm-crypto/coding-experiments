@@ -400,6 +400,14 @@ and at each milestone exit.
   fifteen-minute real-input test still passes with the jukebox at the Pass (4.2 minutes). Nobody has
   listened to it yet: the demo asks the user's ear. Usage by the session's own count about 44% ($858 at
   13:46 UTC).
+- The wave 3 demo, 2026-12-20 at about 13:55 UTC (D194: owed after M6-22, a tier 4 job): the preview page
+  updated to the merged game (version 1797774680-f13d; boot check: the title shows, no test hooks, no test
+  analyser, no failed requests; the band's bars are scheduled after the first click). Sent with it: a minute
+  of the band at the start of a shift and a minute of the full band late in one, and the staff figure's
+  pictures. Asked: how the music sounds (tempo, warmth, level, whether it bears listening for hours), the
+  staff figure, whether a gust from the Glazier's seat now feels easy (TOOL-016), and the weekly usage
+  figure. Usage by the session's own count about 44.5% ($860 at 13:51 UTC). M6-33 (tier 1, test stagings
+  only) is still running and is merged when it reports; nothing new starts until the user answers.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
@@ -1161,3 +1169,8 @@ and at each milestone exit.
 - With the post pass on, the canvas allocates its own default MSAA buffer, which since D280 serves only the
   tool in the hand; an R11G11B10 target would also halve the targets' memory. Weigh both with the memory
   budget in M7.
+- The band's kit is built in 29 steps, one per idle callback, each waiting up to 500 ms (D287). Where frames
+  are slow the steps wait for frames: in this container's software-drawn browser at 1280 x 800 the demo
+  build's first bar came 77 s after the click (about 0.6 s a frame); in the test build it was built in about
+  half a second, and on a machine with a GPU it should take a second or two. If a slow machine shows it, run
+  several steps per timed-out callback or build the kit in a worker (M6-10 or M7-10).
