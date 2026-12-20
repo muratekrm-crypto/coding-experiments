@@ -371,6 +371,12 @@ and at each milestone exit.
   calling a gust from the Glazier's seat feels easy (TOOL-016). Usage by the session's own count about 42%
   ($813 at 12:22 UTC); the next wave would pass 44%, where the session stops to ask. Nothing is running;
   waiting for the answer.
+- The user's answer to the wave 2 demo, 2026-12-20 at about 12:30 UTC: "Looks good continue". No change was
+  asked for; no usage figure and no word on TOOL-016, both asked again at the next demo. Wave 3 started at
+  about 12:45 UTC from 97e1f5a1: M6-33 (tier 1, the stagings after the bell made cheaper), M6-6 (tier 3, the
+  staff figure) and M6-22 (tier 4, the music: nothing played any before; a demo follows it). M6-11, the
+  other two moods, builds on M6-22's band and waits for it. Usage by the session's own count about 42% ($816
+  at 12:26 UTC); no new job starts past about 46%, and the work stops to ask before 48%.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

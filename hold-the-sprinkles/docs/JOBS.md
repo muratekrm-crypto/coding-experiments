@@ -45,7 +45,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   languages) draws 20 frames on the High preset over up to 11 s after the bell, and `ending-receipt-tr` took
   3.8 of its 4 minutes alone and timed out with two workers while two jobs ran their own browser tests. Draw
   only the frames the pictures need (each must look the same; compare them), or mark those stagings slow,
-  and record which.
+  and record which. *Running from 2026-12-20* (job M6-33).
 
 ## Tier 2: easy
 
@@ -143,7 +143,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   and sound; the tweezers' size on screen. Found by M6-17: the tools' steel reflects the whole room (D273)
   and shows bright patches (`docs/screenshots/m6/art/art-room` and `ceiling-fan`). *Ran 2026-12-20, merged*
   (job M6-5; D283).
-- **M6-6** The staff figure (apron, paper hat) for the ride-on's third-person view and the ending.
+- **M6-6** The staff figure (apron, paper hat) for the ride-on's third-person view and the ending. *Running
+  from 2026-12-20* (job M6-6).
 - **M6-7** Zone outlines warped with noise and the colour boundary softened (a world-generation change:
   balance checked again).
 - **M6-8** The cold open (at most 20 s, skippable), with control starting at the Pass.
@@ -153,7 +154,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   in pitch and timing, the podcast preset. Since M6-5 (D283) the brush, scraper and vac textures sit apart
   in the spectrum (about 2.4 kHz, 640 Hz and 6.4 kHz), and every grain loop, the Glazier's deck too, is
   filtered as a seamless loop: mix them as they are now.
-- **M6-11** The other two jukebox moods.
+- **M6-11** The other two jukebox moods. Nothing played music before M6-22, so this job waits for it: it
+  adds two rows to the mood table M6-22 builds, and the jukebox offers them.
 - **M6-12** Turkish complete and natural: the "Sade Olsun" joke pair, the mouse key names, text length
   limits.
 - **M6-13** Colour-blind mode: a safe palette and a pattern per variant; colour orders and the reticle name
@@ -199,8 +201,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   receipts (a pour's sales slip too), the motion timings.
 - **M6-21** The full feedback table: a sight and a sound for every row, merging and caps, the shake
   tiers, no full-screen flashes.
-- **M6-22** Music: the generative late-night diner band (70 to 84 beats a minute) at the jukebox, with
-  Off.
+- **M6-22** Music: the generative late-night diner band (70 to 84 beats a minute) at the jukebox, with Off.
+  *Running from 2026-12-20* (job M6-22).
 - **M6-23** The comfort controls: hold or toggle, auto-walk, the look settings, full rebinding with
   physical keys, Steady Hands, field of view, centre dot, speed limiter, shake and brightness,
   fullscreen, the pointer-lock fallback, the shift clock switch.
