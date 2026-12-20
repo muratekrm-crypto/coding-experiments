@@ -98,7 +98,7 @@ describe('the board of commendations', () => {
     expect(note('allZones')).toBe('Not yet: 1 of 10');
     expect(note('firstPluck')).toBe('Not yet');
     setLocale('tr');
-    expect(note('allOrders')).toBe('Henüz değil: 40 içinden 33');
+    expect(note('allOrders')).toBe('Henüz değil: 33 / 40');
   });
 
   it('is drawn again when a plaque goes up, a table it counts moves on, or the kind of shift changes, and not otherwise', () => {
@@ -122,8 +122,8 @@ describe('the board of commendations', () => {
     const sim = newSim();
     sim.s.ach[A('bell')] = 2 * TICK_HZ + 1;
     const v = plaqueView(sim);
-    expect(v.count).toBe(`${v.total} plaketten 1 tanesi panoda`);
-    expect(v.plaques.find((x) => x.index === A('bell'))!.note).toBe('Vardiyanın 0:02 anında kazanıldı');
+    expect(v.count).toBe(`1 / ${v.total} plaket panoda`);
+    expect(v.plaques.find((x) => x.index === A('bell'))!.note).toBe('Mesai 0:02 iken kazanıldı');
     expect(v.plaques.find((x) => x.index === A('firstPluck'))!.note).toBe('Henüz değil');
     expect(v.plaques.find((x) => x.index === A('theHair'))!.name).toBe('Samanlıkta İğne');
   });

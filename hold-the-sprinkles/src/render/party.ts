@@ -29,7 +29,7 @@ import { R_MAJOR, R_TUBE, surfaceFrame, surfacePoint } from '../sim/geom.ts';
 import type { Sim } from '../sim/state.ts';
 import { MeshBuilder, linearRgb, rod } from './build.ts';
 import { PLAQUE_BADGE_R, PLAQUE_FACE, PLAQUE_H, PLAQUE_W, plaqueCell, wrapOnto } from './pass.ts';
-import { FONT_DISPLAY } from './signs.ts';
+import { FONT_DISPLAY, fontOf } from './signs.ts';
 import { makeSolidMaterial } from './solid.ts';
 
 const CHROME = '#C9CED6';
@@ -58,6 +58,14 @@ const GANTRY_TOP = 2.9;
 const BUNTING_SWAGS = 4;
 const BUNTING_SAG = 0.07;
 const BUNTING_CROOK = 0.04;
+/**
+ * The banner's canvas, px, and its lettering: one size, never smaller to fit (LOC-011); the words have the
+ * canvas less 20 px each side. tests/content/signfit.test.ts checks both languages' words fit.
+ */
+export const BANNER_PX = { w: 512, h: 96 } as const;
+export const bannerType = (h: number) => ({ style: '800', family: FONT_DISPLAY, size: Math.floor(h * 0.62) }) as const;
+export const bannerRoom = (w: number): number => w - 40;
+
 /** The banner: half its width, its bottom and top, metres (under the bunting). */
 const BANNER_HALF = 1.15;
 const BANNER_Z0 = 2.18;
@@ -457,8 +465,8 @@ export class PartyView {
     this.solid = makeSolidMaterial(shared, hdr);
     this.twoSided = makeSolidMaterial(shared, hdr, { doubleSide: true });
     this.canvas = document.createElement('canvas');
-    this.canvas.width = 512;
-    this.canvas.height = 96;
+    this.canvas.width = BANNER_PX.w;
+    this.canvas.height = BANNER_PX.h;
     this.texture = new CanvasTexture(this.canvas);
     this.texture.colorSpace = SRGBColorSpace;
     this.texture.minFilter = LinearFilter;
@@ -563,11 +571,7 @@ export class PartyView {
     }
     // the words, piped in icing: pink first, then white over it
     const text = t('party.bannerText');
-    let size = Math.floor(h * 0.62);
-    for (; size > 8; size--) {
-      g.font = `800 ${size}px ${FONT_DISPLAY}`;
-      if (g.measureText(text).width <= w - 40) break;
-    }
+    g.font = fontOf(bannerType(h));
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.lineJoin = 'round';

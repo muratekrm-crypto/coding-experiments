@@ -212,7 +212,8 @@ export const HINT_TITLES_MAX = 3;
 export function issuedHint(pages: readonly number[], pad: boolean): { key: StrKey; title: string; n: number } {
   const n = pages.length;
   if (n > HINT_TITLES_MAX) return { key: pad ? 'hint.hbManyPad' : 'hint.hbMany', title: '', n };
-  const title = pages.map((i) => t(hbTitleKey(i))).join(', ');
+  // a list in the table's own separator, "{a}, {b}", folded from the left
+  const title = pages.map((i) => t(hbTitleKey(i))).reduce((a, b) => t('fmt.list', { a, b }));
   const key: StrKey = n > 1 ? (pad ? 'hint.hbPagesPad' : 'hint.hbPages') : pad ? 'hint.hbPagePad' : 'hint.hbPage';
   return { key, title, n };
 }

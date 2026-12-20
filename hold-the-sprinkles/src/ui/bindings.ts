@@ -79,7 +79,10 @@ export function actionName(a: Action): string {
 /** Names joined for a warning: "Hop", "Hop and Interact" ... in the table's own words. */
 function namesOf(list: readonly Action[]): string {
   if (list.length === 1) return actionName(list[0]);
-  return t('bind.and', { a: list.slice(0, -1).map(actionName).join(', '), b: actionName(list[list.length - 1]) });
+  // the separators are the table's: "{a}, {b}" until the last pair, which is "{a} and {b}"
+  let head = actionName(list[0]);
+  for (let i = 1; i < list.length - 1; i++) head = t('fmt.list', { a: head, b: actionName(list[i]) });
+  return t('bind.and', { a: head, b: actionName(list[list.length - 1]) });
 }
 
 interface Slot {

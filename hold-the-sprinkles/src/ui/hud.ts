@@ -16,7 +16,7 @@ import type { Target } from '../app/interact.ts';
 import { RATE_MIN_SECS, rateSnapshot, type RateRow, type RateSnapshot, type Who } from './clockdata.ts';
 import { COMPASS_HALF, compassAngle, compassX } from './compassdata.ts';
 import { RollingCounter } from './counter.ts';
-import { el, fillRich, keyMark } from './dom.ts';
+import { el, fillRich, fillSlots, keyMark } from './dom.ts';
 import { HintLine, type HintKind } from './hintqueue.ts';
 import { FORK, POUCH, SKIP, STAR, TOOL_ICONS, TWEEZERS, arrow, keycap } from './icons.ts';
 import { FindCard } from './findcard.ts';
@@ -286,7 +286,7 @@ export class Hud {
   /** The debt last seen, and in which game: when it reaches zero the HUD says so. */
   private debtSim: Sim | null = null;
   private lastDebt = 0;
-  private shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '', label: '', fund: '', name: '' };
+  private shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', pouchMode: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '', label: '', fund: '', name: '' };
   private popTimer = 0;
   /** The hint line under the counter, and the hints and notices waiting for it (hintqueue.ts). */
   private readonly line = new HintLine();
@@ -443,7 +443,7 @@ export class Hud {
     this.perf.relabel();
     for (const [a, b] of this.pauseBtns) b.textContent = t(PAUSE_KEYS[a]);
     this.setOverlay(this.overlayMode);
-    this.shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '', label: '', fund: '', name: '' };
+    this.shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', pouchMode: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '', label: '', fund: '', name: '' };
     this.rates = null;
     this.starsShown.lang = '';
     this.panelKey = '';
@@ -836,10 +836,8 @@ export class Hud {
       this.counter.set(s.remaining, this.first || f.reducedMotion);
       sh.remaining = s.remaining;
       const done = (TOTAL_SPRINKLES - s.remaining) / TOTAL_SPRINKLES;
-      this.pct.textContent = fmtPercent(done);
-      this.caption.textContent = t('hud.remaining') + ' · ';
-      this.caption.appendChild(this.pct);
       this.pct.textContent = t('hud.done', { pct: fmtPercent(done) });
+      fillSlots(this.caption, t('hud.caption'), { done: this.pct });
       this.counterValue.textContent = fmtInt(s.remaining);
     }
     this.counter.frame(f.dt);
@@ -909,12 +907,14 @@ export class Hud {
     const hooked = !riding && f.sim.hooked >= 0;
     const meterN = riding ? s.hopperN : s.pouchN;
     const meterCap = riding ? Math.max(1, Math.round(d.hopperCap)) : cap;
-    const pouchText = `${riding ? 'r' : hooked ? 'h' : 'p'}${t('hud.pouchCount', { n: fmtInt(meterN), cap: fmtInt(meterCap) })}`;
-    if (pouchText !== sh.pouch) {
+    const pouchMode = riding ? 'r' : hooked ? 'h' : 'p';
+    const pouchText = t('hud.pouchCount', { n: fmtInt(meterN), cap: fmtInt(meterCap) });
+    if (pouchText !== sh.pouch || pouchMode !== sh.pouchMode) {
       this.pouchLabel.textContent = t(riding ? 'hud.hopper' : hooked ? 'hud.hooked' : 'hud.pouch');
-      this.pouchCount.textContent = pouchText.slice(1);
+      this.pouchCount.textContent = pouchText;
       this.pouch.classList.toggle('hooked', hooked);
       sh.pouch = pouchText;
+      sh.pouchMode = pouchMode;
     }
     const fill = Math.min(1, meterN / meterCap);
     if (fill !== sh.fill) {

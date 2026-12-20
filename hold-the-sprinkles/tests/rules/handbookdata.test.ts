@@ -153,7 +153,7 @@ describe('the Employee Handbook', () => {
     expect(line('tickets', 2)).toContain('(T), at any time.');
     setLocale('tr');
     expect(line('job', 0)).toContain('31.415.926 şeker');
-    expect(line('contract', 1)).toBe('Ücret: kaldırılan şeker başına $0,01. Yönetim bütün donutun hesabını yaptı: kesintilerden önce $314.159,26.');
+    expect(line('contract', 1)).toBe('Ücret: alınan şeker başına $0,01. Yönetim bütün donutun hesabını yaptı: kesintilerden önce $314.159,26.');
     expect(line('tiles', 1)).toContain('%6 kadarı');
     expect(line('away', 1)).toContain('en çok 60 dk sayılır');
   });
@@ -211,7 +211,7 @@ describe('the Employee Handbook', () => {
     expect(issuedHint(four, true).key).toBe('hint.hbManyPad');
     expect(t('hint.hbMany', { n: 4, key: 'H' })).toBe('4 new pages in the Employee Handbook. Press H to read them.');
     setLocale('tr');
-    expect(t('hint.hbMany', { n: 4, key: 'H' })).toBe("Personel El Kitabı'nda 4 yeni sayfa var. Okumak için H tuşuna bas.");
+    expect(t('hint.hbMany', { n: 4, key: 'H' })).toBe("Personel El Kitabı'nda 4 yeni sayfa var. Okumak için H basın.");
     setLocale('en');
   });
 });

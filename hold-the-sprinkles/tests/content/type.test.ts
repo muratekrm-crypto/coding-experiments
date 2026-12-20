@@ -218,12 +218,23 @@ describe('bundled type', () => {
     // the code: canvases draw with the stacks, nothing sets a family on an element, and no family is named outside the table
     for (const path of sources('src', '.ts')) {
       const src = code(path);
-      for (const m of src.matchAll(/\.font\s*=\s*([^;]+);/g)) expect(/FONT_DISPLAY|FONT_MONO|FONT_STACK\.\w+|opts\.font/.test(m[1]), `${path}: canvas font ${m[1]}`).toBe(true);
-      // a font handed on in an object (fitText's options); a type that declares one is not a font
-      for (const m of src.matchAll(/[{,]\s*font:\s*([^,}]+)/g)) {
-        if (/^string\b/.test(m[1].trim())) continue;
-        expect(/^(FONT_DISPLAY|FONT_MONO|FONT_STACK\.\w+)$/.test(m[1].trim()), `${path}: font: ${m[1]}`).toBe(true);
+      // (a stack named there, or a font built by fontOf in src/render/signs.ts from a family checked below,
+      // or a Lettering's font, which fontOf built)
+      // (and the measuring function there, which sets the font it is handed)
+      for (const m of src.matchAll(/\.font\s*=\s*([^;]+);/g)) {
+        const measuring = path.endsWith(join('render', 'signs.ts')) && m[1].trim() === 'font';
+        expect(measuring || /FONT_DISPLAY|FONT_MONO|FONT_STACK\.\w+|opts\.font|^fontOf\(|^\w+(\.\w+)?\.font$/.test(m[1].trim()), `${path}: canvas font ${m[1]}`).toBe(true);
       }
+      // a font or a family handed on in an object (a sign's type, a check's line): a stack, or one handed on
+      // from such an object; a type that declares one is not a font
+      for (const m of src.matchAll(/[{,]\s*(?:font|family):\s*([^,}]+)/g)) {
+        if (/^string\b/.test(m[1].trim())) continue;
+        // (the type table itself names each family)
+        if (m[0].includes('family') && path.endsWith(join('content', 'type.ts'))) continue;
+        expect(/^(FONT_DISPLAY|FONT_MONO|FONT_STACK\.\w+|o\.font)$/.test(m[1].trim()), `${path}: font: ${m[1]}`).toBe(true);
+      }
+      // fontOf is the one place a canvas font is put together from a family that is not a stack's name
+      if (path.endsWith(join('render', 'signs.ts'))) expect(src).toMatch(/fontOf = \(o: \{ style: string; size: number; family: string \}\): string => `\$\{o\.style\} \$\{o\.size\}px \$\{o\.family\}`/);
       expect(/fontFamily|font-family/.exec(src)?.[0], path).toBeUndefined();
       if (path.endsWith(join('content', 'type.ts')) || path.endsWith(join('content', 'credits.ts'))) continue;
       const quoted = /(['"`])[^'"`\n]*?\b(sans-serif|monospace|serif|system-ui|cursive|fantasy|Barlow|Atkinson|Plex|Inter|Roboto|Arial|Helvetica|Segoe)\b[^'"`\n]*\1/.exec(src);

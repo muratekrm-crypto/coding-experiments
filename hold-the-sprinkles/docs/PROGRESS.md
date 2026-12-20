@@ -16,11 +16,12 @@
 - The image viewer in this environment can show an earlier copy of a file already opened under the
   same path: copy a retaken screenshot to a new name before judging it (checked 2026-12-10).
 
-**Status: working since 2026-12-16, with a limit: stop when the weekly usage reaches 50% (D194). From
-2026-12-20 the next job starts as soon as one is finished, with no "continue" needed (D320).** Every job
-left is in `docs/JOBS.md`, by tier, each run as a subagent in its own worktree and squash-merged after
-review. A demo goes to the user after every tier 4 or 5 job and at each milestone exit; the work does not
-wait for the answer.
+**Status: stopped on 2026-12-20 at about 21:45 UTC at the weekly usage limit: by the estimate anchored on
+the user's 38%, about 46%, where no new job starts (the user's limit is 50%, D194). The work goes on when
+the user gives a lower usage figure or says to go on; then the next job starts as soon as one is finished,
+with no "continue" needed (D320).** Every job left is in `docs/JOBS.md`, by tier, each run as a subagent in
+its own worktree and squash-merged after review. A demo goes to the user after every tier 4 or 5 job and at
+each milestone exit; the work does not wait for the answer.
 - Merged so far (2026-12-16): M5-1 and M5-2 (D195), M5-12 (D196), M5-4 (D197), M5-8 (D198; payback.start
   and payback.outliers now miss and are open until the M5 exit, for LG-4), M5-9 with M5-10 (D199:
   milestone spacing gated on measured runs, 1,250,000 and 45% added, zone finishes no longer count as new;
@@ -564,6 +565,31 @@ wait for the answer.
   approval of M6-23 as merged, the capped Steady Hands glide (D326) included. No usage figure was given, so
   the estimate stands (about 44.8%): M6-12 runs on, and after it no new job starts past about 46% unless the
   user's own figure is lower.
+- Merged 2026-12-20 at about 21:45 UTC: M6-12 (tier 3, Turkish complete and natural, D332 to D338), back
+  after 50 minutes. The Turkish was read through against the English: one register (the polite "siz";
+  buttons and prompts in the bare stem; the handbook in the impersonal passive), one word for each thing (a
+  glossary at the head of `src/content/strings/tr.ts`; the receipt is now "makbuz" and the Time Clock "Kart
+  Saati"), and the jokes that rest on English made again in Turkish rather than carried across. The mouse
+  buttons are "Sol tık", "Orta tık", "Sağ tık" and "Tekerlek" everywhere, the map's hints included, and a
+  key cap takes the verb directly ("{key} basın"). No player-facing text is joined from fragments any more;
+  `tests/content/fragments.test.ts` keeps it so. The brief's length limits (names 22 characters,
+  descriptions 120, flavour and other one-line texts 64) are held in both languages by
+  `tests/content/strings.test.ts`. Lettering in the world no longer shrinks to fit: each place has one size
+  and a string that does not fit is shortened, measured with the bundled fonts by
+  `tests/content/signfit.test.ts`. Seen in English too: the rail ticket shows its tip's amount without the
+  word "tip", every typed line on a check is one size (15 px on the rail), and the stamp stays at its size.
+  `tests/e2e/turkish.spec.ts` opens every card screen in both languages: whole, the same text sizes, no
+  English left. At the merge a test was added that holds the Sade Olsun pair to the brief's words. LOC-001
+  to LOC-004 and LOC-009 to LOC-011 done. `npm run check` on the merge: PASS (11/11 steps, 364 s). On the
+  merged tree the cold open, ending, map, tickets, Turkish and type browser tests pass, 23 of 23 with the
+  three picture-only tests skipped (21.4 min). Pictures in `docs/screenshots/m6/turkish/` (looked at: the
+  Supply Locker's hands page, the cold open's stamp, the last ticket). No native speaker has read the jokes
+  yet.
+- Stopped 2026-12-20 at about 21:45 UTC, after M6-12's merge: by the estimate anchored on the user's 38%,
+  the weekly usage is about 46%, where no new job starts (D194). Sent to the user: three Turkish pictures
+  for a native read. Asked: their weekly usage figure, and whether to go on. Next when the work goes on, in
+  order: M6-14 (a settings test for every comfort option), M6-9 (the heads-up layout), M6-7, M6-15 and M6-16
+  (tier 3); M6-19, M6-20, M6-21 and M6-24 (tier 4); then M6-25, the M6 exit with a demo.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
@@ -1274,8 +1300,10 @@ wait for the answer.
   - The source is not found. A suspect is the first movement reported when pointer lock returns after a
     screen closes.
   - The margins against the brief's 20% are wide.
-- The mouse's key labels (LMB, RMB, MMB, Wheel) are English in Turkish too, wherever a key is named
-  (prompts, hints, the handbook's controls page); M6's Turkish pass decides on them.
+- A card or hint already on screen keeps its language when the language is changed under it (an English
+  commendation hint showed behind a Turkish catalog picture in M6-12); M6-14's test for the language row
+  should find it.
+- No native speaker has read the Turkish jokes made again in M6-12 (D338) yet.
 - The late game's bands (D190) are met, judged two of three (D237, D255), some with little room: seed 33's
   share at 4:00 (its middle run 79.9% against 80%) and seed 11's purchase gap after 3:00 (118 s against 120
   s). LG-10 widens the room before M7's final review.

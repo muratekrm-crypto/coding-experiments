@@ -458,7 +458,7 @@ export class CatalogScreen {
     for (const r of this.order) this.updateRow(sim, r, doPayback, paybackOn);
     // bought out: the spare wages go to the Staff Party Fund, as on the heads-up display
     const fund = sim.s.fundAt >= 0;
-    setText(this.wages, `${t(fund ? 'hud.fund' : 'hud.money')} ${fmtMoney(fund ? sim.s.fund : sim.s.money)}`);
+    setText(this.wages, fund ? t('cat.fund', { v: fmtMoney(sim.s.fund) }) : t('cat.wages', { v: fmtMoney(sim.s.money) }));
     setText(this.help, t('cat.help'));
   }
 
@@ -496,7 +496,7 @@ export class CatalogScreen {
       else r.price.textContent = fmtPrice(price);
       r.buy.disabled = state === 'locked' || state === 'maxed';
       const name = t(catKey(item, 'name'));
-      r.buy.setAttribute('aria-label', state === 'maxed' ? `${name}: ${t('cat.maxed')}` : t('cat.buy', { item: name, price: fmtPrice(price) }));
+      r.buy.setAttribute('aria-label', state === 'maxed' ? t('cat.maxedItem', { item: name }) : t('cat.buy', { item: name, price: fmtPrice(price) }));
       (r.bar.firstChild as HTMLElement).style.width = `${(fill * 100).toFixed(1)}%`;
       r.needs.textContent = state === 'locked' ? this.needsText(sim, item) : free > 0 ? t('cat.toPlace', { n: free }) : '';
       r.place.classList.toggle('hidden', !(free > 0));

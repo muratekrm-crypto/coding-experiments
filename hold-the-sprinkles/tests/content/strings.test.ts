@@ -9,7 +9,15 @@ import { EN } from '../../src/content/strings/en.ts';
 import { TR } from '../../src/content/strings/tr.ts';
 import { CATALOG } from '../../src/content/catalog.ts';
 import { TICKETS } from '../../src/content/tickets.ts';
-import { catKey, detectLocale, pseudo, tableKeys, ticketNoteKey, ticketOrderKey } from '../../src/i18n/index.ts';
+import { ACHIEVEMENTS } from '../../src/content/achievements.ts';
+import { FINDS } from '../../src/content/finds.ts';
+import { MILESTONES } from '../../src/content/milestones.ts';
+import { PARTY } from '../../src/content/party.ts';
+import { PERKS } from '../../src/content/perks.ts';
+import { TOOLS } from '../../src/content/tools.ts';
+import { ZONES } from '../../src/content/zones.ts';
+import { achKey, catKey, detectLocale, findKey, milestoneLineKey, partyKey, perkKey, pseudo, setLocale, tableKeys, ticketNoteKey, ticketOrderKey, toolNameKey, zoneNameKey } from '../../src/i18n/index.ts';
+import { perkRule } from '../../src/ui/perkdata.ts';
 import { SETTING_SECTIONS } from '../../src/ui/settings.ts';
 
 const en = EN as Record<string, string>;
@@ -17,7 +25,7 @@ const tr = TR as Record<string, string>;
 const placeholders = (s: string): string[] => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
 /** Strings that are the same in both languages on purpose: templates with no words of their own (their numbers are formatted for each language). */
-const SAME_IN_BOTH = new Set(['hud.pouchCount', 'hud.stat', 'ticket.progress', 'lf.zoneCount', 'unit.cm', 'unit.m', 'unit.km', 'unit.mult', 'unit.deg', 'find.bonus', 'find.cash', 'hb.ctl.none']);
+const SAME_IN_BOTH = new Set(['hud.pouchCount', 'hud.stat', 'ticket.progress', 'ticket.colourOrder', 'fmt.list', 'lf.zoneCount', 'unit.cm', 'unit.m', 'unit.km', 'unit.mult', 'unit.deg', 'find.bonus', 'find.cash', 'hb.ctl.none']);
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
@@ -84,6 +92,66 @@ describe('string table', () => {
         expect(flavour.includes('\n'), item.id).toBe(false);
       }
     }
+  });
+
+  it('keeps every name, description and flavour line inside the brief\'s limits, in both languages (LOC-009)', () => {
+    // The brief: "An item name fits in 22 characters, a description in two lines of about 60
+    // characters, a flavour line in one." The same three roles wherever they appear: the catalog,
+    // the house rules (the rule with its numbers filled in), the finds, the plaques, the party's
+    // decorations, the tickets' notes and the milestones' lines. Counted in characters as printed.
+    const NAME = 22;
+    const DESC = 120;
+    const LINE = 64;
+    const over: string[] = [];
+    const check = (role: string, limit: number, text: string): void => {
+      if ([...text].length > limit || text.includes('\n')) over.push(`${role} (${[...text].length} > ${limit}): ${text}`);
+    };
+    for (const loc of ['en', 'tr'] as const) {
+      setLocale(loc);
+      const table = loc === 'en' ? en : tr;
+      for (const item of CATALOG) {
+        if (item.planned) continue;
+        check(`${loc} ${item.id} name`, NAME, table[catKey(item, 'name')]);
+        check(`${loc} ${item.id} desc`, DESC, table[catKey(item, 'desc')]);
+        check(`${loc} ${item.id} flavour`, LINE, table[catKey(item, 'flavour')]);
+      }
+      PERKS.forEach((p, i) => {
+        if (p.planned) return;
+        check(`${loc} perk ${p.id} name`, NAME, table[perkKey(i, 'name')]);
+        check(`${loc} perk ${p.id} rule`, DESC, perkRule(i));
+        check(`${loc} perk ${p.id} flavour`, LINE, table[perkKey(i, 'flavour')]);
+      });
+      FINDS.forEach((f, i) => {
+        check(`${loc} find ${f.id} name`, NAME, table[findKey(i, 'name')]);
+        check(`${loc} find ${f.id} line`, LINE, table[findKey(i, 'line')]);
+      });
+      ACHIEVEMENTS.forEach((a, i) => {
+        check(`${loc} plaque ${a.id} name`, NAME, table[achKey(i, 'name')]);
+        check(`${loc} plaque ${a.id} line`, LINE, table[achKey(i, 'line')]);
+        check(`${loc} plaque ${a.id} how`, DESC, table[achKey(i, 'how')]);
+      });
+      PARTY.forEach((p, i) => {
+        check(`${loc} party ${p.id} name`, NAME, table[partyKey(i, 'name')]);
+        check(`${loc} party ${p.id} line`, LINE, table[partyKey(i, 'line')]);
+      });
+      TICKETS.forEach((d, k) => check(`${loc} ticket ${d.id} note`, LINE, table[ticketNoteKey(k)]));
+      MILESTONES.forEach((m, i) => {
+        if (!m.planned) check(`${loc} milestone ${i} line`, LINE, table[milestoneLineKey(i)]);
+      });
+      TOOLS.forEach((_, i) => check(`${loc} tool ${i} name`, NAME, table[toolNameKey(i)]));
+      ZONES.forEach((_, z) => check(`${loc} zone ${z + 1} name`, NAME, table[zoneNameKey(z + 1)]));
+    }
+    setLocale('en');
+    expect(over).toEqual([]);
+  });
+
+  it('prints the brief\'s joke pair word for word: Hold the Sprinkles in English, Sade Olsun in Turkish (LOC-004)', () => {
+    // docs/SPEC.md: "TABLE 7 · 1 DONUT, GLAZED · HOLD THE SPRINKLES", stamped "SPRINKLES NOT HELD", and the
+    // last ticket "TABLE 7 · "Actually... could I get sprinkles on that?""; in Turkish "MASA 7 · 1 DONUT ·
+    // SADE OLSUN", stamped "SADE OLMADI", and "MASA 7 · "Aslında... şekerli olsun."", with sprinkles "şeker".
+    const pair = (table: Record<string, string>) => [table['app.title'], table['ticket.order.table'], table['ticket.order.item'], table['ticket.order.note'], table['ticket.order.stamp'], table['ticket.last.line']];
+    expect(pair(en)).toEqual(['Hold the Sprinkles', 'TABLE 7', '1 DONUT, GLAZED', 'HOLD THE SPRINKLES', 'SPRINKLES NOT HELD', '"Actually... could I get sprinkles on that?"']);
+    expect(pair(tr)).toEqual(['Sade Olsun', 'MASA 7', '1 DONUT', 'SADE OLSUN', 'SADE OLMADI', '"Aslında... şekerli olsun."']);
   });
 
   it('keeps ticket text inside its limits: the order two lines of the check, the note one line', () => {

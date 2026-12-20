@@ -11,7 +11,7 @@ import { CanvasTexture, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, SRG
 import { COLD_SHOTS, coldEase as ease, type ColdTimeline } from '../content/coldopen.ts';
 import { passProp, SPAWN } from '../content/pass.ts';
 import { EYE_HEIGHT, R_MAJOR, R_TUBE, ringAt, surfaceFrame, surfacePoint, uvOfPoint } from '../sim/geom.ts';
-import { t } from '../i18n/index.ts';
+import { getLocale, t } from '../i18n/index.ts';
 import { MeshBuilder } from './build.ts';
 import { RAIL_CHECK, orderCheck, railPlace, wrapOnto } from './pass.ts';
 import { RAIL_MAX } from '../sim/tickets.ts';
@@ -39,6 +39,8 @@ export interface ColdView {
 /** The order's canvas, twice the sign atlas's size for it: the camera stands half a metre from it. */
 const CW = 360;
 const CH = 520;
+/** The same, for tests/content/signfit.test.ts: the order and its stamp are lettered at this size too. */
+export const COLD_CHECK_PX = { w: CW, h: CH } as const;
 
 /** Where the order hangs: its place on the rail (the first), in the rail's frame. */
 const RAIL = passProp('rail');
@@ -243,7 +245,7 @@ export class ColdOpenView {
 
   /** The canvases, drawn again when the language changed or the paper is lit or put out. */
   private draw(lit: boolean): void {
-    const lang = t('ticket.order.table') + t('ticket.order.stamp');
+    const lang = getLocale();
     if (lang === this.drawnLang && lit === this.drawnLit) return;
     const g = this.paperCanvas.getContext('2d');
     const gs = this.stampCanvas.getContext('2d');

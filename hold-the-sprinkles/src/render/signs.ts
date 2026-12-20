@@ -90,46 +90,94 @@ export class SignAtlas {
 }
 
 /**
- * Draw centred lines of text as large as fits the box (signs are objects in
- * the world, so they size their lettering to the board).
+ * Lettering in the world has one size for each place it is written (docs/SPEC.md: "If a string does not
+ * fit, shorten the string rather than shrinking the font"; LOC-011). Nothing here makes a size
+ * smaller to fit a string: each layout below sets its lines at the size its design gives it and says
+ * whether they fit. tests/content/signfit.test.ts measures every string that can be written in each place,
+ * in both languages, with the bundled font files, and a string that does not fit is shortened in the
+ * string table. (The pseudo-locale's longer strings may run past the edge: that is what it is for.)
  */
-export function fitText(
-  g: CanvasRenderingContext2D,
-  text: string,
-  w: number,
-  h: number,
-  opts: { font: string; weight: number; color: string; maxSize: number; pad?: number; lineGap?: number; firstBold?: boolean; align?: 'center' | 'left' },
-): void {
-  const lines = text.split('\n');
+
+/** A string's width in px in a canvas font ("500 15px <stack>"): the canvas measures it in the game, the bundled font files in the test. */
+export type Measure = (font: string, text: string) => number;
+
+function canvasMeasure(g: CanvasRenderingContext2D): Measure {
+  return (font, text) => {
+    g.font = font;
+    return g.measureText(text).width;
+  };
+}
+
+/** Lettering set at its one size: the canvas font, its lines, and whether every line fits its room. */
+export interface Lettering {
+  font: string;
+  size: number;
+  lines: string[];
+  fits: boolean;
+}
+
+/** The canvas font of a style ("500", "italic 500"), a size in px and a family stack. */
+export const fontOf = (o: { style: string; size: number; family: string }): string => `${o.style} ${o.size}px ${o.family}`;
+
+/**
+ * Set `text` at `size` px in `style` ("500", "italic 500") of `family`: on its own lines (split at "\n"),
+ * or wrapped at spaces to the room when `wrap` is set. It fits when every line, with `beside` px next to
+ * it, is no wider than `room`, and there are no more than `most` lines.
+ */
+export function letter(
+  measure: Measure,
+  o: { style: string; family: string; size: number; text: string; room: number; most?: number; wrap?: boolean; beside?: number },
+): Lettering {
+  const font = fontOf(o);
+  const lines = o.wrap ? wrapWords(measure, font, o.text, o.room) : o.text.split('\n');
+  const fits = lines.length <= (o.most ?? Infinity) && lines.every((l) => measure(font, l) + (o.beside ?? 0) <= o.room);
+  return { font, size: o.size, lines, fits };
+}
+
+/** How a sign's lettering is set: its face, weight and one size, the padding inside the board and the line spacing. */
+export interface SignType {
+  font: string;
+  weight: number;
+  size: number;
+  pad?: number;
+  lineGap?: number;
+}
+
+/** A sign's lettering: centred lines at the sign's size, inside its padding; it fits when the lines fit across and down. */
+export function signLettering(measure: Measure, text: string, w: number, h: number, o: SignType): Lettering {
+  const pad = o.pad ?? 8;
+  const gap = o.lineGap ?? 1.12;
+  return letter(measure, { style: String(o.weight), family: o.font, size: o.size, text, room: w - pad * 2, most: Math.floor((h - pad * 2) / (o.size * gap) + 1e-9) });
+}
+
+/** Draw a sign's lettering (signLettering), centred down the box. */
+export function signText(g: CanvasRenderingContext2D, text: string, w: number, h: number, opts: SignType & { color: string; align?: 'center' | 'left' }): void {
+  const l = signLettering(canvasMeasure(g), text, w, h, opts);
   const pad = opts.pad ?? 8;
   const gap = opts.lineGap ?? 1.12;
-  let size = opts.maxSize;
-  for (; size > 6; size -= 1) {
-    g.font = `${opts.weight} ${size}px ${opts.font}`;
-    let widest = 0;
-    for (const l of lines) widest = Math.max(widest, g.measureText(l).width);
-    if (widest <= w - pad * 2 && lines.length * size * gap <= h - pad * 2) break;
-  }
   g.fillStyle = opts.color;
   g.textBaseline = 'middle';
   g.textAlign = opts.align ?? 'center';
-  const total = lines.length * size * gap;
+  g.font = l.font;
+  const total = l.lines.length * l.size * gap;
   const x = (opts.align ?? 'center') === 'center' ? w / 2 : pad;
-  for (let i = 0; i < lines.length; i++) {
-    g.font = `${opts.weight} ${size}px ${opts.font}`;
-    g.fillText(lines[i], x, h / 2 - total / 2 + (i + 0.5) * size * gap);
-  }
+  for (let i = 0; i < l.lines.length; i++) g.fillText(l.lines[i], x, h / 2 - total / 2 + (i + 0.5) * l.size * gap);
 }
 
-/** An enamel sign plate: flat colour, chocolate outline, heavy condensed lettering. */
-export function enamelPlate(text: () => string, bg: string, fg: string): DrawFn {
+/** An enamel plate's lettering, `size` px: heavy condensed, inside the chocolate border. */
+export function plateType(h: number, size: number): SignType {
+  return { font: FONT_DISPLAY, weight: 800, size, pad: Math.max(4, Math.round(h * 0.07)) + 6 };
+}
+
+/** An enamel sign plate: flat colour, chocolate outline, heavy condensed lettering at `size` px. */
+export function enamelPlate(text: () => string, bg: string, fg: string, size: number): DrawFn {
   return (g, w, h) => {
     g.fillStyle = '#3B2218';
     g.fillRect(0, 0, w, h);
     g.fillStyle = bg;
     const b = Math.max(4, Math.round(h * 0.07));
     g.fillRect(b, b, w - b * 2, h - b * 2);
-    fitText(g, text(), w, h, { font: FONT_DISPLAY, weight: 800, color: fg, maxSize: h * 0.62, pad: b + 6 });
+    signText(g, text(), w, h, { ...plateType(h, size), color: fg });
   };
 }
 
@@ -168,6 +216,27 @@ function tornEdge(g: CanvasRenderingContext2D, w: number, h: number, teeth = 12)
   g.globalCompositeOperation = 'source-over';
 }
 
+/**
+ * The type on a guest check of w x h, by line (one size for each, as a typewriter has): the table across
+ * the top, the typed lines (an order, a ticket's ask, wrapped to `ASK_LINES` on the rail), the zone of a
+ * colour ticket, the tip, the customer's own words in italics (wrapped to five lines), and the stamp.
+ */
+export const CHECK_TYPE = {
+  head: (h: number) => ({ style: '700', family: FONT_MONO, size: Math.floor(h * 0.1) }),
+  line: (h: number) => ({ style: '500', family: FONT_MONO, size: Math.floor(h * 0.058) }),
+  zone: (h: number) => ({ style: '400', family: FONT_MONO, size: Math.floor(h * 0.048) }),
+  tip: (h: number) => ({ style: '500', family: FONT_MONO, size: Math.floor(h * 0.075) }),
+  quote: (h: number) => ({ style: 'italic 500', family: FONT_MONO, size: Math.floor(h * 0.085) }),
+  stamp: (h: number) => ({ style: '800', family: FONT_DISPLAY, size: Math.floor(h * 0.072) }),
+} as const;
+
+/** The room across a check for a typed line, and for the stamp's word. */
+export const checkRoom = (w: number): number => w - 16;
+export const stampRoom = (w: number): number => w * 0.82;
+/** The most lines of a ticket's ask on the rail, and of the customer's words on the last ticket. */
+export const ASK_LINES = 3;
+export const QUOTE_LINES = 5;
+
 /** A guest check: pale green paper, red rules, typewritten lines, optionally a red stamp across it. */
 export function guestCheck(lines: () => string[], stamp?: () => string): DrawFn {
   return (g, w, h) => {
@@ -176,17 +245,10 @@ export function guestCheck(lines: () => string[], stamp?: () => string): DrawFn 
     g.fillStyle = '#3B2218';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    let size = Math.floor(h * 0.1);
-    g.font = `700 ${size}px ${FONT_MONO}`;
+    g.font = fontOf(CHECK_TYPE.head(h));
     g.fillText(ls[0] ?? '', w / 2, h * 0.11);
-    for (let i = 1; i < ls.length; i++) {
-      size = Math.floor(h * 0.085);
-      for (; size > 6; size--) {
-        g.font = `500 ${size}px ${FONT_MONO}`;
-        if (g.measureText(ls[i]).width <= w - 16) break;
-      }
-      g.fillText(ls[i], w / 2, h * (0.28 + i * 0.13));
-    }
+    g.font = fontOf(CHECK_TYPE.line(h));
+    for (let i = 1; i < ls.length; i++) g.fillText(ls[i], w / 2, h * (0.28 + i * 0.13));
     if (stamp) checkStamp(stamp)(g, w, h);
     tornEdge(g, w, h);
   };
@@ -199,11 +261,9 @@ export function checkStamp(stamp: () => string): DrawFn {
     g.translate(w / 2, h * STAMP_AT);
     g.rotate(-0.16);
     const text = stamp();
-    let s = Math.floor(h * 0.12);
-    for (; s > 6; s--) {
-      g.font = `800 ${s}px ${FONT_DISPLAY}`;
-      if (g.measureText(text).width <= w * 0.82) break;
-    }
+    const l = letter(canvasMeasure(g), { ...CHECK_TYPE.stamp(h), text, room: stampRoom(w) });
+    const s = l.size;
+    g.font = l.font;
     const tw = g.measureText(text).width;
     g.strokeStyle = '#D7263D';
     g.fillStyle = '#D7263D';
@@ -219,6 +279,11 @@ export function checkStamp(stamp: () => string): DrawFn {
 /** Where the stamp's centre sits down a guest check, as a share of its height from the top. */
 export const STAMP_AT = 0.72;
 
+/** The customer's words on a check of w x h: italics, wrapped, at most five lines. */
+export function quoteLettering(measure: Measure, quote: string, w: number, h: number): Lettering {
+  return letter(measure, { ...CHECK_TYPE.quote(h), text: quote, room: w - 20, wrap: true, most: QUOTE_LINES });
+}
+
 /** A guest check with the table across the top and a line in the customer's own words below, wrapped, in italics. */
 export function quoteCheck(table: () => string, quote: () => string): DrawFn {
   return (g, w, h) => {
@@ -226,27 +291,22 @@ export function quoteCheck(table: () => string, quote: () => string): DrawFn {
     g.fillStyle = '#3B2218';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.font = `700 ${Math.floor(h * 0.1)}px ${FONT_MONO}`;
+    g.font = fontOf(CHECK_TYPE.head(h));
     g.fillText(table(), w / 2, h * 0.11);
-    const text = quote();
-    let lines: string[] = [];
-    for (let size = Math.floor(h * 0.085); size > 6; size--) {
-      g.font = `italic 500 ${size}px ${FONT_MONO}`;
-      lines = wrapWords(g, text, w - 20);
-      if (lines.length <= 5 && lines.every((l) => g.measureText(l).width <= w - 20)) break;
-    }
-    for (let i = 0; i < lines.length; i++) g.fillText(lines[i], w / 2, h * (0.34 + i * 0.13));
+    const q = quoteLettering(canvasMeasure(g), quote(), w, h);
+    g.font = q.font;
+    for (let i = 0; i < q.lines.length; i++) g.fillText(q.lines[i], w / 2, h * (0.34 + i * 0.13));
     tornEdge(g, w, h);
   };
 }
 
-/** Words of `text` in lines no wider than `max` at the current font (a word longer than a line stands alone). */
-function wrapWords(g: CanvasRenderingContext2D, text: string, max: number): string[] {
+/** Words of `text` in lines no wider than `max` in `font` (a word longer than a line stands alone). */
+function wrapWords(measure: Measure, font: string, text: string, max: number): string[] {
   const out: string[] = [];
   let line = '';
   for (const word of text.split(' ')) {
     const next = line ? `${line} ${word}` : word;
-    if (line && g.measureText(next).width > max) {
+    if (line && measure(font, next) > max) {
       out.push(line);
       line = word;
     } else line = next;
@@ -273,6 +333,34 @@ function drawStar(g: CanvasRenderingContext2D, x: number, y: number, r: number):
   g.stroke();
 }
 
+/** A ticket on the rail, as written: its table, its ask, a colour ticket's zone, and the tip beside its star. */
+export interface RailLettering {
+  head: Lettering;
+  ask: Lettering;
+  zone: Lettering | null;
+  tip: Lettering;
+  /** The star's radius before the tip, px. */
+  star: number;
+}
+
+/**
+ * A rail ticket's lettering on a check of w x h, in the language of the moment: the table, the ask
+ * (wrapped to three lines), a colour ticket's zone, and the tip's amount (or "no tip") beside the star,
+ * which says what the amount is (the ticket screen spells it out).
+ */
+export function railLettering(measure: Measure, rt: Pick<RailTicket, 'k' | 'tip' | 'count' | 'zone' | 'variant'>, w: number, h: number): RailLettering {
+  const def = TICKETS[rt.k];
+  const room = checkRoom(w);
+  const star = h * 0.045;
+  return {
+    head: letter(measure, { ...CHECK_TYPE.head(h), text: def.table === 0 ? t('ticket.mgmt') : t('ticket.table', { n: def.table }), room }),
+    ask: letter(measure, { ...CHECK_TYPE.line(h), text: ticketOrderText(rt), room, wrap: true, most: ASK_LINES }),
+    zone: def.kind === 'colour' ? letter(measure, { ...CHECK_TYPE.zone(h), text: t(zoneNameKey(rt.zone)), room }) : null,
+    tip: letter(measure, { ...CHECK_TYPE.tip(h), text: rt.tip > 0 ? fmtMoney(rt.tip) : t('ticket.noTip'), room, beside: star * 2.6 }),
+    star,
+  };
+}
+
 /**
  * A ticket on the rail at the Pass: the table, what it asks for (wrapped to
  * three lines at most), the zone of a colour ticket, and the reward printed on
@@ -283,45 +371,28 @@ export function railCheck(get: () => Pick<RailTicket, 'k' | 'tip' | 'count' | 'z
   return (g, w, h) => {
     const rt = get();
     if (!rt) return;
-    const def = TICKETS[rt.k];
+    const l = railLettering(canvasMeasure(g), rt, w, h);
     checkPaper(g, w, h);
     g.fillStyle = '#3B2218';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.font = `700 ${Math.floor(h * 0.1)}px ${FONT_MONO}`;
-    g.fillText(def.table === 0 ? t('ticket.mgmt') : t('ticket.table', { n: def.table }), w / 2, h * 0.11);
-    const order = ticketOrderText(rt);
-    let size = Math.floor(h * 0.085);
-    let lines: string[] = [];
-    for (; size > 6; size--) {
-      g.font = `500 ${size}px ${FONT_MONO}`;
-      lines = wrapWords(g, order, w - 16);
-      if (lines.length <= 3 && lines.every((l) => g.measureText(l).width <= w - 16)) break;
-    }
-    for (let i = 0; i < lines.length; i++) g.fillText(lines[i], w / 2, h * (0.31 + i * 0.11));
-    if (def.kind === 'colour') {
-      const where = t(zoneNameKey(rt.zone));
-      let ws = Math.floor(h * 0.07);
-      for (; ws > 6; ws--) {
-        g.font = `400 ${ws}px ${FONT_MONO}`;
-        if (g.measureText(where).width <= w - 16) break;
-      }
-      g.fillText(where, w / 2, h * (0.31 + lines.length * 0.11 + 0.01));
+    g.font = l.head.font;
+    g.fillText(l.head.lines[0], w / 2, h * 0.11);
+    g.font = l.ask.font;
+    for (let i = 0; i < l.ask.lines.length; i++) g.fillText(l.ask.lines[i], w / 2, h * (0.31 + i * 0.11));
+    if (l.zone) {
+      g.font = l.zone.font;
+      g.fillText(l.zone.lines[0], w / 2, h * (0.31 + l.ask.lines.length * 0.11 + 0.01));
     }
     // the reward along the bottom: a star, then the tip
-    const tip = rt.tip > 0 ? t('ticket.tip', { tip: fmtMoney(rt.tip) }) : t('ticket.noTip');
-    let ts = Math.floor(h * 0.075);
-    const star = h * 0.045;
-    for (; ts > 6; ts--) {
-      g.font = `500 ${ts}px ${FONT_MONO}`;
-      if (g.measureText(tip).width + star * 2.6 <= w - 16) break;
-    }
+    g.font = l.tip.font;
+    const tip = l.tip.lines[0];
     const tw = g.measureText(tip).width;
-    const left = (w - (tw + star * 2.6)) / 2;
-    drawStar(g, left + star, h * 0.82, star);
+    const left = (w - (tw + l.star * 2.6)) / 2;
+    drawStar(g, left + l.star, h * 0.82, l.star);
     g.fillStyle = '#3B2218';
     g.textAlign = 'left';
-    g.fillText(tip, left + star * 2.6, h * 0.82);
+    g.fillText(tip, left + l.star * 2.6, h * 0.82);
     tornEdge(g, w, h);
   };
 }
@@ -334,6 +405,15 @@ export interface BoardLive {
 
 /** Rule names written on the chalkboard before the rest are summed up as "+n". */
 const BOARD_LINES = 5;
+
+/** The chalkboard's title and its rule names, as set on a board of w x h. */
+export const BOARD_TYPE = {
+  title: (h: number): SignType => ({ font: FONT_DISPLAY, weight: 800, size: Math.floor(h * 0.095), pad: 10 }),
+  /** The title's band down the top of the board, px. */
+  band: (h: number): number => h * 0.17,
+  name: (h: number) => ({ style: '700', family: FONT_DISPLAY, size: Math.floor(((h * 0.6) / BOARD_LINES) * 0.62) }),
+  nameRoom: (w: number): number => w - 40,
+} as const;
 
 /**
  * The house rules chalkboard at the Pass: the title, a star with the number
@@ -352,7 +432,7 @@ export function chalkBoard(get: () => BoardLive): DrawFn {
     g.fillStyle = wipe;
     g.fillRect(0, 0, w, h);
     const chalk = 'rgba(244,241,232,0.92)';
-    fitText(g, t('sign.perks'), w, h * 0.17, { font: FONT_DISPLAY, weight: 800, color: chalk, maxSize: h * 0.12, pad: 10 });
+    signText(g, t('sign.perks'), w, BOARD_TYPE.band(h), { ...BOARD_TYPE.title(h), color: chalk });
     g.strokeStyle = 'rgba(244,241,232,0.7)';
     g.lineWidth = 2;
     g.beginPath();
@@ -376,28 +456,26 @@ export function chalkBoard(get: () => BoardLive): DrawFn {
     if (live.held.length > names.length) names.push('+' + fmtInt(live.held.length - names.length));
     const top = h * 0.36;
     const step = (h * 0.6) / BOARD_LINES;
-    let size = Math.floor(step * 0.62);
-    for (; size > 6; size--) {
-      g.font = `700 ${size}px ${FONT_DISPLAY}`;
-      if (names.every((n) => g.measureText(n).width <= w - 40)) break;
-    }
+    g.font = fontOf(BOARD_TYPE.name(h));
     for (let i = 0; i < names.length; i++) {
       const y = top + (i + 0.5) * step;
       g.fillStyle = chalk;
       g.beginPath();
       g.arc(18, y, 3, 0, Math.PI * 2);
       g.fill();
-      g.font = `700 ${size}px ${FONT_DISPLAY}`;
       g.fillText(names[i], 28, y + 1);
     }
   };
 }
 
-/** A paper flag or notice: white, mono lettering. */
+/** A paper note's lettering on a note of height h: condensed, a quarter of the note's height (room for two lines). */
+export const noteType = (h: number): SignType => ({ font: FONT_DISPLAY, weight: 700, size: Math.floor(h * 0.25), pad: 8 });
+
+/** A paper flag or notice: white, condensed lettering. */
 export function paperNote(text: () => string, color = '#3B2218', bg = '#FAFAF7'): DrawFn {
   return (g, w, h) => {
     g.fillStyle = bg;
     g.fillRect(0, 0, w, h);
-    fitText(g, text(), w, h, { font: FONT_DISPLAY, weight: 700, color, maxSize: h * 0.5, pad: 8 });
+    signText(g, text(), w, h, { ...noteType(h), color });
   };
 }

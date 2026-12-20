@@ -15,9 +15,9 @@ import { DU, DV, GU, R_MAJOR, R_TUBE, V_MAX, ringAt, slotHash, slotU, slotV, sur
 import { TAU } from '../sim/dmath.ts';
 import type { World } from '../sim/worldgen.ts';
 import type { RailTicket } from '../sim/state.ts';
-import { t } from '../i18n/index.ts';
+import { t, type StrKey } from '../i18n/index.ts';
 import { MeshBuilder } from './build.ts';
-import { chalkBoard, enamelPlate, guestCheck, paperNote, quoteCheck, railCheck, type BoardLive, type SignAtlas } from './signs.ts';
+import { chalkBoard, enamelPlate, guestCheck, paperNote, quoteCheck, railCheck, type AtlasRect, type BoardLive, type SignAtlas } from './signs.ts';
 import { makeSolidMaterial } from './solid.ts';
 
 const CHROME = '#C9CED6';
@@ -70,6 +70,33 @@ function plateCorners(x: number, zc: number, w: number, h: number): Quad {
     [x, w / 2, zc + h / 2],
     [x, -w / 2, zc + h / 2],
   ];
+}
+
+/**
+ * The lettered plates at the Pass and along the frosting's edges: their string, their size in the sign
+ * atlas and the one size their lettering is set at, px. The lettering is never made smaller to fit
+ * (LOC-011): tests/content/signfit.test.ts checks that every plate's string fits at its size in both
+ * languages, and a string that does not is shortened.
+ */
+export const PLATES = {
+  chute: { key: 'sign.chute', w: 240, h: 80, size: 42 },
+  locker: { key: 'sign.locker', w: 300, h: 100, size: 62 },
+  clock: { key: 'sign.clock', w: 240, h: 60, size: 35 },
+  lostfound: { key: 'sign.lostfound', w: 300, h: 64, size: 38 },
+  jukebox: { key: 'sign.jukebox', w: 200, h: 56, size: 31 },
+  plaques: { key: 'sign.plaques', w: 340, h: 56, size: 31 },
+  edge: { key: 'sign.edge', w: 360, h: 200, size: 30 },
+} as const satisfies Record<string, { key: StrKey; w: number; h: number; size: number }>;
+
+/** The other lettered things in the sign atlas, px: a check on the rail, the house rules chalkboard, the flag by the last sprinkle. */
+export const CHECK_PX = { w: 180, h: 260 } as const;
+export const BOARD_PX = { w: 240, h: 318 } as const;
+export const LAST_FLAG_PX = { w: 256, h: 128 } as const;
+
+/** Reserve a plate in the atlas, lettered in `fg` on `bg`. */
+function addPlate(atlas: SignAtlas, name: keyof typeof PLATES, bg: string, fg: string): AtlasRect {
+  const p = PLATES[name];
+  return atlas.add(p.w, p.h, enamelPlate(() => t(p.key), bg, fg, p.size));
 }
 
 /** A check on the ticket rail, in the rail's own frame: its face this far in front, its centre this high, its width and height, metres. */
@@ -201,7 +228,7 @@ const PROPS: Record<PassProp['id'], PropFn> = {
     // sign on a post behind the funnel (the post stands behind the board, not through its face)
     b.color(CHROME, 0.9).cyl(-0.46, 0.3, -0.05, 1.72, 0.022, 8);
     b.color(CHOC, 0.3).box(-0.42, 0.3, 1.6, 0.03, 0.66, 0.24);
-    const r = atlas.add(240, 80, enamelPlate(() => t('sign.chute'), BUTTER, CHOC));
+    const r = addPlate(atlas, 'chute', BUTTER, CHOC);
     sg.color('#FFFFFF', 0.35).push().translate(-0.42, 0.3, 0).texQuad(...plateCorners(0.017, 1.6, 0.62, 0.2), r).pop();
   },
 
@@ -214,7 +241,7 @@ const PROPS: Record<PassProp['id'], PropFn> = {
     b.color('#17605F', 0.3);
     for (let i = 0; i < 4; i++) b.box(0.268, -0.24, 1.42 + i * 0.05, 0.006, 0.26, 0.018).box(0.268, 0.24, 1.42 + i * 0.05, 0.006, 0.26, 0.018);
     b.color(CHOC, 0.3).box(0.05, 0, 1.92, 0.05, 0.8, 0.3);
-    const r = atlas.add(300, 100, enamelPlate(() => t('sign.locker'), BUTTER, CHOC));
+    const r = addPlate(atlas, 'locker', BUTTER, CHOC);
     sg.color('#FFFFFF', 0.35).texQuad(...plateCorners(0.078, 1.92, 0.74, 0.25), r);
     // the lamp that blinks until the locker has been opened once: its holder here, the bulb in lockerLamp()
     b.color(CHROME, 0.9).cyl(-0.05, 0.36, 1.75, 1.8, 0.05, 10);
@@ -245,11 +272,11 @@ const PROPS: Record<PassProp['id'], PropFn> = {
       const { y, tilt } = railPlace(i, places);
       const r =
         i === 0
-          ? atlas.add(180, 260, (g, w, h) => {
+          ? atlas.add(CHECK_PX.w, CHECK_PX.h, (g, w, h) => {
               if (live.last) last(g, w, h);
               else if (!live.orderHidden) order(g, w, h);
             })
-          : atlas.add(180, 260, railCheck(() => live.rail[i - 1]));
+          : atlas.add(CHECK_PX.w, CHECK_PX.h, railCheck(() => live.rail[i - 1]));
       sg.color('#FFFFFF', 0.12).push().translate(0, y, 0).rotate(2, tilt).texQuad(...plateCorners(RAIL_CHECK.x, RAIL_CHECK.z, RAIL_CHECK.w, RAIL_CHECK.h), r).pop();
       b.color(CHERRY, 0.6).box(0.02, y, 1.585, 0.02, 0.06, 0.03);
     }
@@ -293,7 +320,7 @@ const PROPS: Record<PassProp['id'], PropFn> = {
     b.color(CHOC, 0.3).box(0.147, 0.0, 1.545, 0.006, 0.014, 0.1).box(0.147, 0.035, 1.5, 0.006, 0.08, 0.014);
     b.color(CHERRY, 0.5).box(0.148, 0, 1.5, 0.008, 0.02, 0.02);
     b.color(CHOC, 0.2).box(0.132, 0, 1.2, 0.01, 0.2, 0.03);
-    const r = atlas.add(240, 60, enamelPlate(() => t('sign.clock'), CHOC, BUTTER));
+    const r = addPlate(atlas, 'clock', CHOC, BUTTER);
     sg.color('#FFFFFF', 0.3).texQuad(...plateCorners(0.134, 1.76, 0.4, 0.1), r);
     b.color(CHOC, 0.3).box(0.11, 0, 1.76, 0.04, 0.44, 0.13);
   },
@@ -303,7 +330,7 @@ const PROPS: Record<PassProp['id'], PropFn> = {
     b.box(0, 0, 0.26, 0.32, 0.9, 0.035).box(0, 0, 0.68, 0.32, 0.9, 0.035).box(0, 0, 1.1, 0.32, 0.9, 0.035);
     b.color('#5E381D', 0.18).box(-0.15, 0, 0.6, 0.02, 0.9, 1.3);
     b.color(CHOC, 0.3).box(0.02, 0, 1.33, 0.05, 0.96, 0.2);
-    const r = atlas.add(300, 64, enamelPlate(() => t('sign.lostfound'), WHITE, CHOC));
+    const r = addPlate(atlas, 'lostfound', WHITE, CHOC);
     sg.color('#FFFFFF', 0.3).texQuad(...plateCorners(0.048, 1.33, 0.9, 0.16), r);
   },
 
@@ -333,7 +360,7 @@ const PROPS: Record<PassProp['id'], PropFn> = {
     for (let i = 0; i < 6; i++) b.box(0.245, 0, 0.36 + i * 0.07, 0.01, 0.5, 0.03);
     b.color(CHROME, 0.92).box(0.25, 0, 0.84, 0.02, 0.56, 0.04);
     b.color('#A81B2E', 0.5).box(0, 0, 0.0, 0.52, 0.86, 0.08);
-    const r = atlas.add(200, 56, enamelPlate(() => t('sign.jukebox'), CHOC, NEON_AQUA));
+    const r = addPlate(atlas, 'jukebox', CHOC, NEON_AQUA);
     sg.color('#FFFFFF', 0.3).texQuad(...plateCorners(0.243, 0.95, 0.42, 0.11), r);
   },
 
@@ -341,7 +368,7 @@ const PROPS: Record<PassProp['id'], PropFn> = {
     b.color(CHOC, 0.3).box(0, -0.52, 0.5, 0.06, 0.06, 1.1).box(0, 0.52, 0.5, 0.06, 0.06, 1.1);
     b.color(TEAL, 0.45).box(0, 0, 1.3, 0.05, 1.24, 0.86);
     b.color(CHOC, 0.3).box(0.01, 0, 1.78, 0.06, 1.3, 0.12);
-    const r = atlas.add(340, 56, enamelPlate(() => t('sign.plaques'), BUTTER, CHOC));
+    const r = addPlate(atlas, 'plaques', BUTTER, CHOC);
     sg.color('#FFFFFF', 0.3).texQuad(...plateCorners(0.042, 1.78, 1.1, 0.1), r);
     // a dull place for every plaque and badge, waiting
     for (let i = 0; i < ACHIEVEMENTS.length; i++) {
@@ -357,7 +384,7 @@ const PROPS: Record<PassProp['id'], PropFn> = {
     // diner: two framed slates leaning together, the same chalk on both, so it
     // reads from either side. Each panel is modelled upright facing +x, then
     // leaned back onto its foot; the back panel is the front turned round.
-    const r = atlas.add(240, 318, chalkBoard(() => live.perks));
+    const r = atlas.add(BOARD_PX.w, BOARD_PX.h, chalkBoard(() => live.perks));
     const foot = BOARD_H * Math.sin(BOARD_TILT);
     const hw = BOARD_W / 2;
     for (const side of [1, -1]) {
@@ -439,7 +466,7 @@ export function buildPass(world: World, atlas: SignAtlas, live: PassLive = newPa
     const b = new MeshBuilder();
     const sg = new MeshBuilder();
     b.color('#E8C89A', 0.25).cyl(0, 0, -0.03, 0.42, 0.007, 6);
-    const r = atlas.add(256, 128, paperNote(() => t('sign.last'), CHERRY));
+    const r = atlas.add(LAST_FLAG_PX.w, LAST_FLAG_PX.h, paperNote(() => t('sign.last'), CHERRY));
     sg.color('#FFFFFF', 0.1).texQuad([0.008, 0.0, 0.25], [0.008, 0.3, 0.25], [0.008, 0.3, 0.4], [0.008, 0.0, 0.4], r);
     sg.color('#E9E9E2', 0.1).quad([0.006, 0.3, 0.25], [0.006, 0.0, 0.25], [0.006, 0.0, 0.4], [0.006, 0.3, 0.4]);
     // Stand it just behind the sprinkle, facing the Pass.
@@ -456,7 +483,7 @@ export function buildPass(world: World, atlas: SignAtlas, live: PassLive = newPa
 
   // Signs where the frosting ends, one about every 45 metres along both edges.
   {
-    const r = atlas.add(360, 200, enamelPlate(() => t('sign.edge'), WHITE, CHERRY));
+    const r = addPlate(atlas, 'edge', WHITE, CHERRY);
     for (const side of [1, -1]) {
       const v0 = side * (V_MAX - 0.55 / R_TUBE);
       const count = Math.round((TAU * ringAt(v0)) / 45);

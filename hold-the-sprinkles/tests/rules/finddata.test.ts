@@ -73,7 +73,7 @@ describe('the find card', () => {
     expect(findBonusText(F('fortuneSlip'))).toBe('Order tips +5%');
     expect(findBonusText(F('oldCoin'))).toBe('Pay per sprinkle +1%');
     setLocale('tr');
-    expect(findBonusText(F('birthdayCandle'))).toBe('Toplama hızı +%3');
+    expect(findBonusText(F('birthdayCandle'))).toBe('Cımbızlama hızı +%3');
   });
 
   it('shows dollars from a cent up, and nothing for less', () => {
@@ -140,7 +140,7 @@ describe('the Lost & Found screen', () => {
     expect(za.count).toBe(`1 / ${za.entries.length}`);
     for (const z of v2.zones) if (z !== za) expect(z.count).toBe(`0 / ${z.entries.length}`);
     setLocale('tr');
-    expect(shelfView(sim).count).toBe(`${FINDS.length - 1} eşyadan 1 tanesi bulundu`);
+    expect(shelfView(sim).count).toBe(`1 / ${FINDS.length - 1} eşya bulundu`);
   });
 
   it('says of the Hair only whether the fork can feel it, never where it is, until it is picked up', () => {
@@ -174,7 +174,7 @@ describe('the Lost & Found screen', () => {
     taken(sim, F('fortuneSlip'), F('scratchCard'), F('stamp'), F('birthdayCandle'));
     expect(shelfBonuses(sim)).toEqual(['Pluck rate +3%', 'Pouch size +6.1%', 'Order tips +11.4%']);
     setLocale('tr');
-    expect(shelfBonuses(sim)).toEqual(['Toplama hızı +%3', 'Kese boyu +%6,1', 'Sipariş bahşişleri +%11,4']);
+    expect(shelfBonuses(sim)).toEqual(['Cımbızlama hızı +%3', 'Kese boyu +%6,1', 'Sipariş bahşişleri +%11,4']);
   });
 
   it('is redrawn when a find is picked up, marked or certified, and only then', () => {
@@ -232,7 +232,7 @@ describe('the fork gauge', () => {
     expect(forkReading(sim)).toMatchObject({ word: 'candy', text: 'Popping candy' });
     setLocale('tr');
     Object.assign(sim.fork, signal({ heat: 0.9 }));
-    expect(forkReading(sim).text).toBe('Yandın');
+    expect(forkReading(sim).text).toBe('Yandınız');
   });
 
   it('points only with the needle and measures only with the readout: whole metres, tenths within ten', () => {

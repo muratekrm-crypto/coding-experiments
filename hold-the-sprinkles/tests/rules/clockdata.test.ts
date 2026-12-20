@@ -613,6 +613,34 @@ describe('the values the catalog prints', () => {
     expect(cert.chip).toMatch(/^Opens /);
   });
 
+  it('states every level\'s mechanic exactly: a number before and a different one after, in both languages (LOC-010)', () => {
+    // the brief: "Mechanics are stated exactly ("Brush radius 0.35 m -> 0.45 m")". The card's words
+    // say what changes; its values print the before and after from the derived stats, so a level
+    // whose two numbers print the same would state nothing.
+    const sim = newSim();
+    let checked = 0;
+    for (const loc of ['en', 'tr'] as const) {
+      setLocale(loc);
+      for (let i = 0; i < CATALOG.length; i++) {
+        const item = CATALOG[i];
+        if (item.planned || !item.stat || item.zones || item.id === CERT_ITEM || STAT_UNITS[item.stat] === 'flag') continue;
+        for (let lv = 0; lv < levelCount(item); lv++) {
+          sim.s.levels[i] = lv;
+          deriveStats(sim.s.levels, sim.d);
+          const v = itemValues(sim, i);
+          expect(v.cur, `${loc} ${item.id} level ${lv}`).not.toBeNull();
+          expect(v.next, `${loc} ${item.id} level ${lv}`).not.toBeNull();
+          expect(v.next, `${loc} ${item.id} level ${lv}: ${v.cur} -> ${v.next}`).not.toBe(v.cur);
+          checked++;
+        }
+        sim.s.levels[i] = 0;
+        deriveStats(sim.s.levels, sim.d);
+      }
+    }
+    setLocale('en');
+    expect(checked).toBeGreaterThan(60);
+  });
+
   it('estimates payback coarsely, and not at all for certificates or conveniences', () => {
     expect(fmtAbout(3)).toBe('5 s');
     expect(fmtAbout(42)).toBe('40 s');

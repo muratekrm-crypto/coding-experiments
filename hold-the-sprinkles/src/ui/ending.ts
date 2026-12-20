@@ -224,7 +224,7 @@ export class EndingScreen {
     g.appendChild(this.graph(r));
     const foot = el('div', 'receipt-axis receipt-axis-foot', g);
     el('span', '', foot).textContent = t('receipt.graphStart');
-    el('span', '', foot).textContent = `${t('receipt.graphEnd')} ${fmtClock(r.secs)}`;
+    el('span', '', foot).textContent = t('receipt.graphEnd', { time: fmtClock(r.secs) });
     rule();
 
     // the review card

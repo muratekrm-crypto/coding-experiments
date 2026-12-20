@@ -22,6 +22,24 @@ export function keyMark(label: string): string {
   return OPEN + label + CLOSE;
 }
 
+/**
+ * Fill an element with a table string whose {name} placeholders are elements
+ * (a styled number inside a sentence): the words stay in one key, in the
+ * language's own order, and only the element is put in its place.
+ */
+export function fillSlots(e: HTMLElement, text: string, slots: Record<string, HTMLElement>): void {
+  e.textContent = '';
+  let last = 0;
+  for (const m of text.matchAll(/\{(\w+)\}/g)) {
+    const slot = slots[m[1]];
+    if (!slot) continue;
+    if (m.index > last) e.append(text.slice(last, m.index));
+    e.append(slot);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) e.append(text.slice(last));
+}
+
 /** Fill an element with text in which keyMark() labels become key caps. */
 export function fillRich(e: HTMLElement, text: string): void {
   e.textContent = '';

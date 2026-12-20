@@ -206,7 +206,7 @@ export class TitleScreen {
       line('card.shiftTime', shiftTime(info.tick));
       if (info.endTick >= 0) line('card.finished', shiftTime(info.endTick), 'finished');
       const cleared = 1 - info.remaining / TOTAL_SPRINKLES;
-      line('card.cleared', `${fmtPercent(cleared)} · ${t('card.left', { n: fmtInt(info.remaining) })}`);
+      line('card.cleared', t('card.clearedValue', { pct: fmtPercent(cleared), n: fmtInt(info.remaining) }));
       line('card.earned', fmtMoney(info.earned));
       line('card.zones', t('card.zonesValue', { n: info.zones, total: ZONES.length }));
       line('card.lastPunch', fmtWhen(info.savedAt), 'when');

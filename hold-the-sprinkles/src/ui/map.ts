@@ -1587,12 +1587,18 @@ export class MapScreen {
       title = r < this.proj.rIn ? t('map.at.hole') : t('map.at.table');
     }
     setText(this.readTitle, title);
-    setText(this.readInfo, info.join(' · '));
+    // each fact is a whole string of its own, set side by side; the dot between them is drawn by the style
+    const shownInfo = info.join('\n');
+    if (this.readInfo.dataset.shown !== shownInfo) {
+      this.readInfo.dataset.shown = shownInfo;
+      this.readInfo.textContent = '';
+      for (const fact of info) el('span', 'map-fact', this.readInfo).textContent = fact;
+    }
 
     // what the two presses would do
     const pad = this.host.device() === 'pad';
-    this.hint(this.hintA, this.intent(sim, false), keyMark(pad ? 'A' : 'LMB'));
-    this.hint(this.hintB, this.intent(sim, true), keyMark(pad ? 'X' : 'RMB'));
+    this.hint(this.hintA, this.intent(sim, false), keyMark(pad ? 'A' : t('key.lmb')));
+    this.hint(this.hintB, this.intent(sim, true), keyMark(pad ? 'X' : t('key.rmb')));
     const helpKey = pad ? 'pad' : `kbm:${this.host.glyph('interact')}:${this.host.glyph('map')}`;
     if (helpKey !== this.helpKey) {
       this.helpKey = helpKey;

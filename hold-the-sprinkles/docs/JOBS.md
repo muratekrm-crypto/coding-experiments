@@ -151,7 +151,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   merged* (job M6-8; D302 to D307).
 - **M6-9** Heads-up layout at 1280 x 800, scaling, small and ultrawide windows, text scale 80 to 150%,
   minimum text sizes. Note from M6-23: the shift clock sits at the bottom centre (D330); move it if the
-  layout wants.
+  layout wants. Note from M6-12: text on the page is never shrunk to fit a box (the brief: shorten the
+  string instead); `scale.ts` scales the whole page with the window, and the two ellipsis rules
+  (`.map-left-zone`, `.bind-slot`) stay only as a guard. `tests/e2e/turkish.spec.ts` compares each kind of
+  text's pixel size between English and Turkish: a change of sizes keeps the two equal.
 - **M6-10** The audio mix: five volume controls, the limiter, the voice cap, resuming the audio, variation
   in pitch and timing, the podcast preset. Since M6-5 (D283) the brush, scraper and vac textures sit apart
   in the spectrum (about 2.4 kHz, 640 Hz and 6.4 kHz), and every grain loop, the Glazier's deck too, is
@@ -176,8 +179,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   limits. Runs after M6-23, so that its read-through covers the comfort set's new settings text. Notes from
   M6-23: the comfort set's Turkish (the settings groups, the Controls page with its informal imperatives,
   "Teker" for the wheel) is a first draft; the map's own click hints (`src/ui/map.ts`, `keyMark('LMB')` and
-  `keyMark('RMB')`) skip the string table, so Turkish shows LMB there instead of Sol tık. *Running from
-  2026-12-20* (job M6-12).
+  `keyMark('RMB')`) skip the string table, so Turkish shows LMB there instead of Sol tık. *Ran 2026-12-20,
+  merged* (job M6-12; D332 to D338).
 - **M6-13** Colour-blind mode: a safe palette and a pattern per variant; colour orders and the reticle name
   the colour; nothing carried by colour or sound alone. Found by M6-32 (D282): zone 1's purple in the safe
   palette (`#CC79A7`) is 10.9 to 15.4 ΔE from the pink frosting as lit, under the 20 the other pieces keep;
@@ -187,9 +190,18 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   test for each option M6-23 touched (hands, stomach, rebinding, full screen, the shift clock); add one for
   each remaining option (reduce flashing, reduced motion, text scale, colour-blind, pausing in the
   background, brightness and glow, the tube fade, the Glazier camera rows). Its @check test lists every
-  settings row by group: update the list when a row is added.
+  settings row by group: update the list when a row is added. Note from M6-12: a card or hint already on
+  screen keeps its language when the language is changed under it (an English commendation hint showed
+  behind a Turkish catalog picture); a test for the language row should find it.
 - **M6-15** The screenshot matrix (six window sizes; English, Turkish and a pseudo-locale) with the
-  overflow, overlap, off-screen and text-size checks, and the images looked at.
+  overflow, overlap, off-screen and text-size checks, and the images looked at. Notes from M6-12: lettering
+  in the world (signs, checks, the stamp, the chalkboard, the flag, the party banner) is set at one size for
+  each place and never shrunk (D335); `tests/content/signfit.test.ts` measures every string that can be
+  drawn there, in English and Turkish, with the bundled fonts. A pseudo-locale's longer strings will run
+  past a plate's edge on the canvas: decide whether the matrix judges the canvas lettering (the fit test can
+  take the pseudo-locale's strings) or the page only. `tests/e2e/turkish.spec.ts` already opens every card
+  screen in both languages at 1280 x 800 and compares each kind of text's pixel size; it runs in `npm run
+  verify` with the other browser tests.
 - **M6-16** Sound checks: every feedback row triggered and recorded; every effect and mood rendered offline
   and checked. `tests/sound/tools.test.ts` (M6-5, D283) already holds the tools' textures apart: no two
   share more than 60% of their energy across the spectrum. `tests/sound/band.test.ts` (M6-22, D287) renders

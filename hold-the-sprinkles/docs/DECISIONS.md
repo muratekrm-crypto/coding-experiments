@@ -5459,3 +5459,90 @@ Numbered, newest last. One or two sentences of reasoning each.
     level, nothing blurs with motion, and standing still the view does not drift. The hand model's small bob
     while walking is the hand, not the head (the brief: "No head bob, no motion blur, no camera sway by
     default"), and reduced motion removes it.
+- **D332. One register for the Turkish (M6, job M6-12; LOC-003).**
+  - The player is addressed with the polite "siz" ("Tıklayın", "kesenize"); buttons, key prompts and legends
+    use the bare stem, as Turkish software does ("Kapat", "{key} Zili çal"); the handbook's rules are in the
+    impersonal passive ("…indirilmez"), the deadpan voice of a staff manual. Customers' own quoted words
+    keep their own voice.
+  - *Rejected:* "sen" everywhere (too familiar for an employer speaking to staff); the mix of the two that
+    was there before.
+- **D333. One Turkish word for each thing (M6, job M6-12; LOC-001, LOC-003).**
+  - The glossary at the head of `src/content/strings/tr.ts`: sprinkle "şeker", pluck "cımbızlamak", tweezers
+    "cımbız" (the Plating Tweezers "Servis Cımbızı"), pouch "kese", the Pass "Tezgâh", tube inlet, tube and
+    chute "boru ağzı", "boru" and "oluk", frosting and glaze both "glazür", tile "karo", zone "bölge", crew
+    "ekip", order ticket "(sipariş) fişi", receipt "makbuz" (it was "fiş", which clashed with the ticket),
+    Gold Star "Altın Yıldız", perk and house rule "mekân kuralı", the Glazier "Cilacı", the Supply Locker
+    "Malzeme Dolabı", the Time Clock "Kart Saati" (it was "Mesai Saati", which reads as working hours; the
+    HUD's shift clock stays "Mesai", D330), shift "vardiya", clock in "kart basmak", the Dowsing Fork
+    "Define Çatalı", busbot "robot komi", suction post "vakum direği", Last Call "Son Çağrı", Management
+    "Yönetim", wages "Kazanç", milestone "kilometre taşı", commendations, plaque and badge "Takdirnameler",
+    "plaket" and "rozet", Second Helping "Bir Tabak Daha" (D182), find and Lost & Found "buluntu" and "Kayıp
+    Eşya", the Employee Handbook "Personel El Kitabı", the mouse buttons "Sol tık", "Orta tık", "Sağ tık"
+    and the wheel "Tekerlek".
+  - *Rejected:* synonyms for variety (a player reads a changed word as a different thing).
+- **D334. The length limits are counted in characters and held by a test in both languages (M6, job M6-12;
+  LOC-009).**
+  - The brief: "An item name fits in 22 characters, a description in two lines of about 60 characters, a
+    flavour line in one." `tests/content/strings.test.ts` holds names to 22 characters, descriptions to 120
+    (two lines of about 60) and flavour lines and other one-line texts to 64 with no line break, across the
+    catalog, perks (their rules measured with the numbers filled in), finds, plaques, the party, tickets,
+    milestones, tools and zones; the reticle's 28 stays.
+  - In the browser, `tests/e2e/turkish.spec.ts` opens each card screen in English and then in Turkish: the
+    layout check must pass, every kind of text must be the same pixel size as in English, and no English
+    string may be left on the Turkish screen.
+  - *Rejected:* limits in pixels for the page (the text scale changes them); shrinking long Turkish (the
+    brief: "shorten the string rather than shrinking the font").
+- **D335. Lettering in the world is set at one size for each place, never shrunk to fit (M6, job M6-12;
+  LOC-011).**
+  - The canvas signs, checks, the stamp, the chalkboard, the flag and the party banner used to shrink their
+    font until the string fitted, the English too (the stamp from 31 to 19 px, "HOLD THE SPRINKLES" to 15
+    px). Each place now has one size: the plates the size the English already had (the `PLATES` table in
+    `src/render/pass.ts`), every typed line on a check 0.058 of the check's height (15 px on the rail, 30 in
+    the cold open), the stamp 0.072, the customer's quote 0.085, the zone line 0.048, the tip 0.075, the
+    board's names about 23 px and its title about 30, the banner 0.62. A string that does not fit is
+    shortened.
+  - `tests/content/signfit.test.ts` measures every string that can be drawn there, in both languages, with
+    the bundled fonts (every ticket at each digit length of its count, every colour, zone and variant, tips
+    from cents to the largest compact amounts, every perk name), and a browser test checks that the canvas
+    measures exactly as the fit test does (the one difference found came from ı, which both the Latin and
+    the Latin Extended faces cover: the browser takes the face declared last, and the measurer now does
+    too).
+  - The rail ticket shows the tip's amount beside the star without the word "tip": $9,999.99, the widest tip
+    there can be, fits at 19 px, and "{tip} tip" fitted in neither language. The page itself never shrank
+    text to fit (`scale.ts` scales the whole page with the window); the two ellipsis rules
+    (`.map-left-zone`, `.bind-slot`) stay as a guard, and nothing in Turkish reaches them.
+  - *Rejected:* keeping the loops as a fallback (it would hide an overlong string); a 13 px tip that keeps
+    the word; wrapping the zone line.
+- **D336. No text is built from fragments, and a test keeps it so (M6, job M6-12; LOC-002).**
+  - `src/ui`, `src/app`, `src/render`, `src/platform`, `src/audio` and `main.ts` were searched; each piece
+    of player-facing text joined from parts went into one key with placeholders (new keys such as
+    `fmt.list`, `hud.caption`, `cat.maxedItem`, `cat.wages`, `cat.fund`, `card.clearedValue`; `fillSlots` in
+    `src/ui/dom.ts` puts elements into a string's placeholders). A label and its value in separate elements,
+    a sign before a number and the key caps are layout, not joining.
+  - `tests/content/fragments.test.ts` scans every source file that uses the string table and fails on a `t(`
+    inside a template literal, `t(...)` joined with `+`, a `.join` with a word-like separator (other than
+    key caps), literal mouse names, any value with letters straight after a placeholder (a suffix the other
+    language cannot take), and the Turkish "{key} tuşu" forms. No English string changed for length.
+  - *Rejected:* a lint rule (the linter has no plugin for this).
+- **D337. In Turkish the key cap takes the verb directly (M6, job M6-12; LOC-003).**
+  - "{key} basın" and "{key} basılı tutun", not "{key} tuşuna basın", because "Sol tık tuşuna" is wrong for
+    a mouse button; the fragment test (D336) enforces it.
+- **D338. The jokes made again in Turkish (M6, job M6-12; LOC-003).**
+  - The brief asks for Turkish equivalents "of this kind" instead of English puns carried across. Where the
+    English rests on English: "Tweezers, but plural." became "Bir taşla iki kuş vurulur. Cımbızla daha
+    fazlası." (the Turkish word is not plural); "An extension, in the plumbing sense." became "Uzatma.
+    Maçtaki değil, tesisattaki." (a match's extra time); "They work for crumbs. Literally." became "Üç
+    kuruşa değil, üç kırıntıya çalışırlar."; "Rated for glaze, grease and gravy." became "Yağa, yaşa ve
+    yapışkana dayanıklıdır." (the alliteration kept); "Rule 2. Your contract has been read." became Kural 2.
+    Altına "Okudum, anladım." yazınız.; "Customers are not to be swatted." became "Karasinek de müşteridir.
+    Müşteri velinimetimizdir; kovalanmaz."; "A rush is normal. Remain normal." became "Telaş olağandır.
+    Telaşlanmak olağan değildir.".
+  - Names: the plaque "Snap, Crackle" is "Çatır Çutur", "Second Thoughts" is "Vazgeçtim"; the perk "Third
+    hand" is "Üçüncü kol" ("üçüncü el" means third-hand goods); the domino's double six "Düşeş", the stamp's
+    first class "Taahhütlü"; the marble "Biri misketini kaçırmış. Belki aklını da." (on "aklını kaçırmak").
+    The edge sign is shortened to fit at its size, keeping the echo: "Ötesi yalnız personele. Ötesi yok."
+    Kept from before: "Kıl payı", "Dokuz ölç, bir kazı", ELİNE SAĞLIK, Dev Sipariş, Samanlıkta İğne (D182)
+    and SADE OLDU.
+  - No native speaker has read them yet; the demo shows a few.
+  - At the merge a test was added that holds the joke pair to the brief's words in both languages
+    (`tests/content/strings.test.ts`, "prints the brief's joke pair word for word"; LOC-004).
