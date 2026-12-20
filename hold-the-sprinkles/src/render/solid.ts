@@ -9,8 +9,13 @@
 // room only blurred to its outline, its highlights roll off before a facet can
 // turn white, and a fine grain runs along the model's `grain` axis. Gloss 0.85
 // is satin, 1.0 nearly polished.
+//
+// With `seeThrough` (the staff figure on the Glazier), the model is drawn see-through in a small disc
+// on screen round a point it is given (where the Fan Remote's gust would land): it gives way there, so
+// the point the player aims at is never hidden behind it. The disc is measured in shares of the view's
+// height, so it is the same size on screen whatever the resolution.
 
-import { DoubleSide, FrontSide, GLSL3, RawShaderMaterial, Vector3, type IUniform, type Texture } from 'three';
+import { DoubleSide, FrontSide, GLSL3, RawShaderMaterial, Vector3, Vector4, type IUniform, type Texture } from 'three';
 import { HEADER, LIGHTING } from './glsl.ts';
 
 const VERT = /* glsl */ `
@@ -31,6 +36,9 @@ out vec4 vColor;
 #ifdef BRUSHED
 out vec3 vLocal;
 #endif
+#ifdef SEE_THROUGH
+out vec4 vClip;
+#endif
 void main() {
   vec4 w = modelMatrix * vec4(position, 1.0);
 #ifdef BRUSHED
@@ -43,6 +51,9 @@ void main() {
   vUv = uv;
 #endif
   gl_Position = projectionMatrix * viewMatrix * w;
+#ifdef SEE_THROUGH
+  vClip = gl_Position;
+#endif
 }
 `;
 
@@ -69,6 +80,14 @@ in vec3 vLocal;
 uniform vec3 uGrainA;
 uniform vec3 uGrainB;
 float grainHash(float x) { return fract(sin(x * 12.9898) * 43758.5453); }
+#endif
+#ifdef SEE_THROUGH
+in vec4 vClip;
+// the point it gives way round (x, y in normalised device coordinates), the view's aspect, and 1 when on
+uniform vec4 uSee;
+// the disc: see-through to this radius, whole again from this one (shares of the view's height), and how
+// much of the model is left at its middle
+uniform vec3 uSeeR;
 #endif
 out vec4 fragColor;
 void main() {
@@ -123,16 +142,31 @@ void main() {
   }
   col = applyFog(col, length(uCamPos - vWorld) * uFogScale);
   fragColor = finalize(col);
+#ifdef SEE_THROUGH
+  if (uSee.w > 0.5) {
+    vec2 d = vClip.xy / vClip.w - uSee.xy;
+    float r = 0.5 * length(vec2(d.x * uSee.z, d.y));
+    fragColor.a = mix(uSeeR.z, 1.0, smoothstep(uSeeR.x, uSeeR.y, r));
+  }
+#endif
 }
 `;
 
 export function makeSolidMaterial(
   shared: Record<string, IUniform>,
   hdr: boolean,
-  opts: { map?: Texture; doubleSide?: boolean; noFog?: boolean; bounce?: boolean; brushed?: { grain: 'x' | 'y' } } = {},
+  opts: {
+    map?: Texture;
+    doubleSide?: boolean;
+    noFog?: boolean;
+    bounce?: boolean;
+    brushed?: { grain: 'x' | 'y' };
+    seeThrough?: { inner: number; outer: number; left: number };
+  } = {},
 ): RawShaderMaterial {
   const defines: Record<string, number> = {};
   if (opts.brushed) defines.BRUSHED = 1;
+  if (opts.seeThrough) defines.SEE_THROUGH = 1;
   if (hdr) defines.HDR_TARGET = 1;
   if (opts.map) defines.USE_MAP = 1;
   if (opts.bounce) defines.USE_BOUNCE = 1;
@@ -143,6 +177,10 @@ export function makeSolidMaterial(
     const along = opts.brushed.grain;
     uniforms.uGrainA = { value: along === 'x' ? new Vector3(0, 900, 0) : new Vector3(0, 0, 900) };
     uniforms.uGrainB = { value: along === 'x' ? new Vector3(0, 0, 900) : new Vector3(900, 0, 0) };
+  }
+  if (opts.seeThrough) {
+    uniforms.uSee = { value: new Vector4(0, 0, 1, 0) };
+    uniforms.uSeeR = { value: new Vector3(opts.seeThrough.inner, opts.seeThrough.outer, opts.seeThrough.left) };
   }
   if (opts.bounce) {
     uniforms.uBounceDir = { value: new Vector3(0, -1, 0) };
@@ -155,5 +193,7 @@ export function makeSolidMaterial(
     uniforms,
     defines,
     side: opts.doubleSide ? DoubleSide : FrontSide,
+    // drawn after everything opaque, so that what it gives way to is already there to show through
+    transparent: !!opts.seeThrough,
   });
 }

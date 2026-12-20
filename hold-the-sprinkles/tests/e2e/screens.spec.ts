@@ -484,6 +484,11 @@ const GUST_AWAY = `
   const f = h.feedback();
   if (f.gustFoot.shown !== 2 || f.winds < 10 || f.gusted < 20) throw new Error('no gust drawn: ' + JSON.stringify(f));`;
 
+/** ... and the staff figure at the wheel gives way round the point the gust would land on (M6-6). */
+const STAFF_GIVES_WAY = `
+  const seen = h.render();
+  if (seen.staffSee !== 1 || !(seen.camAway > 4)) throw new Error('the figure does not give way behind the Glazier: ' + JSON.stringify(seen));`;
+
 /** Pointed far beyond the fan's reach, a press: the reach is drawn round the feet and the hint says why. */
 const GUST_FAR = `
   const q = h.state().player;
@@ -998,6 +1003,51 @@ const FIXTURES: Fixture[] = [
       const drive = { yaw: 0.25, aimYaw: 0.25, aimPitch: -0.45, mf: 1 };
       for (let i = 0; i < 6; i++) h.play(20, drive, 1 / 3);
       h.play(1, drive, 0.05);`,
+  },
+  {
+    // The staff figure at the wheel from the side (M6-6): the Glazier driven two seconds, then the camera
+    // turned a quarter round to look across it from its right.
+    name: 'staff-side',
+    stage: `${own([['ride.unlock', 1], ALL_CERTS])}
+      const s0 = h.state();
+      h.teleport(s0.player.u + 8 / ${R_MAJOR}, s0.player.v + 5 / ${R_TUBE});
+      h.play(1, { yaw: 0.25, aimYaw: 0.25, aimPitch: -0.3 }, 0);
+      if (!h.command({ t: 'tool', tool: 4 })) throw new Error('ride refused');
+      h.look(0.25, -0.3);
+      h.overlay('none');
+      const drive = { yaw: 0.25, aimYaw: 0.25, aimPitch: -0.3, mf: 1 };
+      for (let i = 0; i < 6; i++) h.play(20, drive, 1 / 3);
+      const side = { yaw: 0.25 + Math.PI / 2, aimYaw: 0.25 + Math.PI / 2, aimPitch: -0.22, mf: 1 };
+      h.look(side.yaw, side.aimPitch);
+      h.play(1, side, 0.05);`,
+  },
+  // From the Glazier's seat, the camera behind it, the Fan Remote pointed at the glaze 15 m straight ahead (M6-6):
+  // the reticle, and the gust's landing point under it, just over the driver's paper hat.
+  // The figure gives way round that point (render/vehicles.ts, STAFF_SEE): the head keeps its outline, the glaze shows
+  // through the reticle (measured in tests/rules/staff.test.ts).
+  { name: 'staff-aim', stage: FAN_AIMED(true, 15, 0, STAFF_GIVES_WAY) },
+  // ... and 12 m ahead, 5 m to the left: the camera a little round to the side.
+  { name: 'staff-aim-left', stage: FAN_AIMED(true, 12, 5, STAFF_GIVES_WAY) },
+  {
+    // The ending watched from the Glazier's seat (M6-6): the reference shift's last one plucked, the Glazier
+    // chosen in front of the bell and the bell rung from the seat, the camera behind it; the plate up at
+    // 5.5 s, the staff figure at the wheel in front of the hand across the hole.
+    name: 'staff-ending',
+    stage: `${PLUCKED}
+      h.teleport(${0.75 / R_MAJOR}, ${-0.6 / R_TUBE});
+      const face = { yaw: ${-Math.PI / 2}, aimYaw: ${-Math.PI / 2}, aimPitch: 0.1 };
+      h.look(face.yaw, face.aimPitch);
+      h.play(1, face, 0);
+      if (!h.command({ t: 'tool', tool: 4 })) throw new Error('ride refused');
+      for (let i = 0; i < 5; i++) h.play(1, face, 0.1);
+      if (!h.command({ t: 'bell' })) throw new Error('the bell was refused from the seat');
+      h.advance(0.1, 20);
+      const rung = h.state();
+      if (rung.endTick < 0 || !(rung.ending > 0)) throw new Error('the bell did not end the shift: ' + rung.endTick + ', ' + rung.ending);
+      h.look(${-Math.PI / 2 + 0.2}, 0.12);
+      h.advance(5.4, 20);
+      const r = h.render();
+      if (r.endHand !== 1 || !(r.camAway > 4)) throw new Error('not the hand from behind the Glazier: ' + JSON.stringify(r));`,
   },
   {
     // A suction post half a minute after it was set down: the cleared circle

@@ -143,8 +143,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   and sound; the tweezers' size on screen. Found by M6-17: the tools' steel reflects the whole room (D273)
   and shows bright patches (`docs/screenshots/m6/art/art-room` and `ceiling-fan`). *Ran 2026-12-20, merged*
   (job M6-5; D283).
-- **M6-6** The staff figure (apron, paper hat) for the ride-on's third-person view and the ending. *Running
-  from 2026-12-20* (job M6-6).
+- **M6-6** The staff figure (apron, paper hat) for the ride-on's third-person view and the ending. *Ran
+  2026-12-20, merged* (job M6-6; D284 to D286).
 - **M6-7** Zone outlines warped with noise and the colour boundary softened (a world-generation change:
   balance checked again).
 - **M6-8** The cold open (at most 20 s, skippable), with control starting at the Pass.

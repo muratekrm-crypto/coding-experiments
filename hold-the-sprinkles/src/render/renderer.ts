@@ -320,6 +320,8 @@ export class GameRenderer {
   lampLit = false;
   /** For tests: how far the camera sits from the eye this frame, metres (0 in the seat, several behind the Glazier). */
   camAway = 0;
+  /** Where the fan's gust would land on screen this frame (fanPointOnScreen). */
+  private readonly seePoint = { x: 0, y: 0, aspect: 1 };
   /**
    * For tests: where in its swell the straggler glow is this frame (0 at its faintest, 0.5 at its fullest) and
    * the share it is down by (straggler.ts).
@@ -964,6 +966,26 @@ export class GameRenderer {
   }
 
   /**
+   * Where the Fan Remote's gust would land, on screen, for the staff figure to give way round (D215 left the
+   * point hidden behind the driver's head): the point on the glaze the rules found under the aim, projected
+   * by this frame's camera. Null when the fan is not aimed, the aim finds no glaze, or the point is behind
+   * the camera.
+   */
+  private fanPointOnScreen(view: View): { x: number; y: number; aspect: number } | null {
+    const plan = view.fan;
+    if (plan === null || plan.why === 'aim' || view.third <= 0) return null;
+    surfacePoint(plan.tu, plan.tv, 0, _p);
+    _v3.set(_p[0], _p[1], _p[2]).applyMatrix4(this.camera.matrixWorldInverse);
+    if (_v3.z >= -this.camera.near) return null;
+    _v3.applyMatrix4(this.camera.projectionMatrix);
+    const see = this.seePoint;
+    see.x = _v3.x;
+    see.y = _v3.y;
+    see.aspect = this.camera.aspect;
+    return see;
+  }
+
+  /**
    * The Fan Remote's swath on the glaze. While a gust blows: where it lands,
    * its front, and the ground still ahead of it. Before one, while the remote
    * is aimed (view.fan): where it would land, washed in from where it touches
@@ -1308,6 +1330,7 @@ export class GameRenderer {
         speed: Math.abs(p.rideV),
         calm: this.reducedMotion ? 1 : 0,
         time: this.time,
+        see: this.fanPointOnScreen(view),
       });
     } else {
       this.glazier.hide();

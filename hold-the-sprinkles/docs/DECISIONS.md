@@ -4862,3 +4862,66 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected.* An all-steel fork: two plain steel tools. A new gloss band for brushed metal: it would
     change other props (the party's decorations use gloss 1.1). A cube map: an asset. A sound per brush
     stroke.
+- **D284. The staff figure: an apron tied cross-back, so it reads from behind (M6, job M6-6; ART-007).**
+  - *Why.* The default camera sees the driver from behind, where a bib apron does not show: the figure was a
+    yellow block with a bald head under the hat.
+  - *The figure* (`driverModel`, `src/render/vehicles.ts`): a butter-yellow shirt, chocolate trousers, a
+    white bib apron with a lap skirt and a cherry pocket; white straps over the shoulders cross on the back
+    down to a band and a bow at the waist; dark hair at the back of the head under a slightly bigger paper
+    hat with a cherry band. Boxes, tubes and spheres in the palette's colours, lit by the rig like every
+    prop. The seat back is lower (its top from 1.13 m to 0.96 m), so the straps show. From the side the lap
+    skirt, the band, a strap and the hat read.
+  - *A little life.* Into a turn the shoulders turn up to 0.14 rad and the figure leans up to 0.06 rad,
+    following the Glazier's own turn rate (time constant 1/6 s); none with reduced motion, where it tells
+    the player nothing the turning view does not. Still 5 draws on the Glazier.
+  - *Rejected:* a steering wheel that turns with hands on it (the ring is round, so only a spoke would show
+    the turn, and hands drawn with the wheel would float in the first-person seat view); a shirt in booth
+    teal or cherry (it merges with the machine or the seat).
+  - *Test.* `tests/rules/staff.test.ts` (the 5 draws, the lean and its return, no lean with reduced motion);
+    screens `glazier`, `staff-side` (new), looked at (`docs/screenshots/m6/staff/`).
+- **D285. Behind the Glazier the figure gives way round the gust's landing point (M6, job M6-6; closes
+  D215's first open point; TOOL-016).**
+  - *Why.* The third-person camera orbits the point the fan is aimed from, 1.45 m over the seat (D215), so
+    the reticle's line passes 0.2 m behind that point, at 1.45 to 1.55 m for any aim at the glaze: through
+    the driver's head. The landing point hid behind it for 140 of 312 aims measured (4 to 20 m out, straight
+    behind to 90 degrees either side, both deck widths, fields of view 60, 80 and 110).
+  - *The rule.* While the Fan Remote is aimed from the seat, the figure is drawn see-through in a small disc
+    on screen round the landing point the rules found, projected with the frame's camera
+    (`fanPointOnScreen`, `src/render/renderer.ts`; Steady Hands' offset reticle followed). The disc is
+    see-through to 6.5 px and whole again from 12.5 px at 800 px tall (shares of the view's height,
+    `STAFF_SEE`), with 12% of the figure left in its middle. The reticle's hole is 5.5 px in radius and its
+    ring reaches 9.7 px: the hole shows the glaze and the head keeps its outline. The head's parts are drawn
+    outside in (hat, hair, head, neck), so from behind one layer shows over the glaze, not three. The figure
+    has its own material (a `seeThrough` option in `src/render/solid.ts`) and is drawn after everything
+    opaque. The renderer decides nothing; the rules are unchanged.
+  - *Measured.* At most 22.6% of the figure over any pixel of the reticle's hole (two layers), 12% from
+    straight behind; what the figure gives up fits under the reticle's ring (2.1% of the figure at a field
+    of view of 60, 4.3% to 4.7% at 80).
+  - *Rejected:* a lower figure (the hat would have to stop near 1.29 m: a seat about 0.4 m lower, the figure
+    sitting inside the tub); a seat off the centre line (it moves the hidden aims to about 56 degrees to one
+    side); raising the aim's height with the camera (a rules change: where a gust lands for an aim, and the
+    model player's figures); a camera that looks at the landing point (its direction would jump whenever the
+    distance does); a disc of 26 px or a hard hole (tried and looked at: a headless figure under a floating
+    hat); the whole Glazier see-through (only points under the machine itself are hidden by it).
+  - *Open.* At 150% text size the reticle's hole (about 8 px) is wider than the fully see-through part (6.5
+    px), though still mostly see-through. Whether a gust from the seat is effortless is still the user's to
+    judge (TOOL-016). D215's other open points stand.
+  - *Test.* `tests/rules/staff.test.ts` projects the figure's own triangles from the camera as `placeCamera`
+    places it, culls back faces and blends in draw order with a depth test, over the 312 aims; screens
+    `staff-aim` and `staff-aim-left` (new) check `render().staffSee`; the before and after zoom is in
+    `docs/screenshots/m6/staff/`.
+- **D286. The ending's body is the figure seen from the seat; on foot the ending needs none (M6, job M6-6;
+  ART-007).**
+  - *Why.* The brief: "The third-person ride-on view and the ending do need a body". D174: "The camera is
+    never taken over", and while the ending plays the player walks, looks and changes tools. So the body
+    belongs where the player's own camera can see it: the bell can be rung from the Glazier's seat (Interact
+    offers it there), and the player can climb on while the ending plays; either way the figure at the wheel
+    watches the giant hand take the plate (screen `staff-ending`, new). On foot the view is first person
+    and, as with the tools ("no arms are needed"), the ending needs nothing more there.
+  - *Rejected:* a third-person shot at the bell (it breaks D174); a shadow shaped like the player (the
+    room's only shadows are soft round contact shadows: a new lighting rule for one moment); hands ringing
+    the bell in first person (arms the brief says are not needed); a reflection (there are no scene
+    reflections, only the room drawn in code).
+  - *Open.* In `staff-ending` the giant's arm and the lifted plate show behind the Pass's decorations, the
+    fingers on the rim mostly hidden; the white straps and hat read lavender-grey under the pink room, as
+    the steel did before D283.

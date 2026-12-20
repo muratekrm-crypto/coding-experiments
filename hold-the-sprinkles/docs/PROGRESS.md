@@ -377,6 +377,16 @@ and at each milestone exit.
   staff figure) and M6-22 (tier 4, the music: nothing played any before; a demo follows it). M6-11, the
   other two moods, builds on M6-22's band and waits for it. Usage by the session's own count about 42% ($816
   at 12:26 UTC); no new job starts past about 46%, and the work stops to ask before 48%.
+- Merged 2026-12-20 at about 13:25 UTC: M6-6 (tier 3, the staff figure, D284 to D286), back after 48
+  minutes. The driver on the Glazier now reads as diner staff from behind: a white apron tied cross-back
+  over a butter-yellow shirt, hair under the paper hat, a lower seat back; it leans a little into turns (not
+  with reduced motion). Behind the Glazier it gives way in a small disc round the point a gust would land,
+  so the reticle shows the glaze there (D215's first open point closed: the point hid behind the head for
+  140 of 312 aims measured). The ending's body is the figure seen from the seat; on foot the first-person
+  ending needs none (D286, after D174). ART-007 done; TOOL-016 has the new evidence and still waits for the
+  user. `npm run check` on the merge: PASS (11/11 steps, 387 s); the look tests and the staff-aim and
+  staff-side screens on the merged tree, 5 of 5 in 1.3 minutes, the retaken picture matching the job's.
+  Usage by the session's own count about 44% ($852 at 13:26 UTC).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
