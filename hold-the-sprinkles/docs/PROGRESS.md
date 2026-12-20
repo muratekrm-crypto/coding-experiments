@@ -437,6 +437,14 @@ and at each milestone exit.
   `tests/e2e/jukebox.spec.ts` on the merged tree: 6 of 6 in 5.4 minutes (the kit made in a worker in 71 ms;
   without workers on the page in 9.1 s, its longest task 12.3 ms). Nobody has listened yet: the demo asks
   the user's ear.
+- The M6-11 demo, 2026-12-20 at about 15:50 UTC (D194: the user is to hear the moods): the preview page
+  updated to the merged game (version 1797781548-b452, seven files with the kit's worker; boot check: the
+  title shows, no test hooks, no test analyser, no failed requests; in this container the first bar came 5.5
+  s after the click with the worker, 12.7 s without one). Sent with it: a minute each of Lunch Rush and
+  Closing Time at the start of a shift and with the full band, and the settings' music row. Asked: how the
+  two new moods sound beside Morning Shift, the weekly usage figure, and whether a gust from the Glazier's
+  seat feels easy (TOOL-016). Usage by the session's own count about 45.6% ($881 at 15:45 UTC): no new job
+  starts, and the work waits for the user's answer.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
