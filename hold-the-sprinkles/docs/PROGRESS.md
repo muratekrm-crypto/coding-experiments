@@ -323,9 +323,9 @@ and at each milestone exit.
   1797760442-5bc9, with the icon files of D262), before-and-after pictures of the glaze, the room, the zones
   and the edge of the work, the four times of day, the ending's reach and the fork on the tool card, and
   saves at 2, 3 and 4 hours. Asked: the user's view of the new look, their weekly usage figure, and whether
-  calling a gust from the Glazier's seat feels easy (TOOL-016). Waiting for the answer; the full run of
-  `screens.spec.ts` (116 tests) runs meanwhile. Usage by the session's own count about 39% ($757 at 09:35
-  UTC).
+  calling a gust from the Glazier's seat feels easy (TOOL-016). Waiting for the answer. Meanwhile the full
+  run of `screens.spec.ts` on the merged tree: 116 of 116 passed (43.7 minutes). Usage by the session's own
+  count about 39% ($757 at 09:35 UTC).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
