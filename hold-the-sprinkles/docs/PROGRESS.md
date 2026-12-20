@@ -363,6 +363,14 @@ and at each milestone exit.
   owed (tier 3). `npm run check` on the merge: PASS (11/11 steps, 278 s). On the merged tree, with M6-e's
   tilt-shift: the 13 tool screens, art-room, ceiling-fan and the look, fan and ride tests, 22 of 22 passed
   in 6.7 minutes. The outline test's name said "more than half" where its limit is 0.55; renamed to "55%".
+- The wave 2 demo, 2026-12-20 at about 12:25 UTC (D194; no demo was owed for tier 1 to 3 jobs, but the tools
+  are in view all the time): the preview page updated to the merged game (version 1797769404-3169; boot
+  check: the title shows, no test hooks, no failed requests), with the tools before and after and the
+  tilt-shift off and on. The saves at 2, 3 and 4 hours from the M6-17 demo still load (no save change
+  since). Asked: the user's view of the new tools and the tilt-shift, their weekly usage figure, and whether
+  calling a gust from the Glazier's seat feels easy (TOOL-016). Usage by the session's own count about 42%
+  ($813 at 12:22 UTC); the next wave would pass 44%, where the session stops to ask. Nothing is running;
+  waiting for the answer.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
