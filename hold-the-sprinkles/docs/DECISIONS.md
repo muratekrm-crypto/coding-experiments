@@ -4457,6 +4457,14 @@ Numbered, newest last. One or two sentences of reasoning each.
   - A test in `tests/e2e/pause.spec.ts`: with the card hidden no button of it is found by role, its visibility is
     hidden and a click lands past it; shown, the button is found. Playwright counts `opacity: 0` as visible and
     `visibility: hidden` as not, so a test that waits for these elements now waits for them to show.
+  - *The title, found after the merge.* The title screen hides the whole heads-up display by visibility
+    (`.hud.title-open` in `src/ui/title.css`), and a child that sets `visibility: visible` itself overrides
+    an ancestor's hidden. With the change above, the last prompt and hint of a shift showed over the title
+    after clocking out (`tests/e2e/saves.spec.ts` 'screen: the title, a damaged slot's dialog, settings and
+    credits', both languages, found by the browser specs run on the three merged jobs). The fork's dial, the
+    prompt line and the hint line joined the banner and the slide-in cards in that rule's list; the card and
+    screen rules (`.hud.card-up`, `.hud.screen-open` in `src/ui/screens.css`) name their elements and are
+    more specific than `.show`, so they still hide them.
 - **D264. The daylight ease hands over its last frame (M6, job M6-a, M6-27; replaces D259's "Not 6 s").**
   - `DaylightClock.update` (`src/render/daylight.ts`) returned `k < 1`, false on the frame that finishes the ease,
     and the renderer copies the light into its shaders only when `update` returns true (or the spot moved), so a

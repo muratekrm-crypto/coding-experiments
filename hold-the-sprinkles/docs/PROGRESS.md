@@ -299,6 +299,12 @@ and at each milestone exit.
   the hole); a hint covered by another comes back with the time it had left, except answers to what the
   player just did. The fork's needle still takes the old bearing: job M6-31 (tier 2). `npm run check` on the
   merge: PASS (11/11 steps, 276 s, with one job running).
+- The browser specs that read the hint line, the prompt, the overlays, the fork and the compass, and the new
+  font test, ran on the three merged jobs (19 specs, 61 tests, 28 minutes): 59 passed. The two title screens
+  of `saves.spec.ts` (English and Turkish) failed: after clocking out, the shift's last prompt and hint
+  showed over the title, because M6-a's `visibility: visible` on them overrode the title's hidden heads-up
+  display. Fixed in `src/ui/title.css` (D263, its last part); both pass now, and `npm run check` on the fix:
+  PASS (11/11 steps, 309 s).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

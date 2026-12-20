@@ -18,13 +18,17 @@
   display: none;
 }
 
-/* While the title is up the HUD (counter, wages, cards) is not shown at all. The banner and the cards that
-   slide in at the right set themselves visible while they show, which overrides the hidden they inherit:
-   without these lines a plaque earned just before clocking out showed behind the time cards. */
+/* While the title is up the HUD (counter, wages, cards) is not shown at all. The banner, the cards that
+   slide in at the right, the fork's dial, the prompt line and the hint line set themselves visible while
+   they show (the last three since D263), which overrides the hidden they inherit: without these lines a
+   plaque earned just before clocking out showed behind the time cards, and so did the last hint and prompt. */
 .hud.title-open,
 .hud.title-open .hud-banner,
 .hud.title-open .plaque-card,
-.hud.title-open .find-card {
+.hud.title-open .find-card,
+.hud.title-open .hud-fork,
+.hud.title-open .hud-prompt,
+.hud.title-open .hint {
   visibility: hidden;
 }
 
