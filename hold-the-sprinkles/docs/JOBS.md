@@ -79,7 +79,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M6-4** Tilt-shift at the top and bottom of the frame, off on the Low preset. The frame now has a post
   pass (`src/render/post.ts`, D272) on Medium and High: the tilt-shift goes between the bloom's up passes
   and the composite, as the file's header says. Low and the test preset have no post pass, so it is off
-  there with no more work. *Running from 2026-12-20* (job M6-e).
+  there with no more work. *Ran 2026-12-20, merged* (job M6-e; D280).
 - **M6-28** The straggler glow test measured at a fixed point of the glow's 2.8-second swell
   (`tests/e2e/perkview.spec.ts`; D260): its frames fall wherever the staging leaves the swell, and after the
   tutorial's seconds the near view changes 7.8 against more than 8. Measure where the swell is known (a hook
@@ -93,14 +93,14 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   takes the bearing on the frosting unrolled, up to 4.5° off at 25 m and 9° at 50 m. Take it from
   `aimAngles` (`src/sim/geom.ts`) as the compass does, keep it positive to the right, and check it against a
   camera as `tests/rules/compassdata.test.ts` does; `sim.fork` is the per-tick signal the gauge and the hand
-  read (no bot reads the bearing), so the saves and the balance are untouched. *Running from 2026-12-20*
-  (job M6-e).
+  read (no bot reads the bearing), so the saves and the balance are untouched. *Ran 2026-12-20, merged* (job
+  M6-e; D281).
 - **M6-32** ART-010 checked under each time of day's light (found by M6-17): `tests/rules/look.test.ts`
   holds the pieces 20 ΔE or more from their frosting and the cleaned glaze 10 ΔE or more from the covered,
   but on the table's colours, not as lit. Compute the same contrasts after each stage's key, fill and
   ambient light (`src/content/daylight.ts`, `src/render/rig.ts`) and the tone curve, for every zone, and fix
-  any colour that falls short (D168's floor holds); then ART-010 is done. *Running from 2026-12-20* (job
-  M6-e).
+  any colour that falls short (D168's floor holds); then ART-010 is done. *Ran 2026-12-20, merged* (job
+  M6-e; D282).
 - **M6-25** The M6 exit: screenshot matrix clean, settings tests, sound checks, real-input and gamepad
   tests green; commit; then the demo.
 - **M7-1** No WebGL, or a lost context: plain words and recovery instead of a blank page.
@@ -154,8 +154,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M6-11** The other two jukebox moods.
 - **M6-12** Turkish complete and natural: the "Sade Olsun" joke pair, the mouse key names, text length
   limits.
-- **M6-13** Colour-blind mode: a safe palette and a pattern per variant; colour orders and the reticle
-  name the colour; nothing carried by colour or sound alone.
+- **M6-13** Colour-blind mode: a safe palette and a pattern per variant; colour orders and the reticle name
+  the colour; nothing carried by colour or sound alone. Found by M6-32 (D282): zone 1's purple in the safe
+  palette (`#CC79A7`) is 10.9 to 15.4 ΔE from the pink frosting as lit, under the 20 the other pieces keep;
+  judge the safe palette as lit too (`litLab` in `tests/rules/look.test.ts`), with the pattern counted.
 - **M6-14** A settings test for every comfort option.
 - **M6-15** The screenshot matrix (six window sizes; English, Turkish and a pseudo-locale) with the
   overflow, overlap, off-screen and text-size checks, and the images looked at.

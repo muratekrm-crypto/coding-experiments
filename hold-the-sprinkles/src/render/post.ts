@@ -1,27 +1,29 @@
 // The frame after it is drawn (Medium and High; Low and the test preset draw
-// straight to the screen and have none of this). The world and the hand are
-// drawn into one half-float target in linear light, before exposure and tone
-// mapping (every material's finalize() returns its light as it is while
-// uPost is 1, glsl.ts). Then:
+// straight to the screen and have none of this). The world is drawn into one
+// half-float target in linear light, before exposure and tone mapping (every
+// material's finalize() returns its light as it is while uPost is 1, glsl.ts).
+// Then the passes below; the tool in the hand is drawn after them, straight
+// onto the finished frame (renderer.ts), so that nothing here softens it.
 //
 //   1. bloom: the bright parts (lamps, neon, the glints on glaze and candy) are
 //      taken down a chain of ever smaller targets, each a blur of the one
 //      before (a dual-filter blur: five taps down, eight up), and brought back
 //      up adding every level, so a highlight has a tight core and a wide soft
 //      skirt, as through a camera lens;
-//   2. composite: the scene and its bloom, exposed, tone-mapped with the same
-//      curve the Low preset uses in its materials (glsl.ts, toneMap), the
-//      brightness setting applied, encoded to sRGB and dithered.
-//
-// One more full-screen pass (the tilt-shift of job M6-4) belongs between the
-// two: it can read `mips[0]` (half size, lightly blurred) or `mips[1]` and mix
-// them into the scene by screen height in the composite, where the bloom is
-// added, so it costs no extra pass at all; or it can be a pass of its own in
-// end(), drawn into a second full-size target. Nothing else needs to change.
+//   2. tilt-shift: the scene itself (not only its bright light, which is all the
+//      bloom's chain holds) taken down three small levels, half, quarter and
+//      eighth size, each a blur of the one before (the same five taps);
+//   3. composite: the scene and its bloom, the top and bottom of the frame
+//      mixed toward the scene's small levels (sharp in the middle, softer
+//      toward the edges, as through a tilted lens on a model), exposed,
+//      tone-mapped with the same curve the Low preset uses in its materials
+//      (tone.ts, toneMap), the brightness setting applied, encoded to sRGB and
+//      dithered.
 //
 // The bloom setting (0 to 150%) scales the bloom; with reduced flashing the
 // light that can bloom is capped, so a brief flash of sparks cannot spread
-// over a large part of the view.
+// over a large part of the view. Reduced motion turns the tilt-shift off (its
+// three levels are not even made).
 
 import {
   BufferAttribute,
@@ -57,6 +59,18 @@ export const BLOOM_KNEE = 0.45;
 /** With reduced flashing: no light blooms as if it were brighter than this. */
 export const BLOOM_CAP_CALM = 1.6;
 const BLOOM_CAP = 24;
+
+/**
+ * The tilt-shift (docs/SPEC.md, "Look.": "a subtle tilt-shift blur at the top and bottom of the frame to sell
+ * the scale"). `band`: the middle of the frame that stays sharp, as a share of the height (where the player
+ * works: the reticle and the ground the tools take from). Outside it the blur grows with the square of the
+ * distance into the top or bottom margin, to `edge` at the frame's edge: a level of the scene's small chain
+ * (1 half size, 2 quarter, 3 eighth; between whole levels by mixing), for a frame `refHeight` pixels tall.
+ * Each level's blur is twice as wide as the one before, so a frame twice as tall goes one level deeper: the
+ * blur is the same share of the picture at any size and pixel ratio, up to twice the reference height (the
+ * third level is the last; a taller frame is softened a little less).
+ */
+export const TILT = { band: 0.4, edge: 2, refHeight: 800, levels: 3 } as const;
 
 const VERT = /* glsl */ `
 ${HEADER}
@@ -148,8 +162,25 @@ uniform sampler2D uBloom;
 uniform float uBloomK;
 uniform float uExposure;
 uniform float uBrightness;
+// The tilt-shift: the scene at half, quarter and eighth size; where the sharp band ends (from the middle, as
+// a share of half the height), 1 / the margin's length, and the level reached at the top and bottom edges
+// (0: off).
+uniform sampler2D uLv1;
+uniform sampler2D uLv2;
+uniform sampler2D uLv3;
+uniform vec3 uTilt;
+vec3 tiltShift(vec3 sharp) {
+  float t = clamp((abs(vUv.y - 0.5) * 2.0 - uTilt.x) * uTilt.y, 0.0, 1.0);
+  float lv = t * t * uTilt.z;
+  if (lv <= 0.0) return sharp;
+  vec3 a = texture(uLv1, vUv).rgb;
+  if (lv <= 1.0) return mix(sharp, a, lv);
+  vec3 b = texture(uLv2, vUv).rgb;
+  if (lv <= 2.0) return mix(a, b, lv - 1.0);
+  return mix(b, texture(uLv3, vUv).rgb, min(lv - 2.0, 1.0));
+}
 void main() {
-  vec3 hdr = texture(uScene, vUv).rgb;
+  vec3 hdr = tiltShift(texture(uScene, vUv).rgb);
   // the bloom was taken after exposure: bring it back to the scene's units
   hdr += texture(uBloom, vUv).rgb * (uBloomK / max(uExposure, 1e-3));
   vec3 c = displayColour(hdr, uExposure, uBrightness);
@@ -179,14 +210,25 @@ export interface PostStats {
   frames: number;
   /** Bytes held by the post targets (colour only; the scene target's depth and MSAA buffers not counted). */
   bytes: number;
+  /** The tilt-shift's level at the top and bottom edges this frame (0: off). */
+  tilt: number;
+}
+
+/** The tilt-shift's level at the top and bottom edges of a frame `height` pixels tall (TILT). */
+export function tiltEdge(height: number): number {
+  return Math.max(0, Math.min(TILT.levels, TILT.edge + Math.log2(height / TILT.refHeight)));
 }
 
 export class PostFx {
-  /** The world and the hand are drawn into this while the post pass is on. */
+  /** The world is drawn into this while the post pass is on (the tool in the hand after the composite, onto the screen). */
   scene: WebGLRenderTarget | null = null;
   /** The bloom chain: half size first. */
   readonly mips: WebGLRenderTarget[] = [];
-  readonly stats: PostStats = { passes: 0, frames: 0, bytes: 0 };
+  /** The tilt-shift's levels: the scene at half, quarter and eighth size (none while it is off). */
+  readonly tiltLv: WebGLRenderTarget[] = [];
+  readonly stats: PostStats = { passes: 0, frames: 0, bytes: 0, tilt: 0 };
+  /** For the tests: the tilt-shift held off whatever the settings say, nothing else changed. */
+  tiltHeldOff = false;
   /** The shared uniform every material reads: 1 while drawing into the target in linear light. */
   private readonly uPost: IUniform<number>;
   private readonly quadScene = new Scene();
@@ -203,6 +245,9 @@ export class PostFx {
   private readonly supported: boolean;
   private bloom = 1;
   private calm = false;
+  /** The settings allow the tilt-shift (reduced motion is off), and the level it reaches at the edges of this frame (0: off). */
+  private tiltWanted = true;
+  private tilt = 0;
 
   constructor(gl: WebGLRenderer, shared: Record<string, IUniform>, antialias: boolean) {
     this.uPost = shared.uPost as IUniform<number>;
@@ -225,7 +270,17 @@ export class PostFx {
     this.prefilter = mat(PREFILTER, { uSrc: { value: null }, uTexel: { value: new Vector2() }, uExposure: shared.uExposure, uCurve: { value: [BLOOM_THRESHOLD, BLOOM_KNEE, BLOOM_CAP] } });
     this.down = mat(DOWN, { uSrc: { value: null }, uTexel: { value: new Vector2() } });
     this.up = mat(UP, { uSrc: { value: null }, uTexel: { value: new Vector2() }, uGain: { value: 1 } }, true);
-    this.composite = mat(COMPOSITE, { uScene: { value: null }, uBloom: { value: null }, uBloomK: { value: 0 }, uExposure: shared.uExposure, uBrightness: shared.uBrightness });
+    this.composite = mat(COMPOSITE, {
+      uScene: { value: null },
+      uBloom: { value: null },
+      uBloomK: { value: 0 },
+      uExposure: shared.uExposure,
+      uBrightness: shared.uBrightness,
+      uLv1: { value: null },
+      uLv2: { value: null },
+      uLv3: { value: null },
+      uTilt: { value: [TILT.band, 1 / (1 - TILT.band), 0] },
+    });
     this.quad = new Mesh(geo, this.prefilter);
     this.quad.frustumCulled = false;
     this.quad.matrixAutoUpdate = false;
@@ -239,15 +294,23 @@ export class PostFx {
     return this.levels > 0 && this.scene !== null;
   }
 
-  /** The preset's chain, the drawing buffer's size, and the settings that reach the post pass. */
-  configure(q: PostQuality, width: number, height: number, bloom: number, reduceFlashing: boolean): void {
+  /**
+   * The preset's chain, the drawing buffer's size, and the settings that reach the post pass: the bloom
+   * setting, reduced flashing, and whether the tilt-shift is wanted (reduced motion off).
+   */
+  configure(q: PostQuality, width: number, height: number, bloom: number, reduceFlashing: boolean, tiltShift: boolean): void {
     const levels = this.supported ? q.bloomLevels : 0;
     this.bloom = bloom;
     this.calm = reduceFlashing;
+    this.tiltWanted = tiltShift;
     (this.prefilter.uniforms.uCurve.value as number[])[2] = reduceFlashing ? BLOOM_CAP_CALM : BLOOM_CAP;
     const w = Math.max(1, Math.round(width));
     const h = Math.max(1, Math.round(height));
-    if (levels === this.levels && w === this.width && h === this.height && (levels === 0 || this.scene)) return;
+    const tilt = levels > 0 && tiltShift && !this.tiltHeldOff ? tiltEdge(h) : 0;
+    if (levels === this.levels && w === this.width && h === this.height && (levels === 0 || this.scene) && (tilt > 0) === (this.tiltLv.length > 0)) {
+      this.setTilt(tilt);
+      return;
+    }
     this.dispose();
     this.levels = levels;
     this.width = w;
@@ -264,9 +327,31 @@ export class PostFx {
       mh = Math.max(1, Math.ceil(mh / 2));
       this.mips.push(target(mw, mh, false, 0));
     }
+    // the tilt-shift's levels: the sizes of the bloom chain's first three, but holding the scene itself
+    if (tilt > 0) {
+      let tw = w;
+      let th = h;
+      for (let i = 0; i < TILT.levels; i++) {
+        tw = Math.max(1, Math.ceil(tw / 2));
+        th = Math.max(1, Math.ceil(th / 2));
+        this.tiltLv.push(target(tw, th, false, 0));
+      }
+    }
+    this.setTilt(tilt);
     let bytes = w * h * 8;
     for (const m of this.mips) bytes += m.width * m.height * 8;
+    for (const m of this.tiltLv) bytes += m.width * m.height * 8;
     this.stats.bytes = bytes;
+  }
+
+  /** The tilt-shift's level at the frame's edges (0: off), as the composite reads it. */
+  private setTilt(edge: number): void {
+    this.tilt = this.tiltLv.length > 0 ? edge : 0;
+    const u = this.composite.uniforms;
+    (u.uTilt.value as number[])[2] = this.tilt;
+    u.uLv1.value = this.tilt > 0 ? this.tiltLv[0].texture : null;
+    u.uLv2.value = this.tilt > 0 ? this.tiltLv[1].texture : null;
+    u.uLv3.value = this.tilt > 0 ? this.tiltLv[2].texture : null;
   }
 
   /** Start a frame: the world is drawn into the target in linear light. */
@@ -285,6 +370,7 @@ export class PostFx {
     const st = this.stats;
     st.passes = 0;
     st.frames = 0;
+    st.tilt = 0;
     if (!this.active || !this.scene) return;
     const full = this.width * this.height;
     const pass = (m: RawShaderMaterial, to: WebGLRenderTarget | null, src: WebGLRenderTarget, texelOf: WebGLRenderTarget): void => {
@@ -297,6 +383,12 @@ export class PostFx {
       st.frames += to ? (to.width * to.height) / full : 1;
     };
     const k = (BLOOM_GAIN * this.bloom) / 100;
+    if (this.tilt > 0) {
+      // the scene itself at half, quarter and eighth size, each a blur of the one before
+      pass(this.down, this.tiltLv[0], this.scene, this.scene);
+      for (let i = 1; i < this.tiltLv.length; i++) pass(this.down, this.tiltLv[i], this.tiltLv[i - 1], this.tiltLv[i - 1]);
+    }
+    st.tilt = this.tilt;
     if (k > 0) {
       // down: the bright light at half size, then each level a blur of the one before
       pass(this.prefilter, this.mips[0], this.scene, this.scene);
@@ -325,12 +417,15 @@ export class PostFx {
     this.scene = null;
     for (const m of this.mips) m.dispose();
     this.mips.length = 0;
+    for (const m of this.tiltLv) m.dispose();
+    this.tiltLv.length = 0;
+    this.setTilt(0);
     this.levels = 0;
     this.stats.bytes = 0;
   }
 
-  /** For the tests: the bloom setting and reduced flashing as the post pass has them. */
-  get settings(): { bloom: number; calm: boolean } {
-    return { bloom: this.bloom, calm: this.calm };
+  /** For the tests: the bloom setting, reduced flashing and the tilt-shift's wish as the post pass has them. */
+  get settings(): { bloom: number; calm: boolean; tiltShift: boolean } {
+    return { bloom: this.bloom, calm: this.calm, tiltShift: this.tiltWanted };
   }
 }

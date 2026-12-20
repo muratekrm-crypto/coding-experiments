@@ -5,6 +5,7 @@
 import { DU, DV, GU, GV, R_MAJOR, R_TUBE, SLOT_JITTER, SLOT_SALT, V_MAX } from '../sim/geom.ts';
 import { linearRgb } from './build.ts';
 import { AMBIENT_W, COVE, FILL_BASE, FILL_W, KEY_WRAP, LAMP_GAIN, LAMP_ROWS, NEON_W, STRIPS, WASH, WINDOW_GAIN } from './rig.ts';
+import { TONE_GLSL } from './tone.ts';
 
 const f = (x: number): string => {
   const s = String(x);
@@ -121,34 +122,13 @@ vec2 gustFrame(vec2 cc) {
 `;
 
 /**
- * The output transform: exposure, the tone curve, the brightness setting and
- * sRGB. Low draws straight to the screen and does this in every material's
- * finalize(); the other presets draw linear light into a target and do it once,
- * in the post pass's composite (post.ts), with the same curve.
+ * The output transform: exposure, the tone curve (tone.ts), the brightness
+ * setting and sRGB. Low draws straight to the screen and does this in every
+ * material's finalize(); the other presets draw linear light into a target and
+ * do it once, in the post pass's composite (post.ts), with the same curve.
  */
 export const OUTPUT = /* glsl */ `
-// The tone curve: filmic, with a toe and a shoulder, and the hue kept.
-//   - Toe: below TOE each channel bends down smoothly (slope 1 where it meets the straight part), so the
-//     shade under a sprinkle and the gaps between pieces have depth instead of a grey lift.
-//   - Straight part: colours up to the shoulder come out as they went in, so a glaze lit by plain light
-//     shows the palette's own colour.
-//   - Shoulder (Khronos PBR Neutral): the brightest channel rolls off toward white and the colour with it
-//     desaturates a little, as film does; candy stays candy until it is a highlight.
-const float TOE = 0.1;
-vec3 toneMap(vec3 c) {
-  c = max(c, vec3(0.0));
-  vec3 t = min(c / TOE, vec3(1.0));
-  c = mix(TOE * (0.5 * t + 0.5 * t * t * (2.0 - t)), c, step(vec3(TOE), c));
-  const float start = 0.8;
-  const float desaturation = 0.15;
-  float peak = max(c.r, max(c.g, c.b));
-  if (peak < start) return c;
-  float d = 1.0 - start;
-  float newPeak = 1.0 - d * d / (peak + d - start);
-  c *= newPeak / peak;
-  float g = 1.0 - 1.0 / (desaturation * (peak - newPeak) + 1.0);
-  return mix(c, vec3(newPeak), g);
-}
+${TONE_GLSL}
 
 vec3 linearToSrgb(vec3 c) {
   c = clamp(c, 0.0, 1.0);

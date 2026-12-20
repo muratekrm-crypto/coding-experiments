@@ -12,8 +12,8 @@
 
 import { FINDS } from '../content/finds.ts';
 import { FORK_TUNING } from '../content/tools.ts';
-import { datan2, wrapPi } from './dmath.ts';
-import { DU, DV, GU_MASK, GU_SHIFT, R_MAJOR, R_TUBE, ROW_V, TILES, TU_SHIFT, TV, ringAt, surfDist, tileCenterU, tileCenterV, tileOfCell } from './geom.ts';
+import { wrapPi } from './dmath.ts';
+import { DU, DV, GU_MASK, GU_SHIFT, R_MAJOR, R_TUBE, ROW_V, TILES, TU_SHIFT, TV, aimAngles, ringAt, surfDist, tileCenterU, tileCenterV, tileOfCell } from './geom.ts';
 import { findU, findV, forkFull } from './finds.ts';
 import { pieceInPlace } from './fuse.ts';
 import { BTN_FORK, FIND_TAKEN, MARK_NONE, MARK_PINNED, type InputFrame, type Sim } from './state.ts';
@@ -98,7 +98,20 @@ export function updateFork(sim: Sim, held: boolean): void {
   }
 }
 
-/** The fork points at (u, v), `d` metres away: how warm, and which way. */
+/** Scratch for point: the heading (and pitch) from the player to what the fork points at. */
+const _aim = new Float64Array(2);
+
+/**
+ * The fork points at (u, v), `d` metres away: how warm, and which way. The
+ * way is where the spot lies as the player sees it, as the compass strip
+ * takes it (ui/compassdata.ts): the line to it laid flat on the ground the
+ * player stands on, in the frame the camera is placed by (aimAngles), not the
+ * line on the frosting unrolled, which leans off by up to 4.5 degrees at 25 m,
+ * 9 at 50 m and 45 at 150 m (the farthest the widened fork feels). The line is
+ * taken from the feet: the eye is straight above them, so its height would not
+ * turn it. The distance stays the walk on the frosting unrolled, as the readout
+ * and the map give it.
+ */
 function point(sim: Sim, d: number, u: number, v: number): void {
   const f = sim.fork;
   const p = sim.s.p;
@@ -106,11 +119,11 @@ function point(sim: Sim, d: number, u: number, v: number): void {
   f.heat = f.range > 0 ? 1 - d / f.range : 0;
   f.u = u;
   f.v = v;
-  // (east, south) as in player.ts: facing is (cos yaw, sin yaw) and right is
-  // (sin yaw, -cos yaw), so a direction at yaw + a lies to the left for a > 0
-  const dx = ringAt(0.5 * (p.v + v)) * wrapPi(u - p.u);
-  const dy = R_TUBE * (v - p.v);
-  f.bearing = wrapPi(p.yaw - datan2(dy, dx));
+  // headings as in player.ts: 0 along +u (east), pi/2 along +v (south);
+  // facing is (cos yaw, sin yaw) and right is (sin yaw, -cos yaw), so a
+  // direction at yaw + a lies to the left for a > 0
+  aimAngles(p.u, p.v, 0, u, v, _aim);
+  f.bearing = wrapPi(p.yaw - _aim[0]);
 }
 
 function cellU(cell: number): number {

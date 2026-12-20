@@ -780,9 +780,9 @@ export interface ChainLook {
  * The dowsing fork this tick. `target` is the find it feels (-1: none), at
  * `dist` metres, at (`u`, `v`); `heat` runs from 0 at the edge of its `range`
  * to 1 on the spot; `bearing` is the direction to it from where the player
- * faces (radians, positive to the right). The needle and the readout show
- * `bearing` and `dist` once their upgrades are owned (sim.d.forkNeedle,
- * sim.d.forkReadout).
+ * faces, as the view shows it (radians, positive to the right). The needle
+ * and the readout show `bearing` and `dist` once their upgrades are owned
+ * (sim.d.forkNeedle, sim.d.forkReadout).
  */
 export interface ForkSignal {
   out: boolean;

@@ -12,7 +12,7 @@ import { FINDS, FIND_TUNING, HAIR_INDEX } from '../../src/content/finds.ts';
 import { STAT_DEFAULTS } from '../../src/content/stats.ts';
 import { FORK_TUNING, TOOL_RIDE } from '../../src/content/tools.ts';
 import { wrapPi, wrapTau } from '../../src/sim/dmath.ts';
-import { GU_MASK, GU_SHIFT, ringAt, tileOfCell } from '../../src/sim/geom.ts';
+import { GU_MASK, GU_SHIFT, R_TUBE, ringAt, tileOfCell } from '../../src/sim/geom.ts';
 import { tileOriginCell } from '../../src/sim/removal.ts';
 import {
   BTN_FORK,
@@ -361,13 +361,20 @@ describe('the dowsing fork', () => {
     const sim = newSim();
     own(sim, { 'paper.cert': 2, ...FULL_FORK });
     only(sim, A);
-    stand(sim, A, 15); // the find lies towards -u ("west": facing yaw pi)
-    dowse(sim, 1, Math.PI);
+    // 15 m south of it (+v), on the same circle round the tube: the straight line to it lies in that
+    // circle's plane, so on the ground it points due north. (From 15 m east, round the ring, it would lie
+    // 2.7 degrees off due west toward the hole, as the ring curves away from that line: forkneedle.test.ts.)
+    const p = sim.s.p;
+    p.u = findU(sim, A);
+    p.v = findV(sim, A) + 15 / R_TUBE;
+    p.ve = 0;
+    p.vs = 0;
+    dowse(sim, 1, -Math.PI / 2); // facing -v ("north"): straight at it
     expect(Math.abs(wrapPi(sim.fork.bearing))).toBeLessThan(0.01);
-    dowse(sim, 1, Math.PI / 2); // facing +v, whose right is +u: the find is to the left
-    expect(sim.fork.bearing).toBeCloseTo(-Math.PI / 2, 2);
-    dowse(sim, 1, -Math.PI / 2);
+    dowse(sim, 1, 0); // facing +u, whose right is -v: the find is to the right
     expect(sim.fork.bearing).toBeCloseTo(Math.PI / 2, 2);
+    dowse(sim, 1, Math.PI);
+    expect(sim.fork.bearing).toBeCloseTo(-Math.PI / 2, 2);
   });
 
   it('quietly widens its range while it finds nothing: a quarter more every 30 s, up to three times; a pin or a pick-up resets it', () => {

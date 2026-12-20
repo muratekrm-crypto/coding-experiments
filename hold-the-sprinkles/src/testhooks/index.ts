@@ -231,6 +231,11 @@ export interface TestHooks {
   left(max?: number): LeftList;
   settings(patch: Partial<Settings>): void;
   preset(id: PresetId): void;
+  /**
+   * For the look's tests: hold the post pass's tilt-shift off (false), touching nothing else, or let the
+   * settings decide again (true; reduced motion turns it off).
+   */
+  tiltShift(on: boolean): void;
   locale(loc: Locale): void;
   /**
    * The renderer's counters and what it showed in its last frame, as plain numbers. Among them: `glowing`, the
@@ -985,6 +990,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     },
     preset(id) {
       need().parts.renderer.setPreset(id);
+    },
+    tiltShift(on) {
+      need().parts.renderer.holdTiltOff(!on);
     },
     locale(loc) {
       setLocale(loc);

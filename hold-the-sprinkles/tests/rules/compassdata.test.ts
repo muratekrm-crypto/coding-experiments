@@ -7,53 +7,14 @@
 // taken on the frosting unrolled, as the compass took them before (D144), are
 // checked against the same picture, to show what the test tells apart.
 
-import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { SPAWN } from '../../src/content/pass.ts';
-import { EYE_HEIGHT, R_MAJOR, R_TUBE, ringAt, surfDist, surfaceFrame, surfacePoint } from '../../src/sim/geom.ts';
+import { R_MAJOR, R_TUBE, ringAt, surfDist } from '../../src/sim/geom.ts';
 import { COMPASS_HALF, compassAngle, compassX } from '../../src/ui/compassdata.ts';
+import { camera, drawnAt, unrolled } from './camera.ts';
 
 const DEG = Math.PI / 180;
 const wrap = (a: number): number => Math.atan2(Math.sin(a), Math.cos(a));
-
-/**
- * The view of a player standing at (u, v) and looking along `yaw`, level, as the renderer places its camera:
- * the eye over the feet, forward cos(yaw) Tu + sin(yaw) Tv, right sin(yaw) Tu - cos(yaw) Tv, up the normal.
- */
-function camera(u: number, v: number, yaw: number): PerspectiveCamera {
-  const f = new Float64Array(9);
-  surfaceFrame(u, v, f);
-  const e = new Float64Array(3);
-  surfacePoint(u, v, EYE_HEIGHT, e);
-  const cy = Math.cos(yaw);
-  const sy = Math.sin(yaw);
-  const w = [cy * f[0] + sy * f[3], cy * f[1] + sy * f[4], cy * f[2] + sy * f[5]];
-  const r = [sy * f[0] - cy * f[3], sy * f[1] - cy * f[4], sy * f[2] - cy * f[5]];
-  const m = new Matrix4().set(r[0], f[6], -w[0], e[0], r[1], f[7], -w[1], e[1], r[2], f[8], -w[2], e[2], 0, 0, 0, 1);
-  const cam = new PerspectiveCamera(80, 1280 / 800, 0.05, 5000);
-  cam.matrixAutoUpdate = false;
-  cam.matrix.copy(m);
-  cam.matrixWorld.copy(m);
-  cam.matrixWorldInverse.copy(m).invert();
-  return cam;
-}
-
-/** Where the glaze at (tu, tv) is drawn across the view: the angle from the middle, positive to the right; null behind the eye. */
-function drawnAt(cam: PerspectiveCamera, tu: number, tv: number): number | null {
-  const p = new Float64Array(3);
-  surfacePoint(tu, tv, 0, p);
-  const at = new Vector3(p[0], p[1], p[2]);
-  if (at.clone().applyMatrix4(cam.matrixWorldInverse).z >= 0) return null;
-  const ndc = at.project(cam);
-  return Math.atan(ndc.x * Math.tan((cam.fov * DEG) / 2) * cam.aspect);
-}
-
-/** The bearing the compass took before: on the frosting unrolled, as the map draws it (D144); positive to the left. */
-function unrolled(pu: number, pv: number, yaw: number, tu: number, tv: number): number {
-  const dx = wrap(tu - pu) * ringAt(0.5 * (pv + tv));
-  const dy = (tv - pv) * R_TUBE;
-  return wrap(Math.atan2(dy, dx) - yaw);
-}
 
 const PU = SPAWN.x / R_MAJOR;
 const PV = SPAWN.y / R_TUBE;

@@ -341,6 +341,17 @@ and at each milestone exit.
   map, the map with and without a find, the tickets, and 22 Turkish screens) ran together: 35 of 36 passed
   in 18.3 minutes; the Turkish receipt timed out at 240 s with two jobs' browser tests running, and passed
   alone in 3.8 minutes (job M6-33). The credits' maker line was looked at: a true italic.
+- Merged 2026-12-20 at about 12:15 UTC: M6-e (tier 2, M6-4, M6-31 and M6-32; D280 to D282), back after 58
+  minutes. A subtle tilt-shift on Medium and High: the top and bottom of the frame soften toward the scene's
+  small levels and the middle two fifths stay exactly as they were; none on Low, the test preset or with
+  reduced motion; the tool in the hand is drawn after it, never softened (ART-003 done). The fork's needle
+  takes its bearing in 3D as the compass does, checked against a camera at six distances and 72 headings; no
+  save, hash or balance figure moves. The palette's contrasts are checked as lit (every zone, every time of
+  day and every 24th of each ease, through the tone curve, now one file for the shaders and the tests); zone
+  7's cleaned glaze became a clearer cream, `#FFFDF5`, the only colour that fell short (ART-010 done). `npm
+  run check` on the merge: PASS (11/11 steps, 300 s). The look tests, the fork's tests in the browser (finds
+  and perkview) and 8 High screens (the art stages, the fork, the Glazier's seat, the ending's reach, a tube
+  ride): 13 of 13 passed in 4.5 minutes, the look's figures as the job's.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
@@ -1100,5 +1111,6 @@ and at each milestone exit.
   on the test preset, which is why the test preset has none, D272). The screens staged after the bell are as
   close: `ending-receipt-tr` took 3.8 minutes alone with two jobs running, and timed out at 240 s with two
   workers (M6-33).
-- With the post pass on, the canvas still allocates its own default MSAA buffer, unused (D272); an R11G11B10
-  target would also halve the targets' memory. Weigh both with the memory budget in M7.
+- With the post pass on, the canvas allocates its own default MSAA buffer, which since D280 serves only the
+  tool in the hand; an R11G11B10 target would also halve the targets' memory. Weigh both with the memory
+  budget in M7.

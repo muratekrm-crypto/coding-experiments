@@ -136,6 +136,8 @@ export interface RenderStats {
   postPasses: number;
   postFrames: number;
   postBytes: number;
+  /** The tilt-shift's level at the top and bottom of the frame (post.ts, TILT); 0 when it is off. */
+  postTilt: number;
 }
 
 /** Horizontal field of view at a 16:9 reference -> vertical field of view (Hor+ on wide screens). */
@@ -307,8 +309,8 @@ export class GameRenderer {
   readonly atlas = new SignAtlas();
   /** What the checks hanging on the Pass rail show; redrawn when the rules' rail changes. */
   private readonly passLive = newPassLive();
-  readonly stats: RenderStats = { calls: 0, triangles: 0, instances: 0, fieldDraws: 0, rebuilds: 0, uploads: 0, texels: 0, cpuMs: 0, postPasses: 0, postFrames: 0, postBytes: 0 };
-  /** Bloom and the tone curve after the frame is drawn (not on Low). */
+  readonly stats: RenderStats = { calls: 0, triangles: 0, instances: 0, fieldDraws: 0, rebuilds: 0, uploads: 0, texels: 0, cpuMs: 0, postPasses: 0, postFrames: 0, postBytes: 0, postTilt: 0 };
+  /** Bloom, the tilt-shift and the tone curve after the frame is drawn (not on Low or the test preset). */
   readonly post: PostFx;
   /** The bloom setting, 0 to 1.5. */
   private bloom = 1;
@@ -621,6 +623,12 @@ export class GameRenderer {
     return this.presetId;
   }
 
+  /** For tests: hold the tilt-shift off whatever the settings say (true), or let them decide again (false). */
+  holdTiltOff(off: boolean): void {
+    this.post.tiltHeldOff = off;
+    this.resize(this.width, this.height);
+  }
+
   setPreset(id: PresetId): void {
     this.presetId = id;
     this.field.setQuality(PRESETS[id].field);
@@ -637,7 +645,8 @@ export class GameRenderer {
     this.gl.setPixelRatio(ratio);
     this.gl.setSize(this.width, this.height, false);
     const buf = this.gl.getDrawingBufferSize(_buf);
-    this.post.configure(PRESETS[this.presetId].post, buf.x, buf.y, this.bloom * 100, this.reduceFlashing);
+    // reduced motion takes the tilt-shift away (docs/SPEC.md, the comfort options)
+    this.post.configure(PRESETS[this.presetId].post, buf.x, buf.y, this.bloom * 100, this.reduceFlashing, !this.reducedMotion);
     this.shared.uFullRoom.value = PRESETS[this.presetId].fullRoom ? 1 : 0;
     const aspect = this.width / this.height;
     this.camera.aspect = aspect;
@@ -1404,13 +1413,14 @@ export class GameRenderer {
     this.post.begin(gl);
     gl.clear(true, true, false);
     gl.render(this.scene, this.camera);
-    // the tool in the hand: not while riding (the hand tools are put away; the fork is held out from the
-    // seat in first person) or travelling
+    this.post.end(gl);
+    // The tool in the hand, over the finished frame and tone-mapped in its own shaders (as on Low): the
+    // tilt-shift never softens it, and its colours do not bleed into the softened margins. Not while riding
+    // (the hand tools are put away; the fork is held out from the seat in first person) or travelling.
     if (view.trip === 0 && (tool !== TOOL_RIDE || (view.fork > 0 && view.third === 0))) {
       gl.clearDepth();
       gl.render(this.hand.scene, this.hand.camera);
     }
-    this.post.end(gl);
 
     const st = this.stats;
     st.calls = gl.info.render.calls;
@@ -1423,6 +1433,7 @@ export class GameRenderer {
     st.postPasses = this.post.stats.passes;
     st.postFrames = this.post.stats.frames;
     st.postBytes = this.post.stats.bytes;
+    st.postTilt = this.post.stats.tilt;
     st.cpuMs = performance.now() - t0;
   }
 

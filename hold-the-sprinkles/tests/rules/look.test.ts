@@ -1,6 +1,7 @@
 // The look (docs/SPEC.md, "Look.", "Readable work" and "Palette"; M6-17): the light the glaze actually
 // gets in each time of day, measured with the shader's own lighting (src/render/rig.ts, lightOn), and the
-// colours that have to read against each other in every zone.
+// colours that have to read against each other in every zone: on the tables, as the map shows them, and as
+// lit, through the exposure and the tone curve as the screen shows them (src/render/tone.ts; M6-32).
 
 import { describe, expect, it } from 'vitest';
 import { DAYLIGHT } from '../../src/content/daylight.ts';
@@ -8,6 +9,7 @@ import { TOPPINGS } from '../../src/content/toppings.ts';
 import { ZONES } from '../../src/content/zones.ts';
 import { STAGE_LIGHT, hexLinear, type Light } from '../../src/render/daylight.ts';
 import { GROUND_ALBEDO, lightOn } from '../../src/render/rig.ts';
+import { toneMap } from '../../src/render/tone.ts';
 
 const lum = (c: readonly number[]): number => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 
@@ -39,6 +41,17 @@ const onTilted = (l: Light): number => TILTED.reduce((s, n) => s + lum(lightOn(l
 function blend(a: Light, b: Light, t: number): Light {
   const m3 = (x: readonly number[], y: readonly number[]): [number, number, number] => [0, 1, 2].map((i) => x[i] + (y[i] - x[i]) * t) as [number, number, number];
   return { ...a, key: m3(a.key, b.key), fill: m3(a.fill, b.fill), sky: m3(a.sky, b.sky), exposure: a.exposure + (b.exposure - a.exposure) * t };
+}
+
+/**
+ * A colour as the screen shows it on glaze facing up in light `l`: lit by the rig's key, fill and room, then
+ * exposed and tone-mapped. Left out: the neon and the glaze's inner scatter (put in, they move the lowest
+ * contrast of each kind below by 0.7 ΔE at most), and the reflections, which depend on where the eye is.
+ */
+function litLab(hex: string, l: Light): [number, number, number] {
+  const a = hexLinear(hex);
+  const c = lightOn(l, UP);
+  return lab(toneMap([a[0] * c[0], a[1] * c[1], a[2] * c[2]]));
 }
 
 describe('the light on the glaze', () => {
@@ -100,7 +113,7 @@ describe('the palette', () => {
     }
   });
 
-  it('lets every kind of piece in every zone stand out from its frosting, and the cleaned glaze from the covered', () => {
+  it('lets every kind of piece in every zone stand out from its frosting, and the cleaned glaze from the covered, on the tables', () => {
     for (const z of ZONES) {
       const f = labHex(z.frosting);
       const d = TOPPINGS[z.topping].variants.map((v) => dE(labHex(v.color), f));
@@ -108,6 +121,26 @@ describe('the palette', () => {
       expect(d.reduce((s, x) => s + x, 0) / d.length, `zone ${z.id} mean`).toBeGreaterThanOrEqual(30);
       // the cleaned glaze's sheen is its own shade (the map shows cleaned tiles in it, too)
       expect(dE(labHex(z.glazeTint), f), `zone ${z.id} glaze tint`).toBeGreaterThanOrEqual(10);
+    }
+  });
+
+  it('lets them stand out as lit too, by the same margins: in every time of day and on the way between, after the exposure and the tone curve', () => {
+    // The light takes some of the contrast away, golden hour's amber and the tone curve's shoulder most
+    // (zone 1's orange jimmies go from 68 to 31 on its pink). What is seen is what has to stand out, so the
+    // margins are the tables' own (D276: at 13 the raw almond all but vanished on zone 7's cream).
+    for (let i = 0; i < STAGE_LIGHT.length; i++) {
+      for (let k = i === 0 ? 24 : 1; k <= 24; k++) {
+        const l = i === 0 ? STAGE_LIGHT[0] : blend(STAGE_LIGHT[i - 1], STAGE_LIGHT[i], k / 24);
+        const when = k === 24 ? DAYLIGHT[i].id : `${DAYLIGHT[i - 1].id} to ${DAYLIGHT[i].id}, ${k}/24`;
+        for (const z of ZONES) {
+          const f = litLab(z.frosting, l);
+          const kinds = TOPPINGS[z.topping].variants;
+          const d = kinds.map((v) => dE(litLab(v.color, l), f));
+          for (const [j, v] of kinds.entries()) expect(d[j], `${when}: zone ${z.id} ${v.key}`).toBeGreaterThanOrEqual(20);
+          expect(d.reduce((s, x) => s + x, 0) / d.length, `${when}: zone ${z.id} mean`).toBeGreaterThanOrEqual(30);
+          expect(dE(litLab(z.glazeTint, l), f), `${when}: zone ${z.id} glaze tint`).toBeGreaterThanOrEqual(10);
+        }
+      }
     }
   });
 });

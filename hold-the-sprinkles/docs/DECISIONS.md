@@ -4728,3 +4728,91 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected.* Setting the lines upright: the quotes read as quotes in italic, and the files were there.
     Every italic weight, or Barlow Condensed's: nothing uses them. Raising the receipt's lines to weight 500
     so that one mono italic would serve: a change of look to save about 30 KB.
+- **D280. A subtle tilt-shift on Medium and High; none on Low, the test preset or with reduced motion (M6,
+  job M6-e, M6-4; ART-003; amends D272).**
+  - *What.* `src/render/post.ts`, `TILT`. After the bloom chain the scene itself is taken down three small
+    levels (half, quarter and eighth size, each made from the one before with the bloom's five-tap DOWN).
+    The composite mixes the top and bottom of the frame toward them: nothing changes in the middle two
+    fifths (where the reticle and the tools' ground are), and past that band the level grows with the square
+    of the distance into the margin, to level 2 at the frame's edge for a frame 800 px tall, one level more
+    per doubling of height, at most 3 (`tiltEdge`).
+  - *Off.* Low and the test preset have no post pass. Reduced motion turns it off on every preset, as the
+    brief's comfort list asks ("removes ... tilt-shift"); its levels are then not made, and the costs are
+    exactly D272's. `h.tiltShift(on)` holds it off for the tests without touching the settings.
+  - *The tool in the hand* is now drawn after the composite, straight onto the finished frame and
+    tone-mapped in its own shaders as on Low (`uPost` is back to 0 by then): the tilt-shift never softens it
+    and its colours do not bleed into the soft margins. It loses only the faint bloom on its own glints (its
+    pixels moved by 1.1 levels on average). This amends D272's "the world and the hand are drawn into one
+    target", and the canvas's own MSAA buffer, unused in D272, now serves the hand.
+  - *Cost.* High at 1280×800: 13 post passes (10 before), 1.993 screens of pixels written (1.665), 13.6 MB
+    of targets (10.9), 41 draw calls (38). The extra 0.328 screens are a quarter, a sixteenth and a 64th of
+    a screen; the composite reads up to three more texels a pixel, in the margins only.
+  - *Why not the bloom's levels* (the post.ts header's earlier idea): they hold only the light above the
+    bloom's threshold, not the picture.
+  - *Checked.* `tests/e2e/look.spec.ts` "the tilt-shift softens the top and bottom of the frame on High and
+    leaves its middle as it was; reduced motion takes it away": local contrast in the top eighth 9.89 with
+    it against 26.99 without, in the bottom eighth 6.61 against 9.93, the middle two fifths the same to the
+    last level, reduced motion within 1 level of off; the pass count expects 13 on High and 10 with reduced
+    motion, none on the test preset. Pictures with and without in `docs/screenshots/m6/tilt/` (near the
+    glaze, across the donut, over the stars): a model on a table, not a blurred screen. Every High screen
+    shows it from now on; the Glazier's wheel at the bottom of the seat view is a little soft.
+  - *Rejected.* A full-size extra pass, or a varying-width blur at full size in the composite: too costly. A
+    second target on the bloom chain: its up passes would write into it too (2.33 screens in all). One small
+    level only: it looks like haze. Blurring the hand. A separate setting: the brief ties the tilt-shift to
+    the Low preset and to reduced motion.
+- **D281. The fork's needle takes its bearing in 3D, as the compass does (M6, job M6-e, M6-31; follows
+  D270).**
+  - *Why.* `point` (`src/sim/fork.ts`) took the bearing on the frosting unrolled. Where the ring bends most,
+    a third of a radian from the top toward the hole, that is off by 0.18° a metre: 4.5° at 25 m, 9° at 50 m
+    and 45° at 150 m, the farthest the widened fork feels.
+  - *How.* `bearing = wrapPi(yaw − heading)`, the heading from `aimAngles` as `compassAngle` takes it, still
+    positive to the right. It is measured from the feet: the eye is straight above them, so its height
+    cannot turn the line, and a spot right under the feet gives no rounding noise. `aimAngles` uses only
+    dmath functions and `Math.sqrt`, so the simulation's rule on engine-independent maths holds. The
+    distance, the heat and the readout stay the walk on the frosting unrolled, as the map measures it
+    (D270).
+  - *State.* `sim.fork` lives on `Sim`, not in `sim.s`: `hashState` walks `sim.s` only, the save keeps only
+    `forkDry`, and no rule reads the bearing back, so no hash and no save changes; the bots walk to the
+    fork's spot and never read the bearing (`node tools/balance/run.ts --quick`: the same output before and
+    after, apart from its timing line).
+  - *Checked.* `tests/rules/forkneedle.test.ts` (new; the camera helpers now shared with the compass test in
+    `tests/rules/camera.ts`): finds at 10 m, 25 and 50 m along the ring, 40 m on the outside, 140 m along
+    the ring on the inside and 140 m over the top of the tube, 72 headings each; where the find is in front
+    of the eye the needle is where the camera draws it (2.4e-13° off at worst), and it turns exactly with
+    the view at every heading. The old bearing misses by 1.46° to 37.8°, and all six cases fail with it.
+  - *A check that was wrong.* `tests/rules/finds.test.ts`'s needle test stood 15 m round the ring from the
+    find, where in 3D it lies 2.7° off straight ahead (0.047 rad) and the tolerance is 0.01. It now stands
+    15 m across the tube, where 0 and ±π/2 are exact in 3D too; its tolerance is unchanged.
+  - *Rejected.* Keeping the unrolled bearing: it disagrees with the compass and with what the player sees.
+    Measuring from the eye: the same heading, with noise under the feet. A 3D distance on the readout: as
+    D270.
+- **D282. ART-010's contrasts hold as lit too; zone 7's cleaned glaze is `#FFFDF5` (M6, job M6-e, M6-32;
+  ART-010; follows D274 to D276).**
+  - *How.* `tests/rules/look.test.ts` lights each colour on glaze facing up with `lightOn` (key, fill, room,
+    exposure), puts it through the tone curve and takes CIE76 ΔE, for every zone, in every stage and at
+    every 24th of each ease. The tone curve is now written once in `src/render/tone.ts`, in GLSL and in
+    TypeScript side by side with shared numbers; the shader text is the same byte for byte, and a one-off
+    check in headless Chromium put 96 colours through both curves (agreement within 8.3e-8). Left out, as
+    the brief has it: the neon and the glaze's inner scatter (0.7 ΔE at most on the lowest figures), and the
+    reflections, which depend on the view.
+  - *Margins.* The tables' own: each kind of piece 20 or more from its frosting, 30 or more on average per
+    zone, each cleaned tint 10 or more. "Stand out" is about what is seen, so the check as lit is the one
+    that has to hold; at 13 the raw almond all but vanished on zone 7's cream, and the toasted one does not
+    (D276). The light takes up to 37 off a contrast, most at golden hour (zone 1's orange jimmies go from 68
+    to 31 on its pink); the lowest as lit are 22.7 for a piece (zone 7's almonds) and 31.2 for a zone's mean
+    (zone 7), both at golden hour.
+  - *Fix.* Zone 7's tint `#FFF7E3` fell to 9.9 at lunch, 7.2 at golden hour and 8.3 at closing: a cream and
+    a slightly lighter cream both reach the curve's shoulder, which takes away their difference in
+    lightness. `#FFFDF5` is the smallest step toward white that clears the margin with room: its lowest as
+    lit is 11.2 (golden hour), 18.3 on the table. The frosting, the brief's starting values and the light
+    (D168's floor) are unchanged. On the map, cleaned zone 7 tiles were 1.1 ΔE from the map's paper
+    (`#FFF6E4`); they are now 6.1.
+  - *Not measured.* Cleaned against sprinkled glaze as drawn: in the 3D view the cleaned glaze's colour goes
+    only a fifth of the way to its tint (2.6 ΔE at worst), and it stands out by the pieces being gone and by
+    its gloss (D274's pictures). On 45° slopes the lowest figures are 20.8, 30.1 and 10.8, untested, since
+    the brief says facing up. The colour-blind palette is not part of ART-010: zone 1's purple (`#CC79A7`)
+    is 10.9 to 15.4 ΔE from the pink frosting as lit, with the pieces' pattern besides; for the comfort job
+    that judges it.
+  - *Rejected.* Lower margins as lit: they would pass colours D276 saw vanish. A darker zone 7 frosting: it
+    brings the almonds closer, and the map follows the frosting. Pure white (13.6): more than needed, and
+    stark on the map.
