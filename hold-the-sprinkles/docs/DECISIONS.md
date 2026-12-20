@@ -5337,3 +5337,14 @@ Numbered, newest last. One or two sentences of reasoning each.
     parked flies), silent until now, get one far-off texture on the ambience bus whose level and rate follow
     the sprinkles they take a second. A minute of the 4 h rates gives 1.77 one-shot sources a second and at
     most 12 voices.
+- **D320. The work goes on by itself; demos no longer wait for an answer (the user, 2026-12-20).** The
+  user wrote: "from now on, automaticly start new task when you finish a task. You don't need to ask me to
+  continue." This changes D194's first and third rules:
+  - when a job is finished (merged), the next job in `docs/JOBS.md` starts at once, with no "continue";
+  - the demo after a tier 4 or 5 job, or a milestone exit, is still shown and the user's opinion still
+    asked, but the work does not wait: the next job starts, and an answer that comes later is reviewed and
+    acted on then;
+  - the tiers and their settings (D194's second rule) are unchanged, and so is the limit the user set on
+    2026-12-16: the work stops when the weekly usage reaches 50%. Usage is estimated from the user's last
+    figure; no new job starts past about 46% by the estimate, and at about 48% the work stops and the user
+    is told why.

@@ -11,18 +11,21 @@ never edit it).
 3. `/home/user/coding-experiments/hold-the-sprinkles/docs/requirements.json` (the ledger: every requirement, status, evidence)
 4. `/home/user/coding-experiments/hold-the-sprinkles/docs/SPEC.md` when a detail is in doubt: the exact wording matters
 
-Then follow the working agreement below: work goes on only after the user has typed "continue"
-(`docs/PROGRESS.md` says at the top whether the work is stopped). While it goes on: decide, record,
-continue.
+Then follow the working agreement below: the work goes on by itself, one job after another, unless
+`docs/PROGRESS.md` says at its top that it is stopped (the weekly usage limit). While it goes on: decide,
+record, continue.
 
-## Working agreement with the user (from 2026-12-15; D194)
+## Working agreement with the user (from 2026-12-15, D194; changed 2026-12-20, D320)
 
-- Wait for the user to type "continue" before working on the game again.
+- When a job is finished (merged), start the next one at once: the user does not need to type
+  "continue" (D320). The user's limit still holds: stop when the weekly usage reaches 50%, and say so
+  (`docs/PROGRESS.md` keeps the estimate).
 - Every job left is in `hold-the-sprinkles/docs/JOBS.md` with a tier from 1 (very easy) to 5 (very
   hard). A job runs as a subagent on its tier's setting: tier 1 the smaller, faster model at default
   effort; tiers 2 to 5 the main model at default, high, extra-high and max effort.
 - After every big update (each milestone exit, and every tier 4 or 5 job), show the user a demo of the
-  game and ask for their opinion. Review what they say, do what they ask, then go on with the game.
+  game and ask for their opinion, without waiting for the answer: go on with the next job, and when the
+  answer comes, review it and do what they ask (D320).
 
 ## Commands (run inside `hold-the-sprinkles/`)
 
