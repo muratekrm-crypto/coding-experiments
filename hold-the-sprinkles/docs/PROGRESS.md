@@ -511,6 +511,15 @@ and at each milestone exit.
   languages and the colour-blind settings test pass (17 tests, 8.9 min). Open: the first bar still waits 4
   to 8 s where frames are slow; the new levels are not yet heard by a person (the demo carries a late-game
   minute with the preset off and on).
+- Demo 2026-12-20 at about 18:30 UTC, after M6-18 (tier 4) with the rest of wave 4 and M6-10: the preview
+  page updated to version 1797791032-a9ca (the cold open on New Shift, the diner and Table 7, colour-blind
+  mode, the five sliders and the podcast switch; booted clean with no hooks and no errors, and the cold open
+  seen playing in it). Sent: the cold open as a silent video, the diner at the table and at closing, the
+  giant's hand before and after, the colour-blind patterns up close, and one late-game minute with the
+  podcast preset off and on. Asked: the user's opinion, their weekly usage, whether calling a gust from the
+  Glazier's seat feels easy (TOOL-016, still open), whether the cold open's high view should be clearer, and
+  whether the reticle's name tag should show only in colour-blind mode (D299). Usage by the estimate
+  anchored on the user's 38%: about 42.6%. No job runs while the answer is awaited.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
