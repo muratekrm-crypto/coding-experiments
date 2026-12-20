@@ -553,6 +553,13 @@ wait for the answer.
   languages, no text joined from fragments, the mouse key names from the string table), from 1328bbb7. Usage
   at the start, by the estimate anchored on the user's 38%: about 44.6%. The demo of M6-23 goes to the user
   while it runs.
+- Demo 2026-12-20 at about 20:30 UTC, after M6-23 (tier 4): the preview page updated to version
+  1797798346-e36f (the settings' two tabs, rebinding, Steady Hands' edge and pan, the shift clock; booted
+  clean with no hooks, no failed requests, and the Controls tab opened in it with no errors). Sent: the
+  Controls tab, a conflict notice, the Turkish hands group, Steady Hands at the edge with the centre dot,
+  and the shift clock. Asked: the user's opinion and their weekly usage figure; the work does not wait for
+  the answer (D320). By the estimate the usage is about 44.7%; with M6-12 it should end near 46%, where no
+  new job starts unless the user's own figure is lower.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
