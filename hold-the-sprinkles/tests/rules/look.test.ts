@@ -1,7 +1,8 @@
 // The look (docs/SPEC.md, "Look.", "Readable work" and "Palette"; M6-17): the light the glaze actually
 // gets in each time of day, measured with the shader's own lighting (src/render/rig.ts, lightOn), and the
 // colours that have to read against each other in every zone: on the tables, as the map shows them, and as
-// lit, through the exposure and the tone curve as the screen shows them (src/render/tone.ts; M6-32).
+// lit, through the exposure and the tone curve as the screen shows them (src/render/tone.ts; M6-32); and the
+// colour-blind palette and its patterns, as lit and as seen with each common kind of colour blindness (M6-13).
 
 import { describe, expect, it } from 'vitest';
 import { DAYLIGHT } from '../../src/content/daylight.ts';
@@ -9,6 +10,7 @@ import { TOPPINGS } from '../../src/content/toppings.ts';
 import { ZONES } from '../../src/content/zones.ts';
 import { STAGE_LIGHT, hexLinear, type Light } from '../../src/render/daylight.ts';
 import { GROUND_ALBEDO, lightOn } from '../../src/render/rig.ts';
+import { PATTERNS, patternCover, patternMark } from '../../src/render/pattern.ts';
 import { toneMap } from '../../src/render/tone.ts';
 
 const lum = (c: readonly number[]): number => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
@@ -49,9 +51,52 @@ function blend(a: Light, b: Light, t: number): Light {
  * contrast of each kind below by 0.7 ΔE at most), and the reflections, which depend on where the eye is.
  */
 function litLab(hex: string, l: Light): [number, number, number] {
-  const a = hexLinear(hex);
+  return seenLab(hexLinear(hex), l, NORMAL);
+}
+
+/** Vision as a matrix on linear RGB: normal sight, and the dichromacies at full severity. */
+type Vision = readonly (readonly [number, number, number])[];
+const NORMAL: Vision = [
+  [1, 0, 0],
+  [0, 1, 0],
+  [0, 0, 1],
+];
+/**
+ * Machado, Oliveira and Fernandes, "A Physiologically-based Model for Simulation of Color Vision Deficiency"
+ * (IEEE TVCG 15(6), 2009), severity 1.0: protanopia, deuteranopia and tritanopia. Applied to the linear RGB
+ * the screen shows (after the tone curve), clamped to the screen's range. The anomalous trichromacies, by far
+ * the commoner, lie between normal sight and these.
+ */
+const VISIONS: Record<string, Vision> = {
+  normal: NORMAL,
+  protanopia: [
+    [0.152286, 1.052583, -0.204868],
+    [0.114503, 0.786281, 0.099216],
+    [-0.003882, -0.048116, 1.051998],
+  ],
+  deuteranopia: [
+    [0.367322, 0.860646, -0.227968],
+    [0.280085, 0.672501, 0.047413],
+    [-0.01182, 0.04294, 0.968881],
+  ],
+  tritanopia: [
+    [1.255528, -0.076749, -0.178779],
+    [-0.078411, 0.930809, 0.147602],
+    [0.004733, 0.691367, 0.3039],
+  ],
+};
+
+/** A linear colour on glaze facing up in light `l`, exposed and tone-mapped as litLab, then seen with `v`. */
+function seenLab(a: readonly number[], l: Light, v: Vision): [number, number, number] {
   const c = lightOn(l, UP);
-  return lab(toneMap([a[0] * c[0], a[1] * c[1], a[2] * c[2]]));
+  const s = toneMap([a[0] * c[0], a[1] * c[1], a[2] * c[2]]);
+  return lab(v.map((r) => Math.min(1, Math.max(0, r[0] * s[0] + r[1] * s[1] + r[2] * s[2]))));
+}
+
+/** Every time of day, and every 24th of each ease between two (as the as-lit test of the palette below). */
+const LIGHTS: { when: string; l: Light }[] = [{ when: DAYLIGHT[0].id, l: STAGE_LIGHT[0] }];
+for (let i = 1; i < STAGE_LIGHT.length; i++) {
+  for (let k = 1; k <= 24; k++) LIGHTS.push({ when: k === 24 ? DAYLIGHT[i].id : `${DAYLIGHT[i - 1].id} to ${DAYLIGHT[i].id}, ${k}/24`, l: blend(STAGE_LIGHT[i - 1], STAGE_LIGHT[i], k / 24) });
 }
 
 describe('the light on the glaze', () => {
@@ -141,6 +186,109 @@ describe('the palette', () => {
           expect(dE(litLab(z.glazeTint, l), f), `${when}: zone ${z.id} glaze tint`).toBeGreaterThanOrEqual(10);
         }
       }
+    }
+  });
+});
+
+// The colour-blind palette (docs/SPEC.md, "Eyes": "Colour is never the only carrier of meaning. A colour-blind
+// option gives every topping variant a safe palette and its own pattern"; M6-13, after D282's finding that
+// zone 1's purple was 10.9 to 15.4 from its pink frosting as lit). Judged as the art test above judges the
+// display colours: on glaze facing up, in every time of day and on the way between, exposed and tone-mapped;
+// and then seen with normal sight and with each dichromacy (VISIONS). The margins are the art test's 20.
+//
+// How a pattern counts. A pattern is a mark of its own colour (patternMark: dark on a light piece, pale on a
+// dark one) over a known share of the piece (patternCover). It counts only where it is seen: its mark 20 or
+// more from the piece's own colour, in that light and that vision (checked for every pattern, needed or not).
+//   - Against the frosting, a piece stands out by its colour (20 or more), or by its mark (20 or more) where
+//     the mark covers a third of the piece or more (half, ends, stripes, side; a band is a third).
+//   - Two pieces of a zone are told apart by their colours (20 or more), or by their patterns: different
+//     ones, each seen (a plain piece against a patterned one counts, the plain one being its own pattern).
+// With normal sight the colours alone tell every two pieces of a zone apart, as the display colours do.
+describe('the colour-blind palette, as lit and as seen with each kind of colour blindness', () => {
+  const MARGIN = 20;
+  const zones = ZONES.map((z) => {
+    const kinds = TOPPINGS[z.topping].variants;
+    return { z, kinds, base: kinds.map((v) => hexLinear(v.safeColor)), frost: hexLinear(z.frosting) };
+  });
+
+  it('shows every pattern: its mark stands 20 or more from the piece it is on', () => {
+    let low = { d: 1e9, at: '' };
+    for (const { z, kinds, base } of zones) {
+      for (const [j, v] of kinds.entries()) {
+        if (v.pattern === 0) continue;
+        const mark = patternMark(base[j]);
+        for (const [name, vis] of Object.entries(VISIONS)) {
+          for (const { when, l } of LIGHTS) {
+            const d = dE(seenLab(base[j], l, vis), seenLab(mark, l, vis));
+            const at = `${when}, ${name}: zone ${z.id} ${v.key}'s ${PATTERNS[v.pattern].key}`;
+            expect(d, at).toBeGreaterThanOrEqual(MARGIN);
+            if (d < low.d) low = { d, at };
+          }
+        }
+      }
+    }
+    console.log(`lowest mark against its piece: ${low.d.toFixed(1)} (${low.at})`);
+  });
+
+  it('lets every piece stand out from its frosting: by its colour, or by a mark over a third of it or more', () => {
+    let low = { d: 1e9, at: '' };
+    const byMark: string[] = [];
+    for (const { z, kinds, base, frost } of zones) {
+      for (const [j, v] of kinds.entries()) {
+        const mark = patternMark(base[j]);
+        const markCounts = patternCover(v.pattern) >= 0.3;
+        for (const [name, vis] of Object.entries(VISIONS)) {
+          for (const { when, l } of LIGHTS) {
+            const f = seenLab(frost, l, vis);
+            const d = dE(seenLab(base[j], l, vis), f);
+            const at = `${when}, ${name}: zone ${z.id} ${v.key}`;
+            if (d >= MARGIN) {
+              if (d < low.d) low = { d, at };
+              continue;
+            }
+            expect(markCounts, `${at}: ${d.toFixed(1)} by its colour, and its pattern (${PATTERNS[v.pattern].key}) covers too little`).toBe(true);
+            expect(dE(seenLab(mark, l, vis), f), `${at}: by its mark`).toBeGreaterThanOrEqual(MARGIN);
+            const who = `zone ${z.id} ${v.key} (${name})`;
+            if (!byMark.includes(who)) byMark.push(who);
+          }
+        }
+      }
+    }
+    console.log(`lowest piece against its frosting by colour: ${low.d.toFixed(1)} (${low.at}); by its mark where its colour falls short: ${byMark.join(', ') || 'none'}`);
+  });
+
+  it('tells the pieces of each zone apart: by colour, or by patterns of their own; by colour alone with normal sight', () => {
+    const byPattern = new Set<string>();
+    let low = { d: 1e9, at: '' };
+    for (const { z, kinds, base } of zones) {
+      for (const [name, vis] of Object.entries(VISIONS)) {
+        for (const { when, l } of LIGHTS) {
+          const seen = base.map((c) => seenLab(c, l, vis));
+          for (let i = 0; i < kinds.length; i++) {
+            for (let j = i + 1; j < kinds.length; j++) {
+              const d = dE(seen[i], seen[j]);
+              const at = `${when}, ${name}: zone ${z.id} ${kinds[i].key} and ${kinds[j].key}`;
+              if (name === 'normal') expect(d, at).toBeGreaterThanOrEqual(MARGIN);
+              if (d >= MARGIN) {
+                if (d < low.d) low = { d, at };
+                continue;
+              }
+              // their patterns: different, and each seen (the test above holds every mark to its piece)
+              expect(kinds[i].pattern, at).not.toBe(kinds[j].pattern);
+              byPattern.add(`zone ${z.id} ${kinds[i].key}/${kinds[j].key} (${name})`);
+            }
+          }
+        }
+      }
+    }
+    console.log(`lowest two pieces apart by colour: ${low.d.toFixed(1)} (${low.at}); by their patterns: ${[...byPattern].join(', ') || 'none'}`);
+  });
+
+  it('fixes D282\'s finding: zone 1\'s purple stands 20 or more from the pink frosting by its colour alone', () => {
+    const z = zones[0];
+    const j = z.kinds.findIndex((v) => v.key === 'purple');
+    for (const [name, vis] of Object.entries(VISIONS)) {
+      for (const { when, l } of LIGHTS) expect(dE(seenLab(z.base[j], l, vis), seenLab(z.frost, l, vis)), `${when}, ${name}`).toBeGreaterThanOrEqual(MARGIN);
     }
   });
 });

@@ -452,6 +452,19 @@ and at each milestone exit.
   demo. Wave 4 started at about 16:10 UTC from the commit that records this: M6-18 (tier 4, the diner around
   the donut and the customer at Table 7; a demo follows it), M6-8 (tier 3, the cold open and control at the
   Pass) and M6-13 (tier 3, colour-blind mode, the reticle naming the variant, a high-contrast reticle).
+- Merged 2026-12-20 at about 16:50 UTC: M6-13 (tier 3, colour-blind mode, D297 to D301), back after 41
+  minutes. The option (now "Colour-blind palette and patterns") swaps in a safe palette judged as lit at
+  every time of day and through protanopia, deuteranopia and tritanopia (Machado 2009), and lays a coarse
+  pattern on each variant (half, a middle band, both ends, three stripes, one side; one plain variant a
+  topping), the same up close and in the painted field. Zone 1's purple is now blue-violet, clear of the
+  pink frosting (D282's finding). The reticle always names the piece under the tweezers ("Green jimmy"),
+  stepping aside for half a second after each pluck; the high-contrast reticle is a wide yellow ring
+  outlined in black, the hole unchanged. What still carries meaning by colour or sound alone is listed in
+  D301. CMF-028, CMF-029, CMF-034 and VER-055 done; CMF-027 doing. `npm run check` on the merge: PASS (11/11
+  steps, 498 s, with two jobs running); on the merged tree `tests/e2e/colourblind.spec.ts` (6) and
+  `type.spec.ts`'s menus in both languages: 8 of 8 in 4.2 minutes. Pictures of every zone with and without
+  the option in `docs/screenshots/m6/colour-blind/` (8.2 MB, the largest folder; looked at: zone 1 off and
+  on).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

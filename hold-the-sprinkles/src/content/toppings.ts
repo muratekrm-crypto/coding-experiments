@@ -8,9 +8,17 @@ export interface VariantDef {
   key: string;
   /** Display colour, sRGB hex. */
   color: string;
-  /** Colour-blind-safe replacement (Okabe-Ito family), used with the pattern. */
+  /**
+   * The colour in colour-blind mode, sRGB hex. Chosen zone by zone so that, as lit in every time of day and
+   * seen with protanopia, deuteranopia or tritanopia (simulated), every piece stands out from its zone's
+   * frosting and keeps the hue its name says; where two pieces of a zone come close in colour, their
+   * patterns tell them apart (tests/rules/look.test.ts).
+   */
   safeColor: string;
-  /** Pattern index 0..5 drawn on the sprinkle in colour-blind mode: plain, stripe, dots, band, split, ring. */
+  /**
+   * The pattern drawn on the piece in colour-blind mode (src/render/pattern.ts, PATTERNS): 0 plain, 1 half,
+   * 2 band, 3 ends, 4 stripes, 5 side (long pieces only). Each variant of a topping has its own.
+   */
   pattern: number;
 }
 
@@ -26,18 +34,6 @@ export interface ToppingDef {
   variants: VariantDef[];
 }
 
-const OI = {
-  orange: '#E69F00',
-  sky: '#56B4E9',
-  green: '#009E73',
-  yellow: '#F0E442',
-  blue: '#0072B2',
-  vermilion: '#D55E00',
-  purple: '#CC79A7',
-  black: '#1A1A1A',
-  white: '#FFFFFF',
-};
-
 export const TOPPINGS: ToppingDef[] = [
   {
     id: 'jimmies',
@@ -46,12 +42,12 @@ export const TOPPINGS: ToppingDef[] = [
     thickness: 0.02,
     gloss: 0.55,
     variants: [
-      { key: 'red', color: '#E8364F', safeColor: OI.vermilion, pattern: 0 },
-      { key: 'orange', color: '#FF8A2B', safeColor: OI.orange, pattern: 1 },
-      { key: 'yellow', color: '#FFD23F', safeColor: OI.yellow, pattern: 2 },
-      { key: 'green', color: '#3DBE6C', safeColor: OI.green, pattern: 3 },
-      { key: 'blue', color: '#3D8BFF', safeColor: OI.blue, pattern: 4 },
-      { key: 'purple', color: '#9B5DE5', safeColor: OI.purple, pattern: 5 },
+      { key: 'red', color: '#E8364F', safeColor: '#C30F3C', pattern: 1 },
+      { key: 'orange', color: '#FF8A2B', safeColor: '#E1690F', pattern: 3 },
+      { key: 'yellow', color: '#FFD23F', safeColor: '#F0E13C', pattern: 0 },
+      { key: 'green', color: '#3DBE6C', safeColor: '#6EE66E', pattern: 4 },
+      { key: 'blue', color: '#3D8BFF', safeColor: '#7896FF', pattern: 2 },
+      { key: 'purple', color: '#9B5DE5', safeColor: '#965AE1', pattern: 5 },
     ],
   },
   {
@@ -61,9 +57,9 @@ export const TOPPINGS: ToppingDef[] = [
     thickness: 0.021,
     gloss: 0.4,
     variants: [
-      { key: 'dark', color: '#3B2218', safeColor: OI.black, pattern: 0 },
-      { key: 'milk', color: '#8A5536', safeColor: OI.orange, pattern: 1 },
-      { key: 'white', color: '#FFF3DE', safeColor: OI.white, pattern: 2 },
+      { key: 'dark', color: '#3B2218', safeColor: '#3C1E0F', pattern: 0 },
+      { key: 'milk', color: '#8A5536', safeColor: '#965A3C', pattern: 2 },
+      { key: 'white', color: '#FFF3DE', safeColor: '#F0FFF0', pattern: 3 },
     ],
   },
   {
@@ -73,11 +69,11 @@ export const TOPPINGS: ToppingDef[] = [
     thickness: 0.008,
     gloss: 0.35,
     variants: [
-      { key: 'pink', color: '#FF5C9E', safeColor: OI.purple, pattern: 0 },
-      { key: 'yellow', color: '#FFD84A', safeColor: OI.yellow, pattern: 1 },
-      { key: 'mint', color: '#4FD6B0', safeColor: OI.green, pattern: 2 },
-      { key: 'white', color: '#FFFBF2', safeColor: OI.white, pattern: 3 },
-      { key: 'coral', color: '#FF7A59', safeColor: OI.vermilion, pattern: 4 },
+      { key: 'pink', color: '#FF5C9E', safeColor: '#D22D87', pattern: 1 },
+      { key: 'yellow', color: '#FFD84A', safeColor: '#F0B41E', pattern: 0 },
+      { key: 'mint', color: '#4FD6B0', safeColor: '#78E196', pattern: 2 },
+      { key: 'white', color: '#FFFBF2', safeColor: '#E1FFFF', pattern: 3 },
+      { key: 'coral', color: '#FF7A59', safeColor: '#FF5A3C', pattern: 4 },
     ],
   },
   {
@@ -87,11 +83,11 @@ export const TOPPINGS: ToppingDef[] = [
     thickness: 0.045,
     gloss: 0.6,
     variants: [
-      { key: 'white', color: '#FFFDF6', safeColor: OI.white, pattern: 0 },
-      { key: 'red', color: '#E3324B', safeColor: OI.vermilion, pattern: 1 },
-      { key: 'blue', color: '#3A7DF0', safeColor: OI.blue, pattern: 2 },
-      { key: 'yellow', color: '#FFD23F', safeColor: OI.yellow, pattern: 3 },
-      { key: 'pink', color: '#FF7DB4', safeColor: OI.purple, pattern: 4 },
+      { key: 'white', color: '#FFFDF6', safeColor: '#FFFFFF', pattern: 1 },
+      { key: 'red', color: '#E3324B', safeColor: '#C30F3C', pattern: 0 },
+      { key: 'blue', color: '#3A7DF0', safeColor: '#2D78F0', pattern: 2 },
+      { key: 'yellow', color: '#FFD23F', safeColor: '#FFD23C', pattern: 3 },
+      { key: 'pink', color: '#FF7DB4', safeColor: '#C8469B', pattern: 4 },
     ],
   },
   {
@@ -101,10 +97,10 @@ export const TOPPINGS: ToppingDef[] = [
     thickness: 0.014,
     gloss: 0.45,
     variants: [
-      { key: 'yellow', color: '#FFD23F', safeColor: OI.yellow, pattern: 0 },
-      { key: 'pink', color: '#FF6FAE', safeColor: OI.purple, pattern: 1 },
-      { key: 'white', color: '#FFFBF0', safeColor: OI.white, pattern: 2 },
-      { key: 'orange', color: '#FF9440', safeColor: OI.orange, pattern: 3 },
+      { key: 'yellow', color: '#FFD23F', safeColor: '#FFD23C', pattern: 0 },
+      { key: 'pink', color: '#FF6FAE', safeColor: '#E13C87', pattern: 1 },
+      { key: 'white', color: '#FFFBF0', safeColor: '#F0FFF0', pattern: 3 },
+      { key: 'orange', color: '#FF9440', safeColor: '#C3690F', pattern: 2 },
     ],
   },
   {
@@ -114,9 +110,9 @@ export const TOPPINGS: ToppingDef[] = [
     thickness: 0.06,
     gloss: 0.9,
     variants: [
-      { key: 'ivory', color: '#FFF4DC', safeColor: OI.white, pattern: 0 },
-      { key: 'blush', color: '#FFB3C7', safeColor: OI.purple, pattern: 1 },
-      { key: 'silver', color: '#C9CED6', safeColor: OI.sky, pattern: 2 },
+      { key: 'ivory', color: '#FFF4DC', safeColor: '#E1E1A5', pattern: 0 },
+      { key: 'blush', color: '#FFB3C7', safeColor: '#FF6496', pattern: 1 },
+      { key: 'silver', color: '#C9CED6', safeColor: '#A5C3D2', pattern: 2 },
     ],
   },
   {
@@ -126,9 +122,9 @@ export const TOPPINGS: ToppingDef[] = [
     thickness: 0.04,
     gloss: 0.12,
     variants: [
-      { key: 'almond', color: '#D9A86A', safeColor: OI.yellow, pattern: 0 }, // toasted: raw almond (#E8C89A) all but vanished on the cream frosting
-      { key: 'hazelnut', color: '#9A6238', safeColor: OI.vermilion, pattern: 1 },
-      { key: 'pistachio', color: '#9CB85C', safeColor: OI.green, pattern: 2 },
+      { key: 'almond', color: '#D9A86A', safeColor: '#8C6432', pattern: 2 }, // toasted: raw almond (#E8C89A) all but vanished on the cream frosting
+      { key: 'hazelnut', color: '#9A6238', safeColor: '#4B2D00', pattern: 0 },
+      { key: 'pistachio', color: '#9CB85C', safeColor: '#96B44B', pattern: 1 },
     ],
   },
   {
@@ -138,9 +134,9 @@ export const TOPPINGS: ToppingDef[] = [
     thickness: 0.012,
     gloss: 0.15,
     variants: [
-      { key: 'snow', color: '#FFFCF2', safeColor: OI.white, pattern: 0 },
-      { key: 'golden', color: '#E9B25A', safeColor: OI.orange, pattern: 1 },
-      { key: 'toasted', color: '#8F5A2A', safeColor: OI.vermilion, pattern: 2 },
+      { key: 'snow', color: '#FFFCF2', safeColor: '#FFE1F0', pattern: 1 },
+      { key: 'golden', color: '#E9B25A', safeColor: '#B4870F', pattern: 3 },
+      { key: 'toasted', color: '#8F5A2A', safeColor: '#693C0F', pattern: 0 },
     ],
   },
   {
@@ -150,10 +146,10 @@ export const TOPPINGS: ToppingDef[] = [
     thickness: 0.05,
     gloss: 1.0,
     variants: [
-      { key: 'ice', color: '#E6F7FF', safeColor: OI.white, pattern: 0 },
-      { key: 'amber', color: '#FFB84A', safeColor: OI.orange, pattern: 1 },
-      { key: 'rose', color: '#FF8FB8', safeColor: OI.purple, pattern: 2 },
-      { key: 'aqua', color: '#5EE0D2', safeColor: OI.sky, pattern: 3 },
+      { key: 'ice', color: '#E6F7FF', safeColor: '#E1FFF0', pattern: 0 },
+      { key: 'amber', color: '#FFB84A', safeColor: '#FFB44B', pattern: 2 },
+      { key: 'rose', color: '#FF8FB8', safeColor: '#D25A87', pattern: 1 },
+      { key: 'aqua', color: '#5EE0D2', safeColor: '#00E1F0', pattern: 3 },
     ],
   },
   {
@@ -163,9 +159,9 @@ export const TOPPINGS: ToppingDef[] = [
     thickness: 0.004,
     gloss: 1.0,
     variants: [
-      { key: 'gold', color: '#FFCB3D', safeColor: OI.yellow, pattern: 0 },
-      { key: 'rosegold', color: '#F2A07E', safeColor: OI.vermilion, pattern: 1 },
-      { key: 'whitegold', color: '#F4EFD8', safeColor: OI.white, pattern: 2 },
+      { key: 'gold', color: '#FFCB3D', safeColor: '#F0D22D', pattern: 0 },
+      { key: 'rosegold', color: '#F2A07E', safeColor: '#F09678', pattern: 1 },
+      { key: 'whitegold', color: '#F4EFD8', safeColor: '#E1FFF0', pattern: 2 },
     ],
   },
 ];

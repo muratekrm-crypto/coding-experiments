@@ -367,6 +367,14 @@ export function buildSprinkleGeometry(tp: ToppingDef, lod: number): BufferGeomet
 }
 
 /**
+ * The extent of a piece's model along its length (x), metres: the colour-blind patterns are laid out on
+ * it (src/render/pattern.ts), as they are on the painted piece's 2 (a + b) beyond the instanced range.
+ */
+export function patternSpan(tp: ToppingDef): number {
+  return tp.shape === 'crystal' ? tp.length * 0.8 : tp.length;
+}
+
+/**
  * How the frosting shader paints this topping beyond the instanced range:
  * a capsule of half-length a and radius b (metres) and a height. Round pieces
  * have a = 0.

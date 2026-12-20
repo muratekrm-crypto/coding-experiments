@@ -1134,11 +1134,67 @@ textarea {
 .reticle.target .ring-in {
   stroke: var(--butter);
 }
-.reticle.contrast .ring-out {
+/* The high-contrast reticle (docs/SPEC.md, "Eyes"; M6-13): a wider ring, pure yellow inside a black outline
+   on both sides, so that one of the two stands out on every frosting and topping, from the cream of the Crunch
+   to the maroon of the Gilded End. Its hole stays the size of the plain reticle's. */
+.reticle .hc-out,
+.reticle .hc-in {
+  fill: none;
+  display: none;
+}
+.reticle .hc-out {
+  stroke: #000;
+  stroke-width: 7.3;
+}
+.reticle .hc-in {
+  stroke: #ffef00;
+  stroke-width: 3.6;
+}
+.reticle.contrast .ring-out,
+.reticle.contrast .ring-in {
+  display: none;
+}
+.reticle.contrast .hc-out,
+.reticle.contrast .hc-in {
+  display: inline;
+}
+.reticle.contrast .dot {
+  fill: #ffef00;
   stroke: #000;
 }
-.reticle.contrast .ring-in {
-  stroke: #ffef00;
+
+/* The name of the piece under the reticle (reticledata.ts): small, just under the ring, on a dark tag that
+   reads on every frosting. It fades in and out quickly and steps aside while the player plucks. */
+.reticle-name {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 1.3rem);
+  transform: translateX(-50%);
+  padding: 0.08rem 0.5rem 0.12rem;
+  border-radius: 0.45rem;
+  background: rgba(59, 34, 24, 0.8);
+  color: var(--receipt);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 0.85rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 120ms var(--ease-out),
+    visibility 0s linear 120ms;
+}
+.reticle-name.show {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.reticle-name.contrast {
+  background: #000;
+  color: #ffef00;
+  box-shadow: 0 0 0 2px #ffef00;
 }
 .reticle.pulse svg {
   animation: reticle-pulse 170ms var(--ease-out);

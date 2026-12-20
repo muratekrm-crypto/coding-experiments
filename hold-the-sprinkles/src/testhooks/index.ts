@@ -237,6 +237,8 @@ export interface TestHooks {
    * settings decide again (true; reduced motion turns it off).
    */
   tiltShift(on: boolean): void;
+  /** Draw the colour-blind palette without its patterns (false), or as the settings say (true) (M6-13). */
+  patterns(on: boolean): void;
   locale(loc: Locale): void;
   /**
    * The renderer's counters and what it showed in its last frame, as plain numbers. Among them: `glowing`, the
@@ -997,13 +999,17 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     tiltShift(on) {
       need().parts.renderer.holdTiltOff(!on);
     },
+    patterns(on) {
+      need().parts.renderer.holdPatternsOff(!on);
+    },
     locale(loc) {
       setLocale(loc);
     },
     render() {
       const r = need().parts.renderer;
       const party = r.party.probe();
-      return { ...r.stats, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, staffSee: r.glazier.seeing ? 1 : 0, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height, glowing: r.tex.glowingTiles(), glowPhase: r.glowPhase, glowSwell: r.glowSwell, beacons: r.beacons.count, daylight: r.daylight.stage, spot: r.spot.share, endHand: r.ending.seen.hand ? 1 : 0, endAway: r.ending.seen.away, endLift: r.ending.seen.lift, partyShown: party.shown, plates: party.plates, confetti: party.confettiShown ? 1 : 0, ballFromPass: party.ballFromPass };
+      const drawnPatterns = r.patternsDrawn();
+      return { ...r.stats, patternsNear: drawnPatterns.near, patternsPainted: drawnPatterns.painted, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, staffSee: r.glazier.seeing ? 1 : 0, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height, glowing: r.tex.glowingTiles(), glowPhase: r.glowPhase, glowSwell: r.glowSwell, beacons: r.beacons.count, daylight: r.daylight.stage, spot: r.spot.share, endHand: r.ending.seen.hand ? 1 : 0, endAway: r.ending.seen.away, endLift: r.ending.seen.lift, partyShown: party.shown, plates: party.plates, confetti: party.confettiShown ? 1 : 0, ballFromPass: party.ballFromPass };
     },
     feedback() {
       const gm = need();

@@ -28,6 +28,7 @@
 .hud.title-open .find-card,
 .hud.title-open .hud-fork,
 .hud.title-open .hud-prompt,
+.hud.title-open .reticle-name,
 .hud.title-open .hint {
   visibility: hidden;
 }

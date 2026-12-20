@@ -5,6 +5,7 @@
 import { Color, Matrix4, PerspectiveCamera, Scene, Vector2, Vector3, Vector4, WebGLRenderer, type IUniform, type Mesh } from 'three';
 import { DAYLIGHT } from '../content/daylight.ts';
 import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_VAC } from '../content/tools.ts';
+import { TOPPINGS } from '../content/toppings.ts';
 import { ZONES } from '../content/zones.ts';
 import type { Settings } from '../platform/settings.ts';
 import { wrapPi } from '../sim/dmath.ts';
@@ -344,6 +345,8 @@ export class GameRenderer {
   private height = 1;
   private reducedMotion = false;
   private highContrast = false;
+  private colourBlind = false;
+  private patternsHeldOff = false;
   private time = 0;
   private pulse = 0;
   /** Sprinkles in the pouch by topping, as far as the plucks seen tell (colours of the pour). */
@@ -613,8 +616,8 @@ export class GameRenderer {
     // the bloom setting: the post pass's bloom, and on every preset the glow drawn round the lamps and the neon
     this.bloom = s.bloom / 100;
     this.shared.uHalo.value = this.bloom;
-    this.tex.setPalette(s.colourBlind);
-    setToppingColours(this.assets, s.colourBlind);
+    this.colourBlind = s.colourBlind;
+    this.applyToppingLook();
     setCandyFizz(this.assets, s.reduceFlashing);
     this.fx.uSparkGain.value = s.reduceFlashing ? CALM_SPARKS : 1;
     this.fx.uWindA.value = s.reduceFlashing ? WIND_ALPHA_CALM : WIND_ALPHA;
@@ -623,6 +626,26 @@ export class GameRenderer {
 
   get preset(): PresetId {
     return this.presetId;
+  }
+
+  /** The toppings' colours, near and painted: the colour-blind palette and its patterns, or the display colours. */
+  private applyToppingLook(): void {
+    const patterns = this.colourBlind && !this.patternsHeldOff;
+    this.tex.setPalette(this.colourBlind, patterns);
+    setToppingColours(this.assets, this.colourBlind, patterns);
+  }
+
+  /** For tests: draw the colour-blind palette without its patterns (true), or as the settings say (false). */
+  holdPatternsOff(off: boolean): void {
+    this.patternsHeldOff = off;
+    this.applyToppingLook();
+  }
+
+  /** For tests: the variants drawn with a pattern, on the instanced pieces and in the painted field's palette. */
+  patternsDrawn(): { near: number; painted: number } {
+    let near = 0;
+    for (let i = 0; i < TOPPINGS.length; i++) for (const p of this.assets[i].uniforms.uVarPattern.value as number[]) if (p > 0) near++;
+    return { near, painted: this.tex.patternsInPalette() };
   }
 
   /** For tests: hold the tilt-shift off whatever the settings say (true), or let them decide again (false). */

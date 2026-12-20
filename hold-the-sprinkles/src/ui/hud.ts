@@ -28,6 +28,7 @@ import { findsTaken } from './finddata.ts';
 import type { LastPrompt } from './lastonedata.ts';
 import { milestoneText, type CeremonyKind } from './milestonedata.ts';
 import { TicketRail } from './rail.ts';
+import { NAME_QUIET, reticleNameKey } from './reticledata.ts';
 import { ticketPlace, ticketTarget, tutorialPrompt } from './ticketdata.ts';
 import { TICKETS } from '../content/tickets.ts';
 import { fmtNum, itemValues } from './values.ts';
@@ -214,6 +215,9 @@ export class Hud {
   /** Rows in the rate panel as last drawn (0: hidden): when it changes, a card that is up is put clear of it again. */
   private panelRows = 0;
   private readonly reticle: HTMLElement;
+  /** The name of the piece under the reticle (reticledata.ts), and seconds since the player's last pluck. */
+  private readonly reticleName: HTMLElement;
+  private sincePluck = NAME_QUIET;
   private readonly travel: HTMLElement;
   private readonly travelText: HTMLElement;
   private readonly compass: HTMLElement;
@@ -261,7 +265,7 @@ export class Hud {
   /** The debt last seen, and in which game: when it reaches zero the HUD says so. */
   private debtSim: Sim | null = null;
   private lastDebt = 0;
-  private shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '', label: '', fund: '' };
+  private shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '', label: '', fund: '', name: '' };
   private popTimer = 0;
   /** The hint line under the counter, and the hints and notices waiting for it (hintqueue.ts). */
   private readonly line = new HintLine();
@@ -327,8 +331,9 @@ export class Hud {
     this.toolSlots = el('div', 'tool-slots', ttext);
 
     this.reticle = el('div', 'reticle', this.root);
-    this.reticle.innerHTML = '<svg viewBox="-16 -16 32 32"><circle class="ring-out" r="8"/><circle class="ring-in" r="8"/><circle class="dot" r="2.2"/></svg>';
+    this.reticle.innerHTML = '<svg viewBox="-16 -16 32 32"><circle class="ring-out" r="8"/><circle class="ring-in" r="8"/><circle class="hc-out" r="9.4"/><circle class="hc-in" r="9.4"/><circle class="dot" r="2.2"/></svg>';
     this.reticle.addEventListener('animationend', () => this.reticle.classList.remove('pulse'));
+    this.reticleName = el('div', 'reticle-name', this.root);
 
     this.prompt = el('div', 'hud-prompt tag', this.root);
     this.hint = el('div', 'hint tag', this.root);
@@ -387,7 +392,7 @@ export class Hud {
     this.pouchLabel.textContent = t('hud.pouch');
     for (const [a, b] of this.pauseBtns) b.textContent = t(PAUSE_KEYS[a]);
     this.setOverlay(this.overlayMode);
-    this.shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '', label: '', fund: '' };
+    this.shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '', label: '', fund: '', name: '' };
     this.rates = null;
     this.starsShown.lang = '';
     this.panelKey = '';
@@ -579,6 +584,7 @@ export class Hud {
         }
         break;
       case 'pluck':
+        this.sincePluck = 0;
         if (ev.index === 0) {
           this.reticle.classList.remove('pulse');
           void this.reticle.offsetWidth;
@@ -966,10 +972,22 @@ export class Hud {
       this.reticle.classList.toggle('target', aim.ok && aim.n > 0);
       this.reticle.classList.toggle('centre-dot', f.centreDot);
       this.reticle.classList.toggle('contrast', f.highContrast);
+      this.reticleName.classList.toggle('contrast', f.highContrast);
     }
-    this.reticle.style.transform = f.reticleX !== 0 || f.reticleY !== 0 ? `translate(${f.reticleX}px, ${f.reticleY}px)` : '';
+    const shift = f.reticleX !== 0 || f.reticleY !== 0 ? `translate(${f.reticleX}px, ${f.reticleY}px)` : '';
+    this.reticle.style.transform = shift;
     // no reticle behind the Glazier (unless the Fan Remote is aimed from the seat) or on the way somewhere
     this.reticle.classList.toggle('hidden', (f.third && f.fan === null) || f.trip > 0);
+    // under it, the name of the piece the tweezers are on, once the player has stopped plucking for a moment
+    this.sincePluck += f.dt;
+    const nameKey = f.third || f.trip > 0 || f.hush || f.placing !== null || f.fan !== null || this.sincePluck < NAME_QUIET ? null : reticleNameKey(f.sim);
+    const name = nameKey ? t(nameKey) : '';
+    if (name !== sh.name) {
+      sh.name = name;
+      if (name) this.reticleName.textContent = name;
+      this.reticleName.classList.toggle('show', name !== '');
+    }
+    this.reticleName.style.translate = shift ? `${f.reticleX}px ${f.reticleY}px` : '';
 
     this.updateTravel(f);
     this.updateCompass(f);

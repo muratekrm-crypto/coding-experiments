@@ -30,7 +30,8 @@ import { PARTY, partyMc } from '../../src/content/party.ts';
 import { MILESTONES } from '../../src/content/milestones.ts';
 import { PERKS } from '../../src/content/perks.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
-import { ALL_CERTS, BUY, COMPASS_CLEAR, RAIL_AS, SETTLED, own } from './stage.ts';
+import { ALL_CERTS, BUY, COMPASS_CLEAR, IN_ZONE, RAIL_AS, SETTLED, own } from './stage.ts';
+import { ZONES } from '../../src/content/zones.ts';
 
 // Not under test-results/: Playwright empties that folder at the start of every run.
 const OUT = 'artifacts/screens';
@@ -66,6 +67,8 @@ interface Fixture {
   stage: string;
   /** Let the interface settle afterwards (the counter's wheels roll for about 0.4 s); the game idles meanwhile. */
   settle?: boolean;
+  /** The quality preset, High unless said (M6-13: Low, where the field is painted from 8.5 m). */
+  preset?: 'low' | 'high';
 }
 
 const { R_MAJOR, R_TUBE, V_MAX, DU, DV, GU } = geom;
@@ -734,8 +737,35 @@ const TOOL_PICTURES: Fixture[] = [
   { name: 'tool-seat-fork', stage: TOOL_VIEW(4, FORK_HELD) },
 ];
 
+/**
+ * Colour-blind mode (M6-13): in each zone, the tweezers on a piece 2.3 m ahead, the pieces as models in the lower
+ * half and out to 11 m at the top; the option on or off, the high-contrast reticle on or off. The reticle names the
+ * piece the tweezers are on (src/ui/reticledata.ts), in every picture.
+ */
+const CB_VIEW = (zone: number, cb: boolean, hc = false): string => `${own([ALL_CERTS])}
+  h.settings({ colourBlind: ${cb}, highContrastReticle: ${hc} });
+  ${IN_ZONE(zone)}
+  ${SETTLED}
+  h.play(0, look, 0.6);`;
+
+const COLOUR_BLIND: Fixture[] = [
+  ...ZONES.flatMap((z) => [
+    { name: `cb-zone-${z.id}`, stage: CB_VIEW(z.id, true) },
+    { name: `cb-zone-${z.id}-off`, stage: CB_VIEW(z.id, false) },
+  ]),
+  // Turkish: the reticle's name in the other language
+  { name: 'cb-zone-3', locale: 'tr', stage: CB_VIEW(3, true) },
+  // Low: pieces are models within 8.5 m, and the painted field draws the patterns beyond
+  { name: 'cb-zone-1-low', preset: 'low', stage: CB_VIEW(1, true) },
+  { name: 'cb-zone-1-low-off', preset: 'low', stage: CB_VIEW(1, false) },
+  // the high-contrast reticle on the palest frosting and on the darkest (the plain one: cb-zone-7-off, cb-zone-10-off)
+  { name: 'reticle-contrast-pale', stage: CB_VIEW(7, false, true) },
+  { name: 'reticle-contrast-dark', stage: CB_VIEW(10, false, true) },
+];
+
 const FIXTURES: Fixture[] = [
   ...TOOL_PICTURES,
+  ...COLOUR_BLIND,
   { name: 'clock-in', stage: `h.overlay('start'); h.draw();` },
   { name: 'spawn', stage: `h.overlay('none'); h.draw();` },
   {
@@ -1607,7 +1637,7 @@ const FIXTURES: Fixture[] = [
 for (const f of FIXTURES) {
   test(`screen: ${f.name} at 1280 x 800${f.locale === 'tr' ? ', Turkish' : ''}`, async ({ page }) => {
     mkdirSync(OUT, { recursive: true });
-    await page.goto('./?test=1&fresh&preset=high');
+    await page.goto(`./?test=1&fresh&preset=${f.preset ?? 'high'}`);
     await page.waitForFunction(() => window.__hts?.ready === true);
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     await page.evaluate(

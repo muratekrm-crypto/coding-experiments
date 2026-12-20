@@ -171,8 +171,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M6-13** Colour-blind mode: a safe palette and a pattern per variant; colour orders and the reticle name
   the colour; nothing carried by colour or sound alone. Found by M6-32 (D282): zone 1's purple in the safe
   palette (`#CC79A7`) is 10.9 to 15.4 ΔE from the pink frosting as lit, under the 20 the other pieces keep;
-  judge the safe palette as lit too (`litLab` in `tests/rules/look.test.ts`), with the pattern counted.
-  *Running from 2026-12-20* (job M6-13).
+  judge the safe palette as lit too (`litLab` in `tests/rules/look.test.ts`), with the pattern counted. *Ran
+  2026-12-20, merged* (job M6-13; D297 to D301).
 - **M6-14** A settings test for every comfort option.
 - **M6-15** The screenshot matrix (six window sizes; English, Turkish and a pseudo-locale) with the
   overflow, overlap, off-screen and text-size checks, and the images looked at.

@@ -8,7 +8,7 @@ import { passProp } from '../../src/content/pass.ts';
 import { TICKETS } from '../../src/content/tickets.ts';
 import { ZONES } from '../../src/content/zones.ts';
 import { STAGE_EASE } from '../../src/render/daylight.ts';
-import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
+import { DU, DV, EYE_HEIGHT, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, TU, TU_SHIFT, TV, V_MAX } from '../../src/sim/geom.ts';
 import { BTN_POUR, BTN_USE } from '../../src/sim/state.ts';
 
 /** Buy through the rules, failing the stage if a purchase is refused. Runs in the page. */
@@ -272,3 +272,58 @@ export const PLUCK = `
   h.teleport(${passProp('bell').x / R_MAJOR}, ${(passProp('bell').y + 1.2) / R_TUBE});
   h.look(-Math.PI / 2, 0.1);
   h.advance(0.2, 10);`;
+
+/**
+ * In the page (M6-13): stand in zone `zone` on untouched ground, up to three tiles from its edge and from any
+ * worked tile, as near the top of the donut as the zone allows and 6 m or more from the Pass, facing away from
+ * the Pass, the tweezers in hand and aimed at the glaze `ahead` metres in front, so that the reticle is on the
+ * piece their catch takes first and its name shows under it; the instanced pieces fill the lower half of the
+ * view and the painted field runs out beyond them. Defines `look`, the input that keeps the view.
+ */
+export const IN_ZONE = (zone: number, ahead = 2.3): string => `
+  const zTiles = h.tiles(Array.from({ length: ${TU * TV} }, (_, i) => i));
+  const zOk = zTiles.map((r) => r[3] === ${zone} && r[0] > 0 && r[0] === r[1]);
+  const zOkAt = (ti, tj) => tj >= 0 && tj < ${TV} && zOk[(tj << ${TU_SHIFT}) | ((ti + ${TU}) & ${TU - 1})];
+  let zBest = -1;
+  let zScore = -1e9;
+  for (let i = 0; i < zOk.length; i++) {
+    if (!zOk[i]) continue;
+    const ti = i & ${TU - 1};
+    const tj = i >> ${TU_SHIFT};
+    let margin = 0;
+    for (let r = 1; r <= 3; r++) {
+      let all = true;
+      for (let dj = -r; dj <= r && all; dj++) for (let di = -r; di <= r && all; di++) all = zOkAt(ti + di, tj + dj);
+      if (!all) break;
+      margin = r;
+    }
+    const u = (ti * 8 + 4) * ${DU};
+    const v = -${V_MAX} + (tj * 8 + 4) * ${DV};
+    const uw = u > Math.PI ? u - 2 * Math.PI : u;
+    const score = margin * 1000 - Math.abs(v) * ${R_TUBE} - (Math.hypot(uw * ${R_MAJOR}, v * ${R_TUBE}) < 6 ? 500 : 0);
+    if (score > zScore) {
+      zScore = score;
+      zBest = i;
+    }
+  }
+  if (zBest < 0) throw new Error('no untouched ground in zone ${zone}');
+  const zu = ((zBest & ${TU - 1}) * 8 + 4) * ${DU};
+  const zv = -${V_MAX} + ((zBest >> ${TU_SHIFT}) * 8 + 4) * ${DV};
+  h.teleport(zu, zv);
+  const zAway = Math.atan2(zv * ${R_TUBE}, (zu > Math.PI ? zu - 2 * Math.PI : zu) * ${R_MAJOR});
+  const look = { yaw: zAway, aimYaw: zAway, aimPitch: -Math.atan2(${EYE_HEIGHT}, ${ahead}) };
+  h.play(1, look, 0);
+  if (!h.command({ t: 'tool', tool: 0 })) throw new Error('tweezers refused');
+  h.overlay('none');
+  // pieces lie further apart in the far zones than the tweezers' catch is wide: step the aim out a few
+  // centimetres at a time, and a little to the side, until a piece is in it
+  for (let k = 0; k < 60; k++) {
+    look.aimPitch = -Math.atan2(${EYE_HEIGHT}, ${ahead} + (k % 12) * 0.02);
+    look.aimYaw = zAway + (Math.floor(k / 12) - 2) * 0.02;
+    look.yaw = look.aimYaw;
+    h.play(1, look, 0);
+    if (h.state().aim.n > 0) break;
+  }
+  h.look(look.yaw, look.aimPitch);
+  for (let i = 0; i < 4; i++) h.play(6, look, 0.1);
+  if (h.state().aim.n === 0) throw new Error('the tweezers have nothing in their catch in zone ${zone}');`;

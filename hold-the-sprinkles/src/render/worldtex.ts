@@ -13,8 +13,10 @@
 //             its stragglers glow).
 //   tileMean  512 x 128, sRGB, mip-mapped: the mean colour of each tile's
 //             toppings, for the far field (filtered, so zone edges are soft).
-//   palette   8 x 16, sRGB: row = zone id, column = variant colour; column 7 is
-//             the mean colour used where sprinkles are too far to tell apart.
+//   palette   8 x 16, sRGB: row = zone id, column = variant colour, and in alpha
+//             the colour-blind pattern times PATTERN_STEP (pattern.ts; 0 when the
+//             option is off); column 7 is the mean colour used where sprinkles are
+//             too far to tell apart.
 //   candy     4096 x 1024, R8UI: 1 + the slot of each cell's piece of popping
 //             candy, 0 where there is none. Fixed for a world: sent once.
 
@@ -38,6 +40,7 @@ import { GU, GV, TILES, TU, TU_SHIFT, TV } from '../sim/geom.ts';
 import type { Sim } from '../sim/state.ts';
 import { candySlot, isCandyCell, type World } from '../sim/worldgen.ts';
 import { linearRgb } from './build.ts';
+import { PATTERN_STEP, patternCover, patternMark } from './pattern.ts';
 
 export const TILE_FLAG_INSTANCED = 1;
 export const TILE_FLAG_DONE = 2;
@@ -210,8 +213,8 @@ export class WorldTextures {
     this.mask.needsUpdate = true;
   }
 
-  /** Colours of the toppings; the colour-blind option swaps in the safe palette. */
-  setPalette(colourBlind: boolean): void {
+  /** Colours of the toppings; the colour-blind option swaps in the safe palette and (normally) its patterns. */
+  setPalette(colourBlind: boolean, patterns = colourBlind): void {
     const b = this.paletteBytes;
     b.fill(0);
     for (let z = 1; z <= ZONES.length; z++) {
@@ -226,12 +229,16 @@ export class WorldTextures {
         b[o] = r;
         b[o + 1] = g;
         b[o + 2] = bl;
-        b[o + 3] = colourBlind ? tp.variants[i].pattern * 40 : 0;
-        // The mean is taken in linear light, so a far field of mixed colours matches the near one.
+        const pattern = patterns ? tp.variants[i].pattern : 0;
+        b[o + 3] = pattern * PATTERN_STEP;
+        // The mean is taken in linear light, so a far field of mixed colours matches the near one: with the
+        // patterns, each piece counts as its colour and its mark, in the shares of its top they cover.
         const lin = linearRgb(hex);
-        mr += lin[0];
-        mg += lin[1];
-        mb += lin[2];
+        const mark = patternMark(lin);
+        const k = patternCover(pattern);
+        mr += lin[0] * (1 - k) + mark[0] * k;
+        mg += lin[1] * (1 - k) + mark[1] * k;
+        mb += lin[2] * (1 - k) + mark[2] * k;
       }
       const n = tp.variants.length;
       const toSrgb = (x: number): number => Math.round(255 * (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055));
@@ -243,6 +250,13 @@ export class WorldTextures {
     }
     this.palette.needsUpdate = true;
     this.fillMean();
+  }
+
+  /** For tests: the variants whose palette entry carries a pattern. */
+  patternsInPalette(): number {
+    let n = 0;
+    for (let z = 1; z <= ZONES.length; z++) for (let i = 0; i < 7; i++) if (this.paletteBytes[(z * 8 + i) * 4 + 3] > 0) n++;
+    return n;
   }
 
   /** Each tile's mean topping colour, from the palette's column 7. */

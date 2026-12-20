@@ -5084,3 +5084,65 @@ Numbered, newest last. One or two sentences of reasoning each.
     mood's.
   - *Rejected:* a key finder over all 24 keys (it names the major moods' relative minors); the share of bars
     on minor chords (55% for Closing Time, whose bVI, bIII, V7 and bII7 are major in quality).
+- **D297. The colour-blind palette is judged as the player sees it: lit at every time of day, through each
+  kind of colour blindness (M6, job M6-13; CMF-028).**
+  - Each variant's `safeColor` is lit as the game lights it (the light from above at each stage of the day
+    and every 24th step of each change between them, the exposure and the tone curve), then seen through the
+    Machado 2009 matrices for protanopia, deuteranopia and tritanopia at full strength, and with normal
+    sight; differences in ΔE (CIE76, Lab D65), with the palette's margin of 20 (`tests/rules/look.test.ts`).
+  - Required: every piece stands 20 or more from its frosting, by colour or by a mark covering at least 30%
+    of it that itself stands 20 or more from the frosting; every mark stands 20 or more from its own piece;
+    every pair of variants in a zone stands 20 or more apart by colour or wears different patterns, and with
+    normal sight colour alone suffices; zone 1's purple stands 20 or more from the pink frosting by colour
+    alone in every vision (now `#965AE1`, blue-violet; `#CC79A7` was 10.9 to 15.4, D282's finding). Lowest
+    measured: a mark against its piece 24.7, a piece against its frosting by colour 21.8, a pair by colour
+    20.0; eleven pairs in zones 1, 3, 5 and 6 are told apart by pattern for one kind or another.
+  - *Rejected:* checks on raw sRGB, or the Okabe-Ito palette as it is (both ignore the light, and give no
+    six colours a zone that read on pink or lilac); the Brettel or Viénot models (Machado's matrices are one
+    step, fit for a table in a test); colour alone in every vision (impossible with six jimmies on pink,
+    which is why the brief asks for a pattern as well).
+- **D298. Patterns are a few coarse marks laid along the piece, the same up close and far away (M6, job
+  M6-13; CMF-028).**
+  - Six: plain, half, a middle band, both ends, three stripes, and dark along one side (jimmies only). Each
+    topping has one plain variant and no two variants of a topping share a pattern. The mark darkens a light
+    piece to 12% of its colour and lightens a dark one (x0.3 + 0.5), so it shows on chocolate.
+  - One box-filtered pattern function (`src/render/pattern.ts`) serves both renderers: the pieces drawn as
+    models measure along their own length and filter by `fwidth`; the painted field keeps the pattern in the
+    palette's alpha, draws the mark along the nearest piece's axis and filters by the pixel's footprint, and
+    its averaged colour counts the mark, so far ground matches the pieces as they come near. With the option
+    off neither draws a mark (one branch).
+  - *Rejected:* fine textures such as dots or hatching (they alias on 1 cm pieces and vanish in the painted
+    field); a shape per variant (a change to the world and its rules, not a viewing option); patterns
+    without the safe palette (the brief asks for both, as one option, now labelled "Colour-blind palette and
+    patterns").
+- **D299. The reticle names the piece it is on, always, not only in colour-blind mode (M6, job M6-13;
+  CMF-029).**
+  - The brief: "colour orders also name the colour, and the reticle names the variant it is on", a clause of
+    its own. A small tag under the reticle names the first piece in the tweezers' catch ("Green jimmy",
+    "Popping candy"), with the Plating Tweezers on foot only; it hides in third person, on trips, under the
+    hush, while placing or aiming the Fan Remote, and for 0.5 s after each pluck, so it stays out of the way
+    while plucking fast and comes back when the player settles. Names are colour and piece in both
+    languages, at most 28 characters. Colour orders already named the colour; a test now holds that,
+    reprints included.
+  - *Rejected:* tying the name to the colour-blind option (the brief does not, and a name helps anyone, a
+    phone in sunlight for one); a name on every tool's reticle (the rake and the ride-on do not pick one
+    piece).
+- **D300. The high-contrast reticle: a wide pure-yellow ring outlined in black, the hole unchanged (M6, job
+  M6-13; CMF-034).**
+  - Yellow (`#ffef00`) and black stand out on every frosting and topping, from the Crunch's cream to the
+    Gilded End's maroon: on any ground one of the two contrasts. The ring is wider but keeps the plain
+    reticle's hole (5.75 units), so aiming and the staff figure's measured hole (D285) are as they were; the
+    centre dot is yellow with a black edge, and the name tag black with yellow text. With it, being on a
+    piece no longer recolours the ring: the piece's outline and the name tag carry that.
+  - *Rejected:* white and black (white is lost on the cream, ivory and snow-white toppings); a thicker plain
+    ring (lost on chocolate and gold).
+- **D301. Where meaning is still carried by colour or sound alone (M6, job M6-13; CMF-027).**
+  - Checked and already safe: the catalog's states (marks, padlock, a dashed card), the map (zones labelled,
+    locked ones hatched, clean tiles flat and sprinkled ones speckled), Last Call's beacons (columns), the
+    straggler glow (brightness and halo), placement refusals (text), tickets (text, colour orders naming the
+    colour), the Time Clock's trend (arrows as well as teal and cherry). Fixed here: the variants (palette
+    and patterns) and the variant's name at the reticle.
+  - Left: the plain reticle's "on a piece" state is its inner ring turning butter (also carried by the
+    piece's outline and the name tag, except in the 0.5 s after a pluck and in third person); the crew bot's
+    `botDone` sound has no sight of its own (it asks nothing of the player). Sound captions would be a job
+    of their own.

@@ -39,7 +39,8 @@ import { candySlot, isCandyCell, type World } from '../sim/worldgen.ts';
 import { linearRgb } from './build.ts';
 import { MESH_U, MESH_V } from './donut.ts';
 import { GUST, HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
-import { CANDY_GRANULES, LOD_COUNT, buildCandyGeometry, buildSprinkleGeometry, isThinShape } from './shapes.ts';
+import { PATTERN_GLSL } from './pattern.ts';
+import { CANDY_GRANULES, LOD_COUNT, buildCandyGeometry, buildSprinkleGeometry, isThinShape, patternSpan } from './shapes.ts';
 import type { WorldTextures } from './worldtex.ts';
 
 export interface FieldQuality {
@@ -217,18 +218,10 @@ uniform vec3 uStragglerCol;
 uniform vec4 uFlat;      // rgb + strength: outline shells are drawn in one flat colour
 uniform float uGlow;
 uniform vec2 uSize;      // length and thickness of the piece, metres
+uniform float uSpan;     // the piece's extent along its length (model x), metres: what the patterns are laid out on
 ${CANDY_GLSL}
 
-// Colour-blind patterns: every variant gets its own mark as well as its own colour.
-float patternMask(vec3 p, float id) {
-  float x = p.x / uSize.x;
-  if (id < 0.5) return 0.0;
-  if (id < 1.5) return step(0.5, fract(x * 5.0 + 0.25));          // stripes
-  if (id < 2.5) return step(0.62, fract(x * 3.0)) * step(0.0, p.y); // dots along one side
-  if (id < 3.5) return 1.0 - step(0.16, abs(x));                    // one band in the middle
-  if (id < 4.5) return step(0.0, x);                                // two halves
-  return step(0.3, abs(x));                                         // both ends
-}
+${PATTERN_GLSL}
 
 void main() {
   vec3 n = normalize(vN);
@@ -239,7 +232,12 @@ void main() {
   int gi = candyGranule(vLocal);
   albedo = uCandy[gi];
 #endif
-  if (vPattern > 0.5) albedo = mix(albedo, albedo * 0.22 + 0.02, patternMask(vLocal, vPattern) * 0.85);
+  // colour-blind mode: the variant's pattern, its mark laid on part of the piece
+  if (vPattern > 0.5) {
+    float px = vLocal.x / uSpan;
+    float ps = vLocal.y / uSpan;
+    albedo = mix(albedo, patternMark(albedo), patternMask(vPattern, px, ps, fwidth(px), fwidth(ps)));
+  }
   // Darker where the piece meets the glaze.
   float contact = mix(0.55, 1.0, smoothstep(0.0, uSize.y * 0.7, vLocal.z));
   vec3 col = candyLight(albedo, n, V, uGloss, contact);
@@ -308,6 +306,7 @@ export function makeToppingAssets(shared: Record<string, IUniform>, hdr: boolean
       uFlat: { value: [0, 0, 0, 0] },
       uGlow: { value: 0 },
       uSize: { value: [tp.length, tp.thickness] },
+      uSpan: { value: patternSpan(tp) },
     };
     const material = new RawShaderMaterial({
       glslVersion: GLSL3,
@@ -337,6 +336,7 @@ function makeCandyAsset(shared: Record<string, IUniform>, hdr: boolean): Topping
     uFlat: { value: [0, 0, 0, 0] },
     uGlow: { value: 0 },
     uSize: { value: [POPPING_CANDY.length, POPPING_CANDY.thickness] },
+    uSpan: { value: POPPING_CANDY.length },
     uCandy: { value: POPPING_CANDY.granules.map((h) => new Vector3(...linearRgb(h))) },
     uFizz: { value: 1 },
   };
@@ -360,14 +360,15 @@ export function setCandyFizz(assets: ToppingAssets[], reduceFlashing: boolean): 
 export const CANDY_FIZZ = 1.4;
 export const CANDY_FIZZ_CALM = 0.35;
 
-export function setToppingColours(assets: ToppingAssets[], colourBlind: boolean): void {
+/** The pieces' colours: the display colours, or the colour-blind palette with (normally) its patterns. */
+export function setToppingColours(assets: ToppingAssets[], colourBlind: boolean, patterns = colourBlind): void {
   TOPPINGS.forEach((tp, i) => {
     const vars = assets[i].uniforms.uVar.value as Vector3[];
     const pats = assets[i].uniforms.uVarPattern.value as number[];
     tp.variants.forEach((v, k) => {
       const c = linearRgb(colourBlind ? v.safeColor : v.color);
       vars[k].set(c[0], c[1], c[2]);
-      pats[k] = colourBlind ? v.pattern : 0;
+      pats[k] = patterns ? v.pattern : 0;
     });
   });
 }

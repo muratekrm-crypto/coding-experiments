@@ -137,6 +137,8 @@ export const toolNameKey = (tool: number): StrKey => k(`tool.${TOOLS[tool].id}.n
 export const zoneNameKey = (zone: number): StrKey => k(`zone.${ZONES[zone - 1].key}.name`);
 export const toppingNameKey = (topping: number): StrKey => k(`topping.${TOPPINGS[topping].id}.name`);
 export const variantNameKey = (topping: number, variant: number): StrKey => k(`variant.${TOPPINGS[topping].id}.${TOPPINGS[topping].variants[variant].key}`);
+/** One piece of a variant, as the reticle names it: "Red jimmy". */
+export const pieceNameKey = (topping: number, variant: number): StrKey => k(`piece.${TOPPINGS[topping].id}.${TOPPINGS[topping].variants[variant].key}`);
 
 /** Catalog rows: name (22 characters), description (two short lines), flavour (one line). */
 export type CatPart = 'name' | 'desc' | 'flavour';
@@ -238,7 +240,7 @@ export function tableKeys(): StrKey[] {
   for (let z = 1; z <= ZONES.length; z++) out.push(zoneNameKey(z));
   for (let i = 0; i < TOPPINGS.length; i++) {
     out.push(toppingNameKey(i));
-    for (let v = 0; v < TOPPINGS[i].variants.length; v++) out.push(variantNameKey(i, v));
+    for (let v = 0; v < TOPPINGS[i].variants.length; v++) out.push(variantNameKey(i, v), pieceNameKey(i, v));
   }
   return out;
 }

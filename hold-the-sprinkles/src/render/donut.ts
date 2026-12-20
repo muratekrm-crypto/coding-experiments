@@ -20,6 +20,7 @@ import { TAU } from '../sim/dmath.ts';
 import { DENSITY, DV, GU, GV, R_MAJOR, R_TUBE } from '../sim/geom.ts';
 import { linearRgb } from './build.ts';
 import { GUST, HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
+import { PATTERN_GLSL, PATTERN_STEP } from './pattern.ts';
 import { candyFarColour, paintedShape } from './shapes.ts';
 
 /** Soft shadows on the glaze: the Pass props first, then the nearest placed things. */
@@ -178,9 +179,19 @@ vec2 surfDelta(vec2 a, vec2 b) {
   return vec2(du * (R_MAJOR + R_TUBE * sin(vm)) * DU, (a.y - b.y) * CELL_H);
 }
 
-vec3 variantColor(uint zone, uint roll) {
+${PATTERN_GLSL}
+
+// A painted piece's colour at d (metres from its middle along u and v) for a piece lying along ax and span
+// metres long, seen through a footprint w metres wide: its variant's colour, and in colour-blind mode its
+// pattern (the palette's alpha, worldtex.ts), laid out as on the instanced pieces (field.ts).
+vec3 variantColor(uint zone, uint roll, vec2 d, vec2 ax, float span, float w) {
   uint n = uint(uZoneTint[zone].w + 0.5);
-  return texelFetch(uPalette, ivec2(int((roll * n) >> 8u), int(zone)), 0).rgb;
+  vec4 p = texelFetch(uPalette, ivec2(int((roll * n) >> 8u), int(zone)), 0);
+  float id = floor(p.a * 255.0 / ${PATTERN_STEP}.0 + 0.5);
+  if (id < 0.5) return p.rgb;
+  float ww = w / span;
+  float mask = patternMask(id, dot(d, ax) / span, dot(d, vec2(-ax.y, ax.x)) / span, ww, ww);
+  return mix(p.rgb, patternMark(p.rgb), mask);
 }
 
 void main() {
@@ -257,6 +268,7 @@ void main() {
   float aLen = shp.x;
   float bRad = shp.y;
   float hgt = shp.z;
+  float span = 2.0 * (aLen + bRad);   // a painted piece's length, end to end (the patterns are laid out on it)
 
   // ---- the pixel's footprint on the surface, metres along (u, v) ----
   vec2 ex = gx * m;
@@ -298,6 +310,8 @@ void main() {
       float best = 1e3;
       uint bestH = 0u;
       vec2 bestQ = vec2(0.0);
+      vec2 bestD = vec2(0.0);     // the nearest piece: from its middle, and its heading
+      vec2 bestAx = vec2(1.0, 0.0);
       ivec3 bestCS = ivec3(0);   // the nearest piece's cell and slot
       float found = 0.0;
       // Tent weights over the nine sub-cells: the local share of occupied slots, without steps.
@@ -324,7 +338,7 @@ void main() {
           vec2 ax = vec2(cos(rot), sin(rot));
           vec2 q = d - ax * clamp(dot(d, ax), -aLen, aLen);
           float dd = length(q) - bRad;
-          if (dd < best) { best = dd; bestH = h; bestQ = q; bestCS = ivec3(cxi, cyi, int(slot)); }
+          if (dd < best) { best = dd; bestH = h; bestQ = q; bestD = d; bestAx = ax; bestCS = ivec3(cxi, cyi, int(slot)); }
         }
       }
       near9 += 9.0 * wOcc / max(wAll, 1e-4);
@@ -335,7 +349,7 @@ void main() {
       vec3 nrm = N;
       if (best < pxEff) {
         cov = clamp(0.5 - best / pxEff, 0.0, 1.0);
-        col = isCandy(bestCS.x, bestCS.y, uint(bestCS.z)) ? uCandyFar : variantColor(zone, slotRoll(bestH));
+        col = isCandy(bestCS.x, bestCS.y, uint(bestCS.z)) ? uCandyFar : variantColor(zone, slotRoll(bestH), bestD, bestAx, span, pxEff);
         float kk = clamp(-best / bRad, 0.0, 1.0);
         nrm = normalize(N * (0.45 + kk) + (Tu * bestQ.x + Tv * bestQ.y) / bRad * 0.85);
       }
@@ -360,7 +374,7 @@ void main() {
         float rz = bRad * (0.55 + 0.75 * sqrt(max(0.0, 1.0 - (2.0 * f - 1.0) * (2.0 * f - 1.0))));
         if (length(q) < rz) {
           cov = 1.0;
-          col = isCandy(cxi, cyi, slot) ? uCandyFar : variantColor(zone, slotRoll(h));
+          col = isCandy(cxi, cyi, slot) ? uCandyFar : variantColor(zone, slotRoll(h), d, ax, span, pxEff);
           nrm = normalize(N + (Tu * toCam2.x + Tv * toCam2.y) * 0.5 + (Tu * q.x + Tv * q.y) / bRad * 0.4);
           break;
         }

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { CREDITS, CREDIT_GROUPS } from '../../src/content/credits.ts';
 import { STAT_DEFAULTS, STAT_KEYS, STAT_UNITS } from '../../src/content/stats.ts';
 import { TOPPINGS } from '../../src/content/toppings.ts';
+import { PATTERNS } from '../../src/render/pattern.ts';
 import { ZONES } from '../../src/content/zones.ts';
 
 describe('content tables', () => {
@@ -21,6 +22,13 @@ describe('content tables', () => {
       expect(t.variants.length).toBeLessThanOrEqual(6);
       expect(new Set(t.variants.map((v) => v.pattern)).size).toBe(t.variants.length);
       expect(new Set(t.variants.map((v) => v.key)).size).toBe(t.variants.length);
+      for (const v of t.variants) {
+        // a pattern of the table (src/render/pattern.ts); the one along the length only on long pieces, since
+        // on a round or flat one it reads as a half (M6-13)
+        expect(PATTERNS[v.pattern], `${t.id} ${v.key}`).toBeDefined();
+        if (!PATTERNS[v.pattern].round) expect(t.shape, `${t.id} ${v.key}`).toBe('jimmy');
+        expect(v.safeColor, `${t.id} ${v.key}`).toMatch(/^#[0-9A-F]{6}$/);
+      }
     }
   });
 
