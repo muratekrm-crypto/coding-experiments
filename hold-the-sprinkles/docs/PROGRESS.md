@@ -413,6 +413,16 @@ and at each milestone exit.
   two moods, Lunch Rush and Closing Time, and the kit's slow build) started at about 14:40 UTC from
   323c2c82; M6-33 still runs. Usage by the session's own count about 44.6% ($863 at 14:36 UTC); this is the
   last job started before about 46%, and the work stops to ask before 48%.
+- Merged 2026-12-20 at about 14:55 UTC: M6-33 (tier 1, the screens staged after the bell made cheaper,
+  D292), back after 2 hours (it ran beside two other jobs). Test stagings only: each staging built on `RUNG`
+  now draws one frame in ten through the ride home, the last pluck and the ending, and the last 3 s before
+  its picture in full; the simulation still steps every frame. The job's own runs: the 15 `ending-` stagings
+  pass in 54 s to 1.7 minutes each (before 1.9 to over 4 minutes, three at or past the limit), every picture
+  within 3.6% of its pixels of the full-draw one. On the merge M6-6's `staff-ending` was drawn the same way.
+  `npm run check` on the merge: PASS (11/11 steps, 387 s, with M6-11 running); `ending-near`,
+  `ending-receipt-tr` and `staff-ending` on the merged tree, one worker: 3 of 3 in 4.0 minutes (50 s, 1.4
+  and 1.8 minutes; 3.8 and 3.6 minutes before for the last two), the pictures looked at next to the
+  full-draw ones (within 2.4% of their pixels; only the confetti and the fund's rate differ).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
@@ -1168,9 +1178,10 @@ and at each milestone exit.
   physically right, maybe not the most pleasing); revisit with the art pass in M6.
 - `vitest list` cannot collect the sharded find tests (they register in a loop); `vitest run` is fine.
 - The ending's browser test takes 3.0 minutes of its 240 s since M6-17 (2.6 before; 3.4 with the post pass
-  on the test preset, which is why the test preset has none, D272). The screens staged after the bell are as
-  close: `ending-receipt-tr` took 3.8 minutes alone with two jobs running, and timed out at 240 s with two
-  workers (M6-33).
+  on the test preset, which is why the test preset has none, D272). The screens staged after the bell were
+  as close (`ending-receipt-tr` 3.8 minutes alone); since M6-33 they draw one frame in ten but the last 3 s
+  (D292) and take 50 s to 1.8 minutes each. The `last-*` stagings before the bell still draw every frame of
+  their prelude.
 - With the post pass on, the canvas allocates its own default MSAA buffer, which since D280 serves only the
   tool in the hand; an R11G11B10 target would also halve the targets' memory. Weigh both with the memory
   budget in M7.

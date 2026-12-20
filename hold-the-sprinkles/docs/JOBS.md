@@ -45,7 +45,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   languages) draws 20 frames on the High preset over up to 11 s after the bell, and `ending-receipt-tr` took
   3.8 of its 4 minutes alone and timed out with two workers while two jobs ran their own browser tests. Draw
   only the frames the pictures need (each must look the same; compare them), or mark those stagings slow,
-  and record which. *Running from 2026-12-20* (job M6-33).
+  and record which. *Ran 2026-12-20, merged* (job M6-33; D292).
 
 ## Tier 2: easy
 

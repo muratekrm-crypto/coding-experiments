@@ -264,41 +264,43 @@ const CALL_HOME = `${LAST_ONE}
   if (!h.mapPeek().waypoint) throw new Error('no waypoint home');`;
 
 /** One left (the reference shift), the ride home taken, standing at the Pass with the light narrowed on it. */
-const SPOTLIT = `
+const spotlit = (every = 1): string => `
   h.fixture('last');
   h.overlay('none');
   h.command({ t: 'tool', tool: 0 });
   if (h.state().chuteDistance > 6) {
     if (!h.command({ t: 'home' })) throw new Error('the ride home was refused');
-    for (let i = 0; i < 100 && h.state().travel.t > 0; i++) h.advance(0.25, 10);
+    for (let i = 0; i < 100 && h.state().travel.t > 0; i++) h.advance(0.25, 10, { drawEvery: ${every} });
   }
   const at = h.state().lastAt;
   h.lookAt(at[0], at[1], 0.12);
-  h.advance(2.2, 22);
+  h.advance(2.2, ${every > 1 ? 6 : 22});
   if (h.render().spot < 0.999) throw new Error('the light has not narrowed: ' + h.render().spot);
   const shown = h.feedback().counterText.replace(/[^0-9]/g, '');
   if (Number(shown) !== 1) throw new Error('the counter reads ' + h.feedback().counterText);
   // everything else has stopped: the flies have left
   const flies = h.feedback().swarm;
   if (flies[0] + flies[1] !== 0) throw new Error('flies still drawn: ' + flies);`;
+const SPOTLIT = spotlit();
 
 /** ... the last one plucked: 1.2 s of silence, then the bell, and the call to ring it. */
-const PLUCKED = `${SPOTLIT}
+const plucked = (every = 1): string => `${spotlit(every)}
   const tg = h.nearestTarget();
   if (!tg) throw new Error('the last one is not within reach of the tweezers');
   h.look(tg.yaw, tg.pitch);
-  h.advance(0.2, 10);
+  h.advance(0.2, 10, { drawEvery: ${every} });
   const say = document.querySelector('.hud-prompt').textContent;
   if (!${JSON.stringify(LOCALES.map((l) => tIn(l, 'hud.pluckLast', { key: '' }).trim()))}.some((w) => say.includes(w))) throw new Error('the prompt says ' + say);
   const bells0 = h.feedback().sounds.bell ?? 0;
   h.play(30, { aimYaw: tg.yaw, aimPitch: tg.pitch, buttons: ${BTN_USE} }, 1 / 60);
   if (h.state().remaining !== 0) throw new Error('the last one is still there');
-  h.advance(0.6, 12);
+  h.advance(0.6, 12, { drawEvery: ${every} });
   if ((h.feedback().sounds.bell ?? 0) !== bells0) throw new Error('the bell rang in the silence');
   if (h.state().hush <= 0) throw new Error('no silence after the pluck');
-  h.advance(0.9, 18);
+  h.advance(0.9, 18, { drawEvery: ${every} });
   if ((h.feedback().sounds.bell ?? 0) !== bells0 + 1) throw new Error('the bell did not ring after the silence');
   if (!h.state().bellDue) throw new Error('the bell is not due');`;
+const PLUCKED = plucked();
 
 /**
  * ... the brush taken in hand instead (the reference shift owns every tool): the prompt names the tweezers
@@ -344,16 +346,29 @@ const TWEEZERS_ONLY = `${SPOTLIT}
  * comes down to the rim that way: across the hole, or out over the donut from the Pass (render/ending.ts);
  * then `view` sets the camera and the ending plays on to `secs` seconds from the bell (content/ending.ts).
  */
-const RUNG = (secs: number, view = '', facing = 0): string => `${PLUCKED}
+/**
+ * Frames cost the time here: a software-drawn frame of the High preset takes most of a second, and the
+ * stagings built on RUNG drew about 340 of them (job M6-33). The simulation steps through every frame all the
+ * same; only the drawing is thinned, one frame in `RUNG_DRAW_EVERY`, and the last always drawn. What the
+ * renderer eases by the time it is shown (the camera's turn, the hand, the mirror ball, the confetti) needs
+ * drawn frames to settle, so the last `RUNG_TAIL` seconds before the picture are drawn in full (more
+ * thinning showed in the pictures; each is within 4% of its pixels and 2% RMSE of the full-draw one). The
+ * narrowing of the spotlight is eased by drawn time too, so there it is a few big frames (`spotlit`).
+ */
+const RUNG_DRAW_EVERY = 10;
+const PRE_EVERY = 10;
+const RUNG_TAIL = 3;
+const RUNG = (secs: number, view = '', facing = 0): string => `${plucked(PRE_EVERY)}
   h.teleport(${0.75 / R_MAJOR}, ${-0.6 / R_TUBE});
   h.look(${-Math.PI / 2 + facing}, 0.1);
   h.draw();
   if (!h.command({ t: 'bell' })) throw new Error('the bell was refused');
-  h.advance(0.1, 20);
+  h.advance(0.1, 20, { drawEvery: ${RUNG_DRAW_EVERY} });
   const rung = h.state();
   if (rung.endTick < 0 || !(rung.ending > 0)) throw new Error('the bell did not end the shift: ' + rung.endTick + ', ' + rung.ending);
   ${view}
-  h.advance(${secs - 0.1}, 20);`;
+  h.advance(${Math.max(0, secs - 0.1 - RUNG_TAIL)}, 20, { drawEvery: ${RUNG_DRAW_EVERY} });
+  h.advance(${Math.min(secs - 0.1, RUNG_TAIL)}, 20);`;
 
 /** ... the receipt of a shift whose fund paid for every decoration, scrolled to them. */
 const PARTY_RECEIPT = `${RUNG(11, `h.grant(${partyMc(PARTY.length - 1)});`)}
@@ -1031,9 +1046,10 @@ const FIXTURES: Fixture[] = [
   {
     // The ending watched from the Glazier's seat (M6-6): the reference shift's last one plucked, the Glazier
     // chosen in front of the bell and the bell rung from the seat, the camera behind it; the plate up at
-    // 5.5 s, the staff figure at the wheel in front of the hand across the hole.
+    // 5.5 s, the staff figure at the wheel in front of the hand across the hole. Drawn as thinly as RUNG's
+    // stagings, and for the same reason (above it).
     name: 'staff-ending',
-    stage: `${PLUCKED}
+    stage: `${plucked(PRE_EVERY)}
       h.teleport(${0.75 / R_MAJOR}, ${-0.6 / R_TUBE});
       const face = { yaw: ${-Math.PI / 2}, aimYaw: ${-Math.PI / 2}, aimPitch: 0.1 };
       h.look(face.yaw, face.aimPitch);
@@ -1041,11 +1057,12 @@ const FIXTURES: Fixture[] = [
       if (!h.command({ t: 'tool', tool: 4 })) throw new Error('ride refused');
       for (let i = 0; i < 5; i++) h.play(1, face, 0.1);
       if (!h.command({ t: 'bell' })) throw new Error('the bell was refused from the seat');
-      h.advance(0.1, 20);
+      h.advance(0.1, 20, { drawEvery: ${RUNG_DRAW_EVERY} });
       const rung = h.state();
       if (rung.endTick < 0 || !(rung.ending > 0)) throw new Error('the bell did not end the shift: ' + rung.endTick + ', ' + rung.ending);
       h.look(${-Math.PI / 2 + 0.2}, 0.12);
-      h.advance(5.4, 20);
+      h.advance(${5.4 - RUNG_TAIL}, 20, { drawEvery: ${RUNG_DRAW_EVERY} });
+      h.advance(${RUNG_TAIL}, 20);
       const r = h.render();
       if (r.endHand !== 1 || !(r.camAway > 4)) throw new Error('not the hand from behind the Glazier: ' + JSON.stringify(r));`,
   },

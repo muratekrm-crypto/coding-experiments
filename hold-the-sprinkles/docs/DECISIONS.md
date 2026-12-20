@@ -5002,3 +5002,24 @@ Numbered, newest last. One or two sentences of reasoning each.
     (`AudioEngine.holdVoice`; the cap counts the effects' voices and the held ones). Effects get 23 while
     the band plays. The 128-frame overlap between bar buffers (about 2.7 ms) is not counted.
   - *Rejected:* counting each note (they are not sources); not counting the band (it is a sounding source).
+- **D292. The screens staged after the bell draw one frame in ten, and the last 3 s in full (M6, job
+  M6-33).**
+  - Each staging built on `RUNG` in `tests/e2e/screens.spec.ts` (the ending's reach, ticket, receipt, graph,
+    credits and party, some in both languages) drew about 340 frames of the High preset, most of a second
+    each in software, and `ending-receipt-tr` took 3.8 of its 4 minutes alone. The simulation still steps
+    through every frame; only the drawing is thinned, with the hook's `drawEvery`: one frame in 10 through
+    the prelude (the ride home, the last pluck, its silence and the bell's call) and after the bell, the
+    last frame of each advance always drawn.
+  - The renderer eases some things by drawn time (the camera's turn, the hand, the mirror ball, the
+    confetti, the narrowing of the spotlight), so the last 3 s before each picture are drawn in full, and
+    the spotlight's narrowing is a few big frames (`spotlit(every)`); thinning more showed in the pictures.
+  - *Measured:* the 15 `ending-` stagings, one worker, pass in 54 s to 1.7 minutes each (before 1.9 to over
+    4 minutes, three at or past the limit); each picture is within 3.6% of its pixels and 1.9% RMSE of the
+    full-draw one, looked at side by side.
+  - `staff-ending` (M6-6, the ending watched from the Glazier's seat) is drawn the same way since the merge:
+    1.8 minutes on the merged tree (3.6 before), its picture within 0.22% of its pixels and 0.72% RMSE of
+    the one committed with M6-6, looked at side by side (the fund's rate a cent apart).
+  - The `last-*` stagings before the bell keep the full-draw prelude (`SPOTLIT`, `PLUCKED`): their pictures
+    are the spotlight's own moments.
+  - *Rejected:* marking the stagings slow (the limit tripled, the runs as long); drawing nothing until the
+    picture (what is eased by drawn time would not have settled).
