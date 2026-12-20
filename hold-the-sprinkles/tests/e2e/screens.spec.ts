@@ -644,7 +644,78 @@ const ART_PAD = (yaw: number, pitch: number): string => `h.overlay('none');
   h.look(${yaw}, ${pitch});
   h.draw();`;
 
+/**
+ * The tools in the hand (M6-5): every tool owned, all from one spot 6 m out from the Pass, looking a little down
+ * at the sprinkled glaze, so the pictures compare. `tool` is chosen (4, the Glazier, with the first-person
+ * camera); the swap settles; then `then` runs, with `look` the input that keeps the view. Runs in the page.
+ */
+const TOOL_VIEW = (tool: number, then = ''): string => `${own([['fan.unlock', 1], ['fork.unlock', 1], ALL_CERTS])}
+  ${tool === 4 ? `h.settings({ rideCamera: 'first' });` : ''}
+  const s0 = h.state();
+  h.teleport(s0.player.u + 6 / ${R_MAJOR}, s0.player.v + 4 / ${R_TUBE});
+  const look = { yaw: 0, aimYaw: 0, aimPitch: -0.35 };
+  h.play(1, look, 0);
+  if (!h.command({ t: 'tool', tool: ${tool} })) throw new Error('tool ${tool} refused');
+  h.look(0, -0.35);
+  h.overlay('none');
+  for (let i = 0; i < 4; i++) h.play(6, look, 0.1);
+  ${then}
+  h.play(0, look, 0);`;
+
+/** The fork held out (F) for a second and a half, from TOOL_VIEW. */
+const FORK_HELD = `for (let i = 0; i < 6; i++) h.play(15, { ...look, buttons: ${BTN_FORK} }, 0.25);
+  if (!h.state().fork.out) throw new Error('the fork is not out');`;
+
+/** Each tool at rest, then caught in its use animation. */
+const TOOL_PICTURES: Fixture[] = [
+  { name: 'tool-tweezers', stage: TOOL_VIEW(0) },
+  {
+    name: 'tool-tweezers-use',
+    stage: TOOL_VIEW(
+      0,
+      `const t = h.nearestTarget();
+      if (!t) throw new Error('nothing in reach');
+      h.look(t.yaw, t.pitch);
+      h.play(1, { ...look, aimYaw: t.yaw, aimPitch: t.pitch, buttons: ${BTN_USE} }, 0.04);
+      look.aimYaw = t.yaw; look.aimPitch = t.pitch;`,
+    ),
+  },
+  { name: 'tool-brush', stage: TOOL_VIEW(1) },
+  {
+    // aimed at the glaze within reach, held down until a stroke lands, then 60 ms into its dab
+    name: 'tool-brush-use',
+    stage: TOOL_VIEW(
+      1,
+      `h.look(0, -0.62);
+      look.aimPitch = -0.62;
+      const j0 = h.feedback().jabs;
+      for (let i = 0; i < 120 && h.feedback().jabs === j0; i++) h.play(1, { ...look, buttons: ${BTN_USE} }, 1 / 60);
+      if (h.feedback().jabs === j0) throw new Error('no stroke');
+      h.play(0, { ...look, buttons: ${BTN_USE} }, 0.06);`,
+    ),
+  },
+  { name: 'tool-scraper', stage: TOOL_VIEW(2) },
+  { name: 'tool-scraper-use', stage: TOOL_VIEW(2, `for (let i = 0; i < 4; i++) h.play(15, { ...look, mf: 1, buttons: ${BTN_USE} }, 0.25);`) },
+  {
+    // looking down at the blade as it pushes: the steel and its aqua rail on the glaze
+    name: 'tool-scraper-blade',
+    stage: TOOL_VIEW(
+      2,
+      `h.look(0, -0.95);
+      look.aimPitch = -0.95;
+      for (let i = 0; i < 4; i++) h.play(15, { ...look, mf: 1, buttons: ${BTN_USE} }, 0.25);`,
+    ),
+  },
+  { name: 'tool-vac', stage: TOOL_VIEW(3) },
+  { name: 'tool-vac-use', stage: TOOL_VIEW(3, `for (let i = 0; i < 4; i++) h.play(10, { ...look, buttons: ${BTN_USE} }, 1 / 6);`) },
+  { name: 'tool-fan', stage: TOOL_VIEW(5) },
+  { name: 'tool-fan-use', stage: TOOL_VIEW(5, `h.play(1, { ...look, buttons: ${BTN_GUST} }, 0.06);`) },
+  { name: 'tool-fork', stage: TOOL_VIEW(0, FORK_HELD) },
+  { name: 'tool-seat-fork', stage: TOOL_VIEW(4, FORK_HELD) },
+];
+
 const FIXTURES: Fixture[] = [
+  ...TOOL_PICTURES,
   { name: 'clock-in', stage: `h.overlay('start'); h.draw();` },
   { name: 'spawn', stage: `h.overlay('none'); h.draw();` },
   {

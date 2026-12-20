@@ -29,6 +29,13 @@ export const TOOLS: ToolDef[] = [
   { id: 'fan', unlock: 'fanUnlocked', accent: '#FF4FA3' },
 ];
 
+/**
+ * The dowsing fork's accent: counter mint, the handle of a diner's fork. Not a
+ * tool of its own (it is held, not chosen), but in the hand it needs its own
+ * colour as each tool does; the brief's palette gives the six tools theirs.
+ */
+export const FORK_ACCENT = '#BFE3D0';
+
 /** Fixed tool characteristics. Distances in metres, times in seconds. */
 export const TOOL_TUNING = {
   /** How far from the player's feet a hand tool can reach along the surface. */

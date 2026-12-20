@@ -352,6 +352,17 @@ and at each milestone exit.
   run check` on the merge: PASS (11/11 steps, 300 s). The look tests, the fork's tests in the browser (finds
   and perkview) and 8 High screens (the art stages, the fork, the Glazier's seat, the ending's reach, a tube
   ride): 13 of 13 passed in 4.5 minutes, the look's figures as the job's.
+- Merged 2026-12-20 at about 12:25 UTC: M6-5 (tier 3, the tools in first person, D283), back after 65
+  minutes. Each tool has its own outline and its accent from the tool table: steel tweezers with a ribbed
+  grip, a wide butter-yellow pastry brush, the scraper's aqua D-grip in view at rest, the vac's carry loop,
+  a dark upright Fan Remote with a pink antenna ball, a mint-handled fork. The tweezers are about two thirds
+  of their old size on screen (1.9% of the view, about 300 px; PROGRESS's open problem since M1 is closed).
+  The steel is brushed: no facet flashes white under the room's lamps. Each use moves the whole tool within
+  0.25 s; at rest a tool only breathes; with reduced motion only what tells the player something moves. The
+  brush, scraper and vac sounds moved apart in the spectrum. ART-006, ART-008 and ART-009 done. No demo is
+  owed (tier 3). `npm run check` on the merge: PASS (11/11 steps, 278 s). On the merged tree, with M6-e's
+  tilt-shift: the 13 tool screens, art-room, ceiling-fan and the look, fan and ride tests, 22 of 22 passed
+  in 6.7 minutes. The outline test's name said "more than half" where its limit is 0.55; renamed to "55%".
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
@@ -1106,7 +1117,6 @@ and at each milestone exit.
 - Far-field colour for multicolour toppings averages to a muted tone (a linear mean of the variants,
   physically right, maybe not the most pleasing); revisit with the art pass in M6.
 - `vitest list` cannot collect the sharded find tests (they register in a loop); `vitest run` is fine.
-- The tweezers read large in frame at the default 80 degree field of view; revisit with the hand pass (M6).
 - The ending's browser test takes 3.0 minutes of its 240 s since M6-17 (2.6 before; 3.4 with the post pass
   on the test preset, which is why the test preset has none, D272). The screens staged after the bell are as
   close: `ending-receipt-tr` took 3.8 minutes alone with two jobs running, and timed out at 240 s with two

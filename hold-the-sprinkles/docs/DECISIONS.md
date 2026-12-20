@@ -4816,3 +4816,49 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected.* Lower margins as lit: they would pass colours D276 saw vanish. A darker zone 7 frosting: it
     brings the almonds closer, and the map follows the frosting. Pure white (13.6): more than needed, and
     stark on the map.
+- **D283. The tools in the hand: one outline and one accent each, brushed steel, the tweezers smaller (M6,
+  job M6-5; ART-006, ART-008, ART-009).**
+  - *Accents.* The models take their accents from `TOOLS` (`src/content/tools.ts`), as the tool cards do.
+    The tweezers are all steel, their accent being chrome: the cherry grip pads became knurled steel. The
+    Fan Remote's case is dark, not cherry, so its pink stands apart from the vac's cherry. The fork is a
+    tool in the brief's table but has no accent in `TOOLS` (it is held, not chosen): it gets counter mint,
+    `FORK_ACCENT` `#BFE3D0`, the handle of a diner's fork, the palette's other colours being the six tools'.
+  - *Outlines.* What the player sees at rest. The brush's head is wide, butter yellow and faces the eye; the
+    scraper's blade stands 0.75 m ahead on the glaze, below a level view, so an aqua D-grip on its pole
+    gives it an outline in view (the top of a snow shovel); the vac has a carry loop on its back; the remote
+    is held upright with a stubby antenna and a pink ball. `tests/rules/hand.test.ts` fills the hand's own
+    scene into a 320×200 mask of the 1280×800 view without a GPU (`tests/rules/handshape.ts`): laid one on
+    another at their middles, no two outlines overlap by more than 0.55 (the highest now 0.51, the vac and
+    the remote, which were 0.80).
+  - *Size.* The hand camera stays at 52°. The tweezers are held nearer their tips and made thicker: 1.9% of
+    the view and about 300 px end to end, from 2.55% and 430 px (PROGRESS's open problem since M1). Every
+    tool covers at most 4% of the view (now 1.9 to 3.8%) and keeps 50 px clear of the reticle.
+  - *Brushed steel.* A `brushed` option on the solid material (`src/render/solid.ts`), used by the hand
+    alone, with its grain along the tool's length (across the scraper blade's width): the metal shows the
+    room only blurred to its outline, its brightest light rolled off, a broad sheen in place of a 200-power
+    glint, and a grain that fades out below a pixel so it never shimmers. The white facets M6-17 found in
+    `art-room` and `ceiling-fan` are gone. Wood, bristles and plastic are lit as before, and no other prop
+    changes.
+  - *Motion.* A use moves the whole tool and is over within 0.25 s: the pluck carries the tweezers to the
+    piece, pinches the tips and flicks back; the brush dabs, sweeps and turns; the scraper shoves forward
+    while pushed and stays leaned in while loaded; the vac kicks back as it starts to pull; the remote is
+    thrust forward. At rest a tool breathes by a millimetre or two, on the renderer's own clock, not
+    `performance.now()`. With reduced motion only what tells the player something moves: the pinch, the dab,
+    the loaded scraper's lean, the lamps and the fork's lean.
+  - *Sound.* Each tool keeps its own sounds; the brush, scraper and vac textures now sit in different parts
+    of the spectrum (about 2.4 kHz, 640 Hz and 6.4 kHz; every grain loop filtered as a seamless loop).
+    `tests/sound/tools.test.ts`: no two tools share more than 60% of their energy across the spectrum (the
+    closest, the brush and the vac, 57%; they were 90%). No sound per brush stroke: the brief gives one
+    sound per event only to hand plucks, so the brush and the scraper stay silent on bare glaze.
+  - *Icons.* The tool cards' icons follow the models (`src/ui/icons.ts`): ribbed tweezers, a dark remote
+    with an antenna, a mint-handled fork.
+  - *Checked.* `tests/rules/hand.test.ts` (5 tests: size and reticle, outlines, accents, use and rest
+    motion, reduced motion); 13 new `tool-*` screens from one spot, every tool at rest and in use, the blade
+    from above, the fork held and the fork from the Glazier's seat (`docs/screenshots/m6/tools/`, opened,
+    against the build before the job).
+  - *Left.* The fork's mint handle reads khaki-sage under the warm light; the steel reads lavender-grey
+    under the pink room, the room's tint. Since D280 the hand is drawn after the post pass, so its steel no
+    longer blooms.
+  - *Rejected.* An all-steel fork: two plain steel tools. A new gloss band for brushed metal: it would
+    change other props (the party's decorations use gloss 1.1). A cube map: an asset. A sound per brush
+    stroke.

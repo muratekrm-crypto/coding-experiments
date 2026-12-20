@@ -367,7 +367,7 @@ export function jingle(): Float32Array {
 }
 
 /** Grains of a dry texture, loopable: the brush (soft bristle swish) and the scraper (gritty push). */
-function grainLoop(seed: number, grains: number, grainMs: number, bp: number, q: number, peak: number): Float32Array {
+function grainLoop(seed: number, grains: number, grainMs: number, bp: number, q: number, peak: number, passes = 1): Float32Array {
   const total = len(1.0);
   const buf = new Float32Array(total);
   const n = new Noise(seed);
@@ -377,15 +377,20 @@ function grainLoop(seed: number, grains: number, grainMs: number, bp: number, q:
     const amp = 0.2 + 0.8 * ((n.next() + 1) / 2) ** 2;
     for (let i = 0; i < g; i++) buf[(at + i) % total] += n.next() * Math.sin((Math.PI * i) / g) * amp;
   }
-  biquad(buf, 'bp', bp, q);
+  // more passes narrow the band: a texture keeps to its own part of the spectrum; filtered as a steady
+  // signal, so the seam does not click
+  for (let k = 0; k < passes; k++) loopFilter(buf, 'bp', bp, q);
   let m = 0;
   for (let i = 0; i < total; i++) m = Math.max(m, Math.abs(buf[i]));
   for (let i = 0; i < total; i++) buf[i] *= peak / m;
   return buf;
 }
 
-export const brushLoop = (): Float32Array => grainLoop(2024, 900, 9, 2600, 0.8, 0.22);
-export const scrapeLoop = (): Float32Array => grainLoop(4048, 1400, 6, 1100, 0.9, 0.26);
+// Each tool's texture has its own place in the spectrum, so they are told apart by ear (tests/sound/tools.test.ts):
+// the brush a soft swish of long grains in the middle, the scraper a low gritty push, the vac (below) a high
+// rattle of tiny hard grains over its motor, the Glazier's deck a rumble under its engine.
+export const brushLoop = (): Float32Array => grainLoop(2024, 700, 16, 2400, 0.9, 0.22, 2);
+export const scrapeLoop = (): Float32Array => grainLoop(4048, 1400, 6, 640, 1.1, 0.26, 2);
 
 /** Something put down on the glaze: two soft knocks. */
 export function setDown(): Float32Array {
@@ -462,7 +467,7 @@ export function vacMotorLoop(): Float32Array {
 }
 
 /** What the vac pulls in: tiny hard grains rattling up the hose (a texture: its density follows sprinkles a second). */
-export const vacLoop = (): Float32Array => grainLoop(6060, 1700, 3, 3600, 1.0, 0.2);
+export const vacLoop = (): Float32Array => grainLoop(6060, 1700, 2, 6400, 1.1, 0.2, 2);
 
 /** The Glazier's engine: a low two-stroke putter and the drum's whirr. Rate follows its speed (see sfx.ts). */
 export function engineLoop(): Float32Array {

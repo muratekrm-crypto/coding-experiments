@@ -16,15 +16,14 @@ export const POUCH = svg(
   'icon-pouch',
 );
 
-/** Plating tweezers, tips to the upper right. */
+/** Plating tweezers, tips to the upper right: all steel (their accent is chrome), with a ribbed grip. */
 export const TWEEZERS = svg(
   '0 0 40 40',
   `<path d="M6 34 L31 7" stroke="#3B2218" stroke-width="6.5" stroke-linecap="round"/>
    <path d="M6 34 L34 11" stroke="#3B2218" stroke-width="6.5" stroke-linecap="round"/>
    <path d="M6 34 L31 7" stroke="#C9CED6" stroke-width="3.2" stroke-linecap="round"/>
    <path d="M6 34 L34 11" stroke="#C9CED6" stroke-width="3.2" stroke-linecap="round"/>
-   <path d="M13 26 L18 21" stroke="#D7263D" stroke-width="3.4" stroke-linecap="round"/>
-   <path d="M14 27 L20 22.5" stroke="#D7263D" stroke-width="3.4" stroke-linecap="round"/>`,
+   <path d="M13.2 25.3 L14.8 23.6 M16 22.3 L17.6 20.6 M14.6 26.6 L16.4 25.1 M17.8 24 L19.6 22.5" stroke="#3B2218" stroke-width="1.6" stroke-linecap="round"/>`,
   'icon-tool',
 );
 
@@ -95,14 +94,17 @@ export const RIDE = svg(
   'icon-tool',
 );
 
-/** The Fan Remote: cherry body, dark window, one pink button, and what it sends. */
+/** The Fan Remote: a dark case with a pink stripe and one pink button, and a stubby antenna with a pink ball. */
 export const REMOTE = svg(
   '0 0 40 40',
-  `<rect x="8" y="5" width="16" height="31" rx="5" fill="#D7263D" ${O}/>
-   <rect x="11" y="8.5" width="10" height="5" rx="1.5" fill="#3B2218"/>
-   <circle cx="16" cy="21" r="4.3" fill="#FF4FA3" ${O}/>
-   <circle cx="12.5" cy="30" r="1.5" fill="#FAFAF7"/><circle cx="16" cy="30" r="1.5" fill="#FAFAF7"/><circle cx="19.5" cy="30" r="1.5" fill="#FAFAF7"/>
-   <path d="M28 9 C31 11 31 15 28 17 M32 6 C37 10 37 16 32 20" fill="none" stroke="#FF4FA3" stroke-width="2.6" stroke-linecap="round"/>`,
+  `<path d="M19 10 L29 4.5" stroke="#3B2218" stroke-width="4.4" stroke-linecap="round"/>
+   <path d="M19 10 L29 4.5" stroke="#C9CED6" stroke-width="1.8" stroke-linecap="round"/>
+   <circle cx="30.5" cy="4" r="3.2" fill="#FF4FA3" stroke="#3B2218" stroke-width="2"/>
+   <rect x="8" y="9" width="16" height="27" rx="5" fill="#33373E" ${O}/>
+   <rect x="9.4" y="13" width="13.2" height="3.2" fill="#FF4FA3"/>
+   <circle cx="16" cy="22.5" r="4.3" fill="#FF4FA3" ${O}/>
+   <circle cx="12.5" cy="31" r="1.5" fill="#FAFAF7"/><circle cx="16" cy="31" r="1.5" fill="#FAFAF7"/><circle cx="19.5" cy="31" r="1.5" fill="#FAFAF7"/>
+   <path d="M29 14 C32 16 32 20 29 22" fill="none" stroke="#FF4FA3" stroke-width="2.6" stroke-linecap="round"/>`,
   'icon-tool',
 );
 
@@ -140,11 +142,13 @@ export const POST = svg(
    <path d="M10 5 L30 5 L24 15 L16 15 Z" fill="#7ED8CF" ${O}/>`,
 );
 
-/** The dowsing fork: a steel dinner fork, tines up. */
+/** The dowsing fork: a dinner fork with a mint handle, tines up. */
 export const FORK = svg(
   '0 0 40 40',
   `<path d="M20 36 L20 19" stroke="#3B2218" stroke-width="6.5" stroke-linecap="round"/>
-   <path d="M20 36 L20 19" stroke="#C9CED6" stroke-width="3.2" stroke-linecap="round"/>
+   <path d="M20 26 L20 19" stroke="#C9CED6" stroke-width="3.2" stroke-linecap="round"/>
+   <path d="M20 36 L20 26" stroke="#3B2218" stroke-width="8.4" stroke-linecap="round"/>
+   <path d="M20 35.5 L20 26.5" stroke="#BFE3D0" stroke-width="4.6" stroke-linecap="round"/>
    <path d="M12 4 L12 12 C12 19 28 19 28 12 L28 4 M17.3 4 L17.3 14 M22.7 4 L22.7 14" fill="none" stroke="#3B2218" stroke-width="2.6" stroke-linecap="round"/>`,
 );
 

@@ -1391,6 +1391,7 @@ export class GameRenderer {
       bladeAhead: TOOL_TUNING.bladeAhead,
       bladeWidth: sim.d.bladeWidth,
       loaded: p.load > 0 ? 1 : 0,
+      pushing: tool === TOOL_SCRAPER && (p.prevButtons & BTN_USE) !== 0 && view.speed > 0.05 ? 1 : 0,
       resting: this.placing,
       pulling: pulling ? 1 : 0,
       fork: view.fork,

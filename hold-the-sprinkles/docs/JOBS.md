@@ -141,16 +141,18 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   and when the reference player takes it.
 - **M6-5** The tools in first person: chunky models, a snappy use animation, their own silhouette, colour
   and sound; the tweezers' size on screen. Found by M6-17: the tools' steel reflects the whole room (D273)
-  and shows bright patches (`docs/screenshots/m6/art/art-room` and `ceiling-fan`). *Running from 2026-12-20*
-  (job M6-5).
+  and shows bright patches (`docs/screenshots/m6/art/art-room` and `ceiling-fan`). *Ran 2026-12-20, merged*
+  (job M6-5; D283).
 - **M6-6** The staff figure (apron, paper hat) for the ride-on's third-person view and the ending.
 - **M6-7** Zone outlines warped with noise and the colour boundary softened (a world-generation change:
   balance checked again).
 - **M6-8** The cold open (at most 20 s, skippable), with control starting at the Pass.
 - **M6-9** Heads-up layout at 1280 x 800, scaling, small and ultrawide windows, text scale 80 to 150%,
   minimum text sizes.
-- **M6-10** The audio mix: five volume controls, the limiter, the voice cap, resuming the audio,
-  variation in pitch and timing, the podcast preset.
+- **M6-10** The audio mix: five volume controls, the limiter, the voice cap, resuming the audio, variation
+  in pitch and timing, the podcast preset. Since M6-5 (D283) the brush, scraper and vac textures sit apart
+  in the spectrum (about 2.4 kHz, 640 Hz and 6.4 kHz), and every grain loop, the Glazier's deck too, is
+  filtered as a seamless loop: mix them as they are now.
 - **M6-11** The other two jukebox moods.
 - **M6-12** Turkish complete and natural: the "Sade Olsun" joke pair, the mouse key names, text length
   limits.
@@ -161,8 +163,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M6-14** A settings test for every comfort option.
 - **M6-15** The screenshot matrix (six window sizes; English, Turkish and a pseudo-locale) with the
   overflow, overlap, off-screen and text-size checks, and the images looked at.
-- **M6-16** Sound checks: every feedback row triggered and recorded; every effect and mood rendered
-  offline and checked.
+- **M6-16** Sound checks: every feedback row triggered and recorded; every effect and mood rendered offline
+  and checked. `tests/sound/tools.test.ts` (M6-5, D283) already holds the tools' textures apart: no two
+  share more than 60% of their energy across the spectrum.
 - **M7-7** The performance overlay and the run-log export.
 - **M7-8** Low, Medium and High presets chosen by a two-second benchmark; automatic resolution scaling.
 - **M7-9** Save migrations from every earlier schema.
