@@ -25,15 +25,16 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M5-2** The player-share band counts the small moments in "sprinkles removed" (review A, finding 9).
 - **M5-3** Ledger catch-up: rows built or met but still `todo`, and evidence that has gone stale
   (review A, finding 8).
-- **M6-1** The page's title and its own icon.
+- **M6-1** The page's title and its own icon. *Running from 2026-12-20* (job M6-a).
 - **M6-26** Hidden overlays out of the accessibility tree: `.overlay.hidden` is only `opacity: 0`, so its
-  "Click to get back to work" button stays readable to a screen reader and in every Playwright page
-  snapshot (it misled D254; D256). Hide it from assistive technology while hidden (`visibility: hidden`
-  kept in step with the fade, or `aria-hidden`), and check the other faded elements the same way.
+  "Click to get back to work" button stays readable to a screen reader and in every Playwright page snapshot
+  (it misled D254; D256). Hide it from assistive technology while hidden (`visibility: hidden` kept in step
+  with the fade, or `aria-hidden`), and check the other faded elements the same way. *Running from
+  2026-12-20* (job M6-a).
 - **M6-27** The daylight ease's last step drawn (D259): `DaylightEase.update` (`src/render/daylight.ts`)
   returns false on the frame that finishes the ease, so the renderer never copies the stage's own light
-  (0.08% short in play; a frame of six seconds or more leaves the old stage's light). Return true there,
-  and let `SETTLED` in `tests/e2e/stage.ts` draw the whole ease.
+  (0.08% short in play; a frame of six seconds or more leaves the old stage's light). Return true there, and
+  let `SETTLED` in `tests/e2e/stage.ts` draw the whole ease. *Running from 2026-12-20* (job M6-a).
 
 ## Tier 2: easy
 
@@ -60,20 +61,20 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   (the staged late screens still show its prompt and ticket and the first Gold Star hint, D252). *Ran
   2026-12-19, merged* (D257 to D261): the pictures and their staging as a job; then, in the main session,
   verify (13 of 13 steps) and the records.
-- **M6-2** Small heads-up fixes: the fork shown on the tool card while held; the compass toward the
-  true 3D bearing.
-- **M6-3** Fonts: three bundled open-licence faces, a script that checks the Turkish letters and
-  tabular numerals, no system fallback.
+- **M6-2** Small heads-up fixes: the fork shown on the tool card while held; the compass toward the true 3D
+  bearing. *Running from 2026-12-20* (job M6-b).
+- **M6-3** Fonts: three bundled open-licence faces, a script that checks the Turkish letters and tabular
+  numerals, no system fallback. *Running from 2026-12-20* (job M6-c).
 - **M6-4** Tilt-shift at the top and bottom of the frame, off on the Low preset.
 - **M6-28** The straggler glow test measured at a fixed point of the glow's 2.8-second swell
-  (`tests/e2e/perkview.spec.ts`; D260): its frames fall wherever the staging leaves the swell, and after
-  the tutorial's seconds the near view changes 7.8 against more than 8. Measure where the swell is known
-  (a hook that reads the renderer's time, or frames at its faintest), keep the threshold, and stage the
-  test past the tutorial.
+  (`tests/e2e/perkview.spec.ts`; D260): its frames fall wherever the staging leaves the swell, and after the
+  tutorial's seconds the near view changes 7.8 against more than 8. Measure where the swell is known (a hook
+  that reads the renderer's time, or frames at its faintest), keep the threshold, and stage the test past
+  the tutorial. *Running from 2026-12-20* (job M6-c).
 - **M6-29** A covered hint comes back (D260): `Hud.showHint` (`src/ui/hud.ts`) writes over a hint still on
   screen, so the hint is lost; when the browser refuses the pointer right after a purchase, the purchase's
   hint (which names the new tool's key) gives way to the pointer's. Put a covered hint back in the queue
-  with the time it had left, and test it.
+  with the time it had left, and test it. *Running from 2026-12-20* (job M6-b).
 - **M6-25** The M6 exit: screenshot matrix clean, settings tests, sound checks, real-input and gamepad
   tests green; commit; then the demo.
 - **M7-1** No WebGL, or a lost context: plain words and recovery instead of a blank page.
@@ -151,9 +152,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   the gust, the picture, the heads-up display, the model player, tests, both languages.
 - **LG-3** New tools open about 1.5 times ahead of the tool before (the Glazier 1.21 times on the house
   seed, the scraper 1.28 on seed 44), gated (review A, finding 6).
-- **M6-17** Art direction everywhere: the glaze's material, lighting, tone mapping, fog, the palette,
-  clean glaze that looks better than sprinkled, readable in every zone and at every time of day (review
-  B, finding 8: the morning and lunch light are nearly the same).
+- **M6-17** Art direction everywhere: the glaze's material, lighting, tone mapping, fog, the palette, clean
+  glaze that looks better than sprinkled, readable in every zone and at every time of day (review B, finding
+  8: the morning and lunch light are nearly the same). *Running from 2026-12-20* (its own job; a demo after
+  it).
 - **M6-18** The diner around the donut (counter, mug, napkin dispenser, neon window, lamps) and the
   customer at Table 7.
 - **M6-19** The near and far field agree: no ring at the field radius, true far colours, no ground that

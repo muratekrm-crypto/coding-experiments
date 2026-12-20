@@ -270,7 +270,13 @@ and at each milestone exit.
   tests passed, among them the whole-game test and the fifteen-minute real-input test. MS-017 and MS-018
   done (the ledger: 286 done, 66 doing, 309 todo). The exit's demo is LG-9's page, unchanged (only the test
   hooks changed since), with the new pictures. Next: M6, once the user answers the demo (D194). Usage by the
-  session's own count about 36% ($654 in its cost units at 23:00 UTC).
+  session's own count about 33% ($654 in its cost units at 23:00 UTC).
+- The user's answer (2026-12-20, about 06:20 UTC): "Start M6"; no change asked for in the demo, no usage
+  figure, no word yet on TOOL-016. Running from about 06:45 UTC, each in its own worktree from 9bacd4ed
+  (briefs in the session's scratchpad, `briefs/m6-*.md`): M6-a (tier 1: M6-1, M6-26, M6-27), M6-b (tier 2:
+  M6-2, M6-29), M6-c (tier 2: M6-28, M6-3) and M6-17 (tier 4: art direction, with a demo after it). M6-4
+  (tilt-shift) waits for M6-17, which may add the post-processing pass it goes in. Usage by the session's
+  own count about 33% ($657 at 06:20 UTC).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
