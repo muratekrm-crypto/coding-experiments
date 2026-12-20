@@ -560,6 +560,10 @@ wait for the answer.
   and the shift clock. Asked: the user's opinion and their weekly usage figure; the work does not wait for
   the answer (D320). By the estimate the usage is about 44.7%; with M6-12 it should end near 46%, where no
   new job starts unless the user's own figure is lower.
+- The user's answer to the comfort controls demo (2026-12-20, about 20:35 UTC): "Looks good". Taken as
+  approval of M6-23 as merged, the capped Steady Hands glide (D326) included. No usage figure was given, so
+  the estimate stands (about 44.8%): M6-12 runs on, and after it no new job starts past about 46% unless the
+  user's own figure is lower.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
