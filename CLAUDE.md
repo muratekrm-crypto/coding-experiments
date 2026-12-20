@@ -12,14 +12,13 @@ never edit it).
 4. `/home/user/coding-experiments/hold-the-sprinkles/docs/SPEC.md` when a detail is in doubt: the exact wording matters
 
 Then follow the working agreement below: the work goes on by itself, one job after another, unless
-`docs/PROGRESS.md` says at its top that it is stopped (the weekly usage limit). While it goes on: decide,
-record, continue.
+`docs/PROGRESS.md` says at its top that it is stopped. While it goes on: decide, record, continue.
 
-## Working agreement with the user (from 2026-12-15, D194; changed 2026-12-20, D320)
+## Working agreement with the user (from 2026-12-15, D194; changed 2026-12-20, D320, D339 and D340)
 
 - When a job is finished (merged), start the next one at once: the user does not need to type
-  "continue" (D320). The user's limit still holds: stop when the weekly usage reaches 50%, and say so
-  (`docs/PROGRESS.md` keeps the estimate).
+  "continue" (D320) and is not asked whether to go on. There is no usage limit any more (D339). Jobs that
+  keep to different files run two at a time (D340).
 - Every job left is in `hold-the-sprinkles/docs/JOBS.md` with a tier from 1 (very easy) to 5 (very
   hard). A job runs as a subagent on its tier's setting: tier 1 the smaller, faster model at default
   effort; tiers 2 to 5 the main model at default, high, extra-high and max effort.

@@ -16,12 +16,11 @@
 - The image viewer in this environment can show an earlier copy of a file already opened under the
   same path: copy a retaken screenshot to a new name before judging it (checked 2026-12-10).
 
-**Status: stopped on 2026-12-20 at about 21:45 UTC at the weekly usage limit: by the estimate anchored on
-the user's 38%, about 46%, where no new job starts (the user's limit is 50%, D194). The work goes on when
-the user gives a lower usage figure or says to go on; then the next job starts as soon as one is finished,
-with no "continue" needed (D320).** Every job left is in `docs/JOBS.md`, by tier, each run as a subagent in
-its own worktree and squash-merged after review. A demo goes to the user after every tier 4 or 5 job and at
-each milestone exit; the work does not wait for the answer.
+**Status: working, with no usage limit since 2026-12-20 (D339): the next job starts as soon as one is
+finished, with no "continue" needed and no asking (D320, D339), two at a time where they keep to their own
+files (D340).** Every job left is in `docs/JOBS.md`, by tier, each run as a subagent in its own worktree and
+squash-merged after review. A demo goes to the user after every tier 4 or 5 job and at each milestone exit;
+the work does not wait for the answer.
 - Merged so far (2026-12-16): M5-1 and M5-2 (D195), M5-12 (D196), M5-4 (D197), M5-8 (D198; payback.start
   and payback.outliers now miss and are open until the M5 exit, for LG-4), M5-9 with M5-10 (D199:
   milestone spacing gated on measured runs, 1,250,000 and 45% added, zone finishes no longer count as new;

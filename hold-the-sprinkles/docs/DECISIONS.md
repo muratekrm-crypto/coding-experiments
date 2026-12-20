@@ -5546,3 +5546,23 @@ Numbered, newest last. One or two sentences of reasoning each.
   - No native speaker has read them yet; the demo shows a few.
   - At the merge a test was added that holds the joke pair to the brief's words in both languages
     (`tests/content/strings.test.ts`, "prints the brief's joke pair word for word"; LOC-004).
+- **D339. No usage limit, and the user is not asked whether to go on (the user, 2026-12-20).**
+  - After M6-12's merge the work stopped at about 46% of the weekly usage by the estimate (D320's rule), and
+    the user was asked whether to go on. They answered: "You can continue automaticly to other jobs without
+    asking me", and then "No there is no usage limit anymore".
+  - So the limit set on 2026-12-16 (D194, D320) is lifted: the work no longer stops at 50% of the weekly
+    usage, and the usage is no longer estimated. The next job starts as soon as one is merged, and the user
+    is not asked whether to go on.
+  - The tiers and their settings, and the demo after every tier 4 or 5 job and each milestone exit with the
+    user's opinion asked but not waited for, stand (D194, D320).
+- **D340. Two jobs at a time, in two streams that keep to their own files (M6).**
+  - With no limit, the M6 jobs left run two at a time. The interface stream: M6-9 (the layout and the text
+    scale), then M6-14 (a settings test for every option, the text scale's included), M6-20 (the diner
+    interface), M6-24 (the gamepad) and M6-15 (the screenshot matrix, last because it judges them all). The
+    world stream: M6-7 (the zone outlines), then M6-19 (the near and far field), M6-21 (the feedback table)
+    and M6-16 (the sound checks, which trigger every row of the feedback table).
+  - Each stream's order follows what its jobs read from one another; the two streams touch different files,
+    so their squash merges seldom meet. Each merge still passes `npm run check` on the merged tree. M6-25,
+    the M6 exit with its demo, follows both streams.
+  - *Rejected:* one job at a time (half the pace, and nothing needs it); more at once (four cores, and every
+    job runs browser tests).
