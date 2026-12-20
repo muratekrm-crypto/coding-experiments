@@ -5,13 +5,17 @@
 
 import { describe, expect, it } from 'vitest';
 import type { AudioEngine, LoopHandle } from '../../src/audio/engine.ts';
+import { cueOf } from '../../src/audio/cues.ts';
 import { Sfx } from '../../src/audio/sfx.ts';
 import { SAMPLE_RATE, buildAll, type SoundName } from '../../src/audio/synth.ts';
 import { TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
 import { BTN_USE, SRC_BRUSH, SRC_RIDE, SRC_SCRAPER, SRC_VAC, type Sim } from '../../src/sim/state.ts';
 import { newSim } from '../rules/helpers.ts';
 
-/** What each tool's use sounds like: every one-shot played and every loop left running above silence. */
+/**
+ * What each tool's use sounds like: every one-shot played and every loop left running above silence, apart
+ * from the ambience bus (the room's hum runs under everything while the world does: no tool's sound).
+ */
 function heard(use: (sfx: Sfx, sim: Sim) => void): string[] {
   const played: string[] = [];
   const loops: { name: string; gain: number; stopped: boolean }[] = [];
@@ -27,7 +31,7 @@ function heard(use: (sfx: Sfx, sim: Sim) => void): string[] {
   const sim = newSim();
   sfx.frame(sim, 0.1, true);
   use(sfx, sim);
-  return [...new Set([...played, ...loops.filter((l) => !l.stopped && l.gain > 0).map((l) => l.name)])].sort();
+  return [...new Set([...played, ...loops.filter((l) => !l.stopped && l.gain > 0).map((l) => l.name)])].filter((n) => cueOf(n).bus !== 'ambience').sort();
 }
 
 /** Ten frames of a tool at work: `src`'s count of sprinkles taken rises `per` a frame. */

@@ -159,8 +159,12 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   the band waits while the audio context is not running and picks up after; it holds one voice under the
   cap. Since M6-11 (D295) the kit is built in a worker; the 4 to 8 s from the click to the first bar where
   frames are slow (software drawing) are the pump mixing the first two bars on the page, at most 320 k
-  frames a pump: mixing off the page (a worker or worklet) would remove them. *Running from 2026-12-20* (job
-  M6-10).
+  frames a pump: mixing off the page (a worker or worklet) would remove them. *Ran 2026-12-20, merged* (job
+  M6-10; D313 to D319). Left over: the first bar is still mixed on the page (keeping the kit worker alive to
+  compose and mix each bar would remove the 4 to 8 s; about a day, the risk in the jukebox spec's per-bar
+  timings); a gamepad press alone cannot start the sound in Chrome (not a user activation), untested on a
+  real pad; the room hum, the crew texture and the podcast preset's levels are chosen, not yet heard by a
+  person.
 - **M6-11** The other two jukebox moods. Since M6-22 (D287 to D291): add the rows `lunch` and `closing` to
   `MOODS` in `src/content/music.ts`, with `music.lunch` and `music.closing` in both languages; the jukebox,
   the settings and `tests/sound/band.test.ts` take them up by themselves. The kit is shared: give each row
@@ -180,7 +184,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M6-16** Sound checks: every feedback row triggered and recorded; every effect and mood rendered offline
   and checked. `tests/sound/tools.test.ts` (M6-5, D283) already holds the tools' textures apart: no two
   share more than 60% of their energy across the spectrum. `tests/sound/band.test.ts` (M6-22, D287) renders
-  every row of the mood table offline and checks it: the music half of layer 10.
+  every row of the mood table offline and checks it: the music half of layer 10. Since M6-10 (D314, D315):
+  `src/audio/offline.ts` renders the engine's own graph offline (`__hts.audioRender`), and
+  `src/audio/cues.ts` lists every sound's bus, whether it carries information, and its wander.
 - **M7-7** The performance overlay and the run-log export.
 - **M7-8** Low, Medium and High presets chosen by a two-second benchmark; automatic resolution scaling.
 - **M7-9** Save migrations from every earlier schema.

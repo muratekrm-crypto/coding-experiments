@@ -1,11 +1,18 @@
 // Which sound plays for which event, following the feedback table in the brief.
-// One sound per event only for hand plucks; pouring is a rattle whose level
-// follows the pour rate, tally ticks that speed up, and one register ring at
-// the end, scaled to the amount.
+// One sound per event only for hand plucks; everything faster is a texture
+// whose level and rate follow a rate (the brush, scraper, vac and deck by
+// sprinkles a second, the swarm and the crew by what they take, the candy by
+// pops a second, finished tiles by tiles a second), and events that can come
+// in bursts are merged (a busbot's beeps, a colony's moves, plaques). Pouring
+// is a rattle whose level follows the pour rate, tally ticks that speed up,
+// and one register ring at the end, scaled to the amount. The bus, the small
+// wander in pitch and time, and whether a sound carries information (the
+// podcast preset keeps only those) come from the table in cues.ts; an event
+// says otherwise where the same sound means something else.
 
 import { TOOL_RIDE, TOOL_VAC } from '../content/tools.ts';
 import { DU, DV, GU_MASK, GU_SHIFT, V_MAX, surfDist } from '../sim/geom.ts';
-import { BTN_USE, SRC_BRUSH, SRC_FLIES, SRC_RIDE, SRC_SCRAPER, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
+import { BTN_USE, SRC_ANTS, SRC_BOTS, SRC_BRUSH, SRC_FLIES, SRC_FLIES_PARKED, SRC_POSTS, SRC_RIDE, SRC_SCRAPER, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
 import type { FlyPose } from '../render/moments.ts';
 import type { AudioEngine, LoopHandle } from './engine.ts';
 import { CANDY_POPS, PENTATONIC, type SoundName } from './synth.ts';
@@ -85,6 +92,25 @@ export function swarmLevel(perSec: number): { gain: number; rate: number } {
   return { gain: Math.min(0.32, 0.1 + 0.06 * l), rate: 0.94 + Math.min(0.12, 0.03 * l) };
 }
 
+/** Sprinkles the crew take between them (ants, busbots, the fan posts, the parked swarm): their texture follows the sum. */
+export const CREW_SOURCES = [SRC_ANTS, SRC_BOTS, SRC_POSTS, SRC_FLIES_PARKED] as const;
+
+/**
+ * The crew's texture for this many sprinkles a second taken by the crew (0 gain
+ * = silent): far off and low, it runs for hours under everything else.
+ */
+export function crewLevel(perSec: number): { gain: number; rate: number } {
+  if (perSec < 2) return { gain: 0, rate: 1 };
+  const l = Math.log10(perSec / 2);
+  return { gain: Math.min(0.45, 0.12 + 0.11 * l), rate: 0.9 + Math.min(0.25, 0.07 * l) };
+}
+
+/** The room's level while the world runs (the hum of the cold case and the fan, under everything). */
+export const ROOM_GAIN = 0.6;
+
+/** Beeps of busbots that took or finished a block by themselves, and colonies' moves, closer together than this (seconds) are heard as one. */
+export const BURST_MERGE = 0.5;
+
 /** A sound that runs while something is going on, fading out when it stops. */
 interface Hum {
   name: SoundName;
@@ -131,7 +157,6 @@ export class Sfx {
   private readonly pour: Rattle = { loop: null, gain: 0, time: 0, tallyIn: 0 };
   private readonly unload: Rattle = { loop: null, gain: 0, time: 0, tallyIn: 0 };
   private nearFull = false;
-  private seed = 12345;
   /** Seconds since start, on the presentation clock. */
   private now = 0;
   private lastBuy = -1e9;
@@ -176,14 +201,15 @@ export class Sfx {
   swarmLevel = 0;
   private dripU = 0;
   private dripV = 0;
+  /** The crew at work round the donut, and the room under everything (the ambience bus). */
+  private readonly crew: Hum = { name: 'crew', loop: null, quiet: 0 };
+  private crewLast = -1;
+  private crewRate = 0;
+  crewLevel = 0;
+  private readonly room: Hum = { name: 'room', loop: null, quiet: 0 };
 
   constructor(audio: AudioEngine) {
     this.audio = audio;
-  }
-
-  private rnd(): number {
-    this.seed = (Math.imul(this.seed, 1103515245) + 12345) >>> 0;
-    return this.seed / 4294967296;
   }
 
   event(ev: SimEvent, sim: Sim): void {
@@ -193,7 +219,7 @@ export class Sfx {
         if (ev.index > 0) break; // a multi-pluck is one gesture: one tick
         this.step = nextStep(this.step, this.now - this.lastPluck);
         this.lastPluck = this.now;
-        a.play(`tick${this.step}` as SoundName, { rate: 1 + (this.rnd() - 0.5) * 0.03, delay: this.rnd() * 0.006 });
+        a.play(`tick${this.step}` as SoundName);
         break;
       }
       case 'pouchFull':
@@ -201,10 +227,10 @@ export class Sfx {
         a.play('thump');
         break;
       case 'blocked':
-        a.play('dull', { rate: 1 + (this.rnd() - 0.5) * 0.06 });
+        a.play('dull');
         break;
       case 'gust':
-        a.play('gust', { rate: 1 + (this.rnd() - 0.5) * 0.05 });
+        a.play('gust');
         break;
       case 'gustBounce':
         // the wall sends it back: a shorter rush, lower
@@ -228,7 +254,7 @@ export class Sfx {
         r.loop = null;
         const dollars = ev.mc / 100_000;
         const g = Math.min(1, 0.55 + 0.12 * Math.log10(1 + dollars * 10));
-        a.play('register', { gain: g, rate: 1 + (this.rnd() - 0.5) * 0.02 });
+        a.play('register', { gain: g });
         break;
       }
       case 'buy': {
@@ -245,7 +271,7 @@ export class Sfx {
         break;
       case 'tileDone':
         this.tiles.push(this.now);
-        if (this.tilesPerSec() <= SHIMMER_ABOVE && !this.shimmer) a.play('tile', { rate: 1 + (this.rnd() - 0.5) * 0.02 });
+        if (this.tilesPerSec() <= SHIMMER_ABOVE && !this.shimmer) a.play('tile');
         break;
       case 'zoneDone':
         a.play('jingle');
@@ -263,23 +289,27 @@ export class Sfx {
         a.play('hop');
         break;
       case 'land':
-        a.play('land', { rate: 1 + (this.rnd() - 0.5) * 0.08 });
+        a.play('land');
         break;
       case 'travelStart':
-        if (ev.kind === 'tube') a.play('whoosh', { rate: 1 + (this.rnd() - 0.5) * 0.06 });
+        if (ev.kind === 'tube') a.play('whoosh');
         else this.zipTicks = ev.ticks;
         break;
       case 'travelEnd':
         a.play('land', { rate: ev.kind === 'tube' ? 1.15 : 0.9 });
         break;
       case 'assign':
-        a.play('beep');
+        // the player's own order is acknowledged; a busbot taking work by itself (the planner) is decoration,
+        // and a run of them is one beep
+        if (ev.planner) a.play('beep', { gain: 0.6, info: false, merge: BURST_MERGE });
+        else a.play('beep');
         break;
       case 'botDone':
-        a.play('beep', { rate: 0.75, gain: 0.8 });
+        // a busbot done: the beep a tone lower; several done together are one
+        a.play('beep', { rate: 0.75, gain: 0.8, merge: BURST_MERGE });
         break;
       case 'ticketPrinted':
-        a.play('printer', { rate: 1 + (this.rnd() - 0.5) * 0.04 });
+        a.play('printer');
         break;
       case 'ticketDone':
         a.play('bell');
@@ -295,14 +325,14 @@ export class Sfx {
         this.popNear = Math.max(this.popNear, g);
         if (this.popsPerSec() <= CRACKLE_ABOVE && !this.crackle && this.popsNow < POPS_PER_FRAME) {
           this.popsNow++;
-          a.play(`pop${this.popNext}` as SoundName, { gain: g, rate: 1 + (this.rnd() - 0.5) * 0.12 });
+          a.play(`pop${this.popNext}` as SoundName, { gain: g });
           this.popNext = (this.popNext + 1) % CANDY_POPS;
         }
         break;
       }
       case 'perk':
         // chalk on the board for a rule taken, the eraser for one put back
-        a.play(ev.on ? 'chalk' : 'erase', { rate: 1 + (this.rnd() - 0.5) * 0.04 });
+        a.play(ev.on ? 'chalk' : 'erase');
         break;
       case 'mugLifted':
         // the giant hand lifts the mug: heard wherever the drip will land, it is that big
@@ -312,12 +342,12 @@ export class Sfx {
         break;
       case 'drip': {
         const p = sim.s.p;
-        a.play('splash', { gain: dripGain(surfDist(p.u, p.v, this.dripU, this.dripV)), rate: 1 + (this.rnd() - 0.5) * 0.04 });
+        a.play('splash', { gain: dripGain(surfDist(p.u, p.v, this.dripU, this.dripV)) });
         break;
       }
       case 'bell':
-        // the service bell rung by hand, ending nothing
-        a.play('bell', { gain: 0.9 });
+        // the service bell rung by hand, ending nothing: the player knows, it is decoration
+        a.play('bell', { gain: 0.9, info: false });
         break;
       case 'ending':
         // the service bell rung on a clean donut: order up
@@ -348,8 +378,8 @@ export class Sfx {
         this.lastPlaque = this.now;
         break;
       case 'fundOpen':
-        // the catalog bought out: the spare wages go to the staff party from here on
-        a.play('horn', { delay: 0.7, gain: 0.8 });
+        // the catalog bought out: the spare wages go to the staff party from here on (news: information)
+        a.play('horn', { delay: 0.7, gain: 0.8, info: true });
         break;
       case 'party':
         // a decoration goes up: the blower again, pitched by how many are up
@@ -359,7 +389,7 @@ export class Sfx {
         // the box picked up, lower and softer than the player's own pick-up; only heard near it
         const c = sim.s.colonies[ev.index];
         const g = c ? colonyGain(surfDist(sim.s.p.u, sim.s.p.v, c.u, c.v)) : 0;
-        if (g > 0.01) a.play('pickup', { gain: g, rate: 0.8 + (this.rnd() - 0.5) * 0.06 });
+        if (g > 0.01) a.play('pickup', { gain: g, rate: 0.8, bus: 'ambience', merge: BURST_MERGE });
         break;
       }
       default:
@@ -438,8 +468,9 @@ export class Sfx {
    */
   ending(beat: 'lift' | 'down' | 'ticket' | 'receipt'): void {
     const a = this.audio;
-    if (beat === 'lift') a.play('mug', { rate: 0.72, gain: 0.85 });
-    else if (beat === 'down') a.play('set', { rate: 0.42, gain: 1 });
+    // the ending is told in these sounds as well as in pictures: kept by the podcast preset
+    if (beat === 'lift') a.play('mug', { rate: 0.72, gain: 0.85, info: true });
+    else if (beat === 'down') a.play('set', { rate: 0.42, gain: 1, info: true });
     else if (beat === 'ticket') a.play('printer');
     else a.play('printer', { rate: 0.9, gain: 0.8 });
   }
@@ -451,12 +482,13 @@ export class Sfx {
    */
   coldOpen(beat: 'print' | 'stamp' | 'lift' | 'tally' | 'hand'): void {
     const a = this.audio;
-    if (beat === 'print') a.play('printer');
+    // a flourish over a skippable scene: decoration, every beat of it
+    if (beat === 'print') a.play('printer', { info: false });
     else if (beat === 'stamp') {
-      a.play('stamp', { rate: 0.9 });
-      a.play('thump', { gain: 0.5, delay: 0.01 });
+      a.play('stamp', { rate: 0.9, info: false });
+      a.play('thump', { gain: 0.5, delay: 0.01, info: false });
     } else if (beat === 'lift') a.play('whoosh', { rate: 0.55, gain: 0.45 });
-    else if (beat === 'tally') a.play('tally', { gain: 0.6, rate: 1 + (this.rnd() - 0.5) * 0.05 });
+    else if (beat === 'tally') a.play('tally', { gain: 0.6 });
     else a.play('pickup', { rate: 1.2, gain: 0.8 });
   }
 
@@ -533,6 +565,18 @@ export class Sfx {
     const sw = swarmLevel(this.swarmRate);
     this.swarmLevel = live ? sw.gain : 0;
     this.hum(this.swarm, this.swarmLevel > 0, this.swarmLevel, sw.rate, dt);
+    // The crew round the donut: one far-off texture whose level and rate follow what they take a second.
+    let crewTook = 0;
+    for (const k of CREW_SOURCES) crewTook += s.removedBy[k];
+    const ct = this.crewLast < 0 ? 0 : crewTook - this.crewLast;
+    this.crewLast = crewTook;
+    const cInst = ct < 0 || ct > 1e6 ? 0 : ct / Math.max(dt, 1e-3);
+    this.crewRate += (cInst - this.crewRate) * Math.min(1, dt * 2);
+    const cw = crewLevel(this.crewRate);
+    this.crewLevel = live ? cw.gain : 0;
+    this.hum(this.crew, this.crewLevel > 0, this.crewLevel, cw.rate, dt);
+    // The room: the cold case and the fan, under everything while the world runs.
+    this.hum(this.room, live, ROOM_GAIN, 1, dt);
     const p = s.p;
     const still = p.travelT === 0;
     this.hum(this.motor, live && still && p.tool === TOOL_VAC && (p.prevButtons & BTN_USE) !== 0, 0.5, 1, dt);
@@ -560,7 +604,7 @@ export class Sfx {
     r.time += dt;
     r.tallyIn -= dt;
     if (r.tallyIn <= 0) {
-      this.audio.play('tally', { gain: 0.7, rate: 1 + (this.rnd() - 0.5) * 0.05 });
+      this.audio.play('tally', { gain: 0.7 });
       // speeds up from about 6 to 16 ticks a second over two seconds of pouring
       r.tallyIn = 0.16 - Math.min(1, r.time / 2) * 0.1;
     }

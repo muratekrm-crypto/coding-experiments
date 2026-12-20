@@ -161,6 +161,14 @@ const ENUMS: Partial<Record<keyof Settings, readonly string[]>> = {
   preset: ['auto', 'low', 'medium', 'high'],
 };
 
+/**
+ * The music that plays: the stored choice, or Off while the podcast preset is on. The preset changes no
+ * stored value, so turning it off brings back the mood, and every level, the player had set before.
+ */
+export function effectiveMusic(s: Pick<Settings, 'music' | 'podcast'>): MusicMood {
+  return s.podcast ? 'off' : s.music;
+}
+
 export const SETTINGS_KEY = 'hts.settings.v1';
 
 export interface KeyValueStore {

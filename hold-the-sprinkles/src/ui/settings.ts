@@ -6,7 +6,7 @@
 
 import { LOCALES, LOCALE_NAMES, fmtFixed, fmtInt, t, type StrKey } from '../i18n/index.ts';
 import type { UiNav } from '../platform/input.ts';
-import { RANGES, type Settings, type SettingsStore } from '../platform/settings.ts';
+import { RANGES, effectiveMusic, type MusicMood, type Settings, type SettingsStore } from '../platform/settings.ts';
 import { choiceNameKey, musicChoices, shownChoice } from '../content/music.ts';
 import { el, setText } from './dom.ts';
 import { focusFirst, moveFocus, nudgeFocused, pressFocused } from './focusnav.ts';
@@ -20,8 +20,10 @@ type Row =
       kind: 'choice';
       key: ChoiceKey;
       options: readonly { value: string; label: () => string }[];
-      /** The option a stored value shows as, when that is not the value itself. */
-      shown?: (v: string) => string;
+      /** The option the settings show as chosen, when that is not the stored value itself. */
+      shown?: (s: Settings) => string;
+      /** What choosing an option does, when it is more than storing it. */
+      pick?: (store: SettingsStore, value: string) => void;
     }
   | { kind: 'toggle'; key: BoolKey }
   | { kind: 'slider'; key: NumKey; show: (v: number) => string };
@@ -90,10 +92,26 @@ export const SETTING_SECTIONS: readonly { title: StrKey; rows: readonly Row[] }[
   {
     title: 'set.sec.sound',
     rows: [
+      // five levels, each moving its own bus only (the master over them all)
       { kind: 'slider', key: 'volMaster', show: pct },
+      { kind: 'slider', key: 'volMusic', show: pct },
       { kind: 'slider', key: 'volSfx', show: pct },
-      // the same choice as at the jukebox: Off and the moods there are (a stored mood with no row shows the one that plays)
-      { kind: 'choice', key: 'music', options: musicChoices().map((c) => ({ value: c, label: () => t(choiceNameKey(c) as StrKey) })), shown: shownChoice },
+      { kind: 'slider', key: 'volAmbience', show: pct },
+      { kind: 'slider', key: 'volUi', show: pct },
+      // music off, the effects lowered, only the cues that carry information; off again, all as it was
+      { kind: 'toggle', key: 'podcast' },
+      // the same choice as at the jukebox: Off and the moods there are (a stored mood with no row shows the
+      // one that plays; with the podcast preset on, Off). A mood chosen here leaves the preset.
+      {
+        kind: 'choice',
+        key: 'music',
+        options: musicChoices().map((c) => ({ value: c, label: () => t(choiceNameKey(c) as StrKey) })),
+        shown: (s) => shownChoice(effectiveMusic(s)),
+        pick: (store, v) => {
+          store.set('music', v as MusicMood);
+          if (v !== 'off') store.set('podcast', false);
+        },
+      },
     ],
   },
   {
@@ -215,11 +233,14 @@ export class SettingsScreen {
       b.setAttribute('role', 'radio');
       b.dataset.value = o.value;
       if (row.key === 'language' && o.value !== 'auto') b.lang = o.value;
-      b.addEventListener('click', () => this.store.set(row.key, o.value as never));
+      b.addEventListener('click', () => {
+        if (row.pick) row.pick(this.store, o.value);
+        else this.store.set(row.key, o.value as never);
+      });
       return { b, o };
     });
     const sync = (s: Settings): void => {
-      const value = row.shown ? row.shown(s[row.key]) : s[row.key];
+      const value = row.shown ? row.shown(s) : s[row.key];
       for (const { b, o } of buttons) {
         const on = value === o.value;
         b.setAttribute('aria-checked', String(on));

@@ -16,7 +16,7 @@ import { lastSprinkleAt } from './sim/endgame.ts';
 import { hashState } from './sim/digest.ts';
 import { surfDist } from './sim/geom.ts';
 import { generateWorld, type World } from './sim/worldgen.ts';
-import { SettingsStore, browserStore } from './platform/settings.ts';
+import { SettingsStore, browserStore, effectiveMusic } from './platform/settings.ts';
 import { BestTimes } from './platform/best.ts';
 import { drawSeed } from './platform/seed.ts';
 import { Input, type Action } from './platform/input.ts';
@@ -155,19 +155,25 @@ async function boot(): Promise<void> {
     () => undefined,
   );
 
+  // The sound: its context starts on the first gesture of any kind (a click or a key anywhere, a gamepad
+  // button) and resumes on any later one while it is not running (the browser may have stopped it).
+  const audio = new AudioEngine();
+  const gesture = (): void => audio.start();
+  window.addEventListener('pointerdown', gesture, true);
+  window.addEventListener('keydown', gesture, true);
   const input = new Input(canvas, {
     deadZone: () => settings.s.deadZone,
     stickCurve: () => settings.s.stickCurve,
     bindings: () => settings.s.bindings,
+    padPress: () => audio.start(),
   });
   const controls = new Controls(input, () => settings.s);
   const hud = new Hud(ui);
   ui.appendChild(title.root); // the title sits above the HUD
-  const audio = new AudioEngine();
   const sfx = new Sfx(audio);
   // the band at the jukebox: a new performance each visit (its seed drawn here, at the edge)
   const jukebox = new Jukebox(audio, Math.floor(Math.random() * 2 ** 32));
-  jukebox.setChoice(settings.s.music);
+  jukebox.setChoice(effectiveMusic(settings.s));
   const game = new Game(sim, { renderer, input, controls, hud, audio, sfx, settings, music: jukebox });
   game.setSim(sim, Game.SPAWN_YAW, Game.SPAWN_PITCH);
 
@@ -201,6 +207,7 @@ async function boot(): Promise<void> {
   const volumes = (): void => {
     const s = settings.s;
     audio.setVolumes({ master: s.volMaster / 100, music: s.volMusic / 100, sfx: s.volSfx / 100, ambience: s.volAmbience / 100, ui: s.volUi / 100 });
+    audio.setPodcast(s.podcast);
   };
   volumes();
 
@@ -636,8 +643,13 @@ async function boot(): Promise<void> {
         screens.open(plaques);
         return true;
       case 'jukebox':
-        // the next record: Off, then each mood there is, then Off again (remembered in the settings)
-        settings.set('music', nextChoice(settings.s.music));
+        // the next record: Off, then each mood there is, then Off again (remembered in the settings); with the
+        // podcast preset on the jukebox stands at Off, and a mood chosen there leaves the preset
+        {
+          const next = nextChoice(effectiveMusic(settings.s));
+          settings.set('music', next);
+          if (next !== 'off') settings.set('podcast', false);
+        }
         audio.play('ui', { bus: 'ui' });
         return true;
       case 'zip':
@@ -900,7 +912,7 @@ async function boot(): Promise<void> {
     syncRunning();
     renderer.applySettings(s, autoPreset);
     volumes();
-    jukebox.setChoice(s.music);
+    jukebox.setChoice(effectiveMusic(s));
     applyScale(s.textScale);
     if (key === 'language' || key === null) setLocale(chooseLocale(s.language));
     if (key === 'bindings' || key === null) input.refreshBindings();

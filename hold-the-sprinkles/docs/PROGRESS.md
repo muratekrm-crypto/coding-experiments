@@ -498,6 +498,19 @@ and at each milestone exit.
   `docs/screenshots/m6/diner/` (looked at: morning, closing, the table, the hand before and after). Open:
   the drip's mug still flies in from beyond the drip spot, not from Table 7's side; the Low preset's
   reflections leave the table out; the figure stands out most at lunch.
+- Merged 2026-12-20 at about 18:20 UTC: M6-10 (tier 3, the audio mix, D313 to D319), back after 33 minutes.
+  The Sound section has five sliders (master, music, effects, ambience, interface), each moving only its own
+  bus, and a podcast switch that turns the music off, halves effects and ambience, keeps the cues that carry
+  information and silences the rest, changing no stored value. After the limiter a fixed ceiling holds every
+  peak under -1 dBFS (the busiest moment, rendered offline through the engine's own graph: -1.90 dBFS out).
+  At the cap of 24 voices a sound is folded in or another gives way, none dropped. Frequent sounds wander a
+  little in pitch and timing by a table; the crew have one quiet texture and the room a hum on the ambience
+  bus. The sound starts on the first click, key or pad button and comes back after the page was hidden.
+  AUD-004 to AUD-009 and AUD-014 done. `npm run check` on the merge: PASS (11/11 steps, 394 s; the @check
+  browser tests now 10); on the merged tree audio.spec 8/8, jukebox.spec 6/6, the menus' type checks in both
+  languages and the colour-blind settings test pass (17 tests, 8.9 min). Open: the first bar still waits 4
+  to 8 s where frames are slow; the new levels are not yet heard by a person (the demo carries a late-game
+  minute with the preset off and on).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

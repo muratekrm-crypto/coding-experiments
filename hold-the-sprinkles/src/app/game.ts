@@ -17,7 +17,7 @@ import type { AudioEngine } from '../audio/engine.ts';
 import type { Sfx } from '../audio/sfx.ts';
 import type { Jukebox } from '../audio/jukebox.ts';
 import type { Input } from '../platform/input.ts';
-import type { SettingsStore } from '../platform/settings.ts';
+import { effectiveMusic, type SettingsStore } from '../platform/settings.ts';
 import type { GameRenderer, View } from '../render/renderer.ts';
 import type { Hud } from '../ui/hud.ts';
 import { lastPrompt } from '../ui/lastonedata.ts';
@@ -450,7 +450,7 @@ export class Game {
       waypoint: this.waypoint,
       hush: this.finale.hush > 0,
       bellDue: this.finale.bellDue,
-      music: st.music,
+      music: effectiveMusic(st),
       lastTicket: this.ending.ticket,
       cold: this.coldOpen.active ? { count: this.coldOpen.count, counter: this.coldOpen.counterUp, fade: this.coldOpen.fade, skip: input.glyph('use') } : null,
     });

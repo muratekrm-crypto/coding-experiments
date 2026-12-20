@@ -102,6 +102,8 @@ export interface InputOptions {
   deadZone: () => number;
   stickCurve: () => number;
   bindings: () => Record<string, string[]>;
+  /** A gamepad button was pressed (the first gesture may come from a gamepad: the sound starts on it). */
+  padPress?: () => void;
 }
 
 const ACTION_INDEX = new Map<Action, number>(ACTIONS.map((a, i) => [a, i]));
@@ -634,6 +636,7 @@ export class Input {
         }
         // Menu navigation is fixed, not rebindable: d-pad or left stick, A accepts, B goes back.
         if (pressed && !this.padPrev[b]) {
+          this.opts.padPress?.();
           if (b === 0) nav = 'accept';
           else if (b === 1) nav = 'back';
           else if (b === 2) nav = 'alt';

@@ -32,7 +32,13 @@ import { leftList, type LeftList } from '../ui/lastcalldata.ts';
 import { MOMENT_FLY, MOMENT_MUG } from '../sim/moments.ts';
 import type { FlyPose } from '../render/moments.ts';
 import type { Settings } from '../platform/settings.ts';
-import type { JukeboxProbe } from '../audio/jukebox.ts';
+import { bandProgress, type JukeboxProbe } from '../audio/jukebox.ts';
+import type { AudioProbe } from '../audio/engine.ts';
+import { RENDER_RATE, STEP, busiestScene, renderMix, type RenderResult, type Scene } from '../audio/offline.ts';
+import { renderBand } from '../audio/band.ts';
+import { buildKit } from '../audio/kit.ts';
+import { moodFor } from '../content/music.ts';
+import { settleTick } from '../../tools/balance/sim-run.ts';
 import type { PresetId } from '../render/renderer.ts';
 import { fmtInt, fmtMoney, getLocale, setLocale, t, toolNameKey, type Locale } from '../i18n/index.ts';
 import { Game } from '../app/game.ts';
@@ -258,6 +264,21 @@ export interface TestHooks {
   feedback(): Record<string, unknown>;
   /** The jukebox's band (src/audio/jukebox.ts): the choice, the mood playing, the music bus's level, its costs. */
   music(): JukeboxProbe | null;
+  /** The sound engine (src/audio/engine.ts): its context's state, the voices and merges, each bus's gain now. */
+  audio(): AudioProbe;
+  /**
+   * Sound staging. 'suspend': the audio context is stopped as the browser would stop it (another app took the
+   * device), the page still in view. 'resetPeak': the most voices seen at once is forgotten. 'burst': `n` plays
+   * of the bank's short sounds, all at once, through the engine's own play().
+   */
+  audioDo(what: 'suspend' | 'resetPeak' | 'burst', n?: number): Promise<AudioProbe>;
+  /**
+   * Render the mix offline through the engine's own graph (src/audio/offline.ts): the busiest moment from the
+   * state loaded now, or a minute of the late shift ('minute': the 4h fixture played on by the reference
+   * player), every slider at 100% (`full`) or as set, the podcast preset on or off, the band at the jukebox's
+   * level with the parts the state has in (`band`). `pcm` returns the output as 16-bit PCM in base64.
+   */
+  audioRender(opts: { scene: 'busiest' | 'minute'; seconds: number; podcast?: boolean; full?: boolean; band?: boolean; pcm?: boolean; seed?: number }): Promise<Omit<RenderResult, 'samples'> & { pcm?: string; bandParts?: number }>;
   save(): Promise<boolean>;
   /** Stop the display loop's own clock: frames happen only through advance(). */
   freeze(on: boolean): void;
@@ -1063,6 +1084,65 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     },
     music() {
       return need().parts.music?.probe() ?? null;
+    },
+    audio() {
+      return need().parts.audio.probe();
+    },
+    async audioDo(what, n = 40) {
+      const engine = need().parts.audio;
+      if (what === 'suspend') await engine.musicOut()?.ctx.suspend();
+      else if (what === 'resetPeak') engine.resetPeak();
+      else {
+        const names = ['tick0', 'tick3', 'tick7', 'pop0', 'pop1', 'pop2', 'pop3', 'tally', 'beep', 'printer', 'register', 'land', 'dull', 'tile', 'stamp', 'drawer', 'set', 'pickup', 'chalk', 'splash'] as const;
+        for (let i = 0; i < n; i++) engine.play(names[i % names.length]);
+      }
+      return engine.probe();
+    },
+    async audioRender(opts) {
+      const gm = need();
+      const st = gm.parts.settings.s;
+      const volumes = opts.full ? { master: 1, music: 1, sfx: 1, ambience: 1, ui: 1 } : { master: st.volMaster / 100, music: st.volMusic / 100, sfx: st.volSfx / 100, ambience: st.volAmbience / 100, ui: st.volUi / 100 };
+      let sim = gm.sim;
+      let scene: Scene;
+      if (opts.scene === 'minute') {
+        sim = buildFixture('4h', opts.seed).sim;
+        const bot = new Bot(sim, MODELS.steady, opts.seed ?? 1);
+        const ticks = Math.round(STEP * 60);
+        scene = (sfx, _t, dt) => {
+          for (let k = 0; k < ticks; k++) {
+            step(sim, bot.tick());
+            for (const ev of sim.ev) sfx.event(ev, sim);
+            settleTick(sim, bot);
+          }
+          sfx.frame(sim, dt, true);
+        };
+      } else scene = busiestScene(sim);
+      let band: Float32Array | undefined;
+      let bandParts: number | undefined;
+      if (opts.band) {
+        const row = moodFor('morning')!;
+        const progress = bandProgress(sim);
+        const barSec = (4 * 60) / row.bpm;
+        // two bars more than wanted at the front: the parts come in over the first bars, and are dropped
+        const lead = 2;
+        const r = renderBand(row, buildKit(), opts.seed ?? 1, RENDER_RATE, Math.ceil(opts.seconds / barSec) + lead + 1, () => progress);
+        const from = Math.round(lead * barSec * RENDER_RATE);
+        band = r.samples.slice(from, from + Math.round(opts.seconds * RENDER_RATE));
+        bandParts = Object.values(r.scores.at(-1)!.parts).filter((x) => (x ?? 0) > 0).length;
+      }
+      const res = await renderMix(opts.seconds, volumes, opts.podcast ?? false, scene, band, opts.pcm ?? false);
+      let pcm: string | undefined;
+      if (res.samples) {
+        const y = res.samples;
+        const bytes = new Uint8Array(y.length * 2);
+        const dv = new DataView(bytes.buffer);
+        for (let i = 0; i < y.length; i++) dv.setInt16(i * 2, Math.max(-32768, Math.min(32767, Math.round(y[i] * 32767))), true);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+        pcm = btoa(bin);
+      }
+      const { samples: _drop, ...rest } = res;
+      return { ...rest, pcm, bandParts };
     },
     save() {
       return need().save();

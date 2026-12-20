@@ -968,6 +968,47 @@ export function splash(): Float32Array {
   return finish(buf, 0.5, 40, 0.5);
 }
 
+/**
+ * The room at night, under everything (the ambience bus): the cold case's low
+ * hum and the ceiling fan's soft air, swelling three times in the loop. Four
+ * seconds, so the air does not repeat every second; every tone and swell fits
+ * whole cycles in it, and the air is filtered as a seamless loop.
+ */
+export function roomLoop(): Float32Array {
+  const buf = new Float32Array(len(4.0));
+  const n = new Noise(4242);
+  for (let i = 0; i < buf.length; i++) buf[i] = n.next();
+  loopFilter(buf, 'lp', 380, 0.7);
+  loopFilter(buf, 'lp', 520, 0.7);
+  let m = 0;
+  for (let i = 0; i < buf.length; i++) m = Math.max(m, Math.abs(buf[i]));
+  for (let i = 0; i < buf.length; i++) {
+    const t = i / SAMPLE_RATE;
+    const air = (buf[i] / m) * (0.8 + 0.2 * Math.sin(2 * Math.PI * 0.75 * t));
+    const hum = 0.5 * Math.sin(2 * Math.PI * 60 * t) + 0.35 * Math.sin(2 * Math.PI * 120 * t + 0.4) + 0.12 * Math.sin(2 * Math.PI * 180 * t + 1.1);
+    buf[i] = air * 0.7 + hum * 0.18;
+  }
+  return level(buf, 0.12);
+}
+
+/**
+ * The crew at work round the donut, far off (the ambience bus): a patter of
+ * tiny steps and nibbles over the busbots' low whirr. A texture: its density
+ * and level follow what the crew take a second (sfx.ts). Its grains sit at
+ * about 1.1 kHz, between the scraper's and the brush's.
+ */
+export function crewLoop(): Float32Array {
+  const grit = grainLoop(7171, 900, 3, 1100, 0.8, 1, 2);
+  const buf = new Float32Array(grit.length);
+  for (let i = 0; i < buf.length; i++) {
+    const t = i / SAMPLE_RATE;
+    const whirr = Math.sin(2 * Math.PI * 150 * t) * (0.6 + 0.4 * Math.sin(2 * Math.PI * 5 * t)) + 0.4 * Math.sin(2 * Math.PI * 300 * t + 0.7);
+    buf[i] = grit[i] * 0.8 + whirr * 0.14;
+  }
+  loopFilter(buf, 'lp', 3000, 0.7);
+  return level(buf, 0.2);
+}
+
 export type SoundName =
   | 'thump'
   | 'fill'
@@ -1012,6 +1053,8 @@ export type SoundName =
   | 'swarm'
   | 'plaque'
   | 'horn'
+  | 'room'
+  | 'crew'
   | `pop${number}`
   | `tick${number}`;
 
@@ -1063,5 +1106,7 @@ export function buildAll(): Map<SoundName, Float32Array> {
   m.set('swarm', swarmLoop());
   m.set('plaque', plaque());
   m.set('horn', partyHorn());
+  m.set('room', roomLoop());
+  m.set('crew', crewLoop());
   return m;
 }

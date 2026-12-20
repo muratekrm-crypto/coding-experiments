@@ -5256,3 +5256,84 @@ Numbered, newest last. One or two sentences of reasoning each.
     table outside its bounding sphere, and the handle is tested as a group. The Low preset still draws Table
     7 in the backdrop.
   - *Rejected:* shading every layer for every pixel (+63% close to the table).
+- **D313. Five volume sliders, each moving only its own bus (M6, job M6-10; AUD-004).**
+  - The Sound section reads: Master volume, Music volume, Sound effects, Ambience, Interface sounds, the
+    podcast switch (D317), then the music choice. Each slider sets one gain on a square law: the master's,
+    or its own bus's. "Volume" is renamed "Master volume" ("Genel ses düzeyi").
+  - The ambience bus now has something behind its slider: a quiet room hum while the world runs (the cold
+    case and the fan's air), the crew's texture (D319), the swarm and the housefly's buzz. The interface bus
+    carries the interface click.
+  - *Rejected:* one slider for effects and ambience together (the brief names five); an ambience slider with
+    nothing behind it.
+- **D314. A limiter and then a fixed ceiling, measured at the output of the real graph (M6, job M6-10;
+  AUD-005).**
+  - The brief: "A limiter on the master. Nothing peaks above -1 dBFS." The browser's compressor (-6 dBFS,
+    ratio 20, 2 ms attack) stays as the limiter that rides the level, but it is no brick wall: it lets the
+    front of a transient through and adds about 3.4 dB of make-up gain. After it come the trim to -1 dBFS
+    and a WaveShaper ceiling that passes everything under 0.7 untouched and bends what is above toward -1
+    dBFS; whatever comes in, it gives out at most -1.16 dBFS (`src/audio/mix.ts`).
+  - Checked twice. In Node: the curve through the WaveShaper's own interpolation from -8 to +8 times full
+    scale, and against the worst input (the band, every loop and nine one-shots at one instant, +17.1 dBFS,
+    times the full make-up gain). In the browser: the busiest moment rendered offline through the engine's
+    own graph, every slider at 100% and the band at full layers, +2.4 dBFS before the limiter and -1.90 dBFS
+    out, 0.19% of samples touched by the ceiling.
+  - *Rejected:* a limiter in an AudioWorklet (one more bundle entry, as D287 found); the compressor alone
+    (not a brick wall).
+- **D315. At the cap of 24 voices a sound is folded in or another gives way; none is dropped (M6, job M6-10;
+  AUD-006, D291).**
+  - The brief: "when a limit is reached events are merged rather than dropped". A play that starts within 40
+    ms of another of the same sound (or within its event's own window: 0.5 s for the busbots' beeps and the
+    colony moves) folds into that voice, which grows by half the new play's gain, up to 1.6 times.
+  - At the cap a new play goes into the newest ringing voice of the same sound; failing that, the oldest
+    one-shot heard for at least 50 ms gives way (decoration before information), fading out over 15 ms as
+    the new one starts, so the count never passes 24; failing that, it folds into the newest voice there is.
+    Loops at the cap wait for a voice. The band holds one voice (two during a crossfade), so effects get 23.
+  - *Rejected:* dropping the play (the old code); stealing a voice at once (in a burst the fading voices
+    overlapped past 24 and their replacements were stolen in turn).
+- **D316. Frequent sounds wander in pitch and timing, by a table (M6, job M6-10; AUD-009).**
+  - The brief: "Frequent sounds get small random variations in pitch and timing." `src/audio/cues.ts` gives
+    each sound a triangular pitch spread in cents and a delay of up to some milliseconds, drawn from the
+    engine's own seeded source: the tick 15 cents and 8 ms, the tally 35 and 5, the pop 100 and 12, the tile
+    20 and 15, the beep 25 and 20, the register 15 and 10, the printer 35 and 10, the landing 70 and 10; the
+    splash, the gust and the whoosh 35 to 50 cents with no delay; the rest of the table alike.
+  - No wander where the pitch is information or a tune: the bell's figures, the purchase's climb (stamp,
+    drawer), the fork's heat, the fill tone and the rare flourishes (chord, jingle, fanfare, sting).
+    Measured over 4,000 plays each: the spread stays inside the table and its standard deviation is within
+    10% of the expected (cents over the square root of 6).
+- **D317. The podcast preset keeps the cues that carry information and quiets the rest (M6, job M6-10;
+  AUD-014).**
+  - The brief: "One setting that turns music off, lowers effects and keeps only the cues that carry
+    information." A switch under the sliders: the music bus off and the music row showing Off (the stored
+    mood kept); effects and ambience at half (-6 dB) on top of their sliders; interface and master as set.
+    It changes no stored value, so turning it off brings everything back; choosing a mood, in the settings
+    or at the jukebox, turns it off.
+  - Kept: the pouch filling and full, refusals, sales and tips, a purchase, a certificate, a zone finished,
+    a milestone, a plaque, a ticket printing and spiked, a busbot done or sent by the player, the bells of
+    the lunch rush and Last Call, the bell that ends the shift and the ending's beats, a find, the fork's
+    ticks, the housefly's buzz, the catalog bought out, the interface click. Silenced: the pluck ticks and
+    every tool's texture or hum, the rattle and the tally, the drawer, tiles and the shimmer, pops and the
+    crackle, rides, hops and steps, placing and picking up, the perks' chalk, the mug and the drip, gusts,
+    the swarm, the crew and the room, the party's horns, the milestone ratchet, the cold open, the hand-rung
+    bell. Every kept cue also has a sight (CMF-038).
+  - *Rejected:* writing lowered values into the sliders (turning the preset off would need a stash, and a
+    slider moved meanwhile would be lost).
+- **D318. The sound starts on the first gesture and comes back after the background (M6, job M6-10;
+  AUD-007).**
+  - Capture listeners for `pointerdown` and `keydown`, and any newly pressed gamepad button (read every
+    frame, the title included), call the engine's `start()`. The first call makes the audio context once the
+    page has had a user activation; later calls resume it while it is not running. A hidden page is
+    suspended and not asked back while hidden; shown again, it resumes. A context the browser stops while
+    the page is visible is asked back at once and again at the next gesture; a closed one is replaced at the
+    next gesture, and the jukebox rebuilds its nodes on the new one. Loops asked for while the context could
+    not sound start as soon as it runs.
+  - Chrome does not count a gamepad press alone as a user activation, so with no click or key before it the
+    sound waits for one. The test browser counts page scripts as an activation, so this case is untested on
+    a real pad.
+- **D319. At late-game rates the effects are textures or merged; only hand plucks are one sound each (M6,
+  job M6-10; AUD-008).**
+  - Measured on the 4 h fixture, the busiest events a second: 327 pops, 58 tiles, 4 assignments, 4 colony
+    moves, 2 busbots done. Pops already merge into the crackle above 12 a second and tiles into the shimmer
+    above 4; the busbots' beeps and the colony moves now merge within 0.5 s. The crew (ants, busbots, posts,
+    parked flies), silent until now, get one far-off texture on the ambience bus whose level and rate follow
+    the sprinkles they take a second. A minute of the 4 h rates gives 1.77 one-shot sources a second and at
+    most 12 voices.

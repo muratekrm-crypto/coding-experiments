@@ -75,10 +75,12 @@ const LENGTH: Record<string, [number, number]> = {
   swarm: [1, 1],
   plaque: [0.6, 1.2],
   horn: [0.4, 0.9],
+  room: [4, 4],
+  crew: [1, 1],
 };
 
 /** Sounds that loop (a texture or a hum): their seam is checked instead of a fade. */
-const LOOPS = new Set(['rattle', 'shimmer', 'brush', 'scrape', 'vac', 'vacMotor', 'engine', 'deck', 'zip', 'crackle', 'buzz', 'swarm']);
+const LOOPS = new Set(['rattle', 'shimmer', 'brush', 'scrape', 'vac', 'vacMotor', 'engine', 'deck', 'zip', 'crackle', 'buzz', 'swarm', 'room', 'crew']);
 
 /** The kind of a sound: the numbered ones (the pluck ticks, the candy pops) share one. */
 const kindOf = (name: string): string => (name.startsWith('tick') ? 'tick' : /^pop\d+$/.test(name) ? 'pop' : name);

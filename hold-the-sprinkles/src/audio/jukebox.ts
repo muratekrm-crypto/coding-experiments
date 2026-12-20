@@ -248,6 +248,8 @@ export class Jukebox {
   private warmPump = 0;
   private lastPump = 0;
   private holding = 0;
+  /** The engine's context the band's nodes are on. */
+  private gen = -1;
   private building = false;
   /** When the kit was started and when it was done (performance.now()). */
   private builtFrom = 0;
@@ -352,6 +354,15 @@ export class Jukebox {
     const t0 = performance.now();
     const ctx = out.ctx;
     const now = ctx.currentTime;
+    if (out.gen !== this.gen) {
+      // a new context (the browser closed the last one): what was made on the old one is gone with it
+      this.gen = out.gen;
+      this.band = null;
+      this.going.length = 0;
+      this.duck = null;
+      this.analyser = null;
+      this.holding = 0;
+    }
     if (!this.duck) {
       this.duck = ctx.createGain();
       this.duck.gain.value = this.hushed ? 0 : 1;
