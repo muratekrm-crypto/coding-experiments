@@ -32,6 +32,7 @@ import { leftList, type LeftList } from '../ui/lastcalldata.ts';
 import { MOMENT_FLY, MOMENT_MUG } from '../sim/moments.ts';
 import type { FlyPose } from '../render/moments.ts';
 import type { Settings } from '../platform/settings.ts';
+import type { JukeboxProbe } from '../audio/jukebox.ts';
 import type { PresetId } from '../render/renderer.ts';
 import { fmtInt, fmtMoney, getLocale, setLocale, t, toolNameKey, type Locale } from '../i18n/index.ts';
 import { Game } from '../app/game.ts';
@@ -244,6 +245,8 @@ export interface TestHooks {
    */
   render(): Record<string, number>;
   feedback(): Record<string, unknown>;
+  /** The jukebox's band (src/audio/jukebox.ts): the choice, the mood playing, the music bus's level, its costs. */
+  music(): JukeboxProbe | null;
   save(): Promise<boolean>;
   /** Stop the display loop's own clock: frames happen only through advance(). */
   freeze(on: boolean): void;
@@ -1025,6 +1028,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         audioRunning: gm.parts.audio.running,
         counterText: gm.parts.hud.counter.text,
       };
+    },
+    music() {
+      return need().parts.music?.probe() ?? null;
     },
     save() {
       return need().save();

@@ -22,6 +22,7 @@ import { FORK, POUCH, STAR, TOOL_ICONS, TWEEZERS, arrow } from './icons.ts';
 import { FindCard } from './findcard.ts';
 import { PlaqueCard } from './plaquecard.ts';
 import { PARTY, partyMc } from '../content/party.ts';
+import { choiceNameKey } from '../content/music.ts';
 import { ForkGauge } from './forkgauge.ts';
 import { findsTaken } from './finddata.ts';
 import type { LastPrompt } from './lastonedata.ts';
@@ -78,6 +79,8 @@ export interface HudFrame {
   hush: boolean;
   /** The donut is clean and the bell has not been rung yet. */
   bellDue: boolean;
+  /** The music chosen at the jukebox (the settings' value), for its prompt. */
+  music: string;
   /** After the bell: the last ticket has printed and hangs on the rail (app/ending.ts). */
   lastTicket: boolean;
 }
@@ -936,6 +939,7 @@ export class Hud {
     else if (f.target?.t === 'perks') prompt = t('hud.openPerks', { key });
     else if (f.target?.t === 'finds') prompt = t('hud.openLostFound', { key });
     else if (f.target?.t === 'plaques') prompt = t('hud.openPlaques', { key });
+    else if (f.target?.t === 'jukebox') prompt = t('hud.jukebox', { key, name: t(choiceNameKey(f.music) as StrKey) });
     else if (tp?.lead) prompt = tutorial;
     // at the end the Supply Locker's reminder would only stand in the way of the last one and the bell
     else if (f.atCatalog && s.lastOne < 0) prompt = t('hud.openCatalog', { key: keyMark(f.catalogGlyph) });

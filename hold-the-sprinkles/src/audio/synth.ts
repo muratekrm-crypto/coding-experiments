@@ -7,7 +7,7 @@ export const SAMPLE_RATE = 48000;
 export const PEAK_LIMIT = 0.891;
 
 /** Small deterministic noise source, so the sounds are the same on every load. */
-class Noise {
+export class Noise {
   private s: number;
   constructor(seed: number) {
     this.s = seed >>> 0 || 1;

@@ -991,6 +991,7 @@ export const EN = {
   'set.paybackEstimates': 'Payback estimates in the catalog',
   'set.volMaster': 'Volume',
   'set.volSfx': 'Sound effects',
+  'set.music': 'Music',
   'set.preset': 'Quality',
   'set.preset.low': 'Low',
   'set.preset.medium': 'Medium',
@@ -1023,6 +1024,7 @@ export const EN = {
   'hint.fanPad': 'Take the remote, point at the frosting and press {use}: a gust from the ceiling fan lands there and clears a long strip on from it.',
   'hud.openLostFound': '{key} Lost & Found',
   'hud.openPlaques': '{key} Commendations',
+  'hud.jukebox': '{key} Jukebox: {name}',
   'lf.title': 'Lost & Found',
   'lf.count': '{n} of {total} found',
   'lf.zoneCount': '{n} / {total}',
@@ -1332,6 +1334,10 @@ export const EN = {
   'hud.plaque': 'Commendation',
   'hud.badge': 'Badge',
   'hud.plaqueMore': '+{n} more on the board at the Pass',
+
+  // the jukebox's music (content/music.ts): Off, and each mood by name
+  'music.off': 'Off',
+  'music.morning': 'Morning Shift',
 
   // plaques at the Pass and Second Helping badges (content/achievements.ts): name, line, how
   'ach.firstPluck.name': 'One Down',

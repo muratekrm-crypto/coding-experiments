@@ -1,7 +1,9 @@
 // Playback: a thin layer over Web Audio. Buses for music, effects, ambience and
 // interface feed a master gain and a limiter, so nothing reaches the speakers
 // above -1 dBFS. Voices are capped; when the cap is reached the new sound is
-// folded into the newest voice of the same name instead of stacking.
+// folded into the newest voice of the same name instead of stacking. The
+// jukebox's band (src/audio/jukebox.ts) plays on the music bus as one voice
+// under the same cap: it holds that voice while it plays.
 
 import { PEAK_LIMIT, SAMPLE_RATE, buildAll, type SoundName } from './synth.ts';
 
@@ -33,6 +35,8 @@ export class AudioEngine {
   private readonly samples: Map<SoundName, Float32Array>;
   private readonly buffers = new Map<SoundName, AudioBuffer>();
   private voices = 0;
+  /** Voices held by the jukebox's band (one while a band plays; two while one mood gives way to another). */
+  private held = 0;
   private vol: Volumes = { master: 0.8, music: 0.6, sfx: 0.8, ambience: 0.6, ui: 0.7 };
   /** Plays requested so far, by name (the feedback tests read this; it counts even while muted). */
   readonly played = new Map<string, number>();
@@ -46,6 +50,22 @@ export class AudioEngine {
 
   get running(): boolean {
     return this.ctx !== null && this.ctx.state === 'running';
+  }
+
+  /** The audio clock and the music bus, once the context has started: the jukebox schedules its band there. */
+  musicOut(): { ctx: AudioContext; bus: GainNode } | null {
+    const bus = this.buses.get('music');
+    return this.ctx && bus ? { ctx: this.ctx, bus } : null;
+  }
+
+  /** The band takes (1) or gives back (-1) a voice under the cap. */
+  holdVoice(n: number): void {
+    this.held = Math.max(0, this.held + n);
+  }
+
+  /** Voices sounding now: the effects' and the band's. */
+  get voicesNow(): number {
+    return this.voices + this.held;
   }
 
   /** Start or resume the context. Must be called from a user gesture the first time. */
@@ -120,7 +140,7 @@ export class AudioEngine {
     if (!ctx || ctx.state !== 'running') return;
     const buf = this.buffers.get(name);
     if (!buf) return;
-    if (this.voices >= MAX_VOICES) {
+    if (this.voices + this.held >= MAX_VOICES) {
       this.merged++;
       return;
     }

@@ -153,9 +153,14 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M6-10** The audio mix: five volume controls, the limiter, the voice cap, resuming the audio, variation
   in pitch and timing, the podcast preset. Since M6-5 (D283) the brush, scraper and vac textures sit apart
   in the spectrum (about 2.4 kHz, 640 Hz and 6.4 kHz), and every grain loop, the Glazier's deck too, is
-  filtered as a seamless loop: mix them as they are now.
-- **M6-11** The other two jukebox moods. Nothing played music before M6-22, so this job waits for it: it
-  adds two rows to the mood table M6-22 builds, and the jukebox offers them.
+  filtered as a seamless loop: mix them as they are now. Since M6-22 (D287 to D291): `volMusic` (60) drives
+  the music bus but has no slider yet; the podcast preset sets `music` to Off (the kit is then never built);
+  the band waits while the audio context is not running and picks up after; it holds one voice under the
+  cap.
+- **M6-11** The other two jukebox moods. Since M6-22 (D287 to D291): add the rows `lunch` and `closing` to
+  `MOODS` in `src/content/music.ts`, with `music.lunch` and `music.closing` in both languages; the jukebox,
+  the settings and `tests/sound/band.test.ts` take them up by themselves. The kit is shared: give each row
+  its own key, tempo, moves and colour, and let the user hear them at a demo.
 - **M6-12** Turkish complete and natural: the "Sade Olsun" joke pair, the mouse key names, text length
   limits.
 - **M6-13** Colour-blind mode: a safe palette and a pattern per variant; colour orders and the reticle name
@@ -167,7 +172,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   overflow, overlap, off-screen and text-size checks, and the images looked at.
 - **M6-16** Sound checks: every feedback row triggered and recorded; every effect and mood rendered offline
   and checked. `tests/sound/tools.test.ts` (M6-5, D283) already holds the tools' textures apart: no two
-  share more than 60% of their energy across the spectrum.
+  share more than 60% of their energy across the spectrum. `tests/sound/band.test.ts` (M6-22, D287) renders
+  every row of the mood table offline and checks it: the music half of layer 10.
 - **M7-7** The performance overlay and the run-log export.
 - **M7-8** Low, Medium and High presets chosen by a two-second benchmark; automatic resolution scaling.
 - **M7-9** Save migrations from every earlier schema.
@@ -202,7 +208,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M6-21** The full feedback table: a sight and a sound for every row, merging and caps, the shake
   tiers, no full-screen flashes.
 - **M6-22** Music: the generative late-night diner band (70 to 84 beats a minute) at the jukebox, with Off.
-  *Running from 2026-12-20* (job M6-22).
+  *Ran 2026-12-20, merged* (job M6-22; D287 to D291).
 - **M6-23** The comfort controls: hold or toggle, auto-walk, the look settings, full rebinding with
   physical keys, Steady Hands, field of view, centre dot, speed limiter, shake and brightness,
   fullscreen, the pointer-lock fallback, the shift clock switch.

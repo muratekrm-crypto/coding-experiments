@@ -986,6 +986,7 @@ export const TR: Record<StrKey, string> = {
   'set.paybackEstimates': 'Katalogda geri ödeme tahminleri',
   'set.volMaster': 'Ses düzeyi',
   'set.volSfx': 'Ses efektleri',
+  'set.music': 'Müzik',
   'set.preset': 'Kalite',
   'set.preset.low': 'Düşük',
   'set.preset.medium': 'Orta',
@@ -1018,6 +1019,7 @@ export const TR: Record<StrKey, string> = {
   'hint.fanPad': 'Kumandayı al, glazüre nişan al ve {use} bas: tavan vantilatöründen bir esinti oraya iner, oradan uzun bir şeridi temizler.',
   'hud.openLostFound': '{key} Kayıp Eşya',
   'hud.openPlaques': '{key} Takdirnameler',
+  'hud.jukebox': '{key} Müzik kutusu: {name}',
   'lf.title': 'Kayıp Eşya',
   'lf.count': '{total} eşyadan {n} tanesi bulundu',
   'lf.zoneCount': '{n} / {total}',
@@ -1327,6 +1329,10 @@ export const TR: Record<StrKey, string> = {
   'hud.plaque': 'Takdirname',
   'hud.badge': 'Rozet',
   'hud.plaqueMore': 'Tezgâhtaki panoda {n} tane daha',
+
+  // müzik kutusunun müziği (content/music.ts): Kapalı ve her havanın adı
+  'music.off': 'Kapalı',
+  'music.morning': 'Sabah Vardiyası',
 
   // tezgâhtaki plaketler ve Bir Tabak Daha rozetleri (content/achievements.ts): ad, satır, nasıl
   'ach.firstPluck.name': 'Bir Tane Gitti',

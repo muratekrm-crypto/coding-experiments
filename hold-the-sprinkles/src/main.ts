@@ -26,6 +26,8 @@ import { AwayWatch, absenceTicks } from './platform/away.ts';
 import { GameRenderer, type PresetId } from './render/renderer.ts';
 import { AudioEngine } from './audio/engine.ts';
 import { Sfx } from './audio/sfx.ts';
+import { Jukebox } from './audio/jukebox.ts';
+import { nextChoice } from './content/music.ts';
 import { AwayReceipt, wantsReceipt } from './ui/away.ts';
 import { EndingScreen } from './ui/ending.ts';
 import { CatalogScreen } from './ui/catalog.ts';
@@ -159,7 +161,10 @@ async function boot(): Promise<void> {
   ui.appendChild(title.root); // the title sits above the HUD
   const audio = new AudioEngine();
   const sfx = new Sfx(audio);
-  const game = new Game(sim, { renderer, input, controls, hud, audio, sfx, settings });
+  // the band at the jukebox: a new performance each visit (its seed drawn here, at the edge)
+  const jukebox = new Jukebox(audio, Math.floor(Math.random() * 2 ** 32));
+  jukebox.setChoice(settings.s.music);
+  const game = new Game(sim, { renderer, input, controls, hud, audio, sfx, settings, music: jukebox });
   game.setSim(sim, Game.SPAWN_YAW, -0.32);
 
   /** Where the player is: on the title, or at work. */
@@ -561,6 +566,11 @@ async function boot(): Promise<void> {
         it.cancel();
         screens.open(plaques);
         return true;
+      case 'jukebox':
+        // the next record: Off, then each mood there is, then Off again (remembered in the settings)
+        settings.set('music', nextChoice(settings.s.music));
+        audio.play('ui', { bus: 'ui' });
+        return true;
       case 'zip':
         controls.queue({ t: 'zip' });
         return true;
@@ -793,6 +803,7 @@ async function boot(): Promise<void> {
     syncRunning();
     renderer.applySettings(s, autoPreset);
     volumes();
+    jukebox.setChoice(s.music);
     applyScale(s.textScale);
     if (key === 'language' || key === null) setLocale(chooseLocale(s.language));
     if (key === 'bindings' || key === null) input.refreshBindings();

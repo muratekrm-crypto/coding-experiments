@@ -13,8 +13,9 @@
 // Pass it rings the service bell (on a clean donut that ends the shift; the
 // bell is not offered before the end, where it would only take the reach of
 // the ticket rail beside it, D168). From then until the bell no free one is
-// offered to put down: nothing is left for it to work on. This reads the
-// simulation and returns commands; the rules decide.
+// offered to put down: nothing is left for it to work on. At the jukebox it
+// puts on the next record (Off, or a mood; src/content/music.ts). This reads
+// the simulation and returns commands; the rules decide.
 
 import { PASS_PROPS, passProp } from '../content/pass.ts';
 import { PLACE_TUNING } from '../content/place.ts';
@@ -40,6 +41,7 @@ export type Target =
   | { t: 'perks' }
   | { t: 'finds' }
   | { t: 'plaques' }
+  | { t: 'jukebox' }
   | { t: 'zip' }
   | { t: 'find'; find: number }
   | { t: 'tube'; from: number }
@@ -78,7 +80,7 @@ function propDist(sim: Sim, id: (typeof PASS_PROPS)[number]['id']): number {
   return surfDist(p.u, p.v, prop.x / R_MAJOR, prop.y / R_TUBE);
 }
 
-/** The props at the Pass that open a screen, and what Interact does at each. */
+/** The props at the Pass that open a screen (or, at the jukebox, change the music), and what Interact does at each. */
 const PROP_TARGETS: readonly [(typeof PASS_PROPS)[number]['id'], Target][] = [
   ['locker', { t: 'catalog' }],
   ['clock', { t: 'clock' }],
@@ -86,6 +88,7 @@ const PROP_TARGETS: readonly [(typeof PASS_PROPS)[number]['id'], Target][] = [
   ['board', { t: 'perks' }],
   ['shelf', { t: 'finds' }],
   ['plaques', { t: 'plaques' }],
+  ['jukebox', { t: 'jukebox' }],
 ];
 
 const _hit = new Float64Array(2);

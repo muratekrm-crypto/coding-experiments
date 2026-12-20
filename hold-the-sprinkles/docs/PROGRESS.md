@@ -387,6 +387,19 @@ and at each milestone exit.
   user. `npm run check` on the merge: PASS (11/11 steps, 387 s); the look tests and the staff-aim and
   staff-side screens on the merged tree, 5 of 5 in 1.3 minutes, the retaken picture matching the job's.
   Usage by the session's own count about 44% ($852 at 13:26 UTC).
+- Merged 2026-12-20 at about 13:50 UTC: M6-22 (tier 4, the music, D287 to D291), back after 63 minutes.
+  Nothing played music before. Now a band made in code plays at the jukebox: Morning Shift, 76 beats a
+  minute in F, electric piano with tremolo and an upright bass from the start, brushes from zone 2, a
+  walking bass from zone 3, the vibraphone from zone 5, kick and ride from zone 7; composed by rules from a
+  seed drawn each visit, so no four bars of notes come back within an hour; mixed a bar ahead, memory flat,
+  about 0.3% of a core. Interact at the jukebox goes round Off and the mood, named in the prompt; the
+  settings offer the same choice under Sound; the band ducks under the last sprinkle's silence and comes
+  back after the bell; the party's new records add a bridge a fourth up. AUD-010, AUD-011 and AUD-013 done;
+  VER-046's music half has a test that covers M6-11's rows too. `npm run check` on the merge: PASS (11/11
+  steps, 351 s); the jukebox tests and the settings menus in both languages, 5 of 5 in 2.3 minutes; the
+  fifteen-minute real-input test still passes with the jukebox at the Pass (4.2 minutes). Nobody has
+  listened to it yet: the demo asks the user's ear. Usage by the session's own count about 44% ($858 at
+  13:46 UTC).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

@@ -15,6 +15,7 @@ import { TOOL_FAN, TOOL_RIDE, TOOLS } from '../content/tools.ts';
 import { TRAVEL } from '../content/travel.ts';
 import type { AudioEngine } from '../audio/engine.ts';
 import type { Sfx } from '../audio/sfx.ts';
+import type { Jukebox } from '../audio/jukebox.ts';
 import type { Input } from '../platform/input.ts';
 import type { SettingsStore } from '../platform/settings.ts';
 import type { GameRenderer, View } from '../render/renderer.ts';
@@ -64,6 +65,8 @@ export interface GameParts {
   lockerSeen?: () => boolean;
   /** Once per display frame, after the HUD (screens over the world). */
   onFrame?: (dt: number) => void;
+  /** The jukebox's band (absent in tests that build a game without one). */
+  music?: Jukebox;
 }
 
 export class Game {
@@ -345,6 +348,8 @@ export class Game {
     // after the last pluck: silence, then the bell rings by itself (while the world runs: a break holds it)
     if (this.running && !held && this.finale.update(worldDt)) sfx.bellCall();
     sfx.hush(this.finale.hush > 0);
+    // the band hears how far the shift has come, and falls silent with everything else
+    this.parts.music?.update(this.sim, this.finale.hush > 0);
     // the ending, staged: the plate taken up and set down, the last ticket, then the receipt (while the world runs)
     if (this.running && !held) {
       const beats = this.ending.update(worldDt);
@@ -422,6 +427,7 @@ export class Game {
       waypoint: this.waypoint,
       hush: this.finale.hush > 0,
       bellDue: this.finale.bellDue,
+      music: st.music,
       lastTicket: this.ending.ticket,
     });
     sfx.frame(this.sim, dt, this.running && !this.quiet);

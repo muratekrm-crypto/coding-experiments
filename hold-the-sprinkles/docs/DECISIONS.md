@@ -4925,3 +4925,80 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Open.* In `staff-ending` the giant's arm and the lifted plate show behind the Pass's decorations, the
     fingers on the rim mostly hidden; the white straps and hat read lavender-grey under the pink room, as
     the steel did before D283.
+- **D287. The jukebox's band: made in code, composed by rules from a seed, mixed a bar ahead (M6, job M6-22;
+  AUD-010, AUD-013).**
+  - *The kit* (`src/audio/kit.ts`): every instrument made in code as 16-bit samples at 32 kHz, 3.45 MB in
+    all: an FM electric piano with a tine, an additive upright bass, a three-partial vibraphone, a brush
+    sweep and tap, a feathered kick and a brushed ride; pitched instruments sampled every 4 semitones and
+    played back at a rate. It is built in 29 steps in idle time once a mood is first chosen, never while the
+    music is Off (82 to 123 ms of main thread in all in the test build, the longest step 8.6 to 21.1 ms, the
+    first and cold one).
+  - *The composer* (`src/audio/band.ts`, no Web Audio in it, so Node renders exactly what the browser
+    plays): chord cycles of 8 bars from the mood row's weighted moves (each cycle played twice; a new cycle
+    keeps the first half of the last one 45% of the time); rootless piano voicings in two forms, led from
+    chord to chord with the least movement; the row's comping rhythms, chords struck ahead of the bar
+    ringing into it; the bass in two, or walking (root, a line through the chord's scale, an approach note
+    into the next root); brushes; vibraphone figures from 8 rhythm cells and 4 contours, sometimes repeating
+    the last figure. Each part draws from its own seeded stream, so a part coming in changes nothing the
+    others play. The seed is drawn at the edge (`main.ts`), so every visit is a new performance.
+  - *The tape.* The band is pre-mixed a bar ahead (the tremolo, 4.2 Hz, and the vibraphone's motor, 3.6 Hz,
+    in phase with the tape's clock), and each bar is scheduled on the audio clock as one buffer, crossfaded
+    128 frames into the next. A 100 ms timer mixes at most 80,000 frames a pump and keeps up to 6 s
+    scheduled; nothing runs inside a display frame and the buffers are reused, so memory stays flat (3.98 MB
+    held at bar 5 and at bar 10). A stall longer than what is scheduled skips the band on to the next bar. A
+    soft knee (from 0.6, ceiling 0.89) would catch anything that clipped; no render has reached it. In the
+    browser, 8.6 to 10.2 ms of main thread a bar (about 0.3% of a core), the longest pump 2.9 to 5.7 ms once
+    under way; first heard 1.9 s after the choice; the production bundle grows by 24.9 kB (9.6 kB gzipped).
+  - *The first mood* (`src/content/music.ts`, a row of the mood table): Morning Shift, 76 beats a minute,
+    swing 0.6, F major, 12 chords with weighted openers, moves and turnarounds, calm and lively comping, the
+    vibraphone in 30% of its slots.
+  - *Measured* (`tests/sound/band.test.ts`, for every row of the table, 10 minutes at 48 kHz at each level
+    that brings a part in): peaks -6.0 to -7.2 dBFS and RMS -23.6 to -25.0 dBFS before the limiter (an hour
+    of the whole band peaks at -4.6 dBFS), every bar above -40 dBFS, offsets under 8e-5, the length exact,
+    no click where bars join, the tempo heard in the onsets at 76. No 4-bar stretch of piano, bass and
+    vibraphone notes (onsets to a twelfth of a beat) comes back within an hour at any level for 4 seeds; 68
+    to 83 different chord cycles an hour. With the whole band 26% to 30% of the energy is under 120 Hz and
+    the spectral centroid is about 560 Hz (227 Hz with piano and bass alone): dark and warm by design.
+  - *Rejected:* a Web Audio node per note (many sources a bar against the 24-voice cap, and node churn on
+    the main thread); an AudioWorklet (another bundle entry, and not the code Node renders in the tests);
+    pre-composed loops or one long pre-rendered loop (they repeat, and ten minutes of float audio is about
+    115 MB).
+  - *Open.* Nobody had listened to it at the merge: the figures and spectrograms are all there was, and the
+    user's ear at the demo decides. The browser test holds main-thread time under 40 ms a bar and a pump
+    under 8.3 ms, which a heavily loaded machine could make tight.
+- **D288. The band's parts enter as zones are certified (M6, job M6-22; AUD-010).**
+  - *When.* Piano and bass from the start; brushes at zone 2 (about 19 minutes into the reference shift);
+    walking bass and livelier comping at zone 3 (about 30 minutes); the vibraphone at zone 5 (about 79
+    minutes); the kick and a brushed ride at zone 7 (about 116 minutes). The audio layer reads
+    `sim.s.zoneCert` and `sim.s.party` and never writes.
+  - *How.* A change waits for the next cycle start (8 bars at most, about 25 s) and a part fades in over 2
+    bars: +0.01 to +0.13 dB on the mix in its first bar, each part at most 0.3 dB once in, striking at most
+    0.55 times as hard in its first bar as later. The walk is a switch at a cycle start, each walking note
+    lighter so the level holds (+0.1 to +0.8 dB over 16 bars).
+  - *Rejected:* entry by play time (it would not mean progress); by money or sprinkles (zones are the
+    milestones the player sees); at once (a jump mid-phrase).
+- **D289. The music is chosen at the jukebox and in the settings (M6, job M6-22; AUD-011).**
+  - *At the jukebox.* Interact goes round Off, then each mood in the table's order, then Off, with the
+    interface click, and the choice is stored in `settings.music`. The prompt names what plays: "{key}
+    Jukebox: {name}" ("Müzik kutusu"). Off fades the band out over 1.2 s; a mood fades in over 2.5 s. The
+    jukebox is the nearest prop within reach like the others, and pouring at the chute still comes first.
+  - *In the settings too,* under Sound, the same stored value: a player can silence the music without
+    walking to the Pass (pillar 8), and the podcast preset (M6-10) has one value to set.
+  - *Moods not built yet.* The settings' values `lunch` and `closing` have no row until M6-11: a stored one
+    plays and shows the first mood, and the next press goes on from it. Nothing offers or names a mood that
+    does not play.
+  - *Ducking.* The band ducks 0.14 s into the last sprinkle's silence and comes back 1.6 s after the bell,
+    over about 1.5 s: the only place the game hushes.
+  - *Rejected:* a jukebox screen (one more screen for a choice of two); the jukebox alone (it fails pillar
+    8); the settings alone (the brief puts the choice at the jukebox).
+- **D290. The party's "New records" give the band a bridge (M6, job M6-22).**
+  - *The line stays true:* "The jukebox gets something new to play." Once the Staff Party Fund has bought
+    it, every second cycle becomes a bridge in the key a fourth up, which comes home by its own two-chord
+    turnaround, and the vibraphone plays more often (half its slots, from 30%) and may answer itself.
+  - *Rejected:* a mood unlocked by it (a jukebox mood hidden until $260 million); changing the line.
+- **D291. The band holds one voice under the cap (M6, job M6-22; AUD-006).**
+  - The notes are mixed into one buffer a bar and use no sources of their own, so the band counts as one
+    voice under the cap of 24 while it plays, and two while one mood fades out under the next
+    (`AudioEngine.holdVoice`; the cap counts the effects' voices and the held ones). Effects get 23 while
+    the band plays. The 128-frame overlap between bar buffers (about 2.7 ms) is not counted.
+  - *Rejected:* counting each note (they are not sources); not counting the band (it is a sounding source).
