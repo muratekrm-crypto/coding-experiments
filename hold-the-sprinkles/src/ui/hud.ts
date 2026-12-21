@@ -5,6 +5,7 @@ import { CATALOG, findItem } from '../content/catalog.ts';
 import { TOOLS, TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_VAC } from '../content/tools.ts';
 import { catKey, fmtInt, fmtMoney, fmtPercent, fmtRate, getLocale, partyKey, t, toolNameKey, zoneNameKey, type Params, type StrKey } from '../i18n/index.ts';
 import { MC_PER_DOLLAR } from '../i18n/format.ts';
+import { saw } from '../platform/sights.ts';
 import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES, surfDist } from '../sim/geom.ts';
 import { SPAWN } from '../content/pass.ts';
 import type { GustPlan } from '../sim/fan.ts';
@@ -604,6 +605,7 @@ export class Hud {
    */
   showText(words: string | (() => string), seconds = 5, kind: HintKind = 'lasting', id?: string): void {
     this.line.show(words, seconds, id, kind);
+    saw('hint');
     this.drawHint();
   }
 
@@ -764,6 +766,7 @@ export class Hud {
     void this.statFlash.offsetWidth;
     this.statFlash.classList.add('show');
     this.statTimer = 2;
+    saw('statFlash');
   }
 
   /**
@@ -776,6 +779,7 @@ export class Hud {
   milestone(index: number, kind: CeremonyKind, reducedMotion: boolean): void {
     this.root.classList.toggle('reduced-motion', reducedMotion);
     this.counter.flourish(reducedMotion);
+    saw('flip');
     if (kind !== 'full') return;
     this.showBanner(() => {
       const tx = milestoneText(index);
@@ -791,6 +795,7 @@ export class Hud {
   private showBanner(words: () => [head: string, stars: number | null, title: string, line: string], kind: BannerKind): void {
     const up = this.banner.dataset.kind as BannerKind | undefined;
     if (this.bannerTimer > 0 && up && BANNER_RANK[up] > BANNER_RANK[kind]) return;
+    saw('banner');
     // drawn now, and again in another language while it hangs (relabel)
     this.bannerWords = () => {
       const [head, stars, title, line] = words();
@@ -821,6 +826,7 @@ export class Hud {
     this.popWords();
     this.moneyPop.classList.add('show');
     this.popTimer = 2;
+    saw('moneyPop');
   }
 
   /**
@@ -841,6 +847,7 @@ export class Hud {
     }
     this.slipSale = next;
     this.slipTimer = SLIP_STAY;
+    saw('slip');
     if (open) return;
     this.slip.classList.remove('show');
     void this.slip.offsetWidth;
@@ -889,6 +896,7 @@ export class Hud {
         this.starsPop.textContent = '+' + fmtInt(this.starsPopN);
         this.starsPop.classList.add('show');
         this.starsPopTimer = 2;
+        saw('starsPop');
         break;
       case 'lastCall':
         this.showBanner(() => [t('lastCall.head'), null, t('lastCall.title'), t('lastCall.line')], 'lastCall');
@@ -904,12 +912,14 @@ export class Hud {
           this.reticle.classList.remove('pulse');
           void this.reticle.offsetWidth;
           this.reticle.classList.add('pulse');
+          saw('reticle');
         }
         break;
       case 'pouchFull':
         this.pouch.classList.remove('bounce');
         void this.pouch.offsetWidth;
         this.pouch.classList.add('bounce');
+        saw('bounce');
         break;
       case 'pourStart':
         this.pourOwed = this.owed(sim);
@@ -920,6 +930,7 @@ export class Hud {
         this.pourOwed = false;
         break;
       case 'edge':
+        if (this.edgeTimer <= 0) saw('prompt');
         this.edgeTimer = 2.5;
         break;
       case 'blocked':
@@ -963,6 +974,7 @@ export class Hud {
         this.pouch.classList.remove('bounce');
         void this.pouch.offsetWidth;
         this.pouch.classList.add('bounce');
+        saw('bounce');
         break;
       case 'tool':
         // climbing on: how to get off, while it is news
@@ -1153,6 +1165,7 @@ export class Hud {
       const h = 22 * fill;
       this.pouchFill.setAttribute('y', String(36 - h));
       this.pouchFill.setAttribute('height', String(h));
+      if (fill >= 0.8 && fill < 1 && !this.pouch.classList.contains('near')) saw('swell');
       this.pouch.classList.toggle('near', fill >= 0.8);
       this.pouch.classList.toggle('full', fill >= 1);
     }

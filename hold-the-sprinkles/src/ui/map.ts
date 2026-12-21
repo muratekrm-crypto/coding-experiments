@@ -14,6 +14,7 @@ import { FONT_STACK } from '../content/type.ts';
 import { ZONES } from '../content/zones.ts';
 import { fmtDuration, fmtInt, fmtRate, fmtShare, t, zoneNameKey, type StrKey } from '../i18n/index.ts';
 import type { Action, Device, UiNav } from '../platform/input.ts';
+import { saw } from '../platform/sights.ts';
 import { BLOCK_CELLS, blockCenterU, blockCenterV, blockOfTile, blockWorkable, botRate, botTripSecs } from '../sim/crew.ts';
 import { DU, DV, GU_MASK, GU_SHIFT, TILES, V_MAX, surfDist, tileAt } from '../sim/geom.ts';
 import { spotRefusal, type PlaceKind } from '../sim/place.ts';
@@ -415,6 +416,8 @@ export class MapScreen {
   /** The mouse moves the cursor (no drawn crosshair: the pointer is the cursor). */
   private pointerDriven = false;
   private readonly pois: Poi[] = [];
+  /** Finds marked since the map last showed them: the first time it does is the feedback table's 'findPin'. */
+  private readonly newPins = new Set<number>();
   private nPois = 0;
   private hover: Poi | null = null;
   private refreshIn = 0;
@@ -656,10 +659,18 @@ export class MapScreen {
   /** Events from the rules: confirm what the map asked for, or say why not. */
   event(ev: SimEvent): void {
     this.fx.event(ev);
+    if (ev.t === 'findMarked') this.newPins.add(ev.find);
     if (!this.isOpen || this.clock - this.sentAt > 1) return;
-    if (ev.t === 'move') this.say(t('map.done.moved'));
-    else if (ev.t === 'assign' && !ev.planner) this.say(t('map.done.assigned', { n: ev.bot + 1 }));
-    else if (ev.t === 'refused') this.say(t(WHY_KEYS[ev.why] ?? 'map.bad.spot'));
+    if (ev.t === 'move') {
+      this.say(t('map.done.moved'));
+      saw('mapSays');
+    } else if (ev.t === 'assign' && !ev.planner) {
+      this.say(t('map.done.assigned', { n: ev.bot + 1 }));
+      saw('mapSays');
+    } else if (ev.t === 'refused') {
+      this.say(t(WHY_KEYS[ev.why] ?? 'map.bad.spot'));
+      saw('refusal');
+    }
   }
 
   /** Once per display frame; the coverage is repainted a few times a second while the map is open. */
@@ -986,7 +997,10 @@ export class MapScreen {
     }
     // the finds the player has come close to or pinned with the fork (the Hair is never marked)
     for (let k = 0; k < sim.world.finds.length; k++) {
-      if (s.finds[k] !== FIND_TAKEN && s.findMark[k] !== MARK_NONE) this.poi('find', k, findU(sim, k), findV(sim, k));
+      if (s.finds[k] !== FIND_TAKEN && s.findMark[k] !== MARK_NONE) {
+        this.poi('find', k, findU(sim, k), findV(sim, k));
+        if (this.newPins.delete(k)) saw('findPin');
+      }
     }
     const w = this.host.waypoint();
     if (w) this.poi('waypoint', 0, w.u, w.v);

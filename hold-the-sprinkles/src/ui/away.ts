@@ -7,6 +7,7 @@
 import { fmtDuration, fmtInt, fmtMoney, t, zoneNameKey, type StrKey } from '../i18n/index.ts';
 import { MAX_ABSENCE_TICKS } from '../platform/away.ts';
 import type { UiNav } from '../platform/input.ts';
+import { saw } from '../platform/sights.ts';
 import type { SimEvent } from '../sim/index.ts';
 import { el, setText } from './dom.ts';
 import { focusFirst } from './focusnav.ts';
@@ -94,6 +95,7 @@ export class AwayReceipt {
     this.capMinutes = capMinutes;
     this.long = heldToADay(ev);
     this.print();
+    saw('receipt');
   }
 
   /** Another absence while the receipt is still up: added to it (D125). */
@@ -102,6 +104,7 @@ export class AwayReceipt {
     this.ev = mergeAway(this.ev, ev);
     this.long ||= heldToADay(ev);
     this.print();
+    saw('receipt');
   }
 
   relabel(): void {

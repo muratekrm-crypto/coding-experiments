@@ -106,6 +106,7 @@ export class Rate {
 /**
  * The rates keep the pools from ever overflowing, at any frame rate: the most
  * alive at once is a tenth of a second banked, plus one, plus a full life's worth.
+ * Blown-off pieces fly in a pool of their own (fx.ts), and keep a quarter of it free.
  */
 export function capsHold(): boolean {
   return (

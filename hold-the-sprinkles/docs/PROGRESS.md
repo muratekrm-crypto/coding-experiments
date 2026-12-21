@@ -818,9 +818,29 @@ the work does not wait for the answer.
   `finds`, `honesty`, `hudlayout`, `money`, `perks`, `toy.lock`, `tickets`, `oldsaves`, `saves`, `away`,
   `matrix`), 146 of 146 passed in 1.8 hours, `tickets.spec.ts`' tutorial test among them (one skipped: the
   field's screenshot frames, made only when asked).
-- Started 2026-12-21 at about 13:29 UTC: M6-16 (tier 3, sound checks: every row of the feedback table fired
-  and recorded, caps at late-game rates, the vac's skid, the offline renders) from M6-21's merge, the world
-  stream's last job before M6-25.
+- Merged 2026-12-21 at about 18:00 UTC: M6-16 (tier 3, the sound checks: every row of the feedback table
+  fired and recorded, sight and sound, D423 to D428), started at about 13:29 UTC, the world stream's last
+  job before M6-25. Every row now names its sights (`seen`, from a table of 64), and the presentation
+  records each where it starts to show (`src/platform/sights.ts`, test builds only, D423).
+  `tests/e2e/feedback.spec.ts` fires all 62 rows through 56 cases, the crew, the moments and the end played
+  with real keys and the mouse, and checks that each row's sights and sounds fire as it says; a row with no
+  case fails its coverage test in the check (D424). Its late-game window (the 4-hour fixture, the crew, a
+  415-pop candy chain, the scraper and a gust, sound and sight together) holds every cap it reaches: at most
+  12 of 24 voices, none dropped, and no piece cut short in any pool (D425). Five faults found and fixed: a
+  gust wrote over pieces still in the air, the player's included, until popping candy's and the gust's
+  pieces got pools of their own (D426); a moving colony was heard from its new place, 60 m off at Last Call
+  (D428); the bell rung by hand showed nothing, now the hand presses it (D428); a marked find showed
+  nothing, now its pin shows on the map, and the `ticketBack` row said what the rules do not (D427).
+  VER-044, JUICE-003 done; VER-045 doing, five caps left (M6-16b); JUICE-015 with new evidence. `npm run
+  check` on the merge: PASS (11/11 steps, 629 s). The job's own runs (on M6-21's merge): `feedback.spec.ts`
+  7 of 7 in 7.4 minutes, `juice.spec.ts` 15 of 15 in 55 minutes, `fan`, `candy`, `ending`, `audio`, `map`,
+  `tickets`, `perkview`, `coldopen` and `moments` all passed; the sound and content tests 182, the rules 625
+  (30 find seeds); the colony's new sound test failed without its fix. Looked at: the vac's skid
+  (`docs/screenshots/m6/juice/vac-skid-1280x800.jpg`, `vac-skid-strip.jpg`), small at that size; the figures
+  are the evidence.
+- Started 2026-12-21 at about 18:05 UTC: M6-16b (tier 2, the five caps M6-16 could not show at late-game
+  rates, D425), alone, from M6-16's merge; its final runs of the `feedback`, `juice`, `audio` and `perf`
+  specs are also M6-16's on the merged tree. Then M6-25 (D391).
 - Merged 2026-12-21 at about 15:23 UTC: M7-3 (tier 2, the out-of-scope and originality audit, D412 and
   D413), started at about 13:29 UTC in the second slot (D391). Nothing from elsewhere and nothing sent
   anywhere is now mechanical: `tests/content/offline.test.ts` (8 tests, under a second, in every check)
@@ -939,7 +959,8 @@ the work does not wait for the answer.
 (M5 is done, exit met 2026-12-19, D261; its notes follow M4's below.)
 
 ### Next in M6
-- The order in `docs/JOBS.md`: M6-1 to M6-24 and M6-26 to M6-33, then M6-25, the M6 exit with its demo.
+- The order in `docs/JOBS.md`: M6-1 to M6-24 and M6-26 to M6-33, then M6-16b (the last caps, D425) and
+  M6-25, the M6 exit with its demo.
 - Carried from M5: the optional on-screen shift clock
   (`settings.shiftClock` exists, but nothing shows it and the settings screen has no switch for it yet;
   M6-23; best times already use the shift clock, D181); VER-021, text length limits for every table (M6-12).

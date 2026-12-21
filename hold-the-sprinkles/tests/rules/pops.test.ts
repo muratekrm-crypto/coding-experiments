@@ -53,7 +53,7 @@ describe('popping candy effects', () => {
     // the worst a pool can hold: a tenth of a second banked, plus one, plus the longest life of what follows
     expect(SPARK_RATE * (0.1 + SPARK_LIFE * SPARK_LIFE_JITTER) + 1).toBeLessThanOrEqual(SPARK_CAP);
     expect(BURST_RATE * (0.1 + BURST_LIFE) + 1).toBeLessThanOrEqual(BURST_CAP);
-    // pieces blown off leave a quarter of each model's flying pool to plucks, pours and pulls
+    // pieces blown off keep a quarter of their pool free (fx.ts: a pool of their own, so they never write over plucks, pours, pulls, skitters, leaps or a gust's pieces)
     expect(BLAST_RATE * (0.1 + BLAST_FLIGHT) + 1).toBeLessThanOrEqual(0.75 * FLYER_CAP);
     // and played out: a long chain (every piece of a 4,000-piece vein, 40 a frame) at 240, 60, 30 and 8 frames a second
     for (const dt of [1 / 240, 1 / 60, 1 / 30, 1 / 8]) {

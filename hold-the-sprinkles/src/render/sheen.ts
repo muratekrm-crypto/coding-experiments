@@ -18,6 +18,7 @@
 
 import { Vector3, Vector4, type IUniform } from 'three';
 import { FEEDBACK_CAPS, FEEDBACK_TIMES } from '../content/feedback.ts';
+import { saw } from '../platform/sights.ts';
 import { wrapPi } from '../sim/dmath.ts';
 import { DU, DV, TILES, TU, TU_SHIFT, V_MAX, surfDist } from '../sim/geom.ts';
 
@@ -194,6 +195,7 @@ export class Sheens {
       slot.strength = r.kind === SHEEN_WAVE ? WAVE_LIGHT : ZONE_GLOSS;
       if (r.kind === SHEEN_WAVE) this.fired.wave++;
       else this.fired.zone++;
+      saw(r.kind === SHEEN_WAVE ? 'wave' : 'zoneWipe');
     }
   }
 
@@ -212,6 +214,7 @@ export class Sheens {
         continue;
       }
       this.fired.rect++;
+      saw('wipe');
       let joined = false;
       for (let c = 0; c < nc && !joined; c++) {
         const [i0, ni] = arcUnion(cl[c * 4], cl[c * 4 + 2], ti, 1);

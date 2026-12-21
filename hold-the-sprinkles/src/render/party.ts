@@ -27,6 +27,7 @@ import { passProp, type PassProp } from '../content/pass.ts';
 import { t } from '../i18n/index.ts';
 import { R_MAJOR, R_TUBE, surfaceFrame, surfacePoint } from '../sim/geom.ts';
 import type { Sim } from '../sim/state.ts';
+import { saw } from '../platform/sights.ts';
 import { MeshBuilder, linearRgb, rod } from './build.ts';
 import { PLAQUE_BADGE_R, PLAQUE_FACE, PLAQUE_H, PLAQUE_W, plaqueCell, wrapOnto } from './pass.ts';
 import { FONT_DISPLAY, fontOf } from './signs.ts';
@@ -590,10 +591,15 @@ export class PartyView {
     this.texture.needsUpdate = true;
   }
 
+  /** The shift drawn last, and the decorations up on it then. */
+  private upFor: Sim | null = null;
+  private up = 0;
+
   /** A new world, or a shift loaded: the plates are rebuilt, the confetti waits for its bell. */
   reset(): void {
     this.platesKey = '';
     this.confetti.reset();
+    this.upFor = null;
   }
 
   /**
@@ -610,6 +616,10 @@ export class PartyView {
     }
     if (key !== this.platesKey) this.rebuildPlates(key);
     for (let i = 0; i < this.deco.length; i++) for (const m of this.deco[i]) m.visible = i < s.party;
+    // a decoration that goes up on this shift (not those up already when it was first drawn)
+    if (sim === this.upFor && s.party > this.up) saw('decoration', s.party - this.up);
+    this.upFor = sim;
+    this.up = s.party;
     if (this.ball.visible && !reducedMotion) {
       this.turn = (this.turn + dt * BALL_SPIN) % (Math.PI * 2);
       this.placeBall();

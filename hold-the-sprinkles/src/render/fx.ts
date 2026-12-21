@@ -48,7 +48,11 @@ import { FEEDBACK_TIMES } from '../content/feedback.ts';
 import { PLACE, type ToppingAssets } from './field.ts';
 import { HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
 
-/** Flying pieces alive at once, per model: plucks, pours, pulls and pieces blown off by popping candy share it. */
+/**
+ * Flying pieces alive at once, per model: plucks, pours, pulls, skitters and leaps share one pool; the pieces
+ * blown off by popping candy have a pool of their own of the same size (their rate keeps them under it, pops.ts),
+ * and so do the pieces a gust blows off, so that neither can write over the player's pieces in the air.
+ */
 export const FLYER_CAP = 384;
 /** Mouths that pulled pieces fly to: 0 is the vac's nozzle, 1..8 the suction posts, 9 the swarm with the player, 10 the swarm on its flag. */
 export const SUCK_SLOTS = 11;
@@ -584,6 +588,8 @@ interface WindPool {
   head: number;
   mesh: Mesh;
   until: number;
+  /** Streaks written over one still in the air: what the caps upstream are there to keep at zero. */
+  cut: number;
 }
 
 interface Ring {
@@ -595,6 +601,10 @@ interface Ring {
   mesh: Mesh;
   /** Latest death time in the buffer, so idle pools can be skipped. */
   until: number;
+  /** Pieces written over one still in the air (a ring overwrites its oldest): what the caps upstream are there to keep at zero. */
+  cut: number;
+  /** Spray not drawn because the pool was full (spray only). */
+  full: number;
 }
 
 function ring(cap: number, base: BufferGeometry, material: RawShaderMaterial, order: number): Ring {
@@ -617,14 +627,29 @@ function ring(cap: number, base: BufferGeometry, material: RawShaderMaterial, or
   mesh.matrixAutoUpdate = false;
   mesh.renderOrder = order;
   mesh.visible = false;
-  return { geo, slot, anim, head: 0, cap, mesh, until: -1 };
+  return { geo, slot, anim, head: 0, cap, mesh, until: -1, cut: 0, full: 0 };
 }
 
-function emit(r: Ring, id: number, birth: number, dur: number, a: number, b: number): void {
+/**
+ * Spray: written only into a free slot. When the oldest piece of the pool is still in the air the pool is full,
+ * and the piece is not drawn (the spray is a sample of what went; counted in `full`). True when it was drawn.
+ */
+function spray(r: Ring, now: number, id: number, birth: number, dur: number, a: number, b: number): boolean {
+  const an = r.anim.array as Float32Array;
+  if (an[r.head * 4] + an[r.head * 4 + 1] > now) {
+    r.full++;
+    return false;
+  }
+  emit(r, now, id, birth, dur, a, b);
+  return true;
+}
+
+function emit(r: Ring, now: number, id: number, birth: number, dur: number, a: number, b: number): void {
   const i = r.head;
   r.head = (r.head + 1) % r.cap;
   (r.slot.array as Uint32Array)[i] = id;
   const an = r.anim.array as Float32Array;
+  if (an[i * 4] + an[i * 4 + 1] > now) r.cut++;
   an[i * 4] = birth;
   an[i * 4 + 1] = dur;
   an[i * 4 + 2] = a;
@@ -643,6 +668,9 @@ export class Effects {
   readonly fired = { flyer: 0, shine: 0, pour: 0, pull: 0, spark: 0, burst: 0, blast: 0, gusted: 0, wind: 0, skitter: 0, leap: 0, puff: 0, puffFor: 0, confetti: 0 };
   /** One pool of flying pieces per model (the toppings', then popping candy's), made when first needed. */
   private readonly flyers: (Ring | null)[];
+  /** The same for the pieces blown off by popping candy, and for those a gust blows off, drawn with the same material. */
+  private readonly blasts: (Ring | null)[];
+  private readonly gusts: (Ring | null)[];
   private readonly shine: Ring;
   private readonly sparks: Ring;
   private readonly bursts: Ring;
@@ -674,6 +702,8 @@ export class Effects {
   constructor(assets: ToppingAssets[], shared: Record<string, IUniform>, hdr: boolean) {
     this.assets = assets;
     this.flyers = assets.map(() => null);
+    this.blasts = assets.map(() => null);
+    this.gusts = assets.map(() => null);
     this.shared = shared;
     this.hdr = hdr;
     this.group.matrixAutoUpdate = false;
@@ -770,7 +800,7 @@ export class Effects {
     mesh.matrixAutoUpdate = false;
     mesh.renderOrder = 7;
     mesh.visible = false;
-    return { a, b, head: 0, mesh, until: -1 };
+    return { a, b, head: 0, mesh, until: -1, cut: 0 };
   }
 
   private flyerRing(topping: number): Ring {
@@ -802,6 +832,17 @@ export class Effects {
     return r;
   }
 
+  /** A spray pool of `list` (blasts or gusts) for a model, made when first needed. */
+  private sprayRing(list: (Ring | null)[], topping: number): Ring {
+    let r = list[topping];
+    if (!r) {
+      r = ring(FLYER_CAP, this.assets[topping].lods[0], this.flyerRing(topping).mesh.material as RawShaderMaterial, 5);
+      list[topping] = r;
+      this.group.add(r.mesh);
+    }
+    return r;
+  }
+
   private rnd(): number {
     // Effects have their own random source so that they can never disturb the game's.
     this.seed = (Math.imul(this.seed, 1664525) + 1013904223) >>> 0;
@@ -810,8 +851,8 @@ export class Effects {
 
   /** A sprinkle leaves the glaze for the pouch. delay staggers the pieces of a multi-pluck. */
   pluck(topping: number, id: number, delay: number): void {
-    emit(this.flyerRing(topping), id, this.time + delay, PLUCK_FLIGHT, 0, this.rnd());
-    emit(this.shine, id, this.time + delay + 0.03, 0.5, 0.07 + this.rnd() * 0.03, this.rnd());
+    emit(this.flyerRing(topping), this.time, id, this.time + delay, PLUCK_FLIGHT, 0, this.rnd());
+    emit(this.shine, this.time, id, this.time + delay + 0.03, 0.5, 0.07 + this.rnd() * 0.03, this.rnd());
     this.fired.flyer++;
     this.fired.shine++;
   }
@@ -824,7 +865,7 @@ export class Effects {
   pour(topping: number, width: number, delay = 0): void {
     // any slot of the grid will do: only its variant (colour) and spin are used
     const id = (Math.floor(this.rnd() * 4096 * 1024) << 4) | Math.floor(this.rnd() * 16);
-    emit(this.flyerRing(topping), id >>> 0, this.time + delay, POUR_FLIGHT, 1 + Math.min(0.9, Math.max(0, width)), this.rnd());
+    emit(this.flyerRing(topping), this.time, id >>> 0, this.time + delay, POUR_FLIGHT, 1 + Math.min(0.9, Math.max(0, width)), this.rnd());
     this.fired.pour++;
   }
 
@@ -833,7 +874,7 @@ export class Effects {
    * suction post (uSuckTo). id is the sprinkle's slot ((cell << 4) | slot).
    */
   pull(topping: number, id: number, mouth: number, flight: number, delay = 0): void {
-    emit(this.flyerRing(topping), id, this.time + delay, flight, -1 - mouth, this.rnd());
+    emit(this.flyerRing(topping), this.time, id, this.time + delay, flight, -1 - mouth, this.rnd());
     this.fired.pull++;
   }
 
@@ -844,18 +885,19 @@ export class Effects {
    */
   blast(asset: number, id: number, azimuth: number, delay = 0): void {
     const turn = azimuth / (2 * Math.PI);
-    emit(this.flyerRing(asset), id, this.time + delay, BLAST_FLIGHT, 0.5, turn - Math.floor(turn));
-    this.fired.blast++;
+    if (spray(this.sprayRing(this.blasts, asset), this.time, id, this.time + delay, BLAST_FLIGHT, 0.5, turn - Math.floor(turn))) this.fired.blast++;
   }
 
   /**
    * A sprinkle taken by a gust, blown off low and fast along `azimuth`
    * (radians from +u toward +v, the gust's heading with a little spread).
+   * False when the spray's pool was full and it was not drawn.
    */
-  gusted(asset: number, id: number, azimuth: number, delay = 0): void {
+  gusted(asset: number, id: number, azimuth: number, delay = 0): boolean {
     const turn = azimuth / (2 * Math.PI);
-    emit(this.flyerRing(asset), id, this.time + delay, GUST_FLIGHT * (0.8 + 0.4 * this.rnd()), 0.75, turn - Math.floor(turn));
+    if (!spray(this.sprayRing(this.gusts, asset), this.time, id, this.time + delay, GUST_FLIGHT * (0.8 + 0.4 * this.rnd()), 0.75, turn - Math.floor(turn))) return false;
     this.fired.gusted++;
+    return true;
   }
 
   /**
@@ -868,6 +910,7 @@ export class Effects {
     w.head = (w.head + 1) % WIND_CAP;
     const a = w.a.array as Float32Array;
     const b = w.b.array as Float32Array;
+    if (b[i * 4] + b[i * 4 + 1] > this.time) w.cut++;
     const life = WIND_LIFE * (0.75 + 0.5 * this.rnd());
     a[i * 4] = u;
     a[i * 4 + 1] = v;
@@ -890,45 +933,47 @@ export class Effects {
    */
   skitter(topping: number, id: number, azimuth: number, delay = 0): void {
     const turn = azimuth / (2 * Math.PI);
-    emit(this.flyerRing(topping), id, this.time + delay, SKITTER_FLIGHT * (0.85 + 0.3 * this.rnd()), SKITTER_KIND, turn - Math.floor(turn));
+    emit(this.flyerRing(topping), this.time, id, this.time + delay, SKITTER_FLIGHT * (0.85 + 0.3 * this.rnd()), SKITTER_KIND, turn - Math.floor(turn));
     this.fired.skitter++;
   }
 
   /** A finished tile's straggler leaps to its collector: 0 the pouch, 1.. uLeapTo[mouth - 1]. */
   leap(topping: number, id: number, mouth: number, delay = 0): void {
-    emit(this.flyerRing(topping), id, this.time + delay, LEAP_FLIGHT * (0.9 + 0.2 * this.rnd()), LEAP_KIND - mouth, this.rnd());
+    emit(this.flyerRing(topping), this.time, id, this.time + delay, LEAP_FLIGHT * (0.9 + 0.2 * this.rnd()), LEAP_KIND - mouth, this.rnd());
     this.fired.leap++;
   }
 
   /** A puff of sugar dust at the slot `id` standing for `n` pieces past a frame's cap: larger as the square root of n. */
   puff(id: number, n: number): void {
     if (n <= 0) return;
-    emit(this.puffs, id, this.time, PUFF_LIFE, Math.min(PUFF_MAX, PUFF_SIZE * Math.sqrt(n)), this.rnd());
+    emit(this.puffs, this.time, id, this.time, PUFF_LIFE, Math.min(PUFF_MAX, PUFF_SIZE * Math.sqrt(n)), this.rnd());
     this.fired.puff++;
     this.fired.puffFor += n;
   }
 
   /** A paper of confetti over the slot `id`, starting `height` metres up, `delay` seconds from now. */
   confetti(id: number, height: number, delay: number): void {
-    emit(this.confettiRing, id, this.time + delay, CONFETTI_LIFE * (0.85 + 0.3 * this.rnd()), height, this.rnd());
+    emit(this.confettiRing, this.time, id, this.time + delay, CONFETTI_LIFE * (0.85 + 0.3 * this.rnd()), height, this.rnd());
     this.fired.confetti++;
   }
 
   /** A spark thrown out of the popping piece `id`; `width` in metres (larger when it stands for several). */
   spark(id: number, width: number, delay = 0): void {
-    emit(this.sparks, id, this.time + delay, SPARK_LIFE * (1 + (2 * this.rnd() - 1) * (SPARK_LIFE_JITTER - 1)), width, this.rnd());
+    emit(this.sparks, this.time, id, this.time + delay, SPARK_LIFE * (1 + (2 * this.rnd() - 1) * (SPARK_LIFE_JITTER - 1)), width, this.rnd());
     this.fired.spark++;
   }
 
   /** A burst where the popping piece `id` sat; `size` in metres. */
   burst(id: number, size: number): void {
-    emit(this.bursts, id, this.time, BURST_LIFE, size, this.rnd());
+    emit(this.bursts, this.time, id, this.time, BURST_LIFE, size, this.rnd());
     this.fired.burst++;
   }
 
   update(dt: number): void {
     let alive = this.shine.until > this.time || this.sparks.until > this.time || this.bursts.until > this.time || this.winds.until > this.time || this.puffs.until > this.time || this.confettiRing.until > this.time;
     for (const r of this.flyers) if (r && r.until > this.time) alive = true;
+    for (const r of this.blasts) if (r && r.until > this.time) alive = true;
+    for (const r of this.gusts) if (r && r.until > this.time) alive = true;
     if (!alive) {
       // Everything has finished: hide the pools and rewind the clock.
       if (this.time !== 0) {
@@ -946,6 +991,8 @@ export class Effects {
         rewind(this.puffs);
         rewind(this.confettiRing);
         for (const r of this.flyers) if (r) rewind(r);
+        for (const r of this.blasts) if (r) rewind(r);
+        for (const r of this.gusts) if (r) rewind(r);
         const w = this.winds;
         w.mesh.visible = false;
         w.until = -1;
@@ -958,5 +1005,27 @@ export class Effects {
     }
     this.uFxTime.value = this.time;
     void this.shared;
+  }
+
+  /**
+   * For the feedback tests: by pool, the pieces written over one still in the air (the caps keep these at zero),
+   * and the spray not drawn because its pool was full (`blastFull`, `gustFull`: not cut short; a gust's pieces
+   * are a sample of what it took).
+   */
+  cutShort(): Record<string, number> {
+    const sum = (list: (Ring | null)[], k: 'cut' | 'full'): number => list.reduce((n, r) => n + (r ? r[k] : 0), 0);
+    return {
+      flyers: sum(this.flyers, 'cut'),
+      blasts: sum(this.blasts, 'cut'),
+      gusts: sum(this.gusts, 'cut'),
+      shine: this.shine.cut,
+      sparks: this.sparks.cut,
+      bursts: this.bursts.cut,
+      winds: this.winds.cut,
+      puffs: this.puffs.cut,
+      confetti: this.confettiRing.cut,
+      blastFull: sum(this.blasts, 'full'),
+      gustFull: sum(this.gusts, 'full'),
+    };
   }
 }

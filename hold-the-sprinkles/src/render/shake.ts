@@ -29,6 +29,7 @@
 // (SHAKE_CALM_HZ).
 
 import { SHAKE_LINES, type ShakeTier } from '../content/feedback.ts';
+import { saw } from '../platform/sights.ts';
 
 interface Kick {
   /** Pixels (on a view SHAKE_LINES tall) at 100%. */
@@ -87,6 +88,7 @@ export class ViewShake {
   tier(px: ShakeTier): void {
     if (px <= 0) return;
     this.kicked++;
+    saw('shake');
     this.kick(px, SHAKE_SECS, this.calm ? SHAKE_CALM_HZ : SHAKE_HZ);
   }
 

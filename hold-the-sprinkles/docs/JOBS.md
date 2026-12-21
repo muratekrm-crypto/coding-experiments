@@ -101,6 +101,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   ambient light (`src/content/daylight.ts`, `src/render/rig.ts`) and the tone curve, for every zone, and fix
   any colour that falls short (D168's floor holds); then ART-010 is done. *Ran 2026-12-20, merged* (job
   M6-e; D282).
+- **M6-16b** The last caps at late-game rates (VER-045, D425): confetti from two zones finished together, a
+  merged wipe's span of 6 tiles, the inlets' 8 counters, the pour's 6 pieces a frame and the stars' pop,
+  each shown through the recording interfaces, and fixed where one drops; its final runs of `feedback`,
+  `juice`, `audio` and `perf` are also M6-16's on the merged tree. *Running from 2026-12-21* (job M6-16b).
 - **M6-25** The M6 exit: screenshot matrix clean, settings tests, sound checks, real-input and gamepad tests
   green; commit; then the demo. Notes from M6-24: `npm run check` takes 1.6 to 1.9 minutes more for the
   opening played on the pad (D378); `tests/e2e/handbook.spec.ts`'s 'a page is issued when its system
@@ -264,18 +268,19 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   out of view (`docs/screenshots/m6/gamepad/tickets-pad-1280x800.jpg`): decide whether the layout check
   should count a focus out of view. *Ran 2026-12-21, merged* (job M6-15; D383 to D390).
 - **M6-16** Sound checks: every feedback row triggered and recorded; every effect and mood rendered offline
-  and checked. *Running from 2026-12-21* (job M6-16). `tests/sound/tools.test.ts` (M6-5, D283) already holds
-  the tools' textures apart: no two share more than 60% of their energy across the spectrum.
-  `tests/sound/band.test.ts` (M6-22, D287) renders every row of the mood table offline and checks it: the
-  music half of layer 10. Since M6-10 (D314, D315): `src/audio/offline.ts` renders the engine's own graph
-  offline (`__hts.audioRender`), and `src/audio/cues.ts` lists every sound's bus, whether it carries
-  information, and its wander. Note from M6-15: the screenshot matrix (D383) takes no sound; nothing in it
-  is for this job. Notes from M6-21: the feedback table is `src/content/feedback.ts` (62 rows, D395), each
-  row's sights, sounds, weight, caps and shake; `tests/e2e/juice.spec.ts` (14 tests, about 57 minutes on one
-  worker) triggers the rows M6-21 added and counts their sights through `__hts.feedback()` (skitter, leaps,
-  puffs, confetti, sheens, trail, the inlets' counters, shake kicks, dull jabs) and `__hts.mapNews()`. Not
-  yet shown: the vac's skid (no browser test; JUICE-003 stays doing for it) and the 'Hear' half of the rows
-  M6-21 touched. Caps merge into puffs (D401): VER-045 is that merging at late-game rates.
+  and checked. *Ran 2026-12-21, merged* (job M6-16; D423 to D428); five caps left for M6-16b (D425).
+  `tests/sound/tools.test.ts` (M6-5, D283) already holds the tools' textures apart: no two share more than
+  60% of their energy across the spectrum. `tests/sound/band.test.ts` (M6-22, D287) renders every row of the
+  mood table offline and checks it: the music half of layer 10. Since M6-10 (D314, D315):
+  `src/audio/offline.ts` renders the engine's own graph offline (`__hts.audioRender`), and
+  `src/audio/cues.ts` lists every sound's bus, whether it carries information, and its wander. Note from
+  M6-15: the screenshot matrix (D383) takes no sound; nothing in it is for this job. Notes from M6-21: the
+  feedback table is `src/content/feedback.ts` (62 rows, D395), each row's sights, sounds, weight, caps and
+  shake; `tests/e2e/juice.spec.ts` (14 tests, about 57 minutes on one worker) triggers the rows M6-21 added
+  and counts their sights through `__hts.feedback()` (skitter, leaps, puffs, confetti, sheens, trail, the
+  inlets' counters, shake kicks, dull jabs) and `__hts.mapNews()`. Not yet shown: the vac's skid (no browser
+  test; JUICE-003 stays doing for it) and the 'Hear' half of the rows M6-21 touched. Caps merge into puffs
+  (D401): VER-045 is that merging at late-game rates.
 - **M7-7** The performance overlay and the run-log export. Note from M6-23: a minimal overlay exists (frames
   a second, frame time, draw calls, canvas size and preset, on the Backquote key and in the settings,
   `src/ui/perf.ts`). *Ran 2026-12-21, merged* (job M7-7; D414 to D417).
@@ -295,7 +300,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   stragglers are found by a per-tile lookup with a queue of 4,096 tiles. Note from M7-7: the performance
   overlay writes each frame's script time, the rules' time a tick and the live instances on `.hud-perf` as
   `data-*` attributes (`scriptMs`, `tickMs`, `instances`, `pieces`), readable without test hooks (D414); the
-  run log costs about 0.2 µs a tick (D416).
+  run log costs about 0.2 µs a tick (D416). Note from M6-16: every effects pool counts the pieces it cuts
+  short and the spray it does not draw (`cut`, `full`) in every build, increments only, and `saw()`
+  (`src/platform/sights.ts`) does nothing in the production build (D423, D425).
 - **M7-11** The ledger complete: every row done with evidence, or cut with a reason.
 - **S-1** (stretch) A demo build that ends after zone 3 and carries its save into the full game.
 - **S-2** (stretch) A desktop wrapper smoke test.
@@ -387,7 +394,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   point or the look speed may need its walking adjusted (D412). Note from M7-7: `tests/e2e/perf.spec.ts`
   reads the overlay's figures (its key and setting tests take 1 to 1.7 minutes on software rendering; only
   its export test, about 19 s, is `@check`); `tests/budgets/save.test.ts` missed its 8 ms three times beside
-  other suites and passed alone.
+  other suites and passed alone. Note from M6-16: `tests/e2e/feedback.spec.ts` takes 7.4 minutes on one
+  worker at render scale 25 (its coverage test, `@check`, under 0.1 s, opens no page); `juice.spec.ts` 55
+  minutes with the vac's new test.
 - **M7-13** The known-failure sweep: mechanics left out, data nothing reads, features that break in
   combination, regressions, input lost at pointer-lock changes, layouts, real clicks against direct calls.
   Note from D371: a test that averages what the world draws over a band of the screen hides the heads-up
@@ -467,7 +476,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   merged part by part; novelty.max and payback.outliers met on every seed and the open sets removed; the
   best-payback gap on seed 22 (4:10) missed, and room, the unjudged draws, one fan browser test and the
   full verify left to LG-9.
-- **M7-14** The final independent review against the brief, with screenshots, and its findings fixed.
+- **M7-14** The final independent review against the brief, with screenshots, and its findings fixed. Note
+  from M6-16: since the gust's pieces fly in a pool of their own, a gust starts fewer of them (789 in 3 s
+  against 1,703, as many in the air at once; D426): look at its spray, and make the gust's pool larger if it
+  reads thin.
 
 ## Order of work
 
@@ -475,8 +487,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 2. The late game (D190): LG-1, LG-2, LG-3, LG-4, LG-5, LG-6, LG-7, LG-8, LG-9 (M5-14 ran on
    2026-12-16); M5-15; then M5-13 (verify, commit, demo).
 3. M6: M6-1 to M6-24 and M6-26 to M6-33, then M6-25 (demo). From 2026-12-20 the jobs left run in two
-   streams, two at a time (D340): M6-9, M6-14, M6-20, M6-24, M6-15; and M6-7, M6-19, M6-21, M6-16. From
-   2026-12-21 the first stream's slot takes M7 jobs that keep to their own files, M7-2, M7-9, M7-3, M7-7 and
-   then M7-4a, after which the slot stays empty; M6-25 runs with nothing beside it (D391).
+   streams, two at a time (D340): M6-9, M6-14, M6-20, M6-24, M6-15; and M6-7, M6-19, M6-21, M6-16, M6-16b.
+   From 2026-12-21 the first stream's slot takes M7 jobs that keep to their own files, M7-2, M7-9, M7-3,
+   M7-7 and then M7-4a, after which the slot stays empty; M6-25 runs with nothing beside it (D391).
 4. M7: M7-1 to M7-13, LG-10 (with the late bands of D190), then M7-14 (the final review) and the demo.
 5. Stretch goals S-1 to S-4, only after every check passes.

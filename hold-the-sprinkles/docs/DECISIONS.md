@@ -6687,3 +6687,89 @@ Numbered, newest last. One or two sentences of reasoning each.
   - The README's other facts (how long check and verify take, the playtime) are not tested; M7-4b writes
     them again from the last runs. Opened from the disk (`file://`), the build stays blank (Chromium refuses
     its module script there); the README says so, and M7-4b's `KNOWN_ISSUES.md` takes it.
+- **D423. Each row of the feedback table names its sights, and the presentation records them where they
+  start to show (M6, job M6-16; VER-044).**
+  - The brief's layer 10: "For every row of the feedback table, trigger the event and check through
+    recording interfaces that its visual cue and its sound cue both fired, and that merging and caps hold at
+    late-game event rates." Sounds were already counted by name (`src/audio/engine.ts`, `played`); sights
+    had no record.
+  - `src/content/feedback.ts` gains `SIGHTS`, 64 named sights, each with where it is drawn (the world, the
+    hand, the view, the heads-up display, the map or a screen), whether it counts once an event or once a
+    frame, and what it is; every row lists its sights in `seen`, so the table, the code and the test name
+    the same things.
+  - `src/platform/sights.ts`' `saw()` counts a sight where the presentation starts to show it; a sight that
+    follows state (a card on the rail, a class on the display, a pin on the map) counts when the state
+    changes, not every frame. It does nothing in the production build (`__TEST_HOOKS__`). `__hts.feedback()`
+    reports the sights, the rules' events that reached the presentation by type, and each pool's pieces cut
+    short (D425).
+  - *Rejected:* reading pixels for each sight (slow and brittle); a log of each row's events (many sights
+    are shared, or follow state rather than one event); reading the renderer's insides from the hooks (it
+    drifts from the table).
+- **D424. How `tests/e2e/feedback.spec.ts` drives and judges each row (M6, job M6-16; VER-044).**
+  - 56 cases in five groups (the verbs, a zone's credit, the crew, the moments, the end) fire all 62 rows in
+    the game. The crew, the moments and the end are played with real keys and the mouse (E, M, G, W, the
+    left button), and the two notice rows (`areaTools`, `pouchNear`) with a tool held over the glaze through
+    the input frame. Hook commands and fixtures only stage (`crewRemove`, `thinTile`, `momentNow`,
+    `dealTicket`, `grant`, a fixture); a backlog of more than 8,192 events is stepped over first.
+  - A row passes when its event reaches the presentation and every sight and sound it names fires. A sight
+    counted once an event fires no more often than the events of the rows that draw it; one counted once a
+    frame need only fire. `hint` and `shake`, shared by many rows and queued or merged, are judged loosely.
+    A row with nothing of its own must add nothing that no other event in the window explains. Sounds are
+    compared by kind (the twelve ticks are one, the four pops one).
+  - A case may expect part of a row, with its reason: one case for each area tool; a tile against the
+    shimmer; the full milestone ceremony against its flourish (D139); a perk chalked against one rubbed out;
+    the tube against the zipline; the last sprinkle without the register at the Last Call fixture, where
+    carrying is instant. The cases together must cover every sight and sound of every row: the coverage test
+    (`@check`, under 0.1 s, it opens no page) fails on a row with no case, and says what to add.
+  - The file draws at render scale 25, a player's own setting (nothing it records depends on pixels), and
+    does not draw staging that needs only its end state: 7.4 minutes on one worker.
+  - *Rejected:* exactly once an event for every sight (merging and the pieces drawn once a frame make it
+    wrong).
+- **D425. Caps are shown at late-game rates in one window, sight and sound together (M6, job M6-16;
+  VER-045).**
+  - The late-game test: the 4-hour fixture with its crew, a real audio context, a long vein of popping candy
+    lit by the tweezers, the scraper held on the left button while walking with W, and a gust called with G,
+    for 90 drawn frames, recording the most of each figure in one frame and the totals over the window.
+  - Measured: at most 12 of 24 voices and none dropped; one voice for each looping texture; at most 2 pops a
+    frame, and the crackle heard above 12 pops a second; in one frame at most 24 leaps, 24 wind streaks, 61
+    blown pieces (of 72), 5 sheens (of 8) and 41 flies (of 48); the sparks', bursts' and blasts' rates
+    within their caps over the window; and no piece cut short in any pool.
+  - Every pool now counts the pieces it writes over while they are still in the air (`cut`), and a spray
+    pool the pieces it did not draw because it was full (`full`). Rates alone had not shown the gust's
+    overflow (D426): nothing compared a rate times a flight with the pool it shares.
+  - Shown in Node where the browser cannot reach the rate: the map's news (`tests/rules/mapnews.test.ts`),
+    the plaques' gap and the merging of the busbots' beeps and the colonies' moves
+    (`tests/sound/heard.test.ts`).
+  - Not yet shown at late-game rates: confetti when two zones finish together (240 alive, one fall), a
+    merged wipe's span of 6 tiles, the inlets' 8 counters, the 6 poured pieces a frame, and the stars' pop.
+    VER-045 stays doing until job M6-16b shows them, before the M6 exit (M6-25).
+- **D426. Popping candy's and the gust's blown pieces fly in pools of their own (M6, job M6-16; JUICE-015,
+  VER-045).**
+  - Found: a gust throws about 1,100 pieces a second, each for about 0.55 s, more than the 384 that each
+    topping's pool holds, and it shared that pool with the plucks, skitters and leaps, so it wrote over
+    pieces still in the air, the player's included (1,878 in a 3 s window at four hours).
+  - Each topping now has a pool for popping candy's blasts and one for the gust's pieces, of the same size
+    and drawn with the same material. The blasts' rate keeps their pool under its cap
+    (`src/render/pops.ts`); a full gust pool does not draw the new piece, as the renderer already said of
+    the gust ("the rest are not drawn"), and never cuts one short. A gust-finished tile's stragglers go into
+    the tile's puff when the pool is full.
+  - A gust now starts fewer pieces than before (789 in 3 s against 1,703, most of which were cut short),
+    with as many in the air at once; a larger gust pool would draw more. M7-14 looks at it.
+  - *Rejected:* a larger shared pool (each pool draws all its slots every frame, so it would cost
+    everywhere); a slower gust (it changes how the gust looks); refusing new pieces in the shared pool (the
+    spray would starve the player's own pieces).
+- **D427. Two rows say what the game does (M6, job M6-16; VER-044).**
+  - `findMarked` names the map's marker (`findPin`), recorded the first time the map shows a newly marked
+    find. The row promised a hint for a find the player has seen, and the game shows hints only for the
+    fork's pin and the crew's report. *Rejected:* a new hint (a string in both languages that says nothing
+    new).
+  - `ticketBack` says what the rules do: the ticket drops off the rail into the deck, and the next one
+    prints in its place (`ticketDrop`, `hint`), not that it "comes back to the rail".
+- **D428. A colony that moves itself is heard where its box is picked up, and the bell rung by hand is
+  pressed (M6, job M6-16; VER-044).**
+  - A colony moving itself (at Last Call it can go 60 m) was heard from its new place, where the rules have
+    already put it, so a player near the box heard nothing. `src/audio/sfx.ts` keeps each colony's place as
+    of the last display frame and plays the pick-up from there (`tests/sound/heard.test.ts`, which failed
+    without it).
+  - The service bell rung by hand had no sight: the tool in hand now jabs down once, as a press on the bell
+    (`Hand.press()`, on the `bell` event).

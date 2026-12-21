@@ -10,6 +10,7 @@ import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_VAC } from '../c
 import { TOPPINGS } from '../content/toppings.ts';
 import { ZONES } from '../content/zones.ts';
 import type { Settings } from '../platform/settings.ts';
+import { saw } from '../platform/sights.ts';
 import { wrapPi } from '../sim/dmath.ts';
 import type { GustPlan } from '../sim/fan.ts';
 import { DU, DV, GU, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint, tileOfCell, uvOfPoint } from '../sim/geom.ts';
@@ -239,7 +240,7 @@ const SEAT_BACK = 0.2;
 const SEAT_EYE = 1.42;
 
 /** Pulled pieces drawn per display frame at most, for the vac and for all the posts together; the rest are one puff of dust each (fx.ts puff). */
-const VAC_PIECES_PER_FRAME = 8;
+export const VAC_PIECES_PER_FRAME = 8;
 const POST_PIECES_PER_FRAME = 3;
 /** Posts farther than this from the player draw no pulled pieces, metres. */
 const POST_FX_RANGE = 45;
@@ -253,10 +254,10 @@ const SWARM_PIECES_PER_FRAME = 4;
  */
 const WIND_RATE = 640;
 /** Wind streaks started in one display frame at most. */
-const WIND_PER_FRAME = 24;
+export const WIND_PER_FRAME = 24;
 /** Pieces a second a gust throws up in front of the camera, and the most in one display frame. */
 const GUST_PIECES_RATE = 1100;
-const GUST_PIECES_PER_FRAME = 48;
+export const GUST_PIECES_PER_FRAME = 48;
 const GUST_FX_RANGE = 70;
 const GUST_SPREAD = 0.35;
 /**
@@ -394,6 +395,12 @@ export class GameRenderer {
   private readonly pouchMix = new Float64Array(16);
   /** Sprinkles of the current pour run already drawn. */
   private pourSeen = 0;
+  /** The shift whose rules the chalkboard last showed. */
+  private boardFor: Sim | null = null;
+  /** The shift drawn last, whether the view was off the glaze in a hop then, and the trip it was on (0 none). */
+  private viewFor: Sim | null = null;
+  private viewHop = false;
+  private viewTrip = 0;
   private readonly camMatrix = new Matrix4();
   /** Where the camera is this frame (the eye, or behind the Glazier, or on the zipline). */
   private readonly camAt = new Vector3();
@@ -634,19 +641,23 @@ export class GameRenderer {
       changed = true;
     }
     let n = 0;
+    let rules = false;
     for (let i = 0; i < perks.length; i++) {
       if (perks[i] !== 1) continue;
       if (board.held[n] !== i) {
         board.held[n] = i;
-        changed = true;
+        rules = true;
       }
       n++;
     }
     if (board.held.length !== n) {
       board.held.length = n;
-      changed = true;
+      rules = true;
     }
-    return changed;
+    // a rule chalked up or rubbed out on this shift's board (not the board first drawn for a shift)
+    if (rules && sim === this.boardFor) saw('chalk');
+    this.boardFor = sim;
+    return changed || rules;
   }
 
   /** The tickets on the rail, one per place; true when a place changed. */
@@ -825,11 +836,15 @@ export class GameRenderer {
       const topping = ZONES[zone - 1].topping;
       // a piece of popping candy flies as itself; what is poured later is counted with its zone's topping
       this.fx.pluck(pieceAsset(sim.world, ev.cell, ev.slot), (ev.cell << 4) | ev.slot, ev.index * 0.035);
+      saw('flyer');
       this.pouchMix[topping]++;
       if (ev.index === 0) this.hand.pluck(sim.d.pluckRate);
       this.pulse = 1;
     } else if (ev.t === 'stroke') {
       this.hand.stroke(sim.d.brushRate);
+    } else if (ev.t === 'bell') {
+      // the service bell rung by hand, ending nothing: the hand presses it
+      this.hand.press();
     } else if (ev.t === 'find') {
       this.finds.pickUp(ev.find);
     } else if (ev.t === 'drip') {
@@ -942,6 +957,7 @@ export class GameRenderer {
     if (!calm) this.burstCap.add(near, 1);
     const out = this.planned;
     this.sparkCap.take(dt, out);
+    if (out.length > 0) saw('spark');
     for (let i = 0; i < out.length; i++) {
       this.fx.spark(idOf(out[i].cell), SPARK_WIDTH * out[i].scale * (calm ? CALM_SPARK_WIDTH : 1), (i / Math.max(1, out.length)) * 0.016);
     }
@@ -1059,6 +1075,7 @@ export class GameRenderer {
       }
     }
     this.fx.puff(swarmRestId, swarmRest);
+    if (vac > 0) saw('skid');
     if (vac < VAC_PIECES_PER_FRAME && post < POST_PIECES_PER_FRAME) return;
     // the vac's and the near posts' pieces past their caps: a puff for each, standing for the rest
     let vacAll = 0;
@@ -1147,6 +1164,7 @@ export class GameRenderer {
   }
 
   private setGustLeg(u: number, v: number, yaw: number, run: number): void {
+    saw('swath');
     const leg = this.gustLeg;
     leg.u = u;
     leg.v = v;
@@ -1190,6 +1208,8 @@ export class GameRenderer {
     const foot = this.gustFoot;
     const g = sim.s.gust;
     const plan = view.fan;
+    // a gust's swath drawn last frame and gone now: it has died away
+    if (g === null && foot.shown === 2) saw('swathFade');
     dir.z = 0;
     reach.w = 0;
     foot.shown = 0;
@@ -1270,6 +1290,7 @@ export class GameRenderer {
   /** Draw n poured sprinkles, at most a few a frame; a faster pour makes a wider stream instead. */
   private pourPieces(sim: Sim, n: number): void {
     if (n <= 0) return;
+    saw('stream');
     const pieces = Math.min(n, POUR_PIECES_PER_FRAME);
     const width = Math.min(0.12, 0.012 + 0.006 * Math.sqrt(sim.d.pourRate));
     let total = 0;
@@ -1459,6 +1480,20 @@ export class GameRenderer {
     a.set(a.x + ex * e, a.y + ey * e, a.z + ez * e);
   }
 
+  /** The view's own share of the feedback table: it rises with a hop and settles, it goes into a ride and comes out of it. */
+  private viewSights(sim: Sim, view: View): void {
+    const hop = sim.s.p.hop > 0;
+    if (sim === this.viewFor) {
+      if (hop && !this.viewHop) saw('hop');
+      else if (!hop && this.viewHop) saw('land');
+      if (view.trip !== 0 && this.viewTrip === 0) saw('ride');
+      else if (view.trip === 0 && this.viewTrip !== 0) saw('arrive');
+    }
+    this.viewFor = sim;
+    this.viewHop = hop;
+    this.viewTrip = view.trip;
+  }
+
   /** Draw one frame. dt is the display frame time in seconds. */
   frame(sim: Sim, view: View, dt: number): void {
     if (this.lost) return;
@@ -1467,6 +1502,7 @@ export class GameRenderer {
     this.shared.uTime.value = this.time % 3600;
     this.shake.update(dt, this.shakeAt);
     this.placeCamera(view);
+    this.viewSights(sim, view);
 
     if (this.lamp) {
       const lit = this.lockerCall && (this.reduceFlashing || this.time % LAMP_PERIOD < LAMP_LIT);
@@ -1592,7 +1628,9 @@ export class GameRenderer {
     this.moments.update(view.drip, view.fly, dt, { playerU: view.u, playerV: view.v, time: this.time });
     const flyShadow = this.moments.flyShadow(view.fly);
     if (flyShadow) this.placed.extraBlobs.push(flyShadow[0], flyShadow[1], flyShadow[2]);
+    const spotFrom = this.spot.k;
     const spotMoved = this.spot.update(sim, view.u, view.v, dt);
+    if (spotFrom === 0 && this.spot.k > 0) saw('spotlight');
     if (spotMoved) this.applySpot();
     if (this.daylight.update(this.dayHeld ?? lightShare(sim), dt) || spotMoved) this.applyDaylight();
     this.beacons.update(sim, dt, this.reduceFlashing);
@@ -1630,7 +1668,9 @@ export class GameRenderer {
     this.fx.update(dt);
 
     // The ending: the giant hand at the rim, and the room seen from the plate while it is up.
+    const handWas = this.ending.seen.hand;
     this.ending.update(view.ending, this.camAt, this.fwd, this.up, this.reducedMotion);
+    if (!handWas && this.ending.seen.hand) saw('endingHand');
     this.party.update(sim, view.ending, dt, this.reducedMotion);
     // The customer at Table 7: the mug leaves the table while the small moment has it, the customer leans in
     // while the giant hand is out for the plate, and now and then (not with reduced motion) lifts the mug.

@@ -5,6 +5,7 @@
 // says; it changes nothing.
 
 import { fmtInt } from '../i18n/index.ts';
+import { saw } from '../platform/sights.ts';
 import { el } from './dom.ts';
 import { findCardText } from './finddata.ts';
 import { STAR } from './icons.ts';
@@ -44,6 +45,7 @@ export class FindCard {
   private shown: [find: number, stars: number, mc: number] = [-1, 0, 0];
 
   show(find: number, stars: number, mc: number): void {
+    saw('findCard');
     this.shown = [find, stars, mc];
     this.fill();
     this.onShow?.();

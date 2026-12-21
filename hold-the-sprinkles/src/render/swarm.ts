@@ -18,6 +18,7 @@ import { wrapPi } from '../sim/dmath.ts';
 import { DU, DV, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfaceFrame, surfacePoint, tileCenterU, tileCenterV } from '../sim/geom.ts';
 import type { Sim } from '../sim/state.ts';
 import { flagShare, followShare, hasSwarm } from '../sim/swarm.ts';
+import { saw } from '../platform/sights.ts';
 import { linearRgb } from './build.ts';
 import { HEADER, LIGHTING } from './glsl.ts';
 import { FLAG_TOP } from './placed.ts';
@@ -150,6 +151,8 @@ export class SwarmView {
   readonly centre = [new Vector3(), new Vector3()];
   /** For tests: flies drawn in each cloud this frame. */
   readonly drawn = [0, 0];
+  /** Where the flag stood at the last frame drawn with a swarm (u, v), or null. */
+  private flagAt: [number, number] | null = null;
   private readonly clouds = [cloud(), cloud()];
   private readonly uCentre: IUniform<Vector3[]>;
   private readonly uUp: IUniform<Vector3[]>;
@@ -285,6 +288,9 @@ export class SwarmView {
     {
       const c = this.clouds[1];
       const f = sim.s.flag;
+      // the flag stands somewhere new (moved by the player, or by itself at Last Call): the cloud follows it
+      if (f !== null && this.flagAt !== null && (f.u !== this.flagAt[0] || f.v !== this.flagAt[1])) saw('cloudMove');
+      this.flagAt = f !== null ? [f.u, f.v] : null;
       if (f !== null && n1 > 0) {
         let tu = f.u;
         let tv = f.v;

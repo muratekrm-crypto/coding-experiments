@@ -26,6 +26,8 @@ the brief's 2, 4 and 8 px tiers, scaled by its setting.
 | `brush-skitter-wet-dry.jpg` | The Pastry Brush's disc, 400 x 260 px round the reticle, 1.5 times up: three frames after a stroke, 0.2 s and 1.7 s after | The stroke's pieces sliding a short way over the glaze, then lifting and fading; the cleaned disc lighter and glossier while wet (0.2 s) than dry (1.7 s) |
 | `brush-trail-1280x800.jpg` | The whole view, 0.2 s after the stroke | The wet disc in the view as a whole; the lifting pieces greyed as they go |
 | `scraper-skitter-1280x800.jpg` | The Bench Scraper at work on the Chocolate Side, turning a little as it goes | The pieces the blade takes sliding over the glaze by it; a bare strip where it has been |
+| `vac-skid-1280x800.jpg` | The Crumb Vac three frames into a pull on the Chocolate Side, looking down (job M6-16; the test 'the crumb vac: what it takes skids ...') | The strip the vac has bared, the pieces at its far edge turned and moving |
+| `vac-skid-strip.jpg` | The far edge of the same strip, 460 x 200 px, twice up | The pulled pieces turned on end and sliding a little way over the glaze toward the nozzle, below the reticle, before they lift (the skid is the first 18% of a 0.26 s pull) |
 | `pouch-tag.jpg` | The pouch tag, under 80%, from 80% and full (the scraper's pouch of 1,700) | Under 80%: as before. From 80%: swollen, the fill drawn in butter. Full: the whole tag solid cherry with paper-white words |
 | `pouch-full-1280x800.jpg` | The whole view with the pouch full | The cherry tag at the bottom right and the "Pouch full" line |
 | `counter-spinning-1280x800.jpg` | Half a second into a pour of 37 at the inlet by the Pass | The inlet's own counter between two numbers, its last wheel turning |

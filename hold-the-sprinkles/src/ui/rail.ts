@@ -10,6 +10,7 @@
 import { t } from '../i18n/index.ts';
 import { TICKET_DONE, type RailTicket, type Sim, type SimEvent } from '../sim/state.ts';
 import { ticketProgress } from '../sim/tickets.ts';
+import { saw } from '../platform/sights.ts';
 import { el, setText } from './dom.ts';
 import { STAR } from './icons.ts';
 import { progressText, ticketText } from './ticketdata.ts';
@@ -33,6 +34,8 @@ interface Check {
   fill: HTMLElement;
   count: HTMLElement;
   rush: HTMLElement;
+  /** Drawn with the rush's stamp. */
+  stamped: boolean;
   /** Progress last drawn, and in which language (-1: draw again). */
   got: number;
   lang: number;
@@ -119,6 +122,7 @@ export class TicketRail {
       setText(this.rushTag, t('rail.rush'));
       this.rushLang = this.lang;
     }
+    if (rush && !fresh && this.rushTag.classList.contains('hidden')) saw('rushTag');
     this.rushTag.classList.toggle('hidden', !rush);
     // checks whose ticket has left the rail: filled ones are spiked, the others drop away
     for (const c of this.checks) {
@@ -140,6 +144,7 @@ export class TicketRail {
         c = this.make(rt);
         this.checks.push(c);
         if (!fresh && !reduced) c.root.classList.add('print');
+        if (!fresh) saw('ticketPrint');
       }
       // keep the live checks in rail order (leaving ones are out of the flow)
       const want: ChildNode | null = prev ? prev.nextSibling : this.list.firstChild;
@@ -179,7 +184,7 @@ export class TicketRail {
     root.addEventListener('animationend', (e) => {
       if (e.animationName === 'check-print') root.classList.remove('print');
     });
-    return { id: idOf(rt), k: rt.k, need: rt.count, root, table, stars, tip, order, where, fill, count, rush, got: -1, lang: -1, out: false, outIn: 0 };
+    return { id: idOf(rt), k: rt.k, need: rt.count, root, table, stars, tip, order, where, fill, count, rush, stamped: false, got: -1, lang: -1, out: false, outIn: 0 };
   }
 
   private draw(sim: Sim, c: Check, rt: RailTicket): void {
@@ -197,7 +202,10 @@ export class TicketRail {
       setText(c.rush, t('ticket.rush'));
       c.lang = this.lang;
     }
-    c.rush.classList.toggle('hidden', !this.rushed.has(c.id));
+    const stamped = this.rushed.has(c.id);
+    if (stamped && !c.stamped) saw('rushStamp');
+    c.stamped = stamped;
+    c.rush.classList.toggle('hidden', !stamped);
     setText(c.count, tx.progress);
     c.fill.style.width = `${(tx.frac * 100).toFixed(1)}%`;
     c.got = got;
@@ -216,5 +224,6 @@ export class TicketRail {
     }
     c.out = true;
     c.outIn = filled ? SPIKE_SECS : DROP_SECS;
+    saw(filled ? 'ticketSpike' : 'ticketDrop');
   }
 }

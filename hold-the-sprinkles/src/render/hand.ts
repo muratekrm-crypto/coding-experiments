@@ -34,6 +34,7 @@
 
 import { Group, Matrix4, Mesh, PerspectiveCamera, Scene, Vector3, type IUniform } from 'three';
 import { FORK_ACCENT, TOOLS, TOOL_BRUSH, TOOL_FAN, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../content/tools.ts';
+import { saw } from '../platform/sights.ts';
 import { MeshBuilder } from './build.ts';
 import { makeSolidMaterial } from './solid.ts';
 
@@ -513,12 +514,14 @@ export class Hand {
     this.dab = 0;
     this.dabDur = Math.min(0.22, Math.max(0.09, 0.6 / Math.max(0.1, ratePerSec)));
     this.jabs++;
+    saw('sweep');
   }
 
   /** A gust was called: the remote clicks forward and its window and antenna light for a moment. */
   click(): void {
     this.clickT = 0;
     this.jabs++;
+    saw('remoteClick');
   }
 
   /**
@@ -530,6 +533,15 @@ export class Hand {
     if (this.dullT < 0.5) return;
     this.dullT = 0;
     this.dulls++;
+    saw('dullJab');
+  }
+
+  /** The service bell rung by hand: the tool held jabs down once, as a press on the bell (the bell row of the feedback table). */
+  press(): void {
+    this.jab = 0;
+    this.jabDur = 0.16;
+    this.jabs++;
+    saw('bellPress');
   }
 
   /** A pluck happened: jab, pinch and flick back. The animation shortens as the pluck rate rises. */
@@ -554,7 +566,10 @@ export class Hand {
     if (want !== this.shown) {
       // lower the old tool, then raise the new one
       if (this.swap >= 1) this.swap = 0;
-      if (this.swap >= 0.5 || motion.calm > 0) this.shown = want;
+      if (this.swap >= 0.5 || motion.calm > 0) {
+        this.shown = want;
+        saw('toolSwap');
+      }
     }
     if (this.swap < 1) this.swap = Math.min(1, this.swap + dt / (motion.calm > 0 ? 0.001 : 0.26));
     const restTo = motion.resting ? 1 : 0;

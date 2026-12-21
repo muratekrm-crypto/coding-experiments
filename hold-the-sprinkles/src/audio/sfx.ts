@@ -207,6 +207,8 @@ export class Sfx {
   private crewRate = 0;
   crewLevel = 0;
   private readonly room: Hum = { name: 'room', loop: null, quiet: 0 };
+  /** Each colony where it stood at the last display frame (a colony that moves itself is heard from there). */
+  private readonly colonyWas: { u: number; v: number }[] = [];
 
   constructor(audio: AudioEngine) {
     this.audio = audio;
@@ -386,8 +388,9 @@ export class Sfx {
         a.play('horn', { rate: 1 + 0.04 * ev.index, gain: 0.7 });
         break;
       case 'colonyMoved': {
-        // the box picked up, lower and softer than the player's own pick-up; only heard near it
-        const c = sim.s.colonies[ev.index];
+        // the box picked up, lower and softer than the player's own pick-up; only heard near it: near where it is
+        // picked up (the rules already have it at its new place, which can be far off at Last Call)
+        const c = this.colonyWas[ev.index] ?? sim.s.colonies[ev.index];
         const g = c ? colonyGain(surfDist(sim.s.p.u, sim.s.p.v, c.u, c.v)) : 0;
         if (g > 0.01) a.play('pickup', { gain: g, rate: 0.8, bus: 'ambience', merge: BURST_MERGE });
         break;
@@ -500,6 +503,13 @@ export class Sfx {
   frame(sim: Sim, dt: number, live = true): void {
     this.now += dt;
     const s = sim.s;
+    // where each colony stood as of this frame: a box that moves itself is heard where it was picked up
+    this.colonyWas.length = s.colonies.length;
+    for (let i = 0; i < s.colonies.length; i++) {
+      const w = this.colonyWas[i] ?? (this.colonyWas[i] = { u: 0, v: 0 });
+      w.u = s.colonies[i].u;
+      w.v = s.colonies[i].v;
+    }
     // Many tiles a second: one shimmer whose brightness follows the rate.
     const tps = this.tilesPerSec();
     if (tps > SHIMMER_ABOVE) {

@@ -33,6 +33,7 @@ import type { MapNewsPeek } from '../ui/mapfx.ts';
 import { MOMENT_FLY, MOMENT_MUG } from '../sim/moments.ts';
 import type { FlyPose } from '../render/moments.ts';
 import type { Settings } from '../platform/settings.ts';
+import { sightLog } from '../platform/sights.ts';
 import { bandProgress, type JukeboxProbe } from '../audio/jukebox.ts';
 import type { AudioProbe } from '../audio/engine.ts';
 import { RENDER_RATE, STEP, busiestScene, renderMix, type RenderResult, type Scene } from '../audio/offline.ts';
@@ -491,6 +492,11 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     }
     c.n++;
     if (ev.n === 0) c.dry++;
+  });
+  // Every event of the rules that reached the presentation, counted by type (the feedback table's rows: job M6-16).
+  const eventsSeen = new Map<string, number>();
+  g?.parts.listeners?.push((ev) => {
+    eventsSeen.set(ev.t, (eventsSeen.get(ev.t) ?? 0) + 1);
   });
   const hooks: TestHooks = {
     marker: 'hts-test-hooks',
@@ -1155,6 +1161,12 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         jabs: r.hand.jabs,
         dulls: r.hand.dulls,
         sounds: Object.fromEntries(gm.parts.audio.played),
+        // the feedback table's sights by the names its rows give them (platform/sights.ts), and the events of the
+        // rules that reached the presentation, by type, both counted since the page loaded (job M6-16)
+        sights: Object.fromEntries(sightLog),
+        events: Object.fromEntries(eventsSeen),
+        // by pool, pieces written over one in the air, and spray not drawn, its pool full (render/fx.ts; M6-16)
+        cutShort: r.fx.cutShort(),
         audioRunning: gm.parts.audio.running,
         counterText: gm.parts.hud.counter.text,
       };

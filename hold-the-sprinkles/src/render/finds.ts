@@ -17,6 +17,7 @@ import { passProp } from '../content/pass.ts';
 import { findDist, findU, findV } from '../sim/finds.ts';
 import { R_MAJOR, R_TUBE, surfacePoint } from '../sim/geom.ts';
 import { FIND_OUT, FIND_TAKEN, type Sim } from '../sim/state.ts';
+import { saw } from '../platform/sights.ts';
 import { MeshBuilder, wire } from './build.ts';
 import { HEADER, LIGHTING } from './glsl.ts';
 import { wrapOnto } from './pass.ts';
@@ -635,6 +636,9 @@ export class FindsView {
   private readonly meshes: (Mesh | null)[] = [];
   /** Per find, display seconds since it was picked up (-1: not rising). */
   private readonly lift: number[] = [];
+  /** Finds drawn lying bared since they were uncovered (recorded once each: the feedback table's findUncovered), and the shift that was for. */
+  private readonly bared = new Set<number>();
+  private baredSim: Sim | null = null;
   private readonly glintMesh: Mesh;
   private readonly glintPos: Float32Array;
   private readonly glintAttr: Float32Array;
@@ -714,13 +718,17 @@ export class FindsView {
 
   /** A find was picked up: it rises and turns where it lay. */
   pickUp(k: number): void {
-    if (k >= 0 && k < this.lift.length) this.lift[k] = 0;
+    if (k >= 0 && k < this.lift.length) {
+      this.lift[k] = 0;
+      saw('findRise');
+    }
   }
 
   /** A new shift or a save loaded: a find still rising belonged to the last one. */
   reset(): void {
     this.lift.fill(-1);
     this.lifting = 0;
+    this.baredSim = null;
   }
 
   /** The shelf follows the finds picked up (a new shift or a save loaded changes them all at once). */
@@ -759,8 +767,14 @@ export class FindsView {
     let drawn = 0;
     let glints = 0;
     let lifting = 0;
+    // what lies bared already when a shift is first drawn (a save loaded) is not news
+    const news = sim === this.baredSim;
+    if (!news) this.bared.clear();
+    this.baredSim = sim;
     for (let k = 0; k < FINDS.length && k < sim.world.finds.length; k++) {
       const out = s.finds[k] === FIND_OUT;
+      if (!out) this.bared.delete(k);
+      else if (!news) this.bared.add(k);
       let t = this.lift[k];
       if (t >= 0) {
         t += dt;
@@ -782,6 +796,10 @@ export class FindsView {
       }
       const mesh = this.mesh(k);
       mesh.visible = true;
+      if (out && !this.bared.has(k)) {
+        this.bared.add(k);
+        saw('findBare');
+      }
       standAt(u, v, facing(k), mesh.matrix);
       if (t >= 0) {
         // It rises and turns, coming up in front of the eye where it can be seen, and

@@ -18,6 +18,7 @@ import { colonyWorkCell } from '../sim/crew.ts';
 import { DU, DV, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint } from '../sim/geom.ts';
 import type { PlaceKind } from '../sim/place.ts';
 import type { Sim } from '../sim/state.ts';
+import { saw } from '../platform/sights.ts';
 import { MeshBuilder, linearRgb } from './build.ts';
 import { HEADER, LIGHTING, TORUS } from './glsl.ts';
 import { makeSolidMaterial } from './solid.ts';
@@ -606,6 +607,7 @@ export class Placed {
     k.fromV = this.drawnV[i];
     k.t = 0;
     k.dur = Math.min(CARRY_MAX, Math.max(CARRY_MIN, d * CARRY_PACE));
+    saw('boxMoved');
   }
 
   /**
@@ -736,6 +738,7 @@ export class Placed {
 
   /** The see-through model of what is being placed, tinted when the spot is refused. */
   setGhost(kind: PlaceKind | null, u: number, v: number, ok: boolean): void {
+    if (kind && !this.ghostInlet.visible && !this.ghostPost.visible && !this.ghostColony.visible && !this.ghostFlag.visible) saw('carried');
     this.ghostInlet.visible = kind === 'inlet';
     this.ghostPost.visible = kind === 'post';
     this.ghostColony.visible = kind === 'colony';

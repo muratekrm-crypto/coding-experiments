@@ -44,6 +44,7 @@ import { popcount16 } from '../sim/hash.ts';
 import { GU, GU_SHIFT, GV, TILES, TU, TU_SHIFT, TV, slotHash, slotRoll, variantOfRoll } from '../sim/geom.ts';
 import type { Sim } from '../sim/state.ts';
 import { candySlot, isCandyCell, type World } from '../sim/worldgen.ts';
+import { saw } from '../platform/sights.ts';
 import { linearRgb } from './build.ts';
 import { PATTERN_STEP, patternCover, patternMark } from './pattern.ts';
 import { candyFarColour } from './shapes.ts';
@@ -516,6 +517,8 @@ export class WorldTextures {
     // a perk taken or put back (or Last Call) changes which tiles glow: look at every one again
     const glow = glowShareOf(sim);
     if (glow !== this.glowShare) {
+      // Last Call on this shift: every unfinished tile's stragglers glow from now on
+      if (sim.s.lastCall >= 0 && this.glowShare < 1) saw('glow');
       this.glowShare = glow;
       const data = this.dataBytes;
       for (let t = 0; t < TILES; t++) data[t * 4 + 1] = tileFlags(sim, t, data[t * 4 + 1], this.glowShare);

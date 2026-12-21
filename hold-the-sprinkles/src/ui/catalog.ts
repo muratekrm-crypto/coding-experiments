@@ -8,6 +8,7 @@ import { BRANCHES, CATALOG, CERT_ITEM, catalogIndex, groupsOf, levelCount, type 
 import type { StatKey } from '../content/stats.ts';
 import { branchKey, catKey, fmtMoney, fmtPrice, fmtShare, groupKey, t, zoneNameKey } from '../i18n/index.ts';
 import type { UiNav } from '../platform/input.ts';
+import { saw } from '../platform/sights.ts';
 import { itemState, nextPrice, requirementsMet, shareReached } from '../sim/catalog.ts';
 import { rowOffered } from '../sim/modes.ts';
 import { freeToPlace, type PlaceKind } from '../sim/place.ts';
@@ -423,12 +424,14 @@ export class CatalogScreen {
         row.stamp.classList.remove('show');
         void row.stamp.offsetWidth;
         row.stamp.classList.add('show');
+        saw('paid');
       }
       this.paybackIn = 0;
     } else if (ev.t === 'refused' && this.isOpen && this.clock - this.lastBuyAt < 0.5) {
       const key = ev.why === 'money' ? 'cat.refused.money' : ev.why === 'notAtPass' ? 'cat.refused.notAtPass' : 'cat.refused.other';
       this.message.textContent = t(key);
       this.messageLeft = 2.5;
+      saw('refusal');
       this.hold = null;
     }
   }

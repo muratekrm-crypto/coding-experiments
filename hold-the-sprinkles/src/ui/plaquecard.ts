@@ -7,6 +7,7 @@
 
 import { ACHIEVEMENTS } from '../content/achievements.ts';
 import { achKey, fmtInt, t } from '../i18n/index.ts';
+import { saw } from '../platform/sights.ts';
 import { el } from './dom.ts';
 
 /** How long a plate stays, seconds (its CSS animation runs as long). */
@@ -96,6 +97,7 @@ export class PlaqueCard {
   }
 
   private show(index: number): void {
+    saw('plaqueCard');
     const a = ACHIEVEMENTS[index];
     // the last one shown counts any that did not get a plate of their own
     const rest = this.queue.length === 0 ? this.extra : 0;

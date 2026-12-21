@@ -14,6 +14,7 @@
 
 import type { IUniform } from 'three';
 import { FEEDBACK_CAPS } from '../content/feedback.ts';
+import { saw } from '../platform/sights.ts';
 import { wrapPi } from '../sim/dmath.ts';
 import { popcount16 } from '../sim/hash.ts';
 import { DU, DV, GU, GU_MASK, GU_SHIFT, GV, R_TUBE, TILES, TU, TU_SHIFT, V_MAX, ringAt, surfDist, surfacePoint, tileOfCell } from '../sim/geom.ts';
@@ -93,6 +94,8 @@ export class Juice {
   private readonly near = new Uint8Array(TILE_QUEUE);
   private readonly rest = new Int32Array(TILE_QUEUE);
   private readonly restId = new Int32Array(TILE_QUEUE);
+  /** Whether a tile queued for leaps had any of its stragglers drawn this frame (leaping, blown or in its puff). */
+  private readonly drew = new Uint8Array(TILE_QUEUE);
   /** Zones finished since the last frame (their confetti waits for the frame, to fall where the eye is). */
   private confettiOwed = 0;
   private confettiUntil = -1;
@@ -159,10 +162,12 @@ export class Juice {
       case 'pourStart':
       case 'unloadStart':
         this.counters.start(ev.inlet);
+        saw('counterSpin');
         break;
       case 'pourEnd':
       case 'unloadEnd':
         this.counters.end(ev.inlet, ev.n);
+        saw('counterHold');
         break;
       default:
         break;
@@ -286,6 +291,7 @@ export class Juice {
       this.near[k] = near ? 1 : 0;
       this.mouths[k] = near ? this.collector(sim, tile, this.srcs[k], swarm, crew) : -1;
       this.rest[k] = 0;
+      this.drew[k] = 0;
       if (near) this.seen.leapTiles++;
       else this.seen.leapFar++;
     }
@@ -301,6 +307,7 @@ export class Juice {
         continue;
       }
       const mouth = this.mouths[k];
+      this.drew[k] = 1;
       let m = f.masks[i];
       while (m !== 0) {
         const bit = m & -m;
@@ -310,9 +317,8 @@ export class Juice {
         if (drawn < cap && mouth >= 0) {
           this.fx.leap(pieceAsset(w, cell, slot), id, mouth, (drawn / cap) * 0.06);
           drawn++;
-        } else if (drawn < cap && mouth === -2) {
-          const g = sim.s.gust;
-          this.fx.gusted(pieceAsset(w, cell, slot), id, (g ? g.yaw : 0) + (this.rnd() - 0.5) * 0.5, (drawn / cap) * 0.06);
+        } else if (drawn < cap && mouth === -2 && this.fx.gusted(pieceAsset(w, cell, slot), id, (sim.s.gust ? sim.s.gust.yaw : 0) + (this.rnd() - 0.5) * 0.5, (drawn / cap) * 0.06)) {
+          // blown off by the gust that finished the tile (into the spray's pool: when that is full, into the puff)
           drawn++;
         } else {
           this.rest[k]++;
@@ -323,6 +329,7 @@ export class Juice {
     for (let k = 0; k < nt; k++) {
       this.slotOf[this.tiles[k]] = 0;
       if (this.rest[k] > 0) this.fx.puff(this.restId[k], this.rest[k]);
+      if (this.drew[k] !== 0) saw('leap');
       this.seen.leapPuffed += this.rest[k];
     }
     this.seen.leapt += drawn;
@@ -386,6 +393,7 @@ export class Juice {
       }
     }
     if (rest > 0) this.fx.puff(restId, rest);
+    if (drawn + rest > 0) saw('skitter');
     this.seen.areaSkitter += drawn;
     this.seen.areaPuffed += rest;
     this.aloft(drawn, SKITTER_FLIGHT);
@@ -394,6 +402,7 @@ export class Juice {
     const mv = sv / n;
     const spread = Math.sqrt(Math.max(0, suu / n - mu * mu + svv / n - mv * mv));
     this.trail.add(u + mu / ring, v + mv / R_TUBE, Math.min(TRAIL_MAX, Math.max(TRAIL_MIN, spread * 1.3 + TRAIL_PAD)));
+    saw('trail');
   }
 
   /** Confetti over a finished zone: papers thrown up ahead of the player, fluttering down onto the glaze. */
@@ -431,6 +440,7 @@ export class Juice {
     }
     this.confettiUntil = this.fx.time + 2.8;
     this.seen.confettiBursts++;
+    saw('confetti');
     void sim;
   }
 }

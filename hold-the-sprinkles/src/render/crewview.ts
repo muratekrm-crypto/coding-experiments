@@ -16,6 +16,7 @@ import { BLOCKS_U, BLOCK_CELLS, blockCenterU, blockCenterV, botCellOf } from '..
 import { DU, DV, GU_SHIFT, R_MAJOR, R_TUBE, ROW_AREA, V_MAX, ringAt, surfDist, surfacePoint } from '../sim/geom.ts';
 import type { Sim } from '../sim/state.ts';
 import { zipAnchor } from '../sim/travel.ts';
+import { saw } from '../platform/sights.ts';
 import { MeshBuilder } from './build.ts';
 import { standAt } from './placed.ts';
 import { makeSolidMaterial } from './solid.ts';
@@ -93,6 +94,8 @@ interface BotDraw {
   yaw: number;
   /** The drawn bot has been placed at least once. */
   set: boolean;
+  /** The block it was drawn working (-1: none, or its block done), for the feedback table's assign and botDone. */
+  work: number;
 }
 
 const _a = new Float64Array(3);
@@ -158,7 +161,7 @@ export class CrewView {
     }
     while (this.bots.length < s.bots.length) {
       this.bots.push(this.fixed(new Mesh(this.botGeo, this.mat)));
-      this.draw.push({ u: 0, v: 0, yaw: 0, set: false });
+      this.draw.push({ u: 0, v: 0, yaw: 0, set: false, work: -1 });
     }
     for (let i = 0; i < this.bots.length; i++) this.bots[i].visible = i < s.bots.length;
     blobs.length = 0;
@@ -169,6 +172,14 @@ export class CrewView {
       const target = this.where(sim, i);
       if (s.bots[i].trip > 0) trips++;
       const d = this.draw[i];
+      const b = s.bots[i];
+      const work = b.block >= 0 && b.k < BLOCK_CELLS ? b.block : -1;
+      if (d.set && work !== d.work) {
+        // done with its block, it comes back to unload; given one, it heads for it
+        if (d.work >= 0) saw('botBack');
+        if (work >= 0) saw('botOut');
+      }
+      d.work = work;
       if (!d.set) {
         d.u = target.u;
         d.v = target.v;

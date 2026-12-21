@@ -28,9 +28,93 @@ export type ShakeTier = 0 | 2 | 4 | 8;
 /** The view height the shake tiers are measured on: the game is laid out for 1280 x 800 first (docs/SPEC.md, "Heads-up display"). */
 export const SHAKE_LINES = 800;
 
+/**
+ * The sights of the table by name, each recorded as it plays where it is drawn (src/platform/sights.ts: the
+ * renderer, the hand, the heads-up display, the map and the screens), so that a test can ask whether a row's
+ * sight fired as it asks whether its sound did (the sound engine counts every sound by name). `where` it is
+ * drawn; `per`: 'event' when it is recorded once for each time an event starts it (at most once an event: a
+ * merged one is recorded once for all it stands for), 'frame' when it is recorded for each display frame it is
+ * drawn in (a rate, as the area tools' pieces). Job M6-16 (VER-044).
+ */
+export const SIGHTS = {
+  // ---- the world ----
+  flyer: { where: 'world', per: 'event', what: 'a plucked piece pops off and arcs into the pouch (fx.ts pluck)' },
+  skitter: { where: 'world', per: 'frame', what: 'the brush\'s, the scraper\'s or the deck\'s pieces skitter before they lift, or their puff past the cap (juice.ts)' },
+  skid: { where: 'world', per: 'frame', what: 'the vac\'s pieces skid into its nozzle (renderer.ts pulls)' },
+  trail: { where: 'world', per: 'frame', what: 'a point of the glossy trail laid on the glaze just cleaned (trail.ts)' },
+  stream: { where: 'world', per: 'frame', what: 'poured pieces stream into the funnel (renderer.ts pourPieces)' },
+  counterSpin: { where: 'world', per: 'event', what: 'an inlet\'s own counter starts spinning (counters.ts)' },
+  counterHold: { where: 'world', per: 'event', what: 'an inlet\'s counter rolls to the run\'s total and holds it (counters.ts)' },
+  leap: { where: 'world', per: 'event', what: 'a finished tile\'s stragglers leap to whoever finished it, or their puff (juice.ts)' },
+  wipe: { where: 'world', per: 'event', what: 'a gloss wipe across a finished tile, or the wipe it joined (sheen.ts)' },
+  zoneWipe: { where: 'world', per: 'event', what: 'a gloss wipe across a whole finished zone (sheen.ts)' },
+  confetti: { where: 'world', per: 'event', what: 'confetti thrown over the player for a zone finished (juice.ts)' },
+  wave: { where: 'world', per: 'event', what: 'a colour wave across a newly certified zone (sheen.ts)' },
+  carried: { where: 'world', per: 'event', what: 'a placed thing comes up seen-through, to be carried (placed.ts)' },
+  boxMoved: { where: 'world', per: 'event', what: 'an ant colony\'s box picks itself up and goes (placed.ts)' },
+  botOut: { where: 'world', per: 'event', what: 'a busbot drawn heading for a block it was given (crewview.ts)' },
+  botBack: { where: 'world', per: 'event', what: 'a busbot drawn done with its block, back and unloading (crewview.ts)' },
+  cloudMove: { where: 'world', per: 'event', what: 'the parked swarm\'s flag drawn somewhere new, its cloud following (swarm.ts)' },
+  swath: { where: 'world', per: 'event', what: 'a gust\'s swath drawn on the glaze from where a leg of it starts (renderer.ts)' },
+  swathFade: { where: 'world', per: 'event', what: 'a gust\'s swath taken off the glaze as it dies away (renderer.ts)' },
+  spark: { where: 'world', per: 'frame', what: 'sparks out of popping candy near the eye (renderer.ts candyPops)' },
+  mug: { where: 'world', per: 'event', what: 'the giant hand\'s mug comes in over the frosting (moments.ts)' },
+  splash: { where: 'world', per: 'event', what: 'the drip splashes on the glaze, and its puddle (moments.ts)' },
+  flyDown: { where: 'world', per: 'event', what: 'a housefly drawn landing on the glaze, wings folded (moments.ts)' },
+  findBare: { where: 'world', per: 'event', what: 'a find drawn lying bared on the glaze (finds.ts)' },
+  findRise: { where: 'world', per: 'event', what: 'a find picked up rises and turns (finds.ts)' },
+  decoration: { where: 'world', per: 'event', what: 'a staff party decoration goes up at the Pass (party.ts)' },
+  glow: { where: 'world', per: 'event', what: 'every unfinished tile\'s stragglers glow (Last Call; straggler.ts)' },
+  spotlight: { where: 'world', per: 'event', what: 'a spotlight comes up on the last sprinkle (spotlight.ts)' },
+  endingHand: { where: 'world', per: 'event', what: 'the giant hand comes for the plate (ending.ts)' },
+  // ---- the hand and the view ----
+  sweep: { where: 'hand', per: 'event', what: 'the brush sweeps across the reticle (hand.ts stroke)' },
+  toolSwap: { where: 'hand', per: 'event', what: 'the tool in the hand is lowered and the new one raised (hand.ts)' },
+  dullJab: { where: 'hand', per: 'event', what: 'the tool\'s dull jab that stops and judders (hand.ts dull)' },
+  remoteClick: { where: 'hand', per: 'event', what: 'the Fan Remote clicks forward (hand.ts click)' },
+  bellPress: { where: 'hand', per: 'event', what: 'the hand jabs down on the service bell (hand.ts press)' },
+  shake: { where: 'view', per: 'event', what: 'the view shakes at the row\'s tier (shake.ts)' },
+  hop: { where: 'view', per: 'event', what: 'the view rises off the glaze with a hop (renderer.ts)' },
+  land: { where: 'view', per: 'event', what: 'the view settles back on the glaze (renderer.ts)' },
+  ride: { where: 'view', per: 'event', what: 'the view goes into the tube or onto the zipline (renderer.ts)' },
+  arrive: { where: 'view', per: 'event', what: 'the view comes out at the far end of a ride (renderer.ts)' },
+  // ---- the heads-up display ----
+  reticle: { where: 'hud', per: 'event', what: 'the reticle pulses (hud.ts)' },
+  swell: { where: 'hud', per: 'event', what: 'the pouch icon swells from 80% full (hud.ts)' },
+  bounce: { where: 'hud', per: 'event', what: 'the pouch icon (or the hopper\'s meter) bounces and turns solid (hud.ts)' },
+  slip: { where: 'hud', per: 'event', what: 'a sales slip printed over the pouch, or the slip still up added to (hud.ts)' },
+  statFlash: { where: 'hud', per: 'event', what: 'the stat a purchase changed flashes its new value (hud.ts)' },
+  hint: { where: 'hud', per: 'event', what: 'a line under the counter: a hint or a note (hud.ts)' },
+  prompt: { where: 'hud', per: 'event', what: 'a contextual prompt over the reticle says it (hud.ts)' },
+  flip: { where: 'hud', per: 'event', what: 'the counter\'s digits flip with overshoot (hud.ts)' },
+  banner: { where: 'hud', per: 'event', what: 'a ticket banner drops under the counter (hud.ts)' },
+  starsPop: { where: 'hud', per: 'event', what: 'the stars tag pops the stars paid (hud.ts)' },
+  moneyPop: { where: 'hud', per: 'event', what: 'money paid pops under the wages, or is added to the pop still up (hud.ts)' },
+  findCard: { where: 'hud', per: 'event', what: 'a find\'s card slides in (hud.ts)' },
+  plaqueCard: { where: 'hud', per: 'event', what: 'a plaque\'s card slides in (hud.ts)' },
+  ticketPrint: { where: 'hud', per: 'event', what: 'a ticket prints onto the rail (rail.ts)' },
+  ticketSpike: { where: 'hud', per: 'event', what: 'a filled ticket is stamped and spiked (rail.ts)' },
+  ticketDrop: { where: 'hud', per: 'event', what: 'a ticket not filled drops off the rail (rail.ts)' },
+  rushTag: { where: 'hud', per: 'event', what: 'the lunch rush\'s tag is clipped under the rail (rail.ts)' },
+  rushStamp: { where: 'hud', per: 'event', what: 'a ticket printed in the rush is stamped with its doubled tip (rail.ts)' },
+  // ---- the map and the screens ----
+  mapOutline: { where: 'map', per: 'event', what: 'a certified zone\'s outline draws itself on the map, when it is open (mapfx.ts)' },
+  mapWipe: { where: 'map', per: 'event', what: 'a finished zone\'s wipe plays on the map, when it is open (mapfx.ts)' },
+  findPin: { where: 'map', per: 'event', what: "a find's marker, the first time the map shows it" },
+  mapSays: { where: 'map', per: 'event', what: 'the map says what its order did (map.ts)' },
+  refusal: { where: 'screen', per: 'event', what: 'the screen that asked says why it was refused (catalog.ts, map.ts)' },
+  paid: { where: 'screen', per: 'event', what: 'the item is stamped PAID in the catalog (catalog.ts)' },
+  chalk: { where: 'screen', per: 'event', what: 'the house rules board drawn again for a rule taken or put back (perks.ts, pass.ts)' },
+  receipt: { where: 'screen', per: 'event', what: 'the away receipt is printed (main.ts)' },
+} as const satisfies Record<string, { where: 'world' | 'hand' | 'view' | 'hud' | 'map' | 'screen'; per: 'event' | 'frame'; what: string }>;
+
+export type Sight = keyof typeof SIGHTS;
+
 export interface FeedbackRow {
   /** What the player sees, in plain words (empty when nothing). */
   sight: string;
+  /** Its sight by the names it is recorded under as it plays (SIGHTS); empty when it has none of its own. */
+  seen: readonly Sight[];
   /** The sounds it plays, by their names in the sound bank (src/audio/synth.ts), first the main one. */
   sound: readonly string[];
   weight: Weight;
@@ -90,6 +174,7 @@ export const FEEDBACK_CAPS = {
   /**
    * Leaping and skittering pieces in the air at once: they fly in the flyers' ring pools (fx.ts FLYER_CAP, 384 a
    * topping) with the plucks, and past this the rest of a frame's are its puff, so that none is overwritten in flight.
+   * The pieces blown off by popping candy and by a gust each have a pool of their own (fx.ts).
    */
   flyersAloft: 320,
   /** Merged puffs alive at once (a ring: the oldest gives way, and it has faded by then). */
@@ -112,6 +197,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   // ---- the verb ----------------------------------------------------------------------------------------
   pluck: {
     sight: 'The piece pops off, spins and arcs into the pouch in 165 ms; the reticle pulses; a tiny shine is left on the glaze; the hand jabs.',
+    seen: ['flyer', 'reticle'],
     sound: ['tick0'],
     weight: 1,
     secs: 0.5,
@@ -121,6 +207,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   areaTools: {
     sight: 'Brush and scraper: the pieces skitter a short way along the stroke, then lift into the pouch; the vac skids them to its nozzle. A glossy trail, wet and bright, is left on the cleaned glaze and dries in 1.4 s (only where the glaze is clean).',
+    seen: ['skitter', 'trail', 'skid'],
     sound: ['brush', 'scrape', 'vac'],
     weight: 1,
     secs: 1.4,
@@ -130,6 +217,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   stroke: {
     sight: 'The brush sweeps across the reticle (the hand); what it took skitters (areaTools).',
+    seen: ['sweep'],
     sound: ['brush'],
     weight: 1,
     secs: 0.25,
@@ -139,6 +227,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   tool: {
     sight: 'The tool in the hand changes; the tool card names it.',
+    seen: ['toolSwap'],
     sound: [],
     weight: 1,
     secs: 0.18,
@@ -149,6 +238,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   pouchNear: {
     sight: 'The pouch icon swells (scaled up 6%) from 80% full.',
+    seen: ['swell'],
     sound: ['fill'],
     weight: 2,
     secs: 0.16,
@@ -159,6 +249,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   pouchFull: {
     sight: 'The pouch icon bounces and turns solid (its tag cherry all over, its words in paper); a press of the tool meets a dull, stunted jab.',
+    seen: ['bounce'],
     sound: ['thump'],
     weight: 2,
     secs: 0.36,
@@ -169,6 +260,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   hopperFull: {
     sight: 'As the pouch full: the meter (the Glazier\'s hopper) bounces and turns solid; the deck meets a dull jab.',
+    seen: ['bounce'],
     sound: ['thump'],
     weight: 2,
     secs: 0.36,
@@ -179,6 +271,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   blocked: {
     sight: 'The tool gives a dull response (a short jab that stops and judders); a hint says why when the reason is not the pouch.',
+    seen: ['dullJab'],
     sound: ['dull'],
     weight: 2,
     secs: 0.22,
@@ -188,6 +281,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   refused: {
     sight: 'The screen that asked says why in plain words (the catalog row, the map\'s message, a hint).',
+    seen: ['refusal'],
     sound: ['dull'],
     weight: 2,
     secs: 3,
@@ -198,6 +292,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   // ---- the money -----------------------------------------------------------------------------------------
   pourStart: {
     sight: 'A stream into the funnel as wide as the pour rate; the inlet\'s own counter starts spinning.',
+    seen: ['stream', 'counterSpin'],
     sound: ['rattle', 'tally'],
     weight: 2,
     secs: 0.42,
@@ -207,6 +302,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   pourEnd: {
     sight: 'The inlet\'s counter rolls to the run\'s total and holds it; a sales slip prints over the pouch.',
+    seen: ['counterHold', 'slip'],
     sound: ['register'],
     weight: 3,
     secs: 2,
@@ -216,6 +312,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   unloadStart: {
     sight: 'The hopper unloads into the inlet; its counter spins.',
+    seen: ['counterSpin'],
     sound: ['rattle', 'tally'],
     weight: 2,
     secs: 0.42,
@@ -225,6 +322,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   unloadEnd: {
     sight: 'The counter holds the run\'s total; a sales slip prints over the meter.',
+    seen: ['counterHold', 'slip'],
     sound: ['register'],
     weight: 3,
     secs: 2,
@@ -234,6 +332,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   buy: {
     sight: 'The item is stamped PAID at a slight angle with a 140 ms overshoot; the stat it changed flashes its new value on the heads-up display for 2 s.',
+    seen: ['paid', 'statFlash'],
     sound: ['stamp', 'drawer'],
     weight: 3,
     secs: 2,
@@ -245,6 +344,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   // ---- the work getting done -------------------------------------------------------------------------------
   tileDone: {
     sight: 'The stragglers leap to the collector (the pouch, the hopper, the bot, the post, the swarm, the colony: whoever finished it); a gloss wipe crosses the tile in 300 ms.',
+    seen: ['leap', 'wipe'],
     sound: ['tile', 'shimmer'],
     weight: 3,
     secs: 0.55,
@@ -254,6 +354,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   zoneDone: {
     sight: 'A gloss wipe rolls across the whole zone, from the player outward; confetti falls round the player; the map shows the wipe across the zone; a lasting note says how much the zone paid.',
+    seen: ['zoneWipe', 'confetti', 'mapWipe', 'hint', 'shake'],
     sound: ['jingle'],
     weight: 5,
     secs: 2.6,
@@ -264,6 +365,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   cert: {
     sight: 'A colour wave rolls once across the new zone, from the nearest of it to the farthest; its outline draws itself on the map; a note says it went through.',
+    seen: ['wave', 'mapOutline', 'hint'],
     sound: ['chord', 'stamp'],
     weight: 4,
     secs: 2.4,
@@ -273,6 +375,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   milestone: {
     sight: 'Counter digits flip with overshoot; a ticket banner; the light shifts if a time-of-day step was crossed (the time of day moves on with the milestones, so a step is crossed only at one); an 80 ms hit-pause; the view shakes a little.',
+    seen: ['flip', 'banner', 'shake'],
     sound: ['fanfare', 'ratchet'],
     weight: 5,
     secs: 6,
@@ -283,6 +386,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   stars: {
     sight: 'The stars tag pops the stars paid.',
+    seen: ['starsPop'],
     sound: [],
     weight: 2,
     secs: 2,
@@ -294,6 +398,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   // ---- the crew and the machines ------------------------------------------------------------------------------
   place: {
     sight: 'The thing lands where it was put; a hint names it.',
+    seen: ['hint'],
     sound: ['set'],
     weight: 2,
     secs: 3,
@@ -303,6 +408,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   pickup: {
     sight: 'The thing comes up, seen-through, to be carried.',
+    seen: ['carried'],
     sound: ['pickup'],
     weight: 2,
     secs: 0.2,
@@ -312,6 +418,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   move: {
     sight: 'The map says it was moved; the thing stands at its new place.',
+    seen: ['mapSays'],
     sound: [],
     weight: 1,
     secs: 4,
@@ -322,6 +429,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   flagMoved: {
     sight: 'The parked swarm\'s flag stands somewhere new and the cloud follows it.',
+    seen: ['cloudMove'],
     sound: [],
     weight: 0,
     secs: 0,
@@ -332,6 +440,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   colonyMoved: {
     sight: 'An ant colony\'s box picks itself up and moves.',
+    seen: ['boxMoved'],
     sound: ['pickup'],
     weight: 1,
     secs: 1,
@@ -341,6 +450,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   assign: {
     sight: 'The busbot heads for its block (on the map and in the world).',
+    seen: ['botOut'],
     sound: ['beep'],
     weight: 1,
     secs: 0,
@@ -350,6 +460,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   botDone: {
     sight: 'The busbot comes back and unloads.',
+    seen: ['botBack'],
     sound: ['beep'],
     weight: 1,
     secs: 0,
@@ -359,6 +470,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   away: {
     sight: 'The away receipt: what the crew did while the player was gone.',
+    seen: ['receipt'],
     sound: [],
     weight: 3,
     secs: 0,
@@ -370,15 +482,17 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   // ---- tools and moments ---------------------------------------------------------------------------------------
   gust: {
     sight: 'The remote clicks; the ceiling fan spins up; wind streaks race along the swath; the pieces in it are blown off low and fast.',
+    seen: ['remoteClick', 'swath'],
     sound: ['gust'],
     weight: 3,
     secs: 1.2,
     size: 0.6,
     shake: 0,
-    cap: { limit: '640 wind streaks a second (24 a frame), 48 blown pieces a frame', merge: 'the streaks stand for the air and the strip it bares; with reduced flashing they are fainter (D356)' },
+    cap: { limit: '640 wind streaks a second (24 a frame), 48 blown pieces a frame (with the leaping pieces of the tiles it finishes, 24), 384 in the air a topping in its own pool', merge: 'the streaks stand for the air and the strip it bares, the blown pieces for what it took (past their pool they are not drawn, and never cut short what is in the air); with reduced flashing they are fainter (D356)' },
   },
   gustBounce: {
     sight: 'The gust turns back off the frosting\'s edge.',
+    seen: ['swath'],
     sound: ['whoosh'],
     weight: 2,
     secs: 0.6,
@@ -388,6 +502,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   gustEnd: {
     sight: 'The swath fades.',
+    seen: ['swathFade'],
     sound: [],
     weight: 1,
     secs: 0.3,
@@ -398,6 +513,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   fuse: {
     sight: 'The piece of popping candy is lit and begins to fizz.',
+    seen: [],
     sound: [],
     weight: 1,
     secs: 0,
@@ -408,6 +524,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   pop: {
     sight: 'Cells pop in a spreading wave, about 40 ms per ring; sparks and a small burst at each (no burst with reduced flashing); pieces blown off.',
+    seen: ['spark'],
     sound: ['pop0', 'crackle'],
     weight: 1,
     secs: 0.5,
@@ -417,6 +534,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   chain: {
     sight: 'The chain has burnt out: the last sparks fade.',
+    seen: [],
     sound: [],
     weight: 2,
     secs: 0,
@@ -427,6 +545,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   drip: {
     sight: 'The coffee splashes on the glaze and dissolves the tiles it fell on; the puddle dries to a ring; the view shakes a little.',
+    seen: ['splash', 'moneyPop', 'shake'],
     sound: ['splash'],
     weight: 4,
     secs: 8,
@@ -436,6 +555,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   mugLifted: {
     sight: 'The giant hand lifts the mug at Table 7.',
+    seen: ['mug'],
     sound: ['mug'],
     weight: 3,
     secs: 3,
@@ -445,6 +565,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   flyLanded: {
     sight: 'A housefly lands, with its buzz.',
+    seen: ['flyDown'],
     sound: ['buzz'],
     weight: 2,
     secs: 0,
@@ -454,6 +575,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   flyShooed: {
     sight: 'The fly goes; its tip pops under the wages.',
+    seen: ['moneyPop'],
     sound: ['register'],
     weight: 2,
     secs: 2,
@@ -463,6 +585,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   findUncovered: {
     sight: 'The find lies bared on the glaze and glints.',
+    seen: ['findBare'],
     sound: [],
     weight: 2,
     secs: 0,
@@ -472,7 +595,8 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
     none: 'Its glint in the world is the news; the fork and the hint tell the rest.',
   },
   findMarked: {
-    sight: 'A marker on the map; a hint says so.',
+    sight: 'A marker on the map; a hint says so when the fork pinned it or the crew reported it.',
+    seen: ['findPin'],
     sound: [],
     weight: 2,
     secs: 4,
@@ -483,6 +607,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   find: {
     sight: 'Time slows to 60% for 0.6 s; the object rises and turns; its card slides in.',
+    seen: ['findRise', 'findCard'],
     sound: ['sting'],
     weight: 4,
     secs: 4,
@@ -494,6 +619,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   // ---- the Pass -------------------------------------------------------------------------------------------------
   ticketPrinted: {
     sight: 'A ticket prints onto the rail (250 ms in six steps).',
+    seen: ['ticketPrint'],
     sound: ['printer'],
     weight: 2,
     secs: 0.25,
@@ -503,6 +629,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   ticketDone: {
     sight: 'The ticket is stamped and spiked on the check spindle; its tip pops under the wages.',
+    seen: ['ticketSpike', 'moneyPop'],
     sound: ['bell'],
     weight: 3,
     secs: 2,
@@ -512,6 +639,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   ticketGone: {
     sight: 'The ticket leaves the rail; a hint says its target ran out.',
+    seen: ['ticketDrop', 'hint'],
     sound: [],
     weight: 2,
     secs: 5,
@@ -521,7 +649,8 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
     none: 'No sound: nothing was won or lost by the player.',
   },
   ticketBack: {
-    sight: 'The ticket comes back to the rail; a hint says so.',
+    sight: 'The ticket leaves the rail for the deck (the next one prints in its place, when the deck has one); a hint says it will come back.',
+    seen: ['ticketDrop', 'hint'],
     sound: [],
     weight: 2,
     secs: 5,
@@ -532,6 +661,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   ticketSwapped: {
     sight: 'The ticket goes under the deck and another prints in its place.',
+    seen: ['ticketDrop', 'ticketPrint'],
     sound: ['printer'],
     weight: 1,
     secs: 0.25,
@@ -541,6 +671,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   lunchRush: {
     sight: 'The bell at the Pass, twice; the next ticket pays double.',
+    seen: ['rushTag', 'hint'],
     sound: ['bell'],
     weight: 3,
     secs: 0,
@@ -550,6 +681,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   rushServed: {
     sight: 'The printed ticket shows its doubled tip.',
+    seen: ['rushStamp'],
     sound: [],
     weight: 2,
     secs: 0,
@@ -560,6 +692,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   perk: {
     sight: 'Chalk on the board for a rule taken, an eraser for one put back.',
+    seen: ['chalk'],
     sound: ['chalk', 'erase'],
     weight: 3,
     secs: 0.4,
@@ -569,6 +702,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   achievement: {
     sight: 'A plaque goes up at the Pass; its card slides in.',
+    seen: ['plaqueCard'],
     sound: ['plaque'],
     weight: 3,
     secs: 4,
@@ -578,6 +712,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   fundOpen: {
     sight: 'A note: the spare wages go to the staff party from here on.',
+    seen: ['hint'],
     sound: ['horn'],
     weight: 3,
     secs: 5,
@@ -587,6 +722,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   party: {
     sight: 'A decoration goes up in the diner.',
+    seen: ['decoration', 'hint'],
     sound: ['horn'],
     weight: 2,
     secs: 1,
@@ -595,10 +731,11 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
     cap: NO_CAP,
   },
   // ---- moving about ---------------------------------------------------------------------------------------------------
-  hop: { sight: 'The view rises with the hop.', sound: ['hop'], weight: 1, secs: 0.4, size: 0.05, shake: 0, cap: NO_CAP },
-  land: { sight: 'The view settles.', sound: ['land'], weight: 1, secs: 0.2, size: 0.03, shake: 0, cap: NO_CAP },
+  hop: { sight: 'The view rises with the hop.', seen: ['hop'], sound: ['hop'], weight: 1, secs: 0.4, size: 0.05, shake: 0, cap: NO_CAP },
+  land: { sight: 'The view settles.', seen: ['land'], sound: ['land'], weight: 1, secs: 0.2, size: 0.03, shake: 0, cap: NO_CAP },
   edge: {
     sight: 'A hint: the frosting ends here.',
+    seen: ['prompt'],
     sound: [],
     weight: 1,
     secs: 2.5,
@@ -609,6 +746,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   travelStart: {
     sight: 'Into the tube (the view fades if set) or onto the zipline.',
+    seen: ['ride'],
     sound: ['whoosh', 'zip'],
     weight: 2,
     secs: 1,
@@ -617,10 +755,11 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
     cap: NO_CAP,
     reduced: 'the ride camera follows its own settings',
   },
-  travelEnd: { sight: 'Out at the far end.', sound: ['land'], weight: 1, secs: 0.2, size: 0.05, shake: 0, cap: NO_CAP },
+  travelEnd: { sight: 'Out at the far end.', seen: ['arrive'], sound: ['land'], weight: 1, secs: 0.2, size: 0.05, shake: 0, cap: NO_CAP },
   // ---- the end ------------------------------------------------------------------------------------------------------------
   lastCall: {
     sight: 'Last Call\'s banner; every unfinished tile\'s stragglers glow; the view shakes a little.',
+    seen: ['banner', 'glow', 'shake'],
     sound: ['bell'],
     weight: 5,
     secs: 7,
@@ -630,6 +769,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   lastOne: {
     sight: 'Everything else stops; a spotlight on the last sprinkle; the counter reads 1; the call home.',
+    seen: ['banner', 'spotlight'],
     sound: ['register'],
     weight: 5,
     secs: 7,
@@ -639,6 +779,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   cleared: {
     sight: 'The last sprinkle is plucked: 1.2 s of silence.',
+    seen: [],
     sound: [],
     weight: 5,
     secs: 1.2,
@@ -649,6 +790,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   bell: {
     sight: 'The service bell is rung by hand.',
+    seen: ['bellPress'],
     sound: ['bell'],
     weight: 1,
     secs: 0.2,
@@ -658,6 +800,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   ending: {
     sight: 'Order up: the giant hand takes the plate; the room seen from it; the review.',
+    seen: ['endingHand'],
     sound: ['bell'],
     weight: 5,
     secs: 20,
@@ -668,6 +811,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
   },
   reviewAmended: {
     sight: 'The review is amended on the ending\'s card.',
+    seen: ['hint'],
     sound: [],
     weight: 2,
     secs: 0,

@@ -24,10 +24,11 @@ import type { Page } from '@playwright/test';
 import { FINDS } from '../../src/content/finds.ts';
 import { FEEDBACK_CAPS, FEEDBACK_TIMES } from '../../src/content/feedback.ts';
 import { passProp } from '../../src/content/pass.ts';
-import { TOOL_BRUSH, TOOL_SCRAPER } from '../../src/content/tools.ts';
+import { TOOL_BRUSH, TOOL_SCRAPER, TOOL_VAC } from '../../src/content/tools.ts';
 import { DU, DV, EYE_HEIGHT, R_MAJOR, R_TUBE, TU, TU_SHIFT, TV, V_MAX } from '../../src/sim/geom.ts';
 import { BTN_USE } from '../../src/sim/state.ts';
 import { tIn } from '../../src/i18n/index.ts';
+import { VAC_PIECES_PER_FRAME } from '../../src/render/renderer.ts';
 import { SHAKE_HZ, SHAKE_SECS } from '../../src/render/shake.ts';
 import { FLASHES_PER_SECOND, FlashMeter, FullScreenMeter } from '../../tools/flash.ts';
 import { decodePng } from '../../tools/png.ts';
@@ -301,6 +302,69 @@ test('the brush and the scraper: what they take skitters a short way before it l
   expect(scraped).toBeGreaterThan(10);
   expect(g1.skitter - g0.skitter + (g1.puffFor - g0.puffFor)).toBe(scraped);
   expect(g1.trail.laid - g0.trail.laid).toBeGreaterThan(0);
+});
+
+test("the crumb vac: what it takes skids a short way over the glaze toward the nozzle before it lifts in, eight a frame, the rest of the frame's in a puff", async ({ page }) => {
+  test.setTimeout(300_000);
+  await stageAt(page, `${own([['vac.unlock', 1], ALL_CERTS])}\n past();\n${IN_ZONE(2, 1.5)}\n${SETTLED}\n h.command({ t: 'tool', tool: ${TOOL_VAC} });`);
+  await hintsDone(page);
+  await page.evaluate(() => {
+    const h = window.__hts!;
+    const cam = h.state().camera as { yaw: number };
+    h.look(cam.yaw, -0.5);
+  });
+  await frames(page, 6);
+  const f0 = await feedback(page);
+  const s0 = await state(page);
+  // the button held frame by frame with the view turning a little onto untouched glaze: the pieces pulled each frame,
+  // and the view caught three frames into the first pull (a sixth of the way through its flight: still skidding)
+  const per = (await page.evaluate(
+    ([use, vac]) => {
+      const h = window.__hts!;
+      const cam = h.state().camera as { yaw: number; pitch: number };
+      const out: { pulls: number; taken: number; skid: number }[] = [];
+      let last = h.feedback() as unknown as { pulls: number; sights: Record<string, number> };
+      let took = (h.state().removedBy as number[])[vac];
+      for (let k = 0; k < 30; k++) {
+        const yaw = cam.yaw + 0.004 * k;
+        h.look(yaw, cam.pitch);
+        h.play(1, { yaw, aimYaw: yaw, aimPitch: cam.pitch, buttons: use }, 1 / 60);
+        const f = h.feedback() as unknown as { pulls: number; sights: Record<string, number> };
+        const now = (h.state().removedBy as number[])[vac];
+        out.push({ pulls: f.pulls - last.pulls, taken: now - took, skid: (f.sights.skid ?? 0) - (last.sights.skid ?? 0) });
+        last = f;
+        took = now;
+      }
+      return out;
+    },
+    [BTN_USE, TOOL_VAC] as const,
+  )) as { pulls: number; taken: number; skid: number }[];
+  const first = per.findIndex((p) => p.pulls > 0);
+  expect(first, 'the vac pulled').toBeGreaterThanOrEqual(0);
+  // replayed from the same staging the frames are the same, so the shot is taken on a second pass: the button let go,
+  // then held again for three frames (the pull's skid lasts its first 18%: 47 ms of the 0.26 s flight)
+  await page.evaluate(() => window.__hts!.play(1, {}, 1 / 60));
+  await frames(page, 30);
+  await page.evaluate((use) => {
+    const h = window.__hts!;
+    const cam = h.state().camera as { yaw: number; pitch: number };
+    for (let k = 0; k < 3; k++) h.play(1, { yaw: cam.yaw, aimYaw: cam.yaw, aimPitch: cam.pitch, buttons: use }, 1 / 60);
+  }, BTN_USE);
+  await shot(page, 'vac-skid');
+  const f1 = await feedback(page);
+  const s1 = await state(page);
+  const taken = s1.removedBy[TOOL_VAC] - s0.removedBy[TOOL_VAC];
+  const pulls = (f1 as unknown as { pulls: number }).pulls - (f0 as unknown as { pulls: number }).pulls;
+  console.log(`[juice] vac: ${taken} sprinkles over 33 frames; pulled ${pulls} (most in a frame ${Math.max(...per.map((p) => p.pulls))}), puffs for ${f1.puffFor - f0.puffFor}; frames recorded as a skid ${per.filter((p) => p.skid > 0).length} of ${per.filter((p) => p.taken > 0).length} that took something`);
+  expect(taken).toBeGreaterThan(10);
+  // every frame that took something pulled pieces and recorded the skid; at most eight a frame, the rest in its puff
+  for (const p of per) {
+    expect(p.pulls).toBe(Math.min(p.taken, VAC_PIECES_PER_FRAME));
+    expect(p.skid).toBe(p.taken > 0 ? 1 : 0);
+  }
+  expect(pulls + (f1.puffFor - f0.puffFor)).toBe(taken);
+  // and its texture, by the rate (not one sound per piece)
+  expect((f1.sounds.vac ?? 0) - (f0.sounds.vac ?? 0)).toBeGreaterThan(0);
 });
 
 test('the pouch: nearly full it swells and the fill tone rises; full it bounces and turns solid with a thump; a press then is a dull jab of the tool', async ({ page }) => {

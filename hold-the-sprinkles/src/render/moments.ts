@@ -21,6 +21,7 @@ import { wrapPi } from '../sim/dmath.ts';
 import { DU, DV, GU, R_TUBE, V_MAX, ringAt, surfaceFrame, surfacePoint, tileCenterU, tileCenterV } from '../sim/geom.ts';
 import { DRIP_FALL_TICKS } from '../sim/moments.ts';
 import { TICK_HZ } from '../sim/state.ts';
+import { saw } from '../platform/sights.ts';
 import { MeshBuilder, ellipsoid, wire } from './build.ts';
 import { HEADER, LIGHTING } from './glsl.ts';
 import { standAt } from './placed.ts';
@@ -433,6 +434,8 @@ export class MomentsView {
   private following = false;
   /** Seconds since the last drip landed (-1: none to show). */
   private landedFor = -1;
+  /** The fly has been drawn sitting since it came in (its landing recorded). */
+  private sat = false;
   private seed = 7;
   /** How much the light is dimmed this frame (the renderer applies it to the key light). */
   dim = 0;
@@ -497,6 +500,7 @@ export class MomentsView {
     }
     this.following = false;
     this.landedFor = 0;
+    saw('splash');
     this.seed = (this.tiles[0] * 2654435761) >>> 0 || 7;
     for (const d of this.droplets) {
       const a = this.rnd() * Math.PI * 2;
@@ -540,6 +544,7 @@ export class MomentsView {
 
     // ---- the drip on its way ----
     if (drip.since >= 0 && drip.tiles.length > 0) {
+      if (!this.following || drip.tiles[0] !== this.tiles[0]) saw('mug');
       if (!this.following || drip.tiles[0] !== this.tiles[0] || drip.since < 0.05) {
         // a new drip: the mug comes in along the way from the player to the spot, fixed from now on
         const [a, b] = [wrapPi(drip.u - f.playerU) * ringAt(drip.v), (drip.v - f.playerV) * R_TUBE];
@@ -640,6 +645,12 @@ export class MomentsView {
     seen.fly = fly.on !== 0;
     seen.flying = fly.on !== 0 && fly.flying > 0.5;
     seen.rubbing = fly.on !== 0 && fly.rub > 0.05;
+    // the fly drawn sitting on the glaze for the first time this visit: it has landed
+    if (fly.on === 0) this.sat = false;
+    else if (!seen.flying && !this.sat) {
+      this.sat = true;
+      saw('flyDown');
+    }
     if (fly.on === 0) {
       this.fly.visible = false;
       this.legs.visible = false;

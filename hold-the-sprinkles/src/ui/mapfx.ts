@@ -9,6 +9,7 @@
 // (what is left, tile by tile) is the same before, during and after.
 
 import { FEEDBACK_CAPS, FEEDBACK_TIMES } from '../content/feedback.ts';
+import { saw } from '../platform/sights.ts';
 import type { SimEvent } from '../sim/state.ts';
 
 export type MapNewsKind = 'outline' | 'wipe';
@@ -110,6 +111,7 @@ export class MapFx {
     for (let i = this.news.length - 1; i >= 0; i--) {
       const n = this.news[i];
       const secs = n.kind === 'outline' ? FEEDBACK_TIMES.mapOutline : FEEDBACK_TIMES.mapWipe;
+      if (n.t < 0) saw(n.kind === 'outline' ? 'mapOutline' : 'mapWipe');
       n.t = n.t < 0 ? 0 : n.t + dt;
       if (n.t >= secs) {
         this.news.splice(i, 1);
