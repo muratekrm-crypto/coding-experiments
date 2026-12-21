@@ -17,7 +17,7 @@ import { t, type StrKey } from '../i18n/index.ts';
 import type { Action, CaptureKind } from '../platform/input.ts';
 import { SLOTS, clearSlot, conflictsOf, fixedSlot, overridesOf, place, resetAction, slotsOf, tableOf, type BindDevice, type Refusal, type Table } from '../platform/rebind.ts';
 import type { SettingsStore } from '../platform/settings.ts';
-import { el, fillRich, keyMark, setText } from './dom.ts';
+import { codeMark, el, fillRich, keyMark, padMark, setText } from './dom.ts';
 import { keycap } from './icons.ts';
 
 /** What the page needs from the input layer. */
@@ -339,11 +339,11 @@ export class BindingsPage {
       text = t(this.listening.device === 'kbm' ? 'bind.listenKbm' : 'bind.listenPad', { action: name, back: 'B' });
     } else if (this.pending) {
       const p = this.pending;
-      text = t('bind.conflict', { key: keyMark(this.host.codeLabel(p.code)), actions: namesOf(p.others) });
+      text = t('bind.conflict', { key: codeMark(p.code, this.host.codeLabel(p.code)), actions: namesOf(p.others) });
       const old = slotsOf(table[p.action], p.code.startsWith('pad:') ? 'pad' : 'kbm')[p.index];
       const swap = place(table, p.action, p.index, p.code, 'swap');
       if (!swap.ok) note = refusalString(swap.refusal);
-      else note = old ? t('bind.swapGives', { actions: namesOf(p.others), key: keyMark(this.host.codeLabel(old)) }) : t('bind.swapTakes', { actions: namesOf(p.others) });
+      else note = old ? t('bind.swapGives', { actions: namesOf(p.others), key: codeMark(old, this.host.codeLabel(old)) }) : t('bind.swapTakes', { actions: namesOf(p.others) });
       this.swapBtn.disabled = !swap.ok;
       answers = true;
     } else if (this.say) {
@@ -371,7 +371,7 @@ export class BindingsPage {
 
   /** The help line under the page, with key caps (ui/dom.ts fillRich). */
   help(): string {
-    if (this.host.pad()) return t('bind.helpPad', { act: keyMark('A'), alt: keyMark('X'), prev: keyMark('LB'), next: keyMark('RB'), back: keyMark('B') });
+    if (this.host.pad()) return t('bind.helpPad', { act: padMark('A'), alt: padMark('X'), prev: padMark('LB'), next: padMark('RB'), back: padMark('B') });
     return t('bind.help', { act: keyMark('Enter'), clear: keyMark('Delete'), back: keyMark('Esc') });
   }
 

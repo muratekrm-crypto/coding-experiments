@@ -11,7 +11,7 @@ import type { Action, Device, UiNav } from '../platform/input.ts';
 import type { RailTicket, Sim, SimEvent } from '../sim/state.ts';
 import type { Command } from '../sim/step.ts';
 import { ticketProgress } from '../sim/tickets.ts';
-import { el, fillRich, keyMark, setText } from './dom.ts';
+import { el, fillRich, keyMark, padMark, setText } from './dom.ts';
 import { focusFirst, moveFocus, pressFocused } from './focusnav.ts';
 import { STAR } from './icons.ts';
 import { filledTickets, swapState, ticketText } from './ticketdata.ts';
@@ -230,7 +230,7 @@ export class TicketsScreen {
     fillRich(
       this.help,
       pad
-        ? t('tickets.help.pad', { up: keyMark('D↑'), down: keyMark('D↓'), act: keyMark('A'), back: keyMark('B') })
+        ? t('tickets.help.pad', { up: padMark('D↑'), down: padMark('D↓'), act: padMark('A'), back: padMark('B') })
         : t('tickets.help.kbm', { up: keyMark(this.host.glyph('moveF')), down: keyMark(this.host.glyph('moveB')), enter: keyMark('Enter'), close: keyMark(this.host.glyph('tickets')) }),
     );
   }

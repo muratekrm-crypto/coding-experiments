@@ -21,7 +21,7 @@ import { findU, findV } from '../sim/finds.ts';
 import { FIND_TAKEN, MARK_NONE, type RefuseReason, type Sim, type SimEvent } from '../sim/state.ts';
 import type { Command } from '../sim/step.ts';
 import { boardingInlet, travelling, zipAnchor } from '../sim/travel.ts';
-import { el, fillRich, keyMark, setText } from './dom.ts';
+import { el, fillRich, keyMark, padMark, setText } from './dom.ts';
 import { leftList, type LeftList, type LeftRow } from './lastcalldata.ts';
 import { blockBounds, fromMap, mapAngle, mapCircle, mapHeading, mapProj, mapRadius, pixelTiles, toMap, zoomKey } from './mapgeom.ts';
 
@@ -41,6 +41,8 @@ export const WAYPOINT_REACHED = 3;
 const SNAP_CSS = 13;
 /** Cursor speed at full tilt, map pixels a second (doubled with sprint). */
 const CURSOR_SPEED = 300;
+/** Pixels a second the gamepad's right stick, pushed all the way, scrolls the panel beside the map. */
+const SIDE_SPEED = 900;
 /** One d-pad press moves the cursor this far, map pixels. */
 const STEP = 14;
 /** Seconds between repaints of the coverage while the map is open. */
@@ -334,6 +336,11 @@ export function drawMarker(ctx: CanvasRenderingContext2D, kind: PoiKind, x: numb
 
 export class MapScreen {
   readonly root: HTMLElement;
+  /**
+   * The gamepad works the map with its cursor, not the page's focus (A and X act where the cursor is): no button of the
+   * panel is given the focus and its ring, which A would not press (job M6-24).
+   */
+  readonly ownFocus = true;
   private readonly host: MapHost;
   private readonly sheet: HTMLElement;
   private readonly canvas: HTMLCanvasElement;
@@ -360,6 +367,7 @@ export class MapScreen {
   private readonly frost: RGB[] = ZONES.map((z) => hex(z.frosting));
   private readonly glaze: RGB[] = ZONES.map((z) => hex(z.glazeTint));
 
+  private readonly side: HTMLElement;
   private readonly status: HTMLElement;
   private readonly readTitle: HTMLElement;
   private readonly readInfo: HTMLElement;
@@ -447,6 +455,7 @@ export class MapScreen {
     this.baseCtx = this.base.getContext('2d', { willReadFrequently: false })!;
 
     const side = el('div', 'map-side', body);
+    this.side = side;
     this.status = el('p', 'map-status', side);
     this.leftBox = el('section', 'map-card map-left hidden', side);
     el('h3', 'group-title', this.leftBox).dataset.key = 'map.left';
@@ -655,6 +664,11 @@ export class MapScreen {
     this.clock += dt;
     const sim = this.host.sim();
     this.ensureWorld(sim);
+    // the gamepad's right stick reads the panel beside the map on, up and down (the left stick has the cursor)
+    if (this.host.device() === 'pad') {
+      const read = this.host.value('lookD') - this.host.value('lookU');
+      if (Math.abs(read) > 0.05) this.side.scrollTop += read * SIDE_SPEED * dt;
+    }
     if (this.stick(this.q)) {
       this.pointerDriven = false;
       // the same speed on the sheet at every zoom
@@ -685,11 +699,15 @@ export class MapScreen {
 
   // --- input ---------------------------------------------------------------------
 
-  /** Continuous cursor input from the sticks and the movement keys, into out; false when there is none. */
+  /**
+   * Continuous cursor input from the sticks and the movement keys, into out; false when there is none. On the gamepad
+   * the left stick alone moves the cursor, and the right one scrolls the panel beside the map (job M6-24).
+   */
   private stick(out: number[]): boolean {
     const v = (a: Action): number => this.host.value(a);
-    let x = v('moveR') - v('moveL') + v('lookR') - v('lookL');
-    let y = v('moveB') - v('moveF') + v('lookD') - v('lookU');
+    const look = this.host.device() === 'pad' ? 0 : 1;
+    let x = v('moveR') - v('moveL') + look * (v('lookR') - v('lookL'));
+    let y = v('moveB') - v('moveF') + look * (v('lookD') - v('lookU'));
     const m = Math.hypot(x, y);
     if (m > 1) {
       x /= m;
@@ -1597,15 +1615,15 @@ export class MapScreen {
 
     // what the two presses would do
     const pad = this.host.device() === 'pad';
-    this.hint(this.hintA, this.intent(sim, false), keyMark(pad ? 'A' : t('key.lmb')));
-    this.hint(this.hintB, this.intent(sim, true), keyMark(pad ? 'X' : t('key.rmb')));
+    this.hint(this.hintA, this.intent(sim, false), pad ? padMark('A') : keyMark(t('key.lmb')));
+    this.hint(this.hintB, this.intent(sim, true), pad ? padMark('X') : keyMark(t('key.rmb')));
     const helpKey = pad ? 'pad' : `kbm:${this.host.glyph('interact')}:${this.host.glyph('map')}`;
     if (helpKey !== this.helpKey) {
       this.helpKey = helpKey;
       fillRich(
         this.help,
         pad
-          ? t('map.help.pad', { act: keyMark('A'), alt: keyMark('X'), zin: keyMark('RT'), zout: keyMark('LT'), prev: keyMark('LB'), next: keyMark('RB'), back: keyMark('B') })
+          ? t('map.help.pad', { act: padMark('A'), alt: padMark('X'), zin: padMark('RT'), zout: padMark('LT'), prev: padMark('LB'), next: padMark('RB'), rup: padMark('R↑'), rdown: padMark('R↓'), back: padMark('B') })
           : t('map.help.kbm', { act: keyMark(this.host.glyph('interact')), alt: keyMark(this.host.codeLabel('key:KeyR')), zin: keyMark('+'), zout: keyMark('−'), map: keyMark(this.host.glyph('map')) }),
       );
     }

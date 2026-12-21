@@ -7,7 +7,7 @@
 import { t, type StrKey } from '../i18n/index.ts';
 import type { Action, Device, UiNav } from '../platform/input.ts';
 import type { Sim } from '../sim/state.ts';
-import { el, fillRich, keyMark, setText } from './dom.ts';
+import { el, fillRich, keyMark, padMark, setText } from './dom.ts';
 import { focusFirst, moveFocus } from './focusnav.ts';
 import { plaqueKeyOf, plaqueView, type PlaqueEntry } from './plaquedata.ts';
 
@@ -138,7 +138,7 @@ export class PlaquesScreen {
     fillRich(
       this.help,
       pad
-        ? t('plq.help.pad', { up: keyMark('D↑'), down: keyMark('D↓'), back: keyMark('B') })
+        ? t('plq.help.pad', { up: padMark('D↑'), down: padMark('D↓'), back: padMark('B') })
         : t('plq.help.kbm', { up: keyMark(this.host.glyph('moveF')), down: keyMark(this.host.glyph('moveB')), close: keyMark(this.host.glyph('interact')) }),
     );
   }

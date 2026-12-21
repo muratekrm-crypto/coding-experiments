@@ -166,6 +166,63 @@ button:focus-visible,
   vertical-align: 0.05em;
 }
 
+/* The gamepad's caps (job M6-24; ui/icons.ts padcap): the same receipt paper and chocolate line as a key, in the
+   shape of the pad's own button. A face button is a round cap beside a diamond of four dots with its place filled;
+   a d-pad direction is the cross with its arm filled; a stick is round; the shoulder, trigger and centre buttons are
+   rounder at the top, as they sit on a pad's shoulder. */
+.keycap.pad {
+  position: relative;
+  gap: 0.12em;
+}
+
+.keycap.pad .icon {
+  width: 0.85em;
+  height: 0.85em;
+}
+
+.keycap.pad.face {
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.keycap.pad .pad-face {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5em;
+  height: 1.5em;
+  box-sizing: border-box;
+  border: 0.125rem solid var(--choc);
+  border-radius: 50%;
+  background: var(--receipt);
+  box-shadow: 0 0.125rem 0 var(--choc);
+}
+
+.keycap.pad .pad-dots {
+  width: 0.8em;
+  height: 0.8em;
+}
+
+.keycap.pad.dpad {
+  padding: 0 0.15em;
+}
+
+.keycap.pad.dpad .icon {
+  width: 1.05em;
+  height: 1.05em;
+}
+
+.keycap.pad.stick {
+  min-width: 1.7em;
+  border-radius: 50%;
+}
+
+.keycap.pad.shoulder {
+  border-radius: 0.5rem 0.5rem 0.2rem 0.2rem;
+}
+
 /* The heads-up display is a layer of its own: what it stacks inside (the counter over a milestone's
    banner, the banner over the compass) stays under the screens opened over it.
 

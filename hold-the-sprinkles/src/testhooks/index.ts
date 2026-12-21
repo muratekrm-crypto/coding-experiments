@@ -48,6 +48,7 @@ import type { SaveRecord } from '../app/save.ts';
 import type { OverlayMode } from '../ui/hud.ts';
 import type { TitleScreen } from '../ui/title.ts';
 import { buildFixture, type FixtureName } from '../../tools/balance/fixtures.ts';
+import { ACTIONS } from '../platform/input.ts';
 import { Bot } from '../../tools/balance/bot.ts';
 import { Policy } from '../../tools/balance/policies.ts';
 import { discCount, modelDowses, railTool, swapCandidates, ticketInArea, workZoneOf } from '../../tools/balance/bot.ts';
@@ -68,9 +69,9 @@ export interface TestHooks {
    * Run the whole game for this many seconds of game time, frame by frame, without waiting for the display.
    * `drawEvery` draws the picture on one frame in that many, and on the last (all the rest of each frame
    * runs; the tiles changed meanwhile wait for the next frame drawn): a software-drawn frame of a late
-   * shift costs most of a second here.
+   * shift costs most of a second here. `noDraw` draws none of them.
    */
-  advance(seconds: number, fps?: number, opts?: { drawEvery?: number }): void;
+  advance(seconds: number, fps?: number, opts?: { drawEvery?: number; noDraw?: boolean }): void;
   /** The same in milliseconds of game time. */
   advanceMs(ms: number, fps?: number): void;
   /** One display frame with no game time: the renderer catches up with the state, nothing ticks. */
@@ -525,6 +526,11 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         chuteDistance: surfDist(p.u, p.v, chute.x / R_MAJOR, chute.y / R_TUBE),
         context: gm.parts.input.context,
         locked: gm.parts.input.locked,
+        // the device used last (the prompts' glyphs follow it), drag-to-look, and the one input state (TECH-015):
+        // every action held now on any device together, whatever the context
+        device: gm.parts.input.device,
+        dragLook: gm.parts.input.dragLook,
+        held: ACTIONS.filter((a) => gm.parts.input.rawDown(a)),
         overlay: gm.parts.hud.overlayShown,
         // the world is running (ticks advance); false on a break, on the title, or blurred with Pause on focus loss
         running: gm.running,
@@ -618,7 +624,8 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const every = Math.max(1, Math.floor(opts.drawEvery ?? 1));
       try {
         for (let i = 0; i < frames; i++) {
-          gm.skipDraw = (i + 1) % every !== 0 && i < frames - 1;
+          // `noDraw`: not even the last (a run of single frames, as the stub gamepad's presses are, draws at its end)
+          gm.skipDraw = opts.noDraw === true || ((i + 1) % every !== 0 && i < frames - 1);
           gm.frame(1 / fps);
         }
       } finally {

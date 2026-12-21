@@ -42,7 +42,7 @@ export function shiftTime(ticks: number): string {
 export class TitleScreen {
   readonly root: HTMLElement;
   private readonly host: TitleHost;
-  private readonly main: HTMLElement;
+  readonly main: HTMLElement;
   private readonly name: HTMLElement;
   private readonly diner: HTMLElement;
   private readonly btnContinue: HTMLButtonElement;
@@ -52,6 +52,9 @@ export class TitleScreen {
   private readonly btnCredits: HTMLButtonElement;
   private readonly lang: HTMLElement;
   private readonly note: HTMLElement;
+  /** The sound waits for a key or a click (the gamepad alone has given the page none; D318, job M6-24). */
+  private readonly soundNote: HTMLElement;
+  private soundWaits = false;
   private readonly cardsTitle: HTMLElement;
   private readonly cardList: HTMLElement;
   readonly dialog: Dialog;
@@ -94,6 +97,8 @@ export class TitleScreen {
     }
     this.note = el('p', 'title-note', left);
     this.note.setAttribute('role', 'status');
+    this.soundNote = el('p', 'title-note sound hidden', left);
+    this.soundNote.setAttribute('role', 'status');
 
     const right = el('section', 'title-cards', this.main);
     this.cardsTitle = el('h2', 'title-cards-head', right);
@@ -139,6 +144,7 @@ export class TitleScreen {
     this.btnCredits.textContent = t('title.credits');
     this.lang.setAttribute('aria-label', t('set.language'));
     setText(this.cardsTitle, t('title.cards'));
+    setText(this.soundNote, t('title.soundPad'));
     this.render(this.state);
   }
 
@@ -239,6 +245,16 @@ export class TitleScreen {
     if (st.t !== 'empty' || c.hasDamaged) act('clear', t('card.clear'), false, !c.busy);
   }
 
+  /**
+   * The gamepad is in use and the sound has not started: the browser starts it only after a key or a click (a pad's
+   * press is no user activation to it), so the title says so under the menu until the sound runs.
+   */
+  setSoundNote(on: boolean): void {
+    if (on === this.soundWaits) return;
+    this.soundWaits = on;
+    this.soundNote.classList.toggle('hidden', !on);
+  }
+
   /** Ask something over the title. */
   ask(lines: readonly string[], buttons: readonly DialogButton[], cancelId = 'cancel'): Promise<string> {
     return this.dialog.ask(lines, buttons, cancelId);
@@ -260,7 +276,11 @@ export class TitleScreen {
       const dir = n === 'left' ? -1 : 1;
       if (!nudgeFocused(this.main, dir)) moveFocus(this.main, dir);
     } else if (n === 'accept') {
-      if (!pressFocused(this.main)) focusFirst(this.main);
+      // Import opens the browser's file window, which a page may open only in a click or a key press, and a
+      // gamepad's press is neither: say so, rather than seem to do nothing (job M6-24)
+      const f = document.activeElement as HTMLElement | null;
+      if (f && this.main.contains(f) && f.dataset.action === 'import') void this.say([t('title.importPad')]);
+      else if (!pressFocused(this.main)) focusFirst(this.main);
     }
   }
 

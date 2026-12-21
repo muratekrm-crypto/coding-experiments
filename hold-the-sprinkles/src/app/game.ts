@@ -20,6 +20,7 @@ import type { Input } from '../platform/input.ts';
 import { effectiveMusic, type SettingsStore } from '../platform/settings.ts';
 import type { GameRenderer, View } from '../render/renderer.ts';
 import type { Hud } from '../ui/hud.ts';
+import { actionMark, padMark } from '../ui/dom.ts';
 import { lastPrompt } from '../ui/lastonedata.ts';
 import { Ceremonies } from '../ui/milestonedata.ts';
 import type { Controls } from './controls.ts';
@@ -424,14 +425,18 @@ export class Game {
     renderer.setLockerCall(this.parts.lockerSeen ? !this.parts.lockerSeen() : false);
     const w = window.innerWidth;
     const h = window.innerHeight;
+    // the caps the prompts name, of the device used last (dom.ts actionMark): a key's, or the gamepad's
+    const pad = input.device === 'pad';
+    const mark = (a: Parameters<Input['glyph']>[0]): string => actionMark(input, a);
     hud.update({
       sim: this.sim,
       dt,
       atInlet: s.pouchN > 0 ? inletInReach(this.sim) : -1,
       autoPour: st.autoPour,
-      interactGlyph: input.glyph('interact'),
-      forkGlyph: input.glyph('fork'),
-      gustGlyph: input.device === 'pad' ? '' : input.glyph('gust'),
+      pad,
+      interactGlyph: mark('interact'),
+      forkGlyph: mark('fork'),
+      gustGlyph: pad ? '' : mark('gust'),
       reticleX: (Math.tan(controls.reticleX) / tanH) * (w / 2),
       reticleY: (-Math.tan(controls.reticleY) / tanV) * (h / 2),
       reducedMotion: st.reducedMotion,
@@ -441,9 +446,13 @@ export class Game {
       // it stops at the bell
       shiftClock: st.shiftClock ? (s.endTick >= 0 ? s.endTick : s.tick) / TICK_HZ : null,
       perf: st.perfOverlay ? this.perfReading() : null,
-      useGlyph: input.glyph('use'),
-      catalogGlyph: input.glyph('catalog'),
-      tweezersGlyph: input.glyphOr('tool1', 'toolPrev'),
+      useGlyph: mark('use'),
+      catalogGlyph: mark('catalog'),
+      tweezersGlyph: mark(input.boundHere('tool1') ? 'tool1' : 'toolPrev'),
+      // placing: on a gamepad the South button sets the thing down and the East puts it away (main.ts), as A and
+      // B accept and go back in every menu; on the keyboard and mouse, Use and Interact
+      placeGlyph: pad ? mark('interact') : mark('use'),
+      putAwayGlyph: pad ? mark('hop') : mark('interact'),
       last: lastPrompt(this.sim, this.aimOut.yaw, this.aimOut.pitch),
       target: it.target,
       placing: it.placing,
@@ -462,7 +471,7 @@ export class Game {
       bellDue: this.finale.bellDue,
       music: effectiveMusic(st),
       lastTicket: this.ending.ticket,
-      cold: this.coldOpen.active ? { count: this.coldOpen.count, counter: this.coldOpen.counterUp, fade: this.coldOpen.fade, skip: input.glyph('use') } : null,
+      cold: this.coldOpen.active ? { count: this.coldOpen.count, counter: this.coldOpen.counterUp, fade: this.coldOpen.fade, skip: pad ? padMark('A') : mark('use') } : null,
     });
     sfx.frame(this.sim, dt, this.running && !this.quiet);
     sfx.fly(this.fly.pose, p.u, p.v, dt, this.running && !this.quiet && !held);

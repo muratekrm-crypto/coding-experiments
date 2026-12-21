@@ -18,6 +18,9 @@
 //
 // Time is the test's own clock: the display loop is frozen, and every frame runs through the game's own
 // frame function (`advance`), a fixed number of ticks at a time. One decision is made per frame.
+//
+// The same hands play with a gamepad (padhands.ts, VER-033): the real input is the stub pad's (pad.ts), set
+// at the start of a frame and, for a press or a turn of the stick, let go after its first frame (`framesWith`).
 
 import type { Page } from '@playwright/test';
 import { CATALOG, CATALOG_INDEX } from '../../src/content/catalog.ts';
@@ -131,8 +134,8 @@ export interface HandsLog {
   /** Seconds spent on each goal and standing still for each reason. */
   goalSecs: Record<string, number>;
   standSecs: Record<string, number>;
-  /** Real events sent. */
-  events: { moves: number; clicks: number; keys: number };
+  /** Real events sent (with the gamepad: `pad`, the changes of its buttons and sticks). */
+  events: { moves: number; clicks: number; keys: number; pad?: number };
   inletsPlaced: number;
   /**
    * The brush's frames that took sprinkles (one stroke at most: a frame is shorter than the brush's
@@ -141,6 +144,12 @@ export interface HandsLog {
    * the feet kept coming back to them).
    */
   brush: { strokes: number; lattice: number; stragglers: number; taken: number; stepsBack: number; passed: number };
+}
+
+/** The stub gamepad's buttons and axes to set (pad.ts PadSet: by index, a button's value, an axis's position). */
+export interface PadState {
+  buttons?: Record<number, number>;
+  axes?: Record<number, number>;
 }
 
 type Goal = { k: 'work' } | { k: 'pour'; u: number; v: number; inlet: number; shop: boolean } | { k: 'return' } | { k: 'fly'; since: number };
@@ -231,7 +240,15 @@ export class Hands {
    * Run `n` frames of `k` ticks each through the game's own frame function, then read. The time is
    * counted to the current goal, or to standing still (`dwell`).
    */
-  private async frames(k: number, n: number, dwell = false): Promise<void> {
+  protected async frames(k: number, n: number, dwell = false): Promise<void> {
+    await this.framesWith(k, n, dwell, null, null);
+  }
+
+  /**
+   * As frames(), with the stub gamepad's buttons and axes set to `pre` before the first frame and to `post` after
+   * it (a press, or a push of the stick that turns the view by as much as one frame can).
+   */
+  protected async framesWith(k: number, n: number, dwell: boolean, pre: PadState | null, post: PadState | null): Promise<void> {
     const prev = this.snap as Snap | undefined;
     const wantD = !prev || this.levelsKey(prev) !== this.lastLevelsKey;
     // A call that may reach the next minute runs up to it in parts and reads the totals at the first frame
@@ -240,9 +257,19 @@ export class Hands {
     const most = MAX_FRAME_TICKS;
     const near = !prev || prev.tick + n * most >= minute * 3600;
     const r: Look = await this.page.evaluate(
-      ({ k, n, tile, wantD, near, minute, most }) => {
+      ({ k, n, tile, wantD, near, minute, most, pre, post }) => {
         const h = window.__hts!;
         const read: { tick: number; remaining: number; earned: number; purchases: number }[] = [];
+        const pad = (window as unknown as { __padSet?: (s: PadState) => void }).__padSet;
+        if (pre) pad!(pre);
+        // the first frame alone when something is let go after it (it may also reach the minute)
+        let after = post;
+        if (after && n > 0 && !near) {
+          h.advance(k / 60, 60 / k);
+          pad!(after);
+          after = null;
+          n--;
+        }
         if (!near) {
           if (n > 0) h.advance((k * n) / 60, 60 / k);
         } else {
@@ -257,8 +284,12 @@ export class Hands {
               continue;
             }
             if (left === 0) break;
-            const run = Math.min(left, Math.max(1, Math.floor((due - st.tick - 1) / most)));
+            const run = after ? 1 : Math.min(left, Math.max(1, Math.floor((due - st.tick - 1) / most)));
             h.advance((k * run) / 60, 60 / k);
+            if (after) {
+              pad!(after);
+              after = null;
+            }
             left -= run;
             st = view();
           }
@@ -273,7 +304,7 @@ export class Hands {
           read,
         };
       },
-      { k, n, tile: this.tile, wantD, near, minute, most },
+      { k, n, tile: this.tile, wantD, near, minute, most, pre, post },
     );
     for (const m of r.read) {
       this.minuteTotals[this.nextMinute] = { tick: m.tick, removed: TOTAL - m.remaining, earned: m.earned, purchases: m.purchases };
@@ -332,7 +363,7 @@ export class Hands {
   // --------------------------------------------------------------------------
   // real input
 
-  private async key(code: string, down: boolean): Promise<void> {
+  protected async key(code: string, down: boolean): Promise<void> {
     if (down === this.held.has(code)) return;
     if (down) {
       await this.page.keyboard.down(code);
@@ -344,12 +375,17 @@ export class Hands {
     this.log.events.keys++;
   }
 
-  private async press(code: string): Promise<void> {
+  protected async press(code: string): Promise<void> {
     await this.page.keyboard.press(code);
     this.log.events.keys++;
   }
 
-  private async use(down: boolean): Promise<void> {
+  /** Take tool `tool` in hand: its number key. */
+  protected async selectTool(tool: number): Promise<void> {
+    await this.press(`Digit${tool + 1}`);
+  }
+
+  protected async use(down: boolean): Promise<void> {
     if (down === this.useHeld) return;
     if (down) await this.page.mouse.down();
     else await this.page.mouse.up();
@@ -380,7 +416,7 @@ export class Hands {
    * Turn the view to a heading (and a pitch, if given) by moving the mouse. The pointer cannot leave
    * the window, so when the short way round runs out of room, the view turns the long way.
    */
-  private async turnTo(yaw: number, pitch: number | null): Promise<void> {
+  protected async turnTo(yaw: number, pitch: number | null): Promise<void> {
     const cam = this.snap.camera;
     const dYaw = wrap(yaw - cam.yaw);
     let dx = -dYaw / RAD_PER_PX;
@@ -395,7 +431,7 @@ export class Hands {
   }
 
   /** The pointer to the middle of the window while a screen holds it (no turn: menus do not look). */
-  private async centrePointer(): Promise<void> {
+  protected async centrePointer(): Promise<void> {
     await this.moveTo(W / 2, H / 2);
   }
 
@@ -433,6 +469,11 @@ export class Hands {
       const after = await this.page.evaluate(() => window.__hts!.state().cold);
       if (after !== null) throw new Error('a click did not skip the cold open');
     }
+    await this.afterClockIn();
+  }
+
+  /** At work: a first frame, and the plan's start. */
+  protected async afterClockIn(): Promise<void> {
     await this.frames(1, 1);
     // the reference counts its tiles from the chute, where it pours
     this.setAnchor(wrapTau(-1.6 / R_MAJOR), -0.5 / R_TUBE);
@@ -591,7 +632,7 @@ export class Hands {
   }
 
   /** Stop walking; the next aim waits a few ticks for the feet to settle. */
-  private async halt(): Promise<boolean> {
+  protected async halt(): Promise<boolean> {
     await this.key('KeyW', false);
     await this.key('ShiftLeft', false);
     await this.key('KeyS', false);
@@ -635,7 +676,7 @@ export class Hands {
     if (tool !== TOOL_TWEEZERS && tool !== TOOL_BRUSH) throw new Error(`the hands do not work with tool ${tool} (an order asks for it)`);
     if (s.tool !== tool) {
       await this.letGo();
-      await this.press(`Digit${tool + 1}`);
+      await this.selectTool(tool);
       await this.frames(1, 1);
       this.lattice = [];
       this.allow = 0;
@@ -978,7 +1019,7 @@ export class Hands {
   }
 
   /** Open the Supply Locker at the Pass: Tab, and wait for the screen. */
-  private async openCatalog(): Promise<void> {
+  protected async openCatalog(): Promise<void> {
     await this.letGo();
     await this.press('Tab');
     await this.frames(1, 1);
@@ -990,7 +1031,7 @@ export class Hands {
   }
 
   /** Close the Supply Locker with Tab, straight back to play. */
-  private async closeCatalog(): Promise<void> {
+  protected async closeCatalog(): Promise<void> {
     await this.centrePointer();
     await this.press('Tab');
     await this.page.waitForFunction(() => document.pointerLockElement !== null, null, { timeout: 10_000 });
@@ -999,7 +1040,7 @@ export class Hands {
   }
 
   /** Click the Buy button of an item: its branch's tab first, scrolled into the list with the wheel. */
-  private async clickBuy(id: string): Promise<void> {
+  protected async clickBuy(id: string): Promise<void> {
     const item = CATALOG[CATALOG_INDEX.get(id)!];
     const tab = this.page.locator(`.catalog .menu-tab[data-branch="${item.branch}"]`);
     if ((await tab.getAttribute('aria-selected')) !== 'true') {
@@ -1081,17 +1122,8 @@ export class Hands {
   }
 
   /** Walk to the perk board, open it with E, click the perks the reference wants, close it with a click. */
-  private async takePerks(): Promise<number> {
-    const board = { x: -1.75, y: 2.05 };
-    // stand in front of the board, inside its reach
-    const tu = wrapTau((board.x + 0.6) / R_MAJOR);
-    const tv = (board.y - 0.9) / R_TUBE;
-    for (let i = 0; i < 40; i++) {
-      const p = this.snap.player;
-      if (surfDist(p.u, p.v, tu, tv) < 0.4) break;
-      await this.walk(tu, tv, false);
-    }
-    await this.halt();
+  protected async takePerks(): Promise<number> {
+    await this.walkToBoard();
     await this.press('KeyE');
     await this.frames(1, 1);
     if (this.snap.screen !== 'perks') throw new Error(`E at the board did not open it (screen ${this.snap.screen})`);
@@ -1115,6 +1147,19 @@ export class Hands {
     await this.page.waitForFunction(() => document.pointerLockElement !== null, null, { timeout: 10_000 });
     await this.frames(1, 1);
     return taken;
+  }
+
+  /** Stand in front of the perk board, inside its reach. */
+  protected async walkToBoard(): Promise<void> {
+    const board = { x: -1.75, y: 2.05 };
+    const tu = wrapTau((board.x + 0.6) / R_MAJOR);
+    const tv = (board.y - 0.9) / R_TUBE;
+    for (let i = 0; i < 40; i++) {
+      const p = this.snap.player;
+      if (surfDist(p.u, p.v, tu, tv) < 0.4) break;
+      await this.walk(tu, tv, false);
+    }
+    await this.halt();
   }
 
   private async doReturn(): Promise<void> {
@@ -1182,17 +1227,24 @@ export class Hands {
   private housekeptAt = -1e9;
 
   /** Take out a permit with E and set the inlet down a step ahead with the left button. */
-  private async placeInlet(): Promise<void> {
+  protected async placeInlet(): Promise<void> {
+    await this.placeWith(async () => {
+      await this.press('KeyE');
+      await this.frames(1, 1);
+      await this.page.mouse.click(this.x, this.y);
+      this.log.events.clicks++;
+    });
+  }
+
+  /** Look at the frosting a step ahead, take out a permit and set the inlet down (`act`), and see where it went. */
+  protected async placeWith(act: () => Promise<void>): Promise<void> {
     await this.halt();
     await this.letGo();
     const before = this.inletsAt.length;
     // look at the frosting a metre and a half ahead
     await this.turnTo(this.snap.camera.yaw, -Math.atan2(EYE_HEIGHT, 1.5));
     await this.frames(1, 1);
-    await this.press('KeyE');
-    await this.frames(1, 1);
-    await this.page.mouse.click(this.x, this.y);
-    this.log.events.clicks++;
+    await act();
     await this.frames(1, 1);
     if (this.inletsAt.length !== before + 1) {
       // refused here (too near something): try again a little further on later

@@ -18,6 +18,7 @@ import { verticalFov } from '../../src/render/renderer.ts';
 import { EYE_HEIGHT, R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 import { BTN_USE } from '../../src/sim/state.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
+import { padSet, plugInPad } from './pad.ts';
 import { ALL_CERTS, LAST_ONE, PLUCK, own } from './stage.ts';
 
 interface St {
@@ -68,52 +69,11 @@ const turn = (a: number, b: number): number => {
   return d - 2 * Math.PI * Math.floor(d / (2 * Math.PI) + 0.5);
 };
 
-// --- a gamepad stub ---------------------------------------------------------------------------------------
+// --- the stub gamepad (tests/e2e/pad.ts) ---------------------------------------------------------------------
 
-interface FakePad {
-  id: string;
-  index: number;
-  connected: boolean;
-  mapping: string;
-  timestamp: number;
-  axes: number[];
-  buttons: { pressed: boolean; touched: boolean; value: number }[];
-}
-
-type PadWindow = Window & { __pad?: FakePad };
-
-/** In the page, before it loads: one standard gamepad, connected and idle. */
-function plugInPad(): void {
-  const pad: FakePad = {
-    id: 'test pad',
-    index: 0,
-    connected: true,
-    mapping: 'standard',
-    timestamp: 0,
-    axes: [0, 0, 0, 0],
-    buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })),
-  };
-  (window as PadWindow).__pad = pad;
-  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad, null, null, null] });
-}
-
-const padButton = (page: Page, b: number, down: boolean): Promise<void> =>
-  page.evaluate(
-    ([i, d]) => {
-      const btn = (window as PadWindow).__pad!.buttons[i];
-      btn.pressed = d;
-      btn.touched = d;
-      btn.value = d ? 1 : 0;
-    },
-    [b, down] as const,
-  );
-const padAxis = (page: Page, a: number, v: number): Promise<void> =>
-  page.evaluate(
-    ([i, x]) => {
-      (window as PadWindow).__pad!.axes[i] = x;
-    },
-    [a, v] as const,
-  );
+/** A button down or up, and a stick's axis, read at the next frame. */
+const padButton = (page: Page, b: number, down: boolean): Promise<void> => padSet(page, { buttons: { [b]: down ? 1 : 0 } });
+const padAxis = (page: Page, a: number, v: number): Promise<void> => padSet(page, { axes: { [a]: v } });
 /** A tap of a pad button, a frame down and a frame up. */
 async function padTap(page: Page, b: number): Promise<void> {
   await padButton(page, b, true);

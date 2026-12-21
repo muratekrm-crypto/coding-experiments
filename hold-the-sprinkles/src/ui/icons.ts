@@ -42,9 +42,59 @@ function escapeHtml(s: string): string {
 
 /** A key cap for a binding label; arrow characters become drawn arrows. */
 export function keycap(label: string): string {
+  return `<kbd class="keycap">${capText(label)}</kbd>`;
+}
+
+function capText(label: string): string {
   let html = '';
   for (const ch of label) html += ARROWS[ch] ? arrow(ARROWS[ch]) : escapeHtml(ch);
-  return `<kbd class="keycap">${html}</kbd>`;
+  return html;
+}
+
+// --- gamepad glyphs (job M6-24) ---------------------------------------------------
+// The pad's buttons by their common names (D325), drawn in the diner's own hand: no console maker's art. A face
+// button is a round cap with its letter beside a small diamond of four dots, the dot of its place filled
+// (south, east, west, north), so a prompt is right whatever a pad prints there: some pads swap A and B, others
+// print shapes. A d-pad direction is the cross with that arm filled; a stick is a round cap with its side's
+// letter and the way to push; the shoulder, trigger and centre buttons are caps rounder at the top.
+
+/** Where each face button sits, by its common name. */
+const FACE_AT: Record<string, 'n' | 'e' | 's' | 'w'> = { A: 's', B: 'e', X: 'w', Y: 'n' };
+const DOT_AT = { n: [6, 2.2], e: [9.8, 6], s: [6, 9.8], w: [2.2, 6] } as const;
+
+function faceDots(at: 'n' | 'e' | 's' | 'w'): string {
+  let body = '';
+  for (const k of ['n', 'e', 's', 'w'] as const) {
+    const [x, y] = DOT_AT[k];
+    body += k === at ? `<circle cx="${x}" cy="${y}" r="2" fill="currentColor"/>` : `<circle cx="${x}" cy="${y}" r="1.4" fill="none" stroke="currentColor" stroke-width="1"/>`;
+  }
+  return svg('0 0 12 12', body, 'pad-dots');
+}
+
+const DPAD_ARM: Record<string, string> = {
+  up: 'M4.5 0.8 H7.5 V4.5 H4.5 Z',
+  down: 'M4.5 7.5 H7.5 V11.2 H4.5 Z',
+  left: 'M0.8 4.5 H4.5 V7.5 H0.8 Z',
+  right: 'M7.5 4.5 H11.2 V7.5 H7.5 Z',
+};
+
+function dpad(dir: 'up' | 'down' | 'left' | 'right'): string {
+  const cross = 'M4.5 0.8 H7.5 V4.5 H11.2 V7.5 H7.5 V11.2 H4.5 V7.5 H0.8 V4.5 H4.5 Z';
+  return svg('0 0 12 12', `<path d="${cross}" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/><path d="${DPAD_ARM[dir]}" fill="currentColor"/>`, `pad-cross cross-${dir}`);
+}
+
+/** A gamepad cap for a pad label ("A", "RT", "D↑", "L←", "Menu"). Its words stay in the page for screen readers. */
+export function padcap(label: string): string {
+  const face = FACE_AT[label];
+  if (face) return `<kbd class="keycap pad face" data-pad="${label}">${faceDots(face)}<span class="pad-face">${escapeHtml(label)}</span></kbd>`;
+  const ch = [...label];
+  if (ch.length === 2 && ch[0] === 'D' && ARROWS[ch[1]]) {
+    return `<kbd class="keycap pad dpad" data-pad="${escapeHtml(label)}">${dpad(ARROWS[ch[1]])}<span class="sr-only">${escapeHtml(label)}</span></kbd>`;
+  }
+  if (ch.length === 2 && (ch[0] === 'L' || ch[0] === 'R') && ARROWS[ch[1]]) {
+    return `<kbd class="keycap pad stick" data-pad="${escapeHtml(label)}">${capText(label)}</kbd>`;
+  }
+  return `<kbd class="keycap pad shoulder" data-pad="${escapeHtml(label)}">${capText(label)}</kbd>`;
 }
 
 // --- tools, catalog pictures and item states -------------------------------------

@@ -6,13 +6,13 @@
 /**
  * The focus ring for the gamepad (job M6-20). The browser draws a ring (:focus-visible) when a key moved the focus,
  * but the pad's d-pad and stick are no key it sees: after a click, a focus the pad moves would show none. So the page
- * is marked when the pad moves through a menu (`onNav` hands in the pad's menu navigation), and the stylesheets ring
- * any focus while it is (`.pad-nav`); a press of the mouse takes the mark off.
+ * is marked while the pad is the device in use (`onDevice` hands in the input's device changes; job M6-24: a screen
+ * the pad opened rings the focus it starts on, before any move), and the stylesheets ring any focus while it is
+ * (`.pad-nav`); a press of the mouse or a key takes the mark off.
  */
-export function padFocusRing(onNav: (fn: () => void) => void): void {
+export function padFocusRing(onDevice: (fn: (pad: boolean) => void) => void): void {
   const root = document.documentElement;
-  onNav(() => root.classList.add('pad-nav'));
-  window.addEventListener('pointerdown', () => root.classList.remove('pad-nav'), true);
+  onDevice((pad) => root.classList.toggle('pad-nav', pad));
 }
 
 /** Visible, enabled controls in a container, in document order. */
@@ -21,14 +21,74 @@ export function focusables(root: HTMLElement): HTMLElement[] {
   return Array.from(all).filter((e) => !(e as HTMLButtonElement).disabled && e.getClientRects().length > 0 && !e.closest('.hidden, [inert]'));
 }
 
-/** Move the focus to the next (+1) or previous (-1) control; from nowhere, the first or the last. */
+/** The nearest part of `root` around `e` that scrolls up and down (a list, a page), or null. */
+function scrollerOf(e: HTMLElement, root: HTMLElement): HTMLElement | null {
+  for (let p = e.parentElement; p && root.contains(p); p = p.parentElement) {
+    if (p.scrollHeight > p.clientHeight + 2 && /(auto|scroll)/.test(getComputedStyle(p).overflowY)) return p;
+  }
+  return null;
+}
+
+/**
+ * Move the focus to the next (+1) or previous (-1) control; from nowhere, the first or the last. A list that scrolls
+ * is read to its last line on the way (D348; job M6-24): when the next control is outside the list (or round the
+ * corner, back at the top) and the list has more to show that way, the list scrolls a step and the focus stays.
+ */
 export function moveFocus(root: HTMLElement, dir: 1 | -1): HTMLElement | null {
   const items = focusables(root);
   if (items.length === 0) return null;
-  const i = items.indexOf(document.activeElement as HTMLElement);
+  const active = document.activeElement as HTMLElement;
+  const i = items.indexOf(active);
+  if (i >= 0) {
+    const box = scrollerOf(active, root);
+    const j = i + dir;
+    const leaves = j < 0 || j >= items.length || (box !== null && !box.contains(items[j]));
+    if (box && leaves) {
+      const left = dir > 0 ? box.scrollHeight - box.clientHeight - box.scrollTop : box.scrollTop;
+      if (left > 1) {
+        box.scrollTop += dir * Math.min(left, Math.max(16, box.clientHeight * 0.6));
+        return active;
+      }
+    }
+  } else {
+    // the focus went away with its control: on from where it was (keepFocus), not from the top
+    const back = kept.has(root) ? keepFocus(root) : null;
+    if (back) return back;
+  }
   const next = i < 0 ? items[dir > 0 ? 0 : items.length - 1] : items[(i + dir + items.length) % items.length];
   next.focus({ preventScroll: true });
   next.scrollIntoView({ block: 'nearest' });
+  return next;
+}
+
+/** Where the focus last was in each container kept by keepFocus(). */
+const kept = new WeakMap<HTMLElement, { el: HTMLElement; index: number }>();
+
+/**
+ * The focus never goes missing in a menu (job M6-24): called every frame while the gamepad works a menu, it notes
+ * where the focus is, and when the focus is nowhere (a screen opened over it has closed) it goes back to that control;
+ * when the control has gone (bought out and disabled, hidden, drawn again), to the one that took its place: the next
+ * one after it in reading order (the last at the end), or the one at the same place in the list. Returns the focused
+ * control, or null when there is none.
+ */
+export function keepFocus(root: HTMLElement): HTMLElement | null {
+  const items = focusables(root);
+  const active = document.activeElement as HTMLElement | null;
+  const i = active ? items.indexOf(active) : -1;
+  if (i >= 0) {
+    kept.set(root, { el: active!, index: i });
+    return active;
+  }
+  if (items.length === 0) return null;
+  const last = kept.get(root);
+  let next: HTMLElement;
+  if (last && items.includes(last.el)) next = last.el;
+  else if (last && last.el.isConnected && root.contains(last.el)) {
+    next = items.find((e) => (last.el.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0) ?? items[items.length - 1];
+  } else next = items[Math.min(last?.index ?? 0, items.length - 1)];
+  next.focus({ preventScroll: true });
+  next.scrollIntoView({ block: 'nearest' });
+  kept.set(root, { el: next, index: items.indexOf(next) });
   return next;
 }
 

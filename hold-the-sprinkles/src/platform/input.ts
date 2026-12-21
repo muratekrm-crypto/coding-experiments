@@ -174,6 +174,12 @@ const PAD_LABELS: Record<string, string> = {
 
 /** A stick pushed this far from the middle gives its direction to a listening slot. */
 const CAPTURE_AXIS = 0.6;
+/**
+ * A stick pushed out past this (and past the dead zone) from inside it makes the gamepad the device in use. A
+ * stick resting off its middle (drift) never crosses it, and neither does a trigger at rest: only a press of a
+ * button, a push of a stick, or a trigger pulled past halfway counts as using the pad.
+ */
+export const STICK_USED = 0.35;
 /** While a gamepad slot listens, B held this long goes back instead of being bound (milliseconds). */
 export const BACK_HOLD_MS = 500;
 
@@ -226,6 +232,8 @@ export class Input {
   /** The mouse button a listening slot just took: its click, auxclick and context menu are swallowed. */
   private swallowButton = -1;
   private readonly padPrev = new Uint8Array(20);
+  /** Each stick's distance from its middle at the last poll (left, right): a push out counts as using the pad, a resting stick does not. */
+  private readonly stickMag = [0, 0];
   private navRepeatAt = 0;
   private navHeld: UiNav | null = null;
   private layout: Map<string, string> | null = null;
@@ -276,6 +284,10 @@ export class Input {
     on(window, 'mouseup', (e: MouseEvent) => {
       if (e.button === this.swallowButton) setTimeout(() => (this.swallowButton = -1), 0);
     });
+    // A click or a turn of the wheel anywhere on the page (a menu's button too, which the canvas never hears)
+    // is the mouse in use: the prompts name the keys again.
+    on(window, 'pointerdown', () => this.setDevice('kbm'), { capture: true });
+    on(window, 'wheel', () => this.setDevice('kbm'), { capture: true, passive: true });
     // the layout can change while the page is open: read it again when the window comes back
     on(window, 'focus', () => this.refreshLayout());
     this.refreshLayout();
@@ -374,10 +386,18 @@ export class Input {
 
   /** A short label for the action's binding on the device in use ("E", "RT", "LMB"). */
   glyph(action: Action): string {
+    const code = this.glyphCode(action);
+    return code ? this.codeLabel(code) : '?';
+  }
+
+  /**
+   * The binding glyph() names: the action's first on the device in use, or its first of all when that device
+   * has none (null when nothing is bound). Its prefix says which device's cap to draw.
+   */
+  glyphCode(action: Action): string | null {
     const list = this.bindings[action];
     const wantPad = this.device === 'pad';
-    const code = list.find((c) => c.startsWith('pad:') === wantPad) ?? list[0];
-    return code ? this.codeLabel(code) : '?';
+    return list.find((c) => c.startsWith('pad:') === wantPad) ?? list[0] ?? null;
   }
 
   /**
@@ -385,8 +405,13 @@ export class Input {
    * pad has no button for each tool: it steps through them).
    */
   glyphOr(action: Action, instead: Action): string {
+    return this.glyph(this.boundHere(action) ? action : instead);
+  }
+
+  /** The action has a binding on the device in use. */
+  boundHere(action: Action): boolean {
     const wantPad = this.device === 'pad';
-    return this.bindings[action].some((c) => c.startsWith('pad:') === wantPad) ? this.glyph(action) : this.glyph(instead);
+    return this.bindings[action].some((c) => c.startsWith('pad:') === wantPad);
   }
 
   codeLabel(code: string): string {
@@ -691,9 +716,11 @@ export class Input {
     const listening = this.capture !== null && this.captureKind === 'pad';
     let quiet = listening;
     if (pad) {
-      let active = false;
+      // used (the device in use becomes the pad): a button newly pressed, or a stick pushed out past STICK_USED
+      let used = false;
       // Sticks: radial dead zone, then the response curve on the magnitude.
       const ax = [0, 0, 0, 0];
+      const usedAt = Math.max(STICK_USED, dead);
       for (let s = 0; s < 2; s++) {
         const x = pad.axes[s * 2] ?? 0;
         const y = pad.axes[s * 2 + 1] ?? 0;
@@ -702,8 +729,9 @@ export class Input {
           const m = Math.min(1, (mag - dead) / (1 - dead)) ** curve;
           ax[s * 2] = (x / mag) * m;
           ax[s * 2 + 1] = (y / mag) * m;
-          active = true;
         }
+        if (mag > usedAt && this.stickMag[s] <= usedAt) used = true;
+        this.stickMag[s] = mag;
       }
       for (let a = 0; a < 4; a++) {
         const raw = pad.axes[a] ?? 0;
@@ -732,25 +760,24 @@ export class Input {
             this.padIgnore[b] = 1;
             this.endCapture('pad:b' + b);
           }
-          if (pressed) active = true;
+          if (pressed && !this.padPrev[b]) used = true;
           this.padPrev[b] = pressed ? 1 : 0;
           continue;
         }
         if (this.padIgnore[b]) {
           if (pressed) {
-            active = true;
             this.padPrev[b] = 1;
             continue;
           }
           this.padIgnore[b] = 0;
         }
         if (pressed) {
-          active = true;
           const list = this.codeToActions.get('pad:b' + b);
           if (list) for (const i of list) pv[i] = Math.max(pv[i], b === 6 || b === 7 ? Math.max(btn.value, 0.51) : 1);
         }
         // Menu navigation is fixed, not rebindable: d-pad or left stick, A accepts, B goes back.
         if (pressed && !this.padPrev[b]) {
+          used = true;
           this.opts.padPress?.();
           if (b === 0) nav = 'accept';
           else if (b === 1) nav = 'back';
@@ -773,12 +800,13 @@ export class Input {
         this.navRepeatAt = nowMs + 110;
         if (!quiet) nav = dir;
       }
-      if (active) this.setDevice('pad');
+      if (used) this.setDevice('pad');
     } else {
       this.padPrev.fill(0);
       this.padIgnore.fill(0);
       this.navHeld = null;
       this.capAxes.fill(0);
+      this.stickMag.fill(0);
     }
     for (let i = 0; i < N; i++) {
       const after = this.keyVal[i] + this.mouseVal[i] + pv[i] > 0.5;

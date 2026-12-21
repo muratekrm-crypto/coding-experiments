@@ -61,8 +61,10 @@ describe('no text built from fragments', () => {
   it('joins lists only with the separators of keys and caches, not with words or punctuation of its own', () => {
     // names.join(', ') before a table's "and"; info.join(' · ') between facts
     const allowed = (near: string): boolean =>
-      // key caps set side by side, and the alternatives of one binding (the handbook's controls page)
+      // key caps set side by side, and the alternatives of one binding (the handbook's controls page); a binding's
+      // cap is a key's or the gamepad's, by its code (codeMark, job M6-24)
       near.includes('keyMark(') ||
+      near.includes('codeMark(') ||
       // an SVG polyline's points
       near.includes("'points'");
     expect(offending(/\.join\(\s*(['"`])(?!\||,\1|\\n\1|\1)[^'"`]*\1\s*\)/, allowed)).toEqual([]);

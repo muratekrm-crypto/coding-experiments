@@ -15,7 +15,7 @@ import { fmtInt, fmtMoney, fmtMoneyExact, hbControlKey, hbLineKey, hbTitleKey, t
 import { TOTAL_SPRINKLES } from '../sim/geom.ts';
 import { starsEarned } from '../sim/stars.ts';
 import { FIND_BURIED, type Sim } from '../sim/state.ts';
-import { keyMark } from './dom.ts';
+import { codeMark, keyMark } from './dom.ts';
 import { fmtStat } from './values.ts';
 
 const MOMENT_INDEX = new Map(MOMENTS.map((m, i) => [m.id, i]));
@@ -86,13 +86,15 @@ export function indexView(issued: readonly boolean[], read: ReadonlySet<string>)
 export interface PageKeys {
   /** The label of an action's binding on the device in use ("E", "RT"). */
   glyph(action: string): string;
+  /** The same, marked for fillRich() as the cap of its device (dom.ts actionMark); a keyboard cap of glyph() without it. */
+  mark?(action: string): string;
   /** Pouring starts by itself at an inlet (the setting). */
   autoPour: boolean;
 }
 
 /** The values page lines are filled in with: numbers from the tables and the shift, keys as bound now. */
 export function pageParams(sim: Sim, keys: PageKeys): Params {
-  const k = (a: string): string => keyMark(keys.glyph(a));
+  const k = (a: string): string => (keys.mark ? keys.mark(a) : keyMark(keys.glyph(a)));
   return {
     total: fmtInt(TOTAL_SPRINKLES),
     // the contract: the first zone's rate, and the whole donut at that rate, written out in full
@@ -164,7 +166,7 @@ function bound(row: ControlRow, bindings: Readonly<Record<string, readonly strin
   if (row.show === 'each') {
     return per
       .filter((list) => list.length > 0)
-      .map((list) => list.map((c) => keyMark(label(c))).join(' '))
+      .map((list) => list.map((c) => codeMark(c, label(c))).join(' '))
       .join(' / ');
   }
   // a stick's four directions, one each: the stick by name
@@ -177,10 +179,10 @@ function bound(row: ControlRow, bindings: Readonly<Record<string, readonly strin
   const most = Math.max(...per.map((list) => list.length));
   for (let k = 0; k < most; k++) {
     if (per.some((list) => list.length <= k)) continue;
-    groups.push(per.map((list) => keyMark(label(list[k]))).join(' '));
+    groups.push(per.map((list) => codeMark(list[k], label(list[k]))).join(' '));
   }
   // bound unevenly (a rebinding gave one direction a second key): every key, in action order
-  if (groups.length === 0) return per.map((list) => list.map((c) => keyMark(label(c))).join(' ')).join(' / ');
+  if (groups.length === 0) return per.map((list) => list.map((c) => codeMark(c, label(c))).join(' ')).join(' / ');
   return groups.join(' / ');
 }
 

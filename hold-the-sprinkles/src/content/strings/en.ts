@@ -39,6 +39,9 @@ export const EN = {
   'hud.storageOff': 'This browser is not keeping saves, so this shift will not be remembered.',
   'hud.loadedBackup': 'Carrying on from the backup. The damaged save is kept in the slot.',
   'hud.pointerHint': 'Move the mouse to look around. Hold the left button to pluck.',
+  'hud.pointerHint.pad': 'Look around with the right stick. Hold {use} to pluck.',
+  'hud.padStart': 'Press {key} to clock in',
+  'hud.padResume': 'Press {key} to get back to work',
 
   'hud.foot.brush': '{r} cm disc · {n} per second',
   'hud.foot.scraper': '{w} m blade · {s} m/s loaded',
@@ -440,7 +443,8 @@ export const EN = {
   'cat.buy': 'Buy {item}, {price}',
   'cat.toPlace': '{n} to place',
   'cat.placeNow': 'Place it',
-  'cat.help': 'Hold to buy again and again',
+  'cat.help.kbm': 'Click or {enter}: buy, held to buy again · {close}: close',
+  'cat.help.pad': '{act}: buy, held to buy again · {alt}: place · {prev} {next}: page · {back}: close',
   'cat.close': 'Close',
   'cat.wages': 'Wages {v}',
   'cat.fund': 'Staff Party Fund {v}',
@@ -671,6 +675,8 @@ export const EN = {
   'clock.tooEarly': 'Too early to tell. Work a little first.',
   'clock.graph': 'Sprinkles a second, last ten minutes',
   'clock.reprint': 'Reprint the receipt',
+  'clock.help.kbm': '{up} {down} read on · {close} close',
+  'clock.help.pad': '{up} {down} read on · {left} {right} choose · {act} press · {back} close',
 
   'away.title': 'While you were away',
   'away.gone': 'Away',
@@ -866,6 +872,8 @@ export const EN = {
   'title.preparing': 'Glazing the donut…',
   'title.storageOff': 'This browser is not keeping saves. You can still play, and export a shift to a file.',
   'title.storageFull': 'Storage is full and the last save failed. Export the shift to keep it.',
+  'title.soundPad': 'No sound yet: the browser starts it at the first key press or click.',
+  'title.importPad': 'The browser opens its file window only for a click or a key (Enter on Import), not for a gamepad.',
   'title.allFull': 'All three slots hold a shift. Continue one, or clear one first.',
 
   'card.slot': 'Slot {n}',
@@ -934,8 +942,8 @@ export const EN = {
   'pause.handbook': 'Handbook',
   'pause.export': 'Export this shift',
   'pause.leave': 'Save and clock out',
-  'hud.saveFailed': 'The last save failed. Press Esc for the break menu and export the shift to keep it.',
-  'hud.storageFull': 'Storage is full, so the last save failed. Press Esc for the break menu and export the shift to keep it.',
+  'hud.saveFailed': 'The last save failed. Press {key} for the break menu and export the shift to keep it.',
+  'hud.storageFull': 'Storage is full, so the last save failed. Press {key} for the break menu and export the shift to keep it.',
 
   'clock.exportLog': 'Export the run log',
 
@@ -1005,7 +1013,7 @@ export const EN = {
   'map.left.more': '{n} more after these. {total} in all, plus the one Management is keeping.',
   'map.left.all': '{total} in all, plus the one Management is keeping.',
   'map.help.kbm': 'Click or {act}: do it · Right-click or {alt}: move, clear, cancel · Wheel or {zin} {zout}: zoom · Drag: pan · {map}: close',
-  'map.help.pad': '{act}: do it · {alt}: move, clear, cancel · {zin} {zout}: zoom · {prev} {next}: next thing · {back}: close',
+  'map.help.pad': '{act}: do it · {alt}: move, clear, cancel · {zin} {zout}: zoom · {prev} {next}: next thing · {rup} {rdown}: read on · {back}: close',
   'hud.waypointReached': 'Waypoint reached.',
 
   'set.title': 'Settings',
@@ -1116,6 +1124,7 @@ export const EN = {
   'bind.slotPad': 'Gamepad {n}: {what}',
   'bind.help': '{act}: choose a slot, then press the new key · {clear}: clear the slot · {back}: back',
   'bind.helpPad': '{act}: choose a slot, then press the new button · {alt}: clear the slot · {prev} {next}: page · {back}: back',
+  'set.help.pad': '{up} {down} choose · {left} {right} change · {prev} {next} page · {back} back',
 
   // --- Finds: the objects under the sprinkles, their cards and the Lost & Found ---
   'hud.find': '{key} Pick it up',

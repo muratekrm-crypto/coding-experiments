@@ -6,11 +6,12 @@
 // (ui/ending.ts). It reads the simulation's history and decides nothing.
 
 import { fmtInt, fmtMoney, fmtRate, fmtShare, t, type StrKey } from '../i18n/index.ts';
-import type { UiNav } from '../platform/input.ts';
+import type { Action, UiNav } from '../platform/input.ts';
 import { TOTAL_SPRINKLES } from '../sim/geom.ts';
 import type { Sim } from '../sim/state.ts';
 import { activityShares, rateSnapshot, removalSeries, suggestion, type ActivityShares, type RateSnapshot, type Who } from './clockdata.ts';
-import { el, setText } from './dom.ts';
+import { el, fillRich, keyMark, padMark, setText } from './dom.ts';
+import { moveFocus, pressFocused } from './focusnav.ts';
 import { arrow } from './icons.ts';
 
 export interface ClockHost {
@@ -20,6 +21,10 @@ export interface ClockHost {
   exportLog(): void;
   /** After the bell: the receipt of the shift, again. */
   receipt(): void;
+  /** The gamepad was used last. */
+  pad(): boolean;
+  /** Key or button label for an action on the device in use. */
+  glyph(a: Action): string;
 }
 
 const WHO_KEYS: Record<Who, StrKey> = { you: 'clock.you', ants: 'clock.ants', bots: 'clock.bots', posts: 'clock.posts', flies: 'clock.flies', other: 'clock.other' };
@@ -61,6 +66,9 @@ export class TimeClockScreen {
 
   /** Reprint the receipt: there from the bell on. */
   private readonly reprint: HTMLButtonElement;
+  private readonly foot: HTMLElement;
+  private readonly help: HTMLElement;
+  private readonly closeBtn: HTMLButtonElement;
 
   constructor(parent: HTMLElement, host: ClockHost) {
     this.host = host;
@@ -117,7 +125,8 @@ export class TimeClockScreen {
     this.tiles = total('clock.tiles');
 
     const foot = el('div', 'menu-foot', menu);
-    el('div', 'menu-help', foot);
+    this.foot = foot;
+    this.help = el('div', 'menu-help', foot);
     this.reprint = el('button', 'menu-link hidden', foot);
     this.reprint.type = 'button';
     this.reprint.dataset.key = 'clock.reprint';
@@ -129,6 +138,7 @@ export class TimeClockScreen {
     const close = el('button', 'menu-close tag', foot);
     close.type = 'button';
     close.addEventListener('click', () => host.close());
+    this.closeBtn = close;
     this.relabel();
   }
 
@@ -151,6 +161,8 @@ export class TimeClockScreen {
     this.list.scrollTop = 0;
     this.refreshIn = 0;
     this.frame(0);
+    // from the gamepad the focus starts on Close (A on it closes, as B does), not on a button that downloads
+    if (this.host.pad()) this.closeBtn.focus({ preventScroll: true });
   }
 
   hide(): void {
@@ -159,9 +171,23 @@ export class TimeClockScreen {
     (document.activeElement as HTMLElement | null)?.blur?.();
   }
 
+  /** The pad: up and down read the page on, left and right choose a button at the foot, A presses it. */
   nav(n: UiNav): void {
     if (n === 'up') this.list.scrollTop -= 80;
     else if (n === 'down') this.list.scrollTop += 80;
+    else if (n === 'left' || n === 'right') moveFocus(this.foot, n === 'left' ? -1 : 1);
+    else if (n === 'accept' && !pressFocused(this.foot)) this.closeBtn.focus({ preventScroll: true });
+  }
+
+  /** The footer names the keys, or the pad's buttons, of the device used last. */
+  private drawHelp(): void {
+    const h = this.host;
+    const text = h.pad()
+      ? t('clock.help.pad', { up: padMark('D↑'), down: padMark('D↓'), left: padMark('D←'), right: padMark('D→'), act: padMark('A'), back: padMark('B') })
+      : t('clock.help.kbm', { up: keyMark(h.glyph('moveF')), down: keyMark(h.glyph('moveB')), close: keyMark(h.glyph('pause')) });
+    if (this.help.dataset.text === text) return;
+    this.help.dataset.text = text;
+    fillRich(this.help, text);
   }
 
   /**
@@ -173,6 +199,7 @@ export class TimeClockScreen {
     if (!this.isOpen) return;
     const sim = this.host.sim();
     this.reprint.classList.toggle('hidden', sim.s.endTick < 0);
+    this.drawHelp();
     this.drawRates(sim);
     this.refreshIn -= dt;
     if (this.refreshIn > 0) return;

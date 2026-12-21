@@ -66,6 +66,7 @@ export class AwayReceipt {
   private readonly body: HTMLElement;
   private readonly flavour: HTMLElement;
   private readonly closeBtn: HTMLButtonElement;
+  private readonly paper: HTMLElement;
   private ev: AwayEvent | null = null;
   private capMinutes = 30;
   /** An absence on this receipt reached the longest the page measures (a day): it says "at least". */
@@ -75,6 +76,7 @@ export class AwayReceipt {
     this.root = el('div', 'screen away hidden', parent);
     this.root.setAttribute('role', 'dialog');
     const paper = el('div', 'receipt away-paper', this.root);
+    this.paper = paper;
     this.title = el('div', 'receipt-title', paper);
     this.title.id = 'away-title';
     this.root.setAttribute('aria-labelledby', this.title.id);
@@ -154,7 +156,9 @@ export class AwayReceipt {
     (document.activeElement as HTMLElement | null)?.blur?.();
   }
 
+  /** The pad: up and down read a long receipt on (it scrolls), A closes it as B does. */
   nav(n: UiNav): void {
-    if (n === 'accept') this.closeBtn.click();
+    if (n === 'up' || n === 'down') this.paper.scrollTop += n === 'up' ? -80 : 80;
+    else if (n === 'accept') this.closeBtn.click();
   }
 }

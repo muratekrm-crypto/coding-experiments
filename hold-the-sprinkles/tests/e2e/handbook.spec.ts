@@ -12,33 +12,7 @@
 import type { Page } from '@playwright/test';
 import { HANDBOOK } from '../../src/content/handbook.ts';
 import { expect, test } from './fixtures.ts';
-
-interface FakePad {
-  id: string;
-  index: number;
-  connected: boolean;
-  mapping: string;
-  timestamp: number;
-  axes: number[];
-  buttons: { pressed: boolean; touched: boolean; value: number }[];
-}
-
-type PadWindow = Window & { __pad?: FakePad };
-
-/** In the page, before it loads: one standard gamepad, connected and idle, that the test presses. */
-function plugInPad(): void {
-  const pad: FakePad = {
-    id: 'test pad',
-    index: 0,
-    connected: true,
-    mapping: 'standard',
-    timestamp: 0,
-    axes: [0, 0, 0, 0],
-    buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })),
-  };
-  (window as PadWindow).__pad = pad;
-  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad, null, null, null] });
-}
+import { padPress, padWake, plugInPad } from './pad.ts';
 
 async function openTitle(page: Page): Promise<void> {
   await page.goto('./?test=1&preset=test');
@@ -98,17 +72,6 @@ const hintsFor = (page: Page, seconds: number) =>
 /** The drawn arrows in an element, in order (the bundled fonts have none, so key caps draw them). */
 const arrowsIn = (page: Page, selector: string) =>
   page.locator(`${selector} .icon-arrow`).evaluateAll((list) => list.map((e) => (e.getAttribute('class') ?? '').replace(/.*arrow-(\w+).*/, '$1')));
-
-/** Hold a gamepad button for a frame, then let it go for a frame. */
-async function padPress(page: Page, button: number): Promise<void> {
-  await page.evaluate((b) => {
-    const pad = (window as PadWindow).__pad!;
-    pad.buttons[b] = { pressed: true, touched: true, value: 1 };
-    window.__hts!.advance(1 / 60, 60);
-    pad.buttons[b] = { pressed: false, touched: false, value: 0 };
-    window.__hts!.advance(1 / 60, 60);
-  }, button);
-}
 
 const peek = (page: Page) => page.evaluate(() => window.__hts!.handbook());
 const state = (page: Page) => page.evaluate(() => window.__hts!.state() as { screen: string | null; overlay: string; onBreak: boolean; running: boolean });
@@ -237,29 +200,29 @@ test('with a gamepad the hint points to the break card; A opens the handbook the
   await openTitle(page);
   await clockIn(page, '.title-btn.new');
   // the right stick nudged: the gamepad is the device in use
-  await page.evaluate(() => {
-    const pad = (window as PadWindow).__pad!;
-    pad.axes[2] = 0.4;
-    window.__hts!.advance(1 / 60, 60);
-    pad.axes[2] = 0;
-    window.__hts!.advance(1 / 60, 60);
-  });
+  await padWake(page);
 
   await buyBrush(page);
   await hintSays(page, 'New page in the Employee Handbook: The brush. It is on the break card (Menu).');
 
-  // Menu: the break card; down twice reaches its Handbook button (under the resume button); A presses it
+  // Menu: the break card, the focus on its resume button (job M6-24: the focus starts on the card's first button);
+  // down once reaches its Handbook button under it; A presses it
   await padPress(page, 9);
   expect(await state(page)).toMatchObject({ overlay: 'resume', onBreak: true });
-  await padPress(page, 13);
+  expect(await page.evaluate(() => {
+    const e = document.activeElement as HTMLElement | null;
+    return !!e && !!document.querySelector('.overlay')?.contains(e) && e.dataset.pause === undefined;
+  })).toBe(true);
   await padPress(page, 13);
   expect(await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.pause)).toBe('handbook');
   await padPress(page, 0);
   expect(await state(page)).toMatchObject({ screen: 'handbook', onBreak: true, running: false });
   expect((await peek(page)).page).toBe('brush');
-  // the help line names the gamepad's buttons: the d-pad's four (drawn arrows) and B
-  expect(await arrowsIn(page, '.hb-menu .menu-help')).toEqual(['up', 'down', 'left', 'right']);
-  await expect(page.locator('.hb-menu .menu-help')).toHaveText(/^D\s*D\s*Read · D\s*D\s*Turn the page · B\s*Close$/);
+  // the help line names the gamepad's buttons as the pad's caps (job M6-24): the d-pad's four (a cross, its arm
+  // filled) and B (its face button, East)
+  expect(await page.locator('.hb-menu .menu-help [data-pad]').evaluateAll((list) => list.map((e) => (e as HTMLElement).dataset.pad))).toEqual(['D↑', 'D↓', 'D←', 'D→', 'B']);
+  expect(await page.locator('.hb-menu .menu-help .pad-cross').evaluateAll((list) => list.map((e) => (e.getAttribute('class') ?? '').replace(/.*cross-(\w+).*/, '$1')))).toEqual(['up', 'down', 'left', 'right']);
+  await expect(page.locator('.hb-menu .menu-help')).toHaveText(/^D↑\s*D↓\s*Read · D←\s*D→\s*Turn the page · B\s*Close$/);
 
   // the d-pad turns the page back and on
   await padPress(page, 14);

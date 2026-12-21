@@ -157,6 +157,16 @@
   line-height: 1.4;
 }
 
+/* the sound waits for a key or a click: said under the menu while the gamepad is in use (job M6-24) */
+.title-note.sound {
+  margin-top: 0.4rem;
+  min-height: 0;
+}
+
+.title-note.sound.hidden {
+  display: none;
+}
+
 .title-note.warn {
   padding: 0.5rem 0.8rem;
   color: var(--cherry);

@@ -13,36 +13,11 @@ import type { AudioProbe } from '../../src/audio/engine.ts';
 import type { JukeboxProbe } from '../../src/audio/jukebox.ts';
 import { tIn, type Locale } from '../../src/i18n/index.ts';
 import { expect, test } from './fixtures.ts';
+import { PAD, padSet, plugInPad } from './pad.ts';
 
 const audio = (page: Page): Promise<AudioProbe> => page.evaluate(() => window.__hts!.audio());
 const music = (page: Page): Promise<JukeboxProbe> => page.evaluate(() => window.__hts!.music()!);
 const fader = (pct: number): number => (pct / 100) ** 2;
-
-interface FakePad {
-  id: string;
-  index: number;
-  connected: boolean;
-  mapping: string;
-  timestamp: number;
-  axes: number[];
-  buttons: { pressed: boolean; touched: boolean; value: number }[];
-}
-type PadWindow = Window & { __pad?: FakePad };
-
-/** In the page, before it loads: one standard gamepad, connected and idle, that the test presses. */
-function plugInPad(): void {
-  const pad: FakePad = {
-    id: 'test pad',
-    index: 0,
-    connected: true,
-    mapping: 'standard',
-    timestamp: 0,
-    axes: [0, 0, 0, 0],
-    buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })),
-  };
-  (window as PadWindow).__pad = pad;
-  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad, null, null, null] });
-}
 
 /** The title, as a returning player sees it: no input of any kind yet. */
 async function openTitle(page: Page, lang: Locale = 'en'): Promise<void> {
@@ -98,13 +73,9 @@ test('a key, or a gamepad button, starts the sound as well', async ({ page, cont
   await padPage.waitForTimeout(300);
   expect((await audio(padPage)).state).toBe('none');
   // a press of the d-pad: the title's focus moves, and the sound starts (read on the title every frame)
-  await padPage.evaluate(() => {
-    (window as PadWindow).__pad!.buttons[13] = { pressed: true, touched: true, value: 1 };
-  });
+  await padSet(padPage, { buttons: { [PAD.DOWN]: 1 } });
   await expect.poll(async () => (await audio(padPage)).state).toBe('running');
-  await padPage.evaluate(() => {
-    (window as PadWindow).__pad!.buttons[13] = { pressed: false, touched: false, value: 0 };
-  });
+  await padSet(padPage, { buttons: { [PAD.DOWN]: 0 } });
   await padPage.close();
 });
 

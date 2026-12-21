@@ -101,8 +101,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   ambient light (`src/content/daylight.ts`, `src/render/rig.ts`) and the tone curve, for every zone, and fix
   any colour that falls short (D168's floor holds); then ART-010 is done. *Ran 2026-12-20, merged* (job
   M6-e; D282).
-- **M6-25** The M6 exit: screenshot matrix clean, settings tests, sound checks, real-input and gamepad
-  tests green; commit; then the demo.
+- **M6-25** The M6 exit: screenshot matrix clean, settings tests, sound checks, real-input and gamepad tests
+  green; commit; then the demo. Notes from M6-24: `npm run check` takes 1.6 to 1.9 minutes more for the
+  opening played on the pad (D378); `tests/e2e/handbook.spec.ts`'s 'a page is issued when its system
+  appears' waits on a hint for up to 20 s of real time and was flaky beside a second worker (M7-13).
 - **M7-1** No WebGL, or a lost context: plain words and recovery instead of a blank page.
 - **M7-2** Away progress against a clock that jumped a year either way.
 - **M7-3** Out-of-scope and originality audit: no network, accounts, telemetry or ads; the name check;
@@ -222,7 +224,14 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   `layoutkit.ts`, `openAway` fails ("no away receipt") once the in-game settings screen has been opened:
   open the away receipt first, as `diner.spec.ts` does. Notes from M6-19: the test preset now draws about
   twice the instances it did (D369) and the frosting costs about 10% more in software rendering, so screens
-  that draw the world take a little longer. Pictures of the field are in `docs/screenshots/m6/field/`.
+  that draw the world take a little longer. Pictures of the field are in `docs/screenshots/m6/field/`. Notes
+  from M6-24: every footer, prompt and hint that names a control is drawn again for the device used last
+  (D375), so the matrix should take each screen with the pad in use too (`plugInPad` in `tests/e2e/pad.ts`,
+  a nudge of the pad's stick makes it the device): the pad's footers are longer than the keyboard's (the
+  Supply Locker's footer runs to two lines with the pad's words; `screens.spec.ts` was not run on the job).
+  On the order tickets read to the end of the spindle with the pad, the focus stays on the last swap button,
+  out of view (`docs/screenshots/m6/gamepad/tickets-pad-1280x800.jpg`): decide whether the layout check
+  should count a focus out of view. *Running from 2026-12-21* (job M6-15).
 - **M6-16** Sound checks: every feedback row triggered and recorded; every effect and mood rendered offline
   and checked. `tests/sound/tools.test.ts` (M6-5, D283) already holds the tools' textures apart: no two
   share more than 60% of their energy across the spectrum. `tests/sound/band.test.ts` (M6-22, D287) renders
@@ -237,7 +246,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M7-10** Hot paths: no allocation per frame, no cost that grows with lifetime totals; Node and browser
   hashes on the final build. Note from M6-19: a whole fill of the far field's pieces texture takes 0.33 to
   0.42 s on the main thread, when a world loads and when the colour-blind option is turned on or off (D362);
-  fills as cells change go by blocks.
+  fills as cells change go by blocks. Note from M6-24: while the pad is in use, `keepFocus`
+  (`src/ui/focusnav.ts`, D379) reads the open screen's controls every display frame.
 - **M7-11** The ledger complete: every row done with evidence, or cut with a reason.
 - **S-1** (stretch) A demo build that ends after zone 3 and carries its save into the full game.
 - **S-2** (stretch) A desktop wrapper smoke test.
@@ -294,7 +304,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   wave, a trail) must look the same on both sides of the band. Ground with a few pieces left is drawn as
   worked glaze (D368): a glossy trail must not make it read as clean. `tests/e2e/field.spec.ts` measures
   colours on frames against bounds set from measurement (D370); the densest High views are at 118,878
-  instances of the brief's 150,000 (D369). *Running from 2026-12-21* (job M6-21).
+  instances of the brief's 150,000 (D369). Notes from M6-24: `src/app/game.ts` now hands the heads-up
+  display the device in use every frame (`pad`, `placeGlyph`, `putAwayGlyph`) and `src/main.ts` calls
+  `screens.frame()` in its frame loop; a pad press is no user activation, so a sound that starts on one is
+  silent until the first key or click (D318, D377). *Running from 2026-12-21* (job M6-21).
 - **M6-22** Music: the generative late-night diner band (70 to 84 beats a minute) at the jukebox, with Off.
   *Ran 2026-12-20, merged* (job M6-22; D287 to D291).
 - **M6-23** The comfort controls: hold or toggle, auto-walk, the look settings, full rebinding with physical
@@ -311,7 +324,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   tab or choice is held in. The pad's menu navigation marks the page `.pad-nav` so that every focus is
   ringed (`padFocusRing` in `src/ui/focusnav.ts`, D358); `tests/e2e/diner.spec.ts` tests the ring with the
   keyboard, then the pad. The links that were underlined text are tags now. A new CSS animation goes into
-  `tests/content/motiontable.ts` (D360). *Running from 2026-12-21* (job M6-24).
+  `tests/content/motiontable.ts` (D360). *Ran 2026-12-21, merged* (job M6-24; D372 to D381).
 - **M7-12** Every budget measured: the tick with the fan and flies, a run's time, the matrix's time, draw
   calls, script time per frame, the memory soak, save size, bundle size, time to play. Note from M6-19:
   `tests/e2e/field.spec.ts` measures the densest views at High in software rendering (118,878 instances,
@@ -320,7 +333,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   combination, regressions, input lost at pointer-lock changes, layouts, real clicks against direct calls.
   Note from D371: a test that averages what the world draws over a band of the screen hides the heads-up
   display, whose layout the interface jobs change (`colourblind.spec.ts` does); a test of what the player
-  sees as a whole keeps it.
+  sees as a whole keeps it. Note from M6-24: `tests/e2e/handbook.spec.ts`'s 'a page is issued when its
+  system appears' polls for a hint in real time (up to 20 s) and failed once beside a second worker on the
+  job; the pad's opening places no inlet in fifteen minutes, so placement on the pad is tested only in
+  `gamepad.spec.ts` (D378).
 - **S-4** (stretch) The second order: "one everything bagel, hold everything".
 - **LG-9** The last late-game band, and room (D249): the best-payback policy's longest gap on seed 22
   under 4 minutes (4:10 now) with every other band still met under D237; room on the tightest edges

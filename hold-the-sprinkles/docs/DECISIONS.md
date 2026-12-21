@@ -6009,3 +6009,114 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected:* lowering the band (the measure was wrong, not the band); moving the rows down (the painted
     field begins beyond the test preset's 4.5 m reach, which is the top of the view, where the display
     sits).
+- **D372. The pad's buttons on every kind of screen (M6, job M6-24; CMF-010, UI-018).**
+  - The brief: "Complete gamepad play, including every menu, the catalog, the map and placement", and "Every
+    screen can be left with one press of Escape or the gamepad's back button, and two presses from anywhere
+    close every menu".
+  - Menu buttons are fixed, not rebindable. The d-pad or the left stick moves the focus in reading order, A
+    presses, and B goes back one step. X is the screen's second action: place (the Supply Locker), move,
+    clear or cancel (the map), clear a binding (the controls page). Left and right step a slider or a choice
+    under the focus.
+  - Screens that are read (a handbook page, the Time Clock's list, the receipts, the credits) scroll with up
+    and down. The handbook turns its pages with left and right; the Time Clock and the ending's receipt move
+    along their buttons with left and right. A closes a receipt or the credits.
+  - B from a screen opened over play goes straight back to work. Over the break card, one press goes back to
+    the card and two go back to work; Menu works the same way. The table of every screen's buttons is in the
+    job's report and in `tests/e2e/gamepad.spec.ts`.
+  - *Rejected:* rebindable menu buttons (a player can lock themselves out); A pressing only a focused Close
+    on a receipt (it would differ from screen to screen).
+- **D373. The bumpers turn tabs and pages (M6, job M6-24; CMF-010).**
+  - LB and RB change the tab or page wherever a screen has them: the Supply Locker's pages (wrapping over
+    the tabs shown), the two settings tabs, the handbook's pages, and the next thing on the map. In play
+    they stay the previous and next tool.
+  - *Rejected:* the triggers for pages (on the map they zoom, and in play RT is Use).
+- **D374. The map and placement on the pad (M6, job M6-24; CMF-010).**
+  - On the map the left stick moves the cursor and the d-pad steps it; the right stick reads the side panel,
+    at 900 px a second at full tilt. This changes D112's "either stick moves the cursor" for the pad only;
+    the keyboard is unchanged. RT and LT zoom about the cursor, A does what the cursor offers and X its
+    alternative (D112), and LB and RB jump between things. On the pad the cursor is the map's focus, so no
+    button of the panel is ringed that A would not press.
+  - Placing on the glaze: A (South) sets the thing down and B (East) puts it away; RT sets it down too. The
+    right stick aims, and a refused spot's reason shows on the prompt line. A on a placed inlet picks it up
+    for free, so moving it costs nothing, as with the mouse.
+  - *Rejected:* copying the keyboard (Interact puts away), where pad players expect confirm on South and
+    cancel on East; the trigger as the only way to set down.
+- **D375. Glyphs follow the device used last, as caps drawn here; a resting stick never counts as a change
+  (M6, job M6-24; CMF-011, TECH-015).**
+  - The brief: "Glyphs follow the device last used", and "One input state is written by keyboard, mouse and
+    gamepad together and read as abstract actions; only the prompts on screen depend on which device was
+    used last".
+  - The look is the game's own drawn caps, with the common labels (D325) and no console maker's art or marks
+    (`padcap` in `src/ui/icons.ts`). A face button is a round lettered cap beside a four-dot diamond with
+    its place filled, so its position reads on any make of pad. The d-pad is a cross with the arm meant
+    filled, the sticks are round caps, and the shoulders, triggers, View and Menu are caps rounded at the
+    top.
+  - The keyboard and mouse become the device in use on a key, a pointer press, the wheel, or mouse movement
+    while looking. The pad becomes the device in use on a newly pressed button (a trigger past half) or a
+    stick pushed out past the larger of 0.35 and the dead zone from inside that mark (`STICK_USED` in
+    `src/platform/input.ts`). A drifting stick and a trigger resting part way never switch the device.
+  - A change of device redraws at once: the heads-up display relabels in the same frame, and the screens'
+    footers are drawn again each frame from the words for that device, as a change of language does (D353).
+    `tests/e2e/gamepad.spec.ts` checks that two devices write one input state: an action held on both and
+    released on one is still held.
+  - *Rejected:* switching on any movement of an axis (drift would make the glyphs flicker); the makers' own
+    glyphs (trademarks, and wrong for the other make).
+- **D376. The pad cannot open the browser's file window, and the title says so (M6, job M6-24; CMF-010).**
+  - The browser opens a file window only inside a click or a key press, and a pad press is neither. A on
+    Import shows a dialog that says so and names Enter. An export is a download, which needs no window, and
+    works from the pad.
+  - *Rejected:* setting off the hidden file input from the pad (it silently does nothing); a file browser of
+    the game's own.
+- **D377. A player on the pad alone is told why there is no sound yet (M6, job M6-24; D318).**
+  - Chrome does not count a pad press as a user activation, so the sound cannot start from one (D318). While
+    the pad is in use and the sound has not started, the title shows "No sound yet: the browser starts it at
+    the first key press or click." The note goes as soon as the sound starts or a key or click is used.
+  - *Rejected:* trying to start the sound on a pad press (it fails without a word); a dialog asking for a
+    click (a chore).
+- **D378. The opening played on a stub gamepad: one stub pad for every test, five minutes in the check,
+  fifteen in the full suite (M6, job M6-24; VER-033, TECH-039).**
+  - The brief: "Replace `navigator.getGamepads` with a stub pad from an init script to test controller
+    play", and "A second test completes the same opening with a stub gamepad, menus included".
+  - `tests/e2e/pad.ts` is the one stub pad (`plugInPad`), a standard-mapping pad with press, hold, release,
+    sticks and triggers, updated frame by frame; the comfort, handbook, audio and diner specs use it instead
+    of their own copies.
+  - `tests/e2e/opening.pad.spec.ts` plays the reference player's hands (`hands.ts`) through the stub pad
+    alone (`padhands.ts`), with stick settings any player can choose: dead zone 0, a straight response
+    curve, both stick speeds 200. A turn is the right stick pushed for one frame by exactly the angle
+    wanted; a turn too large for one frame takes extra full-tilt frames of at most 15 ticks, the pad
+    player's own time. It meets the same checks as the keyboard-and-mouse opening through the shared
+    `tests/e2e/opening.ts`.
+  - Five minutes run in `npm run check` (@check, about 1.6 to 1.9 minutes): A on the clock-in card and the
+    cold open, all four tutorial tickets, eleven purchases made with Y, the bumpers, the d-pad and A, and
+    the first-minutes bands with the minute-5 comparison (removed 3.3%, earned 8.9% and purchases 8.3% under
+    the headless reference, within the brief's 20%; 0 keys, clicks or mouse moves). Fifteen minutes run in
+    the full suite (4.3 minutes; every gap within 11.8%), as the keyboard-and-mouse opening does. It runs in
+    the shell project: the pad needs no pointer lock.
+  - The pad player ends about 10 to 12% behind the reference by minute 15, inside the 20%: turning costs it
+    time. It places no inlet in fifteen minutes (the first permit comes at 13:55), so placement on the pad
+    is tested in `gamepad.spec.ts`.
+  - *Rejected:* three minutes in the check (it misses the minute-5 comparison and saves about 30 s); fifteen
+    in the check (too slow for every commit).
+- **D379. On the pad the focus is never lost, and every list is read to its last line (M6, job M6-24;
+  CMF-010).**
+  - With the pad in use, every frame keeps the open screen's focus (`keepFocus` in `src/ui/focusnav.ts`):
+    back to the same control, or else the next one in reading order, or else the one at the same place. The
+    title and the break card are kept too. Screens that keep their own focus are left alone: the Supply
+    Locker's rows, the handbook's pages, the map's cursor (`ownFocus`).
+  - Menu puts the focus on the break card's first button, and the Time Clock starts on Close.
+  - A press that would take the focus out of a scrolling box with more to show scrolls the box by 0.6 of its
+    height (at least 16 px) instead, so read-only lines at the end of a list are reached (D348).
+  - `keepFocus` reads the open screen's controls every display frame while the pad is in use (M7-10).
+  - *Rejected:* making every line of a list focusable (noise for a screen reader).
+- **D380. The pad needs no pointer (M6, job M6-24; CMF-010).**
+  - Clocking in, New shift, closing a screen and ending a break with the pad go straight to work, with no
+    request for the pointer and no click-to-resume card. The next key press or click asks for the pointer
+    within that gesture.
+  - *Rejected:* asking for the pointer on a pad press (the browser refuses it, and the refusal would turn on
+    drag-to-look for a mouse that was never touched).
+- **D381. The ticket test sets its own time limit (M6, merge of job M6-24).**
+  - `tests/e2e/tickets.spec.ts`'s first test plays the tutorial frame by frame and takes 3.8 minutes alone
+    in software rendering, on the code before M6-24 as after it: too close to the default 4 minutes to
+    finish beside another worker, where it timed out. It now sets 8 minutes for itself, as the other long
+    tests do. Nothing it checks was changed.
+  - *Rejected:* raising the default for every test (a hung test would then hold the suite twice as long).

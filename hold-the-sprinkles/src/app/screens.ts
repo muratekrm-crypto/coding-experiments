@@ -6,9 +6,11 @@
 // title or the break card (settings, credits) returns there instead of to play.
 // Closed over play by its key (or its own button, or the gamepad), it takes the
 // pointer back; closed by Escape, it does not: the world runs at once behind a
-// click-to-resume prompt, so a second Escape finds no menu to open.
+// click-to-resume prompt, so a second Escape finds no menu to open. The gamepad needs no
+// pointer: B (or Start) closes a screen opened over play straight back to work (job M6-24).
 
 import type { Action, Input, UiNav } from '../platform/input.ts';
+import { keepFocus } from '../ui/focusnav.ts';
 import type { Hud } from '../ui/hud.ts';
 import type { Controls } from './controls.ts';
 
@@ -19,6 +21,11 @@ export interface Screen {
   nav(n: UiNav): void;
   /** An action pressed while this screen is open; true when the screen used it (the map uses Interact). */
   action?(a: Action): boolean;
+  /**
+   * The screen keeps its own focus (the catalog's row, the map's cursor, the handbook's page): the gamepad's focus
+   * keeper (frame) leaves it alone. Otherwise, while the pad is in use, a focus whose control went away is put back.
+   */
+  readonly ownFocus?: boolean;
 }
 
 /** What a screen was opened over, and what closing it returns to. */
@@ -84,10 +91,16 @@ export class Screens {
     this.base = 'play';
     if (base === 'play') {
       if (byEscape && this.input.device !== 'pad') this.hud.setOverlay('prompt');
-      else if (this.input.dragLook) this.input.setContext('play');
+      else if (this.input.dragLook || this.input.device === 'pad') this.input.setContext('play');
       else this.input.requestLock(true);
     } else if (base === 'pause') this.hud.setOverlay('resume');
     this.onClose?.(base);
+  }
+
+  /** Every display frame: with the gamepad in use, the open screen's focus is never lost (ui/focusnav.ts keepFocus). */
+  frame(): void {
+    const s = this.current;
+    if (s && !s.ownFocus && this.input.device === 'pad') keepFocus(s.root);
   }
 
   toggle(screen: Screen): void {

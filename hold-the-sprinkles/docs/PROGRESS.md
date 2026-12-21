@@ -713,6 +713,32 @@ the work does not wait for the answer.
   heads-up display covers 41% of the rows it averages since M6-9 and M6-20. The test now hides the display
   for its pictures (D371), and its six tests pass: the palette 3.3 up close and 2.8 painted, the patterns
   4.8 and 9.8.
+- Merged 2026-12-21 at about 07:25 UTC: M6-24 (tier 4, complete gamepad play, D372 to D381), started at
+  about 05:00 UTC. Every screen is worked from the pad: the d-pad or the left stick moves a ringed focus in
+  reading order, A presses, B goes back one step (straight back to work from a screen opened over play), X
+  is the screen's second action, and left and right step a slider or a choice (D372); the bumpers turn tabs
+  and pages (D373). On the map the left stick moves the cursor and the right stick reads the panel; placing
+  on the glaze, A sets the thing down and B puts it away (D374). Every prompt, footer and hint names the
+  pad's button while the pad is the device used last, drawn as the game's own caps, and goes back to the key
+  at the next key press or click; a drifting stick or a resting trigger never switches the device (D375).
+  The pad cannot open the browser's file window, and Import says so (D376); a player on the pad alone is
+  told on the title why there is no sound yet (D377). One stub pad serves every test, and the opening is
+  played on it with the same checks as the keyboard and mouse: five minutes in `npm run check` (within 3.3%,
+  8.9% and 8.3% of the headless reference at minute 5), fifteen in the full suite (every gap within 11.8%)
+  (D378). On the pad the focus is never lost and every list is read to its last line (D379), and the pad
+  needs no pointer (D380). The ticket test that plays the tutorial frame by frame now sets its own
+  eight-minute limit: it takes 3.8 minutes alone, before this job as after it (D381). CMF-010, CMF-011,
+  TECH-015, TECH-039, VER-033, UI-018 and MS-008 done. `npm run check` on the merge: PASS (11/11 steps, 638
+  s). The job's own runs on its final source: the new `gamepad.spec` 11 of 11, the pad's opening 5 minutes
+  (1.6 min) and 15 minutes (4.3 min), `opening.lock` @check, 60 of 62 of the specs it touched (the ticket
+  test timed out at 4 minutes, now D381; `handbook`'s issued-page test failed once beside a second worker),
+  vitest 721 passed. Pictures in `docs/screenshots/m6/gamepad/` (looked at: the catalog's focus on the pad,
+  the map on the pad, placing on the pad).
+- Started 2026-12-21 at about 07:30 UTC, straight after M6-24's merge: M6-15 (tier 3, the screenshot matrix:
+  six window sizes, English, Turkish and a pseudo-locale, with the overflow, overlap, off-screen and
+  text-size checks), the interface stream's last job before the M6 exit (D340). M6-21 (the full feedback
+  table) runs on beside it. M6-24's browser tests, and the specs it did not run (`screens`, `smoke`), run on
+  the merged tree at the same time.
 - Demos: M6-20's at about 04:55 UTC (the demo page updated from its build; seven pictures: the counter
   before and after, the display at its fullest, the slip on the display and alone, a tag at rest, hovered
   and pressed, the catalog, the display in Turkish at 150% text in 1280 x 720) and M6-19's at about 05:17
@@ -1469,6 +1495,8 @@ the work does not wait for the answer.
   about 90 purchases); a leaner first hour would help if the later bands get tight.
 - A whole fill of the far field's pieces texture blocks the main thread for 0.33 to 0.42 s when a world
   loads and when the colour-blind option is turned on or off (D362; M7-10).
+- `tests/e2e/handbook.spec.ts`'s 'a page is issued when its system appears' waits for its hint in real time,
+  up to 20 s, and failed once beside a second worker on M6-24's runs; it passes alone (M7-13).
 - `vitest list` cannot collect the sharded find tests (they register in a loop); `vitest run` is fine.
 - The ending's browser test takes 3.0 minutes of its 240 s since M6-17 (2.6 before; 3.4 with the post pass
   on the test preset, which is why the test preset has none, D272). The screens staged after the bell were

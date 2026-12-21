@@ -45,7 +45,8 @@ import { issuedHint } from './ui/handbookdata.ts';
 import { TitleScreen } from './ui/title.ts';
 import { fontsIn, loadFonts } from './ui/fonts.ts';
 import { applyScale } from './ui/scale.ts';
-import { moveFocus, padFocusRing } from './ui/focusnav.ts';
+import { focusFirst, keepFocus, moveFocus, padFocusRing } from './ui/focusnav.ts';
+import { actionMark } from './ui/dom.ts';
 import { Controls } from './app/controls.ts';
 import { Game } from './app/game.ts';
 import { Screens } from './app/screens.ts';
@@ -168,9 +169,13 @@ async function boot(): Promise<void> {
     padPress: () => audio.start(),
   });
   // a focus the gamepad moves shows its ring (ui/focusnav.ts)
-  padFocusRing((fn) => input.onUiNav(fn));
+  padFocusRing((fn) => input.onDevice((d) => fn(d === 'pad')));
   const controls = new Controls(input, () => settings.s);
   const hud = new Hud(ui);
+  /** An action's key or button, marked as the cap of the device used last (ui/dom.ts). */
+  const mark = (a: Action): string => actionMark(input, a);
+  const padInUse = (): boolean => input.device === 'pad';
+  hud.keys = { mark, pad: padInUse };
   ui.appendChild(title.root); // the title sits above the HUD
   const sfx = new Sfx(audio);
   // the band at the jukebox: a new performance each visit (its seed drawn here, at the edge)
@@ -221,6 +226,7 @@ async function boot(): Promise<void> {
     sim: () => game.sim,
     send: (cmd) => controls.queue(cmd),
     glyph: (a) => input.glyph(a),
+    pad: padInUse,
     paybackOn: () => settings.s.paybackEstimates,
     acceptHeld: () => input.padHeld(0),
     close: () => screens.close(),
@@ -242,6 +248,8 @@ async function boot(): Promise<void> {
     close: () => screens.close(),
     exportLog: () => shift?.exportLog(),
     receipt: () => screens.open(endingScreen),
+    pad: padInUse,
+    glyph: (a) => input.glyph(a),
   });
   const tickets = new TicketsScreen(ui, {
     sim: () => game.sim,
@@ -274,6 +282,7 @@ async function boot(): Promise<void> {
     close: () => screens.close(),
     device: () => input.device,
     glyph: (a) => input.glyph(a),
+    mark,
     bindings: () => input.getBindings(),
     codeLabel: (code) => input.codeLabel(code),
     autoPour: () => settings.s.autoPour,
@@ -377,6 +386,15 @@ async function boot(): Promise<void> {
   };
   game.parts.lockerSeen = () => catalog.seenLocker;
   game.parts.onFrame = (dt) => {
+    // with the gamepad, a focus whose control went away is put back where it was: on the open screen, the break
+    // card, or the title (ui/focusnav.ts keepFocus; job M6-24)
+    screens.frame();
+    // the sound may start a moment after the press that asked for it: the title's note follows
+    if (mode === 'title') soundNote();
+    if (padInUse() && !screens.current) {
+      if (mode === 'title' && title.open && !title.dialog.open) keepFocus(title.main);
+      else if (mode === 'play' && hud.overlayShown === 'resume') keepFocus(hud.overlay);
+    }
     catalog.frame(dt);
     clock.frame(dt);
     map.frame(dt);
@@ -402,11 +420,11 @@ async function boot(): Promise<void> {
         hud.queueNotice('handbook', 6, () => {
           const pages = handbook.takeNews();
           if (pages.length === 0) return null;
-          const pad = input.device === 'pad';
-          // the pages taken now; their titles (and the key's name) in the language of the moment
+          // the pages taken now; their titles (and the key's name) in the language and on the device of the moment
           return () => {
+            const pad = padInUse();
             const h = issuedHint(pages, pad);
-            return { key: h.key, params: { title: h.title, n: h.n, key: input.glyph(pad ? 'pause' : 'handbook') } };
+            return { key: h.key, params: { title: h.title, n: h.n, key: mark(pad ? 'pause' : 'handbook') } };
           };
         });
       }
@@ -426,14 +444,23 @@ async function boot(): Promise<void> {
   let started = false;
   /** What to say once control begins: storage is off, a backup was loaded, how to look and pluck (the first shift of the visit). */
   let hintsDue: { storage: boolean; backup: boolean; pointer: boolean } | null = null;
+  /**
+   * How to look and pluck: with the mouse, or with the gamepad's right stick and use trigger. The words are made
+   * when they show and again if the language or the device changes while they are up (job M6-24).
+   */
+  const padLook = (): string => t('hud.pointerHint.pad', { use: mark('use') });
+  const showLookHint = (): void => hud.showText(() => (padInUse() ? padLook() : t('hud.pointerHint')), 6, 'lasting', 'hud.pointerHint');
+  /** The pointer was refused: drag to look, says the hint (with the gamepad in hand, its sticks and trigger). */
+  const showDragHint = (): void => hud.showText(() => (padInUse() ? padLook() : t('hud.dragToLook')), 6, 'lasting', 'hud.dragToLook');
   const sayHints = (): void => {
     const h = hintsDue;
     hintsDue = null;
     if (!h) return;
     if (h.storage) hud.showHint('hud.storageOff', 8);
     else if (h.backup) hud.showHint('hud.loadedBackup', 8);
-    // unless the pointer was refused already (the drag hint says how to look then, and the pointer's would not hold)
-    else if (h.pointer && !input.dragLook) hud.showHint('hud.pointerHint', 6);
+    // unless the pointer was refused already (the drag hint says how to look then, and the pointer's would not hold);
+    // with the gamepad, its sticks and trigger
+    else if (h.pointer && (padInUse() || !input.dragLook)) showLookHint();
   };
   /**
    * Control begins (a shift opened, or its cold open over): at work at once when the pointer is held or not
@@ -450,13 +477,15 @@ async function boot(): Promise<void> {
     }
     coldDue = false;
     syncRunning();
-    if (byPause && !input.locked) {
+    // the gamepad needs no pointer: at work at once (job M6-24)
+    const pad = padInUse();
+    if (byPause && !input.locked && !pad) {
       input.setContext('menu');
       hud.setOverlay('prompt');
-    } else if (input.locked || input.dragLook) {
+    } else if (input.locked || input.dragLook || pad) {
       input.setContext('play');
       hud.setOverlay('none');
-      if (input.dragLook) hud.showHint('hud.dragToLook', 6);
+      if (input.dragLook && !pad) showDragHint();
     } else if (!input.lockPending) hud.setOverlay('prompt');
     sayHints();
   };
@@ -484,7 +513,10 @@ async function boot(): Promise<void> {
   /** Called inside the click that starts or resumes work: take the pointer, start the sound. */
   const takePointer = (): void => {
     audio.start();
-    input.requestLock();
+    // a press of the gamepad is no user activation: a request for the pointer would only be refused, and the
+    // refusal would set drag-to-look for the mouse that has not been touched. The pad needs no pointer; the
+    // mouse, once used, asks for it (input.onDevice below)
+    if (!padInUse()) input.requestLock();
   };
 
   shift = new ShiftManager({
@@ -574,8 +606,8 @@ async function boot(): Promise<void> {
     extras: () => game.extras(),
     sim: () => game.sim,
     trouble: (kind) => {
-      if (kind === 'full') hud.showHint('hud.storageFull', 10);
-      else if (kind === 'failed') hud.showHint('hud.saveFailed', 10);
+      if (kind === 'full') hud.showText(() => t('hud.storageFull', { key: mark('pause') }), 10, 'lasting', 'hud.storageFull');
+      else if (kind === 'failed') hud.showText(() => t('hud.saveFailed', { key: mark('pause') }), 10, 'lasting', 'hud.saveFailed');
     },
   });
 
@@ -626,13 +658,16 @@ async function boot(): Promise<void> {
 
   controls.onPlayPress = (a: Action): boolean => {
     if (it.placing) {
-      if (a === 'use') {
+      // put down with Use; put away with Interact. On the gamepad the face buttons do it as everywhere else:
+      // South (Interact's A) puts down and East (Hop's B) puts away; the use trigger puts down too (job M6-24)
+      const pad = input.device === 'pad';
+      if (a === 'use' || (pad && a === 'interact')) {
         const cmd = it.confirm();
         if (cmd) controls.queue(cmd);
         else sfx.refused();
         return true;
       }
-      if (a === 'interact') {
+      if (pad ? a === 'hop' : a === 'interact') {
         it.cancel();
         return true;
       }
@@ -707,8 +742,9 @@ async function boot(): Promise<void> {
   };
   controls.onToolRefused = (tool) => hud.showText(() => t('hud.toolNotOwned', { tool: t(toolNameKey(tool)) }), 4, 'passing', 'hud.toolNotOwned');
 
-  // The clock-in card (test builds) and the break card: a click gets back to work.
-  hud.overlay.addEventListener('click', () => {
+  // The clock-in card (test builds) and the break card: a click gets back to work, and so does the gamepad's A
+  // on the clock-in card (it needs no pointer).
+  const clockInCard = (): void => {
     if (mode !== 'play') return;
     takePointer();
     if (coldDue) {
@@ -720,10 +756,11 @@ async function boot(): Promise<void> {
     }
     if (!started) {
       started = true;
-      hud.showHint('hud.pointerHint', 6);
+      showLookHint();
     }
-    if (input.dragLook) backToWork();
-  });
+    if (input.dragLook || padInUse()) backToWork();
+  };
+  hud.overlay.addEventListener('click', clockInCard);
   hud.onPause = (a) => {
     if (mode !== 'play') return;
     if (a === 'settings') openOver(settingsScreen, 'pause');
@@ -754,9 +791,22 @@ async function boot(): Promise<void> {
       // the browser refused the pointer: dragging looks around instead, and play goes on (the pointer's
       // hint, to move the mouse to look, no longer holds: it does not come back after this one)
       backToWork();
-      hud.dropHint('hud.pointerHint');
-      hud.showHint('hud.dragToLook', 6);
+      if (!padInUse()) {
+        hud.dropHint('hud.pointerHint');
+        showDragHint();
+      }
     }
+  });
+  // The device used last changed (job M6-24): whatever names a key or a button on the heads-up display says it again
+  // with the new device's caps at once, as a change of language does (the screens' footers follow in their next
+  // frame); the title says when the sound waits for a key or a click (a key or a click, which starts it, also makes
+  // the keyboard and mouse the device, so the note goes with it). The mouse or the keyboard taken up at work
+  // after the gamepad, which needs no pointer, asks for the pointer inside that very press or click.
+  const soundNote = (): void => title.setSoundNote(padInUse() && !audio.running);
+  input.onDevice((d) => {
+    hud.relabel();
+    soundNote();
+    if (d === 'kbm' && mode === 'play' && input.context === 'play' && !input.locked && !input.dragLook && !input.lockPending && !screens.current && !coldHeld()) takePointer();
   });
   // Menus that are forms (the title, settings, credits, dialogs, the break card)
   // leave Tab and Space to the browser: Tab moves the focus, Space presses.
@@ -772,6 +822,8 @@ async function boot(): Promise<void> {
     controls.release();
     hud.setOverlay('resume');
     syncRunning();
+    // from the gamepad, the focus starts on the card's first button (back to work), with its ring
+    if (padInUse()) focusFirst(hud.overlay);
   }
   // back to work at once: the pointer is held, or not needed (a gamepad, dragging to look)
   function backToWork(): void {
@@ -871,6 +923,10 @@ async function boot(): Promise<void> {
     }
     if (hud.overlayShown === 'prompt') {
       if (n === 'accept' || n === 'back') backToWork();
+      return;
+    }
+    if (hud.overlayShown === 'start') {
+      if (n === 'accept') clockInCard();
       return;
     }
     if (hud.overlayShown !== 'resume') return;

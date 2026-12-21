@@ -11,7 +11,7 @@ import { LOCALES, LOCALE_NAMES, fmtFixed, fmtInt, t, type StrKey } from '../i18n
 import type { UiNav } from '../platform/input.ts';
 import { RANGES, effectiveMusic, type MusicMood, type Settings, type SettingsStore } from '../platform/settings.ts';
 import { choiceNameKey, musicChoices, shownChoice } from '../content/music.ts';
-import { el, fillRich, setText } from './dom.ts';
+import { el, fillRich, padMark, setText } from './dom.ts';
 import { focusFirst, moveFocus, nudgeFocused, pressFocused } from './focusnav.ts';
 import { BindingsPage, type BindHost } from './bindings.ts';
 
@@ -257,7 +257,14 @@ export class SettingsScreen {
   }
 
   private drawHelp(): void {
-    const text = this.tab === 'controls' ? this.bindings.help() : '';
+    // the options page names the pad's buttons while it is in use (job M6-24); the keyboard's Tab, arrows and
+    // Space are the browser's own there, and say nothing
+    const text =
+      this.tab === 'controls'
+        ? this.bindings.help()
+        : this.host.pad()
+          ? t('set.help.pad', { up: padMark('D↑'), down: padMark('D↓'), left: padMark('D←'), right: padMark('D→'), prev: padMark('LB'), next: padMark('RB'), back: padMark('B') })
+          : '';
     if (this.help.dataset.text === text) return;
     this.help.dataset.text = text;
     fillRich(this.help, text);
@@ -414,8 +421,13 @@ export class SettingsScreen {
       const dir = n === 'up' ? -1 : 1;
       const from = document.activeElement as HTMLElement | null;
       const fromRow = from?.closest('.set-row, .menu-foot, .menu-tabs, .bind-notice-btns');
+      let prev = from;
       let next = moveFocus(this.root, dir);
-      for (let guard = 0; next && guard < 8 && next.closest('.set-row, .menu-foot, .menu-tabs, .bind-notice-btns') === fromRow; guard++) next = moveFocus(this.root, dir);
+      // (a press that scrolled the list on, focus kept, stops here)
+      for (let guard = 0; next && next !== prev && guard < 8 && next.closest('.set-row, .menu-foot, .menu-tabs, .bind-notice-btns') === fromRow; guard++) {
+        prev = next;
+        next = moveFocus(this.root, dir);
+      }
     } else if (n === 'left' || n === 'right') {
       if (!nudgeFocused(this.root, n === 'left' ? -1 : 1)) {
         const f = document.activeElement as HTMLElement | null;

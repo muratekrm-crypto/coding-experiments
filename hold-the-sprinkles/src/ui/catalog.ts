@@ -13,7 +13,7 @@ import { rowOffered } from '../sim/modes.ts';
 import { freeToPlace, type PlaceKind } from '../sim/place.ts';
 import type { Sim, SimEvent } from '../sim/state.ts';
 import type { Command } from '../sim/step.ts';
-import { el, setText } from './dom.ts';
+import { el, fillRich, keyMark, padMark, setText } from './dom.ts';
 import { MARK_AFFORD, MARK_LOCK, MARK_MAX, MARK_NEAR, MARK_SHORT, arrow, itemPicture } from './icons.ts';
 import { itemValues, paybackText } from './values.ts';
 
@@ -92,6 +92,8 @@ export interface CatalogHost {
   send(cmd: Command): void;
   /** Key or button label for an action on the device in use. */
   glyph(action: 'catalog' | 'pause'): string;
+  /** The gamepad was used last: the footer names its buttons. */
+  pad(): boolean;
   paybackOn(): boolean;
   /** True while the gamepad's accept button is held (hold to buy on a pad). */
   acceptHeld(): boolean;
@@ -102,6 +104,8 @@ export interface CatalogHost {
 
 export class CatalogScreen {
   readonly root: HTMLElement;
+  /** The focus is a row of the page (this.focus), kept here: a bought-out row's button is disabled but stays focused. */
+  readonly ownFocus = true;
   private readonly host: CatalogHost;
   private readonly tabs = new Map<Branch, HTMLButtonElement>();
   private readonly pages = new Map<Branch, HTMLElement>();
@@ -317,13 +321,17 @@ export class CatalogScreen {
     }
   }
 
-  private focusRow(row: Row, move: boolean): void {
+  /** Mark a row as the focus; `move` focuses its button, scrolled into view (`ends`: to the list's very end at its first or last row). */
+  private focusRow(row: Row, move: boolean, ends = false): void {
     const i = this.order.indexOf(row);
     if (i >= 0) this.focus = i;
     for (const r of this.order) r.root.classList.toggle('focus', r === row);
     if (move) {
       row.buy.focus({ preventScroll: true });
-      row.root.scrollIntoView({ block: 'nearest' });
+      // moved through the rows, the first shows its group's heading above it, and the last the end of the list (D348)
+      if (ends && i === 0) this.list.scrollTop = 0;
+      else if (ends && i === this.order.length - 1) this.list.scrollTop = this.list.scrollHeight;
+      else row.root.scrollIntoView({ block: 'nearest' });
     }
   }
 
@@ -377,7 +385,7 @@ export class CatalogScreen {
       case 'down': {
         if (this.order.length === 0) return;
         const next = Math.max(0, Math.min(this.order.length - 1, this.focus + (n === 'up' ? -1 : 1)));
-        this.focusRow(this.order[next], true);
+        this.focusRow(this.order[next], true, true);
         break;
       }
       case 'left':
@@ -459,7 +467,14 @@ export class CatalogScreen {
     // bought out: the spare wages go to the Staff Party Fund, as on the heads-up display
     const fund = sim.s.fundAt >= 0;
     setText(this.wages, fund ? t('cat.fund', { v: fmtMoney(sim.s.fund) }) : t('cat.wages', { v: fmtMoney(sim.s.money) }));
-    setText(this.help, t('cat.help'));
+    // the footer names the keys, or the pad's buttons, of the device used last
+    const help = this.host.pad()
+      ? t('cat.help.pad', { act: padMark('A'), alt: padMark('X'), prev: padMark('LB'), next: padMark('RB'), back: padMark('B') })
+      : t('cat.help.kbm', { enter: keyMark('Enter'), close: keyMark(this.host.glyph('catalog')) });
+    if (this.help.dataset.text !== help) {
+      this.help.dataset.text = help;
+      fillRich(this.help, help);
+    }
   }
 
   private updateRow(sim: Sim, r: Row, doPayback: boolean, paybackOn: boolean): void {

@@ -25,6 +25,7 @@ import { SLIP_STAY } from '../../src/ui/slipdata.ts';
 import { MOTION, OUT, UI_MS } from '../content/motiontable.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
 import { AT_THE_PASS, SCREENS, openAway, openScreen, openTitle, settle, staged } from './layoutkit.ts';
+import { PAD, padPress, plugInPad } from './pad.ts';
 
 const SHOTS_DIR = 'artifacts/diner';
 const SHOTS = !!process.env.HTS_DINER_SHOTS;
@@ -68,7 +69,6 @@ interface LooksScan {
 }
 interface DinerWindow {
   __swallow: boolean;
-  __pad: { buttons: { pressed: boolean; touched: boolean; value: number }[] };
   __tagScan(root: string): TagScan;
   __motionScan(table: typeof MOTION, out: string, ui: [number, number]): MotionScan;
   __looksScan(): LooksScan;
@@ -78,7 +78,8 @@ interface DinerWindow {
 
 /**
  * Put in every page before it loads: a guard that, while `__swallow` is set, keeps the mouse's presses from the game
- * (the probe holds a button down and lets go without pressing it), a gamepad that a test can press, and the scans.
+ * (the probe holds a button down and lets go without pressing it), and the scans (the gamepad a test can press is
+ * tests/e2e/pad.ts's, plugged in beside it).
  */
 function install(): void {
   const w = window as unknown as DinerWindow;
@@ -94,9 +95,6 @@ function install(): void {
       true,
     );
   }
-  const pad = { id: 'test pad', index: 0, connected: true, mapping: 'standard', timestamp: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, touched: false, value: 0 })) };
-  w.__pad = pad;
-  Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad, null, null, null] });
 
   const seen = (e: Element): boolean => e.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   const label = (b: Element): string => `${typeof b.className === 'string' && b.className ? b.className : b.tagName.toLowerCase()} "${(b.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 28)}"`;
@@ -253,6 +251,7 @@ function install(): void {
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(install);
+  await page.addInitScript(plugInPad);
 });
 
 /** Every result, by where it was found. */
@@ -508,18 +507,9 @@ test('a focus the keyboard or the pad moves is ringed plainly on the tag, after 
   expect(['rgb(215, 38, 61)', 'rgb(255, 210, 90)']).toContain(key.colour);
 
   await click();
-  const press = async (b: number): Promise<void> => {
-    await page.evaluate((b) => {
-      const pad = (window as unknown as DinerWindow).__pad;
-      pad.buttons[b] = { pressed: true, touched: true, value: 1 };
-      window.__hts!.advance(1 / 60, 60);
-      pad.buttons[b] = { pressed: false, touched: false, value: 0 };
-      window.__hts!.advance(1 / 60, 60);
-    }, b);
-  };
   const rings: Awaited<ReturnType<typeof focusRing>>[] = [];
   for (let i = 0; i < 3; i++) {
-    await press(13); // the d-pad, down
+    await padPress(page, PAD.DOWN);
     rings.push(await focusRing(page));
   }
   for (const r of rings) expect(r).toMatchObject({ tag: 'BUTTON', style: 'solid', width: '3px', offset: '5px', pad: true });

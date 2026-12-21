@@ -19,7 +19,7 @@ import { newSim, own } from './helpers.ts';
 afterEach(() => setLocale('en'));
 
 /** Key labels as fillRich() would draw them, without the marks. */
-const plain = (s: string): string => s.split('\u0001').join('').split('\u0002').join('');
+const plain = (s: string): string => s.split('\u0001').join('').split('\u0002').join('').split('\u0003').join('');
 const KEYS: PageKeys = { glyph: (a) => ({ use: 'LMB', interact: 'E', fork: 'F', catalog: 'Tab', map: 'M', tickets: 'T', laneLock: 'C', pause: 'Esc' })[a] ?? '?', autoPour: true };
 const LABEL = (code: string): string => {
   const id = code.split(':')[1];

@@ -1,6 +1,7 @@
 // Small DOM helpers shared by the HUD and the screens.
 
-import { keycap } from './icons.ts';
+import type { Action } from '../platform/input.ts';
+import { keycap, padcap } from './icons.ts';
 
 export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, parent?: HTMLElement): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -16,10 +17,34 @@ export function setText(e: HTMLElement, s: string): void {
 
 const OPEN = '\u0001';
 const CLOSE = '\u0002';
+/** Opens a gamepad button's label instead of a key's (closed by CLOSE too). */
+const PAD_OPEN = '\u0003';
 
 /** Marks a key label inside a string, to be drawn as a key cap by fillRich(). */
 export function keyMark(label: string): string {
   return OPEN + label + CLOSE;
+}
+
+/** Marks a gamepad button's label inside a string, to be drawn as the pad's cap by fillRich(). */
+export function padMark(label: string): string {
+  return PAD_OPEN + label + CLOSE;
+}
+
+/** Marks a binding's label as its device's cap: a pad's for a `pad:` code, a key's otherwise. */
+export function codeMark(code: string, label: string): string {
+  return code.startsWith('pad:') ? padMark(label) : keyMark(label);
+}
+
+/** What names a binding: the code of an action's binding on the device in use, and a code's label (Input). */
+export interface GlyphSource {
+  glyphCode(action: Action): string | null;
+  codeLabel(code: string): string;
+}
+
+/** The cap of an action's binding on the device in use, marked for fillRich() ("?" when nothing is bound). */
+export function actionMark(src: GlyphSource, action: Action): string {
+  const code = src.glyphCode(action);
+  return code ? codeMark(code, src.codeLabel(code)) : keyMark('?');
 }
 
 /**
@@ -40,17 +65,20 @@ export function fillSlots(e: HTMLElement, text: string, slots: Record<string, HT
   if (last < text.length) e.append(text.slice(last));
 }
 
-/** Fill an element with text in which keyMark() labels become key caps. */
+/** Fill an element with text in which keyMark() labels become key caps, and padMark() labels the pad's caps. */
 export function fillRich(e: HTMLElement, text: string): void {
   e.textContent = '';
   let rest = text;
   for (;;) {
-    const a = rest.indexOf(OPEN);
+    const k = rest.indexOf(OPEN);
+    const p = rest.indexOf(PAD_OPEN);
+    const a = k < 0 ? p : p < 0 ? k : Math.min(k, p);
     if (a < 0) break;
     const b = rest.indexOf(CLOSE, a);
     if (b < 0) break;
     if (a > 0) e.append(rest.slice(0, a));
-    e.insertAdjacentHTML('beforeend', keycap(rest.slice(a + 1, b)));
+    const label = rest.slice(a + 1, b);
+    e.insertAdjacentHTML('beforeend', a === p ? padcap(label) : keycap(label));
     rest = rest.slice(b + 1);
   }
   if (rest) e.append(rest);

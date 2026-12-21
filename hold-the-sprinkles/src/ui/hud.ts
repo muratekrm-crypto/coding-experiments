@@ -16,9 +16,10 @@ import type { Target } from '../app/interact.ts';
 import { RATE_MIN_SECS, rateSnapshot, type RateRow, type RateSnapshot, type Who } from './clockdata.ts';
 import { COMPASS_HALF, compassAngle, compassX } from './compassdata.ts';
 import { RollingCounter } from './counter.ts';
-import { el, fillRich, fillSlots, keyMark } from './dom.ts';
+import type { Action } from '../platform/input.ts';
+import { el, fillRich, fillSlots, keyMark, padMark } from './dom.ts';
 import { HintLine, type HintKind } from './hintqueue.ts';
-import { FORK, POUCH, SKIP, STAR, TOOL_ICONS, TWEEZERS, arrow, keycap } from './icons.ts';
+import { FORK, POUCH, SKIP, STAR, TOOL_ICONS, TWEEZERS, arrow } from './icons.ts';
 import { FindCard } from './findcard.ts';
 import { PlaqueCard } from './plaquecard.ts';
 import { PARTY, partyMc } from '../content/party.ts';
@@ -36,17 +37,33 @@ import { fmtNum, itemValues } from './values.ts';
 import { fmtClock } from '../i18n/format.ts';
 import { PerfOverlay, type PerfReading } from './perf.ts';
 
+/**
+ * The caps of the device used last, for words made after the frame that asked for them: a hint waiting its turn, and
+ * every line made again when the device changes (main.ts gives the input's; job M6-24).
+ */
+export interface HudKeys {
+  /** The cap of an action's binding on the device used last, marked for fillRich() (dom.ts actionMark). */
+  mark(a: Action): string;
+  /** The gamepad was used last. */
+  pad(): boolean;
+}
+
 export interface HudFrame {
   sim: Sim;
   dt: number;
   /** Index of the inlet the player stands at, or -1. */
   atInlet: number;
   autoPour: boolean;
-  /** Label of the interact binding on the device in use ("E", "A"). */
+  /**
+   * The gamepad is the device used last: the prompts name its buttons. The glyphs below are its caps then, a key's
+   * otherwise, marked for fillRich() (dom.ts actionMark): they follow the device used last (CMF-011).
+   */
+  pad: boolean;
+  /** The cap of the interact binding on the device in use ("E", "A"). */
   interactGlyph: string;
-  /** Label of the fork's binding ("F", "D-pad up"). */
+  /** The cap of the fork's binding ("F", "D-pad up"). */
   forkGlyph: string;
-  /** Label of the gust's binding, or '' on a gamepad (there the use button calls a gust, the remote in hand). */
+  /** The cap of the gust's binding, or '' on a gamepad (there the use button calls a gust, the remote in hand). */
   gustGlyph: string;
   /** Steady Hands reticle offset from the centre of the screen, in CSS pixels. */
   reticleX: number;
@@ -59,11 +76,14 @@ export interface HudFrame {
   shiftClock: number | null;
   /** The performance overlay (a setting, off by default): this frame's reading, or null when it is off. */
   perf: PerfReading | null;
-  /** Labels of the bindings the prompts name, on the device in use. */
+  /** Caps of the bindings the prompts name, on the device in use. */
   useGlyph: string;
   catalogGlyph: string;
   /** ... and of the one that takes the tweezers in hand (on a pad, which has no button for them, the one that steps back through the tools). */
   tweezersGlyph: string;
+  /** Placing: what sets the thing down, and what puts it away (Use and Interact; the South and East buttons on a pad). */
+  placeGlyph: string;
+  putAwayGlyph: string;
   /** What the prompt says by the last sprinkle, while it is the only one left (lastonedata.ts). */
   last: LastPrompt;
   /** What Interact would do here (app/interact.ts), and placement mode. */
@@ -316,6 +336,10 @@ export class Hud {
   /** The break card's buttons (settings, export, save and clock out). */
   onPause: ((a: PauseAction) => void) | null = null;
   private overlayMode: OverlayMode = 'start';
+  /** The caps of the device used last (main.ts sets the input's); a key's labels until then. */
+  keys: HudKeys = { mark: (a) => keyMark(a), pad: () => false };
+  /** The marked words the hint line was last drawn with. */
+  private hintDrawn = '';
   /** The rates last shown under the wages and in the panel (one reading for both, D122). */
   private rates: RateSnapshot | null = null;
   /** The debt last seen, and in which game: when it reaches zero the HUD says so. */
@@ -540,7 +564,9 @@ export class Hud {
     const onBreak = mode === 'resume';
     this.overlayTitle.textContent = t(onBreak ? 'pause.title' : 'app.title');
     this.overlaySub.textContent = t(onBreak ? 'pause.sub' : 'app.diner');
-    this.overlayBtn.textContent = t(mode === 'start' ? 'hud.clickToStart' : 'hud.clickToResume');
+    // the card's button says how to go on with the device used last: a click, or the pad's A (start) or B (back)
+    if (this.keys.pad()) fillRich(this.overlayBtn, t(mode === 'start' ? 'hud.padStart' : 'hud.padResume', { key: padMark(mode === 'start' ? 'A' : 'B') }));
+    else this.overlayBtn.textContent = t(mode === 'start' ? 'hud.clickToStart' : 'hud.clickToResume');
   }
 
   get overlayShown(): OverlayMode {
@@ -585,6 +611,14 @@ export class Hud {
    */
   queueHint(key: StrKey, seconds = 5, params?: Params): void {
     this.line.wait({ id: key, secs: seconds, kind: 'lasting', low: false, make: () => () => t(key, params) });
+  }
+
+  /**
+   * As queueHint, with words made by `words` when it shows, and made again whenever the language or the device
+   * changes while it is up (a hint that names a key names the cap of the device used last).
+   */
+  queueText(id: string, seconds: number, words: () => string): void {
+    this.line.wait({ id, secs: seconds, kind: 'lasting', low: false, make: () => words });
   }
 
   /**
@@ -641,7 +675,7 @@ export class Hud {
       this.coldFade.style.opacity = c.fade > 0 ? c.fade.toFixed(3) : '0';
       if (c.skip !== this.coldGlyph) {
         this.coldGlyph = c.skip;
-        this.coldSkipKey.innerHTML = keycap(c.skip);
+        fillRich(this.coldSkipKey, c.skip);
       }
       return;
     }
@@ -655,7 +689,11 @@ export class Hud {
   /** The hint line drawn as it stands: its words while it holds any (they stay while it fades). */
   private drawHint(): void {
     const on = this.line.on && !this.hintHeld;
-    if (on && this.hint.textContent !== this.line.text) this.hint.textContent = this.line.text;
+    // a key a hint names is drawn as the cap of its device (dom.ts)
+    if (on && this.hintDrawn !== this.line.text) {
+      this.hintDrawn = this.line.text;
+      fillRich(this.hint, this.line.text);
+    }
     if (on !== this.hintOn) {
       this.hintOn = on;
       this.hint.classList.toggle('show', on);
@@ -1115,7 +1153,7 @@ export class Hud {
       else this.tool.style.setProperty('--accent', TOOLS[tool].accent);
     }
     let foot: string;
-    if (forkOut) foot = t('hud.foot.fork', { key: keyMark(f.forkGlyph) });
+    if (forkOut) foot = t('hud.foot.fork', { key: f.forkGlyph });
     else if (tool === TOOL_BRUSH) foot = t('hud.foot.brush', { r: fmtNum(d.brushRadius * 100, 1), n: fmtNum(d.brushRate, 2) });
     else if (tool === TOOL_SCRAPER) foot = t('hud.foot.scraper', { w: fmtNum(d.bladeWidth, 2), s: fmtNum(d.pushSpeed, 2) });
     else if (tool === TOOL_VAC) foot = t('hud.foot.vac', { r: fmtNum(d.vacRange, 2), a: fmtInt(Math.round(d.vacCone * 2)), n: fmtInt(Math.round(d.vacSuction)) });
@@ -1164,11 +1202,11 @@ export class Hud {
     }
 
     // Contextual prompt: the most useful single line, or nothing.
-    const key = keyMark(f.interactGlyph);
+    const key = f.interactGlyph;
     let prompt = '';
     // the tutorial ticket's one line, until its action has been done once
     const tp = tutorialPrompt(f.sim, f.autoPour);
-    const tutorial = tp ? t(tp.key, { key: keyMark(tp.glyph === 'use' ? f.useGlyph : tp.glyph === 'catalog' ? f.catalogGlyph : f.interactGlyph) }) : '';
+    const tutorial = tp ? t(tp.key, { key: tp.glyph === 'use' ? f.useGlyph : tp.glyph === 'catalog' ? f.catalogGlyph : f.interactGlyph }) : '';
     if (this.edgeTimer > 0) this.edgeTimer -= f.dt;
     // the bell is due: said once, where the player stands away from it (at it, its prompt says it)
     if (f.bellDue && !this.bellCalled) {
@@ -1178,7 +1216,7 @@ export class Hud {
     if (f.trip > 0 || f.hush) prompt = '';
     else if (f.placing) {
       const why = f.placeWhy ? PLACE_WHY[f.placeWhy] : undefined;
-      prompt = why ? t(why) : t(PLACE_PROMPT[f.placing], { use: keyMark(f.useGlyph), back: key });
+      prompt = why ? t(why) : t(PLACE_PROMPT[f.placing], { use: f.placeGlyph, back: f.putAwayGlyph });
     } else if (this.edgeTimer > 0) prompt = t('hud.edge');
     else if (s.pourInlet >= 0) prompt = t('hud.pouring');
     else if (s.unloadInlet >= 0) prompt = t('hud.unloading');
@@ -1187,8 +1225,8 @@ export class Hud {
     else if (!riding && s.pouchN >= cap) prompt = t('hud.pouchFull');
     // by the last one, or with the reticle on it, how it goes comes before what Interact would do there:
     // the Time Clock stands a step from it, and just past the Pass the ride home is on offer
-    else if (f.last === 'pluck') prompt = t('hud.pluckLast', { key: keyMark(f.useGlyph) });
-    else if (f.last === 'switch') prompt = t('hud.pluckLastSwitch', { key: keyMark(f.tweezersGlyph) });
+    else if (f.last === 'pluck') prompt = t('hud.pluckLast', { key: f.useGlyph });
+    else if (f.last === 'switch') prompt = t('hud.pluckLastSwitch', { key: f.tweezersGlyph });
     else if (f.target?.t === 'home') prompt = t('hud.home', { key });
     else if (f.target?.t === 'bell') prompt = t(f.bellDue ? 'hud.bellEnd' : 'hud.bell', { key });
     else if (f.target?.t === 'catalog') prompt = t('hud.openCatalog', { key });
@@ -1204,7 +1242,7 @@ export class Hud {
     else if (f.target?.t === 'jukebox') prompt = t('hud.jukebox', { key, name: t(choiceNameKey(f.music) as StrKey) });
     else if (tp?.lead) prompt = tutorial;
     // at the end the Supply Locker's reminder would only stand in the way of the last one and the bell
-    else if (f.atCatalog && s.lastOne < 0) prompt = t('hud.openCatalog', { key: keyMark(f.catalogGlyph) });
+    else if (f.atCatalog && s.lastOne < 0) prompt = t('hud.openCatalog', { key: f.catalogGlyph });
     else if (f.target?.t === 'place') prompt = t(READY_PROMPT[f.target.kind], { key, n: fmtInt(f.target.free) });
     else prompt = tutorial;
     if (prompt !== sh.prompt) {
@@ -1262,13 +1300,13 @@ export class Hud {
     // the fork bought: how to hold it, once whatever hint the purchase brought has had its turn
     if (this.forkHintDue) {
       this.forkHintDue = false;
-      this.queueHint('hint.fork', 8, { key: f.forkGlyph });
+      this.queueText('hint.fork', 8, () => t('hint.fork', { key: this.keys.mark('fork') }));
     }
     // the remote bought: how to call a gust
     if (this.fanHintDue) {
       this.fanHintDue = false;
-      if (f.gustGlyph) this.queueHint('hint.fan', 8, { key: f.gustGlyph });
-      else this.queueHint('hint.fanPad', 8, { use: f.useGlyph });
+      // with the keys: the gust's own key; on a pad (no button of its own) the use trigger, the remote in hand
+      this.queueText('hint.fan', 8, () => (this.keys.pad() ? t('hint.fanPad', { use: this.keys.mark('use') }) : t('hint.fan', { key: this.keys.mark('gust') })));
     }
     // the hint on the line counts down; a hint that waits for its turn (or one covered, to come back) shows
     // once the line is free (a notice with nothing left to say by then is passed over)

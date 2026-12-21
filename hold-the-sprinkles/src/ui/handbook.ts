@@ -13,7 +13,7 @@ import { HANDBOOK } from '../content/handbook.ts';
 import { t, type StrKey } from '../i18n/index.ts';
 import type { Action, Device, UiNav } from '../platform/input.ts';
 import type { Sim } from '../sim/state.ts';
-import { el, fillRich, keyMark } from './dom.ts';
+import { el, fillRich, keyMark, padMark } from './dom.ts';
 import { controlLines, fromStart, handbookKeyOf, indexView, issuedPages, pageText, unreadPages, type IndexEntry, type PageKeys } from './handbookdata.ts';
 
 export interface HandbookHost {
@@ -21,6 +21,8 @@ export interface HandbookHost {
   close(): void;
   device(): Device;
   glyph(a: Action): string;
+  /** The same, marked for fillRich() as the cap of the device used last (dom.ts actionMark). */
+  mark(a: Action): string;
   /** The bindings as they stand, by action. */
   bindings(): Readonly<Record<string, readonly string[]>>;
   codeLabel(code: string): string;
@@ -38,6 +40,8 @@ export interface HandbookPeek {
 
 export class HandbookScreen {
   readonly root: HTMLElement;
+  /** The focus is the index tab of the page open, kept by turnTo() and draw(). */
+  readonly ownFocus = true;
   /** Pages opened this shift (ids): kept with the save, so a page read stays read. */
   readonly read = new Set<string>();
   private readonly host: HandbookHost;
@@ -228,7 +232,11 @@ export class HandbookScreen {
     this.frame(0);
     const tab = this.index.querySelector<HTMLElement>(`[data-page="${page}"]`);
     if (tab && document.activeElement !== tab) tab.focus({ preventScroll: true });
-    tab?.scrollIntoView({ block: 'nearest' });
+    // the first page shows the top of the index, the last its end (the pages still to come; D348)
+    const tabs = this.index.querySelectorAll('[data-page]');
+    if (tab && tab === tabs[0]) this.index.scrollTop = 0;
+    else if (tab && tab === tabs[tabs.length - 1]) this.index.scrollTop = this.index.scrollHeight;
+    else tab?.scrollIntoView({ block: 'nearest' });
   }
 
   private keysKey(): string {
@@ -247,7 +255,7 @@ export class HandbookScreen {
     this.index.textContent = '';
     for (const e of indexView(issued, this.read)) this.indexEntry(e);
     if (hadFocus) this.index.querySelector<HTMLElement>(`[data-page="${this.current}"]`)?.focus({ preventScroll: true });
-    const keys: PageKeys = { glyph: (a) => this.host.glyph(a as Action), autoPour: this.host.autoPour() };
+    const keys: PageKeys = { glyph: (a) => this.host.glyph(a as Action), mark: (a) => this.host.mark(a as Action), autoPour: this.host.autoPour() };
     const page = pageText(sim, this.current, keys);
     this.sheet.textContent = '';
     const head = el('header', 'hb-head', this.sheet);
@@ -301,10 +309,10 @@ export class HandbookScreen {
     const h = this.host;
     const pad = h.device() === 'pad';
     const keys = pad ? ['D↑', 'D↓', 'D←', 'D→', 'B'] : (['moveF', 'moveB', 'moveL', 'moveR', 'pause'] as const).map((a) => h.glyph(a));
-    const key = `${this.lang}|${keys.join('|')}`;
+    const key = `${this.lang}|${pad}|${keys.join('|')}`;
     if (key === this.helpKey) return;
     this.helpKey = key;
-    const [up, down, left, right, close] = keys.map(keyMark);
+    const [up, down, left, right, close] = keys.map(pad ? padMark : keyMark);
     fillRich(this.help, t('hb.help', { up, down, left, right, close }));
   }
 }

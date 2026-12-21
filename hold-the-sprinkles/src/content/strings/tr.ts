@@ -47,6 +47,9 @@ export const TR: Record<StrKey, string> = {
   'hud.storageOff': 'Bu tarayıcı kayıt tutmuyor; bu vardiya hatırlanmayacak.',
   'hud.loadedBackup': 'Yedekten devam ediliyor. Hasarlı kayıt yuvada duruyor.',
   'hud.pointerHint': 'Bakmak için fareyi oynatın. Cımbızlamak için sol tuşu basılı tutun.',
+  'hud.pointerHint.pad': 'Sağ çubukla etrafa bakın. Cımbızlamak için {use} basılı tutun.',
+  'hud.padStart': 'Kart basmak için {key} basın',
+  'hud.padResume': 'İşe dönmek için {key} basın',
 
   'hud.foot.brush': '{r} cm daire · saniyede {n} darbe',
   'hud.foot.scraper': '{w} m bıçak · doluyken {s} m/sn',
@@ -448,7 +451,8 @@ export const TR: Record<StrKey, string> = {
   'cat.buy': 'Satın al: {item}, {price}',
   'cat.toPlace': 'Konacak: {n}',
   'cat.placeNow': 'Yerleştir',
-  'cat.help': 'Art arda almak için basılı tutun',
+  'cat.help.kbm': 'Tıklayın ya da {enter}: satın al, basılı tutunca yine al · {close}: kapat',
+  'cat.help.pad': '{act}: satın al, basılı tutunca yine al · {alt}: yerleştir · {prev} {next}: sayfa · {back}: kapat',
   'cat.close': 'Kapat',
   'cat.wages': 'Kazanç {v}',
   'cat.fund': 'Parti kumbarası {v}',
@@ -679,6 +683,8 @@ export const TR: Record<StrKey, string> = {
   'clock.tooEarly': 'Söylemek için erken. Önce biraz çalışın.',
   'clock.graph': 'Saniyede şeker, son on dakika',
   'clock.reprint': 'Makbuzu yeniden bas',
+  'clock.help.kbm': '{up} {down} okumaya devam · {close} kapat',
+  'clock.help.pad': '{up} {down} okumaya devam · {left} {right} seç · {act} bas · {back} kapat',
 
   'away.title': 'Siz yokken',
   'away.gone': 'Uzakta',
@@ -874,6 +880,8 @@ export const TR: Record<StrKey, string> = {
   'title.preparing': 'Donut glazürleniyor…',
   'title.storageOff': 'Bu tarayıcı kayıt tutmuyor. Yine de oynayabilir, vardiyayı bir dosyaya aktarabilirsiniz.',
   'title.storageFull': 'Depolama alanı dolu, son kayıt yapılamadı. Vardiyayı korumak için dışa aktarın.',
+  'title.soundPad': 'Henüz ses yok: tarayıcı sesi ilk tuşa basışta ya da tıklamada açar.',
+  'title.importPad': 'Tarayıcı dosya penceresini oyun kumandasıyla değil, yalnızca bir tıklama ya da tuşla (İçe aktar üstünde Enter) açar.',
   'title.allFull': 'Üç yuvada da vardiya var. Birine devam edin ya da önce birini boşaltın.',
 
   'card.slot': '{n}. yuva',
@@ -942,8 +950,8 @@ export const TR: Record<StrKey, string> = {
   'pause.handbook': 'El Kitabı',
   'pause.export': 'Bu vardiyayı dışa aktar',
   'pause.leave': 'Kaydet ve çıkış kartı bas',
-  'hud.saveFailed': 'Son kayıt yapılamadı. Vardiyayı korumak için Esc ile mola menüsünü açıp dışa aktarın.',
-  'hud.storageFull': 'Depolama alanı dolu, son kayıt yapılamadı. Vardiyayı korumak için Esc ile mola menüsünü açıp dışa aktarın.',
+  'hud.saveFailed': 'Son kayıt yapılamadı. Vardiyayı korumak için {key} ile mola menüsünü açıp dışa aktarın.',
+  'hud.storageFull': 'Depolama alanı dolu, son kayıt yapılamadı. Vardiyayı korumak için {key} ile mola menüsünü açıp dışa aktarın.',
 
   'clock.exportLog': 'Vardiya günlüğünü dışa aktar',
 
@@ -1013,7 +1021,7 @@ export const TR: Record<StrKey, string> = {
   'map.left.more': 'Bunlardan sonra {n} parça daha. Toplam {total}, bir de Yönetim\'in ayırdığı.',
   'map.left.all': 'Toplam {total}, bir de Yönetim\'in ayırdığı.',
   'map.help.kbm': 'Tıklama ya da {act}: yap · Sağ tık ya da {alt}: taşı, kaldır, vazgeç · Tekerlek ya da {zin} {zout}: yakınlaştır · Sürükleme: kaydır · {map}: kapat',
-  'map.help.pad': '{act}: yap · {alt}: taşı, kaldır, vazgeç · {zin} {zout}: yakınlaştır · {prev} {next}: sıradaki · {back}: kapat',
+  'map.help.pad': '{act}: yap · {alt}: taşı, kaldır, vazgeç · {zin} {zout}: yakınlaştır · {prev} {next}: sıradaki · {rup} {rdown}: okumaya devam · {back}: kapat',
   'hud.waypointReached': 'İşarete varıldı.',
 
   'set.title': 'Ayarlar',
@@ -1124,6 +1132,7 @@ export const TR: Record<StrKey, string> = {
   'bind.slotPad': 'Oyun kumandası {n}: {what}',
   'bind.help': '{act}: yuva seç, sonra yeni tuşa bas · {clear}: yuvayı boşalt · {back}: geri',
   'bind.helpPad': '{act}: yuva seç, sonra yeni düğmeye bas · {alt}: yuvayı boşalt · {prev} {next}: sayfa · {back}: geri',
+  'set.help.pad': '{up} {down} seç · {left} {right} değiştir · {prev} {next} sayfa · {back} geri',
 
   // --- Finds: the objects under the sprinkles, their cards and the Lost & Found ---
   'hud.find': '{key} Yerden al',

@@ -11,7 +11,7 @@ import type { Action, Device, UiNav } from '../platform/input.ts';
 import { atPass } from '../sim/catalog.ts';
 import type { Sim, SimEvent } from '../sim/state.ts';
 import type { Command } from '../sim/step.ts';
-import { el, fillRich, keyMark, setText } from './dom.ts';
+import { el, fillRich, keyMark, padMark, setText } from './dom.ts';
 import { focusFirst, moveFocus, pressFocused } from './focusnav.ts';
 import { STAR } from './icons.ts';
 import { PERK_GROUPS, perkBoard, perkKeyOf, starLines, type PerkGroup } from './perkdata.ts';
@@ -163,7 +163,7 @@ export class PerksScreen {
     fillRich(
       this.help,
       pad
-        ? t('perks.help.pad', { up: keyMark('D↑'), down: keyMark('D↓'), act: keyMark('A'), back: keyMark('B') })
+        ? t('perks.help.pad', { up: padMark('D↑'), down: padMark('D↓'), act: padMark('A'), back: padMark('B') })
         : t('perks.help.kbm', { up: keyMark(this.host.glyph('moveF')), down: keyMark(this.host.glyph('moveB')), enter: keyMark('Enter'), close: keyMark(this.host.glyph('interact')) }),
     );
   }
