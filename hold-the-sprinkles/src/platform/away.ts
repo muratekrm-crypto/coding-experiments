@@ -1,8 +1,13 @@
 // Time away, measured on the wall clock (docs/SPEC.md, "Time away"): from the
 // moment the page was hidden, or the shift last saved when the page was closed,
-// to the moment the shift is back on screen. A clock that went backwards counts
-// as no time; one that jumped forward by days is held to a day here, and the
-// rules cap every absence at the crew time it may be credited with.
+// to the moment the shift is back on screen. The brief: it "treats a clock that
+// went backwards or jumped by days as zero or as the cap". A clock that went
+// backwards, by a second or by a year, counts as no time; one that jumped
+// forward by days, or a year, is held to a day here, and the rules cap every
+// absence at the crew time it may be credited with (30 minutes; the night-shift
+// perk doubles it), which is all the shift clock gains. These two readings of
+// the clock only measure; nothing is ordered by them (saves are ordered by
+// app/slots.ts, SaveOrder).
 
 /** Ticks of simulation in a second. */
 const HZ = 60;

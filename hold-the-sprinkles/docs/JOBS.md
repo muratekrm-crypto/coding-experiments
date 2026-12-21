@@ -111,9 +111,12 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   re-run. Notes from M6-15: `npm run verify` runs the screenshot matrix with the other browser tests
   (`tests/e2e/matrix.spec.ts`: 882 cells, 14 minutes on two workers, D389), and its inventory test fails
   when a screen, interface class, overlay, settings tab or fixture is added and not listed in
-  `tests/e2e/matrixcells.ts` (D383).
+  `tests/e2e/matrixcells.ts` (D383). Note from M7-2: `tests/e2e/saves.spec.ts`'s 'without storage the title
+  says so ...' failed from M6-24's merge to M7-2's: its `.title-note` locator met the title's new sound note
+  too; it now names the note it means.
 - **M7-1** No WebGL, or a lost context: plain words and recovery instead of a blank page.
-- **M7-2** Away progress against a clock that jumped a year either way.
+- **M7-2** Away progress against a clock that jumped a year either way. *Ran 2026-12-21, merged* (job M7-2;
+  D392 to D394).
 - **M7-3** Out-of-scope and originality audit: no network, accounts, telemetry or ads; the name check;
   everything made here.
 - **M7-4** The deliverable documents: README, KNOWN_ISSUES, PLAYTEST, CREDITS, DISCLOSURE,
@@ -250,7 +253,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   a second, frame time, draw calls, canvas size and preset, on the Backquote key and in the settings,
   `src/ui/perf.ts`).
 - **M7-8** Low, Medium and High presets chosen by a two-second benchmark; automatic resolution scaling.
-- **M7-9** Save migrations from every earlier schema.
+- **M7-9** Save migrations from every earlier schema. *Running from 2026-12-21* (job M7-9; D391). Note from
+  M7-2: a save carries an optional `order` outside the checksums, and Continue and a slot's copies sort by
+  it, never by the stamp (D392, D393).
 - **M7-10** Hot paths: no allocation per frame, no cost that grows with lifetime totals; Node and browser
   hashes on the final build. Note from M6-19: a whole fill of the far field's pieces texture takes 0.33 to
   0.42 s on the main thread, when a world loads and when the colour-blind option is turned on or off (D362);
@@ -357,7 +362,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   `tests/e2e/perks.spec.ts`'s milestones test draws 40 frames for each second of display time in
   `watchWheels` and ran out of its four minutes once beside two jobs' browser tests. Note from M6-15: the
   drip's two-second money pop covers the first word of a commendation card's header at 1280 x 720 (D390,
-  allowed by `PASSING` in `tests/e2e/layoutkit.ts`).
+  allowed by `PASSING` in `tests/e2e/layoutkit.ts`). Notes from M7-2: `src/app/game.ts` takes a frame's time
+  as `Math.min(0.1, (now - this.last) / 1000)` with no floor at 0 (an animation frame's clock never goes
+  back, so only for robustness); `tools/pipeline.ts` times its steps with `Date.now()`, so a clock set
+  during a run misprints their seconds in its report (`performance.now()` would not).
 - **S-4** (stretch) The second order: "one everything bagel, hold everything".
 - **LG-9** The last late-game band, and room (D249): the best-payback policy's longest gap on seed 22
   under 4 minutes (4:10 now) with every other band still met under D237; room on the tightest edges
@@ -421,6 +429,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 2. The late game (D190): LG-1, LG-2, LG-3, LG-4, LG-5, LG-6, LG-7, LG-8, LG-9 (M5-14 ran on
    2026-12-16); M5-15; then M5-13 (verify, commit, demo).
 3. M6: M6-1 to M6-24 and M6-26 to M6-33, then M6-25 (demo). From 2026-12-20 the jobs left run in two
-   streams, two at a time (D340): M6-9, M6-14, M6-20, M6-24, M6-15; and M6-7, M6-19, M6-21, M6-16.
+   streams, two at a time (D340): M6-9, M6-14, M6-20, M6-24, M6-15; and M6-7, M6-19, M6-21, M6-16. From
+   2026-12-21 the first stream's slot takes M7 jobs that keep to their own files, M7-2 and then M7-9; M6-25
+   runs with nothing beside it (D391).
 4. M7: M7-1 to M7-13, LG-10 (with the late bands of D190), then M7-14 (the final review) and the demo.
 5. Stretch goals S-1 to S-4, only after every check passes.

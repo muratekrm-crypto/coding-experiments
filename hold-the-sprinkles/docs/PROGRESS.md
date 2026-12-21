@@ -773,7 +773,31 @@ the work does not wait for the answer.
   minutes (882 cells, no problem), `textsize` 14, `hudlayout` 15, `layout` and `padfocus` 5, `turkish` and
   `language` 6, part of `screens` 18, `gamepad`, `money` and `zones` 27, the content tests 113, all passed.
   Looked at: the pseudo-locale's contact sheet at 1280 x 720, the Supply Locker in Turkish and the display
-  at its fullest with a banner at 1280 x 720.
+  at its fullest with a banner at 1280 x 720. On the merged tree, beside two jobs' work (`matrix`,
+  `padfocus`, `gamepad`, `screens` and `layout` on two workers, 10:30 to 12:02 UTC): 207 of 207 passed in
+  1.5 hours.
+- Merged 2026-12-21 at about 12:20 UTC: M7-2 (tier 2, away progress against a clock set a year either way,
+  D392 to D394), started at about 10:45 UTC in the slot the interface stream left, beside M6-21 (D391: M7
+  jobs that keep to none of the world stream's files take that slot until M6-16 is merged, M7-2 and then
+  M7-9; M6-25's verify then runs alone). Both measurements of an absence (the page hidden and shown again, a
+  saved shift opened again) already gave no time for a clock set back and the cap for one set ahead; they
+  are now tested a year either way, in the rules and through the page with Playwright's page clock, the
+  receipt's ants number for number what Node credits the same shift. What was wrong was the order: Continue
+  opened the slot with the newest stamp, and a slot's copies at the same tick were told apart by their
+  stamps, so a shift saved after the clock went back lost to an older one. A save now carries an order that
+  follows the clock forward and never goes back with it (D392); saves without one load as before (D393); a
+  time card prints a stamp in the future as it was made, and a stamp past what a date can hold, which made
+  the title fail to draw, prints nothing and earns no time away (D394). `tests/e2e/saves.spec.ts`'s
+  storage-off test had failed since M6-24's merge, its locator meeting the title's new sound note too: it
+  now names the note it means. TECH-020 and VER-062 done; PACE-049 and TECH-046 hold. `npm run check` on the
+  merge: PASS (11/11 steps, 774 s). The job's own runs: the rules (621 tests; the 8 new clock tests fail 5
+  of 8 with the old order and date guard put back), `away.spec.ts` 6 of 6 (5.3 minutes), the storage-off
+  test alone, all passed; neither new browser test is in the check (1.4 minutes and about half a minute).
+- Started 2026-12-21 at about 11:45 UTC: M7-9 (tier 3, save migrations from every earlier schema) in the
+  same slot (D391), from M7-2's finished work while its merge was checked. Saves written by each earlier
+  build's own code (format 1, schemas 2 to 9), each to open honestly or be refused in plain words; whether a
+  change to the world's tables since M0 moved anything for a seed without a version bump; a guard test
+  against it.
 - Demos: M6-20's at about 04:55 UTC (the demo page updated from its build; seven pictures: the counter
   before and after, the display at its fullest, the slip on the display and alone, a tag at rest, hovered
   and pressed, the catalog, the display in Turkish at 150% text in 1280 x 720), M6-19's at about 05:17 UTC

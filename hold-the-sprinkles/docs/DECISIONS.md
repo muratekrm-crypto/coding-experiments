@@ -6229,3 +6229,66 @@ Numbered, newest last. One or two sentences of reasoning each.
     no absence came. It takes the card down first now.
   - *Rejected:* moving the pop off the cards' column (the cards would have to give it room for two seconds
     in every layout).
+- **D391. M7 jobs that keep to their own files run in the second slot before the M6 exit (M7; D340).**
+  - The interface stream ended with M6-15 (D383). The world stream still has M6-21 (running) and M6-16, then
+    M6-25. The free slot takes M7 jobs that keep to none of the world stream's files: first M7-2 (the clock:
+    `src/platform/away.ts`, `src/app/shift.ts`, `src/app/slots.ts`, the dates in `src/i18n/`, and tests of
+    its own; in `src/main.ts`, which M6-21 is changing, at most the line where an absence is measured), then
+    M7-9 (the save migrations).
+  - M7 jobs that change the renderer, `src/main.ts` or the settings wait for the world stream: M7-1 (no
+    WebGL or a lost context), M7-8 (the presets) and M7-10 (the hot paths). The jobs that judge the finished
+    game keep their places in the order of `docs/JOBS.md`, after the M6 exit.
+  - M6-25's `npm run verify` runs with nothing beside it: once M6-16 is merged no new job starts in the
+    second slot, and M6-25 starts when the job running there is merged. Beside two jobs' browser tests one
+    merged-tree run took 1.3 hours and failed six tests on the load alone (D382).
+  - *Rejected:* leaving the second slot empty until the M6 exit (hours of an idle slot, the reason for
+    D340's two streams); starting M7-1 or M7-8 now (both change what M6-21 is changing); running the M6
+    exit's verify beside a job's browser tests.
+- **D392. Time away against a clock set a year either way: the stamp measures, an order sorts (M7, job M7-2;
+  TECH-020, VER-062).**
+  - The brief: away progress "treats a clock that went backwards or jumped by days as zero or as the cap",
+    and among the known failures to check for deliberately, "Away progress that trusts a clock that has
+    jumped backwards or forwards by a year"; and "Credited away time is added to the shift clock, so
+    stepping away is never a faster way to finish."
+  - Both measurements of an absence, the page hidden and shown again (`src/platform/away.ts`) and a saved
+    shift opened again (`src/main.ts`), go through `absenceTicks`: a clock that went back, by a second or by
+    a year, gives no absence; one that went forward is held to a day, the rules then credit at most the cap
+    (30 minutes, 60 with the night-shift perk), and that is all the shift clock gains. Both were already so;
+    they are now tested a year either way, in the rules and through the page with Playwright's page clock.
+  - What was wrong was the order. Continue opened the slot with the newest stamp, and a slot's two copies at
+    the same tick were told apart by their stamps, so a shift saved after the clock went back lost to an
+    older one. The stamp now orders nothing. Each save carries an `order` (`SaveOrder` in
+    `src/app/slots.ts`): its stamp, unless a save already seen in the page has that order or a later one,
+    and then one more than the latest. It follows the clock forward and never goes back with it. Continue
+    opens the slot with the highest order; a slot's copies sort by tick, then by order; backups are still
+    spaced by ticks.
+  - The other readings of the wall clock outside `src/sim/`: the run log's session line (text in the
+    exported log; the log is ordered by ticks, its times are the shift clock's), the exported file's stamp
+    (never read: an import stamps the shift afresh) and the time cards' dates (D394). Frames, input, sound
+    and the test hooks read clocks that a change of date does not move.
+  - *Accepted:* two tabs open on two slots while the clock is set back can sort wrongly until the title
+    reads the cards again.
+  - *Rejected:* a plain count of saves (two tabs would hand out the same numbers with the clock right, and
+    old saves have only stamps); measuring absences from the order (after a jump forward and back the order
+    stays a year ahead, and every real absence would count as none for a year); reading every card again
+    before each save (a read of storage on every save for a rare case).
+- **D393. Saves without an order load as before; the order is outside the checksums (M7, job M7-2;
+  SAVE-003).**
+  - `order` is optional on a save and on its card. `orderOf` takes the order when it is a number from 0 to
+    8.64e15 (the last moment a date can hold), else the stamp when that is one, else 0: for a save made
+    before orders, the order this version would have given it with the clock right.
+  - No version bump and no migration writes: the checksums, the state schema and the save file are as they
+    were. An imported file gets a new stamp (as before: days spent in a file earn no time away) and a new
+    order, so Continue opens it next.
+  - *Rejected:* writing orders into old saves when they are first read (a write to every slot for no gain);
+    carrying the order in the file (an order from another browser means nothing here).
+- **D394. What a time card says of a save stamped in the future, and of a stamp that is no time (M7, job
+  M7-2; TECH-020).**
+  - The last punch prints the stamp as the clock made it, even when that is later than now: nothing can tell
+    whether the clock was ahead then or is behind now. No age is worked out from it, so nothing negative can
+    come of it.
+  - A stamp that is no time (0, not a number, or past 8.64e15, where formatting threw and the title failed
+    to draw) prints nothing, and opened by Continue it gives no time away rather than the cap (`awayFrom` in
+    `src/app/shift.ts`): such a save says nothing of how long the player was gone.
+  - *Rejected:* hiding a stamp in the future (a shift just played would lose its last punch); a note that
+    the clock moved (a new line of text for something that harms nothing).

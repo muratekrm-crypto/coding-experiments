@@ -348,7 +348,7 @@ test('without storage the title says so, the shift says so, and export still wor
   await page.addInitScript(() => Object.defineProperty(window, 'indexedDB', { configurable: true, get: () => undefined }));
   await openTitle(page);
   expect(await page.evaluate(() => window.__hts!.info.storage)).toBe(false);
-  await expect(page.locator('.title-note')).toHaveText(EN['title.storageOff']);
+  await expect(page.locator('.title-note:not(.sound)')).toHaveText(EN['title.storageOff']);
   await expect(page.locator('[data-key="1:import"]')).toBeDisabled();
   await clockIn(page, '.title-btn.new');
   await expect(page.locator('.hint')).toHaveText(EN['hud.storageOff']);

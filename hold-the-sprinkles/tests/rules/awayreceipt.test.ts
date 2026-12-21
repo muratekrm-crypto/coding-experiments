@@ -10,6 +10,7 @@ import { RECEIPT_MIN_TICKS, goneText, heldToADay, mergeAway, wantsReceipt, type 
 
 const MIN = 3600;
 const DAY_MS = 24 * 3600 * 1000;
+const YEAR_MS = 365 * DAY_MS;
 
 function absence(over: Partial<AwayEvent>): AwayEvent {
   return { t: 'away', asked: 10 * MIN, ticks: 10 * MIN, end: 'back', removed: [0, 0, 0, 0], mc: [0, 0, 0, 0], repaid: 0, tiles: 0, zones: [], credit: [], ...over };
@@ -25,6 +26,14 @@ describe('time away on the page', () => {
     expect(absenceTicks(5000, 1000)).toBe(0);
     expect(absenceTicks(0, Number.NaN)).toBe(0);
     expect(absenceTicks(0, 3 * DAY_MS)).toBe(MAX_ABSENCE_TICKS);
+    // a clock set a year either way between the two readings: no time, or a day at most
+    const at = Date.UTC(2026, 11, 10, 9);
+    expect(absenceTicks(at, at + YEAR_MS)).toBe(MAX_ABSENCE_TICKS);
+    expect(absenceTicks(at, at - YEAR_MS)).toBe(0);
+    expect(absenceTicks(at, at - YEAR_MS + 20 * 60_000)).toBe(0);
+    expect(absenceTicks(at - YEAR_MS, at + 20 * 60_000)).toBe(MAX_ABSENCE_TICKS);
+    expect(absenceTicks(at, Number.POSITIVE_INFINITY)).toBe(0);
+    expect(absenceTicks(Number.NEGATIVE_INFINITY, at)).toBe(0);
   });
 
   it('prints a receipt only when the absence was long enough and the crew did something', () => {

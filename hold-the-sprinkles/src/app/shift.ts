@@ -16,7 +16,7 @@ import { shiftTime, type CardAction, type TitleScreen } from '../ui/title.ts';
 import { TOTAL_SPRINKLES } from '../sim/geom.ts';
 import { RunLog } from './runlog.ts';
 import { envelopeOf, fromFile, toFile, type Restored, type SaveExtras } from './save.ts';
-import { SLOTS, type Card, type Slots, type SlotWriter } from './slots.ts';
+import { MAX_STAMP, SLOTS, orderOf, type Card, type Slots, type SlotWriter } from './slots.ts';
 
 export interface ShiftParts {
   slots: Slots;
@@ -50,6 +50,30 @@ export interface ShiftParts {
   sim(): Sim;
   /** A save failed or worked again: tell the player in the HUD. */
   trouble(kind: 'full' | 'failed' | null): void;
+}
+
+/**
+ * The slot Continue opens: the intact shift saved last, not open in another
+ * tab. Saved last means the highest order (slots.ts, SaveOrder), never the
+ * newest stamp: a shift played after the clock was set back carries an older
+ * stamp than one played before, and is still the one to go back to.
+ */
+export function continueSlotOf(cards: readonly Card[]): number | null {
+  let best: Card | null = null;
+  for (const c of cards) {
+    if (c.state.t !== 'ok' || c.busy) continue;
+    if (!best || (best.state.t === 'ok' && orderOf(c.state.info) > orderOf(best.state.info))) best = c;
+  }
+  return best ? best.slot : null;
+}
+
+/**
+ * The stamp a restored shift's time away is measured from, or null for none:
+ * a backup gives no credit (D103), and neither does a stamp that is no time
+ * (missing, not a number, or past what a date can hold), rather than the cap.
+ */
+export function awayFrom(savedAt: number, fromBackup: boolean): number | null {
+  return !fromBackup && Number.isFinite(savedAt) && savedAt > 0 && savedAt <= MAX_STAMP ? savedAt : null;
 }
 
 /** Plain words for why a save could not be used. */
@@ -89,14 +113,9 @@ export class ShiftManager {
     this.p.title.render({ cards: this.cards, continueSlot: this.continueSlot(), storage: this.storage, preparing: this.preparing });
   }
 
-  /** The slot Continue opens: the most recently saved intact shift. */
+  /** The slot Continue opens: the intact shift saved last (by order, not by the stamp: the clock may have been set back since). */
   continueSlot(): number | null {
-    let best: Card | null = null;
-    for (const c of this.cards) {
-      if (c.state.t !== 'ok' || c.busy) continue;
-      if (!best || (best.state.t === 'ok' && c.state.info.savedAt > best.state.info.savedAt)) best = c;
-    }
-    return best ? best.slot : null;
+    return continueSlotOf(this.cards);
   }
 
   private startGesture(): void {
@@ -336,7 +355,7 @@ export class ShiftManager {
     const sim = restored ? restored.sim : (start ?? this.p.newSim(this.p.worldFor(this.p.newSeed())));
     this.log = restored ? RunLog.parse(restored.log, sim.s.tick) : new RunLog();
     this.log.session(sim, new Date());
-    this.p.began({ slot, sim, extras: restored ? restored.extras : null, fromBackup, savedAt: restored && !fromBackup ? restored.record.savedAt : null, isNew: !restored });
+    this.p.began({ slot, sim, extras: restored ? restored.extras : null, fromBackup, savedAt: restored ? awayFrom(restored.record.savedAt, fromBackup) : null, isNew: !restored });
     // a new shift is written at once, so the slot holds it from the first minute
     if (!restored) void this.save();
   }

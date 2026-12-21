@@ -3,12 +3,19 @@
 // shift continued twenty minutes after its last save, and a page hidden for
 // ten minutes, are both credited to the crew, and only to them; the shift
 // clock moves on by the time credited, and the receipt prints what each crew
-// did. The rules' side (the cap, the crew running out of work, a clock that
-// went backwards) is tested in tests/rules/away.test.ts.
+// did. A clock set a year ahead or a year back (the brief's known failure,
+// "Away progress that trusts a clock that has jumped backwards or forwards by
+// a year") is the cap or nothing, closed or hidden (the cap's receipt number
+// for number what Node credits the same shift for the same absence), and
+// Continue still opens the shift played last. The rules' side (the cap, the
+// crew running out of work, a clock that went backwards) is tested in
+// tests/rules/away.test.ts and tests/rules/clockjump.test.ts.
 
 import type { Page } from '@playwright/test';
+import { fmtInt, fmtMoney } from '../../src/i18n/index.ts';
+import { MAX_ABSENCE_TICKS } from '../../src/platform/away.ts';
 import { applyCommand, geom, hashState, postIdle, spotRefusal, tilesInRange } from '../../src/sim/index.ts';
-import { SRC_ANTS, SRC_BOTS, SRC_POSTS, isPlayerSource } from '../../src/sim/state.ts';
+import { SRC_ANTS, SRC_BOTS, SRC_POSTS, isPlayerSource, type SimEvent } from '../../src/sim/state.ts';
 import { buildFixture } from '../../tools/balance/fixtures.ts';
 import { expect, test } from './fixtures.ts';
 
@@ -215,4 +222,210 @@ test('a second absence while the receipt is still up is added to it, and one hel
   const after = await state(page);
   expect(after.tick - before.tick).toBeGreaterThanOrEqual(40 * 3600);
   expect(after.tick - before.tick).toBeLessThan(41 * 3600);
+});
+
+// ---------------------------------------------------------------------------
+// A clock set a year ahead or a year back (docs/SPEC.md: away progress "treats a
+// clock that went backwards or jumped by days as zero or as the cap")
+
+const YEAR_MS = 365 * 24 * 3600_000;
+/** What no screen may show: a number that is not one, or a negative one. */
+const NONSENSE = /NaN|Infinity|undefined|[-\u2212]\s?\d/;
+
+interface Credit {
+  /** The 30-minute fixture's state hash: the page must have built the same shift. */
+  hash: string;
+  /** What the ants did in an absence held to a day, credited to the fixture as it stands: ticks, sprinkles, mc. */
+  ticks: number;
+  removed: number;
+  mc: number;
+}
+
+let credit: Credit | null = null;
+
+/**
+ * The reference shift thirty minutes in (two ant colonies at work), and what
+ * Node credits it for an absence the page holds to a day (a year away): the
+ * page, starting the absence from the same state, must print the same.
+ */
+function creditInNode(): Credit {
+  if (credit) return credit;
+  const { sim } = buildFixture('30min');
+  const hash = hashState(sim.s);
+  sim.ev.length = 0;
+  if (!applyCommand(sim, { t: 'away', ticks: MAX_ABSENCE_TICKS })) throw new Error('the ants had no work');
+  const ev = sim.ev.find((e): e is Extract<SimEvent, { t: 'away' }> => e.t === 'away')!;
+  credit = { hash, ticks: ev.ticks, removed: ev.removed[0], mc: ev.mc[0] };
+  return credit;
+}
+
+/**
+ * The 30-minute fixture on screen, held still (frames only through advance(), so
+ * an absence starts from the fixture's own state), and its state.
+ */
+async function thirtyMinutesIn(page: Page): Promise<State> {
+  const node = creditInNode();
+  await page.clock.install({ time: new Date('2026-12-10T09:00:00Z') });
+  await page.goto('./?test=1&fresh&preset=test');
+  await page.waitForFunction(() => window.__hts?.ready === true);
+  const { hash, s } = await page.evaluate(() => {
+    const h = window.__hts!;
+    const f = h.fixture('30min');
+    h.overlay('none');
+    h.freeze(true);
+    return { hash: f.hash, s: h.state() as unknown };
+  });
+  expect(hash, 'the page built another shift than Node did').toBe(node.hash);
+  return s as State;
+}
+
+async function openTitle(page: Page): Promise<void> {
+  await page.goto('./?test=1&preset=test');
+  await page.waitForFunction(() => window.__hts?.ready === true && window.__hts.mode() === 'title' && window.__hts.cards().length === 3);
+}
+
+async function clockIn(page: Page, selector: string): Promise<void> {
+  await page.click(selector);
+  await page.waitForFunction(() => window.__hts!.mode() === 'play');
+}
+
+/** Escape, then Leave on the break card: the shift is saved and the title is back. */
+async function clockOut(page: Page): Promise<void> {
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => window.__hts!.state().overlay === 'resume');
+  await page.click('.overlay-action[data-pause="leave"]');
+  await page.waitForFunction(() => window.__hts!.mode() === 'title');
+}
+
+/**
+ * The receipt of an absence over a clock a year ahead: at least a day away, the
+ * cap on the shift clock, the ants' work exactly as Node credits it, nothing absurd.
+ */
+async function checkCapped(page: Page): Promise<void> {
+  const node = creditInNode();
+  expect(node.ticks).toBe(30 * 3600);
+  await expect.poll(() => openScreen(page)).toBe('away');
+  const receipt = page.locator('.screen.away');
+  const rows = receipt.locator('.receipt-row');
+  await expect(rows.filter({ hasText: 'Away' }).first()).toContainText('at least 24 h 0 min');
+  await expect(rows.filter({ hasText: 'Crew time' })).toContainText('30 min 0 s');
+  await expect(receipt.locator('.receipt-note').first()).toContainText('at most');
+  const ants = rows.filter({ hasText: 'Ants' });
+  await expect(ants).toHaveCount(1);
+  await expect(ants).toContainText(fmtInt(node.removed));
+  await expect(ants).toContainText(fmtMoney(node.mc));
+  expect(await receipt.innerText()).not.toMatch(NONSENSE);
+}
+
+/** After `from`, a second of play passes with no receipt and less than a minute on the shift clock: no time away was credited. */
+async function checkNothing(page: Page, from: number): Promise<void> {
+  await expect.poll(async () => (await state(page)).tick).toBeGreaterThan(from + 60);
+  expect(await openScreen(page)).toBeNull();
+  expect((await state(page)).tick - from).toBeLessThan(3600);
+}
+
+/** The Time Clock shows nothing absurd either. */
+async function checkTimeClock(page: Page): Promise<void> {
+  await page.evaluate(() => window.__hts!.screen('clock'));
+  const clock = page.locator('.screen.timeclock');
+  await expect(clock).toBeVisible();
+  expect(await clock.innerText()).not.toMatch(NONSENSE);
+  await page.evaluate(() => window.__hts!.screen(null));
+  await expect.poll(() => openScreen(page)).toBeNull();
+}
+
+const continueLabel = (page: Page) => page.locator('.title-btn.continue small');
+const lastPunch = (page: Page, slot: number) => page.locator(`.timecard[data-slot="${slot}"] .tc-line.when dd`);
+
+test('a closed shift opened with the clock a year ahead gets the cap and no more; a year behind, nothing, and Continue still opens the shift played last', async ({ page }) => {
+  // slot 1: the shift thirty minutes in, saved as it stands
+  const saved = await thirtyMinutesIn(page);
+  const savedAt = await page.evaluate(async () => {
+    const h = window.__hts!;
+    if (!(await h.save())) throw new Error('the save failed');
+    return h.saving()!.lastSavedAt;
+  });
+
+  // closed, and opened again with the clock a year ahead
+  await page.clock.setSystemTime(savedAt + YEAR_MS);
+  await openTitle(page);
+  await expect(lastPunch(page, 1)).toContainText('2026');
+  expect(await page.locator('.timecard[data-slot="1"]').innerText()).not.toMatch(NONSENSE);
+  await clockIn(page, '.title-btn.continue');
+  expect(await page.evaluate(() => window.__hts!.slot())).toBe(1);
+  const begun = (await page.evaluate(() => window.__hts!.begun()))!;
+  expect(begun.hash).toBe(creditInNode().hash);
+  // the receipt holds the cap: thirty minutes of crew work, as Node credits it, and the shift clock gains them and no more
+  await checkCapped(page);
+  const after = await state(page);
+  expect(after.tick - begun.tick).toBeGreaterThanOrEqual(30 * 3600);
+  expect(after.tick - begun.tick).toBeLessThan(31 * 3600);
+  expect(after.removedBy[SRC_ANTS]).toBeGreaterThan(saved.removedBy[SRC_ANTS]);
+  await page.locator('.screen.away').getByRole('button', { name: 'Back to work' }).click();
+  await expect.poll(() => openScreen(page)).toBeNull();
+  await checkTimeClock(page);
+  // clocked out a year ahead; then a new shift in slot 2, the shift played last (once the title has
+  // made the untouched world's parts, as a player reading it would wait: its first save is then quick)
+  await clockOut(page);
+  await expect(lastPunch(page, 1)).toContainText('2027');
+  await page.waitForFunction(() => window.__hts!.savePartsReady());
+  await clockIn(page, '.title-btn.new');
+  expect(await page.evaluate(() => window.__hts!.slot())).toBe(2);
+  await clockOut(page);
+  await expect(continueLabel(page)).toContainText('Slot 2');
+
+  // closed, and opened again with the clock set back a year: both stamps are a year ahead of it
+  const ahead = await page.evaluate(() => Date.now());
+  await page.clock.setSystemTime(ahead - YEAR_MS);
+  await openTitle(page);
+  for (const slot of [1, 2]) {
+    await expect(lastPunch(page, slot)).toContainText('2027');
+    expect(await page.locator(`.timecard[data-slot="${slot}"]`).innerText()).not.toMatch(NONSENSE);
+  }
+  await expect(continueLabel(page)).toContainText('Slot 2');
+  // slot 1 opened from its card: no time away, no receipt
+  await clockIn(page, '[data-key="1:play"]');
+  const back = (await page.evaluate(() => window.__hts!.begun()))!;
+  await checkNothing(page, back.tick);
+  await checkTimeClock(page);
+  // played last, its stamp now a year older than slot 2's: Continue opens it all the same (the
+  // title read the cards again from storage after the clock-out)
+  await clockOut(page);
+  await expect(lastPunch(page, 1)).toContainText('2026');
+  await expect(lastPunch(page, 2)).toContainText('2027');
+  await expect(continueLabel(page)).toContainText('Slot 1');
+  await clockIn(page, '.title-btn.continue');
+  expect(await page.evaluate(() => window.__hts!.slot())).toBe(1);
+  await checkNothing(page, (await page.evaluate(() => window.__hts!.begun()))!.tick);
+});
+
+test('a page hidden while the clock is set a year ahead gets the cap and no more; hidden while it is set a year back, nothing; then time away counts again', async ({ page }) => {
+  const before = await thirtyMinutesIn(page);
+  // hidden, and shown again a year later by the clock; one frame applies the credit, then the world runs on
+  await show(page, await hide(page), YEAR_MS);
+  await page.evaluate(() => window.__hts!.advance(1 / 60));
+  await checkCapped(page);
+  await page.evaluate(() => window.__hts!.freeze(false));
+  const after = await state(page);
+  expect(after.tick - before.tick).toBeGreaterThanOrEqual(30 * 3600);
+  expect(after.tick - before.tick).toBeLessThan(31 * 3600);
+  expect(after.removedBy[SRC_ANTS]).toBeGreaterThan(before.removedBy[SRC_ANTS]);
+  await page.locator('.screen.away').getByRole('button', { name: 'Back to work' }).click();
+  await expect.poll(() => openScreen(page)).toBeNull();
+  // hidden again, and shown with the clock set back a year: nothing credited, no receipt
+  const mid = await state(page);
+  await show(page, await hide(page), -YEAR_MS);
+  await checkNothing(page, mid.tick);
+  await checkTimeClock(page);
+  // from there the clock is read afresh: ten minutes hidden are ten minutes away
+  const later = await state(page);
+  await show(page, await hide(page), 10 * 60_000);
+  await expect.poll(() => openScreen(page)).toBe('away');
+  const rows = page.locator('.screen.away .receipt-row');
+  await expect(rows.filter({ hasText: 'Away' }).first()).toContainText('10 min');
+  await expect(rows.filter({ hasText: 'Crew time' })).toContainText('10 min');
+  expect(await page.locator('.screen.away').innerText()).not.toMatch(NONSENSE);
+  const end = await state(page);
+  expect(end.tick - later.tick).toBeGreaterThanOrEqual(10 * 3600);
+  expect(end.tick - later.tick).toBeLessThan(11 * 3600);
 });

@@ -16,6 +16,11 @@
 // A damaged save is detected when it is read (sums, then every count against
 // the mask); the newest backup that passes the same checks is offered, and the
 // player is told plainly what happened.
+//
+// Saves are ordered by their tick within a slot and by `order` (SaveOrder)
+// across slots and between copies at the same tick, never by the wall-clock
+// stamp: the clock can be set back or forward by a year between two saves
+// (docs/SPEC.md, "Time away"), and a newer save must never lose to an older one.
 
 import { SaveError, unreadable } from '../sim/serialize.ts';
 import type { World } from '../sim/worldgen.ts';
@@ -33,6 +38,60 @@ export const PARTS: readonly Part[] = ['a', 'b', 'stage', 'ten', 'session', 'dam
 export const slotKey = (slot: number, part: Part | 'meta'): string => `${slot}/${part}`;
 export const lockName = (slot: number): string => `hold-the-sprinkles/slot-${slot}`;
 
+/** The latest moment a Date can hold (ECMAScript's limit): a stamp or an order past it is no time at all. */
+export const MAX_STAMP = 8.64e15;
+
+const usable = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x) && x >= 0 && x <= MAX_STAMP;
+
+/**
+ * A save's place among all saves: its `order`, or for a save made before
+ * orders existed its wall-clock stamp (the order a save of this version would
+ * have been given with the clock right); 0 when neither is a usable number.
+ */
+export function orderOf(x: { order?: unknown; savedAt?: unknown }): number {
+  if (usable(x.order)) return x.order;
+  return usable(x.savedAt) ? x.savedAt : 0;
+}
+
+/**
+ * Hands out the order of each save made in this browser. A save's order is its
+ * wall-clock stamp, unless a save already seen (stored in any slot, or made
+ * here) has that order or a later one: then it is one more than the latest.
+ * So it follows the clock forward and never goes back with it: a save made
+ * after the clock was set back a year still comes after every save before it,
+ * and Continue opens the shift played last. It only orders: time away is
+ * measured from the stamp. The slots share one, and see every order they read.
+ */
+export class SaveOrder {
+  private last = 0;
+
+  /** The highest order seen or handed out so far. */
+  get latest(): number {
+    return this.last;
+  }
+
+  /** An order read from storage: the next one goes above it. A value that is no order is ignored. */
+  see(order: number): void {
+    if (usable(order) && order > this.last) this.last = Math.floor(order);
+  }
+
+  /** The order of a save stamped `now` (wall-clock ms). */
+  next(now: number): number {
+    const at = usable(now) ? Math.floor(now) : 0;
+    this.last = Math.max(at, this.last + 1);
+    return this.last;
+  }
+}
+
+/**
+ * Sorts two saves of one slot newest first: by time played (the tick), then,
+ * for copies at the same tick, by order. Never by the stamp: a save made after
+ * the clock was set back carries an older stamp than the one before it.
+ */
+export function newerFirst(a: Pick<SaveRecord, 'tick' | 'order' | 'savedAt'>, b: Pick<SaveRecord, 'tick' | 'order' | 'savedAt'>): number {
+  return b.tick - a.tick || orderOf(b) - orderOf(a);
+}
+
 /** What a time card shows, read from the slot's index without opening the save. */
 export interface CardInfo {
   seed: number;
@@ -43,8 +102,10 @@ export interface CardInfo {
   earned: number;
   /** Zones certified, the first included. */
   zones: number;
-  /** Wall-clock milliseconds of the save. */
+  /** Wall-clock milliseconds of the save (the card's last punch). */
   savedAt: number;
+  /** The save's place among all saves (Continue opens the highest); missing on cards written before it existed: see orderOf. */
+  order?: number;
   /** The tick the bell ended the shift on (-1: not yet); a finished shift can be followed by a Second Helping. */
   endTick: number;
 }
@@ -111,7 +172,7 @@ function infoOf(rec: SaveRecord): CardInfo | null {
     const n = (x: unknown): number => (typeof x === 'number' && Number.isFinite(x) ? x : 0);
     const certs = Array.isArray(h.zoneCert) ? (h.zoneCert as unknown[]).slice(1).filter((x) => x === 1).length : 0;
     const endTick = typeof h.endTick === 'number' && Number.isFinite(h.endTick) ? h.endTick : -1;
-    return { seed: n(h.seed), mode: n(h.mode), tick: n(h.tick), remaining: n(h.remaining), money: n(h.money), earned: n(h.earned), zones: certs, savedAt: rec.savedAt, endTick };
+    return { seed: n(h.seed), mode: n(h.mode), tick: n(h.tick), remaining: n(h.remaining), money: n(h.money), earned: n(h.earned), zones: certs, savedAt: rec.savedAt, order: orderOf(rec), endTick };
   } catch {
     return null;
   }
@@ -167,6 +228,8 @@ export class SlotWriter {
   private writing: Promise<boolean> | null = null;
   private queued: (() => SaveInput) | null = null;
   private queuedRun: Promise<boolean> | null = null;
+  /** Where each save made here stands among all saves (shared by the slots of a page). */
+  private readonly orders: SaveOrder;
   /** The newest record made, stored or not (export works without storage). */
   latest: SaveRecord | null = null;
   lastSavedAt = 0;
@@ -178,15 +241,21 @@ export class SlotWriter {
   /** The same over every save this writer made (the budget is 8 ms). */
   longestBlockMs = 0;
 
-  constructor(slot: number, store: RecordStore | null, from: { rec: SaveRecord; part: 'a' | 'b'; meta: SlotMeta | null } | null) {
+  constructor(slot: number, store: RecordStore | null, from: { rec: SaveRecord; part: 'a' | 'b'; meta: SlotMeta | null } | null, orders: SaveOrder = new SaveOrder()) {
     this.slot = slot;
     this.store = store;
+    this.orders = orders;
     this.main = from ? from.rec : null;
     this.mainPart = from ? from.part : null;
     this.stageTick = from?.meta?.stageTick ?? null;
     this.tenTick = from?.meta?.tenTick ?? null;
     this.sessionTick = from?.meta?.sessionTick ?? null;
-    if (from) this.maker.adopt(from.rec);
+    if (from) {
+      this.maker.adopt(from.rec);
+      // the next save comes after the one it continues, whatever the clock says now
+      orders.see(orderOf(from.rec));
+      if (from.meta) orders.see(orderOf(from.meta.card));
+    }
   }
 
   get stored(): boolean {
@@ -230,8 +299,11 @@ export class SlotWriter {
 
   private async write(capture: () => SaveInput): Promise<boolean> {
     let rec: SaveRecord;
+    // the stamp is the wall clock as it is (the card shows it; time away is measured from it); the
+    // order comes after every save seen, so a clock set back never puts this save behind an older one
+    const at = Date.now();
     try {
-      rec = await this.maker.make(capture, Date.now());
+      rec = await this.maker.make(capture, at, this.orders.next(at));
     } catch {
       this.lastBlockMs = this.maker.lastBlockMs;
       this.trouble = 'failed';
@@ -313,6 +385,8 @@ export class Slots {
   private readonly held = new Map<number, SlotLock>();
   /** The untouched world's parts once made (main.ts makes them while the title is up); new shifts start from them. */
   pristine: PristineParts | null = null;
+  /** The order of every save made through these slots: above every order read from them so far. */
+  readonly orders = new SaveOrder();
 
   constructor(store: RecordStore | null, locks: LockProvider) {
     this.store = store;
@@ -348,6 +422,8 @@ export class Slots {
       if (parts.length === 0) return { slot, state: { t: 'empty' }, busy, hasDamaged };
       return { slot, state: { t: 'damaged', info: infoOf(parts[0].rec), why: 'index' }, busy, hasDamaged };
     }
+    // every save made from now on comes after this slot's newest, whatever the clock says
+    this.orders.see(orderOf(meta.card));
     const main = await this.read(slotKey(slot, meta.main));
     const why = damage(main);
     if (why) return { slot, state: { t: 'damaged', info: meta.card, why }, busy, hasDamaged };
@@ -366,7 +442,11 @@ export class Slots {
     return Promise.all(Array.from({ length: SLOTS }, (_, i) => this.card(i + 1)));
   }
 
-  /** Intact saves of a slot other than the damaged copy, newest first. */
+  /**
+   * Intact saves of a slot other than the damaged copy, newest first: by time
+   * played, then (copies at the same tick) by order, never by the wall-clock
+   * stamp, which a clock set back would turn around.
+   */
   private async parts(slot: number, except: Part | null = null): Promise<{ part: Part; rec: SaveRecord }[]> {
     const which = PARTS.filter((p) => p !== 'damaged' && p !== except);
     const values = await Promise.all(which.map((p) => this.read(slotKey(slot, p))));
@@ -374,7 +454,8 @@ export class Slots {
     values.forEach((v, i) => {
       if (v && damage(v) === null) out.push({ part: which[i], rec: v as SaveRecord });
     });
-    out.sort((x, y) => y.rec.tick - x.rec.tick || y.rec.savedAt - x.rec.savedAt);
+    out.sort((x, y) => newerFirst(x.rec, y.rec));
+    for (const p of out) this.orders.see(orderOf(p.rec));
     return out;
   }
 
@@ -419,7 +500,7 @@ export class Slots {
       const no = unreadable(envelopeOf(rec).sim);
       if (no) return { t: 'foreign', why: no };
       const restored = await restore(rec, worldFor);
-      return { t: 'ok', restored, writer: new SlotWriter(slot, this.store, { rec, part: meta.main, meta }) };
+      return { t: 'ok', restored, writer: new SlotWriter(slot, this.store, { rec, part: meta.main, meta }, this.orders) };
     } catch (e) {
       const reason = e instanceof SaveError ? e.message : 'restore';
       return { t: 'damaged', why: reason, mainTick: meta.card.tick, backup: await this.goodBackup(slot, meta.main, worldFor) };
@@ -466,7 +547,7 @@ export class Slots {
     const newMeta: SlotMeta = { key: slotKey(slot, 'meta'), v: 1, main: 'a', stageTick, tenTick, sessionTick, card: cardOfRecord(rec) };
     puts.push(newMeta);
     await this.store.commit(puts);
-    return { restored, writer: new SlotWriter(slot, this.store, { rec: stored, part: 'a', meta: newMeta }) };
+    return { restored, writer: new SlotWriter(slot, this.store, { rec: stored, part: 'a', meta: newMeta }, this.orders) };
   }
 
   /** Empty a slot: its save, every backup and any damaged copy. */
@@ -477,7 +558,7 @@ export class Slots {
 
   /** A writer for a new shift in an empty slot. */
   fresh(slot: number): SlotWriter {
-    const w = new SlotWriter(slot, this.store, null);
+    const w = new SlotWriter(slot, this.store, null, this.orders);
     w.maker.pristine = this.pristine;
     return w;
   }
@@ -489,8 +570,10 @@ export class Slots {
     if (no) throw new SaveError('foreign', no);
     await restore(rec, worldFor);
     // Stamped with the time of the import: a shift that sat in a file was not
-    // away, so its first Continue credits no crew time for those days.
-    const stored: SaveRecord = { ...rec, key: slotKey(slot, 'a'), savedAt: Date.now() };
+    // away, so its first Continue credits no crew time for those days. Its
+    // order comes after every save here: it is the shift Continue opens next.
+    const now = Date.now();
+    const stored: SaveRecord = { ...rec, key: slotKey(slot, 'a'), savedAt: now, order: this.orders.next(now) };
     const meta: SlotMeta = { key: slotKey(slot, 'meta'), v: 1, main: 'a', stageTick: null, tenTick: null, sessionTick: null, card: cardOfRecord(stored) };
     await this.store.commit([stored, meta], PARTS.map((p) => slotKey(slot, p)));
   }
@@ -547,5 +630,5 @@ export class Slots {
 }
 
 function cardOfRecord(rec: SaveRecord): CardInfo {
-  return infoOf(rec) ?? { seed: 0, mode: 0, tick: rec.tick, remaining: 0, money: 0, earned: 0, zones: 1, savedAt: rec.savedAt, endTick: -1 };
+  return infoOf(rec) ?? { seed: 0, mode: 0, tick: rec.tick, remaining: 0, money: 0, earned: 0, zones: 1, savedAt: rec.savedAt, order: orderOf(rec), endTick: -1 };
 }

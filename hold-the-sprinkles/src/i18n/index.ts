@@ -272,9 +272,16 @@ export const fmtPercent = (fraction: number): string => t('fmt.percent', { n: F.
 export const fmtShare = (fraction: number): string => t('fmt.percent', { n: F.fmtShareNumber(fraction, locale) });
 export const upper = (s: string): string => F.upper(s, locale);
 
-/** A wall-clock moment for the time cards: "9 Dec 2026, 14:02" / "9 Ara 2026 14:02". */
+/**
+ * A wall-clock moment for the time cards: "9 Dec 2026, 14:02" / "9 Ara 2026 14:02".
+ * Printed as the clock stamped it, even when that is later than the clock says
+ * now (it was ahead then, or is behind now: nothing here can tell which); no age
+ * is worked out from it, so nothing negative can come of it. A stamp that is no
+ * time (not a number, not after 1970, or past the last moment a date can hold,
+ * where formatting would throw) prints nothing.
+ */
 export function fmtWhen(ms: number): string {
-  if (!Number.isFinite(ms) || ms <= 0) return '';
+  if (!Number.isFinite(ms) || ms <= 0 || ms > 8.64e15) return '';
   return new Intl.DateTimeFormat(locale === 'tr' ? 'tr-TR' : 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ms));
 }
 

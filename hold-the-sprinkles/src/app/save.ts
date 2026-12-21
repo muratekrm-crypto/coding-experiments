@@ -39,8 +39,18 @@ export interface Envelope {
 /** One stored save: everything needed to rebuild the game on top of its seed's world. */
 export interface SaveRecord {
   key: string;
-  /** Wall-clock milliseconds when written (shown on the time card; never read by the rules). */
+  /**
+   * Wall-clock milliseconds when written: shown on the time card, and the start
+   * of the time away the next Continue measures. Never read by the rules, and
+   * never used to order saves (the clock can go back; `order` does not).
+   */
   savedAt: number;
+  /**
+   * Where the save stands among every save made in this browser (slots.ts,
+   * SaveOrder): later saves have higher ones, whatever the wall clock did.
+   * Missing in saves made before it existed; their `savedAt` stands in.
+   */
+  order?: number;
   /** The shift's tick when written: backups are spaced by time played. */
   tick: number;
   /** JSON of the Envelope. */
@@ -367,9 +377,10 @@ export class RecordMaker {
    * are copied (much quicker than encoding) and encoded a slice at a time, and a
    * game with nothing removed yet (the first save of a new shift) is read from
    * the world's own masks, which never change, so nothing needs copying. No
-   * stretch of the work holds a frame up for long.
+   * stretch of the work holds a frame up for long. `now` is the wall-clock
+   * stamp; `order` the save's place among all saves (the stamp when not given).
    */
-  async make(input: SaveInput | (() => SaveInput), now: number): Promise<SaveRecord> {
+  async make(input: SaveInput | (() => SaveInput), now: number, order: number = now): Promise<SaveRecord> {
     const time = new Stretches();
     const { sim, extras, log } = typeof input === 'function' ? input() : input;
     const fresh: number[] = [];
@@ -417,7 +428,7 @@ export class RecordMaker {
         this.sums[r] = crc32(made[i].data);
         this.deflated = made[i].deflated;
       }
-      const rec = seal({ key: '', savedAt: now, tick, header, regions: this.cache.map((x) => x!), tileDone: d.data, deflated: this.deflated, log }, this.sums);
+      const rec = seal({ key: '', savedAt: now, order, tick, header, regions: this.cache.map((x) => x!), tileDone: d.data, deflated: this.deflated, log }, this.sums);
       time.end();
       this.lastBlockMs = time.longest;
       return rec;
