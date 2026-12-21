@@ -737,8 +737,21 @@ the work does not wait for the answer.
 - Started 2026-12-21 at about 07:30 UTC, straight after M6-24's merge: M6-15 (tier 3, the screenshot matrix:
   six window sizes, English, Turkish and a pseudo-locale, with the overflow, overlap, off-screen and
   text-size checks), the interface stream's last job before the M6 exit (D340). M6-21 (the full feedback
-  table) runs on beside it. M6-24's browser tests, and the specs it did not run (`screens`, `smoke`), run on
-  the merged tree at the same time.
+  table) runs on beside it. M6-24's browser tests and `smoke` ran on the merged tree at the same time
+  (`screens` is left to M6-15, whose matrix runs it): 97 passed, 6 failed and 2 skipped in 1.3 hours beside
+  the two jobs' browser tests, the six failures the load's and not the game's (D382, below).
+- Committed 2026-12-21 at about 09:35 UTC: tests wait in the game's time, not the machine's (D382). Beside
+  the two jobs' browser tests a drawn frame took about 1.5 s (the load average 6 to 7 on four cores), and
+  six of M6-24's merged-tree tests failed on that alone; run again with one worker, five failed the same
+  way. The handbook's two issued-page tests polled for their hint for 20 s of real time, which held three
+  seconds of display time where the hint comes at the sixth: they now take up to 20 s of display time inside
+  the page. Two of the four monkey tests that ask for more than two Escape checks made only two in their 75
+  s: the monkey now goes on until it has made three. The pause test, which runs the world in real time with
+  every frame drawn, ran out of its four minutes at its last click: it now sets eight minutes for itself, as
+  the ticket test does (D381). The perks milestones test ran out of its four minutes once and passed on the
+  re-run; it is left while M6-21 works on what it checks. Under the same load afterwards: the handbook spec
+  3 of 3, both failing monkey tests (80 actions and 5 checks; 53 and 3 under the real pointer lock) and the
+  pause test (3.9 minutes) pass. `npm run check`: PASS (11/11 steps, 936 s).
 - Demos: M6-20's at about 04:55 UTC (the demo page updated from its build; seven pictures: the counter
   before and after, the display at its fullest, the slip on the display and alone, a tag at rest, hovered
   and pressed, the catalog, the display in Turkish at 150% text in 1280 x 720), M6-19's at about 05:17 UTC
@@ -1500,8 +1513,9 @@ the work does not wait for the answer.
   about 90 purchases); a leaner first hour would help if the later bands get tight.
 - A whole fill of the far field's pieces texture blocks the main thread for 0.33 to 0.42 s when a world
   loads and when the colour-blind option is turned on or off (D362; M7-10).
-- `tests/e2e/handbook.spec.ts`'s 'a page is issued when its system appears' waits for its hint in real time,
-  up to 20 s, and failed once beside a second worker on M6-24's runs; it passes alone (M7-13).
+- `tests/e2e/perks.spec.ts`'s milestones test ran out of its four minutes once beside two jobs' browser
+  tests (a drawn frame about 1.5 s) and passed on the re-run; it draws 40 frames for each second of display
+  time while it reads the wheels (D382; M7-13).
 - `vitest list` cannot collect the sharded find tests (they register in a loop); `vitest run` is fine.
 - The ending's browser test takes 3.0 minutes of its 240 s since M6-17 (2.6 before; 3.4 with the post pass
   on the test preset, which is why the test preset has none, D272). The screens staged after the bell were

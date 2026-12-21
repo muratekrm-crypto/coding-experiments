@@ -42,19 +42,28 @@ async function pressFor(page: Page, key: string, screen: string | null): Promise
     .toBe(screen);
 }
 
+/** The most display time a hint is waited for (seconds): a hint that is queued waits for the ones ahead of it. */
+const HINT_WAIT = 20;
+
 /**
  * Let display time pass (the clock is frozen), a second at each look, until the hint under the
- * counter says this: a hint that is queued waits for the one on screen to go.
+ * counter says this, for up to HINT_WAIT seconds of it: a hint that is queued waits for the one on
+ * screen to go. The looks are counted in display time inside the page, not in the machine's time: on
+ * a loaded machine a look's four frames take seconds to draw (D382).
  */
 async function hintSays(page: Page, text: string): Promise<void> {
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
+  const said = await page.evaluate(
+    ({ want, secs }) => {
+      let now = '';
+      for (let i = 0; i < secs && now !== want; i++) {
         window.__hts!.advance(1, 4);
-        return document.querySelector('.hint.show')?.textContent ?? '';
-      }),
-    )
-    .toBe(text);
+        now = document.querySelector('.hint.show')?.textContent ?? '';
+      }
+      return now;
+    },
+    { want: text, secs: HINT_WAIT },
+  );
+  expect(said, `the hint after ${HINT_WAIT} s of display time`).toBe(text);
 }
 
 /** Every hint shown over the next few seconds of display time, looked at every quarter second. */

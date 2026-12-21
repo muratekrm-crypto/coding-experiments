@@ -6120,3 +6120,28 @@ Numbered, newest last. One or two sentences of reasoning each.
     finish beside another worker, where it timed out. It now sets 8 minutes for itself, as the other long
     tests do. Nothing it checks was changed.
   - *Rejected:* raising the default for every test (a hung test would then hold the suite twice as long).
+- **D382. Tests wait in the game's time, not the machine's (M6, after M6-24's merged-tree run; VER-036,
+  ONB-004).**
+  - M6-24's browser tests on the merged tree ran beside two jobs' browser tests (load average 6 to 7 on four
+    cores; a drawn frame took about 1.5 s in software rendering): 97 passed, 6 failed and 2 skipped, in 1.3
+    hours. Run again with one worker, still beside the jobs, five of the six failed the same way. None was
+    the game's fault: in a probe the handbook's notice came on the line at 6 s of display time, after the
+    6-second look hint, as the hint queue has it, but each second of display time took about 6 s of the
+    machine's.
+  - `tests/e2e/handbook.spec.ts`'s `hintSays` polled for the hint for 20 s of real time, one second of
+    display time at a look: three looks fitted, and the notice comes at the sixth. It now takes the same
+    looks inside the page, up to 20 s of display time, and stops at the words it waits for.
+  - The interface monkey (`loose` in `tests/e2e/monkey.ts`) acts for its wall time, and four of its tests
+    then ask for more than two Escape checks. In earlier runs the first minutes made 116 to 136 actions and
+    10 or 11 checks; under this load, 39 to 47 actions and 2. `loose` now goes on past its time until it has
+    made the checks asked for (three, the last one included); the floor is where it was.
+  - `tests/e2e/pause.spec.ts`'s first test runs the world in real time with every frame drawn, and ran out
+    of its four minutes at its last click, twice; it now sets eight minutes for itself, as the ticket test
+    does (D381). `tests/e2e/perks.spec.ts`'s milestones test ran out of its four minutes once and passed on
+    the re-run; it is left as it is while M6-21 works on the feedback it checks (M7-13).
+  - After the change, under the same load with one worker: the handbook spec 3 of 3, both monkey tests (80
+    actions and 5 checks; 53 actions and 3 checks under the real pointer lock) and the pause test (3.9
+    minutes) pass.
+  - *Rejected:* a longer real-time poll for the hint (a slower machine fails it again); a lower floor for
+    the monkey (it would check less on every machine); running the merged-tree tests only on a quiet machine
+    (the jobs run two at a time, D340, and the tests should hold beside them).

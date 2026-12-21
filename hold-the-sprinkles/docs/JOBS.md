@@ -104,7 +104,11 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M6-25** The M6 exit: screenshot matrix clean, settings tests, sound checks, real-input and gamepad tests
   green; commit; then the demo. Notes from M6-24: `npm run check` takes 1.6 to 1.9 minutes more for the
   opening played on the pad (D378); `tests/e2e/handbook.spec.ts`'s 'a page is issued when its system
-  appears' waits on a hint for up to 20 s of real time and was flaky beside a second worker (M7-13).
+  appears' waited on a hint for up to 20 s of real time and was flaky beside a second worker; it now waits
+  in display time (D382). Note from D382: M6-24's merged-tree run beside two jobs' browser tests took 1.3
+  hours, a drawn frame about 1.5 s, and six tests failed on the load alone (five changed by D382);
+  `tests/e2e/perks.spec.ts`'s milestones test ran out of its four minutes once there and passed on the
+  re-run.
 - **M7-1** No WebGL, or a lost context: plain words and recovery instead of a blank page.
 - **M7-2** Away progress against a clock that jumped a year either way.
 - **M7-3** Out-of-scope and originality audit: no network, accounts, telemetry or ads; the name check;
@@ -334,9 +338,13 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   Note from D371: a test that averages what the world draws over a band of the screen hides the heads-up
   display, whose layout the interface jobs change (`colourblind.spec.ts` does); a test of what the player
   sees as a whole keeps it. Note from M6-24: `tests/e2e/handbook.spec.ts`'s 'a page is issued when its
-  system appears' polls for a hint in real time (up to 20 s) and failed once beside a second worker on the
-  job; the pad's opening places no inlet in fifteen minutes, so placement on the pad is tested only in
-  `gamepad.spec.ts` (D378).
+  system appears' polled for a hint in real time (up to 20 s) and failed beside a second worker (it now
+  waits in display time, D382); the pad's opening places no inlet in fifteen minutes, so placement on the
+  pad is tested only in `gamepad.spec.ts` (D378). Note from D382: a test that waits in the machine's time
+  fails under load (an `expect.poll` around steps of display time, a floor on what a loop timed by the wall
+  clock gets done, a long stretch in real time with every frame drawn): look for the others.
+  `tests/e2e/perks.spec.ts`'s milestones test draws 40 frames for each second of display time in
+  `watchWheels` and ran out of its four minutes once beside two jobs' browser tests.
 - **S-4** (stretch) The second order: "one everything bagel, hold everything".
 - **LG-9** The last late-game band, and room (D249): the best-payback policy's longest gap on seed 22
   under 4 minutes (4:10 now) with every other band still met under D237; room on the tightest edges

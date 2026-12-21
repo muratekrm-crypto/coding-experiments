@@ -18,6 +18,9 @@ const state = (page: Page): Promise<PauseState> => page.evaluate(() => window.__
 const overlay = async (page: Page): Promise<string> => (await state(page)).overlay;
 
 test('Escape takes a break and the world stands still; Escape again ends it on the prompt; the map does not stop the world', async ({ page }) => {
+  // the world runs in real time here, every frame drawn: beside two jobs' browser tests (2026-12-21) a frame took
+  // about 1.5 s and the test ran out of the default four minutes at its last click, twice (D382)
+  test.setTimeout(480_000);
   await page.goto('./?test=1&fresh&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true);
   // the clock-in card is a prompt: Escape on it does nothing

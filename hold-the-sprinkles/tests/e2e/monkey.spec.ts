@@ -54,7 +54,7 @@ test('the interface monkey: a new shift from its first minute, the title after a
   guard(page, watch.problems);
   await openNew(page);
   const m = newMonkey();
-  await loose(page, m, rng(SEED), SECONDS * 1000, watch.problems);
+  await loose(page, m, rng(SEED), SECONDS * 1000, watch.problems, 3);
   console.log(report('the first minutes', m));
   expect(m.checks).toBeGreaterThan(2);
 });
@@ -66,7 +66,7 @@ test('the interface monkey: a shift with every system out, just short of Last Ca
   await page.click('.overlay');
   await expect.poll(async () => (await page.evaluate(() => window.__hts!.state().context)) as string).toBe('play');
   const m = newMonkey();
-  await loose(page, m, rng(SEED + 1), SECONDS * 1000, watch.problems);
+  await loose(page, m, rng(SEED + 1), SECONDS * 1000, watch.problems, 3);
   console.log(report('every system out', m));
   expect(m.checks).toBeGreaterThan(2);
 });
@@ -83,7 +83,7 @@ test('the interface monkey: the end, from the bell rung with a real key to the r
   await page.evaluate(() => window.__hts!.advance(0.1, 10));
   expect(await page.evaluate(() => window.__hts!.state().endTick)).toBeGreaterThan(0);
   const m = newMonkey();
-  await loose(page, m, rng(SEED + 2), SECONDS * 1000, watch.problems);
+  await loose(page, m, rng(SEED + 2), SECONDS * 1000, watch.problems, 3);
   console.log(report('the end', m));
   expect(m.checks).toBeGreaterThan(2);
 });

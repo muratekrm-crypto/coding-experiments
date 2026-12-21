@@ -27,7 +27,7 @@ test('the interface monkey with the pointer lock real: a shift two hours in', as
   await page.getByRole('button', { name: /clock in/i }).click();
   await page.waitForFunction(() => document.pointerLockElement !== null, null, { timeout: 10_000 });
   const m = newMonkey();
-  await loose(page, m, rng(SEED + 3), SECONDS * 1000, watch.problems);
+  await loose(page, m, rng(SEED + 3), SECONDS * 1000, watch.problems, 3);
   console.log(report('the pointer lock real', m));
   expect(m.checks).toBeGreaterThan(2);
 });

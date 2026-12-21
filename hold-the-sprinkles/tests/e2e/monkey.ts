@@ -164,13 +164,15 @@ export async function escapeCheck(page: Page, m: Monkey): Promise<void> {
 
 /**
  * Let the monkey loose for `ms` of wall time, with the game's clock frozen and run by the monkey between
- * its actions. `problems` is the console watch, checked after every action.
+ * its actions, and on past that time until it has made `minChecks` Escape checks, the last one included:
+ * on a loaded machine an action takes seconds, and the checks are what the test is for (D382). `problems`
+ * is the console watch, checked after every action.
  */
-export async function loose(page: Page, m: Monkey, r: () => number, ms: number, problems: string[]): Promise<void> {
+export async function loose(page: Page, m: Monkey, r: () => number, ms: number, problems: string[], minChecks = 0): Promise<void> {
   await page.evaluate(() => window.__hts!.freeze(true));
   const end = Date.now() + ms;
   const pick = <T>(xs: readonly T[]): T => xs[Math.floor(r() * xs.length)];
-  while (Date.now() < end) {
+  while (Date.now() < end || m.checks + 1 < minChecks) {
     const roll = r() * 100;
     const vp = page.viewportSize() ?? { width: 1280, height: 800 };
     if (roll < 28) {
