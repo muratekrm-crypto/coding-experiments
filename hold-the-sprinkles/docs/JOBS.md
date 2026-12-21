@@ -121,9 +121,14 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M7-2** Away progress against a clock that jumped a year either way. *Ran 2026-12-21, merged* (job M7-2;
   D392 to D394).
 - **M7-3** Out-of-scope and originality audit: no network, accounts, telemetry or ads; the name check;
-  everything made here. *Running from 2026-12-21* (job M7-3; D391).
-- **M7-4** The deliverable documents: README, KNOWN_ISSUES, PLAYTEST, CREDITS, DISCLOSURE,
-  STORE_PAGE_DRAFT, and the final BALANCE.
+  everything made here. *Ran 2026-12-21, merged* (job M7-3; D412, D413).
+- **M7-4** The deliverable documents: README, KNOWN_ISSUES, PLAYTEST, CREDITS, DISCLOSURE, STORE_PAGE_DRAFT,
+  and the final BALANCE. Note from M7-3: the fonts' licence text does not ship with the build. Each woff2
+  keeps its copyright line and the licence's address, but `dist/` holds no licence file and the Credits name
+  no font, where OFL 1.1's second condition asks each copy to carry the copyright notice and the licence.
+  Ship the SIL OFL 1.1 text (a file in `public/`, or in the Credits) and name the three fonts with their
+  copyright lines; then add the new file to `tests/content/offline.test.ts`' list of the build's files, with
+  its reason (D412). `docs/NAMECHECK.md` holds the name check, for DISCLOSURE (D413).
 - **M7-5** The gallery of about a dozen of the game's best moments.
 - **M7-6** `npm ci && npm run verify` from a clean clone, and the final report.
 - Recurring: a demo for the user after each big update.
@@ -260,7 +265,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   M6-21 touched. Caps merge into puffs (D401): VER-045 is that merging at late-game rates.
 - **M7-7** The performance overlay and the run-log export. Note from M6-23: a minimal overlay exists (frames
   a second, frame time, draw calls, canvas size and preset, on the Backquote key and in the settings,
-  `src/ui/perf.ts`).
+  `src/ui/perf.ts`). *Running from 2026-12-21* (job M7-7; D391).
 - **M7-8** Low, Medium and High presets chosen by a two-second benchmark; automatic resolution scaling.
 - **M7-9** Save migrations from every earlier schema. *Ran 2026-12-21, merged* (job M7-9; D403 to D411).
   Note from M7-2: a save carries an optional `order` outside the checksums, and Continue and a slot's copies
@@ -361,7 +366,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   `tests/e2e/field.spec.ts` measures the densest views at High in software rendering (118,878 instances,
   639,494 triangles and 42 draw calls at most, D369); no real GPU was measured. Note from M7-9:
   `tests/e2e/oldsaves.spec.ts` takes about 5 minutes on one worker (14 tests; its one `@check` test about 15
-  s).
+  s). Note from M7-3: `tests/e2e/offline.spec.ts` plays the production build for about 3 minutes (not
+  `@check`); its walk back to the chute retraces its own steps, so a change to the Pass layout, the spawn
+  point or the look speed may need its walking adjusted (D412).
 - **M7-13** The known-failure sweep: mechanics left out, data nothing reads, features that break in
   combination, regressions, input lost at pointer-lock changes, layouts, real clicks against direct calls.
   Note from D371: a test that averages what the world draws over a band of the screen hides the heads-up
@@ -450,7 +457,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
    2026-12-16); M5-15; then M5-13 (verify, commit, demo).
 3. M6: M6-1 to M6-24 and M6-26 to M6-33, then M6-25 (demo). From 2026-12-20 the jobs left run in two
    streams, two at a time (D340): M6-9, M6-14, M6-20, M6-24, M6-15; and M6-7, M6-19, M6-21, M6-16. From
-   2026-12-21 the first stream's slot takes M7 jobs that keep to their own files, M7-2, M7-9 and then M7-3;
-   M6-25 runs with nothing beside it (D391).
+   2026-12-21 the first stream's slot takes M7 jobs that keep to their own files, M7-2, M7-9, M7-3 and then
+   M7-7; M6-25 runs with nothing beside it (D391).
 4. M7: M7-1 to M7-13, LG-10 (with the late bands of D190), then M7-14 (the final review) and the demo.
 5. Stretch goals S-1 to S-4, only after every check passes.

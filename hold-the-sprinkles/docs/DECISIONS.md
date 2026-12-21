@@ -6474,3 +6474,72 @@ Numbered, newest last. One or two sentences of reasoning each.
     build's own `SettingsStore` with 14 settings changed, key bindings among them) load through today's
     store: every value is kept but `tiltShift`, an option that no longer exists, and nothing is written back
     (`tests/rules/oldsettings.test.ts`).
+- **D412. Nothing from elsewhere, nothing sent anywhere: what the offline checks allow, and where they run
+  (M7, job M7-3; OOS-001 to OOS-008, OOS-019, SAVE-014, TECH-004).**
+  - The brief: "Accounts, servers, leaderboards, analytics, telemetry, advertising, in-app purchases." are
+    out of scope; "Do not register a service worker"; the production build runs "with no server and no
+    network requests" (TECH-004). Two tests make the rule mechanical, so that a later change cannot break it
+    unseen.
+  - `tests/content/offline.test.ts` (8 tests, under a second, in every check): the source, the page and the
+    production bundle open no connection (no fetch, XHR, beacon, socket, event source, peer connection,
+    service worker, shared worker, payment request, window.open or navigation away) and name no address
+    outside the page; index.html loads only its script and icons, the styles only the bundled woff2 files; a
+    worker is made only from one of the game's own modules; the page names the build's files by relative
+    paths; the build holds only code, styles, the faces of the three bundled font families and the three
+    icons; each font package is OFL-1.1 with the licence's text in its package; the icon is plain shapes in
+    the game's palette, and its PNGs are rendered from it. It reads `dist/` when that is newer than every
+    source file (check and verify build just before this step), else it builds into a temporary folder and
+    removes it. A self-test proves each pattern still finds what it looks for, so a pattern that stopped
+    matching cannot pass by finding nothing.
+  - What it allows, each with its reason in the test: the two namespace names `http://www.w3.org/2000/svg`
+    and `http://www.w3.org/1999/xhtml` (identifiers for createElementNS and the icon file; nothing fetches
+    them); Vite's module-preload polyfill, the bundle's one fetch, only in its own shape and only while the
+    page has no modulepreload link, so it fetches nothing; the music kit's worker, a file of the build that
+    asks for nothing; an export, as a `blob:` download from the page's own origin.
+  - `tests/e2e/offline.spec.ts` (about 3 minutes, not `@check`; verify's full browser suite runs it): the
+    production build is loaded and played through real input as a new player meets it (title, Settings,
+    Credits, a new shift, the Supply Locker, the map, the Handbook, the tickets, the Time Clock, about 150 s
+    of plucking with trips to the chute, autosaves, a purchase, the break card, an export, clocking out). It
+    records every request, socket, service worker, worker and download, and wraps each way to the network
+    before the game's code runs. Every request must be a body-less GET for one of the build's own files at
+    the page's own address, all while loading, none after. Its run on the merge: 24 requests (document 1,
+    script 2, stylesheet 1, font 20), none after load.
+  - The browser test plays at render scale 10, through the settings key, a player's own option, so that
+    software rendering keeps up; it walks back to the chute by retracing its own steps, so a change to the
+    Pass layout (`src/content/pass.ts`), the spawn point or the look speed may need its walking adjusted.
+  - `tests/e2e/fixtures.ts`' `PROD_URL` reads `HTS_PROD_URL` when it is set, so that a run on other ports
+    can sit beside a run of the whole suite; the default is unchanged.
+  - *Rejected:* turning the preload polyfill off (it changes the build for no effect); blocking routes in
+    the browser test (it would hide what the game tries); checking only the bundle (it would miss what
+    happens at run time); tagging the browser test `@check` (the brief's own limit for check is half a
+    minute).
+  - *Left for later:* the fonts' licence text does not ship with the build: each woff2 keeps its copyright
+    line and the licence's address, but the licence's text is not in `dist/`, and the Credits name no font;
+    OFL 1.1's second condition asks each copy to carry both. M7-4 (CREDITS) ships the text and names the
+    fonts; the test's list of the build's files then takes the new file, with its reason (`docs/JOBS.md`,
+    M7-4).
+- **D413. The name check: what counts as a clash (M7, job M7-3; ORIG-001 to ORIG-006).**
+  - The brief: "Before fixing any proper name (the game, the diner, tools, crew, achievements), consider
+    whether it is a trademark or the name of a known game or product, and pick another if it is. "Hold the
+    Sprinkles" is a working title; keep it unless you find a clash, and record the check." The check is
+    recorded in `docs/NAMECHECK.md`: 55 searches, the rule, what was renamed and what was kept, with what
+    was found, the set pieces beside the nearest games, and the sources.
+  - A name clashes when it is the title of a known game in a nearby field (restaurant and diner games, the
+    genre of one huge chore, incremental games), or a trademark, title or catchphrase that the text borrows.
+    A common phrase or a plain word in its ordinary sense is not a clash, nor is a small jam or store game
+    that happens to carry the same phrase, nor a place. The brief's own names are kept (Last Call is the
+    nearest of all, in bar games).
+  - Renamed in place, in English only: the plaques Order Up (Served at Last), Needle in a Haystack (No
+    Complaints), Snap, Crackle (Something Popped) and Licensed to Glaze (Licensed Operator); three lines
+    that borrowed a slogan or a film's line (Mind the gap; Wax on; Scraped. Not brushed. Scraped.), and the
+    same ticket's draft note in `src/content/tickets.ts`. Each key keeps its place; the Turkish table is
+    unchanged.
+  - A clash is renamed in the language where it clashes. The Turkish names are their own jokes (D182), and
+    none clashed; *Samanlıkta İğne* stays, as the brief asks for that idiom (LOC-005). Earlier decisions
+    name the old English names as they were then (D338: the plaque "Snap, Crackle" is "Çatır Çutur"; it is
+    now Something Popped, and the Turkish name stands).
+  - The searches held only the names, alone or a few joined by OR, with a word such as game, app, trademark,
+    oyun or marka; a few added a word for the field (diner, restaurant, robot, fly) or for a clash already
+    seen. Set pieces were judged from what is known of the nearest games; none was played for this check.
+  - *Rejected:* renaming every name a small game shares (the rule would leave no common phrase); renaming
+    the Turkish name with the English one.

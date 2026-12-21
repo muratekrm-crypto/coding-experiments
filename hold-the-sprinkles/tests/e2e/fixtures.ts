@@ -69,7 +69,11 @@ export const test = base.extend<{ watch: ConsoleWatch; lockOff: void } & Options
 
 export { expect };
 
-export const PROD_URL = 'http://127.0.0.1:4318/';
+/**
+ * The production build's preview server (playwright.config.ts, port 4318). HTS_PROD_URL moves it, for a run on
+ * other ports beside a run of the whole suite.
+ */
+export const PROD_URL = process.env.HTS_PROD_URL ?? 'http://127.0.0.1:4318/';
 
 /** Decode a PNG screenshot in the page and return the RGBA of one pixel. */
 export async function pixelAt(page: Page, x: number, y: number): Promise<number[]> {

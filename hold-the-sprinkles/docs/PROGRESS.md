@@ -817,9 +817,29 @@ the work does not wait for the answer.
 - Started 2026-12-21 at about 13:29 UTC: M6-16 (tier 3, sound checks: every row of the feedback table fired
   and recorded, caps at late-game rates, the vac's skid, the offline renders) from M6-21's merge, the world
   stream's last job before M6-25.
-- Started 2026-12-21 at about 13:29 UTC: M7-3 (tier 2, the out-of-scope and originality audit: nothing
-  loaded from elsewhere or sent anywhere, made mechanical; every out-of-scope row; the name check of every
-  proper name, recorded in `docs/NAMECHECK.md`) in the second slot (D391), beside M6-16.
+- Merged 2026-12-21 at about 15:23 UTC: M7-3 (tier 2, the out-of-scope and originality audit, D412 and
+  D413), started at about 13:29 UTC in the second slot (D391). Nothing from elsewhere and nothing sent
+  anywhere is now mechanical: `tests/content/offline.test.ts` (8 tests, under a second, in every check)
+  finds that the source, the page and the production bundle open no connection and name no address but two
+  namespace names, that the build holds only code, styles, the bundled OFL faces and the icons, that each
+  font package is OFL-1.1, and that the icon is plain shapes in the game's palette;
+  `tests/e2e/offline.spec.ts` (about 3 minutes, in verify) plays the production build through real input for
+  about 150 s and sees 24 requests, all GETs of the build's own files while it loaded, none after, no
+  socket, no service worker, and the export a `blob:` download of the page's own origin (D412). The name
+  check is recorded in `docs/NAMECHECK.md`: 55 searches, the rule, what was kept and why, the set pieces
+  beside the nearest games. Four plaques and three lines that borrowed a game's title, a mark or a
+  catchphrase are renamed in place, in English only: Order Up is Served at Last, Needle in a Haystack is No
+  Complaints, Snap, Crackle is Something Popped, Licensed to Glaze is Licensed Operator, and the lines that
+  echoed Mind the gap, Wax on and Shaken, not stirred are new; Hold the Sprinkles and Sade Olsun are kept
+  (D413). OOS-001 to OOS-019, TECH-004 and ORIG-001 to ORIG-006 done, ART-005 done, SAVE-014, UI-010 and
+  AUD-001 with new evidence. `npm run check` on the merge: PASS (11/11 steps, 928 s). The job's own runs:
+  the static test 8 of 8 (and it fails on a planted fetch, an absolute path and a colour outside the
+  palette), the browser test three passes in a row (3.0 to 3.3 minutes; it fails on a copy that sends a
+  beacon and a fetch after load), `smoke.spec.ts` 2 of 2, the content tests 126. Left for later: the fonts'
+  licence text does not ship with the build (M7-4).
+- Started 2026-12-21 at about 15:25 UTC: M7-7 (tier 3, the performance overlay with every figure the brief
+  names and the run log with milestones, unlocks and the rates once a minute) in the second slot (D391),
+  beside M6-16, from M7-3's merge.
 - Merged 2026-12-21 at about 13:30 UTC: M6-21 (tier 4, the full feedback table, D395 to D402), started at
   about 05:20 UTC. The table is typed content that the renderer, the display and the map read: 62 rows, one
   for every kind of event and two for what is noticed without one, each with what is seen and heard, its
@@ -1620,6 +1640,8 @@ the work does not wait for the answer.
 - The colour wave and a zone's light are faint in full frames (2.5 to 8% of the flash budget): they can be
   made stronger if the user asks (D400; M6-21's demo).
 - The rules' list of removed cells drops what is over 4,096 a frame without notice (D401; M7-13).
+- The fonts' licence text does not ship with the build, nor do the Credits name the fonts (OFL 1.1's second
+  condition; D412; M7-4).
 - `vitest list` cannot collect the sharded find tests (they register in a loop); `vitest run` is fine.
 - The ending's browser test takes 3.0 minutes of its 240 s since M6-17 (2.6 before; 3.4 with the post pass
   on the test preset, which is why the test preset has none, D272). The screens staged after the bell were

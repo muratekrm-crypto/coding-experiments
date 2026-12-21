@@ -125,7 +125,7 @@ export const TICKETS: readonly TicketDef[] = [
   row({ id: 'tiles8', kind: 'tiles', count: 8, at: 104_000, table: 10, tipSecs: 50, note: 'Table 10 is expecting a photographer. Eight clean tiles.' }),
   row({ id: 'tiles10', kind: 'tiles', count: 10, at: 157_000, table: 4, tipSecs: 40, note: 'Table 4 again. Ten tiles this time: they have taken up tiles.' }),
   party({ id: 'blue6k', kind: 'colour', count: 6_000, zone: 4, variant: 'blue', at: 184_000, table: 12, tipSecs: 45, note: 'Table 12: blue, for a cake that is no longer a surprise.' }),
-  row({ id: 'scraper20k', kind: 'tool', count: 20_000, tool: 'scraper', at: 308_000, needs: ['scraper.unlock', 1], table: 6, tipSecs: 40, note: 'Table 6 wants them scraped. Not brushed. Scraped.' }),
+  row({ id: 'scraper20k', kind: 'tool', count: 20_000, tool: 'scraper', at: 308_000, needs: ['scraper.unlock', 1], table: 6, tipSecs: 40, note: 'Table 6 wants them scraped. The brush leaves streaks.' }),
   row({ id: 'chain30', kind: 'chain', count: 30, at: 420_000, needs: CANDY, table: 5, tipSecs: 45, note: 'Table 5 wants to hear one go off. A chain of thirty.' }),
   party({ id: 'yellow18k', kind: 'colour', count: 18_000, zone: 5, variant: 'yellow', at: 477_000, table: 3, tipSecs: 45, note: 'Table 3: yellow stars for a lemon tart with ambitions.' }),
   row({ id: 'tiles15', kind: 'tiles', count: 15, at: 712_000, table: 8, tipSecs: 50, note: 'Table 8 would like to see the glaze. Fifteen tiles, just to check.' }),
