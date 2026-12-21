@@ -16,8 +16,16 @@
   --font-display: 'Barlow Condensed', 'Atkinson Hyperlegible Next', sans-serif;
   --font-body: 'Atkinson Hyperlegible Next', sans-serif;
   --font-mono: 'IBM Plex Mono', monospace;
+  /* interface transitions (docs/SPEC.md, "Motion": "120 to 180 ms, ease-out"): every one uses these two */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --t-ui: 150ms;
+  /* the enamel key tag: the brief's pixels at 1280 x 800 and 100% text, in rem, so a tag keeps its shape as the
+     interface grows with the window and the text size (D345) */
+  --tag-radius: 0.625rem;
+  --tag-line: 0.1875rem;
+  --tag-drop: 0.25rem;
+  --tag-hover: 0.0625rem;
+  --tag-press: 0.1875rem;
 }
 
 html,
@@ -71,12 +79,70 @@ textarea {
   transform: rotate(180deg);
 }
 
-/* An enamel tag: the shared shape of buttons and HUD plates. */
+/* An enamel tag: the shared shape of buttons and HUD plates (a button that is also a plate is pushed as any button
+   is, below). */
 .tag {
   background: var(--receipt);
-  border: 3px solid var(--choc);
-  border-radius: 10px;
-  box-shadow: 4px 4px 0 var(--choc);
+  border: var(--tag-line) solid var(--choc);
+  border-radius: var(--tag-radius);
+  box-shadow: calc(var(--tag-drop) - var(--push, 0px)) calc(var(--tag-drop) - var(--push, 0px)) 0 var(--choc);
+}
+
+/* Every button the player can press is an enamel key tag (docs/SPEC.md, "Interface": "Buttons look like enamel key
+   tags: rounded rectangle, 10 px radius, 3 px chocolate outline, hard 4 px offset shadow; they shift 1 px on hover
+   and press 3 px into their shadow"; job M6-20). The shape and the motion are here, once, for every <button>; a
+   button's own class sets its colour, face, size and padding, and never its outline, corners, shadow or motion
+   (tests/e2e/diner.spec.ts finds every button on every screen and measures them).
+   --push is how far the tag is pushed toward its shadow: 0 at rest, 1 px under the pointer, 3 px while it is held
+   down and while it stands for a choice that is on (a tab shown, a switch on, the language chosen). The shadow's
+   far edge stays where it is, as a tag's does on a board. A tag that cannot be pressed lies flat: no shadow, and it
+   does not move. */
+button {
+  --push: 0px;
+  appearance: none;
+  cursor: pointer;
+  color: var(--choc);
+  background: var(--receipt);
+  border: var(--tag-line) solid var(--choc);
+  border-radius: var(--tag-radius);
+  box-shadow: calc(var(--tag-drop) - var(--push)) calc(var(--tag-drop) - var(--push)) 0 var(--choc);
+  transform: translate(var(--push), var(--push));
+  transition:
+    transform var(--t-ui) var(--ease-out),
+    box-shadow var(--t-ui) var(--ease-out);
+}
+
+button:hover {
+  --push: var(--tag-hover);
+}
+
+button:active {
+  --push: var(--tag-press);
+}
+
+button:is(.current, [aria-checked='true'], [aria-selected='true']) {
+  --push: var(--tag-press);
+}
+
+button:disabled {
+  --push: 0px;
+  cursor: default;
+  box-shadow: none;
+}
+
+/* the focus of the keyboard or the pad: a cherry ring clear of the tag's shadow (butter where the tag stands on teal
+   or slate). The pad moves the focus where the browser sees no key, so it would draw no ring after a click: while the
+   pad moves through a menu the page says so (.pad-nav, ui/focusnav.ts) and the ring shows on any focus. */
+button:focus-visible,
+.pad-nav button:focus {
+  outline: var(--tag-line) solid var(--cherry);
+  outline-offset: 0.3125rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
 }
 
 .keycap {
@@ -129,7 +195,7 @@ textarea {
   --area: min(100cqw, 100cqh * 16 / 9);
   --x0: calc((100cqw - var(--area)) / 2 + var(--edge));
   --mid: calc(var(--area) - 2 * (var(--edge) + var(--side) + var(--gap)));
-  /* the top of what hangs under the counter: the compass, the hint line, a milestone's banner */
+  /* the top of what hangs under the counter (and its shadow): the compass, the hint line, a milestone's banner */
   --under-counter: calc(var(--edge) + 5.6rem);
   /* the bottom of the centre column: the shift clock on the edge, the prompt line over it, the fork's gauge over that */
   --prompt-at: calc(var(--edge) + 2.5rem);
@@ -137,6 +203,13 @@ textarea {
 }
 
 /* --- the sprinkle counter -------------------------------------------------- */
+/* A mechanical counter (docs/SPEC.md, "Interface": "a mechanical counter with rolling digits. It is the largest
+   element on the heads-up display and it is always visible"; job M6-20): a chrome plate with a chocolate rim, a dark
+   window strip let into it, and behind the strip eight number drums, each seen through its own window. A drum
+   darkens toward its top and bottom edges, so it reads as a cylinder turning; the figures are the signage face in
+   tabular figures; the strip's dark bars between the windows divide the drums, and the thousands are grouped by
+   the language's own mark painted on the strip. The legend and the percentage cleared are engraved under it. The
+   wheels roll as src/ui/counterdata.ts drives them (D206); screen readers get the plain number (D25). */
 
 .hud-counter {
   z-index: 2;
@@ -147,16 +220,27 @@ textarea {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0.45rem 0.7rem 0.35rem;
-  background: var(--choc);
-  border-radius: 12px;
-  box-shadow: 0 4px 0 rgba(59, 34, 24, 0.35);
+  padding: 0.18rem 0.7rem 0.14rem;
+  color: var(--choc);
+  background: linear-gradient(180deg, #f1f3f6 0%, var(--chrome) 42%, #b3bac4 78%, #c9ced6 100%);
+  border: var(--tag-line) solid var(--choc);
+  border-radius: 0.75rem;
+  box-shadow:
+    var(--tag-drop) var(--tag-drop) 0 var(--choc),
+    inset 0 0.1rem 0 rgba(255, 255, 255, 0.85);
 }
 
+/* the window strip: dark, let into the plate */
 .wheels {
   display: flex;
   align-items: stretch;
-  gap: 0.18rem;
+  gap: 0.12rem;
+  padding: 0.08rem;
+  border-radius: 0.4rem;
+  background: var(--choc);
+  box-shadow:
+    inset 0 0.16rem 0.2rem rgba(0, 0, 0, 0.55),
+    0 0.08rem 0 rgba(255, 255, 255, 0.7);
   font-family: var(--font-display);
   font-weight: 800;
   font-variant-numeric: tabular-nums lining-nums;
@@ -164,14 +248,34 @@ textarea {
   line-height: 1;
 }
 
+/* a drum, through its window: lit in the middle, falling into shadow at the top and bottom */
 .wheel {
   position: relative;
-  width: 0.58em;
+  width: 0.62em;
   height: 1.12em;
   overflow: hidden;
-  border-radius: 5px;
-  background: linear-gradient(#d9d2c4 0%, var(--receipt) 28%, var(--receipt) 72%, #d9d2c4 100%);
+  border-radius: 0.1rem;
+  background: linear-gradient(180deg, #8a8073 0%, #d6cfc1 16%, var(--receipt) 40%, var(--receipt) 60%, #d6cfc1 84%, #8a8073 100%);
   color: var(--choc);
+}
+
+/* the curve of the drum over its figures too: they darken as they turn away, top and bottom */
+.wheel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(40, 22, 14, 0.62) 0%,
+    rgba(40, 22, 14, 0.18) 20%,
+    rgba(40, 22, 14, 0) 34%,
+    rgba(255, 255, 255, 0.16) 44%,
+    rgba(40, 22, 14, 0) 56%,
+    rgba(40, 22, 14, 0) 66%,
+    rgba(40, 22, 14, 0.18) 80%,
+    rgba(40, 22, 14, 0.62) 100%
+  );
 }
 
 .wheel-strip {
@@ -195,6 +299,7 @@ textarea {
   color: rgba(59, 34, 24, 0.28);
 }
 
+/* the thousands mark, painted on the strip between the groups (a comma, or a full stop in Turkish) */
 .wheel-sep {
   width: 0.2em;
   color: var(--butter);
@@ -204,20 +309,25 @@ textarea {
   text-align: center;
 }
 
+/* the legend engraved under the window, the percentage cleared in a small window of its own */
 .counter-caption {
-  margin-top: 0.3rem;
+  margin-top: 0.12rem;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 0.95rem;
+  line-height: 1.2;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--butter);
+  color: var(--choc);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .counter-caption .pct {
+  padding: 0 0.3rem;
+  border-radius: 0.2rem;
   color: var(--receipt);
+  background: var(--choc);
 }
 
 /* --- the right-hand column ------------------------------------------------------ */
@@ -877,6 +987,107 @@ textarea {
   }
 }
 
+/* --- the sales slip ------------------------------------------------------------ */
+/* A pour paid, or a hopper unloaded, prints a thermal slip over the pouch the sprinkles came out of (docs/SPEC.md,
+   "Interface": "Receipts (sales, away progress, the ending) are thermal paper with a dot-matrix face"; job M6-20):
+   receipt white, the monospace face, the edge it was torn off at on top, and on it what went down the tube, the price
+   a sprinkle, the total and, while a credit is being paid, its share (ui/slipdata.ts). It feeds up out of the pouch
+   as a ticket prints (250 ms in six steps), stays a few seconds after the last pour added to it, and fades in an
+   interface transition. At the right, never wider than the column there, so never near the middle of the view; with
+   reduced motion it shows and goes at once. The paper casts a hard shadow, as the tags do, that follows its teeth. */
+.hud-slip {
+  z-index: 1;
+  position: absolute;
+  right: var(--x0);
+  bottom: calc(var(--edge) + var(--pouch-h, 3.4rem) + var(--gap));
+  max-width: var(--side);
+  filter: drop-shadow(var(--tag-drop) var(--tag-drop) 0 rgba(59, 34, 24, 0.55));
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity var(--t-ui) var(--ease-out),
+    visibility 0s linear var(--t-ui);
+}
+
+.hud-slip.show {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity var(--t-ui) var(--ease-out);
+  animation: slip-print 250ms steps(6, end);
+}
+
+/* fed up out of the pouch: the paper shows from the bottom up */
+@keyframes slip-print {
+  from {
+    clip-path: inset(100% -1rem -1rem -1rem);
+  }
+  to {
+    clip-path: inset(-1rem);
+  }
+}
+
+.slip-paper {
+  --tooth: 0.4rem;
+  box-sizing: border-box;
+  min-width: 11rem;
+  padding: calc(0.35rem + var(--tooth)) 0.8rem 0.45rem;
+  color: var(--choc);
+  background: var(--receipt);
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  /* the torn top edge: a row of teeth cut out of the paper */
+  mask:
+    linear-gradient(#000 0 0) bottom / 100% calc(100% - var(--tooth)) no-repeat,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 90deg, #0000 91deg) top / calc(2 * var(--tooth)) var(--tooth) repeat-x;
+}
+
+.slip-head {
+  font-weight: 700;
+  font-size: 0.95rem;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+
+.slip-rule {
+  margin: 0.25rem 0;
+  border-top: 2px dashed rgba(59, 34, 24, 0.45);
+}
+
+.slip-each {
+  font-size: 0.9rem;
+}
+
+.slip-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+.slip-total-label {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.slip-total-value {
+  white-space: nowrap;
+}
+
+.slip-credit {
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+  line-height: 1.25;
+}
+
+.slip-credit.hidden {
+  display: none;
+}
+
 /* --- pouch and tool ------------------------------------------------------- */
 
 .hud-pouch {
@@ -1442,8 +1653,6 @@ textarea {
 }
 
 .btn {
-  appearance: none;
-  cursor: pointer;
   line-height: 1.2;
   margin-top: 0.8rem;
   padding: 0.45rem 1.3rem;
@@ -1452,29 +1661,16 @@ textarea {
   font-size: 1.5rem;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  color: var(--choc);
   background: var(--butter);
-  border: 3px solid var(--choc);
-  border-radius: 10px;
-  box-shadow: 4px 4px 0 var(--choc);
-  cursor: pointer;
-  transition: transform 120ms var(--ease-out);
 }
 
-.overlay:hover .btn,
-.btn:hover {
-  transform: translate(-1px, -1px);
+/* the click-to-resume card answers a click anywhere: its tag moves under the pointer wherever it is */
+.overlay:hover .btn {
+  --push: var(--tag-hover);
 }
 
-.overlay:active .btn,
-.btn:active {
-  transform: translate(3px, 3px);
-  box-shadow: 1px 1px 0 var(--choc);
-}
-
-.btn:focus-visible {
-  outline: 3px solid var(--choc);
-  outline-offset: 4px;
+.overlay:active .btn {
+  --push: var(--tag-press);
 }
 
 .overlay.prompt .btn {
@@ -1527,11 +1723,13 @@ textarea {
   .reticle svg,
   .hud-pouch,
   .pouch-fill,
-  .money-pop {
+  .money-pop,
+  .hud-slip {
     transition: none !important;
   }
   .hud-pouch.bounce,
-  .reticle.pulse svg {
+  .reticle.pulse svg,
+  .hud-slip.show {
     animation: none !important;
   }
   .stat-flash.show {
@@ -1551,11 +1749,13 @@ textarea {
 .reduced-motion .reticle svg,
 .reduced-motion .hud-pouch,
 .reduced-motion .pouch-fill,
-.reduced-motion .money-pop {
+.reduced-motion .money-pop,
+.reduced-motion .hud-slip {
   transition: none !important;
 }
 .reduced-motion .hud-pouch.bounce,
-.reduced-motion .reticle.pulse svg {
+.reduced-motion .reticle.pulse svg,
+.reduced-motion .hud-slip.show {
   animation: none !important;
 }
 .reduced-motion .hud-banner.show {
@@ -1642,7 +1842,7 @@ textarea {
   background: rgba(59, 34, 24, 0.55);
   overflow: hidden;
   pointer-events: none;
-  transition: opacity 250ms ease-out;
+  transition: opacity var(--t-ui) var(--ease-out);
 }
 .hud-compass.hidden {
   display: none;
@@ -1750,7 +1950,9 @@ textarea {
   border: 1.2vmin solid var(--aqua);
   border-radius: 50%;
   opacity: 0;
-  animation: travel-ring 0.9s linear infinite;
+  /* not a loop: four passes, the last ring's ending 2.85 s in, outlast the two-second ride (TRAVEL.tubeTicks), and the
+     tunnel is drawn only during a ride (job M6-20: nothing in the interface loops forever but the two blink hints) */
+  animation: travel-ring 0.9s linear 4;
   animation-delay: calc(var(--k) * -0.15s);
 }
 .travel-text {
@@ -2025,7 +2227,7 @@ textarea {
   animation: check-fade 700ms linear forwards;
 }
 .check.still.dropped {
-  animation: check-fade 180ms linear forwards;
+  animation: check-fade 180ms var(--ease-out) forwards;
 }
 .check.still .check-stamp {
   animation: none;
@@ -2076,7 +2278,8 @@ textarea {
 
 .hud.cold-open .cold-skip {
   display: flex;
-  animation: cold-skip-in 500ms ease-out 900ms both;
+  /* an interface fade, after the cold open's first beat */
+  animation: cold-skip-in var(--t-ui) var(--ease-out) 900ms both;
 }
 
 .hud.cold-open.reduced-motion .cold-skip {

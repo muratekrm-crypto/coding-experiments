@@ -3,6 +3,18 @@
 // focus through the controls in reading order, left and right change the
 // focused control (a slider steps, a choice moves along), accept presses it.
 
+/**
+ * The focus ring for the gamepad (job M6-20). The browser draws a ring (:focus-visible) when a key moved the focus,
+ * but the pad's d-pad and stick are no key it sees: after a click, a focus the pad moves would show none. So the page
+ * is marked when the pad moves through a menu (`onNav` hands in the pad's menu navigation), and the stylesheets ring
+ * any focus while it is (`.pad-nav`); a press of the mouse takes the mark off.
+ */
+export function padFocusRing(onNav: (fn: () => void) => void): void {
+  const root = document.documentElement;
+  onNav(() => root.classList.add('pad-nav'));
+  window.addEventListener('pointerdown', () => root.classList.remove('pad-nav'), true);
+}
+
 /** Visible, enabled controls in a container, in document order. */
 export function focusables(root: HTMLElement): HTMLElement[] {
   const all = root.querySelectorAll<HTMLElement>('button, input, [tabindex]:not([tabindex="-1"])');

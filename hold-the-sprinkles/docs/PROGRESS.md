@@ -659,6 +659,29 @@ the work does not wait for the answer.
   (D340). M6-19 (the near and far field) runs on beside it. On the merged tree M6-14's browser tests passed
   again: `language`, `comfort`, `turkish`, `candy`, `fan` and `pause`, 44 passed with the two picture-only
   tests skipped (20.7 min).
+- Merged 2026-12-21 at about 04:55 UTC: M6-20 (tier 4, the interface made of diner things, D357 to D361),
+  back after about two hours and twenty minutes. The sprinkle counter is a mechanical counter: eight shaded
+  drums seen through a chocolate window set in a chrome plate, the same size and face as before (D357).
+  Every button on every screen is an enamel key tag drawn by one rule, sized in rem: 10 px corners, a 3 px
+  outline and a hard 4 px shadow at the design size; it moves 1 px under the pointer and 3 px into its
+  shadow when pressed, a chosen tab is held in, and a focus the pad moves is ringed (D358). A pour's pay and
+  a hopper's unload print a thermal sales slip over the pouch (how many sprinkles, the price of one, the
+  total, and the credit's share in words), merged while pours come quickly, in both languages (D359). Every
+  transition and animation in the interface is in a register that a test holds to the brief's timings; the
+  tube ride's rings no longer loop forever (D360). The generic looks are checked in the stylesheets and on
+  every element of every screen; the Lost & Found pills were the one fix (D361). UI-004, UI-005, UI-008,
+  UI-009, UI-013 and UI-014 done. `npm run check` on the merge: PASS (11/11 steps, 435 s). The job's own
+  runs, on its final source: the new `diner.spec` 7 of 7, `textsize` 14 of 14 and `layout` 2 of 2 (13.4 min
+  together), `hudlayout` 15 of 15 (6.6 min), `turkish` 4 passed with 2 picture tests skipped, vitest 721
+  passed; `away`, `comfort`, `ending`, `language`, `money` and `tickets` passed before its last change,
+  which touched only the map's busbot rows. Pictures in `docs/screenshots/m6/diner/interface/` (looked at:
+  the counter before and after, the display at its fullest, the slip in Turkish, the catalog, a tag at rest,
+  hovered and pressed).
+- Started 2026-12-21 at about 05:00 UTC, straight after M6-20's merge: M6-24 (tier 4, complete gamepad play:
+  every menu, the catalog, the map and placement on the pad, glyphs that follow the device last used, the
+  stub pad and the opening played on it), the interface stream's next job (D340). M6-19 (the near and far
+  field) runs on beside it. M6-20's browser tests, and the specs it did not run (`screens`, `map`,
+  `coldopen`, `moments`), run on the merged tree at the same time.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
@@ -675,7 +698,7 @@ the work does not wait for the answer.
 
 ### Next in M6
 - The order in `docs/JOBS.md`: M6-1 to M6-24 and M6-26 to M6-33, then M6-25, the M6 exit with its demo.
-- Carried from M5: UI-005's sales slip for a pour's pay (M6-20); the optional on-screen shift clock
+- Carried from M5: the optional on-screen shift clock
   (`settings.shiftClock` exists, but nothing shows it and the settings screen has no switch for it yet;
   M6-23; best times already use the shift clock, D181); VER-021, text length limits for every table (M6-12).
 - Left for M7: LG-10 (room on the thinnest band edges, D255) with the late bands of D190 (task 92d) before

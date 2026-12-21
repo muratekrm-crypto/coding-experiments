@@ -1,8 +1,8 @@
 // The wages panel tells the truth about the shift on screen. The rate under the
 // wages comes from the shift's own saved record, so it is right the moment a
 // saved shift continues (no jump from whatever the title was doing). While a
-// certificate on credit is paid off, the wages say what is still owed, a pour
-// says that half went to it, and the end of it is announced. The hooks stage (a
+// certificate on credit is paid off, the wages say what is still owed, a pour's
+// sales slip says that half went to it, and the end of it is announced. The hooks stage (a
 // fixture, a debt, plucks and pours through the rules) and observe; the shift
 // is continued with a real click.
 
@@ -119,7 +119,8 @@ test('while a credit is paid off, the wages say what is owed, a pour says half w
   await expect(debtLine).toBeVisible();
   await expect(debtLine).toHaveText(fill(EN['hud.debt'], { v: '$0.25' }));
 
-  // a pour: half of what it earned went to the debt, and the pop says so
+  // a pour: half of what it earned went to the debt, and its sales slip says so (job M6-20: the slip over the pouch
+  // took the money pop's place for a pour)
   const before = await page.evaluate(() => window.__hts!.state());
   const after = await pluckAndPour(page, spawn);
   const earned = after.earned - (before.earned as number);
@@ -129,7 +130,7 @@ test('while a credit is paid off, the wages say what is owed, a pour says half w
   expect(after.money - (before.money as number)).toBe(earned - cut);
   expect(cut).toBeGreaterThanOrEqual(Math.floor(earned / 2) - POUR_TICKS / 2); // half of each payment, rounded down per payment
   expect(cut).toBeLessThanOrEqual(Math.ceil(earned / 2));
-  await expect(page.locator('.money-pop .pop-note')).toHaveText(EN['hud.popCredit']);
+  await expect(page.locator('.hud-slip.show .slip-credit')).toHaveText(EN['slip.credit']);
   const left = `$${(Math.ceil(after.debt / 1000) / 100).toFixed(2)}`;
   await expect(debtLine).toHaveText(fill(EN['hud.debt'], { v: left }));
   expect(await layoutProblems(page)).toEqual([]);

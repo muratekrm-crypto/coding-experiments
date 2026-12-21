@@ -45,7 +45,7 @@ import { issuedHint } from './ui/handbookdata.ts';
 import { TitleScreen } from './ui/title.ts';
 import { fontsIn, loadFonts } from './ui/fonts.ts';
 import { applyScale } from './ui/scale.ts';
-import { moveFocus } from './ui/focusnav.ts';
+import { moveFocus, padFocusRing } from './ui/focusnav.ts';
 import { Controls } from './app/controls.ts';
 import { Game } from './app/game.ts';
 import { Screens } from './app/screens.ts';
@@ -167,6 +167,8 @@ async function boot(): Promise<void> {
     bindings: () => settings.s.bindings,
     padPress: () => audio.start(),
   });
+  // a focus the gamepad moves shows its ring (ui/focusnav.ts)
+  padFocusRing((fn) => input.onUiNav(fn));
   const controls = new Controls(input, () => settings.s);
   const hud = new Hud(ui);
   ui.appendChild(title.root); // the title sits above the HUD

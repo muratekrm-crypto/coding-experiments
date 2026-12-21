@@ -5780,3 +5780,111 @@ Numbered, newest last. One or two sentences of reasoning each.
     verify`, not in the quick check.
   - *Rejected:* dimming the gust further so the setting shows a larger difference in this measure: the brief
     asks for the threshold, which is met.
+- **D357. The sprinkle counter is a mechanical counter in a chrome plate (M6, job M6-20; UI-004).**
+  - The brief: "a mechanical counter with rolling digits. It is the largest element on the heads-up display
+    and it is always visible". The plate is chrome (a gradient) with the key tag's 3 px chocolate outline,
+    its hard 4 px shadow and 0.75 rem corners. Set into it, a chocolate window strip holds the eight drums
+    with thin dividers between them. Each drum is shaded as a cylinder, dark at its top and bottom and
+    receipt-white in the middle, and a shade over the figures darkens them as they turn away.
+  - The thousands marks are butter, in the language's own mark (`,` in English, `.` in Turkish). The caption
+    is engraved chocolate on the chrome, with the share cleared in a small chocolate window of its own.
+  - Unchanged: the figures' size and face (2.75 rem Barlow Condensed with tabular figures, D345),
+    `--under-counter` at 5.6 rem, the number read to screen readers (D25), the roll and its reduced-motion
+    form (D206, D139).
+  - The plate grows sideways, not down. The drums are 0.62 em wide (were 0.58) and the side padding is 0.7
+    rem, so in Turkish it stays larger than any readout's plate (the first try failed `hudlayout.spec.ts`
+    there on the wages and the tool plates); its height keeps it under the compass, 2.5 px clear at 1280 x
+    800.
+  - *Rejected:* the old chocolate box with cream digits (it read as a digital display, not a counter);
+    screws and a heavy bezel (noise at 44 px); a taller plate (measured: at 150% text in 1280 x 720 the hint
+    under the counter crossed the middle with `--under-counter` at 5.9 rem).
+- **D358. Every button is an enamel key tag, drawn by one rule and sized in rem (M6, job M6-20; UI-008).**
+  - The brief: "Buttons look like enamel key tags: rounded rectangle, 10 px radius, 3 px chocolate outline,
+    hard 4 px offset shadow; they shift 1 px on hover and press 3 px into their shadow." The `button` rule
+    in `src/ui/hud.css` draws every button that way. Under the pointer the face moves 1 px toward its
+    shadow, held down 3 px into it, and the shadow shortens by as much, so its far edge stays put. The move
+    takes 150 ms ease-out, and is instant with reduced motion.
+  - Button classes keep only their colours, sizes and type; none sets its own corners, outline, shadow or
+    motion (`tests/content/dinerlook.test.ts` fails if one does). Every `<button>` is a tag, the old
+    underlined teal links among them (Export, Reprint, Default, Give a block, the map's waypoints); only the
+    range sliders keep their own shape. The Lost & Found bonus pills became 0.3 rem tabs.
+  - Sizes are in rem, not px. The brief's pixels are at the design size (1 rem = 16 px), and the interface
+    grows with the window and the text size (D345, D349), so the tag grows with its words; at the design
+    size they are exactly 10, 3, 4, 1 and 3 px (tested).
+  - States: a chosen tab, choice or switch is held in at 3 px, so a choice reads as a pressed key and not
+    only as a colour. A tag that cannot be pressed lies flat with no shadow. A buy the wages cannot pay yet
+    lies flat, with a dashed outline while the wages are under the near share of its price (`short`); a
+    fixed key slot is dotted.
+  - The focus ring is 3 px cherry, 5 px outside the tag (butter on the teal header's tabs and on the perk
+    slates, where cherry is weak). The browser does not take the gamepad for a keyboard, so it draws no ring
+    for a focus the pad moves after a click; the pad's menu navigation marks the page `.pad-nav`, every
+    focus is ringed while it is marked, and a press of the mouse takes the mark off (`padFocusRing` in
+    `src/ui/focusnav.ts`, called from `src/main.ts`).
+  - *Rejected:* px (the proportions break at 150% text and on large windows); em (tags with different type
+    sizes would get different corners and outlines); a ring on every `:focus` (a ring after every click);
+    the input's device switch for the ring (clicks in menus never reach it).
+- **D359. A pour's pay prints a thermal sales slip over the pouch (M6, job M6-20; UI-005).**
+  - The brief: "Receipts (sales, away progress, the ending) are thermal paper with a dot-matrix face". A
+    pour paid at an inlet, or a hopper unloaded from the Glazier, prints a slip over the pouch: SALE
+    (SATIŞ), how many sprinkles, the price of one ("at $0.0125 each": the average, rounded down; cents from
+    $1 up, under $1 up to four places with the zeros after the cents left off), then the TOTAL (money
+    rounded down), in IBM Plex Mono on the receipt colour with a torn top edge (`src/ui/slipdata.ts` makes
+    the lines, `Hud.sale` draws them).
+  - While a credit is being paid, a line in words: "Half went to the credit", or "Credit paid off" when this
+    payment ended it. The amount that went to the credit is not printed: `pay()` takes its share payment by
+    payment within the pour, and no event carries a pour's share, so words are honest where a figure would
+    be a guess.
+  - It prints in 250 ms in six steps, as a ticket does, stays 3.5 s after the last sale and fades in 150 ms;
+    with reduced motion it simply appears and goes. A sale while one is up is added to it (count, total, the
+    strongest credit line) and its 3.5 s start again, so a run of pours or the busbots' unloads make one
+    slip, not a stream of paper.
+  - Its place is bottom right, right-aligned with the pouch with a gap above it however tall the pouch is,
+    never wider than the side column, so never over the middle (tested: its left edge is more than 4 rem
+    right of the centre). The cards in the right column come first: when the column leaves no room, the pay
+    is said by the money pop as before, and a slip that is up ends early if the column grows down to it.
+  - The slip takes the money pop's place for pours and unloads; the pop stays for tips, the drip, finds and
+    the last one. It follows a change of language at once (D353). `fullHud` in `tests/e2e/layoutkit.ts` now
+    puts up the widest slip, so the layout checks of D345 cover it.
+  - *Rejected:* the slip and the pop both (two notices of one payment); the slip under the wages (it crowds
+    the column the cards slide into); a slip per pour (a stream of paper at the busbots' rate); a credit
+    figure (not knowable without changing the simulation).
+- **D360. Every transition and animation in the interface is in one of three classes, and a test holds the
+  register (M6, job M6-20; UI-013, UI-014).**
+  - The brief: "Interface transitions 120 to 180 ms, ease-out. Counter digits roll in about 400 ms with a
+    slight overshoot. Ticket printing 250 ms in six steps. Nothing in the interface loops forever except the
+    two "blink until visited" hints."
+  - Interface: 120 to 180 ms, ease-out (`--t-ui` 150 ms and `--ease-out`, cubic-bezier(0.22, 1, 0.36, 1)); a
+    0 s switch of visibility at the end of a fade is allowed. Named: a timing the brief's feedback table or
+    its Motion paragraph names, in that time, with its reduced-motion stand-in in the same time (the
+    ticket's and the slip's print, the spike, the PAID stamp, the stat flash, the banners, the plaque and
+    find cards, the counter's glow and roll, the pouch's bounce, the pluck's pulse). Loop: only the two
+    "blink until visited" hints, the new catalog tab (`tab-blink`) and the Supply Locker's lamp
+    (`src/render`, D90).
+  - The register: `tests/content/motiontable.ts` lists every CSS animation with its reason and timing.
+    `tests/content/dinerlook.test.ts` fails on a transition or animation outside its class, on an animation
+    not in the table, and on interface code that sets a transition or an animation or calls the Web
+    Animations API, so a new one goes in range or into the table. `tests/e2e/diner.spec.ts` reads the
+    computed transitions on every screen (16,070) and the animations running there.
+  - Brought into range: the compass fade (250 to 150 ms), the cold open's skip mark (500 to 150 ms, still
+    after its 900 ms wait), the reduced-motion ticket drop (linear to ease-out), and the buttons (90, 120
+    and 150 ms to 150 ms for all). Kept as named: `wheel-glow` with the CSS `ease-out` keyword (D139),
+    `stamp-in` linear with its overshoot in its keyframes, and the banner's 7 s for Last Call and the last
+    one.
+  - The tube ride's rings run four passes instead of forever. The last ends 2.85 s after the tunnel shows,
+    past the 2 s ride (`TRAVEL.tubeTicks` 120), and the tunnel shows only during a ride, which starts them
+    again each time.
+  - *Rejected:* keeping the rings `infinite` (the brief allows the two hints only); driving them from code
+    (work every frame for nothing); a duration per class of button (there were four, and they drifted); the
+    stylesheet check alone (the browser test also reads what the page computes).
+- **D361. The generic looks are checked, not only avoided (M6, job M6-20; UI-009).**
+  - The brief: "Avoid the generic looks ...: dark-blue dashboard panels, purple gradients, glassy blur
+    cards, pill buttons everywhere, a cream page with a serif headline, numbered "01 / 02 / 03" labels."
+  - In the stylesheets (`tests/content/dinerlook.test.ts`): no backdrop filter or blur; no purple (hue 255
+    to 310 degrees) in a gradient; no dark-blue background (hue 200 to 250 degrees, lightness under 0.35);
+    no corner over 18 px but a whole circle (50%); no serif face; no string in either table starting with a
+    zero-padded number.
+  - In the browser, on every element of every screen (`tests/e2e/diner.spec.ts`): no blur, no pill (corners
+    of half the height or more on a long shape), no purple gradient, no dark-blue panel over 1% of the
+    window, no text outside the three bundled faces, no "01"-style label. The one fix it needed was the Lost
+    & Found bonus pills. The cream receipts are in the monospace face, never a serif; the teal headers are
+    teal, not dark blue.

@@ -213,7 +213,14 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   opens every screen at the six sizes in English. The 3440 x 1440 test needs a 480 s limit under load.
   `layoutProblems`' 12 px floor follows a text size under 100% (D349). Note from M6-14:
   `tests/e2e/language.spec.ts` finds words left in the old language after a change of language, on the
-  display and on every screen (D353); a pseudo-locale can use the same scan.
+  display and on every screen (D353); a pseudo-locale can use the same scan. Notes from M6-20: `fullHud` now
+  puts up the widest sales slip too (D359), and `PIECES` names it. Pictures of all 18 screens at 1280 x 800
+  with the new counter and key tags are in `docs/screenshots/m6/diner/interface/`; the pictures in
+  `docs/screenshots/m6/layout/` and older folders show the old counter and buttons. At 150% text in 1280 x
+  720 the money pop under the wages covers the stars plate (older than M6-20; now only tips, the drip, finds
+  and a pour with no room for the slip pop there): the layout check does not stage the pop. In
+  `layoutkit.ts`, `openAway` fails ("no away receipt") once the in-game settings screen has been opened:
+  open the away receipt first, as `diner.spec.ts` does.
 - **M6-16** Sound checks: every feedback row triggered and recorded; every effect and mood rendered offline
   and checked. `tests/sound/tools.test.ts` (M6-5, D283) already holds the tools' textures apart: no two
   share more than 60% of their energy across the spectrum. `tests/sound/band.test.ts` (M6-22, D287) renders
@@ -265,14 +272,17 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   so that a change of language says them again (D353; `Hud.relabel()`): a new piece (the sales slip) does
   the same, and `tests/e2e/language.spec.ts` scans for words of the old language. The money pop is one
   `popMoney` in `src/ui/hud.ts`. A new settings row needs an entry in `tests/content/settingstests.test.ts`
-  (D351). *Running from 2026-12-21* (job M6-20).
+  (D351). *Ran 2026-12-21, merged* (job M6-20; D357 to D361).
 - **M6-21** The full feedback table: a sight and a sound for every row, merging and caps, the shake tiers,
   no full-screen flashes. Note from M6-23: every shake of the view goes through `renderer.shake.kick(amp,
   secs, hz)` (`src/render/shake.ts`, scaled by the screen shake setting, D329); nothing calls it yet. Notes
   from M6-14: with reduce flashing on, the chain (`candy.spec.ts`) and the gust (`fan.spec.ts`, D356) are
   measured on captured frames and must stay at three flashes a second or fewer once the table's sights are
   added. Reduced motion's effects are each shown gone by a named test (D352); a new effect that moves the
-  camera or the view takes the setting too.
+  camera or the view takes the setting too. Notes from M6-20: a pour's pay and a hopper's unload now print
+  the sales slip over the pouch (D359; the money pop stays for tips, the drip, finds and the last one);
+  interface transitions are 120 to 180 ms ease-out and every CSS animation is registered with its reason in
+  `tests/content/motiontable.ts`, or `tests/content/dinerlook.test.ts` fails (D360).
 - **M6-22** Music: the generative late-night diner band (70 to 84 beats a minute) at the jukebox, with Off.
   *Ran 2026-12-20, merged* (job M6-22; D287 to D291).
 - **M6-23** The comfort controls: hold or toggle, auto-walk, the look settings, full rebinding with physical
@@ -283,7 +293,13 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   names (D325); the Controls page can already be driven by the pad, and a pad slot listens for a press or
   stick direction (D323, D324). Note from M6-9: a screen's list or page scrolls by the wheel and by the down
   key through the screen's own navigation (D348); `reach` in `tests/e2e/layoutkit.ts` checks that every
-  scrolling part can show its last line, and the pad should reach it the same way.
+  scrolling part can show its last line, and the pad should reach it the same way. Notes from M6-20: every
+  `<button>` is an enamel key tag drawn by one rule in `hud.css` (D358): a new button sets only its colours,
+  size and type, never its corners, outline, shadow or motion (`tests/content/dinerlook.test.ts`); a chosen
+  tab or choice is held in. The pad's menu navigation marks the page `.pad-nav` so that every focus is
+  ringed (`padFocusRing` in `src/ui/focusnav.ts`, D358); `tests/e2e/diner.spec.ts` tests the ring with the
+  keyboard, then the pad. The links that were underlined text are tags now. A new CSS animation goes into
+  `tests/content/motiontable.ts` (D360). *Running from 2026-12-21* (job M6-24).
 - **M7-12** Every budget measured: the tick with the fan and flies, a run's time, the matrix's time,
   draw calls, script time per frame, the memory soak, save size, bundle size, time to play.
 - **M7-13** The known-failure sweep: mechanics left out, data nothing reads, features that break in

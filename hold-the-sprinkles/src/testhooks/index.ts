@@ -206,9 +206,10 @@ export interface TestHooks {
   /**
    * Staging only: the heads-up display puts up, as it does when they come, a plaque's card (achievement
    * `plaque`), then a find's tag (find `find`, with `stars` and `mc`), a milestone's banner (milestone
-   * `milestone`) and a hint (`hint`, for `secs`).
+   * `milestone`), a hint (`hint`, for `secs`) and a pour's pay on the sales slip (`sale`: sprinkles, mc and what a
+   * credit had of it).
    */
-  hudShow(o: { plaque?: number; find?: number; stars?: number; mc?: number; milestone?: number; hint?: string; secs?: number }): void;
+  hudShow(o: { plaque?: number; find?: number; stars?: number; mc?: number; milestone?: number; hint?: string; secs?: number; sale?: { n: number; mc: number; credit?: 'none' | 'half' | 'paid' } }): void;
   /** Open a screen the way the game does, or close the open one (null). */
   screen(name: ScreenName | null): void;
   /** Which screen is open, if any. */
@@ -949,6 +950,8 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       if (o.find !== undefined) hud.findCard.show(o.find, o.stars ?? 1, o.mc ?? 0);
       if (o.milestone !== undefined) hud.milestone(o.milestone, 'full', false);
       if (o.hint !== undefined) hud.showText(o.hint, o.secs ?? 5);
+      // a pour's pay, as the slip over the pouch takes it (merged with the slip up, if one is)
+      if (o.sale !== undefined) hud.sale(o.sale.n, o.sale.mc, o.sale.credit ?? 'none');
     },
     screen(name) {
       if (!screens) throw new Error('no screens');

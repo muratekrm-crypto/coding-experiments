@@ -103,6 +103,9 @@ function wordiest(loc: Locale, ids: readonly string[], prefix: string): number {
   return best;
 }
 
+/** The sprinkles on the fullest sales slip: merged pours seldom come to more. */
+const SLIP_N = 9_999_999;
+
 /** The longest words each piece can show in `loc`. */
 export function hudWords(loc: Locale): HudWords {
   const item = longest(loc, named(/^cat\.[a-zA-Z0-9.]+\.name$/));
@@ -122,13 +125,13 @@ export function hudWords(loc: Locale): HudWords {
 /**
  * The heads-up display at its fullest, in the page after a stage: every piece that can be up at once is put
  * up with the longest words it can show (the hint line, the prompt, a purchase's stat, the name under the
- * reticle, the fork's gauge, the party fund's line), the plaque and find cards slide in through the game's
- * own path, and every card and banner is held where it rests. `banner`: a milestone's banner hangs under the
+ * reticle, the fork's gauge, the party fund's line), the plaque and find cards slide in and a pour's sales slip
+ * prints through the game's own path, and every card, slip and banner is held where it rests. `banner`: a milestone's banner hangs under the
  * counter too. Runs in the page; `w` is hudWords().
  */
 export async function fullHud(page: Page, w: HudWords, banner = false): Promise<void> {
   await page.evaluate(
-    ({ w, banner, cap }) => {
+    ({ w, banner, cap, SLIP_N }) => {
       const h = window.__hts!;
       // as the game puts them up: a plaque's card, a find's tag with stars and dollars, the hint line, a banner
       h.hudShow({ plaque: w.plaque, find: w.find, stars: 3, mc: 999_900_000, hint: w.hint, secs: 60, ...(banner ? { milestone: w.milestone } : {}) });
@@ -173,9 +176,13 @@ export async function fullHud(page: Page, w: HudWords, banner = false): Promise<
       dist.classList.remove('hidden');
       dist.textContent = '88 m';
       fork.querySelectorAll('.fork-seg').forEach((s, i) => s.classList.toggle('lit', i < 3));
+      // a pour paid as the column stands now, its slip over the pouch with the widest lines it can have (the most
+      // sprinkles, a price under a cent to a hundredth of one, the credit's share); where the column leaves it no
+      // room the money pops under the wages instead, as in the game
+      h.hudShow({ sale: { n: SLIP_N, mc: SLIP_N * 1_250, credit: 'half' } });
       if (banner && !q('.hud-banner').classList.contains('show')) throw new Error('no banner');
     },
-    { w, banner, cap: CAP },
+    { w, banner, cap: CAP, SLIP_N },
   );
   // hold every animation where its piece rests: a card at the middle of its stay, a stat as it reads
   await page.evaluate(() => {
@@ -184,6 +191,7 @@ export async function fullHud(page: Page, w: HudWords, banner = false): Promise<
       ['.find-card', 3000],
       ['.hud-banner', 1500],
       ['.stat-flash', 1000],
+      ['.hud-slip', 250],
     ];
     for (const [s, ms] of rest)
       for (const e of document.querySelectorAll(s))
@@ -221,6 +229,7 @@ export const PIECES: Record<string, string> = {
   reticle: '.reticle',
   piece: '.reticle-name',
   debt: '.money-debt',
+  slip: '.hud-slip',
 };
 
 /** The single readouts the counter must be larger than (the rail and the panel are lists of small lines). */

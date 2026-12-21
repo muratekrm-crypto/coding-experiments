@@ -99,8 +99,6 @@
 
 .menu-tab {
   position: relative;
-  appearance: none;
-  cursor: pointer;
   padding: 0.25rem 0.8rem;
   font-family: var(--font-display);
   font-weight: 700;
@@ -108,31 +106,17 @@
   line-height: 1.2;
   text-transform: uppercase;
   letter-spacing: 0.03em;
-  color: var(--choc);
-  background: var(--receipt);
-  border: 3px solid var(--choc);
-  border-radius: 10px;
-  box-shadow: 4px 4px 0 var(--choc);
-  transition: transform var(--t-ui) var(--ease-out), box-shadow var(--t-ui) var(--ease-out);
 }
 
-.menu-tab:hover {
-  transform: translate(1px, 1px);
-  box-shadow: 3px 3px 0 var(--choc);
-}
-
+/* the page shown: its tag held in (the shape and the motion are every button's, hud.css) */
 .menu-tab.current {
   background: var(--butter);
-  transform: translate(3px, 3px);
-  box-shadow: 1px 1px 0 var(--choc);
 }
 
+/* the tabs stand on the teal head: a butter ring shows there */
 .menu-tab:focus-visible,
-.cat-buy:focus-visible,
-.cat-place:focus-visible,
-.menu-close:focus-visible {
-  outline: 3px solid var(--cherry);
-  outline-offset: 3px;
+.pad-nav .menu-tab:focus {
+  outline-color: var(--butter);
 }
 
 .tab-new {
@@ -324,26 +308,18 @@
 .cat-buy {
   grid-area: buy;
   position: relative;
-  appearance: none;
-  cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.35rem;
   min-height: 3.2rem;
   padding: 0.3rem 0.5rem 0.5rem 1.1rem;
-  color: var(--choc);
-  background: var(--receipt);
-  border: 3px solid var(--choc);
-  border-radius: 6px 12px 12px 6px;
-  box-shadow: 4px 4px 0 var(--choc);
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.35rem;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
   touch-action: none;
-  transition: transform 90ms var(--ease-out), box-shadow 90ms var(--ease-out);
 }
 
 .cat-buy::before {
@@ -369,24 +345,16 @@
   background: var(--butter);
 }
 
-.cat-row.affordable .cat-buy:hover {
-  transform: translate(1px, 1px);
-  box-shadow: 3px 3px 0 var(--choc);
-}
-
-.cat-row.affordable .cat-buy:active {
-  transform: translate(3px, 3px);
-  box-shadow: 1px 1px 0 var(--choc);
-}
-
-.cat-row.short .cat-buy,
-.cat-row.near .cat-buy {
+/* A price the wages cannot pay yet: the tag lies flat and does not move (a press only says why); dashed while the
+   saving is under the near share. */
+.cat-row:not(.affordable) .cat-buy {
+  --push: 0px;
   cursor: default;
+  box-shadow: none;
 }
 
 .cat-row.short .cat-buy {
   border-style: dashed;
-  box-shadow: none;
 }
 
 .cat-row.locked {
@@ -400,9 +368,7 @@
 }
 
 .cat-row.locked .cat-buy {
-  cursor: default;
   background: var(--chrome);
-  box-shadow: none;
   color: rgba(59, 34, 24, 0.7);
 }
 
@@ -411,9 +377,7 @@
 }
 
 .cat-row.maxed .cat-buy {
-  cursor: default;
   background: var(--aqua);
-  box-shadow: none;
   font-size: 1.1rem;
   text-transform: uppercase;
 }
@@ -464,8 +428,6 @@
 }
 
 .cat-place {
-  appearance: none;
-  cursor: pointer;
   padding: 0.1rem 0.6rem;
   font-family: var(--font-display);
   font-weight: 800;
@@ -580,26 +542,13 @@
 }
 
 .menu-close {
-  appearance: none;
-  cursor: pointer;
   padding: 0.2rem 0.9rem;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.1rem;
   line-height: 1.2;
   text-transform: uppercase;
-  color: var(--choc);
   background: var(--butter);
-}
-
-.menu-close:hover {
-  transform: translate(1px, 1px);
-  box-shadow: 3px 3px 0 var(--choc);
-}
-
-.menu-close:active {
-  transform: translate(3px, 3px);
-  box-shadow: 1px 1px 0 var(--choc);
 }
 
 /* Narrow windows (or a large text size: 62.5rem is 1000 px at 100%): the row stacks instead of shrinking the text. */
@@ -1174,16 +1123,23 @@
   display: none;
 }
 
+/* a busbot's row: its number, what it is doing, its key tag; where the tag leaves the words too little room (a
+   large text size), the tag goes under them, at the right */
 .map-bot {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
   align-items: center;
   padding: 0.05rem 0;
 }
 
 .map-bot-state {
+  flex: 1 1 6.5rem;
   min-width: 0;
+}
+
+.map-bot-btn {
+  margin-left: auto;
 }
 
 .map-bot-name {
@@ -1372,10 +1328,7 @@
 }
 
 .card-swap:disabled {
-  cursor: default;
   background: var(--chrome);
-  box-shadow: none;
-  transform: none;
 }
 
 .tickets-spindle {
@@ -1533,13 +1486,11 @@
 }
 
 .perk-btn:disabled {
-  cursor: default;
   background: var(--chrome);
-  box-shadow: none;
-  transform: none;
 }
 
-.perk-btn:focus-visible {
+.perk-btn:focus-visible,
+.pad-nav .perk-btn:focus {
   outline-color: var(--butter);
 }
 
@@ -1580,7 +1531,7 @@
   padding: 0.15rem 0.6rem;
   background: var(--teal);
   color: var(--receipt);
-  border-radius: 999px;
+  border-radius: 0.3rem;
   font-weight: 700;
   font-size: 0.9rem;
   line-height: 1.35;
@@ -1646,7 +1597,8 @@
   color: #6b5a50;
 }
 
-.lf-tag:focus-visible {
+.lf-tag:focus-visible,
+.pad-nav .lf-tag:focus {
   outline: none;
   box-shadow: inset 0 0 0 3px var(--choc);
 }
@@ -1792,7 +1744,8 @@
   border-color: #c49a45;
 }
 
-.plq-plate:focus-visible {
+.plq-plate:focus-visible,
+.pad-nav .plq-plate:focus {
   outline: 3px solid var(--butter);
   outline-offset: 2px;
 }
@@ -1854,7 +1807,7 @@
   flex: 0 0 15rem;
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.45rem;
   min-height: 0;
   overflow-y: auto;
   padding: 0.7rem 0.6rem 0.7rem 0.8rem;
@@ -1864,8 +1817,6 @@
 
 .hb-tab {
   position: relative;
-  appearance: none;
-  cursor: pointer;
   display: flex;
   align-items: baseline;
   gap: 0.45rem;
@@ -1876,28 +1827,12 @@
   font-family: var(--font-body);
   font-size: 0.95rem;
   line-height: 1.25;
-  color: var(--choc);
-  background: var(--receipt);
-  border: 2px solid var(--choc);
-  border-radius: 8px;
-  box-shadow: 2px 2px 0 var(--choc);
 }
 
-.hb-tab:hover {
-  transform: translate(1px, 1px);
-  box-shadow: 1px 1px 0 var(--choc);
-}
-
+/* the page open: its tag held in */
 .hb-tab.current {
   font-weight: 700;
   background: var(--butter);
-  transform: translate(2px, 2px);
-  box-shadow: none;
-}
-
-.hb-tab:focus-visible {
-  outline: 3px solid var(--cherry);
-  outline-offset: 2px;
 }
 
 .hb-tab-n {

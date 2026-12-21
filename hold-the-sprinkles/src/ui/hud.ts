@@ -29,6 +29,7 @@ import type { LastPrompt } from './lastonedata.ts';
 import { milestoneText, type CeremonyKind } from './milestonedata.ts';
 import { TicketRail } from './rail.ts';
 import { NAME_QUIET, reticleNameKey } from './reticledata.ts';
+import { SLIP_STAY, addSale, slipText, type Sale, type SlipCredit } from './slipdata.ts';
 import { ticketPlace, ticketTarget, tutorialPrompt } from './ticketdata.ts';
 import { TICKETS } from '../content/tickets.ts';
 import { fmtNum, itemValues } from './values.ts';
@@ -224,6 +225,21 @@ export class Hud {
   /** A plaque or badge earned slides in at the top right. */
   readonly plaqueCard: PlaqueCard;
   private readonly pouch: HTMLElement;
+  /**
+   * The sales slip over the pouch (slipdata.ts): its lines, what it adds up while it is up, the seconds it has
+   * left, and what a credit has of the pour and the unload being paid now (read as each starts).
+   */
+  private readonly slip: HTMLElement;
+  private readonly slipHead: HTMLElement;
+  private readonly slipQty: HTMLElement;
+  private readonly slipEach: HTMLElement;
+  private readonly slipTotalLabel: HTMLElement;
+  private readonly slipTotal: HTMLElement;
+  private readonly slipCredit: HTMLElement;
+  private slipSale: Sale | null = null;
+  private slipTimer = 0;
+  private pourOwed = false;
+  private unloadOwed = false;
   private readonly pouchFill: SVGRectElement;
   private readonly pouchLabel: HTMLElement;
   private readonly pouchCount: HTMLElement;
@@ -369,6 +385,21 @@ export class Hud {
     this.pouchLabel = el('div', 'pouch-label', ptext);
     this.pouchCount = el('div', 'pouch-count', ptext);
     this.pouch.addEventListener('animationend', () => this.pouch.classList.remove('bounce'));
+    // the slip stands over the pouch, however tall the pouch's words make it (hud.css, --pouch-h)
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => this.root.style.setProperty('--pouch-h', `${this.pouch.offsetHeight}px`)).observe(this.pouch);
+
+    // A pour paid (or a hopper unloaded): a thermal slip prints over the pouch the sprinkles came out of.
+    this.slip = el('div', 'hud-slip', this.root);
+    const paper = el('div', 'slip-paper', this.slip);
+    this.slipHead = el('div', 'slip-head', paper);
+    el('div', 'slip-rule', paper);
+    this.slipQty = el('div', 'slip-qty', paper);
+    this.slipEach = el('div', 'slip-each', paper);
+    el('div', 'slip-rule', paper);
+    const total = el('div', 'slip-total', paper);
+    this.slipTotalLabel = el('span', 'slip-total-label', total);
+    this.slipTotal = el('span', 'slip-total-value', total);
+    this.slipCredit = el('div', 'slip-credit', paper);
 
     // a sentence, so a line of its own under the wages rather than more lines on their plate
     this.moneyDebt = el('div', 'money-debt tag hidden', right);
@@ -494,6 +525,7 @@ export class Hud {
     if (this.statTimer > 0) this.statWords?.();
     if (this.bannerTimer > 0) this.bannerWords?.();
     if (this.popTimer > 0) this.popWords?.();
+    if (this.slipSale) this.drawSlip(this.slipSale);
     this.findCard.relabel();
     this.plaqueCard.relabel();
   }
@@ -735,6 +767,65 @@ export class Hud {
     this.popTimer = 2;
   }
 
+  /**
+   * A pour paid, or a hopper unloaded: `n` sprinkles for `mc`, and what a credit had of it. It prints a sales
+   * slip over the pouch, or is added to the slip still up there (merged: a run of quick pours makes one slip,
+   * which stays SLIP_STAY seconds after the last). The slip takes the money pop's place; where the right-hand
+   * column leaves it no room, the pop says it as before (fitRight: the cards at the right come first).
+   */
+  sale(n: number, mc: number, credit: SlipCredit): void {
+    if (n <= 0) return;
+    const open = this.slipTimer > 0 ? this.slipSale : null;
+    const next = addSale(open, n, mc, credit);
+    this.drawSlip(next);
+    if (!this.slipRoom()) {
+      this.endSlip();
+      this.popMoney(mc, credit === 'none' ? null : 'hud.popCredit');
+      return;
+    }
+    this.slipSale = next;
+    this.slipTimer = SLIP_STAY;
+    if (open) return;
+    this.slip.classList.remove('show');
+    void this.slip.offsetWidth;
+    this.slip.classList.add('show');
+  }
+
+  /** The slip's lines for a sale, in the language of the moment (again on a change of language). */
+  private drawSlip(sale: Sale): void {
+    const tx = slipText(sale);
+    this.slipHead.textContent = tx.head;
+    this.slipQty.textContent = tx.qty;
+    this.slipEach.textContent = tx.each;
+    this.slipTotalLabel.textContent = tx.totalLabel;
+    this.slipTotal.textContent = tx.total;
+    this.slipCredit.textContent = tx.credit ?? '';
+    this.slipCredit.classList.toggle('hidden', tx.credit === null);
+  }
+
+  /** Whether the right-hand column stops short of the slip (a gap between). */
+  private slipRoom(): boolean {
+    const gap = GAP_REM * (parseFloat(document.documentElement.style.fontSize) || 16);
+    return this.right.offsetTop + this.right.offsetHeight + gap <= this.slip.offsetTop;
+  }
+
+  private endSlip(): void {
+    this.slipTimer = 0;
+    this.slipSale = null;
+    this.slip.classList.remove('show');
+  }
+
+  /** What a credit has of a payment starting now: half while one is owed (as this tick or the last frame saw it). */
+  private owed(sim?: Sim): boolean {
+    return (sim !== undefined && sim.s.debt > 0) || (sim === this.debtSim && this.lastDebt > 0);
+  }
+
+  /** What a credit had of a pour or an unload that just ended, owed at its start or not. */
+  private creditOf(owedAtStart: boolean, sim?: Sim): SlipCredit {
+    const owedNow = sim !== undefined && sim.s.debt > 0;
+    return owedNow ? 'half' : owedAtStart ? 'paid' : 'none';
+  }
+
   event(ev: SimEvent, sim?: Sim): void {
     switch (ev.t) {
       case 'stars':
@@ -764,9 +855,13 @@ export class Hud {
         void this.pouch.offsetWidth;
         this.pouch.classList.add('bounce');
         break;
+      case 'pourStart':
+        this.pourOwed = this.owed(sim);
+        break;
       case 'pourEnd':
-        // still paying off a credit: half of what was just earned went to it
-        this.popMoney(ev.mc, sim && sim.s.debt > 0 ? 'hud.popCredit' : null);
+        // the slip says what a credit had of it: half, or what was left of it
+        this.sale(ev.n, ev.mc, this.creditOf(this.pourOwed, sim));
+        this.pourOwed = false;
         break;
       case 'edge':
         this.edgeTimer = 2.5;
@@ -801,8 +896,12 @@ export class Hud {
         // what the player just put down, said as it lands
         this.showHint(ev.kind === 'inlet' ? 'hud.placed.inlet' : ev.kind === 'post' ? 'hud.placed.post' : ev.kind === 'flag' ? 'hud.placed.flag' : 'hud.placed.colony', 3, 'passing');
         break;
+      case 'unloadStart':
+        this.unloadOwed = this.owed(sim);
+        break;
       case 'unloadEnd':
-        this.popMoney(ev.mc, sim && sim.s.debt > 0 ? 'hud.popCredit' : null);
+        this.sale(ev.n, ev.mc, this.creditOf(this.unloadOwed, sim));
+        this.unloadOwed = false;
         break;
       case 'hopperFull':
         this.pouch.classList.remove('bounce');
@@ -962,6 +1061,11 @@ export class Hud {
     this.findCard.update(f.dt);
     this.plaqueCard.update(f.dt);
     this.fitRight();
+    // the slip goes when its time is up, or early if the column at the right grows down to it (a card came)
+    if (this.slipTimer > 0) {
+      this.slipTimer -= f.dt;
+      if (this.slipTimer <= 0 || !this.slipRoom()) this.endSlip();
+    }
     this.forkGauge.update(f.sim);
     if (this.bannerTimer > 0) {
       this.bannerTimer -= f.dt;
