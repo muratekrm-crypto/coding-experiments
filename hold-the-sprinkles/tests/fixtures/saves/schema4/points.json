@@ -1,0 +1,29 @@
+[
+ {
+  "name": "early",
+  "slot": 1,
+  "tick": 20400,
+  "remaining": 31414947,
+  "schema": 4,
+  "endTick": null,
+  "money": 18350
+ },
+ {
+  "name": "hour",
+  "slot": 2,
+  "tick": 218400,
+  "remaining": 31131533,
+  "schema": 4,
+  "endTick": null,
+  "money": 178147872
+ },
+ {
+  "name": "last",
+  "slot": 3,
+  "tick": 965280,
+  "remaining": 1,
+  "schema": 4,
+  "endTick": null,
+  "money": 48570020560632
+ }
+]

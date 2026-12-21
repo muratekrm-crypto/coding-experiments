@@ -6376,3 +6376,101 @@ Numbered, newest last. One or two sentences of reasoning each.
     the ceremony and its 80 ms hit-pause. The 1% step comes with the first milestone past it (500,000
     removed, 1.6%); the 10% and 50% steps are milestones of their own.
   - *Rejected:* following the share removed as it goes (the light shifted between milestones, unannounced).
+- **D403. Earlier saves are brought forward, not refused, whenever an honest version of them exists (M7, job
+  M7-9; SAVE-003, SAVE-005).**
+  - The brief: "A versioned format with migrations and a checksum. ... During this build a version bump may
+    simply invalidate development saves; ship with the mechanism in place and one migration that is tested."
+    Saves written by the last build of each earlier format and schema (format 1, schemas 2 to 10: 31 saves)
+    are kept as fixtures (D410), and every one opens in this build.
+  - After the schema steps, three content steps run for older saves only (`migrateHeader` in
+    `src/sim/serialize.ts`): catalog levels that no longer exist are capped and paid back (`recountLevels`,
+    D404), perks that now cost more stars than were earned are put back (`refitPerks`, D405), and a schema 4
+    save's tickets are found again by id (`retable4`, D406). What still fails `restoreState` after them is
+    refused, in plain words (D407).
+  - The count, the tiles, the money and the stars the player earned are kept exactly; only what this build
+    no longer has changes, and its worth comes back.
+  - *Rejected:* refusing every save whose content changed (all 31 real saves would be lost to changes the
+    player did not make); capping without paying back (money honestly earned would be lost).
+- **D404. A level that no longer exists is paid back at what the last build of its schema charged (M7, job
+  M7-9; SAVE-005).**
+  - `RETIRED_LEVELS` in `src/content/retired.ts` lists, for each schema, the catalog rows that lost levels
+    since and what the last build of that schema charged for each lost level. A row bought past its last
+    level keeps the last level; the money comes back into the Staff Party Fund when the fund is open (an
+    open fund takes all the money in hand), else into the pocket. The purchases counter goes down by the
+    levels lost, a ticket on the rail waiting for a level the row no longer reaches goes back to the top of
+    the deck, and a purchase ticket's starting count is held at the new count.
+  - The busbots' fourth speed level, gone with schema 10 (LG-7), is paid back the same way: the schema 9 to
+    10 step no longer pays it itself.
+  - *Rejected:* today's prices (those levels no longer exist); the price at the moment of purchase (not
+    recorded, and it changed within a schema: the reshape of M5a inside schema 5). A schema's earlier builds
+    may have charged a little differently; its last build's saves are the ones most likely to exist.
+  - *Left for later:* the player is not told that levels were paid back or perks put back (D405); a line on
+    the display or the receipt would say so (`docs/JOBS.md`, M7-13).
+- **D405. Perks that cost more than the stars earned are put back, dearest first, for older saves only (M7,
+  job M7-9; SAVE-005).**
+  - When an older save holds perks whose prices, risen since, add up to more than the stars it earned, the
+    dearest go back until the rest fit; between two at one price, the later in the table goes first. Each
+    counts in `perksBack`, as putting a perk back at the Pass does, and can be taken again.
+  - *Rejected:* cheapest first (more perks returned for the same shortfall); doing it for saves of this
+    schema (it would hide real damage: `tests/rules/serialize.test.ts`' 'refuses stars and perks that do not
+    add up' keeps that refusal).
+- **D406. A schema 4 save's tickets are found again by id (M7, job M7-9; SAVE-005).**
+  - The ticket table was reordered and six rows replaced during schema 5 (eb50bc46, the party orders of
+    M5a), and a schema 4 save names its tickets by their place in the table as it was. `TICKETS_AT_4` holds
+    the 40 ids in that order and `TICKETS_REPLACED` the row printed in each replaced row's place. Done, gone
+    or in the deck, a ticket keeps its state; a replaced row's ticket on the rail goes back to the top of
+    the deck, to print again as the row it is now; each finished ticket paid the one star every ticket paid
+    then.
+  - A header that does not hold a schema 4 deck of 40 is left as it is, for `restoreState` to judge.
+  - *Rejected:* reading the places as they are (wrong tickets, then refused for wrong counters and stars).
+- **D407. An intact save that cannot be brought forward is called older, not damaged (M7, job M7-9;
+  SAVE-007).**
+  - A save whose sums all match, written by an earlier format or schema, that still fails the checks is
+    refused with a reason that starts with `older` (`refusal` in `src/app/slots.ts`): the title says it "was
+    saved by an earlier version of the game, and part of it no longer exists in this one" (`why.older`, in
+    English and Turkish), the newest good backup is offered and nothing in storage changes; Import says the
+    same (`dlg.importOlder`) and leaves the slot as it was. A save whose sums fail keeps `why.checksum`.
+  - None of the 31 real saves is refused; the refusal is tested with a real schema 3 save changed by hand
+    and sealed again.
+  - *Rejected:* calling it damaged (it blames the disk for a change the game made).
+  - *Left for later:* the time card of such a save still shows the stamp "Damaged"; only the dialog says
+    "earlier version" (a stamp of its own needs a string and `src/ui/title.ts`; `docs/JOBS.md`, M7-13).
+- **D408. A change to the tables that would refuse a current save comes with a new schema (M7, job M7-9;
+  SAVE-004, SAVE-005).**
+  - The content steps of D403 run only for saves older than `STATE_SCHEMA`: a save of this schema was
+    written with today's tables, and one that does not add up under them is refused as before. A later
+    change to levels, perk prices or tickets that would make current saves fail bumps the schema, adds its
+    step to `migrateHeader` and its row to `src/content/retired.ts`.
+- **D409. The world is pinned beside its version numbers (M7, job M7-9; SAVE-004).**
+  - The brief: "each save records the version of the world generator and of the tables it reads (zone
+    shares, find placement), and after release a change to any of them comes with a migration or keeps the
+    old generator beside the new one". The world generated at all 69 commits that touched `src/sim` or
+    `src/content` since M1 (masks, tile zones and starts, zone starts, the last sprinkle and its slot, candy
+    and veins, finds, tile distances), for six seeds and five more at six of those commits, is the same
+    everywhere: `WORLD_GEN_VERSION` 1 and `WORLD_TABLE_VERSION` 1 are right, and the changes to `zones.ts`
+    since (worth, colours, blend caps) move nothing.
+  - `tests/rules/worldpin.test.ts` pins a digest of the world for the house seed, 11 and 22 beside the two
+    numbers, and fails with what to do when the world changed and neither number did, when a number changed
+    and the world did not, and when both did (pin again).
+  - *Rejected:* a snapshot of the whole world (large, and its failures do not say what to do).
+- **D410. Old saves for the tests are written by the old builds' own code (M7, job M7-9; SAVE-003,
+  SAVE-005).**
+  - `tests/fixtures/saves/make/make.mjs` takes each build's code from git (`git archive`) and runs it under
+    Node with a fixed clock and seed: slot saves through that build's own `SlotWriter`, played by its
+    balance bot; the single save of before the slots through its `SaveManager` (format 1 is older than the
+    bot, and a simple pluck-and-pour player plays it). What each build stored in IndexedDB and the files it
+    exported are kept, compressed with brotli (375 KB; made again, the same bytes), with the tick, count and
+    money the build reported; `README.md` there says which commit wrote each save and what it holds.
+  - `tests/rules/oldsaves.test.ts` opens every one (22 tests) and `tests/e2e/oldsaves.spec.ts` opens them
+    through the page (14 tests: IndexedDB records at boot, export files through Import, the refusal in both
+    languages; one test in `npm run check`).
+  - Schema 4 was extended in place five times during M4, and the first builds of schema 5 read M4's ticket
+    order and the catalog before M5a: saves of those in-between shapes are refused as older. Only
+    development saves have them.
+  - *Rejected:* saves written by hand (they hold only what their writer thought an old save held); gzip (668
+    KB).
+- **D411. Settings stored by earlier builds keep what still means the same (M7, job M7-9; SAVE-003).**
+  - The settings stored by six builds from M1 to M6-23 (`tests/fixtures/settings/`, each written by that
+    build's own `SettingsStore` with 14 settings changed, key bindings among them) load through today's
+    store: every value is kept but `tiltShift`, an option that no longer exists, and nothing is written back
+    (`tests/rules/oldsettings.test.ts`).

@@ -795,11 +795,31 @@ the work does not wait for the answer.
   test alone, all passed; neither new browser test is in the check (1.4 minutes and about half a minute). On
   the merged tree (767067cc), beside two jobs' work: `away.spec.ts` and `saves.spec.ts`, 21 of 21 passed in
   8.4 minutes.
-- Started 2026-12-21 at about 11:45 UTC: M7-9 (tier 3, save migrations from every earlier schema) in the
-  same slot (D391), from M7-2's finished work while its merge was checked. Saves written by each earlier
-  build's own code (format 1, schemas 2 to 9), each to open honestly or be refused in plain words; whether a
-  change to the world's tables since M0 moved anything for a seed without a version bump; a guard test
-  against it.
+- Merged 2026-12-21 at about 13:45 UTC: M7-9 (tier 3, save migrations from every earlier schema, D403 to
+  D411), started at about 11:45 UTC in the second slot (D391). Saves written by the last build of every
+  earlier format and schema with that build's own code (format 1, schemas 2 to 10: 31 saves, their IndexedDB
+  records and export files, kept under `tests/fixtures/saves/`, D410) all open in this build, every check
+  passing and the same bytes saved, loaded and saved again; none is refused. Where a save holds what this
+  build no longer has, it is brought forward honestly, for older saves only: a level that no longer exists
+  is capped and paid back at its schema's last price, into the fund when it is open (D404); perks that cost
+  more than the stars earned are put back, dearest first (D405); a schema 4 save's tickets are found again
+  by id (D406); a save of today's schema that does not add up is still refused (D408). An intact earlier
+  save that still cannot be opened is called older, not damaged, in both languages, with its backup offered
+  and storage unchanged; Import says the same (D407). The world generated at all 69 commits that touched the
+  rules or tables since M1 is the same for six seeds, so the version numbers are right;
+  `tests/rules/worldpin.test.ts` now pins it beside them (D409). Settings stored by six earlier builds load
+  with every value kept but the gone `tiltShift` (D411). SAVE-003, SAVE-004, SAVE-005 and SAVE-007 hold with
+  the new evidence; MS-021's migrations part done. `npm run check` on the merge: PASS (11/11 steps, 698 s).
+  The job's own runs: `oldsaves.test.ts` 22, `oldsettings.test.ts` 7, `worldpin.test.ts` 1 (and it fails in
+  each of its three wrong cases), the rules 651, the content tests 113, `oldsaves.spec.ts` 14 of 14 (5.1
+  minutes on one worker), all passed. Left for later: the player is not told what was paid back or put back,
+  and such a save's card still says Damaged (M7-13).
+- Started 2026-12-21 at about 13:29 UTC: M6-16 (tier 3, sound checks: every row of the feedback table fired
+  and recorded, caps at late-game rates, the vac's skid, the offline renders) from M6-21's merge, the world
+  stream's last job before M6-25.
+- Started 2026-12-21 at about 13:29 UTC: M7-3 (tier 2, the out-of-scope and originality audit: nothing
+  loaded from elsewhere or sent anywhere, made mechanical; every out-of-scope row; the name check of every
+  proper name, recorded in `docs/NAMECHECK.md`) in the second slot (D391), beside M6-16.
 - Merged 2026-12-21 at about 13:30 UTC: M6-21 (tier 4, the full feedback table, D395 to D402), started at
   about 05:20 UTC. The table is typed content that the renderer, the display and the map read: 62 rows, one
   for every kind of event and two for what is noticed without one, each with what is seen and heard, its
@@ -832,13 +852,17 @@ the work does not wait for the answer.
   and pressed, the catalog, the display in Turkish at 150% text in 1280 x 720), M6-19's at about 05:17 UTC
   (the page updated from the build of f039fb5f, which boots in English and Turkish with no page errors; six
   pictures: the ring before and after, far colours at High before and after beside near pieces, thinned
-  against cleaned ground at 10, 20 and 40 m, the long view before and after) and M6-24's at about 07:30 UTC
+  against cleaned ground at 10, 20 and 40 m, the long view before and after), M6-24's at about 07:30 UTC
   (the page updated from the build of a1227cee, which boots in English and Turkish with no page errors; ten
   pictures: the first tutorial ticket's prompt with the keyboard and mouse and with the pad, the Pass's
   reminder with each, the Supply Locker's focus on the pad, the map on the pad, placing on the pad, the
-  title's note on the sound, the break card on the pad, the handbook's controls page). The user answered
-  M6-24's: "Gamepad looks good"; nothing to change. No answer yet to M6-20's or M6-19's; the work goes on
-  (D320).
+  title's note on the sound, the break card on the pad, the handbook's controls page) and M6-21's at about
+  13:32 UTC (the page updated from the build of afdc9064, which boots in English and Turkish with no page
+  errors; six pictures: a finished tile's gloss wipe and its stragglers leaping, the brush's pieces
+  skittering and its trail wet and dry, the pouch tag filling to cherry, a finished zone over 2.6 s, a
+  certified zone's outline drawing itself on the map, the three shake tiers; asked also whether the faint
+  colour wave and zone light should be stronger). The user answered M6-24's: "Gamepad looks good"; nothing
+  to change. No answer yet to M6-20's, M6-19's or M6-21's; the work goes on (D320).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

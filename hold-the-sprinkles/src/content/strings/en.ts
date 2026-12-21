@@ -936,6 +936,8 @@ export const EN = {
   'why.index': 'the slot\'s index is missing',
   'why.header': 'its first page cannot be read',
   'why.counts': 'its numbers do not add up',
+  'why.older': 'it was saved by an earlier version of the game, and part of it no longer exists in this one',
+  'dlg.importOlder': 'That save comes from an earlier version of the game, and part of it no longer exists in this one, so it was not imported.',
 
   'pause.title': 'On break',
   'pause.sub': 'The sprinkles will wait.',

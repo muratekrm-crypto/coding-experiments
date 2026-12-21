@@ -944,6 +944,8 @@ export const TR: Record<StrKey, string> = {
   'why.index': 'yuvanın dizini eksik',
   'why.header': 'ilk sayfası okunamıyor',
   'why.counts': 'sayıları birbirini tutmuyor',
+  'why.older': 'oyunun daha eski bir sürümüyle kaydedilmiş ve bir kısmı bu sürümde artık yok',
+  'dlg.importOlder': 'Bu kayıt oyunun daha eski bir sürümünden ve bir kısmı bu sürümde artık yok, bu yüzden içe aktarılmadı.',
 
   'pause.title': 'Moladasınız',
   'pause.sub': 'Şekerler bekler.',

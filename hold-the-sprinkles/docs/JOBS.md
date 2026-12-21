@@ -121,7 +121,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M7-2** Away progress against a clock that jumped a year either way. *Ran 2026-12-21, merged* (job M7-2;
   D392 to D394).
 - **M7-3** Out-of-scope and originality audit: no network, accounts, telemetry or ads; the name check;
-  everything made here.
+  everything made here. *Running from 2026-12-21* (job M7-3; D391).
 - **M7-4** The deliverable documents: README, KNOWN_ISSUES, PLAYTEST, CREDITS, DISCLOSURE,
   STORE_PAGE_DRAFT, and the final BALANCE.
 - **M7-5** The gallery of about a dozen of the game's best moments.
@@ -246,25 +246,25 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   out of view (`docs/screenshots/m6/gamepad/tickets-pad-1280x800.jpg`): decide whether the layout check
   should count a focus out of view. *Ran 2026-12-21, merged* (job M6-15; D383 to D390).
 - **M6-16** Sound checks: every feedback row triggered and recorded; every effect and mood rendered offline
-  and checked. `tests/sound/tools.test.ts` (M6-5, D283) already holds the tools' textures apart: no two
-  share more than 60% of their energy across the spectrum. `tests/sound/band.test.ts` (M6-22, D287) renders
-  every row of the mood table offline and checks it: the music half of layer 10. Since M6-10 (D314, D315):
-  `src/audio/offline.ts` renders the engine's own graph offline (`__hts.audioRender`), and
-  `src/audio/cues.ts` lists every sound's bus, whether it carries information, and its wander. Note from
-  M6-15: the screenshot matrix (D383) takes no sound; nothing in it is for this job. Notes from M6-21: the
-  feedback table is `src/content/feedback.ts` (62 rows, D395), each row's sights, sounds, weight, caps and
-  shake; `tests/e2e/juice.spec.ts` (14 tests, about 57 minutes on one worker) triggers the rows M6-21 added
-  and counts their sights through `__hts.feedback()` (skitter, leaps, puffs, confetti, sheens, trail, the
-  inlets' counters, shake kicks, dull jabs) and `__hts.mapNews()`. Not yet shown: the vac's skid (no browser
-  test; JUICE-003 stays doing for it) and the 'Hear' half of the rows M6-21 touched. Caps merge into puffs
-  (D401): VER-045 is that merging at late-game rates.
+  and checked. *Running from 2026-12-21* (job M6-16). `tests/sound/tools.test.ts` (M6-5, D283) already holds
+  the tools' textures apart: no two share more than 60% of their energy across the spectrum.
+  `tests/sound/band.test.ts` (M6-22, D287) renders every row of the mood table offline and checks it: the
+  music half of layer 10. Since M6-10 (D314, D315): `src/audio/offline.ts` renders the engine's own graph
+  offline (`__hts.audioRender`), and `src/audio/cues.ts` lists every sound's bus, whether it carries
+  information, and its wander. Note from M6-15: the screenshot matrix (D383) takes no sound; nothing in it
+  is for this job. Notes from M6-21: the feedback table is `src/content/feedback.ts` (62 rows, D395), each
+  row's sights, sounds, weight, caps and shake; `tests/e2e/juice.spec.ts` (14 tests, about 57 minutes on one
+  worker) triggers the rows M6-21 added and counts their sights through `__hts.feedback()` (skitter, leaps,
+  puffs, confetti, sheens, trail, the inlets' counters, shake kicks, dull jabs) and `__hts.mapNews()`. Not
+  yet shown: the vac's skid (no browser test; JUICE-003 stays doing for it) and the 'Hear' half of the rows
+  M6-21 touched. Caps merge into puffs (D401): VER-045 is that merging at late-game rates.
 - **M7-7** The performance overlay and the run-log export. Note from M6-23: a minimal overlay exists (frames
   a second, frame time, draw calls, canvas size and preset, on the Backquote key and in the settings,
   `src/ui/perf.ts`).
 - **M7-8** Low, Medium and High presets chosen by a two-second benchmark; automatic resolution scaling.
-- **M7-9** Save migrations from every earlier schema. *Running from 2026-12-21* (job M7-9; D391). Note from
-  M7-2: a save carries an optional `order` outside the checksums, and Continue and a slot's copies sort by
-  it, never by the stamp (D392, D393).
+- **M7-9** Save migrations from every earlier schema. *Ran 2026-12-21, merged* (job M7-9; D403 to D411).
+  Note from M7-2: a save carries an optional `order` outside the checksums, and Continue and a slot's copies
+  sort by it, never by the stamp (D392, D393).
 - **M7-10** Hot paths: no allocation per frame, no cost that grows with lifetime totals; Node and browser
   hashes on the final build. Note from M6-19: a whole fill of the far field's pieces texture takes 0.33 to
   0.42 s on the main thread, when a world loads and when the colour-blind option is turned on or off (D362);
@@ -359,7 +359,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M7-12** Every budget measured: the tick with the fan and flies, a run's time, the matrix's time, draw
   calls, script time per frame, the memory soak, save size, bundle size, time to play. Note from M6-19:
   `tests/e2e/field.spec.ts` measures the densest views at High in software rendering (118,878 instances,
-  639,494 triangles and 42 draw calls at most, D369); no real GPU was measured.
+  639,494 triangles and 42 draw calls at most, D369); no real GPU was measured. Note from M7-9:
+  `tests/e2e/oldsaves.spec.ts` takes about 5 minutes on one worker (14 tests; its one `@check` test about 15
+  s).
 - **M7-13** The known-failure sweep: mechanics left out, data nothing reads, features that break in
   combination, regressions, input lost at pointer-lock changes, layouts, real clicks against direct calls.
   Note from D371: a test that averages what the world draws over a band of the screen hides the heads-up
@@ -380,7 +382,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   rules' list of removed cells a frame (`sim.fx`, 4,096) drops what is over without notice
   (`juice.seen.fxFull` counts full frames in the tests: none at the 4-hour fixture); Last Call's banner and
   plate come in as 31% of a 640 x 400 view's light in one swing (not a flash, but close to the line if those
-  cards ever left within a second).
+  cards ever left within a second). Notes from M7-9: an earlier save brought forward does not tell the
+  player that levels were paid back or perks put back (D404, D405): a line on the display or the receipt
+  would; the time card of an earlier save that cannot be opened shows the stamp 'Damaged' where its dialog
+  says 'earlier version' (D407).
 - **S-4** (stretch) The second order: "one everything bagel, hold everything".
 - **LG-9** The last late-game band, and room (D249): the best-payback policy's longest gap on seed 22
   under 4 minutes (4:10 now) with every other band still met under D237; room on the tightest edges
@@ -445,7 +450,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
    2026-12-16); M5-15; then M5-13 (verify, commit, demo).
 3. M6: M6-1 to M6-24 and M6-26 to M6-33, then M6-25 (demo). From 2026-12-20 the jobs left run in two
    streams, two at a time (D340): M6-9, M6-14, M6-20, M6-24, M6-15; and M6-7, M6-19, M6-21, M6-16. From
-   2026-12-21 the first stream's slot takes M7 jobs that keep to their own files, M7-2 and then M7-9; M6-25
-   runs with nothing beside it (D391).
+   2026-12-21 the first stream's slot takes M7 jobs that keep to their own files, M7-2, M7-9 and then M7-3;
+   M6-25 runs with nothing beside it (D391).
 4. M7: M7-1 to M7-13, LG-10 (with the late bands of D190), then M7-14 (the final review) and the demo.
 5. Stretch goals S-1 to S-4, only after every check passes.

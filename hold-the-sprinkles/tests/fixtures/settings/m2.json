@@ -1,0 +1,5 @@
+{
+ "commit": "58b413e0",
+ "key": "hts.settings.v1",
+ "value": "{\"language\":\"tr\",\"useMode\":\"toggle\",\"throttleMode\":\"hold\",\"steadyMode\":\"hold\",\"sprintMode\":\"hold\",\"autoPour\":true,\"mouseSens\":72,\"stickSensX\":50,\"stickSensY\":40,\"steadySens\":50,\"invertYMouse\":false,\"invertYPad\":true,\"deadZone\":15,\"stickCurve\":1.6,\"aimSmoothing\":false,\"bindings\":{\"interact\":[\"key:KeyF\",\"pad:b0\"],\"sprint\":[\"key:ShiftRight\",\"pad:b10\"]},\"fov\":95,\"shake\":40,\"reducedMotion\":true,\"speedLimit\":100,\"rideRecentre\":false,\"rideCamera\":\"third\",\"tubeFade\":false,\"centreDot\":false,\"brightness\":100,\"bloom\":100,\"tiltShift\":true,\"reduceFlashing\":false,\"colourBlind\":true,\"textScale\":125,\"highContrastReticle\":false,\"pauseOnBlur\":true,\"shiftClock\":false,\"paybackEstimates\":true,\"volMaster\":55,\"volMusic\":20,\"volSfx\":80,\"volAmbience\":60,\"volUi\":70,\"podcast\":true,\"music\":\"morning\",\"preset\":\"auto\",\"renderScale\":0,\"perfOverlay\":false}"
+}

@@ -34,6 +34,7 @@ import { STAT_DEFAULTS, type Derived } from '../content/stats.ts';
 import { FINDS, HAIR_INDEX } from '../content/finds.ts';
 import { MOMENTS } from '../content/moments.ts';
 import { PERKS, STAR_KEPT, STAR_SOURCES, ZONE_STARS, perkIndex } from '../content/perks.ts';
+import { RETIRED_LEVELS, TICKETS_AT_4, TICKETS_REPLACED, TICKET_STARS_AT_4 } from '../content/retired.ts';
 import { PLAIN_STARS, TICKETS } from '../content/tickets.ts';
 import { TOPPINGS } from '../content/toppings.ts';
 import { TRAVEL } from '../content/travel.ts';
@@ -423,6 +424,37 @@ function schema3to4(h: Record<string, unknown>): Record<string, unknown> {
 }
 
 /**
+ * Within schema 4: the ticket table was reordered during schema 5 (the party
+ * orders of M5a), and a schema 4 save names its tickets by their place in the
+ * table as it was (content/retired.ts, TICKETS_AT_4). Each is found again by its
+ * id, or, for a row that has left the table, by the row printed in its place.
+ * The deck still to deal follows today's order. A ticket on the rail whose row
+ * was replaced goes back to the top of the deck, to print again as the row it is
+ * now; done, gone or in the deck, a ticket keeps its state, and each done paid
+ * the one star every ticket paid then. A header that does not hold a schema 4
+ * deck is left as it is, for restoreState to judge.
+ */
+function retable4(h: Record<string, unknown>): Record<string, unknown> {
+  const n = TICKETS_AT_4.length;
+  if (!Array.isArray(h.deck) || !Array.isArray(h.rail) || !Array.isArray(h.ticketState) || h.ticketState.length !== n) return h;
+  const to = TICKETS_AT_4.map((id) => TICKETS.findIndex((t) => t.id === (TICKETS_REPLACED[id] ?? id)));
+  const at = (k: unknown): number => (typeof k === 'number' && Number.isInteger(k) && k >= 0 && k < n ? to[k] : -1);
+  if (to.some((j) => j < 0) || new Set(to).size !== TICKETS.length || (h.deck as unknown[]).some((k) => at(k) < 0)) return h;
+  if ((h.rail as unknown[]).some((t) => !t || typeof t !== 'object' || at((t as { k?: unknown }).k) < 0)) return h;
+  const replaced = (k: number): boolean => TICKETS_REPLACED[TICKETS_AT_4[k]] !== undefined;
+  const rail = h.rail as { k: number }[];
+  const state = new Array<unknown>(TICKETS.length).fill(0);
+  (h.ticketState as unknown[]).forEach((v, k) => (state[to[k]] = v));
+  return {
+    ...h,
+    rail: rail.filter((t) => !replaced(t.k)).map((t) => ({ ...t, k: to[t.k] })),
+    deck: [...rail.filter((t) => replaced(t.k)).map((t) => to[t.k]), ...(h.deck as number[]).map((k) => to[k]).sort((a, b) => a - b)],
+    ticketState: state,
+    ticketPaid: state.map((v) => (v === TICKET_DONE ? TICKET_STARS_AT_4 : 0)),
+  };
+}
+
+/**
  * Schema 4 to 5: the fan, the flies and the end of the shift arrived. Nobody
  * had the fan or the flies yet: the fan is cool, no gust is on its way and
  * none has been called; the swarm carries nothing and no flag stands. Last
@@ -528,7 +560,8 @@ function schema8to9(h: Record<string, unknown>): Record<string, unknown> {
     ...h,
     schema: 9,
     rail,
-    ticketPaid: TICKETS.map((t, k) => (state[k] === TICKET_DONE ? t.stars : 0)),
+    // a schema 4 save has them already (retable4): its tickets paid what they paid then
+    ticketPaid: Array.isArray(h.ticketPaid) ? h.ticketPaid : TICKETS.map((t, k) => (state[k] === TICKET_DONE ? t.stars : 0)),
   };
 }
 
@@ -541,20 +574,12 @@ function schema8to9(h: Record<string, unknown>): Record<string, unknown> {
 export const REPRINTED_AT_10: readonly number[] = ['tiles10', 'tiles15', 'tiles25', 'tiles30'].map((id) => TICKETS.findIndex((t) => t.id === id));
 
 /**
- * The catalog rows that lost levels with schema 10 (LG-7), with what the lost
- * levels cost: the busbots' speed went from four levels to three, and the
- * fourth cost $6,000,000.
- */
-export const RECOUNTED_AT_10: readonly { id: string; levels: number; refundMc: number }[] = [{ id: 'crew.botSpeed', levels: 3, refundMc: 6_000_000 * 100_000 }];
-
-/**
  * Schema 9 to 10: one of those rows on the rail was printed as a hand order
  * or a find order; it goes back to the top of the deck and prints again, as a
  * tile order, on the first tick (its point has come, and its slot is free).
  * Done, gone or still in the deck, nothing about it changes: the stars it paid
- * were the plain one either way. A row bought past its new last level keeps
- * the last level, and the money for the levels it lost goes back into the
- * pocket.
+ * were the plain one either way. (The busbots' fourth speed level, which went
+ * with this schema, is paid back by recountLevels, as every lost level is.)
  */
 function schema9to10(h: Record<string, unknown>): Record<string, unknown> {
   const isOld = (t: unknown): boolean => !!t && typeof t === 'object' && REPRINTED_AT_10.includes((t as { k?: unknown }).k as number);
@@ -563,20 +588,91 @@ function schema9to10(h: Record<string, unknown>): Record<string, unknown> {
     const back = (h.rail as unknown[]).filter(isOld).map((t) => (t as { k: number }).k);
     out = { ...out, rail: (h.rail as unknown[]).filter((t) => !isOld(t)), deck: [...back, ...(h.deck as unknown[])] };
   }
+  return out;
+}
+
+/**
+ * Catalog rows that lost levels since the save was written (content/retired.ts):
+ * a row bought past its last level keeps the last level, and the money paid for
+ * the levels that went comes back, at what the last build of the save's schema
+ * charged for them. It comes back into the pocket, or into the Staff Party Fund
+ * when the fund is open (an open fund takes all the money in hand). Each level
+ * paid back is a purchase undone, so the purchases counter goes down with it (a
+ * ticket counting purchases never counts from above it); and a ticket on the rail
+ * that waits for a level the row no longer reaches goes back to the top of the
+ * deck, to print again when it can. A row past more levels than the table knows
+ * is left as it is, and restoreState refuses it ('levels').
+ */
+export function recountLevels(h: Record<string, unknown>, fromSchema: number): Record<string, unknown> {
+  const retired = RETIRED_LEVELS[fromSchema];
   const levels = h.levels;
-  if (levels && typeof levels === 'object' && !Array.isArray(levels) && typeof h.money === 'number') {
-    const lv = { ...(levels as Record<string, unknown>) };
-    let money = h.money;
-    for (const r of RECOUNTED_AT_10) {
-      const n = lv[r.id];
-      if (typeof n === 'number' && n > r.levels) {
-        lv[r.id] = r.levels;
-        money += r.refundMc;
-      }
-    }
-    out = { ...out, levels: lv, money };
+  if (!retired || !levels || typeof levels !== 'object' || Array.isArray(levels) || typeof h.money !== 'number') return h;
+  const lv = { ...(levels as Record<string, unknown>) };
+  let refund = 0;
+  let lost = 0;
+  for (const [id, prices] of Object.entries(retired)) {
+    const n = lv[id];
+    const idx = findItem(id);
+    if (idx < 0 || typeof n !== 'number' || !Number.isInteger(n)) continue;
+    const last = levelCount(CATALOG[idx]);
+    if (n <= last || n - last > prices.length) continue;
+    for (let k = 0; k < n - last; k++) refund += Math.round(prices[k] * 100_000);
+    lost += n - last;
+    lv[id] = last;
+  }
+  if (lost === 0) return h;
+  const out: Record<string, unknown> = { ...h, levels: lv };
+  const fundOpen = typeof h.fundAt === 'number' && h.fundAt >= 0 && typeof h.fund === 'number';
+  if (fundOpen) out.fund = (h.fund as number) + refund;
+  else out.money = h.money + refund;
+  const bought = typeof h.bought === 'number' ? Math.max(0, h.bought - lost) : h.bought;
+  out.bought = bought;
+  if (Array.isArray(h.rail) && Array.isArray(h.deck)) {
+    const owned = (k: number): boolean => TICKET_NEEDS[k] < 0 || ((lv[CATALOG[TICKET_NEEDS[k]].id] as number | undefined) ?? 0) >= TICKETS[k].needs![1];
+    const rows = (t: unknown): number => (t && typeof t === 'object' ? (t as { k?: unknown }).k : -1) as number;
+    const known = (k: number): boolean => Number.isInteger(k) && k >= 0 && k < TICKETS.length;
+    const rail = (h.rail as unknown[]).filter((t) => !known(rows(t)) || owned(rows(t)));
+    const back = (h.rail as unknown[]).filter((t) => known(rows(t)) && !owned(rows(t))).map(rows);
+    out.rail = rail.map((t) => {
+      const k = rows(t);
+      if (!known(k) || TICKETS[k].kind !== 'buy' || typeof bought !== 'number') return t;
+      const r = t as Record<string, unknown>;
+      return typeof r.base === 'number' && r.base > bought ? { ...r, base: bought } : t;
+    });
+    out.deck = [...back, ...(h.deck as unknown[])];
   }
   return out;
+}
+
+/**
+ * Perks whose price rose since an older save was written can cost more, together,
+ * than the stars the save has earned. Then the dearest are put back (the later
+ * in the table first, between two at one price) until the rest fit: a perk put
+ * back returns its stars, as putting it back at the Pass does, and can be taken
+ * again. A perk this build does not know, or stars that are not a list of
+ * numbers, or a perk held twice, are left for restoreState to refuse.
+ */
+export function refitPerks(h: Record<string, unknown>): Record<string, unknown> {
+  if (!Array.isArray(h.perks) || !Array.isArray(h.starsBy) || !h.starsBy.every((x) => typeof x === 'number')) return h;
+  const held = (h.perks as unknown[]).map((id) => (typeof id === 'string' ? perkIndex(id) : -1));
+  if (held.some((i) => i < 0) || new Set(held).size !== held.length) return h;
+  let earned = 0;
+  for (const x of h.starsBy as number[]) earned += x;
+  let spent = 0;
+  for (const i of held) spent += PERKS[i].price;
+  if (spent <= earned) return h;
+  const order = held.slice().sort((a, b) => PERKS[b].price - PERKS[a].price || b - a);
+  const back = new Set<number>();
+  for (const i of order) {
+    if (spent <= earned) break;
+    back.add(i);
+    spent -= PERKS[i].price;
+  }
+  return {
+    ...h,
+    perks: held.filter((i) => !back.has(i)).map((i) => PERKS[i].id),
+    perksBack: typeof h.perksBack === 'number' ? h.perksBack + back.size : h.perksBack,
+  };
 }
 
 /**
@@ -611,12 +707,20 @@ export function migrateHeader(raw: unknown): { header: SaveHeader; from: number;
   const fromSchema = h.schema as number;
   if (h.schema === 2) h = schema2to3(h);
   if (h.schema === 3) h = schema3to4(h);
+  else if (h.schema === 4) h = retable4(h);
   if (h.schema === 4) h = schema4to5(h);
   if (h.schema === 5) h = schema5to6(h);
   if (h.schema === 6) h = schema6to7(h);
   if (h.schema === 7) h = schema7to8(h);
   if (h.schema === 8) h = schema8to9(h);
   if (h.schema === 9) h = schema9to10(h);
+  // then what content changes since the save ask of it; a save of this schema was written with
+  // today's tables, and one that does not add up under them is refused (a change to a table that
+  // would refuse it comes with a new schema and its step here)
+  if (from === 1 || fromSchema < STATE_SCHEMA) {
+    h = recountLevels(h, fromSchema);
+    h = refitPerks(h);
+  }
   return { header: h as unknown as SaveHeader, from: from as number, fromSchema };
 }
 
@@ -632,6 +736,17 @@ export function unreadable(raw: unknown): string | null {
   if (h.format === SAVE_FORMAT && !MIGRATABLE_SCHEMAS.has(h.schema as number)) return `schema ${String(h.schema)}`;
   if (h.worldGen !== WORLD_GEN_VERSION || h.worldTable !== WORLD_TABLE_VERSION) return 'world version';
   return null;
+}
+
+/**
+ * True for a header written by an earlier format or state schema than this
+ * build's. Such a save that passes its sums and is still refused was not
+ * damaged: it holds something this build no longer has, and says so.
+ */
+export function olderSave(raw: unknown): boolean {
+  if (!raw || typeof raw !== 'object') return false;
+  const h = raw as Record<string, unknown>;
+  return h.format === 1 || (h.format === SAVE_FORMAT && typeof h.schema === 'number' && h.schema < STATE_SCHEMA);
 }
 
 const num = (x: unknown, what: string): number => {

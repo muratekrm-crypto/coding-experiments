@@ -1,0 +1,23 @@
+[
+ {
+  "at": 60,
+  "tick": 3600,
+  "remaining": 31415760,
+  "money": 249000,
+  "format": 1
+ },
+ {
+  "at": 120,
+  "tick": 7200,
+  "remaining": 31415592,
+  "money": 499500,
+  "format": 1
+ },
+ {
+  "at": 180,
+  "tick": 10800,
+  "remaining": 31415421,
+  "money": 757500,
+  "format": 1
+ }
+]

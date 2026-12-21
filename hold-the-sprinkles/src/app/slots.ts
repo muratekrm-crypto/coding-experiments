@@ -22,7 +22,7 @@
 // stamp: the clock can be set back or forward by a year between two saves
 // (docs/SPEC.md, "Time away"), and a newer save must never lose to an older one.
 
-import { SaveError, unreadable } from '../sim/serialize.ts';
+import { SaveError, olderSave, unreadable } from '../sim/serialize.ts';
 import type { World } from '../sim/worldgen.ts';
 import { toBase64 } from '../platform/base64.ts';
 import type { LockProvider, SlotLock } from '../platform/locks.ts';
@@ -502,8 +502,7 @@ export class Slots {
       const restored = await restore(rec, worldFor);
       return { t: 'ok', restored, writer: new SlotWriter(slot, this.store, { rec, part: meta.main, meta }, this.orders) };
     } catch (e) {
-      const reason = e instanceof SaveError ? e.message : 'restore';
-      return { t: 'damaged', why: reason, mainTick: meta.card.tick, backup: await this.goodBackup(slot, meta.main, worldFor) };
+      return { t: 'damaged', why: refusal(e, rec), mainTick: meta.card.tick, backup: await this.goodBackup(slot, meta.main, worldFor) };
     }
   }
 
@@ -626,6 +625,22 @@ export class Slots {
     puts.push({ key: slotKey(1, 'meta'), v: 1, main: 'a', stageTick: null, tenTick: null, sessionTick: backup ? backup.tick : null, card: cardOfRecord(main) } as SlotMeta);
     await this.store.commit(puts, ['slot1', 'slot1.backup']);
     return true;
+  }
+}
+
+/**
+ * Why an intact record (its sums all match) was refused when rebuilt. One
+ * written by an earlier format or schema was not damaged: what it holds no
+ * longer exists in this build (a level, a perk, a ticket) and could not be
+ * brought forward, and the reason says so ('older ...').
+ */
+export function refusal(e: unknown, rec: SaveRecord): string {
+  const reason = e instanceof SaveError ? e.message : 'restore';
+  if (!(e instanceof SaveError) || e.reason === 'damaged') return reason;
+  try {
+    return olderSave(envelopeOf(rec).sim) ? `older ${reason}` : reason;
+  } catch {
+    return reason;
   }
 }
 

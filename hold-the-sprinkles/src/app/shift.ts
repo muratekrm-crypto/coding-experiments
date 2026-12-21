@@ -16,7 +16,7 @@ import { shiftTime, type CardAction, type TitleScreen } from '../ui/title.ts';
 import { TOTAL_SPRINKLES } from '../sim/geom.ts';
 import { RunLog } from './runlog.ts';
 import { envelopeOf, fromFile, toFile, type Restored, type SaveExtras } from './save.ts';
-import { MAX_STAMP, SLOTS, orderOf, type Card, type Slots, type SlotWriter } from './slots.ts';
+import { MAX_STAMP, SLOTS, orderOf, refusal, type Card, type Slots, type SlotWriter } from './slots.ts';
 
 export interface ShiftParts {
   slots: Slots;
@@ -79,6 +79,7 @@ export function awayFrom(savedAt: number, fromBackup: boolean): number | null {
 /** Plain words for why a save could not be used. */
 export function plainWhy(why: string): StrKey {
   if (why === 'checksum') return 'why.checksum';
+  if (why.startsWith('older ')) return 'why.older';
   if (why === 'index') return 'why.index';
   if (why === 'header') return 'why.header';
   if (why === 'missing' || why === 'fields' || why === 'parts' || why.includes('inflate')) return 'why.parts';
@@ -470,7 +471,7 @@ export class ShiftManager {
       await this.refresh();
       await title.say([t('dlg.imported', { n: slot })]);
     } catch (e) {
-      await title.say([t(e instanceof SaveError ? 'dlg.importWrong' : 'dlg.storageFailed')]);
+      await title.say([t(e instanceof SaveError ? (refusal(e, rec).startsWith('older ') ? 'dlg.importOlder' : 'dlg.importWrong') : 'dlg.storageFailed')]);
     } finally {
       await sl.release(slot);
       await this.refresh();
