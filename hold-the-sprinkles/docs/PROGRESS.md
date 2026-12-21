@@ -844,6 +844,19 @@ the work does not wait for the answer.
 - Started 2026-12-21 at about 18:10 UTC: M6-25a (tier 2, the M6 exit's ledger sweep, read only: the open
   rows in M6's scope and those whose rest came in M6, with drafts of MS-019's and MS-020's evidence), beside
   M6-16b; it runs no browser tests, so M6-25's verify still runs alone (D391).
+- Reported 2026-12-21 at about 18:45 UTC: M6-25a, the M6 exit's ledger sweep. Each of its 36 proposals was
+  checked (the 47 tests it names exist under the names it gives) and 34 applied; MS-019's and MS-020's wait
+  for M6-25's verify. Done now (19): GLO-003, WLD-003 (the edge picture committed,
+  `docs/screenshots/m6/art/edge-1280x800.jpg`, opened), WLD-007, WLD-017, WLD-030, LOOP-016, TECH-042,
+  ART-001, UI-001, CTX-029, PIL-008, FIC-006, WLD-025, LOOP-002, LOOP-018, TOOL-007, ECO-019, VER-021,
+  VER-064. MS-003 doing: feel came from M1, but seven sights were first drawn in M6 (D429). Kept open with
+  their evidence brought up to date, each naming the job that takes the rest: TOOL-016, PACE-050, CMF-027,
+  CMF-038, CTX-027, GLO-001, ECO-020, ECO-021, VER-060, VER-066, DEL-021, FIC-004, PIL-006, CTX-010
+  (TECH-059 as it was). Three faults found, for M6-25b before the exit: on the compass an inlet and a
+  suction post are the same circle, told apart by colour alone (CMF-027); two achievement lines write "gold
+  star" in lower case (GLO-001); a busbot that finishes its block with no planner is heard everywhere but
+  seen only where it is in view, or later on the map (CMF-038, proposed done, kept open for it). Three tests
+  found missing are M7-15's (ECO-020, ECO-021, PACE-050).
 - Merged 2026-12-21 at about 15:23 UTC: M7-3 (tier 2, the out-of-scope and originality audit, D412 and
   D413), started at about 13:29 UTC in the second slot (D391). Nothing from elsewhere and nothing sent
   anywhere is now mechanical: `tests/content/offline.test.ts` (8 tests, under a second, in every check)
@@ -962,8 +975,8 @@ the work does not wait for the answer.
 (M5 is done, exit met 2026-12-19, D261; its notes follow M4's below.)
 
 ### Next in M6
-- The order in `docs/JOBS.md`: M6-1 to M6-24 and M6-26 to M6-33, then M6-16b (the last caps, D425) and
-  M6-25, the M6 exit with its demo.
+- The order in `docs/JOBS.md`: M6-1 to M6-24 and M6-26 to M6-33, then M6-16b (the last caps, D425), M6-25b
+  (the three faults the exit's sweep found) and M6-25, the M6 exit with its demo.
 - Carried from M5: the optional on-screen shift clock
   (`settings.shiftClock` exists, but nothing shows it and the settings screen has no switch for it yet;
   M6-23; best times already use the shift clock, D181); VER-021, text length limits for every table (M6-12).
@@ -1662,8 +1675,6 @@ the work does not wait for the answer.
 - The late game's bands (D190) are met, judged two of three (D237, D255), some with little room: seed 33's
   share at 4:00 (its middle run 79.9% against 80%) and seed 11's purchase gap after 3:00 (118 s against 120
   s). LG-10 widens the room before M7's final review.
-- A milestone that crosses a time-of-day step shifts the light (the brief's feedback table); it comes
-  with the time-of-day stages in M5.
 - The drip's share of income and the moments' thresholds are judged with the whole arc (M5); at the
   ending (M5) the moments stop with everything else when one sprinkle is left.
 - On seeds 101 to 120, 6 of 20 miss a gated band (D147):

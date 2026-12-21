@@ -6773,3 +6773,23 @@ Numbered, newest last. One or two sentences of reasoning each.
     without it).
   - The service bell rung by hand had no sight: the tool in hand now jabs down once, as a press on the bell
     (`Hand.press()`, on the `bell` event).
+- **D429. Feel came from the first milestone, but seven sights were first drawn in the presentation
+  milestone (M6, job M6-25a; MS-003).**
+  - The brief: "Build feel in from the first milestone; the presentation milestone is for consistency, not
+    for first-time polish." Feel was built from M1: the pluck row at finished quality, as M1 asks
+    (JUICE-002), and each later milestone's own rows with its systems (the pour's stream; the purchase stamp
+    and the tools' textures; the vac; ticket printing, the milestone ceremony, a find's slow moment and the
+    candy chain; Last Call and the last sprinkle's stillness and spotlight).
+  - Seven sights of the brief's feedback table were first drawn in M6, by job M6-21 (D395 to D402): a
+    finished tile's leap and gloss wipe (JUICE-007), the area tools' skitter and wet trail (JUICE-003), the
+    pouch's swell and bounce (JUICE-004), each inlet's own counter (JUICE-005), the colour wave at a
+    certificate (JUICE-010), a zone's wipe and confetti (JUICE-011) and the light shifting at a milestone
+    (JUICE-009). As each system was built, the ledger put its sight off to "the feedback table in M6",
+    reading the brief's M6 line ("the full feedback table") as the place to finish the table. The music and
+    the diner are on M6's own list, so they are not counted against the rule.
+  - Nothing is left to build: every row of the table is drawn and checked (VER-044, D423 to D428). MS-003
+    stays doing, with the shortfall said plainly; `docs/KNOWN_ISSUES.md` carries it (M7-4b), and M7-11
+    settles the row: done with the shortfall stated, or the one process row met in part.
+  - *Rejected:* marking MS-003 done on the finished table (it hides that part of the feel came late);
+    leaving it out of the record (most of it was met, and a maintainer would otherwise have to guess why the
+    row stayed open).

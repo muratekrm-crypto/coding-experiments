@@ -109,7 +109,18 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   CMF-027, CMF-038, and the rows whose rest came in M6: GLO-003, WLD-003, WLD-007, WLD-017, WLD-030,
   LOOP-016, TOOL-016, PACE-050, TECH-042, MS-003), the evidence from the merged work, or what is left and
   which job takes it; drafts of MS-019's and MS-020's evidence. It runs no browser tests, beside M6-16b, so
-  that M6-25's verify still runs alone (D391). *Running from 2026-12-21* (job M6-25a).
+  that M6-25's verify still runs alone (D391). *Ran 2026-12-21, reported* (job M6-25a): 34 of its 36
+  proposals applied, CMF-038 kept open (D429; MS-019's and MS-020's wait for M6-25's verify); its three
+  faults are M6-25b's and three missing tests M7-15's.
+- **M6-25b** Three faults the M6 exit's sweep found (job M6-25a), fixed before the exit. On the compass
+  strip an inlet and a suction post are the same unlabelled circle, aqua and cherry, told apart by colour
+  alone (CMF-027; `src/ui/hud.css` `.compass-mark.inlet` and `.post`, `src/ui/hud.ts` `updateCompass`): give
+  the post a shape of its own, as the map's glyphs do, with a picture. Two achievement lines write "gold
+  star" in lower case (GLO-001: `ach.firstPerk.line` and `ach.firstPerk.how`; the Turkish checked too). A
+  busbot that finishes its block with no planner is heard everywhere (the `botDone` beep) but seen only
+  where it is in view, or later on the map's "Block done" (CMF-038): a line on the heads-up display when it
+  happens, in both languages, named in the row's sights, and a content test that every row with a sound
+  names a sight (`tests/content/feedback.test.ts`). After M6-16b, which touches some of the same files.
 - **M6-25** The M6 exit: screenshot matrix clean, settings tests, sound checks, real-input and gamepad tests
   green; commit; then the demo. Notes from M6-24: `npm run check` takes 1.6 to 1.9 minutes more for the
   opening played on the pad (D378); `tests/e2e/handbook.spec.ts`'s 'a page is issued when its system
@@ -148,11 +159,20 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   KNOWN_ISSUES. `tests/content/readme.test.ts` fails when the README does not name a folder of `src/`,
   `tools/` or `tests/` or an entry of `docs/` (KNOWN_ISSUES.md takes its line in the README's map as it is
   written), and `tests/content/offline.test.ts` when `public/` holds a file its `PUBLIC` list does not
-  (D422, D418).
+  (D422, D418). Notes from M6-25a: KNOWN_ISSUES states each item no person has checked yet (VER-005:
+  `docs/PLAYTEST.md` lists them), TOOL-016's feel and the Turkish jokes among them, and MS-003's shortfall
+  (D429); the open problems in `docs/PROGRESS.md` hold some from M4 and M5 that later work may have settled:
+  judge each before it goes in.
 - **M7-5** The gallery of about a dozen of the game's best moments. Note from M7-4a: the README must name
   every entry of `docs/` (`tests/content/readme.test.ts`, D422): a new folder for the gallery takes its line
   in the README's map.
 - **M7-6** `npm ci && npm run verify` from a clean clone, and the final report.
+- **M7-15** Three tests the M6 exit's sweep found missing (job M6-25a): a catalog row nearly affordable,
+  seen on screen (ECO-020: every other state of a row is in a picture); a held mouse button or key buying
+  again, and the locker's page and scroll kept when it is closed and opened (ECO-021: only the pad's A held
+  is tested); the page hidden and shown again with hold-or-toggle or the lane lock on (PACE-050:
+  `comfort.spec.ts`' background test hides it with nothing toggled). Each through real input, with its
+  ledger row.
 - Recurring: a demo for the user after each big update.
 
 ## Tier 3: medium
@@ -308,7 +328,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   run log costs about 0.2 µs a tick (D416). Note from M6-16: every effects pool counts the pieces it cuts
   short and the spray it does not draw (`cut`, `full`) in every build, increments only, and `saw()`
   (`src/platform/sights.ts`) does nothing in the production build (D423, D425).
-- **M7-11** The ledger complete: every row done with evidence, or cut with a reason.
+- **M7-11** The ledger complete: every row done with evidence, or cut with a reason. Notes from M6-25a:
+  LOOP-001's evidence ends "buying comes with the catalog in M2", which is stale (`toy.lock.spec.ts`' first
+  minutes buy from the Supply Locker, @check); CREW-009 is done if "each crew source" means each kind (the
+  rate panel names YOU, ANTS, BUSBOTS, POSTS and FLIES): judge that reading.
 - **S-1** (stretch) A demo build that ends after zone 3 and carries its save into the full game.
 - **S-2** (stretch) A desktop wrapper smoke test.
 - **S-3** (stretch) A photo mode.
@@ -425,7 +448,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   cards ever left within a second). Notes from M7-9: an earlier save brought forward does not tell the
   player that levels were paid back or perks put back (D404, D405): a line on the display or the receipt
   would; the time card of an earlier save that cannot be opened shows the stamp 'Damaged' where its dialog
-  says 'earlier version' (D407).
+  says 'earlier version' (D407). Note from M6-25a: `tests/e2e/comfort.spec.ts` sets an option through the
+  test hook (`__hts.settings`) 30 times and through the screen's own rows 38 times; sweep each test that
+  calls the game directly for a real-input counterpart (VER-066).
 - **S-4** (stretch) The second order: "one everything bagel, hold everything".
 - **LG-9** The last late-game band, and room (D249): the best-payback policy's longest gap on seed 22
   under 4 minutes (4:10 now) with every other band still met under D237; room on the tightest edges
@@ -484,7 +509,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M7-14** The final independent review against the brief, with screenshots, and its findings fixed. Note
   from M6-16: since the gust's pieces fly in a pool of their own, a gust starts fewer of them (789 in 3 s
   against 1,703, as many in the air at once; D426): look at its spray, and make the gust's pool larger if it
-  reads thin.
+  reads thin. Note from M6-25a: zone 7's cream frosting reads grey-olive by the edge in the morning light
+  (`docs/screenshots/m6/art/edge-1280x800.jpg`; its unfinished tiles blend toward zone 8's green, `blendCap`
+  in `src/content/zones.ts`): look at it.
 
 ## Order of work
 
@@ -492,8 +519,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 2. The late game (D190): LG-1, LG-2, LG-3, LG-4, LG-5, LG-6, LG-7, LG-8, LG-9 (M5-14 ran on
    2026-12-16); M5-15; then M5-13 (verify, commit, demo).
 3. M6: M6-1 to M6-24 and M6-26 to M6-33, then M6-25 (demo). From 2026-12-20 the jobs left run in two
-   streams, two at a time (D340): M6-9, M6-14, M6-20, M6-24, M6-15; and M6-7, M6-19, M6-21, M6-16, M6-16b.
-   From 2026-12-21 the first stream's slot takes M7 jobs that keep to their own files, M7-2, M7-9, M7-3,
-   M7-7 and then M7-4a, after which the slot stays empty; M6-25 runs with nothing beside it (D391).
-4. M7: M7-1 to M7-13, LG-10 (with the late bands of D190), then M7-14 (the final review) and the demo.
+   streams, two at a time (D340): M6-9, M6-14, M6-20, M6-24, M6-15; and M6-7, M6-19, M6-21, M6-16, M6-16b,
+   M6-25b. From 2026-12-21 the first stream's slot takes M7 jobs that keep to their own files, M7-2, M7-9,
+   M7-3, M7-7 and then M7-4a, after which the slot stays empty; M6-25 runs with nothing beside it (D391).
+4. M7: M7-1 to M7-13 and M7-15, LG-10 (with the late bands of D190), then M7-14 (the final review) and the
+   demo.
 5. Stretch goals S-1 to S-4, only after every check passes.

@@ -40,6 +40,7 @@ tenths of the morning, measured on the glaze in tests/rules/look.test.ts).
 | `art-glaze-1280x800.jpg` | On the Pass's pad, looking down at the cleaned glaze and the sprinkled edge | Clean pink glaze with soft sheen and the ceiling strips reflected in long wavy lines; the sprinkles saturated, with a soft sheen of their own. Before: flat salmon-pink with no reflection at all |
 | `art-room-1280x800.jpg` | On the pad, looking up | The room the glaze reflects: two rows of pendant lamps with cherry shades and cords, the ceiling's light strips, the cove light, pools of light on the wall. Before: an empty beige ceiling |
 | `horizon-1280x800.jpg` | At the Pass, looking to the horizon | The far frosting in its zones' colours under light fog, the pendant rows over it. Before: the same field under a flat beige band |
+| `edge-1280x800.jpg` | At the end of the frosting (the stage `edge`; added at the M6 exit, shot on 2026-12-21 by the test build of 3524eace, M6-15's merge; nothing that draws the edge has changed since) | The END OF FROSTING sign; zone 7's crushed nuts on the last rows; past them the frosting's wavy drip line, then the brown, porous dough band (D274) and the room beyond. Before: the M1 look in `docs/screenshots/m1/edge-1280x800.jpg` (cream frosting, the drip, dark brown dough). Zone 7's cream frosting reads grey-olive by the edge in the morning light (M7-14 looks at it) |
 
 ## Moments
 
