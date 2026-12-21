@@ -3,8 +3,9 @@
 // open-licence fonts."; the saves: "Do not register a service worker"; TECH-004: the production build runs "with
 // no server and no network requests". This is the static half of the rule, so that a later change cannot break it
 // unseen: the source, the page and the production bundle open no connection and name no address outside the page
-// but the namespace names below, and the build holds only the game's own kinds of file. The browser half (every
-// request of a played production build) is tests/e2e/offline.spec.ts.
+// but the namespace names below, and the build holds only the game's own kinds of file, with the notices and
+// licences that the others' work in it asks every copy to carry (licences.txt). The browser half (every request of
+// a played production build) is tests/e2e/offline.spec.ts.
 //
 // The bundle read is dist/ when it is newer than every source file (npm run check and verify build it just before
 // this step), else a production build made here in a temporary folder and removed afterwards.
@@ -60,10 +61,10 @@ const FORBIDDEN: [string, RegExp][] = [
   ['a remote style sheet', /@import\s+(?:url\(\s*)?["']?(?:[a-z]+:)?\/\//],
 ];
 
-/** The addresses in a text that are not on the list, with the file they are in. */
-function strangers(file: string, text: string): string[] {
+/** The addresses in a text that are not on the list (nor among those it quotes), with the file they are in. */
+function strangers(file: string, text: string, quoted: ReadonlySet<string> = new Set()): string[] {
   const out: string[] = [];
-  for (const m of text.matchAll(SCHEMED)) if (!(m[0] in ADDRESSES)) out.push(`${file}: ${m[0]}`);
+  for (const m of text.matchAll(SCHEMED)) if (!(m[0] in ADDRESSES) && !quoted.has(m[0])) out.push(`${file}: ${m[0]}`);
   for (const m of text.matchAll(PROTOCOL_RELATIVE)) out.push(`${file}: ${m[0]}`);
   return out;
 }
@@ -77,11 +78,54 @@ function forbidden(file: string, text: string): string[] {
 const SOURCE = [...walk('src'), 'index.html', ...walk('public')];
 /** The icons the page links (public/), each drawn here: the SVG written by hand, the PNGs rendered from it. */
 const ICONS = ['apple-touch-icon.png', 'icon-32.png', 'icon.svg'];
+/**
+ * The build's one text file (public/), for a person to read; nothing links to it or fetches it. The licences of the
+ * others' work in the build ask every copy to carry its copyright notice and licence: the MIT License's "The above
+ * copyright notice and this permission notice shall be included in all copies or substantial portions of the
+ * Software." (three.js, whose notice the minifier leaves out of the bundle, and the module-preload polyfill the
+ * bundler writes into it) and OFL 1.1's second condition, "each copy contains the above copyright notice and this
+ * license" (the three typefaces; D412). It quotes them word for word from their packages (checked below); after a
+ * dependency's update changes one, copy the new text from its file in node_modules.
+ */
+const LICENCES = 'licences.txt';
+/** Everything in public/, which every build copies as it is. */
+const PUBLIC = [...ICONS, LICENCES].sort();
 
 /** The @fontsource packages the font file bundles (src/ui/fonts.css), by package name. */
 function fontPackages(): string[] {
   const css = readFileSync('src/ui/fonts.css', 'utf8');
   return [...new Set([...css.matchAll(/node_modules\/@fontsource\/([a-z0-9-]+)\//g)].map((m) => m[1]))].sort();
+}
+
+/** A font package's licence file: its first line gives each of the family's files with its copyright notice; then the licence's text. */
+function fontLicence(pkg: string): { notices: string[]; text: string } {
+  const all = readFileSync(`node_modules/@fontsource/${pkg}/LICENSE`, 'utf8');
+  const nl = all.indexOf('\n');
+  const notices = [...new Set(all.slice(0, nl).split(/\s+\S+\.ttf:\s+/).map((s) => s.trim()))];
+  return { notices, text: all.slice(nl + 1).trim() };
+}
+
+/** Vite's bundler, Rolldown, writes a module-preload polyfill at the bundle's start (the one fetch allowed below). */
+const POLYFILL = /relList[\s\S]{0,120}modulepreload/;
+
+/**
+ * What licences.txt owes, each with what it is: for every runtime dependency in package.json, its copyright notices
+ * and licence (a font package's distinct notices and licence text; any other package's whole licence file), and the
+ * bundler's licence file when the bundle holds its polyfill.
+ */
+function owed(polyfill: boolean): [string, string][] {
+  const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { dependencies: Record<string, string> };
+  const out: [string, string][] = [];
+  for (const name of Object.keys(pkg.dependencies).sort()) {
+    const font = /^@fontsource\/(.+)$/.exec(name);
+    if (font) {
+      const { notices, text } = fontLicence(font[1]);
+      for (const n of notices) out.push([`${name}: its copyright notice`, n]);
+      out.push([`${name}: its licence's text`, text]);
+    } else out.push([`${name}: its licence file`, readFileSync(`node_modules/${name}/LICENSE`, 'utf8').trim()]);
+  }
+  if (polyfill) out.push(['rolldown: its licence file, for the module-preload polyfill', readFileSync('node_modules/rolldown/LICENSE', 'utf8').trim()]);
+  return out;
 }
 
 let made: string | null = null;
@@ -104,11 +148,11 @@ afterAll(() => {
 });
 
 /**
- * What a file of the build is: 'ok' for the page, its code and styles, a face of a bundled family and the icons;
- * else the kind of downloaded asset it would be.
+ * What a file of the build is: 'ok' for the page, its code and styles, a face of a bundled family, the icons and the
+ * licences; else the kind of downloaded asset it would be.
  */
 function kindOf(f: string, families: string[]): string {
-  if (f === 'index.html' || ICONS.includes(f)) return 'ok';
+  if (f === 'index.html' || PUBLIC.includes(f)) return 'ok';
   if (/^assets\/[A-Za-z0-9_-]+\.(js|css)$/.test(f)) return 'ok';
   const font = /^assets\/([a-z0-9-]+?)-(?:latin|latin-ext)-\d{3}-(?:normal|italic)-[A-Za-z0-9_-]+\.woff2$/.exec(f);
   if (font) return families.includes(font[1]) ? 'ok' : 'a font of a family not bundled on purpose';
@@ -167,14 +211,25 @@ describe('nothing from elsewhere, nothing sent anywhere (OOS-002 to OOS-008, SAV
     expect(kindOf('assets/glaze.ktx2', families)).toBe('a picture or texture');
     expect(kindOf('assets/logo.png', families)).toBe('a picture or texture');
     expect(kindOf('assets/thing.wasm', families)).toBe('a file of no known kind');
+    expect(kindOf('licences.txt', families)).toBe('ok');
+    expect(kindOf('readme.txt', families)).toBe('a file of no known kind');
+    expect(kindOf('assets/licences.txt', families)).toBe('a file of no known kind');
+    // an address the licence file quotes is let be there, and only there
+    const quoted = new Set(['https://example.org/font']);
+    expect(strangers('s', "'https://example.org/font'", quoted)).toEqual([]);
+    expect(strangers('s', "'https://example.org/font'")).not.toEqual([]);
+    expect(strangers('s', "'https://example.org/other'", quoted)).not.toEqual([]);
   });
 
   it('the source opens no connection and names no address outside the page', () => {
+    // the licence file may name the addresses the licences it quotes name (a project's page, the licence's FAQ),
+    // for a person to read; nothing loads it
+    const quoted = new Set(owed(true).flatMap(([, text]) => [...text.matchAll(SCHEMED)].map((m) => m[0])));
     const found: string[] = [];
     for (const file of SOURCE) {
       if (file.endsWith('.png')) continue;
       const text = readFileSync(file, 'utf8');
-      found.push(...strangers(file, text));
+      found.push(...strangers(file, text, file === `public/${LICENCES}` ? quoted : undefined));
       if (/\.(ts|html|css)$/.test(file)) found.push(...forbidden(file, code(text)));
     }
     expect(found).toEqual([]);
@@ -244,20 +299,36 @@ describe('nothing from elsewhere, nothing sent anywhere (OOS-002 to OOS-008, SAV
     expect(found).toEqual([]);
   });
 
-  it('the build holds only the game\'s own kinds of file: code, styles, the bundled font families and the icons (OOS-019, ART-005, AUD-001)', () => {
+  it('the build holds only the game\'s own kinds of file: code, styles, the bundled font families, the icons and the licences (OOS-019, ART-005, AUD-001)', () => {
     const dir = productionBuild();
     const families = fontPackages();
     expect(families).toEqual(['atkinson-hyperlegible-next', 'barlow-condensed', 'ibm-plex-mono']);
     const files = buildFiles(dir);
     const strays = files.filter((f) => kindOf(f, families) !== 'ok').map((f) => `${f}: ${kindOf(f, families)}`);
     expect(strays).toEqual([]);
-    // the page, its code, its styles, the music kit's worker, every face of the type table, the three icons
+    // the page, its code, its styles, the music kit's worker, every face of the type table, the three icons and the
+    // licences
     expect(files.filter((f) => f.endsWith('.woff2')).length).toBeGreaterThan(0);
-    for (const icon of ICONS) expect(files, icon).toContain(icon);
-    // and the source holds nothing to ship but code, styles and those icons
-    const sourceStrays = SOURCE.filter((f) => !/^src\/.+\.(ts|css)$/.test(f) && f !== 'index.html' && !ICONS.includes(f.replace(/^public\//, '')));
+    for (const f of PUBLIC) expect(files, f).toContain(f);
+    // and the source holds nothing to ship but code, styles, those icons and the licences
+    const sourceStrays = SOURCE.filter((f) => !/^src\/.+\.(ts|css)$/.test(f) && f !== 'index.html' && !(f.startsWith('public/') && PUBLIC.includes(f.slice('public/'.length))));
     expect(sourceStrays).toEqual([]);
-    expect(walk('public').map((f) => f.replace(/^public\//, '')).sort()).toEqual(ICONS);
+    expect(walk('public').map((f) => f.replace(/^public\//, '')).sort()).toEqual(PUBLIC);
+  });
+
+  it('the build carries the copyright notices and licences of the others\' work in it, word for word from their packages (TECH-003, D412)', () => {
+    const dir = productionBuild();
+    const files = buildFiles(dir);
+    expect(files).toContain(LICENCES);
+    const text = readFileSync(join(dir, LICENCES), 'utf8');
+    expect(text).toBe(readFileSync(`public/${LICENCES}`, 'utf8'));
+    const bundle = files.filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(dir, f), 'utf8')).join('\n');
+    const due = owed(POLYFILL.test(bundle));
+    // each font's notices, as split from its licence file's first line, are whole notices
+    for (const [what, owedText] of due) {
+      if (what.endsWith('copyright notice')) expect(owedText, what).toMatch(/^Copyright \d{4}(?:(?!\.ttf\b).)*$/);
+    }
+    expect(due.filter(([, owedText]) => !text.includes(owedText)).map(([what]) => what)).toEqual([]);
   });
 
   it('every bundled font is open-licence, with its licence text in its package', () => {

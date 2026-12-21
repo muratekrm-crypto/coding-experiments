@@ -6518,7 +6518,7 @@ Numbered, newest last. One or two sentences of reasoning each.
     (`src/content/credits.ts`), but the licence's text is not in `dist/`; OFL 1.1's second condition asks
     each copy to carry the copyright notice and the licence. M7-4 (CREDITS) ships the text; the test's list
     of the build's files then takes the new file, with its reason (`docs/JOBS.md`, M7-4). (Corrected the
-    same day: the first wording said the Credits name no font.)
+    same day: the first wording said the Credits name no font.) (Done in M7-4a: D418.)
 - **D413. The name check: what counts as a clash (M7, job M7-3; ORIG-001 to ORIG-006).**
   - The brief: "Before fixing any proper name (the game, the diner, tools, crew, achievements), consider
     whether it is a trademark or the name of a known game or product, and pick another if it is. "Hold the
@@ -6615,3 +6615,75 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected:* a second link in the settings beside the overlay's switch (a new kind of settings row,
     rippling into the settings inventory, the screenshot matrix and the focus tests, for a button that does
     nothing on the title).
+- **D418. Every build carries the notices and licences of the others' work in it, in `licences.txt` (M7, job
+  M7-4a; TECH-003, DEL-009; D412's last bullet).**
+  - three.js's MIT License asks that "The above copyright notice and this permission notice shall be
+    included in all copies or substantial portions of the Software.", and OFL 1.1's second condition that
+    each copy of the fonts contain "the above copyright notice and this license". The minified bundle drops
+    three.js's notice, and until now the build held no licence text for the typefaces (D412, *Left for
+    later*).
+  - `public/licences.txt` (plain text, about 8 KB), which Vite copies to the root of every build: three.js's
+    licence file; Rolldown's, for the module-preload polyfill it writes at the start of the bundle; and each
+    typeface's copyright notices with the OFL 1.1 text, all word for word from their packages in
+    `node_modules`. Nothing links to it or fetches it; it is for a person to read.
+  - `tests/content/offline.test.ts` (now 9 tests): the production build's file equals `public/licences.txt`
+    and holds, word for word, what each runtime dependency in `package.json` owes (a font package's distinct
+    notices and licence text, any other package's whole licence file), and Rolldown's licence file while the
+    bundle holds the polyfill. `public/` may hold only the three icons and this file (`PUBLIC`), and the
+    addresses the quoted licences name (a project's page, the licence's FAQ) are allowed in this file alone.
+    After an update changes a dependency's licence, copy the new text from its file in `node_modules`.
+  - D412's *Left for later* is done.
+  - *Rejected:* keeping three.js's banner comment in the bundle (it names the licence but does not carry its
+    text, and covers no typeface); fetching the licences at run time (the game asks for nothing but its own
+    files).
+- **D419. The in-game Credits stay as they are; `docs/CREDITS.md` holds the rest (M7, job M7-4a; DEL-009).**
+  - `src/content/credits.ts` already names three.js, the three typefaces and the build tools, each with its
+    licence, on the title screen's Credits and on the ending's receipt; the licence texts ship in
+    `licences.txt` (D418). `docs/CREDITS.md` gives every package of `package.json` with its exact version,
+    its licence and what it is used for; Rolldown, which comes with Vite; and each typeface's weights,
+    copyright line and designers.
+  - The designers' names are from Google Fonts' metadata for each family (the packages do not name them),
+    and were read again from the google/fonts repository at the merge: Jeremy Tribby; Braille Institute,
+    Applied Design Works, Elliott Scott, Megan Eiswerth and Letters From Sweden; Mike Abbink and Bold
+    Monday.
+  - The maker's name in the Credits stays the marked placeholder `credits.maker`, for whoever ships the
+    game: the brief says "Do not invent a studio or a person."
+  - *Rejected:* adding the designers to the in-game Credits (new strings in both languages and a longer
+    receipt, for names the licences do not ask the game to show).
+- **D420. The store page gives the model players' times, and says that they are (M7, job M7-4a; DEL-011).**
+  - `docs/STORE_PAGE_DRAFT.md` gives about 4 h 20 min to the last sprinkle at a steady pace, 3 h 25 min for
+    an expert and 6 h 15 min for a casual player: the balance simulator's times to the bell on five donuts
+    (`docs/BALANCE.md`: 4:18 to 4:26, 3:24 to 3:29, 6:14 to 6:19), and says that no person's time has been
+    measured yet. The README gives the steady time alone.
+  - Its counts were checked against the tables at the merge: 62 items over 231 levels, 40 tickets, 24 house
+    rules, 24 finds and the hair, and 33 plaques (the table's other two entries are the Second Helping's
+    badges).
+  - Its jokes are the game's own lines, and its one line about the pay ($314,159.26, before deductions) is
+    the brief's own.
+  - M7-4b writes the times again from the final balance report (after LG-10), and from people's times if a
+    playtest sends any back (`docs/PLAYTEST.md`).
+- **D421. What the disclosure counts as made by the AI system (M7, job M7-4a; DEL-010, ORIG-007).**
+  - `docs/DISCLOSURE.md` counts as made by the AI system everything in the repository that it wrote: the
+    code, the text in both languages, the pictures and the sounds (made by that code while the game runs),
+    the documents, and the brief. The brief was written with the same system in an earlier session:
+    `docs/SPEC.md` is byte for byte the build prompt on the research branch, whose commits are the AI
+    system's. Not made by it: the typefaces, three.js and the tools the game is built and tested with, each
+    named with its authors or its licence.
+  - What a person did: gave the brief, looked at the demos (a preview page, pictures and recordings) and
+    answered questions, among them how three of the balance checks are judged (D216, D228, D237). The
+    history bears it out: every commit after the repository's first (a one-line README) is the AI system's.
+  - It names the system and its maker ("Claude, made by Anthropic") and no model or version, and it names no
+    person. It says what no person has checked yet: the Turkish, by a native speaker, and a playtest.
+- **D422. The README and the credits are checked against the code (M7, job M7-4a; DEL-002, DEL-009).**
+  - `tests/content/readme.test.ts` (2 tests, in the content tests): the README's controls table must be the
+    Employee Handbook's Controls page as `DEFAULT_BINDINGS` binds it (`controlLines`, with every row shown
+    and the key names the game uses where it knows no layout), and the README must name every folder of
+    `src/`, `tools/` and `tests/` and every entry of `docs/`. A new binding, row, folder or document without
+    its line in the README fails the check.
+  - `tests/content/tables.test.ts`: `docs/CREDITS.md`'s two package tables must list every package of
+    `package.json` at the version it is pinned to, installed at that version, with the licence its own
+    `package.json` declares, and the credits must give each typeface's copyright notices as its licence file
+    does.
+  - The README's other facts (how long check and verify take, the playtime) are not tested; M7-4b writes
+    them again from the last runs. Opened from the disk (`file://`), the build stays blank (Chromium refuses
+    its module script there); the README says so, and M7-4b's `KNOWN_ISSUES.md` takes it.

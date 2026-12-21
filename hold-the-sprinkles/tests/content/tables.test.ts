@@ -57,4 +57,25 @@ describe('content tables', () => {
       for (const p of c.packages) expect(used, `${c.name}: ${p}`).toContain(p);
     }
   });
+
+  it('lists every package in docs/CREDITS.md, at the exact version it is pinned to, with the licence the package declares (DEL-009, TECH-003)', () => {
+    const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { dependencies?: Record<string, string>; devDependencies?: Record<string, string> };
+    const pinned: Record<string, string> = { ...pkg.dependencies, ...pkg.devDependencies };
+    const doc = readFileSync('docs/CREDITS.md', 'utf8');
+    // the packages' tables: | `name` | version | licence | used for |
+    const rows = new Map([...doc.matchAll(/^\| `([^`]+)` \| ([^|]+?) \| ([^|]+?) \| [^|]+ \|$/gm)].map((m) => [m[1], { version: m[2], licence: m[3] }]));
+    expect([...rows.keys()].sort()).toEqual(Object.keys(pinned).sort());
+    for (const [name, version] of Object.entries(pinned)) {
+      // pinned exactly, and installed at that version
+      expect(version, name).toMatch(/^\d+\.\d+\.\d+$/);
+      const own = JSON.parse(readFileSync(`node_modules/${name}/package.json`, 'utf8')) as { version: string; license?: string };
+      expect(own.version, name).toBe(version);
+      expect(rows.get(name), name).toEqual({ version, licence: own.license });
+    }
+    // each typeface's copyright line, as the first line of its package's licence file gives it (once for each font file)
+    for (const name of Object.keys(pinned).filter((n) => n.startsWith('@fontsource/'))) {
+      const first = readFileSync(`node_modules/${name}/LICENSE`, 'utf8').split('\n')[0];
+      for (const notice of new Set(first.split(/\s+\S+\.ttf:\s+/).map((s) => s.trim()))) expect(doc, name).toContain(notice);
+    }
+  });
 });

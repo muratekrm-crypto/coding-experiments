@@ -842,7 +842,8 @@ the work does not wait for the answer.
   beacon and a fetch after load), `smoke.spec.ts` 2 of 2, the content tests 126. On the merged tree
   (d95c3a03), beside two jobs' work: `offline`, `smoke` and `matrix`, 26 of 26 passed in 18.2 minutes (the
   offline test 3.5 minutes: 24 requests, all while loading, none after; the matrix's screens fit with the
-  new names). Left for later: the fonts' licence text does not ship with the build (M7-4).
+  new names). Left for later: the fonts' licence text did not ship with the build (shipped since M7-4a,
+  D418).
 - Merged 2026-12-21 at about 16:40 UTC: M7-7 (tier 3, the performance overlay and the run log, D414 to
   D417), started at about 15:25 UTC in the second slot (D391). The overlay (`src/ui/perf.ts`, the backquote
   key or the setting) shows every figure the brief names, over the last 5 s of frames: the frame time's
@@ -858,10 +859,28 @@ the work does not wait for the answer.
   content tests 126, `perf.spec.ts` 5 of 5 (its export test in the check, about 19 s), `hudlayout.spec.ts`
   15 of 15 with the eight-line overlay, the saves run-log test and comfort's overlay test, all passed.
   Looked at: the overlay at 1280 x 800 in English and Turkish (`docs/screenshots/m7/perf/`; in Turkish its
-  first two lines wrap only when frames take thousands of milliseconds, as in the headless browser).
-- Started 2026-12-21 at about 16:42 UTC: M7-4a (tier 2, the deliverable documents but KNOWN_ISSUES and the
-  final BALANCE: README, PLAYTEST, CREDITS with the fonts' licence text in the build, DISCLOSURE,
-  STORE_PAGE_DRAFT) in the second slot (D391), beside M6-16, from M7-7's merge.
+  first two lines wrap only when frames take thousands of milliseconds, as in the headless browser). On the
+  merged tree (b3e23f2f), beside two jobs' runs: `perf`, `saves`, `hudlayout`, `matrix`, `textsize`,
+  `padfocus`, `gamepad`, `diner` and `comfort`, 122 of 122 passed in 1.1 hours.
+- Merged 2026-12-21 at about 17:50 UTC: M7-4a (tier 2, the deliverable documents but KNOWN_ISSUES and the
+  final BALANCE, D418 to D422), started at about 16:42 UTC in the second slot (D391). New: the game's README
+  (what it is; install, run, build and verify; the 20 rows of controls as the defaults bind them; the
+  comfort options; where everything lives), and a root README that points to it; `docs/PLAYTEST.md`, one
+  page for a person's first session (seven checks, from the first minute's plucking and each camera mode to
+  the frame rate, with how to open the overlay, export the run log and what to send back); `docs/CREDITS.md`
+  (every package at its exact version with its licence and use, and the typefaces with their designers,
+  D419); `docs/DISCLOSURE.md` (what the AI system made, what it did not, and what a person did, D421); and
+  `docs/STORE_PAGE_DRAFT.md` (a hook, a short description, five feature bullets, the model players'
+  playtimes said as such, and the comfort features, D420). Every build now carries `licences.txt`, the
+  notices and licence texts of three.js, Rolldown and the three typefaces, word for word from their packages
+  (D418), which closes the fonts' open problem. The README's controls and map and the credits' packages are
+  checked against the code (D422). DEL-002, DEL-006 to DEL-011, TECH-003 and ORIG-007 done. `npm run check`
+  on the merge: PASS (11/11 steps, 909 s). The job's own runs: type check and lint, the content tests 130 in
+  16 files, a production build whose `licences.txt` equals the source's, and each new test failing on a
+  planted mistake. Checked at the merge: the typefaces' designers against Google Fonts' metadata, the store
+  page's counts against the tables, and the disclosure's account against the history. Nothing starts in the
+  second slot after it: the M7 jobs left share the world stream's files (M7-1, M7-8, M7-10, M7-13) or are
+  better run late (M7-5, M7-11, M7-12, LG-10), and M6-25 waits for the slot to be empty (D391).
 - Merged 2026-12-21 at about 13:30 UTC: M6-21 (tier 4, the full feedback table, D395 to D402), started at
   about 05:20 UTC. The table is typed content that the renderer, the display and the map read: 62 rows, one
   for every kind of event and two for what is noticed without one, each with what is seen and heard, its
@@ -925,7 +944,7 @@ the work does not wait for the answer.
   (`settings.shiftClock` exists, but nothing shows it and the settings screen has no switch for it yet;
   M6-23; best times already use the shift clock, D181); VER-021, text length limits for every table (M6-12).
 - Left for M7: LG-10 (room on the thinnest band edges, D255) with the late bands of D190 (task 92d) before
-  M7-14, the final review; VER-022 and TECH-003 (M7-4 writes `docs/CREDITS.md`).
+  M7-14, the final review; VER-022 (TECH-003 is done: `docs/CREDITS.md`, M7-4a, D419).
 
 ### Done in M0
 - `docs/SPEC.md` saved unchanged; project skeleton; `npm run check` / `npm run verify` pipeline; the
@@ -1662,8 +1681,6 @@ the work does not wait for the answer.
 - The colour wave and a zone's light are faint in full frames (2.5 to 8% of the flash budget): they can be
   made stronger if the user asks (D400; M6-21's demo).
 - The rules' list of removed cells drops what is over 4,096 a frame without notice (D401; M7-13).
-- The fonts' licence text does not ship with the build (OFL 1.1's second condition; the Credits name the
-  families and their licence; D412; M7-4a).
 - `vitest list` cannot collect the sharded find tests (they register in a loop); `vitest run` is fine.
 - The ending's browser test takes 3.0 minutes of its 240 s since M6-17 (2.6 before; 3.4 with the post pass
   on the test preset, which is why the test preset has none, D272). The screens staged after the bell were

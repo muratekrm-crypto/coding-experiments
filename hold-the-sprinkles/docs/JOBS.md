@@ -130,10 +130,19 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   in `public/`); then add the new file to `tests/content/offline.test.ts`' list of the build's files, with
   its reason (D412). `docs/NAMECHECK.md` holds the name check, for DISCLOSURE (D413). Split on 2026-12-21:
   M7-4a writes README, PLAYTEST, CREDITS (with the fonts' licence text), DISCLOSURE and STORE_PAGE_DRAFT
-  (*Running from 2026-12-21*, job M7-4a; D391); M7-4b writes KNOWN_ISSUES after M7-13 and the final BALANCE
-  after LG-10, and brings the others up to date. Note from M7-7: PLAYTEST's words for the overlay and the
-  run log are in D414 to D417.
-- **M7-5** The gallery of about a dozen of the game's best moments.
+  (*Ran 2026-12-21, merged*, job M7-4a; D418 to D422); M7-4b writes KNOWN_ISSUES after M7-13 and the final
+  BALANCE after LG-10, and brings the others up to date. Note from M7-7: PLAYTEST's words for the overlay
+  and the run log are in D414 to D417. Notes from M7-4a: the README gives verify's last full run (5,400 s on
+  2026-12-19) and the steady player's 4 h 20 min, and the store page the three model players' times: write
+  them again from M6-25's and M7-6's runs and from the final balance report. Opened from the disk
+  (`file://`), the build stays blank (Chromium refuses its module script there; the README says so): one for
+  KNOWN_ISSUES. `tests/content/readme.test.ts` fails when the README does not name a folder of `src/`,
+  `tools/` or `tests/` or an entry of `docs/` (KNOWN_ISSUES.md takes its line in the README's map as it is
+  written), and `tests/content/offline.test.ts` when `public/` holds a file its `PUBLIC` list does not
+  (D422, D418).
+- **M7-5** The gallery of about a dozen of the game's best moments. Note from M7-4a: the README must name
+  every entry of `docs/` (`tests/content/readme.test.ts`, D422): a new folder for the gallery takes its line
+  in the README's map.
 - **M7-6** `npm ci && npm run verify` from a clean clone, and the final report.
 - Recurring: a demo for the user after each big update.
 
@@ -468,6 +477,6 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 3. M6: M6-1 to M6-24 and M6-26 to M6-33, then M6-25 (demo). From 2026-12-20 the jobs left run in two
    streams, two at a time (D340): M6-9, M6-14, M6-20, M6-24, M6-15; and M6-7, M6-19, M6-21, M6-16. From
    2026-12-21 the first stream's slot takes M7 jobs that keep to their own files, M7-2, M7-9, M7-3, M7-7 and
-   then M7-4a; M6-25 runs with nothing beside it (D391).
+   then M7-4a, after which the slot stays empty; M6-25 runs with nothing beside it (D391).
 4. M7: M7-1 to M7-13, LG-10 (with the late bands of D190), then M7-14 (the final review) and the demo.
 5. Stretch goals S-1 to S-4, only after every check passes.
