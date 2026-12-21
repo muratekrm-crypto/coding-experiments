@@ -1,6 +1,6 @@
 // Verification layer 7 (screens), the honesty part: the sprinkles drawn near
 // the player are exactly the grid's bits for those cells, and the far field's
-// density matches the grid's counts, on the CPU side and in the textures the
+// density and colour match the grid's bits, on the CPU side and in the textures the
 // GPU actually samples.
 //
 // Node plays a short shift (pluck until the pouch is full, walk to the chute,
@@ -131,9 +131,11 @@ test('the drawn sprinkles are exactly the grid and the far field matches its cou
     expect(r.extra, `${where}: instances with no grid bit`).toBe(0);
     expect(r.twice, `${where}: instances drawn twice`).toBe(0);
     expect(r.densityWrong, `${where}: cells whose density byte is not the grid's count`).toBe(0);
+    expect(r.colourWrong, `${where}: cells whose far colour is not that of the pieces the grid holds`).toBe(0);
     expect(r.gpuChecked, `${where}: cells read back from the GPU`).toBe(512 * 256);
     expect(r.gpuMaskWrong, `${where}: GPU mask texels that disagree with the grid`).toBe(0);
     expect(r.gpuDensityWrong, `${where}: GPU density texels that disagree with the grid`).toBe(0);
+    expect(r.gpuColourWrong, `${where}: GPU colour texels that disagree with the grid`).toBe(0);
   }
   const last = checks[checks.length - 1];
   expect(last.removed, 'the page plucked what Node plucked').toBe(removed);

@@ -66,16 +66,22 @@ export interface QualityPreset {
   fullRoom: boolean;
 }
 
+// The near field reaches `radius`, handing its pieces to the frosting over the last `fade` metres (field.ts).
+// High's reach is 15 m: every tile any part of which lies within it is drawn, and in the densest zone that
+// keeps the live instances under the brief's 150,000 (tests/e2e/field.spec.ts measures it).
 export const PRESETS: Record<PresetId, QualityPreset> = {
-  high: { field: { radius: 17, lod0: 4, lod1: 8 }, detail: 1, maxPixelRatio: 2, aniso: 3, post: { bloomLevels: 5 }, fullRoom: true },
-  medium: { field: { radius: 13, lod0: 3.5, lod1: 7.5 }, detail: 0.7, maxPixelRatio: 1.5, aniso: 3, post: { bloomLevels: 4 }, fullRoom: true },
-  low: { field: { radius: 8.5, lod0: 3, lod1: 6 }, detail: 0.35, maxPixelRatio: 1, aniso: 2, post: { bloomLevels: 0 }, fullRoom: false },
+  high: { field: { radius: 15, fade: 4, lod0: 4, lod1: 8 }, detail: 1, maxPixelRatio: 2, aniso: 3, post: { bloomLevels: 5 }, fullRoom: true },
+  medium: { field: { radius: 13, fade: 3.5, lod0: 3.5, lod1: 7.5 }, detail: 0.7, maxPixelRatio: 1.5, aniso: 3, post: { bloomLevels: 4 }, fullRoom: true },
+  low: { field: { radius: 8.5, fade: 2.5, lod0: 3, lod1: 6 }, detail: 0.35, maxPixelRatio: 1, aniso: 2, post: { bloomLevels: 0 }, fullRoom: false },
   // Software rendering in automated tests: small but still honest (the painted band takes over sooner). The
   // whole room in reflections, as Medium and High; no post pass, which in software adds about an eighth
   // to a long browser test (the ending's: 3.0 min without it, 3.4 with it, 2.6 before the look had one).
   // The screens and tests/e2e/look.spec.ts ask for High, post pass and all.
-  test: { field: { radius: 4.5, lod0: 2.5, lod1: 3.5 }, detail: 0.5, maxPixelRatio: 1, aniso: 2, post: { bloomLevels: 0 }, fullRoom: true },
+  test: { field: { radius: 4.5, fade: 1.5, lod0: 2.5, lod1: 3.5 }, detail: 0.5, maxPixelRatio: 1, aniso: 2, post: { bloomLevels: 0 }, fullRoom: true },
 };
+
+/** For tests: the near field drawn round another point (surface u, v), with other radii (renderer.holdField). */
+export type FieldHold = Partial<FieldQuality> & { at?: [number, number] };
 
 /** Where the eye is and where it looks. Position is interpolated between ticks; angles are live. */
 export interface View {
@@ -357,6 +363,11 @@ export class GameRenderer {
 
   private readonly assets: ToppingAssets[];
   private readonly donut: DonutUniforms;
+  private readonly donutMesh: Mesh;
+  /** For tests (null in play): the light held at a time of day, as the share removed that brings it. */
+  private dayHeld: number | null = null;
+  /** For tests (null in play): the near field drawn round another point, or with other radii. */
+  private fieldHeld: FieldHold | null = null;
   private readonly backdrop: Backdrop;
   private passMeshes: Mesh[] = [];
   private lamp: { on: Mesh; off: Mesh } | null = null;
@@ -439,6 +450,7 @@ export class GameRenderer {
     this.tex = new WorldTextures(this.gl);
     // the straggler glow: where (the tile flags), how strong on the pieces and on the glaze, and its colour
     this.shared.uTileData = { value: this.tex.tileData };
+    this.shared.uFieldAt = { value: new Vector4(0, 0, 0, 0) };
     this.shared.uStraggler = { value: new Vector3(0, 0, 0) };
     this.shared.uStragglerCol = { value: new Vector3(...linearRgb(STRAGGLER_GLOW)) };
     // the Fan Remote's swath, on the glaze and on the pieces lying in it (glsl.ts, GUST)
@@ -448,6 +460,7 @@ export class GameRenderer {
     this.assets = makeToppingAssets(this.shared, false);
     const donut = makeDonut(this.shared, this.tex, false);
     this.donut = donut.uniforms;
+    this.donutMesh = donut.mesh;
     this.field = new SprinkleField(this.assets, this.tex, PRESETS.high.field);
     this.highlight = new Highlight(this.assets, false);
     this.fx = new Effects(this.assets, this.shared, false);
@@ -489,7 +502,7 @@ export class GameRenderer {
   setWorld(sim: Sim): void {
     this.tex.setWorld(sim);
     // a shift loaded or begun starts in its own time of day at once
-    this.daylight.snap(removedShare(sim));
+    this.daylight.snap(this.dayHeld ?? removedShare(sim));
     this.spot.snap(sim, sim.s.p.u, sim.s.p.v);
     this.applySpot();
     this.applyDaylight();
@@ -653,7 +666,7 @@ export class GameRenderer {
     const id: PresetId = s.preset === 'auto' ? auto : s.preset;
     if (id !== this.presetId) {
       this.presetId = id;
-      this.field.setQuality(PRESETS[id].field);
+      this.field.setQuality(this.fieldQuality());
     }
     this.donut.uDetail.value = PRESETS[id].detail;
     this.donut.uAniso.value = PRESETS[id].aniso;
@@ -699,6 +712,64 @@ export class GameRenderer {
     return { near, painted: this.tex.patternsInPalette() };
   }
 
+  /** The near field's radii: the preset's, or what a test holds. */
+  private fieldQuality(): FieldQuality {
+    const h = this.fieldHeld;
+    const q = PRESETS[this.presetId].field;
+    return h ? { radius: h.radius ?? q.radius, fade: h.fade ?? q.fade, lod0: h.lod0 ?? q.lod0, lod1: h.lod1 ?? q.lod1 } : q;
+  }
+
+  /**
+   * For tests: draw the near field round another point (surface u, v) and with other radii, the camera where it
+   * is, or round the player with the preset's radii again (null). With it a patch far off can be drawn as models,
+   * to set beside the same patch drawn by the frosting shader.
+   */
+  holdField(hold: FieldHold | null): void {
+    this.fieldHeld = hold;
+    this.field.setQuality(this.fieldQuality());
+  }
+
+  /** For tests: draw the light of a time of day (an index into DAYLIGHT), whatever the progress, or follow the progress again (null). */
+  holdDaylight(stage: number | null): void {
+    this.dayHeld = stage === null ? null : stage <= 0 ? 0 : DAYLIGHT[Math.min(stage, DAYLIGHT.length - 1) - 1].until;
+    if (this.dayHeld !== null) {
+      this.daylight.snap(this.dayHeld);
+      this.applyDaylight();
+    }
+  }
+
+  /**
+   * For tests: what the last frame's scene costs to draw, in software rendering the work of the rasteriser too:
+   * the scene drawn `n` times as the last frame drew it (made to finish each time by reading a pixel back), and
+   * again without the donut's frosting and without the near field. Median milliseconds of each; the frosting's own
+   * cost is all less noDonut, the near field's all less noField.
+   */
+  costProbe(n: number): { all: number; noDonut: number; noField: number } {
+    const gl = this.gl;
+    const ctx = gl.getContext();
+    const px = new Uint8Array(4);
+    const kids = this.scene.children;
+    const was = kids.map((k) => k.visible);
+    const time = (hide: unknown): number => {
+      kids.forEach((k, i) => (k.visible = was[i] && k !== hide));
+      const ms: number[] = [];
+      for (let i = 0; i < n; i++) {
+        const t0 = performance.now();
+        this.post.begin(gl);
+        gl.clear(true, true, false);
+        gl.render(this.scene, this.camera);
+        this.post.end(gl);
+        ctx.readPixels(0, 0, 1, 1, ctx.RGBA, ctx.UNSIGNED_BYTE, px);
+        ms.push(performance.now() - t0);
+      }
+      ms.sort((a, b) => a - b);
+      return ms[ms.length >> 1];
+    };
+    const out = { all: time(null), noDonut: time(this.donutMesh), noField: time(this.field.group) };
+    kids.forEach((k, i) => (k.visible = was[i]));
+    return out;
+  }
+
   /** For tests: hold the tilt-shift off whatever the settings say (true), or let them decide again (false). */
   holdTiltOff(off: boolean): void {
     this.post.tiltHeldOff = off;
@@ -707,7 +778,7 @@ export class GameRenderer {
 
   setPreset(id: PresetId): void {
     this.presetId = id;
-    this.field.setQuality(PRESETS[id].field);
+    this.field.setQuality(this.fieldQuality());
     this.donut.uDetail.value = PRESETS[id].detail;
     this.donut.uAniso.value = PRESETS[id].aniso;
     this.resize(this.width, this.height);
@@ -1345,7 +1416,10 @@ export class GameRenderer {
       this.lampLit = lit;
     }
 
-    this.field.update(sim, view.u, view.v);
+    const held = this.fieldHeld?.at;
+    this.field.update(sim, held ? held[0] : view.u, held ? held[1] : view.v);
+    const band = this.field.band();
+    (this.shared.uFieldAt.value as Vector4).set(this.field.atU / DU, (this.field.atV + V_MAX) / DV, band[0], band[1]);
     this.tex.sync(sim);
     // stragglers glow where the tile flags say, swelling slowly
     const swell = stragglerSwell(this.time, this.reduceFlashing);
@@ -1461,7 +1535,7 @@ export class GameRenderer {
     if (flyShadow) this.placed.extraBlobs.push(flyShadow[0], flyShadow[1], flyShadow[2]);
     const spotMoved = this.spot.update(sim, view.u, view.v, dt);
     if (spotMoved) this.applySpot();
-    if (this.daylight.update(removedShare(sim), dt) || spotMoved) this.applyDaylight();
+    if (this.daylight.update(this.dayHeld ?? removedShare(sim), dt) || spotMoved) this.applyDaylight();
     this.beacons.update(sim, dt, this.reduceFlashing);
     (this.shared.uKeyCol.value as Vector3).copy(this.keyBase).multiplyScalar(1 - this.moments.dim);
     const nb = this.placed.nearest(sim, view.u, view.v, this.blobTmp);

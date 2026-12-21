@@ -103,6 +103,32 @@ vec3 vnoiseD(vec2 p) {
 `;
 
 /**
+ * GLSL (after TORUS and HASH): the hand-over between the near field's pieces (geometry, field.ts) and the
+ * frosting's (painted or in the mean, donut.ts). In a band round the field's centre each piece goes over at
+ * its own distance, picked by its own hash, so the edge is a dither some metres wide, not a line. Both
+ * shaders decide every piece by these two functions, so each piece is drawn by one of them, never both and
+ * never neither.
+ */
+export const FIELD_FADE = /* glsl */ `
+uniform vec4 uFieldAt;   // the field's centre (cell x, cell y), where the band starts and where it ends (metres)
+
+// Metres from the field's centre to a point (cell coordinates), round the ring at the ring's radius midway.
+float fieldDist(vec2 c) {
+  float du = c.x - uFieldAt.x;
+  du -= GU * round(du / GU);
+  float vm = -V_MAX + 0.5 * (c.y + uFieldAt.y) * DV;
+  return length(vec2(du * (R_MAJOR + R_TUBE * sin(vm)) * DU, (c.y - uFieldAt.y) * CELL_H));
+}
+// 0 before the band, 1 past it, and between: the share of the pieces there that the frosting draws.
+float fieldFade(vec2 c) {
+  return clamp((fieldDist(c) - uFieldAt.z) / max(uFieldAt.w - uFieldAt.z, 1e-3), 0.0, 1.0);
+}
+// A piece's turn in the band, 0..1, from its second hash (h2 = hash32(h ^ 0x68bc21eb), field.ts): it is
+// geometry while the fade is below its turn, and the frosting's from there on.
+float fadeTurn(uint h2) { return float(h2 >> 16u) * (1.0 / 65536.0); }
+`;
+
+/**
  * The Fan Remote's swath (renderer.ts, gustFootprint), drawn on the glaze
  * (donut.ts) and on the pieces lying in it (field.ts). Needs TORUS.
  */
@@ -686,21 +712,31 @@ float fresnel(float f0, float ndv) {
 // Candy: a sugar shell over a coloured body. Saturated colour that keeps itself on the shaded side,
 // a broad soft sheen from the lamps and a small glint, and the room in its shell at a grazing look.
 // The pieces in the near field (field.ts) and the pieces painted on the glaze (donut.ts) are both lit
-// here, so nothing changes where one hands over to the other.
-vec3 candyLight(vec3 albedo, vec3 n, vec3 V, float gloss, float contact) {
-  vec3 dl = diffuseLight(n);
-  vec3 col = albedo * dl * contact;
+// here, so nothing changes where one hands over to the other. The far field lights many faces at once with
+// their mean normal: rho is how closely they keep to it (the length of their mean, 1 for one face), and the
+// glints widen as they spread (Toksvig), keeping their light: a round piece glints somewhere whatever its turn.
+float spreadShine(float s, float rho) { return s * rho / (rho + s * (1.0 - rho)); }
+// The light in parts, for an albedo a: a * kd + a * a * kb + ks (so one set of faces can light many colours).
+void candyParts(vec3 n, vec3 V, float gloss, float contact, float rho, out vec3 kd, out vec3 kb, out vec3 ks) {
+  kd = diffuseLight(n) * contact;
   // light that went into the candy and came out coloured: the shaded side keeps its colour
   float back = 1.0 - max(dot(n, uKeyDir), 0.0);
-  col += albedo * albedo * uKeyCol * (0.12 * back) * contact;
+  kb = uKeyCol * (0.12 * back) * contact;
   float ndv = max(dot(n, V), 0.0);
   float fr = fresnel(0.04, ndv);
-  col += uKeyCol * specTerm(n, V, uKeyDir, mix(10.0, 48.0, gloss)) * (0.1 + 0.25 * gloss) * contact;
-  col += uKeyCol * specTerm(n, V, uKeyDir, 220.0) * gloss * 0.22 * contact;
-  col += uFillCol * specTerm(n, V, uFillDir, mix(12.0, 60.0, gloss)) * gloss * 0.12;
+  ks = uKeyCol * specTerm(n, V, uKeyDir, spreadShine(mix(10.0, 48.0, gloss), rho)) * (0.1 + 0.25 * gloss) * contact;
+  ks += uKeyCol * specTerm(n, V, uKeyDir, spreadShine(220.0, rho)) * gloss * 0.22 * contact;
+  ks += uFillCol * specTerm(n, V, uFillDir, spreadShine(mix(12.0, 60.0, gloss), rho)) * gloss * 0.12;
   // a piece is a few pixels across: the room's outline, the window and the lamp overhead are all it shows
-  col += envLite(reflect(-V, n), 1.0 - gloss * 0.7) * fr * (0.25 + 0.4 * gloss) * contact;
-  return col;
+  ks += envLite(reflect(-V, n), 1.0 - gloss * 0.7) * fr * (0.25 + 0.4 * gloss) * contact;
+}
+vec3 candyLightSpread(vec3 albedo, vec3 n, vec3 V, float gloss, float contact, float rho) {
+  vec3 kd, kb, ks;
+  candyParts(n, V, gloss, contact, rho, kd, kb, ks);
+  return albedo * kd + albedo * albedo * kb + ks;
+}
+vec3 candyLight(vec3 albedo, vec3 n, vec3 V, float gloss, float contact) {
+  return candyLightSpread(albedo, n, V, gloss, contact, 1.0);
 }
 
 vec3 applyFog(vec3 col, float dist) {

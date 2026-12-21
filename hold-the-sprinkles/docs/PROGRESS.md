@@ -682,6 +682,29 @@ the work does not wait for the answer.
   stub pad and the opening played on it), the interface stream's next job (D340). M6-19 (the near and far
   field) runs on beside it. M6-20's browser tests, and the specs it did not run (`screens`, `map`,
   `coldopen`, `moments`), run on the merged tree at the same time.
+- Merged 2026-12-21 at about 05:15 UTC: M6-19 (tier 4, the near and far field agree, D362 to D370), started
+  2026-12-20 at about 23:10 UTC. The far field is drawn from a texture of every cell's pieces, filled from
+  the grid with the simulation's own choice of each piece's colour, so from any distance it shows the
+  colours the grid holds there; the honesty check compares every cell's far colour with the grid, on the CPU
+  and read back from the GPU (D362). The near field hands over to the frosting piece by piece in a band at
+  the edge of its reach, so the ring is gone (D363); far pieces are lit as they are seen and cover what
+  their models hide (D364, D365); LOD 1 and 2 shade like LOD 0 (D366); without a post pass the far mix is
+  made in display space (D367); ground with a few pieces left reads as worked glaze, never as clean (D368);
+  High's reach is 15 m, inside the instance budget (D369); the field tests' bounds come from measurement
+  (D370). In review the far colour's choice of variant was changed to call the simulation's own functions
+  instead of a copy of them, so the honesty check's truth cannot drift from the near field. ART-011 and
+  VER-067 done; VER-055's evidence updated. `npm run check` on the merge: PASS (11/11 steps, 694 s), run in
+  a separate worktree on its own ports while M6-20's merged-tree tests ran. The job's own runs on its final
+  source: the new `field.spec` 9 of 9 (17.5 min), `colourblind`, `honesty` and `look` 10 passed, `zones` and
+  the far screens 10 passed, vitest 82 passed in the files it ran. Costs: the frosting about 10% more in
+  software rendering, the test preset about twice the instances, and a whole fill of the pieces texture 0.33
+  to 0.42 s. Pictures in `docs/screenshots/m6/field/` (looked at: the ring standing before and after, sparse
+  ground at 20 m before and after, thinned against cleaned ground at 10, 20 and 40 m). Two open problems are
+  solved (the ring, the muted far colour) and a stale one removed (the flat backdrop: the diner room has
+  been drawn since M6-17 and M6-18).
+- Started 2026-12-21 at about 05:20 UTC, straight after M6-19's merge: M6-21 (tier 4, the full feedback
+  table: a sight and a sound for every event, caps that merge, the shake tiers, no full-screen flashes), the
+  world stream's next job (D340). M6-24 (complete gamepad play) runs on beside it. A demo of M6-19 follows.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
@@ -1429,11 +1452,10 @@ the work does not wait for the answer.
   40-50): tips, finds and the first perks bring the money forward; M5 tunes the gates.
 - The catalog visits cost the steady model 13-25% of its time in the first hour (5 s + 3 s a purchase,
   about 90 purchases); a leaner first hour would help if the later bands get tight.
-- Beyond the horizon the backdrop is a flat fogged band; the diner (counter, mug, window) comes in M6.
-- The hand-over between instanced sprinkles and the shader's painted ones at the field radius can show
-  a faint ring when moving; a dithered cross-fade is the planned fix (M6).
-- Far-field colour for multicolour toppings averages to a muted tone (a linear mean of the variants,
-  physically right, maybe not the most pleasing); revisit with the art pass in M6.
+- A whole fill of the far field's pieces texture blocks the main thread for 0.33 to 0.42 s when a world
+  loads and when the colour-blind option is turned on or off (D362; M7-10). The colour-blind test's painted
+  palette change measures 2.0 against its band of 2 (D365): the same ground drawn as near pieces measures
+  2.20, so the margin is small but the figure is right.
 - `vitest list` cannot collect the sharded find tests (they register in a loop); `vitest run` is fine.
 - The ending's browser test takes 3.0 minutes of its 240 s since M6-17 (2.6 before; 3.4 with the post pass
   on the test preset, which is why the test preset has none, D272). The screens staged after the bell were

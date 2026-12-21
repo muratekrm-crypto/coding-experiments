@@ -9,6 +9,12 @@
 // one draw per level of detail and topping present in it, and is rebuilt only
 // when one of its tiles changes.
 //
+// The field's edge is not a line of tiles but a band (FieldQuality.fade wide,
+// ending at its radius) in which each piece hands over to the frosting at its
+// own distance, picked by its own hash (FIELD_FADE in glsl.ts): the vertex
+// shader drops a piece past its turn and the frosting draws it instead. Every
+// tile that reaches into the band is drawn, so no piece is left to neither.
+//
 // A piece of popping candy is the same instance as any other sprinkle (its
 // cell's candy slot, where the rules have it); it is only drawn in its own
 // draw, with its own model and material (CANDY_ASSET).
@@ -38,14 +44,16 @@ import type { Sim } from '../sim/state.ts';
 import { candySlot, isCandyCell, type World } from '../sim/worldgen.ts';
 import { linearRgb } from './build.ts';
 import { MESH_U, MESH_V } from './donut.ts';
-import { GUST, HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
+import { FIELD_FADE, GUST, HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
 import { PATTERN_GLSL } from './pattern.ts';
 import { CANDY_GRANULES, LOD_COUNT, buildCandyGeometry, buildSprinkleGeometry, isThinShape, patternSpan } from './shapes.ts';
 import type { WorldTextures } from './worldtex.ts';
 
 export interface FieldQuality {
-  /** Radius within which sprinkles are geometry, metres. */
+  /** Radius within which sprinkles are geometry, metres: the outer edge of the hand-over band. */
   radius: number;
+  /** Width of the band in which pieces hand over to the frosting one by one, metres, ending at the radius. */
+  fade: number;
   /** Outer radius of the two closer levels of detail. */
   lod0: number;
   lod1: number;
@@ -58,6 +66,12 @@ const CHUNKS = CU * CV;
 // Hard maximum for one draw: 16 tiles x 64 cells x 16 slots. Nothing is ever dropped.
 const DRAW_CAPACITY = CHUNK * CHUNK * 64 * 16;
 const HYST = 0.6;
+/**
+ * Tiles are drawn out to this much past the radius, measured to their nearest point: the camera may have
+ * moved 0.2 m since the tiles were chosen (update), and the shaders measure with the ring's radius at the
+ * middle of the two points where the choice took the tile's nearest point (up to 1% different).
+ */
+const REACH_SPARE = 0.45;
 
 /** GLSL: where instance (cell, slot) sits and how it is turned. Shared with the effects. */
 export const PLACE = /* glsl */ `
@@ -109,6 +123,7 @@ ${TORUS}
 ${HASH}
 ${PLACE}
 ${GUST}
+${FIELD_FADE}
 in vec3 position;
 in vec3 normal;
 in uint aSlot;
@@ -133,6 +148,15 @@ out float vSeed;
 void main() {
   Placed pl = placeSlot(aSlot);
   uint cell = aSlot >> 4u;
+#ifdef HANDOVER
+  // Past its turn in the hand-over band the frosting draws this piece instead: nothing is left of it here.
+  // (A sliver of overlap, so that rounding never leaves a piece to neither.)
+  vec2 sp0 = slotPos(aSlot & 15u, pl.h);
+  if (fadeTurn(pl.h2) < fieldFade(vec2(float(cell & 4095u) + sp0.x, float(cell >> 12u) + sp0.y)) - 0.002) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
+#endif
   // In the Fan Remote's swath (and still ahead of a gust's front), as the glaze under it is drawn
   // (donut.ts): the pieces along its rim and on its chevrons lit up, the rest paled where it is washed in.
   vGust = 0.0;
@@ -314,7 +338,7 @@ export function makeToppingAssets(shared: Record<string, IUniform>, hdr: boolean
       fragmentShader: FRAG,
       uniforms,
       side: isThinShape(tp.shape) ? DoubleSide : FrontSide,
-      defines: hdr ? { HDR_TARGET: 1 } : {},
+      defines: hdr ? { HDR_TARGET: 1, HANDOVER: 1 } : { HANDOVER: 1 },
     });
     return { lods, material, uniforms };
   });
@@ -346,7 +370,7 @@ function makeCandyAsset(shared: Record<string, IUniform>, hdr: boolean): Topping
     fragmentShader: FRAG,
     uniforms,
     side: FrontSide,
-    defines: hdr ? { HDR_TARGET: 1, CANDY: 1 } : { CANDY: 1 },
+    defines: hdr ? { HDR_TARGET: 1, CANDY: 1, HANDOVER: 1 } : { CANDY: 1, HANDOVER: 1 },
   });
   return { lods, material, uniforms };
 }
@@ -381,6 +405,9 @@ export class SprinkleField {
   instances = 0;
   draws = 0;
   rebuilds = 0;
+  /** Where the field is centred now (surface u, v): the hand-over band is measured from here (uFieldAt). */
+  atU = 0;
+  atV = 0;
 
   private q: FieldQuality;
   private readonly assets: ToppingAssets[];
@@ -430,9 +457,15 @@ export class SprinkleField {
     this.draws = 0;
   }
 
+  /** Level of detail by the distance to a tile's centre. */
   private lodFor(d: number): number {
     const q = this.q;
-    return d < q.lod0 ? 0 : d < q.lod1 ? 1 : d < q.radius ? 2 : 3;
+    return d < q.lod0 ? 0 : d < q.lod1 ? 1 : 2;
+  }
+
+  /** The hand-over band, for the shaders: where it starts and where it ends, metres. */
+  band(): [number, number] {
+    return [Math.max(0, this.q.radius - this.q.fade), this.q.radius];
   }
 
   private markChunk(tile: number): void {
@@ -456,46 +489,44 @@ export class SprinkleField {
   update(sim: Sim, camU: number, camV: number): void {
     const q = this.q;
     const tileLod = this.tileLod;
+    this.atU = camU;
+    this.atV = camV;
+    const reach = q.radius + REACH_SPARE;
     const du0 = wrapPi(camU - this.lastU);
     const moved = Math.abs(du0) * ringAt(camV) + Math.abs(camV - this.lastV) * R_TUBE;
     if (moved > 0.2) {
       this.lastU = camU;
       this.lastV = camV;
-      // 1. tiles already drawn: change level or leave
+      // 1. tiles already drawn: change level, or leave once wholly out of reach
       let n = 0;
       for (let i = 0; i < this.nActive; i++) {
         const t = this.active[i];
+        if (this.tileNear(t, camU, camV) >= reach + HYST) {
+          this.setLod(t, -1);
+          continue;
+        }
         const d = this.tileDist(t, camU, camV);
         const cur = tileLod[t];
-        let next = cur;
-        if (!(this.lodFor(d - HYST) <= cur && cur <= this.lodFor(d + HYST))) next = this.lodFor(d);
-        if (next === 3) {
-          this.setLod(t, -1);
-        } else {
-          if (next !== cur) this.setLod(t, next);
-          this.active[n++] = t;
-        }
+        if (!(this.lodFor(d - HYST) <= cur && cur <= this.lodFor(d + HYST))) this.setLod(t, this.lodFor(d));
+        this.active[n++] = t;
       }
       this.nActive = n;
-      // 2. tiles coming into range
+      // 2. tiles coming into reach: any part of them
       const tj0 = Math.floor((camV + V_MAX) / (DV * 8));
-      const nv = Math.ceil(q.radius / (R_TUBE * DV * 8)) + 1;
+      const nv = Math.ceil(reach / (R_TUBE * DV * 8)) + 1;
       for (let j = tj0 - nv; j <= tj0 + nv; j++) {
         if (j < 0 || j >= TV) continue;
         const v = -V_MAX + (j * 8 + 4) * DV;
         const tileW = ringAt(v) * DU * 8;
-        const nu = Math.ceil(q.radius / tileW) + 1;
+        const nu = Math.ceil(reach / tileW) + 1;
         const ti0 = Math.floor(camU / (DU * 8));
         for (let di = -nu; di <= nu; di++) {
           const i = (ti0 + di) & (TU - 1);
           const t = (j << TU_SHIFT) | i;
           if (tileLod[t] >= 0) continue;
-          const d = this.tileDist(t, camU, camV);
-          const lod = this.lodFor(d + HYST);
-          if (lod < 3 && this.nActive < this.active.length) {
-            this.setLod(t, lod);
-            this.active[this.nActive++] = t;
-          }
+          if (this.tileNear(t, camU, camV) >= reach || this.nActive >= this.active.length) continue;
+          this.setLod(t, this.lodFor(this.tileDist(t, camU, camV) + HYST));
+          this.active[this.nActive++] = t;
         }
       }
     }
@@ -519,6 +550,19 @@ export class SprinkleField {
     const u = ((tile & (TU - 1)) * 8 + 4) * DU;
     const dx = wrapPi(u - camU) * ringAt(0.5 * (v + camV));
     const dy = (v - camV) * R_TUBE;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  /** Metres to the nearest point of a tile, measured as the shaders measure (FIELD_FADE). */
+  private tileNear(tile: number, camU: number, camV: number): number {
+    const vc = -V_MAX + ((tile >>> TU_SHIFT) * 8 + 4) * DV;
+    const uc = ((tile & (TU - 1)) * 8 + 4) * DU;
+    const du = Math.max(0, Math.abs(wrapPi(uc - camU)) - 4 * DU);
+    const dvs = vc - camV;
+    const dv = Math.max(0, Math.abs(dvs) - 4 * DV);
+    const vn = camV + Math.sign(dvs) * dv;
+    const dx = du * ringAt(0.5 * (vn + camV));
+    const dy = dv * R_TUBE;
     return Math.sqrt(dx * dx + dy * dy);
   }
 
@@ -694,8 +738,9 @@ export class Highlight {
           fragmentShader: FRAG,
           uniforms,
           side,
-          // popping candy's outline is its own model's, coloured by its own shader
-          defines: { ...a.material.defines, ...(hdr ? { HDR_TARGET: 1 } : {}) },
+          // popping candy's outline is its own model's, coloured by its own shader; the piece outlined is
+          // always whole (no hand-over)
+          defines: { ...(a.material.defines?.CANDY ? { CANDY: 1 } : {}), ...(hdr ? { HDR_TARGET: 1 } : {}) },
         });
         const mesh = new Mesh(geo, mat);
         mesh.frustumCulled = false;

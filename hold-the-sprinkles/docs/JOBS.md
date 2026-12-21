@@ -220,7 +220,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   720 the money pop under the wages covers the stars plate (older than M6-20; now only tips, the drip, finds
   and a pour with no room for the slip pop there): the layout check does not stage the pop. In
   `layoutkit.ts`, `openAway` fails ("no away receipt") once the in-game settings screen has been opened:
-  open the away receipt first, as `diner.spec.ts` does.
+  open the away receipt first, as `diner.spec.ts` does. Notes from M6-19: the test preset now draws about
+  twice the instances it did (D369) and the frosting costs about 10% more in software rendering, so screens
+  that draw the world take a little longer. Pictures of the field are in `docs/screenshots/m6/field/`.
 - **M6-16** Sound checks: every feedback row triggered and recorded; every effect and mood rendered offline
   and checked. `tests/sound/tools.test.ts` (M6-5, D283) already holds the tools' textures apart: no two
   share more than 60% of their energy across the spectrum. `tests/sound/band.test.ts` (M6-22, D287) renders
@@ -232,8 +234,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   `src/ui/perf.ts`).
 - **M7-8** Low, Medium and High presets chosen by a two-second benchmark; automatic resolution scaling.
 - **M7-9** Save migrations from every earlier schema.
-- **M7-10** Hot paths: no allocation per frame, no cost that grows with lifetime totals; Node and
-  browser hashes on the final build.
+- **M7-10** Hot paths: no allocation per frame, no cost that grows with lifetime totals; Node and browser
+  hashes on the final build. Note from M6-19: a whole fill of the far field's pieces texture takes 0.33 to
+  0.42 s on the main thread, when a world loads and when the colour-blind option is turned on or off (D362);
+  fills as cells change go by blocks.
 - **M7-11** The ledger complete: every row done with evidence, or cut with a reason.
 - **S-1** (stretch) A demo build that ends after zone 3 and carries its save into the full game.
 - **S-2** (stretch) A desktop wrapper smoke test.
@@ -261,7 +265,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   looks clean from afar. Notes from M6-7: the frosting's colour now comes from the zone field
   (`src/render/zoneblend.ts`), not `tileLin`'s colour, whose alpha still feeds `beadNear`; `colM`, the far
   field's mean topping colour, reads `uTileMean` tile-exact and unwarped; `uZoneTint.rgb` holds sRGB values.
-  *Running from 2026-12-20* (job M6-19).
+  *Ran 2026-12-21, merged* (job M6-19; D362 to D370).
 - **M6-20** The interface made of diner things: the rolling counter, enamel key-tag buttons, thermal
   receipts (a pour's sales slip too), the motion timings. Notes from M6-9: the counter's figures (2.75 rem)
   stay the largest text on the heads-up display and its plate the largest single readout (D345; `hudLook` in
@@ -282,7 +286,15 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   camera or the view takes the setting too. Notes from M6-20: a pour's pay and a hopper's unload now print
   the sales slip over the pouch (D359; the money pop stays for tips, the drip, finds and the last one);
   interface transitions are 120 to 180 ms ease-out and every CSS animation is registered with its reason in
-  `tests/content/motiontable.ts`, or `tests/content/dinerlook.test.ts` fails (D360).
+  `tests/content/motiontable.ts`, or `tests/content/dinerlook.test.ts` fails (D360). Notes from M6-19: the
+  far field is drawn from a texture of every cell's pieces that is the grid's truth
+  (`src/render/worldtex.ts`, D362): no effect may write into it, and the honesty check's colour counts
+  (`colourWrong`, `gpuColourWrong` in `h.honesty()`) stay at 0. The near field hands over to the frosting
+  piece by piece in a band at the edge of its reach (D363), so a sight on the glaze (a wipe, the colour
+  wave, a trail) must look the same on both sides of the band. Ground with a few pieces left is drawn as
+  worked glaze (D368): a glossy trail must not make it read as clean. `tests/e2e/field.spec.ts` measures
+  colours on frames against bounds set from measurement (D370); the densest High views are at 118,878
+  instances of the brief's 150,000 (D369). *Running from 2026-12-21* (job M6-21).
 - **M6-22** Music: the generative late-night diner band (70 to 84 beats a minute) at the jukebox, with Off.
   *Ran 2026-12-20, merged* (job M6-22; D287 to D291).
 - **M6-23** The comfort controls: hold or toggle, auto-walk, the look settings, full rebinding with physical
@@ -300,8 +312,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   ringed (`padFocusRing` in `src/ui/focusnav.ts`, D358); `tests/e2e/diner.spec.ts` tests the ring with the
   keyboard, then the pad. The links that were underlined text are tags now. A new CSS animation goes into
   `tests/content/motiontable.ts` (D360). *Running from 2026-12-21* (job M6-24).
-- **M7-12** Every budget measured: the tick with the fan and flies, a run's time, the matrix's time,
-  draw calls, script time per frame, the memory soak, save size, bundle size, time to play.
+- **M7-12** Every budget measured: the tick with the fan and flies, a run's time, the matrix's time, draw
+  calls, script time per frame, the memory soak, save size, bundle size, time to play. Note from M6-19:
+  `tests/e2e/field.spec.ts` measures the densest views at High in software rendering (118,878 instances,
+  639,494 triangles and 42 draw calls at most, D369); no real GPU was measured.
 - **M7-13** The known-failure sweep: mechanics left out, data nothing reads, features that break in
   combination, regressions, input lost at pointer-lock changes, layouts, real clicks against direct
   calls.

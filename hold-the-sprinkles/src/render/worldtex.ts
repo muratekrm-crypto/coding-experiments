@@ -2,10 +2,13 @@
 //
 //   mask      4096 x 1024, R16UI: the simulation's remaining-sprinkle bits, one
 //             texel per cell, uploaded in place as tiles change (never copied).
-//   density   4096 x 1024, R8 with mipmaps and anisotropic filtering: how many
-//             sprinkles each cell still holds (count / 16). The far field reads
-//             it, so the hardware's filtering averages it over each pixel's
-//             footprint at any distance and angle.
+//   pieces    4096 x 1024, sRGB + alpha, with mipmaps and anisotropic filtering:
+//             the pieces still in each cell. Alpha is how many (count / 16);
+//             the colour is the sum of their colours over 16 (premultiplied by
+//             alpha), so the hardware's filtering over a pixel's footprint gives
+//             the number of pieces under that pixel and, divided by alpha, their
+//             mean colour, at any distance and angle: the far field draws what
+//             the grid holds there, not a zone's average.
 //   tileLin   512 x 128, sRGB + alpha, mip-mapped: the frosting colour of each
 //             tile's zone, and in alpha the share of its sprinkles still there.
 //             The donut shader reads only the alpha now (the frosting comes from
@@ -13,14 +16,11 @@
 //   tileData  512 x 128, RGBA8, nearest: zone id, flags (bit 0: the tile is
 //             drawn as instanced geometry right now, bit 1: finished, bit 2:
 //             its stragglers glow).
-//   tileMean  512 x 128, sRGB, mip-mapped: the mean colour of each tile's
-//             toppings, for the far field (filtered, so zone edges are soft).
 //   zoneField 2048 x 512, R8 with mipmaps: the zones blended across their boundaries, a zone coordinate per
 //             quarter tile (zoneblend.ts), made once per world. The frosting's colour is read from it.
 //   palette   8 x 16, sRGB: row = zone id, column = variant colour, and in alpha
 //             the colour-blind pattern times PATTERN_STEP (pattern.ts; 0 when the
-//             option is off); column 7 is the mean colour used where sprinkles are
-//             too far to tell apart.
+//             option is off); column 7 is the variants' mean colour.
 //   candy     4096 x 1024, R8UI: 1 + the slot of each cell's piece of popping
 //             candy, 0 where there is none. Fixed for a world: sent once.
 
@@ -39,13 +39,14 @@ import {
   type WebGLRenderer,
 } from 'three';
 import { TOPPINGS } from '../content/toppings.ts';
-import { ZONES } from '../content/zones.ts';
+import { WORLD_GEN, ZONES } from '../content/zones.ts';
 import { popcount16 } from '../sim/hash.ts';
-import { GU, GV, TILES, TU, TU_SHIFT, TV } from '../sim/geom.ts';
+import { GU, GU_SHIFT, GV, TILES, TU, TU_SHIFT, TV, slotHash, slotRoll, variantOfRoll } from '../sim/geom.ts';
 import type { Sim } from '../sim/state.ts';
 import { candySlot, isCandyCell, type World } from '../sim/worldgen.ts';
 import { linearRgb } from './build.ts';
 import { PATTERN_STEP, patternCover, patternMark } from './pattern.ts';
+import { candyFarColour } from './shapes.ts';
 import { FIELD_H, FIELD_W, zoneFieldBytes } from './zoneblend.ts';
 
 export const TILE_FLAG_INSTANCED = 1;
@@ -80,6 +81,84 @@ export const DENSITY_LUT = (() => {
   return lut;
 })();
 
+/** Linear light (0..1, in SRGB_STEPS steps) to an sRGB byte: the pieces texture is sRGB-coded, so dark colours keep their steps. */
+const SRGB_STEPS = 16384;
+const SRGB_LUT = (() => {
+  const t = new Uint8Array(SRGB_STEPS + 1);
+  for (let i = 0; i <= SRGB_STEPS; i++) {
+    const x = i / SRGB_STEPS;
+    t[i] = Math.round(255 * (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055));
+  }
+  return t;
+})();
+
+/**
+ * The colours a piece is drawn in far off, linear: per zone (row) and variant (6 per row), as the near
+ * field draws it, and in colour-blind mode with its pattern's mark counted in the share of its top it
+ * covers.
+ */
+export function pieceColours(colourBlind: boolean, patterns: boolean): { cols: Float32Array; n: Uint8Array } {
+  const cols = new Float32Array((ZONES.length + 1) * 18);
+  const n = new Uint8Array(ZONES.length + 1);
+  for (let z = 1; z <= ZONES.length; z++) {
+    const tp = TOPPINGS[ZONES[z - 1].topping];
+    n[z] = tp.variants.length;
+    tp.variants.forEach((v, i) => {
+      const lin = linearRgb(colourBlind ? v.safeColor : v.color);
+      const mark = patternMark(lin);
+      const k = patternCover(patterns ? v.pattern : 0);
+      for (let c = 0; c < 3; c++) cols[z * 18 + i * 3 + c] = lin[c] * (1 - k) + mark[c] * k;
+    });
+  }
+  return { cols, n };
+}
+
+/**
+ * One cell of the pieces texture: the colour sum of the pieces in it over 16, sRGB-coded, and their count
+ * over 16 (DENSITY_LUT), into out[o..o+3]. `cols` and `n` from pieceColours.
+ */
+export function cellPieces(world: World, rem: Uint16Array, cell: number, cols: Float32Array, n: Uint8Array, out: Uint8Array, o: number): void {
+  const m = rem[cell];
+  if (m === 0) {
+    out[o] = 0;
+    out[o + 1] = 0;
+    out[o + 2] = 0;
+    out[o + 3] = 0;
+    return;
+  }
+  const z = world.tileZone[(((cell >>> GU_SHIFT) >> 3) << TU_SHIFT) | ((cell & (GU - 1)) >> 3)];
+  const nz = n[z];
+  const base = z * 18;
+  const cs = z >= WORLD_GEN.candyFirstZone && isCandyCell(world, cell) ? candySlot(world, cell) : -1;
+  let r = 0;
+  let g = 0;
+  let b = 0;
+  let k = m;
+  while (k !== 0) {
+    const bit = k & -k;
+    k ^= bit;
+    const slot = 31 - Math.clz32(bit);
+    if (slot === cs) {
+      r += CANDY_FAR[0];
+      g += CANDY_FAR[1];
+      b += CANDY_FAR[2];
+      continue;
+    }
+    // the variant, picked by the simulation's own functions (sim/geom.ts), so the far colour is the grid's
+    const p = base + variantOfRoll(slotRoll(slotHash(cell, slot)), nz) * 3;
+    r += cols[p];
+    g += cols[p + 1];
+    b += cols[p + 2];
+  }
+  const f = SRGB_STEPS / 16;
+  out[o] = SRGB_LUT[Math.min(SRGB_STEPS, Math.round(r * f))];
+  out[o + 1] = SRGB_LUT[Math.min(SRGB_STEPS, Math.round(g * f))];
+  out[o + 2] = SRGB_LUT[Math.min(SRGB_STEPS, Math.round(b * f))];
+  out[o + 3] = DENSITY_LUT[m];
+}
+
+const CANDY_FAR = candyFarColour();
+
 function hexBytes(hex: string): [number, number, number] {
   const n = parseInt(hex.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -87,10 +166,9 @@ function hexBytes(hex: string): [number, number, number] {
 
 export class WorldTextures {
   readonly mask: ExternalTexture;
-  readonly density: ExternalTexture;
+  readonly pieces: ExternalTexture;
   readonly candy: ExternalTexture;
   readonly tileLin: DataTexture;
-  readonly tileMean: DataTexture;
   readonly tileData: DataTexture;
   readonly palette: DataTexture;
   readonly zoneField: DataTexture;
@@ -99,14 +177,16 @@ export class WorldTextures {
   /** Average starting density of the world, sprinkles per square metre. */
   private readonly renderer: WebGLRenderer;
   private glMask!: WebGLTexture;
-  private glDens!: WebGLTexture;
+  private glPieces!: WebGLTexture;
   private glCandy!: WebGLTexture;
   /** The world whose candy is in the texture (it never changes for a world). */
   private candyWorld: World | null = null;
-  private readonly densBytes = new Uint8Array(GU * GV);
+  private readonly pieceBytes = new Uint8Array(GU * GV * 4);
   private readonly linBytes = new Uint8Array(TILES * 4);
-  private readonly meanBytes = new Uint8Array(TILES * 4);
-  private tileZone: Uint8Array | null = null;
+  /** The pieces' colours as the palette has them now (pieceColours). */
+  private colours = pieceColours(false, false);
+  /** The world (and its grid) the pieces texture was filled from. */
+  private piecesSim: Sim | null = null;
   private readonly dataBytes = new Uint8Array(TILES * 4);
   private readonly paletteBytes = new Uint8Array(8 * 16 * 4);
   private readonly sortBuf = new Int32Array(TILES);
@@ -122,7 +202,7 @@ export class WorldTextures {
   constructor(renderer: WebGLRenderer) {
     this.renderer = renderer;
     this.mask = new ExternalTexture(null);
-    this.density = new ExternalTexture(null);
+    this.pieces = new ExternalTexture(null);
     this.candy = new ExternalTexture(null);
     this.tileLin = new DataTexture(this.linBytes, TU, TV, RGBAFormat, UnsignedByteType);
     this.tileLin.colorSpace = SRGBColorSpace;
@@ -132,14 +212,6 @@ export class WorldTextures {
     this.tileLin.minFilter = LinearMipmapLinearFilter;
     this.tileLin.generateMipmaps = true;
     this.tileLin.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-    this.tileMean = new DataTexture(this.meanBytes, TU, TV, RGBAFormat, UnsignedByteType);
-    this.tileMean.colorSpace = SRGBColorSpace;
-    this.tileMean.wrapS = RepeatWrapping;
-    this.tileMean.wrapT = ClampToEdgeWrapping;
-    this.tileMean.magFilter = LinearFilter;
-    this.tileMean.minFilter = LinearMipmapLinearFilter;
-    this.tileMean.generateMipmaps = true;
-    this.tileMean.anisotropy = this.tileLin.anisotropy;
     this.tileData = new DataTexture(this.dataBytes, TU, TV, RGBAFormat, UnsignedByteType);
     this.tileData.magFilter = NearestFilter;
     this.tileData.minFilter = NearestFilter;
@@ -156,7 +228,7 @@ export class WorldTextures {
     this.zoneField.generateMipmaps = true;
     this.zoneField.anisotropy = this.tileLin.anisotropy;
     this.createMask();
-    this.createDensity();
+    this.createPieces();
     this.createCandy();
   }
 
@@ -193,14 +265,14 @@ export class WorldTextures {
     this.texels += GU * GV;
   }
 
-  private createDensity(): void {
+  private createPieces(): void {
     const gl = this.renderer.getContext() as WebGL2RenderingContext;
     const tex = gl.createTexture();
-    if (!tex) throw new Error('could not create the sprinkle density texture');
-    this.glDens = tex;
+    if (!tex) throw new Error('could not create the sprinkle pieces texture');
+    this.glPieces = tex;
     this.renderer.state.bindTexture(gl.TEXTURE_2D, tex);
     const levels = 1 + Math.floor(Math.log2(Math.max(GU, GV)));
-    gl.texStorage2D(gl.TEXTURE_2D, levels, gl.R8, GU, GV);
+    gl.texStorage2D(gl.TEXTURE_2D, levels, gl.SRGB8_ALPHA8, GU, GV);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
@@ -210,8 +282,8 @@ export class WorldTextures {
       const max = gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number;
       gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, max));
     }
-    this.density.sourceTexture = tex;
-    this.density.needsUpdate = true;
+    this.pieces.sourceTexture = tex;
+    this.pieces.needsUpdate = true;
   }
 
   private createMask(): void {
@@ -235,9 +307,7 @@ export class WorldTextures {
     b.fill(0);
     for (let z = 1; z <= ZONES.length; z++) {
       const tp = TOPPINGS[ZONES[z - 1].topping];
-      let mr = 0;
-      let mg = 0;
-      let mb = 0;
+      const mean = [0, 0, 0];
       for (let i = 0; i < tp.variants.length; i++) {
         const hex = colourBlind ? tp.variants[i].safeColor : tp.variants[i].color;
         const [r, g, bl] = hexBytes(hex);
@@ -245,27 +315,22 @@ export class WorldTextures {
         b[o] = r;
         b[o + 1] = g;
         b[o + 2] = bl;
-        const pattern = patterns ? tp.variants[i].pattern : 0;
-        b[o + 3] = pattern * PATTERN_STEP;
-        // The mean is taken in linear light, so a far field of mixed colours matches the near one: with the
-        // patterns, each piece counts as its colour and its mark, in the shares of its top they cover.
-        const lin = linearRgb(hex);
-        const mark = patternMark(lin);
-        const k = patternCover(pattern);
-        mr += lin[0] * (1 - k) + mark[0] * k;
-        mg += lin[1] * (1 - k) + mark[1] * k;
-        mb += lin[2] * (1 - k) + mark[2] * k;
+        b[o + 3] = (patterns ? tp.variants[i].pattern : 0) * PATTERN_STEP;
+        linearRgb(hex).forEach((x, c) => (mean[c] += x / tp.variants.length));
       }
-      const n = tp.variants.length;
-      const toSrgb = (x: number): number => Math.round(255 * (x <= 0.0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - 0.055));
+      // column 7: the variants' mean colour (linear light, without the patterns), what a piece's colour
+      // stands out from in the far field's grain (donut.ts)
       const o = (z * 8 + 7) * 4;
-      b[o] = toSrgb(mr / n);
-      b[o + 1] = toSrgb(mg / n);
-      b[o + 2] = toSrgb(mb / n);
+      for (let c = 0; c < 3; c++) b[o + c] = SRGB_LUT[Math.round(Math.min(1, mean[c]) * SRGB_STEPS)];
       b[o + 3] = 255;
     }
     this.palette.needsUpdate = true;
-    this.fillMean();
+    const next = pieceColours(colourBlind, patterns);
+    if (next.cols.some((x, i) => x !== this.colours.cols[i])) {
+      this.colours = next;
+      // every cell's far colour changes with the palette
+      if (this.piecesSim) this.refillPieces(this.piecesSim);
+    }
   }
 
   /** For tests: the variants whose palette entry carries a pattern. */
@@ -275,20 +340,23 @@ export class WorldTextures {
     return n;
   }
 
-  /** Each tile's mean topping colour, from the palette's column 7. */
-  private fillMean(): void {
-    const zones = this.tileZone;
-    if (!zones) return;
-    const pb = this.paletteBytes;
-    const mb = this.meanBytes;
-    for (let t = 0; t < TILES; t++) {
-      const pm = (zones[t] * 8 + 7) * 4;
-      mb[t * 4] = pb[pm];
-      mb[t * 4 + 1] = pb[pm + 1];
-      mb[t * 4 + 2] = pb[pm + 2];
-      mb[t * 4 + 3] = 255;
+  /** Fill the pieces texture for a block of cells from the grid. */
+  private fillPieces(sim: Sim, x: number, y: number, w: number, h: number): void {
+    const { cols, n } = this.colours;
+    const rem = sim.s.rem;
+    const out = this.pieceBytes;
+    for (let row = y; row < y + h; row++) {
+      const c0 = (row << GU_SHIFT) + x;
+      for (let c = c0; c < c0 + w; c++) cellPieces(sim.world, rem, c, cols, n, out, c * 4);
     }
-    this.tileMean.needsUpdate = true;
+  }
+
+  /** Every cell of the pieces texture again (a new world, a new palette): about a quarter of a second. */
+  private refillPieces(sim: Sim): void {
+    this.piecesSim = sim;
+    this.fillPieces(sim, 0, 0, GU, GV);
+    this.uploadPieces(0, 0, GU, GV);
+    this.mipPieces();
   }
 
   /** Load a whole world: zone colours, fills, flags, and every mask texel. */
@@ -316,14 +384,8 @@ export class WorldTextures {
     }
     this.linDirty = true;
     this.dataDirty = true;
-    this.tileZone = w.tileZone;
-    this.fillMean();
-    const dens = this.densBytes;
-    const rem = s.rem;
-    for (let c = 0; c < dens.length; c++) dens[c] = DENSITY_LUT[rem[c]];
     this.uploadMask(sim, 0, 0, GU, GV);
-    this.uploadDensity(0, 0, GU, GV);
-    this.mipDensity();
+    this.refillPieces(sim);
     this.uploadCandy(w);
     this.setField(w);
   }
@@ -364,17 +426,17 @@ export class WorldTextures {
     this.texels += w * h;
   }
 
-  private uploadDensity(x: number, y: number, w: number, h: number): void {
+  private uploadPieces(x: number, y: number, w: number, h: number): void {
     const gl = this.renderer.getContext() as WebGL2RenderingContext;
     const st = this.renderer.state;
-    st.bindTexture(gl.TEXTURE_2D, this.glDens);
+    st.bindTexture(gl.TEXTURE_2D, this.glPieces);
     st.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
     st.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-    st.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    st.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
     st.pixelStorei(gl.UNPACK_ROW_LENGTH, GU);
     st.pixelStorei(gl.UNPACK_SKIP_PIXELS, x);
     st.pixelStorei(gl.UNPACK_SKIP_ROWS, y);
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, w, h, gl.RED, gl.UNSIGNED_BYTE, this.densBytes);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, w, h, gl.RGBA, gl.UNSIGNED_BYTE, this.pieceBytes);
     st.pixelStorei(gl.UNPACK_ROW_LENGTH, 0);
     st.pixelStorei(gl.UNPACK_SKIP_PIXELS, 0);
     st.pixelStorei(gl.UNPACK_SKIP_ROWS, 0);
@@ -383,10 +445,10 @@ export class WorldTextures {
     this.texels += w * h;
   }
 
-  /** Rebuild the density's mip chain on the GPU (once per frame at most). */
-  private mipDensity(): void {
+  /** Rebuild the pieces texture's mip chain on the GPU (once per frame at most). */
+  private mipPieces(): void {
     const gl = this.renderer.getContext() as WebGL2RenderingContext;
-    this.renderer.state.bindTexture(gl.TEXTURE_2D, this.glDens);
+    this.renderer.state.bindTexture(gl.TEXTURE_2D, this.glPieces);
     gl.generateMipmap(gl.TEXTURE_2D);
     this.mips++;
   }
@@ -400,20 +462,32 @@ export class WorldTextures {
   }
 
   densityAt(cell: number): number {
-    return this.densBytes[cell];
+    return this.pieceBytes[cell * 4 + 3];
+  }
+
+  /** The pieces texture's colour bytes of one cell, as sent (tests compare them with the grid): r | g << 8 | b << 16. */
+  colourAt(cell: number): number {
+    const o = cell * 4;
+    return this.pieceBytes[o] | (this.pieceBytes[o + 1] << 8) | (this.pieceBytes[o + 2] << 16);
+  }
+
+  /** The pieces' colours as the palette has them now (tests rebuild cells from the grid with them). */
+  pieceColours(): { cols: Float32Array; n: Uint8Array } {
+    return this.colours;
   }
 
   /**
-   * Read a block of the mask or the density back from the GPU (tests only: it
-   * stalls the pipeline). Returns one value per cell, row by row.
+   * Read a block of the mask or the pieces texture back from the GPU (tests only: it stalls the pipeline).
+   * Returns one value per cell, row by row: the mask; the pieces' count byte ('density'); or their colour
+   * bytes, r | g << 8 | b << 16 ('colour').
    */
-  readBack(which: 'mask' | 'density', x: number, y: number, w: number, h: number): Uint32Array {
+  readBack(which: 'mask' | 'density' | 'colour', x: number, y: number, w: number, h: number): Uint32Array {
     const gl = this.renderer.getContext() as WebGL2RenderingContext;
     const st = this.renderer.state;
     const fb = gl.createFramebuffer();
     if (!fb) throw new Error('could not create a framebuffer to read the world textures');
     st.bindFramebuffer(gl.FRAMEBUFFER, fb);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, which === 'mask' ? this.glMask : this.glDens, 0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, which === 'mask' ? this.glMask : this.glPieces, 0);
     const out = new Uint32Array(w * h);
     try {
       if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error(`the ${which} texture cannot be read back`);
@@ -424,7 +498,8 @@ export class WorldTextures {
       } else {
         const px = new Uint8Array(w * h * 4);
         gl.readPixels(x, y, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
-        for (let i = 0; i < w * h; i++) out[i] = px[i * 4];
+        if (which === 'density') for (let i = 0; i < w * h; i++) out[i] = px[i * 4 + 3];
+        else for (let i = 0; i < w * h; i++) out[i] = px[i * 4] | (px[i * 4 + 1] << 8) | (px[i * 4 + 2] << 16);
       }
     } finally {
       st.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -452,15 +527,9 @@ export class WorldTextures {
       const s = sim.s;
       const lin = this.linBytes;
       const data = this.dataBytes;
-      const dens = this.densBytes;
-      const rem = s.rem;
       for (let i = 0; i < d.n; i++) {
         const t = d.list[i];
-        const c0 = ((t >>> TU_SHIFT) * 8) * GU + (t & (TU - 1)) * 8;
-        for (let y = 0; y < 8; y++) {
-          const row = c0 + y * GU;
-          for (let x = 0; x < 8; x++) dens[row + x] = DENSITY_LUT[rem[row + x]];
-        }
+        this.fillPieces(sim, (t & (TU - 1)) * 8, (t >>> TU_SHIFT) * 8, 8, 8);
         const start = w.tileStart[t];
         lin[t * 4 + 3] = start > 0 ? Math.min(255, Math.ceil((s.tileRem[t] * 255) / start)) : 0;
         const o = t * 4 + 1;
@@ -470,7 +539,7 @@ export class WorldTextures {
       this.dataDirty = true;
       if (d.n > 3000) {
         this.uploadMask(sim, 0, 0, GU, GV);
-        this.uploadDensity(0, 0, GU, GV);
+        this.uploadPieces(0, 0, GU, GV);
       } else {
         // Merge tiles that sit side by side into one strip, eight rows tall.
         const sorted = this.sortBuf.subarray(0, d.n);
@@ -488,10 +557,10 @@ export class WorldTextures {
           const tx = first & (TU - 1);
           const ty = first >>> TU_SHIFT;
           this.uploadMask(sim, tx * 8, ty * 8, (last - first + 1) * 8, 8);
-          this.uploadDensity(tx * 8, ty * 8, (last - first + 1) * 8, 8);
+          this.uploadPieces(tx * 8, ty * 8, (last - first + 1) * 8, 8);
         }
       }
-      this.mipDensity();
+      this.mipPieces();
     }
     if (this.linDirty) {
       this.tileLin.needsUpdate = true;
@@ -506,7 +575,7 @@ export class WorldTextures {
   /** After a lost context comes back: make the mask again and resend everything. */
   restore(sim: Sim): void {
     this.createMask();
-    this.createDensity();
+    this.createPieces();
     this.createCandy();
     this.setWorld(sim);
     this.palette.needsUpdate = true;
@@ -516,10 +585,9 @@ export class WorldTextures {
   dispose(): void {
     const gl = this.renderer.getContext();
     if (this.glMask) gl.deleteTexture(this.glMask);
-    if (this.glDens) gl.deleteTexture(this.glDens);
+    if (this.glPieces) gl.deleteTexture(this.glPieces);
     if (this.glCandy) gl.deleteTexture(this.glCandy);
     this.tileLin.dispose();
-    this.tileMean.dispose();
     this.tileData.dispose();
     this.palette.dispose();
     this.zoneField.dispose();

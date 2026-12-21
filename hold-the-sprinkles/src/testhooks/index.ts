@@ -9,7 +9,7 @@ import { pieceInPlace } from '../sim/fuse.ts';
 import { DU, DV, EYE_HEIGHT, GU, GU_MASK, GU_SHIFT, GV, R_MAJOR, R_TUBE, TILES, TOTAL_SPRINKLES, TU, TU_SHIFT, V_MAX, aimAngles, cellAt, slotHash, slotU, slotV, surfDist, tileCenterU, tileCenterV, tileOfCell } from '../sim/geom.ts';
 import { findPluckTargets } from '../sim/tools.ts';
 import { fanEye, newGustPlan, planGust } from '../sim/fan.ts';
-import { DENSITY_LUT } from '../render/worldtex.ts';
+import { DENSITY_LUT, cellPieces } from '../render/worldtex.ts';
 import { inletInReach } from '../sim/inlets.ts';
 import { hashState } from '../sim/digest.ts';
 import { ACH_KEPT, FIND_BURIED, MARK_NONE, MARK_PINNED, SRC_ANTS, SRC_TWEEZERS, TICKET_DONE, neutralInput, type InputFrame, type RailTicket, type Sim, type SimEvent } from '../sim/state.ts';
@@ -39,7 +39,7 @@ import { renderBand } from '../audio/band.ts';
 import { buildKit } from '../audio/kit.ts';
 import { moodFor } from '../content/music.ts';
 import { settleTick } from '../../tools/balance/sim-run.ts';
-import type { PresetId } from '../render/renderer.ts';
+import type { FieldHold, PresetId } from '../render/renderer.ts';
 import { fmtInt, fmtMoney, getLocale, setLocale, t, toolNameKey, type Locale } from '../i18n/index.ts';
 import { Game } from '../app/game.ts';
 import type { ShiftManager } from '../app/shift.ts';
@@ -263,6 +263,18 @@ export interface TestHooks {
   shake(amp: number, secs: number, hz: number): void;
   /** Draw the colour-blind palette without its patterns (false), or as the settings say (true) (M6-13). */
   patterns(on: boolean): void;
+  /**
+   * The near field (M6-19): drawn round another point (`at`, surface u and v) and with other radii, the camera
+   * where it is, or round the player with the preset's radii again (null). See renderer.holdField.
+   */
+  field(hold: FieldHold | null): void;
+  /** Draw the light of a time of day (an index into content/daylight.ts), whatever the progress, or follow it again (null). */
+  daylight(stage: number | null): void;
+  /**
+   * What the frame drawn last costs, the software rasteriser's work included: median milliseconds of `n` draws of
+   * it made to finish, of the same without the frosting and without the near field (renderer.costProbe).
+   */
+  cost(n: number): { all: number; noDonut: number; noField: number };
   locale(loc: Locale): void;
   /**
    * The renderer's counters and what it showed in its last frame, as plain numbers. Among them: `glowing`, the
@@ -374,10 +386,13 @@ export interface Honesty {
   twice: number;
   /** Cells whose CPU density byte is not the grid's count. */
   densityWrong: number;
+  /** Cells whose far colour (the pieces texture's colour bytes) is not that of the pieces the grid holds there. */
+  colourWrong: number;
   /** Cells read back from the GPU around the player, and how many disagree with the grid. */
   gpuChecked: number;
   gpuMaskWrong: number;
   gpuDensityWrong: number;
+  gpuColourWrong: number;
 }
 
 declare global {
@@ -1069,6 +1084,15 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     patterns(on) {
       need().parts.renderer.holdPatternsOff(!on);
     },
+    field(hold) {
+      need().parts.renderer.holdField(hold);
+    },
+    daylight(stage) {
+      need().parts.renderer.holdDaylight(stage);
+    },
+    cost(n) {
+      return need().parts.renderer.costProbe(n);
+    },
     locale(loc) {
       setLocale(loc);
     },
@@ -1180,7 +1204,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const gm = need();
       const r = gm.parts.renderer;
       const rem = gm.sim.s.rem;
-      const h: Honesty = { tiles: 0, drawn: 0, instances: r.field.instances, missing: 0, extra: 0, twice: 0, densityWrong: 0, gpuChecked: 0, gpuMaskWrong: 0, gpuDensityWrong: 0 };
+      const h: Honesty = { tiles: 0, drawn: 0, instances: r.field.instances, missing: 0, extra: 0, twice: 0, densityWrong: 0, colourWrong: 0, gpuChecked: 0, gpuMaskWrong: 0, gpuDensityWrong: 0, gpuColourWrong: 0 };
       for (let t = 0; t < TILES; t++) {
         if (r.field.tileLod[t] < 0) continue;
         h.tiles++;
@@ -1203,7 +1227,17 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         }
         h.extra += ids.size - found;
       }
-      for (let c = 0; c < GU * GV; c++) if (r.tex.densityAt(c) !== DENSITY_LUT[rem[c]]) h.densityWrong++;
+      // the far field's colour of each cell, worked out again from the grid's bits
+      const { cols, n } = r.tex.pieceColours();
+      const px = new Uint8Array(4);
+      const colourOf = (c: number): number => {
+        cellPieces(gm.sim.world, rem, c, cols, n, px, 0);
+        return px[0] | (px[1] << 8) | (px[2] << 16);
+      };
+      for (let c = 0; c < GU * GV; c++) {
+        if (r.tex.densityAt(c) !== DENSITY_LUT[rem[c]]) h.densityWrong++;
+        if (r.tex.colourAt(c) !== colourOf(c)) h.colourWrong++;
+      }
       // what the GPU holds, in a block of cells around the player
       const p = gm.sim.s.p;
       const W = 512;
@@ -1215,6 +1249,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const y0 = Math.max(0, Math.min(GV - H, cv - H / 2));
       const mask = r.tex.readBack('mask', x0, y0, W, H);
       const dens = r.tex.readBack('density', x0, y0, W, H);
+      const colour = r.tex.readBack('colour', x0, y0, W, H);
       for (let y = 0; y < H; y++) {
         for (let x = 0; x < W; x++) {
           const cell = ((y0 + y) << GU_SHIFT) | (x0 + x);
@@ -1222,6 +1257,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
           h.gpuChecked++;
           if (mask[i] !== rem[cell]) h.gpuMaskWrong++;
           if (dens[i] !== DENSITY_LUT[rem[cell]]) h.gpuDensityWrong++;
+          if (colour[i] !== colourOf(cell)) h.gpuColourWrong++;
         }
       }
       return h;

@@ -5888,3 +5888,104 @@ Numbered, newest last. One or two sentences of reasoning each.
     window, no text outside the three bundled faces, no "01"-style label. The one fix it needed was the Lost
     & Found bonus pills. The cream receipts are in the monospace face, never a serif; the teal headers are
     teal, not dark blue.
+- **D362. The far field draws from a texture of every cell's pieces, filled from the grid (M6, job M6-19;
+  ART-011).**
+  - The brief: "The far field has to agree with the near field: no popping, no sprinkles that vanish as the
+    player approaches, no clean-looking ground that turns out to be covered", and the far field "drawn in
+    the frosting's shader from a density texture with one texel per cell, updated in place as cells change.
+    The far field must still show honestly where sprinkles remain."
+  - The density texture became a pieces texture (`src/render/worldtex.ts`): 4096 x 1024, one texel per cell,
+    sRGB-coded with alpha, mipmapped and anisotropic. Alpha is the count of pieces over 16; the colour is
+    the sum of their colours over 16. Filtering over a pixel's footprint gives the number of pieces under it
+    and, divided by alpha, their mean colour, at any distance and angle: the far field shows the colours the
+    grid holds there, not a zone's average. Each piece's colour comes from the simulation's own functions
+    (`slotHash`, `slotRoll`, `variantOfRoll` in `src/sim/geom.ts`, called from `cellPieces`), so it cannot
+    drift from the near field's choice; candy counts as its far colour, and in colour-blind mode a piece
+    counts as its colour and its pattern's mark in the share of its top the mark covers.
+  - The texture is filled whole when a world starts or the palette changes, and by blocks as cells change.
+    The honesty check (`h.honesty()`, `tests/e2e/honesty.spec.ts`) now compares every cell's far colour with
+    the grid, in the bytes on the CPU and read back from the GPU around the player (`colourWrong` and
+    `gpuColourWrong`, both 0).
+  - A whole fill takes 0.33 to 0.42 s on the main thread, once when a world loads and again when the
+    colour-blind option is turned on or off (it was 3 to 20 ms before).
+  - *Rejected:* each zone's average colour (it hides the variants, thinned ground and the edge of a pass);
+    averaging on the CPU every frame (too costly).
+- **D363. The near field hands over piece by piece in a band at the edge of its reach (M6, job M6-19;
+  ART-011).**
+  - Each preset has a band ending at its radius in which pieces go over to the frosting one by one: High 4
+    m, Medium 3.5 m, Low 2.5 m, the test preset 1.5 m. Each piece has a fixed turn in the band from its own
+    second hash (`fadeTurn`, `FIELD_FADE` in `src/render/glsl.ts`); the near field's vertex shader drops a
+    piece past its turn and the frosting paints exactly that piece, so each piece is drawn by one of them,
+    never both and never neither (a sliver of 0.002 overlap keeps rounding from leaving a piece to neither).
+  - Every tile any part of which reaches into the band is drawn whole, measured to its nearest point with
+    0.45 m to spare for the camera's movement between choices. Every piece's contact shadow is drawn by the
+    frosting, whichever draws the piece, so the band is not lighter than the ground on either side.
+  - *Rejected:* a hard edge (a ring: the grain stepped 1.7 to 5.5 across it); an alpha cross-fade (pieces
+    drawn twice, cover doubled, sorting); a dither in screen space (the pattern crawls when walking).
+- **D364. Far pieces are lit as the eye sees them, and cover what their models hide (M6, job M6-19;
+  ART-011).**
+  - An offline, z-buffered measure of each topping's LOD 0 model (`seenTable` in `src/render/shapes.ts`)
+    gives, for each elevation of the eye and depth of pieces, the share of tops and of each side that is
+    seen, their mean normals, contact shading and how widely the normals spread. The frosting lights the far
+    pieces with those three normals, and widens their highlights as the faces averaged spread
+    (`spreadShine`, a Toksvig-style correction), so a round piece still glints somewhere.
+  - The glaze covered is `1 - exp(-n * share * hides(E))`, from each model's hidden ground at that
+    elevation, so grazing ground looks as covered as it is.
+  - *Rejected:* one mean normal (too light: light is not linear in the normal); the top area alone (grazing
+    ground looked clean).
+- **D365. Painted pieces are the model's size, and their sides hide the ground along a strip (M6, job M6-19;
+  ART-011, VER-055).**
+  - A painted piece's width comes from its model's top area and its height from the model's hidden ground at
+    12 degrees (`paintedShape`). Its side toward the eye hides the ground along a continuous strip
+    (`stripHit` in `src/render/donut.ts`), tested against the sub-cells the strip crosses and the one beside
+    each, in at most 7 steps.
+  - Measured offline for jimmies at 12 degrees: the old test at sample points hid 0.40 of the ground; the
+    z-buffered truth is 0.57, `hides` gives 0.525 and the strip 0.525 (ideal 0.537). On screen the
+    colour-blind test's painted rows went from 8 to 10% too light to 2 to 3%.
+  - The colour-blind test's painted palette change (`tests/e2e/colourblind.spec.ts`, VER-055) is now 2.0
+    against its band of 2: the same ground drawn as near pieces measures 2.20, and the build before the job
+    measured 2.6 because its painted pieces were drawn too fat. The band was not changed.
+  - *Rejected:* fattening the pieces with elevation (the wrong look); a 3 x 3 search at every sample (about
+    three times the cost).
+- **D366. LOD 1 and LOD 2 take their shading from LOD 0 (M6, job M6-19; ART-011).**
+  - Their normals are copied from the nearest LOD 0 vertex (`shadeLike`), and nuts, rock candy and stars get
+    three-sided LOD 2 shapes. Measured offline, LOD 1 and those three toppings at LOD 2 are within about 4%
+    of LOD 0's brightness; jimmies and nonpareils at LOD 2 are 3 to 9% darker and coconut at LOD 2 4 to 10%
+    lighter.
+  - *Rejected:* fitting a normal that leans up (it made several toppings worse).
+- **D367. Without a post pass (the test preset and Low) the far mix is made in display space (M6, job M6-19;
+  ART-011).**
+  - There the near field's 4x multisampling averages display-coded samples, so pieces smaller than a pixel
+    read darker than a linear average would make them. The frosting encodes, mixes and decodes (`screenMix`,
+    `encodeS`, `decodeS`, `overGlaze`), keeps a quarter of the linear mix for the mean under a pixel, and
+    adds a correction for each variant (`litEnc`). High and Medium, which draw into a linear HDR target, mix
+    linearly as before; High's measurement shows them agreeing.
+- **D368. Ground with a few pieces left is drawn as worked glaze (M6, job M6-19; VER-067).**
+  - The brief's list of known failures: "Ground that looks clean from afar and is covered up close, or the
+    reverse." From the pieces texture's count, `worked = 1 - exp(-46 * share)`: the clean tint is held back,
+    the glaze is darkened by `0.18 * worked * (1 - fill)`, and highlights run along the worked edges. A cell
+    with no pieces is not worked, so clean ground stays clean, and a cleaned block next to sprinkles looks
+    like one with nothing round it (within dE 0.23).
+  - *Rejected:* drawing thinned pieces larger (it lies about the count); a new flag per cell (new state for
+    the look alone).
+- **D369. High's reach is 15 m (M6, job M6-19; ART-011).**
+  - With every tile that reaches into the band drawn whole (D363), 17 m put the densest view over the
+    brief's budget of 150,000 live instances. At 15 m, with the 4 m band starting at 11 m, the densest views
+    measured 118,878 instances (zone 8) and 118,851 (zone 10), with 470,457 and 639,494 triangles and 42 and
+    37 draw calls, inside the brief's 150,000, 1.2 million and 200.
+  - The test preset now draws about twice the instances it did (7,701 to 17,323 in zone 8), for the same
+    reason; the frosting costs about 10% more in software rendering. No real GPU was measured.
+- **D370. The bounds of the field's tests, from measurement (M6, job M6-19; ART-011, VER-067).**
+  - `tests/e2e/field.spec.ts`: the far colour of a patch against the same patch drawn as near pieces, test
+    preset mean dE 3.5 or less and worst 6, High mean 3 and worst 5.5 (measured 2.33 and 2.78 for zones 1 to
+    5 and 6 to 10 at the test preset, worst 5.76; 2.48 at High, worst 5.03; before, about 8 at High and up
+    to 23 at the test preset).
+  - Thinned against cleaned ground, dE 5 or more at 5, 10, 20 and 40 m (measured 5.49 or more; before 1.1 to
+    3.2); a cleaned block beside sprinkles against one alone, 2 or less (measured 0.23).
+  - The ring: the colour step in the band no more than the larger of 2.3 and 1.25 times the steepest step
+    elsewhere on the same ground. The pop: a mean dE of 2 or less for each 0.25 m the field moves (measured
+    0.88 at the test preset, 1.38 at High). High's budget: the brief's 150,000 instances, 1.2 million
+    triangles and 200 draw calls.
+  - The largest gaps left inside the bounds: stars (zone 5) at 8 m at the test preset, the far field darker
+    than the near by dE 4.2 to 5.1; zone 9 at night in colour-blind mode, 4.9 to 5.2; zone 10 at 20 m at
+    night in colour-blind mode, 5.76; zone 7 at 40 m at night at High, 5.03.
