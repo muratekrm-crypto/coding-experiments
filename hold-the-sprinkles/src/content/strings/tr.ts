@@ -1149,6 +1149,8 @@ export const TR: Record<StrKey, string> = {
   'hint.firstFind': 'Tezgâh\'taki Kayıp Eşya rafına konur; ileride ne çıkarsa onunla birlikte.',
   'hint.firstFly': 'Bir karasinek. Yanına yürüyün, bahşiş bırakıp gider.',
   'hint.colonyMoved': 'Bir karınca kolonisinin işi bitti, kendini taze karolara taşıdı. Kutuyu da götürdü.',
+  'hint.botDone': 'Robot komi {n} bloğunu bitirdi, yeni bir blok bekliyor.',
+  'hint.botsDone': '{n} robot komi bloklarını bitirdi, her biri yeni bir blok bekliyor.',
   'hint.firstDrip': 'Fincandan kahve damladı: o karolar temizlendi, parası da ödendi.',
   'fork.none': 'Yakında bir şey yok',
   'fork.faint': 'Belli belirsiz',

@@ -6874,3 +6874,51 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected:* a longer late-game window (it still finishes no two zones at once and crowds no inlets); a
     fixture with a crew that finishes 60 tiles a second (no stage of play has one: the rate is staged with
     the hooks' tile thinning, and the rules finish the tiles).
+- **D434. The compass tells its marks apart by shape: an inlet's dot, a post's bar, a ticket's rule (M6, job
+  M6-25b; CMF-027).**
+  - The brief: "Colour is never the only carrier of meaning." Found at the M6 exit (job M6-25a): on the
+    compass strip an inlet and a suction post were the same unlabelled circle, aqua and cherry.
+  - Now each echoes its glyph on the map (`src/ui/map.ts`): an inlet is an aqua disc with a dark dot at its
+    middle, a post a cherry disc with a pale bar down its middle (`src/ui/hud.css`). Light round a dark dot
+    against dark round a light bar, they differ in lightness as well as in shape. The shapes are gradients
+    sized by the icon, so they hold at 11 to 17 px (80% to 150% text).
+  - The map's post also has a ring round its bar. At the compass's size ring and bar blur into one pale blot
+    (five variants were rendered), so the compass keeps the bar, which is also what tells a post from an
+    inlet on the map.
+  - The colours stay those of the things in the world (an inlet's aqua funnel, a post's cherry skirt), since
+    the strip points at what the player will see ahead. The map's teal is its ink for the tube network on
+    paper, and on the strip, which is about as light, it would hardly show. With shape carrying the kind on
+    both, the two need not agree in colour.
+  - Checking the strip also found the Pass and a ticket drawn as small squares, butter and the ticket's
+    green, which look alike to protan and deutan eyes once their labels give way for room. A ticket's square
+    now has the ticket's cherry rule across it.
+  - Seen (each opened): `docs/screenshots/m6/colour-blind/compass-1280x800.jpg`, its strip enlarged, and the
+    strip with each kind of colour blindness simulated and in grey (the same folder's README).
+  - *Rejected:* teal on the compass (it hardly shows); a letter in the icon (unreadable at 11 px, and it
+    would need translating); the map's full post glyph (it blurs at this size); labels on every mark (the
+    strip has no room); changing the map (its glyphs already differ).
+- **D435. A busbot done with its block is said on the hint line: it waits its turn, and busbots done
+  together are one line (M6, job M6-25b; CMF-038).**
+  - The brief: "No information is carried by sound alone or by voice." Found at the M6 exit: the `botDone`
+    beep is heard everywhere, but the busbot is seen coming back only where it is in view (`botBack`), and
+    the map says "Block done" only while it is open.
+  - Now the hint line under the counter says it, in English and Turkish, naming the busbot by its number on
+    the map ("Busbot 2 finished its block. It is waiting for another."; for several, "3 busbots finished
+    their blocks. They are waiting for more."), for 6 s from the last one done (`src/ui/botline.ts`).
+  - It is a lasting hint that waits its turn, because it is news, not the answer to something the player
+    just did. Shown at once, it would cover an answer the player is reading (a refusal, a toggle), which
+    would be lost; as a low notice (as the handbook's pages are) it would wait behind any later hint.
+    Covered by a hint shown at once, it comes back after.
+  - One line for many: busbots done while it waits or is up are counted in, and the line is said again with
+    its time renewed (`HintLine.restate`). A busbot given a block, on the map or by the planner (`assign`),
+    is taken out, and the line goes when none is left.
+  - Time away sends no `botDone` (the away receipt says what the crew did), so a return brings no burst of
+    lines. At the last one the line goes, and busbots done in that tick say nothing, so the end is not
+    talked over.
+  - The feedback row names the line (`hint`), so `tests/e2e/feedback.spec.ts` checks that it fires.
+    `tests/content/feedback.test.ts` 'names a sight for every row that has a sound' fails on any row heard
+    with nothing seen (it failed on the `botDone` row with its sights taken out).
+    `tests/rules/botline.test.ts` has 11 tests.
+  - *Rejected:* showing it at once (it covers the player's own answer, and busbots done in a row would
+    replace one another); a low notice (it waits behind any later hint); a line per busbot (eight done at
+    once would be eight lines); naming the block (the map shows that).

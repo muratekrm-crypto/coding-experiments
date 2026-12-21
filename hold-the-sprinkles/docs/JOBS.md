@@ -122,8 +122,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   busbot that finishes its block with no planner is heard everywhere (the `botDone` beep) but seen only
   where it is in view, or later on the map's "Block done" (CMF-038): a line on the heads-up display when it
   happens, in both languages, named in the row's sights, and a content test that every row with a sound
-  names a sight (`tests/content/feedback.test.ts`). Beside M6-16b, which touches some of the same files; its
-  browser tests wait for M6-16b's. *Running from 2026-12-21* (job M6-25b).
+  names a sight (`tests/content/feedback.test.ts`). *Ran 2026-12-21, merged* (job M6-25b; D434, D435): the
+  compass's marks apart by shape (a ticket's too), the busbot's line on the hint line, Gold Star.
 - **M6-25** The M6 exit: screenshot matrix clean, settings tests, sound checks, real-input and gamepad tests
   green; commit; then the demo. Notes from M6-24: `npm run check` takes 1.6 to 1.9 minutes more for the
   opening played on the pad (D378); `tests/e2e/handbook.spec.ts`'s 'a page is issued when its system
@@ -520,7 +520,13 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   against 1,703, as many in the air at once; D426): look at its spray, and make the gust's pool larger if it
   reads thin. Note from M6-25a: zone 7's cream frosting reads grey-olive by the edge in the morning light
   (`docs/screenshots/m6/art/edge-1280x800.jpg`; its unfinished tiles blend toward zone 8's green, `blendCap`
-  in `src/content/zones.ts`): look at it.
+  in `src/content/zones.ts`): look at it. Notes from M6-25b: names written in more than one way, not
+  glossary terms: `cat.group.fork` 'Dowsing fork', `hb.fork.title` 'The dowsing fork', `hb.ctl.fork` and
+  `perk.forkCandy.rule` against the item 'Dowsing Fork' (while `hb.fan.title` writes 'The Fan Remote');
+  `cat.group.fan` 'Fan remote'; `hb.tubes.l1` 'tube pass' against 'Tube Pass'; `ach.firstFind.name` 'Lost
+  and Found' against 'Lost & Found'; "stars" for Gold Stars in `perks.short` and `ach.refund.how`, which can
+  be read as the sugar stars. At Last Call, busbots done one after another keep the busbot's line up (each
+  renews its 6 s, D435), so hints queued behind it wait longer: look at it.
 
 ## Order of work
 

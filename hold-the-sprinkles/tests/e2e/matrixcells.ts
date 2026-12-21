@@ -87,6 +87,8 @@ export const NOT_DRAWN: Record<string, string> = {
   CounterMotion: "the counter's motion (numbers only): the counter is drawn by RollingCounter, in every cell with the display",
   MapFx:
     "lines and light drawn into the map's canvas only while a zone's news plays (its outline, its wipe): no text and no controls, nothing the matrix's checks read; pictured by tests/e2e/juice.spec.ts ('a zone certified ...', 'a zone finished ...'; merge of job M6-21)",
+  BotLine:
+    "which busbots are done with their blocks, and the words for them (no DOM of its own): the words go on HintLine's line, drawn in every cell with a hint up, and the longest hint the 'hud' cell draws is chosen from every hint.* key, these two among them; tested by tests/rules/botline.test.ts (job M6-25b)",
 };
 
 /** The languages of the matrix: the two the game ships, and the pseudo-locale 40% longer. */

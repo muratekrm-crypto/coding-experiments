@@ -1962,19 +1962,35 @@ button:focus-visible,
   background: var(--butter);
   border-radius: 2px;
 }
+/* An inlet and a suction post differ in shape, not in colour alone (docs/SPEC.md, "Eyes": "Colour is never the only
+   carrier of meaning"; CMF-027). Each echoes the map's glyph for it (map.ts drawMarker): an inlet is a disc with a dark
+   dot at its middle, its mouth; a post a disc with a pale bar down its middle. (The map's post has a ring round its
+   bar as well; at the compass's 11 to 17 px the two blur into one pale blot, so the compass keeps the bar, the stroke
+   that tells a post from an inlet on the map too.) Light round a dark dot, dark round a light bar: they differ in
+   lightness as well as in shape, in every colour vision. The colours are the things' own in the world (an inlet's
+   aqua funnel, a post's cherry skirt and funnel), as the strip points at what the player will see ahead; the map's
+   teal is its ink for the tube network on paper, and on this dark strip it would hardly show. Sized by the icon, so
+   they keep their shape at every text size. */
 .compass-mark.inlet .compass-icon {
-  background: var(--aqua);
+  background: radial-gradient(circle closest-side, var(--choc) calc(46% - 0.3px), var(--aqua) calc(46% + 0.5px));
 }
 .compass-mark.post .compass-icon {
-  background: var(--cherry);
+  background:
+    linear-gradient(var(--receipt), var(--receipt)) center / calc(var(--compass-icon) * 0.125) 75% no-repeat,
+    var(--cherry);
 }
 .compass-mark.waypoint .compass-icon {
   background: var(--pink);
   border-radius: 0;
   transform: rotate(45deg);
 }
+/* A ticket's square has the ticket's cherry rule across it: a plain square is the Pass, and the two would otherwise
+   differ only in colour when the strip has no room for their labels (CMF-027; butter and the ticket's green are
+   alike to protan and deutan eyes). */
 .compass-mark.ticket .compass-icon {
-  background: var(--check);
+  background:
+    linear-gradient(var(--cherry), var(--cherry)) center / 100% calc(var(--compass-icon) * 0.125) no-repeat,
+    var(--check);
   border-color: var(--cherry);
   border-radius: 1px;
 }

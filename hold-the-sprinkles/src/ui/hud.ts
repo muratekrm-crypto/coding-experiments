@@ -20,6 +20,7 @@ import { RollingCounter } from './counter.ts';
 import type { Action } from '../platform/input.ts';
 import { el, fillRich, fillSlots, keyMark, padMark } from './dom.ts';
 import { HintLine, type HintKind } from './hintqueue.ts';
+import { BotLine } from './botline.ts';
 import { FORK, POUCH, SKIP, STAR, TOOL_ICONS, TWEEZERS, arrow } from './icons.ts';
 import { FindCard } from './findcard.ts';
 import { PlaqueCard } from './plaquecard.ts';
@@ -355,6 +356,8 @@ export class Hud {
   private popOpen: MoneyPop | null = null;
   /** The hint line under the counter, and the hints and notices waiting for it (hintqueue.ts). */
   private readonly line = new HintLine();
+  /** The line on it for busbots done with their blocks, which their beep alone would say (botline.ts; CMF-038). */
+  private readonly botLine = new BotLine(this.line, () => saw('hint'));
   /** Whether the hint line is drawn showing words. */
   private hintOn = false;
   /** The fork was just bought: how to use it is said at the end of the frame, with its key. */
@@ -905,6 +908,8 @@ export class Hud {
         // everything else has stopped: the call home, and what the pouch and the hopper held, paid
         this.showBanner(() => [t('lastOne.head'), null, t('lastOne.title'), t('lastOne.line')], 'lastOne');
         if (ev.mc > 0) this.popMoney(ev.mc, null);
+        // the crew with it: no busbot waits for a block any more (botline.ts)
+        if (this.botLine.clear()) this.drawHint();
         break;
       case 'pluck':
         this.sincePluck = 0;
@@ -1027,6 +1032,16 @@ export class Hud {
         break;
       case 'lunchRush':
         this.showHint('hud.lunchRush', 5);
+        break;
+      case 'botDone':
+        // a busbot done with its block: its beep is heard wherever the player is, so the hint line says it too,
+        // waiting its turn (botline.ts); not in the tick of the last one, whose banner says everything has stopped
+        if (sim !== undefined && sim.s.lastOne >= 0) break;
+        if (this.botLine.done(ev.bot)) this.drawHint();
+        break;
+      case 'assign':
+        // given a block, on the map or by the planner: that busbot is no longer waiting for one
+        if (this.botLine.given(ev.bot)) this.drawHint();
         break;
       case 'colonyMoved':
         // the house rule at work, said once a sitting: after that the boxes just go

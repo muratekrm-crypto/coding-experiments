@@ -61,7 +61,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   row({ id: 'allOrders', when: { kind: 'tickets', n: 40 }, note: 'Every ticket on the spike.' }),
   row({ id: 'firstChain', when: { kind: 'chain' }, note: 'Snap, crackle.' }),
   row({ id: 'bigChain', when: { kind: 'bigChain', n: 150 }, note: 'Heard at Table 12.' }),
-  row({ id: 'firstPerk', when: { kind: 'perk' }, note: 'A gold star well spent.' }),
+  row({ id: 'firstPerk', when: { kind: 'perk' }, note: 'A Gold Star well spent.' }),
   row({ id: 'refund', when: { kind: 'refund' }, note: 'Changed your mind. Allowed.' }),
   row({ id: 'shoo', when: { kind: 'shoo' }, note: 'Shoo.' }),
   row({ id: 'halfway', when: { kind: 'share', n: 0.5 }, note: 'Half a donut.' }),

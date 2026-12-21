@@ -654,6 +654,8 @@ GROUPS.crew = [
   {
     how: "the busbot's block finished around it (the hooks' tile thinning, as the crew would), and the bot plays on until it is done",
     rows: ['botDone'],
+    // the hint line free first: the busbot's line waits its turn behind what the colony and the inlet left (job M6-25b)
+    before: (p) => inPage(p, HINTS_DONE),
     act: (p) =>
       inPage(
         p,

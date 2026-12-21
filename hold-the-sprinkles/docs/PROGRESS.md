@@ -874,6 +874,19 @@ the work does not wait for the answer.
   minutes, `audio.spec.ts` 8 of 8, `perf.spec.ts` 5 of 5; the rules 669 (30 find seeds; the new
   `tests/rules/wipes.test.ts` 3), the sound 67, the content 130. Found on the way, for M7-16: after an inlet
   is picked up, the counters of the inlets after it show their neighbours' last totals until their next run.
+- Merged 2026-12-21 at about 22:00 UTC: M6-25b (tier 2, the three faults the M6 exit's sweep found, D434 and
+  D435), started at about 19:00 UTC beside M6-16b and rebased onto its merge for its final runs. On the
+  compass strip an inlet is an aqua disc with a dark dot and a suction post a cherry disc with a pale bar
+  (the map's glyphs), and a ticket's square has its cherry rule across it where the Pass's is plain: apart
+  by shape and lightness with each kind of colour blindness simulated and in grey
+  (`docs/screenshots/m6/colour-blind/compass-*`, opened; D434). A busbot done with its block is said on the
+  hint line wherever the player is, in both languages, busbots done together in one line (D435), and a
+  content test fails any feedback row heard with nothing seen. Two achievement lines write Gold Star with
+  capitals. CMF-027 and CMF-038 done; GLO-001 doing (the read against the glossary is M7-14's). `npm run
+  check` on the merge: PASS (11/11 steps, 833 s). The job's runs on the rebased tree passed: the rules 680
+  (30 find seeds; the new `tests/rules/botline.test.ts` 11), the content 131, the sound 67; on one worker
+  `feedback.spec.ts` 9 of 9 (twice: before and after the ticket's rule, with no failure), `hudlayout` 15 of
+  15, `colourblind` 6 of 6, two comfort tests and a Turkish one.
 - Merged 2026-12-21 at about 15:23 UTC: M7-3 (tier 2, the out-of-scope and originality audit, D412 and
   D413), started at about 13:29 UTC in the second slot (D391). Nothing from elsewhere and nothing sent
   anywhere is now mechanical: `tests/content/offline.test.ts` (8 tests, under a second, in every check)
@@ -992,8 +1005,9 @@ the work does not wait for the answer.
 (M5 is done, exit met 2026-12-19, D261; its notes follow M4's below.)
 
 ### Next in M6
-- The order in `docs/JOBS.md`: M6-1 to M6-24, M6-26 to M6-33 and M6-16b (the last caps, D430 to D433) are
-  done; then M6-25b (the three faults the exit's sweep found) and M6-25, the M6 exit with its demo.
+- The order in `docs/JOBS.md`: M6-1 to M6-24, M6-26 to M6-33, M6-16b (the last caps, D430 to D433) and
+  M6-25b (the three faults the exit's sweep found, D434 and D435) are done; then M6-25, the M6 exit with its
+  demo, alone (D391).
 - Carried from M5: the optional on-screen shift clock
   (`settings.shiftClock` exists, but nothing shows it and the settings screen has no switch for it yet;
   M6-23; best times already use the shift clock, D181); VER-021, text length limits for every table (M6-12).

@@ -114,6 +114,22 @@ export class HintLine {
     return enqueue(this.queue, q);
   }
 
+  /** Whether the hint under `id` is on the line, or waiting for it (to show, or to come back). */
+  has(id: string): boolean {
+    return (this.on && this.id === id) || this.queue.some((w) => w.id === id);
+  }
+
+  /**
+   * What the hint on the line under `id` says has changed: its words are made again by the maker it showed with,
+   * and it stays at least `secs` more. False when the line does not hold it, or holds words no maker can make again.
+   */
+  restate(id: string, secs = 0): boolean {
+    if (!this.on || this.id !== id || !this.maker) return false;
+    this.text = this.maker();
+    this.left = Math.max(this.left, secs);
+    return true;
+  }
+
   /** Take what was shown or queued under `id` off the line and out of the queue: what it says no longer holds. */
   drop(id: string): void {
     if (this.on && this.id === id) this.left = 0;

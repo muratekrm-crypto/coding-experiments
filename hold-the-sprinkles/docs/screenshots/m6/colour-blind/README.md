@@ -40,3 +40,20 @@ and yellow.
 Measured without pictures: `tests/rules/look.test.ts` ("the colour-blind palette, as lit and as seen with each
 kind of colour blindness"); on the picture: `tests/e2e/colourblind.spec.ts` (the palette and the patterns change
 the near rows and the painted rows; the high-contrast ring's black and yellow pixels on cream and maroon).
+
+## The compass strip's marks (job M6-25b; CMF-027, D434)
+
+`compass-1280x800.jpg` was made by `npx playwright test tests/e2e/screens.spec.ts -g "screen:
+diner-closing"` on 2026-12-21 (the 4-hour fixture, test build of job M6-25b's final tree, the code of its
+merge). The three PNG files are crops of the strip under the counter, enlarged for looking: the first from
+that picture, the other two from pictures the job staged for them at 100% and 80% text (its picture scripts
+were not kept); the colour visions are simulated with Machado matrices. Each was opened and looked at on
+2026-12-21. The same moment before the change is `docs/screenshots/m6/diner/diner-closing-1280x800.jpg`,
+whose strip draws an inlet and a post as the same circle.
+
+| File | Moment | Looked for |
+| --- | --- | --- |
+| `compass-1280x800.jpg` | The 4 h fixture (closing): inlets, suction posts and a ticket ahead on the strip | The strip under the counter, the rest of the heads-up display as before |
+| `compass-strip-x3.png` | Its strip, enlarged three times | Inlets: aqua rings round a dark dot; posts: cherry discs with a pale bar down them, even where two overlap; the ticket: a pale square with its cherry rule across it |
+| `compass-colour-vision-100.png` | The strip at 100% text: as seen, then with protanopia, deuteranopia and tritanopia simulated, then in grey; colour-blind mode off (upper five) and on (lower five); made before the ticket's rule was added | In every row, inlets are light rings round a dark centre and posts dark discs with a light bar; colour-blind mode changes nothing on the strip |
+| `compass-pass-ticket-80.png` | The Pass and a ticket side by side at 80% text (the Pass's label hidden for room), the same five ways | The Pass a plain square, the ticket a square with a rule across it: apart by shape where butter and the ticket's green look alike to protan and deutan eyes |

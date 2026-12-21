@@ -41,6 +41,13 @@ describe('the feedback table', () => {
     }
   });
 
+  it('names a sight for every row that has a sound: nothing is said by sound alone (CMF-038)', () => {
+    // docs/SPEC.md, "Attention": "No information is carried by sound alone or by voice." A row's sights are the
+    // names the presentation records them under (tests/e2e/feedback.spec.ts checks that each one fires).
+    const heardOnly = Object.entries(FEEDBACK).filter(([, row]) => row.sound.length > 0 && (row.seen.length === 0 || row.sight === ''));
+    expect(heardOnly.map(([id, row]) => `${id} (${row.sound.join(', ')})`), 'rows heard with nothing seen').toEqual([]);
+  });
+
   it('weighs a zone finished over a tile finished, and a tile over a pluck: in weight, in time, in size and in sound', () => {
     const bank = buildAll();
     const len = (id: keyof typeof FEEDBACK): number => bank.get(FEEDBACK[id].sound[0] as never)!.length;
