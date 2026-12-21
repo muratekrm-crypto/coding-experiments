@@ -841,6 +841,9 @@ the work does not wait for the answer.
 - Started 2026-12-21 at about 18:05 UTC: M6-16b (tier 2, the five caps M6-16 could not show at late-game
   rates, D425), alone, from M6-16's merge; its final runs of the `feedback`, `juice`, `audio` and `perf`
   specs are also M6-16's on the merged tree. Then M6-25 (D391).
+- Started 2026-12-21 at about 18:10 UTC: M6-25a (tier 2, the M6 exit's ledger sweep, read only: the open
+  rows in M6's scope and those whose rest came in M6, with drafts of MS-019's and MS-020's evidence), beside
+  M6-16b; it runs no browser tests, so M6-25's verify still runs alone (D391).
 - Merged 2026-12-21 at about 15:23 UTC: M7-3 (tier 2, the out-of-scope and originality audit, D412 and
   D413), started at about 13:29 UTC in the second slot (D391). Nothing from elsewhere and nothing sent
   anywhere is now mechanical: `tests/content/offline.test.ts` (8 tests, under a second, in every check)

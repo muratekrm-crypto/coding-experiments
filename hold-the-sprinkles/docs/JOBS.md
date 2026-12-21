@@ -105,6 +105,11 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   merged wipe's span of 6 tiles, the inlets' 8 counters, the pour's 6 pieces a frame and the stars' pop,
   each shown through the recording interfaces, and fixed where one drops; its final runs of `feedback`,
   `juice`, `audio` and `perf` are also M6-16's on the merged tree. *Running from 2026-12-21* (job M6-16b).
+- **M6-25a** The M6 exit's ledger sweep, read only: for each open row in M6's scope (ART-001, UI-001,
+  CMF-027, CMF-038, and the rows whose rest came in M6: GLO-003, WLD-003, WLD-007, WLD-017, WLD-030,
+  LOOP-016, TOOL-016, PACE-050, TECH-042, MS-003), the evidence from the merged work, or what is left and
+  which job takes it; drafts of MS-019's and MS-020's evidence. It runs no browser tests, beside M6-16b, so
+  that M6-25's verify still runs alone (D391). *Running from 2026-12-21* (job M6-25a).
 - **M6-25** The M6 exit: screenshot matrix clean, settings tests, sound checks, real-input and gamepad tests
   green; commit; then the demo. Notes from M6-24: `npm run check` takes 1.6 to 1.9 minutes more for the
   opening played on the pad (D378); `tests/e2e/handbook.spec.ts`'s 'a page is issued when its system
