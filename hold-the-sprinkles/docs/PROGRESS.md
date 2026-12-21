@@ -633,8 +633,10 @@ the work does not wait for the answer.
   over the rail) go to the user with the next demo.
 - Started 2026-12-21 at about 00:55 UTC, straight after M6-9's merge: M6-14 (tier 3, a settings test for
   every comfort option, and the fault of a card or hint that kept its language when the language changed),
-  the interface stream's next job (D340). M6-19 (the near and far field) runs on beside it. The layout job's
-  browser tests run again on the merged tree at the same time.
+  the interface stream's next job (D340). M6-19 (the near and far field) runs on beside it. On the merged
+  tree the layout job's browser tests passed again: `hudlayout.spec`, `textsize.spec`, `layout.spec`,
+  `turkish.spec` and the two plaque tests of `seconds.spec`, 37 passed with the two picture-only tests
+  skipped (19.0 min).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
