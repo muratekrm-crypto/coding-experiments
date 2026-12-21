@@ -10,6 +10,7 @@ import { DT, TICK_HZ, attachSim, clearDirty, clearFx, createSim, neutralInput, t
 import { secondHelping } from '../sim/seconds.ts';
 import { applyCommand, refreshDerived, step, type Command } from '../sim/step.ts';
 import type { World } from '../sim/worldgen.ts';
+import { FEEDBACK } from '../content/feedback.ts';
 import { SPAWN } from '../content/pass.ts';
 import { TOOL_FAN, TOOL_RIDE, TOOLS } from '../content/tools.ts';
 import { TRAVEL } from '../content/travel.ts';
@@ -301,6 +302,8 @@ export class Game {
     this.parts.hud.milestone(index, kind, reduced);
     this.parts.sfx.milestone(kind);
     if (kind === 'full' && !reduced) this.hitPause = HIT_PAUSE;
+    // the full ceremony shakes the view at the feedback table's tier (the Screen shake setting scales it)
+    if (kind === 'full') this.parts.renderer.shake.tier(FEEDBACK.milestone.shake);
   }
 
   /** Everything that happens in one display frame of dt seconds. */

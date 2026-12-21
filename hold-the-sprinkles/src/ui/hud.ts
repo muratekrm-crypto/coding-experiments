@@ -26,6 +26,7 @@ import { PARTY, partyMc } from '../content/party.ts';
 import { choiceNameKey } from '../content/music.ts';
 import { ForkGauge } from './forkgauge.ts';
 import { findsTaken } from './finddata.ts';
+import { mergePop, stackStat, statText, type MoneyPop, type StatLine } from './hudmerge.ts';
 import type { LastPrompt } from './lastonedata.ts';
 import { milestoneText, type CeremonyKind } from './milestonedata.ts';
 import { TicketRail } from './rail.ts';
@@ -273,6 +274,8 @@ export class Hud {
   private fanCharge = -1;
   private readonly statFlash: HTMLElement;
   private statTimer = 0;
+  /** The stat flash's lines while it is up, the newest first (hudmerge.ts). */
+  private statLines: StatLine[] = [];
   private readonly panel: HTMLElement;
   private panelKey = '';
   /** The cards at the right, numbered as they come: the later one stacks under the earlier. */
@@ -347,6 +350,8 @@ export class Hud {
   private lastDebt = 0;
   private shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', pouchMode: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '', label: '', fund: '', name: '' };
   private popTimer = 0;
+  /** What the money pop says while it is up: money paid meanwhile is added to it (hudmerge.ts). */
+  private popOpen: MoneyPop | null = null;
   /** The hint line under the counter, and the hints and notices waiting for it (hintqueue.ts). */
   private readonly line = new HintLine();
   /** Whether the hint line is drawn showing words. */
@@ -743,10 +748,16 @@ export class Hud {
     return this.root.clientHeight < rem * px;
   }
 
-  /** After a purchase, the stat it changed shows its new value for two seconds (`words` makes it, in the language of the moment). */
-  flashStat(words: () => string): void {
+  /**
+   * After a purchase, the stat it changed shows its new value for two seconds (`words` makes it, in the language
+   * of the moment); bought while the flash is up, `item` takes a line of it (hudmerge.ts).
+   */
+  flashStat(words: () => string, item = ''): void {
+    this.statLines = stackStat(this.statTimer > 0 ? this.statLines : [], item, words);
     this.statWords = () => {
-      this.statFlash.textContent = words();
+      const lines = statText(this.statLines);
+      this.statFlash.textContent = lines[0];
+      for (let i = 1; i < lines.length; i++) el('div', 'stat-line', this.statFlash).textContent = lines[i];
     };
     this.statWords();
     this.statFlash.classList.remove('show');
@@ -801,7 +812,8 @@ export class Hud {
   }
 
   /** Money paid pops under the wages for two seconds, with a note on what it was (in the language of the moment). */
-  private popMoney(mc: number, note: StrKey | null): void {
+  private popMoney(paid: number, also: StrKey | null): void {
+    const { mc, note } = (this.popOpen = mergePop(this.popTimer > 0 ? this.popOpen : null, paid, also));
     this.popWords = () => {
       this.moneyPop.textContent = '+' + fmtMoney(mc);
       if (note) el('div', 'pop-note', this.moneyPop).textContent = t(note);
@@ -925,7 +937,7 @@ export class Hud {
         const idx = findItem(ev.item);
         if (!sim || idx < 0 || CATALOG[idx].zones) break;
         // its new value, said again in another language while it shows
-        this.flashStat(() => t('hud.stat', { item: t(catKey(CATALOG[idx], 'name')), v: itemValues(sim, idx).cur ?? t('cat.new') }));
+        this.flashStat(() => t('hud.stat', { item: t(catKey(CATALOG[idx], 'name')), v: itemValues(sim, idx).cur ?? t('cat.new') }), ev.item);
         break;
       }
       case 'cert':

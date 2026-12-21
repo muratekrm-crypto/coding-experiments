@@ -4,7 +4,10 @@
 
 import { describe, expect, it } from 'vitest';
 import { DAYLIGHT } from '../../src/content/daylight.ts';
-import { DaylightClock, STAGE_EASE, STAGE_LIGHT, hexLinear, stageAt, type Light } from '../../src/render/daylight.ts';
+import { DaylightClock, STAGE_EASE, STAGE_LIGHT, hexLinear, lightShare, stageAt, type Light } from '../../src/render/daylight.ts';
+import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
+import { MILESTONE_ORDER } from '../../src/sim/stars.ts';
+import type { Sim } from '../../src/sim/state.ts';
 
 const lum = (c: readonly number[]): number => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 /** The same measure as tests/content/systems.test.ts: key, fill and sky together, times exposure. */
@@ -22,6 +25,27 @@ describe('time of day', () => {
     expect(at(0.4999)).toBe('golden');
     expect(at(0.5)).toBe('closing');
     expect(at(1)).toBe('closing');
+  });
+
+  it('moves on with the milestones: the light follows the share at the last milestone reached, so that every step is crossed at a milestone', () => {
+    // the feedback table's milestone row: "the light shifts if a time-of-day step was crossed" (job M6-21)
+    const after = (m: number): number => lightShare({ s: { milestone: m } } as unknown as Sim);
+    expect(after(0)).toBe(0);
+    const steps: { m: number; at: number; stage: string }[] = [];
+    for (let m = 1; m <= MILESTONE_ORDER.length; m++) {
+      expect(after(m)).toBe(MILESTONE_ORDER[m - 1].at / TOTAL_SPRINKLES);
+      if (stageAt(after(m)) !== stageAt(after(m - 1))) steps.push({ m, at: MILESTONE_ORDER[m - 1].at, stage: DAYLIGHT[stageAt(after(m))].id });
+    }
+    // three steps, each at one milestone: lunch with the first past 1% (500,000), golden hour at 10%, closing time at 50%
+    expect(steps).toEqual([
+      { m: expect.any(Number), at: 500_000, stage: 'lunch' },
+      { m: expect.any(Number), at: Math.ceil(TOTAL_SPRINKLES * 0.1), stage: 'golden' },
+      { m: expect.any(Number), at: Math.ceil(TOTAL_SPRINKLES * 0.5), stage: 'closing' },
+    ]);
+    // between 1% and the 500,000 milestone the light is still the morning's
+    const before500k = MILESTONE_ORDER.findIndex((s) => s.at === 500_000);
+    expect(MILESTONE_ORDER[before500k - 1].at / TOTAL_SPRINKLES).toBeLessThan(0.01);
+    expect(DAYLIGHT[stageAt(after(before500k))].id).toBe('morning');
   });
 
   it('turns the table\'s colours into linear light as three.js does', () => {

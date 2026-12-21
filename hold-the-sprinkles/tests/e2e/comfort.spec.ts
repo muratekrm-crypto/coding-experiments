@@ -872,20 +872,27 @@ test('the speed limiter: lower is really slower with the speed upgrades owned, w
 
 test('screen shake: every shake of the view at its setting, and at 0 nothing shakes', async ({ page }) => {
   await begin(page, OUT_THERE());
+  // a shake turns the camera (it does not move it): how far the picture moved at the middle of the view, in
+  // pixels of a view 800 lines tall (render/shake.ts), the most over its frames
   const path = async (): Promise<number> => {
-    await page.evaluate(() => window.__hts!.shake(0.05, 0.6, 8));
+    await page.evaluate(() => window.__hts!.shake(8, 0.6, 8));
     const c0 = await cam(page);
     let most = 0;
     for (let i = 0; i < 12; i++) {
       await tick(page, 1 / 20, 20);
       const c = await cam(page);
-      most = Math.max(most, Math.hypot(c.camX - c0.camX, c.camY - c0.camY, c.camZ - c0.camZ));
+      expect(Math.hypot(c.camX - c0.camX, c.camY - c0.camY, c.camZ - c0.camZ), 'the eye stays where it is').toBeLessThan(1e-6);
+      // the angle between the two directions, exactly 0 for the same one (an acos of their dot is not: a unit
+      // vector's length squared is not always 1 in floating point)
+      const dot = c.fwdX * c0.fwdX + c.fwdY * c0.fwdY + c.fwdZ * c0.fwdZ;
+      const cross = Math.hypot(c.fwdY * c0.fwdZ - c.fwdZ * c0.fwdY, c.fwdZ * c0.fwdX - c.fwdX * c0.fwdZ, c.fwdX * c0.fwdY - c.fwdY * c0.fwdX);
+      most = Math.max(most, (400 * Math.tan(Math.atan2(cross, dot))) / Math.tan((c.fov * Math.PI) / 360));
     }
     await tick(page, 0.5);
     return most;
   };
   const full = await path();
-  expect(full).toBeGreaterThan(0.01);
+  expect(full).toBeCloseTo(8, 1);
   // the slider at 0, by the keyboard
   await openSettingsFromBreak(page);
   await page.locator('#set-shake').focus();
@@ -894,7 +901,7 @@ test('screen shake: every shake of the view at its setting, and at 0 nothing sha
   await backToWork(page);
   expect(await path()).toBe(0);
   await set(page, { shake: 50 });
-  expect(await path()).toBeCloseTo(full / 2, 3);
+  expect(await path()).toBeCloseTo(full / 2, 1);
 });
 
 test('full screen: its key and its settings row both work, and the row shows the true state when the browser leaves by itself', async ({ page }) => {

@@ -800,6 +800,33 @@ the work does not wait for the answer.
   build's own code (format 1, schemas 2 to 9), each to open honestly or be refused in plain words; whether a
   change to the world's tables since M0 moved anything for a seed without a version bump; a guard test
   against it.
+- Merged 2026-12-21 at about 13:30 UTC: M6-21 (tier 4, the full feedback table, D395 to D402), started at
+  about 05:20 UTC. The table is typed content that the renderer, the display and the map read: 62 rows, one
+  for every kind of event and two for what is noticed without one, each with what is seen and heard, its
+  weight, caps and shake (D395). New on screen: a finished tile's stragglers leap to whoever finished it
+  while a gloss wipes across it in 300 ms; the brush's and the scraper's pieces skitter before they lift and
+  leave a wet, glossy trail; the pouch tag swells from 80% and turns solid cherry when full, and a press
+  then is a dull jab of the tool; each inlet has its own counter whose wheels spin through a pour; a
+  purchase's stat flash stacks up to three lines, and the money pop adds up what is paid while it is up; a
+  certified zone gets a colour wave, and its outline draws itself on the map; a finished zone gets a gloss
+  wipe, confetti and a wipe on the map; a time-of-day step lands with a milestone's ceremony (D402). The
+  shake tiers are 2, 4 and 8 px of an 800-line view, as a turn of the camera: measured 1.90, 4.00 and 8.06
+  px at 100%, half at 50%, none at 0%; with reduce flashing a tier is one jolt (D396). No full-screen flash
+  at the biggest moments, measured on the view's light (D397); the flash meter no longer reads one picture
+  change as several swings, a fix to the check (D398); flash measures keep the page's CSS animations on the
+  frames' clock (D399). New sights are light, never paint (D400); caps merge into puffs that stand for the
+  rest (D401). The merge adds that a new shift clears the map's waiting news, and names `MapFx` (lines and
+  light in the map's canvas while a zone's news plays, no text or controls) among the interface classes the
+  screenshot matrix need not take, with why: the matrix's inventory test caught it, as D383 means it to.
+  JUICE-001, -004, -005, -006, -007, -009, -010, -011, -015, -016 and -017 done; JUICE-003 waits for the
+  vac's skid (M6-16). `npm run check` on the merge: PASS (11/11 steps, 645 s). The job's own runs:
+  `juice.spec.ts` 14 of 14 (57 minutes; its five flash and map tests again after the meter's fix), `comfort`
+  30, `candy` 2, `diner` 7, `fan` 3, `field` 10, `finds` 2, `honesty` 1, `hudlayout` 15, `money` 2, `perks`
+  1, `toy.lock` 1, and the rules, content, sound and tools tests 886, all passed (`fan`'s gust once out of
+  time beside other jobs, passed again); a late-game frame no slower (the renderer's median 1.2 ms against
+  1.8). `tickets.spec.ts`'s tutorial test failed on the job's base (f039fb5f) with and without the job, and
+  passes on main (4.7 minutes on 767067cc). Looked at: a zone's finish over 2.6 s, the brush's trail wet and
+  dry, the map's outline, the pouch tag.
 - Demos: M6-20's at about 04:55 UTC (the demo page updated from its build; seven pictures: the counter
   before and after, the display at its fullest, the slip on the display and alone, a tag at rest, hovered
   and pressed, the catalog, the display in Turkish at 150% text in 1280 x 720), M6-19's at about 05:17 UTC
@@ -1566,6 +1593,9 @@ the work does not wait for the answer.
   time while it reads the wheels (D382; M7-13).
 - The drip's two-second money pop covers the first word of a commendation card's header at 1280 x 720 (D390;
   M7-13).
+- The colour wave and a zone's light are faint in full frames (2.5 to 8% of the flash budget): they can be
+  made stronger if the user asks (D400; M6-21's demo).
+- The rules' list of removed cells drops what is over 4,096 a frame without notice (D401; M7-13).
 - `vitest list` cannot collect the sharded find tests (they register in a loop); `vitest run` is fine.
 - The ending's browser test takes 3.0 minutes of its 240 s since M6-17 (2.6 before; 3.4 with the post pass
   on the test preset, which is why the test preset has none, D272). The screens staged after the bell were

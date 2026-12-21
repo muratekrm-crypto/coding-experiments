@@ -12,7 +12,7 @@ import { ACTIONS, DEFAULT_BINDINGS, REQUIRED_ACTIONS, capLabel, type Action } fr
 import { FIXED, SLOTS, clearSlot, conflictsOf, fixedSlot, overridesOf, place, resetAction, sanitizeBindings, slotsOf, tableOf, validCode, type Table } from '../../src/platform/rebind.ts';
 import { DEFAULT_SETTINGS, sanitizeSettings } from '../../src/platform/settings.ts';
 import { verticalFov } from '../../src/render/renderer.ts';
-import { ViewShake } from '../../src/render/shake.ts';
+import { ViewShake, shakeAngle } from '../../src/render/shake.ts';
 
 /** The standard gamepad mapping's buttons, by the names the brief uses. */
 const PAD = {
@@ -355,7 +355,7 @@ describe('screen shake', () => {
     const at = { up: 0, right: 0 };
     const peak = (percent: number): number => {
       s.setPercent(percent);
-      s.kick(0.02, 0.5, 9);
+      s.kick(4, 0.5, 9);
       let m = 0;
       for (let i = 0; i < 60; i++) {
         s.update(1 / 60, at);
@@ -364,7 +364,7 @@ describe('screen shake', () => {
       return m;
     };
     const full = peak(100);
-    expect(full).toBeGreaterThan(0.005);
+    expect(full).toBeCloseTo(4, 9);
     expect(peak(50)).toBeCloseTo(full / 2, 9);
     expect(peak(0)).toBe(0);
     expect(s.active).toBe(0);
@@ -376,10 +376,77 @@ describe('screen shake', () => {
     expect(s.scale(0.03)).toBeCloseTo(0.012, 12);
     // a kick dies away within its time
     s.setPercent(100);
-    s.kick(0.02, 0.25, 9);
+    s.kick(2, 0.25, 9);
     s.update(0.3, at);
+    s.update(0.01, at);
     expect(s.active).toBe(0);
     expect(at).toEqual({ up: 0, right: 0 });
+  });
+
+  it('shakes in the brief\'s tiers: the picture moves by the tier at the first frame and never past it, kicks at once included', () => {
+    const s = new ViewShake();
+    const at = { up: 0, right: 0 };
+    for (const tier of [2, 4, 8] as const) {
+      for (const percent of [100, 50, 0]) {
+        s.setPercent(percent);
+        s.tier(tier);
+        let first = -1;
+        let most = 0;
+        for (let i = 0; i < 40; i++) {
+          s.update(1 / 60, at);
+          const r = Math.hypot(at.up, at.right);
+          if (first < 0) first = r;
+          most = Math.max(most, r);
+        }
+        expect(first, `${tier} px at ${percent}%`).toBeCloseTo((tier * percent) / 100, 9);
+        expect(most).toBeLessThanOrEqual((tier * percent) / 100 + 1e-9);
+        expect(s.active).toBe(0);
+      }
+    }
+    // two at once: never more than the larger
+    s.setPercent(100);
+    s.tier(8);
+    s.tier(4);
+    let most = 0;
+    for (let i = 0; i < 40; i++) {
+      s.update(1 / 60, at);
+      most = Math.max(most, Math.hypot(at.up, at.right));
+    }
+    expect(most).toBeLessThanOrEqual(8 + 1e-9);
+    // with reduce flashing a tier is as large, but one jolt: out at once, then home without swinging past
+    const jolt = (calm: boolean): { first: number; away: number; past: number } => {
+      s.calm = calm;
+      s.tier(8);
+      let first = 0;
+      let size = 0;
+      let last = 0;
+      let away = 0;
+      let past = 0;
+      for (let i = 0; i < 40; i++) {
+        s.update(1 / 60, at);
+        const r = Math.abs(at.up) > Math.abs(at.right) ? at.up : at.right;
+        if (i === 0) {
+          first = r;
+          size = Math.hypot(at.up, at.right);
+        } else {
+          if (Math.abs(r) > Math.abs(last) + 1e-12) away++;
+          if (r * first < -1e-12) past++;
+        }
+        last = r;
+      }
+      return { first: size, away, past };
+    };
+    const calm = jolt(true);
+    expect(calm.first).toBeCloseTo(8, 9);
+    expect(calm.away).toBe(0);
+    expect(calm.past).toBe(0);
+    const rattle = jolt(false);
+    expect(rattle.first).toBeCloseTo(8, 9);
+    expect(rattle.past).toBeGreaterThan(0);
+    s.calm = false;
+    // a tier is pixels of a view 800 lines tall: half the view's height is half the field of view
+    expect(shakeAngle(400, 60)).toBeCloseTo((30 * Math.PI) / 180, 12);
+    expect(shakeAngle(8, 60)).toBeCloseTo(Math.atan((16 / 800) * Math.tan(Math.PI / 6)), 12);
   });
 });
 

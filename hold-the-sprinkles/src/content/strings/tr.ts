@@ -114,6 +114,7 @@ export const TR: Record<StrKey, string> = {
   'hud.laneLock.on': 'Şerit kilidi açık: yürürken bu yön korunur.',
   'hud.laneLock.off': 'Şerit kilidi kapalı.',
   'hud.stat': '{item}: {v}',
+  'hud.statMore': 've {n} tane daha',
   'hud.certified': '{zone}: sertifika alındı.',
   'hud.credit': 'Sertifika veresiye verildi. Borç bitene kadar her ödemenin yarısı ona gider.',
   'hud.debt': 'Veresiye: {v} borç kaldı. Her ödemenin yarısı ona gider.',

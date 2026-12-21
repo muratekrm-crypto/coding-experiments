@@ -44,7 +44,7 @@ import type { Sim } from '../sim/state.ts';
 import { candySlot, isCandyCell, type World } from '../sim/worldgen.ts';
 import { linearRgb } from './build.ts';
 import { MESH_U, MESH_V } from './donut.ts';
-import { FIELD_FADE, GUST, HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
+import { FIELD_FADE, GUST, HASH, HEADER, LIGHTING, SHEEN, TORUS } from './glsl.ts';
 import { PATTERN_GLSL } from './pattern.ts';
 import { CANDY_GRANULES, LOD_COUNT, buildCandyGeometry, buildSprinkleGeometry, isThinShape, patternSpan } from './shapes.ts';
 import type { WorldTextures } from './worldtex.ts';
@@ -123,6 +123,7 @@ ${TORUS}
 ${HASH}
 ${PLACE}
 ${GUST}
+${SHEEN}
 ${FIELD_FADE}
 in vec3 position;
 in vec3 normal;
@@ -142,6 +143,7 @@ out vec3 vLocal;
 out float vPattern;
 out float vGlow;
 out float vGust;
+out vec3 vSheen;          // light a colour wave passing over the piece adds (glsl.ts SHEEN), as on the glaze
 #ifdef CANDY
 out float vSeed;
 #endif
@@ -172,8 +174,14 @@ void main() {
       vGust = min(1.0, uGustDir.z * 1.5) * k;
     }
   }
-  uint flags = uint(texelFetch(uTileData, ivec2(int(cell & 4095u) >> 3, int(cell >> 12u) >> 3), 0).g * 255.0 + 0.5);
+  vec4 td = texelFetch(uTileData, ivec2(int(cell & 4095u) >> 3, int(cell >> 12u) >> 3), 0);
+  uint flags = uint(td.g * 255.0 + 0.5);
   vGlow = (flags & 4u) != 0u ? 1.0 : 0.0;
+  vSheen = vec3(0.0);
+  if (uSheenN > 0) {
+    vec2 sp1 = slotPos(aSlot & 15u, pl.h);
+    vSheen = sheenAt(vec2(float(cell & 4095u) + sp1.x, float(cell >> 12u) + sp1.y), uint(td.r * 255.0 + 0.5), (flags & 2u) != 0u, true);
+  }
   float size = uScale * (0.9 + 0.2 * float(pl.h2 & 255u) / 255.0);
   // A small random lean, so the pieces do not all lie perfectly flat.
   float lean = (float((pl.h2 >> 8u) & 255u) / 255.0 - 0.5) * 0.3;
@@ -235,6 +243,7 @@ in vec3 vLocal;
 in float vPattern;
 in float vGlow;
 in float vGust;
+in vec3 vSheen;
 out vec4 fragColor;
 uniform float uGloss;
 uniform vec3 uStraggler;     // the straggler glow on the pieces (x; y and z are the glaze's, donut.ts)
@@ -270,6 +279,8 @@ void main() {
   col += candyFizz(n, gi);
 #endif
   col *= shadeAt(vWorld);
+  // a colour wave passing over (glsl.ts SHEEN): the same light as on the glaze about it
+  col += vSheen;
   // a straggler lit from within: not shaded, as it gives light, and a little warmer
   col = mix(col, albedo * 1.1 + uStragglerCol * 0.3, vGlow * uStraggler.x);
   // in the Fan Remote's swath: lit toward white, as the glaze under it is (donut.ts)

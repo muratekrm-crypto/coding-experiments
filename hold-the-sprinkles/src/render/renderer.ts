@@ -5,24 +5,26 @@
 import { Color, Matrix4, PerspectiveCamera, Scene, Vector2, Vector3, Vector4, WebGLRenderer, type IUniform, type Mesh } from 'three';
 import { coldTimeline } from '../content/coldopen.ts';
 import { DAYLIGHT } from '../content/daylight.ts';
+import { FEEDBACK } from '../content/feedback.ts';
 import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_VAC } from '../content/tools.ts';
 import { TOPPINGS } from '../content/toppings.ts';
 import { ZONES } from '../content/zones.ts';
 import type { Settings } from '../platform/settings.ts';
 import { wrapPi } from '../sim/dmath.ts';
 import type { GustPlan } from '../sim/fan.ts';
-import { DU, DV, GU, GU_MASK, GU_SHIFT, R_TUBE, TOTAL_SPRINKLES, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint, tileOfCell, uvOfPoint } from '../sim/geom.ts';
+import { DU, DV, GU, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint, tileOfCell, uvOfPoint } from '../sim/geom.ts';
 import type { PlaceKind } from '../sim/place.ts';
 import { starsFree } from '../sim/stars.ts';
 import { BTN_USE, SRC_FAN, SRC_FLIES, SRC_FLIES_PARKED, SRC_POSTS, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
+import { popcount16 } from '../sim/hash.ts';
 import { candySlot } from '../sim/worldgen.ts';
 import { makeBackdrop, type Backdrop } from './backdrop.ts';
 import { CustomerClock, poseAt } from './customer.ts';
 import { Beacons } from './beacons.ts';
 import { linearRgb } from './build.ts';
-import { DaylightClock } from './daylight.ts';
+import { DaylightClock, lightShare } from './daylight.ts';
 import { PostFx, type PostQuality } from './post.ts';
-import { ViewShake } from './shake.ts';
+import { ViewShake, shakeAngle } from './shake.ts';
 import { FILL_DIR, KEY_DIR, groundOf } from './rig.ts';
 import { SPOT, SpotlightClock } from './spotlight.ts';
 import { BLOB_SLOTS, makeDonut, type DonutUniforms } from './donut.ts';
@@ -30,6 +32,9 @@ import { Highlight, SprinkleField, makeToppingAssets, pieceAsset, setCandyFizz, 
 import { Effects, FLAG_MOUTH, POST_FLIGHT, POST_MOUTHS, POUR_PIECES_PER_FRAME, SWARM_FLIGHT, SWARM_MOUTH, VAC_FLIGHT, WIND_ALPHA, WIND_ALPHA_CALM } from './fx.ts';
 import { BLAST_RATE, BURST_RATE, BURST_SIZE, POP_FX_RANGE, Rate, RateCap, SPARKS_PER_POP, SPARK_RATE, SPARK_WIDTH, blastAzimuth, inBlast, type Planned } from './pops.ts';
 import { Hand } from './hand.ts';
+import { Juice } from './juice.ts';
+import { Sheens } from './sheen.ts';
+import { GlossTrail } from './trail.ts';
 import { LaneGuide } from './lanes.ts';
 import { CHUTE_MOUTH, PLACED_INLET_MOUTH, buildPass, makePassMeshes, newPassLive } from './pass.ts';
 import { POST_MOUTH, Placed, standAt } from './placed.ts';
@@ -222,11 +227,6 @@ function cellY(v: number): number {
   return (v + V_MAX) / DV;
 }
 
-/** Share of the donut removed, 0 to 1: what the time of day follows. */
-function removedShare(sim: Sim): number {
-  return 1 - sim.s.remaining / TOTAL_SPRINKLES;
-}
-
 /** The neon's colour in the rig (linear), and the window sign's level in the morning (1 at closing time). */
 const NEON_PINK = linearRgb('#FF4FA3');
 const NEON_SIGN_MIN = 0.6;
@@ -238,12 +238,12 @@ const _buf = new Vector2();
 const SEAT_BACK = 0.2;
 const SEAT_EYE = 1.42;
 
-/** Pulled pieces drawn per display frame at most, for the vac and for all the posts together; the rest are not drawn. */
+/** Pulled pieces drawn per display frame at most, for the vac and for all the posts together; the rest are one puff of dust each (fx.ts puff). */
 const VAC_PIECES_PER_FRAME = 8;
 const POST_PIECES_PER_FRAME = 3;
 /** Posts farther than this from the player draw no pulled pieces, metres. */
 const POST_FX_RANGE = 45;
-/** Pieces drawn flying up into each cloud of the swarm per display frame at most. */
+/** Pieces drawn flying up into each cloud of the swarm per display frame at most; the rest are one puff a frame. */
 const SWARM_PIECES_PER_FRAME = 4;
 /**
  * A gust: wind streaks a second along its front, and pieces blown off per
@@ -380,6 +380,8 @@ export class GameRenderer {
   private width = 1;
   private height = 1;
   private reducedMotion = false;
+  /** The feedback table's new sights in the world: leaps, wipes, waves, the trail, the skitter, confetti, the inlets' counters (juice.ts). */
+  readonly juice: Juice;
   /** Every shake of the view, scaled by the Screen shake setting (shake.ts). */
   readonly shake = new ViewShake();
   private readonly shakeAt = { up: 0, right: 0 };
@@ -457,6 +459,10 @@ export class GameRenderer {
     this.shared.uGust = { value: new Vector4(0, 0, 3, 30) };
     this.shared.uGustDir = { value: new Vector4(1, 0, 0, 0) };
     this.shared.uGustK = { value: new Vector4(-1, 0, 0, 0) };
+    // the feedback table's light over the glaze and the pieces (sheen.ts, trail.ts)
+    const sheens = new Sheens();
+    const trail = new GlossTrail();
+    Object.assign(this.shared, Juice.uniforms(sheens, trail));
     this.assets = makeToppingAssets(this.shared, false);
     const donut = makeDonut(this.shared, this.tex, false);
     this.donut = donut.uniforms;
@@ -464,6 +470,7 @@ export class GameRenderer {
     this.field = new SprinkleField(this.assets, this.tex, PRESETS.high.field);
     this.highlight = new Highlight(this.assets, false);
     this.fx = new Effects(this.assets, this.shared, false);
+    this.juice = new Juice(this.fx, sheens, trail, this.shared, false);
     this.hand = new Hand(this.shared, false);
     this.placed = new Placed(this.shared, false);
     this.finds = new FindsView(this.shared, false);
@@ -483,7 +490,7 @@ export class GameRenderer {
     this.field.group.renderOrder = 1;
     this.highlight.group.renderOrder = 2;
     this.fx.group.renderOrder = 4;
-    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.backdrop.mesh, this.placed.group, this.finds.group, this.moments.group, this.ending.group, this.party.group, this.coldOpen.group, this.glazier.group, this.crew.group, this.swarm.mesh, this.beacons.mesh);
+    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.juice.counters.mesh, this.backdrop.mesh, this.placed.group, this.finds.group, this.moments.group, this.ending.group, this.party.group, this.coldOpen.group, this.glazier.group, this.crew.group, this.swarm.mesh, this.beacons.mesh);
     this.scene.matrixAutoUpdate = false;
     this.scene.matrixWorldAutoUpdate = false;
     this.camera.matrixAutoUpdate = false;
@@ -502,7 +509,7 @@ export class GameRenderer {
   setWorld(sim: Sim): void {
     this.tex.setWorld(sim);
     // a shift loaded or begun starts in its own time of day at once
-    this.daylight.snap(this.dayHeld ?? removedShare(sim));
+    this.daylight.snap(this.dayHeld ?? lightShare(sim));
     this.spot.snap(sim, sim.s.p.u, sim.s.p.v);
     this.applySpot();
     this.applyDaylight();
@@ -601,6 +608,7 @@ export class GameRenderer {
   /** Redraw the text on signs (fonts arrived, or the language changed). */
   redrawSigns(): void {
     this.atlas.redraw();
+    this.juice.counters.redraw();
     this.party.redraw();
   }
 
@@ -673,7 +681,10 @@ export class GameRenderer {
     this.hfov = s.fov;
     this.renderScale = s.renderScale;
     this.reducedMotion = s.reducedMotion;
+    this.juice.reducedMotion = s.reducedMotion;
+    this.juice.calm = s.reduceFlashing;
     this.shake.setPercent(s.shake);
+    this.shake.calm = s.reduceFlashing;
     this.reduceFlashing = s.reduceFlashing;
     this.highContrast = s.highContrastReticle;
     this.shared.uBrightness.value = 0.6 + (s.brightness / 100) * 0.4;
@@ -804,6 +815,11 @@ export class GameRenderer {
 
   /** Effects for events the simulation reported this frame. */
   onEvent(sim: Sim, ev: SimEvent): void {
+    this.juice.event(sim, ev);
+    // the feedback table's shake, for the rows that matter most (a milestone's comes with its ceremony: game.ts)
+    const shake = FEEDBACK[ev.t].shake;
+    if (shake > 0 && ev.t !== 'milestone') this.shake.tier(shake);
+    if (ev.t === 'blocked') this.hand.dull();
     if (ev.t === 'pluck') {
       const zone = sim.world.tileZone[tileOfCell(ev.cell)];
       const topping = ZONES[zone - 1].topping;
@@ -995,6 +1011,9 @@ export class GameRenderer {
     to[FLAG_MOUTH].copy(this.swarm.centre[1]);
     let flies = 0;
     let parked = 0;
+    // what is over a cap is one puff of sugar dust a frame for each, standing for all of it (fx.ts puff)
+    let swarmRest = 0;
+    let swarmRestId = -1;
     const parkedNear = sim.s.flag !== null && surfDist(view.u, view.v, sim.s.flag.u, sim.s.flag.v) < POST_FX_RANGE;
     for (let i = 0; i < f.n; i++) {
       const src = f.src[i];
@@ -1002,7 +1021,12 @@ export class GameRenderer {
       const cell = f.cells[i];
       const mine = src === SRC_FLIES;
       this.swarm.took(mine ? 0 : 1, cell);
-      if (this.blastOf[i] !== 0 || (mine ? flies >= SWARM_PIECES_PER_FRAME : !parkedNear || parked >= SWARM_PIECES_PER_FRAME)) continue;
+      if (this.blastOf[i] !== 0 || (!mine && !parkedNear)) continue;
+      if (mine ? flies >= SWARM_PIECES_PER_FRAME : parked >= SWARM_PIECES_PER_FRAME) {
+        swarmRest += popcount16(f.masks[i]);
+        swarmRestId = (cell << 4) | (31 - Math.clz32(f.masks[i] & -f.masks[i]));
+        continue;
+      }
       const m = f.masks[i];
       const slot = 31 - Math.clz32(m & -m);
       this.fx.pull(pieceAsset(sim.world, cell, slot), (cell << 4) | slot, mine ? SWARM_MOUTH : FLAG_MOUTH, SWARM_FLIGHT, (mine ? flies : parked) / SWARM_PIECES_PER_FRAME / 60);
@@ -1034,6 +1058,26 @@ export class GameRenderer {
         }
       }
     }
+    this.fx.puff(swarmRestId, swarmRest);
+    if (vac < VAC_PIECES_PER_FRAME && post < POST_PIECES_PER_FRAME) return;
+    // the vac's and the near posts' pieces past their caps: a puff for each, standing for the rest
+    let vacAll = 0;
+    let postAll = 0;
+    let vacId = -1;
+    let postId = -1;
+    for (let i = 0; i < f.n; i++) {
+      if (this.blastOf[i] !== 0) continue;
+      const src = f.src[i];
+      if (src === SRC_VAC) {
+        vacAll += popcount16(f.masks[i]);
+        vacId = (f.cells[i] << 4) | (31 - Math.clz32(f.masks[i] & -f.masks[i]));
+      } else if (src === SRC_POSTS && post >= POST_PIECES_PER_FRAME && this.postFor(sim, f.cells[i]) >= 0) {
+        postAll += popcount16(f.masks[i]);
+        postId = (f.cells[i] << 4) | (31 - Math.clz32(f.masks[i] & -f.masks[i]));
+      }
+    }
+    if (vac >= VAC_PIECES_PER_FRAME) this.fx.puff(vacId, vacAll - vac);
+    if (post >= POST_PIECES_PER_FRAME) this.fx.puff(postId, postAll - post);
   }
 
   /**
@@ -1309,9 +1353,8 @@ export class GameRenderer {
     const r = this.right;
     const u = this.up;
     const w = this.fwd;
-    // a shake of the view moves the camera along its own up and right (shake.ts; nothing at 0%)
-    const sk = this.shakeAt;
-    if (sk.up !== 0 || sk.right !== 0) at.set(at.x + u.x * sk.up + r.x * sk.right, at.y + u.y * sk.up + r.y * sk.right, at.z + u.z * sk.up + r.z * sk.right);
+    // a shake of the view turns the camera a few pixels' worth (shake.ts; nothing at 0%)
+    this.turnForShake();
     this.camMatrix.set(r.x, u.x, -w.x, at.x, r.y, u.y, -w.y, at.y, r.z, u.z, -w.z, at.z, 0, 0, 0, 1);
     this.camera.matrix.copy(this.camMatrix);
     this.camera.matrixWorld.copy(this.camMatrix);
@@ -1319,14 +1362,30 @@ export class GameRenderer {
     (this.shared.uCamPos.value as Vector3).copy(at);
   }
 
+  /**
+   * The shake's offset this frame (pixels of a view SHAKE_LINES tall along the view's up and right) as a turn
+   * of the camera: every depth moves by the same pixels on screen (shake.ts, shakeAngle).
+   */
+  private turnForShake(): void {
+    const sk = this.shakeAt;
+    if (sk.up === 0 && sk.right === 0) return;
+    const k = Math.tan(shakeAngle(1, this.camera.fov));
+    const w = this.fwd;
+    w.addScaledVector(this.right, sk.right * k).addScaledVector(this.up, sk.up * k).normalize();
+    const u = this.up;
+    u.addScaledVector(w, -u.dot(w)).normalize();
+    this.right.crossVectors(w, u).normalize();
+  }
+
   /** A new shift's cold open holds the camera: at the ticket, lifting to show the donut, and down to the player's eyes. */
   private coldCamera(c: ColdView): void {
     const q = this.coldPose;
     // the stamp's jolt reaches the view through the shake setting (shake.ts)
-    coldCamera(c.t, coldTimeline(c.reduced), c.reduced, this.shake.scale(c.jolt) + this.shakeAt.up, q);
+    coldCamera(c.t, coldTimeline(c.reduced), c.reduced, this.shake.scale(c.jolt), q);
     this.right.set(q.right[0], q.right[1], q.right[2]);
     this.up.set(q.up[0], q.up[1], q.up[2]);
     this.fwd.set(q.fwd[0], q.fwd[1], q.fwd[2]);
+    this.turnForShake();
     const at = this.camAt.set(q.pos[0], q.pos[1], q.pos[2]);
     this.camAway = 0;
     const r = this.right;
@@ -1535,7 +1594,7 @@ export class GameRenderer {
     if (flyShadow) this.placed.extraBlobs.push(flyShadow[0], flyShadow[1], flyShadow[2]);
     const spotMoved = this.spot.update(sim, view.u, view.v, dt);
     if (spotMoved) this.applySpot();
-    if (this.daylight.update(this.dayHeld ?? removedShare(sim), dt) || spotMoved) this.applyDaylight();
+    if (this.daylight.update(this.dayHeld ?? lightShare(sim), dt) || spotMoved) this.applyDaylight();
     this.beacons.update(sim, dt, this.reduceFlashing);
     (this.shared.uKeyCol.value as Vector3).copy(this.keyBase).multiplyScalar(1 - this.moments.dim);
     const nb = this.placed.nearest(sim, view.u, view.v, this.blobTmp);
@@ -1561,6 +1620,7 @@ export class GameRenderer {
       this.pourSeen = sim.s.pourRunN;
     }
     this.candyPops(sim, view, dt);
+    this.juice.frame(sim, view.u, view.v, view.yaw, dt, this.blastOf, this.swarm, this.crew);
     this.swarm.update(sim, view.u, view.v, view.aimYaw, dt, this.reducedMotion);
     this.pulls(sim, view);
     this.gustFx(sim, view, dt);

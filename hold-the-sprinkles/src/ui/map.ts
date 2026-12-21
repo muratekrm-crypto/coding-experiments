@@ -24,6 +24,7 @@ import { boardingInlet, travelling, zipAnchor } from '../sim/travel.ts';
 import { el, fillRich, keyMark, padMark, setText } from './dom.ts';
 import { leftList, type LeftList, type LeftRow } from './lastcalldata.ts';
 import { blockBounds, fromMap, mapAngle, mapCircle, mapHeading, mapProj, mapRadius, pixelTiles, toMap, zoomKey } from './mapgeom.ts';
+import { MapFx } from './mapfx.ts';
 
 /** Side of the drawn map in its own pixels (the screen scales it to fit). */
 export const MAP_BASE = 1024;
@@ -358,6 +359,8 @@ export class MapScreen {
   private world: unknown = null;
   private edge: Uint8Array | null = null;
   private labels: { zone: number; x: number; y: number; room: number }[] = [];
+  /** A zone's outline drawing itself when certified, its wipe when finished (mapfx.ts): news waits for the map. */
+  readonly fx = new MapFx();
   /** Where the Pass is on the base image (its zone's number keeps off it). */
   private passAt: [number, number] | null = null;
   /** What each tile was last painted as (0 = not yet). */
@@ -652,6 +655,7 @@ export class MapScreen {
 
   /** Events from the rules: confirm what the map asked for, or say why not. */
   event(ev: SimEvent): void {
+    this.fx.event(ev);
     if (!this.isOpen || this.clock - this.sentAt > 1) return;
     if (ev.t === 'move') this.say(t('map.done.moved'));
     else if (ev.t === 'assign' && !ev.planner) this.say(t('map.done.assigned', { n: ev.bot + 1 }));
@@ -1283,6 +1287,7 @@ export class MapScreen {
     ctx.imageSmoothingEnabled = k < 1.5;
     ctx.drawImage(this.base, 0, 0);
     this.drawGuides(ctx, s1);
+    this.fx.draw(ctx, this.clock, this.world, this.pixTile!, sim.world.tileZone, MAP_BASE);
     this.drawZones(ctx, sim, s1);
     this.drawBlocks(ctx, sim, s1);
     this.drawRanges(ctx, sim, s1);

@@ -29,6 +29,7 @@ import { ZONES } from '../content/zones.ts';
 import { MOMENTS } from '../content/moments.ts';
 import type { HandbookPeek } from '../ui/handbook.ts';
 import { leftList, type LeftList } from '../ui/lastcalldata.ts';
+import type { MapNewsPeek } from '../ui/mapfx.ts';
 import { MOMENT_FLY, MOMENT_MUG } from '../sim/moments.ts';
 import type { FlyPose } from '../render/moments.ts';
 import type { Settings } from '../platform/settings.ts';
@@ -217,6 +218,8 @@ export interface TestHooks {
   openScreen(): string | null;
   /** The map: what it is doing, where its cursor is (map pixels), what a press would do, Last Call's marks in view when they were last drawn, and the waypoint. */
   mapPeek(): { mode: string; cursor: [number, number]; hover: string | null; act: string; base: number; zoom: number; marks: number; waypoint: [number, number] | null };
+  /** The map's news (mapfx.ts): outlines drawing themselves and wipes, waiting for the map or playing on it. */
+  mapNews(): MapNewsPeek;
   /** Put the map's cursor on map pixel (x, y), as the stick would. */
   mapPoint(x: number, y: number): void;
   /** A thing on the map ('inlet', 'bot', ...): where it is drawn (map pixels) and where it lies, or null. */
@@ -260,7 +263,7 @@ export interface TestHooks {
    * settings decide again (true; reduced motion turns it off).
    */
   tiltShift(on: boolean): void;
-  /** Shake the view as job M6-21's feedback will (render/shake.ts): `amp` metres at 100%, over `secs`, `hz` a second. */
+  /** Shake the view as the feedback table does (render/shake.ts): `amp` pixels of a view 800 lines tall at 100%, over `secs`, `hz` a second. */
   shake(amp: number, secs: number, hz: number): void;
   /** Draw the colour-blind palette without its patterns (false), or as the settings say (true) (M6-13). */
   patterns(on: boolean): void;
@@ -408,6 +411,7 @@ export interface ScreenHooks {
   close(): void;
   current(): string | null;
   mapPeek(): { mode: string; cursor: [number, number]; hover: string | null; act: string; base: number; zoom: number; marks: number };
+  mapNews(): MapNewsPeek;
   mapPoint(x: number, y: number): void;
   mapFind(kind: string, index: number): { x: number; y: number; u: number; v: number } | null;
   mapPixel(u: number, v: number): [number, number];
@@ -990,6 +994,10 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const w = need().waypoint;
       return { ...screens.mapPeek(), waypoint: w ? [w.u, w.v] : null };
     },
+    mapNews() {
+      if (!screens) throw new Error('no screens');
+      return screens.mapNews();
+    },
     mapPoint(x, y) {
       if (!screens) throw new Error('no screens');
       screens.mapPoint(x, y);
@@ -1121,6 +1129,19 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         shines: r.fx.fired.shine,
         pours: r.fx.fired.pour,
         pulls: r.fx.fired.pull,
+        // the feedback table's sights (render/juice.ts): pieces skittering and leaping, the puffs that stand for
+        // what was over a cap (and how many pieces they stood for), confetti, the sheens over the glaze (started,
+        // merged, beyond view, and in their slots now), the glossy trail, the inlets' counters drawn, the shakes
+        skitter: r.fx.fired.skitter,
+        leaps: r.fx.fired.leap,
+        puffs: r.fx.fired.puff,
+        puffFor: r.fx.fired.puffFor,
+        confetti: r.fx.fired.confetti,
+        juice: { ...r.juice.seen },
+        sheens: { ...r.juice.sheens.fired, now: r.juice.sheens.active() },
+        trail: { laid: r.juice.trail.laid, wet: r.juice.trail.wet, k: r.juice.trail.uTrailK.value.toArray(), bound: r.juice.trail.uTrailB.value.toArray(), first: r.juice.trail.uTrail.value[0].toArray() },
+        counters: r.juice.counters.drawn.map((i) => ({ inlet: i, ...r.juice.counters.peek(i) })),
+        shakeKicks: r.shake.kicked,
         // the fan: pieces blown and wind streaks drawn so far, the blades' turn now (turns a second)
         gusted: r.fx.fired.gusted,
         winds: r.fx.fired.wind,
@@ -1132,6 +1153,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         // where each cloud is: u, v and metres over the glaze (null while it is not drawn)
         swarmAt: [r.swarm.at(0), r.swarm.at(1)],
         jabs: r.hand.jabs,
+        dulls: r.hand.dulls,
         sounds: Object.fromEntries(gm.parts.audio.played),
         audioRunning: gm.parts.audio.running,
         counterText: gm.parts.hud.counter.text,

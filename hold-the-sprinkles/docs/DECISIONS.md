@@ -6292,3 +6292,87 @@ Numbered, newest last. One or two sentences of reasoning each.
     `src/app/shift.ts`): such a save says nothing of how long the player was gone.
   - *Rejected:* hiding a stamp in the future (a shift just played would lose its last punch); a note that
     the clock moved (a new line of text for something that harms nothing).
+- **D395. The feedback table is typed content, and the code reads it (M6, job M6-21; JUICE-001).**
+  - The brief: feedback "is proportional to how much the event matters and is aggregated when events become
+    frequent; the feedback table is built in and extended in the same spirit". `src/content/feedback.ts`
+    holds 62 rows: one for every kind of simulation event (a new kind without a row does not compile, and
+    `tests/content/feedback.test.ts` checks the table), and two for what the player notices without an event
+    (`areaTools`, `pouchNear`).
+  - Each row gives what is seen and heard, a weight from 0 to 5 (0 is nothing on purpose, with the reason),
+    how long and how large, a shake tier, a cap and what a merged effect stands for, and what reduced motion
+    takes away.
+  - The renderer, the heads-up display and the map read the table's times (`FEEDBACK_TIMES`), caps
+    (`FEEDBACK_CAPS`) and each row's shake: the table is the behaviour, not a note about it.
+  - *Rejected:* a table in the documents (it drifts from the code); the timings left inside each file of the
+    renderer.
+- **D396. Shake tiers are pixels of a view 800 lines tall, turned rather than moved; reduced motion keeps
+  them, and reduce flashing makes a tier one jolt (M6, job M6-21; JUICE-016, CMF-020, CMF-023).**
+  - The brief's "2, 4, 8 px tiers" are measured on a 1280 x 800 view (`SHAKE_LINES`). The camera turns a few
+    pixels' worth, so near and far things move by the same pixels; moving the camera would shake the near
+    ground more than the far. Rows: a zone finished 8, a milestone's full ceremony 4, the drip 2, Last Call
+    2. Measured on captured frames at the middle of the view: 1.90, 4.00 and 8.06 px at 100%, half at 50%,
+    none at 0%; off the middle a turn moves the picture a little more (by 1/cos squared; 4.7% at the band
+    measured).
+  - The brief's list for reduced motion does not name shake, which has its own setting from 0 to 100%:
+    reduced motion leaves it to that setting.
+  - With reduce flashing on, the rattle of a tier at 7 Hz over sprinkled ground measured 6 flashes a second
+    on the brief's 10-degree fields; so a tier becomes one jolt of the same size, out at once and home
+    within 0.4 s without passing it (1 flash a second with everything else at a zone's finish).
+  - *Rejected:* turning shake off with reduce flashing (it would override a setting the player chose);
+    easing the jolt in (not needed once it keeps under the limit).
+- **D397. "No full-screen flash" measured (`FullScreenMeter` in `tools/flash.ts`) (M6, job M6-21;
+  JUICE-017).**
+  - A full-screen flash is the view's light, read in squares a tenth of its height, swinging more than a
+    quarter one way and back within a second. A moving picture and the shake do not count: the meter for the
+    brief's 10-degree fields reads a picture of sprinkles shaken 8 px as flicker though its light does not
+    change.
+  - Measured with reduce flashing off at a zone certified, a purchase, a zone finished, a find, a milestone
+    with its hit-pause and light step, a candy chain, the gust, Last Call and the bell: no swing pair at any
+    (Last Call one swing, 31% of the view, its banner and plate coming in). With D371, the measures of the
+    whole view keep the display in the frame.
+  - *Rejected:* the per-pixel meter over the whole view (it flags any moving scene).
+- **D398. The flash meter counts each pixel's swing toward one swing of a window at most (M6, job M6-21;
+  CMF-024, CMF-025, CMF-026).**
+  - `FlashMeter` counted the pixels that swung within the last tenth of a second again at every frame, so
+    one change that lit some pixels and darkened others at once (a card sliding in, a picture moving) read
+    as the window swinging up, down, up, down for six frames. A window's next swing is now made only of
+    pixels that swung after its last one.
+  - A fix to the check, not a looser band: blinking at 2, 4 and 10 Hz and sprinkles shaking at 7 Hz count as
+    before, every earlier unit test passes unchanged, and a new one shows a card changing half a field read
+    as 6 swings before and 1 now. Every reduced-flashing count can only go down (candy, fan, comfort, the
+    new juice tests); figures in earlier records may be a little higher than the meter now gives.
+- **D399. Flash measures on captured frames keep the page's CSS animations on the frames' clock (M6, job
+  M6-21; JUICE-017, CMF-026).**
+  - Each captured frame takes about half a second of real time while the world steps a sixtieth: left alone,
+    the page's CSS animations ran about 30 times ahead (Last Call's seven-second banner came and went in
+    about 14 frames and read as a full-screen flash). The measures pause each animation and move it on by a
+    sixtieth of a second a frame; the display's own timers already count the frames' time.
+- **D400. New sights are light, never paint, and the map's news never repaints the map (M6, job M6-21;
+  JUICE-003, JUICE-007, JUICE-010, JUICE-011, VER-039).**
+  - The gloss wipes, the zone's wipe, the colour wave and the wet trail add bounded light over the glaze and
+    the pieces (finished tiles only 0.22, a zone 0.08, the wave 0.09; times 0.6 with reduce flashing). What
+    the honesty tests read is never changed.
+  - The trail shines only where the glaze is clean close by (the fill under the cell near the player, the
+    cell's count far off), not by D368's half-metre "worked" reading, under which a fresh stroke never
+    counted as clean.
+  - On the map a zone's outline draws itself when it is certified and a band of light wipes across it when
+    it is finished: they wait until the map opens, play on its own clock, merge per kind (at most four at
+    once) and draw over the map. The merge adds that a new shift clears news still waiting (`src/main.ts`),
+    so a shift's outline never plays on the next shift's map.
+- **D401. Caps merge, never drop (M6, job M6-21; JUICE-015).**
+  - The brief: "Particles, pop-up numbers and simultaneous sounds all have hard limits, and when a limit is
+    reached events are merged rather than dropped." Per frame at most 48 skittering pieces and 24 leaping
+    stragglers, with 320 in the air shared between them; past a cap a puff of sugar dust (its size the
+    square root of the pieces) stands for the rest; the swarm's, the vac's and the posts' pieces past their
+    caps (which were left undrawn) are puffs too. Confetti: 140 pieces a finished zone, kept 1.4 m from the
+    eye, none with reduced motion.
+  - The stat flash after a purchase holds at most three lines, the newest first, then "and N more"; the
+    money pop adds up what is paid while it is up.
+  - The rules' list of removed cells a frame (`sim.fx`, 4,096 cells) drops what is over silently; the job
+    left `src/sim/` alone and counts full frames in the tests (none at the 4-hour fixture).
+- **D402. The light shifts at the milestone's ceremony (M6, job M6-21; JUICE-009, WLD-041).**
+  - The brief: at a milestone "the light shifts if a time-of-day step was crossed". The time of day follows
+    the share at the last milestone reached (`lightShare` in `src/render/daylight.ts`), so a step lands with
+    the ceremony and its 80 ms hit-pause. The 1% step comes with the first milestone past it (500,000
+    removed, 1.6%); the 10% and 50% steps are milestones of their own.
+  - *Rejected:* following the share removed as it goes (the light shifted between milestones, unannounced).

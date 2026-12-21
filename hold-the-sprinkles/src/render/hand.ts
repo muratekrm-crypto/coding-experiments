@@ -384,11 +384,18 @@ function outBack(t: number, peak: number): number {
   return x * x * (3 - 2 * x);
 }
 
+/** How long the tool's dull jab lasts, seconds (the feedback table's "the tool gives a dull response"). */
+export const DULL_SECS = 0.22;
+
 export class Hand {
   readonly scene = new Scene();
   readonly camera = new PerspectiveCamera(52, 1, 0.01, 4);
   /** Counter for the feedback tests: use animations started. */
   jabs = 0;
+  /** For tests: dull responses given (dull()). */
+  dulls = 0;
+  /** How far through its dull jab the tool is (1: not in one). */
+  private dullT = 1;
   private readonly tool = new Group();
   private readonly brush = new Group();
   private readonly blade: Mesh;
@@ -514,6 +521,17 @@ export class Hand {
     this.jabs++;
   }
 
+  /**
+   * The tool met a full pouch (or a full hopper, or anything else that blocks it): the feedback table's "the
+   * tool gives a dull response". A short jab that stops dead and judders, as against something solid; a press
+   * held against it restarts the one jab (merged). With reduced motion it does not move (the dull sound says it).
+   */
+  dull(): void {
+    if (this.dullT < 0.5) return;
+    this.dullT = 0;
+    this.dulls++;
+  }
+
   /** A pluck happened: jab, pinch and flick back. The animation shortens as the pluck rate rises. */
   pluck(ratePerSec: number): void {
     this.jab = 0;
@@ -546,6 +564,7 @@ export class Hand {
     if (this.dab < 1) this.dab = Math.min(1, this.dab + dt / this.dabDur);
     if (this.jab < 1) this.jab = Math.min(1, this.jab + dt / this.jabDur);
     if (this.clickT < 1) this.clickT = Math.min(1, this.clickT + dt / 0.28);
+    if (this.dullT < 1) this.dullT = Math.min(1, this.dullT + dt / DULL_SECS);
 
     const moving = Math.min(1, motion.speed / 5);
     this.bobAmp += (moving - this.bobAmp) * Math.min(1, dt * 8);
@@ -558,8 +577,11 @@ export class Hand {
     const bobX = (Math.cos(this.walk * 0.5) * 0.004 * this.bobAmp + Math.cos(this.clock * 0.8) * 0.0008 * still) * live;
     const bobY = (-Math.abs(Math.sin(this.walk * 0.5)) * 0.005 * this.bobAmp + Math.sin(this.clock * 1.6) * 0.0012 * still) * live;
     // what every hand-held tool shares: the bob, a little lag behind the look, and the drop on a swap or rest
-    const hx = bobX + this.swayX * 0.012 * live;
-    const hy = bobY - this.swayY * 0.01 * live - drop;
+    // a dull jab: in, stopped dead, two small judders back (dull())
+    const d = this.dullT;
+    const thud = d >= 1 ? 0 : (d < 0.2 ? d / 0.2 : Math.exp(-(d - 0.2) * 5) * Math.cos((d - 0.2) * 38)) * (1 - d) * live;
+    const hx = bobX + this.swayX * 0.012 * live + thud * 0.002;
+    const hy = bobY - this.swayY * 0.01 * live - drop - thud * 0.007;
 
     this.tool.visible = this.shown === 0;
     this.brush.visible = this.shown === 1;
@@ -578,7 +600,7 @@ export class Hand {
       this.shove += (push - this.shove) * Math.min(1, dt * (push > this.shove ? 14 : 6));
       this.load += (motion.loaded - this.load) * Math.min(1, dt * 12);
       if (motion.calm > 0) this.load = motion.loaded;
-      this.poseScraper(worldFromCamera, motion, bobX, bobY - drop, live);
+      this.poseScraper(worldFromCamera, motion, bobX + thud * 0.002, bobY - drop - thud * 0.007, live);
     } else if (this.shown === 5) {
       this.poseRemote(worldFromCamera, hx, hy, live);
     } else if (this.shown === 3) {

@@ -6,9 +6,23 @@
 // its light uniforms (tests/rules/daylight.test.ts).
 
 import { DAYLIGHT, type DaylightStage } from '../content/daylight.ts';
+import { TOTAL_SPRINKLES } from '../sim/geom.ts';
+import { MILESTONE_ORDER } from '../sim/stars.ts';
+import type { Sim } from '../sim/state.ts';
 
 /** Display seconds over which the light eases into a newly crossed stage. */
 export const STAGE_EASE = 6;
+
+/**
+ * The share of the donut the time of day follows: the share at the last milestone reached (0 before the first),
+ * so that the light shifts at a milestone's ceremony when a time-of-day step was crossed (the feedback table's
+ * milestone row; job M6-21). The steps at 10% and 50% are milestones of their own; the one at 1% comes with the
+ * first milestone past it (500,000 sprinkles, 1.6%).
+ */
+export function lightShare(sim: Sim): number {
+  const m = sim.s.milestone;
+  return m <= 0 ? 0 : MILESTONE_ORDER[Math.min(m, MILESTONE_ORDER.length) - 1].at / TOTAL_SPRINKLES;
+}
 
 /** One stage's light, ready for the shaders: linear RGB times strength, and the scalars. */
 export interface Light {

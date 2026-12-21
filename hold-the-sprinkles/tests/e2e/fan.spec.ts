@@ -14,7 +14,7 @@ import { STAT_DEFAULTS } from '../../src/content/stats.ts';
 import { TOOL_FAN, TOOL_RIDE, TOOL_TUNING } from '../../src/content/tools.ts';
 import { R_MAJOR, R_TUBE, ringAt, surfDist } from '../../src/sim/geom.ts';
 import { SRC_FAN } from '../../src/sim/state.ts';
-import { FLASHES_PER_SECOND, FlashMeter, luminance } from '../../tools/flash.ts';
+import { FLASHES_PER_SECOND, FlashMeter, FullScreenMeter, luminance } from '../../tools/flash.ts';
 import { decodePng } from '../../tools/png.ts';
 import { expect, test } from './fixtures.ts';
 import { ALL_CERTS, own } from './stage.ts';
@@ -275,11 +275,12 @@ test('the Fan Remote aimed: its strip shows where the reticle points; the gust l
 // are (tools/flash.ts): the brief's reference view of 1024 x 768, the camera and the player still, a frame every
 // sixtieth of a second while a gust called 8 m ahead runs its strip away from the player, with the setting off
 // and on. On, the gust holds to three flashes a second; its wind streaks are fainter, so the picture changes less
-// from frame to frame than with the setting off.
+// from frame to frame than with the setting off. Off, it makes no full-screen flash: the view's light, as squares
+// of it, never swings there and back over a quarter of it (tools/flash.ts FullScreenMeter; JUICE-017).
 test('with reduced flashing, a gust holds to three flashes a second on frames captured with the camera still; off and on measured', async ({ page }) => {
   test.setTimeout(900_000);
   await page.setViewportSize({ width: 1024, height: 768 });
-  const measure = async (calm: boolean): Promise<{ flashes: number; swings: number; share: number; change: number; blown: number }> => {
+  const measure = async (calm: boolean): Promise<{ flashes: number; swings: number; share: number; change: number; blown: number; whole: number }> => {
     await begin(page, `${own([['fan.unlock', 1], ALL_CERTS])}
       ${calm ? `h.settings({ reduceFlashing: true });` : ''}
       const s0 = h.state();
@@ -293,12 +294,14 @@ test('with reduced flashing, a gust holds to three flashes a second on frames ca
     await tick(page, 12);
     const s0 = await state(page);
     const meter = new FlashMeter(1024, 768, 60);
+    const wholeView = new FullScreenMeter(1024, 768, 60);
     let last: Float32Array | null = null;
     let change = 0;
     const capture = async (): Promise<void> => {
       const img = decodePng(await page.screenshot());
       expect([img.width, img.height]).toEqual([1024, 768]);
       meter.push(img.rgba);
+      wholeView.push(img.rgba);
       const lum = new Float32Array(img.width * img.height);
       for (let i = 0; i < lum.length; i++) lum[i] = luminance(img.rgba[i * 4], img.rgba[i * 4 + 1], img.rgba[i * 4 + 2]);
       if (last) for (let i = 0; i < lum.length; i++) change += Math.abs(lum[i] - last[i]);
@@ -324,13 +327,14 @@ test('with reduced flashing, a gust holds to three flashes a second on frames ca
     expect(s1.camera).toEqual(s0.camera);
     expect(s1.player).toEqual(s0.player);
     const r = meter.report();
+    const whole = wholeView.report();
     const blown = s1.removedBy[SRC_FAN] - s0.removedBy[SRC_FAN];
     // mean change of relative luminance from one frame to the next, per pixel, over the whole view
     const per = change / ((r.frames - 1) * 1024 * 768);
     console.log(
-      `gust, reduce flashing ${calm ? 'on' : 'off'}: ${blown} sprinkles over ${r.frames} frames; most window swings in a second ${r.maxSwings}, flashes ${r.flashesPerSecond}, largest share swinging together ${(100 * r.maxShare).toFixed(1)}%, mean change a frame ${(per * 1000).toFixed(3)} thousandths`,
+      `gust, reduce flashing ${calm ? 'on' : 'off'}: ${blown} sprinkles over ${r.frames} frames; most window swings in a second ${r.maxSwings}, flashes ${r.flashesPerSecond}, largest share swinging together ${(100 * r.maxShare).toFixed(1)}%, mean change a frame ${(per * 1000).toFixed(3)} thousandths; the whole view: most swings in a second ${whole.maxSwings}, largest share swinging together ${(100 * whole.maxShare).toFixed(1)}%`,
     );
-    return { flashes: r.flashesPerSecond, swings: r.maxSwings, share: r.maxShare, change: per, blown };
+    return { flashes: r.flashesPerSecond, swings: r.maxSwings, share: r.maxShare, change: per, blown, whole: whole.maxSwings };
   };
   const off = await measure(false);
   const on = await measure(true);
@@ -340,4 +344,6 @@ test('with reduced flashing, a gust holds to three flashes a second on frames ca
   // on: within the brief's threshold; and the gust's light is gentler than with the setting off
   expect(on.flashes).toBeLessThanOrEqual(FLASHES_PER_SECOND);
   expect(on.change).toBeLessThan(off.change);
+  // off: no full-screen flash (a pair of opposite swings of the whole view)
+  expect(off.whole).toBeLessThanOrEqual(1);
 });

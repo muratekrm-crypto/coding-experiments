@@ -4,7 +4,7 @@
 
 import { deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
-import { FLASHES_PER_SECOND, FLASH_SHARE, FlashMeter, luminance } from '../../tools/flash.ts';
+import { FLASHES_PER_SECOND, FLASH_SHARE, FlashMeter, FullScreenMeter, luminance } from '../../tools/flash.ts';
 import { decodePng } from '../../tools/png.ts';
 
 /** A PNG of the given pixels (RGB or RGBA), each row with the next of the five filters in turn. */
@@ -158,5 +158,55 @@ describe('the frame tools', () => {
       wave.push(px);
     }
     expect(wave.report().maxSwings).toBeLessThanOrEqual(1);
+    // a card sliding in once: in the same frame half the field goes lighter and the other half darker; each
+    // pixel's change counts once, so this is a swing each way at most, not one every frame while the change is recent
+    const card = new FlashMeter(W, H, 60, FIELD);
+    const half = { x: 0, y: 0, w: W >> 1, h: H, level: 220 };
+    for (let f = 0; f < 60; f++) {
+      const px = frame(120, f < 20 ? half : { ...half, x: W >> 1 });
+      if (f >= 20) for (let y = 0; y < H; y++) for (let x = 0; x < W >> 1; x++) px[(y * W + x) * 4] = px[(y * W + x) * 4 + 1] = px[(y * W + x) * 4 + 2] = 20;
+      card.push(px);
+    }
+    expect(card.report().maxSwings).toBeLessThanOrEqual(2);
+    expect(card.report().maxShare).toBeGreaterThan(FLASH_SHARE);
+  });
+
+  it('counts the view going bright and back as a full-screen flash, and not a picture of sprinkles shaking', () => {
+    // most of the view lighter for a fifth of a second: a pair of swings of its light
+    const lit = new FullScreenMeter(W, H, 60);
+    for (let f = 0; f < 60; f++) lit.push(frame(40, f >= 20 && f < 32 ? { x: 0, y: 0, w: W, h: (H * 3) >> 2, level: 230 } : null));
+    expect(lit.report().maxSwings).toBe(2);
+    // a sixth of it is not
+    const corner = new FullScreenMeter(W, H, 60);
+    for (let f = 0; f < 60; f++) corner.push(frame(40, f >= 20 && f < 32 ? { x: 0, y: 0, w: W >> 1, h: H / 3, level: 230 } : null));
+    expect(corner.report().maxSwings).toBe(0);
+    // dark pieces (11 x 3 px) strewn on light glaze, two fifths of it covered, the picture moved 8 px back and forth 7
+    // times a second (the largest tier at 100%, on a view of 800 lines; this one is 384): every edge crosses
+    // the pixels by it, so pixel by pixel it flickers (the reduced-flashing measure counts it), but its light does not
+    const pieces = (dx: number, dy: number): Uint8Array => {
+      const px = frame(225, null);
+      for (let k = 0; k < 2400; k++) {
+        const cx = ((k * 7919) % W) + dx;
+        const cy = ((k * 104729) % H) + dy;
+        for (let y = cy - 1; y < cy + 2; y++) {
+          for (let x = cx - 5; x < cx + 6; x++) {
+            if (x < 0 || y < 0 || x >= W || y >= H) continue;
+            const q = (y * W + x) * 4;
+            px[q] = px[q + 1] = px[q + 2] = 35;
+          }
+        }
+      }
+      return px;
+    };
+    const whole = new FullScreenMeter(W, H, 60);
+    const fields = new FlashMeter(W, H, 60, FIELD);
+    for (let f = 0; f < 60; f++) {
+      const a = f >= 10 && f < 34 ? Math.round(8 * Math.cos(((f - 10) / 60) * 7 * 2 * Math.PI)) : 0;
+      const px = pieces(a, a >> 1);
+      whole.push(px);
+      fields.push(px);
+    }
+    expect(fields.report().flashesPerSecond).toBeGreaterThan(FLASHES_PER_SECOND);
+    expect(whole.report().maxSwings).toBe(0);
   });
 });

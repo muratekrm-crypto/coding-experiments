@@ -1179,6 +1179,13 @@ button:focus-visible,
   fill: var(--cherry);
 }
 
+/* Full: "the pouch icon swells, then bounces and turns solid" (the feedback table, src/content/feedback.ts): the
+   whole tag turns cherry, its words paper, until it is poured. A colour, not a motion: reduced motion keeps it. */
+.hud-pouch.full {
+  background: var(--cherry);
+  color: var(--receipt);
+}
+
 .hud-pouch.bounce {
   animation: pouch-bounce 360ms var(--ease-out);
 }

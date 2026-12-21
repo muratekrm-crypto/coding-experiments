@@ -18,6 +18,15 @@
 //   Wind    pale streaks of moving air racing along a gust's swath, laid on
 //           the torus so that they follow the frosting's curve; thin and faint,
 //           so a gust never changes the brightness of a large part of the view
+//   Skitter the brush's, the scraper's and the Glazier's deck's pieces skitter a
+//           short way over the glaze along the stroke, then lift into the
+//           pouch (or the hopper) (job M6-21)
+//   Leaps   a tile finished: its stragglers leap in a high arc to whoever
+//           finished it (the pouch, a post, the swarm, a colony, a bot)
+//   Puffs   a soft puff of sugar dust that stands for the pieces past a
+//           frame's cap: merged, never dropped, as large as the square root of
+//           how many it stands for
+//   Confetti paper bits over a finished zone, fluttering down onto the glaze
 
 import {
   AdditiveBlending,
@@ -35,6 +44,7 @@ import {
   Vector3,
   type IUniform,
 } from 'three';
+import { FEEDBACK_TIMES } from '../content/feedback.ts';
 import { PLACE, type ToppingAssets } from './field.ts';
 import { HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
 
@@ -71,11 +81,30 @@ export const POST_FLIGHT = 0.6;
 export const SWARM_FLIGHT = 0.5;
 /** Seconds a sprinkle blown off by a gust flies; wind streaks live about this long. */
 export const GUST_FLIGHT = 0.55;
+/** A skittering piece's time over the glaze and into the pouch, and a straggler's leap (the feedback table's). */
+export const SKITTER_FLIGHT = FEEDBACK_TIMES.skitter;
+export const LEAP_FLIGHT = FEEDBACK_TIMES.leap;
+/** A merged puff: how long it lasts, its size for one piece (metres), and the largest it grows. */
+export const PUFF_LIFE = FEEDBACK_TIMES.puff;
+export const PUFF_SIZE = 0.05;
+export const PUFF_MAX = 0.45;
+export const CONFETTI_LIFE = FEEDBACK_TIMES.confetti;
 export const WIND_LIFE = 0.32;
 /** Wind streaks alive at once, and how opaque one is at its brightest (and with reduced flashing). */
 export const WIND_CAP = 384;
 export const WIND_ALPHA = 0.42;
 export const WIND_ALPHA_CALM = 0.22;
+/** Puffs of sugar dust alive at once, how long one lasts, and its colour (linear). */
+export const PUFF_CAP = 48;
+export const PUFF_COLOUR: readonly [number, number, number] = [0.93, 0.88, 0.8];
+/** Confetti pieces alive at once, and how long a piece takes from the burst to lying on the glaze. */
+export const CONFETTI_CAP = 240;
+/** Mouths a tile's stragglers leap to besides the pouch: posts, the swarm, colonies, bots (set by the renderer each frame they are needed). */
+export const LEAP_SLOTS = 6;
+/** The kind code of a leap to the pouch; a leap to uLeapTo[k] is LEAP_KIND - 1 - k. */
+export const LEAP_KIND = -21;
+/** The kind code of a skittering piece. */
+export const SKITTER_KIND = 0.2;
 /** Segments along a wind streak, so that it can curl. */
 const WIND_SEGMENTS = 8;
 
@@ -99,6 +128,7 @@ uniform vec3 uPourFrom;   // where poured pieces come into view: the pouch held 
 uniform vec3 uFunnel;     // world position of the mouth being poured into
 uniform vec3 uFunnelN;    // surface normal there
 uniform vec3 uSuckTo[${SUCK_SLOTS}]; // mouths that pull: the vac's nozzle, then the posts
+uniform vec3 uLeapTo[${LEAP_SLOTS}];  // where a finished tile's stragglers leap to, besides the pouch
 uniform vec2 uSize;
 out vec3 vN;
 out vec3 vWorld;
@@ -107,6 +137,7 @@ out vec3 vLocal;
 out float vPattern;
 out float vGlow;          // the field's straggler glow (field.ts): a piece in flight has left its tile
 out float vGust;          // the field's Fan Remote swath (field.ts): likewise
+out vec3 vSheen;          // the field's colour wave (field.ts): likewise
 #ifdef CANDY
 out float vSeed;
 #endif
@@ -117,6 +148,7 @@ vec3 rotZ(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(c * p.x -
 void main() {
   vGlow = 0.0;
   vGust = 0.0;
+  vSheen = vec3(0.0);
   float t = (uFxTime - aAnim.x) / aAnim.y;
   if (t < 0.0 || t >= 1.0) {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
@@ -130,7 +162,21 @@ void main() {
   vec3 lp = rotZ(rotY((position - centreL) * size, tumble), pl.rot + tumble * 0.6);
   vec3 ln = rotZ(rotY(normal, tumble), pl.rot + tumble * 0.6);
   vec3 centre;
-  if (aAnim.z <= -0.5) {
+  if (aAnim.z <= -20.5) {
+    // A finished tile's straggler: a high leap to whoever finished it (the pouch, or a mouth of uLeapTo),
+    // spinning, a little smaller as it goes in.
+    int k = int(-aAnim.z - 20.5);
+    vec3 target = k == 0 ? uPouch : uLeapTo[clamp(k - 1, 0, ${LEAP_SLOTS - 1})];
+    vec3 start = pl.P + pl.N * (uSize.y * 0.5);
+    float far = length(target - start);
+    float e = t * t * (3.0 - 2.0 * t);
+    float h = 0.3 + 0.12 * min(far, 6.0) + 0.1 * seed;
+    centre = mix(start, target, e) + pl.N * (h * 4.0 * t * (1.0 - t));
+    size = (0.9 + 0.2 * float(pl.h2 & 255u) / 255.0) * mix(1.0, 0.55, t * t);
+    tumble = t * (9.0 + 6.0 * seed);
+    lp = rotZ(rotY((position - centreL) * size, tumble), pl.rot + tumble * 0.6);
+    ln = rotZ(rotY(normal, tumble), pl.rot + tumble * 0.6);
+  } else if (aAnim.z <= -0.5) {
     // Pulled: a short skid over the glaze toward the mouth, then up and in,
     // faster and faster, shrinking as it goes in.
     vec3 target = uSuckTo[clamp(int(-aAnim.z - 0.5), 0, ${SUCK_SLOTS - 1})];
@@ -179,6 +225,22 @@ void main() {
     tumble = t * (14.0 + 9.0 * fract(seed * 7.7));
     lp = rotZ(rotY((position - centreL) * size, tumble), pl.rot + tumble * 0.6);
     ln = rotZ(rotY(normal, tumble), pl.rot + tumble * 0.6);
+  } else if (aAnim.z > 0.1) {
+    // Skittering (brush, scraper, deck): a short slide over the glaze along the stroke (the seed is its
+    // heading, a turn), slowing, with a hop or two; then up and into the pouch, shrinking as it goes in.
+    float az = seed * 6.2831853;
+    vec3 along = pl.Tu * cos(az) + pl.Tv * sin(az);
+    vec3 start = pl.P + pl.N * (uSize.y * 0.5);
+    float slideLen = 0.12 + 0.2 * fract(seed * 17.31);
+    float sx = min(t / 0.55, 1.0);
+    vec3 slid = start + along * (slideLen * (1.0 - (1.0 - sx) * (1.0 - sx))) + pl.N * (0.012 * abs(sin(sx * 9.42)) * (1.0 - sx));
+    float lift = max(0.0, (t - 0.55) / 0.45);
+    float le = lift * lift;
+    centre = mix(slid, uPouch, le) + pl.N * (0.18 * 4.0 * lift * (1.0 - lift));
+    size = (0.9 + 0.2 * float(pl.h2 & 255u) / 255.0) * mix(1.0, 0.45, le);
+    tumble = sx * (3.0 + 4.0 * seed) + lift * 8.0;
+    lp = rotZ(rotY((position - centreL) * size, tumble * 0.3), pl.rot + tumble);
+    ln = rotZ(rotY(normal, tumble * 0.3), pl.rot + tumble);
   } else {
     // Plucked: pop straight up first, then arc to the pouch.
     float e = smoothstep(0.18, 1.0, t);
@@ -335,6 +397,119 @@ void main() {
 }
 `;
 
+const PUFF_VERT = /* glsl */ `
+${HEADER}
+${TORUS}
+${HASH}
+${PLACE}
+in vec3 position;
+in uint aSlot;
+in vec4 aAnim;            // birth, duration, size in metres, seed
+uniform mat4 projectionMatrix;
+uniform mat4 viewMatrix;
+uniform float uFxTime;
+uniform vec3 uCamRight;
+uniform vec3 uCamUp;
+out vec2 vP;
+out float vLife;
+out float vSeed;
+void main() {
+  float t = (uFxTime - aAnim.x) / aAnim.y;
+  if (t < 0.0 || t >= 1.0) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
+  Placed pl = placeSlot(aSlot);
+  // it billows out and drifts up a little as it settles
+  float s = aAnim.z * (0.55 + 0.65 * (1.0 - (1.0 - t) * (1.0 - t)));
+  vec3 world = pl.P + pl.N * (0.04 + 0.6 * aAnim.z * t) + (uCamRight * position.x + uCamUp * position.y) * s;
+  vP = position.xy;
+  vLife = t;
+  vSeed = aAnim.w;
+  gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
+}
+`;
+
+const PUFF_FRAG = /* glsl */ `
+${HEADER}
+${LIGHTING}
+in vec2 vP;
+in float vLife;
+in float vSeed;
+out vec4 fragColor;
+uniform vec3 uPuffCol;
+void main() {
+  // a soft round cloud of sugar dust, lumpy at its edge, fading as it settles
+  float a0 = atan(vP.y, vP.x);
+  float r = length(vP) * (1.0 + 0.12 * sin(a0 * 5.0 + vSeed * 20.0));
+  float body = 1.0 - smoothstep(0.35, 1.0, r);
+  float fade = (1.0 - vLife) * smoothstep(0.0, 0.15, vLife);
+  float a = body * fade * 0.5;
+  if (a < 0.004) discard;
+  fragColor = vec4(finalize(uPuffCol * diffuseLight(vec3(0.0, 1.0, 0.0)) * 0.9).rgb, a);
+}
+`;
+
+const CONFETTI_VERT = /* glsl */ `
+${HEADER}
+${TORUS}
+${HASH}
+${PLACE}
+in vec3 position;
+in uint aSlot;
+in vec4 aAnim;            // birth, duration, height it starts at (metres), seed
+uniform mat4 projectionMatrix;
+uniform mat4 viewMatrix;
+uniform float uFxTime;
+uniform vec3 uConfettiCol[4];
+out vec3 vN;
+out vec3 vCol;
+out float vLife;
+vec3 turnAbout(vec3 p, vec3 ax, float a) { float c = cos(a), s = sin(a); return p * c + cross(ax, p) * s + ax * dot(ax, p) * (1.0 - c); }
+void main() {
+  float t = (uFxTime - aAnim.x) / aAnim.y;
+  if (t < 0.0 || t >= 1.0) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
+  Placed pl = placeSlot(aSlot);
+  float seed = aAnim.w;
+  // thrown up out of the burst, then fluttering down to lie on the glaze for the last part of its time
+  float secs = t * aAnim.y;
+  float fallT = 0.8 * aAnim.y;
+  float k = min(secs / fallT, 1.0);
+  float h = aAnim.z * (1.0 - k * k) + 0.35 * sin(3.14159 * k) * (1.0 - k) + 0.004;
+  float az = seed * 6.2831853;
+  vec3 drift = (pl.Tu * cos(az) + pl.Tv * sin(az)) * (0.25 * sin(secs * 5.0 + seed * 11.0) * (1.0 - k));
+  vec3 ax = normalize(vec3(fract(seed * 7.13) - 0.5, fract(seed * 3.71) - 0.5, fract(seed * 5.31) - 0.5) + 1e-3);
+  float spin = secs * (7.0 + 6.0 * fract(seed * 2.9)) * (1.0 - k * 0.9);
+  vec3 lp = vec3(position.x * 0.026, position.y * 0.042, 0.0);
+  lp = k >= 1.0 ? lp : turnAbout(lp, ax, spin);
+  vec3 ln = k >= 1.0 ? vec3(0.0, 0.0, 1.0) : turnAbout(vec3(0.0, 0.0, 1.0), ax, spin);
+  vec3 world = pl.P + pl.N * h + drift + pl.Tu * lp.x + pl.Tv * lp.y + pl.N * lp.z;
+  vN = pl.Tu * ln.x + pl.Tv * ln.y + pl.N * ln.z;
+  vCol = uConfettiCol[int(fract(seed * 13.7) * 3.999)];
+  vLife = t;
+  gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
+}
+`;
+
+const CONFETTI_FRAG = /* glsl */ `
+${HEADER}
+${LIGHTING}
+in vec3 vN;
+in vec3 vCol;
+in float vLife;
+out vec4 fragColor;
+void main() {
+  vec3 n = normalize(vN);
+  if (!gl_FrontFacing) n = -n;
+  // paper: matte, lit by the room; gone in the last tenth of its time
+  if (vLife > 0.9 && fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) < (vLife - 0.9) * 10.0) discard;
+  fragColor = finalize(vCol * diffuseLight(n));
+}
+`;
+
 const WIND_VERT = /* glsl */ `
 ${HEADER}
 ${TORUS}
@@ -465,13 +640,15 @@ export class Effects {
   /** The effects clock, seconds. It restarts from zero when everything has died down, so it stays precise. */
   time = 0;
   /** Counters for the feedback tests: how many of each cue have fired. */
-  readonly fired = { flyer: 0, shine: 0, pour: 0, pull: 0, spark: 0, burst: 0, blast: 0, gusted: 0, wind: 0 };
+  readonly fired = { flyer: 0, shine: 0, pour: 0, pull: 0, spark: 0, burst: 0, blast: 0, gusted: 0, wind: 0, skitter: 0, leap: 0, puff: 0, puffFor: 0, confetti: 0 };
   /** One pool of flying pieces per model (the toppings', then popping candy's), made when first needed. */
   private readonly flyers: (Ring | null)[];
   private readonly shine: Ring;
   private readonly sparks: Ring;
   private readonly bursts: Ring;
   private readonly winds: WindPool;
+  private readonly puffs: Ring;
+  private readonly confettiRing: Ring;
   /** Sparks are dimmer with reduced flashing. */
   readonly uSparkGain: IUniform = { value: 1 };
   /** How strong a wind streak is at its brightest; fainter with reduced flashing. */
@@ -484,6 +661,10 @@ export class Effects {
   readonly uFunnelN: IUniform = { value: new Vector3(0, 1, 0) };
   /** World positions of the mouths that pull: 0 the vac's nozzle, 1..8 the suction posts. */
   readonly uSuckTo: IUniform<Vector3[]> = { value: Array.from({ length: SUCK_SLOTS }, () => new Vector3()) };
+  /** World positions a finished tile's stragglers leap to, besides the pouch (renderer.ts sets them as they are needed). */
+  readonly uLeapTo: IUniform<Vector3[]> = { value: Array.from({ length: LEAP_SLOTS }, () => new Vector3()) };
+  /** The confetti's papers (linear). */
+  readonly uConfettiCol: IUniform<Vector3[]> = { value: [new Vector3(0.9, 0.12, 0.3), new Vector3(1, 0.78, 0.3), new Vector3(0.25, 0.75, 0.72), new Vector3(0.98, 0.95, 0.88)] };
   readonly uCamRight: IUniform = { value: new Vector3(1, 0, 0) };
   readonly uCamUp: IUniform = { value: new Vector3(0, 1, 0) };
   private readonly shared: Record<string, IUniform>;
@@ -527,6 +708,28 @@ export class Effects {
     this.group.add(this.sparks.mesh, this.bursts.mesh);
     this.winds = this.windPool();
     this.group.add(this.winds.mesh);
+    // the merged puffs of dust and the confetti: drawn over the glaze as matter, not light
+    const dust = new RawShaderMaterial({
+      glslVersion: GLSL3,
+      vertexShader: PUFF_VERT,
+      fragmentShader: PUFF_FRAG,
+      uniforms: { ...shared, uFxTime: this.uFxTime, uCamRight: this.uCamRight, uCamUp: this.uCamUp, uPuffCol: { value: new Vector3(...PUFF_COLOUR) } },
+      blending: NormalBlending,
+      depthWrite: false,
+      transparent: true,
+      defines: hdr ? { HDR_TARGET: 1 } : {},
+    });
+    this.puffs = ring(PUFF_CAP, quad, dust, 6);
+    const paper = new RawShaderMaterial({
+      glslVersion: GLSL3,
+      vertexShader: CONFETTI_VERT,
+      fragmentShader: CONFETTI_FRAG,
+      uniforms: { ...shared, uFxTime: this.uFxTime, uConfettiCol: this.uConfettiCol },
+      side: DoubleSide,
+      defines: hdr ? { HDR_TARGET: 1 } : {},
+    });
+    this.confettiRing = ring(CONFETTI_CAP, quad, paper, 5);
+    this.group.add(this.puffs.mesh, this.confettiRing.mesh);
   }
 
   private windPool(): WindPool {
@@ -586,6 +789,7 @@ export class Effects {
           uFunnel: this.uFunnel,
           uFunnelN: this.uFunnelN,
           uSuckTo: this.uSuckTo,
+          uLeapTo: this.uLeapTo,
         },
         side: a.material.side,
         // popping candy flies as itself, coloured by its own shader
@@ -680,6 +884,36 @@ export class Effects {
     this.fired.wind++;
   }
 
+  /**
+   * A piece the brush, the scraper or the deck took skitters along `azimuth` (radians from +u toward +v)
+   * a short way over the glaze, then lifts into the pouch.
+   */
+  skitter(topping: number, id: number, azimuth: number, delay = 0): void {
+    const turn = azimuth / (2 * Math.PI);
+    emit(this.flyerRing(topping), id, this.time + delay, SKITTER_FLIGHT * (0.85 + 0.3 * this.rnd()), SKITTER_KIND, turn - Math.floor(turn));
+    this.fired.skitter++;
+  }
+
+  /** A finished tile's straggler leaps to its collector: 0 the pouch, 1.. uLeapTo[mouth - 1]. */
+  leap(topping: number, id: number, mouth: number, delay = 0): void {
+    emit(this.flyerRing(topping), id, this.time + delay, LEAP_FLIGHT * (0.9 + 0.2 * this.rnd()), LEAP_KIND - mouth, this.rnd());
+    this.fired.leap++;
+  }
+
+  /** A puff of sugar dust at the slot `id` standing for `n` pieces past a frame's cap: larger as the square root of n. */
+  puff(id: number, n: number): void {
+    if (n <= 0) return;
+    emit(this.puffs, id, this.time, PUFF_LIFE, Math.min(PUFF_MAX, PUFF_SIZE * Math.sqrt(n)), this.rnd());
+    this.fired.puff++;
+    this.fired.puffFor += n;
+  }
+
+  /** A paper of confetti over the slot `id`, starting `height` metres up, `delay` seconds from now. */
+  confetti(id: number, height: number, delay: number): void {
+    emit(this.confettiRing, id, this.time + delay, CONFETTI_LIFE * (0.85 + 0.3 * this.rnd()), height, this.rnd());
+    this.fired.confetti++;
+  }
+
   /** A spark thrown out of the popping piece `id`; `width` in metres (larger when it stands for several). */
   spark(id: number, width: number, delay = 0): void {
     emit(this.sparks, id, this.time + delay, SPARK_LIFE * (1 + (2 * this.rnd() - 1) * (SPARK_LIFE_JITTER - 1)), width, this.rnd());
@@ -693,7 +927,7 @@ export class Effects {
   }
 
   update(dt: number): void {
-    let alive = this.shine.until > this.time || this.sparks.until > this.time || this.bursts.until > this.time || this.winds.until > this.time;
+    let alive = this.shine.until > this.time || this.sparks.until > this.time || this.bursts.until > this.time || this.winds.until > this.time || this.puffs.until > this.time || this.confettiRing.until > this.time;
     for (const r of this.flyers) if (r && r.until > this.time) alive = true;
     if (!alive) {
       // Everything has finished: hide the pools and rewind the clock.
@@ -709,6 +943,8 @@ export class Effects {
         rewind(this.shine);
         rewind(this.sparks);
         rewind(this.bursts);
+        rewind(this.puffs);
+        rewind(this.confettiRing);
         for (const r of this.flyers) if (r) rewind(r);
         const w = this.winds;
         w.mesh.visible = false;

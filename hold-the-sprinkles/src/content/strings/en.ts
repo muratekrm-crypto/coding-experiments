@@ -106,6 +106,7 @@ export const EN = {
   'hud.laneLock.on': 'Lane lock on: walking holds this heading.',
   'hud.laneLock.off': 'Lane lock off.',
   'hud.stat': '{item}: {v}',
+  'hud.statMore': 'and {n} more',
   'hud.certified': '{zone} certified.',
   'hud.credit': 'Certified on credit. Half of each payment goes to it until it is paid off.',
   'hud.debt': 'On credit: {v} still owed. Half of each payment goes to it.',

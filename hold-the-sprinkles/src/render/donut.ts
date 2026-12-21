@@ -21,7 +21,8 @@ import { ZONES } from '../content/zones.ts';
 import { TAU } from '../sim/dmath.ts';
 import { DENSITY, DV, GU, GV, R_MAJOR, R_TUBE } from '../sim/geom.ts';
 import { linearRgb } from './build.ts';
-import { FIELD_FADE, GUST, HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
+import { FEEDBACK_CAPS } from '../content/feedback.ts';
+import { FIELD_FADE, GUST, HASH, HEADER, LIGHTING, SHEEN, TORUS } from './glsl.ts';
 import { PATTERNS, PATTERN_GLSL, PATTERN_STEP, patternCover } from './pattern.ts';
 import { TONE } from './tone.ts';
 import { FAR_DEPTHS, FAR_ELEVATIONS, candyFarColour, farLookOf, paintedShape } from './shapes.ts';
@@ -99,6 +100,7 @@ ${TORUS}
 ${HASH}
 ${LIGHTING}
 ${GUST}
+${SHEEN}
 ${FIELD_FADE}
 in vec2 vCell;
 in vec3 vWorld;
@@ -137,6 +139,9 @@ uniform vec4 uGuide;           // edge of the previous lane: a point on it (cell
 uniform vec4 uGuideS;          // strength, unused, and the player (cell x, cell y) it fades around
 uniform vec4 uBlob[${BLOB_SLOTS}];        // soft shadows under props: cell x, cell y, radius in metres, strength
 uniform int uBlobCount;
+uniform vec4 uTrail[${FEEDBACK_CAPS.trailPoints}];   // the glossy trail (trail.ts): per point its centre (cell x, y), radius (metres) and when it was laid
+uniform vec4 uTrailK;          // the trail's clock now, how long a point stays wet, how many points, how strong
+uniform vec4 uTrailB;          // a circle round all of them: centre (cell x, y), radius (metres)
 uniform vec4 uSpill[4];        // coffee from a drip, one rectangle per tile it fell for: centre cell x, cell y, half extents in metres (u, v)
 uniform vec4 uSpillK;          // how wet it still is (1..0), how dark the ring it dries to (1..0), how many rectangles, a seed for its edge
 uniform vec3 uStraggler;       // the straggler glow: on the pieces, in a halo on the glaze about each, as a tint from far off
@@ -742,6 +747,28 @@ void main() {
   glaze += uKeyCol * specTerm(Ng, V, uKeyDir, 40.0) * 0.06 * clean * spec;
   // the bead's crest: a thin bright line of light along the edge
   glaze += (uKeyCol * 0.35 + envR * 0.3) * bead * spec * (0.5 + 0.5 * fr);
+  // The glossy trail an area tool leaves (trail.ts): the glaze it just cleaned is wet, its reflections
+  // sharper and brighter, drying from each patch's edge inward. Only as far as the glaze about this pixel is
+  // clean: close by, the pieces within a sub-cell of it (fill, read from the masks), so the disc a brush just
+  // emptied shines while the ground round it, and the glaze by any piece left, does not; further off, where
+  // the pieces are no longer told apart, its cell's own pieces (pcs). Not the half-metre read of the worked
+  // look: that would keep a cleaned strip dry for its uncleaned neighbours. It never makes ground with
+  // pieces on it read as clean (D368).
+  float wetClean = onGrid ? 1.0 - mix(max(fill, worked(pcs.a * kf)), fill, wA) : 0.0;
+  if (uTrailK.z > 0.5 && wetClean > 0.05 && length(surfDelta(cc, uTrailB.xy)) < uTrailB.z) {
+    float wet = 0.0;
+    for (int i = 0; i < ${FEEDBACK_CAPS.trailPoints}; i++) {
+      if (float(i) >= uTrailK.z) break;
+      float age = (uTrailK.x - uTrail[i].w) / uTrailK.y;
+      if (age < 0.0 || age >= 1.0) continue;
+      float r = uTrail[i].z * (1.0 - 0.45 * age);
+      float d = length(surfDelta(cc, uTrail[i].xy));
+      wet = max(wet, (1.0 - smoothstep(0.55 * r, r, d)) * (1.0 - age) * (1.0 - age));
+    }
+    // wet glaze is a sharp mirror whatever the glaze round it reads as: the room's outline in it, the key's glint
+    vec3 wetLight = envLite(rdir, 0.04) * 0.45 + uKeyCol * specTerm(Ng, V, uKeyDir, 900.0) * 0.5 + vec3(0.018, 0.016, 0.013);
+    glaze += wetLight * (wet * wetClean * wetClean * uTrailK.w * spec);
+  }
 
   // ---- sprinkles painted on top ----
   vec3 col = glaze;
@@ -776,6 +803,10 @@ void main() {
     col = mix(col, coffee * diffuseLight(N) * 0.8, ring * uSpillK.y * 0.75);
   }
   col *= shadeAt(vWorld);
+
+  // Light passing over the glaze for the feedback table (glsl.ts SHEEN): a gloss wipe over finished tiles or
+  // a finished zone, a colour wave over a new zone (over the pieces painted here too, as over the near field's)
+  if (uSheenN > 0 && onGrid) col += sheenAt(cc, zone, (flags & 2u) != 0u, false);
 
   // Stragglers glow (a perk; every tile at Last Call): a golden halo on the glaze about each piece, and
   // the pieces lit from within; from far off, where a pixel is wider than a halo and it would only

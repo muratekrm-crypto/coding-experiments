@@ -113,7 +113,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   when a screen, interface class, overlay, settings tab or fixture is added and not listed in
   `tests/e2e/matrixcells.ts` (D383). Note from M7-2: `tests/e2e/saves.spec.ts`'s 'without storage the title
   says so ...' failed from M6-24's merge to M7-2's: its `.title-note` locator met the title's new sound note
-  too; it now names the note it means.
+  too; it now names the note it means. Notes from M6-21: `tests/e2e/juice.spec.ts` takes about 57 minutes on
+  one worker (its shake tiers 12, its three flash sessions about 18); the flash meter counts each pixel's
+  swing toward one swing of a window (D398), so reduced-flashing figures can only drop from those recorded
+  before; a full-screen flash is measured on the view's light (D397).
 - **M7-1** No WebGL, or a lost context: plain words and recovery instead of a blank page.
 - **M7-2** Away progress against a clock that jumped a year either way. *Ran 2026-12-21, merged* (job M7-2;
   D392 to D394).
@@ -248,7 +251,13 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   every row of the mood table offline and checks it: the music half of layer 10. Since M6-10 (D314, D315):
   `src/audio/offline.ts` renders the engine's own graph offline (`__hts.audioRender`), and
   `src/audio/cues.ts` lists every sound's bus, whether it carries information, and its wander. Note from
-  M6-15: the screenshot matrix (D383) takes no sound; nothing in it is for this job.
+  M6-15: the screenshot matrix (D383) takes no sound; nothing in it is for this job. Notes from M6-21: the
+  feedback table is `src/content/feedback.ts` (62 rows, D395), each row's sights, sounds, weight, caps and
+  shake; `tests/e2e/juice.spec.ts` (14 tests, about 57 minutes on one worker) triggers the rows M6-21 added
+  and counts their sights through `__hts.feedback()` (skitter, leaps, puffs, confetti, sheens, trail, the
+  inlets' counters, shake kicks, dull jabs) and `__hts.mapNews()`. Not yet shown: the vac's skid (no browser
+  test; JUICE-003 stays doing for it) and the 'Hear' half of the rows M6-21 touched. Caps merge into puffs
+  (D401): VER-045 is that merging at late-game rates.
 - **M7-7** The performance overlay and the run-log export. Note from M6-23: a minimal overlay exists (frames
   a second, frame time, draw calls, canvas size and preset, on the Backquote key and in the settings,
   `src/ui/perf.ts`).
@@ -263,7 +272,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   (`src/ui/focusnav.ts`, D379) reads the open screen's controls every display frame. Note from M6-15:
   `textsize.spec.ts`'s six English 'every screen at W x H' tests (about 23 worker-minutes) and
   `hudlayout.spec.ts`'s six English tests check what the matrix checks in three languages (D389): weigh them
-  with the suite's time.
+  with the suite's time. Note from M6-21: a late-game frame cost nothing measurable with the table's sights
+  (the renderer's median 1.2 ms against 1.8 ms before, 51 draw calls against 49, on a loaded machine); the
+  stragglers are found by a per-tile lookup with a queue of 4,096 tiles.
 - **M7-11** The ledger complete: every row done with evidence, or cut with a reason.
 - **S-1** (stretch) A demo build that ends after zone 3 and carries its save into the full game.
 - **S-2** (stretch) A desktop wrapper smoke test.
@@ -323,11 +334,11 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   instances of the brief's 150,000 (D369). Notes from M6-24: `src/app/game.ts` now hands the heads-up
   display the device in use every frame (`pad`, `placeGlyph`, `putAwayGlyph`) and `src/main.ts` calls
   `screens.frame()` in its frame loop; a pad press is no user activation, so a sound that starts on one is
-  silent until the first key or click (D318, D377). *Running from 2026-12-21* (job M6-21). Notes from M6-15:
-  `src/ui/hud.ts` measures a milestone's banner again whenever its height changes (a `ResizeObserver` in the
-  constructor), and `src/ui/hud.css` places the money pop from the purse, under the stars, in a narrow
-  display (D390); `layoutProblems` now also finds two controls that meet (D384), and `fullHud` puts up the
-  drip's pop.
+  silent until the first key or click (D318, D377). *Ran 2026-12-21, merged* (job M6-21; D395 to D402).
+  Notes from M6-15: `src/ui/hud.ts` measures a milestone's banner again whenever its height changes (a
+  `ResizeObserver` in the constructor), and `src/ui/hud.css` places the money pop from the purse, under the
+  stars, in a narrow display (D390); `layoutProblems` now also finds two controls that meet (D384), and
+  `fullHud` puts up the drip's pop.
 - **M6-22** Music: the generative late-night diner band (70 to 84 beats a minute) at the jukebox, with Off.
   *Ran 2026-12-20, merged* (job M6-22; D287 to D291).
 - **M6-23** The comfort controls: hold or toggle, auto-walk, the look settings, full rebinding with physical
@@ -365,7 +376,11 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   allowed by `PASSING` in `tests/e2e/layoutkit.ts`). Notes from M7-2: `src/app/game.ts` takes a frame's time
   as `Math.min(0.1, (now - this.last) / 1000)` with no floor at 0 (an animation frame's clock never goes
   back, so only for robustness); `tools/pipeline.ts` times its steps with `Date.now()`, so a clock set
-  during a run misprints their seconds in its report (`performance.now()` would not).
+  during a run misprints their seconds in its report (`performance.now()` would not). Notes from M6-21: the
+  rules' list of removed cells a frame (`sim.fx`, 4,096) drops what is over without notice
+  (`juice.seen.fxFull` counts full frames in the tests: none at the 4-hour fixture); Last Call's banner and
+  plate come in as 31% of a 640 x 400 view's light in one swing (not a flash, but close to the line if those
+  cards ever left within a second).
 - **S-4** (stretch) The second order: "one everything bagel, hold everything".
 - **LG-9** The last late-game band, and room (D249): the best-payback policy's longest gap on seed 22
   under 4 minutes (4:10 now) with every other band still met under D237; room on the tightest edges

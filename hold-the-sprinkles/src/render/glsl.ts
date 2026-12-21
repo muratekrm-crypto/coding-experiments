@@ -7,6 +7,7 @@ import { linearRgb } from './build.ts';
 import { BLUR, DISPENSER, FIGURE, MUG, leftArm, rightShoulder, worldDir, worldOf } from './customer.ts';
 import { AMBIENT_W, COVE, FILL_BASE, FILL_W, KEY_WRAP, LAMP_GAIN, LAMP_ROWS, NEON_W, SKIN, STRIPS, WASH, WINDOW_GAIN } from './rig.ts';
 import { TONE_GLSL } from './tone.ts';
+import { FEEDBACK_CAPS } from '../content/feedback.ts';
 
 const f = (x: number): string => {
   const s = String(x);
@@ -145,6 +146,73 @@ vec2 gustFrame(vec2 cc) {
   vec2 d = vec2(du * (R_MAJOR + R_TUBE * sin(vm)) * DU, (cc.y - uGust.y) * CELL_H);
   vec2 f = uGustDir.xy;
   return vec2(dot(d, f), f.x * d.y - f.y * d.x);
+}
+`;
+
+/**
+ * Light that passes over the glaze for the feedback table (sheen.ts, job M6-21): a gloss wipe across a rect
+ * of finished tiles (a tile's in 300 ms, or several finished together as one), a gloss wipe rolling across a
+ * finished zone, and a colour wave rolling once across a newly certified zone. It is light, never paint: it
+ * is added to the colour as drawn, and it changes nothing of what the pieces or the glaze are. The glaze
+ * (donut.ts) takes every kind; the near field's pieces (field.ts) take the colour wave, the only kind that
+ * passes over pieces (finished tiles have none), with the same light at the same place, so the wave looks
+ * the same on either side of the hand-over band. Needs TORUS.
+ */
+export const SHEEN = /* glsl */ `
+#define SHEEN_SLOTS ${FEEDBACK_CAPS.sheens}
+uniform vec4 uSheen[SHEEN_SLOTS];   // a rect wipe: first cell x, y and width, height (cells); a rolling one: its centre (cell x, y), front and band (metres)
+uniform vec4 uSheenK[SHEEN_SLOTS];  // kind (1 rect wipe, 2 zone wipe, 3 colour wave), how far along (0..1, rect wipes), strength, zone (rolling) or which corner it starts at (rect)
+uniform int uSheenN;
+uniform vec3 uSheenGloss;           // the gloss's light
+uniform vec3 uSheenWave;            // the colour wave's light
+
+// 0..1 across a band: soft at its leading edge, a longer tail behind.
+float sheenBand(float x) {
+  if (x <= 0.0 || x >= 1.0) return 0.0;
+  float b = x < 0.25 ? x / 0.25 : (1.0 - x) / 0.75;
+  return b * b * (3.0 - 2.0 * b);
+}
+
+// Metres from the centre c to the point cc (cells), round the ring at the ring's radius midway.
+vec2 sheenDelta(vec2 cc, vec2 c) {
+  float du = cc.x - c.x;
+  du -= GU * round(du / GU);
+  float vm = -V_MAX + 0.5 * (cc.y + c.y) * DV;
+  return vec2(du * (R_MAJOR + R_TUBE * sin(vm)) * DU, (cc.y - c.y) * CELL_H);
+}
+
+// The light the sheens add at the point cc (cells) of a tile in \`zone\`, finished or not; \`waveOnly\`
+// for a piece (only the colour wave passes over pieces).
+vec3 sheenAt(vec2 cc, uint zone, bool done, bool waveOnly) {
+  vec3 add = vec3(0.0);
+  for (int i = 0; i < SHEEN_SLOTS; i++) {
+    if (i >= uSheenN) break;
+    vec4 a = uSheen[i];
+    vec4 k = uSheenK[i];
+    if (k.x < 1.5) {
+      if (waveOnly || !done) continue;
+      float lx = cc.x - a.x;
+      lx -= GU * floor(lx / GU);
+      float ly = cc.y - a.y;
+      if (lx >= a.z || ly < 0.0 || ly >= a.w) continue;
+      float fx = lx / a.z;
+      float fy = ly / a.w;
+      int corner = int(k.w + 0.5);
+      if ((corner & 1) != 0) fx = 1.0 - fx;
+      if ((corner & 2) != 0) fy = 1.0 - fy;
+      // the band runs diagonally from the starting corner to the far one
+      float s = 0.5 * (fx + fy);
+      float front = k.y * 1.6 - 0.3;
+      add += uSheenGloss * (sheenBand((front - s) / 0.3 + 0.25) * k.z);
+    } else {
+      bool wave = k.x > 2.5;
+      if (waveOnly && !wave) continue;
+      if (uint(k.w + 0.5) != zone) continue;
+      float r = length(sheenDelta(cc, a.xy));
+      add += (wave ? uSheenWave : uSheenGloss) * (sheenBand((a.z - r) / a.w) * k.z);
+    }
+  }
+  return add;
 }
 `;
 

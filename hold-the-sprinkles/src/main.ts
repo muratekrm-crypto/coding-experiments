@@ -554,8 +554,10 @@ async function boot(): Promise<void> {
         if (memory.waypoint) game.waypoint = { u: memory.waypoint[0], v: memory.waypoint[1] };
       }
       handbook.begin(memory?.read ?? []);
-      // the last shift's hints and notices, waiting or showing, are not this one's
+      // the last shift's hints and notices, waiting or showing, are not this one's; nor is its map news (mapfx.ts:
+      // an outline or wipe still waiting for the map to open; merge of job M6-21)
       hud.newShift();
+      map.fx.clear();
       if (screens.current) screens.close();
       title.hide();
       hud.root.classList.remove('title-open');
@@ -1105,6 +1107,7 @@ async function boot(): Promise<void> {
         return null;
       },
       mapPeek: () => map.peek(),
+      mapNews: () => map.fx.peek(),
       mapPoint: (x, y) => map.pointTo(x, y),
       mapFind: (kind, index) => map.find(kind as PoiKind, index),
       mapPixel: (u, v) => map.pixelOf(u, v),
