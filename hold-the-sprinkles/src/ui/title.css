@@ -10,6 +10,8 @@
   pointer-events: auto;
   user-select: none;
   overflow-y: auto;
+  /* narrow is measured in rem, so a large text size reflows the page as a narrow window does (D348) */
+  container: title / inline-size;
   /* the donut stays in view on the right, behind the time cards */
   background: linear-gradient(90deg, rgba(234, 212, 182, 0.96) 0%, rgba(234, 212, 182, 0.9) 40%, rgba(234, 212, 182, 0.45) 75%, rgba(234, 212, 182, 0.3) 100%);
 }
@@ -780,7 +782,7 @@
 
 .credit-note {
   margin: 1rem 0 0.4rem;
-  font-size: 0.95rem;
+  font-size: 1rem;
   line-height: 1.45;
 }
 
@@ -835,8 +837,9 @@
   display: none;
 }
 
-/* Narrow or short windows: the cards go under the menu and the page scrolls. */
-@media (max-width: 960px) {
+/* Narrow windows (or a large text size: 60rem is 960 px at 100%): the cards go under the menu and the page
+   scrolls; a slider goes under its name. */
+@container title (max-width: 60rem) {
   .title-layout {
     grid-template-columns: minmax(0, 34rem);
     justify-content: center;
@@ -845,6 +848,8 @@
   .title-name {
     font-size: 3.8rem;
   }
+}
+@container screen (max-width: 60rem) {
   .set-row.kind-slider {
     grid-template-columns: minmax(0, 1fr) minmax(4.6rem, auto);
   }
@@ -854,8 +859,8 @@
   }
 }
 
-/* Narrow windows: each action's name and Default over its four slots. */
-@media (max-width: 720px) {
+/* Narrow windows (45rem: 720 px at 100%): each action's name and Default over its four slots. */
+@container screen (max-width: 45rem) {
   .bind-row {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }

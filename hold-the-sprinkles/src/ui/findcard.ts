@@ -23,6 +23,8 @@ export class FindCard {
   private timer = 0;
   /** The find on the card, while it shows (-1: none). */
   find = -1;
+  /** Called with the tag filled in, just before it slides in, so that the heads-up display can find it a place. */
+  onShow: (() => void) | null = null;
 
   constructor(parent: HTMLElement) {
     this.el = el('div', 'find-card', parent);
@@ -47,6 +49,7 @@ export class FindCard {
     this.bonus.textContent = tx.bonus;
     this.cash.textContent = tx.cash ?? '';
     this.cash.hidden = tx.cash === null;
+    this.onShow?.();
     this.el.classList.remove('show');
     void this.el.offsetWidth;
     this.el.classList.add('show');

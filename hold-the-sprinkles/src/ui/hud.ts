@@ -113,11 +113,19 @@ type BannerKind = 'milestone' | 'lastCall' | 'lastOne';
 /** Which banner gives way to which while it is up: a higher rank is not replaced by a lower one. */
 const BANNER_RANK: Record<BannerKind, number> = { milestone: 0, lastCall: 1, lastOne: 2 };
 
+/**
+ * The heights, in root ems, under which the display is short (hud.css, "the layout"). Under the first there
+ * is no room for a hint line under a milestone's banner (it would come down to the middle): it waits, its time
+ * held, until the banner goes. Under the second the banner hangs in the rail's place instead, and the hint
+ * line is free again.
+ */
+const HINT_UNDER_BANNER_REM = 46;
+const BANNER_AT_RAIL_REM = 40;
+/** The gap between neighbouring pieces, rem (hud.css, --gap). */
+const GAP_REM = 0.6;
+
 /** How long the call to ring the bell stays up when the player is not at it, seconds. */
 const RING_HINT_SECONDS = 8;
-
-/** Pixels kept between a card that slides in at the right and the panel or card above it. */
-const CARD_GAP = 10;
 
 /** What the tool card shows while the dowsing fork is held out, in place of a tool's index. */
 const FORK_CARD = -2;
@@ -225,8 +233,13 @@ export class Hud {
   private statTimer = 0;
   private readonly panel: HTMLElement;
   private panelKey = '';
-  /** Rows in the rate panel as last drawn (0: hidden): when it changes, a card that is up is put clear of it again. */
-  private panelRows = 0;
+  /** The cards at the right, numbered as they come: the later one stacks under the earlier. */
+  private cardOrder = 0;
+  /** The hint line waits under a milestone's banner (a short display). */
+  private hintHeld = false;
+  /** The right-hand column, and the pouch under it: a card there takes the rate panel's place when crowded. */
+  private readonly right: HTMLElement;
+  private crowded = false;
   private readonly reticle: HTMLElement;
   /** The centre dot, apart from the reticle: it stays at the middle of the view when Steady Hands moves the reticle. */
   private readonly centreDot: HTMLElement;
@@ -324,14 +337,19 @@ export class Hud {
     this.caption = el('div', 'counter-caption', counter);
     this.pct = el('span', 'pct');
 
-    const money = el('div', 'hud-money tag', this.root);
+    // The right-hand column, top down (hud.css, "the layout"): the wages with the stars beside them, what is
+    // owed on credit, the rate panel, the performance lines, then a plaque's or a find's card while one is up.
+    // Each stacks under the one before.
+    const right = el('div', 'hud-right', this.root);
+    this.right = right;
+    const purse = el('div', 'hud-purse', right);
+    const money = el('div', 'hud-money tag', purse);
     this.moneyLabel = el('div', 'money-label', money);
     this.moneyValue = el('div', 'money-value', money);
     this.moneyRate = el('div', 'money-rate', money);
-    this.moneyDebt = el('div', 'money-debt hidden', money);
     this.moneyFund = el('div', 'money-fund hidden', money);
     this.moneyPop = el('div', 'money-pop', money);
-    this.stars = el('div', 'hud-stars tag hidden', money);
+    this.stars = el('div', 'hud-stars tag hidden', purse);
     el('span', 'stars-icon', this.stars).innerHTML = STAR;
     this.starsValue = el('span', 'stars-value', this.stars);
     this.starsValue.setAttribute('aria-hidden', 'true');
@@ -346,17 +364,24 @@ export class Hud {
     this.pouchCount = el('div', 'pouch-count', ptext);
     this.pouch.addEventListener('animationend', () => this.pouch.classList.remove('bounce'));
 
-    this.statFlash = el('div', 'stat-flash tag', this.root);
-    this.statFlash.setAttribute('role', 'status');
-    this.panel = el('div', 'hud-panel tag hidden', this.root);
+    // a sentence, so a line of its own under the wages rather than more lines on their plate
+    this.moneyDebt = el('div', 'money-debt tag hidden', right);
+    this.panel = el('div', 'hud-panel tag hidden', right);
+    this.perf = new PerfOverlay(right);
 
-    this.tool = el('div', 'hud-tool tag', this.root);
+    // The bottom of the left-hand column, bottom up: the tool card, and a purchase's stat over it.
+    const dock = el('div', 'hud-dock', this.root);
+    // where the display is short the fork's gauge stands over it (hud.css)
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => this.root.style.setProperty('--dock-h', `${dock.offsetHeight}px`)).observe(dock);
+    this.tool = el('div', 'hud-tool tag', dock);
     this.toolPic = el('div', 'tool-pic', this.tool);
     this.toolPic.innerHTML = TWEEZERS;
     const ttext = el('div', 'tool-text', this.tool);
     this.toolName = el('div', 'tool-name', ttext);
     this.toolFoot = el('div', 'tool-foot', ttext);
     this.toolSlots = el('div', 'tool-slots', ttext);
+    this.statFlash = el('div', 'stat-flash tag', dock);
+    this.statFlash.setAttribute('role', 'status');
 
     this.reticle = el('div', 'reticle', this.root);
     this.reticle.innerHTML = '<svg viewBox="-16 -16 32 32"><circle class="ring-out" r="8"/><circle class="ring-in" r="8"/><circle class="hc-out" r="9.4"/><circle class="hc-in" r="9.4"/></svg>';
@@ -364,6 +389,9 @@ export class Hud {
     this.reticleName = el('div', 'reticle-name', this.root);
 
     this.prompt = el('div', 'hud-prompt tag', this.root);
+    // the fork's gauge stands over the prompt line, however many lines its words take (hud.css, --fork-at)
+    if (typeof ResizeObserver !== 'undefined')
+      new ResizeObserver(() => this.root.style.setProperty('--prompt-h', `${this.prompt.offsetHeight}px`)).observe(this.prompt);
     this.hint = el('div', 'hint tag', this.root);
     this.rail = new TicketRail(this.root);
 
@@ -376,9 +404,14 @@ export class Hud {
     this.bannerTitle = el('div', 'banner-title', this.banner);
     this.bannerLine = el('div', 'banner-line', this.banner);
     // A find picked up: its lost-property tag slides in at the side.
-    this.findCard = new FindCard(this.root);
-    this.plaqueCard = new PlaqueCard(this.root);
-    this.plaqueCard.onShow = () => this.placeCard(this.plaqueCard.el, this.findCard.find >= 0 ? this.findCard.el : null);
+    // Both go under the rate panel; the one that comes later goes under the other. Where the column would
+    // reach the pouch they take the panel's place, and if there is room for one only, a plaque waits while
+    // a find's tag is up, and gives way to one (fitRight).
+    this.findCard = new FindCard(right);
+    this.plaqueCard = new PlaqueCard(right);
+    this.findCard.onShow = () => this.stackCard(this.findCard.el);
+    this.plaqueCard.onShow = () => this.stackCard(this.plaqueCard.el);
+    this.plaqueCard.wait = () => this.findCard.find >= 0 && this.crowded;
     this.forkGauge = new ForkGauge(this.root);
 
     // A strip under the counter: where the Pass, the inlets and posts, and the waypoint lie.
@@ -409,7 +442,6 @@ export class Hud {
     this.clock = el('div', 'hud-clock tag hidden', this.root);
     this.clockLabel = el('span', 'clock-label', this.clock);
     this.clockValue = el('span', 'clock-value', this.clock);
-    this.perf = new PerfOverlay(this.root);
 
     this.overlay = el('div', 'overlay', this.root);
     const card = el('div', 'overlay-card tag', this.overlay);
@@ -567,7 +599,7 @@ export class Hud {
 
   /** The hint line drawn as it stands: its words while it holds any (they stay while it fades). */
   private drawHint(): void {
-    const on = this.line.on;
+    const on = this.line.on && !this.hintHeld;
     if (on && this.hint.textContent !== this.line.text) this.hint.textContent = this.line.text;
     if (on !== this.hintOn) {
       this.hintOn = on;
@@ -576,27 +608,40 @@ export class Hud {
   }
 
   /**
-   * A card about to slide in at the right (a find's tag, a plaque) hangs where its style puts it, or lower:
-   * clear of the rate panel when that is open, and clear of the other card if that one is up (the first find
-   * also earns a plaque, so the two can come together).
+   * A card about to slide in at the right (a find's tag, a plaque) goes under the rate panel, and under the
+   * other card if that one is up (the first find also earns a plaque, so the two can come together): the
+   * right-hand column stacks them in the order they came, so the one already up stays where it is.
    */
-  private placeCard(card: HTMLElement, other: HTMLElement | null): void {
-    card.style.top = '';
-    let top = card.offsetTop;
-    if (!this.panel.classList.contains('hidden')) top = Math.max(top, this.panel.offsetTop + this.panel.offsetHeight + CARD_GAP);
-    if (other) {
-      const oTop = other.offsetTop;
-      const oBottom = oTop + other.offsetHeight;
-      if (top < oBottom + CARD_GAP && top + card.offsetHeight + CARD_GAP > oTop) top = oBottom + CARD_GAP;
-    }
-    card.style.top = `${Math.round(top)}px`;
+  private stackCard(card: HTMLElement): void {
+    card.style.order = String(++this.cardOrder);
   }
 
-  /** The cards that are up, put clear of the rate panel again: the plaque's first, then the find's clear of it. */
-  private replaceCards(): void {
-    const plaque = this.plaqueCard.index >= 0;
-    if (plaque) this.placeCard(this.plaqueCard.el, null);
-    if (this.findCard.find >= 0) this.placeCard(this.findCard.el, plaque ? this.plaqueCard.el : null);
+  /**
+   * While a card is up at the right, the column must stop short of the pouch: if it reaches it, what is owed,
+   * the rate panel and the performance lines step aside until no card is up (measured again the next frame), and if that is
+   * not room enough for two cards, the plaque gives way to the find's tag and waits for it to go.
+   */
+  private fitRight(): void {
+    const up = this.plaqueCard.index >= 0 || this.findCard.find >= 0;
+    if (!up) {
+      if (this.crowded) {
+        this.crowded = false;
+        this.right.classList.remove('crowded');
+      }
+      return;
+    }
+    const gap = GAP_REM * (parseFloat(document.documentElement.style.fontSize) || 16);
+    if (this.right.offsetTop + this.right.offsetHeight + gap <= this.pouch.offsetTop) return;
+    if (!this.crowded) {
+      this.crowded = true;
+      this.right.classList.add('crowded');
+    } else if (this.plaqueCard.index >= 0 && this.findCard.find >= 0) this.plaqueCard.giveWay();
+  }
+
+  /** The display is shorter than `rem` root ems (a short window, or a large text size): less room at the sides. */
+  private short(rem: number): boolean {
+    const px = parseFloat(document.documentElement.style.fontSize) || 16;
+    return this.root.clientHeight < rem * px;
   }
 
   /** After a purchase, the stat it changed shows its new value for two seconds. */
@@ -637,6 +682,8 @@ export class Hud {
     this.bannerTitle.textContent = title;
     this.bannerLine.textContent = line;
     this.banner.dataset.kind = kind;
+    // the hint line hangs under it, however many lines its words took
+    this.root.style.setProperty('--banner-h', `${this.banner.offsetHeight}px`);
     this.banner.classList.remove('show');
     void this.banner.offsetWidth;
     this.banner.classList.add('show');
@@ -757,7 +804,6 @@ export class Hud {
       case 'find':
         // its card slides in at the side; any dollars it paid also pop under the wages
         this.findCard.show(ev.find, ev.stars, ev.mc);
-        this.placeCard(this.findCard.el, this.plaqueCard.index >= 0 ? this.plaqueCard.el : null);
         if (ev.mc >= MC_PER_DOLLAR / 100) {
           this.moneyPop.textContent = '+' + fmtMoney(ev.mc);
           this.moneyPop.classList.add('show');
@@ -892,6 +938,7 @@ export class Hud {
     this.updateStars(f.sim, f.dt);
     this.findCard.update(f.dt);
     this.plaqueCard.update(f.dt);
+    this.fitRight();
     this.forkGauge.update(f.sim);
     if (this.bannerTimer > 0) {
       this.bannerTimer -= f.dt;
@@ -1098,7 +1145,13 @@ export class Hud {
     }
     // the hint on the line counts down; a hint that waits for its turn (or one covered, to come back) shows
     // once the line is free (a notice with nothing left to say by then is passed over)
-    this.line.frame(f.dt);
+    // where the display is short, the hint line waits while a milestone's banner hangs where it would go
+    const held = this.bannerTimer > 0 && this.short(HINT_UNDER_BANNER_REM) && !this.short(BANNER_AT_RAIL_REM);
+    if (held !== this.hintHeld) {
+      this.hintHeld = held;
+      this.drawHint();
+    }
+    if (!held) this.line.frame(f.dt);
     this.drawHint();
   }
 
@@ -1350,12 +1403,6 @@ export class Hud {
     const show = rows.length > 1;
     this.panel.classList.toggle('hidden', !show);
     if (show) this.fillPanel(rows);
-    const n = show ? rows.length : 0;
-    if (n !== this.panelRows) {
-      this.panelRows = n;
-      // the panel came, went or grew (a crew hired: often the moment a plaque is earned)
-      this.replaceCards();
-    }
   }
 
   private fillPanel(rows: readonly RateRow[]): void {

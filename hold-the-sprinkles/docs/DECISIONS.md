@@ -5606,3 +5606,97 @@ Numbered, newest last. One or two sentences of reasoning each.
   - The map shows the rules: each tile in one zone, as the reticle and the counts say. The world's half-way
     line lies within about 2 m of the map's outline.
   - *Rejected:* smoothing the map's outlines (a boundary the rules do not have).
+- **D345. The heads-up display is a grid of two side columns and a centre, measured in rem (M6, job M6-9;
+  UI-016, UI-004).**
+  - The brief: "It is laid out for 1280 x 800 first, and it scales as described under "Eyes"." At 1280 x 800
+    the display is two columns 16.5 rem wide (`--side`) and a centre (`--mid`), inside a 1 rem margin
+    (`--edge`) with a 0.6 rem gap (`--gap`); every place is set in `src/ui/hud.css` from those numbers.
+  - The left column: the ticket rail at the top; at the bottom, the tool card with a purchase's stat over it
+    (`.hud-dock`). The right column, top down (`.hud-right`, a flex column, so each piece stacks under the
+    one before however many lines it takes): the wages with the stars beside them, what is owed on credit
+    (now a slip of its own, not more lines on the wages' plate), the rate panel, the performance lines, then
+    a plaque's card and a find's tag in the order they came; the pouch at the bottom. The centre: the
+    counter at the top, then the compass or the hint line (a milestone's banner, with the hint below it);
+    the reticle in the middle; at the bottom, the fork's gauge, the prompt line and the shift clock (D330).
+  - The counter's figures are the largest text on the display (now 2.75 rem, up from 2.6) and its plate is
+    larger in area than any single readout (wages, stars, pouch, tool card, clock); the rail and the rate
+    panel are lists, not readouts. The prompt, the hint, the performance lines and the fork's gauge wrap
+    inside their column instead of running on (no text is shrunk to fit: D334, D335).
+  - Checked by `tests/e2e/hudlayout.spec.ts` with every piece that can be up at once put up with the longest
+    words it can show (`fullHud` in `tests/e2e/layoutkit.ts`): no two pieces meet, none leaves the window,
+    nothing but the reticle and its name covers the middle of the view, and the counter is the largest thing
+    on the display.
+  - *Rejected:* a pixel position for each piece with measured shoves (the old `placeCard`): it broke as soon
+    as a line wrapped; one column for everything at the right: not high enough at 1280 x 720.
+- **D346. On a window wider than 16:9 the display keeps to a centred 16:9 area; the 3D view fills the window
+  (M6, job M6-9; CMF-033).**
+  - The brief: "The 3D view always fills the window, including ultrawide." The view does, at every size. The
+    display's corners are those of a centred 16:9 area, `--area: min(100cqw, 100cqh * 16 / 9)` (the `.hud`
+    element is a size container), so that on 21:9 and 32:9 the readouts are not at the far ends of the eye's
+    sweep; at 16:9 and narrower the area is the whole width.
+  - Checked at 3440 x 1440 (`hudlayout.spec.ts`, "an ultrawide window"): the canvas's box is the window's
+    and its drawing buffer has the window's shape; the rail and the tool card sit at the left of the 16:9
+    area, the wages and the pouch at its right, the counter at the middle.
+  - *Rejected:* the window's corners (too far apart on 21:9 and 32:9); a 16:10 area (it would pull the
+    display in on every ordinary 16:9 monitor); black bars at the sides (the brief wants the view to fill
+    the window).
+- **D347. What body text is (M6, job M6-9; CMF-031).**
+  - The brief: "At 100% text scale, body text is at least 16 CSS px and nothing is smaller than 12 px at
+    every window size in the screenshot matrix". Body text is running text that is read rather than glanced
+    at: descriptions, flavour lines, rules, notes, help lines, the handbook's pages, a receipt's notes and
+    flavour, the hint line, the prompt, notices, and the lines on a plaque's card, a find's tag and a
+    milestone's banner (`BODY_TEXT` in `tests/e2e/layoutkit.ts`). Any other text of eight words or more
+    counts too (a word has a letter in it; numbers and separators are not words), so a new long string
+    cannot slip through by its class.
+  - Not body text: names, headings, labels, numbers and values, table cells, key caps, tabs and buttons, and
+    the short typed lines of an order ticket and the lists of them. These keep the 12 px floor.
+  - Every body text under 1 rem was raised to 1 rem (the catalog's flavour and needs lines, the map's note
+    and flavour, the tickets' rule, the cards' notes, Lost & Found's lines, the plaques' lines, the perk
+    board's rules and flavour, the handbook's rule, the receipts' notes and flavour, the menus' help, the
+    credit note, the banner's, plaque's and find's lines, the hint). `tests/e2e/textsize.spec.ts` opens the
+    title, settings on both tabs, the display, and every screen at the six window sizes of the matrix and
+    measures every visible text: body text at least 16 px, nothing under 12 px.
+  - *Rejected:* every text at 16 px (labels and table cells would crowd the display and the rail for no gain
+    in reading); body text known by its CSS class alone (new long strings would slip through).
+- **D348. A short or narrow window and a large text size reflow alike: the layout is measured in rem (M6,
+  job M6-9; CMF-030, CMF-032).**
+  - The brief: "in a smaller or shorter window it reflows or scrolls and does not shrink". Narrow and short
+    are measured in rem by container queries on `.hud`, `.screen` and `.title-screen`, so a small window and
+    a large text size are one case. The screens' old pixel breakpoints became the same widths in rem at 100%
+    (1000 px is 62.5 rem, 960 px 60 rem, 900 px 56.25 rem, 720 px 45 rem).
+  - The display, in order: narrower than 58 rem, the stars go under the wages. Shorter than 46 rem, a hint
+    waits, its time held, while a milestone's banner hangs where it would go. Shorter than 40 rem, the hint
+    takes the compass's place (the compass steps aside while it shows), a milestone's banner prints in the
+    rail's place for its moment (4.5 s; 7 s for Last Call and the last one) and the hint is free again, the
+    tickets after the first fold to their heads (table and reward: what each asks is on the tickets screen
+    and under the compass), the performance lines take the rate panel's place, and the fork's gauge stands
+    over the tool card. In any window, when the right column would reach the pouch while a card is up
+    (measured each frame), what is owed, the rate panel and the performance lines step aside until no card
+    is up; if two cards still do not fit, the plaque waits for the find's tag to go, then shows whole
+    (`fitRight` in `src/ui/hud.ts`).
+  - Each screen is a card with a fixed head and foot whose list or page scrolls, by the wheel and by the
+    down key through each screen's own navigation; `textsize.spec.ts` checks at 1024 x 600 at 100% and at
+    1280 x 720 at 150% that the catalog, a handbook page, the Time Clock, the plaques and Lost & Found reach
+    their last line.
+  - *Rejected:* shrinking anything to fit (D334, D335); hiding the milestone's line in a short window (it is
+    the only place its joke appears); pixel media queries (they ignore the text size).
+- **D349. The text size and the window scale move one number; the 12 px floor follows a text size under 100%
+  (M6, job M6-9; CMF-030, CMF-032).**
+  - The root font size is 16 px x max(1, min(width / 1280, height / 800)) x the text size / 100
+    (`src/ui/scale.ts`, unchanged; checked against those words at nine sizes in `hudlayout.spec.ts`). Every
+    size is in rem and every layout threshold is a rem container query (D348), so the window and the text
+    size both act through the root size, and the layout reads it as how many rem fit. 1920 x 1080 at 150%
+    gives a root of 32.4 px; 1024 x 600 at 100% stays at 16 px (nothing shrinks: it reflows); 3440 x 1440
+    gives 28.8 px.
+  - The brief's floors are set "At 100% text scale". The layout check's 12 px floor (`layoutProblems` in
+    `tests/e2e/fixtures.ts`) is 12 px x the text size below 100%: a player who picks 80% has the game's
+    smallest text (0.75 rem) at 9.6 px by their own choice, and that is not a fault. At 100% and above the
+    floor stays 12 px (a new test in `tests/e2e/layout.spec.ts` shows it still finds 11.5 px at 100% and at
+    150%, and 9 px at 80%), and `smallText` checks body text at 16 px x the text size.
+  - *Rejected:* a fixed 12 px floor at every text size (it would forbid the 80% the brief offers); scaling
+    the HUD apart from the screens (one root size keeps every part in proportion).
+- **D350. The fan's two hints shortened (M6, job M6-9; CMF-030).**
+  - `hint.fan` and `hint.fanPad` were about 30 characters longer than any other hint and ran over the middle
+    of the view in the centre column at 150%. Both are cut to about 95 characters in English and Turkish,
+    with the same meaning: point, press, and a gust from the ceiling fan clears a long strip there.
+    Shortening the string, not the type, follows D334 and D335.

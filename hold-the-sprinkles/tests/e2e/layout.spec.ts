@@ -71,3 +71,38 @@ test('the layout check finds text resting past the edge, also while an animation
   for (const p of out) expect(p).toMatch(card);
   await page.evaluate(() => document.querySelector<HTMLElement>('.plaque-card')!.style.removeProperty('right'));
 });
+
+test('the layout check finds text under 12 px; at a smaller text size, under 12 px times the text size (D349)', async ({ page }) => {
+  await page.goto('./?test=1&fresh&preset=test');
+  await page.waitForFunction(() => window.__hts?.ready === true && window.__hts.mode() === 'play');
+  await page.evaluate(() => {
+    window.__hts!.freeze(true);
+    window.__hts!.overlay('none');
+  });
+  /** The problems found with a line of text at `size` put in the middle of the window. */
+  const withText = async (size: string): Promise<string[]> => {
+    await page.evaluate((size) => {
+      const e = document.createElement('div');
+      e.className = 'probe';
+      e.textContent = 'small print';
+      e.style.cssText = `position: absolute; left: 40%; top: 40%; font-size: ${size}`;
+      document.getElementById('ui')!.append(e);
+    }, size);
+    const found = await layoutProblems(page);
+    await page.evaluate(() => document.querySelector('.probe')!.remove());
+    return found.filter((p) => p.includes('"small print"'));
+  };
+  // at 100%: 12 px passes, 11.5 px is found
+  expect(await withText('12px')).toEqual([]);
+  expect(await withText('11.5px')).toEqual(['text smaller than 12 px (11.5): probe "small print"']);
+  // at 80% the floor is 9.6 px: the smallest text the game sets (0.75 rem, 12 px at 100%) passes, 9 px is found
+  await page.evaluate(() => window.__hts!.settings({ textScale: 80 }));
+  await page.waitForTimeout(100);
+  expect(await withText('0.75rem')).toEqual([]);
+  expect(await withText('9px')).toEqual(['text smaller than 9.6 px (9): probe "small print"']);
+  // above 100% the floor stays 12 px (text that is larger by the text size is checked by smallText)
+  await page.evaluate(() => window.__hts!.settings({ textScale: 150 }));
+  await page.waitForTimeout(100);
+  expect(await withText('12px')).toEqual([]);
+  expect(await withText('11.5px')).toEqual(['text smaller than 12 px (11.5): probe "small print"']);
+});

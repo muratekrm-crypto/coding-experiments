@@ -101,18 +101,13 @@ test("a plaque's card and a find's tag hang clear of the rate panel and of each 
   await expect(page.locator('.hud-panel')).not.toHaveClass(/\bhidden\b/);
   await expect(page.locator('.hud-panel .panel-row')).toHaveCount(4);
   await expect(page.locator('.plaque-card')).toHaveClass(/\bshow\b/);
-  // the panel reaches down to about where the card usually hangs: the card keeps a gap below it instead
-  const at = await page.evaluate(() => {
-    const card = document.querySelector<HTMLElement>('.plaque-card')!;
-    const placed = card.getBoundingClientRect().top;
-    const was = card.style.top;
-    card.style.top = '';
-    const usual = card.getBoundingClientRect().top;
-    card.style.top = was;
-    return { placed, usual, panel: document.querySelector('.hud-panel')!.getBoundingClientRect().bottom };
-  });
-  expect(at.usual).toBeLessThan(at.panel + 9);
-  expect(at.placed).toBeGreaterThanOrEqual(at.panel + 9);
+  // the panel opens a row for each: the card hangs in the column at the right under it, a gap below it
+  // (0.6 rem; job M6-9 put the wages, the stars, the panel and the cards in one column)
+  const at = await page.evaluate(() => ({
+    card: document.querySelector<HTMLElement>('.plaque-card')!.getBoundingClientRect().top,
+    panel: document.querySelector('.hud-panel')!.getBoundingClientRect().bottom,
+  }));
+  expect(at.card).toBeGreaterThanOrEqual(at.panel + 9);
   expect(await apart(page, '.plaque-card', '.hud-panel')).toBe(true);
   // the plaques have their turn
   await page.evaluate((secs) => {

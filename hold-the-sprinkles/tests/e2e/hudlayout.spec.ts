@@ -1,0 +1,147 @@
+// The heads-up display's layout (job M6-9; docs/SPEC.md, "Heads-up display": "It is laid out for 1280 x 800
+// first, and it scales as described under 'Eyes'"; UI-004, UI-016, CMF-030, CMF-032, CMF-033). Four hours into
+// the reference shift, with every piece that can be up at once put up with the longest words it can show (the
+// shift clock and the performance lines on, a debt, a plaque's and a find's card, the fork's gauge, the hint
+// line, the prompt, a purchase's stat, the name under the reticle), at the six window sizes of the screenshot
+// matrix, at the text sizes 80, 100 and 150% in a 1280 x 800 and a 1280 x 720 window, in a window smaller than
+// the design (1024 x 600), and in Turkish: no two pieces meet, none leaves the window, nothing but the reticle
+// and its name covers the middle of the view, the counter is the largest thing on the display, and the layout
+// check (fixtures.ts) finds nothing. On an ultrawide window the 3D view fills the window and the display keeps
+// to a centred 16:9 area (D346).
+//
+// HTS_LAYOUT_SHOTS=1 also writes the pictures of docs/screenshots/m6/layout/ to artifacts/layout/.
+
+import { mkdirSync } from 'node:fs';
+import type { Page } from '@playwright/test';
+import { TICKETS } from '../../src/content/tickets.ts';
+import type { Locale } from '../../src/i18n/index.ts';
+import { expect, layoutProblems, test } from './fixtures.ts';
+import { MATRIX, fullHud, hudLook, hudWords, smallText, staged } from './layoutkit.ts';
+
+const OUT = 'artifacts/layout';
+const SHOTS = !!process.env.HTS_LAYOUT_SHOTS;
+
+async function shot(page: Page, name: string): Promise<void> {
+  if (!SHOTS) return;
+  mkdirSync(OUT, { recursive: true });
+  await page.screenshot({ path: `${OUT}/${name}.jpg`, type: 'jpeg', quality: 85 });
+}
+
+/** Four hours in, the shift clock and the performance lines on, a debt on the shift, every slot on the rail filled. Runs in the page. */
+const LATE = `h.fixture('4h');
+  h.overlay('none');
+  h.settings({ shiftClock: true, perfOverlay: true });
+  h.owe(25_000_000_000);
+  const ids = ${JSON.stringify(TICKETS.map((d) => d.id))};
+  for (const id of ids) {
+    const n = h.state().rail.length;
+    if (n >= 3) break;
+    try {
+      h.dealTicket(id, n);
+    } catch {
+      // not one the rail can take now: the next
+    }
+  }
+  h.advance(1.2, 4);
+  if (document.querySelectorAll('.hud-rail .check').length !== 3) throw new Error('the rail shows ' + document.querySelectorAll('.hud-rail .check').length + ' tickets');
+  if (document.querySelector('.hud-panel').classList.contains('hidden')) throw new Error('no rate panel four hours in');`;
+
+/** The display staged at its fullest (with and without a milestone's banner): nothing found. */
+async function fullest(page: Page, name: string, lang: Locale = 'en', textScale = 100): Promise<void> {
+  await staged(page, LATE, { lang, textScale, preset: 'high' });
+  const words = hudWords(lang);
+  for (const banner of [false, true]) {
+    await fullHud(page, words, banner);
+    await shot(page, banner ? `${name}-banner` : name);
+    const look = await hudLook(page);
+    expect(look.problems, `${name}${banner ? ' with a banner' : ''}`).toEqual([]);
+    // the counter, the compass (or the banner), the rail, the wages, the stars, a card (or two), the tool card, the
+    // stat, the pouch, the prompt, the fork, the clock, the reticle and its name, and where there is room the hint
+    // (it waits under a banner in a short display), the debt, the rate panel and the performance lines
+    expect(Object.keys(look.boxes).length, 'pieces seen').toBeGreaterThanOrEqual(14);
+    expect(await layoutProblems(page), `${name}${banner ? ' with a banner' : ''}`).toEqual([]);
+    // body text 16 px and nothing under 12 px, times the text size (CMF-031, CMF-030)
+    expect((await smallText(page, '.hud', textScale)).problems, `${name}${banner ? ' with a banner' : ''}`).toEqual([]);
+  }
+}
+
+test.describe('the heads-up display at its fullest: nothing meets, nothing leaves the window (UI-016, UI-004)', () => {
+  for (const [w, h] of MATRIX) {
+    test(`at ${w} x ${h}`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await fullest(page, `hud-${w}x${h}`);
+    });
+  }
+  test('at 1280 x 800 in Turkish', async ({ page }) => {
+    await fullest(page, 'hud-1280x800-tr', 'tr');
+  });
+});
+
+test.describe('the heads-up display at each text size (CMF-030, CMF-032)', () => {
+  for (const [w, h] of [
+    [1280, 800],
+    [1280, 720],
+  ] as const) {
+    for (const ts of [80, 150]) {
+      test(`at ${ts}% in ${w} x ${h}`, async ({ page }) => {
+        await page.setViewportSize({ width: w, height: h });
+        await fullest(page, `hud-${w}x${h}-${ts}`, 'en', ts);
+      });
+    }
+  }
+  test('at 150% in 1280 x 720, in Turkish', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await fullest(page, 'hud-1280x720-150-tr', 'tr', 150);
+  });
+  test('in a window smaller than the design, 1024 x 600: nothing shrinks', async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 600 });
+    await fullest(page, 'hud-1024x600');
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('16px');
+  });
+});
+
+test('the text size and the window scale the interface together: the smaller of width / 1280 and height / 800, never under the design size (CMF-030, CMF-032)', async ({ page }) => {
+  await staged(page, `h.overlay('none');`);
+  const sizes: [number, number, number, number][] = [
+    [1280, 800, 100, 16],
+    [1280, 720, 100, 16],
+    [1024, 600, 100, 16],
+    [1920, 1080, 100, 16 * 1.35],
+    [2560, 1440, 100, 16 * 1.8],
+    [3440, 1440, 100, 16 * 1.8],
+    [1280, 800, 80, 12.8],
+    [1280, 800, 150, 24],
+    [1920, 1200, 150, 16 * 1.5 * 1.5],
+  ];
+  for (const [w, h, ts, px] of sizes) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.evaluate((ts) => window.__hts!.settings({ textScale: ts }), ts);
+    await page.waitForFunction((px) => Math.abs(parseFloat(getComputedStyle(document.documentElement).fontSize) - px) < 0.01, px);
+  }
+});
+
+test('an ultrawide window: the 3D view fills it, the heads-up display keeps to a centred 16:9 area (CMF-033)', async ({ page }) => {
+  await page.setViewportSize({ width: 3440, height: 1440 });
+  await staged(page, `h.overlay('none'); h.draw();`, { preset: 'high' });
+  const view = await page.evaluate(() => {
+    const c = document.getElementById('view') as HTMLCanvasElement;
+    const r = c.getBoundingClientRect();
+    return { box: [r.left, r.top, r.width, r.height], aspect: c.width / c.height };
+  });
+  expect(view.box).toEqual([0, 0, 3440, 1440]);
+  // the drawing buffer has the window's shape (the render scale may make it smaller, never another shape)
+  expect(Math.abs(view.aspect - 3440 / 1440)).toBeLessThan(0.01);
+  // the corners: the rail and the tool card at the left of the 16:9 area, the wages and the pouch at its right
+  const area = (1440 * 16) / 9;
+  const x0 = (3440 - area) / 2;
+  const edge = 1.8 * 16;
+  const at = await page.evaluate(() => {
+    const r = (s: string): DOMRect => document.querySelector(s)!.getBoundingClientRect();
+    return { rail: r('.hud-rail').left, tool: r('.hud-tool').left, wages: r('.hud-money').right, pouch: r('.hud-pouch').right, counter: (r('.hud-counter').left + r('.hud-counter').right) / 2 };
+  });
+  for (const left of [at.rail, at.tool]) expect(left).toBeCloseTo(x0 + edge, 0);
+  for (const right of [at.wages, at.pouch]) expect(right).toBeCloseTo(x0 + area - edge, 0);
+  expect(at.counter).toBeCloseTo(3440 / 2, 0);
+  await shot(page, 'ultrawide-3440x1440');
+  expect(await layoutProblems(page)).toEqual([]);
+});

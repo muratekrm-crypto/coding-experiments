@@ -91,8 +91,8 @@ export async function pixelAt(page: Page, x: number, y: number): Promise<number[
 }
 
 /**
- * Layout problems in the interface: text that overflows its box, text smaller than 12 px, or anything
- * visible off-screen.
+ * Layout problems in the interface: text that overflows its box, text smaller than 12 px (at a text size under
+ * 100%, 12 px times the text size), or anything visible off-screen.
  *
  * Visible means it can be seen: nothing that is under display none, visibility hidden or opacity 0, its
  * own or an ancestor's. A card at the start or the end of its slide is still in the page, at opacity 0
@@ -112,6 +112,12 @@ export async function layoutProblems(page: Page): Promise<string[]> {
     const vh = window.innerHeight;
     const root = document.getElementById('ui');
     if (!root) return ['no #ui root'];
+    // The floor is 12 px at 100% text size (docs/SPEC.md, "Eyes"); a player who sets the text smaller has it
+    // smaller in the same proportion, so the floor follows the text size below 100% (D349). The text size is
+    // the root size over what the window alone gives it (ui/scale.ts).
+    const fit = Math.max(1, Math.min(vw / 1280, vh / 800));
+    const textScale = parseFloat(getComputedStyle(document.documentElement).fontSize) / (16 * fit);
+    const floor = Math.round(1200 * Math.min(1, Math.round(textScale * 100) / 100)) / 100;
     const seen = (el: HTMLElement): boolean => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !el.closest('.hidden, .sr-only');
     // What of it can be seen: its box cut by every ancestor that clips (a
     // scrolling list, a card). Rows scrolled out of a list are not off-screen.
@@ -161,7 +167,7 @@ export async function layoutProblems(page: Page): Promise<string[]> {
         out.push(`overflows its box (${el.scrollWidth}x${el.scrollHeight} in ${el.clientWidth}x${el.clientHeight}): ${label}`);
       }
       const size = parseFloat(cs.fontSize);
-      if (size < 12) out.push(`text smaller than 12 px (${size}): ${label}`);
+      if (size < floor - 0.01) out.push(`text smaller than ${floor} px (${size}): ${label}`);
     }
     // off the edge in the middle of a movement: looked at again until it rests, is seen on screen or not at all
     const until = performance.now() + 2000;

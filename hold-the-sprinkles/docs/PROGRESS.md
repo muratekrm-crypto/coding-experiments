@@ -612,6 +612,29 @@ the work does not wait for the answer.
 - Started 2026-12-20 at about 23:10 UTC, straight after M6-7's merge: M6-19 (tier 4, the near and far field
   agree: no ring at the field radius, true far colours, no ground that looks clean from afar), the world
   stream's next job (D340). M6-9 (the layout) runs on beside it. A demo follows M6-19's merge.
+- Merged 2026-12-21 at about 00:50 UTC: M6-9 (tier 3, the heads-up layout, D345 to D350), back after about
+  two hours and a half. The heads-up display is a grid in rem: a column 16.5 rem wide at each side and a
+  centre. The right column stacks the wages with the stars, what is owed (now a slip of its own), the rate
+  panel, the performance lines, and a plaque's card and a find's tag in the order they came, so nothing is
+  placed by measured shoves any more; where the column would reach the pouch while a card is up, the debt,
+  the panel and the performance lines step aside. On a window wider than 16:9 the corners keep to a centred
+  16:9 area while the view fills the window. Body text is defined (D347) and is 16 px everywhere at 100%;
+  narrow and short are measured in rem by container queries, so a large text size reflows the display and
+  the screens as a small window does: in a short display a milestone's banner prints in the rail's place for
+  its moment, the hint takes the compass's place and the tickets after the first fold to their heads. The
+  fan's two hints are shorter. The layout check's 12 px floor follows a text size under 100% (D349). UI-016
+  and CMF-030 to CMF-033 done; UI-004's 'largest' half is checked at every size. `npm run check` on the
+  merge: PASS (11/11 steps, 439 s), with the production build's no-hooks test, which the job could not run
+  on its own ports. The job's own runs, on the same interface code: the new `hudlayout.spec` (15) and
+  `textsize.spec` (14), `layout.spec`, 22 `screens.spec` entries, `comfort.spec`'s settings tests,
+  `turkish.spec`'s LOC tests and the tests of the plaques, finds, milestones, the lunch rush and the fan,
+  all passed. Pictures in `docs/screenshots/m6/layout/` (looked at: the display at 1280 x 800, at 150% in
+  1280 x 720 with a banner, and at 3440 x 1440). The short display's choices (folded tickets, the banner
+  over the rail) go to the user with the next demo.
+- Started 2026-12-21 at about 00:55 UTC, straight after M6-9's merge: M6-14 (tier 3, a settings test for
+  every comfort option, and the fault of a card or hint that kept its language when the language changed),
+  the interface stream's next job (D340). M6-19 (the near and far field) runs on beside it. The layout job's
+  browser tests run again on the merged tree at the same time.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`

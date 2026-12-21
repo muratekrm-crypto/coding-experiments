@@ -154,8 +154,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   layout wants. Note from M6-12: text on the page is never shrunk to fit a box (the brief: shorten the
   string instead); `scale.ts` scales the whole page with the window, and the two ellipsis rules
   (`.map-left-zone`, `.bind-slot`) stay only as a guard. `tests/e2e/turkish.spec.ts` compares each kind of
-  text's pixel size between English and Turkish: a change of sizes keeps the two equal. *Running from
-  2026-12-20* (job M6-9).
+  text's pixel size between English and Turkish: a change of sizes keeps the two equal. *Ran 2026-12-20 and
+  2026-12-21, merged* (job M6-9; D345 to D350).
 - **M6-10** The audio mix: five volume controls, the limiter, the voice cap, resuming the audio, variation
   in pitch and timing, the podcast preset. Since M6-5 (D283) the brush, scraper and vac textures sit apart
   in the spectrum (about 2.4 kHz, 640 Hz and 6.4 kHz), and every grain loop, the Glazier's deck too, is
@@ -193,7 +193,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   background, brightness and glow, the tube fade, the Glazier camera rows). Its @check test lists every
   settings row by group: update the list when a row is added. Note from M6-12: a card or hint already on
   screen keeps its language when the language is changed under it (an English commendation hint showed
-  behind a Turkish catalog picture); a test for the language row should find it.
+  behind a Turkish catalog picture); a test for the language row should find it. Notes from M6-9: the
+  text-size row moves the root size together with the window's scale (D349); `tests/e2e/hudlayout.spec.ts`
+  and `textsize.spec.ts` already check the layout at 80, 100 and 150%; `tests/e2e/layoutkit.ts` has
+  `staged`, `openScreen` and `openTitle` for staging a screen. *Running from 2026-12-21* (job M6-14).
 - **M6-15** The screenshot matrix (six window sizes; English, Turkish and a pseudo-locale) with the
   overflow, overlap, off-screen and text-size checks, and the images looked at. Notes from M6-12: lettering
   in the world (signs, checks, the stamp, the chalkboard, the flag, the party banner) is set at one size for
@@ -202,7 +205,12 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   past a plate's edge on the canvas: decide whether the matrix judges the canvas lettering (the fit test can
   take the pseudo-locale's strings) or the page only. `tests/e2e/turkish.spec.ts` already opens every card
   screen in both languages at 1280 x 800 and compares each kind of text's pixel size; it runs in `npm run
-  verify` with the other browser tests.
+  verify` with the other browser tests. Notes from M6-9: `tests/e2e/layoutkit.ts` holds the six window sizes
+  (`MATRIX`), the heads-up display at its fullest with the longest words each piece can show (`fullHud`),
+  its checks (`hudLook`: pieces that meet, past the edge or over the middle of the view, and the counter the
+  largest), the body-text check (`smallText`, D347) and the scrolling check (`reach`); `textsize.spec.ts`
+  opens every screen at the six sizes in English. The 3440 x 1440 test needs a 480 s limit under load.
+  `layoutProblems`' 12 px floor follows a text size under 100% (D349).
 - **M6-16** Sound checks: every feedback row triggered and recorded; every effect and mood rendered offline
   and checked. `tests/sound/tools.test.ts` (M6-5, D283) already holds the tools' textures apart: no two
   share more than 60% of their energy across the spectrum. `tests/sound/band.test.ts` (M6-22, D287) renders
@@ -245,7 +253,11 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   field's mean topping colour, reads `uTileMean` tile-exact and unwarped; `uZoneTint.rgb` holds sRGB values.
   *Running from 2026-12-20* (job M6-19).
 - **M6-20** The interface made of diner things: the rolling counter, enamel key-tag buttons, thermal
-  receipts (a pour's sales slip too), the motion timings.
+  receipts (a pour's sales slip too), the motion timings. Notes from M6-9: the counter's figures (2.75 rem)
+  stay the largest text on the heads-up display and its plate the largest single readout (D345; `hudLook` in
+  `tests/e2e/layoutkit.ts` checks both at every size); a restyled piece keeps its rem sizes and the grid's
+  columns (`--side`, `--mid`, `--edge` and `--gap` in `hud.css`). For stills, `fullHud` freezes every
+  animation with `commitStyles()` and `cancel()`: a counter frozen in mid-roll shows parts of two digits.
 - **M6-21** The full feedback table: a sight and a sound for every row, merging and caps, the shake tiers,
   no full-screen flashes. Note from M6-23: every shake of the view goes through `renderer.shake.kick(amp,
   secs, hz)` (`src/render/shake.ts`, scaled by the screen shake setting, D329); nothing calls it yet.
@@ -257,7 +269,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M6-24** Complete gamepad play (every menu, the catalog, the map, placement), glyphs that follow the last
   device, and the stub-pad test. Notes from M6-23: the pad labels are the common A, B, X, Y, LB, RB, LT, RT
   names (D325); the Controls page can already be driven by the pad, and a pad slot listens for a press or
-  stick direction (D323, D324).
+  stick direction (D323, D324). Note from M6-9: a screen's list or page scrolls by the wheel and by the down
+  key through the screen's own navigation (D348); `reach` in `tests/e2e/layoutkit.ts` checks that every
+  scrolling part can show its last line, and the pad should reach it the same way.
 - **M7-12** Every budget measured: the tick with the fan and flies, a run's time, the matrix's time,
   draw calls, script time per frame, the memory soak, save size, bundle size, time to play.
 - **M7-13** The known-failure sweep: mechanics left out, data nothing reads, features that break in

@@ -27,6 +27,8 @@ export class PlaqueCard {
   index = -1;
   /** Called with the plate filled in, just before it slides in, so that the heads-up display can find it a place. */
   onShow: (() => void) | null = null;
+  /** While this holds, the next plate waits (the heads-up display has no room for it beside another card). */
+  wait: (() => boolean) | null = null;
 
   constructor(parent: HTMLElement) {
     this.el = el('div', 'plaque-card', parent);
@@ -40,7 +42,7 @@ export class PlaqueCard {
 
   /** One more earned: shown now, or after those before it. */
   add(index: number): void {
-    if (this.timer > 0 || this.queue.length > 0) {
+    if (this.timer > 0 || this.queue.length > 0 || this.wait?.()) {
       if (this.queue.length < WAITING) this.queue.push(index);
       else this.extra++;
       return;
@@ -58,14 +60,23 @@ export class PlaqueCard {
   }
 
   update(dt: number): void {
-    if (this.timer <= 0) return;
-    this.timer -= dt;
-    if (this.timer > 0) return;
-    const next = this.queue.shift();
-    if (next === undefined) {
+    if (this.timer > 0) {
+      this.timer -= dt;
+      if (this.timer > 0) return;
       this.el.classList.remove('show');
       this.index = -1;
-    } else this.show(next);
+    }
+    if (this.queue.length === 0 || this.wait?.()) return;
+    this.show(this.queue.shift()!);
+  }
+
+  /** The plate up goes, to come back first, whole, once there is room again (another card took its place). */
+  giveWay(): void {
+    if (this.index < 0) return;
+    this.queue.unshift(this.index);
+    this.index = -1;
+    this.timer = 0;
+    this.el.classList.remove('show');
   }
 
   private show(index: number): void {

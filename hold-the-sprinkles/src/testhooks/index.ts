@@ -203,6 +203,12 @@ export interface TestHooks {
   sip(): void;
   /** Staging only: put a debt (mc) on the shift, as if a certificate had been issued on credit. */
   owe(mc: number): void;
+  /**
+   * Staging only: the heads-up display puts up, as it does when they come, a plaque's card (achievement
+   * `plaque`), then a find's tag (find `find`, with `stars` and `mc`), a milestone's banner (milestone
+   * `milestone`) and a hint (`hint`, for `secs`).
+   */
+  hudShow(o: { plaque?: number; find?: number; stars?: number; mc?: number; milestone?: number; hint?: string; secs?: number }): void;
   /** Open a screen the way the game does, or close the open one (null). */
   screen(name: ScreenName | null): void;
   /** Which screen is open, if any. */
@@ -936,6 +942,13 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     },
     owe(mc) {
       need().sim.s.debt += Math.max(0, Math.floor(mc));
+    },
+    hudShow(o) {
+      const hud = need().parts.hud;
+      if (o.plaque !== undefined) hud.plaqueCard.add(o.plaque);
+      if (o.find !== undefined) hud.findCard.show(o.find, o.stars ?? 1, o.mc ?? 0);
+      if (o.milestone !== undefined) hud.milestone(o.milestone, 'full', false);
+      if (o.hint !== undefined) hud.showText(o.hint, o.secs ?? 5);
     },
     screen(name) {
       if (!screens) throw new Error('no screens');
