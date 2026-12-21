@@ -656,8 +656,9 @@ the work does not wait for the answer.
 - Started 2026-12-21 at about 02:50 UTC, straight after M6-14's merge: M6-20 (tier 4, the interface made of
   diner things: the counter as a mechanical counter, enamel key-tag buttons everywhere, the thermal sales
   slip for a pour's pay, the motion timings, the generic looks avoided), the interface stream's next job
-  (D340). M6-19 (the near and far field) runs on beside it. M6-14's browser tests run again on the merged
-  tree at the same time.
+  (D340). M6-19 (the near and far field) runs on beside it. On the merged tree M6-14's browser tests passed
+  again: `language`, `comfort`, `turkish`, `candy`, `fan` and `pause`, 44 passed with the two picture-only
+  tests skipped (20.7 min).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
