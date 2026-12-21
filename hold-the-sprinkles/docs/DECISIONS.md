@@ -5700,3 +5700,83 @@ Numbered, newest last. One or two sentences of reasoning each.
     of the view in the centre column at 150%. Both are cut to about 95 characters in English and Turkish,
     with the same meaning: point, press, and a gust from the ceiling fan clears a long strip there.
     Shortening the string, not the type, follows D334 and D335.
+- **D351. The settings inventory is a content test, not a document (M6, job M6-14; VER-047, CMF-001).**
+  - The brief, layer 11: "For each comfort option, a test that shows it changes what it claims to change".
+    `tests/content/settingstests.test.ts` holds `INVENTORY`: every key the settings store keeps (the 43 of
+    `DEFAULT_SETTINGS`, `bindings` among them) and every row the settings screen shows (the same keys and
+    `fullscreen`), each with what it claims and the browser tests that show it working, named by spec file
+    and a piece of the test's title.
+  - It runs with the content tests, so in `npm run check`, and fails when a key or row has no entry, when a
+    named test is renamed, removed or skipped, or when a row is missing from the settings screen's @check
+    test in `tests/e2e/comfort.spec.ts` (which lists every row by group, Language and Sound included). A key
+    with no row of its own may give a reason instead of a test; none does today.
+  - Titles are read from the spec files' source (`test(` and `test.describe(` literals, escapes undone), so
+    the check needs no browser; a piece of the title is enough, so a title can grow at its end without
+    touching the table. Checked by breaking it: one key left out and one title misspelt failed on exactly
+    those two.
+  - *Rejected:* a table in a document (nothing keeps it true); a tag per setting in the test titles (longer
+    titles, and a key with no tag still goes unnoticed); asking Playwright for its list of tests (a content
+    test would need the browser tools).
+- **D352. What reduced motion removes, test by test; the game has no camera moves in menus (M6, job M6-14;
+  VER-050, CMF-021).**
+  - The brief: "Reduced motion (removes slow-motion, hit-pause, tilt-shift, confetti and camera moves in
+    menus)", and the tube "with reduced motion on it is always a fade". Each is shown: the slow moment after
+    a find (`finds.spec.ts`), the hit-pause at a milestone (`perks.spec.ts`), the tilt-shift
+    (`look.spec.ts`), the confetti and the mirror ball (`comfort.spec.ts`, new: more than 20 pieces in the
+    air with the bell rung, none at once with the setting on, and the ball stops turning), the tube and the
+    zipline always a fade (`comfort.spec.ts`, new), and credits that do not roll (`ending.spec.ts`).
+  - Menus and screens have no camera moves to remove: the title is a still view and every screen opens over
+    the player's own camera. The new test records that instead of leaving it unsaid: the title's camera
+    holds still for 3 s and opening the map does not move it. The cold open and the ending, which do move
+    the camera, take the setting themselves (D302, D174).
+  - *Rejected:* adding a camera move to the menus so that the setting has one to remove.
+- **D353. Words already on screen follow a change of language at once (M6, job M6-14; LOC-012).**
+  - Found by M6-12: a card or hint drawn before the language changed kept the old language until it went.
+    Now every piece of text drawn once keeps the function that makes its words, not only the words: the hint
+    line and every covered hint waiting to come back to it (`HintLine.relabel` in `src/ui/hintqueue.ts`),
+    notices queued with a maker, a milestone's, Last Call's and the last one's banner, the stat that flashed
+    after a purchase (its value worked out again), the money that popped with its note (one `popMoney`
+    instead of seven copies), a find's tag and a plaque's card. `Hud.relabel()`, already called on every
+    change of language, makes whichever is up again.
+  - Names that stay as written in every language (the credits' libraries, typefaces and licences) are marked
+    `translate="no"`, the HTML standard's flag for that, and the scan below passes over them.
+  - Checked by `tests/e2e/language.spec.ts`: with a find's tag, the stars, a milestone's banner, a hint and
+    the rail up, and then with each screen open (catalog, map, tickets, perks, Lost & Found, plaques, clock,
+    handbook, settings, credits, ending), the language is changed there and back and no visible text keeps a
+    word that only the old language's table uses. With the fix taken out the first test fails on the
+    lane-lock hint still in English. `turkish.spec.ts` now changes the language under the open find card
+    instead of playing the card again in Turkish, which is stricter. Words given as a plain string (the test
+    hook's `hudShow({hint})`, a rare `Hud.notice` such as the lost-context note) are left as they are.
+  - *Rejected:* closing every card on a change of language (the player loses what they were reading);
+    building the display again (timers and animations would start over).
+- **D354. Confetti that has landed stays down until the next party (M6, job M6-14; CMF-021).**
+  - Turning reduced motion on drops the confetti at once, as the brief asks. Turning it off again during the
+    fall used to throw the pieces back up, because the fall was worked out again from its start time. Now
+    confetti that is down stays down until the next party resets it (`Confetti.set` in
+    `src/render/party.ts`). Found by the new reduced-motion test; the rules are untouched.
+- **D355. Pause on focus loss stops the live world only; time spent hidden is paid as time away either way
+  (M6, job M6-14; VER-053).**
+  - The brief: "no pause on focus loss" by default. Off, a blurred window or a hidden page leaves the world
+    running (`game.running` stays true; a hidden page gets no frames from the browser). On, the world stops
+    while the window is blurred or hidden, the break card is not opened, and it goes on when the window is
+    back.
+  - Either way, the time the page spends hidden is paid as time away when it is back (the away watch runs
+    from hidden to visible, D125), because the brief has the crew working on while the page is hidden or
+    closed; the setting stops the live world, not their work. Shown by `pause.spec.ts` (the focus) and the
+    new `comfort.spec.ts` test (blur and a hidden page, off and on).
+- **D356. The gust stays under the flash threshold with the setting off; on, its streaks are fainter (M6,
+  job M6-14; VER-048, CMF-023, CMF-024, CMF-026).**
+  - The brief: test reduce flashing "on captured frames, with the camera still, while a chain and a gust
+    fire". The chain's half is `candy.spec.ts` (a chain of 41: one flash a second). The gust's half is new
+    in `fan.spec.ts`: 1024 x 768, the camera and the player checked unmoved, 115 frames at a sixtieth of a
+    second each from just before G until the strip has run, measured with `tools/flash.ts` as the chain is,
+    with the setting off and then on, and the same 24,190 sprinkles blown both times.
+  - Off: 0.5 flashes a second, at most 28.5% of the view swinging together, a mean change of 1.839
+    thousandths of full luminance a pixel a frame. On: 0.5 flashes a second, 25.1%, 1.688 thousandths. The
+    gust already keeps to three flashes a second without the setting; with it, the picture changes about 8%
+    less from frame to frame. The test asserts the threshold with the setting on, less change than with it
+    off, and the same sprinkles blown; it does not ask for fewer flashes, since there are none to remove.
+  - The test takes about 6.6 minutes (every frame is captured from software WebGL), so it runs in `npm run
+    verify`, not in the quick check.
+  - *Rejected:* dimming the gust further so the setting shows a larger difference in this measure: the brief
+    asks for the threshold, which is met.

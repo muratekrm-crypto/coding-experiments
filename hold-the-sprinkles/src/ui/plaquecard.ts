@@ -22,6 +22,8 @@ export class PlaqueCard {
   private readonly more: HTMLElement;
   private readonly queue: number[] = [];
   private extra = 0;
+  /** How many the plate up counts besides itself. */
+  private rest = 0;
   private timer = 0;
   /** The achievement on the plate while it shows (-1: none). */
   index = -1;
@@ -79,15 +81,26 @@ export class PlaqueCard {
     this.el.classList.remove('show');
   }
 
-  private show(index: number): void {
+  /** The language changed: a plate still up is filled in again in it, where it hangs. */
+  relabel(): void {
+    if (this.index >= 0) this.fill(this.index, this.rest);
+  }
+
+  private fill(index: number, rest: number): void {
     const a = ACHIEVEMENTS[index];
     this.kind.textContent = t(a.badge ? 'hud.badge' : 'hud.plaque');
     this.title.textContent = t(achKey(index, 'name'));
     this.line.textContent = t(achKey(index, 'line'));
-    // the last one shown counts any that did not get a plate of their own
-    const rest = this.queue.length === 0 ? this.extra : 0;
     this.more.textContent = rest > 0 ? t('hud.plaqueMore', { n: fmtInt(rest) }) : '';
     this.more.hidden = rest === 0;
+  }
+
+  private show(index: number): void {
+    const a = ACHIEVEMENTS[index];
+    // the last one shown counts any that did not get a plate of their own
+    const rest = this.queue.length === 0 ? this.extra : 0;
+    this.rest = rest;
+    this.fill(index, rest);
     if (rest > 0) this.extra = 0;
     this.el.classList.toggle('badge', a.badge === true);
     this.onShow?.();

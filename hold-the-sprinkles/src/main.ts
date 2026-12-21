@@ -401,8 +401,11 @@ async function boot(): Promise<void> {
           const pages = handbook.takeNews();
           if (pages.length === 0) return null;
           const pad = input.device === 'pad';
-          const h = issuedHint(pages, pad);
-          return { key: h.key, params: { title: h.title, n: h.n, key: input.glyph(pad ? 'pause' : 'handbook') } };
+          // the pages taken now; their titles (and the key's name) in the language of the moment
+          return () => {
+            const h = issuedHint(pages, pad);
+            return { key: h.key, params: { title: h.title, n: h.n, key: input.glyph(pad ? 'pause' : 'handbook') } };
+          };
         });
       }
       hud.setPauseNew('handbook', handbook.unreadCount(game.sim) > 0);
@@ -700,7 +703,7 @@ async function boot(): Promise<void> {
     }
     return false;
   };
-  controls.onToolRefused = (tool) => hud.showText(t('hud.toolNotOwned', { tool: t(toolNameKey(tool)) }), 4, 'passing', 'hud.toolNotOwned');
+  controls.onToolRefused = (tool) => hud.showText(() => t('hud.toolNotOwned', { tool: t(toolNameKey(tool)) }), 4, 'passing', 'hud.toolNotOwned');
 
   // The clock-in card (test builds) and the break card: a click gets back to work.
   hud.overlay.addEventListener('click', () => {

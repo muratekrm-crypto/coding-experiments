@@ -333,6 +333,8 @@ class Confetti {
   private readonly attr: BufferAttribute;
   /** Every piece is down (and drawn there): nothing more to move. */
   private down = false;
+  /** Pieces in the air as last set (thrown and not yet landed), for the tests. */
+  aloft = 0;
   /** How long the whole fall takes, seconds from its start. */
   readonly lasts: number;
 
@@ -391,10 +393,14 @@ class Confetti {
     this.down = false;
   }
 
-  /** `t` seconds since the fall began (anything past its end, or reduced motion: all down). */
+  /**
+   * `t` seconds since the fall began (anything past its end, or reduced motion: all down). Once down it stays
+   * down until reset, so reduced motion turned off again mid-fall does not throw it back up.
+   */
   set(t: number): void {
-    const done = t >= this.lasts;
+    const done = t >= this.lasts || this.down;
     if (done && this.down) return;
+    this.aloft = 0;
     for (let i = 0; i < this.pieces.length; i++) {
       const pc = this.pieces[i];
       const ft = t - pc.delay;
@@ -408,6 +414,7 @@ class Confetti {
         continue;
       }
       if (!done && ft < pc.height / pc.speed) {
+        this.aloft++;
         h = pc.height - pc.speed * ft;
         sway = pc.sway * Math.sin(pc.freq * ft + pc.phase) * Math.min(1, h / 0.3);
         spin = pc.spin + 2.5 * ft;
@@ -615,17 +622,19 @@ export class PartyView {
   }
 
   /**
-   * Test builds: how many decorations are up and drawn, whether any confetti is in the air, and how far
-   * the mirror ball hangs from the middle of the Pass (metres, from the world matrix the shader draws with).
+   * Test builds: how many decorations are up and drawn, whether any confetti is drawn and how many pieces are
+   * still falling, how far the mirror ball hangs from the middle of the Pass (metres, from the world matrix
+   * the shader draws with) and how far it has turned (radians).
    */
-  probe(): { shown: number; plates: number; confettiShown: boolean; ballFromPass: number } {
+  probe(): { shown: number; plates: number; confettiShown: boolean; confettiAloft: number; ballFromPass: number; ballTurn: number } {
     let shown = 0;
     for (const ms of this.deco) if (ms.length > 0 && ms[0].visible) shown++;
     const pad = new Float64Array(3);
     surfacePoint(0, 0, 0, pad);
     const e = this.ball.matrixWorld.elements;
     const ballFromPass = Math.hypot(e[12] - pad[0], e[13] - pad[1], e[14] - pad[2]);
-    return { shown, plates: this.held.filter(Boolean).length, confettiShown: this.confetti.mesh.visible, ballFromPass };
+    const confettiAloft = this.confetti.mesh.visible ? this.confetti.aloft : 0;
+    return { shown, plates: this.held.filter(Boolean).length, confettiShown: this.confetti.mesh.visible, confettiAloft, ballFromPass, ballTurn: this.turn };
   }
 
   /** The ball is built round the origin, already facing the right way: turned about the normal there, then put up on the gantry. */

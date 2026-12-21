@@ -637,6 +637,27 @@ the work does not wait for the answer.
   tree the layout job's browser tests passed again: `hudlayout.spec`, `textsize.spec`, `layout.spec`,
   `turkish.spec` and the two plaque tests of `seconds.spec`, 37 passed with the two picture-only tests
   skipped (19.0 min).
+- Merged 2026-12-21 at about 02:45 UTC: M6-14 (tier 3, a settings test for every comfort option, D351 to
+  D356). Every setting now names the browser tests that show it working, in a content test that fails when a
+  setting, a row or a named test goes missing (`tests/content/settingstests.test.ts`, D351); nine new tests
+  in `comfort.spec` (sprint hold or toggle, pouring on arrival, the Glazier's camera rows, the tube fade,
+  reduced motion's confetti and mirror ball, the text size, pausing in the background, payback estimates,
+  the graphics rows) and the gust's half of reduce flashing in `fan.spec` (0.5 flashes a second off and on;
+  on, about 8% less change a frame; D356). Reduced motion's effects are each shown gone; the game has no
+  camera moves in menus (D352). Fixed: words already on screen (the hint line and the hints waiting to come
+  back, the banner, the stat flash, the money pop, a find's tag, a plaque's card) now follow a change of
+  language at once (D353; `tests/e2e/language.spec.ts`, which fails with the fix taken out), and confetti
+  that has landed stays down when reduced motion is turned off again (D354). VER-047 to VER-054 and CMF-001,
+  CMF-019, CMF-021, CMF-023, CMF-024 and CMF-026 done. `npm run check` on the merge: PASS (11/11 steps, 434
+  s). The job's own runs, on the same code: `comfort.spec` 30 of 30 (7.5 min), the 29 tests the inventory
+  names in 13 other specs 29 of 29 (15.8 min), `language`, `turkish` and `candy` 8 passed with 2 picture
+  tests skipped, `fan.spec` 3 of 3 (8.3 min), five more specs that use the display 19 passed, vitest 707
+  passed. Pictures of the tube ride and the fade in `docs/screenshots/m6/settings/` (looked at).
+- Started 2026-12-21 at about 02:50 UTC, straight after M6-14's merge: M6-20 (tier 4, the interface made of
+  diner things: the counter as a mechanical counter, enamel key-tag buttons everywhere, the thermal sales
+  slip for a pour's pay, the motion timings, the generic looks avoided), the interface stream's next job
+  (D340). M6-19 (the near and far field) runs on beside it. M6-14's browser tests run again on the merged
+  tree at the same time.
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
@@ -1347,9 +1368,6 @@ the work does not wait for the answer.
   - The source is not found. A suspect is the first movement reported when pointer lock returns after a
     screen closes.
   - The margins against the brief's 20% are wide.
-- A card or hint already on screen keeps its language when the language is changed under it (an English
-  commendation hint showed behind a Turkish catalog picture in M6-12); M6-14's test for the language row
-  should find it.
 - No native speaker has read the Turkish jokes made again in M6-12 (D338) yet.
 - The late game's bands (D190) are met, judged two of three (D237, D255), some with little room: seed 33's
   share at 4:00 (its middle run 79.9% against 80%) and seed 11's purchase gap after 3:00 (118 s against 120

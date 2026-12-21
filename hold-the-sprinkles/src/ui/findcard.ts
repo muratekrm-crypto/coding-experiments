@@ -40,8 +40,27 @@ export class FindCard {
     this.cash = el('span', 'find-cash', foot);
   }
 
+  /** What the tag shows: the find, its stars and its dollars, to fill it again in another language. */
+  private shown: [find: number, stars: number, mc: number] = [-1, 0, 0];
+
   show(find: number, stars: number, mc: number): void {
-    const tx = findCardText(find, stars, mc);
+    this.shown = [find, stars, mc];
+    this.fill();
+    this.onShow?.();
+    this.el.classList.remove('show');
+    void this.el.offsetWidth;
+    this.el.classList.add('show');
+    this.timer = FIND_CARD_SECONDS;
+    this.find = find;
+  }
+
+  /** The language changed: a tag still up is filled in again in it, where it hangs. */
+  relabel(): void {
+    if (this.find >= 0) this.fill();
+  }
+
+  private fill(): void {
+    const tx = findCardText(...this.shown);
     this.head.textContent = tx.head;
     this.stars.innerHTML = `${STAR}<b>+${fmtInt(tx.stars)}</b>`;
     this.title.textContent = tx.title;
@@ -49,12 +68,6 @@ export class FindCard {
     this.bonus.textContent = tx.bonus;
     this.cash.textContent = tx.cash ?? '';
     this.cash.hidden = tx.cash === null;
-    this.onShow?.();
-    this.el.classList.remove('show');
-    void this.el.offsetWidth;
-    this.el.classList.add('show');
-    this.timer = FIND_CARD_SECONDS;
-    this.find = find;
   }
 
   update(dt: number): void {

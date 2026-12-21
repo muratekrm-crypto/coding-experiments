@@ -213,6 +213,12 @@ export class Hud {
   private readonly bannerTitle: HTMLElement;
   private readonly bannerLine: HTMLElement;
   private bannerTimer = 0;
+  /** Draws the banner's words, again in a new language while it hangs. */
+  private bannerWords: (() => void) | null = null;
+  /** Draws the stat that flashed after a purchase. */
+  private statWords: (() => void) | null = null;
+  /** Draws the money that popped under the wages, with its note. */
+  private popWords: (() => void) | null = null;
   /** A find's card, while one shows. */
   readonly findCard: FindCard;
   /** A plaque or badge earned slides in at the top right. */
@@ -481,6 +487,15 @@ export class Hud {
     this.panelKey = '';
     for (const sh of this.marksShown) sh.kind = '';
     this.rail.relabel();
+    // what was drawn once and is still up says it again in the new language (M6-14): the hint line and what
+    // waits to come back to it, the stat that flashed, the banner, the money's note, a find's tag, a plaque
+    this.line.relabel();
+    this.drawHint();
+    if (this.statTimer > 0) this.statWords?.();
+    if (this.bannerTimer > 0) this.bannerWords?.();
+    if (this.popTimer > 0) this.popWords?.();
+    this.findCard.relabel();
+    this.plaqueCard.relabel();
   }
 
   setOverlay(mode: OverlayMode): void {
@@ -511,12 +526,15 @@ export class Hud {
    * did: a refusal, a toggle, a confirmation), or had under a second left, or says the same.
    */
   showHint(key: StrKey, seconds = 5, kind: HintKind = 'lasting'): void {
-    this.showText(t(key), seconds, kind, key);
+    this.showText(() => t(key), seconds, kind, key);
   }
 
-  /** As showHint, with text that is already filled in; `id` names it for dropHint. */
-  showText(text: string, seconds = 5, kind: HintKind = 'lasting', id: string = text): void {
-    this.line.show(text, seconds, id, kind);
+  /**
+   * As showHint, with words filled in by `words` (made again if the language changes while they are up; words
+   * given as a plain string stay as they are); `id` names it for dropHint.
+   */
+  showText(words: string | (() => string), seconds = 5, kind: HintKind = 'lasting', id?: string): void {
+    this.line.show(words, seconds, id, kind);
     this.drawHint();
   }
 
@@ -534,7 +552,7 @@ export class Hud {
    * still waiting (queueNotice); one already waiting is not queued twice.
    */
   queueHint(key: StrKey, seconds = 5, params?: Params): void {
-    this.line.wait({ id: key, secs: seconds, kind: 'lasting', low: false, make: () => t(key, params) });
+    this.line.wait({ id: key, secs: seconds, kind: 'lasting', low: false, make: () => () => t(key, params) });
   }
 
   /**
@@ -544,12 +562,17 @@ export class Hud {
    * (`make`; null when there is nothing left to say), so the one notice waiting
    * under `id` covers whatever happened meanwhile: it is not queued twice. One
    * covered on the line comes back with the words it showed, so a notice queued
-   * after that waits behind it.
+   * after that waits behind it. What `make` returns makes the words, in the language of the moment, and makes
+   * them again if the language changes while they are up.
    */
-  queueNotice(id: string, seconds: number, make: () => { key: StrKey; params?: Params } | null): void {
-    const words = (): string | null => {
+  queueNotice(id: string, seconds: number, make: () => (() => { key: StrKey; params?: Params }) | null): void {
+    const words = (): (() => string) | null => {
       const said = make();
-      return said ? t(said.key, said.params) : null;
+      if (!said) return null;
+      return () => {
+        const w = said();
+        return t(w.key, w.params);
+      };
     };
     this.line.wait({ id, secs: seconds, kind: 'lasting', low: true, make: words });
   }
@@ -644,9 +667,12 @@ export class Hud {
     return this.root.clientHeight < rem * px;
   }
 
-  /** After a purchase, the stat it changed shows its new value for two seconds. */
-  flashStat(text: string): void {
-    this.statFlash.textContent = text;
+  /** After a purchase, the stat it changed shows its new value for two seconds (`words` makes it, in the language of the moment). */
+  flashStat(words: () => string): void {
+    this.statWords = () => {
+      this.statFlash.textContent = words();
+    };
+    this.statWords();
     this.statFlash.classList.remove('show');
     void this.statFlash.offsetWidth;
     this.statFlash.classList.add('show');
@@ -664,8 +690,10 @@ export class Hud {
     this.root.classList.toggle('reduced-motion', reducedMotion);
     this.counter.flourish(reducedMotion);
     if (kind !== 'full') return;
-    const tx = milestoneText(index);
-    this.showBanner(tx.head, tx.stars, tx.title, tx.line, 'milestone');
+    this.showBanner(() => {
+      const tx = milestoneText(index);
+      return [tx.head, tx.stars, tx.title, tx.line];
+    }, 'milestone');
   }
 
   /**
@@ -673,14 +701,19 @@ export class Hud {
    * While the end's banners are up a milestone's does not replace them: a countdown milestone can land
    * in the same tick as the call home, and the call says where to go (its stars are paid all the same).
    */
-  private showBanner(head: string, stars: number | null, title: string, line: string, kind: BannerKind): void {
+  private showBanner(words: () => [head: string, stars: number | null, title: string, line: string], kind: BannerKind): void {
     const up = this.banner.dataset.kind as BannerKind | undefined;
     if (this.bannerTimer > 0 && up && BANNER_RANK[up] > BANNER_RANK[kind]) return;
-    this.bannerHead.textContent = head;
-    if (stars === null) this.bannerStars.textContent = '';
-    else this.bannerStars.innerHTML = `${STAR}<b>+${fmtInt(stars)}</b>`;
-    this.bannerTitle.textContent = title;
-    this.bannerLine.textContent = line;
+    // drawn now, and again in another language while it hangs (relabel)
+    this.bannerWords = () => {
+      const [head, stars, title, line] = words();
+      this.bannerHead.textContent = head;
+      if (stars === null) this.bannerStars.textContent = '';
+      else this.bannerStars.innerHTML = `${STAR}<b>+${fmtInt(stars)}</b>`;
+      this.bannerTitle.textContent = title;
+      this.bannerLine.textContent = line;
+    };
+    this.bannerWords();
     this.banner.dataset.kind = kind;
     // the hint line hangs under it, however many lines its words took
     this.root.style.setProperty('--banner-h', `${this.banner.offsetHeight}px`);
@@ -689,6 +722,17 @@ export class Hud {
     this.banner.classList.add('show');
     this.root.classList.add('banner-up');
     this.bannerTimer = kind === 'milestone' ? BANNER_SECONDS : LAST_CALL_SECONDS;
+  }
+
+  /** Money paid pops under the wages for two seconds, with a note on what it was (in the language of the moment). */
+  private popMoney(mc: number, note: StrKey | null): void {
+    this.popWords = () => {
+      this.moneyPop.textContent = '+' + fmtMoney(mc);
+      if (note) el('div', 'pop-note', this.moneyPop).textContent = t(note);
+    };
+    this.popWords();
+    this.moneyPop.classList.add('show');
+    this.popTimer = 2;
   }
 
   event(ev: SimEvent, sim?: Sim): void {
@@ -700,16 +744,12 @@ export class Hud {
         this.starsPopTimer = 2;
         break;
       case 'lastCall':
-        this.showBanner(t('lastCall.head'), null, t('lastCall.title'), t('lastCall.line'), 'lastCall');
+        this.showBanner(() => [t('lastCall.head'), null, t('lastCall.title'), t('lastCall.line')], 'lastCall');
         break;
       case 'lastOne':
         // everything else has stopped: the call home, and what the pouch and the hopper held, paid
-        this.showBanner(t('lastOne.head'), null, t('lastOne.title'), t('lastOne.line'), 'lastOne');
-        if (ev.mc > 0) {
-          this.moneyPop.textContent = '+' + fmtMoney(ev.mc);
-          this.moneyPop.classList.add('show');
-          this.popTimer = 2;
-        }
+        this.showBanner(() => [t('lastOne.head'), null, t('lastOne.title'), t('lastOne.line')], 'lastOne');
+        if (ev.mc > 0) this.popMoney(ev.mc, null);
         break;
       case 'pluck':
         this.sincePluck = 0;
@@ -725,11 +765,8 @@ export class Hud {
         this.pouch.classList.add('bounce');
         break;
       case 'pourEnd':
-        this.moneyPop.textContent = '+' + fmtMoney(ev.mc);
         // still paying off a credit: half of what was just earned went to it
-        if (sim && sim.s.debt > 0) el('div', 'pop-note', this.moneyPop).textContent = t('hud.popCredit');
-        this.moneyPop.classList.add('show');
-        this.popTimer = 2;
+        this.popMoney(ev.mc, sim && sim.s.debt > 0 ? 'hud.popCredit' : null);
         break;
       case 'edge':
         this.edgeTimer = 2.5;
@@ -739,7 +776,7 @@ export class Hud {
         if (ev.why === 'cert') this.showHint('hud.notCertified', 4, 'passing');
         else if (ev.why === 'cooldown') this.showHint('hud.fanCooling', 2, 'passing');
         else if (ev.why === 'edge') this.showHint('hud.fanEdge', 3, 'passing');
-        else if (ev.why === 'far') this.showText(t('hud.fanFar', { m: fmtInt(TOOL_TUNING.gustReach) }), 3, 'passing', 'hud.fanFar');
+        else if (ev.why === 'far') this.showText(() => t('hud.fanFar', { m: fmtInt(TOOL_TUNING.gustReach) }), 3, 'passing', 'hud.fanFar');
         else if (ev.why === 'aim') this.showHint('hud.fanAim', 3, 'passing');
         else if (ev.why === 'last') this.showHint('hud.tweezersOnly', 4, 'passing');
         break;
@@ -748,27 +785,24 @@ export class Hud {
         if (ev.item === 'fan.unlock') this.fanHintDue = true;
         const idx = findItem(ev.item);
         if (!sim || idx < 0 || CATALOG[idx].zones) break;
-        const v = itemValues(sim, idx);
-        this.flashStat(t('hud.stat', { item: t(catKey(CATALOG[idx], 'name')), v: v.cur ?? t('cat.new') }));
+        // its new value, said again in another language while it shows
+        this.flashStat(() => t('hud.stat', { item: t(catKey(CATALOG[idx], 'name')), v: itemValues(sim, idx).cur ?? t('cat.new') }));
         break;
       }
       case 'cert':
         // on credit, the terms; bought, a word that it went through (the catalog row says so too)
-        if (ev.credit) this.showText(t('hud.credit'), 7, 'lasting', 'hud.credit');
-        else this.showText(t('hud.certified', { zone: t(zoneNameKey(ev.zone)) }), 4, 'passing', 'hud.certified');
+        if (ev.credit) this.showText(() => t('hud.credit'), 7, 'lasting', 'hud.credit');
+        else this.showText(() => t('hud.certified', { zone: t(zoneNameKey(ev.zone)) }), 4, 'passing', 'hud.certified');
         break;
       case 'zoneDone':
-        this.showText(ev.bonus > 0 ? t('hud.zoneDone', { zone: t(zoneNameKey(ev.zone)), v: fmtMoney(ev.bonus) }) : t('hud.zoneDoneNoBonus', { zone: t(zoneNameKey(ev.zone)) }), 5);
+        this.showText(() => (ev.bonus > 0 ? t('hud.zoneDone', { zone: t(zoneNameKey(ev.zone)), v: fmtMoney(ev.bonus) }) : t('hud.zoneDoneNoBonus', { zone: t(zoneNameKey(ev.zone)) })), 5, 'lasting', `hud.zoneDone.${ev.zone}`);
         break;
       case 'place':
         // what the player just put down, said as it lands
         this.showHint(ev.kind === 'inlet' ? 'hud.placed.inlet' : ev.kind === 'post' ? 'hud.placed.post' : ev.kind === 'flag' ? 'hud.placed.flag' : 'hud.placed.colony', 3, 'passing');
         break;
       case 'unloadEnd':
-        this.moneyPop.textContent = '+' + fmtMoney(ev.mc);
-        if (sim && sim.s.debt > 0) el('div', 'pop-note', this.moneyPop).textContent = t('hud.popCredit');
-        this.moneyPop.classList.add('show');
-        this.popTimer = 2;
+        this.popMoney(ev.mc, sim && sim.s.debt > 0 ? 'hud.popCredit' : null);
         break;
       case 'hopperFull':
         this.pouch.classList.remove('bounce');
@@ -783,10 +817,7 @@ export class Hud {
         // money is shown rounded down to the cent: a tip under a cent (an early ticket, printed when
         // the last ten minutes had earned next to nothing) would pop as +$0.00, so it is paid quietly
         if (ev.mc >= MC_PER_DOLLAR / 100) {
-          this.moneyPop.textContent = '+' + fmtMoney(ev.mc);
-          el('div', 'pop-note', this.moneyPop).textContent = t('hud.popTip');
-          this.moneyPop.classList.add('show');
-          this.popTimer = 2;
+          this.popMoney(ev.mc, 'hud.popTip');
         }
         break;
       case 'ticketGone':
@@ -805,9 +836,7 @@ export class Hud {
         // its card slides in at the side; any dollars it paid also pop under the wages
         this.findCard.show(ev.find, ev.stars, ev.mc);
         if (ev.mc >= MC_PER_DOLLAR / 100) {
-          this.moneyPop.textContent = '+' + fmtMoney(ev.mc);
-          this.moneyPop.classList.add('show');
-          this.popTimer = 2;
+          this.popMoney(ev.mc, null);
         }
         if (sim && findsTaken(sim) === 1) this.queueHint('hint.firstFind', 6);
         break;
@@ -818,10 +847,10 @@ export class Hud {
         this.plaqueCard.add(ev.index);
         break;
       case 'fundOpen':
-        this.showText(t('party.open'), 7);
+        this.showText(() => t('party.open'), 7, 'lasting', 'party.open');
         break;
       case 'party':
-        this.showText(t('party.up', { name: t(partyKey(ev.index, 'name')) }), 5);
+        this.showText(() => t('party.up', { name: t(partyKey(ev.index, 'name')) }), 5, 'lasting', `party.up.${ev.index}`);
         break;
       case 'ending':
         // the bell has been rung: the call to ring it is done with, and what it or another covered before
@@ -848,18 +877,12 @@ export class Hud {
         break;
       case 'flyShooed':
         if (ev.mc >= MC_PER_DOLLAR / 100) {
-          this.moneyPop.textContent = '+' + fmtMoney(ev.mc);
-          el('div', 'pop-note', this.moneyPop).textContent = t('hud.popTip');
-          this.moneyPop.classList.add('show');
-          this.popTimer = 2;
+          this.popMoney(ev.mc, 'hud.popTip');
         }
         break;
       case 'drip':
         if (ev.mc >= MC_PER_DOLLAR / 100) {
-          this.moneyPop.textContent = '+' + fmtMoney(ev.mc);
-          el('div', 'pop-note', this.moneyPop).textContent = t('hud.popDrip');
-          this.moneyPop.classList.add('show');
-          this.popTimer = 2;
+          this.popMoney(ev.mc, 'hud.popDrip');
         }
         if (sim && sim.s.momentN[MOMENT_MUG] === 1 && ev.n > 0) this.queueHint('hint.firstDrip', 6);
         break;

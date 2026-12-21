@@ -366,4 +366,37 @@ describe('the hint line: a hint covered by another comes back (M6-29)', () => {
     line.clear();
     expect([line.on, line.queue.length]).toEqual([false, 0]);
   });
+
+  it('says its words again in a new language: the hint on the line, one covered and waiting to come back, and one that gave a maker (M6-14)', () => {
+    let lang = 'en';
+    const say = (en: string, tr: string) => (): string => (lang === 'en' ? en : tr);
+    const line = new HintLine();
+    // a lasting hint made by a maker, covered by another: it waits to come back with the words it showed
+    line.show(say('Drag to look', 'Sürükleyin'), 6, 'hud.dragToLook');
+    run(line, 1);
+    line.show(say('Lane lock on', 'Şerit kilidi açık'), 3, 'hud.laneLock.on', 'passing');
+    // a notice queued with a maker of its own
+    line.wait({ id: 'handbook', secs: 6, kind: 'lasting', low: true, make: () => say('New page', 'Yeni sayfa') });
+    // words given as they are stay as they are
+    line.wait({ id: 'plain', secs: 2, kind: 'lasting', low: true, make: () => 'as given' });
+    expect(line.queue.map((q) => q.said ?? q.id)).toEqual(['Drag to look', 'handbook', 'plain']);
+    lang = 'tr';
+    line.relabel();
+    expect(line.text).toBe('Şerit kilidi açık');
+    expect(line.queue.map((q) => q.said ?? q.id)).toEqual(['Sürükleyin', 'handbook', 'plain']);
+    const st = run(line, 20);
+    expect(words(st)).toEqual(['Şerit kilidi açık', 'Sürükleyin', 'Yeni sayfa', 'as given', '']);
+    // back to English while the notice is up: it says itself again by its own maker
+    const again = new HintLine();
+    again.wait({ id: 'handbook', secs: 6, kind: 'lasting', low: true, make: () => say('New page', 'Yeni sayfa') });
+    again.frame(0.1);
+    expect(again.text).toBe('Yeni sayfa');
+    lang = 'en';
+    again.relabel();
+    expect(again.text).toBe('New page');
+    // a plain string on the line is left alone
+    again.show('plain words', 3);
+    again.relabel();
+    expect(again.text).toBe('plain words');
+  });
 });

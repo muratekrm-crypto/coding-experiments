@@ -39,8 +39,13 @@ export class CreditsScreen {
       const ul = el('ul', 'credit-list', sec);
       for (const c of CREDITS.filter((x) => x.group === g)) {
         const li = el('li', 'credit-line', ul);
-        el('span', 'credit-name', li).textContent = c.name;
-        el('span', 'credit-licence', li).textContent = c.licence;
+        // proper names and licence names: the same in every language
+        const name = el('span', 'credit-name', li);
+        name.textContent = c.name;
+        name.translate = false;
+        const licence = el('span', 'credit-licence', li);
+        licence.textContent = c.licence;
+        licence.translate = false;
       }
     }
     this.handmade = el('p', 'credit-note', this.list);

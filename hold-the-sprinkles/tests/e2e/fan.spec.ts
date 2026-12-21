@@ -14,6 +14,8 @@ import { STAT_DEFAULTS } from '../../src/content/stats.ts';
 import { TOOL_FAN, TOOL_RIDE, TOOL_TUNING } from '../../src/content/tools.ts';
 import { R_MAJOR, R_TUBE, ringAt, surfDist } from '../../src/sim/geom.ts';
 import { SRC_FAN } from '../../src/sim/state.ts';
+import { FLASHES_PER_SECOND, FlashMeter, luminance } from '../../tools/flash.ts';
+import { decodePng } from '../../tools/png.ts';
 import { expect, test } from './fixtures.ts';
 import { ALL_CERTS, own } from './stage.ts';
 
@@ -266,4 +268,76 @@ test('the Fan Remote aimed: its strip shows where the reticle points; the gust l
   expect((await state(page)).fan.gusts).toBe(2);
   const [side1] = await count([side[0], side[1]]);
   expect(side1).toBeLessThan(side0 * 0.05);
+});
+
+// Reduce flashing and the gust (docs/SPEC.md, "Reduce flashing": "Test it on captured frames, with the camera
+// still, while a chain and a gust fire"; the chain is in candy.spec.ts). The frames are measured as the chain's
+// are (tools/flash.ts): the brief's reference view of 1024 x 768, the camera and the player still, a frame every
+// sixtieth of a second while a gust called 8 m ahead runs its strip away from the player, with the setting off
+// and on. On, the gust holds to three flashes a second; its wind streaks are fainter, so the picture changes less
+// from frame to frame than with the setting off.
+test('with reduced flashing, a gust holds to three flashes a second on frames captured with the camera still; off and on measured', async ({ page }) => {
+  test.setTimeout(900_000);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  const measure = async (calm: boolean): Promise<{ flashes: number; swings: number; share: number; change: number; blown: number }> => {
+    await begin(page, `${own([['fan.unlock', 1], ALL_CERTS])}
+      ${calm ? `h.settings({ reduceFlashing: true });` : ''}
+      const s0 = h.state();
+      const ring = ${R_MAJOR} + ${R_TUBE} * Math.sin(s0.player.v);
+      h.teleport(s0.player.u + 20 / ring, s0.player.v);
+      h.advance(0.3, 10);
+      const s1 = h.state();
+      h.lookAt(s1.player.u + 8 / ring, s1.player.v);
+      h.advance(0.5, 10);`);
+    // the hints the purchase and the click brought have gone by
+    await tick(page, 12);
+    const s0 = await state(page);
+    const meter = new FlashMeter(1024, 768, 60);
+    let last: Float32Array | null = null;
+    let change = 0;
+    const capture = async (): Promise<void> => {
+      const img = decodePng(await page.screenshot());
+      expect([img.width, img.height]).toEqual([1024, 768]);
+      meter.push(img.rgba);
+      const lum = new Float32Array(img.width * img.height);
+      for (let i = 0; i < lum.length; i++) lum[i] = luminance(img.rgba[i * 4], img.rgba[i * 4 + 1], img.rgba[i * 4 + 2]);
+      if (last) for (let i = 0; i < lum.length; i++) change += Math.abs(lum[i] - last[i]);
+      last = lum;
+    };
+    const frame = (): Promise<void> => page.evaluate(() => window.__hts!.advance(1 / 60, 60));
+    for (let i = 0; i < 6; i++) {
+      await frame();
+      await capture();
+    }
+    // G calls the gust where the camera looks; the frames go on while it runs its strip and the pieces fly
+    await page.keyboard.down('KeyG');
+    await frame();
+    await capture();
+    await page.keyboard.up('KeyG');
+    for (let i = 0; i < TOOL_TUNING.gustTravel * 60 + 24; i++) {
+      await frame();
+      await capture();
+    }
+    const s1 = await state(page);
+    expect(s1.fan.gusts, 'the gust was called').toBe(1);
+    // the camera and the player did not move while the frames were captured
+    expect(s1.camera).toEqual(s0.camera);
+    expect(s1.player).toEqual(s0.player);
+    const r = meter.report();
+    const blown = s1.removedBy[SRC_FAN] - s0.removedBy[SRC_FAN];
+    // mean change of relative luminance from one frame to the next, per pixel, over the whole view
+    const per = change / ((r.frames - 1) * 1024 * 768);
+    console.log(
+      `gust, reduce flashing ${calm ? 'on' : 'off'}: ${blown} sprinkles over ${r.frames} frames; most window swings in a second ${r.maxSwings}, flashes ${r.flashesPerSecond}, largest share swinging together ${(100 * r.maxShare).toFixed(1)}%, mean change a frame ${(per * 1000).toFixed(3)} thousandths`,
+    );
+    return { flashes: r.flashesPerSecond, swings: r.maxSwings, share: r.maxShare, change: per, blown };
+  };
+  const off = await measure(false);
+  const on = await measure(true);
+  // the same gust both times: the rules took the same strip
+  expect(off.blown).toBeGreaterThan(1000);
+  expect(on.blown).toBe(off.blown);
+  // on: within the brief's threshold; and the gust's light is gentler than with the setting off
+  expect(on.flashes).toBeLessThanOrEqual(FLASHES_PER_SECOND);
+  expect(on.change).toBeLessThan(off.change);
 });

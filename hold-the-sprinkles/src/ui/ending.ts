@@ -253,6 +253,8 @@ export class EndingScreen {
       head(GROUP_KEYS[grp]);
       for (const c of CREDITS.filter((x) => x.group === grp)) {
         const e = el('div', 'receipt-row', b);
+        // proper names and licence names: the same in every language
+        e.translate = false;
         el('span', 'receipt-label', e).textContent = c.name;
         el('span', 'receipt-value receipt-licence', e).textContent = c.licence;
       }

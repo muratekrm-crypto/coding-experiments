@@ -11,11 +11,14 @@
 import { mkdirSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { PAN_MAX } from '../../src/app/look.ts';
+import { PARTY, partyMc } from '../../src/content/party.ts';
+import { TRAVEL } from '../../src/content/travel.ts';
+import { CONFETTI_START } from '../../src/render/party.ts';
 import { verticalFov } from '../../src/render/renderer.ts';
 import { EYE_HEIGHT, R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 import { BTN_USE } from '../../src/sim/state.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
-import { ALL_CERTS, own } from './stage.ts';
+import { ALL_CERTS, LAST_ONE, PLUCK, own } from './stage.ts';
 
 interface St {
   tick: number;
@@ -196,11 +199,14 @@ test('the settings: every comfort option from the first minute, grouped as the b
   await expect(screen).toBeVisible();
   // grouped as the brief groups them: hands, stomach, eyes, attention; then sound and graphics
   expect(await screen.locator('.set-page .group-title').allTextContents()).toEqual(['Language', 'Hands', 'Stomach', 'Eyes', 'Attention', 'Sound', 'Graphics']);
+  // every row on the screen, by group (tests/content/settingstests.test.ts checks that this list holds every row)
   const rows: [string, string[]][] = [
+    ['Language', ['language']],
     ['Hands', ['useMode', 'throttleMode', 'sprintMode', 'steadyMode', 'autoPour', 'mouseSens', 'invertYMouse', 'stickSensX', 'stickSensY', 'invertYPad', 'deadZone', 'stickCurve', 'steadySens', 'aimSmoothing']],
     ['Stomach', ['fov', 'centreDot', 'speedLimit', 'shake', 'reducedMotion', 'rideCamera', 'rideRecentre', 'tubeFade', 'brightness', 'bloom']],
     ['Eyes', ['reduceFlashing', 'colourBlind', 'textScale', 'highContrastReticle']],
     ['Attention', ['pauseOnBlur', 'shiftClock', 'paybackEstimates']],
+    ['Sound', ['volMaster', 'volMusic', 'volSfx', 'volAmbience', 'volUi', 'podcast', 'music']],
     ['Graphics', ['preset', 'renderScale', 'fullscreen', 'perfOverlay']],
   ];
   for (const [head, ids] of rows) {
@@ -1012,4 +1018,457 @@ test('the performance overlay: its key turns the setting on and off, and it show
   await page.keyboard.press('Backquote');
   await tick(page);
   await expect(box).toBeHidden();
+});
+
+// --- M6-14: the options the tests above do not reach ----------------------------------------------------------
+// One test for each option M6-23's tests left out (docs/SPEC.md, "Verification", layer 11: "For each comfort
+// option, a test that shows it changes what it claims to change"). tests/content/settingstests.test.ts holds the
+// whole list: every settings row and the test that shows it working, here or in another spec.
+//
+// HTS_SETTINGS_SHOTS=1 also writes the pictures of docs/screenshots/m6/settings/ to artifacts/settings/.
+
+const SET_OUT = 'artifacts/settings';
+const SET_SHOTS = !!process.env.HTS_SETTINGS_SHOTS;
+
+async function setShot(page: Page, name: string): Promise<void> {
+  if (!SET_SHOTS) return;
+  mkdirSync(SET_OUT, { recursive: true });
+  await page.screenshot({ path: `${SET_OUT}/${name}.jpg`, type: 'jpeg', quality: 88 });
+}
+
+/** Ground covered in `secs` seconds with `keys` held, from a running start (m/s); the keys let go after. */
+async function pace(page: Page, keys: string[], secs = 1): Promise<number> {
+  for (const k of keys) await page.keyboard.down(k);
+  await tick(page, 0.3);
+  const a = await state(page);
+  await tick(page, secs);
+  const b = await state(page);
+  for (const k of keys) await page.keyboard.up(k);
+  await tick(page, 0.5);
+  return (b.player.dist - a.player.dist) / secs;
+}
+
+test('hold or toggle: sprinting, apart from the other actions; a toggled sprint ends when the walk does', async ({ page }) => {
+  await begin(page, OUT_THERE(20));
+  const walk = await pace(page, ['KeyW']);
+  const sprint = await pace(page, ['KeyW', 'ShiftLeft']);
+  expect(sprint).toBeGreaterThan(walk * 1.2);
+  // hold (the default): a tap of Shift while walking changes nothing once it is up
+  await page.keyboard.down('KeyW');
+  await tick(page, 0.3);
+  await page.keyboard.press('ShiftLeft');
+  const held = await pace(page, ['KeyW']);
+  expect(held).toBeCloseTo(walk, 1);
+  // toggle, chosen on the settings row: a tap starts the sprint and it goes on with the key up
+  await openSettingsFromBreak(page);
+  await page.click('#set-sprintMode [data-value="toggle"]');
+  await expect(page.locator('#set-sprintMode [data-value="toggle"]')).toHaveAttribute('aria-checked', 'true');
+  // the other hold-or-toggle rows are their own: still hold
+  for (const id of ['useMode', 'throttleMode', 'steadyMode']) await expect(page.locator(`#set-${id} [data-value="hold"]`), id).toHaveAttribute('aria-checked', 'true');
+  await backToWork(page);
+  await page.keyboard.down('KeyW');
+  await tick(page, 0.3);
+  await page.keyboard.press('ShiftLeft');
+  const toggled = await pace(page, ['KeyW']);
+  expect(toggled).toBeCloseTo(sprint, 1);
+  // ... and stopping ended it: the next walk is a walk
+  expect(await pace(page, ['KeyW'])).toBeCloseTo(walk, 1);
+  // the next tap while walking starts it again, and the one after stops it
+  await page.keyboard.down('KeyW');
+  await tick(page, 0.2);
+  await page.keyboard.press('ShiftLeft');
+  await tick(page, 0.5);
+  await page.keyboard.press('ShiftLeft');
+  await tick(page, 0.3);
+  const a = await state(page);
+  await tick(page, 1);
+  const b = await state(page);
+  await page.keyboard.up('KeyW');
+  expect(b.player.dist - a.player.dist).toBeCloseTo(walk, 1);
+});
+
+test('pouring on arrival: on, the pouch empties at an inlet with no key held; off, only while Interact is held', async ({ page }) => {
+  // a fresh shift at the Pass: a few sprinkles plucked through the rules (no pour button in those frames)
+  await begin(page);
+  const fill = (): Promise<number> =>
+    page.evaluate((use) => {
+      const h = window.__hts!;
+      for (let i = 0; i < 6; i++) {
+        const tg = h.nearestTarget();
+        if (!tg) throw new Error('nothing to pluck within reach');
+        h.look(tg.yaw, tg.pitch);
+        h.play(22, { aimYaw: tg.yaw, aimPitch: tg.pitch, buttons: use }, 0);
+      }
+      return h.state().pouchN as number;
+    }, BTN_USE);
+  /** To the Pass's chute (the first inlet), within its reach. */
+  const toChute = (): Promise<void> =>
+    page.evaluate(() => {
+      const h = window.__hts!;
+      const [u, v] = h.inletsAt()[0];
+      h.teleport(u, v);
+      h.advance(0.05, 20);
+    });
+  const pouch = async (): Promise<number> => (await page.evaluate(() => window.__hts!.state().pouchN)) as number;
+  const start = (await state(page)).player;
+  // on (the default): standing there empties it
+  expect(await fill()).toBeGreaterThan(0);
+  await toChute();
+  await tick(page, 3);
+  expect(await pouch()).toBe(0);
+  // off, from the settings row: standing there pours nothing
+  await openSettingsFromBreak(page);
+  await expect(page.locator('#set-autoPour')).toHaveAttribute('aria-checked', 'true');
+  await page.click('#set-autoPour');
+  await expect(page.locator('#set-autoPour')).toHaveAttribute('aria-checked', 'false');
+  await backToWork(page);
+  // back where the shift started, among the sprinkles
+  await page.evaluate(
+    ([u, v]) => {
+      window.__hts!.teleport(u, v);
+      window.__hts!.advance(0.05, 20);
+    },
+    [start.u, start.v] as const,
+  );
+  const n = await fill();
+  expect(n).toBeGreaterThan(0);
+  await toChute();
+  await tick(page, 3);
+  expect(await pouch()).toBe(n);
+  // ... until Interact is held, and it stops when it is let go
+  await page.keyboard.down('KeyE');
+  await tick(page, 0.3);
+  await page.keyboard.up('KeyE');
+  await tick(page, 0.1);
+  const after = await pouch();
+  expect(after).toBeLessThan(n);
+  await tick(page, 2);
+  expect(await pouch()).toBe(after);
+});
+
+test("the Glazier's camera rows: behind it by default and not turned with it; the seat when chosen; recentring only when asked", async ({ page }) => {
+  await begin(page, `${own([['ride.unlock', 1], ALL_CERTS])}${OUT_THERE()}`);
+  const camAway = (): Promise<number> => page.evaluate(() => window.__hts!.render().camAway);
+  // the rows' defaults: third person, recentring off
+  await openSettingsFromBreak(page);
+  await expect(page.locator('#set-rideCamera [data-value="third"]')).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('#set-rideRecentre')).toHaveAttribute('aria-checked', 'false');
+  await backToWork(page);
+  await page.keyboard.press('Digit5');
+  await tick(page, 0.6);
+  expect(await camAway()).toBeGreaterThan(3);
+  // driving and turning: the view stays where the player put it
+  const a = await state(page);
+  await page.keyboard.down('KeyW');
+  await page.keyboard.down('KeyD');
+  await tick(page, 0.6);
+  await page.keyboard.up('KeyD');
+  await tick(page, 1.5);
+  const b = await state(page);
+  expect(Math.abs(turn(b.player.rideYaw, a.player.rideYaw))).toBeGreaterThan(0.3);
+  expect(b.camera.yaw).toBe(a.camera.yaw);
+  // recentring on, from its row: driving on swings the view round behind the Glazier
+  await page.keyboard.up('KeyW');
+  await openSettingsFromBreak(page);
+  await page.click('#set-rideRecentre');
+  await backToWork(page);
+  const gap0 = Math.abs(turn(b.camera.yaw, b.player.rideYaw));
+  expect(gap0).toBeGreaterThan(0.3);
+  await page.keyboard.down('KeyW');
+  await tick(page, 2);
+  const c = await state(page);
+  await page.keyboard.up('KeyW');
+  expect(Math.abs(turn(c.camera.yaw, c.player.rideYaw))).toBeLessThan(gap0 * 0.25);
+  // first person, from its row: the camera sits in the seat
+  await openSettingsFromBreak(page);
+  await page.click('#set-rideCamera [data-value="first"]');
+  await backToWork(page);
+  await tick(page, 0.5);
+  expect(await camAway()).toBeLessThan(0.01);
+  // and third again
+  await set(page, { rideCamera: 'third' });
+  await tick(page, 0.5);
+  expect(await camAway()).toBeGreaterThan(3);
+});
+
+test('the tube fade: off, the ride down the tube; on, a plain fade in its place; with reduced motion always a fade, the zipline too', async ({ page }) => {
+  await begin(page, `${own([['carry.hookup', 1], ['legs.tubePass', 1], ['legs.zipline', 1], ALL_CERTS])}
+    const s0 = h.state();
+    const v0 = s0.player.v;
+    const ring = ${R_MAJOR} + ${R_TUBE} * Math.sin(v0);
+    const uA = s0.player.u + 8 / ring;
+    if (!h.command({ t: 'place', kind: 'inlet', u: uA, v: v0 })) throw new Error('inlet A refused');
+    if (!h.command({ t: 'place', kind: 'inlet', u: uA + 60 / ring, v: v0 })) throw new Error('inlet B refused');
+    window.__inlets = h.inletsAt().length;
+    h.teleport(uA - 1.2 / ring, v0);
+    h.look(Math.PI, 0.3);
+    h.advance(0.3, 10);`);
+  const travel = page.locator('.hud-travel');
+  /** Ride to the other placed inlet and back: the two trips' looks, a quarter of the way and half way down. */
+  const ride = async (shot = ''): Promise<{ fade: boolean[]; rings: number[]; tunnel: boolean[]; opacity: number[] }> => {
+    const out = { fade: [] as boolean[], rings: [] as number[], tunnel: [] as boolean[], opacity: [] as number[] };
+    const n = await page.evaluate(() => (window as unknown as { __inlets: number }).__inlets);
+    const at = (await page.evaluate(() => window.__hts!.state().player)) as { u: number };
+    const ok = await page.evaluate((to) => window.__hts!.command({ t: 'tube', to }), n - 1);
+    expect(ok, 'the tube ride was refused').toBe(true);
+    for (const secs of [0.1, 0.9]) {
+      await tick(page, secs, 30);
+      const look = await travel.evaluate((el) => ({
+        fade: el.classList.contains('fade'),
+        tunnel: getComputedStyle(el.querySelector('.travel-tunnel')!).display !== 'none',
+        rings: el.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length,
+        opacity: Number.parseFloat((el as HTMLElement).style.opacity),
+      }));
+      await expect(travel).toBeVisible();
+      out.fade.push(look.fade);
+      out.tunnel.push(look.tunnel);
+      out.rings.push(look.rings);
+      out.opacity.push(look.opacity);
+      if (shot && secs > 0.5) await setShot(page, shot);
+    }
+    await tick(page, TRAVEL.tubeTicks / 60, 10);
+    await expect(travel).toBeHidden();
+    // and back to inlet A, to ride again from where this one started
+    const p = (await page.evaluate(() => window.__hts!.state().player)) as { u: number };
+    expect(p.u).not.toBeCloseTo(at.u, 3);
+    const back = await page.evaluate((to) => window.__hts!.command({ t: 'tube', to }), n - 2);
+    expect(back, 'the ride back was refused').toBe(true);
+    await tick(page, TRAVEL.tubeTicks / 60 + 0.5, 10);
+    return out;
+  };
+  // off (the default): the ride, its rings rushing past
+  const plain = await ride('tube-ride-1280x800');
+  expect(plain.fade).toEqual([false, false]);
+  expect(plain.tunnel).toEqual([true, true]);
+  for (const r of plain.rings) expect(r).toBeGreaterThan(0);
+  // on, from its row: a plain fade, nothing moving, in over the first quarter and out over the last
+  await openSettingsFromBreak(page);
+  await expect(page.locator('#set-tubeFade')).toHaveAttribute('aria-checked', 'false');
+  await page.click('#set-tubeFade');
+  await backToWork(page);
+  const faded = await ride('tube-fade-1280x800');
+  expect(faded.fade).toEqual([true, true]);
+  expect(faded.tunnel).toEqual([false, false]);
+  expect(faded.rings).toEqual([0, 0]);
+  expect(faded.opacity[0]).toBeGreaterThan(0);
+  expect(faded.opacity[0]).toBeLessThan(1);
+  expect(faded.opacity[1]).toBe(1);
+  // off again, and reduced motion on: a fade all the same
+  await set(page, { tubeFade: false, reducedMotion: true });
+  const calm = await ride();
+  expect(calm.fade).toEqual([true, true]);
+  expect(calm.rings).toEqual([0, 0]);
+  // the zipline with reduced motion: a fade, and the camera does not fly along the cable
+  const a = TRAVEL.zipAnchors[0];
+  const zv = (a.vDeg * Math.PI) / 180;
+  await page.evaluate(
+    ([uu, vv]) => {
+      window.__hts!.teleport(uu, vv);
+      window.__hts!.advance(0.2, 10);
+    },
+    [(a.uDeg * Math.PI) / 180 + 1 / (R_MAJOR + R_TUBE * Math.sin(zv)), zv] as const,
+  );
+  const c0 = await cam(page);
+  expect(await page.evaluate(() => window.__hts!.command({ t: 'zip' }))).toBe(true);
+  await tick(page, 1, 10);
+  await expect(travel).toHaveClass(/\bfade\b/);
+  const c1 = await cam(page);
+  expect(Math.hypot(c1.camX - c0.camX, c1.camY - c0.camY, c1.camZ - c0.camZ)).toBeLessThan(0.01);
+  await tick(page, TRAVEL.zipTicks / 60, 10);
+  await expect(travel).toBeHidden();
+});
+
+test('reduced motion: the confetti is already down and the mirror ball still; the game has no camera moves in menus to remove', async ({ page }) => {
+  test.setTimeout(300_000);
+  // the title: a still picture behind it, with reduced motion off as on (it has no camera move to remove)
+  await page.goto('./?test=1&preset=test');
+  await page.waitForFunction(() => window.__hts?.ready === true && window.__hts.mode() === 'title');
+  await page.evaluate(() => window.__hts!.freeze(true));
+  const view = (c: Cam): number[] => [c.camX, c.camY, c.camZ, c.fwdX, c.fwdY, c.fwdZ, c.rightX, c.rightY, c.rightZ];
+  const t0 = view(await cam(page));
+  await tick(page, 3, 10);
+  expect(view(await cam(page))).toEqual(t0);
+  // the last sprinkle, every decoration of the Staff Party up, confetti and the mirror ball among them
+  await page.goto('./?test=1&fresh&preset=test');
+  await page.waitForFunction(() => window.__hts?.ready === true);
+  await page.evaluate((code) => new Function('h', code)(window.__hts!), LAST_ONE);
+  await page.evaluate((mc) => window.__hts!.grant(mc), partyMc(PARTY.length - 1));
+  await page.click('.overlay');
+  await expect.poll(async () => (await state(page)).context).toBe('play');
+  await tick(page, 0.3);
+  // the mirror ball turns
+  const party = (): Promise<{ confetti: number; confettiAloft: number; ballTurn: number }> =>
+    page.evaluate(() => window.__hts!.render() as unknown as { confetti: number; confettiAloft: number; ballTurn: number });
+  const b0 = (await party()).ballTurn;
+  await tick(page, 1);
+  const b1 = (await party()).ballTurn;
+  expect(Math.abs(b1 - b0)).toBeGreaterThan(0.01);
+  // a menu over the world: the camera stays the player's, and still (the map and the break card)
+  const v0 = view(await cam(page));
+  await page.keyboard.press('KeyM');
+  await tick(page, 1);
+  expect(view(await cam(page))).toEqual(v0);
+  await page.keyboard.press('KeyM');
+  await tick(page, 0.2);
+  // the last one plucked and the bell rung: the confetti falls, pieces in the air for a while
+  await page.evaluate((code) => new Function('h', code)(window.__hts!), PLUCK);
+  await page.keyboard.press('KeyE');
+  await tick(page, 0.1);
+  expect((await state(page)).endTick).toBeGreaterThan(0);
+  await tick(page, CONFETTI_START + 0.6);
+  const falling = await party();
+  expect(falling.confetti).toBe(1);
+  expect(falling.confettiAloft).toBeGreaterThan(20);
+  // reduced motion on, mid-fall: every piece is down at once, and the ball stops
+  await set(page, { reducedMotion: true });
+  await tick(page, 0.1);
+  const calm = await party();
+  expect(calm.confetti).toBe(1);
+  expect(calm.confettiAloft).toBe(0);
+  await tick(page, 1);
+  expect((await party()).ballTurn).toBe(calm.ballTurn);
+  // off again: the ball turns on (the confetti, already down, stays down)
+  await set(page, { reducedMotion: false });
+  await tick(page, 1);
+  expect((await party()).ballTurn).not.toBe(calm.ballTurn);
+  expect((await party()).confettiAloft).toBe(0);
+});
+
+test('the text size: the row moves the root size at once, as the window scale times the size, and it is kept across a reload', async ({ page }) => {
+  await begin(page, OUT_THERE());
+  const root = (): Promise<number> => page.evaluate(() => Number.parseFloat(getComputedStyle(document.documentElement).fontSize));
+  const fit = (w: number, h: number): number => Math.max(1, Math.min(w / 1280, h / 800));
+  expect(await root()).toBeCloseTo(16, 6);
+  await openSettingsFromBreak(page);
+  const row = page.locator('#set-textScale');
+  await row.focus();
+  // End: 150%, at once, with no reload: 16 px x 1 x 1.5
+  await page.keyboard.press('End');
+  await expect(row).toHaveValue('150');
+  expect(await root()).toBeCloseTo(24, 6);
+  // the screen itself grew with it: its title is half as large again
+  const title150 = await page.locator('.settings .menu-title').evaluate((e) => Number.parseFloat(getComputedStyle(e).fontSize));
+  // Home: 80%
+  await page.keyboard.press('Home');
+  await expect(row).toHaveValue('80');
+  expect(await root()).toBeCloseTo(12.8, 6);
+  const title80 = await page.locator('.settings .menu-title').evaluate((e) => Number.parseFloat(getComputedStyle(e).fontSize));
+  expect(title150 / title80).toBeCloseTo(150 / 80, 2);
+  // a larger window: the window scale and the size multiply (1920 x 1080: the smaller of 1.5 and 1.35)
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+  await expect(row).toHaveValue('100');
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await expect.poll(root).toBeCloseTo(16 * fit(1920, 1080), 4);
+  await page.keyboard.press('End');
+  await expect.poll(root).toBeCloseTo(16 * fit(1920, 1080) * 1.5, 4);
+  // kept across a reload (the settings are stored apart from the save)
+  await page.reload();
+  await page.waitForFunction(() => window.__hts?.ready === true);
+  expect(await root()).toBeCloseTo(16 * fit(1920, 1080) * 1.5, 4);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hts.settings.v1') ?? '{}').textScale)).toBe(150);
+  // the layout at 80, 100 and 150%: tests/e2e/hudlayout.spec.ts and tests/e2e/textsize.spec.ts
+});
+
+test('pausing in the background: off, the world runs on with the window blurred and the page hidden; on, it stops, and goes on when the page is back', async ({ page }) => {
+  await begin(page, OUT_THERE());
+  const away = (): Promise<void> =>
+    page.evaluate(() => {
+      window.dispatchEvent(new Event('blur'));
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+  const back = (): Promise<void> =>
+    page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+      document.dispatchEvent(new Event('visibilitychange'));
+      window.dispatchEvent(new Event('focus'));
+    });
+  const run = async (secs: number): Promise<number> => {
+    const a = (await state(page)).tick;
+    await tick(page, secs, 10);
+    return (await state(page)).tick - a;
+  };
+  // off (the default): the world runs on in the background, a tick for each sixtieth of a second
+  await away();
+  expect((await state(page)).running).toBe(true);
+  expect(await run(1)).toBe(60);
+  await back();
+  expect(await run(1)).toBe(60);
+  // on, from its row: blurred and hidden, the world stands still, and it goes on when the page is back
+  await openSettingsFromBreak(page);
+  await expect(page.locator('#set-pauseOnBlur')).toHaveAttribute('aria-checked', 'false');
+  await page.click('#set-pauseOnBlur');
+  await expect(page.locator('#set-pauseOnBlur')).toHaveAttribute('aria-checked', 'true');
+  await backToWork(page);
+  await away();
+  expect((await state(page)).running).toBe(false);
+  expect(await run(1)).toBe(0);
+  expect((await state(page)).overlay).toBe('none');
+  await back();
+  expect((await state(page)).running).toBe(true);
+  expect(await run(1)).toBe(60);
+  // the focus alone, with the page in view: stopped too (tests/e2e/pause.spec.ts goes through that one)
+});
+
+test('payback estimates: on, the Supply Locker says when a purchase pays for itself; off, it says nothing of it', async ({ page }) => {
+  await begin(page, `h.fixture('5min');`);
+  const lines = async (): Promise<string[]> => {
+    await page.evaluate(() => {
+      window.__hts!.screen('catalog');
+      window.__hts!.advance(1.2, 6);
+    });
+    const out = await page.locator('.screen.catalog .cat-payback').evaluateAll((els) => els.map((e) => e.textContent ?? '').filter((s) => s !== ''));
+    await page.evaluate(() => {
+      window.__hts!.screen(null);
+      window.__hts!.advance(0.1, 10);
+    });
+    return out;
+  };
+  const on = await lines();
+  expect(on.length).toBeGreaterThan(0);
+  console.log(`payback lines on: ${on.length} (${on.slice(0, 3).join(' | ')})`);
+  await openSettingsFromBreak(page);
+  await expect(page.locator('#set-paybackEstimates')).toHaveAttribute('aria-checked', 'true');
+  await page.click('#set-paybackEstimates');
+  await backToWork(page);
+  expect(await lines()).toEqual([]);
+  await set(page, { paybackEstimates: true });
+  expect((await lines()).length).toBe(on.length);
+});
+
+test('the graphics rows: the preset chosen is the one the picture is drawn with, and the render scale sets the drawing size', async ({ page }) => {
+  await begin(page, OUT_THERE());
+  const drawn = (): Promise<{ postPasses: number; width: number; height: number }> =>
+    page.evaluate(() => {
+      window.__hts!.draw();
+      return window.__hts!.render() as unknown as { postPasses: number; width: number; height: number };
+    });
+  // automatic here (the test build forces the test preset): no post pass, the window's size
+  expect((await drawn()).postPasses).toBe(0);
+  expect([(await drawn()).width, (await drawn()).height]).toEqual([1280, 800]);
+  await openSettingsFromBreak(page);
+  await expect(page.locator('#set-preset [data-value="auto"]')).toHaveAttribute('aria-checked', 'true');
+  // High: thirteen post passes; Low: none; Auto: back to the automatic one
+  await page.click('#set-preset [data-value="high"]');
+  expect((await drawn()).postPasses).toBe(13);
+  await page.click('#set-preset [data-value="low"]');
+  expect((await drawn()).postPasses).toBe(0);
+  await page.click('#set-preset [data-value="high"]');
+  expect((await drawn()).postPasses).toBe(13);
+  await page.click('#set-preset [data-value="auto"]');
+  expect((await drawn()).postPasses).toBe(0);
+  // the render scale: 50% draws a quarter of the pixels; Auto (0) the window's own
+  const scale = page.locator('#set-renderScale');
+  await scale.focus();
+  await page.keyboard.press('Home');
+  await expect(scale).toHaveValue('0');
+  await expect(page.locator('.set-row', { has: scale }).locator('.set-value')).toHaveText('Automatic');
+  for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowRight');
+  await expect(scale).toHaveValue('50');
+  expect(await drawn()).toMatchObject({ width: 640, height: 400 });
+  await page.keyboard.press('End');
+  expect(await drawn()).toMatchObject({ width: 1280, height: 800 });
+  await page.keyboard.press('Home');
+  expect(await drawn()).toMatchObject({ width: 1280, height: 800 });
+  await backToWork(page);
 });

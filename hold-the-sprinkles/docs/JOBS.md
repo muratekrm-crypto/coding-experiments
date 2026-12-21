@@ -196,7 +196,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   behind a Turkish catalog picture); a test for the language row should find it. Notes from M6-9: the
   text-size row moves the root size together with the window's scale (D349); `tests/e2e/hudlayout.spec.ts`
   and `textsize.spec.ts` already check the layout at 80, 100 and 150%; `tests/e2e/layoutkit.ts` has
-  `staged`, `openScreen` and `openTitle` for staging a screen. *Running from 2026-12-21* (job M6-14).
+  `staged`, `openScreen` and `openTitle` for staging a screen. *Ran 2026-12-21, merged* (job M6-14; D351 to
+  D356).
 - **M6-15** The screenshot matrix (six window sizes; English, Turkish and a pseudo-locale) with the
   overflow, overlap, off-screen and text-size checks, and the images looked at. Notes from M6-12: lettering
   in the world (signs, checks, the stamp, the chalkboard, the flag, the party banner) is set at one size for
@@ -210,7 +211,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   its checks (`hudLook`: pieces that meet, past the edge or over the middle of the view, and the counter the
   largest), the body-text check (`smallText`, D347) and the scrolling check (`reach`); `textsize.spec.ts`
   opens every screen at the six sizes in English. The 3440 x 1440 test needs a 480 s limit under load.
-  `layoutProblems`' 12 px floor follows a text size under 100% (D349).
+  `layoutProblems`' 12 px floor follows a text size under 100% (D349). Note from M6-14:
+  `tests/e2e/language.spec.ts` finds words left in the old language after a change of language, on the
+  display and on every screen (D353); a pseudo-locale can use the same scan.
 - **M6-16** Sound checks: every feedback row triggered and recorded; every effect and mood rendered offline
   and checked. `tests/sound/tools.test.ts` (M6-5, D283) already holds the tools' textures apart: no two
   share more than 60% of their energy across the spectrum. `tests/sound/band.test.ts` (M6-22, D287) renders
@@ -258,9 +261,18 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   `tests/e2e/layoutkit.ts` checks both at every size); a restyled piece keeps its rem sizes and the grid's
   columns (`--side`, `--mid`, `--edge` and `--gap` in `hud.css`). For stills, `fullHud` freezes every
   animation with `commitStyles()` and `cancel()`: a counter frozen in mid-roll shows parts of two digits.
+  Notes from M6-14: every piece of text drawn once on the display keeps the function that makes its words,
+  so that a change of language says them again (D353; `Hud.relabel()`): a new piece (the sales slip) does
+  the same, and `tests/e2e/language.spec.ts` scans for words of the old language. The money pop is one
+  `popMoney` in `src/ui/hud.ts`. A new settings row needs an entry in `tests/content/settingstests.test.ts`
+  (D351). *Running from 2026-12-21* (job M6-20).
 - **M6-21** The full feedback table: a sight and a sound for every row, merging and caps, the shake tiers,
   no full-screen flashes. Note from M6-23: every shake of the view goes through `renderer.shake.kick(amp,
-  secs, hz)` (`src/render/shake.ts`, scaled by the screen shake setting, D329); nothing calls it yet.
+  secs, hz)` (`src/render/shake.ts`, scaled by the screen shake setting, D329); nothing calls it yet. Notes
+  from M6-14: with reduce flashing on, the chain (`candy.spec.ts`) and the gust (`fan.spec.ts`, D356) are
+  measured on captured frames and must stay at three flashes a second or fewer once the table's sights are
+  added. Reduced motion's effects are each shown gone by a named test (D352); a new effect that moves the
+  camera or the view takes the setting too.
 - **M6-22** Music: the generative late-night diner band (70 to 84 beats a minute) at the jukebox, with Off.
   *Ran 2026-12-20, merged* (job M6-22; D287 to D291).
 - **M6-23** The comfort controls: hold or toggle, auto-walk, the look settings, full rebinding with physical

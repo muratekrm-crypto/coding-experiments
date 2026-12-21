@@ -79,19 +79,17 @@ async function look(page: Page, root: string): Promise<{ sizes: Record<string, n
 const ENGLISH_ONLY = new Set<string>(Object.entries(EN).flatMap(([k, v]) => (TR[k as keyof typeof TR] !== v && /[a-z]{3}/i.test(v) ? [v] : [])));
 
 /**
- * The open screen (or card) in English, then in Turkish: the language changed on the open screen, or (`again`)
- * the stage played again from the start in Turkish, for a card that keeps the words it came in with. Every
- * Turkish text whole and in Turkish, each kind at its English size.
+ * The open screen (or card) in English, then in Turkish: the language changed on the open screen or card (a card
+ * already up says itself again in the new language since M6-14). Every Turkish text whole and in Turkish, each
+ * kind at its English size.
  */
-async function sameInTurkish(page: Page, root: string, name: string, again?: string): Promise<number> {
+async function sameInTurkish(page: Page, root: string, name: string): Promise<number> {
   await settle(page);
   const en = await look(page, root);
-  if (again) await staged(page, again, 'tr');
-  else
-    await page.evaluate(() => {
-      window.__hts!.locale('tr');
-      window.__hts!.draw();
-    });
+  await page.evaluate(() => {
+    window.__hts!.locale('tr');
+    window.__hts!.draw();
+  });
   await settle(page);
   expect(await page.evaluate(() => document.documentElement.lang)).toBe('tr');
   const tr = await look(page, root);
@@ -153,7 +151,7 @@ test.describe('Turkish at 1280 x 800: every line whole, at the size the English 
       h.advance(0.45, 20);
       if (!document.querySelector('.find-card.show')) throw new Error('no card');`;
     await staged(page, stage);
-    await sameInTurkish(page, '.find-card', 'find-card', stage);
+    await sameInTurkish(page, '.find-card', 'find-card');
   });
 });
 
