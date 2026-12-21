@@ -839,8 +839,10 @@ the work does not wait for the answer.
   AUD-001 with new evidence. `npm run check` on the merge: PASS (11/11 steps, 928 s). The job's own runs:
   the static test 8 of 8 (and it fails on a planted fetch, an absolute path and a colour outside the
   palette), the browser test three passes in a row (3.0 to 3.3 minutes; it fails on a copy that sends a
-  beacon and a fetch after load), `smoke.spec.ts` 2 of 2, the content tests 126. Left for later: the fonts'
-  licence text does not ship with the build (M7-4).
+  beacon and a fetch after load), `smoke.spec.ts` 2 of 2, the content tests 126. On the merged tree
+  (d95c3a03), beside two jobs' work: `offline`, `smoke` and `matrix`, 26 of 26 passed in 18.2 minutes (the
+  offline test 3.5 minutes: 24 requests, all while loading, none after; the matrix's screens fit with the
+  new names). Left for later: the fonts' licence text does not ship with the build (M7-4).
 - Started 2026-12-21 at about 15:25 UTC: M7-7 (tier 3, the performance overlay with every figure the brief
   names and the run log with milestones, unlocks and the rates once a minute) in the second slot (D391),
   beside M6-16, from M7-3's merge.
