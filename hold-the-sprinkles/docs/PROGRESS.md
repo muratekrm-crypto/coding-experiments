@@ -681,7 +681,9 @@ the work does not wait for the answer.
   every menu, the catalog, the map and placement on the pad, glyphs that follow the device last used, the
   stub pad and the opening played on it), the interface stream's next job (D340). M6-19 (the near and far
   field) runs on beside it. M6-20's browser tests, and the specs it did not run (`screens`, `map`,
-  `coldopen`, `moments`), run on the merged tree at the same time.
+  `coldopen`, `moments`), run on the merged tree at the same time. On the merged tree: 204 passed and 1
+  skipped (the cold open's pictures, taken only on request) in 1.2 hours: `diner`, `map`,
+  `coldopen`, `moments`, `hudlayout`, `money` and every screen of `screens`.
 - Merged 2026-12-21 at about 05:15 UTC: M6-19 (tier 4, the near and far field agree, D362 to D370), started
   2026-12-20 at about 23:10 UTC. The far field is drawn from a texture of every cell's pieces, filled from
   the grid with the simulation's own choice of each piece's colour, so from any distance it shows the
@@ -704,7 +706,16 @@ the work does not wait for the answer.
   been drawn since M6-17 and M6-18).
 - Started 2026-12-21 at about 05:20 UTC, straight after M6-19's merge: M6-21 (tier 4, the full feedback
   table: a sight and a sound for every event, caps that merge, the shake tiers, no full-screen flashes), the
-  world stream's next job (D340). M6-24 (complete gamepad play) runs on beside it. A demo of M6-19 follows.
+  world stream's next job (D340). M6-24 (complete gamepad play) runs on beside it. M6-19's browser tests
+  (`field`, `colourblind`, `honesty`, `look`, `zones` and the far screens) run on the merged tree at the
+  same time.
+- Demos: M6-20's at about 04:55 UTC (the demo page updated from its build; seven pictures: the counter
+  before and after, the display at its fullest, the slip on the display and alone, a tag at rest, hovered
+  and pressed, the catalog, the display in Turkish at 150% text in 1280 x 720) and M6-19's at about 05:17
+  UTC (the page updated from the build of f039fb5f, which boots in English and Turkish with no page errors;
+  six pictures: the ring before and after, far colours at High before and after beside near pieces, thinned
+  against cleaned ground at 10, 20 and 40 m, the long view before and after). No answer yet to either; the
+  work goes on (D320).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
