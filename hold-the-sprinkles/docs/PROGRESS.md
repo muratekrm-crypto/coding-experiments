@@ -741,11 +741,16 @@ the work does not wait for the answer.
   the merged tree at the same time.
 - Demos: M6-20's at about 04:55 UTC (the demo page updated from its build; seven pictures: the counter
   before and after, the display at its fullest, the slip on the display and alone, a tag at rest, hovered
-  and pressed, the catalog, the display in Turkish at 150% text in 1280 x 720) and M6-19's at about 05:17
-  UTC (the page updated from the build of f039fb5f, which boots in English and Turkish with no page errors;
-  six pictures: the ring before and after, far colours at High before and after beside near pieces, thinned
-  against cleaned ground at 10, 20 and 40 m, the long view before and after). No answer yet to either; the
-  work goes on (D320).
+  and pressed, the catalog, the display in Turkish at 150% text in 1280 x 720), M6-19's at about 05:17 UTC
+  (the page updated from the build of f039fb5f, which boots in English and Turkish with no page errors; six
+  pictures: the ring before and after, far colours at High before and after beside near pieces, thinned
+  against cleaned ground at 10, 20 and 40 m, the long view before and after) and M6-24's at about 07:30 UTC
+  (the page updated from the build of a1227cee, which boots in English and Turkish with no page errors; ten
+  pictures: the first tutorial ticket's prompt with the keyboard and mouse and with the pad, the Pass's
+  reminder with each, the Supply Locker's focus on the pad, the map on the pad, placing on the pad, the
+  title's note on the sound, the break card on the pad, the handbook's controls page). The user answered
+  M6-24's: "Gamepad looks good"; nothing to change. No answer yet to M6-20's or M6-19's; the work goes on
+  (D320).
 - Merged: M5-3 (tier 1, the ledger catch-up of review A's finding 8): 13 rows, each checked against its
   test before it was set. Done now: FIND-010, FIND-011, PACE-045, VER-024, VER-025, VER-028, VER-029,
   CREW-007. Evidence corrected, status kept: VER-014 (needs the browser runs of `determinism.spec.ts`
