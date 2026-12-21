@@ -44,7 +44,7 @@ import {
   Vector3,
   type IUniform,
 } from 'three';
-import { FEEDBACK_TIMES } from '../content/feedback.ts';
+import { FEEDBACK_CAPS, FEEDBACK_TIMES } from '../content/feedback.ts';
 import { PLACE, type ToppingAssets } from './field.ts';
 import { HASH, HEADER, LIGHTING, TORUS } from './glsl.ts';
 
@@ -78,6 +78,10 @@ export const PLUCK_FLIGHT = 0.165;
 export const POUR_FLIGHT = 0.42;
 /** Poured pieces drawn per display frame at most; a faster pour widens the stream instead. */
 export const POUR_PIECES_PER_FRAME = 6;
+/** The poured stream's half-width, metres, for a pour of `rate` sprinkles a second: "as wide as the pour rate", up to a hand's width. */
+export function pourWidth(rate: number): number {
+  return Math.min(0.12, 0.012 + 0.006 * Math.sqrt(Math.max(0, rate)));
+}
 /** Seconds for a pulled sprinkle to reach the vac's nozzle, and a post's mouth. */
 export const VAC_FLIGHT = 0.26;
 export const POST_FLIGHT = 0.6;
@@ -101,8 +105,8 @@ export const WIND_ALPHA_CALM = 0.22;
 /** Puffs of sugar dust alive at once, how long one lasts, and its colour (linear). */
 export const PUFF_CAP = 48;
 export const PUFF_COLOUR: readonly [number, number, number] = [0.93, 0.88, 0.8];
-/** Confetti pieces alive at once, and how long a piece takes from the burst to lying on the glaze. */
-export const CONFETTI_CAP = 240;
+/** Confetti pieces alive at once (the feedback table's cap), and how long a piece takes from the burst to lying on the glaze. */
+export const CONFETTI_CAP = FEEDBACK_CAPS.confetti;
 /** Mouths a tile's stragglers leap to besides the pouch: posts, the swarm, colonies, bots (set by the renderer each frame they are needed). */
 export const LEAP_SLOTS = 6;
 /** The kind code of a leap to the pouch; a leap to uLeapTo[k] is LEAP_KIND - 1 - k. */
@@ -644,6 +648,33 @@ function spray(r: Ring, now: number, id: number, birth: number, dur: number, a: 
   return true;
 }
 
+/**
+ * Written into the first free place from the head on, for a pool whose pieces live different lengths and so
+ * come free out of turn (the confetti): a piece still falling or lying is never written over. False when every
+ * place is taken (counted in `full`): the caller keeps the piece for later.
+ */
+function emitFree(r: Ring, now: number, id: number, birth: number, dur: number, a: number, b: number): boolean {
+  const an = r.anim.array as Float32Array;
+  for (let k = 0; k < r.cap; k++) {
+    const i = (r.head + k) % r.cap;
+    if (an[i * 4] + an[i * 4 + 1] <= now) {
+      r.head = i;
+      emit(r, now, id, birth, dur, a, b);
+      return true;
+    }
+  }
+  r.full++;
+  return false;
+}
+
+/** Pieces of a pool alive now: still to set off, in the air, or (confetti) lying on the glaze. */
+function alive(r: Ring, now: number): number {
+  const an = r.anim.array as Float32Array;
+  let n = 0;
+  for (let i = 0; i < r.cap; i++) if (an[i * 4] + an[i * 4 + 1] > now) n++;
+  return n;
+}
+
 function emit(r: Ring, now: number, id: number, birth: number, dur: number, a: number, b: number): void {
   const i = r.head;
   r.head = (r.head + 1) % r.cap;
@@ -664,8 +695,13 @@ export class Effects {
   readonly group = new Group();
   /** The effects clock, seconds. It restarts from zero when everything has died down, so it stays precise. */
   time = 0;
-  /** Counters for the feedback tests: how many of each cue have fired. */
-  readonly fired = { flyer: 0, shine: 0, pour: 0, pull: 0, spark: 0, burst: 0, blast: 0, gusted: 0, wind: 0, skitter: 0, leap: 0, puff: 0, puffFor: 0, confetti: 0 };
+  /**
+   * Counters for the feedback tests: how many of each cue have fired; `pourFor`, the sprinkles the poured pieces
+   * stood for (a frame's stream draws a few and is as wide as the rate), as `puffFor` counts the puffs'.
+   */
+  readonly fired = { flyer: 0, shine: 0, pour: 0, pourFor: 0, pull: 0, spark: 0, burst: 0, blast: 0, gusted: 0, wind: 0, skitter: 0, leap: 0, puff: 0, puffFor: 0, confetti: 0 };
+  /** For the feedback tests: the half-width of the stream poured last (metres). */
+  streamWidth = 0;
   /** One pool of flying pieces per model (the toppings', then popping candy's), made when first needed. */
   private readonly flyers: (Ring | null)[];
   /** The same for the pieces blown off by popping candy, and for those a gust blows off, drawn with the same material. */
@@ -869,6 +905,12 @@ export class Effects {
     this.fired.pour++;
   }
 
+  /** A frame's pour, for the feedback tests: its pieces stand for `n` sprinkles poured, in a stream `width` wide (half-width, metres). */
+  stream(n: number, width: number): void {
+    this.fired.pourFor += n;
+    this.streamWidth = width;
+  }
+
   /**
    * A sprinkle is pulled off the glaze into a mouth: 0 the vac's nozzle, 1..8 a
    * suction post (uSuckTo). id is the sprinkle's slot ((cell << 4) | slot).
@@ -951,10 +993,25 @@ export class Effects {
     this.fired.puffFor += n;
   }
 
-  /** A paper of confetti over the slot `id`, starting `height` metres up, `delay` seconds from now. */
-  confetti(id: number, height: number, delay: number): void {
-    emit(this.confettiRing, this.time, id, this.time + delay, CONFETTI_LIFE * (0.85 + 0.3 * this.rnd()), height, this.rnd());
+  /**
+   * A paper of confetti over the slot `id`, starting `height` metres up, `delay` seconds from now, in a free place
+   * of the pool. False when every place holds a paper still falling or lying (never written over): the caller
+   * throws it later, as papers land (juice.ts).
+   */
+  confetti(id: number, height: number, delay: number): boolean {
+    if (!emitFree(this.confettiRing, this.time, id, this.time + delay, CONFETTI_LIFE * (0.85 + 0.3 * this.rnd()), height, this.rnd())) return false;
     this.fired.confetti++;
+    return true;
+  }
+
+  /** Confetti papers alive now (still to set off, falling or lying on the glaze): at most CONFETTI_CAP. */
+  confettiAlive(): number {
+    return alive(this.confettiRing, this.time);
+  }
+
+  /** How many more papers of confetti the pool has room for now. */
+  confettiRoom(): number {
+    return CONFETTI_CAP - this.confettiAlive();
   }
 
   /** A spark thrown out of the popping piece `id`; `width` in metres (larger when it stands for several). */
@@ -1010,7 +1067,8 @@ export class Effects {
   /**
    * For the feedback tests: by pool, the pieces written over one still in the air (the caps keep these at zero),
    * and the spray not drawn because its pool was full (`blastFull`, `gustFull`: not cut short; a gust's pieces
-   * are a sample of what it took).
+   * are a sample of what it took), and papers of confetti refused a place (`confettiFull`: none, since the
+   * confetti asks only for the room there is and keeps the rest for later, juice.ts).
    */
   cutShort(): Record<string, number> {
     const sum = (list: (Ring | null)[], k: 'cut' | 'full'): number => list.reduce((n, r) => n + (r ? r[k] : 0), 0);
@@ -1026,6 +1084,7 @@ export class Effects {
       confetti: this.confettiRing.cut,
       blastFull: sum(this.blasts, 'full'),
       gustFull: sum(this.gusts, 'full'),
+      confettiFull: this.confettiRing.full,
     };
   }
 }

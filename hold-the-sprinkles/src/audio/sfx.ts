@@ -30,6 +30,13 @@ export const SHIMMER_ABOVE = 4;
 export const CRACKLE_ABOVE = 12;
 /** Single pops played in one display frame at most; more in a frame are carried by the crackle. */
 export const POPS_PER_FRAME = 2;
+/**
+ * Seconds a pour (or an unload) that began and ended between two display frames is still heard for: with instant
+ * deposit the whole pouch goes down in one tick (D39), and its rattle would stop as it started, with no tally at
+ * all. Its rattle runs on this long instead, the tally ticks racing up over it as the counter rolls to the run's
+ * total (counters.ts: 99.9% of the way in this time), and the register closes it then.
+ */
+export const RUN_HEARD = 0.6;
 
 /** A candy pop this far from the player (metres along the surface) is quieter: full up close, a fifth at the farthest. */
 export function popGain(metres: number): number {
@@ -148,14 +155,18 @@ interface Rattle {
   /** Seconds it has run, for the tally's speed. */
   time: number;
   tallyIn: number;
+  /** Display frames since the run began (none: it began and ended between two frames). */
+  frames: number;
+  /** The register's level owed when a run that was never heard has rattled RUN_HEARD; -1 while none is owed. */
+  ring: number;
 }
 
 export class Sfx {
   private readonly audio: AudioEngine;
   private step = -1;
   private lastPluck = -1e9;
-  private readonly pour: Rattle = { loop: null, gain: 0, time: 0, tallyIn: 0 };
-  private readonly unload: Rattle = { loop: null, gain: 0, time: 0, tallyIn: 0 };
+  private readonly pour: Rattle = { loop: null, gain: 0, time: 0, tallyIn: 0, frames: 0, ring: -1 };
+  private readonly unload: Rattle = { loop: null, gain: 0, time: 0, tallyIn: 0, frames: 0, ring: -1 };
   private nearFull = false;
   /** Seconds since start, on the presentation clock. */
   private now = 0;
@@ -241,22 +252,26 @@ export class Sfx {
       case 'pourStart':
       case 'unloadStart': {
         const r = ev.t === 'pourStart' ? this.pour : this.unload;
+        // a run still being heard out is closed first, with its register
+        if (r.ring >= 0) this.closeRun(r, r.ring);
         r.loop?.stop();
         r.loop = a.loop('rattle');
         r.gain = Math.min(1, 0.45 + sim.d.pourRate / 60);
         r.loop.setGain(r.gain);
         r.time = 0;
         r.tallyIn = 0;
+        r.frames = 0;
         break;
       }
       case 'pourEnd':
       case 'unloadEnd': {
         const r = ev.t === 'pourEnd' ? this.pour : this.unload;
-        r.loop?.stop();
-        r.loop = null;
         const dollars = ev.mc / 100_000;
         const g = Math.min(1, 0.55 + 0.12 * Math.log10(1 + dollars * 10));
-        a.play('register', { gain: g });
+        // begun and ended between two frames (instant deposit, the whole hopper at once): never heard yet, so
+        // it rattles on for RUN_HEARD and the register closes it then (rattle())
+        if (r.loop && r.frames === 0) r.ring = g;
+        else this.closeRun(r, g);
         break;
       }
       case 'buy': {
@@ -606,17 +621,31 @@ export class Sfx {
     }
   }
 
-  /** A rattle's level, and its tally ticks while its pour or unload is still going (and the world is live). */
+  /**
+   * A rattle's level, and its tally ticks while its pour or unload is still going, or a run that was never heard
+   * is heard out (and the world is live).
+   */
   private rattle(r: Rattle, live: boolean, going: boolean, dt: number): void {
     if (!r.loop) return;
+    r.frames++;
     r.loop.setGain(live ? r.gain : 0);
-    if (!going || !live) return;
+    const out = r.ring >= 0;
+    if ((!going && !out) || !live) return;
     r.time += dt;
     r.tallyIn -= dt;
     if (r.tallyIn <= 0) {
       this.audio.play('tally', { gain: 0.7 });
-      // speeds up from about 6 to 16 ticks a second over two seconds of pouring
-      r.tallyIn = 0.16 - Math.min(1, r.time / 2) * 0.1;
+      // speeds up from about 6 to 16 ticks a second over two seconds of pouring (over RUN_HEARD, heard out)
+      r.tallyIn = 0.16 - Math.min(1, r.time / (out ? RUN_HEARD : 2)) * 0.1;
     }
+    if (out && r.time >= RUN_HEARD) this.closeRun(r, r.ring);
+  }
+
+  /** A run's end: its rattle stops and the register rings, `gain` scaled to the amount. */
+  private closeRun(r: Rattle, gain: number): void {
+    r.loop?.stop();
+    r.loop = null;
+    r.ring = -1;
+    this.audio.play('register', { gain });
   }
 }

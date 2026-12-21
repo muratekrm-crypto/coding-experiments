@@ -1134,6 +1134,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         flyers: r.fx.fired.flyer,
         shines: r.fx.fired.shine,
         pours: r.fx.fired.pour,
+        // what the poured pieces stood for (sprinkles poured), and the stream's half-width as last poured (metres)
+        pourFor: r.fx.fired.pourFor,
+        streamWidth: r.fx.streamWidth,
         pulls: r.fx.fired.pull,
         // the feedback table's sights (render/juice.ts): pieces skittering and leaping, the puffs that stand for
         // what was over a cap (and how many pieces they stood for), confetti, the sheens over the glaze (started,
@@ -1143,6 +1146,8 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         puffs: r.fx.fired.puff,
         puffFor: r.fx.fired.puffFor,
         confetti: r.fx.fired.confetti,
+        // papers of confetti alive now (still to set off, falling or lying on the glaze)
+        confettiAlive: r.fx.confettiAlive(),
         juice: { ...r.juice.seen },
         sheens: { ...r.juice.sheens.fired, now: r.juice.sheens.active() },
         trail: { laid: r.juice.trail.laid, wet: r.juice.trail.wet, k: r.juice.trail.uTrailK.value.toArray(), bound: r.juice.trail.uTrailB.value.toArray(), first: r.juice.trail.uTrail.value[0].toArray() },

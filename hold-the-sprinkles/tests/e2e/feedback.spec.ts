@@ -15,7 +15,7 @@
 
 import type { Page } from '@playwright/test';
 import { soundKind } from '../../src/audio/cues.ts';
-import { CREW_SOURCES, POPS_PER_FRAME } from '../../src/audio/sfx.ts';
+import { CREW_SOURCES, POPS_PER_FRAME, RUN_HEARD } from '../../src/audio/sfx.ts';
 import { CATALOG, CATALOG_INDEX, priceMc } from '../../src/content/catalog.ts';
 import { ENDING_SHOW } from '../../src/content/ending.ts';
 import { FINDS, HAIR_INDEX } from '../../src/content/finds.ts';
@@ -23,13 +23,17 @@ import { partyMc } from '../../src/content/party.ts';
 import { t } from '../../src/i18n/index.ts';
 import { FEEDBACK, FEEDBACK_CAPS, SIGHTS, type NoticeRow, type Sight } from '../../src/content/feedback.ts';
 import { passProp } from '../../src/content/pass.ts';
+import { STAT_DEFAULTS } from '../../src/content/stats.ts';
 import { BOT_TUNING } from '../../src/content/crew.ts';
 import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
 import { TRAVEL } from '../../src/content/travel.ts';
 import { MILESTONE_ORDER } from '../../src/sim/stars.ts';
-import { DU, DV, EYE_HEIGHT, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, TU, TU_SHIFT, TV, V_MAX } from '../../src/sim/geom.ts';
+import { DU, DV, EYE_HEIGHT, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, TU, TU_SHIFT, TV, V_MAX, surfDist } from '../../src/sim/geom.ts';
 import { BTN_HOP, BTN_POUR, BTN_SPRINT, BTN_USE } from '../../src/sim/state.ts';
 import { BLAST_RATE, BURST_RATE, SPARK_RATE } from '../../src/render/pops.ts';
+import { CHUTE_RANGE, OTHER_RANGE } from '../../src/render/counters.ts';
+import { CONFETTI_LIFE, POUR_PIECES_PER_FRAME, pourWidth } from '../../src/render/fx.ts';
+import { CONFETTI_BURST } from '../../src/render/juice.ts';
 import { GUST_PIECES_PER_FRAME, WIND_PER_FRAME } from '../../src/render/renderer.ts';
 import { SWARM_CAP } from '../../src/render/swarm.ts';
 import { expect, test } from './fixtures.ts';
@@ -1205,6 +1209,8 @@ test('caps at late-game rates, sight and sound together (the 4h fixture: the cre
       top('gusted', f.gusted - last.gusted);
       top('blown', f.gusted - last.gusted + f.leaps - last.leaps);
       top('sheens', f.sheens.now.rect + f.sheens.now.zone + f.sheens.now.wave);
+      top('span', f.sheens.now.span);
+      top('confetti', f.confettiAlive);
       top('counters', f.counters.length);
       top('flies', f.swarm[0] + f.swarm[1]);
       top('voices', au.voices);
@@ -1260,6 +1266,8 @@ test('caps at late-game rates, sight and sound together (the 4h fixture: the cre
   // the gust's own 48, and the stragglers of the tiles it finished, which it blows off within the 24 leaps a frame
   expect(r.most.blown, 'blown and leaping pieces a frame').toBeLessThanOrEqual(GUST_PIECES_PER_FRAME + FEEDBACK_CAPS.leapsPerFrame);
   expect(r.most.sheens, 'sheens at once').toBeLessThanOrEqual(FEEDBACK_CAPS.sheens);
+  expect(r.most.span, "a merged wipe's tiles across").toBeLessThanOrEqual(FEEDBACK_CAPS.wipeSpan);
+  expect(r.most.confetti ?? 0, 'confetti papers alive').toBeLessThanOrEqual(FEEDBACK_CAPS.confetti);
   expect(r.most.counters, "inlets' counters drawn").toBeLessThanOrEqual(FEEDBACK_CAPS.counters);
   expect(r.most.flies, 'flies drawn').toBeLessThanOrEqual(SWARM_CAP);
   // the effects' clock runs with the frames: their rates over the window, with a frame's worth of slack
@@ -1282,6 +1290,438 @@ test('caps at late-game rates, sight and sound together (the 4h fixture: the cre
   expect(r.sounds.crackle ?? 0, 'the pops merged into a crackle').toBeGreaterThan(0);
   expect(r.sounds.scrape ?? 0, "the scraper's texture").toBeGreaterThan(0);
   expect(r.sounds.gust ?? 0, "the gust's rush").toBe(1);
+});
+
+// ---- the caps the late-game window does not reach (job M6-16b) ---------------------------------------------
+
+/** One display frame of the confetti window. */
+interface FallFrame {
+  alive: number;
+  fired: number;
+  cut: number;
+  full: number;
+  bursts: number;
+  held: number;
+  zones: number;
+  sawConfetti: number;
+  starEvents: number;
+  sawPop: number;
+  stars: number;
+  pops: number;
+  show: boolean;
+  text: string;
+}
+
+test('confetti: two zones finished together and a third while the papers fall make one fall, 240 papers at most and none cut short; their stars show in one pop with their sum', async ({ page }) => {
+  test.setTimeout(300_000);
+  const cert = CATALOG[CATALOG_INDEX.get('paper.cert')!];
+  // a new shift past its tutorial; zones 2, 3 and 4 certified one by one and cleared by the crew through the rules,
+  // all but one tile of each, which is left just over its Clean Sweep (fb.last)
+  await stage(
+    page,
+    `${own([['paper.cert', 1]])}
+    past();
+    const all = () => h.tiles(Array.from({ length: ${TU * TV} }, (_, i) => i));
+    const leave = (z) => {
+      let left = 0;
+      for (const t of all()) if (t[3] === z) left += t[0];
+      // (the crew clears the newest certified zone first)
+      h.crewRemove(left - 2000);
+      const open = [];
+      all().forEach((t, i) => {
+        if (t[3] === z && t[1] > 0 && t[2] === 0) open.push(i);
+      });
+      if (open.length < 2) throw new Error('zone ' + z + ' has ' + open.length + ' open tiles');
+      for (const i of open.slice(1)) h.thinTile(0, i, 'crew');
+      let thin = null;
+      for (const share of [0.06, 0.08, 0.1, 0.12, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5]) {
+        try {
+          thin = h.thinTile(share, open[0], 'crew');
+          break;
+        } catch (e) {
+          if (!String(e).includes('Clean Sweep')) throw e;
+        }
+      }
+      if (!thin) throw new Error('zone ' + z + ': its last tile could not be thinned');
+      past();
+      return open[0];
+    };
+    fb.last = [leave(2)];
+    h.grant(${priceMc(cert, 2)});
+    buy('paper.cert');
+    fb.last.push(leave(3));
+    h.grant(${priceMc(cert, 3)});
+    buy('paper.cert');
+    fb.last.push(leave(4));`,
+    { keys: true },
+  );
+  await expect.poll(() => page.evaluate(() => window.__hts!.audio().state)).toBe('running');
+  // zones 2 and 3 finished at once (the crew's last pieces of each), then zone 4 a second later, while their
+  // papers fall; played on at 30 frames a second until the last paper has gone and the pop is down
+  const r = (await inPage(
+    page,
+    `const pop = () => {
+      const els = document.querySelectorAll('.stars-pop');
+      return { n: els.length, show: els.length > 0 && els[0].classList.contains('show'), text: els.length > 0 ? els[0].textContent : '' };
+    };
+    for (let i = 0; i < 40 && pop().show; i++) h.advance(0.25, 4);
+    if (pop().show) throw new Error('the stars pop is still up from the staging');
+    const f0 = h.feedback();
+    const a0 = h.audio();
+    const e0 = h.state().stars.earned;
+    const rows = [];
+    h.thinTile(0, fb.last[0], 'crew');
+    h.thinTile(0, fb.last[1], 'crew');
+    for (let i = 0; i < 300; i++) {
+      if (i === 30) h.thinTile(0, fb.last[2], 'crew');
+      h.advance(1 / 30, 30);
+      const f = h.feedback();
+      const p = pop();
+      rows.push({
+        alive: f.confettiAlive,
+        fired: f.confetti - f0.confetti,
+        cut: f.cutShort.confetti - f0.cutShort.confetti,
+        full: f.cutShort.confettiFull - f0.cutShort.confettiFull,
+        bursts: f.juice.confettiBursts - f0.juice.confettiBursts,
+        held: f.juice.confettiHeld - f0.juice.confettiHeld,
+        zones: (f.events.zoneDone ?? 0) - (f0.events.zoneDone ?? 0),
+        sawConfetti: (f.sights.confetti ?? 0) - (f0.sights.confetti ?? 0),
+        starEvents: (f.events.stars ?? 0) - (f0.events.stars ?? 0),
+        sawPop: (f.sights.starsPop ?? 0) - (f0.sights.starsPop ?? 0),
+        stars: h.state().stars.earned - e0,
+        pops: p.n,
+        show: p.show,
+        text: p.text,
+      });
+      if (i > 60 && f.confettiAlive === 0 && !p.show) break;
+    }
+    const f1 = h.feedback();
+    const a1 = h.audio();
+    return { rows, jingles: (f1.sounds.jingle ?? 0) - (f0.sounds.jingle ?? 0), dropped: a1.dropped - a0.dropped };`,
+  )) as { rows: FallFrame[]; jingles: number; dropped: number };
+  const rows = r.rows;
+  const end = rows[rows.length - 1];
+  const fallen = rows.map((x) => x.alive > 0).lastIndexOf(true) + 1;
+  const most = Math.max(...rows.map((x) => x.alive));
+  const shown = rows.map((x) => (x.show ? '1' : '0')).join('');
+  console.log(
+    `[feedback] confetti: zones finished ${rows[0].zones} at once and ${rows[30].zones - rows[29].zones} a second later; papers alive at most ${most} (frame by frame, every 10th: ${rows.filter((_, i) => i % 10 === 0).map((x) => x.alive).join(' ')}); ` +
+      `one fall of ${(fallen / 30).toFixed(2)} s; papers thrown ${end.fired} in ${end.bursts} bursts (merged past the pool ${end.held}), cut short ${end.cut}, refused a place ${end.full}; ` +
+      `stars ${end.stars} in ${end.starEvents} events, the pop ${shown.indexOf('0') < 0 ? 'up throughout' : `up for ${shown.indexOf('0') / 30} s`} reading ${rows.filter((x) => x.show).map((x) => x.text).filter((t, i, a) => a.indexOf(t) === i).join(', ')}; jingles ${r.jingles}, sounds dropped ${r.dropped}`,
+  );
+  // the scene: two zones at once, the third a second later while the first papers fall
+  expect(rows[0].zones).toBe(2);
+  expect(rows[29].zones).toBe(2);
+  expect(rows[30].zones).toBe(3);
+  expect(rows[30].alive, 'papers falling when the third zone is finished').toBeGreaterThan(0);
+  // the cap held, and full at once: the pair's 280 papers past it took the pool and the rest waited
+  expect(most, 'papers alive at once').toBe(FEEDBACK_CAPS.confetti);
+  for (const x of rows) expect(x.alive).toBeLessThanOrEqual(FEEDBACK_CAPS.confetti);
+  // one fall: papers alive from the first frame to the last without a break, going on past the time one burst
+  // takes after the third zone (its papers came down after those before them) and then gone
+  expect(rows.slice(0, fallen).every((x) => x.alive > 0), 'one fall, without a break').toBe(true);
+  expect(fallen / 30 - 1, 'the fall after the third zone').toBeGreaterThan(CONFETTI_LIFE * 1.15 + 0.18);
+  expect(end.alive).toBe(0);
+  // every zone's papers thrown, none written over or refused, none merged away (the pool's worth was never past)
+  expect(end.fired, 'papers thrown').toBe(3 * CONFETTI_BURST);
+  expect(end.cut, 'papers written over while falling').toBe(0);
+  expect(end.full, 'papers refused a place').toBe(0);
+  expect(end.held).toBe(0);
+  // the pair in one burst, the third in another: its sight once per burst, no more often than the zones
+  expect(end.bursts).toBe(2);
+  expect(end.sawConfetti).toBe(2);
+  expect(r.jingles, "the zones' jingles").toBe(3);
+  expect(r.dropped, 'sounds dropped').toBe(0);
+  // the stars: one pop on the display, never one element per star, reading the sum of what came since it went up
+  for (const x of rows) expect(x.pops, 'stars pops on the display').toBe(1);
+  let base = 0;
+  for (let i = 0; i < rows.length; i++) {
+    if (rows[i].show && i > 0 && !rows[i - 1].show) base = rows[i - 1].stars;
+    if (rows[i].show) expect(rows[i].text, `the pop at frame ${i}`).toBe('+' + (rows[i].stars - base));
+  }
+  // up from the pair's stars without a break; the third zone's came while it showed and were added to it, and it
+  // went down two seconds after the last of them (the row's 2 s)
+  expect(rows[0].show, "the pair's stars popped").toBe(true);
+  expect(rows[0].stars, "the pair's stars").toBeGreaterThan(0);
+  const down = rows.findIndex((x) => !x.show);
+  expect(down, 'the pop went down').toBeGreaterThan(30);
+  const sum = rows[down - 1].stars;
+  expect(sum, 'stars added to the pop while it showed').toBeGreaterThan(rows[0].stars);
+  const lastIn = rows.findIndex((x) => x.stars === sum);
+  expect(lastIn).toBeGreaterThanOrEqual(30);
+  expect((down - lastIn) / 30, 'seconds the pop stayed up after the last stars in it').toBeCloseTo(FEEDBACK.stars.secs, 0);
+  expect(end.sawPop, 'the pop recorded once a stars event, no more').toBeLessThanOrEqual(end.starEvents);
+});
+
+/** The wipes' window of the 4h test. */
+interface WipeRun {
+  fed: number;
+  frames: number;
+  most: Record<string, number>;
+  tiles: number;
+  zones: number;
+  sheens: Record<string, number>;
+  waiting: number;
+  wipes: number;
+  cut: Record<string, number>;
+  leapOver: number;
+  sounds: Record<string, number>;
+  dropped: number;
+}
+
+/** A display frame at the inlets: where the player stands, the counters drawn (and those rolling), the pour's pieces and what they stood for. */
+interface InletFrame {
+  at: [number, number];
+  drawn: number[];
+  rolling: number[];
+  pours: number;
+  pourFor: number;
+  rattle: number;
+  pouchN: number;
+}
+
+interface PourRun {
+  inlet: number;
+  n0: number;
+  rows: InletFrame[];
+  width: number;
+  counters: { inlet: number; shown: number; target: number; rolling: boolean }[];
+  sights: Record<string, number>;
+  sounds: Record<string, number>;
+  events: Record<string, number>;
+  cut: Record<string, number>;
+  dropped: number;
+}
+
+/** The counters the table's cap allows from (u, v): the chute within its range, then the nearest others within theirs (render/counters.ts). */
+function countersFrom(inlets: readonly (readonly [number, number, number])[], u: number, v: number): { drawn: number[]; near: number } {
+  const drawn: number[] = [];
+  for (let i = 0; i < inlets.length; i++) if (inlets[i][2] === 0 && surfDist(u, v, inlets[i][0], inlets[i][1]) <= CHUTE_RANGE) drawn.push(i);
+  const others = inlets
+    .map(([iu, iv, kind], i) => ({ i, kind, d: surfDist(u, v, iu, iv) }))
+    .filter((o) => o.kind !== 0 && o.d < OTHER_RANGE)
+    .sort((a, b) => a.d - b.d || a.i - b.i);
+  for (const o of others) if (drawn.length < FEEDBACK_CAPS.counters) drawn.push(o.i);
+  return { drawn, near: others.length };
+}
+
+test("the 4h fixture: the crew finishing 60 tiles a second around the player (wipes six tiles across, eight sheens), then sixteen inlets near the chute (eight counters, the chute's and the nearest) and the late-game pour (six pieces a frame, the stream as wide as the rate, its sights and sounds)", async ({ page }) => {
+  test.setTimeout(400_000);
+  await stage(page, `h.fixture('4h'); h.advance(1, 10);`, { keys: true });
+  await expect.poll(() => page.evaluate(() => window.__hts!.audio().state)).toBe('running');
+  // the wipes: two open tiles within 30 m finished by the crew every frame for a second and a half (through the
+  // rules: the hooks' tile thinning, credited to the ants), and zone 8's last tiles a third of a second in (its
+  // wipe rolls over the zone in a slot of its own, its confetti falls); then on until no wipe waits for a slot
+  const w = (await inPage(
+    page,
+    `const me = h.state().player;
+    fb.work = [me.u, me.v];
+    const mid = (i) => [((i & ${TU - 1}) * 8 + 4) * ${DU}, -${V_MAX} + ((i >> ${TU_SHIFT}) * 8 + 4) * ${DV}];
+    const all = h.tiles(Array.from({ length: ${TU * TV} }, (_, i) => i));
+    const near = [];
+    const z8 = [];
+    for (let i = 0; i < all.length; i++) {
+      if (all[i][1] === 0 || all[i][2] !== 0 || all[i][4] !== 1) continue;
+      if (all[i][3] === 8) {
+        z8.push(i);
+        continue;
+      }
+      const [u, v] = mid(i);
+      if (Math.hypot(Math.atan2(Math.sin(u - me.u), Math.cos(u - me.u)) * ${R_MAJOR}, (v - me.v) * ${R_TUBE}) < 30) near.push(i);
+    }
+    if (near.length < 200) throw new Error('only ' + near.length + ' open tiles within 30 m at four hours');
+    if (z8.length === 0 || z8.length > 4) throw new Error('zone 8 has ' + z8.length + ' open tiles at four hours');
+    let seed = 12345;
+    for (let i = near.length - 1; i > 0; i--) {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      const j = seed % (i + 1);
+      [near[i], near[j]] = [near[j], near[i]];
+    }
+    h.audioDo('resetPeak');
+    const f0 = h.feedback();
+    const a0 = h.audio();
+    const most = { span: 0, sheens: 0, rect: 0, waiting: 0, leaps: 0, confetti: 0 };
+    let last = f0;
+    let fed = 0;
+    let frames = 0;
+    for (let i = 0; i < 165; i++) {
+      if (i < 45) for (let n = 0; n < 2; n++) h.thinTile(0, near[fed++], 'crew');
+      if (i === 10) for (const t of z8) h.thinTile(0, t, 'crew');
+      h.advance(1 / 30, 30);
+      frames++;
+      const f = h.feedback();
+      const s = f.sheens.now;
+      most.span = Math.max(most.span, s.span);
+      most.sheens = Math.max(most.sheens, s.rect + s.zone + s.wave);
+      most.rect = Math.max(most.rect, s.rect);
+      most.waiting = Math.max(most.waiting, s.waiting);
+      most.leaps = Math.max(most.leaps, f.leaps - last.leaps);
+      most.confetti = Math.max(most.confetti, f.confettiAlive);
+      last = f;
+      if (i >= 45 && s.waiting === 0) break;
+    }
+    const f = last;
+    const minus = (x, y) => Object.fromEntries(Object.keys(x).filter((k) => typeof x[k] === 'number').map((k) => [k, x[k] - (y[k] ?? 0)]));
+    return {
+      fed,
+      frames,
+      most,
+      tiles: (f.events.tileDone ?? 0) - (f0.events.tileDone ?? 0),
+      zones: (f.events.zoneDone ?? 0) - (f0.events.zoneDone ?? 0),
+      sheens: minus(f.sheens, f0.sheens),
+      waiting: f.sheens.now.waiting,
+      wipes: (f.sights.wipe ?? 0) - (f0.sights.wipe ?? 0),
+      cut: minus(f.cutShort, f0.cutShort),
+      leapOver: f.juice.leapOver - f0.juice.leapOver,
+      sounds: minus(f.sounds, f0.sounds),
+      dropped: h.audio().dropped - a0.dropped,
+    };`,
+  )) as WipeRun;
+  const nz = (o: Record<string, number>): string => list(Object.fromEntries(Object.entries(o).filter(([, v]) => v !== 0)));
+  console.log(
+    `[feedback] 4h wipes: ${w.fed} tiles within 30 m finished by the crew in ${(45 / 30).toFixed(1)} s (and zone 8's last), ${w.tiles} tiles finished in all over ${(w.frames / 30).toFixed(2)} s; ` +
+      `most in a frame ${nz(w.most)}; sheens ${nz(w.sheens)}; wipe sights ${w.wipes}; pieces cut short ${nz(w.cut) || 'none'}; sounds dropped ${w.dropped}`,
+  );
+  expect(w.fed).toBe(90);
+  expect(w.zones, 'zone 8 finished').toBe(1);
+  // every merged wipe within six tiles each way, and the sheens within their eight, zone 8's roll among them
+  expect(w.most.span, "a merged wipe's tiles across").toBeLessThanOrEqual(FEEDBACK_CAPS.wipeSpan);
+  expect(w.most.sheens, 'sheens at once').toBeLessThanOrEqual(FEEDBACK_CAPS.sheens);
+  expect(w.sheens.zone, "zone 8's wipe").toBe(1);
+  // past the slots the tiles joined a wipe or waited, and every finished tile's wipe started (or it lay beyond
+  // 40 m): none dropped
+  expect(w.sheens.merged, 'tiles merged into a wipe').toBeGreaterThan(0);
+  expect(w.sheens.waited, 'frames a cluster waited for a slot').toBeGreaterThan(0);
+  expect(w.waiting).toBe(0);
+  expect(w.sheens.rect + w.sheens.far, 'tiles lit or beyond view').toBe(w.tiles);
+  expect(w.sheens.rect).toBeGreaterThanOrEqual(w.fed);
+  expect(w.wipes, 'the wipe sight, once a tile lit').toBe(w.sheens.rect);
+  // the rest of the tiles' row held too: their pieces, their confetti, their sound
+  expect(w.most.leaps, 'leaping pieces a frame').toBeLessThanOrEqual(FEEDBACK_CAPS.leapsPerFrame);
+  expect(w.leapOver, 'tiles past the leap queue').toBe(0);
+  for (const [pool, n] of Object.entries(w.cut)) if (pool !== 'gustFull' && pool !== 'blastFull') expect(n, `pieces of the ${pool} pool cut short`).toBe(0);
+  expect(w.most.confetti, "zone 8's confetti").toBeGreaterThan(0);
+  expect(w.most.confetti).toBeLessThanOrEqual(FEEDBACK_CAPS.confetti);
+  expect(w.sounds.shimmer ?? 0, 'the tiles above four a second: one shimmer').toBeGreaterThan(0);
+  expect(w.sounds.jingle ?? 0, "zone 8's jingle").toBe(1);
+  expect(w.dropped, 'sounds dropped').toBe(0);
+
+  // the inlets: the sixteen besides the chute moved (moving is free, D42) into a grid of four by four beside the
+  // Pass, all of them within 25 m of the chute; the pouch filled with the scraper where the player worked, then
+  // poured at the chute, and again at a tube inlet in the middle of the grid: 45 frames each, at 30 a second
+  const stand = [(chute.x + 1.3 * Math.cos(chute.facing)) / R_MAJOR, (chute.y + 1.3 * Math.sin(chute.facing)) / R_TUBE];
+  const face = [(chute.x + 0.262 * Math.cos(chute.facing)) / R_MAJOR, (chute.y + 0.262 * Math.sin(chute.facing)) / R_TUBE];
+  const p = (await inPage(
+    page,
+    `const inl = h.inletsAt();
+    const xs = [7.3, 11.9, 16.6, 21.2];
+    const ys = [-6.0, -1.6, 3.0, 7.6];
+    let g = 0;
+    for (let i = 0; i < inl.length; i++) {
+      if (inl[i][2] === 0) continue;
+      if (g >= 16) throw new Error('more than sixteen inlets besides the chute at four hours');
+      const x = xs[g % 4];
+      const y = ys[g >> 2];
+      g++;
+      if (!h.command({ t: 'move', kind: inl[i][2] === 1 ? 'inlet' : 'post', index: i, u: x / ${R_MAJOR}, v: y / ${R_TUBE} })) throw new Error('inlet ' + i + ' could not be moved to ' + x + ', ' + y);
+    }
+    const placed = h.inletsAt();
+    const pourAt = (stand, look) => {
+      h.teleport(fb.work[0], fb.work[1]);
+      if (!h.command({ t: 'tool', tool: ${TOOL_SCRAPER} })) throw new Error('no scraper at four hours');
+      h.advance(0.2, 10);
+      ${SCRAPE_TO(0.06)}
+      const n0 = h.state().pouchN;
+      h.teleport(stand[0], stand[1]);
+      h.lookAt(look[0], look[1], 0.3);
+      const f0 = h.feedback();
+      const a0 = h.audio();
+      const rows = [];
+      let last = f0;
+      let inlet = -1;
+      for (let i = 0; i < 45; i++) {
+        h.advance(1 / 30, 30);
+        const f = h.feedback();
+        const st = h.state();
+        if (inlet < 0 && (f.events.pourStart ?? 0) > (f0.events.pourStart ?? 0)) inlet = h.feedback().counters.find((c) => c.target > 0 && c.shown < c.target)?.inlet ?? -2;
+        rows.push({
+          at: [st.player.u, st.player.v],
+          drawn: f.counters.map((c) => c.inlet),
+          rolling: f.counters.filter((c) => c.rolling).map((c) => c.inlet),
+          pours: f.pours - last.pours,
+          pourFor: f.pourFor - last.pourFor,
+          rattle: h.audio().loops.rattle ?? 0,
+          pouchN: st.pouchN,
+        });
+        last = f;
+      }
+      const minus = (x, y) => Object.fromEntries(Object.keys(x).filter((k) => x[k] !== (y[k] ?? 0)).map((k) => [k, x[k] - (y[k] ?? 0)]));
+      return { inlet, n0, rows, width: last.streamWidth, counters: last.counters, sights: minus(last.sights, f0.sights), sounds: minus(last.sounds, f0.sounds), events: minus(last.events, f0.events), cut: minus(last.cutShort, f0.cutShort), dropped: h.audio().dropped - a0.dropped };
+    };
+    const atChute = pourAt(${JSON.stringify(stand)}, ${JSON.stringify(face)});
+    // the tube inlet nearest the middle of the grid, the player a metre short of it
+    let mid = -1;
+    let md = Infinity;
+    for (let i = 0; i < placed.length; i++) {
+      if (placed[i][2] !== 1) continue;
+      const d = Math.hypot(placed[i][0] * ${R_MAJOR} - 14.25, placed[i][1] * ${R_TUBE} - 0.8);
+      if (d < md) {
+        md = d;
+        mid = i;
+      }
+    }
+    const [mu, mv] = placed[mid];
+    const atGrid = pourAt([mu - 1 / (${R_MAJOR} + ${R_TUBE} * Math.sin(mv)), mv], [mu, mv]);
+    return { placed, mid, pourRate: h.derived().pourRate, runs: [atChute, atGrid] };`,
+  )) as { placed: [number, number, number][]; mid: number; pourRate: number; runs: PourRun[] };
+  const chuteIndex = p.placed.findIndex((x) => x[2] === 0);
+  const wide = pourWidth(p.pourRate);
+  for (const [k, run] of p.runs.entries()) {
+    const where = k === 0 ? 'at the chute' : `at inlet ${p.mid} in the grid`;
+    const want = k === 0 ? chuteIndex : p.mid;
+    const poured = run.rows.reduce((n, x) => n + x.pourFor, 0);
+    const pieces = run.rows.map((x) => x.pours);
+    const rattled = run.rows.filter((x) => x.rattle > 0).length;
+    const c = run.counters.find((x) => x.inlet === want);
+    console.log(
+      `[feedback] 4h pour ${where}: ${run.n0} sprinkles at ${p.pourRate}/s (instant deposit): pieces a frame ${pieces.filter((x) => x > 0).join(' ')} standing for ${poured}, stream ${run.width.toFixed(3)} m wide (a new shift's ${pourWidth(STAT_DEFAULTS.pourRate).toFixed(3)}); ` +
+        `counters drawn ${run.rows[run.rows.length - 1].drawn.join(' ')} (of ${countersFrom(p.placed, ...run.rows[run.rows.length - 1].at).near} within ${OTHER_RANGE} m and the chute), the poured one at ${c ? `${c.shown} of ${c.target}` : 'not drawn'}; ` +
+        `rattle heard ${(rattled / 30).toFixed(2)} s; sights ${list(run.sights)}; sounds ${list(run.sounds)}; events ${list(run.events)}`,
+    );
+    // the counters: at most eight, the chute's among them, the nearest others chosen, with more than eight near
+    for (const [i, x] of run.rows.entries()) {
+      if (i < 2) continue;
+      const exp = countersFrom(p.placed, x.at[0], x.at[1]);
+      expect(exp.near, `${where}: inlets within ${OTHER_RANGE} m`).toBeGreaterThan(FEEDBACK_CAPS.counters);
+      expect(x.drawn.length, `${where}: counters drawn`).toBeLessThanOrEqual(FEEDBACK_CAPS.counters);
+      expect(x.drawn, `${where}: counters drawn, frame ${i}`).toEqual(exp.drawn);
+      expect(x.drawn).toContain(chuteIndex);
+    }
+    // the inlet poured into took the delivery: its counter drawn, rolled up and holding the run's total
+    expect(run.inlet, `${where}: the inlet whose counter ran`).toBe(want);
+    expect(run.rows.some((x) => x.rolling.includes(want)), `${where}: its counter rolled`).toBe(true);
+    expect(c?.target, `${where}: its counter's total`).toBe(run.n0);
+    expect(c?.shown).toBe(run.n0);
+    // the pour: the whole pouch in one tick, at most six pieces a frame standing for all of it, in a stream as
+    // wide as the rate
+    expect(run.n0).toBeGreaterThan(500);
+    expect(run.rows[run.rows.length - 1].pouchN).toBe(0);
+    for (const n of pieces) expect(n, `${where}: poured pieces a frame`).toBeLessThanOrEqual(POUR_PIECES_PER_FRAME);
+    expect(pieces.reduce((a, b) => a + b, 0)).toBe(POUR_PIECES_PER_FRAME);
+    expect(poured, `${where}: sprinkles the pieces stood for`).toBe(run.n0);
+    expect(run.width, `${where}: the stream's half-width`).toBe(wide);
+    expect(run.width).toBeGreaterThan(pourWidth(STAT_DEFAULTS.pourRate) * 2);
+    // its sights and sounds, every one of the two rows': heard as a pour, not a click
+    expect(run.events.pourStart).toBe(1);
+    expect(run.events.pourEnd).toBe(1);
+    for (const s of [...FEEDBACK.pourStart.seen, ...FEEDBACK.pourEnd.seen]) expect(run.sights[s] ?? 0, `${where}: the sight '${s}'`).toBeGreaterThan(0);
+    for (const s of [...FEEDBACK.pourStart.sound, ...FEEDBACK.pourEnd.sound]) expect(run.sounds[s] ?? 0, `${where}: the sound '${s}'`).toBeGreaterThan(0);
+    expect(run.sounds.tally, `${where}: the tally's ticks`).toBeGreaterThanOrEqual(4);
+    expect(run.sounds.register, `${where}: one register`).toBe(1);
+    expect(rattled / 30, `${where}: seconds the rattle was heard`).toBeGreaterThanOrEqual(RUN_HEARD - 2 / 30);
+    expect(run.dropped, `${where}: sounds dropped`).toBe(0);
+    for (const [pool, n] of Object.entries(run.cut)) if (pool !== 'gustFull' && pool !== 'blastFull') expect(n, `${where}: pieces of the ${pool} pool cut short`).toBe(0);
+  }
 });
 
 test('every row of the feedback table has a case here, and the cases together fire all of each row @check', async () => {

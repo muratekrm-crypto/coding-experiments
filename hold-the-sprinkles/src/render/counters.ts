@@ -38,8 +38,8 @@ const DIGIT_H = 0.08;
 const CHUTE_FACE: readonly [number, number] = [0.262, 0.5];
 const SWIVEL: Record<number, readonly [number, number]> = { 1: [0.115, 0.42], 2: [0.12, 0.56] };
 /** Counters are drawn for the chute within this many metres, and for other inlets within this many. */
-const CHUTE_RANGE = 45;
-const OTHER_RANGE = 25;
+export const CHUTE_RANGE = 45;
+export const OTHER_RANGE = 25;
 /** How fast a counter closes on its run's count, a second (as a share of what is left), and a swivel turns (radians a second). */
 const ROLL_RATE = 12;
 const SWIVEL_RATE = 4;

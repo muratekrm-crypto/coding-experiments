@@ -30,7 +30,7 @@ import { FILL_DIR, KEY_DIR, groundOf } from './rig.ts';
 import { SPOT, SpotlightClock } from './spotlight.ts';
 import { BLOB_SLOTS, makeDonut, type DonutUniforms } from './donut.ts';
 import { Highlight, SprinkleField, makeToppingAssets, pieceAsset, setCandyFizz, setToppingColours, type FieldQuality, type ToppingAssets } from './field.ts';
-import { Effects, FLAG_MOUTH, POST_FLIGHT, POST_MOUTHS, POUR_PIECES_PER_FRAME, SWARM_FLIGHT, SWARM_MOUTH, VAC_FLIGHT, WIND_ALPHA, WIND_ALPHA_CALM } from './fx.ts';
+import { Effects, FLAG_MOUTH, POST_FLIGHT, POST_MOUTHS, POUR_PIECES_PER_FRAME, SWARM_FLIGHT, SWARM_MOUTH, VAC_FLIGHT, WIND_ALPHA, WIND_ALPHA_CALM, pourWidth } from './fx.ts';
 import { BLAST_RATE, BURST_RATE, BURST_SIZE, POP_FX_RANGE, Rate, RateCap, SPARKS_PER_POP, SPARK_RATE, SPARK_WIDTH, blastAzimuth, inBlast, type Planned } from './pops.ts';
 import { Hand } from './hand.ts';
 import { Juice } from './juice.ts';
@@ -1287,12 +1287,13 @@ export class GameRenderer {
     return best;
   }
 
-  /** Draw n poured sprinkles, at most a few a frame; a faster pour makes a wider stream instead. */
+  /** Draw n poured sprinkles, at most a few a frame; a faster pour makes a wider stream instead (the pieces stand for all n). */
   private pourPieces(sim: Sim, n: number): void {
     if (n <= 0) return;
     saw('stream');
     const pieces = Math.min(n, POUR_PIECES_PER_FRAME);
-    const width = Math.min(0.12, 0.012 + 0.006 * Math.sqrt(sim.d.pourRate));
+    const width = pourWidth(sim.d.pourRate);
+    this.fx.stream(n, width);
     let total = 0;
     for (let i = 0; i < this.pouchMix.length; i++) total += this.pouchMix[i];
     for (let k = 0; k < pieces; k++) {

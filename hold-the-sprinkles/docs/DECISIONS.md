@@ -6793,3 +6793,84 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected:* marking MS-003 done on the finished table (it hides that part of the feel came late);
     leaving it out of the record (most of it was met, and a maintainer would otherwise have to guess why the
     row stayed open).
+- **D430. Confetti from zones finished close together is one fall, and a paper is never written over (M6,
+  job M6-16b; VER-045, JUICE-015).**
+  - The brief's layer 10 asks that "merging and caps hold at late-game event rates". The feedback table: 240
+    confetti pieces at once, and "a second zone finished while the confetti falls adds to the same fall".
+  - Found: the room for a second burst came from a timer, not from the papers alive. With two zones finished
+    at once and a third a second later, 340 of 420 papers were thrown: 100 of them over papers still
+    falling, and 80 not at all. The fall was over 4.1 s after it began.
+  - Now: zones finished in one frame make one burst (one `confetti` sight). A paper takes only a free place
+    in the pool (`emitFree`, `src/render/fx.ts`). Papers with no room wait (`src/render/juice.ts`) and are
+    thrown as the first ones land, so the fall goes on longer. At most a pool's worth (240) waits; past
+    that, papers merge into the fall, which stands for every zone in it (`confettiHeld`). `CONFETTI_CAP`
+    reads the table.
+  - Measured (`tests/e2e/feedback.spec.ts`, 'confetti: two zones finished together and a third while the
+    papers fall'): at most 240 papers alive, one fall of 6.00 s without a break, 420 papers in 2 bursts,
+    none cut short, refused or merged away. The old code fails it.
+  - *Rejected:* writing over the oldest papers (they vanish in mid-air); a larger pool (every place is drawn
+    every frame, as D426 found); throwing the third zone's papers at the cost of the first's (the same
+    vanishing).
+- **D431. A merged gloss wipe spans at most six tiles each way; with no sheen free, a wipe joins one in
+  flight that it fits with, or waits (M6, job M6-16b; VER-045, JUICE-015).**
+  - The table: tiles finished close together within a frame are one wipe, six tiles each way at most, and
+    eight sheens at once within 40 m.
+  - Found, at the 4-hour fixture with the crew finishing 60 tiles a second around the player: with every
+    slot taken, a cluster joined the youngest wipe in flight however far away it was, so one wipe spanned 34
+    tiles; and a cluster with no tile wipe in flight to join was dropped.
+  - Now (`src/render/sheen.ts`): a frame's tiles form clusters within six tiles each way. A cluster takes a
+    free slot (two stay kept for zone wipes and waves); otherwise it joins the youngest tile wipe in flight
+    that it fits with within six tiles each way, which starts over across both; otherwise it waits a frame
+    or a few. Waiting tiles go first, with no range check (they were in range when they were finished). A
+    wipe is never dropped and never wider.
+  - The test counters change meaning: `fired.rect` counts tiles whose wipe started, once each (it used to
+    count tiles in range when they were finished); `merged` counts tiles whose wipe was another's; `waited`
+    counts the frames a cluster waited.
+  - Measured ('the 4h fixture: the crew finishing 60 tiles a second around the player'): 108 tiles in 1.93
+    s; in one frame at most a span of 6 tiles, 6 of 8 sheens and 21 tiles waiting; 93 tiles lit and 15 too
+    far, all 108 accounted for; 65 merged; none dropped. `tests/rules/wipes.test.ts`: at 15 to 240 tiles a
+    second the span stays at most 6 and the slots at most 8, every tile is lit, and the wait drains in under
+    90 frames. Both fail on the old code.
+  - *Rejected:* more slots (each is a sweep drawn on the glaze, and the table says eight); joining the
+    youngest wipe at any distance (34 tiles across); dropping a cluster that fits nowhere (a finished tile
+    with no wipe).
+- **D432. A pour begun and ended between two display frames is heard out (M6, job M6-16b; VER-045).**
+  - Found: with Instant Deposit a pour starts and ends in one tick (D39). At four hours the rattle loop
+    started and stopped in the same frame: counted as played but never heard (its gain ramps up over 0.05
+    s), no tally ticked, and only the register sounded.
+  - Now (`src/audio/sfx.ts`): a run that ends before any display frame since its start rattles on for
+    `RUN_HEARD` = 0.6 s, with a tally that races up over it (its gaps closing from 0.16 s to 0.06 s) as the
+    counter rolls to the run's total; then the register closes it at the run's gain. A run that a frame saw
+    ends as before, so the tests built on its timing are unchanged. A new run closes a waiting one with its
+    register. While the world is stopped, a waiting run stays silent. The hopper's unload shares the code
+    (with `rideOnPour` the whole hopper unloads at once).
+  - Measured (the 4h case): 898 sprinkles at 463.5 a second; the rattle heard 0.57 s, the tally 5 times, the
+    register once, no sound dropped. `tests/sound/bank.test.ts` 'hears out a pour that began and ended
+    between two frames'. Both fail without the change.
+  - *Rejected:* holding every short run open for 0.6 s (it changes ordinary pours and the timing their tests
+    rely on); scheduling the ticks and the register ahead with the engine's delay (the engine counts a voice
+    and checks the cap when a sound is scheduled, not when it is heard, and scheduled sounds play on while
+    the world is stopped); reading the counter's roll in the renderer (the sound would then depend on what
+    is drawn).
+- **D433. The caps the late-game window does not reach are shown in two staged cases (M6, job M6-16b;
+  VER-045).**
+  - The window of D425 cannot reach them: at four hours a zone finishes rarely, the crew finishes about one
+    tile a second within 40 m, no spot has more than 8 inlets within 25 m, and a pour ends in the tick it
+    starts.
+  - The confetti case: a new shift with zones 2, 3 and 4 certified, each cleared through the rules but for
+    one tile left just short of its Clean Sweep. Two are finished in one frame and the third a second later,
+    at 30 frames a second. Every frame records the papers alive, thrown, cut short and refused, and the
+    stars' pop (one element, reading +4 then +6).
+  - The 4h case, in three parts:
+    - the wipes: two open tiles within 30 m thinned by the crew each frame for 45 frames, with zone 8's last
+      tiles;
+    - the counters: the 16 inlets other than the chute moved by the rules' `move` command into a 4 × 4 grid
+      9 to 23 m from the chute; at the chute and at the grid's middle inlet, the counters drawn are compared
+      every frame with "the chute's and the nearest within 25 m" (8 counters);
+    - the pour: the scraper's take poured at both spots, 6 pieces a frame standing for all 898, in a stream
+      0.120 m in half-width against a new shift's 0.039.
+  - The late-game window also records the wipe span and the confetti alive. New records for the tests:
+    `pourFor`, `streamWidth`, `confettiAlive`, `confettiFull`, and the sheens' `waiting` and `waited`.
+  - *Rejected:* a longer late-game window (it still finishes no two zones at once and crowds no inlets); a
+    fixture with a crew that finishes 60 tiles a second (no stage of play has one: the rate is staged with
+    the hooks' tile thinning, and the rules finish the tiles).

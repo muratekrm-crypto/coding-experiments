@@ -11,6 +11,7 @@ import {
   ENGINE_IDLE_AFTER,
   ENGINE_IDLE_FLOOR,
   POPS_PER_FRAME,
+  RUN_HEARD,
   SHIMMER_ABOVE,
   Sfx,
   buyRate,
@@ -344,6 +345,81 @@ describe('the sound bank', () => {
     sfx.event({ t: 'unloadEnd', inlet: 0, n: 500, mc: 5000 }, sim);
     expect(rattles()).toBe(0);
     expect(played.filter((n) => n === 'register').length).toBe(2);
+  });
+
+  it('hears out a pour that began and ended between two frames (instant deposit): its rattle and racing tally for RUN_HEARD, then the register (job M6-16b)', () => {
+    const played: { name: string; at: number }[] = [];
+    const loops: { name: string; stopped: boolean; gain: number }[] = [];
+    let now = 0;
+    const fake = {
+      play: (name: string) => void played.push({ name, at: now }),
+      loop: (name: string): LoopHandle => {
+        const l = { name, stopped: false, gain: 0 };
+        loops.push(l);
+        return { setGain: (g) => void (l.gain = g), setRate: () => undefined, stop: () => void (l.stopped = true) };
+      },
+    } as unknown as AudioEngine;
+    const sfx = new Sfx(fake);
+    const sim = newSim();
+    const dt = 1 / 60;
+    const frame = (live = true): void => {
+      now += dt;
+      sfx.frame(sim, dt, live);
+    };
+    const rattling = (): boolean => loops.some((l) => l.name === 'rattle' && !l.stopped && l.gain > 0);
+    const times = (name: string): number[] => played.filter((p) => p.name === name).map((p) => p.at);
+    // the late game's pour: the whole pouch in one tick, its start and its end among one frame's events
+    sfx.event({ t: 'pourStart', inlet: 0 }, sim);
+    sfx.event({ t: 'pourEnd', inlet: 0, n: 14_852, mc: 1_500_000_000 }, sim);
+    expect(times('register'), 'no register before the run is heard').toEqual([]);
+    let heard = 0;
+    for (let i = 0; i < 60 && times('register').length === 0; i++) {
+      frame();
+      if (rattling()) heard++;
+    }
+    // heard for RUN_HEARD: the rattle, the tally racing up (closer and closer), then the register, after the ticks
+    expect(heard * dt).toBeGreaterThanOrEqual(RUN_HEARD - dt);
+    expect(heard * dt).toBeLessThanOrEqual(RUN_HEARD + dt);
+    const ticks = times('tally');
+    expect(ticks.length).toBeGreaterThanOrEqual(5);
+    const gaps = ticks.slice(1).map((t, i) => t - ticks[i]);
+    expect(gaps[gaps.length - 1]).toBeLessThan(gaps[0]);
+    expect(times('register')).toHaveLength(1);
+    expect(times('register')[0]).toBeGreaterThanOrEqual(ticks[ticks.length - 1]);
+    expect(rattling()).toBe(false);
+    for (let i = 0; i < 30; i++) frame();
+    expect(times('tally')).toHaveLength(ticks.length);
+    expect(times('register')).toHaveLength(1);
+
+    // heard out only while the world runs: stopped, it waits silent
+    played.length = 0;
+    sfx.event({ t: 'pourStart', inlet: 0 }, sim);
+    sfx.event({ t: 'pourEnd', inlet: 0, n: 900, mc: 90_000_000 }, sim);
+    for (let i = 0; i < 60; i++) frame(false);
+    expect(rattling()).toBe(false);
+    expect(times('tally')).toEqual([]);
+    expect(times('register')).toEqual([]);
+    for (let i = 0; i < 60 && times('register').length === 0; i++) frame();
+    expect(times('tally').length).toBeGreaterThanOrEqual(5);
+    expect(times('register')).toHaveLength(1);
+
+    // a new pour while one is heard out: the first is closed with its register at once, the second rattles on
+    played.length = 0;
+    sfx.event({ t: 'pourStart', inlet: 0 }, sim);
+    sfx.event({ t: 'pourEnd', inlet: 0, n: 900, mc: 90_000_000 }, sim);
+    frame();
+    sim.s.pourInlet = 1;
+    sfx.event({ t: 'pourStart', inlet: 1 }, sim);
+    expect(times('register')).toHaveLength(1);
+    frame();
+    expect(rattling()).toBe(true);
+
+    // a pour a frame saw going ends as it always has: the rattle stops and the register rings with the end
+    played.length = 0;
+    sim.s.pourInlet = -1;
+    sfx.event({ t: 'pourEnd', inlet: 1, n: 40, mc: 400 }, sim);
+    expect(times('register')).toHaveLength(1);
+    expect(loops.filter((l) => l.name === 'rattle' && !l.stopped)).toHaveLength(0);
   });
 
   it('pops each piece of a chain on its own, then merges them into a crackle that follows the pops a second', () => {

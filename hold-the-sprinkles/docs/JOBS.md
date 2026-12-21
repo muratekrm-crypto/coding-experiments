@@ -104,7 +104,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M6-16b** The last caps at late-game rates (VER-045, D425): confetti from two zones finished together, a
   merged wipe's span of 6 tiles, the inlets' 8 counters, the pour's 6 pieces a frame and the stars' pop,
   each shown through the recording interfaces, and fixed where one drops; its final runs of `feedback`,
-  `juice`, `audio` and `perf` are also M6-16's on the merged tree. *Running from 2026-12-21* (job M6-16b).
+  `juice`, `audio` and `perf` are also M6-16's on the merged tree. *Ran 2026-12-21, merged* (job M6-16b;
+  D430 to D433): three caps fixed (confetti, the wipe's span, the instant pour's sound) and two shown (the
+  counters, the stars' pop); a counter fault found on the way is M7-16's.
 - **M6-25a** The M6 exit's ledger sweep, read only: for each open row in M6's scope (ART-001, UI-001,
   CMF-027, CMF-038, and the rows whose rest came in M6: GLO-003, WLD-003, WLD-007, WLD-017, WLD-030,
   LOOP-016, TOOL-016, PACE-050, TECH-042, MS-003), the evidence from the merged work, or what is left and
@@ -174,6 +176,12 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   is tested); the page hidden and shown again with hold-or-toggle or the lane lock on (PACE-050:
   `comfort.spec.ts`' background test hides it with nothing toggled). Each through real input, with its
   ledger row.
+- **M7-16** The inlets' counters follow their inlets when one is picked up (job M6-16b).
+  `src/render/counters.ts` keeps each inlet's counter by its place in the list, and the `pickup` event
+  carries no index (`src/sim/place.ts`), so after an inlet is picked up the counters of the inlets after it
+  show their neighbours' last totals, and a new inlet may show an old one, until their next run. Either the
+  event carries the index (a change in `src/sim/`, the saved state unchanged) or the counters are kept by
+  the inlet itself; with a test that fails without the fix.
 - Recurring: a demo for the user after each big update.
 
 ## Tier 3: medium
@@ -523,6 +531,6 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
    streams, two at a time (D340): M6-9, M6-14, M6-20, M6-24, M6-15; and M6-7, M6-19, M6-21, M6-16, M6-16b,
    M6-25b. From 2026-12-21 the first stream's slot takes M7 jobs that keep to their own files, M7-2, M7-9,
    M7-3, M7-7 and then M7-4a, after which the slot stays empty; M6-25 runs with nothing beside it (D391).
-4. M7: M7-1 to M7-13 and M7-15, LG-10 (with the late bands of D190), then M7-14 (the final review) and the
-   demo.
+4. M7: M7-1 to M7-13, M7-15 and M7-16, LG-10 (with the late bands of D190), then M7-14 (the final review)
+   and the demo.
 5. Stretch goals S-1 to S-4, only after every check passes.

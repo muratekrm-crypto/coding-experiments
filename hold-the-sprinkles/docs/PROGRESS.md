@@ -861,6 +861,19 @@ the work does not wait for the answer.
   post mark, "Gold Star", a busbot done out of view), from 6c1428a0, beside M6-16b (D340): the two share
   only the `botDone` row of `src/content/feedback.ts`, and M6-25b holds its browser tests until M6-16b's
   runs are over. Then M6-25 alone (D391).
+- Merged 2026-12-21 at about 20:45 UTC: M6-16b (tier 2, the last caps at late-game rates, D430 to D433),
+  started at about 18:05 UTC. Three of the five caps broke and are fixed, each with a test that fails
+  without its fix: confetti from zones finished close together was written over and lost (100 papers cut
+  short, 80 never thrown) and is now one fall of at most 240 papers, none written over (D430); a merged
+  gloss wipe spanned 34 tiles or was dropped, and now spans at most 6 each way and waits for a slot instead
+  (D431); a pour begun and ended in one tick (Instant Deposit) was never heard, and its rattle and tally now
+  run on for 0.6 s before the register (D432). The inlets' 8 counters and the stars' pop held, and are now
+  shown in two staged cases (D433). VER-045 done; JUICE-015 and VER-044 with new evidence. `npm run check`
+  on the merge: PASS (11/11 steps, 800 s). The job's own runs, which are also M6-16's on the merged tree,
+  each passed the first time: `feedback.spec.ts` 9 of 9 in 8.5 minutes, `juice.spec.ts` 15 of 15 in 61
+  minutes, `audio.spec.ts` 8 of 8, `perf.spec.ts` 5 of 5; the rules 669 (30 find seeds; the new
+  `tests/rules/wipes.test.ts` 3), the sound 67, the content 130. Found on the way, for M7-16: after an inlet
+  is picked up, the counters of the inlets after it show their neighbours' last totals until their next run.
 - Merged 2026-12-21 at about 15:23 UTC: M7-3 (tier 2, the out-of-scope and originality audit, D412 and
   D413), started at about 13:29 UTC in the second slot (D391). Nothing from elsewhere and nothing sent
   anywhere is now mechanical: `tests/content/offline.test.ts` (8 tests, under a second, in every check)
@@ -979,8 +992,8 @@ the work does not wait for the answer.
 (M5 is done, exit met 2026-12-19, D261; its notes follow M4's below.)
 
 ### Next in M6
-- The order in `docs/JOBS.md`: M6-1 to M6-24 and M6-26 to M6-33, then M6-16b (the last caps, D425), M6-25b
-  (the three faults the exit's sweep found) and M6-25, the M6 exit with its demo.
+- The order in `docs/JOBS.md`: M6-1 to M6-24, M6-26 to M6-33 and M6-16b (the last caps, D430 to D433) are
+  done; then M6-25b (the three faults the exit's sweep found) and M6-25, the M6 exit with its demo.
 - Carried from M5: the optional on-screen shift clock
   (`settings.shiftClock` exists, but nothing shows it and the settings screen has no switch for it yet;
   M6-23; best times already use the shift clock, D181); VER-021, text length limits for every table (M6-12).
@@ -1675,6 +1688,9 @@ the work does not wait for the answer.
   - The source is not found. A suspect is the first movement reported when pointer lock returns after a
     screen closes.
   - The margins against the brief's 20% are wide.
+- After an inlet is picked up, the counters of the inlets after it in the list show their neighbours' last
+  totals, and a new inlet may show an old one, until their next run: `src/render/counters.ts` keeps each
+  counter by its place in the list, and the `pickup` event carries no index (found by M6-16b; M7-16).
 - No native speaker has read the Turkish jokes made again in M6-12 (D338) yet.
 - The late game's bands (D190) are met, judged two of three (D237, D255), some with little room: seed 33's
   share at 4:00 (its middle run 79.9% against 80%) and seed 11's purchase gap after 3:00 (118 s against 120

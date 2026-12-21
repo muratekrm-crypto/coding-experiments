@@ -11,10 +11,11 @@
 //
 // Caps (FEEDBACK_CAPS): eight slots at once. Tiles finished close together within a frame (the Glazier, the
 // crew, a drip) make one wipe across all of them, up to six tiles each way; with no slot free a new wipe
-// joins the youngest one (which starts over across the union) rather than being dropped. A merged wipe
-// lights only the finished tiles in its rect, so it never brightens ground that still holds sprinkles. A
-// tile's wipe is drawn only within 40 m of the eye (as candy's sparks), where it is more than a speck. The
-// rolling kinds wait for a slot if none is free (never dropped), and two slots are kept for them.
+// joins the youngest one it fits with within those six (which starts over across the union), and if it fits
+// with none it waits for a slot, a frame or a few: never dropped, and never wider than six tiles (job M6-16b).
+// A merged wipe lights only the finished tiles in its rect, so it never brightens ground that still holds
+// sprinkles. A tile's wipe is drawn only within 40 m of the eye (as candy's sparks), where it is more than a
+// speck. The rolling kinds wait for a slot if none is free (never dropped), and two slots are kept for them.
 
 import { Vector3, Vector4, type IUniform } from 'three';
 import { FEEDBACK_CAPS, FEEDBACK_TIMES } from '../content/feedback.ts';
@@ -42,6 +43,8 @@ export const SHEEN_CALM = 0.6;
 
 /** Slots kept free of tile wipes for the rolling kinds. */
 const ROLL_KEEP = 2;
+/** Clusters of tiles a frame can start (or keep waiting): far more than a 40 m disc holds at six tiles each way. */
+const CLUSTERS = 1024;
 
 interface Slot {
   kind: number;
@@ -71,13 +74,25 @@ interface Roll {
 
 const newSlot = (): Slot => ({ kind: 0, age: 0, secs: 0, ti: 0, tj: 0, ni: 0, nj: 0, corner: 0, cx: 0, cy: 0, r0: 0, r1: 0, zone: 0, strength: 0 });
 
-/** The shortest arc of TU tiles round the ring that covers both arcs [a, a + an) and [b, b + bn): its start and length. */
-export function arcUnion(a: number, an: number, b: number, bn: number): [number, number] {
+const _arc = new Int32Array(2);
+
+/**
+ * The shortest arc of TU tiles round the ring that covers both arcs [a, a + an) and [b, b + bn): its start and
+ * length, in a pair that the next call writes over (read it at once; nothing is allocated).
+ */
+export function arcUnion(a: number, an: number, b: number, bn: number): Int32Array {
   const ab = (((b - a) % TU) + TU) % TU;
   const ba = (((a - b) % TU) + TU) % TU;
   const fromA = Math.max(an, ab + bn);
   const fromB = Math.max(bn, ba + an);
-  return fromA <= fromB ? [a, fromA] : [b, fromB];
+  if (fromA <= fromB) {
+    _arc[0] = a;
+    _arc[1] = fromA;
+  } else {
+    _arc[0] = b;
+    _arc[1] = fromB;
+  }
+  return _arc;
 }
 
 /** The band of a rolling sheen whose front is `front` metres out: wider far off, so it still reads there. */
@@ -99,22 +114,35 @@ export class Sheens {
   readonly uSheenN: IUniform<number> = { value: 0 };
   readonly uSheenGloss: IUniform<Vector3> = { value: new Vector3(...GLOSS_COLOUR) };
   readonly uSheenWave: IUniform<Vector3> = { value: new Vector3(...WAVE_COLOUR) };
-  /** For tests: rect wipes started, merged into another, and left out as too far; zone wipes and waves started. */
-  readonly fired = { rect: 0, merged: 0, far: 0, zone: 0, wave: 0 };
+  /**
+   * For tests: tiles whose wipe started, tiles whose wipe was another's (merged into a cluster, or a cluster into
+   * a wipe in flight), and tiles left out as too far; zone wipes and waves started; and the frames a cluster of
+   * tiles waited for a slot.
+   */
+  readonly fired = { rect: 0, merged: 0, far: 0, zone: 0, wave: 0, waited: 0 };
   /** Fainter with reduced flashing. */
   calm = false;
   private readonly slots: Slot[] = Array.from({ length: FEEDBACK_CAPS.sheens }, newSlot);
-  /** Tiles finished since the last frame. */
-  private readonly pending = new Int32Array(1024);
+  /**
+   * Tiles finished since the last frame, and the tiles of clusters still waiting for a slot (a tile is finished
+   * once a shift, so there is room for every one).
+   */
+  private readonly pending = new Int32Array(TILES);
   private nPending = 0;
-  /** This frame's clusters of them: first tile and span each way, and a tile of each (for its corner). */
-  private readonly clusters = new Int32Array(1024 * 4);
+  private readonly waiting = new Int32Array(TILES);
+  private nWaiting = 0;
+  /** This frame's clusters of them: first tile and span each way; and for each tile taken this frame, its cluster. */
+  private readonly clusters = new Int32Array(CLUSTERS * 4);
+  private readonly members = new Int32Array(TILES);
+  private readonly memberOf = new Int32Array(TILES);
+  /** Per cluster this frame: its tiles, and whether it started (or joined) a wipe. */
+  private readonly size = new Int32Array(CLUSTERS);
+  private readonly started = new Uint8Array(CLUSTERS);
   private readonly rolls: Roll[] = [];
 
   /** A tile was finished (its Clean Sweep). */
   tile(tile: number): void {
     if (this.nPending < this.pending.length) this.pending[this.nPending++] = tile;
-    else this.fired.merged++;
   }
 
   /** A zone finished (SHEEN_ZONE) or certified (SHEEN_WAVE), seen from (u, v): it rolls out from there over the zone. */
@@ -126,13 +154,14 @@ export class Sheens {
   clear(): void {
     for (const s of this.slots) s.kind = 0;
     this.nPending = 0;
+    this.nWaiting = 0;
     this.rolls.length = 0;
     this.uSheenN.value = 0;
   }
 
-  /** Slots in use now, by kind, for tests. */
-  active(): { rect: number; zone: number; wave: number; span: number } {
-    const r = { rect: 0, zone: 0, wave: 0, span: 0 };
+  /** Slots in use now, by kind, the widest rect wipe's tiles across (either way), and the tiles waiting for a slot, for tests. */
+  active(): { rect: number; zone: number; wave: number; span: number; waiting: number } {
+    const r = { rect: 0, zone: 0, wave: 0, span: 0, waiting: this.nWaiting };
     for (const s of this.slots) {
       if (s.kind === SHEEN_RECT) {
         r.rect++;
@@ -151,7 +180,7 @@ export class Sheens {
       if (s.age >= s.secs) s.kind = 0;
     }
     if (this.rolls.length > 0) this.startRolls(tileZone);
-    if (this.nPending > 0) this.startWipes(u, v);
+    if (this.nPending > 0 || this.nWaiting > 0) this.startWipes(u, v);
     this.upload();
   }
 
@@ -203,21 +232,25 @@ export class Sheens {
     const span = FEEDBACK_CAPS.wipeSpan;
     const cl = this.clusters;
     let nc = 0;
-    for (let k = 0; k < this.nPending; k++) {
-      const t = this.pending[k];
+    let nm = 0;
+    // the tiles still waiting for a slot first (they were in range when they were finished), then this frame's
+    const nw = this.nWaiting;
+    const n = nw + this.nPending;
+    let keep = 0;
+    for (let k = 0; k < n; k++) {
+      const t = k < nw ? this.waiting[k] : this.pending[k - nw];
       const ti = t & (TU - 1);
       const tj = t >> TU_SHIFT;
-      const tu = (ti * 8 + 4) * DU;
-      const tv = -V_MAX + (tj * 8 + 4) * DV;
-      if (surfDist(u, v, tu, tv) > FEEDBACK_CAPS.sheenRange) {
+      if (k >= nw && surfDist(u, v, (ti * 8 + 4) * DU, -V_MAX + (tj * 8 + 4) * DV) > FEEDBACK_CAPS.sheenRange) {
         this.fired.far++;
         continue;
       }
-      this.fired.rect++;
-      saw('wipe');
-      let joined = false;
-      for (let c = 0; c < nc && !joined; c++) {
-        const [i0, ni] = arcUnion(cl[c * 4], cl[c * 4 + 2], ti, 1);
+      // the first cluster it fits in within the span each way, or a new one
+      let c = 0;
+      for (; c < nc; c++) {
+        const arc = arcUnion(cl[c * 4], cl[c * 4 + 2], ti, 1);
+        const i0 = arc[0];
+        const ni = arc[1];
         const j0 = Math.min(cl[c * 4 + 1], tj);
         const nj = Math.max(cl[c * 4 + 1] + cl[c * 4 + 3], tj + 1) - j0;
         if (ni <= span && nj <= span) {
@@ -225,17 +258,26 @@ export class Sheens {
           cl[c * 4 + 1] = j0;
           cl[c * 4 + 2] = ni;
           cl[c * 4 + 3] = nj;
-          joined = true;
-          this.fired.merged++;
+          break;
         }
       }
-      if (!joined && nc < cl.length / 4) {
+      if (c === nc) {
+        if (nc === CLUSTERS) {
+          // (more clusters in a frame than are kept: it waits for the next frame)
+          this.waiting[keep++] = t;
+          continue;
+        }
         cl[nc * 4] = ti;
         cl[nc * 4 + 1] = tj;
         cl[nc * 4 + 2] = 1;
         cl[nc * 4 + 3] = 1;
+        this.size[nc] = 0;
         nc++;
       }
+      this.size[c]++;
+      this.members[nm] = t;
+      this.memberOf[nm] = c;
+      nm++;
     }
     this.nPending = 0;
     const ecx = u / DU;
@@ -246,19 +288,41 @@ export class Sheens {
       let ni = cl[c * 4 + 2];
       let nj = cl[c * 4 + 3];
       let slot = this.free(FEEDBACK_CAPS.sheens - ROLL_KEEP);
-      if (!slot) {
-        // no slot: it joins the youngest wipe, which starts over across both
+      this.started[c] = 1;
+      if (slot) this.fired.merged += this.size[c] - 1;
+      else {
+        // no slot: it joins the youngest wipe it fits with within the span, which starts over across both
         let best: Slot | null = null;
-        for (const s of this.slots) if (s.kind === SHEEN_RECT && (!best || s.age < best.age)) best = s;
-        if (!best) continue;
-        const [i0, n0] = arcUnion(best.ti, best.ni, ti, ni);
-        const j0 = Math.min(best.tj, tj);
-        nj = Math.max(best.tj + best.nj, tj + nj) - j0;
-        ti = i0;
-        ni = n0;
-        tj = j0;
+        let bi = 0;
+        let bni = 0;
+        let bj = 0;
+        let bnj = 0;
+        for (const s of this.slots) {
+          if (s.kind !== SHEEN_RECT || (best && s.age >= best.age)) continue;
+          const arc = arcUnion(s.ti, s.ni, ti, ni);
+          const i0 = arc[0];
+          const n0 = arc[1];
+          const j0 = Math.min(s.tj, tj);
+          const n1 = Math.max(s.tj + s.nj, tj + nj) - j0;
+          if (n0 > span || n1 > span) continue;
+          best = s;
+          bi = i0;
+          bni = n0;
+          bj = j0;
+          bnj = n1;
+        }
+        if (!best) {
+          // it fits with none: it waits for a slot (never dropped, never wider than the span)
+          this.started[c] = 0;
+          this.fired.waited++;
+          continue;
+        }
+        ti = bi;
+        ni = bni;
+        tj = bj;
+        nj = bnj;
         slot = best;
-        this.fired.merged++;
+        this.fired.merged += this.size[c];
       }
       slot.kind = SHEEN_RECT;
       slot.age = 0;
@@ -274,6 +338,14 @@ export class Sheens {
       const dx = wrapPi((ecx - mx) * DU);
       slot.corner = (dx > 0 ? 1 : 0) | (ecy > my ? 2 : 0);
     }
+    // each tile is recorded once, as its wipe starts; the tiles of a cluster that found no slot wait
+    for (let m = 0; m < nm; m++) {
+      if (this.started[this.memberOf[m]] !== 0) {
+        this.fired.rect++;
+        saw('wipe');
+      } else this.waiting[keep++] = this.members[m];
+    }
+    this.nWaiting = keep;
   }
 
   private upload(): void {

@@ -60,9 +60,10 @@ export class Juice {
    * For tests: the stragglers the rules swept (the tileDone events' counts), and of those drawn this frame the
    * pieces that leapt (or were blown, under the fan), that were in a tile's puff, and that were beyond view; tiles
    * whose stragglers leapt in view and beyond it, tiles past the frame's queue (their wipe only); the area tools'
-   * pieces, those that skittered, those in a puff and the vac's (its skid: renderer.ts pulls); confetti bursts,
-   * and confetti papers a full pool could not throw; frames whose list of pieces from the rules came full (its
-   * room, 4,096 cells, all used: the rules may have had more for that frame).
+   * pieces, those that skittered, those in a puff and the vac's (its skid: renderer.ts pulls); confetti bursts
+   * (zones finished in one frame are one), and confetti papers merged into the fall past the pool's worth that
+   * may wait for room; frames whose list of pieces from the rules came full (its room, 4,096 cells, all used:
+   * the rules may have had more for that frame).
    */
   readonly seen = {
     stragglers: 0,
@@ -97,8 +98,9 @@ export class Juice {
   /** Whether a tile queued for leaps had any of its stragglers drawn this frame (leaping, blown or in its puff). */
   private readonly drew = new Uint8Array(TILE_QUEUE);
   /** Zones finished since the last frame (their confetti waits for the frame, to fall where the eye is). */
+  private confettiZones = 0;
+  /** Papers owed to the fall that the pool had no room for yet: thrown as papers land (at most a pool's worth waits). */
   private confettiOwed = 0;
-  private confettiUntil = -1;
   /** The leaps and skitters set off in recent frames (fx time each landed by, and how many): the flyers' budget. */
   private readonly aloftUntil = new Float64Array(ALOFT_FRAMES);
   private readonly aloftN = new Int32Array(ALOFT_FRAMES);
@@ -154,7 +156,7 @@ export class Juice {
         break;
       case 'zoneDone':
         this.sheens.roll(SHEEN_ZONE, ev.zone, sim.s.p.u, sim.s.p.v);
-        if (!this.reducedMotion) this.confettiOwed++;
+        if (!this.reducedMotion) this.confettiZones++;
         break;
       case 'cert':
         this.sheens.roll(SHEEN_WAVE, ev.zone, sim.s.p.u, sim.s.p.v);
@@ -178,6 +180,7 @@ export class Juice {
   clear(): void {
     this.sheens.clear();
     this.nTiles = 0;
+    this.confettiZones = 0;
     this.confettiOwed = 0;
   }
 
@@ -195,7 +198,7 @@ export class Juice {
     if (sim.fx.n >= sim.fx.cells.length) this.seen.fxFull++;
     if (this.nTiles > 0) this.leaps(sim, u, v, mark, swarm, crew);
     this.areaTools(sim, u, v, mark);
-    if (this.confettiOwed > 0) this.confetti(sim, u, v, facing);
+    if (this.confettiZones > 0 || this.confettiOwed > 0) this.confetti(u, v, facing);
     this.sheens.update(dt, u, v, sim.world.tileZone);
     this.trail.update(dt);
     this.counters.update(sim, u, v, dt);
@@ -405,20 +408,36 @@ export class Juice {
     saw('trail');
   }
 
-  /** Confetti over a finished zone: papers thrown up ahead of the player, fluttering down onto the glaze. */
-  private confetti(sim: Sim, u: number, v: number, facing: number): void {
-    const owed = this.confettiOwed;
-    this.confettiOwed = 0;
-    if (this.reducedMotion) return;
-    // a second zone while the first's papers fall adds to the same fall, up to the pool
-    const falling = this.fx.time < this.confettiUntil;
-    const room = falling ? FEEDBACK_CAPS.confetti - CONFETTI_BURST : FEEDBACK_CAPS.confetti;
-    const n = Math.min(room, CONFETTI_BURST * owed);
-    if (n < CONFETTI_BURST * owed) this.seen.confettiHeld += CONFETTI_BURST * owed - n;
+  /**
+   * Confetti over a finished zone: papers thrown up ahead of the player, fluttering down onto the glaze. A zone
+   * finished while papers fall adds to the same fall (FEEDBACK_CAPS.confetti): its papers take the room the pool
+   * has, and the rest wait for papers to land and come down after them, so that the fall goes on longer; a paper
+   * still falling or lying is never written over. At most a pool's worth waits; papers past that are merged into
+   * the fall, which stands for every zone in it (counted in `confettiHeld`).
+   */
+  private confetti(u: number, v: number, facing: number): void {
+    const zones = this.confettiZones;
+    this.confettiZones = 0;
+    if (this.reducedMotion) {
+      this.confettiOwed = 0;
+      return;
+    }
+    if (zones > 0) {
+      // zones finished together are one burst
+      this.confettiOwed += CONFETTI_BURST * zones;
+      this.seen.confettiBursts++;
+      saw('confetti');
+    }
+    let n = Math.min(this.confettiOwed, this.fx.confettiRoom());
+    this.confettiOwed -= n;
+    if (this.confettiOwed > FEEDBACK_CAPS.confetti) {
+      this.seen.confettiHeld += this.confettiOwed - FEEDBACK_CAPS.confetti;
+      this.confettiOwed = FEEDBACK_CAPS.confetti;
+    }
     const ring = ringAt(v);
     const c = Math.cos(facing);
     const s = Math.sin(facing);
-    for (let k = 0; k < n; k++) {
+    for (; n > 0; n--) {
       const a = this.rnd() * Math.PI * 2;
       const r = CONFETTI_SPREAD * Math.sqrt(this.rnd());
       let along = CONFETTI_AHEAD + r * Math.cos(a);
@@ -436,11 +455,11 @@ export class Juice {
       const cx = ((Math.floor(pu / DU) % GU) + GU) % GU;
       const cy = Math.min(GV - 1, Math.floor((pv + V_MAX) / DV));
       const id = (((cy << GU_SHIFT) | cx) << 4) | Math.floor(this.rnd() * 16);
-      this.fx.confetti(id >>> 0, 1.5 + 1.6 * this.rnd(), this.rnd() * 0.18);
+      if (!this.fx.confetti(id >>> 0, 1.5 + 1.6 * this.rnd(), this.rnd() * 0.18)) {
+        // (the room was counted this frame, so this does not happen; if it did, the papers would wait)
+        this.confettiOwed += n;
+        break;
+      }
     }
-    this.confettiUntil = this.fx.time + 2.8;
-    this.seen.confettiBursts++;
-    saw('confetti');
-    void sim;
   }
 }

@@ -165,7 +165,7 @@ export const FEEDBACK_CAPS = {
   sheens: 8,
   /** A tile's wipe is drawn only this near the eye, metres (as popping candy's sparks: pops.ts POP_FX_RANGE). */
   sheenRange: 40,
-  /** Tiles a merged gloss wipe may span, each way: tiles finished close together within a frame are one wipe. */
+  /** Tiles a merged gloss wipe may span, each way: tiles finished close together within a frame are one wipe (sheen.ts). */
   wipeSpan: 6,
   /** Straggler pieces drawn leaping per display frame; the rest of a frame's are one puff at each tile. */
   leapsPerFrame: 24,
@@ -181,7 +181,7 @@ export const FEEDBACK_CAPS = {
   puffs: 48,
   /** Points of the glossy trail kept; a new point closer than the spacing to the last one replaces it. */
   trailPoints: 16,
-  /** Confetti pieces alive at once; a second zone finished while they fall adds to the same fall. */
+  /** Confetti pieces alive at once; a second zone finished while they fall adds to the same fall (its papers wait for room: juice.ts). */
   confetti: 240,
   /** Inlets with a counter drawn: the chute and the nearest others. */
   counters: 8,
@@ -298,7 +298,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
     secs: 0.42,
     size: 0.25,
     shake: 0,
-    cap: { limit: '6 poured pieces a frame (fx.ts POUR_PIECES_PER_FRAME); 8 counters', merge: 'the stream is as wide as the pour rate: one piece stands for the rest of the frame; the counter rolls through every number the run reaches' },
+    cap: { limit: '6 poured pieces a frame (fx.ts POUR_PIECES_PER_FRAME); 8 counters', merge: 'the stream is as wide as the pour rate: one piece stands for the rest of the frame; the counter rolls through every number the run reaches; a pour begun and ended between two frames (instant deposit) is heard out, its rattle and tally for 0.6 s (sfx.ts RUN_HEARD), and the register closes it' },
   },
   pourEnd: {
     sight: 'The inlet\'s counter rolls to the run\'s total and holds it; a sales slip prints over the pouch.',
@@ -318,7 +318,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
     secs: 0.42,
     size: 0.2,
     shake: 0,
-    cap: { limit: '8 counters', merge: 'the counter rolls through every number of the run' },
+    cap: { limit: '8 counters', merge: 'the counter rolls through every number of the run; the whole hopper at once is heard out as a pour is' },
   },
   unloadEnd: {
     sight: 'The counter holds the run\'s total; a sales slip prints over the meter.',
@@ -350,7 +350,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
     secs: 0.55,
     size: 0.12,
     shake: 0,
-    cap: { limit: '8 sheens at once within 40 m; 24 leaping pieces a frame, 320 in the air with the skittering ones', merge: 'tiles finished close together are one wipe across all of them (it lights only finished tiles); leaping pieces past the cap are a puff at each tile; above four a second the figures merge into one shimmer whose brightness follows the rate' },
+    cap: { limit: '8 sheens at once within 40 m; 24 leaping pieces a frame, 320 in the air with the skittering ones', merge: 'tiles finished close together are one wipe across all of them (it lights only finished tiles), six tiles each way at most; with no sheen free a wipe joins one in flight it fits with within those six, or waits a frame or a few for one; leaping pieces past the cap are a puff at each tile; above four a second the figures merge into one shimmer whose brightness follows the rate' },
   },
   zoneDone: {
     sight: 'A gloss wipe rolls across the whole zone, from the player outward; confetti falls round the player; the map shows the wipe across the zone; a lasting note says how much the zone paid.',
@@ -360,7 +360,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
     secs: 2.6,
     size: 1,
     shake: 8,
-    cap: { limit: '240 confetti pieces; 8 sheens', merge: 'a second zone finished while the confetti falls adds to the same fall; its wipe takes another sheen' },
+    cap: { limit: '240 confetti pieces; 8 sheens', merge: 'a second zone finished while the confetti falls adds to the same fall: its papers come down as the first land, a pool\'s worth at most waiting; its wipe takes another sheen' },
     reduced: 'no confetti; the wipe stays, as light, and the shake follows its own setting',
   },
   cert: {
