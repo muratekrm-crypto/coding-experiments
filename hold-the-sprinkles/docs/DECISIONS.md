@@ -5989,3 +5989,23 @@ Numbered, newest last. One or two sentences of reasoning each.
   - The largest gaps left inside the bounds: stars (zone 5) at 8 m at the test preset, the far field darker
     than the near by dE 4.2 to 5.1; zone 9 at night in colour-blind mode, 4.9 to 5.2; zone 10 at 20 m at
     night in colour-blind mode, 5.76; zone 7 at 40 m at night at High, 5.03.
+- **D371. The colour-blind test measures the pieces with the heads-up display hidden (M6, after job M6-19's
+  merge; VER-055).**
+  - `tests/e2e/colourblind.spec.ts` (VER-055) averages the change per channel over rows of a page
+    screenshot: the pieces drawn as models (rows 560 to 800) and the painted field beyond them (rows 60 to
+    130), the right third (the hand) left out. On the tree after M6-19's merge the heads-up display covered
+    41% of the painted rows and 7% of the near ones (the counter's plate, as M6-20 drew it, and what hangs
+    under it, where M6-9 put it). Its pixels, which the option leaves alone, pulled the painted palette's
+    measure down to 1.94 against the band of 2 (job M6-19 had measured 2.01 on its base, from before those
+    two jobs), and the test failed.
+  - The option claims the pieces, not the display, so the test now hides the display (a style that hides
+    `.hud` and everything in it) before its pictures. Measured then: the palette 3.3 up close and 2.8 in the
+    painted field, the patterns 4.8 and 9.8, and turning the option off brings the picture back under 0.5;
+    all six tests of the spec pass. The band of 2 was not changed.
+  - A test that averages what the world draws over a band of the screen hides the display the same way. A
+    test of what the player sees as a whole (the flash measures of the chain and the gust, D356) keeps the
+    display in its frames, since the player sees it too. `tests/e2e/field.spec.ts` samples chosen patches
+    clear of the display.
+  - *Rejected:* lowering the band (the measure was wrong, not the band); moving the rows down (the painted
+    field begins beyond the test preset's 4.5 m reach, which is the top of the view, where the display
+    sits).

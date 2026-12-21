@@ -317,8 +317,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   `tests/e2e/field.spec.ts` measures the densest views at High in software rendering (118,878 instances,
   639,494 triangles and 42 draw calls at most, D369); no real GPU was measured.
 - **M7-13** The known-failure sweep: mechanics left out, data nothing reads, features that break in
-  combination, regressions, input lost at pointer-lock changes, layouts, real clicks against direct
-  calls.
+  combination, regressions, input lost at pointer-lock changes, layouts, real clicks against direct calls.
+  Note from D371: a test that averages what the world draws over a band of the screen hides the heads-up
+  display, whose layout the interface jobs change (`colourblind.spec.ts` does); a test of what the player
+  sees as a whole keeps it.
 - **S-4** (stretch) The second order: "one everything bagel, hold everything".
 - **LG-9** The last late-game band, and room (D249): the best-payback policy's longest gap on seed 22
   under 4 minutes (4:10 now) with every other band still met under D237; room on the tightest edges

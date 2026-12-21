@@ -706,9 +706,13 @@ the work does not wait for the answer.
   been drawn since M6-17 and M6-18).
 - Started 2026-12-21 at about 05:20 UTC, straight after M6-19's merge: M6-21 (tier 4, the full feedback
   table: a sight and a sound for every event, caps that merge, the shake tiers, no full-screen flashes), the
-  world stream's next job (D340). M6-24 (complete gamepad play) runs on beside it. M6-19's browser tests
-  (`field`, `colourblind`, `honesty`, `look`, `zones` and the far screens) run on the merged tree at the
-  same time.
+  world stream's next job (D340). M6-24 (complete gamepad play) runs on beside it. On the merged tree
+  M6-19's browser tests (`field`, `colourblind`, `honesty`, `look`, `zones` and the far screens) passed but
+  one: 36 passed and 1 skipped (the field's pictures, taken only on request) in 22 minutes. The one that
+  failed was the colour-blind test, whose painted palette read 1.94 against its band of 2, because the
+  heads-up display covers 41% of the rows it averages since M6-9 and M6-20. The test now hides the display
+  for its pictures (D371), and its six tests pass: the palette 3.3 up close and 2.8 painted, the patterns
+  4.8 and 9.8.
 - Demos: M6-20's at about 04:55 UTC (the demo page updated from its build; seven pictures: the counter
   before and after, the display at its fullest, the slip on the display and alone, a tag at rest, hovered
   and pressed, the catalog, the display in Turkish at 150% text in 1280 x 720) and M6-19's at about 05:17
@@ -1464,9 +1468,7 @@ the work does not wait for the answer.
 - The catalog visits cost the steady model 13-25% of its time in the first hour (5 s + 3 s a purchase,
   about 90 purchases); a leaner first hour would help if the later bands get tight.
 - A whole fill of the far field's pieces texture blocks the main thread for 0.33 to 0.42 s when a world
-  loads and when the colour-blind option is turned on or off (D362; M7-10). The colour-blind test's painted
-  palette change measures 2.0 against its band of 2 (D365): the same ground drawn as near pieces measures
-  2.20, so the margin is small but the figure is right.
+  loads and when the colour-blind option is turned on or off (D362; M7-10).
 - `vitest list` cannot collect the sharded find tests (they register in a loop); `vitest run` is fine.
 - The ending's browser test takes 3.0 minutes of its 240 s since M6-17 (2.6 before; 3.4 with the post pass
   on the test preset, which is why the test preset has none, D272). The screens staged after the bell were

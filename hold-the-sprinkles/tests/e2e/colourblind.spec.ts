@@ -73,6 +73,11 @@ const render = (page: Page): Promise<Record<string, number>> => page.evaluate(()
 
 test('colour-blind mode swaps in the safe palette and puts each variant\'s pattern on its pieces, up close and in the painted field (VER-055)', async ({ page }) => {
   await stage(page, 1);
+  // The option claims the pieces, not the heads-up display, so the display is hidden for these pictures (D371):
+  // over the painted rows it covers about two fifths of the strip measured (the counter's plate and what hangs
+  // under it), and its pixels, which the option leaves alone, diluted the measure (1.94 with the display, 2.79
+  // without, on 2026-12-21).
+  await page.addStyleTag({ content: '.hud, .hud * { visibility: hidden !important; }' });
   const off = await shot(page, '');
   expect(await render(page)).toMatchObject({ patternsNear: 0, patternsPainted: 0 });
   // on: the safe palette and the patterns; then the same palette with the patterns held off, to tell the two apart
