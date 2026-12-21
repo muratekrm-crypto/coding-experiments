@@ -813,7 +813,11 @@ the work does not wait for the answer.
   The job's own runs: `oldsaves.test.ts` 22, `oldsettings.test.ts` 7, `worldpin.test.ts` 1 (and it fails in
   each of its three wrong cases), the rules 651, the content tests 113, `oldsaves.spec.ts` 14 of 14 (5.1
   minutes on one worker), all passed. Left for later: the player is not told what was paid back or put back,
-  and such a save's card still says Damaged (M7-13).
+  and such a save's card still says Damaged (M7-13). On the merged tree (9da6a597, with M6-21's merge),
+  beside two jobs' work: M6-21's and M7-9's specs (`juice`, `comfort`, `candy`, `diner`, `fan`, `field`,
+  `finds`, `honesty`, `hudlayout`, `money`, `perks`, `toy.lock`, `tickets`, `oldsaves`, `saves`, `away`,
+  `matrix`), 146 of 146 passed in 1.8 hours, `tickets.spec.ts`' tutorial test among them (one skipped: the
+  field's screenshot frames, made only when asked).
 - Started 2026-12-21 at about 13:29 UTC: M6-16 (tier 3, sound checks: every row of the feedback table fired
   and recorded, caps at late-game rates, the vac's skid, the offline renders) from M6-21's merge, the world
   stream's last job before M6-25.
