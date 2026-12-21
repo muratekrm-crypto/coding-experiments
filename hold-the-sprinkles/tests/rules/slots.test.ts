@@ -474,8 +474,11 @@ describe('the run log', () => {
     log.event({ t: 'hop' }, sim);
     play(sim, 3 * 3600 + 5);
     for (let k = 0; k < 3; k++) log.frame(sim); // a frame ends past three minutes: one total line, not three
-    expect(log.entries.map((e) => e.k)).toEqual(['session', 'buy', 'cert', 'zone', 'total']);
-    const total = log.entries[4];
+    // the log heard none of those three minutes' events: the first star's page, issued meanwhile, is seen at the
+    // frame (tests/rules/runlog.test.ts holds the log to each unlock's own tick when it hears them)
+    expect(log.entries.map((e) => e.k)).toEqual(['session', 'buy', 'cert', 'zone', 'unlock', 'total']);
+    expect(log.entries[4]).toMatchObject({ t: sim.s.tick, d: 'stars' });
+    const total = log.entries[5];
     expect(total.t).toBe(sim.s.tick);
     expect(total.n[0]).toBe(sim.s.remaining);
     const back = RunLog.parse(log.toJSON(), sim.s.tick);
@@ -484,7 +487,7 @@ describe('the run log', () => {
     expect(RunLog.parse('[[1,"buy","x",1],[2,"bogus","y"],["3","buy","z"]]', 0).entries).toHaveLength(1);
     const csv = log.csv().trim().split('\n');
     expect(csv[0]).toMatch(/^seconds,shift_time,event,what,level,price_usd/);
-    expect(csv).toHaveLength(6);
-    expect(csv[2]).toBe('0,0:00:00,buy,tweezers.snap,1,0.25,,,,,,,,');
+    expect(csv).toHaveLength(7);
+    expect(csv[2]).toBe(`0,0:00:00,buy,tweezers.snap,1,0.25${','.repeat(csv[0].split(',').length - 6)}`);
   });
 });

@@ -6514,10 +6514,11 @@ Numbered, newest last. One or two sentences of reasoning each.
     happens at run time); tagging the browser test `@check` (the brief's own limit for check is half a
     minute).
   - *Left for later:* the fonts' licence text does not ship with the build: each woff2 keeps its copyright
-    line and the licence's address, but the licence's text is not in `dist/`, and the Credits name no font;
-    OFL 1.1's second condition asks each copy to carry both. M7-4 (CREDITS) ships the text and names the
-    fonts; the test's list of the build's files then takes the new file, with its reason (`docs/JOBS.md`,
-    M7-4).
+    line and the licence's address, and the in-game Credits name the three families with their licence
+    (`src/content/credits.ts`), but the licence's text is not in `dist/`; OFL 1.1's second condition asks
+    each copy to carry the copyright notice and the licence. M7-4 (CREDITS) ships the text; the test's list
+    of the build's files then takes the new file, with its reason (`docs/JOBS.md`, M7-4). (Corrected the
+    same day: the first wording said the Credits name no font.)
 - **D413. The name check: what counts as a clash (M7, job M7-3; ORIG-001 to ORIG-006).**
   - The brief: "Before fixing any proper name (the game, the diner, tools, crew, achievements), consider
     whether it is a trademark or the name of a known game or product, and pick another if it is. "Hold the
@@ -6543,3 +6544,74 @@ Numbered, newest last. One or two sentences of reasoning each.
     seen. Set pieces were judged from what is known of the nearest games; none was played for this check.
   - *Rejected:* renaming every name a small game shares (the rule would leave no common phrase); renaming
     the Turkish name with the English one.
+- **D414. The performance overlay: frame time between frames over five seconds, long frames over 50 ms,
+  ticks timed from outside, instances from the scene (M7, job M7-7; TECH-025).**
+  - The brief: "A performance overlay behind a key and a setting: frame time (median and 95th percentile),
+    tick time, draw calls, triangles, live instances, long frames." It ships in every build
+    (`src/ui/perf.ts`; the backquote key and the `perfOverlay` setting, both from M6-23), in eight lines:
+    the frame's median and frames a second; the 95th percentile; long frames, in the window and since it was
+    turned on; the rules' time a tick and their share of the frame; the frame's script time and the
+    renderer's part; draw calls and triangles; live instances; the canvas and the preset.
+  - *Frame time* is the time from one display frame's start to the next, what the player sees. Median and
+    95th percentile are nearest-rank over the frames of the last 5 s (at most 1,024), redrawn twice a second
+    so they do not flicker: five seconds hold enough frames for a steady 95th percentile and follow a change
+    of view.
+  - *A long frame* is one over 50 ms: the browser's own long-task line, three missed frames at 60 Hz.
+  - *Tick time* is measured around `step()` in `Game.tick`, only while the overlay is on (`src/sim/` reads
+    no clock), as milliseconds a tick and as a share of the frame time. The clock's resolution (about 0.1 ms
+    without cross-origin isolation) makes it an average over many ticks.
+  - *Live instances* are every instance of every visible instanced draw in both scenes (the near field's
+    pieces, particles, beacons, counters), counted by a walk of the scene graph that allocates nothing
+    (`src/render/instances.ts`); the near field's pieces alone, the number the 150,000 budget is measured on
+    (D369), are in `data-pieces`.
+  - Nothing is measured while it is off but the clock read the input poll already makes; while it is on,
+    fixed typed-array rings, a sort of at most 1,024 numbers twice a second and a scene walk each frame. The
+    title's frames (drawn a few times a second on purpose) and the first frame after the page was hidden are
+    not timed.
+  - Every figure is also on the box, unrounded, as `data-*` attributes (`medianMs`, `p95Ms`, `long`,
+    `longAll`, `tickMs`, `tickShare`, `tps`, `scriptMs`, `drawMs`, `instances`, `pieces` and the rest), for
+    a test or a tester's script, and for M7-10 and M7-12.
+  - *Rejected:* a window of a number of frames (a different time at 60 and at 144 Hz); timing the whole tick
+    loop (it would hold sound and display listeners); counting instances inside `src/render/renderer.ts` (it
+    would cost while off).
+- **D415. An unlock is a system becoming available: a handbook page issued, or the fund opening (M7, job
+  M7-7; TECH-026).**
+  - The brief's run log holds "the time of every purchase, unlock, zone and milestone". An unlock is a page
+    of the Employee Handbook being issued, after the brief's own words that the handbook "unlocks its pages
+    as systems appear" (`src/content/handbook.ts` says what issues each: a tool, crew or system bought, the
+    first star, the first find, popping candy's zone certified, a small moment's first time, time away with
+    crew), and the Staff Party Fund opening, the one system without a page. Pages issued from the start are
+    not unlocks.
+  - Each unlock line is stamped with its own tick, after the line of what made it, even when several land in
+    one tick: each event looks only at the pages it can issue, and a whole check runs once a second besides.
+  - On a shift's first session in this build, the pages already issued are noted and not written: a log from
+    an earlier build has no unlock lines, and their times are not known.
+  - *Rejected:* only the catalog's rows of kind `unlock` (it misses stars, finds, candy and the moments, and
+    the fork is a convenience row); the balance report's beats (found in `tools/`, with a memory of firsts).
+- **D416. The run log's new lines, and its export gives the rates once a minute (M7, job M7-7; TECH-026).**
+  - New kinds: `milestone` (what was reached, as "1000 removed", "12.5% removed" or "1000 left", and its
+    stars), `unlock` (the page's id, or `fund`), and `end` (`lastCall` with the sprinkles left, `cleared`,
+    and `ending` with the review's stars), which give a tester's run its length.
+  - The stored minute line stays the shift's running totals, as before, so the log stays small (about 180
+    lines and 11 KB an hour, about 0.2 µs a tick). The export turns them into the brief's "rates once a
+    minute": for each minute, sprinkles a second and dollars a minute for each of the Time Clock's rows
+    (`you`, `ants`, `bots`, `posts`, `flies`, `other`) and all together, over `span_s`, the seconds since
+    the line before.
+  - Time away is kept apart: an absence's credit (`src/sim/away.ts` adds the crew's work to the counters at
+    once and moves the shift clock on by the time credited) is taken out of the minute that follows it,
+    whose span is then the time played alone, and the away row carries the credit's own rates over the time
+    credited, each crew source in the row of its group. The minute rows and the away rows up to a total line
+    add up to its counters, row by row (`tests/rules/runlog.test.ts`).
+  - The exported CSV starts with a header line naming every column, every row has the same number of cells,
+    and its only wall-clock text is each session line's start date. The old columns `per_s_tweezers`,
+    `per_s_tools` and `per_s_crew` are gone; nothing read them.
+  - Old logs load. A line of a kind a build does not know is dropped, never thrown, so an earlier build
+    still reads a later log, less the new lines.
+- **D417. The run log is exported from the Time Clock, and the shift file carries it too (M7, job M7-7;
+  TECH-026).**
+  - The Time Clock's link stays the one export of the log. The break card's "Export this shift" file already
+    carries the log under its own checksum, and `node tools/runlog.ts <file> [out.csv]` prints it as the
+    same CSV, so a tester may send either file.
+  - *Rejected:* a second link in the settings beside the overlay's switch (a new kind of settings row,
+    rippling into the settings inventory, the screenshot matrix and the focus tests, for a button that does
+    nothing on the title).

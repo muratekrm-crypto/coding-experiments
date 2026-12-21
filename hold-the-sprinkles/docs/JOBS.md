@@ -124,11 +124,15 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   everything made here. *Ran 2026-12-21, merged* (job M7-3; D412, D413).
 - **M7-4** The deliverable documents: README, KNOWN_ISSUES, PLAYTEST, CREDITS, DISCLOSURE, STORE_PAGE_DRAFT,
   and the final BALANCE. Note from M7-3: the fonts' licence text does not ship with the build. Each woff2
-  keeps its copyright line and the licence's address, but `dist/` holds no licence file and the Credits name
-  no font, where OFL 1.1's second condition asks each copy to carry the copyright notice and the licence.
-  Ship the SIL OFL 1.1 text (a file in `public/`, or in the Credits) and name the three fonts with their
-  copyright lines; then add the new file to `tests/content/offline.test.ts`' list of the build's files, with
-  its reason (D412). `docs/NAMECHECK.md` holds the name check, for DISCLOSURE (D413).
+  keeps its copyright line and the licence's address, and the in-game Credits name the three families with
+  their licence, but `dist/` holds no licence file, where OFL 1.1's second condition asks each copy to carry
+  the copyright notice and the licence. Ship the SIL OFL 1.1 text with the families' copyright lines (a file
+  in `public/`); then add the new file to `tests/content/offline.test.ts`' list of the build's files, with
+  its reason (D412). `docs/NAMECHECK.md` holds the name check, for DISCLOSURE (D413). Split on 2026-12-21:
+  M7-4a writes README, PLAYTEST, CREDITS (with the fonts' licence text), DISCLOSURE and STORE_PAGE_DRAFT
+  (*Running from 2026-12-21*, job M7-4a; D391); M7-4b writes KNOWN_ISSUES after M7-13 and the final BALANCE
+  after LG-10, and brings the others up to date. Note from M7-7: PLAYTEST's words for the overlay and the
+  run log are in D414 to D417.
 - **M7-5** The gallery of about a dozen of the game's best moments.
 - **M7-6** `npm ci && npm run verify` from a clean clone, and the final report.
 - Recurring: a demo for the user after each big update.
@@ -265,7 +269,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   M6-21 touched. Caps merge into puffs (D401): VER-045 is that merging at late-game rates.
 - **M7-7** The performance overlay and the run-log export. Note from M6-23: a minimal overlay exists (frames
   a second, frame time, draw calls, canvas size and preset, on the Backquote key and in the settings,
-  `src/ui/perf.ts`). *Running from 2026-12-21* (job M7-7; D391).
+  `src/ui/perf.ts`). *Ran 2026-12-21, merged* (job M7-7; D414 to D417).
 - **M7-8** Low, Medium and High presets chosen by a two-second benchmark; automatic resolution scaling.
 - **M7-9** Save migrations from every earlier schema. *Ran 2026-12-21, merged* (job M7-9; D403 to D411).
   Note from M7-2: a save carries an optional `order` outside the checksums, and Continue and a slot's copies
@@ -279,7 +283,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   `hudlayout.spec.ts`'s six English tests check what the matrix checks in three languages (D389): weigh them
   with the suite's time. Note from M6-21: a late-game frame cost nothing measurable with the table's sights
   (the renderer's median 1.2 ms against 1.8 ms before, 51 draw calls against 49, on a loaded machine); the
-  stragglers are found by a per-tile lookup with a queue of 4,096 tiles.
+  stragglers are found by a per-tile lookup with a queue of 4,096 tiles. Note from M7-7: the performance
+  overlay writes each frame's script time, the rules' time a tick and the live instances on `.hud-perf` as
+  `data-*` attributes (`scriptMs`, `tickMs`, `instances`, `pieces`), readable without test hooks (D414); the
+  run log costs about 0.2 µs a tick (D416).
 - **M7-11** The ledger complete: every row done with evidence, or cut with a reason.
 - **S-1** (stretch) A demo build that ends after zone 3 and carries its save into the full game.
 - **S-2** (stretch) A desktop wrapper smoke test.
@@ -368,7 +375,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   `tests/e2e/oldsaves.spec.ts` takes about 5 minutes on one worker (14 tests; its one `@check` test about 15
   s). Note from M7-3: `tests/e2e/offline.spec.ts` plays the production build for about 3 minutes (not
   `@check`); its walk back to the chute retraces its own steps, so a change to the Pass layout, the spawn
-  point or the look speed may need its walking adjusted (D412).
+  point or the look speed may need its walking adjusted (D412). Note from M7-7: `tests/e2e/perf.spec.ts`
+  reads the overlay's figures (its key and setting tests take 1 to 1.7 minutes on software rendering; only
+  its export test, about 19 s, is `@check`); `tests/budgets/save.test.ts` missed its 8 ms three times beside
+  other suites and passed alone.
 - **M7-13** The known-failure sweep: mechanics left out, data nothing reads, features that break in
   combination, regressions, input lost at pointer-lock changes, layouts, real clicks against direct calls.
   Note from D371: a test that averages what the world draws over a band of the screen hides the heads-up
@@ -457,7 +467,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
    2026-12-16); M5-15; then M5-13 (verify, commit, demo).
 3. M6: M6-1 to M6-24 and M6-26 to M6-33, then M6-25 (demo). From 2026-12-20 the jobs left run in two
    streams, two at a time (D340): M6-9, M6-14, M6-20, M6-24, M6-15; and M6-7, M6-19, M6-21, M6-16. From
-   2026-12-21 the first stream's slot takes M7 jobs that keep to their own files, M7-2, M7-9, M7-3 and then
-   M7-7; M6-25 runs with nothing beside it (D391).
+   2026-12-21 the first stream's slot takes M7 jobs that keep to their own files, M7-2, M7-9, M7-3, M7-7 and
+   then M7-4a; M6-25 runs with nothing beside it (D391).
 4. M7: M7-1 to M7-13, LG-10 (with the late bands of D190), then M7-14 (the final review) and the demo.
 5. Stretch goals S-1 to S-4, only after every check passes.

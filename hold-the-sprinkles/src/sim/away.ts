@@ -24,7 +24,7 @@ export function awayCapTicks(sim: Sim): number {
 }
 
 /** Crew sources, in the order the receipt lists them: the swarm parked on its flag is crew and works on too. */
-const CREW_SRC = [SRC_ANTS, SRC_BOTS, SRC_POSTS, SRC_FLIES_PARKED] as const;
+export const CREW_SRC = [SRC_ANTS, SRC_BOTS, SRC_POSTS, SRC_FLIES_PARKED] as const;
 
 /**
  * Credit an absence of `ticks` (measured by the app, 60 to the second): the

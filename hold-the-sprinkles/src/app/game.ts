@@ -33,6 +33,7 @@ import { COLD_DONE, COLD_HAND, COLD_LIFT, COLD_PRINT, COLD_STAMP, COLD_TALLY, Co
 import { DripClock, FlyClock } from './moments.ts';
 import type { UiMemory } from './save.ts';
 import type { PerfReading } from '../ui/perf.ts';
+import { InstanceCount } from '../render/instances.ts';
 
 const AUTOSAVE_SECONDS = 30;
 /** Seconds between drawn frames while quiet. */
@@ -170,7 +171,20 @@ export class Game {
   readonly coldOpen = new ColdOpenClock();
   private readonly aimOut = { yaw: 0, pitch: 0 };
   /** What the performance overlay reads each frame while it is on (reused). */
-  private readonly perf: PerfReading = { calls: 0, triangles: 0, cpuMs: 0, ticks: 0, width: 0, height: 0, preset: '' };
+  private readonly perf: PerfReading = { frameMs: 0, workMs: 0, tickMs: 0, ticks: 0, quiet: false, calls: 0, triangles: 0, cpuMs: 0, instances: 0, pieces: 0, width: 0, height: 0, preset: '' };
+  /** The instanced draws in the scenes, counted while the overlay is on. */
+  private readonly instances = new InstanceCount();
+  /**
+   * The performance overlay's clocks: when this frame began and how long since the one before (read from the
+   * clock the input is polled with, so it costs nothing while the overlay is off), and, only while it is on, the
+   * time spent in the rules' step this frame and the whole of the last frame's work.
+   */
+  private frameAt = -1;
+  private frameMs = 0;
+  private timing = false;
+  private tickMs = 0;
+  private tickN = 0;
+  private workMs = 0;
 
   constructor(sim: Sim, parts: GameParts) {
     this.sim = sim;
@@ -270,7 +284,13 @@ export class Game {
     else if (this.autopilot) this.autopilot(this.inp);
     else controls.frame(this.inp);
     this.syncPrev();
-    step(sim, this.inp);
+    if (this.timing) {
+      // the rules' cost, timed from outside them (sim/ never reads a clock)
+      const t0 = performance.now();
+      step(sim, this.inp);
+      this.tickMs += performance.now() - t0;
+      this.tickN++;
+    } else step(sim, this.inp);
     this.ticks++;
     const extra = this.parts.listeners ?? [];
     for (const ev of sim.ev) {
@@ -309,7 +329,13 @@ export class Game {
   /** Everything that happens in one display frame of dt seconds. */
   frame(dt: number): void {
     const { input, controls, renderer, hud, sfx, settings } = this.parts;
-    input.poll(performance.now());
+    const now = performance.now();
+    input.poll(now);
+    this.frameMs = this.frameAt < 0 ? 0 : now - this.frameAt;
+    this.frameAt = now;
+    this.timing = settings.s.perfOverlay;
+    this.tickMs = 0;
+    this.tickN = 0;
     // Steady Hands' edge is the view's own: the field of view and the window's shape as drawn
     const tanV = Math.tan((renderer.camera.fov * Math.PI) / 360);
     const tanH = tanV * renderer.camera.aspect;
@@ -488,15 +514,23 @@ export class Game {
         void this.save();
       }
     }
+    if (this.timing) this.workMs = performance.now() - now;
   }
 
   private perfReading(): PerfReading {
     const r = this.parts.renderer;
     const out = this.perf;
+    out.frameMs = this.frameMs;
+    out.workMs = this.workMs;
+    out.tickMs = this.tickMs;
+    out.ticks = this.tickN;
+    out.quiet = this.quiet;
     out.calls = r.stats.calls;
     out.triangles = r.stats.triangles;
     out.cpuMs = r.stats.cpuMs;
-    out.ticks = this.ticks;
+    this.instances.count(r.scene, r.hand.scene);
+    out.instances = this.instances.n;
+    out.pieces = r.stats.instances;
     out.width = r.canvas.width;
     out.height = r.canvas.height;
     out.preset = r.preset;

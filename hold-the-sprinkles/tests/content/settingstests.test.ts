@@ -149,7 +149,13 @@ export const INVENTORY: Record<Key, Entry> = {
   preset: { claim: 'The graphics preset (Auto, Low, Medium, High).', tests: [[C, 'the graphics rows: the preset chosen is the one the picture is drawn with']] },
   renderScale: { claim: "Render scale: automatic, or a fixed share of the window's resolution.", tests: [[C, 'the render scale sets the drawing size']] },
   fullscreen: { claim: 'A fullscreen toggle in settings and on a key.', tests: [[C, 'full screen: its key and its settings row both work']] },
-  perfOverlay: { claim: 'The performance overlay.', tests: [[C, 'the performance overlay: its key turns the setting on and off']] },
+  perfOverlay: {
+    claim: 'The performance overlay: every figure the brief names, on its key and on this setting.',
+    tests: [
+      [C, 'the performance overlay: its key turns the setting on and off'],
+      ['perf.spec.ts', 'the performance overlay: its setting turns it on from the break card'],
+    ],
+  },
 };
 
 /** Every test title in a spec file (the first argument of test() and test.describe(), as written), with skipped ones apart. */

@@ -843,9 +843,25 @@ the work does not wait for the answer.
   (d95c3a03), beside two jobs' work: `offline`, `smoke` and `matrix`, 26 of 26 passed in 18.2 minutes (the
   offline test 3.5 minutes: 24 requests, all while loading, none after; the matrix's screens fit with the
   new names). Left for later: the fonts' licence text does not ship with the build (M7-4).
-- Started 2026-12-21 at about 15:25 UTC: M7-7 (tier 3, the performance overlay with every figure the brief
-  names and the run log with milestones, unlocks and the rates once a minute) in the second slot (D391),
-  beside M6-16, from M7-3's merge.
+- Merged 2026-12-21 at about 16:40 UTC: M7-7 (tier 3, the performance overlay and the run log, D414 to
+  D417), started at about 15:25 UTC in the second slot (D391). The overlay (`src/ui/perf.ts`, the backquote
+  key or the setting) shows every figure the brief names, over the last 5 s of frames: the frame time's
+  median and 95th percentile, frames a second, long frames over 50 ms (in the window and since it was turned
+  on), the rules' time a tick and their share of the frame, the frame's script and drawing time, draw calls,
+  triangles, live instances, the canvas and the preset; nothing is measured while it is off, and nothing
+  grows while it is on (D414). The run log adds unlocks (a handbook page issued, the fund opening),
+  milestones and the shift's end at their own ticks (D415), and its CSV starts with a header line and gives
+  each minute's sprinkles a second and dollars a minute for each of the Time Clock's rows, time away kept
+  apart on its own row, adding up to the totals (D416); it is exported from the Time Clock, and `node
+  tools/runlog.ts` reads it out of an exported shift (D417). TECH-025 and TECH-026 done. `npm run check` on
+  the merge: PASS (11/11 steps, 669 s). The job's own runs: the rules 663 and `runlog.test.ts` 10, the
+  content tests 126, `perf.spec.ts` 5 of 5 (its export test in the check, about 19 s), `hudlayout.spec.ts`
+  15 of 15 with the eight-line overlay, the saves run-log test and comfort's overlay test, all passed.
+  Looked at: the overlay at 1280 x 800 in English and Turkish (`docs/screenshots/m7/perf/`; in Turkish its
+  first two lines wrap only when frames take thousands of milliseconds, as in the headless browser).
+- Started 2026-12-21 at about 16:42 UTC: M7-4a (tier 2, the deliverable documents but KNOWN_ISSUES and the
+  final BALANCE: README, PLAYTEST, CREDITS with the fonts' licence text in the build, DISCLOSURE,
+  STORE_PAGE_DRAFT) in the second slot (D391), beside M6-16, from M7-7's merge.
 - Merged 2026-12-21 at about 13:30 UTC: M6-21 (tier 4, the full feedback table, D395 to D402), started at
   about 05:20 UTC. The table is typed content that the renderer, the display and the map read: 62 rows, one
   for every kind of event and two for what is noticed without one, each with what is seen and heard, its
@@ -1646,8 +1662,8 @@ the work does not wait for the answer.
 - The colour wave and a zone's light are faint in full frames (2.5 to 8% of the flash budget): they can be
   made stronger if the user asks (D400; M6-21's demo).
 - The rules' list of removed cells drops what is over 4,096 a frame without notice (D401; M7-13).
-- The fonts' licence text does not ship with the build, nor do the Credits name the fonts (OFL 1.1's second
-  condition; D412; M7-4).
+- The fonts' licence text does not ship with the build (OFL 1.1's second condition; the Credits name the
+  families and their licence; D412; M7-4a).
 - `vitest list` cannot collect the sharded find tests (they register in a loop); `vitest run` is fine.
 - The ending's browser test takes 3.0 minutes of its 240 s since M6-17 (2.6 before; 3.4 with the post pass
   on the test preset, which is why the test preset has none, D272). The screens staged after the bell were

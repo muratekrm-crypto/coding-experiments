@@ -383,7 +383,9 @@ test('the run log comes out of the Time Clock as CSV, one line per purchase and 
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('.screen.timeclock .menu-link[data-key="clock.exportLog"]')]);
   expect(download.suggestedFilename()).toBe('hold-the-sprinkles-slot-1-run-log-0h01m.csv');
   const lines = readFileSync(await download.path(), 'utf8').trim().split('\n');
-  expect(lines[0]).toBe('seconds,shift_time,event,what,level,price_usd,on_credit,bonus_usd,remaining,money_usd,earned_usd,per_s_tweezers,per_s_tools,per_s_crew');
+  // a header naming every column, the minute's rates by the Time Clock's rows among them (tests/e2e/perf.spec.ts reads them)
+  expect(lines[0]).toMatch(/^seconds,shift_time,event,what,level,price_usd,on_credit,bonus_usd,stars,remaining,money_usd,earned_usd,span_s,you_sprinkles_per_s,/);
+  expect(lines[0].split(',')).toContain('all_usd_per_min');
   const kinds = lines.slice(1).map((l) => l.split(',')[2]);
   expect(kinds).toContain('session');
   expect(kinds).toContain('buy');
