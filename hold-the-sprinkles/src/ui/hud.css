@@ -2367,6 +2367,15 @@ button:focus-visible,
     flex-direction: column;
     align-items: flex-end;
   }
+
+  /* the money that pops hangs under the stars then, not over them (job M6-15): it is placed from the purse */
+  .hud-purse:has(.hud-stars:not(.hidden)) {
+    position: relative;
+  }
+
+  .hud-purse:has(.hud-stars:not(.hidden)) .hud-money {
+    position: static;
+  }
 }
 
 /* Crowded: a card at the right that would reach the pouch takes the place of the rate panel, the

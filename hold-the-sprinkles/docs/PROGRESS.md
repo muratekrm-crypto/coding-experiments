@@ -752,6 +752,28 @@ the work does not wait for the answer.
   re-run; it is left while M6-21 works on what it checks. Under the same load afterwards: the handbook spec
   3 of 3, both failing monkey tests (80 actions and 5 checks; 53 and 3 under the real pointer lock) and the
   pause test (3.9 minutes) pass. `npm run check`: PASS (11/11 steps, 936 s).
+- Merged 2026-12-21 at about 10:40 UTC: M6-15 (tier 3, the screenshot matrix, D383 to D390), started at
+  about 07:30 UTC: the interface stream's last job (D340). Every screen is every cell of
+  `tests/e2e/matrixcells.ts`, which a content test holds against the code (every interface class that draws,
+  every screen, overlay, settings tab and fixture); the fixture moments are the seven fixtures (D383). Six
+  window sizes in English, Turkish and the pseudo-locale, 30 cells with the keyboard and mouse and 19 again
+  with the pad: 882 pictures, all clean of overflow, cut or off-screen text, text under the floor, two
+  controls that meet (the new overlap check in `layoutProblems`, D384) and, with the pad, a focus out of
+  view (D386, D387). The pseudo-locale judges the page; its lettering in the world is looked at only, and
+  its padding is words of at most 10 letters (D385). Kept in `docs/screenshots/m6/matrix/`: 18 contact
+  sheets, every cell at 1280 x 800 in English and Turkish (and in English with the pad), and the display at
+  its fullest at the five other sizes, 21 MB with a README (D388); the matrix runs in `npm run verify` (14
+  minutes on two workers), its inventory test in the check (D389). What it found and fixed (D390): the hint
+  line met a milestone's banner after the window, text size or language changed (the banner is measured
+  again now); the money pop hung over the stars in a narrow display (placed under them now); the pad could
+  press a control it had scrolled out of view (never now: A first brings it back, D387; the merge adds that
+  a control taller than its room counts as in view while any of it shows); `openAway` failed after a screen
+  over the break card. VER-037, VER-038, VER-040 and DEL-012 done; CMF-031's evidence adds the matrix. `npm
+  run check` on the merge: PASS (11/11 steps, 621 s). The job's own runs: the matrix 23 of 23 tests in 14.1
+  minutes (882 cells, no problem), `textsize` 14, `hudlayout` 15, `layout` and `padfocus` 5, `turkish` and
+  `language` 6, part of `screens` 18, `gamepad`, `money` and `zones` 27, the content tests 113, all passed.
+  Looked at: the pseudo-locale's contact sheet at 1280 x 720, the Supply Locker in Turkish and the display
+  at its fullest with a banner at 1280 x 720.
 - Demos: M6-20's at about 04:55 UTC (the demo page updated from its build; seven pictures: the counter
   before and after, the display at its fullest, the slip on the display and alone, a tag at rest, hovered
   and pressed, the catalog, the display in Turkish at 150% text in 1280 x 720), M6-19's at about 05:17 UTC
@@ -1516,6 +1538,8 @@ the work does not wait for the answer.
 - `tests/e2e/perks.spec.ts`'s milestones test ran out of its four minutes once beside two jobs' browser
   tests (a drawn frame about 1.5 s) and passed on the re-run; it draws 40 frames for each second of display
   time while it reads the wheels (D382; M7-13).
+- The drip's two-second money pop covers the first word of a commendation card's header at 1280 x 720 (D390;
+  M7-13).
 - `vitest list` cannot collect the sharded find tests (they register in a loop); `vitest run` is fine.
 - The ending's browser test takes 3.0 minutes of its 240 s since M6-17 (2.6 before; 3.4 with the post pass
   on the test preset, which is why the test preset has none, D272). The screens staged after the bell were

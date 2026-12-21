@@ -32,9 +32,16 @@ const listeners: (() => void)[] = [];
 
 const PSEUDO_MAP: Record<string, string> = { a: 'á', e: 'é', i: 'í', o: 'ö', u: 'ü', c: 'ç', s: 'ş', g: 'ğ', A: 'Á', E: 'É', I: 'İ', O: 'Ö', U: 'Ü', C: 'Ç', S: 'Ş', G: 'Ğ' };
 
+/** The longest word of the pseudo-locale's padding: as long as a long Turkish or German word, not a whole line. */
+export const PSEUDO_WORD = 10;
+/** The pseudo-locale's padding letters (no word of the string tables is made only of them). */
+export const PSEUDO_FILLER = /^[ıİşğ]+$/u;
+
 /**
  * The pseudo-locale used by the screenshot matrix: every string 40% longer,
- * with accented letters, placeholders kept intact. Test builds only.
+ * with accented letters, placeholders kept intact. Test builds only. The padding
+ * is words of at most PSEUDO_WORD letters (job M6-15): one unbroken run of forty
+ * letters is no language's word, and would only find that a line cannot break.
  */
 export function pseudo(s: string): string {
   let out = '';
@@ -54,23 +61,29 @@ export function pseudo(s: string): string {
   if (pad === 0) return out;
   // Pad at the end of the first line so that multi-line signs keep their shape.
   const nl = out.indexOf('\n');
-  const filler = ' ' + 'ıİşğ'.repeat(Math.ceil(pad / 4)).slice(0, Math.max(1, pad - 1));
+  const letters0 = 'ıİşğ'.repeat(Math.ceil(pad / 4)).slice(0, Math.max(1, pad - 1));
+  let filler = '';
+  for (let i = 0; i < letters0.length; i += PSEUDO_WORD) filler += ' ' + letters0.slice(i, i + PSEUDO_WORD);
   return nl < 0 ? out + filler : out.slice(0, nl) + filler + out.slice(nl);
 }
 
 let pseudoTable: Record<string, string> | null = null;
 
+/** The string table of a language (the pseudo-locale's made from the English the first time it is asked for). */
+function tableOf(loc: Locale): Record<string, string> {
+  if (loc === 'tr') return TR;
+  if (loc !== 'pseudo') return EN;
+  if (!pseudoTable) {
+    pseudoTable = {};
+    for (const k of Object.keys(EN) as StrKey[]) pseudoTable[k] = k.startsWith('fmt.') ? EN[k] : pseudo(EN[k]);
+  }
+  return pseudoTable;
+}
+
 export function setLocale(next: Locale): void {
   if (next === locale) return;
   locale = next;
-  if (next === 'tr') table = TR;
-  else if (next === 'pseudo') {
-    if (!pseudoTable) {
-      pseudoTable = {};
-      for (const k of Object.keys(EN) as StrKey[]) pseudoTable[k] = k.startsWith('fmt.') ? EN[k] : pseudo(EN[k]);
-    }
-    table = pseudoTable;
-  } else table = EN;
+  table = tableOf(next);
   for (const fn of listeners.slice()) fn();
 }
 
@@ -112,7 +125,7 @@ export function tIn(loc: Locale, key: StrKey, params?: Params): string {
   const prevTable = table;
   if (loc !== locale) {
     locale = loc;
-    table = loc === 'tr' ? TR : EN;
+    table = tableOf(loc);
   }
   const out = t(key, params);
   locale = prev;

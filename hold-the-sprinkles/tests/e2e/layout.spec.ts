@@ -106,3 +106,48 @@ test('the layout check finds text under 12 px; at a smaller text size, under 12 
   expect(await withText('12px')).toEqual([]);
   expect(await withText('11.5px')).toEqual(['text smaller than 12 px (11.5): probe "small print"']);
 });
+
+test('the layout check finds two controls that meet, and passes over a control and what is inside it, a label and its field, a disabled or hidden one (VER-038)', async ({ page }) => {
+  await page.goto('./?test=1&fresh&preset=test');
+  await page.waitForFunction(() => window.__hts?.ready === true && window.__hts.mode() === 'play');
+  await page.evaluate(() => {
+    const h = window.__hts!;
+    h.freeze(true);
+    h.overlay('none');
+    h.advance(0.1, 10);
+  });
+  /** The problems about controls found with `html` put in a box at the middle of the window. */
+  const withControls = async (html: string): Promise<string[]> => {
+    await page.evaluate((html) => {
+      const e = document.createElement('div');
+      e.className = 'probe';
+      e.style.cssText = 'position: absolute; left: 30%; top: 30%; width: 30rem; height: 10rem';
+      e.innerHTML = html;
+      document.getElementById('ui')!.append(e);
+    }, html);
+    const found = await layoutProblems(page);
+    await page.evaluate(() => document.querySelector('.probe')!.remove());
+    return found.filter((p) => p.startsWith('controls meet'));
+  };
+  const at = (l: number, t: number, w = 8): string => `position: absolute; box-sizing: border-box; margin: 0; padding: 0; left: ${l}rem; top: ${t}rem; width: ${w}rem; height: 2.5rem`;
+  // two buttons side by side with a gap, and two that touch by a pixel: nothing
+  expect(await withControls(`<button style="${at(0, 0)}">one</button><button style="${at(9, 0)}">two</button>`)).toEqual([]);
+  expect(await withControls(`<button style="${at(0, 0)}">one</button><button style="${at(0, 0).replace('left: 0rem', 'left: calc(8rem - 1px)')}">two</button>`)).toEqual([]);
+  // one over the other by half its width: found, with both named
+  const both = await withControls(`<button class="a" style="${at(0, 0)}">one</button><button class="b" style="${at(4, 1)}">two</button>`);
+  expect(both).toHaveLength(1);
+  expect(both[0]).toMatch(/^controls meet \(\d+x\d+ px\): a "one" and b "two"$/);
+  // a slider over a link, a tab over a field: found
+  expect(await withControls(`<input type="range" style="${at(0, 0, 12)}"><a href="#x" style="${at(2, 0)}">link</a>`)).toHaveLength(1);
+  expect(await withControls(`<div role="tab" tabindex="0" style="${at(0, 0)}">tab</div><input type="text" style="${at(1, 0.5)}">`)).toHaveLength(1);
+  // a control and what is inside it; a label and the field it names; a disabled button; a hidden one; an inert one
+  expect(await withControls(`<button style="${at(0, 0, 12)}">outer <span role="button" tabindex="0">inner</span></button>`)).toEqual([]);
+  expect(await withControls(`<label for="f" tabindex="0" style="${at(0, 0, 12)}">name</label><input id="f" style="${at(2, 0)}">`)).toEqual([]);
+  expect(await withControls(`<button style="${at(0, 0)}">one</button><button disabled style="${at(4, 1)}">two</button>`)).toEqual([]);
+  expect(await withControls(`<button style="${at(0, 0)}">one</button><button class="hidden" style="${at(4, 1)}">two</button>`)).toEqual([]);
+  expect(await withControls(`<button style="${at(0, 0)}">one</button><div inert><button style="${at(4, 1)}">two</button></div>`)).toEqual([]);
+  // scrolled out of a list that clips it, a control does not meet what lies beyond the list's edge
+  expect(
+    await withControls(`<div style="position: absolute; left: 0; top: 0; width: 10rem; height: 3rem; overflow: auto"><button style="display: block; box-sizing: border-box; margin: 0; width: 8rem; height: 2.5rem">in</button><button style="display: block; box-sizing: border-box; margin: 0; width: 8rem; height: 2.5rem">out</button></div><button style="${at(0, 3.2)}">below</button>`),
+  ).toEqual([]);
+});

@@ -13,10 +13,9 @@
 
 import { mkdirSync } from 'node:fs';
 import type { Page } from '@playwright/test';
-import { TICKETS } from '../../src/content/tickets.ts';
 import type { Locale } from '../../src/i18n/index.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
-import { MATRIX, fullHud, hudLook, hudWords, smallText, staged } from './layoutkit.ts';
+import { LATE, MATRIX, fullHud, hudLook, hudWords, smallText, staged } from './layoutkit.ts';
 
 const OUT = 'artifacts/layout';
 const SHOTS = !!process.env.HTS_LAYOUT_SHOTS;
@@ -26,25 +25,6 @@ async function shot(page: Page, name: string): Promise<void> {
   mkdirSync(OUT, { recursive: true });
   await page.screenshot({ path: `${OUT}/${name}.jpg`, type: 'jpeg', quality: 85 });
 }
-
-/** Four hours in, the shift clock and the performance lines on, a debt on the shift, every slot on the rail filled. Runs in the page. */
-const LATE = `h.fixture('4h');
-  h.overlay('none');
-  h.settings({ shiftClock: true, perfOverlay: true });
-  h.owe(25_000_000_000);
-  const ids = ${JSON.stringify(TICKETS.map((d) => d.id))};
-  for (const id of ids) {
-    const n = h.state().rail.length;
-    if (n >= 3) break;
-    try {
-      h.dealTicket(id, n);
-    } catch {
-      // not one the rail can take now: the next
-    }
-  }
-  h.advance(1.2, 4);
-  if (document.querySelectorAll('.hud-rail .check').length !== 3) throw new Error('the rail shows ' + document.querySelectorAll('.hud-rail .check').length + ' tickets');
-  if (document.querySelector('.hud-panel').classList.contains('hidden')) throw new Error('no rate panel four hours in');`;
 
 /** The display staged at its fullest (with and without a milestone's banner): nothing found. */
 async function fullest(page: Page, name: string, lang: Locale = 'en', textScale = 100): Promise<void> {

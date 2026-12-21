@@ -464,6 +464,12 @@ export class Hud {
     this.bannerStars = el('span', 'banner-stars check-stars', bh);
     this.bannerTitle = el('div', 'banner-title', this.banner);
     this.bannerLine = el('div', 'banner-line', this.banner);
+    // the hint line hangs under the banner: measured again when the banner's height changes while it hangs (the
+    // window or the text size changed, its words said again in another language; job M6-15)
+    if (typeof ResizeObserver !== 'undefined')
+      new ResizeObserver(() => {
+        if (this.banner.offsetHeight > 0) this.root.style.setProperty('--banner-h', `${this.banner.offsetHeight}px`);
+      }).observe(this.banner);
     // A find picked up: its lost-property tag slides in at the side.
     // Both go under the rate panel; the one that comes later goes under the other. Where the column would
     // reach the pouch they take the panel's place, and if there is room for one only, a plaque waits while

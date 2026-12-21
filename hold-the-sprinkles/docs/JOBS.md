@@ -108,7 +108,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   in display time (D382). Note from D382: M6-24's merged-tree run beside two jobs' browser tests took 1.3
   hours, a drawn frame about 1.5 s, and six tests failed on the load alone (five changed by D382);
   `tests/e2e/perks.spec.ts`'s milestones test ran out of its four minutes once there and passed on the
-  re-run.
+  re-run. Notes from M6-15: `npm run verify` runs the screenshot matrix with the other browser tests
+  (`tests/e2e/matrix.spec.ts`: 882 cells, 14 minutes on two workers, D389), and its inventory test fails
+  when a screen, interface class, overlay, settings tab or fixture is added and not listed in
+  `tests/e2e/matrixcells.ts` (D383).
 - **M7-1** No WebGL, or a lost context: plain words and recovery instead of a blank page.
 - **M7-2** Away progress against a clock that jumped a year either way.
 - **M7-3** Out-of-scope and originality audit: no network, accounts, telemetry or ads; the name check;
@@ -235,13 +238,14 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   Supply Locker's footer runs to two lines with the pad's words; `screens.spec.ts` was not run on the job).
   On the order tickets read to the end of the spindle with the pad, the focus stays on the last swap button,
   out of view (`docs/screenshots/m6/gamepad/tickets-pad-1280x800.jpg`): decide whether the layout check
-  should count a focus out of view. *Running from 2026-12-21* (job M6-15).
+  should count a focus out of view. *Ran 2026-12-21, merged* (job M6-15; D383 to D390).
 - **M6-16** Sound checks: every feedback row triggered and recorded; every effect and mood rendered offline
   and checked. `tests/sound/tools.test.ts` (M6-5, D283) already holds the tools' textures apart: no two
   share more than 60% of their energy across the spectrum. `tests/sound/band.test.ts` (M6-22, D287) renders
   every row of the mood table offline and checks it: the music half of layer 10. Since M6-10 (D314, D315):
   `src/audio/offline.ts` renders the engine's own graph offline (`__hts.audioRender`), and
-  `src/audio/cues.ts` lists every sound's bus, whether it carries information, and its wander.
+  `src/audio/cues.ts` lists every sound's bus, whether it carries information, and its wander. Note from
+  M6-15: the screenshot matrix (D383) takes no sound; nothing in it is for this job.
 - **M7-7** The performance overlay and the run-log export. Note from M6-23: a minimal overlay exists (frames
   a second, frame time, draw calls, canvas size and preset, on the Backquote key and in the settings,
   `src/ui/perf.ts`).
@@ -251,7 +255,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   hashes on the final build. Note from M6-19: a whole fill of the far field's pieces texture takes 0.33 to
   0.42 s on the main thread, when a world loads and when the colour-blind option is turned on or off (D362);
   fills as cells change go by blocks. Note from M6-24: while the pad is in use, `keepFocus`
-  (`src/ui/focusnav.ts`, D379) reads the open screen's controls every display frame.
+  (`src/ui/focusnav.ts`, D379) reads the open screen's controls every display frame. Note from M6-15:
+  `textsize.spec.ts`'s six English 'every screen at W x H' tests (about 23 worker-minutes) and
+  `hudlayout.spec.ts`'s six English tests check what the matrix checks in three languages (D389): weigh them
+  with the suite's time.
 - **M7-11** The ledger complete: every row done with evidence, or cut with a reason.
 - **S-1** (stretch) A demo build that ends after zone 3 and carries its save into the full game.
 - **S-2** (stretch) A desktop wrapper smoke test.
@@ -311,7 +318,11 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   instances of the brief's 150,000 (D369). Notes from M6-24: `src/app/game.ts` now hands the heads-up
   display the device in use every frame (`pad`, `placeGlyph`, `putAwayGlyph`) and `src/main.ts` calls
   `screens.frame()` in its frame loop; a pad press is no user activation, so a sound that starts on one is
-  silent until the first key or click (D318, D377). *Running from 2026-12-21* (job M6-21).
+  silent until the first key or click (D318, D377). *Running from 2026-12-21* (job M6-21). Notes from M6-15:
+  `src/ui/hud.ts` measures a milestone's banner again whenever its height changes (a `ResizeObserver` in the
+  constructor), and `src/ui/hud.css` places the money pop from the purse, under the stars, in a narrow
+  display (D390); `layoutProblems` now also finds two controls that meet (D384), and `fullHud` puts up the
+  drip's pop.
 - **M6-22** Music: the generative late-night diner band (70 to 84 beats a minute) at the jukebox, with Off.
   *Ran 2026-12-20, merged* (job M6-22; D287 to D291).
 - **M6-23** The comfort controls: hold or toggle, auto-walk, the look settings, full rebinding with physical
@@ -344,7 +355,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   fails under load (an `expect.poll` around steps of display time, a floor on what a loop timed by the wall
   clock gets done, a long stretch in real time with every frame drawn): look for the others.
   `tests/e2e/perks.spec.ts`'s milestones test draws 40 frames for each second of display time in
-  `watchWheels` and ran out of its four minutes once beside two jobs' browser tests.
+  `watchWheels` and ran out of its four minutes once beside two jobs' browser tests. Note from M6-15: the
+  drip's two-second money pop covers the first word of a commendation card's header at 1280 x 720 (D390,
+  allowed by `PASSING` in `tests/e2e/layoutkit.ts`).
 - **S-4** (stretch) The second order: "one everything bagel, hold everything".
 - **LG-9** The last late-game band, and room (D249): the best-payback policy's longest gap on seed 22
   under 4 minutes (4:10 now) with every other band still met under D237; room on the tightest edges

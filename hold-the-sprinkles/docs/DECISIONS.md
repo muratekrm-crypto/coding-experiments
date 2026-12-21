@@ -6145,3 +6145,87 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected:* a longer real-time poll for the hint (a slower machine fails it again); a lower floor for
     the monkey (it would check less on every machine); running the merged-tree tests only on a quiet machine
     (the jobs run two at a time, D340, and the tests should hold beside them).
+- **D383. What "every screen" and "the fixture moments" are in the screenshot matrix (M6, job M6-15;
+  VER-037).**
+  - Every screen is every cell in `tests/e2e/matrixcells.ts`, and `tests/content/matrixcells.test.ts` holds
+    that list against the code: every exported class in `src/ui` that draws (all but `CounterMotion`), every
+    `ScreenName`, every `OverlayMode` but `none`, every `SettingsTab` and every fixture. One added later and
+    missing from the list fails the test, as does a cell that is stale or not staged (checked by taking two
+    out).
+  - The fixture moments are the seven fixtures the hooks load (5min, 30min, 2h, 3h, 4h, lastCall, last),
+    each taken as it leaves the display and the world: one for each stage of the shift. The play screens are
+    taken two hours into the reference shift at the Pass, the heads-up display at its fullest (`fullHud`,
+    four hours in) with and without a milestone's banner, the ending after the bell.
+  - 30 cells with the keyboard and mouse and 19 of them again with the pad, at 6 sizes in 3 languages: 882
+    pictures, each put through `layoutProblems` and `smallText` (and the display's own rules for its cells).
+  - *Rejected:* a hand-kept list of screens (it falls behind the code without a sound).
+- **D384. No two controls meet: the overlap check (M6, job M6-15; VER-038).**
+  - The brief's layer 7 asks that no two interactive elements overlap. A control is a button, a link, a form
+    field, an element with a control's ARIA role or one in the tab order; it counts when it is seen, can be
+    used (not disabled, not under `inert`) and stands still. Two controls meet when the parts of them that
+    can be seen (their boxes cut by what clips them and by the window) share more than 1.5 px both ways. A
+    control and what is inside it are one control, and so are a label and the field it names.
+  - It is part of `layoutProblems` in `tests/e2e/fixtures.ts`, so every test that calls it has it now;
+    `layout.spec.ts` proves what it finds and what it passes over.
+  - *Rejected:* checking every element's box (text and pictures overlap by design: a cap in a sentence, a
+    badge on a tab).
+- **D385. The pseudo-locale judges the page; the world's lettering is judged by eye (M6, job M6-15;
+  VER-037).**
+  - In the pseudo-locale (every string 40% longer, accented) the matrix judges the page: overflow, cuts,
+    overlap and the size floor, with its padding words not counted as words of a label. The world's
+    lettering follows it too (the signs, the chalkboard) but is only looked at: the sign-fit checks stay
+    with English and Turkish, the two languages that ship.
+  - The padding is now words of at most 10 letters (`PSEUDO_WORD` in `src/i18n/index.ts`): one unbroken run
+    of up to 40 letters is no language's word and found only that a line cannot break. `tIn('pseudo', ...)`
+    now says the pseudo-locale's words (it said the English).
+  - *Rejected:* fitting the signs to the pseudo-locale (no player reads it).
+- **D386. The pad in the matrix (M6, job M6-15; VER-040).**
+  - The title's and play's 19 cells are taken again with the pad in use (a nudge of the right stick; a key
+    gives the keyboard back), at every size and in every language: 342 of the 882 cells. Their footers,
+    prompts and hints name the pad's buttons (D375), and each also checks that the focus is in view (D387).
+  - The display's, the fixtures' and the ending's cells are not taken again: nothing there takes the focus.
+  - *Rejected:* the pad's cells at one size only (its words are the longest footers, D375, and wrap first at
+    the small sizes).
+- **D387. A focus out of view (M6, job M6-15; VER-040, CMF-010).**
+  - In every resting state the matrix takes, a focus outside the window or outside what scrolls around it is
+    a layout problem (`focusInView` in `tests/e2e/layoutkit.ts`).
+  - Reading a list on past its last control (D379) may leave the focus out of view, but it is never pressed
+    unseen: A, or a move back toward it, first brings it into view (`pressFocused` and `moveFocus` in
+    `src/ui/focusnav.ts`); the next A presses it. `padfocus.spec.ts` holds this, and its first test fails
+    with the change taken out.
+  - The merge adds one case: a control taller than the room it has cannot stand whole in it, so it counts as
+    in view while any of it shows; otherwise A would only ever scroll to it.
+  - *Rejected:* keeping the focus in view while a list is read on (the lines after the last control could
+    not be read).
+- **D388. What of the matrix is kept in `docs/screenshots/m6/matrix/` (M6, job M6-15; DEL-012).**
+  - 18 contact sheets (one for each size and language, every cell labelled), every cell full size at 1280 x
+    800 in English and Turkish with the keyboard and mouse and in English with the pad, and the display at
+    its fullest at the five other sizes: 107 files, 21 MB, with a README of every file, its moment and what
+    was looked for and seen.
+  - The rest (189 MB) is made again by `tests/e2e/matrix.spec.ts` into `artifacts/matrix/`, and the sheets
+    by `node tools/matrix-sheets.ts --width 300 --quality 62`.
+  - *Rejected:* committing all 882 pictures full size (189 MB in the repository for what the spec makes
+    again in 14 minutes).
+- **D389. The matrix runs in `npm run verify`, its inventory in `npm run check` (M6, job M6-15; VER-037).**
+  - The whole matrix takes 14 minutes on two workers (about 28 worker-minutes): none of it goes in the
+    check, and `npm run verify` already runs it with every browser test but the timed ones. The inventory
+    test (`tests/content/matrixcells.test.ts`) runs with the content tests in both.
+  - The matrix runs at 100% text only: the text sizes, Turkish at 150%, the scrolling in small windows and
+    the ultrawide stay with `textsize.spec.ts` and `hudlayout.spec.ts`. Their English tests at each size
+    (textsize's six "every screen at W x H", about 23 worker-minutes, and hudlayout's six) now check what
+    the matrix checks in three languages; they are kept (M7-10 weighs the suite's time).
+  - *Rejected:* a few matrix cells in the check (the check's browser step is for real input, determinism and
+    honesty).
+- **D390. What the matrix found (M6, job M6-15; VER-037, UI-018).**
+  - The hint line met a milestone's banner after the window, the text size or the language changed while the
+    banner hung (seen at 1920 x 1080 and 2560 x 1440 in every language): the banner was measured once.
+    `src/ui/hud.ts` now measures it again whenever its height changes.
+  - On a narrow display the money that pops hung over the stars (the open problem at 150% in 1280 x 720): it
+    is placed from the purse now, under the stars (`src/ui/hud.css`). The pop may lie over the column under
+    the wages for its two seconds (what is owed, the rate panel, the performance lines, the top of a card
+    there), never over the stars (`PASSING` in `tests/e2e/layoutkit.ts`); at 1280 x 720 the drip's covers
+    the first word of a commendation card's header for those two seconds.
+  - `openAway` failed after a screen was opened over the break card: on a break the shift stands still and
+    no absence came. It takes the card down first now.
+  - *Rejected:* moving the pop off the cards' column (the cards would have to give it room for two seconds
+    in every layout).

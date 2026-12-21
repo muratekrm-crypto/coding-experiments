@@ -92,7 +92,8 @@ export async function pixelAt(page: Page, x: number, y: number): Promise<number[
 
 /**
  * Layout problems in the interface: text that overflows its box, text smaller than 12 px (at a text size under
- * 100%, 12 px times the text size), or anything visible off-screen.
+ * 100%, 12 px times the text size), anything visible off-screen, or two controls that meet (job M6-15: the
+ * definition is with the check below).
  *
  * Visible means it can be seen: nothing that is under display none, visibility hidden or opacity 0, its
  * own or an ancestor's. A card at the start or the end of its slide is still in the page, at opacity 0
@@ -169,6 +170,32 @@ export async function layoutProblems(page: Page): Promise<string[]> {
       const size = parseFloat(cs.fontSize);
       if (size < floor - 0.01) out.push(`text smaller than ${floor} px (${size}): ${label}`);
     }
+    // No two controls meet (docs/SPEC.md, layer 7: "no two interactive elements overlap"; job M6-15). A control is
+    // what a player can press, type into or move to: a button, a link, a form field, an element with a control's
+    // role or one in the tab order; it counts when it is seen (as above), can be used (not disabled, not inert), and
+    // stands still (a card on its way in is judged where it rests, below). Two controls meet when the parts of them
+    // that can be seen (their boxes cut by what clips them and by the window) share more than 1.5 px both ways. A
+    // control and what is inside it (a tab's badge, a choice in a group) are one control, as are a label and the
+    // field it names.
+    const CONTROL = 'button, a[href], input:not([type="hidden"]), select, textarea, [role="button"], [role="tab"], [role="radio"], [role="checkbox"], [role="switch"], [role="slider"], [role="menuitem"], [role="option"], [tabindex]:not([tabindex="-1"])';
+    const controls: { el: HTMLElement; box: number[]; label: string }[] = [];
+    for (const el of root.querySelectorAll<HTMLElement>(CONTROL)) {
+      if (!seen(el) || (el as HTMLButtonElement).disabled || el.closest('[inert]') || moving(el)) continue;
+      const [l, t, rr, b] = seenBox(el);
+      const box = [Math.max(l, 0), Math.max(t, 0), Math.min(rr, vw), Math.min(b, vh)];
+      if (box[2] - box[0] < 1 || box[3] - box[1] < 1) continue;
+      controls.push({ el, box, label: `${el.className || el.tagName} "${(el.textContent ?? el.getAttribute('aria-label') ?? '').trim().slice(0, 24)}"` });
+    }
+    const named = (a: HTMLElement, b: HTMLElement): boolean => a instanceof HTMLLabelElement && (a.control === b || a.contains(b));
+    for (let i = 0; i < controls.length; i++)
+      for (let j = i + 1; j < controls.length; j++) {
+        const a = controls[i];
+        const b = controls[j];
+        if (a.el.contains(b.el) || b.el.contains(a.el) || named(a.el, b.el) || named(b.el, a.el)) continue;
+        const w = Math.min(a.box[2], b.box[2]) - Math.max(a.box[0], b.box[0]);
+        const h = Math.min(a.box[3], b.box[3]) - Math.max(a.box[1], b.box[1]);
+        if (w > 1.5 && h > 1.5) out.push(`controls meet (${Math.round(w)}x${Math.round(h)} px): ${a.label} and ${b.label}`);
+      }
     // off the edge in the middle of a movement: looked at again until it rests, is seen on screen or not at all
     const until = performance.now() + 2000;
     while (later.length > 0) {

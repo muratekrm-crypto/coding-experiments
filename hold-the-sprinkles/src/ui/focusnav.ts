@@ -30,9 +30,28 @@ function scrollerOf(e: HTMLElement, root: HTMLElement): HTMLElement | null {
 }
 
 /**
+ * Where a control stands against the part of the page around it that scrolls (and the window): 0 whole in view, -1
+ * above or before it, 1 below or after it (job M6-15).
+ */
+function sideOfView(e: HTMLElement, box: HTMLElement | null): -1 | 0 | 1 {
+  const r = e.getBoundingClientRect();
+  const b = box ? box.getBoundingClientRect() : null;
+  const top = Math.max(0, b ? b.top : 0);
+  const bottom = Math.min(window.innerHeight, b ? b.bottom : window.innerHeight);
+  // a control taller than the room it has cannot stand whole in it: it is in view while any of it shows, or a press
+  // would only ever scroll to it and never press it (merge of job M6-15)
+  if (r.height > bottom - top + 2) return r.bottom <= top ? -1 : r.top >= bottom ? 1 : 0;
+  if (r.top < top - 1) return -1;
+  if (r.bottom > bottom + 1) return 1;
+  return 0;
+}
+
+/**
  * Move the focus to the next (+1) or previous (-1) control; from nowhere, the first or the last. A list that scrolls
  * is read to its last line on the way (D348; job M6-24): when the next control is outside the list (or round the
  * corner, back at the top) and the list has more to show that way, the list scrolls a step and the focus stays.
+ * A focus the list was scrolled away from (read on past its last control) is brought back into view by a move back
+ * toward it before the focus moves on (job M6-15).
  */
 export function moveFocus(root: HTMLElement, dir: 1 | -1): HTMLElement | null {
   const items = focusables(root);
@@ -41,6 +60,10 @@ export function moveFocus(root: HTMLElement, dir: 1 | -1): HTMLElement | null {
   const i = items.indexOf(active);
   if (i >= 0) {
     const box = scrollerOf(active, root);
+    if (sideOfView(active, box) === dir) {
+      active.scrollIntoView({ block: 'nearest' });
+      return active;
+    }
     const j = i + dir;
     const leaves = j < 0 || j >= items.length || (box !== null && !box.contains(items[j]));
     if (box && leaves) {
@@ -126,10 +149,17 @@ export function nudgeFocused(root: HTMLElement, dir: 1 | -1): boolean {
   return false;
 }
 
-/** Press the focused control. */
+/**
+ * Press the focused control. A control that cannot be seen is never pressed (job M6-15): when a list was scrolled
+ * away from the focus to read on (moveFocus), the press brings the focus back into view, and the next one presses it.
+ */
 export function pressFocused(root: HTMLElement): boolean {
   const e = document.activeElement as HTMLElement | null;
   if (!e || !root.contains(e)) return false;
+  if (sideOfView(e, scrollerOf(e, root)) !== 0) {
+    e.scrollIntoView({ block: 'nearest' });
+    return true;
+  }
   e.click();
   return true;
 }

@@ -6,8 +6,9 @@ import type { Page } from '@playwright/test';
 import { ACHIEVEMENTS } from '../../src/content/achievements.ts';
 import { FINDS } from '../../src/content/finds.ts';
 import { MILESTONES } from '../../src/content/milestones.ts';
+import { TICKETS } from '../../src/content/tickets.ts';
 import { EN } from '../../src/content/strings/en.ts';
-import { milestoneLineKey, tIn, type Locale } from '../../src/i18n/index.ts';
+import { PSEUDO_FILLER, milestoneLineKey, tIn, type Locale } from '../../src/i18n/index.ts';
 
 /** The six window sizes of the screenshot matrix (docs/SPEC.md, verification layer 7). */
 export const MATRIX: readonly (readonly [number, number])[] = [
@@ -122,6 +123,25 @@ export function hudWords(loc: Locale): HudWords {
   };
 }
 
+/** Four hours in, the shift clock and the performance lines on, a debt on the shift, every slot on the rail filled. Runs in the page. */
+export const LATE = `h.fixture('4h');
+  h.overlay('none');
+  h.settings({ shiftClock: true, perfOverlay: true });
+  h.owe(25_000_000_000);
+  const ids = ${JSON.stringify(TICKETS.map((d) => d.id))};
+  for (const id of ids) {
+    const n = h.state().rail.length;
+    if (n >= 3) break;
+    try {
+      h.dealTicket(id, n);
+    } catch {
+      // not one the rail can take now: the next
+    }
+  }
+  h.advance(1.2, 4);
+  if (document.querySelectorAll('.hud-rail .check').length !== 3) throw new Error('the rail shows ' + document.querySelectorAll('.hud-rail .check').length + ' tickets');
+  if (document.querySelector('.hud-panel').classList.contains('hidden')) throw new Error('no rate panel four hours in');`;
+
 /**
  * The heads-up display at its fullest, in the page after a stage: every piece that can be up at once is put
  * up with the longest words it can show (the hint line, the prompt, a purchase's stat, the name under the
@@ -180,6 +200,9 @@ export async function fullHud(page: Page, w: HudWords, banner = false): Promise<
       // sprinkles, a price under a cent to a hundredth of one, the credit's share); where the column leaves it no
       // room the money pops under the wages instead, as in the game
       h.hudShow({ sale: { n: SLIP_N, mc: SLIP_N * 1_250, credit: 'half' } });
+      // and money popped under the wages with its note, as the mug's drip pays it (job M6-15: it hangs over the
+      // column under the wages for its two seconds, never over the stars)
+      h.hudShow({ drip: 999_900_000 });
       if (banner && !q('.hud-banner').classList.contains('show')) throw new Error('no banner');
     },
     { w, banner, cap: CAP, SLIP_N },
@@ -230,7 +253,16 @@ export const PIECES: Record<string, string> = {
   piece: '.reticle-name',
   debt: '.money-debt',
   slip: '.hud-slip',
+  pop: '.money-pop',
 };
+
+/**
+ * What a piece may lie over by design. The money that pops (a tip, the drip, a find's dollars) is a two-second notice
+ * that hangs from the wages (it is part of their plate) over the column under them: what is owed, the rate panel, the performance lines, or the
+ * top of a card there, all of which are whole again two seconds later. It never covers the stars, which share the
+ * wages' row (or hang under them in a narrow display), nor anything else (job M6-15).
+ */
+const PASSING: Record<string, readonly string[]> = { pop: ['wages', 'debt', 'panel', 'perf', 'plaque', 'find'] };
 
 /** The single readouts the counter must be larger than (the rail and the panel are lists of small lines). */
 const READOUTS = ['wages', 'stars', 'pouch', 'tool', 'clock'];
@@ -252,7 +284,7 @@ export interface HudLook {
  */
 export function hudLook(page: Page): Promise<HudLook> {
   return page.evaluate(
-    ({ pieces, readouts, atCentre }) => {
+    ({ pieces, readouts, atCentre, passing }) => {
       const out: string[] = [];
       const boxes: Record<string, [number, number, number, number]> = {};
       const vw = window.innerWidth;
@@ -274,6 +306,7 @@ export function hudLook(page: Page): Promise<HudLook> {
           const b = names[j];
           // the reticle's name hangs just under it, by design
           if ((a === 'reticle' && b === 'piece') || (a === 'piece' && b === 'reticle')) continue;
+          if (passing[a]?.includes(b) || passing[b]?.includes(a)) continue;
           if (meet(boxes[a], boxes[b], 2)) out.push(`${a} meets ${b}`);
         }
       const centre = [vw / 2 - 4 * rem, vh / 2 - 2 * rem, vw / 2 + 4 * rem, vh / 2 + 3 * rem];
@@ -293,7 +326,7 @@ export function hudLook(page: Page): Promise<HudLook> {
       }
       return { boxes, problems: out };
     },
-    { pieces: PIECES, readouts: READOUTS, atCentre: AT_CENTRE },
+    { pieces: PIECES, readouts: READOUTS, atCentre: AT_CENTRE, passing: PASSING },
   );
 }
 
@@ -352,11 +385,14 @@ export const BODY_WORDS = 8;
  * Text under `root` that is too small: body text under 16 px, anything under 12 px, both times the text size
  * (`textScale`, %: at 150% body text is 24 px, nothing is shrunk to fit). Only text that can be seen counts; a
  * key cap inside a sentence is a key cap. `seen` counts the texts looked at, `body` the body texts among them.
+ * `pseudo`: the page is in the pseudo-locale, whose padding words do not make a label body text.
  */
-export function smallText(page: Page, root: string, textScale = 100): Promise<{ problems: string[]; seen: number; body: number }> {
+export function smallText(page: Page, root: string, textScale = 100, pseudo = false): Promise<{ problems: string[]; seen: number; body: number }> {
   return page.evaluate(
-    ({ root, body, words, s }) => {
+    ({ root, body, words, s, filler }) => {
       const out: string[] = [];
+      // in the pseudo-locale (`pseudo`) its padding words are no words of the string: a label stays a label in it (job M6-15)
+      const pad = new RegExp(filler ?? '(?!)', 'u');
       let seen = 0;
       let bodies = 0;
       for (const r of document.querySelectorAll<HTMLElement>(root))
@@ -369,14 +405,14 @@ export function smallText(page: Page, root: string, textScale = 100): Promise<{ 
           seen++;
           const px = parseFloat(getComputedStyle(e).fontSize);
           const label = `${typeof e.className === 'string' && e.className ? e.className : e.tagName} "${own.slice(0, 40)}"`;
-          const isBody = !e.closest('.keycap') && (body.some((x) => e.closest(x) !== null) || own.split(/\s+/).filter((x) => /\p{L}/u.test(x)).length >= words);
+          const isBody = !e.closest('.keycap') && (body.some((x) => e.closest(x) !== null) || own.split(/\s+/).filter((x) => /\p{L}/u.test(x) && !pad.test(x)).length >= words);
           if (isBody) bodies++;
           if (isBody && px < 16 * s - 0.01) out.push(`body text at ${px} px: ${label}`);
           else if (px < 12 * s - 0.01) out.push(`text at ${px} px: ${label}`);
         }
       return { problems: out, seen, body: bodies };
     },
-    { root, body: BODY_TEXT, words: BODY_WORDS, s: textScale / 100 },
+    { root, body: BODY_TEXT, words: BODY_WORDS, s: textScale / 100, filler: pseudo ? PSEUDO_FILLER.source : null },
   );
 }
 
@@ -416,11 +452,15 @@ export async function openScreen(page: Page, name: string): Promise<void> {
   await settle(page);
 }
 
-/** The away receipt: the game closed for twenty hours. */
+/**
+ * The away receipt: the game closed for twenty hours. Any card is taken down first: a screen opened over the break
+ * card (settings, the handbook) closes back to it, and on a break the shift stands still, so the absence would wait.
+ */
 export async function openAway(page: Page): Promise<void> {
   await page.evaluate(() => {
     const h = window.__hts!;
     h.screen(null);
+    h.overlay('none');
     h.command({ t: 'away', ticks: 20 * 3600 });
     h.advance(0.5, 4);
     if (h.openScreen() !== 'away') throw new Error(`no away receipt: ${h.openScreen()}`);
@@ -488,4 +528,30 @@ export function reach(page: Page, root: string): Promise<{ problems: string[]; s
     }
     return { problems: out, scrolling };
   }, root);
+}
+
+/**
+ * The focus is where the player can see it (job M6-15): the control that has the focus, if the interface holds one,
+ * stands whole inside the window and inside every part around it that clips or scrolls (1 px of slack). Taken with
+ * the gamepad in use, where the focus is the only pointer the player has; the read-on state, where the pad has
+ * scrolled a list past its last control to read what follows (D379), is not a resting state of a screen, and A there
+ * brings the focus back into view before it presses anything (src/ui/focusnav.ts pressFocused).
+ */
+export function focusInView(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const e = document.activeElement as HTMLElement | null;
+    const root = document.getElementById('ui');
+    if (!e || !root || e === document.body || !root.contains(e)) return [];
+    const r = e.getBoundingClientRect();
+    const box = [r.left, r.top, r.right, r.bottom];
+    const clips: number[][] = [[0, 0, window.innerWidth, window.innerHeight]];
+    for (let a = e.parentElement; a && a !== root; a = a.parentElement) {
+      const cs = getComputedStyle(a);
+      if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+      const b = a.getBoundingClientRect();
+      clips.push([b.left, b.top, b.right, b.bottom]);
+    }
+    const out = clips.some((c) => box[0] < c[0] - 1 || box[1] < c[1] - 1 || box[2] > c[2] + 1 || box[3] > c[3] + 1);
+    return out ? [`the focus is out of view: ${e.className || e.tagName} "${(e.textContent ?? '').trim().slice(0, 30)}" at ${box.map(Math.round).join(',')}`] : [];
+  });
 }
