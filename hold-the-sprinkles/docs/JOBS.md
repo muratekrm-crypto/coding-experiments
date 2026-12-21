@@ -120,7 +120,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   busbot that finishes its block with no planner is heard everywhere (the `botDone` beep) but seen only
   where it is in view, or later on the map's "Block done" (CMF-038): a line on the heads-up display when it
   happens, in both languages, named in the row's sights, and a content test that every row with a sound
-  names a sight (`tests/content/feedback.test.ts`). After M6-16b, which touches some of the same files.
+  names a sight (`tests/content/feedback.test.ts`). Beside M6-16b, which touches some of the same files; its
+  browser tests wait for M6-16b's. *Running from 2026-12-21* (job M6-25b).
 - **M6-25** The M6 exit: screenshot matrix clean, settings tests, sound checks, real-input and gamepad tests
   green; commit; then the demo. Notes from M6-24: `npm run check` takes 1.6 to 1.9 minutes more for the
   opening played on the pad (D378); `tests/e2e/handbook.spec.ts`'s 'a page is issued when its system

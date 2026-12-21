@@ -857,6 +857,10 @@ the work does not wait for the answer.
   star" in lower case (GLO-001); a busbot that finishes its block with no planner is heard everywhere but
   seen only where it is in view, or later on the map (CMF-038, proposed done, kept open for it). Three tests
   found missing are M7-15's (ECO-020, ECO-021, PACE-050).
+- Started 2026-12-21 at about 19:00 UTC: M6-25b (tier 2, the three faults the sweep found: the compass's
+  post mark, "Gold Star", a busbot done out of view), from 6c1428a0, beside M6-16b (D340): the two share
+  only the `botDone` row of `src/content/feedback.ts`, and M6-25b holds its browser tests until M6-16b's
+  runs are over. Then M6-25 alone (D391).
 - Merged 2026-12-21 at about 15:23 UTC: M7-3 (tier 2, the out-of-scope and originality audit, D412 and
   D413), started at about 13:29 UTC in the second slot (D391). Nothing from elsewhere and nothing sent
   anywhere is now mechanical: `tests/content/offline.test.ts` (8 tests, under a second, in every check)
