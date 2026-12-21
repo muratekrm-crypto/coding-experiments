@@ -792,7 +792,9 @@ the work does not wait for the answer.
   now names the note it means. TECH-020 and VER-062 done; PACE-049 and TECH-046 hold. `npm run check` on the
   merge: PASS (11/11 steps, 774 s). The job's own runs: the rules (621 tests; the 8 new clock tests fail 5
   of 8 with the old order and date guard put back), `away.spec.ts` 6 of 6 (5.3 minutes), the storage-off
-  test alone, all passed; neither new browser test is in the check (1.4 minutes and about half a minute).
+  test alone, all passed; neither new browser test is in the check (1.4 minutes and about half a minute). On
+  the merged tree (767067cc), beside two jobs' work: `away.spec.ts` and `saves.spec.ts`, 21 of 21 passed in
+  8.4 minutes.
 - Started 2026-12-21 at about 11:45 UTC: M7-9 (tier 3, save migrations from every earlier schema) in the
   same slot (D391), from M7-2's finished work while its merge was checked. Saves written by each earlier
   build's own code (format 1, schemas 2 to 9), each to open honestly or be refused in plain words; whether a
