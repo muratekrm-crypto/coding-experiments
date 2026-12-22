@@ -7184,3 +7184,43 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected:* walking every exported table while the test runs (a row that leaves the flag out cannot be
     told from a row that cannot have it); a check of the types themselves (more machinery than five tables
     need).
+- **D449. The balance stays as it is: no price, level value or opening share gives the thin band edges room
+  without pushing another band out (M7, job LG-10; PACE-027, PACE-029, PACE-041, PACE-056; D190's late bands
+  looked at again).**
+  - *Measured.* The tables as they are over 30 reference runs (draws 0 to 5 of the five matrix seeds), then
+    19 changed sets of tables over the same 30 runs each. As they are: 76.4% gone at 4:00 on average (over
+    80% in 5 runs), the bell at 4:21 (4:12 to 4:27), the longest wait for something new 13:27 (over 15
+    minutes in 5 runs), a find every 11:08 (over 12 minutes in 2 runs), and 161 stars (155 to 169).
+  - *The 19 sets:* the fan's levels at $45M; seniority 5 to 7 at $18M, $35M and $45M; the fan opening at
+    68%; the flies opening at 36%; dearer late swarm levels and fourth post; cheaper crew levels of 3:00 to
+    3:30; the posts' pull and the busbot speed cheaper, in three sizes; raises, seniority and tips a fifth
+    dearer; the seventh certificate at $1.7M; the posts opening at 4.4% with the sixth certificate at
+    $180,000; the zipline at $28,000; zones 4 to 6 paying 6% less, alone and together with two of the
+    others; zone 7, and zone 8, paying 7% less; and two longer reaches for the fork.
+  - *The share at 4:00* is settled by the middle game, from about 1:00 to 2:30. Seven changes to later
+    things (the fan's levels and opening, the flies' opening, seniority, the swarm with the posts, zones 7
+    and 8) moved its average by less than half a point each. Crew levels made cheaper between 2:00 and 3:30
+    raised it by 0.7 to 1.6 points. Only zones 4 to 6 paying less brought it down, by about a point, and the
+    same money spaces the middle game's new things: the wait for something new then passed 15 minutes in 7
+    or 8 runs instead of 5. Moving those things themselves (the zipline dearer, or the posts earlier) made
+    it 11 runs.
+  - *The late payback* (43:13 from 2:30 to 3:00, against 44:00) comes down by 3 to 6 minutes when the crew
+    levels of that half hour are made cheaper. Each of the three sizes tried then lost another band: seed
+    33's share at 4:00 (80.12%), the removal rate's rise, or the best-payback policy's four minutes between
+    purchases (up to 4:30).
+  - *A find every 12 minutes, and the stars.* A longer reach for the fork brings a find every 10:56, and the
+    stars those finds pay take two runs of 30 past the band's 171 (to 172).
+  - *Decision.* Main's tables stay. Every gated band is met on every seed, two runs of three (D237, the
+    user's answer), and the matrix run again gave `docs/BALANCE.md` figure for figure. A run depends only on
+    its seed, its draw, the rules and the tables, so a thin edge cannot tip by itself. Whoever changes the
+    rules or the tables looks at these first: seed 33's share at 4:00 (79.9% against 80%), seed 11's cadence
+    after 3:00 (118 s against 120 s), the pooled payback median from 2:30 to 3:00, and the removal rate's
+    rise and the payback medians' rise, each met on two draws of three.
+  - *D190's late bands,* taken up again as it asks, are all met: the removal rate's rise and the payback
+    medians' rise (pooled, two draws of three each), the best-payback policy's longest gap (3:15 to 3:45
+    against 4:00), the share at 4:00 and the bell (4:18 to 4:26 on the judged runs), the reference's stars
+    (157 to 169 of 228, inside 152 to 171), and something new every 15 minutes. Nothing of D190 is left
+    open.
+  - *Not done.* One more new thing in the middle game, a model player that looks for finds in another way,
+    or another place for the Hair (seed 33's reference never finds it) would give room. Each would change
+    the game or its yardstick for a margin that no player sees.

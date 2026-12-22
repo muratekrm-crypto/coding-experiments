@@ -499,11 +499,12 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   every gated band met on every seed (the matrix exits 0); the fan's hint was lost to staging only (fixed
   there); room thinner on seed 33's share at 4:00 and seed 11's cadence after 3:00 (LG-10); verify red on
   one test that fails on main too (M5-15).
-- **LG-10** Room on the late bands (D255): seed 33's share at 4:00 (middle run 79.9% against 80%), seed
-  11's cadence after 3:00 (118 s against 120 s), the pooled payback median from 2:30 to 3:00 (43:13
-  against 44:00), and on the unjudged draws 3 to 5 seed 11's share at 4:00 (82.4% and 84.5%) and seed 44's
-  finds pace (11:58); every band still met under D237. Taken with the late bands revisited before M7's
-  final review (D190).
+- **LG-10** Room on the late bands (D255): seed 33's share at 4:00 (middle run 79.9% against 80%), seed 11's
+  cadence after 3:00 (118 s against 120 s), the pooled payback median from 2:30 to 3:00 (43:13 against
+  44:00), and on the unjudged draws 3 to 5 seed 11's share at 4:00 (82.4% and 84.5%) and seed 44's finds
+  pace (11:58); every band still met under D237. Taken with the late bands revisited before M7's final
+  review (D190). *Ran 2026-12-22, nothing changed* (D449): 19 changed sets of tables measured, and each that
+  gave an edge room pushed another band out; D190's late bands are all met.
 
 ## Tier 5: very hard
 
@@ -565,9 +566,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
    M6-25b. From 2026-12-21 the first stream's slot takes M7 jobs that keep to their own files, M7-2, M7-9,
    M7-3, M7-7 and then M7-4a, after which the slot stays empty; M6-25 runs with nothing beside it (D391).
    M6's exit was met on 2026-12-22 (D440).
-4. M7, two at a time where their files differ (D340): LG-10 (with the late bands of D190) in one slot; M7-1,
-   M7-16, M7-15, M7-17, M7-18 and M7-8 in the other; then M7-10, M7-12, M7-13, M7-5, M7-4b and M7-11; then
-   M7-14 (the final review) with its findings fixed; last M7-6 (`npm ci && npm run verify` from a clean
-   clone, and the final report) and the demo. M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6 exit
-   (D391).
+4. M7, two at a time where their files differ (D340): LG-10 (with the late bands of D190) and then M7-5 in
+   one slot; M7-1, M7-16, M7-15, M7-17, M7-18 and M7-8 in the other; then M7-10, M7-12, M7-13, M7-4b and
+   M7-11; then M7-14 (the final review) with its findings fixed; last M7-6 (`npm ci && npm run verify` from
+   a clean clone, and the final report) and the demo. M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6
+   exit (D391).
 5. Stretch goals S-1 to S-4, only after every check passes.

@@ -1040,12 +1040,11 @@ the work does not wait for the answer.
 (M6 is done, exit met 2026-12-22, D440; its notes follow M5's below.)
 
 ### Next in M7
-- The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): LG-10 (room on the
-  thinnest band edges, D255, with the late bands of D190) in one slot, running since 2026-12-22 at about
-  10:02 UTC; M7-18 (running since about 13:19 UTC) and M7-8 in the other, after M7-1, M7-16, M7-15 and M7-17
-  (merged); then M7-10, M7-12, M7-13, M7-5, M7-4b and M7-11; then M7-14, the final independent review, with
-  its findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the
-  demo.
+- The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): M7-18 (running since
+  2026-12-22 at about 13:19 UTC) and then M7-8 in one slot; M7-5 (the gallery, running since about 13:35
+  UTC) in the other, after LG-10 (finished, nothing changed, D449); M7-1, M7-16, M7-15 and M7-17 are merged.
+  Then M7-10, M7-12, M7-13, M7-4b and M7-11; then M7-14, the final independent review, with its findings
+  fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the demo.
 - Jobs on tiers 2 to 5 start on the newer version of the main model since 2026-12-22 at about 12:12 UTC, as
   the user asked (D446); LG-10 and M7-15 finish on the one they started with.
 - Waiting for the user's word, without stopping the work (D320): the demos of M6-20, M6-19, M6-21 and the M6
@@ -1846,6 +1845,15 @@ the work does not wait for the answer.
   table is still marked planned, and names the file and the row; no row is. Seen to fail with a planted perk
   (by the job) and a planted milestone (by the main session), both taken out again. The check above ran its
   content step with this test in place; typecheck and lint were run again with it. VER-022 done.
+- Finished 2026-12-22 at about 13:24 UTC: LG-10 (tier 4, room on the thin band edges and the late bands of
+  D190, D449), started at about 10:02 UTC. Nothing changed: 19 changed sets of tables, each measured over 30
+  reference runs, and every one that widened a thin edge pushed another band out, so the tables stay as they
+  are, with every gated band met. D190's late bands were looked at again and none is open. The matrix (157
+  runs) exits 0 and gives `docs/BALANCE.md` figure for figure; 88 browser tests of the things that arrive
+  with progress passed, with their screens opened; `npm run check` PASS (11/11 steps) on the job's tree. The
+  model players' times stand as D420 has them (the bell at 4:18 to 4:26 for the steady player, 3:24 to 3:29
+  for the expert and 6:14 to 6:19 for the casual one). The main session worked out the averages again from
+  the raw runs, and they agree.
 
 ### Open problems
 - Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to
@@ -1857,7 +1865,8 @@ the work does not wait for the answer.
 - No native speaker has read the Turkish jokes made again in M6-12 (D338) yet.
 - The late game's bands (D190) are met, judged two of three (D237, D255), some with little room: seed 33's
   share at 4:00 (its middle run 79.9% against 80%) and seed 11's purchase gap after 3:00 (118 s against 120
-  s). LG-10 widens the room before M7's final review.
+  s). LG-10 looked for room and found none that costs no other band (D449), so a change to the rules or the
+  tables looks at these edges first.
 - The drip's share of income and the moments' thresholds are judged with the whole arc (M5); at the
   ending (M5) the moments stop with everything else when one sprinkle is left.
 - On seeds 101 to 120, 6 of 20 miss a gated band (D147):
