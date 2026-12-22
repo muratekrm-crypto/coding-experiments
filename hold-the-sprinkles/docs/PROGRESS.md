@@ -909,6 +909,19 @@ the work does not wait for the answer.
   camera before the page had drawn its first frame. It is fixed in the test (D439): it passed six times of
   six on two workers, 1.9 to 2.1 minutes each. `npm run check` on the fix: PASS (11/11 steps, 775 s). The
   verify runs again, alone, on this commit; the exit's record and its demo follow it.
+- The M6 exit's third `npm run verify`, alone, on main at feb883da, from 2026-12-22 at 04:32 to 09:45 UTC:
+  13 of 13 steps passed in 18,785 s (`docs/VERIFY_REPORT.txt`). The rules with 1,000 find seeds (716 tests,
+  5.5 minutes), the content tests (131), the model players (93), the policy matrix (157 runs in 15.7
+  minutes, matching the committed balance report figure for figure; only the run times differ), the sound
+  checks (67), random actions to the bell three times and the budgets in Node (8) all passed; of the browser
+  tests 455 passed and 4 were skipped by design (picture tests that run on request), in 4.7 hours on two
+  workers; the autosave budget, alone after them, passed. Matrix cells opened after it: the Turkish house
+  rules at 1920 x 1080 on the pad, the pseudo-locale tickets at 1366 x 768, the handbook at 1280 x 720 on
+  the pad and the credits at 2560 x 1440. The exit's record is D440; MS-019 and MS-020 are done in the
+  ledger. ORIG-007's evidence adds the user's answer of 2026-12-21 to whether the disclosure's sentence on
+  where the brief came from is right: "Sentence is right"; it stays as written. VER-022, a content test that
+  fails while any row is still planned, had no job: it is M7-17 (tier 1). The exit's demo follows, without
+  waiting for the answer (D320); then M7.
 - Merged 2026-12-21 at about 15:23 UTC: M7-3 (tier 2, the out-of-scope and originality audit, D412 and
   D413), started at about 13:29 UTC in the second slot (D391). Nothing from elsewhere and nothing sent
   anywhere is now mechanical: `tests/content/offline.test.ts` (8 tests, under a second, in every check)
@@ -1022,20 +1035,21 @@ the work does not wait for the answer.
   while any row is still planned), VER-021 (text length limits for every table, not only the catalog and
   tickets), TECH-003 (the licence list it names, `docs/CREDITS.md`, does not exist yet: M7).
 
-## Current milestone: M6 Presentation (running since 2026-12-20)
+## Current milestone: M7 Hardening (running since 2026-12-22)
 
-(M5 is done, exit met 2026-12-19, D261; its notes follow M4's below.)
+(M6 is done, exit met 2026-12-22, D440; its notes follow M5's below.)
 
-### Next in M6
-- The order in `docs/JOBS.md`: M6-1 to M6-24, M6-26 to M6-33, M6-16b (the last caps, D430 to D433) and
-  M6-25b (the three faults the exit's sweep found, D434 and D435) are done; then M6-25, the M6 exit with its
-  demo, alone (D391): its first verify found three tests to fix (D436 to D438), its second one more
-  before a restart of the machine stopped it (D439), and it runs again.
-- Carried from M5: the optional on-screen shift clock
-  (`settings.shiftClock` exists, but nothing shows it and the settings screen has no switch for it yet;
-  M6-23; best times already use the shift clock, D181); VER-021, text length limits for every table (M6-12).
-- Left for M7: LG-10 (room on the thinnest band edges, D255) with the late bands of D190 (task 92d) before
-  M7-14, the final review; VER-022 (TECH-003 is done: `docs/CREDITS.md`, M7-4a, D419).
+### Next in M7
+- The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): LG-10 (room on the
+  thinnest band edges, D255, with the late bands of D190) in one slot; M7-1, M7-16, M7-15, M7-17 and M7-8 in
+  the other; then M7-10, M7-12, M7-13, M7-5, M7-4b and M7-11; then M7-14, the final independent review, with
+  its findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the
+  demo.
+- Done in M7 before the M6 exit, in the second slot (D391): M7-2 (D392 to D394), M7-9 (D403 to D411), M7-3
+  (D412, D413), M7-7 (D414 to D417) and M7-4a (D418 to D422).
+- Waiting for the user's word, without stopping the work (D320): the demos of M6-20, M6-19, M6-21 and the M6
+  exit; whether the zones' colour wave and light should be stronger (D400); whether a plaque renamed by the
+  name check should change again (D413); TOOL-016, a gust called from the Glazier's seat, by feel.
 
 ### Done in M0
 - `docs/SPEC.md` saved unchanged; project skeleton; `npm run check` / `npm run verify` pipeline; the
@@ -1718,6 +1732,74 @@ the work does not wait for the answer.
   test and the fifteen-minute real-input test. The matrix reproduced the committed `docs/BALANCE.md` to the
   digit (only run times in `docs/balance/runs.csv` differed), so the committed report stands (D261).
 
+### Done in M6 (exit met 2026-12-22)
+- Jobs by tier on their subagent settings (D194, `docs/JOBS.md`), from 2026-12-20 at 06:50 to 2026-12-21 at
+  22:00 UTC, two at a time from the evening of the 20th (D340): M6-1 to M6-33 (the small ones in groups,
+  M6-a to M6-e), M6-16b, and the exit's sweep and its three faults (M6-25a, M6-25b); decisions D262 to D402
+  and D423 to D435. Beside them, five M7 jobs that kept to their own files (D391).
+- Art direction applied everywhere: the glaze's material, light, tone mapping and a post pass (M6-17, D272
+  to D277), the tilt-shift and the fork's needle (M6-e, D280 to D282), the tools in first person (M6-5,
+  D283), the staff figure (M6-6, D284 to D286), zone outlines warped and their colours run across (M6-7,
+  D341 to D344), the near and far field in agreement (M6-19, D362 to D370). Tests:
+  `tests/rules/look.test.ts`, `hand.test.ts`, `tests/e2e/field.spec.ts`; pictures: `docs/screenshots/m6/`
+  art, tools, staff, tilt, field and zones.
+- The diner around the donut and the customer at Table 7 (M6-18, D308 to D312), and the cold open, at most
+  20 s and skippable (M6-8, D302 to D307): `tests/e2e/diner.spec.ts`, `coldopen.spec.ts`;
+  `docs/screenshots/m6/diner` and `cold-open`.
+- Interface polish: the page's title and icon and hidden things out of the accessibility tree (M6-a, D262 to
+  D264), the tool card and the compass (M6-b, D269 to D271), the type checked and set in real italics (M6-c,
+  D265 to D268; M6-d, D279), the heads-up layout at 1280 x 800 and up (M6-9, D345 to D350), the interface
+  made of diner things (M6-20, D357 to D361): `tests/e2e/hudlayout.spec.ts`, `diner.spec.ts`,
+  `tests/content/dinerlook.test.ts`; `docs/screenshots/m6/layout` and `diner`.
+- The full feedback table: 62 rows of typed content in `src/content/feedback.ts`, read by the code, with the
+  shake tiers and a measured "no full-screen flash" (M6-21, D395 to D402); every row fired and its sights
+  and sounds recorded, the caps at late-game rates (M6-16, D423 to D428; M6-16b, D430 to D433):
+  `tests/e2e/juice.spec.ts`, `feedback.spec.ts`; `docs/screenshots/m6/juice`.
+- Music moods: the late-night diner band at the jukebox, Off and three moods, the kit made in a worker
+  (M6-22, D287 to D291; M6-11, D293 to D296), and the mix: five volumes, the limiter, the voice cap (M6-10,
+  D313 to D319): `tests/sound/band.test.ts`, `tests/e2e/jukebox.spec.ts`, `audio.spec.ts`;
+  `docs/screenshots/m6/audio`.
+- The Turkish complete and read through (M6-12, D332 to D338): `tests/content/strings.test.ts`,
+  `signfit.test.ts`, `fragments.test.ts`, `tests/e2e/turkish.spec.ts`; `docs/screenshots/m6/turkish`. No
+  native speaker has read the jokes yet.
+- The whole comfort set from the first minute: the comfort controls (M6-23, D321 to D331), colour-blind mode
+  (M6-13, D297 to D301), a settings test for every option (M6-14, D351 to D356), the compass's marks told
+  apart by shape and the busbots' turn said in words (M6-25b, D434, D435): `tests/e2e/comfort.spec.ts`,
+  `colourblind.spec.ts`, `tests/content/settingstests.test.ts`; `docs/screenshots/m6/comfort`,
+  `colour-blind` and `settings`.
+- Gamepad through every menu, with its own glyphs, and the opening played on the pad against the headless
+  reference (M6-24, D372 to D382): `tests/e2e/gamepad.spec.ts`, `padfocus.spec.ts`, `opening.pad.spec.ts`;
+  `docs/screenshots/m6/gamepad`.
+- The screenshot matrix (M6-15, D383 to D390): every screen and fixture moment at six window sizes in
+  English, Turkish and a pseudo-locale, with the keyboard and the pad, 882 cells checked for overflow,
+  overlap, text off the screen and text too small, in `npm run verify`; its inventory in `npm run check`
+  (`tests/content/matrixcells.test.ts`); contact sheets in `docs/screenshots/m6/matrix`. The screens staged
+  after the bell draw one frame in ten (M6-33, D292).
+
+### M6 exit
+- Work: the jobs above; the exit's sweep set 34 rows from their evidence and found three faults, fixed
+  before the exit (M6-25a, M6-25b; D429, D434, D435). The exit's record is D440.
+- `npm run verify`: the first run, alone on a590e84f (2026-12-21 at 21:55 to 2026-12-22 at 02:45 UTC),
+  passed 12 of 13 steps; three browser tests failed and are fixed in the tests (D436, D437), and 18 slow
+  tests set about twice their time (D438). The second, on cd33863d, was stopped by a restart of the machine
+  after one more test had failed on a race in the test, fixed (D439). The third, alone on feb883da (from
+  2026-12-22 at 04:32 to 09:45 UTC): 13 of 13 steps passed in 18,785 s (`docs/VERIFY_REPORT.txt`). The rules
+  with 1,000 find seeds (716 tests, 5.5 minutes), the content tests (131), the model players (93), the
+  policy matrix (157 runs in 15.7 minutes, matching the committed balance report figure for figure; only the
+  run times differ), the sound checks (67), random actions to the bell three times and the budgets in Node
+  (8) all passed; of the browser tests 455 passed and 4 were skipped by design (picture tests that run on
+  request), in 4.7 hours on two workers; the autosave budget, alone after them, passed.
+- Screens looked at: 390 pictures in 17 folders of `docs/screenshots/m6/`, each with a README, opened by the
+  jobs that took them, 107 of them contact sheets of the matrix's 882 cells, which each verify takes again;
+  eight cells of the first and the last run opened by the main session: the Turkish catalog at 1280 x 800,
+  the pseudo-locale map at 3440 x 1440 on the pad, Last Call at 1280 x 720 and the Turkish controls at 1366
+  x 768 from the first; the Turkish house rules at 1920 x 1080 on the pad, the pseudo-locale tickets at 1366
+  x 768, the handbook at 1280 x 720 on the pad and the credits at 2560 x 1440 from the last.
+- The user's answers in M6: "Start M6" and "Continue" (the M5 exit's demo and M6-17's), "Looks good
+  continue" (the second, third and fourth waves), "Moods sound good" (M6-11), "Looks good" (the comfort
+  controls), "Gamepad looks good" (M6-24) and "Sentence is right" (the disclosure's sentence on where the
+  brief came from). Not answered yet: the demos of M6-20, M6-19 and M6-21.
+
 ### Open problems
 - Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to
   2% later (6,251 and 6,218 removed at minute 15; D148).
@@ -1767,18 +1849,18 @@ the work does not wait for the answer.
   loads and when the colour-blind option is turned on or off (D362; M7-10).
 - `tests/e2e/perks.spec.ts`'s milestones test ran out of its four minutes once beside two jobs' browser
   tests (a drawn frame about 1.5 s) and passed on the re-run; it draws 40 frames for each second of display
-  time while it reads the wheels (D382; M7-13).
+  time while it reads the wheels (D382; M7-13). It sets 8 minutes since the M6 exit, about twice the 3.6 it
+  took in the exit's first verify (D438).
 - The drip's two-second money pop covers the first word of a commendation card's header at 1280 x 720 (D390;
   M7-13).
 - The colour wave and a zone's light are faint in full frames (2.5 to 8% of the flash budget): they can be
   made stronger if the user asks (D400; M6-21's demo).
 - The rules' list of removed cells drops what is over 4,096 a frame without notice (D401; M7-13).
 - `vitest list` cannot collect the sharded find tests (they register in a loop); `vitest run` is fine.
-- The ending's browser test takes 3.0 minutes of its 240 s since M6-17 (2.6 before; 3.4 with the post pass
-  on the test preset, which is why the test preset has none, D272). The screens staged after the bell were
-  as close (`ending-receipt-tr` 3.8 minutes alone); since M6-33 they draw one frame in ten but the last 3 s
-  (D292) and take 50 s to 1.8 minutes each. The `last-*` stagings before the bell still draw every frame of
-  their prelude.
+- The `last-*` screens staged before the bell still draw every frame of their prelude. The ending's two
+  browser tests draw one frame in ten in their waits since the M6 exit (D436: 2.2 and 1.9 minutes beside a
+  second worker, against over 4.1 and 3.2 drawn whole), and the screens staged after the bell since M6-33
+  (D292: 50 s to 1.8 minutes each); a run's time is M7-12's.
 - With the post pass on, the canvas allocates its own default MSAA buffer, which since D280 serves only the
   tool in the hand; an R11G11B10 target would also halve the targets' memory. Weigh both with the memory
   budget in M7.

@@ -6999,3 +6999,40 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected:* waiting a set time before the freeze (a slow page outruns it); a retry (retries stay 0,
     D438: a pass on a retry says less, and this one would hide the race).
 
+- **D440. The M6 exit (the main session's call, 2026-12-22).**
+  - *Called.* M6 is finished: its scope (MS-019) is built and pictured, and its exit (MS-020) holds: the
+    screenshot matrix is clean, and the settings tests, the sound checks and the real-input and gamepad
+    tests are green, all within `npm run verify` on main at feb883da.
+  - *Verify.* The first run, alone on a590e84f from 2026-12-21 at 21:55 to 2026-12-22 at 02:45 UTC, passed
+    12 of 13 steps: three of its 459 browser tests failed, two late-shift tests on time beside each other
+    and the jukebox's Turkish walk-up on a race in the test. They are fixed in the tests (D436, D437), and
+    the 18 tests that used over 60% of their limit set about twice their time (D438). The second, alone on
+    cd33863d from 03:08 UTC, was stopped at 04:04 when the machine restarted, after its policy matrix had
+    again matched the committed report and one more browser test had failed, one time in three when run
+    alone: the reduced-motion party test read the title's camera before the first frame was drawn, fixed in
+    the test (D439). The third, alone on feb883da, from 2026-12-22 at 04:32 to 09:45 UTC: 13 of 13 steps
+    passed in 18,785 s (`docs/VERIFY_REPORT.txt`). The rules with 1,000 find seeds (716 tests, 5.5 minutes),
+    the content tests (131), the model players (93), the policy matrix (157 runs in 15.7 minutes, matching
+    the committed balance report figure for figure; only the run times differ), the sound checks (67),
+    random actions to the bell three times and the budgets in Node (8) all passed; of the browser tests 455
+    passed and 4 were skipped by design (picture tests that run on request), in 4.7 hours on two workers;
+    the autosave budget, alone after them, passed.
+  - *Pictures.* 390 pictures in 17 folders of `docs/screenshots/m6/`, each folder with a README, opened by
+    the jobs that took them; 107 of them are contact sheets of the matrix's 882 cells (VER-040), which each
+    verify takes again. The main session opened eight cells of the first and the last run: the Turkish
+    catalog at 1280 x 800, the pseudo-locale map at 3440 x 1440 on the pad, Last Call at 1280 x 720 and the
+    Turkish controls at 1366 x 768 from the first; the Turkish house rules at 1920 x 1080 on the pad, the
+    pseudo-locale tickets at 1366 x 768, the handbook at 1280 x 720 on the pad and the credits at 2560 x
+    1440 from the last. No text is cut, overlapped or off the screen.
+  - *Scope.* Each of the brief's nine M6 items has its rows, tests and pictures, listed in the ledger's
+    MS-019. The exit's sweep (job M6-25a) set 34 rows from their evidence and found three faults, fixed
+    before the exit (job M6-25b; D434, D435), and three missing tests, which are M7-15's.
+  - *Reviews.* The brief asks for none at this milestone (it asks after the economy, after the full arc and
+    at the end); the final review is M7-14.
+  - *Left, by plan.* LG-10, room on the thinnest band edges (D255), with the late bands of D190, before
+    M7-14; the rest of M7 in `docs/JOBS.md`. Not answered yet: the demos of M6-20, M6-19 and M6-21, whether
+    the zones' colour wave and light should be stronger (D400), whether a plaque renamed by the name check
+    should change again (D413), and TOOL-016's feel (a gust called from the Glazier's seat). No Turkish
+    speaker has read the jokes (D338): `docs/PLAYTEST.md` asks for one.
+  - *Next.* The exit's demo, without waiting for the answer (D320); then M7, two jobs at a time where their
+    files differ (D340), LG-10 and M7-1 first.

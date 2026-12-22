@@ -46,6 +46,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   3.8 of its 4 minutes alone and timed out with two workers while two jobs ran their own browser tests. Draw
   only the frames the pictures need (each must look the same; compare them), or mark those stagings slow,
   and record which. *Ran 2026-12-20, merged* (job M6-33; D292).
+- **M7-17** VER-022: a content test that fails while any row of any table is still marked planned. Five
+  tables have the flag (`src/content/catalog.ts`, `crew.ts`, `milestones.ts`, `moments.ts`, `perks.ts`), and
+  since M5 no row sets it; the test makes sure none does at the last milestone. Found at the M6 exit, which
+  saw that no job held it.
 
 ## Tier 2: easy
 
@@ -143,7 +147,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   session): 12 of 13 steps; three browser tests failed and are fixed in the tests (D436, D437), and 18 slow
   tests set about twice their time (D438); the verify runs again on the fixes. *Second verify 2026-12-22*:
   stopped at 04:04 by a restart of the machine, 73 browser tests in, after one more test failed on a race in
-  the test, fixed (D439); it runs again.
+  the test, fixed (D439); it runs again. *Third verify 2026-12-22, exit met* (main session; D440): 13 of 13
+  steps passed in 18,785 s on feb883da; MS-019 and MS-020 done; the demo followed.
 - **M7-1** No WebGL, or a lost context: plain words and recovery instead of a blank page.
 - **M7-2** Away progress against a clock that jumped a year either way. *Ran 2026-12-21, merged* (job M7-2;
   D392 to D394).
@@ -545,6 +550,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
    streams, two at a time (D340): M6-9, M6-14, M6-20, M6-24, M6-15; and M6-7, M6-19, M6-21, M6-16, M6-16b,
    M6-25b. From 2026-12-21 the first stream's slot takes M7 jobs that keep to their own files, M7-2, M7-9,
    M7-3, M7-7 and then M7-4a, after which the slot stays empty; M6-25 runs with nothing beside it (D391).
-4. M7: M7-1 to M7-13, M7-15 and M7-16, LG-10 (with the late bands of D190), then M7-14 (the final review)
-   and the demo.
+   M6's exit was met on 2026-12-22 (D440).
+4. M7, two at a time where their files differ (D340): LG-10 (with the late bands of D190) in one slot; M7-1,
+   M7-16, M7-15, M7-17 and M7-8 in the other; then M7-10, M7-12, M7-13, M7-5, M7-4b and M7-11; then M7-14
+   (the final review) with its findings fixed; last M7-6 (`npm ci && npm run verify` from a clean clone, and
+   the final report) and the demo. M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6 exit (D391).
 5. Stretch goals S-1 to S-4, only after every check passes.

@@ -1,14 +1,14 @@
-verify: PASS  (13/13 steps, 5400 s)
-  ok    1 static               typecheck                                        1.6 s
+verify: PASS  (13/13 steps, 18785 s)
+  ok    1 static               typecheck                                        2.2 s
   ok    1 static               lint                                             0.3 s
-  ok    1 static               build (production)                               0.6 s
-  ok    1 static               build (test)                                     0.9 s
-  ok    2 rules                rule tests (1000 find seeds)                   201.0 s
-  ok    3 content              content tests                                    1.2 s
-  ok    4 balance              model players, policies and band limits match the brief    20.4 s
-  ok    4 balance              policy matrix, draws 0, 1 and 2 of every player that flips a coin, judged two of three (D237)   733.1 s
-  ok    10 sound               sound bank renders offline (not silent, no clipping, no offset)     7.0 s
-  ok    6 whole game           random actions: three shifts played to the bell, never stuck   110.1 s
-  ok    8 budgets              budgets timed in Node (saving, thirty minutes away, crew soak), one file at a time    12.1 s
-  ok    5-11 browser           all browser tests but the timed ones          4254.2 s
-  ok    8 budgets              budgets timed in the browser, alone on one worker    57.7 s
+  ok    1 static               build (production)                               0.8 s
+  ok    1 static               build (test)                                     1.2 s
+  ok    2 rules                rule tests (1000 find seeds)                   332.9 s
+  ok    3 content              content tests                                    3.9 s
+  ok    4 balance              model players, policies and band limits match the brief    29.9 s
+  ok    4 balance              policy matrix, draws 0, 1 and 2 of every player that flips a coin, judged two of three (D237)   940.0 s
+  ok    10 sound               sound bank renders offline (not silent, no clipping, no offset)    98.3 s
+  ok    6 whole game           random actions: three shifts played to the bell, never stuck   140.7 s
+  ok    8 budgets              budgets timed in Node (saving, thirty minutes away, crew soak), one file at a time    13.4 s
+  ok    5-11 browser           all browser tests but the timed ones         17081.7 s
+  ok    8 budgets              budgets timed in the browser, alone on one worker   139.2 s
