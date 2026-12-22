@@ -3,7 +3,8 @@
 // time (median and 95th percentile), tick time, draw calls, triangles, live
 // instances, long frames") and what a player reporting a slow game, or a
 // tester, also wants to read: frames a second, the frame's script time and the
-// renderer's part of it, the picture's size in pixels and the quality preset.
+// renderer's part of it, the picture's size in pixels, the quality preset and
+// the render scale in use.
 // The data attributes (below) also carry the rules' ticks a second and how
 // many of the instances are the near field's sprinkle pieces.
 //
@@ -43,6 +44,8 @@ export interface PerfReading {
   width: number;
   height: number;
   preset: string;
+  /** The render scale in use, percent (the player's own, or what Automatic has come to). */
+  scale: number;
 }
 
 /** The figures are over the frames of the last this many milliseconds. */
@@ -218,6 +221,7 @@ export class PerfOverlay {
     d.triangles = String(r.triangles);
     d.instances = String(r.instances);
     d.pieces = String(r.pieces);
+    d.scale = String(r.scale);
   }
 
   private show(r: PerfReading): void {
@@ -232,6 +236,6 @@ export class PerfOverlay {
     this.lines[5].textContent = t('perf.draw', { calls: fmtInt(r.calls), tris: fmtCount(r.triangles) });
     this.lines[6].textContent = t('perf.inst', { n: fmtCount(r.instances) });
     const preset = r.preset === 'low' || r.preset === 'medium' || r.preset === 'high' ? t(`set.preset.${r.preset}`) : r.preset;
-    this.lines[7].textContent = t('perf.size', { w: String(r.width), h: String(r.height), preset });
+    this.lines[7].textContent = t('perf.size', { w: String(r.width), h: String(r.height), preset, scale: t('unit.pct', { v: fmtInt(r.scale) }) });
   }
 }

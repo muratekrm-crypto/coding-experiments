@@ -21,6 +21,7 @@ import { SettingsStore, browserStore, effectiveMusic } from './platform/settings
 import { BestTimes } from './platform/best.ts';
 import { drawSeed } from './platform/seed.ts';
 import { Input, type Action } from './platform/input.ts';
+import { isSoftware, type QualityChoice } from './platform/quality.ts';
 import { WebLocks } from './platform/locks.ts';
 import { IdbRecords } from './platform/storage.ts';
 import { AwayWatch, absenceTicks } from './platform/away.ts';
@@ -49,6 +50,7 @@ import { fontsIn, loadFonts } from './ui/fonts.ts';
 import { applyScale } from './ui/scale.ts';
 import { focusFirst, keepFocus, moveFocus, padFocusRing } from './ui/focusnav.ts';
 import { actionMark } from './ui/dom.ts';
+import { AutoQuality } from './app/autoquality.ts';
 import { Controls } from './app/controls.ts';
 import { Game } from './app/game.ts';
 import { Screens } from './app/screens.ts';
@@ -70,11 +72,11 @@ function chooseLocale(setting: string): Locale {
   return detectLocale(navigator.languages?.length ? navigator.languages : [navigator.language]);
 }
 
-function softwareRenderer(r: GameRenderer): boolean {
+/** The graphics device's name, as far as the browser gives it. */
+function deviceName(r: GameRenderer): string {
   const gl = r.gl.getContext();
   const ext = gl.getExtension('WEBGL_debug_renderer_info');
-  const name = String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
-  return /swiftshader|llvmpipe|software|basic render/i.test(name);
+  return String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
 }
 
 /** Two animation frames: whatever was just put on the page has been painted. */
@@ -125,8 +127,34 @@ async function boot(): Promise<void> {
   }
   const renderer = made;
   const forced = params.get('preset');
-  const autoPreset: PresetId = __TEST_HOOKS__ && (forced === 'low' || forced === 'medium' || forced === 'high' || forced === 'test') ? forced : softwareRenderer(renderer) ? 'test' : 'high';
-  renderer.applySettings(settings.s, autoPreset);
+  // (with costs of its own, `&bench=...`, a page of the tests is a device of its own too)
+  const device = __TEST_HOOKS__ && params.get('bench') ? 'the device of the tests' : deviceName(renderer);
+  // What Automatic stands for (app/autoquality.ts): timed in two seconds behind the title the first time, and the
+  // resolution lowered and raised at work. A page of the test and dev builds measures nothing unless it asks
+  // (`&bench`): there Automatic is the preset the address names, or the test preset in software rendering.
+  const fixed: PresetId | undefined = !__TEST_HOOKS__ || params.has('bench') ? undefined : forced === 'low' || forced === 'medium' || forced === 'high' || forced === 'test' ? forced : isSoftware(device) ? 'test' : 'high';
+  /** What the benchmark chose while the title was not up: said once the player is at work. */
+  let qualityNews: QualityChoice | null = null;
+  /** What it chose with the title up: said there, under the menu, while this visit lasts and Automatic is on. */
+  let qualityOnTitle: QualityChoice | null = null;
+  const quality = new AutoQuality({
+    store: browserStore(),
+    settings: () => settings.s,
+    device,
+    fixed,
+    lost: () => renderer.isLost,
+    timePicture: (n) => renderer.timePicture(n),
+    apply: (auto, scale) => renderer.applySettings(settings.s, auto, scale),
+    fullRate: (on) => {
+      game.fullRate = on;
+    },
+    chosen: (preset, place) => {
+      if (place === 'title') qualityOnTitle = preset;
+      // the settings say so themselves while they are up
+      else if (screens.current !== settingsScreen) qualityNews = preset;
+    },
+  });
+  renderer.applySettings(settings.s, quality.preset);
   renderer.resize(window.innerWidth, window.innerHeight);
 
   // The title goes up first and stays while the donut is made (about a second).
@@ -340,6 +368,11 @@ async function boot(): Promise<void> {
     capturing: () => input.capturing,
     codeLabel: (code) => input.codeLabel(code),
     pad: () => input.device === 'pad',
+    quality: () => quality.view(),
+    measure: () => {
+      settings.set('preset', 'auto');
+      quality.ask();
+    },
   });
   // the keyboard's layout changed (another layout chosen, the window back in focus): the key names follow
   input.onLayout = () => {
@@ -479,6 +512,7 @@ async function boot(): Promise<void> {
     showPicture();
   };
 
+  game.parts.onFrameStart = (now) => quality.begin(now);
   game.parts.onFrame = (dt) => {
     // with the gamepad, a focus whose control went away is put back where it was: on the open screen, the break
     // card, or the title (ui/focusnav.ts keepFocus; job M6-24)
@@ -537,6 +571,15 @@ async function boot(): Promise<void> {
       }
     }
     showPicture();
+    // last, when all the frame's own work is behind it
+    quality.end(mode === 'title' ? 'title' : onBreak ? 'break' : 'work', mode === 'play' && (game.staged || coldDue), performance.now() - game.frameBegan);
+    title.setQuality(quality.view().measuring ? 'measuring' : settings.s.preset === 'auto' ? qualityOnTitle : null);
+    // measured on a break: said once the player is back at work
+    if (qualityNews && mode === 'play' && !onBreak && !screens.current && !coldHeld()) {
+      const preset = qualityNews;
+      qualityNews = null;
+      hud.showText(() => t('quality.chosen', { preset: t(`set.preset.${preset}`) }), 6, 'lasting', 'quality.chosen');
+    }
   };
   game.parts.saveShift = () => (shift && mode === 'play' ? shift.save() : Promise.resolve(false));
 
@@ -1099,7 +1142,8 @@ async function boot(): Promise<void> {
 
   settings.onChange((s, key) => {
     syncRunning();
-    renderer.applySettings(s, autoPreset);
+    quality.changed(key);
+    renderer.applySettings(s, quality.preset, quality.scale);
     volumes();
     jukebox.setChoice(effectiveMusic(s));
     applyScale(s.textScale);
@@ -1128,6 +1172,7 @@ async function boot(): Promise<void> {
   window.addEventListener('resize', () => {
     renderer.resize(window.innerWidth, window.innerHeight);
     applyScale(settings.s.textScale);
+    quality.interrupt();
   });
   // Back on the title after a while: another tab may have opened or closed a slot.
   const refreshTitle = (): void => {
@@ -1135,6 +1180,7 @@ async function boot(): Promise<void> {
   };
   document.addEventListener('visibilitychange', () => {
     const hidden = document.visibilityState === 'hidden';
+    quality.interrupt();
     audio.suspend(hidden);
     if (hidden) {
       if (mode === 'play') {
@@ -1185,7 +1231,7 @@ async function boot(): Promise<void> {
   if (__TEST_HOOKS__) {
     const m = await import('./testhooks/index.ts');
     const named = { catalog, clock, map, tickets, perks, lostfound: lostFound, plaques, handbook, settings: settingsScreen, credits: creditsScreen, away: awayReceipt, ending: endingScreen } as const;
-    m.installTestHooks({ webgl2: true, preset: renderer.preset, software: softwareRenderer(renderer), storage: slots.available }, game, {
+    m.installTestHooks({ webgl2: true, preset: renderer.preset, software: isSoftware(deviceName(renderer)), storage: slots.available }, game, {
       open: (name) => {
         it.cancel();
         if (name === 'settings' || name === 'credits') openOver(named[name], mode === 'title' ? 'title' : 'pause');
@@ -1220,8 +1266,10 @@ async function boot(): Promise<void> {
       coldDue: () => coldDue,
       slots,
       title,
-    });
+    }, quality, params.get('bench'));
   }
+  // the page is up and its buttons work: now the graphics may be timed, if they have not been on this device
+  quality.ready();
 }
 
 void boot();

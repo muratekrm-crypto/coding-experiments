@@ -7285,3 +7285,46 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected:* completing `Juice.clear()` only (most of what carried over was elsewhere); clearing in
     `main.ts` (the page's start and the test hooks call `setSim` too); making the parts anew for each game
     (every shader and pool again); rolling the counter to the new count (it would go up).
+- **D452. Quality on Automatic is timed in two seconds behind the title, and the resolution follows what the
+  picture itself costs (M7, job M7-8; TECH-058).** The brief: "Provide Low, Medium and High presets, choose
+  one on first run from a two-second benchmark, and scale the resolution down automatically if frames run
+  long."
+  - *What is timed.* The time between frames never goes under the display's refresh, so it cannot show how
+    much room there is. After a frame the same picture is drawn once more and one pixel is read back, which
+    waits for it to be finished: that is the picture's cost, and the frame's script time is added to it. A
+    picture too quick for the browser's coarse clock is drawn up to eight times a measure.
+  - *The choice* (`src/platform/quality.ts`, every threshold in one table). Two looks of one second. The
+    first draws Medium; if that passes, the second draws High, and if not, Medium is looked at again, as a
+    sleeping graphics chip takes time to wake. Low is what is left and is never timed. A preset passes when
+    script and picture take at most 8.3 ms (half a frame at 60 a second) and the script at most 4 ms of that
+    (half the brief's 8 ms): the other half is for the rules, tools, crew and effects that the title's view
+    does not have. The first 300 ms and three frames of a look do not count (shaders compile, targets are
+    made). Two measures in a row over 67 ms end it at once: Low, or Medium if High was being drawn.
+  - *It costs the player nothing.* It starts once the title's buttons work, says so under the menu without
+    moving a button, and ends the moment a shift starts: the best answer so far is drawn with, nothing is
+    stored, and it runs again on the next title or break. On a slow machine it takes longer than two
+    seconds, as each look needs three measures.
+  - *What is kept.* The choice lives beside the settings (`hts.quality.v1`), never in a save, with the
+    graphics device's name less its version numbers, so that a new driver is not a new device. It is timed
+    again when the name changes or the player presses "Measure again" (Settings, Graphics), which puts
+    Quality back on Automatic. The settings say what was chosen and the resolution in use, and the overlay
+    shows the same figure.
+  - *Software rendering is Low by its name, untimed;* the button does time it when asked. Before this the
+    production build drew the tests' own preset there; the two cost the same here (1,313 and 1,273 ms a
+    picture at 1280 x 800), and Low has a name a player sees. The pages of the test build keep the tests'
+    preset and time nothing unless they ask (`&bench`).
+  - *The resolution,* while its setting is on Automatic: 100, 90, 80, 70, 60 or 50% of each side. When a
+    third of the frames in two seconds took over 21 ms, the picture is timed on three frames. It goes down
+    only if script and picture take over 14 ms and the picture is the larger part, straight to the first
+    step that should fit. It comes back one step at a time, at least 10 s after any change, and only where
+    the next step should cost under 10 ms. A drop within a minute of a raise doubles that wait, up to 160 s,
+    so it never swings to and fro.
+  - *Left alone:* the staged moments (the cold open, the last sprinkle until the bell, the ending), the
+    break card, a scale the player set, a slow script, and a display held to 30 frames. A hidden tab, a
+    resized window or a lost picture starts the timing again; a picture that comes back keeps its preset and
+    its scale.
+  - *No flash.* A canvas is emptied when its size changes, so a change is made only at the start of a frame
+    that is then drawn. A change of preset took 2 to 22 ms here, once 142.
+  - *Rejected:* graphics timer queries (missing in Safari and in most of Firefox); the time between frames
+    alone (blind to room above the refresh); a list of graphics cards by name (soon out of date); a screen
+    for the benchmark (a loading wait); a change of preset during play (seen, and a stall).

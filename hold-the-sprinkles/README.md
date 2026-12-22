@@ -87,7 +87,9 @@ toggle for using a tool, sprint, steady aim and the Glazier's throttle, sensitiv
 (Hands); field of view, a centre dot, top walking speed, screen shake, reduce motion, the Glazier's camera, plain
 fades for the rides, brightness and glow (Stomach); reduce flashing, a colour-blind palette with patterns, text
 size and a high-contrast reticle (Eyes); pausing in the background and the shift clock (Attention); five volumes
-and podcast mode (Sound); quality, resolution, full screen and the performance overlay (Graphics).
+and podcast mode (Sound); quality, resolution, full screen and the performance overlay (Graphics). The first
+time, the title times the graphics for two seconds and chooses Low, Medium or High; the resolution goes down by
+itself while frames run long. Both can be set by hand.
 
 ## Where everything lives
 

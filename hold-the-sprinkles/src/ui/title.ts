@@ -12,6 +12,7 @@ import type { Card } from '../app/slots.ts';
 import { ZONES } from '../content/zones.ts';
 import { LOCALES, LOCALE_NAMES, fmtDuration, fmtInt, fmtMoney, fmtPercent, fmtWhen, getLocale, modeKey, t, type Locale } from '../i18n/index.ts';
 import type { UiNav } from '../platform/input.ts';
+import type { QualityChoice } from '../platform/quality.ts';
 import { TOTAL_SPRINKLES } from '../sim/geom.ts';
 import { MODE_FIRST } from '../sim/modes.ts';
 import { Dialog, type DialogButton } from './dialog.ts';
@@ -65,6 +66,9 @@ export class TitleScreen {
   /** The sound waits for a key or a click (the gamepad alone has given the page none; D318, job M6-24). */
   private readonly soundNote: HTMLElement;
   private soundWaits = false;
+  /** The graphics being timed the first time, and what was chosen (app/autoquality.ts). */
+  private readonly qualityNote: HTMLElement;
+  private quality: QualityChoice | 'measuring' | null = null;
   private readonly cardsTitle: HTMLElement;
   private readonly cardList: HTMLElement;
   /** What is the matter with the picture, and the reload button (hidden while the picture is drawn). */
@@ -120,6 +124,8 @@ export class TitleScreen {
     this.note.setAttribute('role', 'status');
     this.soundNote = el('p', 'title-note sound hidden', left);
     this.soundNote.setAttribute('role', 'status');
+    this.qualityNote = el('p', 'title-note quality hidden', left);
+    this.qualityNote.setAttribute('role', 'status');
 
     const right = el('section', 'title-cards', this.main);
     this.cardsTitle = el('h2', 'title-cards-head', right);
@@ -169,6 +175,7 @@ export class TitleScreen {
     this.lang.setAttribute('aria-label', t('set.language'));
     setText(this.cardsTitle, t('title.cards'));
     setText(this.soundNote, t('title.soundPad'));
+    this.drawQuality();
     setText(this.btnReload, t('app.reload'));
     this.render(this.state);
   }
@@ -315,6 +322,19 @@ export class TitleScreen {
     if (on === this.soundWaits) return;
     this.soundWaits = on;
     this.soundNote.classList.toggle('hidden', !on);
+  }
+
+  /** The graphics are being timed, or were set to this by it: said under the menu, for as long as this visit to the page (null: nothing). */
+  setQuality(q: QualityChoice | 'measuring' | null): void {
+    if (q === this.quality) return;
+    this.quality = q;
+    this.drawQuality();
+  }
+
+  private drawQuality(): void {
+    const q = this.quality;
+    this.qualityNote.classList.toggle('hidden', q === null);
+    setText(this.qualityNote, q === null ? '' : q === 'measuring' ? t('quality.measuring') : t('quality.chosen', { preset: t(`set.preset.${q}`) }));
   }
 
   /** Ask something over the title. */

@@ -426,6 +426,8 @@ export class GameRenderer {
   private presetId: PresetId = 'high';
   private hfov = 80;
   private renderScale = 0;
+  /** While the render scale is on Automatic: the share of the preset's own resolution it draws at, percent (app/autoquality.ts). */
+  private autoScale = 100;
   private width = 1;
   private height = 1;
   private reducedMotion = false;
@@ -456,6 +458,7 @@ export class GameRenderer {
   private readonly up = new Vector3();
   private readonly fwd = new Vector3();
   private readonly ids = new Uint32Array(8);
+  private readonly onePixel = new Uint8Array(4);
   /** Popping candy: the pieces that popped since the last frame, those near enough to draw, and the caps on what they get. */
   private readonly popsNew: number[] = [];
   private readonly popsNear: number[] = [];
@@ -772,7 +775,8 @@ export class GameRenderer {
     return changed;
   }
 
-  applySettings(s: Settings, auto: PresetId): void {
+  /** `auto`: what the preset Automatic stands for; `autoScale`: the share of its resolution while that is Automatic too, percent. */
+  applySettings(s: Settings, auto: PresetId, autoScale = 100): void {
     const id: PresetId = s.preset === 'auto' ? auto : s.preset;
     if (id !== this.presetId) {
       this.presetId = id;
@@ -782,6 +786,7 @@ export class GameRenderer {
     this.donut.uAniso.value = PRESETS[id].aniso;
     this.hfov = s.fov;
     this.renderScale = s.renderScale;
+    this.autoScale = autoScale;
     this.reducedMotion = s.reducedMotion;
     this.juice.reducedMotion = s.reducedMotion;
     this.juice.calm = s.reduceFlashing;
@@ -852,6 +857,23 @@ export class GameRenderer {
   }
 
   /**
+   * The milliseconds `n` more draws of the last frame's picture take, made to finish: a pixel read back waits for
+   * them (and one read before them, for all that was under way). Called right after frame(), so the picture left on
+   * the canvas is that frame's again. It tells what the picture costs whatever the display's rhythm is
+   * (app/autoquality.ts).
+   */
+  timePicture(n: number): number {
+    if (this.lost) return 0;
+    const ctx = this.gl.getContext();
+    const wait = (): void => ctx.readPixels(0, 0, 1, 1, ctx.RGBA, ctx.UNSIGNED_BYTE, this.onePixel);
+    wait();
+    const t0 = performance.now();
+    for (let i = 0; i < n; i++) this.drawPicture();
+    wait();
+    return performance.now() - t0;
+  }
+
+  /**
    * For tests: what the last frame's scene costs to draw, in software rendering the work of the rasteriser too:
    * the scene drawn `n` times as the last frame drew it (made to finish each time by reading a pixel back), and
    * again without the donut's frosting and without the near field. Median milliseconds of each; the frosting's own
@@ -897,11 +919,16 @@ export class GameRenderer {
     this.resize(this.width, this.height);
   }
 
+  /** The render scale in use, percent: the player's own, or what Automatic has come to. */
+  get scaleInUse(): number {
+    return this.renderScale > 0 ? this.renderScale : this.autoScale;
+  }
+
   resize(width: number, height: number): void {
     this.width = Math.max(1, width);
     this.height = Math.max(1, height);
     const dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
-    const ratio = this.renderScale > 0 ? (dpr * this.renderScale) / 100 : Math.min(dpr, PRESETS[this.presetId].maxPixelRatio);
+    const ratio = this.renderScale > 0 ? (dpr * this.renderScale) / 100 : (Math.min(dpr, PRESETS[this.presetId].maxPixelRatio) * this.autoScale) / 100;
     this.gl.setPixelRatio(ratio);
     this.gl.setSize(this.width, this.height, false);
     const buf = this.gl.getDrawingBufferSize(_buf);
@@ -1818,19 +1845,11 @@ export class GameRenderer {
     }
     const gl = this.gl;
     gl.info.reset();
-    // into the post pass's target in linear light, or straight to the screen on Low (post.ts)
-    this.post.begin(gl);
-    gl.clear(true, true, false);
-    gl.render(this.scene, this.camera);
-    this.post.end(gl);
     // The tool in the hand, over the finished frame and tone-mapped in its own shaders (as on Low): the
     // tilt-shift never softens it, and its colours do not bleed into the softened margins. Not while riding
     // (the hand tools are put away; the fork is held out from the seat in first person) or travelling.
     this.handDrawn = view.trip === 0 && (tool !== TOOL_RIDE || (view.fork > 0 && view.third === 0)) && (!view.cold || view.cold.hand > 0);
-    if (this.handDrawn) {
-      gl.clearDepth();
-      gl.render(this.hand.scene, this.hand.camera);
-    }
+    this.drawPicture();
 
     const st = this.stats;
     st.calls = gl.info.render.calls;
@@ -1845,6 +1864,20 @@ export class GameRenderer {
     st.postBytes = this.post.stats.bytes;
     st.postTilt = this.post.stats.tilt;
     st.cpuMs = performance.now() - t0;
+  }
+
+  /** Draw the scene as it is set up now, and the tool in the hand over it (handDrawn). */
+  private drawPicture(): void {
+    const gl = this.gl;
+    // into the post pass's target in linear light, or straight to the screen on Low (post.ts)
+    this.post.begin(gl);
+    gl.clear(true, true, false);
+    gl.render(this.scene, this.camera);
+    this.post.end(gl);
+    if (this.handDrawn) {
+      gl.clearDepth();
+      gl.render(this.hand.scene, this.hand.camera);
+    }
   }
 
   dispose(): void {

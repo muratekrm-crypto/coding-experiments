@@ -68,6 +68,8 @@ export interface GameParts {
   uiMemory?: () => UiMemory;
   /** The Supply Locker has been opened at least once in this shift. */
   lockerSeen?: () => boolean;
+  /** Once per display frame, before anything of it is done or drawn; `now` is when it began (performance.now()). */
+  onFrameStart?: (now: number) => void;
   /** Once per display frame, after the HUD (screens over the world). */
   onFrame?: (dt: number) => void;
   /** The jukebox's band (absent in tests that build a game without one). */
@@ -123,6 +125,8 @@ export class Game {
   skipDraw = false;
   /** Nothing is being played (the title is up): draw a few frames a second, not sixty. */
   quiet = false;
+  /** Draw every display frame though quiet (the benchmark behind the title; autoquality.ts). */
+  fullRate = false;
   private quietFor = 0;
   /** The drip on its way and the housefly: one clock each for the picture and the sound (before the view, which holds them). */
   readonly drip = new DripClock();
@@ -171,7 +175,7 @@ export class Game {
   readonly coldOpen = new ColdOpenClock();
   private readonly aimOut = { yaw: 0, pitch: 0 };
   /** What the performance overlay reads each frame while it is on (reused). */
-  private readonly perf: PerfReading = { frameMs: 0, workMs: 0, tickMs: 0, ticks: 0, quiet: false, calls: 0, triangles: 0, cpuMs: 0, instances: 0, pieces: 0, width: 0, height: 0, preset: '' };
+  private readonly perf: PerfReading = { frameMs: 0, workMs: 0, tickMs: 0, ticks: 0, quiet: false, calls: 0, triangles: 0, cpuMs: 0, instances: 0, pieces: 0, width: 0, height: 0, preset: '', scale: 100 };
   /** The instanced draws in the scenes, counted while the overlay is on. */
   private readonly instances = new InstanceCount();
   /**
@@ -224,6 +228,19 @@ export class Game {
     this.syncPrev();
   }
 
+  /** When the frame under way began (performance.now()). */
+  get frameBegan(): number {
+    return this.frameAt;
+  }
+
+  /**
+   * A staged moment is on, whose picture nothing may change under way: the cold open, the last sprinkle alone in its
+   * spotlight, the silence and the bell after it, the ending until its receipt is out.
+   */
+  get staged(): boolean {
+    return this.coldOpen.active || (this.sim.s.lastOne >= 0 && this.sim.s.endTick < 0) || this.ending.staging;
+  }
+
   /** The player drives the Glazier, seen from behind it (settings). */
   private thirdPerson(): boolean {
     return this.sim.s.p.tool === TOOL_RIDE && this.parts.settings.s.rideCamera === 'third';
@@ -260,7 +277,7 @@ export class Game {
       if (this.manualClock) return;
       let dt = this.last < 0 ? 1 / 60 : Math.min(0.1, (now - this.last) / 1000);
       this.last = now;
-      if (this.quiet) {
+      if (this.quiet && !this.fullRate) {
         // A still picture behind the title: the gamepad is read every frame,
         // the world is drawn a few times a second (it is not moving).
         this.parts.input.poll(now);
@@ -346,6 +363,7 @@ export class Game {
   frame(dt: number): void {
     const { input, controls, renderer, hud, sfx, settings } = this.parts;
     const now = performance.now();
+    this.parts.onFrameStart?.(now);
     input.poll(now);
     this.frameMs = this.frameAt < 0 ? 0 : now - this.frameAt;
     this.frameAt = now;
@@ -550,6 +568,7 @@ export class Game {
     out.width = r.canvas.width;
     out.height = r.canvas.height;
     out.preset = r.preset;
+    out.scale = r.scaleInUse;
     return out;
   }
 

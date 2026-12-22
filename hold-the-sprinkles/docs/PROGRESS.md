@@ -1040,12 +1040,14 @@ the work does not wait for the answer.
 (M6 is done, exit met 2026-12-22, D440; its notes follow M5's below.)
 
 ### Next in M7
-- The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): M7-8 (the graphics preset
-  chosen by a benchmark, running since 2026-12-22 at about 19:10 UTC) in one slot; M7-19 (six faults seen in
-  the gallery, running since about 16:48 UTC) in the other. M7-1, M7-16, M7-15, M7-17, LG-10 (nothing
-  changed, D449), M7-5 (the gallery, D450) and M7-18 (nothing carried into another game, D451) are merged.
-  Then M7-10, M7-12, M7-13, M7-4b and M7-11; then M7-14, the final independent review, with its findings
-  fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the demo.
+- The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): M7-19 (six faults seen in
+  the gallery, running since 2026-12-22 at about 16:48 UTC) in one slot, and after it M7-11 (the ledger,
+  which changes none of the other jobs' files); M7-10 (hot paths, and the hashes on the final build; running
+  since about 21:01 UTC) in the other. M7-1, M7-16, M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the
+  gallery, D450), M7-18 (nothing carried into another game, D451) and M7-8 (the graphics preset chosen by a
+  benchmark, D452) are merged. Then M7-12, M7-13 and M7-4b; then M7-14, the final independent review, with
+  its findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the
+  demo.
 - Jobs on tiers 2 to 5 start on the newer version of the main model since 2026-12-22 at about 12:12 UTC, as
   the user asked (D446); LG-10 and M7-15 finish on the one they started with.
 - Waiting for the user's word, without stopping the work (D320): the demos of M6-20, M6-19, M6-21, the M6
@@ -1882,6 +1884,19 @@ the work does not wait for the answer.
   that touch what changed, run before the job's last three lines (the zipline's pulley), 11 of them again
   after. Found on the way, for M7-13: a sales slip printed just before clocking out can stand behind the
   title.
+- Merged 2026-12-22 at about 21:01 UTC: M7-8 (tier 3, the graphics preset chosen by a benchmark and the
+  resolution scaled, D452), started at about 19:10 UTC. On the first visit the title times the graphics for
+  two seconds while its buttons work, chooses Low, Medium or High and says so; the settings show the choice
+  with a "Measure again" button; at work the resolution goes down to 50% in steps when frames run long and
+  comes back when there is room. TECH-058 is done. Nothing in `src/sim/` changed. `npm run check` on the
+  merge: PASS (11/11 steps, 1,091 s, 18 browser tests). The job's own runs: `quality.test.ts` 27 and
+  `quality.spec.ts` 8 (all three outcomes, a shift started early, the resolution down and back with no empty
+  frame, a lost picture, the last sprinkle, both languages); the `perf`, `smoke`, `webgl` and `padfocus`
+  specs with it, 27 of 27; the settings' and the title's tests of `comfort` and `gamepad`, 11 of 11;
+  `offline.spec.ts` 4 of 4 after a change to its patience: it walks back to the sprinkles by the clock, and
+  on this loaded machine the 60 s it had ran out in 1 of 4 runs of the build before this job and in 2 of 3
+  of this one; it has 150 s now, and what it checks is the same. In software rendering the production build
+  draws Low where it drew the tests' preset.
 
 ### Open problems
 - Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to
@@ -1937,6 +1952,10 @@ the work does not wait for the answer.
 - A sales slip printed just before clocking out can stand behind the title for up to 3.5 s:
   `src/ui/title.css` hides the other pieces that show themselves and misses `.hud-slip` (seen by M7-18 with
   the classes put on by hand; M7-13).
+- The thresholds of the graphics benchmark and of the automatic resolution come from the frame budget, not
+  from any device (D452; KNOWN_ISSUES, M7-4b, and the playtest's seventh check): what a handheld or an
+  integrated chip chooses and holds, late in a shift too, and whether a change of resolution can be seen in
+  play, is not known.
 - The colour wave and a zone's light are faint in full frames (2.5 to 8% of the flash budget): they can be
   made stronger if the user asks (D400; M6-21's demo).
 - The rules' list of removed cells drops what is over 4,096 a frame without notice (D401; M7-13).

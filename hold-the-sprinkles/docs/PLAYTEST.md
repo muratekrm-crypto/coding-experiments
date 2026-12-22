@@ -17,7 +17,7 @@ Handbook or ask anyone how to buy things: the third check depends on it.
 | 4. When were you first bored? | Any time. | The shift time, what you were doing, and what you were waiting for (money, a tool, a zone, a find). |
 | 5. Does the mix sit under a podcast? | Play with a podcast or a talk in another tab or app; Settings › Sound (five volumes, Podcast mode, the music's mood). | Which sounds got in the way of the voice, and the settings you ended with. |
 | 6. Do the jokes land, in both languages? | The order tickets (T), the Handbook (H), the Locker's one-line flavour text, the plaques; the language on the title screen or in Settings › Language. | Lines that landed and lines that fell flat. In Turkish: does it read as natural Turkish? No native speaker has read it yet. |
-| 7. What frame rate does your machine give? | The performance overlay (below), at the Pass in the first minutes, in a busy zone with the crew working, and late with the Glazier and the fan. | Its figures at each place, with the window size, full screen or not, and Settings › Graphics (Quality, Resolution). |
+| 7. What frame rate does your machine give? | The performance overlay (below), at the Pass in the first minutes, in a busy zone with the crew working, and late with the Glazier and the fan. | What Automatic chose for your machine (Settings › Graphics) and the overlay's figures at each place, with the window size, full screen or not, and Quality and Resolution. Did you ever see the picture turn coarser or sharper while you played? |
 
 Later modes come late in a shift: `npm run demo:saves` writes shift files at 30 min, 2 h (the tubes and the
 zipline), Last Call (the Glazier and the fan) and the last sprinkle; open one with a time card's Import on the title
@@ -34,9 +34,11 @@ every text easy to read?
 names it on yours), or turn on Settings › Graphics › Performance overlay (a gamepad has no button for it). Over the
 last 5 seconds it shows: the frame time's median and frames a second; the time 95% of frames come in under; the
 frames over 50 ms, in those seconds and since it was turned on; the rules' time a tick and their share of the
-frame; the frame's script and drawing time; draw calls and triangles; live instances; and the picture's size with
-the quality preset in use. Quality on Automatic chooses the preset itself: if frames are slow, note the figures,
-choose a lower Quality or Resolution, and note them again.
+frame; the frame's script and drawing time; draw calls and triangles; live instances; and the picture's size
+with the quality preset and the resolution in use. On your first visit the title times your graphics for two
+seconds and chooses the Quality; with Resolution on Automatic the game draws fewer pixels by itself while frames
+run long. If frames are slow all the same, note the figures, choose a lower Quality or Resolution, and note them
+again.
 
 **The run log.** Walk up to the Time Clock at the Pass, press Interact (E, or A), and choose "Export the run log".
 The browser saves a CSV file, `hold-the-sprinkles-slot-<n>-run-log-<h>h<mm>m.csv`: the time of every purchase,

@@ -182,7 +182,14 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   Firefox, Safari and phones; every loss and failure was simulated (`WEBGL_lose_context`, `getContext`
   answering null, `getShaderPrecisionFormat` answering null), and a loss while the world is being built is
   handled but not tested (it cannot be timed). A browser with only WebGL 1 gets the page without WebGL
-  (D441).
+  (D441). Notes from M7-8 (D452), for KNOWN_ISSUES, what only a real graphics chip can show: whether the
+  benchmark's thresholds are right (first on the brief's floor, four cores and integrated graphics at 1280 x
+  800); whether the title stands for a whole shift (its view cost about as much as the dearest of six others
+  at the start of a shift; late ones were not compared); whether a change of resolution is seen in play; how
+  long a timed frame is held up; whether a chip that slows down when idle still reads as slow after the
+  second look; and that on a display above 60 Hz nothing is scaled to reach its rate. Browsers that hide the
+  graphics device's name may not notice another device. A player whose Quality is on Automatic is timed once
+  on the first visit after an update.
 - **M7-5** The gallery of about a dozen of the game's best moments. Note from M7-4a: the README must name
   every entry of `docs/` (`tests/content/readme.test.ts`, D422): a new folder for the gallery takes its line
   in the README's map. *Ran 2026-12-22, merged* (job M7-5; D450): thirteen pictures, and a spec that takes
@@ -344,7 +351,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M7-7** The performance overlay and the run-log export. Note from M6-23: a minimal overlay exists (frames
   a second, frame time, draw calls, canvas size and preset, on the Backquote key and in the settings,
   `src/ui/perf.ts`). *Ran 2026-12-21, merged* (job M7-7; D414 to D417).
-- **M7-8** Low, Medium and High presets chosen by a two-second benchmark; automatic resolution scaling.
+- **M7-8** Low, Medium and High presets chosen by a two-second benchmark; automatic resolution scaling. *Ran
+  2026-12-22, merged* (job M7-8; D452).
 - **M7-9** Save migrations from every earlier schema. *Ran 2026-12-21, merged* (job M7-9; D403 to D411).
   Note from M7-2: a save carries an optional `order` outside the checksums, and Continue and a slot's copies
   sort by it, never by the stamp (D392, D393).
@@ -471,7 +479,11 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   browser step took 4.3 hours on two workers (459 tests) and the whole verify 4.8; its median test took
   about 1.9 times as long as at the M5 exit. The slowest draw every frame of a busy shift (the shake tiers
   11.9 minutes, the fan's reduced flashing 10.4, the pointer-lock break 5.5, the text sizes' largest windows
-  5.0): thinning their drawing where what they check allows (D292, D436) would shorten the run.
+  5.0): thinning their drawing where what they check allows (D292, D436) would shorten the run. Note from
+  M7-8 (D452): the benchmark's `picture` cost (`renderer.timePicture`) is a draw made to finish; the render
+  scale in use is on `.hud-perf` as `data-scale`; a page of the test build times nothing and scales nothing
+  unless its address says `&bench`, and the production build does both: in software rendering it draws Low,
+  at 50% after a few seconds of play, so a figure read from it must set Quality and Resolution first.
 - **M7-13** The known-failure sweep: mechanics left out, data nothing reads, features that break in
   combination, regressions, input lost at pointer-lock changes, layouts, real clicks against direct calls.
   Note from D371: a test that averages what the world draws over a band of the screen hides the heads-up
@@ -581,8 +593,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
    M7-3, M7-7 and then M7-4a, after which the slot stays empty; M6-25 runs with nothing beside it (D391).
    M6's exit was met on 2026-12-22 (D440).
 4. M7, two at a time where their files differ (D340): LG-10 (with the late bands of D190), M7-5 and M7-19 in
-   one slot; M7-1, M7-16, M7-15, M7-17, M7-18 and M7-8 in the other; then M7-10, M7-12, M7-13, M7-4b and
-   M7-11; then M7-14 (the final review) with its findings fixed; last M7-6 (`npm ci && npm run verify` from
-   a clean clone, and the final report) and the demo. M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6
-   exit (D391).
+   one slot, and after them M7-11, which writes only proposals for the ledger and so runs beside any job;
+   M7-1, M7-16, M7-15, M7-17, M7-18, M7-8 and M7-10 in the other; then M7-12, M7-13 and M7-4b; then M7-14
+   (the final review) with its findings fixed; last M7-6 (`npm ci && npm run verify` from a clean clone, and
+   the final report) and the demo. M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6 exit (D391).
 5. Stretch goals S-1 to S-4, only after every check passes.

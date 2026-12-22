@@ -11,7 +11,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, type Settings } from '../../src/platform/settings.ts';
 import { SETTING_SECTIONS } from '../../src/ui/settings.ts';
 
-type Key = keyof Settings | 'fullscreen';
+type Key = keyof Settings | 'fullscreen' | 'measure';
 /** A browser test: its spec file under tests/e2e, and a piece of its title. */
 type Proof = readonly [spec: string, title: string];
 type Entry = { claim: string; tests: readonly Proof[] } | { claim: string; none: string };
@@ -147,7 +147,14 @@ export const INVENTORY: Record<Key, Entry> = {
 
   // --- graphics ---
   preset: { claim: 'The graphics preset (Auto, Low, Medium, High).', tests: [[C, 'the graphics rows: the preset chosen is the one the picture is drawn with']] },
-  renderScale: { claim: "Render scale: automatic, or a fixed share of the window's resolution.", tests: [[C, 'the render scale sets the drawing size']] },
+  measure: { claim: 'The two-second benchmark again, and what Automatic chose.', tests: [['quality.spec.ts', 'the settings have it measured again']] },
+  renderScale: {
+    claim: "Render scale: automatic (the resolution scaled down if frames run long), or a fixed share of the window's resolution.",
+    tests: [
+      [C, 'the render scale sets the drawing size'],
+      ['quality.spec.ts', 'the resolution goes down when frames run long and comes back'],
+    ],
+  },
   fullscreen: { claim: 'A fullscreen toggle in settings and on a key.', tests: [[C, 'full screen: its key and its settings row both work']] },
   perfOverlay: {
     claim: 'The performance overlay: every figure the brief names, on its key and on this setting.',

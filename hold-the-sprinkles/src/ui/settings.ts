@@ -9,6 +9,7 @@
 
 import { LOCALES, LOCALE_NAMES, fmtFixed, fmtInt, t, type StrKey } from '../i18n/index.ts';
 import type { UiNav } from '../platform/input.ts';
+import type { QualityChoice } from '../platform/quality.ts';
 import { RANGES, effectiveMusic, type MusicMood, type Settings, type SettingsStore } from '../platform/settings.ts';
 import { choiceNameKey, musicChoices, shownChoice } from '../content/music.ts';
 import { el, fillRich, padMark, setText } from './dom.ts';
@@ -30,7 +31,9 @@ type Row =
       pick?: (store: SettingsStore, value: string) => void;
     }
   | { kind: 'toggle'; key: BoolKey }
-  | { kind: 'slider'; key: NumKey; show: (v: number) => string }
+  | { kind: 'slider'; key: NumKey; show: (v: number, host: SettingsHost) => string }
+  /** What the quality's Automatic chose for this device, and the button that has it measured again. */
+  | { kind: 'measure'; key: 'measure' }
   /** Full screen: not stored (a page cannot open in full screen by itself); the switch shows the browser's own state. */
   | { kind: 'fullscreen'; key: 'fullscreen' };
 
@@ -152,7 +155,9 @@ export const SETTING_SECTIONS: readonly { title: StrKey; rows: readonly Row[] }[
           { value: 'high', label: () => t('set.preset.high') },
         ],
       },
-      { kind: 'slider', key: 'renderScale', show: (v) => (v === 0 ? t('set.auto') : pct(v)) },
+      { kind: 'measure', key: 'measure' },
+      // on Automatic, the scale it has come to
+      { kind: 'slider', key: 'renderScale', show: (v, host) => (v === 0 ? t('set.autoAt', { pct: pct(host.quality().scale) }) : pct(v)) },
       { kind: 'fullscreen', key: 'fullscreen' },
       { kind: 'toggle', key: 'perfOverlay' },
     ],
@@ -164,6 +169,10 @@ export interface SettingsHost extends BindHost {
   /** The page is in full screen now (the browser's own state), and the switch's press. */
   fullscreen(): boolean;
   toggleFullscreen(): void;
+  /** What Automatic stands for: being measured now, what it chose (null: not measured yet), the render scale in use (percent). */
+  quality(): { measuring: boolean; chosen: QualityChoice | null; scale: number };
+  /** Have the quality measured again (it goes back to Automatic). */
+  measure(): void;
 }
 
 interface Bound {
@@ -189,6 +198,8 @@ export class SettingsScreen {
   readonly bindings: BindingsPage;
   private tab: SettingsTab = 'options';
   private isOpen = false;
+  /** What of the quality the rows last showed. */
+  private qualityShown = '';
 
   constructor(parent: HTMLElement, store: SettingsStore, host: SettingsHost) {
     this.store = store;
@@ -288,15 +299,16 @@ export class SettingsScreen {
       out.htmlFor.add(id);
       input.addEventListener('input', () => {
         const v = Number(input.value);
-        setText(out, row.show(v));
-        input.setAttribute('aria-valuetext', row.show(v));
         this.store.set(row.key, v);
+        // after the store: what is shown may follow from it (the resolution on Automatic)
+        setText(out, row.show(v, this.host));
+        input.setAttribute('aria-valuetext', row.show(v, this.host));
       });
       const sync = (s: Settings): void => {
         const v = s[row.key];
         if (input.value !== String(v)) input.value = String(v);
-        setText(out, row.show(v));
-        input.setAttribute('aria-valuetext', row.show(v));
+        setText(out, row.show(v, this.host));
+        input.setAttribute('aria-valuetext', row.show(v, this.host));
       };
       return { row, sync, relabel: () => setText(label, t(`set.${row.key}` as StrKey)) };
     }
@@ -313,6 +325,19 @@ export class SettingsScreen {
         setText(btn, t(on ? 'set.on' : 'set.off'));
       };
       return { row, sync, relabel: () => setText(label, t('set.fullscreen')) };
+    }
+    if (row.kind === 'measure') {
+      const btn = el('button', 'set-choice', line);
+      btn.type = 'button';
+      btn.id = id;
+      btn.setAttribute('aria-describedby', label.id);
+      btn.addEventListener('click', () => this.host.measure());
+      label.setAttribute('role', 'status');
+      const sync = (): void => {
+        const q = this.host.quality();
+        setText(label, q.measuring ? t('set.measure.busy') : q.chosen ? t('set.measure.chose', { preset: t(`set.preset.${q.chosen}`) }) : t('set.measure.due'));
+      };
+      return { row, sync, relabel: () => setText(btn, t('set.measure')) };
     }
     if (row.kind === 'toggle') {
       const btn = el('button', 'set-switch', line);
@@ -394,9 +419,18 @@ export class SettingsScreen {
     (document.activeElement as HTMLElement | null)?.blur?.();
   }
 
-  /** Each frame while open: the help line follows the device in use (cached, so nothing is redrawn idle). */
+  /**
+   * Each frame while open: the help line follows the device in use, and the quality's rows what is being measured,
+   * chosen and scaled (both cached, so nothing is redrawn idle).
+   */
   frame(): void {
-    if (this.isOpen) this.drawHelp();
+    if (!this.isOpen) return;
+    this.drawHelp();
+    const q = this.host.quality();
+    const now = `${q.measuring} ${q.chosen} ${q.scale}`;
+    if (now === this.qualityShown) return;
+    this.qualityShown = now;
+    for (const b of this.bound) if (b.row.kind === 'measure' || b.row.key === 'renderScale') b.sync(this.store.s);
   }
 
   /** The keyboard's layout changed: the key labels follow. */

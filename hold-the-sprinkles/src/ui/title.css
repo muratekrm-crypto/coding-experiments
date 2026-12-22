@@ -157,13 +157,27 @@
   line-height: 1.4;
 }
 
-/* the sound waits for a key or a click: said under the menu while the gamepad is in use (job M6-24) */
-.title-note.sound {
+/* the sound waits for a key or a click: said under the menu while the gamepad is in use (job M6-24); so is what the
+   graphics were set to, the first time (job M7-8) */
+.title-note.sound,
+.title-note.quality {
   margin-top: 0.4rem;
   min-height: 0;
 }
 
-.title-note.sound.hidden {
+/* it comes and goes while the player may be reaching for a button: it takes no room of its own, so nothing moves */
+.title-note.quality {
+  margin-bottom: -2.8em;
+  min-height: 2.8em;
+}
+
+/* with nothing said above it, it stands in that line's own place */
+.title-note:empty + .title-note.sound.hidden + .title-note.quality {
+  margin-top: -1.4em;
+}
+
+.title-note.sound.hidden,
+.title-note.quality.hidden {
   display: none;
 }
 

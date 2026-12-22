@@ -183,7 +183,7 @@ async function toTheChute(page: Page, way: Way): Promise<number> {
 }
 
 test('the production build asks only for its own files, all while it loads, and sends nothing as it is played', async ({ page, context }) => {
-  test.setTimeout(600_000);
+  test.setTimeout(900_000);
   const files = buildPaths();
   const origin = new URL(PROD_URL).origin;
   let at: Seen['at'] = 'load';
@@ -290,7 +290,9 @@ test('the production build asks only for its own files, all while it loads, and 
   let pours = 0;
   for (;;) {
     await pluck(page, Math.max(20, PLAY_SECS - (Date.now() - t0) / 1000), 12, way);
-    if ((await pouch(page)) === 0) await pluck(page, 60, 1, way);
+    // (the way out is walked by the clock, and a busy machine draws two or three frames a second here: one short stride
+    // each few seconds then, so it is given the time to come to where the sprinkles still are; job M7-8)
+    if ((await pouch(page)) === 0) await pluck(page, 150, 1, way);
     const carried = await pouch(page);
     expect(carried, 'sprinkles plucked into the pouch').toBeGreaterThan(0);
     const pulses = await toTheChute(page, way);

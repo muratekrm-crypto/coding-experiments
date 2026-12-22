@@ -31,6 +31,8 @@ export const FIXTURE_CELLS = ['5min', '30min', '2h', '3h', '4h', 'lastCall', 'la
 
 export const CELLS: readonly Cell[] = [
   // --- the title, and what opens from it ---
+  // (the line under the menu that says what the graphics were set to shows only where the benchmark has run, which no
+  // page of the tests does unasked: tests/e2e/quality.spec.ts asks, and lays it out in the three languages; job M7-8)
   { name: 'title', group: 'title', what: 'The title: the menu, the languages, three time cards (slot 1 holds a shift)', covers: ['class:TitleScreen'], pad: true, root: '.title-screen' },
   {
     name: 'title-dialog',

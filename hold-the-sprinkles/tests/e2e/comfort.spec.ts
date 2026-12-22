@@ -168,7 +168,7 @@ test('the settings: every comfort option from the first minute, grouped as the b
     ['Eyes', ['reduceFlashing', 'colourBlind', 'textScale', 'highContrastReticle']],
     ['Attention', ['pauseOnBlur', 'shiftClock', 'paybackEstimates']],
     ['Sound', ['volMaster', 'volMusic', 'volSfx', 'volAmbience', 'volUi', 'podcast', 'music']],
-    ['Graphics', ['preset', 'renderScale', 'fullscreen', 'perfOverlay']],
+    ['Graphics', ['preset', 'measure', 'renderScale', 'fullscreen', 'perfOverlay']],
   ];
   for (const [head, ids] of rows) {
     const section = screen.locator('.set-section', { has: page.locator('.group-title', { hasText: new RegExp(`^${head}$`) }) });
@@ -1556,7 +1556,7 @@ test('the graphics rows: the preset chosen is the one the picture is drawn with,
   await scale.focus();
   await page.keyboard.press('Home');
   await expect(scale).toHaveValue('0');
-  await expect(page.locator('.set-row', { has: scale }).locator('.set-value')).toHaveText('Automatic');
+  await expect(page.locator('.set-row', { has: scale }).locator('.set-value')).toHaveText('Automatic, 100%');
   for (let i = 0; i < 10; i++) await page.keyboard.press('ArrowRight');
   await expect(scale).toHaveValue('50');
   expect(await drawn()).toMatchObject({ width: 640, height: 400 });

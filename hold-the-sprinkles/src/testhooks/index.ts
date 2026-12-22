@@ -49,6 +49,8 @@ import { slotKey, type Part, type Slots } from '../app/slots.ts';
 import type { SaveRecord } from '../app/save.ts';
 import type { OverlayMode } from '../ui/hud.ts';
 import type { TitleScreen } from '../ui/title.ts';
+import type { AutoQuality, Meter, QualityView } from '../app/autoquality.ts';
+import type { Benchmark } from '../platform/quality.ts';
 import { buildFixture, type FixtureName } from '../../tools/balance/fixtures.ts';
 import { ACTIONS } from '../platform/input.ts';
 import { Bot } from '../../tools/balance/bot.ts';
@@ -273,6 +275,19 @@ export interface TestHooks {
    * where it is, or round the player with the preset's radii again (null). See renderer.holdField.
    */
   field(hold: FieldHold | null): void;
+  /**
+   * What the graphics' Automatic stands for (src/app/autoquality.ts; measuring only on a page opened with `&bench`):
+   * the preset it draws with, whether the benchmark is running, what it chose (null: nothing yet), the costs it
+   * measured (milliseconds) and the resolution's share (percent).
+   */
+  quality(): QualityView & { preset: PresetId; costs: Benchmark['costs'] };
+  /**
+   * The costs the graphics' Automatic reads in place of the measured ones (null: the measured ones again): the
+   * frame's script, the picture of each preset at full resolution (it goes with the pixels), and the time between
+   * frames, which is then that of a 60 Hz display waiting for both unless `frame` says otherwise. `&bench=` in the
+   * address takes them from the start: `bench=script:2,medium:3,high:12`.
+   */
+  forceCost(cost: ForcedCost | null): void;
   /** Draw the light of a time of day (an index into content/daylight.ts), whatever the progress, or follow it again (null). */
   daylight(stage: number | null): void;
   /**
@@ -343,6 +358,29 @@ export interface TestHooks {
   stored(): Promise<string[] | null>;
   /** Re-read the slots and redraw the title. */
   refresh(): Promise<void>;
+}
+
+/** Milliseconds: see TestHooks.forceCost. A preset left out costs what Medium does. */
+export interface ForcedCost {
+  script: number;
+  medium: number;
+  high?: number;
+  low?: number;
+  frame?: number;
+}
+
+/** Give Automatic these costs in place of the clock's (null: the clock's again). */
+function forceCost(quality: AutoQuality, gm: Game, own: Meter, cost: ForcedCost | null): void {
+  if (!cost) {
+    quality.meter = own;
+    return;
+  }
+  const picture = (): number => {
+    const { preset, scaleInUse } = gm.parts.renderer;
+    return (preset === 'test' ? cost.medium : (cost[preset] ?? cost.medium)) * (scaleInUse / 100) ** 2;
+  };
+  const refresh = 1000 / 60;
+  quality.meter = { interval: () => cost.frame ?? refresh * Math.ceil((cost.script + picture()) / refresh), script: () => cost.script, picture };
 }
 
 export type ScreenName = 'catalog' | 'clock' | 'map' | 'tickets' | 'perks' | 'lostfound' | 'plaques' | 'handbook' | 'settings' | 'credits' | 'away' | 'ending';
@@ -445,7 +483,8 @@ function fanPlan(sim: Sim): { why: string; u: number; v: number; yaw: number; le
   return { why: plan.why, u: plan.tu, v: plan.tv, yaw: plan.yaw, len: plan.len };
 }
 
-export function installTestHooks(info: Record<string, unknown>, game?: Game, screens?: ScreenHooks, shifts?: ShiftHooks): void {
+export function installTestHooks(info: Record<string, unknown>, game?: Game, screens?: ScreenHooks, shifts?: ShiftHooks, quality?: AutoQuality, bench?: string | null): void {
+  const clockMeter = quality?.meter;
   const g = game;
   const need = (): Game => {
     if (!g) throw new Error('the game did not start');
@@ -1098,6 +1137,14 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     preset(id) {
       need().parts.renderer.setPreset(id);
     },
+    quality() {
+      if (!quality) throw new Error('no quality');
+      return { ...quality.view(), preset: quality.preset, costs: quality.costs };
+    },
+    forceCost(cost) {
+      if (!quality || !clockMeter) throw new Error('no quality');
+      forceCost(quality, need(), clockMeter, cost);
+    },
     tiltShift(on) {
       need().parts.renderer.holdTiltOff(!on);
     },
@@ -1377,5 +1424,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       return needShifts().shift().refresh();
     },
   };
+  if (bench) {
+    const cost = Object.fromEntries(bench.split(',').map((x) => [x.split(':')[0], Number(x.split(':')[1])]));
+    hooks.forceCost(cost as unknown as ForcedCost);
+  }
   window.__hts = hooks;
 }
