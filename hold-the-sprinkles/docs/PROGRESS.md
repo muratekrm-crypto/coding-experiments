@@ -1042,7 +1042,7 @@ the work does not wait for the answer.
 ### Next in M7
 - The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): LG-10 (room on the
   thinnest band edges, D255, with the late bands of D190) in one slot, running since 2026-12-22 at about
-  10:02 UTC; M7-17 (running since about 13:16 UTC), M7-18 and M7-8 in the other, after M7-1, M7-16 and M7-15
+  10:02 UTC; M7-18 (running since about 13:19 UTC) and M7-8 in the other, after M7-1, M7-16, M7-15 and M7-17
   (merged); then M7-10, M7-12, M7-13, M7-5, M7-4b and M7-11; then M7-14, the final independent review, with
   its findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the
   demo.
@@ -1842,6 +1842,10 @@ the work does not wait for the answer.
   check` on the merge: PASS (11/11 steps, 856 s). The job's own runs: `locker.spec.ts` 4 of 4,
   `comfort.spec.ts` 31 of 31, `gamepad.spec.ts`' three catalog tests, `toy.lock.spec.ts` 1 of 1, the content
   tests 131; the new tests failed before the fixes. Pictures, each opened: `docs/screenshots/m7/locker/`.
+- Merged with it: M7-17 (tier 1, D448): `tests/content/planned.test.ts` fails while any row of any content
+  table is still marked planned, and names the file and the row; no row is. Seen to fail with a planted perk
+  (by the job) and a planted milestone (by the main session), both taken out again. The check above ran its
+  content step with this test in place; typecheck and lint were run again with it. VER-022 done.
 
 ### Open problems
 - Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to

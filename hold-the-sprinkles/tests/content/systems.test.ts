@@ -1,9 +1,9 @@
 // Content checks for the tables of systems built after M2 (crew, finds,
 // milestones, tickets, perks, small moments, achievements, the planned beats,
 // the time of day and the Staff Party Fund).
-// Their rows are planned: these tests hold the shapes, the cross-references
-// and the first values' arithmetic against the brief; the balance simulator
-// measures the timing once the systems exist.
+// Written while their rows were still planned (none is now: planned.test.ts),
+// these tests hold the shapes, the cross-references and the first values'
+// arithmetic against the brief; the balance simulator measures the timing.
 
 import { describe, expect, it } from 'vitest';
 import { ACHIEVEMENTS } from '../../src/content/achievements.ts';

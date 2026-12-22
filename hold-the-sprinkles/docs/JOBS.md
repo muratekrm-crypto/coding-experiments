@@ -51,7 +51,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M7-17** VER-022: a content test that fails while any row of any table is still marked planned. Five
   tables have the flag (`src/content/catalog.ts`, `crew.ts`, `milestones.ts`, `moments.ts`, `perks.ts`), and
   since M5 no row sets it; the test makes sure none does at the last milestone. Found at the M6 exit, which
-  saw that no job held it.
+  saw that no job held it. *Ran 2026-12-22, merged* (D448).
 
 ## Tier 2: easy
 

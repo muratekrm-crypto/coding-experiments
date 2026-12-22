@@ -7169,3 +7169,18 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected:* scrolling to the focused row, as before (it loses the scroll the brief keeps); letting the
     wheel move the focus (it changes what the wheel does in a list); a matrix cell for one row's mark (36
     pictures).
+- **D448. A row still marked planned fails the content run, always (M7, job M7-17; VER-022).**
+  - The brief: "A row for a system that is not built yet may be marked planned and skipped; the run at the
+    last milestone fails if any row is still planned." The project is at its last milestone, so the test
+    (`tests/content/planned.test.ts`) has no switch: it runs wherever the content tests do, in `npm run
+    check` and `npm run verify`.
+  - The flag, the rules that read it (`rowOffered` and `itemState` in `src/sim/`) and the skips of planned
+    rows in the other content tests stay: a system added later may mark its rows planned while it is built,
+    and the content run stays red until they are not.
+  - *Finding the tables.* The test names the five tables whose rows can carry the flag (the catalog, the
+    crew, the milestones, the small moments, the perks), and a second test reads every file of
+    `src/content/` for a row type that declares it and wants the same five, so a table that gains the flag
+    fails until it is listed.
+  - *Rejected:* walking every exported table while the test runs (a row that leaves the flag out cannot be
+    told from a row that cannot have it); a check of the types themselves (more machinery than five tables
+    need).
