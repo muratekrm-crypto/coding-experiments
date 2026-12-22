@@ -614,7 +614,8 @@ async function pluckAndPour(page: Page, spawn: { u: number; v: number }, plucks:
 const fill = (s: string, vars: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (_m, k: string) => String(vars[k]));
 
 test('a pour paid prints a thermal sales slip over the pouch: what was poured, the price a sprinkle, the total, the credit\'s share; quick pours merge; it follows a change of language and goes (UI-005)', async ({ page }) => {
-  test.setTimeout(240_000);
+  // 2.5 minutes of its 4 in the M6 exit's first verify, beside a second worker (2026-12-22): about twice that (D438)
+  test.setTimeout(300_000);
   await staged(page, `h.overlay('none'); h.draw();`, { preset: 'test' });
   const slip = page.locator('.hud-slip');
   await expect(slip).toBeHidden();

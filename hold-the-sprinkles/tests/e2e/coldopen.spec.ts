@@ -157,7 +157,8 @@ async function expectControlAtPass(page: Page, s: Sample): Promise<void> {
 }
 
 test('New Shift opens with the cold open: the ticket prints, the stamp lands, the camera lifts while the counter rolls up to 31,415,926, the tweezers come to hand, and control begins at the Pass within 20 seconds, the world waiting until then', async ({ page }) => {
-  test.setTimeout(240_000);
+  // 2.7 minutes of its 4 in the M6 exit's first verify, beside a second worker (2026-12-22): about twice that (D438)
+  test.setTimeout(360_000);
   await openTitle(page);
   const s0 = await newShift(page);
   expect(s0.cold).not.toBeNull();

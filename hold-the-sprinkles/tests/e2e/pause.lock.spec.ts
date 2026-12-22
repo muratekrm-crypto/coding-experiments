@@ -19,7 +19,8 @@ const overlay = async (page: Page): Promise<string> => (await state(page)).overl
 const lockHeld = (page: Page): Promise<unknown> => page.waitForFunction(() => document.pointerLockElement !== null, null, { timeout: 10_000 });
 
 test('the browser taking the pointer is a break; Escape on the break card leaves a prompt with the world running; focus lost is no break', async ({ page }) => {
-  test.setTimeout(360_000);
+  // 5.5 minutes of its 6 in the M6 exit's first verify, beside a second worker (2026-12-22): about twice that (D438)
+  test.setTimeout(660_000);
   await page.goto('./?test=1&fresh&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true);
   await page.getByRole('button', { name: /clock in/i }).click();

@@ -358,6 +358,8 @@ async function padTo(page: Page, button: number, selector: string, max = 30): Pr
 }
 
 test('the title on the pad: the focus starts on New shift and moves in reading order with its ring; the language steps; Settings and Credits open and B comes back; Import says why it cannot; A starts the shift at work at once', async ({ page }) => {
+  // 2.6 minutes of its 4 in the M6 exit's first verify, beside a second worker (2026-12-22): about twice that (D438)
+  test.setTimeout(360_000);
   await page.addInitScript(plugInPad);
   // as with a real pad, a press of it is no user activation: the sound cannot start (D318)
   await page.addInitScript(() => Object.defineProperty(navigator, 'userActivation', { configurable: true, get: () => ({ hasBeenActive: false, isActive: false }) }));

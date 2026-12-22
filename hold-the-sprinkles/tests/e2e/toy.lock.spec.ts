@@ -142,7 +142,8 @@ async function walkTo(page: Page, mouse: Mouse, u: number, v: number, near: numb
 }
 
 test('the first minutes through real input: clock in, pluck, pour, get paid, buy from the Supply Locker @check', async ({ page }) => {
-  test.setTimeout(240_000);
+  // 2.5 minutes of its 4 in the M6 exit's first verify, beside a second worker (2026-12-22): about twice that (D438)
+  test.setTimeout(300_000);
   await page.goto('./?test=1&fresh&coldopen&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true);
   // Settings a player could choose: a fast mouse, and half resolution so that software rendering keeps up.

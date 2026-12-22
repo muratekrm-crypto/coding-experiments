@@ -86,6 +86,8 @@ async function begin(page: Page, removed: number): Promise<void> {
 const LAND = DRIP_FALL_TICKS / TICK_HZ;
 
 test('the drip: the mug comes in over a spot near the player and the light dims, a drop swells, lets go and falls with its shadow gathering, and the tiles go as it splashes, paid, the puddle drying to a ring', async ({ page }) => {
+  // 3.1 minutes of its 4 in the M6 exit's first verify, beside a second worker (2026-12-22): about twice that (D438)
+  test.setTimeout(420_000);
   const mug = MOMENTS.find((m) => m.id === 'mugDrip')!;
   await begin(page, mug.from + 1_000);
   const s0 = await state(page);
@@ -160,6 +162,8 @@ test('the drip: the mug comes in over a spot near the player and the light dims,
 });
 
 test('a housefly flies in buzzing and lands a few steps off, sits and fidgets as long as it takes, and walked up to with the W key it takes off buzzing and leaves its tip', async ({ page }) => {
+  // 3.9 minutes of its 4 in the M6 exit's first verify, beside a second worker (2026-12-22): about twice that (D438)
+  test.setTimeout(480_000);
   const fly = MOMENTS.find((m) => m.id === 'housefly')!;
   await begin(page, fly.from + 1_000);
   // out on the open frosting, clear of the Pass furniture, so that the walk up to it can be a straight one

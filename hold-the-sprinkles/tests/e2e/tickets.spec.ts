@@ -64,8 +64,9 @@ const pluck = (page: Page, n: number, until = ''): Promise<void> =>
 
 test('order tickets: the tutorial on the rail, spiked and printed; the screen by T, Escape and Interact; a swap and its minute; the compass', async ({ page }) => {
   // it plays the tutorial frame by frame: 3.8 minutes alone in software rendering (2026-12-21), too close to the
-  // default 4 to finish beside another worker (D381)
-  test.setTimeout(480_000);
+  // default 4 to finish beside another worker (D381); 4.9 minutes of its 8 in the M6 exit's first verify, beside a
+  // second worker (2026-12-22): about twice that (D438)
+  test.setTimeout(600_000);
   await page.goto('./?test=1&fresh&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true);
   await page.evaluate(() => window.__hts!.freeze(true));

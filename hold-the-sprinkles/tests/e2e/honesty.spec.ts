@@ -87,6 +87,8 @@ function recordShift(seed: number): { frames: InputFrame[]; removed: number; cel
 }
 
 test('the drawn sprinkles are exactly the grid and the far field matches its counts @check', async ({ page }) => {
+  // 2.9 minutes of its 4 in the M6 exit's first verify, beside a second worker (2026-12-22): about twice that (D438)
+  test.setTimeout(360_000);
   const seed = 0x0ddba11;
   const { frames, removed, cells, tiles } = recordShift(seed);
   expect(removed, 'the recorded shift must pluck enough to matter').toBeGreaterThan(100);

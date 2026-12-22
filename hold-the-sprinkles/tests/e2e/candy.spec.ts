@@ -84,6 +84,8 @@ const holdUse = (page: Page): Promise<boolean> =>
   }, BTN_USE);
 
 test('a pluck sets off a vein of popping candy: rings of pops with sparks, bursts and pieces blown off, paid at once, heard pop by pop and then as a crackle', async ({ page }) => {
+  // 3.1 minutes of its 4 in the M6 exit's first verify, beside a second worker (2026-12-22): about twice that (D438)
+  test.setTimeout(420_000);
   await begin(page, false);
   const { chain } = await standBy(page, 1.1, 30);
   const s0 = await state(page);

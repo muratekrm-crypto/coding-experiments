@@ -86,6 +86,8 @@ const A = FINDS.findIndex((f) => f.id === 'fortuneSlip');
 const B = FINDS.findIndex((f) => f.id === 'paperUmbrella');
 
 test('a find: its glint within range, then picked up: the sting, the card, a slower moment, the hints in turn; the shelf and its screen', async ({ page }) => {
+  // 3.6 minutes of its 4 in the M6 exit's first verify, beside a second worker (2026-12-22): about twice that (D438)
+  test.setTimeout(480_000);
   // a new shift that has not been through its tutorial: the find's stars are its first, so the first find's
   // hint has to wait its turn behind the first star's (D145; the order is also tested in uilogic.test.ts)
   await begin(page, own([ALL_CERTS], { tutorial: false }));

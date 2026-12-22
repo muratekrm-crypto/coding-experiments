@@ -84,6 +84,8 @@ function honest(reads: number[], before: number, count: number): void {
 const playOn = (page: Page, secs: number): Promise<void> => page.evaluate((s) => window.__hts!.play(Math.round(s * 60), {}, s), secs);
 
 test('milestones and house rules: the banner, fanfare and hit-pause, a flourish within a minute, the stars tag, the chalkboard', async ({ page }) => {
+  // 3.6 minutes of its 4 in the M6 exit's first verify, beside a second worker (2026-12-22): about twice that (D438)
+  test.setTimeout(480_000);
   await page.goto('./?test=1&fresh&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true);
   await page.evaluate(() => window.__hts!.freeze(true));

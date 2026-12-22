@@ -6922,3 +6922,58 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected:* showing it at once (it covers the player's own answer, and busbots done in a row would
     replace one another); a low notice (it waits behind any later hint); a line per busbot (eight done at
     once would be eight lines); naming the block (the map shows that).
+- **D436. Two late-shift browser tests draw one frame in ten in their long waits (M6 exit, job M6-25).**
+  - In the exit's `npm run verify` (2026-12-21), the ending's real-input test (`tests/e2e/ending.spec.ts`,
+    'the ending: the bell rung, ...') and the Fan Remote's first test (`tests/e2e/fan.spec.ts`, 'the Fan
+    Remote: bought, it says how; ...') ran side by side on the two workers and both reached the 240 s limit,
+    the first at its Time Clock step and the second at its last key; every check before those had passed.
+    Both drew every frame of a late shift at 10 frames a second, and a software-drawn frame of a late shift
+    costs most of a second here: in earlier runs they took 2.4 to 3.4 and 2.5 to 3.6 minutes.
+  - As D292 did for the screens after the bell, the simulation still steps through every frame and only the
+    drawing is thinned, with the hook's `drawEvery`: one frame in ten, and the last of each call always.
+  - In `ending.spec.ts` every wait is thinned, in both tests. The hand and the plate are drawn from the
+    ending's own clock (`handAway(t)` and `plateLift(t)` in `src/render/ending.ts`), so what `render()`
+    reads after a wait is the same. The heads-up display, the receipt and its credits run every frame, drawn
+    or not (`src/app/game.ts`: only `renderer.frame` waits on `skipDraw`).
+  - In `fan.spec.ts` only the first test's long waits are thinned (the gust's run and the two halves of the
+    cooldown), where it reads the rules, the fan's key and the hint line; its wait for the hint line draws
+    nothing (`noDraw`). The aimed test reads the strip as drawn and is unchanged.
+  - *Measured:* run again on 2026-12-22 on two workers, beside each other as in the verify, each check as
+    before: the ending's test in 2.2 minutes (over 4.1 in the verify, 2.4 to 3.4 before), the reduced-motion
+    ending in 1.9 (3.2 in the verify), the Fan Remote's first in 51 s (over 4.1; 2.5 to 3.6 before).
+  - *Rejected:* a longer limit for the two tests (the runs as long; D292 rejected it too); passing them on a
+    re-run as they were.
+- **D437. The jukebox's walk-up test waits for the band's voice to be given back after Off (M6 exit, job
+  M6-25).**
+  - In the same run, the Turkish case of the jukebox's walk-up test (`tests/e2e/jukebox.spec.ts`, 'walked up
+    to with the keys (tr), ...') failed at Off: it read 2 voices where it asks for at most 1 (the count with
+    the band playing, less one). It read the count as soon as the music bus fell silent, and the two do not
+    happen together: the bus falls silent when the fading band's sources stop (1.2 s after Off, `FADE_OUT`),
+    and the band's voice is given back at the jukebox's first pump after that (`src/audio/jukebox.ts`, a
+    pump every 100 ms on a timer, later on a busy page). The English case, and every earlier run, read it
+    after that pump.
+  - The test now waits up to 5 s for the count to fall (`expect.poll`); what it checks is the same: the
+    voice is given back. The game is unchanged: a fading band holds its voice until it is silent and one
+    pump more, as the jukebox says ("one per band sounding or fading").
+  - *Measured:* the six jukebox tests passed on 2026-12-22 on two workers, the walk-up in English in 1.7
+    minutes and in Turkish in 1.8.
+  - *Rejected:* reading the count a fixed time later (a sleep, which a slow page outruns); giving the voice
+    back when the fade starts (the fading band is still heard, and the cap counts what is heard).
+- **D438. A browser test that used over 60% of its limit in the M6 exit's verify now sets about twice its
+  time (M6 exit, job M6-25).**
+  - The two tests that ran out of time in the exit's first `npm run verify` (D436) had taken 2.4 to 3.6
+    minutes in earlier runs and over 4.1 there: beside a second worker drawing a busy shift, a test here can
+    take well over half as long again. In software rendering M6's look made a drawn frame dearer: this run's
+    median test took about 1.9 times as long as at the M5 exit's verify. Eighteen more tests passed with
+    over 60% of their limit used, the housefly's (`tests/e2e/moments.spec.ts`) with 6 s to spare and the
+    pointer-lock break's (`tests/e2e/pause.lock.spec.ts`) with 30 s.
+  - Each of the eighteen now sets about twice its time for itself, with the time in a comment, as the ticket
+    and pause tests do (D381, D382): the pointer-lock break at 11 minutes; the text sizes' largest windows
+    and the tutorial's tickets at 10; the housefly, a find and the milestones at 8; the drip, the candy vein
+    and a purchase's flash at 7; the honest grid, the aimed fan, the cold open and the pad's title at 6; the
+    sales slip and the first minutes through real input at 5; the monkey's end at its stretch and five
+    minutes; the shake tiers at 24 and the fan's reduced flashing at 21. The default stays four minutes, and
+    what each test checks is unchanged.
+  - *Rejected:* a longer default for every test (most take a minute or two, and the limit is what stops one
+    that hangs); retries (they stay 0: a pass on a retry says less); thinning their drawing as D436 does
+    (each reads drawn things and needs its own reading; with a run's time, M7-12's).

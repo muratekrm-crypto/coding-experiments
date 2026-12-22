@@ -153,10 +153,12 @@ for (const lang of ['en', 'tr'] as const) {
       await expect(prompt).toContainText(named(choiceNameKey(next) as StrKey));
       expect((await sounds(page)).ui ?? 0).toBe(++ui);
       if (next === 'off') {
-        // Off: the band fades out, the music bus falls silent, the band's voice is given back
+        // Off: the band fades out, the music bus falls silent, the band's voice is given back (D437: at the
+        // jukebox's first pump after the fade has ended, a tenth of a second on a quiet page and later on a busy
+        // one, so it is waited for; the bus is silent as soon as the fade's sources stop, a little before)
         m = await silent(page);
         expect(m.choice).toBe('off');
-        expect(m.voices).toBeLessThanOrEqual(withBand - 1);
+        await expect.poll(async () => (await music(page)).voices, { timeout: 5_000 }).toBeLessThanOrEqual(withBand - 1);
       } else {
         // a mood: that mood plays (a new performance), the parts this far into the shift with it
         m = await heard(page, next);

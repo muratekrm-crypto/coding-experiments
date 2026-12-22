@@ -72,7 +72,8 @@ test('the interface monkey: a shift with every system out, just short of Last Ca
 });
 
 test('the interface monkey: the end, from the bell rung with a real key to the receipt and after', async ({ page, watch }) => {
-  test.setTimeout(SECONDS * 1000 + 180_000);
+  // 2.8 minutes of its 4.25 in the M6 exit's first verify, beside a second worker (2026-12-22): its stretch and five minutes (D438)
+  test.setTimeout(SECONDS * 1000 + 300_000);
   guard(page, watch.problems);
   await open(page, LAST_ONE);
   await page.click('.overlay');

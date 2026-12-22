@@ -139,7 +139,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   too; it now names the note it means. Notes from M6-21: `tests/e2e/juice.spec.ts` takes about 57 minutes on
   one worker (its shake tiers 12, its three flash sessions about 18); the flash meter counts each pixel's
   swing toward one swing of a window (D398), so reduced-flashing figures can only drop from those recorded
-  before; a full-screen flash is measured on the view's light (D397).
+  before; a full-screen flash is measured on the view's light (D397). *First verify 2026-12-21 to 22* (main
+  session): 12 of 13 steps; three browser tests failed and are fixed in the tests (D436, D437), and 18 slow
+  tests set about twice their time (D438); the verify runs again on the fixes.
 - **M7-1** No WebGL, or a lost context: plain words and recovery instead of a blank page.
 - **M7-2** Away progress against a clock that jumped a year either way. *Ran 2026-12-21, merged* (job M7-2;
   D392 to D394).
@@ -433,7 +435,11 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   its export test, about 19 s, is `@check`); `tests/budgets/save.test.ts` missed its 8 ms three times beside
   other suites and passed alone. Note from M6-16: `tests/e2e/feedback.spec.ts` takes 7.4 minutes on one
   worker at render scale 25 (its coverage test, `@check`, under 0.1 s, opens no page); `juice.spec.ts` 55
-  minutes with the vac's new test.
+  minutes with the vac's new test. Note from the M6 exit (D436, D438): in the exit's first verify the
+  browser step took 4.3 hours on two workers (459 tests) and the whole verify 4.8; its median test took
+  about 1.9 times as long as at the M5 exit. The slowest draw every frame of a busy shift (the shake tiers
+  11.9 minutes, the fan's reduced flashing 10.4, the pointer-lock break 5.5, the text sizes' largest windows
+  5.0): thinning their drawing where what they check allows (D292, D436) would shorten the run.
 - **M7-13** The known-failure sweep: mechanics left out, data nothing reads, features that break in
   combination, regressions, input lost at pointer-lock changes, layouts, real clicks against direct calls.
   Note from D371: a test that averages what the world draws over a band of the screen hides the heads-up

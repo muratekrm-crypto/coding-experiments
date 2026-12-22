@@ -82,8 +82,9 @@ function allSeen(pass: Pass): void {
 test.describe('the smallest text: body text 16 px, nothing under 12 px, at 100% (CMF-031)', () => {
   for (const [w, h] of MATRIX) {
     test(`every screen at ${w} x ${h}`, async ({ page }) => {
-      // the largest windows draw slowly in software: four minutes at 3440 x 1440 with the other worker busy
-      test.setTimeout(480_000);
+      // the largest windows draw slowly in software: four minutes at 3440 x 1440 with the other worker busy, and
+      // 5.0 minutes of its 8 in the M6 exit's first verify (2026-12-22): about twice that (D438)
+      test.setTimeout(600_000);
       await page.setViewportSize({ width: w, height: h });
       const pass = await everyScreen(page, 100, false);
       expect(pass.problems).toEqual({});

@@ -616,7 +616,8 @@ test('reduced motion: a zone finished throws no confetti, and its wipe still rol
 });
 
 test('a purchase: the stat it changed flashes its new value on the heads-up display for 2 s; bought again, its line takes the newest value; other items share the flash, three lines at most', async ({ page }) => {
-  test.setTimeout(300_000);
+  // 3.2 minutes of its 5 in the M6 exit's first verify, beside a second worker (2026-12-22): about twice that (D438)
+  test.setTimeout(420_000);
   await stageAt(page, `${own([['brush.unlock', 1]])}`);
   await hintsDone(page);
   const flash = page.locator('.stat-flash');
@@ -697,7 +698,8 @@ function shiftOf(a: Float32Array, b: Float32Array, w: number, box: readonly [num
 }
 
 test('shake tiers measured on captured frames: 2, 4 and 8 px at 100%, half as far at 50%, nothing at 0', async ({ page }) => {
-  test.setTimeout(900_000);
+  // 11.9 minutes of its 15 in the M6 exit's first verify, beside a second worker (2026-12-22): about twice that (D438)
+  test.setTimeout(1_440_000);
   // the view the tiers are made for: 1280 x 800, standing at the Pass after the tutorial, its things in view
   await stageAt(page, `${own([])}\n past();`);
   await hintsDone(page);

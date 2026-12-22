@@ -887,6 +887,20 @@ the work does not wait for the answer.
   (30 find seeds; the new `tests/rules/botline.test.ts` 11), the content 131, the sound 67; on one worker
   `feedback.spec.ts` 9 of 9 (twice: before and after the ticket's rule, with no failure), `hudlayout` 15 of
   15, `colourblind` 6 of 6, two comfort tests and a Turkish one.
+- The M6 exit's first `npm run verify`, alone, on main at a590e84f from 2026-12-21 at 21:55 to 2026-12-22 at
+  02:45 UTC: 12 of 13 steps passed in 17,406 s. The rules with 1,000 find seeds (716 tests), the content
+  (131), the model players (93), the policy matrix (157 runs to the bell in 965 s, every gated band met on
+  every seed; its report the committed one but for run times, so the committed report stands, as at D261),
+  the sound (67), random actions to the bell three times, the budgets in Node (8) and in the browser (1, in
+  2.2 minutes) all passed. The browser step ran 459 tests on two workers in 4.3 hours: 452 passed, 4
+  picture-making tests were skipped, as they are unless asked for, and 3 failed. Two late-shift tests ran
+  out of their four minutes side by side (the ending's and the Fan Remote's first) and now draw one frame in
+  ten in their long waits (D436; run again, 2.2 minutes and 51 s); the jukebox's Turkish walk-up read the
+  voices before the band's was given back and now waits for it (D437); 18 tests that used over 60% of their
+  limit now set about twice their time (D438). Four of the run's matrix pictures were opened (the Turkish
+  catalog at 1280 x 800, the pseudo-locale map at 3440 x 1440 on the pad, Last Call at 1280 x 720, the
+  Turkish controls at 1366 x 768): clean. `npm run check` on the fixes: PASS (11/11 steps, 778 s). The
+  verify runs again, alone, on this commit; the exit's record and its demo follow it.
 - Merged 2026-12-21 at about 15:23 UTC: M7-3 (tier 2, the out-of-scope and originality audit, D412 and
   D413), started at about 13:29 UTC in the second slot (D391). Nothing from elsewhere and nothing sent
   anywhere is now mechanical: `tests/content/offline.test.ts` (8 tests, under a second, in every check)
@@ -1007,7 +1021,7 @@ the work does not wait for the answer.
 ### Next in M6
 - The order in `docs/JOBS.md`: M6-1 to M6-24, M6-26 to M6-33, M6-16b (the last caps, D430 to D433) and
   M6-25b (the three faults the exit's sweep found, D434 and D435) are done; then M6-25, the M6 exit with its
-  demo, alone (D391).
+  demo, alone (D391): its first verify found three tests to fix (D436 to D438), and it runs again.
 - Carried from M5: the optional on-screen shift clock
   (`settings.shiftClock` exists, but nothing shows it and the settings screen has no switch for it yet;
   M6-23; best times already use the shift clock, D181); VER-021, text length limits for every table (M6-12).

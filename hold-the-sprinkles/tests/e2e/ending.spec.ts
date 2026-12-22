@@ -42,8 +42,13 @@ interface Drawn {
 
 const state = (page: Page): Promise<State> => page.evaluate(() => window.__hts!.state() as unknown as State);
 const drawn = (page: Page): Promise<Drawn> => page.evaluate(() => window.__hts!.render() as unknown as Drawn);
-/** Frames of a tenth of a second (the clock is frozen). */
-const tick = (page: Page, secs = 0.1): Promise<void> => page.evaluate((s) => window.__hts!.advance(s, 10), secs);
+/**
+ * Frames of a tenth of a second (the clock is frozen), one drawn in ten and the last of each call always
+ * (D436): a software-drawn frame of a late shift costs most of a second here, and what the tests read is
+ * not eased by drawn time (the hand and the plate are drawn from the ending's own clock; the heads-up
+ * display, the receipt and its credits run every frame, drawn or not).
+ */
+const tick = (page: Page, secs = 0.1): Promise<void> => page.evaluate((s) => window.__hts!.advance(s, 10, { drawEvery: 10 }), secs);
 /** Play on to `t` seconds after the bell. */
 const until = async (page: Page, t: number): Promise<void> => {
   const now = (await state(page)).ending;

@@ -42,6 +42,12 @@ interface GustFoot {
 const state = (page: Page): Promise<State> => page.evaluate(() => window.__hts!.state() as unknown as State);
 /** Frames of a tenth of a second (the clock is frozen). */
 const tick = (page: Page, secs = 0.1): Promise<void> => page.evaluate((s) => window.__hts!.advance(s, 10), secs);
+/**
+ * The same with one frame drawn in ten and the last (D436), for the waits where only the rules, the
+ * heads-up display and the hint line are read (they run every frame, drawn or not): a software-drawn
+ * frame of a late shift costs most of a second here.
+ */
+const wait = (page: Page, secs: number): Promise<void> => page.evaluate((s) => window.__hts!.advance(s, 10, { drawEvery: 10 }), secs);
 /** The fan key's charge as drawn (0 to 100) and whether it reads as ready. */
 const fanKey = (page: Page): Promise<{ charge: number; ready: boolean; text: string } | null> =>
   page.evaluate(() => {
@@ -119,7 +125,7 @@ test('the Fan Remote: bought, it says how; G calls a gust that clears its strip 
   expect(k1!.charge).toBeLessThan(10);
 
   // the gust runs its strip in about a second and a half, clearing and paying as it goes
-  await tick(page, TOOL_TUNING.gustTravel + 0.3);
+  await wait(page, TOOL_TUNING.gustTravel + 0.3);
   const after = await state(page);
   expect(after.fan.going).toBe(false);
   const blown = after.removedBy[SRC_FAN];
@@ -137,12 +143,12 @@ test('the Fan Remote: bought, it says how; G calls a gust that clears its strip 
 
   // half way round, the key is half full
   const t0 = STAT_DEFAULTS.fanCooldown - (await state(page)).fan.cd;
-  await tick(page, STAT_DEFAULTS.fanCooldown / 2 - t0);
+  await wait(page, STAT_DEFAULTS.fanCooldown / 2 - t0);
   const k2 = await fanKey(page);
   expect(k2!.charge).toBeGreaterThan(30);
   expect(k2!.charge).toBeLessThan(70);
   // then ready again
-  await tick(page, STAT_DEFAULTS.fanCooldown / 2 + 0.3);
+  await wait(page, STAT_DEFAULTS.fanCooldown / 2 + 0.3);
   const k3 = await fanKey(page);
   expect(k3!.ready).toBe(true);
   expect((await state(page)).fan.cd).toBe(0);
@@ -154,7 +160,7 @@ test('the Fan Remote: bought, it says how; G calls a gust that clears its strip 
   const next = await page.evaluate(() => {
     const h = window.__hts!;
     const said = () => document.querySelector('.hint.show')?.textContent ?? '';
-    for (let i = 0; i < 90 && said().includes('ceiling fan'); i++) h.advance(0.1, 10);
+    for (let i = 0; i < 90 && said().includes('ceiling fan'); i++) h.advance(0.1, 10, { noDraw: true });
     return said();
   });
   expect(next).toContain('Employee Handbook');
@@ -175,6 +181,8 @@ test('the Fan Remote: bought, it says how; G calls a gust that clears its strip 
 
 
 test('the Fan Remote aimed: its strip shows where the reticle points; the gust lands there, away from the player; beyond the reach it shows the reach and says so; from the seat it is aimed and called too', async ({ page }) => {
+  // 2.9 minutes of its 4 in the M6 exit's first verify, beside a second worker (2026-12-22): about twice that (D438)
+  test.setTimeout(360_000);
   // out on open frosting, 20 m from the Pass, facing along the ring away from it
   await begin(page, `${own([['fan.unlock', 1], ALL_CERTS])}
     const s0 = h.state();
@@ -278,7 +286,8 @@ test('the Fan Remote aimed: its strip shows where the reticle points; the gust l
 // from frame to frame than with the setting off. Off, it makes no full-screen flash: the view's light, as squares
 // of it, never swings there and back over a quarter of it (tools/flash.ts FullScreenMeter; JUICE-017).
 test('with reduced flashing, a gust holds to three flashes a second on frames captured with the camera still; off and on measured', async ({ page }) => {
-  test.setTimeout(900_000);
+  // 10.4 minutes of its 15 in the M6 exit's first verify, beside a second worker (2026-12-22): about twice that (D438)
+  test.setTimeout(1_260_000);
   await page.setViewportSize({ width: 1024, height: 768 });
   const measure = async (calm: boolean): Promise<{ flashes: number; swings: number; share: number; change: number; blown: number; whole: number }> => {
     await begin(page, `${own([['fan.unlock', 1], ALL_CERTS])}
