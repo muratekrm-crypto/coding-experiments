@@ -1041,15 +1041,17 @@ the work does not wait for the answer.
 
 ### Next in M7
 - The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): M7-18 (running since
-  2026-12-22 at about 13:19 UTC) and then M7-8 in one slot; M7-5 (the gallery, running since about 13:35
-  UTC) in the other, after LG-10 (finished, nothing changed, D449); M7-1, M7-16, M7-15 and M7-17 are merged.
-  Then M7-10, M7-12, M7-13, M7-4b and M7-11; then M7-14, the final independent review, with its findings
-  fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the demo.
+  2026-12-22 at about 13:19 UTC) and then M7-8 in one slot; M7-19 (six faults seen in the gallery, running
+  since about 16:52 UTC) in the other, after LG-10 (finished, nothing changed, D449) and M7-5 (the gallery,
+  D450); M7-1, M7-16, M7-15 and M7-17 are merged. Then M7-10, M7-12, M7-13, M7-4b and M7-11; then M7-14, the
+  final independent review, with its findings fixed; last M7-6, `npm ci && npm run verify` from a clean
+  clone and the final report, and the demo.
 - Jobs on tiers 2 to 5 start on the newer version of the main model since 2026-12-22 at about 12:12 UTC, as
   the user asked (D446); LG-10 and M7-15 finish on the one they started with.
-- Waiting for the user's word, without stopping the work (D320): the demos of M6-20, M6-19, M6-21 and the M6
-  exit; whether the zones' colour wave and light should be stronger (D400); whether a plaque renamed by the
-  name check should change again (D413); TOOL-016, a gust called from the Glazier's seat, by feel.
+- Waiting for the user's word, without stopping the work (D320): the demos of M6-20, M6-19, M6-21, the M6
+  exit and LG-10; whether the zones' colour wave and light should be stronger (D400); whether a plaque
+  renamed by the name check should change again (D413); TOOL-016, a gust called from the Glazier's seat, by
+  feel.
 
 ### Done in M0
 - `docs/SPEC.md` saved unchanged; project skeleton; `npm run check` / `npm run verify` pipeline; the
@@ -1854,6 +1856,18 @@ the work does not wait for the answer.
   model players' times stand as D420 has them (the bell at 4:18 to 4:26 for the steady player, 3:24 to 3:29
   for the expert and 6:14 to 6:19 for the casual one). The main session worked out the averages again from
   the raw runs, and they agree.
+- The demo page was updated on 2026-12-22 at about 13:33 UTC from 12494f9b, after LG-10 (a tier 4 job). It
+  carries M7-1, M7-16 and M7-15; it was started in English and Turkish, a shift begun and the locker opened,
+  with no error and no test hooks. The user's opinion was asked for, without waiting (D320).
+- Merged 2026-12-22 at about 17:08 UTC: M7-5 (tier 2, the gallery, D450), started at about 13:31 UTC.
+  `docs/screenshots/gallery/` holds thirteen stills at 1920 x 1080 on the High preset, from the first pluck
+  to the ending, each opened at full size by the job and by the main session; `tests/e2e/gallery.spec.ts`
+  takes them again on request (`HTS_GALLERY_SHOTS=1`, 13 passed in 15.3 minutes) and is skipped otherwise.
+  Nothing in `src/` changed. DEL-013 done. The pictures showed six faults, now job M7-19: a seam in the
+  glaze through the middle of the Pass; a flat strip above the Employee Handbook, in every picture of it
+  since M4, and sometimes the Supply Locker; the Fan Remote's line broken between a number and its unit; the
+  tip's note over a commendation plate; the flies' flag offered during the ending; and the room's ceiling
+  strips as fine lines on small round things. `npm run check` on the merge: PASS (11/11 steps, 950 s).
 
 ### Open problems
 - Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to

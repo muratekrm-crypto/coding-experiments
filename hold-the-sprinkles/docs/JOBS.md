@@ -185,7 +185,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   (D441).
 - **M7-5** The gallery of about a dozen of the game's best moments. Note from M7-4a: the README must name
   every entry of `docs/` (`tests/content/readme.test.ts`, D422): a new folder for the gallery takes its line
-  in the README's map.
+  in the README's map. *Ran 2026-12-22, merged* (job M7-5; D450): thirteen pictures, and a spec that takes
+  them again on request; the six faults they showed are M7-19's.
 - **M7-6** `npm ci && npm run verify` from a clean clone, and the final report.
 - **M7-15** Three tests the M6 exit's sweep found missing (job M6-25a): a catalog row nearly affordable,
   seen on screen (ECO-020: every other state of a row is in a picture); a held mouse button or key buying
@@ -364,6 +365,14 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   LOOP-001's evidence ends "buying comes with the catalog in M2", which is stale (`toy.lock.spec.ts`' first
   minutes buy from the Supply Locker, @check); CREW-009 is done if "each crew source" means each kind (the
   rate panel names YOU, ANTS, BUSBOTS, POSTS and FLIES): judge that reading.
+- **M7-19** Six faults a player can see, found in the gallery's pictures (job M7-5, D450): a seam in the
+  glaze straight through the middle of the Pass, where the noise of `src/render/donut.ts` does not repeat
+  round the ring; a flat strip of the page's background above the Employee Handbook, in every picture of it
+  since M4, and sometimes the Supply Locker, which D59's `contain: paint` does not stop; the Fan Remote's
+  card, which breaks "every 8 / s" over two lines; the "+$0.01 tip" note over the corner of a commendation
+  plate (D390); "Plant the flies' flag" offered during the ending; and the room's ceiling strips drawn as
+  fine bright lines on small round things (the party's balloons, the marble). Each with a test that fails
+  without its fix, and the gallery's pictures taken again where a player would see a difference.
 - **S-1** (stretch) A demo build that ends after zone 3 and carries its save into the full game.
 - **S-2** (stretch) A desktop wrapper smoke test.
 - **S-3** (stretch) A photo mode.
@@ -566,7 +575,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
    M6-25b. From 2026-12-21 the first stream's slot takes M7 jobs that keep to their own files, M7-2, M7-9,
    M7-3, M7-7 and then M7-4a, after which the slot stays empty; M6-25 runs with nothing beside it (D391).
    M6's exit was met on 2026-12-22 (D440).
-4. M7, two at a time where their files differ (D340): LG-10 (with the late bands of D190) and then M7-5 in
+4. M7, two at a time where their files differ (D340): LG-10 (with the late bands of D190), M7-5 and M7-19 in
    one slot; M7-1, M7-16, M7-15, M7-17, M7-18 and M7-8 in the other; then M7-10, M7-12, M7-13, M7-4b and
    M7-11; then M7-14 (the final review) with its findings fixed; last M7-6 (`npm ci && npm run verify` from
    a clean clone, and the final report) and the demo. M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6

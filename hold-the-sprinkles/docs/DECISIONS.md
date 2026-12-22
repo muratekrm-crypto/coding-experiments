@@ -7224,3 +7224,28 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Not done.* One more new thing in the middle game, a model player that looks for finds in another way,
     or another place for the Hair (seed 33's reference never finds it) would give room. Each would change
     the game or its yardstick for a margin that no player sees.
+- **D450. The gallery is thirteen stills from a spec of their own, taken only on request (M7, job M7-5;
+  DEL-013).**
+  - *The moments.* The nine the brief names (first pluck, first clean tile, ants at work, the map mid-game,
+    a popping-candy chain, the ride-on leaving a clean lane, the fan, the last sprinkle, the ending), and
+    four that show what else the game is: a find, the diner at dusk, Last Call's beacons, and the opening
+    order in Turkish.
+  - *With the display, but for one.* The counter, the tickets and the cards are half of what the game says,
+    so twelve keep the display as it is at that moment. Dusk is taken without it: its moment is the world,
+    and the cards would lie over the customer and the neon.
+  - *The first pluck is the honest one.* The plate "One down" takes about a third of a second to slide in,
+    and the first sprinkle is in the pouch after 0.165 s, so the two are never on screen together. The
+    picture holds the button, as a player does, and shows the second sprinkle in the air under the first
+    one's plate.
+  - *In Turkish, the order and not the Supply Locker.* The order says in one picture what the game is, and
+    that its joke was made again in Turkish (LOC-004).
+  - *On request.* `HTS_GALLERY_SHOTS=1` takes all thirteen in about 15 minutes at 1920 x 1080 on the High
+    preset, each at the best JPEG quality that keeps it under 400 kB. Without the variable the spec is
+    skipped, so `npm run verify` does not wait for it. A stage that misses its moment throws, so a picture
+    is never of something else.
+  - *Rejected:* a set inside `screens.spec.ts` (those run in every verify, at 1280 x 800); the party after a
+    Second Helping and a gust from the Glazier's seat (the ending's picture has the party, and the fan has
+    its own); no display anywhere.
+  - *What the pictures showed.* Looking at them found six faults a player can see (a seam in the glaze
+    through the middle of the Pass is the worst). They are job M7-19's, which takes the pictures again where
+    a player would see a difference.

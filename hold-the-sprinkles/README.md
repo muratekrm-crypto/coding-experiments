@@ -122,5 +122,6 @@ and podcast mode (Sound); quality, resolution, full screen and the performance o
   - `PLAYTEST.md`: the checklist for a person's first session, and what to send back.
   - `CREDITS.md`: the packages, typefaces and licences. `DISCLOSURE.md`: how the game was made.
   - `NAMECHECK.md`: the check of every proper name. `STORE_PAGE_DRAFT.md`: a draft store page.
-  - `reviews/`: the independent reviews. `screenshots/`: the screenshot matrix and the pictures of each milestone.
+  - `reviews/`: the independent reviews. `screenshots/`: the gallery of the game's best moments (`gallery/`), the
+    screenshot matrix and the pictures of each milestone.
   - `KNOWN_ISSUES.md`, everything imperfect, unverified or cut, comes with the final documents.
