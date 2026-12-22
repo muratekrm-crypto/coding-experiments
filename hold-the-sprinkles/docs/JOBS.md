@@ -191,7 +191,13 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   graphics device's name may not notice another device. A player whose Quality is on Automatic is timed once
   on the first visit after an update. Notes from M7-19 (D453), for KNOWN_ISSUES: the strip above the menus
   was seen, and its cure tested, in software rendering only; the marble and the balloons are many-sided in
-  outline, and faint fine lines are left on the Pass's chrome post.
+  outline, and faint fine lines are left on the Pass's chrome post. Notes from M7-11 (D455, D456), for
+  KNOWN_ISSUES: the scraper comes up to 4:28 before the brief's starting value of 40 minutes (TOOL-006,
+  D212); zones 6 to 10 pay less than its starting values (ECO-002, WLD-026); MS-003 is cut; PACE-056 and
+  WORK-019 as LG-11 leaves them (D456); only Chromium was tested (TECH-006); the maker's name in the credits
+  is a marked placeholder (`credits.maker`); the casual player is the largest single source only narrowly in
+  its worst half hour (48.7% against the ants' 47.0%, PIL-003). For BALANCE: it does not state the
+  assumptions about the model player yet, nor its habits.
 - **M7-5** The gallery of about a dozen of the game's best moments. Note from M7-4a: the README must name
   every entry of `docs/` (`tests/content/readme.test.ts`, D422): a new folder for the gallery takes its line
   in the README's map. *Ran 2026-12-22, merged* (job M7-5; D450): thirteen pictures, and a spec that takes
@@ -372,11 +378,13 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   `data-*` attributes (`scriptMs`, `tickMs`, `instances`, `pieces`), readable without test hooks (D414); the
   run log costs about 0.2 µs a tick (D416). Note from M6-16: every effects pool counts the pieces it cuts
   short and the spray it does not draw (`cut`, `full`) in every build, increments only, and `saw()`
-  (`src/platform/sights.ts`) does nothing in the production build (D423, D425).
+  (`src/platform/sights.ts`) does nothing in the production build (D423, D425). Note from M7-11: TECH-010's
+  evidence still says that the replay of a command log joins when the catalog's commands exist (M2).
 - **M7-11** The ledger complete: every row done with evidence, or cut with a reason. Notes from M6-25a:
   LOOP-001's evidence ends "buying comes with the catalog in M2", which is stale (`toy.lock.spec.ts`' first
   minutes buy from the Supply Locker, @check); CREW-009 is done if "each crew source" means each kind (the
-  rate panel names YOU, ANTS, BUSBOTS, POSTS and FLIES): judge that reading.
+  rate panel names YOU, ANTS, BUSBOTS, POSTS and FLIES): judge that reading. *Ran 2026-12-22, recorded* (job
+  M7-11; D455, D456).
 - **M7-19** Six faults a player can see, found in the gallery's pictures (job M7-5, D450): a seam in the
   glaze straight through the middle of the Pass, where the noise of `src/render/donut.ts` does not repeat
   round the ring; a flat strip of the page's background above the Employee Handbook, in every picture of it
@@ -490,7 +498,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   from M7-19: `tests/e2e/holes.spec.ts` (six tests, up to 7 minutes each) adds about 9 minutes to the
   browser step on two workers. Note from D454: a build that warns fails, and Vite's notice about a large
   file is set to 4,500 kB before gzip; the brief's 1.5 MB after gzip (TECH-052; 489 kB on 2026-12-22) needs
-  its own test.
+  its own test. Note from M7-11: TECH-043's evidence still says that the fan and the swarm are not in the
+  timed tick.
 - **M7-13** The known-failure sweep: mechanics left out, data nothing reads, features that break in
   combination, regressions, input lost at pointer-lock changes, layouts, real clicks against direct calls.
   Note from D371: a test that averages what the world draws over a band of the screen hides the heads-up
@@ -519,7 +528,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   seven such pieces while the title is up and misses `.hud-slip`); and a game saved in the middle of a pour
   that pays off a credit prints its slip without the credit's line. Notes from M7-19 (D453): the money pop
   over a card is fixed. While the ending plays, the prompt of something the player carries still shows.
-  `tests/e2e/hudlayout.spec.ts`'s test at 150% in 1280 x 720 failed once and never again: watch it.
+  `tests/e2e/hudlayout.spec.ts`'s test at 150% in 1280 x 720 failed once and never again: watch it. Notes
+  from M7-11: the display never says that an inlet is saturated (LOOP-019); the comments above `ZONES` in
+  `src/content/zones.ts` and at the top of `src/sim/inlets.ts` are out of date; no browser test reads the
+  line "Not certified yet" (WLD-033).
 - **S-4** (stretch) The second order: "one everything bagel, hold everything".
 - **LG-9** The last late-game band, and room (D249): the best-payback policy's longest gap on seed 22
   under 4 minutes (4:10 now) with every other band still met under D237; room on the tightest edges
@@ -538,6 +550,16 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   pace (11:58); every band still met under D237. Taken with the late bands revisited before M7's final
   review (D190). *Ran 2026-12-22, nothing changed* (D449): 19 changed sets of tables measured, and each that
   gave an edge room pushed another band out; D190's late bands are all met.
+- **LG-11** The late prices fitted to a model player without two habits (WORK-019, PACE-056; D456). D217 (a
+  colony or a post goes only where a spot holds two minutes of its work) and D218 (the Glazier takes the
+  first of up to 40 stretches that clears half the deck's own rate) come out of `tools/balance/bot.ts`,
+  since LG-4 chose both by counting the falls of a band. Then the prices, each change for a reason that can
+  be named and judged on the means of 30 runs (draws 0 to 5 of the five seeds), until every gated band is
+  met two of three on the judged draws, as now. What misses without them on today's prices: the pooled
+  payback median from 3:00 to 3:30 (45.2 minutes on average, limit 44; on three of six draws the half hour
+  after it falls more than a fifth), seed 33's share at 4:00 (80.9%, 80.4%), seed 44's payback outliers, and
+  the best-payback policy's gap on seed 11 (4:12). Read D449 first: what LG-10 tried, and why cheaper crew
+  levels move the share at 4:00. If no table holds every band, say which misses, and leave WORK-019 open.
 
 ## Tier 5: very hard
 
@@ -587,7 +609,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   `cat.group.fan` 'Fan remote'; `hb.tubes.l1` 'tube pass' against 'Tube Pass'; `ach.firstFind.name` 'Lost
   and Found' against 'Lost & Found'; "stars" for Gold Stars in `perks.short` and `ach.refund.how`, which can
   be read as the sugar stars. At Last Call, busbots done one after another keep the busbot's line up (each
-  renews its 6 s, D435), so hints queued behind it wait longer: look at it.
+  renews its 6 s, D435), so hints queued behind it wait longer: look at it. Notes from M7-11: "stars" for
+  Gold Stars also in `perks.earned`; "catalog" in `ach.catalogOut.how` where the place is the Supply Locker;
+  VER-068's evidence stops at the first review, though M5's two are in `docs/reviews`.
 
 ## Order of work
 
@@ -600,8 +624,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
    M7-3, M7-7 and then M7-4a, after which the slot stays empty; M6-25 runs with nothing beside it (D391).
    M6's exit was met on 2026-12-22 (D440).
 4. M7, two at a time where their files differ (D340): LG-10 (with the late bands of D190), M7-5 and M7-19 in
-   one slot, and after them M7-11, which writes only proposals for the ledger and so runs beside any job;
-   M7-1, M7-16, M7-15, M7-17, M7-18, M7-8 and M7-10 in the other; then M7-12, M7-13 and M7-4b; then M7-14
-   (the final review) with its findings fixed; last M7-6 (`npm ci && npm run verify` from a clean clone, and
-   the final report) and the demo. M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6 exit (D391).
+   one slot, and after them M7-11, which writes only proposals for the ledger and so runs beside any job,
+   and M7-13; M7-1, M7-16, M7-15, M7-17, M7-18, M7-8 and M7-10 in the other; then LG-11 (the late prices,
+   D456) and M7-12, which uses what M7-10 builds; then M7-4b; then M7-14 (the final review) with its
+   findings fixed; last M7-6 (`npm ci && npm run verify` from a clean clone, and the final report) and the
+   demo. M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6 exit (D391).
 5. Stretch goals S-1 to S-4, only after every check passes.

@@ -1040,14 +1040,14 @@ the work does not wait for the answer.
 (M6 is done, exit met 2026-12-22, D440; its notes follow M5's below.)
 
 ### Next in M7
-- The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): M7-11 (the ledger, which
-  changes none of the other jobs' files; running since 2026-12-22 at about 21:07 UTC) in one slot; M7-10
-  (hot paths, and the hashes on the final build; running since about 21:02 UTC) in the other. M7-1, M7-16,
-  M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into another
-  game, D451), M7-8 (the graphics preset chosen by a benchmark, D452) and M7-19 (six faults seen in the
-  gallery, D453) are merged. Then M7-12, M7-13 and M7-4b; then M7-14, the final independent review, with its
-  findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the
-  demo.
+- The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): M7-10 (hot paths, and the
+  hashes on the final build; running since 2026-12-22 at about 21:02 UTC) in one slot; M7-13 (the
+  known-failure sweep; running since about 21:43 UTC) in the other. Done: M7-1, M7-16, M7-15, M7-17, LG-10
+  (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into another game, D451), M7-8
+  (the graphics preset chosen by a benchmark, D452), M7-19 (six faults seen in the gallery, D453) and M7-11
+  (the ledger, D455). Then LG-11 (the late prices without two habits of the model player, D456) and M7-12
+  (every budget measured); then M7-4b; then M7-14, the final independent review, with its findings fixed;
+  last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the demo.
 - Jobs on tiers 2 to 5 start on the newer version of the main model since 2026-12-22 at about 12:12 UTC, as
   the user asked (D446); LG-10 and M7-15 finish on the one they started with.
 - Waiting for the user's word, without stopping the work (D320): the demos of M6-20, M6-19, M6-21, the M6
@@ -1913,6 +1913,19 @@ the work does not wait for the answer.
   `npm ci`, type-checks, lints, builds twice and passes the content tests (138), with no tracked file
   changed. It showed that the production build had printed a warning since M6 that no check caught; a build
   that warns fails now (D454).
+- The demo after M7-19, 2026-12-22 at about 21:38 UTC: the preview page updated from 4c2f9dcf (version
+  1797975490-64c2; booted locally to the title in English and Turkish and into a shift with the Supply
+  Locker open, no test hooks, no failed request, no error). It is the first demo that times the graphics of
+  the player's own computer (D452), so the question that goes with it asks which setting it chose and
+  whether the game runs smoothly: no figure from a real graphics chip exists yet.
+- Recorded 2026-12-22 at about 22:19 UTC: M7-11 (tier 3, the ledger read through, D455), started at about
+  21:07 UTC. It wrote proposals only, and nothing in the game changed. 129 open rows are done with their
+  evidence and the evidence of 86 done rows is put right; MS-003 is cut with its reason; LOOP-019 and
+  WORK-019 stay open with what is missing, and PACE-056 is open again (D456). The job ran the rules,
+  content, tools and game tests (964 of 964 in 102 files), the `map`, `game-fixtures`, `fan` and `toy.lock`
+  browser specs (7 of 7) and 60 judged balance runs. The main session read all 215 texts, checked that every
+  test and file they name exists (one test was misquoted, and is put right), and played 150 whole games more
+  to settle WORK-019 (D456).
 
 ### Open problems
 - Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to
@@ -1926,6 +1939,9 @@ the work does not wait for the answer.
   share at 4:00 (its middle run 79.9% against 80%) and seed 11's purchase gap after 3:00 (118 s against 120
   s). LG-10 looked for room and found none that costs no other band (D449), so a change to the rules or the
   tables looks at these edges first.
+- Two habits of the model player (D217, D218) were chosen by a band's figure (WORK-019). Without them the
+  pooled payback median from 3:00 to 3:30 is 45.2 minutes on average (limit 44), and three more readings
+  miss on the judged draws. They come out, and LG-11 fits the late prices without them (D456).
 - The drip's share of income and the moments' thresholds are judged with the whole arc (M5); at the
   ending (M5) the moments stop with everything else when one sprinkle is left.
 - On seeds 101 to 120, 6 of 20 miss a gated band (D147):

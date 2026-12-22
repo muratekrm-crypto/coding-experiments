@@ -7373,3 +7373,44 @@ Numbered, newest last. One or two sentences of reasoning each.
   counts bytes before gzip, where the brief's budget is 1.5 MB after it: at this code's ratio (1,579 kB to
   489 kB) that is about 4.8 MB, so the limit is 4,500 kB. *Rejected:* splitting three.js off into a file of
   its own (one more request, and the budget is for all of it together).
+- **D455. The ledger is read through, and MS-003 is cut for the part that came late (M7, job M7-11; MS-003,
+  DEL-018).**
+  - *The reading.* Every row of `docs/requirements.json` that was open, and every row already done whose
+    evidence spoke of things still to come, was read against the tree: 129 open rows were met already and
+    are done with their evidence, and the evidence of 86 done rows was put right. What stays open has an
+    owner in `docs/JOBS.md`: M7-10 (2 rows), M7-12 (16), M7-13 (8), M7-4b (3), M7-14 (6), M7-6 (15), LG-11
+    (2, D456), and the stretch goals (6), settled at the end. The main session read all 215 texts before
+    recording them, and checked that every test and every file they name exists.
+  - *MS-003,* "Feel is built in from the first milestone; the presentation milestone is for consistency, not
+    for first-time polish", is `cut`, for one part: seven sights of the feedback table were first drawn in
+    M6 (D429). Nothing done now changes when they were drawn, and all seven are built and checked. The row
+    is a rule on how to work, no fixed point. D429 left two ways out, and the ledger has no mark for met in
+    part.
+  - *Rejected:* `done` with the shortfall in its evidence (the mark would say what did not happen, and only
+    a reader of the whole text would learn it); leaving it open for good (the definition of done asks for
+    done or cut).
+- **D456. Two habits of the model player come out, and the late prices are fitted without them (M7;
+  WORK-019; withdraws D217 and D218 once job LG-11 merges).**
+  - *The habits.* D217: a colony or a post goes only where a spot holds two minutes of its work. D218: the
+    Glazier takes the first of up to 40 stretches that clears half the deck's own rate. The brief's table of
+    model players says nothing on either, and LG-4 chose both by counting the falls of a gated band, the
+    removal rate's rise. The brief: "bending the yardstick until a band passes proves nothing about the
+    game", and "do not tune a policy or a fixture to pass a band the real game would miss".
+  - *Measured* on 2026-12-22, on today's prices, with and without them: the reference on the five seeds and
+    draws 0 to 5 of its coin (30 pairs of whole games), the other model players at draw 0.
+  - They do not flatter the player: with them the bell comes 1.2 minutes later (standard error 0.5), and
+    76.4% of the donut is gone at 4:00 against 77.5% without.
+  - The band they were chosen by does not need them: the removal rate rises on 4 of 6 draws with them and on
+    5 without. Over all bands read run by run, 20 readings miss with them and 19 without.
+  - One band does lean on them. The payback medians' rise (D216) is met on 4 of 6 draws with them and on 1
+    without: the pooled median from 3:00 to 3:30 is 42.1 minutes with them and 45.2 without (limit 44),
+    mostly because the third post level then pays for itself in 57 minutes instead of 44. On the draws that
+    are judged (D237), three more readings miss without them: seed 33's share at 4:00 (80.9% and 80.4%),
+    seed 44's payback outliers and the best-payback policy's gap on seed 11 (4:12).
+  - *So* they come out, and job LG-11 fits the late prices to the model without them. Until it merges,
+    WORK-019 and PACE-056 are open. If no table of prices holds every band without them, the miss is
+    reported as a miss.
+  - *Rejected:* keeping them as what a person does (nobody has measured that, and the two were picked by a
+    band's figure); calling them the correction of a plain error, which the brief allows (an error would
+    cost the player, and without them the player is the faster one); a smaller floor than two minutes (one
+    more number chosen the same way).
