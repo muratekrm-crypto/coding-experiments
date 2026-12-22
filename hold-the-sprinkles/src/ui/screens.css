@@ -14,7 +14,14 @@
   box-sizing: border-box;
   pointer-events: auto;
   background: rgba(59, 34, 24, 0.22);
-  transition: opacity var(--t-ui) var(--ease-out);
+  /* Not quite opaque, on purpose (job M7-19). Chromium does not draw what it takes to be covered by an opaque layer,
+     and the world's canvas is a layer with transparency that it stores upside down: the piece it leaves out is then
+     cut at the mirrored height, and the page's beige showed as a flat strip as far from the top as the card's foot
+     is from the bottom. Which part of a card becomes an opaque layer changes with the browser, the window's size and
+     whether a list scrolls (anything drawn over a scrolling list may), so no single card can be cured of it. Nothing
+     inside a group that is itself see-through counts as covering anything, and a thousandth is less than one step of
+     a colour. tests/e2e/holes.spec.ts looks for the page behind every screen. */
+  opacity: 0.999;
 }
 
 .screen.hidden {
@@ -65,10 +72,6 @@
   border-radius: 18px;
   box-shadow: 6px 6px 0 var(--choc);
   overflow: hidden;
-  /* Without paint containment Chromium (seen with SwiftShader) culled a strip of
-     the WebGL canvas above the card, and the page background showed through. The
-     card already clips its content, so this changes nothing that can be seen. */
-  contain: paint;
 }
 
 .menu-head {

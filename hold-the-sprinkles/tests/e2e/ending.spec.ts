@@ -75,6 +75,47 @@ async function begin(page: Page, stage: string): Promise<void> {
 
 const t = (key: Parameters<typeof tIn>[1], params?: Parameters<typeof tIn>[2]): string => tIn('en', key, params);
 
+test('while the ending plays nothing is offered to be put down, and Interact puts nothing down; on the clean donut it is offered again (M7-19)', async ({ page }) => {
+  test.setTimeout(240_000);
+  await begin(page, LAST_ONE);
+  const flag = t('hud.place.ready.flag', { key: '' }).trim();
+  const prompt = page.locator('.hud-prompt.show');
+  const said = (): Promise<string[]> => page.evaluate(() => [...document.querySelectorAll('.hud-prompt.show, .hint.show')].map((e) => e.textContent ?? ''));
+  await page.keyboard.press('KeyE');
+  await tick(page, 0.1);
+  expect((await state(page)).ending).toBeGreaterThan(0);
+  // at the bell the Supply Locker is in reach: its prompt does not stand under the show either (its key still opens it)
+  expect(await said(), 'at the bell').toEqual([]);
+
+  // off the Pass, where nothing else is in reach of Interact: the player walks away from the bell backwards
+  await page.evaluate((v) => {
+    const h = window.__hts!;
+    h.teleport(0.05, v);
+    h.look(Math.PI / 2, -0.45);
+  }, 6 / R_TUBE);
+  for (const at of [ENDING_SHOW.reachIn, ENDING_SHOW.up, ENDING_SHOW.receipt - 0.3]) {
+    await until(page, at);
+    expect(await said(), `${at} s after the bell`).toEqual([]);
+    // and the key does nothing: no ghost of a flag comes to hand
+    await page.keyboard.press('KeyE');
+    await tick(page, 0.1);
+    expect(await said(), `${at} s after the bell, Interact pressed`).toEqual([]);
+  }
+
+  // the receipt put away, the clean donut is the player's, and so is the flag
+  await until(page, ENDING_SHOW.receipt + 0.3);
+  expect((await state(page)).screen).toBe('ending');
+  await page.keyboard.press('Escape');
+  await tick(page, 0.2);
+  await expect(prompt).toContainText(flag);
+  if ((await state(page)).context !== 'play') await page.click('.overlay');
+  await tick(page, 0.1);
+  await page.keyboard.press('KeyE');
+  await tick(page, 0.1);
+  await expect(prompt).not.toContainText(flag);
+  await expect(prompt).toContainText(t('hud.place.flag', { use: '\u0001', back: '\u0001' }).split('\u0001')[0].trim());
+});
+
 test('the ending: the bell rung, the hand takes the plate, the last ticket, the receipt with the credits rolling; Escape, the Time Clock, the Hair after', async ({ page }) => {
   test.setTimeout(240_000);
   await begin(page, LAST_ONE);

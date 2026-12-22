@@ -1040,13 +1040,13 @@ the work does not wait for the answer.
 (M6 is done, exit met 2026-12-22, D440; its notes follow M5's below.)
 
 ### Next in M7
-- The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): M7-19 (six faults seen in
-  the gallery, running since 2026-12-22 at about 16:48 UTC) in one slot, and after it M7-11 (the ledger,
-  which changes none of the other jobs' files); M7-10 (hot paths, and the hashes on the final build; running
-  since about 21:01 UTC) in the other. M7-1, M7-16, M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the
-  gallery, D450), M7-18 (nothing carried into another game, D451) and M7-8 (the graphics preset chosen by a
-  benchmark, D452) are merged. Then M7-12, M7-13 and M7-4b; then M7-14, the final independent review, with
-  its findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the
+- The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): M7-11 (the ledger, which
+  changes none of the other jobs' files; running since 2026-12-22 at about 21:07 UTC) in one slot; M7-10
+  (hot paths, and the hashes on the final build; running since about 21:02 UTC) in the other. M7-1, M7-16,
+  M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into another
+  game, D451), M7-8 (the graphics preset chosen by a benchmark, D452) and M7-19 (six faults seen in the
+  gallery, D453) are merged. Then M7-12, M7-13 and M7-4b; then M7-14, the final independent review, with its
+  findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the
   demo.
 - Jobs on tiers 2 to 5 start on the newer version of the main model since 2026-12-22 at about 12:12 UTC, as
   the user asked (D446); LG-10 and M7-15 finish on the one they started with.
@@ -1897,6 +1897,18 @@ the work does not wait for the answer.
   on this loaded machine the 60 s it had ran out in 1 of 4 runs of the build before this job and in 2 of 3
   of this one; it has 150 s now, and what it checks is the same. In software rendering the production build
   draws Low where it drew the tests' preset.
+- Merged 2026-12-22 at about 21:18 UTC: M7-19 (tier 3, the six faults seen in the gallery's pictures, D453),
+  started at about 16:48 UTC. The glaze has no line where the ring closes, at any preset; no strip of the
+  page shows above a screen; a tool card's line keeps each number with its unit and stands on one line; the
+  money that pops stands on the wages' own plate and covers no word; nothing is offered to be put down, and
+  no prompt stands, while the ending plays; and small round things have no net of bright lines. Nothing in
+  `src/sim/` changed. `npm run check` on the merge: PASS (11/11 steps, 947 s, 18 browser tests). The job's
+  own runs on its last build: the `moments`, `look`, `diner`, `money`, `layout` and `screens` specs 186 of
+  186; `ending`, `hudlayout`, `reflections`, `toolcard`, `fan` and `finds` 29 of 29; `holes` 6 of 6, which
+  all fail on the base, and in full Chromium with the keyboard 3 of 3; the gallery taken again (13 of 13,
+  before one last line of the money pop, which none of its pictures shows), of which pictures 04, 08 and 12
+  changed and are committed. On the merge, with one Turkish line said better: `toolcard` 2 of 2 and
+  `hudlayout` 16 of 16 again.
 
 ### Open problems
 - Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to
@@ -1947,8 +1959,6 @@ the work does not wait for the answer.
   tests (a drawn frame about 1.5 s) and passed on the re-run; it draws 40 frames for each second of display
   time while it reads the wheels (D382; M7-13). It sets 8 minutes since the M6 exit, about twice the 3.6 it
   took in the exit's first verify (D438).
-- The drip's two-second money pop covers the first word of a commendation card's header at 1280 x 720 (D390;
-  M7-13).
 - A sales slip printed just before clocking out can stand behind the title for up to 3.5 s:
   `src/ui/title.css` hides the other pieces that show themselves and misses `.hud-slip` (seen by M7-18 with
   the classes put on by hand; M7-13).
@@ -1956,6 +1966,11 @@ the work does not wait for the answer.
   from any device (D452; KNOWN_ISSUES, M7-4b, and the playtest's seventh check): what a handheld or an
   integrated chip chooses and holds, late in a shift too, and whether a change of resolution can be seen in
   play, is not known.
+- Seen by M7-19 and left (D453): the marble and the party's balloons are visibly many-sided in outline;
+  faint fine lines are left on the Pass's chrome post (gallery 13); what the player carries when the ending
+  starts, or picks up during it, still shows its own prompt. The layout test of the display at 150% in 1280
+  x 720 failed once ("stat meets fork"), then passed every later run; a late font is suspected, not proven,
+  and the test waits for the fonts now.
 - The colour wave and a zone's light are faint in full frames (2.5 to 8% of the flash budget): they can be
   made stronger if the user asks (D400; M6-21's demo).
 - The rules' list of removed cells drops what is over 4,096 a frame without notice (D401; M7-13).

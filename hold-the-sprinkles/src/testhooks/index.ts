@@ -212,7 +212,7 @@ export interface TestHooks {
    * Staging only: the heads-up display puts up, as it does when they come, a plaque's card (achievement
    * `plaque`), then a find's tag (find `find`, with `stars` and `mc`), a milestone's banner (milestone
    * `milestone`), a hint (`hint`, for `secs`) and a pour's pay on the sales slip (`sale`: sprinkles, mc and what a
-   * credit had of it), and money popped under the wages with its note (`drip`: mc, as the mug's drip pays it).
+   * credit had of it), and money popped on the wages with its note (`drip`: mc, as the mug's drip pays it).
    */
   hudShow(o: { plaque?: number; find?: number; stars?: number; mc?: number; milestone?: number; hint?: string; secs?: number; sale?: { n: number; mc: number; credit?: 'none' | 'half' | 'paid' }; drip?: number }): void;
   /** Open a screen the way the game does, or close the open one (null). */
@@ -1023,7 +1023,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       if (o.hint !== undefined) hud.showText(o.hint, o.secs ?? 5);
       // a pour's pay, as the slip over the pouch takes it (merged with the slip up, if one is)
       if (o.sale !== undefined) hud.sale(o.sale.n, o.sale.mc, o.sale.credit ?? 'none');
-      // money that pops under the wages with its note, as the mug's drip pays it (`drip`, mc)
+      // money that pops on the wages with its note, as the mug's drip pays it (`drip`, mc)
       if (o.drip !== undefined) hud.event({ t: 'drip', tiles: [], n: 0, mc: o.drip });
     },
     screen(name) {

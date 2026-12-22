@@ -163,8 +163,9 @@ vec2 pnoise2(vec2 p, float period) {
   vec2 i = floor(p);
   vec2 t = fract(p);
   t = t * t * (3.0 - 2.0 * t);
-  uint x0 = uint(mod(i.x, period));
-  uint x1 = uint(mod(i.x + 1.0, period));
+  // (wrapped by comparing, not mod(): a card whose division falls short gives mod(period, period) as period)
+  uint x0 = uint(i.x < 0.0 ? i.x + period : i.x >= period ? i.x - period : i.x);
+  uint x1 = uint(i.x + 1.0 >= period ? i.x + 1.0 - period : i.x + 1.0);
   uint y0 = uint(i.y) + 0x7f4a7c15u;
   uint y1 = y0 + 1u;
   uint ha = hash32(x0 * 0x9e3779b1u ^ y0);

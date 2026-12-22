@@ -477,7 +477,7 @@ export class Game {
     clearFx(this.sim);
 
     const it = this.interact;
-    it.update(this.sim, this.aimOut.yaw, this.aimOut.pitch);
+    it.update(this.sim, this.aimOut.yaw, this.aimOut.pitch, this.ending.staging);
     controls.suppressUse = it.placing !== null;
     controls.owns = (tool) => {
       const u = TOOLS[tool]?.unlock;
@@ -532,6 +532,7 @@ export class Game {
       waypoint: this.waypoint,
       hush: this.finale.hush > 0,
       bellDue: this.finale.bellDue,
+      staging: this.ending.staging,
       music: effectiveMusic(st),
       lastTicket: this.ending.ticket,
       cold: this.coldOpen.active ? { count: this.coldOpen.count, counter: this.coldOpen.counterUp, fade: this.coldOpen.fade, skip: pad ? padMark('A') : mark('use') } : null,

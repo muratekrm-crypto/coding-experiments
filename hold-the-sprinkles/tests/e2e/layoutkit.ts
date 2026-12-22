@@ -198,15 +198,16 @@ export async function fullHud(page: Page, w: HudWords, banner = false): Promise<
       fork.querySelectorAll('.fork-seg').forEach((s, i) => s.classList.toggle('lit', i < 3));
       // a pour paid as the column stands now, its slip over the pouch with the widest lines it can have (the most
       // sprinkles, a price under a cent to a hundredth of one, the credit's share); where the column leaves it no
-      // room the money pops under the wages instead, as in the game
+      // room the money pops on the wages instead, as in the game
       h.hudShow({ sale: { n: SLIP_N, mc: SLIP_N * 1_250, credit: 'half' } });
-      // and money popped under the wages with its note, as the mug's drip pays it (job M6-15: it hangs over the
-      // column under the wages for its two seconds, never over the stars)
+      // and money popped on the foot of the wages with its note, as the mug's drip pays it
       h.hudShow({ drip: 999_900_000 });
       if (banner && !q('.hud-banner').classList.contains('show')) throw new Error('no banner');
     },
     { w, banner, cap: CAP, SLIP_N },
   );
+  // a face first used by these words is fetched now, and until it is there they stand in a wider one
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
   // hold every animation where its piece rests: a card at the middle of its stay, a stat as it reads
   await page.evaluate(() => {
     const rest: [string, number][] = [
@@ -258,11 +259,12 @@ export const PIECES: Record<string, string> = {
 
 /**
  * What a piece may lie over by design. The money that pops (a tip, the drip, a find's dollars) is a two-second notice
- * that hangs from the wages (it is part of their plate) over the column under them: what is owed, the rate panel, the performance lines, or the
- * top of a card there, all of which are whole again two seconds later. It never covers the stars, which share the
- * wages' row (or hang under them in a narrow display), nor anything else (job M6-15).
+ * on the foot of the wages' own plate, where the rate stands, which steps aside meanwhile; it covers nothing else,
+ * and never what the plate says above it (WAGES_WORDS; job M7-19: it lay over the head of a plaque's card before).
  */
-const PASSING: Record<string, readonly string[]> = { pop: ['wages', 'debt', 'panel', 'perf', 'plaque', 'find'] };
+const PASSING: Record<string, readonly string[]> = { pop: ['wages'] };
+/** The words on the wages' plate that stay in sight whatever pops on it. */
+const WAGES_WORDS = ['.money-label', '.money-value'];
 
 /** The single readouts the counter must be larger than (the rail and the panel are lists of small lines). */
 const READOUTS = ['wages', 'stars', 'pouch', 'tool', 'clock'];
@@ -284,7 +286,7 @@ export interface HudLook {
  */
 export function hudLook(page: Page): Promise<HudLook> {
   return page.evaluate(
-    ({ pieces, readouts, atCentre, passing }) => {
+    ({ pieces, readouts, atCentre, passing, wagesWords }) => {
       const out: string[] = [];
       const boxes: Record<string, [number, number, number, number]> = {};
       const vw = window.innerWidth;
@@ -309,6 +311,14 @@ export function hudLook(page: Page): Promise<HudLook> {
           if (passing[a]?.includes(b) || passing[b]?.includes(a)) continue;
           if (meet(boxes[a], boxes[b], 2)) out.push(`${a} meets ${b}`);
         }
+      // the money that pops stands clear of the words it shares a plate with
+      if (boxes.pop)
+        for (const sel of wagesWords) {
+          const words = document.createRange();
+          words.selectNodeContents(document.querySelector(sel)!);
+          const r = words.getBoundingClientRect();
+          if (r.width > 0 && meet(boxes.pop, [r.left, r.top, r.right, r.bottom], 0)) out.push(`pop over ${sel}`);
+        }
       const centre = [vw / 2 - 4 * rem, vh / 2 - 2 * rem, vw / 2 + 4 * rem, vh / 2 + 3 * rem];
       for (const n of names) if (!atCentre.includes(n) && meet(boxes[n], centre, 0)) out.push(`${n} over the middle of the view`);
       // the counter: the largest figures, and the largest plate of any single readout
@@ -326,7 +336,7 @@ export function hudLook(page: Page): Promise<HudLook> {
       }
       return { boxes, problems: out };
     },
-    { pieces: PIECES, readouts: READOUTS, atCentre: AT_CENTRE, passing: PASSING },
+    { pieces: PIECES, readouts: READOUTS, atCentre: AT_CENTRE, passing: PASSING, wagesWords: WAGES_WORDS },
   );
 }
 

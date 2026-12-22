@@ -13,7 +13,7 @@
 
 import { mkdirSync } from 'node:fs';
 import type { Page } from '@playwright/test';
-import type { Locale } from '../../src/i18n/index.ts';
+import { tIn, type Locale } from '../../src/i18n/index.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
 import { LATE, MATRIX, fullHud, hudLook, hudWords, smallText, staged } from './layoutkit.ts';
 
@@ -78,6 +78,41 @@ test.describe('the heads-up display at each text size (CMF-030, CMF-032)', () =>
     await fullest(page, 'hud-1024x600');
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe('16px');
   });
+});
+
+test('the money that pops, with each of its notes, covers no word of the wages it stands on and reaches no other piece (M7-19)', async ({ page }) => {
+  for (const [w, h, textScale] of [
+    [1280, 800, 100],
+    [1024, 600, 100],
+    [1280, 720, 150],
+  ] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const lang of ['en', 'tr'] as const) {
+      await staged(page, `h.overlay('none');`, { lang, textScale });
+      await page.evaluate(() => {
+        // stars to spend beside the wages, and the money popped as the mug's drip pays it
+        document.querySelector('.hud-stars')!.classList.remove('hidden');
+        window.__hts!.hudShow({ drip: 999_900_000 });
+      });
+      for (const wages of ['$0.16', '$999.9K'])
+        for (const amount of ['+$0.01', '+$999.9K'])
+          for (const key of ['hud.popTip', 'hud.popDrip', 'hud.popCredit'] as const) {
+            await page.evaluate(
+              ({ wages, amount, note }) => {
+                document.querySelector('.money-value')!.textContent = wages;
+                document.querySelector('.money-pop')!.firstChild!.textContent = amount;
+                document.querySelector('.pop-note')!.textContent = note;
+                for (const a of document.getAnimations()) if (a instanceof CSSTransition) a.finish();
+              },
+              { wages, amount, note: tIn(lang, key) },
+            );
+            const look = await hudLook(page);
+            expect(look.boxes.pop, 'the pop is up').toBeDefined();
+            expect(look.boxes.stars, 'the stars are up').toBeDefined();
+            expect(look.problems, `${w} x ${h} at ${textScale}%, ${lang}: ${amount} "${tIn(lang, key)}" on ${wages}`).toEqual([]);
+          }
+    }
+  }
 });
 
 test('the text size and the window scale the interface together: the smaller of width / 1280 and height / 800, never under the design size (CMF-030, CMF-032)', async ({ page }) => {

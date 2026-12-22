@@ -89,7 +89,7 @@ export const SIGHTS = {
   flip: { where: 'hud', per: 'event', what: 'the counter\'s digits flip with overshoot (hud.ts)' },
   banner: { where: 'hud', per: 'event', what: 'a ticket banner drops under the counter (hud.ts)' },
   starsPop: { where: 'hud', per: 'event', what: 'the stars tag pops the stars paid (hud.ts)' },
-  moneyPop: { where: 'hud', per: 'event', what: 'money paid pops under the wages, or is added to the pop still up (hud.ts)' },
+  moneyPop: { where: 'hud', per: 'event', what: 'money paid pops on the foot of the wages, or is added to the pop still up (hud.ts)' },
   findCard: { where: 'hud', per: 'event', what: 'a find\'s card slides in (hud.ts)' },
   plaqueCard: { where: 'hud', per: 'event', what: 'a plaque\'s card slides in (hud.ts)' },
   ticketPrint: { where: 'hud', per: 'event', what: 'a ticket prints onto the rail (rail.ts)' },
@@ -574,7 +574,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
     cap: NO_CAP,
   },
   flyShooed: {
-    sight: 'The fly goes; its tip pops under the wages.',
+    sight: 'The fly goes; its tip pops on the wages.',
     seen: ['moneyPop'],
     sound: ['register'],
     weight: 2,
@@ -628,7 +628,7 @@ export const FEEDBACK: Readonly<Record<SimEventType | NoticeRow, FeedbackRow>> =
     cap: NO_CAP,
   },
   ticketDone: {
-    sight: 'The ticket is stamped and spiked on the check spindle; its tip pops under the wages.',
+    sight: 'The ticket is stamped and spiked on the check spindle; its tip pops on the wages.',
     seen: ['ticketSpike', 'moneyPop'],
     sound: ['bell'],
     weight: 3,

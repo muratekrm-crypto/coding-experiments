@@ -168,6 +168,18 @@ describe('string table', () => {
     }
   });
 
+  it('never lets a number leave its unit on the tool card: a line may break only after a dot between two parts (M7-19)', () => {
+    const keys = Object.keys(en).filter((k) => k.startsWith('hud.foot.'));
+    expect(keys.length).toBeGreaterThanOrEqual(8);
+    for (const [lang, table] of [['en', en], ['tr', tr]] as const)
+      for (const k of keys) {
+        // the parts as an ordinary space leaves them: a part with a number in it is held together with no-break spaces
+        const bits = table[k].split(' ');
+        if (k === 'hud.foot.fork') expect(placeholders(table[k])).toEqual(['key']);
+        else for (const b of bits.slice(0, -1)) expect(b.endsWith('\u00a0·'), `${lang} ${k}: "${table[k]}" may break after "${b}"`).toBe(true);
+      }
+  });
+
   it('can draw every character of every string in every bundled face', () => {
     const chars = new Set<string>();
     for (const table of [en, tr]) for (const v of Object.values(table)) for (const ch of v) chars.add(ch);

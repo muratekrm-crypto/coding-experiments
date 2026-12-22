@@ -1,6 +1,6 @@
 // The heads-up display's share of the feedback table's caps (src/content/feedback.ts, FEEDBACK_CAPS; job M6-21):
 // "when a limit is reached events are merged rather than dropped". Two of the display's pop-ups merge here:
-//   - the money pop under the wages: money paid while one is up is added to it, so the pop says the sum (with its
+//   - the money pop on the wages: money paid while one is up is added to it, so the pop says the sum (with its
 //     note if every part had the same one, without one if not), and it stays its two seconds from the last;
 //   - the stat flash after a purchase: the same item bought again updates its own line to the newest value; other
 //     items bought while it is up each get a line, the newest first, up to FEEDBACK_CAPS.statLines; past that

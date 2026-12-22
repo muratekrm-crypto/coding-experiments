@@ -84,23 +84,6 @@ float vnoise(vec2 p) {
   float d = hash1(i + vec2(1.0, 1.0));
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
-// Value noise with quintic easing and its exact gradient: (value, d/dx, d/dy).
-// Slopes taken from the gradient are continuous, so a glossy surface bent by
-// them shows no lattice.
-vec3 vnoiseD(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  vec2 w = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-  vec2 dw = 30.0 * f * f * (f * (f - 2.0) + 1.0);
-  float a = hash1(i);
-  float b = hash1(i + vec2(1.0, 0.0));
-  float c = hash1(i + vec2(0.0, 1.0));
-  float d = hash1(i + vec2(1.0, 1.0));
-  float k1 = b - a;
-  float k2 = c - a;
-  float k4 = a - b - c + d;
-  return vec3(a + k1 * w.x + k2 * w.y + k4 * w.x * w.y, dw * vec2(k1 + k4 * w.y, k2 + k4 * w.x));
-}
 `;
 
 /**
@@ -430,8 +413,9 @@ vec3 tableSeven(vec3 col, vec3 o, vec3 d, float tMax, float soft) {
   vec3 oc = SEVEN_C - o;
   float tb = dot(oc, d);
   if (tb < -${f(SEVEN_R)} || dot(oc, oc) - tb * tb > SEVEN_R2) return col;
-  float bf = BLUR_FIGURE + soft + sevenPx;
-  float bt = BLUR_THINGS + soft + sevenPx;
+  float px = length(reflW);
+  float bf = BLUR_FIGURE + soft + px;
+  float bt = BLUR_THINGS + soft + px;
   float on = uSevenOn.x;
   vec3 n;
   vec3 c;
@@ -583,10 +567,14 @@ const float SKIN_FOG = ${f(SKIN.fog)};
 const float COUNTER_TOP = ${f(worldOf([0, 0, 0])[1])};
 
 vec3 tableSeven(vec3 col, vec3 o, vec3 d, float tMax, float soft);
-// How far the reflected ray turns from one pixel to the next (radians), where a shader knows it (the glaze,
-// donut.ts): Table 7 is blurred at least that much in reflections, so the glaze's swell never breaks its edges
-// into streaks that shimmer near the horizon.
-float sevenPx = 0.0;
+// How far the reflected ray turns from one pixel to the next, along each axis of the room (fwidth of the ray),
+// where a shader knows it (the glaze, donut.ts; the props, solid.ts). What is thin in the room is spread at least
+// that much in reflections: Table 7, so the glaze's swell never breaks its edges into streaks that shimmer near the
+// horizon; and the ceiling's strips, the cove light and the pools on the wall, so that where one pixel takes in more
+// than a strip (a balloon, a marble, any small round thing) they fade into the ceiling instead of drawing a net of
+// bright wires (job M7-19). Each light takes the turning across itself only: a chrome post turns the room fast round
+// it and not at all up and down, and the cove light in it stays as sharp as it is.
+vec3 reflW = vec3(0.0);
 
 // The spotlight on the last sprinkle (render/spotlight.ts): a little more light inside its circle, less outside.
 float spotAt(vec3 p) {
@@ -652,7 +640,8 @@ float stripsAt(vec3 d, float soft, float px) {
   float spread = (soft + px) * t / d.y;
   float hw = 0.5 * STRIP_W;
   float w = hw + spread;
-  float s = (1.0 - smoothstep(w - spread - 0.004, w + 0.004, dc)) * hw / w;
+  // (spread past half the gap, the strips run together: then it is their mean over the ceiling)
+  float s = (1.0 - smoothstep(w - spread - 0.004, w + 0.004, dc)) * hw / min(w, 0.5 * STRIP_GAP);
   // the wall (and the window in it) hides the ceiling below the wall's top
   return s * smoothstep(STRIP_LOW, STRIP_LOW + 0.08, d.y);
 }
@@ -715,7 +704,7 @@ vec3 envBase(vec3 d, float soft) {
   col = mix(col, uSkyCol * 0.7, smoothstep(0.35, 0.9, up));
   // a chrome trim where the booths meet the wall catches the lamps
   col += uKeyCol * 0.25 * (1.0 - smoothstep(0.0, 0.012 + soft, abs(up - 0.02)));
-  col += uKeyCol * C_LAMP * COVE_GAIN * coveAt(d, soft, 0.0);
+  col += uKeyCol * C_LAMP * COVE_GAIN * coveAt(d, soft, reflW.y);
   return col;
 }
 
@@ -739,11 +728,13 @@ vec3 envColorFrom(vec3 p, vec3 d, float rough) {
   float up = d.y;
   float soft = rough * rough * 0.5;
   vec3 col = envBase(d, soft);
-  col += uKeyCol * C_LAMP * WASH_GAIN * wallWash(d, soft);
+  col += uKeyCol * C_LAMP * WASH_GAIN * wallWash(d, soft + length(reflW.xz));
   float win = windowAt(d, soft);
   col = mix(col, uWindowCol * WINDOW_GAIN * (1.0 + 0.4 * smoothstep(0.05, 0.3, up)), win);
   col += neonAt(d, soft, 0.0) * length(uNeon) * 0.9;
-  col += uSkyCol * STRIP_GAIN * stripsAt(d, soft, 0.0);
+  // the pixel's width across the strips, as an angle (stripsAt turns it into a width on the ceiling)
+  float px = up * dot(reflW.xz, abs(ROW_OUT.xz)) + abs(dot(d.xz, ROW_OUT.xz)) * reflW.y;
+  col += uSkyCol * STRIP_GAIN * stripsAt(d, soft, px);
   // the lamps far down the rows, low in the sky, are left out of reflections: through the glaze's swell
   // they broke into blotches across the far ground
   col += uKeyCol * C_LAMP * LAMP_GAIN * lampsAt(d, soft) * smoothstep(0.12, 0.26, up);

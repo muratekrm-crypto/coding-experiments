@@ -96,6 +96,9 @@ void main() {
   vec3 n = normalize(vN);
   if (!gl_FrontFacing) n = -n;
   vec3 V = normalize(uCamPos - vWorld);
+  vec3 rd = reflect(-V, n);
+  // how much of the room one pixel's reflection takes in (glsl.ts); here, where all four pixels of the quad run
+  reflW = fwidth(rd);
   vec3 albedo = vColor.rgb;
   float gloss = vColor.a;
   bool skin = gloss < 0.0;
@@ -117,7 +120,6 @@ void main() {
     float fres = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
     // the whole room only in what is near a mirror (chrome, the tools' steel); anything rougher shows the
     // room's outline, which is all a blurred reflection keeps (and a large prop costs far less per pixel)
-    vec3 rd = reflect(-V, n);
     vec3 spec = uKeyCol * specTerm(n, V, uKeyDir, mix(14.0, 200.0, gloss)) * gloss * 0.5
               + uFillCol * specTerm(n, V, uFillDir, mix(10.0, 80.0, gloss)) * gloss * 0.15;
 #ifdef BRUSHED

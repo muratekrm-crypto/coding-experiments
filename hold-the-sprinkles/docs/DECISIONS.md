@@ -251,9 +251,9 @@ Numbered, newest last. One or two sentences of reasoning each.
   type, sprinkles a second and money a minute, with a trend arrow) is hidden until a crew exists,
   since a one-line comparison with nothing is noise, and it refreshes once a second so the numbers can
   be read.
-- **D59. Menus use paint containment.** In Chromium with SwiftShader a strip of the WebGL canvas above
-  a floating menu card was culled by the compositor and the page background showed through. `contain:
-  paint` on `.menu` (which already clips its content) stops it; nothing visible changes otherwise.
+- **D59. Menus use paint containment (replaced by D453).** In Chromium with SwiftShader a strip of the WebGL
+  canvas above a floating menu card was culled by the compositor and the page background showed through.
+  `contain: paint` on `.menu` (which already clips its content) stops it; nothing visible changes otherwise.
 - **D60. `__hts.play()` draws without ticking (amends D32).** It runs its ticks through the scripted
   input, then draws one frame with the game paused. Before, the drawn frame also ticked with the idle
   controls' input, which stopped a scripted walk and hid the lane guide in staged screens.
@@ -6217,7 +6217,7 @@ Numbered, newest last. One or two sentences of reasoning each.
     the matrix checks in three languages; they are kept (M7-10 weighs the suite's time).
   - *Rejected:* a few matrix cells in the check (the check's browser step is for real input, determinism and
     honesty).
-- **D390. What the matrix found (M6, job M6-15; VER-037, UI-018).**
+- **D390. What the matrix found (M6, job M6-15; VER-037, UI-018; the pop's place replaced by D453).**
   - The hint line met a milestone's banner after the window, the text size or the language changed while the
     banner hung (seen at 1920 x 1080 and 2560 x 1440 in every language): the banner was measured once.
     `src/ui/hud.ts` now measures it again whenever its height changes.
@@ -7328,3 +7328,40 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected:* graphics timer queries (missing in Safari and in most of Firefox); the time between frames
     alone (blind to room above the refresh); a list of graphics cards by name (soon out of date); a screen
     for the benchmark (a loading wait); a change of preset during play (seen, and a stall).
+- **D453. Six faults seen in the gallery: the ring closes, menus cut no hole, and nothing stands over the
+  ending (M7, job M7-19; ART-001, UI-015, UI-016, UI-017, END-008).**
+  - *The ring.* The brief wants "thick glossy glaze with soft highlights"; a straight line broke the
+    reflections through the middle of the Pass, under the player's first steps. The noise of the glaze and
+    the dough runs on the cell number round the donut and did not come round where the ring closes. Each
+    such noise now takes a whole number of lattice steps round the ring and wraps after them
+    (`src/render/ringnoise.ts`, one table; no scale moves by more than 0.3%). New noise on the glaze goes in
+    that table: `tests/rules/ringnoise.test.ts` fails on plain noise of the cell number. *Rejected:*
+    blending the two sides over a few metres (a smear in place of a line); moving the seam away from the
+    Pass (the player walks there too).
+  - *The hole* (this replaces D59 and its `contain: paint`, which did not hold). A flat beige strip, the
+    page behind the world, showed above the handbook and sometimes the Supply Locker. The world's canvas is
+    a layer with transparency that Chromium stores upside down; where a part of a card becomes an opaque
+    layer of its own, the browser leaves the canvas out behind it, and cuts the piece at the mirrored
+    height. `.screen` is drawn at opacity 0.999 now: nothing inside a see-through group counts as covering
+    anything, and the difference is under one step of a colour. `tests/e2e/holes.spec.ts` puts magenta
+    behind the page and looks for it round every screen. *Rejected:* curing single cards (which part becomes
+    a layer changes with the browser, the window and the scrolling); an opaque canvas (`alpha: false`),
+    which cures it here too, but is emulated on some platforms and can cost frames there, while every pixel
+    the game draws is opaque already. Seen in software rendering only; whether a real graphics card ever
+    showed the strip is not known.
+  - *The tool card.* The brief: "current tool and its footprint", and a string that does not fit is
+    shortened. A line may break only after a dot between two parts (no-break spaces hold a number to its
+    unit), and every tool's line stands on one line at the widest values the catalog can give, in both
+    languages (`src/ui/tooldata.ts`; `tests/e2e/toolcard.spec.ts`). *Rejected:* a wider card.
+  - *The money that pops* (this replaces D390's place for it and its allowance in `PASSING`). It stands on
+    the foot of the wages' own plate, on one line, and the rate there steps aside for its two seconds; so it
+    covers no word of anything at any size. *Rejected:* starting the cards lower (the column would jump at
+    each tip); beside the wages (the stars are there).
+  - *The ending.* The brief: "Stage this with the mechanics intact: no genre switch, nothing taken away".
+    The flag was offered under the giant hand, and at the Pass the Supply Locker's prompt stood there too.
+    No prompt is drawn while the show runs and nothing free is offered to be put down; every other key works
+    as before, and the offers come back on the clean donut.
+  - *Small round things.* The room's light strips were softened by one width for every direction, so on a
+    marble or a balloon, where a reflection turns fast from pixel to pixel, they came out as fine bright
+    lines. Each light is softened by the pixel's own width along that light's axis (`src/render/glsl.ts`).
+    *Rejected:* one larger width for all, which smeared the light in the Pass's chrome posts.

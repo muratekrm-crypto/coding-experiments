@@ -189,11 +189,13 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   long a timed frame is held up; whether a chip that slows down when idle still reads as slow after the
   second look; and that on a display above 60 Hz nothing is scaled to reach its rate. Browsers that hide the
   graphics device's name may not notice another device. A player whose Quality is on Automatic is timed once
-  on the first visit after an update.
+  on the first visit after an update. Notes from M7-19 (D453), for KNOWN_ISSUES: the strip above the menus
+  was seen, and its cure tested, in software rendering only; the marble and the balloons are many-sided in
+  outline, and faint fine lines are left on the Pass's chrome post.
 - **M7-5** The gallery of about a dozen of the game's best moments. Note from M7-4a: the README must name
   every entry of `docs/` (`tests/content/readme.test.ts`, D422): a new folder for the gallery takes its line
   in the README's map. *Ran 2026-12-22, merged* (job M7-5; D450): thirteen pictures, and a spec that takes
-  them again on request; the six faults they showed are M7-19's.
+  them again on request; the six faults they showed are M7-19's (fixed, D453).
 - **M7-6** `npm ci && npm run verify` from a clean clone, and the final report.
 - **M7-15** Three tests the M6 exit's sweep found missing (job M6-25a): a catalog row nearly affordable,
   seen on screen (ECO-020: every other state of a row is in a picture); a held mouse button or key buying
@@ -382,7 +384,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   card, which breaks "every 8 / s" over two lines; the "+$0.01 tip" note over the corner of a commendation
   plate (D390); "Plant the flies' flag" offered during the ending; and the room's ceiling strips drawn as
   fine bright lines on small round things (the party's balloons, the marble). Each with a test that fails
-  without its fix, and the gallery's pictures taken again where a player would see a difference.
+  without its fix, and the gallery's pictures taken again where a player would see a difference. *Ran
+  2026-12-22, merged* (job M7-19; D453).
 - **S-1** (stretch) A demo build that ends after zone 3 and carries its save into the full game.
 - **S-2** (stretch) A desktop wrapper smoke test.
 - **S-3** (stretch) A photo mode.
@@ -483,7 +486,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   M7-8 (D452): the benchmark's `picture` cost (`renderer.timePicture`) is a draw made to finish; the render
   scale in use is on `.hud-perf` as `data-scale`; a page of the test build times nothing and scales nothing
   unless its address says `&bench`, and the production build does both: in software rendering it draws Low,
-  at 50% after a few seconds of play, so a figure read from it must set Quality and Resolution first.
+  at 50% after a few seconds of play, so a figure read from it must set Quality and Resolution first. Note
+  from M7-19: `tests/e2e/holes.spec.ts` (six tests, up to 7 minutes each) adds about 9 minutes to the
+  browser step on two workers.
 - **M7-13** The known-failure sweep: mechanics left out, data nothing reads, features that break in
   combination, regressions, input lost at pointer-lock changes, layouts, real clicks against direct calls.
   Note from D371: a test that averages what the world draws over a band of the screen hides the heads-up
@@ -495,24 +500,24 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   fails under load (an `expect.poll` around steps of display time, a floor on what a loop timed by the wall
   clock gets done, a long stretch in real time with every frame drawn): look for the others.
   `tests/e2e/perks.spec.ts`'s milestones test draws 40 frames for each second of display time in
-  `watchWheels` and ran out of its four minutes once beside two jobs' browser tests. Note from M6-15: the
-  drip's two-second money pop covers the first word of a commendation card's header at 1280 x 720 (D390,
-  allowed by `PASSING` in `tests/e2e/layoutkit.ts`). Notes from M7-2: `src/app/game.ts` takes a frame's time
-  as `Math.min(0.1, (now - this.last) / 1000)` with no floor at 0 (an animation frame's clock never goes
-  back, so only for robustness); `tools/pipeline.ts` times its steps with `Date.now()`, so a clock set
-  during a run misprints their seconds in its report (`performance.now()` would not). Notes from M6-21: the
-  rules' list of removed cells a frame (`sim.fx`, 4,096) drops what is over without notice
-  (`juice.seen.fxFull` counts full frames in the tests: none at the 4-hour fixture); Last Call's banner and
-  plate come in as 31% of a 640 x 400 view's light in one swing (not a flash, but close to the line if those
-  cards ever left within a second). Notes from M7-9: an earlier save brought forward does not tell the
-  player that levels were paid back or perks put back (D404, D405): a line on the display or the receipt
-  would; the time card of an earlier save that cannot be opened shows the stamp 'Damaged' where its dialog
-  says 'earlier version' (D407). Note from M6-25a: `tests/e2e/comfort.spec.ts` sets an option through the
-  test hook (`__hts.settings`) 30 times and through the screen's own rows 38 times; sweep each test that
-  calls the game directly for a real-input counterpart (VER-066). Notes from M7-18 (D451): a sales slip
-  printed just before clocking out can stand behind the title for up to 3.5 s (`src/ui/title.css` hides
+  `watchWheels` and ran out of its four minutes once beside two jobs' browser tests. Notes from M7-2:
+  `src/app/game.ts` takes a frame's time as `Math.min(0.1, (now - this.last) / 1000)` with no floor at 0 (an
+  animation frame's clock never goes back, so only for robustness); `tools/pipeline.ts` times its steps with
+  `Date.now()`, so a clock set during a run misprints their seconds in its report (`performance.now()` would
+  not). Notes from M6-21: the rules' list of removed cells a frame (`sim.fx`, 4,096) drops what is over
+  without notice (`juice.seen.fxFull` counts full frames in the tests: none at the 4-hour fixture); Last
+  Call's banner and plate come in as 31% of a 640 x 400 view's light in one swing (not a flash, but close to
+  the line if those cards ever left within a second). Notes from M7-9: an earlier save brought forward does
+  not tell the player that levels were paid back or perks put back (D404, D405): a line on the display or
+  the receipt would; the time card of an earlier save that cannot be opened shows the stamp 'Damaged' where
+  its dialog says 'earlier version' (D407). Note from M6-25a: `tests/e2e/comfort.spec.ts` sets an option
+  through the test hook (`__hts.settings`) 30 times and through the screen's own rows 38 times; sweep each
+  test that calls the game directly for a real-input counterpart (VER-066). Notes from M7-18 (D451): a sales
+  slip printed just before clocking out can stand behind the title for up to 3.5 s (`src/ui/title.css` hides
   seven such pieces while the title is up and misses `.hud-slip`); and a game saved in the middle of a pour
-  that pays off a credit prints its slip without the credit's line.
+  that pays off a credit prints its slip without the credit's line. Notes from M7-19 (D453): the money pop
+  over a card is fixed. While the ending plays, the prompt of something the player carries still shows.
+  `tests/e2e/hudlayout.spec.ts`'s test at 150% in 1280 x 720 failed once and never again: watch it.
 - **S-4** (stretch) The second order: "one everything bagel, hold everything".
 - **LG-9** The last late-game band, and room (D249): the best-payback policy's longest gap on seed 22
   under 4 minutes (4:10 now) with every other band still met under D237; room on the tightest edges

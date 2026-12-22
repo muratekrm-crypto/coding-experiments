@@ -25,6 +25,7 @@ import { FEEDBACK_CAPS } from '../content/feedback.ts';
 import { FIELD_FADE, GUST, HASH, HEADER, LIGHTING, SHEEN, TORUS } from './glsl.ts';
 import { PATTERNS, PATTERN_GLSL, PATTERN_STEP, patternCover } from './pattern.ts';
 import { TONE } from './tone.ts';
+import { RING_NOISE_GLSL } from './ringnoise.ts';
 import { FAR_DEPTHS, FAR_ELEVATIONS, candyFarColour, farLookOf, paintedShape } from './shapes.ts';
 import { ZONE_BLEND_GLSL, srgbOf } from './zoneblend.ts';
 
@@ -196,6 +197,7 @@ vec2 surfDelta(vec2 a, vec2 b) {
   return vec2(du * (R_MAJOR + R_TUBE * sin(vm)) * DU, (a.y - b.y) * CELL_H);
 }
 
+${RING_NOISE_GLSL}
 ${PATTERN_GLSL}
 ${ZONE_BLEND_GLSL}
 const float PATTERN_COVER[${PATTERNS.length}] = float[${PATTERNS.length}](${PATTERNS.map((_, i) => patternCover(i).toFixed(4)).join(', ')});
@@ -325,10 +327,11 @@ void main() {
   vec2 m = vec2(ringR * DU, CELL_H);   // metres per cell along u and v
 
   // ---- where the glaze ends: a wavy drip line under the last row of sprinkles ----
-  float dripA = vnoise(vec2(cx * 0.085, 3.7)) * 0.6 + vnoise(vec2(cx * 0.29, 9.1)) * 0.4;
-  float tongueA = max(0.0, vnoise(vec2(cx * 0.047, 17.0)) - 0.52) / 0.48;
-  float dripB = vnoise(vec2(cx * 0.085, 43.7)) * 0.6 + vnoise(vec2(cx * 0.29, 59.1)) * 0.4;
-  float tongueB = max(0.0, vnoise(vec2(cx * 0.047, 77.0)) - 0.52) / 0.48;
+  // (this and every other noise here that runs round the ring closes where the ring does: ringnoise.ts)
+  float dripA = ringNoise(cx, RN_DRIP, 3.7) * 0.6 + ringNoise(cx, RN_RIPPLE, 9.1) * 0.4;
+  float tongueA = max(0.0, ringNoise(cx, RN_TONGUE, 17.0) - 0.52) / 0.48;
+  float dripB = ringNoise(cx, RN_DRIP, 43.7) * 0.6 + ringNoise(cx, RN_RIPPLE, 59.1) * 0.4;
+  float tongueB = max(0.0, ringNoise(cx, RN_TONGUE, 77.0) - 0.52) / 0.48;
   float edgeA = 7.0 + dripA * 12.0 + tongueA * tongueA * 46.0;   // in cell heights past the +v edge
   float edgeB = 7.0 + dripB * 12.0 + tongueB * tongueB * 46.0;   // past the -v edge
   float pastA = cy - GV;
@@ -340,9 +343,9 @@ void main() {
 
   if (lip < 0.0) {
     // ---- bare dough: warm matte sponge, darker right under the glaze ----
-    float grain = vnoise(vec2(cx * 1.9, cy * 1.5)) * 0.6 + vnoise(vec2(cx * 6.3, cy * 5.1)) * 0.4;
+    float grain = ringNoise(cx, RN_GRAIN, cy * 1.5) * 0.6 + ringNoise(cx, RN_CRUMB, cy * 5.1) * 0.4;
     // the crumb: open pores, darker inside, and a faint sheen of fried crust between them
-    float pore = smoothstep(0.62, 0.8, vnoise(vec2(cx * 14.0, cy * 11.0))) * uDetail;
+    float pore = smoothstep(0.62, 0.8, ringNoise(cx, RN_PORE, cy * 11.0)) * uDetail;
     vec3 base = mix(uDoughShadow, uDough, 0.35 + 0.65 * grain) * (1.0 - 0.35 * pore);
     float under = exp(lip * 0.35);                                // shadow of the glaze lip
     base *= 1.0 - 0.42 * under;
@@ -697,7 +700,7 @@ void main() {
   // instead of breaking the reflection into blotches (fpc: cells under one pixel).
   float fpc = max(length(gx), length(gy));
   float calm = 1.0 - smoothstep(0.35, 1.6, fpc);
-  vec2 wv = (vnoiseD(cc * 0.31).yz * 0.03 + vnoiseD(cc * 1.7 + 31.0).yz * 0.05 * (1.0 - clean) * uDetail) * calm;
+  vec2 wv = (ringNoiseD(cc.x, RN_SWELL, cc.y * 0.31, vec2(0.0)).yz * 0.03 + ringNoiseD(cc.x, RN_DIMPLE, cc.y * 1.7, vec2(31.0)).yz * 0.05 * (1.0 - clean) * uDetail) * calm;
   float lipRound = onGrid ? 0.0 : exp(-lip * 0.5);                 // the glaze rolls over at its lip
   // the bead's side faces away from the covered ground
   vec2 tilt = wv - beadDir * bead * 0.55;
@@ -738,7 +741,7 @@ void main() {
   // covered glaze is rough and mostly hidden: the room's outline is all it shows; the whole room comes in
   // as the glaze is cleaned (and the many lamps are not paid for under the sprinkles)
   vec3 rdir = reflect(-V, Ng);
-  sevenPx = length(fwidth(rdir));
+  reflW = fwidth(rdir);
   vec3 envR = envLite(rdir, rough);
   float roomIn = smoothstep(0.35, 0.65, clean);
   if (roomIn > 0.0 && uFullRoom > 0.5) envR = mix(envR, envColorFrom(vWorld, rdir, rough), roomIn);

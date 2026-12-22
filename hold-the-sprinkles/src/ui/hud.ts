@@ -2,7 +2,7 @@
 // only when something it shows has changed. It never changes the game.
 
 import { CATALOG, findItem } from '../content/catalog.ts';
-import { TOOLS, TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_VAC } from '../content/tools.ts';
+import { TOOLS, TOOL_FAN, TOOL_RIDE, TOOL_TUNING } from '../content/tools.ts';
 import { catKey, fmtInt, fmtMoney, fmtPercent, fmtRate, getLocale, partyKey, t, toolNameKey, zoneNameKey, type Params, type StrKey } from '../i18n/index.ts';
 import { MC_PER_DOLLAR } from '../i18n/format.ts';
 import { saw } from '../platform/sights.ts';
@@ -36,7 +36,8 @@ import { NAME_QUIET, reticleNameKey } from './reticledata.ts';
 import { SLIP_STAY, addSale, slipText, type Sale, type SlipCredit } from './slipdata.ts';
 import { ticketPlace, ticketTarget, tutorialPrompt } from './ticketdata.ts';
 import { TICKETS } from '../content/tickets.ts';
-import { fmtNum, itemValues } from './values.ts';
+import { toolFoot } from './tooldata.ts';
+import { itemValues } from './values.ts';
 import { fmtClock } from '../i18n/format.ts';
 import { PerfOverlay, type PerfReading } from './perf.ts';
 import type { PictureState } from './picture.ts';
@@ -112,6 +113,8 @@ export interface HudFrame {
   hush: boolean;
   /** The donut is clean and the bell has not been rung yet. */
   bellDue: boolean;
+  /** The ending is being played (app/ending.ts): no prompt stands under it; the keys do what they always do. */
+  staging: boolean;
   /** The music chosen at the jukebox (the settings' value), for its prompt. */
   music: string;
   /** After the bell: the last ticket has printed and hangs on the rail (app/ending.ts). */
@@ -242,7 +245,7 @@ export class Hud {
   private bannerWords: (() => void) | null = null;
   /** Draws the stat that flashed after a purchase. */
   private statWords: (() => void) | null = null;
-  /** Draws the money that popped under the wages, with its note. */
+  /** Draws the money that popped on the wages, with its note. */
   private popWords: (() => void) | null = null;
   /** A find's card, while one shows. */
   readonly findCard: FindCard;
@@ -868,7 +871,7 @@ export class Hud {
     this.root.classList.remove('banner-up');
   }
 
-  /** Money paid pops under the wages for two seconds, with a note on what it was (in the language of the moment). */
+  /** Money paid pops on the foot of the wages' plate (hud.css) for two seconds, with a note on what it was (in the language of the moment). */
   private popMoney(paid: number, also: StrKey | null): void {
     const { mc, note } = (this.popOpen = mergePop(this.popTimer > 0 ? this.popOpen : null, paid, also));
     this.popWords = () => {
@@ -1054,7 +1057,7 @@ export class Hud {
         else if (ev.why === 'reported') this.showHint('hud.reported', 5);
         break;
       case 'find':
-        // its card slides in at the side; any dollars it paid also pop under the wages
+        // its card slides in at the side; any dollars it paid also pop on the wages
         this.findCard.show(ev.find, ev.stars, ev.mc);
         if (ev.mc >= MC_PER_DOLLAR / 100) {
           this.popMoney(ev.mc, null);
@@ -1244,14 +1247,7 @@ export class Hud {
       if (forkOut) this.tool.style.removeProperty('--accent');
       else this.tool.style.setProperty('--accent', TOOLS[tool].accent);
     }
-    let foot: string;
-    if (forkOut) foot = t('hud.foot.fork', { key: f.forkGlyph });
-    else if (tool === TOOL_BRUSH) foot = t('hud.foot.brush', { r: fmtNum(d.brushRadius * 100, 1), n: fmtNum(d.brushRate, 2) });
-    else if (tool === TOOL_SCRAPER) foot = t('hud.foot.scraper', { w: fmtNum(d.bladeWidth, 2), s: fmtNum(d.pushSpeed, 2) });
-    else if (tool === TOOL_VAC) foot = t('hud.foot.vac', { r: fmtNum(d.vacRange, 2), a: fmtInt(Math.round(d.vacCone * 2)), n: fmtInt(Math.round(d.vacSuction)) });
-    else if (tool === TOOL_RIDE) foot = t('hud.foot.ride', { w: fmtNum(d.deckWidth, 2), s: fmtNum(d.rideSpeed, 2) });
-    else if (tool === TOOL_FAN) foot = t('hud.foot.fan', { l: fmtNum(d.gustLength, 1), w: fmtNum(d.gustWidth, 1), c: fmtNum(d.fanCooldown, 1) });
-    else foot = t('hud.foot.tweezers', { n: fmtInt(Math.max(1, Math.round(d.multiPluck))), r: fmtNum(d.snapRadius * 100, 1) });
+    let foot = forkOut ? t('hud.foot.fork', { key: f.forkGlyph }) : toolFoot(tool, d);
     if (f.laneLocked) foot = t('hud.foot.laneLock', { foot });
     if (foot !== sh.foot) {
       sh.foot = foot;
@@ -1305,7 +1301,7 @@ export class Hud {
       this.bellCalled = true;
       if (f.target?.t !== 'bell') this.showHint('hud.ringBell', RING_HINT_SECONDS);
     } else if (!f.bellDue) this.bellCalled = false;
-    if (f.trip > 0 || f.hush) prompt = '';
+    if (f.trip > 0 || f.hush || (f.staging && !f.placing)) prompt = '';
     else if (f.placing) {
       const why = f.placeWhy ? PLACE_WHY[f.placeWhy] : undefined;
       prompt = why ? t(why) : t(PLACE_PROMPT[f.placing], { use: f.placeGlyph, back: f.putAwayGlyph });

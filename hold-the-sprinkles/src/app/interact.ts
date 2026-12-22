@@ -12,8 +12,9 @@
 // Interact rides the tube home from wherever the player stands, and at the
 // Pass it rings the service bell (on a clean donut that ends the shift; the
 // bell is not offered before the end, where it would only take the reach of
-// the ticket rail beside it, D168). From then until the bell no free one is
-// offered to put down: nothing is left for it to work on. At the jukebox it
+// the ticket rail beside it, D168). From then until the ending has played no
+// free one is offered to put down: first nothing is left for it to work on,
+// then the show is on; on the clean donut it is offered again. At the jukebox it
 // puts on the next record (Off, or a mood; src/content/music.ts). This reads
 // the simulation and returns commands; the rules decide.
 
@@ -107,8 +108,11 @@ export class Interact {
   /** Where the reticle meets the frosting within placing reach (or ok = false). */
   private readonly aim = { ok: false, u: 0, v: 0 };
 
-  /** Every display frame, after the tick: where the reticle is and what Interact would do. */
-  update(sim: Sim, aimYaw: number, aimPitch: number): void {
+  /**
+   * Every display frame, after the tick: where the reticle is and what Interact would do. `staging`: the ending is
+   * being played (app/ending.ts).
+   */
+  update(sim: Sim, aimYaw: number, aimPitch: number, staging = false): void {
     const p = sim.s.p;
     const d = castAim(p.u, p.v, EYE_HEIGHT + p.hop, aimYaw, aimPitch, PLACE_TUNING.reach + 4, _hit);
     this.aim.ok = d >= 0;
@@ -139,10 +143,10 @@ export class Interact {
       return;
     }
     g.on = false;
-    this.target = this.findTarget(sim);
+    this.target = this.findTarget(sim, staging);
   }
 
-  private findTarget(sim: Sim): Target {
+  private findTarget(sim: Sim, staging: boolean): Target {
     const s = sim.s;
     const p = s.p;
     if (travelling(sim)) return null;
@@ -203,8 +207,9 @@ export class Interact {
     }
     if (from >= 0) return { t: 'tube', from };
     // from the last one until the bell nothing is left for anything put down to work on: Interact
-    // offers no free one then (the pluck and the bell lead), and offers them again on the clean donut
-    if (s.lastOne >= 0 && s.endTick < 0) return null;
+    // offers no free one then (the pluck and the bell lead), nor while the ending plays (the prompt
+    // hung under the giant hand, job M7-19), and offers them again on the clean donut
+    if ((s.lastOne >= 0 && s.endTick < 0) || staging) return null;
     for (const kind of PLACE_ORDER) {
       const free = freeToPlace(sim, kind);
       if (free > 0) return { t: 'place', kind, free };

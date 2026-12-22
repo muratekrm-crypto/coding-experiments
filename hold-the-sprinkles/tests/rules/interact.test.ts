@@ -162,6 +162,22 @@ describe('Interact', () => {
     expect(it.target?.t ?? null).toBe('tickets');
   });
 
+  it('offers nothing to put down while the ending plays, and the flag again on the clean donut (M7-19)', () => {
+    const sim = newSim();
+    own(sim, { 'crew.flies': 1, 'crew.swarm': 2, 'crew.flag': 1 });
+    expect(freeToPlace(sim, 'flag')).toBe(1);
+    const spot = goodSpot(sim, 'flag', 14);
+    sim.s.p.u = spot.u;
+    sim.s.p.v = spot.v;
+    const it = new Interact();
+    it.update(sim, 0, -0.3);
+    expect(it.target).toEqual({ t: 'place', kind: 'flag', free: 1 });
+    it.update(sim, 0, -0.3, true);
+    expect(it.target).toBe(null);
+    it.update(sim, 0, -0.3, false);
+    expect(it.target?.t).toBe('place');
+  });
+
   it('offers an uncovered find within reach, by hand and from the seat of the Glazier, and nothing buried or out of reach', () => {
     const sim = newSim();
     own(sim, { 'paper.cert': 4, 'ride.unlock': 1 });

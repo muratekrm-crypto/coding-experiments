@@ -478,14 +478,24 @@ button:focus-visible,
   display: none;
 }
 
+/* Money paid pops on the foot of the wages' own plate, where the rate stands, which steps aside for those two
+   seconds: so it covers no word of anything, at any size of window or text. It hung under the plate before, over
+   the stars in a narrow window and over the head of whatever card stood there (job M7-19). It is one line, always,
+   the note beside the amount: a second line would stand over the wages' own figures. */
 .money-pop {
   z-index: 2;
   position: absolute;
-  right: 0.6rem;
-  top: calc(100% + 0.1rem);
+  right: 0.5rem;
+  bottom: -0.55rem;
+  display: flex;
+  align-items: baseline;
+  column-gap: 0.35rem;
+  width: max-content;
+  white-space: nowrap;
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.3rem;
+  line-height: 1.1;
   color: var(--choc);
   background: var(--receipt);
   border: 2px solid var(--choc);
@@ -498,6 +508,10 @@ button:focus-visible,
     transform var(--t-ui) var(--ease-out);
 }
 
+.hud-money:has(> .money-pop.show) > :is(.money-rate, .money-fund) {
+  visibility: hidden;
+}
+
 .money-pop.show {
   opacity: 1;
   transform: translateY(0);
@@ -508,7 +522,6 @@ button:focus-visible,
   font-weight: 700;
   font-size: 0.75rem;
   line-height: 1.2;
-  padding-bottom: 0.15rem;
 }
 
 /* --- Gold Stars to spend, left of the wages ------------------------------------ */
@@ -2417,15 +2430,6 @@ button:focus-visible,
   .hud-purse {
     flex-direction: column;
     align-items: flex-end;
-  }
-
-  /* the money that pops hangs under the stars then, not over them (job M6-15): it is placed from the purse */
-  .hud-purse:has(.hud-stars:not(.hidden)) {
-    position: relative;
-  }
-
-  .hud-purse:has(.hud-stars:not(.hidden)) .hud-money {
-    position: static;
   }
 }
 
