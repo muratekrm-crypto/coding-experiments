@@ -1251,6 +1251,9 @@ test('reduced motion: the confetti is already down and the mirror ball still; th
   await page.goto('./?test=1&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true && window.__hts.mode() === 'title');
   await page.evaluate(() => window.__hts!.freeze(true));
+  // one frame drawn, with no time passing, before the first look: on a busy machine the page can be frozen
+  // before its own loop has drawn once, and the camera is placed only when a frame is drawn (D439)
+  await page.evaluate(() => window.__hts!.draw());
   const view = (c: Cam): number[] => [c.camX, c.camY, c.camZ, c.fwdX, c.fwdY, c.fwdZ, c.rightX, c.rightY, c.rightZ];
   const t0 = view(await cam(page));
   await tick(page, 3, 10);

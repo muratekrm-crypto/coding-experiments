@@ -6977,3 +6977,25 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected:* a longer default for every test (most take a minute or two, and the limit is what stops one
     that hangs); retries (they stay 0: a pass on a retry says less); thinning their drawing as D436 does
     (each reads drawn things and needs its own reading; with a run's time, M7-12's).
+- **D439. The reduced-motion party test draws one frame before it first reads the title's camera (M6 exit,
+  job M6-25).**
+  - The exit's second `npm run verify`, alone on cd33863d from 03:08 UTC on 2026-12-22, was stopped at 04:04
+    when the machine it ran on restarted, 73 browser tests in. Before that its policy matrix matched the
+    committed report figure for figure ("Nothing measured changed"; the run times aside, the report was put
+    back as committed), and one more browser test had failed: the reduced-motion party test
+    (`tests/e2e/comfort.spec.ts`, 'reduced motion: the confetti is already down and the mirror ball still;
+    ...'), in 8 s. Run alone three times on one worker it failed once (10 s) and passed twice (2.1 and 1.9
+    minutes).
+  - The cause is in the test. It stops the page's own clock (`freeze`) as soon as the title is up, then
+    reads the camera, lets 3 s pass and reads it again. On the title the page's loop draws only every eighth
+    of a second (`QUIET_FRAME`), the camera is placed only when a frame is drawn, and a page frozen before
+    its first drawn frame never draws one of its own: the first read found the camera unplaced (at the
+    origin, looking down the axis) and the second, after `advance` had drawn its last frame, found it in its
+    place (the failure: the camera at 0, 0, 0 first, then at 172.5, 58.6, 0.4).
+  - The test now draws one frame, with no time passing (`draw`), before its first read; what it checks is
+    the same: the picture behind the title does not move while time passes. The game is unchanged; a real
+    title is drawn within an eighth of a second of the page being ready.
+  - *Measured:* it passed six times of six on two workers, 1.9 to 2.1 minutes each.
+  - *Rejected:* waiting a set time before the freeze (a slow page outruns it); a retry (retries stay 0,
+    D438: a pass on a retry says less, and this one would hide the race).
+

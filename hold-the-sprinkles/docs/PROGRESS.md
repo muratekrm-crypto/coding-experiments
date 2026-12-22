@@ -901,6 +901,14 @@ the work does not wait for the answer.
   catalog at 1280 x 800, the pseudo-locale map at 3440 x 1440 on the pad, Last Call at 1280 x 720, the
   Turkish controls at 1366 x 768): clean. `npm run check` on the fixes: PASS (11/11 steps, 778 s). The
   verify runs again, alone, on this commit; the exit's record and its demo follow it.
+- The M6 exit's second `npm run verify`, alone on cd33863d from 03:08 UTC on 2026-12-22, was stopped at
+  04:04 when the machine it ran on restarted, 73 browser tests in. Before that the rules (716 tests), the
+  content (131), the model players (93), the policy matrix (the committed report again, figure for figure;
+  its files were put back as committed), the sound (67), random actions to the bell and the budgets in Node
+  (8) had passed, and one more browser test had failed: the reduced-motion party test read the title's
+  camera before the page had drawn its first frame. It is fixed in the test (D439): it passed six times of
+  six on two workers, 1.9 to 2.1 minutes each. `npm run check` on the fix: PASS (11/11 steps, 775 s). The
+  verify runs again, alone, on this commit; the exit's record and its demo follow it.
 - Merged 2026-12-21 at about 15:23 UTC: M7-3 (tier 2, the out-of-scope and originality audit, D412 and
   D413), started at about 13:29 UTC in the second slot (D391). Nothing from elsewhere and nothing sent
   anywhere is now mechanical: `tests/content/offline.test.ts` (8 tests, under a second, in every check)
@@ -1021,7 +1029,8 @@ the work does not wait for the answer.
 ### Next in M6
 - The order in `docs/JOBS.md`: M6-1 to M6-24, M6-26 to M6-33, M6-16b (the last caps, D430 to D433) and
   M6-25b (the three faults the exit's sweep found, D434 and D435) are done; then M6-25, the M6 exit with its
-  demo, alone (D391): its first verify found three tests to fix (D436 to D438), and it runs again.
+  demo, alone (D391): its first verify found three tests to fix (D436 to D438), its second one more
+  before a restart of the machine stopped it (D439), and it runs again.
 - Carried from M5: the optional on-screen shift clock
   (`settings.shiftClock` exists, but nothing shows it and the settings screen has no switch for it yet;
   M6-23; best times already use the shift clock, D181); VER-021, text length limits for every table (M6-12).

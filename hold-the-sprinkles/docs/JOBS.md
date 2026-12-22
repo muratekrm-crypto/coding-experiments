@@ -141,7 +141,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   swing toward one swing of a window (D398), so reduced-flashing figures can only drop from those recorded
   before; a full-screen flash is measured on the view's light (D397). *First verify 2026-12-21 to 22* (main
   session): 12 of 13 steps; three browser tests failed and are fixed in the tests (D436, D437), and 18 slow
-  tests set about twice their time (D438); the verify runs again on the fixes.
+  tests set about twice their time (D438); the verify runs again on the fixes. *Second verify 2026-12-22*:
+  stopped at 04:04 by a restart of the machine, 73 browser tests in, after one more test failed on a race in
+  the test, fixed (D439); it runs again.
 - **M7-1** No WebGL, or a lost context: plain words and recovery instead of a blank page.
 - **M7-2** Away progress against a clock that jumped a year either way. *Ran 2026-12-21, merged* (job M7-2;
   D392 to D394).
