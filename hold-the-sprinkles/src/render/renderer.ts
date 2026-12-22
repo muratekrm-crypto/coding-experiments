@@ -2,7 +2,7 @@
 // sprinkles, the Pass, the diner backdrop, effects, and the tool in the hand.
 // It reads the simulation and the camera view each frame and decides nothing.
 
-import { Color, Matrix4, PerspectiveCamera, Scene, Vector2, Vector3, Vector4, WebGLRenderer, type IUniform, type Mesh } from 'three';
+import { Color, Matrix4, PerspectiveCamera, Scene, Texture, Vector2, Vector3, Vector4, WebGLRenderer, type IUniform, type InstancedMesh, type Mesh, type Object3D, type ShaderMaterial } from 'three';
 import { coldTimeline } from '../content/coldopen.ts';
 import { DAYLIGHT } from '../content/daylight.ts';
 import { FEEDBACK } from '../content/feedback.ts';
@@ -157,6 +157,54 @@ export interface RenderStats {
   postBytes: number;
   /** The tilt-shift's level at the top and bottom of the frame (post.ts, TILT); 0 when it is off. */
   postTilt: number;
+}
+
+/**
+ * The page's WebGL 2 context, asked for with the attributes three.js asks for when it makes one itself, or null when
+ * the browser will not start one. Made here rather than by three.js so that a browser without WebGL 2 leaves nothing
+ * in the console: the page says why in plain words instead (main.ts; job M7-1).
+ */
+export function openContext(canvas: HTMLCanvasElement, antialias: boolean): WebGL2RenderingContext | null {
+  return canvas.getContext('webgl2', {
+    alpha: true,
+    depth: true,
+    stencil: false,
+    antialias,
+    premultipliedAlpha: true,
+    preserveDrawingBuffer: false,
+    powerPreference: 'high-performance',
+    failIfMajorPerformanceCaveat: false,
+  });
+}
+
+/**
+ * Everything three.js uploaded from under `root` (geometries, instanced meshes, materials and the textures they
+ * name), disposed once each. Called while the context is lost, when the browser ignores the deletes: three.js
+ * makes its records again when the context comes back, and what it remembered of the old one would otherwise be
+ * deleted again in the new context later (Chrome warns "object does not belong to this context").
+ */
+function letGo(root: Object3D, seen: Set<object>): void {
+  const drop = (x: { dispose(): void } | null | undefined): void => {
+    if (!x || seen.has(x)) return;
+    seen.add(x);
+    x.dispose();
+  };
+  const texture = (v: unknown): void => {
+    if (v instanceof Texture) drop(v);
+    else if (Array.isArray(v)) for (const e of v) if (e instanceof Texture) drop(e);
+  };
+  root.traverse((o) => {
+    const m = o as Partial<Mesh>;
+    if (m.geometry) drop(m.geometry);
+    if ((o as InstancedMesh).isInstancedMesh) drop(o as InstancedMesh);
+    const mats = m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : [];
+    for (const mat of mats) {
+      for (const v of Object.values(mat)) texture(v);
+      const uniforms = (mat as ShaderMaterial).uniforms;
+      if (uniforms) for (const k of Object.keys(uniforms)) texture(uniforms[k].value);
+      drop(mat);
+    }
+  });
 }
 
 /** Horizontal field of view at a 16:9 reference -> vertical field of view (Hor+ on wide screens). */
@@ -448,9 +496,10 @@ export class GameRenderer {
   fanSpin = FAN_IDLE;
   fanBlurred = 0;
 
-  constructor(canvas: HTMLCanvasElement, opts: { antialias: boolean }) {
+  /** `context`: the canvas's WebGL 2 context (openContext); made by three.js when it is not given. */
+  constructor(canvas: HTMLCanvasElement, opts: { antialias: boolean; context?: WebGL2RenderingContext }) {
     this.canvas = canvas;
-    this.gl = new WebGLRenderer({ canvas, antialias: opts.antialias, powerPreference: 'high-performance', stencil: false, preserveDrawingBuffer: false });
+    this.gl = new WebGLRenderer({ canvas, context: opts.context, antialias: opts.antialias, powerPreference: 'high-performance', stencil: false, preserveDrawingBuffer: false });
     this.gl.info.autoReset = false;
     this.gl.autoClear = false;
     this.gl.setClearColor(new Color('#EAD4B6'), 1);
@@ -502,12 +551,21 @@ export class GameRenderer {
     this.scene.matrixWorldAutoUpdate = false;
     this.camera.matrixAutoUpdate = false;
 
+    // The context lost (a driver reset, the GPU switched, too many contexts in the browser): asked back
+    // (preventDefault), and until it comes back nothing is drawn (frame), while everything else goes on
+    // (job M7-1). What three.js holds of the old context is let go now, while the deletes are ignored.
     canvas.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
+      if (this.lost) return;
       this.lost = true;
+      const seen = new Set<object>();
+      letGo(this.scene, seen);
+      letGo(this.hand.scene, seen);
+      this.post.dispose();
     });
   }
 
+  /** The context is lost: nothing is drawn until restore(). */
   get isLost(): boolean {
     return this.lost;
   }
@@ -601,15 +659,21 @@ export class GameRenderer {
     this.shared.uSpotK.value = this.spot.share;
   }
 
-  /** The context came back: every GPU object is recreated from what the simulation holds. */
-  restore(sim: Sim): void {
-    this.lost = false;
-    this.post.dispose();
+  /**
+   * The context came back (three.js has made its own records again): what it does not manage is made again from
+   * what the simulation holds now. The world's textures are filled from the rules' state; the post pass's targets
+   * for the preset, the render scale and the window; the clear colour three.js forgot; the signs' canvases, which a
+   * browser may have emptied with the context. The near field keeps its pieces (three.js sends them again), so the
+   * picture comes back as it was. False when there was nothing to restore, or the context is already lost again.
+   */
+  restore(sim: Sim): boolean {
+    if (!this.lost || this.gl.getContext().isContextLost()) return false;
     this.resize(this.width, this.height);
     this.tex.restore(sim);
-    this.field.reset();
-    this.atlas.redraw();
-    this.party.redraw();
+    this.applyDaylight();
+    this.redrawSigns();
+    this.lost = false;
+    return true;
   }
 
   /** Redraw the text on signs (fonts arrived, or the language changed). */
@@ -1495,9 +1559,11 @@ export class GameRenderer {
     this.viewTrip = view.trip;
   }
 
-  /** Draw one frame. dt is the display frame time in seconds. */
+  /**
+   * Draw one frame. dt is the display frame time in seconds. While the context is lost everything but the drawing
+   * goes on (the effects age, the queues drain), so the picture that comes back is the world's as it is then.
+   */
   frame(sim: Sim, view: View, dt: number): void {
-    if (this.lost) return;
     const t0 = performance.now();
     this.time += dt;
     this.shared.uTime.value = this.time % 3600;
@@ -1516,7 +1582,8 @@ export class GameRenderer {
     this.field.update(sim, held ? held[0] : view.u, held ? held[1] : view.v);
     const band = this.field.band();
     (this.shared.uFieldAt.value as Vector4).set(this.field.atU / DU, (this.field.atV + V_MAX) / DV, band[0], band[1]);
-    this.tex.sync(sim);
+    // the world's textures are sent again whole when the context comes back (restore)
+    if (!this.lost) this.tex.sync(sim);
     // stragglers glow where the tile flags say, swelling slowly
     const swell = stragglerSwell(this.time, this.reduceFlashing);
     this.glowPhase = stragglerPhase(this.time);
@@ -1718,6 +1785,11 @@ export class GameRenderer {
       (this.fx.uSuckTo.value as Vector3[])[0].copy(_v3.set(m.x * k, m.y * k, m.z).applyMatrix4(this.camMatrix));
     }
 
+    // nothing is drawn into a lost context
+    if (this.lost) {
+      this.handDrawn = false;
+      return;
+    }
     const gl = this.gl;
     gl.info.reset();
     // into the post pass's target in linear light, or straight to the screen on Low (post.ts)

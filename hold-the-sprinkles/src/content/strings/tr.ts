@@ -16,9 +16,15 @@ import type { StrKey } from './en.ts';
 export const TR: Record<StrKey, string> = {
   'app.title': 'Sade Olsun',
   'app.diner': 'Dev Sipariş',
-  'app.noWebgl': 'Sade Olsun için WebGL 2 gerekiyor, bu tarayıcı onu başlatamadı. Donanım hızlandırması açık, güncel bir Chrome, Firefox ya da Safari deneyin.',
-  'app.contextLost': 'Grafik bağlantısı koptu. Bir saniye: mutfak yeniden başlatıyor.',
-  'app.contextRestored': 'Servis yeniden açık.',
+  'app.noWebgl': "Sade Olsun'un çizebilmesi için WebGL 2 gerekiyor, bu tarayıcı onu başlatamadı.",
+  'app.noWebglFix': 'Tarayıcının ayarlarından donanım hızlandırmasını açın ya da güncel bir Chrome, Edge, Firefox veya Safari deneyin. Sonra bu sayfayı yeniden yükleyin.',
+  'app.noWebglSaves': 'Bu tarayıcıda kayıtlı vardiyalar güvende. Başka bir yerde oynamak için birini dışa aktarın.',
+  'app.reload': 'Yeniden yükle',
+  'picture.lost': 'Tarayıcı görüntüyü kaybetti. Genellikle birazdan geri gelir. Vardiya sürüyor ve her zamanki gibi kaydediliyor.',
+  'picture.lostTitle': 'Tarayıcı görüntüyü kaybetti. Genellikle birazdan geri gelir. Kayıtlı vardiyalar güvende.',
+  'picture.gone': 'Görüntü geri gelmedi. Sayfayı yeniden yüklemek genellikle geri getirir.',
+  'picture.back': 'Görüntü geri geldi.',
+  'picture.notSaved': 'Vardiya kaydedilemedi, bu yüzden sayfa yeniden yüklenmedi. Vardiyayı korumak için dışa aktarın, sonra yeniden yükleyin.',
 
   'fmt.percent': '%{n}',
   'fmt.perMin': '{v}/dk',
@@ -953,6 +959,7 @@ export const TR: Record<StrKey, string> = {
   'pause.handbook': 'El Kitabı',
   'pause.export': 'Bu vardiyayı dışa aktar',
   'pause.leave': 'Kaydet ve çıkış kartı bas',
+  'pause.reload': 'Kaydet ve yeniden yükle',
   'hud.saveFailed': 'Son kayıt yapılamadı. Vardiyayı korumak için {key} ile mola menüsünü açıp dışa aktarın.',
   'hud.storageFull': 'Depolama alanı dolu, son kayıt yapılamadı. Vardiyayı korumak için {key} ile mola menüsünü açıp dışa aktarın.',
 

@@ -5746,7 +5746,8 @@ Numbered, newest last. One or two sentences of reasoning each.
     word that only the old language's table uses. With the fix taken out the first test fails on the
     lane-lock hint still in English. `turkish.spec.ts` now changes the language under the open find card
     instead of playing the card again in Turkish, which is stricter. Words given as a plain string (the test
-    hook's `hudShow({hint})`, a rare `Hud.notice` such as the lost-context note) are left as they are.
+    hook's `hudShow({hint})`) are left as they are. The rare `Hud.notice` once named here, the lost-context
+    note, is gone; the card for a lost picture that took its place follows a change of language (D443).
   - *Rejected:* closing every card on a change of language (the player loses what they were reading);
     building the display again (timers and animations would start over).
 - **D354. Confetti that has landed stays down until the next party (M6, job M6-14; CMF-021).**
@@ -7036,3 +7037,67 @@ Numbered, newest last. One or two sentences of reasoning each.
     speaker has read the jokes (D338): `docs/PLAYTEST.md` asks for one.
   - *Next.* The exit's demo, without waiting for the answer (D320); then M7, two jobs at a time where their
     files differ (D340), LG-10 and M7-1 first.
+- **D441. Without WebGL 2 the title becomes the page: why, what to do, Reload, the language, and each saved
+  shift's Export (M7, job M7-1; TECH-007).**
+  - The brief: "If a WebGL 2 context cannot be created, or is lost while playing, the game says so in plain
+    words and recovers where it can; it does not show a blank page." Before, a lone notice on the page's
+    colour said so, which looked like a crash, and three.js wrote an error to the console.
+  - Now the title is shown as the game shows it, with the menu given over to why it cannot draw and what to
+    try (hardware acceleration in the browser's settings, or a current browser, then a reload) and a Reload
+    button, which takes the focus (`src/app/nowebgl.ts`, `src/ui/title.ts`). The language buttons work, and
+    a language chosen there is kept after a reload. The time cards offer only Export and Export damaged: the
+    saves need no picture, and the brief makes export the player's safeguard, so a shift can be taken to a
+    browser that draws it. Saves in an older format are brought forward first, as at the game's start.
+    Nothing of the game is made behind the page.
+  - *Rejected:* the bare notice (nothing to do from it); Import, Clear or Clock in on that page (nothing can
+    be played there, and clearing a shift one cannot see is a trap); a WebGL 1 fallback (three.js r187 and
+    the renderer are WebGL 2 only).
+- **D442. The game asks for its own WebGL 2 context; a renderer that cannot be made writes one line of its
+  own (M7, job M7-1).**
+  - `openContext()` in `src/render/renderer.ts` asks the canvas for WebGL 2 with the attributes three.js
+    asks for itself and hands the context to the renderer. A browser without WebGL 2 answers null, nothing
+    is written to the console, and the page of D441 explains.
+  - A renderer that fails with the context it was given (in the test, `getShaderPrecisionFormat` answering
+    null, as a context lost at its birth does) leaves three.js's error line and one of the game's, "Hold the
+    Sprinkles: the renderer could not be made.", for whoever looks into it; the page shows all the same.
+    `tests/e2e/webgl.spec.ts` takes exactly those two lines out of its watch on the console.
+  - *Rejected:* leaving three.js's error for an expected condition (it alarms players and breaks the
+    clean-console checks); silencing the console.
+- **D443. A lost picture stops nothing; after 10 s it counts as gone, and the break card comes up once with
+  Save and reload (M7, job M7-1; TECH-007, pillar 4).**
+  - While the WebGL context is lost only the drawing stops: the world runs if it was running, autosaves are
+    written when they always are, and the heads-up display, the screens and the map work. Where the world
+    was, a card says "The browser has lost the picture. It usually comes back in a moment. The shift goes on
+    and is saved as usual." (`src/ui/picture.ts`), and the break card's second line and the title say the
+    same in their places. A screen opened over the world covers the card, as it would cover the world. When
+    the picture comes back, "The picture is back." shows for 3 s.
+  - A picture not back after `PICTURE_WAIT`, 10 s of wall-clock time, counts as gone: a driver reset or a
+    change of graphics gives it back within seconds, while a browser that has blocked WebGL for the page
+    never does, and a reload is then what helps. At work the break card then comes up, once, and pauses the
+    world as any break does, with a new Save and reload button that reloads only once the shift is saved;
+    when the save fails the card says so and points to Export. The title offers Reload, since no shift is
+    open there.
+  - The canvas fades to opacity 0 while it is lost, so that the page's colour shows instead of the browser's
+    own placeholder for a canvas without its context (in Chrome a white field with a small sad face, seen
+    after a resize or a change of language); opacity rather than hiding it, so that the pointer keeps
+    working.
+  - *Rejected:* a break at the moment of loss (a card for every short loss, when nothing is at risk);
+    reloading by itself (it throws the player out of a menu, and loops when WebGL is blocked); never
+    offering a reload (the player would play blind).
+- **D444. On a loss the renderer lets go of what three.js held; on the return it makes again only what
+  three.js does not (M7, job M7-1).**
+  - Everything three.js uploaded from the main scene, the hand's scene and the post pass is disposed while
+    the context is lost, when the browser ignores the deletes (`letGo` in `src/render/renderer.ts`).
+    Otherwise three.js's records of the old context are deleted later in the new one, which Chrome warns of
+    ("object does not belong to this context"; the placed trail's disposal showed it).
+  - `frame()` goes on while the context is lost: the effects age, the near field follows the player, the
+    queues drain; only the drawing and the world textures' uploads wait. `restore()` refuses while the
+    context is still lost, then makes again in full the world's textures from the rules' state (tiles
+    changed meanwhile were never sent), the post pass's targets for the preset, render scale and window, the
+    clear colour three.js forgets and the signs, and only then counts the picture as back.
+  - The near field keeps its pieces and their detail levels, so the picture comes back as it was: in
+    `tests/e2e/webgl.spec.ts`, at the Medium preset with the colour-blind ground and a 60% render scale, the
+    frame after the return has the same draw calls, triangles, instances, canvas size and state hash as the
+    one before, and a pixel difference of 0 (`docs/screenshots/m7/webgl/`).
+  - *Rejected:* resetting the near field, as before (its detail levels changed, and the picture came back
+    different); making the whole renderer again (slow, and the effects' state is lost).

@@ -56,6 +56,12 @@ textarea {
   outline: none;
 }
 
+/* The picture lost (main.ts; job M7-1): the page's own colour shows where the world was, not the browser's
+   placeholder for a canvas without its context. Still there for the pointer. */
+#view.lost {
+  opacity: 0;
+}
+
 #ui {
   position: fixed;
   inset: 0;
@@ -1716,6 +1722,17 @@ button:focus-visible,
   letter-spacing: 0.04em;
 }
 
+/* On a break while the picture is lost (hud.ts setPicture): the second line says so, as running text. */
+.overlay-sub.picture {
+  max-width: 30rem;
+  font-family: var(--font-body);
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
 .btn {
   line-height: 1.2;
   margin-top: 0.8rem;
@@ -1772,15 +1789,26 @@ button:focus-visible,
   transition-delay: 0s;
 }
 
-.notice {
+/* The picture lost (ui/picture.ts; job M7-1): where the world was drawn, above the reticle (which still names what
+   it is on), over the heads-up display and under every card, screen and the title. Words only: what can be done is
+   on the break card and on the title. */
+.picture-note {
   position: absolute;
   left: 50%;
-  top: 45%;
+  top: 38%;
   transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(34rem, calc(100% - 2rem));
   padding: 1rem 1.4rem;
-  max-width: 36rem;
   font-size: 1.1rem;
   line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.picture-note.hidden {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

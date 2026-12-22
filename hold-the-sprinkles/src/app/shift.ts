@@ -413,20 +413,12 @@ export class ShiftManager {
     downloadText(shiftFileName(this.slot, this.p.sim().s.tick, 'run-log', 'csv'), this.log.csv(), 'text/csv');
   }
 
-  private async exportSlot(slot: number): Promise<void> {
-    const text = await this.p.slots.exportFile(slot);
-    if (!text) return;
-    const c = this.cards.find((x) => x.slot === slot);
-    const ticks = c && c.state.t !== 'empty' && c.state.info ? c.state.info.tick : 0;
-    downloadText(shiftFileName(slot, ticks, 'shift', 'json'), text, 'application/json');
+  private exportSlot(slot: number): Promise<void> {
+    return exportSlotFile(this.p.slots, this.cards, slot, false);
   }
 
-  private async exportDamaged(slot: number): Promise<void> {
-    const text = await this.p.slots.exportDamaged(slot);
-    if (!text) return;
-    const c = this.cards.find((x) => x.slot === slot);
-    const ticks = c && c.state.t !== 'empty' && c.state.info ? c.state.info.tick : 0;
-    downloadText(shiftFileName(slot, ticks, 'damaged', 'json'), text, 'application/json');
+  private exportDamaged(slot: number): Promise<void> {
+    return exportSlotFile(this.p.slots, this.cards, slot, true);
   }
 
   private async importSlot(slot: number): Promise<void> {
@@ -505,4 +497,16 @@ export class ShiftManager {
       await this.refresh();
     }
   }
+}
+
+/**
+ * A time card's Export (or, `damaged`, Export the damaged save): the slot's file offered as a download, named with
+ * the shift time its card shows. Also used by the page without WebGL 2 (app/nowebgl.ts).
+ */
+export async function exportSlotFile(slots: Slots, cards: readonly Card[], slot: number, damaged: boolean): Promise<void> {
+  const text = damaged ? await slots.exportDamaged(slot) : await slots.exportFile(slot);
+  if (!text) return;
+  const c = cards.find((x) => x.slot === slot);
+  const ticks = c && c.state.t !== 'empty' && c.state.info ? c.state.info.tick : 0;
+  downloadText(shiftFileName(slot, ticks, damaged ? 'damaged' : 'shift', 'json'), text, 'application/json');
 }

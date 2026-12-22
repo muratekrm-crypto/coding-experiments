@@ -2,7 +2,11 @@
 // the left; the three save slots as time cards on the right. It shows what the
 // slots hold and passes the player's choices on; the shift manager decides
 // what happens (app/shift.ts). Dialogs for confirmations and for telling the
-// player what happened to a save appear over it.
+// player what happened to a save appear over it. When the browser has lost the
+// picture (the WebGL context) it says so under the menu, with a reload once the
+// picture has not come back; and when the browser would not start WebGL 2 at
+// all, the menu gives way to why and what to do, and the time cards offer
+// their exports only (app/nowebgl.ts; job M7-1).
 
 import type { Card } from '../app/slots.ts';
 import { ZONES } from '../content/zones.ts';
@@ -13,6 +17,7 @@ import { MODE_FIRST } from '../sim/modes.ts';
 import { Dialog, type DialogButton } from './dialog.ts';
 import { el, setText } from './dom.ts';
 import { focusFirst, focusables, moveFocus, nudgeFocused, pressFocused } from './focusnav.ts';
+import type { PictureState } from './picture.ts';
 
 export type CardAction = 'play' | 'export' | 'import' | 'clear' | 'exportDamaged' | 'seconds';
 
@@ -23,7 +28,12 @@ export interface TitleHost {
   credits(): void;
   language(l: Locale): void;
   card(slot: number, action: CardAction): void;
+  /** Reload the page (the picture has not come back, or WebGL 2 would not start). */
+  reload(): void;
 }
+
+/** The picture as the title tells it: drawn, lost, not back after the wait, or never there (no WebGL 2: `none`). */
+export type TitlePicture = PictureState | 'none';
 
 export interface TitleState {
   cards: Card[];
@@ -57,6 +67,11 @@ export class TitleScreen {
   private soundWaits = false;
   private readonly cardsTitle: HTMLElement;
   private readonly cardList: HTMLElement;
+  /** What is the matter with the picture, and the reload button (hidden while the picture is drawn). */
+  private readonly pictureBox: HTMLElement;
+  private readonly pictureText: HTMLElement;
+  private readonly btnReload: HTMLButtonElement;
+  private picture: TitlePicture = 'ok';
   readonly dialog: Dialog;
   private state: TitleState = { cards: [], continueSlot: null, storage: 'ok', preparing: true };
   private shown = false;
@@ -84,6 +99,12 @@ export class TitleScreen {
     this.btnNew = button('new', () => host.newShift());
     this.btnSettings = button('settings', () => host.settings());
     this.btnCredits = button('credits', () => host.credits());
+    this.pictureBox = el('div', 'title-picture hidden', left);
+    this.pictureBox.setAttribute('role', 'status');
+    this.pictureText = el('div', 'title-picture-text', this.pictureBox);
+    this.btnReload = el('button', 'title-btn reload', this.pictureBox);
+    this.btnReload.type = 'button';
+    this.btnReload.addEventListener('click', () => host.reload());
     this.lang = el('div', 'title-lang', left);
     this.lang.setAttribute('role', 'radiogroup');
     for (const l of LOCALES) {
@@ -123,9 +144,12 @@ export class TitleScreen {
     else this.focusDefault();
   }
 
-  /** Continue when there is a shift to continue, otherwise New shift (the first enabled control while the donut is made). */
+  /**
+   * Continue when there is a shift to continue, otherwise New shift (the first enabled control while the donut is
+   * made); without WebGL 2, Reload.
+   */
   private focusDefault(): void {
-    focusFirst(this.main, this.btnContinue.disabled ? this.btnNew : this.btnContinue);
+    focusFirst(this.main, this.picture === 'none' ? this.btnReload : this.btnContinue.disabled ? this.btnNew : this.btnContinue);
     this.autoFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   }
 
@@ -145,6 +169,14 @@ export class TitleScreen {
     this.lang.setAttribute('aria-label', t('set.language'));
     setText(this.cardsTitle, t('title.cards'));
     setText(this.soundNote, t('title.soundPad'));
+    setText(this.btnReload, t('app.reload'));
+    this.render(this.state);
+  }
+
+  /** What is the matter with the picture (job M7-1); `none` turns the title into the page without WebGL 2. */
+  setPicture(p: TitlePicture): void {
+    if (p === this.picture) return;
+    this.picture = p;
     this.render(this.state);
   }
 
@@ -163,9 +195,14 @@ export class TitleScreen {
     this.btnNew.disabled = state.preparing;
     const here = getLocale();
     for (const b of this.lang.querySelectorAll<HTMLElement>('[role="radio"]')) b.setAttribute('aria-checked', String(b.dataset.locale === here));
-    const note = state.preparing ? t('title.preparing') : state.storage === 'off' ? t('title.storageOff') : state.storage === 'full' ? t('title.storageFull') : '';
+    // without WebGL 2 nothing on the title can be played: the reason takes the menu's place (and its notes')
+    const none = this.picture === 'none';
+    for (const b of [this.btnNew, this.btnSettings, this.btnCredits]) b.classList.toggle('hidden', none);
+    if (none) this.btnContinue.classList.add('hidden');
+    this.drawPicture(state);
+    const note = none ? '' : state.preparing ? t('title.preparing') : state.storage === 'off' ? t('title.storageOff') : state.storage === 'full' ? t('title.storageFull') : '';
     setText(this.note, note);
-    this.note.classList.toggle('warn', !state.preparing && state.storage !== 'ok');
+    this.note.classList.toggle('warn', !none && !state.preparing && state.storage !== 'ok');
 
     // Rebuild the cards, keeping the focus on the same button if it was on one.
     const focused = document.activeElement as HTMLElement | null;
@@ -179,6 +216,24 @@ export class TitleScreen {
       const now = document.activeElement;
       if (!now || now === document.body || !this.main.contains(now) || now === this.autoFocus) this.focusDefault();
     }
+  }
+
+  /** The picture's box: why, what to do, and Reload where reloading is the answer. */
+  private drawPicture(state: TitleState): void {
+    const p = this.picture;
+    this.pictureBox.classList.toggle('hidden', p === 'ok');
+    this.pictureBox.classList.toggle('none', p === 'none');
+    this.btnReload.classList.toggle('hidden', p !== 'gone' && p !== 'none');
+    const lines: string[] = [];
+    if (p === 'none') {
+      lines.push(t('app.noWebgl'), t('app.noWebglFix'));
+      if (state.cards.some((c) => c.state.t !== 'empty' || c.hasDamaged)) lines.push(t('app.noWebglSaves'));
+    } else if (p === 'lost') lines.push(t('picture.lostTitle'));
+    else if (p === 'gone') lines.push(t('picture.gone'));
+    const paras = this.pictureText.children;
+    if (paras.length === lines.length && lines.every((l, i) => paras[i].textContent === l)) return;
+    this.pictureText.textContent = '';
+    for (const l of lines) el('p', '', this.pictureText).textContent = l;
   }
 
   private drawCard(c: Card, state: TitleState): void {
@@ -232,6 +287,13 @@ export class TitleScreen {
       b.setAttribute('aria-describedby', title.id);
       b.addEventListener('click', () => this.host.card(c.slot, action));
     };
+    // without WebGL 2 a shift can only be exported
+    if (this.picture === 'none') {
+      if (st.t === 'ok' || st.t === 'foreign') act('export', t('card.export'));
+      if (st.t === 'damaged' || c.hasDamaged) act('exportDamaged', t('card.exportDamaged'));
+      if (actions.childElementCount === 0) actions.remove();
+      return;
+    }
     const canPlay = !state.preparing && !c.busy;
     const stored = state.storage !== 'off';
     if (st.t === 'empty') act('play', t('card.start'), true, canPlay);

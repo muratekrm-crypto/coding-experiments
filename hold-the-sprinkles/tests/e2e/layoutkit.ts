@@ -343,7 +343,7 @@ export const BODY_TEXT = [
   // the heads-up display
   '.hint',
   '.hud-prompt',
-  '.notice',
+  '.picture-note',
   '.banner-line',
   '.plaque-line',
   '.find-line',
@@ -377,6 +377,8 @@ export const BODY_TEXT = [
   '.receipt-quote',
   '.credit-note',
   '.overlay-sub',
+  // the title's word on the picture, and the page without WebGL 2 (job M7-1)
+  '.title-picture',
 ];
 /** Words that make any text body text. */
 export const BODY_WORDS = 8;

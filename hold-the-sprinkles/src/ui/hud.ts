@@ -39,6 +39,7 @@ import { TICKETS } from '../content/tickets.ts';
 import { fmtNum, itemValues } from './values.ts';
 import { fmtClock } from '../i18n/format.ts';
 import { PerfOverlay, type PerfReading } from './perf.ts';
+import type { PictureState } from './picture.ts';
 
 /**
  * The caps of the device used last, for words made after the frame that asked for them: a hint waiting its turn, and
@@ -201,8 +202,8 @@ const PANEL_KEYS: Record<Who, StrKey> = {
 export type OverlayMode = 'start' | 'resume' | 'prompt' | 'none';
 
 /** What the break card offers besides getting back to work. */
-export type PauseAction = 'handbook' | 'settings' | 'export' | 'leave';
-const PAUSE_KEYS: Record<PauseAction, StrKey> = { handbook: 'pause.handbook', settings: 'pause.settings', export: 'pause.export', leave: 'pause.leave' };
+export type PauseAction = 'handbook' | 'settings' | 'export' | 'reload' | 'leave';
+const PAUSE_KEYS: Record<PauseAction, StrKey> = { handbook: 'pause.handbook', settings: 'pause.settings', export: 'pause.export', reload: 'pause.reload', leave: 'pause.leave' };
 
 /** An amount owed, to the cent, rounded up: the line never says $0.00 while something is owed. */
 function owedText(mc: number): string {
@@ -338,9 +339,13 @@ export class Hud {
   private readonly overlaySub: HTMLElement;
   private readonly overlayBtn: HTMLButtonElement;
   private readonly pauseBtns = new Map<PauseAction, HTMLButtonElement>();
-  /** The break card's buttons (settings, export, save and clock out). */
+  /** The break card's buttons (settings, export, save and clock out; save and reload while the picture is not back). */
   onPause: ((a: PauseAction) => void) | null = null;
   private overlayMode: OverlayMode = 'start';
+  /** The picture (the WebGL context): while it is lost the break card says so in its second line (job M7-1). */
+  private picture: PictureState = 'ok';
+  /** Save and reload found that the shift could not be saved: the card says so instead, and what to do. */
+  private pictureNotSaved = false;
   /** The caps of the device used last (main.ts sets the input's); a key's labels until then. */
   keys: HudKeys = { mark: (a) => keyMark(a), pad: () => false };
   /** The marked words the hint line was last drawn with. */
@@ -527,8 +532,8 @@ export class Hud {
     this.overlayBtn.type = 'button';
     // The break card: a click anywhere else gets back to work; these do not.
     const row = el('div', 'overlay-actions', card);
-    for (const a of ['handbook', 'settings', 'export', 'leave'] as const) {
-      const b = el('button', 'overlay-action', row);
+    for (const a of ['handbook', 'settings', 'export', 'reload', 'leave'] as const) {
+      const b = el('button', a === 'reload' ? 'overlay-action hidden' : 'overlay-action', row);
       b.type = 'button';
       b.dataset.pause = a;
       b.addEventListener('click', (e) => {
@@ -578,7 +583,11 @@ export class Hud {
     this.root.classList.toggle('card-up', mode !== 'none');
     const onBreak = mode === 'resume';
     this.overlayTitle.textContent = t(onBreak ? 'pause.title' : 'app.title');
-    this.overlaySub.textContent = t(onBreak ? 'pause.sub' : 'app.diner');
+    // on a break while the picture is lost, the card says so where it says the sprinkles will wait
+    const picture = onBreak && this.picture !== 'ok';
+    const sub: StrKey = !onBreak ? 'app.diner' : !picture ? 'pause.sub' : this.picture === 'lost' ? 'picture.lost' : this.pictureNotSaved ? 'picture.notSaved' : 'picture.gone';
+    this.overlaySub.textContent = t(sub);
+    this.overlaySub.classList.toggle('picture', picture);
     // the card's button says how to go on with the device used last: a click, or the pad's A (start) or B (back)
     if (this.keys.pad()) fillRich(this.overlayBtn, t(mode === 'start' ? 'hud.padStart' : 'hud.padResume', { key: padMark(mode === 'start' ? 'A' : 'B') }));
     else this.overlayBtn.textContent = t(mode === 'start' ? 'hud.clickToStart' : 'hud.clickToResume');
@@ -586,6 +595,18 @@ export class Hud {
 
   get overlayShown(): OverlayMode {
     return this.overlayMode;
+  }
+
+  /**
+   * The picture lost, not back after the wait, or drawn: the break card's words, and Save and reload once it is not
+   * back. `notSaved`: Save and reload was pressed and the shift could not be saved, so the page was not reloaded.
+   */
+  setPicture(state: PictureState, notSaved = false): void {
+    if (state === this.picture && notSaved === this.pictureNotSaved) return;
+    this.picture = state;
+    this.pictureNotSaved = notSaved;
+    this.pauseBtns.get('reload')?.classList.toggle('hidden', state !== 'gone');
+    this.setOverlay(this.overlayMode);
   }
 
   /** A dot on a break card button: the handbook has a page not yet opened. */
@@ -1630,13 +1651,5 @@ export class Hud {
       if (r.trend !== 0) tr.innerHTML = arrow(r.trend > 0 ? 'up' : 'down');
       el('span', 'panel-money', line).textContent = t('fmt.perMin', { v: fmtMoney(r.mcPerMin) });
     }
-  }
-
-  /** A message pinned to the screen; with seconds, it removes itself. */
-  static notice(parent: HTMLElement, text: string, seconds = 0): HTMLElement {
-    const n = el('div', 'notice tag', parent);
-    n.textContent = text;
-    if (seconds > 0) setTimeout(() => n.remove(), seconds * 1000);
-    return n;
   }
 }

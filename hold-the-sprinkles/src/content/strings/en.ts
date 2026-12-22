@@ -8,9 +8,15 @@
 export const EN = {
   'app.title': 'Hold the Sprinkles',
   'app.diner': 'The Tall Order',
-  'app.noWebgl': 'Hold the Sprinkles needs WebGL 2, and this browser would not start it. Try a current Chrome, Firefox or Safari with hardware acceleration switched on.',
-  'app.contextLost': 'The graphics context was lost. Hold on: the kitchen is restarting it.',
-  'app.contextRestored': 'Back in service.',
+  'app.noWebgl': 'Hold the Sprinkles needs WebGL 2 to draw, and this browser would not start it.',
+  'app.noWebglFix': "Switch on hardware acceleration in the browser's settings, or try a current Chrome, Edge, Firefox or Safari. Then reload this page.",
+  'app.noWebglSaves': 'The shifts saved in this browser are safe. Export one to play it somewhere else.',
+  'app.reload': 'Reload',
+  'picture.lost': 'The browser has lost the picture. It usually comes back in a moment. The shift goes on and is saved as usual.',
+  'picture.lostTitle': 'The browser has lost the picture. It usually comes back in a moment. The saved shifts are safe.',
+  'picture.gone': 'The picture has not come back. Reloading the page usually brings it back.',
+  'picture.back': 'The picture is back.',
+  'picture.notSaved': 'The shift could not be saved, so the page was not reloaded. Export the shift to keep it, then reload.',
 
   'fmt.percent': '{n}%',
   'fmt.perMin': '{v}/min',
@@ -945,6 +951,7 @@ export const EN = {
   'pause.handbook': 'Handbook',
   'pause.export': 'Export this shift',
   'pause.leave': 'Save and clock out',
+  'pause.reload': 'Save and reload',
   'hud.saveFailed': 'The last save failed. Press {key} for the break menu and export the shift to keep it.',
   'hud.storageFull': 'Storage is full, so the last save failed. Press {key} for the break menu and export the shift to keep it.',
 

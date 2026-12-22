@@ -149,7 +149,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   stopped at 04:04 by a restart of the machine, 73 browser tests in, after one more test failed on a race in
   the test, fixed (D439); it runs again. *Third verify 2026-12-22, exit met* (main session; D440): 13 of 13
   steps passed in 18,785 s on feb883da; MS-019 and MS-020 done; the demo followed.
-- **M7-1** No WebGL, or a lost context: plain words and recovery instead of a blank page.
+- **M7-1** No WebGL, or a lost context: plain words and recovery instead of a blank page. *Ran 2026-12-22,
+  merged* (job M7-1; D441 to D444).
 - **M7-2** Away progress against a clock that jumped a year either way. *Ran 2026-12-21, merged* (job M7-2;
   D392 to D394).
 - **M7-3** Out-of-scope and originality audit: no network, accounts, telemetry or ads; the name check;
@@ -174,7 +175,12 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   (D422, D418). Notes from M6-25a: KNOWN_ISSUES states each item no person has checked yet (VER-005:
   `docs/PLAYTEST.md` lists them), TOOL-016's feel and the Turkish jokes among them, and MS-003's shortfall
   (D429); the open problems in `docs/PROGRESS.md` hold some from M4 and M5 that later work may have settled:
-  judge each before it goes in.
+  judge each before it goes in. Notes from M7-1, for KNOWN_ISSUES: what was not tried is a real driver
+  reset, a switch between two graphics chips, Chrome blocking WebGL for a page after repeated losses,
+  Firefox, Safari and phones; every loss and failure was simulated (`WEBGL_lose_context`, `getContext`
+  answering null, `getShaderPrecisionFormat` answering null), and a loss while the world is being built is
+  handled but not tested (it cannot be timed). A browser with only WebGL 1 gets the page without WebGL
+  (D441).
 - **M7-5** The gallery of about a dozen of the game's best moments. Note from M7-4a: the README must name
   every entry of `docs/` (`tests/content/readme.test.ts`, D422): a new folder for the gallery takes its line
   in the README's map.

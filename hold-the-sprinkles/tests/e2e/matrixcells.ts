@@ -80,8 +80,9 @@ export const CELLS: readonly Cell[] = [
 ];
 
 /**
- * Interface classes that draw nothing of their own, with why (each is drawn as part of a cell above): the content
- * test asks every exported class of src/ui to be covered by a cell or named here.
+ * Interface classes the matrix does not take, with why: those that draw nothing of their own (each is drawn as part
+ * of a cell above), and the one that shows only while the browser has lost the picture, which no page the matrix
+ * stages ever does: the content test asks every exported class of src/ui to be covered by a cell or named here.
  */
 export const NOT_DRAWN: Record<string, string> = {
   CounterMotion: "the counter's motion (numbers only): the counter is drawn by RollingCounter, in every cell with the display",
@@ -89,6 +90,8 @@ export const NOT_DRAWN: Record<string, string> = {
     "lines and light drawn into the map's canvas only while a zone's news plays (its outline, its wipe): no text and no controls, nothing the matrix's checks read; pictured by tests/e2e/juice.spec.ts ('a zone certified ...', 'a zone finished ...'; merge of job M6-21)",
   BotLine:
     "which busbots are done with their blocks, and the words for them (no DOM of its own): the words go on HintLine's line, drawn in every cell with a hint up, and the longest hint the 'hud' cell draws is chosen from every hint.* key, these two among them; tested by tests/rules/botline.test.ts (job M6-25b)",
+  PictureNote:
+    "the card where the world was drawn while the browser has lost the WebGL context, which no page the matrix stages loses: tests/e2e/webgl.spec.ts loses it for real and checks the card's layout and text sizes in English, Turkish and the pseudo-locale at the smallest and the widest sizes, and pictures it; it checks there too the words the break card and the title then show, and the page without WebGL 2 in the three languages at both sizes (job M7-1)",
 };
 
 /** The languages of the matrix: the two the game ships, and the pseudo-locale 40% longer. */

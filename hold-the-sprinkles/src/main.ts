@@ -1,8 +1,9 @@
 // Entry point: the bundled faces asked for at once, settings and language,
-// then the renderer (with a plain message if WebGL 2 is missing), the title
-// screen (up while the donut is made, once the faces are in), the world, and
-// the loop. A shift is opened from the title and the shift manager saves it;
-// nothing here decides anything about the game itself.
+// then the renderer (without WebGL 2, a page that says why and what to do, and
+// keeps the saves' exports), the title screen (up while the donut is made, once
+// the faces are in), the world, and the loop. A shift is opened from the title
+// and the shift manager saves it; nothing here decides anything about the game
+// itself. A picture lost while playing is waited for, and the game goes on.
 
 import './ui/fonts.css';
 import './ui/hud.css';
@@ -23,7 +24,7 @@ import { Input, type Action } from './platform/input.ts';
 import { WebLocks } from './platform/locks.ts';
 import { IdbRecords } from './platform/storage.ts';
 import { AwayWatch, absenceTicks } from './platform/away.ts';
-import { GameRenderer, type PresetId } from './render/renderer.ts';
+import { GameRenderer, openContext, type PresetId } from './render/renderer.ts';
 import { AudioEngine } from './audio/engine.ts';
 import { Sfx } from './audio/sfx.ts';
 import { Jukebox } from './audio/jukebox.ts';
@@ -43,6 +44,7 @@ import { PlaquesScreen } from './ui/plaques.ts';
 import { HandbookScreen } from './ui/handbook.ts';
 import { issuedHint } from './ui/handbookdata.ts';
 import { TitleScreen } from './ui/title.ts';
+import { PICTURE_BACK, PICTURE_WAIT, PictureNote, type PictureState } from './ui/picture.ts';
 import { fontsIn, loadFonts } from './ui/fonts.ts';
 import { applyScale } from './ui/scale.ts';
 import { focusFirst, keepFocus, moveFocus, padFocusRing } from './ui/focusnav.ts';
@@ -51,6 +53,7 @@ import { Controls } from './app/controls.ts';
 import { Game } from './app/game.ts';
 import { Screens } from './app/screens.ts';
 import { ShiftManager } from './app/shift.ts';
+import { noWebglPage } from './app/nowebgl.ts';
 import { Slots } from './app/slots.ts';
 import { pristineParts, type UiMemory } from './app/save.ts';
 
@@ -94,15 +97,33 @@ async function boot(): Promise<void> {
   relabelPage();
   applyScale(settings.s.textScale);
 
-  let renderer: GameRenderer;
-  try {
-    renderer = new GameRenderer(canvas, { antialias: params.get('aa') !== '0' });
-    if (!renderer.gl.capabilities.isWebGL2) throw new Error('no WebGL 2');
-  } catch {
+  // The canvas's WebGL 2 context, and the renderer made with it. A browser that will not start WebGL 2, or a
+  // renderer that cannot be made with it, gets the page that says why and what to do and keeps the saves' exports
+  // (app/nowebgl.ts); nothing of the game is made, and nothing is left half made behind it (job M7-1).
+  const antialias = params.get('aa') !== '0';
+  const context = openContext(canvas, antialias);
+  let made: GameRenderer | null = null;
+  if (context) {
+    try {
+      made = new GameRenderer(canvas, { antialias, context });
+    } catch (e) {
+      // why, for whoever looks into it; the page tells the player in plain words
+      console.error('Hold the Sprinkles: the renderer could not be made.', e);
+    }
+  }
+  if (!made) {
     await fontsIn(fonts);
-    Hud.notice(ui, t('app.noWebgl'));
+    await noWebglPage({
+      ui,
+      language: (l) => {
+        if (l === 'en' || l === 'tr') settings.set('language', l);
+        setLocale(chooseLocale(settings.s.language));
+      },
+      relabelPage,
+    });
     return;
   }
+  const renderer = made;
   const forced = params.get('preset');
   const autoPreset: PresetId = __TEST_HOOKS__ && (forced === 'low' || forced === 'medium' || forced === 'high' || forced === 'test') ? forced : softwareRenderer(renderer) ? 'test' : 'high';
   renderer.applySettings(settings.s, autoPreset);
@@ -129,6 +150,8 @@ async function boot(): Promise<void> {
       if (l === 'en' || l === 'tr') settings.set('language', l);
     },
     card: (slot, action) => shift?.card(slot, action),
+    // the picture has not come back: on the title no shift is open, so there is nothing to save first
+    reload: () => location.reload(),
   });
   if (!skipTitle) {
     title.render({ cards: [], continueSlot: null, storage: 'ok', preparing: true });
@@ -385,6 +408,77 @@ async function boot(): Promise<void> {
     return m;
   };
   game.parts.lockerSeen = () => catalog.seenLocker;
+
+  // The picture lost (the WebGL context: a driver reset, the graphics switched, a browser short of contexts): the
+  // renderer draws nothing until it is back, and everything else goes on as it was: the world runs if it was
+  // running, the heads-up display and the menus work, and the saves are written when they always are. The player is
+  // told so where they are looking (the card where the world was, the break card, the title). A picture not back
+  // after PICTURE_WAIT seconds is said to be gone: at work the break card comes up, once, with Save and reload on
+  // it, and the title offers Reload. When it comes back the renderer makes again what it needs, and the picture is
+  // the world's as it is then (job M7-1).
+  let picture: PictureState = 'ok';
+  let goneTimer = 0;
+  /** Until when "The picture is back." stays up (performance.now(), ms). */
+  let backUntil = 0;
+  /** The break card has come up once for the picture that has not come back. */
+  let goneBreak = false;
+  /** Save and reload was pressed and the shift could not be saved: the page was not reloaded. */
+  let notSaved = false;
+  const pictureNote = new PictureNote(ui, title.root);
+  const showPicture = (): void => {
+    // the canvas stands aside while it has nothing to show: the browser would paint its own placeholder there (in
+    // Chrome a white field with a small sad face) whenever the window or the page around it changes
+    canvas.classList.toggle('lost', picture !== 'ok');
+    const unsaved = picture === 'gone' && notSaved;
+    hud.setPicture(picture, unsaved);
+    title.setPicture(picture);
+    // the card shows where nothing is over the world: at work, with no card, no screen and no cold open
+    const open = mode === 'play' && !screens.current && hud.overlayShown === 'none' && !coldHeld();
+    const back = picture === 'ok' && performance.now() < backUntil;
+    pictureNote.show(!open ? null : picture === 'lost' ? 'picture.lost' : unsaved ? 'picture.notSaved' : picture === 'gone' ? 'picture.gone' : back ? 'picture.back' : null);
+  };
+  const pictureLost = (): void => {
+    if (picture !== 'ok') return;
+    picture = 'lost';
+    backUntil = 0;
+    goneBreak = false;
+    notSaved = false;
+    clearTimeout(goneTimer);
+    goneTimer = window.setTimeout(() => {
+      if (picture !== 'lost') return;
+      picture = 'gone';
+      showPicture();
+    }, PICTURE_WAIT * 1000);
+    showPicture();
+  };
+  const pictureBack = (): void => {
+    if (!renderer.restore(game.sim)) return;
+    clearTimeout(goneTimer);
+    picture = 'ok';
+    backUntil = performance.now() + PICTURE_BACK * 1000;
+    showPicture();
+  };
+  canvas.addEventListener('webglcontextlost', pictureLost);
+  canvas.addEventListener('webglcontextrestored', pictureBack);
+  // lost while the world was being made, before these listeners were there: told all the same, and taken back at
+  // once should it have come back in the meantime
+  if (renderer.isLost) {
+    pictureLost();
+    if (!renderer.gl.getContext().isContextLost()) pictureBack();
+  }
+  /**
+   * Save and reload (the break card, the picture not back): the page is reloaded only once the shift is saved;
+   * otherwise the card says so, and that the shift can still be exported from it.
+   */
+  const saveAndReload = async (): Promise<void> => {
+    if (await game.save()) {
+      location.reload();
+      return;
+    }
+    notSaved = true;
+    showPicture();
+  };
+
   game.parts.onFrame = (dt) => {
     // with the gamepad, a focus whose control went away is put back where it was: on the open screen, the break
     // card, or the title (ui/focusnav.ts keepFocus; job M6-24)
@@ -436,7 +530,13 @@ async function boot(): Promise<void> {
         game.waypoint = null;
         hud.showHint('hud.waypointReached', 3, 'passing');
       }
+      // the picture not back: at work (a screen closed first), the break card comes up once, with Save and reload
+      if (picture === 'gone' && !goneBreak && !screens.current) {
+        goneBreak = true;
+        if (hud.overlayShown === 'none' || hud.overlayShown === 'prompt') takeBreak();
+      }
     }
+    showPicture();
   };
   game.parts.saveShift = () => (shift && mode === 'play' ? shift.save() : Promise.resolve(false));
 
@@ -768,6 +868,7 @@ async function boot(): Promise<void> {
     if (a === 'settings') openOver(settingsScreen, 'pause');
     else if (a === 'handbook') openOver(handbook, 'pause');
     else if (a === 'export') void shift?.exportCurrent();
+    else if (a === 'reload') void saveAndReload();
     else void shift?.leave();
   };
   input.onLock((locked, byEscape) => {
@@ -1021,6 +1122,7 @@ async function boot(): Promise<void> {
     awayReceipt.relabel();
     endingScreen.relabel();
     title.relabel();
+    pictureNote.relabel();
     renderer.redrawSigns();
   });
   window.addEventListener('resize', () => {
@@ -1063,17 +1165,6 @@ async function boot(): Promise<void> {
     blurred = false;
     syncRunning();
     if (mode !== 'play') refreshTitle();
-  });
-
-  let lostNote: HTMLElement | null = null;
-  canvas.addEventListener('webglcontextlost', () => {
-    lostNote = Hud.notice(ui, t('app.contextLost'));
-  });
-  canvas.addEventListener('webglcontextrestored', () => {
-    renderer.restore(game.sim);
-    lostNote?.remove();
-    lostNote = null;
-    Hud.notice(ui, t('app.contextRestored'), 3);
   });
 
   // the signs are drawn again once the faces are in, should the title not have waited for them all

@@ -175,6 +175,44 @@
   border-radius: 8px;
 }
 
+/* What is the matter with the picture (title.ts setPicture; job M7-1): lost or not back, under the menu, with Reload
+   once it is not back; without WebGL 2, in the menu's place, with what to do and Reload. */
+.title-picture {
+  margin: 1.2rem 0 0;
+  padding: 0.7rem 0.9rem 0.8rem;
+  background: var(--receipt);
+  border: 3px solid var(--cherry);
+  border-radius: 8px;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.title-picture.hidden {
+  display: none;
+}
+
+.title-picture.none {
+  margin-top: 2.2rem;
+}
+
+.title-picture p {
+  margin: 0;
+}
+
+.title-picture p + p {
+  margin-top: 0.55rem;
+}
+
+.title-picture p:first-child {
+  font-weight: 700;
+}
+
+.title-btn.reload {
+  margin-top: 0.9rem;
+  background: var(--butter);
+  font-size: 1.3rem;
+}
+
 /* --- the time cards ------------------------------------------------------------ */
 
 .title-cards {
@@ -727,6 +765,11 @@
 
 .overlay-action {
   font-size: 0.95rem;
+}
+
+/* Save and reload: only while the picture has not come back (job M7-1) */
+.overlay-action.hidden {
+  display: none;
 }
 
 /* The handbook has a page not yet opened: a still dot, not a blink (only two things may blink). */

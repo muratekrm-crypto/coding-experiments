@@ -1041,12 +1041,11 @@ the work does not wait for the answer.
 
 ### Next in M7
 - The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): LG-10 (room on the
-  thinnest band edges, D255, with the late bands of D190) in one slot; M7-1, M7-16, M7-15, M7-17 and M7-8 in
-  the other; then M7-10, M7-12, M7-13, M7-5, M7-4b and M7-11; then M7-14, the final independent review, with
-  its findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the
+  thinnest band edges, D255, with the late bands of D190) in one slot, running since 2026-12-22 at about
+  10:02 UTC; M7-16 (running since about 11:25 UTC), M7-15, M7-17 and M7-8 in the other, after M7-1 (merged);
+  then M7-10, M7-12, M7-13, M7-5, M7-4b and M7-11; then M7-14, the final independent review, with its
+  findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the
   demo.
-- Done in M7 before the M6 exit, in the second slot (D391): M7-2 (D392 to D394), M7-9 (D403 to D411), M7-3
-  (D412, D413), M7-7 (D414 to D417) and M7-4a (D418 to D422).
 - Waiting for the user's word, without stopping the work (D320): the demos of M6-20, M6-19, M6-21 and the M6
   exit; whether the zones' colour wave and light should be stronger (D400); whether a plaque renamed by the
   name check should change again (D413); TOOL-016, a gust called from the Glazier's seat, by feel.
@@ -1799,6 +1798,28 @@ the work does not wait for the answer.
   continue" (the second, third and fourth waves), "Moods sound good" (M6-11), "Looks good" (the comfort
   controls), "Gamepad looks good" (M6-24) and "Sentence is right" (the disclosure's sentence on where the
   brief came from). Not answered yet: the demos of M6-20, M6-19 and M6-21.
+- Demo: the page updated on 2026-12-22 at about 10:04 UTC from the build of fa95de8f, which boots in English
+  and Turkish with no page errors, no failed requests and no test hooks; the message listed what is new
+  since the last demo and asked again about D400, D413, TOOL-016 and the three earlier demos. No answer yet;
+  the work goes on (D320).
+
+### Done in M7
+- Before the M6 exit, in the second slot (D391): M7-2 (D392 to D394), M7-9 (D403 to D411), M7-3 (D412,
+  D413), M7-7 (D414 to D417) and M7-4a (D418 to D422); their notes are in the list under the status near the
+  top.
+- Merged 2026-12-22 at about 11:45 UTC: M7-1 (tier 2, no WebGL 2 or a picture lost while playing, D441 to
+  D444), started at about 10:02 UTC beside LG-10. Without WebGL 2, or with a renderer that cannot be made,
+  the title becomes a page that says why and what to do, with Reload, the language buttons and each saved
+  shift's Export (D441, D442). A lost picture stops nothing: a card where the world was says so while the
+  world, the autosaves, the heads-up display and the screens go on, and the picture that comes back is the
+  one before it (the same draw calls and state hash, a pixel difference of 0); not back after 10 s, the
+  break card comes up once with Save and reload, which reloads only once the shift is saved, and the title
+  offers Reload (D443, D444). TECH-007 and VER-065 done. `npm run check` on the merge: PASS (11/11 steps,
+  797 s). The job's own runs: `webgl.spec.ts` 10 of 10 (its production-build test is in the check),
+  `smoke.spec.ts` 2 of 2, `saves` and `gamepad` 26 of 26, the content tests 131; on the merged tree, after
+  the check, `webgl.spec.ts` 10 of 10 again (2.3 minutes). Pictures, each opened:
+  `docs/screenshots/m7/webgl/` (the page without WebGL in English with a saved shift and in Turkish, the
+  picture lost at work, the break card in Turkish once it is gone, the picture before and after a loss).
 
 ### Open problems
 - Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to
