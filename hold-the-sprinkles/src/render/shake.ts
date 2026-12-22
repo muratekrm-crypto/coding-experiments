@@ -101,6 +101,11 @@ export class ViewShake {
     this.kicks.push({ px, secs, hz, t: 0, dir: this.turn });
   }
 
+  /** Another game on screen: what shook the last one is over. */
+  clear(): void {
+    this.kicks.length = 0;
+  }
+
   /** Kicks still shaking the view. */
   get active(): number {
     return this.kicks.length;

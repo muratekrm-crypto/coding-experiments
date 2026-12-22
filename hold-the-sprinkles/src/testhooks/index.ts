@@ -1146,8 +1146,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         puffs: r.fx.fired.puff,
         puffFor: r.fx.fired.puffFor,
         confetti: r.fx.fired.confetti,
-        // papers of confetti alive now (still to set off, falling or lying on the glaze)
+        // papers of confetti alive now (still to set off, falling or lying on the glaze), and everything that is, of every pool
         confettiAlive: r.fx.confettiAlive(),
+        inAir: r.fx.inAir(),
         juice: { ...r.juice.seen },
         sheens: { ...r.juice.sheens.fired, now: r.juice.sheens.active() },
         trail: { laid: r.juice.trail.laid, wet: r.juice.trail.wet, k: r.juice.trail.uTrailK.value.toArray(), bound: r.juice.trail.uTrailB.value.toArray(), first: r.juice.trail.uTrail.value[0].toArray() },

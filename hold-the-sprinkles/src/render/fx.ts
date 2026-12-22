@@ -1033,35 +1033,47 @@ export class Effects {
     for (const r of this.gusts) if (r && r.until > this.time) alive = true;
     if (!alive) {
       // Everything has finished: hide the pools and rewind the clock.
-      if (this.time !== 0) {
-        this.time = 0;
-        const rewind = (r: Ring): void => {
-          r.mesh.visible = false;
-          r.until = -1;
-          const an = r.anim.array as Float32Array;
-          for (let i = 0; i < r.cap; i++) an[i * 4] = -1e6;
-          r.anim.needsUpdate = true;
-        };
-        rewind(this.shine);
-        rewind(this.sparks);
-        rewind(this.bursts);
-        rewind(this.puffs);
-        rewind(this.confettiRing);
-        for (const r of this.flyers) if (r) rewind(r);
-        for (const r of this.blasts) if (r) rewind(r);
-        for (const r of this.gusts) if (r) rewind(r);
-        const w = this.winds;
-        w.mesh.visible = false;
-        w.until = -1;
-        const b = w.b.array as Float32Array;
-        for (let i = 0; i < WIND_CAP; i++) b[i * 4] = -1e6;
-        w.b.needsUpdate = true;
-      }
+      if (this.time !== 0) this.clear();
     } else {
       this.time += dt;
     }
     this.uFxTime.value = this.time;
     void this.shared;
+  }
+
+  /**
+   * Nothing in the air, on the glaze or still to set off (another game on screen, or everything has finished): every
+   * pool hidden and emptied, and the clock back at zero.
+   */
+  clear(): void {
+    this.time = 0;
+    for (const r of this.rings()) {
+      r.mesh.visible = false;
+      r.until = -1;
+      const an = r.anim.array as Float32Array;
+      for (let i = 0; i < r.cap; i++) an[i * 4] = -1e6;
+      r.anim.needsUpdate = true;
+    }
+    const w = this.winds;
+    w.mesh.visible = false;
+    w.until = -1;
+    const b = w.b.array as Float32Array;
+    for (let i = 0; i < WIND_CAP; i++) b[i * 4] = -1e6;
+    w.b.needsUpdate = true;
+  }
+
+  /** For the feedback tests: everything of every pool alive now (still to set off, in the air, or lying on the glaze). */
+  inAir(): number {
+    let n = 0;
+    for (const r of this.rings()) n += alive(r, this.time);
+    const b = this.winds.b.array;
+    for (let i = 0; i < WIND_CAP; i++) if (b[i * 4] + b[i * 4 + 1] > this.time) n++;
+    return n;
+  }
+
+  /** Every pool made so far, but the wind's, which is a kind of its own. */
+  private rings(): Ring[] {
+    return [this.shine, this.sparks, this.bursts, this.puffs, this.confettiRing, ...this.flyers, ...this.blasts, ...this.gusts].filter((r) => r !== null);
   }
 
   /**

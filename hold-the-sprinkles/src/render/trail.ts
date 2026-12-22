@@ -61,6 +61,15 @@ export class GlossTrail {
     this.laid++;
   }
 
+  /** All dry, and the clock starts again from 0, so that it stays precise. */
+  clear(): void {
+    this.time = 0;
+    this.count = 0;
+    this.head = 0;
+    this.wet = 0;
+    this.uTrailK.value.z = 0;
+  }
+
   /** Once a display frame: move the clock on, drop dried points, and hand the rest to the shader. */
   update(dt: number): void {
     const life = FEEDBACK_TIMES.trail;
@@ -82,11 +91,7 @@ export class GlossTrail {
     }
     this.wet = n;
     if (n === 0) {
-      // all dry: the clock starts again from 0, so that it stays precise
-      this.time = 0;
-      this.count = 0;
-      this.head = 0;
-      this.uTrailK.value.z = 0;
+      this.clear();
       return;
     }
     const mu = u0 + cu / n;

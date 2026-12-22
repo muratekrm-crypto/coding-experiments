@@ -304,8 +304,10 @@ export class GlazierView {
     this.group.visible = false;
   }
 
+  /** Nobody drives it: the figure sits straight when it is next at the wheel. */
   hide(): void {
     this.group.visible = false;
+    this.turn = 0;
     this.lastYaw = NaN;
     this.seeing = false;
   }

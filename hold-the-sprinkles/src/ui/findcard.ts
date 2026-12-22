@@ -72,6 +72,13 @@ export class FindCard {
     this.cash.hidden = tx.cash === null;
   }
 
+  /** Nothing showing (a new shift on screen). */
+  clear(): void {
+    this.timer = 0;
+    this.find = -1;
+    this.el.classList.remove('show');
+  }
+
   update(dt: number): void {
     if (this.timer <= 0) return;
     this.timer -= dt;

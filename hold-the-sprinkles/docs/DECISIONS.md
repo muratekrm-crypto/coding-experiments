@@ -7249,3 +7249,39 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *What the pictures showed.* Looking at them found six faults a player can see (a seam in the glaze
     through the middle of the Pass is the worst). They are job M7-19's, which takes the pictures again where
     a player would see a difference.
+- **D451. Another game on screen starts as on a page just opened: at `Game.setSim` every part of the
+  presentation lets go of what it keeps from frame to frame, and a game saved in the middle of something
+  goes on with its own (M7, job M7-18; JUICE-003, JUICE-005, JUICE-007, JUICE-010, JUICE-011, UI-004).**
+  - *The fault* (found by M7-16, D445) was wider than it looked. `setSim` handed the renderer another world
+    and told no other part; `Juice.clear()` was never called, and missed the wet glaze, the count of pieces
+    in the air and the mouths held for them. A shift begun as a zone was finished had two wipes, 194 pieces
+    in the air and the last shift's notes in its first frame, and its counter rolled up from the old count
+    (the number only goes down). A pour's rattle played on, the last tool was in the hand, the camera came
+    from behind the Glazier, the ceiling fan was still spun up, and "End of frosting" could stand where the
+    tutorial's line belongs. During a second shift's cold open the plain number a screen reader is given was
+    still the last shift's.
+  - *Let go of now.* The picture (`renderer.ts`, `settle`): everything in the air or on the glaze, with its
+    clock; the wipes, the waves, the wet glaze, the tiles whose stragglers are to leap, the confetti owed;
+    the shake; the hand (this game's tool in it, still); the ghost and the ring of a thing being put down;
+    the way there of the busbots and the flies; the lean at the wheel; the outline's pulse; the ceiling
+    fan's spin. The sound (`sfx.ts`, `reset`): every loop and both rattles, with no register; every rate and
+    count; the tiles and pops of the last second; the pluck's scale. The display (`hud.ts`, `newShift`): the
+    banner, the cards, the slip, the hint line and its queue, the prompt, the name under the reticle, what
+    popped, the word at the edge, the tunnel's rings, and fades still running; the counter stands on the new
+    count at once. The glue: a thing being put down, the waypoint, and how far the camera is behind the
+    Glazier.
+  - *A game saved in the middle of something* goes on with it from its first frame: a pour or an unload
+    rattles on and nothing is poured again, a gust has its swath and the fan spun up, a drip's splash is
+    heard from where it lands, a ride is seen from behind, and the zipline's pulley is as far along as the
+    ride. The time away credited as it opens is no longer heard as the crew at work now.
+  - *Kept,* as it neither shows nor sounds in the next game: the page's own clocks, the random streams, the
+    tests' counts, pools and buffers drawn only as far as they are filled, values written before they are
+    read, and hints given once a sitting. One-shot sounds ring out (3.2 s at most), and the room's hum and
+    the jukebox go on: it is the same diner.
+  - *The guard.* `tests/rules/anothergame.test.ts` runs the whole game on a stub page in Node, puts the same
+    game on a used page and on one just opened, and compares every plain field of the renderer, the sound,
+    the display and the glue. State a part keeps from now on is let go of at `setSim`, or listed in the
+    test's `KEPT` with the reason; otherwise, once the test's shift stirs it, the test fails and says so.
+  - *Rejected:* completing `Juice.clear()` only (most of what carried over was elsewhere); clearing in
+    `main.ts` (the page's start and the test hooks call `setSim` too); making the parts anew for each game
+    (every shader and pool again); rolling the counter to the new count (it would go up).

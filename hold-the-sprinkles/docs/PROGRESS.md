@@ -1040,12 +1040,12 @@ the work does not wait for the answer.
 (M6 is done, exit met 2026-12-22, D440; its notes follow M5's below.)
 
 ### Next in M7
-- The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): M7-18 (running since
-  2026-12-22 at about 13:19 UTC) and then M7-8 in one slot; M7-19 (six faults seen in the gallery, running
-  since about 16:52 UTC) in the other, after LG-10 (finished, nothing changed, D449) and M7-5 (the gallery,
-  D450); M7-1, M7-16, M7-15 and M7-17 are merged. Then M7-10, M7-12, M7-13, M7-4b and M7-11; then M7-14, the
-  final independent review, with its findings fixed; last M7-6, `npm ci && npm run verify` from a clean
-  clone and the final report, and the demo.
+- The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): M7-8 (the graphics preset
+  chosen by a benchmark, running since 2026-12-22 at about 19:10 UTC) in one slot; M7-19 (six faults seen in
+  the gallery, running since about 16:48 UTC) in the other. M7-1, M7-16, M7-15, M7-17, LG-10 (nothing
+  changed, D449), M7-5 (the gallery, D450) and M7-18 (nothing carried into another game, D451) are merged.
+  Then M7-10, M7-12, M7-13, M7-4b and M7-11; then M7-14, the final independent review, with its findings
+  fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the demo.
 - Jobs on tiers 2 to 5 start on the newer version of the main model since 2026-12-22 at about 12:12 UTC, as
   the user asked (D446); LG-10 and M7-15 finish on the one they started with.
 - Waiting for the user's word, without stopping the work (D320): the demos of M6-20, M6-19, M6-21, the M6
@@ -1868,6 +1868,20 @@ the work does not wait for the answer.
   since M4, and sometimes the Supply Locker; the Fan Remote's line broken between a number and its unit; the
   tip's note over a commendation plate; the flies' flag offered during the ending; and the room's ceiling
   strips as fine lines on small round things. `npm run check` on the merge: PASS (11/11 steps, 950 s).
+- Merged 2026-12-22 at about 19:26 UTC: M7-18 (tier 2, another game starts with nothing left from the last,
+  D451), started at about 13:19 UTC. The fault was wider than M7-16 had seen: wipes, wet glaze, pieces in
+  the air, the last shift's cards, slip and hints, a pour's rattle, the tool in the hand and the counter's
+  rolling all carried into the next game. Every part of the presentation now lets go of it where another
+  game is put on screen, and a game saved in the middle of a pour, a gust, a drip or a ride goes on with its
+  own. No rule, saved state or `hashState` changed. A new test in Node runs the whole game on a stub page
+  and compares a used page with one just opened, field by field, so a later part that forgets to let go
+  fails it. JUICE-003, JUICE-005, JUICE-007, JUICE-010, JUICE-011 and UI-004 have the new tests in their
+  evidence. `npm run check` on the merge: PASS (11/11 steps, 912 s). The job's own runs:
+  `anothergame.test.ts` 11 and `anothergame.spec.ts` 3, all of which failed on the base and pass now; the
+  rules with 30 find seeds (698), the content and sound tests (205); and 81 more browser tests, the 15 specs
+  that touch what changed, run before the job's last three lines (the zipline's pulley), 11 of them again
+  after. Found on the way, for M7-13: a sales slip printed just before clocking out can stand behind the
+  title.
 
 ### Open problems
 - Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to
@@ -1920,6 +1934,9 @@ the work does not wait for the answer.
   took in the exit's first verify (D438).
 - The drip's two-second money pop covers the first word of a commendation card's header at 1280 x 720 (D390;
   M7-13).
+- A sales slip printed just before clocking out can stand behind the title for up to 3.5 s:
+  `src/ui/title.css` hides the other pieces that show themselves and misses `.hud-slip` (seen by M7-18 with
+  the classes put on by hand; M7-13).
 - The colour wave and a zone's light are faint in full frames (2.5 to 8% of the flash budget): they can be
   made stronger if the user asks (D400; M6-21's demo).
 - The rules' list of removed cells drops what is over 4,096 a frame without notice (D401; M7-13).

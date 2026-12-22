@@ -11,7 +11,8 @@
 // says otherwise where the same sound means something else.
 
 import { TOOL_RIDE, TOOL_VAC } from '../content/tools.ts';
-import { DU, DV, GU_MASK, GU_SHIFT, V_MAX, surfDist } from '../sim/geom.ts';
+import { TRAVEL } from '../content/travel.ts';
+import { DU, DV, GU_MASK, GU_SHIFT, V_MAX, surfDist, tileCenterU, tileCenterV } from '../sim/geom.ts';
 import { BTN_USE, SRC_ANTS, SRC_BOTS, SRC_BRUSH, SRC_FLIES, SRC_FLIES_PARKED, SRC_POSTS, SRC_RIDE, SRC_SCRAPER, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
 import type { FlyPose } from '../render/moments.ts';
 import type { AudioEngine, LoopHandle } from './engine.ts';
@@ -160,15 +161,17 @@ interface Rattle {
   /** The register's level owed when a run that was never heard has rattled RUN_HEARD; -1 while none is owed. */
   ring: number;
 }
+/** No pour and no unload under way. */
+const AT_REST: Readonly<Rattle> = { loop: null, gain: 0, time: 0, tallyIn: 0, frames: 0, ring: -1 };
 
 export class Sfx {
   private readonly audio: AudioEngine;
   private step = -1;
   private lastPluck = -1e9;
-  private readonly pour: Rattle = { loop: null, gain: 0, time: 0, tallyIn: 0, frames: 0, ring: -1 };
-  private readonly unload: Rattle = { loop: null, gain: 0, time: 0, tallyIn: 0, frames: 0, ring: -1 };
+  private readonly pour: Rattle = { ...AT_REST };
+  private readonly unload: Rattle = { ...AT_REST };
   private nearFull = false;
-  /** Seconds since start, on the presentation clock. */
+  /** Seconds since the game on screen was put there, on the presentation clock. */
   private now = 0;
   private lastBuy = -1e9;
   /** When a plaque's sound last played: plaques that go up together are heard once. */
@@ -197,8 +200,6 @@ export class Sfx {
   private readonly motor: Hum = { name: 'vacMotor', loop: null, quiet: 0 };
   private readonly engine: Hum = { name: 'engine', loop: null, quiet: 0 };
   private readonly pulley: Hum = { name: 'zip', loop: null, quiet: 0 };
-  /** Ticks of the zipline ride under way (from its start event). */
-  private zipTicks = 0;
   /** Seconds the Glazier has stood still. */
   private idle = 0;
   /** The housefly's buzz while its wings beat; where the drip on its way lands. */
@@ -257,13 +258,7 @@ export class Sfx {
         const r = ev.t === 'pourStart' ? this.pour : this.unload;
         // a run still being heard out is closed first, with its register
         if (r.ring >= 0) this.closeRun(r, r.ring);
-        r.loop?.stop();
-        r.loop = a.loop('rattle');
-        r.gain = Math.min(1, 0.45 + sim.d.pourRate / 60);
-        r.loop.setGain(r.gain);
-        r.time = 0;
-        r.tallyIn = 0;
-        r.frames = 0;
+        this.openRun(r, sim);
         break;
       }
       case 'pourEnd':
@@ -315,7 +310,6 @@ export class Sfx {
         break;
       case 'travelStart':
         if (ev.kind === 'tube') a.play('whoosh');
-        else this.zipTicks = ev.ticks;
         break;
       case 'travelEnd':
         a.play('land', { rate: ev.kind === 'tube' ? 1.15 : 0.9 });
@@ -415,8 +409,67 @@ export class Sfx {
         if (g > 0.01) a.play('pickup', { gain: g, rate: 0.8, bus: 'ambience', merge: BURST_MERGE });
         break;
       }
+      case 'away':
+        // the time away credited at once: what the crew took meanwhile is not being taken now
+        this.crewLast = -1;
+        break;
       default:
         break;
+    }
+  }
+
+  /**
+   * Another game on screen (app/game.ts setSim): what sounded in the last one stops, and nothing of it is measured
+   * against this one, so that this one sounds as on a page just opened. One saved in the middle of a pour or an
+   * unload rattles on with its own, and the splash of a drip on its way is heard from where it lands. The room hums
+   * on: it is the same diner.
+   */
+  reset(sim: Sim): void {
+    const s = sim.s;
+    this.now = 0;
+    for (const h of [this.motor, this.engine, this.pulley, this.buzz, this.swarm, this.crew, ...this.tex]) {
+      h.loop?.stop();
+      h.loop = null;
+      h.quiet = 0;
+    }
+    this.shimmer?.stop();
+    this.shimmer = null;
+    this.shimmerQuiet = 0;
+    this.crackle?.stop();
+    this.crackle = null;
+    this.crackleQuiet = 0;
+    // no rate runs on, and the counts start from this game's: what the two differ by was taken by nobody
+    for (const x of this.tex) {
+      x.last = -1;
+      x.rate = 0;
+    }
+    this.swarmLast = this.crewLast = -1;
+    this.swarmRate = this.crewRate = 0;
+    this.buzzLevel = this.swarmLevel = this.crewLevel = 0;
+    this.tiles.length = 0;
+    this.pops.length = 0;
+    this.popsNow = 0;
+    this.popNext = 0;
+    this.popNear = 0;
+    this.idle = 0;
+    // the first pluck, purchase and plaque follow none, and the pouch has not been said to be nearly full
+    this.step = -1;
+    this.buyStreak = 0;
+    this.lastPluck = this.lastBuy = this.lastPlaque = -1e9;
+    this.nearFull = false;
+    // a rattle stops with no register, the one still owed to a run that was never heard with it
+    this.pour.loop?.stop();
+    this.unload.loop?.stop();
+    Object.assign(this.pour, AT_REST);
+    Object.assign(this.unload, AT_REST);
+    if (s.pourInlet >= 0) this.openRun(this.pour, sim);
+    if (s.unloadInlet >= 0) this.openRun(this.unload, sim);
+    // this game's was heard before it was saved: ended in the first tick, it closes at once with its register
+    this.pour.frames = this.unload.frames = 1;
+    this.noteColonies(sim);
+    if (s.dripTiles.length > 0) {
+      this.dripU = tileCenterU(s.dripTiles[0]);
+      this.dripV = tileCenterV(s.dripTiles[0]);
     }
   }
 
@@ -523,13 +576,7 @@ export class Sfx {
   frame(sim: Sim, dt: number, live = true): void {
     this.now += dt;
     const s = sim.s;
-    // where each colony stood as of this frame: a box that moves itself is heard where it was picked up
-    this.colonyWas.length = s.colonies.length;
-    for (let i = 0; i < s.colonies.length; i++) {
-      const w = this.colonyWas[i] ?? (this.colonyWas[i] = { u: 0, v: 0 });
-      w.u = s.colonies[i].u;
-      w.v = s.colonies[i].v;
-    }
+    this.noteColonies(sim);
     // Many tiles a second: one shimmer whose brightness follows the rate.
     const tps = this.tilesPerSec();
     if (tps > SHIMMER_ABOVE) {
@@ -613,7 +660,7 @@ export class Sfx {
     this.idle = Math.abs(p.rideV) < 0.2 ? this.idle + dt : 0;
     const eng = engineLevel(p.rideV, sim.d.rideSpeed, this.idle);
     this.hum(this.engine, live && still && p.tool === TOOL_RIDE, eng.gain, eng.rate, dt);
-    const zip = zipLevel(this.zipTicks > 0 ? 1 - p.travelT / this.zipTicks : 0);
+    const zip = zipLevel(1 - p.travelT / TRAVEL.zipTicks);
     this.hum(this.pulley, live && p.travelT > 0 && p.travelKind === 1, zip.gain, zip.rate, dt);
     this.rattle(this.pour, live, s.pourInlet >= 0, dt);
     this.rattle(this.unload, live, s.unloadInlet >= 0, dt);
@@ -624,6 +671,28 @@ export class Sfx {
     } else if (this.nearFull && fill < 0.5) {
       this.nearFull = false;
     }
+  }
+
+  /** Where each colony stands as of this frame: a box that moves itself is heard where it was picked up. */
+  private noteColonies(sim: Sim): void {
+    const at = sim.s.colonies;
+    this.colonyWas.length = at.length;
+    for (let i = 0; i < at.length; i++) {
+      const w = this.colonyWas[i] ?? (this.colonyWas[i] = { u: 0, v: 0 });
+      w.u = at[i].u;
+      w.v = at[i].v;
+    }
+  }
+
+  /** A pour or an unload under way: its rattle, as loud as the pour is fast. */
+  private openRun(r: Rattle, sim: Sim): void {
+    r.loop?.stop();
+    r.loop = this.audio.loop('rattle');
+    r.gain = Math.min(1, 0.45 + sim.d.pourRate / 60);
+    r.loop.setGain(r.gain);
+    r.time = 0;
+    r.tallyIn = 0;
+    r.frames = 0;
   }
 
   /**

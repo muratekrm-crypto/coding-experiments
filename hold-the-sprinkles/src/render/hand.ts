@@ -551,6 +551,15 @@ export class Hand {
     this.jabs++;
   }
 
+  /** Another game on screen: its tool is in the hand already, held still. What the hand was doing in the last one is over. */
+  reset(tool: number): void {
+    this.shown = tool;
+    this.swap = this.jab = this.dab = this.clickT = this.dullT = 1;
+    this.twitch = this.lean = this.hum = this.kick = this.shove = this.load = 0;
+    this.rest = this.bobAmp = this.swayX = this.swayY = 0;
+    this.wasPulling = false;
+  }
+
   setAspect(aspect: number): void {
     this.camera.aspect = aspect;
     // Keep the tool the same size on narrow screens: the vertical angle widens below 4:3.

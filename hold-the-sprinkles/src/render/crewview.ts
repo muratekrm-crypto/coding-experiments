@@ -148,6 +148,11 @@ export class CrewView {
     return m;
   }
 
+  /** Another game on screen: its busbots are drawn where it has them, not driving over from where the last one's were. */
+  reset(): void {
+    for (const d of this.draw) d.set = false;
+  }
+
   update(sim: Sim, dt: number, blobs: number[]): void {
     const zip = sim.d.zipline >= 1;
     for (const t of this.towers) t.visible = zip;

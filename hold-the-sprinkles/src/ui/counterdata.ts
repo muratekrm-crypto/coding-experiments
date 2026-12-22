@@ -129,13 +129,14 @@ export class CounterMotion {
     return this.gap !== 0 || this.rate !== 0 || this.flips.length > 0;
   }
 
-  /** A new true count: rolled to (counting down as a rule; up for another shift), or shown at once. */
+  /** A new true count: rolled to (counting down as a rule; up as a new shift opens), or shown at once, every wheel at rest. */
   set(value: number, instant: boolean): void {
     if (instant) {
       this.count = value;
       this.gap = 0;
       this.rate = 0;
       this.shownN = value;
+      this.flips.length = 0;
       return;
     }
     if (value === this.count) return;

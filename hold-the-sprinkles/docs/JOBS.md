@@ -206,6 +206,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   (`src/render/juice.ts`, since M6-21) is never called, so the sheens, the queue of leaping stragglers and
   the confetti still owed can carry for a moment into a new shift, a Second Helping or a save loaded from
   the title. Clear them where the presentation is handed another game, with a test that fails without it.
+  *Ran 2026-12-22, merged* (job M7-18; D451): far more than the effects carried over, and all of it is let
+  go of now.
 - Recurring: a demo for the user after each big update.
 
 ## Tier 3: medium
@@ -495,7 +497,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   would; the time card of an earlier save that cannot be opened shows the stamp 'Damaged' where its dialog
   says 'earlier version' (D407). Note from M6-25a: `tests/e2e/comfort.spec.ts` sets an option through the
   test hook (`__hts.settings`) 30 times and through the screen's own rows 38 times; sweep each test that
-  calls the game directly for a real-input counterpart (VER-066).
+  calls the game directly for a real-input counterpart (VER-066). Notes from M7-18 (D451): a sales slip
+  printed just before clocking out can stand behind the title for up to 3.5 s (`src/ui/title.css` hides
+  seven such pieces while the title is up and misses `.hud-slip`); and a game saved in the middle of a pour
+  that pays off a credit prints its slip without the credit's line.
 - **S-4** (stretch) The second order: "one everything bagel, hold everything".
 - **LG-9** The last late-game band, and room (D249): the best-payback policy's longest gap on seed 22
   under 4 minutes (4:10 now) with every other band still met under D237; room on the tightest edges

@@ -570,7 +570,7 @@ export class GameRenderer {
     return this.lost;
   }
 
-  /** Load a world: textures, the near field, and the Pass with its signs. */
+  /** Put a game on screen: its world's textures, the near field, the Pass with its signs; and nothing of the last game's (settle). */
   setWorld(sim: Sim): void {
     this.tex.setWorld(sim);
     // a shift loaded or begun starts in its own time of day at once
@@ -613,6 +613,33 @@ export class GameRenderer {
     this.donut.uBlobCount.value = this.passBlobs;
     this.lanes.reset();
     this.atlas.redraw();
+    this.settle(sim);
+  }
+
+  /**
+   * Another game is on screen: nothing the last one set off goes on in it (job M7-18), neither what was in the air,
+   * on the glaze or shaking the view, nor what the hand was doing or about to put down, nor the way there of the
+   * busbots, the flies and the figure at the wheel, nor the colours in the pouch and the spin a gust gave the
+   * ceiling fan. A game saved in the middle of a pour or a gust goes on with its own.
+   */
+  private settle(sim: Sim): void {
+    const s = sim.s;
+    this.fx.clear();
+    this.juice.clear();
+    this.shake.clear();
+    this.hand.reset(s.p.tool);
+    this.setGhost(null, 0, 0, false, 0);
+    this.crew.reset();
+    this.glazier.hide();
+    // the flies are at their places before the first frame: what they finish in its first tick leaps to them there
+    this.swarm.update(sim, s.p.u, s.p.v, s.p.aimYaw, 0, this.reducedMotion);
+    this.pulse = 0;
+    this.pouchMix.fill(0);
+    // what went down before the save is not poured again
+    this.pourSeen = s.pourInlet >= 0 ? s.pourRunN : 0;
+    // the swath from where the gust is now to where it will stop, the fan that sent it still spun up
+    this.fanBoost = s.gust !== null ? 1 : 0;
+    if (s.gust !== null) this.setGustLeg(s.gust.u, s.gust.v, s.gust.yaw, s.gust.left);
   }
 
   /** Copy the time of day's light into the shaders' uniforms (the key light is dimmed per frame by the mug). */

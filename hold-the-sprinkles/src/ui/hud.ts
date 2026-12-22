@@ -681,16 +681,36 @@ export class Hud {
   }
 
   /**
-   * A new shift (a new game or a save loaded): hints and notices still waiting from the last one, or
-   * showing, belong to it, so they go.
+   * Another game on screen (app/game.ts setSim: a new shift, a save loaded, a Second Helping): what the last one
+   * had to say, showing or waiting, belongs to it, so it goes: its hints and notices, cards and banner, its sales
+   * slip, the money, the stars and the stat that popped, the word at the edge. The counter stands on this game's
+   * count at once, as on a page just opened: it does not roll there from the last one's.
    */
   newShift(): void {
     this.plaqueCard.clear();
+    this.findCard.clear();
     this.line.clear();
     this.drawHint();
+    this.endBanner();
+    this.endSlip();
+    this.popTimer = this.statTimer = this.starsPopTimer = this.edgeTimer = 0;
+    this.starsPopN = 0;
+    for (const e of [this.moneyPop, this.statFlash, this.starsPop, this.prompt, this.reticleName]) e.classList.remove('show');
+    this.shown.prompt = this.shown.name = '';
+    this.pouch.classList.remove('bounce');
+    this.reticle.classList.remove('pulse');
+    this.counter.el.classList.remove('glow');
+    // hidden here, the tunnel starts its rings again if this game is in the middle of a ride
+    this.travel.classList.add('hidden');
+    this.sincePluck = NAME_QUIET;
+    this.pourOwed = this.unloadOwed = false;
     this.bellCalled = false;
     this.forkHintDue = false;
     this.fanHintDue = false;
+    this.first = true;
+    this.shown.remaining = -1;
+    // at once: what was fading or moving to its end does not go on over this game
+    for (const a of this.root.getAnimations({ subtree: true })) a.cancel();
   }
 
   /**
@@ -706,6 +726,8 @@ export class Hud {
         this.coldOn = true;
         this.root.classList.add('cold-open');
         this.counter.set(0, true);
+        // the plain number beside the wheels is this shift's while they roll up to it, not the last one's
+        this.counterValue.textContent = fmtInt(f.sim.s.remaining);
       }
       this.root.classList.toggle('cold-quiet', !c.counter);
       this.counter.set(c.count, f.reducedMotion);
@@ -838,6 +860,12 @@ export class Hud {
     this.banner.classList.add('show');
     this.root.classList.add('banner-up');
     this.bannerTimer = kind === 'milestone' ? BANNER_SECONDS : LAST_CALL_SECONDS;
+  }
+
+  private endBanner(): void {
+    this.bannerTimer = 0;
+    this.banner.classList.remove('show');
+    this.root.classList.remove('banner-up');
   }
 
   /** Money paid pops under the wages for two seconds, with a note on what it was (in the language of the moment). */
@@ -1173,10 +1201,7 @@ export class Hud {
     this.forkGauge.update(f.sim);
     if (this.bannerTimer > 0) {
       this.bannerTimer -= f.dt;
-      if (this.bannerTimer <= 0) {
-        this.banner.classList.remove('show');
-        this.root.classList.remove('banner-up');
-      }
+      if (this.bannerTimer <= 0) this.endBanner();
     }
 
     const cap = Math.max(1, Math.round(d.pouchCap));

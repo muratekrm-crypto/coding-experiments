@@ -192,11 +192,18 @@ export class Game {
     this.syncPrev();
   }
 
-  /** Swap in another game (new shift, loaded save, test seed). */
+  /**
+   * Swap in another game (new shift, loaded save, test seed). It starts as on a page just opened: nothing the last
+   * one had under way is seen, heard or read in it (job M7-18). Each part lets go of what it keeps from frame to
+   * frame: the picture (renderer.ts setWorld), the sound (sfx.ts reset), the display (hud.ts newShift), and here
+   * the glue's own. One saved in the middle of something (a pour, a gust, a drip, a ride) goes on with that.
+   */
   setSim(sim: Sim, yaw: number, pitch: number): void {
     this.sim = sim;
     refreshDerived(sim);
     this.parts.renderer.setWorld(sim);
+    this.parts.sfx.reset(sim);
+    this.parts.hud.newShift();
     this.parts.controls.setView(yaw, pitch);
     this.parts.controls.release();
     // a command meant for the game that was on screen does not carry over
@@ -210,7 +217,16 @@ export class Game {
     this.finale.reset(sim);
     this.ending.reset(sim);
     this.coldOpen.stop();
+    this.interact.cancel();
+    this.waypoint = null;
+    // behind the Glazier, or not, from the first frame: the view does not travel there from the last game's
+    this.third = this.thirdPerson() ? 1 : 0;
     this.syncPrev();
+  }
+
+  /** The player drives the Glazier, seen from behind it (settings). */
+  private thirdPerson(): boolean {
+    return this.sim.s.p.tool === TOOL_RIDE && this.parts.settings.s.rideCamera === 'third';
   }
 
   static newSim(world: World): Sim {
@@ -421,7 +437,7 @@ export class Game {
       coldDone = (beats & COLD_DONE) !== 0;
     }
     v.cold = this.coldOpen.active ? this.coldOpen.view : null;
-    const thirdTo = riding && st.rideCamera === 'third' ? 1 : 0;
+    const thirdTo = this.thirdPerson() ? 1 : 0;
     this.third = st.reducedMotion ? thirdTo : thirdTo > this.third ? Math.min(thirdTo, this.third + dt / 0.35) : Math.max(thirdTo, this.third - dt / 0.35);
     v.third = this.third;
     v.orbit = 4.6 + this.sim.d.deckWidth * 0.55;

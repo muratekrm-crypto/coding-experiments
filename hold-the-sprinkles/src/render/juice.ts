@@ -180,12 +180,23 @@ export class Juice {
     }
   }
 
-  /** A new shift: nothing carries over. */
+  /**
+   * Another game on screen (renderer.setWorld): nothing carries over. The wipes and the waves, the wet glaze, the
+   * tiles whose stragglers were to leap, the confetti owed, the pieces counted as in the air and the mouths held
+   * for them all go. The inlets' counters know the game they belong to (counters.ts), and the rest is worked out
+   * anew in each frame that reads it.
+   */
   clear(): void {
     this.sheens.clear();
+    this.trail.clear();
     this.nTiles = 0;
     this.confettiZones = 0;
     this.confettiOwed = 0;
+    this.aloftUntil.fill(0);
+    this.aloftN.fill(0);
+    this.aloftK = 0;
+    this.leapUntil.fill(0);
+    this.lastFxTime = 0;
   }
 
   /**
