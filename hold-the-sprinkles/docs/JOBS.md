@@ -193,7 +193,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   is tested); the page hidden and shown again with hold-or-toggle or the lane lock on (PACE-050:
   `comfort.spec.ts`' background test hides it with nothing toggled). Each through real input, with its
   ledger row. Run at tier 3, as its brief says (2026-12-22): three tests through real input, one of them
-  perhaps under pointer lock.
+  perhaps under pointer lock. *Ran 2026-12-22, merged* (job M7-15; D447): two faults found and fixed in the
+  locker.
 - **M7-16** The inlets' counters follow their inlets when one is picked up (job M6-16b).
   `src/render/counters.ts` keeps each inlet's counter by its place in the list, and the `pickup` event
   carries no index (`src/sim/place.ts`), so after an inlet is picked up the counters of the inlets after it

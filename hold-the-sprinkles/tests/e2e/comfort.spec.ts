@@ -12,6 +12,7 @@ import { mkdirSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { PAN_MAX } from '../../src/app/look.ts';
 import { PARTY, partyMc } from '../../src/content/party.ts';
+import { TOOL_TUNING } from '../../src/content/tools.ts';
 import { TRAVEL } from '../../src/content/travel.ts';
 import { CONFETTI_START } from '../../src/render/party.ts';
 import { verticalFov } from '../../src/render/renderer.ts';
@@ -1378,6 +1379,129 @@ test('pausing in the background: off, the world runs on with the window blurred 
   expect((await state(page)).running).toBe(true);
   expect(await run(1)).toBe(60);
   // the focus alone, with the page in view: stopped too (tests/e2e/pause.spec.ts goes through that one)
+});
+
+test("the page hidden stops the player's own tools, whatever is toggled or locked: the tool toggled on, the lane lock and auto-walk on; shown again, none of it is on, and the player did nothing meanwhile", async ({ page }) => {
+  // docs/SPEC.md, "Away progress": "The player's own tools stop the moment the page is hidden, whatever is toggled or
+  // locked." Out on the frosting, the tweezers aimed at the nearest sprinkle. The page is hidden as the background test
+  // above hides it (the window blurred, then the page hidden), and frames go on while it is hidden: a hidden page draws
+  // none, but if it did, the player's tools would still take nothing. (Eight metres out the frosting is still the first
+  // zone's, where the tweezers work.)
+  await begin(page, `${OUT_THERE(8)}
+    const tg = h.nearestTarget();
+    if (!tg) throw new Error('nothing within reach to pluck');
+    h.look(tg.yaw, tg.pitch);
+    h.advance(0.2, 10);`);
+  const away = (): Promise<void> =>
+    page.evaluate(() => {
+      window.dispatchEvent(new Event('blur'));
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+  const back = (): Promise<void> =>
+    page.evaluate(() => {
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'visible' });
+      document.dispatchEvent(new Event('visibilitychange'));
+      window.dispatchEvent(new Event('focus'));
+    });
+  interface Mine {
+    tick: number;
+    plucked: number;
+    pouchN: number;
+    money: number;
+    removedBy: number[];
+    player: St['player'];
+    buttons: number;
+    aim: { n: number };
+  }
+  const mine = (): Promise<Mine> => page.evaluate(() => window.__hts!.state() as unknown as Mine);
+  /** What the player has taken and earned and where they stand: unchanged while the page is hidden (the world's tick moves on). */
+  const theirs = (m: Mine) => ({ plucked: m.plucked, pouchN: m.pouchN, money: m.money, removedBy: m.removedBy, u: m.player.u, v: m.player.v, dist: m.player.dist });
+  const using = (m: Mine): boolean => (m.buttons & BTN_USE) !== 0;
+  const foot = page.locator('.tool-foot');
+
+  // --- the tool toggled on ---
+  await openSettingsFromBreak(page);
+  await page.click('#set-useMode [data-value="toggle"]');
+  await expect(page.locator('#set-useMode [data-value="toggle"]')).toHaveAttribute('aria-checked', 'true');
+  await backToWork(page);
+  const a = await mine();
+  await page.mouse.click(640, 400);
+  await tick(page, 1.5);
+  const b = await mine();
+  // on with the button up, and plucking
+  expect(using(b)).toBe(true);
+  expect(b.plucked).toBeGreaterThan(a.plucked);
+  // the tweezers take what is under the reticle a little at a time: aimed at the next sprinkle (a staged look, no
+  // frame between it and the page hidden), so that there is something for them to take while it is hidden
+  await page.evaluate(() => {
+    const tg = window.__hts!.nearestTarget();
+    if (!tg) throw new Error('nothing within reach to pluck');
+    window.__hts!.look(tg.yaw, tg.pitch);
+  });
+  // hidden: the tool stops at once; two seconds of frames take nothing, though the world goes on and the sprinkle
+  // is under the reticle all the while
+  await away();
+  await tick(page, 2);
+  const c = await mine();
+  expect(using(c)).toBe(false);
+  expect(c.tick - b.tick).toBeGreaterThanOrEqual(120);
+  expect(c.aim.n).toBeGreaterThan(0);
+  expect(theirs(c)).toEqual(theirs(b));
+  // shown again: still off, and still nothing taken
+  await back();
+  await tick(page, 1);
+  const d = await mine();
+  expect(using(d)).toBe(false);
+  expect(d.aim.n).toBeGreaterThan(0);
+  expect(theirs(d)).toEqual(theirs(b));
+  // it was there to take: the next click toggles the tool on again and it plucks; one more puts it away
+  await page.mouse.click(640, 400);
+  await tick(page, 1.5);
+  const e = await mine();
+  expect(using(e)).toBe(true);
+  expect(e.plucked).toBeGreaterThan(d.plucked);
+  await page.mouse.click(640, 400);
+  await tick(page, 0.3);
+  expect(using(await mine())).toBe(false);
+
+  // --- the lane lock and auto-walk on ---
+  await page.keyboard.press('KeyC');
+  await tick(page);
+  await expect(foot).toContainText('lane lock');
+  await page.keyboard.press('KeyZ');
+  await tick(page, 1);
+  const f0 = await mine();
+  await tick(page, 0.5);
+  const f = await mine();
+  const pace = (f.player.dist - f0.player.dist) / 0.5;
+  expect(pace).toBeGreaterThan(1);
+  // hidden: the walk stops at once (no further than the stride stops in: from the pace, at the walk's deceleration),
+  // and then nothing of the player moves for two seconds of frames
+  await away();
+  await tick(page, 0.1);
+  const g = await mine();
+  expect(g.player.dist - f.player.dist).toBeLessThanOrEqual((pace * pace) / (2 * TOOL_TUNING.walkAccel) + pace / 60 + 1e-6);
+  await tick(page, 2);
+  const g2 = await mine();
+  expect(g2.tick - g.tick).toBeGreaterThanOrEqual(120);
+  expect(theirs(g2)).toEqual(theirs(g));
+  await expect(foot).not.toContainText('lane lock');
+  // shown again: no auto-walk (standing still with no key held) and no lane lock (the walk follows the view again)
+  await back();
+  await tick(page, 1);
+  const h = await mine();
+  expect(theirs(h)).toEqual(theirs(g));
+  await expect(foot).not.toContainText('lane lock');
+  await page.keyboard.down('KeyW');
+  await tick(page, 0.3);
+  await drag(page, 400, 0, { frames: 2 });
+  await tick(page, 0.3);
+  await page.keyboard.up('KeyW');
+  const k = await state(page);
+  expect(k.player.dist - h.player.dist).toBeGreaterThan(0.5);
+  expect(Math.abs(turn(k.camera.yaw, g.player.yaw))).toBeGreaterThan(0.5);
+  expect(Math.abs(turn(k.player.yaw, k.camera.yaw))).toBeLessThan(1e-9);
 });
 
 test('payback estimates: on, the Supply Locker says when a purchase pays for itself; off, it says nothing of it', async ({ page }) => {

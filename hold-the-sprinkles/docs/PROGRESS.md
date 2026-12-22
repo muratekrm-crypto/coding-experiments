@@ -1042,7 +1042,7 @@ the work does not wait for the answer.
 ### Next in M7
 - The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): LG-10 (room on the
   thinnest band edges, D255, with the late bands of D190) in one slot, running since 2026-12-22 at about
-  10:02 UTC; M7-15 (running since about 12:05 UTC), M7-17, M7-18 and M7-8 in the other, after M7-1 and M7-16
+  10:02 UTC; M7-17 (running since about 13:16 UTC), M7-18 and M7-8 in the other, after M7-1, M7-16 and M7-15
   (merged); then M7-10, M7-12, M7-13, M7-5, M7-4b and M7-11; then M7-14, the final independent review, with
   its findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the
   demo.
@@ -1832,6 +1832,16 @@ the work does not wait for the answer.
   `heard.test.ts`, which failed on the base and pass now; the rules with 30 find seeds (687), the content
   and sound tests (199), the random play (3); `juice.spec.ts`' counter test and `perkview.spec.ts`' colonies
   on the move, 2 of 2. Found on the way: the effects are never cleared for another game (M7-18).
+- Merged 2026-12-22 at about 13:32 UTC: M7-15 (tier 3, the three tests the M6 exit's sweep found missing,
+  D447), started at about 12:05 UTC. A row nearly affordable is seen on screen, with its half coin and its
+  bar, in English and Turkish; a held mouse button, Enter and Space are timed and counted; the locker's page
+  and scroll are checked to the pixel; and the page is hidden with the tool toggled on, and with the lane
+  lock and auto-walk on, and nothing of the player moves. Two faults found and fixed in `src/ui/catalog.ts`:
+  a held buy repeated every 0.133 s at 60 frames a second instead of every 0.12 s, and the locker opened
+  scrolled to its focused row instead of where it was left. ECO-020, ECO-021 and PACE-050 done. `npm run
+  check` on the merge: PASS (11/11 steps, 856 s). The job's own runs: `locker.spec.ts` 4 of 4,
+  `comfort.spec.ts` 31 of 31, `gamepad.spec.ts`' three catalog tests, `toy.lock.spec.ts` 1 of 1, the content
+  tests 131; the new tests failed before the fixes. Pictures, each opened: `docs/screenshots/m7/locker/`.
 
 ### Open problems
 - Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to

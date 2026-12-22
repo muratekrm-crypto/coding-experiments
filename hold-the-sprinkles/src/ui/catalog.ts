@@ -23,6 +23,8 @@ export const NEAR_SHARE = 0.7;
 /** Hold to buy: first repeat after this long, then one purchase per interval. */
 const HOLD_FIRST = 0.35;
 const HOLD_EVERY = 0.12;
+/** A repeat due within this much of the frame counts as due (frame times added up are not exact: 21 sixtieths fall short of 0.35). */
+const HOLD_SLACK = 1e-6;
 /** Locked items shown per group: the next one or two, no more. */
 const LOCKED_SHOWN = 2;
 
@@ -274,8 +276,11 @@ export class CatalogScreen {
     this.showPage(this.page, false);
     this.paybackIn = 0;
     this.frame(0);
-    const row = this.order[Math.min(this.focus, this.order.length - 1)];
-    if (row) this.focusRow(row, true);
+    // the page opens where it was left: the focus goes to the row it was on if that row is in view, else to the
+    // first row in view, and the list is not scrolled to it (it used to be: a page scrolled away from its focused
+    // row opened scrolled back to that row)
+    const row = this.rowInView(this.order[Math.min(this.focus, this.order.length - 1)]);
+    if (row) this.focusRow(row, true, 'stay');
   }
 
   hide(): void {
@@ -285,7 +290,8 @@ export class CatalogScreen {
     (document.activeElement as HTMLElement | null)?.blur?.();
   }
 
-  private showPage(b: Branch, keepFocusTop: boolean): void {
+  /** Show page `b` at the scroll it was left at; `focusTop`: the focus to the first of its rows in view (a page turned to). */
+  private showPage(b: Branch, focusTop: boolean): void {
     if (this.page !== b) this.scroll.set(this.page, this.list.scrollTop);
     this.page = b;
     this.visited.add(b);
@@ -296,9 +302,11 @@ export class CatalogScreen {
     }
     this.layout();
     this.list.scrollTop = this.scroll.get(b) ?? 0;
-    if (keepFocusTop) {
+    if (focusTop) {
       this.focus = 0;
-      if (this.order[0]) this.focusRow(this.order[0], true);
+      // the first row in view: the page's first row at its top, or the first one showing where it was scrolled to
+      const row = this.rowInView(undefined);
+      if (row) this.focusRow(row, true, 'stay');
     }
   }
 
@@ -322,18 +330,33 @@ export class CatalogScreen {
     }
   }
 
-  /** Mark a row as the focus; `move` focuses its button, scrolled into view (`ends`: to the list's very end at its first or last row). */
-  private focusRow(row: Row, move: boolean, ends = false): void {
+  /**
+   * Mark a row as the focus; `move` focuses its button, which `scroll` brings into view: 'nearest' as little as
+   * it takes, 'ends' to the list's very end at its first or last row, 'stay' not at all (the row is in view).
+   */
+  private focusRow(row: Row, move: boolean, scroll: 'nearest' | 'ends' | 'stay' = 'nearest'): void {
     const i = this.order.indexOf(row);
     if (i >= 0) this.focus = i;
     for (const r of this.order) r.root.classList.toggle('focus', r === row);
     if (move) {
       row.buy.focus({ preventScroll: true });
+      if (scroll === 'stay') return;
       // moved through the rows, the first shows its group's heading above it, and the last the end of the list (D348)
-      if (ends && i === 0) this.list.scrollTop = 0;
-      else if (ends && i === this.order.length - 1) this.list.scrollTop = this.list.scrollHeight;
+      if (scroll === 'ends' && i === 0) this.list.scrollTop = 0;
+      else if (scroll === 'ends' && i === this.order.length - 1) this.list.scrollTop = this.list.scrollHeight;
       else row.root.scrollIntoView({ block: 'nearest' });
     }
+  }
+
+  /** `prefer` if it is a row of the page wholly in view, else the first row whose top is in view (else the first row). */
+  private rowInView(prefer: Row | undefined): Row | undefined {
+    const box = this.list.getBoundingClientRect();
+    const top = (r: Row): number => r.root.getBoundingClientRect().top;
+    if (prefer && this.order.includes(prefer)) {
+      const b = prefer.root.getBoundingClientRect();
+      if (b.top >= box.top - 1 && b.bottom <= box.bottom + 1) return prefer;
+    }
+    return this.order.find((r) => top(r) >= box.top - 1) ?? this.order[0];
   }
 
   private startHold(row: Row, by: 'pointer' | 'key' | 'pad'): void {
@@ -386,7 +409,7 @@ export class CatalogScreen {
       case 'down': {
         if (this.order.length === 0) return;
         const next = Math.max(0, Math.min(this.order.length - 1, this.focus + (n === 'up' ? -1 : 1)));
-        this.focusRow(this.order[next], true, true);
+        this.focusRow(this.order[next], true, 'ends');
         break;
       }
       case 'left':
@@ -446,9 +469,13 @@ export class CatalogScreen {
     if (this.hold) {
       if ((this.hold.by === 'pad' && !this.host.acceptHeld()) || !this.order.includes(this.hold.row)) this.hold = null;
       else {
+        // the time over carries into the next interval, so the repeats keep to 0.12 s at any frame rate (a reset to
+        // the full interval waited for the next whole frame each time: every 0.133 s at 60 frames a second); a frame
+        // longer than an interval buys once, and the count starts afresh rather than catching up in a burst
         this.hold.left -= dt;
-        if (this.hold.left <= 0) {
-          this.hold.left = HOLD_EVERY;
+        if (this.hold.left <= HOLD_SLACK) {
+          this.hold.left += HOLD_EVERY;
+          if (this.hold.left <= HOLD_SLACK) this.hold.left = HOLD_EVERY;
           this.buyOnce(this.hold.row, false);
         }
       }

@@ -7150,3 +7150,22 @@ Numbered, newest last. One or two sentences of reasoning each.
     switched; after that a one-word test job got the newer one. So which version a job gets is checked
     whenever the chat's model changes.
   - LG-10 and M7-15 were running when the user asked, and finish on the version they started with.
+- **D447. A held buy keeps to its interval at any frame rate, and the Supply Locker opens, and turns to a
+  page, where it was left (M7, job M7-15; ECO-021).**
+  - *The held repeat.* D53 gives it: again "after 0.35 s and then every 0.12 s". After each repeat the wait
+    was set to a full 0.12 s and the time already over was thrown away, so each repeat waited for the next
+    whole frame: every 0.133 s at 60 frames a second, a tenth slow and different at each frame rate. Now the
+    time over carries into the next wait. A frame longer than an interval buys once and the count starts
+    afresh, so a hitch is not followed by a burst of purchases.
+  - *The page and its scroll.* The brief: "the catalog remembers its page and scroll position." Both were
+    kept, but opening the locker, or turning to a page, then scrolled the focused row into view, so a list
+    scrolled with the wheel opened again at its focused row, and a page turned to went back to its top. Now
+    a page shows at the scroll it was left at; the focus goes to the row it was on when that row is wholly
+    in view, else to the first row in view, and nothing scrolls. Moving through the rows scrolls as D348
+    says.
+  - *Nearly affordable is pictured by its own test,* in both languages (`tests/e2e/locker.spec.ts`,
+    `docs/screenshots/m7/locker/`), and not in the screenshot matrix: the matrix takes screens, for their
+    layout at every size and language, and a row's state is not a screen.
+  - *Rejected:* scrolling to the focused row, as before (it loses the scroll the brief keeps); letting the
+    wheel move the focus (it changes what the wheel does in a list); a matrix cell for one row's mark (36
+    pictures).
