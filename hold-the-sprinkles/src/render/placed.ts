@@ -11,13 +11,16 @@
 // A colony that moves itself (the colonyMove house rule) is at its new spot in
 // the rules at once; here its box is carried over from where it was drawn, a
 // little off the glaze, with a file of ants behind it, over a few seconds.
+// What is kept for each box is kept by the colony's place in the rules' list,
+// and follows it when a colony is picked up (the rules' `pickup` event names the
+// place; job M7-16).
 
 import { BufferAttribute, BufferGeometry, DoubleSide, DynamicDrawUsage, GLSL3, Group, Matrix4, Mesh, RawShaderMaterial, Vector3, type IUniform } from 'three';
 import { wrapPi } from '../sim/dmath.ts';
 import { colonyWorkCell } from '../sim/crew.ts';
 import { DU, DV, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint } from '../sim/geom.ts';
 import type { PlaceKind } from '../sim/place.ts';
-import type { Sim } from '../sim/state.ts';
+import type { Sim, SimEvent } from '../sim/state.ts';
 import { saw } from '../platform/sights.ts';
 import { MeshBuilder, linearRgb } from './build.ts';
 import { HEADER, LIGHTING, TORUS } from './glsl.ts';
@@ -410,13 +413,15 @@ export class Placed {
   private readonly keys: TrailKey[] = [];
   private rebuildIn = 0;
   private readonly best: number[] = [];
-  /** Where each colony's box was drawn last (u, v), the game they belong to, and how many there were. */
+  /** Where each colony's box was drawn last (u, v), by its place in the rules' list (closed up with it: colonyGone), and the game they belong to. */
   private readonly drawnU: number[] = [];
   private readonly drawnV: number[] = [];
   private seenSim: Sim | null = null;
-  private seenColonies = 0;
-  /** Per colony, a carry under way: from where, seconds into it (-1 when the box stands still), and how long it takes. */
-  private readonly carries: { fromU: number; fromV: number; t: number; dur: number }[] = [];
+  /**
+   * Per colony, by its place in the rules' list, a carry under way: from where, seconds into it (-1 when the box
+   * stands still), and how long it takes. Made as a colony first moves itself, so a place may have none yet.
+   */
+  private readonly carries: ({ fromU: number; fromV: number; t: number; dur: number } | undefined)[] = [];
   /** The files of ants behind carried boxes: one mesh, its buffers made once. */
   private readonly carryMesh: Mesh;
   private readonly carryPos: Float32Array;
@@ -541,10 +546,13 @@ export class Placed {
       this.flag.matrixWorld.copy(this.flag.matrix);
     }
     this.pool(this.colonies, this.colonyGeo, s.colonies.length);
-    // another game, or a colony taken away (the others' places in the list may have shifted): every box stands where it is
-    if (sim !== this.seenSim || s.colonies.length < this.seenColonies) for (const k of this.carries) k.t = -1;
+    // another game: every box stands where it is (a colony picked up closes up the places after it: colonyGone)
+    if (sim !== this.seenSim) {
+      this.carries.length = 0;
+      this.drawnU.length = 0;
+      this.drawnV.length = 0;
+    }
     this.seenSim = sim;
-    this.seenColonies = s.colonies.length;
     this.carried = 0;
     let files = 0;
     for (let i = 0; i < s.colonies.length; i++) {
@@ -593,11 +601,32 @@ export class Placed {
     if (this.trailsChanged(sim) || this.rebuildIn <= 0) this.buildTrails(sim);
   }
 
+  /** An event of the rules (renderer.onEvent): a colony moved itself, or a colony was picked up. */
+  event(sim: Sim, ev: SimEvent): void {
+    if (ev.t === 'colonyMoved') this.colonyMoved(sim, ev.index);
+    else if (ev.t === 'pickup' && ev.kind === 'colony') this.colonyGone(sim, ev.index);
+  }
+
+  /**
+   * Colony `i` was picked up: the rules took it out of their list, and each one after it moved down a place.
+   * Where each box was drawn and a carry under way move down with them, so a box being carried goes on to
+   * where the rules put it, and the place at the end is free for one put down later.
+   */
+  private colonyGone(sim: Sim, i: number): void {
+    // another game's boxes: its first update starts them again
+    if (sim !== this.seenSim) return;
+    if (i < this.carries.length) this.carries.splice(i, 1);
+    if (i < this.drawnU.length) {
+      this.drawnU.splice(i, 1);
+      this.drawnV.splice(i, 1);
+    }
+  }
+
   /**
    * A colony moved itself (the colonyMove house rule): its box is carried over from where it was drawn
    * to where the rules put it. A box not drawn yet simply stands at its new place.
    */
-  colonyMoved(sim: Sim, i: number): void {
+  private colonyMoved(sim: Sim, i: number): void {
     const c = sim.s.colonies[i];
     if (sim !== this.seenSim || !c || i >= this.drawnU.length) return;
     const d = surfDist(this.drawnU[i], this.drawnV[i], c.u, c.v);

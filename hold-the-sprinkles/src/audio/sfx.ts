@@ -218,7 +218,10 @@ export class Sfx {
   private crewRate = 0;
   crewLevel = 0;
   private readonly room: Hum = { name: 'room', loop: null, quiet: 0 };
-  /** Each colony where it stood at the last display frame (a colony that moves itself is heard from there). */
+  /**
+   * Each colony where it stood at the last display frame (a colony that moves itself is heard from there), by its
+   * place in the rules' list, closed up with it when a colony is picked up.
+   */
   private readonly colonyWas: { u: number; v: number }[] = [];
 
   constructor(audio: AudioEngine) {
@@ -298,6 +301,8 @@ export class Sfx {
         break;
       case 'pickup':
         a.play('pickup');
+        // a colony taken out of the list: the ones after it move down a place, and where each stood goes with it
+        if (ev.kind === 'colony' && ev.index < this.colonyWas.length) this.colonyWas.splice(ev.index, 1);
         break;
       case 'refused':
         a.play('dull');

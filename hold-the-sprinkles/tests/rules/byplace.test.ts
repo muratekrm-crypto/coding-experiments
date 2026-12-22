@@ -1,0 +1,282 @@
+// What the presentation keeps by an inlet's, a post's or a colony's place in its list follows the list when one is
+// picked up (job M7-16). The rules take a thing picked up out of its list (`pickup`, src/sim/place.ts), and each
+// one after it moves down a place; the `pickup` event names the place it had, and what is kept by place moves down
+// with them: each inlet's own counter (src/render/counters.ts; the feedback table's "Pouring at an inlet": "the
+// inlet's own counter spins") and a colony's box being carried (src/render/placed.ts). Neither carries into another
+// game, and a move keeps every place. The colonies' sound, kept by place too, is checked in tests/sound/heard.test.ts.
+//
+// The renderer's parts are driven as game.ts drives them: every event of the rules handed on after each command
+// and tick, then a display frame.
+
+import { describe, expect, it } from 'vitest';
+import type { Effects } from '../../src/render/fx.ts';
+import { Juice } from '../../src/render/juice.ts';
+import { Placed } from '../../src/render/placed.ts';
+import type { Sheens } from '../../src/render/sheen.ts';
+import type { GlossTrail } from '../../src/render/trail.ts';
+import { ringAt, surfDist } from '../../src/sim/geom.ts';
+import { BTN_POUR, applyCommand, neutralInput, spotRefusal, step, type Command, type PlaceKind, type Sim } from '../../src/sim/index.ts';
+import { aroundPass, eventsOf, goodSpot, newSim, own } from './helpers.ts';
+
+/** The feedback table's sights in the world (juice.ts), the inlets' counters among them, watching one game. */
+interface Screen {
+  sim: Sim;
+  juice: Juice;
+}
+
+function screen(sim: Sim): Screen {
+  // nothing here finishes a tile or a zone: the sheens are not reached, the effects and the trail not at all
+  const sheens = { tile: () => undefined, roll: () => undefined } as unknown as Sheens;
+  return { sim, juice: new Juice({} as Effects, sheens, {} as GlossTrail, {}, false) };
+}
+
+/** The rules' events since the last look, handed on as game.ts does after every command and tick. */
+function hand(v: Screen): void {
+  for (const ev of v.sim.ev) v.juice.event(v.sim, ev);
+  v.sim.ev.length = 0;
+}
+
+/** A display frame of `dt` seconds. */
+function frame(v: Screen, dt = 1 / 60): void {
+  const p = v.sim.s.p;
+  v.juice.counters.update(v.sim, p.u, p.v, dt);
+}
+
+/** One tick with `buttons` held, then a frame. */
+function tick(v: Screen, buttons = 0): void {
+  step(v.sim, { ...neutralInput(v.sim.s.p.yaw), buttons });
+  hand(v);
+  frame(v);
+}
+
+function command(v: Screen, cmd: Command): void {
+  expect(applyCommand(v.sim, cmd), JSON.stringify(cmd)).toBe(true);
+  hand(v);
+}
+
+/** Stand at inlet `i` with `n` sprinkles in the pouch and pour them all; then a second for its counter to roll to the total. */
+function pour(v: Screen, i: number, n: number): void {
+  const s = v.sim.s;
+  s.p.u = s.inlets[i].u;
+  s.p.v = s.inlets[i].v;
+  s.pouchN = n;
+  s.pouchMc = n * 100;
+  for (let k = 0; k < 900 && s.pouchN > 0; k++) tick(v, BTN_POUR);
+  expect(s.pouchN, `poured into ${i}`).toBe(0);
+  for (let k = 0; k < 60; k++) tick(v);
+}
+
+/** A spot `kind` number `self` may be moved to (the placement rules, no permit needed). */
+function moveSpot(sim: Sim, kind: PlaceKind, self: number): { u: number; v: number } {
+  for (let d = 6; d < 40; d += 0.5) {
+    for (let a = 0; a < 6.28; a += 0.2) {
+      const p = aroundPass(d, a);
+      if (spotRefusal(sim, kind, p.u, p.v, self) === null) return p;
+    }
+  }
+  throw new Error('no spot to move to');
+}
+
+/** What inlet `inlet`'s counter shows and rolls toward, wherever it is in the list now. */
+function counterOf(v: Screen, inlet: Sim['s']['inlets'][number]): { shown: number; target: number } {
+  const i = v.sim.s.inlets.indexOf(inlet);
+  expect(i, 'still placed').toBeGreaterThanOrEqual(0);
+  const c = v.juice.counters.peek(i);
+  return { shown: c.shown, target: c.target };
+}
+
+describe('the pickup event', () => {
+  it('names the place in its list that the thing picked up had, after the pour into it has ended', () => {
+    const sim = newSim();
+    own(sim, { 'carry.apron': 4, 'legs.permits': 2 });
+    for (let k = 0; k < 2; k++) {
+      const at = goodSpot(sim, 'inlet');
+      expect(applyCommand(sim, { t: 'place', kind: 'inlet', u: at.u, v: at.v })).toBe(true);
+    }
+    const second = sim.s.inlets[2];
+    sim.s.pourInlet = 1; // pouring into the first placed
+    sim.s.pourRunN = 5;
+    sim.ev.length = 0;
+    expect(applyCommand(sim, { t: 'pickup', kind: 'inlet', index: 1 })).toBe(true);
+    // the run ends at the place it had, then it goes, and the one after it is at that place now
+    expect(sim.ev.map((e) => e.t)).toEqual(['pourEnd', 'pickup']);
+    expect(eventsOf(sim, 'pourEnd')[0]).toMatchObject({ inlet: 1, n: 5 });
+    expect(eventsOf(sim, 'pickup')).toEqual([{ t: 'pickup', kind: 'inlet', index: 1 }]);
+    expect(sim.s.inlets[1]).toBe(second);
+  });
+});
+
+describe("the inlets' own counters", () => {
+  it('each keeps its own total when one is picked up: the ones after it move down a place with their counters, and one put down later starts at 0', () => {
+    const sim = newSim();
+    own(sim, { 'carry.apron': 4, 'legs.permits': 3 });
+    const v = screen(sim);
+    // three tube inlets round the Pass, at places 1, 2 and 3 after the chute
+    for (let k = 0; k < 3; k++) {
+      const at = goodSpot(sim, 'inlet');
+      command(v, { t: 'place', kind: 'inlet', u: at.u, v: at.v });
+    }
+    const [a, b, c] = sim.s.inlets.slice(1);
+    pour(v, 1, 11);
+    pour(v, 2, 22);
+    pour(v, 3, 33);
+    expect([a, b, c].map((x) => counterOf(v, x))).toEqual([11, 22, 33].map((n) => ({ shown: n, target: n })));
+    // the first picked up: the other two move down to places 1 and 2, each with its own total
+    command(v, { t: 'pickup', kind: 'inlet', index: 1 });
+    expect(sim.s.inlets[1]).toBe(b);
+    expect(sim.s.inlets[2]).toBe(c);
+    frame(v);
+    expect([b, c].map((x) => counterOf(v, x))).toEqual([22, 33].map((n) => ({ shown: n, target: n })));
+    // put down again it is at place 3 and has a counter of its own, at 0, until its first pour
+    const at = goodSpot(sim, 'inlet');
+    command(v, { t: 'place', kind: 'inlet', u: at.u, v: at.v });
+    const d = sim.s.inlets[3];
+    for (let k = 0; k < 60; k++) frame(v);
+    expect(counterOf(v, d)).toEqual({ shown: 0, target: 0 });
+    pour(v, 3, 7);
+    expect([b, c, d].map((x) => counterOf(v, x))).toEqual([22, 33, 7].map((n) => ({ shown: n, target: n })));
+  });
+
+  it("follows a suction post's pickup too (a post is in the inlets' list), a pour cut short by picking up its own inlet, and keeps every counter on a move", () => {
+    const sim = newSim();
+    own(sim, { 'carry.apron': 4, 'legs.permits': 3, 'crew.posts': 1 });
+    const v = screen(sim);
+    // an inlet, a post, then two inlets: places 1 to 4
+    for (const kind of ['inlet', 'post', 'inlet', 'inlet'] as const) {
+      const at = goodSpot(sim, kind);
+      command(v, { t: 'place', kind, u: at.u, v: at.v });
+    }
+    expect(sim.s.inlets.map((x) => x.kind)).toEqual([0, 1, 2, 1, 1]);
+    const [a, post, b, c] = sim.s.inlets.slice(1);
+    pour(v, 1, 5);
+    pour(v, 2, 6);
+    pour(v, 3, 8);
+    pour(v, 4, 9);
+    // the post picked up: the two inlets after it move down to places 2 and 3
+    command(v, { t: 'pickup', kind: 'post', index: 2 });
+    frame(v);
+    expect([a, b, c].map((x) => counterOf(v, x))).toEqual([5, 8, 9].map((n) => ({ shown: n, target: n })));
+    expect(sim.s.inlets.includes(post)).toBe(false);
+    // a pour into b cut short by picking b up: the run ends with b and its counter goes with it; c keeps its own
+    sim.s.p.u = b.u;
+    sim.s.p.v = b.v;
+    sim.s.pouchN = 40;
+    sim.s.pouchMc = 4000;
+    for (let k = 0; k < 40; k++) tick(v, BTN_POUR);
+    const cut = sim.s.pourRunN;
+    expect(cut).toBeGreaterThan(5);
+    expect(sim.s.pourInlet).toBe(2);
+    command(v, { t: 'pickup', kind: 'inlet', index: 2 });
+    for (let k = 0; k < 60; k++) tick(v, BTN_POUR);
+    expect(sim.s.pouchN, 'nothing to pour into where b stood').toBe(40 - cut);
+    expect([a, c].map((x) => counterOf(v, x))).toEqual([5, 9].map((n) => ({ shown: n, target: n })));
+    // moving keeps every place: each counter stays on its own inlet, the one moved too
+    const to = moveSpot(sim, 'inlet', 1);
+    command(v, { t: 'move', kind: 'inlet', index: 1, u: to.u, v: to.v });
+    expect(surfDist(a.u, a.v, to.u, to.v)).toBeLessThan(1e-9);
+    for (let k = 0; k < 60; k++) frame(v);
+    expect([a, c].map((x) => counterOf(v, x))).toEqual([5, 9].map((n) => ({ shown: n, target: n })));
+  });
+
+  it("start at 0 in another game: a new shift or a save loaded does not show the last game's totals", () => {
+    const first = newSim();
+    own(first, { 'carry.apron': 4, 'legs.permits': 1 });
+    const v = screen(first);
+    const at = goodSpot(first, 'inlet');
+    command(v, { t: 'place', kind: 'inlet', u: at.u, v: at.v });
+    pour(v, 1, 12);
+    expect(v.juice.counters.peek(1)).toMatchObject({ shown: 12, target: 12 });
+    // another game on the same screen, with an inlet at the same place in its list
+    const next = newSim();
+    own(next, { 'carry.apron': 4, 'legs.permits': 1 });
+    v.sim = next;
+    command(v, { t: 'place', kind: 'inlet', u: at.u, v: at.v });
+    for (let k = 0; k < 60; k++) frame(v);
+    expect(v.juice.counters.peek(0)).toMatchObject({ shown: 0, target: 0 });
+    expect(v.juice.counters.peek(1)).toMatchObject({ shown: 0, target: 0 });
+    pour(v, 1, 4);
+    expect(v.juice.counters.peek(1)).toMatchObject({ shown: 4, target: 4 });
+  });
+});
+
+describe("a colony's box being carried", () => {
+  /** Two colonies placed and drawn; the second moves itself 8 m and its box is carried there (the first never moved). */
+  function carrying(): { sim: Sim; placed: Placed; hand: () => void; second: Sim['s']['colonies'][number]; from: { u: number; v: number } } {
+    const sim = newSim();
+    own(sim, { 'paper.cert': 1, 'crew.ants': 1, 'crew.colonies': 2 });
+    const placed = new Placed({}, false);
+    const hand = (): void => {
+      for (const ev of sim.ev) placed.event(sim, ev);
+      sim.ev.length = 0;
+    };
+    for (let k = 0; k < 2; k++) {
+      const at = goodSpot(sim, 'colony');
+      expect(applyCommand(sim, { t: 'place', kind: 'colony', u: at.u, v: at.v })).toBe(true);
+    }
+    hand();
+    placed.update(sim, 1 / 60);
+    const second = sim.s.colonies[1];
+    const from = { u: second.u, v: second.v };
+    // the rules put it at its new place at once and say so (the colonyMove house rule)
+    second.u += 8 / ringAt(second.v);
+    sim.ev.push({ t: 'colonyMoved', index: 1 });
+    hand();
+    placed.update(sim, 1 / 60);
+    expect(placed.carried).toBe(1);
+    return { sim, placed, hand, second, from };
+  }
+
+  /** Whether a box is drawn within 1 cm of (u, v), by the soft shadows under what is placed (only colonies are, here). */
+  function boxAt(sim: Sim, placed: Placed, u: number, v: number): boolean {
+    const out: number[] = [];
+    const n = placed.nearest(sim, u, v, out);
+    for (let i = 0; i < n; i++) if (surfDist(out[i * 3], out[i * 3 + 1], u, v) < 0.01) return true;
+    return false;
+  }
+
+  it('is carried on when a colony before it in the list is picked up, and set down where the rules put it', () => {
+    const { sim, placed, hand, second, from } = carrying();
+    expect(applyCommand(sim, { t: 'pickup', kind: 'colony', index: 0 })).toBe(true);
+    hand();
+    expect(sim.s.colonies).toHaveLength(1);
+    expect(sim.s.colonies[0]).toBe(second);
+    placed.update(sim, 1 / 60);
+    expect(placed.carried, 'still carried').toBe(1);
+    expect(boxAt(sim, placed, second.u, second.v), 'not at its new place yet').toBe(false);
+    const out: number[] = [];
+    placed.nearest(sim, from.u, from.v, out);
+    expect(surfDist(out[0], out[1], from.u, from.v), 'near where it was').toBeLessThan(0.5);
+    // the carry takes 0.5 s a metre: set down in about 4 s
+    for (let k = 0; k < 4.2 * 60; k++) placed.update(sim, 1 / 60);
+    expect(placed.carried).toBe(0);
+    expect(boxAt(sim, placed, second.u, second.v), 'set down at its new place').toBe(true);
+  });
+
+  it('is carried on, and only it, when a colony is picked up and another put down within one frame', () => {
+    const { sim, placed, hand, second } = carrying();
+    expect(applyCommand(sim, { t: 'pickup', kind: 'colony', index: 0 })).toBe(true);
+    const at = goodSpot(sim, 'colony');
+    expect(applyCommand(sim, { t: 'place', kind: 'colony', u: at.u, v: at.v })).toBe(true);
+    hand();
+    expect(sim.s.colonies[0]).toBe(second);
+    placed.update(sim, 1 / 60);
+    // the new one stands where it was put; the carried one is still on its way
+    expect(placed.carried).toBe(1);
+    expect(boxAt(sim, placed, at.u, at.v), 'the new one stands at its place').toBe(true);
+    expect(boxAt(sim, placed, second.u, second.v), 'the carried one is not there yet').toBe(false);
+  });
+
+  it('starts again in another game, also after a colony other than the first moved itself', () => {
+    const { placed } = carrying();
+    // a new shift (or a save loaded): its colony stands where it was put
+    const next = newSim();
+    own(next, { 'paper.cert': 1, 'crew.ants': 1, 'crew.colonies': 2 });
+    const at = goodSpot(next, 'colony');
+    expect(applyCommand(next, { t: 'place', kind: 'colony', u: at.u, v: at.v })).toBe(true);
+    for (const ev of next.ev) placed.event(next, ev);
+    next.ev.length = 0;
+    placed.update(next, 1 / 60);
+    expect(placed.carried).toBe(0);
+    expect(boxAt(next, placed, at.u, at.v)).toBe(true);
+  });
+});

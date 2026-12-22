@@ -5,6 +5,9 @@
 // every number as the pieces go down, the ones drum spinning, the others turning over as on an odometer, and
 // holds the run's total after it, until the next run there. Drawn for the chute and the nearest others (8 in
 // all); one instanced quad a digit, laid out on the CPU each frame (no allocation), digits from a small atlas.
+// Each counter is kept by its inlet's place in the rules' list and follows it: when an inlet or a post is picked
+// up, the ones after it move down a place, and so do their counters (`gone`, on the rules' `pickup` event, which
+// names the place; job M7-16). Another game starts with every counter at 0.
 
 import {
   CanvasTexture,
@@ -131,8 +134,9 @@ export class InletCounters {
   private readonly aVal: InstancedBufferAttribute;
   private readonly canvas: HTMLCanvasElement | null;
   private readonly tex: CanvasTexture | null;
-  /** Per inlet (by index in the rules' list). */
+  /** Per inlet, by its place in the rules' list (closed up as the rules close it up: `gone`), and the game they belong to. */
   private readonly per: Counter[] = [];
+  private game: Sim | null = null;
   private readonly drums: number[] = new Array<number>(COUNTER_DIGITS).fill(0);
   /** The inlets drawn this frame, for tests. */
   readonly drawn: number[] = [];
@@ -202,21 +206,41 @@ export class InletCounters {
     this.tex.needsUpdate = true;
   }
 
-  private at(i: number): Counter {
-    while (this.per.length <= i) this.per.push({ target: 0, shown: 0, yaw: 0, rolling: false });
-    return this.per[i];
+  /** The counters of `sim`'s game: another game (a new shift, a save loaded) starts with none, every one at 0. */
+  private of(sim: Sim): Counter[] {
+    if (sim !== this.game) {
+      this.game = sim;
+      this.per.length = 0;
+    }
+    return this.per;
+  }
+
+  private at(sim: Sim, i: number): Counter {
+    const per = this.of(sim);
+    while (per.length <= i) per.push({ target: 0, shown: 0, yaw: 0, rolling: false });
+    return per[i];
   }
 
   /** A run starts at inlet `i` (a pour or an unload): its counter starts again from 0. */
-  start(i: number): void {
-    const c = this.at(i);
+  start(sim: Sim, i: number): void {
+    const c = this.at(sim, i);
     c.target = 0;
     c.shown = 0;
   }
 
   /** A run at inlet `i` ended with `n` sprinkles: the counter rolls to that and holds it. */
-  end(i: number, n: number): void {
-    this.at(i).target = n;
+  end(sim: Sim, i: number, n: number): void {
+    this.at(sim, i).target = n;
+  }
+
+  /**
+   * Inlet `i` (a tube inlet or a post) was picked up: the rules took it out of their list, and each one after it
+   * moved down a place. Its counter goes, and each one after it moves down with its inlet, so the place at the end
+   * is free for one put down later, which starts at 0. A run into it ended before (its end names the same place).
+   */
+  gone(sim: Sim, i: number): void {
+    const per = this.of(sim);
+    if (i < per.length) per.splice(i, 1);
   }
 
   /** What inlet `i`'s counter shows and is rolling toward, for tests. */
@@ -228,11 +252,12 @@ export class InletCounters {
   update(sim: Sim, u: number, v: number, dt: number): void {
     const s = sim.s;
     const inl = s.inlets;
+    const per = this.of(sim);
     // the runs going on now
-    if (s.pourInlet >= 0) this.at(s.pourInlet).target = s.pourRunN;
-    if (s.unloadInlet >= 0) this.at(s.unloadInlet).target = s.unloadRunN;
-    for (let i = 0; i < this.per.length && i < inl.length; i++) {
-      const c = this.per[i];
+    if (s.pourInlet >= 0) this.at(sim, s.pourInlet).target = s.pourRunN;
+    if (s.unloadInlet >= 0) this.at(sim, s.unloadInlet).target = s.unloadRunN;
+    for (let i = 0; i < per.length && i < inl.length; i++) {
+      const c = per[i];
       const before = c.shown;
       c.shown = c.target - (c.target - c.shown) * Math.exp(-dt * ROLL_RATE);
       if (Math.abs(c.target - c.shown) < 0.02) c.shown = c.target;
@@ -265,7 +290,7 @@ export class InletCounters {
     const V = this.aVal.array as Float32Array;
     for (const i of drawn) {
       const it = inl[i];
-      const c = this.at(i);
+      const c = this.at(sim, i);
       let out: number;
       let up: number;
       let facing: number;

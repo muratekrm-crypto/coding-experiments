@@ -109,7 +109,11 @@ function isKind(sim: Sim, kind: PlaceKind, index: number): boolean {
   return inl !== undefined && inl.kind === INLET_KIND[kind];
 }
 
-/** Pick up a placed inlet, colony, post or the flag, for free; its permit can be used again at once. */
+/**
+ * Pick up a placed inlet, colony, post or the flag, for free; its permit can be used again at once. It leaves
+ * its list, and each one after it moves down a place: the event names the place it had, so that what the
+ * presentation keeps by place can follow.
+ */
 export function pickup(sim: Sim, kind: PlaceKind, index: number): boolean {
   const s = sim.s;
   if (!isKind(sim, kind, index)) {
@@ -140,7 +144,7 @@ export function pickup(sim: Sim, kind: PlaceKind, index: number): boolean {
     sim.inletTarget.copyWithin(index, index + 1);
     sim.inletTarget[s.inlets.length] = -1;
   }
-  sim.ev.push({ t: 'pickup', kind });
+  sim.ev.push({ t: 'pickup', kind, index });
   return true;
 }
 

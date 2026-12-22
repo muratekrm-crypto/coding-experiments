@@ -190,13 +190,18 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   again, and the locker's page and scroll kept when it is closed and opened (ECO-021: only the pad's A held
   is tested); the page hidden and shown again with hold-or-toggle or the lane lock on (PACE-050:
   `comfort.spec.ts`' background test hides it with nothing toggled). Each through real input, with its
-  ledger row.
+  ledger row. Run at tier 3, as its brief says (2026-12-22): three tests through real input, one of them
+  perhaps under pointer lock.
 - **M7-16** The inlets' counters follow their inlets when one is picked up (job M6-16b).
   `src/render/counters.ts` keeps each inlet's counter by its place in the list, and the `pickup` event
   carries no index (`src/sim/place.ts`), so after an inlet is picked up the counters of the inlets after it
   show their neighbours' last totals, and a new inlet may show an old one, until their next run. Either the
   event carries the index (a change in `src/sim/`, the saved state unchanged) or the counters are kept by
-  the inlet itself; with a test that fails without the fix.
+  the inlet itself; with a test that fails without the fix. *Ran 2026-12-22, merged* (job M7-16; D445).
+- **M7-18** Another game starts with no effects left from the last (found by M7-16, D445): `Juice.clear()`
+  (`src/render/juice.ts`, since M6-21) is never called, so the sheens, the queue of leaping stragglers and
+  the confetti still owed can carry for a moment into a new shift, a Second Helping or a save loaded from
+  the title. Clear them where the presentation is handed another game, with a test that fails without it.
 - Recurring: a demo for the user after each big update.
 
 ## Tier 3: medium
@@ -558,7 +563,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
    M7-3, M7-7 and then M7-4a, after which the slot stays empty; M6-25 runs with nothing beside it (D391).
    M6's exit was met on 2026-12-22 (D440).
 4. M7, two at a time where their files differ (D340): LG-10 (with the late bands of D190) in one slot; M7-1,
-   M7-16, M7-15, M7-17 and M7-8 in the other; then M7-10, M7-12, M7-13, M7-5, M7-4b and M7-11; then M7-14
-   (the final review) with its findings fixed; last M7-6 (`npm ci && npm run verify` from a clean clone, and
-   the final report) and the demo. M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6 exit (D391).
+   M7-16, M7-15, M7-17, M7-18 and M7-8 in the other; then M7-10, M7-12, M7-13, M7-5, M7-4b and M7-11; then
+   M7-14 (the final review) with its findings fixed; last M7-6 (`npm ci && npm run verify` from a clean
+   clone, and the final report) and the demo. M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6 exit
+   (D391).
 5. Stretch goals S-1 to S-4, only after every check passes.

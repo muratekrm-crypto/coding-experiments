@@ -163,13 +163,17 @@ export class Juice {
         break;
       case 'pourStart':
       case 'unloadStart':
-        this.counters.start(ev.inlet);
+        this.counters.start(sim, ev.inlet);
         saw('counterSpin');
         break;
       case 'pourEnd':
       case 'unloadEnd':
-        this.counters.end(ev.inlet, ev.n);
+        this.counters.end(sim, ev.inlet, ev.n);
         saw('counterHold');
+        break;
+      case 'pickup':
+        // an inlet or a post taken out of the list: the counters after it move down a place with their inlets
+        if (ev.kind === 'inlet' || ev.kind === 'post') this.counters.gone(sim, ev.index);
         break;
       default:
         break;

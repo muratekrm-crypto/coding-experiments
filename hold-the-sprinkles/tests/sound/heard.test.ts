@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import type { AudioEngine, LoopHandle, PlayOptions } from '../../src/audio/engine.ts';
 import { BURST_MERGE, PLAQUE_GAP, Sfx, colonyGain } from '../../src/audio/sfx.ts';
 import { R_MAJOR, ringAt } from '../../src/sim/geom.ts';
+import { applyCommand } from '../../src/sim/index.ts';
 import { newSim } from '../rules/helpers.ts';
 
 /** A recording engine: every one-shot asked for, with its options. */
@@ -40,6 +41,37 @@ describe('where an effect is heard from', () => {
     sim.s.colonies[0].u = p.u + 123 / R_MAJOR;
     sfx.event({ t: 'colonyMoved', index: 0 }, sim);
     expect(played.filter((x) => x.name === 'pickup')).toHaveLength(1);
+  });
+
+  it('hears it from its own place when a colony before it in the list was picked up since the last frame (job M7-16)', () => {
+    // the places are kept by place in the rules' list: a pickup moves each one after it down a place
+    for (const [first, second] of [
+      [3, 60],
+      [60, 3],
+    ]) {
+      const { engine, played } = recording();
+      const sfx = new Sfx(engine);
+      const sim = newSim();
+      const p = sim.s.p;
+      sim.s.colonies.push(
+        { u: p.u + first / ringAt(p.v), v: p.v } as (typeof sim.s.colonies)[number],
+        { u: p.u + second / ringAt(p.v), v: p.v } as (typeof sim.s.colonies)[number],
+      );
+      sfx.frame(sim, 1 / 60, true);
+      // the first picked up (the player's own pick-up is heard), and the second, at place 0 now, moves itself 30 m on
+      expect(applyCommand(sim, { t: 'pickup', kind: 'colony', index: 0 })).toBe(true);
+      for (const ev of sim.ev) sfx.event(ev, sim);
+      sim.ev.length = 0;
+      expect(played.filter((x) => x.name === 'pickup' && x.opts.bus !== 'ambience')).toHaveLength(1);
+      sim.s.colonies[0].u = p.u + (second + 30) / ringAt(p.v);
+      sfx.event({ t: 'colonyMoved', index: 0 }, sim);
+      // heard where its box stood, `second` metres off: near, at its gain; 60 m off, not at all
+      const moved = played.filter((x) => x.name === 'pickup' && x.opts.bus === 'ambience');
+      if (second === 3) {
+        expect(moved, 'the near one heard').toHaveLength(1);
+        expect(moved[0].opts.gain).toBeCloseTo(colonyGain(3), 2);
+      } else expect(moved, 'the far one not heard').toHaveLength(0);
+    }
   });
 });
 

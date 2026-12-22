@@ -7101,3 +7101,41 @@ Numbered, newest last. One or two sentences of reasoning each.
     one before, and a pixel difference of 0 (`docs/screenshots/m7/webgl/`).
   - *Rejected:* resetting the near field, as before (its detail levels changed, and the picture came back
     different); making the whole renderer again (slow, and the effects' state is lost).
+- **D445. What the presentation keeps by an inlet's or a colony's place follows the list when one is picked
+  up: the `pickup` event names the place (M7, job M7-16; JUICE-005).**
+  - The fault (found by M6-16b): each inlet's own counter (`src/render/counters.ts`) is kept by the inlet's
+    place in the rules' list (`s.inlets`, which holds the suction posts too). Picking one up (`pickup`,
+    `src/sim/place.ts`) takes it out of that list and moves each one after it down a place, and the event
+    said only what kind went, so the counters after it showed their neighbours' last totals, and an inlet
+    put down later could show an old one. The same held for a colony's box being carried
+    (`src/render/placed.ts`), which stopped every carry when the count fell and could move a carry onto a
+    colony put down in the same frame, and for where the sound hears a colony that moves itself
+    (`src/audio/sfx.ts`, D428).
+  - Worse, found on the way: `placed.ts` makes a carry only when a colony first moves itself, so its list
+    could have gaps, and its reset then threw on every frame ("Cannot set properties of undefined") after a
+    pickup or when another game began, once a colony other than the first had moved itself and one before it
+    never had. The world went on ticking, but nothing after the renderer's frame ran: no new picture, no
+    heads-up display, a console error each frame, and after another game it never recovered.
+  - Now the event carries the place the thing had (`{ t: 'pickup', kind, index }`, 0 for the flag), and each
+    part that keeps something by place closes up its own list at that event: the counters
+    (`InletCounters.gone`), the boxes (`Placed.event`, which the renderer now hands every event to) and the
+    sound (`Sfx`). Events are handled in the order the rules made them, so each index is read against its
+    own version of the list: the pour or unload that a pickup ends names the old place and comes first.
+    Another game starts with every counter at 0 and no carry; a save continued from the title shows 0 until
+    its next pour, as when the page is first opened. Events are neither saved nor hashed, so the saved
+    state, `hashState` and the schema are unchanged.
+  - Checked and safe, rebuilt from the state every frame: the posts' slots in the renderer, the inlet and
+    post meshes, the trails, the crew's view, the compass, the map's points (its move mode is checked every
+    frame, and no pickup can be sent while the map is open) and the interaction target. Not changed: the
+    pour's funnel is aimed at `pourEnd` from the list as it is after a pickup, which is wrong only if an
+    inlet were picked up during a pour into it, and play cannot do that (Interact offers nothing while the
+    pouch holds something and an inlet is in reach, and the hookup's pours last one tick); should either
+    rule change, aim it at `pourStart`. A test that applies a command through the hook outside a tick and
+    then draws sees the list closed up one frame before the event arrives; the game always hands events on
+    before drawing.
+  - Tests: `tests/rules/byplace.test.ts` (7, driving the presentation's bookkeeping in Node as `game.ts`
+    does) and a new case in `tests/sound/heard.test.ts` fail on the base and pass now.
+  - *Rejected:* keying the counters by each inlet's own object (the pour's end sent by a pickup names a
+    place that is already the next inlet's, the boxes and the sound would need the same, and it relies on
+    the rules never replacing an inlet's object); guessing from the list's length (it cannot tell which one
+    went); clearing only when the renderer is handed another world (not testable without WebGL).

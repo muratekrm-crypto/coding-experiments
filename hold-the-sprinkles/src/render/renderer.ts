@@ -891,6 +891,7 @@ export class GameRenderer {
   /** Effects for events the simulation reported this frame. */
   onEvent(sim: Sim, ev: SimEvent): void {
     this.juice.event(sim, ev);
+    this.placed.event(sim, ev);
     // the feedback table's shake, for the rows that matter most (a milestone's comes with its ceremony: game.ts)
     const shake = FEEDBACK[ev.t].shake;
     if (shake > 0 && ev.t !== 'milestone') this.shake.tier(shake);
@@ -915,8 +916,6 @@ export class GameRenderer {
       this.moments.landed(ev.tiles);
     } else if (ev.t === 'pop') {
       this.popsNew.push(ev.cell);
-    } else if (ev.t === 'colonyMoved') {
-      this.placed.colonyMoved(sim, ev.index);
     } else if (ev.t === 'gust') {
       // the remote clicks, and the diner's ceiling fan spins up
       this.hand.click();

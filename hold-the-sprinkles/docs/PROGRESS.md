@@ -1042,9 +1042,9 @@ the work does not wait for the answer.
 ### Next in M7
 - The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): LG-10 (room on the
   thinnest band edges, D255, with the late bands of D190) in one slot, running since 2026-12-22 at about
-  10:02 UTC; M7-16 (running since about 11:25 UTC), M7-15, M7-17 and M7-8 in the other, after M7-1 (merged);
-  then M7-10, M7-12, M7-13, M7-5, M7-4b and M7-11; then M7-14, the final independent review, with its
-  findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the
+  10:02 UTC; M7-15 (running since about 12:05 UTC), M7-17, M7-18 and M7-8 in the other, after M7-1 and M7-16
+  (merged); then M7-10, M7-12, M7-13, M7-5, M7-4b and M7-11; then M7-14, the final independent review, with
+  its findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the
   demo.
 - Waiting for the user's word, without stopping the work (D320): the demos of M6-20, M6-19, M6-21 and the M6
   exit; whether the zones' colour wave and light should be stronger (D400); whether a plaque renamed by the
@@ -1820,6 +1820,16 @@ the work does not wait for the answer.
   the check, `webgl.spec.ts` 10 of 10 again (2.3 minutes). Pictures, each opened:
   `docs/screenshots/m7/webgl/` (the page without WebGL in English with a saved shift and in Turkish, the
   picture lost at work, the break card in Turkish once it is gone, the picture before and after a loss).
+- Merged 2026-12-22 at about 12:23 UTC: M7-16 (tier 2, the inlets' counters after a pickup, D445), started
+  at about 11:25 UTC from M7-1's commit. The rules' `pickup` event now names the place the thing had, and
+  each part of the presentation that keeps something by place closes up with it: the inlets' counters, the
+  colonies' carried boxes and where the sound hears a colony that moves itself. On the way it fixed a crash
+  in the colonies' boxes that stopped the picture for good after a pickup, or in another game, once a later
+  colony had moved itself. JUICE-005 and VER-044 have the new tests in their evidence. `npm run check` on
+  the merge: PASS (11/11 steps, 1076 s). The job's own runs: `byplace.test.ts` 7 and the new case of
+  `heard.test.ts`, which failed on the base and pass now; the rules with 30 find seeds (687), the content
+  and sound tests (199), the random play (3); `juice.spec.ts`' counter test and `perkview.spec.ts`' colonies
+  on the move, 2 of 2. Found on the way: the effects are never cleared for another game (M7-18).
 
 ### Open problems
 - Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to
@@ -1828,9 +1838,6 @@ the work does not wait for the answer.
   - The source is not found. A suspect is the first movement reported when pointer lock returns after a
     screen closes.
   - The margins against the brief's 20% are wide.
-- After an inlet is picked up, the counters of the inlets after it in the list show their neighbours' last
-  totals, and a new inlet may show an old one, until their next run: `src/render/counters.ts` keeps each
-  counter by its place in the list, and the `pickup` event carries no index (found by M6-16b; M7-16).
 - No native speaker has read the Turkish jokes made again in M6-12 (D338) yet.
 - The late game's bands (D190) are met, judged two of three (D237, D255), some with little room: seed 33's
   share at 4:00 (its middle run 79.9% against 80%) and seed 11's purchase gap after 3:00 (118 s against 120

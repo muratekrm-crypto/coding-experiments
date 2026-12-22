@@ -532,7 +532,13 @@ export type SimEvent =
   | { t: 'tileDone'; tile: number; src: number; n: number; bonus: number }
   | { t: 'zoneDone'; zone: number; bonus: number }
   | { t: 'place'; kind: 'inlet' | 'colony' | 'post' | 'flag'; index: number }
-  | { t: 'pickup'; kind: 'inlet' | 'colony' | 'post' | 'flag' }
+  /**
+   * A placed thing was picked up from `index`, its place in its list (`s.inlets` for an inlet or a post,
+   * `s.colonies` for a colony; 0 for the flag). Each one after it in that list has moved down a place, so what
+   * is kept by place follows them (the inlets' counters, the colonies' boxes and their sound). A pour or an
+   * unload into it was ended first, and its end names the same place.
+   */
+  | { t: 'pickup'; kind: 'inlet' | 'colony' | 'post' | 'flag'; index: number }
   | { t: 'move'; kind: 'inlet' | 'colony' | 'post' | 'flag'; index: number }
   /**
    * A gust was called: it touches down at (u, v), the point aimed at, and its swath runs `len` metres
