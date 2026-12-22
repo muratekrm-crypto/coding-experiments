@@ -1046,6 +1046,8 @@ the work does not wait for the answer.
   (merged); then M7-10, M7-12, M7-13, M7-5, M7-4b and M7-11; then M7-14, the final independent review, with
   its findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the
   demo.
+- Jobs on tiers 2 to 5 start on the newer version of the main model since 2026-12-22 at about 12:12 UTC, as
+  the user asked (D446); LG-10 and M7-15 finish on the one they started with.
 - Waiting for the user's word, without stopping the work (D320): the demos of M6-20, M6-19, M6-21 and the M6
   exit; whether the zones' colour wave and light should be stronger (D400); whether a plaque renamed by the
   name check should change again (D413); TOOL-016, a gust called from the Glazier's seat, by feel.

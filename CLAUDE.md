@@ -14,14 +14,16 @@ never edit it).
 Then follow the working agreement below: the work goes on by itself, one job after another, unless
 `docs/PROGRESS.md` says at its top that it is stopped. While it goes on: decide, record, continue.
 
-## Working agreement with the user (from 2026-12-15, D194; changed 2026-12-20, D320, D339 and D340)
+## Working agreement with the user (from 2026-12-15, D194; changed 2026-12-20, D320, D339 and D340, and 2026-12-22, D446)
 
 - When a job is finished (merged), start the next one at once: the user does not need to type
   "continue" (D320) and is not asked whether to go on. There is no usage limit any more (D339). Jobs that
   keep to different files run two at a time (D340).
 - Every job left is in `hold-the-sprinkles/docs/JOBS.md` with a tier from 1 (very easy) to 5 (very
   hard). A job runs as a subagent on its tier's setting: tier 1 the smaller, faster model at default
-  effort; tiers 2 to 5 the main model at default, high, extra-high and max effort.
+  effort; tiers 2 to 5 the main model at default, high, extra-high and max effort. Since 2026-12-22 the
+  main model is its newer version, as the user asked, the one this chat is set to (D446): whenever the
+  chat's model changes, check which version a new job gets.
 - After every big update (each milestone exit, and every tier 4 or 5 job), show the user a demo of the
   game and ask for their opinion, without waiting for the answer: go on with the next job, and when the
   answer comes, review it and do what they ask (D320).

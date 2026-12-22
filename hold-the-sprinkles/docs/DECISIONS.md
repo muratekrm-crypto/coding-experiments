@@ -7139,3 +7139,14 @@ Numbered, newest last. One or two sentences of reasoning each.
     place that is already the next inlet's, the boxes and the sound would need the same, and it relies on
     the rules never replacing an inlet's object); guessing from the list's length (it cannot tell which one
     went); clearing only when the renderer is handed another world (not testable without WebGL).
+- **D446. Jobs on tiers 2 to 5 run on the newer version of the main model (the user, 2026-12-22; changes
+  D194).**
+  - The user asked that, from now on, the work given to the main model go to its newer version. The tiers
+    and their efforts stay as D194 set them (tier 2 default, tier 3 high, tier 4 extra-high, tier 5 max),
+    and tier 1 stays on the smaller, faster model.
+  - No document of the project names a model's version (`docs/DISCLOSURE.md` gives only its name and its
+    maker), so it is not written here: it is the version the chat itself was set to on the same day.
+  - A job's setting names the model and not its version. It gave the older version until the chat was
+    switched; after that a one-word test job got the newer one. So which version a job gets is checked
+    whenever the chat's model changes.
+  - LG-10 and M7-15 were running when the user asked, and finish on the version they started with.

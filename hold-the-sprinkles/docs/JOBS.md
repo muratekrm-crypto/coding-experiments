@@ -12,6 +12,8 @@ user:
 | 4 | hard | the main model, extra-high effort |
 | 5 | very hard | the main model, max effort |
 
+Since 2026-12-22 the main model is its newer version, as the user asked (D446).
+
 After every big update (each milestone exit, and every tier 4 or 5 job) the user gets a demo of the
 game and is asked for an opinion; what they ask for is done before the game goes on (D194).
 
