@@ -1909,6 +1909,10 @@ the work does not wait for the answer.
   before one last line of the money pop, which none of its pictures shows), of which pictures 04, 08 and 12
   changed and are committed. On the merge, with one Turkish line said better: `toolcard` 2 of 2 and
   `hudlayout` 16 of 16 again.
+- Tried early, 2026-12-22 at about 21:30 UTC (the main session): a fresh clone of the branch installs with
+  `npm ci`, type-checks, lints, builds twice and passes the content tests (138), with no tracked file
+  changed. It showed that the production build had printed a warning since M6 that no check caught; a build
+  that warns fails now (D454).
 
 ### Open problems
 - Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to

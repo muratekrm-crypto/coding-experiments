@@ -488,7 +488,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   unless its address says `&bench`, and the production build does both: in software rendering it draws Low,
   at 50% after a few seconds of play, so a figure read from it must set Quality and Resolution first. Note
   from M7-19: `tests/e2e/holes.spec.ts` (six tests, up to 7 minutes each) adds about 9 minutes to the
-  browser step on two workers.
+  browser step on two workers. Note from D454: a build that warns fails, and Vite's notice about a large
+  file is set to 4,500 kB before gzip; the brief's 1.5 MB after gzip (TECH-052; 489 kB on 2026-12-22) needs
+  its own test.
 - **M7-13** The known-failure sweep: mechanics left out, data nothing reads, features that break in
   combination, regressions, input lost at pointer-lock changes, layouts, real clicks against direct calls.
   Note from D371: a test that averages what the world draws over a band of the screen hides the heads-up

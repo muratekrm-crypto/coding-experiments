@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { defineConfig, type Plugin } from 'vite';
+import { createLogger, defineConfig, type Logger, type Plugin } from 'vite';
 
 // Three builds from one source tree:
 //   vite build               -> dist/       production, no test hooks
@@ -45,19 +45,49 @@ function demo(): Plugin {
   };
 }
 
+/**
+ * A build that warns fails (docs/SPEC.md, verification layer 1: "production build with no errors and no warnings").
+ * Vite itself ends well after a warning, and one went unseen in the check's log for days (docs/DECISIONS.md, D454).
+ */
+function noWarnings(): { logger: Logger; plugin: Plugin } {
+  const logger = createLogger();
+  const said: string[] = [];
+  for (const kind of ['warn', 'warnOnce'] as const) {
+    const say = logger[kind].bind(logger);
+    logger[kind] = (msg, options) => {
+      said.push(msg.trim());
+      say(msg, options);
+    };
+  }
+  return {
+    logger,
+    plugin: {
+      name: 'hts-no-warnings',
+      apply: 'build',
+      closeBundle() {
+        if (said.length) throw new Error(`the build warned ${said.length} time(s), and a warning is a failure here:\n${said.join('\n')}`);
+      },
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
+  const quiet = noWarnings();
   const hooks = mode !== 'production' && mode !== 'demo';
   return {
     base: './',
     define: {
       __TEST_HOOKS__: JSON.stringify(hooks),
     },
-    plugins: mode === 'demo' ? [demo()] : [],
+    customLogger: quiet.logger,
+    plugins: mode === 'demo' ? [demo(), quiet.plugin] : [quiet.plugin],
     build: {
       outDir: mode === 'test' ? 'dist-test' : mode === 'demo' ? 'dist-demo' : 'dist',
       target: 'es2022',
       sourcemap: mode === 'test',
-      chunkSizeWarningLimit: 1500,
+      // Vite's notice counts minified bytes before gzip. The brief's budget is 1.5 MB after it, about 4.8 MB before it
+      // at this code's ratio (1,579 kB to 489 kB in December 2026), so the notice speaks up a little short of that.
+      chunkSizeWarningLimit: 4500,
       reportCompressedSize: true,
       rollupOptions: mode === 'demo' ? { external: Object.keys(THREE_MODULES) } : {},
     },

@@ -7365,3 +7365,11 @@ Numbered, newest last. One or two sentences of reasoning each.
     marble or a balloon, where a reflection turns fast from pixel to pixel, they came out as fine bright
     lines. Each light is softened by the pixel's own width along that light's axis (`src/render/glsl.ts`).
     *Rejected:* one larger width for all, which smeared the light in the Pass's chrome posts.
+- **D454. A build that warns fails (M7, the main session; VER-006).** The brief's first verification layer
+  is a "production build with no errors and no warnings". Vite ends well after a warning, and one had gone
+  unseen in the logs since M6: its notice that a file is over 1,500 kB, a limit this project had set itself.
+  The build's own logger now collects every warning and the build fails with them at its end
+  (`vite.config.ts`, all three builds; with the old limit it exits 1 and quotes the notice). The notice
+  counts bytes before gzip, where the brief's budget is 1.5 MB after it: at this code's ratio (1,579 kB to
+  489 kB) that is about 4.8 MB, so the limit is 4,500 kB. *Rejected:* splitting three.js off into a file of
+  its own (one more request, and the budget is for all of it together).
