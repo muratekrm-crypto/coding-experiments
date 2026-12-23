@@ -1,0 +1,90 @@
+# Plan
+
+**Resume here.** Read `brief.md`, `design.md`, then the first task below that is not `done`.
+Branch `claude/project-thread-7vezy4`. Build link: *(none yet)*.
+
+Status: `todo` · `doing` · `done` · `redo`. Levels map to agents: 5 opus/max, 4 opus/xhigh, 3 opus/high, 2 opus/medium,
+1 sonnet/max. Each task runs in its own subagent; the lead runs the check. Only the listed owner edits a file during a wave.
+Waves run in parallel; a wave starts when the one before it is done.
+
+## Ground rules for every task
+
+- TypeScript strict. `src/core` is pure: no DOM, Pixi, `Date`, `Math.random`; it steps by `dt` and a seeded RNG.
+- Views read state and events; only core changes state.
+- Everything that moves uses the game clock, so that the test mode can step it. No timers, no wall clock.
+- No console errors. No emoji. No external files at run time. All colours come from `src/render/palette.ts`.
+- `npm run check` = type check + core tests. `npm run build` = one self-contained `dist/index.html`.
+- The machine has 4 cores and no GPU: step the clock and capture only the frames you will look at.
+
+## M0 Foundations and squeeze prototypes → playable: three takes on a test page
+
+| ID | Lv | Goal | Owns | Needs | Check | Status |
+|---|---|---|---|---|---|---|
+| T01 | 3 | Project scaffold: esbuild to one HTML file, Pixi app, resize, stepped clock, input layer, `window.__omp` test hook, `tools/shot.mjs` for shots and strips | `package.json`, `tsconfig.json`, `tools/`, `src/main.ts`, `src/engine/`, `src/render/palette.ts` | – | Build opens from disk with no error; strip of 6 stepped frames is identical on two runs | todo |
+| T02 | 4 | Soft-bean engine: ray blobs that share contact edges, wobble, never leak or explode; soft container | `src/squeeze/` | T01 | Stress script: 120 beans, 60 s of random shoves, no NaN, no bean outside, <4 ms a step; strips look soft | todo |
+| T03 | 4 | Alphabet "Tabela": painted-sign display and text weights, Turkish letters, digits, signs | `tools/font/`, `assets/font/` | – | Specimen sheet readable at 16 px and beautiful at 160 px | todo |
+| T04 | 4 | Art key: bean people (10 kinds, face states), cab character with strain states, hand | `src/render/people.ts`, `src/render/bus.ts`, `src/render/hand.ts`, `src/render/ink.ts` | T01 | Sheet of every kind and state; a still that explains the game | todo |
+| T05 | 3 | Takes A, B, C on one page with keys 1–3, shared strain model, no upgrades | `src/proto/` | T02 | Real mouse input plays each; lead picks from strips and notes it in design §12 | todo |
+
+## M1 The Stop, 10 → 100, at final quality
+
+| ID | Lv | Goal | Owns | Needs | Check | Status |
+|---|---|---|---|---|---|---|
+| T10 | 5 | Core architecture: state, events, trip and strain model, breath, queue, money, parts, acts as plug-in rules, versioned save | `src/core/` (not `data/`) | T05 | Core tests; same seed gives same run; save → load → same future | todo |
+| T11 | 1 | Data: Act I parts, kinds, milestones, all text | `src/core/data/` | T10 | Data test: ids, costs rising, no missing text | todo |
+| T12 | 3 | Street scene: stop, garage, city layers, cat; drive-off and arrival | `src/render/scene.ts`, `src/render/street/` | T04 | Strip of a full departure | todo |
+| T13 | 4 | Sound engine and all effects of design §10; offline render to WAV | `src/audio/engine.ts`, `src/audio/sfx/` | T01 | WAVs: levels, no clipping, spectrograms match intent | todo |
+| T14 | 4 | Adaptive 9/8 music locked to the breath | `src/audio/music/` | T13 | Rendered stems; exhale lands on the long beat within 10 ms | todo |
+| T15 | 4 | HUD and parts wall: plate, road sign, coin, hooks and tags | `src/ui/` | T03, T10 | Screens at 1280×720, 1920×1080, 2560×1080 | todo |
+| T16 | 3 | Fare chain, burst, print post-effect, particles | `src/render/fx/` | T04 | Strips of payout and burst | todo |
+| T17 | 5 | Put it together: game loop, camera, view of core events, first-minute teaching | `src/game/`, `src/main.ts` | T10–T16 | Real input from new save to 100 people, no error | todo |
+| T18 | 3 | Bots (careless, average, expert) and pacing report | `tools/bots/` | T10 | Report within design §7 for Act I | todo |
+| T19 | 2 | Pause, settings, save export and import | `src/ui/menu/` | T15 | Real input toggles all; bad import is refused | todo |
+| T20 | – | Milestone review: play, look, balance, critic | – | T17–T19 | Critic finds nothing serious | todo |
+
+## M2 The Dough, 100 → 2,000
+
+| ID | Lv | Goal | Owns | Needs | Check | Status |
+|---|---|---|---|---|---|---|
+| T30 | 4 | Crowd shader and soft grid; hand-over from beans | `src/render/crowd/` | T20 | Count drawn = count aboard at 150, 1K, 1M; strips ripple | todo |
+| T31 | 4 | Belly: rubber body, bulge, seams, patches | `src/render/belly.ts` | T30 | Strips at strain 0 to 1 | todo |
+| T32 | 4 | Rules: air, kneading, vents, conductors, groups | `src/core/acts/dough.ts` + data | T20 | Core tests; bots | todo |
+| T33 | 2 | Act II data and text | `src/core/data/act2.ts` | T32 | Data test | todo |
+| T34 | 3 | Seaside scene and act change | `src/render/street/` | T20 | Strips | todo |
+| T35 | 3 | Act II sounds and music | `src/audio/` | T20 | WAV checks | todo |
+| T36 | 4 | Integrate; teach kneading without text | `src/game/`, `src/ui/` | T30–T35 | Real input through the act | todo |
+| T37 | – | Milestone review | – | T36 | Critic | todo |
+
+## M3 The Bus Inside the Bus, 2,000 → 50,000
+
+| ID | Lv | Goal | Owns | Needs | Check | Status |
+|---|---|---|---|---|---|---|
+| T40 | 5 | Rules: nested levels, folding, shock between levels, apprentices | `src/core/acts/inside.ts` | T37 | Core tests; bots | todo |
+| T41 | 4 | Seamless dive camera and nested rendering | `src/render/dive.ts` | T37 | Strip of dive and return without a cut | todo |
+| T42 | 4 | Interior world art, three depths | `src/render/interior/` | T37 | Shots at each depth | todo |
+| T43 | 2 | Act III data and text | `src/core/data/act3.ts` | T40 | Data test | todo |
+| T44 | 3 | Interior sound: outside muffled, inside close | `src/audio/` | T37 | WAV checks | todo |
+| T45 | 4 | Integrate and teach | `src/game/`, `src/ui/` | T40–T44 | Real input through the act | todo |
+| T46 | – | Milestone review | – | T45 | Critic | todo |
+
+## M4 The City and the ending, 50,000 → 1,000,000
+
+| ID | Lv | Goal | Owns | Needs | Check | Status |
+|---|---|---|---|---|---|---|
+| T50 | 4 | Rules: districts, persistent load, ten gimmicks | `src/core/acts/city.ts` | T46 | Core tests; population sums to 1,000,000; bots | todo |
+| T51 | 4 | Giants as soft things: ten of them | `src/render/giants/` | T46 | Sheet and squash strips | todo |
+| T52 | 3 | City map and emptying skyline | `src/render/street/`, `src/ui/map.ts` | T46 | Shots at 0, 50 and 100% | todo |
+| T53 | 3 | District music and sounds | `src/audio/` | T46 | WAV checks | todo |
+| T54 | 4 | Integrate the districts | `src/game/` | T50–T53 | Real input through three districts, bot through all | todo |
+| T55 | 4 | The ending and credits | `src/game/ending.ts` | T54 | Strip; every person drawn; runs to the end | todo |
+| T56 | – | Milestone review | – | T55 | Critic | todo |
+
+## M5 Polish and balance
+
+| ID | Lv | Goal | Owns | Needs | Check | Status |
+|---|---|---|---|---|---|---|
+| T60 | 3 | Night Shift and stamp album | `src/core/acts/night.ts`, `src/ui/album.ts` | T56 | Real input; stamps fire once | todo |
+| T61 | 3 | Balance to design §7 on all three bots | `src/core/data/` | T56 | Bot report | todo |
+| T62 | 3 | Performance and quality steps | `src/engine/quality.ts` | T56 | Frame cost by section; 10 min without growth | todo |
+| T63 | 1 | `credits.md`, `README.md`, desktop packaging notes | `docs/`, `README.md` | T56 | Lead reads | todo |
+| T64 | – | Final critics (two, fresh), fixes, final report | – | all | Nothing serious left | todo |
