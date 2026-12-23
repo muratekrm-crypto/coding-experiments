@@ -6,6 +6,7 @@ import type { Module } from './app';
 import { createSound } from './audio/module';
 import { createMusic } from './audio/music';
 import { createFirstPerson } from './game/module';
+import { people } from './render/people/module';
 import { picture, view } from './render/view';
 import { createSaving } from './save/module';
 import { createInterface } from './ui/module';
@@ -16,6 +17,7 @@ export const modules: Module[] = [
 
   // Pictures: src/render
   view, // first: light, building, camera
+  people,
   picture, // last: draws what all the others have set up
 
   // Sound: src/audio

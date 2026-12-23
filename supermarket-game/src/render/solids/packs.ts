@@ -7,4 +7,5 @@ export const solidPacks = [
   'shelving',
   'furniture',
   'letters',
+  'carried',
 ];

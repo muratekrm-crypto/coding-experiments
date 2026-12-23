@@ -474,6 +474,28 @@ batch.setPlace(id, matrix);  batch.setInks(id, first, second, third, pattern);  
 - `ctx.view.look.steps` is set if the look wants movement in steps per second. `ctx.view.feet` for the soft shade under shoes (7.5).
 - Full examples: `src/render/review/people.ts` with the people of 7.3, `src/render/review/skittles.ts` with the smallest skeleton possible (`?stage=furniture&show=variants`).
 
+**Whom the simulation knows** the module `people` draws (`src/render/people`), from `state.bodies` and the routes alone. Nobody has to be told anything: whoever sets `gesture`, `hands`, `mood`, `gait` and `waitsFor` of a body directs it. Bodies are shown 0.1 to 0.2 s late, gestures on time.
+
+| In the state | On the screen |
+| --- | --- |
+| `reach` with a target | the right hand is on the unit that stands there when `duration` is over, whatever its height; 0.7 s, 0.9 s above 1.5 m, 1.2 s below 0.6 m |
+| `hands` gain a unit in that tick | it stays in the hand. `put` without a target brings it into the basket, or it is carried in the hand |
+| `put` with a target | the unit in the hand is there when `duration` is over; with an empty hand the last one of the basket is taken out first, then give it 0.8 s |
+| `pay` with a target | the coins lie there after 0.72 of `duration` |
+| `look` with a unit in the hand | holds it before the eyes |
+| `talk`, `wave`, `sigh`, `shrug`, `kneel`, `queue`, … | clips; a target is what the eyes are on, otherwise whoever is meant |
+
+| `ctx.view.people?.` | |
+| --- | --- |
+| `has(id)`, `highlight(id, isOn)` | |
+| `place(id)` | where somebody is drawn: `x, z, heading`, up to 0.15 s behind the state (more only far away and out of sight), or null. Aim and steps of the player go by it |
+| `voice(id, level)` | the mouth moves with a function that says how loud the voice is, 0 to 1; null ends it. Without one, `talk` moves it by itself |
+| `lookAt(id, point)` | eyes, head and shoulders go there, whatever the mind is at; null ends it |
+| `bringBasket(id, 'from' \| 'to', place)` | the basket on the arm comes from there, or goes there. Say it when `hands.left` has changed; events `basket.taken` and `basket.returned` do it for the stack |
+| `socket(id, name, matrix)` | where `crown`, `remark`, `grip_l`, `grip_r` or `basket` is now |
+
+`?stage=people` shows them without a simulation. Rules of movement lie in modules without a renderer, and `tests/people/troupe.mjs` lets them play in Node: `feet.ts` plans every step, `hands.ts` leads the right hand, `contents.ts` packs the basket, `attention.ts` turns eyes, head and shoulders in this order, `cloth.ts` lets aprons and coats follow the legs as they are planted, with the rule of the workshop (`hang` in `art/people/clips/act.py`).
+
 ### 7.9 Camera and outline
 
 ```ts

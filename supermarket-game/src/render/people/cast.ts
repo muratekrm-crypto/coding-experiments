@@ -154,3 +154,14 @@ function readFigure({ joints, parents, frames, helpers }: PeopleMeta['rig'], bod
   helpers.forEach(([a, b], k) => write(parents.length + k, b, (scale[a] as Vector3).clone().add(scale[b] as Vector3).multiplyScalar(0.5)));
   return { legs: (scale[joints.indexOf('thigh_l')] as Vector3).y, limbs, scale, lean, own, bind, floor };
 }
+
+/** Gives each eyeball a joint of its own, behind all the others: first the left one, then the right one. */
+export function loosenEyes({ blocks, meta }: Pack<PeopleMeta>, eyeball: number): void {
+  const { mat, joints, weights, position } = blocks as { mat: Uint8Array; joints: Uint8Array; weights: Uint8Array; position: Float32Array };
+  const first = meta.rig.joints.length;
+  for (let at = 0; at < mat.length; at += 4) {
+    if (mat[at] !== eyeball) continue;
+    joints[at] = first + ((position[(at / 4) * 3] as number) > 0 ? 0 : 1);
+    weights.set([255, 0, 0, 0], at);
+  }
+}

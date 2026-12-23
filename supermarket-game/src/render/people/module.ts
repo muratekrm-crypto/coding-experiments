@@ -1,0 +1,126 @@
+/**
+ * Offers `ctx.view.people`: everybody of the simulation, on the screen. Reads the bodies after every tick and moves what
+ * is drawn between two ticks; changes nothing in the world.
+ */
+import { Matrix4 } from 'three';
+import type { Ctx, Module } from '../../app';
+import { furniture, materials, street } from '../../data/index';
+import type { Body } from '../../sim/state/people';
+import { frontOf, findSlot } from '../../sim/state/shop';
+import { loadPack } from '../pack';
+import { createShapes, type Shapes } from '../solids/shapes';
+import { createCast, loosenEyes, type PeopleMeta } from './cast';
+import { createCrowd, type Crowd } from './crowd';
+import type { Somebody, Surroundings } from './gaze';
+import { createKit } from './kit';
+import { thingAt } from './things';
+import type { Plan } from './track';
+import type { People } from './types';
+
+export interface PeopleOptions {
+  /** Other bodies than those of the simulation, for stages. */
+  bodies?: (ctx: Ctx) => { all: readonly Body[]; plans: Record<number, Plan | undefined>; tick: number };
+}
+
+/** Metres from the pavement down to the cobbles. */
+const KERB = 0.12;
+
+export function floorAt(x: number, z: number): number {
+  const { cobbles: [from, to], sideStreet: [left, right] } = street;
+  return (z > from && z < to) || (z <= from && x > left && x < right) ? -KERB : 0;
+}
+
+export function createPeople({ bodies }: PeopleOptions = {}): Module {
+  let crowd: Crowd | null = null;
+  let shapes: Shapes | null = null;
+  const others: Somebody[] = [];
+  let ctxNow: Ctx;
+  const around: Surroundings = {
+    tick: 0,
+    others,
+    slotAt(id) {
+      const found = findSlot(ctxNow.sim.state.shop, id);
+      if (!found) return null;
+      const { x, y, z } = frontOf(found.piece, found.level, found.index);
+      return { x, y: y + 0.12, z };
+    },
+    thingAt: (at) => thingAt(ctxNow.sim.state.shop, at),
+    gazeOf(id) {
+      // Only shoppers have a mind; whoever has none looks where they like.
+      const { shoppers } = ctxNow.sim.state as { shoppers?: Record<number, { gaze?: string | null } | undefined> };
+      return shoppers?.[id]?.gaze ?? null;
+    },
+  };
+
+  function follow(ctx: Ctx): void {
+    if (!crowd) return;
+    const { state } = ctx.sim;
+    const { all, plans, tick } = bodies ? bodies(ctx) : { all: Object.values(state.bodies), plans: state.walking.walks, tick: state.tick };
+    others.length = 0;
+    const { player } = state;
+    others.push({ id: 0, x: player.x, z: player.z, eye: player.crouched ? 1.1 : 1.62, squeezes: false });
+    for (const { id, x, z, eye, gait } of all) others.push({ id, x, z, eye, squeezes: gait === 'squeeze' });
+    around.tick = tick;
+    crowd.tick(tick, all, plans, around);
+  }
+
+  const spot = new Matrix4();
+  const bringBasket: People['bringBasket'] = (id, way, { x, y, z, heading = 0 }) => {
+    spot.makeRotationY(heading).setPosition(x, y, z);
+    crowd?.actors.get(id)?.bringBasket(spot, way === 'to');
+  };
+
+  return {
+    id: 'people',
+    needsView: true,
+
+    async init(ctx) {
+      ctxNow = ctx;
+      const pack = await loadPack<PeopleMeta>('packs/people.wasm');
+      loosenEyes(pack, materials.get('eye').number);
+      shapes = createShapes(['position', 'normal', 'uv', 'mat', 'joints', 'weights']);
+      shapes.add(pack);
+      const made = createCrowd(ctx.view, createKit(createCast(pack)), shapes, floorAt);
+      crowd = made;
+      ctx.view.people = {
+        has: (id) => made.actors.has(id),
+        place: (id) => made.actors.get(id)?.drawn ?? null,
+        highlight: made.highlight,
+        voice: made.voice,
+        lookAt(id, at) {
+          const actor = made.actors.get(id);
+          if (actor) actor.lookAt = at;
+        },
+        bringBasket,
+        socket: made.socket,
+      };
+    },
+
+    reset(ctx) {
+      crowd?.clear();
+      follow(ctx);
+    },
+
+    tick(ctx) {
+      follow(ctx);
+    },
+
+    event(ctx, event) {
+      const { type, id, piece } = event as { type: string; id?: number; piece?: number };
+      if (id === undefined) return;
+      // The minds say it when something has caught the eye of a shopper.
+      if (type === 'shopper.noticed') crowd?.actors.get(id)?.notice();
+      if (type !== 'basket.taken' && type !== 'basket.returned') return;
+      const stack = piece === undefined ? undefined : ctx.sim.state.shop.furniture[piece];
+      if (!stack) return;
+      const { x, z, rot } = stack;
+      bringBasket(id, type === 'basket.taken' ? 'from' : 'to', { x, y: furniture.get(stack.kind).h - 0.2, z, heading: (rot * Math.PI) / 2 });
+    },
+
+    frame(_ctx, _dt, alpha) {
+      crowd?.frame(around.tick, alpha);
+    },
+  };
+}
+
+export const people = createPeople();

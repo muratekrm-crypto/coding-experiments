@@ -197,7 +197,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
       if (glide.left < -0.4 || Math.hypot(dx, dz) < 0.02) glide = null;
     }
     const { state, derived } = ctx.sim;
-    walk(me, wish, dt, derived.walkFloor, peopleNear(crowd, state.bodies, me, alpha, near));
+    walk(me, wish, dt, derived.walkFloor, peopleNear(crowd, state.bodies, me, alpha, near, partly(ctx).view?.people));
     if (dt > 0) speed = me.moved / dt;
 
     const feet = step(steps, me.moved, speed);
