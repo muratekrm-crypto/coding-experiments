@@ -15,7 +15,7 @@ How the code is cut into pieces, and the contracts between them. Whoever changes
 
 No other runtime dependency. Springs, tweens, text layout, save and state are our own and small.
 
-Commands (run inside `final-offer/`): `npm run dev`, `npm run build`, `npm test`, `npm run check` (types, layer rules, unit tests), `npm run sim`, `npm run shots`, `npm run sheet`, `npm run audio`.
+Commands (run inside `final-offer/`): `npm run dev`, `npm run build`, `npm test`, `npm run check` (types, layer rules, unit tests), `npm run sim`, `npm run shots`, `npm run sheet`, `npm run audio`, `npm run audio:check`, `npm run audio:demo`.
 
 ## 2. Layers
 
@@ -159,7 +159,29 @@ Slides need the cast, so the figure table lives in `cast.ts` and `index.ts` pass
 
 ## 7. Sound
 
-`tools/audio/*.py` synthesise one-shot samples of our own instruments; the build embeds them. `src/audio/engine.ts` owns buses (music, effects, voices), reverb and limiter. `cue(name, params)` plays effects; `music.set(piece, { layers, tension, ensemble })` steers the sequencer, which changes only on bar lines unless told otherwise. Everything works without sound (no context, no permission) and never throws.
+`tools/audio` (TypeScript) synthesises our own instruments and noises; `npm run audio` packs them into `src/audio/bank.ts`, which is committed. How to add to it, and the limits: `sound-howto.md`. The game imports only `src/audio/index.ts`:
+
+```ts
+audio.load()                    // early, while the title is up; needs no permission
+audio.listen(window)            // starts at the first gesture, sleeps while the page is hidden
+audio.cue(name, params)         // names and parameters are typed: CueName, CueParams
+audio.music.set(piece, { tension, layers, ensemble, rate, now })   // tension 0 counter … 1 doorstep
+audio.music.stop('bar' | 'fade' | 'dead')
+audio.mumble(who, { length, mood })   // → { seconds, beats }: when the mouth opens, right even in silence
+audio.volume('master' | 'music' | 'effects' | 'voices', 0…1), audio.mute(on), audio.state()
+syllables(line)                 // length of a mumble for a spoken line
+```
+
+Music changes on bar lines unless `now` is set. Everything works without sound (no context, no permission) and never throws. Two cues steer the music themselves: `meet` and `shake` start and speed up the piece `handshake`; `break`, `lastcall` and `sold` stop it dead. After any of these three the director calls `music.set` again when the next customer enters. A `home` from tile 3 or farther brings the tune back on the landing.
+
+| Event | Cue |
+|---|---|
+| `play` · `draw` · `shuffle` · `swallow` · `bead` | `play {edge}` · `draw {n}` · `shuffle` · `swallow` · `bead {last, silent}` |
+| `price` · `walk` · `blocked` · `home` | `price {from, to, seconds}` · `step {from, to, seconds}`, then `doorstep` on the last tile · `blocked` · `home {tile, x, seconds}` |
+| `status` (glasses) · `soft` · `favours` | `tea` when poured, `sip` when emptied · `soft {done}` · `favour {n}` |
+| `reach` · `hold` · `break` · `shout`, `flip` | `meet` · `shake {n, risk}` · `break` · `lastcall`, `flip {good}` |
+| `sold` · `leave`, `lost` | `sold {x}` (times worth) · `gone` |
+| interface | `hover`, `pick`, `button`, `paper`, `tear`, `stamp`, `coins {amount}`, `curtain {open}`, `crowd {size}` |
 
 ## 8. Test mode
 

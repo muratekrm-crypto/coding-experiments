@@ -15,7 +15,9 @@
     "shots": "echo \"shots: comes with task 09 (app shell and test mode)\"",
     "play": "echo \"play: comes with task 09 (app shell and test mode)\"",
     "sheet": "node tools/sheet.mjs",
-    "audio": "echo \"audio: comes with task 04 (sound kit)\""
+    "audio": "node tools/audio/build.ts",
+    "audio:check": "node tools/audio/check.ts",
+    "audio:demo": "node tools/audio/demo.ts"
   },
   "devDependencies": {
     "@types/node": "22.20.8",
