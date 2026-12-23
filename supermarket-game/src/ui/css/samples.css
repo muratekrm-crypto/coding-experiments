@@ -1,0 +1,267 @@
+/* Only the example pages of the stage. */
+
+.order {
+  display: grid;
+  height: 100%;
+  grid-template: 'head head' auto 'tools ticket' auto 'table ticket' 1fr / 1fr 18.5rem;
+  column-gap: var(--s8);
+  padding: var(--s6) var(--s8) var(--s3) 3.25rem;
+}
+.order-head {
+  grid-area: head;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s8);
+}
+.order-weather {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  width: 18.5rem;
+}
+.order-tools {
+  grid-area: tools;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin: var(--s2) 0 var(--s1);
+}
+.order .table-area {
+  grid-area: table;
+}
+.order-shelf {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.order-ticket {
+  grid-area: ticket;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-height: 0;
+  margin-top: var(--s4);
+}
+.order-list {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.order-list li {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr auto;
+}
+.order-sum .t-loud {
+  margin-top: var(--s3);
+}
+
+/* Large type or a small window: the ticket lies below the table, and what can be done without goes. */
+@container (width < 74rem) {
+  .order {
+    --col-shelf: 5.2rem;
+    --col-news: 7.7rem;
+    --col-order: 7rem;
+    --col-cost: 7.2rem;
+    grid-template: 'head head' auto 'tools tools' auto 'table table' 1fr 'ticket ticket' auto / 1fr 1fr;
+    padding-right: var(--s4);
+  }
+  .order-shelf {
+    justify-content: flex-end;
+  }
+  .order-shelf .meter,
+  .order-weather span,
+  .order-list,
+  .order-ticket > h2,
+  .order-ticket > p,
+  .order-ticket .rule {
+    display: none;
+  }
+  .order-weather {
+    width: auto;
+  }
+  .order-ticket {
+    flex-direction: row;
+    align-items: center;
+    margin-top: var(--s2);
+    padding-block: var(--s2);
+  }
+  .order-sum {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s4);
+    flex: 1;
+  }
+  .order-sum .t-loud {
+    margin: 0;
+    font-size: var(--size-head);
+  }
+  .order-ticket .button {
+    width: 19rem;
+  }
+}
+
+/* A wide window: the figures do not stay behind at the far end. */
+@container (width > 90rem) {
+  .order {
+    --col-shelf: 9rem;
+    --col-back: 6.5rem;
+    --col-news: 13rem;
+    --col-cost: 9rem;
+  }
+}
+
+/* ------------------------------------------------------------------ settings */
+
+.settings {
+  padding: var(--s2) var(--s1) var(--s8);
+}
+.settings-keys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  column-gap: var(--s12);
+}
+.settings-end {
+  margin-top: var(--s4);
+}
+
+/* ------------------------------------------------------------------ day sheet */
+
+.daysheet {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 26rem 20rem;
+  justify-content: center;
+  gap: 5rem;
+  background: url('../paper/grain.png') 0 0 / 256px, var(--mint);
+}
+.daysheet-roll {
+  overflow: hidden;
+}
+.daysheet-roll .paper {
+  padding: var(--s8) var(--s8) var(--s12);
+  line-height: 1.5;
+}
+.sheet-place {
+  margin-bottom: var(--s2);
+}
+.sheet-entry {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s4);
+}
+.daysheet .rule {
+  margin: var(--s2) 0;
+}
+.sheet-title {
+  font: 1.375rem / 1.4 var(--face-shop);
+}
+.sheet-change {
+  margin-bottom: var(--s2);
+}
+.sheet-numbers {
+  display: grid;
+  grid-template-columns: 4rem 2.4rem 4.5rem 4rem 2.4rem 2.4rem;
+  padding-left: 1.2rem;
+}
+.sheet-numbers > :is(:nth-child(3n + 2), :nth-child(3n)) {
+  text-align: right;
+}
+.sheet-numbers > :nth-child(4) {
+  padding-left: 1rem;
+}
+.daysheet-stamp {
+  position: absolute;
+  right: var(--s6);
+  bottom: 12.6rem;
+}
+.daysheet-side {
+  display: flex;
+  flex-direction: column;
+  align-self: center;
+  align-items: flex-start;
+  gap: var(--s8);
+}
+.daysheet-note {
+  width: 15rem;
+}
+
+/* ------------------------------------------------------------------ parts */
+
+.parts {
+  columns: 27rem 2;
+  column-gap: var(--s12);
+  padding: var(--s1) var(--s1) var(--s12);
+}
+.parts-group {
+  display: grid;
+  gap: var(--s4);
+  margin-bottom: var(--s8);
+  padding-top: var(--s2);
+  border-top: var(--line) solid var(--ink);
+  break-inside: avoid;
+}
+.parts-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s4);
+}
+.parts-table {
+  display: grid;
+  height: 8.5rem;
+}
+
+/* ------------------------------------------------------------------ papers */
+
+.papers {
+  position: absolute;
+  inset: 0;
+  background: url('../paper/grain.png') 0 0 / 256px, var(--oak);
+}
+.papers > .paper { position: absolute; }
+.papers-notice { left: 3%; top: 6%; width: 17rem; }
+.papers-plate { left: 28%; top: 7%; }
+.papers-tag { left: 28.5%; top: 25%; }
+.papers-tag2 { left: 44%; top: 27%; rotate: 2deg; }
+.papers-slip { left: 57%; top: 8%; }
+.papers-receipt { left: 80%; top: 6%; width: 16rem; }
+.papers-ledger { left: 28%; top: 45%; width: 27rem; }
+.papers-ticket { left: 3%; top: 40%; width: 15rem; }
+.papers-card { left: 57%; top: 21%; width: 17rem; rotate: 0.8deg; }
+.papers-leave { position: absolute; right: 2rem; bottom: 1.5rem; }
+.papers-entry {
+  display: flex;
+  justify-content: space-between;
+}
+.papers .rule {
+  margin: var(--s2) 0;
+}
+
+.signs {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s8);
+  padding-bottom: var(--s12);
+}
+.signs-type {
+  display: grid;
+  gap: var(--s3);
+}
+.signs-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr));
+  gap: var(--s6) var(--s2);
+}
+.signs-icons .icon {
+  display: inline-block;
+  margin-right: var(--s2);
+}
+
+.photograph {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}

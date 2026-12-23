@@ -1,0 +1,238 @@
+/* What lies over the picture of the shop. It has to be read on sunlight and on night. */
+
+.pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.remark {
+  padding: var(--s2) var(--s4) var(--s2) 2.1rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.seen-number {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s1);
+  font-size: var(--size-small);
+}
+
+/* ------------------------------------------------------------------ aim and prompt */
+
+.aim {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.aim-mark {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  margin: -16px;
+}
+.aim-rim {
+  fill: var(--ink);
+}
+.aim-dot {
+  fill: var(--milk);
+}
+.aim-mark[data-on] .aim-dot {
+  fill: var(--lamp);
+}
+.aim-mark :is(.aim-rim, .aim-dot) {
+  transition: r var(--t-press);
+}
+.aim-mark[data-on] .aim-rim {
+  r: 6px;
+}
+.aim-mark[data-on] .aim-dot {
+  r: 4px;
+}
+.aim-held {
+  visibility: hidden;
+  fill: none;
+  stroke: var(--lamp);
+  stroke-width: 4;
+  stroke-dasharray: 1;
+}
+.prompt {
+  position: absolute;
+  left: 1.75rem;
+  top: 1rem;
+  width: max-content;
+  max-width: 19rem;
+  animation: prompt-in var(--t-press) var(--ease-paper);
+}
+.aim[data-side='left'] .prompt {
+  left: auto;
+  right: 1.75rem;
+}
+@keyframes prompt-in {
+  from { translate: -0.3rem 0; opacity: 0; }
+}
+.prompt .paper {
+  padding: var(--s2) var(--s3);
+}
+.prompt-title {
+  margin-bottom: var(--s1);
+  padding-bottom: var(--s1);
+  border-bottom: var(--hair) solid var(--sand);
+}
+.prompt-offer {
+  display: grid;
+  grid-template-columns: var(--key, 1.35rem) 1fr;
+  align-items: start;
+  gap: var(--s2);
+  padding: 0.1rem 0;
+}
+.prompt-offer > :first-child {
+  justify-self: center;
+}
+.prompt-offers:has(.key-wide) {
+  --key: max-content;
+}
+.prompt-offer[data-off] {
+  color: var(--cocoa);
+}
+.prompt-offer[data-off] .t-strong {
+  font-weight: 500;
+}
+.prompt-reason {
+  display: block;
+  font-size: var(--size-small);
+  color: var(--berry);
+}
+
+/* ------------------------------------------------------------------ HUD */
+
+.hud-top {
+  position: absolute;
+  left: var(--s6);
+  top: var(--s6);
+  display: flex;
+  align-items: stretch;
+  gap: var(--s4);
+}
+.hud-part {
+  transition: opacity 400ms, translate 400ms var(--ease-paper);
+}
+.hud-part[data-quiet] {
+  opacity: 0;
+  translate: 0 -0.75rem;
+  transition-duration: 700ms;
+}
+/* The hour is always wanted: of the plate only the day goes. */
+.hud-clock[data-quiet] {
+  opacity: 1;
+  translate: none;
+}
+.hud-clock .paper {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  min-height: 4rem;
+  padding: var(--s3) 1.35rem;
+}
+.hud-hour {
+  font-size: 2rem;
+  line-height: 1;
+}
+.hud-clock[data-quiet] .hud-day {
+  width: 0;
+  margin-left: 0;
+  padding-left: 0;
+  border-left-width: 0;
+}
+.hud-day {
+  display: grid;
+  width: 6.4rem;
+  overflow: hidden;
+  transition: width 300ms var(--ease-paper), margin 300ms, padding 300ms;
+  margin-left: var(--s3);
+  padding-left: var(--s3);
+  border-left: var(--line) solid var(--butter);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.hud-money {
+  position: relative;
+  display: grid;
+}
+.hud-money .paper-tag {
+  display: flex;
+  align-items: center;
+  padding-right: var(--s6);
+}
+.hud-money .t-price {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+.hud-change {
+  position: absolute;
+  left: 2rem;
+  top: calc(100% + 0.35rem);
+  white-space: nowrap;
+  animation: change-in var(--t-slide) var(--ease-paper);
+}
+.hud-change .paper {
+  padding: 0 var(--s2);
+}
+.hud-change[data-way='in'] {
+  color: var(--bottle);
+}
+.hud-change[data-way='out'] .paper {
+  color: var(--berry);
+}
+.hud-change[data-way='in'] .paper {
+  color: var(--bottle);
+}
+@keyframes change-in {
+  from { translate: 0 -0.8rem; opacity: 0; }
+}
+.hud-note {
+  position: absolute;
+  right: var(--s8);
+  top: var(--s6);
+  width: 16rem;
+}
+.hud-note .paper-card {
+  padding: var(--s3) var(--s4);
+}
+.hud-note .meter {
+  margin-top: var(--s1);
+  color: var(--berry);
+}
+.hud-goal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+}
+
+.hud-of {
+  font: 500 var(--size-small) var(--face-read);
+}
+.hud-goal .t-strong {
+  text-wrap: balance;
+}
+.hud-goal .t-title {
+  white-space: nowrap;
+}
+.hud-carried {
+  position: absolute;
+  right: var(--s8);
+  bottom: var(--s6);
+}
+.hud-carried .paper {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  padding: var(--s3) var(--s6) var(--s3) var(--s4);
+}
+.hud-detail {
+  display: block;
+}

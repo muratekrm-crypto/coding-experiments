@@ -272,6 +272,25 @@ interface TestApi {
 - **Two render slots.** Everything that draws 3D (browser or Blender with Cycles) starts through `node tools/slot.mjs -- <command>`, which waits for one of two locks kept in the shared `.git` folder, so all worktrees together never draw more than two pictures at once. The tools above do this by themselves: a page gets its slot when it first asks for WebGL, so that the plan and other flat pages never wait.
 - `tools/lib/sim.mjs` runs the simulation in Node, `tools/lib/browser.mjs` opens the game in a browser: every new tool starts from these two.
 
+### 9.1 Who has the pointer
+
+First person (`src/game`) and interface (`src/ui`) share mouse and keyboard through `ctx.ui.pointer`, and through nothing else:
+
+```ts
+interface PointerDeal {
+  readonly taken: ReadonlySignal<boolean>;     // a page needs cursor and keyboard
+  aim(by: 'locked' | 'free' | 'none', x?: number, y?: number): void;   // where the aim is, every frame if you like
+  escape(): void;                              // Escape was meant
+  menu: (() => void) | null;                   // what Escape opens when no page is open
+}
+```
+
+- `taken` turns true: the game ends the pointer lock, stops walking and ignores presses. It turns false: the game may ask for the lock again. Pages of kind `hand` leave the pointer with the game; other pages also pause it (`ctx.pause('screen')`) unless they say `pauses: false`.
+- The interface alone listens to the Escape key. With pointer lock the browser swallows that key: when the lock ends and `taken` is false, the game calls `escape()`. It takes one page away, or opens `menu`.
+- The game calls `aim('locked')` with the lock, `aim('free', x, y)` in pixels of the picture without it, `aim('none')` in scenes. The interface draws the mark, the prompt (`ui.prompt()`) and the ring of a held button (`ui.held()`) there.
+- The camera sets `ctx.ui.pins.project`, which turns a point of the world into pixels and distance.
+- The interface adds `cues()` and `setting(name, value)` to `window.__sc`, and its own clock follows `advance()`. How to build pages: `src/ui/README.md`.
+
 ## 10. Saves
 
 One string per shop: a header (version, day, money, picture) and the compressed state. IndexedDB with localStorage as fallback, three rolling backups per slot, written in the evening, at every open hour and when the page is hidden. `migrations[n]` lifts version n to n + 1. For every published build one golden save stays in `tests/golden/`; a test loads each of them and plays a day. Never change the meaning of a stored field without a migration.

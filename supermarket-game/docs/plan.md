@@ -2,7 +2,7 @@
 
 Everything that has to be done, in order, with proof for each step. A new session can carry on from this file alone: read `brief.md`, then this file from the top, then continue with the first open task whose dependencies are done.
 
-**Now:** milestone 1, foundation. A01, A05, A10 and A15 are done. Running since 23 December 2026: A02, A06, A09, A11, A13, A14, B13, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, B01 to B19 and C01 to C19 (B14 to B16 share `looks.md`, all reviews use `critic.md`). Those of milestone 2 were written before the slice existed: check them against it before use.
+**Now:** milestone 1, foundation. A01, A05, A09, A10 and A15 are done. Running since 23 December 2026: A02, A06, A11, A13, A14, A16, B02, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, B01 to B19 and C01 to C19 (B14 to B16 share `looks.md`, all reviews use `critic.md`). Those of milestone 2 were written before the slice existed: check them against it before use.
 **Decided while building:** prices belong to products, not to slots (A01). Boxes show front and right side on their label picture and repeat them behind (`LabelArea` in `src/data/types.ts`). Whatever is ordered before going to bed arrives next morning, every day of the week (A10). A product id is brand + name.
 **Published build:** none yet. *(Artifact link, slug and version go here.)*
 
@@ -95,7 +95,7 @@ Level 4 · after: A02 · **todo**
 **Check.** With real events: walk round the shop without getting stuck, along furniture edges at every angle, aim at each kind of target. The same tour with pointer lock refused. Prompt and highlight change in the same frame as the aim.
 
 #### A09 Interface kit
-Level 3 · after: A01 · **doing**
+Level 3 · after: A01 · **done**
 **Goal.** Ink on paper: tokens, subset fonts, the florin sign, slips, tags, tickets, receipts, buttons, lists, tabs, dialogs, focus and keyboard handling, screen manager, first HUD, prompt, first 32 icons, text size and reduced motion.
 **Files.** `src/ui/**`, `src/stages/interface.ts`, `public/fonts/**`, `tests/ui/**`.
 **Check.** The stage page at 1280 × 720 and 1920 × 1080, at 100 and 150 % text, passes `style.md` 2 item by item. Everything reachable by keyboard. Contrast measured.
@@ -137,7 +137,7 @@ Level 4 · after: A01 · **done**
 **Check.** Each label is read correctly by an agent that sees it at the size it has at 2 m. Four brands side by side look like four companies. Sheets rebuild identically.
 
 #### A16 Saves
-Level 3 · after: A10 · **todo**
+Level 3 · after: A10 · **doing**
 **Goal.** A shop that survives: codec, slots, header with picture, rolling backups, migrations, blocked storage, hot reload, golden saves.
 **Files.** `src/save/**`, `tests/save/**`, `tests/golden/**`.
 **Check.** Save, load, continue equals never having saved (state hash after a further day). A cut-off or damaged save falls back to the last good one and says so. Works with storage blocked.
@@ -157,7 +157,7 @@ Level 4 · after: A04, A05, A15 · **todo**
 **Check.** Pictures at 0.6, 2 and 4 m in morning light and under a lamp; a full aisle; next to the reference. `style.md` 1.6 holds for each.
 
 #### B02 Furniture of the slice
-Level 4 · after: A05 · **todo**
+Level 4 · after: A05 · **doing**
 **Goal.** Everything that stands in the slice: shelf family, aisle end, basket stack, Dot's counter with the old till, drawer, scanner, short belt, scale, card imprinter, bags; storage rack, pendant and globe lamp, department sign, wall clock, radio.
 **Files.** `art/furniture/**` (their own files), `src/data/specs/furniture/**` (their own files).
 **Check.** Preview sheet and pictures in the game. All moving parts move about the right point. Budgets.

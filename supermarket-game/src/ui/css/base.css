@@ -1,0 +1,191 @@
+/* Size, type and behaviour of everything in the interface. Variables: src/ui/tokens.ts. */
+
+/* If a typeface cannot be loaded, a common one takes its place with the same height of line. */
+@font-face {
+  font-family: 'Caprasimo Stand-in';
+  src: local('Cooper Black'), local('Georgia Bold'), local('Georgia');
+  ascent-override: 91.8%;
+  descent-override: 22.9%;
+  line-gap-override: 0%;
+  size-adjust: 108%;
+}
+@font-face {
+  font-family: 'Schibsted Stand-in';
+  src: local('Arial'), local('Helvetica Neue'), local('Liberation Sans');
+  ascent-override: 97.7%;
+  descent-override: 25.8%;
+  line-gap-override: 0%;
+  size-adjust: 101%;
+}
+@font-face {
+  font-family: 'Courier Stand-in';
+  src: local('Courier New'), local('Liberation Mono');
+  ascent-override: 78.1%;
+  descent-override: 34.2%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Grace Stand-in';
+  src: local('Segoe Print'), local('Bradley Hand'), local('Comic Sans MS');
+  ascent-override: 97.2%;
+  descent-override: 37.5%;
+  line-gap-override: 0%;
+  size-adjust: 80%;
+}
+
+/* One root size: everything else is a multiple of it. A window that is small or narrow gets smaller type, down to 14 px. */
+:root {
+  --text-size: 1;
+  font-size: calc(15px * var(--text-size));
+  font-size: round(nearest, clamp(14px, 9px + min(100vh, 56.25vw) / 120, 27px) * var(--text-size), 1px);
+  --hair: max(1px, round(nearest, 0.06rem, 1px));
+  --line: max(2px, round(nearest, 0.12rem, 1px));
+  --ease-paper: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --contact: drop-shadow(0 1px 1px rgb(from var(--ink) r g b / 0.28)) drop-shadow(0 2px 4px rgb(from var(--ink) r g b / 0.16));
+}
+
+.ui {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  font: 400 1rem / 1.35 var(--face-read);
+  font-synthesis: none;
+  font-variant-numeric: lining-nums;
+  color: var(--ink);
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ui *,
+.ui *::before,
+.ui *::after {
+  box-sizing: border-box;
+}
+
+:where(.ui) :where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-weight: inherit;
+  font-size: inherit;
+}
+
+:where(.ui) :where(button, input, textarea) {
+  margin: 0;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  appearance: none;
+}
+
+.ui :is(input, textarea) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.ui ::selection {
+  background: var(--ink);
+  color: var(--milk);
+}
+
+/* The ring for the keyboard: ink with a rim of milk, so that it shows on every paper and every ink. */
+.ui :focus {
+  outline: none;
+}
+.ui :focus-visible {
+  outline: var(--line) solid var(--ink);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--milk), 0 0 0 calc(var(--line) + 4px) var(--milk);
+}
+
+/* ------------------------------------------------------------------ type */
+
+.t-loud,
+.t-head,
+.t-title,
+.t-price {
+  font-family: var(--face-shop);
+  font-weight: 400;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.t-loud {
+  font-size: var(--size-loud);
+  line-height: 0.95;
+}
+.t-head {
+  font-size: var(--size-head);
+  line-height: 1;
+}
+.t-title {
+  font-size: var(--size-title);
+  line-height: 1.1;
+}
+.t-loud.t-price {
+  /* The tail of the florin sign. */
+  padding-bottom: 0.14em;
+}
+.t-price {
+  letter-spacing: 0;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.t-lead {
+  font-size: var(--size-lead);
+  line-height: 1.3;
+}
+.t-small {
+  font-size: var(--size-small);
+  line-height: 1.35;
+}
+.t-strong {
+  font-weight: 700;
+}
+.t-soft {
+  color: var(--soft, var(--cocoa));
+}
+.t-deep {
+  color: var(--deep, var(--ink));
+}
+.t-machine {
+  font-family: var(--face-machine);
+  letter-spacing: 0;
+}
+.t-dot {
+  font-family: var(--face-dot);
+  font-size: 1.75rem;
+  line-height: 1.05;
+}
+.t-numbers {
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.t-nowrap {
+  white-space: nowrap;
+}
+
+/* Seen by nobody, read out by a screen reader. */
+.only-heard {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ movement */
+
+/* Fewer movements: everything that slides, flips or drops becomes a short fade. */
+:root[data-motion='less'] {
+  --t-press: 0ms;
+  --t-flip: 90ms;
+  --t-slide: 90ms;
+  --t-tear: 90ms;
+}

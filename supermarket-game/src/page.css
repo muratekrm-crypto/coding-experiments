@@ -1,4 +1,5 @@
-/* Paper everywhere, and nothing that scrolls. The look of the interface lives in src/ui. */
+/* Paper everywhere, and nothing that scrolls. The look of the interface lives in src/ui/css.
+   The two colours stand here as numbers because they are needed before any script runs; a test compares them with the palette. */
 html,
 body,
 #game {
@@ -7,4 +8,8 @@ body,
   overflow: hidden;
   background: #f3e9d6;
   color: #25211d;
+}
+
+#game {
+  position: relative;
 }

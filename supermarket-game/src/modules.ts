@@ -3,6 +3,7 @@
  * input first, then what moves, then what is drawn, then sound and interface.
  */
 import type { Module } from './app';
+import { createInterface } from './ui/module';
 
 export const modules: Module[] = [
   // Input and first person: src/game
@@ -12,5 +13,5 @@ export const modules: Module[] = [
   // Sound: src/audio
 
   // Interface: src/ui
-
+  createInterface(),
 ];

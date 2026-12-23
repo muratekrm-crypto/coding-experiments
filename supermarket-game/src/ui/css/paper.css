@@ -1,0 +1,145 @@
+/* The shapes of our world. Each lies as a layer of its own below what is printed on it, so that cutting its edge never cuts a word. */
+
+.paper {
+  position: relative;
+  isolation: isolate;
+  color: var(--type);
+}
+
+.paper-lay {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  filter: var(--contact);
+}
+.paper[data-lies='flat'] > .paper-lay {
+  filter: none;
+}
+
+.paper-cut {
+  position: absolute;
+  inset: 0;
+  background: url('../paper/grain.png') 0 0 / 256px, var(--stock);
+}
+
+/* Rules */
+.rule {
+  height: 0;
+  border: 0;
+  border-top: var(--hair) solid var(--rule, var(--clay));
+}
+.rule[data-weight='line'] {
+  border-top: var(--line) solid currentColor;
+}
+.rule[data-weight='double'] {
+  height: calc(var(--line) + 3px);
+  border-top: var(--line) solid currentColor;
+  border-bottom: 1px solid currentColor;
+}
+
+/* Slip: a punched hole near the upper left corner, as if it had hung on a nail. */
+.paper-slip {
+  --hole: 0.3rem;
+  padding: var(--s4) var(--s6) var(--s4) var(--s12);
+}
+.paper-slip > .paper-lay > .paper-cut {
+  mask: radial-gradient(circle at 1.25rem min(1.5rem, 50%), #0000 calc(var(--hole) - 0.5px), #000 var(--hole));
+}
+
+/* Price tag: two clipped corners and an eyelet with its ring. */
+.paper-tag {
+  --clip: 0.9rem;
+  padding: var(--s2) var(--s4) var(--s2) var(--s8);
+}
+.paper-tag > .paper-lay > .paper-cut {
+  clip-path: polygon(var(--clip) 0, 100% 0, 100% 100%, var(--clip) 100%, 0 calc(100% - var(--clip)), 0 var(--clip));
+  mask: radial-gradient(circle at 1rem 50%, #0000 calc(0.22rem - 0.5px), #000 0.22rem);
+}
+.paper-tag > .paper-lay > .paper-cut::after {
+  content: '';
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  width: 0.85rem;
+  height: 0.85rem;
+  margin: -0.425rem;
+  border: 0.16rem solid var(--ring, var(--tomato));
+  border-radius: 50%;
+}
+
+/* Ticket: bitten edges on both sides, and a line of holes between ticket and stub. */
+.paper-ticket {
+  --bite: 0.28rem;
+  --stub: 0rem;
+  padding: var(--s4) var(--s6);
+}
+.paper-ticket > .paper-lay > .paper-cut {
+  --teeth: calc(var(--bite) * 3.2);
+  mask:
+    radial-gradient(circle at 0 50%, #0000 calc(var(--bite) - 0.5px), #000 var(--bite)) 0 50% / 51% var(--teeth) round no-repeat,
+    radial-gradient(circle at 100% 50%, #0000 calc(var(--bite) - 0.5px), #000 var(--bite)) 100% 50% / 51% var(--teeth) round no-repeat;
+  mask-repeat: no-repeat round;
+}
+
+/* Receipt: cut off by the teeth of the till. The line of the tear is set by the component. */
+.paper-receipt {
+  padding: var(--s4) var(--s4) var(--s8);
+  font-family: var(--face-machine);
+}
+
+/* Card: thick, one coloured rule under its head, an index card from a wooden box. */
+.paper-card {
+  padding: var(--s4) var(--s6);
+}
+
+/* Ledger page: blue rules, a red double line at the margin, two holes for the binder. */
+.paper-ledger {
+  --row: 2rem;
+  padding: var(--s6) var(--s6) var(--s6) 4.5rem;
+  line-height: var(--row);
+}
+.paper-ledger > .paper-lay > .paper-cut {
+  background:
+    linear-gradient(90deg, #0000 3.5rem, var(--berry) 0 calc(3.5rem + 1px), #0000 0 calc(3.5rem + 4px), var(--berry) 0 calc(3.5rem + 5px), #0000 0),
+    repeating-linear-gradient(#0000 0 calc(var(--row) - 1px), var(--sky) 0 var(--row)) 0 var(--s6),
+    url('../paper/grain.png') 0 0 / 256px,
+    var(--stock);
+  mask:
+    radial-gradient(circle at 1.4rem 4rem, #0000 calc(0.42rem - 0.5px), #000 0.42rem) top / 100% 51% no-repeat,
+    radial-gradient(circle at 1.4rem calc(100% - 4rem), #0000 calc(0.42rem - 0.5px), #000 0.42rem) bottom / 100% 51% no-repeat;
+}
+
+/* Notice: hangs on a pin, a little crooked. */
+.paper-notice {
+  padding: var(--s8) var(--s6) var(--s6);
+  rotate: var(--tilt, -1.2deg);
+}
+.paper-pin {
+  position: absolute;
+  left: 50%;
+  top: 0.2rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-left: -0.75rem;
+  overflow: visible;
+}
+
+/* Enamel plate: a street sign with a line around it and four screws. */
+.paper-plate {
+  padding: var(--s3) var(--s8);
+}
+.paper-plate > .paper-lay > .paper-cut {
+  background: var(--stock);
+}
+.paper-plate > .paper-lay > .paper-cut::before {
+  content: '';
+  position: absolute;
+  inset: 0.32rem;
+  border: var(--line) solid var(--type);
+}
+.paper-screw {
+  position: absolute;
+  width: 0.5rem;
+  height: 0.5rem;
+  overflow: visible;
+}

@@ -1,0 +1,274 @@
+/* Layers, and the pages, slips and questions that lie in them. */
+
+.layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.layer[hidden] {
+  display: none;
+}
+.layer-pins { z-index: var(--layer-pins); }
+.layer-hud { z-index: var(--layer-hud); }
+.layer-aim { z-index: var(--layer-aim); }
+.layer-screens { z-index: var(--layer-screens); }
+.layer-slips { z-index: var(--layer-slips); }
+.layer-hint { z-index: var(--layer-hint); }
+
+.screen {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+}
+.screen[inert] {
+  pointer-events: none;
+}
+.screen:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.screen-page {
+  background: url('../paper/grain.png') 0 0 / 256px, var(--oat);
+  animation: page-in var(--t-tear) var(--ease-paper) backwards;
+}
+.screen-page[data-leaving] {
+  animation: page-out var(--t-flip) ease-in forwards;
+}
+@keyframes page-in {
+  from { translate: 0 100%; }
+}
+@keyframes page-out {
+  to { translate: 0 100%; }
+}
+
+/* ------------------------------------------------------------------ the Curlew */
+
+.curlew {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 0.7rem 1.1rem 0;
+}
+.curlew-tabs {
+  display: flex;
+  align-items: flex-end;
+  padding-left: 1.1rem;
+}
+.curlew-folder {
+  display: grid;
+  min-height: 0;
+  padding: 0.55rem;
+  background: url('../paper/grain.png') 0 0 / 256px, var(--flat);
+}
+.curlew-sheet {
+  container-type: size;
+  min-height: 0;
+}
+.curlew-sheet > .paper-lay > .paper-cut {
+  mask:
+    radial-gradient(circle at 1.35rem 25%, #0000 calc(0.42rem - 0.5px), #000 0.42rem) top / 100% 50% no-repeat,
+    radial-gradient(circle at 1.35rem 75%, #0000 calc(0.42rem - 0.5px), #000 0.42rem) bottom / 100% 50.2% no-repeat;
+}
+.curlew-imprint {
+  position: absolute;
+  left: 1.35rem;
+  top: 50%;
+  translate: -50% -50%;
+  writing-mode: sideways-lr;
+  white-space: nowrap;
+  color: var(--cocoa);
+}
+@container (height < 34rem) {
+  .curlew-imprint {
+    display: none;
+  }
+}
+.curlew-foot {
+  display: flex;
+  align-items: center;
+  gap: var(--s6);
+  height: 2.2rem;
+  padding-right: var(--s1);
+  font-size: var(--size-small);
+}
+.curlew-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: 1.125rem / 1 var(--face-shop);
+}
+.curlew-status {
+  flex: 1;
+}
+.curlew-bird {
+  width: 1.9rem;
+  height: 1.2rem;
+  fill: var(--ink);
+}
+
+/* ------------------------------------------------------------------ slips on what is there */
+
+/* The page below stays where it is, behind a coarse halftone: ink in dots, nothing half seen through. */
+.screen-slip {
+  display: grid;
+  place-items: center;
+  padding: var(--s8);
+  --dot: radial-gradient(circle, var(--ink) 1.15px, #0000 1.5px);
+  background: var(--dot) 0 0 / 6px 6px, var(--dot) 3px 3px / 6px 6px;
+}
+.screen-slip > * {
+  animation: slip-in var(--t-slide) var(--ease-paper) backwards;
+}
+.screen-slip[data-leaving] {
+  background: none;
+}
+.screen-slip[data-leaving] > * {
+  animation: slip-out var(--t-flip) ease-in forwards;
+}
+@keyframes fade {
+  from { opacity: 0; }
+}
+@keyframes slip-in {
+  from { translate: 0 70vh; rotate: 4deg; }
+}
+@keyframes slip-out {
+  to { translate: 0 80vh; rotate: -3deg; }
+}
+
+.screen-hand {
+  inset: auto auto 0 var(--s8);
+  animation: page-in var(--t-tear) var(--ease-paper) backwards;
+}
+.screen-hand[data-leaving] {
+  animation: page-out var(--t-flip) ease-in forwards;
+}
+
+:root[data-motion='less'] :is(.screen-page, .screen-hand, .screen-slip > *) {
+  animation-name: fade;
+}
+:root[data-motion='less'] :is(.screen-page, .screen-hand)[data-leaving] {
+  animation-name: fade-out;
+}
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+
+.dialog {
+  width: min(29rem, 100%);
+  padding: var(--s8) var(--s8) var(--s6) 3.5rem;
+}
+.dialog-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.dialog-text {
+  margin-top: var(--s2);
+}
+.dialog-answers {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  margin-top: var(--s6);
+}
+.dialog-answers .button-main {
+  flex: 1;
+}
+
+/* ------------------------------------------------------------------ news in the corner, hints */
+
+.layer-slips {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: var(--s2);
+  padding: var(--s6);
+}
+.news {
+  max-width: 24rem;
+  animation: news-in var(--t-tear) var(--ease-paper) backwards;
+}
+.news .paper {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 3rem;
+  padding: var(--s3) var(--s6) var(--s3) 2.4rem;
+  font-weight: 600;
+}
+@keyframes news-in {
+  from { translate: calc(-100% - 3rem) 0; rotate: -3deg; }
+}
+:root[data-motion='less'] .news {
+  animation-name: fade;
+}
+
+.hint {
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  max-width: 22rem;
+  animation: fade var(--t-press);
+}
+.hint .paper {
+  padding: var(--s1) var(--s3);
+  font-size: var(--size-small);
+  font-weight: 500;
+}
+
+/* ------------------------------------------------------------------ a page of its own */
+
+.page {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, var(--page-width, 66rem));
+  justify-content: center;
+  padding: 1.1rem;
+  background: url('../paper/grain.png') 0 0 / 256px, var(--flat);
+}
+.page-sheet {
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: var(--s8) var(--s12) 0;
+}
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--s4);
+}
+/* Room for the rings of the focus, without moving anything out of line. */
+.page-sheet > .scroll {
+  flex: 1;
+  margin-inline: calc(-1 * var(--s1));
+}
+
+.setting {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 1.15fr);
+  align-items: center;
+  gap: var(--s4);
+  min-height: 3rem;
+  padding: var(--s1) 0;
+  border-bottom: var(--hair) solid var(--sand);
+}
+.setting > :last-child:not(.slider) {
+  justify-self: end;
+}
+/* The line of the form is the line of the field. */
+.setting > .key-field:not(:hover, [data-waits]) {
+  border-bottom-color: #0000;
+}
+.setting-name {
+  font-weight: 600;
+}
+.setting-about {
+  display: block;
+}
