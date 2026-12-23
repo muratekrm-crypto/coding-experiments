@@ -48,7 +48,7 @@
 | 0.01 | 2 | Scaffold | done |
 | 0.02 | 3 | Test harness | done |
 | 0.03 | 4 | Asset pipeline | done |
-| 0.04 | 5 | Simulation core | doing |
+| 0.04 | 5 | Simulation core | done |
 | 0.05 | 4 | Renderer core | doing |
 | 0.06 | 4 | Engine sound | doing |
 | 0.07 | 3 | Walk, look, lean in | done |
