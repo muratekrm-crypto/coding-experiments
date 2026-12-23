@@ -108,14 +108,14 @@ export function write(k: Kit, h: Hand, line: Line, x: number, y: number, size: n
   const paint = (c: C2D) => {
     c.lineJoin = c.lineCap = 'round'; c.textBaseline = 'alphabetic';
     line.words.forEach((w, i) => {
-      const s = spots[i]!, st = w.st; c.save(); c.translate(x + w.x, y + s.dy + (w.x + w.w / 2) * rise); c.rotate(s.a + rise); c.transform(st.wide * s.sc, 0, -lean, s.sc, 0, 0); c.font = cssFont(st.font, st.px); c.lineWidth = pen;
+      const s = spots[i]!, st = w.st; c.save(); c.translate(x + w.x, y + s.dy + (w.x - w0.x + w.w / 2) * rise); c.rotate(s.a + rise); c.transform(st.wide * s.sc, 0, -lean, s.sc, 0, 0); c.font = cssFont(st.font, st.px); c.lineWidth = pen;
       const small = /[¼½¾⅛⅜⅝⅞№¹²³]/, put = (t: string, tx: number, ty: number) => { if (t.length > 1 && small.test(t)) { let done = ''; for (const ch of t) { put(ch, tx + c.measureText(done).width, ty); done += ch; } return; } c.fillText(t, tx, ty); const l = small.test(t) ? fine : pen; if (l > .05) { c.lineWidth = l; c.strokeText(t, tx, ty); } }, chars = [...w.text];
       if (h.loose || st.track) { let done = ''; for (const ch of chars) { const at = c.measureText(done + ch).width - c.measureText(ch).width + st.track / st.wide * [...done].length; if (h.loose) { const l = h.loose; c.save(); c.translate(at, (rnd(seed, i, done.length) - .5) * 1.9 * l * u); c.rotate((rnd(seed + 7, i, done.length) - .5) * .075 * l); const z = 1 + (rnd(seed + 13, i, done.length) - .5) * .11 * l; c.scale(z, z); put(ch, 0, 0); c.restore(); } else put(ch, at, 0); done += ch; } }
       else put(w.text, 0, 0);
       c.restore();
-      const gy = (t: number) => y + s.dy + (w.x + t * w.w) * rise, xh = size * .42 * (h.size ?? 1);
+      const gy = (t: number) => y + s.dy + (w.x - w0.x + t * w.w) * rise, xh = size * .42 * (h.size ?? 1);
       if (w.under) { c.lineWidth = 1.5 * u + pen * .6; c.beginPath(); c.moveTo(x + w.x - 2 * u, gy(0) + 5 * u + r() * 1.5); c.quadraticCurveTo(x + w.x + w.w * .5, gy(.5) + (5 + r() * 3) * u, x + w.x + w.w + 3 * u, gy(1) + (4.5 + r() * 2) * u); c.stroke(); }
-      if (w.struck) strike(c, h.strike ?? 'line', x + w.x, y + s.dy + (w.x + w.w / 2) * rise, w.w, xh, u, 1.5 * u + pen * .5, r);
+      if (w.struck) strike(c, h.strike ?? 'line', x + w.x, y + s.dy + (w.x - w0.x + w.w / 2) * rise, w.w, xh, u, 1.5 * u + pen * .5, r);
     });
   };
   const look: Look = { tool: h.tool, ink: rgb(o.ink ?? h.ink), strength: o.strength ?? 1, press: o.press ?? (h.press ?? .5) * .4, wander: (h.wander ?? .4) * u, wave: 15 * u, shake: (h.shake ?? .08) * u, weight: h.weight ?? 0, vary: h.vary ?? .14, seed, run: h.tool === 'pencil' ? 0 : o.run ?? 0, ...(h.dip ? { dip: h.dip * u } : {}), along: o.along ?? 0 };

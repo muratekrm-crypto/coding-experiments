@@ -1,6 +1,6 @@
 /** Words into lines: small marks inside strings, measuring, dividing, line breaking. Knows nothing about ink. */
 import type { C2D } from '../render/kit.ts';
-import { cssFont, fontFile } from './fonts.ts';
+import { cssFont, FACES, fontFile } from './fonts.ts';
 import type { Tab } from './types.ts';
 
 // ───────────────────────────────────────────────────────────── marks inside strings
@@ -34,9 +34,14 @@ export const plain = (s: string) => parse(s).map(p => p.text).join('').replace(/
 let ruler: C2D | undefined;
 const pen = () => (ruler ??= (typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(8, 8) : document.createElement('canvas')).getContext('2d') as C2D);
 const widths = new Map<string, number>();
-export function measure(font: string, px: number, text: string, track = 0): number {
-  const key = `${font}|${text}`; let w = widths.get(key);
-  if (w == null) { const c = pen(); c.font = cssFont(font, 100); w = c.measureText(text).width / 100; if (widths.size > 20000) widths.clear(); widths.set(key, w); }
+/** `single`: every letter stands alone, as in spaced and typed words. Otherwise "fi" is one sign in many fonts, and narrower. */
+export function measure(font: string, px: number, text: string, track = 0, single = false): number {
+  const key = `${single ? '1' : ''}${font}|${text}`; let w = widths.get(key);
+  if (w == null) {
+    const c = pen(); c.font = cssFont(font, 100);
+    if (!single) w = c.measureText(text).width / 100; else if ('letterSpacing' in c) { c.letterSpacing = '0.01px'; w = c.measureText(text).width / 100; c.letterSpacing = '0px'; } else w = [...text].reduce((a, ch) => a + (c as C2D).measureText(ch).width, 0) / 100;
+    if (widths.size > 20000) widths.clear(); widths.set(key, w);
+  }
   return w * px + track * [...text].length;
 }
 /** Widths measured before a font was there are wrong; called by the paper before it sets anything. */
@@ -71,7 +76,7 @@ export interface Style { font: string; px: number; track: number; wide: number; 
 export interface Part { text: string; st: Style; id?: string; struck?: boolean; under?: boolean }
 export interface Word extends Part { x: number; w: number }
 export interface Line { words: Word[]; x: number; w: number; /** 0-based number in the text. */ n: number; over: number }
-export const partW = (st: Style, text: string) => measure(st.font, st.px, text, 0) * st.wide + st.track * [...text].length;
+export const partW = (st: Style, text: string) => measure(st.font, st.px, text, 0, st.track !== 0 || st.font === FACES.typewriter) * st.wide + st.track * [...text].length;
 
 interface Frag { parts: Part[]; w: number; start: boolean; hy: number; sp: number; /** Tied to the word before it. */ nb: boolean }
 interface BreakOpts { width: (line: number) => number; align?: 'left' | 'center' | 'right' | 'justify' | undefined; fit?: boolean; hyphen?: boolean; indent?: (line: number) => number; tabs?: Tab[] | undefined }
@@ -130,7 +135,8 @@ export function lines(parts: Part[], o: BreakOpts): Line[] {
     const W = o.width(n), ws: Word[] = []; let x = 0; const g = gaps(i, j), w = ink(i, j), last = j === N;
     const just = o.align === 'justify' && !last && g > 0, signs = just ? F.slice(i, j).reduce((a, f) => a + f.parts.reduce((b, p) => b + p.text.length, 0), 1) : 0, px = F[i]!.parts[0]!.st.px;
     const open = just ? Math.min(px * .035, Math.max(0, (W - w - g * 1.7) / Math.max(1, signs))) : 0, wider = open > px * .004 ? new Map<Style, Style>() : null; // very loose lines are also spaced a little, as compositors did
-    const stretch = just ? Math.max(.8, (W - w - (wider ? open * signs : 0)) / g) : 1, as = (st: Style) => { if (!wider) return st; let v = wider.get(st); if (!v) wider.set(st, (v = { ...st, track: st.track + open })); return v; };
+    const alone = wider ? F.slice(i, j).reduce((a, f) => a + f.parts.reduce((b, p) => b + partW({ ...p.st, track: p.st.track + 1e-6 }, p.text) - partW(p.st, p.text), 0), 0) : 0; // "fi" is wider in two letters
+    const stretch = just ? Math.max(.8, (W - w - alone - (wider ? open * signs : 0)) / g) : 1, as = (st: Style) => { if (!wider) return st; let v = wider.get(st); if (!v) wider.set(st, (v = { ...st, track: st.track + open })); return v; };
     for (let f = i; f < j; f++) {
       const q = F[f]!; if (q.start && f > i) x += q.sp * stretch;
       for (const p0 of q.parts) { const p = wider ? { ...p0, st: as(p0.st) } : p0, l = ws[ws.length - 1]; if (l && l.st === p.st && l.id === p.id && l.struck === p.struck && l.under === p.under && !(q.start && p0 === q.parts[0])) { l.text += p.text; const nw = partW(p.st, l.text); x = l.x + nw; l.w = nw; } else { const pw = partW(p.st, p.text); ws.push({ ...p, x, w: pw }); x += pw; } }

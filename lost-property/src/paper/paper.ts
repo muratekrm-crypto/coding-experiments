@@ -182,7 +182,7 @@ function setSide(doc: Doc, say: Say, opts: Required<PaperOptions>, name: string,
   }
   for (const b of blocks) for (const r of laid.get(b)?.over ?? []) { claim(r.id, b); over.push(spot(r, laid.get(b)!)); }
   if (!cx.quiet) { // two texts of the same kind in the same place
-    const T = blocks.flatMap(b => { const l = laid.get(b); return !l || l.rot ? [] : l.items.filter(i => i.line.words.length && !((i.set.strength ?? 1) < .15)).map(i => ({ b, pen: !!i.set.hand, x0: l.x + i.x + i.line.x, x1: l.x + i.x + i.line.x + i.line.w, y0: l.y + i.y - i.size * .55, y1: l.y + i.y, t: i.line.words.map(w => w.text).join(' ') })); });
+    const T = blocks.flatMap(b => { const l = laid.get(b); return !l || l.rot ? [] : l.items.filter(i => i.line.words.length && !((i.set.strength ?? 1) < .15)).map(i => ({ b, pen: !!i.set.hand, x0: l.x + i.x + i.line.x, x1: l.x + i.x + i.line.x + i.line.w, y0: l.y + i.y - i.size * (i.set.hand ? .55 : .68), y1: l.y + i.y, t: i.line.words.map(w => w.text).join(' ') })); });
     for (let i = 0; i < T.length; i++) for (let j = i + 1; j < T.length; j++) { const a = T[i]!, c = T[j]!; if (a.b === c.b || a.pen !== c.pen) continue; const ox = Math.min(a.x1, c.x1) - Math.max(a.x0, c.x0), oy = Math.min(a.y1, c.y1) - Math.max(a.y0, c.y0); if (ox > 2 && oy > 2) issue(cx, 'text', 'on another text', Math.min(ox, oy), `${a.t} / ${c.t}`); }
   }
   rects.push(...over); for (const q of wear) if ('hole' in q) { const [x, y, r] = q.hole; rects.push({ id: nth(q.id ?? 'hole'), x: x * gx - r * s - 4, y: map(y) - r * s - 4, w: 2 * r * s + 8, h: 2 * r * s + 8 }); }
