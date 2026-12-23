@@ -100,17 +100,19 @@ export function show(game: Here, { job: id, what }: { job: number; what: Proof }
 export function shake(game: Here, { job: id, type: _, ...move }: On<'job.shake'>): void {
   const job = jobOf(game, id);
   if (job.shake === null || job.stage !== 'haggle') throw new Error('Nobody is holding your hand');
+  const { theirs } = job.shake;
   pump(who(game, job.who), job.shake, move as Move);
-  after(game, job, move as Move);
+  after(game, job, move as Move, theirs);
 }
 
-/** What everybody sees and hears of the last shake. */
-function after(game: Here, job: Job, act: Move | null): void {
+/** What everybody sees and hears of the last shake. `before` is the number they had said before it. */
+function after(game: Here, job: Job, act: Move | null, before?: number): void {
   const { hidden: _, ...hands } = job.shake!;
   const { yours, theirs, count, middle, end, price, opened } = hands;
   game.emit({ type: 'job.shaken', job: job.id, who: job.who, hands: structuredClone(hands) as Hands });
   if (end === 'deal') {
-    const whose = middle !== null && price === middle ? 'middle' : price === yours ? 'yours' : 'theirs';
+    // Whoever comes down to a number that has already been said takes the other one's.
+    const whose = middle !== null && price === middle ? 'middle' : before !== undefined && price <= before ? 'theirs' : 'yours';
     said(game, job.who, 'shake.deal', { price, opened, whose }, job.id);
     return agree(game, job, price);
   }

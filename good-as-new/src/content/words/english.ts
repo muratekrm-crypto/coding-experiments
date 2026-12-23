@@ -112,10 +112,10 @@ export const smells: Record<Smell, string> = {
 /** "And there's …" */
 export const signs: Record<SignKind, string> = {
   noise: 'a noise', start: 'trouble with the starting', steam: 'steam', thirst: 'missing water', smell: 'a smell',
-  limp: 'a kind of shaking', lamp: 'a red lamp', died: 'the day it stopped',
+  limp: 'a kind of shaking', lamp: 'a red lamp', died: 'the time it stopped',
 };
 
 /** "I turn the key and …" */
 export const keys: Record<'clicks' | 'nothing' | 'slow' | 'long', string> = {
-  clicks: 'it clicks', nothing: 'nothing happens', slow: 'it barely turns', long: 'it takes for ever',
+  clicks: 'it clicks', nothing: 'nothing happens', slow: 'it barely turns', long: 'it takes forever',
 };

@@ -120,15 +120,34 @@ describe('haggling', () => {
   const season = (who: PersonId) => SHAKES.map((offers) => {
     const told: Told = {};
     return Array.from({ length: 40 }, (_, day) => offers.map((theirs, n) => ({
-      day, theirs, moved: n === 0 || theirs !== offers[n - 1],
-      say: words(said(who, 'shake.offers', { count: n + 1, yours: 175, theirs }), { ...ABOUT, day }, told).bubbles.join(' '),
+      day, theirs, moved: n === 0 || theirs !== offers[n - 1], nth: new Set(offers.slice(0, n + 1)).size,
+      say: words(said(who, 'shake.offers', { count: n + 1, yours: 175, theirs }), { ...ABOUT, day, visit: day }, told).bubbles.join(' '),
     })));
   }).flat();
 
-  test('nobody says the same number twice in a row', () => {
-    for (const who of ['hayri', 'fikret']) for (const haggle of season(who)) for (const { moved, say, theirs } of haggle) {
-      if (moved) assert.notEqual(say, '', `${who} ${theirs}`);
-      else assert.doesNotMatch(say, /thirty|forty|fifty|sixty|seventy/i);
+  const NUMBER = /thirty|forty|fifty|sixty|seventy/i;
+
+  test('nobody says the same number twice in a row, and Hayri Bey only has two in him', () => {
+    for (const who of ['hayri', 'fikret']) for (const haggle of season(who)) for (const { moved, say, theirs, nth } of haggle) {
+      if (moved && (who !== 'hayri' || nth <= 2)) assert.match(say, NUMBER, `${who} ${theirs}`);
+      else assert.doesNotMatch(say, NUMBER, `${who} ${theirs}`);
+    }
+  });
+
+  test('nobody is quiet four times in a row', () => {
+    for (const who of ['hayri', 'fikret']) for (const haggle of season(who)) {
+      assert.doesNotMatch(haggle.map(({ say }) => (say === '' ? '-' : '+')).join(''), /----/, who);
+    }
+  });
+
+  test('whoever gives in to a price far from their own says so', () => {
+    for (const who of ['hayri', 'fikret']) for (const [price, far] of [[80, true], [55, false]] as const) {
+      const told: Told = {};
+      words(said(who, 'shake.offers', { count: 1, yours: 90, theirs: 50 }), ABOUT, told);
+      const deal = said(who, 'shake.deal', { price, opened: 90, whose: 'yours' });
+      const { bubbles } = words(deal, ABOUT, told);
+      const swallowed = choices(deal, ABOUT, { far: true }).all.map((one) => one.bubbles.join(' '));
+      assert.equal(swallowed.includes(bubbles.join(' ')), far, bubbles.join(' '));
     }
   });
 
@@ -149,9 +168,10 @@ describe('haggling', () => {
       const heard = new Map<string, number>();
       let bare = 0;
       for (let day = 1; day <= 60; day++) for (let n = 1; n <= 5; n++) {
-        const { bubbles } = words(said(who, 'shake.offers', { count: n, yours: 175, theirs: 100 + 5 * n }), { ...ABOUT, day }, told);
+        const { bubbles } = words(said(who, 'shake.offers', { count: n, yours: 175, theirs: 100 + 5 * n }), { ...ABOUT, day, visit: day }, told);
         const say = bubbles.join(' ').replace(/a hundred( and [a-z-]+)?/i, '{theirs}');
-        if (/^(All right, |Say |Good, |Let's say )?\{theirs\}(, then|, perhaps)?\.$/.test(say)) bare++;
+        // Nothing at all is what Hayri Bey says after his second.
+        if (say === '' || /^(All right, |Say |Good, |Let's say )?\{theirs\}(, then|, perhaps)?\.$/.test(say)) bare++;
         else {
           assert.ok(day - (heard.get(say) ?? -99) >= 21, `${who}, day ${day}: ${say}`);
           heard.set(say, day);

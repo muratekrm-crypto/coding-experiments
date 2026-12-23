@@ -14,9 +14,9 @@ export function aboutOf(
   const strangers = Object.entries(people).flatMap(([id, { character }]) => (character === undefined ? [] : [[id, character] as const]));
   return {
     names: Object.fromEntries([...Object.entries(names), ...strangers].map(([id, { name }]) => [id, name])),
-    day, minute, weather, car,
+    day, minute, weather, car, visit: said.job,
     siftah: !jobs.some((one) => one.id !== said.job && one.said?.day === day && one.paid > 0),
     back: now?.back != null,
-    last: last === undefined ? null : { say: last.said!.say, tea: last.tea },
+    last: last === undefined ? null : { say: last.said!.say, tea: last.tea, settled: last.outcome === 'settled' },
   };
 }

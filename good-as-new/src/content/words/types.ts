@@ -14,12 +14,14 @@ export interface About {
   weather: Weather;
   /** What the car is called. */
   car: string;
+  /** The job they are here about, so that a visit can be told from the next one. Null between visits. */
+  visit: number | null;
   /** Nobody else has paid you anything today. */
   siftah: boolean;
   /** They are here about something you did, or didn't. */
   back: boolean;
-  /** Your last words to them when they drove off, and whether there had been tea. */
-  last: { say: Sentence; tea: boolean } | null;
+  /** Your last words to them when they drove off, whether there had been tea, and whether you have made it good since. */
+  last: { say: Sentence; tea: boolean; settled: boolean } | null;
 }
 
 /**
@@ -36,6 +38,8 @@ export interface Spoken {
   /** Empty: they say nothing, and the hand and the face do the talking. */
   bubbles: string[];
   mood: Mood;
+  /** What one sees with it, where the words alone would leave somebody lost. */
+  seen?: string;
 }
 
 /** Everything a condition can ask for: the facts of the line, what the noise is like, and what is known besides. */
@@ -50,8 +54,14 @@ export type Known<L extends LineId> = Facts[L] & Partial<Impression> & {
   /** What you said when they last drove off. */
   lastSay?: Sentence;
   lastTea?: boolean;
-  /** For `shake.offers`: whether their number is another one than a moment ago. */
+  /** There was something, and you have made it good. */
+  lastSettled?: boolean;
+  /** For `shake.offers`: whether they say a number now that they haven't said before. */
   moved?: boolean;
+  /** For `shake.deal`: they have shaken on far more than the last number they said themselves. */
+  far?: boolean;
+  /** For `telling`: nothing else about the car has been said in this visit. */
+  first?: boolean;
   /** For gossip: it happened to whoever is telling it. */
   own?: boolean;
 };
@@ -63,13 +73,21 @@ export type Wanted<T> = T | readonly T[] | { readonly min?: number; readonly max
 export interface Group<L extends LineId> {
   readonly if?: { readonly [K in keyof Known<L>]?: Wanted<Known<L>[K]> };
   readonly mood?: Mood;
+  readonly seen?: string;
   readonly say: readonly string[];
 }
 
-/** What somebody keeps coming back to. A thing that was mentioned today waits until tomorrow, if there is anything else to say. */
+/** What somebody keeps coming back to. A thing that was mentioned today, or in this visit, waits, if there is anything else to say. */
 export const MOTIFS = ['wife', 'baker', 'notebook', 'maps', 'school', 'car', 'passenger', 'rank', 'family', 'seeds'] as const;
-/** `once` is said once and then not for weeks. `joke` is anything that ends on a wink: two of those, and a plain line is due. */
-export const TAGS = [...MOTIFS, 'joke', 'once'] as const;
+/** Ways of bending a sentence that wear out faster than any joke: once a visit. */
+export const TURNS = ['undercut', 'tail'] as const;
+/**
+ * `joke` is anything with a wink: a twist, an afterthought, a comic image, a dry kicker. There are only so
+ * many in a visit (`wit.ts`). `undercut` is a statement and then a tiny sentence that takes it back or
+ * tops it, `tail` a comic afterthought behind the last comma. `once` is said once and then not for weeks.
+ * `best` goes first when there is a choice.
+ */
+export const TAGS = [...MOTIFS, ...TURNS, 'joke', 'once', 'best'] as const;
 export type Tag = (typeof TAGS)[number];
 
 /**

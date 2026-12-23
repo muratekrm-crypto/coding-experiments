@@ -1,6 +1,6 @@
 /** Every line with every sort of facts it can carry, and who can come to say it. */
 import { demirkuyu } from '../../src/content/people/index.ts';
-import type { About } from '../../src/content/words/index.ts';
+import type { About, Before } from '../../src/content/words/index.ts';
 import { LINES } from '../../src/sim/index.ts';
 import type { Character, LineId, PersonId, Said } from '../../src/sim/index.ts';
 
@@ -9,13 +9,13 @@ export const IDS = Object.keys(LINES) as LineId[];
 
 export const ABOUT: About = {
   names: Object.fromEntries(Object.entries(people).map(([id, { name }]) => [id, name])),
-  day: 9, minute: 14 * 60 + 10, weather: 'sun', car: 'Keklik', siftah: false, back: false, last: null,
+  day: 9, minute: 14 * 60 + 10, weather: 'sun', car: 'Keklik', siftah: false, back: false, last: null, visit: 3,
 };
 /** What else there is to know. The lines have to be enough in all of it. */
 export const ABOUTS: readonly About[] = [
   ABOUT,
-  { ...ABOUT, weather: 'rain', siftah: true, back: true, last: { say: 'new', tea: true } },
-  { ...ABOUT, weather: 'rain', last: { say: 'holds', tea: false } },
+  { ...ABOUT, weather: 'rain', siftah: true, back: true, last: { say: 'new', tea: true, settled: false } },
+  { ...ABOUT, weather: 'rain', last: { say: 'holds', tea: false, settled: true } },
 ];
 
 const PARTS = ['belt', 'pads', 'alternator', 'water_pump', 'lead'];
@@ -32,7 +32,7 @@ const VALUES: Record<string, readonly unknown[]> = {
   count: [1, 2, 3, 5, 8], yours: [40, 175, 1075], theirs: [35, 130, 850], opened: [200], whose: ['yours', 'theirs', 'middle'],
   say: ['new', 'holds', 'more', 'free'], agreed: [175], with: [null], how: ['wheels', 'pushed', 'towed'],
   material: ['tape', 'tights', 'gum'], grade: ['used', 'copy'], fair: [40, 125], promised: [5], want: ['fix', 'money', 'sorry', 'heart'],
-  wanted: ['fix', 'heart'], matched: [true, false], to: ['melek', 'seref'],
+  wanted: ['fix', 'heart'], matched: [true, false], to: ['melek', 'seref', 'riza', 'zeki'],
   story: ['lie', 'danger', 'insult', 'dear', 'failed', 'held', 'free', 'amends'], whom: ['hayri', 'fikret', null],
 };
 
@@ -77,6 +77,15 @@ export function factsOf(line: LineId): Record<string, unknown>[] {
     return so.flatMap((one) => values.map((value) => ({ ...one, [name]: value })));
   }, [{}]);
   return [...all.filter((facts) => possible(line, facts)), ...(EXTRA[line] ?? [])];
+}
+
+/** What may have been said before it, as far as it changes what comes next. */
+export function before(line: LineId, facts: Record<string, unknown>): Before[] {
+  if (line === 'shake.offers') return [{ moved: true }, { moved: false }];
+  if (line === 'shake.deal' && facts['whose'] !== 'middle') return [{}, { far: true }];
+  // Only the noise or the lamp ever comes first where there is something else as well.
+  if (line === 'telling.noise' || (line === 'telling.also' && facts['what'] === 'lamp')) return [{}, { first: true }];
+  return [{}];
 }
 
 export const said = (who: PersonId, line: LineId, facts: Record<string, unknown>): Said =>

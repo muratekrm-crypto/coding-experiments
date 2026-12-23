@@ -97,7 +97,7 @@ export const common: Stock = {
   'claim.believes': ["If you say so.", "All right. You're the one with the ears.", "{part.the}. Fine. Do it."],
   'claim.doubts': [
     { if: { action: 'nothing' }, say: ["Nothing? But I heard it.", "Nothing. Then why am I here?"] },
-    "{part.the}? Are you sure?", "Hm. I'd have thought something else.", "That's what they all say first.",
+    "{part.the}? Are you sure?", "Hm. I'd have thought something else.", "I've been told something else.",
   ],
   'claim.old_part': ["And I'd like to have the old one.", "Keep the old {part} for me. I want to see it."],
   'claim.relieved': [{ mood: 'warm', say: ["Nothing? Really nothing? Eyvallah.", "And I've been lying awake over that."] }],
@@ -111,7 +111,7 @@ export const common: Stock = {
   'proof.backfires': [{ mood: 'cross', say: ["That didn't come out of my car.", "Whose is that? Mine it isn't."] }],
 
   'shake.usual': [{ mood: 'warm', say: ["The usual, usta. {price}.", "{price}. From you, usta, that's fine."] }],
-  'shake.insulted': [{ mood: 'cross', say: ["{price}? For this car?", "{price}! I came to have it mended, not gilded. #joke", "I must have heard that wrong. {price}?"] }],
+  'shake.insulted': [{ mood: 'cross', say: ["{price}? For this car?", "{price}. That's more than I thought it would be.", "I must have heard that wrong. {price}?"] }],
   'shake.offers': [
     { if: { moved: false }, say: ["Well?", "I'm still here.", "So?"] },
     "{theirs}.", "{theirs}. That's a good price.", "{theirs}, and we stay friends.", "I'll give you {theirs}.", "{theirs}, then.",
@@ -130,9 +130,9 @@ export const common: Stock = {
   ],
   'hand.senses': [{ mood: 'quiet', say: ["You said that very quickly.", "Hm. | All right. If you say so."] }],
   'hand.pays': [
-    { if: { with: 'fish' }, say: ["{price}. Part of it is still wet. #joke", "Here. The rest is under the ice."] },
+    { if: { with: 'fish' }, say: ["{price}. Part of it is still wet. #joke", "{price}, and some of it in fish."] },
     { if: { with: 'labour' }, say: ["I've got a bit of it. I can sweep the rest.", "Here. And two hands, for whatever's missing."] },
-    { if: { with: 'the roll' }, say: ["{price}. Don't count it, I'm in a hurry.", "Here. {price}. Next."] },
+    { if: { with: 'the roll' }, say: ["{price}. Don't count it, I'm in a hurry. #joke", "Here. {price}. Next."] },
     { if: { price: 0 }, mood: 'warm', say: ["Then the tea's on me.", "Put this in the tin anyway."] },
     { if: { price: { min: 1 } }, say: ["{price}. Here.", "Here. {price}. Count it."] },
   ],

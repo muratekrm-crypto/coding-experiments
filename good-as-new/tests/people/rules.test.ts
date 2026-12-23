@@ -167,6 +167,25 @@ scene('whoever trusts you shakes on it at once', () => {
   return [one];
 });
 
+scene('a number belongs to whoever said it first', () => {
+  const scenes = [30, 35, 40, 45, 50, 55, 60, 65, 70].map((price) => {
+    const one = new Scene('fikret', LEAD, { seed: price });
+    const slot = one.slot(LEAD);
+    one.look(slot);
+    one.claim(slot, 'replace', price);
+    while (one.job.stage === 'haggle') one.do({ type: 'job.shake', job: one.job.id, move: 'give' });
+    return one;
+  });
+  const closed = scenes.filter((one) => one.find('shake.deal') !== undefined);
+  for (const one of closed) {
+    const { price, whose } = one.find('shake.deal')!;
+    const his = one.own.heard.filter((event) => event.type === 'job.shaken').slice(0, -1).map(({ hands }) => hands.theirs);
+    assert.equal(whose, his.includes(price) ? 'theirs' : 'yours', `${price} after his ${his.join(', ')}`);
+  }
+  assert.deepEqual([...new Set(closed.map((one) => one.find('shake.deal')!.whose))].sort(), ['theirs', 'yours']);
+  return scenes;
+});
+
 scene('an insult costs you more than this job', () => {
   const one = new Scene('rustu', LEAD);
   one.claim(one.slot(LEAD), 'replace', 300);

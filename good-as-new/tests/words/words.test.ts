@@ -6,7 +6,7 @@ import { ways } from '../../src/content/words/pick.ts';
 import { choices, linesOf, SCENES, scene, VOICES, words, you } from '../../src/content/words/index.ts';
 import type { SceneId, Told } from '../../src/content/words/index.ts';
 import type { LineId, PersonId } from '../../src/sim/index.ts';
-import { ABOUT, ABOUTS, can, factsOf, IDS, people, said } from './cases.ts';
+import { ABOUT, ABOUTS, before, can, factsOf, IDS, people, said } from './cases.ts';
 
 const count = (bubble: string): number => bubble.split(/\s+/).filter((word) => word !== '').length;
 
@@ -24,8 +24,8 @@ describe('enough to say', () => {
       for (const line of IDS) for (const facts of factsOf(line)) {
         if (!can(who, line, facts)) continue;
         for (const about of ABOUTS) {
-          for (const moved of line === 'shake.offers' ? [true, false] : [true]) {
-            const { from, all } = choices(said(who, line, facts), about, moved);
+          for (const one of before(line, facts)) {
+            const { from, all } = choices(said(who, line, facts), about, one);
             if (from !== who || all.length < 3) few.push(`${line} ${JSON.stringify(facts)}: ${from} ${all.length}`);
           }
         }
@@ -47,7 +47,7 @@ describe('enough to say', () => {
     const never: string[] = [];
     for (const [who, stock] of [...Object.entries(VOICES), ['nurten', common] as const]) {
       for (const line of IDS) {
-        const used = new Set(factsOf(line).flatMap((facts) => ABOUTS.flatMap((about) => [true, false].flatMap((moved) => choices(said(who, line, facts), about, moved).all.map(({ id }) => id)))));
+        const used = new Set(factsOf(line).flatMap((facts) => ABOUTS.flatMap((about) => before(line, facts).flatMap((one) => choices(said(who, line, facts), about, one).all.map(({ id }) => id)))));
         for (const { id, say } of ways(linesOf(stock, line))) if (!used.has(id)) never.push(`${who} ${line}: ${say}`);
       }
     }
@@ -59,7 +59,7 @@ describe('what a bubble looks like', () => {
   test('at most two of them, fourteen words each, and every slot is filled', () => {
     const bad = new Set<string>();
     for (const who of [...SPEAKERS, 'nurten']) for (const line of IDS) for (const facts of factsOf(line)) for (const about of ABOUTS) {
-      for (const { say, bubbles } of [true, false].flatMap((moved) => choices(said(who, line, facts), about, moved).all)) {
+      for (const { say, bubbles } of before(line, facts).flatMap((one) => choices(said(who, line, facts), about, one).all)) {
         if (bubbles.length > 2) bad.add(`${line}: ${say}`);
         for (const bubble of bubbles) if (count(bubble) > 14 || count(bubble) === 0 || /[{}|]|undefined|null|NaN|\s\s/.test(bubble)) bad.add(`${line}: ${say}`);
       }
@@ -150,7 +150,7 @@ describe('told', () => {
   test('the same thing three days running, three times other words, and never twice in a row after that', () => {
     for (const who of ['hayri', 'fikret']) for (const [line, facts] of cases(who)) {
       const told: Told = {};
-      const heard = Array.from({ length: 9 }, (_, n) => words(said(who, line, facts), { ...ABOUT, day: ABOUT.day + n }, told).bubbles.join(' | '));
+      const heard = Array.from({ length: 9 }, (_, n) => words(said(who, line, facts), { ...ABOUT, day: ABOUT.day + n, visit: n }, told).bubbles.join(' | '));
       assert.equal(new Set(heard.slice(0, 3)).size, 3, `${who} ${line} ${JSON.stringify(facts)}`);
       heard.forEach((one, i) => assert.notEqual(one, heard[i + 1], line));
     }
