@@ -44,6 +44,8 @@ export interface Table {
   extras?: number
   reach?: number
   marks?: Partial<Marks>
+  /** Tricks played so far, so that you may take their hand at once. */
+  played?: number
 }
 
 type Pattern = { e: GameEvent['e'] } & Record<string, unknown>
@@ -111,6 +113,15 @@ export function table(setup: Table = {}) {
     half() { return t.act({ a: 'call', for: 'half' }) },
     full() { return t.act({ a: 'call', for: 'full' }) },
 
+    /** Puts tricks of the pile on top, the next one first. */
+    stack(...names: string[]) {
+      const { pile } = run.haggle!
+      for (const name of names.toReversed()) {
+        const { uid } = find(name, pile)
+        pile.push(pile.splice(pile.indexOf(uid), 1)[0]!)
+      }
+      return t
+    },
     /** The coin number a trick in the hand shows now. */
     printed(name: string, number = 'add') {
       const copy = clone(run)
@@ -144,6 +155,7 @@ function arrange(s: Haggle, setup: Table, hand: number, pile: number): void {
   const { tile, passed, marks, rent, strings, string, bead, coins, mult, glasses, empties, onlookers, extras, reach } = setup
   Object.assign(s, defined({ tile, rent, strings, string, bead, coins, mult, glasses, empties, onlookers, extras, reach }))
   Object.assign(s.marks, marks)
+  s.all.played = setup.played ?? 0
   if (tile === undefined && !passed) return
   s.runner.forEach((t, i) => { t.passed = passed ? passed.includes(i) : i <= s.tile })
   s.carried = 0

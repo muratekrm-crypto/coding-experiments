@@ -148,7 +148,7 @@ function tryFlip(run: RunState, uid: number): Breaker | null {
 /** What the next shake pays if it holds, as far as anybody can know before it. */
 export function shakePay(h: Hand, odds: ShakeOdds): PayBend {
   const { of, breaks } = odds
-  const fair = breaks < of ? Math.round(breaks / (of - breaks) / PAY_STEP) * PAY_STEP : SHAKE_CAP
+  const fair = breaks < of ? Math.round(breaks / (of - breaks) / PAY_STEP) / (1 / PAY_STEP) : SHAKE_CAP
   const pay: PayBend = {
     r: Math.min(SHAKE_CAP, Math.max(SAFE, fair)), risky: breaks > 0, n: h.s.shook!.shakes, more: h.s.shook!.more, times: 1, whole: false,
   }
