@@ -4,6 +4,7 @@ import type { GameEvent, RunState, Sale } from '../core/index.ts'
 import { customerCues, enterCue } from './voice/customer.ts'
 import type { Met } from './voice/customer.ts'
 import { keeperCue, tellFlip } from './voice/keeper.ts'
+import { fitsLine } from './voice/moments.ts'
 import { copyVoice, countWords, keyOf, newHeard, pick, roll } from './voice/memory.ts'
 import type { VoiceMemory } from './voice/memory.ts'
 import { regularCues } from './voice/regulars.ts'
@@ -89,15 +90,16 @@ function answer(scene: Scene, memory: VoiceMemory, lines: Lines): Said[] {
     .filter((cue) => cue.at > reach || cue.weight >= LAST_WORD)
     .filter((cue) => !breath || cue.weight >= MATTERS)
   const first = speak(scene, memory, cues, lines, keeper.length > 0)
-  if (keeper.length || !first.some((one) => one.occasion === 'sold')) return [...keeper, ...first]
-  return [...first, ...sitDown(scene, memory, lines)]
+  return keeper.length ? [...keeper, ...first] : [...first, ...afterSale(scene, memory, lines)]
 }
 
-/** The soft spot was touched by the sale itself: they say so when they take the stool. */
-function sitDown(scene: Scene, memory: VoiceMemory, lines: Lines): Said[] {
-  const at = findLast(scene.events, 'seat')
-  if (at < 0 || scene.heard.said[keyOf(scene.me, 'soft')]) return []
-  return speak(scene, memory, [{ at, speaker: scene.me, occasion: 'soft', weight: 90, chance: 1 }], lines)
+/** When the money is counted: whoever takes a stool says why, or a regular whose gift works then says something. */
+function afterSale(scene: Scene, memory: VoiceMemory, lines: Lines): Said[] {
+  const { events, me, heard } = scene
+  const seat = findLast(events, 'seat')
+  if (seat >= 0 && !heard.said[keyOf(me, 'soft')]) return speak(scene, memory, [{ at: seat, speaker: me, occasion: 'soft', weight: 90, chance: 1 }], lines)
+  const sold = findEvent(events, 'sold')
+  return sold < 0 ? [] : speak(scene, memory, regularCues(scene).filter((cue) => cue.at > sold), lines)
 }
 
 /** The cue that matters most and has something to say. If chance is against it, nobody else jumps in. */
@@ -111,8 +113,8 @@ function speak(scene: Scene, memory: VoiceMemory, cues: Cue[], lines: Lines, ans
     const key = keyOf(speaker, occasion)
     // Within one haggle nobody says a thing twice.
     if (speaker.startsWith('cust:') && (heard.said[key] ?? 0) >= (lines[speaker]?.[occasion]?.length ?? 0)) continue
-    if (roll(memory) >= likely(cue, heard.last === key, answering)) return []
-    const text = pick(memory, lines, speaker, occasion, { short: shaking(events, cue.at) })
+    if (roll(memory) >= likely(cue, tired(memory, lines, cue), scene, answering)) return []
+    const text = pick(memory, lines, speaker, occasion, { short: shaking(events, cue.at), fits: (text) => fitsLine(text, scene) })
     if (!text) continue
     heard.said[key] = (heard.said[key] ?? 0) + 1
     if (!speaker.startsWith('trick:')) heard.last = key
@@ -121,11 +123,16 @@ function speak(scene: Scene, memory: VoiceMemory, cues: Cue[], lines: Lines, ans
   return []
 }
 
-/** Small talk is rarer right after the shopkeeper has spoken, and twice about the same thing. */
-function likely({ weight, chance }: Cue, again: boolean, answering: boolean): number {
-  if (weight >= MATTERS) return chance
-  return chance * (again ? 0.5 : 1) * (answering ? 0.8 : 1)
+/** Small talk is rarer when all of it has been heard, twice about the same thing, right after a trick was heard, and hand in hand. */
+function likely(cue: Cue, heardAll: boolean, { events, heard }: Scene, answering: boolean): number {
+  const tired = heardAll ? 0.4 : 1
+  if (cue.weight >= MATTERS) return cue.occasion === 'stool' ? cue.chance * tired : cue.chance
+  const again = heard.last === keyOf(cue.speaker, cue.occasion) ? 0.5 : 1
+  return cue.chance * tired * again * (answering ? 0.8 : 1) * (shaking(events, cue.at) ? 0.7 : 1)
 }
+
+const tired = (memory: VoiceMemory, lines: Lines, { speaker, occasion }: Cue): boolean =>
+  (memory.used[keyOf(speaker, occasion)]?.length ?? 0) >= (lines[speaker]?.[occasion]?.length ?? 0)
 
 /** Do the hands hold each other at this moment? */
 function shaking(events: readonly GameEvent[], at: number): boolean {

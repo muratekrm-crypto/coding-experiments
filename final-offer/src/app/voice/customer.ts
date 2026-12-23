@@ -11,6 +11,8 @@ export type Met = 'dear' | 'cheap' | 'left' | 'family'
 const ABSURD = 8
 /** Who brings no rent is measured against this many times what the goods are worth. */
 const NO_RENT = 4
+/** A homecoming with this number is worth a word every time; one from the next tile is not. */
+const BIG_HOME = 1.7
 
 export type Level = 'low' | 'high' | 'absurd'
 
@@ -36,7 +38,7 @@ const worths: Record<string, Worth> = {
   shake: worth(28, 0.75, 20, 0.35),
   'habit.sleep': worth(36, 0.8, 24, 0.4),
 }
-const habitWorth = worth(48, 0.95, 40, 0.55)
+const habitWorth = worth(58, 0.95, 40, 0.55)
 
 function cueFor(scene: Scene, occasion: string, at: number): Cue[] {
   if (at < 0) return []
@@ -54,11 +56,15 @@ export function customerCues(scene: Scene): Cue[] {
   if (sold >= 0) return [{ at: sold, speaker: me, occasion: 'sold', weight: 100, chance: 1 }, ...softCue(scene)]
   // Out of the door, or the grip is broken: nobody has anything to say until you shout.
   if (scene.s.phase === 'last') return softCue(scene)
-  return [...softCue(scene), ...homeCue(scene), ...doorCue(scene), ...habitCue(scene), ...priceCue(scene), ...backCues(scene), ...shakeCue(scene)]
+  const habit = habitCue(scene)
+  return [...softCue(scene), ...homeCue(scene), ...doorCue(scene), ...habit, ...priceCue(scene), ...backCues(scene, habit.length > 0), ...shakeCue(scene)]
 }
 
+/** These can still lose it: they say it when they take the stool. */
+const saveIt = ['cust:shy', 'cust:parents']
+
 function softCue({ events, me, heard }: Scene): Cue[] {
-  if (heard.said[keyOf(me, 'soft')]) return []
+  if (saveIt.includes(me) || heard.said[keyOf(me, 'soft')]) return []
   const at = findLast(events, 'soft', (e) => e.now >= e.goal)
   return at < 0 ? [] : [{ at, speaker: me, occasion: 'soft', weight: 90, chance: 1 }]
 }
@@ -66,7 +72,12 @@ function softCue({ events, me, heard }: Scene): Cue[] {
 function homeCue(scene: Scene): Cue[] {
   const { events, me } = scene
   const emptied = findEvent(events, 'card', (c) => c.from === 'pocket' && c.by === me)
-  return emptied < 0 ? cueFor(scene, 'home', findLast(events, 'home')) : cueFor(scene, 'empty', emptied)
+  if (emptied >= 0) return cueFor(scene, 'empty', emptied)
+  const at = findLast(events, 'home')
+  const home = events[at]
+  if (home?.e !== 'home') return []
+  const big = home.x >= BIG_HOME || !scene.heard.said[keyOf(me, 'home')]
+  return cueFor(scene, 'home', at).map((cue) => (big && home.x > 1 ? cue : { ...cue, weight: 38, chance: home.x > 1 ? 0.5 : 0.25 }))
 }
 
 /** They stop on the doorstep, and stay there until your next trick. */
@@ -89,7 +100,7 @@ function priceCue(scene: Scene): Cue[] {
   if (at >= 0) return cueFor(scene, levelOf(risesTo(events[at]!), s.rent, s.worth), at)
   // One coin stays one coin, however hard you try.
   const tried = findEvent(events, 'play', (p) => p.types.includes('PRICE'))
-  return s.cap < s.rent || (s.cap <= 1 && tried >= 0) ? cueFor(scene, 'low', findLast(events, 'happen')) : []
+  return s.cap <= 1 && tried >= 0 ? cueFor(scene, 'low', findLast(events, 'happen')) : []
 }
 
 /** The new price if this event raises it, else 0. */
@@ -98,13 +109,13 @@ function risesTo(event: GameEvent): number {
   return event.to > event.from ? event.to : 0
 }
 
-/** The last step back of the trick, and of the move after it. */
-function backCues(scene: Scene): Cue[] {
+/** The last step back of the trick, and of the move after it, unless that move has words of its own. */
+function backCues(scene: Scene, ownWords: boolean): Cue[] {
   const { events } = scene
   const moved = findEvent(events, 'move')
   const before = moved < 0 ? events.length : moved
   const trick = events.findLastIndex((event, i) => i < before && event.e === 'walk' && event.why !== 'pull')
-  const move = findLast(events, 'walk', (w) => w.why === 'move')
+  const move = ownWords ? -1 : findLast(events, 'walk', (w) => w.why === 'move')
   return [trick, move].flatMap((at) => {
     const walk = events[at]
     return walk?.e === 'walk' && walk.to > walk.from && byOf(walk) !== 'pull' ? cueFor(scene, 'back', at) : []

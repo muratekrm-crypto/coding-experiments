@@ -1,17 +1,20 @@
 import { findEvent } from './scene.ts'
 import type { Cue, Scene } from './scene.ts'
+import { fitsTrick } from './moments.ts'
 import { roll } from './memory.ts'
 import type { VoiceMemory } from './memory.ts'
 
 /** How likely a trick is heard: the first time with this customer, and afterwards. */
-const FIRST = 0.7
-const LATER = 0.3
+const FIRST = 0.55
+const LATER = 0.15
 
 /** What the trick sounds like: about every second time, and never twice in a row silent. */
 export function keeperCue(scene: Scene, memory: VoiceMemory, breath: boolean): Cue[] {
   const at = findEvent(scene.events, 'play')
   const played = scene.events[at]
   if (played?.e !== 'play') return []
+  // A trick that falls flat is no trick to boast about, and does not count as silence.
+  if (!fitsTrick(played.id, scene)) return []
   const speaker = `trick:${played.id}`
   const due = memory.silent.includes(played.id)
   const chance = breath ? 0 : scene.heard.said[`${speaker} play`] ? LATER : FIRST

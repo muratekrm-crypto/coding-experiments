@@ -44,7 +44,7 @@ export function regularCues(scene: Scene): Cue[] {
     return [{
       at: where, speaker, occasion: 'stool',
       weight: first ? (shows ? 58 : 36) : 22,
-      chance: first ? (shows ? 0.9 : 0.4) : 0.12,
+      chance: first ? (shows ? 0.75 : 0.35) : 0.1,
     }]
   })
 }
