@@ -89,6 +89,8 @@ export class Hand {
   get beadsLeft(): number { return beadsLeft(this) }
   /** The tricks in the hand, from left to right. */
   get hand(): Card[] { return inHand(this.s).map((uid) => this.s.cards[uid]!) }
+  /** Everything a trick counts as. */
+  typesOf(uid: number): readonly TrickType[] { return typesOf(this.s.cards[uid]!) }
   /** Tricks of this id that are not gone, wherever they are. */
   around(id: string): Card[] { return this.s.cards.filter((card) => card.id === id && !this.s.gone.includes(card.uid)) }
   /** How often this trick was played on this customer. */
