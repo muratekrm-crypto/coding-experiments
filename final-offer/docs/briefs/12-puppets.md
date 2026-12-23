@@ -1,0 +1,13 @@
+# Tasks 12, 13, 38, 39, 40, 68: puppets (level 3)
+
+Read `docs/art.md`, `docs/art-howto.md`, `docs/cast.md` (your people, and everybody else's silhouettes, so that yours differ), and look at the finished puppets with `npm run sheet -- figures ref`.
+
+You own only the figure files named in your row of `docs/plan.md`.
+
+**Goal.** Each of your characters in final quality: recognisable as a solid black shape, funny before they do anything, in all six moods, with everything their row in `cast.md` asks for (props, second heads, animals, things that arrive late). They must look like siblings of the reference puppets and like nobody else in the cast.
+
+**How to work.** One at a time. First only the outline in black at 25 % next to all others: if you have to explain it, change it. Then the construction, joints and overlaps, then faces, then holes and ink. Look at every mood at full size. Then the strip of hop, gasp and lean, and the character's own movement from the "Moves" column.
+
+**Avoid.** The same body with another hat. Mitten hands. Eyes that look nowhere. Symmetry. Holes as wallpaper: they follow the form. More than three or four dyes on one figure. Anything that makes fun of a body, an age, a faith or a people.
+
+**Check.** One sheet per character with the six moods on their day's cloth, one sheet of all silhouettes together with the existing cast, one strip each. Name the weakest character of your batch and redraw it before you report.
