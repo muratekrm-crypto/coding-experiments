@@ -63,6 +63,7 @@
 | 0.11 | 3 | One-bolt build | todo |
 | 0.12 | 3 | Baked light | doing |
 | 0.13 | 3 | The sound of hands | done |
+| 0.14 | 2 | Listening room: every sound on one page | todo |
 
 **0.01 Scaffold.** Project that builds, checks and opens. *Owns:* `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.ts`, `tests/boundaries.test.ts`, `tools/wt.sh`, `README.md`. *Needs:* -. *Check:* `npm run check` and `npm run build` pass; the built page opens from a plain file server with no console message; a deliberate forbidden import makes the boundary test fail.
 
@@ -87,6 +88,8 @@
 **0.12 Baked light.** From a set to lightmaps and a light volume. *Owns:* `assets-src/lib/light.py`, `assets-src/light/`, `public/assets/light/`. *Needs:* 0.03, 0.05. *Check:* no leaks, seams or blotches; moving things match the light around them.
 
 **0.13 The sound of hands.** Struck and rubbed things, bolt events. *Owns:* `src/audio/dsp/{hit,rub}*.ts`, `src/audio/foley.ts`. *Needs:* 0.06. *Check:* spectra by size and metal; no two alike; creak climbs with torque.
+
+**0.14 Listening room.** Nobody here can hear the game, its owner can: one page beside the game with every sound, what it should be, and notes to copy. *Owns:* `listen.html`, `src/listen/`, `src/content/listen.ts`. *Needs:* 1.21, 1.22, 1.23, 1.24. *Check:* every button makes a sound with a level in range; notes survive a reload; works in the published frame.
 
 **0.11 One-bolt build.** *Owns:* `src/app/`, `src/main.ts`. *Needs:* all above. *Check:* from page load with real input: start the engine, hear (measured) and see the squeal, tighten, squeal gone, overtighten possible. Published.
 
