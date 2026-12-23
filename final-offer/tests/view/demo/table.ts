@@ -4,21 +4,28 @@ import '../../../src/style.css'
 import type { Lamp } from '../../../src/art/palette.ts'
 import { createEngine, type Engine, type SceneMaker } from '../../../src/view/engine/index.ts'
 import { createBeads, type Beads, type Haggle } from '../../../src/view/haggle/beads.ts'
+import { createBubble, type Bubble } from '../../../src/view/haggle/bubble.ts'
 import { createNamePlate, type NamePlate, type Who } from '../../../src/view/haggle/plate.ts'
+import type { Rect } from '../../../src/view/haggle/places.ts'
+import { createSpeech, type Speech } from '../../../src/view/haggle/speech.ts'
 import { createPriceTag, type PriceTag } from '../../../src/view/haggle/tag.ts'
-import { photograph, still } from './still.ts'
+import { createStill, photograph, type Still } from './still.ts'
 
 declare global {
   interface Window { table?: Demo }
 }
 
-interface Parts { tag: PriceTag; beads: Beads; plate: NamePlate }
+interface Parts { tag: PriceTag; beads: Beads; plate: NamePlate; bubble: Bubble; speech: Speech }
+const tagBox: Rect = { x: 482, y: 0, width: 316, height: 146 }
+const plateBox: Rect = { x: 858, y: 0, width: 260, height: 150 }
+
 interface Demo {
   engine: Engine
   readonly parts: Parts
   readonly log: string[]
   usual: typeof usual
   guests: typeof guests
+  readonly still: Still
 }
 
 /** ?day=tue, ?back=picture of the theatre, ?manual for pictures step by step */
@@ -46,13 +53,15 @@ const usual = (fallen: number, extra: Partial<Haggle['strings'][number]>[] = [])
   return { strings, current: Math.floor(fallen / 3) }
 }
 let parts: Parts
+let people: Still
 
 const tableScene: SceneMaker = (context) => {
   const { root } = context
   return {
     async enter() {
       const back = query.get('back')
-      root.addChild(back ? await photograph(back) : await still((query.get('day') ?? 'mon') as Lamp, { x: 766, mood: 'tempted' }))
+      people = createStill((query.get('day') ?? 'mon') as Lamp, back ? await photograph(back) : undefined)
+      root.addChild(people.view)
       const front = root.addChild(new Container())
 
       const tag = createPriceTag(context, { reached: ({ favours, biscuits }) => log.push(`reached ${favours || -biscuits}`) })
@@ -70,7 +79,27 @@ const tableScene: SceneMaker = (context) => {
       plate.set(guests.looker!, { have: 0, need: 2 })
       front.addChild(plate.view)
 
-      parts = { tag, beads, plate }
+      const bubble = createBubble(context, {
+        avoid: () => [tagBox, plateBox, people.keeper.box],
+        yield: () => parts?.speech.boxes ?? [],
+      })
+      bubble.follow(people.guest)
+      bubble.set({ thoughts: [{ sign: '[back] 1' }], beads: 2 })
+      front.addChild(bubble.view)
+
+      const speech = createSpeech(context, {
+        avoid: () => [tagBox, plateBox, people.keeper.box, people.guest.box],
+        people: (who) => [who === 'guest' ? people.keeper.body : people.guest.body],
+        clouds: () => bubble.boxes,
+      })
+      front.addChild(speech.view)
+
+      parts = { tag, beads, plate, bubble, speech }
+    },
+    update() {
+      parts.bubble.follow(people.guest)
+      parts.speech.follow('guest', people.guest)
+      parts.speech.follow('keeper', people.keeper)
     },
   }
 }
@@ -78,4 +107,4 @@ const tableScene: SceneMaker = (context) => {
 const engine = await createEngine({ manual: query.has('manual') })
 engine.scenes.add('table', tableScene)
 await engine.scenes.go('table')
-window.table = { engine, get parts() { return parts }, log, usual, guests }
+window.table = { engine, get parts() { return parts }, log, usual, guests, get still() { return people } }

@@ -23,6 +23,8 @@ const problems = []
 const top = { x: 400, y: 0, width: 480, height: 220 }
 const line = { x: 180, y: 430, width: 920, height: 80 }
 const corner = { x: 830, y: 0, width: 320, height: 200 }
+const middle = { x: 560, y: 0, width: 640, height: 400 }
+const stage = { x: 0, y: 0, width: 1280, height: 720 }
 const parts = {
   up: () => strip('up', 'parts.tag.to(118)', { clip: top }),
   leap: () => strip('leap', 'parts.tag.to(360)', { clip: top }),
@@ -41,6 +43,19 @@ const parts = {
     'the habit strikes': 'parts.plate.strike()',
   }),
   strike: () => strip('strike', 'parts.plate.strike()', { clip: corner, columns: 4, every: 60 }),
+  bubbles: () => states('bubbles', middle, 3, {
+    'one step': "parts.bubble.set({ thoughts: [{ sign: '[back] 1' }], beads: 2 })",
+    'in their own words': "parts.bubble.set({ thoughts: [{ words: '“Come home!”', sign: '[back] 3' }], beads: 3 })",
+    'a flip of a coin': "parts.bubble.set({ thoughts: [{ sign: '[back] 2', odds: '1 in 2' }, { sign: '[closer] 2', odds: '1 in 2' }], beads: 1 })",
+    'nobody knows': "parts.bubble.set({ thoughts: [], beads: 3 })",
+    'on the doorstep': "still.stand('looker', 5); parts.bubble.set({ thoughts: [{ sign: '[back] 1' }], beads: 2 }); parts.bubble.doorstep(true)",
+  }),
+  pop: () => strip('pop', 'parts.bubble.pop().then(() => parts.bubble.think({ thoughts: [{ sign: "[closer] 2" }], beads: 3 }))', { clip: middle, every: 60, columns: 4 }),
+  crumple: () => strip('crumple', 'parts.bubble.crumple()', { clip: middle, every: 60, columns: 4 }),
+  speeches: () => states('speeches', { x: 0, y: 0, width: 1280, height: 470 }, 3, Object.fromEntries(['looker', 'kid', 'auntie'].flatMap((who) => [0, 2, 5].map((tile) => [`${who} on tile ${tile}`,
+    `still.stand('${who}', ${tile}); parts.bubble.doorstep(${tile === 5}); parts.bubble.set({ thoughts: [{ sign: '[back] 1' }], beads: 2 });
+     parts.speech.say('guest', '“I’m just looking at the number. It’s a lot of number.”', still.guest); parts.speech.say('keeper', ${tile === 5 ? "'“MY FRIEND!”'" : "'“Tea. No, no, you already said yes.”'"}, still.keeper)`])))),
+  say: () => strip('say', "parts.speech.say('keeper', '“Tea. No, no, you already said yes.”', still.keeper)", { clip: { x: 0, y: 40, width: 520, height: 280 }, every: 30, count: 8 }),
   flick: () => strip('flick', 'parts.beads.to(usual(3))', { before: 'parts.beads.set(usual(2))', clip: line, columns: 2 }),
   chain: () => strip('chain', 'parts.beads.to(usual(7))', { before: 'parts.beads.set(usual(2))', clip: line, columns: 2, every: 50, count: 14 }),
 }
@@ -66,7 +81,7 @@ async function open({ width = 1280, height = 720, day = 'mon' } = {}) {
   await page.goto(`http://localhost:5311/tools/table-demo.html?manual&day=${day}${picture}`)
   await page.waitForFunction(() => window.table, null, { timeout: 40000 })
   const step = (ms, tick = 20) => page.evaluate(async ([left, by]) => { for (; left > 0; left -= by) await table.engine.clock.step(Math.min(by, left)) }, [ms, tick])
-  const run = (code) => page.evaluate(`{ const { parts, engine, usual, guests } = table; void (${code}) }`)
+  const run = (code) => page.evaluate(`{ const { parts, engine, usual, guests, still } = table; void (${code}) }`)
   await step(300)
   return { page, step, run }
 }
@@ -136,7 +151,7 @@ async function states(name, clip, columns, all) {
   const frames = []
   for (const [label, code] of Object.entries(all)) {
     await run(`(() => { ${code} })()`)
-    await step(200)
+    await step(700)
     frames.push({ label, png: (await page.screenshot({ clip })).toString('base64') })
   }
   await sheet(page, name, frames, columns, clip.width)

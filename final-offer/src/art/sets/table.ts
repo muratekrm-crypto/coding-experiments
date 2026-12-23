@@ -61,6 +61,44 @@ export function signboard(width: number, height: number): Art {
   ]
 }
 
+/** A slip of paper with something somebody says, its middle at 0, 0: folded once, torn off by hand at both ends. */
+export function speechPaper(width: number, height: number): Art {
+  const x = width / 2, y = height / 2
+  const count = Math.round(height / 8)
+  const end = (side: 1 | -1): string => Array.from({ length: count + 1 }, (_, i) => `${side * (x - (i % 2 ? 4 : 0))},${side * (-y + (2 * y * i) / count)}!`).join(' ')
+  return {
+    d: loop(`0,${-y - 1} ${end(1)} 0,${y + 1} ${end(-1)}`),
+    dye: ['#fffaea', '#f7dfae'], ink: 3, edge: 0.35,
+    lines: [{ d: `M${-x * 0.34},${-y}L${-x * 0.31},${y}`, w: 1.1, colour: '#b0763a40', taper: 'none' }],
+  }
+}
+
+/** Thoughts are cooler than paper. */
+export const thoughtDye: Dye = ['#ffffff', '#d2ccf6']
+
+/** A thought: a cloud with room for words of this size, its middle at 0, 0. */
+export function cloud(width: number, height: number, dye: Dye): Art {
+  const a = width / 2 + 13, b = height / 2 + 9
+  // Points on something between an ellipse and a box, one puff between two of them.
+  const point = (t: number): [number, number] => {
+    const [c, s] = [Math.cos(t), Math.sin(t)]
+    const r = (Math.abs(c) ** 3.6 + Math.abs(s) ** 3.6) ** (-1 / 3.6)
+    return [a * c * r, b * s * r]
+  }
+  const around = Array.from({ length: 121 }, (_, i) => point((i / 120) * Math.PI * 2 + 0.3))
+  const far = around.map(() => 0)
+  for (let i = 1; i < around.length; i++) far[i] = far[i - 1]! + Math.hypot(around[i]![0] - around[i - 1]![0], around[i]![1] - around[i - 1]![1])
+  const count = Math.round(far[120]! / 27)
+  const at = (i: number): [number, number] => around[far.findIndex((way) => way >= (i / count) * far[120]! - 0.01)]!
+  let d = `M${at(0).join()}`
+  for (let i = 0; i < count; i++) {
+    const [x, y] = at(i), [u, v] = at((i + 1) % count)
+    const r = Math.hypot(u - x, v - y) * (i % 3 ? 0.56 : 0.62)
+    d += `A${r},${r} 0 0 1 ${u},${v}`
+  }
+  return { d: `${d}Z`, dye, ink: 3.4, edge: 0.45 }
+}
+
 /** The lath on the front edge of the stage in which the beads run, its middle at 0, 0. */
 export function lath(width: number): Art {
   const x = width / 2
@@ -85,6 +123,7 @@ const eyebead = (r: number): Sheet[] => [
   { d: oval(0, 0.4, r * 0.15), dye: 'ink', ink: 0, edge: 0 },
 ]
 const knob: Sheet = { d: `${oval(0, 0, 7.5)}${oval(0, 0, 2.4)}`, dye: 'saffron', ink: 2.6, edge: 0.4 }
+const puff = (r: number): Sheet => ({ d: oval(0, 0, r * 1.1, r), dye: thoughtDye, ink: 2.8, edge: 0.3 })
 const mint: Sheet = { d: oval(0, 0, 9.5), dye: ['#ffd24a', '#f0930f'], ink: 2.4, edge: 0, holes: [{ x: 0, y: 0, r: 3.8, shape: 'diamond' }] }
 
 export const sets: SetDef[] = [
@@ -92,6 +131,7 @@ export const sets: SetDef[] = [
   { id: 'eyebead', art: eyebead(9.5) },
   { id: 'knob', art: knob },
   { id: 'mint', art: mint },
+  { id: 'puff', art: puff(8) },
   { id: 'worrybead', art: amber(['#ffc23c', '#e8650f'], { holes: [{ x: -3, y: -3.4, r: 2.6, shape: 'drop', turn: 50 }] }) },
   { id: 'worrybead-silent', art: amber(['#8f7bea', '#4a3aa8'], { holes: [-5, 0, 5].map((x) => ({ x, y: 0, r: 1.7 })) }) },
   { id: 'worrybead-fallen', art: amber(['#6b4038', '#3d1f28'], { edge: 1 }) },
