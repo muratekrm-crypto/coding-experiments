@@ -2,9 +2,17 @@
 
 Three of you get the same finished rooms, goods, furniture and people, and each takes them into another world. One of the three becomes the look of the whole game. Your prompt says which one is yours. Fight for it: a careful middle way loses against both others.
 
-**Read:** `agents.md`; `style.md` 1 and 5 completely; `design.md` 0, 1, 10; `architecture.md` 7 (above all the look socket); the code of `src/render/look/**`; the pictures of the other finished tasks.
+**Read:** `agents.md`; `style.md` 1 and 5 completely; `design.md` 0, 1, 10; `architecture.md` 7.1 to 7.11 (7.10 is the look socket, 7.11 the costs), 7.13 and 7.14; `src/render/look/**`, `src/render/material/shaders/*`, `src/render/review/lines.ts` (a small look that uses every part of the socket); the pictures of the other finished tasks.
 
 **You own:** `src/render/look/<yours>/**`, `art/textures/<yours>/**`, `public/tex/<yours>/**`. You may change everything a look may change: shading function, finishing pass, silhouettes, hour curves, material table values, the grain set, the default light of the environment, hints for animation (for example poses on twos). You may not change models, labels or rules. If a model stands in the way of your look, describe it in your report.
+
+## What you find
+
+`base` is no blank sheet. Light from the windows and lamps is computed into a volume (7.5), goods know how deep they stand in the shelf (`shelf.ts`), print keeps its colours because gloss on it is weak (`sheen` in the material table), wear, dust and wallpaper marks are in the rooms. Pictures of it already look finished, and **your look has to beat them**, not a grey box: if a stranger prefers `base`, you have lost. So begin by saying in one sentence what `base` does badly or not at all.
+
+**The socket** is `Look` in `src/render/look/look.ts`: `shade`, `shadeGlass`, `sky`, `finish`, `shape` as GLSL; `uniforms`, `start()`, `stop()`; `hours`; `material(spec)`, `shades` (the partner of every ink in the shade), `grain`; `silhouettes`, `softened`; `steps`. If it lacks something, add it in a way that leaves `base` untouched to the last pixel, and say so in the report.
+
+**Limits:** 8 texture fetches per pixel at the high level, 6 at the low one, for every variant (`node tests/render/browser.mjs` counts them); the budgets of 7.11 with everything of yours included; one page at a time in the render slots. Measure milliseconds only against `base` in the same run, for the machine has no graphics card.
 
 ## A: Enamel (B14)
 
@@ -20,7 +28,7 @@ Three of you get the same finished rooms, goods, furniture and people, and each 
 
 ## The same pictures for all three
 
-At 1600 × 900, preset `slice`, seed 1, made by `tools/milestone` or by hand with exactly these views:
+At 1600 × 900, preset `slice`, seed 1, made by `tools/milestone` with `?look=<yours>` in exactly these views (small while you work: 960 × 540, several views from one page):
 
 1. from the door into the shop, 9:00;
 2. along the aisle at eye height with three shoppers, 10:30;
@@ -43,7 +51,7 @@ Labels must read at 2 and 4 m as well as in `base`. Colours come from the 34 ink
 
 - The eight pictures and three strips, plus one sheet with your picture 1 at 7, 9, 13, 17 and 21 o'clock.
 - Cost: passes, texture fetches per pixel by variant, frame time here compared with `base` at the same size, what the low quality level leaves out and how that looks.
-- `npm run check`, `npm run build`, no console message; switching from and to your look at run time leaves nothing behind.
+- `npm run check`, `npm run build`, `node tests/render/browser.mjs`, no console message; switching from and to your look at run time leaves nothing behind.
 - In your report: what the look needs from 180 products, 64 pieces of furniture and 48 people to work everywhere, and what you would steal from the other two.
 
 The lead puts the three next to each other and decides by the criteria in `style.md` 1.7.

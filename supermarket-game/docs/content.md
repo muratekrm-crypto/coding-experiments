@@ -2,7 +2,7 @@
 
 The lists behind `design.md`. Counts here are the scope contract. Data tasks turn these lists into `src/data/`; they may polish wording and numbers, but not drop entries, roles or counts. IDs in `code` are final: use them in code, art and saves.
 
-All names were invented for this game and checked by web search in December 2026 against real grocery brands. Anyone who adds a name checks it the same way.
+All names were invented for this game and checked by web search in December 2026 against real grocery brands; `names.md` holds the results, the names that fell and why. Anyone who adds a name checks it the same way and writes it there.
 
 ## A. The plot and its rooms
 
