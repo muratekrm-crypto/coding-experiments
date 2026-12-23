@@ -53,6 +53,8 @@ export function createPriceTag(kit: Kit, { reached }: PriceTagOptions = {}): Pri
   slab.addChild(ladder.view, hide(sets.pricetag!.art), number, small, next)
   hung.addChild(cordTo(0, -30, cordLength))
   view.addChildAt(coins, 0)
+  /** Blue beads on their way. */
+  const paid = view.addChild(new Container())
 
   let worth = 1
   let rent = 0
@@ -122,7 +124,10 @@ export function createPriceTag(kit: Kit, { reached }: PriceTagOptions = {}): Pri
       forecast(null)
       amount.value = state.price
       amount.tint = 0xffffff
+      number.scale.set(1)
+      small.visible = true
       ladder.set(state.price, rent)
+      for (const bead of paid.removeChildren()) bead.destroy({ children: true })
       tellWorth()
     },
     to(price, { ms } = {}) {
@@ -165,8 +170,9 @@ export function createPriceTag(kit: Kit, { reached }: PriceTagOptions = {}): Pri
       )))
 
       function fly(from: Point, goal: Point, nth: number): Motion {
-        const bead = view.addChild(hide(sets.eyebead!.art))
+        const bead = paid.addChild(hide(sets.eyebead!.art))
         return motion.tween(420, (t) => {
+          if (bead.destroyed) return
           const rise = Math.sin(Math.PI * t) * 60
           bead.position.set(from.x + (goal.x - from.x) * t - view.x, from.y + (goal.y - from.y) * t ** 1.6 - rise - view.y)
           if (t < 1) return

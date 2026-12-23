@@ -6,16 +6,16 @@ export interface Rect { x: number; y: number; width: number; height: number }
 
 /**
  * Somebody on the stage, as far as others must know them: the face, nose and moustache included, which must stay in sight;
- * the whole of them, with hat and luggage; where the words come from; where they look.
+ * the whole of them, with hat and luggage, in one box and piece by piece; where the words come from; where they look.
  */
-export interface Face { box: Rect; body: Rect; mouth: Point; facing: 1 | -1 }
+export interface Face { box: Rect; body: Rect; pieces: readonly Rect[]; mouth: Point; facing: 1 | -1 }
 
 /** A puppet of the theatre is one of these. */
 export interface Figure { rig: Pick<Rig, 'shown'>; x: number; y: number; size: number; facing: 1 | -1 }
 
 /** Finds the face of a figure as it stands now: the head and what belongs to it, without hats, hair and earrings. */
 export function faceOf({ rig, x, y, size, facing }: Figure): Face {
-  const face: Point[] = [], body: Point[] = []
+  const face: Point[] = [], body: Point[] = [], pieces: Rect[] = []
   let mouth: Point | undefined
   for (const { part, piece, m: [a, b, c, d, e, f] } of rig.shown) {
     const art = piece === undefined ? undefined : piecesOf(part)[piece]
@@ -24,12 +24,13 @@ export function faceOf({ rig, x, y, size, facing }: Figure): Face {
     const at = (px: number, py: number): Point => ({ x: x + facing * size * (a * px + c * py + e), y: y + size * (b * px + d * py + f) })
     const corners = [at(box.x, box.y), at(box.x + box.w, box.y), at(box.x, box.y + box.h), at(box.x + box.w, box.y + box.h)]
     body.push(...corners)
+    pieces.push(around(corners))
     const role = part.role ?? part.id
     if ((part.id === 'head' || part.on === 'head') && !part.hang && role !== 'hat' && role !== 'hair') face.push(...corners)
     if (part.id === 'jaw') mouth = at(box.x + box.w * 0.9, box.y + box.h * 0.35)
   }
   const box = around(face.length ? face : body)
-  return { box, body: around(body), mouth: mouth ?? { x: box.x + (facing > 0 ? box.width : 0), y: box.y + box.height * 0.7 }, facing }
+  return { box, body: around(body), pieces, mouth: mouth ?? { x: box.x + (facing > 0 ? box.width : 0), y: box.y + box.height * 0.7 }, facing }
 }
 
 function around(points: readonly Point[]): Rect {
@@ -39,7 +40,7 @@ function around(points: readonly Point[]): Rect {
 }
 
 /** Where something can hang at a face. */
-export type Place = 'front' | 'frontHigh' | 'frontLow' | 'aboveFront' | 'above' | 'aboveBehind' | 'behind' | 'behindHigh' | 'behindLow'
+export type Place = 'front' | 'frontHigh' | 'frontLow' | 'aboveFront' | 'above' | 'aboveBehind' | 'behind' | 'behindHigh' | 'behindLow' | 'past'
 
 type Size = Pick<Rect, 'width' | 'height'>
 
@@ -61,6 +62,8 @@ export function boxAt({ box, body, mouth, facing }: Face, { width, height }: Siz
     behind: [beside(-1), box.y + box.height * 0.55],
     behindHigh: [beside(-1), box.y + height * 0.2],
     behindLow: [beside(-1), box.y + box.height + height * 0.55],
+    // Behind the whole of them, at the height of the neck.
+    past: [facing > 0 ? body.x - width / 2 : body.x + body.width + width / 2, box.y + box.height],
   }
   const [x, y] = at[place]
   return {
@@ -95,7 +98,7 @@ export function findPlace(face: Face, size: Size, places: readonly Place[], obst
     const box = boxAt(face, size, place, shift)
     let cost = rank * 0.12 + step * 0.05 + (overlap(box, face.box) / area) * never
     for (const { rects, cost: each } of obstacles) for (const rect of rects) cost += (overlap(box, rect) / area) * each
-    if (last?.place === place && last.shift === shift) cost -= 0.3
+    if (last?.place === place && last.shift === shift) cost -= 0.2
     if (cost < least) [best, least] = [{ spot: { place, shift }, box }, cost]
   }))
   return best!

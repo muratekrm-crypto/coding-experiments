@@ -143,6 +143,21 @@ A rule that acts calls `h.acts(this)` first, so that its owner hops on the stool
 - **Clock:** the only source of time and of cosmetic random numbers. Live, or by hand: `clock.manual(seed)`, `clock.step(ms)` is one frame and one picture. Controls run in real time, scenes in game time (speed, hit stop).
 - **Input:** pointer and keyboard go through one map of commands; everything reachable by keyboard shows its key when hovered or when Tab is pressed.
 
+**Things on the table** (`src/view/haggle/`). Each has a factory that takes the scene context (`Kit` in `kit.ts`) and returns a `view`. They know no rules: they are told what is so. `set(…)` means it is so now, and clears up after a motion that was cancelled; everything that returns a `Motion` ends in the same picture as `set`. Inside a script wrap them, `await m.parallel(tag.to(150))`, so that a hurry reaches them. Places are where the demo page has them.
+
+| Part | At | Tell it |
+|---|---|---|
+| `createPriceTag(kit, { reached? })` | 640, −12 | `set({ price, worth, rent })`, `to(price)`, `forecast({ price, home? })` for the trick under the mouse, `push(strength)`, `pay(place, landed)` sends the blue beads. The ladder below it follows by itself; `reached` hears every rung, for the sound |
+| `createHomeLabel` | 0, 0 | `hang(point, angle)` every frame at the left edge of the number they carry; `set` and `to(price)`, null at the counter |
+| `createBeads(kit, { room?, click? })` | 640, 470 | `set` and `to({ strings, current })` with fallen, silent and skipped; `forecast(beads)` |
+| `createNamePlate` | 988, 0 | `set(who, soft)`, `strike()` when the habit acts, `soft({ have, need })` |
+| `createBubble(kit, { avoid?, yield? })` | 0, 0 | `follow(face)` every frame; `think({ thoughts, beads })`, then `pop()` when it comes true or `crumple()` when it is skipped; `doorstep(on)` |
+| `createSpeech(kit, { avoid?, people?, clouds? })` | 0, 0 | `say(who, line, face)`, `follow(who, face)`; a strip leaves by itself after `readingTime(line)` |
+| `createReceipt` | 1196, 500 | `print(...lines)`, `stamp({ word, lost? })`, `tear(place)`. `receiptPicture(lines, stamp)` is the finished one for the wall |
+| `createShelf(kit, { look? })` | 1062, 500 | `set` and `to({ pile, free, favours, newHand, hands })`, `earn()` for every bead that lands, `spots` for cards and beads that fly there. *Take the hand* sends the command `hand`, the favours send `favour` |
+
+`places.ts` keeps faces free: `faceOf(puppet)` measures face, whole figure and mouth of a puppet as it stands now, and `findPlace(face, size, places, obstacles)` finds where something may hang. Money is written by `money()` everywhere. `/tools/table-demo.html` plays a whole haggle; `node tools/table-shots.mjs <folder> [part …]` takes its pictures, and the part `settled` compares every ending with `set`.
+
 ## 6. Art
 
 `src/art/hide.ts` paints a *part*: outline path, dyes, inner fills, ink lines, rows of holes, cut-outs. Parts are combined into **figures** (joints, moods), **slides** (card scenes), **goods**, **props** and **sets**. All coordinates are in stage pixels at scale 1; textures are drawn at device scale, lazily, and cached. `art.md` has the rules of style, `art-howto.md` explains with examples how to draw each kind, `npm run sheet` renders contact sheets of any group for review.

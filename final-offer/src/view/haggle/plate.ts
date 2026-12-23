@@ -87,6 +87,7 @@ export function createNamePlate({ motion, input, settings, random }: Kit): NameP
     set(next, soft = { have: 0, need: 1 }) {
       who = next
       spot = soft
+      heart.scale.set(1)
       draw()
     },
     strike() {

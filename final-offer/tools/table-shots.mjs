@@ -25,6 +25,19 @@ const line = { x: 180, y: 430, width: 920, height: 80 }
 const corner = { x: 830, y: 0, width: 320, height: 200 }
 const middle = { x: 560, y: 0, width: 640, height: 400 }
 const stage = { x: 0, y: 0, width: 1280, height: 720 }
+const pile = '{ price: 6, charm: 4, scheme: 3 }'
+const moments = {
+  mon: `still.stand('looker', 3, 'tempted'); still.carry(1.7); parts.tag.set({ price: 610, worth: 90, rent: 900 }); parts.home.set(1037); parts.beads.set(usual(4)); parts.receipt.set(sale.slice(0, 6));
+    parts.bubble.set({ thoughts: [{ sign: '[back] 2', odds: '1 in 2' }, { sign: '[closer] 2', odds: '1 in 2' }], beads: 2 }); parts.speech.say('keeper', '“Tea. No, no, you already said yes.”', still.keeper)`,
+  tue: `still.stand('looker', 1, 'tempted'); still.carry(1.2); parts.tag.set({ price: 1525, worth: 90, rent: 900 }); parts.home.set(1830); parts.beads.set(usual(7)); parts.receipt.set(sale.slice(0, 7));
+    parts.bubble.set({ thoughts: [{ sign: '[back] 1' }], beads: 2 }); parts.shelf.set({ pile: ${pile}, free: false, favours: 5, newHand: 2, hands: true })`,
+  wed: `still.stand('looker', 5, 'tempted'); still.carry(4); parts.tag.set({ price: 490, worth: 90, rent: 900 }); parts.home.set(1960); parts.beads.set(usual(4)); parts.receipt.set(sale.slice(0, 5)); parts.tag.forecast({ price: 1960, home: true });
+    parts.bubble.set({ thoughts: [{ sign: '[back] 1' }], beads: 2 }); parts.bubble.doorstep(true); parts.shelf.set({ pile: ${pile}, free: true, favours: 1, newHand: 2, hands: false })`,
+  thu: `still.stand('looker', 2, 'tempted'); still.carry(1.4); parts.tag.set({ price: 93.4e6, worth: 90, rent: 900 }); parts.home.set(130.7e6); parts.beads.set(usual(6, [{}, { skipped: true }, { beads: 9, silent: [1] }]));
+    parts.receipt.set([...sale, { sign: '[scheme]', what: 'Going Once', change: '×40', sum: 93.4e6 }]); parts.bubble.set({ thoughts: [], beads: 9 }); parts.speech.say('guest', '“She says get it, but look sad.”', still.guest)`,
+  fri: `still.stand('looker', 4, 'tempted'); still.carry(2.5); parts.tag.set({ price: 3050, worth: 90, rent: 900 }); parts.home.set(7625); parts.beads.set(usual(10)); parts.receipt.set(sale); parts.plate.set(guests.looker, { have: 1, need: 2 });
+    parts.bubble.set({ thoughts: [{ sign: '[home]' }], beads: 2 }); parts.shelf.set({ pile: ${pile}, free: true, favours: 14, newHand: 1, hands: false })`,
+}
 const till = { x: 1080, y: 470, width: 200, height: 250 }
 const parts = {
   up: () => strip('up', 'parts.tag.to(118)', { clip: top }),
@@ -87,6 +100,13 @@ const parts = {
   tear: () => strip('tear', "(async () => { await parts.receipt.print(sale[7]); await parts.receipt.stamp({ word: 'SOLD' }); await parts.receipt.tear({ x: 900, y: 150 }) })()", { before: 'parts.receipt.set(sale.slice(0, 7))', clip: { x: 760, y: 120, width: 520, height: 600 }, every: 90, count: 12, columns: 6 }),
   flick: () => strip('flick', 'parts.beads.to(usual(3))', { before: 'parts.beads.set(usual(2))', clip: line, columns: 2 }),
   chain: () => strip('chain', 'parts.beads.to(usual(7))', { before: 'parts.beads.set(usual(2))', clip: line, columns: 2, every: 50, count: 14 }),
+  play: () => strip('play', 'window.playing = table.play()', { clip: stage, every: 1000, count: 40, columns: 5, tick: 25 }),
+  days,
+  sizes: async () => {
+    await whole('small', 'mon', { width: 720, height: 405 })
+    await whole('large', 'mon', { width: 2560, height: 1440 })
+  },
+  settled,
 }
 try {
   for (const name of chosen.length ? chosen : Object.keys(parts)) {
@@ -117,15 +137,74 @@ async function open({ width = 1280, height = 720, day = 'mon' } = {}) {
   return { page, step, run }
 }
 
+/** One moment of a haggle for every light. The customer stands where they stand in the pictures of the theatre. */
+async function days() {
+  for (const day of ['mon', 'tue', 'wed', 'thu', 'fri']) await whole(`day-${day}`, day)
+}
+
+async function whole(name, day, size) {
+  const { page, step, run } = await open({ day, ...size })
+  await run(`(() => { ${moments[day]} })()`)
+  await step(1500, 50)
+  writeFileSync(join(out, `${name}.png`), await page.screenshot())
+  await page.close()
+}
+
+/** Every change ends in the same picture, whether it was waited for, hurried, or cancelled and then set. */
+async function settled() {
+  const string = (extra) => `usual(3, [{}, { ${extra} }])`
+  const pile = "{ pile: { price: 5, charm: 4, scheme: 3 }, free: false, favours: 4, newHand: 1, hands: true }"
+  const thought = "{ thoughts: [{ sign: '[closer] 2' }], beads: 3 }"
+  const changes = {
+    price: ['parts.tag.to(7600)', 'parts.tag.set({ price: 7600, worth: 90, rent: 900 })'],
+    'price falls': ['parts.tag.to(40)', 'parts.tag.set({ price: 40, worth: 90, rent: 900 })'],
+    beads: ['parts.beads.to(usual(7))', 'parts.beads.set(usual(7))'],
+    'more beads': [`parts.beads.to(${string('beads: 9')})`, `parts.beads.set(${string('beads: 9')})`],
+    'soft spot': ['parts.plate.soft({ have: 2, need: 2 })', 'parts.plate.set(guests.looker, { have: 2, need: 2 })'],
+    thought: [`parts.bubble.think(${thought})`, `parts.bubble.set(${thought})`],
+    crumpled: ['parts.bubble.crumple()', 'parts.bubble.set(null)'],
+    popped: ['parts.bubble.pop()', 'parts.bubble.set(null)'],
+    receipt: ['parts.receipt.print(...sale.slice(2))', 'parts.receipt.set(sale)'],
+    shelf: [`parts.shelf.to(${pile})`, `parts.shelf.set(${pile})`],
+    home: ['parts.home.to(2940)', 'parts.home.set(2940)'],
+    'home gone': ['parts.home.to(null)', 'parts.home.set(null)'],
+  }
+  const picture = async (...codes) => {
+    const { page, step, run } = await open({ width: 640, height: 360 })
+    for (const [code, ms] of codes) {
+      await run(code)
+      if (ms) await step(ms, 40)
+    }
+    const png = await page.screenshot()
+    await page.close()
+    return png
+  }
+  for (const [name, [to, set]] of Object.entries(changes)) {
+    const still = await picture([set, 6400])
+    const ways = {
+      'waited for': [[to, 6400]],
+      hurried: [[`window.moving = ${to}`, 40], ['window.moving.hurry()', 6400]],
+      'cancelled and set': [[`window.moving = ${to}`, 80], ['window.moving.cancel()', 40], [set, 6400]],
+    }
+    for (const [way, codes] of Object.entries(ways)) {
+      const png = await picture(...codes)
+      if (still.equals(png)) continue
+      problems.push(`${name}: ${way}, it does not end as if set`)
+      writeFileSync(join(out, `settled-${name}-${way}.png`.replaceAll(' ', '-')), png)
+      writeFileSync(join(out, `settled-${name}.png`.replaceAll(' ', '-')), still)
+    }
+  }
+}
+
 /** Pictures one after the other on one sheet, with the time below each. */
-async function strip(name, code, { before, clip, every = 40, count = 12, columns = 4, day } = {}) {
+async function strip(name, code, { before, clip, every = 40, count = 12, columns = 4, day, tick = every } = {}) {
   const { page, step, run } = await open({ day })
   if (before) await run(before)
   await step(100)
   await run(code)
   const frames = []
   for (let i = 0; i < count; i++) {
-    await step(every, every)
+    await step(every, tick)
     frames.push({ label: `${(i + 1) * every} ms`, png: (await page.screenshot({ clip })).toString('base64') })
   }
   await sheet(page, name, frames, columns, clip.width)

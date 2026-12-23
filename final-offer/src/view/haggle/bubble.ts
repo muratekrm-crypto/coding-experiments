@@ -17,7 +17,7 @@ export interface NextMove {
 }
 
 export interface BubbleOptions {
-  /** What must never be covered: the price tag, the name plate, a ghost, the faces of others. */
+  /** What must never be covered: the price tag, the name plate, the flag with the price at home, a ghost, the faces of others. */
   avoid?(): readonly Rect[]
   /** What it makes room for: speech. */
   yield?(): readonly Rect[]
@@ -42,8 +42,8 @@ export interface Bubble {
   doorstep(on: boolean): void
 }
 
-const thoughtPlaces: readonly Place[] = ['behind', 'behindLow', 'behindHigh', 'aboveBehind', 'frontLow', 'frontHigh']
-const doorPlaces: readonly Place[] = ['frontHigh', 'behindLow', 'frontLow', 'behindHigh', 'aboveBehind']
+const thoughtPlaces: readonly Place[] = ['behind', 'behindHigh', 'past', 'behindLow', 'aboveBehind', 'frontLow', 'frontHigh']
+const doorPlaces: readonly Place[] = ['frontHigh', 'behindLow', 'past', 'frontLow', 'behindHigh', 'aboveBehind']
 
 export function createBubble(kit: Kit, options: BubbleOptions = {}): Bubble {
   const { motion, random } = kit
@@ -81,6 +81,7 @@ export function createBubble(kit: Kit, options: BubbleOptions = {}): Bubble {
       door.follow(face)
     },
     set(next) {
+      main.sweep()
       if (next) fill(next)
       else {
         shown = ''
@@ -153,12 +154,15 @@ interface Cloud {
   grow(from: number, ms: number): Motion
   pop(): Motion
   crumple(): Motion
+  /** Sweeps away what is left of clouds that burst or were dropped. */
+  sweep(): void
 }
 
 /** A cloud and the small puffs between it and the head. */
 function createCloud({ motion, random }: Kit, parent: Container, places: readonly Place[], obstacles: () => readonly Obstacle[]): Cloud {
   const place = parent.addChild(new Container({ visible: false }))
   const body = place.addChild(new Container())
+  const scraps = parent.addChild(new Container())
   const puffs = [0.55, 0.8].map((size) => parent.addChild(new Container({ visible: false, scale: size, children: [hide(sets.puff!.art)] })))
   let size = { width: 0, height: 0 }
   let face: Face | undefined
@@ -184,7 +188,7 @@ function createCloud({ motion, random }: Kit, parent: Container, places: readonl
 
   function aim(): void {
     if (!place.visible || !face) return
-    const found = findPlace(face, size, places, obstacles(), last)
+    const found = findPlace(face, size, places, [...obstacles(), { rects: face.pieces, cost: 0.9 }], last)
     last = found.spot
     x.target = found.box.x + size.width / 2
     y.target = found.box.y + size.height / 2
@@ -207,7 +211,7 @@ function createCloud({ motion, random }: Kit, parent: Container, places: readonl
   function release(): Container {
     const pieces = [...body.children]
     body.removeChildren()
-    const old = parent.addChild(new Container({ x: place.x, y: place.y, children: pieces }))
+    const old = scraps.addChild(new Container({ x: place.x, y: place.y, children: pieces }))
     show(false)
     return old
   }
@@ -237,11 +241,12 @@ function createCloud({ motion, random }: Kit, parent: Container, places: readonl
       if (!place.visible) return motion.wait(0)
       const old = release()
       const drops = Array.from({ length: 9 }, (_, i) => {
-        const drop = parent.addChild(hide(sets.puff!.art))
+        const drop = scraps.addChild(hide(sets.puff!.art))
         const angle = (i / 9) * Math.PI * 2 + random()
         return { drop, x: old.x + (Math.cos(angle) * size.width) / 2, y: old.y + (Math.sin(angle) * size.height) / 2, dx: Math.cos(angle) * 46, dy: Math.sin(angle) * 34 }
       })
       return motion.tween(260, (t) => {
+        if (old.destroyed) return
         old.scale.set(1 + 0.22 * Math.min(1, t * 3))
         old.alpha = Math.max(0, 1 - t * 3)
         for (const { drop, x: left, y: top, dx, dy } of drops) {
@@ -258,6 +263,7 @@ function createCloud({ motion, random }: Kit, parent: Container, places: readonl
       const old = release()
       const { y: top } = old
       return motion.tween(620, (t) => {
+        if (old.destroyed) return
         const crush = Math.min(1, t / 0.35)
         const drop = Math.max(0, (t - 0.35) / 0.65)
         old.scale.set(1 - 0.68 * crush, 1 - 0.55 * crush)
@@ -267,6 +273,9 @@ function createCloud({ motion, random }: Kit, parent: Container, places: readonl
         old.alpha = drop > 0.75 ? (1 - drop) * 4 : 1
         if (t === 1) old.destroy({ children: true })
       }, 'linear')
+    },
+    sweep() {
+      for (const scrap of scraps.removeChildren()) scrap.destroy({ children: true })
     },
   }
 }

@@ -224,8 +224,13 @@ export function createReceipt({ motion, input, settings, random }: Kit): Receipt
       shake.kick(settings.calm ? 20 : -120)
       const lean = 0.05 + random() * 0.05
       return motion.sequence(
-        () => motion.tween(90, (t) => { strip.position.set(from.x - 5 * t, from.y - 9 * t); strip.rotation = -0.05 * t }, 'out'),
+        () => motion.tween(90, (t) => {
+          if (strip.destroyed) return
+          strip.position.set(from.x - 5 * t, from.y - 9 * t)
+          strip.rotation = -0.05 * t
+        }, 'out'),
         () => motion.tween(520, (t) => {
+          if (strip.destroyed) return
           const arc = Math.sin(t * Math.PI)
           strip.position.set(from.x - 5 + (goal.x - from.x + 5) * t, from.y - 9 + (goal.y - from.y + 9) * t - 70 * arc)
           strip.rotation = -0.05 + (lean + 0.05) * t - 0.28 * arc
