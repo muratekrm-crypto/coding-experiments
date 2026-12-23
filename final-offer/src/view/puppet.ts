@@ -198,7 +198,7 @@ export function createPuppet({ figure, hides, motion, random, x, y, size = 1, fa
     },
     talk(ms) { words = ms / 1000 },
     at: point,
-    update(ms, { lamp, view: size }) {
+    update(ms, { lamp, view: screen }) {
       const seconds = ms / 1000
       idle(seconds)
       speak(seconds)
@@ -209,7 +209,7 @@ export function createPuppet({ figure, hides, motion, random, x, y, size = 1, fa
       const push = 0.55 * away ** 1.5
       view.position.set(place.x + (place.x - lamp.x) * push, place.y + (place.y - 150 - lamp.y) * push + 60 * away ** 1.5)
       view.scale.set(grown * (Math.abs(place.facing) < 0.06 ? 0.06 : place.facing), grown)
-      filter.view = size
+      filter.view = screen
       filter.presence = Math.min(1, presence)
       for (const part of parts) part.show()
       holdRod(lamp)

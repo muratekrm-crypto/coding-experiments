@@ -1,5 +1,5 @@
 // Pictures and measurements of the theatre: node tools/theatre-shots.mjs <folder> [part …]
-// Parts: days small moods beside frames measure entrance walk flare lastcall leave roll tiles audience daychange curtain lamp. Default: all.
+// Parts: days small moods beside frames measure entrance walk flare lastcall leave homecoming roll tiles audience daychange curtain lamp. Default: all.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
@@ -14,6 +14,7 @@ mkdirSync(out, { recursive: true })
 const root = resolve(import.meta.dirname, '..')
 const server = await createServer({ root, logLevel: 'error', server: { port: 5307, hmr: false, watch: null } })
 await server.listen()
+const home = server.resolvedUrls.local[0] // another port if somebody else is looking at the theatre
 const browser = await chromium.launch()
 const problems = []
 
@@ -28,6 +29,7 @@ const parts = {
   leave: () => strip('leave', 'leave', { every: 130, count: 12 }),
   roll: () => strip('roll', 'roll', { every: 110, count: 12 }),
   tiles: () => strip('tiles', 'tiles', { every: 100, count: 12, clip: { x: 230, y: 300, width: 930, height: 190 }, columns: 2 }),
+  homecoming: () => strip('homecoming', 'homecoming', { every: 420, count: 18 }),
   audience: () => strip('audience', 'uproar', { every: 90, count: 9, clip: stage }),
   daychange: () => strip('daychange', 'nextday', { every: 110, count: 12 }),
   curtain: () => strip('curtain', 'curtain', { every: 130, count: 12, clip: stage }),
@@ -51,7 +53,7 @@ async function open({ width = 1280, height = 720, query = '' } = {}) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
   page.on('pageerror', (error) => problems.push(error.message))
   page.on('console', (message) => { if (['error', 'warning'].includes(message.type()) && !/GPU stall/.test(message.text())) problems.push(message.text().slice(0, 300)) })
-  await page.goto(`http://localhost:5307/tools/theatre-demo.html?manual&bare&${query}`)
+  await page.goto(`${home}tools/theatre-demo.html?manual&bare&${query}`)
   await page.waitForFunction(() => window.house, null, { timeout: 40000 })
   const step = (ms) => page.evaluate(async (left) => { for (; left > 0; left -= 20) await house.engine.clock.step(Math.min(20, left)) }, ms)
   await step(700)

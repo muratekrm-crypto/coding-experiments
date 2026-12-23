@@ -28,13 +28,13 @@ const haggleScene: SceneMaker = (context) => {
 
   function fill(): void {
     theatre.place('rifat', 'counter', { mood: 'tempted' })
-    if (!query.has('empty')) theatre.place('looker', 3)
     theatre.seats(['napper', 'looker', 'rifat', null])
     void theatre.goods('lamp')
     theatre.glasses(2, 3)
     theatre.extras(4)
     theatre.onlookers(4)
-    void theatre.runner.best(1)
+    if (query.has('empty')) return
+    void theatre.take(3, theatre.place('looker', 3))
   }
 
   const guest = () => theatre.puppets.findLast((puppet) => puppet.size > 0.7 && puppet !== theatre.keeper)
@@ -54,13 +54,36 @@ const haggleScene: SceneMaker = (context) => {
     lastcall: () => theatre.lights('lastcall', 1300),
     full: () => theatre.lights('full'),
     nextday: () => theatre.day(week[(week.indexOf(theatre.lighting.day) + 1) % week.length]!),
-    roll: () => theatre.roll([1, 1.25, 1.5, 2, 2.5, 3], theatre.runner.weave === 'fine' ? 'royal' : 'fine'),
+    roll: () => theatre.roll([null, 2.2, 2.4, 2.7, 3, 3.5]),
+    /** The whole life of the numbers: picked up, changed for a better one, slapped on the price, and the good carpet. */
+    homecoming: () => motion.script(async (m) => {
+      const customer = needGuest()
+      const carry = (tile: number) => {
+        const { carried, values } = theatre.runner
+        if (values[tile] && (carried === null || values[tile] > values[carried]!)) void theatre.take(tile, customer)
+      }
+      customer.put(theatre.runner.x(0))
+      theatre.runner.set([null, 1.2, null, null, 2, null])
+      await m.wait(300)
+      await theatre.walk(customer, 5, { ms: 230, on: carry })
+      await m.wait(420)
+      await theatre.walk(customer, 0, { ms: 170 })
+      customer.kick('nod')
+      await theatre.runner.bring({ x: 700, y: 66 }, () => theatre.flare(0.5, { x: 700, y: 66 }))
+      await theatre.walk(customer, 1, { ms: 230, on: carry })
+      await m.wait(420)
+      await theatre.walk(customer, 0, { ms: 230 })
+      await theatre.runner.bring({ x: 700, y: 66 }, () => theatre.flare(0.5, { x: 700, y: 66 }))
+      await m.wait(150)
+      await theatre.roll([null, 2.2, 2.4, 2.7, 3, 3.5])
+      theatre.audience.react(0.9)
+    }),
     tiles: () => motion.sequence(
-      () => theatre.runner.best(4),
-      () => theatre.runner.bring(4, { x: 640, y: 80 }),
-      () => theatre.runner.shuffle([2, 1.1, 1.5, 1.25, 1, 2.5]),
-      () => theatre.runner.restore(4),
-      () => theatre.runner.change([1, 1.1, 1.25, 1.5, 2, 2.5, 3]),
+      () => theatre.take(4, needGuest()),
+      () => theatre.runner.shuffle([null, 2, 1.4, 1.2, 1.7, 2.5]),
+      () => theatre.runner.drop(),
+      () => theatre.runner.change([null, 2.1, null, 1.2, 1.8, 2.5]),
+      () => theatre.runner.change([null, 2.1, 1.4, 1.2, 1.8, 2.5, 3]),
     ),
     curtain() {
       house.next = 'curtain'

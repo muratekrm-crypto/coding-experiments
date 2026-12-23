@@ -24,7 +24,7 @@ interface Setting {
   front: number
 }
 
-const full: Setting = { x: 610, y: 205, reach: 640, spill: 190, strength: 1, street: 1, least: 0, vignette: 0.56, beams: 0.14, front: 1 }
+const full: Setting = { x: 610, y: 205, reach: 620, spill: 190, strength: 1.04, street: 1, least: 0, vignette: 0.62, beams: 0.14, front: 1 }
 const moods: Record<LightMood, Setting> = {
   full,
   /** Two of them, and the dark. */
@@ -57,6 +57,8 @@ export interface Lighting {
   readonly mood: LightMood
   /** Colour for what the small lights on the edge fall on: runner, beads, everything in front of the cloth. */
   readonly front: number
+  /** The same for a number in somebody's hand, which can be read in any light. */
+  readonly hand: number
   /** 0 to 1: how much light there is in front. */
   readonly brightness: number
   /** Colour and strength of what falls into the hall. */
@@ -83,6 +85,7 @@ export function createLighting(motion: Motions, settings: Settings, first: Lamp 
   let mood: LightMood = 'full'
   let heat = 0
   let front = 0xffffff
+  let hand = 0xffffff
   let brightness = 1
   const hall = { colour: 0xffffff, strength: 1 }
 
@@ -97,6 +100,7 @@ export function createLighting(motion: Motions, settings: Settings, first: Lamp 
     get day() { return day },
     get mood() { return mood },
     get front() { return front },
+    get hand() { return hand },
     get brightness() { return brightness },
     setDay(next, ms = 1100) {
       if (next === day) return motion.wait(0)
@@ -145,6 +149,7 @@ export function createLighting(motion: Motions, settings: Settings, first: Lamp 
       brightness = Math.min(1.15, now.front * (1 - away.dim * 0.7) * flicker + heat * 0.3)
       const warm = between([1, 1, 1], look.day[1], 0.22)
       front = colourOf(between(shut, warm, Math.min(1, brightness)))
+      hand = colourOf(between(shut, warm, Math.min(1, 0.72 + brightness * 0.3)))
       hall.colour = colourOf(between(look.day[1], look.day[2], 0.35))
       hall.strength = Math.min(1, 0.12 + (look.lamp.strength * 0.5 + look.street.strength * 0.12) + heat * 0.8)
     },

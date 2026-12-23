@@ -3,7 +3,7 @@ import { Container, Rectangle, type Sprite } from 'pixi.js'
 import { figures } from '../../art/cast.ts'
 import type { Lamp } from '../../art/palette.ts'
 import { prop } from '../../art/props.ts'
-import { shop, type Weave } from '../../art/sets/shop.ts'
+import { shop } from '../../art/sets/shop.ts'
 import type { MoodId } from '../../art/types.ts'
 import type { Motion, SceneContext } from '../engine/index.ts'
 import { createPuppet, type Puppet } from '../puppet.ts'
@@ -14,13 +14,13 @@ import { createHides, type Hides } from './hides.ts'
 import { LampFilter } from './light.ts'
 import { createLighting, type Lighting, type LightMood } from './lighting.ts'
 import { actorSize, doorBox, ground, guestSize, keeperAt, seatXs, seatY } from './place.ts'
-import { createRunner, type Runner } from './runner.ts'
+import { createRunner, type Runner, type TileValues } from './runner.ts'
 import { createScenery, type Scenery } from './scenery.ts'
 
 export interface TheatreOptions {
   day?: Lamp
-  tiles?: readonly number[]
-  weave?: Weave
+  tiles?: TileValues
+  carpet?: number
 }
 
 /** Where somebody stands: a tile, or a place with a name. */
@@ -48,10 +48,12 @@ export interface Theatre {
   ghost(figure: string, spot: Spot): Puppet
   /** From far away to the cloth, then hopping to their place. */
   enter(puppet: Puppet, spot: Spot): Motion
-  /** Tile by tile; every tile flashes under their feet, or stays lit. */
-  walk(puppet: Puppet, spot: Spot, options?: { ms?: number; keepLit?: boolean }): Motion
+  /** Tile by tile; every tile flashes under their feet, or stays lit. `on` is told when they get to a tile. */
+  walk(puppet: Puppet, spot: Spot, options?: { ms?: number; keepLit?: boolean; on?: (tile: number) => void }): Motion
+  /** The number of a tile jumps into somebody's hand; the one that was there goes back to its own tile. */
+  take(tile: number, puppet: Puppet): Motion
   /** A new, finer runner under everybody's feet. Whoever stands on it has to jump. */
-  roll(values: readonly number[], weave: Weave): Motion
+  roll(values: TileValues, carpet?: number): Motion
   /** Through the door and away. */
   leave(puppet: Puppet, ms?: number): Motion
   /** Takes somebody off the stage without a word. */
@@ -76,7 +78,7 @@ export interface Theatre {
 const resting = 0.8
 const stoolHeight = 44
 
-export function createTheatre({ stage, motion, random, settings, onGone }: SceneContext, { day = 'mon', tiles = [1, 1.1, 1.25, 1.5, 2, 2.5], weave = 'plain' }: TheatreOptions = {}): Theatre {
+export function createTheatre({ stage, motion, random, settings, onGone }: SceneContext, { day = 'mon', tiles = [null, 1.2, 1.4, 1.7, 2, 2.5], carpet = 0 }: TheatreOptions = {}): Theatre {
   const hides = createHides(stage.view.sharpness)
   onGone(hides.remove)
   const lighting = createLighting(motion, settings, day)
@@ -96,11 +98,11 @@ export function createTheatre({ stage, motion, random, settings, onGone }: Scene
 
   const audience = createAudience({ hides, random })
   const front = view.addChild(new Container())
-  const runner = createRunner({ hides, motion, random })
-  runner.set(tiles, weave)
+  const runner = createRunner({ hides, motion })
+  runner.set(tiles, carpet)
   front.addChild(hides.sprite(shop.board), runner.view)
   const flames = view.addChild(createFootlights(hides, front))
-  view.addChild(scenery.halos, audience.view)
+  view.addChild(scenery.halos, runner.inHand, audience.view)
 
   const puppets: Puppet[] = []
   const seated: { stool: Sprite; puppet: Puppet | undefined }[] = []
@@ -180,7 +182,7 @@ export function createTheatre({ stage, motion, random, settings, onGone }: Scene
         () => theatre.walk(puppet, spot, { ms: 230 }),
       )
     },
-    walk(puppet, spot, { ms = 180, keepLit = false } = {}) {
+    walk(puppet, spot, { ms = 180, keepLit = false, on } = {}) {
       const goal = xOf(spot)
       const away = Math.abs(goal - puppet.x) / (runner.x(1) - runner.x(0))
       let last = runner.tileAt(puppet.x)
@@ -191,10 +193,16 @@ export function createTheatre({ stage, motion, random, settings, onGone }: Scene
         last = tile
         if (keepLit) runner.light(tile, 0.9)
         else runner.step(tile)
+        on?.(tile)
       }, 'linear')
       return motion.parallel(arrived, steps)
     },
-    roll(values, finer) {
+    take: (tile, puppet) => runner.take(tile, () => {
+      const { x, y } = puppet.at('handA')
+      // Below the chin, whatever the hand is doing.
+      return { x, y, low: puppet.at('head').y + 44 * puppet.size }
+    }),
+    roll(values, finer = runner.carpet + 1) {
       const waiting = new Set(actors.children)
       return runner.roll(values, finer, (x) => {
         for (const puppet of puppets) {
@@ -280,6 +288,7 @@ export function createTheatre({ stage, motion, random, settings, onGone }: Scene
       scenery.update(ms, around.lamp)
       runner.update(ms)
       front.tint = lighting.front
+      runner.inHand.tint = lighting.hand
       flames.alpha = lighting.brightness
       audience.update(ms, lighting.hall)
     },

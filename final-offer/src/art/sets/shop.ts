@@ -1,7 +1,8 @@
 // Rıfat's shop: everything that is made of hide and does not walk. Coordinates are those of the stage unless a comment says otherwise.
 import { glue, placed } from '../art.ts'
 import { curve, limb, loop, oval, poly } from '../path.ts'
-import type { Art, Dye, SetDef, Sheet } from '../types.ts'
+import { signs } from '../signs.ts'
+import type { Art, Dye, HoleShape, SetDef, Sheet } from '../types.ts'
 import { house } from './house.ts'
 import { people } from './people.ts'
 
@@ -21,7 +22,7 @@ const lobes = (w: number, spring: number, top: number): string => {
     `${half + 7},${spring - 17} ${half},${spring}!`, `${half},0!`,
   ].join(' '))
 }
-const bayDye: Dye = ['#f0c9a8', '#d98f8d']
+const bayDye: Dye = ['#e9ab86', '#b8607c']
 const bay: Sheet[] = [
   {
     d: `${poly(`-90,0 -90,-386 90,-386 90,0`)}${lobes(128, -186, -318)}`,
@@ -35,8 +36,8 @@ const bay: Sheet[] = [
     holes: [{ x: -66, y: -322, r: 4, shape: 'star' }, { x: 66, y: -322, r: 4, shape: 'star' }],
   },
   ...[-1, 1].flatMap((side): Sheet[] => [
-    { d: loop(`${side * 90 - 27},-196! ${side * 90 - 24},-180 ${side * 90 - 15},-168! ${side * 90 + 15},-168! ${side * 90 + 24},-180 ${side * 90 + 27},-196!`), dye: ['#e39a7c', '#b86473'], ink: 2.4, edge: 0.5, rows: [{ d: `M${side * 90 - 16},-184L${side * 90 + 16},-184`, gap: 8, r: 2, shape: 'drop' }] },
-    { d: loop(`${side * 90 - 24},0! ${side * 90 - 20},-16 ${side * 90 - 13},-24! ${side * 90 + 13},-24! ${side * 90 + 20},-16 ${side * 90 + 24},0!`), dye: ['#e39a7c', '#b86473'], ink: 2.4, edge: 0.5 },
+    { d: loop(`${side * 90 - 27},-196! ${side * 90 - 24},-180 ${side * 90 - 15},-168! ${side * 90 + 15},-168! ${side * 90 + 24},-180 ${side * 90 + 27},-196!`), dye: ['#cf7a66', '#92476b'], ink: 2.4, edge: 0.5, rows: [{ d: `M${side * 90 - 16},-184L${side * 90 + 16},-184`, gap: 8, r: 2, shape: 'drop' }] },
+    { d: loop(`${side * 90 - 24},0! ${side * 90 - 20},-16 ${side * 90 - 13},-24! ${side * 90 + 13},-24! ${side * 90 + 20},-16 ${side * 90 + 24},0!`), dye: ['#cf7a66', '#92476b'], ink: 2.4, edge: 0.5 },
   ]),
 ]
 
@@ -172,43 +173,77 @@ const street: Sheet[] = [
 
 // ---- the runner
 
-export type Weave = 'plain' | 'fine' | 'royal'
-const weaves: Record<Weave, { dyes: [Dye, Dye]; last: Dye; trim: Dye }> = {
-  plain: { dyes: [['#c42745', '#8a1537'], ['#167f90', '#0b4a63']], last: ['#e08c1a', '#ab540f'], trim: 'bone' },
-  fine: { dyes: [['#6f3dab', '#43207a'], ['#2550ae', '#182a70']], last: ['#e08c1a', '#ab540f'], trim: 'saffron' },
-  royal: { dyes: [['#b8213f', '#74102f'], ['#5a1f5e', '#34113f']], last: ['#e59a1c', '#b45f0e'], trim: 'saffron' },
-}
+/** From everyday stripes to the one the museum thinks is a copy: every better carpet is finer and brighter. */
+interface Weave { dyes: [Dye, Dye]; last: Dye; trim: Dye; /** Cut into both sides of every field. */ side: HoleShape; fine: number }
+const weaves: Weave[] = [
+  { dyes: [['#a5303f', '#6b1c33'], ['#1f6c78', '#10394d']], last: ['#bd7620', '#7d410f'], trim: ['#d9a768', '#a06c3e'], side: 'slit', fine: 0 },
+  { dyes: [['#c42745', '#8a1537'], ['#167f90', '#0b4a63']], last: ['#e08c1a', '#ab540f'], trim: ['#f3cf92', '#cf9a58'], side: 'diamond', fine: 1 },
+  { dyes: [['#6f3dab', '#43207a'], ['#2550ae', '#182a70']], last: ['#e08c1a', '#ab540f'], trim: 'saffron', side: 'drop', fine: 2 },
+  { dyes: [['#a31c4c', '#5f0f38'], ['#1d6f57', '#0d4038']], last: ['#eb9a1a', '#b0560c'], trim: ['#ffcf6b', '#e0862a'], side: 'star', fine: 3 },
+  { dyes: [['#2b2f86', '#161747'], ['#5b1f63', '#331040']], last: ['#f6ab1c', '#c4650a'], trim: ['#ffdf7e', '#f0a52a'], side: 'moon', fine: 4 },
+]
+const finest = weaves.length - 1
 const tileCache = new Map<string, Art>()
 
-/** One field of the runner. Its upper left corner is 0,0. */
-export function tileArt(w: number, h: number, weave: Weave, place: 'home' | 'odd' | 'even' | 'last'): Art {
-  const key = [w, h, weave, place].join()
+/** One field of a carpet, from 0,0 to w,h. Its middle stays calm: there lies the number. */
+export function tileArt(w: number, h: number, carpet: number, place: 'home' | 'odd' | 'even' | 'last'): Art {
+  const level = Math.min(carpet, finest)
+  const key = [w, h, level, place].join()
   let art = tileCache.get(key)
-  if (!art) tileCache.set(key, (art = drawTile(w, h, weave, place)))
+  if (!art) tileCache.set(key, (art = place === 'home' ? doormat(w, h, weaves[level]!) : drawTile(w, h, weaves[level]!, place)))
   return art
 }
 
-function drawTile(w: number, h: number, weave: Weave, place: 'home' | 'odd' | 'even' | 'last'): Sheet[] {
-  const { dyes, last, trim } = weaves[weave]
-  const dye = place === 'last' ? last : dyes[place === 'even' ? 1 : 0]
-  const finer = weave === 'plain' ? 1 : 0.72
-  const zigzag = (y: number, up: number): string => `M6,${y}${numbers(Math.floor((w - 12) / 8)).map((i) => `L${6 + ((i + 1) * (w - 12)) / Math.floor((w - 12) / 8)},${y + (i % 2 ? 0 : up)}`).join('')}`
-  const side = weave === 'plain' ? 17 : 21
+const band = (w: number, from: number, to: number): string => poly(`-4,${from} ${w + 4},${from} ${w + 4},${to} -4,${to}`)
+
+function drawTile(w: number, h: number, { dyes, last, trim, side, fine }: Weave, place: 'odd' | 'even' | 'last'): Sheet[] {
+  const teeth = Math.floor((w - 12) / 8)
+  const zigzag = (y: number, up: number): string => `M6,${y}${numbers(teeth).map((i) => `L${6 + ((i + 1) * (w - 12)) / teeth},${y + (i % 2 ? 0 : up)}`).join('')}`
+  const x = fine > 1 ? 21 : 17
+  const gap = [0, 9, 6.8, 6.4, 5.2][fine]!
+  const other = dyes[place === 'even' ? 0 : 1]
   return [{
-    d: poly(`0,0 ${w},0 ${w},${h} 0,${h}`), dye, ink: 3, edge: 0.7,
+    d: poly(`0,0 ${w},0 ${w},${h} 0,${h}`), dye: place === 'last' ? last : dyes[place === 'even' ? 1 : 0], ink: 3, edge: 0.7,
     patches: [
-      { d: poly(`-4,-4 ${w + 4},-4 ${w + 4},7.4 -4,7.4`), dye: trim, ink: 1.8 },
-      { d: poly(`-4,${h - 7.4} ${w + 4},${h - 7.4} ${w + 4},${h + 4} -4,${h + 4}`), dye: trim, ink: 1.8 },
+      { d: band(w, -4, 7.4), dye: trim, ink: 1.8 },
+      { d: band(w, h - 7.4, h + 4), dye: trim, ink: 1.8 },
+      ...(fine ? [] : [{ d: band(w, 10, 13), dye: other, ink: 1.2 }, { d: band(w, h - 13, h - 10), dye: other, ink: 1.2 }]),
     ],
-    lines: [{ d: zigzag(5.6, -3), w: 1.5, taper: 'none' }, { d: zigzag(h - 5.6, 3), w: 1.5, taper: 'none' }],
-    rows: [
-      // The middle stays calm: there stands the number.
-      ...[12.6, h - 12.6].flatMap((y) => [[8, side + 13], [w - side - 13, w - 8]].map(([from, to]) => ({ d: `M${from},${y}L${to},${y}`, gap: 9 * finer, r: 1.6 * finer }))),
-      ...(weave === 'royal' ? [{ d: `M${side + 9},${h / 2 - 7}L${side + 9},${h / 2 + 7}`, gap: 7, r: 1.7 }, { d: `M${w - side - 9},${h / 2 - 7}L${w - side - 9},${h / 2 + 7}`, gap: 7, r: 1.7 }] : []),
-    ],
-    holes: [side, w - side].map((x) => ({ x, y: h / 2, r: weave === 'plain' ? 6 : 7, shape: weave === 'royal' ? 'star' as const : 'diamond' as const })),
+    lines: fine ? [{ d: zigzag(5.6, -3), w: 1.5, taper: 'none' }, { d: zigzag(h - 5.6, 3), w: 1.5, taper: 'none' }] : [],
+    rows: fine ? [12.6, h - 12.6].flatMap((y) => [[8, x + 13], [w - x - 13, w - 8]].map(([from, to]) => ({ d: `M${from},${y}L${to},${y}`, gap, r: 0.17 * gap }))) : [],
+    holes: [[x, 0], [w - x, 180]].map(([at, turn]) => ({ x: at!, y: h / 2, r: fine ? 6 + fine * 0.6 : 5, shape: side, turn: side === 'slit' ? 90 : side === 'star' ? 0 : turn! })),
   }]
 }
+
+/** In front of the counter lies no number, but a mat of straw that says where home is. */
+function doormat(w: number, h: number, { trim }: Weave): Sheet[] {
+  const straw = numbers(Math.floor((w - 16) / 6)).map((i) => 9 + i * 6)
+  return [
+    {
+      d: poly(`0,0 ${w},0 ${w},${h} 0,${h}`), dye: ['#94592f', '#5b301f'], ink: 3, edge: 0.8,
+      patches: [{ d: band(w, -4, 5), dye: trim, ink: 1.8 }, { d: band(w, h - 5, h + 4), dye: trim, ink: 1.8 }],
+      lines: [{ d: straw.map((x, i) => `M${x},7.5L${x + (i % 2 ? 1 : -1)},14M${x},${h - 14}L${x + (i % 2 ? -1 : 1)},${h - 7.5}`).join(''), w: 1.3 }],
+      holes: [{ x: w / 2 - 34, y: h / 2, r: 5.4, shape: 'diamond' }, { x: w / 2 + 34, y: h / 2, r: 5.4, shape: 'diamond' }, { x: w / 2 - 50, y: h / 2, r: 3, shape: 'diamond' }, { x: w / 2 + 50, y: h / 2, r: 3, shape: 'diamond' }],
+    },
+    ...placed(signs.find(({ id }) => id === 'home')!.art, { x: w / 2, y: h / 2 + 0.5, size: 0.36 }).map((sheet): Sheet => ({ ...sheet, dye: 'bone', ink: 2 })),
+  ]
+}
+
+/** A number is a piece of cloth of its own, 70 × 35 around 0,0, pulled tight at its corners. */
+const patch: Sheet = { d: loop('-35,-17.5! 0,-14.5 35,-17! 32.6,0 34.5,17.5! 0,15 -34.5,17! -32.6,0'), dye: ['#fff3d6', '#f2c98c'], ink: 3, edge: 0.45 }
+/** The threads that hold it on the carpet. */
+const stitches: Sheet[] = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => ({ d: limb([[x! * 28, y! * 11.5, 1.5], [x! * 38, y! * 19, 1.5]]), dye: 'saffron', ink: 1.6, edge: 0 }))
+const thread = (points: [number, number][]): Sheet => ({ d: limb(points.map(([x, y], i): [number, number, number] => [x, y, i === points.length - 1 ? 0.7 : 1.1])), dye: ['#ffcf7a', '#d98f3a'], ink: 1, edge: 0 })
+/** The threads it leaves while somebody carries it: not much, for it may come back. */
+const vacant: Sheet[] = [
+  thread([[-30, -13], [-35, -17], [-33, -21]]), thread([[31, -13], [36, -16], [39, -14]]), thread([[31, 13], [35, 17]]), thread([[-31, 13], [-36, 15], [-38, 19]]),
+]
+/** Its place when it is gone for good: the warp of the carpet, and loose ends. */
+const bare: Sheet[] = [
+  { d: loop('-36,-15! -27,-18 -20,-15! -9,-18 2,-15.5 12,-18.5! 24,-16 36,-17! 33,-6 36,3! 33,10 35,17! 20,15 9,18.5! -4,15.5 -16,18 -25,15.5! -36,17.5! -33,7 -36,-3! -33,-9'), dye: ['#38162a', '#220c1a'], ink: 2, edge: 0 },
+  ...numbers(11).map((i): Sheet => ({ d: limb([[-29 + i * 5.8, -14 + (i % 3), 0.85], [-28.6 + i * 5.8, 0, 0.85], [-29 + i * 5.8, 13.5 - ((i * 2) % 3), 0.85]]), dye: ['#c0905c', '#94643e'], ink: 0, edge: 0 })),
+  thread([[-22, 13], [-25, 20], [-20, 24], [-22, 28]]), thread([[8, 14], [11, 21], [6, 25]]), thread([[27, 12], [32, 19], [30, 25]]), thread([[-34, -12], [-40, -16], [-42, -11]]), thread([[33, -12], [39, -17], [43, -14]]),
+]
 
 /** The end of the runner: a fringe. Hangs to the left of 0,0. */
 const fringe: Sheet[] = numbers(6).map((i) => ({ d: limb([[1, 5 + i * 7.4, 2], [-9, 6 + i * 7.4, 1.7], [-15, 7.4 + i * 7.4, 1.5]]), dye: 'bone', ink: 1.8, edge: 0.3 }))
@@ -221,14 +256,14 @@ const roll: Sheet[] = [
 ]
 
 export const shop = {
-  bay, bayWidth, wares, rail, lappets, lanterns, counter, niches, wall, steps, leaf, street, board, shell, fringe, roll,
+  bay, bayWidth, wares, rail, lappets, lanterns, counter, niches, wall, steps, leaf, street, board, shell, patch, stitches, vacant, bare, fringe, roll,
 }
 
 const listed = (name: string, arts: readonly Art[]): SetDef[] => arts.map((art, i) => ({ id: `${name}${i + 1}`, art }))
 export const sets: SetDef[] = [
   ...(['drape', 'panel', 'pelmet', 'balcony'] as const).map((id) => ({ id, art: house[id] })),
-  ...(['bay', 'counter', 'wall', 'steps', 'leaf', 'street', 'fringe', 'roll'] as const).map((id) => ({ id, art: shop[id] })),
+  ...(['bay', 'counter', 'wall', 'steps', 'leaf', 'street', 'fringe', 'roll', 'patch', 'stitches', 'vacant', 'bare'] as const).map((id) => ({ id, art: shop[id] })),
   ...listed('ware', wares), ...listed('lappet', lappets), ...listed('lantern', lanterns),
   ...listed('extra', people.extras), ...listed('passer', people.passers), ...listed('onlooker', people.onlookers), ...listed('head', people.hallHeads.map(({ art, hat }) => glue(art, hat ?? []))),
-  ...(['plain', 'fine', 'royal'] as const).flatMap((weave) => (['home', 'even', 'odd', 'last'] as const).map((place) => ({ id: `runner-${weave}-${place}`, art: tileArt(144, 47, weave, place) }))),
+  ...weaves.flatMap((_, i) => (['home', 'even', 'odd', 'last'] as const).map((place) => ({ id: `carpet${i + 1}-${place}`, art: tileArt(144, 47, i, place) }))),
 ]
