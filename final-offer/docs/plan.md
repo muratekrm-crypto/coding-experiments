@@ -67,6 +67,7 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 | 08 | **Monday's people and goods: rules.** Ten ordinary customers, Madam Carat, seven goods, with tests. | 3 | `src/content/customers/{mon,carat}.ts`, `src/content/goods/mon.ts`, `tests/content/{mon,goods-mon}.test.ts` | 02 | habit, soft spot and gift of each one tested, also against each other | open |
 | 09 | **App shell and test mode.** Controller, save with backup, settings, `window.__fo`, tools that play with real input, take stills and strips. | 3 | `src/app/**` (not `voice.ts`), `src/main.ts`, `tools/{play,shots}.mjs`, `tests/app/**` | 02, 05 | a script plays a seeded haggle by real clicks and keys, reloads in the middle and ends in the same state | open |
 | 10 | **The haggle on stage.** Director and the complete haggle scene: hand, cards, price tag, beads, thought bubble, slipper, ghost preview, receipt, seats, handshake, last call, result. | 5 | `src/view/director.ts`, `src/view/card.ts`, `src/view/haggle/**` | 02, 04, 05, 07 | play three seeds by hand; input answers within 50 ms; strips of a play, a homecoming, a shake, a break, a last call each read as one clear gesture | open |
+| 10b | **Three moments.** Handshake, last call and sale brought to clip quality | 4 | `src/view/haggle/{shake,lastcall,sale}.ts` | 10 | strips of nine moments tell their story without words; ten handshakes in a row stay pleasant | open |
 
 ## M1 Monday
 
