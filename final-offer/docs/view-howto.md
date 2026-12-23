@@ -86,7 +86,7 @@ A scene that needs the game takes it from outside: `const haggleScene = (game: G
 | `feel` | `shake`, `flash`, `hitStop`, for blows the whole theatre feels |
 | `go`, `open`, `close` | next scene; a scene on top (Esc closes it); away with it |
 | `onGone` | **textures and gradients you create belong here.** `root` does not destroy them. It runs after the transition, when nothing draws them any more |
-| `random`, `settings`, `stage` | cosmetic random numbers; `calm` and `noFlash`; size and sharpness of the screen |
+| `random`, `settings`, `stage` | cosmetic random numbers; `calm`, `noFlash` and `largeText` (labels grow by themselves, so leave them room); size and sharpness of the screen |
 
 Listeners, tags, motions and springs need no cleaning up. `leave()` is for things the context does not know, such as music.
 

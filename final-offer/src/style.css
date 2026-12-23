@@ -1,2 +1,11 @@
 html, body { margin: 0; height: 100%; overflow: hidden; background: #1c0d1f; }
 canvas { display: block; }
+.letter { box-sizing: border-box; width: min(560px, 92vw); padding: 22px 28px 24px; border: 3px solid #1a0b12; border-radius: 4px 10px 5px 9px; background: #fff0cf; color: #1a0b12; font: 500 18px/1.3 "Alegreya Sans", sans-serif; }
+.letter::backdrop { background: #0d060fb8; }
+.letter h2 { margin: 0; font: 400 32px/1.1 "Rakkas", serif; color: #b5193f; }
+.letter p { margin: 8px 0 12px; }
+.letter textarea { box-sizing: border-box; width: 100%; height: 130px; padding: 8px; resize: none; border: 2px solid #1a0b12; border-radius: 3px; background: #fffdf3; color: inherit; font: 500 14px/1.3 "Alegreya Sans", sans-serif; word-break: break-all; }
+.letter div { display: flex; gap: 12px; margin-top: 14px; }
+.letter button { padding: 7px 20px 8px; border: 2px solid #1a0b12; border-radius: 4px 7px 5px 8px; background: #b5193f; color: #fff0cf; font: 400 20px/1.1 "Rakkas", serif; cursor: pointer; }
+.letter button + button { background: #341a35; }
+.letter :focus-visible { outline: 3px solid #f6b01e; outline-offset: 2px; }
