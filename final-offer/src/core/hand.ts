@@ -4,8 +4,9 @@ import { dice, roll } from './chance.ts'
 import { clone } from './clone.ts'
 import type { Num, Rule } from './defs.ts'
 import type { Emit, Pile, Place } from './events.ts'
-import { autoPick, feet, lastPlayed, once } from './play.ts'
+import { factorOf, valueOf } from './numbers.ts'
 import { pile, refill } from './piles.ts'
+import { autoPick, feet, lastPlayed, once } from './play.ts'
 import { add, change, inflation, multiply, priceOf, setCap, setPrice } from './price.ts'
 import { customerDef, ribbonDef, ruleOf, trickDef } from './registry.ts'
 import { lastTile, lengthen, runnerChanged, shiftNumbers, shuffleNumbers } from './runner.ts'
@@ -32,18 +33,6 @@ export interface Now {
 }
 
 const noRule: Rule = {}
-
-/** What a number is worth when it has grown so often, with whatever is counted for it at this table. */
-export function valueOf(num: Num, grown: number, t: Hand): number {
-  if (typeof num === 'number') return num
-  const { base = 0, each = 0, per, grow = 0, pow, when, then = 0 } = num
-  if (when?.(t)) return then
-  if (pow) return each ** per!(t)
-  return base + (per ? each * per(t) : 0) + grow * grown
-}
-
-/** Twice as strong, ×1.4 is ×1.8; half as strong, ×1.2. */
-export const stronger = (factor: number, strength: number): number => Math.max(0, 1 + (factor - 1) * strength)
 
 /**
  * What tricks and rules can do, bound to a run and to somebody who does it. It holds no state of its own:
@@ -144,10 +133,7 @@ export class Hand {
     return x < 0 ? Math.floor(x) : Math.ceil(x)
   }
   /** A factor as strong as it is now: ×1.4 is ×1.2 at half strength, and so is every single one of "×1.4 for each". */
-  factor(num: Num): number {
-    if (typeof num === 'object' && num.pow) return stronger(num.each ?? 1, this.strength) ** num.per!(this)
-    return stronger(valueOf(num, this.now?.card.grown ?? 0, this), this.strength)
-  }
+  factor(num: Num): number { return factorOf(num, this.now?.card.grown ?? 0, this.strength, this) }
   /** Nothing but steps happens now. */
   private get mute(): boolean { return !this.live || (this.now?.feet ?? false) }
 

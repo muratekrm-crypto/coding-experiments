@@ -44,7 +44,7 @@ Numbers in `CAPS` live in one table, `src/core/tune.ts`.
 - "×1.4", "+10%", "−20%" and homecomings change `mult`. So a coin number that is printed on a card is `n × INFLATION^day × mult`, after rules, and that is what the price changes by (give or take rounding).
 - "+5% for each onlooker" is one multiplication by 1 + 0.05 × onlookers. "×1.08 each" is one multiplication per onlooker.
 - **The price falls** whenever an effect lowers it. Each such effect counts once. In a handshake the price never falls: the lowering part of a trick does nothing.
-- "Halved" effects (Mr. Half-Price): coins × 0.5, a multiplier ×1.4 becomes ×1.2, steps are halved and rounded up, and so is everything that is counted (glasses, tricks, beads). "Every number doubled" (Loose Thread) is the same the other way: coins × 2, ×1.4 becomes ×1.8, steps and counted things × 2.
+- "Halved" effects (Mr. Half-Price): coins × 0.5, a multiplier ×1.4 becomes ×1.2, steps are halved and rounded up, and so is everything that is counted (glasses, tricks, beads). "Every number doubled" (Loose Thread) is the same the other way: coins × 2, ×1.4 becomes ×1.8, −20% becomes −40%, steps and counted things × 2. In "×1.15 for each" every single one is bent. No single factor takes more than nine tenths of the price (`LEAST_FACTOR`).
 - A price that is *set* (turned around, rounded, capped) is reached by changing `coins`; `mult` stays.
 
 ## 4. Walking

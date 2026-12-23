@@ -40,7 +40,7 @@ core ◀── content ◀── sim             core knows nothing about the ou
 
 ## 3. The core
 
-Files, each with one topic: `types` (state, actions) · `events` · `defs` (tricks, customers, goods …, `Rule`) · `tune` (numbers) · `registry` · `chance` · `hooks` (who acts, in which order) · `hand` (what tricks and rules can do) · `price` · `runner` · `walk` · `piles` · `cards` · `play` · `beads` · `shake` · `last` · `sale` · `state` (new run, table) · `clone` · `legal` · `act` · `ahead` · `moves`. The surface for everybody else is `index.ts`; `content-howto.md` is the manual for people who write tricks and customers.
+Files, each with one topic: `types` (state, actions) · `events` · `defs` (tricks, customers, goods …, `Rule`) · `tune` (numbers) · `registry` · `chance` · `hooks` (who acts, in which order) · `hand` (what tricks and rules can do) · `numbers` (the numbers of a trick) · `describe` (its words) · `price` · `runner` · `walk` · `piles` · `cards` · `play` · `beads` · `shake` · `last` · `sale` · `state` (new run, table) · `clone` · `legal` · `act` · `ahead` · `moves`. The surface for everybody else is `index.ts`; `content-howto.md` is the manual for people who write tricks and customers.
 
 ### 3.1 One function changes the world
 

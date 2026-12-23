@@ -28,6 +28,8 @@ export const DOOR = 3
 export const GRIP = 1
 export const HALF = 0.5
 
+/** The least a single factor can be: "−50%" doubled is not "everything". */
+export const LEAST_FACTOR = 0.1
 /** Each extra adds this much to every homecoming. */
 export const EXTRA = 15
 /** Each onlooker adds this much to every PRICE trick. */
