@@ -76,7 +76,7 @@ const tailPiece = (from: number, to: number, end = false): Sheet => ({
   ...(!end && { patches: [slash('12,-16! 22,-16! 24,16! 14,16!')] }),
 })
 const tail = [tailPiece(9.5, 9), tailPiece(9, 8.6), tailPiece(8.6, 6, true)].map((art, i): Part => ({
-  id: `tail${i}`, role: ['tailA', 'tailB', 'tailC'][i]!, on: i ? `tail${i - 1}` : 'body', at: i ? [37, 0] : [-84, 11], art, loose: 0.55,
+  id: `tail${i}`, role: ['tailA', 'tailB', 'tailC'][i]!, on: i ? `tail${i - 1}` : 'body', at: i ? [37, 0] : [-84, 11], art, loose: 0.3,
 })).reverse()
 
 const paw = (dark: boolean): Sheet[] => [
@@ -134,7 +134,8 @@ const cat: FigureDef = {
       beats: [
         { at: 0, pose: lying({ turn: { head: -3, earA: 10, earB: 12 }, move: { head: [0, -7] }, show: { pupil: 'wide' }, lid: 0.1, look: [1, 0.9] }) },
         ...[0.5, 0.75, 1, 1.25].map((at, i) => ({ at, pose: stride(i % 2 ? -1 : 1) })),
-        { at: 1.5, pose: lying({ turn: { head: 3, tailC: -20 }, lid: 0.75 }), push: { tailA: -160 } },
+        { at: 1.5, pose: lying({ turn: { head: 3, tailA: -50, tailB: -10, tailC: 10 }, lid: 0.75 }) },
+        { at: 1.72, pose: lying({ turn: { head: 3, tailC: -20 }, lid: 0.75 }) },
       ],
     },
     ...Object.fromEntries(['nod', 'shake', 'shrug', 'sip', 'laugh', 'shout', 'wave', 'bow', 'stagger', 'faint'].map((act) => [act, blink])),
