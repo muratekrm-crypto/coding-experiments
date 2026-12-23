@@ -289,7 +289,7 @@ Centimetres.
 | | **Π** Petros | 1953 88 · 54 96 · 55 103 · 56 109 · 57 115 · 58 121 · 59 127 · 60 132 · 61 138 · 62 144 · 63 151 · 64 158 |
 | | **Ν** Nuri | 1956 124 · 57 130 · 58 137 · 59 143 · 60 150 · 61 158 · 62 164 (with a flourish: he has passed her) · 63 168 · 64 170 |
 
-Nuri's nine marks are also nine dark **notches on the folding rule** in the player's toolbox. Four newer, paler notches are
+Seven children on one post. Nuri's nine marks are also nine dark **notches on the folding rule** in the player's toolbox. Four newer, paler notches are
 the player's own (151, 158, 163, 167): he measured his apprentice too.
 
 **Ε 1994**, on the hidden door: a height mark at **162**. **Ε 2025**, only in some endings: at **159**.
@@ -315,6 +315,10 @@ room it belongs to, under the strip. Bell cards are in Eleni's hand, answers in 
 | **Bedroom** (March 1988) | *Annemi gömdük. Onların odasında şimdi kim uyuyor?* – "We have buried Mother. Who sleeps in their room now?" | *Bir anneyle kızı. Kapıya dört sürgü taktım. Sonra dördünü de söktük.* – "A mother and her daughter. I put four bolts on the door. Later we took off all four." |
 | **Salon** (Aug 1994) | *Ayın on beşinde geliyorum. Tek bir şey soracağım: bir şey kaldı mı?* – "I am coming on the fifteenth. I will ask only one thing: is anything left?" | *Burada durup hiçbir şey kalmadı dedim. Yalandı. Hepsi duruyor.* – "I stood here and said nothing is left. It was a lie. Everything is here." |
 | **Child's room** (March 2024) | *Odama bir kuş gelirdi. Kelimesini kaybettim.* – "A bird used to come to my room. I have lost its word." | *Kırlangıç, Eleni. Adı kırlangıç. Bu yıl da geldiler.* – "*Kırlangıç*, Eleni. A swallow. They came again this year." |
+
+**The tune without an end.** The family knew the last seven notes by heart; Nuri always broke off before them, and so does his
+apprentice. They are the notes of the seven bells, and the order is the order of the dates on the cards: corridor A, kitchen C,
+sitting room B♭, bathroom G, bedroom F♯, salon E♭, child's room D (notation in `design.md`, section 13).
 
 ### 8.2 The outer face of the door, from the top
 
@@ -419,8 +423,11 @@ Eleni and Petros, later Cem, Aslı, Meryem and Yusuf. Small story: every child w
 | `chi.heights` ★ | The door post, four coats deep: section 7 | M |
 | `chi.shelf` | Ghost of a shelf with a boat and a small box | M |
 
-**Choice:** Meryem's drawings and note: cut a window around them, cover them, or strip them. (And the frieze below them can
-only be shown where the drawings are not.) **Given back:** the swallow frieze, with its missing birds stencilled in.
+The frieze runs around the room at a child's eye level, 1.10 to 1.50 m. Meryem, who never knew it was there, drew her swallows
+exactly over it.
+
+**Choice:** hers or his. Leave her drawings, cut a window around some of them, or take them off and free the frieze under them.
+**Given back:** the swallow frieze, with its missing birds stencilled in.
 **The line:** *Kırlangıç, Eleni.*
 
 ### 9.2 Kitchen and pantry (Act II): *twenty kilos*
@@ -488,8 +495,8 @@ The player makes the light switch work. **The line:** *Işığı hiç söndürme
 |---|---|---|
 | `bed.bolts` | Four sets of screw holes on the bedroom door. On the inside. Beside each, small, when it came off: 86, 89, 92, 95 | M |
 | `bed.pins` | Under a raking lamp the plaster shows thousands of pinholes: dress patterns, small inside bigger inside bigger, from a girl of six to a wedding dress | M |
-| `bed.orderbook` ★ | Sevim's ledger, September 1994 | W |
-| `bed.magnet` | Her horseshoe magnet for pins | T |
+| `bed.orderbook` ★ | Sevim's ledger, September 1994; in the built-in cupboard, under the shelf paper | W |
+| `bed.magnet` | Her horseshoe magnet for pins, stuck to the cupboard hinge | T |
 | `bed.wedding` | *Χ + Δ 12.VI.1938* and a sum of rolls | W |
 | `bed.icon` | Ghost of an icon corner with lamp soot | M |
 | `bed.sewing` | Dents of a treadle machine that is not Sevim's | M |
@@ -556,7 +563,7 @@ the evening comes in. Here the player learns to lift a paper whole. **The line:*
 | `pap.bed` | A narrow bed, a boy's blanket |
 | `pap.rolls` | Rolls of every paper in the flat, unfaded; the walls covered in numbered sample squares |
 | `pap.things` | Clock, mirror, sewing machine, gramophone, four silhouettes, books, copper pan, toy boat, music box, the chandelier's arm |
-| `pap.musicbox` | It plays the tune you have been whistling |
+| `pap.musicbox` | It plays the tune you have been whistling, and stops where you stop: its last seven pins broke off on 6 September 1955 |
 
 **Envelope sums** (lira on the front): 1964 300 · 1967 375 · 1970 450 · 1972 600 · 1974 750 · 1976 1,100 · 1978 1,900 · 1980 4,500 ·
 1981–83 *BOŞ* · 1984 15,000 · 1987 55,000 · 1990 300,000 · 1992 900,000 · 1994 3,500,000 · 1996 12,000,000 · 1999 60,000,000 ·
@@ -688,7 +695,7 @@ Every ending is shown, not told: the same rooms through months and years, then 2
 | **April** | Key in the basket, and Filiz finds the family | Drawings, school bags, the marks on the post go on: Meryem 2026, 2027…; the window stays open a hand's width | The flat is for whoever needs it. The new coat on the walls is honest again |
 | **Six weeks** | Key in the basket, Filiz finds nothing | They are back for a while. Then the boxes again | A key is not a contract |
 | **The keeper** | Paper room closed again, key in your pocket | From inside the room: the slot opens, an envelope falls; the light across the well; envelope after envelope, spring after spring | You have become him |
-| **Full house** | The visit or April, and all three know | Everything above in one time-lapse: the handle on the door, three new initials on the post, two women at one table | What the letter wanted |
+| **Full house** | Key on the table, in the parcel or in the basket, and all three have been reached: Filiz, Eleni, the family; the walls speak | Everything above in one time-lapse: the handle on the door, three new initials on the post, two women at one table | What the letter wanted |
 
 **2064.** Autumn light, another pair of hands, no voice. The paper you hung comes off the way the first one did. Under it is
 what you left there: a window, a line, a list, bare plaster; and your own pencil. The hand stops. If you laid a red thread, it
