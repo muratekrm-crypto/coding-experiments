@@ -13,12 +13,12 @@ import { failures, rig as engine } from '../helpers.ts'
 const def = figures.landlordbox!
 
 /** The box without a picture: remembers what it was told. */
-function paperBox(): Box & { filled: boolean[]; rent: number } {
+function paperBox(): Box & { places: number[]; rent: number } {
   const puppet = createRig(def)
   return {
-    view: {} as Box['view'], rig: puppet, filled: [], rent: 0, threatened: undefined, carried: false, turned: false, light: 1,
+    view: {} as Box['view'], rig: puppet, places: [], rent: 0, threatened: undefined, carried: false, turned: false, light: 1,
     slip(rent) { this.rent = rent },
-    plate(filled) { this.filled = [...filled] },
+    plate(places) { this.places = [...places] },
     crumble: () => undefined, strew: () => undefined, jolt: () => undefined, enter: () => undefined, day: () => undefined,
     coin: (motion) => motion.wait(100),
     pour: (motion) => motion.wait(100),
@@ -29,7 +29,7 @@ function paperBox(): Box & { filled: boolean[]; rent: number } {
 const shown = (puppet: Rig, part: string) => puppet.shown.find((s) => s.part.id === part)!.piece
 
 describe('what he thinks of a price', () => {
-  it.each([[0, 900, 'waiting'], [719, 900, 'waiting'], [720, 900, 'nearly'], [899, 900, 'nearly'], [900, 900, 'paid'], [50, 0, 'idle']] as const)(
+  it.each([[0, 900, 'waiting'], [449, 900, 'waiting'], [450, 900, 'nearly'], [899, 900, 'nearly'], [900, 900, 'paid'], [50, 0, 'idle']] as const)(
     '%i of %i: %s', (price, rent, is) => expect(attitude(price, rent)).toBe(is))
 })
 
@@ -68,22 +68,28 @@ describe('the landlord', () => {
     expect(shown(box.rig, 'slip')).toBe('due')
   })
 
-  it('reaches for the last biscuit only if the choice really costs one', () => {
-    he.price(300)
-    he.threaten(true)
-    expect(box.threatened).toBe(2)
-    he.threaten(false)
-    expect(box.threatened).toBeUndefined()
+  it('reaches for what the choice costs, whatever the price is now', async () => {
     he.price(2000)
-    he.threaten(true)
+    await run(600)
+    he.threaten(1)
+    expect(box.threatened).toBe(2)
+    expect(shown(box.rig, 'handA')).toBe('pinch')
+    he.threaten(0.5)
+    expect(box.threatened).toBe(2)
+    expect(shown(box.rig, 'handA')).toBe('measure')
+    he.biscuits(2.5)
+    he.threaten(1)
+    expect(box.threatened).toBe(1)
+    he.threaten(0)
+    expect(box.threatened).toBeUndefined()
+    he.biscuits(0)
+    he.threaten(1)
     expect(box.threatened).toBeUndefined()
   })
 
   it('wants nothing without a rent', async () => {
     void he.rent(0)
     await run(600)
-    he.threaten(true)
-    expect(box.threatened).toBeUndefined()
     expect(shown(box.rig, 'slip')).toBeUndefined()
   })
 
@@ -91,19 +97,61 @@ describe('the landlord', () => {
     cues.length = 0
     const story = he.crunch()
     await run(1000)
-    expect(box.filled).toEqual([true, true, true, false])
+    expect(box.places).toEqual([1, 1, 1, 0])
     await run(6000)
     expect(story.running).toBe(false)
-    expect(box.filled).toEqual([true, true, false, false])
+    expect(box.places).toEqual([1, 1, 0, 0])
     expect(cues.filter((name) => name === 'CRUNCH')).toHaveLength(1)
     expect(cues).not.toContain('PLATE')
+  })
+
+  it('breaks one in two and puts the other half back where it was', async () => {
+    cues.length = 0
+    const story = he.bite()
+    await run(5000)
+    expect(story.running).toBe(false)
+    expect(box.places).toEqual([1, 1, 0.5, 0])
+    expect(cues.filter((name) => /snap|crunch/i.test(name))).toEqual(['SNAP', 'crunch'])
+  })
+
+  it('takes a half that lies there already', async () => {
+    he.biscuits(2.5)
+    cues.length = 0
+    void he.bite()
+    await run(4000)
+    expect(box.places).toEqual([1, 1, 0, 0])
+    expect(cues).not.toContain('SNAP')
+  })
+
+  it('leaves the half where it lies when he wants a whole one', async () => {
+    he.biscuits(2.5)
+    void he.crunch()
+    await run(7000)
+    expect(box.places).toEqual([1, 0, 0.5, 0])
+    he.biscuits(1.5)
+    expect(box.places).toEqual([1, 0, 0.5, 0])
+  })
+
+  it.each(['bite', 'crunch'] as const)('ends the run if half was all there was: %s', async (story) => {
+    he.biscuits(0.5)
+    void he[story]()
+    await run(12000)
+    expect(box.places).toEqual([0, 0, 0, 0])
+    expect(cues.filter((name) => name === 'PLATE')).toHaveLength(2)
+  })
+
+  it('is quicker about a half than about a whole one', async () => {
+    const lasts = async (story: { running: boolean }) => { let ms = 0; for (; story.running; ms += 50) await clock.step(50); return ms }
+    const half = await lasts(he.bite()), other = await lasts(he.bite()), whole = await lasts(he.crunch())
+    expect(half).toBeLessThan(whole)
+    expect(other).toBeLessThan(half)
   })
 
   it('shakes the plate after the last one, and lives on if somebody brings more', async () => {
     he.biscuits(1)
     void he.crunch()
     await run(12000)
-    expect(box.filled.some(Boolean)).toBe(false)
+    expect(box.places.some(Boolean)).toBe(false)
     expect(cues.filter((name) => name === 'PLATE')).toHaveLength(2)
     expect(box.carried).toBe(false)
     he.biscuits(2)
@@ -118,7 +166,7 @@ describe('the landlord', () => {
     motions.hurry()
     await run(100)
     expect(next.running).toBe(false)
-    expect(box.filled).toEqual([true, true, false, false])
+    expect(box.places).toEqual([1, 1, 0, 0])
     expect(box.rent).toBe(1376)
     expect(shown(box.rig, 'slip')).toBe('due')
     expect(shown(box.rig, 'coins')).toBeUndefined()

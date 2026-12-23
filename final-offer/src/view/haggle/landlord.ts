@@ -7,15 +7,18 @@ import { createBox, type Box, type BoxContext } from './landlordbox.ts'
 import { createWhims } from './landlordwhims.ts'
 
 /** What he makes heard. He never says a word. */
-export type LandlordCue = 'crunch' | 'plate' | 'paper' | 'keys' | 'mm' | 'coins'
+export type LandlordCue = 'crunch' | 'snap' | 'plate' | 'paper' | 'keys' | 'mm' | 'coins'
 
 /** What the price is to him. */
 export type Attitude = 'idle' | 'waiting' | 'nearly' | 'paid'
 export function attitude(price: number, rent: number): Attitude {
   if (rent <= 0) return 'idle'
   if (price >= rent) return 'paid'
-  return price >= rent * 0.8 ? 'nearly' : 'waiting'
+  return price >= rent / 2 ? 'nearly' : 'waiting'
 }
+
+/** From the left: whole ones, then the half. */
+const spread = (count: number): number[] => parts.places.map((_, i) => Math.min(1, Math.max(0, count - i)))
 
 /** From this many rents on he looks over the edge of his newspaper, and from the second on he does not believe his eyes. */
 const peeksAt = 4
@@ -36,15 +39,17 @@ export interface Landlord {
   readonly view: Box['view']
   /** A new customer and what he wants from them; 0 if nothing. */
   rent(rent: number): Motion
-  /** What lies on the plate, without a story. `eaten`: crumbs of a run that goes on. */
+  /** What lies on the plate, without a story; halves count, as in 2.5. `eaten`: crumbs of a run that goes on. */
   biscuits(count: number, eaten?: number): void
   /** The price has changed. He knows what to think of it. */
   price(price: number): void
-  /** You are looking at a choice that would cost a biscuit. */
-  threaten(on: boolean): void
-  /** The money of a sale arrives. If it is short of the rent it stops early; `crunch()` comes next. */
+  /** What the choice you are looking at would cost: nothing, half a biscuit or a whole one. */
+  threaten(cost: 0 | 0.5 | 1): void
+  /** The money of a sale arrives. If it is short of the rent it stops early; `bite()` or `crunch()` comes next. */
   collect(price: number): Motion
-  /** He eats a biscuit. */
+  /** He eats half a biscuit and puts the other half back. If a half lies there, he takes that. */
+  bite(): Motion
+  /** He eats a whole one, or the last half. */
   crunch(): Motion
   /** The evening: he takes his keys and his chair and goes. The next rent brings him back. */
   leave(): Motion
@@ -60,9 +65,9 @@ export interface Landlord {
 export function createLandlord(context: BoxContext, { cue = () => undefined, day = 'mon' }: LandlordOptions = {}, box: Box = createBox(context)): Landlord {
   const { motion, random } = context
   const { rig } = box
-  const plate = parts.places.map((_, i) => i < 3)
+  let plate = spread(3)
   let rent = 0, price = 0
-  let threatened = false
+  let threat: 0 | 0.5 | 1 = 0
   let place: 'seat' | 'away' | 'friday' | 'offering' | 'owner' = 'seat'
   /** How far over the edge of the paper he looks, and until when. */
   let peek = { times: 0, until: 0 }
@@ -70,15 +75,18 @@ export function createLandlord(context: BoxContext, { cue = () => undefined, day
   let time = 0
 
   const mind = (): Attitude => attitude(price, rent)
-  const last = (): number => plate.lastIndexOf(true)
-  const afraid = (): boolean => threatened && rent > 0 && price < rent && last() >= 0
+  /** The place he takes it from: what fits, or whatever is there. -1 if the plate is empty. */
+  const target = (cost: 0.5 | 1): number => plate.lastIndexOf(plate.includes(cost) ? cost : cost === 1 ? 0.5 : 1)
+  /** The place his hand waits over. */
+  const threatened = (): number | undefined => (threat && plate.some(Boolean) ? target(threat) : undefined)
 
   function usual(): Pose {
     if (place === 'away') return seat.going
     if (place === 'friday') return seat.watching
     if (place === 'offering') return seat.offering
     if (place === 'owner') return seat.measuring(at.shop, -3)
-    if (afraid()) return seat.threat(parts.places[last()]!)
+    const over = threatened()
+    if (over !== undefined) return seat[threat === 1 ? 'threat' : 'sizing'](parts.places[over]!)
     const now = mind()
     if (now !== 'paid') return seat[now]
     if (time > peek.until) return seat.reading
@@ -87,14 +95,14 @@ export function createLandlord(context: BoxContext, { cue = () => undefined, day
 
   /** Back to whatever his face says about the state of things. */
   function settle(): void {
-    box.threatened = afraid() && place === 'seat' ? last() : undefined
+    box.threatened = place === 'seat' ? threatened() : undefined
     rig.strike(merge(usual(), whims.pose))
   }
 
   const whims = createWhims(() => {
     if (story || place === 'away' || place === 'offering') return undefined
     if (place === 'friday' || place === 'owner') return 'watching'
-    return afraid() ? 'threat' : mind()
+    return threatened() === undefined ? mind() : 'threat'
   }, { rig, random, cue, changed: settle })
 
   /** One thing after the other: a new story first brings the one before to its end. */
@@ -144,6 +152,91 @@ export function createLandlord(context: BoxContext, { cue = () => undefined, day
     cue('plate', { size: 0.4 })
   }
 
+  /** Eyes on you, no hurry, and then very loud. */
+  async function eatWhole(m: Motions, x: number): Promise<void> {
+    rig.strike(seat.taken(x))
+    cue('plate', { size: 0.3 })
+    await m.wait(200)
+    rig.strike(seat.before)
+    await m.wait(760)
+    rig.strike(seat.bitten)
+    rig.kick('bite')
+    box.jolt()
+    cue('crunch', { size: 1 })
+    box.crumble([2, -84], 14, m)
+    await m.wait(640)
+    rig.strike(seat.chewing)
+    await chew(m, 4)
+    rig.strike(merge(seat.chewing, { show: { biscuit: '' } }))
+    box.crumble([2, -70], 3, m)
+    cue('crunch', { size: 0.3 })
+    await m.wait(380)
+    await lastOne(m)
+  }
+
+  /** The half that was left goes in one bite. */
+  async function eatHalf(m: Motions, x: number): Promise<void> {
+    const half: Pose = { show: { biscuit: 'half' } }
+    rig.strike(merge(seat.taken(x), half))
+    await m.wait(180)
+    rig.strike(merge(seat.before, half))
+    await m.wait(420)
+    rig.strike(merge(seat.bitten, { show: { biscuit: '' } }))
+    nibble(m)
+    await m.wait(260)
+    await chew(m, 2)
+    await lastOne(m)
+  }
+
+  /** He breaks it, looks which half is bigger, and is fair about the other one. */
+  async function share(m: Motions, x: number): Promise<void> {
+    rig.strike(seat.taken(x))
+    await m.wait(180)
+    rig.strike(seat.holding)
+    await m.wait(420)
+    rig.strike(seat.comparing('B'))
+    rig.kick('snap')
+    cue('snap', { size: 1 })
+    box.crumble([48, -72], 3, m)
+    await m.wait(440)
+    rig.strike(seat.comparing('A'))
+    await m.wait(400)
+    rig.strike(seat.comparing('B'))
+    await m.wait(360)
+    rig.strike(seat.nibbling)
+    await m.wait(320)
+    rig.strike(seat.nibbled)
+    nibble(m)
+    await m.wait(340)
+    rig.strike(seat.laying(x, 34))
+    await m.wait(260)
+    rig.strike(seat.laying(x))
+    await m.wait(240)
+    box.plate(plate)
+    cue('plate', { size: 0.2 })
+    rig.strike(seat.patting(x))
+    await m.wait(240)
+    rig.kick('pat')
+    await m.wait(480)
+  }
+
+  function nibble(m: Motions): void {
+    rig.kick('nibble')
+    cue('crunch', { size: 0.4 })
+    box.crumble([6, -78], 4, m)
+  }
+
+  async function chew(m: Motions, times: number): Promise<void> {
+    for (let i = 0; i < times; i++) {
+      rig.kick('chew')
+      await m.wait(300)
+    }
+  }
+
+  async function lastOne(m: Motions): Promise<void> {
+    if (!plate.some(Boolean)) await shakePlate(m)
+  }
+
   async function shakePlate(m: Motions): Promise<void> {
     rig.strike(seat.lifting)
     await m.wait(420)
@@ -188,7 +281,7 @@ export function createLandlord(context: BoxContext, { cue = () => undefined, day
     rent(next) {
       rent = next
       price = 0
-      threatened = false
+      threat = 0
       peek = { times: 0, until: 0 }
       return tell(async (m) => {
         await sitDown(m)
@@ -205,10 +298,10 @@ export function createLandlord(context: BoxContext, { cue = () => undefined, day
       })
     },
     biscuits(count, eaten = 0) {
-      plate.forEach((_, i) => { plate[i] = i < count })
+      if (count !== plate.reduce((sum, there) => sum + there, 0)) plate = spread(count)
       if (count > 0 && place === 'owner') place = 'seat'
       box.plate(plate)
-      box.strew(eaten * 5)
+      box.strew(Math.round(eaten * 5))
       if (!story) settle()
     },
     price(next) {
@@ -232,9 +325,9 @@ export function createLandlord(context: BoxContext, { cue = () => undefined, day
       } else if (next !== before) whims.glance(at.price)
       settle()
     },
-    threaten(on) {
-      if (on === threatened) return
-      threatened = on
+    threaten(cost) {
+      if (cost === threat) return
+      threat = cost
       if (story) return
       whims.stop()
       settle()
@@ -271,10 +364,27 @@ export function createLandlord(context: BoxContext, { cue = () => undefined, day
         if (!short) mm()
       })
     },
-    crunch() {
-      const from = last()
+    bite() {
+      const from = target(0.5), whole = plate[from] === 1
       const x = parts.places[from] ?? 0
-      if (from >= 0) plate[from] = false
+      if (from >= 0) plate[from] = whole ? 0.5 : 0
+      return tell(async (m) => {
+        if (from < 0) return
+        rig.strike(seat.eyeing)
+        await m.wait(420)
+        rig.strike(seat.sizing(x))
+        box.threatened = from
+        await m.wait(380)
+        box.threatened = undefined
+        box.plate(plate.map((there, i) => (i === from ? 0 : there)))
+        if (whole) await share(m, x)
+        else await eatHalf(m, x)
+      })
+    },
+    crunch() {
+      const from = target(1), whole = plate[from] === 1
+      const x = parts.places[from] ?? 0
+      if (from >= 0) plate[from] = 0
       return tell(async (m) => {
         if (from < 0) return
         rig.strike(seat.empty)
@@ -288,27 +398,8 @@ export function createLandlord(context: BoxContext, { cue = () => undefined, day
         await m.wait(620)
         box.threatened = undefined
         box.plate(plate)
-        rig.strike(seat.taken(x))
-        cue('plate', { size: 0.3 })
-        await m.wait(200)
-        rig.strike(seat.before)
-        await m.wait(760)
-        rig.strike(seat.bitten)
-        rig.kick('bite')
-        box.jolt()
-        cue('crunch', { size: 1 })
-        box.crumble([2, -84], 14, m)
-        await m.wait(640)
-        rig.strike(seat.chewing)
-        for (let i = 0; i < 4; i++) {
-          rig.kick('chew')
-          await m.wait(300)
-        }
-        rig.strike(merge(seat.chewing, { show: { biscuit: '' } }))
-        box.crumble([2, -70], 3, m)
-        cue('crunch', { size: 0.3 })
-        if (plate.includes(true)) await m.wait(380)
-        else await shakePlate(m)
+        if (whole) await eatWhole(m, x)
+        else await eatHalf(m, x)
       })
     },
     leave() {

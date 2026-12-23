@@ -19,12 +19,12 @@ const eye: Eye = { shape: loop('-17,2! -10,-10 4,-13 18,0! 9,10 -8,10'), at: [17
 
 const head: Sheet[] = [
   {
-    d: loop('-36,14 -49,-4 -50,-24 -40,-42 -30,-54 -26,-70 -10,-82 12,-81 27,-70 33,-58! 46,-60 62,-52 72,-37 70,-22 57,-14 45,-14! 50,-5 40,2! 26,14 0,22 -22,20'),
+    d: loop('-36,14 -49,-4 -50,-24 -40,-42 -30,-54 -26,-70 -10,-82 12,-81 28,-70 34,-58 37,-47! 44,-53 54,-51 58,-42 54,-33 45,-30! 47,-22 51,-10! 46,0 38,4! 26,14 0,22 -22,20'),
     dye: skin,
     span: [-84, 44],
     cuts: [eyeCut(eye)],
     patches: [
-      { d: loop('44,-64! 60,-56 76,-44 78,-20 58,-8 46,-18 56,-32'), dye: rosy, ink: 0 },
+      { d: oval(51, -42, 10, 11), dye: rosy, ink: 0 },
       { d: oval(16, -18, 13, 11), dye: rosy, ink: 0 },
       { d: loop('-54,-8! -54,-44 -34,-58 -26,-60! -25,-46 -33,-36 -36,-20 -42,-6!'), dye: ['#8f7b86', '#5e4a5c'], ink: 2.2 },
     ],
@@ -32,12 +32,12 @@ const head: Sheet[] = [
       { d: curve('-46,-14 -44,-30 -34,-46'), gap: 7.5, r: [1.4, 2, 1.4], shape: 'slit', turn: 60 },
       { d: oval(16, -18, 7), gap: 7.4, r: 1.4 },
     ],
-    holes: [{ x: 65, y: -40, r: 2.6 }],
+    holes: [{ x: 51, y: -45, r: 1.9 }],
     lines: [
-      { d: curve('60,-20 54,-26 50,-20 53,-16'), w: 2.4 },
+      { d: curve('46,-37 50,-34 53,-36'), w: 2 },
       { d: curve('3,-32 14,-28 28,-31'), w: 1.9 },
       { d: curve('7,-27 16,-24 25,-26'), w: 1.5 },
-      { d: curve('38,-52 34,-48 36,-43'), w: 1.8 },
+      { d: curve('38,-26 41,-22 40,-17'), w: 1.6 },
     ],
   },
   { // ear
@@ -217,7 +217,8 @@ const inBox: FigureDef = {
   breath: [0.2, 1.3],
   parts: [
     { id: 'chair', on: 'body', at: [-34, 6], art: { back: chair }, show: 'back', loose: 0 },
-    { id: 'handB', on: 'foreB', at: [0, lap.wrist], art: bigHands(0.56, ['cover', 'open', 'hold', 'grip', 'fist']), show: 'cover', loose: 0.4 },
+    { id: 'biscuitB', on: 'handB', at: [-1, 55], turn: 90, art: { bigger: box.biscuit.bigger }, show: '', loose: 0.2 },
+    { id: 'handB', on: 'foreB', at: [0, lap.wrist], art: bigHands(0.56, ['cover', 'open', 'hold', 'grip', 'fist', 'pinch']), show: 'cover', loose: 0.4 },
     { id: 'foreB', on: 'armB', at: [0, lap.elbow], art: fore },
     { id: 'slip', on: 'handB', at: [0, 76], turn: 100, art: { due: slip(false) }, show: 'due', loose: 0.5 },
     { id: 'armB', on: 'body', at: lap.shoulders.B, art: upper },
@@ -232,7 +233,7 @@ const inBox: FigureDef = {
     { id: 'coins', on: 'handA', at: [0, 0], art: { one: heap(1), some: heap(3), many: heap(5), heap: heap(7) }, show: '' },
     { id: 'taken', on: 'handA', at: [0, 44], art: { taken: bunch }, show: '', hang: true, loose: 0.9 },
     { id: 'biscuit', on: 'handA', at: [-2, 62], turn: 90, art: { ...box.biscuit }, show: '', loose: 0.2 },
-    { id: 'handA', on: 'foreA', at: [0, lap.wrist], art: bigHands(0.64, ['open', 'rub', 'pinch', 'fist', 'grip', 'hold', 'cover', 'away', 'point', 'stop', 'heart']), show: 'open', loose: 0.4 },
+    { id: 'handA', on: 'foreA', at: [0, lap.wrist], art: bigHands(0.64, ['open', 'rub', 'pinch', 'fist', 'grip', 'hold', 'cover', 'away', 'point', 'stop', 'heart', 'measure']), show: 'open', loose: 0.4 },
     { id: 'foreA', on: 'armA', at: [0, lap.elbow], art: fore, loose: 0.45 },
     { id: 'armA', on: 'body', at: lap.shoulders.A, art: upper, loose: 0.4 },
   ],
@@ -249,6 +250,10 @@ const inBox: FigureDef = {
     heavy: { length: 0.4, beats: [{ at: 0, push: { armA: 60, foreA: 90, head: 50 } }] },
     nod: { length: 0.6, beats: [{ at: 0, push: { head: 260, hair: -200 } }, { at: 0.3, push: { head: 150 } }] },
     rattle: { length: 0.7, beats: [0, 0.12, 0.24, 0.36, 0.48].map((when, i) => ({ at: when, push: { handA: i % 2 ? 330 : -330, foreA: i % 2 ? 120 : -120, head: 40 } })) },
+    /** The same again, for something smaller. */
+    nibble: { length: 0.4, beats: [{ at: 0, push: { head: 170, jaw: -200, brow: 60 } }] },
+    snap: { length: 0.4, beats: [{ at: 0, push: { handA: 240, handB: -240, head: -130, brow: -160, match: -200 } }] },
+    pat: { length: 0.5, beats: [{ at: 0, push: { foreA: 150, handA: 90 } }, { at: 0.2, push: { foreA: 130, handA: 70, head: 40 } }] },
     start: { length: 0.5, beats: [{ at: 0, push: { head: -260, hair: 700, glasses: 100, match: -400, keys: 260, body: -60 } }] },
   },
 }
@@ -338,6 +343,11 @@ const paperUp = (y: number, turn = 0): Pick<Pose, 'move' | 'turn' | 'show'> =>
 const fingersAt = ([x, y]: Spot, aim: number, show = 'pinch'): Reach =>
   ({ wrist: [x - Math.cos(aim * rad) * fingers, y - Math.sin(aim * rad) * fingers], aim, show })
 const fingers = 54
+/** So that what he holds has its middle at this point. */
+const piece = ([x, y]: Spot, aim: number): Reach => fingersAt([x - Math.cos(aim * rad) * 8, y - Math.sin(aim * rad) * 8], aim)
+const pieceB = ([x, y]: Spot, aim: number): Reach => ({ wrist: [x - Math.cos(aim * rad) * 55, y - Math.sin(aim * rad) * 55], aim, show: 'pinch' })
+/** Things look bigger from close up. */
+const bigPiece = 1.5
 /** Steeper for the biscuits right in front of him. */
 const from = (x: number) => 102 - x * 0.52
 
@@ -390,8 +400,13 @@ export const seat = {
     lean: 2, near: fingersAt([x, -34], from(x)), far: withSlip, turn: { head: 3, brow: -12 }, move: { brow: [1, -5] }, show: { jaw: 'smile' },
     lid: 0.5, under: 0.3, pupil: 0.9, look: at.you,
   }),
+  /** The same for half of it: thumb and finger say how much. */
+  sizing: (x: number) => sit({
+    lean: 2, near: { wrist: [x + 6 - Math.cos(from(x) * rad) * 58, -26 - Math.sin(from(x) * rad) * 58], aim: from(x), show: 'measure' }, far: withSlip,
+    turn: { head: 8, brow: 7 }, show: { jaw: 'smile' }, lid: 0.3, under: 0.42, pupil: 0.85, look: at.you,
+  }),
   taken: (x: number) => sit({
-    lean: 4, near: fingersAt([x, -20], from(x)), far: withSlip, turn: { head: 6, brow: 6 }, lid: 0.45, under: 0.2, pupil: 0.9, look: at.you, show: { biscuit: 'whole' },
+    lean: 4, near: piece([x, -20], from(x)), far: withSlip, turn: { head: 6, brow: 6, biscuit: -from(x) }, lid: 0.45, under: 0.2, pupil: 0.9, look: at.you, show: { biscuit: 'whole' },
   }),
   /** In front of the open mouth, eyes on you, no hurry. */
   before: sit({
@@ -405,6 +420,36 @@ export const seat = {
   chewing: sit({
     near: fingersAt([28, -66], -80), far: atRest, turn: { head: -2, brow: 5, biscuit: 170 }, size: { biscuit: 1.35 },
     show: { ...noSlip, jaw: 'full', match: '', biscuit: 'rest' }, lid: 0.46, under: 0.3, pupil: 0.85, look: at.you,
+  }),
+  /** Between both hands, thumbs ready. */
+  holding: sit({
+    lean: 3, near: piece([48, -72], -60), far: pieceB([48, -72], 0), turn: { head: 11, brow: -4, biscuit: 60, biscuitB: 0 }, size: { biscuit: bigPiece, biscuitB: bigPiece },
+    show: { ...noSlip, biscuit: 'whole' }, lid: 0.16, under: 0.1, pupil: 1, look: [0.7, 0.75],
+  }),
+  /** One is always the bigger one. `up` is the hand he weighs it with. */
+  comparing: (up: 'A' | 'B') => sit({
+    lean: 2, near: piece([62, up === 'A' ? -78 : -58], -42), far: pieceB([26, up === 'B' ? -108 : -90], up === 'B' ? -24 : -4),
+    turn: { head: up === 'A' ? 5 : 11, brow: up === 'A' ? -9 : 5, biscuit: 42, biscuitB: up === 'B' ? 24 : 4 }, size: { biscuit: bigPiece, biscuitB: bigPiece },
+    show: { ...noSlip, jaw: up === 'A' ? 'flat' : 'smile', match: '', biscuit: 'half', biscuitB: 'bigger' }, lid: 0.12, under: 0.22, pupil: 1,
+    look: up === 'A' ? [0.9, 0.65] : [0.55, 0.75],
+  }),
+  /** The bigger one it is. The other waits. */
+  nibbling: sit({
+    lean: 1, near: piece([58, -56], -42), far: pieceB([10, -78], -24), turn: { head: 4, brow: 2, jaw: 5, biscuit: 42, biscuitB: 24 }, size: { biscuit: bigPiece, biscuitB: bigPiece },
+    show: { ...noSlip, jaw: 'open', match: '', biscuit: 'half', biscuitB: 'bigger' }, lid: 0.3, under: 0.2, pupil: 0.9, look: at.you,
+  }),
+  nibbled: sit({
+    near: piece([54, -84], -8), far: atRest, turn: { head: 3, brow: -4, biscuit: 8 }, size: { biscuit: bigPiece },
+    show: { ...noSlip, jaw: 'full', match: '', biscuit: 'half' }, lid: 0.36, under: 0.4, pupil: 0.95, look: [0.85, 0.5],
+  }),
+  /** Back where it was, to the hair. */
+  laying: (x: number, above = 0) => sit({
+    lean: 4, near: piece([x, -21 - above], from(x)), far: atRest, turn: { head: 13, brow: 5, biscuit: -from(x) },
+    show: { ...noSlip, jaw: 'full', match: '', biscuit: 'half' }, lid: 0.26, under: 0.16, pupil: 1, look: at.plate,
+  }),
+  patting: (x: number) => sit({
+    lean: 4, near: { wrist: [x - 44, -52], aim: 22, show: 'cover' }, far: atRest, turn: { head: 6, brow: -5 },
+    show: { ...noSlip, jaw: 'full', match: '' }, lid: 0.4, under: 0.42, pupil: 0.95, look: at.you,
   }),
   /** A hand under the plate, and up with it. */
   lifting: sit({ lean: 6, near: { wrist: [-4, -12], aim: 0, show: 'open' }, far: atRest, turn: { head: 14 }, show: { ...noSlip, jaw: 'full' }, lid: 0.3, under: 0.1, pupil: 1, look: at.plate }),
@@ -525,6 +570,19 @@ const onFeet: FigureDef = {
       lean: -4, near: { wrist: [62, -146], aim: -12, show: 'open' }, far: bite([106, -250], -76), lid: 0.12, under: 0.48,
       turn: { head: -10, brow: -9, jaw: 6 }, move: { brow: [0, -8] }, show: { jaw: 'grin' }, look: [0.6, -0.15],
     }),
+  },
+  acts: {
+    /** Customer or not, the hand goes out by itself. */
+    own: {
+      length: 1.7,
+      beats: [
+        { at: 0, pose: { turn: { armA: -50, foreA: -34, handA: 0, head: 5, brow: -8 }, show: { handA: 'open' }, look: [0.8, 0.5] } },
+        ...[0.45, 0.6, 0.75, 0.9].map((at, i) => ({
+          at, pose: { turn: { armA: -50, foreA: -34, handA: 0, head: 5, brow: -8 }, show: { handA: 'rub' }, look: [0.8, 0.5] as const }, push: { handA: i % 2 ? 240 : -240 },
+        })),
+        { at: 1.2, pose: { turn: { head: -6, brow: 8 }, lid: 0.5 }, push: { keys: 260 } },
+      ],
+    },
   },
 }
 

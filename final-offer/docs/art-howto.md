@@ -199,7 +199,7 @@ export const figures: FigureDef[] = [bakersBoy]
 
 **Names do the work.** The usual moods and acts (`moods.ts`) address parts by role, which is the id without a number at the end: `body`, `head`, `jaw`, `brow`, `armA` `foreA` `handA` (near), `armB` … (far), `legA`, `hat`, `prop`. Use these names and a figure can do everything at once. Then write what is special in `moods` and `acts`; whatever you leave out stays usual. Give your own names a `role` if they should follow a usual one. **Every character has one act called `own`:** what they do when their habit strikes. The stage calls it by that name.
 
-**No postcard props.** The bazaar is a place where people work today. No fezzes, turbans, camels, belly dancers, hookahs or flying carpets as shorthand for "the East".
+**No postcard props.** The bazaar is a place where people work today. No fezzes, turbans, camels, belly dancers, hookahs or flying carpets as shorthand for "the East". **Whoever wants money** (landlord, dealer, collector) never gets a big, hooked or drooping nose, nor claws for hands: together that recalls an old hateful caricature. What they do and carry makes them funny; the landlord has a radish for a nose, a belly, a brow and a matchstick.
 
 - **Angles** are degrees clockwise, **added** to the part's `turn` at rest. Arms hang straight down; a negative turn lifts them forward.
 - **Mouths** are pieces of the jaw: `flat`, `smile`, `frown`, `grin`, `open`. A figure without them needs its own `show`.

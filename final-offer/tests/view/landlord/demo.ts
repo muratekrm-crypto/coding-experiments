@@ -30,24 +30,30 @@ engine.scenes.add('box', (context) => ({
 
     let rent = 900, price = 0, biscuits = 3
     const bid = (next: number) => { price = next; he.price(price) }
-    const eat = () => { biscuits = Math.max(0, biscuits - 1); void he.crunch() }
+    const lose = (cost: 0 | 0.5 | 1) => {
+      biscuits = Math.max(0, biscuits - cost)
+      if (cost) void (cost === 1 ? he.crunch() : he.bite())
+    }
     const deeds: [string, Dye, () => void][] = [
       ['New customer', 'turquoise', () => { rent = Math.round(rent * 1.7); price = 0; void he.rent(rent) }],
       ['Price up', 'madder', () => bid(Math.round(Math.max(price * 1.3, rent * 0.3)))],
       ['Price × 3', 'madder', () => bid(price * 3)],
       ['Price down', 'madder', () => bid(Math.round(price / 2))],
-      ['Sold', 'saffron', () => { void he.collect(price); if (price < rent) eat() }],
-      ['They walked', 'saffron', eat],
-      ['A biscuit', 'leaf', () => he.biscuits(biscuits = Math.min(4, biscuits + 1))],
+      ['Sold', 'saffron', () => { void he.collect(price); lose(price >= rent ? 0 : price >= rent / 2 ? 0.5 : 1) }],
+      ['They walked', 'saffron', () => lose(1)],
+      ['Half', 'saffron', () => lose(0.5)],
+      ['Half a biscuit', 'leaf', () => he.biscuits(biscuits = Math.min(4, biscuits + 0.5))],
       ['Night', 'indigo', () => void he.leave()],
       ['Friday', 'indigo', () => void he.watch()],
       ['Offer', 'indigo', () => void he.offer()],
     ]
-    deeds.forEach(([label, dye, press], i) => ui.tag({ name: label, label, dye, x: 330 + (i % 5) * 180, y: 90 + Math.floor(i / 5) * 110, press }))
+    deeds.forEach(([label, dye, press], i) => ui.tag({ name: label, label, dye, x: 330 + (i % 6) * 160, y: 90 + Math.floor(i / 6) * 110, press }))
     ;(Object.keys(lamps) as Lamp[]).forEach((day, i) => ui.tag({ name: day, label: day, dye: 'violet', x: 330 + i * 150, y: 320, press: () => he.day(day) }))
-    const half = root.addChild(new Container())
-    half.addChild(new Label('Rest here: a choice that costs a biscuit', 'name')).position.set(270, 460)
-    input.add(half, { name: 'half', area: new Rectangle(260, 440, 520, 70), look: ({ lit }) => he.threaten(lit) })
+    for (const [i, cost] of ([0.5, 1] as const).entries()) {
+      const choice = root.addChild(new Container({ y: 420 + i * 80 }))
+      choice.addChild(new Label(`Rest here: a choice that costs ${cost === 1 ? 'a biscuit' : 'half a biscuit'}`, 'name')).position.set(270, 20)
+      input.add(choice, { name: `costs${cost}`, area: new Rectangle(260, 0, 560, 70), look: ({ lit }) => he.threaten(lit ? cost : 0) })
+    }
 
     void he.rent(rent)
     window.landlord = { engine, he, cues }

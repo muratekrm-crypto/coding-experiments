@@ -15,8 +15,8 @@ export interface Box {
   readonly rig: Rig
   /** The number on his slip. */
   slip(rent: number): void
-  /** Which places on the plate are filled. */
-  plate(filled: readonly boolean[]): void
+  /** What lies on each place of the plate: 1, a half or 0. */
+  plate(places: readonly number[]): void
   /** The biscuit he is thinking of. */
   threatened: number | undefined
   /** The plate is in his hand. */
@@ -67,7 +67,7 @@ export function createBox({ motion, random, stage, onGone }: BoxContext): Box {
   const behind = new Container(), front = new Container(), over = new Container()
   const plate = new Container(), litter = new Container(), air = new Container()
 
-  // The cloth, everything on it, and once more its colours, multiplied: a lamp behind hide without a filter.
+  // The cloth, everything on it, and over it all, multiplied, a warmer lamp of his own: skin stays skin on a green day.
   const cloth = new Sprite({ position: opening }), glow = new Sprite({ position: opening, blendMode: 'multiply' })
   scene.addChild(
     cloth, behind, hide.sprite(sets.boxledge!.art), plate, litter, front, air, glow,
@@ -75,11 +75,10 @@ export function createBox({ motion, random, stage, onGone }: BoxContext): Box {
   inner.addChild(hide.sprite(sets.boxframe!.art), over)
 
   const biscuits = parts.places.map((x) => {
-    const sprite = hide.sprite(parts.biscuit.whole)
-    sprite.position.set(x, parts.biscuitY)
-    return sprite
+    const whole = hide.sprite(parts.biscuit.whole), half = hide.sprite(parts.biscuit.half)
+    return { whole, half, holder: new Container({ children: [whole, half], position: { x, y: parts.biscuitY } }) }
   })
-  plate.addChild(hide.sprite(sets.boxmats!.art), ...biscuits, hide.sprite(sets.boxplate!.art))
+  plate.addChild(hide.sprite(sets.boxmats!.art), ...biscuits.map(({ holder }) => holder), hide.sprite(sets.boxplate!.art))
 
   const puppet = rig.shown.map((shown) => hide.part(shown, outside.has(shown.part.id) ? over : inFront.has(shown.part.id) ? front : behind))
   const numbers = rig.shown.flatMap((shown, i) => (shown.part.id.endsWith('slip') ? [puppet[i]!.holder.addChild(new Container())] : []))
@@ -87,10 +86,10 @@ export function createBox({ motion, random, stage, onGone }: BoxContext): Box {
   let lamp: Lamp = 'mon', light = 1, time = 0, carried = false
   const paintLight = (): void => {
     const sharp = stage.view.sharpness
-    for (const [sprite, strength] of [[cloth, 1], [glow, 0.4]] as const) {
+    for (const [sprite, tones, strength] of [[cloth, lamps[lamp], 1], [glow, warmed(lamp), 0.4]] as const) {
       const { canvas, ctx } = makeCanvas(opening.w * sharp, opening.h * sharp)
       ctx.scale(canvas.width / opening.w, canvas.height / opening.h)
-      paintLamp(ctx, lamp, strength)
+      paintLamp(ctx, tones, strength)
       const old = sprite.texture
       sprite.texture = textureOf(canvas)
       if (old !== Texture.EMPTY) old.destroy(true)
@@ -119,7 +118,12 @@ export function createBox({ motion, random, stage, onGone }: BoxContext): Box {
         number.addChild(slipNumber(text))
       }
     },
-    plate(filled) { biscuits.forEach((biscuit, i) => { biscuit.visible = filled[i] ?? false }) },
+    plate(places) {
+      biscuits.forEach(({ whole, half }, i) => {
+        whole.visible = places[i] === 1
+        half.visible = places[i] === 0.5
+      })
+    },
     crumble(from, count, by) {
       for (let i = 0; i < count; i++) {
         const crumb = crumbOf()
@@ -194,10 +198,10 @@ export function createBox({ motion, random, stage, onGone }: BoxContext): Box {
       layer.x = box.turned ? 2 * turnsAt : 0
     }
     over.x = -rig.x // the nail stays where it is
-    biscuits.forEach((biscuit, i) => {
+    biscuits.forEach(({ holder }, i) => {
       const held = box.threatened === i
-      biscuit.rotation = held ? Math.sin(time * 0.045) * 0.09 : 0
-      biscuit.y = parts.biscuitY - (held ? 2.5 + Math.sin(time * 0.03) : 0)
+      holder.rotation = held ? Math.sin(time * 0.045) * 0.09 : 0
+      holder.y = parts.biscuitY - (held ? 2.5 + Math.sin(time * 0.03) : 0)
     })
     if (carried) {
       const m = new Matrix(...rig.find('handA'))
@@ -224,10 +228,13 @@ export function createBox({ motion, random, stage, onGone }: BoxContext): Box {
   return box
 }
 
+/** Most of the way to Monday, whatever the day. */
+const warmed = (day: Lamp): string[] => lamps[day].map((colour, i) => mix(colour, lamps.mon[i]!, 0.75))
+
 /** A small lamp close behind the cloth: white where the slip hangs, the colours of the day toward the frame. */
-function paintLamp(ctx: Ctx, lamp: Lamp, strength: number): void {
+function paintLamp(ctx: Ctx, tones: readonly string[], strength: number): void {
   const { w, h } = opening
-  const [white, middle, rim, far] = lamps[lamp].map((colour) => mix('#ffffff', colour, strength)) as [string, string, string, string]
+  const [white, middle, rim, far] = tones.map((colour) => mix('#ffffff', colour, strength)) as [string, string, string, string]
   const light = ctx.createRadialGradient(w * 0.56, h * 0.42, 0, w * 0.54, h * 0.46, 158)
   const stops = [[0, white], [0.14, white], [0.44, middle], [0.84, rim], [1, far]] as const
   for (const [at, colour] of stops) light.addColorStop(at, colour)

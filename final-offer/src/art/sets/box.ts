@@ -38,10 +38,10 @@ const ledge: Sheet[] = [
 ]
 
 /** Edge of a biscuit or a coin: a ring of small waves. */
-const waves = (r: number, count: number, deep: number): string => loop(Array.from({ length: count * 2 }, (_, i) => {
-  const a = (i / (count * 2)) * 2 * Math.PI, at = i % 2 ? r : r - deep
+const waves = (r: number, count: number, deep: number, from = 0, to = count * 2 - 1): string => Array.from({ length: to - from + 1 }, (_, i) => {
+  const a = ((from + i) / (count * 2)) * 2 * Math.PI, at = (from + i) % 2 ? r : r - deep
   return `${(Math.cos(a) * at).toFixed(1)},${(Math.sin(a) * at).toFixed(1)}`
-}).join(' '))
+}).join(' ')
 
 /** A paper mat for every place: where nothing lies any more, one sees that something did. */
 const mats = places.map((x): Sheet => ({
@@ -60,11 +60,18 @@ const biscuitOf = (d: string, holes: Sheet['holes']): Sheet => ({ d, dye: dough,
 const dots = [[0, 0, 2.6], [6, 0, 1.4], [-6, 0, 1.4], [3, 5.2, 1.4], [-3, 5.2, 1.4], [3, -5.2, 1.4], [-3, -5.2, 1.4]] as const
 const pricked = (keep: (x: number, y: number) => boolean) => dots.filter(([x, y]) => keep(x, y)).map(([x, y, r]) => ({ x, y, r }))
 
+const crust = [biscuitSize.r, 12, 1.7] as const
+/** Where it breaks, from top to bottom, this far to the right of the middle. */
+const broken = (x: number): string[] => [[0.4, -7], [-1.6, -2.4], [1.2, 2.8], [-0.6, 7.6]].map(([dx, y]) => `${(x + dx!).toFixed(1)},${y}`)
+
 /** Whole, after one bite, and what is left before the last. The bite comes from the left. */
 const biscuit = {
-  whole: biscuitOf(waves(biscuitSize.r, 12, 1.7), pricked(() => true)),
+  whole: biscuitOf(loop(waves(...crust)), pricked(() => true)),
   bitten: biscuitOf(loop('-1,-12.6! 5,-11.8 10,-8 12.8,-2 11.6,5 7,10.6 1,12.8 -4,11.6! -6.4,8! -2,6! -4.6,1! 0,-1! -3.4,-6!'), pricked((x) => x > 1)),
   rest: biscuitOf(loop('-5,-5! 0,-7.4 5.6,-5.4 7.4,0 5.6,5.4 1,7.2! -0.8,3.6! -4.2,3.2! -2.8,-0.8!'), [{ x: 2.6, y: -1.4, r: 1.3 }]),
+  /** The two halves, each around the middle of the whole. The bigger one is on the left. */
+  half: biscuitOf(loop(`${broken(-0.6).reverse().join(' ')} ${waves(...crust, -6, 6).replace(' ', '! ')}!`), pricked((x) => x > 2)),
+  bigger: biscuitOf(loop(`${broken(5.6).join(' ')} ${waves(...crust, 4, 20).replace(' ', '! ')}!`), pricked((x) => x < 2)),
 } satisfies Record<string, Art>
 
 /** Crumbs, by size. */
@@ -75,7 +82,7 @@ const crumbs: Sheet[] = [
 ]
 
 const smallCoin: Sheet = {
-  d: waves(7.4, 11, 0.8), dye: 'saffron', ink: 2.4, holes: [{ x: 0, y: 0, r: 2, shape: 'diamond' }],
+  d: loop(waves(7.4, 11, 0.8)), dye: 'saffron', ink: 2.4, holes: [{ x: 0, y: 0, r: 2, shape: 'diamond' }],
 }
 
 const ringOf = (x: number, y: number, r: number, thick: number) => `${oval(x, y, r)}${oval(x, y, r - thick)}`
