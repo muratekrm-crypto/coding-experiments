@@ -3,7 +3,6 @@ import type { Place } from './events.ts'
 import type { Hand } from './hand.ts'
 import { owners } from './hooks.ts'
 import { ribbonDef, trickDef } from './registry.ts'
-import { DRAUGHT } from './tune.ts'
 import type { Card, Haggle, TrickType } from './types.ts'
 
 /** A gap in the hand: the next trick drawn takes this place. There are none when it is your turn. */
@@ -130,20 +129,14 @@ export function onePile(h: Hand): void {
   if (h.emit) h.emit({ e: 'shuffle', n: s.pile.length })
 }
 
-/** Somebody steps onto the doorstep and the wind takes tricks out of your hand. */
+/** The wind takes a trick out of the hand, any one; another one is drawn at once. */
 export function draught(h: Hand): void {
   const { s } = h
-  if (!DRAUGHT || s.phase !== 'talk') return
-  const cards: { uid: number; id: string }[] = []
-  for (let i = 0; i < DRAUGHT; i++) {
-    const hand = inHand(s)
-    if (!hand.length) break
-    const uid = hand[dice(h.run, 'table', hand.length)]!
-    lift(s, uid)
-    s.discard.push(uid)
-    cards.push({ uid, id: s.cards[uid]!.id })
-  }
-  if (!cards.length) return
-  if (h.emit) h.emit({ e: 'draught', cards })
-  for (let i = 0; i < cards.length; i++) draw(h)
+  const hand = inHand(s)
+  if (!hand.length) return
+  const uid = hand[dice(h.run, 'table', hand.length)]!
+  lift(s, uid)
+  s.discard.push(uid)
+  if (h.emit) h.emit({ e: 'draught', uid, id: s.cards[uid]!.id, by: h.by })
+  draw(h)
 }

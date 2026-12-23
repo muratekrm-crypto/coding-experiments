@@ -81,15 +81,30 @@ export interface Way {
 /** A trick does what it says, one time, then its ribbon does. */
 export function once(h: Hand, card: Card, pick: readonly number[], way: Way): void {
   const { s } = h
-  if (!h.live) return
+  if (!h.live || dizzy(h)) return
   s.happened++
   if (h.emit) h.emit({ e: 'happen', uid: card.uid, id: card.id, n: way.n, of: way.of, by: h.by })
   const t = h.forTrick(card, pick, way.strength, way.noBack)
   trickDef(card.id).play(t)
   if (card.ribbon) ribbonDef(card.ribbon).play?.(t.as(`ribbon:${card.ribbon}`, t.now))
-  if (s.happened < DIZZY || s.dizzy) return
-  s.dizzy = true
+  dizzy(h)
+}
+
+/** After so many tricks in one action the customer has to sit down. */
+function dizzy(h: Hand): boolean {
+  if (h.s.happened < DIZZY || !h.live) return !h.live
+  h.s.dizzy = true
   if (h.emit) h.emit({ e: 'dizzy' })
+  return true
+}
+
+/**
+ * Only the feet of a trick: back, closer, home, to a tile. Everything else in it stays silent.
+ * Without its `own` steps only those of its ribbon are left. */
+export function feet(h: Hand, card: Card, own = true): void {
+  const t = h.forTrick(card, autoPick(card), 1, false, 'feet')
+  if (own) trickDef(card.id).play(t)
+  if (card.ribbon) ribbonDef(card.ribbon).play?.(t.as(`ribbon:${card.ribbon}`, t.now))
 }
 
 /** What a trick picks when nobody can choose: flipped, or happening from the hand. */

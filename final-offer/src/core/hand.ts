@@ -1,9 +1,9 @@
 import { beadsLeft, growHand } from './beads.ts'
-import { flipTop, inHand, moveCard, newCard, newHand, reshuffle, typesOf } from './cards.ts'
+import { draught, flipTop, inHand, moveCard, newCard, newHand, reshuffle, typesOf } from './cards.ts'
 import { dice, roll } from './chance.ts'
 import type { Num, Rule } from './defs.ts'
 import type { Emit, Pile, Place } from './events.ts'
-import { autoPick, lastPlayed, once } from './play.ts'
+import { autoPick, feet, lastPlayed, once } from './play.ts'
 import { pile, refill } from './piles.ts'
 import { add, change, inflation, multiply, priceOf, setCap, setPrice } from './price.ts'
 import { customerDef, ribbonDef, ruleOf, trickDef } from './registry.ts'
@@ -215,6 +215,8 @@ export class Hand {
     const card = flipTop(this)
     return card ? typesOf(card) : []
   }
+  /** The wind takes a trick out of the hand, any one, and another one comes. */
+  draught(): void { if (!this.mute) draught(this) }
   newHand(): void { if (!this.mute) newHand(this) }
   /** Every trick in the hand that grows, grows now. */
   grow(): void { if (!this.mute) growHand(this) }
@@ -291,6 +293,8 @@ export class Hand {
     const card = this.s.cards[uid]!
     if (!this.mute) once(this, card, autoPick(card), { n: 1, of: 1 })
   }
+  /** Only the steps of a trick happen, as in a handshake: back, closer, home, to a tile. */
+  feet(uid: number): void { if (!this.mute) feet(this, this.s.cards[uid]!) }
   /** Everything that was held back happens now. */
   release(): void {
     if (this.mute) return

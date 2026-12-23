@@ -217,9 +217,9 @@ export interface Result {
   way: SaleWay | 'lost'
   /** What was paid; 0 if they are gone. */
   price: number
-  /** Favours for the price. */
+  /** Favours for the price, and how much of a biscuit it cost: 0, 0.5 or 1. */
   favours: number
-  biscuit: boolean
+  biscuit: number
   soft: boolean
 }
 
@@ -257,6 +257,7 @@ export interface RunState {
   seasons: string[]
   themes: string[]
   favours: number
+  /** Halves count. */
   biscuits: number
   deck: DeckCard[]
   nextUid: number

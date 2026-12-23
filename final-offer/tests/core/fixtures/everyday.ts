@@ -121,10 +121,18 @@ const customers: CustomerDef[] = [
     gift: { text: 'Every risky shake pays 15% more.', rule: { pay(_, p) { if (p.risky) p.more += 0.15 } } },
   },
   {
-    id: 'auntie', name: 'Auntie Pockets', day: 0, habit: 'Every move she pockets the trick on the left of your hand. When she comes home, everything is back in your hand.',
-    moves: [{ sign: 'pocket', do(h) { if (h.hand[0]) h.move(h.hand[0].uid, 'pocket') } }],
+    id: 'auntie', name: 'Auntie Pockets', day: 0, habit: 'Every move she pockets the trick on the left of your hand and takes its steps. When she comes home, everything is back in your hand.',
+    moves: [{
+      sign: 'pocket',
+      do(h) {
+        const [left] = h.hand
+        if (!left) return
+        h.move(left.uid, 'pocket')
+        h.feet(left.uid)
+      },
+    }],
     rule: { home(h) { for (const uid of [...h.s.pocket]) h.move(uid, 'hand') } },
-    soft: { text: 'Let her pocket 3.', goal: 3, rule: { moved(h) { h.softTo(Math.max(h.s.soft.now, h.s.pocket.length)) } } },
+    soft: { text: 'Let her pocket 3.', goal: 3, rule: { moved(h, did) { if (did) h.soft() } } },
     gift: {
       text: 'Tricks you swallow for free go into her pocket until the customer is gone, and you may swallow 2 for free on every string.',
       rule: { setup(h) { h.s.freeSwallows = Math.max(2, h.s.freeSwallows) }, swallow(h, card, free) { if (free) h.move(card.uid, 'pocket') } },

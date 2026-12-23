@@ -28,7 +28,8 @@ export type GameEvent =
   | { e: 'grow'; uid: number; id: string; n: number; by?: By }
   | { e: 'look'; cards: { uid: number; id: string }[]; by: By }
   | { e: 'take'; uid: number; id: string }
-  | { e: 'draught'; cards: { uid: number; id: string }[] }
+  /** The wind blows a trick out of the hand and out of the door. */
+  | { e: 'draught'; uid: number; id: string; by: By }
   // price and feet
   | { e: 'price'; from: number; to: number; kind: 'add' | 'mul' | 'set'; x: number; by?: By }
   | { e: 'walk'; from: number; to: number; who: 0 | 1; why: WalkWhy; by?: By }
@@ -65,7 +66,8 @@ export type GameEvent =
   | { e: 'dizzy' }
   | { e: 'sold'; price: number; worth: number; times: number; way: SaleWay }
   // the landlord and the shop
-  | { e: 'landlord'; rent: number; price: number; favours: number; biscuit: boolean }
+  /** He holds out his hand. `biscuit` is how much he eats: 0, 0.5 or 1. */
+  | { e: 'landlord'; rent: number; price: number; favours: number; biscuit: number }
   | { e: 'favours'; from: number; to: number; by?: By }
   | { e: 'biscuits'; from: number; to: number; by?: By }
   | { e: 'seat'; i: number; cust: string }

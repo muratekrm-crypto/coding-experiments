@@ -42,6 +42,9 @@ export const RENT: readonly (readonly number[])[] = [
   [8000, 12000, 18000],
   [0, 0, 0],
 ]
+/** From this share of the rent on he eats only so much of a biscuit. */
+export const HALF_RENT = 0.5
+export const HALF_BISCUIT = 0.5
 export const BISCUITS = 3
 export const BISCUIT_ROOM = 4
 export const STOOLS = 4
@@ -54,6 +57,3 @@ export const THANKS = 1
 export const DIZZY = 99
 /** Prices end here: "everything". */
 export const EVERYTHING = 1e300
-
-/** Tricks the wind blows out of your hand when somebody steps onto the doorstep during the talk. Being tested; 0 is off. */
-export const DRAUGHT = 0

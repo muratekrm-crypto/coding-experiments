@@ -3,9 +3,9 @@ import type { PayBend, Playing } from './defs.ts'
 import type { Hand } from './hand.ts'
 import { owners, plainHand } from './hooks.ts'
 import { lastCall } from './last.ts'
-import { autoPick, countTimes } from './play.ts'
+import { autoPick, countTimes, feet } from './play.ts'
 import { change, priceOf } from './price.ts'
-import { ribbonDef, trickDef } from './registry.ts'
+import { trickDef } from './registry.ts'
 import { sell } from './sale.ts'
 import { clone } from './clone.ts'
 import { PAY_STEP, PULL, SAFE, SHAKE_CAP } from './tune.ts'
@@ -80,10 +80,14 @@ function pullAndFlip(h: Hand): boolean {
   const { s } = h
   step(h.as('pull'), PULL, 1, 'pull')
   const card = flipTop(h)!
-  const t = h.forTrick(card, autoPick(card), 1, false, trickDef(card.id).flip ? 'text' : 'feet')
+  const { flip } = trickDef(card.id)
+  const t = h.forTrick(card, autoPick(card), 1, false, flip ? 'text' : 'feet')
   const p: Playing = { card, types: t.types, flipped: true, times: 1, struck: '', held: '' }
   countTimes(t, p)
-  for (let i = 0; i < p.times && h.live; i++) flipOnce(t, card)
+  for (let i = 0; i < p.times && h.live; i++) {
+    if (flip) flip(t)
+    feet(h, card, !flip)
+  }
   if (h.live && h.canReach) return true
   const saver = owners(t, 'broke').find((owner) => owner.rule.broke!(owner))
   if (!saver) return false
@@ -93,15 +97,6 @@ function pullAndFlip(h: Hand): boolean {
   s.other = Math.min(s.other, s.reach)
   if (h.emit) h.emit({ e: 'saved', tile: s.tile, by: saver.by })
   return true
-}
-
-function flipOnce(t: Hand, card: Card): void {
-  const def = trickDef(card.id)
-  if (def.flip) def.flip(t)
-  else def.play(t)
-  if (!card.ribbon) return
-  const { now } = t.forTrick(card, [], 1, false, 'feet')
-  ribbonDef(card.ribbon).play?.(t.as(`ribbon:${card.ribbon}`, now))
 }
 
 /** The price goes back to what you shook on, and they walk. */

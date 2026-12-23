@@ -1,4 +1,3 @@
-import { draught } from './cards.ts'
 import { customerDef } from './registry.ts'
 import type { BringBend, StepBend } from './defs.ts'
 import type { WalkWhy } from './events.ts'
@@ -82,7 +81,6 @@ export function walkTo(h: Hand, to: number, why: WalkWhy): void {
   if (h.emit) h.emit({ e: 'walk', from, to, who: s.who, why, by: h.by })
   for (let i = from + dir; i !== to + dir; i += dir) s.runner[i]!.passed = true
   carryBest(h)
-  if (to >= s.sill && from < s.sill) draught(h)
   const passed = owners(h, 'pass')
   if (passed.length) for (let i = from + dir; i !== to + dir; i += dir) for (const owner of passed) owner.rule.pass!(owner, i)
   if (to === 0 && s.tile === 0 && isHome(h)) comeHome(h)
