@@ -1,9 +1,10 @@
 /** The slots of the machine, wanted by real processes at the same time. */
 import { spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, expect, it, vi } from 'vitest';
+import { openGame } from '../../tools/lib/browser.mjs';
 import { tryLock } from '../../tools/lib/lock.mjs';
 import { ROOT } from '../../tools/lib/paths.mjs';
 
@@ -89,5 +90,26 @@ it('stay taken as long as something draws, and are free again however it ends', 
   expect(isFree(1)).toBe(false);
   process.kill(Number(output()), 'SIGKILL');
   await done;
+  expect(isFree(1)).toBe(true);
+});
+
+it('are given back by a page that rests, and wanted again when it draws', async () => {
+  const site = join(folder, 'site');
+  mkdirSync(site);
+  writeFileSync(join(site, 'index.html'), `<!DOCTYPE html><script>document.createElement('canvas').getContext('webgl2')</script>`);
+  vi.stubEnv('SC_SLOT', '');
+  vi.stubEnv('SC_SLOT_FOLDER', folder);
+  const game = await openGame({ built: site });
+  try {
+    expect(isFree(1)).toBe(false);
+    await game.rest();
+    expect(isFree(1)).toBe(true);
+    expect(await game.drawing(async () => isFree(1))).toBe(false);
+    await expect(game.drawing(() => Promise.reject(new Error('paper is out')))).rejects.toThrow('paper is out');
+    expect(isFree(1)).toBe(true);
+  } finally {
+    await game.close();
+    vi.unstubAllEnvs();
+  }
   expect(isFree(1)).toBe(true);
 });

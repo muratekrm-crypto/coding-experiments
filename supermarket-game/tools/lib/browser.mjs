@@ -12,6 +12,9 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 /** Asked by the page, in the middle of getContext(), before it draws 3D for the first time. */
 const SLOT = '/render-slot';
 
+/** Of a page that has drawn already, and does not draw now. */
+const RESTING = Promise.resolve({ release() {} });
+
 /** Milliseconds until window.__sc must exist, or the page must at least have asked for a slot: that wait does not count. */
 const START_LIMIT = 60_000;
 
@@ -23,22 +26,40 @@ const NOT_OURS = /GL Driver Message .*GPU stall due to ReadPixels/;
  * `prepare(page)` runs before the page is loaded, for example to put something wrong into it on purpose.
  * `built`: a folder with a finished page, to look at that one instead of the present source.
  * `problems` collects everything the browser complains about. Close it when done, also after an error.
+ * A page keeps its render slot as long as it is open. One that stays open for hours, to try things out, gives it back
+ * with `rest()` and draws only inside `drawing(work)`, a few minutes at a time: others are waiting.
  */
 export async function openGame({ query = {}, width = 960, height = 540, sharpness = 1, prepare, built } = {}) {
   const folder = built ?? (await buildPage());
   const problems = [];
   let slot = null;
+  const take = () => takeSlot(`page ${JSON.stringify(query)}`);
   const server = await serve(built ? [folder] : [folder, join(ROOT, 'public')], {
     [SLOT]: async () => {
-      slot ??= takeSlot(`page ${JSON.stringify(query)}`);
+      slot ??= take();
       await slot;
     },
   });
+  const rest = async () => {
+    const held = slot;
+    if (held) slot = RESTING;
+    (await held)?.release();
+  };
+  const drawing = async (work) => {
+    await rest();
+    slot = take();
+    await slot;
+    try {
+      return await work();
+    } finally {
+      await rest();
+    }
+  };
   const browser = await chromium.launch();
   const close = async () => {
     await browser.close();
     server.close();
-    (await slot)?.release();
+    await rest();
   };
   try {
     const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: sharpness });
@@ -67,7 +88,7 @@ export async function openGame({ query = {}, width = 960, height = 540, sharpnes
       if (!(await Promise.race([started, failed.promise]))) throw new Error(`The page did not start.\n${problems.join('\n')}`);
       await page.evaluate(() => window.__sc.ready);
     }
-    return { page, problems, url: server.url, close };
+    return { page, problems, url: server.url, close, rest, drawing };
   } catch (error) {
     await close();
     throw error;
