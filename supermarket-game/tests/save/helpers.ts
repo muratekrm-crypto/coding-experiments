@@ -87,7 +87,9 @@ export async function openDesk(places: Place[], { shopLeft, now = Date.now }: { 
   const app = createApp({ modules: [module], game: { seed: 1 }, settings: createSettings(null), root: {} as HTMLElement });
   await app.start();
   await saves!.ready;
-  return { app, saves: saves!, said };
+  const desk = { app, saves: saves!, said };
+  desks.push(desk);
+  return desk;
 }
 
 let copies = 0;
@@ -97,9 +99,17 @@ export function headerFor(state: WorldState, changes: Partial<Header> = {}): Hea
   return { ...factsOf(state), shop: 'corner', name: 'Corner shop', begun: 1000, at: 2000 + ++copies, count: 1, why: 'asked', picture: null, ...changes };
 }
 
+/** Every page that was opened here. */
+const desks: Desk[] = [];
+
 /** Lets everything happen that is on its way. */
 export async function settled(): Promise<void> {
-  for (let i = 0; i < 20; i++) await new Promise((resolve) => setTimeout(resolve));
+  const aWhile = async () => {
+    for (let i = 0; i < 20; i++) await new Promise((resolve) => setTimeout(resolve));
+  };
+  await aWhile();
+  // On a busy machine it takes longer than that to pack a copy.
+  while (desks.some(({ saves }) => saves.last.value.state === 'busy')) await aWhile();
 }
 
 /** Another letter somewhere in the middle. */
