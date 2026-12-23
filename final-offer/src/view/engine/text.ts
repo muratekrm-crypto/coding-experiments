@@ -2,7 +2,7 @@ import { CanvasTextMetrics, Container, Text, TextStyle } from 'pixi.js'
 import { layout, tokenize, type Line } from './layout.ts'
 import type { Motion, Motions } from './motion.ts'
 import { between, coins } from './numbers.ts'
-import { colours, sign } from './skin.ts'
+import { colours, sign, signWidth } from './skin.ts'
 
 interface Look {
   family: 'Rakkas' | 'Alegreya Sans'
@@ -76,8 +76,8 @@ export class Label extends Container {
     if (text === this.#text) return
     this.#text = text
     for (const child of this.removeChildren()) child.destroy({ children: true })
-    const { measure, lineHeight, size } = this.#type
-    const lines = layout(tokenize(text), measure, size * signWidth, this.#options.width)
+    const { measure, lineHeight, sign: signHeight } = this.#type
+    const lines = layout(tokenize(text), measure, (id) => signWidth(id, signHeight), this.#options.width)
     const width = this.#options.width ?? Math.max(...lines.map((line) => line.width))
     this.#size = { width: Math.max(...lines.map((line) => line.width)), height: lines.length * lineHeight }
     const [ax, ay] = this.#options.anchor ?? [0, 0]
@@ -94,17 +94,17 @@ export class Label extends Container {
     for (const piece of line.pieces) {
       if (piece.kind === 'words') this.addChild(drawWords(this.#type, piece.text, x + piece.x, top))
       else {
-        const { size, fill, outline, lineHeight } = this.#type
-        const picture = sign(piece.id, size * 0.78, fill, outline)
-        picture.position.set(x + piece.x + (size * signWidth) / 2, top + lineHeight / 2)
+        const { sign: height, fill, outline, lineHeight } = this.#type
+        const picture = sign(piece.id, height, fill, outline)
+        picture.position.set(x + piece.x + signWidth(piece.id, height) / 2, top + lineHeight / 2)
         this.addChild(picture)
       }
     }
   }
 }
 
-/** Room for a sign in a line, as a factor of the size of the letters. */
-const signWidth = 0.98
+/** Height of a sign, as a factor of the size of the letters. Next to small letters it stands out of the line, or nobody could read it. */
+const signHeights = { Rakkas: 0.8, 'Alegreya Sans': 1.08 }
 
 export interface CounterOptions extends Omit<TextOptions, 'width' | 'align'> {
   look?: TextLook
@@ -173,7 +173,8 @@ export class Counter extends Container {
 
 interface Type {
   style: TextStyle
-  size: number
+  /** Height of the cut signs between the words. */
+  sign: number
   fill: string
   outline: number
   lineHeight: number
@@ -205,7 +206,7 @@ function typeOf(name: TextLook, options: TextOptions): Type {
   })
   const { ascent } = CanvasTextMetrics.measureFont(font)
   const rise = (lineHeight + capitals) / 2 - ascent - outline / 2
-  const type = { style, size, fill, outline, lineHeight, rise, measure }
+  const type = { style, sign: size * signHeights[look.family], fill, outline, lineHeight, rise, measure }
   types.set(key, type)
   return type
 }

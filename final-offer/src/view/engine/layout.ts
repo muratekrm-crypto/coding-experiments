@@ -19,7 +19,7 @@ export function tokenize(text: string): Token[] {
 }
 
 /** Breaks between words where a line gets longer than `limit`. Things without a space between them stay together. */
-export function layout(tokens: Token[], measure: (text: string) => number, signWidth: number, limit = Infinity): Line[] {
+export function layout(tokens: Token[], measure: (text: string) => number, signWidth: (id: string) => number, limit = Infinity): Line[] {
   const blank = measure('n n') - measure('nn')
   const lines: Line[] = []
   let line: Line = { pieces: [], width: 0 }
@@ -35,7 +35,7 @@ export function layout(tokens: Token[], measure: (text: string) => number, signW
     if (typeof block === 'number') spaces = line.pieces.length ? block : 0
     else if (block === 'break') push()
     else {
-      const width = block.reduce((sum, token) => sum + (token.kind === 'word' ? measure(token.text) : signWidth), 0)
+      const width = block.reduce((sum, token) => sum + (token.kind === 'word' ? measure(token.text) : signWidth(token.id)), 0)
       if (line.pieces.length && line.width + spaces * blank + width > limit) push()
       for (const token of block) {
         place(line, token, spaces, blank, measure, signWidth)
@@ -47,12 +47,12 @@ export function layout(tokens: Token[], measure: (text: string) => number, signW
   return lines
 }
 
-function place(line: Line, token: Token, spaces: number, blank: number, measure: (text: string) => number, signWidth: number): void {
+function place(line: Line, token: Token, spaces: number, blank: number, measure: (text: string) => number, signWidth: (id: string) => number): void {
   const gap = spaces * blank
   const last = line.pieces.at(-1)
   if (token.kind === 'sign') {
     line.pieces.push({ kind: 'sign', id: token.id, x: line.width + gap })
-    line.width += gap + signWidth
+    line.width += gap + signWidth(token.id)
   } else if (token.kind === 'word') {
     if (last?.kind === 'words') last.text += ' '.repeat(spaces) + token.text
     else line.pieces.push({ kind: 'words', text: token.text, x: line.width + gap })

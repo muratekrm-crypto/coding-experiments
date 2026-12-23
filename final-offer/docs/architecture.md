@@ -153,6 +153,7 @@ A rule that acts calls `h.acts(this)` first, so that its owner hops on the stool
 | `rig.ts` | `createRig(def)`: moods, acts, springs, `shown` (part, piece, matrix); no canvas |
 | `hide.ts` | `painted(art, scale, { dark }, pin)`: canvas, and where its pivot is |
 | `slide.ts`, `frame.ts` | `drawSlide`, `drawCard`, `cardSize`, `cardLayout` (where name, effect and ribbon go) |
+| `sign.ts` | `drawSign(def, size, { fill, outline, scale })`: a cut sign in one colour. Scenes write `[back]` in a `Label` or call `sign()` of the engine; `view-howto.md` lists all of them |
 | `palette.ts` | dyes, lamps, type colours |
 
 Slides need the cast, so the figure table lives in `cast.ts` and `index.ts` passes it on. Hide is put on the cloth with *multiply*; holes are near white and therefore shine.
