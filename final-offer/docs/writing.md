@@ -50,7 +50,10 @@ Each customer needs, at least (speaker `cust:looker`, occasions as below):
 | `soft` | their soft spot is touched | 1 |
 | `stool` | their gift works, from the stool | 3 |
 | `habit` | what they do on their own move, if it is more than a step (the wife's orders, a pocket, a change of mind) | 3 |
-| `habit.back` `habit.closer` `habit.sleep` | instead of or beside `habit`, when one habit does different things (the wife's two orders, the critic's two verdicts, the general's two orders, a nap or a baby that goes on sleeping: `habit` is then the waking up) | 3 each |
+| `habit.back` `habit.closer` `habit.sleep` | instead of or beside `habit`, when one habit does different things (the wife's two orders, the critic's two verdicts, the general's two orders, the Tax Inspector's steps for your PRICE tricks, a nap or a baby that goes on sleeping: `habit` is then the waking up) | 3 each |
+| `habit.rhyme` | the Poet: two tricks in a row have rhymed (`habit.back`: a string without a rhyme) | 3 |
+| `habit.true` `habit.false` | the Fortune Teller: the vision has come true, or it has not (`habit`: she names the next one) | 3 each |
+| `habit.there` | the Tour Guide: she announces a stop where she is already standing (`habit`: she walks on to the next one) | 3 |
 | `habit.her` `habit.him` | the Couple's move: she takes the step back, or he does | 3 each |
 | `habit.comes` | the Man Waiting for His Wife: she walks in (`habit` is his look at the clock) | 3 |
 | `habit.up` `habit.down` `habit.same` | the Magician turns the price around: it is higher, lower, or the same as before | 3 each |
