@@ -178,6 +178,12 @@ Level 4 · after: A03, A05 · **done** (rooms about 47,000 and front under 30,00
 **Files.** `art/building/**`, `src/render/building/**`.
 **Check.** Pictures from the door, the counter and the back room at four hours. An empty room must already look inviting.
 
+#### B20 What Dot left behind
+Level 4 · after: B03 · **doing**
+**Goal.** Things somebody used, loved and forgot, so that the rooms stop being tidy: a high shelf with tins of four decades, the crate and the pencil marks of your childhood, telephone, twine, plants, umbrellas, barometer, framed things; in the back room the first sign of the shop, a corner for tea, ledgers. Added when the first pictures of the furnished shop showed bare upper walls.
+**Files.** `art/building/keepsakes/**`, `src/render/building/keepsakes.ts`.
+**Check.** Pictures with and without at three hours; a stranger names five things about Dot. 25,000 triangles, 2 draw calls.
+
 #### B04 The street through the glass
 Level 4 · after: A03, A05 · **doing**
 **Goal.** What one sees through the window and on the doorstep: pavement, cobbles, five dark fronts across the street, lamps, wires, a slice of harbour, sky; day, dusk and night.
@@ -239,7 +245,7 @@ Level 4 · after: A14 · **done** (909 tests; a day with the radio off for two h
 **Check.** Seamless loops, loudness, spectra next to real recordings' typical balance, no masking of the till; score review by an agent that reads the notes; the till's notes fit the chords.
 
 #### B14 Look A: Enamel
-Level 4 · after: B01, B02, B03, B04, B05 · **todo**
+Level 4 · after: B01, B02, B03, B04, B05, B20 · **todo**
 
 #### B15 Look B: Print
 Level 4 · after: as B14 · **todo**
