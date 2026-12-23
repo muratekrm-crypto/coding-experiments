@@ -5,9 +5,9 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { build } from 'vite'
 
-const { chromium } = createRequire(import.meta.url)('playwright') // installed globally
+export const { chromium } = createRequire(import.meta.url)('playwright') // installed globally
 const root = resolve(import.meta.dirname, '..')
-const built = join(root, 'dist/index.html')
+export const built = join(root, 'dist/index.html')
 
 /** Builds the page if there is none, or if anything in it is newer. */
 export async function ensureBuilt() {
@@ -34,7 +34,8 @@ export function readArgs(args) {
   return { options, words }
 }
 
-export async function openPage({ size, scale = 1, query = {} } = {}) {
+/** `prepare` gets the page before it is loaded. */
+export async function openPage({ size, scale = 1, query = {}, prepare } = {}) {
   await ensureBuilt()
   const browser = await chromium.launch()
   try {
@@ -44,16 +45,17 @@ export async function openPage({ size, scale = 1, query = {} } = {}) {
     page.on('pageerror', (error) => problems.push(`page: ${error.message}`))
     page.on('console', (message) => message.type() === 'error' && problems.push(`console: ${message.text()}`))
     page.on('crash', () => problems.push('the page crashed'))
+    await prepare?.(page)
     await page.goto(`${pathToFileURL(built).href}?${new URLSearchParams(query)}`)
     await booted(page)
-    return { browser, page, problems, close: () => browser.close() }
+    return { page, problems, close: () => browser.close() }
   } catch (error) {
     await browser.close()
     throw error
   }
 }
 
-const booted = (page) => page.waitForFunction(() => window.__booted === true, undefined, { timeout: 30_000 })
+export const booted = (page) => page.waitForFunction(() => window.__booted === true, undefined, { timeout: 30_000 })
 
 export async function reload(page) {
   await page.reload()
@@ -128,19 +130,20 @@ async function drag(page, from, to) {
   await page.mouse.up()
 }
 
-/** Pictures `[{ label, png }]` side by side on one sheet, with their labels. Made by a page of its own. */
-export async function contactSheet(browser, pictures, { columns = Math.min(4, pictures.length), width = 1600 } = {}) {
-  const page = await browser.newPage({ viewport: { width, height: 200 } })
+/** Pictures `[{ label, png }]` side by side on one sheet, with their labels. Made by a page of its own, next to `page`. */
+export async function contactSheet(page, pictures, { columns = Math.min(4, pictures.length), width = 1600 } = {}) {
+  const desk = await page.context().newPage()
   try {
+    await desk.setViewportSize({ width, height: 200 })
     const cells = pictures.map(({ label, png }) => `<figure><img src="data:image/png;base64,${png.toString('base64')}"><figcaption>${label}</figcaption></figure>`)
-    await page.setContent(`<style>
+    await desk.setContent(`<style>
       body { margin: 0; padding: 8px; background: #111; color: #fff; font: 14px sans-serif; display: grid; grid-template-columns: repeat(${columns}, 1fr); gap: 8px }
       figure { margin: 0 } img { width: 100%; display: block } figcaption { padding: 2px 0 }
     </style>${cells.join('')}`)
-    await page.evaluate(() => Promise.all([...document.images].map((image) => image.decode())))
-    return await page.screenshot({ fullPage: true })
+    await desk.evaluate(() => Promise.all([...document.images].map((image) => image.decode())))
+    return await desk.screenshot({ fullPage: true })
   } finally {
-    await page.close()
+    await desk.close()
   }
 }
 

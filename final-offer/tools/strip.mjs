@@ -11,14 +11,14 @@ const n = Number(action)
 const { steps } = planFor(seed, n)
 if (!(n >= 1) || steps.length < n) throw new Error(`--action wants a number from 1 to ${steps.length}`)
 
-const { browser, page, problems, close } = await openPage({ size, query: { seed, clock: 'manual', mute: '' } })
+const { page, problems, close } = await openPage({ size, query: { seed, clock: 'manual', mute: '' } })
 try {
   await jumpTo(page, steps, n - 1)
   await perform(page, steps[n - 1].action, by)
   const pictures = await film(page, Number(frames), Number(every))
   mkdirSync(out, { recursive: true })
   const path = join(out, `${seed}-${n}-strip.png`)
-  writeFileSync(path, await contactSheet(browser, pictures, { columns: Number(columns) }))
+  writeFileSync(path, await contactSheet(page, pictures, { columns: Number(columns) }))
   problems.push(...(await page.evaluate(() => __fo.errors())).map(({ where, message }) => `${where}: ${message}`))
   console.log(`${path}  ${JSON.stringify(steps[n - 1].action)}`)
 } finally {

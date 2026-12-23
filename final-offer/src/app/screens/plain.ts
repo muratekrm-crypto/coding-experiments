@@ -87,8 +87,8 @@ export const plainScene = (game: Game): SceneMaker => ({ root, ui, input, motion
     const { name, habit, soft } = customerDef(s.cust)
     put(paper(300, 128, 150, 3), 930, 20)
     put(new Label(name, 'name', { fill: colours.madder, outline: 0, size: 23 }), 950, 36)
-    put(new Label(habit.line, 'small', { fill: colours.ink, width: 262 }), 950, 66)
-    put(new Label(`[heart] ${soft.line} ${s.soft.now}/${s.soft.goal}`, 'small', { fill: colours.ink, width: 262 }), 950, 108)
+    const does = put(new Label(habit.line, 'small', { fill: colours.ink, width: 262 }), 950, 66)
+    put(new Label(`[heart] ${soft.line} ${s.soft.now}/${s.soft.goal}`, 'small', { fill: colours.ink, width: 262 }), 950, 72 + does.textHeight)
     put(paper(280, 100, 140, 5), 500, 14)
     put(new Label(`${goodsDef(s.goods).name}\nworth ${coins(s.worth)}`, 'small', { anchor: [0.5, 0.5], width: 190, align: 'centre' }), 125, 391)
 
@@ -99,7 +99,7 @@ export const plainScene = (game: Game): SceneMaker => ({ root, ui, input, motion
       if (tile.x && i) put(new Label(tile.here ? `×${tile.x}` : '· · ·', 'name', { anchor: [0.5, 0.5] }), x + runner.tile / 2, runner.bottom - 22)
     })
     const carried = s.carried ? s.runner[s.carried]!.x : 0
-    if (carried) put(new Label(`carries ×${carried}`, 'strong', { anchor: [0.5, 1], fill: colours.saffron }), 640, 386)
+    if (carried) put(new Label(`carries ×${carried}`, 'strong', { anchor: [0.5, 1], fill: colours.saffron }), placeOf(s.tile), 254)
 
     const total = s.strings.length
     s.strings.forEach((beads, i) => {
