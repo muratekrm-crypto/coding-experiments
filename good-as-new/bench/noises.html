@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Bench: noises and the rod</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --ground: #14110f;
+        --cream: #ede0c2;
+        --dim: #9c9078;
+        --line: #423a31;
+        --mustard: #d8a02a;
+        --tomato: #d4553f;
+        --blue: #6fb1ae;
+        color-scheme: dark;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--ground);
+        color: var(--cream);
+        font: 15px/1.35 "Avenir Next", "Gill Sans", "Trebuchet MS", "Noto Sans", sans-serif;
+      }
+      main {
+        width: min(1420px, 100vw - 40px);
+        margin: 0 auto;
+        padding: 16px 0 20px;
+        display: grid;
+        grid-template-columns: 252px minmax(0, 1fr);
+        gap: 0 30px;
+        align-items: start;
+      }
+      h1 { font-size: 24px; font-weight: 600; margin: 0 0 16px; letter-spacing: -0.01em; }
+      h2 { font-size: 15px; font-weight: 600; margin: 0 0 6px; color: var(--mustard); }
+      fieldset { border: 0; margin: 0 0 18px; padding: 0; min-width: 0; }
+      canvas { display: block; width: 100%; }
+      #plate { aspect-ratio: 1100 / 440; cursor: none; touch-action: none; }
+      #strip { height: clamp(80px, 13vh, 150px); background: #e9dfc6; margin-top: 2px; }
+      #where { margin: 10px 0 16px; min-height: 1.35em; }
+
+      .list label { display: block; cursor: pointer; }
+      .list input { position: absolute; opacity: 0; pointer-events: none; }
+      .list span { display: block; padding: 3px 10px; margin-left: -10px; }
+      .list span:hover { background: #221d18; }
+      .list input:checked + span { background: var(--cream); color: #1d1b1a; }
+      .list input:focus-visible + span, :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+      .board { display: grid; grid-template-columns: 1.1fr 1fr 1fr; border-top: 1px solid var(--line); padding-top: 12px; }
+      .board > section { padding: 0 24px; border-left: 1px solid var(--line); }
+      .board > section:first-child { padding-left: 0; border-left: 0; }
+      .board fieldset { margin: 0; }
+      button {
+        font: inherit;
+        color: var(--cream);
+        background: none;
+        border: 1px solid var(--dim);
+        padding: 7px 12px;
+        cursor: pointer;
+      }
+      button:hover { border-color: var(--cream); }
+      button:active { background: #2a241e; }
+      .row { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; }
+      #key { min-width: 104px; }
+      .row strong { font-weight: 600; font-size: 24px; margin-left: auto; font-variant-numeric: tabular-nums; }
+      .knob { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; }
+      .knob output { color: var(--dim); font-variant-numeric: tabular-nums; }
+      .knob input { grid-column: 1 / -1; }
+      input[type="range"] { appearance: none; width: 100%; height: 20px; margin: 0; background: none; cursor: pointer; }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 3px;
+        background: linear-gradient(to right, var(--mustard) var(--fill, 0%), var(--line) var(--fill, 0%));
+      }
+      input[type="range"]::-moz-range-track { height: 3px; background: var(--line); }
+      input[type="range"]::-moz-range-progress { height: 3px; background: var(--mustard); }
+      input[type="range"]::-webkit-slider-thumb { appearance: none; width: 9px; height: 19px; margin-top: -8px; background: var(--cream); }
+      input[type="range"]::-moz-range-thumb { width: 9px; height: 19px; border: 0; border-radius: 0; background: var(--cream); }
+      .tick { display: flex; gap: 9px; align-items: baseline; margin: 0 0 9px; cursor: pointer; }
+      .tick input { accent-color: var(--mustard); margin: 0; }
+      .hint { color: var(--dim); font-size: 13.5px; margin: 0; }
+      kbd { font: inherit; color: var(--cream); }
+
+      @media (max-width: 900px) {
+        main { grid-template-columns: 1fr; }
+        #right { grid-row: 1; margin-bottom: 20px; }
+        .board { grid-template-columns: 1fr 1fr; row-gap: 18px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div>
+        <h1>Noises and the rod</h1>
+        <fieldset class="list" id="faults"><h2>What is broken</h2></fieldset>
+        <fieldset class="list" id="coming"><h2>Kinds no fault makes yet</h2></fieldset>
+      </div>
+      <div id="right">
+        <canvas id="plate" tabindex="0" role="application" aria-label="The engine from the driver’s side. Arrow keys move the rod from part to part, Escape lifts it."></canvas>
+        <canvas id="strip" role="img" aria-label="The last seconds of sound, low pitches at the bottom"></canvas>
+        <p id="where" role="status"></p>
+        <div class="board">
+          <section>
+            <h2>Engine</h2>
+            <div class="row"><button id="key">Start</button><button id="blip">Blip</button><strong id="rpm">0</strong></div>
+            <label class="knob">Speed <output id="revs-say"></output><input type="range" id="revs" min="0" max="4000" step="50" value="0" /></label>
+            <p class="hint"><kbd>S</kbd> starts and stops, <kbd>Space</kbd> is the pedal</p>
+          </section>
+          <section>
+            <h2>Coax it out</h2>
+            <fieldset class="list" id="warmth" aria-label="Engine warmth" style="margin-bottom: 9px"></fieldset>
+            <label class="tick"><input type="checkbox" id="lights" />Headlamps on, to load the belt</label>
+            <button id="spray">Spray water on leads and belt</button>
+          </section>
+          <section>
+            <h2>Your ears</h2>
+            <fieldset class="list" id="ears" aria-label="Where you listen from" style="margin-bottom: 9px"></fieldset>
+            <label class="knob" style="margin-bottom: 6px">Volume<input type="range" id="volume" min="0" max="1" step="0.01" value="0.8" /></label>
+            <label class="tick"><input type="checkbox" id="answer" />Show how far it travels in the metal</label>
+          </section>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="../src/bench/noises.ts"></script>
+  </body>
+</html>

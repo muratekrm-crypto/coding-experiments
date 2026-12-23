@@ -8,6 +8,8 @@ export interface Stem {
   name: string;
   bus: BusId;
   sound: Float32Array;
+  /** Where it is, for sounds that aren't among those in `CAR`. */
+  at?: Spot;
 }
 
 type Spot = readonly [x: number, y: number, z: number];
@@ -47,8 +49,8 @@ export function mixdown(stems: readonly Stem[], rate: number, { ear = 'bonnet', 
   const right = new Float32Array(length);
   const send = new Float32Array(length);
   const { at, ahead, place } = EARS[ear];
-  for (const { name, bus, sound } of stems) {
-    const spot = CAR[name] ?? CAR.block!;
+  for (const { name, bus, sound, at: own } of stems) {
+    const spot = own ?? CAR[name] ?? CAR.block!;
     const away = [spot[0] - at[0], spot[1] - at[1], spot[2] - at[2]] as const;
     const metres = Math.hypot(...away);
     const flat = Math.hypot(away[0], away[2]) || 1;
@@ -57,7 +59,7 @@ export function mixdown(stems: readonly Stem[], rate: number, { ear = 'bonnet', 
     const angle = ((side + 1) * Math.PI) / 4;
     const gain = distanceGain(metres) * BUS_GAIN[bus] * Math.SQRT2;
     const echo = IN_WORLD[bus] ? echoGain(metres) * BUS_GAIN[bus] : 0;
-    const heard = place === 'cabin' && BEHIND_GLASS[bus] ? throughGlass(sound, rate) : sound;
+    const heard = place === 'cabin' && BEHIND_GLASS[bus] ? shelf(sound, rate) : sound;
     for (let i = 0; i < heard.length; i++) {
       left[i] = left[i]! + heard[i]! * gain * Math.cos(angle);
       right[i] = right[i]! + heard[i]! * gain * Math.sin(angle);
@@ -75,9 +77,9 @@ export function mixdown(stems: readonly Stem[], rate: number, { ear = 'bonnet', 
 }
 
 /** The browser's high shelf, sample by sample. */
-function throughGlass(x: Float32Array, rate: number): Float32Array {
-  const a = 10 ** (GLASS.gain / 40);
-  const w = (2 * Math.PI * GLASS.hz) / rate;
+export function shelf(x: Float32Array, rate: number, { hz, gain }: { hz: number; gain: number } = GLASS): Float32Array {
+  const a = 10 ** (gain / 40);
+  const w = (2 * Math.PI * hz) / rate;
   const cos = Math.cos(w);
   const bend = 2 * Math.sqrt(a) * (Math.sin(w) / Math.SQRT2);
   const a0 = a + 1 - (a - 1) * cos + bend;

@@ -120,7 +120,7 @@
 | 1.18 | 3 | Steam, smoke, sparks, drips, dust, rain | 1.01 | todo |
 | 1.19 | 3 | Paper sounds, Scribbler, tea | 0.04 | todo |
 | 1.20 | 4 | Patching by hand | 1.16 | todo |
-| 1.21 | 3 | Twelve noises and the rod | 0.06 | doing |
+| 1.21 | 3 | Twelve noises and the rod | 0.06 | done |
 | 1.22 | 3 | Sounds of liquids, air and the shop | 0.13 | doing |
 | 1.23 | 4 | Voices and impressions | 0.06 | doing |
 | 1.24 | 4 | Theme and first radio piece | 0.06 | doing |

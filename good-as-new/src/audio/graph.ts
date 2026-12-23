@@ -4,7 +4,7 @@
  * Everything here may be called at any time, also before the first click and on a machine without
  * sound. Nothing throws; it just stays quiet, and what was set is used once sound begins.
  */
-import { BEHIND_GLASS, BUSES, BUS_GAIN, FADE, GLASS, IN_WORLD, NEAR, echoGain } from './worklet/levels.ts';
+import { BEHIND_GLASS, BUSES, BUS_GAIN, COVERED, FADE, GLASS, IN_WORLD, NEAR, echoGain } from './worklet/levels.ts';
 import type { BusId } from './worklet/levels.ts';
 import type { PlaceId } from './worklet/room.ts';
 import { VOICES } from './worklet/voices.ts';
@@ -23,6 +23,8 @@ export type SoundState = 'locked' | 'starting' | 'running' | 'none';
 const POST_EVERY = 15;
 /** Seconds in which a moved sound or a changed level arrives. */
 const GLIDE = 0.03;
+/** The same for a hand that covers an ear. */
+const COVER = 0.12;
 
 export interface VoiceHandle<K extends VoiceKind> {
   /** Any part of the parameters. Cheap: calls are collected and sent sixty times a second. */
@@ -69,6 +71,9 @@ export class AudioGraph {
   readonly #glass: BiquadFilterNode[] = [];
   #tap: AnalyserNode | null = null;
   readonly #levels = new Map<BusId, number>(BUSES.map((bus) => [bus, 1]));
+  /** What is left of the world while something is held to the ear, and the filter it goes through. */
+  #cover: Partial<Record<BusId, number>> | null = null;
+  #world: BiquadFilterNode | null = null;
   readonly #live = new Set<Live>();
   #place: PlaceId = 'shop';
   #volume = 1;
@@ -121,7 +126,22 @@ export class AudioGraph {
   /** 0 to 1 for one kind of sound. */
   level(bus: BusId, gain: number): void {
     this.#levels.set(bus, gain);
-    this.#glide(this.#buses.get(bus)?.gain, gain * BUS_GAIN[bus]);
+    this.#glide(this.#buses.get(bus)?.gain, this.#loud(bus));
+  }
+
+  /**
+   * Something is held to the ear: `left` says how much of each bus still gets past it, and all of
+   * it is dull. Null takes it away again. The levels of the settings stay as they are.
+   */
+  cover(left: Partial<Record<BusId, number>> | null): void {
+    this.#cover = left;
+    for (const bus of BUSES) this.#glide(this.#buses.get(bus)?.gain, this.#loud(bus), COVER);
+    this.#glide(this.#world?.gain, left ? COVERED.gain : 0, COVER);
+    for (const live of this.#live) live.hear();
+  }
+
+  #loud(bus: BusId): number {
+    return BUS_GAIN[bus] * this.#levels.get(bus)! * (this.#cover ? this.#cover[bus] ?? 1 : 1);
   }
 
   /** What is around the listener: shop, cabin or outside. */
@@ -189,7 +209,7 @@ export class AudioGraph {
       },
       hear: () => {
         for (const { spot, echo } of outputs) {
-          if (echo) this.#glide(echo.gain, BUS_GAIN[bus] * this.#levels.get(bus)! * (spot ? echoGain(this.#distance(spot)) : 1));
+          if (echo) this.#glide(echo.gain, this.#loud(bus) * (spot ? echoGain(this.#distance(spot)) : 1));
         }
       },
     };
@@ -257,13 +277,18 @@ export class AudioGraph {
         outputChannelCount: [2], channelCount: 1, channelCountMode: 'explicit',
       });
       this.#room.port.postMessage(this.#place);
-      this.#room.connect(limiter);
+      // The rod is the one thing that doesn't come through the air.
+      this.#world = new BiquadFilterNode(context, {
+        type: 'highshelf', frequency: COVERED.hz, gain: this.#cover ? COVERED.gain : 0,
+      });
+      this.#world.connect(limiter);
+      this.#room.connect(this.#world);
       this.#sendNear = new GainNode(context);
       this.#sendNear.connect(this.#room);
       this.#sendGlass = this.#pane(context, this.#room);
       for (const bus of BUSES) {
-        const gain = new GainNode(context, { gain: this.#levels.get(bus)! * BUS_GAIN[bus] });
-        gain.connect(BEHIND_GLASS[bus] ? this.#pane(context, limiter) : limiter);
+        const gain = new GainNode(context, { gain: this.#loud(bus) });
+        gain.connect(BEHIND_GLASS[bus] ? this.#pane(context, this.#world) : IN_WORLD[bus] ? this.#world : limiter);
         this.#buses.set(bus, gain);
       }
       this.#placeEar();
