@@ -247,7 +247,7 @@ const body: Sheet = sew({
   ],
   holes: [{ x: -20, y: -26, r: 3.6, shape: 'moon' }, { x: -11, y: -12, r: 2.6, shape: 'star' }, { x: -23, y: -8, r: 2, shape: 'star' }],
   dawn: [
-    { d: oval(11.5, -67, 12.5), from: [12, -67], at: 0, until: 0.06, holes: true, soft: 10 },
+    { d: loop('11,-81 22,-79! 20.4,-73 19.6,-68 20.4,-63 22,-57! 11,-53 1,-57 -3,-67 1,-77'), from: [12, -67], at: 0, until: 0.06, holes: true, soft: 10 },
     flood(placed(things.lamp, lampAt)[0]!.d, [12, -67], 0.07, 0.15),
     flood(oval(26, -68, 9), [26, -68], 0.13, 0.17),
     ...upperSeams.map((seam) => along(seam, 0.14, 0.24)),
