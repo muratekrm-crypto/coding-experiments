@@ -16,9 +16,11 @@ Node 22.18 or newer. Run everything inside this folder.
 | `npm test` | tests only |
 | `npm run build` | builds `dist/index.html` and checks it in headless Chromium |
 | `npm run sheet -- figures ref` | contact sheets of figures, slides, cards, goods and scenery into `shots/`; `--help` lists everything |
+| `npm run audio` | makes every sound again (needs ffmpeg); `audio:check` measures them, `audio:demo` builds a page to listen to them |
+| `node tools/lines.mjs` | prints every spoken line as a table, to read them all in one go |
 | `node tools/build-check.mjs shot.png` | checks an existing build again and takes a screenshot |
 
-`sim`, `shots`, `play` and `audio` are reserved; each prints which task brings it. The build check and the sheets need Playwright installed globally (with `NODE_PATH` pointing to it); it is not a dependency of the project.
+`sim`, `shots` and `play` are reserved; each prints which task brings it. The build check, the sheets and the sound tools need Playwright installed globally (with `NODE_PATH` pointing to it); it is not a dependency of the project.
 
 ## House rules in short
 
@@ -28,4 +30,4 @@ Node 22.18 or newer. Run everything inside this folder.
 
 ## Documents
 
-In `docs/`: `brief.md` (what was asked for), `plan.md` (tasks and status), `design.md` (rules), `content.md` (every card, customer and item), `architecture.md` (code and contracts), `art.md`, `art-howto.md` (how to draw), `writing.md`, `research.md`.
+In `docs/`: `brief.md` (what was asked for), `plan.md` (tasks and status), `design.md` (why the game is as it is), `rules.md` (every rule), `content.md` (every card, customer and item), `cast.md` (who they are), `stage.md` (how a haggle looks and moves), `architecture.md` (code and contracts), `art.md` and `art-howto.md`, `view-howto.md`, `sound-howto.md`, `content-howto.md`, `writing.md`, `credits.md`, `research.md`.

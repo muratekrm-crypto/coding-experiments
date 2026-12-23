@@ -1,24 +1,28 @@
-import { Container, FillGradient, Graphics } from 'pixi.js'
+import { Container, FillGradient, Graphics, Sprite, Texture } from 'pixi.js'
+import { makeCanvas, type Canvas, type Ctx } from '../../art/canvas.ts'
+import { bloom, press } from '../../art/cloth.ts'
+import { painted } from '../../art/hide.ts'
+import { signs } from '../../art/index.ts'
+import { dyes, ink, veil, type DyeName } from '../../art/palette.ts'
+import { curve, loop, oval, poly } from '../../art/path.ts'
+import { boxOfSign, drawSign, signHeight } from '../../art/sign.ts'
+import type { Art, Hole, Sheet, SignDef } from '../../art/types.ts'
 import { createRandom, type Random } from './random.ts'
 
 /**
  * How our controls look: one plain function per thing, from sizes to a picture, no behaviour.
- * The art kit and the sheet of signs (`src/art`) take these over one by one; the controls do not notice.
+ * Everything is cut with the art kit. Hide has a small lamp of its own behind it, because controls hang in front of cloth and
+ * dark wood alike; `lit` turns that lamp up.
  */
 
 export const colours = {
-  ink: '#1a0b12', bone: '#fff0cf', saffron: '#f6b01e', madder: '#b5193f', turquoise: '#1fa3ae',
+  ink, bone: '#fff0cf', saffron: '#f6b01e', madder: '#b5193f', turquoise: '#1fa3ae',
   lamp: '#fff6d8', house: '#1c0d1f', houseLight: '#341a35',
 } as const
 
-/** Top and bottom of a dyed piece (art.md, section 2). `bare` is hide that nobody has dyed. */
-const dyes = {
-  madder: ['#d8304a', '#941338'], saffron: ['#f6b01e', '#d87a0c'], turquoise: ['#1fa3ae', '#0c5d78'],
-  indigo: ['#4a55c4', '#28296f'], violet: ['#7a4cc2', '#452a83'], leaf: ['#4fae55', '#1f7040'],
-  rose: ['#ee7fa0', '#b93a6b'], walnut: ['#a8633a', '#6b3220'], bone: ['#fff0cf', '#efc98d'], bare: ['#77667a', '#4a3a50'],
-} as const
-
-export type Dye = keyof typeof dyes
+/** `bare` is hide that nobody has dyed: things that cannot be used now. */
+export type Dye = DyeName | 'bare'
+const dyeOf = (dye: Dye): Sheet['dye'] => (dye === 'bare' ? ['#8d7b8c', '#5a4860'] : dyes[dye])
 
 type Point = readonly [number, number]
 
@@ -32,24 +36,27 @@ export interface HangingShape {
 
 /** A leather tag on a cord. The nail is at 0, 0. `lit` is the same tag with the lamp right behind it. */
 export function tag({ width, height, cord, seed, dye, lit }: HangingShape & { dye: Dye; lit: boolean }): Container {
-  const random = createRandom(seed)
-  const right = width / 2
-  const top = cord - 10
-  const bottom = top + height
-  const outline = knife([
-    [-9, top - 1], [10, top], [right - 12, top + 15], [right, top + 26], [right - 1, bottom - 9], [right - 10, bottom],
-    [-right + 9, bottom - 1], [-right, bottom - 11], [-right + 1, top + 25], [-right + 13, top + 15],
-  ], random, 0.7)
-  const leather = hide(outline, dye, lit, random)
+  const art = remembered([width, height, cord, seed, dye].join(), () => tagArt({ width, height, cord, seed }, dye))
+  return new Container({ children: [new Picture((scale) => behindLamp(art, scale, lit)), knot(cord)] })
+}
 
-  const bright = lit && dye !== 'bare'
-  const holes = Math.max(3, Math.round((width - 50) / 14))
-  for (let i = 0; i < holes; i++) hole(leather, -right + 25 + (i * (width - 50)) / (holes - 1), bottom - 8, 1.8, bright)
-  for (const side of [-1, 1]) diamond(leather, side * (right - 13), top + height * 0.56, 4.4, bright)
-
-  leather.circle(0, cord, 6).fill(colours.ink)
-  leather.circle(0, cord, 3).fill(dye === 'bare' ? colours.houseLight : colours.lamp)
-  return new Container({ children: [leather, knot(cord)] })
+function tagArt({ width, height, cord, seed }: HangingShape, dye: Dye): Art {
+  const by = jitter(seed, 0.8)
+  const x = width / 2
+  const top = cord - 11
+  const bottom = top + height + 1
+  const right = `11,${top + 5} ${x * 0.55},${by(top + 10)} ${x - 13},${by(top + 13)}! ${x - 11},${top + 22} ${by(x)},${top + 25}! ${by(x + 1.5)},${top + height * 0.62} ${by(x)},${bottom - 12}! ${x - 9},${bottom - 9} ${x - 11},${by(bottom)}!`
+  const left = `${-x + 11},${by(bottom)}! ${-x + 9},${bottom - 9} ${by(-x)},${bottom - 12}! ${by(-x - 1.5)},${top + height * 0.62} ${by(-x)},${top + 25}! ${-x + 11},${top + 22} ${-x + 13},${by(top + 13)}! ${-x * 0.55},${by(top + 10)} -11,${top + 5}`
+  return {
+    d: loop(`0,${top - 1} ${right} 0,${bottom + 2} ${left}`),
+    dye: dyeOf(dye),
+    rows: [{ d: curve(`${-x + 20},${bottom - 6.5} 0,${bottom - 4.5} ${x - 20},${bottom - 6.5}`), gap: 12, r: 2.1 }],
+    holes: [
+      ...[-1, 1].map((side): Hole => ({ x: side * (x - 10), y: top + height * 0.58, r: 3.8, shape: 'diamond' })),
+      ...[-1, 1].map((side): Hole => ({ x: side * (x - 23), y: top + 20, r: 2.1 })),
+    ],
+    patches: [{ d: oval(0, cord, 6.5), dye: 'ink', ink: 0 }],
+  }
 }
 
 /** Where the words stand on a tag of this size. */
@@ -78,43 +85,92 @@ export function string(g: Graphics, width: number, at: number, sag: number, lit:
 
 /** A wooden bead with its hole, 15 pixels in radius. */
 export function bead(dye: Dye, lit: boolean, seed: number): Container {
-  const random = createRandom(seed)
-  const g = hide(knife(ring(15, 13, 13), random, 0.7), dye, lit, random)
-  g.ellipse(0, 0, 15, 5).stroke({ width: 1.6, color: colours.ink, alpha: 0.45 })
-  for (const x of [-8, 0, 8]) hole(g, x, 0, x ? 1.6 : 2.2, lit)
-  return g
+  const by = jitter(seed, 0.7)
+  const art: Art = {
+    d: loop(`${by(-15.5)},0 -11,${by(-10.5)} 0,${by(-14)} 11,${by(-10.5)} ${by(15.5)},0 11,${by(10.5)} 0,${by(14)} -11,${by(10.5)}`),
+    dye: dyeOf(dye), ink: 3.6,
+    lines: [{ d: curve('-15,-6 0,-3.5 15,-6'), w: 1.7 }, { d: curve('-15,6 0,8 15,6'), w: 1.7 }],
+    rows: [{ d: curve('-9.5,1 0,2.4 9.5,1'), gap: 9.5, r: [1.7, 2.6, 1.7], shape: ['round', 'diamond'] }],
+  }
+  return new Container({ children: [new Picture((scale) => behindLamp(art, scale, lit))] })
 }
 
-/** A small hanging lantern: lit for on, cold for off. The nail is at 0, 0. */
+/** A small hanging lantern: burning for on, cold for off. The nail is at 0, 0. */
 export function lantern(on: boolean, lit: boolean, seed: number): Container {
-  const random = createRandom(seed)
-  const back = new Graphics()
-  if (on) back.circle(0, 40, 34).fill(glow('#ffd36a', 0.55))
-  const body = hide(knife([
-    [-6, 16], [6, 16], [9, 22], [17, 29], [20, 41], [15, 53], [7, 60], [2, 70], [-2, 70], [-7, 60], [-15, 53], [-20, 41], [-17, 29], [-9, 22],
-  ], random, 0.6), on ? 'saffron' : 'bare', on, random, lit)
-  for (const y of [32, 50]) body.moveTo(-17, y).quadraticCurveTo(0, y + 3, 17, y).stroke({ width: 2, color: colours.ink })
-  for (const x of [-12, -4, 4, 12]) diamond(body, x, 41 + Math.abs(x) * -0.05, 3.4, on)
-  return new Container({ children: [back, body, knot(17)] })
+  const by = jitter(seed, 0.7)
+  const body = dyeOf(on ? 'saffron' : 'bare')
+  const band = dyeOf(on ? 'madder' : 'bare')
+  const art: Art = [
+    { d: loop('-5,57! 5,57! 0,73!'), dye: band, ink: 2.8 },
+    {
+      d: loop(`-6,16! 6,16! 8,23! ${by(18)},31 ${by(20)},42 ${by(14)},54 7,61! -7,61! ${by(-14)},54 ${by(-20)},42 ${by(-18)},31 -8,23!`),
+      dye: body, ink: 3.4,
+      patches: [{ d: poly('-24,35 24,35 24,48 -24,48'), dye: band, ink: 2 }],
+      rows: [{ d: curve('-13,41.5 0,42.5 13,41.5'), gap: 6.6, r: 2.3, shape: 'diamond' }, { d: curve('-9,29 0,30 9,29'), gap: 6, r: 1.2 }, { d: curve('-9,53.5 0,54.5 9,53.5'), gap: 6, r: 1.2 }],
+    },
+  ]
+  const light = new Graphics()
+  if (on) light.circle(0, 42, 38).fill(glow('#ffd36a', 0.6))
+  return new Container({ children: [light, new Picture((scale) => behindLamp(art, scale, on || lit, lit)), knot(17)] })
 }
 
 /** A slip of paper with a hole at its top, 0, 0 in its left upper corner. */
 export function paper(width: number, height: number, hangAt: number, seed: number): Container {
+  const by = jitter(seed, 0.8)
+  const d = loop(`${by(6)},0! ${width * 0.5},1 ${width - 7},${by(1)}! ${width},8! ${torn(width, height)} ${by(1)},7!`)
+  const eyelet = new Graphics().circle(hangAt, 9, 4.8).fill(ink).circle(hangAt, 9, 2.3).fill(colours.saffron)
+  return new Container({ children: [sheetOfPaper(width, height, seed, { d }), eyelet] })
+}
+
+/** The strip of the receipt, 0, 0 in its left upper corner. The upper end comes out of the roll, the lower one is torn. */
+export function receipt(width: number, height: number, seed: number): Container {
+  const by = jitter(seed, 0.6)
+  const leftEdge = [0.8, 0.6, 0.4, 0.2].map((t) => `${by(0.5)},${(height - 6) * t}`).join(' ')
+  const d = loop(`0,0! ${width},0! ${torn(width, height)} ${leftEdge}`)
+  return new Container({ children: [sheetOfPaper(width, height, seed, { d, rows: [{ d: `M10,8L${width - 10},8`, gap: 9, r: 1.6 }] })] })
+}
+
+/** Paper of this size and outline, with the creases of a pocket. */
+function sheetOfPaper(width: number, height: number, seed: number, outline: Pick<Sheet, 'd' | 'rows'>): Picture {
   const random = createRandom(seed)
-  const teeth: Point[] = []
+  const lines = Array.from({ length: 2 + Math.round(height / 90) }, () => {
+    const y = 14 + random() * (height - 30)
+    return { d: curve(`4,${y} ${width * (0.3 + random() * 0.4)},${y + random() * 4 - 2} ${width - 4},${y + random() * 8 - 4}`), w: 1.2, colour: veil('#b0763a', 0.2) }
+  })
+  const art: Sheet = { ...outline, dye: ['#fffaea', '#f4dcab'], edge: 0.35, ink: 3, lines }
+  return new Picture((scale) => painted(art, scale))
+}
+
+/** The lower edge of paper that somebody has torn off, from right to left. */
+function torn(width: number, height: number): string {
   const count = Math.round(width / 11)
-  for (let i = 0; i <= count; i++) teeth.push([width - (i * width) / count, height - (i % 2 ? 5 : 0)])
-  const outline = knife([[7, 0], [width - 6, 1], [width, 8], ...teeth, [1, 7]], random, 0.5)
-  const g = new Graphics()
-  g.poly(outline).fill(vertical('#fff8e2', '#f3d9a4'))
-  for (let i = 0; i < 9; i++) {
-    const y = 8 + random() * (height - 20)
-    g.moveTo(8 + random() * width * 0.4, y).lineTo(width * (0.5 + random() * 0.45), y + random() * 3 - 1.5)
+  return Array.from({ length: count + 1 }, (_, i) => `${width - (i * width) / count},${height - (i % 2 ? 5.5 : 0)}!`).join(' ')
+}
+
+/** The name plate: bone, long, on two short cords. 0, 0 is the middle between its nails, the plate hangs `cord` below them. */
+export function plate({ width, height, cord, seed }: HangingShape): Container {
+  const x = width / 2
+  const top = cord - 9
+  const bottom = top + height
+  const art: Art = {
+    d: notched(x, top, bottom, 12, jitter(seed, 0.8)), dye: 'bone', edge: 0.6, ink: 3.6,
+    rows: [{ d: curve(`${-x + 20},${bottom - 6} 0,${bottom - 4} ${x - 20},${bottom - 6}`), gap: 10, r: [2, 2.6, 2], shape: ['round', 'diamond'] }],
   }
-  g.stroke({ width: 1, color: '#c08a4a', alpha: 0.16 })
-  g.poly(outline).stroke({ width: 3, color: colours.ink, join: 'round' })
-  g.circle(hangAt, 9, 4.6).fill(colours.ink).circle(hangAt, 9, 2.2).fill(colours.saffron)
-  return g
+  const cords = [-1, 1].map((side) => {
+    const hung = knot(cord)
+    hung.x = side * (x - 24)
+    return hung
+  })
+  return new Container({ children: [new Picture((scale) => behindLamp(art, scale, false)), ...cords] })
+}
+
+/** A plate that reaches from -x to x, with a round bite out of every corner. */
+function notched(x: number, top: number, bottom: number, bite: number, by: (value: number) => number): string {
+  const near = bite * 0.8
+  const bulge = bite / 8
+  const middle = (top + bottom) / 2
+  return loop(`${-x + bite},${by(top)}! 0,${top - bulge} ${x - bite},${by(top)}! ${x - near},${top + near} ${by(x)},${top + bite}! ${x + bulge},${middle} ${by(x)},${bottom - bite}! ${x - near},${bottom - near} ${x - bite},${by(bottom)}!
+    0,${bottom + bulge} ${-x + bite},${by(bottom)}! ${-x + near},${bottom - near} ${by(-x)},${bottom - bite}! ${-x - bulge},${middle} ${by(-x)},${top + bite}! ${-x + near},${top + near}`)
 }
 
 /** The thread from a note to the thing it talks about. */
@@ -128,46 +184,28 @@ export function thread(g: Graphics, from: Point, to: Point): void {
 
 /** The little bone plate that names a key, centred on 0, 0. */
 export function keyPlate(width: number, seed: number): Container {
-  const random = createRandom(seed)
-  const x = width / 2
-  const outline = knife([[-x + 5, -11], [x - 4, -12], [x, -6], [x - 1, 7], [x - 6, 12], [-x + 4, 11], [-x, 5], [-x + 1, -7]], random, 0.5)
-  const g = new Graphics()
-  g.poly(outline.map((value, i) => (i % 2 ? value + 2.5 : value))).fill(colours.ink)
-  g.poly(outline).fill(vertical('#fff8e2', '#efc98d')).stroke({ width: 2.5, color: colours.ink, join: 'round' })
-  return g
+  const art: Art = { d: notched(width / 2, -12, 12, 6, jitter(seed, 0.6)), dye: ['#fff8e2', '#efc98d'], edge: 0.5, ink: 2.8 }
+  return new Container({ children: [new Picture((scale) => painted(art, scale))] })
 }
 
-/**
- * STAND-IN: the cut signs come from `src/art/signs.ts` (task 03b). Until then this file knows a handful of them.
- * Centred on 0, 0, `size` pixels high, with an ink outline as wide as that of the words around it.
- */
+/** A cut sign (`src/art/signs.ts`), its middle on 0, 0, `size` pixels high, with an ink outline as wide as that of the words around it. */
 export function sign(id: string, size: number, fill: string, outline = 0): Container {
-  const { shape, detail } = signs[id] ?? unknownSign
-  const g = new Graphics()
-  if (outline) shape(g).stroke({ width: (outline * 20) / size, color: colours.ink, join: 'round' })
-  shape(g).fill(fill)
-  detail?.(g).fill(colours.ink)
-  g.scale.set(size / 20)
-  return g
+  const def = signOf(id)
+  return new Container({ children: [new Picture((scale) => {
+    const canvas = drawSign(def, size, { fill, outline, scale })
+    const w = canvas.width / scale
+    const h = canvas.height / scale
+    return { canvas, x: -w / 2, y: -h / 2 }
+  }, [def.id, size, fill, outline].join())] })
 }
 
-interface SignShape {
-  shape(g: Graphics): Graphics
-  detail?(g: Graphics): Graphics
+/** Room for a sign between words, with a little air on both sides. */
+export function signWidth(id: string, size: number): number {
+  return ((boxOfSign(signOf(id)).w + 7) / signHeight) * size
 }
 
-const signs: Record<string, SignShape> = {
-  back: { shape: (g) => g.poly([8, -9.5, 5.5, 0, 8.5, 9, -9, 0.5]) },
-  closer: { shape: (g) => g.poly([-8, -9.5, -5.5, 0, -8.5, 9, 9, 0.5]) },
-  bead: { shape: (g) => g.circle(0, 0, 9), detail: (g) => g.circle(0, 0, 3.2) },
-  glass: { shape: (g) => g.poly([-7, -10, 7, -10, 4, -2, 6.5, 5, 4, 10, -4, 10, -6.5, 5, -4, -2]) },
-  eye: {
-    shape: (g) => g.moveTo(-10, 0).quadraticCurveTo(0, -13, 10, 0).quadraticCurveTo(0, 12, -10, 0).closePath(),
-    detail: (g) => g.circle(1.5, -0.5, 3.6),
-  },
-}
-
-const unknownSign: SignShape = { shape: (g) => g.poly([0, -10, 8, 0, 0, 10, -8, 0]) }
+/** A sign that nobody has drawn is a question. */
+const signOf = (id: string): SignDef => signs[id] ?? signs.question!
 
 export interface Bounds { x: number; y: number; width: number; height: number }
 
@@ -215,82 +253,118 @@ function cutBar(g: Graphics, bar: Bounds, upright: boolean, lights: number): voi
   }
 }
 
-/** A dyed piece of hide: gradient, spots, darker rim, uneven ink line. The halo marks what is chosen. */
-function hide(outline: number[], dye: Dye, lit: boolean, random: Random, halo = lit): Graphics {
-  const [top, bottom] = dyes[dye]
-  const g = new Graphics()
-  if (halo) g.poly(outline).stroke({ width: 9, color: colours.lamp, join: 'round' })
-  g.poly(outline).fill(vertical(top, bottom))
-  const { minX, maxX, minY, maxY } = extent(outline)
-  const width = maxX - minX
-  const height = maxY - minY
-  for (let i = 0; i < width / 9; i++) {
-    const r = 3 + random() * 6
-    const x = minX + 13 + random() * (width - 26)
-    const y = minY + height * 0.3 + random() * height * 0.42
-    g.ellipse(x, y, r * 1.6, r).fill({ color: i % 2 ? '#ffffff' : '#000000', alpha: 0.035 })
+// ---- pictures
+
+interface Drawn { canvas: Canvas; x: number; y: number }
+
+let sharpness = 1
+const pictures = new Set<Picture>()
+/** Pictures that many places need, by what they show. */
+const shared = new Map<string, { texture: Texture; x: number; y: number }>()
+
+/** The stage calls this when a stage pixel gets another size on the screen. */
+export function setSharpness(value: number): void {
+  if (value === sharpness) return
+  sharpness = value
+  const old = [...shared.values()]
+  shared.clear()
+  for (const picture of pictures) picture.repaint()
+  for (const { texture } of old) texture.destroy(true)
+}
+
+/** A canvas from the art kit on the stage, always painted at the sharpness of the screen. With a `key`, equal pictures are painted once. */
+class Picture extends Sprite {
+  readonly #paint: (scale: number) => Drawn
+  readonly #key: string | undefined
+
+  constructor(paint: (scale: number) => Drawn, key?: string) {
+    super()
+    this.#paint = paint
+    this.#key = key
+    pictures.add(this)
+    this.once('destroyed', () => {
+      pictures.delete(this)
+      if (!key) this.texture.destroy(true)
+    })
+    this.repaint()
   }
-  if (lit) g.poly(outline).fill(glow('#fff1b8', 0.72))
-  g.poly(outline).stroke({ width: 11, color: bottom, alpha: lit ? 0.3 : 0.5, join: 'round', alignment: 1 })
-  g.poly(outline).stroke({ width: 4, color: colours.ink, join: 'round' })
-  g.poly(outline.map((value, i) => value + Math.sin(i * 1.7) * 0.6)).stroke({ width: 2.4, color: colours.ink, join: 'round' })
+
+  repaint(): void {
+    const old = this.texture
+    const { texture, x, y } = (this.#key && shared.get(this.#key)) || this.#make()
+    this.texture = texture
+    this.position.set(x, y)
+    this.scale.set(1 / sharpness)
+    if (!this.#key && old !== Texture.EMPTY) old.destroy(true)
+  }
+
+  #make(): { texture: Texture; x: number; y: number } {
+    const { canvas, x, y } = this.#paint(sharpness)
+    const made = { texture: Texture.from({ resource: canvas }, true), x, y }
+    if (this.#key) shared.set(this.#key, made)
+    return made
+  }
+}
+
+/** Room for the halo around a thing that is chosen. */
+const halo = 7
+
+/** Hide with a lamp of its own behind it: low as a rule, up when `lit`; then light also spills over the edge. */
+function behindLamp(art: Art, scale: number, lit: boolean, spills = lit): Drawn {
+  const hide = painted(art, scale)
+  const w = hide.canvas.width
+  const h = hide.canvas.height
+  const { canvas, ctx } = makeCanvas(w, h)
+  ctx.fillStyle = lampBehind(ctx, w, h, lit)
+  ctx.fillRect(0, 0, w, h)
+  press(ctx, hide.canvas)
+  if (lit) bloom(ctx, canvas, 6 * scale, 0.35)
+  ctx.globalCompositeOperation = 'destination-in'
+  ctx.drawImage(hide.canvas, 0, 0)
+
+  const edge = Math.ceil(halo * scale)
+  const whole = makeCanvas(w + 2 * edge, h + 2 * edge)
+  if (spills) {
+    whole.ctx.shadowColor = colours.lamp
+    whole.ctx.shadowBlur = edge * 0.6
+    for (let i = 0; i < 4; i++) whole.ctx.drawImage(hide.canvas, edge, edge)
+    whole.ctx.shadowColor = 'transparent'
+  }
+  whole.ctx.drawImage(canvas, edge, edge)
+  return { canvas: whole.canvas, x: hide.x - edge / scale, y: hide.y - edge / scale }
+}
+
+function lampBehind(ctx: Ctx, w: number, h: number, lit: boolean): CanvasGradient {
+  const g = ctx.createRadialGradient(w / 2, h * 0.5, 0, w / 2, h * 0.5, Math.max(w, h) * 0.62)
+  g.addColorStop(0, lit ? '#ffffff' : '#fff0d2')
+  g.addColorStop(0.55, lit ? '#fffaf0' : '#f7dcb8')
+  g.addColorStop(1, lit ? '#ffe9bd' : '#dcae9a')
   return g
 }
 
-function hole(g: Graphics, x: number, y: number, r: number, lit: boolean): void {
-  if (lit) g.circle(x, y, r * 2.6).fill({ color: colours.lamp, alpha: 0.28 })
-  g.circle(x, y, r + 1.1).fill({ color: colours.ink, alpha: 0.7 }).circle(x, y, r).fill(lit ? '#ffffff' : '#f3cf9a')
+let last: { key: string; art: Art } | undefined
+
+/** A tag is asked for twice, dark and lit; the hide is the same and painted once. */
+function remembered(key: string, make: () => Art): Art {
+  if (last?.key !== key) last = { key, art: make() }
+  return last.art
 }
 
-function diamond(g: Graphics, x: number, y: number, r: number, lit: boolean): void {
-  const shape = (s: number): number[] => [x, y - s * 1.35, x + s * 0.8, y, x, y + s * 1.35, x - s * 0.8, y]
-  if (lit) g.circle(x, y, r * 2).fill({ color: colours.lamp, alpha: 0.25 })
-  g.poly(shape(r + 1.3)).fill({ color: colours.ink, alpha: 0.7 }).poly(shape(r)).fill(lit ? '#ffffff' : '#f3cf9a')
-}
-
-/** Cuts along straight lines the way a hand does: a point every 24 pixels, each a little off. */
-function knife(points: readonly Point[], random: Random, wobble = 0.9): number[] {
-  const cut: number[] = []
-  points.forEach(([x, y], i) => {
-    const [nextX, nextY] = points[(i + 1) % points.length] ?? [x, y]
-    const pieces = Math.max(1, Math.round(Math.hypot(nextX - x, nextY - y) / 24))
-    for (let k = 0; k < pieces; k++) {
-      cut.push(x + ((nextX - x) * k) / pieces + (random() - 0.5) * 2 * wobble, y + ((nextY - y) * k) / pieces + (random() - 0.5) * 2 * wobble)
-    }
-  })
-  return cut
-}
-
-function ring(rx: number, ry: number, count: number, x = 0, y = 0): Point[] {
-  return Array.from({ length: count }, (_, i) => [x + Math.cos((i / count) * Math.PI * 2) * rx, y + Math.sin((i / count) * Math.PI * 2) * ry] as const)
-}
-
-function extent(outline: number[]): { minX: number; maxX: number; minY: number; maxY: number } {
-  const xs = outline.filter((_, i) => i % 2 === 0)
-  const ys = outline.filter((_, i) => i % 2 === 1)
-  return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys) }
+/** Moves the points of an outline a little, each time the same for the same seed. */
+function jitter(seed: number, by: number): (value: number) => number {
+  const random: Random = createRandom(seed)
+  return (value) => Math.round((value + (random() - 0.5) * 2 * by) * 100) / 100
 }
 
 /** Gradients are textures, so equal ones are shared and stay. */
-const gradients = new Map<string, FillGradient>()
-
-function vertical(top: string, bottom: string): FillGradient {
-  return shared(top + bottom, () => new FillGradient({
-    type: 'linear', start: { x: 0, y: 0 }, end: { x: 0, y: 1 }, textureSpace: 'local',
-    colorStops: [{ offset: 0, color: top }, { offset: 1, color: bottom }],
-  }))
-}
+const glows = new Map<string, FillGradient>()
 
 function glow(colour: string, alpha: number): FillGradient {
-  const clear = (a: number): string => colour + Math.round(a * 255).toString(16).padStart(2, '0')
-  return shared(clear(alpha), () => new FillGradient({
+  const key = veil(colour, alpha)
+  const known = glows.get(key) ?? new FillGradient({
     type: 'radial', center: { x: 0.5, y: 0.5 }, innerRadius: 0, outerCenter: { x: 0.5, y: 0.5 }, outerRadius: 0.5, textureSpace: 'local',
-    colorStops: [{ offset: 0, color: clear(alpha) }, { offset: 0.55, color: clear(alpha * 0.55) }, { offset: 1, color: clear(0) }],
-  }))
-}
-
-function shared(key: string, make: () => FillGradient): FillGradient {
-  const known = gradients.get(key) ?? make()
-  gradients.set(key, known)
+    colorStops: [{ offset: 0, color: key }, { offset: 0.55, color: veil(colour, alpha * 0.55) }, { offset: 1, color: veil(colour, 0) }],
+  })
+  glows.set(key, known)
   return known
 }

@@ -1,3 +1,5 @@
+import { sound } from './engine.ts'
+import { piece as handshake } from './pieces/handshake.ts'
 import { piece as monday } from './pieces/monday.ts'
 import { piece as tuesday } from './pieces/tuesday.ts'
 import { piece as wednesday } from './pieces/wednesday.ts'
@@ -9,8 +11,15 @@ import { piece as evening } from './pieces/evening.ts'
 import type { PieceDef } from './types.ts'
 
 export const pieces: Record<string, PieceDef> = {}
-for (const piece of [monday, tuesday, wednesday, thursday, night, bigname, buyer, evening]) {
+for (const piece of [monday, tuesday, wednesday, thursday, night, bigname, buyer, evening, handshake]) {
   if (!piece) continue
   if (Object.hasOwn(pieces, piece.id)) throw new Error(`pieces: duplicate id "${piece.id}"`)
   pieces[piece.id] = piece
 }
+
+export const audio = sound(pieces)
+
+export { syllables } from './voices.ts'
+export type { CueName, CueParams } from './cues.ts'
+export type { Mood, Mumble } from './voices.ts'
+export type { Player } from './types.ts'

@@ -10,9 +10,9 @@ Numbers in `CAPS` live in one table, `src/core/tune.ts`.
 
 1. **Worth** = goods' Monday worth × `INFLATION`^day (2.5), then the rules that change worth, rounded.
 2. **Price** = `max(1, round(coins × mult))`; at the start `coins = worth`, `mult = 1`.
-3. **Runner:** `TILES` = 1, 1.1, 1.25, 1.5, 2, 2.5. Tile 0 is the counter, the last tile is the doorstep. Rules may lengthen it (next values 3, 4, 5 …) or change numbers. "One tile farther than the doorstep" takes the next value: ×3, then ×4, and so on.
+3. **Runner:** `TILES` = 1, 1.2, 1.4, 1.7, 2, 2.5. Tile 0 is the counter, the last tile is the doorstep. Every other tile has a **number**, and each number can be brought home once (4.5). Rules may lengthen the runner (next values 3, 4, 5 …), change, move or take away numbers. When the last number is gone, **the good carpet** is rolled out: every number is back, and 1 higher than it was; this can happen any number of times. "One tile farther" takes the value of the next tile, whether its number is still there or not; past the doorstep ×3, then ×4, and so on.
 4. **Rent:** the number the landlord wants from this customer (section 11). It is known before you call them in and does not change during the haggle.
-5. The customer stands on tile 0, the **slipper** too, unless a rule says otherwise. Whoever starts farther out has the slipper under their feet.
+5. The customer stands on their first tile: `at` in their data, 0 for most, then the rules that change it. **They carry** the best number they have passed since they were last at the counter and that is still on the runner: the one they would bring home now. The number of their first tile counts as passed. (A number they carry still belongs to its tile: it is gone from the runner only when it has been brought home.)
 6. **Beads:** the customer's strings (default 3, 3, 3, 3), then the rules that change them.
 7. **Tricks:** the deck is shuffled into the pile, and the hand is filled to `HAND` (5). Then, if the deck has any, the hand is made to hold at least one PRICE and at least one CHARM trick (by swapping with the first of that type in the pile). Slip-Knot tricks come first.
 8. `start` of every rule, in the order of section 9. Then `stringStart`.
@@ -49,14 +49,14 @@ Numbers in `CAPS` live in one table, `src/core/tune.ts`.
 
 1. **Back n:** rules change n (`steps`), then:
    - full glasses hold one step each and are empty afterwards;
-   - the rest is walked in one go. The slipper moves along if this is the farthest yet.
+   - the rest is walked in one go. If there is a better number on the way, they carry that one from now on.
    - A step past the doorstep is **leaving**: rules may stop it, in order: *cannot leave* (they stay on the doorstep), the customer's own habit, regulars. Otherwise they are out of the door.
 2. **Closer n:** rules change n, then they walk, at most to tile 0. Arriving at tile 0 from anywhere else is a **homecoming**.
 3. "They go to tile 3" is a walk of the needed length in the needed direction; it is not changed by `steps` and not held by glasses.
 4. A rule about *standing* on a tile looks at the tile where a walk ends; a rule about *passing* looks at every tile on the way.
-5. **Homecoming:** first the extras (+15 each), then `mult ×=` the slipper's tile (plus tiles farther, if anything says so; twice, if anything says so), then the slipper lies on tile 0, then `home`.
+5. **Homecoming:** first the extras (+15 each), then `mult ×=` the number they carry (of a tile farther, if anything says so; twice, if anything says so). That number is now gone from the runner. If they carry none, the homecoming counts, but multiplies by nothing. Then their hands are empty, then `home`, then, if the runner is bare, the good carpet.
 6. Reversed walking (the Contrarian) turns *back* into *closer* and the other way round, for tricks and gifts, not for leaving.
-7. Customers made of two (the Couple, the Duchess and the dog) have two places. Tricks speak about the one who is being moved. The slipper marks the farthest of both. Who has to be home, and whose hand you shake, is part of their habit.
+7. Customers made of two (the Couple, the Duchess and the dog) have two places. Tricks speak about the one who is being moved. They share one number: the best either of them has passed. Who has to be home, and whose hand you shake, is part of their habit.
 
 ## 5. Beads and moves
 
@@ -77,9 +77,9 @@ The trick goes to the discard, the hand is filled. The first swallow on a string
 
 1. Allowed when the customer is within `REACH` (tiles 0 to 2) and at least one trick was played or swallowed; happens by itself after the last string.
 2. **The price you shook on** is remembered, with `coins` and `mult`. Marks waiting for a next trick are gone. Everything that is not gone is shuffled into one pile.
-3. **A shake** flips the top trick. The talking is over: a flipped trick does what its *Flipped* text says, or else **only its steps** (back, closer, home, to a tile), as often as rules say it happens. Everything else in its text stays silent: coins, multipliers, piles, marks, beads, cards. A trick with a choice takes the one marked in its data. A flip does not count as played. What follows from the steps counts in full: glasses hold, tiles are stood on, and **a homecoming pays the slipper's tile** and the extras, on the whole price.
-4. If the customer is then farther than reach, or out of the door, **the grip breaks**: the price goes back to what you shook on, and the last call begins. If something says that the break holds, they are put on the farthest tile within reach instead.
-5. If it holds, you gain `r ×` the price you shook on. With `N` tricks in the pile before the flip and `b` of them that would have broken the grip: `r = 1.15 × N ÷ (N − b) − 1`, rounded to 5%, at most 2; if `b = 0`, `r = 0.05`; if `b = N`, `r = 2`. The gain is a plain amount of coins; later multipliers apply to it.
+3. **A shake:** first the customer **pulls**: one step back (`PULL`), like any other step, but not a step of your trick (the Contrarian does not turn it round). Then the top trick is flipped. The talking is over: a flipped trick does what its *Flipped* text says, or else **only its steps** (back, closer, home, to a tile), as often as rules say it happens. Everything else in its text stays silent: coins, multipliers, piles, marks, beads, cards. A trick with a choice takes the one marked in its data. A flip does not count as played. What follows from the steps counts in full: glasses hold, tiles are stood on, and **a homecoming brings its number** and the extras, on the whole price.
+4. If the customer is then, after the pull and the trick, farther than reach, or out of the door, **the grip breaks**: the price goes back to what you shook on, and the last call begins. If something says that the break holds, they are put on the farthest tile within reach instead.
+5. If it holds, you gain `r ×` the price you shook on. With `N` tricks in the pile before the flip and `b` of them that would have broken the grip, the odds are fair: `r = b ÷ (N − b)`, rounded to 5%, at least 0.05 (`SAFE`), at most 2 (`SHAKE_CAP`); if `b = N`, `r = 2`. The gain is a plain amount of coins; later multipliers apply to it.
 6. `b` is counted by trying every trick in the pile on a copy of the table. It is shown before every decision, with the names of the breakers and the reason (which step takes them out of reach).
 7. As long as `b = 0`, shakes run by themselves. Otherwise the player says *shake* or *sold*. An empty pile means sold.
 8. **Risky shake:** a shake with `b > 0`.
@@ -109,7 +109,11 @@ Everything random comes from five streams kept in the save: who comes, goods, of
 
 1. Every customer has a **rent**, a plain number that depends only on the day and on whether they are the first, second or third (`RENT` in `tune.ts`, then rules that change it). It is shown at the door, on the tag, and on every choice that ends a haggle.
 2. **Price at least the rent:** he takes it. You get 1 favour, and 1 more for every full doubling: `1 + floor(log2(price / rent))`.
-3. **Price below the rent, or no sale:** he eats a **biscuit**. You start with 3; the plate has room for 4. No favours. A sale below the rent is still a sale: soft spots, memory and receipts count.
-4. **No biscuit left:** the shop is his, the run is over.
-5. Some customers bring no rent (`rent: 0`): no favours for the price, and no biscuit lost.
-6. Nothing else keeps the money. All sales of a run are added up for the last curtain.
+3. **Price at least half the rent:** he breaks a **biscuit** in two, eats one half and puts the other back. No favours.
+4. **Price below half the rent, or no sale:** he eats a whole biscuit. No favours.
+5. You start with 3 biscuits; the plate has room for 4. Halves count: what is left is a number like 2.5. If less is left than he wants, he eats that. **No biscuit left:** the shop is his, the run is over.
+6. A sale below the rent is still a sale: soft spots, memory and receipts count.
+7. Some customers bring no rent (`rent: 0`): no favours for the price, and no biscuit lost.
+8. Nothing else keeps the money. All sales of a run are added up for the last curtain.
+
+So there is one ladder, and every rung is a doubling: half the rent (half a biscuit saved), the rent (all of it, and 1 favour), twice the rent (2 favours), four times (3) … *Half price* is exactly one rung down.

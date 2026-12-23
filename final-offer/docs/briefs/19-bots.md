@@ -10,7 +10,7 @@ You own `src/sim/**`, `tools/sim.mjs`, `tests/sim/**`.
 - **Average:** one trick ahead with a sensible eye for distance, beads, closers in hand, the rent; compares the next shake with what it would lose; picks tricks of a theme it has already started.
 - **Expert:** looks ahead by playing out many futures with the average player, plans the last string, uses favours, regulars and ribbons well.
 
-All decide by the same measure: a biscuit saved, plus favours (doublings above the rent), plus what a pick is worth later. No peeking at hidden cards: shuffle what the player cannot know before looking ahead.
+All decide by the same measure: a biscuit saved, or half of one, plus favours (doublings above the rent), plus what a pick is worth later. No peeking at hidden cards: shuffle what the player cannot know before looking ahead.
 
 **Report** (`npm run sim -- --runs 1000 --who average --days 1`): text plus JSON. Share of runs that survive each customer; failure rate per customer, goods and day; price as multiple of the rent (10, 50, 90, 99 %); how often the rent was still open at the last string, at the hands, at the last call; handshake: decisions, gains, breaks; last call: choices and results; length in actions and estimated minutes; for every trick, ribbon, gift: how often offered, taken, played, swallowed, and by how much runs with it do better; near-ties and possible blunders among expert decisions. Outliers are marked against the targets.
 

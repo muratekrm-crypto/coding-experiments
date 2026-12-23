@@ -12,6 +12,7 @@ npm run sheet -- figures looker           # one figure, larger
 npm run sheet -- strip looker hop         # twelve frames of an act, a mood or a walk
 npm run sheet -- slides base              # or: cards base, to see them on their cards
 npm run sheet -- goods mon                # also: sets shop, props, hands, frames
+npm run sheet -- signs                    # the cut signs on three grounds, from 64 down to 18 pixels
 ```
 
 Options: `--day tue`, `--black`, `--quarter`, `--flip`, `--mood shocked`, `--scale 2`, `--out dir`; `--help` lists them all. Pictures land in `shots/`. On the dev server, `/sheet.html?kind=figures&names=looker&day=tue` shows the same and reloads when you save.
@@ -196,7 +197,9 @@ const bakersBoy: FigureDef = {
 export const figures: FigureDef[] = [bakersBoy]
 ```
 
-**Names do the work.** The usual moods and acts (`moods.ts`) address parts by role, which is the id without a number at the end: `body`, `head`, `jaw`, `brow`, `armA` `foreA` `handA` (near), `armB` … (far), `legA`, `hat`, `prop`. Use these names and a figure can do everything at once. Then write what is special in `moods` and `acts`; whatever you leave out stays usual. Give your own names a `role` if they should follow a usual one.
+**Names do the work.** The usual moods and acts (`moods.ts`) address parts by role, which is the id without a number at the end: `body`, `head`, `jaw`, `brow`, `armA` `foreA` `handA` (near), `armB` … (far), `legA`, `hat`, `prop`. Use these names and a figure can do everything at once. Then write what is special in `moods` and `acts`; whatever you leave out stays usual. Give your own names a `role` if they should follow a usual one. **Every character has one act called `own`:** what they do when their habit strikes. The stage calls it by that name.
+
+**No postcard props.** The bazaar is a place where people work today. No fezzes, turbans, camels, belly dancers, hookahs or flying carpets as shorthand for "the East".
 
 - **Angles** are degrees clockwise, **added** to the part's `turn` at rest. Arms hang straight down; a negative turn lifts them forward.
 - **Mouths** are pieces of the jaw: `flat`, `smile`, `frown`, `grin`, `open`. A figure without them needs its own `show`.

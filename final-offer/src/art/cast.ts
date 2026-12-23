@@ -7,11 +7,12 @@ import { figures as fTueA } from './figures/tueA.ts'
 import { figures as fTueB } from './figures/tueB.ts'
 import { figures as fWed } from './figures/wed.ts'
 import { figures as fThu } from './figures/thu.ts'
-import { figures as fBig } from './figures/big.ts'
+import { figures as fBigA } from './figures/bigA.ts'
+import { figures as fBigB } from './figures/bigB.ts'
 import { figures as fCat } from './figures/cat.ts'
 import { figures as fBuyer } from './figures/buyer.ts'
 import { figures as fKeepers } from './figures/keepers.ts'
 import { figures as fLandlord } from './figures/landlord.ts'
 import { byId } from './registry.ts'
 
-export const figures = byId('figures', fRifat, fRef, fMonA, fMonB, fTueA, fTueB, fWed, fThu, fBig, fCat, fBuyer, fKeepers, fLandlord)
+export const figures = byId('figures', fRifat, fRef, fMonA, fMonB, fTueA, fTueB, fWed, fThu, fBigA, fBigB, fCat, fBuyer, fKeepers, fLandlord)

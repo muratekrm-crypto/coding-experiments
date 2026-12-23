@@ -2,7 +2,7 @@ import 'pixi.js/unsafe-eval'
 import { autoDetectRenderer, Container, Rectangle, type WebGLRenderer } from 'pixi.js'
 import type { Clock } from './clock.ts'
 import type { Box } from './hit.ts'
-import { colours, houseFrame, type Bounds } from './skin.ts'
+import { colours, houseFrame, setSharpness, type Bounds } from './skin.ts'
 import { setTextResolution } from './text.ts'
 
 export const stageWidth = 1280
@@ -109,6 +109,7 @@ export async function createStage(parent: HTMLElement): Promise<Stage> {
     root.scale.set(scale)
     root.position.set(left, top)
     setTextResolution(view.sharpness)
+    setSharpness(view.sharpness)
     paintFrame()
     for (const listener of resizeListeners) listener(view)
     // Resizing empties the canvas. Drawing in the same task means that nobody sees it empty.
@@ -119,6 +120,8 @@ export async function createStage(parent: HTMLElement): Promise<Stage> {
   new ResizeObserver(fit).observe(parent)
   watchDensity(fit)
   canvas.addEventListener('webglcontextrestored', () => {
+    // Pixi forgets what it had bound to the first 16 texture units only; cards with more would show black pictures.
+    renderer.texture.resetState()
     for (const listener of restoreListeners) listener()
     render()
   })

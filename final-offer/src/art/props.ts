@@ -189,3 +189,24 @@ export function prop(name: PropName, dye?: Dye): Art {
   if (!art) kept.set(key, (art = glue(draw(dye))))
   return art
 }
+
+// ---- parts for goods: metals, sticks and hoops
+
+export const brass: Dye = ['#ffcf3f', '#c8720f']
+export const silver: Dye = ['#f6f8ff', '#a9b3d6']
+/** What a window, a lens or a bulb looks like with a lamp behind it. */
+export const lit: Dye = ['#fffbe0', '#ffd873']
+
+/** A stick or a wire through points `[x, y, radius]`. */
+export const rod = (dye: Dye, bone: [number, number, number][], ink = 2.8): Sheet => ({ d: limb(bone), dye, ink })
+
+/** An upright hoop, `thick` from edge to edge. */
+export const hoop = (dye: Dye, x: number, y: number, rx: number, ry: number, thick: number, ink = 3): Sheet => ({ d: `${oval(x, y, rx, ry)}${oval(x, y, rx - thick, ry - thick)}`, dye, ink })
+
+// ---- For the slides of the Tea House and the Tall Tales
+
+/** Light of another colour behind a whole slide; unlike a lamp it leaves hands and faces alone. Comes first in the scene. */
+export const lightSheet = (top: string, bottom: string): Sheet => ({ d: loop('-120,-120! 120,-120! 120,120! -120,120!'), dye: [top, bottom], ink: 0, edge: 0 })
+
+/** A tulip glass without its saucer, full up to `tea` (the rim is at -86, the foot at 0) or quite empty. */
+export const bareGlass = (tea = 30): Sheet[] => glassWith(tea).slice(1)
