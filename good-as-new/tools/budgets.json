@@ -1,0 +1,9 @@
+{
+  "limits": {
+    "high": { "calls": 300, "tris": 700000, "texMB": 220 },
+    "low": { "calls": 200, "tris": 350000, "texMB": 120 }
+  },
+  "views": {
+    "harness": { "page": "bench/harness.html", "cams": ["front", "side"], "lights": ["noon", "lamp"] }
+  }
+}

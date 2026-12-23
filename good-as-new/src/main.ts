@@ -4,6 +4,8 @@ import {
   PerspectiveCamera, PlaneGeometry, PointLight, Scene, Shape, Vector2, WebGLRenderer,
 } from 'three';
 import { Loop } from './app/loop.ts';
+import { installTestApi, provide } from './test/api.ts';
+import { counters } from './test/three.ts';
 
 const TEETH = 18;
 const ROOT_RADIUS = 0.86;
@@ -105,6 +107,8 @@ function boot(canvas: HTMLCanvasElement): void {
   fit();
 
   const loop = new Loop('real');
+  installTestApi(loop);
+  provide({ look: counters(renderer, loop) });
   loop.on('view', (_dt, time) => {
     gear.rotation.z = -time * 0.35;
   });

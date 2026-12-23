@@ -1,0 +1,142 @@
+/** One page of the game under control: slot, server, browser and the test handle, in this order. */
+import { UsageError } from './args.mjs';
+import { openBrowser } from './browser.mjs';
+import { takeSlot } from './lock.mjs';
+import { serve } from './serve.mjs';
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Takes what `pageOptions` returns. */
+export async function openPage({ page: path, query, dist, size, scale, full, lock, timeout }, tool) {
+  const release = await takeSlot(`${tool} ${path}${query ? `?${query}` : ''}`);
+  const server = await serve({ dist });
+  const { page, problems, leave, close } = await openBrowser({ size, scale, full, lock, server });
+
+  const params = new URLSearchParams(query);
+  params.set('test', '1');
+  const address = `${server.url}${path.replace(/^\//, '')}?${params}`;
+  page.setDefaultTimeout(timeout * 1000);
+
+  /** Waits for the handle and for everything the page still loads. Stops at the first problem. */
+  async function ready() {
+    const end = Date.now() + timeout * 1000;
+    // Only noted, not awaited: a page that hangs has to be able to say what it hangs on.
+    const watch = () => page.evaluate(() => {
+      const watched = window;
+      if (watched.__gan === undefined) return { state: 'no handle' };
+      if (watched.__ganReady === undefined) {
+        watched.__ganReady = { state: 'loading' };
+        watched.__gan.ready.then(() => { watched.__ganReady.state = 'ready'; },
+          (error) => { watched.__ganReady = { state: 'failed', why: error.message }; });
+      }
+      return { ...watched.__ganReady, waiting: watched.__gan.waiting() };
+    });
+    for (;;) {
+      const { state, why, waiting } = await watch();
+      if (state === 'ready') return;
+      if (state === 'failed') throw new Error(`${path} is not ready: ${why}`);
+      if (problems.length > 0 && state === 'no handle') throw new Error(`${path} did not start`);
+      if (Date.now() > end) {
+        throw new Error(state === 'no handle'
+          ? `${path} has no window.__gan after ${timeout} s. Does it call installTestApi(loop)?`
+          : `${path} is not ready after ${timeout} s, still waiting for ${waiting.join(', ')}`);
+      }
+      await sleep(30);
+    }
+  }
+
+  /** Errors from inside the page without the machinery that carried the call there. */
+  const readable = (error) => {
+    const lines = server.locate(error.message).replace(/^page\.evaluate: (Error: )?/, '').split('\n');
+    return new Error(lines.filter((line) => !/^\s+at .*(UtilityScript|eval at evaluate)/.test(line)).join('\n'));
+  };
+
+  const session = {
+    page,
+    problems,
+    size,
+    /** Whether every frame is drawn, or only those a picture is taken of. */
+    drawing: true,
+    async setDrawing(on) {
+      session.drawing = on;
+      await session.gan('draw', on);
+    },
+
+    /** Calls a function of `window.__gan`. */
+    gan(name, ...args) {
+      return page.evaluate(([fn, given]) => window.__gan[fn](...given), [name, args])
+        .catch((error) => { throw readable(error); });
+    },
+
+    /** Runs a piece of JavaScript in the page. `gan` is the handle; `await` and `return` work. */
+    run(code) {
+      return page.evaluate((source) => {
+        const AsyncFunction = (async () => {}).constructor;
+        return new AsyncFunction('gan', source)(window.__gan);
+      }, code).catch((error) => { throw readable(error); });
+    },
+
+    async reload() {
+      await leave(() => page.reload());
+      await ready();
+    },
+
+    /** The page as a player sees it. Waits until the browser has shown the last frame drawn. */
+    async picture(file) {
+      if (!session.drawing) {
+        await session.gan('draw', true);
+        await session.gan('step', 0);
+      }
+      await page.evaluate(() => new Promise((shown) => requestAnimationFrame(() => requestAnimationFrame(shown))));
+      await page.screenshot({ path: file });
+      if (!session.drawing) await session.gan('draw', false);
+    },
+
+    async close() {
+      // An error in the last frame still needs a moment to arrive here.
+      if (!page.isClosed()) await sleep(50);
+      await close();
+      await server.close();
+      release();
+    },
+  };
+
+  try {
+    await page.goto(address);
+    await ready();
+  } catch (error) {
+    await session.close();
+    throw error;
+  }
+  return session;
+}
+
+/** Runs a tool to its end: help, readable errors, and exit code 1 for any problem in the page. */
+export async function main(usage, work) {
+  // `| head` stops listening early. The work and its exit code still count.
+  process.stdout.on('error', (error) => {
+    if (error.code !== 'EPIPE') throw error;
+  });
+  try {
+    if (process.argv.slice(2).some((arg) => arg === '--help' || arg === '-h')) {
+      console.log(usage);
+      return;
+    }
+    const session = await work();
+    if (session?.problems.length > 0) {
+      console.error(`FAILED: ${session.problems.length} problem(s) in the page, listed above`);
+      process.exitCode = 1;
+    }
+  } catch (error) {
+    if (error instanceof UsageError) {
+      console.error(`${error.message}\n\n${usage}`);
+      process.exitCode = 2;
+    } else {
+      console.error(`FAILED: ${error.message}`);
+      process.exitCode = 1;
+    }
+  } finally {
+    // Vite and the browser may leave a handle open; everything that matters is written by now.
+    process.exit();
+  }
+}

@@ -1,0 +1,77 @@
+# Testing in the browser
+
+All tools open a page with `?test=1`, stop its clock and move it by hand, so they give the same result on a slow machine as on a fast one. They take one of the machine's two render slots, and wait if both are taken. Any warning, error, missing file or request to the outside makes them print it and exit with 1. Paths are relative to where you call them; `shots/` is not committed. Every tool explains itself with `--help`.
+
+## The five commands
+
+```sh
+# Pictures: every camera in every light, plus all on one labelled sheet
+node tools/shot.mjs --page bench/harness.html --cam front,side --light noon,lamp --sheet --out shots/rig
+
+# Motion: 12 frames, 1/12 s apart, from a free camera
+node tools/shot.mjs --page bench/harness.html --at 0.6,0.5,0.9 --to 0,0.4,0 --fov 30 --strip 12 --sheet --out shots/motion
+
+# Play with a real mouse and keyboard
+node tools/play.mjs bench/harness.play.mjs
+
+# Calls, triangles and texture memory against the limits of design section 15
+node tools/budget.mjs harness
+
+# The finished build instead of the sources, here after `npm run build`
+node tools/shot.mjs --dist dist --out shots/build
+```
+
+Useful in `shot`: `--send '{"lever":1}'` for commands, `--do 'gan.freeze(true)'` for JavaScript, `--after 3` to let it live first, `--query "scene=stores"`, `--quality low`, `--scale 2`. Budget views are listed in `tools/budgets.json`; `--page … --cam …` measures anything else. Another renderer, such as Blender, runs inside a slot with `node tools/lib/lock.mjs <command>`.
+
+## Make your page testable
+
+```ts
+import { installTestApi, provide, whenReady } from '../test/api.ts';
+import { cameraMarks, counters, screenHit } from '../test/three.ts';
+
+const loop = new Loop('real');
+installTestApi(loop);                          // before loop.start(); does nothing without ?test=1
+provide({
+  cam: cameraMarks(camera, { wide: { p: [0, 1.6, 4], t: [0, 1, 0], fov: 45 } }),
+  look: counters(renderer, loop),
+  hit: screenHit(camera, canvas, (name) => scene.getObjectByName(name)),
+  light, quality, state, send, fast, text,     // whatever you have; the rest gives a clear error
+});
+whenReady(loadPack('keklik'), 'the Keklik');   // pictures wait for it
+```
+
+`provide` returns a function that takes the parts back. For `hit` and `text` every provider is asked, for the others the newest wins. Move things by the loop's `dt` only: `Date`, `performance.now`, timers and CSS animations follow the real clock and make pictures differ from run to run.
+
+## Play scripts
+
+Keep them beside the page as `bench/<name>.play.mjs`. The game lives one frame of 1/60 s per input event.
+
+```js
+export const options = { page: 'bench/harness.html', size: '960x540' };
+export default async ({ click, drag, key, step, state, expect, shot }) => {
+  await click('button');
+  await drag(['lever', [700, 300]], 0.5);
+  await key('Space', 0.2);
+  await step(1);
+  expect((await state()).rings === 1, 'the bell rang once');
+  await shot('rung');
+};
+```
+
+| Helper | |
+|---|---|
+| `moveTo(place, s)` `click(place)` `drag([place, …], s)` `wheel(dy)` | A place is a name known to `hit`, or `[x, y]` in page pixels. `click()` alone clicks where the pointer is |
+| `moveBy(dx, dy, s)` | Relative, for looking around with the pointer locked |
+| `press(what)` `release(what)` `key(code, s)` | `'left'`, `'right'`, or a key code such as `'KeyW'` |
+| `step(s)` `real(s)` | Game time by hand; or the real clock for a while |
+| `state()` `text()` `gan(name, …)` `run(js)` `page` | The game, any function of `window.__gan`, JavaScript in the page, the Playwright page |
+| `shot(name)` `strip(name, n, dt)` `expect(ok, message)` | A failed `expect` leaves `failed.png` |
+| `reload()` `loseLock()` | Saves survive a reload; `loseLock` is what Escape does |
+
+**Pointer lock** is refused unless you say `--lock grant`, which uses full Chromium. Try both.
+
+**Speed:** `play` fills in the picture only for frames that are photographed. Shadow maps and other targets with a size of their own are always drawn. If something you accumulate over frames at the size of the canvas looks wrong, compare with `--draw-all`.
+
+**Memory:** `texMB` is every texture with format, layers and mip levels, including shadow maps and other targets ("drawn into"). Multisampled and depth buffers are listed apart.
+
+`GAN_E2E=1 npm test` also runs the tools' own browser tests, about a minute and a half.
