@@ -607,7 +607,8 @@ export class MomentsView {
       }
       surfaceFrame(this.du, this.dv, _f);
       const ring = ringAt(this.dv);
-      for (const d of this.droplets) {
+      for (let i = 0; i < this.droplets.length; i++) {
+        const d = this.droplets[i];
         if (d.h < 0) {
           d.mesh.visible = false;
           continue;
@@ -636,7 +637,7 @@ export class MomentsView {
         this.spillK.y = ringK;
       }
     } else {
-      for (const d of this.droplets) d.mesh.visible = false;
+      for (let i = 0; i < this.droplets.length; i++) this.droplets[i].mesh.visible = false;
     }
     seen.shade = this.shadeK.value as number;
     seen.puddle = this.spillK.z > 0 ? this.spillK.x : 0;

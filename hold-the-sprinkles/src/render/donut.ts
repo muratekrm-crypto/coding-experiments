@@ -65,16 +65,17 @@ function rowAt(v: number): number {
  * The rows of a sector with any triangle that faces an eye at (x, y, z): from out[0] up to out[1], none when they are equal.
  * In the slice of the tube at a column the eye's shadow is `far` from the tube's axis, at angle `v0` round it, and the tube
  * faces it for acos(R_TUBE / far) to either side. With enough to spare for a slice being half a column off, and for the
- * triangles being flat.
+ * triangles being flat. (Some 250 columns a frame: a square root of a sum, not Math.hypot, whose numbers all go through the
+ * heap: 7 KB a frame, D482.)
  */
 export function rowsFacing(sector: number, x: number, y: number, z: number, out: [number, number]): void {
   out[0] = DONUT_ROWS;
   out[1] = 0;
-  const off = (Math.hypot(x, z) * Math.PI) / MESH_U;
+  const off = (Math.sqrt(x * x + z * z) * Math.PI) / MESH_U;
   for (let i = sector * SECTOR_COLS; i < (sector + 1) * SECTOR_COLS; i++) {
     const u = ((i + 0.5) / MESH_U) * TAU;
     const r = x * Math.cos(u) + z * Math.sin(u) - R_MAJOR;
-    const far = Math.hypot(r, y) + off;
+    const far = Math.sqrt(r * r + y * y) + off;
     if (far <= R_TUBE) continue;
     const v0 = Math.atan2(r, y);
     const h = Math.acos(R_TUBE / far) + off / R_TUBE + 0.04;

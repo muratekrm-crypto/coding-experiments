@@ -7924,3 +7924,27 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Seen again* in both engines after the change: no patch, and nothing in the console.
   - *Rejected:* the guard in the last passes alone (Low draws without them, and the bad pixel would stay); a
     second engine among the checks (D480).
+- **D482. What a frame allocates is counted in two kinds: the things the code makes, and the numbers the
+  engine boxes (M7, in the main session; goes on from D457 and D466).**
+  - *Seen* in the timed browser tests on the merged tree: a steady frame at four hours allocated 45 KB of
+    the game's own, where 26 were allowed. Run again and again, the same build came to 21 KB in one run and
+    35 in the next.
+  - *Why.* Four fifths of that are not things: a number with a fraction that is handed to a function not
+    compiled into its caller, or worked out in code not compiled yet, is put on the heap in a box of twelve
+    bytes, by the engine and as it sees fit. One limit on the sum measured the engine's mood, and could have
+    hidden 10 KB of new objects on a good day.
+  - *What.* `tests/e2e/allocation.ts` tells the two apart by the size of each sample. Things (objects,
+    lists, closures, texts) have a tight limit, 6,000 bytes a frame for the game's code, 1,500 for any one
+    function and 4,000 for three.js: 4,000 to 4,150 bytes a frame of the game's own (2,900 to 5,600 in
+    single stretches), at most 760 in one function, and 2,200 of three.js's, the same to a few in a hundred
+    from run to run. Numbers have a wide one, 50,000 with three.js's: 13,000 to 20,000 of the game's and
+    10,000 of three.js's. And the page plays the shift itself, also in a run that has it played already
+    (D472), as the hours of play are what has the engine compile the rules.
+  - *Mended on the way.* The donut's rows (D473) asked for some 250 distances a frame with `Math.hypot`,
+    whose numbers all go through the heap: 7 KB; they take a square root now. The compass worked out where
+    the player's eye is once for every mark, now once a frame; what stands on the glaze gets its place and
+    its frame from one set of sines and cosines (`surfaceStand`, the same to the bit). And counted loops in
+    what runs every frame: `for … of` makes an object for each step until its function is compiled.
+  - *Rejected:* a higher limit on the sum (new objects could hide under it); the least of several pages, or
+    a longer time at work before the measuring (the engine's mood changes from run to run, and in the middle
+    of one).

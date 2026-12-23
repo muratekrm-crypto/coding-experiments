@@ -361,7 +361,9 @@ export class Game {
   private tick(scripted?: InputFrame): void {
     const sim = this.sim;
     const { controls, renderer, sfx, hud } = this.parts;
-    for (const cmd of controls.takeCommands()) {
+    const cmds = controls.takeCommands();
+    for (let i = 0; i < cmds.length; i++) {
+      const cmd = cmds[i];
       const ok = applyCommand(sim, cmd);
       this.commandLog.push({ tick: sim.s.tick, cmd });
       if (this.commandLog.length > 4096) this.commandLog.shift();
@@ -380,7 +382,8 @@ export class Game {
     } else step(sim, this.inp);
     this.ticks++;
     const extra = this.parts.listeners;
-    for (const ev of sim.ev) {
+    for (let i = 0; i < sim.ev.length; i++) {
+      const ev = sim.ev[i];
       renderer.onEvent(sim, ev);
       this.fly.event(ev, sim);
       this.finale.event(ev);

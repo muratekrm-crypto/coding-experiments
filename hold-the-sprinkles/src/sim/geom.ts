@@ -145,6 +145,30 @@ export function surfaceFrame(u: number, v: number, out: Float64Array | number[])
   out[8] = sv * su;
 }
 
+/**
+ * Both at once, for what stands at (u, v): surfacePoint into p[0..2] and surfaceFrame into f[0..8], to the bit, from one
+ * set of sines and cosines instead of the same four worked out twice.
+ */
+export function surfaceStand(u: number, v: number, h: number, p: Float64Array | number[], f: Float64Array | number[]): void {
+  const su = dsin(u);
+  const cu = dcos(u);
+  const sv = dsin(v);
+  const cv = dcos(v);
+  const ring = R_MAJOR + (R_TUBE + h) * sv;
+  p[0] = ring * cu;
+  p[1] = (R_TUBE + h) * cv;
+  p[2] = ring * su;
+  f[0] = -su;
+  f[1] = 0;
+  f[2] = cu;
+  f[3] = cv * cu;
+  f[4] = -sv;
+  f[5] = cv * su;
+  f[6] = sv * cu;
+  f[7] = cv;
+  f[8] = sv * su;
+}
+
 /** (u, v) of the surface point nearest to a point in space. Writes into out[0..1]. */
 export function uvOfPoint(x: number, y: number, z: number, out: Float64Array | number[]): void {
   const rho = Math.sqrt(x * x + z * z);
@@ -163,8 +187,7 @@ const _uv = new Float64Array(2);
  * leaves into the diner. The hit's (u, v) is written into out[0..1].
  */
 export function castAim(u: number, v: number, h: number, yaw: number, pitch: number, maxDist: number, out: Float64Array | number[]): number {
-  surfaceFrame(u, v, _frame);
-  surfacePoint(u, v, h, _eye);
+  surfaceStand(u, v, h, _eye, _frame);
   const cp = dcos(pitch);
   const sp = dsin(pitch);
   const cy = dcos(yaw) * cp;
@@ -207,8 +230,7 @@ export function castAim(u: number, v: number, h: number, yaw: number, pitch: num
  * the surface point (tu, tv). Writes yaw, pitch into out[0..1].
  */
 export function aimAngles(u: number, v: number, h: number, tu: number, tv: number, out: Float64Array | number[]): void {
-  surfaceFrame(u, v, _frame);
-  surfacePoint(u, v, h, _eye);
+  surfaceStand(u, v, h, _eye, _frame);
   const p = _tmp3;
   surfacePoint(tu, tv, 0, p);
   const x = p[0] - _eye[0];

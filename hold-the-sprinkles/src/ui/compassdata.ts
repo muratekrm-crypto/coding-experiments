@@ -5,18 +5,22 @@
 // the player stands on (the tangent plane at their feet), measured from the
 // view's heading. So the strip agrees with the picture: a mark straight ahead is
 // in front of the reticle, however far round the donut it lies and even across
-// the hole. The geometry is the renderer's own (sim/geom.ts: aimAngles, built on
-// surfacePoint and surfaceFrame, which place the camera). The distance a label
-// gives stays the walk on the frosting unrolled, as the map measures it. No DOM
-// here.
+// the hole. The geometry is the renderer's own (sim/geom.ts: surfaceStand and
+// surfacePoint, which place the camera and what stands on the glaze) and the
+// bearing is aimAngles'. The distance a label gives stays the walk on the
+// frosting unrolled, as the map measures it. No DOM here.
 
-import { wrapPi } from '../sim/dmath.ts';
-import { EYE_HEIGHT, aimAngles } from '../sim/geom.ts';
+import { datan2, wrapPi } from '../sim/dmath.ts';
+import { EYE_HEIGHT, surfacePoint, surfaceStand } from '../sim/geom.ts';
 
 /** The compass strip shows this much of the horizon either side of the heading, radians. */
 export const COMPASS_HALF = (75 * Math.PI) / 180;
 
-const _aim = [0, 0];
+/** The eye and the ground it stands on, kept with the place they are for: a frame asks for every mark from the same one. */
+const _at = new Float64Array([NaN, NaN]);
+const _eye = new Float64Array(3);
+const _ground = new Float64Array(9);
+const _to = new Float64Array(3);
 
 /**
  * The angle of the target at (tu, tv) from the heading of a player standing at (pu, pv) and looking along
@@ -26,8 +30,18 @@ const _aim = [0, 0];
  * through the dough) has no part along the ground; it is read as lying along +u.
  */
 export function compassAngle(pu: number, pv: number, yaw: number, tu: number, tv: number): number {
-  aimAngles(pu, pv, EYE_HEIGHT, tu, tv, _aim);
-  return wrapPi(_aim[0] - yaw);
+  if (pu !== _at[0] || pv !== _at[1]) {
+    _at[0] = pu;
+    _at[1] = pv;
+    surfaceStand(pu, pv, EYE_HEIGHT, _eye, _ground);
+  }
+  surfacePoint(tu, tv, 0, _to);
+  const x = _to[0] - _eye[0];
+  const y = _to[1] - _eye[1];
+  const z = _to[2] - _eye[2];
+  const alongU = x * _ground[0] + y * _ground[1] + z * _ground[2];
+  const alongV = x * _ground[3] + y * _ground[4] + z * _ground[5];
+  return wrapPi(datan2(alongV, alongU) - yaw);
 }
 
 /**

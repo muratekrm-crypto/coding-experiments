@@ -197,7 +197,7 @@ export class CrewView {
         const ring = ringAt(d.v);
         const dx = wrapPi(target.u - d.u) * ring;
         const dy = (target.v - d.v) * R_TUBE;
-        const dist = Math.hypot(dx, dy);
+        const dist = Math.sqrt(dx * dx + dy * dy);
         if (dist > 25 || dist <= catchUp) {
           d.u = target.u;
           d.v = target.v;
@@ -251,7 +251,7 @@ export class CrewView {
     const ring = ringAt(0.5 * (at.v + inl.v));
     const ex = wrapPi(inl.u - at.u) * ring;
     const ey = (inl.v - at.v) * R_TUBE;
-    const len = Math.hypot(ex, ey) || 1;
+    const len = Math.sqrt(ex * ex + ey * ey) || 1;
     const stop = Math.max(0, len - 0.7) / len;
     const out = Math.atan2(ey, ex);
     let f: number;

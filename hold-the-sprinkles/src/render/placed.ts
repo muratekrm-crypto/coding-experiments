@@ -18,7 +18,7 @@
 import { BufferAttribute, BufferGeometry, DoubleSide, DynamicDrawUsage, GLSL3, Group, Matrix4, Mesh, RawShaderMaterial, Vector3, type IUniform } from 'three';
 import { wrapPi } from '../sim/dmath.ts';
 import { colonyWorkCell } from '../sim/crew.ts';
-import { DU, DV, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint } from '../sim/geom.ts';
+import { DU, DV, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceStand } from '../sim/geom.ts';
 import type { PlaceKind } from '../sim/place.ts';
 import type { Sim, SimEvent } from '../sim/state.ts';
 import { saw } from '../platform/sights.ts';
@@ -370,8 +370,7 @@ function facePennant(u: number, v: number, pu: number, pv: number, last: number)
 }
 
 export function standAt(u: number, v: number, facing: number, out: Matrix4, lift = 0): Matrix4 {
-  surfacePoint(u, v, lift, _p);
-  surfaceFrame(u, v, _f);
+  surfaceStand(u, v, lift, _p, _f);
   const c = Math.cos(facing);
   const s = Math.sin(facing);
   const xx = c * _f[0] + s * _f[3];
@@ -568,15 +567,16 @@ export class Placed {
     const s = sim.s;
     let n = 0;
     let np = 0;
-    for (const inl of s.inlets) {
-      if (inl.kind === 1) n++;
-      else if (inl.kind === 2) np++;
+    for (let i = 0; i < s.inlets.length; i++) {
+      if (s.inlets[i].kind === 1) n++;
+      else if (s.inlets[i].kind === 2) np++;
     }
     this.pool(this.inlets, this.inletGeo, n);
     this.pool(this.posts, this.postGeo, np);
     let k = 0;
     let kp = 0;
-    for (const inl of s.inlets) {
+    for (let i = 0; i < s.inlets.length; i++) {
+      const inl = s.inlets[i];
       if (inl.kind !== 1 && inl.kind !== 2) continue;
       const m = inl.kind === 1 ? this.inlets[k++] : this.posts[kp++];
       // most stand where they stood
@@ -707,11 +707,10 @@ export class Placed {
       const back = Math.max(0, e - d / total);
       const u = k.fromU + du * back;
       const v = k.fromV + dv * back;
-      surfacePoint(u, v, TRAIL_LIFT, _p);
-      surfaceFrame(u, v, _f);
+      surfaceStand(u, v, TRAIL_LIFT, _p, _f);
       const ax = du * ringAt(v);
       const ay = dv * R_TUBE;
-      const al = Math.hypot(ax, ay) || 1;
+      const al = Math.sqrt(ax * ax + ay * ay) || 1;
       const tx = (ax / al) * _f[0] + (ay / al) * _f[3];
       const ty = (ax / al) * _f[1] + (ay / al) * _f[4];
       const tz = (ax / al) * _f[2] + (ay / al) * _f[5];
@@ -794,7 +793,7 @@ export class Placed {
       const dU = wrapPi(tu - c.u);
       const dV = tv - c.v;
       const ring = ringAt(c.v + dV * 0.5);
-      const len = Math.hypot(dU * ring, dV * R_TUBE);
+      const len = Math.sqrt((dU * ring) ** 2 + (dV * R_TUBE) ** 2);
       if (len <= TRAIL_START + 0.05) continue;
       const use = Math.min(len, TRAIL_START + budget);
       budget -= use - TRAIL_START;
@@ -816,12 +815,11 @@ export class Placed {
         const f = d / len;
         const u = c.u + dU * f;
         const v = c.v + dV * f;
-        surfacePoint(u, v, TRAIL_LIFT, _p);
-        surfaceFrame(u, v, _f);
+        surfaceStand(u, v, TRAIL_LIFT, _p, _f);
         // across = N x along, along = direction of (dU * ring, dV * R_TUBE) in the tangent plane
         const ax = dU * ringAt(v);
         const ay = dV * R_TUBE;
-        const al = Math.hypot(ax, ay) || 1;
+        const al = Math.sqrt(ax * ax + ay * ay) || 1;
         const tx = (ax / al) * _f[0] + (ay / al) * _f[3];
         const ty = (ax / al) * _f[1] + (ay / al) * _f[4];
         const tz = (ax / al) * _f[2] + (ay / al) * _f[5];
@@ -896,7 +894,8 @@ export class Placed {
     this.bestU = u;
     this.bestV = v;
     this.bestRing = ringAt(v);
-    for (const inl of s.inlets) {
+    for (let i = 0; i < s.inlets.length; i++) {
+      const inl = s.inlets[i];
       if (inl.kind === 1) this.consider(inl.u, inl.v, 0.28);
       else if (inl.kind === 2) this.consider(inl.u, inl.v, 0.5);
     }

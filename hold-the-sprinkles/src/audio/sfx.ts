@@ -625,7 +625,10 @@ export class Sfx {
       }
     }
     // The brush and the scraper: a texture whose density follows sprinkles a second.
-    for (const x of this.tex) {
+    // (Counted loops in here and in whatever else runs every frame: `of` makes an object for every step until the engine
+    // has compiled the function, D482.)
+    for (let i = 0; i < this.tex.length; i++) {
+      const x = this.tex[i];
       const total = s.removedBy[x.src];
       const step = x.last < 0 ? 0 : total - x.last;
       x.last = total;
@@ -658,7 +661,7 @@ export class Sfx {
     this.hum(this.swarm, this.swarmLevel > 0, this.swarmLevel, sw.rate, dt);
     // The crew round the donut: one far-off texture whose level and rate follow what they take a second.
     let crewTook = 0;
-    for (const k of CREW_SOURCES) crewTook += s.removedBy[k];
+    for (let i = 0; i < CREW_SOURCES.length; i++) crewTook += s.removedBy[CREW_SOURCES[i]];
     const ct = this.crewLast < 0 ? 0 : crewTook - this.crewLast;
     this.crewLast = crewTook;
     const cInst = ct < 0 || ct > 1e6 ? 0 : ct / Math.max(dt, 1e-3);

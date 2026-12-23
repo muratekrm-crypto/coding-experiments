@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { passProp } from '../../src/content/pass.ts';
 import { TOOL_TUNING } from '../../src/content/tools.ts';
-import { EYE_HEIGHT, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, aimAngles, castAim, surfDist } from '../../src/sim/geom.ts';
+import { EYE_HEIGHT, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, aimAngles, castAim, surfDist, surfaceFrame, surfacePoint, surfaceStand } from '../../src/sim/geom.ts';
 import { BTN_POUR, hashState, movementOptions, step, type Sim, neutralInput } from '../../src/sim/index.ts';
 import { aimAtNearest, assertConservation, assertHealthy, newSim, run } from './helpers.ts';
 
@@ -21,6 +21,20 @@ describe('the toy: walk, pluck, pour', () => {
     }
     // looking up at the diner hits nothing
     expect(castAim(p.u, p.v, EYE_HEIGHT, 0, 0.4, TOOL_TUNING.aimMaxDist, hit)).toBe(-1);
+  });
+
+  it('gives a place and its frame at once as it gives them one by one, to the bit', () => {
+    const one = [new Float64Array(3), new Float64Array(9)];
+    const both = [new Float64Array(3), new Float64Array(9)];
+    for (let i = 0; i < 400; i++) {
+      const u = -4 + i * 0.0337;
+      const v = -2.1 + ((i * 0.617) % 4.2);
+      const h = [0, 0.03, EYE_HEIGHT, 5.5][i & 3];
+      surfacePoint(u, v, h, one[0]);
+      surfaceFrame(u, v, one[1]);
+      surfaceStand(u, v, h, both[0], both[1]);
+      expect(both, `u ${u}, v ${v}, h ${h}`).toEqual(one);
+    }
   });
 
   it('plucks one sprinkle per pluck interval into the pouch and never raises the counter', () => {

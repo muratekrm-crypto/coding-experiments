@@ -1053,8 +1053,15 @@ the work does not wait for the answer.
   M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461), M7-13 (the known-failure sweep, D462
   and D463), LG-11 (the late prices, D469), M7-25 (a stutter, D470), M7-12 (every budget measured, D471 to
   D473) and M7-26 (the pointer after a quick key or Escape, the drawing order, D474 and D475).
+- Recorded 2026-12-23 at about 12:41 UTC: the timed browser tests on the merged tree (e86c448b), beside two
+  jobs: six of seven passed (the densest views at 177 draw calls, 0.99 million triangles and 126,879
+  instances; 3.9 ms of script a frame; the heap 0.4% larger after a second half hour; 2.1 s to playing; 5.6
+  ms for an autosave). The seventh, what a steady frame allocates, hung on the engine's mood; it counts what
+  the code makes apart from the numbers the engine boxes now, and the game makes and boxes less (D482). With
+  that the whole browser step has run on the merged tree. `npm run check` PASS 11/11 (1,077 s beside two
+  jobs).
 - Recorded 2026-12-23 at about 11:32 UTC: repairs in the main session, most of them from the whole browser
-  run on da8462de (504 passed, 7 failed, all seven mended here; the timed part is still to run). The pouch's
+  run on da8462de (504 passed, 7 failed, all seven mended here; the timed part ran after it). The pouch's
   tag could lie over the prompt line at a large text size, or in a small window, while the hose is hooked up
   (D478); the tool card could be larger than the counter, in Turkish with the Fan Remote, and with the lane
   lock on (D479): both faults a player could see. Two tests hung on the machine's pace (D476). Firefox and

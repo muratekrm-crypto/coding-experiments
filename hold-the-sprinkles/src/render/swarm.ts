@@ -15,7 +15,7 @@
 
 import { BufferAttribute, BufferGeometry, DoubleSide, GLSL3, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, RawShaderMaterial, Vector3, type IUniform } from 'three';
 import { wrapPi } from '../sim/dmath.ts';
-import { DU, DV, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfaceFrame, surfacePoint, tileCenterU, tileCenterV } from '../sim/geom.ts';
+import { DU, DV, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfaceStand, tileCenterU, tileCenterV } from '../sim/geom.ts';
 import type { Sim } from '../sim/state.ts';
 import { flagShare, followShare, hasSwarm } from '../sim/swarm.ts';
 import { saw } from '../platform/sights.ts';
@@ -337,8 +337,7 @@ export class SwarmView {
   }
 
   private place(i: 0 | 1, c: Cloud, spread: number): void {
-    surfacePoint(c.u, c.v, c.h, _p);
-    surfaceFrame(c.u, c.v, _f);
+    surfaceStand(c.u, c.v, c.h, _p, _f);
     this.centre[i].set(_p[0], _p[1], _p[2]);
     this.uCentre.value[i].set(_p[0], _p[1], _p[2]);
     this.uUp.value[i].set(_f[6], _f[7], _f[8]);

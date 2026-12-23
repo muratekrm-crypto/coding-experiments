@@ -9,7 +9,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { SPAWN } from '../../src/content/pass.ts';
-import { R_MAJOR, R_TUBE, ringAt, surfDist } from '../../src/sim/geom.ts';
+import { EYE_HEIGHT, R_MAJOR, R_TUBE, aimAngles, ringAt, surfDist } from '../../src/sim/geom.ts';
 import { COMPASS_HALF, compassAngle, compassX } from '../../src/ui/compassdata.ts';
 import { camera, drawnAt, unrolled } from './camera.ts';
 
@@ -70,6 +70,19 @@ describe('the compass strip', () => {
       if (c.unrolledOff > 0) expect(worstUnrolled).toBeGreaterThan(c.unrolledOff * DEG);
     });
   }
+
+  it('is where one would turn to look at it, from wherever the player stands now', () => {
+    const aim = [0, 0];
+    // every mark from one place, then the next place: the eye is worked out once for each, and never kept past a step
+    for (let round = 0; round < 2; round++) {
+      for (const { at: [pu, pv] } of CASES) {
+        for (const { to: [tu, tv] } of CASES) {
+          aimAngles(pu, pv, EYE_HEIGHT, tu, tv, aim);
+          expect(compassAngle(pu, pv, 0.4, tu, tv)).toBeCloseTo(wrap(aim[0] - 0.4), 12);
+        }
+      }
+    }
+  });
 
   it('turns with the view, and lays the strip out by angle: straight ahead in the middle, the reach at the ends', () => {
     const [tu, tv] = [PU + 30 / ringAt(PV), PV + 10 / R_TUBE];
