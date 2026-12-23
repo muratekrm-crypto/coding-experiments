@@ -1,8 +1,9 @@
-import type { CustomerDef, GoodsDef } from './defs.ts'
-import type { Emit } from './events.ts'
 import { roll } from './chance.ts'
 import { clone } from './clone.ts'
+import type { CustomerDef, GoodsDef } from './defs.ts'
+import type { Emit } from './events.ts'
 import { custWeight, draw, goodsWeight, prefer } from './pool.ts'
+import { priceOf } from './price.ts'
 import { customerDef, every } from './registry.ts'
 import { count, Shop } from './shop.ts'
 import { startHaggle } from './state.ts'
@@ -47,6 +48,8 @@ export function callIn(run: RunState, i: number, emit?: Emit): void {
 /** What somebody at the door would be like at the table: exact, whatever rules are in force. */
 export interface Visit {
   worth: number
+  /** The first price: the worth, unless they cannot pay that much. */
+  price: number
   rent: number
   tile: number
   reach: number
@@ -58,7 +61,7 @@ export function visit(run: RunState, i: number): Visit {
   const { cust, goods } = copy.week!.door[i]!
   startHaggle(copy, cust, goods)
   const { worth, rent, tile, reach, strings } = copy.haggle!
-  return { worth, rent, tile, reach, strings }
+  return { worth, price: priceOf(copy.haggle!), rent, tile, reach, strings }
 }
 
 const isBig = (run: RunState): boolean => run.slot === CUSTOMERS - 1 && run.week!.big !== ''

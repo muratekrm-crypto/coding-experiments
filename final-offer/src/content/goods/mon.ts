@@ -21,7 +21,7 @@ export const goods: GoodsDef[] = [
     rule: { steps(_, s) { if (s.dir === 1 && s.n >= 2) s.n-- } },
   },
   {
-    id: 'spoon', name: 'Silver Spoon, One of Six', day: 0, worth: 70,
+    id: 'spoon', name: 'Silver Spoon, One of Six', day: 0, worth: 70, many: true,
     twist: { line: '[sold]: the next spoon counts double', text: 'Sell it, and the next one you meet in this run is worth twice as much.' },
     rule: {
       setup(h) {

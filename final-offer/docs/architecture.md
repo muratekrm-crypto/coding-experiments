@@ -60,7 +60,7 @@ callOdds(run): CallOdds             // hits, half, full
 stake(run, price)                   // { favours, biscuit }: what the landlord would leave or eat at this price
 rentFor(run, cust)                  // before they come in
 rentsToday(run)                     // the three rents on the slip in the morning
-visit(run, i): Visit                // who stands at the door, as they would be at the table: worth, rent, tile, reach, strings
+visit(run, i): Visit                // who stands at the door, as they would be at the table: worth, price, rent, tile, reach, strings
 prices(run): Prices                 // everything at the market; 0 is not for sale
 dealCost(run)                       // what `again` costs between haggles
 summary(run): Summary               // the last curtain, at any moment

@@ -124,7 +124,7 @@ describe('the door', () => {
       expect(run).toEqual(before)
       act(run, { a: 'door', i: 0 })
       const { worth, rent, tile, reach, strings } = run.haggle!
-      expect(seen).toEqual({ worth, rent, tile, reach, strings })
+      expect(seen).toEqual({ worth, price: priceOf(run.haggle!), rent, tile, reach, strings })
     }
   })
 })

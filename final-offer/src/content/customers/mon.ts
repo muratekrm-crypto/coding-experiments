@@ -3,7 +3,7 @@ import type { CustomerDef, Hand, Move, Played, TrickType } from '../../core/inde
 
 /** Miss Just-Looking: time itself carries her away. */
 const looker: CustomerDef = {
-  id: 'looker', name: 'Miss Just-Looking', day: 0, at: 3,
+  id: 'looker', name: 'Miss Just-Looking', day: 0, goesWith: ['phone', 'doorstep'], at: 3,
   habit: { line: 'Every move: [back] 1', text: 'She starts on tile 3. Every move: 1 back.' },
   moves: [back(1, 'Just looking.')],
   soft: { line: 'Bring her [home]', text: 'Bring her home 2 times.', goal: 2, rule: { home(h) { h.soft() } } },
@@ -22,7 +22,7 @@ const looker: CustomerDef = {
 
 /** The Man on the Phone: a string that throws him out, then one that brings him back. */
 const phone: CustomerDef = {
-  id: 'phone', name: 'The Man on the Phone', day: 0, at: 1,
+  id: 'phone', name: 'The Man on the Phone', day: 0, goesWith: ['looker', 'doorstep'], at: 1,
   habit: { line: 'His wife, in turns: [back] 3, [closer] 2', text: 'He starts on tile 1. His wife’s orders take turns: 3 back, then 2 closer, then 3 back again.' },
   moves: [back(3, 'Come home!'), closer(2, 'Fine, buy it!')],
   soft: { line: 'To the [door]', text: 'Get him to the doorstep once.', goal: 1, rule: { tile(h) { if (h.onDoorstep) h.soft() } } },
@@ -40,7 +40,7 @@ const phone: CustomerDef = {
 
 /** Mr. Half-Price: coins are thin, but he always comes back, so numbers from the carpet are thick. */
 const half: CustomerDef = {
-  id: 'half', name: 'Mr. Half-Price', day: 0,
+  id: 'half', name: 'Mr. Half-Price', day: 0, goesWith: ['crowd', 'cousin'],
   habit: { line: '[price] brings half. Every move: half way [closer]', text: 'Your PRICE tricks bring half the coins. Every move he walks half the way back to you, rounded up.' },
   moves: (h) => closer(Math.ceil(h.tile / 2), h.tile ? 'Let’s meet half way.' : 'Half of nothing.'),
   rule: { coin(_, c) { if (c.types.includes('PRICE')) c.times *= 0.5 } },
@@ -56,7 +56,7 @@ const half: CustomerDef = {
 
 /** The Contrarian: every other string the hand means its opposite. */
 const contra: CustomerDef = {
-  id: 'contra', name: 'The Contrarian', day: 0, at: 1,
+  id: 'contra', name: 'The Contrarian', day: 0, goesWith: ['shy', 'doorstep', 'throwin'], at: 1,
   habit: {
     line: 'Every move [closer] and [back] change places',
     text: 'He starts on tile 1. Every move he turns around: from then on closer takes him back and back brings him closer, until his next move. His pull in a handshake and tricks that send him home or to a tile work as always.',
@@ -85,7 +85,7 @@ const contra: CustomerDef = {
 
 /** The Napper: all the time in the world, and then none. Whoever stands on tile 1 when he wakes gets the best number for nothing. */
 const napper: CustomerDef = {
-  id: 'napper', name: 'The Napper', day: 0,
+  id: 'napper', name: 'The Napper', day: 0, goesWith: ['teahouse', 'silence'],
   habit: { line: 'Sleeps through two moves, then [back] 4', text: 'He sleeps through two moves. On the third he wakes with a jump: 4 back. Then he goes back to sleep.' },
   moves: [rest('skip', 'Zzz.'), rest('skip', 'Five more minutes.'), {
     ...back(4, 'WHAT?'),
@@ -117,7 +117,7 @@ export function threeTypes(played: readonly Played[]): boolean {
 
 /** The Critic: the last two tricks of a string are a decision of their own. */
 const critic: CustomerDef = {
-  id: 'critic', name: 'The Critic', day: 0, at: 2,
+  id: 'critic', name: 'The Critic', day: 0, goesWith: ['patter'], at: 2,
   habit: { line: 'Same type twice: [back] 2. If not: [closer] 1', text: 'He starts on tile 2. If the last two tricks you played were the same type, his move is 2 back. If not: 1 closer.' },
   moves: (h) => (sameType(h) ? back(2, 'I have seen this one.') : closer(1, 'Go on.')),
   soft: {
@@ -166,7 +166,7 @@ const bet: Move = {
 
 /** The Gambler: your deck is his dice, and you know what is in it. */
 const gambler: CustomerDef = {
-  id: 'gambler', name: 'The Gambler', day: 0, at: 2,
+  id: 'gambler', name: 'The Gambler', day: 0, goesWith: ['grip'], at: 2,
   habit: {
     line: 'Flips a trick: [price] ×1.3 [charm] [closer] 2 [scheme] [back] 2',
     text: 'He starts on tile 2. Every move he flips the next trick of your pile. PRICE: ×1.3. CHARM: 2 closer. SCHEME: 2 back. The trick itself does nothing and goes to the discard.',
@@ -178,7 +178,7 @@ const gambler: CustomerDef = {
 
 /** Auntie Pockets: what lies on the left of your hand is her next move. */
 const auntie: CustomerDef = {
-  id: 'auntie', name: 'Auntie Pockets', day: 0,
+  id: 'auntie', name: 'Auntie Pockets', day: 0, goesWith: ['patter', 'silence'],
   habit: {
     line: 'Pockets your left trick and takes its steps',
     text: 'Every move she pockets the trick on the left of your hand, and it works on her: she takes its steps, nothing else in it happens. When she comes home, everything in her pockets is back in your hand (in a handshake: in the pile).',
@@ -233,7 +233,7 @@ function stayed(h: Hand): void {
 
 /** The Shy One: starts with the best number in his hand, and every price frightens him. */
 const shy: CustomerDef = {
-  id: 'shy', name: 'The Shy One', day: 0, at: 5,
+  id: 'shy', name: 'The Shy One', day: 0, goesWith: ['contra', 'throwin'], at: 5,
   habit: { line: '[price]: [back] 1 more. Every move: [closer] 1', text: 'He starts on the doorstep. PRICE tricks that push him back push 1 step more. Every move: 1 closer.' },
   moves: [closer(1, 'The plant would like to see.')],
   rule: { steps(_, s) { if (s.why === 'trick' && s.dir === 1 && s.types.includes('PRICE')) s.n++ } },
