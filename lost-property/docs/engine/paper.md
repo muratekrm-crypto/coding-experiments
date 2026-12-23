@@ -97,6 +97,27 @@ Under a high lamp it can hardly be seen, under a low lamp it can be read. The de
 
 The paper material must read the relief without extra smoothing, and must not move or shift the ink and the black plate against each other.
 
+## Figures and fractions
+
+- Handwritten ⅛ ¼ ⅜ ½ ⅝ ¾ ⅞ are built from the writer's own figures by `make-fonts.py`: one number high, a stroke, one number low, each .78 of the figure height. They rise and drop about a quarter of that height beyond the line, so give lines with fractions a lead of at least 1.4 times the size.
+- Figures that could be taken for another one (a closed 4, a flagged 1, a 6 like a "u") are drawn again; the list is `REDRAW` in `make-fonts.py`.
+- Evidence with a fraction: size 28 or more, 32 for pressed writing.
+- The sheets `figures1`, `figures2` and `figures-pressed` of the demo show all of it. Look at them after any change to a hand.
+
+## Paper under the real lamp
+
+Tried with `src/render/stage.ts`: the pressed page, the claim form, the newspaper and `figures-pressed`. With engraved lines on paper, the lines run through small type like crossings-out, and pressed writing breaks into dashes and is lost further from the lamp. Paper needs smooth light and no lines. This, put into `FRAG` of `src/render/shader.ts` just before `if (glass)`, was tried on a copy and cures both:
+
+```glsl
+if (paper) {
+  float f0 = max(.02, dot(N0, L)), rel = max(0., dot(N, L)) / f0, low = 1. - smoothstep(.25, .85, f0);
+  float tone = uAir.y + .8 * fill + att * mix(max(0., dot(N, L)), (.62 + .38 * f0) * mix(1., rel, .55 + .25 * low), .75);
+  plate *= mix(vec3(.10, .10, .15), vec3(1.), clamp(tone, 0., 1.04)); K = black * (1. - white);
+}
+```
+
+Right beside a low, strong lamp the paper is burnt out and level strokes of pressed figures fade (4 and 7 first). Pressed evidence needs the lamp a little way off.
+
 ## Wear
 
 | Entry | Notes |

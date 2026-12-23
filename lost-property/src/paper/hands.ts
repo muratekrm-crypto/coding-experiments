@@ -98,16 +98,18 @@ export function handStyle(h: Hand, size: number, squeeze = 1): Style {
 export interface Pencil { strength?: number | undefined; press?: number | undefined; ink?: string | undefined; run?: number; along?: number; seed: number; rand: () => number }
 /** Write one line. x, y is the start of the base line. Returns how far the pen has travelled. */
 export function write(k: Kit, h: Hand, line: Line, x: number, y: number, size: number, o: Pencil): number {
-  const u = size / 30, f = fontFile(h.font), r = o.rand, up = f.up * (h.size ?? 1) * size * .42 / f.x, dn = f.down * up / f.up, lean = Math.tan((h.slant ?? 0) * Math.PI / 180), rise = -(h.rise ?? 0) * Math.PI / 180 * Math.min(1, 420 / Math.max(1, line.w)) * (.7 + r() * .6);
+  const u = size / 30, f = fontFile(h.font), r = o.rand, em = (h.size ?? 1) * size * .42 / f.x, figs = line.words.some(w => /[0-9¼½¾⅛⅜⅝⅞№]/.test(w.text)), up = (figs ? f.figUp : f.up) * em, dn = (figs ? f.figDown : f.down) * em, lean = Math.tan((h.slant ?? 0) * Math.PI / 180), rise = -(h.rise ?? 0) * Math.PI / 180 * Math.min(1, 420 / Math.max(1, line.w)) * (.7 + r() * .6);
   if (!line.words.length) return 0;
   const w0 = line.words[0]!, w1 = line.words[line.words.length - 1]!, spots = line.words.map(() => ({ dy: (r() - .5) * 2 * (h.hop ?? .4) * u, sc: 1 + (r() - .5) * .05, a: (r() - .5) * .012 * (h.hop ?? .4) }));
   const b: Box = [x + w0.x - 10 * u - Math.max(0, -lean) * up - up * .3, y - up - 8 * u - Math.abs(rise) * line.w, x + w1.x + w1.w + 10 * u + up * .35 + Math.abs(lean) * up, y + dn + 8 * u + Math.abs(rise) * line.w];
-  const pen = Math.max(0, (h.line ?? LINE[h.tool]) * ((o.strength ?? 1) < .15 ? .7 : 1) * u - f.stem * size * .42 * (h.size ?? 1) / f.x), seed = o.seed + (r() * 200 | 0);
+  const stem = f.stem * size * .42 * (h.size ?? 1) / f.x, pen = Math.max(0, (h.line ?? LINE[h.tool]) * ((o.strength ?? 1) < .15 ? .7 : 1) * u - stem), seed = o.seed + (r() * 200 | 0);
+  /** Fractions are made of smaller figures: their line is thinner by nature and gets more help, up to nine tenths of the full line. */
+  const fine = Math.max(pen > .05 ? pen * .6 : 0, .9 * (pen + stem) - .78 * stem);
   const paint = (c: C2D) => {
     c.lineJoin = c.lineCap = 'round'; c.textBaseline = 'alphabetic';
     line.words.forEach((w, i) => {
       const s = spots[i]!, st = w.st; c.save(); c.translate(x + w.x, y + s.dy + (w.x + w.w / 2) * rise); c.rotate(s.a + rise); c.transform(st.wide * s.sc, 0, -lean, s.sc, 0, 0); c.font = cssFont(st.font, st.px); c.lineWidth = pen;
-      const small = /[¼½¾⅛⅜⅝⅞№¹²³]/, put = (t: string, tx: number, ty: number) => { if (t.length > 1 && small.test(t)) { let done = ''; for (const ch of t) { put(ch, tx + c.measureText(done).width, ty); done += ch; } return; } c.fillText(t, tx, ty); if (pen > .05) { c.lineWidth = small.test(t) ? pen * .6 : pen; c.strokeText(t, tx, ty); } }, chars = [...w.text];
+      const small = /[¼½¾⅛⅜⅝⅞№¹²³]/, put = (t: string, tx: number, ty: number) => { if (t.length > 1 && small.test(t)) { let done = ''; for (const ch of t) { put(ch, tx + c.measureText(done).width, ty); done += ch; } return; } c.fillText(t, tx, ty); const l = small.test(t) ? fine : pen; if (l > .05) { c.lineWidth = l; c.strokeText(t, tx, ty); } }, chars = [...w.text];
       if (h.loose || st.track) { let done = ''; for (const ch of chars) { const at = c.measureText(done + ch).width - c.measureText(ch).width + st.track / st.wide * [...done].length; if (h.loose) { const l = h.loose; c.save(); c.translate(at, (rnd(seed, i, done.length) - .5) * 1.9 * l * u); c.rotate((rnd(seed + 7, i, done.length) - .5) * .075 * l); const z = 1 + (rnd(seed + 13, i, done.length) - .5) * .11 * l; c.scale(z, z); put(ch, 0, 0); c.restore(); } else put(ch, at, 0); done += ch; } }
       else put(w.text, 0, 0);
       c.restore();

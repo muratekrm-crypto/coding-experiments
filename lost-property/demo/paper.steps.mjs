@@ -4,7 +4,7 @@ const TEN = ['claim', 'letter', 'label', 'ticket', 'news', 'ledger', 'telegram',
 export default async (page, shot) => {
   const bad = [], el = page.locator('canvas'); await page.waitForFunction(() => document.title === 'ready', null, { timeout: 60000 });
   const snap = async f => { const box = await page.evaluate(() => { const c = document.querySelector('canvas'); return { width: c.width, height: c.height }; }); await page.setViewportSize({ width: Math.max(200, box.width), height: Math.max(200, box.height) }); await shot(`shots/paper/${f}.png`, { fullPage: false }); };
-  const sides = [...TEN.map(t => [t, 0]), ['ticket', 1], ['label', 1], ['wear', 0], ['wear', 1], ['hands1', 0], ['hands2', 0]];
+  const sides = [...TEN.map(t => [t, 0]), ['ticket', 1], ['label', 1], ['wear', 0], ['wear', 1], ['hands1', 0], ['hands2', 0], ['figures1', 0], ['figures2', 0], ['figures-pressed', 0]];
   for (const [id, side] of sides) {
     if (only && !only.includes(id)) continue;
     let r, best = 1e9; for (let i = 0; i < (id === 'claim' || id === 'news' ? 60 : 1) && !(i > 5 && best < (id === 'claim' ? 34 : 60)); i++) { r = await page.evaluate(([i, s, sc]) => demo.show(i, s, 1, sc), [id, side, scale]); best = Math.min(best, r.ms.set + r.ms.draw); if (i > 5) await page.waitForTimeout(40); } // the best of a few: other work on the machine must not fail the check

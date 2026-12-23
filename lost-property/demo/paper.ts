@@ -4,7 +4,7 @@
  */
 import { Kit, type PlateData } from '../src/render/kit.ts';
 import { makeStrings } from '../src/core/strings.ts';
-import { check, HANDS, loadFonts, paper, plain, STAMP_INKS, transcribe, type Block, type Doc, type RegionRect } from '../src/paper/index.ts';
+import { check, HANDS, loadFonts, paper, plain, STAMP_INKS, transcribe, type Block, type Doc, type RegionRect, type Run } from '../src/paper/index.ts';
 import words from '../strings/en/papertest.json';
 import marks from '../strings/en/mark.json';
 
@@ -129,6 +129,11 @@ const DOCS: Record<string, Doc> = {
 /** Every hand, for judging them side by side. */
 const PANGRAM = 'claim.article2';
 for (const [n, part] of [Object.keys(HANDS).slice(0, 21), Object.keys(HANDS).slice(21)].entries()) DOCS[`hands${n + 1}`] = { id: `hands${n + 1}`, w: 1400, h: 60 + part.length * 50, stock: 'form', body: part.flatMap((h, i): Block[] => [{ raw: h, x: 30, y: 60 + i * 50, face: 'ticket', size: 16, id: `n.${h}` }, { key: K('letter.p3'), x: 150, y: 60 + i * 50, hand: h, size: 28, id: h }, { key: K(PANGRAM), x: 850, y: 60 + i * 50, hand: h, size: 28, id: `${h}.b` }, { key: K('ticket.fare'), x: 1290, y: 60 + i * 50, hand: h, size: 28, id: `${h}.c` }]) };
+/** Figures and fractions of every hand: dates, numbers and measurements are evidence. And the two that also occur only pressed in. */
+const rowY = (part: string[], i: number) => { const o = part.indexOf('oriel'); return 60 + i * 60 + (o >= 0 && i >= o ? 22 : 0) + (o >= 0 && i > o ? 12 : 0); };
+const FIGURES = ['0 1 2 3 4 5 6 7 8 9', '⅛ ¼ ⅜ ½ ⅝ ¾ ⅞', '2⅛ 2¼ 2⅜ 2½ 2⅝'], figures = (h: string, y: number, set: Partial<Run> = {}): Block[] => FIGURES.map((raw, j) => ({ raw, x: [150, 700, 1360][j]! + (h === 'oriel' && j === 2 ? 150 : 0), y, hand: h, size: 28, id: `${h}.${j}`, ...set }));
+for (const [n, part] of [Object.keys(HANDS).slice(0, 21), Object.keys(HANDS).slice(21)].entries()) DOCS[`figures${n + 1}`] = { id: `figures${n + 1}`, w: 2020, h: 90 + part.length * 60, stock: 'form', body: part.flatMap((h, i): Block[] => [{ raw: h, x: 30, y: rowY(part, i), face: 'ticket', size: 16, id: `n.${h}` }, ...figures(h, rowY(part, i))]) };
+DOCS['figures-pressed'] = { id: 'figures-pressed', w: 1700, h: 330, stock: 'form', body: ['vaughan', 'edith'].flatMap((h, i): Block[] => [28, 32].flatMap((size, j): Block[] => [{ raw: `${h} ${size}`, x: 30, y: 70 + i * 140 + j * 64, face: 'ticket', size: 16, id: `n.${h}.${size}` }, ...figures(h, 70 + i * 140 + j * 64, { size, strength: .03, press: .85 }).map((b, k) => ({ ...b, id: `${h}.${size}.${k}` }))])) };
 DOCS.wear = {
   id: 'wear', w: 900, h: 640, stock: 'letter', body: [{ flow: [{ key: K('letter.p1') }, { key: K('letter.p2') }, { key: K('rules.r2'), face: 'form', size: 26, lead: 34, hang: 34 }], x: 70, y: 70, w: 760, h: 520, hand: 'nora', size: 30 }, { stamp: 'oval', key: K('certificate.seal'), x: 690, y: 510, size: 26, ink: STAMP_INKS.green }, { stamp: 'box', key: K('claim.stamp'), x: 460, y: 540, size: 30, ink: STAMP_INKS.blue }],
   back: [{ key: K('letter.ps'), x: 110, y: 320, hand: 'nora', size: 30 }],

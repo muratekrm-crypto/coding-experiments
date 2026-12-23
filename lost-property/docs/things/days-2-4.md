@@ -65,3 +65,28 @@ Hunter with lid, plain, worn thin, a ring at the top, no chain.
 Weekly, all lines, week of Mon 1 Nov. Days across (Mon to Sun), hours down (6 to 12). **A hole for every ride, each in the shape of a punch:** a heart, a crescent, a cross, a key, an anchor, a fish, and in the last row of Mon, Tue, Wed **a swallow**. Held against the lamp the light falls through the holes on to the desk (the pleasure).
 - *Regions:* `sign` (*N. Crisp*), `row9`…`row12`, `last`, `edge` (soft from the pocket), `back` (a sum in pencil: 4d a day for a room to sit in).
 **`norman#cuffs`**: white, stiff, like at breakfast. **`dora#lapel`**: pins, a thread of collar cotton.
+
+## Names (contract between things, papers, people and case files)
+
+As in `day-1.md`. Files of words: things of a case in `c05.json` …, finds in `finds.json`, printed and written papers in `papers2.json` … `papers4.json`, people in `people2.json` … `people4.json`.
+
+| Thing or paper | Regions the cases rely on |
+|---|---|
+| `find.fieldbook`, `vaughan.fieldbook` | `label` `strap` `pencil` `ribbon` `stuck` `sketch`; per entry `mon1` `tue2` `wed3` `wed3b` `thu4` `fri5` `fri5b` `sat6` `mon8` `tue9` `wed10` `wed10b` `thu11` `fri12` (`b` = the second half, loose in the evening); older entries `oct14` … (parts named by day; the story opens them) |
+| `c05.hat` | `letters` `band` `lining` `crown` `brim` `ribbon` `tag`; flag `paper` while the strip is in it |
+| `c05.strip` | `date` (running head, 28 October) `goose` `corset` `folds` |
+| tried on | `try:c05.hat@rook`, `try:c05.hat@rook+paper`, `try:c05.hat@ned`, `try:c05.hat@ned+paper` |
+| `rook.hat` (his own, under his arm: region of `rook`) | `rook#hat` |
+| `c06.keys` | `fat` `long` `twin1` `twin2` (this one with the) `wool` `small` `tab` `ring` `wax` `tooth` `tag` |
+| `lil#cuff` · `alfie#tram` | Tuesday: step on, a little bent |
+| `find.plate` | `letters` `chip` `break` `hole` `back` |
+| `room.plate` (inside the cupboard, only there when it is open) | `letters` `chip` `hooks` |
+| `c07.bag` | `buckle1` (steel) `buckle2` (brass) `straps` `handle` `label` (inside it `number` `buckles` `issued`) `lining` `corner` `spot` `tag` |
+| `c07.orange` · `c07.socks` · `c07.envelope` | `skin` · `darning` `toe` · `address` `flap` `shape` (low lamp) |
+| `pym#thumb` `pym#gloves` `pym#collar` | |
+| `c08.case1`, `c08.case2` | `catch1` `catch2` `lid` `label` `corner` `tag`; what lies in them are things of their own: `c08.nightdress` `c08.shoes` `c08.brush` `c08.pincushion` `c08.stub` · `c08.suit` `c08.razor` (`letters`) `c08.collars` `c08.book` (`title` `page`) |
+| `find.tram`, `alfie.tram` | `number` `wheel1` … `wheel4` (the yellow one is `wheel2`) `under` (ALF) `step` `front` `windows` `string` `key` `roof` |
+| `c13.piece` | `break` `edge` |
+| `c09.watch` | `line1` (R) `line2` (E) `line3` (M, with `year`) `lid` `outside` `dial` `hands` `back` `works` `ring` `tag`; `line2` and `line3` only under a low lamp |
+| `c10.ticket` | `sign` `week` `row9` `row10` `row11` `row12` `row14` `row15` `row16` `last` `edge` `sum` (back) `tag`; and one region per shape: `heart` `crescent` `cross` `keyhole` `anchor` `fish` `swallow` |
+| `norman#cuffs` `norman#hat` · `dora#lapel` `dora#bag` · `dot#punch` `dot#rack` · `enid#sleeve` · `maud#sleeves` · `harry#hat` | |
