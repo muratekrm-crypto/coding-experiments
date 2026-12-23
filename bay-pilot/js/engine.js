@@ -1,0 +1,84 @@
+import * as THREE from '../vendor/three.min.js';
+import { U } from './render/uniforms.js';
+import { Atmosphere, sunDirection } from './render/atmosphere.js';
+import { Pipeline } from './render/pipeline.js';
+import { SkyDome } from './render/sky.js';
+import { Shadows } from './render/shadows.js';
+import { fsMaterial, runPass, resetGL } from './render/pass.js';
+import { Terrain } from './world/terrain.js';
+import { Clipmap } from './world/clipmap.js';
+import { City } from './world/city.js';
+import { makeWaves, makeNoise } from './world/water.js';
+import { DataWorker, abs } from './core/worker.js';
+import { PRESETS, detect } from './core/quality.js';
+import { clamp, smooth } from './core/geo.js';
+
+export { U, THREE };
+
+// Owns the renderer, the loaded world and the order in which a frame is drawn.
+export class Engine {
+  constructor(canvas, quality = 'auto') {
+    this.canvas = canvas;
+    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', reversedDepthBuffer: true });
+    r.reversed = r.capabilities.reversedDepthBuffer; r.autoClear = true; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.sortObjects = true; r.info.autoReset = false; r.setPixelRatio(1);
+    this.gl = r.getContext(); this.qname = quality === 'auto' ? detect(this.gl) : quality; this.q = { ...PRESETS[this.qname] }; const max = r.capabilities.maxTextureSize;
+    if (max < 4096) this.q.useHi = false; this.q.shadowRes = Math.min(this.q.shadowRes, max / 2);
+    this.cam = new THREE.PerspectiveCamera(60, 1, 0.8, 300000); this.cam.matrixAutoUpdate = false; this.cam.matrixWorldAutoUpdate = false; if (r.reversed) this.cam._reversedDepth = true;
+    this.pos = new THREE.Vector3(0, 400, 0); this.quat = new THREE.Quaternion(); this.fov = 60; this.near = 0.8;
+    this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = true; this.over = new THREE.Scene(); // over: see-through things drawn after clouds
+    U.tNoise.value = makeNoise(); U.tWaves.value = makeWaves();
+    const white = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); white.needsUpdate = true; U.tCloudShadow.value = white; this.white = white;
+    this.atmo = new Atmosphere(r); this.atmo.setHaze(1.2, 0, 0.3); this.pipe = new Pipeline(r, this.q); this.sky = new SkyDome(r.reversed); this.scene.add(this.sky.mesh);
+    this.shadows = new Shadows(r, { res: this.q.shadowRes, every: this.q.shadowEvery });
+    this.frustum = new THREE.Frustum(); this.m = new THREE.Matrix4(); this.m2 = new THREE.Matrix4(); this.f = new THREE.Vector3(); this.time = 0; this.hour = 10; this.day = 172;
+    this.mComp = fsMaterial('in vec2 vUv; out vec4 o; uniform sampler2D t; void main(){ o=textureLod(t,vUv,0.); }', { t: { value: null } });
+    this.systems = []; this.dyn = 1; this.ms = 16; this.pending = new Set(); this.failed = new Map(); this.focus = null;
+  }
+  setTime(hour, day = this.day) { this.hour = hour; this.day = day; sunDirection(hour, day, U.uSunTrue.value); const s = U.uSunTrue.value; const a = Math.atan2(-s.x, -s.z) + 0.6, e = clamp(0.75 - s.y * 0.5, 0.35, 1.1); U.uMoonDir.value.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)); U.uNight.value = smooth(0.04, -0.09, s.y); }
+
+  async load(progress = () => { }) {
+    const idx = this.index = await (await fetch(abs('data/index.json'))).json(); const w = this.worker = new DataWorker(); let done = 0; const total = 5; const step = (label) => progress(++done / total, label); this.grids = {};
+    const names = ['hi', 'core', 'far']; await Promise.all(names.map(async n => { const g = idx.dem[n], r = await w.run('dem', { url: abs(`data/dem/${n}.png`), g, name: n }); this.grids[n] = { ...g, data: r.data }; step('Arazi'); }));
+    this.terrain = new Terrain(this.grids); this.scene.add(this.terrain.init(this.renderer, { useHi: this.q.useHi, r0: this.q.terrainR0 }));
+    this.clip = new Clipmap(this.renderer, idx.img.map(([res, x, z]) => ({ res, x, z, f: `data/img/${res}_${x}_${z}.webp` })), abs('./'), { size: this.q.clip, levels: 8, aniso: this.q.aniso });
+    this.city = new City(this.renderer, this.q); this.scene.add(this.city.group);
+    for (const c of this.shadows.c) { c.city = this.city.shadowView(); c.scene.add(c.city); if (c.i > 0) { c.terrain = this.terrain.shadowView(); c.scene.add(c.terrain); } }
+    this.ready = true; step('Şehir'); return this;
+  }
+  add(sys) { this.systems.push(sys); return sys; }
+
+  // stream building files around the camera
+  streamCity() {
+    if (this.pending.size >= 2) return; const { x, z } = this.pos; let best = null, bd = this.q.loadR;
+    for (const [fx, fz] of this.index.bld) { const key = fx + ',' + fz; if (this.city.files.has(key) || this.pending.has('c' + key) || (this.failed.get(key) || 0) > performance.now()) continue; const dx = Math.max(fx * 8192 - x, 0, x - fx * 8192 - 8192), dz = Math.max(fz * 8192 - z, 0, z - fz * 8192 - 8192), d = Math.hypot(dx, dz); if (d < bd) { bd = d; best = [fx, fz, key]; } }
+    if (!best) return; const [fx, fz, key] = best; this.pending.add('c' + key);
+    this.worker.run('city', { url: abs(`data/bld/${fx}_${fz}.png`) }).then(d => {
+      while (!this.city.add(key, d)) { let w = null, wd = -1; for (const k of this.city.files.keys()) { const [a, b] = k.split(',').map(Number), q = Math.hypot(a * 8192 + 4096 - this.pos.x, b * 8192 + 4096 - this.pos.z); if (q > wd) { wd = q; w = k; } } if (!w || wd < Math.hypot(fx * 8192 + 4096 - this.pos.x, fz * 8192 + 4096 - this.pos.z)) { this.failed.set(key, performance.now() + 60000); break; } this.city.remove(w); }
+    }, () => this.failed.set(key, performance.now() + 8000)).finally(() => this.pending.delete('c' + key));
+  }
+  busy() { return this.clip.pendingCount + this.pending.size + this.systems.reduce((a, s) => a + (s.pendingCount || 0), 0); }
+
+  resize() { const c = this.canvas, dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(2, Math.round(c.clientWidth * dpr)), h = Math.max(2, Math.round(c.clientHeight * dpr)); if (c.width !== w || c.height !== h) this.renderer.setSize(w, h, false); const pix = w * h, k = Math.min(1, Math.sqrt(this.q.maxPix / pix)) * this.q.scale * this.dyn; this.pipe.resize(w * k, h * k); }
+
+  camera() {
+    const c = this.cam, p = this.pipe; c.fov = this.fov; c.aspect = p.w / p.h; c.near = this.near; c.updateProjectionMatrix(); const e = c.projectionMatrix.elements, rev = this.renderer.reversed;
+    // the nearest tenth of the depth range is kept for the cockpit
+    if (rev) { e[10] *= 0.9; e[14] *= 0.9; } else { e[10] = 0.95 * e[10] - 0.05; e[14] *= 0.95; }
+    c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); c.matrixWorld.makeRotationFromQuaternion(this.quat); c.matrix.copy(c.matrixWorld); c.matrixWorldInverse.copy(c.matrixWorld).invert();
+    const q = c.matrixWorld.elements, ty = Math.tan(this.fov * Math.PI / 360), tx = ty * c.aspect; U.uRX.value.set(q[0], q[1], q[2]).multiplyScalar(tx); U.uRY.value.set(q[4], q[5], q[6]).multiplyScalar(ty); U.uRZ.value.set(-q[8], -q[9], -q[10]);
+    U.uProjZ.value.set(e[10], e[14], rev ? 1 : 0, rev ? 0.9 : 0.05); U.uRes.value.set(p.w, p.h, 1 / p.w, 1 / p.h); U.uCam.value.copy(this.pos); U.uThinK.value = ty / p.h * 0.62;
+    this.m.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); this.frustum.setFromProjectionMatrix(this.m, THREE.WebGLCoordinateSystem, rev); this.f.set(-q[8], -q[9], -q[10]);
+  }
+
+  frame(dt) {
+    const r = this.renderer; r.info.reset(); this.time += dt; U.uTime.value = this.time; this.resize(); this.camera(); const cam = this.pos;
+    this.atmo.update(dt); this.pipe.mA.uniforms.uQ.value.x = Math.min(this.pipe.maxE, 0.33 * Math.pow(14 / Math.max(this.atmo.illum, 1e-4), 0.75)); this.sky.mat.uniforms.uSunE.value.copy(this.atmo.sunE);
+    this.clip.update(cam.x, cam.z); this.clip.flush(this.warm ? 40 : 5); this.streamCity(); for (const s of this.systems) s.update?.(dt, cam, this);
+    this.shadows.update(cam, this.f, (c, fr) => { if (c.terrain) this.terrain.select(c.terrain, fr, cam, 0); this.city.selectShadow(c.city, fr, cam, c.i); for (const s of this.systems) s.shadow?.(c, fr, cam, this); }, this.focus);
+    this.stats = { patches: this.terrain.select(this.terrain.mesh, this.frustum, cam), blocks: this.city.select(this.frustum, cam) }; for (const s of this.systems) s.view?.(this.frustum, cam, this);
+    r.setRenderTarget(this.pipe.main); r.setClearColor(0, 1); r.render(this.scene, this.cam);
+    if (this.clouds) this.clouds.render(this, dt); else { this.mComp.uniforms.t.value = this.pipe.main.texture; runPass(r, this.mComp, this.pipe.comp); }
+    if (this.over.children.length) { r.autoClear = false; r.setRenderTarget(this.pipe.comp); r.render(this.over, this.cam); r.autoClear = true; }
+    this.pipe.finish(dt);
+  }
+}

@@ -1,0 +1,143 @@
+import * as THREE from '../../vendor/three.min.js';
+import { U } from '../render/uniforms.js';
+import { resetGL } from '../render/pass.js';
+
+// Aerial imagery as a clipmap: a texture array where layer L holds a window of
+// imagery at 2^L metres per texel, centred on the camera and addressed
+// toroidally, so memory stays constant however far you fly.
+// Alpha is the land mask: 1 on land, a 0..0.63 ramp over the last 60 m of
+// water towards the shore, 0 in open water.
+const T = 256;
+
+export class Clipmap {
+  constructor(renderer, sources, base, { size = 2048, levels = 8, aniso = 8, cache = 8 } = {}) {
+    this.r = renderer; const gl = this.gl = renderer.getContext();
+    this.N = size; this.nT = size / T; this.levels = levels; this.base = base; this.mips = 6;
+    this.tex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.tex);
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, this.mips, gl.SRGB8_ALPHA8, size, size, levels);
+    const P = (k, v) => gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v);
+    P(gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); P(gl.TEXTURE_MAG_FILTER, gl.LINEAR); P(gl.TEXTURE_WRAP_S, gl.REPEAT); P(gl.TEXTURE_WRAP_T, gl.REPEAT); P(gl.TEXTURE_MAX_LEVEL, this.mips - 1);
+    const ax = gl.getExtension('EXT_texture_filter_anisotropic'); if (ax) gl.texParameterf(gl.TEXTURE_2D_ARRAY, ax.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(aniso, gl.getParameter(ax.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    this.fr = gl.createFramebuffer(); this.fd = gl.createFramebuffer();
+    resetGL(renderer);
+    U.tClip.value = new THREE.ExternalTexture(this.tex);
+    U.uClip.value.set((this.nT / 2 - 0.5) * T * 0.965, 1 / size, levels, size);
+    this.slots = Array.from({ length: levels }, () => Array.from({ length: this.nT * this.nT }, () => null));
+    this.src = new Map();   // resolution -> grid cell -> source image
+    for (const s of sources) {
+      let m = this.src.get(s.res); if (!m) this.src.set(s.res, m = new Map());
+      s.span = s.res * 2048; const gx = Math.floor(s.x / s.span + 1e-6), gz = Math.floor(s.z / s.span + 1e-6);
+      s.ox = s.x - gx * s.span; s.oz = s.z - gz * s.span; m.set(`${gx},${gz}`, s);
+    }
+    this.cache = new Map(); this.cacheMax = cache; this.queue = []; this.ready = []; this.active = 0; this.loading = 0; this.maxLoads = 3; this.failed = 0;
+  }
+  findSource(res, wx, wz) {
+    const m = this.src.get(res); if (!m) return null;
+    const s0 = m.values().next().value;
+    return m.get(`${Math.floor((wx - s0.ox) / s0.span)},${Math.floor((wz - s0.oz) / s0.span)}`) || null;
+  }
+  plan(l, tx, tz) {   // finest source that matches this level 1:1 or 2:1
+    const res = 1 << l, w = T * res, x = (tx + 0.5) * w, z = (tz + 0.5) * w;
+    const a = this.findSource(res, x, z), b = this.findSource(res / 2, x, z);
+    return l === 1 ? b || a : a || b;
+  }
+  update(cx, cz) {
+    let changed = false;
+    for (let l = this.levels - 1; l >= 0; l--) {
+      const w = T * (1 << l), x0 = Math.round(cx / w) - this.nT / 2, z0 = Math.round(cz / w) - this.nT / 2;
+      for (let j = 0; j < this.nT; j++) for (let i = 0; i < this.nT; i++) {
+        const tx = x0 + i, tz = z0 + j, si = ((tx % this.nT) + this.nT) % this.nT, sj = ((tz % this.nT) + this.nT) % this.nT, k = sj * this.nT + si, s = this.slots[l][k];
+        if (s && s.tx === tx && s.tz === tz) continue;
+        const n = this.slots[l][k] = { l, tx, tz, si, sj, src: this.plan(l, tx, tz), own: false, busy: false, retry: 0 };
+        if (l < this.levels - 1) { this.fill(n); changed = true; }
+        if (n.src) this.queue.push(n);
+      }
+    }
+    if (changed) resetGL(this.r);
+    if (this.queue.length) {
+      this.queue = this.queue.filter(s => this.slots[s.l][s.sj * this.nT + s.si] === s && !s.own);
+      const pr = s => { const w = T * (1 << s.l); return Math.max(Math.abs((s.tx + 0.5) * w - cx), Math.abs((s.tz + 0.5) * w - cz)) / w - s.l * 1.2; };
+      this.queue.sort((a, b) => pr(a) - pr(b));
+    }
+    this.pump();
+  }
+  // take the coarser level as a stand-in until real imagery arrives
+  fill(s) {
+    const gl = this.gl, N = this.N, H = T / 2, l = s.l + 1, sx = (((s.tx * H) % N) + N) % N, sy = (((s.tz * H) % N) + N) % N;
+    gl.disable(gl.SCISSOR_TEST);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.fr); gl.framebufferTextureLayer(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, this.tex, 0, l);
+    gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.fd); gl.framebufferTextureLayer(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, this.tex, 0, s.l);
+    gl.blitFramebuffer(sx, sy, sx + H, sy + H, s.si * T, s.sj * T, (s.si + 1) * T, (s.sj + 1) * T, gl.COLOR_BUFFER_BIT, gl.LINEAR);
+    this.mipmap(s);
+  }
+  mipmap(s) {
+    const gl = this.gl; let x = s.si * T, y = s.sj * T, w = T;
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, this.fr); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this.fd);
+    for (let m = 1; m < this.mips; m++) {
+      gl.framebufferTextureLayer(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, this.tex, m - 1, s.l); gl.framebufferTextureLayer(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, this.tex, m, s.l);
+      gl.blitFramebuffer(x, y, x + w, y + w, x >> 1, y >> 1, (x + w) >> 1, (y + w) >> 1, gl.COLOR_BUFFER_BIT, gl.LINEAR); x >>= 1; y >>= 1; w >>= 1;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  cascade(s) {   // refresh finer stand-ins after a coarser tile got real pixels
+    if (!s.l) return; const l = s.l - 1;
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) {
+      const tx = s.tx * 2 + i, tz = s.tz * 2 + j, si = ((tx % this.nT) + this.nT) % this.nT, sj = ((tz % this.nT) + this.nT) % this.nT, c = this.slots[l][sj * this.nT + si];
+      if (c && c.tx === tx && c.tz === tz && !c.own) { this.fill(c); this.cascade(c); }
+    }
+  }
+  bitmap(src) {
+    let e = this.cache.get(src.f);
+    if (e) { this.cache.delete(src.f); this.cache.set(src.f, e); return e; }
+    e = { refs: 0, bmp: null }; this.loading++;
+    e.p = fetch(this.base + src.f).then(r => { if (!r.ok) throw new Error(`${src.f}: ${r.status}`); return r.blob(); })
+      .then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
+      .then(b => { e.bmp = b; this.loading--; return b; }, err => { this.loading--; this.failed++; this.lastError = String(err); this.cache.delete(src.f); throw err; });
+    this.cache.set(src.f, e);
+    for (const [k, v] of this.cache) { if (this.cache.size <= this.cacheMax) break; if (v !== e && v.bmp && !v.refs) { v.bmp.close(); this.cache.delete(k); } }
+    return e;
+  }
+  pump() {
+    const now = performance.now();
+    for (let q = 0; q < this.queue.length && this.active < 10; q++) {
+      const s = this.queue[q]; if (s.busy || s.own || s.retry > now) continue;
+      if (!this.cache.has(s.src.f) && this.loading >= this.maxLoads) continue;
+      s.busy = true; this.active++;
+      const src = s.src, w = T * (1 << s.l), px = w / src.res, sx = (s.tx * w - src.x) / src.res, sy = (s.tz * w - src.z) / src.res, e = this.bitmap(src); e.refs++;
+      e.p.then(b => createImageBitmap(b, sx, sy, px, px, { premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(px !== T ? { resizeWidth: T, resizeHeight: T, resizeQuality: 'medium' } : {}) }))
+        .then(b => { this.ready.push([s, b]); }, err => { this.lastError = String(err); s.retry = performance.now() + 4000; s.busy = false; })
+        .finally(() => { this.active--; e.refs--; });
+    }
+  }
+  // upload finished tiles, a few per frame
+  flush(max = 6) {
+    if (!this.ready.length) return 0; const gl = this.gl; let n = 0;
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    this.ready.sort((a, b) => b[0].l - a[0].l);
+    while (this.ready.length && n < max) {
+      const [s, b] = this.ready.shift();
+      if (this.slots[s.l][s.sj * this.nT + s.si] === s) {
+        gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.tex);
+        gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, s.si * T, s.sj * T, s.l, T, T, 1, gl.RGBA, gl.UNSIGNED_BYTE, b);
+        gl.bindTexture(gl.TEXTURE_2D_ARRAY, null); gl.disable(gl.SCISSOR_TEST);
+        s.own = true; this.mipmap(s); this.cascade(s); n++;
+      }
+      b.close();
+    }
+    resetGL(this.r); return n;
+  }
+  get pendingCount() { let n = this.ready.length; for (const s of this.queue) if (!s.own && !s.retry) n++; return n; }
+  dispose() { this.gl.deleteTexture(this.tex); this.gl.deleteFramebuffer(this.fr); this.gl.deleteFramebuffer(this.fd); for (const e of this.cache.values()) e.bmp?.close(); }
+}
+
+// Imagery lookup with explicit gradients, blending to the next level near the window edge
+export const CLIP_GLSL = /* glsl */`
+uniform sampler2DArray tClip; uniform vec4 uClip;
+vec4 clipTex(vec2 w,vec2 dx,vec2 dy){
+  vec2 q=abs(w-uCam.xz); float m=max(q.x,q.y)/uClip.x, l=ceil(max(0.,log2(max(m,1e-4)))), s=uClip.y*exp2(-l);
+  l=min(l,uClip.z-1.); vec4 c=textureGrad(tClip,vec3(w*s,l),dx*s,dy*s); float t=smoothstep(.8,1.,m*exp2(-l));
+  if(t>0.&&l<uClip.z-1.) c=mix(c,textureGrad(tClip,vec3(w*s*.5,l+1.),dx*s*.5,dy*s*.5),t);
+  return c;
+}
+`;
