@@ -1,5 +1,5 @@
 import { Container, Sprite, Texture } from 'pixi.js'
-import { makeCanvas } from '../../art/canvas.ts'
+import { makeCanvas, type Canvas } from '../../art/canvas.ts'
 import { boxOfArt, painted } from '../../art/hide.ts'
 import { ink } from '../../art/palette.ts'
 import { curve, loop } from '../../art/path.ts'
@@ -108,10 +108,8 @@ export class Flag extends Container {
     const words = text && setWords([`[home] ${text}`], letters)
     // Steps of ten, so that a price that rolls does not cut a new flag for every number.
     const width = words ? Math.ceil(widthOf(`[home] ${text}`) / 10) * 10 : 0
-    const art = words ? (flags[width] ??= flagArt(width)) : door
-    const box = boxOfArt(art)
-    const hide = painted(art, this.#scale)
-    ctx.drawImage(hide.canvas, box.x, box.y, hide.w, hide.h)
+    const { canvas: hide, x, y, w, h } = cutOut(width, this.#scale)
+    ctx.drawImage(hide, x, y, w, h)
     if (words) {
       const size = Math.min(1, (width - 26) / words.lines[0]!.width)
       ctx.translate((width - 6) / 2, -2)
@@ -123,4 +121,20 @@ export class Flag extends Container {
   }
 }
 
-const flags: Record<number, Art> = {}
+interface Cut { canvas: Canvas; x: number; y: number; w: number; h: number }
+const cuts = new Map<string, Cut>()
+
+/** The leather of a flag of this width, or of the door for 0, painted once: a price rolls in every frame. */
+function cutOut(width: number, scale: number): Cut {
+  const key = `${width} ${scale}`
+  let cut = cuts.get(key)
+  if (!cut) {
+    const art = width ? flagArt(width) : door
+    const { x, y } = boxOfArt(art)
+    const { canvas, w, h } = painted(art, scale)
+    // Ten widths at most; only another window size brings more.
+    if (cuts.size > 24) cuts.clear()
+    cuts.set(key, (cut = { canvas, x, y, w, h }))
+  }
+  return cut
+}

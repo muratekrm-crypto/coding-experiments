@@ -10,7 +10,7 @@ class NoCanvas {
   }
 
   getContext(): object {
-    const answers: Record<PropertyKey, unknown> = { measureText: (text: string) => ({ width: text.length * 10 }) }
+    const answers: Record<PropertyKey, unknown> = { measureText: (text: string) => ({ width: text.length * 50 }) }
     return new Proxy({}, { get: (_, key) => answers[key] ?? (() => undefined), set: () => true })
   }
 }
@@ -18,6 +18,7 @@ Object.assign(globalThis, { OffscreenCanvas: NoCanvas, Path2D: class {} })
 
 /** What `cards/paint.ts` exports, without paint: `vi.mock('…/cards/paint.ts', () => import('./hand-paint.ts'))`. */
 export const handUnit = 132 / 240
+export const haloMargin = 40
 export const magnified = { hand: 1.25, close: 2.2 }
 
 const picture = (): Texture => Texture.WHITE
@@ -33,6 +34,6 @@ export class Workshop {
   chalk = picture
   badge = tied
   ribbon = tied
-  prepare(): void {}
+  prepare(): Iterable<void> { return [] }
   release(): void {}
 }

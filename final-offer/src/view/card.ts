@@ -4,7 +4,7 @@ import { cardLayout, cardSize, type Rarity } from '../art/frame.ts'
 import { mix, type CardType } from '../art/palette.ts'
 import { bent, flat, Leaf, showsBack, type Bend } from './cards/leather.ts'
 import { Flag, type Omen } from './cards/flag.ts'
-import { handUnit, magnified, Workshop, type Print, type Tied } from './cards/paint.ts'
+import { haloMargin, handUnit, magnified, Workshop, type Print, type Tied } from './cards/paint.ts'
 import { drawWords, fitWords, rollOf, setRolling, type Words } from './cards/words.ts'
 import { colours, type Motion, type SceneContext, type Spring, type Stage } from './engine/index.ts'
 
@@ -69,8 +69,7 @@ function workshopOf(stage: Stage): Workshop {
 /** Paints what these cards need, a few at a time. Await it before a scene enters; a card that was not prepared is painted when it is made. */
 export async function prepareCards(stage: Stage, faces: Iterable<Pick<CardFace, 'id' | 'name' | 'type' | 'rarity' | 'junk'>>): Promise<void> {
   for (const face of faces) {
-    workshopOf(stage).prepare(face)
-    await new Promise((resolve) => setTimeout(resolve))
+    for (const _ of workshopOf(stage).prepare(face)) await new Promise((resolve) => setTimeout(resolve))
   }
 }
 
@@ -84,8 +83,7 @@ export function lanternSlide(stage: Stage, id: string): Sprite {
 }
 
 const whole = { x: 0, y: 0, w: cardSize.w, h: cardSize.h }
-const margin = 40
-const around = { x: -margin, y: -margin, w: cardSize.w + 2 * margin, h: cardSize.h + 2 * margin }
+const around = { x: -haloMargin, y: -haloMargin, w: cardSize.w + 2 * haloMargin, h: cardSize.h + 2 * haloMargin }
 /** Where the line stands, with room for its outline. */
 const lineRoom = { x: 22, y: 235, w: 196, h: 74 }
 const lineMiddle = { x: lineRoom.x + lineRoom.w / 2, y: lineRoom.y + lineRoom.h / 2 }
@@ -334,7 +332,7 @@ export class Card extends Container {
     this.#front = borrow(workshop.card(face, this.#print))
     this.#back = borrow(workshop.back())
     this.#body.texture = this.#front
-    this.#shadow.texture = this.#halo.texture = borrow(workshop.halo(face, margin))
+    this.#shadow.texture = this.#halo.texture = borrow(workshop.halo(face, haloMargin))
     this.#puff.texture = borrow(workshop.puff())
     this.#chalk.texture = borrow(workshop.chalk())
     const scale = handUnit * magnified[this.#print] * this.#sharpness

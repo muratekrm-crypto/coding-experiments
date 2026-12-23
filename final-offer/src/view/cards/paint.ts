@@ -28,6 +28,9 @@ export type Print = keyof typeof magnified
 /** A small thing on a string: its hole is at `at`, in card units from the left upper corner of the picture. */
 export interface Tied { texture: Texture; at: { x: number; y: number }; scale: number }
 
+/** Card units of air around the light behind a card. */
+export const haloMargin = 40
+
 /** The slides are painted once, large enough for the close up and for the lantern picture, and shrunk for everything else. */
 const slideScale = 1.1
 
@@ -41,6 +44,8 @@ export class Workshop {
   readonly #pictures = new Map<string, { texture: Texture; users: number }>()
   readonly #canvases = new Map<string, Canvas>()
   #sharpness = 1
+  /** How many pictures so far. */
+  #painted = 0
 
   /** Steps of a quarter: a window that is dragged wider does not repaint everything at every pixel. */
   get sharpness(): number { return this.#sharpness }
@@ -51,10 +56,23 @@ export class Workshop {
     this.#canvases.clear()
   }
 
-  /** Paints now what a card with this look will need, so that nothing has to be painted when it appears. */
-  prepare(look: CardLook): void {
-    this.release(this.card(look, 'hand'))
-    this.release(this.slide(look.id))
+  /** Paints what a card with this look will need, so that nothing has to be painted when it appears. Stops after every picture. */
+  *prepare(look: CardLook): Generator<void> {
+    const paint = (take: () => Texture) => () => this.release(take())
+    const steps = [
+      paint(() => this.slide(look.id)),
+      paint(() => this.card(look, 'hand')),
+      paint(() => this.halo(look, haloMargin)),
+      () => this.#leather(look, handUnit * magnified.close * this.#sharpness),
+      paint(() => this.back()),
+      paint(() => this.chalk()),
+      paint(() => this.puff()),
+    ]
+    for (const step of steps) {
+      const before = this.#painted
+      step()
+      if (this.#painted > before) yield
+    }
   }
 
   card(look: CardLook, print: Print): Texture {
@@ -169,7 +187,10 @@ export class Workshop {
   #take(key: string, paint: () => Canvas): Texture {
     let picture = this.#pictures.get(key)
     if (picture) this.#pictures.delete(key)
-    else picture = { texture: Texture.from({ resource: paint() }, true), users: 0 }
+    else {
+      this.#painted++
+      picture = { texture: Texture.from({ resource: paint() }, true), users: 0 }
+    }
     // The map keeps the order in which things were asked for.
     this.#pictures.set(key, picture)
     picture.users++
@@ -190,18 +211,24 @@ export class Workshop {
 
   #printCard(look: CardLook, scale: number): Canvas {
     const { canvas, ctx } = makeCanvas(cardSize.w * scale, cardSize.h * scale)
-    const words = nameOf(look)
-    const rows = look.junk || words.lines.length < 2 ? 1 : 2
     const { window } = cardLayout
     ctx.scale(canvas.width / cardSize.w, canvas.height / cardSize.h)
     ctx.imageSmoothingQuality = 'high'
     ctx.drawImage(this.#slide(look.id), window.x, window.y, window.w, window.h)
-    const edge = look.junk ? 'junk' : `${look.type} ${look.rarity} ${rows}`
-    ctx.drawImage(this.#blank(edge, scale, () => (look.junk ? { junk: true } : { type: look.type, rarity: look.rarity, rows })), 0, 0, cardSize.w, cardSize.h)
-    const place = rows === 1 ? cardLayout.name : cardLayout.longName
+    const { leather, words, place } = this.#leather(look, scale)
+    ctx.drawImage(leather, 0, 0, cardSize.w, cardSize.h)
     ctx.translate(place.x, place.y)
     drawWords(ctx, words, place.colour, 0, scale)
     return canvas
+  }
+
+  /** The leather for this look, and where its name stands on it. */
+  #leather(look: CardLook, scale: number): { leather: Canvas; words: Words; place: { x: number; y: number; colour: string } } {
+    const words = nameOf(look)
+    const rows = look.junk || words.lines.length < 2 ? 1 : 2
+    const edge = look.junk ? 'junk' : `${look.type} ${look.rarity} ${rows}`
+    const leather = this.#blank(edge, scale, () => (look.junk ? { junk: true } : { type: look.type, rarity: look.rarity, rows }))
+    return { leather, words, place: rows === 1 ? cardLayout.name : cardLayout.longName }
   }
 
   /** Leather without words, and without a slide in its window. */
@@ -228,7 +255,10 @@ export class Workshop {
 
   #keep(key: string, paint: () => Canvas): Canvas {
     let canvas = this.#canvases.get(key)
-    if (!canvas) this.#canvases.set(key, (canvas = paint()))
+    if (!canvas) {
+      this.#painted++
+      this.#canvases.set(key, (canvas = paint()))
+    }
     return canvas
   }
 }
