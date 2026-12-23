@@ -8,6 +8,7 @@ import { createBubble, type Bubble } from '../../../src/view/haggle/bubble.ts'
 import { createNamePlate, type NamePlate, type Who } from '../../../src/view/haggle/plate.ts'
 import type { Rect } from '../../../src/view/haggle/places.ts'
 import { createReceipt, receiptPicture, type Receipt, type ReceiptLine } from '../../../src/view/haggle/receipt.ts'
+import { createShelf, type Shelf } from '../../../src/view/haggle/shelf.ts'
 import { createSpeech, type Speech } from '../../../src/view/haggle/speech.ts'
 import { createPriceTag, type PriceTag } from '../../../src/view/haggle/tag.ts'
 import { createStill, photograph, type Still } from './still.ts'
@@ -16,7 +17,7 @@ declare global {
   interface Window { table?: Demo }
 }
 
-interface Parts { tag: PriceTag; beads: Beads; plate: NamePlate; bubble: Bubble; speech: Speech; receipt: Receipt }
+interface Parts { tag: PriceTag; beads: Beads; plate: NamePlate; bubble: Bubble; speech: Speech; receipt: Receipt; shelf: Shelf }
 const tagBox: Rect = { x: 482, y: 0, width: 316, height: 146 }
 const plateBox: Rect = { x: 858, y: 0, width: 260, height: 150 }
 
@@ -113,7 +114,12 @@ const tableScene: SceneMaker = (context) => {
       receipt.set(sale.slice(0, 2))
       front.addChild(receipt.view)
 
-      parts = { tag, beads, plate, bubble, speech, receipt }
+      const shelf = createShelf(context, { look: () => log.push('look through the pile') })
+      shelf.view.position.set(1062, 500)
+      shelf.set({ pile: { price: 6, charm: 4, scheme: 3 }, free: true, favours: 3, newHand: 1, hands: true })
+      front.addChild(shelf.view)
+
+      parts = { tag, beads, plate, bubble, speech, receipt, shelf }
     },
     update() {
       parts.bubble.follow(people.guest)

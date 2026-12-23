@@ -64,6 +64,14 @@ const parts = {
     'eight': 'parts.receipt.set(sale)',
     'large': "parts.receipt.set([...sale, { sign: '[stool]', what: 'Auntie with the Bag', change: '+1.253 [sack]', sum: 90.13e6 }]); parts.receipt.stamp({ word: 'GONE', lost: true })",
   }),
+  shelves: () => states('shelves', { x: 1000, y: 470, width: 280, height: 250 }, 4, {
+    'at the start': "parts.shelf.set({ pile: { price: 6, charm: 4, scheme: 3 }, free: true, favours: 3, newHand: 1, hands: false })",
+    'the hand is there': "parts.shelf.set({ pile: { price: 6, charm: 4, scheme: 3 }, free: true, favours: 3, newHand: 1, hands: true })",
+    'swallowed, poor': "parts.shelf.set({ pile: { price: 1, charm: 0, scheme: 2, junk: 1 }, free: false, favours: 1, newHand: 2, hands: true })",
+    'rich, a big pile': "parts.shelf.set({ pile: { price: 21, charm: 14, scheme: 12, junk: 3 }, free: true, favours: 27, newHand: 4, hands: true }); engine.input.pointer.move(1062, 540)",
+    'nothing': "parts.shelf.set({ pile: { price: 0, charm: 0, scheme: 0 }, free: false, favours: 0, newHand: null, hands: false })",
+  }),
+  taking: () => strip('taking', "parts.shelf.to({ pile: { price: 5, charm: 4, scheme: 3 }, free: false, favours: 4, newHand: 1, hands: true })", { before: "parts.shelf.set({ pile: { price: 6, charm: 4, scheme: 3 }, free: true, favours: 3, newHand: 1, hands: false })", clip: { x: 1000, y: 470, width: 280, height: 250 }, columns: 6 }),
   wall: () => states('wall', stage, 2, {
     'finished': "still.view.parent.addChild(picture(sale, { word: 'SOLD' })).position.set(300, 100); still.view.parent.addChild(picture([...sale, ...sale, ...sale], { word: 'GONE', lost: true }, 9)).position.set(600, 100)",
     'wound back': "parts.receipt.set([...sale, ...sale]); engine.input.pointer.move(1200, 600)",

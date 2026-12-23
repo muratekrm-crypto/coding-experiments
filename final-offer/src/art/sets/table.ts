@@ -157,6 +157,44 @@ export function stampFrame(width: number, height: number, dye: Dye): Sheet {
   return { d: `${frame(0)}${frame(4.5)}`, dye, ink: 0, edge: 0 }
 }
 
+// ---- the shelf at the right
+
+/** The big tag for the end of the talking. 0, 0 is the nail. */
+export const handsSize = { width: 108, height: 86 }
+const handsOutline = (grow: number): string => {
+  const x = handsSize.width / 2 + grow, bottom = handsSize.height + grow
+  return loop(`-13,${-9 - grow}! 0,${-11 - grow} 13,${-9 - grow}! 22,${4 - grow} ${x - 9},${9 - grow}! ${x - 1},${12 - grow} ${x},${22 - grow}! ${x + 1},50 ${x - 1},${bottom - 9}! ${x - 3},${bottom - 1} ${x - 11},${bottom}! 0,${bottom + 1.5} ${-x + 11},${bottom}! ${-x + 3},${bottom - 1} ${-x + 1},${bottom - 9}! ${-x - 1},50 ${-x},${22 - grow}! ${-x + 1},${12 - grow} ${-x + 9},${9 - grow}! -22,${4 - grow}`)
+}
+const handstag: Sheet[] = [
+  { d: handsOutline(0), dye: ['#8d4a2a', '#4d2116'], ink: 4, edge: 0.7 },
+  { d: handsOutline(-4.5), dye: ['#ffcb45', '#ee7d10'], ink: 2.2, edge: 0.6, rows: [{ d: handsOutline(-9.5), gap: 10, r: 1.1 }] },
+  { d: `${oval(0, 0, 8)}${oval(0, 0, 3)}`, dye: ['#fff0c4', '#d9a24a'], ink: 2.4, edge: 0.4 },
+]
+
+/** The pile from the front: backs of tricks, the lower ones a little farther down. 0, 0 is the middle of its foot. */
+export function pileOf(layers: number): Art {
+  const x = 23, high = 50
+  const back = (y: number): string => loop(`${-x + 4},${y - high}! 0,${y - high - 0.6} ${x - 4},${y - high}! ${x - 1},${y - high + 1} ${x},${y - high + 5}! ${x},${y - 4}! ${x - 1},${y - 1} ${x - 4},${y}! ${-x + 4},${y}! ${-x + 1},${y - 1} ${-x},${y - 4}! ${-x},${y - high + 5}! ${-x + 1},${y - high + 1}`)
+  const under = Array.from({ length: Math.max(0, layers - 1) }, (_, i): Sheet => ({ d: back(-i * 2), dye: i % 2 ? ['#c98a4e', '#8a5230'] : ['#a5633a', '#6d3a28'], ink: 1.8, edge: 0.2 }))
+  const y = -Math.max(0, layers - 1) * 2
+  return [...under, {
+    d: back(y), dye: ['#8c2049', '#4f1238'], ink: 3, edge: 0.6,
+    rows: [{ d: loop(`${-x + 5},${y - high + 5}! ${x - 5},${y - high + 5}! ${x - 5},${y - 5}! ${-x + 5},${y - 5}!`), gap: 6.5, r: 1.1 }],
+  }]
+}
+
+/** A tea glass, thick at the foot. 0, 0 is the middle of its foot. The water is a piece of its own, so that it can be drunk. */
+const tumbler: Sheet[] = [
+  { d: loop('-15,-44! 0,-42.5 15,-44! 11,-30 11,-24 14.5,-9! 12,-1 0,0 -12,-1 -14.5,-9! -11,-24 -11,-30'), dye: ['#a9b9d6', '#5f6d92'], ink: 3, edge: 0.2, lines: [{ d: curve('-9.5,-38 -6.6,-28 -8.8,-13'), w: 2.4, colour: '#ffffff' }] },
+]
+const water: Sheet = { d: loop('-13,-36! 0,-34.6 13,-36! 9.6,-28 10,-22 12.6,-9! 10,-3.5 0,-3 -10,-3.5 -12.6,-9! -10,-22 -9.6,-28'), dye: ['#7fe0ff', '#2a96dc'], ink: 0, edge: 0.3, holes: [{ x: 4, y: -13, r: 1.4 }, { x: -3, y: -20, r: 1.1 }] }
+
+/** The board they stand on. 0, 0 is the middle of its upper edge. */
+const board: Sheet = {
+  d: loop('-49,0! 0,-1 49,0! 52,5 50,20! 0,22 -50,20! -52,5'), dye: ['#7c4030', '#401a24'], ink: 3.6, edge: 0.8,
+  lines: [{ d: 'M-44,5L43,4', w: 1.2, colour: '#1a0b1260' }],
+}
+
 /** The lath on the front edge of the stage in which the beads run, its middle at 0, 0. */
 export function lath(width: number): Art {
   const x = width / 2
@@ -192,6 +230,10 @@ export const sets: SetDef[] = [
   { id: 'puff', art: puff(8) },
   { id: 'stick', art: stick },
   { id: 'till', art: till },
+  { id: 'handstag', art: handstag },
+  { id: 'tumbler', art: tumbler },
+  { id: 'water', art: water },
+  { id: 'board', art: board },
   { id: 'worrybead', art: amber(['#ffc23c', '#e8650f'], { holes: [{ x: -3, y: -3.4, r: 2.6, shape: 'drop', turn: 50 }] }) },
   { id: 'worrybead-silent', art: amber(['#8f7bea', '#4a3aa8'], { holes: [-5, 0, 5].map((x) => ({ x, y: 0, r: 1.7 })) }) },
   { id: 'worrybead-fallen', art: amber(['#6b4038', '#3d1f28'], { edge: 1 }) },
