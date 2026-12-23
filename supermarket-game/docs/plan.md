@@ -2,7 +2,7 @@
 
 Everything that has to be done, in order, with proof for each step. A new session can carry on from this file alone: read `brief.md`, then this file from the top, then continue with the first open task whose dependencies are done.
 
-**Now:** milestone 1, foundation. A01, A05, A09, A10 and A15 are done. Running since 23 December 2026: A02, A06, A11, A13, A14, A16, B02, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, B01 to B19 and C01 to C19 (B14 to B16 share `looks.md`, all reviews use `critic.md`). Those of milestone 2 were written before the slice existed: check them against it before use.
+**Now:** milestone 1, foundation. A01, A05, A09, A10 and A15 are done. Running since 23 December 2026: A02, A06, A11, A13, A14, A16, B02, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, B01 to B19, C01 to C19 and D01 to D19 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, all reviews use `critic.md`). Those of milestones 2 and 3 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
 **Decided while building:** prices belong to products, not to slots (A01). Boxes show front and right side on their label picture and repeat them behind (`LabelArea` in `src/data/types.ts`). Whatever is ordered before going to bed arrives next morning, every day of the week (A10). A product id is brand + name.
 **Published build:** none yet. *(Artifact link, slug and version go here.)*
 
@@ -388,7 +388,7 @@ Level 4 · after: C13 · **todo**
 
 #### D03, D04, D05 The cast I, II, III
 Level 4 each · after: D02 · **todo**
-**Goal.** 14 or 15 people each: recipe, portrait, walk, signature.
+**Goal.** 14 or 15 people each: recipe, portrait, walk, signature, as in `cast.md`; Cousin Bram.
 **Files.** `art/people/cast/**`, `src/data/cast/**` (their own files).
 **Check.** Portrait sheet, silhouettes told apart at 8 m, strips.
 
@@ -406,13 +406,13 @@ Level 3 · after: C19 · **todo**
 
 #### D08 Cards and corkboard
 Level 3 · after: D01 · **todo**
-**Goal.** Loyalty cards that fill with what one learns, stamps that come down, map of the town, share of the town, letters.
+**Goal.** Loyalty cards that fill with what one learns, stamps that come down, strings between people whose stories belong together, map of the town, share of the town, letters.
 **Files.** `src/ui/corkboard/**`, `src/game/corkboard/**`.
 **Check.** Every note on a card was really observed. Pictures.
 
 #### D09, D10, D11 Forty-eight stories I, II, III
 Level 3 each · after: D07 · **todo**
-**Goal.** 16 people each: three beats, requests, remarks in their own voice, the threads of `content.md` C.
+**Goal.** 16 people each: three beats, requests, remarks in their own voice, the threads of `cast.md`.
 **Files.** `src/data/story/people/**` (their own files).
 **Check.** Read aloud test by a reviewer: who is speaking can be guessed without the name; facts agree across files.
 

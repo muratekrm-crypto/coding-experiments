@@ -117,6 +117,8 @@ Steps can be bought in any order that keeps rooms connected. The table shows the
 
 ## C. The cast: 48 regulars in 30 households
 
+*Looks, habits, joys, grudges and stories of all 48, and the threads that join them, are in `cast.md`.*
+
 "Week" is the week in which the person first comes in. "Favour" is what five stamps bring (staff can be hired from three).
 
 **Places on the street (9)**
@@ -385,7 +387,7 @@ Bulkhead's own goods (seen in flyers and other people's bags): grey-blue and yel
 | 9 | Before Opening | solo electric piano | slow, sparse | morning |
 | 10 | Cash Up | double bass and brushes | slow swing | evening |
 | 11 | Regatta | Harbour Brass | brass and drums | festivals, spring and summer |
-| 12 | Long Table | everybody | round dance | Harvest Supper |
+| 12 | Long Table | everybody | round dance; begins with the four bars Nela hums (`cast.md`, thread 3) | Harvest Supper |
 | 13 | Snow on the Slipway | celesta and strings | quiet | winter, snow |
 | 14 | The Last Lamp | full band | finale, theme returns | ending, credits |
 
