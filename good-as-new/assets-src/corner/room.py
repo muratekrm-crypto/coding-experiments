@@ -10,12 +10,14 @@ Walls are drawn flat, as seen from inside: `a` along the wall to the right, `b` 
 import numpy as np
 
 from lib import *
+from lib.curves import area
+from lib.lean import brick, cut_out, face, ink, jagged, links, put, showing, stroke, wire
 from lib.ops import tree
 from lib.shape import rotation
 from lib.solids import fill, inset, inside, tidy
 
 from corner import things as t
-from corner.things import area, ball_of_points, block, cut_out, face, ink, jagged, put, showing, turned_ as turned, wire
+from corner.things import ball_of_points, turned_ as turned
 
 PACK = 'corner_room'
 LIMIT = 110_000
@@ -326,9 +328,9 @@ def reveal() -> Shape:
     """The depth of the wall round the doorway, rounded by fifty years of shoulders and bumpers."""
     x0, x1, high = OPEN
     outer = [
-        block(0.28, 3.24, 0.27, 0.02, (0, 5, 0)).move(x1 + 0.14, 0, DOOR + 0.139).dent((x1, 0.55, DOOR), 0.22, 0.03, 'x'),
-        block(0.28, 3.24, 0.27, 0.02, (0, 5, 0)).move(x0 - 0.14, 0, DOOR + 0.139),
-        block(4.0, 0.3, 0.27, 0.02, (6, 0, 0)).move((x0 + x1) / 2, high, DOOR + 0.139)
+        brick(0.28, 3.24, 0.27, 0.02, (0, 5, 0)).move(x1 + 0.14, 0, DOOR + 0.139).dent((x1, 0.55, DOOR), 0.22, 0.03, 'x'),
+        brick(0.28, 3.24, 0.27, 0.02, (0, 5, 0)).move(x0 - 0.14, 0, DOOR + 0.139),
+        brick(4.0, 0.3, 0.27, 0.02, (6, 0, 0)).move((x0 + x1) / 2, high, DOOR + 0.139)
     ]
     return join(outer).material('plaster', 'plaster_green')
 
@@ -390,13 +392,13 @@ def floor(pack: Pack, still) -> None:
     pack.add('floor-spills', join([face(s, 0.0055) for s in spills]).material('resin', 'oil_old').wear(bare=0, dirt=0.2), parent=still)
     # The old master writes on the floor what he can't be bothered to shout.
     words = ink('DİNLE.', 0.17, 'brush', fine=0.6).turn(y=172).move(-0.62, 0.0075, -3.52)
-    lines_ = [face(t.stroke(q, 0.013), 0.0075) for q in ([(-1.12, 3.33), (-0.72, 3.27), (-0.2, 3.3)], )]
+    lines_ = [face(stroke(q, 0.013), 0.0075) for q in ([(-1.12, 3.33), (-0.72, 3.27), (-0.2, 3.3)], )]
     pack.add('floor-chalk', join(words, *lines_).material('paper', 'white').wear(bare=0, dirt=0.5), parent=still)
 
     pack.add('pit', pit_walls(), parent=still)
     pack.add('pit-frame', pit_frame(), parent=still)
     for i, (z, turn, colour) in enumerate(((-2.18, 1.0, 'oak'), (-1.955, -0.6, 'pine'), (-1.5, -7.0, 'oak'))):
-        plank = block(0.83, 0.045, 0.2, 0.008, (4, 0, 1), seed=i).sag(0.006, 'x').material('wood', colour)
+        plank = brick(0.83, 0.045, 0.2, 0.008, (4, 0, 1), seed=i).sag(0.006, 'x').material('wood', colour)
         plank.paint('dirt', patchy(0.12, 0.6, i) * 0.8).wear(bare=0.8)
         pack.add(f'pit-plank-{i + 1}', plank, at=(0.004 * i, -0.028 + (0.012 if i == 2 else 0), z), turn=(0, turn, 0), parent=still)
     pack.add('drain', grate().move(dx, -0.02, dz), parent=still)
@@ -449,14 +451,14 @@ def pit_frame() -> Shape:
     x0, x1, z0, z1 = PIT
     w = 0.062
     parts = [
-        block(w, 0.014, z1 - z0 + 2 * w, 0.004, (0, 0, 7), seed=1).move(x0 - w / 2 + 0.006, -0.004, (z0 + z1) / 2),
-        block(w, 0.014, z1 - z0 + 2 * w, 0.004, (0, 0, 7), seed=2).move(x1 + w / 2 - 0.006, -0.004, (z0 + z1) / 2),
-        block(x1 - x0, 0.014, w, 0.004, (2, 0, 0), seed=3).move(0, -0.005, z0 - w / 2 + 0.006),
-        block(x1 - x0, 0.014, w, 0.004, (2, 0, 0), seed=4).move(0, -0.005, z1 + w / 2 - 0.006)
+        brick(w, 0.014, z1 - z0 + 2 * w, 0.004, (0, 0, 7), seed=1).move(x0 - w / 2 + 0.006, -0.004, (z0 + z1) / 2),
+        brick(w, 0.014, z1 - z0 + 2 * w, 0.004, (0, 0, 7), seed=2).move(x1 + w / 2 - 0.006, -0.004, (z0 + z1) / 2),
+        brick(x1 - x0, 0.014, w, 0.004, (2, 0, 0), seed=3).move(0, -0.005, z0 - w / 2 + 0.006),
+        brick(x1 - x0, 0.014, w, 0.004, (2, 0, 0), seed=4).move(0, -0.005, z1 + w / 2 - 0.006)
     ]
-    lip = [block(0.012, 0.06, z1 - z0, 0.003, (0, 0, 3)).move(x, -0.055, (z0 + z1) / 2) for x in (x0 + 0.005, x1 - 0.005)]
-    lip += [block(x1 - x0, 0.06, 0.012, 0.003).move(0, -0.055, z) for z in (z0 + 0.005, z1 - 0.005)]
-    ledge = [block(0.04, 0.012, z1 - z0, 0.003).move(x, -0.0405, (z0 + z1) / 2) for x in (x0 + 0.026, x1 - 0.026)]
+    lip = [brick(0.012, 0.06, z1 - z0, 0.003, (0, 0, 3)).move(x, -0.055, (z0 + z1) / 2) for x in (x0 + 0.005, x1 - 0.005)]
+    lip += [brick(x1 - x0, 0.06, 0.012, 0.003).move(0, -0.055, z) for z in (z0 + 0.005, z1 - 0.005)]
+    ledge = [brick(0.04, 0.012, z1 - z0, 0.003).move(x, -0.0405, (z0 + z1) / 2) for x in (x0 + 0.026, x1 - 0.026)]
     shape = join(*parts, *lip, *ledge).material('steel', 'iron')
     shape.paint('bare', patchy(0.3, 0.6, 2) * facing('y') * 0.8)
     return shape.material('rust', 'rust', where=lambda p, n: (noise(p, 0.25, 4) > 0.28))
@@ -464,7 +466,7 @@ def pit_frame() -> Shape:
 
 def grate() -> Shape:
     frame = cut_out(rect(0.3, 0.3, 0.0), 0.018, 0.004, [rect(0.235, 0.235, 0.0)])
-    bars = [block(0.24, 0.016, 0.018, 0.004).move(0, 0.001, (i - 2.5) * 0.039 + 0.002 * (i % 2)) for i in range(6)]
+    bars = [brick(0.24, 0.016, 0.018, 0.004).move(0, 0.001, (i - 2.5) * 0.039 + 0.002 * (i % 2)) for i in range(6)]
     below = face(rect(0.24, 0.24, 0.0), -0.1).material('resin', 'black')
     return join(join(frame, *bars).turn(y=2).material('cast', 'iron').paint('dirt', 0.4).move(0, 0.003, 0), below)
 
@@ -479,7 +481,7 @@ def threshold() -> Shape:
         for i in range(count)
         if i != 21
     ]
-    rails = [block(long, 0.024, 0.02, 0.004, (5, 0, 0)).move((x0 + x1) / 2, -0.004, z + s * 0.082) for s in (-1, 1)]
+    rails = [brick(long, 0.024, 0.02, 0.004, (5, 0, 0)).move((x0 + x1) / 2, -0.004, z + s * 0.082) for s in (-1, 1)]
     return join(*bars, *rails).material('cast', 'iron').wear(bare=1.6)
 
 
@@ -531,7 +533,7 @@ def roof(pack: Pack, still) -> None:
                                         patchy(0.2, 0.3, 4) * 0.8).paint('dirt',
                                                                          patchy(0.5, 0.5, 9) * 0.6), parent=still)
     timbers = [
-        block(0.085, 0.13, DOOR - BACK, 0.012, (0, 0, 5), wobble=0.012, seed=i).move(x, 3.855, (DOOR + BACK) / 2)
+        brick(0.085, 0.13, DOOR - BACK, 0.012, (0, 0, 5), wobble=0.012, seed=i).move(x, 3.855, (DOOR + BACK) / 2)
         for i, x in enumerate((-2.1, -0.75, 0.75, 2.2))
     ]
     pack.add('roof-timbers', join(timbers).material('wood', 'walnut'), parent=still)
@@ -594,8 +596,8 @@ def shutter(pack: Pack, still) -> None:
     pack.add('shutter-sign', letters, parent=still)
 
     rail = join(
-        block(long, 0.06, 0.05, 0.007, (8, 0, 0)).move(middle, EDGE - 0.006, CURTAIN + 0.004),
-        block(long, 0.012, 0.075, 0.004, (8, 0, 0)).move(middle, EDGE - 0.016, CURTAIN + 0.004)).material('paint',
+        brick(long, 0.06, 0.05, 0.007, (8, 0, 0)).move(middle, EDGE - 0.006, CURTAIN + 0.004),
+        brick(long, 0.012, 0.075, 0.004, (8, 0, 0)).move(middle, EDGE - 0.016, CURTAIN + 0.004)).material('paint',
                                                                                                           'sanayi_blue').wear(bare=2)
     grips = [
         wire([(x - 0.07, 0.02, 0.0), (x - 0.07, 0.02, -0.05), (x + 0.07, 0.02, -0.05), (x + 0.07, 0.02, 0.0)], 0.009,
@@ -617,7 +619,7 @@ def shutter(pack: Pack, still) -> None:
             guide.dent((x, 0.62, CURTAIN - 0.03), 0.16, 0.022, 'z')
         guides.append(guide)
         for y in (0.4, 1.5, 2.6):
-            guides.append(block(0.075, 0.05, 0.05, 0.004).move(x - s * 0.045, y, CURTAIN + 0.052))
+            guides.append(brick(0.075, 0.05, 0.05, 0.004).move(x - s * 0.045, y, CURTAIN + 0.052))
             guides.append(t.screw(0.013).aim('-z').move(x - s * 0.062, y + 0.025, CURTAIN + 0.027))
     pack.add('shutter-guides', join(guides).material('steel', 'zinc').paint('dirt', between('y', 0, 0.4, 0.5) * 0.7), parent=still)
 
@@ -641,7 +643,7 @@ def shutter(pack: Pack, still) -> None:
     for x in (x0 - 0.1, x1 + 0.09):
         p = cut_out(rounded([(-0.17, -0.2), (0.12, -0.13), (0.12, 0.1), (-0.17, 0.2)], 0.03), 0.012, 0.003)
         brackets.append(p.turn(z=90).move(x + 0.006, y, z + 0.12))
-        brackets.append(block(0.07, 0.42, 0.02, 0.004).move(x - 0.03, y - 0.21, DOOR - 0.012))
+        brackets.append(brick(0.07, 0.42, 0.02, 0.004).move(x - 0.03, y - 0.21, DOOR - 0.012))
         brackets += [t.screw(0.02).aim('-z').move(x - 0.035, y + d, DOOR - 0.022) for d in (-0.15, 0.15)]
     wheel = cut_out(star(0.135, 0.118, 14), 0.03, 0).turn(z=90).move(x1 + 0.17, y, z)
     pack.add('shutter-brackets',
@@ -651,7 +653,7 @@ def shutter(pack: Pack, still) -> None:
         np.concatenate([[(0, y + 0.13 * np.sin(q), z - 0.13 * np.cos(q)) for q in np.linspace(np.pi, 0, 9)],
                         [(0.004, 2.2, z - 0.125), (0, 1.1, z - 0.1), (0, 0.98, z - 0.07), (0, 0.94, z), (0, 0.98, z + 0.07),
                          (0, 1.1, z + 0.1), (0.003, 2.2, z + 0.125)]]), True)
-    pack.add('shutter-chain', t.links(line, 0.118, 0.0095).move(x1 + 0.17 + 0.015, 0, 0), parent=still)
+    pack.add('shutter-chain', links(line, 0.118, 0.0095).move(x1 + 0.17 + 0.015, 0, 0), parent=still)
 
 
 # --- putting things down -----------------------------------------------------------------------------------------
@@ -821,7 +823,7 @@ def tool_wall(pack: Pack, still, loose) -> None:
     on_wall(pack, still, 'tool-pegs', join(pegs).material('steel', 'zinc'), 'right', middle, low)
     # The driver rack: a strip of wood with holes; one is empty.
     rail = join(
-        block(0.36, 0.05, 0.03, 0.005).move(0.62, out, -0.17),
+        brick(0.36, 0.05, 0.03, 0.005).move(0.62, out, -0.17),
         *[t.screw(0.0075).move(0.62 + s * 0.165, out + 0.05, -0.185) for s in (-1, 1)]).material('wood', 'oak')
     on_wall(pack, still, 'driver-rack', rail, 'right', middle, low)
     for i, (x, long, colour, grip) in enumerate(((0.475, 0.19, 'tomato', 0.0125), (0.53, 0.22, 'mustard', 0.014),
@@ -836,7 +838,7 @@ def tool_wall(pack: Pack, still, loose) -> None:
 
     # Jam jars, their lids nailed under a board: a turn of the wrist and one has the right screw.
     z, y = -3.23, 1.62
-    shelf_ = [block(0.68, 0.03, 0.17, 0.005, (3, 0, 0), seed=5).move(0, 0, 0.09).material('wood', 'oak')]
+    shelf_ = [brick(0.68, 0.03, 0.17, 0.005, (3, 0, 0), seed=5).move(0, 0, 0.09).material('wood', 'oak')]
     for x in (-0.27, 0.27):
         shelf_.append(
             sweep(rect(0.026, 0.006, 0.0), path([(x, 0.13, 0.004), (x, 0.034, 0.004), (x, 0.034, 0.15)], 0.012), up=(1, 0, 0), step=1,
@@ -1008,7 +1010,7 @@ def overhead(pack: Pack, still, loose) -> None:
     """Light, and what lives under the roof."""
     x, y, z = 0.32, 3.02, -1.35
     put(pack, 'tube-light', t.tube_light(), still, at=(x, y, z), turn=(1.5, 0, 0.8), light='tube')
-    ropes = [t.links(Curve(np.array([(x + s * 0.5, y + 0.1, z), (x + s * 0.52, 3.665, z)])), 0.085, 0.0065, seed=s + 5) for s in (-1, 1)]
+    ropes = [links(Curve(np.array([(x + s * 0.5, y + 0.1, z), (x + s * 0.52, 3.665, z)])), 0.085, 0.0065, seed=s + 5) for s in (-1, 1)]
     pack.add('tube-light-chains', join(ropes), parent=still)
     b = np.array([2.05, 2.36, -0.42])
     put(pack, 'bare-bulb', t.bare_bulb(), still, at=b, light='bulb')
@@ -1036,7 +1038,7 @@ def overhead(pack: Pack, still, loose) -> None:
                 (1.98, 2.4, 4.978), (1.98, 1.66, 4.985)]
     runs.append(t.cord(long_run, 0.007, 'grey_warm'))
     clips = [
-        block(0.012, 0.022, 0.03, 0.002, open_=('-y', )).aim('-x').move(RIGHT - 0.008, yy, zz)
+        brick(0.012, 0.022, 0.03, 0.002, open_=('-y', )).aim('-x').move(RIGHT - 0.008, yy, zz)
         for yy, zz in ((2.58, 0.05), (2.555, 0.9), (2.585, 1.8), (2.5, 3.2), (2.545, 4.0))
     ]
     pack.add('cables', join(*runs), parent=still)

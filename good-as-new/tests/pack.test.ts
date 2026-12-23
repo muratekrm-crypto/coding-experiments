@@ -1,6 +1,6 @@
-/** Reads the sample pack as the game does, and checks that what arrives can be drawn. */
+/** Reads packs as the game does, and checks that what arrives can be drawn. */
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { test } from 'node:test';
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { parsePack } from '../src/world/render/pack.ts';
@@ -97,25 +97,31 @@ test('things have their real size and stand on the ground', () => {
   near(sign.high[0] - sign.low[0], 0.212, 0.003);
 });
 
-test('every mesh can be drawn as it is', () => {
-  pack.meshes.forEach((mesh, m) => {
-    const { attributes, index, points, low, high } = mesh;
-    const what = `mesh ${m} (${pack.nodes.find((n) => n.mesh === m)?.name ?? 'a simpler copy'})`;
-    for (const [name, { size }] of Object.entries(ATTRIBUTES)) {
-      const array = attributes[name as keyof typeof attributes];
-      if (array === undefined) continue;
-      assert.equal(array.length, points * size, `${what}: length of ${name}`);
-      assert.ok(array.every(Number.isFinite), `${what}: ${name} has something that is no number`);
-    }
-    assert.equal(index.length, mesh.triangles * 3, what);
-    assert.equal(Math.max(...index), points - 1, `${what}: every point is used, and no other`);
-    for (let i = 0; i < points; i++) {
-      const [craft, colour] = attributes.mat.subarray(i * 4);
-      assert.ok(craft! < CRAFT_NAMES.length && (colour! < Object.keys(PALETTE).length || colour! >= FIRST_SLOT), what);
-    }
-    for (const axis of [0, 1, 2]) assert.ok(low[axis]! <= high[axis]!, what);
+for (const name of readdirSync(new URL('../public/assets/packs/', import.meta.url)).filter((f) => f.endsWith('.wasm'))) {
+  test(`every mesh of ${name} can be drawn as it is`, async () => {
+    const { meshes, nodes } = await parsePack(new Uint8Array(read(`public/assets/packs/${name}`)));
+    meshes.forEach((mesh, m) => {
+      const { attributes, index, points, low, high } = mesh;
+      const what = `mesh ${m} (${nodes.find((n) => n.mesh === m)?.name ?? 'a simpler copy'})`;
+      for (const [attribute, { size }] of Object.entries(ATTRIBUTES)) {
+        const array = attributes[attribute as keyof typeof attributes];
+        if (array === undefined) continue;
+        assert.equal(array.length, points * size, `${what}: length of ${attribute}`);
+        assert.ok(array.every(Number.isFinite), `${what}: ${attribute} has something that is no number`);
+      }
+      assert.equal(index.length, mesh.triangles * 3, what);
+      assert.equal([...index].reduce((most, i) => Math.max(most, i), 0), points - 1, `${what}: every point is used, and no other`);
+      for (let i = 0; i < points; i++) {
+        const [craft, colour] = attributes.mat.subarray(i * 4);
+        assert.ok(craft! < CRAFT_NAMES.length && (colour! < Object.keys(PALETTE).length || colour! >= FIRST_SLOT), what);
+        // Without a direction the light on it is no number, and that spreads into everything around it.
+        const [x, y, z] = attributes.normal.subarray(i * 4);
+        assert.ok(x !== 0 || y !== 0 || z !== 0, `${what}: point ${i} looks nowhere`);
+      }
+      for (const axis of [0, 1, 2]) assert.ok(low[axis]! <= high[axis]!, what);
+    });
   });
-});
+}
 
 test('no face looks the wrong way', () => {
   pack.meshes.forEach((mesh, m) => {

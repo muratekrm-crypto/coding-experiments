@@ -179,6 +179,23 @@ Shapes change in place and return themselves, so calls can be chained; `copy()` 
 | `near(at, r)` `along(curve, r)` `between(axis, low, high)` `facing(way)` `patchy(size, amount)` | masks; combine with `*`, `+`, `~` |
 | `noise(p, size)` `noise3` `chance(kind, …)` | repeatable chance for your own forms |
 
+**Cheap ones, for packs with hundreds of things.** `from lib.lean import …`. A real thread on a bolt costs 600 triangles, these about 50. From arm's length you can't tell; for the one bolt that fills the screen take `bolt`. The engine bay (`cars/keklik/bay.py`) and the corner room are made with them.
+
+| helper | makes |
+|---|---|
+| `hexed(size, length, colour, washer)` `nutted(size)` `slotted(size, length, cross)` | a bolt; a nut the stud looks through; a screw. Seat at the origin, head up |
+| `stud(size, tall)` `threaded(size, length)` `clipped(r, width)` | what a nut goes on; only the thread; a worm-drive clip |
+| `prism(outline, [(size, height), …])` `six(flats)` | an outline drawn up through several sizes; a six-sided one |
+| `bar(a, b, r, r2)` `peg(a, b, r)` | a round rod between two points, with or without neat ends |
+| `wire(points, r)` `links(line, long, r)` `limb(points, sizes)` | bent wire or cable; a chain; a handle or sleeve that swells and narrows |
+| `brick(x, y, z, r, cuts, open_)` `cut_out(outline, thick, r, holes)` | a box and a plate whose edges are taken off once; `open_=('-y',)` leaves a hidden side out |
+| `face(outline, y)` `ink(words, size)` | only the upper side of a drawing or of letters: paint, paper, print |
+| `stroke(points, wide)` `jagged(at, w, h, seed)` | outlines of a chalk line, of something that broke off |
+| `faced(outline, y, cut_out)` `bore(r, deep)` `holes(places, r, aim)` `crust(curve, r)` | a machined face on a casting; the mouth of a passage; threaded holes; dried water |
+| `seen(side, points)` `upright(thing, side, at)` | draw a plate as you see it in the car from `-z` or `x`, without thinking about mirrored axes |
+| `Kit(pack, at)` `.add` `.bolt` `.bolts` | puts a group of parts into a pack that were modelled in their place, bolts numbered |
+| `Thing(shape, name=part, …)` `put(pack, name, thing, parent, at, turn)` | a thing of several nodes: a jar and its glass, a radio and its knob |
+
 **Many, moving, and the pack**
 
 | helper | does |
@@ -209,6 +226,7 @@ Corners are shaded by themselves (`finish.shade`): measured across the surface y
 - **`flipped` faces:** an outline of a `lathe` listed from the top down, or a `Shape.grid` with rows and columns swapped.
 - **A part leaves its place when it comes off:** use `pivot=`, or model it round the origin and say `at=`.
 - **`floating` hints:** let parts go two tenths of a millimetre into each other, or call `rest`.
+- **Parts inside each other:** `python assets-src/hits.py <pack>` lists what sticks into what, how deep and where; with `--between` it looks at two packs together. Go through the list before you report: seats, plugs and gaskets belong there, a hose in a cover doesn't.
 - **Letters covered in dirt:** `material(…, clean=True)`.
 - **A mirrored shape reads backwards:** mirror first, add text and bolts afterwards.
 - **Slow:** a `lump` costs a second or two, cloth about one. Model once, use `copy` and `again`.

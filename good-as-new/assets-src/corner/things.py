@@ -8,135 +8,18 @@ import numpy as np
 
 from lib import *
 from lib.curves import area
-from lib.lettering import outlines
+from lib.lean import Thing, brick, cut_out, face, ink, jagged, limb, showing, stroke, wire
 from lib.ops import tree
 from lib.shape import vec as vec_
-from lib.solids import _lift, fill, inset, skin_along, tidy
+from lib.solids import _lift, inset, skin_along, tidy
 
 
-def showing(shape: Shape, way) -> Shape:
-    """Thin sheets have one side; this turns it towards `way`."""
-    if (shape.face_vectors().sum(0) * way).sum() < 0:
-        shape._turn_inside_out()
-    return shape
-
-
-# --- cheap ways of making ---------------------------------------------------------------------------------
-
-
-def block(x: float, y: float, z: float, r=None, cuts=(0, 0, 0), wobble=None, seed=None, open_=()) -> Shape:
-    """A box whose edges are taken off once: 44 triangles, where the library's soft box needs 150.
-    `cuts` adds rows of points along an axis, so that a long one isn't straight. `open_` leaves out
-    sides nobody will see, such as '-y'."""
-    size = np.array([x, y, z], float)
-    r = min(0.008, size.min() * 0.16) if r is None else min(r, size.min() * 0.45)
-    lines = [np.linspace(-s / 2 + r, s / 2 - r, c + 2) for s, c in zip(size, cuts)]
-    parts = []
-
-    def add(p, out):
-        g = Shape.grid(p)
-        parts.append(showing(g, out))
-
-    for a in range(3):
-        b, c = (a + 1) % 3, (a + 2) % 3
-        for s in (-1, 1):
-            if ('-' if s < 0 else '') + 'xyz'[a] in open_:
-                continue
-            q = np.empty((len(lines[b]), len(lines[c]), 3))
-            q[..., a], q[..., b], q[..., c] = s * size[a] / 2, lines[b][:, None], lines[c][None, :]
-            out = np.zeros(3)
-            out[a] = s
-            add(q, out)
-        for sb in (-1, 1):
-            for sc in (-1, 1):
-                q = np.empty((len(lines[a]), 2, 3))
-                q[..., a] = lines[a][:, None]
-                q[:, 0, b], q[:, 0, c] = sb * size[b] / 2, sc * (size[c] / 2 - r)
-                q[:, 1, b], q[:, 1, c] = sb * (size[b] / 2 - r), sc * size[c] / 2
-                out = np.zeros(3)
-                out[b], out[c] = sb, sc
-                add(q, out)
-    h = size / 2
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            for sz in (-1, 1):
-                s = np.array([sx, sy, sz])
-                q = np.stack([s * (h - r * (1 - np.eye(3)[k])) for k in range(3)])
-                parts.append(Shape.from_faces(q, [[0, 1, 2] if sx * sy * sz > 0 else [0, 2, 1]]))
-    shape = tidy(join(parts), 1e-6).move(0, y / 2, 0).project(seed=seed)
-    if wobble == 0:
-        return shape
-    return shape.wobble(wobble, seed=seed)
-
-
-def cut_out(outline, thick: float, r=None, holes=(), back=True, seed=None) -> Shape:
-    """A flat piece with its rims taken off once, lying on y = 0."""
-    outer = np.asarray(outline, float)
-    outer = outer if area(outer) > 0 else outer[::-1]
-    contours = [outer] + [h if area(h) < 0 else h[::-1] for h in (np.asarray(q, float) for q in holes)]
-    r = min(thick * 0.35, 0.003) if r is None else r
-    rims = [(0, 0.0), (0, thick - r), (r, thick)] if r > 0 else [(0, 0.0), (0, thick)]
-    parts = [Shape.grid(np.stack([_lift(inset(c, d), y) for d, y in rims], 1), True, False) for c in contours]
-    top = [inset(c, rims[-1][0]) for c in contours]
-    flat, tris = _filled(top)
-    parts.append(Shape.from_faces(_lift(flat, thick), tris))
-    if back:
-        flat, tris = _filled(contours)
-        parts.append(Shape.from_faces(_lift(flat, 0.0), [t[::-1] for t in tris]))
-    return tidy(join(parts)).project(seed=seed)
-
-
-def _filled(contours):
-    return fill(contours) if len(contours) > 1 or len(contours[0]) > 4 else (contours[0], [np.arange(len(contours[0]))])
-
-
-def face(outline, y=0.0) -> Shape:
-    """Only the upper side of something as thin as paint or paper."""
-    q = np.asarray(outline, float)
-    q = q if area(q) > 0 else q[::-1]
-    flat, tris = _filled([q])
-    return Shape.from_faces(_lift(flat, y), tris).project(seed=1)
-
-
-def ink(words: str, size: float, font='plate', fine=0.4, y=0.0, **options) -> Shape:
-    """Printed or painted letters without a rim: a third of the triangles of `text`."""
-    parts = []
-    for contours in outlines(words, size, font, fine=fine, **options):
-        flat, tris = fill(contours)
-        parts.append(Shape.from_faces(_lift(flat, y), tris))
-    return join(parts).project(seed=1).wear(bare=0)
-
-
-def stroke(points, wide: float, ends=0.35) -> np.ndarray:
-    """The outline of a line drawn by hand: chalk, a brush, a pencil."""
-    line = spline([(p[0], 0, -p[1]) for p in points])
-    t = np.linspace(0, 1, max(3, min(14, int(line.length / wide / 2.5))))
-    q, d = line.at(t)[:, [0, 2]] * [1, -1], line.tangent(t)[:, [0, 2]] * [1, -1]
-    w = wide / 2 * np.interp(t, [0, 0.08, 0.9, 1], [ends, 1, 0.9, ends])
-    w = w * (1 + 0.25 * noise(np.column_stack([q, 0 * t]), wide * 4))
-    side = np.stack([-d[:, 1], d[:, 0]], 1) * w[:, None]
-    return np.concatenate([q - side, (q + side)[::-1]])
-
-
-def jagged(at, w: float, h: float, seed: int, rough=0.13, points=17) -> np.ndarray:
-    """The outline of something that broke off or ran out."""
-    rng = chance('jagged', w, h, seed=seed)
-    a = (np.arange(points) + rng.uniform(-0.3, 0.3, points)) / points * 2 * np.pi
-    k = 1 + rng.normal(0, rough, points)
-    return np.stack([np.cos(a) * w / 2 * k, np.sin(a) * h / 2 * k], 1) + np.asarray(at, float)
+# --- small things this room is full of ----------------------------------------------------------------------
 
 
 def turned_(profile, sides=14, r=0.0, **options) -> Shape:
     """A lathe with as few faces as the eye forgives."""
     return lathe(profile, r, sides, steps=1, **{'wobble': 0, **options})
-
-
-def wire(points, r: float, sides=5, bend=None, angle=32.0, wobble=0.0) -> Shape:
-    """Bent wire, rod or cable. Straight runs with bends, or a soft line if `bend` is 'soft'."""
-    line = points if isinstance(points, Curve) else spline(points) if bend == 'soft' else path(points, r * 1.6 if bend is None else bend)
-    if wobble:
-        line.wobble(wobble)
-    return tube(line, r, sides=sides, step=line.length, angle=angle)
 
 
 def cord(points, r=0.006, colour='black', sides=5) -> Shape:
@@ -167,53 +50,6 @@ def ball_of_points(r: float, sides=8) -> Shape:
     return ball(r, sides, wobble=0)
 
 
-def links(line: Curve, long: float, r: float, seed=1) -> Shape:
-    """A chain of few, thick links."""
-    rng = chance('links', long, seed=seed)
-    pitch = long - 3.1 * r
-    count = int(round(line.length / pitch))
-    w, h = long * 0.3 - r / 2, long * 0.5 - r
-    q = np.array([(w, -h * 0.6), (w, h * 0.6), (0, h), (-w, h * 0.6), (-w, -h * 0.6), (0, -h)])
-    one = tube(Curve(np.column_stack([q[:, 0], q[:, 1], 0 * q[:, 0]]), True), r, sides=3, step=9, angle=75)
-    parts = [line.place(one.copy(), (i + 0.5) / count, 90 * (i % 2) + rng.uniform(-14, 14)) for i in range(count)]
-    return join(parts).material('steel', 'zinc').smooth(75)
-
-
-def limb(points, sizes, sides=8, colour=None) -> Shape:
-    """A handle or a sleeve: an oval that swells and narrows along a line."""
-    line = spline(points)
-    t = np.linspace(0, 1, len(sizes))
-    pos, side, above, fwd = line.frames(t)
-    a = np.arange(sides) / sides * 2 * np.pi
-    sections = np.stack([np.stack([np.cos(a) * s[0], np.sin(a) * s[1]], 1) for s in ((q, q) if np.isscalar(q) else q for q in sizes)])
-    shape = skin_along(sections, pos, side, above, fwd, False, edge=min(min(np.atleast_1d(s)) for s in sizes) * 0.4)
-    return shape.material(*colour) if colour else shape
-
-
-class Thing:
-    """A thing of several parts: what is see-through or can be taken off has to be a node of its own."""
-
-    def __init__(self, shape: Shape, **parts):
-        self.shape, self.parts = shape, parts     # name: shape, or (shape, options)
-
-    def turn(self, **by) -> 'Thing':
-        self.shape.turn(**by)
-        for part in self.parts.values():
-            (part[0] if isinstance(part, tuple) else part).turn(**by)
-        return self
-
-
-def put(pack: Pack, name: str, thing, parent, at=(0, 0, 0), turn=(0, 0, 0), **options):
-    """Adds a thing and what hangs on it."""
-    if isinstance(thing, Shape):
-        return pack.add(name, thing, at=at, turn=turn, parent=parent, **options)
-    node = pack.add(name, thing.shape, at=at, turn=turn, parent=parent, **options)
-    for part, shape in thing.parts.items():
-        shape, more = shape if isinstance(shape, tuple) else (shape, {})
-        node.add(f'{name}-{part}', shape, **more)
-    return node
-
-
 # --- the bench ----------------------------------------------------------------------------------------------
 # Built with its back to the wall at z = 0 and its front towards +Z, 3 m long, 0.86 m high.
 
@@ -225,7 +61,7 @@ def bench_top() -> Shape:
     saws, and has a burnt ring from a hot pot."""
     parts = []
     for i, (deep, z, colour, more) in enumerate(((0.21, 0.11, 'oak', 0.0), (0.19, 0.315, 'walnut', 0.004), (0.235, 0.53, 'oak', -0.002))):
-        p = block(BENCH_LONG + (0, -0.02, 0.03)[i], 0.075, deep, 0.011, (13, 0, 2), wobble=0.006, seed=20 + i, open_=('-y', ) if i < 2 else
+        p = brick(BENCH_LONG + (0, -0.02, 0.03)[i], 0.075, deep, 0.011, (13, 0, 2), wobble=0.006, seed=20 + i, open_=('-y', ) if i < 2 else
                   ())
         p.move((0, 0.004, -0.006)[i], BENCH_HIGH - 0.075 + more, z).material('wood', colour)
         parts.append(p)
@@ -250,12 +86,12 @@ def bench_frame() -> Shape:
     parts = []
     for i, x in enumerate((-1.42, -0.42, 0.5, 1.42)):
         for z in (0.06, 0.57):
-            parts.append(block(0.1, high, 0.1, 0.012, (0, 2, 0), seed=i, open_=('-y', 'y')).move(x, 0, z))
-        parts.append(block(0.07, 0.09, 0.44, 0.01, seed=i).move(x, 0.16, 0.315))
-    parts.append(block(long - 0.1, 0.13, 0.045, 0.01, (6, 0, 0)).move(0, high - 0.13, 0.085))
-    parts.append(block(0.96, 0.13, 0.045, 0.01, (2, 0, 0)).move(0.96, high - 0.13, 0.585))
+            parts.append(brick(0.1, high, 0.1, 0.012, (0, 2, 0), seed=i, open_=('-y', 'y')).move(x, 0, z))
+        parts.append(brick(0.07, 0.09, 0.44, 0.01, seed=i).move(x, 0.16, 0.315))
+    parts.append(brick(long - 0.1, 0.13, 0.045, 0.01, (6, 0, 0)).move(0, high - 0.13, 0.085))
+    parts.append(brick(0.96, 0.13, 0.045, 0.01, (2, 0, 0)).move(0.96, high - 0.13, 0.585))
     boards = [
-        block(long - 0.06, 0.026, 0.135, 0.006, (3, 0, 0), wobble=0.005, seed=40 + i).move(0.01 * i, 0.25, 0.1 + i * 0.147)
+        brick(long - 0.06, 0.026, 0.135, 0.006, (3, 0, 0), wobble=0.005, seed=40 + i).move(0.01 * i, 0.25, 0.1 + i * 0.147)
         for i in range(4)
     ]
     # A split leg, held together for thirty years by six turns of wire.
@@ -273,13 +109,13 @@ def bench_frame() -> Shape:
 def drawer(wide: float, handle: str, seed: int, colour='green_dark') -> Shape:
     """Its front at z = 0, its box behind. Every handle has been replaced at another time."""
     high, deep = 0.19, 0.42
-    front = block(wide, high, 0.026, 0.005, (2, 1, 0), seed=seed).move(0, 0, -0.013).material('wood_painted', colour)
+    front = brick(wide, high, 0.026, 0.005, (2, 1, 0), seed=seed).move(0, 0, -0.013).material('wood_painted', colour)
     front.paint('bare',
                 near((0, high / 2, 0.01), 0.13) * patchy(0.03, 0.55, seed) * 0.6).paint('dirt',
                                                                                         near((0.05, high * 0.6, 0.01), 0.2) * 0.6)
-    sides = [block(0.014, high - 0.05, deep, 0.002, open_=('-y', )).move(s * (wide / 2 - 0.02), 0.012, -deep / 2 - 0.02) for s in (-1, 1)]
+    sides = [brick(0.014, high - 0.05, deep, 0.002, open_=('-y', )).move(s * (wide / 2 - 0.02), 0.012, -deep / 2 - 0.02) for s in (-1, 1)]
     sides += [
-        block(wide - 0.05, high - 0.06, 0.014, 0.002, open_=('-y', )).move(0, 0.012, -deep - 0.01),
+        brick(wide - 0.05, high - 0.06, 0.014, 0.002, open_=('-y', )).move(0, 0.012, -deep - 0.01),
         face(rect(wide - 0.05, deep, 0), 0.026).move(0, 0, -deep / 2 - 0.02)
     ]
     parts = [front, join(sides).material('wood', 'pine')]
@@ -294,7 +130,7 @@ def drawer(wide: float, handle: str, seed: int, colour='green_dark') -> Shape:
         showing(shell, (0, 1, 1))
         parts.append(shell.smooth(80).thicken(0.0025).move(0, y - 0.012, 0).material('cast', 'brass'))
         parts += [screw(0.007).aim('z').move(x, y + 0.012, 0.001) for x in (-0.068, 0.068)]
-        parts.append(block(0.16, 0.02, 0.003, 0.001).move(0, y + 0.0, 0.0005).material('brass', 'brass'))
+        parts.append(brick(0.16, 0.02, 0.003, 0.001).move(0, y + 0.0, 0.0005).material('brass', 'brass'))
     elif handle == 'knob':
         parts.append(
             turned_([(0.012, 0), (0.01, 0.014), (0.022, 0.024), (0.024, 0.034), (0.014, 0.042), (0, 0.043)],
@@ -329,8 +165,8 @@ def vice() -> Thing:
     foot = turned_([(0.0, 0), (0.105, 0), (0.105, 0.016), (0.07, 0.024), (0.062, 0.05), (0, 0.05)],
                    14).move(0, 0, -0.055).material('cast', 'sanayi_blue')
     bolts = [hex_head(0.015).move(np.cos(a) * 0.087, 0.0165, -0.055 + np.sin(a) * 0.087) for a in (0.6, 2.4, 3.9, 5.6)]
-    jaws = [block(0.158, 0.034, 0.012, 0.002).move(0, 0.148, z).material('steel', 'steel') for z in (0.031, 0.067)]
-    bar = block(0.05, 0.044, 0.17, 0.004).move(0, 0.062, 0.03).material('steel', 'steel')
+    jaws = [brick(0.158, 0.034, 0.012, 0.002).move(0, 0.148, z).material('steel', 'steel') for z in (0.031, 0.067)]
+    bar = brick(0.05, 0.044, 0.17, 0.004).move(0, 0.062, 0.03).material('steel', 'steel')
     neck = turned_([(0.017, 0), (0.017, 0.05), (0.027, 0.055), (0.027, 0.09), (0.019, 0.096), (0, 0.097)],
                    10).aim('z').move(0, 0.084, 0.142).material('steel', 'steel')
     handle = join(tube(Curve(np.array([(-0.1, 0, 0), (0.13, 0, 0)])), 0.0085, sides=7, step=1),
@@ -378,7 +214,7 @@ def hammer(head=0.115, r=0.0165, long=0.31, club=False) -> tuple[Shape, list]:
     top = long / 2 - r
     parts = [_handle(long - 0.012, 0.036 if not club else 0.042, 'pine', at=long / 2)]
     if club:
-        parts.append(block(head, 0.055, 0.075, 0.01, (1, 0, 0)).move(0, -0.005, -top + 0.012).material('wood', 'oak').wear(bare=0.4))
+        parts.append(brick(head, 0.055, 0.075, 0.01, (1, 0, 0)).move(0, -0.005, -top + 0.012).material('wood', 'oak').wear(bare=0.4))
         outline = [np.array([(-head / 2, top - 0.05), (head / 2, top - 0.05), (head / 2, top + 0.026), (-head / 2, top + 0.026)])]
     else:
         k = turned_([(0, 0), (r * 0.9, 0), (r * 1.06, 0.004), (r * 1.06, 0.022), (r * 0.72, 0.032), (r * 0.95, 0.045), (r * 0.95, 0.066),
@@ -415,7 +251,7 @@ def pipe_wrench() -> tuple[Shape, list]:
     two = cut_out(hook, 0.024, 0.003, back=False).material('steel', 'iron')
     wheel = cut_out(star(0.0165, 0.0145, 7), 0.016, 0.002).turn(x=90).move(0.0, 0.017, -0.062).material('steel', 'steel')
     teeth = [
-        block(0.028, 0.02, 0.004, 0.001).turn(y=4).move(-0.026, 0.002, -0.1 - (0.0, 0.0165)[i]).material('steel', 'steel') for i in range(2)
+        brick(0.028, 0.02, 0.004, 0.001).turn(y=4).move(-0.026, 0.002, -0.1 - (0.0, 0.0165)[i]).material('steel', 'steel') for i in range(2)
     ]
     return join(one, two, wheel, *teeth), [body, hook]
 
@@ -423,7 +259,7 @@ def pipe_wrench() -> tuple[Shape, list]:
 def hacksaw() -> tuple[Shape, list]:
     frame = wire([(-0.15, 0.012, 0.055), (-0.15, 0.012, -0.045), (0.135, 0.012, -0.045), (0.135, 0.012, 0.055)], 0.0085, 6,
                  0.03).material('paint', 'mustard')
-    blade = block(0.29, 0.003, 0.014, 0.0008).move(-0.008, 0.0105, 0.049).material('steel', 'iron')
+    blade = brick(0.29, 0.003, 0.014, 0.0008).move(-0.008, 0.0105, 0.049).material('steel', 'iron')
     grip = cut_out([(0.118, -0.062), (0.17, -0.09), (0.192, -0.075), (0.178, -0.035), (0.186, 0.012), (0.17, 0.028), (0.148, 0.02),
                     (0.148, -0.025), (0.136, -0.045)], 0.024, 0.006, back=False).material('wood', 'walnut')
     nut_ = turned_([(0.009, 0), (0.007, 0.022), (0, 0.022)], 6).turn(z=90).move(-0.15, 0.012, 0.049).material('steel', 'steel')
@@ -442,10 +278,10 @@ def hand_drill() -> tuple[Shape, list]:
     bit = turned_([(0, 0), (0.0035, 0.004), (0.0035, 0.06), (0, 0.06)], 5).turn(x=-90).move(0, 0.022, 0.19).material('steel', 'soot')
     wheel = cut_out(star(0.052, 0.046, 20), 0.007, 0).move(0, 0.032, 0.012).material('cast', 'tomato')
     hub = turned_([(0.013, 0), (0.011, 0.012), (0, 0.013)], 7).move(0, 0.038, 0.012).material('steel', 'steel')
-    crank = block(0.012, 0.006, 0.085, 0.002).turn(y=-38).move(0.027, 0.046, -0.022).material('steel', 'iron')
+    crank = brick(0.012, 0.006, 0.085, 0.002).turn(y=-38).move(0.027, 0.046, -0.022).material('steel', 'iron')
     pin = turned_([(0.006, 0), (0.0125, 0.008), (0.0125, 0.03), (0.007, 0.036), (0, 0.036)], 8).move(0.052, 0.049,
                                                                                                      -0.053).material('wood', 'pine')
-    side = block(0.014, 0.012, 0.07, 0.003).move(0, 0.016, 0.01).material('cast', 'iron')
+    side = brick(0.014, 0.012, 0.07, 0.003).move(0, 0.016, 0.01).material('cast', 'iron')
     return join(shaft, knob, chuck, bit, wheel, hub, crank, pin, side), [
         np.array([(-0.012, -0.19), (0.012, -0.19), (0.019, -0.09), (0.019, 0.16), (-0.019, 0.16), (-0.019, -0.09)]),
         disc(0.054, 16, (0, -0.012))
@@ -534,9 +370,9 @@ def tool_board(wide=2.5, high=0.92) -> Shape:
               ]).warp(lambda p: p + np.outer(0.0352 + 0.006 * noise(p + [0, 0.034, 0], 0.8, 4), [0, 1, 0])).material('wood',
                                                                                                                      'black').wear(bare=0))
     battens = [
-        block(0.05, 0.026, high - 0.02, 0.003, open_=('-y', )).move(x, -0.002, -high / 2) for x in (-wide / 2 + 0.03, wide / 2 - 0.03)
+        brick(0.05, 0.026, high - 0.02, 0.003, open_=('-y', )).move(x, -0.002, -high / 2) for x in (-wide / 2 + 0.03, wide / 2 - 0.03)
     ]
-    battens += [block(wide, 0.026, 0.04, 0.003, (3, 0, 0), open_=('-y', )).move(0, -0.002, -z) for z in (0.02, )]
+    battens += [brick(wide, 0.026, 0.04, 0.003, (3, 0, 0), open_=('-y', )).move(0, -0.002, -z) for z in (0.02, )]
     screws = [screw(0.011).move(x, 0.034, -y) for x in (-wide / 2 + 0.03, -0.38, 0.45, wide / 2 - 0.03) for y in (0.03, high * 0.5)]
     return join(*parts, join(battens).material('wood', 'pine'), *screws)
 
@@ -591,7 +427,7 @@ def _fitted(letters: Shape, wide: float) -> Shape:
 def oil_tin(w=0.17, d=0.075, h=0.235, colour='mustard', band='tomato', words=('AYVA', 'MOTOR YAĞI'), logo=None, dent=None, cap='tomato',
             seed=0) -> Shape:
     """A flat can with a folded rim, a wire handle and a cap in one corner."""
-    body = block(w, h, d, 0.011, (2, 2, 0), seed=seed).move(0, 0, 0).material('enamel', colour)
+    body = brick(w, h, d, 0.011, (2, 2, 0), seed=seed).move(0, 0, 0).material('enamel', colour)
     z = d / 2
     stripe = face(rect(w - 0.022, h * 0.24, 0.0), 0).aim('z').move(0, h * 0.27, z + 0.0008).material('paint', band)
     parts = [
@@ -798,7 +634,7 @@ def tea_glass(full=0.7) -> Thing:
 
 
 def sugar(seed=0) -> Shape:
-    return block(0.0145, 0.0115, 0.0145, 0.0022, seed=seed).material('paper', 'white').wear(bare=0, dirt=0.3)
+    return brick(0.0145, 0.0115, 0.0145, 0.0022, seed=seed).material('paper', 'white').wear(bare=0, dirt=0.3)
 
 
 def tea_tray() -> Shape:
@@ -832,9 +668,9 @@ def stool() -> Shape:
             legs.append(
                 sweep(q, Curve(np.array([(sx * (half + 0.028), 0, sz * (half + 0.028)), (sx * half, high - 0.012, sz * half)])),
                       up=(0, 0, 1), size=lambda t: 0.75 + 0.3 * t, step=1, caps=True, edge=0))
-    skirts = [block(half * 2 - 0.1, 0.055, 0.01, 0.003, open_=('y', )).move(0, high - 0.075, s * (half + 0.002)) for s in (-1, 1)]
+    skirts = [brick(half * 2 - 0.1, 0.055, 0.01, 0.003, open_=('y', )).move(0, high - 0.075, s * (half + 0.002)) for s in (-1, 1)]
     skirts += [k.copy().turn(y=90) for k in skirts]
-    ring_ = [block(half * 2 - 0.02, 0.022, 0.01, 0.003).move(0, 0.16, s * (half + 0.016)).turn(y=k) for s in (-1, 1) for k in (0, 90)]
+    ring_ = [brick(half * 2 - 0.02, 0.022, 0.01, 0.003).move(0, 0.16, s * (half + 0.016)).turn(y=k) for s in (-1, 1) for k in (0, 90)]
     return join(
         join(top, *legs, *skirts, *ring_).material('bakelite', 'sanayi_blue', -0.3),
         join(weave).material('bakelite', 'navy', -0.4)).wear(bare=0.2, dirt=1.2)
@@ -855,7 +691,7 @@ def lunch_tins() -> Shape:
         wire([(-0.0675, 0.222, 0), (-0.05, 0.25, 0), (0.05, 0.25, 0), (0.0675, 0.222, 0)], 0.0045, 5).material('steel', 'steel'),
         limb([(-0.034, 0.25, 0), (0, 0.251, 0), (0.034, 0.25, 0)], [0.008, 0.011, 0.008], 6).material('wood', 'pine')
     ]
-    frame.append(block(0.15, 0.004, 0.014, 0).move(0, -0.003, 0))
+    frame.append(brick(0.15, 0.004, 0.014, 0).move(0, -0.003, 0))
     return join(*parts, *[f if (f.surface >= 0).all() else f.material('steel', 'steel') for f in frame]).move(0, 0.003, 0)
 
 
@@ -867,7 +703,7 @@ def radio() -> Thing:
     front = d / 2
     cloth = face(rounded(rect(0.135, 0.115, 0.0), 0.02, 2), 0).aim('z').move(-0.06, 0.1, front + 0.0012).material('weave', 'beige')
     bars = [
-        block(0.007, 0.115, 0.006, 0.002, open_=('-z', )).move(-0.06 + (i - 1.5) * 0.031, 0.042,
+        brick(0.007, 0.115, 0.006, 0.002, open_=('-z', )).move(-0.06 + (i - 1.5) * 0.031, 0.042,
                                                                front + 0.003).material('wood', 'walnut', 0.5) for i in range(4)
     ]
     dial = face(rounded(rect(0.1, 0.052, 0.0), 0.008, 1), 0).aim('z').move(0.078, 0.128,
@@ -958,9 +794,9 @@ def alternator_in_pieces() -> list[tuple[str, Shape, tuple, float]]:
         [cut_out([(0.012, -0.007), (0.043, -0.012), (0.043, 0.006), (0.012, 0.007)], 0.002, 0).turn(z=16).turn(y=k * 60)
          for k in range(6)] + [turned_([(0.016, 0), (0.016, 0.004), (0, 0.004)], 8)]).material('sheet', 'zinc').stand()
     brushes = join(
-        block(0.03, 0.013, 0.018, 0.002).material('bakelite', 'bakelite_brown'),
-        block(0.006, 0.007, 0.012, 0.001).move(-0.007, 0.003, 0.014).material('gasket', 'charcoal'),
-        block(0.006, 0.007, 0.012, 0.001).move(0.007, 0.003, 0.014).material('gasket', 'charcoal'))
+        brick(0.03, 0.013, 0.018, 0.002).material('bakelite', 'bakelite_brown'),
+        brick(0.006, 0.007, 0.012, 0.001).move(-0.007, 0.003, 0.014).material('gasket', 'charcoal'),
+        brick(0.006, 0.007, 0.012, 0.001).move(0.007, 0.003, 0.014).material('gasket', 'charcoal'))
     fixings = join([hex_head(0.007).move(i * 0.022, 0, (-1)**i * 0.003) for i in range(3)] + [
         turned_([(0.007, 0), (0.0025, 0.003), (0.0025, 0.045), (0, 0.046)], 5).turn(z=88).move(0.02 + 0.05, 0.007, 0.02 +
                                                                                                i * 0.013).material('steel', 'zinc')
@@ -1030,15 +866,15 @@ def crate(w=0.34, d=0.24, h=0.17, seed=0, colour='pine', words=None) -> Shape:
         for s in (-1, 1):
             if not (i == 1 and s == 1 and seed % 2):
                 parts.append(
-                    block(w, 0.06, 0.009, 0.002, (2, 0, 0), seed=seed + i, wobble=0.002).turn(z=0.5 * s * i).move(0, y, s * (d / 2)))
+                    brick(w, 0.06, 0.009, 0.002, (2, 0, 0), seed=seed + i, wobble=0.002).turn(z=0.5 * s * i).move(0, y, s * (d / 2)))
         for s in (-1, 1):
-            parts.append(block(0.009, 0.06, d - 0.012, 0.002, seed=seed + i).move(s * (w / 2 - 0.008), y, 0))
+            parts.append(brick(0.009, 0.06, d - 0.012, 0.002, seed=seed + i).move(s * (w / 2 - 0.008), y, 0))
     parts += [
-        block(0.022, h, 0.022, 0.003, open_=('-y', )).move(sx * (w / 2 - 0.024), 0.002, sz * (d / 2 - 0.018))
+        brick(0.022, h, 0.022, 0.003, open_=('-y', )).move(sx * (w / 2 - 0.024), 0.002, sz * (d / 2 - 0.018))
         for sx in (-1, 1)
         for sz in (-1, 1)
     ]
-    parts += [block(w - 0.02, 0.007, d / 3 - 0.008, 0.0015, open_=('-y', )).move(0, 0.002, (i - 1) * d / 3) for i in range(3)]
+    parts += [brick(w - 0.02, 0.007, d / 3 - 0.008, 0.0015, open_=('-y', )).move(0, 0.002, (i - 1) * d / 3) for i in range(3)]
     shape = join(parts).material('wood', colour)
     if words:
         shape = join(shape,
@@ -1077,9 +913,9 @@ def broken_parts(w=0.32, d=0.22) -> Shape:
 def shelf(long=1.95, deep=0.27) -> tuple[Shape, Shape]:
     """Two boards on forged brackets. The upper one bends under forty years of 'could be useful'."""
     boards = [
-        block(long, 0.032, deep, 0.006, (8, 0, 1), wobble=0.004, seed=3).move(0, 0, deep / 2 + 0.004).sag(0.006,
+        brick(long, 0.032, deep, 0.006, (8, 0, 1), wobble=0.004, seed=3).move(0, 0, deep / 2 + 0.004).sag(0.006,
                                                                                                           'x').material('wood', 'pine'),
-        block(long - 0.24, 0.032, deep - 0.05, 0.006, (8, 0, 1), wobble=0.004,
+        brick(long - 0.24, 0.032, deep - 0.05, 0.006, (8, 0, 1), wobble=0.004,
               seed=8).move(-0.1, 0.42, deep / 2 - 0.018).sag(0.02, 'x').material('wood', 'oak')
     ]
     irons = []
@@ -1117,7 +953,7 @@ def calendar() -> Shape:
     parts += [join(boxes), join(marks).material('paper', 'ink')]
     shape = join(parts).warp(lambda p: p + np.outer(0.05 * np.clip((p[:, 2] - 0.12) / 0.095, 0, 1)**2 *
                                                     (0.55 + p[:, 0] / w) + 0.004, [0, 1, 0]))
-    bar = block(w + 0.01, 0.008, 0.016, 0.002).move(0, 0.001, -h / 2).material('sheet', 'zinc')
+    bar = brick(w + 0.01, 0.008, 0.016, 0.002).move(0, 0.001, -h / 2).material('sheet', 'zinc')
     loop = wire([(-0.03, 0.006, -h / 2), (0, 0.006, -h / 2 - 0.035), (0.03, 0.006, -h / 2)], 0.002, 4).material('rope', 'wool_cream')
     return join(shape.wear(bare=0, dirt=0.2), bar, loop, nail().move(0, 0, -h / 2 - 0.031))
 
@@ -1183,7 +1019,7 @@ def tap() -> Shape:
         turned_([(0.02, 0), (0.02, 0.01), (0.014, 0.014), (0, 0.014)], 8).aim('z'),
         turned_([(0.016, 0), (0.016, 0.026), (0.01, 0.034), (0.006, 0.055), (0, 0.055)], 8).move(0, 0.008, 0.05)
     ]
-    grip = join(block(0.075, 0.011, 0.014, 0.003).turn(y=24).move(0, 0.058, 0.05).material('steel', 'iron'))
+    grip = join(brick(0.075, 0.011, 0.014, 0.003).turn(y=24).move(0, 0.058, 0.05).material('steel', 'iron'))
     drop = ball(0.0045, 6, wobble=0).move(0, -0.041, 0.1455).material('lens', 'white', 1.0)
     return join(join(spout, *bodies).material('brass', 'brass').wear(bare=1.6), grip, drop)
 
@@ -1352,20 +1188,20 @@ def fuse_board() -> Shape:
     fuses = []
     for i in range(4):
         x, z = -0.105 + i * 0.055, 0.045
-        fuses.append(block(0.042, 0.022, 0.08, 0.005, open_=('-y', )).move(x, 0.025, z).material('porcelain', 'cream'))
+        fuses.append(brick(0.042, 0.022, 0.08, 0.005, open_=('-y', )).move(x, 0.025, z).material('porcelain', 'cream'))
         if i != 2:
             fuses.append(
                 turned_([(0.017, 0), (0.017, 0.012), (0.011, 0.03), (0, 0.031)],
                         8).move(x, 0.046, z).material('porcelain', 'white' if i else 'cream'))
         else:
             fuses.append(
-                join(*[block(0.012, 0.012, 0.006, 0.001).move(x, 0.046, z + d) for d in (-0.024, 0.024)],
+                join(*[brick(0.012, 0.012, 0.006, 0.001).move(x, 0.046, z + d) for d in (-0.024, 0.024)],
                      wire([(x, 0.061, z - 0.034), (x, 0.0605, z + 0.034)], 0.0028, 4)).material('steel', 'iron'))
     knife = join(
-        block(0.06, 0.012, 0.13, 0.003).move(0.1, 0.025, -0.1).material('porcelain', 'white'),
-        block(0.01, 0.045, 0.006, 0).move(0.1, 0.033, -0.145).material('brass', 'copper'),
-        block(0.01, 0.03, 0.012, 0).move(0.1, 0.033, -0.055).material('brass', 'copper'),
-        block(0.008, 0.01, 0.12, 0).turn(x=-14).move(0.1, 0.062, -0.1).material('brass', 'copper'),
+        brick(0.06, 0.012, 0.13, 0.003).move(0.1, 0.025, -0.1).material('porcelain', 'white'),
+        brick(0.01, 0.045, 0.006, 0).move(0.1, 0.033, -0.145).material('brass', 'copper'),
+        brick(0.01, 0.03, 0.012, 0).move(0.1, 0.033, -0.055).material('brass', 'copper'),
+        brick(0.008, 0.01, 0.12, 0).turn(x=-14).move(0.1, 0.062, -0.1).material('brass', 'copper'),
         turned_([(0.008, 0), (0.012, 0.015), (0.011, 0.045), (0, 0.05)], 7).turn(x=-90).move(0.1, 0.083,
                                                                                              -0.155).material('bakelite', 'black'))
     warn = join(
@@ -1379,7 +1215,7 @@ def fuse_board() -> Shape:
 
 def switch() -> Shape:
     base = turned_([(0.036, 0), (0.036, 0.012), (0.026, 0.02), (0, 0.021)], 12).material('bakelite', 'bakelite_brown')
-    lever = block(0.012, 0.03, 0.01, 0.003).turn(x=26).move(0, 0.016, 0).material('bakelite', 'cream')
+    lever = brick(0.012, 0.03, 0.01, 0.003).turn(x=26).move(0, 0.016, 0).material('bakelite', 'cream')
     return join(base, lever)
 
 
@@ -1509,7 +1345,7 @@ def compressor() -> Shape:
         weld_line(r, long / 2 - 0.1, y0)
     ]
     bed = cut_out(rect(0.56, 0.2, 0.0), 0.01, 0.002).move(0, y0 + r + 0.018, 0).material('paint', 'orange')
-    feet = [block(0.03, 0.05, 0.16, 0.003, open_=('-y', 'y')).move(x, y0 + r - 0.026, 0).material('paint', 'orange') for x in (-0.22, 0.22)]
+    feet = [brick(0.03, 0.05, 0.16, 0.003, open_=('-y', 'y')).move(x, y0 + r - 0.026, 0).material('paint', 'orange') for x in (-0.22, 0.22)]
     top = y0 + r + 0.028
     # The pump: a finned cylinder on a round case, with a head.
     case = turned_([(0, 0), (0.062, 0), (0.066, 0.02), (0.066, 0.1), (0.055, 0.115), (0, 0.115)],
@@ -1522,11 +1358,11 @@ def compressor() -> Shape:
     motor = turned_([(0, 0), (0.03, 0.0), (0.062, 0.02), (0.07, 0.03), (0.07, 0.17), (0.06, 0.182), (0.06, 0.2), (0, 0.202)],
                     14).turn(x=90).move(0.13, top + 0.08, -0.105).material('paint', 'green_dark')
     ribs = [
-        block(0.007, 0.012, 0.13, 0.002, open_=('-y', )).move(0, 0.068, 0).turn(z=k).move(0.13, top + 0.08,
+        brick(0.007, 0.012, 0.13, 0.002, open_=('-y', )).move(0, 0.068, 0).turn(z=k).move(0.13, top + 0.08,
                                                                                           -0.005).material('paint', 'green_dark')
         for k in (-70, -42, -14, 14, 42, 70)
     ]
-    legs = block(0.12, 0.022, 0.1, 0.003).move(0.13, top - 0.002, 0).material('paint', 'green_dark')
+    legs = brick(0.12, 0.022, 0.1, 0.003).move(0.13, top - 0.002, 0).material('paint', 'green_dark')
     wheel = lathe([(0.012, 0), (0.024, 0), (0.024, 0.008), (0.088, 0.008), (0.092, 0.0), (0.105, 0.0), (0.105, 0.024), (0.012, 0.024)], 0,
                   14, closed=True, wobble=0).turn(x=90).move(-0.15, top + 0.09, 0.068).material('cast', 'iron')
     small = turned_([(0, 0), (0.036, 0), (0.028, 0.012), (0.036, 0.024), (0, 0.024)], 12).turn(x=90).move(0.13, top + 0.08,
@@ -1564,7 +1400,7 @@ def compressor() -> Shape:
         cut_out([(-0.03, 0), (0.03, 0), (0.05, 0.12), (-0.05, 0.12)], 0.01, 0).aim('z').move(-0.25, 0.09, z).material('paint', 'orange')
         for z in (-0.1, 0.09)
     ]
-    peg = block(0.075, 0.18, 0.07, 0.008).turn(z=2).move(0.27, 0, 0).material('wood', 'pine')
+    peg = brick(0.075, 0.18, 0.07, 0.008).turn(z=2).move(0.27, 0, 0).material('wood', 'pine')
     handle = wire([(0.36, y0 + 0.02, -0.12), (0.5, y0 + 0.13, -0.12), (0.5, y0 + 0.13, 0.12), (0.36, y0 + 0.02, 0.12)], 0.0115, 6,
                   0.03).material('paint', 'orange')
     return join(*parts, bed, *feet, case, barrel, motor, *ribs, legs, wheel, small, belt_,
@@ -1580,16 +1416,16 @@ def trolley_jack() -> Shape:
     """Low, long and heavy, its handle thrown back like an arm."""
     side = np.array([(-0.3, 0.035), (0.27, 0.03), (0.3, 0.05), (0.29, 0.095), (0.1, 0.13), (-0.22, 0.12), (-0.31, 0.075)])
     parts = [cut_out(side, 0.012, 0.002).aim('z').move(0, 0, s * 0.098 - 0.006) for s in (-1, 1)]
-    parts.append(block(0.2, 0.012, 0.2, 0.002).move(0.15, 0.06, 0))
+    parts.append(brick(0.2, 0.012, 0.2, 0.002).move(0.15, 0.06, 0))
     red = join(parts).material('paint', 'tomato')
     arm = [
         limb([(0.15, 0.095, z), (-0.05, 0.15, z), (-0.245, 0.19, z)], [(0.012, 0.026), (0.012, 0.03), (0.012, 0.02)], 6)
         for z in (-0.045, 0.045)
     ]
-    arm = join(*arm, block(0.03, 0.02, 0.1, 0.003).move(-0.12, 0.15, 0)).material('paint', 'grey_dark')
+    arm = join(*arm, brick(0.03, 0.02, 0.1, 0.003).move(-0.12, 0.15, 0)).material('paint', 'grey_dark')
     saddle = join(
         turned_([(0, 0), (0.03, 0), (0.036, 0.012), (0.054, 0.018), (0.054, 0.034), (0.046, 0.034), (0.044, 0.026), (0, 0.024)], 12),
-        *[block(0.016, 0.012, 0.012, 0.002).move(0.048, 0.032, 0).turn(y=k * 90 + 45) for k in range(4)]).move(-0.255, 0.19,
+        *[brick(0.016, 0.012, 0.012, 0.002).move(0.048, 0.032, 0).turn(y=k * 90 + 45) for k in range(4)]).move(-0.255, 0.19,
                                                                                                                0).material('cast', 'iron')
     ram = turned_([(0, 0), (0.034, 0), (0.034, 0.17), (0.022, 0.175), (0.022, 0.24), (0, 0.24)],
                   10).turn(z=82).move(0.27, 0.075, 0).material('steel', 'steel')
@@ -1600,7 +1436,7 @@ def trolley_jack() -> Shape:
     small = [
         join(
             turned_([(0, 0), (0.034, 0), (0.034, 0.024), (0, 0.024)], 10).turn(x=90).move(0, 0.034, -0.012).material('cast', 'iron'),
-            block(0.02, 0.05, 0.044, 0.003).move(0.0, 0.05, 0).material('paint', 'grey_dark')).move(0.29, 0, s * 0.112) for s in (-1, 1)
+            brick(0.02, 0.05, 0.044, 0.003).move(0.0, 0.05, 0).material('paint', 'grey_dark')).move(0.29, 0, s * 0.112) for s in (-1, 1)
     ]
     a, b = np.array([0.24, 0.1, 0]), np.array([0.62, 0.86, 0.03])
     way = b - a
@@ -1610,7 +1446,7 @@ def trolley_jack() -> Shape:
         wire([a + way * 0.84, b + way * 0.012], 0.021, 8).material('rubber', 'black'),
         wire([a + way * 0.97 + [0, 0, -0.1], a + way * 0.97 + [0, 0, 0.1]], 0.011, 6).material('steel', 'zinc')
     ]
-    yoke = block(0.06, 0.05, 0.11, 0.006).move(0.24, 0.075, 0).material('cast', 'iron')
+    yoke = brick(0.06, 0.05, 0.11, 0.006).move(0.24, 0.075, 0).material('cast', 'iron')
     return join(red, arm, saddle, ram, *big, *small, *handle, yoke).paint('wet', near((0.2, 0.1, 0), 0.1) * 0.7).wear(bare=1.6)
 
 
@@ -1649,7 +1485,7 @@ def ladder(high=2.1, foot=0.44, top=0.32) -> Shape:
     """Home-made. Every rung is from a different ladder."""
     parts = []
     for s in (-1, 1):
-        rail = block(0.045, high, 0.065, 0.006, (0, 6, 0), wobble=0.006, seed=s + 3)
+        rail = brick(0.045, high, 0.065, 0.006, (0, 6, 0), wobble=0.006, seed=s + 3)
         rail.warp(lambda p, s=s: p + np.outer(s * (foot + (top - foot) * p[:, 1] / high) / 2, [1, 0, 0]))
         parts.append(rail.material('wood', 'pine'))
     rng = chance('rungs')
@@ -1661,7 +1497,7 @@ def ladder(high=2.1, foot=0.44, top=0.32) -> Shape:
         elif i % 2:
             r = wire([(-w / 2 - 0.03, y + 0.02, 0), (0, y + 0.016, 0), (w / 2 + 0.03, y + 0.02, 0)], 0.017, 6).material('wood', 'oak')
         else:
-            r = block(w + 0.05, 0.046, 0.024, 0.005,
+            r = brick(w + 0.05, 0.046, 0.024, 0.005,
                       seed=i).turn(z=rng.uniform(-1.2, 1.2)).move(0, y, 0.038).material('wood', ('oak', 'walnut', 'pine', 'oak')[i // 2])
             r = join(r, *[screw(0.0085).aim('z').move(sx * (w / 2 - 0.0), y + 0.022, 0.05) for sx in (-1, 1)])
         parts.append(r.paint('bare', near((0, y + 0.045, 0.03), 0.13) * 0.8))
@@ -1695,7 +1531,7 @@ def stove() -> Thing:
     dark = face(rect(0.165, 0.145, 0.0), 0).aim('z').move(0, 0.4, 0.2045).material('resin', 'soot')
     ajar = door.move(0.088, 0, 0).aim('z').turn(y=-48).move(-0.088, 0.4, 0.213)
     ash = join(
-        block(0.18, 0.06, 0.04, 0.005).move(0, 0.225, 0.19),
+        brick(0.18, 0.06, 0.04, 0.005).move(0, 0.225, 0.19),
         turned_([(0.004, 0), (0.004, 0.012), (0.011, 0.017), (0, 0.024)], 6).aim('z').move(0, 0.255, 0.21)).material('cast', 'iron')
     collar = turned_([(0.062, 0), (0.062, 0.03), (0.0, 0.03)], 12).move(0, 0.672, -0.135).material('sheet', 'iron')
     burnt = body.paint('dirt', near((0, 0.52, 0.2), 0.17) * 0.8)
@@ -1752,9 +1588,9 @@ def extinguisher() -> Shape:
     label = _label(0.077, 0.8, 0.17, 0.29).material('paper', 'cream')
     words = wrap(ink('YANGIN', 0.026, 'slab', fine=0.3), 0.0778).move(0, 0.235, 0).material('paint', 'tomato')
     head = join(
-        block(0.034, 0.036, 0.034, 0.004).move(0, 0.45, 0),
-        block(0.022, 0.009, 0.12, 0.002).turn(x=-12).move(0, 0.487, 0.04),
-        block(0.022, 0.008, 0.1, 0.002).turn(x=14).move(0, 0.455, 0.045)).material('steel', 'zinc')
+        brick(0.034, 0.036, 0.034, 0.004).move(0, 0.45, 0),
+        brick(0.022, 0.009, 0.12, 0.002).turn(x=-12).move(0, 0.487, 0.04),
+        brick(0.022, 0.008, 0.1, 0.002).turn(x=14).move(0, 0.455, 0.045)).material('steel', 'zinc')
     tube_ = wire([(0.014, 0.468, 0), (0.09, 0.46, 0.01), (0.1, 0.3, 0.02), (0.086, 0.16, 0.02)], 0.0095, 6,
                  'soft').material('rubber', 'black')
     horn = turned_([(0.01, 0), (0.024, -0.075), (0.0, -0.07)][::-1], 8).move(0.086, 0.165, 0.02).material('bakelite', 'black')
@@ -1762,7 +1598,7 @@ def extinguisher() -> Shape:
         lathe([(0.0765, y), (0.0795, y), (0.0795, y + 0.02), (0.0765, y + 0.02)], 0, 12, closed=True, wobble=0).material('steel', 'zinc')
         for y in (0.12, 0.33)
     ]
-    back = [block(0.05, 0.02, 0.03, 0.002).move(0, y, -0.088).material('steel', 'zinc') for y in (0.12, 0.33)]
+    back = [brick(0.05, 0.02, 0.03, 0.002).move(0, y, -0.088).material('steel', 'zinc') for y in (0.12, 0.33)]
     return join(body, label, words, head, tube_, horn, *strap, *back)
 
 
@@ -1880,8 +1716,8 @@ def inspection_lamp() -> Thing:
 def tube_light(long=1.25) -> Thing:
     """Two tubes; one has been dark since spring, but it hums."""
     pan = cut_out(rect(long, 0.13, 0.0), 0.03, 0.008).move(0, 0.03, 0)
-    ridge = block(long * 0.97, 0.05, 0.05, 0.008).move(0, 0.052, 0)
-    caps = [block(0.03, 0.055, 0.11, 0.005).move(s * (long / 2 - 0.03), -0.012, 0) for s in (-1, 1)]
+    ridge = brick(long * 0.97, 0.05, 0.05, 0.008).move(0, 0.052, 0)
+    caps = [brick(0.03, 0.055, 0.11, 0.005).move(s * (long / 2 - 0.03), -0.012, 0) for s in (-1, 1)]
     body = join(pan, ridge, *caps).material('paint', 'cream').paint('dirt', 0.35)
     one = turned_([(0, 0), (0.0145, 0), (0.0145, long - 0.075), (0, long - 0.075)], 8).turn(z=-90).move(-(long - 0.075) / 2, 0.012, 0)
     lit, dead = one.copy().move(0, 0, 0.033).material('glow', 'glow_cool', glow=True), one.move(0, 0, -0.033).material('lens', 'chalk')
@@ -1913,7 +1749,7 @@ def backgammon() -> Shape:
 
 
 def dice() -> Shape:
-    a = block(0.012, 0.012, 0.012, 0.002)
+    a = brick(0.012, 0.012, 0.012, 0.002)
     pips = [face(disc(0.0013, 5, q), 0.0123) for q in ((0, 0), (-0.003, -0.003), (0.003, 0.003))]
     one = join(a.material('bakelite', 'cream'), join(pips).material('paint', 'black').wear(bare=0))
     return join(one, one.copy().turn(y=35).move(0.027, 0, 0.012))
@@ -1970,7 +1806,7 @@ def gearbox() -> Shape:
     g.add(turned([(0, 0), (0.13, 0), (0.135, 0.02), (0.085, 0.12), (0, 0.12)]).turn(z=-90).move(-0.24, 0.13, 0))
     g.add(slab(0.24, 0.17, 0.15, 0.03).move(0.0, 0.035, 0)).add(rod((0.1, 0.12, 0), (0.29, 0.115, 0), 0.055, 0.035), r=0.03)
     body = g.shape(380)
-    ribs = [block(0.012, 0.16, 0.012, 0.003).move(x, 0.045, 0.076).material('cast', 'aluminium') for x in (-0.07, -0.01, 0.05)]
+    ribs = [brick(0.012, 0.16, 0.012, 0.003).move(x, 0.045, 0.076).material('cast', 'aluminium') for x in (-0.07, -0.01, 0.05)]
     lever = join(
         wire([(0.03, 0.2, 0), (0.02, 0.33, 0.01), (0.05, 0.41, 0.01)], 0.008, 6, 'soft').material('steel', 'steel'),
         ball(0.021, 9, wobble=0).move(0.05, 0.4, 0.01).material('bakelite', 'black'))
@@ -1983,7 +1819,7 @@ def axle_stand() -> Shape:
         cut_out([(-0.018, 0), (0.018, 0), (0.014, 0.28), (-0.014, 0.28)], 0.006,
                 0).aim('z').turn(x=-21).move(0, 0, 0.12).turn(y=k * 90 + 45) for k in range(4)
     ]
-    base = [block(0.17, 0.022, 0.012, 0.002).move(0, 0.0, 0.085).turn(y=k * 90) for k in range(4)]
+    base = [brick(0.17, 0.022, 0.012, 0.002).move(0, 0.0, 0.085).turn(y=k * 90) for k in range(4)]
     tube_ = turned_([(0.028, 0.2), (0.028, 0.29), (0.02, 0.29), (0.02, 0.38), (0, 0.38)], 9)
     top = cut_out([(-0.055, 0.0), (0.055, 0.0), (0.055, 0.045), (0.038, 0.045), (0.026, 0.02), (-0.026, 0.02), (-0.038, 0.045),
                    (-0.055, 0.045)], 0.05, 0.004).aim('z').move(0, 0.375, -0.025)
@@ -2004,7 +1840,7 @@ def air_hose() -> Shape:
     parts.append(wire([(0.09, 0.05, -0.02), (0.15, 0.06, 0.12), (0.13, 0.05, 0.36), (0.17, 0.045, 0.52)], 0.0095, 6, 'soft'))
     gun = join(limb([(0.17, 0.045, 0.5), (0.175, 0.045, 0.56), (0.18, 0.045, 0.62)], [0.014, 0.017, 0.013], 7),
                wire([(0.18, 0.045, 0.61), (0.13, 0.045, 0.66)], 0.006, 5)).material('cast', 'aluminium')
-    hook = [block(0.1, 0.095, 0.012, 0.003).move(0, 0.0, -0.045), block(0.1, 0.012, 0.05, 0.003).move(0, 0.095, -0.055)]
+    hook = [brick(0.1, 0.095, 0.012, 0.003).move(0, 0.0, -0.045), brick(0.1, 0.012, 0.05, 0.003).move(0, 0.095, -0.055)]
     return join(join(parts).material('rubber', 'tomato', -0.2), gun, *[h.material('sheet', 'zinc') for h in hook])
 
 
@@ -2023,7 +1859,7 @@ def shoes() -> Shape:
         sole = cut_out([(-0.03, -0.14), (0.03, -0.14), (0.042, -0.05), (0.052, 0.05), (0.045, 0.12), (0.0, 0.142), (-0.045, 0.12),
                         (-0.052, 0.05), (-0.042, -0.05)], 0.014, 0.003).turn(y=180).move(s * 0.004, 0, 0)
         paper = limb([(0, 0.08, -0.07), (0.004, 0.115, -0.075), (0, 0.125, -0.085)], [0.026, 0.03, 0.012], 6).material('paper', 'paper')
-        laces = [block(0.05, 0.004, 0.006, 0).move(0, 0.069 + 0.007 * i, 0.03 - 0.022 * i).material('rope', 'cream') for i in range(3)]
+        laces = [brick(0.05, 0.004, 0.006, 0).move(0, 0.069 + 0.007 * i, 0.03 - 0.022 * i).material('rope', 'cream') for i in range(3)]
         return join(g.smooth(70).material('vinyl', 'bakelite_brown', 0.5), sole.material('rubber', 'black'), paper, *laces)
 
     return join(one(1).turn(y=8).move(-0.065, 0, 0), one(-1).turn(y=-5).move(0.06, 0, 0.018))
@@ -2038,11 +1874,11 @@ def office_door(w=0.98, h=2.05) -> Shape:
     ]
     glass = face(rect(w - 0.28, 0.66, 0.0), 0.0408).move(0, 0, -1.56).material('lens', 'paper_yellow')
     bars = [
-        block(0.03, 0.02, 0.68, 0.004, open_=('-y', )).move(0, 0.035, -1.56),
-        block(w - 0.26, 0.02, 0.03, 0.004, open_=('-y', )).move(0, 0.035, -1.56)
+        brick(0.03, 0.02, 0.68, 0.004, open_=('-y', )).move(0, 0.035, -1.56),
+        brick(w - 0.26, 0.02, 0.03, 0.004, open_=('-y', )).move(0, 0.035, -1.56)
     ]
-    frame = [block(0.09, 0.06, h + 0.09, 0.006, (0, 0, 4), open_=('-y', )).move(s * (w / 2 + 0.045), 0, -(h + 0.09) / 2)
-             for s in (-1, 1)] + [block(w + 0.18, 0.06, 0.09, 0.006, open_=('-y', )).move(0, 0, -h - 0.045)]
+    frame = [brick(0.09, 0.06, h + 0.09, 0.006, (0, 0, 4), open_=('-y', )).move(s * (w / 2 + 0.045), 0, -(h + 0.09) / 2)
+             for s in (-1, 1)] + [brick(w + 0.18, 0.06, 0.09, 0.006, open_=('-y', )).move(0, 0, -h - 0.045)]
     knob = join(
         turned_([(0.022, 0), (0.02, 0.008), (0.009, 0.012), (0.009, 0.04), (0.027, 0.052), (0.024, 0.075), (0, 0.08)],
                 10).move(w / 2 - 0.08, 0.038, -1.02).material('brass', 'brass'))

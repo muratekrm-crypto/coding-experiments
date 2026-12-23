@@ -12,6 +12,7 @@ those, the plugs and the carburettor are on the left and the hot side is on the 
 import numpy as np
 
 from lib import *
+from lib.lean import Kit, bar, bore, clipped, faced, hexed, holes, nutted, peg, prism, seen, six, slotted, stud, threaded, upright
 from lib.shape import unit, vec
 from lib.soft import belt_line
 from lib.solids import inset
@@ -46,186 +47,12 @@ DARK = ('paint', 'oil_black')
 BURNT = ('rust', 'bakelite_brown')
 
 
-# --- small things made here because there are so many of them ------------------------------------------
-
-def six(flats: float, round_=False) -> np.ndarray:
-    a = np.radians(np.arange(6) * 60)
-    p = np.stack([np.cos(a), np.sin(a)], 1) * flats / np.sqrt(3)
-    return rounded(p, flats * 0.07, 1) if round_ else p
-
-
-def prism(outline, rows, bottom=True) -> Shape:
-    """An outline at several (size, height), listed from the bottom up, closed at both ends."""
-    p = np.stack([np.stack([outline[:, 0] * k, np.full(len(outline), y), -outline[:, 1] * k], 1) for k, y in rows], 1)
-    ids = np.arange(len(outline))
-    ends = [Shape.from_faces(p[:, -1], [ids]), Shape.from_faces(p[:, 0], [ids[::-1]])]
-    return join(Shape.grid(p, True, False), *ends[:1 + bottom])
-
-
-def threaded(size: float, length: float, sides=6, start=0.0, turns=None) -> Shape:
-    """A rod going down from y = `start`: a plain shank, then a few grooves you can count."""
-    r = size / 2
-    turns = turns or (3 if length > 0.029 else 2)
-    deep = min(length * 0.82, turns * size * 0.62)
-    y = np.linspace(-length, deep - length, turns * 2 + 1)
-    line = [(0, y[0]), *[(r * (0.78 if i % 2 == 0 else 1.0), h) for i, h in enumerate(y)], (r, 0)]
-    return lathe(line, sides=sides, wobble=0).smooth(80).move(0, start, 0)
-
-
-def stud(size: float, tall: float) -> Shape:
-    """What a nut goes on, standing on y = 0."""
-    r, e = size / 2, size * 0.32
-    line = [(r, 0), (r, tall - e * 4), (r * 0.8, tall - e * 3), (r, tall - e * 2), (r * 0.8, tall - e), (r * 0.9, tall), (0, tall)]
-    return lathe(line, sides=6, wobble=0).smooth(80)
-
-
-def _washer(r: float, size: float, bore: float) -> Shape:
-    return lathe([(r, 0), (r, size * 0.12), (bore, size * 0.21)], sides=9, wobble=0).smooth(30)
-
-
-def hexed(size=0.008, length=0.0, colour='steel', washer=True) -> Shape:
-    """A bolt with a six-sided head, a third too big. Seat at the origin, thread downwards."""
-    flats, tall = size * 1.6 * 1.33, size * 0.88
-    foot = size * 0.17 if washer else 0
-    parts = [prism(six(flats), [(1, foot), (1, foot + tall * 0.76), (0.85, foot + tall)], bottom=False).project()]
-    if washer:
-        parts.append(_washer(flats * 0.68, size, flats * 0.46))
-    if length:
-        parts.append(threaded(size, length))
-    turn = chance('hexed', size, length, colour).uniform(0, 60)
-    return join(parts).material('steel', colour).turn(y=turn)
-
-
-def nutted(size=0.008, colour='steel', washer=True) -> Shape:
-    """A nut on a washer, open in the middle, so that the stud looks through."""
-    flats, tall, r = size * 1.6 * 1.33, size * 1.0, size / 2 * 1.03
-    foot = size * 0.17 if washer else 0
-    o = six(flats)
-    round_ = o / np.linalg.norm(o, axis=1)[:, None] * r
-    rows = [(o * 0.9, foot), (o, foot + tall * 0.14), (o, foot + tall * 0.8), (o * 0.86, foot + tall), (round_, foot + tall * 0.95),
-            (round_, foot + tall * 0.4)]
-    p = np.stack([np.stack([q[:, 0], np.full(len(q), y), -q[:, 1]], 1) for q, y in rows], 1)
-    parts = [Shape.grid(p, True, False).project()]
-    if washer:
-        parts.append(_washer(flats * 0.7, size, flats * 0.4))
-    return join(parts).material('steel', colour).turn(y=chance('nutted', size, colour).uniform(0, 60))
-
-
-def slotted(size=0.005, length=0.0, colour='zinc', cross=False) -> Shape:
-    """A screw with a round head and a slot, for thin things."""
-    wide = size * 1.27
-    head = lathe([(wide, 0), (wide, size * 0.35), (wide * 0.72, size * 0.66), (0, size * 0.72)], sides=10, wobble=0).material('steel', colour)
-    blades = [box(wide * 1.36, size * 0.46, size * 0.3, r=0, wobble=0).turn(y=a) for a in ((0, 90) if cross else (0,))]
-    head = join(head, *[b.move(0, size * 0.28, 0).material('rubber', 'black', clean=True) for b in blades])
-    if length:
-        head = join(head, threaded(size, length, 6).material('steel', colour))
-    return head.turn(y=chance('slotted', size, length).uniform(0, 180))
-
-
-def clipped(r: float, width=0.011, colour='zinc') -> Shape:
-    """A worm-drive clip round a hose that runs along Y; its screw is towards +X."""
-    e = 0.0016
-    band = lathe([(r - 0.0004, 0), (r + e, 0), (r + e, width), (r - 0.0004, width)], sides=16, wobble=0).smooth(30).move(0, -width / 2, 0)
-    house = box(0.0095, width * 1.15, 0.0125, r=0, wobble=0).centre().bevel(0.0016, steps=1).move(r + 0.0052, 0, 0)
-    screw = prism(six(0.0098), [(1, 0), (1, 0.004), (0.8, 0.0052)], bottom=False).aim('z').move(r + 0.0058, 0, 0.0062)
-    slot = box(0.0095, 0.0006, 0.0018, r=0, wobble=0).turn(y=25).aim('z').move(r + 0.0058, 0, 0.0112).material('rubber', 'black', clean=True)
-    tail = box(0.0014, width * 0.8, 0.011, r=0, wobble=0).centre().turn(y=-16).move(r + 0.0034, 0, -0.011)
-    return join(join(band, house, screw, tail).project().material('steel', colour), slot)
-
-
-def bar(a, b, r: float, sides=None, r2=None) -> Shape:
-    """A straight round rod between two points."""
-    a, b = vec(a), vec(b)
-    length = float(np.linalg.norm(b - a))
-    e = min(0.0015, r * 0.3, length * 0.2)
-    r2 = r if r2 is None else r2
-    return lathe([(0, 0), (r - e, 0), (r, e), (r2, length - e), (r2 - e, length), (0, length)], sides=sides or 12, wobble=0).aim(b - a).move(a)
-
-
-def peg(a, b, r: float, sides=6) -> Shape:
-    """A bar without anything done to its ends, for things too thin or too hidden to show them."""
-    a, b = vec(a), vec(b)
-    return lathe([(0, 0), (r, 0), (r, float(np.linalg.norm(b - a)))], sides=sides, wobble=0).aim(b - a).move(a)
-
-
-def seen(side: str, points) -> np.ndarray:
-    """Turns places as they are in the car into a flat drawing for a plate that looks to `side`: (x, y)
-    for the front and back, (z, y) for the flanks. A third number, a radius, stays."""
-    p = np.array(points, float)
-    if side in ('-z', 'x'):
-        p[:, 0] = -p[:, 0]
-        if p.shape[1] == 2:
-            p = p[::-1]
-    return p
-
-
-def upright(thing, side: str, at: float):
-    """Stands a plate or dish up so that it looks to `side`, its foot at `at` on that axis."""
-    by = {'x': (at, 0, 0), '-x': (at, 0, 0), 'z': (0, 0, at), '-z': (0, 0, at)}[side]
-    return thing.aim(side, 'y').move(*by)
-
-
 def printed(words: str, size: float, font='plate', colour='oil_black', fine=0.3, **options) -> Shape:
     """Letters as thin as ink: only their faces, no sides."""
     t = text(words, size, 0.0002, font, style='flat', fine=fine, **options)
     up = t.face_normals()[:, 1] > 0.5
     used, corners = np.unique(t.corners[np.repeat(up, t.counts)], return_inverse=True)
     return Shape(t.v[used], t.counts[up], corners.reshape(-1)).project().wear(bare=0).material('paint', colour, clean=True)
-
-
-def holes(places, r: float, aim) -> Shape:
-    """Threaded holes as you see them: dark, with a bright rim. They lie on a face that looks to `aim`."""
-    eye = lathe([(r * 1.3, 0.0002), (r, 0.0009), (0, 0.0007)], sides=7, wobble=0).smooth(20)
-    eye.material('steel', 'steel').material('rubber', 'black', clean=True, where=lambda p, n: np.hypot(p[:, 0], p[:, 2]) < r * 0.9)
-    return join(*[eye.copy().aim(aim).move(p) for p in places])
-
-
-def faced(outline, y: float, cut_out=(), colour=BARE) -> Shape:
-    """What a cutter leaves on a casting: flat, with an edge as sharp as its path. A skin laid on at height y."""
-    skin = plate(outline, 0.0016, list(cut_out), edge=0, wobble=0).move(0, y - 0.0008, 0)
-    keep = skin.face_normals()[:, 1] > -0.5
-    used, corners = np.unique(skin.corners[np.repeat(keep, skin.counts)], return_inverse=True)
-    return Shape(skin.v[used], skin.counts[keep], corners.reshape(-1)).smooth(30).project().material(*colour)
-
-
-def bore(r: float, deep: float, colour='soot', sides=12) -> Shape:
-    """The mouth of a passage, looking up from y = 0: a machined rim and a wall that gets lost in the dark."""
-    rim = lathe([(r * 1.16, 0.0002), (r * 1.1, 0.0011), (r, 0.0009), (r * 0.98, -deep)], sides=sides, wobble=0).smooth(40)
-    return rim.material('steel', 'iron').material('cast', colour, clean=True, where=lambda p, n: p[:, 1] < 0)
-
-
-def crust(curve: Curve, r: float, seed=1) -> Shape:
-    """What dried water leaves behind: pale crumbs along a line."""
-    rng = chance('crust', curve.length, seed=seed)
-    bits = []
-    for i in range(int(curve.length / r * 1.1) + 1):
-        size = r * rng.uniform(0.3, 1.0)
-        at = curve.at(rng.uniform(0, 1)) + rng.normal(size=3) * r * 0.35
-        bits.append(ball(size, sides=5, wobble=0).scale(1, rng.uniform(0.5, 0.9), rng.uniform(0.7, 1.3)).turn(*rng.uniform(0, 360, 3)).move(at))
-    return join(bits).material('plaster', 'white', clean=True)
-
-
-class Kit:
-    """Puts parts into a pack that are modelled where they sit, measured from the engine."""
-
-    def __init__(self, pack: Pack, at=(0, 0, 0)):
-        self.pack, self.at = pack, vec(at)
-
-    def add(self, name: str, shape: Shape | None = None, pivot=(0, 0, 0), parent=None, **options):
-        if shape is not None:
-            shape = shape.copy().move(self.at)
-            return self.pack.add(name, shape, pivot=vec(pivot) + self.at, parent=parent, **options)
-        return self.pack.add(name, None, at=vec(pivot) + self.at, parent=parent, **options)
-
-    def bolt(self, id: str, shape: Shape | None, at, aim, parent, **options):
-        """A fastener made round the origin, its seat at `at`, coming out towards `aim`."""
-        return self.pack.add(f'bolt:{id}', shape, at=vec(at) + self.at, aim=aim, parent=parent, **options)
-
-    def bolts(self, id: str, shape: Shape, places, aim, parent, **options) -> None:
-        """The same one several times, numbered from 1, each turned its own way."""
-        rng = chance('bolts', id)
-        for i, p in enumerate(places):
-            self.bolt(f'{id}_{i + 1}', shape.copy().turn(y=rng.uniform(0, 360)), p, aim, parent, **options)
 
 
 # --- block and what closes it ----------------------------------------------------------------------------

@@ -99,6 +99,9 @@ class Baked:
 def bake_points(shape: Shape) -> Baked:
     normal = corner_normals(shape)
     corners, faces = triangles(shape)
+    # One squeezed to a line looks nowhere, and the card would draw it as a black speck.
+    looks = (np.linalg.norm(normal[corners], axis=2) > 0.5).all(1)
+    corners, faces = corners[looks], faces[looks]
     used = corners.reshape(-1)
     surface = shape.surface[np.repeat(faces, 3)]
     rows = [shape.corners[used], surface, *np.round(normal[used] * 500).astype(int).T,

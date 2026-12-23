@@ -7,8 +7,9 @@ ledge under the bonnet, 21 mm below its skin, whose inner edge is at x = ±0.60.
 import numpy as np
 
 from engines import e1
-from engines.e1 import ALLOY, DARK, bar, clipped, crust, hexed, holes, nutted, peg, printed, prism, six, slotted, stud
+from engines.e1 import ALLOY, DARK, printed
 from lib import *
+from lib.lean import bar, clipped, crust, hexed, holes, nutted, peg, prism, six, slotted, stud
 from lib.shape import unit, vec
 
 PACK = 'keklik_bay'
