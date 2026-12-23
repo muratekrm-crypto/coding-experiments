@@ -44,6 +44,8 @@ export interface VoiceOptions {
   bus?: BusId;
   spots?: Readonly<Record<string, Spot>>;
   level?: number;
+  /** It is wide, like rain on a roof: left and right will do, which costs a tenth of a place one can point at. */
+  wide?: boolean;
 }
 
 /** Anything that has to be rebuilt when sound begins. */
@@ -163,7 +165,7 @@ export class AudioGraph {
     for (const live of this.#live) live.hear();
   }
 
-  voice<K extends VoiceKind>(kind: K, { bus = VOICES[kind].bus, spots = {}, level = 1 }: VoiceOptions = {}): VoiceHandle<K> {
+  voice<K extends VoiceKind>(kind: K, { bus = VOICES[kind].bus, spots = {}, level = 1, wide = false }: VoiceOptions = {}): VoiceHandle<K> {
     const { outputs: names } = VOICES[kind];
     const outputs: Output[] = names.map((name) => ({ spot: spots[name] ?? null, panner: null, echo: null }));
     let node: AudioWorkletNode | null = null;
@@ -201,7 +203,7 @@ export class AudioGraph {
             output.echo = new GainNode(context, { gain: 0 });
             gain.connect(output.echo).connect((BEHIND_GLASS[bus] ? this.#sendGlass : this.#sendNear)!);
           }
-          this.#connect(output, gain, master);
+          this.#connect(output, gain, master, wide);
         });
         live.hear();
         node.port.postMessage(known);
@@ -236,7 +238,7 @@ export class AudioGraph {
         if (placed) this.#carry(output, glide);
         else {
           gains[i]!.disconnect(this.#buses.get(bus)!);
-          this.#connect(output, gains[i]!, this.#buses.get(bus)!);
+          this.#connect(output, gains[i]!, this.#buses.get(bus)!, wide);
         }
         live.hear();
       },
@@ -312,13 +314,13 @@ export class AudioGraph {
     return pane;
   }
 
-  #connect(output: Output, from: AudioNode, to: AudioNode): void {
+  #connect(output: Output, from: AudioNode, to: AudioNode, wide: boolean): void {
     if (!output.spot) {
       from.connect(to);
       return;
     }
     output.panner = new PannerNode(this.#context!, {
-      panningModel: 'HRTF', distanceModel: 'inverse', refDistance: NEAR, rolloffFactor: FADE,
+      panningModel: wide ? 'equalpower' : 'HRTF', distanceModel: 'inverse', refDistance: NEAR, rolloffFactor: FADE,
     });
     this.#carry(output, 0);
     from.connect(output.panner).connect(to);

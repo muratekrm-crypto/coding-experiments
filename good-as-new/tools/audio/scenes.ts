@@ -6,6 +6,7 @@ import type { VoiceKind, VoiceParams } from '../../src/audio/worklet/voices.ts';
 import { Drive, parked } from './drive.ts';
 import type { Controls } from './drive.ts';
 import type { EarId } from './mix.ts';
+import { AMBIENCE_SCENES } from './scenes-ambience.ts';
 import { FOLEY_SCENES } from './scenes-foley.ts';
 
 export interface Scene {
@@ -167,4 +168,5 @@ export const SCENES: Scene[] = [
       car.pedal = Math.max(0.75 * pressed(t, 3, 3.25), 0.34 * ramp(t, 5.5, 8.5) * (1 - ramp(t, 9, 9.2)));
     }, { on: true, character: id })),
   ...FOLEY_SCENES,
+  ...AMBIENCE_SCENES,
 ];

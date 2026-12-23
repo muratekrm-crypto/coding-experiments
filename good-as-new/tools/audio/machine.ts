@@ -15,7 +15,7 @@ import { drive, signals, stepCar } from '../../src/sim/index.ts';
 import type { CarRun, NodeId, Signals } from '../../src/sim/index.ts';
 import { LEFT } from '../../src/audio/rod.ts';
 import { BUS_GAIN, COVERED } from '../../src/audio/worklet/levels.ts';
-import { mixdown, shelf } from './mix.ts';
+import { dulled, mixdown } from './mix.ts';
 import type { Stem } from './mix.ts';
 
 const QUANTUM = 128;
@@ -116,7 +116,7 @@ export function heard({ air, rod }: Take, rate: number, withRod = false): [Float
   const world = mixdown(air, rate, { limit: false });
   if (!withRod) return world;
   return world.map((side) => {
-    const dull = shelf(side, rate, COVERED);
+    const dull = dulled(side, rate, COVERED);
     return rod.map((v, i) => v * BUS_GAIN.rod + dull[i]! * LEFT.engine!);
   }) as [Float32Array, Float32Array];
 }

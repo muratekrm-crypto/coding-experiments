@@ -251,6 +251,101 @@ export const RUBS = {
       f.level = speed ** 0.6 * (0.5 + 0.5 * load);
     },
   },
+
+  /** A drawer full of iron on wooden runners. `load` is how full it is. */
+  drawer: {
+    tones: [[104, 0.2, 0.9], [187, 0.16, 1], [318, 0.14, 0.9], [540, 0.13, 0.7], [910, 0.14, 0.5], [2150, 0.02, 0.45], [3480, 0.018, 0.45], [5230, 0.02, 0.35]],
+    set(f, speed, load) {
+      f.rate = 26 + 120 * speed;
+      f.jitter = 0.9;
+      f.scatter = 0.85;
+      f.limp = 0;
+      f.width = mix(1.5, 0.35, clamp(load, 0, 1));
+      f.dust = 0.55;
+      f.flutter = 7 + 9 * speed;
+      f.depth = 0.5;
+      f.wobble = 0;
+      f.stretch = 1;
+      f.tears = 34 * load * speed;
+      f.level = Math.sqrt(speed) * (0.7 + 0.3 * load);
+    },
+  },
+
+  /** Chalk on concrete. It skips, and pressed too hard it sings. */
+  chalk: {
+    tones: [[480, 0.4, 0.4], [1300, 0.3, 0.7], [2450, 0.16, 0.9], [3900, 0.14, 1], [6100, 0.2, 0.7], [8800, 0.3, 0.4]],
+    set(f, speed, load) {
+      f.rate = 380 + 1100 * speed;
+      f.jitter = mix(1, 0.35, step(0.6, 1.1, load));
+      f.scatter = 0.9;
+      f.limp = 0;
+      f.width = 0.16;
+      f.dust = 0.5;
+      f.flutter = 19 + 21 * speed;
+      f.depth = 0.7;
+      f.wobble = 0.05;
+      f.stretch = 0.9 + 0.15 * speed;
+      f.tears = 0;
+      f.level = Math.sqrt(speed) * (0.55 + 0.45 * load);
+    },
+  },
+
+  /** A strip of paper torn off along an edge: fibre by fibre, or all at once. */
+  paper: {
+    tones: [[420, 0.6, 0.35], [1150, 0.5, 0.7], [2300, 0.45, 1], [4100, 0.45, 1], [6700, 0.5, 0.8], [9900, 0.5, 0.45]],
+    set(f, speed) {
+      f.rate = 260 + 3300 * speed;
+      f.jitter = 1;
+      f.scatter = 0.95;
+      f.limp = 0;
+      f.width = 0.13;
+      f.dust = 0.22;
+      f.flutter = 11 + 26 * speed;
+      f.depth = 0.45;
+      f.wobble = 0;
+      f.stretch = 0.75 + 0.45 * speed;
+      f.tears = 0;
+      f.level = speed ** 0.6;
+    },
+  },
+
+  /** Dry joints of a chair or a stair. `load` is the weight on it. */
+  wood: {
+    tones: [[212, 0.1, 0.7], [385, 0.07, 1], [610, 0.06, 1], [935, 0.055, 0.9], [1420, 0.06, 0.6], [2300, 0.08, 0.35]],
+    set(f, speed, load) {
+      f.rate = 17 + 75 * speed + 26 * load;
+      f.jitter = 0.28;
+      f.scatter = 0.5;
+      f.limp = 0.35;
+      f.width = 0.9 - 0.3 * load;
+      f.dust = 0.04;
+      f.flutter = 2.5 + 3 * speed;
+      f.depth = 0.75;
+      f.wobble = 0.3;
+      f.stretch = 0.85 + 0.25 * load + 0.12 * speed;
+      f.tears = 0;
+      f.level = speed ** 0.5 * (0.6 + 0.4 * load);
+    },
+  },
+
+  /** An iron hinge without a drop of oil. `load` is what hangs on it: the more, the deeper. */
+  hinge: {
+    tones: [[330, 0.09, 0.5], [640, 0.04, 0.9], [985, 0.03, 1], [1530, 0.028, 0.9], [2280, 0.028, 0.7], [3300, 0.03, 0.4]],
+    set(f, speed, load) {
+      f.rate = (150 + 330 * speed) * (1 - 0.35 * clamp(load, 0, 1));
+      f.jitter = 0.09;
+      f.scatter = 0.3;
+      f.limp = 0.2;
+      f.width = 0.5;
+      f.dust = 0.05;
+      f.flutter = 3 + 5 * speed;
+      f.depth = 0.85;
+      f.wobble = 0.16;
+      f.stretch = 1.12 - 0.35 * clamp(load, 0, 1);
+      f.tears = 0;
+      f.level = speed ** 0.6 * (0.6 + 0.4 * load);
+    },
+  },
 } as const satisfies Record<string, Recipe>;
 
 export type RubId = keyof typeof RUBS;

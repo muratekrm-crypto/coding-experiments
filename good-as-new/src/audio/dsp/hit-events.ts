@@ -39,7 +39,8 @@ const SHAPE: Readonly<Record<MaterialId, ShapeId>> = {
   plastic: 'block', wood: 'bar', concrete: 'block', rubber: 'block', cloth: 'block', skin: 'block',
 };
 
-class Writer {
+/** Writes blows down. Whoever adds events in a file of their own uses this one too. */
+export class Writer {
   readonly bodies: Body[] = [];
   readonly blows: Blow[] = [];
   readonly #chance: Rand;
@@ -103,7 +104,7 @@ export function crackLead(tight: number): number {
 }
 
 /** How something comes to rest after it fell: when it touches again and how hard, 1 being the first time. */
-function bounces(w: Writer, drop: number, spring: number, most: number, touch: (at: number, speed: number, k: number) => void): number {
+export function bounces(w: Writer, drop: number, spring: number, most: number, touch: (at: number, speed: number, k: number) => void): number {
   let speed = 1;
   let at = 0;
   for (let k = 0; k < most; k++) {
@@ -392,8 +393,12 @@ export const HIT_EVENTS = Object.keys(EVENTS) as HitEvent[];
 
 /** Writes an event down. The same `chance` in the same state gives the same score. */
 export function compose<E extends HitEvent>(event: E, chance: Rand, ...args: HitArgs<E>): Score {
+  return write(chance, (w) => (EVENTS[event] as (w: Writer, ...rest: HitArgs<E>) => void)(w, ...args));
+}
+
+export function write(chance: Rand, story: (w: Writer) => void): Score {
   const writer = new Writer(chance);
-  (EVENTS[event] as (w: Writer, ...rest: HitArgs<E>) => void)(writer, ...args);
+  story(writer);
   writer.blows.sort((a, b) => a.at - b.at);
   return { bodies: writer.bodies, blows: writer.blows };
 }

@@ -91,6 +91,38 @@ An idling engine at the open bonnet is the yardstick: **-24 to -20 LUFS**. Floor
 - `new Foley(sound, { heard })` tells every event, also without sound on the machine: paper sounds and tests use that.
 - `bolt.crack` cracks `crackLead(tight)` seconds after its first tick (16 to 41 ms): let the bolt jump then, not before.
 
+## Liquids, air and the shop
+
+- **`foley.ts` asks for all of it:** `liquid`, `tea`, `air`, `shutter`, `bonnet`, `carDoor`, `door`, `drawer`, `stove`, `light`, `jack`, `chair`, `chalk`, `paper`, `step`. What flows, blows or rolls is told every frame.
+- **Water is bubbles** (`dsp/liquid-bubbles.ts`): the radius decides about note and length. The air left in a vessel sings along, so its note climbs with `fill`.
+- **Machines** that run by themselves (compressor, lathe, moped, car, minibus, wheel gun, tube) are tables in `dsp/air-machines.ts`.
+
+## Around the listener
+
+```ts
+const room = new Surroundings(sound, { foley });      // rain, wind, stove, tubes, compressor, the leak in the roof
+const street = new Street(sound, room, { seed: dayOfTheGame });   // the same seed is the same day
+room.set({ hour, day, month, celsius, rain, snow, wind, shutter, engine: loudness, rod: listening });
+sound.place(inCar ? 'cabin' : placeOf(eye));  room.tick(dt, eye);  street.tick(dt);     // every frame
+if (street.praying) radio.level(0.2);                 // radios go down
+street.startle();                                     // a bonnet fell: sparrows off, dogs on
+```
+
+- **The way in** is `arrive()` in `room.ts`: between inside and outside, sound comes through whatever stands open and seems to come from there, duller the more it has to bend. A closed shutter is a drum skin.
+- **Neighbours are habits** in `street-habits.ts`, generators that look at clock, calendar and sky. They share six mouths; who gets none lets it be. A new neighbour is a new generator and a line in `HABITS`.
+- **It steps back** by some 7 dB for a running car (`engine`). While `rod` is set the compressor waits and nothing drips; the world going dull is done by `sound.cover`, which the rod calls itself. From the bonnet the street lies near -50 LUFS, 28 dB below an idling engine.
+
+```
+node tools/audio/street.ts --hour 10.2 --minutes 10 --ear door --log     the street as WAV, picture, diary and numbers
+```
+
+| number | good is |
+|---|---|
+| alike | how much the recording resembles itself after some time: below 0.35. A loop gives 1 |
+| twins | the two most similar stretches of 4 s: below 0.95 |
+| clumps | how events gather: above 1. A clock gives 0 |
+| tears | 0 without rain and fire. Sparks and single drops count as well |
+
 ## Loading
 
 `graph.ts` fetches the built worklet as text and starts it from a blob, so it works from any folder and inside a published page. The development server hands it over directly.

@@ -33,7 +33,7 @@ const PULL = 0.9;
 /** How much each of them has to be turned up to sit at the same level. */
 const LOUDNESS: Readonly<Record<RubId, number>> = {
   thread: 0.5, spin: 0.9, 'rag-paint': 0.055, 'rag-grease': 0.15, 'rag-glass': 0.23, 'rag-iron': 0.13, scrape: 0.7, belt: 0.45, tape: 0.2,
-  cardboard: 0.2, hose: 0.5,
+  cardboard: 0.2, hose: 0.5, drawer: 0.4, chalk: 0.3, paper: 0.2, wood: 0.5, hinge: 0.4,
 };
 
 export class Rub {

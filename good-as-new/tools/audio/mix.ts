@@ -59,7 +59,7 @@ export function mixdown(stems: readonly Stem[], rate: number, { ear = 'bonnet', 
     const angle = ((side + 1) * Math.PI) / 4;
     const gain = distanceGain(metres) * BUS_GAIN[bus] * Math.SQRT2;
     const echo = IN_WORLD[bus] ? echoGain(metres) * BUS_GAIN[bus] : 0;
-    const heard = place === 'cabin' && BEHIND_GLASS[bus] ? shelf(sound, rate) : sound;
+    const heard = place === 'cabin' && BEHIND_GLASS[bus] ? dulled(sound, rate) : sound;
     for (let i = 0; i < heard.length; i++) {
       left[i] = left[i]! + heard[i]! * gain * Math.cos(angle);
       right[i] = right[i]! + heard[i]! * gain * Math.sin(angle);
@@ -76,8 +76,8 @@ export function mixdown(stems: readonly Stem[], rate: number, { ear = 'bonnet', 
   return [left, right];
 }
 
-/** The browser's high shelf, sample by sample. */
-export function shelf(x: Float32Array, rate: number, { hz, gain }: { hz: number; gain: number } = GLASS): Float32Array {
+/** The browser's high shelf, sample by sample. What it returns works in place and remembers where it was. */
+export function shelf(rate: number, { hz, gain }: { hz: number; gain: number }): (x: Float32Array) => void {
   const a = 10 ** (gain / 40);
   const w = (2 * Math.PI * hz) / rate;
   const cos = Math.cos(w);
@@ -88,12 +88,19 @@ export function shelf(x: Float32Array, rate: number, { hz, gain }: { hz: number;
   const b2 = (a * (a + 1 + (a - 1) * cos - bend)) / a0;
   const a1 = (2 * (a - 1 - (a + 1) * cos)) / a0;
   const a2 = (a + 1 - (a - 1) * cos - bend) / a0;
-  const y = new Float32Array(x.length);
   let [x1, x2, y1, y2] = [0, 0, 0, 0];
-  for (let i = 0; i < x.length; i++) {
-    const v = b0 * x[i]! + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
-    [x2, x1, y2, y1] = [x1, x[i]!, y1, v];
-    y[i] = v;
-  }
-  return y;
+  return (x) => {
+    for (let i = 0; i < x.length; i++) {
+      const v = b0 * x[i]! + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2;
+      [x2, x1, y2, y1] = [x1, x[i]!, y1, v];
+      x[i] = v;
+    }
+  };
+}
+
+/** A whole recording through such a shelf, which leaves the recording itself alone. */
+export function dulled(sound: Float32Array, rate: number, by: { hz: number; gain: number } = GLASS): Float32Array {
+  const heard = sound.slice();
+  shelf(rate, by)(heard);
+  return heard;
 }

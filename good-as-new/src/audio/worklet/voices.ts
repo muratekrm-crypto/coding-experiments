@@ -8,6 +8,20 @@ import { HIT_OUTPUTS, Hit } from '../dsp/hit.ts';
 import type { HitParams } from '../dsp/hit.ts';
 import { RUB_OUTPUTS, Rub } from '../dsp/rub.ts';
 import type { RubParams } from '../dsp/rub.ts';
+import { AIR_OUTPUTS, Air } from '../dsp/air.ts';
+import type { AirParams } from '../dsp/air.ts';
+import { BED_OUTPUTS, Bed } from '../dsp/air-bed.ts';
+import type { BedParams } from '../dsp/air-bed.ts';
+import { FAR_OUTPUTS, Far } from '../dsp/air-far.ts';
+import type { FarParams } from '../dsp/air-far.ts';
+import { MOTOR_OUTPUTS, Motor } from '../dsp/air-motor.ts';
+import type { MotorParams } from '../dsp/air-motor.ts';
+import { SHUTTER_OUTPUTS, Shutter } from '../dsp/hit-shutter.ts';
+import type { ShutterParams } from '../dsp/hit-shutter.ts';
+import { LIQUID_OUTPUTS, Liquid } from '../dsp/liquid.ts';
+import type { LiquidParams } from '../dsp/liquid.ts';
+import { RAIN_OUTPUTS, Rain } from '../dsp/liquid-rain.ts';
+import type { RainParams } from '../dsp/liquid-rain.ts';
 import { NOISE_OUTPUTS, Noise } from '../dsp/noise.ts';
 import type { NoiseParams } from '../dsp/noise.ts';
 import { ROD_OUTPUTS, Rod } from '../dsp/noise-rod.ts';
@@ -19,6 +33,13 @@ export interface VoiceParams {
   squeal: SquealParams;
   hit: HitParams;
   rub: RubParams;
+  liquid: LiquidParams;
+  air: AirParams;
+  motor: MotorParams;
+  shutter: ShutterParams;
+  far: FarParams;
+  bed: BedParams;
+  rain: RainParams;
   noise: NoiseParams;
   rod: RodParams;
 }
@@ -37,6 +58,13 @@ export const VOICES: { readonly [K in VoiceKind]: Maker<VoiceParams[K]> } = {
   squeal: { outputs: SQUEAL_OUTPUTS, bus: 'engine', make: (rate) => new Squeal(rate) },
   hit: { outputs: HIT_OUTPUTS, bus: 'hands', make: (rate) => new Hit(rate) },
   rub: { outputs: RUB_OUTPUTS, bus: 'hands', make: (rate) => new Rub(rate) },
+  liquid: { outputs: LIQUID_OUTPUTS, bus: 'hands', make: (rate) => new Liquid(rate) },
+  air: { outputs: AIR_OUTPUTS, bus: 'hands', make: (rate) => new Air(rate) },
+  motor: { outputs: MOTOR_OUTPUTS, bus: 'hands', make: (rate) => new Motor(rate) },
+  shutter: { outputs: SHUTTER_OUTPUTS, bus: 'hands', make: (rate) => new Shutter(rate) },
+  far: { outputs: FAR_OUTPUTS, bus: 'street', make: (rate) => new Far(rate) },
+  bed: { outputs: BED_OUTPUTS, bus: 'street', make: (rate) => new Bed(rate) },
+  rain: { outputs: RAIN_OUTPUTS, bus: 'street', make: (rate) => new Rain(rate) },
   noise: { outputs: NOISE_OUTPUTS, bus: 'engine', make: (rate) => new Noise(rate) },
   rod: { outputs: ROD_OUTPUTS, bus: 'rod', make: (rate) => new Rod(rate) },
 };
