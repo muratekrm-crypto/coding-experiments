@@ -1,0 +1,89 @@
+import type { Sheet } from '../sheet.ts';
+
+/**
+ * How the toy itself behaves, the same in every act. Found in the squeeze prototype (src/proto/tune.ts, take 4).
+ * Seconds; parts of a bar; strain, where 1 = the bus screams.
+ */
+export const FEEL = {
+  breath: {
+    /** Seconds for a bar at tempo 1. */
+    bar: 2.6,
+    /** Lungs are full from here to the long beat, and empty this long after it. */
+    full: 4.4 / 9,
+    letGo: 0.13,
+    /** The good moment for a shove, counted from the long beat, and its soft edges. */
+    good: [-0.012, 0.298],
+    soft: 0.05,
+    /** The best of it: on the beat, or as soon after as a person can answer to it. */
+    best: [-0.03, 0.13],
+    /** Somebody shouts "breathe out!": this many seconds until they do. */
+    shout: 0.2,
+  },
+
+  strain: {
+    /** Steady pressure = steady × (load / room) ^ power, and how much of it breathes. */
+    steady: 0.86,
+    power: 1.9,
+    swing: 0.055,
+    /** Shock of a shove into an empty bus, and what a full one adds. */
+    shove: 0.045,
+    shoveFull: 0.18,
+    onInhale: 1.75,
+    onExhale: 0.38,
+    /** A perfect shove makes this share of a good one's shock. */
+    perfect: 0.75,
+    halfLife: 0.75,
+    lean: 0.05,
+  },
+
+  hand: {
+    /** A hold has pressed them two thirds flat after this long. */
+    charge: 0.3,
+    least: 0.09,
+    /** From rough (a tap) to smooth (a long hold). */
+    rough: 1.3,
+    smooth: 0.95,
+    /** This flat at least, or it was not perfect. */
+    perfect: 0.45,
+    /** Until the next one stands at the door; longer after a shove into full lungs and a full bus, where they get stuck for a while. */
+    step: 0.42,
+    stuck: 0.8,
+    /** To fetch somebody from further back, for each place, and to another opening. */
+    fetch: 0.1,
+    carry: 0.16,
+  },
+
+  /** An opening where somebody has just come in is crowded, until they have shuffled on. */
+  opening: { sore: 0.6, halfLife: 1.3, pack: 0.4, free: 0.7, jammed: 1.5 },
+
+  trip: {
+    /** As many walk on by themselves as leave about this many shoves until the bus is full, and never more than `most`. */
+    shoves: 18,
+    most: 25,
+    /** Walk-ons fill at least and at most this share of the room. */
+    walkOns: [0.15, 0.7],
+    /** Pulling away in the scream saves the bus, but this share of the crowd, the last ones in, falls out at the back. */
+    spill: 0.2,
+  },
+
+  fare: {
+    /** Bonus from 1 to this, from the comfortable level (or `from`, if that is more) to the edge. */
+    cram: 3,
+    from: 0.4,
+    edge: 1.02,
+    power: 1.6,
+    grades: [1.6, 2.2, 2.75],
+  },
+
+  /** Room that a patch adds, and how many fit on one body. */
+  patch: { room: 0.03, most: 5 },
+
+  /** Seconds of each phase that ends by itself. The street scene drives for 3.4. */
+  time: { pull: 0.45, ride: 3.4, arrive: 1.2, burst: 2.5, recover: 0.8, change: 4 },
+} as const;
+
+/** The numbers of a bus with nothing bolted on. Acts replace some of them. */
+export const BASE: Sheet = {
+  room: 15, hands: 1, bundle: 1, reach: 3, fare: 5, tempo: 1, exhale: 1, window: 1, shock: 1, settle: 1, swing: 1, sore: 1, press: 1, pace: 1, scream: 0.6,
+  salvage: 0.25,
+};

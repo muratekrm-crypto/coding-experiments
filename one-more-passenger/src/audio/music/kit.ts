@@ -1,0 +1,131 @@
+import { hash, Rng } from '../../engine/rng.ts';
+import { dB, peak, SR, VOICE_SR, type Slow } from '../sfx/dsp.ts';
+import { loudness } from '../sfx/loudness.ts';
+import * as drums from './drums.ts';
+import * as reeds from './reeds.ts';
+import { bass, BASS_COUNT, bassHz, saz, SAZ_COUNT, sazHz, snap } from './strings.ts';
+
+type Buf = Float32Array<ArrayBuffer>;
+
+interface Recipe {
+  n: number;
+  sr?: number;
+  loop?: boolean;
+  /** Notes keep their own balance; everything else leaves the workshop at the same level. */
+  make(r: Rng, i: number): Buf | Slow<Buf>;
+}
+
+/** The instrument cases, in the order in which the band needs them: the lute and the drum can already play while the rest is made. */
+export const KIT = {
+  sazHard: { n: SAZ_COUNT, make: (r, i) => saz(r, sazHz(i), 1) },
+  dum: { n: 3, make: (r) => drums.dum(r) },
+  tek: { n: 4, make: (r) => drums.tek(r, false) },
+  ka: { n: 4, make: (r) => drums.tek(r, true) },
+  sazSoft: { n: SAZ_COUNT, make: (r, i) => saz(r, sazHz(i), 0) },
+  bass: { n: BASS_COUNT, sr: VOICE_SR, make: (r, i) => bass(r, bassHz(i)) },
+  tap: { n: 3, make: (r) => drums.tap(r) },
+  shake: { n: 3, make: (r) => drums.shake(r) },
+  shiver: { n: 2, make: (r) => drums.shiver(r) },
+  wind: { n: 1, loop: true, make: (r) => reeds.wind(r) },
+  sway: { n: 1, sr: 8000, loop: true, make: (r) => reeds.sway(r) },
+  reed: { n: 1, loop: true, make: (r) => reeds.reed(r) },
+  slap: { n: 2, make: (r) => drums.slap(r) },
+  clap: { n: 4, make: (r) => drums.clap(r) },
+  haa: { n: 2, sr: VOICE_SR, make: (r, i) => reeds.haa(r, i) },
+  snap: { n: 1, make: (r) => snap(r) },
+  drop: { n: 1, make: (r) => drums.drop(r) },
+  squeak: { n: 2, make: (r) => reeds.squeak(r) },
+} as const satisfies Record<string, Recipe>;
+
+export type KitName = keyof typeof KIT;
+export const KIT_NAMES = Object.keys(KIT) as KitName[];
+const recipe = (name: KitName): Recipe => KIT[name];
+
+/** Loudest 100 ms of every take, LUFS. */
+export const KIT_LEVEL = -20;
+
+export interface Piece {
+  data: Buf;
+  sr: number;
+}
+
+/** Every take of the band, made once, a few milliseconds at a time. The same seed always gives the same takes. */
+export class Kit {
+  private readonly pieces = new Map<string, Piece>();
+  private readonly buffers = new Map<string, AudioBuffer>();
+  private readonly root: Rng;
+  private readonly todo: Generator<void, void>;
+  private made = 0;
+  private readonly total = KIT_NAMES.reduce((sum, name) => sum + recipe(name).n, 0);
+  /** ms spent so far */
+  cost = 0;
+
+  constructor(seed = 1) {
+    this.root = new Rng(hash(`band ${seed}`));
+    this.todo = this.work();
+  }
+
+  get progress(): number {
+    return this.made / this.total;
+  }
+
+  /** Works for about `ms` milliseconds. True when all is made. */
+  prepare(ms = 3): boolean {
+    if (this.made >= this.total && this.buffers.size >= this.total) return true;
+    const t0 = performance.now();
+    let done = false;
+    while (!done && performance.now() - t0 < ms) done = this.todo.next().done === true;
+    this.cost += performance.now() - t0;
+    return done;
+  }
+
+  piece(name: KitName, i = 0): Piece {
+    const steps = this.make(name, i);
+    for (;;) {
+      const s = steps.next();
+      if (s.done) return s.value;
+    }
+  }
+
+  /** Null while it is not made yet: a band that is still tuning leaves notes out rather than hold up the game. */
+  ready(name: KitName, i = 0): AudioBuffer | null {
+    return this.buffers.get(`${name}${i}`) ?? null;
+  }
+
+  private *work(): Generator<void, void> {
+    for (const name of KIT_NAMES) {
+      for (let i = 0; i < recipe(name).n; i++) {
+        const p = yield* this.make(name, i);
+        yield;
+        if (typeof AudioBuffer !== 'undefined') {
+          const b = new AudioBuffer({ length: p.data.length, numberOfChannels: 1, sampleRate: p.sr });
+          b.copyToChannel(p.data, 0);
+          this.buffers.set(`${name}${i}`, b);
+        }
+        yield;
+      }
+    }
+  }
+
+  private *make(name: KitName, i: number): Generator<void, Piece> {
+    const key = `${name}${i}`, have = this.pieces.get(key);
+    if (have) return have;
+    const { sr = SR, make, loop } = recipe(name);
+    const r = make(this.root.fork(key), i);
+    const data = r instanceof Float32Array ? r : yield* r;
+    yield;
+    if (name === 'sway') {
+      const g = 1 / peak(data);
+      for (let k = 0; k < data.length; k++) data[k]! *= g;
+    } else {
+      const g = Math.min(dB(KIT_LEVEL - loudness([loop ? data.subarray(0, sr) : data], sr).max), 0.97 / peak(data));
+      for (let k = 0; k < data.length; k++) data[k]! *= g;
+    }
+    const again = this.pieces.get(key);
+    if (again) return again;
+    const p: Piece = { data, sr };
+    this.pieces.set(key, p);
+    this.made++;
+    return p;
+  }
+}

@@ -1,0 +1,64 @@
+import { meets, REGULAR, type KindDef } from './content.ts';
+import { news } from './goals.ts';
+import type { Bus, Party } from './state.ts';
+import type { World } from './world.ts';
+
+/** `times`: how many of the ordinary size, for when single people are too few to matter. */
+export function makeParty(w: World, kind: KindDef, times = 1): Party {
+  const { people = 1, room = 1, fare = 1 } = kind;
+  return { id: w.state.nextId++, kind: kind.id, people: people * times, load: room * times, fare: fare * times, season: false };
+}
+
+/** Everybody within reach, and as many behind them as come along with one shove. */
+export const queueLength = (w: World, bus: Bus): number => {
+  const { reach, hands } = w.live(bus).sheet;
+  return reach + hands;
+};
+
+/** New people at the end, until the queue is as long as it should be. */
+export function refill(w: World, bus: Bus): void {
+  while (bus.queue.length < queueLength(w, bus)) {
+    const party = nextInLine(w, bus);
+    if (!party) return;
+    bus.queue.push(party);
+    w.emit({ type: 'joined', level: bus.level, party });
+  }
+}
+
+function nextInLine(w: World, bus: Bus): Party | null {
+  const { bundle } = w.live(bus).sheet;
+  const theirs = fromActs(w, bus, bundle, false);
+  return theirs === undefined ? makeParty(w, w.book.kinds.get(pickKind(w, bus))!, bundle) : theirs;
+}
+
+/** What the acts say about who comes, the latest first. null = nobody is left, undefined = the usual people. */
+export function fromActs(w: World, bus: Bus, heads: number, walksOn: boolean): Party | null | undefined {
+  for (let i = w.acts.length - 1; i >= 0; i--) {
+    const act = w.acts[i]!;
+    const party = act.fetch?.(w, w.layer(act), bus, heads, walksOn);
+    if (party !== undefined) return party;
+  }
+  return undefined;
+}
+
+function pickKind(w: World, bus: Bus): string {
+  const waiting = (id: string): number => bus.queue.reduce((n, p) => n + (p.kind === id ? 1 : 0), 0);
+  const { debut } = bus.trip;
+  // A kind that is new has the stop to itself: always one of them among regulars, and never the first in line.
+  if (debut) return bus.queue.length > 0 && waiting(debut) === 0 ? debut : REGULAR;
+  // Not two of a special kind next to each other, or the choice is none.
+  const weight = (id: string): number => w.book.kinds.get(id)!.weight * (id !== REGULAR && waiting(id) > 0 ? 0.15 : 1);
+  return w.random((r) => r.weighted(w.state.met, weight));
+}
+
+/** A new stop: one kind that is due comes for the first time. One at a time, however many are due. */
+export function introduce(w: World): string | null {
+  const { state } = w;
+  for (const kind of w.book.kinds.values()) {
+    if (state.met.includes(kind.id) || !w.acts.some((a) => a.content.kinds.includes(kind)) || !meets(state, kind.meet)) continue;
+    state.met.push(kind.id);
+    news(w, 'kind', kind.id);
+    return kind.id;
+  }
+  return null;
+}

@@ -1,0 +1,28 @@
+import type { ACT1 } from './data/act1.ts';
+
+/** The rules of the game: pure, seeded, and without a picture. See docs/architecture.md. */
+export { BOOK, Game, type Frozen, type Loaded } from './game.ts';
+export type { Command, Refusal } from './commands.ts';
+export type { Cue, GameEvent, GameEvents } from './events.ts';
+export type { Bill, Receipt } from './fares.ts';
+export type { Goal } from './goals.ts';
+export type { Offer, Wall } from './shop.ts';
+export type { Live } from './live.ts';
+export type { Sheet, Stat } from './sheet.ts';
+export type * from './state.ts';
+export { SLOTS, type Condition, type Content, type KindDef, type Milestone, type PartDef, type Slot } from './content.ts';
+export type { Effect, Trigger } from './effects.ts';
+export { air, EIGHTHS, EXHALE, judge, LONG_BEAT, type Moment } from './breath.ts';
+export { FEEL } from './data/feel.ts';
+export { NO, WHY } from './data/text.ts';
+export { makeRulebook, type Rulebook } from './rulebook.ts';
+export type { Act } from './acts/act.ts';
+export { VERSION, type SaveError } from './save/save.ts';
+export { play, type Played, type Player, type Sight } from './play/player.ts';
+export { SteadyHand, type Habits } from './play/steady.ts';
+
+// The state has plain strings, so that saves of other versions can be read. These are for tables that must not miss any.
+type Parts = (typeof ACT1.parts)[number];
+export type KindId = (typeof ACT1.kinds)[number]['id'];
+export type PartId = Parts['id'];
+export type OpeningId = (typeof ACT1.openings)[number] | Extract<Parts['effects'][number], { type: 'opening' }>['opening'];

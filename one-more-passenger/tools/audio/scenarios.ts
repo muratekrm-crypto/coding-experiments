@@ -1,4 +1,5 @@
-import type { AudioEngine } from '../../src/audio/engine.ts';
+import type { AudioEngine, Breath } from '../../src/audio/engine.ts';
+import type { Music } from '../../src/audio/music/index.ts';
 import type { Sfx, SoundInfo } from '../../src/audio/sfx/index.ts';
 import type { Squeeze } from '../../src/audio/sfx/loops.ts';
 import { defaults } from '../../src/audio/sfx/catalogue.ts';
@@ -9,6 +10,8 @@ export interface Stage {
   dt: number;
   audio: AudioEngine;
   sfx: Sfx;
+  /** Only in scenarios with `music: true`. */
+  music: Music;
   /** True once, in the frame that reaches `at`. */
   at(at: number): boolean;
   /** True every `gap` seconds, from `from` to `to`. */
@@ -21,6 +24,9 @@ export interface Scenario {
   seconds: number;
   /** When the sound to be timed is asked for. */
   called?: number;
+  music?: boolean;
+  /** Default: 2.4 s, steady. */
+  breath?(t: number): Partial<Breath>;
   frame(s: Stage): void;
 }
 
@@ -197,3 +203,123 @@ export const SCENARIOS: Record<string, Scenario> = {
     },
   },
 };
+
+// The band
+
+const BAR = 2.6;
+const steady = (period: number) => (t: number): Partial<Breath> => ({ phase: (t / period) % 1, period });
+
+/** The breath when its length changes: `[from second, seconds of a bar]`, ramped if a third number says how long that takes. */
+export function pace(steps: readonly (readonly [number, number, number?])[]): (t: number) => Partial<Breath> {
+  const at = (t: number): number => {
+    let p = steps[0]![1];
+    for (const [from, to, ramp = 0] of steps) if (t >= from) p = ramp > 0 ? p + (to - p) * Math.min(1, (t - from) / ramp) : to;
+    return p;
+  };
+  // As the game does it: a step at a time.
+  let last = 0, phase = 0;
+  return (t) => {
+    if (t < last) last = phase = 0;
+    for (; last + 1 / 120 <= t + 1e-9; last += 1 / 120) phase += 1 / 120 / at(last);
+    return { phase: phase % 1, period: at(t) };
+  };
+}
+
+/** One evening in two minutes: empty, filling up, full, strained, the scream, the burst, picking up the pieces, one good trip, away. */
+function evening(effects: boolean): Scenario {
+  return {
+    about: `the band in two minutes${effects ? ', with the effects of a real trip' : ''}: empty to 10 s, full from 62 s, strain from 75 s, scream at 88, burst at 88.6, back by 102, pays out at 112`,
+    seconds: 121, music: true, breath: steady(BAR),
+    frame(s) {
+      const { t, music, sfx } = s, m = s.mem as { h?: Squeeze | null; people?: number; row?: number };
+      const second = t > 88.6;
+      const fill = second ? ramp(t, 95, 112) * 0.75 : ramp(t, 9, 62), strain = second ? ramp(t, 100, 112) * 0.5 : ramp(t, 40, 75) * 0.35 + ramp(t, 75, 87.5) * 0.65;
+      if (t < 112) music.set({ scene: 'board', fill, strain, scream: t >= 88 && !second });
+      if (s.at(88.6)) {
+        music.burst();
+        // As the burst's own sound does.
+        if (!effects) s.audio.duck('music', -14, 2.2);
+      }
+      if (s.at(112)) music.payout();
+      m.people ??= 7;
+      m.row ??= 0;
+      const boarding = (t > 5 && t < 88) || (t > 94 && t < 111);
+      // A shove in every bar, on the long beat; every fifth goes wrong. While it gets tight, two bars out of three.
+      const bar = Math.floor(t / BAR), into = t - bar * BAR, wrong = bar % 5 === 4, mark = wrong ? 0.9 : BAR * (6 / 9) + 0.12;
+      const now = boarding && !(bar % 3 === 2 && strain > 0.6);
+      if (now && into >= mark && into - s.dt < mark) {
+        m.row = wrong ? 0 : m.row + 1;
+        m.people += 2;
+        music.streak(m.row);
+        if (effects) {
+          m.h?.release(true);
+          m.h = null;
+          if (wrong) sfx.thud({ force: 0.8, x: 640 });
+          else sfx.pop({ grade: 'perfect', streak: m.row, x: 640 });
+          sfx.ripple({ x: 640, force: 0.7 });
+        }
+      }
+      if (!effects) return;
+      if (now && into >= mark - 0.45 && into - s.dt < mark - 0.45) m.h = sfx.squeeze({ force: 0.1, strain, x: 640 });
+      if (m.h && into < mark) m.h.set({ force: Math.min(1, (into - mark + 0.45) / 0.45), strain });
+      if (t < 88.6 || (t > 94 && t < 113)) {
+        sfx.motor({ rev: 0, load: strain });
+        sfx.crowd({ people: m.people, mood: Math.max(0, strain * 1.3 - 0.4) });
+        sfx.kettle({ strain: ramp(strain, 0.6, 1) });
+        sfx.tremble({ strain: ramp(strain, 0.7, 1) });
+        if (s.every(1.7, 20)) sfx.creak({ strain, x: 900 });
+        if (strain > 0.7 && s.every(1.3)) sfx.rivet({ x: 1100 });
+      }
+      if (s.at(88)) sfx.scream({ people: 60 });
+      if (s.at(88.6)) (sfx.burst({ people: 60, strain: 1 }), sfx.motor(null), (m.people = 7));
+      if (s.at(111.9)) sfx.horn();
+      if (s.at(113)) (sfx.crowd({ people: 0 }), sfx.driveOff({ load: 0.5 }));
+      if (t > 113.2 && t < 114.9 && s.every(0.075)) sfx.coin({ step: Math.round((t - 113.2) / 0.075), x: 700 });
+      if (s.at(115)) sfx.total({ cram: 2.2 });
+    },
+  };
+}
+
+Object.assign(SCENARIOS, {
+  band: evening(false),
+  evening: evening(true),
+  form: {
+    about: 'the whole of Act I, twice round, 112 bars of 2.6 s, for a bus that is nearly full; the second time lute and clarinet change places in A, C and E', seconds: 112 * BAR + 2, music: true, breath: steady(BAR),
+    frame: ({ music }) => music.set({ scene: 'board', fill: 0.8, strain: 0.2 }),
+  },
+  alone: { about: 'an empty bus: lute and soft drum, 16 bars', seconds: 16 * BAR, music: true, breath: steady(BAR), frame: ({ music }) => music.set({ scene: 'board', fill: 0, strain: 0 }) },
+  light: { about: 'fill 0.35: with bass and tambourine, 16 bars', seconds: 16 * BAR, music: true, breath: steady(BAR), frame: ({ music }) => music.set({ scene: 'board', fill: 0.35, strain: 0 }) },
+  packed: { about: 'fill 1, calm, 24 bars', seconds: 24 * BAR, music: true, breath: steady(BAR), frame: ({ music }) => music.set({ scene: 'board', fill: 1, strain: 0.3 }) },
+  nervous: { about: 'fill 0.9; strain 0.6 for 8 bars, then 0.9 for 8', seconds: 16 * BAR, music: true, breath: steady(BAR), frame: ({ music, t }) => music.set({ scene: 'board', fill: 0.9, strain: t < 8 * BAR ? 0.6 : 0.9 }) },
+  title: { about: 'title and idle, 8 bars of 3 s', seconds: 24, music: true, breath: steady(3), frame: ({ music }) => music.set({ scene: 'title' }) },
+  ride: { about: 'on the road, 8 bars', seconds: 8 * BAR, music: true, breath: steady(BAR), frame: ({ music }) => music.set({ scene: 'ride' }) },
+  shop: { about: 'garage and pause, 8 bars', seconds: 8 * BAR, music: true, breath: steady(BAR), frame: ({ music }) => music.set({ scene: 'shop' }) },
+  tempo: {
+    about: 'a full bus whose breath changes: 2.6 s; at once 1.6 s at 15 s; slowly to 4 s from 28 to 38 s; at once 2.2 s in the middle of a bar at 51.3 s',
+    seconds: 64, music: true, breath: pace([[0, 2.6], [15, 1.6], [28, 4, 10], [51.3, 2.2]]), frame: ({ music }) => music.set({ scene: 'board', fill: 0.7, strain: 0.1 }),
+  },
+  gasp: {
+    about: 'the megaphone: at 6.2 s, 11.4 s and 17 s the rest of the inhale takes 0.2 s; from 24 s time runs ten times as fast for 4 s',
+    seconds: 34, music: true,
+    breath: (() => {
+      let phase = 0, last = 0, rush = false;
+      return (t: number) => {
+        if (t < last) phase = last = 0;
+        let rate = 1 / BAR;
+        for (; last + 1 / 120 <= t + 1e-9; last += 1 / 120) {
+          for (const at of [6.2, 11.4, 17]) if (last < at && last + 1 / 120 >= at) rush = phase < 6 / 9;
+          if (phase >= 6 / 9) rush = false;
+          rate = rush ? 1 / 0.45 : last > 24 && last < 28 ? 10 / BAR : 1 / BAR;
+          phase = (phase + rate / 120) % 1;
+        }
+        return { phase, period: 1 / rate };
+      };
+    })(),
+    frame: ({ music }) => music.set({ scene: 'board', fill: 0.7, strain: 0.1 }),
+  },
+  menu: {
+    about: 'the breath stands still from 8 s to 16 s (a menu): thin music goes on by itself, then the band is back',
+    seconds: 26, music: true, breath: (t: number) => ({ phase: ((t < 8 ? t : t < 16 ? 8 : t - 8) / BAR) % 1, period: BAR }),
+    frame: ({ music, t }) => music.set({ scene: t >= 8 && t < 16 ? 'shop' : 'board', fill: 0.7, strain: 0 }),
+  },
+} satisfies Record<string, Scenario>);

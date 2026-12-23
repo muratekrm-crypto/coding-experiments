@@ -10,11 +10,14 @@ const HELP = `node tools/audio/render.mjs [sound ...] [param=value ...] [options
   pop streak=3 grade=good    one or more sounds, with parameters; holds and states are swept through their range
   --all                      every sound of the catalogue
   --takes [name ...]         the raw takes, before engine and mixer (first 4 of each; name:7 for one)
-  --scenario shift           a scripted scene: shift, worst, hammer
+  --pieces [name ...]        the band's own takes, raw
+  --scenario shift           a scripted scene: shift, worst, hammer; for the band: evening, band, form, tempo ...
+  --solo lute,reed           only these players of the band (lute reed bass pad drum jingle hands voices)
   --list                     the catalogue as JSON
   --sheet name               also one image with all of them
   --cols 4  --tile 440x270   its layout
   --out dir                  default shots/audio
+  --wide                     a wider picture
   --seconds 2  --seed 1  --quiet (numbers only, no files)
 Prints: peak dBFS, loudest 100 ms and gated whole in LUFS, length, ms from call to first sample above -60 dBFS,
 samples at full scale, DC, jump at the edges, energy above 5 kHz. Fails on NaN, silence, clipping, DC or a click.`;
@@ -73,25 +76,26 @@ async function cli(argv) {
   const params = {};
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (['--all', '--takes', '--list', '--quiet', '--help'].includes(a)) o[a.slice(2)] = true;
-    else if (['--scenario', '--sheet', '--cols', '--tile', '--out', '--seconds', '--seed'].includes(a)) o[a.slice(2)] = argv[++i];
+    if (['--all', '--takes', '--pieces', '--wide', '--list', '--quiet', '--help'].includes(a)) o[a.slice(2)] = true;
+    else if (['--scenario', '--solo', '--name', '--sheet', '--cols', '--tile', '--out', '--seconds', '--seed'].includes(a)) o[a.slice(2)] = argv[++i];
     else if (a.startsWith('--')) throw new Error(`Unknown option ${a}\n\n${HELP}`);
     else if (a.includes('=')) params[a.slice(0, a.indexOf('='))] = value(a.slice(a.indexOf('=') + 1));
     else names.push(a);
   }
-  if (o.help || (!names.length && !o.all && !o.takes && !o.scenario && !o.list)) return console.log(HELP);
+  if (o.help || (!names.length && !o.all && !o.takes && !o.pieces && !o.scenario && !o.list)) return console.log(HELP);
   const audio = await openAudio();
   try {
     if (o.list) return console.log(JSON.stringify(await audio.call('sounds'), null, 1));
     const jobs = [];
-    if (o.scenario) jobs.push([o.scenario, { scenario: o.scenario }]);
-    else if (o.takes) {
-      for (const { name, n } of await audio.call('takes')) {
+    if (o.scenario) jobs.push([o.name ?? (o.solo ? `${o.scenario}-${o.solo.replaceAll(',', '-')}` : o.scenario), { scenario: o.scenario, ...(o.solo && { solo: o.solo.split(',') }) }]);
+    else if (o.takes || o.pieces) {
+      const key = o.pieces ? 'piece' : 'take';
+      for (const { name, n } of await audio.call(o.pieces ? 'pieces' : 'takes')) {
         const want = names.filter((x) => x.split(':')[0] === name);
         if (names.length && !want.length) continue;
         const one = want.find((x) => x.includes(':'));
-        if (one) jobs.push([one.replace(':', '-'), { take: name, i: Number(one.split(':')[1]) }]);
-        else for (let i = 0; i < Math.min(n, 4); i++) jobs.push([`${name}-${i}`, { take: name, i }]);
+        if (one) jobs.push([one.replace(':', '-'), { [key]: name, i: Number(one.split(':')[1]) }]);
+        else for (let i = 0; i < Math.min(n, 4); i++) jobs.push([`${name}-${i}`, { [key]: name, i }]);
       }
     } else for (const id of o.all ? (await audio.call('sounds')).map((s) => s.id) : names) jobs.push([id, { sound: id, params, seconds: o.seconds && Number(o.seconds) }]);
     if (!jobs.length) throw new Error('Nothing of that name; see --list');
@@ -99,7 +103,7 @@ async function cli(argv) {
     mkdirSync(dir, { recursive: true });
     console.log(HEAD);
     for (const [name, job] of jobs) {
-      const d = await audio.render(job, { seed: Number(o.seed), full: !o.quiet, keep: Boolean(o.sheet) });
+      const d = await audio.render(job, { seed: Number(o.seed), full: !o.quiet, keep: Boolean(o.sheet), wide: Boolean(o.wide) });
       const p = problems(d);
       if (p.length) process.exitCode = 1;
       console.log(row(name, d) + (p.length ? `   FAIL ${p.join(', ')}` : ''));

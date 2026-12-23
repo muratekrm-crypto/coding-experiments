@@ -1,16 +1,18 @@
 import tabela from '../../assets/font/TabelaDisplay.woff2';
-import { SCENARIOS, type Stage } from '../../tools/audio/scenarios.ts';
+import { SCENARIOS, type Scenario, type Stage } from '../../tools/audio/scenarios.ts';
 import { airflow, AudioEngine, BUSES, lungs, type VolumeId } from '../audio/engine.ts';
 import { defaults } from '../audio/sfx/catalogue.ts';
+import { CHAIRS, Music, type Chair, type Scene } from '../audio/music/index.ts';
 import { Sfx, SOUNDS, type SoundInfo } from '../audio/sfx/index.ts';
 import type { Squeeze } from '../audio/sfx/loops.ts';
 import { browserClock } from '../engine/clock.ts';
 import { css, INK, mix, PAPER, PINK, SUNFLOWER, TOMATO, TURQUOISE } from '../render/palette.ts';
 
-// A page for ears (T13): every sound on a pad, a shove to play with, and one whole round. Not part of the game.
+// A page for ears (T13, T14): every sound on a pad, the band with all its moods, a shove to play with, and whole rounds. Not part of the game.
 
 const audio = new AudioEngine().listen();
 const sfx = new Sfx(audio);
+const music = new Music(audio);
 const clock = browserClock();
 
 const root = document.getElementById('game')!;
@@ -38,6 +40,10 @@ input[type=range] { width: 100%; accent-color: ${css(TOMATO)}; margin: 0; } sele
 #shove i { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; background: ${css(PINK)}; transform-origin: bottom; }
 #shove i.out { background: ${css(TURQUOISE)}; } #shove b { position: relative; font-weight: 400; }
 #shove ~ button { margin-bottom: 10px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; } .row button { width: auto; flex: 1 0 auto; font-size: 17px; padding: 7px 11px; }
+.beats { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; height: 44px; margin: 4px 0 8px; } .beats i { background: ${css(mix(PAPER, INK, 0.12))}; border-radius: 6px; }
+.beats i:nth-child(n+7) { background: ${css(mix(PAPER, TURQUOISE, 0.35))}; } .beats i.on { background: ${css(TOMATO)}; }
+.chairs { display: flex; flex-wrap: wrap; gap: 4px 14px; } .chairs label { display: flex; min-height: 0; gap: 5px; }
 #state { font-variant-numeric: tabular-nums; min-height: 38px; }
 @media (max-width: 720px) { .top { grid-template-columns: 1fr; } }`;
 document.head.append(style);
@@ -85,6 +91,7 @@ function held(b: HTMLButtonElement, down: () => void, up: () => void): void {
 const lab = { strain: 0.2, people: 12, streak: 0, x: 960, perSecond: 0 };
 let push: { h: Squeeze | null; t: number } | null = null;
 let stage: Stage | null = null;
+let playing: Scenario = SCENARIOS['shift']!;
 let toy = false;
 const said = el('div', { id: 'state' });
 const lung = el('i');
@@ -107,6 +114,7 @@ held(shove, () => {
     sfx.thud({ force: 0.4 + 0.6 * force, x: 700 });
     lab.strain = Math.min(1, lab.strain + 0.09);
   }
+  music.streak(lab.streak);
   sfx.ripple({ x: 700, force });
   lab.people += 1;
   push = null;
@@ -118,21 +126,75 @@ calm.addEventListener('click', () => {
   Object.assign(lab, { strain: 0.2, people: 12, streak: 0 });
   toy = false;
   stage = null;
-  round.classList.remove('on');
+  for (const r of rounds) r.classList.remove('on');
   for (const s of states) s.off();
 });
-const round = el('button', { textContent: 'Play a whole round (40 s)' });
-round.addEventListener('click', () => {
-  sfx.silence(0.1);
-  toy = false;
-  const start = clock.time;
-  const s: Stage = {
-    t: 0, dt: 0, audio, sfx, mem: { start },
-    at: (x) => s.t >= x && s.t - s.dt < x,
-    every: (gap, from = 0, to = 1e9) => s.t >= from && s.t <= to && Math.floor((s.t - from) / gap) !== Math.floor((s.t - s.dt - from) / gap),
-  };
-  stage = s;
-  round.classList.add('on');
+const rounds: HTMLButtonElement[] = [];
+function rounder(text: string, id: string): HTMLButtonElement {
+  const b = el('button', { textContent: text });
+  b.addEventListener('click', () => {
+    sfx.silence(0.1);
+    toy = false;
+    playing = SCENARIOS[id]!;
+    if (playing.music) band(null);
+    stage = {
+      t: 0, dt: 0, audio, sfx, music, mem: {},
+      at: (x) => stage!.t >= x && stage!.t - stage!.dt < x,
+      every: (gap, from = 0, to = 1e9) => stage!.t >= from && stage!.t <= to && Math.floor((stage!.t - from) / gap) !== Math.floor((stage!.t - stage!.dt - from) / gap),
+    };
+    for (const r of rounds) r.classList.toggle('on', r === b);
+  });
+  rounds.push(b);
+  return b;
+}
+const round = rounder('Play a whole round (40 s)', 'shift');
+const evening = rounder('The band in two minutes, with effects', 'evening');
+const bare = rounder('The same without effects', 'band');
+
+// The band
+
+const tune = { scene: null as Scene | null, fill: 0.4, strain: 0, streak: 0, scream: false, solo: new Set<Chair>() };
+const SCENES: [Scene | null, string][] = [[null, 'Silence'], ['title', 'Title'], ['board', 'Boarding'], ['ride', 'Riding'], ['shop', 'Garage']];
+const sceneButtons = SCENES.map(([id, text]) => {
+  const b = el('button', { textContent: text });
+  b.addEventListener('click', () => band(id));
+  return b;
+});
+function band(scene: Scene | null): void {
+  tune.scene = scene;
+  SCENES.forEach(([id], i) => sceneButtons[i]!.classList.toggle('on', id === scene));
+  if (scene === null) music.end();
+  else music.set({ scene, fill: tune.fill, strain: tune.strain });
+}
+const does = (text: string, fn: () => void): HTMLButtonElement => {
+  const b = el('button', { textContent: text });
+  b.addEventListener('click', fn);
+  return b;
+};
+const perfect = does('Perfect shove', () => (tune.streak++, music.streak(tune.streak), sfx.pop({ grade: 'perfect', streak: tune.streak })));
+const miss = does('Bad shove', () => ((tune.streak = 0), music.streak(0), sfx.thud({})));
+const pay = does('Pull away', () => {
+  sfx.horn();
+  band('ride');
+  music.payout();
+});
+const crash = does('Burst', () => {
+  sfx.burst({ people: 40 });
+  music.burst();
+  tune.streak = 0;
+});
+const cry = el('button', { textContent: 'Last chance (hold)' });
+held(cry, () => (sfx.scream({ people: 40 }), (tune.scream = true)), () => (tune.scream = false));
+const beats = Array.from({ length: 9 }, () => el('i'));
+const where = el('div', { textContent: ' ' });
+const solos = CHAIRS.map((c) => {
+  const box = el('input', { type: 'checkbox' });
+  box.addEventListener('change', () => {
+    if (box.checked) tune.solo.add(c);
+    else tune.solo.delete(c);
+    music.solo(tune.solo.size ? [...tune.solo] : null);
+  });
+  return el('label', {}, box, c);
 });
 
 // Pads
@@ -199,40 +261,60 @@ root.append(el('main', {},
   el('h1', { textContent: 'Sound lab' }),
   el('p', { textContent: 'Pads play on press; hold the squeeze; engine, crowd, kettle and tremble switch on and off. Headphones and laptop speakers, please: both.' }),
   el('div', { className: 'top' },
-    el('div', { className: 'box' }, shove, round, calm,
+    el('div', { className: 'box' }, shove, calm, round,
       el('p', { textContent: 'Pink rises: they breathe in, a shove thuds. Turquoise falls: they breathe out, a shove pops. Early on the turquoise is perfect, and perfect ones in a row climb.' })),
     el('div', { className: 'box' }, said, vol('master'), ...BUSES.map(vol),
       slider('muffle', 0, 1, 0, 0.01, (v) => audio.muffle(v)), slider('place', 0, 1920, 960, 10, (v) => void (lab.x = v)),
       slider('breath', 1.2, 5, 2.4, 0.1, (v) => void (audio.breath.period = v)))),
+  el('h2', { textContent: 'The band' }),
+  el('div', { className: 'top' },
+    el('div', { className: 'box' }, el('div', { className: 'row' }, ...sceneButtons), el('div', { className: 'beats' }, ...beats), where,
+      el('p', { textContent: 'One bar is one breath. The last three boxes are the long beat: shove when it lights up, or shut your eyes and wait for the big drum.' }), evening, bare),
+    el('div', { className: 'box' },
+      slider('full', 0, 1, tune.fill, 0.01, (v) => void (tune.fill = v)), slider('strain', 0, 1, 0, 0.01, (v) => void (tune.strain = v)),
+      el('div', { className: 'row' }, perfect, miss, pay, crash, cry), el('div', { className: 'chairs' }, 'Only:', ...solos))),
   ...[...new Set(SOUNDS.map((s) => s.group))].flatMap((g) => [el('h2', { textContent: g }), el('div', { className: 'grid' }, ...SOUNDS.filter((s) => s.group === g).map(pad))]),
 ));
 
 let phase = 0;
 clock.onFrame((dt) => {
   const b = audio.breath;
-  phase = (phase + dt / b.period) % 1;
+  if (stage) {
+    stage.dt = dt;
+    stage.t += dt;
+    const own = playing.breath?.(stage.t);
+    if (own) {
+      phase = own.phase!;
+      b.period = own.period!;
+    } else phase = (phase + dt / b.period) % 1;
+  } else phase = (phase + dt / b.period) % 1;
   audio.update({ time: clock.time, breath: { phase } });
   lung.style.transform = `scaleY(${lungs(b)})`;
   lung.classList.toggle('out', airflow(b) < 0);
+  const m = music.stats();
+  beats.forEach((e, i) => e.classList.toggle('on', i === Math.floor(phase <= b.exhale ? (phase / b.exhale) * 6 : 6 + ((phase - b.exhale) / (1 - b.exhale)) * 3)));
+  where.textContent = m.section ? `Part ${m.section}, bar ${m.at + 1}. ${m.notes} notes in the air.` : `Instruments made: ${Math.round(m.made * 100)}% in ${m.cost} ms.`;
   if (push) {
     push.t += dt;
     push.h?.set({ force: Math.min(1, 0.08 + push.t / 0.6), strain: lab.strain });
   }
   if (stage) {
-    stage.dt = dt;
-    stage.t += dt;
-    const sc = SCENARIOS['shift']!;
-    if (stage.t < sc.seconds) sc.frame(stage);
-    else round.classList.remove('on'), (stage = null);
+    if (stage.t < playing.seconds) playing.frame(stage);
+    else {
+      for (const r of rounds) r.classList.remove('on');
+      if (playing.music) music.end();
+      stage = null;
+    }
   } else if (toy) {
     sfx.crowd({ people: lab.people, mood: Math.max(0, lab.strain * 1.4 - 0.5) });
     sfx.kettle({ strain: Math.max(0, (lab.strain - 0.6) / 0.4) });
     sfx.tremble({ strain: Math.max(0, (lab.strain - 0.7) / 0.3) });
   }
+  if (tune.scene && !(stage && playing.music)) music.set({ fill: tune.fill, strain: tune.strain, scream: tune.scream });
   const s = audio.stats();
   calm.textContent = lab.strain >= 0.98 ? 'Too many: let it burst' : 'Everybody out';
   said.textContent = `${s.state === 'silent' ? 'Click anything to start the sound' : `Sound ${s.state}`}. ${s.voices} voices, ${s.nodes} nodes. ` +
     `Takes made: ${Math.round(s.made * 100)}% in ${s.cost} ms. Aboard ${lab.people}, strain ${lab.strain.toFixed(2)}, streak ${lab.streak}.`;
 });
 clock.start();
-Object.assign(window, { __lab: { audio, sfx, clock, lab } });
+Object.assign(window, { __lab: { audio, sfx, music, clock, lab } });

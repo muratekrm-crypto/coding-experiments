@@ -109,15 +109,20 @@ export class AudioEngine {
   private readonly offline: boolean;
   private strips: Record<BusId, Strip> | null = null;
   private world: GainNode | null = null;
+  /** The music has its own door out, so that a menu may keep it. */
+  private band: GainNode | null = null;
   private out: GainNode | null = null;
   private readonly volumes: Record<VolumeId, number> = { master: 0.8, effects: 1, crowd: 1, music: 1, ui: 1 };
   private readonly voices = new Set<Playing>();
   private readonly lastTake = new Map<TakeName, number>();
   private readonly starters: ((ctx: BaseAudioContext) => void)[] = [];
   private readonly updaters: ((frame: AudioFrame) => void)[] = [];
+  private readonly makers: ((ms: number) => boolean)[] = [];
+  private turn = 0;
   private readonly offs: (() => void)[] = [];
   private waking = -1e9;
   private paused = false;
+  private pausedBand = 0;
   private hidden = false;
   private muffled = 0;
   private fixedNodes = 0;
@@ -185,11 +190,15 @@ export class AudioEngine {
     this.setVolume('master', this.volumes.master);
   }
 
-  /** Silences the street, not the buttons, so that a pause menu still clicks. */
-  pause(on: boolean): void {
-    if (on === this.paused) return;
+  /** Silences the street, not the buttons, so that a pause menu still clicks. `music`: how much of it stays, 0..1. */
+  pause(on: boolean, music = 0): void {
+    if (on === this.paused && music === this.pausedBand) return;
     this.paused = on;
-    if (this.ctx) this.world!.gain.setTargetAtTime(on ? 0 : 1, this.ctx.currentTime, on ? 0.03 : 0.08);
+    this.pausedBand = music;
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime, tau = on ? 0.03 : 0.08;
+    this.world!.gain.setTargetAtTime(on ? 0 : 1, t, tau);
+    this.band!.gain.setTargetAtTime(on ? music : 1, t, tau);
   }
 
   dispose(): void {
@@ -229,10 +238,22 @@ export class AudioEngine {
     return () => void this.updaters.splice(this.updaters.indexOf(fn) >>> 0, 1);
   }
 
+  /** Somebody else has sounds to make: `fn` works for about `ms` milliseconds and returns true when all is done. Takes turns with the bank. */
+  alsoMake(fn: (ms: number) => boolean): void {
+    this.makers.push(fn);
+  }
+
+  private make(): void {
+    const other = this.makers[0];
+    if (other && this.turn++ % 2 === 1) {
+      if (other(this.budget)) this.makers.shift();
+    } else if (this.bank.prepare(this.budget) && other && other(this.budget)) this.makers.shift();
+  }
+
   /** Once per frame, from `clock.onFrame`. */
   update(frame: AudioFrame): void {
     Object.assign(this.breath, frame.breath);
-    if (!this.offline) this.bank.prepare(this.budget);
+    if (!this.offline) this.make();
     if (!this.ctx) return;
     const now = this.now;
     this.time.tell(frame.time, now, frame.speed ?? 1);
@@ -427,6 +448,8 @@ export class AudioEngine {
     sum.connect(comp).connect(trim).connect(round).connect(this.out).connect(ctx.destination);
     this.world = new GainNode(ctx, { gain: this.paused ? 0 : 1 });
     this.world.connect(sum);
+    this.band = new GainNode(ctx, { gain: this.paused ? this.pausedBand : 1 });
+    this.band.connect(sum);
     const room = new ConvolverNode(ctx, { buffer: roomSound(ctx.sampleRate, new Noise(new Rng(7))) });
     room.connect(this.world);
 
@@ -439,7 +462,7 @@ export class AudioEngine {
       if (id === 'ui') s.outside.connect(s.duck);
       else s.outside.connect(s.muffle).connect(s.hush).connect(s.duck);
       s.inside.connect(s.duck);
-      s.duck.connect(s.volume).connect(id === 'ui' ? sum : this.world!);
+      s.duck.connect(s.volume).connect(id === 'ui' ? sum : id === 'music' ? this.band! : this.world!);
       if (ROOM[id] > 0) s.volume.connect(new GainNode(ctx, { gain: ROOM[id] })).connect(room);
       return s;
     };
@@ -449,7 +472,7 @@ export class AudioEngine {
     const awake = new ConstantSourceNode(ctx, { offset: 0 });
     for (const id of BUSES) for (const input of [this.strips[id].outside, this.strips[id].inside]) awake.connect(input);
     awake.start();
-    this.fixedNodes = 8 + BUSES.length * 7;
+    this.fixedNodes = 9 + BUSES.length * 7;
     if (this.muffled > 0) for (const id of BUSES) this.applyMuffle(id);
     for (const fn of this.starters.splice(0)) fn(ctx);
   }

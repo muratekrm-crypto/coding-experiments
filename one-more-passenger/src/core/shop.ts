@@ -1,0 +1,103 @@
+import type { Refusal } from './commands.ts';
+import { meets, type PartDef } from './content.ts';
+import { news } from './goals.ts';
+import type { World } from './world.ts';
+
+/** Hooks on the garage wall. */
+export const HOOKS = 4;
+
+/** One part on the wall. */
+export interface Offer {
+  part: PartDef;
+  hook: number;
+  /** Level it has, and the most it can have. null = no end. */
+  owned: number;
+  levels: number | null;
+  price: number;
+  affordable: boolean;
+  /** About how many trips until it can be bought. 0 = now, null = no trip yet to go by. */
+  trips: number | null;
+}
+
+export interface Wall {
+  offers: Offer[];
+  /** Only its outline is shown: what follows. */
+  next: PartDef | null;
+}
+
+export const levelsOf = (part: PartDef): number => (part.more ? Infinity : part.price.length);
+
+/** Price of the next level. Beyond the listed ones two digits are enough for a painted tag. */
+export function priceOf(part: PartDef, owned: number): number {
+  const last = part.price.length - 1;
+  if (owned <= last) return part.price[owned]!;
+  const x = Math.min(Number.MAX_SAFE_INTEGER, part.price[last]! * Math.pow(part.more ?? 1, owned - last));
+  const unit = Math.pow(10, Math.max(0, Math.floor(Math.log10(x)) - 1));
+  return Math.round(x / unit) * unit;
+}
+
+const ownedOf = (w: World, part: PartDef): number => w.state.parts[part.id] ?? 0;
+
+/** Everything that could hang on the wall now, the cheapest first. */
+function onSale(w: World): PartDef[] {
+  const parts = w.acts.flatMap((act) => act.content.parts);
+  return parts
+    .filter((p) => ownedOf(w, p) < levelsOf(p) && meets(w.state, p.shown) && (p.needs ?? []).every((id) => (w.state.parts[id] ?? 0) > 0))
+    .sort((a, b) => priceOf(a, ownedOf(w, a)) - priceOf(b, ownedOf(w, b)));
+}
+
+/** At each stop the garage hangs out the cheapest parts there are. What hangs already keeps its hook. */
+export function restock(w: World): void {
+  const wanted = onSale(w).slice(0, HOOKS);
+  const { hooks } = w.state;
+  for (let i = 0; i < HOOKS; i++) if (!wanted.some((p) => p.id === hooks[i])) hooks[i] = null;
+  fillHooks(w, wanted);
+}
+
+function fillHooks(w: World, wanted: readonly PartDef[]): void {
+  const { hooks } = w.state;
+  for (const part of wanted) {
+    if (hooks.includes(part.id)) continue;
+    const hook = hooks.indexOf(null);
+    if (hook < 0) return;
+    hooks[hook] = part.id;
+    w.emit({ type: 'hung', part: part.id, hook });
+  }
+}
+
+export function buy(w: World, id: string): Refusal | null {
+  const { state } = w;
+  const part = w.book.parts.get(id);
+  const hook = state.hooks.indexOf(id);
+  if (!part || hook < 0) return 'not-on-sale';
+  const price = priceOf(part, ownedOf(w, part));
+  if (state.money < price) return 'too-dear';
+  state.money -= price;
+  const owned = ownedOf(w, part) + 1;
+  state.parts[id] = owned;
+  w.touch();
+  w.emit({ type: 'bought', part: id, owned, price });
+  news(w, 'part', id);
+  if (owned >= levelsOf(part)) state.hooks[hook] = null;
+  fillHooks(w, onSale(w));
+  w.emit({ type: 'save', why: 'purchase' });
+  return null;
+}
+
+export function wallOf(w: World): Wall {
+  const { state } = w;
+  const { incomes } = state.stats;
+  const income = incomes.reduce((a, b) => a + b, 0) / incomes.length;
+  const offers: Offer[] = [];
+  state.hooks.forEach((id, hook) => {
+    const part = id === null ? undefined : w.book.parts.get(id);
+    if (!part) return;
+    const owned = ownedOf(w, part);
+    const price = priceOf(part, owned);
+    const short = price - state.money;
+    const trips = short <= 0 ? 0 : incomes.length === 0 ? null : Math.ceil(short / income);
+    offers.push({ part, hook, owned, levels: part.more ? null : part.price.length, price, affordable: short <= 0, trips });
+  });
+  const next = w.acts.flatMap((act) => act.content.parts).find((p) => ownedOf(w, p) === 0 && !state.hooks.includes(p.id));
+  return { offers, next: next ?? null };
+}

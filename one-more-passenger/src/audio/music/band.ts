@@ -1,0 +1,310 @@
+import type { Rng } from '../../engine/rng.ts';
+import type { AudioEngine } from '../engine.ts';
+import { clamp, dB } from '../sfx/dsp.ts';
+import type { Play } from './arrange.ts';
+import { Clarinet, type Move } from './clarinet.ts';
+import type { Cue } from './conductor.ts';
+import type { Kit, KitName } from './kit.ts';
+import { REED_HZ } from './reeds.ts';
+import { CHAIRS, type Chair, type Tone } from './song.ts';
+import { BASS_COUNT, bassHz, BASS_LOW, BASS_STEP, SAZ_COUNT, sazHz, SAZ_LOW, SAZ_STEP } from './strings.ts';
+
+/** Level in dB and place of every chair, all in one place. Takes come equally loud. */
+export const MIX: Record<Chair, { gain: number; pan: number }> = {
+  lute: { gain: -3.5, pan: -0.28 },
+  reed: { gain: -12.5, pan: 0.26 },
+  bass: { gain: -7, pan: 0 },
+  pad: { gain: -14, pan: -0.1 },
+  drum: { gain: -5, pan: 0.08 },
+  jingle: { gain: -14, pan: 0.42 },
+  hands: { gain: -13, pan: -0.45 },
+  voices: { gain: -11, pan: 0 },
+};
+const DRUMS: Record<string, { take: KitName; n: number; gain: number }> = {
+  D: { take: 'dum', n: 3, gain: 2.5 }, T: { take: 'tek', n: 4, gain: -2 }, K: { take: 'ka', n: 4, gain: -4 }, P: { take: 'slap', n: 2, gain: -5 },
+  J: { take: 'tap', n: 3, gain: 0 }, S: { take: 'shiver', n: 2, gain: 4 }, Z: { take: 'shake', n: 3, gain: -4 }, C: { take: 'clap', n: 4, gain: 0 },
+};
+/** Everybody together, in dB: the effects are what the game is played with. */
+const ALL = -1.5;
+/** Notes that may sound at the same time; the oldest makes room. */
+export const MAX_NOTES = 40;
+
+interface Strip {
+  input: GainNode;
+  dull: BiquadFilterNode | null;
+  pan: StereoPannerNode;
+}
+
+/** One sound that is on its way or in the air. */
+interface Sound {
+  chair: Chair;
+  src: AudioBufferSourceNode[];
+  /** Speed of each source when it plays its note. */
+  rate: number[];
+  amp: GainNode;
+  extra: AudioNode[];
+  start: number;
+  end: number;
+}
+
+export interface Pace {
+  /** Seconds of an eighth */
+  eighth: number;
+  /** Position in bars of an eighth of this bar */
+  at(eighth: number): number;
+}
+
+/** The players: turns the arranger's wishes into sounds, and into cues that can be taken back. */
+export class Band {
+  /** The scene's own volume. */
+  readonly out: GainNode;
+  private readonly door: GainNode;
+  private readonly strips = {} as Record<Chair, Strip>;
+  private readonly sounds = new Set<Sound>();
+  private reed: Clarinet | null = null;
+  private counted = 0;
+  private readonly ctx: BaseAudioContext;
+  tonic = 293.66;
+
+  constructor(private readonly audio: AudioEngine, private readonly kit: Kit, private readonly rng: Rng) {
+    const ctx = (this.ctx = audio.ctx!);
+    this.out = new GainNode(ctx, { gain: 1 });
+    this.door = new GainNode(ctx, { gain: dB(ALL) });
+    this.out.connect(this.door).connect(audio.input('music'));
+    for (const c of CHAIRS) {
+      const s: Strip = { input: new GainNode(ctx, { gain: dB(MIX[c].gain) }), dull: null, pan: new StereoPannerNode(ctx, { pan: MIX[c].pan }) };
+      s.input.connect(s.pan).connect(this.out);
+      this.strips[c] = s;
+    }
+  }
+
+  /** Sits down for a song. */
+  dress(tonic: number, tone: Partial<Record<Chair, Tone>> = {}): void {
+    this.tonic = tonic;
+    for (const c of CHAIRS) {
+      const s = this.strips[c], t = tone[c] ?? {}, now = this.audio.now;
+      this.shift[c] = (t.shift ?? 0) * 100;
+      s.input.gain.setTargetAtTime(dB(MIX[c].gain + (t.gain ?? 0)), now, 0.05);
+      s.pan.pan.setTargetAtTime(t.pan ?? MIX[c].pan, now, 0.05);
+      s.dull?.disconnect();
+      s.input.disconnect();
+      s.dull = t.dull === undefined ? null : new BiquadFilterNode(this.ctx, { type: 'lowpass', frequency: t.dull, Q: -3 });
+      if (s.dull) s.input.connect(s.dull).connect(s.pan);
+      else s.input.connect(s.pan);
+    }
+  }
+  private readonly shift = Object.fromEntries(CHAIRS.map((c) => [c, 0])) as Record<Chair, number>;
+
+  get notes(): number {
+    return this.sounds.size;
+  }
+
+  /** Mutes all but these, for listening to one player. */
+  solo(chairs: readonly Chair[] | null): void {
+    for (const c of CHAIRS) this.strips[c].pan.disconnect();
+    for (const c of CHAIRS) if (!chairs || chairs.includes(c)) this.strips[c].pan.connect(this.out);
+  }
+
+  /** What is needed to play this. `next`: when the same player starts again, in eighths. */
+  cues(p: Play, pace: Pace, next: number, nervous: number): Cue[] {
+    const hz = (c: number): number => this.tonic * 2 ** ((c + this.shift[p.chair]) / 1200);
+    const at = (e: number, late: number, run: (t: number) => void, undo?: () => void): Cue => ({ pos: pace.at(e), late, run, undo });
+    if (p.chair === 'reed') {
+      const voice = this.wind();
+      if (!voice) return [];
+      const moves = voice.note({
+        hz: hz(p.pitch[0]!), upper: hz(p.upper ?? p.pitch[0]!), len: p.len, eighth: pace.eighth, vel: p.vel, slide: p.slide ?? false, fall: p.fall ?? false,
+        trill: p.trill ?? false, mordent: p.mordent ?? false, short: p.short ?? false, tied: p.tied ?? false, nervous,
+      }, next - (p.at + p.len) < 0.06);
+      return moves.map((m: Move) => at(p.at + m.at, p.late + m.late, m.run));
+    }
+    // Everything else: a sound that starts, and mostly also one moment at which it is told to stop.
+    let s: Sound | null = null, off = Infinity;
+    const starts = at(p.at, p.late, (t) => (s = this.begin(p, t, hz, pace)), () => {
+      if (s) this.forget(s);
+      s = null;
+    });
+    if (p.chair !== 'lute' && p.chair !== 'bass' && p.chair !== 'pad') return [starts];
+    const len = p.short ? p.len * 0.5 : p.len, tau = p.chair === 'pad' ? 0.035 : p.chair === 'bass' ? 0.05 : p.short ? 0.018 : 0.045;
+    return [starts, at(p.at + len, p.chair === 'pad' ? -0.012 : 0, (t) => {
+      if (s) this.end(s, (off = t), tau);
+    }, () => {
+      if (!s) return;
+      s.amp.gain.cancelScheduledValues(off);
+      // It rings on, until told otherwise. (`stop` counts as often as it is called; the last call holds.)
+      s.end = s.src.reduce((e, x) => Math.max(e, x.loop ? Infinity : s!.start + x.buffer!.duration / x.playbackRate.value), 0);
+      for (const x of s.src) x.stop(s.start + 60);
+    })];
+  }
+
+  private begin(p: Play, t: number, hz: (c: number) => number, pace: Pace): Sound | null {
+    const { ctx, kit, rng } = this, amp = new GainNode(ctx, { gain: 0 });
+    const s: Sound = { chair: p.chair, src: [], rate: [], amp, extra: [], start: t, end: t };
+    const add = (buffer: AudioBuffer | null, rate: number, when: number, offset = 0, loop = false): AudioBufferSourceNode | null => {
+      if (!buffer) return null;
+      const src = new AudioBufferSourceNode(ctx, { buffer, playbackRate: rate, loop });
+      src.start(when, offset);
+      s.src.push(src);
+      s.rate.push(rate);
+      s.end = Math.max(s.end, loop ? Infinity : when + buffer.duration / rate);
+      return src;
+    };
+    const vel = clamp(p.vel);
+    let to: AudioNode = this.strips[p.chair].input;
+    if (p.chair === 'lute') {
+      const hard: KitName = vel > 0.63 ? 'sazHard' : 'sazSoft';
+      const order = p.up ? [...p.pitch].reverse() : p.pitch;
+      order.forEach((c, k) => {
+        const f = hz(c), i = Math.round(clamp((12 * Math.log2(f / SAZ_LOW)) / SAZ_STEP, 0, SAZ_COUNT - 1)), rate = f / sazHz(i);
+        // The pick crosses the strings in a hundredth of a second; the first of them is on the beat.
+        const when = t + k * (p.up ? 0.007 : 0.011);
+        const src = add(kit.ready(hard, i) ?? kit.ready('sazHard', i), rate, when);
+        if (!src) return;
+        src.connect(amp);
+        if (p.pitch.length > 1) return;
+        const r = src.playbackRate;
+        if (p.slide) {
+          r.setValueAtTime(rate * 2 ** (-2 / 12), when);
+          r.setTargetAtTime(rate, when + 0.05, 0.035);
+        }
+        if (p.mordent) {
+          // Hammered on and pulled off: the pick does not move.
+          r.setValueAtTime(hz(p.upper!) / sazHz(i), when + 0.06);
+          r.setValueAtTime(rate, when + 0.12);
+        } else if (p.trill) for (let x = 0.07, k2 = 1; x < p.len * pace.eighth - 0.06; x += 0.07, k2++) r.setValueAtTime(k2 % 2 ? hz(p.upper!) / sazHz(i) : rate, when + x);
+        if (p.fall) r.setTargetAtTime(rate * 0.7, when + p.len * pace.eighth * 0.5, 0.15);
+      });
+      amp.gain.value = vel ** 1.25 * (p.pitch.length > 1 ? 0.62 : 1);
+    } else if (p.chair === 'bass') {
+      const f = hz(p.pitch[0]! - 2400), i = Math.round(clamp((12 * Math.log2(f / BASS_LOW)) / BASS_STEP, 0, BASS_COUNT - 1));
+      const src = add(kit.ready('bass', i), f / bassHz(i), t);
+      src?.connect(amp);
+      amp.gain.value = vel ** 1.3;
+    } else if (p.chair === 'pad') {
+      const tone = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 900, Q: -1 }), g = amp.gain, f = tone.frequency, secs = p.len * pace.eighth;
+      for (const c of p.pitch) add(kit.ready('reed'), hz(c) / REED_HZ, t, rng.range(0, 1.9), true)?.connect(tone);
+      tone.connect(amp);
+      s.extra.push(tone);
+      if (p.vel > 0.8) {
+        g.setTargetAtTime(1, t, 0.012);
+        g.setTargetAtTime(0.42, t + 0.14, secs * 0.35);
+        f.setValueAtTime(3400, t);
+        f.setTargetAtTime(1300, t + 0.1, secs * 0.3);
+      } else {
+        g.setTargetAtTime(0.16, t, 0.06);
+        g.setTargetAtTime(0.62, t + secs * 0.3, secs * 0.3);
+        f.setTargetAtTime(2000, t + secs * 0.3, secs * 0.35);
+      }
+    } else if (p.what === 'haa' || p.what === 'hey') {
+      const k = rng.int(2);
+      add(p.what === 'haa' ? kit.ready('haa', k) : this.audio.bank.buffer('hey', k), rng.range(0.985, 1.015), t)?.connect(amp);
+      amp.gain.value = vel * (p.what === 'haa' ? 1 : 0.9);
+    } else {
+      const d = DRUMS[p.what!];
+      const k = d ? rng.int(d.n) : 0;
+      if (d) add(kit.ready(d.take, k), rng.range(0.985, 1.015), t)?.connect(amp);
+      amp.gain.value = d ? vel ** 1.4 * dB(d.gain) : 0;
+    }
+    if (!s.src.length) return null;
+    amp.connect(to);
+    this.sounds.add(s);
+    if (this.sounds.size > MAX_NOTES) this.steal(t);
+    return s;
+  }
+
+  /** The oldest gives way. */
+  private steal(now: number): void {
+    let old: Sound | null = null;
+    for (const s of this.sounds) if (s.start < now && (!old || s.start < old.start)) old = s;
+    if (old) this.end(old, Math.max(now, old.start), 0.01);
+  }
+
+  private end(s: Sound, t: number, tau: number): void {
+    s.amp.gain.setTargetAtTime(0, t, tau);
+    s.end = Math.min(s.end, t + tau * 8);
+    for (const x of s.src) x.stop(t + tau * 8);
+  }
+
+  /** Never sounded: as if it had not been. */
+  private forget(s: Sound): void {
+    for (const x of s.src) {
+      x.stop(0);
+      x.disconnect();
+    }
+    s.amp.disconnect();
+    for (const n of s.extra) n.disconnect();
+    this.sounds.delete(s);
+  }
+
+  private wind(): Clarinet | null {
+    if (!this.reed && this.kit.ready('wind') && this.kit.ready('sway')) this.reed = new Clarinet(this.ctx, this.kit, this.strips.reed.input);
+    return this.reed;
+  }
+
+  /** Forget the clarinet's movements from `t` on. */
+  retract(t: number): void {
+    this.reed?.retract(t);
+  }
+
+  /** Hands flat on the strings. */
+  damp(t: number, tau = 0.03, spare: readonly Chair[] = []): void {
+    for (const s of this.sounds) if (!spare.includes(s.chair) && s.end > t) this.end(s, t, tau);
+    this.reed?.hush(t, tau);
+  }
+
+  /** The band falls over: every note that sounds slides off its string. */
+  collapse(t: number): void {
+    const { kit, rng } = this;
+    for (const s of this.sounds) {
+      if (s.end <= t) continue;
+      s.src.forEach((x, i) => x.playbackRate.setTargetAtTime(s.rate[i]! * 0.12, t, 0.3));
+      s.amp.gain.setTargetAtTime(0, t + 0.35, 0.18);
+      // Slower means longer.
+      s.end = Math.max(s.end, t + 1.6);
+      for (const x of s.src) x.stop(t + 1.6);
+    }
+    this.reed?.collapse(t);
+    // Then the things themselves.
+    const fling = (name: KitName, i: number, at: number, gain: number, chair: Chair, rate = 1): void => {
+      const buffer = kit.ready(name, i);
+      if (!buffer) return;
+      const src = new AudioBufferSourceNode(this.ctx, { buffer, playbackRate: rate }), amp = new GainNode(this.ctx, { gain: dB(gain) });
+      src.connect(amp).connect(this.strips[chair].input);
+      src.start(t + at);
+      this.sounds.add({ chair, src: [src], rate: [rate], amp, extra: [], start: t + at, end: t + at + buffer.duration / rate });
+    };
+    fling('snap', 0, 0.1, 6, 'lute');
+    for (let k = 0, at = 0.18; k < 6; k++, at += 0.2 - k * 0.026) fling(k % 2 ? 'dum' : 'slap', k % 2, at, 5 - k * 1.5, 'drum', rng.range(0.75, 1.3) - k * 0.03);
+    fling('drop', 0, 0.62, 9, 'jingle');
+    fling('squeak', 0, 1.62, 6, 'reed', 0.8);
+  }
+
+  /** Takes apart what has ended. Call once per frame. */
+  sweep(now: number): void {
+    for (const s of this.sounds) {
+      if (s.end + 0.05 > now) continue;
+      for (const x of s.src) x.disconnect();
+      for (const n of s.extra) n.disconnect();
+      s.amp.disconnect();
+      this.sounds.delete(s);
+    }
+    // For the engine's count.
+    let nodes = 2 + CHAIRS.length * 2 + (this.reed?.nodes.length ?? 0);
+    for (const s of this.sounds) nodes += s.src.length + 1 + s.extra.length;
+    this.audio.loopNodes += nodes - this.counted;
+    this.counted = nodes;
+  }
+
+  dispose(): void {
+    for (const s of this.sounds) this.forget(s);
+    this.reed?.dispose();
+    for (const c of CHAIRS) {
+      this.strips[c].input.disconnect();
+      this.strips[c].pan.disconnect();
+    }
+    this.out.disconnect();
+    this.door.disconnect();
+    this.audio.loopNodes -= this.counted;
+    this.counted = 0;
+  }
+}

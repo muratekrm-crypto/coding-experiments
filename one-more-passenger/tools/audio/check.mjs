@@ -86,7 +86,7 @@ try {
   say((await state()).state === 'silent' && !noise.length, 'before the first click: no sound card touched, no warning', noise.join('; '));
   await page.locator('[data-sound=pop]').click();
   say(await running(), 'the first click starts the sound');
-  say(await page.evaluate(() => window.__lab.audio.now) >= 0 && (await state()).nodes > 36, 'and that same click is heard');
+  say(await page.evaluate(() => window.__lab.audio.now) >= 0 && (await state()).nodes > 37, 'and that same click is heard');
 
   await page.evaluate(() => window.__lab.audio.ctx.suspend());
   const n0 = (await state()).voices;
@@ -149,8 +149,57 @@ try {
     await new Promise((done) => setTimeout(done, 1500));
     return { real, sound, mean: work / frames, worst, nodes, left: audio.stats().nodes, frames, running: clock.running };
   }, HAMMER);
-  say(live.sound > live.real * 0.97 && live.nodes < 500 && live.left <= 36, `${HAMMER} s of hammering in real time`,
+  say(live.sound > live.real * 0.97 && live.nodes < 500 && live.left <= 37, `${HAMMER} s of hammering in real time`,
     `sound clock ran ${((live.sound / live.real) * 100).toFixed(1)}%, most nodes ${live.nodes}, left ${live.left}, per frame ${live.mean.toFixed(2)} ms, worst ${live.worst.toFixed(1)} ms, ${live.frames} frames`);
+
+  // The band in real time (its score, tuning and levels: tools/audio/music.mjs)
+  const button = (name) => page.locator('button:not([data-sound])').getByText(name, { exact: true }).click();
+  const band = () => page.evaluate(() => window.__lab.music.stats());
+  await page.waitForFunction(() => window.__lab.music.kit.progress === 1, null, { timeout: 60000 });
+  await page.evaluate(() => {
+    const { audio, music } = window.__lab, start = AudioBufferSourceNode.prototype.start, was = audio.update.bind(audio);
+    const log = (window.__log = { drums: [], beats: [], starts: [], work: 0, worst: 0, frames: 0 });
+    AudioBufferSourceNode.prototype.start = function (t = 0, ...rest) {
+      log.starts.push(Math.round((t - audio.now) * 1000));
+      if ([0, 1, 2].some((i) => this.buffer === music.kit.ready('dum', i))) log.drums.push(t + audio.latency);
+      return start.call(this, t, ...rest);
+    };
+    let before = 0;
+    audio.update = (f) => {
+      const t0 = performance.now();
+      was(f);
+      const d = performance.now() - t0, { phase, period, exhale } = audio.breath;
+      log.work += d;
+      log.worst = Math.max(log.worst, d);
+      log.frames++;
+      if (before < exhale && phase >= exhale) log.beats.push(audio.time.toAudio(f.time) - (phase - exhale) * period);
+      before = phase;
+    };
+  });
+  await button('Boarding');
+  await page.waitForTimeout(13000);
+  const { drums, beats: exhales, work, worst: slow, frames } = await page.evaluate(() => window.__log);
+  const misses = exhales.slice(1).map((t) => Math.min(...drums.map((d) => Math.abs(d - t))) * 1000);
+  say(misses.length >= 3 && misses.every((x) => x < 15), 'live, the big drum meets the exhale', `${misses.map((x) => x.toFixed(1)).join(', ')} ms; ${(work / frames).toFixed(2)} ms per frame, worst ${slow.toFixed(1)}`);
+  await hide(true);
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => void (window.__log.starts = []));
+  await hide(false);
+  await running();
+  await page.waitForTimeout(150);
+  const burst = await page.evaluate(() => window.__log.starts);
+  say(burst.filter((ms) => ms < 20).length < 12, 'back from a hidden page: no pile of missed notes', `${burst.length} planned, ms ahead: ${burst.join(' ')}`);
+  await page.waitForTimeout(1500);
+  await button('Burst');
+  await page.waitForTimeout(6200);
+  say((await band()).section === 'again', 'after a burst the band picks itself up', JSON.stringify(await band()));
+  await button('Pull away');
+  await page.waitForTimeout(4000);
+  say((await band()).section === 'ride', 'pulling away ends the tune and goes for a ride');
+  await button('Silence');
+  await page.waitForTimeout(1500);
+  const end = await band();
+  say(end.notes === 0 && end.cues === 0, 'silence is silence', JSON.stringify(end));
   say(!noise.length, 'still no error or warning', noise.join('; '));
 } finally {
   await browser.close();

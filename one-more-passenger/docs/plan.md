@@ -30,15 +30,15 @@ Waves run in parallel; a wave starts when the one before it is done.
 
 | ID | Lv | Goal | Owns | Needs | Check | Status |
 |---|---|---|---|---|---|---|
-| T10 | 5 | Core architecture: state, events, trip and strain model, breath, queue, money, parts, acts as plug-in rules, versioned save | `src/core/` (not `data/`) | T05 | Core tests; same seed gives same run; save → load → same future | doing |
-| T11 | 1 | Data: Act I parts, kinds, milestones, all text | `src/core/data/` | T10 | Data test: ids, costs rising, no missing text | todo |
+| T10 | 5 | Core architecture: state, events, trip and strain model, breath, queue, money, parts, acts as plug-in rules, versioned save | `src/core/` (not `data/`) | T05 | Core tests; same seed gives same run; save → load → same future | done |
+| T11 | 1 | All words of Act I: barks, signs, burst causes, interface | `src/core/data/text.ts` | T10 | Data test: ids, costs rising, no missing text | doing |
 | T12 | 3 | Street scene: stop, garage, city layers, cat; drive-off and arrival | `src/render/scene.ts`, `src/render/street/` | T04 | Strip of a full departure | done |
 | T13 | 4 | Sound engine and all effects of design §10; offline render to WAV | `src/audio/engine.ts`, `src/audio/sfx/` | T01 | WAVs: levels, no clipping, spectrograms match intent | done |
-| T14 | 4 | Adaptive 9/8 music locked to the breath | `src/audio/music/` | T13 | Rendered stems; exhale lands on the long beat within 10 ms | doing |
-| T15 | 4 | HUD and parts wall: plate, road sign, coin, hooks and tags | `src/ui/` | T03, T10 | Screens at 1280×720, 1920×1080, 2560×1080 | todo |
+| T14 | 4 | Adaptive 9/8 music locked to the breath | `src/audio/music/` | T13 | Rendered stems; exhale lands on the long beat within 10 ms | done |
+| T15 | 4 | HUD and parts wall: plate, road sign, coin, hooks and tags | `src/ui/` | T03, T10 | Screens at 1280×720, 1920×1080, 2560×1080 | doing |
 | T16 | 3 | Fare chain, burst, print post-effect, particles | `src/render/fx/` | T04 | Strips of payout and burst | done |
 | T17 | 5 | Put it together: game loop, camera, view of core events, first-minute teaching | `src/game/`, `src/main.ts` | T10–T16 | Real input from new save to 100 people, no error | todo |
-| T18 | 3 | Bots (careless, average, expert) and pacing report | `tools/bots/` | T10 | Report within design §7 for Act I | todo |
+| T18 | 3 | Bots (careless, average, expert), pacing report, Act I prices; perfect shoves must pay | `tools/bots/`, `src/core/data/act1.ts`, `feel.ts`, `src/core/fares.ts` | T10 | Report within design §7 for Act I | doing |
 | T19 | 2 | Pause, settings, save export and import | `src/ui/menu/` | T15 | Real input toggles all; bad import is refused | todo |
 | T20 | – | Milestone review: play, look, balance, critic | – | T17–T19 | Critic finds nothing serious | todo |
 

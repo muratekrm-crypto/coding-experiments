@@ -1,0 +1,49 @@
+import { hash } from '../../engine/rng.ts';
+import type { Rulebook } from '../rulebook.ts';
+import type { GameState } from '../state.ts';
+import { World } from '../world.ts';
+import { decode, encode } from './base64.ts';
+import { faults } from './faults.ts';
+import { stateShape } from './state-shape.ts';
+
+/** Raise it when the state changes in a way that old saves do not fit, and say below how to read them. */
+export const VERSION = 1;
+
+type Old = Record<string, unknown>;
+/** Entry n turns the state of version n into that of n + 1. Once released, an entry never changes. */
+export type Migrations = Readonly<Record<number, (old: Old) => Old>>;
+const MIGRATIONS: Migrations = {};
+
+/** newer: from a later version of the game. damaged: something is missing or was changed. invalid: whole, but it makes no sense. */
+export type SaveError = 'empty' | 'not-a-save' | 'damaged' | 'newer' | 'invalid';
+export type Unpacked = { ok: true; state: GameState } | { ok: false; why: SaveError; detail: string };
+
+/** One line of plain letters, for the browser's storage and for copying: name, checksum, and the state as JSON in base64. */
+export function pack(state: GameState, version = VERSION): string {
+  const body = encode(JSON.stringify({ v: version, state }));
+  return `OMP.${sum(body)}.${body}`;
+}
+
+const sum = (body: string): string => hash(body).toString(36).padStart(7, '0');
+const MOST = 4e6;
+
+export function unpack(save: string, book: Rulebook, version = VERSION, migrations = MIGRATIONS): Unpacked {
+  const no = (why: SaveError, detail = ''): Unpacked => ({ ok: false, why, detail });
+  // Mail and chat programs break long lines and add quotes.
+  const text = save.slice(0, MOST).replace(/[\s"'`<>]/g, '');
+  if (text === '') return no('empty');
+  const [name, check, body] = text.split('.');
+  if (name !== 'OMP' || !check) return no('not-a-save');
+  if (!body || sum(body) !== check) return no('damaged');
+  try {
+    let { v, state } = JSON.parse(decode(body)) as { v: number; state: Old };
+    if (!Number.isInteger(v) || v < 1) return no('invalid', 'version');
+    if (v > version) return no('newer', `version ${v}`);
+    for (; v < version; v++) state = migrations[v]!(state);
+    const clean = stateShape(book)(state, 'state');
+    const wrong = faults(new World(book, clean));
+    return wrong.length > 0 ? no('invalid', wrong.join('; ')) : { ok: true, state: clean };
+  } catch (e) {
+    return no('invalid', e instanceof Error ? e.message : '');
+  }
+}

@@ -1,5 +1,7 @@
 import { AudioEngine, type AudioFrame } from '../../src/audio/engine.ts';
 import { Bank, TAKE_NAMES, type TakeName } from '../../src/audio/sfx/bank.ts';
+import { Music, type Chair } from '../../src/audio/music/index.ts';
+import { Kit, KIT, KIT_NAMES, type KitName } from '../../src/audio/music/kit.ts';
 import { Sfx, SOUNDS } from '../../src/audio/sfx/index.ts';
 import { css, INK } from '../../src/render/palette.ts';
 import { measure, type Report } from './analysis.ts';
@@ -19,6 +21,10 @@ export interface Done {
   picture: string;
   /** For each asked stretch: loudest 100 ms in LUFS, left and right apart, and the share above 5 kHz. */
   parts: { left: number; right: number; harsh: number; rms: number }[];
+  /** Everything the band was asked to play, if asked for. */
+  wishes?: Wish[];
+  /** With `wishes`: when the breath of the script itself reached the exhale, independent of the band's own clockwork. */
+  exhales?: number[];
 }
 interface Clip {
   title: string;
@@ -29,8 +35,22 @@ interface Clip {
 }
 
 let bank: Bank | null = null;
+let kit: Kit | null = null;
+/** One written sound of the band: what was asked for, and when in audio time it should be heard. */
+export interface Wish {
+  t: number;
+  bar: number;
+  at: number;
+  len: number;
+  chair: string;
+  what: string;
+  vel: number;
+  pitch: number[];
+  section: string;
+  marks: string;
+}
 
-async function run(sc: Scenario, seed: number): Promise<Clip> {
+async function run(sc: Scenario, seed: number, o: { solo?: Chair[]; wishes?: Wish[]; exhales?: number[] } = {}): Promise<Clip> {
   const ctx = new OfflineAudioContext(2, Math.round(sc.seconds * SR), SR);
   const audio = new AudioEngine({ context: ctx, seed });
   audio.setVolume('master', 1);
@@ -39,16 +59,40 @@ async function run(sc: Scenario, seed: number): Promise<Clip> {
   Object.assign(audio, { bank });
   const sfx = new Sfx(audio);
   const s: Stage = {
-    t: 0, dt: 1 / FPS, audio, sfx, mem: {},
+    t: 0, dt: 1 / FPS, audio, sfx, mem: {}, music: null as unknown as Music,
     at: (x) => s.t >= x && s.t - s.dt < x,
     every: (gap, from = 0, to = 1e9) => s.t >= from && s.t <= to && Math.floor((s.t - from) / gap) !== Math.floor((s.t - s.dt - from) / gap),
   };
+  if (sc.music) {
+    kit ??= new Kit(1);
+    while (!kit.prepare(1000));
+    s.music = new Music(audio, undefined, seed, kit);
+    if (o.solo) s.music.solo(o.solo);
+  }
+  const breath = sc.breath ?? ((t: number) => ({ phase: (t / 2.4) % 1, period: 2.4 }));
+  // The last frame at which the breath was at each place, to say later when a written note was due.
+  const track: { t: number; pos: number }[] = [];
+  let before = -1;
+  const notes: (Omit<Wish, 't'> & { pos: number })[] = [];
+  if (o.wishes) {
+    s.music.onWrite = (bar, place, plays) => {
+      for (const p of plays) {
+        const marks = (['slide', 'fall', 'trill', 'mordent', 'short', 'tied', 'up'] as const).filter((k) => p[k]).join(' ');
+        const x = Math.round(p.at * 1000) / 1000, e = 6 / 9;
+        notes.push({ pos: bar + (x <= 6 ? (x / 6) * e : e + ((x - 6) / 3) * (1 - e)), bar, at: p.at, len: p.len, chair: p.chair, what: p.what ?? '', vel: p.vel, pitch: [...p.pitch], section: place.section.name, marks });
+      }
+    };
+  }
   const load: Done['load'] = { nodes: 0, voices: 0, cost: 0, left: 0, idle: audio.stats().nodes, halves: [0, 0] };
   const frame = (k: number): void => {
     s.t = k / FPS;
-    const f: AudioFrame = { time: s.t, breath: { phase: (s.t / 2.4) % 1, period: 2.4 } };
+    const f: AudioFrame = { time: s.t, breath: breath(s.t) };
     audio.update(f);
     sc.frame(s);
+    if (o.wishes) track.push({ t: s.t, pos: s.music.conductor.pos });
+    const { phase = 0 } = f.breath ?? {}, e = 6 / 9;
+    if (before >= 0 && before < e && phase >= e) o.exhales?.push(s.t - ((phase - e) / (phase - before)) / FPS);
+    before = phase;
     const st = audio.stats();
     load.nodes = Math.max(load.nodes, st.nodes);
     load.voices = Math.max(load.voices, st.voices);
@@ -67,6 +111,14 @@ async function run(sc: Scenario, seed: number): Promise<Clip> {
   const t0 = performance.now();
   const b = await ctx.startRendering();
   load.cost = (performance.now() - t0) / sc.seconds;
+  if (o.wishes) {
+    let i = 1;
+    for (const n of notes.sort((x, y) => x.pos - y.pos)) {
+      while (i < track.length - 1 && track[i]!.pos < n.pos) i++;
+      const a = track[i - 1]!, z = track[i]!, { pos, ...rest } = n;
+      o.wishes.push({ ...rest, t: a.t + ((pos - a.pos) / Math.max(1e-9, z.pos - a.pos)) * (z.t - a.t) });
+    }
+  }
   return { title: sc.about, channels: [b.getChannelData(0), b.getChannelData(1)], sr: SR, called: sc.called ?? 0, load };
 }
 
@@ -114,21 +166,30 @@ function wav(ch: readonly Float32Array[], sr: number): string {
   return btoa(s);
 }
 
-type Job = { sound: string; params?: Record<string, unknown>; seconds?: number } | { scenario: string } | { take: string; i?: number };
+type Job = { sound: string; params?: Record<string, unknown>; seconds?: number } | { scenario: string; solo?: Chair[] } | { take: string; i?: number } | { piece: string; i?: number };
+
+function piece(name: KitName, i: number, seed: number): Clip {
+  kit ??= new Kit(seed);
+  const p = kit.piece(name, i);
+  return { title: `piece ${name} ${i}`, channels: [p.data], sr: p.sr, called: 0, load: { nodes: 0, voices: 0, cost: 0, left: 0, idle: 0, halves: [0, 0] } };
+}
 
 const kept: Clip[] = [];
 const api = {
   sounds: () => SOUNDS,
   scenarios: () => Object.entries(SCENARIOS).map(([id, s]) => ({ id, about: s.about })),
+  pieces: () => KIT_NAMES.map((name) => ({ name, n: KIT[name].n })),
   takes: () => { const b = new Bank(1); return TAKE_NAMES.map((name) => ({ name, n: b.count(name) })); },
-  async render(job: Job, o: { seed?: number; full?: boolean; keep?: boolean; parts?: [number, number][] } = {}): Promise<Done> {
+  async render(job: Job, o: { seed?: number; full?: boolean; keep?: boolean; wide?: boolean; wishes?: boolean; parts?: [number, number][] } = {}): Promise<Done> {
     const seed = o.seed ?? 1;
     let clip: Clip;
+    const wishes: Wish[] = [], exhales: number[] = [];
     if ('scenario' in job) {
       const sc = SCENARIOS[job.scenario];
       if (!sc) throw new Error(`No scenario ${job.scenario}`);
-      clip = await run(sc, seed);
-    } else if ('take' in job) clip = raw(job.take as TakeName, job.i ?? 0, seed);
+      clip = await run(sc, seed, { ...(job.solo && { solo: job.solo }), ...(o.wishes && { wishes, exhales }) });
+    } else if ('piece' in job) clip = piece(job.piece as KitName, job.i ?? 0, seed);
+    else if ('take' in job) clip = raw(job.take as TakeName, job.i ?? 0, seed);
     else {
       const info = SOUNDS.find((s) => s.id === job.sound);
       if (!info) throw new Error(`No sound ${job.sound}`);
@@ -141,7 +202,8 @@ const api = {
         const [l, r] = clip.channels.map((x) => measure([x.slice(a * clip.sr, b * clip.sr)], clip.sr));
         return { left: l!.loud, right: r!.loud, harsh: l!.harsh, rms: l!.rms };
       }),
-      wav: o.full === false ? '' : wav(clip.channels, clip.sr), picture: o.full === false ? '' : picture([clip], 1, 1200, 560),
+      wav: o.full === false ? '' : wav(clip.channels, clip.sr), picture: o.full === false ? '' : picture([clip], 1, o.wide ? 2400 : 1200, o.wide ? 700 : 560),
+      ...(o.wishes && { wishes, exhales }),
     };
   },
   /** Makes all takes as the game does, `ms` per frame, and says what each frame cost. */
@@ -166,6 +228,22 @@ const api = {
       total: Math.round(b.cost), frames: cost.length, worst: Math.max(...cost), over8: cost.filter((x) => x > 8).length,
       worstTakes: each.sort((x, y) => y[1] - x[1]).slice(0, 12), mb: Math.round(bytes / 1e5) / 10,
     };
+  },
+  /** The same for the band's kit. */
+  async band(ms = 3): Promise<{ total: number; frames: number; worst: number; first: number; mb: number }> {
+    const k = new Kit(2), cost: number[] = [];
+    let first = 0, spent = 0;
+    for (let done = false; !done; ) {
+      await new Promise((r) => requestAnimationFrame(r));
+      const t = performance.now();
+      done = k.prepare(ms);
+      cost.push(performance.now() - t);
+      spent += performance.now() - t;
+      if (!first && k.ready('ka', 3)) first = spent;
+    }
+    let bytes = 0;
+    for (const name of KIT_NAMES) for (let i = 0; i < KIT[name].n; i++) bytes += k.piece(name, i).data.byteLength;
+    return { total: Math.round(k.cost), frames: cost.length, worst: Math.max(...cost), first: Math.round(first), mb: Math.round(bytes / 1e5) / 10 };
   },
   /** One image of everything rendered with `keep`, and forgets it. */
   sheet: (cols = 4, w = 440, h = 270) => picture(kept.splice(0), cols, w, h),
