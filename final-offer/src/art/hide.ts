@@ -9,6 +9,8 @@ import type { Art, Dye, HoleShape, Ink, Patch, Sheet } from './types.ts'
 export interface Look {
   /** No light comes through: solid black, no holes. For the Buyer and for silhouettes. */
   dark?: boolean | undefined
+  /** With `dark`: black hide, but light in its holes. */
+  pierced?: boolean
 }
 
 /** A painted piece. Draw it at `x, y, w, h` (stage pixels) and its pivot lands on 0,0. */
@@ -23,7 +25,7 @@ const cache = new WeakMap<object, Map<string, Painted>>()
 
 /** The picture of a piece at a device scale, painted once and kept. */
 export function painted(art: Art, scale: number, look: Look = {}, pin = false): Painted {
-  const key = `${scale}${look.dark ? 'd' : ''}${pin ? 'p' : ''}`
+  const key = `${scale}${look.dark ? 'd' : ''}${look.pierced ? 'h' : ''}${pin ? 'p' : ''}`
   let known = cache.get(art)
   if (!known) cache.set(art, (known = new Map()))
   let result = known.get(key)
@@ -69,6 +71,7 @@ function paintSheet(ctx: Ctx, s: Sheet, scale: number, look: Look): void {
     ctx.fillStyle = ctx.strokeStyle = '#140810'
     ctx.fill(shape, 'evenodd')
     if (weight) for (const run of runs) ctx.fill(contour(run, weight, seed))
+    if (look.pierced) pierce(ctx, s)
     return
   }
 

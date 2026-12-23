@@ -1,15 +1,27 @@
 // The Buyer: the last customer of the week, and the only one the light does not go through.
 // Outline: a lamp nobody has lit. A slim coat for a post, a wide soft hat for a shade, and a bead on a cord that is always late.
-import { placed } from '../art.ts'
+import { placed, sheets } from '../art.ts'
 import { eyeCut, eyeParts, type Eye } from '../figure.ts'
 import { handPieces } from '../limbs.ts'
 import { alongOf, curve, flatten, limb, loop, oval, placesAlong, type Pt, type Run } from '../path.ts'
 import { bareGlass } from '../props.ts'
-import type { Act, Art, Dye, FigureDef, Hole, Part, Pose, Sheet } from '../types.ts'
+import type { Act, Art, Dye, FigureDef, Hole, Part, Pose, Sheet, Wave } from '../types.ts'
 
-const skin: Dye = 'skin3'
+const skin: Dye = ['#e39d69', '#bd7346']
 
 // ---- the cloth: a piece of every shop on the street, as one can only see it with a light behind it
+
+// How the light comes in, from 0 to 1. First a star in the lamp over the heart; then it runs along the seams, stitch by
+// stitch; then the shops go up one after the other. The face is last but one, and the very last thing is the bead.
+
+/** The holes of a seam, one after the other. */
+const along = (seam: string, at: number, until: number): Wave => {
+  const { pts } = flatten(seam, 6)[0]!
+  return { d: limb(pts.map(([x, y]) => [x, y, 6])), from: pts[0]!, at, until, holes: true, soft: 8 }
+}
+const flood = (d: string | undefined, from: Pt, at: number, until: number): Wave => ({ ...(d && { d }), from, at, until })
+const woken = (art: Art, ...dawn: Wave[]): Sheet[] => sheets(art).map((s, i) => (i ? s : { ...s, dawn }))
+const wokenAll = <K extends string>(pieces: Record<K, Art>, ...dawn: Wave[]) => Object.fromEntries(Object.entries<Art>(pieces).map(([name, art]) => [name, woken(art, ...dawn)])) as Record<K, Sheet[]>
 
 /** Sews things onto a sheet: outline and all become fields, lines and holes of it. */
 const sew = (cloth: Sheet, ...things: Sheet[]): Sheet => things.reduce((s, t) => ({
@@ -82,12 +94,13 @@ const head: Sheet[] = [
     holes: dots(1.1, [6, -19], [11, -21], [16, -19], [9, -14], [14, -14]),
   },
   {
-    d: loop('16,-70! 14,-60 4,-55 -5,-47 -8,-38! -13,-42 -20,-37 -18,-26! -16,-18 -11,-10 -17,-5! -28,-13 -33,-34 -28,-60!'),
+    d: loop('28,-62! 20,-60 12,-53 2,-52 -5,-46 -8,-38! -13,-42 -20,-37 -18,-26! -16,-18 -11,-10 -17,-5! -28,-13 -33,-34 -28,-58 -12,-71 10,-73!'),
     dye: hair, ink: 3,
     lines: [{ d: curve('4,-60 -10,-52 -19,-42'), w: 1.5 }, { d: curve('-14,-58 -24,-46 -26,-28 -21,-13'), w: 1.5 }],
   },
   { d: loop('-20,-36 -14,-42 -8,-37 -10,-28 -15,-24! -19,-28'), dye: skin, ink: 2.2, edge: 0.4, lines: [{ d: curve('-16,-36 -12,-36 -14,-30'), w: 1.2 }] },
 ]
+const face = flood(undefined, [16, 0], 0.8, 0.95)
 /** Hardly a mouth. It has not been needed much. */
 const lips = (d: string): Sheet => ({ d: limb(d.split(' ').map((p, i) => [...(p.split(',').map(Number) as Pt), i === 1 ? 1.4 : 0.8])), dye: 'ink', ink: 0.8, edge: 0 })
 const jaw: Record<string, Sheet | Sheet[]> = {
@@ -113,6 +126,10 @@ const brim = ((): Sheet => {
     dye: 'saffron', span: [-20, 26],
     patches: shade.map(([dye, corners]) => ({ d: q.edge(flip(corners), true), dye, ink: 2 })),
     rows: [{ d: q.edge([[0.62, 0.07], [0.62, 0.93]]), gap: 9.6, r: [1.5, 2.6, 2.8, 2.6, 1.5], shape: ['round', 'drop'], turn: 180 }],
+    dawn: [
+      along(q.edge([[0.62, 0.5], [0.62, 0.95]]), 0.56, 0.7), along(q.edge([[0.62, 0.5], [0.62, 0.05]]), 0.56, 0.7),
+      ...shade.map(([, corners], i): Wave => { const far = Math.abs(i - 4.5) / 4.5, at = 0.66 + far * 0.14; return flood(q.edge(flip(corners), true), q.at(0.5, i / 10 + (i < 5 ? 0.1 : 0)), at, at + 0.08) }),
+    ],
   }
 })()
 const crown: Sheet = {
@@ -121,10 +138,11 @@ const crown: Sheet = {
   patches: [{ d: loop('-44,-23! 0,-18 44,-24! 44,0! -44,0!'), dye: 'bone' }],
   rows: [{ d: curve('-31,-16 0,-11 31,-17'), gap: 7.8, r: 2.1, shape: ['diamond', 'round'] }],
   holes: [{ x: -14, y: -34, r: 4.2, shape: 'moon' }, { x: 8, y: -38, r: 2.7, shape: 'star' }, { x: 21, y: -30, r: 2, shape: 'star' }, { x: -1, y: -27, r: 1.7, shape: 'star' }, { x: -26, y: -29, r: 1.4 }, { x: 14, y: -28, r: 1.2 }],
+  dawn: [{ d: loop('-44,-60! 44,-60! 44,-5! -44,-5!'), from: [0, -10], at: 0.5, until: 0.64, holes: true }, flood(loop('-46,-60! 46,-60! 44,-5! 0,-2 -44,-5!'), [0, -10], 0.7, 0.82)],
 }
 const hat: Sheet[] = [brim, crown]
-const cord: Sheet = { d: limb([[0, -3, 1.6], [1, 30, 1.4], [0, 62, 1.6]]), dye: 'walnut', ink: 1.6 }
-const bead: Sheet = { d: oval(0, 6, 7.5), dye: 'indigo', ink: 3, edge: 0.3, patches: [{ d: oval(0.6, 6.4, 4.4), dye: 'steam', ink: 0 }, { d: oval(1, 6.6, 2.6), dye: 'turquoise', ink: 0 }] }
+const cord: Sheet = { d: limb([[0, -3, 1.6], [1, 30, 1.4], [0, 62, 1.6]]), dye: 'walnut', ink: 1.6, dawn: [flood(undefined, [0, 0], 0.88, 0.95)] }
+const bead: Sheet = { d: oval(0, 6, 7.5), dye: 'indigo', ink: 3, edge: 0.3, dawn: [flood(undefined, [1, 6], 0.95, 1)], patches: [{ d: oval(0.6, 6.4, 4.4), dye: 'steam', ink: 0 }, { d: oval(1, 6.6, 2.6), dye: 'turquoise', ink: 0 }] }
 
 // ---- the coat: too long, too large, buttoned to the top
 
@@ -179,12 +197,19 @@ function pierced(sheet: Sheet): Sheet {
     { x, y, r: [r].flat()[0]!, shape: [shape].flat()[i % [shape].flat().length]!, turn: (heading * 180) / Math.PI + turn }))))
   return { ...rest, holes: [...row, ...holes].filter(on) }
 }
+/** When each of these fields and seams has its turn. */
+const lowerTurns = [0.42, 0.38, 0.56, 0.48, 0.52, 0.68, 0.6, 0.72]
+const seamTurns = [0.2, 0.25, 0.3, 0.3, 0.36, 0.42, 0.46]
 function coat(d: string, back: string, front: string): Sheet {
   const q = quilt(back, front)
   const cloth: Sheet = {
     d, dye: 'saffron',
     patches: lower.map(([dye, corners]) => ({ d: q.edge(corners, true), dye })),
     rows: lowerSeams.map((seam) => stitches(q.edge(seam))),
+    dawn: [
+      ...lowerSeams.map((seam, i) => along(q.edge(seam), seamTurns[i]!, seamTurns[i]! + 0.1)),
+      ...lower.map(([, corners], i) => flood(q.edge(corners, true), q.at(0.5, Math.max(0, corners[1]![1])), lowerTurns[i]!, lowerTurns[i]! + 0.12)),
+    ],
   }
   return pierced(sew(cloth, ...lower.flatMap(([, corners, art = [], ahead]) => {
     const inner = corners.map(([u, v]): Pt => [Math.min(1, Math.max(0, u)), Math.min(1, Math.max(0.12, v))])
@@ -200,20 +225,30 @@ const skirt: Record<string, Sheet> = {
   lap: coat(loop('-27,-12! 24,-12! 32,16 54,19 71,28 78,46 80,94! 62,98 45,94! 45,66 36,57! 8,55 -22,57! -30,82 -34,112! -50,116 -70,113! -64,80 -48,44 -34,16'), '-27,-12 -34,16 -48,44 -64,80 -70,113', '24,-12 32,16 54,19 71,28 78,46 80,94'),
 }
 
+const lampAt = { x: 11, y: -70, size: 0.95 }
+const upperCells = {
+  lamps: loop('-4,-110! 40,-110! 40,-41! -2,-36! -6,-60'), pots: loop('-50,-110! -4,-110! -6,-60 -2,-36! -50,-44!'),
+  garden: loop('-50,-44! -2,-36! 0,30! -50,30!'), sugar: loop('-2,-36! 40,-41! 40,30! 0,30!'),
+}
+const upperSeams = [curve('-2,-36 -6,-60 -4,-101'), curve('-2,-36 -34,-42'), curve('-2,-36 25,-40'), curve('-2,-36 0,7')]
 const body: Sheet = sew({
   d: loop('-28,8! -32,-14 -37,-46 -35,-72 -24,-92 -8,-101! 10,-100! 19,-90 24,-66 27,-36 25,8!'),
   dye: 'saffron',
-  patches: [
-    { d: loop('-50,-110! -4,-110! -6,-60 -2,-36! -50,-44!'), dye: 'copper' },
-    { d: loop('-50,-44! -2,-36! 0,30! -50,30!'), dye: 'leaf' },
-    { d: loop('-2,-36! 40,-41! 40,30! 0,30!'), dye: 'rose' },
-  ],
+  patches: [{ d: upperCells.pots, dye: 'copper' }, { d: upperCells.garden, dye: 'leaf' }, { d: upperCells.sugar, dye: 'rose' }],
   rows: [
-    stitches(curve('-4,-101 -6,-60 -2,-36')), stitches(curve('-34,-42 -2,-36 25,-40')), stitches(curve('-2,-36 0,7')),
+    ...upperSeams.map(stitches),
     { d: curve('-22,-84 -29,-68 -30,-50'), gap: 9, r: [1.8, 2.8, 2.2], shape: 'drop', turn: 180 }, { d: curve('8,-24 20,-26'), gap: 9, r: 2.4, shape: 'diamond' }, { d: curve('7,-10 20,-12'), gap: 9, r: 2.4, shape: 'diamond' },
   ],
   holes: [{ x: -20, y: -26, r: 3.6, shape: 'moon' }, { x: -11, y: -12, r: 2.6, shape: 'star' }, { x: -23, y: -8, r: 2, shape: 'star' }],
-}, ...placed(things.lamp, { x: 9, y: -70, size: 0.95 }))
+  dawn: [
+    { d: oval(11, -67, 11), from: [11, -67], at: 0, until: 0.05, holes: true, soft: 5 },
+    flood(placed(things.lamp, lampAt)[0]!.d, [11, -67], 0.07, 0.15),
+    flood(oval(26, -68, 9), [26, -68], 0.13, 0.17),
+    ...upperSeams.map((seam) => along(seam, 0.14, 0.24)),
+    flood(upperCells.lamps, [11, -67], 0.26, 0.38), flood(oval(28, -36, 9), [28, -36], 0.3, 0.34), flood(oval(27, -6, 9), [27, -6], 0.36, 0.4),
+    flood(upperCells.sugar, [0, -38], 0.34, 0.44), flood(upperCells.garden, [0, -38], 0.4, 0.5), flood(upperCells.pots, [-4, -60], 0.44, 0.54),
+  ],
+}, ...placed(things.lamp, lampAt))
 /** Not two of them alike: a biscuit, a coin, a bead. */
 const button = (x: number, y: number, dye: Dye, holes: Hole[]): Sheet => ({ d: oval(x, y, 6.6), dye, ink: 3, edge: 0.5, holes: holes.map((h) => ({ ...h, x: h.x + x, y: h.y + y })) })
 const buttons = [
@@ -222,8 +257,8 @@ const buttons = [
   button(26, -68, ['#f3cf92', '#c98a45'], dots(1.1, [-2, -2], [2, -2], [-2, 2], [2, 2])),
 ]
 const collar: Record<string, Sheet> = {
-  open: { d: loop('-17,8! -23,-6 -22,-15! -6,-9 10,-6 25,-13! 33,0 20,9!'), dye: 'violet', rows: [{ d: curve('-17,-6 -4,-2 12,0 25,-5'), gap: 7.4, r: 1.9, shape: 'moon' }] },
-  shut: { d: loop('-18,8! -22,-14 -22,-31! -4,-26 14,-25 31,-32! 29,-10 20,8!'), dye: 'violet', rows: [{ d: curve('-17,-20 -2,-15 14,-14 26,-20'), gap: 7.4, r: 1.9, shape: 'moon' }, { d: curve('-15,-2 4,2 20,0'), gap: 7.4, r: 1.6 }] },
+  open: { d: loop('-17,8! -23,-6 -22,-15! -6,-9 10,-6 25,-13! 33,0 20,9!'), dye: 'violet', rows: [{ d: curve('-17,-6 -4,-2 12,0 25,-5'), gap: 7.4, r: 1.9, shape: 'moon' }], dawn: [along(curve('25,-5 12,0 -4,-2 -17,-6'), 0.3, 0.42), flood(undefined, [25, 0], 0.5, 0.62)] },
+  shut: { d: loop('-18,8! -22,-14 -22,-31! -4,-26 14,-25 31,-32! 29,-10 20,8!'), dye: 'violet', rows: [{ d: curve('-17,-20 -2,-15 14,-14 26,-20'), gap: 7.4, r: 1.9, shape: 'moon' }, { d: curve('-15,-2 4,2 20,0'), gap: 7.4, r: 1.6 }], dawn: [along(curve('26,-20 14,-14 -2,-15 -17,-20'), 0.3, 0.42), flood(undefined, [25, 0], 0.5, 0.62)] },
 }
 
 /** Leyla’s: a page, sewn on so that one can go on reading. The elbow is from somewhere else. */
@@ -233,14 +268,17 @@ const upper: Sheet = {
   lines: [2, 9, 16, 23].map((y, i) => ({ d: curve(`-9,${y + 1} -4,${y - 0.6} 2,${y + 0.8} ${i === 3 ? 1 : 7},${y}`), w: 1.6 })),
   rows: [stitches(curve('-13,33 12,30'))],
   holes: dots(1.7, [-5, 42], [5, 41]),
+  dawn: [along(curve('12,30 -13,33'), 0.24, 0.32), flood('M-30,-30H30V30L-30,34Z', [0, 32], 0.46, 0.56), flood('M-30,34L30,30V70H-30Z', [0, 32], 0.52, 0.6)],
 }
 const fore: Sheet = {
   d: loop('-12,-8! 11,-8! 12,18 13,48! 0,54 -20,60 -27,56! -20,34 -14,14'), dye: 'turquoise',
   patches: [{ d: loop('-34,46! -12,42 20,34! 20,70! -40,70!'), dye: 'madder' }],
   rows: [{ d: curve('1,2 0,16 -3,32'), gap: 10, r: [2, 3, 3.4], shape: 'diamond' }, { d: curve('-20,51 -8,48 8,43'), gap: 7.6, r: 2.1, shape: 'star' }],
+  dawn: [along(curve('1,2 0,16 -3,32'), 0.32, 0.42), along(curve('8,43 -8,48 -20,51'), 0.4, 0.48), flood(loop('-40,-20! 30,-20! 30,30! -12,42 -40,48!'), [0, 0], 0.55, 0.65), flood(loop('-34,46! -12,42 20,34! 20,70! -40,70!'), [0, 40], 0.6, 0.68)],
 }
+const hands = wokenAll(handPieces(skin, 0.36), flood(undefined, [0, 0], 0.62, 0.72))
 const arm = (side: 'A' | 'B', x: number, y: number): Part[] => [
-  { id: `hand${side}`, on: `fore${side}`, at: [0, 46], art: handPieces(skin, 0.36), show: 'hold' },
+  { id: `hand${side}`, on: `fore${side}`, at: [0, 46], art: hands, show: 'hold' },
   { id: `fore${side}`, on: `arm${side}`, at: [0, 44], art: { sleeve: fore } },
   { id: `arm${side}`, on: 'body', at: [x, y], art: { sleeve: upper } },
 ]
@@ -267,6 +305,7 @@ const purse: Record<string, Sheet[]> = {
 const shoe = (lift: number, dye: Dye): Sheet => ({ d: lift ? loop('-7,74! 8,78! 14,88 25,92 27,100! 12,100! -4,88 -12,84') : loop('-8,78! 7,78! 11,88 24,92 27,100! -9,100! -11,90'), dye, ink: 3.4 })
 const stocking = (bone: [number, number, number][]): Sheet => ({
   d: limb(bone, 'round', 'flat'), dye: 'bone', patches: [70, 78, 86].map((y) => ({ d: `M-14,${y}L14,${y - 1}L14,${y + 3}L-14,${y + 4}Z`, dye: 'indigo' as const, ink: 0 })),
+  dawn: [flood(undefined, [0, 60], 0.74, 0.84)],
 })
 const leg = (dye: Dye): Record<string, Sheet[]> => ({
   flat: [stocking([[0, -4, 7], [0, 84, 5]]), shoe(0, dye)],
@@ -287,9 +326,9 @@ const parts: Part[] = [
   { id: 'skirt', on: 'trunk', at: [0, -152], art: skirt, loose: 0.3 },
   { id: 'body', on: 'trunk', at: [0, -152], art: [body, ...buttons] },
   ...eyeParts(eye),
-  { id: 'head', on: 'body', at: [4, -106], art: { front: head, back: turned(head) } },
-  { id: 'jaw', on: 'head', at: [0, 0], art: jaw, show: 'flat', loose: 0 },
-  { id: 'brow', on: 'head', at: [11, -52], art: { front: { d: loop('-13,3! -2,-5 14,-1! 1,1'), dye: ['#8792b8', '#5f6a94'], ink: 1.8 } } },
+  { id: 'head', on: 'body', at: [4, -106], art: { front: woken(head, face), back: turned(head) } },
+  { id: 'jaw', on: 'head', at: [0, 0], art: wokenAll(jaw, face), show: 'flat', loose: 0 },
+  { id: 'brow', on: 'head', at: [11, -52], art: { front: { d: loop('-13,3! -2,-5 14,-1! 1,1'), dye: ['#7c6f92', '#574a72'], ink: 1.6, dawn: [flood(undefined, [0, 20], 0.92, 0.95)] } } },
   { id: 'collar', on: 'body', at: [0, -94], art: collar, loose: 0.1 },
   { id: 'cord', on: 'hat', at: [-88, 10], art: cord, loose: 0.9, hang: true },
   { id: 'bead', on: 'cord', at: [0, 62], art: bead, loose: 0.9 },
@@ -305,16 +344,19 @@ const parts: Part[] = [
 /** Both hands in front, around the purse: how one stands in somebody else's hall. */
 const waiting = { armA: 4, foreA: -84, handA: 16, armB: -8, foreB: -66, handB: 12 }
 const moods = {
-  curious: { turn: { ...waiting, stand: 0, body: 2, head: 4, hat: 0 }, show: { handA: 'hold', handB: 'hold' } },
+  curious: {
+    turn: { ...waiting, stand: 0, body: 2, head: 4, hat: 0, brow: -9 }, show: { handA: 'hold', handB: 'hold', jaw: 'flat' },
+    lid: 0.3, look: [0.6, 0.3],
+  },
   // One hand has let go and is on its way to the counter. It will not touch anything.
   tempted: {
     turn: { ...waiting, stand: 1, body: 7, head: 3, hat: -11, armB: -44, foreB: -38, handB: -8 },
-    move: { head: [6, -3] }, show: { handA: 'hold', handB: 'open' },
+    move: { head: [6, -3] }, show: { handA: 'hold', handB: 'open', jaw: 'smile' }, lid: 0.22, under: 0.12, pupil: 1.2, look: [0.9, 0.45],
   },
   // Smaller: the head goes down between the shoulders, the hat over the eyes, the purse to the chest.
   offended: {
-    turn: { ...waiting, stand: 0, body: -3, head: 9, hat: 6, skirt: 0, armA: 24, foreA: -128, handA: 0, armB: 14, foreB: -112, handB: 0 },
-    move: { head: [-4, 13], hat: [0, 5], trunk: [-4, 0] }, show: { handA: 'hold', handB: 'hold' },
+    turn: { ...waiting, stand: 0, body: -3, head: 9, hat: 6, brow: -14, skirt: 0, armA: 24, foreA: -128, handA: 0, armB: 14, foreB: -112, handB: 0 },
+    move: { head: [-4, 13], hat: [0, 5], brow: [0, 1], trunk: [-4, 0] }, show: { handA: 'hold', handB: 'hold' }, lid: 0.5, under: 0.1, pupil: 1, look: [0.5, 0.8],
   },
   // On tiptoe, and the hat a hand's width higher still.
   shocked: {
@@ -324,12 +366,12 @@ const moods = {
   // One foot is turned to the door already; two fingers at the brim, for having taken your time.
   leaving: {
     turn: { ...waiting, stand: -1, body: -4, head: 8, hat: 3, armB: -104, foreB: -48, handB: 26 },
-    show: { handA: 'hold', handB: 'pinch', legA: 'away', collar: 'shut' },
+    show: { handA: 'hold', handB: 'pinch', legA: 'away', collar: 'shut' }, lid: 0.45, look: [0.6, 0.5],
   },
   // The brim goes up, and for a moment there is a face.
   delighted: {
     turn: { ...waiting, stand: 0, body: -1, head: -8, hat: -17, armB: -38, foreB: -104, handB: 6 },
-    move: { trunk: [0, -5], head: [2, -3] }, show: { handA: 'hold', handB: 'open', legA: 'toes', legB: 'toes' },
+    move: { trunk: [0, -5], head: [2, -3] }, show: { handA: 'hold', handB: 'open', legA: 'toes', legB: 'toes' }, lid: 0.2, under: 0.42, pupil: 1.25,
   },
 } satisfies FigureDef['moods']
 
@@ -368,13 +410,18 @@ const stoop = (x: number, y: number, look: Pose = {}): Pose => over({
 const back: Pose = { turn: { cord: 0 }, move: { cord: [176, 0] }, show: { head: 'back', hat: 'back', jaw: '', brow: '' } }
 const seated: Pose = {
   turn: { stand: 0, body: -1, head: 3, hat: 0, skirt: 0, armA: -4, foreA: -46, handA: 8, armB: -14, foreB: -40, handB: 10 },
-  move: { trunk: [-50, 36], legA: [20, 0] }, show: { skirt: 'lap', legA: 'bent', legB: 'bent', handA: 'cover', handB: 'cover', purse: '', bag: '' },
+  move: { trunk: [-50, 36], legA: [20, 0] }, show: { skirt: 'lap', legA: 'bent', legB: 'bent', handA: 'cover', handB: 'cover', purse: '', bag: '', collar: 'shut', jaw: 'flat' }, lid: 1,
 }
+/** In both hands, as one holds something that is not for sale. */
 const tea = over(seated, {
   turn: { body: 3, head: 9, hat: -3, armA: 2, foreA: -108, handA: 2, armB: -2, foreB: -100, handB: 4 }, show: { handA: 'hold', handB: 'hold', glass: 'tea' },
 })
-const sip = over(tea, { turn: { body: 0, head: -9, hat: -8, armA: -14, foreA: -130, armB: -18, foreB: -120, handA: 26, handB: 20 } })
-const untying = over(tea, { turn: { body: -1, head: -6, hat: -4, armB: -18, foreB: -122, handB: -14 }, show: { handB: 'pinch' } })
+/** One hand lets go and undoes the top button. */
+const untying = over(tea, { turn: { body: -1, head: -8, hat: -3, armB: -18, foreB: -126, handB: -14 }, show: { handB: 'pinch' } })
+const opened = over(tea, { turn: { head: 6 }, show: { collar: 'open' } })
+/** The hat goes back, and there is somebody. */
+const awake = over(opened, { turn: { body: 0, head: -3, hat: -15, brow: -9 }, show: { jaw: 'smile' }, lid: 0.2, under: 0.14, pupil: 1.2, look: [0.9, 0.05] })
+const sip = over(opened, { turn: { body: 0, head: -9, hat: -10, armA: -14, foreA: -130, armB: -18, foreB: -120, handA: 26, handB: 20 }, lid: 0.8 })
 
 // Called back, with the door in front of them and the shop behind.
 const halted = over(moods.curious, { turn: { body: -1, head: -3, hat: -2, armA: 6, foreA: -40, armB: 0, foreB: -34 }, move: { head: [0, 2] }, show: { collar: 'shut' } })
@@ -382,7 +429,17 @@ const glance = over(over(halted, back), { turn: { body: -2, head: 2 } })
 /** “Me?” */
 const me = over(buttoned, { turn: { body: -2, head: -3, hat: -7, armA: 6, foreA: -40, armB: -66, foreB: -146, handB: -10 }, show: { handB: 'heart' } })
 
-export const stances = { offer, purseUp, purseOpen, purseLook, buttoning, buttoned, halted, glance, me, seated, tea, sip, untying } satisfies Record<string, Pose>
+export const stances = { offer, purseUp, purseOpen, purseLook, buttoning, buttoned, halted, glance, me, seated, tea, untying, opened, awake, sip } satisfies Record<string, Pose>
+
+/**
+ * The last minute of the week, from the moment they sit: `[seconds, stance]` for `rig.strike`, and `[seconds, light]` with
+ * straight lines between, for `dawning`. The longest pause is the one with a single star in it.
+ */
+export const dawn = {
+  seconds: 11,
+  stances: [[0, 'seated'], [0.6, 'tea'], [1.9, 'untying'], [2.8, 'opened'], [8.9, 'awake']],
+  light: [[2.8, 0], [3.3, 0.06], [4.7, 0.06], [6, 0.32], [8.6, 0.8], [9.6, 0.95], [10.1, 1]],
+} satisfies { seconds: number; stances: [number, keyof typeof stances][]; light: [number, number][] }
 
 const acts: Record<string, Act> = {
   purse: {

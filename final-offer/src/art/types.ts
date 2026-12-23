@@ -52,10 +52,25 @@ export interface Sheet {
   ink?: number
   /** How dark the dye gathers along the edge: 1 is normal, 0 is flat paint without any skin (eyes, light). */
   edge?: number
+  /** For a figure without light: how light comes into the piece this sheet is part of (`dawn.ts`). */
+  dawn?: Wave[]
   /** Light goes through it even where a whole figure is black: a glass of tea in dark hands. */
   lit?: boolean
   /** Which piece of skin it is cut from. By default the outline decides; the same number keeps clouds and wobble alike in sheets of several sizes. */
   seed?: number
+}
+
+/** Light that spreads from a point, between two moments of a dawn that goes from 0 to 1. */
+export interface Wave {
+  /** The field it fills; without it, the whole piece. */
+  d?: string
+  from: readonly [number, number]
+  at: number
+  until: number
+  /** Only the holes begin to shine, the hide around them stays black. */
+  holes?: boolean
+  /** Width of its edge, 14 by default. */
+  soft?: number
 }
 
 /** One sheet, or several glued together from back to front. */
