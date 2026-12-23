@@ -22,3 +22,7 @@ The same look, drawn live with three.js, to choose the technique. Findings:
 - Pen drawings are painted once into a sheet of sprites, three times each with a different tremble; cycling them slowly makes everything feel drawn by hand.
 
 To run it: `npm i three esbuild`, `npx esbuild main.js --bundle --outfile=out.js`, open `index.html`. The picture `docs/art/live-study-flood-and-drain.jpg` is its output.
+
+`live/paper.js` is the left half: the same texture read by the paper. Colour bleeds through the gap with feathered edges at the very moment the lake bursts through
+in the land; the fresh river line is thick and glossy while it runs and turns pale and hollow as it dries. Picture: `docs/art/live-study-both-halves.jpg`.
+This is the moment the whole game is built round. The real thing must be at least this good everywhere.

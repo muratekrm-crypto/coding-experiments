@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {makePaper} from './paper.js';
 const W=8,H=6,T=24,PAD=1.0,TW=Math.round((W+2*PAD)*T),TH=Math.round((H+2*PAD)*T);
 const q=new URLSearchParams(location.search);const VW=1920,VH=1080;
 const lakeA=smooth([[3.6,1.0],[4.4,.75],[5.35,.8],[5.5,1.5],[5.3,2.2],[5.5,3.0],[4.8,3.3],[4.0,3.15],[3.45,2.4],[3.4,1.6]],true);
@@ -112,5 +113,6 @@ const ig=new THREE.InstancedBufferGeometry();ig.setAttribute('position',new THRE
 const sp=new THREE.Mesh(ig,new THREE.RawShaderMaterial({glslVersion:THREE.GLSL3,transparent:true,depthTest:false,depthWrite:false,premultipliedAlpha:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,uniforms:{...U,tA:{value:aT}},vertexShader:`precision highp float;in vec3 position;in vec4 a;in vec2 b;uniform mat4 projectionMatrix,modelViewMatrix;uniform float uC,uB;out vec2 u;void main(){vec4 v=modelViewMatrix*vec4(a.x,0.,a.y,1.);vec2 o=(position.xy-vec2(.42,.12))*a.z;o.x+=b.x*max(0.,position.y-.12)*a.z*.045*sin(uC*1.7+a.x*1.3+a.y*.7+b.y*2.);v.xy+=o;gl_Position=projectionMatrix*v;u=vec2((a.w+position.x)/${names.length}.,(mod(uB+floor(b.y*3.),3.)+1.-position.y)/3.);u.y=1.-u.y;}`,fragmentShader:`precision highp float;in vec2 u;out vec4 o;uniform sampler2D tA;void main(){o=texture(tA,u);if(o.a<.01)discard;}`}));sp.renderOrder=10;sp.frustumCulled=false;scene.add(sp);
 const cv=document.getElementById('c');const ren=new THREE.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true});ren.setPixelRatio(1);ren.setSize(VW,VH,false);ren.outputColorSpace=THREE.LinearSRGBColorSpace;ren.setClearColor(0xF3EAD3);
 const f=1830;const cam=new THREE.PerspectiveCamera(2*Math.atan(VH/2/f)*180/Math.PI,VW/VH,.1,100);cam.position.set(0,10.4,10.9-H/2);cam.rotation.x=-.98;cam.setViewOffset(VW,VH,-432,-20,VW,VH);
-window.draw=(clock,t,cut)=>{U.uC.value=clock;U.uB.value=Math.floor(clock*5)%3;U.uT.value=t;uCut.value=cut;ren.render(scene,cam);};
+const pap=makePaper({tF,NOISE,U,river,outer,bankLine,W,H,PAD,uCut,woodP});ren.autoClear=false;
+window.draw=(clock,t,cut)=>{U.uC.value=clock;U.uB.value=Math.floor(clock*5)%3;U.uT.value=t;uCut.value=cut;ren.clear();ren.render(scene,cam);ren.render(pap.scene,pap.cam);};
 window.draw(+(q.get('c')||1),+(q.get('t')||-1),+(q.get('d')||-1));document.title='ok';
