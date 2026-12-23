@@ -55,7 +55,7 @@ export class Terrain {
         { t: { value: t }, k: { value: new THREE.Vector4(g.w, g.h, g.q, g.s) } });
       runPass(renderer, m, target); m.dispose(); return target.texture;
     };
-    const u = this.u = env({ tClip: U.tClip, uClip: U.uClip, tWaves: U.tWaves, uWave: U.uWave, uR0: { value: r0 }, tGlow: U.tGlow, tLand: U.tLand, tRel: U.tRel, uRel: U.uRel, tGnd: U.tGnd, uGnd: U.uGnd, tRoad: U.tRoad, uRoad: U.uRoad, uUseHi: { value: useHi ? 1 : 0 }, uLL: { value: [new THREE.Vector4(), new THREE.Vector4()] } });
+    const u = this.u = env({ tClip: U.tClip, uClip: U.uClip, tWaves: U.tWaves, uWave: U.uWave, uR0: { value: r0 }, tGlow: U.tGlow, tLand: U.tLand, tRel: U.tRel, uRel: U.uRel, tGnd: U.tGnd, uGnd: U.uGnd, tRoad: U.tRoad, uRoad: U.uRoad, uParked: U.uParked, uUseHi: { value: useHi ? 1 : 0 }, uLL: { value: [new THREE.Vector4(), new THREE.Vector4()] } });
     for (const k of useHi ? ['hi', 'core', 'far'] : ['core', 'far']) { const g = this.g[k], t = tex(g); u['h_' + k] = { value: t }; u['n_' + k] = { value: nrm(g, t) }; u['g_' + k] = { value: new THREE.Vector4(g.x0, g.z0, g.s, g.q) }; }
     renderer.setRenderTarget(null);
     const grid = `

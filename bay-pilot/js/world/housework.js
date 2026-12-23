@@ -3,7 +3,7 @@
 // balconies, cornices, awnings, pitched roofs with eaves, parapets and what stands on roofs.
 import { LAY, SETS, RIM, mix32, pitch, lift, fit } from './plan.js';
 
-// P: x y z (1/200 m) and number | N: normal and kind | Q: u v (1/2048 of a square) | M: square, paint, height above the street (1/2 m), shade
+// P: x y z (1/200 m; k times that where a long wall reaches far out of the square) and number | N: normal and kind | Q: u v (1/2048 of a square) | M: square, paint, height above the street (1/2 m), shade
 export const KIND = { wall: 0, turned: 1, roof: 2, slope: 3, brown: 4 };   // turned: its picture shows it at an angle already
 const WHITE = 20, CREAM = 1, DARK = 24, WOOD = 18, GREY = 29, BRICK = 14, STONE = 26, T = 4, BOARDS = 3;
 // openings of the eight ground floors, metres from the left and from the street, and how deep they are; from tools/bake/facade.py
@@ -15,14 +15,14 @@ const AWNINGS = [[0, 1], [0, 1, 2], [1, 2], [0]];
 
 // four plain arrays, one number type each, grown as needed
 class Mesh {
-  constructor(ox, oy, oz) { this.ox = ox; this.oy = oy; this.oz = oz; this.cap = 0; this.n = 0; this.lo = 1e9; this.hi = -1e9; this.room(24000); }
+  constructor(ox, oy, oz, k = 1) { this.f = 200 / k; this.ox = ox; this.oy = oy; this.oz = oz; this.cap = 0; this.n = 0; this.lo = 1e9; this.hi = -1e9; this.room(24000); }
   room(cap) { const g = (T, k, old) => { const a = new T(cap * k); if (old) a.set(old); return a; }; this.cap = cap; this.P = g(Int16Array, 4, this.P); this.N = g(Int8Array, 4, this.N); this.Q = g(Uint16Array, 2, this.Q); this.M = g(Uint8Array, 4, this.M); }
   // p: four corners x y z counter-clockwise from outside; t: their u v
   quad(p, nx, ny, nz, k, t, paint, vb, id, kind = 0, shade = 255, mid = null) {   // mid: middle of the roof
     if (this.n + 4 > this.cap) this.room(this.cap * 2); const { P, N, Q, M } = this;
     const m = 127 / (Math.hypot(nx, ny, nz) || 1), a = Math.round(nx * m), b = Math.round(ny * m), c = Math.round(nz * m); let lu = 1e9, lv = 1e9; for (let i = 0; i < 8; i += 2) { lu = Math.min(lu, t[i]); lv = Math.min(lv, t[i + 1]); } const su = lu < 0 ? -Math.floor(lu) : 0, sv = lv < 0 ? -Math.floor(lv) : 0;
     for (let i = 0; i < 4; i++) {
-      const o = this.n++ * 4, y = p[i * 3 + 1]; if (y < this.lo) this.lo = y; if (y > this.hi) this.hi = y; P[o] = lim((p[i * 3] - this.ox) * 200); P[o + 1] = lim((y - this.oy) * 200); P[o + 2] = lim((p[i * 3 + 2] - this.oz) * 200); P[o + 3] = id; N[o] = a; N[o + 1] = b; N[o + 2] = c; N[o + 3] = kind;
+      const o = this.n++ * 4, y = p[i * 3 + 1]; if (y < this.lo) this.lo = y; if (y > this.hi) this.hi = y; P[o] = lim((p[i * 3] - this.ox) * this.f); P[o + 1] = lim((y - this.oy) * this.f); P[o + 2] = lim((p[i * 3 + 2] - this.oz) * this.f); P[o + 3] = id; N[o] = a; N[o + 1] = b; N[o + 2] = c; N[o + 3] = kind;
       Q[o >> 1] = Math.min(65535, Math.round((t[i * 2] + su) * 2048)); Q[(o >> 1) + 1] = Math.min(65535, Math.round((t[i * 2 + 1] + sv) * 2048)); M[o] = k; M[o + 1] = paint; M[o + 2] = mid ? Math.max(0, Math.min(255, Math.round((mid[0] - p[i * 3]) * 2) + 128)) : Math.max(0, Math.min(255, (vb + y - p[1]) * 2)); M[o + 3] = mid ? Math.max(0, Math.min(255, Math.round((mid[1] - p[i * 3 + 2]) * 2) + 128)) : shade;
     }
   }
@@ -174,11 +174,12 @@ function edge(m, E) {
 
 // boxes, walls, roofs: numbers of the primitives of one 128 m square as citydata.js stores them, each with the origin of its chunk in front (x, z)
 export function buildHouses({ cx, cz, y0, box, wall, roof }, ground) {
-  const m = new Mesh(cx, y0, cz), F = 2 * Math.PI / 1024;
+  const X = v => (v & 65535) / 16 - 512, Z = v => (v >>> 16) / 16 - 512, F = 2 * Math.PI / 1024; let far = 84, up = 0;
+  for (let i = 0; i < wall.length; i += 6) { const ox = wall[i] | 0, oz = wall[i + 1] | 0, c = wall[i + 4], b = (c & 65535) / 10 - 20; for (const q of [wall[i + 2], wall[i + 3]]) far = Math.max(far, Math.abs(ox + X(q) - cx), Math.abs(oz + Z(q) - cz)); up = Math.max(up, Math.abs(b - y0), Math.abs(b + (c >>> 16) / 10 - y0)); }
+  const k = Math.max(1, Math.ceil((Math.max(far, up) + 6) / 163)), m = new Mesh(cx, y0, cz, k);
   for (let i = 0; i < box.length; i += 6) { const ox = box[i] | 0, oz = box[i + 1] | 0, a = box[i + 2], b = box[i + 3], c = box[i + 4], plan = box[i + 5], yaw = (c >>> 16 & 1023) * F; house(m, { x: ox + (a & 65535) / 32, z: oz + (a >>> 16) / 32, w: (b & 255) / 4, d: (b >>> 8 & 255) / 4, h: (b >>> 16 & 255) / 4, base: (c & 65535) / 10 - 20, s: Math.sin(yaw), co: Math.cos(yaw), roof: c >>> 26 & 3, st: c >>> 28 & 7, plan, ground, id: mix32((a ^ plan) >>> 0) & 65535 }); }
-  const X = v => (v & 65535) / 16 - 512, Z = v => (v >>> 16) / 16 - 512;
   for (let i = 0; i < wall.length; i += 6) { const ox = wall[i] | 0, oz = wall[i + 1] | 0, a = wall[i + 2], b = wall[i + 3], c = wall[i + 4]; edge(m, { ax: ox + X(a), az: oz + Z(a), bx: ox + X(b), bz: oz + Z(b), base: (c & 65535) / 10 - 20, h: (c >>> 16) / 10, d2: c, plan: wall[i + 5] }); }
   for (let i = 0; i < roof.length; i += 6) { const ox = roof[i] | 0, oz = roof[i + 1] | 0, p = [2, 3, 4].map(j => [ox + X(roof[i + j]), oz + Z(roof[i + j])]), d = roof[i + 5], y = (d & 65535) / 10 - 20, st = d >>> 16 & 7, S = [0, 1, 2].map(j => Math.hypot(p[(j + 1) % 3][0] - p[j][0], p[(j + 1) % 3][1] - p[j][1])), q = S[0] + S[1] + S[2], area = Math.abs((p[1][0] - p[0][0]) * (p[2][1] - p[0][1]) - (p[1][1] - p[0][1]) * (p[2][0] - p[0][0])) / 2, rad = 2 * area / q; if (rad < 1.6) continue;
     const gx = (p[0][0] * S[1] + p[1][0] * S[2] + p[2][0] * S[0]) / q, gz = (p[0][1] * S[1] + p[1][1] * S[2] + p[2][1] * S[0]) / q, j = S.indexOf(Math.max(...S)), tx = (p[(j + 1) % 3][0] - p[j][0]) / S[j], tz = (p[(j + 1) % 3][1] - p[j][1]) / S[j]; let r = mix32(roof[i + 2] ^ d); const R = () => (r = mix32(r + 0x9e3779b9 | 0)) / 4294967296, e = Math.min(rad * 1.3, 22); clutter(m, R, r & 65535, Math.min(st, 4), gx, gz, tx, tz, e, e, y); }
-  const n = m.n; return { P: m.P.slice(0, n * 4), N: m.N.slice(0, n * 4), Q: m.Q.slice(0, n * 2), M: m.M.slice(0, n * 4), n, lo: m.lo, hi: m.hi };
+  const n = m.n; return { P: m.P.slice(0, n * 4), N: m.N.slice(0, n * 4), Q: m.Q.slice(0, n * 2), M: m.M.slice(0, n * 4), n, k, far: far + 6, lo: m.lo, hi: m.hi };
 }

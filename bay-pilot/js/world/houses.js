@@ -59,8 +59,8 @@ export class Houses {
   }
   stand(s, a, r) {
     s.ready = true; if (!r.n) { s.empty = true; this.mark(s, 255); return; } const g = new THREE.BufferGeometry(), put = (n, v, k) => { const t = new THREE.BufferAttribute(v, k); t.onUpload(function () { this.array = null; }); g.setAttribute(n, t); };
-    put('aP', r.P, 4); put('aN', r.N, 4); put('aQ', r.Q, 2); put('aM', r.M, 4); g.setIndex(this.quads(r.n)); g.setDrawRange(0, r.n * 1.5); g.boundingSphere = new THREE.Sphere(); s.x = a.cx; s.y = a.y0; s.z = a.cz; s.lo = r.lo; s.hi = r.hi; s.n = r.n; s.geo = g;
-    const make = (mat, to) => { const m = new THREE.Mesh(g, mat); m.frustumCulled = false; to.add(m); return m; }; s.mesh = make(this.mat, this.group); s.mesh.renderOrder = 1; s.sh = this.sh.map(q => make(this.smat, q)); this.mark(s, 255);
+    put('aP', r.P, 4); put('aN', r.N, 4); put('aQ', r.Q, 2); put('aM', r.M, 4); g.setIndex(this.quads(r.n)); g.setDrawRange(0, r.n * 1.5); g.boundingSphere = new THREE.Sphere(); s.x = a.cx; s.y = a.y0; s.z = a.cz; s.lo = r.lo; s.hi = r.hi; s.n = r.n; s.r = r.far; s.geo = g;
+    const make = (mat, to) => { const m = new THREE.Mesh(g, mat); m.frustumCulled = false; m.scale.setScalar(r.k); to.add(m); return m; }; s.mesh = make(this.mat, this.group); s.mesh.renderOrder = 1; s.sh = this.sh.map(q => make(this.smat, q)); this.mark(s, 255);
   }
   mark(s, v) { const c = this.e.city; c.near[(s.cz & 63) * 64 + (s.cx & 63)] = v; c.nearTex.needsUpdate = true; }
   drop(id, s) { if (s.mesh) { this.mark(s, 0); this.group.remove(s.mesh); s.sh.forEach((m, i) => this.sh[i].remove(m)); s.geo.setIndex(null); s.geo.dispose(); } else if (s.empty) this.mark(s, 0); this.cells.delete(id); }
@@ -71,7 +71,7 @@ export class Houses {
     const n = Math.ceil(R / CELL), u = Math.floor(cam.x / CELL), v = Math.floor(cam.z / CELL), L = []; this.left = 0; if (up < R) for (let z = v - n; z <= v + n; z++) for (let x = u - n; x <= u + n; x++) { const d = dist(x, z); if (d > R || this.cells.has(x + ',' + z)) continue; const key = Math.floor(x / ACROSS) + ',' + Math.floor(z / ACROSS); if (files.has(key)) L.push([d, x, z, key]); }
     this.left = L.length; L.sort((a, b) => a[0] - b[0]); for (const q of L) { if (this.jobs >= (e.warm ? 6 : 2)) break; this.want(q[1], q[2], q[3]); }
   }
-  each(fr, cam, f) { const P = planes(fr); for (const s of this.cells.values()) { if (!s.mesh) continue; const x0 = s.x - 90 - cam.x, x1 = x0 + 180, y0 = s.lo - 1 - cam.y, y1 = s.hi + 1 - cam.y, z0 = s.z - 90 - cam.z, z1 = z0 + 180; let ok = true; for (let k = 0; k < 24 && ok; k += 4) ok = P[k] * (P[k] > 0 ? x1 : x0) + P[k + 1] * (P[k + 1] > 0 ? y1 : y0) + P[k + 2] * (P[k + 2] > 0 ? z1 : z0) + P[k + 3] >= 0; f(s, ok, s.x - cam.x, s.y - cam.y, s.z - cam.z); } }
+  each(fr, cam, f) { const P = planes(fr); for (const s of this.cells.values()) { if (!s.mesh) continue; const x0 = s.x - s.r - cam.x, x1 = x0 + 2 * s.r, y0 = s.lo - 1 - cam.y, y1 = s.hi + 1 - cam.y, z0 = s.z - s.r - cam.z, z1 = z0 + 2 * s.r; let ok = true; for (let k = 0; k < 24 && ok; k += 4) ok = P[k] * (P[k] > 0 ? x1 : x0) + P[k + 1] * (P[k + 1] > 0 ? y1 : y0) + P[k + 2] * (P[k + 2] > 0 ? z1 : z0) + P[k + 3] >= 0; f(s, ok, s.x - cam.x, s.y - cam.y, s.z - cam.z); } }
   view(fr, cam) { this.each(fr, cam, (s, ok, x, y, z) => { s.mesh.visible = ok; s.mesh.position.set(x, y, z); }); }
   shadow(c, fr, cam) { if (c.i < 3) this.each(fr, cam, (s, ok, x, y, z) => { const m = s.sh[c.i]; m.visible = ok; m.position.set(x, y, z); }); }
 }

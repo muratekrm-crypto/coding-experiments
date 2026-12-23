@@ -45,7 +45,7 @@ export function choose(quality, name, touch, mem, seen, fragile = 0) {
 // Holds the frame rate and otherwise gives the picture everything the machine can carry. It has two
 // handles: i, how many pixels are drawn (0 = all of them, each step a fifth fewer), and d, how much
 // detail stands in the world. T is the screen's own pace in ms a frame; battery saving can make it 30 a second.
-const STEP = 1.26, LEAST = 0.36e6;
+const STEP = 1.26, LEAST = 0.36e6, SHARP = 3;
 export class Tuner {
   constructor(apply) {
     this.apply = apply; this.T = 16.7; this.ema = 16; this.n = this.long = 0; this.slow = this.good = 0; // seconds spent slow and good
@@ -72,7 +72,8 @@ export class Tuner {
     if (this.slow > (this.trial ? 0.5 : 1.4)) {
       const t = this.trial; if (t) { lock[t.k] = wait[t.k] = Math.min(900, wait[t.k] * 2); this.trial = null; this.set(t.i, t.d); return; }
       const r = this.ref ||= { i, ms }, helps = i === r.i || ms < r.ms * 0.93; lock.i = Math.max(lock.i, 9);
-      if (i < this.last && (helps || i - r.i < 3)) this.set(i + (ms > this.T * 2.3 ? 2 : 1), d);
+      if (i >= SHARP && d > this.floor) { this.ref = null; lock.d = wait.d = Math.min(900, wait.d * 2); this.set(i - 1, d - 1); } // half the pixels are gone: a blurred picture is worse than a plainer world
+      else if (i < this.last && (helps || i - r.i < 3)) this.set(i + (ms > this.T * 2.3 ? 2 : 1), d);
       else if (d > this.floor) { this.ref = null; lock.d = wait.d = Math.min(900, wait.d * 2); this.set(helps ? i : r.i, d - 1); } // it is not the pixels: less detail, and a sharp picture again
       else { this.free = ms; this.hold = this.rest = Math.min(600, this.rest * 2); this.ref = null; this.slow = 0; if (!helps) this.set(r.i, d); this.stuck?.(); }
     } else if (this.good > (wait.i > 20 || wait.d > 40 ? 8 : 1.2)) {

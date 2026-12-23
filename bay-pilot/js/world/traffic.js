@@ -12,7 +12,7 @@ import { clamp, lerp, rng, wrapPi } from '../core/geo.js';
 // and ferries on their usual lanes, sailboats, and airliners in the pattern.
 export class Cars {
   constructor(engine, world) {
-    this.e = engine; this.w = world; this.max = engine.q.cars; this.set = new CarSet(engine, [Math.min(this.max, 60), this.max], { grow: .00035, casts: engine.touch ? [[1], []] : [[1], [2]] });
+    this.e = engine; this.w = world; this.max = engine.q.cars; this.set = new CarSet(engine, [Math.min(this.max, 60), Math.min(this.max, 400), this.max], { grow: .00035, casts: engine.touch ? [[1]] : [[1], [2], [2]] });
     const R = rng(3), c = i => CARC[i]; this.look = Array.from({ length: this.max }, () => { const t = R(), sort = t < .035 ? SORT.truck : t < .06 ? SORT.bus : sortOf(R()); return [...(sort === SORT.truck ? c(R() < .7 ? 1 : 10) : sort === SORT.bus ? [.55, .55, .53] : c(Math.floor(R() * 16))), sort]; });
     this.R = R; this.cars = []; this.cells = null; this.scan = 0; const L = this.lamp = this.max * 2; this.lp = new Float32Array(L * 3); const lc = new Uint8Array(L * 4), la = new Float32Array(L * 4), ld = this.ld = new Float32Array(L * 4); for (let i = 0; i < L; i++) { const head = !(i & 1); lc.set(head ? [255, 240, 214, 255] : [255, 24, 12, 255], i * 4); la.set([head ? 0.85 : 0.10, 0, 0, 0.18], i * 4); } this.ls = world.lights.raw(this.lp, lc, la, ld); this.ls.m.geometry.attributes.position.setUsage(THREE.DynamicDrawUsage); this.ls.m.geometry.attributes.aDir.setUsage(THREE.DynamicDrawUsage);
   }
@@ -34,7 +34,7 @@ export class Cars {
     const S = this.set, L = this.lp, D = this.ld, night = U.uNight.value > 0.02, N = this.e.q.carNear; let n = 0; dt = Math.min(dt, 0.1); S.off.value.set(0, 0, 0); S.begin();
     for (const c of this.cars) {
       if (!this.step(c, dt) || Math.hypot(c.x - cam.x, c.z - cam.z) > this.far * 1.05) { let ok = false; for (let k = 0; k < 3 && !ok; k++) { c.h = undefined; ok = this.spawn(c, cam, false); } if (!ok) { c.y = -500; } }
-      const x = c.x - cam.x, y = c.y - cam.y, z = c.z - cam.z, l = this.look[n % this.max]; if (c.y > -400) S.put(x * x + y * y + z * z < N * N ? 0 : 1, x, y, z, c.h, l[0], l[1], l[2], l[3] + .5 + clamp(c.p || 0, -.45, .45));
+      const x = c.x - cam.x, y = c.y - cam.y, z = c.z - cam.z, l = this.look[n % this.max]; if (c.y > -400) S.put(CarSet.far(x * x + y * y + z * z, N), x, y, z, c.h, l[0], l[1], l[2], l[3] + .5 + clamp(c.p || 0, -.45, .45));
       if (night) { const ux = Math.sin(c.h), uz = Math.cos(c.h), q = n * 6; L[q] = c.x + ux * 2.4; L[q + 1] = c.y + 0.75; L[q + 2] = c.z + uz * 2.4; L[q + 3] = c.x - ux * 2.4; L[q + 4] = c.y + 0.9; L[q + 5] = c.z - uz * 2.4; D[n * 8] = ux; D[n * 8 + 1] = 0.02; D[n * 8 + 2] = uz; D[n * 8 + 3] = 0.45; D[n * 8 + 4] = -ux; D[n * 8 + 5] = 0.05; D[n * 8 + 6] = -uz; D[n * 8 + 7] = 0.1; } n++;
     }
     S.end(); if (night) { const a = this.ls.m.geometry.attributes; a.position.needsUpdate = true; a.aDir.needsUpdate = true; } this.ls.m.visible = night; this.ls.g.setDrawRange(0, n * 2);

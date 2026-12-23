@@ -21,7 +21,7 @@ float parkedAt(int k,float d,float s,float j,float hw,float sw,float id,bool one
 
 export class Parked {
   constructor(engine, world) {
-    this.e = engine; this.w = world; this.cells = new Map(); this.set = new CarSet(engine, engine.touch ? [140, 3000] : [320, 7000], { casts: engine.touch ? [[1], []] : [[1], [2]] }); this.at = { x: 1e9, y: 0, z: 1e9 }; this.dirty = true; this.wait = 0;
+    this.e = engine; this.w = world; this.cells = new Map(); this.set = new CarSet(engine, engine.touch ? [140, 1200, 3000] : [320, 3000, 7000], { casts: engine.touch ? [[1]] : [[1], [2], [2]] }); this.at = { x: 1e9, y: 0, z: 1e9 }; this.dirty = true; this.wait = 0;
   }
   get pendingCount() { return this.wait; }
   // all cars of one 128 m square, eight numbers each: place, heading, colour, sort + pitch
@@ -54,7 +54,7 @@ export class Parked {
     if (this.cells.size > 400) for (const k of this.cells.keys()) { const [i, j] = k.split(',').map(Number); if (Math.max(Math.abs((i + .5) * CELL - cam.x), Math.abs((j + .5) * CELL - cam.z)) > R + 500) this.cells.delete(k); }
     if (this.dirty || Math.abs(cam.x - this.at.x) + Math.abs(cam.z - this.at.z) > q.carNear * .16 || Math.abs(cam.y - this.at.y) > 25) {
       const O = this.at; O.x = cam.x; O.y = cam.y; O.z = cam.z; this.dirty = false; const S = this.set, N = q.carNear, R2 = R * R; S.begin();
-      for (let j = r0; j <= r1; j++) for (let i = c0; i <= c1; i++) { const c = this.cells.get(i + ',' + j); if (c) for (let o = 0; o < c.length; o += 8) { const x = c[o] - O.x, y = c[o + 1] - O.y, z = c[o + 2] - O.z, d = x * x + z * z; if (d < R2) S.put(d + y * y < N * N ? 0 : 1, x, y, z, c[o + 3], c[o + 4], c[o + 5], c[o + 6], c[o + 7]); } } S.end();
+      for (let j = r0; j <= r1; j++) for (let i = c0; i <= c1; i++) { const c = this.cells.get(i + ',' + j); if (c) for (let o = 0; o < c.length; o += 8) { const x = c[o] - O.x, y = c[o + 1] - O.y, z = c[o + 2] - O.z, d = x * x + z * z; if (d < R2) S.put(CarSet.far(d + y * y, N), x, y, z, c[o + 3], c[o + 4], c[o + 5], c[o + 6], c[o + 7]); } } S.end();
     }
     this.set.off.value.set(this.at.x - cam.x, this.at.y - cam.y, this.at.z - cam.z);
   }

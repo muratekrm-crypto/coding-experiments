@@ -34,7 +34,8 @@ vec3 towerTone(uint id){ return mix(1.15,2.2,rnd(id*13u+5u))*mix(vec3(.96,1.,1.0
 // the colour of a low roof: the hue the photo has around the middle of the roof (c, over r metres), because roofs
 // lean over their neighbours in the picture; light and dark within bounds, less on a slope, which another sun lit
 vec3 roofTone(vec3 w,vec2 dx,vec2 dy,vec2 c,float r,bool slope,out float red){
-  vec4 im=clipTex(w.xz,dx,dy); red=0.; if(im.a<.7) return vec3(.34,.33,.31); const vec3 L=vec3(.3,.59,.11); vec3 v=photo(clipTex(c,vec2(r,0.),vec2(0.,r)).rgb); float lv=dot(v,L),lc=dot(photo(im.rgb),L); red=(v.r-v.b)/max(v.r,.02); v=mix(v,vec3(.30,.29,.27),smoothstep(.05,.01,lv)); return v*mix(1.,clamp(lc/max(lv,.03),.74,1.28),slope?.25:.6);
+  vec4 im=clipTex(w.xz,dx,dy); red=0.; if(im.a<.7) return vec3(.34,.33,.31); const vec3 L=vec3(.3,.59,.11); vec3 at=photo(im.rgb),v=at; float q=smoothstep(2.4,1.4,max(length(dx),length(dy))); // where a pixel is as wide as a roof, one look at the photo will do
+  if(q>0.) v=mix(at,photo(clipTex(c,vec2(r,0.),vec2(0.,r)).rgb),q); float lv=dot(v,L),lc=dot(at,L); red=(v.r-v.b)/max(v.r,.02); v=mix(v,vec3(.30,.29,.27),smoothstep(.05,.01,lv)); return v*mix(1.,clamp(lc/max(lv,.03),.74,1.28),slope?.25:.6);
 }
 `;
 const FRAG = SURFACE + CLIP_GLSL + FACADE_GLSL + WALLS_GLSL + /* glsl */`
