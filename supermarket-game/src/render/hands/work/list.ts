@@ -1,8 +1,9 @@
 /** Every action and who does it. */
 import type { Action } from '../timing';
 import { drop, flatten, open, pour, putDown, store, sweep, take } from './cartons';
+import { lift, lower } from './glasses';
 import { face, pick, price, set } from './shelf';
-import { flip, lift, lower, point, tap, turn, wave } from './signs';
+import { flip, point, tap, turn, wave } from './signs';
 import { card, carry, coin, gather, give, note, press, pull, scan, shut, stamp, tear } from './till';
 import type { Maker } from './work';
 

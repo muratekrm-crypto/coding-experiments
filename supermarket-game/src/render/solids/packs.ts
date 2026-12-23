@@ -9,4 +9,5 @@ export const solidPacks = [
   'street',
   'letters',
   'carried',
+  'glasses',
 ];

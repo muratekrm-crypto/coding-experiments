@@ -1,4 +1,4 @@
-/** Hands that touch the house, and hands that say something: a switch, a knob, the sign in the door, the glasses, a wave. */
+/** Hands that touch the house, and hands that say something: a switch, a knob, the sign in the door, a wave. */
 import { Vector3 } from 'three';
 import type { Goal, Step } from '../limb';
 import { shapeOf, SHAPES } from '../shape';
@@ -7,8 +7,6 @@ import { ease, put, type Maker } from './work';
 
 /** A flat greeting hand, the fingers a little apart. */
 const WAVES = shapeOf({ index: [-9, 4, 8, 6], middle: [-2, 3, 8, 6], ring: [5, 5, 9, 6], little: [15, 8, 10, 7], thumb: [-8, -14, 0, 2, 4] });
-/** Around the barrel of the glasses: fingers over it, the thumb below. */
-const HOLDS = shapeOf({ index: [-4, 42, 48, 26], middle: [0, 44, 50, 28], ring: [3, 50, 56, 30], little: [8, 56, 58, 32], thumb: [24, 12, 30, 18, 20], cup: 7 });
 
 /** A switch or a button. What hangs high up has a cord: it is pulled. */
 export const tap: Maker = (tools, { target }) => {
@@ -91,33 +89,6 @@ export const flip: Maker = (tools, { target, moves, size = { w: 0.3, h: 0.2 } },
     },
     ends: () => moves?.(1),
   };
-};
-
-/* ------------------------------------------------------------------ before the eyes */
-
-/** Where each hand holds the glasses, as the eye sees it: at the chest and at the eyes. */
-const LOW = { x: 0.082, y: -0.3, z: -0.34 };
-const HIGH = { x: 0.092, y: -0.052, z: -0.175 };
-
-const holdGlasses = (side: 'right' | 'left', { x, y, z }: typeof LOW) => (goal: Goal) => {
-  const out = side === 'right' ? 1 : -1;
-  Object.assign(goal, { isSeen: true, socket: 'pinch', shape: HOLDS });
-  goal.at.set(x * out, y, z);
-  goal.fingers.set(-0.42 * out, 0.72, -0.55);
-  goal.palm.set(-0.82 * out, -0.3, 0.3);
-};
-
-/** Both hands bring them up and stay there until `lower`, or until somebody stops it. */
-export const lift: Maker = () => {
-  const lands = secondsTo('lift', 'lands');
-  const steps = (side: 'right' | 'left'): Step[] => [{ takes: 0.09, lasts: 0.05, aim: holdGlasses(side, LOW) }, { takes: lands - 0.05, aim: holdGlasses(side, HIGH) }];
-  return { steps: { right: steps('right'), left: steps('left') }, again: () => true, isOver: () => false };
-};
-
-export const lower: Maker = () => {
-  const lands = secondsTo('lower', 'lands');
-  const steps = (side: 'right' | 'left'): Step[] => [{ takes: lands, lasts: lands, aim: holdGlasses(side, LOW) }];
-  return { steps: { right: steps('right'), left: steps('left') } };
 };
 
 const TO_AND_FRO = 2.3;

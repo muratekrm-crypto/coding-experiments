@@ -100,6 +100,7 @@ export function createPeople({ bodies }: PeopleOptions = {}): Module {
         has: (id) => made.actors.has(id),
         place: (id) => made.actors.get(id)?.drawn ?? null,
         highlight: made.highlight,
+        show: made.show,
         voice: made.voice,
         lookAt(id, at) {
           const actor = made.actors.get(id);

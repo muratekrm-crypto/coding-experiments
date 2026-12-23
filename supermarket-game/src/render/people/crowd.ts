@@ -26,7 +26,7 @@ const SELDOM = [11, 17, 24] as const;
 /** Metres around the eye within which everybody is where they should be, in sight or not. */
 const CLOSE = 2;
 /** Sockets others ask for: they are kept from the last pose, because the puppet is somebody else by then. */
-const SOCKETS = ['remark', 'crown', 'grip_l', 'grip_r'] as const;
+const SOCKETS = ['remark', 'crown', 'glasses', 'grip_l', 'grip_r'] as const;
 /** Whoever wears a look may be this much shorter or taller than the person it was made for. */
 const SIZES = [0.94, 1.06] as const;
 
@@ -37,6 +37,7 @@ interface Shown {
   face: { id: number; skin: number; mouth: number };
   shades: Foot[];
   highlight: number;
+  isHidden: boolean;
   sockets: Map<string, Matrix4>;
 }
 
@@ -47,6 +48,7 @@ export interface Crowd {
   /** Before every picture: `alpha` says how much of the next tick has passed. */
   frame(tick: number, alpha: number): void;
   highlight(id: number, isOn: boolean): void;
+  show(id: number, isShown: boolean): void;
   voice(id: number, voice: Voice | null): void;
   socket(id: number, name: string, target: Matrix4): boolean;
   clear(): void;
@@ -115,7 +117,7 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
       if (part === 'mouth') Object.assign(face, { id, skin: first });
       parts.push(id);
     }
-    const one: Shown = { actor, row, parts, face, shades: [feet.add(), feet.add()], highlight: 0, sockets: new Map(SOCKETS.map((name) => [name, new Matrix4()])) };
+    const one: Shown = { actor, row, parts, face, shades: [feet.add(), feet.add()], highlight: 0, isHidden: false, sockets: new Map(SOCKETS.map((name) => [name, new Matrix4()])) };
     actor.reset(tick, body);
     shown.set(body.id, one);
     actors.set(body.id, actor);
@@ -132,10 +134,11 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
     actors.delete(id);
   }
 
-  function draw({ actor, row, parts, face, shades, sockets }: Shown): void {
+  function draw({ actor, row, parts, face, shades, sockets, isHidden }: Shown): void {
     actor.pose(matrices, row * size);
     for (const [name, place] of sockets) puppet.socket(name, place).premultiply(actor.place);
-    carry.draw(actor);
+    if (isHidden) carry.drop(actor.id);
+    else carry.draw(actor);
     for (const part of parts) batch.setPlace(part, actor.place);
     const mouth = mouths.get(actor.face.mouth) ?? mouths.get(actor.person.mouth) ?? 0;
     if (mouth !== face.mouth) {
@@ -190,6 +193,13 @@ export function createCrowd(view: View, kit: Kit, shapes: Shapes, floorAt: (x: n
       if (!one || one.highlight === Number(isOn)) return;
       one.highlight = Number(isOn);
       for (const part of one.parts) batch.setLook(part, one.highlight, 0, 1, one.row);
+    },
+    show(id, isShown) {
+      const one = shown.get(id);
+      if (!one || one.isHidden !== isShown) return;
+      one.isHidden = !isShown;
+      for (const part of one.parts) batch.show(part, isShown);
+      draw(one);
     },
     voice(id, voice) {
       const actor = actors.get(id);

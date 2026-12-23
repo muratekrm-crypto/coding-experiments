@@ -19,6 +19,8 @@ import { findSpot, neat, weightOf, type Spot } from './carry/spot';
 import './cursor.css';
 import { devicesOfPage, noDevices, type Devices, type MakeDevices } from './devices';
 import { createShopDoor } from './door';
+import { pointThrough } from './glasses/aim';
+import { fieldThrough } from './glasses/glasses';
 import { showHands } from './hud';
 import type { ActionId } from './input/actions';
 import { createDrag } from './input/drag';
@@ -57,6 +59,8 @@ const AGAIN = 0.45;
 const BEFORE = 0.78;
 /** Slower than this one stands. */
 const STANDS = 0.05;
+/** With something before the eyes one walks as if on tiptoe. */
+const TIPTOE = 0.55;
 
 export function createFirstPerson(make: MakeDevices = typeof window === 'undefined' ? noDevices : devicesOfPage): Module {
   const me = createWalker();
@@ -68,6 +72,8 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
   const things = createThings();
   const verbs = createVerbs((target) => things.of(target.kind)?.behind?.(target as never) ?? null);
   const aim = createAim();
+  /** What one points at with the glasses at the eyes, where the hands do not reach. */
+  let far: Aimed | null = null;
   const drag = createDrag();
   const door = createShopDoor();
   const eye = { x: 0, y: 0, z: 0 };
@@ -150,12 +156,13 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     crouch.frame(dt);
     hurry.frame(dt);
 
-    const taste: Taste = { speed: ctx.settings.get('mouseSpeed'), isInverted: ctx.settings.get('invertLook') };
+    const { lens } = player;
+    const taste: Taste = { speed: (lens?.isAway ? 0 : ctx.settings.get('mouseSpeed')) / (lens?.zoom ?? 1), isInverted: ctx.settings.get('invertLook') };
     if (mode === 'locked') turnByMouse(view, moved.right, moved.down, taste);
     if (drag.isDragging) free.drag(moved.right, moved.down);
     if (wheel.isNew) {
       const target = aim.now?.target;
-      const turnsThing = !isFree || (target !== undefined && verbs.choose(ctx, target, 'wheel')?.why === null);
+      const turnsThing = !isFree || lens?.isUp || (target !== undefined && verbs.choose(ctx, target, 'wheel')?.why === null);
       wheel.belongsTo = turnsThing ? 'thing' : 'view';
     }
     const rolled = wheel.take();
@@ -182,8 +189,9 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
       glide = null;
       const length = Math.hypot(ahead, right);
       const fast = crouch.isOn ? SPEED.crouch : hurry.isOn ? SPEED.hurry : SPEED.walk;
-      ahead *= fast / length;
-      right *= fast / length;
+      const pace = (fast / length) * (player.lens?.isUp ? TIPTOE : 1);
+      ahead *= pace;
+      right *= pace;
       const [sin, cos] = [Math.sin(view.heading), Math.cos(view.heading)];
       // To the right of somebody who looks along +z lies −x.
       wish.x = sin * ahead - cos * right;
@@ -219,7 +227,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
 
   function rayNow(): Ray {
     const { mouse, pointer } = devices;
-    const fov = ctx.settings.get('fieldOfView');
+    const fov = fieldThrough(ctx.settings.get('fieldOfView'), player.lens?.zoom ?? 1);
     const [width, height] = [Math.max(1, mouse.width), Math.max(1, mouse.height)];
     const isFree = pointer.mode === 'free';
     const [across, up] = isFree ? [(mouse.x / width) * 2 - 1, 1 - (mouse.y / height) * 2] : [0, 0];
@@ -248,6 +256,12 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
 
   function look(dt: number, alpha: number): Aimed | null {
     hasChanged = false;
+    const { lens } = player;
+    if (lens?.isUp) {
+      far = lens.isAway ? null : pointThrough(ctx, rayNow(), alpha, far?.target ?? null);
+      return far;
+    }
+    far = null;
     const now = aim.frame(ctx, rayNow(), dt, alpha, things, useOf, devices.pointer.mode === 'free' ? FREE_MARGIN : 1);
     carry.aimAt(spotFor(now));
     return now;
@@ -321,7 +335,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
   /* ---------------------------------------------------------------- what the others get */
 
   function refuse(why: string): void {
-    const words = wordsFor(ctx, why, aim.now?.target ?? null);
+    const words = wordsFor(ctx, why, player.aim?.target ?? null);
     if (!said || said.words !== words || said.left < SAYS - AGAIN) partly(ctx).ui?.cue('refuse');
     said = { by: answering, words, left: SAYS };
   }
@@ -330,7 +344,8 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
 
   const player: Player = {
     pose, eye, things, verbs, refuse,
-    get aim() { return aim.now; },
+    lens: null,
+    get aim() { return player.lens?.isUp ? far : aim.now; },
     get mode() { return devices.pointer.mode; },
     get carry() { return carry; },
     isDown: (action) => (action === 'hurry' ? hurry.isOn : action === 'crouch' ? crouch.isOn : devices.input.isDown(action)),
@@ -399,7 +414,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
       ctx.settings.watch('freeCursor', (free) => devices.pointer.prefer(free));
       if (!ctx.test) return;
       ctx.test.player.aim = () => {
-        const { now } = aim;
+        const now = player.aim;
         if (!now) return null;
         const prompt = promptFor(ctx, now.target, { things, verbs, bindings: devices.input.bindings, mode: devices.pointer.mode === 'free' ? 'free' : 'locked', said });
         return { target: now.target, far: now.far, ...(prompt?.title !== undefined && { title: prompt.title }), offers: (prompt?.offers ?? []).map(({ key, verb, unless }) => ({ key, verb, ...(unless ? { unless } : {}) })) };
@@ -451,7 +466,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
       adopt();
       const { changes, steps: turned } = takeInput(dt);
       pressed = isPage || ctx.paused ? [] : changes.flatMap(({ action, isDown }) => (isDown ? [action] : []));
-      goOn(dt, alpha, isPage || ctx.paused);
+      goOn(dt, alpha, isPage || ctx.paused || (player.lens?.isAway ?? false));
       let now = look(dt, alpha);
       if (!isPage && !ctx.paused) {
         const presses = changes.filter(({ isDown }) => isDown);

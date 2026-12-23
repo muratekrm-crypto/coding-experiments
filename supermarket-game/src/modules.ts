@@ -7,21 +7,25 @@ import { createSound } from './audio/module';
 import { createMusic } from './audio/music';
 import { createVoicesOfPeople } from './audio/voice/module';
 import { createDay } from './game/day/module';
+import { createGlasses } from './game/glasses/module';
 import { createFirstPerson } from './game/module';
 import { createStocking } from './game/stock/module';
 import { createSwitches } from './game/switches';
 import { fx } from './render/fx/module';
 import { goods } from './render/goods/module';
 import { hands } from './render/hands/module';
+import { overlay } from './render/overlay/module';
 import { people } from './render/people/module';
 import { picture, view } from './render/view';
 import { createSaving } from './save/module';
+import { createGlassesSlips } from './ui/glasses/module';
 import { createInterface } from './ui/module';
 import { createRemarks } from './ui/remarks/module';
 
 export const modules: Module[] = [
   // Input and first person: src/game
   createFirstPerson(),
+  createGlasses(),
   createSwitches(),
   createStocking(),
 
@@ -31,6 +35,7 @@ export const modules: Module[] = [
   people,
   goods, // everything for sale, after those who hold some of it
   fx, // dust and scraps that others stir up
+  overlay, // what the opera glasses show, after everybody it is about
   picture, // last: draws what all the others have set up
 
   // Sound: src/audio
@@ -41,6 +46,7 @@ export const modules: Module[] = [
   // Interface: src/ui
   createRemarks(), // what people say and how it hangs beside them, moved before the interface draws
   createInterface(),
+  createGlassesSlips(),
 
   // Title, morning, evening and night: src/game/day
   createDay(),

@@ -6,6 +6,7 @@ import type { PointerMode } from './input/pointer';
 import type { Target, Things } from './interact/things';
 import type { By, Choice, Verbs } from './interact/verbs';
 import { wordsFor } from './interact/words';
+import { partly } from './player';
 
 /** In the order in which they stand on the prompt. */
 export const BUTTONS: readonly By[] = ['take', 'take_back', 'use', 'wheel', 'put_down'];
@@ -28,7 +29,8 @@ export interface PromptOptions {
 const LOOK: Prompt = { offers: [{ key: 'MouseLeft', verb: 'Look around' }] };
 
 export function promptFor(ctx: Ctx, target: Target | null, { things, verbs, bindings, mode, said }: PromptOptions): Prompt | null {
-  if (mode === 'waiting') return LOOK;
+  // Through the opera glasses a slot has its own ticket, in the same place.
+  if (mode === 'waiting') return partly(ctx).glasses?.slot ? null : LOOK;
   if (!target || mode === 'away') return null;
   const chosen: { by: By; choice: Choice }[] = [];
   for (const by of BUTTONS) {

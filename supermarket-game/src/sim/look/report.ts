@@ -129,7 +129,7 @@ function usualTally({ products: rows }: DayStats): { noticed: number; sold: numb
 }
 
 /** The factors for those who care for goods like these: mostly grown-ups, for sweets mostly children. */
-function factorsFor(world: World, shelf: Shelf, group: GroupId): { factors: Factors | null; isHigh: boolean } {
+export function factorsFor(world: World, shelf: Shelf, group: GroupId): { factors: Factors | null; isHigh: boolean } {
   let [height, best, all] = [0, 0, 0];
   let factors: Factors | null = null;
   for (const { share, liking, others, height: tall, looksDown, child } of kinds.all) {

@@ -105,6 +105,9 @@ Piece pieceOf() {
 in vec4 joints;
 in vec4 weights;
 uniform highp sampler2D uJoints;   // three texels per joint, one row per person
+#ifndef DEPTH
+uniform float uKept;               // through the opera glasses people in the shop keep so much of their colour: see render/overlay/glass.ts
+#endif
 
 mat3x4 joint(int row, float number) {
   int x = int(number + 0.5) * 3;
@@ -269,6 +272,9 @@ void main() {
     edge = 0.0;
   }
   vTone = vec4(normal.w * piece.look.z, edge, glow, piece.look.x);
+#ifdef SKINNED
+  vTone.w += uKept * step(world.z, 0.0);
+#endif
 #endif
 }
 `;

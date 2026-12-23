@@ -1,0 +1,119 @@
+/* Through the opera glasses: tickets of a theatre, and a list out of somebody's pocket. */
+
+/* In the dark house nothing shines that is not on the stage. A note of Dot's stays. */
+.ui :is(.hud-clock, .hud-money, .hud-carried) {
+  transition: opacity var(--t-slide);
+}
+.ui[data-glasses] :is(.hud-clock, .hud-money, .hud-carried) {
+  opacity: 0;
+}
+
+.layer-aim {
+  transition: opacity var(--t-flip);
+}
+.ui[data-borrowed] :is(.layer-aim, .layer-said) {
+  opacity: 0;
+}
+
+.seen {
+  animation: seen-in var(--t-flip) var(--ease-paper);
+}
+@keyframes seen-in {
+  from { translate: -0.5rem 0; opacity: 0; }
+}
+.seen-slip {
+  width: max-content;
+  max-width: 21rem;
+  padding: var(--s3) var(--s6) var(--s4);
+}
+.seen-title {
+  margin: 0.1rem 0 var(--s1);
+  color: var(--berry);
+}
+.seen-title[data-well] {
+  color: var(--bottle);
+}
+.seen-remedy {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  margin-top: var(--s2);
+  color: var(--bottle);
+}
+.seen-remedy .icon {
+  flex: none;
+  animation: seen-nudge 360ms var(--ease-paper) 160ms backwards;
+}
+.seen-remedy[data-way='up'] .icon {
+  rotate: -90deg;
+}
+.seen-remedy[data-way='down'] .icon {
+  rotate: 90deg;
+}
+@keyframes seen-nudge {
+  from { transform: translateX(-0.5rem); opacity: 0; }
+}
+/* Below it the stub, with the numbers. */
+.seen-tear {
+  margin: var(--s3) calc(-1 * var(--s6)) 0;
+  border: 0;
+  border-top: var(--line) dashed var(--clay);
+}
+.seen-counts {
+  width: 100%;
+  margin-top: var(--s2);
+  border-collapse: collapse;
+  line-height: 1.35;
+}
+.seen-counts th {
+  font-weight: 600;
+  text-align: left;
+}
+.seen-counts :is(td, th[scope='col']) {
+  padding-left: var(--s4);
+  text-align: right;
+}
+.seen-counts thead th {
+  font-size: var(--size-small);
+}
+.seen-count {
+  font-size: var(--size-lead);
+}
+
+.borrowed {
+  position: absolute;
+  left: var(--s8);
+  bottom: var(--s8);
+  rotate: -1.5deg;
+  animation: borrowed-in var(--t-slide) var(--ease-paper);
+}
+@keyframes borrowed-in {
+  from { translate: 0 1.2rem; opacity: 0; }
+}
+.borrowed-list {
+  min-width: 13rem;
+}
+.borrowed-list ul {
+  margin: var(--s2) 0 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.7;
+}
+.borrowed-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.borrowed-list li:not([data-state='open']) {
+  color: var(--cocoa);
+}
+.borrowed-list li[data-state='got'] {
+  text-decoration: line-through;
+}
+.borrowed-box {
+  display: grid;
+  place-items: center;
+  width: 1.05rem;
+  height: 1.05rem;
+  border: var(--line) solid currentColor;
+}

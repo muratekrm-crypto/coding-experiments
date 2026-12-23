@@ -894,6 +894,24 @@ ctx.audio.speak(samples, rate, { name, at, caption }, why);   // any other sound
 - `?test=1&keep=1&title=1` begins with the title; `__sc.day.sheet` and `__sc.day.hour` say how far the evening is. `blind=1` is enough for all that is paper.
 - `src/sim/systems/changes.ts` compares how each product stands with how people found it before, and the same hours of two days. The thresholds are in `docs/balance.md`.
 
+### 7.19 The opera glasses
+
+`ctx.glasses` (`src/game/glasses/glasses.ts`) says whether they are at the eyes (`isUp`, `raised` 0 to 1, `seconds`), what one points at through them (`slot`, `shopper`), and whose eyes one has borrowed (`borrowed`, `inside` 0 to 1). V tapped leaves them up, V held holds them; the wheel zooms, the left button on a shopper borrows their eyes for as long as it is held. They need both hands. A page of the interface takes them down.
+
+- **To withhold them** until Dot lends them: `ctx.player.verbs.remove('glasses.raise')`; `glasses.raise()` still works for scenes.
+- **A lens** (`player.lens`) is anything held before the eyes. While it is up, `see(sight)` changes place, direction and field of what camera and ears get, mouse and walking are slower, and `pointThrough` (`aim.ts`) finds slots and shoppers across the whole shop, as targets `seen_slot` and `seen_shopper`: so no verb of the hands is offered by mistake.
+- **How it is drawn.** The alpha channel of the scene says how much something is *seen*: 0 is the house, 1 the stage, below 0 a corner nobody has eyes for. Everything solid writes 0 by itself (marked things 1, people `uKept`, the player's hands far below 0), the overlay adds to it, and `theatre()` in `overlay/glass.ts`, called at the end of the finishing pass, turns what is not seen into a print in ink on dim paper. So whatever is new in the shop, the street or the sky goes dark without knowing about the glasses. With them down the pass asks one question per pixel and fetches nothing more.
+- **The pieces**, one draw call each and only in the picture for the eye: `stages` and `footlights` (`shelves.ts`: light on each slot, and the string of lamps along its edge), `gaze` (`gaze.ts`: beams, pools, threads, rings), `worn floor` (`floor.ts`). `trail.ts` remembers once per tick where eyes have been, also while the glasses are down.
+- **Going in and out** is `depth` in `overlay/module.ts`: from the shop (−1) through a moment of black (0) to the view behind the glass (1). Hands and glasses are drawn up to the black, the two circles open out of it, so that one never sees both. With `lessMotion` it is a fade.
+- **Borrowed eyes**: only their own field is lit, the more it draws them the brighter, and what they have noticed stays lit. Whoever stands closer than an arm's length to them is out of the picture meanwhile (`view.people.show(id, false)`).
+- **Levels** (`game/glasses/levels.ts`): 0 to 5 by share of the most looked-at slot of the day, at least six looks counting as most, so that the first look of a morning is no triumph. More lamps stand closer, are warmer, and hang on a thicker rail: any one of the three is enough to tell them apart.
+- **Numbers** come from `dayInTalk` and `reportOn` alone (`game/glasses/report.ts`, `slipOn(world, slot)`): the day that runs, in the evening the whole day, in the morning yesterday until somebody comes in. The day before is known by slot only for the last finished day; later it is told only for goods that stood in one place. How it goes gets three words there.
+- **Advice** (`game/glasses/advice.ts`): why, in five words at most, and the one thing that would change most. The verdict is that of the simulation; what each change is worth (another board, a lamp, the next slot, a full front, its own kind) is worked out with the same factors, and only a clearly better change takes the place of the verdict's own. If it is a matter of height, `better` is the slot in which the same goods would do best; its edge is dotted in the picture. `tests/glasses/numbers.test.ts` follows the advice and plays the same day again: the goods are looked at more often.
+- **The thing itself** is `opera_glasses` (pack `glasses`): `overlay/held.ts` lays it on the counter (`LIES`, a place for each kind of counter) or between the two hands, whose movement is `hands/work/glasses.ts`.
+- **Sound**: `audio/map/glasses.ts`; the veil over the room is the mixer's.
+- **For scripts**: `__sc.glasses(true)`, `__sc.borrow(id)` and `__sc.borrow(null)`.
+- **Costs**: with 40 people in the largest shop 0.06 ms of script per picture and four times a second about half a millisecond more; four draw calls. Checks: `tests/glasses`, and `node tests/glasses/browser.mjs` in a real browser.
+
 ## 8. Files the page may use
 
 Tested against the real viewer's own copy in December 2026:

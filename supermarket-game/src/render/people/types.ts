@@ -15,6 +15,8 @@ export interface People {
   place(id: number): Readonly<{ x: number; z: number; heading: number }> | null;
   /** The outline around somebody one can talk to. */
   highlight(id: number, isOn: boolean): void;
+  /** Not in the picture for a while, with everything they carry: they stand in the way of borrowed eyes. */
+  show(id: number, isShown: boolean): void;
   /** Whose mouth moves with this voice: a function that says how loud it is, 0 to 1. null when it is silent again. */
   voice(id: number, level: Voice | null): void;
   /** Somebody looks at a point in the room, whatever the mind is at; null ends it. */
@@ -30,8 +32,9 @@ export interface People {
    */
   bringBag(id: number, place: { x: number; y: number; z: number; heading?: number }): void;
   /**
-   * Copies where something of somebody is in the room into `target`: `crown`, `remark` above the head, `grip_l` and `grip_r`
-   * in the hands, `pen` for a `counter_pen` in the right hand, `basket` on the arm. False if there is no such body, or no basket.
+   * Copies where something of somebody is in the room into `target`: `crown`, `remark` above the head, `glasses` at the bridge
+   * of the nose, `grip_l` and `grip_r` in the hands, `pen` for a `counter_pen` in the right hand, `basket` on the arm. False if
+   * there is no such body, or no basket.
    */
   socket(id: number, name: string, target: Matrix4): boolean;
 }

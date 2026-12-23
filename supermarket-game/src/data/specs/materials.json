@@ -144,6 +144,11 @@
     "nail":           { "number": 200, "ink": "blush",    "second": "milk", "roughness": 0.34, "metal": 0, "coat": 0.3,  "grain": "skin",       "grainSize": 0.2,  "grainStrength": 0.7 },
     "watch_dial":     { "number": 201, "ink": "paper",    "roughness": 0.3,  "metal": 0, "coat": 1,    "grain": "smooth",     "grainSize": 1,    "grainStrength": 0 },
     "skin_hand":      { "number": 202, "ink": "blush",    "second": "coral", "roughness": 0.56, "metal": 0, "coat": 0,   "grain": "skin",       "grainSize": 0.2,  "grainStrength": 0.86 },
+    "brass_worn":      { "number": 225, "ink": "apricot", "roughness": 0.34, "metal": 1, "coat": 0, "grain": "brushed", "grainSize": 0.05, "grainStrength": 0.4 },
+    "brass_bright":    { "number": 226, "ink": "butter", "roughness": 0.24, "metal": 1, "coat": 0, "grain": "brushed", "grainSize": 0.05, "grainStrength": 0.4 },
+    "pearl":           { "number": 227, "ink": "milk", "roughness": 0.16, "metal": 0.12, "coat": 0.9, "grain": "glaze", "grainSize": 0.05, "grainStrength": 0.8 },
+    "pearl_rose":      { "number": 228, "ink": "blush", "roughness": 0.16, "metal": 0.16, "coat": 0.9, "grain": "glaze", "grainSize": 0.05, "grainStrength": 0.8 },
+    "pearl_sea":       { "number": 229, "ink": "ice", "roughness": 0.16, "metal": 0.16, "coat": 0.9, "grain": "glaze", "grainSize": 0.05, "grainStrength": 0.8 },
 
     "litho_old":      { "number": 240, "ink": "oat",      "roughness": 0.5,  "metal": 0.06, "coat": 0.12, "grain": "hammered",   "grainSize": 0.3,  "grainStrength": 0.5 }
   }

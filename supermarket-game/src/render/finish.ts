@@ -3,6 +3,7 @@ import { Camera, Scene, Vector2, Vector3, type IUniform, type Texture, type WebG
 import type { Look } from './look/look';
 import { swapLook } from './look/swap';
 import { inkColour } from './material/inks';
+import { glass, glassShader } from './overlay/glass';
 import { createScreen } from './screen';
 
 /**
@@ -10,6 +11,9 @@ import { createScreen } from './screen';
  * edge. So far below zero that the softest edge of a hand counts as much as its middle.
  */
 export const IN_HAND = -1000;
+
+/** From the light of the scene to the light of the picture: one number for everybody who draws in colours of the picture. */
+export const exposure: IUniform<number> = { value: 1 };
 
 export interface FinishUniforms {
   uScene: IUniform<Texture | null>;
@@ -70,6 +74,8 @@ vec4 shapeAt(vec2 at) {
 
 ${look}
 
+${glassShader}
+
 /** How much of a ring around this pixel lies on something marked. */
 float markedAround(float radius) {
   float most = 0.0;
@@ -83,13 +89,14 @@ float markedAround(float radius) {
 
 void main() {
   vec3 colour = clamp(finish(vAt), 0.0, 1.0);
-  if (uOutlineWidth > 0.0) {
+  if (uOutlineWidth > 0.0 && uGlass.x == 0.0) {
     // Below zero: a hand of the player, see IN_HAND.
     float free = 1.0 - min(abs(textureLod(uScene, vAt, 0.0).a), 1.0);
     // A dark hairline outside keeps the warm line readable on bright ground.
     colour = mix(colour, colour * 0.35, markedAround(uOutlineWidth + 1.25) * free * 0.75);
     colour = mix(colour, uOutline, markedAround(uOutlineWidth) * free);
   }
+  if (uGlass.x > 0.0) colour = clamp(theatre(colour, vAt), 0.0, 1.0);
   vec3 shown = mix(colour * 12.92, 1.055 * pow(max(colour, 1e-6), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, colour));
   // Less than one step of the screen, so that skies show no bands.
   float dither = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5;
@@ -102,12 +109,12 @@ export function createFinish(first: Look): Finish {
     uScene: { value: null },
     uShapes: { value: null },
     uSize: { value: new Vector2(1, 1) },
-    uExposure: { value: 1 },
+    uExposure: exposure,
     uTime: { value: 0 },
     uOutline: { value: new Vector3(...inkColour('lamp')) },
     uOutlineWidth: { value: 0 },
   };
-  const screen = createScreen('finish', { ...uniforms });
+  const screen = createScreen('finish', { ...uniforms, ...glass });
   const { material, geometry } = screen;
   const scene = new Scene();
   scene.matrixWorldAutoUpdate = false;

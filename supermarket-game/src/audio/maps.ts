@@ -6,6 +6,7 @@ import { cartons } from './map/cartons';
 import { day } from './map/day';
 import { doors } from './map/doors';
 import { furniture } from './map/furniture';
+import { glasses } from './map/glasses';
 import { interfaceSounds } from './map/interface';
 import { minds } from './map/minds';
 import { people } from './map/people';
@@ -18,4 +19,4 @@ import { trade } from './map/trade';
 import { walking } from './map/walking';
 import type { SoundMap } from './rules';
 
-export const maps: readonly SoundMap[] = [stock, cartons, furniture, till, trade, day, doors, walking, people, room, street, interfaceSounds, radio, minds];
+export const maps: readonly SoundMap[] = [stock, cartons, furniture, till, trade, day, doors, walking, people, room, street, interfaceSounds, radio, minds, glasses];

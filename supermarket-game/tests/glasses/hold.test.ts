@@ -1,0 +1,225 @@
+/** The opera glasses in the hands of a player: up and down, near and far, and with somebody else's eyes. */
+import { describe, expect, it } from 'vitest';
+import { createGlasses } from '../../src/game/glasses/module';
+import { startLab, type Lab } from '../game/lab';
+
+const start = (preset = 'week2') => startLab(preset, [createGlasses()]);
+const glassesOf = (lab: Lab) => lab.app.ctx.glasses;
+const front = (lab: Lab, slot: string) => {
+  const place = lab.app.ctx.sim.derived.slots.get(slot);
+  if (!place) throw new Error(`No slot ${slot}`);
+  return place.front;
+};
+
+/** Lets somebody in and waits until they stand about in the shop. */
+function visitor(lab: Lab): number {
+  lab.app.ctx.do({ type: 'shop.open' });
+  const sent = lab.app.ctx.do({ type: 'shopper.send', kind: 'pensioner', luck: 7 });
+  if (!sent.ok) throw new Error('Nobody came');
+  for (let i = 0; i < 90 && !(bodyOf(lab, sent.id).role === 'shopper' && bodyOf(lab, sent.id).z < -1.5); i++) lab.run(0.5);
+  return sent.id;
+}
+const bodyOf = (lab: Lab, id: number) => {
+  const body = lab.state.bodies[id];
+  if (!body) throw new Error(`No body ${id}`);
+  return body;
+};
+const lookAtSomebody = (lab: Lab, id: number) => {
+  const { x, z, height } = bodyOf(lab, id);
+  lab.lookAt(x, height * 0.8, z);
+};
+
+describe('up and down', () => {
+  it('a quarter of a second from the press to the eyes, and down when the key goes up', async () => {
+    const lab = await start();
+    lab.down('KeyV');
+    lab.frame();
+    expect(glassesOf(lab).isUp).toBe(true);
+    expect(glassesOf(lab).raised).toBeGreaterThan(0);
+    lab.run(0.3);
+    expect(glassesOf(lab).raised).toBe(1);
+    lab.up('KeyV');
+    lab.frame();
+    expect(glassesOf(lab).isUp).toBe(false);
+    lab.run(0.25);
+    expect(glassesOf(lab).raised).toBe(0);
+    expect(lab.cues).toEqual(['glasses.up', 'glasses.down']);
+  });
+
+  it('a tap leaves them up until the next one', async () => {
+    const lab = await start();
+    lab.tap('KeyV');
+    lab.run(1);
+    expect(glassesOf(lab).raised).toBe(1);
+    lab.tap('KeyV');
+    expect(glassesOf(lab).isUp).toBe(false);
+  });
+
+  it('for hands that would rather not hold: any press is one', async () => {
+    const lab = await start();
+    lab.settings.set('toggleHolds', true);
+    lab.tap('KeyV', 0.8);
+    lab.run(0.5);
+    expect(glassesOf(lab).isUp).toBe(true);
+    lab.tap('KeyV', 0.8);
+    expect(glassesOf(lab).isUp).toBe(false);
+  });
+
+  it('ten presses in a second leave nothing hanging', async () => {
+    const lab = await start();
+    for (let i = 0; i < 10; i++) {
+      lab.down('KeyV');
+      lab.frame();
+      lab.frame();
+      lab.up('KeyV');
+      lab.frame();
+      lab.frame();
+    }
+    lab.run(1);
+    // An even number of taps.
+    expect([glassesOf(lab).isUp, glassesOf(lab).raised]).toEqual([false, 0]);
+  });
+
+  it('need both hands', async () => {
+    const lab = await start('slice');
+    const carton = Object.values(lab.state.shop.cartons).find(({ at }) => at.where === 'floor');
+    if (!carton) throw new Error('No carton');
+    if (carton.at.where !== 'floor') return;
+    lab.place(carton.at.x + 0.9, carton.at.z, { x: carton.at.x, y: 0.1, z: carton.at.z });
+    lab.tap('MouseLeft');
+    lab.run(0.5);
+    lab.tap('KeyV');
+    expect(glassesOf(lab).isUp).toBe(false);
+    expect(lab.slips).toEqual(['The glasses need both hands']);
+  });
+
+  it('a page and another shop take them down', async () => {
+    const lab = await start();
+    lab.tap('KeyV');
+    lab.run(0.4);
+    lab.page(true);
+    lab.run(0.4);
+    expect(glassesOf(lab).raised).toBe(0);
+    lab.page(false);
+    lab.tap('KeyV');
+    lab.app.ctx.newGame({ seed: 2 });
+    lab.frame();
+    expect([glassesOf(lab).isUp, glassesOf(lab).raised]).toEqual([false, 0]);
+  });
+});
+
+describe('what one points at', () => {
+  it('any slot in sight, also far beyond the reach of an arm, and nothing behind a shelf', async () => {
+    const lab = await start();
+    const slots = [...lab.app.ctx.sim.derived.slots.values()];
+    let far = 0;
+    let checked = 0;
+    lab.tap('KeyV');
+    for (const { id, front: { x, y, z, rot } } of slots) {
+      const heading = (rot * Math.PI) / 2;
+      for (const metres of [1.2, 3.4]) {
+        const [px, pz] = [x + Math.sin(heading) * metres, z + Math.cos(heading) * metres];
+        lab.place(px, pz, { x, y: y + 0.08, z });
+        const { pose } = lab.player;
+        // Where somebody can stand, and where nothing stands in between.
+        if (Math.hypot(pose.x - px, pose.z - pz) > 0.05) continue;
+        const seen = glassesOf(lab).slot;
+        if (seen === null) continue;
+        checked++;
+        if (seen === id && metres > 3) far++;
+        const at = lab.player.aim?.at;
+        expect(at && Math.hypot(at.x - pose.x, at.z - pose.z)).toBeLessThanOrEqual(metres + 0.5);
+      }
+    }
+    expect(checked).toBeGreaterThan(40);
+    expect(far).toBeGreaterThan(8);
+  });
+
+  it('offers nothing the hands could do, and gives the aim back afterwards', async () => {
+    const lab = await start();
+    const { x, y, z, rot } = front(lab, '14:2:0');
+    const heading = (rot * Math.PI) / 2;
+    lab.place(x + Math.sin(heading), z + Math.cos(heading), { x, y: y + 0.1, z });
+    expect(lab.player.aim?.target.kind).toBe('slot');
+    lab.tap('KeyV');
+    lab.run(0.3);
+    expect(lab.player.aim?.target).toEqual({ kind: 'seen_slot', slot: '14:2:0' });
+    expect(lab.offers).toEqual([]);
+    lab.tap('KeyV');
+    lab.run(0.3);
+    expect(lab.player.aim?.target.kind).toBe('slot');
+  });
+
+  it('the wheel brings things nearer within its limits, and the view turns that much slower', async () => {
+    const lab = await start();
+    lab.tap('KeyV');
+    lab.run(0.5);
+    const first = glassesOf(lab).zoom;
+    const turn = () => {
+      const before = lab.player.pose.heading;
+      lab.move(100, 0);
+      lab.frame();
+      return Math.abs(lab.player.pose.heading - before);
+    };
+    const wide = turn();
+    lab.turn(20);
+    lab.run(1);
+    expect(glassesOf(lab).zoom).toBeCloseTo(4, 2);
+    expect(wide / turn()).toBeCloseTo(4 / first, 1);
+    lab.turn(-40);
+    lab.run(1);
+    expect(glassesOf(lab).zoom).toBeCloseTo(1, 2);
+  });
+});
+
+describe('borrowed eyes', () => {
+  it('as long as the button is held, and then back to where one stood', async () => {
+    const lab = await start();
+    const id = visitor(lab);
+    lab.place(4, -5);
+    lab.tap('KeyV');
+    lab.run(0.3);
+    lookAtSomebody(lab, id);
+    expect(glassesOf(lab).shopper).toBe(id);
+    expect(lab.offers.map(({ verb }) => verb)).toEqual(['Borrow their eyes']);
+    const { x, z, heading } = lab.player.pose;
+    lab.down('MouseLeft');
+    lab.frame();
+    lab.down('KeyW');
+    lab.move(300, 40);
+    lab.run(0.6);
+    expect([glassesOf(lab).borrowed, glassesOf(lab).inside]).toEqual([id, 1]);
+    const sight = { x: 0, y: 0, z: 0, heading: 0, pitch: 0, field: 58 };
+    lab.player.lens?.see(sight);
+    const body = bodyOf(lab, id);
+    expect(Math.hypot(sight.x - body.x, sight.z - body.z)).toBeLessThan(0.35);
+    expect(sight.y).toBeCloseTo(body.eye, 1);
+    lab.up('KeyW');
+    lab.up('MouseLeft');
+    lab.run(0.5);
+    expect([glassesOf(lab).borrowed, glassesOf(lab).inside]).toEqual([null, 0]);
+    expect(lab.player.pose.x).toBeCloseTo(x, 1);
+    expect(lab.player.pose.z).toBeCloseTo(z, 1);
+    expect(lab.player.pose.heading).toBeCloseTo(heading, 5);
+  });
+
+  it('lowering the glasses gives them back, and so does whoever goes home', async () => {
+    const lab = await start();
+    const id = visitor(lab);
+    lab.tap('KeyV');
+    lab.run(0.3);
+    expect(glassesOf(lab).borrow(id)).toBe(true);
+    lab.run(0.5);
+    lab.tap('KeyV');
+    lab.run(0.5);
+    expect(glassesOf(lab).borrowed).toBeNull();
+    expect(glassesOf(lab).borrow(id)).toBe(false);
+    lab.tap('KeyV');
+    expect(glassesOf(lab).borrow(9999)).toBe(false);
+    expect(glassesOf(lab).borrow(id)).toBe(true);
+    lab.run(0.5);
+    delete lab.state.shoppers[id];
+    lab.run(0.5);
+    expect(glassesOf(lab).borrowed).toBeNull();
+  });
+});

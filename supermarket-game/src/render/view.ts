@@ -251,7 +251,8 @@ export const picture: Module = {
     if (!light.isReady) return;
     const isDrawn = engine.draw(light.luminanceAt);
     script = performance.now() - began;
-    if (!isDrawn || !isNewHour) return;
+    // Through the opera glasses the shop does not look as one wants to remember it.
+    if (!isDrawn || !isNewHour || (ctx as Partial<Ctx>).glasses?.raised) return;
     isNewHour = false;
     void photograph(ctx, engine);
   },

@@ -86,6 +86,8 @@ export interface WorldUniforms {
   /** Lamps and lit windows of the street, two rows each: see outdoorLamps() in shaders/light.ts. */
   uLampCount: IUniform<number>;
   uLamps: IUniform<Float32Array>;
+  /** Through the opera glasses: how much of their light and colour the people in the shop keep. 0 without them. */
+  uKept: IUniform<number>;
 }
 
 /** So many lamps and lit windows can shine in the street at the same time. */
@@ -157,6 +159,7 @@ export function createMaterials({ hasMultiDraw, first, detail: startDetail }: { 
     uWind: { value: 0.35 },
     uLampCount: { value: 0 },
     uLamps: { value: new Float32Array(LAMPS * 8) },
+    uKept: { value: 0 },
   };
 
   function write(material: RawShaderMaterial, variant: Variant): void {

@@ -28,6 +28,8 @@ export interface Lab {
   readonly prompt: Prompt | null;
   readonly offers: readonly Offer[];
   cues: string[];
+  /** Small slips of paper in the corner. */
+  slips: string[];
   /** Pictures at 60 a second. */
   run(seconds: number, each?: () => void): void;
   /** One picture. */
@@ -78,6 +80,7 @@ export async function startLab(preset = 'slice', others: Module[] = []): Promise
   };
   const events: SimEvent[] = [];
   const cues: string[] = [];
+  const slips: string[] = [];
   const taken = signal(false);
   let prompt: Prompt | null = null;
   /** As much of the interface as the hands talk to. */
@@ -85,7 +88,7 @@ export async function startLab(preset = 'slice', others: Module[] = []): Promise
     id: 'interface',
     init(ctx) {
       ctx.ui = {
-        prompt: (next: Prompt | null) => void (prompt = next), held: () => undefined, cue: (name: string) => void cues.push(name),
+        prompt: (next: Prompt | null) => void (prompt = next), slip: (words: string) => void slips.push(words), held: () => undefined, cue: (name: string) => void cues.push(name),
         pointer: { taken, aim: () => undefined, escape: () => undefined, menu: null },
         hud: { money: signal(0), carried: signal(null) }, pins: {},
       } as unknown as typeof ctx.ui;
@@ -100,7 +103,7 @@ export async function startLab(preset = 'slice', others: Module[] = []): Promise
   let clock = 0;
 
   const lab: Lab = {
-    app, settings, devices, events, cues,
+    app, settings, devices, events, cues, slips,
     get state() { return app.ctx.sim.state; },
     get player() { return app.ctx.player; },
     get prompt() { return prompt; },

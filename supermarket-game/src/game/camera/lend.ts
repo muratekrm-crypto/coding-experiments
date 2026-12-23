@@ -1,6 +1,7 @@
 /** Lends the eyes of the player to the camera, the ears to the sound, and tells the interface where things are in the picture. */
 import { Vector3 } from 'three';
 import type { Ctx } from '../../app';
+import type { Sight } from '../glasses/glasses';
 import type { Mouse } from '../input/listen';
 import type { View } from '../input/look';
 import type { Spot3 } from '../interact/things';
@@ -8,21 +9,28 @@ import { partly } from '../player';
 
 const point = new Vector3();
 
-/** After every change of the world. `eye` and `view` are read anew for each picture. */
+/** After every change of the world. `eye` and `view` are read anew for each picture, and changed by what is held before the eyes. */
 export function lendEyes(ctx: Ctx, eye: Readonly<Spot3>, view: Readonly<View>, mouse: Mouse): void {
   const { view: picture, audio, ui } = partly(ctx);
+  const sight: Sight = { x: 0, y: 0, z: 0, heading: 0, pitch: 0, field: 0 };
+  const see = () => {
+    [sight.x, sight.y, sight.z] = [eye.x, eye.y, eye.z];
+    [sight.heading, sight.pitch, sight.field] = [view.heading, view.pitch, ctx.settings.get('fieldOfView')];
+    ctx.player.lens?.see(sight);
+    return sight;
+  };
   picture?.camera.use((camera) => {
-    camera.position.set(eye.x, eye.y, eye.z);
+    see();
+    camera.position.set(sight.x, sight.y, sight.z);
     // The camera of three.js looks along −z.
-    camera.rotation.set(view.pitch, view.heading + Math.PI, 0, 'YXZ');
-    camera.fov = ctx.settings.get('fieldOfView');
+    camera.rotation.set(sight.pitch, sight.heading + Math.PI, 0, 'YXZ');
+    camera.fov = sight.field;
   });
-  const ear = { x: 0, y: 0, z: 0, heading: 0 };
   audio?.listenFrom(() => {
     // In a scene one hears what one sees.
-    if (!picture?.camera.scene) return Object.assign(ear, eye, { heading: view.heading });
+    if (!picture?.camera.scene) return see();
     const { position, rotation } = picture.eye;
-    return Object.assign(ear, { x: position.x, y: position.y, z: position.z, heading: rotation.y - Math.PI });
+    return Object.assign(sight, { x: position.x, y: position.y, z: position.z, heading: rotation.y - Math.PI });
   });
   if (!ui || !picture) return;
   const { eye: camera } = picture;

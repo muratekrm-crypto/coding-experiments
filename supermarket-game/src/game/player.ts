@@ -3,6 +3,7 @@ import type { Ctx } from '../app';
 import type { Point } from '../shared/grid';
 import type { CommandOf, CommandResult, CommandType } from '../sim/types';
 import type { Carry } from './carry/carry';
+import type { Lens } from './glasses/glasses';
 import type { ActionId } from './input/actions';
 import type { PointerMode } from './input/pointer';
 import type { Aimed } from './interact/aim';
@@ -40,6 +41,8 @@ export interface Player {
   refuse(why: Why): void;
   /** Something of this weight left the hands: 1 is a full carton of tins. */
   dip(weight: number): void;
+  /** What is held before the eyes, if there is something: see glasses/glasses.ts. */
+  lens: Lens | null;
   /** Walks there by itself, straight, within so many seconds: a step up to the till. Any key ends it. */
   glideTo(place: Point, seconds: number): void;
 }
@@ -51,8 +54,8 @@ declare module '../app' {
 }
 
 /** Without `?test=1`, a picture or an interface some parts of `ctx` are missing. */
-export type Partly = { [K in 'view' | 'audio' | 'ui']: Ctx[K] | undefined };
-/** The parts of `ctx` that need not be there: `?blind=1` has no picture, tests in Node have no interface. */
+export type Partly = { [K in 'view' | 'audio' | 'ui' | 'glasses']: Ctx[K] | undefined };
+/** The parts of `ctx` that need not be there: `?blind=1` has no picture, tests in Node have no interface and seldom glasses. */
 export const partly = (ctx: Ctx): Partly => ctx;
 
 /** Asked at `carton.put`: the player has thrown it, so it has come all the way already, and touches the ground at this moment. */
