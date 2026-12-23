@@ -3,19 +3,19 @@ ball, toe. Weight sinks after each contact and rises over the standing leg; hips
 import numpy as np
 from scipy.interpolate import PchipInterpolator
 
-from act import FPS, RIG, SIDES, STAND, Act, Clip, solve
+from act import FPS, RIG, SIDES, STAND, Act, Clip, solve, tops
 from volume import ramp
 
-EASY = dict(speed=1.20, steps=1.86, stance=0.62, wide=0.000, toe=8, strike=-19, off=44, lift=0.060, bounce=0.020, sink=0.020, sway=0.018, surge=0.006,
-            hip_yaw=6, hip_list=3.2, hip_bend=2, back=(2.0, 6.5, 0.45), arm=18, arm_mid=2, arm_out=8, elbow=(13, 15), roll=16, hang=1.0, head=1.2, nod=1.2, knee=0.0, quick=0.0)
+EASY = dict(speed=1.20, steps=1.86, stance=0.62, wide=0.000, toe=8, strike=-19, off=44, lift=0.060, bounce=0.020, sink=0.017, sway=0.018, surge=0.006,
+            hip_yaw=6, hip_list=3.2, hip_bend=2, back=(2.0, 6.5, 0.45), arm=18, arm_mid=2, arm_out=8, elbow=(13, 15), roll=16, hang=1.0, curl=0.30, head=1.2, nod=1.2, straight=7.0, quick=0.0)
 STYLES = {
     'easy': {},
-    'brisk': dict(speed=1.62, steps=2.12, stance=0.585, strike=-23, off=52, lift=0.070, bounce=0.023, sink=0.024, sway=0.013, hip_yaw=8, hip_list=3.0, hip_bend=4, back=(5.5, 9.0, 0.4),
-                  arm=26, arm_mid=5, arm_out=6, elbow=(46, 22), roll=24, head=-1.5, nod=0.8),
-    'old': dict(speed=0.66, steps=1.56, stance=0.705, wide=0.012, toe=14, strike=-7, off=24, lift=0.030, bounce=0.011, sink=0.026, sway=0.027, surge=0.004, hip_yaw=4, hip_list=2.0, hip_bend=4,
-                back=(8, 4.0, 0.7), arm=9, arm_mid=3, arm_out=8, elbow=(26, 9), roll=12, head=3.0, nod=1.8, knee=0.006),
-    'heavy': dict(speed=0.98, steps=1.66, stance=0.655, wide=0.034, toe=17, strike=-14, off=36, lift=0.050, bounce=0.027, sink=0.028, sway=0.046, surge=0.010, hip_yaw=7, hip_list=4.6, hip_bend=-2,
-                  back=(-3.5, 7.0, 1.05), arm=15, arm_mid=0, arm_out=15, elbow=(20, 14), roll=26, head=2.0, nod=2.0, quick=0.35),
+    'brisk': dict(speed=1.62, steps=2.12, stance=0.585, strike=-23, off=52, lift=0.070, bounce=0.024, sink=0.019, sway=0.013, hip_yaw=8, hip_list=3.0, hip_bend=4, back=(5.5, 9.0, 0.4),
+                  arm=23, arm_mid=2, arm_out=7, elbow=(27, 24), roll=22, curl=0.62, head=-1.5, nod=0.8),
+    'old': dict(speed=0.66, steps=1.56, stance=0.705, wide=0.012, toe=14, strike=-7, off=24, lift=0.030, bounce=0.0145, sink=0.024, sway=0.027, surge=0.004, hip_yaw=4, hip_list=2.0, hip_bend=4,
+                back=(8, 4.0, 0.7), arm=9, arm_mid=3, arm_out=8, elbow=(26, 9), roll=12, head=3.0, nod=1.8, straight=15.0),
+    'heavy': dict(speed=0.98, steps=1.66, stance=0.655, wide=0.034, toe=17, strike=-14, off=36, lift=0.050, bounce=0.027, sink=0.025, sway=0.046, surge=0.010, hip_yaw=7, hip_list=4.6, hip_bend=-2,
+                  back=(-3.5, 7.0, 1.05), arm=15, arm_mid=0, arm_out=15, elbow=(20, 14), roll=26, head=2.0, nod=2.0, straight=11.5, quick=0.35),
 }
 
 
@@ -89,12 +89,12 @@ def cycle(style='easy', **more):
         c[f'{s}_elbow'] = (q['elbow'][0] + q['elbow'][1] * (0.5 + 0.5 * late) ** 1.3)[:, None]
         c[f'{s}_roll'] = (q['roll'] + 8 * late)[:, None]
         c[f'{s}_wrist'] = np.stack([4 + 9 * later * q['hang'], 3 * later * q['hang']], 1)
-        c[f'{s}_curl'] = (0.30 + 0.06 * later)[:, None]
+        c[f'{s}_curl'] = (q['curl'] + 0.06 * later)[:, None]
         c[f'{s}_shrug'] = np.stack([1.2 * wave(u, 0.10), 5 * a * q['arm'] / 21], 1)
     # weight: down just after a contact, up over the standing leg
     lag = 0.085 - 0.02 * q['quick']
     b = -wave(p, lag, 2) + q['quick'] * -0.30 * wave(p, lag * 0.8, 4)
-    c['hips'] = np.stack([q['sway'] * wave(p, 0.30) + 0.12 * q['sway'] * wave(p, 0.27, 3), -q['sink'] - q['knee'] + q['bounce'] * b, q['surge'] * wave(p, 0.42, 2) + 0.004], 1)
+    c['hips'] = np.stack([q['sway'] * wave(p, 0.30) + 0.12 * q['sway'] * wave(p, 0.27, 3), -q['sink'] + q['bounce'] * b, q['surge'] * wave(p, 0.42, 2) + 0.004], 1)
     c['turn_hips'] = np.stack([q['hip_bend'] + 0.9 * wave(p, 0.02, 2), -q['hip_yaw'] * wave(p, 0.985), q['hip_list'] * wave(p, 0.24)], 1)
     bend, turn, sideways = q['back']
     c['back'] = np.stack([bend + 1.1 * wave(p, 0.10, 2), (turn + q['hip_yaw']) * wave(p, 0.03), -q['hip_list'] * (1 + sideways) * wave(p, 0.26)], 1)
@@ -102,32 +102,17 @@ def cycle(style='easy', **more):
     return c, dict(frames=n, seconds=T, stride=stride, speed=stride / T, contacts=contacts, q=q)
 
 
-def reach_check(c):
-    """Lowers the hips where a leg would be too short, softly and round the loop."""
-    J = RIG.index
+def carry(c, bend):
+    """Lowers the hips where a leg would be too short, softly and round the loop. Over the standing leg they come as high
+    as a knee with `bend` degrees lets them."""
+    k = np.exp(-0.5 * (np.arange(-4, 5) / 1.8) ** 2)
+    k /= k.sum()
+    n = len(c['hips'])
     for _ in range(4):
-        W, pelvis = solve(c, {'l': 'world', 'r': 'world'})
-        short = np.zeros(len(pelvis))
-        for s, m in SIDES:
-            hip = pelvis + np.einsum('fab,b->fa', W[:, 0], RIG.offset[J[f'thigh_{s}']])
-            foot = c[f'{s}_foot']
-            r = np.radians(foot[:, 4])
-            pv = np.where(foot[:, 4:5] > 0, BALL, HEEL)
-            y = RIG.at[J[f'foot_{s}'], 1] + foot[:, 2] + pv[:, 1] - (np.cos(r) * pv[:, 1] - np.sin(r) * pv[:, 2])
-            z = RIG.at[J[f'foot_{s}'], 2] + foot[:, 1] + pv[:, 2] - (np.sin(r) * pv[:, 1] + np.cos(r) * pv[:, 2])
-            x = RIG.at[J[f'foot_{s}'], 0] + foot[:, 0]
-            full = 0.992 * (np.linalg.norm(RIG.offset[J[f'calf_{s}']]) + np.linalg.norm(RIG.offset[J[f'foot_{s}']]))
-            flat_ = np.hypot(x - hip[:, 0], z - hip[:, 2])
-            top = y + np.sqrt(np.maximum(full ** 2 - flat_ ** 2, 0.2))
-            short = np.maximum(short, hip[:, 1] - top)
+        short = np.maximum(-tops(c, bend), 0)
         if short.max() < 5e-4:
             break
-        k = np.exp(-0.5 * (np.arange(-4, 5) / 1.8) ** 2)
-        k /= k.sum()
-        n = len(short)
-        s2 = np.maximum(short, np.convolve(np.tile(short, 3), k, 'same')[n:2 * n])
-        c['hips'][:, 1] -= s2
-    return c
+        c['hips'][:, 1] -= np.maximum(short, np.convolve(np.tile(short, 3), k, 'same')[n:2 * n])
 
 
 def walk(name, style, about, dress=None, **more):
@@ -139,7 +124,7 @@ def walk(name, style, about, dress=None, **more):
     if dress:
         dress(c, np.arange(info['frames']) / info['frames'], a)
         space = a.space
-    reach_check(c)
+    carry(c, info['q']['straight'])
     W, pelvis = solve(c, space)
     a.frames = info['frames']
     clip = Clip(a, W, pelvis)

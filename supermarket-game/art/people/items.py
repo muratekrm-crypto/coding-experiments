@@ -96,8 +96,8 @@ def spectacles(head, size=1.0, kind='round', slot=1, low=0.0, out=0.0, segments=
         g.t[cr[:, 2] < 0] = g.t[cr[:, 2] < 0][:, ::-1]
         parts.append(g)
     hinge = c + [r * np.cos(bend) * 0.99, 0.004, -r * np.sin(bend)]
-    ear = head.ear_at + np.array([-0.004, 0.022, -0.004])
-    side = [hinge, hinge + [0.006, 0.002, -0.006], [max(ear[0], hinge[0] + 0.004) + 0.001, ear[1] + 0.004, ear[2] + 0.02], ear + [0.001, -0.010, -0.014]]
+    ear = head.crease
+    side = [hinge, hinge + [0.006, 0.002, -0.006], [max(ear[0], hinge[0] + 0.004), ear[1] + 0.003, ear[2] + 0.018], ear + [-0.002, -0.012, -0.016]]
     if not far:
         parts.append(rod(side, bar * 0.95, sides, slot=slot))
     out_ = []
@@ -129,9 +129,9 @@ def spoon(bun, long=0.23, turn=24, mat='wood', slot=1):
 
 def pencil(head, side=-1, ink=1):
     """Behind the ear, where accountants keep it."""
-    e = head.ear_at * [side, 1, 1]
-    a = e + np.array([side * -0.0035, 0.021, 0.076])
-    b = e + np.array([side * 0.0065, 0.036, -0.066])
+    e = head.crease * [side, 1, 1]
+    a = e + np.array([side * 0.001, -0.001, 0.076])
+    b = e + np.array([side * 0.0075, 0.012, -0.066])
     d = (b - a) / np.linalg.norm(b - a)
     wood = rod([a, a + d * 0.014], [0.0010, 0.0046], 6, mat='wood', slot=0)
     stick = rod([a + d * 0.014, b - d * 0.012], 0.0046, 6, mat='wood', slot=ink)

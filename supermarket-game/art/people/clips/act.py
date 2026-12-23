@@ -20,7 +20,7 @@ FPS = 30
 RIG = Rig()
 SIDES = (('l', 1.0), ('r', -1.0))
 
-UPRIGHT = np.array([0, 0.0042, 0])       # the keys were written for softer knees than people have
+STRAIGHT = 6.5                          # degrees that remain in the knee of a leg that carries
 
 STAND = dict(
     hips=(0, -0.006, 0), turn_hips=(0, 0, 0), back=(1.5, 0, 0), look=(0, 0, 0),
@@ -156,8 +156,7 @@ class Act:
         return x
 
     def solve(self):
-        c = {k: self.channel(k) for k in STAND}
-        return solve(c, self.space)
+        return solve(upright({k: self.channel(k) for k in STAND}), self.space)
 
 
 def solve(c, space):
@@ -165,7 +164,7 @@ def solve(c, space):
     J = rig.index
     n = len(c['hips'])
     W = np.broadcast_to(rig.frame, (n,) + rig.frame.shape).copy()
-    pelvis = rig.at[0] + c['hips'] + UPRIGHT
+    pelvis = rig.at[0] + c['hips']
     W[:, J['pelvis']] = euler(*c['turn_hips'].T)
     share = np.array([0.28, 0.36, 0.36])
     run = W[:, J['pelvis']]
@@ -274,22 +273,45 @@ def arm(c, s, m, W, pos, chest, space, place):
     W[:, J[f'thumb_{s}']] = H @ euler(26 * th, 0 * th, -m * (4 + 44 * th))
 
 
+def ankle_of(c, s):
+    """Where the ankle is, and the turn and the roll of the foot."""
+    x, z, lift, yaw, pitch = c[f'{s}_foot'].T
+    F, P = ry(yaw), rx(pitch)
+    at = RIG.at[RIG[f'foot_{s}']]
+    # rolling over the heel or the joint of the toes (which stay flat) keeps that point where it is
+    heel = np.array([0.0, 0.004 - at[1], -0.052])
+    pivot = np.where((pitch > 0)[:, None], RIG.offset[RIG[f'ball_{s}']], heel)
+    turned = pivot - np.einsum('fab,fb->fa', P, pivot)
+    return at + np.stack([x, lift, z], -1) + np.einsum('fab,fb->fa', F, turned), F, P
+
+
+def tops(c, bend):
+    """How high the hips can be (metres above their keys) before one of the knees has less than `bend` degrees."""
+    out = []
+    for s, _ in SIDES:
+        ankle, _, _ = ankle_of(c, s)
+        hip = RIG.at[0] + c['hips'] + np.einsum('fab,b->fa', euler(*c['turn_hips'].T), RIG.offset[RIG[f'thigh_{s}']])
+        a, b = (np.linalg.norm(RIG.offset[RIG[f'{n}_{s}']]) for n in ('calf', 'foot'))
+        long = a * a + b * b + 2 * a * b * np.cos(np.radians(bend))
+        flat = (ankle[:, 0] - hip[:, 0]) ** 2 + (ankle[:, 2] - hip[:, 2]) ** 2
+        out.append(ankle[:, 1] + np.sqrt(np.maximum(long - flat, 0.2)) - hip[:, 1])
+    return np.min(out, 0)
+
+
+def upright(c):
+    """Who stands, stands on a straight leg: hips that are nearly as high as the legs allow go there, deep bends stay."""
+    room = tops(c, STRAIGHT)
+    x = room - 0.009
+    c['hips'] = c['hips'] + np.stack([0 * x, room - (x + np.hypot(x, 0.002)) / 2, 0 * x], 1)
+    return c
+
+
 def leg(c, s, m, W, pos, place):
     """The foot is where the keys say; hips and knee follow."""
     rig = RIG
     J = rig.index
-    x, z, lift, yaw, pitch = c[f'{s}_foot'].T
-    F = ry(yaw)
-    ankle = rig.at[J[f'foot_{s}']] + np.stack([x, 0 * x, z], -1)
-    ball = rig.offset[J[f'ball_{s}']]
-    sole = ball                         # the toes stay flat, so the foot turns about the joint of the toes
-    heel = np.array([0.0, -rig.at[J[f'foot_{s}'], 1] + 0.004, -0.052])
-    P = rx(pitch)
-    pivot = np.where((pitch > 0)[:, None], sole, heel)
-    # rolling over ball or heel keeps that point where it is
-    turned = pivot - np.einsum('fab,fb->fa', P, pivot)
-    ankle = ankle + np.einsum('fab,fb->fa', F, turned)
-    ankle[:, 1] += lift
+    ankle, F, P = ankle_of(c, s)
+    yaw, pitch, lift = c[f'{s}_foot'][:, 3], c[f'{s}_foot'][:, 4], c[f'{s}_foot'][:, 2]
     place(f'thigh_{s}')
     hip = pos[:, J[f'thigh_{s}']]
     t, k = rig.offset[J[f'calf_{s}']], rig.offset[J[f'foot_{s}']]
@@ -311,6 +333,44 @@ def leg(c, s, m, W, pos, place):
     W[:, J[f'ball_{s}']] = F @ P @ rx(-toe * (1 - np.clip(lift / 0.05, 0, 1)))
 
 
+def falls(push, loop, quick=9.0, damped=0.8, steps=6):
+    """The angle of cloth that is pushed to at least `push` (radians, per frame) and otherwise falls back late."""
+    n = len(push)
+    rounds = 3 if loop else 1
+    dt = 1 / FPS / steps
+    a, v = max(push[0], 0.0), 0.0
+    out = np.empty(n)
+    for r in range(rounds):
+        for i in range(n):
+            out[i] = a
+            to = push[(i + 1) % n] if loop else push[min(i + 1, n - 1)]
+            for k in range(steps):
+                v += (-quick * quick * a - 2 * damped * quick * v) * dt
+                a += v * dt
+                wall = push[i] + (to - push[i]) * (k + 1) / steps
+                if a < wall:
+                    a, v = wall, max(v, (to - push[i]) * FPS)
+    return out
+
+
+def hang(world, loop, slack=np.radians(5.0)):
+    """Cloth round the legs. The front is pushed by a thigh that comes forward, the back by one that goes back, each side
+    for itself; for the rest it hangs straight down. Nothing here depends on how the hips are turned or bent.
+    slack: how far a leg swings inside the cloth before it touches it."""
+    J = RIG.index
+    ahead = unit(world[:, J['pelvis'], :, 2] * [1, 0, 1])
+    left = np.cross([0.0, 1, 0], ahead)
+    H = np.stack([left, np.broadcast_to([0.0, 1, 0], left.shape), ahead], -1)
+    for s, m in SIDES:
+        d = -world[:, J[f'thigh_{s}'], :, 1]
+        x, y, z = np.sum(d * left, 1) * m, d[:, 1], np.sum(d * ahead, 1)
+        swing = np.arctan2(z, -y)
+        wide = np.degrees(falls(0.8 * np.arctan2(x, np.hypot(y, z)), loop))
+        for name, way in (('front', 1), ('back', -1)):
+            angle = np.degrees(falls(way * swing - slack, loop)) * way
+            world[:, J[f'skirt_{name}_{s}']] = H @ rx(-angle) @ rz(m * wide)
+
+
 class Clip:
     """A finished clip: local rotations (F, J, 3, 3), places of the pelvis, and what the game needs to know."""
 
@@ -318,6 +378,7 @@ class Clip:
         self.name, self.loop = act.name, act.loop
         if world is None:
             world, pelvis = act.solve()
+        hang(world, act.loop)
         self.world, self.pelvis, self.root = world, pelvis, root
         self.local = world_to_local(RIG, world)
         self.meta = dict(frames=len(world), fps=FPS, loop=act.loop)

@@ -25,7 +25,9 @@
     { "name": "thumb_l", "parent": "hand_l", "along": 0.034, "forward": 0.03 },
     { "name": "jaw", "parent": "head", "at": [0, 1.49, 0.012] },
     { "name": "lid_l", "parent": "head", "at": [0.046, 1.565, 0.098] },
-    { "name": "brow_l", "parent": "head", "at": [0.047, 1.602, 0.0] }
+    { "name": "brow_l", "parent": "head", "at": [0.047, 1.602, 0.0] },
+    { "name": "skirt_front_l", "parent": "pelvis", "at": [0.092, 0.868, 0] },
+    { "name": "skirt_back_l", "parent": "pelvis", "at": [0.092, 0.868, 0] }
   ],
   "helpers": [
     { "name": "shoulder_l", "between": ["clavicle_l", "upperarm_l"] },

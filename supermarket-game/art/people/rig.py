@@ -92,6 +92,9 @@ class Build:
         for name, s in (scale or {}).items():
             for n in {name, twin(name)}:
                 self.scale[rig[n]] = s
+        for n in rig.names:
+            if n.startswith('skirt_'):
+                self.scale[rig[n]] = self.scale[rig[f'thigh_{n[-1]}']]
         self.offset = rig.offset.copy()
         self.at = rig.at.copy()
         for name, p in (face or {}).items():

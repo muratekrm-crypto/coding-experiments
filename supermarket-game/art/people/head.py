@@ -185,7 +185,7 @@ class Head:
         gain = r['neck']
         dy = self.y(0.02) - r['chin_drop']
         double = ellipsoid((0, dy - 0.006, 0.036), (0.056 * r['jaw'], 0.026, 0.046))
-        ear = self._ear()
+        self._seat_ears()
         lz = self.face(0.0, self.mouth_at, f)[2]
         age = r['age']
         fold = None
@@ -218,29 +218,21 @@ class Head:
             n = neck(p) / 1.0 - 0.055 * (gain - 1)
             if r['double'] > 0:
                 n = smin(n, double(p) + 0.020 * (1 - r['double']), 0.030)
-            d = smin(d, smin(n, chest(p), 0.035), 0.030)
-            d = smin(d, ear(q), 0.007)
-            return d
+            return smin(d, smin(n, chest(p), 0.035), 0.030)
         return volume
 
-    def _ear(self):
+    def _seat_ears(self):
+        """Ears grow out of the head at their front edge; the back edge stands off."""
         r = self.r
-        y = self.y(0.445) + r['ear_y']
-        s = r['ears']
-        x = self.base_width(y)
-        out = r['ear_out']
-        c = np.array([x + 0.0035 + 0.0075 * out, y, -0.010])
-        a = np.radians(24 + 16 * out)
-        turn = np.array([[np.cos(a), 0, np.sin(a)], [0, 1, 0], [-np.sin(a), 0, np.cos(a)]])
-        t = np.radians(-10)
-        tilt = np.array([[1, 0, 0], [0, np.cos(t), -np.sin(t)], [0, np.sin(t), np.cos(t)]])
-        m = turn @ tilt
-        shell = union(0.008, ellipsoid(c + m @ [0, 0.006, -0.002], np.array([0.0095, 0.0290, 0.0205]) * s, m),
-                      ellipsoid(c + m @ [0, -0.019 * s, 0.003], np.array([0.0082, 0.0150, 0.0115]) * s, m))
-        dent = ellipsoid(c + m @ [0.0088 * s, 0.004, 0.003], np.array([0.0070, 0.0195, 0.0122]) * s, m)
-        root = capsule((x - 0.012, y + 0.010, -0.004), (x - 0.012, y - 0.014, 0.000), 0.010)
-        self.ear_at = c
-        return lambda p: smin(-smin(-shell(p), dent(p), 0.006), root(p), 0.010)
+        y, s = self.y(0.445) + r['ear_y'], r['ears']
+        a, t = np.radians(24 + 16 * r['ear_out']), np.radians(-9)
+        ahead, up = np.array([-np.sin(a), 0, np.cos(a)]), np.array([0, 1.0, 0])
+        #: The axes of the ear: forward and upward in its plane, and out of it.
+        self.ear_axes = np.stack([np.cos(t) * ahead + np.sin(t) * up, np.cos(t) * up - np.sin(t) * ahead, np.array([np.cos(a), 0, np.sin(a)])])
+        front = np.array([self.base_width(y, 0.002) - 0.001, y, 0.002])
+        self.ear_at = front - ahead * 0.0165 * s
+        #: Above the ear, where it leaves the head: spectacles and pencils lie there.
+        self.crease = np.array([self.base_width(y + 0.024 * s, -0.004) + 0.0025, y + 0.024 * s, -0.004])
 
     def base_width(self, y, z=-0.006):
         """Half the width of the head at a height."""
@@ -262,7 +254,6 @@ class Head:
             w = w * (1 + 0.5 * covered * ramp(v[:, 1], EYES + 0.05, EYES + 0.11))
             w = w * (1 - 0.30 * bell(v, (e[0], e[1] - 0.004, e[2]), (0.026, 0.024, 0.05)))
             w = w * (1 - 0.34 * bell(v, tip - [0, 0, 0.006], (0.024, 0.022, 0.03)))
-            w = w * (1 - 0.10 * bell(v, self.ear_at + [0.006, 0, 0], (0.018, 0.036, 0.030)))
             return w * (1 + 2.2 * ramp(1.385 - v[:, 1], 0, 0.05))
         # the cut slopes: low in front, high at the back; what is left of the chest is no more than an open collar shows
         low = np.minimum(throat, 1.352)
@@ -284,10 +275,49 @@ class Head:
         c = self.face(0.062 * W, self.y(0.335) + self.r['cheek_y'])
         w = 0.80 * bell(q, c, (0.024, 0.020, 0.030))
         w = np.maximum(w, 0.95 * bell(q, self.nose_tip, (0.017, 0.015, 0.018)))
-        w = np.maximum(w, 0.85 * bell(q, self.ear_at + [0.004, 0.004, 0], (0.012, 0.030, 0.020)))
+        w = np.maximum(w, 0.80 * bell(q, self.ear_at + [0.004, 0.004, 0], (0.026, 0.034, 0.024) * np.array(self.r['ears'])))
         w = np.maximum(w, 0.28 * bell(q, (0, self.y(0.04), 0.09 * self.D), (0.028, 0.018, 0.03)))
         w = np.maximum(w, 0.22 * bell(q, self.eye_at, (0.022, 0.020, 0.02)))
         return w
+
+    def ear(self, around=12):
+        """A shell with a rolled rim, a hollow and a lobe, in rings from the root inside the head to the bottom of the hollow.
+        Returns also how open each point is."""
+        s = self.r['ears']
+        far = around < 10
+        f = 2 * np.pi * (np.arange(around) + 0.5 * far) / around     # 0 above, a quarter behind, a half at the lobe
+        below = np.clip(-np.cos(f), 0, 1)
+        front = np.clip(-np.sin(f), 0, 1) ** 2                        # there the rim runs into the cheek
+        lobe = below ** 3
+        up = np.where(np.cos(f) > 0, 0.0300, 0.0345) * np.cos(f) + 0.0040
+        ahead = -np.sin(f) * (0.0200 - 0.0070 * below ** 1.5) - 0.0010 + 0.0035 * lobe
+        middle = np.array([0.0035, -0.0010])
+        # share of the outline, how far out of the plane, how open
+        rows = [(0.99, -0.0040 - 0.004 * front, 0.8), (1.03, 0.0022 - 0.009 * front, 1.0), (0.90, 0.0066 - 0.011 * front, 1.0)]
+        if not far:
+            rows += [(0.70, 0.0030 - 0.004 * front + 0.0022 * lobe, 0.80), (0.42, -0.0030 + 0.0030 * lobe, 0.55)]
+        x, y, z = self.ear_axes
+        v = [self.ear_at + (up * 0.62 * s)[:, None] * y + (ahead * 0.45 * s)[:, None] * [0, 0, 1.0]]
+        v[0][:, 0] = np.minimum(v[0][:, 0], self.base_width(self.ear_at[1], self.ear_at[2]) - 0.007)
+        for k, out, _ in rows:
+            q = middle + k * (np.stack([ahead, up], 1) - middle)
+            v.append(self.ear_at + s * (q[:, :1] * x + q[:, 1:] * y + np.broadcast_to(out, around)[:, None] * z))
+        v.append((self.ear_at + s * (middle[0] * x + middle[1] * y + (-0.0045 if not far else 0.001) * z))[None])
+        openness = np.concatenate([np.full(around, 0.6), *[np.full(around, o) for _, _, o in rows], [0.45 if not far else 0.8]])
+        t = []
+        i = np.arange(around)
+        j = (i + 1) % around
+        for r in range(len(rows)):
+            a, b = r * around, (r + 1) * around
+            t += [np.stack([a + i, a + j, b + j], 1), np.stack([a + i, b + j, b + i], 1)]
+        last = len(rows) * around
+        t.append(np.stack([last + i, last + j, np.full(around, last + around)], 1))
+        v, t = np.concatenate(v), np.concatenate(t)
+        n = normals(v, t)
+        tip = len(v) - 1
+        if n[tip] @ z < 0:
+            t, n = t[:, ::-1], -n
+        return v, t, n, openness
 
     def eye(self, rings=6, around=12):
         """A dark glossy ball flattened to an upright oval; only the front half is made."""
@@ -304,6 +334,7 @@ class Head:
                 t += [(p, p + around, q + around), (p, q + around, q)]
         u = np.array(v)
         n = u / self.eye_size
+        n = n / np.linalg.norm(n, axis=1, keepdims=True) + [0, 0, 0.45]         # flatter than it is, or its rim mirrors the window
         return u * self.eye_size + self.eye_at, np.array(t), n / np.linalg.norm(n, axis=1, keepdims=True)
 
     def lid(self, across=10, down=4, thick=0.0021):
@@ -336,6 +367,7 @@ class Head:
                 t += [(a, b, b + w), (a, b + w, a + w)]
         c, d = np.cos(tilt), np.sin(tilt)
         m = np.array([[c, -d, 0], [d, c, 0], [0, 0, 1]])
+        n = n / np.linalg.norm(n, axis=1, keepdims=True) + [0, 0, 0.45]
         n = n / np.linalg.norm(n, axis=1, keepdims=True)
         return v @ m.T + self.eye_at, np.array(t), n @ m.T
 

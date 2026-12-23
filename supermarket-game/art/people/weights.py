@@ -24,9 +24,9 @@ def _trunk(w, p, rest):
     w[:, J['head']] += below
 
 
-def field(p, skirt=0.0, sway=0.02, belly=1.0, sleeves=True):
+def field(p, skirt=0.0, belly=1.0):
     """Weights (N, joints) for points in the rest pose.
-    skirt: 0 for legs of their own, 1 for one cloth around both legs. sway: half width of the middle zone."""
+    skirt: 0 for legs of their own, 1 for one cloth around both legs."""
     p = np.asarray(p, float)
     w = np.zeros((len(p), N))
     rest = np.ones(len(p))
@@ -57,25 +57,25 @@ def field(p, skirt=0.0, sway=0.02, belly=1.0, sleeves=True):
         w[:, J[f'clavicle_{s}']] += rest * c
         rest = rest * (1 - c)
         # leg
-        own = ramp(q[:, 0], -0.012, 0.012)
-        both = ramp(q[:, 0], -0.075, 0.075)
-        side = own * (1 - skirt) + both * skirt
         low = 0.868 - q[:, 1] + 0.10 * q[:, 2]
-        th = ramp(low, -0.055, 0.105)
+        th = ramp(low, -0.055, 0.105) * (1 - on)              # wrists hang at the height of the thighs
         h = 0.044 + 0.022 * (1 - ramp(q[:, 2], -0.036, 0.044))
-        h = h * (1 - skirt) + 0.062 * skirt
         knee = ramp((0.476 - q[:, 1] - 0.10 * (q[:, 2] - 0.006)) / h, -1, 1)
         foot = ramp(0.092 - q[:, 1], -0.040, 0.020)
-        calf = knee * (1 - 0.72 * skirt)
-        leg = side * th * (1 - on)              # wrists hang at the height of the thighs
-        w[:, J[f'thigh_{s}']] += leg * (1 - calf)
-        w[:, J[f'calf_{s}']] += leg * calf * (1 - foot)
-        w[:, J[f'foot_{s}']] += leg * calf * foot
-    legs = sum(w[:, J[f'{n}_{s}']] for n in ('thigh', 'calf', 'foot') for s in 'lr')
+        leg = th * ramp(q[:, 0], -0.012, 0.012) * (1 - skirt)
+        w[:, J[f'thigh_{s}']] += leg * (1 - knee)
+        w[:, J[f'calf_{s}']] += leg * knee * (1 - foot)
+        w[:, J[f'foot_{s}']] += leg * knee * foot
+        if skirt:
+            # cloth round both legs: its front and its back swing apart, and below the knee it goes on hanging
+            leg = th * ramp(q[:, 0], -0.075, 0.075) * skirt * (1 - 0.40 * ramp(0.46 - q[:, 1], 0, 0.22))
+            front = ramp(q[:, 2], -0.070, 0.070)
+            w[:, J[f'skirt_front_{s}']] += leg * front
+            w[:, J[f'skirt_back_{s}']] += leg * (1 - front)
+    below = [J[f'{n}_{s}'] for n in ('thigh', 'calf', 'foot', 'skirt_front', 'skirt_back') for s in 'lr']
+    legs = w[:, below].sum(1)
     over = np.maximum(legs, 1)
-    for n in ('thigh', 'calf', 'foot'):
-        for s in 'lr':
-            w[:, J[f'{n}_{s}']] /= over
+    w[:, below] /= over[:, None]
     arms = sum(w[:, J[f'{n}_{s}']] for n in ('shoulder', 'upperarm', 'lowerarm', 'hand', 'clavicle') for s in 'lr')
     left = np.maximum(1 - legs / over - arms, 0)
     t = np.zeros_like(w)
@@ -132,6 +132,11 @@ def fold(w):
         w[:, i] += w[:, J[n]] / 2
         w[:, j] += w[:, J[n]] / 2
         w[:, J[n]] = 0
+    for s in 'lr':
+        for n in ('front', 'back'):                 # far away a skirt goes with the legs, or they would look out
+            i = J[f'skirt_{n}_{s}']
+            w[:, J[f'thigh_{s}']] += 0.7 * w[:, i]
+            w[:, i] *= 0.3
     for i in range(len(RIG) - 1, RIG.core - 1, -1):
         w[:, RIG.parent[i]] += w[:, i]
         w[:, i] = 0

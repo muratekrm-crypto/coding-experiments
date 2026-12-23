@@ -309,7 +309,7 @@ The **last** of the `lods` also throws the shadow: leave out what is too thin fo
 
 ### 7.3 People
 
-One skeleton for everybody, parts that every body can wear, clips that every body can play, and one recipe per person in `src/data/specs/people`. The workshop is `art/people` (`python art/people/build.py`, how to add to it: `art/people/README.md`), its product the pack `people`. In the game `cast.ts` reads that pack and `pose.ts` turns person, clip and time into matrices; both lie in `src/render/people`, for A07 to build on. `?stage=furniture&show=people` shows everybody, `show=clips` every clip; the code of both is `src/render/review/people.ts`.
+One skeleton for everybody, parts that every body can wear, clips that every body can play, and one recipe per person in `src/data/specs/people`. The workshop is `art/people` (`python art/people/build.py`, how to add to it: `art/people/README.md`), its product the pack `people`. In the game `cast.ts` reads that pack and `pose.ts` turns person, clip and time into matrices; both lie in `src/render/people`, for A07 to build on. `?stage=furniture&show=people` shows everybody (`__sc.furniture.show('people', { x: 6.4, z: -2.95, heading: Math.PI })` in front of the counter), `show=clips` every clip; the code of both is `src/render/review/people.ts`.
 
 ```ts
 const cast = createCast(await loadPack<PeopleMeta>('packs/people.wasm'));
@@ -318,9 +318,11 @@ poser.pose(cast.figures[id], cast.clips.reach_high, seconds, matrices, at, shift
 poser.socket('grip_r', matrix);                                                       // of whoever was posed last, in the space of the person
 ```
 
-**Joints.** 34 that clips move, in the order of `meta.rig.joints`, parents first: `pelvis, spine_01, spine_02, spine_03, neck, head, belly, clavicle, upperarm, lowerarm, hand, thigh, calf, foot` (the first 21, `rig.core`: people far away need no others), then `ball, fingers_01, fingers_02, thumb, jaw, lid, brow`. From `clavicle` on all but `jaw` exist twice, `_l` before `_r`. A person looks to +z, the left hand is at +x, the soles stand at y = 0. In the rest pose the arms hang 38° off the body. Joints of arms and hands have their y axis along the bone, back to the shoulder; all others have the axes of the world.
+**Joints.** 38 that clips move, in the order of `meta.rig.joints`, parents first: `pelvis, spine_01, spine_02, spine_03, neck, head, belly, clavicle, upperarm, lowerarm, hand, thigh, calf, foot` (the first 21, `rig.core`: people far away need no others), then `ball, fingers_01, fingers_02, thumb, jaw, lid, brow, skirt_front, skirt_back`. From `clavicle` on all but `jaw` exist twice, `_l` before `_r`. A person looks to +z, the left hand is at +x, the soles stand at y = 0. In the rest pose the arms hang 38° off the body. Joints of arms and hands have their y axis along the bone, back to the shoulder; all others have the axes of the world.
 
-**Helpers.** Six more joints that no clip moves, rows 34 to 39: `shoulder` (between `clavicle` and `upperarm`), `elbow` (`upperarm`, `lowerarm`), `knee` (`thigh`, `calf`), each left and right. A helper sits where the second of its two joints sits, is turned halfway between what both have turned away from the rest pose, and has the mean of both sizes. They keep the volume of a bent limb. `pose.ts` computes them (`turnHelpers`); `rig.helpers` lists the pairs.
+**Cloth round the legs.** Aprons, skirts, coats and every hem that is worn over the trousers hang from `skirt_front` and `skirt_back`, left and right, which sit in the hips. A thigh that comes forward pushes the front, one that goes back the back, and then the cloth falls, a little late. The workshop works that out (`hang` in `clips/act.py`) and writes it into the clips like the turns of any other joint; the game has nothing to add.
+
+**Helpers.** Six more joints that no clip moves, rows 38 to 43: `shoulder` (between `clavicle` and `upperarm`), `elbow` (`upperarm`, `lowerarm`), `knee` (`thigh`, `calf`), each left and right. A helper sits where the second of its two joints sits, is turned halfway between what both have turned away from the rest pose, and has the mean of both sizes. They keep the volume of a bent limb. `pose.ts` computes them (`turnHelpers`); `rig.helpers` lists the pairs.
 
 **Bodies.** A body is a size per joint in that joint's own axes; children do not inherit it. Children, broad and old people are the same skeleton with other numbers.
 
@@ -332,7 +334,7 @@ poser.socket('grip_r', matrix);                                                 
 4. `touch`: a hand that rests on the own body finds that place on every body: hip, pocket, folded arms, a carton before the belly.
 5. `goals`: a hand that takes or sets down something goes to one place in the room, whoever does it, and `shift` moves that place. Between the second and the third frame of a goal the hand is there. Who is too short goes up to 6 cm on tiptoe; what still lacks after that stays a gap, so choose the clip by height.
 
-**Clips** run at 30 frames a second. `clip.marks` names the moments the game acts on, `clip.mouth` when the mouth changes (`rest` is the usual mouth of the person), `clip.contacts` when each foot carries weight. Heights are above the floor, distances in front of the pelvis. All that end start and end in the usual stance, except where the table says otherwise.
+**Clips** run at 30 frames a second. `clip.marks` names the moments the game acts on, `clip.mouth` when the mouth changes (`rest` is the usual mouth of the person), `clip.contacts` when each foot carries weight. Heights are above the floor, distances in front of the pelvis. A leg that carries is almost straight: 7° remain in the knee, 12° in `walk_heavy`, 16° in `walk_old`. All that end start and end in the usual stance, except where the table says otherwise.
 
 | Clip | Seconds | What the game has to know |
 |---|---|---|
@@ -377,7 +379,7 @@ Walks stay on the spot; the game moves the person. Both numbers count for legs o
 | `skin, brows` | inks |
 | `head` | numbers of the modelled head: `width, jaw, chin, double, cheeks, jowls, age, nose` (a kind), `nose_out, ears, eye_gap, lid, brow, mouth` … all in `art/people/head.py` |
 | `resting, mouth` | degrees by which brows and lids rest elsewhere; usual mouth |
-| `hair, beard` | `style`, `ink`, numbers in `with` |
+| `hair, beard` | `style`, `ink`, `second` for streaks of another ink (grey hair is steel with oat; steel alone looks blue in a warm room), numbers in `with` |
 | `build.scale` | size per joint `[x, y, z]`; the right side follows the left |
 | `posture` | degrees per joint: `[bend, turn, lean]` |
 | `idle, walk` | usual clips |

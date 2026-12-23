@@ -228,6 +228,8 @@ def collar(f, stand=0.024, fall=0.034, point=0.056, gap=0.10, spread=0.40, lift=
     # worn open, the stand goes down inside the shirt; outside one would see it beside the leaf
     base = ring(f, a, -0.004 if open_ else off * 0.4, root, y, slope)
     fold = ring(f, a, off + away * 0.7, high, y, slope)
+    if open_:
+        base += (fold - base) * (0.92 * np.exp(-0.5 * ((a - gap) / 0.42) ** 2))[:, None]      # it ends where the leaf begins
     crest = ring(f, a, off + thick + away, high - 0.0015, y, slope)
     # the leaf goes down from the fold and slides over whatever is in its way
     length = fall + (point - fall) * tip
@@ -549,16 +551,19 @@ def apron(fine=640, ease=0.014, bib=1.225, bottom=0.470, half=0.350, folds=1.0, 
     parts = [main]
     under = top(0.010, 0.006)
     if detail:
-        # strap round the neck
-        pts = np.array([[0.078, bib - 0.012, 0.12], [0.086, 1.285, 0.075], [0.083, 1.328, 0.005], [0.060, 1.336, -0.056], [0.024, 1.3305, -0.092], [0.0, 1.3300, -0.096]])
-        s = ribbon(under, pts, 0.022, 0.0050, columns=8, slot=1).weigh()
+        # a strap round the neck, buttoned onto the bib
+
+        def way(p):                         # on the bib in front, under the collar at the shoulder
+            d = under(p)
+            return d + (np.minimum(f(p) - d, 0)) * (1 - ramp(p[:, 1], bib + 0.005, 1.275))
+        pts = np.array([[0.053, bib - 0.036, 0.13], [0.058, bib - 0.004, 0.125], [0.080, 1.285, 0.080], [0.094, 1.325, 0.005], [0.071, 1.330, -0.062], [0.028, 1.3230, -0.099], [0.0, 1.3220, -0.103]])
+        s = ribbon(way, pts, 0.022, 0.0045, columns=9, slot=1).weigh()
         s.v[np.abs(s.v[:, 0]) < 3e-3, 0] = 0
         parts.append(s.mirrored(weld=False))
-        for x in (0.078,):
-            p = onto(f, np.array([[x, bib - 0.022, 0.0]]), (0, 0, 1), 0.0, 0.2)
-            g, _ = gradient(f, p)
-            b = button(p[0], g[0], 0.0095, 0.0035, slot=3).weigh(skirt=1.0)
-            parts += [b, b.flipped()]
+        p = onto(f, np.array([[0.055, bib - 0.024, 0.0]]), (0, 0, 1), 0.0, 0.2)
+        g, _ = gradient(f, p)
+        b = button(p[0] + g[0] * 0.0050, g[0], 0.0085, 0.0035, slot=3).weigh(skirt=1.0)
+        parts += [b, b.flipped()]
     if pocket:
         c = onto(f, np.array([[0, 0.845, 0.0]]), (0, 0, 1), 0.0, 0.25)[0]
         q = patch(f, c, (0, 0, 1), (0, 1, 0), 0.118, 0.074, 0.005, nx=6 if detail else 3, ny=3 if detail else 2, bulge=0.004, gape=0.017, slot=1)

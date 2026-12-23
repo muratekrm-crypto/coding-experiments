@@ -225,7 +225,9 @@ void main() {
   l.sunny = dot(s.face, uSun) > 0.0 ? sunAt(s.position, s.face) : 0.0;
   mat3x4 volume = volumeAt(s.position, s.face);
   vec3 mirrored = reflect(-s.view, s.normal);
-  l.ambient = forInk(lightFrom(volume, s.normal), s.ink);
+  // A little light goes round through skin: a face with the window behind it is dim, but not dead.
+  vec3 around = mix(lightFrom(volume, s.normal), vec3(volume[0].w, volume[1].w, volume[2].w), 0.35 * s.skin);
+  l.ambient = forInk(around, s.ink);
   l.soft = lightFrom(volume, mirrored);
   l.mirror = mirrorAt(s.position, mirrored, s.coat > 0.01 ? calm(0.12, s) : s.roughness, l.soft);
 

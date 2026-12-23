@@ -24,19 +24,30 @@ interface Actor {
   title: string;
 }
 
+/** The middle of a row of people, who look towards `heading` (radians, 0 to the street). */
+export interface Spot {
+  x: number;
+  z: number;
+  heading: number;
+}
+
 /** Seconds between two rounds of a clip that does not loop. */
 const REST = 0.8;
 /** The street lies lower than the pavement. */
 const KERB = 3.5;
 const STREET = -0.12;
 
-/** All people of the pack in a row, everybody in the way they usually stand. */
-export async function showPeople(view: View): Promise<Exhibit> {
+/** All people of the pack in a row, everybody in the way they usually stand: on the pavement, or with the middle of the row at `spot`. */
+export async function showPeople(view: View, { x, z, heading }: Spot = { x: 0, z: 2, heading: 0 }): Promise<Exhibit> {
   const { cast, shapes } = await load();
   const all = Object.entries(cast.people);
-  const actors = all.map(([id, { idle, name }], i): Actor => ({ id, clip: idle, x: (i - (all.length - 1) / 2) * 1.05, y: 0, z: 2, heading: 0, title: name }));
-  const wide = Math.max(2.4, all.length * 1.05);
-  return stand(view, cast, shapes, actors, { pos: [0.5, 1.5, 2 + wide * 1.15 + 0.9], look: [0, 0.93, 2], fov: 38 });
+  const [side, ahead] = [Math.cos(heading), Math.sin(heading)];
+  const actors = all.map(([id, { idle, name }], i): Actor => {
+    const along = (i - (all.length - 1) / 2) * 1.05;
+    return { id, clip: idle, x: x + side * along, y: 0, z: z - ahead * along, heading, title: name };
+  });
+  const far = Math.max(2.4, all.length * 1.05) * 1.15 + 0.9;
+  return stand(view, cast, shapes, actors, { pos: [x + ahead * far + side * 0.5, 1.5, z + side * far - ahead * 0.5], look: [x, 0.93, z], fov: 38 });
 }
 
 /** Every clip once, by one after the other of the people. Walks stay on the spot. */

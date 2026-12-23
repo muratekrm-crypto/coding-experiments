@@ -81,11 +81,16 @@ def _face(numbers):
     def fixed(v, t, n, mat, slot, joint, uv=None, flags=0):
         p = Part(v, t, n, uv, mat, slot, flags=flags).hold(joint)
         return p
+    v, t, n, openness = h.ear(6 if far else 12)
+    a = fixed(v, t, n, 'skin', 1, 'head', np.stack([h.warmth(v), v[:, 1]], 1))
+    a.open[:] = openness
+    parts += [a, a.flipped()]
     v, t, n = h.eye(*((3, 7) if far else (4, 12)))
     e = fixed(v, t, n, 'eye', 0, 'head')
     parts += [e, e.flipped()]
     v, t, n = h.lid(*((6, 1) if far else (8, 2)))
     l = fixed(v, t, n, 'skin', 1, 'lid_l', np.stack([np.full(len(v), 0.30), v[:, 1]], 1))
+    l.open[:] = 0.8
     l.open[:9] = 0.5
     parts += [l, l.flipped()]
     v, t, n = h.brow(4 if far else 5)
@@ -185,6 +190,11 @@ class Fine:
         return round(self.n * share)
 
 
+def _shock(r):
+    """Hair of one ink, or streaked with a second one."""
+    return Look([r['ink'], r['second']], 'hair_streaks') if 'second' in r else Look([r['ink']])
+
+
 def orders(r):
     """The pieces of a recipe, from the skin outwards."""
     num, wear, hs = r['head'], r.get('wear', []), r.get('hair')
@@ -198,12 +208,12 @@ def orders(r):
            Order('hands', Look([skin]), (_hands, [r.get('bare', BARE[sleeves])], None))]
     bun = None
     if hs:
-        out.append(Order('hair', Look([hs['ink']]), (_hair, [num, hs['style'], Fine(hs.get('fine', 600)), more], None), own=True))
+        out.append(Order('hair', _shock(hs), (_hair, [num, hs['style'], Fine(hs.get('fine', 600)), more], None), own=True))
         if hs['style'] == 'bun':
             bun = hairdresser.volume_of(head_of(num), 'bun', **more).bun
     if r.get('beard'):
         q = r['beard']
-        out.append(Order('beard', Look([q['ink']]), (_beard, [num, q['style'], Fine(q.get('fine', 150)), q.get('with', {})], None), own=True))
+        out.append(Order('beard', _shock(q), (_beard, [num, q['style'], Fine(q.get('fine', 150)), q.get('with', {})], None), own=True))
     for w in wear:
         make = getattr(wardrobe, w['part'])
         usual = inspect.signature(make).parameters.get('fine')
@@ -263,7 +273,7 @@ def leans(posture):
     out = np.broadcast_to(np.eye(3), (len(rig), 3, 3)).copy()
     for i, n in enumerate(rig.names):
         p = rig.parent[i]
-        if p >= 0 and not n.startswith(('upperarm', 'thigh', 'calf', 'foot')):
+        if p >= 0 and not n.startswith(('upperarm', 'thigh', 'calf', 'foot', 'skirt')):
             out[i] = out[p]
         if n in posture:
             out[i] = out[i] @ euler(*posture[n])

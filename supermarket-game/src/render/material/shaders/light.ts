@@ -72,8 +72,13 @@ float sunAt(vec3 position, vec3 normal) {
       beyond = 1.0;
     }
   }
+#ifdef SKINNED
+  // The same for what is round and also looks down: chins, arms, bellies.
+  vec3 at = position + normal * (uSunKeep[map] * length(normal.xz) + 0.004);
+#else
   // Depth on the map is height, so floors and boards need next to nothing; only what stands upright would shade itself.
   vec3 at = position + vec3(normal.x, 0.4 * length(normal.xz), normal.z) * uSunKeep[map] + vec3(0.0, 0.0025, 0.0);
+#endif
   at = (uSunMaps[map] * vec4(at, 1.0)).xyz;
   vec2 edge = min(at.xy - uSunTiles[map].xy, uSunTiles[map].zw - at.xy) - 2.0 * uSunTexel;
   if (min(edge.x, edge.y) < 0.0) return comes * beyond;

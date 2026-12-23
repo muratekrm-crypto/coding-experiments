@@ -12,7 +12,7 @@
   },
   "resting": { "brow_l": [3, 0], "brow_r": [0, -1] },
   "mouth": "smile",
-  "hair": { "style": "bun", "ink": "clay", "fine": 600 },
+  "hair": { "style": "bun", "ink": "clay", "fine": 660, "with": { "full": 1.45 } },
   "build": {
     "scale": {
       "pelvis": [1.22, 1, 1.2], "spine_01": [1.22, 1, 1.22], "spine_02": [1.22, 1, 1.2], "spine_03": [1.2, 1, 1.16], "belly": [1.24, 1.02, 1.34],
@@ -27,9 +27,9 @@
   "walk": "walk_heavy",
   "throat": 1.205,
   "bare": 0.278,
-  "fine": 1130,
+  "fine": 1010,
   "wear": [
-    { "part": "shirt", "inks": ["milk", "sea", "oat"], "pattern": "cloth_stripe", "fine": 570, "with": { "neck": "open", "sleeves": "rolled", "buttons": 4, "apron": true } },
+    { "part": "shirt", "inks": ["milk", "sea", "oat"], "pattern": "cloth_stripe", "fine": 550, "with": { "neck": "open", "sleeves": "rolled", "buttons": 4, "apron": true } },
     { "part": "trousers", "inks": ["navy", "sky"], "pattern": "denim", "fine": 440, "with": { "turn_up": 0.045, "bottom": 0.07, "apron": true } },
     { "part": "apron", "inks": ["mustard", "mustard", "oat"], "fine": 510 },
     { "part": "shoe", "inks": ["cocoa", "sand", "ink"] }

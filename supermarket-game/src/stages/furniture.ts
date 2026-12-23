@@ -2,7 +2,7 @@
  * The renderer for review: `?stage=furniture`. Keys: 1 three hundred solids with moving parts, 2 packages with labels on a
  * shelf, 3 every material, 4 the shop, 5 every way to draw a thing, 6 everybody from the pack of people, 7 every clip;
  * L the next look; arrows change the hour. The mouse turns, the wheel comes closer. `&show=labels` begins with that part.
- * Scripts: `await __sc.furniture.show('crowd')`.
+ * Scripts: `await __sc.furniture.show('crowd')`, `await __sc.furniture.show('people', { x: 4, z: -2, heading: 0 })`.
  */
 import type { Ctx, Stage } from '../app';
 import { HOUR } from '../shared/calendar';
@@ -12,7 +12,7 @@ import { createCrowd } from '../render/review/crowd';
 import type { Exhibit } from '../render/review/exhibit';
 import { createLabelled } from '../render/review/labelled';
 import { lines } from '../render/review/lines';
-import { showClips, showPeople } from '../render/review/people';
+import { showClips, showPeople, type Spot } from '../render/review/people';
 import { createSwatches } from '../render/review/swatches';
 import { createVariants } from '../render/review/variants';
 import type { SolidsMeta } from '../render/solids/shapes';
@@ -23,8 +23,8 @@ type View = (typeof VIEWS)[number];
 
 declare module '../test/api' {
   interface TestApi {
-    /** Shows one part of the review page. */
-    furniture: { show(what: View): Promise<void> };
+    /** Shows one part of the review page, people also elsewhere than on the pavement. */
+    furniture: { show(what: View, spot?: Spot): Promise<void> };
   }
 }
 
@@ -34,20 +34,20 @@ let time = 0;
 const turned = { side: 0, up: 0, near: 1 };
 let names: HTMLElement;
 
-const makers: Record<View, (ctx: Ctx) => Exhibit | Promise<Exhibit>> = {
+const makers: Record<View, (ctx: Ctx, spot?: Spot) => Exhibit | Promise<Exhibit>> = {
   crowd: ({ view: { solids, feet } }) => createCrowd(solids, feet),
   labels: (ctx) => createLabelled(ctx.view),
   materials: ({ view: { materials, world, casters } }) => createSwatches(materials, world, casters),
   variants: (ctx) => createVariants(ctx.view),
-  people: (ctx) => showPeople(ctx.view),
+  people: (ctx, spot) => showPeople(ctx.view, spot),
   clips: (ctx) => showClips(ctx.view),
   shop: () => ({ camera: { pos: [6.5, 1.62, -0.6], look: [2.5, 1.2, -5.5] }, dispose() {} }),
 };
 
-async function show(ctx: Ctx, what: View): Promise<void> {
+async function show(ctx: Ctx, what: View, spot?: Spot): Promise<void> {
   shown?.dispose();
   shown = null;
-  const next = await makers[what](ctx);
+  const next = await makers[what](ctx, spot);
   shown = next;
   time = 0;
   Object.assign(turned, { side: 0, up: 0, near: 1 });
@@ -111,7 +111,7 @@ export const stage: Stage = {
         ctx.root.append(names);
         // Cartons are solids too; in the game they come with the goods.
         ctx.view.solids.shapes.add(await loadPack<SolidsMeta>('packs/goods.wasm'));
-        if (ctx.test) ctx.test.furniture = { show: (what) => show(ctx, what) };
+        if (ctx.test) ctx.test.furniture = { show: (what, spot) => show(ctx, what, spot) };
         listen(ctx);
         const wanted = new URLSearchParams(location.search).get('show');
         await show(ctx, VIEWS.find((what) => what === wanted) ?? 'crowd');

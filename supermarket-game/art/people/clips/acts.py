@@ -316,7 +316,7 @@ def carton_walk():
         c['look'][:, 1] += 3
         a.space = {'l': 'spine_01', 'r': 'spine_01'}
         a.hold_body('l', 'spine_01', grow='z').hold_body('r', 'spine_01', grow='z')
-    return walk('carton_walk', 'easy', 'carries a carton (0.40 m wide) before the belly, steps short, leans back', dress, speed=0.95, steps=1.84, stance=0.64, wide=0.014, toe=12, bounce=0.017, sink=0.034, sway=0.026, lift=0.048, strike=-13, off=34)
+    return walk('carton_walk', 'easy', 'carries a carton (0.40 m wide) before the belly, steps short, leans back', dress, speed=0.95, steps=1.84, stance=0.64, wide=0.014, toe=12, bounce=0.021, sink=0.026, sway=0.026, straight=10.0, lift=0.048, strike=-13, off=34)
 
 
 @clip
@@ -482,8 +482,8 @@ def talk_3():
 def nod():
     a = Act('nod', 1.1)
     a.about = 'yes: down, up, down, settles'
-    a.key(0.06, look=(0, 0, 0)).key(0.16, look=(0, -5, 0)).key(0.34, look=(0, 15, 0)).key(0.52, look=(0, -1, 0)).key(0.70, look=(0, 10, 0)).key(0.92, look=(0, 0, 0))
-    a.key(0.1, back=(1.5, 0, 0)).key(0.36, back=(3.4, 0, 0)).key(0.55, back=(2.0, 0, 0)).key(0.75, back=(2.8, 0, 0)).key(1.1, back=(1.5, 0, 0))
+    a.key(0.06, look=(0, 0, 0)).key(0.16, look=(0, -6, 0)).key(0.34, look=(0, 20, 0)).key(0.52, look=(0, -2, 0)).key(0.70, look=(0, 14, 0)).key(0.92, look=(0, 0, 0))
+    a.key(0.1, back=(1.5, 0, 0)).key(0.36, back=(4.4, 0, 0)).key(0.55, back=(1.8, 0, 0)).key(0.75, back=(3.4, 0, 0)).key(1.1, back=(1.5, 0, 0))
     a.key(0.12, lids=0).key(0.32, lids=0.75).key(0.42, lids=0.75).key(0.56, lids=0)
     a.key(0.1, brow=0).key(0.2, brow=5).key(0.8, brow=0)
     return a.say((0, 'rest'), (0.3, 'smile'))
