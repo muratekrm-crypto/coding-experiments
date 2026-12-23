@@ -4,7 +4,7 @@ import { colours, Counter, sign, type Motion, type Motions, type TextLook } from
 /** Each unit is a thousand of the one before; the first is a million coins. */
 const units = [
   { id: 'sack', one: 'sack', many: 'sacks' },
-  { id: 'camel', one: 'camel', many: 'camels' },
+  { id: 'cart', one: 'cart', many: 'carts' },
   { id: 'ship', one: 'ship', many: 'ships' },
   { id: 'palace', one: 'palace', many: 'palaces' },
   { id: 'bazaar', one: 'bazaar', many: 'bazaars' },

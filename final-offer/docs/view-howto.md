@@ -134,7 +134,7 @@ One sign for one thing, everywhere: on cards, in bubbles, on tags and seats. A n
 | `tile` `number` `skip` | a piece of the runner · the number they carry · they skip their next move |
 | `bead` `silent` `quick` `once` `grows` | a bead · a silent bead · takes no bead · gone after one use · gets stronger while you hold it |
 | `coin` `multiplied` `falls` `sold` | the price · multiplied · it falls · sold |
-| `sack` `camel` `ship` `palace` `bazaar` `moon` | a million coins, and each a thousand times the one before. `money()` in `view/money.ts` writes them |
+| `sack` `cart` `ship` `palace` `bazaar` `moon` | a million coins, and each a thousand times the one before. `money()` in `view/money.ts` writes them |
 | `rent` `favour` `biscuit` `biscuit-bitten` | the landlord’s hand · a blue bead · a biscuit · it costs one |
 | `glass` `glass-empty` `onlooker` `doubt` `extra` `copy` | what piles up around a haggle |
 | `again` · `price` `charm` `scheme` | one more time · a trick of this kind, each with the edge its cards have |

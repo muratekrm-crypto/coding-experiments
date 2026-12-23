@@ -5,7 +5,7 @@ describe('money', () => {
   it('writes coins with commas and larger amounts with four figures and a unit', () => {
     expect([0, 7, 1376, 999_999].map(money)).toEqual(['0', '7', '1,376', '999,999'])
     expect([1e6, 1_253_000, 12_530_000, 125_300_000].map(money)).toEqual(['1 [sack]', '1.253 [sack]', '12.53 [sack]', '125.3 [sack]'])
-    expect([4.35e6, 3e9, 1.5e12, 2e15, 7e18, 2.5e21].map(money)).toEqual(['4.35 [sack]', '3 [camel]', '1.5 [ship]', '2 [palace]', '7 [bazaar]', '2.5 [moon]'])
+    expect([4.35e6, 3e9, 1.5e12, 2e15, 7e18, 2.5e21].map(money)).toEqual(['4.35 [sack]', '3 [cart]', '1.5 [ship]', '2 [palace]', '7 [bazaar]', '2.5 [moon]'])
   })
 
   it('goes on in moons until there is nothing left to buy', () => {
@@ -27,7 +27,7 @@ describe('money', () => {
   })
 
   it('has words for sentences', () => {
-    expect([1376, 1e6, 1.25e6, 2e9, 1e40].map(moneyWords)).toEqual(['1,376', 'one sack', '1.25 sacks', '2 camels', 'everything'])
+    expect([1376, 1e6, 1.25e6, 2e9, 1e40].map(moneyWords)).toEqual(['1,376', 'one sack', '1.25 sacks', '2 carts', 'everything'])
     expect([moneyChange(60), moneyChange(-1376), moneyChange(0)]).toEqual(['+60', '−1,376', '+0'])
   })
 
