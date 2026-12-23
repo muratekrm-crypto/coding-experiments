@@ -4,7 +4,7 @@ import { cues, pauses, type CueName, type CueParams, type Kit } from './cues.ts'
 import { desk, unpack, type Bus, type Shelf } from './desk.ts'
 import { music as band, type MusicWish } from './music.ts'
 import { pitchOf } from './notation.ts'
-import type { PieceDef } from './types.ts'
+import { everybody, type PieceDef } from './types.ts'
 import { mumble, warmUp, type Mumble, type MumbleHow } from './voices.ts'
 
 export interface Sound {
@@ -110,9 +110,12 @@ export function sound(pieces: Record<string, PieceDef>, context: () => AudioCont
     music: {
       set(piece, wish = {}) {
         safely(() => {
-          const { now: _, bar: __, ...lasting } = wish
-          wanted = { piece, wish: wanted?.piece === piece ? { ...wanted.wish, ...lasting } : lasting }
-          kit?.music.set(piece, kit.music.playing() === piece ? wish : { ...wanted.wish, ...wish })
+          const { now: _, bar: __, goodbye, ...news } = wish
+          const lasting: MusicWish = { ...(wanted?.piece === piece && wanted.wish), ...news }
+          if (goodbye) lasting.ensemble = (lasting.ensemble ?? everybody).filter((player) => player !== goodbye)
+          const before = wanted?.wish
+          wanted = { piece, wish: lasting }
+          kit?.music.set(piece, kit.music.playing() === piece ? wish : { ...wanted.wish, ...(goodbye && { ensemble: before?.ensemble ?? everybody }), ...wish })
         }, undefined)
       },
       stop(how) {

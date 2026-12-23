@@ -11,6 +11,11 @@ export interface Wish {
   ensemble: readonly Player[]
   /** Times the written tempo. */
   rate: number
+  /**
+   * This player leaves now: on the next bar line everybody else falls silent, they play their farewell, one bar belongs to
+   * nobody, and the others begin the next section without them.
+   */
+  goodbye?: Player | undefined
 }
 
 export interface Stage {
@@ -65,16 +70,31 @@ export function sequencer(piece: PieceDef, stage: Stage, start: number, first: P
   let time = start
   let landing = Infinity
   let played = -Infinity
+  let leaving: { player: Player; bar: number; next: number } | undefined
   const weights: Record<string, number> = {}
 
   const stepSeconds = (): number => 60 / (piece.tempo * heard.rate)
   const playerOf = (part: PartDef): Player | undefined => part.by.find((player) => heard.ensemble.includes(player))
 
+  function sayGoodbye(): void {
+    const { goodbye, ensemble } = wanted
+    const lines = piece.farewell === undefined ? 0 : score[piece.farewell]![form[0]!]!.length
+    if (leaving) leaving.bar++
+    else if (goodbye && ensemble.includes(goodbye)) leaving = { player: goodbye, bar: lines ? 0 : 1, next: lines ? (Math.floor(bar / piece.bars) + 1) * piece.bars : bar }
+    if (!leaving || leaving.bar <= lines) return
+    const gone = leaving.player
+    bar = leaving.next
+    wanted = { ...wanted, ensemble: ensemble.filter((player) => player !== gone), goodbye: undefined }
+    leaving = undefined
+  }
+
   function weigh(): void {
     heard = wanted
     for (const [id, part] of Object.entries(piece.parts)) {
       const [from, below] = part.when
-      const plays = heard.tension >= from && heard.tension < below && playerOf(part) !== undefined && (heard.layers?.includes(id) ?? true)
+      const plays = leaving || id === piece.farewell
+        ? leaving !== undefined && id === piece.farewell
+        : heard.tension >= from && heard.tension < below && playerOf(part) !== undefined && !(part.without && heard.ensemble.includes(part.without)) && (heard.layers?.includes(id) ?? true)
       // Whoever has just joined plays a little back; a step or two later they are fully there.
       const gain = !plays ? 0 : from === 0 ? 1 : 0.72 + 0.28 * Math.min(1, (heard.tension - from) / 0.25)
       if (gain === (weights[id] ?? 0)) continue
@@ -87,9 +107,10 @@ export function sequencer(piece: PieceDef, stage: Stage, start: number, first: P
     const section = form[Math.floor((bar % total) / piece.bars)]!
     for (const [id, part] of Object.entries(piece.parts)) {
       const bars = score[id]![section]!
-      const player = playerOf(part)
+      const player = leaving?.player ?? playerOf(part)
       if (!weights[id] || !bars.length || !player) continue
-      for (const note of bars[(bar % piece.bars) % bars.length]!) {
+      // Behind the last bar of a farewell there is none.
+      for (const note of bars[leaving?.bar ?? (bar % piece.bars) % bars.length] ?? []) {
         if (Math.floor(note.at) !== step) continue
         const at = time + (note.at - step) * stepSeconds() + (piece.lean[step] ?? 0) / 1000
         stage.note(id, instrumentOf(part, player), note, at, note.length * stepSeconds())
@@ -108,7 +129,10 @@ export function sequencer(piece: PieceDef, stage: Stage, start: number, first: P
           bar = (Math.floor(bar / piece.bars) + 1) * piece.bars
         }
         try {
-          if (step === 0) weigh()
+          if (step === 0) {
+            sayGoodbye()
+            weigh()
+          }
           playStep()
         } finally {
           // A note that cannot be played must not be tried for ever.

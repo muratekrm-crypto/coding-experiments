@@ -1,5 +1,5 @@
 // npm run audio:check: plays everything offline and measures it. Prints tables; fails when a number leaves its limits.
-//   node tools/audio/check.ts [cues | voices | music] [folder for the WAV files]
+//   node tools/audio/check.ts [cues | voices | music | a piece …] [folder for the WAV files]
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -16,7 +16,10 @@ import type { Line } from './stage.ts'
 import { peak, pitch, RATE } from './synth/dsp.ts'
 import { writeWav } from './wav.ts'
 
-const [only, keep] = [process.argv.find((word) => /^(cues|voices|music)$/.test(word)), process.argv.slice(2).find((word) => !/^(cues|voices|music)$/.test(word))]
+const known = ['cues', 'voices', 'music', ...Object.keys(pieces)]
+const only = process.argv.slice(2).filter((word) => known.includes(word))
+const keep = process.argv.slice(2).find((word) => !known.includes(word))
+const wanted = (...names: string[]): boolean => !only.length || names.some((name) => only.includes(name))
 const folder = keep ?? mkdtempSync(join(tmpdir(), 'fo-check-'))
 if (keep) mkdirSync(keep, { recursive: true })
 
@@ -153,7 +156,8 @@ async function checkTuning(piece: PieceDef, part: string, tension: number): Prom
 }
 
 async function checkMusic(): Promise<void> {
-  for (const piece of Object.values(pieces)) await checkPiece(piece)
+  for (const piece of Object.values(pieces)) if (wanted('music', piece.id)) await checkPiece(piece)
+  if (!wanted('music', 'monday')) return
   console.log('\ntuning')
   await checkTuning(pieces.monday!, 'tune', 0)
   await checkTuning(pieces.monday!, 'breath', 0.4)
@@ -162,9 +166,9 @@ async function checkMusic(): Promise<void> {
 }
 
 try {
-  if (!only || only === 'cues') await checkCues()
-  if (!only || only === 'voices') await checkVoices()
-  if (!only || only === 'music') await checkMusic()
+  if (wanted('cues')) await checkCues()
+  if (wanted('voices')) await checkVoices()
+  await checkMusic()
 } finally {
   await studio.close()
   if (!keep) rmSync(folder, { recursive: true })
