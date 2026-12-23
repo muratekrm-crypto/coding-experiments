@@ -4,7 +4,7 @@ import { inHand } from './cards.ts'
 import { owners } from './hooks.ts'
 import { customerDef, trickDef } from './registry.ts'
 import { meet } from './shake.ts'
-import type { Tally } from './types.ts'
+import type { By, Tally } from './types.ts'
 import { goOut, stepOut } from './walk.ts'
 
 export const newTally = (): Tally => ({ beads: 0, played: 0, swallowed: 0, silent: 0, homes: 0, falls: 0, copies: 0 })
@@ -67,13 +67,16 @@ function endString(h: Hand): void {
 /** Somebody keeps the customer from moving: first a mark, then the rules, and only one of them. */
 function struckDown(h: Hand): boolean {
   const { s } = h
-  let by = ''
-  if (s.marks.skip) {
-    s.marks.skip = false
-    by = 'skip'
-  } else by = owners(h, 'move').find((owner) => owner.rule.move!(owner))?.by ?? ''
+  const by = whoSkips(h)
+  s.marks.skip = false
   if (by && h.emit) h.emit({ e: 'skipped', string: s.string, by })
   return by !== ''
+}
+
+/** Who strikes the move down, or nobody. Asks the rules, so whoever only wants to know asks on a copy. */
+export function whoSkips(h: Hand): By {
+  if (h.s.marks.skip) return 'skip'
+  return owners(h, 'move').find((owner) => owner.rule.move!(owner))?.by ?? ''
 }
 
 /** What belongs to one string ends; then comes the next, or the hands meet, or they leave. */

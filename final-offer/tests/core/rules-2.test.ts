@@ -168,7 +168,7 @@ describe('2 Playing a trick', () => {
     it('if that is impossible, nothing', () => {
       const t = table({ hand: ['throwTwo', 'again', 'silly', 'tea', 'nod'] }).play('throwTwo', 'silly', 'tea')
       expect(t.discard).toEqual(['silly', 'tea', 'throwTwo'])
-      expect(t.play('again').all('card')).toHaveLength(0)
+      expect(t.play('again').all('card').map((c) => c.id)).toEqual(['again'])
     })
 
     it('every one of them is legal, no other', () => {

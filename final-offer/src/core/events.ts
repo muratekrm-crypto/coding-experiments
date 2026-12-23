@@ -16,15 +16,16 @@ export type GameEvent =
   | { e: 'string'; n: number; beads: number; last: boolean }
   // tricks
   | { e: 'draw'; uid: number; id: string; at: number }
-  | { e: 'shuffle'; n: number }
+  /** The discard becomes the new pile; or everything that is not gone does, before a handshake and a last call. */
+  | { e: 'shuffle'; n: number; of: 'discard' | 'everything' }
   | { e: 'play'; uid: number; id: string; types: readonly TrickType[]; pick: readonly number[]; times: number }
   | { e: 'struck'; uid: number; id: string; by: By }
   | { e: 'held'; uid: number; id: string; by: By }
   /** A trick happens: the `n`th time of `of`. `by` if somebody else makes it happen. */
   | { e: 'happen'; uid: number; id: string; n: number; of: number; by?: By }
   | { e: 'swallow'; uid: number; id: string; free: boolean }
-  /** A trick went somewhere outside of drawing and playing: thrown, pocketed, copied, brought back, gone. `from` is empty for new ones. */
-  | { e: 'card'; uid: number; id: string; from: Place | ''; to: Place; by: By }
+  /** A trick goes somewhere: played, thrown, pocketed, copied, brought back, gone. `from` is empty for one that is new. */
+  | { e: 'card'; uid: number; id: string; from: Place | 'play' | ''; to: Place; by: By }
   | { e: 'grow'; uid: number; id: string; n: number; by?: By }
   | { e: 'look'; cards: { uid: number; id: string }[]; by: By }
   | { e: 'take'; uid: number; id: string }
@@ -36,12 +37,14 @@ export type GameEvent =
   /** Somebody or something stops them from leaving. */
   | { e: 'blocked'; tile: number; by: By }
   | { e: 'carried'; from: number; to: number; x: number }
-  /** They are home with the number of `tile`; `x` is what it multiplies by, 1 if there was none left. */
+  /** They are home with the number of `tile`, 0 if there was none left; `x` is what it multiplies by. They carry nothing any more. */
   | { e: 'home'; tile: number; x: number; from: number; to: number; n: number; by?: By }
   /** The good carpet, for the `n`th time. */
   | { e: 'carpet'; n: number; numbers: number[] }
   | { e: 'pile'; what: Pile; from: number; to: number; by?: By }
   | { e: 'mark'; what: string; n: number; by?: By }
+  /** Chance decides something for a rule: `got` from 0 up to `n` − 1; with `n` 0, 1 is yes and 0 is no. */
+  | { e: 'dice'; n: number; got: number; by: By }
   // time
   | { e: 'bead'; string: number; bead: number; of: number; silent: boolean }
   | { e: 'beads'; string: number; from: number; to: number; by?: By }

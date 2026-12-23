@@ -24,15 +24,29 @@ export interface Breaker {
   out: boolean
 }
 
-export interface ShakeOdds {
+export interface Breakers {
   /** Tricks in the pile, and how many of them break the grip. */
   of: number
   breaks: number
   breakers: Breaker[]
 }
 
-/** The hands meet: the price is remembered, everything becomes one pile, and shakes begin. */
+/** The next shake, before anybody decides. */
+export interface ShakeOdds extends Breakers {
+  /** Share of the price it pays if it holds, how much that is, and the price then, if the trick itself changes nothing. */
+  r: number
+  gain: number
+  price: number
+}
+
+/** The hands meet, and shakes begin. */
 export function meet(h: Hand): void {
+  join(h)
+  shakeOn(h)
+}
+
+/** The price is remembered, and everything becomes one pile. */
+function join(h: Hand): void {
   const { s } = h
   for (const owner of owners(h, 'hands')) owner.rule.hands!(owner)
   s.marks.more = []
@@ -42,21 +56,20 @@ export function meet(h: Hand): void {
   s.phase = 'shake'
   onePile(h)
   if (h.emit) h.emit({ e: 'reach', price: s.shook.price, tile: s.tile, pile: s.pile.length })
-  shakeOn(h)
 }
 
 /** Shakes nobody can lose run by themselves. */
 export function shakeOn(h: Hand): void {
   while (h.s.phase === 'shake') {
     if (!h.s.pile.length) return sell(h, 'hand')
-    const odds = shakeOdds(h.run)
+    const odds = findBreakers(h.run)
     if (odds.breaks) return
     shake(h, odds)
   }
 }
 
 /** One shake: the pull, the flip, and it holds or it breaks. */
-export function shake(h: Hand, odds: ShakeOdds): void {
+export function shake(h: Hand, odds: Breakers = findBreakers(h.run)): void {
   const { s } = h
   const shook = s.shook!
   const risky = odds.breaks > 0
@@ -110,10 +123,10 @@ function breakGrip(h: Hand): void {
 }
 
 /** Tries every trick of the pile on a copy of the table. */
-export function shakeOdds(run: RunState): ShakeOdds {
+function findBreakers(run: RunState): Breakers {
   const s = run.haggle!
   const tried = new Map<string, Breaker | null>()
-  const odds: ShakeOdds = { of: s.pile.length, breaks: 0, breakers: [] }
+  const odds: Breakers = { of: s.pile.length, breaks: 0, breakers: [] }
   for (const uid of s.pile) {
     const card = s.cards[uid]!
     const key = `${card.id}|${card.ribbon}|${card.grown}`
@@ -141,14 +154,26 @@ function tryFlip(run: RunState, uid: number): Breaker | null {
 }
 
 /** What the next shake pays if it holds, as far as anybody can know before it. */
-export function shakePay(h: Hand, odds: ShakeOdds): PayBend {
+function shakePay(h: Hand, odds: Breakers, n = h.s.shook!.shakes): PayBend {
   const { of, breaks } = odds
+  const { shook } = h.s
   const fair = breaks < of ? Math.round(breaks / (of - breaks) / PAY_STEP) / (1 / PAY_STEP) : SHAKE_CAP
   const pay: PayBend = {
-    r: Math.min(SHAKE_CAP, Math.max(SAFE, fair)), risky: breaks > 0, n: h.s.shook!.shakes, more: h.s.shook!.more, times: 1, whole: false,
+    r: Math.min(SHAKE_CAP, Math.max(SAFE, fair)), risky: breaks > 0, n, more: shook!.more, times: 1, whole: false,
   }
   for (const owner of owners(h, 'pay')) owner.rule.pay!(owner, pay)
   return pay
 }
 
-export const shareOf = (pay: PayBend): number => pay.r * (1 + pay.more) * pay.times
+const shareOf = (pay: PayBend): number => pay.r * (1 + pay.more) * pay.times
+
+/** What the next shake would be; during the talk, what the first one would be if you took their hand now. */
+export function shakeOdds(run: RunState): ShakeOdds {
+  const h = plainHand(clone(run), undefined)
+  if (h.s.phase !== 'shake') join(h)
+  const odds = findBreakers(h.run)
+  const pay = shakePay(h, odds, h.s.shook!.shakes + 1)
+  const r = shareOf(pay)
+  const gain = r * (pay.whole ? priceOf(h.s) : h.s.shook!.price)
+  return { ...odds, r, gain, price: Math.round(priceOf(h.s) + gain) }
+}

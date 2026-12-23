@@ -159,7 +159,7 @@ describe('7 The handshake', () => {
   it('7.6 b is found by trying every trick, and names the breakers and where they would take them', () => {
     const t = shaking({ pile: ['nod', 'back2', 'back2', 'closer1', 'go'], tile: 2 })
     expect(shakeOdds(t.run)).toEqual({
-      of: 5, breaks: 4,
+      of: 5, breaks: 4, r: 2, gain: 200, price: 300,
       breakers: expect.arrayContaining([
         expect.objectContaining({ id: 'back2', count: 2, tile: 5, out: false }),
         expect.objectContaining({ id: 'go', count: 1, tile: 5, out: true }),

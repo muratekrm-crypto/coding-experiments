@@ -5,7 +5,7 @@ import { owners } from './hooks.ts'
 import { priceOf } from './price.ts'
 import { sell } from './sale.ts'
 import { DOOR, GRIP, HALF } from './tune.ts'
-import type { Haggle, TrickType } from './types.ts'
+import type { Haggle, RunState, TrickType } from './types.ts'
 
 /** They are walking away, through the door or because the grip broke. */
 export function lastCall(h: Hand, way: 'door' | 'grip'): void {
@@ -17,12 +17,24 @@ export function lastCall(h: Hand, way: 'door' | 'grip'): void {
   for (const owner of owners(h, 'lastCall')) owner.rule.lastCall!(owner, way)
   s.last.half *= s.lastPays
   s.last.full *= s.lastPays
-  const { price, half, full } = s.last
-  if (h.emit) h.emit({ e: 'last', way, price, half: price * half, full: price * full, of: s.pile.length, hits: hits(s) })
+  if (h.emit) h.emit({ e: 'last', way, price: s.last.price, ...callOdds(h.run) })
 }
 
-/** Tricks in the pile that would bring them back. */
-export const hits = (s: Haggle): number => s.pile.filter((uid) => typesOf(s.cards[uid]!).includes('CHARM')).length
+/** What the two shouts would bring, and how many of the tricks left would bring them back. */
+export interface CallOdds {
+  of: number
+  hits: number
+  half: number
+  full: number
+}
+
+export function callOdds(run: RunState): CallOdds {
+  const s = run.haggle!
+  const { price, half, full } = s.last!
+  return { of: s.pile.length, hits: hits(s), half: Math.max(1, Math.round(price * half)), full: Math.max(1, Math.round(price * full)) }
+}
+
+const hits = (s: Haggle): number => s.pile.filter((uid) => typesOf(s.cards[uid]!).includes('CHARM')).length
 
 export function callHalf(h: Hand): void {
   if (h.emit) h.emit({ e: 'shout', for: 'half' })

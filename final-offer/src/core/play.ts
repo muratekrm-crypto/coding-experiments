@@ -1,5 +1,5 @@
 import { takeBeads } from './beads.ts'
-import { fill, HOLE, putInHand, reshuffle, typesOf, vanish } from './cards.ts'
+import { fill, HOLE, moveCard, putInHand, reshuffle, typesOf } from './cards.ts'
 import type { BeadBend, Playing } from './defs.ts'
 import type { Hand } from './hand.ts'
 import { owners } from './hooks.ts'
@@ -159,7 +159,6 @@ function finish(h: Hand): void {
   card.grown = 0
   // It may be back in the hand already.
   if (s.inPlay >= 0) putAway(h, card)
-  s.inPlay = -1
   if (!h.live) return
   if (s.grab) {
     s.grab = false
@@ -170,12 +169,9 @@ function finish(h: Hand): void {
 }
 
 function putAway(h: Hand, card: Card): void {
-  const { s } = h
   const def = trickDef(card.id)
-  if (def.once || def.junk || (card.ribbon && ribbonDef(card.ribbon).once)) {
-    s.gone.push(card.uid)
-    vanish(h, card)
-  } else s.discard.push(card.uid)
+  const gone = def.once || def.junk || (card.ribbon && ribbonDef(card.ribbon).once)
+  moveCard(h, card.uid, gone ? 'gone' : 'discard')
 }
 
 /** A trick is thrown away unsaid (rules.md 6). */

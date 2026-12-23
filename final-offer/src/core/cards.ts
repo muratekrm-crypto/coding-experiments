@@ -28,7 +28,7 @@ export function newCard(s: Haggle, like: Omit<Card, 'uid'>): Card {
 }
 
 /** Takes a trick out of wherever it is. */
-function lift(s: Haggle, uid: number): Place | '' {
+function lift(s: Haggle, uid: number): Place | 'play' | '' {
   const at = s.hand.indexOf(uid)
   if (at >= 0) {
     s.hand[at] = HOLE
@@ -40,8 +40,9 @@ function lift(s: Haggle, uid: number): Place | '' {
     s[place].splice(i, 1)
     return place
   }
-  if (s.inPlay === uid) s.inPlay = -1
-  return ''
+  if (s.inPlay !== uid) return ''
+  s.inPlay = -1
+  return 'play'
 }
 
 /** Moves a trick. Into the pile it goes to a random place. Returns false if it was there already. */
@@ -77,7 +78,7 @@ export function reshuffle(h: Hand): void {
   if (s.pile.length || !s.discard.length) return
   s.pile = shuffle(h.run, 'table', s.discard)
   s.discard = []
-  if (h.emit) h.emit({ e: 'shuffle', n: s.pile.length })
+  if (h.emit) h.emit({ e: 'shuffle', n: s.pile.length, of: 'discard' })
 }
 
 /** Draws one trick into the first gap. The next trick is the last of `pile`. */
@@ -126,7 +127,7 @@ export function onePile(h: Hand): void {
   s.pile = shuffle(h.run, 'table', [...s.pile, ...inHand(s), ...s.discard])
   s.hand = []
   s.discard = []
-  if (h.emit) h.emit({ e: 'shuffle', n: s.pile.length })
+  if (h.emit) h.emit({ e: 'shuffle', n: s.pile.length, of: 'everything' })
 }
 
 /** The wind takes a trick out of the hand, any one; another one is drawn at once. */

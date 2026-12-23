@@ -331,7 +331,16 @@ export class Hand {
     this.run.favours = Math.max(0, from + n)
     if (this.emit && this.run.favours !== from) this.emit({ e: 'favours', from, to: this.run.favours, by: this.by })
   }
-  /** Chance: from 0 up to 1, and a whole number from 0 up to n − 1. */
-  roll(stream: Stream = 'table'): number { return roll(this.run, stream) }
-  dice(n: number, stream: Stream = 'table'): number { return dice(this.run, stream, n) }
+  /** Chance: a whole number from 0 up to n − 1. Everybody sees it fall. */
+  dice(n: number, stream: Stream = 'table'): number {
+    const got = dice(this.run, stream, n)
+    if (this.emit) this.emit({ e: 'dice', n, got, by: this.by })
+    return got
+  }
+  /** Chance with a probability from 0 to 1. */
+  chance(p: number, stream: Stream = 'table'): boolean {
+    const yes = roll(this.run, stream) < p
+    if (this.emit) this.emit({ e: 'dice', n: 0, got: yes ? 1 : 0, by: this.by })
+    return yes
+  }
 }

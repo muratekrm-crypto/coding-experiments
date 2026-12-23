@@ -6,7 +6,7 @@ import { callFull, callHalf, lastCall } from './last.ts'
 import { favourCost, mayReach, maySell, picks, usable } from './legal.ts'
 import { lookedAt, play, swallow, take } from './play.ts'
 import { endRun, giveSeat, lose, sell, thank } from './sale.ts'
-import { meet, shake, shakeOdds, shakeOn } from './shake.ts'
+import { meet, shake, shakeOn } from './shake.ts'
 import { startHaggle } from './state.ts'
 import type { Action, Haggle, RunState } from './types.ts'
 
@@ -74,7 +74,7 @@ function talk(h: Hand, action: Action): boolean {
 
 function shaking(h: Hand, action: Action): boolean {
   if (action.a === 'shake') {
-    shake(h, shakeOdds(h.run))
+    shake(h)
     shakeOn(h)
     return true
   }
