@@ -40,7 +40,7 @@ A small, exact, fast engine that the whole game stands on. Forty customers, 116 
    t.play('silly'); expect(t.tile).toBe(4); expect(t.gain).toBe(t.printed('silly'))
    ```
 
-   It can set hand, pile order, tile, slipper, beads, mult, piles, marks, stools, goods, ribbons, season, and expects events by pattern.
+   It can set hand, pile order, tile, carried number, beads, mult, piles, marks, stools, goods, ribbons, season, and expects events by pattern.
 9. **Proof that the hooks are enough.** As fixtures in `tests/core/`, implement at least these lines of `content.md` and test them: customers Contrarian, Critic, Gambler, Auntie, Kid, Shy One, Parrot, Strong Man, White Gloves, Fortune Teller, Tour Guide (gift with a button), Judge, Hiccupper, Couple, Parents, Waiting Man, Twins, Magician, Ghost, Rival, Madam Carat, Ambassador, Matriarch, Duchess, Admiral, Philosopher; tricks Walk With Me, Say It Again, Read the Coffee Grounds, The Whole Street Heard, And Don't Come Back!, The Samovar, Too Hot to Drink, There Is Another Buyer, The Truth, Auction!, Fast Talk, Where Was I?, The Speech, Take It It's Free!, A Broken Man, Polish Something, A Silence Between Friends, Everything Must Go, Shake on It!, Never Let Go, I Have Eleven Cousins, The Twin Brother; goods Backgammon Set, Clock, Reading Glasses, Chess Set, Rolled-Up Carpet, Map, Half a Chandelier, Suitcase; all twelve ribbons. Write them the way content files will look; other tasks will move them there.
 
 ## Tests

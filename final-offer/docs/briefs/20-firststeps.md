@@ -8,6 +8,6 @@ You own `src/app/teach.ts`, `src/content/lines/hikmet.ts`, `src/view/engine/hove
 
 Moments (one line each, once per player): the first trick; the first step back; the doorstep ("One trick, my friend. Then she is gone."); the first homecoming; the last bead of a string; the hands; the first risky shake; the first last call; the rent and the biscuit; the soft spot; the first favour. If the player does the opposite of what a line suggests, that is fine too.
 
-**Hover cards.** One sentence and at most one small picture for anything on screen: customer, habit, beads, tile, slipper, tag, rent, biscuits, favours, pile, regulars. The same word for the same thing everywhere (`docs/design.md` 11).
+**Hover cards.** One sentence and at most one small picture for anything on screen: customer, habit, beads, tile, the number they carry, tag, rent, biscuits, favours, pile, regulars. The same word for the same thing everywhere (`docs/design.md` 11).
 
 **Check.** A new agent who has never seen the project plays two customers through screenshots only, then explains the rules in its own words; the lead marks every wrong or missing rule. Repeat until nothing essential is missing.

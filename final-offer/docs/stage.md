@@ -23,7 +23,7 @@ What is where, what moves when, and how it feels. Coordinates are on the logical
 | Thing | Where | Notes |
 |---|---|---|
 | Runner | x 262 to 1126, tiles 144 wide, y 404 to 450 | six tiles; a seventh makes all of them narrower. On tiles 1 to 5 lies a **number**, stitched on with a few threads; the doorstep is saffron. A number that has been brought home leaves a bare patch with loose threads. Every better carpet is finer and brighter than the last: everyday stripes, the good one, the one from the window, grandmother's, the one the museum thinks is a copy |
-| The number they carry | at the customer's hand, on a string, about 60 wide | the best number they have passed. It jumps from the carpet into their hand when they step on or over it (a lost slipper stays on its tile), and beside it, small and saffron, **what the price would be if they came home now: "home 2,940"**. Nothing in the hand at the counter |
+| The number they carry | at the customer's hand, on a string, about 60 wide | the best number they have passed. It jumps from the carpet into their hand when they step on or over it, a better one replaces it, and beside it, small and saffron, **what the price would be if they came home now: "home 2,940"**. Nothing in the hand at the counter |
 | Counter and shopkeeper | x 20 to 250 | the goods stand on the counter, their worth on a small label |
 | Customer | feet on the runner, 300 to 370 high | faces the counter; on the doorstep half turned to the door |
 | Regulars | in the back between the arches, x 330, 510, 690, 870 (1050), about 160 high, sitting | slightly out of focus and pale until they act: then they are pressed to the cloth, sharp and coloured, hop, and show what they did |
@@ -63,7 +63,7 @@ Natural lengths; the director shortens them when more is waiting, and a new comm
 | price up | 220 to 500 | the number rolls, the tag swings on its cord by the size of the jump; small coins spin up; the audience answers from ×5 on | ticks rising with the number |
 | price down | 250 | the tag drops a little, the number turns grey for a moment | wooden thud |
 | step back | 180 a tile | the customer hops, head last; a better number tears off its threads and jumps into their hand, the one they had drops back to its place | one note of the scale for each tile |
-| step closer | 170 a tile | hops back; the slipper stays where it was | notes downward |
+| step closer | 170 a tile | hops back; the number swings from their hand | notes downward |
 | held by a glass | 260 | leans back, the glass on the counter empties, stays | a gulp |
 | **homecoming** | 900 | the customer trots home, number held high, each tile lights up under them and its light runs into the price tag; they slap the number onto the tag; one frame of stillness; the price jumps; a ring runs through the cloth; then all numbers in the hand roll | run down the scale, big drum, coins |
 | the good carpet | 700 | when the last number is gone: the shopkeeper kicks a roll from behind the counter; it unrolls to the door under everybody's feet, everybody hops once, five bigger numbers pop up one after the other. He says what it is ("The good one.", "The one from the window.") | a long roll of the frame drum, five rising notes |
