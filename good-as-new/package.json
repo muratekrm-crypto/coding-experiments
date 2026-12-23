@@ -1,0 +1,28 @@
+{
+  "name": "good-as-new",
+  "version": "0.0.1",
+  "private": true,
+  "description": "A first-person 3D game about running one small repair shop in a Turkish car repair street.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:bench": "vite build --mode bench",
+    "preview": "vite preview",
+    "types": "tsc",
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "check": "npm run types && npm run test"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/three": "^0.188.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

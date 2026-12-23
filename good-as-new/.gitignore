@@ -1,0 +1,7 @@
+node_modules
+/dist*
+/.vite
+shots
+.venv
+__pycache__
+*.blend1
