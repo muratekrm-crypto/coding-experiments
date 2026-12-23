@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { Ctx, Module } from '../../src/app';
 import { frontOf } from '../../src/sim/state/shop';
 import type { Command } from '../../src/sim/types';
+import { createMeter } from '../lib/effort';
 import { startLab, SIZE, type Lab } from './lab';
 
 /** A picture that only remembers what it was told in each frame. */
@@ -233,17 +234,12 @@ describe('speed', () => {
     const { frame, ctx } = lab.app;
     lab.down('KeyW');
     for (let i = 0; i < 300; i++) frame(1 / 60);
-    const times: number[] = [];
+    const meter = createMeter();
     for (let i = 0; i < 900; i++) {
       lab.move(9, i % 60 < 30 ? 3 : -3);
-      const tick = ctx.sim.state.tick;
-      const start = performance.now();
-      frame(1 / 60);
-      if (ctx.sim.state.tick === tick) times.push(performance.now() - start);
+      const { tick } = ctx.sim.state;
+      meter.run(() => frame(1 / 60), () => ctx.sim.state.tick === tick);
     }
-    times.sort((a, b) => a - b);
-    const middle = times[Math.floor(times.length / 2)] ?? Infinity;
-    // The machine is shared: the middle is ours, the slowest ones are others'.
-    expect(middle).toBeLessThan(0.3);
+    expect(meter.usual()).toBeLessThan(0.3);
   });
 });

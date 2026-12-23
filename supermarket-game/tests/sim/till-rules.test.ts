@@ -8,6 +8,7 @@ import { inHandsOfCustomer, patienceOf, servedAt, sizeOnBelt, tillSpecOf } from 
 import { systems } from '../../src/sim/systems/index';
 import type { SimSystem } from '../../src/sim/types';
 import { audit } from '../../src/test/audit';
+import { costOf } from '../lib/effort';
 import { eventsOf, letGoOff, must, refused } from './shop-helpers';
 import {
   BISCUITS, JAM, join, move, onBelt, openShop, PEAS, purseOf, serveUntil, setOdds, shopFor, stand, SUGAR, takeFromShelf, TEA, TOMATOES, until,
@@ -525,12 +526,6 @@ it('a tick with a full belt and two customers takes less than 0.05 ms', () => {
   for (let i = 0; i < 100; i++) sim.tick();
   expect(till.belt.length).toBeGreaterThan(8);
   const quiet = systems.map((system): SimSystem => (['tills', 'clock'].includes(system.id) ? system : { ...system, tick: () => undefined }));
-  let best = Infinity;
-  for (let round = 0; round < 12; round++) {
-    const ticking = loadSim(JSON.parse(JSON.stringify(sim.state)), { systems: quiet });
-    const start = performance.now();
-    for (let i = 0; i < 100; i++) ticking.tick();
-    best = Math.min(best, (performance.now() - start) / 100);
-  }
-  expect(best).toBeLessThan(0.05);
+  const ticking = loadSim(JSON.parse(JSON.stringify(sim.state)), { systems: quiet });
+  expect(costOf(() => ticking.tick(), { turns: 10 })).toBeLessThan(0.05);
 });

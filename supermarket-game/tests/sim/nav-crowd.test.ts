@@ -1,5 +1,6 @@
 /** A shop full of people, watched by the same eyes as in tools/lab-walking.mjs, which plays whole days. */
 import { describe, expect, it } from 'vitest';
+import { costOf } from '../lib/effort';
 import { startCrowd, watch, type Crowd, type Report } from './walk-lab';
 
 /** What has to be true of every crowd. */
@@ -36,13 +37,7 @@ describe('a crowd', () => {
     const sim = startCrowd({ shoppers: 50 }, 2);
     for (let t = 0; t < 250; t++) sim.tick();
     expect(Object.keys(sim.state.bodies).length).toBeGreaterThan(50);
-    const times: number[] = [];
-    for (let t = 0; t < 250; t++) {
-      const begin = performance.now();
-      sim.tick();
-      times.push(performance.now() - begin);
-    }
-    // Usually 0.3 ms. The limit is far away, because other programs may be running.
-    expect(times.toSorted((a, b) => a - b)[125]).toBeLessThan(1.5);
+    // Usually 0.5 ms.
+    expect(costOf(() => sim.tick(), { slices: 250 })).toBeLessThan(1.2);
   });
 });
