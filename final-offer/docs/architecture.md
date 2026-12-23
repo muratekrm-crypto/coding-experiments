@@ -137,8 +137,10 @@ A rule that acts calls `h.acts(this)` first, so that its owner hops on the stool
 - Logical stage of 1280 × 720, scaled to the window; the frame's pattern fills what is left. Text is rendered at device resolution.
 - Layers from back to front: `wall · cloth (light shader) · far shadows · set pieces · puppets · carpet · props · front light · frame · receipt, tag, bubble · hand · audience · overlay`.
 - **Director:** turns events into a timeline of beats. Each beat has a natural length, a minimum length and a sound cue. A run of beats longer than 2.5 seconds is accelerated. Speeds 1×, 2×, 4×, skip. `director.idle` is a promise used by tests.
-- **Motion:** `spring()` for anything that hangs, stands or is held; `to()` for travel. Puppets are trees of joints; an *action* (hop, lean, gasp, shrug, sip, shout, shake …) kicks springs, moods set rest poses.
+- **Motion:** `spring()` for anything that hangs, stands or is held; `to()` for travel; `script()` for stories. `hurry()` jumps to the end without skipping a step. Puppets are trees of joints; an *action* (hop, lean, gasp, shrug, sip, shout, shake …) kicks springs, moods set rest poses.
 - **Focus pull:** `presence` from 0 (large, blurred, grey) to 1 (sharp, coloured) for every hide object.
+- **Engine:** `src/view/engine/index.ts` is the surface for everybody else, `view-howto.md` the manual. `createEngine()` gives `{ stage, clock, input, scenes, feel, settings, errors, idle() }`. A scene is `(context) => ({ enter(params), leave?(), command?(cmd), update?(dt) })`; what it takes from its context ends with it.
+- **Clock:** the only source of time and of cosmetic random numbers. Live, or by hand: `clock.manual(seed)`, `clock.step(ms)` is one frame and one picture. Controls run in real time, scenes in game time (speed, hit stop).
 - **Input:** pointer and keyboard go through one map of commands; everything reachable by keyboard shows its key when hovered or when Tab is pressed.
 
 ## 6. Art
@@ -155,7 +157,7 @@ A rule that acts calls `h.acts(this)` first, so that its owner hops on the stool
 
 ```ts
 { version, state(), legal(), act(a), newRun(setup), load(json), save(), speed(n), idle(): Promise<void>,
-  scene(name, params), events(since), errors(), rects() /* clickable things on screen */ }
+  scene(name, params), events(since), errors(), rects() /* clickable things on screen, each with a point `at` that a click reaches */ }
 ```
 
 URL: `?seed=…&speed=8&scene=…&mute`. `tools/play.mjs` plays with real mouse and keyboard through `rects()`, `tools/shots.mjs` takes stills and strips of consecutive frames.
