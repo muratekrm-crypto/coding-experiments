@@ -2,7 +2,7 @@
 
 Everything that has to be done, in order, with proof for each step. A new session can carry on from this file alone: read `brief.md`, then this file from the top, then continue with the first open task whose dependencies are done.
 
-**Now:** milestone 1, foundation. A01 is done. Running since 23 December 2026: A02, A05, A06, A10, A11, A15, B13, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17 and B01 to B13.
+**Now:** milestone 1, foundation. A01 is done. Running since 23 December 2026: A02, A05, A06, A10, A11, A15, B13, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17 and B01 to B19 (B14 to B16 share `looks.md`, all reviews use `critic.md`).
 **Decided while building:** prices belong to products, not to slots (A01). Boxes show front and right side on their label picture and repeat them behind (`LabelArea` in `src/data/types.ts`).
 **Published build:** none yet. *(Artifact link, slug and version go here.)*
 
@@ -254,7 +254,7 @@ Level 4 · after: B07 to B13, B17 · **todo**
 
 #### B19 Critic
 Level 4 · after: B18, A17 · **todo**
-**Goal and check.** See *Closing a milestone*, step 5.
+**Goal and check.** See *Closing a milestone*, step 5, and `briefs/critic.md`.
 
 ---
 
