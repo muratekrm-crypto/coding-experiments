@@ -44,8 +44,8 @@ function bendRent(run: RunState, slot: number, rules: By[]): number {
   return Math.round(rules.reduce((rent, by) => ruleOf(by)?.rent?.(rent, run) ?? rent, RENT[run.day]?.[slot] ?? 0))
 }
 
-/** Sets the table (rules.md 1). */
-export function startHaggle(run: RunState, cust: string, goods: string, emit?: Emit): void {
+/** Sets the table (rules.md 1). `first` are the tricks that are drawn first, if that is not left to chance. */
+export function startHaggle(run: RunState, cust: string, goods: string, emit?: Emit, first: readonly string[] = []): void {
   const customer = customerDef(cust)
   const keeper = run.keeper ? keeperDef(run.keeper) : undefined
   const runner = newRunner(keeper?.tiles ?? TILES)
@@ -78,7 +78,7 @@ export function startHaggle(run: RunState, cust: string, goods: string, emit?: E
     emit({ e: 'runner', numbers: numbersOf(s) })
   }
   carryBest(h)
-  deal(h)
+  deal(h, first)
   for (const owner of owners(h, 'start')) owner.rule.start!(owner)
   startString(h)
   fill(h)
@@ -99,11 +99,15 @@ function cardOf(card: RunState['deck'][number], uid: number): Card {
 }
 
 /** The first hand: Slip-Knot tricks come first, and there is a PRICE and a CHARM trick if the deck has them. */
-function deal(h: Hand): void {
+function deal(h: Hand, stacked: readonly string[]): void {
   const { s } = h
   const first = (uid: number): boolean => isFirst(s.cards[uid]!)
   const pile = shuffle(h.run, 'table', s.cards.map((card) => card.uid))
   s.pile = [...pile.filter((uid) => !first(uid)), ...pile.filter(first)]
+  for (const id of stacked.toReversed()) {
+    const at = s.pile.findIndex((uid) => s.cards[uid]!.id === id)
+    if (at >= 0) s.pile.push(...s.pile.splice(at, 1))
+  }
   const hand = s.pile.splice(-s.handSize).reverse()
   want(s, hand, 'PRICE', 'CHARM')
   want(s, hand, 'CHARM', 'PRICE')

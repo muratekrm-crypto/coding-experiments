@@ -77,7 +77,19 @@ describe('the door', () => {
   it('the very first customer can be asked for, and then comes alone', () => {
     const run = open({ first: { cust: 'fil', goods: 'lamp' } })
     expect(run.week!.door).toEqual([{ cust: 'fil', goods: 'lamp', friend: '', memory: '' }])
+    run.favours = 9
+    expect(legal(run)).toEqual([{ a: 'door', i: 0 }])
     expect(until(run, 'door', 0, 1).week!.door).toHaveLength(2)
+  })
+
+  it('and the first tricks you draw with them can be laid in order', () => {
+    const pile = ['base-shout', 'base-cup', 'own', 'base-shout', 'base-home', 'base-turn', 'base-cup']
+    for (const seed of seeds.slice(0, 10)) {
+      const run = open({ seed, first: { cust: 'fil', goods: 'lamp', pile } })
+      act(run, { a: 'door', i: 0 })
+      const { cards, hand, pile: rest } = run.haggle!
+      expect([...hand, ...rest.toReversed()].slice(0, 7).map((uid) => cards[uid]!.id)).toEqual(pile)
+    }
   })
 
   it('a favour brings two others: 1, then 2, then 4; the next door begins at 1 again', () => {

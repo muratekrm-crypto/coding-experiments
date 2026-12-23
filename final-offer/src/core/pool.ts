@@ -51,7 +51,7 @@ function drawRarity(run: RunState, stream: Stream, least: Rarity): Rarity {
 
 /** Different ribbons of those that can turn up in this run. */
 export function drawRibbons(run: RunState, stream: Stream, n: number, not: readonly string[] = []): string[] {
-  const ribbons = shuffle(run, stream, [...run.week!.ribbons])
+  const ribbons = shuffle(run, stream, [...run.week!.known])
   return [...ribbons.filter((id) => !not.includes(id)), ...ribbons.filter((id) => not.includes(id))].slice(0, n)
 }
 

@@ -389,11 +389,11 @@ export interface Visitor extends Meeting {
 export interface Week {
   /** Known since before the run: who remembers what, and the ribbons that can turn up. */
   readonly memory: Readonly<Record<string, Memory>>
-  readonly ribbons: readonly string[]
+  readonly known: readonly string[]
   /** The week is won after the night of this day; 0 is Monday. */
   readonly lastDay: number
-  /** Who comes first of all, and alone; null once they have, or if nobody was asked to. */
-  first: Meeting | null
+  /** Who comes first of all; null once they are in, or if nobody was asked to. */
+  first: FirstMeeting | null
   /** Everybody who has stood at your door. */
   seen: readonly string[]
   /** Today's Big Name; empty if there is none. */
@@ -403,7 +403,7 @@ export interface Week {
   /** Tricks to choose from, in phase `offer`. */
   tricks: readonly string[]
   /** Ribbons to choose from, in phase `ribbon`. */
-  choice: readonly string[]
+  ribbons: readonly string[]
   stand: Stand | null
   /** Tonight's letter and encounter; empty if there is none. */
   letter: string
@@ -434,6 +434,11 @@ export interface Stand {
   readonly forgot: number
 }
 
+/** Somebody who comes first of all, and alone. `pile` are the first tricks you draw, in this order; the rest is shuffled. */
+export interface FirstMeeting extends Meeting {
+  pile?: readonly string[]
+}
+
 /** What a run begins with. Together with the list of actions it is the whole run. */
 export interface WeekSetup {
   seed: number
@@ -447,8 +452,7 @@ export interface WeekSetup {
   memory?: Record<string, Memory>
   /** Ribbons that can turn up; all of them if nothing is said. */
   ribbons?: string[]
-  /** Who comes first of all, and alone. */
-  first?: Meeting
+  first?: FirstMeeting
   /** A shorter week: 1 is only Monday. */
   days?: number
 }

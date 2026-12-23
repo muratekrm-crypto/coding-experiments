@@ -12,8 +12,8 @@ export function newWeek(setup: WeekSetup, emit?: Emit): RunState {
   const { seed, keeper, themes, seasons = [], first = null, memory = {}, days = LAST_DAY + 1 } = setup
   const run = newRun({ seed, keeper, themes, seasons, deck: [], queue: [] })
   run.week = {
-    memory, ribbons: setup.ribbons ?? every.ribbons().map((def) => def.id), lastDay: days - 1, first,
-    seen: [], big: '', door: [], tricks: [], choice: [], stand: null, letter: '', alley: '', spent: 0, night: false,
+    memory, known: setup.ribbons ?? every.ribbons().map((def) => def.id), lastDay: days - 1, first,
+    seen: [], big: '', door: [], tricks: [], ribbons: [], stand: null, letter: '', alley: '', spent: 0, night: false,
     today: [], tomorrow: [], nights: [], letters: [], learned: [], forgotten: [], biscuits: 0, stool: false,
   }
   run.deck = firstDeck(run, setup).map((card, uid) => (typeof card === 'string' ? { uid, id: card } : { ...card, uid }))

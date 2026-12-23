@@ -81,7 +81,7 @@ export function legalBetween(run: RunState): Action[] {
   switch (run.phase) {
     case 'door': return [...week.door.map((_, i): Action => ({ a: 'door', i })), ...again]
     case 'offer': return [...week.tricks.map((_, i): Action => ({ a: 'learn', i })), { a: 'skip' }, ...again]
-    case 'ribbon': return [...ties(run, week.choice, (i, uid) => ({ a: 'tie', i, uid })), { a: 'skip' }, ...again]
+    case 'ribbon': return [...ties(run, week.ribbons, (i, uid) => ({ a: 'tie', i, uid })), { a: 'skip' }, ...again]
     case 'market': return [...wares(run), ...again, { a: 'go' }]
     case 'alley': {
       const actions = alleyActions(run)
@@ -166,10 +166,10 @@ function dealAgain(run: RunState, emit?: Emit): void {
 }
 
 function takeOffer(run: RunState, action: Action, emit?: Emit): boolean {
-  const { tricks, choice } = run.week!
+  const { tricks, ribbons } = run.week!
   if (action.a === 'skip') skip(run, emit)
   else if (action.a === 'learn' && run.phase === 'offer' && tricks[action.i]) learn(run, action.i, emit)
-  else if (action.a === 'tie' && run.phase === 'ribbon' && choice[action.i] && hasBare(run, action.uid)) tie(run, action.i, action.uid, emit)
+  else if (action.a === 'tie' && run.phase === 'ribbon' && ribbons[action.i] && hasBare(run, action.uid)) tie(run, action.i, action.uid, emit)
   else return false
   return true
 }

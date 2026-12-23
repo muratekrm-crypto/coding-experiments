@@ -100,12 +100,12 @@ describe('one of three ribbons after the Big Name', () => {
   it('three different ones, tied to a trick of your choice; then it is evening', () => {
     const run = big()
     expect(run.phase).toBe('ribbon')
-    const { choice } = run.week!
-    expect(new Set(choice).size).toBe(3)
+    const { ribbons } = run.week!
+    expect(new Set(ribbons).size).toBe(3)
     const { uid, id } = run.deck[4]!
     const events = told(run, { a: 'tie', i: 2, uid })
-    expect(events[0]).toEqual({ e: 'tie', uid, id, ribbon: choice[2], by: 'you' })
-    expect(run.deck[4]).toEqual({ uid, id, ribbon: choice[2] })
+    expect(events[0]).toEqual({ e: 'tie', uid, id, ribbon: ribbons[2], by: 'you' })
+    expect(run.deck[4]).toEqual({ uid, id, ribbon: ribbons[2] })
     expect(run.phase).toBe('evening')
   })
 
@@ -121,16 +121,16 @@ describe('one of three ribbons after the Big Name', () => {
 
   it('only those that the profile knows', () => {
     const run = big(5, { ribbons: ['far', 'near'] })
-    expect(run.week!.choice.toSorted()).toEqual(['far', 'near'])
+    expect(run.week!.ribbons.toSorted()).toEqual(['far', 'near'])
   })
 
   it('a favour deals others, and none of them is worth 1 favour', () => {
     const run = big()
     run.favours = 1
-    const before = run.week!.choice
+    const before = run.week!.ribbons
     act(run, { a: 'again' })
     // Five ribbons in this bazaar: the two others come first.
-    expect(run.week!.choice.filter((id) => !before.includes(id))).toHaveLength(2)
+    expect(run.week!.ribbons.filter((id) => !before.includes(id))).toHaveLength(2)
     act(run, { a: 'skip' })
     expect([run.favours, run.phase]).toEqual([1, 'evening'])
   })

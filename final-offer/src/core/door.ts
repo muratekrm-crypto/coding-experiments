@@ -15,7 +15,6 @@ export function openDoor(run: RunState, emit?: Emit): void {
   run.phase = 'door'
   week.spent = 0
   const { first } = week
-  week.first = null
   if (first) week.door = [visitor(run, customerDef(first.cust), first.goods, '')]
   else if (isBig(run)) week.door = [visitor(run, customerDef(week.big), drawGoods(run, []), '')]
   else week.door = drawPeople(run, count(run, 'door', DOOR_ROOM))
@@ -29,17 +28,20 @@ export function otherPeople(run: RunState, emit?: Emit): void {
   knock(run, emit)
 }
 
-/** There is somebody else who could come. The Big Name is who they are. */
-export const mayKnock = (run: RunState): boolean => !isBig(run) && candidates(run).length >= run.week!.door.length
+/** There is somebody else who could come. A Big Name is a Big Name, and who was asked for stays. */
+export const mayKnock = (run: RunState): boolean => !isBig(run) && !run.week!.first && candidates(run).length >= run.week!.door.length
 
 export function callIn(run: RunState, i: number, emit?: Emit): void {
-  const { cust, goods, memory } = run.week!.door[i]!
-  run.week!.door = []
+  const week = run.week!
+  const { cust, goods, memory } = week.door[i]!
+  const pile = week.first?.pile
+  week.first = null
+  week.door = []
   run.phase = 'haggle'
   if (emit) emit({ e: 'called', i, cust })
   if (memory && emit) emit({ e: 'memory', cust, what: memory })
   if (memory === 'cheap') new Shop(run, emit, `cust:${cust}`).favours(1)
-  startHaggle(run, cust, goods, emit)
+  startHaggle(run, cust, goods, emit, pile)
 }
 
 /** What somebody at the door would be like at the table: exact, whatever rules are in force. */

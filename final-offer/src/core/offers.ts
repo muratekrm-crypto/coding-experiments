@@ -16,8 +16,8 @@ export function dealTricks(run: RunState, emit?: Emit): void {
 export function dealRibbons(run: RunState, emit?: Emit): void {
   const week = run.week!
   run.phase = 'ribbon'
-  week.choice = drawRibbons(run, 'offers', RIBBON_CHOICE, week.choice)
-  if (emit) emit({ e: 'ribbons', ribbons: week.choice, n: week.spent })
+  week.ribbons = drawRibbons(run, 'offers', RIBBON_CHOICE, week.ribbons)
+  if (emit) emit({ e: 'ribbons', ribbons: week.ribbons, n: week.spent })
 }
 
 /** Who does it, when it is the player: learning, tying, buying. */
@@ -29,7 +29,7 @@ export function learn(run: RunState, i: number, emit?: Emit): void {
 }
 
 export function tie(run: RunState, i: number, uid: number, emit?: Emit): void {
-  you(run, emit).tie(uid, run.week!.choice[i]!)
+  you(run, emit).tie(uid, run.week!.ribbons[i]!)
   clear(run)
 }
 
@@ -41,7 +41,7 @@ export function skip(run: RunState, emit?: Emit): void {
 function clear(run: RunState): void {
   const week = run.week!
   week.tricks = []
-  week.choice = []
+  week.ribbons = []
 }
 
 /** One ribbon per trick, and none on junk. */
