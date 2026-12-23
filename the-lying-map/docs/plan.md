@@ -2,7 +2,8 @@
 
 The single source of truth for what is done and what is next. A new session can carry on from this file alone.
 
-**State:** milestone 0 is open. No game code exists yet.
+**State:** milestone 0 is open: the five rule sketches are being built. The skeleton (1.1) runs alongside because it does not depend on the choice of rules.
+The look is settled and proven by a live study (`sketches/look/`, pictures in `docs/art/`).
 **Build link:** none yet (first published at the end of milestone 0, then always the same link).
 **Branch:** `claude/eager-brown-dl8ike`. Everything lives in `the-lying-map/`; nothing else in the repo is touched.
 
@@ -47,12 +48,12 @@ Each milestone from 1 on ends with these five tasks. They are repeated until the
 
 | ID | Task and goal | Owns | Needs | Check | Lvl | Status |
 |---|---|---|---|---|---|---|
-| 0.1 | **Player harness.** A real browser that stays open and obeys shell commands (shot, move, drag, keys, wheel, wait, frame strip), for blind players and for the lead. Plus the page that lists the sketches | `tools/player/`, `sketches/index.html` | – | Lead plays a sketch start to finish through it, seeing only pictures | 3 | todo |
-| 0.2 | **Sketch A, stamps.** Marks on places; move the marks | `sketches/a-stamps/` | – | `node check.mjs` in its folder proves each puzzle and its point in under a minute; lead plays all; report answers the questions in design 2.5 | 4 | todo |
-| 0.3 | **Sketch B, lines and names.** Names fill places up to the lines | `sketches/b-lines-names/` | – | same | 4 | todo |
-| 0.4 | **Sketch C, contours.** Closed loops lift the land; water finds the hollows | `sketches/c-contours/` | – | same | 4 | todo |
-| 0.5 | **Sketch D, loose ink.** Freehand watercolour with a fixed volume | `sketches/d-loose-ink/` | – | same (solutions replayed; search by sampling) | 4 | todo |
-| 0.6 | **Sketch E, the key.** Only the legend changes | `sketches/e-key/` | – | same | 4 | todo |
+| 0.1 | **Player harness.** A real browser that stays open and obeys shell commands (shot, move, drag, keys, wheel, wait, frame strip), for blind players and for the lead. Plus the page that lists the sketches | `tools/player/`, `sketches/index.html` | – | Lead plays a sketch start to finish through it, seeing only pictures | 3 | running |
+| 0.2 | **Sketch A, stamps.** Marks on places; move the marks | `sketches/a-stamps/` | – | `node check.mjs` in its folder proves each puzzle and its point in under a minute; lead plays all; report answers the questions in design 2.5 | 4 | running |
+| 0.3 | **Sketch B, lines and names.** Names fill places up to the lines | `sketches/b-lines-names/` | – | same | 4 | running |
+| 0.4 | **Sketch C, contours.** Closed loops lift the land; water finds the hollows | `sketches/c-contours/` | – | same | 4 | running |
+| 0.5 | **Sketch D, loose ink.** Freehand watercolour with a fixed volume | `sketches/d-loose-ink/` | – | same (solutions replayed; search by sampling) | 4 | running |
+| 0.6 | **Sketch E, the key.** Only the legend changes | `sketches/e-key/` | – | same | 4 | running |
 | 0.7 | **Blind play of the sketches.** One fresh player per sketch: explain the rules after two sheets, then solve on | `docs/playtests/m0-*.md` | 0.1 to 0.6 | Five records, each with rules in the player's own words, and every misreading | 3 | todo |
 | 0.8 | *Lead:* choose, write the result into `design.md`, re-cut milestone 1, write `architecture.md`, publish the sketches | docs | 0.7 | The choice follows from the records | – | todo |
 
@@ -64,7 +65,7 @@ Each milestone from 1 on ends with these five tasks. They are repeated until the
 
 | ID | Task and goal | Owns | Needs | Check | Lvl | Status |
 |---|---|---|---|---|---|---|
-| 1.1 | **Skeleton.** TypeScript, three.js, bundling to one folder that runs from disk, tests, type check, dev server | `package.json`, `tsconfig.json`, `tools/build.mjs`, `src/main.ts`, `index.html` | 0.8 | `npm run build`, `npm test`, `npm run check` pass; page opens from disk without error | 2 | todo |
+| 1.1 | **Skeleton.** TypeScript, three.js, bundling to one folder that runs from disk, tests, type check, dev server | `package.json`, `tsconfig.json`, `tools/build.mjs`, `src/main.ts`, `index.html` | 0.8 | `npm run build`, `npm test`, `npm run check` pass; page opens from disk without error | 2 | running |
 | 1.2 | **The rules module.** Sheet format, places, wetness, feet, actions, history, exactly as design 2.2. No screen code | `src/core/`, `tests/core/` | 1.1 | Tests cover every sentence and edge case; 1 million random actions keep ink conserved and never trap the player | 4 | todo |
 | 1.3 | **Solver and shortcut finder** on the rules module: all shortest solutions, solutions that avoid a named idea, use of all cores | `tools/solve/` | 1.2 | Finds known solutions of the chosen sketch; a five-stroke sheet in under a minute | 4 | todo |
 | 1.4 | **The shared stage.** One canvas; paper and land fed by the same curves, place masks, waves and clock; plain materials; test mode (`window.game`) | `src/view/stage/`, `src/game/session.ts`, `src/game/testmode.ts` | 1.2 | A change on the paper and in the land starts on the same frame and covers the same shape (measured from pixels); undo runs it backwards; 60 fps with room to spare | 5 | todo |
@@ -171,3 +172,5 @@ Each milestone from 1 on ends with these five tasks. They are repeated until the
 | Date | What |
 |---|---|
 | 2026-12-23 | Brief saved, research written, design version 1, this plan |
+| 2026-12-23 | Look study: still picture, lettering, then live paper and land from one shared texture. Technique chosen: painted plane, ribbons, pen-drawn sprites |
+| 2026-12-23 | Architecture draft and shared agent brief written; sketches A to E, player harness and skeleton started |
