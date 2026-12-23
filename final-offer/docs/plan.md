@@ -28,6 +28,8 @@ Longer briefs live in `docs/briefs/`: `00-common.md` for everybody, then one fil
 | 2 | follows a pattern that already exists | opus | medium |
 | 1 | filling in data, text, batches of small fixes | sonnet | max |
 
+At `max` two builders planned until they were cut off, with nothing on disk. Level 5 therefore runs with `xhigh`, a brief in small steps and a commit after each, until that stops being enough.
+
 A task that fails its check twice goes up one level to a new agent. Independent tasks run in parallel, each in its own git worktree; two agents never edit the same file at once. Fresh worktrees start from `main`: the first step is `git merge --ff-only claude/quirky-faraday-51rrbn`. The lead merges into `claude/quirky-faraday-51rrbn`, runs the check again on the merged tree, commits, pushes and updates this file.
 
 ### Ground rules for whoever builds a task
@@ -68,7 +70,9 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 | 07b | **The landlord's box.** He shows the rent, whether it is paid, and the biscuits: the meter of the game is a person | 3 | `src/art/figures/landlord.ts`, `src/art/sets/box.ts`, `src/view/haggle/landlord.ts` | 03, 05 | strip of a bitten biscuit tells its story without words; readable at 720 pixels | running |
 | 08 | **Monday's people and goods: rules.** Ten ordinary customers, Madam Carat, seven goods, with tests. | 3 | `src/content/customers/{mon,carat}.ts`, `src/content/goods/mon.ts`, `tests/content/{mon,goods-mon}.test.ts` | 02 | habit, soft spot and gift of each one tested, also against each other | open |
 | 09 | **App shell and test mode.** Controller, save with backup, settings, `window.__fo`, tools that play with real input, take stills and strips. | 3 | `src/app/**` (not `voice.ts`), `src/main.ts`, `tools/{play,shots}.mjs`, `tests/app/**` | 02, 05 | a script plays a seeded haggle by real clicks and keys, reloads in the middle and ends in the same state | open |
-| 10 | **The haggle on stage.** Director and the complete haggle scene: hand, cards, price tag, beads, thought bubble, slipper, ghost preview, receipt, seats, handshake, last call, result. | 5 | `src/view/director.ts`, `src/view/card.ts`, `src/view/haggle/**` | 02, 04, 05, 07 | play three seeds by hand; input answers within 50 ms; strips of a play, a homecoming, a shake, a break, a last call each read as one clear gesture | open |
+| 10a | **Cards and the hand.** Card with live numbers, the hand, playing by click, key and drag, every journey a card makes, close up, the pile looked through | 4 | `src/view/card.ts`, `src/view/haggle/{hand,inspect,pile}.ts` | 03, 05 | demo page played with mouse, keys and drag; strips; ten cards moving stay smooth | running |
+| 10c | **The things on the table.** Price tag with rent and ladder, beads, name plate, bubble, speech, receipt, pile and glass, money | 4 | `src/view/money.ts`, `src/view/haggle/{tag,beads,plate,bubble,speech,receipt,shelf}.ts`, `src/art/sets/table.ts` | 03b, 05 | five questions answered by one still: price, rent, what next, how long, why | running |
+| 10 | **The haggle on stage.** Director and scene: core events become beats, all parts together, ghost and forecasts, reactions, the three endings playable | 5 | `src/view/director.ts`, `src/view/haggle/{scene,…}.ts` | 02, 04, 07, 07b, 10a, 10c | play three seeds by hand; input answers within 50 ms; strips of a play, a homecoming, a shake, a break, a last call each read as one clear gesture | open |
 | 10b | **Three moments.** Handshake, last call and sale brought to clip quality | 4 | `src/view/haggle/{shake,lastcall,sale}.ts` | 10 | strips of nine moments tell their story without words; ten handshakes in a row stay pleasant | open |
 
 ## M1 Monday
