@@ -13,3 +13,10 @@ body,
 #game {
   position: relative;
 }
+/* The shop as the title shows it, until the real one is there. src/game/day takes the class away. */
+#game.starts {
+  background: center / cover url('./ui/screens/start.webp');
+}
+#game.starts > .picture {
+  visibility: hidden;
+}

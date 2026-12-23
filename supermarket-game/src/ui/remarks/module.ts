@@ -130,7 +130,8 @@ export function createRemarks(): Module {
   function look(ctx: Ctx, said: Said, width: number, height: number, dt: number): Wanted | null {
     const mouth = ctx.voices.mouthOf(said.id);
     const { project } = ctx.ui.pins;
-    if (!mouth || !project) return null;
+    // Behind the title and at night the picture is not what the player sees: nothing hangs in it.
+    if (!mouth || !project || ctx.view?.camera.scene) return null;
     const { eye, pose } = ctx.player;
     const [dx, dz] = [mouth.x - eye.x, mouth.z - eye.z];
     const far = Math.hypot(dx, dz);

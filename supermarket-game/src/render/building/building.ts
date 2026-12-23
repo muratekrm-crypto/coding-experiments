@@ -19,8 +19,8 @@ import { buildWindow } from './window';
 export interface Building {
   /** Builds again if a room was bought or a surface changed, and says so. Cheap when nothing has. */
   follow(shop: ShopState): boolean;
-  /** How strongly the lamps of the house shine on its front, 0 to 1. */
-  setLamps(brightness: number): void;
+  /** How strongly the lamps of the house shine on its front, and the one behind the curtain upstairs, 0 to 1. */
+  setLamps(brightness: number, upstairs?: number): void;
   /** As it was last built. */
   readonly house: House;
   dispose(): void;
@@ -40,15 +40,18 @@ export function createBuilding({ materials, world, casters, doors = new Set(), a
   const lamps = { value: [0, 0, 1, 0] };
   // Light that is painted on the house shines with the lamps.
   const painted = materials.get({}, { uLook: lamps });
+  const landing = { value: [0, 0, 1, 0] };
+  const lived = materials.get({}, { uLook: landing });
   const parts = {
     house: new Mesh<BufferGeometry>(undefined, painted),
+    upstairs: new Mesh<BufferGeometry>(undefined, lived),
     glass: new Mesh<BufferGeometry>(undefined, materials.get({ glass: true })),
     shadow: new Mesh<BufferGeometry>(undefined, materials.get({ depth: true })),
   };
   for (const [name, mesh] of Object.entries(parts)) {
     mesh.name = `building ${name}`;
     mesh.matrixAutoUpdate = false;
-    // The house is always in the picture, and it is one mesh.
+    // The house is always in the picture, and it is one mesh, but for the floor above.
     mesh.frustumCulled = false;
     (name === 'shadow' ? casters : world).add(mesh);
   }
@@ -77,9 +80,9 @@ export function createBuilding({ materials, world, casters, doors = new Set(), a
     const here = new Set(ids.filter((id) => shop.rooms[id] !== undefined));
     const owned = (id: RoomId) => here.has(id);
     house = { rooms: ids.filter(owned).map((id) => describe(id, shop)), owned, front: fronts.get(shop.front), doors };
-    const shell: Shell = { solid: new MeshBuilder(), glass: new MeshBuilder(), casters: new MeshBuilder(), alphabet };
+    const shell: Shell = { solid: new MeshBuilder(), upstairs: new MeshBuilder(), glass: new MeshBuilder(), casters: new MeshBuilder(), alphabet };
     buildHouse(shell, house);
-    for (const [mesh, builder] of [[parts.house, shell.solid], [parts.glass, shell.glass], [parts.shadow, shell.casters]] as const) {
+    for (const [mesh, builder] of [[parts.house, shell.solid], [parts.upstairs, shell.upstairs as MeshBuilder], [parts.glass, shell.glass], [parts.shadow, shell.casters]] as const) {
       mesh.geometry.dispose();
       mesh.geometry = builder.build();
     }
@@ -91,8 +94,8 @@ export function createBuilding({ materials, world, casters, doors = new Set(), a
       build(shop);
       return true;
     },
-    setLamps(brightness) {
-      lamps.value[1] = brightness;
+    setLamps(brightness, upstairs = brightness) {
+      [lamps.value[1], landing.value[1]] = [brightness, upstairs];
     },
     get house() {
       return house;
@@ -103,6 +106,7 @@ export function createBuilding({ materials, world, casters, doors = new Set(), a
         mesh.geometry.dispose();
       }
       painted.dispose();
+      lived.dispose();
     },
   };
 }

@@ -64,6 +64,7 @@ export const hands: Module = {
     ui.held(0.4);
     ui.hud.money.value = 12_860;
     ui.hud.carried.value = { name: 'Garden Peas', detail: '7 of 12', icon: 'carton' };
+    ui.hud.counted.value = null;             // a number here is shown in place of the money, and keeps it in sight: the day sheet counts
     ui.hud.note.value = { by: 'goal', text: 'Serve five people', done: 3, of: 5 };
   },
 };

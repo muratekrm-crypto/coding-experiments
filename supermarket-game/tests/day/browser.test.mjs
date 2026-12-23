@@ -1,0 +1,98 @@
+/** The first day of a player in a real browser: title, morning, evening, order, night. Without the shop itself, which takes a render slot. */
+import { createRequire } from 'node:module';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { openGame } from '../../tools/lib/browser.mjs';
+
+function hasBrowser() {
+  try {
+    return Boolean(createRequire(import.meta.url).resolve('playwright'));
+  } catch {
+    return false;
+  }
+}
+
+describe.skipIf(!hasBrowser())('the first day in a browser', () => {
+  let game;
+  let page;
+  beforeAll(async () => {
+    game = await openGame({ query: { test: 1, keep: 1, title: 1, blind: 1 }, width: 1280, height: 720 });
+    page = game.page;
+  }, 60_000);
+  afterAll(async () => {
+    await game?.close();
+  });
+
+  const pass = (seconds, fps = 10) => page.evaluate(([time, rate]) => __sc.advance(time, { fps: rate }), [seconds, fps]);
+  const now = () =>
+    page.evaluate(() => {
+      const { clock, orders, money, player } = __sc.state();
+      const shown = (selector) => document.querySelector(selector)?.textContent ?? null;
+      return {
+        day: clock.day, phase: clock.phase, sheet: __sc.day.sheet, underway: orders.underway.length, cash: money.cash, x: player.x, z: player.z,
+        screens: [...document.querySelectorAll('.screen:not([data-leaving])')].map((screen) => screen.getAttribute('aria-label')),
+        note: shown('.hud-note'), money: shown('.hud-money .t-price'),
+      };
+    });
+
+  it('begins with the title and one press', { timeout: 30_000 }, async () => {
+    expect(await now()).toMatchObject({ screens: ['Small Change'] });
+    await page.keyboard.press('Enter');
+    await pass(3);
+    const first = await now();
+    expect(first).toMatchObject({ day: 1, phase: 'morning', screens: [] });
+    expect(first.note).toBeTruthy();
+  });
+
+  it('counts the takings into the tag in the corner while the till prints', { timeout: 60_000 }, async () => {
+    await page.evaluate(() => {
+      __sc.do({ type: 'shop.open' });
+      __sc.do({ type: 'shop.close' });
+      __sc.do({ type: 'player.pose', x: 6.35, z: -4.85, heading: 0, pitch: 0, crouched: false });
+    });
+    await pass(6);
+    expect((await now()).screens).toEqual([]);
+    await pass(2);
+    expect(await now()).toMatchObject({ screens: ['Day sheet'], money: 'ƒ400.00' });
+    // One press, and all of it is there; nothing has to be waited for.
+    await page.keyboard.press('Space');
+    await pass(1.5, 60);
+    const { money, cash } = await now();
+    expect(money).toBe(`ƒ${(cash / 100).toFixed(2)}`);
+    await page.keyboard.press('Enter');
+    await pass(0.6);
+    expect(await now()).toMatchObject({ sheet: 'torn', screens: ['Day sheet'] });
+  });
+
+  it('orders with the keyboard alone, and tells the price', { timeout: 30_000 }, async () => {
+    await page.keyboard.press('Enter');
+    await pass(0.6);
+    expect((await now()).screens).toEqual(['Order']);
+    for (const key of ['ArrowRight', 'ArrowDown', 'ArrowRight', 'ArrowRight']) await page.keyboard.press(key);
+    const before = await now();
+    await page.keyboard.press('Enter');
+    await pass(0.6);
+    const after = await now();
+    expect(after).toMatchObject({ underway: 1, screens: [] });
+    expect(after.cash).toBeLessThan(before.cash);
+  });
+
+  it('goes to bed once, however often one presses, and wakes up with what was ordered', { timeout: 60_000 }, async () => {
+    await page.evaluate(() => __sc.do({ type: 'player.pose', x: 1.2, z: -8, heading: -Math.PI / 2, pitch: -0.05, crouched: false }));
+    await pass(0.3);
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.down('KeyE');
+      await pass(0.1);
+      await page.keyboard.up('KeyE');
+      await pass(0.1);
+    }
+    expect((await now()).screens).toEqual(['Night']);
+    // Escape is no way out of a dream.
+    await page.keyboard.press('Escape');
+    await pass(11);
+    expect(await now()).toMatchObject({ day: 2, phase: 'morning', underway: 0, screens: [] });
+    const saved = await page.evaluate(() => __sc.saves.shops.value.map(({ newest }) => newest.day));
+    expect(saved).toEqual([2]);
+    expect(await page.evaluate(() => __sc.errors())).toEqual([]);
+    expect(game.problems).toEqual([]);
+  });
+});

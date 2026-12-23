@@ -158,6 +158,7 @@ describe.skipIf(!hasBrowser())('saved shops in a browser', () => {
     closed.on('console', (message) => complaints.push(message.text()));
     // As a player opens it: in real time, without a script.
     await closed.goto(`${game.url}?blind=1`);
+    await closed.getByRole('button', { name: 'New game' }).click();
     await closed.getByText('This browser keeps nothing: the shop is gone when you close the page.').waitFor();
     expect(complaints).toEqual([]);
     await closed.close();
@@ -167,6 +168,7 @@ describe.skipIf(!hasBrowser())('saved shops in a browser', () => {
     const context = await page.context().browser().newContext({ viewport: { width: 640, height: 360 } });
     const player = await context.newPage();
     await player.goto(`${game.url}?blind=1`);
+    await player.getByRole('button', { name: 'New game' }).click();
     const names = () =>
       player.evaluate(async () => {
         // Asking for it would make it, before the game does.

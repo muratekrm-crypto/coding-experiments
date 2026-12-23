@@ -27,6 +27,8 @@ export interface Screen {
   pauses?: boolean;
   /** Walking and looking go on, only keys and clicks that the page uses are taken. True for 'hand'. */
   walks?: boolean;
+  /** It comes and goes without the sound of paper. */
+  isQuiet?: boolean;
   /** Called when it is gone, however that happened. */
   onClose?(): void;
   /** Escape first asks here: true means that something inside went back a step. */

@@ -1,0 +1,438 @@
+/**
+ * The frame around a day: the title at dusk, waking up, the evening with its sheet of paper, and the night. It gives the
+ * simulation only the commands a player could give, and shows what lies between them.
+ */
+import { signal } from '@preact/signals';
+import { Matrix4 } from 'three';
+import type { Ctx, Module } from '../../app';
+import { furniture as specs } from '../../data/index';
+import { notes } from '../../data/text/dot.slice';
+import { startWords } from '../../data/text/start';
+import { HOUR } from '../../shared/calendar';
+import { toWorld } from '../../shared/grid';
+import type { GoodsTarget } from '../../render/goods/types';
+import type { Solid } from '../../render/solids/solids';
+import { slotId } from '../../sim/state/shop';
+import { carriedBy } from '../../sim/systems/cartons';
+import type { Piece } from '../../sim/state/shop';
+import { Lids } from '../../ui/screens/bed';
+import { DaySheet } from '../../ui/screens/daysheet';
+import { sheetOf } from '../../ui/screens/daysheet.lines';
+import { OrderClipboard } from '../../ui/screens/order';
+import { Menu, Sound, Start } from '../../ui/screens/start';
+import type { Verb } from '../interact/verbs';
+import { partly } from '../player';
+import { STAIRS } from '../things/house';
+import { isGlowing, whatIsNext, type Next, type NoteName, type Seen } from './guide';
+import { duskAt, LATE, morningAt, nightAt, NIGHT, QUIET } from './hours';
+import { createLids } from './lids';
+import { FIRST_MORNING, MORNING, nightView, titleView } from './places';
+import { goRound, TITLE } from './title';
+import { createRibbon, type Ribbon } from './ribbon';
+
+export interface Day {
+  /** Puts the title over the picture. From there the player opens a shop. */
+  title(): Promise<void>;
+  /** Where the evening is: nothing yet, the last quiet, the sheet hangs in the till, it was torn off. */
+  readonly sheet: Seen['sheet'];
+  /** The hour one sees, if it is not that of the clock. */
+  readonly hour: number | null;
+}
+
+declare module '../../app' {
+  interface Ctx {
+    day: Day;
+  }
+}
+
+declare module '../../test/api' {
+  interface TestApi {
+    /** The same as `ctx.day`. */
+    day: Day;
+  }
+}
+
+/** Metres from the till at which the sheet comes into the hand by itself. */
+const AT_THE_TILL = 3.2;
+/** Seconds from line to line while nobody stands there, and how many there are. */
+const PRINTS = 0.16;
+const LINES = 26;
+/** A press during the night. */
+const HURRY = 6;
+
+/** Seconds from one lamp to the next on the way to bed, and for all of them together at most. */
+const LAMP = { each: 0.34, all: 1.7 };
+
+type Scene = 'none' | 'title' | 'night';
+
+export function createDay(): Module {
+  let ctx: Ctx;
+  const lids = createLids();
+  const shut = signal(0);
+  let scene: Scene = 'none';
+  /** Seconds in this scene, and how fast they go. */
+  let time = 0;
+  let speed = 1;
+  /** Seconds since the last customer left, since one woke up, and since the sign was turned; null: that is not now. */
+  let dusk: { closed: number; seconds: number } | null = null;
+  let dawn: { seconds: number; opened: number | null } | null = null;
+  let isLate = false;
+  let seen: Seen = { hasPoured: false, sheet: 'none', till: null };
+  /** Lines that were printed while nobody stood there. */
+  let printed = 0;
+  let glow: { next: Next; seconds: number; key: string } = { next: { thing: null, note: null }, seconds: 0, key: '' };
+  let glowing: Solid | 'goods' | null = null;
+  let ribbon: Ribbon | null = null;
+  /** On the way to bed: lamps that still burn, the farthest first. */
+  let round: { lamps: Piece[]; each: number; since: number } | null = null;
+  let noted: NoteName | null = null;
+  const mouth = new Matrix4();
+
+  const isCalm = () => ctx.settings.get('lessMotion');
+  /** Shops of tests and pictures are nobody's first, and belong to nobody. */
+  const isSaved = () => typeof ctx.save?.current.peek() === 'string';
+  const isLit = () => partly(ctx).view?.isLit ?? true;
+
+  /* ---------------------------------------------------------------- scenes */
+
+  /** Takes mouse and keyboard away until the eyes are open again. */
+  function showLids(): void {
+    ctx.ui.show({ id: 'lids', title: 'Night', kind: 'hand', walks: false, pauses: false, isQuiet: true, onEscape: () => true, view: () => Lids({ shut, onPress: () => void (speed = HURRY) }) });
+  }
+
+  function enter(next: Scene): void {
+    scene = next;
+    time = 0;
+    speed = 1;
+    const { view, ui } = partly(ctx);
+    if (ui) ui.hud.shown.value = next === 'none';
+    if (!view) return;
+    view.camera.scene = next === 'title' ? (eye) => titleView(eye, time, isCalm()) : next === 'night' ? (eye) => nightView(eye, time, isCalm()) : null;
+    view.moment.lamps = 1;
+  }
+
+  /** What one sees when nothing special is going on. */
+  function forget(): void {
+    [dusk, dawn, isLate, printed, noted] = [null, null, false, 0, null];
+    seen = { hasPoured: false, sheet: 'none', till: tillOf() };
+    unglow();
+    ribbon?.show(null, 0);
+    const { view, ui } = partly(ctx);
+    if (ui?.hud.note) ui.hud.note.value = null;
+    round = null;
+    if (ui?.hud.counted) ui.hud.counted.value = null;
+    if (view) [view.moment.hour, view.moment.out] = [null, new Set()];
+  }
+
+  /** A new build has replaced the page: then one is back where one stood, without a title. */
+  async function title(): Promise<void> {
+    if (await ctx.save.comeBack()) return;
+    enter('title');
+    ctx.music?.page('title');
+    ctx.ui.show({
+      id: 'start', title: startWords.title, kind: 'hand', walks: false, pauses: false, isQuiet: true, onEscape: () => true,
+      view: () => Start({ shops: ctx.save.shops, onNew: () => void begin(), onGoOn: (shop) => leaveTitle(() => ctx.save.load(shop)), onSound: showSound }),
+    });
+  }
+
+  function leaveTitle(open: () => Promise<{ ok: boolean }>): void {
+    if (lids.isMoving) return;
+    ctx.ui.close('start');
+    showLids();
+    lids.blink(async () => {
+      const { ok } = await open();
+      if (!ok) await ctx.save.goOn();
+      enter('none');
+      ctx.music?.page(null);
+      if (ctx.sim.state.clock.phase === 'morning') dawn = { seconds: 0, opened: null };
+    });
+  }
+
+  async function begin(): Promise<void> {
+    const kept = ctx.save.shops.peek();
+    if (kept.length >= 5) {
+      const oldest = kept.toSorted((a, b) => a.newest.at - b.newest.at)[0];
+      const { full } = startWords;
+      if (!oldest || !(await ctx.ui.ask({ title: full.title, text: full.text(oldest.newest.day), yes: full.yes, no: full.no }))) return;
+      await ctx.save.remove(oldest.id);
+    }
+    const seed = ctx.test ? 1 : Math.floor(Math.random() * 1e9);
+    leaveTitle(() => ctx.save.begin({ game: { seed }, prepare: (sim) => void sim.do({ type: 'player.pose', ...FIRST_MORNING }) }));
+  }
+
+  const showSound = () => void ctx.ui.show({ id: 'sound', title: startWords.sound, kind: 'slip', view: ({ close }) => Sound({ settings: ctx.settings, close }) });
+
+  function showMenu(): void {
+    ctx.ui.show({
+      id: 'menu', title: startWords.menu, kind: 'slip',
+      view: ({ close }) => Menu({ close, onSound: showSound, onLeave: () => void ctx.save.now().then(() => location.reload()) }),
+    });
+  }
+
+  function goToBed(): void {
+    if (scene !== 'none' || lids.isMoving || round) return;
+    ctx.ui.closeAll();
+    showLids();
+    speed = 1;
+    const { x, z } = ctx.player.pose;
+    const far = (piece: Piece) => Math.hypot(piece.x - x, piece.z - z);
+    const lamps = Object.values(ctx.sim.state.shop.furniture).filter(({ kind, on }) => on && specs.get(kind).lamp).toSorted((a, b) => far(b) - far(a));
+    round = { lamps, each: Math.min(LAMP.each, LAMP.all / Math.max(1, lamps.length)), since: 0 };
+  }
+
+  /** One lamp after the other. They only look dark: nobody's switches are touched, and in the morning they burn as before. */
+  function putOut(dt: number): void {
+    if (!round) return;
+    round.since += dt * speed;
+    while (round.since >= round.each) {
+      round.since -= round.each;
+      const lamp = round.lamps.shift();
+      if (!lamp) return goUp();
+      const { view, audio } = partly(ctx);
+      if (view) view.moment.out = new Set([...view.moment.out, lamp.id]);
+      audio?.play('switch_off', { at: { x: lamp.x, y: 1.2, z: lamp.z } }, 'the lamps before bed');
+    }
+  }
+
+  function goUp(): void {
+    round = null;
+    partly(ctx).audio?.play('upstairs', { delay: 0.1 }, 'the player goes up');
+    lids.blink(() => {
+      enter('night');
+      ctx.music?.page('night');
+    });
+  }
+
+  function wake(): void {
+    lids.blink(async () => {
+      ctx.do({ type: 'day.end' });
+      ctx.do({ type: 'player.pose', ...MORNING });
+      dawn = { seconds: 0, opened: null };
+      enter('none');
+      ctx.music?.page(null);
+      await ctx.save?.now();
+    });
+  }
+
+  /* ---------------------------------------------------------------- the sheet */
+
+  function tillOf(): number | null {
+    return Object.values(ctx.sim.state.shop.furniture).find(({ kind }) => specs.get(kind).till)?.id ?? null;
+  }
+
+  function spotOfTill(): { x: number; y: number; z: number } | null {
+    const piece = seen.till === null ? undefined : ctx.sim.state.shop.furniture[seen.till];
+    return piece ? { ...toWorld({ x: 0.96, z: 0.18 }, piece), y: 1.3 } : null;
+  }
+
+  const isReading = () => partly(ctx).ui?.screens?.peek().some(({ id }) => id === 'day_sheet') ?? false;
+
+  /** Where the paper comes out. */
+  function mouthOfTill(): Matrix4 | null {
+    const solid = seen.till === null ? null : partly(ctx).view?.furniture.get(seen.till);
+    return solid?.socket('receipt', mouth) ? mouth : null;
+  }
+
+  function readSheet(): void {
+    const { state } = ctx.sim;
+    const sheet = sheetOf(ctx.sim, state.clock.day);
+    if (!sheet || !partly(ctx).ui?.show) return;
+    const isTorn = seen.sheet === 'torn';
+    ctx.ui.show({
+      id: 'day_sheet', title: 'Day sheet', kind: 'hand', section: 'money', walks: false, pauses: false, isQuiet: !isTorn,
+      // Put away without tearing it off is as good.
+      onClose: () => void (seen.sheet = 'torn'),
+      view: ({ close }) => DaySheet({
+        sheet, isTorn, close,
+        onTear: () => void (seen.sheet = 'torn'),
+        onCount: (cents) => void (ctx.ui.hud.counted.value = cents),
+        onOrder: state.orders.underway.length === 0 ? () => (close(), showOrder()) : undefined,
+      }),
+    });
+  }
+
+  function showOrder(): void {
+    ctx.ui.hud.wake();
+    ctx.ui.show({ id: 'order', title: 'Order', kind: 'hand', section: 'orders', walks: false, pauses: true, view: ({ close }) => OrderClipboard({ ctx, close }) });
+  }
+
+  function printAlone(dt: number): void {
+    const spot = spotOfTill();
+    if (!spot || !dusk || dusk.seconds < QUIET) return;
+    if (seen.sheet === 'none') {
+      const { x, z } = ctx.player.pose;
+      seen.sheet = 'ready';
+      if (Math.hypot(x - spot.x, z - spot.z) < AT_THE_TILL && !carriedBy(ctx.sim.state, 0) && ctx.ui.screens?.peek().length === 0) return readSheet();
+    }
+    if (seen.sheet !== 'ready' || printed >= LINES || isReading()) return;
+    const before = Math.floor(printed);
+    printed = Math.min(LINES, printed + dt / PRINTS);
+    if (Math.floor(printed) > before) partly(ctx).audio?.play('ui_print', { at: spot, caption: 'The till is printing' }, 'the day sheet');
+  }
+
+  /* ---------------------------------------------------------------- what is next */
+
+  function solidOf({ thing }: Next): Solid | 'goods' | null {
+    const { view } = partly(ctx);
+    if (!view || !thing) return null;
+    if ('door' in thing) return view.doors.get(thing.door);
+    return 'piece' in thing ? view.furniture.get(thing.piece) : 'goods';
+  }
+
+  function unglow(): void {
+    if (glowing === 'goods') partly(ctx).view?.goods?.mark(null);
+    else glowing?.highlight(false);
+    glowing = null;
+  }
+
+  function showNext(dt: number): void {
+    const { clock } = ctx.sim.state;
+    const next = isSaved() && scene === 'none' && !lids.isMoving ? whatIsNext(ctx.sim.state, seen, emptySlot) : { thing: null, note: null };
+    const key = JSON.stringify([next, clock.phase]);
+    glow = key === glow.key ? { ...glow, seconds: glow.seconds + dt } : { next, seconds: 0, key };
+    const { ui } = partly(ctx);
+    if (next.note !== noted && ui) {
+      noted = next.note;
+      ui.hud.note.value = noted ? { by: 'dot', text: notes[noted] } : null;
+    }
+    // What one points at has its outline already.
+    const isAimed = ['carton', 'slot', 'tag'].includes(ctx.player.aim?.target.kind ?? '');
+    const isPage = ui?.pointer.taken.peek() ?? false;
+    const found = isGlowing(glow.seconds) && !isPage ? solidOf(next) : null;
+    const wanted = found === 'goods' && isAimed ? null : found;
+    if (wanted === glowing && wanted !== 'goods') return;
+    if (wanted !== glowing) unglow();
+    glowing = wanted;
+    if (wanted === 'goods') partly(ctx).view?.goods?.mark(targetOf(next));
+    else wanted?.highlight(true);
+  }
+
+  const targetOf = ({ thing }: Next): GoodsTarget | null =>
+    thing && 'carton' in thing ? thing : thing && 'slot' in thing ? { slot: thing.slot, part: 'all' } : null;
+
+  /** One at the height of the hands, if there is one. */
+  function emptySlot(): string | null {
+    const { shop } = ctx.sim.state;
+    for (const level of [2, 1, 3, 0]) {
+      for (const piece of Object.values(shop.furniture)) {
+        const column = piece.slots[level]?.findIndex(({ count, product }) => count === 0 && product === null) ?? -1;
+        if (column >= 0) return slotId(piece.id, level, column);
+      }
+    }
+    return null;
+  }
+
+  /* ---------------------------------------------------------------- verbs */
+
+  const bed: Verb<'door'> = {
+    id: 'door.bed', on: 'door', by: 'use', says: 'Go up to bed',
+    when: (_, { door }) => door === STAIRS && (ctx.sim.state.clock.phase === 'evening' || 'Not before the evening'),
+    press: goToBed,
+  };
+  const sheet: Verb<'furniture'> = {
+    id: 'day.sheet', on: 'furniture', by: 'use', says: () => (seen.sheet === 'ready' ? 'Take the day sheet' : 'Read the day sheet'),
+    when: (_, { piece }) => piece === seen.till && ctx.sim.state.clock.phase === 'evening' && seen.sheet !== 'none',
+    press: readSheet,
+  };
+
+  const day: Day = {
+    title,
+    get sheet() {
+      return seen.sheet;
+    },
+    get hour() {
+      return partly(ctx).view?.moment.hour ?? hourNow();
+    },
+  };
+
+  function hourNow(): number | null {
+    const { clock } = ctx.sim.state;
+    if (scene === 'title') return TITLE.hour;
+    if (scene === 'night') return nightAt(time).hour;
+    if (dusk) return duskAt(dusk.closed, dusk.seconds);
+    if (dawn) return morningAt(dawn.seconds, clock.time / HOUR, dawn.opened);
+    return isLate ? LATE : null;
+  }
+
+  return {
+    id: 'day',
+
+    init(given) {
+      ctx = given;
+      ctx.day = day;
+      if (ctx.test) ctx.test.day = day;
+      ctx.player.verbs.add(bed);
+      ctx.player.verbs.add(sheet, true);
+      const { ui } = partly(ctx);
+      if (ui?.pointer) ui.pointer.menu ??= showMenu;
+    },
+
+    reset() {
+      forget();
+      const { clock } = ctx.sim.state;
+      // Somebody comes back in the evening: the light is gone, and the sheet hangs in the till.
+      if (clock.phase === 'evening' && isSaved()) {
+        isLate = true;
+        seen.sheet = 'ready';
+        printed = LINES;
+      }
+    },
+
+    event(_, event) {
+      if (event.type === 'slot.poured' && event.by === 0) seen.hasPoured = true;
+      if (event.type === 'day.closed') {
+        dawn = null;
+        dusk = { closed: ctx.sim.state.clock.time / HOUR, seconds: 0 };
+        [seen.sheet, seen.till, printed] = ['none', tillOf(), 0];
+      }
+      if (event.type === 'day.began') forget();
+      if (event.type === 'phase.changed' && event.to === 'open' && dawn) dawn.opened = 0;
+    },
+
+    frame(_, dt) {
+      if (scene === 'title') {
+        time += dt;
+        goRound(ctx.sim);
+      }
+      putOut(dt);
+      const { view, ui } = partly(ctx);
+      if (scene === 'night' && !lids.isMoving) {
+        const before = time;
+        time += dt * speed;
+        if (before < NIGHT.dark && time >= NIGHT.dark) partly(ctx).audio?.play('switch_off', {}, 'the lamp upstairs');
+        if (before < NIGHT.lit && time >= NIGHT.lit && view && view.moment.out.size > 0) {
+          view.moment.out = new Set();
+          partly(ctx).audio?.play('switch_on', {}, 'the lamps in the morning');
+        }
+        if (time >= NIGHT.ends) wake();
+      }
+      if (dusk) dusk.seconds += dt;
+      if (dawn) {
+        dawn.seconds += dt;
+        if (dawn.opened !== null && (dawn.opened += dt) > 4) dawn = null;
+      }
+
+      // There is light: this picture is the first that shows the shop itself.
+      if (partly(ctx).view?.isLit) ctx.root.classList.remove('starts');
+
+      const wasMoving = lids.isMoving;
+      lids.frame(dt, isLit());
+      shut.value = lids.shut;
+      if (wasMoving && !lids.isMoving && scene === 'none') partly(ctx).ui?.close?.('lids');
+
+      if (view) {
+        view.moment.hour = hourNow();
+        view.moment.lamps = scene === 'night' ? nightAt(time).lamps : 1;
+        view.moment.sign = scene === 'night' ? 0 : 1;
+      }
+      if (scene !== 'none') return;
+      if (dusk) printAlone(dt);
+      showNext(dt);
+      if (view) {
+        ribbon ??= createRibbon(view);
+        ribbon.show(seen.sheet === 'ready' && !isReading() ? mouthOfTill() : null, Math.floor(printed) / LINES);
+      }
+      if (ctx.player.isPressed('clipboard') && ui?.show && !ui.pointer.taken.peek()) showOrder();
+    },
+  };
+}

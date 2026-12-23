@@ -66,6 +66,14 @@ export interface View {
   readonly lamps: Lamps;
   /** What is screwed to the house: switches, hooks, the calendar. */
   readonly fittings: Pick<Fittings, 'switchIn'>;
+  /**
+   * What the picture shows instead of the clock, which stands still in the evening and in the morning: another hour, and
+   * less of the lamp upstairs (`lamps`) and of those over our sign (`sign`), and pieces that look switched off, though they are not. Only for
+   * the eye: no rule asks for it, and no saved shop knows it.
+   */
+  readonly moment: { hour: number | null; lamps: number; sign: number; out: ReadonlySet<number> };
+  /** False until the first light of a new world is there; so long the picture before stays. */
+  readonly isLit: boolean;
   /** The light of this moment. */
   readonly hour: HourNow;
   /** Sun, sky and lamps at any other hour, written into `target`. */
@@ -141,7 +149,10 @@ export const view: Module = {
 
     ctx.view = {
       renderer, world, casters, eye, camera, materials, solids, furniture, doors, feet, street, writing, fittings, volume: light, lamps, passes, marks,
-      hour: daylight.now, hourAt: daylight.at,
+      hour: daylight.now, hourAt: daylight.at, moment: { hour: null, lamps: 1, sign: 1, out: new Set() },
+      get isLit() {
+        return light.isReady;
+      },
       get house() {
         return building.house;
       },
@@ -182,6 +193,7 @@ export const view: Module = {
   reset() {
     parts?.furniture.reset();
     parts?.signs.reset();
+    parts?.doors.reset();
     parts?.fittings.reset();
     parts?.lamps.reset();
     parts?.daylight.reset();
@@ -202,15 +214,16 @@ export const view: Module = {
       ctx.view.touch();
     }
     doors.follow(clock.phase === 'open', dt);
-    furniture.follow(ctx.sim.state, derived.layout, dt);
+    const { moment } = ctx.view;
+    furniture.follow(ctx.sim.state, derived.layout, dt, moment.out);
     signs.follow(shop, derived.layout, dt);
-    lamps.follow(shop, derived.layout);
-    const hour = clock.time / HOUR;
+    lamps.follow(shop, derived.layout, moment.out);
+    const hour = moment.hour ?? clock.time / HOUR;
     const isOther = light.follow({ shop, house: building.house, layout: derived.layout, lamps: lamps.on, hour, dt });
     daylight.follow(hour, isOther, dt);
-    building.setLamps(daylight.now.lamps * 0.8);
-    fittings.follow(building.house, shop, derived.layout, clock, daylight.now.lamps);
-    street.follow({ hour, strength: daylight.now.lamps, time: ctx.settings.get('lessMotion') ? 0 : engine.materials.uniforms.uTime.value, eye: engine.eye, ...ourLights(building.house, lamps.on) });
+    building.setLamps(daylight.now.lamps * 0.8 * moment.sign, daylight.now.lamps * 0.8 * moment.lamps);
+    fittings.follow(building.house, shop, derived.layout, clock, daylight.now.lamps * moment.sign, moment.out);
+    street.follow({ hour, strength: daylight.now.lamps, time: ctx.settings.get('lessMotion') ? 0 : engine.materials.uniforms.uTime.value, eye: engine.eye, ...ourLights(building.house, lamps.on), ...(moment.sign < 0.5 && { signs: [] }) });
   },
 };
 

@@ -18,7 +18,8 @@ export const day: SoundMap = {
       if (to === 'morning') return [{ sound: 'key_turn', at: DOOR }, { sound: 'lights_on', delay: 1.1 }];
       if (to === 'open') return { sound: 'sign_flip', at: DOOR, caption: 'The sign says: open', weight: 1 };
       if (to === 'closing') return { sound: 'sign_flip', at: DOOR, pitch: -1.5, caption: 'The sign says: closed', weight: 1 };
-      return [{ sound: 'key_turn', at: DOOR }, { sound: 'switch_off', delay: 0.9 }];
+      // The lamps stay on for whoever counts the money: src/game/day puts them out at bedtime.
+      return { sound: 'key_turn', at: DOOR, delay: 0.7 };
     },
     'hour.struck'({ hour }, { sim }) {
       const at = clockSpot(sim.state.shop);

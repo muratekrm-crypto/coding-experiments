@@ -14,6 +14,8 @@ export interface Doors {
   hang(house: House): void;
   /** Turns the sign of the shop to OPEN or CLOSED. */
   follow(isOpen: boolean, dt: number): void;
+  /** Another game: its sign hangs as it hangs, and nobody turns it. */
+  reset(): void;
   /** The handle of a door by the name of its opening. Its leaf is the moving part `door`. null if there is none. */
   get(opening: string): Solid | null;
 }
@@ -29,6 +31,7 @@ export function createDoors(solids: Solids): Doors {
   const shown = new Map<string, Solid>();
   /** 0 is OPEN towards the street, 1 is CLOSED. It goes from the second to the third, for so many seconds already. */
   let [sign, from, wanted, since] = [1, 1, 1, LANDS];
+  let isNew = true;
 
   return {
     models,
@@ -50,11 +53,15 @@ export function createDoors(solids: Solids): Doors {
     },
     follow(isOpen, dt) {
       const goal = isOpen ? 0 : 1;
-      if (goal !== wanted) [from, wanted, since] = [sign, goal, 0];
+      if (goal !== wanted) [from, wanted, since] = [sign, goal, isNew ? LANDS : 0];
+      isNew = false;
       if (sign === wanted) return;
       since += dt;
       sign = from + (wanted - from) * ease((since - GRIPS) / (LANDS - GRIPS));
       shown.get('shop_door')?.move('sign', sign * Math.PI);
+    },
+    reset() {
+      isNew = true;
     },
     get: (opening) => shown.get(opening) ?? null,
   };

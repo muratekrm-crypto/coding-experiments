@@ -231,7 +231,7 @@ describe('the building', () => {
     expect([building.follow(state.shop), building.house === house]).toEqual([true, false]);
     state.shop.rooms.tailor = { ...state.shop.rooms.shop! };
     expect([building.follow(state.shop), building.house.rooms.length]).toEqual([true, 3]);
-    expect(world.children).toHaveLength(2);
+    expect(world.children).toHaveLength(3);
     building.dispose();
     expect(world.children).toHaveLength(0);
   });

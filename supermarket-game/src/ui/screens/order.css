@@ -1,0 +1,59 @@
+/* The clipboard, held up in front of the shop. It says itself what is in the till. */
+
+.layer-hud:has(~ .layer-screens .clipboard) {
+  visibility: hidden;
+}
+.clipboard-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.clipboard {
+  position: relative;
+  display: flex;
+  width: min(50rem, 100vw - 2 * var(--s8));
+  height: min(41rem, 100vh - var(--s8));
+  padding: 1.7rem 0.8rem 0.8rem;
+}
+.clipboard-board {
+  position: absolute;
+  inset: 0 0 -1rem;
+  background: url('../paper/grain.png') 0 0 / 256px, var(--walnut);
+  filter: var(--contact);
+}
+.clipboard-clip {
+  position: absolute;
+  left: 50%;
+  top: 0.35rem;
+  z-index: 1;
+  width: 8rem;
+  height: 2rem;
+  translate: -50%;
+  background: linear-gradient(var(--steel) 0 0.5rem, var(--soot) 0 0.65rem, var(--steel) 0);
+}
+.clipboard-sheet {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--s8) var(--s8) var(--s4);
+}
+.clipboard-sheet .table-area {
+  flex: 1;
+  min-height: 0;
+}
+.clipboard-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s4);
+  padding-top: var(--s4);
+}
+.clipboard-foot > .button {
+  flex: none;
+  width: auto;
+  white-space: nowrap;
+}
+.clipboard-foot > p {
+  flex: 1;
+}

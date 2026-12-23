@@ -91,6 +91,8 @@ export interface Carried {
 export interface Hud {
   /** Cents, or null while there is nothing to show. */
   readonly money: Signal<number | null>;
+  /** While the takings are counted: how far that has come, in place of `money`. Clock and money stay in sight until it is null again. */
+  readonly counted: Signal<number | null>;
   readonly note: Signal<HudNote | null>;
   readonly carried: Signal<Carried | null>;
   /** The whole HUD, for scenes and photographs. */
@@ -152,7 +154,8 @@ export function createUi(ctx: Pick<Ctx, 'pause' | 'resume'>, showQuestion: (ui: 
     if (now.some(({ pauses }) => pauses)) ctx.pause('screen');
     else ctx.resume('screen');
     taken.value = now.some(({ walks }) => !walks);
-    if (now.length !== before.length || now.at(-1) !== before.at(-1)) cue(now.length >= before.length ? 'page.open' : 'page.close');
+    const moved = now.length >= before.length ? now.at(-1) : before.at(-1);
+    if (!moved?.isQuiet && (now.length !== before.length || now.at(-1) !== before.at(-1))) cue(now.length >= before.length ? 'page.open' : 'page.close');
   });
   const slips = signal<readonly OpenSlip[]>([]);
   const offered = signal<Prompt | null>(null);
@@ -198,6 +201,7 @@ export function createUi(ctx: Pick<Ctx, 'pause' | 'resume'>, showQuestion: (ui: 
     },
     hud: {
       money: signal(null),
+      counted: signal(null),
       note: signal(null),
       carried: signal(null),
       shown: signal(true),

@@ -1,0 +1,50 @@
+/* The title stands on the stones of the street, below the shop. */
+
+.screen-hand:has(> .start) {
+  inset: 0;
+  animation: none;
+}
+.start {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  height: 100%;
+  padding: var(--s8) 4rem;
+  color: var(--milk);
+}
+.start-title {
+  font: 6.5rem / 1 var(--face-shop);
+  letter-spacing: -0.02em;
+}
+.start-under {
+  margin: var(--s1) 0 var(--s6);
+}
+.start-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+/* One beside the other: the shop stays in sight. */
+.start-list {
+  margin-top: var(--s4);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.sound {
+  width: min(36rem, 100%);
+}
+.sound-end {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--s6);
+}
+.menu {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--s4);
+  width: min(26rem, 100%);
+  padding-bottom: var(--s8);
+}

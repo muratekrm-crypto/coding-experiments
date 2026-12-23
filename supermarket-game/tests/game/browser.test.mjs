@@ -29,14 +29,17 @@ describe('with the pointer lock of the browser itself', () => {
     expect(now.pitch).toBeCloseTo(0.1, 1);
   });
 
-  it('a lost lock opens the menu once if there is one, and a click goes on', async () => {
+  it('a lost lock opens the menu once, and a click on its first line goes on', async () => {
     const { page } = hand;
-    // Today there is none: nothing opens, the prompt says what to do.
+    const menus = page.locator('.screen:not([data-leaving]) .menu');
     await page.evaluate(() => document.exitPointerLock());
     await until(page, 'waiting');
     await hand.step(2);
-    expect(await page.locator('.prompt').textContent()).toContain('Look around');
-    await page.mouse.click(640, 360);
+    expect(await menus.count()).toBe(1);
+    await menus.getByRole('button').first().click();
+    await hand.step(20);
+    expect(await menus.count()).toBe(0);
+    // One click is enough, though a browser may want a moment before it gives the mouse away again.
     await until(page, 'locked');
   });
 

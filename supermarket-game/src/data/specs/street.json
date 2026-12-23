@@ -393,7 +393,7 @@
     { "shape": "drain", "x": 16.4, "z": 3.74 },
     { "shape": "drain", "x": -3.4, "z": 9.27 },
     { "shape": "drain", "x": 12.2, "z": 9.27 },
-    { "shape": "cover", "x": 5.2, "z": 6.9 },
+    { "shape": "cover", "x": 7.4, "z": 6.9 },
     { "shape": "cover", "x": -6.6, "z": 5.8 },
     { "shape": "cover", "x": 24.2, "z": -3.0 },
     { "shape": "letter_box", "x": -12.75, "z": 9.86, "heading": 180, "solid": [0.24, 0.24] },

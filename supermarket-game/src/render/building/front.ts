@@ -13,6 +13,8 @@ import { TRIM } from './measures';
 
 export interface Shell {
   solid: MeshBuilder;
+  /** The floor over the shop, whose lamp has a switch of its own. Without it all goes into `solid`. */
+  upstairs?: MeshBuilder;
   glass: MeshBuilder;
   /** Only what stops the sun. */
   casters: MeshBuilder;
@@ -127,7 +129,7 @@ export function buildFronts(shell: Shell, house: House, gaps: readonly Gap[]): v
     });
     solid.panel({ at: [x[0], top + (flat ? 0.02 : 0.2), 0.66], u: [1, 0, 0], v: [0, 0.46, -0.888], size: [x[1] - x[0], 5], paint: { material: 'roof_tile' } });
     if (flat) {
-      buildUpstairs(solid, shell.glass, flat);
+      buildUpstairs(shell.upstairs ?? solid, shell.glass, flat);
       buildGroove(solid, flat, wall);
     } else {
       for (const hole of upper) buildUpperWindow(solid, hole.x, hole.y);

@@ -13,7 +13,7 @@ import type { House } from './house';
 
 export interface Fittings {
   /** Once per picture. `layout` is that of the simulation, `lamps` how strongly the lamps of the street burn. */
-  follow(house: House, shop: ShopState, layout: number, clock: ClockState, lamps: number): void;
+  follow(house: House, shop: ShopState, layout: number, clock: ClockState, lamps: number, out?: ReadonlySet<number>): void;
   /** The switch for the lamps of this room, if it has one that can be seen. */
   switchIn(room: RoomId): Solid | null;
   /** Another world: its numbers may be those of the old one. */
@@ -97,14 +97,14 @@ export function createFittings(solids: Solids, lines: Lines, doors: Doors): Fitt
   }
 
   return {
-    follow(house, shop, layout, clock, lamps) {
+    follow(house, shop, layout, clock, lamps, out) {
       if (known?.house !== house || known.layout !== layout) {
         place(house, shop);
         known = { house, layout };
       }
       if (clock.day !== day) date(clock.day);
       for (const one of switches) {
-        const isOn = one.lamps.some((lamp) => lamp.on);
+        const isOn = one.lamps.some(({ id, on }) => on && !out?.has(id));
         if (isOn === one.isOn) continue;
         one.isOn = isOn;
         one.solid.move('lever', isOn ? LEVER : 0);

@@ -1,0 +1,33 @@
+/* News waits until the eyes are open. */
+.layer-screens:has(.lids) ~ .layer-slips {
+  visibility: hidden;
+}
+
+/* Two lids that meet a little below the middle, as eyes do. */
+
+.screen-hand:has(> .lids) {
+  inset: 0;
+  animation: none;
+}
+.lids {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.lid {
+  position: absolute;
+  inset-inline: -8vw;
+  background: var(--ink);
+}
+.lid-upper {
+  top: 0;
+  height: 70vh;
+  clip-path: ellipse(75% 100% at 50% 0);
+  translate: 0 -101%;
+}
+.lid-lower {
+  bottom: 0;
+  height: 70vh;
+  clip-path: ellipse(75% 100% at 50% 100%);
+  translate: 0 101%;
+}

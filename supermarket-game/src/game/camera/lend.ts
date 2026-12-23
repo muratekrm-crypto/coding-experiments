@@ -18,7 +18,12 @@ export function lendEyes(ctx: Ctx, eye: Readonly<Spot3>, view: Readonly<View>, m
     camera.fov = ctx.settings.get('fieldOfView');
   });
   const ear = { x: 0, y: 0, z: 0, heading: 0 };
-  audio?.listenFrom(() => Object.assign(ear, eye, { heading: view.heading }));
+  audio?.listenFrom(() => {
+    // In a scene one hears what one sees.
+    if (!picture?.camera.scene) return Object.assign(ear, eye, { heading: view.heading });
+    const { position, rotation } = picture.eye;
+    return Object.assign(ear, { x: position.x, y: position.y, z: position.z, heading: rotation.y - Math.PI });
+  });
   if (!ui || !picture) return;
   const { eye: camera } = picture;
   ui.pins.project = (place, out) => {

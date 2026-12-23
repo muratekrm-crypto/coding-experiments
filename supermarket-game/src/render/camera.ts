@@ -19,6 +19,8 @@ export interface CameraSocket {
   use(pose: Pose | null): void;
   /** A fixed camera before everybody else, for tests and pictures; null takes it away. */
   tripod: Tripod | null;
+  /** The camera of a scene, before whoever holds it: the title, the night. null gives it back to them. */
+  scene: Pose | null;
   /** Runs once per picture, before anything that depends on it. */
   place(ctx: Ctx, dt: number, alpha: number): void;
 }
@@ -38,17 +40,18 @@ export function createCameraSocket(eye: PerspectiveCamera): CameraSocket {
 
   const socket: CameraSocket = {
     tripod: null,
+    scene: null,
     use(pose) {
       holder = pose ?? plainPose;
     },
     place(ctx, dt, alpha) {
-      const { tripod } = socket;
+      const { tripod, scene } = socket;
       if (tripod) {
         eye.position.set(...tripod.pos);
         eye.up.set(0, 1, 0);
         eye.lookAt(...tripod.look);
         eye.fov = tripod.fov ?? ctx.settings.get('fieldOfView');
-      } else holder(eye, ctx, dt, alpha);
+      } else (scene ?? holder)(eye, ctx, dt, alpha);
       if (eye.fov !== fov) {
         fov = eye.fov;
         eye.updateProjectionMatrix();

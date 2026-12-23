@@ -7,6 +7,7 @@ import { arrivals } from './arrivals';
 import { attention } from './attention';
 import { bodies } from './bodies';
 import { cartons } from './cartons';
+import { changes } from './changes';
 import { clock } from './clock';
 import { day } from './day';
 import { minds } from './minds';
@@ -39,4 +40,5 @@ export const systems: SimSystem[] = [
   minds,
   attention,
   arrivals,
+  changes,
 ];

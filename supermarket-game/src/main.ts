@@ -5,10 +5,12 @@
  *   ?test=1            no real time; a script plays through window.__sc
  *   &preset=slice      the situation to begin with, &seed=7 its seed
  *   &keep=1            with test: a script that wants the saved shops of this browser, like a player
+ *   &title=1           with test: begins with the title, as the game does
  *   &blind=1           nothing in 3D, for scripts that listen, save or count and need no graphics card
  */
 import './page.css';
 import { createApp, type Module, type Stage } from './app';
+import { prepareTitle, titleGame } from './game/day/title';
 import { modules as modulesOfTheGame } from './modules';
 import { beginPage } from './save/hot';
 import { browserStorage, createSettings } from './settings';
@@ -62,9 +64,12 @@ async function start(): Promise<void> {
   }
   // Everything else is a situation to look at, and leaves the player's shops alone.
   const isTheGame = !stage && !preset && !query.has('plan') && (!isTest || query.has('keep'));
+  const hasTitle = isTheGame && (!isTest || query.has('title'));
+  if (hasTitle) ctx.newGame(titleGame, prepareTitle);
+  if (!hasTitle || query.has('blind')) root.classList.remove('starts');
   const started = app
     .start()
-    .then(() => (isTheGame ? ctx.save.goOn() : undefined))
+    .then(() => (hasTitle ? ctx.day.title() : isTheGame ? ctx.save.goOn() : undefined))
     .then(() => app.frame(0));
   if (ctx.test) ctx.test.ready = started;
   await started;

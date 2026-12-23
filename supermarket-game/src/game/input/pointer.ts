@@ -56,6 +56,8 @@ export function createPointer(element: Lockable, owner: LockOwner, { onLost, onC
   let isPage = false;
   /** The page took the mouse from the lock, so the lock comes back after it. */
   let wasLocked = false;
+  /** The browser took the lock away and nobody has had it since. The menu that opens then gives it back, too. */
+  let isLost = false;
   /** We have ended the lock ourselves. */
   let isOurs = false;
   let isAsking = false;
@@ -114,6 +116,7 @@ export function createPointer(element: Lockable, owner: LockOwner, { onLost, onC
   const changed = () => {
     if (isLocked()) {
       hasWorked = true;
+      isLost = false;
       told?.yes();
       // Too late: somebody has opened a page meanwhile, or chosen the cursor.
       if (isPage || isFreeByChoice) leave();
@@ -123,7 +126,9 @@ export function createPointer(element: Lockable, owner: LockOwner, { onLost, onC
     const wasLost = mode === 'locked' && !isOurs;
     isOurs = false;
     settle();
-    if (wasLost) onLost();
+    if (!wasLost) return;
+    isLost = true;
+    onLost();
   };
   const failed = () => told?.no(new Error('Refused'));
   owner.addEventListener('pointerlockchange', changed);
@@ -150,7 +155,7 @@ export function createPointer(element: Lockable, owner: LockOwner, { onLost, onC
     },
     give(toPage) {
       if (toPage === isPage) return;
-      if (toPage) wasLocked = mode === 'locked';
+      if (toPage) wasLocked = mode === 'locked' || isLost;
       isPage = toPage;
       if (toPage) leave();
       settle();

@@ -599,6 +599,7 @@ ctx.view.doors.get('shop_door')?.move('door', angle);  // radians, within the li
 
 - Modules of `src/game` stand before `view` in `src/modules.ts`. So `ctx.view` is not there yet in their `init`: take the camera in `reset`. And in their `frame` the eye still stands where the last picture was taken: aim from your own numbers or at the end of the pose, which `view` calls first of all. Whatever is highlighted or moved before `picture` draws is seen in the same picture.
 - `ctx.view.camera.tripod` belongs to `__sc.camera()` and goes before every pose.
+- `ctx.view.camera.scene` is a pose for scenes without the player: the title and the night. It goes before whoever holds the camera, and the ears go with it. `ctx.view.moment` shows another hour than that of the clock (`hour`), dims the lamp upstairs, which is a mesh of its own for that (`lamps`), and those over the sign (`sign`) and lets lamps look switched off (`out`). All of it is only for the eye; the state knows nothing of it. `ctx.view.isLit` says whether there is light to draw with.
 - The outline is crisp and warm, a 400th of the picture's height wide. It costs nothing while nothing is marked. What has the highlight `IN_HAND` (`finish.ts`) covers it and gets none.
 - Set `ctx.ui.pins.project` (9.1) with `ctx.view.eye`.
 
@@ -877,6 +878,22 @@ ctx.audio.speak(samples, rate, { name, at, caption }, why);   // any other sound
 
 **In tests:** `__sc.remark(id, 'dear', { product, price })` lets somebody speak, `__sc.remarks()` tells what hangs where.
 
+### 7.18 The frame of the day
+
+`src/game/day` puts a day between a title and a night. The clock of the simulation stands in the morning and in the evening; the light does not (`hours.ts`: seconds since something began, hours of the day).
+
+| when | what |
+|---|---|
+| title | A shop of its own (`titleGame`), never saved, seen from across the street. *New game* and *Continue* change the world behind closed lids (`lids.ts`), which open as soon as there is light. |
+| morning | `guide.ts` finds the next thing to do from the state: cartons, an empty slot, the sign. It gets its outline if nobody has done it after a while, and on the first two days a note from Dot. |
+| `day.closed` | Seven seconds of dusk, then the till prints. Whoever stands near with free hands gets the sheet at once (`src/ui/screens/daysheet.tsx`); for all others it hangs in the till. |
+| stairs door | The lamps go out one by one, then the house from across the street, then `day.end` and a save. |
+
+- What stands on the sheet is worked out by `sheetOf()` in `daysheet.lines.ts`, without drawing. Its lines come from `daySheet()`, `smallChanges()` and `look/report.ts`; the money lines add up from the morning to the evening. While they are printed `ctx.ui.hud.counted` runs along.
+- Notes and outlines are only for shops that are saved. Presets, stages and most tests see none.
+- `?test=1&keep=1&title=1` begins with the title; `__sc.day.sheet` and `__sc.day.hour` say how far the evening is. `blind=1` is enough for all that is paper.
+- `src/sim/systems/changes.ts` compares how each product stands with how people found it before, and the same hours of two days. The thresholds are in `docs/balance.md`.
+
 ## 8. Files the page may use
 
 Tested against the real viewer's own copy in December 2026:
@@ -920,7 +937,7 @@ interface TestApi {
 - `&keep=1` lets a script use the saved shops of the browser like a player: the page goes on with the last shop. Without it, shops are kept in memory only. `__sc.saves` is `ctx.save`.
 - Presets are named situations built through commands or data (`day1`, `slice`, `week2`, `full_shop`, later `week2_rush`, `night`), usable by every test, in Node through `startPreset()`.
 - `?plan=1` draws the shop from above with stock, people and what they see, without any 3D. Systems show their work as further layers (`src/test/plan/layers.ts`): `?plan=stock,money`. `?plan=plot` shows all rooms.
-- `tools/shot` takes pictures (stage or preset, camera, hour, size) and, with `--strip`, sheets of consecutive frames; it fails if the page complained. `tools/day` plays whole days through the API or with real mouse and keyboard only, `tools/bots` runs weeks without graphics and prints money, unlocks and problems, `tools/loudness` measures every sound, `tools/perf` checks budgets.
+- `tools/shot` takes pictures (stage or preset, camera, hour, size) and, with `--strip`, sheets of consecutive frames; it fails if the page complained. `tools/day` plays whole days through the API or with real mouse and keyboard only, `tools/bots` runs weeks without graphics and prints money, unlocks and problems, `tools/loudness` measures every sound, `tools/perf` checks budgets. `tools/start-picture` takes the picture that is there while the shop loads (`src/ui/screens/start.webp`); run it again when light, street or people have changed.
 - Rendering here is done in software: about a quarter of a second per picture at 1280 × 720. Tests must step time, never wait for it, and use small pictures unless a person will look at them.
 - **Two render slots.** Everything that draws 3D (browser or Blender with Cycles) starts through `node tools/slot.mjs -- <command>`, which waits for one of two locks kept in the shared `.git` folder, so all worktrees together never draw more than two pictures at once. The tools above do this by themselves: a page gets its slot when it first asks for WebGL, so that the plan and other flat pages never wait.
 - **All tests run once at a time.** `npm test` and `npm run check` wait until nobody else in any worktree runs all tests (`node tools/slot.mjs tests -- …`). A few tests at once, `npx vitest run tests/ui`, need not wait.

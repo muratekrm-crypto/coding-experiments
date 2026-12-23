@@ -23,8 +23,8 @@ export interface Lamp {
 export interface Lamps {
   /** Only those that are on. Another list after every change. */
   readonly on: readonly Lamp[];
-  /** Compares with the state. True if a lamp was switched, moved, bought or sold. `layout` is that of the simulation. */
-  follow(shop: ShopState, layout: number): boolean;
+  /** Compares with the state. True if a lamp was switched, moved, bought or sold. `layout` is that of the simulation; `out` are lamps that only look dark. */
+  follow(shop: ShopState, layout: number, out?: ReadonlySet<number>): boolean;
   /** Another world begins. */
   reset(): void;
 }
@@ -39,21 +39,23 @@ export function createLamps(): Lamps {
   let pieces: Piece[] = [];
   let on: Lamp[] = [];
   let signature = '';
+  const none: ReadonlySet<number> = new Set();
 
   return {
     get on() {
       return on;
     },
-    follow({ furniture }, layout) {
+    follow({ furniture }, layout, out = none) {
+      const isOn = (piece: Piece) => piece.on && !out.has(piece.id);
       const isOther = layout !== known;
       if (isOther) pieces = Object.values(furniture).filter(({ kind }) => specs.get(kind).lamp);
       known = layout;
       let changed = isOther;
-      for (let i = 0; i < pieces.length && !changed; i++) changed = (pieces[i] as Piece).on !== (signature[i] === '1');
+      for (let i = 0; i < pieces.length && !changed; i++) changed = isOn(pieces[i] as Piece) !== (signature[i] === '1');
       if (!changed) return false;
       const before = JSON.stringify(on);
-      signature = pieces.map((piece) => (piece.on ? '1' : '0')).join('');
-      on = pieces.filter((piece) => piece.on).map((piece) => {
+      signature = pieces.map((piece) => (isOn(piece) ? '1' : '0')).join('');
+      on = pieces.filter(isOn).map((piece) => {
         const { lamp, w, d } = specs.get(piece.kind);
         // Much longer than wide: the light comes from all of its length.
         const half = rotate({ x: w >= 2 * d ? w / 2 - ENDS : 0, z: 0 }, piece.rot);

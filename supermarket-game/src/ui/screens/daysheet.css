@@ -1,0 +1,156 @@
+/* The day sheet: a strip that grows out of the till at the lower edge, and beside it what Dot has to say. */
+
+.screen-hand:has(> .daysheet) {
+  inset: 0 var(--s8) 0 auto;
+  animation: none;
+  pointer-events: none;
+}
+/* Her note of the evening has done its work: she writes another one beside the sheet. */
+.layer-hud:has(~ .layer-screens .daysheet) .hud-note {
+  visibility: hidden;
+}
+.daysheet {
+  display: grid;
+  grid-template-columns: 18rem 27rem;
+  gap: var(--s12);
+  height: 100%;
+}
+.daysheet > * {
+  pointer-events: auto;
+}
+.daysheet-side {
+  display: flex;
+  flex-direction: column;
+  align-self: end;
+  align-items: flex-end;
+  gap: var(--s4);
+  padding-bottom: var(--s12);
+}
+.daysheet-note {
+  width: 16rem;
+  margin-bottom: var(--s4);
+  animation: slip-in var(--t-tear) var(--ease-paper) backwards;
+}
+
+.daysheet-till {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 0;
+  height: 100vh;
+}
+.daysheet-strip {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: 100%;
+  margin: 0 var(--s3);
+}
+.daysheet-strip > .scroll {
+  min-height: 0;
+}
+.daysheet-paper {
+  padding: var(--s6) var(--s8) var(--s3);
+  line-height: 1.45;
+}
+/* There is something to look back at once it has stopped. Its place is kept, or the paper would change its width. */
+.daysheet .scroll-bar[hidden] {
+  display: block;
+  visibility: hidden;
+}
+.daysheet:not([data-torn]) .scroll-bar {
+  visibility: hidden;
+}
+.daysheet[data-torn] .daysheet-strip {
+  translate: 0 -1.2rem;
+  rotate: -0.7deg;
+  max-height: calc(100% - 1.6rem);
+}
+.daysheet[data-torn] .daysheet-paper {
+  padding-bottom: var(--s8);
+}
+
+/* The mouth of the till: a dark lid and the teeth that cut. */
+.daysheet-slot {
+  --tooth: 0.75rem;
+  position: relative;
+  flex: none;
+  height: 1.6rem;
+  background: linear-gradient(var(--ink) 0 0.35rem, var(--soot) 0);
+}
+.daysheet-slot::before {
+  content: '';
+  position: absolute;
+  inset: -0.4rem 0 auto;
+  height: 0.42rem;
+  background: var(--steel);
+  mask: conic-gradient(from 135deg at 50% 0, #000 90deg, #0000 0) 0 0 / var(--tooth) 100%;
+  transform: scaleY(-1);
+}
+
+.sheet-place {
+  margin-bottom: var(--s2);
+}
+.sheet-shop {
+  font: var(--size-lead) / 1.3 var(--face-shop);
+}
+/* What does not fit beside its name goes below it. */
+.sheet-entry {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--s4);
+}
+.sheet-entry > :last-child {
+  flex: 1 0 auto;
+  max-width: 100%;
+  text-align: right;
+}
+.daysheet .rule {
+  margin: var(--s2) 0;
+}
+.sheet-title {
+  font: var(--size-title) / 1.3 var(--face-shop);
+}
+.sheet-change {
+  margin: var(--s2) 0 var(--s4);
+}
+.sheet-numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s4);
+}
+.sheet-figures {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+}
+.sheet-arrow {
+  width: 1.1rem;
+  height: 0.5rem;
+  align-self: center;
+}
+.sheet-now {
+  font-size: var(--size-title);
+  line-height: 1.2;
+}
+.sheet-outcome {
+  margin-top: var(--s1);
+  font: var(--size-lead) / 1.25 var(--face-shop);
+  text-wrap: balance;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+}
+.sheet-outcome > .stamp {
+  flex: none;
+}
+.t-only-read {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

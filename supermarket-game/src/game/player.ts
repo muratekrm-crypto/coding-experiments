@@ -32,6 +32,8 @@ export interface Player {
   readonly carry: Carry;
   /** True while the key for it is down. */
   isDown(action: ActionId): boolean;
+  /** True in the picture in which the key went down, however short the press was. Never while a page is open. */
+  isPressed(action: ActionId): boolean;
   /** Gives a command. If the rules refuse it, the player is told why. */
   act<K extends CommandType>(command: CommandOf<K>): CommandResult<K>;
   /** Tells why something cannot be done: at the aim, with a sound. */

@@ -12,7 +12,7 @@ type Seen = Pick<WorldState, 'shop' | 'clock' | 'radio'>;
 
 export interface Furniture {
   /** Once per picture, before anything is drawn. `layout` is that of the simulation. */
-  follow(state: Seen, layout: number, dt: number): void;
+  follow(state: Seen, layout: number, dt: number, out?: ReadonlySet<number>): void;
   /** Everything as it is, without movement: after a load. */
   reset(): void;
   /** The handle of a piece, for the outline and for moving parts. null if it has no model. */
@@ -136,7 +136,7 @@ export function createFurniture(solids: Solids, feet: Feet, isCalm: () => boolea
   }
 
   return {
-    follow({ shop, clock, radio }, layout, dt) {
+    follow({ shop, clock, radio }, layout, dt, out) {
       if (layout !== known || solids.shapes.version !== knownShapes || isNew) {
         known = layout;
         knownShapes = solids.shapes.version;
@@ -150,9 +150,10 @@ export function createFurniture(solids: Solids, feet: Feet, isCalm: () => boolea
           one.colours = piece.colours;
           solid.paint(piece.colours);
         }
-        if (piece.on !== one.on) {
-          one.on = piece.on;
-          solid.glow(piece.on ? 1 : 0);
+        const isOn = piece.on && !out?.has(piece.id);
+        if (isOn !== one.on) {
+          one.on = isOn;
+          solid.glow(isOn ? 1 : 0);
         }
         one.radio?.follow(radio);
       }

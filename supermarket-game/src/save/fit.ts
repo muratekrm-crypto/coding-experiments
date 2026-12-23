@@ -41,7 +41,7 @@ interface Fitting {
 type Part = (fitting: Fitting) => void;
 
 /** In this order: prices are asked for until the end. */
-const parts: Part[] = [fitRooms, fitFurniture, fitCartons, fitHands, fitTills, fitShoppers, fitOrders, fitBooks, fitPrices];
+const parts: Part[] = [fitRooms, fitFurniture, fitCartons, fitHands, fitTills, fitShoppers, fitOrders, fitBooks, fitChanges, fitPrices];
 
 /** Changes the state in place. null if nothing had to go. */
 export function fit(state: WorldState, retired: Retired = retiredContent): Returned | null {
@@ -391,6 +391,22 @@ function fitBooks({ state: { money, stats } }: Fitting): void {
     if (isGone) line.about = null;
   }
   for (const day of [...stats.days, stats.today]) removeUnknown(day.products);
+}
+
+function fitChanges({ state }: Fitting): void {
+  // A shop from before anybody kept count of them gets this branch when it is loaded.
+  const { changes = null } = state as Partial<Pick<WorldState, 'changes'>>;
+  if (!changes) return;
+  const isKnown = (product: ProductId) => products.has(product);
+  removeUnknown(changes.stood);
+  changes.priced = changes.priced.filter(isKnown);
+  for (const { hours, made } of changes.days) {
+    made.splice(0, made.length, ...made.filter(({ product }) => isKnown(product)));
+    for (const hour of hours) {
+      removeUnknown(hour.goods);
+      hour.out = hour.out.filter(isKnown);
+    }
+  }
 }
 
 function fitPrices({ state: { prices } }: Fitting): void {

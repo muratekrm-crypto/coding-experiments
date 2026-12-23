@@ -28,8 +28,8 @@ export function HudLayer({ hud, time, woken }: { hud: Hud; time: ReadonlySignal<
   return (
     <div class="layer layer-hud" hidden={!hud.shown.value}>
       <div class="hud-top">
-        <Clock time={time} woken={woken} />
-        <Money cents={hud.money.value} woken={woken} />
+        <Clock time={time} woken={woken} stays={hud.counted.value !== null} />
+        <Money cents={hud.counted.value ?? hud.money.value} woken={woken} stays={hud.counted.value !== null} />
       </div>
       <Note note={hud.note.value} woken={woken} />
       <CarriedThing thing={hud.carried.value} woken={woken} />
@@ -37,14 +37,14 @@ export function HudLayer({ hud, time, woken }: { hud: Hud; time: ReadonlySignal<
   );
 }
 
-/** Shows its children for a while after every change of `because`, then lets them fade. */
-function Fading({ because, seconds, woken, class: name, children }: { because: unknown; seconds: number; woken: ReadonlySignal<number>; class: string; children: ComponentChildren }) {
+/** Shows its children for a while after every change of `because`, then lets them fade, unless it `stays`. */
+function Fading({ because, seconds, woken, stays = false, class: name, children }: { because: unknown; seconds: number; woken: ReadonlySignal<number>; stays?: boolean; class: string; children: ComponentChildren }) {
   const quiet = useSignal(false);
   const wakes = woken.value;
   useEffect(() => {
     quiet.value = false;
-    return after(seconds, () => (quiet.value = true));
-  }, [because, seconds, wakes, quiet]);
+    return stays ? undefined : after(seconds, () => (quiet.value = true));
+  }, [because, seconds, wakes, quiet, stays]);
   return (
     <div class={`hud-part ${name}`} data-quiet={quiet.value || undefined}>
       {children}
@@ -52,10 +52,10 @@ function Fading({ because, seconds, woken, class: name, children }: { because: u
   );
 }
 
-function Clock({ time, woken }: { time: ReadonlySignal<HudTime>; woken: ReadonlySignal<number> }) {
+function Clock({ time, woken, stays }: { time: ReadonlySignal<HudTime>; woken: ReadonlySignal<number>; stays: boolean }) {
   const { time: now, weekday, day, news } = time.value;
   return (
-    <Fading because={news} seconds={SECONDS.clock} woken={woken} class="hud-clock">
+    <Fading because={news} seconds={SECONDS.clock} woken={woken} stays={stays} class="hud-clock">
       <Paper shape="plate" stock="navy">
         <span class="hud-hour t-price">{now}</span>
         <span class="hud-day">
@@ -67,21 +67,25 @@ function Clock({ time, woken }: { time: ReadonlySignal<HudTime>; woken: Readonly
   );
 }
 
-function Money({ cents, woken }: { cents: number | null; woken: ReadonlySignal<number> }) {
+function Money({ cents, woken, stays }: { cents: number | null; woken: ReadonlySignal<number>; stays: boolean }) {
   const before = useRef(cents);
+  const wasCounting = useRef(stays);
   const number = useRef<HTMLSpanElement>(null);
   const change = useSignal(0);
   useEffect(() => {
     const [was, is] = [before.current, cents];
-    before.current = cents;
+    const isOther = wasCounting.current !== stays;
+    [before.current, wasCounting.current] = [cents, stays];
+    // Back to the money of the morning, and later on to that of now: nothing was paid.
+    if (isOther) return void (change.value = 0);
     if (was === null || is === null || was === is) return;
     change.value = is - was;
     roll(number.current, is > was);
     return after(2.2, () => (change.value = 0));
-  }, [cents, change]);
+  }, [cents, change, stays]);
   if (cents === null) return null;
   return (
-    <Fading because={cents} seconds={SECONDS.money} woken={woken} class="hud-money">
+    <Fading because={cents} seconds={SECONDS.money} woken={woken} stays={stays} class="hud-money">
       <Paper shape="tag" stock="lamp" aria-label={`Money: ${florins(cents)}`}>
         <span ref={number} class="t-price">
           <span class="hud-florin">ƒ</span>

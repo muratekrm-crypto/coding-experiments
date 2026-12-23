@@ -326,12 +326,15 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     said = { by: answering, words, left: SAYS };
   }
 
+  let pressed: readonly ActionId[] = [];
+
   const player: Player = {
     pose, eye, things, verbs, refuse,
     get aim() { return aim.now; },
     get mode() { return devices.pointer.mode; },
     get carry() { return carry; },
     isDown: (action) => (action === 'hurry' ? hurry.isOn : action === 'crouch' ? crouch.isOn : devices.input.isDown(action)),
+    isPressed: (action) => pressed.includes(action),
     act(command) {
       tell();
       const result = ctx.do(command);
@@ -447,6 +450,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
       }
       adopt();
       const { changes, steps: turned } = takeInput(dt);
+      pressed = isPage || ctx.paused ? [] : changes.flatMap(({ action, isDown }) => (isDown ? [action] : []));
       goOn(dt, alpha, isPage || ctx.paused);
       let now = look(dt, alpha);
       if (!isPage && !ctx.paused) {

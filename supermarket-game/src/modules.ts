@@ -6,6 +6,7 @@ import type { Module } from './app';
 import { createSound } from './audio/module';
 import { createMusic } from './audio/music';
 import { createVoicesOfPeople } from './audio/voice/module';
+import { createDay } from './game/day/module';
 import { createFirstPerson } from './game/module';
 import { createStocking } from './game/stock/module';
 import { createSwitches } from './game/switches';
@@ -40,6 +41,9 @@ export const modules: Module[] = [
   // Interface: src/ui
   createRemarks(), // what people say and how it hangs beside them, moved before the interface draws
   createInterface(),
+
+  // Title, morning, evening and night: src/game/day
+  createDay(),
 
   // Saved shops: src/save. Last, so that everybody else has heard of the evening before it is written down.
   createSaving(),

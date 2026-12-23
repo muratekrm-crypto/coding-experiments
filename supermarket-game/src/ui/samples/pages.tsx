@@ -2,7 +2,7 @@
 import type { Ctx } from '../../app';
 import '../css/samples.css';
 import type { Screen } from '../screens/stack';
-import { DaySheet } from './daysheet';
+import { DaySheetSample } from './daysheet';
 import { hideHud, showHud } from './hud';
 import { linesFor, OrderPage } from './order';
 import { PapersPage, SignsPage } from './papers';
@@ -22,7 +22,7 @@ const PAGES = {
   order_long: order(60),
   order_all: order(180),
   settings: ({ ui, settings }) => ({ title: 'Settings', section: 'shop', view: (props) => <SettingsPage ui={ui} settings={settings} {...props} /> }),
-  daysheet: () => ({ title: 'Day sheet', section: 'money', view: DaySheet }),
+  daysheet: () => ({ title: 'Day sheet', section: 'money', kind: 'hand', pauses: false, walks: false, view: DaySheetSample }),
   parts: ({ ui }) => ({ title: 'Parts', section: 'orders', view: (props) => <PartsPage ui={ui} {...props} /> }),
   papers: () => ({ title: 'Papers', view: PapersPage }),
   signs: () => ({ title: 'Type and signs', section: 'town', view: SignsPage }),

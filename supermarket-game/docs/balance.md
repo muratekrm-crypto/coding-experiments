@@ -59,6 +59,10 @@ A careless layout earns ƒ180 a day, a thoughtful one with the same goods ƒ316:
 - **A visit gets longer by fuller baskets, not longer lists.** With long lists people spent half the day in the shop.
 - **After the bell** they fetch what they know the place of and look along two more shelves. The last one is out after 75 to 90 s, on the worst day after 137, and all but five to eight seconds of that somebody stands at the till.
 
+### When the day sheet says that something helped
+
+Two counts differ if the distance for each person is 1.6 times (looks) or 2 times (sales) what chance makes of it, and if at least four people came in on both days (`CERTAIN`, `FEW_PEOPLE` in `src/sim/systems/changes.ts`). With 1.6 for both, days on which nothing was touched showed a difference in looks for 9 % of the goods and in sales for 20 %, because a basket often holds two of a thing. If the numbers differ by less, the sheet says that it may be chance.
+
 ### Not certain
 
 - **Day 1** earns ƒ24 if the player only empties cartons. That is a strong lesson for day 2, and perhaps a poor first evening.

@@ -45,6 +45,11 @@ export function openShop(shop: ShopStart, { clerk = true, ...game }: Partial<New
   return sim;
 }
 
+/** The same before it opens, and with nobody at the till. */
+export function startQuiet(shop: ShopStart, game: Partial<NewGame> = {}): Sim {
+  return startShop(shop, { visitors: 0, day: 1, ...game });
+}
+
 export type Who = Omit<CommandOf<'shopper.send'>, 'type'>;
 
 export function send(sim: Sim, who: Who): number {
