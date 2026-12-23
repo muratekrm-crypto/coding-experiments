@@ -13,7 +13,7 @@
     "build:bench": "vite build --mode bench",
     "preview": "vite preview",
     "types": "tsc",
-    "test": "node --test \"tests/**/*.test.ts\"",
+    "test": "node tools/test.mjs",
     "check": "npm run types && npm run test"
   },
   "dependencies": {

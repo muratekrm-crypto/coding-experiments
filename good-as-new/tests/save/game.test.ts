@@ -89,17 +89,19 @@ test('four weeks fit into 400 kB and are written in no time', async () => {
     game.drain();
   }
   await garage.saves.save('2'); // The first one also pays for warming up.
+  // The machine may be busy with other things, so what counts is work, not the clock. The browser is measured in bench/save.play.mjs.
   const times: number[] = [];
   let size = 0;
   for (let i = 0; i < 7; i++) {
+    const before = process.cpuUsage();
     const saved = await garage.saves.save('1');
+    const { user, system } = process.cpuUsage(before);
     assert.ok(saved.ok);
-    times.push(saved.ms);
+    times.push((user + system) / 1000);
     size = saved.size;
   }
-  const middle = times.sort((a, b) => a - b)[3]!;
-  console.log(`${Math.round(game.save().length / 1000)} kB of state, ${Math.round(size / 1000)} kB saved, ${middle.toFixed(0)} ms`);
+  times.sort((a, b) => a - b);
+  console.log(`${Math.round(game.save().length / 1000)} kB of state, ${Math.round(size / 1000)} kB saved, ${times[3]!.toFixed(0)} ms of work, ${times[0]!.toFixed(0)} at best`);
   assert.ok(size < 400_000, `${size} letters`);
-  // The browser is measured in bench/save.play.mjs. Here the machine may be busy with other tests.
   assert.ok(times[0]! < 150, `${times[0]} ms at best`);
 });
