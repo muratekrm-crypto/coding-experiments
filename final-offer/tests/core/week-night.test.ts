@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { act, legal, prices, register, startHaggle, trickDef } from '../../src/core/index.ts'
+import { act, legal, prices, register, rentFor, trickDef, tune } from '../../src/core/index.ts'
 import type { RunState } from '../../src/core/index.ts'
 import { alley } from '../../src/content/alley.ts'
 import { bazaar, may, onward, told, until, week } from './fixtures/week.ts'
@@ -178,13 +178,11 @@ describe('the alley', () => {
     const run = meet('rainman')
     act(run, { a: 'alley', i: 0 })
     expect(run.favours).toBe(4)
-    until(run, 'door', 1, 0)
-    startHaggle(run, 'ali', 'lamp')
-    expect(run.haggle!.rent).toBe(23)
-    run.haggle = null
+    const share = (): number => rentFor(run, 'ali') / tune.RENT[run.day]![0]!
+    expect(share()).toBeCloseTo(0.005, 3)
+    until(run, 'evening', 1)
     until(run, 'door', 2, 0)
-    startHaggle(run, 'ali', 'lamp')
-    expect(run.haggle!.rent).toBe(135)
+    expect(share()).toBeCloseTo(0.01, 3)
   })
 
   it('also at the table and in the evening', () => {

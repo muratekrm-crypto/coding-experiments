@@ -151,22 +151,22 @@ describe('memory of the last time', () => {
   const plain = meet()
 
   it('still paying it off: 1 tile back, the goods are worth 20% more', () => {
-    const run = meet('paying')
+    const run = meet('dear')
     expect([run.haggle!.tile, run.haggle!.worth, priceOf(run.haggle!)]).toEqual([1, 72, 72])
     expect([plain.haggle!.tile, plain.haggle!.worth]).toEqual([0, 60])
   })
 
-  it('telling everyone about you: 1 favour', () => expect(meet('telling').favours).toBe(1))
-  it('pretending it never happened: 1 more bead on the first string', () => expect(meet('pretending').haggle!.strings).toEqual([4, 3, 3, 3]))
+  it('telling everyone about you: 1 favour', () => expect(meet('cheap').favours).toBe(1))
+  it('pretending it never happened: 1 more bead on the first string', () => expect(meet('left').haggle!.strings).toEqual([4, 3, 3, 3]))
   it('family: the soft spot starts one step closer to done', () => expect(meet('family').haggle!.soft).toEqual({ now: 1, goal: 1 }))
 
   it('is read from the page in the receipt book', () => {
     const page = { way: 'hand', worth: 100, rent: 300, price: 400, seated: false } as Sale
     expect(memoryOf(page)).toBe('')
-    expect(memoryOf({ ...page, price: 299 })).toBe('telling')
-    expect(memoryOf({ ...page, price: 2500 })).toBe('paying')
+    expect(memoryOf({ ...page, price: 299 })).toBe('cheap')
+    expect(memoryOf({ ...page, price: 2500 })).toBe('dear')
     expect(memoryOf({ ...page, price: 2500, seated: true })).toBe('family')
-    expect(memoryOf({ ...page, way: 'lost', price: 0 })).toBe('pretending')
+    expect(memoryOf({ ...page, way: 'lost', price: 0 })).toBe('left')
   })
 })
 

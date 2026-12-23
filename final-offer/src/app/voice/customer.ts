@@ -1,11 +1,11 @@
-import type { GameEvent } from '../../core/index.ts'
+import type { GameEvent, Memory } from '../../core/index.ts'
 import { habits } from './habits.ts'
 import { keyOf } from './memory.ts'
 import { findEvent, findLast } from './scene.ts'
 import type { Cue, Scene } from './scene.ts'
 
 /** How the customer remembers the last time, in any run (content.md 2.4). */
-export type Met = 'dear' | 'cheap' | 'left' | 'family'
+export type Met = Memory
 
 /** From so many rents on a price is absurd. */
 const ABSURD = 8

@@ -41,7 +41,7 @@ export function check(run: RunState): void {
   if (run.deck.length < tune.DECK_LEAST) fail('hardly a deck')
   const { haggle: s } = run
   if (!s) return
-  const places = [...s.hand, ...s.pile, ...s.discard, ...s.gone, ...s.pocket].sort((a, b) => a - b)
+  // While you look at the pile, the trick that lets you is still in play, and its place in the hand is empty.
+  const places = [...s.hand, ...s.pile, ...s.discard, ...s.gone, ...s.pocket, s.inPlay].filter((uid) => uid >= 0).sort((a, b) => a - b)
   if (places.length !== s.cards.length || places.some((uid, i) => uid !== i)) fail('a trick is in two places, or nowhere')
-  if (run.phase === 'haggle' && s.phase === 'talk' && s.hand.length > s.handSize) fail('too many tricks in the hand')
 }

@@ -3,7 +3,7 @@ import { draw, trickPool } from './pool.ts'
 import { every, keeperDef } from './registry.ts'
 import { ask } from './shop.ts'
 import { newRun } from './state.ts'
-import { LAST_DAY, PAYING_FROM } from './tune.ts'
+import { LAST_DAY, DEAR_FROM } from './tune.ts'
 import type { Memory, RunSetup, RunState, Sale, WeekSetup } from './types.ts'
 import { openShop } from './week.ts'
 
@@ -70,8 +70,8 @@ export function summary(run: RunState): Summary {
 
 /** How they will remember this, the next time they come, in any run; empty if there is nothing to remember. */
 export function memoryOf(sale: Sale): Memory | '' {
-  if (sale.way === 'lost') return 'pretending'
+  if (sale.way === 'lost') return 'left'
   if (sale.seated) return 'family'
-  if (sale.price >= sale.worth * PAYING_FROM) return 'paying'
-  return sale.price < sale.rent ? 'telling' : ''
+  if (sale.price >= sale.worth * DEAR_FROM) return 'dear'
+  return sale.price < sale.rent || !sale.rent ? 'cheap' : ''
 }

@@ -38,7 +38,7 @@ export function callIn(run: RunState, i: number, emit?: Emit): void {
   run.phase = 'haggle'
   if (emit) emit({ e: 'called', i, cust })
   if (memory && emit) emit({ e: 'memory', cust, what: memory })
-  if (memory === 'telling') new Shop(run, emit, `cust:${cust}`).favours(1)
+  if (memory === 'cheap') new Shop(run, emit, `cust:${cust}`).favours(1)
   startHaggle(run, cust, goods, emit)
 }
 

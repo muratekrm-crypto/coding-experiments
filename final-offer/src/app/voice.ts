@@ -1,5 +1,6 @@
 import { lines as spoken } from '../content/index.ts'
 import type { Lines } from '../content/types.ts'
+import { memoryOf } from '../core/index.ts'
 import type { GameEvent, RunState, Sale } from '../core/index.ts'
 import { customerCues, enterCue } from './voice/customer.ts'
 import type { Met } from './voice/customer.ts'
@@ -30,8 +31,6 @@ export interface Said {
   stay: number
 }
 
-/** So much of its worth makes a price one to remember. */
-const DEAR = 25
 /** After so many speaking actions in a row only what matters is said. */
 const BREATH = 3
 const MATTERS = 55
@@ -64,12 +63,7 @@ export function recite(speaker: string, occasion: string, memory: VoiceMemory, r
 }
 
 /** How a customer will remember this sale the next time. */
-export function metAs(sale: Sale, seated: boolean): Met | undefined {
-  if (seated) return 'family'
-  if (sale.way === 'lost') return 'left'
-  if (sale.price >= sale.worth * DEAR) return 'dear'
-  return sale.price < sale.rent || !sale.rent ? 'cheap' : undefined
-}
+export const metAs = (sale: Sale, seated: boolean): Met | undefined => memoryOf({ ...sale, seated }) || undefined
 
 function greeting(scene: Scene, memory: VoiceMemory, met: Met | undefined, lines: Lines): Said[] {
   const has = (occasion: string): boolean => Boolean(lines[scene.me]?.[occasion]?.length)

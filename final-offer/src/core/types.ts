@@ -374,7 +374,7 @@ export type WeekPhase =
   | 'alley'
 
 /** How somebody remembers the last time you met, in any run (content.md 2.4). */
-export type Memory = 'paying' | 'telling' | 'pretending' | 'family'
+export type Memory = 'dear' | 'cheap' | 'left' | 'family'
 
 /** Somebody at the door. */
 export interface Visitor extends Meeting {

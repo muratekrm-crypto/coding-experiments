@@ -63,7 +63,7 @@ const keepers: KeeperDef[] = [
 const seasons: SeasonDef[] = [
   { id: 'nephew', name: 'Nephew', text: '', rule: { begin(w) { w.acts(); w.biscuits(-1) } } },
   // Weeks that go on to the end, for tests of the whole chain.
-  { id: 'gentle', name: 'Gentle', text: '', rule: { rent: (rent) => rent / 20 } },
+  { id: 'gentle', name: 'Gentle', text: '', rule: { rent: (rent) => rent / 100 } },
 ]
 
 const alley: AlleyDef[] = [
@@ -114,8 +114,10 @@ export function onward(run: RunState): void {
 
 /** Goes on until the run stands in this phase, on this day, for this customer. */
 export function until(run: RunState, phase: RunPhase, day = run.day, slot = -1): RunState {
-  do onward(run)
-  while (run.phase !== phase || run.day !== day || (slot >= 0 && run.slot !== slot))
+  do {
+    if (run.phase === 'end') throw new Error(`the run is over before ${phase} of day ${day}`)
+    onward(run)
+  } while (run.phase !== phase || run.day !== day || (slot >= 0 && run.slot !== slot))
   return run
 }
 

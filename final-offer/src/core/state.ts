@@ -8,7 +8,7 @@ import { inflation, priceOf } from './price.ts'
 import { customerDef, goodsDef, keeperDef, ribbonDef, ruleOf } from './registry.ts'
 import { carryBest, newRunner, numbersOf } from './runner.ts'
 import { household } from './shop.ts'
-import { BISCUITS, EVERYTHING, FREE_SWALLOWS, HAND, PAYING_WORTH, REACH, RENT, STOOLS, STRINGS, TILES } from './tune.ts'
+import { BISCUITS, EVERYTHING, FREE_SWALLOWS, HAND, DEAR_WORTH, REACH, RENT, STOOLS, STRINGS, TILES } from './tune.ts'
 import type { Actor, By, Card, Haggle, Memory, RunSetup, RunState, TrickType } from './types.ts'
 
 /** A run that is about to call in its first customer. `act` starts with `go`. */
@@ -86,11 +86,11 @@ export function startHaggle(run: RunState, cust: string, goods: string, emit?: E
 
 /** What the last time you met does to this one (content.md 2.4). */
 function remember(s: Haggle, memory: Memory | undefined): void {
-  if (memory === 'paying') {
-    s.worth *= PAYING_WORTH
+  if (memory === 'dear') {
+    s.worth *= DEAR_WORTH
     s.tile = Math.min(s.tile + 1, s.runner.length - 1)
   }
-  if (memory === 'pretending') s.strings[0]!++
+  if (memory === 'left') s.strings[0]!++
   if (memory === 'family') s.soft.now = Math.min(1, s.soft.goal)
 }
 

@@ -68,7 +68,7 @@ describe('morning', () => {
     const run = until(week({ seasons: ['gentle'] }), 'alley', 0)
     const events = told(run, legal(run).at(-1)!)
     if (run.phase === 'offer') events.push(...told(run, { a: 'skip' }))
-    expect(events.find((event) => event.e === 'morning')).toMatchObject({ day: 1, from: 1, inflation: 2.5, rents: tune.RENT[1]!.map((rent) => Math.round(rent / 20)) })
+    expect(events.find((event) => event.e === 'morning')).toMatchObject({ day: 1, from: 1, inflation: 2.5, rents: tune.RENT[1]!.map((rent) => Math.round(rent / 100)) })
   })
 
   it('the rents on the slip are those the customers bring', () => {

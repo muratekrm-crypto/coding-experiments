@@ -34,6 +34,8 @@ describe('2,000 weeks of somebody who does anything that is allowed', () => {
       let last: { action: Action; allowed: readonly Stream[]; chance: RunState['chance'] } | undefined
       play(run, seed, (now, action) => {
         check(now)
+        // Nobody in this bazaar gives tricks back into a full hand.
+        if (now.haggle?.phase === 'talk' && now.haggle.hand.length > now.haggle.handSize) throw new Error(`a hand of ${now.haggle.hand.length}, seed ${seed}`)
         phases.add(now.phase)
         kinds.add(action.a)
         for (const stream in last?.chance) {
@@ -74,7 +76,7 @@ describe('a run is its setup and its actions', () => {
 
   it('the same actions tell the same story', () => {
     for (let seed = 1; seed <= 12; seed++) {
-      const setup = { seed, seasons: ['gentle'], memory: { ali: 'paying', bea: 'family' } } as const
+      const setup = { seed, seasons: ['gentle'], memory: { ali: 'dear', bea: 'family' } } as const
       const tell = (actions?: Action[]): { run: RunState; actions: Action[]; events: GameEvent[] } => {
         const events: GameEvent[] = []
         const run = week({ ...setup, seasons: [...setup.seasons] }, (event) => events.push(event))

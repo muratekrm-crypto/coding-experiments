@@ -6,7 +6,7 @@ import { check, play } from '../core/fixtures/bot.ts'
 const { alley, customers, goods, keepers, letters, ribbons, seasons, tricks } = content
 register({ alley, customers, goods, keepers, letters, ribbons, seasons, tricks })
 // Low rents for every second week, so that it goes on to Thursday whoever plays.
-register({ seasons: { gentle: { id: 'gentle', name: '', text: '', rule: { rent: (rent) => rent / 20 } } } })
+register({ seasons: { gentle: { id: 'gentle', name: '', text: '', rule: { rent: (rent) => rent / 100 } } } })
 
 /** Grows with the content; a shop without tricks, people and goods cannot open. */
 const isOpen = Boolean(tricks.special && tricks.come && Object.keys(goods).length && Object.values(customers).some((def) => !def.big))

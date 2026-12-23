@@ -94,5 +94,5 @@ export const STOOL_PRICE = 8
 export const DECK_LEAST = 5
 
 /** Memories of the last time (content.md 2.4). */
-export const PAYING_WORTH = 1.2
-export const PAYING_FROM = 25
+export const DEAR_WORTH = 1.2
+export const DEAR_FROM = 25
