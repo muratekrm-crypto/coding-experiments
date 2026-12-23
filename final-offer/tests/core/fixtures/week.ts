@@ -86,11 +86,13 @@ const alley: AlleyDef[] = [
   },
 ]
 
+const quiet: AlleyDef = { id: 'quiet', name: '', text: '', choices: [{ line: '', text: '', do(w) { w.favours(1) } }, { line: '', text: '' }] }
+
 const letters: LetterDef[] = [0, 1, 2, 3].map((day) => ({ id: `letter${day}`, day, text: '', neighbour: '', shop: '' }))
 
 export const bazaar: Content = {
   tricks: list(tricks), customers: list(customers), goods: list(goods), ribbons: list(ribbons), keepers: list(keepers), seasons: list(seasons),
-  alley: list(alley), letters: list(letters),
+  alley: list([...alley, quiet]), letters: list(letters),
 }
 
 export const signs = ['red', 'green', 'blue', 'white']
