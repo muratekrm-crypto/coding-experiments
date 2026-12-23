@@ -40,90 +40,93 @@ core ◀── content ◀── sim             core knows nothing about the ou
 
 ## 3. The core
 
+Files, each with one topic: `types` (state, actions) · `events` · `defs` (tricks, customers, goods …, `Rule`) · `tune` (numbers) · `registry` · `chance` · `hooks` (who acts, in which order) · `hand` (what tricks and rules can do) · `price` · `runner` · `walk` · `piles` · `cards` · `play` · `beads` · `shake` · `last` · `sale` · `state` (new run, table) · `clone` · `legal` · `act` · `ahead` · `moves`. The surface for everybody else is `index.ts`; `content-howto.md` is the manual for people who write tricks and customers.
+
 ### 3.1 One function changes the world
 
 ```ts
-act(run: RunState, action: Action, emit?: (e: Event) => void): void   // mutates run; throws on an illegal action
-legal(run: RunState): Action[]                                       // never empty until phase 'end'
-clone(run: RunState): RunState                                       // fast, hand-written
-newRun(setup: RunSetup): RunState
-preview(run, action): Preview       // where they would stand, what the price would be, who stops them, "leaves"
-odds(run): Odds                     // handshake: breakers, pay; last call: hits for full and half
-describe(run, card): CardText       // live numbers and words for a card face
-moveInfo(run): MoveInfo[]           // the announced move for this string and, if the customer shows more, the next ones
+register(content): void             // definitions; core never imports content. Later ones replace earlier ones
+newRun(setup): RunState             // `queue` is the list of customers until the week chooses them
+act(run, action, emit?): void       // mutates run; throws on an illegal action
+legal(run): Action[]                // never empty until phase 'end'
+clone(run): RunState                // about 1 µs; also the way to look ahead
+preview(run, action): Preview       // see 3.6
+moveInfo(run): MoveInfo[]           // the announced move, and the next ones if the customer shows them
+doorstep(run)                       // null, or whether the next bead sends them off and who stops them
+homePrice(run): number              // the price if they came home now
+shakeOdds(run): ShakeOdds           // breakers with names and tiles, pay, price; during the talk: of the first shake
+callOdds(run): CallOdds             // hits, half, full
+stake(run, price)                   // { favours, biscuit }: what the landlord would leave or eat at this price
+rentFor(run, cust)                  // before they come in
+favourCost(haggle)                  // what `again` costs now
 ```
 
-`RunState` is plain JSON. A run is reproduced exactly by `setup + actions[]`; the app stores both.
+`describe(run, card)`, words and live numbers for a card face, comes with task 02b. It must use `coinsFor` and `printed` of `price.ts`, as `add` does, so that what is printed is what happens.
+
+`RunState` is plain JSON. A run is reproduced exactly by `setup + actions[]`; the app stores both. Two things are shared between copies and therefore never changed in place, only replaced: the cards of `run.deck` and the entries of `history` and `sales`.
 
 ### 3.2 The haggle
 
-The exact rules, with order and corner cases, are in `rules.md`. Every number that can be tuned lives in `src/core/tune.ts` or in the content files.
+The exact rules, with order and corner cases, are in `rules.md`. Every number that can be tuned lives in `src/core/tune.ts` or in the content files. `types.ts` says what every field means; the ideas behind it:
 
-```ts
-interface Haggle {
-  cust: string; goods: string; worth: number;
-  coins: number; mult: number;            // price = max(1, round(coins * mult))
-  tiles: number[];                        // multiplier of each tile, tile 0 = counter
-  tile: number; carried: number;          // where they stand; tile of the best number passed since last home
-  reach: number;                          // take their hand on tile <= reach
-  other?: { tile: number };               // second place of customers made of two
-  strings: number[]; string: number; bead: number;
-  phase: 'talk' | 'choose' | 'shake' | 'last' | 'done';
-  pile: number[]; hand: number[]; discard: number[]; gone: number[];   // card uids
-  cards: Record<number, Card>;
-  glasses: number; empties: number; onlookers: number; extras: number;
-  marks: Record<string, number>;          // statuses: skipMove, stay, repeatPrice, quickNext …
-  play: { id: string; mem?: any }[];      // tricks that stay "for the rest of the haggle"
-  count: {...};                           // played, silent, homes, falls, shakes, perString …
-  mem: Record<string, any>;               // memory of customer, goods, gifts
-  soft: { now: number; goal: number; done: boolean };
-  receipt: ReceiptLine[];
-}
-```
+- **Price.** `coins` holds what was added, `mult` everything multiplied, `cap` the most it can be. Coin numbers are shown and applied as `n × inflation × mult`. `change()` in `price.ts` is the only place where an effect changes the price.
+- **Cards.** `haggle.cards` holds every trick at this table, `uid` is its place there (`deck` its uid in the deck, −1 for copies and junk). `pile`, `hand`, `discard`, `gone`, `pocket` hold uids; the next trick is the *last* of `pile`. Copies and junk vanish with the haggle.
+- **The runner** is a list of tiles `{ x, here, passed }`: a number, whether it is still there, whether they have passed it. `carried` is the tile whose number they would bring home now, 0 for none. Numbers move by moving these things. `sill` is the first tile on which nobody waits.
+- **Two places.** `tile` is always the one who is being moved, `other` the second one of customers made of two, `who` which of them that is.
+- **Actors.** Everybody who bends rules at this table, in the order of `rules.md` 9, each with a name (`by`) and a memory. Lasting tricks join at the end and may leave after a string.
+- **Marks** wait for the next thing that fits: `skip`, `stay`, `quick`, `more`, `farther`, `twice`.
+- **Phases:** `talk → (look → talk) → shake → last → done`; the run has `haggle`, `seat` (all stools are taken, who goes?) and `end`.
 
-**Price and words.** `coins` holds what was added, `mult` everything multiplied. Coin numbers on cards are shown and applied as `n × inflation × mult`, so what is printed is what is added. Rules may bend a number through `coin(n, play)`; `describe` uses the same function as `add`.
+The receipt is not in the state: it is the list of price events, and a loaded run gets it back by playing its actions again.
 
-**Order.** Whenever several rules react, the order is: the customer, the goods, the shopkeeper, the stools from left to right, the season, tricks in play from oldest to newest.
+**Limits.** At most 99 trick executions per action. Reaching the limit ends the haggle as a sale (`dizzy`). No other power cap exists. Numbers are doubles; 1e300 is "everything".
 
-**Limits.** At most 99 trick executions per action. Reaching the limit ends the haggle as a sale (`dizzy`). No other power cap exists. Numbers are doubles; anything above 1e300 is "everything".
-
-**Random numbers.** Mulberry32 streams kept in the state: `street` (who comes), `goods`, `offers`, `table` (shuffles in a haggle), `night`. Using a favour on one never changes another.
+**Random numbers.** Mulberry32 streams kept in the state: `street` (who comes), `goods`, `offers`, `table` (everything in a haggle), `night`. Using a favour on one never changes another.
 
 ### 3.3 Actions
 
-`go` · `door i` · `play uid [opt]` · `swallow uid` · `hand` · `shake` · `sold` · `call full|half` · `letgo` · `again` (a favour deals it again) · `use seat` (gifts with a button) · `take i` · `skip` · `tie uid` · `buy i [uid]` · `seat i` · `alley i [uid]` · `finale tea|goodbye`
+`{ a: 'play', uid, pick? }` and so on: `go` (next customer) · `play uid [pick]` · `swallow uid` · `wait` (no trick left) · `take uid` (while looking at the pile) · `use i` (the gift on stool i) · `hand` · `shake` · `sold` · `call half|full` · `letgo` · `again` (a favour deals it again) · `seat i` · `thank`. `pick` is an option, or tricks of the hand.
+
+Task 11 adds those of the week: `door i` · `skip` · `tie uid` · `buy i [uid]` · `alley i [uid]` · `finale tea|goodbye`.
 
 ### 3.4 Events
 
-The core narrates what it does; view, audio and spoken lines live from it. Every event has `e` and, if something caused it, `by` (`trick:silly`, `cust:napper`, `gift:phone`, `goods:lamp`, `keeper:nazli`, `season:wax`, `ribbon:red`).
+The core narrates what it does; view, audio and spoken lines live from it (`GameEvent` in `events.ts`). Every event has `e` and, if something caused it, `by`: `trick:silly`, `cust:napper`, `soft:napper`, `gift:phone`, `goods:lamp`, `keeper:nazli`, `season:wax`, `ribbon:red`, or one of `glass`, `stay`, `skip`, `pull`, `extras`, `landlord`, `again`.
 
 | Group | Events |
 |---|---|
-| run | `day`, `inflation`, `rent`, `landlord`, `letter`, `favours`, `deck` (learned, forgotten, ribbon), `seat`, `stand`, `end` |
-| start | `enter`, `draw`, `shuffle` |
-| talk | `play`, `repeat`, `swallow`, `price` (from, to, kind add/mul/set, x), `walk` (from, to), `blocked`, `carried`, `home` (tile, x, from, to), `bead`, `move`, `moveSkipped`, `status` (glasses, onlookers, extras, marks), `card` (copied, thrown, gone, grown, junk), `rule` (somebody's rule acts), `soft` |
-| end | `reach` (hands meet), `flip`, `hold` (x), `break`, `leave`, `shout`, `turn` (they come back), `lost`, `sold` (price, times worth, rungs), `dizzy` |
+| start | `enter`, `runner` (numbers, 0 where there is none), `string` |
+| tricks | `play`, `struck`, `held`, `happen` (the nth time of how many), `swallow`, `draw`, `shuffle`, `card` (goes from one place to another), `grow`, `look`, `take`, `draught` |
+| price and feet | `price` (from, to, kind add/mul/set, x), `walk` (from, to, who, why), `blocked`, `carried`, `home` (tile, x, from, to), `carpet`, `pile` (glasses, empties, onlookers, extras), `mark`, `dice` |
+| time | `bead`, `beads` (a string gets longer or shorter), `move`, `skipped` |
+| people | `rule` (somebody's rule acts), `soft` |
+| end | `reach` (hands meet), `shake`, `flip`, `hold`, `saved`, `break`, `leave`, `last`, `shout`, `turn` (they come back), `lost`, `dizzy`, `sold` |
+| shop | `landlord`, `favours`, `biscuits`, `seat`, `stand`, `end` |
 
-Events are facts in order; they carry before and after values, so a listener never has to read the state.
+Events are facts in order; they carry before and after values, so a listener never has to read the state (`tests/core/events.test.ts` follows random runs by events alone). An event is told right after its change, so the state is exactly as far as the event. Without `emit` no event is even built.
 
 ### 3.5 Definitions
 
 ```ts
-trick({ id:'silly', name:'Silly Price', set:'base', type:'PRICE', rarity:'C',
-        n:{ add:60, back:2 }, text:'{+add}. {back} back.',
-        play(t){ t.add('add'); t.back('back') } })
+const silly: TrickDef = { id: 'silly', name: 'Silly Price', set: 'base', type: 'PRICE', rarity: 'C',
+  n: { add: 60, back: 2 }, text: '+{add}. {back} back.',
+  play(t) { t.add('add'); t.back('back') } }
 
-customer({ id:'phone', name:'The Man on the Phone', day:0, strings:[3,3,3,3],
-           habit:'…', moves:[{ say:'“Come home!”', icon:'back3', do(h){ h.back(3) } }, …],
-           soft:{ text:'Get him to the doorstep once.', goal:1, on:{ tile(h,t){ if(t===h.last) h.softStep() } } },
-           gift:{ text:'…', rule:{ tile(h,t){ … } } } })
+const phone: CustomerDef = { id: 'phone', name: 'The Man on the Phone', day: 0, at: 1,
+  habit: '…', moves: [back(3, 'Come home!'), closer(2, 'Fine, buy it!')],
+  soft: { text: 'Get him to the doorstep once.', goal: 1, rule: { tile(h) { if (h.onDoorstep) h.soft() } } },
+  gift: { text: '…', rule: { tile(h) { if (h.onDoorstep) { h.acts(); h.mul(1.2) } } } } }
 ```
 
 Everything that bends the rules is a **Rule**: an object with optional hooks. Customers' habits, goods, gifts, shopkeepers, seasons, ribbons and lasting tricks all use the same type:
 
-`start, stringStart, bead, beforeTrick, afterTrick, coin, times, steps, tile, home, homeTile, leave, move, moveSkipped, swallow, reach, handSize, take, pay, hold, broke, last, price, sold, dayStart, evening, rent, offers`
+`setup, start, stringStart, beforeTrick, times, coin, steps, beads, afterTrick, swallow, glassStays, glass, pass, tile, leave, bring, home, price, fell, bead, silent, move, moved, stringEnd, drawn, gone, hands, pay, hold, broke, maySell, lastCall, back, sold, over, usable, use, rent`
 
-A rule that acts calls `h.acts(this)` first, so that its owner hops on the stool and the receipt names them.
+A trick and a rule both speak through a **Hand** (`t`, `h`): the table to read, and operations to act. It holds no state; the memory of a rule is `h.mem` (this customer) and `h.keep` (the run). A rule that acts calls `h.acts()` first, so that its owner hops on the stool and the receipt names them.
+
+### 3.6 Seeing ahead
+
+Every question about the future is answered on a `clone`, so hooks may do whatever they like. `preview` listens to the events of the copy and stops at the first one that chance or a hidden trick decides (`dice`, `flip`, `look`): it can say *that* it is unsure from there on, never what will come. It tells two spots, `now` (the trick is over) and `then` (beads and the customer's move, too), each with the price if they came home from there; who stops them, whether they leave, come home for ×n, or shake hands. Rules therefore take chance only from `h.dice`, `h.chance` and `h.flip`.
 
 ## 4. The app
 
@@ -181,7 +184,7 @@ Music changes on bar lines unless `now` is set. Everything works without sound (
 |---|---|
 | `play` · `draw` · `shuffle` · `swallow` · `bead` | `play {edge}` · `draw {n}` · `shuffle` · `swallow` · `bead {last, silent}` |
 | `price` · `walk` · `blocked` · `home` | `price {from, to, seconds}` · `step {from, to, seconds}`, then `doorstep` on the last tile · `blocked` · `home {tile, x, seconds}` |
-| `status` (glasses) · `soft` · `favours` | `tea` when poured, `sip` when emptied · `soft {done}` · `favour {n}` |
+| `pile` (glasses, empties) · `soft` · `favours` | `tea` when poured, `sip` when emptied · `soft {done}` · `favour {n}` |
 | `reach` · `hold` · `break` · `shout`, `flip` | `meet` · `shake {n, risk}` · `break` · `lastcall`, `flip {good}` |
 | `sold` · `leave`, `lost` | `sold {x}` (times worth) · `gone` |
 | interface | `hover`, `pick`, `button`, `paper`, `tear`, `stamp`, `coins {amount}`, `curtain {open}`, `crowd {size}` |
