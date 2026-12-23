@@ -1,7 +1,7 @@
 import type { GameEvent } from '../../core/index.ts'
 import { habits } from './habits.ts'
 import { keyOf } from './memory.ts'
-import { byOf, findEvent, findLast } from './scene.ts'
+import { findEvent, findLast } from './scene.ts'
 import type { Cue, Scene } from './scene.ts'
 
 /** How the customer remembers the last time, in any run (content.md 2.4). */
@@ -38,7 +38,7 @@ const worths: Record<string, Worth> = {
   shake: worth(28, 0.75, 20, 0.35),
   'habit.sleep': worth(36, 0.8, 24, 0.4),
 }
-const habitWorth = worth(58, 0.95, 40, 0.55)
+const habitWorth = worth(64, 0.95, 40, 0.55)
 
 function cueFor(scene: Scene, occasion: string, at: number): Cue[] {
   if (at < 0) return []
@@ -111,14 +111,16 @@ function risesTo(event: GameEvent): number {
 
 /** The last step back of the trick, and of the move after it, unless that move has words of its own. */
 function backCues(scene: Scene, ownWords: boolean): Cue[] {
-  const { events } = scene
+  const { events, s } = scene
+  // Whoever holds your hand is not leaving.
+  if (s.phase === 'shake') return []
   const moved = findEvent(events, 'move')
   const before = moved < 0 ? events.length : moved
-  const trick = events.findLastIndex((event, i) => i < before && event.e === 'walk' && event.why !== 'pull')
+  const trick = events.findLastIndex((event, i) => i < before && event.e === 'walk')
   const move = ownWords ? -1 : findLast(events, 'walk', (w) => w.why === 'move')
   return [trick, move].flatMap((at) => {
     const walk = events[at]
-    return walk?.e === 'walk' && walk.to > walk.from && byOf(walk) !== 'pull' ? cueFor(scene, 'back', at) : []
+    return walk?.e === 'walk' && walk.to > walk.from ? cueFor(scene, 'back', at) : []
   })
 }
 

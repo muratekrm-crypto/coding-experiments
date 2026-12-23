@@ -99,7 +99,7 @@ function afterSale(scene: Scene, memory: VoiceMemory, lines: Lines): Said[] {
   const seat = findLast(events, 'seat')
   if (seat >= 0 && !heard.said[keyOf(me, 'soft')]) return speak(scene, memory, [{ at: seat, speaker: me, occasion: 'soft', weight: 90, chance: 1 }], lines)
   const sold = findEvent(events, 'sold')
-  return sold < 0 ? [] : speak(scene, memory, regularCues(scene).filter((cue) => cue.at > sold), lines)
+  return sold < 0 ? [] : speak(scene, memory, regularCues(scene).filter((cue) => cue.at > sold).map((cue) => ({ ...cue, chance: cue.chance / 2 })), lines)
 }
 
 /** The cue that matters most and has something to say. If chance is against it, nobody else jumps in. */

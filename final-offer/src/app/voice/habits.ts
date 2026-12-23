@@ -79,7 +79,8 @@ const share: Habit = ({ events, s }) => {
  */
 export const habits: Record<string, Habit> = {
   phone: either(move('habit.closer', 'closer'), back()),
-  half: closer('habit'),
+  // Half of the last step is the whole way, and then he is home.
+  half: ({ events }) => cue('habit', findEvent(events, 'walk', (w) => w.why === 'move' && w.to > 0)),
   contra: move('habit'),
   napper: either(back('habit'), move('habit.sleep', 'sleep')),
   critic: either(back(), closer()),

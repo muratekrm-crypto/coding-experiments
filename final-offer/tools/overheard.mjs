@@ -35,7 +35,7 @@ function play(seed, n, watch) {
     if (action.a === 'go') {
       if (!run.queue.length) break
       // Whoever sits on a stool does not come in through the door.
-      run.queue[0].cust = [run.queue[0].cust, ...cast].find((id) => !run.stools.includes(id))
+      run.queue[0].cust = [run.queue[0].cust, ...cast.filter((id) => !(id in met)), ...cast].find((id) => !run.stools.includes(id))
       if (run.haggle) run.deck.push({ uid: run.nextUid++, id: LEARN[Math.floor(random() * LEARN.length)] })
     }
     const events = []
@@ -62,7 +62,7 @@ function decide(run, random) {
   if (s.phase === 'last') return s.last.flips ? actions[0] : actions[random() < 0.5 ? 0 : 1]
   const lateHand = s.string === s.strings.length - 1 && s.bead === s.strings[s.string] - 1
   if (lateHand && random() < 0.7 && actions.some((x) => x.a === 'hand')) return { a: 'hand' }
-  const scored = actions.filter((x) => x.a !== 'hand' && x.a !== 'again').map((action) => ({ action, value: worthOf(run, action) * (0.75 + random() * 0.5) }))
+  const scored = actions.filter((x) => x.a !== 'hand' && x.a !== 'again').map((action) => ({ action, value: worthOf(run, action) * (0.65 + random() * 0.7) }))
   return scored.reduce((best, one) => (one.value > best.value ? one : best)).action
 }
 
@@ -73,7 +73,7 @@ function worthOf(run, action) {
   if (s.phase === 'last') return priceOf(s) * 0.4
   if (s.phase !== 'talk') return priceOf(s)
   const patience = action.a === 'swallow' ? 0.8 : 1
-  return (priceOf(s) + homePrice(copy)) * (s.tile >= s.sill ? 0.5 : 1) * patience
+  return (priceOf(s) + homePrice(copy)) * (s.tile >= s.sill ? 0.8 : 1) * patience
 }
 
 function script(seed) {
