@@ -53,6 +53,7 @@ legal(run): Action[]                // never empty until phase 'end'
 clone(run): RunState                // about 1 µs; also the way to look ahead
 preview(run, action): Preview       // see 3.6
 moveInfo(run): MoveInfo[]           // the announced move, those of borrowed habits, and the next ones if the customer shows them
+movesOf(run): MoveInfo[][]          // for the tassels: what every string ends with, as far as the habit tells everybody
 openPile(run): number[]             // tricks of the pile that lie open before the player (the Fortune Teller's gift)
 doorstep(run)                       // null, or whether the next bead sends them off and who stops them
 homePrice(run): number              // the price if they came home now

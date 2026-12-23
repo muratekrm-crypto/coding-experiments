@@ -128,6 +128,19 @@ export function moveInfo(run: RunState): MoveInfo[] {
   return [first!, ...borrowed, ...later]
 }
 
+/**
+ * For the tassels between the beads: what happens at the end of every string, also of those that are over, as far as the
+ * habit tells everybody. Nothing where the customer decides at the table; the announced move is always there.
+ */
+export function movesOf(run: RunState): MoveInfo[][] {
+  const s = run.haggle!
+  const habits = movers(plainHand(run, undefined)).map((owner) => customerDef(owner.by.slice(5)))
+  return s.strings.map((_, string) => habits.flatMap((def, who) => {
+    const known = typeof def.moves !== 'function' || (string >= s.string && string < s.string + (who ? 1 : def.shows ?? 1))
+    return known ? [oneMove(run, string, who)] : []
+  }))
+}
+
 /** The move of the `who`th habit at the end of a string. The habits before it have moved then. */
 function oneMove(run: RunState, string: number, who: number): MoveInfo {
   const copy = clone(run)

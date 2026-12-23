@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { act, callOdds, clone, doorstep, homePrice, moveInfo, preview, priceOf, register, shakeOdds } from '../../src/core/index.ts'
+import { act, callOdds, clone, doorstep, homePrice, moveInfo, movesOf, preview, priceOf, register, shakeOdds } from '../../src/core/index.ts'
 import type { Action } from '../../src/core/index.ts'
 import { table } from '../kit.ts'
 import { everyday } from './fixtures/everyday.ts'
@@ -80,6 +80,19 @@ describe('preview', () => {
         expect({ tile: t.tile, price: t.price }).toEqual({ tile: seen.then.tile, price: seen.then.price })
       }
     }
+  })
+})
+
+describe('movesOf', () => {
+  it('says what every string ends with, before and after, if the habit is a list', () => {
+    const t = table({ cust: 'phone', strings: [3, 3, 3], string: 1 })
+    expect(movesOf(t.run).map((all) => all.map(({ sign, n }) => `${sign} ${n}`))).toEqual([['back 3'], ['closer 2'], ['back 3']])
+  })
+
+  it('says only what is announced if they decide at the table', () => {
+    const t = table({ cust: 'critic', strings: [3, 3, 3], string: 1, tile: 3 })
+    expect(movesOf(t.run).map((all) => all.length)).toEqual([0, 1, 0])
+    expect(movesOf(t.run)[1]).toEqual(moveInfo(t.run))
   })
 })
 
