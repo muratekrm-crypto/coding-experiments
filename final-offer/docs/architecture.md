@@ -64,7 +64,7 @@ interface Haggle {
   cust: string; goods: string; worth: number;
   coins: number; mult: number;            // price = max(1, round(coins * mult))
   tiles: number[];                        // multiplier of each tile, tile 0 = counter
-  tile: number; slipper: number;          // where they stand; farthest tile since last home
+  tile: number; slipper: number;          // where they stand; best number passed since last home
   reach: number;                          // take their hand on tile <= reach
   other?: { tile: number };               // second place of customers made of two
   strings: number[]; string: number; bead: number;

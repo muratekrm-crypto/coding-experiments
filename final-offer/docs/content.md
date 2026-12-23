@@ -9,7 +9,8 @@ How to read an effect line:
 | **+40** | adds 40 coins (Monday's value). Inflation and every multiplier so far apply to it; the card always shows the result |
 | **×1.4**, **−20%** | multiplies the price, and with it the worth of all your later words |
 | **2 back**, **2 closer** | the customer walks 2 tiles toward the door, toward you |
-| **Home** | the customer walks all the way to the counter; the price is multiplied by the slipper's tile |
+| **Home** | the customer walks all the way to the counter; the price is multiplied by the best number they passed, and that number is gone from the carpet |
+| **one tile farther** | the homecoming pays what lies one tile beyond the number they bring, whether that one is still there or not: ×2 becomes ×2.5, ×2.5 becomes ×3 |
 | **Quick** | takes no bead |
 | **Once** | gone after one use, until the next customer |
 | **on this string** | until the customer's next move is over |
@@ -227,7 +228,7 @@ Starting deck (12): Special Price ×4, Silly Price ×2, Pour Tea ×3, Sit, Sit! 
 
 ## 2. Customers (40)
 
-Every customer has a **habit** (always visible, acts at the end of a string unless it says otherwise), a **soft spot** (touch it, still make the sale, and they take a stool in your shop) and a **gift** (what they do for you from that stool). Beads are 4 strings of 3 unless noted.
+Every customer has a **first tile** (0 unless noted: Miss Just-Looking 3, the Critic and the Gambler 2, the Man on the Phone and the Contrarian 1), a **habit** (always visible, acts at the end of a string unless it says otherwise), a **soft spot** (touch it, still make the sale, and they take a stool in your shop) and a **gift** (what they do for you from that stool). Beads are 4 strings of 3 unless noted.
 
 ### 2.1 Ordinary customers (30)
 
@@ -240,7 +241,7 @@ Every customer has a **habit** (always visible, acts at the end of a string unle
 | 5 | napper | **The Napper** | Mon | Sleeps through two moves; on the third he wakes with a jump: 4 back. | Take his hand before he ever wakes. | Every customer sleeps through their first move. |
 | 6 | critic | **The Critic** | Mon | If your last two tricks were the same type: 2 back. If not: 1 closer. | PRICE, CHARM and SCHEME on one string. | Whenever your last three tricks are three different types: ×1.2. |
 | 7 | gambler | **The Gambler** | Mon | Flips the top trick of your pile: PRICE ×1.3, CHARM 2 closer, SCHEME 2 back. | Hold 2 risky shakes. | Every risky shake pays 15% more. |
-| 8 | auntie | **Auntie Pockets** | Mon | Every move she comes 1 closer and pockets the trick on the left of your hand. You get it back afterwards. | Let her pocket 3. | Tricks you swallow for free go into her pocket until the customer is gone, and you may swallow 2 for free on every string. |
+| 8 | auntie | **Auntie Pockets** | Mon | Every move she pockets the trick on the left of your hand. When she comes home she has to empty her pockets: everything is back in your hand. | Let her pocket 3. | Tricks you swallow for free go into her pocket until the customer is gone, and you may swallow 2 for free on every string. |
 | 9 | kid | **The Kid With One Coin** | Mon | He has one coin, and that is the price, so he can never pay the rent: the landlord looks at him, looks at the biscuit, and gives it to him. Every homecoming and every risky shake is worth a favour. | Sell to him. | After every sale: 1 favour. |
 | 10 | shy | **The Shy One** | Mon | Starts on the doorstep, behind a plant. PRICE tricks push 1 step more. Every move: 1 closer. | After the first homecoming, never past tile 3 again. | Customers start on tile 2. |
 | 11 | poet | **The Poet** | Tue | Two tricks in a row of the same type rhyme: ×1.1. A string without a rhyme: 2 back. | Three of one type in a row. | Two tricks in a row of the same type: +8%. |
@@ -273,7 +274,7 @@ Every customer has a **habit** (always visible, acts at the end of a string unle
 | 33 | matriarch | **The Matriarch** | Every CHARM trick you play, she answers: Another Plate goes into your pile. Every move: 2 back unless you ate on that string. | Eat 3 plates. | Every customer starts with 2 extras, "for the road". |
 | 34 | round | **The Man of Round Numbers** | Every move he rounds the price to its first digit (1,376 becomes 1,000; 1,600 becomes 2,000). | Have him round up 2 times. | Every sale is rounded up to its first digit. |
 | 35 | duchess | **The Duchess and the Small Dog** | Your tricks move the dog. The leash is two tiles long: only when it is tight does she follow. The dog comes home and the dog runs out; the hand you shake is hers. Every move the dog changes its mind: 2 back or 2 closer, shown. | The dog at the counter while she is on tile 2. | Steps back of 3 or more are 1 shorter. |
-| 36 | admiral | **The Retired Admiral** | The floor rolls. Every move the numbers on the carpet shift one tile, and he staggers: 1 back, 2 closer, 1 back, 2 closer. | Bring him home from the ×2.5 while it is not the doorstep. | Tiles 1 and 2 pay ×1.2 and ×1.5. |
+| 36 | admiral | **The Retired Admiral** | The floor rolls. Every move the numbers on the carpet shift one tile, and he staggers: 1 back, 2 closer, 1 back, 2 closer. | Bring him home from the ×2.5 while it is not the doorstep. | The numbers on tiles 1 and 2 are 0.3 higher. |
 | 37 | philosopher | **The Philosopher** | Every move he asks whether far is not also near, and the numbers on the carpet are shuffled. | A whole string in silence. | Every silent bead: +10%. |
 | 38 | landlord | **The Landlord, Shopping** | He pays himself, and reminds you: PRICE tricks bring half the coins until the rent is paid, one and a half times as much after. Every move: 1 back. | Sell to him for 4 times the rent. | Rent is 10% lower. |
 
@@ -320,7 +321,7 @@ Seven per day, Monday to Thursday. Worth is Monday's money; inflation does the r
 | Wed | carpet | **Rolled-Up Carpet** | 140 | one more tile on the runner, ×3 |
 | Wed | birdcage | **Empty Birdcage** | 100 | the first trick after every homecoming is Quick |
 | Wed | chandelier | **Half a Chandelier** | 150 | worth double, but the price is halved when you take their hand |
-| Wed | telescope | **Telescope** | 120 | tiles 4 and 5 pay 0.5 more, tiles 1 and 2 pay nothing |
+| Wed | telescope | **Telescope** | 120 | the numbers on tiles 4 and 5 are 0.5 higher; tiles 1 and 2 have none |
 | Wed | samovarset | **Samovar With Opinions** | 130 | starts with 2 glasses |
 | Wed | map | **Map of the Bazaar, Wrong** | 110 | the numbers on the carpet are in a random order |
 | Wed | puppet | **Shadow Puppet** | 120 | repeats your first trick at the end of the first string |

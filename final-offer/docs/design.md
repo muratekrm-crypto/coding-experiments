@@ -10,7 +10,7 @@ R1 to R20 are the design rules in `research.md`, part 6. The exact order of play
 
 You keep a shop in a grand bazaar. It is Monday. On Friday somebody very rich is coming to buy your shop, as they have already bought half the street. Until then: three customers a day, a hand full of tricks, and the landlord, who has pulled up a chair beside your counter. **He wants his rent from every single customer.** When a sale falls short he eats one of your three biscuits. When the plate is empty, he takes the shop.
 
-The customer stands on **a long carpet that runs from your counter to the door.** Every time you raise the price, they step back toward the door. Every time you are charming, they come closer. Numbers are woven into the carpet: ×1.1 one step from the counter, ×2.5 on the doorstep. When a customer walks all the way back to your counter, **the price is multiplied by the farthest number they stood on.** So the most profitable customer is the one who has very nearly left. But nobody waits on a doorstep: you have one trick to call them back, or they are gone.
+The customer stands on **a long carpet that runs from your counter to the door.** Every time you raise the price, they step back toward the door. Every time you are charming, they come closer. Numbers lie on the carpet: ×1.2 one step from the counter, ×2.5 on the doorstep. A customer who walks picks up the best one they pass, and when they come all the way back to your counter, **the price is multiplied by the number they bring.** So the most profitable customer is the one who has very nearly left. Each number can be brought home once: the next trip needs another plan. When all five are gone, you roll out the good carpet, and every number on it is bigger. But nobody waits on a doorstep: you have one trick to call them back, or they are gone.
 
 When time is up you **shake hands**, and in this bazaar a handshake is a negotiation too: you may keep shaking. Every shake flips a trick from your own pile, and its steps move their feet. The riskier the shake, the more it pays. When the grip breaks, they walk, and you have one shout left: half price for certain, or everything on one card. Is half enough for the landlord?
 
@@ -20,7 +20,7 @@ Everything is played as a **shadow theatre**: dyed, backlit leather puppets on a
 
 What no close relative has (R20 and the comparison in `research.md`, part 7):
 
-1. **The walk.** One picture is the danger, the multiplier and the joke at once: how far the customer is from the door.
+1. **The walk.** One picture is the danger, the multiplier and the joke at once: how far the customer is from the door, and what they carry home from there.
 2. **Your customers become your build.** Forty characters are forty opponents and forty lasting items.
 3. **The handshake you can keep shaking,** a real custom of livestock markets, as the push-your-luck finish of every sale.
 4. **A final buyer you beat by naming a price nobody can pay,** and then have to decide whether to call back.
@@ -29,7 +29,7 @@ What no close relative has (R20 and the comparison in `research.md`, part 7):
 
 ## 2. How we chose the haggle
 
-The brief asks for several rule sets and the best one kept. We built seven as text games, had bots play thousands of haggles with each, and let eleven fresh players (agents who had seen neither rules nor code) play them blind in four rounds, in different orders.
+The brief asks for several rule sets and the best one kept. We built seven as text games, had bots play thousands of haggles with each, and let fresh players (agents who had seen neither rules nor code) play them blind in six rounds, in different orders.
 
 | Rule set | Idea | Verdict |
 |---|---|---|
@@ -47,12 +47,14 @@ What the blind players told us, and what we changed because of it:
 |---|---|
 | "Too many clocks." | One clock: a string of worry beads. Every trick flicks a bead; after every third the customer makes the move you were shown. |
 | "+25 is noise once the price is 2,000." | Every homecoming multiplies **what your words are worth**, not only the price. The number printed on a card is always exactly what it will add, and after a good homecoming every number in your hand jumps. |
-| "The door is no threat. *Go to the doorstep, come home for ×3* was right nearly every time." | On the doorstep the customer's next move is to leave. ×2 on tile 4 is now the brave choice, ×3 on tile 5 the reckless one. In simulation the share of homecomings from the doorstep fell from 90% to between 40 and 80%, depending on the customer. |
-| "One lucky handshake outweighs all the haggling." (838 times the worth, with a starter deck.) | A shake adds to **the price you shook on**; it no longer multiplies the last shake. The best one in a hundred sales of an average player fell from several hundred times the worth to about 70; the typical sale stayed the same. Explosions now come from builds, not from luck. |
+| "The door is no threat. *Go to the doorstep, come home for ×3* was right nearly every time." | Nobody waits on a doorstep: you have one trick to get them off it. And every number can be brought home only once, so the doorstep is one plan of five and not the plan. |
+| "One lucky handshake outweighs all the haggling." (838 times the worth, with a starter deck.) | A shake adds to **the price you shook on**; it no longer multiplies the last shake. Later: a flipped trick moves only the feet, and the customer pulls one step back with every shake. The odds are fair, no better: half of all first shakes are now a real question, before it was a third. Explosions come from builds, not from luck. |
 | "Zero-risk shakes are clicks", then "safe shakes waste my arm." | Safe shakes run by themselves, fast, like a drum roll, pay 5% each and use nothing up. The game stops only where there is a real question. |
 | "*Half price* is a fake choice." | Half price is now certain, the full price is the gamble, and you must choose before the first flip. Losing a customer is always your own greed. |
-| "Day one paid for day two. No stakes left." | The landlord takes the whole till every evening. What is above the rent he calls a tip. |
-| "Rent is covered by the first customer, then nothing matters." | Every single sale pays **favours** by how many times its worth you got (×5, ×10, ×20, ×40 …), so the next rung is always in sight. |
+| "Day one paid for day two. No stakes left.", "Rent is covered by the first customer, then nothing matters." | The landlord sits in the shop and wants a rent from **every single customer**. Falling short costs a biscuit, not the run; paying more earns favours, one for every doubling, so the next step is always in sight. |
+| "One plan fits everyone: up to the door, back home, repeat." | Each number on the carpet can be brought home once. After the ×2.5 comes the question *which one now?*, and it has a different answer for every customer. When all are gone, a better carpet is rolled out. |
+| "The first string is always climbing." | Many customers do not start at the counter: Miss Just-Looking is already half out of the door when she comes in. |
+| "My first shakes are always free." | With every shake the customer pulls one step back before the trick counts. Bring them close before you take their hand. |
 | "I burned four favours to find the exact card." | On the same customer every further favour costs double. |
 | "Bad cards stick in my hand." | The first swallow on every string is free. |
 | "Handshake odds were wrong." | Odds are computed by actually trying every trick in the pile, never by a formula. |
@@ -67,8 +69,8 @@ What the blind players told us, and what we changed because of it:
 
 - **The price.** One number, on a big tag. It starts at what the goods are worth.
 - **The rent.** The number the landlord wants from this customer. It hangs on the same tag, and he sits there holding out his hand.
-- **The carpet.** Tiles 0 (counter) to 5 (doorstep), marked ×1, ×1.1, ×1.25, ×1.5, ×2, ×2.5. Past the doorstep is the street.
-- **The slipper.** A lost slipper marks the farthest tile the customer has reached since they were last at the counter. It shows what a homecoming would pay now.
+- **The carpet.** Tiles 0 (counter) to 5 (doorstep). On five of them lies a number: ×1.2, ×1.4, ×1.7, ×2, ×2.5. Past the doorstep is the street.
+- **The slipper.** The customer has lost a slipper on the best number they have passed since they were last at the counter. That is the number they would bring home now, and the price they would make with it is always written beside it.
 - **The beads.** Usually four strings of three. Every trick flicks one bead. When a string is finished the customer makes their **announced move**, which has been hanging in their thought bubble all along.
 - **Your hand:** five tricks. Whatever leaves it is replaced at once from your **pile**.
 
@@ -84,7 +86,7 @@ Hovering a trick shows a ghost of the customer on the tile where they would end 
 
 Instead of playing a trick you may **swallow** it: it goes away unsaid and you draw another. The first swallow on every string is free, any further one takes a bead.
 
-**Homecoming.** The moment the customer reaches the counter, the price and every coin number you have are multiplied by the slipper's tile. The slipper resets.
+**Homecoming.** The moment the customer reaches the counter, the price and every coin number you have are multiplied by the number they bring. That number is gone from the carpet. When the last one has been brought home you roll out **the good carpet**: all five are back, and each is 1 higher (×2.2 to ×3.5). Then the one from the window, then the one your grandmother told you never to touch, and so on.
 
 **The doorstep.** Nobody waits on a doorstep. Once they stand there you have **one trick** to get them off it. If the next bead falls and they have not moved, they are gone. (Quick tricks and the free swallow take no bead: time to think of something.)
 
@@ -96,7 +98,7 @@ Instead of playing a trick you may **swallow** it: it goes away unsaid and you d
 - If the last bead falls while they are **out of reach**, they walk out. Last call.
 - If a step takes them **past the doorstep**, they are out. Last call.
 
-**The handshake.** The talking is over, only the feet count. All your tricks are shuffled into one pile. Every shake flips the top one for free, and it does nothing but its steps: back, or closer. If the customer ends up beyond your reach, the grip breaks. If it holds, you gain a share **of the price you shook on**: `1.15 × tricks in the pile ÷ tricks that would have held, minus 1`, at most 200%. Three in twelve break it: +55%. Six in twelve: +130%. Shakes nobody can lose run by themselves and pay 5% each. A customer who is brought home in the middle of it still pays the slipper's tile on everything, so shaking hands early, with a far slipper, is a plan of its own. After any shake you may say **"Sold!"**. When the pile is empty the hands part and the goods are sold.
+**The handshake.** The talking is over, only the feet count. All your tricks are shuffled into one pile. With every shake the customer first pulls one step toward the door; then the top trick is flipped for free, and it does nothing but its steps: back, or closer. If the customer ends up beyond your reach, the grip breaks. (At the counter there is room for a pull and a small step; on tile 2 only a trick that brings them closer will hold.) If it holds, you gain a share **of the price you shook on**, at fair odds: tricks that would have broken it ÷ tricks that would have held, at most 200%. Three in twelve break it: +35%. Six in twelve: +100%. Shakes nobody can lose run by themselves and pay 5% each. A customer who comes home in the middle of it still brings their number, on everything, so shaking hands early, with a good number on its way, is a plan of its own. After any shake you may say **"Sold!"**. When the pile is empty the hands part and the goods are sold.
 
 Because every shake adds the same kind of amount while the pile of money you can lose grows, there is always a right moment to stop, and it is never quite clear. The rent makes it hurt: *2,190 is 310 short. Four in twelve break it.*
 
@@ -376,8 +378,11 @@ TypeScript, strict. **PixiJS 8** for drawing (fast 2D, small, filters and meshes
 | 2026-12-23 | The customer walks instead of losing "health" | research R1, R20; six prototypes, section 2 |
 | 2026-12-23 | Coins and favours are separate | prices must be free to explode without breaking the shop |
 | 2026-12-23 | Multipliers raise card numbers as well | blind players: "+25 is noise" |
-| 2026-12-23 | The landlord takes the whole till; favours are what stays | carrying coins over let one lucky sale pay for two days |
-| 2026-12-23 | The doorstep throws people out | the ×3 was routine, not a gamble |
-| 2026-12-23 | Shakes add to the price you shook on | multiplying made luck bigger than any build |
+| 2026-12-23 | The landlord wants a rent from every customer and eats a biscuit when it falls short; favours are what stays | one lucky sale paid for a day, and nothing was at stake afterwards |
+| 2026-12-23 | One trick on the doorstep, then they leave | the ×3 was routine, not a gamble |
+| 2026-12-23 | Every number on the carpet can be brought home once; then a better carpet | "one plan fits everyone"; both blind players of the last round chose it over the version where the farthest tile always pays |
+| 2026-12-23 | Customers start on different tiles | the first string was always the same climb |
+| 2026-12-23 | In the handshake only the feet count, and the customer pulls one step with every shake | 14 of 15 shakes at the counter had been free of risk |
+| 2026-12-23 | Shakes add to the price you shook on, at fair odds | multiplying made luck bigger than any build; better than fair made the first shake automatic |
 | 2026-12-23 | Half price is certain | nobody ever chose it as a second gamble |
 | 2026-12-23 | Hand of five, refilled at once, one free swallow per string | keeps the flow of one rule set and the planning of the other |
