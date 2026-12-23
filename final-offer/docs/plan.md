@@ -111,7 +111,7 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 | 40a | **Puppets: Big Names A.** Ambassador and Interpreter, Matriarch, Man of Round Numbers | 3 | `src/art/figures/bigA.ts` | 12 | as 12 | open |
 | 40b | **Puppets: Big Names B.** Duchess and Dog, Admiral, Philosopher, the Landlord on his feet | 3 | `src/art/figures/bigB.ts` | 12, 07b | as 12 | open |
 | 41 | **Goods of Tuesday to Thursday: rules** (21) | 2 | `src/content/goods/{tue,wed,thu}.ts`, their test | 08 | as 08 | open |
-| 42 | **Goods of Tuesday to Thursday: art** (21) and the shop | 2 | `src/art/goods/{tue,wed,thu}.ts` | 15 | sheet; every item recognisable at 80 px | running |
+| 42 | **Goods of Tuesday to Thursday: art** (21) and the shop | 2 | `src/art/goods/{tue,wed,thu}.ts` | 15 | sheet; every item recognisable at 80 px | done |
 | 43 | **Ribbons and the Ribbon scene** | 3 | `src/content/ribbons.ts`, `src/view/scenes/ribbon.ts`, test | 11, 34 | every ribbon tested on three different tricks | open |
 | 44 | **The night market** | 3 | `src/view/scenes/market.ts`, `src/art/sets/night.ts` | 11, 17 | buy, forget, re-deal, stool, by mouse and by keys | open |
 | 45 | **The alley.** Sixteen encounters: rules, scene, art, text | 3 | `src/content/alley.ts`, `src/view/scenes/alley.ts`, `src/art/sets/alley.ts`, test | 11, 44 | both choices of each tested; each has its own picture | open |
