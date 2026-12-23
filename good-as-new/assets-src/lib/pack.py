@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from . import checks, style
-from .finish import Baked, bake_points, blockers, openness, wear
+from .finish import Baked, bake_points, blockers, openness, shade, wear
 from .ops import simplify, tree
 from .packfile import VERSION, Writer
 from .shape import Shape, aiming, direction, rotation, vec
@@ -202,11 +202,15 @@ class Pack:
             b = node.baked
             p, n = node.place(b.position), b.normal @ node.turn.T
             seen = np.ones(len(p))
-            if node.draw == 'set' and node.touch > 0:
-                seen = openness(p, n, world, reach, f['rays'])
-            if node.draw == 'set' and node.touch < 1:
-                alone = openness(p, n, blockers([(p, b.index)]), reach, f['rays'])
-                seen = alone + (seen - alone) * node.touch
+            if node.draw == 'set':
+                own = blockers([(p, b.index)]) if node.touch < 1 else None
+
+                def look(at, way, touch=node.touch, own=own):
+                    here = openness(at, way, world, reach, f['rays'])
+                    alone = here if own is None else openness(at, way, own, reach, f['rays'])
+                    return alone + (here - alone) * touch, here
+
+                seen = shade(b, p, n, look, reach * 0.45)
             b.mask = wear(node.shape, b, p, n, seen, edge=f['edge'], wear=f['wear'], dust=f['dust'],
                           grime=f['grime'], seed=11 + i)
 

@@ -190,6 +190,8 @@ Shapes change in place and return themselves, so calls can be chained; `copy()` 
 | `pack.again(name, like, at, turn)` | the same mesh once more, for free |
 | `pack.lods(names, shares)` `pack.find(name)` | simpler copies for many nodes; a node by its name |
 
+Corners are shaded by themselves (`finish.shade`): measured across the surface you can see, not only at its points, so nothing hidden behind a lamp or a badge darkens the panel around it. There's no need to cut a panel open behind a part.
+
 ## What makes it look handmade
 
 - **Start with the outline.** If the clay view from the side doesn't make you smile, no detail will help.

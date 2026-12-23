@@ -152,6 +152,91 @@ def openness(position, normal, blockers: BVHTree, reach: float, rays: int) -> np
     return out
 
 
+def _in_triangles(corners: np.ndarray, step: float, hidden: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Which triangle and where in it (three shares) to look from, so that nothing wider than about
+    `step` stays unlooked at. Triangles smaller than that get none, their points will do, unless one
+    of those is `hidden`."""
+    long = np.sqrt(np.stack([((corners[:, i] - corners[:, i - 1]) ** 2).sum(1) for i in range(3)]).max(0))
+    levels = np.clip(np.ceil(long / step), 1, 5).astype(int)
+    levels[hidden.any(1) & ~hidden.all(1)] = np.maximum(levels, 3)[hidden.any(1) & ~hidden.all(1)]
+    which, where = [np.zeros(0, int)], [np.zeros((0, 3))]
+    for level in range(2, levels.max(initial=1) + 1):
+        mine = np.flatnonzero(levels == level)
+        spots = []
+        for i in range(level):
+            for j in range(level - i):
+                spots.append((i + 1 / 3, j + 1 / 3))
+                if i + j < level - 1:
+                    spots.append((i + 2 / 3, j + 2 / 3))
+        spots = np.array(spots) / level
+        spots = np.column_stack([spots, 1 - spots.sum(1)])
+        which.append(np.repeat(mine, len(spots)))
+        where.append(np.tile(spots, (len(mine), 1)))
+    return np.concatenate(which), np.concatenate(where)
+
+
+BURIED = 0.07  # a spot that sees less than this lies inside or behind another part
+
+
+def shade(baked: 'Baked', position, normal, look, step: float) -> np.ndarray:
+    """How open every row is, so that the whole surface between them looks right.
+
+    `look(positions, normals)` tells it for any spots, and how open they are with everything still in
+    its place. Asking only at the points isn't enough: a point behind a lamp is in the dark, and all
+    of the big panel round the lamp would fade towards it. So triangles are looked at inside as well,
+    spots nobody can see hardly count, and the rows get the values that come nearest to all that was
+    seen."""
+    # Rows that differ only in their detail coordinates must agree, or a seam would show.
+    key = np.column_stack([baked.point, np.round(normal * 200)]).astype(np.int64)
+    _, first, group = np.unique(key, axis=0, return_index=True, return_inverse=True)
+    group = group.reshape(-1)
+    own, own_free = look(position[first], normal[first])
+    count = len(first)
+    index = group[baked.index]
+    corners = position[baked.index]
+    area = np.linalg.norm(np.cross(corners[:, 1] - corners[:, 0], corners[:, 2] - corners[:, 0]), axis=1) / 2 + 1e-12
+
+    which, where = _in_triangles(corners, step, own_free[index] < BURIED)
+    if len(which) == 0:
+        return own[group]
+    p = (corners[which] * where[:, :, None]).sum(1)
+    n = unit((normal[baked.index[which]] * where[:, :, None]).sum(1))
+    seen, seen_free = look(p, n)
+    inside = np.bincount(which, minlength=len(area))
+
+    # Everything looked at: three rows, their shares, what was seen, how much it counts.
+    small = np.flatnonzero(inside == 0)
+    rows = np.concatenate([np.repeat(index[small].reshape(-1), 3).reshape(-1, 3), index[which]])
+    shares = np.concatenate([np.tile([[1.0, 0, 0]], (len(small) * 3, 1)), where])
+    value = np.concatenate([own[index[small].reshape(-1)], seen])
+    free = np.concatenate([own_free[index[small].reshape(-1)], seen_free])
+    weight = np.concatenate([np.repeat(area[small] / 3, 3), (area / np.maximum(inside, 1))[which]])
+    weight *= np.where(free < BURIED, 0.02, 1.0)
+    every = (rows.reshape(-1), count)
+
+    def gather(amount):  # from spots to rows
+        return np.bincount(every[0], (shares * amount[:, None]).reshape(-1), every[1])
+
+    # What each row sees around itself, and from there towards what fits best everywhere.
+    mass = gather(weight)
+    lone = mass <= 1e-15
+    near = np.where(lone, own, gather(weight * value) / np.maximum(mass, 1e-15))
+    hold = 0.25 * mass + 1e-15
+    x = near.copy()
+    rest = gather(weight * (value - (x[rows] * shares).sum(1))) + hold * (near - x)
+    way, power = rest.copy(), (rest * rest).sum()
+    for _ in range(60):
+        if power < 1e-18 * count:
+            break
+        pull = gather(weight * (way[rows] * shares).sum(1)) + hold * way
+        far = power / max((way * pull).sum(), 1e-30)
+        x += far * way
+        rest -= far * pull
+        before, power = power, (rest * rest).sum()
+        way = rest + way * (power / before)
+    return np.clip(x, 0, 1)[group]
+
+
 def blockers(parts, ground=None) -> BVHTree | None:
     """A search tree over baked meshes in pack coordinates, with a floor if there is one."""
     points, faces, at = [], [], 0
