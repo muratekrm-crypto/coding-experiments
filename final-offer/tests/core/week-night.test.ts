@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { act, legal, prices, register, rentFor, trickDef, tune } from '../../src/core/index.ts'
-import type { RunState } from '../../src/core/index.ts'
+import type { GameEvent, RunState } from '../../src/core/index.ts'
+import { Shop } from '../../src/core/shop.ts'
 import { alley } from '../../src/content/alley.ts'
 import { bazaar, may, onward, told, until, week } from './fixtures/week.ts'
 
@@ -221,6 +222,37 @@ describe('the alley', () => {
     act(run, { a: 'alley', i: 0 })
     expect([run.favours, run.deck.at(-1)!.id]).toEqual([8, 'rubbish'])
     expect(run.week!.learned).not.toContain('rubbish')
+  })
+})
+
+describe('what somebody in the alley can do', () => {
+  it('one more type for a trick; any trick, any ribbon, dice that everybody sees, all from the night', () => {
+    const run = at('alley')
+    const events: GameEvent[] = []
+    const w = new Shop(run, (event) => events.push(event), 'alley:giver:0')
+    const { street, goods, offers, table } = run.chance
+    w.also(run.deck[1]!.uid, 'SCHEME')
+    expect(run.deck[1]!.also).toBe('SCHEME')
+    expect(trickDef(w.trick('R')!).rarity).toBe('R')
+    expect(Object.keys(bazaar.ribbons!)).toContain(w.ribbon())
+    expect(['a', 'b']).toContain(w.any(['a', 'b']))
+    const got = w.dice(6)
+    const yes = w.chance(0.5)
+    expect(events.slice(1)).toEqual([{ e: 'dice', n: 6, got, by: w.by }, { e: 'dice', n: 0, got: yes ? 1 : 0, by: w.by }])
+    expect(run.chance).toMatchObject({ street, goods, offers, table })
+  })
+
+  it('nobody but the landlord takes the last biscuit', () => {
+    const run = at('alley')
+    const w = new Shop(run, undefined, '')
+    run.biscuits = 2.5
+    w.biscuits(-1)
+    expect(run.biscuits).toBe(1.5)
+    w.biscuits(-1)
+    expect(run.biscuits).toBe(1)
+    run.biscuits = 0.5
+    w.biscuits(-1)
+    expect(run.biscuits).toBe(0.5)
   })
 })
 
