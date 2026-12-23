@@ -61,7 +61,7 @@ rentFor(run, cust)                  // before they come in
 favourCost(haggle)                  // what `again` costs now
 ```
 
-`describe(run, card)`, words and live numbers for a card face, comes with task 02b. It must use `coinsFor` and `printed` of `price.ts`, as `add` does, so that what is printed is what happens.
+`describe(run, uid, money)` → `{ line, text, badges }` fills the words of a trick with the numbers of this moment; `describeTrick(id, { ribbon, day }, money)` does it where there is no table. `money` writes coins (the view brings it). Both come with task 02b and use `coinsFor` and `printed` of `price.ts`, as `add` does, so that what is printed is what happens. `wordsIn(text)` of `content/glossary.ts` finds the words that need explaining.
 
 `RunState` is plain JSON. A run is reproduced exactly by `setup + actions[]`; the app stores both. Two things are shared between copies and therefore never changed in place, only replaced: the cards of `run.deck` and the entries of `history` and `sales`.
 
@@ -109,13 +109,13 @@ Events are facts in order; they carry before and after values, so a listener nev
 
 ```ts
 const silly: TrickDef = { id: 'silly', name: 'Silly Price', set: 'base', type: 'PRICE', rarity: 'C',
-  n: { add: 60, back: 2 }, text: '+{add}. {back} back.',
+  n: { add: 60, back: 2 }, line: '+{add}  [back] {back}', text: '+{add}. {back} back.',
   play(t) { t.add('add'); t.back('back') } }
 
 const phone: CustomerDef = { id: 'phone', name: 'The Man on the Phone', day: 0, at: 1,
-  habit: '…', moves: [back(3, 'Come home!'), closer(2, 'Fine, buy it!')],
-  soft: { text: 'Get him to the doorstep once.', goal: 1, rule: { tile(h) { if (h.onDoorstep) h.soft() } } },
-  gift: { text: '…', rule: { tile(h) { if (h.onDoorstep) { h.acts(); h.mul(1.2) } } } } }
+  habit: { line: '…', text: '…' }, moves: [back(3, 'Come home!'), closer(2, 'Fine, buy it!')],
+  soft: { line: 'To the doorstep', text: 'Get him to the doorstep once.', goal: 1, rule: { tile(h) { if (h.onDoorstep) h.soft() } } },
+  gift: { line: 'At the doorstep: ×1.2', text: '…', rule: { tile(h) { if (h.onDoorstep) { h.acts(); h.mul(1.2) } } } } }
 ```
 
 Everything that bends the rules is a **Rule**: an object with optional hooks. Customers' habits, goods, gifts, shopkeepers, seasons, ribbons and lasting tricks all use the same type:

@@ -8,13 +8,16 @@ Working examples: `tests/core/fixtures/everyday.ts` (tricks, ten customers, good
 
 ```ts
 { id: 'cousin', name: 'My Cousin Sells It for Double', set: 'base', type: 'PRICE', rarity: 'C',
-  n: { add: { each: 20, per: (t) => t.tile }, back: 1 },
-  text: '+{add}. {back} back.',
+  n: { add: { each: 20, per: (t) => t.tile, sign: 'tile' }, back: 1 },
+  line: '+{add}  [back] {back}',
+  text: '+{add.each} for each tile they are away (now +{add}). {back} back.',
   play(t) { t.add('add'); t.back('back') } }
 ```
 
 - **Every number has a name in `n`**, and operations take the name: `t.add('add')`. So the card shows what will happen, and half strength or a Loose Thread bend the same number.
 - A number is plain, or counted: `{ base, each, per }` is `base + each × per(t)`; `{ each: 1.15, per, pow: true }` is `1.15 ^ per(t)`; `grow: 30` adds 30 for every time the trick has grown.
+- **Two ways to say it**, for tricks, habits, soft spots, gifts and goods alike. `line` is for looking at: numbers and cut signs (`view-howto.md` lists them), as few words as possible, two spaces between two things. `text` is for reading: complete sentences, literally true, corner cases included, one word per thing. Numbers are never typed into either of them if they have a name in `n`.
+- In both: `+{add}` is written as coins of this moment; `×{mul}` is a factor, and one below 1 comes out as `−20%`; `{back}` and everything else is counted. `{add.each}` is what one of the counted things brings. A bracket that begins with `(now` disappears where there is no table (shop, album), and `+{add}` in a `line` becomes `+20 × [tile]` there.
 - `quick`, `once`, `junk`, `beads: 2`, `beads: 'string'` (all that are left), `silent: true` (they pass in silence), `repeats: true` (it repeats others, so it is never "your last trick").
 - **Choices:** `choose: { of: 2, flipped: 0 }`, then `t.pick[0]` is 0 or 1; `choose: { hand: 2 }` is up to two other tricks of the hand (`min: 1` for "choose a trick"), and `t.pick` holds their uids.
 - **Flipped:** `flip(t)` is what happens instead in a handshake. Without it only the steps of `play` happen; you do not have to do anything for that.
@@ -24,7 +27,7 @@ Working examples: `tests/core/fixtures/everyday.ts` (tricks, ten customers, good
 
 `moves` is a list that goes round (`back(1, 'Just looking.')`, `closer(2)`, `goTo(4)`, `rest('sleep')`), or a function of the table that returns a move. A move of your own is `{ sign, n?, say?, odds?, do(h) }`; give `odds` if chance decides. `shows: 4` shows that many moves ahead. If chance decides *which* move it will be, roll in `stringStart` and keep it in `h.mem`, so that it is announced.
 
-`rule` is the habit, `soft: { text, goal, rule }` the soft spot (`h.soft()` is one step, `h.softTo(0)` starts again), `gift: { text, rule }` what they do from the stool. Customers made of two: `two: { at, home: 'both' | 'first', hand: 'both' | 'second' }`, `h.turn()` changes who is being moved, `h.other(tile)` moves the second one.
+`habit: { line, text }` says it on the name plate (at most eight words) and on the hover card; `rule` does it. `soft: { line, text, goal, rule }` is the soft spot, its line at most four words, without the count (`h.soft()` is one step, `h.softTo(0)` starts again), `gift: { line, text, rule }` what they do from the stool, its line at most six words. Goods have `twist: { line, text }`, the same length. Customers made of two: `two: { at, home: 'both' | 'first', hand: 'both' | 'second' }`, `h.turn()` changes who is being moved, `h.other(tile)` moves the second one.
 
 ## Which hook for which line
 

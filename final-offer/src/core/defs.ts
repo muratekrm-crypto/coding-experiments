@@ -12,6 +12,8 @@ export type Num = number | {
   grow?: number
   /** Multiply once for every `per` instead of adding. */
   pow?: boolean
+  /** What is counted, as a cut sign: `tile`, `glass`, `home` … Where there is no table to count on, the card says `+20 × [tile]`. */
+  sign?: string
 }
 
 export interface Choice {
@@ -33,7 +35,12 @@ export interface TrickDef {
   rarity: Rarity
   /** Every number the trick has, by name: `t.add('add')`. */
   n?: Record<string, Num>
-  /** The line on the card; `{add}` is the number of that name. */
+  /**
+   * What stands on the card: numbers and cut signs, one row, two if it must: `+{add}  [back] {back}`.
+   * `+{add}` is coins, `×{mul}` a factor (below one it reads −20%), `{back}` steps or anything counted.
+   */
+  line: string
+  /** The same as complete, literally true sentences for whoever looks closer: `+{add}. {back} back.` Parts of a counted number: `+{add.each}`. */
   text: string
   quick?: boolean
   /** Gone after one use, until the next customer. */
@@ -214,6 +221,9 @@ export interface Rule {
   rent?(rent: number, run: RunState): number
 }
 
+/** `line` is for looking at: a few words, numbers and cut signs. `text` is for reading: complete, literally true sentences. */
+export interface Words { line: string; text: string }
+
 export interface CustomerDef {
   id: string
   name: string
@@ -229,14 +239,17 @@ export interface CustomerDef {
   hand?: number
   /** They pay no rent and bring none. */
   noRent?: boolean
-  habit: string
+  /** On the name plate, at most eight words: `Every move: [back] 1`. */
+  habit: Words
   /** One per string, over and over; or whatever the table says at the start of a string. */
   moves: readonly Move[] | ((h: Hand) => Move)
   /** The bubble shows this many moves ahead (1). */
   shows?: number
   rule?: Rule
-  soft: { text: string; goal: number; rule?: Rule }
-  gift: { text: string; rule: Rule }
+  /** At most four words: `Bring her home`. The plate adds how often it has been done. */
+  soft: Words & { goal: number; rule?: Rule }
+  /** What they do from the stool, at most six words: `At the doorstep: ×1.2`. */
+  gift: Words & { rule: Rule }
 }
 
 export interface GoodsDef {
@@ -244,7 +257,8 @@ export interface GoodsDef {
   name: string
   day: number
   worth: number
-  twist: string
+  /** At most six words: `[bead] 6 and 12: ×1.2`. */
+  twist: Words
   rule?: Rule
 }
 

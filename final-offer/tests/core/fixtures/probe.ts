@@ -4,7 +4,7 @@ import { nobody, thing } from '../../kit.ts'
 
 /** Small tricks and rules that show one thing at a time, for tests of the rules themselves. */
 export function trick(id: string, def: Partial<TrickDef> & Pick<TrickDef, 'play'>): void {
-  register({ tricks: { [id]: { id, name: id, set: 'test', type: 'SCHEME', rarity: 'C', text: '', ...def } } })
+  register({ tricks: { [id]: { id, name: id, set: 'test', type: 'SCHEME', rarity: 'C', line: '', text: '', ...def } } })
 }
 
 /** A customer who takes one step back every move, with a rule. */
@@ -17,7 +17,7 @@ export function goods(id: string, rule: Rule, def: Partial<GoodsDef> = {}): void
 }
 
 export function regular(id: string, rule: Rule): void {
-  register({ customers: { [id]: { ...nobody, id, gift: { text: '', rule } } } })
+  register({ customers: { [id]: { ...nobody, id, gift: { line: '', text: '', rule } } } })
 }
 
 export function season(id: string, rule: Rule): void {

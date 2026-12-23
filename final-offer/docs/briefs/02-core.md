@@ -30,7 +30,15 @@ A small, exact, fast engine that the whole game stands on. Forty customers, 116 
 2. **The haggle**, exactly as `rules.md` says: tricks and repeats, coins and multipliers, walking with glasses and everybody who can stop a departure, homecomings, beads, moves, the doorstep, swallowing, handshake with its odds by trial, last call, favours that deal again, sale, rent, biscuits and favours, soft spots, dizzy.
 3. **Everything that piles up:** glasses and empties, onlookers, Doubts and other junk, extras, copies, growth, marks, lasting tricks.
 4. **Rules with hooks.** One `Rule` type for customers' habits, goods, gifts, shopkeepers, seasons, ribbons and lasting tricks. Decide the hook list by going through `content.md` line by line; write down in `docs/content-howto.md` which hook serves which kind of line. Rules keep their memory in the state (`mem`), never in closures. A rule that acts announces itself (`acts`), so that the stage can make its owner hop and the receipt can name it.
-5. **Words from numbers.** Trick texts are templates; `describe(run, card)` returns tokens (words, live numbers, cut signs) with the numbers that will really happen now: inflation, multiplier so far, half price, onlookers, growth, "now" values ("+20 for each tile, now +100"). Also a static version for shops and albums. The number on the card and the change of the price come from the same function.
+5. **Words from numbers** (`src/core/describe.ts`, task 02b). Tricks carry two templates, `line` and `text`; `docs/content-howto.md` says how they are written (read it, it is the contract).
+
+   ```ts
+   interface Described { line: string; text: string; badges: string[] }
+   describe(run, uid, money): Described                      // this trick at this table, now
+   describeTrick(id, { ribbon?, day? }, money): Described    // shop, offer, album: no table to count on
+   ```
+
+   `money: (n: number) => string` writes coins and comes from the view. Everything that changes a number is in it: inflation, the multiplier so far, half price, onlookers, growth, ribbons (Loose Thread doubles every number; Red makes it Quick), half strength, counted numbers with their value now. The ribbon adds its own sentence at the end of `text`. Badges are cut signs for the corner: `[quick]` if it takes no bead now, `[once]`, `[copy]`, `[grows]` with the growth so far. The number on the card and the change of the price come from the same function, and a test proves it for every trick.
 6. **Seeing ahead.** `preview(run, action)` (place, price, who stops them, leaves, comes home for ×n, and the price if they came home from there) without spending anything and without giving away hidden information; `odds(run)` for the handshake (count, names, reason per breaker, pay, resulting price) and the last call; `moveInfo(run)` for the bubble, including replaced moves (leaving from the doorstep, skipped) and customers who show more than one move.
 7. **Events** complete and in order, with before and after values and a cause, so that a listener never needs the state. Think about what an animator wants: which card went where, which glass was emptied, which step was blocked by whom, how long the walk is, which repeat this is.
 8. **`tests/kit.ts`**: a table for tests that makes content tests one-liners, for example

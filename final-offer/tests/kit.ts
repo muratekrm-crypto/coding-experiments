@@ -5,11 +5,11 @@ import { printed } from '../src/core/price.ts'
 
 /** Somebody who never does anything, goods worth 100, and a trick that only passes the time: a table without surprises. */
 export const nobody: CustomerDef = {
-  id: 'nobody', name: 'Nobody', day: 0, habit: '', moves: [{ sign: 'rest', do() {} }],
-  soft: { text: '', goal: 0 }, gift: { text: '', rule: {} },
+  id: 'nobody', name: 'Nobody', day: 0, habit: { line: '', text: '' }, moves: [{ sign: 'rest', do() {} }],
+  soft: { line: '', text: '', goal: 0 }, gift: { line: '', text: '', rule: {} },
 }
-export const thing: GoodsDef = { id: 'thing', name: 'Thing', day: 0, worth: 100, twist: '' }
-export const nod: TrickDef = { id: 'nod', name: 'Nod', set: 'test', type: 'SCHEME', rarity: 'C', text: '', play() {} }
+export const thing: GoodsDef = { id: 'thing', name: 'Thing', day: 0, worth: 100, twist: { line: '', text: '' } }
+export const nod: TrickDef = { id: 'nod', name: 'Nod', set: 'test', type: 'SCHEME', rarity: 'C', line: '', text: '', play() {} }
 register({ customers: { nobody }, goods: { thing }, tricks: { nod } })
 
 /** Tricks are written `silly`, or `silly+red` with a ribbon. */
