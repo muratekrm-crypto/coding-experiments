@@ -158,7 +158,8 @@
 }
 .hud-day {
   display: grid;
-  width: 6.4rem;
+  /* Wednesday, the longest of the seven, is 5.8rem wide. */
+  width: 6.8rem;
   overflow: hidden;
   transition: width 300ms var(--ease-paper), margin 300ms, padding 300ms;
   margin-left: var(--s3);
