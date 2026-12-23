@@ -85,7 +85,7 @@ def stairs_door(p):
         run = [(x1 - 0.060, z), (x1 - 0.170, z), (x0 + 0.060, z + (0.70 if z < 1 else 0.64)), (x0 + 0.170, z + (0.70 if z < 1 else 0.64))]
         q = [run[0], run[3], run[2], run[1]]
         area = sum(q[i - 1][0] * q[i][1] - q[i][0] * q[i - 1][1] for i in range(4))
-        door.add(prism(q if area > 0 else q[::-1], (y1 - 0.001, y1 + t), "y", PAINT, 1, hide=("end0",), name="brace"))
+        door.add(prism(q if area > 0 else q[::-1], (y1 - 0.001, y1 + t), "y", PAINT, 1, hide=("end1",), name="brace"))
     # what shines through under it while there is light in the flat
     p.add(decal([(x0, 0.0, 0.0115), (x1, 0.0, 0.0115), (x1, 0.0, z0 + 0.003), (x0, 0.0, z0 + 0.003)][::-1], "back", "lamp_glass", flags=LAMP, name="light"))
     hx = x0 + 0.050

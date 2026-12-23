@@ -9,7 +9,7 @@ const SHEET: Sheet = {
   profit: 4_310,
   remark: 'Nobody bends for tea. I said so for forty-one years.',
   lines: [
-    { kind: 'head', shop: 'Quill’s Corner Shop', street: '12 Lantern Street, Ternsea' },
+    { kind: 'head', shop: 'Quill’s Corner Shop', street: '17 Lantern Street, Ternsea' },
     { kind: 'entry', name: 'Tuesday, Spring 9', value: '19:04' },
     { kind: 'rule', weight: 'line' },
     { kind: 'entry', name: 'In the till this morning', value: 'ƒ124.60' },

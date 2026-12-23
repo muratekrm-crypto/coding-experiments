@@ -5,7 +5,7 @@ import type { GroupId } from '../types';
 
 export const sheetWords = {
   shop: 'Quill’s Corner Shop',
-  street: '12 Lantern Street, Ternsea',
+  street: '17 Lantern Street, Ternsea',
   morning: 'In the till this morning',
   sales: 'Sales',
   goods: 'New goods',

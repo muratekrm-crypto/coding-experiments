@@ -26,7 +26,7 @@ export function PapersPage({ close }: ScreenView) {
       </Paper>
       <Receipt class="t-machine papers-receipt" top="torn" bottom="cut" tear="sample">
         <p class="t-title" style={{ fontFamily: 'var(--face-shop)' }}>Quill&rsquo;s</p>
-        <p>12 Lantern Street</p>
+        <p>17 Lantern Street</p>
         <Rule weight="line" />
         <p class="papers-entry"><span>Garden Peas</span><span>0.80</span></p>
         <p class="papers-entry"><span>Breakfast Tea</span><span>1.60</span></p>
