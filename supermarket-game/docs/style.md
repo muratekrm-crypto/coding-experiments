@@ -135,7 +135,7 @@ A small room with wooden shelves near the sea. Real materials are recorded (card
 
 ### 4.3 Music
 
-Small ensembles, played with small human errors in time and level, recorded as if in one good room. Every piece loops without a seam, has a clear A and B part, changes something at least every eight bars, and can be heard forty times. Tempo 72 to 132. The chord track of every piece is stored as data, because the checkout plays along.
+Small ensembles, played with small human errors in time and level, recorded as if in one good room. Songs on the radio have a beginning and a real ending; pieces that must go on (title, festivals, morning) also have a marked loop. Every piece has a tune one can hum, a clear A and B part, changes something at least every eight bars, and can be heard forty times. Tempo 72 to 132. The chord track of every piece is stored as data, because the checkout plays along.
 
 ## 5. Checklist before an asset is handed in
 
