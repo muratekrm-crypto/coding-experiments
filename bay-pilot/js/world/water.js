@@ -55,7 +55,7 @@ vec3 shadeWater(vec3 rel,vec2 w,vec3 V,float dist,float shore,vec3 im,float sh,v
   float shal=exp(-max(shore,0.)/mix(16.,26.,ocean)); body=mix(body,im*.55+body*.35,shal*.75);
   vec3 E=uSunCol*max(uSunDir.y,0.)*mix(.35,1.,sh)/PI+skyIrr(vec3(0.,1.,0.)); vec3 col=body*E*(1.-F)*1.6+refl*F+spec;
   // whitecaps and surf
-  float foam=0.; if(foot<14.){ float h=texture(tWaves,(w-uTime*wd*3.)/61.).b, h2=texture(tWaves,(w+uTime*wd*1.1)/23.).b; foam=smoothstep(.86-.13*sea,.97-.1*sea,h*.62+h2*.42)*smoothstep(.28,.75,sea)*smoothstep(14.,3.,foot)*.8; }
+  float foam=0.; if(foot<5.&&sea>.3){ mat2 wr=mat2(wd.x,wd.y,-wd.y,wd.x); vec2 q=w*wr; q.x-=uTime*3.2; float h=texture(tWaves,q/vec2(47.,118.)).b,h2=texture(tNoise,(q+vec2(uTime*2.1,0.))/vec2(9.,26.)).r; foam=smoothstep(.80-.14*sea,.99-.12*sea,h*.8+h2*.24)*smoothstep(.34,.85,sea)*smoothstep(5.,1.,foot)*.6; }
   if(shore<58.){
     float wob=texture(tNoise,w*.0045).r*26.+texture(tNoise,w*.021).g*7.; float a=shore+wob*.7; float brk=fract(a/23.+uTime*.055*mix(.5,1.,ocean));
     float line=smoothstep(.72,.97,brk)*smoothstep(1.,.985,brk); float tex=texture(tNoise,w*.09+uTime*.01).b*.6+texture(tNoise,w*.31).r*.6;

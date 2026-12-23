@@ -24,7 +24,7 @@ export class SkyDome {
             float a=smoothstep(.55,.95,n)*uCirrus*smoothstep(.015,.2,d.y); float s=max(dot(d,uSunTrue),0.); vec3 L=uSunCol*(.045+.16*pow(s,6.)+.5*pow(s,60.))*smoothstep(-.06,.05,uSunTrue.y)+c*1.25; c=mix(c,L,a*.62);
           }
           float cs=dot(d,uSunTrue); if(cs>.9999&&d.y>-.012){ float r=acos(min(cs,1.))/.00466; if(r<1.04) c+=uSunE*170.*smoothstep(1.04,.96,r)*(.45+.55*sqrt(max(1.-r*r,0.))); }
-          float cm=dot(d,uMoonDir); if(cm>.9998){ float r=acos(min(cm,1.))/.0078; if(r<1.){ vec3 X=normalize(cross(uMoonDir,vec3(0.,1.,0.))),Y=cross(X,uMoonDir); vec2 q=vec2(dot(d,X),dot(d,Y))/.0078; vec3 n=vec3(q,sqrt(max(1.-dot(q,q),0.))); vec3 l=vec3(dot(uSunTrue,X),dot(uSunTrue,Y),-dot(uSunTrue,uMoonDir)); float k=clamp(dot(n,normalize(l)),0.,1.); c+=vec3(1.,.96,.88)*(.7+.5*texture(tNoise,q*.16+.3).r-.45*smoothstep(.45,.7,texture(tNoise,q*.09+.62).g))*(k*.9+.02)*1.1*smoothstep(1.,.95,r); } }
+          float cm=dot(d,uMoonDir); if(cm>.9998){ float r=acos(min(cm,1.))/.0056; if(r<1.){ vec3 X=normalize(cross(uMoonDir,vec3(0.,1.,0.))),Y=cross(X,uMoonDir); vec2 q=vec2(dot(d,X),dot(d,Y))/.0056; vec3 n=vec3(q,sqrt(max(1.-dot(q,q),0.))); vec3 l=vec3(dot(uSunTrue,X),dot(uSunTrue,Y),-dot(uSunTrue,uMoonDir)); float k=clamp(dot(n,normalize(l)),0.,1.); c+=vec3(1.,.96,.88)*(.7+.5*texture(tNoise,q*.16+.3).r-.45*smoothstep(.45,.7,texture(tNoise,q*.09+.62).g))*(k*.9+.02)*1.1*smoothstep(1.,.95,r); } }
           o=vec4(max(c,vec3(0.)),1.);
         }`,
     });

@@ -9,12 +9,13 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const MAT = { paint: 0, metal: 1, concrete: 2, glass: 3, tile: 4, glow: 5 };
 
 export class Builder {
-  constructor() { this.p = []; this.n = []; this.c = []; this.t = { p: [], o: [], c: [] }; this.m = 0; this.col = [0.6, 0.6, 0.6]; this.flood = 0; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.k = []; this.pt = 0; this.t = { p: [], o: [], c: [] }; this.m = 0; this.col = [0.6, 0.6, 0.6]; this.flood = 0; }
   color(hex, mat = 0, flood = 0) { this.col = typeof hex === 'number' ? [(hex >> 16 & 255) / 255, (hex >> 8 & 255) / 255, (hex & 255) / 255] : hex; this.m = mat; this.flood = flood; return this; }
   tri(a, b, c, na, nb, nc) {
     if (!na) { na = V().subVectors(b, a).cross(V().subVectors(c, a)); const l = na.length(); if (l < 1e-9) return this; na.multiplyScalar(1 / l); nb = nc = na; }
-    for (const [q, n] of [[a, na], [b, nb], [c, nc]]) { this.p.push(q.x, q.y, q.z); this.n.push(n.x, n.y, n.z); this.c.push(this.col[0], this.col[1], this.col[2], (this.m + this.flood * 8) / 255); } return this;
+    for (const [q, n] of [[a, na], [b, nb], [c, nc]]) { this.p.push(q.x, q.y, q.z); this.n.push(n.x, n.y, n.z); this.c.push(this.col[0], this.col[1], this.col[2], (this.m + this.flood * 8) / 255); this.k.push(this.pt); } return this;
   }
+  part(i) { this.pt = i; return this; } // moving part the next triangles belong to
   quad(a, b, c, d) { return this.tri(a, b, c).tri(a, c, d); }
   // box from eight corners: bottom ring then top ring, both counter-clockwise seen from above
   hexa(b, t, bottom = true) { for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; this.quad(b[i], b[j], t[j], t[i]); } this.quad(t[0], t[1], t[2], t[3]); if (bottom) this.quad(b[3], b[2], b[1], b[0]); return this; }
@@ -62,9 +63,9 @@ export class Builder {
   }
   build(mats, shadow) {
     const g = new THREE.Group(); const u8 = a => { const o = new Uint8Array(a.length); for (let i = 0; i < o.length; i++) o[i] = Math.max(0, Math.min(255, Math.round(a[i] * 255))); return o; };
-    if (this.p.length) { const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.p), 3)); const n = new Int8Array(this.n.length / 3 * 4); for (let i = 0, j = 0; i < this.n.length; i += 3, j += 4) { n[j] = this.n[i] * 127; n[j + 1] = this.n[i + 1] * 127; n[j + 2] = this.n[i + 2] * 127; } b.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); b.setAttribute('color', new THREE.BufferAttribute(u8(this.c), 4, true)); b.computeBoundingSphere(); const m = new THREE.Mesh(b, mats.solid); m.renderOrder = 1; g.add(m); if (shadow) { const s = new THREE.Mesh(b, mats.solidS); s.userData.shadow = true; shadow.push(s); } }
+    if (this.p.length) { const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.p), 3)); const n = new Int8Array(this.n.length / 3 * 4); for (let i = 0, j = 0; i < this.n.length; i += 3, j += 4) { n[j] = this.n[i] * 127; n[j + 1] = this.n[i + 1] * 127; n[j + 2] = this.n[i + 2] * 127; n[j + 3] = this.k[i / 3]; } b.setAttribute('normal', new THREE.BufferAttribute(n, 4, true)); b.setAttribute('color', new THREE.BufferAttribute(u8(this.c), 4, true)); b.computeBoundingSphere(); const m = new THREE.Mesh(b, mats.solid); m.renderOrder = 1; g.add(m); if (shadow) { const s = new THREE.Mesh(b, mats.solidS); s.userData.shadow = true; shadow.push(s); } }
     if (this.t.p.length) { const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.BufferAttribute(new Float32Array(this.t.p), 3)); b.setAttribute('aOff', new THREE.BufferAttribute(new Float32Array(this.t.o), 4)); b.setAttribute('color', new THREE.BufferAttribute(u8(this.t.c), 4, true)); b.computeBoundingSphere(); const m = new THREE.Mesh(b, mats.thin); m.renderOrder = 6; g.add(m); if (shadow) { const s = new THREE.Mesh(b, mats.thinS); shadow.push(s); } }
-    this.p = this.n = this.c = null; this.t = null; return g;
+    this.p = this.n = this.c = this.k = null; this.t = null; return g;
   }
 }
 
