@@ -3,6 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#stand-in": "./tests/app/stand-in.ts"
+  },
   "engines": {
     "node": ">=22.18"
   },
