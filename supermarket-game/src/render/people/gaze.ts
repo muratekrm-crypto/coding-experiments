@@ -101,6 +101,11 @@ export class Gaze {
       return;
     }
     if (this.excuses(body, seed, around)) return;
+    if (isOn && gesture.kind === 'sweep') {
+      // On the floor before the broom, and for a moment at whoever comes near.
+      if (!this.glances(body, seed, false, true, around)) this.freely(-0.1, -0.95, 'floor', 0.5);
+      return;
+    }
     const talk = isOn && gesture.kind === 'talk' ? gesture : null;
     const talksTo = talk && !talk.target ? this.nearest(body, around, 2.2, Math.PI) : null;
     if (talk && (talksTo || talk.target)) {

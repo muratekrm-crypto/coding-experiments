@@ -41,14 +41,15 @@ class Sketch:
         return self.mats[name]
 
     def fabric(self, material, a, b):
-        """Only patterns are drawn: threads would be finer than the pixels."""
+        """Patterns and the strands of hair are drawn. Threads are not, they would be finer than the pixels."""
         name = f'{material}-{a}-{b}'
         if name not in self.mats:
             spec = TABLE[material]
             self.mats[name] = dict(ink=linear(a))
-            if 'second' in spec:
-                mask = grain(spec['grain'])[0][..., None]
-                self.mats[name] = dict(drawing=linear(a) * (1 - mask) + linear(b) * mask, size=spec['grainSize'])
+            if 'second' in spec or spec['grain'] == TABLE['hair_walnut']['grain']:
+                one = grain(spec['grain'])[0][..., None]
+                drawing = linear(a) * (1 - one) + linear(b) * one if 'second' in spec else linear(a) * (1 + (one - 0.5) * 2 * spec['grainStrength'])
+                self.mats[name] = dict(drawing=drawing, size=spec['grainSize'])
         return self.mats[name]
 
     def add(self, name, v, t, n=None, paint=None, colour=None, material=None, uv=None, rough=None):

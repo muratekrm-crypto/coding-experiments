@@ -83,6 +83,6 @@ A recipe lists `wear` from the skin outwards. Every garment fits every body and 
 - Everything is modelled on the **average body in the rest pose**; the build widens it afterwards. What must not widen (a button, a hem) says so in its weights.
 - Cloth is one layer with two sides. Hems and cuffs are folded over, so it looks thick. Skin under cloth is left out, so a garment has to cover what it promises.
 - Colour slots: 1 cloth with its pattern (inks 1 and 2), 2 the second cloth, 3 buttons and trim. The first detail coordinate of skin is warmth.
-- **Clips are keys on readable channels**: where a hand goes, where the eyes look, on which leg the weight lies. A hand that touches the own body needs `touch`, a hand that takes something `reach`, or it will only fit the average.
+- **Clips are keys on readable channels**: where a hand goes, where the eyes look, on which leg the weight lies. A hand that touches the own body needs `touch`, a hand that takes something `reach`, or it will only fit the average. Hands that never let go in a loop, of a broom or later of a mop or a trolley, have a `reach` that begins before the clip and ends after it, as in `sweep`: then the game plays the whole body, and nothing else bends the back.
 - The **light version** starts at about 9 m, throws the shadow for both, and lies a few millimetres inside the near one (`sunk` in `cloth.py`).
 - No random numbers and no time: the same recipe gives the same bytes.

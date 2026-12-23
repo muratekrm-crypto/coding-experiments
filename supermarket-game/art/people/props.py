@@ -2,9 +2,10 @@
 import numpy as np
 
 import body
+from acts import BROOM
 from cloth import join
 from items import block, rod
-from rot import ry
+from rot import between, ry
 
 
 def basket():
@@ -46,6 +47,14 @@ def packet(w=0.072, h=0.12, d=0.055):
     return block(w, h, d, 0.004, -h / 2)
 
 
+def broom():
+    """Stick and brush. The stick stands on the origin, the brush lies there with its long side to the front."""
+    brush = block(0.055, 0.045, 0.30, 0.006, 0.065)
+    hair = block(0.048, 0.075, 0.29, 0.004, 0)
+    hair.mat[:, 1] = 2
+    return rod([(0, 0.08, 0), (0, BROOM + 0.17, 0)], 0.0125, 8, mat='wood'), join(brush, hair)
+
+
 def put(stage, part, inks, R, p, at, yaw, name='prop'):
     """Places a part with rotation R at p in the room of the person."""
     from look import linear
@@ -82,7 +91,7 @@ def carried(kind, counter=None, shelf=None, inks=None):
 
     def make(k):
         if k not in made:
-            made[k] = {'basket': basket, 'bag': bag, 'carton': carton, 'packet': packet}[k]()
+            made[k] = {'basket': basket, 'bag': bag, 'carton': carton, 'packet': packet, 'broom': broom}[k]()
         return made[k]
 
     def draw(stage, person, own, f, at, yaw):
@@ -94,23 +103,18 @@ def carried(kind, counter=None, shelf=None, inks=None):
             if k == 'basket':
                 R, p = find('basket_l')
                 put(stage, make(k), ['sea', 'cocoa'], heading(find('pelvis')[0]) @ ry(78), p + [0, 0.012, 0], at, yaw)
+            elif k == 'broom':
+                (_, a), (_, b) = find('grip_l'), find('grip_r')
+                along = (a - b) / np.linalg.norm(a - b)
+                foot = a - along * BROOM
+                stick, brush = make(k)
+                put(stage, stick, ['pine'], between(np.array([0, 1.0, 0]), along), foot, at, yaw)
+                put(stage, brush, ['tomato', 'walnut'], ry(np.degrees(np.arctan2(foot[0], foot[2]))), foot, at, yaw)
             elif k == 'carton':
-                a, b = find('grip_l'), find('grip_r')
-                g = marks.get('put')
-                if g is not None and f > g:
-                    R0, p = made['place']
-                else:
-                    p = (a[1] + b[1]) / 2
-                    d = a[1] - b[1]
-                    R0 = ry(np.degrees(np.arctan2(-d[2], d[0])))
-                    if g is not None:
-                        q = joint(person, own, g)
-                        made['place'] = (R0, (q('grip_l')[1] + q('grip_r')[1]) / 2)
-                wide = np.linalg.norm(a[1] - b[1]) - 0.052
-                w = carton(max(0.30, min(wide, 0.60))) if g is None or f <= g else made.get('box') or carton()
-                if g is not None and f <= g:
-                    made['box'] = w
-                put(stage, w, ['oak', 'butter'], R0, p, at, yaw)
+                then = joint(person, own, min(f, marks.get('put', f)))          # once it is put down it stays there
+                a, b = then('grip_l')[1], then('grip_r')[1]
+                d = a - b
+                put(stage, carton(np.clip(np.linalg.norm(d) - 0.052, 0.30, 0.60)), ['oak', 'butter'], ry(np.degrees(np.arctan2(-d[2], d[0]))), (a + b) / 2, at, yaw)
             elif k in ('packet', 'bag'):
                 g = marks.get('grab', marks.get('drop'))
                 hand = find('grip_r')

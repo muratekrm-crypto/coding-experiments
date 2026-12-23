@@ -7,7 +7,7 @@
 
 `all` is everybody with a recipe; the path of a recipe that lies elsewhere (/tmp/somebody.json) works too. A strip is
 clip@frames:yaw:props, and only the clip has to be there. yaw: 90 walks to the right, 0 looks at us; a shelf is open from
-90 on. props: basket, bag, carton, packet, counter, shelf.
+90 on. props: basket, bag, carton, packet, broom, counter, shelf.
 
 Cycles draws, in the light of the game, as soon as a render slot is free. With --draft a picture takes seconds and needs
 none, but has no shadows: for shapes. --yaws=-28,12,-80 turns people, --px 400 makes pictures of that height."""
@@ -33,7 +33,7 @@ from strip import fit, person_floor, shape_at, strip  # noqa: E402
 
 WIDEST = 1700           # pixels of a page
 ABREAST = 8             # people in a row of the line-up
-CARRIED = ('basket', 'bag', 'carton', 'packet')
+CARRIED = ('basket', 'bag', 'carton', 'packet', 'broom')
 
 
 def waiting(person):

@@ -127,20 +127,27 @@ it('poses people exactly as the workshop does', () => {
   }
 });
 
-it.each(names)('never throws a hand or a foot of %s', (id) => {
-  const ends = ['hand_l', 'hand_r', 'foot_l', 'foot_r'].map((joint) => rig.joints.indexOf(joint));
-  const thrown = [];
+it.each(names)('never throws a hand or a foot of %s, and turns no arm over at once', (id) => {
+  const numberOf = (joint) => rig.joints.indexOf(joint);
+  const ends = ['hand_l', 'hand_r', 'foot_l', 'foot_r'].map(numberOf);
+  const arms = ['l', 'r'].flatMap((side) => ['upperarm', 'lowerarm', 'hand'].map((joint) => numberOf(`${joint}_${side}`)));
+  const wrong = [];
   for (const [name, { frames, loop }] of Object.entries(clips)) {
     let before;
     for (let frame = 0; frame < frames + (loop ? 1 : 0); frame++) {
       const place = pose(id, name, (frame % frames) / fps);
-      const now = ends.map((joint) => place(joint, restOf(joint)));
-      const speed = before ? Math.max(...now.map((point, k) => point.distanceTo(before[k]))) * fps : 0;
-      if (speed > 6) thrown.push(`${name}, frame ${frame}: ${speed.toFixed(1)} m/s`);
+      const now = {
+        ends: ends.map((joint) => place(joint, restOf(joint))),
+        axes: arms.flatMap((joint) => AXES.map((k) => place(joint, restOf(joint).setComponent(k, rig.at[joint][k] + 1)).sub(place(joint, restOf(joint))))),
+      };
+      const speed = before ? Math.max(...now.ends.map((point, k) => point.distanceTo(before.ends[k]))) * fps : 0;
+      const turn = before ? Math.max(...now.axes.map((axis, k) => axis.angleTo(before.axes[k]))) * 180 / Math.PI : 0;
+      if (speed > 6) wrong.push(`${name}, frame ${frame}: ${speed.toFixed(1)} m/s`);
+      if (turn > 45) wrong.push(`${name}, frame ${frame}: ${turn.toFixed(0)}° in one frame`);
       before = now;
     }
   }
-  expect(thrown).toEqual([]);
+  expect(wrong).toEqual([]);
 });
 
 it('has clips that close, with marks and mouths inside them', () => {
@@ -149,7 +156,10 @@ it('has clips that close, with marks and mouths inside them', () => {
     expect(about.length, name).toBeGreaterThan(5);
     for (const [frame] of [...marks, ...mouth]) expect(frame >= 0 && frame < frames, name).toBe(true);
     for (const [, field] of mouth) expect(mouths, name).toContain(field);
-    for (const { frames: [from, there, until, back] } of goals) expect(from < there && there <= until && until < back && back < frames, name).toBe(true);
+    for (const { frames: [from, there, until, back] } of goals) {
+      const neverLeaves = loop && there < 0 && until >= frames;
+      expect(from < there && there <= until && until < back && (neverLeaves || (from >= 0 && back < frames)), name).toBe(true);
+    }
     for (const { joint, first, last } of touch) expect(rig.joints.includes(joint) && first < last && last < frames, name).toBe(true);
     if (!loop) continue;
     // The step from the end to the beginning is no longer than the others.
@@ -166,6 +176,18 @@ it.each(['reach_high', 'reach_middle', 'reach_low', 'take_bag'])('takes a hand t
     return new Vector3().setFromMatrixPosition(poser.socket('grip_r', new Matrix4()));
   });
   for (const grip of grips) expect(grip.distanceTo(grips[0])).toBeLessThan(0.03);
+});
+
+it('sweeps with both hands on one straight stick and the brush on the floor, whoever sweeps', () => {
+  const grip = (side) => new Vector3().setFromMatrixPosition(poser.socket(`grip_${side}`, new Matrix4()));
+  for (const id of names) {
+    for (let frame = 0; frame < 19; frame++) {
+      pose(id, 'sweep', frame / fps);
+      const [upper, lower] = [grip('l'), grip('r')];
+      expect(upper.distanceTo(lower), id).toBeCloseTo(0.25, 2);
+      expect(Math.abs(upper.addScaledVector(lower.sub(upper).normalize(), 1.15).y), `${id}, frame ${frame}`).toBeLessThan(0.012);
+    }
+  }
 });
 
 it('has every range in place, and vertices as the shader wants them', () => {

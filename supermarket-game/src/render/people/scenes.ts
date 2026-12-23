@@ -105,10 +105,11 @@ const makers: Record<SceneName, Maker> = {
       ['reach', 0.9, { x: 0, y: 1.72, z: 0.55 }], ['reach', 0.7, { x: 0, y: 1.1, z: 0.55 }], ['reach', 1.2, { x: 0, y: 0.25, z: 0.5 }], ['put', 0.6, null], ['pay', 2.4, { x: 0, y: 0.95, z: 0.55 }],
       ['talk', 3, null], ['wave', 2, null], ['sigh', 1.5, null], ['look', 1.2, null], ['kneel', 3, null],
       ['sign', 0.8, { x: -0.05, y: 0.95, z: 0.55 }], ['receive', 0.9, { x: -0.05, y: 1.1, z: 0.5 }], ['nod', 1.1, null], ['point', 1.5, { x: 0, y: 0.93, z: 0.6 }], ['shake', 0.9, null],
+      ['sweep', 3.5, null],
     ];
     kinds.forEach((_, k) => add(bodies, { x: 2 + k * 0.95, z: 2, mood: 0.2, hands: { left: k < 4 ? { kind: 'basket', goods: [] } : null, right: null } }));
     return {
-      camera: { pos: [8.7, 1.6, 10.8], look: [8.7, 0.85, 2], fov: 46 },
+      camera: { pos: [9.2, 1.6, 11.3], look: [9.2, 0.85, 2], fov: 49 },
       lead(tick) {
         kinds.forEach(([kind, seconds, target], k) => {
           const body = bodies.get(FIRST + k) as Body;

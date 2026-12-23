@@ -384,9 +384,9 @@ poser.socket('grip_r', matrix);                                                 
 2. The usual posture (a stoop, arms held off a broad body) before the turn of a joint, the resting face after it.
 3. Feet stand where the clip puts them, times the length of the legs, and the legs follow.
 4. `touch`: a hand that rests on the own body finds that place on every body: hip, pocket, folded arms, a carton before the belly.
-5. `goals`: a hand that takes or sets down something goes to one place in the room, whoever does it, and `shift` moves that place. Between the second and the third frame of a goal the hand is there. Who is too short goes up to 6 cm on tiptoe; what still lacks after that stays a gap, so choose the clip by height.
+5. `goals`: a hand that takes or sets down something goes to one place in the room, whoever does it, and `shift` moves that place. Between the second and the third frame of a goal the hand is there. A loop whose hands never let go, like `sweep`, has all four outside the clip; the actor plays it with the whole body and keeps mood and breath out of its back, so what the hands hold stays where it touches the floor. Who is too short goes up to 6 cm on tiptoe; what still lacks after that stays a gap, so choose the clip by height.
 
-**Clips** run at 30 frames a second. `clip.marks` names the moments the game acts on, `clip.mouth` when the mouth changes (`rest` is the usual mouth of the person), `clip.contacts` when each foot carries weight. Heights are above the floor, distances in front of the pelvis. A leg that carries is almost straight: 7° remain in the knee, 12° in `walk_heavy`, 16° in `walk_old`. No hand and no foot goes faster than 6 m/s in any clip; the test sees to that. All that end start and end in the usual stance, except where the table says otherwise.
+**Clips** run at 30 frames a second. `clip.marks` names the moments the game acts on, `clip.mouth` when the mouth changes (`rest` is the usual mouth of the person), `clip.contacts` when each foot carries weight. Heights are above the floor, distances in front of the pelvis. A leg that carries is almost straight: 7° remain in the knee, 12° in `walk_heavy`, 16° in `walk_old`. No hand and no foot goes faster than 6 m/s in any clip, and no part of an arm turns more than 45° from one frame to the next; the test sees to that. All that end start and end in the usual stance, except where the table says otherwise.
 
 | Clip | Seconds | What the game has to know |
 |---|---|---|
@@ -403,6 +403,7 @@ poser.socket('grip_r', matrix);                                                 
 | `carton_put` | 2.0, `put` at 1.03, `pat` | from `carton_walk` to a counter 0.95 m high whose edge is 0.48 m in front; ends with free hands |
 | `pay` | 2.6, `clink` three times, `coins` at 1.87 | coins from the left palm to the counter, 1.01 m high, 0.55 m in front |
 | `take_bag` | 2.1, `grab` at 0.67 | right hand at the handles, 1.21 m high, 0.51 m in front; ends with the bag hanging from `grip_r` |
+| `sweep` | loop 1.6, `stroke` at 0.02 | both hands on a broom, the feet stay. The stick runs through `grip_l` (above) and `grip_r`, 0.25 m apart, and ends 1.15 m below `grip_l`: on the floor for the first 0.64 s, from 0.5 m on the right to 0.3 m on the left, then up to 0.1 m above it on the way back. The brush lies flat, its long side points away from the person |
 | `talk_1, talk_2, talk_3` | loop 4.4, 5, 4.8 | easily; telling a story; point by point |
 | `nod, shrug, laugh, wave_hello` | 1.1, 1.7, 3.0, 2.3 | |
 | `wait_folded` | loop 6 | arms folded, a foot taps |
@@ -573,6 +574,7 @@ batch.setPlace(id, matrix);  batch.setInks(id, first, second, third, pattern);  
 | `point` with a target | the fingers of the right hand are 8 cm over it, for `duration` or until something else begins |
 | `nod`, `shake` | two nods and a smile; two shakes of the head with drawn brows. At the target, or at whoever is nearest |
 | `look` with a unit in the hand | holds it before the eyes |
+| `sweep` | goes round until `duration` is over or something else begins. The feet stay, the eyes are on the floor and for a moment on whoever comes near. The broom itself is drawn by whoever has one, from `grip_l` through `grip_r` down to the floor (7.3) |
 | `talk`, `wave`, `sigh`, `shrug`, `kneel`, `queue`, … | clips; a target is what the eyes are on, otherwise whoever is meant |
 
 | `ctx.view.people?.` | |

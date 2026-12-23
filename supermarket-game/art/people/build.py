@@ -210,7 +210,7 @@ def rig_meta():
 
 #: Moments that a test compares with what the game makes of the pack: (clip, frame, how far the place reached for is moved).
 MOMENTS = [('walk_easy', 11, (0, 0, 0)), ('reach_low', 33, (0, 0, 0)), ('reach_high', 23, (0.05, -0.08, 0.03)), ('carton_walk', 7, (0, 0, 0)), ('pay', 40, (0, 0, 0)), ('laugh', 30, (0, 0, 0)),
-           ('idle_behind', 100, (0, 0, 0))]
+           ('idle_behind', 100, (0, 0, 0)), ('sweep', 10, (0, 0, 0))]
 
 
 def proofs(people):

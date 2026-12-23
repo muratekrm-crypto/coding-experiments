@@ -2,7 +2,7 @@
 name says), so that the game can chain them. Heights fit the shop: boards at 0.14 to 1.66 m, counters 0.95 m high."""
 import numpy as np
 
-from act import FPS, RIG, STAND, Act, Clip
+from act import FPS, RIG, STAND, Act, Clip, eased
 from rot import inv, ry
 from walk import walk, wave
 
@@ -349,6 +349,55 @@ def carton_put():
     a.mark(1.04, 'put').mark(1.52, 'pat').mark(1.68, 'pat')
     a.say((0, 'rest'), (0.45, 'sour'), (1.1, 'rest'), (1.5, 'smile'))
     return blink(a, 0.3, 1.36)
+
+
+# --- with a broom ------------------------------------------------------------------------------------------------------------
+
+BROOM = 1.15            # metres from the upper hand down the stick to the brush
+
+
+@clip
+def sweep():
+    a = Act('sweep', 1.6, loop=True, base=dict(l_foot=(0.052, 0.070, 0, 20, 0), r_foot=(-0.058, -0.070, 0, -28, 0), lids=0.2))
+    a.about = 'sweeps from the right to the left, lifts the broom and goes back; the weight goes from foot to foot, the feet stay'
+    line = lambda *k, after=0.0: eased(*zip(*k), a.t + after, a.seconds)[:, 0]
+    # the way of the brush: degrees from straight ahead, metres from the body, metres above the floor
+    way = ((0.00, -42), (0.10, -38), (0.40, -6), (0.66, 18), (0.82, 23), (1.02, 10), (1.36, -38), (1.50, -44))
+    far = ((0.00, 0.68), (0.40, 0.75), (0.66, 0.80), (0.82, 0.83), (1.10, 0.76), (1.42, 0.67))
+    high = line((0.00, 0), (0.06, 0), (0.64, 0), (0.84, 0.095), (1.05, 0.085), (1.34, 0.070), (1.53, 0))
+    about = lambda turn, r: np.stack([r * np.sin(np.radians(turn)), 0 * turn, r * np.cos(np.radians(turn)) - 0.03], 1)
+    brush = about(line(*way), line(*far)) + high[:, None] * [0, 1, 0]
+    # the upper hand is the pivot, the lower one does the work
+    k = (line(*way) + 42) / 65
+    top = np.stack([0.030 - 0.004 * k, 0 * k, 0.262 + 0.050 * k], 1)
+    top[:, 1] = high + np.sqrt(BROOM ** 2 - np.sum((top - brush)[:, ::2] ** 2, 1))
+    stick = (top - brush) / BROOM
+    for s, m, at, f in (('l', 1, top, (-0.62, 0.10, 0.76)), ('r', -1, top - 0.25 * stick, (0.42, -0.22, 0.86))):
+        f = f - stick * (stick @ f)[:, None]
+        p = m * np.cross(f, stick)
+        for i, t in enumerate(a.t):
+            a.key(t, **side(s, at=tuple(at[i]), f=tuple(f[i]), p=tuple(p[i])))
+        a.key(0, **side(s, ik=1, curl=0.84, curl2=0.80, thumb=0.72, pole=8 if s == 'r' else 14))
+    # the weight goes over with the stroke, the shoulders go ahead of it
+    a.key(0.02, hips=(-0.060, -0.016, -0.014)).key(0.34, hips=(-0.004, -0.034, 0.004)).key(0.70, hips=(0.058, -0.014, 0.014)).key(1.08, hips=(0.008, -0.026, 0.004)).key(1.48, hips=(-0.060, -0.016, -0.014))
+    a.key(0.00, turn_hips=(8, -12, -2.8)).key(0.64, turn_hips=(8, 10, 2.8)).key(1.40, turn_hips=(7, -12, -2.8))
+    a.key(0.04, back=(20, -11, 6)).key(0.56, back=(16, 14, -5)).key(0.74, back=(13, 15, -5)).key(1.40, back=(15, -15, 5))
+    a.key(0.04, l_shrug=(3, -2), r_shrug=(-5, 16)).key(0.60, l_shrug=(5, -4), r_shrug=(-1, 14)).key(1.36, l_shrug=(3, 6), r_shrug=(-2, 8))
+    # the heel of the foot that carries nothing comes up
+    for s, keys in (('r', ((0.42, 0), (0.72, 13), (0.90, 11), (1.24, 0))), ('l', ((0.00, 8), (0.30, 0), (1.12, 0), (1.46, 10)))):
+        for t, heel in keys:
+            a.key(t, **{f'{s}_foot': (*a.base[f'{s}_foot'][:4], heel)})
+    # the eyes are on the floor that comes next
+    eyes = np.stack([line((0.02, -0.11), (0.34, 0), (0.70, 0.11), (1.08, 0.02), (1.48, -0.12)), 0 * k + 1.40, 0 * k + 0.20], 1)
+    x, y, z = (about(line(*way, after=0.14) + 9, line(*far, after=0.14) + 0.22) - eyes).T
+    for t, yaw, pitch in zip(a.t, np.degrees(np.arctan2(x, z)), np.degrees(np.arctan2(-y, np.hypot(x, z)))):
+        a.key(t, look=(0.85 * yaw, pitch - 12, -0.08 * yaw))
+    a.lag(look=0.08)
+    breathe(a, 1.6, 0.5)
+    f = 1 / FPS
+    a.reach('l', -2 * f, -f, a.seconds, a.seconds + f).reach('r', -2 * f, -f, a.seconds, a.seconds + f)     # a broom is as long for everybody
+    a.mark(0.02, 'stroke')
+    return a
 
 
 # --- at the till -----------------------------------------------------------------------------------------------------------------

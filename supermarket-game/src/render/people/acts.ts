@@ -41,8 +41,6 @@ export interface Act {
 }
 
 const TICK = 0.1;
-/** The frames of `scratch_head` up to which the hand is on its way up, and from which on it is there. */
-const OVER_THE_EAR = [6, 13] as const;
 /** Seconds that somebody who signs, or takes something, needs for it if nobody says so, and part of them until the hand has it. */
 const USUAL = 0.9;
 const TAKEN = 0.45;
@@ -164,16 +162,16 @@ export class Acts {
       case 'watch':
         return s.hasBasket || s.isLaden ? null : this.once(start, 'look_at_watch', 'upper', 1, now, s);
       case 'scratch':
-        return s.isHolding ? null : this.scratch(start, 1, now, s);
+        return s.isHolding ? null : this.once(start, 'scratch_head', 'upper', 1, now, s);
       case 'fold':
         return isFree ? this.loop(start, long, 'wait_folded', now, s, 0.5) : null;
       case 'kneel':
         return this.kneel(start, long, now, s);
       case 'sweep':
-        return s.clips.sweep ? this.loop(start, long, 'sweep', now, s, 0.3) : null;
+        return this.loop(start, long, 'sweep', now, s, 0.3);
       case 'look':
         // Something is weighed up: now and then a hand goes to the head.
-        return !target && luck < 0.4 && !s.isHolding ? this.scratch(start, 1.25, now, s) : null;
+        return !target && luck < 0.4 && !s.isHolding ? this.once(start, 'scratch_head', 'upper', 1.25, now, s) : null;
       default:
         return null;
     }
@@ -246,9 +244,11 @@ export class Acts {
     const clip = s.clips[name] as Clip;
     // Each time from another place in the round.
     const first = Math.floor(chance(s.manner.seed, 90 + this.count) * clip.frames);
+    // Hands that stay at something in the room, like a broom on the floor, need the feet and hips they were made with.
+    const isTied = clip.goals !== undefined && !s.isLaden;
     return this.add({
-      name, clip, mask: s.isLaden ? 'head' : 'upper', times: [start], frames: [first], loops: true,
-      comes, goes: 0.35, ends: Number.isFinite(long) ? start + long + 0.2 : Infinity, target: null, hand: null, at: Infinity, leads: false,
+      name, clip, mask: s.isLaden ? 'head' : isTied ? 'all' : 'upper', times: [start], frames: [first], loops: true,
+      comes, goes: 0.35, ends: Number.isFinite(long) ? start + long + 0.2 : Infinity, target: null, hand: null, at: Infinity, leads: isTied,
     });
   }
 
@@ -257,16 +257,6 @@ export class Acts {
     const clip = s.clips[name] as Clip;
     const ends = start + (clip.frames - 1) / s.fps / speed;
     return this.add({ name, clip, mask, times: [start, ends], frames: [0, clip.frames - 1], loops: false, comes: 0.2, goes: 0.3, ends, target: null, hand: null, at: Infinity, leads: false });
-  }
-
-  /** Between two frames of its clip the forearm turns over at once. They are left out: one act brings the hand up, and the next one takes over. */
-  private scratch(start: number, speed: number, now: number, s: Situation): Act {
-    const act = this.once(start, 'scratch_head', 'upper', speed, now, s);
-    const [last, first] = OVER_THE_EAR;
-    const at = (frame: number) => start + frame / s.fps / speed;
-    const isThere = at(first) + 0.1;
-    this.list.splice(-1, 0, { ...act, times: [start, at(last)], frames: [0, last], ends: isThere, goes: 0.01 });
-    return Object.assign(act, { times: [at(last - 2), at(first), act.ends], frames: [first, first, act.clip.frames - 1], comes: isThere - at(last - 2) });
   }
 
   /** Down on a knee, for as long as it takes. */

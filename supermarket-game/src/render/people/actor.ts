@@ -471,8 +471,10 @@ export class Actor {
     const hasBag = Math.max(this.hasBag, this.hasBasket * lowered);
     const { index } = puppet;
     const { walking } = feet;
-    const low = Math.max(0, -this.mood);
-    const high = Math.max(0, this.mood);
+    // Mood and breath leave the back alone while both hands are on a broom, or it leaves the floor.
+    const free = 1 - this.tied();
+    const low = Math.max(0, -this.mood) * free;
+    const high = Math.max(0, this.mood) * free;
     puppet.begin(this.figure);
     puppet.rises = this.firm;
 
@@ -516,7 +518,7 @@ export class Actor {
     }
 
     /* what is its own */
-    const breath = Math.sin((now + manner.offset) * manner.breath * Math.PI * 2);
+    const breath = Math.sin((now + manner.offset) * manner.breath * Math.PI * 2) * free;
     const deep = 1 + 0.6 * walking;
     const lean = clamp((this.push.ahead / GRAVITY) * 0.55, 0.12) + low * 0.03;
     const tilt = clamp((this.push.aside / GRAVITY) * 0.6, 0.09);
@@ -650,6 +652,13 @@ export class Actor {
     if (!act) return 0;
     const since = this.now - (act.times[0] as number);
     return SHAKES * Math.sin((since / SHAKE) * Math.PI * 2) * Math.max(0.3, 1 - 0.5 * since) * Acts.share(act, this.now);
+  }
+
+  /** How much the hands are tied to something in the room for as long as a clip goes round, like a broom: 0 to 1. */
+  private tied(): number {
+    let most = 0;
+    for (const act of this.acts.list) if (act.clip.loop && act.clip.goals) most = Math.max(most, Acts.share(act, this.now));
+    return most;
   }
 
   /** How much the arms have to do besides swinging: 0 to 1. */

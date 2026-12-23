@@ -5,7 +5,7 @@ from contextlib import contextmanager
 
 import numpy as np
 
-from cloth import Dress, Part, is_far, join, nothing, sew
+from cloth import ROUND, WRAP, Dress, Part, is_far, join, nothing, sew
 from head import EYES
 from items import rod
 from mesher import Gone
@@ -114,7 +114,8 @@ def _tousled(s, back=-0.040, wave=0.0):
     def uv(p):
         q = p - whorl
         far = np.linalg.norm(q, axis=1)
-        return np.stack([np.arctan2(q[:, 0], q[:, 2]) * 0.085 + wave * np.sin(far * 60), far], 1)
+        return np.stack([np.arctan2(q[:, 0], q[:, 2]) * ROUND / np.pi + wave * np.sin(far * 60), far], 1)
+    WRAP[uv] = 2 * ROUND            # where the round closes, behind, strands meet strands
     return uv
 
 
@@ -437,11 +438,12 @@ def beard(head, fine=360, long=0.0, full=1.0, kind='full', lip='brush'):
     """A beard of one piece with carved strands. kind: 'full' from ear to ear, 'chin' for the chin alone. long: metres that hang
     below the chin. lip: the moustache that goes with it, or None."""
     W, m, chin = head.W, head.mouth_at, head.chin - head.r['chin_drop']
-    x, y = zip(*{'full': [(0, m + 0.012), (0.018, m + 0.011), (0.032, m + 0.004), (0.056, m + 0.012), (0.082, m + 0.036), (0.100, EYES - 0.024), (0.114, EYES + 0.012), (0.140, EYES + 0.014)],
+    x, y = zip(*{'full': [(0, m + 0.012), (0.018, m + 0.011), (0.032, m + 0.004), (0.056, m + 0.012), (0.082, m + 0.036), (0.100, EYES - 0.020), (0.114, EYES + 0.022), (0.140, EYES + 0.024)],
                  'chin': [(0, m - 0.012), (0.024, m - 0.010), (0.036, m - 0.020), (0.050, m - 0.060), (0.140, m - 0.090)]}[kind])
     x = np.array(x) * W
     front = head.face(0.0, chin + 0.014, head.base)[2]
     behind = 0.004 if kind == 'full' else front - 0.062
+    edge = 0.0070 if is_far() else 0.0018           # large triangles would let the cheek through where it is thin
     body_ = ellipsoid((0, chin + 0.010 - 0.45 * long, front - 0.022), ((0.056 if kind == 'full' else 0.034) * W * (0.6 + 0.4 * full), 0.030 + 0.62 * long, 0.034 * full))
 
     def f(p):
@@ -449,18 +451,20 @@ def beard(head, fine=360, long=0.0, full=1.0, kind='full', lip='brush'):
         inside = np.interp(a, x, y) - p[:, 1]
         hole = np.sqrt((p[:, 0] / 0.0250) ** 2 + ((p[:, 1] - m + 0.0035) / 0.0100) ** 2)
         inside = np.minimum(inside, (hole - 1) * 0.010 + 10 * np.maximum(0.03 - p[:, 2], 0))
-        inside = np.minimum(inside, p[:, 2] - behind - 0.6 * np.maximum(chin + 0.02 - p[:, 1], 0))        # it ends before the ear
-        t = 0.0018 + 0.0105 * full * ramp(inside, 0, 0.024) * (1 - 0.45 * ramp(a, 0.075 * W, 0.110 * W))
+        fan = np.arctan2(p[:, 0], m + 0.10 - p[:, 1])
+        tufts = np.abs(np.sin(fan * 15 + 0.6 * np.sin(fan * 9 + 60 * p[:, 1])))
+        back = p[:, 2] - behind - (0.55 * np.maximum(m + 0.012 - p[:, 1], 0) if kind == 'full' else 0.6 * np.maximum(chin + 0.02 - p[:, 1], 0))
+        inside = np.minimum(inside, back - 0.007 * tufts * ramp(a, 0.05 * W, 0.08 * W))         # it ends before the ear, along the jaw, thin and in tufts
+        t = edge + (0.0123 - edge) * full * ramp(inside, 0, 0.024) * ramp(back, -0.012, 0.050) * (1 - 0.45 * ramp(a, 0.075 * W, 0.110 * W))
         d = head.base(p) - t
         d = smin(d, np.maximum(body_(p), -inside), 0.026)
-        fan = np.arctan2(p[:, 0], m + 0.10 - p[:, 1])
-        d = d - 0.0022 * (np.abs(np.sin(fan * 15 + 0.6 * np.sin(fan * 9 + 60 * p[:, 1]))) - 0.6) * ramp(inside, 0.004, 0.018)
+        d = d - 0.0022 * (tufts - 0.6) * ramp(inside, 0.004, 0.018)
         return -smin(-d, inside, 0.0030)
     if kind == 'full':
         under = lambda p: np.maximum(f(p), chin - 0.016 - long * 1.2 - p[:, 1])
     else:
         under = f
-    parts = [_finish(head, under, (-0.02, chin - 0.05 - long * 1.2, -0.02), (0.15, EYES + 0.03, 0.19), fine, small=0.0055, large=0.026, step=0.0042, grain=lambda p: np.stack([0.09 * np.arctan2(p[:, 0], m + 0.10 - p[:, 1]), p[:, 1]], 1))]
+    parts = [_finish(head, under, (-0.02, chin - 0.05 - long * 1.2, -0.02), (0.15, EYES + 0.04, 0.19), fine, small=0.0055, large=0.026, step=0.0042, grain=lambda p: np.stack([0.09 * np.arctan2(p[:, 0], m + 0.10 - p[:, 1]), p[:, 1]], 1))]
     if lip:
         parts.append(moustache(head, 130, kind=lip))
     return join(*parts)
