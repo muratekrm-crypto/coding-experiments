@@ -106,7 +106,7 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 | 37 | **Big Names and the Cat: rules** (7 + 1) | 4 | `src/content/customers/{big,cat}.ts`, their tests | 08 | as 08 | open |
 | 38a | **Puppets: Tuesday A.** Poet, Lady With the Parrot, Strong Man, White Gloves, Fortune Teller | 3 | `src/art/figures/tueA.ts` | 12 | as 12 | running |
 | 38b | **Puppets: Tuesday B.** Tax Inspector, Tour Guide, Retired Judge, Hiccupper, Man in a Hurry | 3 | `src/art/figures/tueB.ts` | 12 | as 12 | running |
-| 39a | **Puppets: Wednesday.** Painter, General, Couple, Parents, Storyteller, Waiting Man | 3 | `src/art/figures/wed.ts` | 12 | as 12 | open |
+| 39a | **Puppets: Wednesday.** Painter, General, Couple, Parents, Storyteller, Waiting Man | 3 | `src/art/figures/wed.ts` | 12 | as 12 | running |
 | 39b | **Puppets: Thursday.** Twins, Magician, Ghost, Rival; the Cat | 3 | `src/art/figures/{thu,cat}.ts` | 12 | as 12 | open |
 | 40a | **Puppets: Big Names A.** Ambassador and Interpreter, Matriarch, Man of Round Numbers | 3 | `src/art/figures/bigA.ts` | 12 | as 12 | open |
 | 40b | **Puppets: Big Names B.** Duchess and Dog, Admiral, Philosopher, the Landlord on his feet | 3 | `src/art/figures/bigB.ts` | 12, 07b | as 12 | open |
