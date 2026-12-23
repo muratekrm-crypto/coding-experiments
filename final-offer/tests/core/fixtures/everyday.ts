@@ -21,7 +21,7 @@ const tricks: TrickDef[] = [
   },
   {
     id: 'loss', name: 'I Sell at a Loss!', set: 'base', type: 'SCHEME', rarity: 'C', n: { less: 0.8, closer: 1, times: 1 },
-    line: '×{less}  [closer] {closer}  [price][again]', text: '×{less}. {closer} closer. Your next PRICE trick happens {times} more time.',
+    line: '×{less}  [closer] {closer}  [price][again]', text: '×{less}. {closer} closer. Your next PRICE trick happens {times} more time(s).',
     play(t) { t.mul('less'); t.closer('closer'); t.more('times', 'PRICE') },
   },
   { id: 'stitch', name: 'Look at the Stitching', set: 'base', type: 'PRICE', rarity: 'C', quick: true, n: { add: 20 }, line: '+{add}', text: 'Quick. +{add}.', play(t) { t.add('add') } },

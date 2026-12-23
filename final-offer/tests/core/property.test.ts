@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { act, callOdds, clone, describe as wordsOf, legal, preview, priceOf, register, shakeOdds } from '../../src/core/index.ts'
+import { act, callOdds, clone, describe as wordsOf, describeTrick, legal, preview, priceOf, register, shakeOdds } from '../../src/core/index.ts'
 import type { Action, GameEvent, Haggle, RunState } from '../../src/core/index.ts'
 import { everything } from './fixtures/all.ts'
 import { anyRun, generator, oneOf, playOn } from './fixtures/random.ts'
@@ -150,34 +150,47 @@ describe('the number on the card is the change of the price', () => {
       const action = oneOf(actions, roll)
       if (action.a !== 'play') return
       const { id } = run.haggle.cards[action.uid]!
-      const printed = /\+<(-?\d+)>/.exec(wordsOf(run, action.uid, plain).line)
-      const real = firstCoins(run, action, id)
-      if (printed && real !== undefined) need(near(Number(printed[1]), real, 0.5), `${id} says +${printed[1]}, but brings ${real}`)
+      const { line } = wordsOf(run, action.uid, plain)
+      const real = firstChange(run, action, id)
+      const coins = /\+<(-?\d+)>/.exec(line)
+      if (coins && real?.add) need(near(Number(coins[1]), real.add, 0.5), `${id} says ${line}, but brings ${real.add}`)
+      const factors = [...line.matchAll(/×([\d.]+)|−([\d.]+)%/g)].map(([, more, less]) => (more ? Number(more) : 1 - Number(less) / 100))
+      if (factors.length && real?.mul) need(factors.some((x) => real.mul!.some((is) => near(x, is, 0.0051))), `${id} says ${line}, but is ×${real.mul.join(' or ×')}`)
     })
   })
 
-  /** What the first coin number of a trick brings, if nothing has changed the price before it. */
-  function firstCoins(run: RunState, action: Action, id: string): number | undefined {
+  /** How a trick changes the price first, if nothing has changed it before. */
+  function firstChange(run: RunState, action: Action, id: string): { add?: number; mul?: number[] } | undefined {
     const copy = clone(run)
     const ours: GameEvent[] = []
     act(copy, action, (event) => { ours.push(event) })
     const first = ours.findIndex((event) => event.e === 'happen' && event.id === id && event.by === '')
-    const change = ours.slice(first + 1).find((event) => event.e === 'price' || event.e === 'home' || event.e === 'happen')
     // Somebody else's trick, held back until now, may have come before.
     if (first < 0 || ours.slice(0, first).some((event) => event.e !== 'play' && event.e !== 'rule')) return undefined
-    return change?.e === 'price' && change.kind === 'add' && change.by === `trick:${id}` ? change.x : undefined
+    const rest = ours.slice(first + 1).filter((event) => event.e === 'price' || event.e === 'home' || event.e === 'happen')
+    const own = (event: GameEvent | undefined): number => (event?.e === 'price' && event.kind === 'mul' && event.by === `trick:${id}` ? event.x : 0)
+    const [change] = rest
+    if (change?.e === 'price' && change.kind === 'add' && change.by === `trick:${id}`) return { add: change.x }
+    // Several in a row are printed as one factor ("every onlooker bids") or as what each of them is ("for each glass").
+    let mul = 1
+    for (let i = 0; own(rest[i]); i++) mul *= own(rest[i])
+    return own(change) ? { mul: [own(change), mul] } : undefined
   }
 })
 
 describe('words', () => {
+  const plain = (n: number): string => `${n}`
+
   it('no trick, ribbon or rule leaves a gap in its words, at a table or away from it', () => {
     const run = anyRun(1, everything)
     act(run, legal(run)[0]!)
     const s = run.haggle!
     for (const id of Object.keys(everything.tricks)) {
       s.cards[0]!.id = id
-      const { line, text } = wordsOf(run, 0, String)
-      expect(`${line} ${text}`, id).not.toMatch(/[{}]|NaN|undefined|\(s\)/)
+      const { line, text } = wordsOf(run, 0, plain)
+      expect(`${line} ${text}`, id).not.toMatch(/[{}]|NaN|undefined|\(e?s\)/)
+      // A Loose Thread makes two of everything.
+      expect(describeTrick(id, { ribbon: 'thread' }, plain).text, id).not.toMatch(/(?<![\d.])([2-9]|\d\d+)( more)? (bead|Doubt|glass|onlooker|string|tile|time|trick)\b/)
     }
   })
 })

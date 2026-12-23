@@ -57,7 +57,7 @@ export const tricks: TrickDef[] = [
     id: 'remember', name: 'I Will Remember You', set: 'doorstep', type: 'SCHEME', rarity: 'U', quick: true,
     n: { farther: 1 },
     line: 'Next [home] {farther} farther',
-    text: 'Quick. The next homecoming brings the number {farther} tile farther than the one they carry, gone or not. Past the doorstep lies ×3 or more.',
+    text: 'Quick. The next homecoming brings the number {farther} tile(s) farther than the one they carry, gone or not. Past the doorstep lies ×3 or more.',
     play(t) { t.farther('farther') },
   },
   {
