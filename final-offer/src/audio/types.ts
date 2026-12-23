@@ -16,6 +16,8 @@ export type Instrument = 'violin' | 'ney' | 'kanun' | 'ud' | 'drone' | 'darbuka'
 export interface PartDef {
   /** Who plays this. The first one still in the ensemble does, so that a tune outlives its first player. */
   by: Player[]
+  /** Only heard when this player has left: somebody remembers what they used to play. */
+  without?: Player
   /** What they play it on, if it is not their usual instrument. */
   on?: Instrument
   /** Heard while the tension is at least the first and below the second number. */
@@ -49,5 +51,7 @@ export interface PieceDef {
   form: string
   /** Plays in the key of whatever was playing before it. */
   guest?: true
+  /** The part a player plays all alone before they leave for good, if the piece knows how to say goodbye. Silent otherwise. */
+  farewell?: string
   parts: Record<string, PartDef>
 }

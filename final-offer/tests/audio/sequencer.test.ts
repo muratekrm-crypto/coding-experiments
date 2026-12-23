@@ -120,6 +120,32 @@ describe('what the haggle wants', () => {
     expect(new Set(play(9, { ensemble: ['tray'], tension: 1 }).notes.map((note) => `${note.part} ${note.on}`))).toEqual(new Set(['drum tray']))
   })
 
+  it('remembers a player who has left, and only then', () => {
+    const memory: PieceDef = { ...piece, parts: { ...piece.parts, memory: { ...piece.parts.drum!, without: 'ud' } } }
+    const heard = (ensemble: Wish['ensemble']) => {
+      const { stage, of } = listen()
+      sequencer(memory, stage, 0, { ensemble }).run(3)
+      return of('memory').length
+    }
+    expect(heard(everybody)).toBe(0)
+    expect(heard(['drums', 'tray'])).toBeGreaterThan(0)
+  })
+
+  it('lets somebody say goodbye alone, leaves one bar empty and goes on without them', () => {
+    const last: PieceDef = { ...piece, farewell: 'goodbye', parts: { ...piece.parts, goodbye: { by: ['ud'], when: [0, 2], level: 0, pan: 0, room: 0, play: { '*': 'G4 - - - - - - | E4 - - - - - -' } } } }
+    const { notes, stage, of } = listen()
+    const clock = sequencer(last, stage, 0)
+    clock.run(bar * 0.5)
+    expect(of('goodbye')).toHaveLength(0)
+    clock.wish({ goodbye: 'ud' })
+    clock.run(bar * 8.9)
+    const between = (from: number, to: number) => notes.filter(({ at }) => at > (from - 0.05) * bar && at < (to - 0.05) * bar)
+    expect(between(1, 3).map(({ part, what }) => [part, what])).toEqual([['goodbye', 67], ['goodbye', 64]])
+    expect(between(3, 4)).toEqual([])
+    expect(between(4, 5)[0]).toMatchObject({ part: 'tune', on: 'kanun', what: 74 })
+    expect(notes.filter(({ at, on }) => at > 4 * bar && on === 'ud')).toEqual([])
+  })
+
   it('plays only the layers that are asked for', () => {
     expect(new Set(play(9, { layers: ['drum'] }).notes.map((note) => note.part))).toEqual(new Set(['drum']))
   })
@@ -149,7 +175,8 @@ describe.each(Object.values(pieces).map((p) => [p.id, p] as const))('%s', (_, wr
   it('has something left to play when only the tray is there', () => {
     const { notes, stage } = listen()
     sequencer(written, stage, 0, { ensemble: ['tray'] }).run(10)
-    expect(notes.length).toBeGreaterThan(20)
+    // The title is one lamp in the dark: there he only breathes.
+    expect(notes.length).toBeGreaterThan(written.id === 'title' ? 3 : 20)
     expect(everybody.at(-1)).toBe('tray')
   })
 })

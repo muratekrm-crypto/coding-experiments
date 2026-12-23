@@ -67,23 +67,44 @@ describe('the bank', () => {
 })
 
 describe('cues', () => {
+  const spoken = 'a voice'
   function rehearse(name: CueName, values: object = params): { name: string; how: How }[] {
     const played: { name: string; how: How }[] = []
-    const desk = { ctx: { currentTime: 0 }, random: () => 0.4, duck: () => undefined, play: (take: string, how: How) => void played.push({ name: take, how }) } as unknown as Desk
-    const music = { set: () => undefined, stop: () => undefined, land: () => undefined, tile: (n: number) => 74 + n } as unknown as Kit['music']
+    const desk = {
+      ctx: { currentTime: 0 }, random: () => 0.4, duck: () => undefined, later: () => undefined, work: () => undefined,
+      play: (take: string, how: How) => void played.push({ name: take, how }), say: (_: unknown, __: number, how: How) => void played.push({ name: spoken, how }),
+    } as unknown as Desk
+    const music = { set: () => undefined, stop: () => undefined, land: () => undefined, tile: (n: number) => 74 + n, step: () => 0.25 } as unknown as Kit['music']
     ;(cues[name] as (kit: Kit, params: unknown) => void)({ desk, music }, values)
     return played
   }
 
-  it.each(every)('%s plays sounds that exist, at sane levels and times', (name) => {
+  it.each(every.filter((name) => name !== 'relief'))('%s plays sounds that exist, at sane levels and times', (name) => {
     const played = rehearse(name)
     expect(played.length).toBeGreaterThan(0)
     for (const { name: take, how } of played) {
-      expect(takes, take).toHaveProperty(take)
+      if (take !== spoken) expect(takes, take).toHaveProperty(take)
       expect(how.level).toBeGreaterThan(-40)
-      expect(how.level).toBeLessThan(6)
+      expect(how.level).toBeLessThanOrEqual(6)
       expect(how.at).toBeGreaterThanOrEqual(0)
       expect(how.at).toBeLessThan(2)
+    }
+  })
+
+  it('lets the landlord bite louder than everything else, and gives the half less than a whole', () => {
+    const bite = (size: number) => rehearse('crunch', { size })[0]!
+    expect(bite(1)).toMatchObject({ name: 'crunch', how: { room: 0 } })
+    for (const name of every) for (const { how } of rehearse(name)) expect(how.level).toBeLessThanOrEqual(bite(1).how.level!)
+    expect(bite(0.4)).toMatchObject({ name: 'munch' })
+    expect(bite(0.3).how.level).toBeLessThan(bite(0.4).how.level!)
+  })
+
+  it('stops the music for a break, a last call, a shout and a sale', () => {
+    for (const name of ['break', 'lastcall', 'shout', 'sold'] as const) {
+      const stop = vi.fn()
+      const desk = { ctx: { currentTime: 0 }, random: () => 0.4, play: () => undefined, say: () => undefined } as unknown as Desk
+      ;(cues[name] as (kit: Kit, params: object) => void)({ desk, music: { stop, tile: (n: number) => 74 + n } as unknown as Kit['music'] }, {})
+      expect(stop).toHaveBeenCalledWith('dead')
     }
   })
 

@@ -262,20 +262,51 @@ audio.music.stop('bar' | 'fade' | 'dead')
 audio.mumble(who, { length, mood })   // → { seconds, beats }: when the mouth opens, right even in silence
 audio.volume('master' | 'music' | 'effects' | 'voices', 0…1), audio.mute(on), audio.state()
 syllables(line)                 // length of a mumble for a spoken line
+shouting('half' | 'full')       // { seconds, beats }: the mouth during the cue `shout`
 ```
 
-Music changes on bar lines unless `now` is set. Everything works without sound (no context, no permission) and never throws. Two cues steer the music themselves: `meet` and `shake` start and speed up the piece `handshake`; `break`, `lastcall` and `sold` stop it dead. After any of these three the director calls `music.set` again when the next customer enters. A `home` from tile 3 or farther brings the tune back on the landing.
+Pieces: `title`, `shop` (doors, offers, choice of tricks; tension 0, 0.5, 0.8 adds players), `monday`, `handshake`, `evening`. Music changes on bar lines unless `now` is set. Everything works without sound (no context, no permission) and never throws.
+
+- Some cues steer the music themselves: `meet` and `shake` start and speed up `handshake`; `break`, `lastcall`, `shout` and `sold` stop it dead, `end` lets it finish. After any of these the director calls `music.set` again when the next customer enters. A `home` from tile 3 or farther brings the tune back on the landing, with a stinger on its beats.
+- `doorstep` starts a held note that stays for up to twenty seconds. `step` towards the counter, `home`, `leave`, `gone`, `meet`, `lastcall` and `sold` end it; anything else that takes them off the tile, or leaves the scene, calls `relief`.
+- **A neighbour leaves:** `audio.music.set('evening', { goodbye: 'violin' })` (Monday violin, Tuesday ney, Wednesday kanun, Thursday ud). From the next bar they play the question of the tune alone (9 s), one bar (2 s) is empty, and the others go on without them. Start the piece with the ensemble of that evening, with the one who leaves still in it.
+
+**Every event and its cue.** Parameters come from the event unless noted.
 
 | Event | Cue |
 |---|---|
-| `play` · `draw` · `shuffle` · `swallow` · `bead` | `play {edge}` · `draw {n}` · `shuffle` · `swallow` · `bead {last, silent}` |
-| `price` · `walk` · `blocked` · `home` | `price {from, to, seconds}` · `step {from, to, seconds}`, then `doorstep` on the last tile · `blocked` · `home {tile, x, seconds}` |
-| `pile` (glasses, empties) · `soft` · `favours` | `tea` when poured, `sip` when emptied · `soft {done}` · `favour {n}` |
-| `reach` · `hold` · `break` · `shout`, `flip` | `meet` · `shake {n, risk}` · `break` · `lastcall`, `flip {good}` |
-| `sold` · `leave`, `lost` | `sold {x}` (times worth) · `gone` |
-| interface | `hover`, `pick`, `button`, `paper`, `tear`, `stamp`, `coins {amount}`, `curtain {open}`, `crowd {size}` |
+| `enter` · `runner` · `string` | `enter` · `runner {n}` (how many numbers) · `string {beads, last}` |
+| `draw` · `shuffle` · `play` | `draw {n}` (how many at once) · `shuffle` · `play {edge, also}` (its colours, in small letters) |
+| `struck` · `held` · `happen` | `struck` · `kept` · `again {n}` from the second time on; the first has the sound of `play` |
+| `swallow` · `card` · `take` · `look` | `swallow` · `card {to}` · `card {to: 'hand'}` · `look {n}` (how many cards) |
+| `grow` · `draught` | `grow {n}` · `draught` |
+| `price` | `price {from, to, seconds}`; then `rung {n}` for each new hook, `paid` when the rent is reached, `print` for the line on the receipt |
+| `walk` | `step {from, to, seconds}`, then `doorstep` on the last tile; `pull` in front of it if `why` is `pull` |
+| `carried` · `blocked` | `carry {from, to}` · `blocked {by}` |
+| `home` | `home {tile, x, seconds}` when they start to run (lands at 0.82 of `seconds`), `slap {x}` when the hand meets the tag, `price`, `numbers {n}` when the hand rolls |
+| `carpet` | `carpet {n}`; the kick is at 0, the hop at 1.0 s, the numbers pop up from 1.08 s every 105 ms |
+| `pile` | glasses: `tea` for a new one, `glass {full: true}` when one is lifted. empties: `sip`, `glass {full: false}`. onlookers: `onlookers {n: to - from}`. extras: `extra {n}` |
+| `mark` · `dice` · `rule` | `mark` · `dice {n, got}` · `rule` for the customer's habit, `focus {i}` (seat) and their voice for a regular |
+| `bead` · `beads` · `move` · `skipped` | `bead {last, silent}` · `beads {from, to}` · `move`, then their voice · `skipped` |
+| `soft` | `soft {done: now >= goal}` |
+| `reach` · `shake` · `flip` | `meet` · `pull`, then `shake {n, risk: breakers / of}` · `flip` in a handshake, `flip {good}` in the last call |
+| `hold` · `break` · `saved` | `hold {n, risky}` · `break`, then `fingers {seconds}` · `saved` |
+| `leave` · `last` · `shout` | `leave {from}` · `lastcall` · `shout {way: for}` |
+| `turn` · `lost` · `dizzy` | `turn {half}` · `gone` · `dizzy` |
+| `sold` | `sold {x: times}` (has the stamp in it), `tear` when the receipt comes off, `record {rank}` for one of the best three |
+| `landlord` · `biscuits` | his own stories (below) · `plate {size: 0.4}` when one is added |
+| `favours` | more: `favour {n}`. fewer: `spend {n}` |
+| `seat` · `stand` · `end` | `seat {i}` · `stand {i}` · `end {why}` |
 
-Cues of the landlord, with `{ size }` from 0 to 1: `crunch` (a whole biscuit is 1, a half 0.4), `snap` (a biscuit breaks: a dry *crick*), `plate` (put down, shaken), `paper` (slip, newspaper), `keys`, `coins` (into the palm, louder with each; 1 is into the slipper), `mm` (all he ever says, no size).
+| Moment without an event | Cue |
+|---|---|
+| the hand and the interface | `hover`, `pick`, `button`, `coins {amount}` |
+| the house | `curtain {open}`, `lamp {on}`, `flare` (end of a chain of ×3 or more), `crowd {size}`, `applause {size}`, `clap` (one person, alone) |
+| the day | `doorbell`, `inflation {times}` (bang, bang, bang, 420 ms apart), `stamp`, `shutter` (a neighbour's shop closes) |
+
+The landlord, with `{ size }` from 0 to 1: `crunch` (a whole biscuit is 1 and the loudest dry sound of the game; it silences the music itself; a half is 0.4), `snap` (a dry *crick*), `plate` (put down; 1 is shaken, with crumbs), `paper` (slip 0.5, page 0.6, newspaper 1), `keys`, `coins` (into the palm, louder with each; 1 is into the slipper), `mm` (all he ever says).
+
+Voices: `rifat`, `looker`, `phone`, `half`, `contra`, `napper`, `critic`, `gambler`, `auntie`, `kid`, `shy`, `carat`, `hikmet`, `landlord`. The ids are those of the figures. Somebody without a voice of their own mumbles like Rıfat.
 
 ## 8. Test mode
 

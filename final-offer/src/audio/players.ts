@@ -28,6 +28,9 @@ export interface Hand { play(instrument: Instrument, note: Note, time: number, s
 /** One musician at one strip of the desk. Remembers the last note, to damp it, to slur or to slide away from it. */
 export function hand(desk: Desk, strip: Strip): Hand {
   let last: { voices: Voice[]; pitch: number; end: number } | undefined
+  // Whoever takes over a line that lies too high for them plays all of it an octave lower, not only the notes that do not fit.
+  let octave = 0
+  let playing: Instrument | undefined
 
   function drum(instrument: Instrument, note: Note, time: number, seconds: number): void {
     const stroke = kits[instrument]?.[note.stroke!]
@@ -40,9 +43,9 @@ export function hand(desk: Desk, strip: Strip): Hand {
   }
 
   function fit(pitch: number, [low, high]: readonly [number, number, number, number]): number {
-    while (pitch < low) pitch += 12
-    while (pitch > high) pitch -= 12
-    return pitch
+    while (pitch + octave < low) octave += 12
+    while (pitch + octave > high) octave -= 12
+    return pitch + octave
   }
 
   function pluck(instrument: 'ud' | 'kanun' | 'drone', note: Note, time: number, seconds: number): void {
@@ -53,10 +56,11 @@ export function hand(desk: Desk, strip: Strip): Hand {
     for (const voice of last?.voices ?? []) voice.stop(at + (instrument === 'kanun' ? 0.09 : 0.012), instrument === 'kanun' ? 0.22 : 0.07)
     const voices: Voice[] = []
     const strike = (pitch: number, when: number, loud: number, hard = note.hard): Voice | undefined => {
-      const voice = desk.play(instrument, { strip, at: when, note: fit(pitch, own) + stray(desk, own[3]), hard, level: loud })
+      const voice = desk.play(instrument, { strip, at: when, note: pitch + octave + stray(desk, own[3]), hard, level: loud })
       if (voice) voices.push(voice)
       return voice
     }
+    for (const pitch of note.pitch) fit(pitch, own)
     note.pitch.forEach((pitch, i) => {
       const when = at + i * 0.014
       if (note.ornament === 'tremolo') {
@@ -155,6 +159,8 @@ export function hand(desk: Desk, strip: Strip): Hand {
 
   return {
     play(instrument, note, time, seconds) {
+      if (instrument !== playing) octave = 0
+      playing = instrument
       if (note.stroke) drum(instrument, note, time, seconds)
       else if (instrument === 'violin' || instrument === 'ney') sing(instrument, note, time, seconds)
       else if (instrument === 'ud' || instrument === 'kanun' || instrument === 'drone') pluck(instrument, note, time, seconds)
