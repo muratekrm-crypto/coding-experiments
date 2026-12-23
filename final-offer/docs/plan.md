@@ -100,12 +100,12 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 | 31 | **Tall Tales**: rules and tests | 3 | `src/content/tricks/talltales.ts`, its test | 06 | as 06 | open |
 | 32 | **The Crowd**: rules and tests | 3 | `src/content/tricks/crowd.ts`, its test | 06 | as 06 | open |
 | 33 | **Slides III.** Tea House, Tall Tales | 3 | `src/art/slides/{teahouse,talltales}.ts` | 14 | as 14 | running |
-| 34 | **Slides IV.** The Crowd; twelve ribbons; theme signs | 3 | `src/art/slides/crowd.ts`, `src/art/{ribbons,shopsigns}.ts` | 14 | as 14 | open |
+| 34 | **Slides IV.** The Crowd; twelve ribbons; theme signs | 3 | `src/art/slides/crowd.ts`, `src/art/{ribbons,shopsigns}.ts` | 14 | as 14 | running |
 | 35 | **Tuesday's people: rules** (10) | 3 | `src/content/customers/tue.ts`, its test | 08 | as 08 | open |
 | 36 | **Wednesday's and Thursday's people: rules** (10), with two walkers, hidden length, reversed prices | 4 | `src/content/customers/{wed,thu}.ts`, their tests | 08 | as 08 | open |
 | 37 | **Big Names and the Cat: rules** (7 + 1) | 4 | `src/content/customers/{big,cat}.ts`, their tests | 08 | as 08 | open |
 | 38a | **Puppets: Tuesday A.** Poet, Lady With the Parrot, Strong Man, White Gloves, Fortune Teller | 3 | `src/art/figures/tueA.ts` | 12 | as 12 | running |
-| 38b | **Puppets: Tuesday B.** Tax Inspector, Tour Guide, Retired Judge, Hiccupper, Man in a Hurry | 3 | `src/art/figures/tueB.ts` | 12 | as 12 | open |
+| 38b | **Puppets: Tuesday B.** Tax Inspector, Tour Guide, Retired Judge, Hiccupper, Man in a Hurry | 3 | `src/art/figures/tueB.ts` | 12 | as 12 | running |
 | 39a | **Puppets: Wednesday.** Painter, General, Couple, Parents, Storyteller, Waiting Man | 3 | `src/art/figures/wed.ts` | 12 | as 12 | open |
 | 39b | **Puppets: Thursday.** Twins, Magician, Ghost, Rival; the Cat | 3 | `src/art/figures/{thu,cat}.ts` | 12 | as 12 | open |
 | 40a | **Puppets: Big Names A.** Ambassador and Interpreter, Matriarch, Man of Round Numbers | 3 | `src/art/figures/bigA.ts` | 12 | as 12 | open |
