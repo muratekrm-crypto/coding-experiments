@@ -51,7 +51,10 @@
 | 0.05 | 4 | Renderer core | todo |
 | 0.06 | 4 | Engine sound | todo |
 | 0.07 | 3 | Walk, look, lean in | todo |
-| 0.08 | 4 | Style corner models | todo |
+| 0.08a | 4 | Corner: Keklik outside | todo |
+| 0.08b | 4 | Corner: engine front and bay | todo |
+| 0.08c | 3 | Corner: the room | todo |
+| 0.08d | 4 | Corner: Sabri and your hand | todo |
 | 0.09a | 4 | Look A: puppet film | todo |
 | 0.09b | 4 | Look B: printed poster | todo |
 | 0.09c | 4 | Look C: painted chunky | todo |
@@ -74,7 +77,7 @@
 
 **0.07 Walk, look, lean in.** Bindings, mouse look with and without pointer lock, free cursor, docked cameras, gestures. *Owns:* `src/input/`, `src/world/camera/`. *Needs:* 0.01, 0.02. *Check:* scripted real input walks a test room, leans in at three docks, pulls, sweeps and rubs; same with pointer lock refused.
 
-**0.08 Style corner models.** One corner good enough to judge a look by: front of the engine with belt, alternator, pump and fan; Keklik nose, wing and open bonnet; bench, pegboard, tiled wall, half-open shutter; stool with tea; bust of Sabri; a hand with a spanner. *Owns:* `assets-src/corner/`. *Needs:* 0.03. *Check:* three cameras; a fresh agent names every object from the pictures.
+**0.08 a / b / c / d Style corner.** Keklik outside · engine front and bay · the room · Sabri and the player's hand. First versions of the final models. *Owns:* `assets-src/cars/keklik/{body,wheel}.py` · `assets-src/engines/e1.py`, `assets-src/cars/keklik/bay.py` · `assets-src/corner/` · `assets-src/people/sabri_first.py`, `assets-src/hands/hand_first.py`. *Needs:* 0.03. *Check:* three cameras of the set; a fresh agent names every object from the pictures.
 
 **0.09a / b / c Three looks.** The same corner as a puppet film / a printed 1970s poster / painted chunky realism, in the engine, in motion. *Owns:* `src/world/looks/<a|b|c>/`, `assets-src/looks/<a|b|c>/`. *Needs:* 0.05, 0.08, 0.12. *Check:* same three cameras, two light states, one strip of the bust moving. The lead picks, next to the best games studied, and writes why in `decisions.md`.
 
