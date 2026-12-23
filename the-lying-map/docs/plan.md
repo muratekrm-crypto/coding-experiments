@@ -4,7 +4,7 @@ The single source of truth for what is done and what is next. A new session can 
 
 **State:** milestone 0 is closed: sketch B, *lines and names*, is the game (design 2.6). Milestone 1 is open: rules module, solver, stage and music are being built; pen strokes, lettering, sound effects are done.
 The look is settled and proven by a live study (`sketches/look/`, pictures in `docs/art/`).
-**Build link:** none yet (first published at the end of milestone 0, then always the same link).
+**Build link:** <https://claude.ai/artifact/1TEq3RJmhEM2tzKx2fe2pR> (slug `03a9dc2a-0123-4c11-9932-0621d044956a`; always this one; private to the user). Now showing: the five sketches and the page of sounds.
 **Branch:** `claude/eager-brown-dl8ike`. Everything lives in `the-lying-map/`; nothing else in the repo is touched.
 
 ## How to carry on
@@ -55,7 +55,7 @@ Each milestone from 1 on ends with these five tasks. They are repeated until the
 | 0.5 | **Sketch D, loose ink.** Freehand watercolour with a fixed volume | `sketches/d-loose-ink/` | – | same (solutions replayed; search by sampling) | 4 | done |
 | 0.6 | **Sketch E, the key.** Only the legend changes | `sketches/e-key/` | – | same | 4 | done |
 | 0.7 | **Blind play of the sketches.** One fresh player per sketch: explain the rules after two sheets, then solve on | `docs/playtests/m0-*.md` | 0.1 to 0.6 | Five records, each with rules in the player's own words, and every misreading | 3 | done |
-| 0.8 | *Lead:* choose, write the result into `design.md`, re-cut milestone 1, write `architecture.md`, publish the sketches | docs | 0.7 | The choice follows from the records | – | running |
+| 0.8 | *Lead:* choose, write the result into `design.md`, re-cut milestone 1, write `architecture.md`, publish the sketches | docs | 0.7 | The choice follows from the records | – | done |
 
 ---
 
@@ -66,9 +66,9 @@ Each milestone from 1 on ends with these five tasks. They are repeated until the
 | ID | Task and goal | Owns | Needs | Check | Lvl | Status |
 |---|---|---|---|---|---|---|
 | 1.1 | **Skeleton.** TypeScript, three.js, bundling to one file that runs from disk, tests, type check, dev server | `package.json`, `tsconfig.json`, `tools/build.mjs`, `src/main.ts`, `index.html` | – | `npm run build`, `npm test`, `npm run check` pass; page opens from disk without error | 2 | done |
-| 1.2 | **The rules module**, all chapters at once, exactly as design 2.2 and architecture 2. No screen code | `src/core/`, `tests/core/` | 1.1 | Tests cover every sentence and every line of the small print; 1 million random actions keep ink conserved and never trap the player | 4 | todo |
-| 1.3 | **Solver, finder, proof.** A fast engine written independently from the same text and compared with the core on random states; all shortest solutions; "can it be done without this idea?"; a search that breeds sheets around an idea; the check over all pages | `tools/solve/`, `tests/solve/` | architecture 2; 1.2 for the comparison | Finds the known solutions of sketch B; agrees with the core on 100 000 random states of every kind; breeds a sheet for each new rule in a minute | 4 | todo |
-| 1.4 | **The shared stage.** One canvas; paper and land fed by the same curves, fields, waves and clock; the lie (turn, fold) from the start; plain materials; session, test mode | `src/view/stage/`, `src/game/session.ts`, `src/game/testmode.ts`, `src/main.ts` | 1.2 | A change on the paper and in the land starts on the same frame and covers the same shape (measured from pixels), also turned and half folded; undo runs it backwards; budget kept | 5 | todo |
+| 1.2 | **The rules module**, all chapters at once, exactly as design 2.2 and architecture 2. No screen code | `src/core/`, `tests/core/` | 1.1 | Tests cover every sentence and every line of the small print; 1 million random actions keep ink conserved and never trap the player | 4 | running |
+| 1.3 | **Solver, finder, proof.** A fast engine written independently from the same text and compared with the core on random states; all shortest solutions; "can it be done without this idea?"; a search that breeds sheets around an idea; the check over all pages | `tools/solve/`, `tests/solve/` | architecture 2; 1.2 for the comparison | Finds the known solutions of sketch B; agrees with the core on 100 000 random states of every kind; breeds a sheet for each new rule in a minute | 4 | running |
+| 1.4 | **The shared stage.** One canvas; paper and land fed by the same curves, fields, waves and clock; the lie (turn, fold) from the start; plain materials; session, test mode | `src/view/stage/`, `src/game/session.ts`, `src/game/testmode.ts`, `src/main.ts` | 1.2 | A change on the paper and in the land starts on the same frame and covers the same shape (measured from pixels), also turned and half folded; undo runs it backwards; budget kept | 5 | running |
 | 1.5 | **Pen strokes.** The nib: swelling lines, hatching, washes with dried edges, rendered to textures | `src/ink/` | 1.1 | A test sheet of strokes that the lead accepts as pen work, not vector art | 4 | done |
 | 1.6 | **Lettering.** Engraver's capitals, pencil hand, plain hand, with accents | `src/lettering/` | 1.5 | Specimen page reads well at every size used; every character in the game exists | 4 | done |
 | 1.7 | **The paper.** Board, sheet with weight and curl, fresh and printed ink, dry and running lines, hedges, washes that spread, slips on their pins, long names, inkwell, margins | `src/view/paper/` | 1.4 to 1.6 | Lead tells fresh, printed, running, dry and hedge apart in a still picture at 720p, also in greyscale | 4 | todo |
@@ -77,7 +77,7 @@ Each milestone from 1 on ends with these five tasks. They are repeated until the
 | 1.9b | **Things in the land.** Trees, hedges, cottages, letterbox, spring, signposts, sheep, birds, the Angler and the postie at their places, answering every change; *why feet stop*, acted | `src/view/land/things/` | 1.4, 1.5, 1.9a | Everything moves a little; the postie reads at 720p; no two trees alike; six reasons told apart without a word | 4 | todo |
 | 1.10 | **The pen, both of them.** Dots, ghost stroke, commit, drag, rub; pushing slips, and how they strain; the giant nib and fingertip in the land | `src/game/pen.ts`, `src/view/pen/` | 1.4 | A script with a shaky mouse draws 200 random strokes: what the ghost showed is what was drawn, every time | 4 | todo |
 | 1.11 | **Sound engine and effects.** Hand, land, post | `src/audio/engine/`, `src/audio/effects/` | – | Offline renders: no clipping, no click, no silence; every event in the list has a sound; levels balanced | 4 | done |
-| 1.12 | **Music that is the map.** One theme, one instrument per name | `src/audio/music/`, `tests/music/` | 1.11 | Offline render of ten minutes; loudness, key and repetition measured; instruments come near and go far as names do | 4 | todo |
+| 1.12 | **Music that is the map.** One theme, one instrument per name | `src/audio/music/`, `tests/music/` | 1.11 | Offline render of ten minutes; loudness, key and repetition measured; instruments come near and go far as names do | 4 | running |
 | 1.13 | **The bench.** Any sheet in plain shapes, playable with every rule, by address or pasted text | `tools/bench/` | 1.2 | Sketch B's eight sheets play on it; one sheet each for turn, fold, HERE, COLD, namesakes and long names | 3 | todo |
 | 1.14 | **The eight sheets of Waterside**, each with its own point, an Angler goal, envelope and note | `src/sheets/waterside.ts`, `docs/puzzles/1-waterside.md` | 1.3 | Solver proves each point is needed; nothing in design 2.4 solves a sheet except where it is the point | 4 | todo |
 | 1.15 | **Blind play of the eight on the bench** | `docs/playtests/m1-bench-*.md` | 1.13, 1.14 | Two fresh players; changes to sheets follow from what they misread | 3 | todo |
@@ -182,3 +182,4 @@ Each designer looks for ten different points and brings the best; a chapter with
 | 2026-12-23 | Sketch E (the key): 8 rules, 17 proven points, about two hours of game; strongest when YOU is in the key (*what I stop being stays behind*); close to Baba Is You if it were the whole game. Sketch C (contours): 5 rules, about 15 proven points, an hour and a half; one verb, water only hinders. Both builders say: excellent chapter, not the whole game. Blind plays of both started |
 | 2026-12-23 | Pen strokes, sound effects (47 events), lettering (16 hands) done and accepted. Nobody has listened to the sound yet: the user is asked to |
 | 2026-12-23 | Blind plays of all five sketches. **Decision: sketch B (lines and names), one line of ink.** Turning and folding the sheet, HERE as a name, namesakes and long names measured in a throwaway solver: they move things and make deep sheets; names that switch others off do not. Design version 2, architecture version 2, plan re-cut: every chapter's sheets are found and played blind before its art |
+| 2026-12-23 | Milestone 0 closed: sketches and sounds at the link |
