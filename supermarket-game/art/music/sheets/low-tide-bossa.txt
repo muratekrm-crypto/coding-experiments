@@ -1,0 +1,230 @@
+LOW TIDE BOSSA
+performed by Halloran Trio
+
+The tide goes out: under every eight bars the bass sinks by half steps, D, D, C sharp, C, B, B flat, A.
+The flute climbs four notes and lets the last one stand while the harmony slides away beneath it, then
+steps down; each time it lands a half step lower (F, D sharp, D, C sharp). The bridge says one phrase in
+F and the same phrase a half step lower, then walks up the whole beach. The vibraphone answers, and
+later has the tune for itself.
+
+Key A    4/4    126 beats a minute    first eighth of a beat: 51 %    2:23.4
+Form  intro 4 | A1 8 | A2 8 | B1 8 | A3 8 | V1 8 | V2 8 | B2 8 | A4 8 | coda 6
+
+How to read: C4 is middle C. w h q e s are whole to sixteenth notes, a dot adds half, t is a triplet eighth, r a rest, [ ] a chord, ( ) an upbeat.
+~ slur, _ tie, - full length, ' short, > accent, ^ scoop, / slide, % ghost, $ rolled, { } grace note, a comma is a breath. < and > lead to the next loudness.
+Guitar patterns: b thumb on the bass string, a the other bass string, 1 to 6 that string, & takes the coming chord. Drums: one sign per eighth, . none, g ghost,
+o soft, x normal, X accent; for the stirring brush 0 to 9 is the speed of the hand. Patterns repeat until the section or the next pattern; a number in brackets after a player is the bar where that line begins.
+
+====================================================================================================
+intro   4 bars   0:00.3
+====================================================================================================
+  chords          | Dmaj9 | Dm6 | A69 | Em9:2 A13b9:2 |
+  vibes           | p rw | rw | rh. re [E5 B5]e_ | [E5 B5]h [C#5 F#5]h, |
+  guitar          | mp (432)q.- (432)q.- (432)q' | re (432)q.- (432)q.- &(432)e | rq. (432)q.- (432)q' | re (432)q.- (432)q.- &(432)e |
+  guitar          | mp bh ah |
+  bass            | mp rw | rw | A1q. A1e E1q. A1e | E1q. E1e A1q. C#2e |
+  drums stir (3)  | p 22334455 | 63536354 |
+
+====================================================================================================
+A1   8 bars   0:08.0
+====================================================================================================
+  chords          | Dmaj9 | Dm6 | C#m7 | Cdim7 |
+                  | Bm9 | Bb9#11 | A69 | Em9:2 A13b9:2 |
+  flute           | mp re E4e- F#4e- A4q- C#5q.~_ | C#5e B4q~ A4e_ A4e F4q., | re E4e- F#4e- G#4q- B4q.~_ | B4e A4q~ F#4e_ F#4e D#4q., |
+                  | D4e- E4q- F#4e_ F#4e A4q.~_ | A4e G#4q.~ E4q~ D4q~ | > E4q.~ C#4e_ C#4h, | p rh. mp E4e- F#4e- |
+  vibes           | p rw | rw | rw | rw |
+                  | rw | rw | rh re E5e F#5e A5e_ | A5q. G5e_ G5q [C#5 F#5]q, |
+  guitar          | p rq. (432)q.- (432)q' | re (432)q.- (432)q.- &(432)e |
+  guitar (7)      | p (432)q' re (432)q.- (432)q' | (43)e (2)e (432)q (3)e (432)q.- |
+  guitar          | p bh ah |
+  bass            | mp D2q. D2e A1q. D2e | D2q. A1e A1q. C#2e | C#2q. C#2e G#1q. C#2e | C2q. C2e F#1q. C2e |
+                  | B1q. B1e F#1q. B1e | Bb1q. Bb1e F1q. Bb1e | A1q. A1e E1q. A1e | E1q. B1e A1q. C#2e |
+  drums stir      | p 72635263 | 72635274 |
+  drums rim       | p o..o..o. | ..o..o.. |
+  drums kick      | p o..oo..o |
+
+====================================================================================================
+A2   8 bars   0:23.2
+====================================================================================================
+  chords          | Dmaj9 | Dm6 | C#m7 | Cdim7 |
+                  | Bm9 | Bb9#11 | A69 | Am9:2 D7b9:2 |
+  flute           | mp A4q.- C#5e_ C#5h~_ | C#5e B4q~ A4e_ A4e F4q., | re E4e- F#4e- G#4e- B4h~_ | B4e A4e~ G#4e~ F#4e_ F#4e D#4q., |
+                  | D4e- E4q- F#4e_ F#4e A4q.~_ | < A4e G#4q E4e_ E4e G#4q.~ | mf A4h.+e, re | rw |
+  vibes           | p rw | rh. re [E5 G#5]e_ | [E5 G#5]h rh | rh. re [C5 F#5]e_ |
+                  | [D5 F#5]h rh | rh. [D5 G#5]q' | rh re C#5e E5e F#5e_ | F#5q [C5 E5]q. [C5 Eb5]e_ [C5 Eb5]q, |
+  guitar          | p rq. (432)q.- (432)q' | re (432)q.- (432)q.- &(432)e |
+  guitar (7)      | p (432)q' re (432)q.- (432)q' | (43)e (2)e (432)q (3)e (432)q.- |
+  guitar          | p bh ah |
+  bass            | mp D2q. D2e A1q. D2e | D2q. A1e A1q. C#2e | C#2q. C#2e G#1q. C#2e | C2q. C2e F#1q. C2e |
+                  | B1q. B1e F#1q. B1e | Bb1q. Bb1e F1q. Bb1e | A1q. A1e E2q. E1e | A1q. E2e D2q. F#1e/ |
+  drums stir      | p 72635263 | 72635274 |
+  drums rim       | p o..o..o. | ..o..o.. | o..o..o. | ..o..o.. |
+                  | o..o..o. | ..o..o.. | o..o..o. | ..o..... |
+  drums kick      | p o..oo..o |
+  drums hat       | p ..o...o. |
+  drums tap       | p ........ | ........ | ........ | ........ |
+                  | ........ | ........ | ........ | ....g.ox |
+
+====================================================================================================
+B1   8 bars   0:38.5
+====================================================================================================
+  chords          | Gm9 | C13 | Fmaj9 | C#7#9 |
+                  | F#m9 | B13 | Bm9:2 E13:2 | Em9:2 A13b9:2 |
+  flute           | mf D5h+e~ C5e~ Bb4q~ | A4h.~ G4q, | C5h+e~ A4e~ G4q~ | > E4h., mp rq |
+                  | < C#5h+e~ B4e~ A4q~ | G#4h.~ F#4q, | A4q.- B4e_ B4e C#5q.- | f D5q.- E5e_ E5e F#5q., |
+  vibes           | p [Bb4 F5]w | rq [E5 A5]q' rq [E5 G5]q' | [A4 E5]w | rh re B4e C#5e F5e |
+                  | [A4 E5]w | rq [D#5 G#5]q' rq [D#5 F#5]q' | rw | rw |
+  guitar          | mp (432)q' re (432)q.- (432)q' | re (432)q.- (432)e' rq &(432)e |
+  guitar (7)      | mp (432)q' re (432)q.- (432)q' | (43)e (2)e (432)q (3)e (432)q.- |
+  guitar          | mp bh ah |
+  bass            | mf G1q. G1e D2q. G1e | C2q. C2e G1q. C2e | F1q. F1e C2q. F1e | C#2q. C#2e G#1q. C#2e |
+                  | F#1q. F#1e C#2q. F#1e | B1q. B1e F#1q. B1e | B1q. B1e E2q. E1e | E1q. B1e A1q. C#2e/ |
+  drums stir      | mp 72635263 | 72635274 |
+  drums tap       | mp ..x...xo | ..x..ox. | ..x...xo | ..x..ox. |
+                  | ..x...xo | ..x..ox. | ..x...xo | ..x.oxgx |
+  drums kick      | mp o..oo..o |
+  drums hat       | mp ..o...o. |
+  drums shaker    | mp ogogogog |
+
+====================================================================================================
+A3   8 bars   0:53.6
+====================================================================================================
+  chords          | Dmaj9 | Dm6 | C#m7 | Cdim7 |
+                  | Bm9 | Bb9#11 | A69 | Em9:2 A13b9:2 |
+  flute           | mp re E4e- F#4e- A4q- C#5q.~_ | C#5e B4q~ A4e_ A4e F4q., | re E4e- F#4e- G#4q- {B4 C#5} B4q.~_ | B4e A4q~ F#4e_ F#4e D#4q., |
+                  | D4e- E4q- F#4e_ F#4e A4q.~_ | A4e G#4q.~ E4q~ D4q~ | > E4q.~ C#4e_ C#4h, | p rw |
+  vibes           | p rw | rh. re [E5 G#5]e_ | [E5 G#5]h rh | rh. re [C5 F#5]e_ |
+                  | [D5 F#5]h rh | rh. [D5 G#5]q' | rh mp re E5e F#5e B5e_ | B5q. A5e G5e F#5e E5e C#5e |
+  guitar          | p rq. (432)q.- (432)q' | re (432)q.- (432)q.- &(432)e |
+  guitar (7)      | p (432)q' re (432)q.- (432)q' | (43)e (2)e (432)q (3)e (432)q.- |
+  guitar          | p bh ah |
+  bass            | mp D2q. D2e A1q. D2e | D2q. A1e A1q. C#2e | C#2q. C#2e G#1q. C#2e | C2q. C2e F#1q. C2e |
+                  | B1q. B1e F#1q. B1e | Bb1q. Bb1e F1q. Bb1e | A1q. A1e E1q. A1e | E1q. B1e A1q. C#2e |
+  drums stir      | p 72635263 | 72635274 |
+  drums rim       | p o..o..o. | ..o..o.. |
+  drums kick      | p o..oo..o |
+  drums hat       | p ..o...o. |
+
+====================================================================================================
+V1   8 bars   1:08.8
+====================================================================================================
+  chords          | Dmaj9 | Dm6 | C#m7 | Cdim7 |
+                  | Bm7 | Bb9#11 | A69 | Em9:2 A13b9:2 |
+  vibes           | mf rq A4e C#5e E5q. D5e_ | D5e C#5e A4e F4e_ F4h, | re G#4e B4e E5q- D#5e B4q | C5q. A4e_ A4e F#4e D#4q, |
+                  | re F#4e A4e C#5e D5q. F#5e_ | F#5e E5e D5e C5e Bb4e G#4e E4q, | [C#4 F#4]q. [E4 B4]e_ [E4 B4]h, | re B4e D5e F#5e G5q F#5e C#5e, |
+  guitar          | p rq. (432)q.- (432)q' | re (432)q.- (432)q.- &(432)e |
+  guitar (7)      | p (432)q' re (432)q.- (432)q' | (43)e (2)e (432)q (3)e (432)q.- |
+  guitar          | p bh ah |
+  bass            | mp D2q. D2e A1q. F#2e | D2q. A1e D2e C#2e% D2e C#2e/ | C#2q. G#1e C#2q. C2e | C2q. F#1e C2q. B1e |
+                  | B1q. F#1e B1e D2e F#1q | Bb1q. F1e Bb1q. A1e | A1q. E1e A1q. E1e | E1q. B1e A1q. C#2e |
+  drums stir      | p 72635263 | 72635274 |
+  drums tap       | p ..o...o. | ..o..go. |
+  drums rim       | p x..x..x. | ..x..x.. |
+  drums kick      | p o..oo..o |
+  drums hat       | p ..o...o. |
+  drums shaker    | p gggggggg |
+
+====================================================================================================
+V2   8 bars   1:24.0
+====================================================================================================
+  chords          | Dmaj9 | Dm6 | C#m7 | Cdim7 |
+                  | Bm7 | Bb9#11 | A69 | Am9:2 D7b9:2 |
+  vibes           | mf E5q. C#5e_ C#5e A4e F#4q | F4e A4e B4e D5e_ D5q. B4e, | [B4 E5]q. [G#4 C#5]e_ [G#4 C#5]q [E4 B4]q | [F#4 A4]q. [D#4 C5]e_ [D#4 C5]h, |
+                  | re D5e F#5e A5e_ A5q G#5e F#5e | E5q. D5e_ D5e C5e G#4q | > A4h., mp rq | rq [C5 E5]q. [C5 Eb5]e_ [C5 Eb5]q, |
+  guitar          | p (432)q.- (432)q.- (432)q' | re (432)q.- (432)q.- &(432)e |
+  guitar (7)      | p (432)q' re (432)q.- (432)q' | (43)e (2)e (432)q (3)e (432)q.- |
+  guitar          | p bh ah |
+  bass            | mp D2q. D2e A1q. F#2e | D2q. F2e D2q. C#2e | C#2q. G#1e C#2q. C2e | C2q. F#1e C2q. B1e |
+                  | B1q. F#1e B1e D2e F#1q | Bb1q. F1e Bb1q. A1e | A1q. E2e A1q. A1e | A1q. E2e D2q. F#1e/ |
+  drums stir      | p 72635263 | 72635274 |
+  drums tap       | p ..o...o. | ..o..go. | ..o...o. | ..o..go. |
+                  | ..o...o. | ..o..go. | ..o...o. | ..o.xoxx |
+  drums rim       | p o..o..o. | ..o..o.. |
+  drums kick      | p o..oo..o |
+  drums hat       | p ..o...o. |
+  drums shaker    | p ogogogog |
+
+====================================================================================================
+B2   8 bars   1:39.2
+====================================================================================================
+  chords          | Gm9 | C13 | Fmaj9 | C#7#9 |
+                  | F#m9 | B13 | Bm9:2 E13:2 | Em9:2 A13b9:2 |
+  flute           | mf D5h+e~ C5e~ Bb4q~ | A4h.~ G4q, | C5h+e~ A4e~ G4q~ | E4q. F4e~ G#4e~ B4q., |
+                  | < C#5h+e~ B4e~ A4q~ | G#4h.~ F#4q, | A4q.- B4e_ B4e C#5q.- | f D5q.- E5e_ E5e F#5q., |
+  vibes           | p [Bb4 F5]w | rq [E5 A5]q' rq [E5 G5]q' | [A4 E5]w | rw |
+                  | [A4 E5]w | rq [D#5 G#5]q' rq [D#5 F#5]q' | mp A4q. B4e_ B4e C#5q. | D5q. E5e_ E5e F#5q., |
+  guitar          | mp (432)q' re (432)q.- (432)q' | re (432)q.- (432)e' rq &(432)e |
+  guitar (7)      | mp (432)q' re (432)q.- (432)q' | (43)e (2)e (432)q (3)e (432)q.- |
+  guitar          | mp bh ah |
+  bass            | mf G1q. G1e D2q. G1e | C2q. C2e G1q. C2e | F1q. F1e C2q. F1e | C#2q. C#2e G#1q. C#2e |
+                  | F#1q. F#1e C#2q. F#1e | B1q. B1e F#1q. B1e | B1q. B1e E2q. E1e | E1q. B1e A1q. C#2e/ |
+  drums stir      | mp 72635263 | 72635274 |
+  drums tap       | mp ..x...xo | ..x..ox. |
+  drums kick      | mp o..oo..o |
+  drums hat       | mp ..o...o. |
+  drums shaker    | mp ogogogog |
+
+====================================================================================================
+A4   8 bars   1:54.3
+====================================================================================================
+  chords          | Dmaj9 | Dm6 | C#m7 | Cdim7 |
+                  | Bm9 | Bb9#11 | A69 | A69 |
+  flute           | mf re E4e- F#4e- A4q- C#5q.~_ | C#5e B4q~ A4e_ A4e F4q., | mf re E4e- G#4e- B4e- C#5e~ E5q.~_ | E5e D#5q~ C5e_ C5e > A4q., |
+                  | mp D4e- E4q- F#4e_ F#4e A4q.~_ | A4e G#4q.~ E4q~ D4q~ | > E4q.~ C#4e_ C#4h, | p rw |
+  vibes           | p rw | rh. re [E5 G#5]e_ | [E5 G#5]h rh | rh. re [C5 F#5]e_ |
+                  | [D5 F#5]h rh | rh. [D5 G#5]q' | rh re E5e F#5e A5e_ | A5h., rq |
+  guitar          | p rq. (432)q.- (432)q' | re (432)q.- (432)q.- &(432)e |
+  guitar (7)      | p (432)q' re (432)q.- (432)q' | (43)e (2)e (432)q (3)e (432)q.- |
+  guitar          | p bh ah |
+  bass            | mp D2q. D2e A1q. D2e | D2q. A1e A1q. C#2e | C#2q. C#2e G#1q. C#2e | C2q. C2e F#1q. C2e |
+                  | B1q. B1e F#1q. B1e | Bb1q. Bb1e F1q. Bb1e | A1q. A1e E1q. A1e | A1q. E1e A1q. B1e |
+  drums stir      | p 72635263 | 72635274 |
+  drums rim       | p o..o..o. | ..o..o.. |
+  drums kick      | p o..oo..o |
+  drums hat       | p ..o...o. |
+  drums shaker    | p gggggggg |
+
+====================================================================================================
+coda   6 bars   2:09.5
+====================================================================================================
+  chords          | Bm9 | Bb9#11 | Bm9 | Bb9#11 |
+                  | A69 | A69 |
+  flute           | mp D4e- E4q- F#4e_ F#4e A4q.~_ | A4e G#4q.~ E4q~ D4q, | rw | rw |
+                  | p E4e- F#4q- A4e_ A4h~_ | > A4q~ B4h., |
+  vibes           | p rw | rw | mp D5e E5q F#5e_ F#5e A5q._ | A5e G#5q. E5q D5q, |
+                  | rw | p rq A4t C#5t F#5t B5h, |
+  guitar          | p rq. (432)q.- (432)q' | re (432)q.- (432)q.- &(432)e |
+  guitar          | p bh ah |
+  guitar (5)      | p (b432)w$ | (b432)w$ |
+  bass            | mp B1q. B1e F#1q. B1e | Bb1q. Bb1e F1q. Bb1e | B1q. B1e F#1q. B1e | Bb1q. Bb1e F1q. A1e |
+                  | A1w | p A1w |
+  drums stir      | p 72635263 | 72635274 |
+  drums rim       | p o..o..o. | ..o..o.. |
+  drums kick      | p o..oo..o |
+  drums hat       | p ..o...o. |
+  drums stir (5)  | p 53322110 | 00000000 |
+  drums triangle (5)| p x....... | ........ |
+
+====================================================================================================
+Measured
+====================================================================================================
+  seconds      143.43
+  lufs         -24.0
+  true_peak    -10.41
+  slope        4.45
+  uneven       {125: 0.5, 157: -1.1, 198: -2.6, 250: 0.8, 315: 0.8, 397: -1.2, 500: 1.2, 630: 0.8, 794: 1.3, 1000: 1.0, 1260: -2.0, 1587: 3.5, 2000: 0.2, 2520: -1.3, 3175: -0.5, 4000: -1.0, 5040: 0.6, 6350: -1.8, 8000: 0.8}
+  below60      -22.9
+  till_band    -6.3
+  short_term   (-26.7, -20.8)
+  sections     {'intro': -25.8, 'A1': -25.1, 'A2': -24.1, 'B1': -21.9, 'A3': -24.4, 'V1': -25.4, 'V2': -25.1, 'B2': -21.8, 'A4': -23.8, 'coda': -26.3}
+  clicks       []
+  lead         {'A1': (4.9, 269, 1219), 'A2': (4.8, 284, 1292), 'B1': (4.9, 331, 1627), 'A3': (5.0, 269, 1219), 'V1': (6.5, 310, 1724), 'V2': (6.8, 341, 1936), 'B2': (8.0, 319, 1936), 'A4': (6.7, 268, 1450), 'coda': (6.4, 270, 2173)}
+  stretch      2.02
+  glue         1.98
+  glue_mean    0.4
+  limiter      0.0
+  mp3          {'seconds': 143.43, 'lufs': -24.01, 'true_peak': -9.75, 'kB': 1961}
+  tuning flute      147 notes measured, worst 6.0 cents, mean -0.6, more than 12 cents off: 0
+  tuning vibes       89 notes measured, worst 1.4 cents, mean 0.1, more than 12 cents off: 0
+  tuning guitar     105 notes measured, worst 8.7 cents, mean 0.6, more than 12 cents off: 0
+  tuning bass        28 notes measured, worst 2.0 cents, mean -1.4, more than 12 cents off: 0

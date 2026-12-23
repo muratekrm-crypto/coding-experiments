@@ -1,0 +1,155 @@
+CASH UP
+performed by double bass and brushes
+
+A phrase of three falling notes, D C A, is laid on the counter; the second time it is a half step smaller,
+D flat C G, then it goes looking and comes back. When it has been told in full it closes with four coins put down
+one after the other, A flat, G, G flat, F. In the middle a muted trumpet, somewhere down the quay, holds on to one
+note while the ground under it sinks from G to F sharp to F to E. Then the bass takes the tune for itself.
+
+Key Bb    4/4    82 beats a minute    first eighth of a beat: 63 %    2:27.6
+Form  intro 4 | A1 8 | A2 8 | B 8 | S 8 | A3 8 | coda 4
+
+How to read: C4 is middle C. w h q e s are whole to sixteenth notes, a dot adds half, t is a triplet eighth, r a rest, [ ] a chord, ( ) an upbeat.
+~ slur, _ tie, - full length, ' short, > accent, ^ scoop, / slide, % ghost, $ rolled, { } grace note, a comma is a breath. < and > lead to the next loudness.
+Guitar patterns: b thumb on the bass string, a the other bass string, 1 to 6 that string, & takes the coming chord. Drums: one sign per eighth, . none, g ghost,
+o soft, x normal, X accent; for the stirring brush 0 to 9 is the speed of the hand. Patterns repeat until the section or the next pattern; a number in brackets after a player is the bar where that line begins.
+
+====================================================================================================
+intro   4 bars   0:01.0
+====================================================================================================
+  chords          | Bbmaj9 | Eb9 | Cm9 | F13sus:2 F13:2 |
+  keys            | p rw | rw | [Eb3 Bb3 D4]h+e re rq | re [Eb3 G3 Bb3 D4]q.- [Eb3 A3 D4]h |
+  bass            | mf (F2e G2e) D3q. C3e A2q F2e G2e | Db3q. C3e G2h, | mp C2q. G1e C2q Eb2q | F2q. C2e F1h |
+  drums stir (2)  | p 12233445 |
+  drums stir (3)  | p 52743274 | 52743275 |
+  drums hat (3)   | p ..o...o. |
+
+====================================================================================================
+A1   8 bars   0:12.7
+====================================================================================================
+  chords          | Bbmaj9 | Eb9 | Dm7 G7b13 | Cm9 F13 |
+                  | Bbmaj9 Bb13 | Ebmaj9 Ebm6 | Dm7 G7b9 | Cm9 F13 |
+  tune            | mp (F4e G4e) D5q. C5e~ A4q, F4e G4e | Db5q. C5e~ G4q. re, | re F4e A4e C5e Eb5q. D5e~ | C5q. Bb4e~ G4q, F4e G4e |
+                  | < D5q. C5e~ C5q Ab4q, | mf G4e Bb4e D5e F5e~ F5q. Eb5e~ | D5q. C5e~ Ab4h | > G4q. F4e~ D4q, mp F4e G4e |
+  keys            | p [D3 A3 C4]h.+e, re | rq re [Db3 G3 Bb3]e_ [Db3 G3 Bb3]h | [C3 F3 A3]h [F3 B3 Eb4]h | [Eb3 Bb3 D4]h re [Eb3 A3 D4]q., |
+                  | [D3 A3 C4]h [D3 Ab3 C4]h | [D3 G3 Bb3]h [Eb3 Gb3 C4]h | [C3 F3 A3]h [B2 F3 Ab3]h | re [Eb3 Bb3 D4]q. re [Eb3 A3 D4]q., |
+  bass            | mp Bb1h F1q. A1e | Eb2h Bb1q. C#2e | D2h G1q. B1e | C2h F1q A1q |
+                  | Bb1h D2h | Eb2h Gb2q. Eb2e | D2q. A1e G1q. B1e | C2q. G1e F1q A1q |
+  drums stir      | p 52743274 | 52743275 |
+  drums sweep     | p ..o...o. |
+  drums hat       | p ..o...o. |
+
+====================================================================================================
+A2   8 bars   0:36.2
+====================================================================================================
+  chords          | Bbmaj9 | Eb9 | Dm7 G7b13 | Cm9 F13 |
+                  | Bbmaj9 Bb13 | Ebmaj9 Ebm6 | Dm7:1 G7b9:1 Cm9:1 F7b9:1 | Bb69 |
+  tune            | mp [F4 D5]q. C5e~ A4q, F4e G4e | [F4 Db5]q. C5e~ G4q. re, | re F4e A4e C5e {D5} Eb5q. D5e~ | C5q. Bb4e~ G4e Bb4e, F4e G4e |
+                  | < [F4 D5]q. C5e~ C5q Ab4q, | mf G4t Bb4t D5t [Bb4 F5]q~ F5q. Eb5e, | [A4 D5]q- [F4 Ab4]q- [Eb4 G4]q- [Eb4 Gb4]q- | [D4 F4]h.+e, re |
+  keys            | p [D3 A3 C4]q. [D3 A3 C4]e_ [D3 A3 C4]q rq | re [Db3 G3 Bb3]q.- [Db3 G3 Bb3]h | [C3 F3 A3]h re [F3 B3 Eb4]q. | [Eb3 Bb3 D4]h re [Eb3 A3 D4]q., |
+                  | [D3 A3 C4]h re [D3 Ab3 C4]q. | [D3 G3 Bb3]h [Eb3 Gb3 C4]h | [C3 F3]q- [B2 F3]q- [Bb2 Eb3]q- [A2 Eb3]q- | [D3 G3 C4]h.+e, re |
+  bass            | mp Bb1q. Bb1e% F1q A1q | Bb1q Eb2q. Bb1e% Db2q | D2q. A1e G1q B1q | C2q. G1e% F1q A1q |
+                  | Bb1q. F2e D2q Bb1q | Eb2q Bb1q Gb2q Eb2q | D2q- G1q- C2q- F1q- | Bb1q. F2e% Bb1q A1q |
+  drums stir      | p 52743274 | 52743275 |
+  drums sweep     | p ..o...o. |
+  drums hat       | p ..o...o. |
+  drums kick      | p o....... | o...o... |
+  drums tap       | p ........ | .....g.. |
+  drums stir (8)  | p 53645566 |
+  drums hat (8)   | p ..o...o. |
+  drums tap (8)   | p ......o.xo.x |
+
+====================================================================================================
+B   8 bars   0:59.6
+====================================================================================================
+  chords          | Gm9 | Gmmaj7/F# | Gm7/F | C9/E |
+                  | Ebmaj9 | Ebm6 | Cm9 | F13sus:2 F7b9:2 |
+  keys            | pp rq [F3 Bb3 D4]h. | rq [F#3 Bb3 D4]h. | rq [F3 Bb3 D4]h. | rq [E3 Bb3 D4]h. |
+                  | rq [D3 G3 Bb3]h. | p rq [Eb3 Gb3 C4]h. | [Eb3 G3 Bb3]h+e [Eb3 G3 D4]q. | [Eb3 G3 Bb3 D4]h [Eb3 Gb3 A3 C4]h, |
+  trumpet         | mp D5h.+e, Bb4e | D5q. Eb5e~ D5h, | re D5e~ F5q D5q~ Bb4q | A4q. G4e~ E4h, |
+                  | re G4e~ Bb4e~ D5e~ < F5h- | mf Gb5q.~ F5e~ Eb5h, | D5q. C5e~ G4h, | > Bb4h~ A4q~ Gb4e~ Eb4e, |
+  bass            | mp G1q Bb1q D2q Bb1q | F#1q A1q D2q A1q | F1q G1q Bb1q D2q | E2q C2q G1q E1q |
+                  | Eb2q G2q Bb2q G2q | Gb2q Eb2q Bb1q Eb2q | C2q Eb2q G2q. G1e% | F2q C2q F1q C2q |
+  drums stir      | p 42633263 | 42633264 |
+  drums tap       | p o..x.oo..x.o | o..x.oo..x.g |
+  drums hat       | p ..x...x. |
+  drums kick      | p o...o... |
+  drums stir (8)  | p 42535566 |
+  drums tap (8)   | p o..x.oo.ox.x |
+  drums hat (8)   | p ..x...x. |
+  drums kick (8)  | p o....... |
+
+====================================================================================================
+S   8 bars   1:22.4
+====================================================================================================
+  chords          | Bbmaj9 | Eb9 | Dm7 G7b13 | Cm9 F13 |
+                  | Bbmaj9 Bb13 | Ebmaj9 Ebm6 | Dm7 G7b9 | Cm9 F13 |
+  tune            | p rw | rw | rw | rh. mp F4e G4e |
+                  | [F4 D5]q. C5e~ C5q Ab4q, | rw | rw | rw |
+  keys            | p rq [A3 D4]q' rh | rq re [G3 Db4]e' rh | rq [A3 C4]q' rq [B3 Eb4]q' | rq [Bb3 D4]q' re [A3 D4]q. |
+                  | rq [A3 C4 D4]q' re [Ab3 C4 D4]q. | rq [G3 Bb3 D4]q' rq [Gb3 Bb3 C4]q' | [F3 A3 C4]q. [F3 Ab3 B3]e_ [F3 Ab3 B3]h | [Eb3 Bb3 D4]q. [Eb3 A3 D4]e_ [Eb3 A3 D4]q rq |
+  bass            | mf re F2e G2e Bb2e D3q. C3e | re Bb2e C3e Db3e~ Db3e Bb2q G2e, | re A2e C3e D3e Eb3q. B2e | C3e Bb2e G2e Eb2e F2h, |
+                  | Bb2h Bb2q Ab2q | G2t Bb2t D3t G3q- Gb3h, | F3e D3e C3e A2e Ab2q. G2e | G2e Eb2e D2e C2e mp F2q F1q |
+  drums stir      | p 31532153 |
+  drums hat       | p ..o...o. |
+  drums sweep     | p ..g...g. |
+  drums stir (8)  | p 43546576 |
+  drums hat (8)   | p ..o...o. |
+  drums tap (8)   | p ......ooxgox |
+
+====================================================================================================
+A3   8 bars   1:45.8
+====================================================================================================
+  chords          | Bbmaj9 | Eb9 | Dm7 G7b13 | Cm9 F13 |
+                  | Bbmaj9 Bb13 | Ebmaj9 Ebm6 | Dm7:1 G7b9:1 Cm9:1 F7b9:1 | Dbmaj9:2 Gbmaj7:2 |
+  tune            | p rh. rq | rq re C5e Db5e F5q., | rw | rh re D5e C5e A4e |
+                  | G4h, rh | rw | rw | rq [F4 C5]q' re [F4 Bb4]e_ [F4 Bb4]q, |
+  keys            | p [D3 A3 C4]h.+e, re | rq [Db3 G3 Bb3]h. | [C3 F3 A3]h [F3 B3 Eb4]h | [Eb3 Bb3 D4]h [Eb3 A3 D4]h |
+                  | [D3 A3 C4]h [D3 Ab3 C4]h | [D3 G3 Bb3]h [Eb3 Gb3 C4]h | [C3 F3 A3]q- [B2 F3 Ab3]q- [Eb3 G3 Bb3]q- [Eb3 Gb3 A3]q- | [F3 Ab3 C4]h [F3 Bb3 Db4]h, |
+  trumpet         | p (F4e G4e) D5q. C5e~ A4q, F4e G4e | Db5q. C5e~ G4h, | re F4e~ A4e~ C5e~ Eb5q.- D5e~ | C5q. Bb4e~ G4q, F4e G4e |
+                  | < D5q. C5e~ C5q~ Ab4q, | mp G4e~ Bb4e~ D5e~ F5e~ F5q.~ Eb5e, | D5q- Ab4q- G4q- Gb4q- | > F4w, |
+  bass            | mp Bb1h F1q. A1e | Eb2h Bb1q. C#2e | D2h G1q. B1e | C2q. G1e F1q A1q |
+                  | Bb1h D2h | Eb2q. Bb1e Gb2q Eb2q | D2q- G1q- C2q- F1q- | Db2h Gb1h |
+  drums stir      | p 52743274 | 52743275 |
+  drums sweep     | p ..o...o. |
+  drums hat       | p ..o...o. |
+  drums kick      | p o....... | o...o... |
+  drums stir (7)  | p 53535353 | 54433322 |
+  drums hat (7)   | p ..o...o. | ........ |
+  drums sweep (7) | p ........ | o....... |
+
+====================================================================================================
+coda   4 bars   2:09.7
+====================================================================================================
+  chords          | Dm7 G7b9 | Cm9 F7b9 | Bb69 | Bb69 |
+  tune            | p rw | rh re A4e C5e Eb5e | D5h+e, re rq | rw |
+  keys            | p [C3 F3 A3]h [B2 F3 Ab3]h | [Eb3 G3 Bb3]h [Eb3 Gb3 A3]h | [D3 G3 C4]w, | pp rq [Bb2 F3 D4 G4 C5]h.$ |
+  trumpet         | p rq re D5e~ Ab4h- | G4h~ Gb4h~ | > F4w, | pp rw |
+  bass            | mp F2h G1h | C2h F1h | Bb1h+e F2e D3q | p Bb1w |
+  drums stir      | p 43534353 | 43533221 | 11000000 | 00000000 |
+  drums hat       | p ..o...o. | ..o..... | ........ | ........ |
+  drums ride      | p ........ | ........ | o....... | ........ |
+
+====================================================================================================
+Measured
+====================================================================================================
+  seconds      147.64
+  lufs         -24.0
+  true_peak    -10.39
+  slope        4.4
+  uneven       {125: 3.4, 157: 0.3, 198: -0.0, 250: -2.8, 315: 1.9, 397: -0.3, 500: -2.5, 630: 1.7, 794: -0.3, 1000: -3.1, 1260: -0.4, 1587: -3.7, 2000: -0.4, 2520: 4.2, 3175: 1.0, 4000: -0.3, 5040: 1.9, 6350: -0.4, 8000: -0.2}
+  below60      -22.1
+  till_band    -8.4
+  short_term   (-34.3, -20.3)
+  sections     {'intro': -25.7, 'A1': -25.1, 'A2': -24.3, 'B': -22.1, 'S': -24.3, 'A3': -23.7, 'coda': -25.8}
+  clicks       []
+  lead         {'A1': (10.3, 321, 1536), 'A2': (11.6, 321, 1536), 'B': (5.0, 303, 1627), 'S': (4.2, 200, 1292), 'A3': (7.1, 321, 1536), 'coda': (8.6, 324, 1292)}
+  stretch      3.01
+  glue         2.73
+  glue_mean    0.4
+  limiter      0.0
+  mp3          {'seconds': 147.64, 'lufs': -24.02, 'true_peak': -10.41, 'kB': 2019}
+  tuning tune        55 notes measured, worst 0.5 cents, mean 0.3, more than 12 cents off: 0
+  tuning keys        57 notes measured, worst 0.7 cents, mean 0.3, more than 12 cents off: 0
+  tuning trumpet     66 notes measured, worst 8.0 cents, mean -0.3, more than 12 cents off: 0
+  tuning bass        51 notes measured, worst 7.1 cents, mean 0.6, more than 12 cents off: 0

@@ -223,7 +223,7 @@ Level 3 · after: A14 · **todo**
 **Check.** No audible event without a sound; spectrograms and loudness; no variant repeats twice in a row.
 
 #### B13 Music workshop and three pieces
-Level 4 · after: A14 · **doing** (started early, Python part only; `src/audio` follows after A14)
+Level 4 · after: A14 · **doing** (workshop, three pieces and stings are in and checked; still to come after A14: `src/audio/{music,radio}.ts`, a calmer rise of the title, two hard finger ticks of the bass at 0:31.0 and 0:46.4)
 **Goal.** Instruments, players and a room in Python: plucked, struck, blown and electric sounds that hold up alone, timing and dynamics of people, mixing. *Small Change*, *Low Tide Bossa*, *Cash Up*, with chord tracks.
 **Files.** `art/music/**`, `public/audio/music/**`, `src/audio/{music,radio}.ts`.
 **Check.** Seamless loops, loudness, spectra next to real recordings' typical balance, no masking of the till; score review by an agent that reads the notes; the till's notes fit the chords.
