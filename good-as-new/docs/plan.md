@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | 0.12 baked light and the corner, 0.10 hands bench, 1.21 noises, 1.22 liquids and street sounds, 1.23 voices, 1.24 music, 1.29 words (second round after a fresh reader). Next: the three looks (0.09), then the one-bolt build (0.11); in the gaps 1.27, 1.19, 1.15 |
+| **Doing** | 0.12 baked light and the corner, 0.10 hands bench, 1.21 noises, 1.22 liquids and street sounds, 1.23 voices, 1.24 music, 1.29 words (second round after a fresh reader), 1.27 paper interface. Next: the three looks (0.09), then the one-bolt build (0.11); in the gaps 1.19, 1.15 |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief |
 | **Published build** | none yet |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -126,7 +126,7 @@
 | 1.24 | 4 | Theme and first radio piece | 0.06 | doing |
 | 1.25 | 4 | People logic: memory, questions, verdict, price, word | 0.04 | done |
 | 1.26 | 4 | The handshake | 1.25, 1.08, 1.11 | todo |
-| 1.27 | 3 | Paper interface, fonts, menus, settings | 0.07 | todo |
+| 1.27 | 3 | Paper interface, fonts, menus, settings | 0.07 | doing |
 | 1.28 | 2 | Saving | 0.04 | done |
 | 1.29 | 3 | Words for the slice | 1.25 | doing |
 | 1.30 | 5 | The slice from first light to tow truck | all | todo |
