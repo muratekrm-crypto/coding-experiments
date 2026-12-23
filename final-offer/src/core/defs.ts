@@ -265,7 +265,9 @@ export interface GoodsDef {
 export interface RibbonDef {
   id: string
   name: string
+  /** Stands after the text of its trick. Its own numbers have names, too: `+{add} as well.` */
   text: string
+  n?: Record<string, Num>
   quick?: boolean
   once?: boolean
   /** Always in the first hand. */

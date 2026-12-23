@@ -30,6 +30,17 @@ export interface Now {
 
 const noRule: Rule = {}
 
+/** What a number is worth when it has grown so often, with whatever is counted for it at this table. */
+export function valueOf(num: Num, grown: number, t: Hand): number {
+  if (typeof num === 'number') return num
+  const { base = 0, each = 0, per, grow = 0, pow } = num
+  if (pow) return each ** per!(t)
+  return base + (per ? each * per(t) : 0) + grow * grown
+}
+
+/** Twice as strong, ×1.4 is ×1.8; half as strong, ×1.2. */
+export const stronger = (factor: number, strength: number): number => Math.max(0, 1 + (factor - 1) * strength)
+
 /**
  * What tricks and rules can do, bound to a run and to somebody who does it. It holds no state of its own:
  * everything is in the run, so a copy of the run is a copy of everything.
@@ -106,20 +117,25 @@ export class Hand {
   get pick(): readonly number[] { return this.now?.pick ?? [] }
 
   /** A number of this trick by its name, as it is now. Operations take the name directly. */
-  n(name: string): number {
+  n(name: string): number { return valueOf(this.numbered(name), this.card.grown, this) }
+  /** The number as it is written in the data of the trick, or of its ribbon if that speaks. */
+  numbered(name: string): Num {
     const { card } = this
-    const num: Num | undefined = trickDef(card.id).n?.[name]
-    if (num === undefined) throw new Error(`${card.id} has no number "${name}"`)
-    if (typeof num === 'number') return num
-    const { base = 0, each = 0, per, grow = 0, pow } = num
-    if (pow) return each ** per!(this)
-    return base + (per ? each * per(this) : 0) + grow * card.grown
+    const num = (this.by.startsWith('ribbon:') ? ribbonDef(card.ribbon) : trickDef(card.id)).n?.[name]
+    if (num === undefined) throw new Error(`${this.by} has no number "${name}"`)
+    return num
   }
   private num(n: number | string): number { return typeof n === 'string' ? this.n(n) : n }
+  private get strength(): number { return this.now?.strength ?? 1 }
   /** Whole things: steps, glasses, tricks. At half strength rounded up. */
-  private whole(n: number | string): number {
-    const x = this.num(n) * (this.now?.strength ?? 1)
+  whole(n: number | string): number {
+    const x = this.num(n) * this.strength
     return x < 0 ? Math.floor(x) : Math.ceil(x)
+  }
+  /** A factor as strong as it is now: ×1.4 is ×1.2 at half strength, and so is every single one of "×1.4 for each". */
+  factor(num: Num): number {
+    if (typeof num === 'object' && num.pow) return stronger(num.each ?? 1, this.strength) ** num.per!(this)
+    return stronger(valueOf(num, this.now?.card.grown ?? 0, this), this.strength)
   }
   /** Nothing but steps happens now. */
   private get mute(): boolean { return !this.live || (this.now?.feet ?? false) }
@@ -128,7 +144,7 @@ export class Hand {
 
   /** Adds coins: Monday's number, bent by the rules, times inflation and everything so far. */
   add(n: number | string): void { if (!this.mute) add(this, this.num(n)) }
-  mul(x: number | string): void { if (!this.mute) multiply(this, this.num(x)) }
+  mul(x: number | string): void { if (!this.mute) multiply(this, this.factor(typeof x === 'string' ? this.numbered(x) : x)) }
   set(price: number): void { if (!this.mute) setPrice(this, price) }
   /** Puts coins and multiplier back to what they were once. */
   putBack(coins: number, mult: number): void { if (!this.mute) change(this, coins, mult, 'set') }

@@ -30,8 +30,7 @@ export function add(h: Hand, n: number): void {
   change(h, h.s.coins + coins, h.s.mult, 'add', coins * h.s.mult)
 }
 
-export function multiply(h: Hand, x: number): void {
-  const factor = Math.max(0, 1 + (x - 1) * (h.now?.strength ?? 1))
+export function multiply(h: Hand, factor: number): void {
   change(h, h.s.coins, h.s.mult * factor, 'mul', factor)
 }
 

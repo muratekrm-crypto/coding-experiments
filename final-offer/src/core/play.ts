@@ -8,21 +8,32 @@ import { meet } from './shake.ts'
 import { DIZZY } from './tune.ts'
 import type { Card, Haggle, Played } from './types.ts'
 
-/** Playing a trick from the hand, step by step as in rules.md 2. */
-export function play(h: Hand, uid: number, pick: readonly number[]): void {
+/** The trick leaves the hand and counts as played. Returns the hand that speaks for it. */
+export function lay(h: Hand, uid: number, pick: readonly number[]): Hand {
   const { s } = h
   const card = s.cards[uid]!
-  const types = typesOf(card)
   s.waiting = s.tile >= s.sill
-  s.hand[s.hand.indexOf(uid)] = HOLE
+  const at = s.hand.indexOf(uid)
+  if (at >= 0) s.hand[at] = HOLE
   s.inPlay = uid
-  s.history.push({ uid, id: card.id, types, pick, string: s.string })
+  s.history.push({ uid, id: card.id, types: typesOf(card), pick, string: s.string })
   s.all.played++
   s.on.played++
   const t = h.forTrick(card, pick)
   s.takes = beadsOf(t, card)
+  return t
+}
 
-  const p: Playing = { card, types, flipped: false, times: 1 + markedTimes(s, card), struck: '', held: '' }
+/** What is about to happen, before any rule has had its say. Uses up the marks that fit. */
+export const playing = (s: Haggle, card: Card): Playing => ({ card, types: typesOf(card), flipped: false, times: 1 + markedTimes(s, card), struck: '', held: '' })
+
+/** Playing a trick from the hand, step by step as in rules.md 2. */
+export function play(h: Hand, uid: number, pick: readonly number[]): void {
+  const { s } = h
+  const card = s.cards[uid]!
+  const t = lay(h, uid, pick)
+  const p = playing(s, card)
+  const { types } = p
   for (const owner of owners(t, 'beforeTrick')) owner.rule.beforeTrick!(owner, p)
   if (!p.struck) countTimes(t, p)
   if (h.emit) h.emit({ e: 'play', uid, id: card.id, types, pick, times: p.times })
@@ -51,7 +62,7 @@ function markedTimes(s: Haggle, card: Card): number {
 }
 
 /** More than any string has: "takes every bead left". */
-const ALL_LEFT = 99
+export const ALL_LEFT = 99
 
 /** Beads the trick will take; 0 is Quick. */
 function beadsOf(t: Hand, card: Card): number {

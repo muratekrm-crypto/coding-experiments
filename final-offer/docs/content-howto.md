@@ -17,7 +17,11 @@ Working examples: `tests/core/fixtures/everyday.ts` (tricks, ten customers, good
 - **Every number has a name in `n`**, and operations take the name: `t.add('add')`. So the card shows what will happen, and half strength or a Loose Thread bend the same number.
 - A number is plain, or counted: `{ base, each, per }` is `base + each × per(t)`; `{ each: 1.15, per, pow: true }` is `1.15 ^ per(t)`; `grow: 30` adds 30 for every time the trick has grown.
 - **Two ways to say it**, for tricks, habits, soft spots, gifts and goods alike. `line` is for looking at: numbers and cut signs (`view-howto.md` lists them), as few words as possible, two spaces between two things. `text` is for reading: complete sentences, literally true, corner cases included, one word per thing. Numbers are never typed into either of them if they have a name in `n`.
-- In both: `+{add}` is written as coins of this moment; `×{mul}` is a factor, and one below 1 comes out as `−20%`; `{back}` and everything else is counted. `{add.each}` is what one of the counted things brings. A bracket that begins with `(now` disappears where there is no table (shop, album), and `+{add}` in a `line` becomes `+20 × [tile]` there.
+- In both: `+{add}` is written as coins of this moment; `×{mul}` is a factor, and one below 1 comes out as `−20%`; `+{mul}%` is the same factor as `+10%`; `{back}` and everything else is counted. Parts of a number: `+{add.each}` is what one of the counted things brings, `{closer.base}` what is there without any, `+{add.grow}` and `{mul.grow}` what it grows by. "+10% for each extra" is `{ base: 1, each: 0.1, per, sign: 'extra' }` and `+{mul.each}% for each extra (now +{mul}%)`.
+- Steps are called `back` and `closer` in `n`: then the card also shows what rules make of them (the Shy One's extra step).
+- A bracket that begins with `(now` disappears where there is no table (shop, album), and a counted number becomes `+20 × [tile]`, `[closer] 1 + [doubt]` or `×1.15 each [home]` there. So every counted number needs its `sign`.
+- `describe` answers as if the trick were played now, so "for each trick played on this string" counts the trick itself, on the card and when it happens.
+- What the corner of the card shows by itself, so leave it out of `line`: `[quick]`, `[bead] 2`, `[once]`, `[copy]`, `[grows] 2`, and `[again] 2` when something makes it happen twice.
 - `quick`, `once`, `junk`, `beads: 2`, `beads: 'string'` (all that are left), `silent: true` (they pass in silence), `repeats: true` (it repeats others, so it is never "your last trick").
 - **Choices:** `choose: { of: 2, flipped: 0 }`, then `t.pick[0]` is 0 or 1; `choose: { hand: 2 }` is up to two other tricks of the hand (`min: 1` for "choose a trick"), and `t.pick` holds their uids.
 - **Flipped:** `flip(t)` is what happens instead in a handshake. Without it only the steps of `play` happen; you do not have to do anything for that.
@@ -27,7 +31,11 @@ Working examples: `tests/core/fixtures/everyday.ts` (tricks, ten customers, good
 
 `moves` is a list that goes round (`back(1, 'Just looking.')`, `closer(2)`, `goTo(4)`, `rest('sleep')`), or a function of the table that returns a move. A move of your own is `{ sign, n?, say?, odds?, do(h) }`; give `odds` if chance decides. `shows: 4` shows that many moves ahead. If chance decides *which* move it will be, roll in `stringStart` and keep it in `h.mem`, so that it is announced.
 
-`habit: { line, text }` says it on the name plate (at most eight words) and on the hover card; `rule` does it. `soft: { line, text, goal, rule }` is the soft spot, its line at most four words, without the count (`h.soft()` is one step, `h.softTo(0)` starts again), `gift: { line, text, rule }` what they do from the stool, its line at most six words. Goods have `twist: { line, text }`, the same length. Customers made of two: `two: { at, home: 'both' | 'first', hand: 'both' | 'second' }`, `h.turn()` changes who is being moved, `h.other(tile)` moves the second one.
+`habit: { line, text }` says it on the name plate (at most eight words) and on the hover card; `rule` does it. `soft: { line, text, goal, rule }` is the soft spot, its line at most four words, without the count (`h.soft()` is one step, `h.softTo(0)` starts again), `gift: { line, text, rule }` what they do from the stool, its line at most six words. Goods have `twist: { line, text }`, the same length. Rules have no `n`: a coin number in their words is typed as Monday's coins, `+{30}`, and `describeWords` writes today's. Customers made of two: `two: { at, home: 'both' | 'first', hand: 'both' | 'second' }`, `h.turn()` changes who is being moved, `h.other(tile)` moves the second one.
+
+## A ribbon
+
+`text` stands after the text of its trick. `play(t)` happens after the trick every time, with names of its own in `n` (`n: { add: 30 }`, `+{add} as well.`, `t.add('add')`); `rule` bends rules for its own trick; `quick`, `once`, `first`, `all` and `strength: 2` say the rest.
 
 ## Which hook for which line
 

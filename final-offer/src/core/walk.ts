@@ -9,14 +9,20 @@ import { carryBest, goodCarpet, lastTile, valueAt } from './runner.ts'
 import { EXTRA } from './tune.ts'
 
 /** So many steps back (`dir` 1) or closer (−1), bent by the rules, held by glasses. */
-export function step(h: Hand, n: number, dir: 1 | -1, why: 'trick' | 'rule' | 'move' | 'pull'): void {
+export function step(h: Hand, n: number, dir: 1 | -1, why: StepBend['why']): void {
   if (n <= 0) return
+  const bent = bentSteps(h, n, dir, why)
+  if (bent.n <= 0) return
+  if (bent.dir === 1) back(h, bent.n, why)
+  else walkTo(h, Math.max(0, h.s.tile - bent.n), why)
+}
+
+/** What the rules make of so many steps. */
+export function bentSteps(h: Hand, n: number, dir: 1 | -1, why: StepBend['why']): StepBend {
   const bend: StepBend = { n, dir, why, types: h.now?.types ?? [] }
   for (const owner of owners(h, 'steps')) owner.rule.steps!(owner, bend)
-  const steps = Math.ceil(bend.n)
-  if (steps <= 0) return
-  if (bend.dir === 1) back(h, steps, why)
-  else walkTo(h, Math.max(0, h.s.tile - steps), why)
+  bend.n = Math.ceil(bend.n)
+  return bend
 }
 
 function back(h: Hand, n: number, why: WalkWhy): void {

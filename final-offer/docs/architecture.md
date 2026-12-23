@@ -61,7 +61,7 @@ rentFor(run, cust)                  // before they come in
 favourCost(haggle)                  // what `again` costs now
 ```
 
-`describe(run, uid, money)` → `{ line, text, badges }` fills the words of a trick with the numbers of this moment; `describeTrick(id, { ribbon, day }, money)` does it where there is no table. `money` writes coins (the view brings it). Both come with task 02b and use `coinsFor` and `printed` of `price.ts`, as `add` does, so that what is printed is what happens. `wordsIn(text)` of `content/glossary.ts` finds the words that need explaining.
+`describe(run, uid, money)` → `{ line, text, badges, types }` fills the words of a trick with the numbers of this moment; `describeTrick(id, { ribbon, day }, money)` does it where there is no table; `describeWords(run, words, money)` writes the coin numbers in the words of a habit, a gift or a twist. `money` writes coins (the view brings it). They use `printed`, `factor` and `bentSteps`, as the operations of `Hand` do, so that what is printed is what happens. Badges are for the corner of the card: `[quick]`, `[bead] 2`, `[once]`, `[copy]`, `[grows] 2`, `[again] 2`. `wordsIn(text)` of `content/glossary.ts` finds the words that need explaining.
 
 `RunState` is plain JSON. A run is reproduced exactly by `setup + actions[]`; the app stores both. Two things are shared between copies and therefore never changed in place, only replaced: the cards of `run.deck` and the entries of `history` and `sales`.
 
