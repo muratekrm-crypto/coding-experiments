@@ -1,5 +1,5 @@
 /** Finds the label of a product, loads what it needs and prints it, at any size, in the build as well as in the game. */
-import { products } from '../data';
+import { brands, products } from '../data';
 import type { BrandId, Ink, ProductId } from '../data/types';
 import { areaOf, type Area } from './area';
 import { CARD, CARTON, drawCarton } from './carton';
@@ -49,7 +49,7 @@ export async function loadDesign(id: ProductId): Promise<Design> {
   const label = labels[id];
   if (!label) throw new Error(`Nobody has drawn a label for ${id}`);
   await loadFaces(brand.faces);
-  return { brand, goods: { product, label } };
+  return { brand, goods: { product, label, maker: brands.get(product.brand).name } };
 }
 
 export interface Print {

@@ -1,6 +1,6 @@
 /**
  * Goods for review: `?stage=goods`. Keys: 1 a full shelf, 2 every package, 3 an aisle, 4 cartons in every state, 5 the
- * whole house stocked, 6 the shelf as customers leave it; V the light versions of all shapes and back. With the slot in the middle: G sweeps it onto a tray,
+ * whole house stocked, 6 the shelf as customers leave it, 7 those with labels of their own in rows; V the light versions of all shapes and back. With the slot in the middle: G sweeps it onto a tray,
  * P pours that back, T takes one, F faces up, X throws all away. Arrows change the hour, the mouse turns, the wheel comes
  * closer. `&show=aisle` begins with that part. Scripts: `await __sc.show('shelf')`, which waits for the labels.
  */
@@ -18,7 +18,7 @@ import { HOUR } from '../shared/calendar';
 import type { Command, CommandType, CommandOf } from '../sim/types';
 import { presets } from '../test/presets';
 
-const PARTS = ['shelf', 'packages', 'aisle', 'cartons', 'house', 'used'] as const;
+const PARTS = ['shelf', 'packages', 'aisle', 'cartons', 'house', 'used', 'drawn'] as const;
 type Part = (typeof PARTS)[number];
 
 declare module '../test/api' {
@@ -40,10 +40,14 @@ const rooms: ShopStart['rooms'] = {
 
 /** What goes on the boards, from the upper one down. Neighbours with other colours, as somebody with taste would do it. */
 const PLAN: ProductId[] = [
-  'fennimore_breakfast_tea', 'millrace_sugar', 'osk_sweetcorn', 'bramble_end_plum_jam', 'osk_garden_peas', 'kettleby_butter_biscuits', 'osk_chopped_tomatoes',
-  'osk_butter_beans', 'nonna_pia_spaghetti', 'olio_vesta_olive_oil', 'bramble_end_honey', 'tidewell_sardines', 'hoppers_oats', 'ladle_and_co_tomato_soup',
+  'fennimore_breakfast_tea', 'bramble_end_plum_jam', 'kettleby_butter_biscuits', 'millrace_sugar', 'osk_garden_peas', 'osk_chopped_tomatoes',
+  'tidewell_sardines_in_oil', 'tidewell_mackerel_in_tomato', 'perlman_milk_chocolate', 'perlman_nut_bar',
+  'osk_sweetcorn', 'osk_butter_beans', 'perlman_dark_chocolate', 'perlman_wafer_bar', 'tidewell_tuna_chunks', 'perlman_caramel_chews',
+  'nonna_pia_spaghetti', 'olio_vesta_olive_oil', 'bramble_end_honey', 'ladle_and_co_tomato_soup', 'nonna_pia_tomato_sauce', 'crackle_and_daughters_salted_crisps',
 ];
 const planned = [...PLAN.filter((id) => products.has(id)), ...products.all.map(({ id }) => id).filter((id) => !PLAN.includes(id))];
+/** Everything that has a label of its own stands at the head of the plan. */
+const DRAWN = 16;
 
 /** Every slot full to the back. */
 function stocked(kind: FurnitureKind, levels: number, first: number): Record<string, [ProductId, number]> {
@@ -75,6 +79,23 @@ const makers: Record<Part, (ctx: Ctx) => Exhibit> = {
   shelf(ctx) {
     newShop(ctx, shopOf([painted('wall_shelf', 3, -5.75, 0, 5, 0), painted('wall_shelf', 4, -5.75, 0, 5, 5), painted('wall_shelf', 2, -5.75, 0, 5, 9), painted('wall_shelf', 5, -5.75, 0, 5, 2)]));
     return { camera: { pos: [3.62, 1.58, -3.5], look: [3.5, 1.13, -5.55], fov: 50 } };
+  },
+
+  drawn(ctx) {
+    // One board for every product, up to eight in a row.
+    const shelves = [2, 3, 4, 5].map((x, i) => {
+      const goodsOf: Record<string, [ProductId, number]> = {};
+      for (let level = 0; level < 5; level++) {
+        for (const index of [0, 1]) {
+          const id = planned[(i * 5 + level) % DRAWN] as ProductId;
+          const { capacity } = slotPacking('wall_shelf', level, id);
+          if (capacity > 0) goodsOf[`${level}:${index}`] = [id, capacity];
+        }
+      }
+      return { kind: 'wall_shelf', x, z: -5.75, rot: 0, colours: ['mint', 'oak'], goods: goodsOf } satisfies StartPiece;
+    });
+    newShop(ctx, shopOf(shelves));
+    return { camera: { pos: [3.5, 1.45, -2.9], look: [3.5, 1.1, -5.55], fov: 50 } };
   },
 
   used(ctx) {

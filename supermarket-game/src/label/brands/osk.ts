@@ -1,6 +1,6 @@
 /**
  * Osk, tins. One huge vegetable on one flat colour, sinking into the dark green ground that carries its name.
- * Heavy small letters, set solid, always from the same left edge.
+ * Heavy small letters, set solid, from one left edge; the block they make stands in the middle, where a tin does not turn away yet.
  * Inks: the flat colour, the dark one, the vegetable.
  */
 import condensed from '@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2?url';
@@ -11,12 +11,14 @@ import { pictures as drawings } from '../pictures';
 import { bean, calyx, cob, endlessPod, tomato } from '../pictures/vegetables';
 import type { Press } from '../press';
 import { between, box, polygon, svg } from '../shape';
-import { face } from '../type';
+import { face, measure } from '../type';
 import type { Goods, Label, LabelBrand } from '../types';
 
 const HEAVY = face('Londrina Solid', londrina);
 const PLAIN = face('Barlow Condensed', condensed);
 const DOTS = { pitch: 2.1 };
+/** Tall enough for the shop, and the longest line fits what one sees of a tin. */
+const NAME = { face: HEAVY, size: 23.4, track: -0.042 };
 /** The name stands on ground from here down. */
 const GROUND = 77;
 
@@ -76,19 +78,21 @@ export const brand: LabelBrand<OskLabel> = {
   faces: [HEAVY, PLAIN],
   draw(press, goods) {
     const { inks, picture, lines } = goods.label;
-    const { front } = press.area;
-    const left = front.x + 6;
+    const { front, read } = press.area;
+    const wide = Math.max(...lines.map((line) => { const { left: from, right } = measure(press.ctx, line, HEAVY, NAME.track); return right - from; }));
+    const size = Math.min(NAME.size, read.w / wide);
+    const left = read.x + (read.w - wide * size) / 2;
     press.flood(inks[0]);
     press.move({ x: front.x + front.w / 2 }, () => pictures[picture](press, inks));
-    press.text(inks[1], 'osk', { face: HEAVY, size: 37, x: left, y: 30.4, role: 'brand' });
-    lines.forEach((line, i) => press.text('paper', line, { face: HEAVY, size: 23, x: left, y: 95 + i * 17.4, role: 'name' }));
+    press.text(inks[1], goods.maker.toLowerCase(), { face: HEAVY, size: 37, width: read.w, x: left, y: 30.4, role: 'brand' });
+    lines.forEach((line, i) => press.text('paper', line, { ...NAME, size, x: left, y: 95 + i * 17.4, role: 'name' }));
     sides(press, goods);
   },
   carton: {
     inks: ({ inks: [flat, dark, main], picture }) => [dark, picture === 'corn' ? flat : main],
     face: HEAVY,
     name: ({ lines }) => lines,
-    sign: (press, ink) => press.text(ink, 'osk', { face: HEAVY, size: 46, x: 0, y: 0, role: 'brand' }),
+    sign: (press, ink, maker) => press.text(ink, maker.toLowerCase(), { face: HEAVY, size: 46, width: 186, x: 0, y: 0, role: 'brand' }),
     picture(press, { label }) {
       const [dark, main] = press.inks as [Ink, Ink];
       press.move({ y: 3, scale: 0.92 }, () => drawings[stamps[label.picture]](press, { main, dark, light: press.paper, screen: { pitch: 4.4 } }));
@@ -97,7 +101,7 @@ export const brand: LabelBrand<OskLabel> = {
 };
 
 /** Weight and what is in it on the right, the voice of the house and its marks on the left. */
-function sides(press: Press, { product, label }: Goods<OskLabel>): void {
+function sides(press: Press, { product, label, maker }: Goods<OskLabel>): void {
   const [, dark] = label.inks;
   const [before, after] = press.area.quiet;
   if (!before || !after) return;
@@ -106,5 +110,5 @@ function sides(press: Press, { product, label }: Goods<OskLabel>): void {
   column(press, 'paper', { ...after, y: 86 }, [label.contents, label.use], type);
   column(press, dark, { ...before, y: 6.6 }, [label.aside], { ...type, size: 6.6 });
   smallMarks(press, 'paper', before.x, 83.4, 14, product.id);
-  column(press, 'paper', { ...before, h: 111 }, ['Osk Canning Works,', `Upper Vennow. ${label.number}`], { ...type, foot: true });
+  column(press, 'paper', { ...before, h: 111 }, [`${maker} Canning Works,`, `Upper Vennow. ${label.number}`], { ...type, foot: true });
 }

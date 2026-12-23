@@ -15,6 +15,8 @@ export interface Area {
   h: number;
   /** What one sees from the front. On round things its outer edges already turn away: keep type out of the last tenth. */
   front: Box;
+  /** Where every word stands that is to be read across the shop: the front, and on round things the 100 degrees in its middle, which do not turn away yet. */
+  read: Box;
   /** The other parts: left and right of the front on round things, the right side of a box, nothing on a face. */
   sides: Box[];
   /** Where in them small print begins and ends, so that no crumbs of it show at the edges of a round package. */
@@ -25,6 +27,7 @@ export interface Area {
 
 /** Share of the way around that faces the viewer on a round package. */
 const FRONT_OF_ROUND = 1 / 3;
+const READ_OF_ROUND = 100 / 360;
 /** Share that one still sees at a slant, at the outermost edges. */
 const SEEN_OF_ROUND = 0.43;
 /** Millimetres from the edges of the side of a box. */
@@ -38,16 +41,17 @@ export function areaOf(id: PackageId): Area {
   const h = mm(label.to - label.from);
   const strip = (x: number, wide: number): Box => ({ x, y: 0, w: wide, h });
   const area = { map: label.map, w, h, tall: mm(height) };
-  if (label.map === 'face') return { ...area, front: strip(0, w), sides: [], quiet: [] };
+  if (label.map === 'face') return { ...area, front: strip(0, w), read: strip(0, w), sides: [], quiet: [] };
   if (label.map === 'panels') {
     const front = (w * width) / (width + depth);
-    return { ...area, front: strip(0, front), sides: [strip(front, w - front)], quiet: [strip(front + QUIET, w - front - QUIET * 2)] };
+    return { ...area, front: strip(0, front), read: strip(0, front), sides: [strip(front, w - front)], quiet: [strip(front + QUIET, w - front - QUIET * 2)] };
   }
   const third = w * FRONT_OF_ROUND;
   const hidden = (w * (1 - SEEN_OF_ROUND)) / 2;
   // The picture meets itself at the back: a gap there as well.
   const quiet = [strip(w * 0.05, hidden - w * 0.05), strip(w - hidden, hidden - w * 0.05)];
-  return { ...area, front: strip(third, third), sides: [strip(0, third), strip(third * 2, third)], quiet };
+  const read = strip((w * (1 - READ_OF_ROUND)) / 2, w * READ_OF_ROUND);
+  return { ...area, front: strip(third, third), read, sides: [strip(0, third), strip(third * 2, third)], quiet };
 }
 
 export function inset({ x, y, w, h }: Box, left: number, top = left, right = left, bottom = top): Box {

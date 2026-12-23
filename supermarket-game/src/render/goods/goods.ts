@@ -1,6 +1,6 @@
 /** Everything for sale, put together: slots, cartons, single units and price tags, from the state and the events of a shop. */
 import type { PerspectiveCamera, Scene } from 'three';
-import { packages, products } from '../../data/index';
+import { products } from '../../data/index';
 import type { ProductId } from '../../data/types';
 import type { Sim, SimEvent } from '../../sim/types';
 import type { Feet } from '../feet';
@@ -10,7 +10,6 @@ import type { Materials } from '../material/materials';
 import type { PassHook } from '../passes';
 import type { Shapes } from '../solids/shapes';
 import { createSolids } from '../solids/solids';
-import { colourOf } from './brands';
 import { createCartons } from './cartons';
 import type { Counts } from './counts';
 import { createCrowd, type Crowd, type Dress } from './crowd';
@@ -19,6 +18,7 @@ import { createHands } from './hands';
 import type { Labels } from './labels';
 import type { Layers } from './layers';
 import type { Shades } from './shades';
+import { lookOf } from './shapes';
 import { createSlots } from './slots';
 import { createStream } from './stream';
 import { createTags, type TagPrinter } from './tags';
@@ -73,9 +73,8 @@ export function createGoods({ shapes, plates, labels, layers, printer, shades, m
   const dressOf = (product: ProductId): Dress => {
     let dress = dresses.get(product);
     if (!dress) {
-      const { brand, package: shape } = products.get(product);
-      const ink = inkNumber(colourOf(brand));
-      dress = { shape: packages.get(shape).id, inks: [ink, ink, ink, 0], layer: labels.layerOf('label', product) };
+      const { shape, inks: [first, second, third] } = lookOf(product);
+      dress = { shape: shapes.has(shape) ? shape : products.get(product).package, inks: [inkNumber(first), inkNumber(second), inkNumber(third), 0], layer: labels.layerOf('label', product) };
       dresses.set(product, dress);
     }
     return dress;

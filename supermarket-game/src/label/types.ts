@@ -22,6 +22,8 @@ export interface Label {
 export interface Goods<L extends Label = Label> {
   product: Product;
   label: L;
+  /** What the brand is called: only src/data/brands.ts knows, so that a name can be exchanged there. */
+  maker: string;
 }
 
 export interface LabelBrand<L extends Label = Label> {
@@ -44,7 +46,7 @@ export interface CartonPrint<L extends Label = Label> {
   /** The name of the product, in its lines. */
   name(label: L): readonly string[];
   /** The name of the brand, its baseline beginning at the origin, capitals about 30 high and no more than 186 long. */
-  sign(press: Press, ink: Ink): void;
+  sign(press: Press, ink: Ink, maker: string): void;
   /** About 100 × 100 around the origin. */
   picture(press: Press, goods: Goods<L>): void;
 }

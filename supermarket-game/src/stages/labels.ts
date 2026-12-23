@@ -1,6 +1,7 @@
 /**
  * Labels for review: `?stage=labels`. Arrow keys go from product to product, and one key shows each view:
- * L one label with its package and its rows, S all products on shelves, D the drawings, C the cartons.
+ * L one label with its package and its rows, S all products on shelves, D the drawings, C the cartons, P the plain labels
+ * of those that nobody has drawn yet.
  * Scripts: `__sc.labels.show('label', 'osk_garden_peas')`.
  */
 import type { Stage } from '../app';
@@ -13,9 +14,11 @@ import { drawCartons } from '../label/review/cartons';
 import { drawAll } from '../label/review/drawings';
 import { drawShelf, sizeOfShelf, type Shelf } from '../label/review/shelf';
 import { drawUnit, pixelsPerMetre, sheetOf } from '../label/review/unit';
+import { printPlain } from '../render/goods/plain';
+import { loadLetters } from '../render/goods/letters';
 import { drawSheets, type Sheets } from '../label/sheets';
 
-const VIEWS = { l: 'label', s: 'shelf', d: 'drawings', c: 'cartons' } as const;
+const VIEWS = { l: 'label', s: 'shelf', d: 'drawings', c: 'cartons', p: 'plain' } as const;
 type View = (typeof VIEWS)[keyof typeof VIEWS] | 'crop';
 
 declare module '../test/api' {
@@ -124,8 +127,24 @@ async function drawAllCartons(): Promise<HTMLCanvasElement> {
   return canvas;
 }
 
+/** Everything that still wears a house label, on its package. */
+async function drawPlain(): Promise<HTMLCanvasElement> {
+  const [canvas, ctx] = page('#6b563f');
+  await loadLetters();
+  const all = products.all.filter(({ id, storage }) => !ids.includes(id) && storage === 'shelf');
+  let columns = 1;
+  while (Math.ceil(all.length / columns) * (canvas.width / columns) > canvas.height) columns++;
+  const side = canvas.width / columns;
+  all.forEach(({ id, package: shape }, i) => {
+    const { w, h } = packages.get(shape);
+    const unit = drawUnit(id, printPlain(id), (side * 0.88) / Math.max(w, h, 0.2));
+    ctx.drawImage(unit, ((i % columns) + 0.5) * side - unit.width / 2, (Math.floor(i / columns) + 0.95) * side - unit.height);
+  });
+  return canvas;
+}
+
 async function draw(): Promise<void> {
-  const views = { label: () => drawLabel(product), crop: () => drawCrop(product), shelf: drawShelves, drawings: drawDrawings, cartons: drawAllCartons };
+  const views = { label: () => drawLabel(product), crop: () => drawCrop(product), shelf: drawShelves, drawings: drawDrawings, cartons: drawAllCartons, plain: drawPlain };
   root.replaceChildren(await views[view]());
 }
 

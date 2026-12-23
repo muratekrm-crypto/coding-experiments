@@ -7,13 +7,15 @@ export interface Face {
   family: string;
   /** Address of the font file. */
   url: string;
+  /** For files that hold many weights at once. */
+  weight?: number;
   /** Set while it loads and ever after, so that it is loaded once. */
   loaded?: Promise<void>;
 }
 
 /** `url` is the address of the font file: `import lilita from '@fontsource/lilita-one/files/…woff2?url'`. */
-export function face(name: string, url: string): Face {
-  return { family: `label ${name}`, url };
+export function face(name: string, url: string, weight?: number): Face {
+  return { family: `label ${name}`, url, weight };
 }
 
 /** The page or the worker we are in. */
@@ -22,7 +24,7 @@ const fonts = (): FontFaceSet => ('fonts' in globalThis ? (globalThis as unknown
 export async function loadFaces(faces: readonly Face[]): Promise<void> {
   await Promise.all(
     faces.map((wanted) => {
-      wanted.loaded ??= new FontFace(wanted.family, `url("${wanted.url}")`).load().then((font) => void fonts().add(font));
+      wanted.loaded ??= new FontFace(wanted.family, `url("${wanted.url}")`, wanted.weight ? { weight: '400 900' } : {}).load().then((font) => void fonts().add(font));
       return wanted.loaded;
     }),
   );
@@ -31,8 +33,10 @@ export async function loadFaces(faces: readonly Face[]): Promise<void> {
 /** Type is measured and drawn at this size and scaled, because browsers round small sizes. */
 export const EM = 100;
 
-export function setFace(ctx: Context, { family }: Face): void {
-  ctx.font = `${EM}px "${family}"`;
+const fontOf = ({ family, weight }: Face, other = '') => `${weight ?? 400} ${EM}px "${family}"${other}`;
+
+export function setFace(ctx: Context, used: Face): void {
+  ctx.font = fontOf(used);
   ctx.textBaseline = 'alphabetic';
   ctx.textAlign = 'left';
   ctx.fontKerning = 'normal';
@@ -54,7 +58,7 @@ const measured = new Map<string, Extent>();
 
 /** `track` is extra space between letters, as a share of the size. The face must have been loaded. */
 export function measure(ctx: Context, text: string, used: Face, track = 0): Extent {
-  const key = `${used.family}/${track}/${text}`;
+  const key = `${used.family}/${used.weight ?? ''}/${track}/${text}`;
   let extent = measured.get(key);
   if (!extent) {
     // A player may type names all day.
@@ -99,9 +103,9 @@ export function wrapText(ctx: Context, text: string, used: Face, width: number, 
 }
 
 /** Letters a face does not have. Browsers draw them in some other face, which is seen by how wide they get. */
-export function missingLetters(ctx: Context, text: string, { family }: Face): string[] {
+export function missingLetters(ctx: Context, text: string, used: Face): string[] {
   const widths = (other: string, letter: string) => {
-    ctx.font = `${EM}px "${family}", ${other}`;
+    ctx.font = fontOf(used, `, ${other}`);
     return ctx.measureText(letter).width;
   };
   return [...new Set(text)].filter((letter) => widths('monospace', letter) !== widths('serif', letter));

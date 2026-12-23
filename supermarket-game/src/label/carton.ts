@@ -14,7 +14,7 @@ import type { Goods, Label, LabelBrand } from './types';
 export const CARD: Ink = 'sand';
 
 /** On every side of a carton, twice as wide as high. Cartons differ in size, and the print grows with them. */
-export const CARTON: Area = { map: 'face', w: 400, h: 200, tall: 200, front: { x: 0, y: 0, w: 400, h: 200 }, sides: [], quiet: [] };
+export const CARTON: Area = { map: 'face', w: 400, h: 200, tall: 200, front: { x: 0, y: 0, w: 400, h: 200 }, read: { x: 0, y: 0, w: 400, h: 200 }, sides: [], quiet: [] };
 
 const LEFT = 204;
 const WIDE = 186;
@@ -27,7 +27,7 @@ export function drawCarton<L extends Label>(press: Press, { carton }: LabelBrand
   const { face } = carton;
   const [dark] = press.inks as [Ink];
   press.move({ x: 100, y: 100, scale: 1.7 }, () => carton.picture(press, goods));
-  press.move({ x: LEFT, y: 46 }, () => carton.sign(press, dark));
+  press.move({ x: LEFT, y: 46 }, () => carton.sign(press, dark, goods.maker));
   name(press, dark, carton.name(label), face);
 
   press.fill(dark, box(LEFT, 145, WIDE, 3.4));

@@ -61,7 +61,7 @@ def _bag(p, full):
         for z in zs:
             w, d = half(z)
             v = z / H
-            crease = drawn * min(1, v * 2.2) ** 0.8
+            crease = drawn * (min(1, v * 2.2) ** 0.8 if near_ else v)
             line = []
             for u in ss:
                 x = w - crease * (1 - abs(2 * u - 1)) + rough(u, z, 7 if s > 0 else 9)
@@ -72,7 +72,7 @@ def _bag(p, full):
 
     colours = [PRINT if a in (BANDS[0], BANDS[2]) and near_ or a == BANDS[0] else 0 for a in zs[:-1]]
     walls = {"front": front(-1), "right": side(1), "back": front(1), "left": side(-1)}
-    thick = 0.0018 if near_ else 0.0060                                 # from afar the facets are large and cut the corners
+    thick = 0.0018 if near_ else 0.0042                                 # from afar the facets are large and cut the corners
     for name, grid in walls.items():
         p.add(crumpled(grid, KRAFT, slots=colours, hard=0.5 if name in ("front", "back") else 0.7, name=name, tag=name))
         inner = reverse(moved(grid, -thick))

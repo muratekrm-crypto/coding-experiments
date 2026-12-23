@@ -1,5 +1,5 @@
 {
-  "stamp": "950e1bd787b2",
+  "stamp": "bf2421d006fb",
   "size": 2048,
   "cell": [512, 256],
   "labels": {
@@ -12,13 +12,19 @@
       "osk_chopped_tomatoes": [0, 2],
       "osk_butter_beans": [0, 3],
       "fennimore_breakfast_tea": [0, 4],
-      "tidewell_sardines_in_oil": [0, 5],
-      "tidewell_mackerel_in_tomato": [0, 6],
-      "tidewell_tuna_chunks": [0, 7],
-      "fennimore_smoked_tea": [0, 8],
-      "fennimore_green_tea": [0, 9],
-      "perlman_milk_chocolate": [0, 10],
-      "perlman_dark_chocolate": [0, 11]
+      "kettleby_butter_biscuits": [0, 5],
+      "millrace_sugar": [0, 6],
+      "bramble_end_plum_jam": [0, 7],
+      "tidewell_sardines_in_oil": [0, 8],
+      "tidewell_mackerel_in_tomato": [0, 9],
+      "tidewell_tuna_chunks": [0, 10],
+      "fennimore_smoked_tea": [0, 11],
+      "fennimore_green_tea": [0, 12],
+      "perlman_milk_chocolate": [0, 13],
+      "perlman_dark_chocolate": [0, 14],
+      "perlman_nut_bar": [0, 15],
+      "perlman_wafer_bar": [0, 16],
+      "perlman_caramel_chews": [0, 17]
     }
   },
   "cartons": {
@@ -31,13 +37,19 @@
       "osk_chopped_tomatoes": [0, 2],
       "osk_butter_beans": [0, 3],
       "fennimore_breakfast_tea": [0, 4],
-      "tidewell_sardines_in_oil": [0, 5],
-      "tidewell_mackerel_in_tomato": [0, 6],
-      "tidewell_tuna_chunks": [0, 7],
-      "fennimore_smoked_tea": [0, 8],
-      "fennimore_green_tea": [0, 9],
-      "perlman_milk_chocolate": [0, 10],
-      "perlman_dark_chocolate": [0, 11]
+      "kettleby_butter_biscuits": [0, 5],
+      "millrace_sugar": [0, 6],
+      "bramble_end_plum_jam": [0, 7],
+      "tidewell_sardines_in_oil": [0, 8],
+      "tidewell_mackerel_in_tomato": [0, 9],
+      "tidewell_tuna_chunks": [0, 10],
+      "fennimore_smoked_tea": [0, 11],
+      "fennimore_green_tea": [0, 12],
+      "perlman_milk_chocolate": [0, 13],
+      "perlman_dark_chocolate": [0, 14],
+      "perlman_nut_bar": [0, 15],
+      "perlman_wafer_bar": [0, 16],
+      "perlman_caramel_chews": [0, 17]
     }
   }
 }

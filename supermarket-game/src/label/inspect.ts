@@ -58,6 +58,7 @@ function examine(print: (options: PrintOptions) => Print, area: Area, limits: Li
     const place = [area.front, ...area.sides].find((side) => contains(inset(side, MARGIN), line.box));
     if (!place) complain(line, 'leaves the side it stands on');
     else if (line.role !== 'small' && place !== area.front) complain(line, 'should be on the front');
+    else if (line.role !== 'small' && !contains(area.read, line.box)) complain(line, 'runs round the curve');
     const least = Math.max(limits.smallest, (limits.size[line.role] ?? 0) * area.tall);
     if (line.size < least - 0.05) complain(line, `is ${line.size.toFixed(1)} mm large, but should have ${least.toFixed(1)} mm`);
   }

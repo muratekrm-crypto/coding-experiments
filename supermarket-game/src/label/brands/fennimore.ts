@@ -58,7 +58,7 @@ function stripe(from: number, to: number, height: number, field: (x: number, y: 
 export const brand: LabelBrand<FennimoreLabel> = {
   id: 'fennimore',
   faces: [ITALIC],
-  draw(press, { product, label }) {
+  draw(press, { product, label, maker }) {
     const { area, paper } = press;
     const [teal, gold, tea] = label.inks;
     const field = fields[label.stripes];
@@ -72,7 +72,7 @@ export const brand: LabelBrand<FennimoreLabel> = {
     if (label.stripes === 'leaf') twig(press, tea, paper);
     cup(press, label.inks);
     label.lines.forEach((line, i) => press.text(teal, line, { face: ITALIC, size: 25.2, x: CUP, y: 71.6 + i * 18.4, align: 'middle', role: 'name' }));
-    press.text(paper, 'Fennimore', { face: ITALIC, size: 13.5, x: 8, y: 106, role: 'brand' });
+    press.text(paper, maker, { face: ITALIC, size: 13.5, width: 66, x: 8, y: 106, role: 'brand' });
     press.text(paper, product.size, { face: ITALIC, size: 9, x: 142, y: 106, align: 'right' });
     if (area.quiet[0]) card(press, area.quiet[0], label, product.id);
   },
@@ -80,7 +80,7 @@ export const brand: LabelBrand<FennimoreLabel> = {
     inks: ({ inks: [, , tea] }) => ['cocoa', tea],
     face: ITALIC,
     name: ({ lines }) => lines,
-    sign: (press, ink) => press.text(ink, 'Fennimore', { face: ITALIC, size: 42, x: 0, y: 0, role: 'brand' }),
+    sign: (press, ink, maker) => press.text(ink, maker, { face: ITALIC, size: 42, width: 186, x: 0, y: 0, role: 'brand' }),
     picture(press, { label }) {
       const [dark, tea] = press.inks as [Ink, Ink];
       if (label.stripes === 'sun') press.fill(tea, circle(-6, -8, 27));

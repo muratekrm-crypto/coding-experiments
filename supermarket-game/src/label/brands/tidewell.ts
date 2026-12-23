@@ -24,7 +24,6 @@ export interface TidewellLabel extends Label {
   after: string;
 }
 
-const MAKER = 'Tidewell, East Mole, Ternsea.';
 
 /** The name stands between these; the fish is 100 long. */
 const words: Record<FishKind, readonly [from: number, to: number]> = { sardine: [7, 79], mackerel: [8, 79], tuna: [12, 78] };
@@ -32,28 +31,28 @@ const words: Record<FishKind, readonly [from: number, to: number]> = { sardine: 
 export const brand: LabelBrand<TidewellLabel> = {
   id: 'tidewell',
   faces: [TALL, PLAIN],
-  draw(press, { product, label }) {
+  draw(press, { product, label, maker }) {
     const [navy, light, strong] = label.inks;
     const { w, h } = press.area;
     const row = { from: 0, to: w, floor: h, long: 44 };
     waves(press, strong, press.paper, { ...row, y: 33, shift: 4 });
     waves(press, light, press.paper, { ...row, y: 47, shift: 26 });
     waves(press, strong, press.paper, { ...row, y: 61, shift: 10 });
-    press.move({ x: 14, y: 58, turn: -0.17, scale: 1.2 }, () => named(press, label));
+    press.move({ x: 11, y: 58, turn: -0.17, scale: 1.16 }, () => named(press, label));
     waves(press, light, press.paper, { ...row, y: 77.4, shift: 38, cuts: false });
-    press.text(navy, 'Tidewell', { face: TALL, size: 13.5, x: 14, y: 17.6, role: 'brand' });
+    press.text(navy, maker, { face: TALL, size: 13.5, width: 58, x: 14, y: 17.6, role: 'brand' });
     press.text(navy, label.after, { face: TALL, size: 12.5, x: 125, y: 86.4, align: 'right', role: 'more' });
     const small = { face: PLAIN, size: 3.8, leading: 1 };
-    smallMarks(press, navy, 77, 7.2, 6.4, product.id);
-    press.text(navy, product.size, { face: TALL, size: 7, x: 125, y: 13.6, align: 'right' });
-    press.text(navy, label.use, { ...small, x: 125, y: 18.4, align: 'right' });
-    column(press, navy, { x: 13.5, y: 0, w: 70, h: 87.8 }, [label.aside, label.contents, `${MAKER} ${label.number}`], { ...small, foot: true });
+    smallMarks(press, navy, 72, 7.2, 6.4, product.id);
+    press.text(navy, product.size, { face: TALL, size: 7, x: 118, y: 13.6, align: 'right' });
+    press.text(navy, label.use, { ...small, x: 118, y: 18.4, align: 'right' });
+    column(press, navy, { x: 13.5, y: 0, w: 70, h: 87.8 }, [label.aside, label.contents, `${maker}, East Mole, Ternsea. ${label.number}`], { ...small, foot: true });
   },
   carton: {
     inks: ({ inks: [navy, , strong] }) => [navy, strong],
     face: TALL,
     name: ({ word, after }) => [word, after],
-    sign: (press, ink) => press.text(ink, 'Tidewell', { face: TALL, size: 36, x: 0, y: 0, role: 'brand' }),
+    sign: (press, ink, maker) => press.text(ink, maker, { face: TALL, size: 36, width: 186, x: 0, y: 0, role: 'brand' }),
     picture(press, { label }) {
       const [navy, strong] = press.inks as [Ink, Ink];
       const row = { from: -50, to: 50, floor: 50, long: 40 };

@@ -54,7 +54,7 @@ const inks: Record<PictureName, Inks> = {
 };
 
 const SIDE = 124;
-const square: Area = { map: 'face', w: SIDE, h: SIDE, tall: SIDE, front: { x: 0, y: 0, w: SIDE, h: SIDE }, sides: [], quiet: [] };
+const square: Area = { map: 'face', w: SIDE, h: SIDE, tall: SIDE, front: { x: 0, y: 0, w: SIDE, h: SIDE }, read: { x: 0, y: 0, w: SIDE, h: SIDE }, sides: [], quiet: [] };
 
 /** Fills the sheet with all of them, or with those named. */
 export function drawAll(ctx: CanvasRenderingContext2D, width: number, height: number, only: readonly string[] = []): void {

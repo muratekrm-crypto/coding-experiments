@@ -179,7 +179,7 @@ export class Press {
     const extent = measure(ctx, text, face, track);
     const wide = extent.right - extent.left;
     const [byWidth, byHeight] = [(lettering.width ?? Infinity) / wide, (lettering.height ?? Infinity) / extent.up];
-    const size = lettering.size ?? Math.min(byWidth, byHeight);
+    const size = Math.min(lettering.size ?? Infinity, byWidth, byHeight);
     if (!(size > 0 && size < Infinity)) throw new Error(`"${text}" needs a size, a width or a height`);
     const start = -extent.left * size - (align === 'left' ? 0 : wide * size * (align === 'middle' ? 0.5 : 1));
     const place: Box = { x: start + extent.left * size, y: -extent.up * size, w: wide * size, h: (extent.up + extent.down) * size };
