@@ -19,7 +19,7 @@ export function newRun(setup: RunSetup): RunState {
     day: setup.day ?? 0, slot: setup.slot ?? 0, keeper: setup.keeper ?? '', seasons: [...(setup.seasons ?? [])], themes: [...(setup.themes ?? [])],
     favours: setup.favours ?? 0, biscuits: setup.biscuits ?? BISCUITS, deck, nextUid: deck.length,
     stools: [...(setup.stools ?? [])], stoolRoom: keeper?.stools ?? STOOLS, guest: '',
-    takings: 0, sales: [], mem: {}, queue: [...setup.queue], haggle: null, end: '',
+    takings: 0, sales: [], mem: {}, queue: [...setup.queue], haggle: null, week: null, end: '',
   }
 }
 
@@ -57,7 +57,7 @@ export function startHaggle(run: RunState, cust: string, goods: string, emit?: E
     actors: actorsFor(run, cust, goods),
     marks: { skip: false, stay: false, quick: 0, more: [], farther: 0, twice: 0 },
     held: [], history: [], all: newTally(), on: newTally(), soft: { now: 0, goal: customer.soft.goal },
-    looks: [], grab: false, shook: null, last: null, lastPays: 1, spent: 0, out: false, dizzy: false, happened: 0, result: null,
+    looks: [], grab: false, shook: null, last: null, lastPays: 1, spent: 0, out: false, dizzy: false, homesFrom: [], happened: 0, result: null,
   }
   for (const owner of owners(plainHand(run, undefined), 'setup')) owner.rule.setup!(owner)
   s.worth = Math.round(s.worth)

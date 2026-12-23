@@ -52,7 +52,7 @@ function join(h: Hand): void {
   s.marks.more = []
   s.marks.quick = 0
   s.held = []
-  s.shook = { price: priceOf(s), coins: s.coins, mult: s.mult, shakes: 0, risky: 0, times: 1, more: 0, later: 0 }
+  s.shook = { price: priceOf(s), coins: s.coins, mult: s.mult, shakes: 0, risky: 0, times: 1, more: 0, later: 0, risks: [] }
   s.phase = 'shake'
   onePile(h)
   if (h.emit) h.emit({ e: 'reach', price: s.shook.price, tile: s.tile, pile: s.pile.length })
@@ -75,6 +75,7 @@ export function shake(h: Hand, odds: Breakers = findBreakers(h.run)): void {
   const risky = odds.breaks > 0
   shook.shakes++
   if (risky) shook.risky++
+  shook.risks = [...shook.risks, Math.round(100 * odds.breaks / odds.of) / 100]
   const pay = shakePay(h, odds)
   if (h.emit) h.emit({ e: 'shake', n: shook.shakes, r: shareOf(pay), breakers: odds.breaks, of: odds.of })
   const card = s.cards[s.pile.at(-1)!]!
