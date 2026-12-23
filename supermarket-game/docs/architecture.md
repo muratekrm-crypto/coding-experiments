@@ -42,7 +42,7 @@ supermarket-game/
 
 ## 4. Conventions
 
-- Metres, seconds, radians. Y is up. The street is z > 0, the shop z < 0, x to the right when looking at the shop from the street (`content.md`, A).
+- Metres, seconds, radians. Y is up. The street is z > 0.5, the shop z < 0, x to the right when looking at the shop from the street. Walls are 0.5 m thick and fill whole cells of the furniture grid (`content.md`, A).
 - A piece of furniture has its origin in the middle of its footprint on the floor and faces +z at rotation 0. `rot` counts quarter turns counter-clockwise seen from above.
 - A package has its origin at the bottom centre; the middle of its label faces +z.
 - In Blender the front faces −Y and Z is up; the exporter converts.
@@ -72,7 +72,18 @@ interface SimSystem {
 ```
 
 - Each system owns one branch of `WorldState` and is the only one that writes there; others ask through helper functions it exports or through events.
-- Order of a tick: clock, weather, street, arrivals, minds, movement, attention, tills, staff, goods, money, story, statistics.
+- Types grow by declaration merging, so that a feature brings its own state, commands and events in its own file:
+
+```ts
+// src/sim/systems/orders.ts
+declare module '../types' {
+  interface WorldState { orders: OrdersState }
+  interface CommandMap { 'order.place': { lines: OrderLine[]; express?: boolean } }
+  interface EventMap   { 'order.placed': { id: number; cost: number } }
+}
+```
+
+- Order of a tick: clock, weather, street, arrivals, minds, movement, attention, tills, staff, goods, money, story, statistics. The list is `src/sim/systems/index.ts`, one line per system.
 - `rng(stream)` gives every system its own random stream, saved with the state, so that a new feature does not change old days.
 - The player is part of the state: once per tick the game sends `player.pose`. Distance rules are checked there (reach 2.6 m) except for bots.
 - Speed target: a full day with 150 customers in under 2 s in Node on this machine.
@@ -83,7 +94,7 @@ interface SimSystem {
 
 ### 5.1 Shelves, slots, packing
 
-`src/data/specs/furniture.json` holds the measurements that model, simulation and pointer share: size, levels (height, depth, width, clearance, side), slots per level, access sides, sight height, storage type. `src/data/specs/packages.json` holds size, stacking and label area of the 26 package shapes.
+`src/data/specs/furniture/<group>.json` holds the measurements that model, simulation and pointer share: size, levels (height, depth, width, clearance, side), slots per level, access sides, sight height, storage type. `src/data/specs/packages.json` holds size, stacking and label area of the 26 package shapes.
 
 - A **slot** is one stretch of one level for one product: `furnitureId:level:index`. It stores `product, count, pulled, price tag state, batches`.
 - `pack(slotSize, package)` in `src/shared/packing.ts` returns columns, rows, stacking, capacity and the position of every unit, ordered from the front and top. Units occupy positions `pulled` to `pulled + count − 1`. Customers take the first ones, so gaps open at the front; facing up sets `pulled` to 0. Simulation, renderer and hands use the same function.
@@ -126,6 +137,40 @@ Modules are listed in `src/modules.ts`, one line each. A module may offer an int
 - **Quality levels** (low, medium, high) change resolution, shadow size, anti-aliasing and extras, never game rules. Automatic mode watches frame time and changes resolution first.
 - **Never** allocate per frame in hot paths; no per-item objects for goods; dispose what is removed.
 
+### 7.1 Packs
+
+A pack is one `.wasm` file (section 8 says why): the 8 bytes of an empty module, then a custom section named `sc` whose content is
+
+```
+"SCPK"   u32 version (1)   u32 flags (bit 0: body is raw deflate)   u32 jsonBytes   json   body
+```
+
+The body is a row of typed arrays. The JSON says `{ kind, name, blocks: { [name]: { type, n, off, filter? } }, meta }` with `type` one of `f32 u32 u16 i16 u8 i8`, `off` in bytes and a multiple of 4, `filter` optionally `shuffle` (bytes regrouped by position to compress better). `art/kit/pack.py` and `tools/lib/pack.mjs` write packs, `src/render/pack.ts` reads them, one test compares all three.
+
+Kinds: `solids` (furniture, building, props), `goods` (packages and loose goods), `people` (skeleton, parts, clips), `sounds` (encoded clips).
+
+### 7.2 Vertices
+
+All meshes of a pack share the blocks `position, normal, uv, mat, index`; `meta.meshes[name]` gives `lods: [{ v: [first, count], i: [first, count] }]`, `bounds`, `sockets` (named points with a heading) and `moving` (parts with their own pivot, such as a door or a lever).
+
+| Block | Type | Content |
+|---|---|---|
+| `position` | f32 × 3 | metres |
+| `normal` | i16 × 4, normalised | xyz normal, w openness (1 open, 0 fully shaded corner), baked |
+| `uv` | f32 × 2 | detail coordinates in metres; on label faces 0 to 1 over the label, u right, v up |
+| `mat` | u8 × 4 | material number, colour slot (0 fixed, 1 to 3 chosen per piece), edge (how convex, for wear and highlights), flags (1 label, 2 lamp glass, 4 glass, 8 cloth that sways) |
+| `joints`, `weights` | u8 × 4 each | people only, weights normalised |
+
+`src/data/specs/materials.json` lists the materials: number, name, ink, roughness, metal, coat, grain (name of a layer in the detail texture array), grain size and strength. Blender code refers to materials by name.
+
+### 7.3 People
+
+One skeleton for everybody, about 30 joints with Unreal-style names (`pelvis, spine_01 … head, clavicle_l, upperarm_l, lowerarm_l, hand_l, thumb_l, fingers_l, thigh_l, calf_l, foot_l, ball_l`, the same with `_r`). A person is a recipe: body, head, hair, garments, accessories, inks, height, walk style. Parts of all people sit in one batch, joint matrices in one texture. The hands of the player have their own skeleton with full fingers.
+
+### 7.4 Labels
+
+Sheets of 2048 × 2048 with 32 labels of 512 × 256, cut into the layers of the array at load time. `labels/index.json` maps a product to sheet and cell.
+
 ## 8. Files the page may use
 
 Tested against the real viewer's own copy in December 2026:
@@ -159,7 +204,8 @@ interface TestApi {
 
 - Presets are named situations built through commands or data (`day1`, `slice`, `week2_rush`, `full_shop`, `night`), usable by every test.
 - `tools/shot` takes pictures (stage or preset, camera, hour, size), `tools/strip` makes strips of consecutive frames, `tools/day` plays whole days through the API or with real mouse and keyboard only, `tools/bots` runs weeks without graphics and prints money, unlocks and problems, `tools/loudness` measures every sound, `tools/perf` checks budgets.
-- Rendering here is done in software: about a quarter of a second per picture at 1280 × 720. Tests must step time, never wait for it, and use small pictures unless a person will look at them. At most two browsers with 3D at once on this machine.
+- Rendering here is done in software: about a quarter of a second per picture at 1280 × 720. Tests must step time, never wait for it, and use small pictures unless a person will look at them.
+- **Two render slots.** Everything that draws 3D (browser or Blender with Cycles) starts through `node tools/slot.mjs -- <command>`, which waits for one of two locks kept in the shared `.git` folder, so all worktrees together never draw more than two pictures at once. The tools above do this by themselves.
 
 ## 10. Saves
 

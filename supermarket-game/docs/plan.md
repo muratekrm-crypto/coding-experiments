@@ -1,0 +1,841 @@
+# Small Change: plan
+
+Everything that has to be done, in order, with proof for each step. A new session can carry on from this file alone: read `brief.md`, then this file from the top, then continue with the first open task whose dependencies are done.
+
+**Now:** milestone 1, foundation.
+**Published build:** none yet. *(Artifact link, slug and version go here.)*
+
+## How to run it
+
+**Levels.** Every task has a level for how hard it is to get right, and runs in its own subagent with these settings:
+
+| Level | Meaning | `model` / `effort` |
+|---|---|---|
+| 5 | core architecture, or several systems that have to work together | `opus` / `max` |
+| 4 | one complex system with tricky behaviour, or art the whole game is judged by | `opus` / `xhigh` |
+| 3 | a clear feature with some design choices | `opus` / `high` |
+| 2 | follows a pattern that already exists | `opus` / `medium` |
+| 1 | data, text, batches of small fixes | `sonnet` / `max` |
+
+**One task, step by step (lead).**
+
+1. Brief a new agent (Agent tool, `isolation: "worktree"`, setting `worktree.baseRef: "head"` in the user settings so that it starts from the current work). The brief names: task id, base commit, this plan's entry, documents and sections to read, files it owns, interfaces to keep, the check, the scratch folder, the two attribution lines for commits.
+2. When it hands in: read the diff summary, merge its branch into the working branch with `git merge --squash`, run `npm run check`, `npm run build` and the task's check **yourself**, look at the pictures yourself.
+3. Not good enough: send the same agent a list of what to fix. A task that fails twice goes one level up to a new agent.
+4. Good: commit as `<id>: <what exists now>`, push, set the status here, remove the worktree and its branch.
+
+Run up to five tasks at a time as long as their files do not overlap. The two render slots (`tools/slot.mjs`) keep the machine usable. Tasks in one milestone may start as soon as what they are "after" is done.
+
+**Status:** `todo`, `doing`, `check` (handed in, lead is checking), `done`, `redo` (failed once).
+
+**Closing a milestone.** All tasks done, then:
+
+1. *Play it.* `tools/day` plays full days from opening to closing through the test API, with cash and card, saving and loading in between; at least one of the days with real mouse and keyboard events only.
+2. *Look at it.* Same views every time (`tools/shot --set milestone`): shop from the door, aisle at eye height, shelf at 1 m, a face at 1.5 m, till, street, interface pages, morning and evening. Side by side with the reference pictures (scratch folder only), judged on finish, detail and light. Strips of consecutive frames for movement.
+3. *Listen to it.* `tools/loudness` and the event log: every action has its sound, levels as in `style.md` 4. Write down what the user should listen for.
+4. *Balance it.* `tools/bots`: careless, average and expert players over the weeks that exist so far. Nobody stuck, nobody broke without warning, nobody without a goal.
+5. *Review it.* A new agent that has not seen the code plays the build and reviews it like a strict Steam critic. Serious findings become tasks (`x-fix`), then a new review. The milestone closes when nothing serious is left.
+6. Publish to the same artifact link, send the user two or three pictures and a few lines in Turkish, write the results into `reviews.md`, read `brief.md` again, go on.
+
+---
+
+# Milestone 1: the slice
+
+*Ends with:* one aisle, one checkout, a few customers and the opera glasses, at final quality.
+
+## A. Foundation
+
+#### A01 Core
+Level 5 · after: none · **todo**
+**Goal.** The project and the kernel every feature plugs into: Vite, strict TypeScript, Vitest, lint; shared helpers (random streams, money, grid, packing, text); `WorldState`, commands, events, systems, clock; types and validation for all content; first specs for rooms, furniture, packages, materials; module list, main loop with fixed ticks and interpolation; test API; pack container in Python and TypeScript; `tools/slot`, `tools/setup.sh`, `tools/shot`.
+**Files.** Root configuration, `index.html`, `src/main.ts`, `src/modules.ts`, `src/shared/**`, `src/sim/{types,kernel,registry}.ts`, `src/sim/systems/{index,clock}.ts`, `src/data/**`, `src/test/**`, `src/render/pack.ts`, `art/kit/pack.py`, `tools/{slot,shot}.mjs`, `tools/setup.sh`, `tools/lib/**`, `tests/core/**`.
+**Check.** `npm run check` under a minute, `npm run build` clean. Same seed and commands give the same state hash after a day, another seed does not. `pack()` keeps every package on every shelf inside its slot, without overlap, ordered front to back (property test). A pack written in Python reads back the same in TypeScript. Four `shot` calls at once never run more than two browsers.
+
+#### A02 Engine and material
+Level 5 · after: A01 · **todo**
+**Goal.** The renderer: one world material fed by the material table, colour slots and a detail texture array; packs into batches; building shell from the room data with openings; moving parts; highlight; sun with a stable shadow map; sky and hour curves; anti-aliasing, tone and optional extras; quality levels with automatic resolution; the `look` interface through which a treatment replaces shading, grading and finishing.
+**Files.** `src/render/**` except `goods/ light/ people/ street/ hands/ fx/`, `src/stages/furniture.ts`, `art/textures/**`, `public/tex/**`, `tests/render/**`.
+**Check.** 300 pieces of furniture in at most 25 draw calls. Pictures at 8, 12, 17 and 21 o'clock hold up next to each other. Context loss, resize and 200 rounds of adding and removing leave texture and geometry counts where they were. No console message.
+
+#### A03 Light
+Level 4 · after: A02 · **todo**
+**Goal.** Light that explains the room: sky and sun through the real windows, bounced from floor and walls, stopped by walls and furniture; lamps with reach; computed in a worker when layout or hour changes and blended over; contact shade under and inside furniture.
+**Files.** `src/render/light/**`, `tests/light/**`.
+**Check.** A closed room without lamps is almost dark; a window lights the floor near it first; a moved shelf moves its shade; no light through walls in four test pictures; an update takes under 1.5 s here and never blocks a frame.
+
+#### A04 Goods on shelves
+Level 4 · after: A02, A10 · **todo**
+**Goal.** Everything for sale drawn from state: on shelves, in cartons, in baskets, on the belt; instanced by shape and distance, label layers, shade inside the shelf, price tags with real digits; units that fly in, settle, are taken, slide forward, driven by events.
+**Files.** `src/render/goods/**`, `src/stages/goods.ts`, `tests/goods/**`.
+**Check.** 7,000 visible units in at most 80 draw calls and 500,000 triangles. Every unit stands where `pack()` says. Strips of a pour, a take and a face-up show no popping. Half a day of trade leaves no leak.
+
+#### A05 Art kit
+Level 4 · after: A01 · **todo**
+**Goal.** The workshop for all solid art: a Python library over Blender with chunky bevelled building blocks, materials by name, baked openness and edges, light versions, sockets and moving parts, a checker for budgets and mistakes, preview sheets. Proven on final-quality pieces: wall shelf, low aisle shelf, carton, shop door, tin, jar, box, pillow bag, bottle.
+**Files.** `art/kit/**` (except `pack.py`), `art/build.py`, `art/furniture/shelving/{wall_shelf,low_aisle}.py`, `art/building/door.py`, `art/goods/{tin,jar_small,box_medium,pillow_bag,bottle_glass,carton}.py`, `public/packs/**`.
+**Check.** A full build in under a minute. Sizes match the specs to 5 mm. The checker finds planted mistakes. The preview sheet passes `style.md` 5.
+
+#### A06 People: body, skeleton, clips
+Level 5 · after: A05 · **todo**
+**Goal.** The pipeline that makes every person: one skeleton; bodies in several builds and ages; heads with real features; garments with thickness that follow the body; hair; weights; clips from the two CC0 libraries retargeted and edited, plus our own (reach high, middle, low, basket, pay, look around, carry); recipes that assemble a person. Two finished people as proof.
+**Files.** `art/people/**`, `art/sources.json`, `tools/fetch-sources.mjs`, `public/packs/people*`, `src/data/specs/people/**`.
+**Check.** Turntables and strips of walk, reach low and high, carry, pay and talk for both people: no broken joints, no cloth through skin, planted feet, a face one would remember. Within the triangle budget.
+
+#### A07 People in motion
+Level 4 · after: A02, A06 · **todo**
+**Goal.** People on screen from state: one batch for all parts, joint matrices in a texture, blending, steps matched to speed, planted feet, turns, look-at, reach to a real slot, breathing and blinking, faces, distance versions.
+**Files.** `src/render/people/**`, `src/stages/people.ts`, `tests/people/**`.
+**Check.** 60 people in at most 6 draw calls and 2 ms of script per frame here. Strips: start, walk, turn, stop, reach, return, at three speeds; foot drift under 2 cm.
+
+#### A08 First person
+Level 4 · after: A02 · **todo**
+**Goal.** Being there: input with rebinding, pointer lock and the free cursor when it is refused, camera with weight, crouch, collision with furniture and people, one interaction system with targets, prompts and hold actions, carrying.
+**Files.** `src/game/{input,camera,move,interact,carry}/**`, `tests/game/**`.
+**Check.** With real events: walk round the shop without getting stuck, along furniture edges at every angle, aim at each kind of target. The same tour with pointer lock refused. Prompt and highlight change in the same frame as the aim.
+
+#### A09 Interface kit
+Level 3 · after: A01 · **todo**
+**Goal.** Ink on paper: tokens, subset fonts, the florin sign, slips, tags, tickets, receipts, buttons, lists, tabs, dialogs, focus and keyboard handling, screen manager, first HUD, prompt, first 32 icons, text size and reduced motion.
+**Files.** `src/ui/**`, `src/stages/interface.ts`, `public/fonts/**`, `tests/ui/**`.
+**Check.** The stage page at 1280 × 720 and 1920 × 1080, at 100 and 150 % text, passes `style.md` 2 item by item. Everything reachable by keyboard. Contrast measured.
+
+#### A10 Shop simulation
+Level 4 · after: A01 · **todo**
+**Goal.** The shop as rules: rooms, furniture, slots, cartons, pouring, taking, sweeping, facing up; orders and deliveries; costs, fair prices and tags; money book; phases of the day; statistics.
+**Files.** `src/sim/systems/{shop,slots,cartons,orders,prices,money,day,stats}.ts`, `src/data/economy.ts`, `tests/sim/shop*`.
+**Check.** Nothing appears or vanishes: goods and money add up after 10,000 random valid and invalid commands. Every refusal has a reason. A day runs from morning to evening by commands alone.
+
+#### A11 Walking
+Level 4 · after: A01 · **todo**
+**Goal.** Bodies that move like people: walk grid with clearance, routes, keeping right, waiting, squeezing past, queue places, doors, prams and wheelchairs that need width.
+**Files.** `src/sim/nav/**`, `src/sim/systems/{bodies,movement}.ts`, `tests/sim/nav*`.
+**Check.** 40 people in the full shop for a day: nobody stuck for more than 5 s, no overlap over 10 cm for more than 0.5 s, no walking through furniture; changing the layout while they walk works; under 0.4 ms per tick.
+
+#### A12 Eyes and minds
+Level 5 · after: A10, A11 · **todo**
+**Goal.** Big idea one as a simulation: attention exactly as in `design.md` 2.1; shopping lists, routes, noticing, considering, reaching, substitutes, baskets, budgets, patience, the visit's score, remarks; first kinds of passer-by; arrival waves; the numbers for glasses and day sheet.
+**Files.** `src/sim/systems/{attention,minds,arrivals}.ts`, `src/data/{attention,kinds}.ts`, `tests/sim/minds*`, `tools/lab-attention.mjs`.
+**Check.** Tables from 200 simulated days: tea at eye level outsells tea at the floor by the factors of the design; children reverse it; light, facings, gaps, ends and pairings each move sales in the right direction; a thoughtful layout earns 1.6 to 2.2 times a careless one. A day with 150 customers in under 2 s.
+
+#### A13 The till
+Level 3 · after: A10 · **todo**
+**Goal.** Checkout as rules: queue, belt, scan, weigh, cash with real coins and notes, change right, short and over, neat change, card, patience, abandoned baskets, player and staff alike.
+**Files.** `src/sim/systems/tills.ts`, `src/shared/coins.ts`, `tests/sim/till*`.
+**Check.** Money adds up in 2,000 random checkouts with every kind of mistake. Smallest change is found for every amount. A till can be taken over in the middle.
+
+#### A14 Sound engine
+Level 4 · after: A01 · **todo**
+**Goal.** The ear: buses, places in the room, distance, walls, room size; sounds bound to events in small maps; variants; notes that climb in the key of the song; ducking; captions; packs built from CC0 clips and our own synthesis; the loudness tool. First 60 sounds.
+**Files.** `src/audio/**`, `art/sound/**`, `tools/loudness.mjs`, `public/audio/**`, `tests/audio/**`.
+**Check.** The loudness table passes `style.md` 4.2. An event log of a scripted day has a sound for every audible event. Offline renders show no clicks and no clipping with 30 sounds at once.
+
+#### A15 Label engine
+Level 4 · after: A01 · **todo**
+**Goal.** Packaging as a system: brands as graphic ideas with rules, illustrations from shapes, layout for wraps and faces, small print, printing character; builds sheets for the game and preview rows. Four brands, twelve products at final quality.
+**Files.** `src/label/**`, `art/labels/**`, `public/labels/**`, `src/stages/labels.ts`, `tests/label/**`.
+**Check.** Each label is read correctly by an agent that sees it at the size it has at 2 m. Four brands side by side look like four companies. Sheets rebuild identically.
+
+#### A16 Saves
+Level 3 · after: A10 · **todo**
+**Goal.** A shop that survives: codec, slots, header with picture, rolling backups, migrations, blocked storage, hot reload, golden saves.
+**Files.** `src/save/**`, `tests/save/**`, `tests/golden/**`.
+**Check.** Save, load, continue equals never having saved (state hash after a further day). A cut-off or damaged save falls back to the last good one and says so. Works with storage blocked.
+
+#### A17 Test tools
+Level 3 · after: A12, A13 · **todo**
+**Goal.** The machines that play: day player through the API, driver with real mouse and keyboard, bots with three characters that run weeks without graphics, strips, budget check, milestone picture set, publish check against the rules in `architecture.md` 8.
+**Files.** `tools/{day,hands,bots,strip,perf,publish-check}.mjs`, `tools/bots/**`, `tests/tools/**`.
+**Check.** Each tool runs and fails when it should: a planted leak, a planted silent action, a file type that is not served, a bot that goes broke.
+
+## B. Slice at final quality
+
+#### B01 Goods of the slice
+Level 4 · after: A04, A05, A15 · **todo**
+**Goal.** Sixteen products of the lines G1, G2, G5 and S1 as finished objects: shapes, labels, open cartons with printed sides, baskets and bags with goods in them.
+**Files.** `src/label/{brands,products}/**` (their own files), `art/goods/**` (their own files), `src/data/products/{groceries,sweets}.ts`.
+**Check.** Pictures at 0.6, 2 and 4 m in morning light and under a lamp; a full aisle; next to the reference. `style.md` 1.6 holds for each.
+
+#### B02 Furniture of the slice
+Level 4 · after: A05 · **todo**
+**Goal.** Everything that stands in the slice: shelf family, aisle end, basket stack, Dot's counter with the old till, drawer, scanner, short belt, scale, card imprinter, bags; storage rack, pendant and globe lamp, department sign, wall clock, radio.
+**Files.** `art/furniture/**` (their own files), `src/data/specs/furniture/**` (their own files).
+**Check.** Preview sheet and pictures in the game. All moving parts move about the right point. Budgets.
+
+#### B03 The room and the shopfront
+Level 4 · after: A03, A05 · **todo**
+**Goal.** The shop as a place with a past: floor, walls, ceiling, skirting, beams, door with bell and sign, window with lettering and reveal, back room, wires, radiator, hooks, marks where shelves once stood.
+**Files.** `art/building/**`, `src/render/building/**`.
+**Check.** Pictures from the door, the counter and the back room at four hours. An empty room must already look inviting.
+
+#### B04 The street through the glass
+Level 4 · after: A03, A05 · **todo**
+**Goal.** What one sees through the window and on the doorstep: pavement, cobbles, five dark fronts across the street, lamps, wires, a slice of harbour, sky; day, dusk and night.
+**Files.** `art/street/**`, `src/render/street/**`.
+**Check.** View from inside at four hours and from the pavement back to the shop at dusk. Budget: 60,000 triangles, 12 draw calls.
+
+#### B05 Six people
+Level 4 · after: A06, A07 · **todo**
+**Goal.** Greet Halloran, Edda Lind, Edgar Fenwick, Ivo Brandt, a school child and a commuter: finished heads, hair, clothes, signature items, walk styles.
+**Files.** `art/people/cast/**` (their own files), `src/data/cast/**` (their own files).
+**Check.** Portraits at 1.5 m, line-up at 8 m told apart by an agent from silhouettes, strips of each walk.
+
+#### B06 Hands
+Level 4 · after: A05, A08 · **todo**
+**Goal.** The player's arms and hands: model, finger skeleton, poses and moves for carrying, pouring, scanning, coins, lever, tag, broom handle, glasses; they lag, settle and react.
+**Files.** `art/hands/**`, `src/render/hands/**`, `src/stages/hands.ts`.
+**Check.** Strips of every action from the player's eye. Fingers touch what they hold. No clipping at any field of view from 50 to 80.
+
+#### B07 Stocking
+Level 4 · after: A04, A08, A10 · **todo**
+**Goal.** The first pleasure: take a carton, open it, pour, watch rows fill with rising ticks, sweep back, face up, wheel the price, stamp the carton flat.
+**Files.** `src/game/stock/**`, `src/render/fx/{pour,dust,cardboard}*`, `src/audio/map/stock.ts`.
+**Check.** With real events: fill an empty wall shelf from cartons in under 40 s of game input. Strips and event log: something moves and sounds in the same frame as every press. Nothing can be lost or doubled by fast clicking.
+
+#### B08 Checkout
+Level 5 · after: A07, A13, B02, B06 · **todo**
+**Goal.** The rhythm game nobody notices (`design.md` 6): belt, scanning by click and sweep, scale, bag, drawer, coins and notes, change, imprinter, signature, goodbye, stamp; camera, hands, goods, customer, sounds and song in one flow.
+**Files.** `src/game/till/**`, `src/ui/till/**`, `src/audio/map/till.ts`.
+**Check.** 20 customers in a row by real events, cash and card, with mistakes; 8 to 12 s for seven items; strips; every state can be left and entered again; a hundred checkouts without a leak.
+
+#### B09 Opera glasses
+Level 4 · after: A08, A09, A12 · **todo**
+**Goal.** Seeing what others see: the world fades, gaze lines, glowing shelf edges, floor paths, *seen, picked up, bought*; borrowed eyes; zoom; beautiful and readable.
+**Files.** `src/render/overlay/**`, `src/game/glasses/**`, `src/ui/glasses/**`, `src/audio/map/glasses.ts`.
+**Check.** Pictures and strips. What they show equals the numbers of the simulation (test). A stranger explains from three pictures alone which shelf is ignored and why.
+
+#### B10 Start, evening and the day sheet
+Level 3 · after: A09, A12, A16 · **todo**
+**Goal.** A frame around the slice: start screen, morning, sign on the door, closing time, day sheet printed line by line with *Small Changes*, bed, next morning.
+**Files.** `src/ui/screens/{start,daysheet}*`, `src/game/day/**`, `src/sim/systems/changes.ts`, `src/audio/map/day.ts`.
+**Check.** Three days in a row by real events. The sheet's numbers equal the books. A moved product appears with correct before and after.
+
+#### B11 Remarks and voices
+Level 3 · after: A07, A12, A14 · **todo**
+**Goal.** People one hears and reads: paper slips at the speaker, at most three, voices from syllables, mouths and brows that go with them, first 150 remarks.
+**Files.** `src/ui/remarks/**`, `src/audio/voice/**`, `art/sound/voices/**`, `src/data/text/remarks.ts`.
+**Check.** Slips never cover the crosshair or each other; six voices are told apart by their measured pitch and formants; every remark fits its cause.
+
+#### B12 Sounds of the slice
+Level 3 · after: A14 · **todo**
+**Goal.** A room one could describe with closed eyes: every action of the slice with variants, room tone, street, sea, door, till, cardboard, tins, glass, paper.
+**Files.** `art/sound/**` (their own files), `src/audio/map/{room,street,hands}.ts`.
+**Check.** No audible event without a sound; spectrograms and loudness; no variant repeats twice in a row.
+
+#### B13 Music workshop and three pieces
+Level 4 · after: A14 · **todo**
+**Goal.** Instruments, players and a room in Python: plucked, struck, blown and electric sounds that hold up alone, timing and dynamics of people, mixing. *Small Change*, *Low Tide Bossa*, *Cash Up*, with chord tracks.
+**Files.** `art/music/**`, `public/audio/music/**`, `src/audio/{music,radio}.ts`.
+**Check.** Seamless loops, loudness, spectra next to real recordings' typical balance, no masking of the till; score review by an agent that reads the notes; the till's notes fit the chords.
+
+#### B14 Look A: Enamel
+Level 4 · after: B01, B02, B03, B04, B05 · **todo**
+
+#### B15 Look B: Print
+Level 4 · after: as B14 · **todo**
+
+#### B16 Look C: Model town
+Level 4 · after: as B14 · **todo**
+**Goal (each).** The slice in this treatment (`style.md` 1.7) as far as it can be taken: shading, light, texture, line, grading, faces, movement style. Same rooms, goods and people.
+**Files (each).** `src/render/look/{enamel,print,model}/**`, `art/textures/{enamel,print,model}/**`.
+**Check (each).** The same eight pictures and three strips from each; measured cost. The lead compares by the criteria in `style.md` 1.7, decides, and writes the decision there.
+
+#### B17 The chosen look everywhere
+Level 4 · after: B14 to B16 · **todo**
+**Goal.** The winner, with the best ideas of the others, becomes the only look: all slice assets tuned to it, rules written into `style.md` 1.7 by the lead, the others removed.
+**Files.** `src/render/look/**`, touch-ups in `art/**`.
+**Check.** Milestone picture set. Nothing in any picture belongs to another style.
+
+#### B18 Feel
+Level 4 · after: B07 to B13, B17 · **todo**
+**Goal.** One pair of hands goes over the whole slice: timing, easing, camera, weight, sound offsets, first minute, transitions, until every action answers and nothing feels stiff.
+**Files.** Any file of the slice; no other task runs on them meanwhile.
+**Check.** Before and after strips of twelve actions; latency from press to first change is one frame for all of them.
+
+#### B19 Critic
+Level 4 · after: B18, A17 · **todo**
+**Goal and check.** See *Closing a milestone*, step 5.
+
+---
+
+# Milestone 2: the first week
+
+*Ends with:* days 1 to 7 as a real beginning, except the people of milestone 3.
+
+#### C01 Title, shops, settings, pause
+Level 3 · after: B19 · **todo**
+**Goal.** Title over the living shop at dusk, five shops with pictures, all settings of `design.md` 17 including key bindings, pause, credits.
+**Files.** `src/ui/screens/{title,shops,settings,pause,credits}*`, `src/settings.ts`.
+**Check.** By keyboard and by mouse; every setting has its effect at once and survives a reload.
+
+#### C02 The Curlew: orders, prices, money
+Level 4 · after: B19 · **todo**
+**Goal.** The store computer as a machine one likes to use: boot, tabs, keyboard; order page with stock, sales and tomorrow; price page; money page.
+**Files.** `src/ui/curlew/**`, `art/furniture/storage/desk_curlew.py`.
+**Check.** A typical day-seven order in under 60 s by real events. All numbers equal the books.
+
+#### C03 Clipboard, goals, HUD
+Level 3 · after: B19 · **todo**
+**Goal.** Tab: goals, warnings, quick order, notes, while walking. HUD that fades. Goal system from data.
+**Files.** `src/ui/{clipboard,hud}/**`, `src/sim/systems/goals.ts`, `src/data/goals.ts`.
+**Check.** Goals complete exactly when they should, also after loading. HUD is quiet for ten idle seconds.
+
+#### C04 Week, rent and power
+Level 3 · after: B19 · **todo**
+**Goal.** Weekdays with their character, Sunday hours, rent, electricity by appliance, week sheet.
+**Files.** `src/sim/systems/{week,bills}.ts`, `src/ui/screens/weeksheet*`.
+**Check.** Three simulated weeks: books balance, warnings come by Thursday.
+
+#### C05 Cartons in the world
+Level 4 · after: B19 · **todo**
+**Goal.** Deliveries on the pavement, carrying, stacking, throwing and tumbling with physics, racks, hand truck, cardboard cage, wet cartons, Cousin Bram's van.
+**Files.** `src/game/{cartons,truck}/**`, `src/render/fx/carton*`, `art/street/van.py`, `art/furniture/storage/**` (their own files).
+**Check.** Strips of throws and stacks; a hundred cartons at rest cost nothing; nothing falls out of the world; saves keep poses.
+
+#### C06 All 180 products as data
+Level 1 · after: B19 · **todo**
+**Goal.** Every product of `content.md` E with brand, group, tier, size, shape, carton size, cost, fair price, shelf life, storage, unlock, label text.
+**Files.** `src/data/products/**`, `src/data/lines.ts`.
+**Check.** Validation passes; counts equal the content list; margins 28 to 35 %; prices are multiples of 5 and rise with quality tier.
+
+#### C07 All package shapes
+Level 3 · after: B19 · **todo**
+**Goal.** The remaining shapes of the 26, near and far, with label mapping.
+**Files.** `art/goods/**` (their own files), `src/data/specs/packages.json`.
+**Check.** Preview sheet, budgets, test label undistorted on each.
+
+#### C08 Labels I: groceries and dairy
+Level 3 · after: C06, C07 · **todo**
+**Goal.** 38 labels and their brands.
+**Files.** `src/label/{brands,products}/**` (their own files).
+**Check.** Rows of eight at 2 m; two brands never look related; spelling.
+
+#### C09 Dairy
+Level 3 · after: C04 · **todo**
+**Goal.** Fridges that hum and glow, batches with dates, sticker gun, waste, the way cold goods must not stand around.
+**Files.** `src/sim/systems/fresh.ts`, `src/game/tools/sticker*`, `art/furniture/cold/**` (their own files), `src/audio/map/cold.ts`.
+**Check.** A batch lives, gets its sticker, sells or spoils exactly by the rules; pictures of a full fridge.
+
+#### C10 Cleaning
+Level 4 · after: B19 · **todo**
+**Goal.** Footprints that show real paths, spills, dust; broom, mop, cloth in strokes; dull windows after salt; people who react.
+**Files.** `src/sim/systems/dirt.ts`, `src/render/fx/dirt*`, `src/game/tools/{broom,mop,cloth}*`, `src/audio/map/clean.ts`, `art/hands/tools/**`.
+**Check.** Strips of strokes; a floor cleaned by real events; a dirty shop measurably costs patience.
+
+#### C11 Weather I
+Level 4 · after: B19 · **todo**
+**Goal.** Sun, cloud and rain in sky, light, street, windows, sound, umbrellas and demand; forecast.
+**Files.** `src/sim/systems/weather.ts`, `src/render/weather/**`, `src/audio/map/weather.ts`.
+**Check.** Pictures and strips of each and of the change between them; demand shifts as in the data.
+
+#### C12 Street life
+Level 4 · after: B19 · **todo**
+**Goal.** Pedestrians with errands who look through the window with the same eyes and decide; the twelve kinds; arrival waves by hour and weekday.
+**Files.** `src/sim/systems/{street,arrivals}.ts`, `src/data/kinds.ts`, `src/data/text/kinds.ts`.
+**Check.** A better window measurably brings more people in, and other people. Targets of `design.md` 9 for week one.
+
+#### C13 Wardrobe for passers-by
+Level 4 · after: B05 · **todo**
+**Goal.** Bodies, heads, hair, garments and things to carry, and a generator that dresses each kind believably, for the season and the weather, without twins.
+**Files.** `art/people/wardrobe/**`, `src/data/wardrobe.ts`.
+**Check.** A crowd of forty at 3 and 8 m; no two alike; no clipping in walk, reach and crouch.
+
+#### C14 Building mode I
+Level 4 · after: C02 · **todo**
+**Goal.** Place, turn, move with goods on it, sell, undo; ghost with reasons; catalogue; who will see this shelf.
+**Files.** `src/game/build/**`, `src/ui/build/**`, `src/audio/map/build.ts`.
+**Check.** By real events: refit the shop in five minutes. No layout can block the door or trap a person.
+
+#### C15 Dot and the first seven days
+Level 4 · after: C01 to C05, C09, C14 · **todo**
+**Goal.** `design.md` 13 as a played beginning: key, light, dust sheets, notes, broom on the ceiling, first customer, opera glasses, fridge, payday, rent, café lamp. Headlines from data.
+**Files.** `src/sim/systems/{story,notes}.ts`, `src/data/story/week1.ts`, `src/data/text/dot.ts`, `src/game/intro/**`, `art/furniture/story/**`.
+**Check.** First sale within five minutes, glasses within twenty, by a script that plays like a beginner; no note over 12 words; everything can be done in the wrong order.
+
+#### C16 Sounds of the week
+Level 2 · after: C05, C09 to C15 · **todo**
+**Files.** `art/sound/**`, `src/audio/map/**` (their own files). **Check.** Coverage and loudness.
+
+#### C17 Four pieces of music
+Level 3 · after: B13 · **todo**
+**Goal.** *Terrazzo, The Clerk's Shuffle, Orange Lamps, Before Opening.* **Files.** `art/music/pieces/**`. **Check.** As B13.
+
+#### C18 Play and balance
+Level 3 · after: all above · **todo**
+**Goal.** Days 1 to 7 by real events; bots over two weeks; tuning.
+**Files.** `tools/**`, `src/data/economy.ts`. **Check.** Targets of `design.md` 9; report in `reviews.md`.
+
+#### C19 Critic
+Level 4 · after: C18 · **todo**
+
+---
+
+# Milestone 3: the regulars
+
+*Ends with:* a town of 48 people who remember, and the first helpers.
+
+#### D01 The town
+Level 5 · after: C19 · **todo**
+**Goal.** Big idea two as a simulation: 30 households with pantries, habits, budgets, memory of places and service, trust, stamps, choice between us and Bulkhead, talk between neighbours.
+**Files.** `src/sim/systems/{town,regulars}.ts`, `src/data/{households,habits}.ts`, `tests/sim/town*`.
+**Check.** Eight simulated weeks with a good, a careless and an absent shop: visits, trust and stamps move as designed; everyone eats; a moved product is searched once and learned.
+
+#### D02 Wardrobe and heads for the cast
+Level 4 · after: C13 · **todo**
+**Goal.** The remaining parts the 48 need: head shapes, ages, beards, hats, uniforms, knitwear, wheelchair, sticks, signature items.
+**Files.** `art/people/{heads,wardrobe,items}/**`.
+**Check.** Part sheets; every part on three bodies in motion.
+
+#### D03, D04, D05 The cast I, II, III
+Level 4 each · after: D02 · **todo**
+**Goal.** 14 or 15 people each: recipe, portrait, walk, signature.
+**Files.** `art/people/cast/**`, `src/data/cast/**` (their own files).
+**Check.** Portrait sheet, silhouettes told apart at 8 m, strips.
+
+#### D06 Faces and gestures
+Level 4 · after: C13 · **todo**
+**Goal.** Expressions, talk, laughter, doubt, delight, cold, heat, waiting; clips for staff and for neighbours who chat.
+**Files.** `art/people/clips/**`, `src/render/people/{face,gesture}*`.
+**Check.** An agent names the mood from pictures without text in at least 9 of 10 cases.
+
+#### D07 Talk
+Level 3 · after: C19 · **todo**
+**Goal.** Short conversations at the till, on the pavement, by letter; greeting (E); choices that matter now and then; camera with manners.
+**Files.** `src/sim/systems/talk.ts`, `src/ui/talk/**`, `src/game/talk/**`.
+**Check.** Limits of `style.md` 3 enforced by validation; a queue is never blocked by a story.
+
+#### D08 Cards and corkboard
+Level 3 · after: D01 · **todo**
+**Goal.** Loyalty cards that fill with what one learns, stamps that come down, map of the town, share of the town, letters.
+**Files.** `src/ui/corkboard/**`, `src/game/corkboard/**`.
+**Check.** Every note on a card was really observed. Pictures.
+
+#### D09, D10, D11 Forty-eight stories I, II, III
+Level 3 each · after: D07 · **todo**
+**Goal.** 16 people each: three beats, requests, remarks in their own voice, the threads of `content.md` C.
+**Files.** `src/data/story/people/**` (their own files).
+**Check.** Read aloud test by a reviewer: who is speaking can be guessed without the name; facts agree across files.
+
+#### D12 Favours, slate, whip-round
+Level 3 · after: D01, D07 · **todo**
+**Files.** `src/sim/systems/{favours,slate}.ts`, `src/data/favours.ts`, `src/ui/slate/**`.
+**Check.** All 48 favours fire once and do what they say; the slate settles on Friday by the rules.
+
+#### D13 Staff
+Level 5 · after: D01 · **todo**
+**Goal.** People who work: jobs from zones and priorities, real cartons from real racks, tills, cleaning, breaks, tiredness, skill, quirks, wages, days off, Bulkhead's offers.
+**Files.** `src/sim/systems/{staff,jobs}.ts`, `src/data/staff.ts`, `tests/sim/staff*`.
+**Check.** A shop run by staff alone for a week does what the plan says; no two people do the same job; no one starves a till; skill shows in the numbers.
+
+#### D14 Staff at work
+Level 4 · after: D06, D13 · **todo**
+**Goal.** One can watch them: fetching, kneeling, pouring, scanning, mopping, leaning, tea.
+**Files.** `src/render/people/work/**`, `art/people/clips/work/**`.
+**Check.** Strips of each role; hands and tools meet.
+
+#### D15 Staff page, zones and hiring
+Level 3 · after: D13, C14 · **todo**
+**Files.** `src/ui/staff/**`, `src/game/build/zones*`.
+**Check.** By real events: hire, set zones and priorities, praise.
+
+#### D16 Forty-eight voices
+Level 3 · after: B11, D07 · **todo**
+**Files.** `src/audio/voice/**`, `art/sound/voices/**`. **Check.** Measured difference between any two of a household; loudness.
+
+#### D17 Sounds
+Level 2 · after: D07 to D15 · **todo**
+**Check.** Coverage and loudness.
+
+#### D18 Play and balance
+Level 3 · after: all above · **todo**
+**Goal.** Four simulated weeks, two played days, stamps and lamps on schedule. **Files.** `tools/**`, `src/data/economy.ts`.
+
+#### D19 Critic
+Level 4 · after: D18 · **todo**
+
+---
+
+# Milestone 4: build and grow
+
+*Ends with:* a shop that can be shaped, enlarged and run at a risk.
+
+#### E01, E02, E03 Furniture I (shelving, display), II (cold, counters, fresh), III (storage, light, signs, charm)
+Level 3 each · after: D19 · **todo**
+**Goal.** The remaining pieces of the 64, finished, with specs.
+**Files.** `art/furniture/<group>/**`, `src/data/specs/furniture/<group>.json`.
+**Check.** Preview sheets, pictures in the shop, budgets, moving parts.
+
+#### E04 The plan from above
+Level 4 · after: C14 · **todo**
+**Goal.** The shop as a drawing: move much at once, see light, looks and paths, zones.
+**Files.** `src/ui/plan/**`, `src/render/plan/**`.
+**Check.** By real events: swap two aisles in 30 s. The plan and the world never disagree.
+
+#### E05 Walls come down
+Level 4 · after: D19 · **todo**
+**Goal.** Ten expansions with hammer, dust and evening light; rooms, openings, walk grid and light follow.
+**Files.** `src/sim/systems/expansion.ts`, `src/game/hammer/**`, `src/render/fx/{rubble,dustcloud}*`, `src/audio/map/expansion.ts`.
+**Check.** All ten in five random orders; strips; no leak of light or people.
+
+#### E06 Ten rooms
+Level 4 · after: E05 · **todo**
+**Goal.** Each room with a character and a past, as it is found and as it is when restored.
+**Files.** `art/building/rooms/**`.
+**Check.** Pictures of each, empty and furnished, at two hours.
+
+#### E07 Surfaces and shopfronts
+Level 3 · after: D19 · **todo**
+**Files.** `art/textures/**`, `src/data/surfaces.ts`, `src/ui/build/surfaces*`, `art/building/fronts/**`.
+**Check.** 10 floors, 14 walls, 8 fronts: sheet and pictures.
+
+#### E08 Light as a rule
+Level 3 · after: E03 · **todo**
+**Goal.** Lamps draw eyes and cost money; dark corners are ignored; preview while building. **Files.** `src/sim/systems/lighting.ts`, `src/game/build/light*`. **Check.** Rule and picture agree at twenty test points.
+
+#### E09 Signs, mirrors, benches, charm
+Level 3 · after: E03 · **todo**
+**Files.** `src/sim/systems/{guidance,charm}.ts`. **Check.** Searching times fall with signs; patience rises with charm; numbers in the notebook.
+
+#### E10 Pairings, clashes, notebook
+Level 4 · after: D19 · **todo**
+**Goal.** Sixty discoveries by trying: rules, the moment of discovery, a drawn book with hints that are not a list. **Files.** `src/sim/systems/pairings.ts`, `src/data/pairings.ts`, `src/ui/notebook/**`, `src/label/drawings/**`.
+**Check.** An average bot finds 8 to 14 by the end of week three; every group is used; pictures of the book.
+
+#### E11 Price rules
+Level 3 · after: C02 · **todo**
+**Files.** `src/sim/systems/pricerules.ts`, `src/ui/curlew/prices*`. **Check.** A full price round in under a minute; price image moves arrivals.
+
+#### E12 Risk
+Level 3 · after: C04 · **todo**
+**Goal.** Loans, forecast, warnings, letter, three ways out, Vane's quiet scene. **Files.** `src/sim/systems/risk.ts`, `src/ui/risk/**`, `src/data/text/bank.ts`. **Check.** A bot that fails is warned at each step and can be saved at each step.
+
+#### E13 Twenty-four upgrades
+Level 3 · after: C05, C10, B08 · **todo**
+**Files.** `src/sim/systems/upgrades.ts`, `src/data/upgrades.ts`, `src/ui/curlew/upgrades*`, small hooks in the tools. **Check.** Each changes a measured time or a visible thing.
+
+#### E14 The window
+Level 3 · after: C12, E01 · **todo**
+**Goal.** Plinths, dressing the window, who stops and why. **Files.** `src/sim/systems/window.ts`, `src/game/window/**`. **Check.** Three window styles bring three different crowds.
+
+#### E15 Three pieces of music
+Level 3 · after: C17 · **todo**
+*Bus at 9.30, Herring in Love, Sixty Buns.* **Check.** As B13.
+
+#### E16 Sounds
+Level 2 · after: E04 to E14 · **todo**
+
+#### E17 Play and balance
+Level 3 · after: all above · **todo**
+**Goal.** Weeks one to four with three bots; layout factor 1.6 to 2.2; no money hole, no idle time.
+
+#### E18 Critic
+Level 4 · after: E17 · **todo**
+
+---
+
+# Milestone 5: new departments I
+
+*Ends with:* sweets, produce, drinks, frozen and kiosk, each with its own way of working.
+
+#### F01 Sweets and snacks
+Level 3 · after: E18 · **todo**
+**Goal.** Till rack, bottom-shelf eyes, groups of three with coins. **Files.** `src/sim/systems/children.ts`, `src/data/dept/sweets.ts`. **Check.** Children buy low, parents pay, till rack earns its place.
+
+#### F02 Produce as objects
+Level 4 · after: E18 · **todo**
+**Goal.** Sixteen fruits and vegetables, near and far, fresh and tired, in crates and tiers. **Files.** `art/goods/produce/**`, `src/data/specs/goods/produce.json`. **Check.** Pictures at 0.5 and 2 m; one wants to eat them.
+
+#### F03 Produce as work
+Level 4 · after: F02 · **todo**
+**Goal.** Scale and picture keys, freshness one can see, pavement stand, water spray, market boat. **Files.** `src/sim/systems/produce.ts`, `src/game/{scale,spray}/**`, `src/audio/map/produce.ts`. **Check.** Weighing at the till by real events; freshness curve; strips.
+
+#### F04 Drinks and deposits
+Level 3 · after: E18 · **todo**
+**Files.** `src/sim/systems/deposits.ts`, `src/game/crates/**`, `src/data/dept/drinks.ts`. **Check.** Bottles sold come back; money and bottles add up.
+
+#### F05 Frozen
+Level 3 · after: E18 · **todo**
+**Files.** `src/sim/systems/frozen.ts`, `src/data/dept/frozen.ts`, `src/render/fx/frost*`. **Check.** Power cut and thaw by the rules; pictures.
+
+#### F06 Kiosk
+Level 3 · after: E18 · **todo**
+**Goal.** Papers that sell in the morning and foretell the day after, returns, postcards, stamps. **Files.** `src/sim/systems/kiosk.ts`, `src/data/dept/kiosk.ts`. **Check.** What the paper says comes true.
+
+#### F07 Labels II: sweets, drinks, frozen, kiosk
+Level 3 · after: C08 · **todo**
+**Goal.** The remaining labels of these departments, about 49. **Check.** As C08.
+
+#### F08 Children, prams, wheels
+Level 4 · after: D06 · **todo**
+**Goal.** Movement and room for people who are not one adult on two feet. **Files.** `art/people/{children,wheels}/**`, `src/render/people/wheels*`. **Check.** Strips; aisles that are too narrow are really too narrow.
+
+#### F09 Sounds
+Level 2 · after: F01 to F06 · **todo**
+
+#### F10 Play and balance
+Level 3 · after: all above · **todo**
+
+#### F11 Critic
+Level 4 · after: F10 · **todo**
+
+---
+
+# Milestone 6: new departments II
+
+*Ends with:* all thirteen departments, all 180 products, recipes, theft.
+
+#### G01 Bakery as objects
+Level 4 · after: F11 · **todo**
+**Goal.** Ten breads and cakes, raw, risen and baked, trays, oven. **Files.** `art/goods/bakery/**`, `art/furniture/fresh/**`. **Check.** As F02.
+
+#### G02 Bakery as work
+Level 4 · after: G01 · **todo**
+**Goal.** Dough, oven, timing, batches, the smell that pulls people through the shop. **Files.** `src/sim/systems/{bakery,scent}.ts`, `src/game/oven/**`, `src/render/fx/{steam,scent}*`, `src/audio/map/bakery.ts`. **Check.** Scent changes routes; a baking morning by real events.
+
+#### G03 Household and clashes
+Level 3 · after: F11 · **todo**
+**Files.** `src/data/dept/household.ts`, `src/sim/systems/clashes.ts`. **Check.** Ten clashes noticed, named, avoidable.
+
+#### G04 Deli, fish and flowers as objects
+Level 4 · after: F11 · **todo**
+**Goal.** About 24 models and their counters, ice, bowls, buckets, season goods. **Files.** `art/goods/{deli,fish,flowers,season}/**`. **Check.** As F02.
+
+#### G05 Counter service
+Level 4 · after: G04 · **todo**
+**Goal.** Asking, slicing, weighing, wrapping, handing over: a second rhythm next to the till; today's catch. **Files.** `src/sim/systems/counter.ts`, `src/game/counter/**`, `src/audio/map/counter.ts`. **Check.** Twenty orders by real events; staff can do it too.
+
+#### G06 Health and beauty
+Level 3 · after: F11 · **todo**
+**Goal.** Open shelf or locked cabinet. **Files.** `src/sim/systems/cabinet.ts`, `src/data/dept/health.ts`. **Check.** Both choices are right in some shop.
+
+#### G07 Flowers and seasonal
+Level 3 · after: G04 · **todo**
+**Files.** `src/sim/systems/{flowers,season}.ts`, `src/game/watering/**`. **Check.** Watering, wilting, gifts, goods that must go before the date.
+
+#### G08 Imports
+Level 2 · after: G07 · **todo**
+**Files.** `src/data/dept/imports.ts`. **Check.** Arrivals by ferry, margins.
+
+#### G09 Magpies
+Level 4 · after: E09, F08 · **todo**
+**Goal.** Blind spots, a look that says "I see you", goods put back, mirrors, Teo. **Files.** `src/sim/systems/theft.ts`, `src/game/theft/**`, `src/audio/map/theft.ts`. **Check.** Loss falls from 5 % to under 1 % by layout alone; no innocent is ever accused.
+
+#### G10 Recipes
+Level 3 · after: E10 · **todo**
+**Files.** `src/sim/systems/recipes.ts`, `src/data/recipes.ts`, `src/ui/notebook/recipes*`. **Check.** Twelve recipes learned from their people; the table sells meals.
+
+#### G11 Labels III: household, health, imports, season
+Level 3 · after: C08 · **todo**
+**Check.** As C08.
+
+#### G12 Sounds
+Level 2 · after: G02 to G10 · **todo**
+
+#### G13 Play and balance
+Level 3 · after: all above · **todo**
+**Goal.** Six weeks, three bots; every department pays for itself within eight days for the average player.
+
+#### G14 Critic
+Level 4 · after: G13 · **todo**
+
+---
+
+# Milestone 7: the town
+
+*Ends with:* fifty-six days, ten lamps, one story, from the key to the lighthouse.
+
+#### H01 Lantern Street
+Level 4 · after: G14 · **todo**
+**Goal.** Both sides of the street, ten places, dark and reopened, by day, dusk and night, with signs, windows and things on the pavement. **Files.** `art/street/**`, `src/render/street/**`. **Check.** Pictures of each place in both states; budget.
+
+#### H02 Harbour and traffic
+Level 4 · after: H01 · **todo**
+**Goal.** Water, boats, ferry, lighthouse with its beam, bus, van, bicycles, gulls, flags, washing on the line. **Files.** `art/street/moving/**`, `src/render/street/moving/**`. **Check.** Strips; nothing slides.
+
+#### H03 The calendar
+Level 4 · after: G14 · **todo**
+**Goal.** 56 headlines, conditions, pacing for slow and fast players, announcements. **Files.** `src/sim/systems/calendar.ts`, `src/data/story/calendar.ts`. **Check.** Slow, average and fast bots: never two big headlines on a morning, never a day without one, nothing dropped.
+
+#### H04 Ten lamps
+Level 4 · after: H01, H03 · **todo**
+**Goal.** The dusk ceremony and what each place changes in the shop. **Files.** `src/sim/systems/lamps.ts`, `src/game/ceremony/**`, `src/audio/map/lamps.ts`. **Check.** Strips; effects measured; can be watched or walked past.
+
+#### H05 Weather II and the seasons
+Level 4 · after: C11, H01 · **todo**
+**Goal.** Heat, storm with power cut, fog, frost, snow, high tide, gale; four seasons in light, trees, clothes and shop. **Files.** `src/render/weather/**`, `src/sim/systems/weather.ts`, `src/data/seasons.ts`. **Check.** Pictures and strips; demand and work change.
+
+#### H06, H07 Events I, II
+Level 3 each · after: H03 · **todo**
+**Goal.** 18 events each: something happens, a choice, a consequence. **Files.** `src/sim/systems/events/**`, `src/data/events/**`, `art/furniture/events/**`. **Check.** Each runs in a test, can be ignored, never blocks the shop.
+
+#### H08 Four festivals
+Level 4 · after: H03, H05 · **todo**
+**Files.** `src/sim/systems/festivals.ts`, `src/data/festivals.ts`, `art/festivals/**`, `src/game/festivals/**`. **Check.** Pictures; each plays differently.
+
+#### H09 Bulkhead
+Level 4 · after: D01, H03 · **todo**
+**Goal.** Share of the town, Monday flyers, eight moves, ways to answer. **Files.** `src/sim/systems/rival.ts`, `src/data/rival.ts`, `src/ui/flyer/**`. **Check.** Each move is felt, announced and survivable; ignoring all of them hurts but does not kill.
+
+#### H10 Chapters, Vane, the last lamp
+Level 4 · after: H03, H04, H09 · **todo**
+**Goal.** Eight chapters with goals and scenes; Vane's arc; the lighthouse; the end that goes on. **Files.** `src/data/story/{chapters,vane,finale}.ts`, `src/game/scenes/**`, `src/ui/screens/finale*`. **Check.** Played by script from each chapter's start; strips of the finale.
+
+#### H11 The Ternsea Gull
+Level 3 · after: F06, H03 · **todo**
+**Goal.** A front page every morning, made from what happened and what comes. **Files.** `src/ui/newspaper/**`, `src/data/text/news.ts`. **Check.** 56 pages without contradiction or repetition.
+
+#### H12 Ternsea FM
+Level 3 · after: B13, D16 · **todo**
+**Goal.** Stations, Nadia between songs, weather, requests, one advert for Bulkhead. **Files.** `src/audio/radio.ts`, `src/data/text/radio.ts`. **Check.** Schedule over a week; the till stays in key.
+
+#### H13 Standing customers and waves
+Level 3 · after: H04 · **todo**
+**Goal.** Café, guest house, boatyard, school, bus, ferry. **Files.** `src/sim/systems/{standing,waves}.ts`, `src/data/standing.ts`. **Check.** Shape of the day before and after each lamp.
+
+#### H14 Open till nine
+Level 2 · after: H04 · **todo**
+**Files.** `src/sim/systems/hours.ts`. **Check.** Evening crowd, wages, fatigue.
+
+#### H15 Remaining music
+Level 3 · after: E15 · **todo**
+*Regatta, Long Table, Snow on the Slipway, The Last Lamp.* **Check.** As B13.
+
+#### H16 Sounds
+Level 2 · after: H02 to H14 · **todo**
+
+#### H17 Texts of the town
+Level 1 · after: H06 to H12 · **todo**
+**Goal.** Remarks for weather, season, events and lamps; small news; notices. **Files.** `src/data/text/**`. **Check.** Limits, spelling, no repetition within three days.
+
+#### H18 Fifty-six days
+Level 4 · after: all above · **todo**
+**Goal.** Three bots through the whole year, tuning, long-run faults. **Check.** `design.md` 9 and 12: money, stamps, lamps, longest gap without something new.
+
+#### H19 Critic
+Level 4 · after: H18 · **todo**
+
+---
+
+# Milestone 8: the long game
+
+*Ends with:* everything in `design.md`.
+
+#### I01 Own label
+Level 4 · after: H19 · **todo**
+**Goal.** Printing press and design studio on the label engine; trust, margin, pride. **Files.** `src/ui/press/**`, `src/label/studio/**`, `src/sim/systems/ownlabel.ts`, `art/furniture/story/press.py`. **Check.** Random designs always look printable; labels appear on the shelf at once and survive saving.
+
+#### I02 A day off
+Level 4 · after: D13, H10 · **todo**
+**Goal.** Vane and other deputies run the shop by the plan; one can watch from the bench. **Files.** `src/sim/systems/manager.ts`, `src/ui/staff/manager*`. **Check.** A managed week lands between average and expert.
+
+#### I03 Standing orders and forecasts
+Level 3 · after: H19 · **todo**
+**Files.** `src/sim/systems/autoorder.ts`, `src/ui/curlew/standing*`. **Check.** Four weeks without a manual order.
+
+#### I04 The basket round
+Level 3 · after: H19 · **todo**
+**Files.** `src/sim/systems/round.ts`, `src/game/round/**`, `art/street/bicycle.py`. **Check.** Pack, send, come back; strips.
+
+#### I05 Honesty shelf
+Level 2 · after: H19 · **todo**
+**Files.** `src/sim/systems/honesty.ts`. **Check.** Trust decides the loss.
+
+#### I06 Photo mode and posters
+Level 3 · after: H19 · **todo**
+**Files.** `src/game/photo/**`, `src/ui/photo/**`. **Check.** Pictures hang as posters after loading.
+
+#### I07 Thirty pins
+Level 2 · after: H19 · **todo**
+**Files.** `src/sim/systems/pins.ts`, `src/data/pins.ts`, `src/ui/pins/**`. **Check.** Each can be earned; sheet of drawings.
+
+#### I08 The second year
+Level 3 · after: H19 · **todo**
+**Files.** `src/sim/systems/afterwards.ts`, `src/data/projects.ts`. **Check.** 112 days without an empty day or a runaway economy.
+
+#### I09 Six postcards
+Level 3 · after: H19 · **todo**
+**Files.** `src/data/postcards.ts`, `src/ui/screens/postcards*`. **Check.** Bots earn bronze, experts gold, nobody by accident.
+
+#### I10 Copies of the shop
+Level 3 · after: A16 · **todo**
+**Goal.** Export, import, private copy in the artifact's storage. **Files.** `src/save/cloud.ts`, `src/ui/screens/copies*`. **Check.** Refused storage, two devices, older copy.
+
+#### I11 Three difficulties
+Level 2 · after: H18 · **todo**
+**Files.** `src/data/difficulty.ts`. **Check.** Bots on each.
+
+#### I12 Texts
+Level 1 · after: I01 to I11 · **todo**
+
+#### I13 Sounds
+Level 2 · after: I01 to I11 · **todo**
+
+#### I14 Play and balance
+Level 3 · after: all above · **todo**
+
+#### I15 Critic
+Level 4 · after: I14 · **todo**
+
+---
+
+# Milestone 9: polish and balance
+
+*Ends with:* a game one would pay for.
+
+#### J01 Speed
+Level 5 · after: I15 · **todo**
+**Goal.** The full shop at its fullest hour inside every budget; long sessions without growth; smooth automatic quality. **Check.** `tools/perf` on the ten worst views; three simulated hours; script time per frame.
+
+#### J02 The first thirty seconds
+Level 3 · after: I15 · **todo**
+**Goal.** Loading that is part of the game; playable after 15 MB; everything else in the background. **Files.** `src/boot/**`. **Check.** Slow line simulated; order of requests.
+
+#### J03 Every package, J04 every piece and room, J05 every person, J06 every street
+Level 4, 4, 4, 3 · after: I15 · **todo**
+**Goal.** One eye goes over all assets of a kind, side by side, and lifts the weakest third. **Check.** Sheets before and after.
+
+#### J07 Every screen
+Level 3 · after: I15 · **todo**
+**Check.** All screens at three sizes and two text sizes against `style.md` 2.
+
+#### J08 Feel, everywhere
+Level 4 · after: J03 to J06 · **todo**
+**Check.** As B18, for every verb of the game.
+
+#### J09 The mix
+Level 3 · after: I15 · **todo**
+**Goal.** Loudness, balance, variety and coverage over a whole year. **Check.** Table of all sounds and pieces.
+
+#### J10 For everyone
+Level 3 · after: I15 · **todo**
+**Goal.** Accessibility options of `design.md` 17 tested one by one. **Check.** A day played with each.
+
+#### J11 Every word
+Level 2 · after: I15 · **todo**
+**Goal.** All text read once in order: spelling, tone, facts, limits. **Check.** List of changes; validation.
+
+#### J12 A newcomer
+Level 3 · after: J02, J08 · **todo**
+**Goal.** An agent who knows nothing plays the first two days by real events and says where it was lost. **Check.** Findings fixed and tried again with another newcomer.
+
+#### J13 A whole year in balance
+Level 4 · after: J08 · **todo**
+**Check.** Three characters, three difficulties, five seeds each: targets, longest gap, broke without warning = 0, stuck = 0.
+
+#### J14 The whole game in one run
+Level 4 · after: J13 · **todo**
+**Goal.** From the first day to the last unlock by script, with real input in every chapter, saving and loading, console watched. **Check.** The run's log.
+
+#### J15 When things go wrong
+Level 3 · after: I15 · **todo**
+**Goal.** Old saves, blocked storage, refused pointer lock and sound, lost graphics context, tiny and huge windows, tab in the background. **Check.** One test each.
+
+#### J16 Sources
+Level 1 · after: J09 · **todo**
+**Goal.** `credits.md` and the credits screen complete and true, nothing listed that is not used. **Check.** Script compares files, sources and list.
+
+#### J17 Two last critics
+Level 4 each · after: all above · **todo**
+**Check.** Nothing serious found, by two reviewers who do not know each other's review.
+
+#### J18 Final report
+Lead · after: J17 · **todo**

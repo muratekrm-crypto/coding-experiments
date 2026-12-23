@@ -27,7 +27,7 @@ Companion documents: `content.md` (calendar, cast, catalogue, furniture, events)
 | People | **48** named regulars in 30 households, **12** kinds of passer-by, 14 of the regulars can be hired |
 | New content | A headline on **every one of 56 days**; **12 to 14 hours** to the last unlock for an average player; never more than 25 minutes without something new |
 | Street | **10** lamps, each reopening a place and changing how the shop works |
-| Shop | from 48 m² to about 330 m² in **10** expansions; **64** pieces of furniture, 10 floors, 14 wall finishes, 8 shopfronts |
+| Shop | from 48 m² of shop floor to about 360 m² of shop and storage in **10** expansions; **64** pieces of furniture, 10 floors, 14 wall finishes, 8 shopfronts |
 | Discoveries | **60** pairings, 10 clashes, 12 recipes, 30 pins |
 | Events | **36** events and 4 festivals, 8 weekly moves by the rival, 8 story chapters |
 | Work upgrades | **24** |

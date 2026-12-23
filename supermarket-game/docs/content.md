@@ -6,22 +6,28 @@ All names were invented for this game and checked by web search in December 2026
 
 ## A. The plot and its rooms
 
-Coordinates in metres. Standing in Lantern Street and looking at the shop: x to the right, y up, z towards the viewer. The shop front is the plane z = 0, the street is z > 0, the interior z < 0. The sun rises at the right (+x), stands over the street (+z) at noon and sets at the left (−x), so light falls into the shop all day. Grid: 0.5 m cells for furniture. Ceiling 3.2 m.
+Coordinates in metres. Standing in Lantern Street and looking at the shop: x to the right, y up, z towards the viewer. The usable floor of the shop ends at z = 0; behind it comes the front wall, 0.5 m thick, whose outer face is the plane z = 0.5. The interior is z < 0. The sun rises at the right (+x), stands over the street (+z) at noon and sets at the left (−x), so light falls into the shop all day. Grid: 0.5 m cells for furniture. Ceiling 3.2 m.
+
+These are old houses: **every wall between rooms is 0.5 m thick** and fills one row of cells. The bounds below are the usable floor inside the walls.
 
 | Room | id | x | z | Area | Use | Step |
 |---|---|---|---|---|---|---|
-| Shop | `shop` | 0 to 8 | −6 to 0 | 48 m² | shop floor, window left, door right of it | start |
-| Back room | `back` | 0 to 8 | −9 to −6 | 24 m² | storage, desk with the Curlew, stairs to the flat, back door | start |
-| Tailor's shop | `tailor` | 8 to 14 | −6 to 0 | 36 m² | shop floor with a second window | 1 |
-| Tailor's workroom | `workroom` | 8 to 14 | −11 to −6 | 30 m² | shop floor or storage | 2 |
-| Yard | `yard` | 0 to 8 | −14 to −9 | 40 m² | glass roof, daylight, good for produce and flowers | 3 |
-| Pavement permit | `terrace` | 0 to 14 | 0 to 2.5 | pavement | outdoor stands, bench, awning | 4 |
-| Corner house, front | `corner` | 14 to 20 | −6 to 0 | 36 m² | windows on two sides, own door to the side street | 5 |
-| Corner house, back | `cornerback` | 14 to 20 | −11 to −6 | 30 m² | shop floor or storage | 6 |
-| Net loft | `loft` | 8 to 14 | −16 to −11 | 30 m² | timber beams, shop floor or storage | 7 |
-| Loading bay | `bay` | 0 to 8 | −18 to −14 | 32 m² | storage, lane gate: deliveries arrive here from now on | 8 |
-| Cooper's shed | `shed` | 14 to 20 | −16 to −11 | 30 m² | shop floor or storage, brick vault | 9 |
-| Cold store | `cold` | 8 to 14 | −20 to −16 | 24 m² | walk-in cold storage | 10 |
+| Shop | `shop` | 0 to 8 | −6 to 0 | 48 m² | shop floor; window x 0.8 to 5.0, door x 5.9 to 7.1 | start |
+| Back room | `back` | 0 to 8 | −9.5 to −6.5 | 24 m² | storage, desk with the Curlew, stairs to the flat, back door | start |
+| Tailor's shop | `tailor` | 8.5 to 14.5 | −6 to 0 | 36 m² | shop floor with a second window | 1 |
+| Tailor's workroom | `workroom` | 8.5 to 14.5 | −11.5 to −6.5 | 30 m² | shop floor or storage | 2 |
+| Yard | `yard` | 0 to 8 | −15 to −10 | 40 m² | glass roof, daylight, good for produce and flowers | 3 |
+| Pavement permit | `terrace` | 0 to 14.5 | 0.5 to 2.5 | pavement | outdoor stands, bench, awning | 4 |
+| Corner house, front | `corner` | 15 to 21 | −6 to 0 | 36 m² | windows on two sides, own door to the side street | 5 |
+| Corner house, back | `cornerback` | 15 to 21 | −11.5 to −6.5 | 30 m² | shop floor or storage | 6 |
+| Net loft | `loft` | 8.5 to 14.5 | −17 to −12 | 30 m² | timber beams, shop floor or storage | 7 |
+| Loading bay | `bay` | 0 to 8 | −19.5 to −15.5 | 32 m² | storage, lane gate: deliveries arrive here from now on | 8 |
+| Cooper's shed | `shed` | 15 to 21 | −17 to −12 | 30 m² | shop floor or storage, brick vault | 9 |
+| Cold store | `cold` | 8.5 to 14.5 | −21.5 to −17.5 | 24 m² | walk-in cold storage | 10 |
+
+Lantern Street: our pavement z 0.5 to 3.5, cobbles 3.5 to 9.5, far pavement 9.5 to 12, far house fronts at z = 12. The side street runs along x = 21.5 to 26.
+
+Openings between owned neighbours: shop and back room a door 1 m wide; all others a passage of 2 to 3 m that appears when the wall comes down.
 
 Steps can be bought in any order that keeps rooms connected. The table shows the order an average player takes.
 
