@@ -1,6 +1,7 @@
 import * as THREE from '../../vendor/three.min.js';
 import { U } from '../render/uniforms.js';
 import { resetGL } from '../render/pass.js';
+import { load } from '../core/net.js';
 
 // Aerial imagery as a clipmap: a texture array where layer L holds a window of
 // imagery at 2^L metres per texel, centred on the camera and addressed
@@ -91,7 +92,7 @@ export class Clipmap {
     let e = this.cache.get(src.f);
     if (e) { this.cache.delete(src.f); this.cache.set(src.f, e); return e; }
     e = { refs: 0, bmp: null }; this.loading++;
-    e.p = fetch(this.base + src.f).then(r => { if (!r.ok) throw new Error(`${src.f}: ${r.status}`); return r.blob(); })
+    e.p = load(this.base + src.f, 3).then(r => r.blob())
       .then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
       .then(b => { e.bmp = b; this.loading--; return b; }, err => { this.loading--; this.failed++; this.lastError = String(err); this.cache.delete(src.f); throw err; });
     this.cache.set(src.f, e);

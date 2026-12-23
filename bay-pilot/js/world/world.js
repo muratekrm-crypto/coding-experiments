@@ -10,10 +10,11 @@ import { Cars, Boats, Jets } from './traffic.js';
 import { Clouds } from '../render/clouds.js';
 import { GLOW } from './roaddata.js';
 import { abs } from '../core/worker.js';
+import { load } from '../core/net.js';
 
 // Everything that stands on the terrain and is not a generic building.
 export async function buildWorld(engine, step = () => { }) {
-  const e = engine, w = {}, ground = (x, z) => e.terrain.height(x, z), J = async f => (await fetch(abs(f))).json(); e.world = w; w.ground = ground;
+  const e = engine, w = {}, ground = (x, z) => e.terrain.height(x, z), J = async f => (await load(abs(f))).json(); e.world = w; w.ground = ground;
   const [ap, br] = await Promise.all([J('data/airports.json'), J('data/bridges.json')]);
   const S = w.structures = e.add(new Structures(e)), list = []; w.lights = e.add(new Lights(e));
   w.bridges = buildBridges(e, S, list, br, ground); step('Köprüler'); await 0;
@@ -24,6 +25,6 @@ export async function buildWorld(engine, step = () => { }) {
   w.hit = (x, y, z) => { const g = ground(x, z); for (const [a, b, r0, r1, h] of SOLIDS) { const q = y - ground(a, b); if (q < h && (x - a) ** 2 + (z - b) ** 2 < (r0 + (r1 - r0) * Math.max(0, q) / h) ** 2) return 'bina'; } if (w.bridges.hit(x, y, z)) return 'köprü'; if (w.boats.hit(x, y, z)) return 'gemi'; if (w.jets.hit(x, y, z)) return 'yolcu uçağı'; if (y - g < 340 && e.city.topAt(x, z, y) > y) return 'bina'; return null; };
   const roads = e.worker.run('roads', { url: abs('data/roads.png'), share: 1 }).then(r => {
     w.lights.streets(r.cells); const t = new THREE.DataTexture(r.glow, GLOW.n, GLOW.n, THREE.RedFormat); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.unpackAlignment = 1; t.needsUpdate = true; U.tGlow.value = t; w.paths = r.paths; step('Yollar');
-  });
+  }).catch(err => console.warn('roads', err));   // no street lights or cars then
   w.roadsReady = roads; return w;
 }

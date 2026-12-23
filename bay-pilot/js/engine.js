@@ -10,6 +10,7 @@ import { Clipmap } from './world/clipmap.js';
 import { City } from './world/city.js';
 import { makeWaves, makeNoise } from './world/water.js';
 import { DataWorker, abs } from './core/worker.js';
+import { load } from './core/net.js';
 import { PRESETS, detect } from './core/quality.js';
 import { clamp, smooth } from './core/geo.js';
 
@@ -37,7 +38,7 @@ export class Engine {
   setTime(hour, day = this.day) { this.hour = hour; this.day = day; sunDirection(hour, day, U.uSunTrue.value); const s = U.uSunTrue.value; const a = Math.atan2(-s.x, -s.z) + 0.6, e = clamp(0.75 - s.y * 0.5, 0.35, 1.1); U.uMoonDir.value.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)); U.uNight.value = smooth(0.04, -0.09, s.y); }
 
   async load(progress = () => { }) {
-    const idx = this.index = await (await fetch(abs('data/index.json'))).json(); const w = this.worker = new DataWorker(); let done = 0; const total = 5; const step = (label) => progress(++done / total, label); this.grids = {};
+    const idx = this.index = await (await load(abs('data/index.json'))).json(); const w = this.worker = new DataWorker(); let done = 0; const total = 5; const step = (label) => progress(++done / total, label); this.grids = {};
     const names = ['hi', 'core', 'far']; await Promise.all(names.map(async n => { const g = idx.dem[n], r = await w.run('dem', { url: abs(`data/dem/${n}.png`), g, name: n }); this.grids[n] = { ...g, data: r.data }; step('Arazi'); }));
     this.terrain = new Terrain(this.grids); this.scene.add(this.terrain.init(this.renderer, { useHi: this.q.useHi, r0: this.q.terrainR0 }));
     this.clip = new Clipmap(this.renderer, idx.img.map(([res, x, z]) => ({ res, x, z, f: `data/img/${res}_${x}_${z}.webp` })), abs('./'), { size: this.q.clip, levels: this.q.clip < 2048 ? 9 : 8, aniso: this.q.aniso });

@@ -15,6 +15,7 @@ import { MISSIONS, ils, judge, softness, onRunway } from './missions.js';
 import { store } from './store.js';
 import { clamp, wrapPi, DEG, FT, KT, damp } from '../core/geo.js';
 import { abs } from '../core/worker.js';
+import { load } from '../core/net.js';
 
 const $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms)), nextFrame = () => new Promise(r => requestAnimationFrame(() => r()));
 const HITS = [[0, 0, -2.3], [0, 0.6, 5], [-5.3, 0.95, 0], [5.3, 0.95, 0], [0, 0.9, 0]], CRASH = { bina: 'Binaya çarptın', 'köprü': 'Köprüye çarptın', gemi: 'Gemiye çarptın', 'yolcu uçağı': 'Yolcu uçağına çarptın' };
@@ -41,7 +42,7 @@ class Game {
     this.setWeather('acik'); this.setHour(this.hour); this.place(STARTS[0].orbit); this.state = 'warm'; e.warm = true; this.last = performance.now(); requestAnimationFrame(t => this.loop(t)); const t0 = performance.now(); let most = 1;
     while (performance.now() - t0 < 25000) { await wait(120); const b = e.busy(); most = Math.max(most, b); step(0.72 + 0.27 * (1 - b / most), 'Körfez beliriyor'); if (!b && performance.now() - t0 > 900) break; } step(1, 'Hazır'); await wait(150); e.warm = false; this.state = 'menu'; this.menu.open('serbest'); this.frameMenu(); $('load').classList.add('gone'); setTimeout(() => $('load').remove(), 900); this.perf.n = 0; this.restore();
   }
-  loadImage(u) { return fetch(abs(u)).then(r => { if (!r.ok) throw Error(u); return r.blob(); }).then(b => createImageBitmap(b)); }
+  loadImage(u) { return load(abs(u), 3).then(r => r.blob()).then(b => createImageBitmap(b)); }
   fatal(msg) { this.state = 'dead'; let l = $('load'); if (!l) { l = document.createElement('div'); l.id = 'load'; l.className = 'load'; document.body.append(l); } l.classList.remove('gone'); l.innerHTML = '<div class="load-box"><h1>Körfez Pilotu</h1><p></p><button type="button" class="btn main">Yenile</button></div>'; l.querySelector('p').textContent = msg; l.querySelector('button').onclick = () => location.reload(); }
   paved(x, z) { for (const r of this.world.airports.runways) { const [s, t] = onRunway(r, x, z); if (s > -120 && s < r.len + 120 && Math.abs(t) < r.w / 2 + 6) return true; if (Math.abs(s - r.len / 2) < r.len / 2 + 900 && Math.abs(t) < 1400) return true; } return false; }
 
