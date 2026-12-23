@@ -154,7 +154,7 @@ makes its colours run (a gentle lesson; nothing is lost).
 
 | Material | Where | How it behaves | Sound |
 |---|---|---|---|
-| Emulsion on paper (2015) | everywhere but salon | Skin on paper; cracks into plates when bent, comes off with the 1994 paper | dry crackle over a soft rip |
+| White lining paper, painted (2015) | everywhere but salon; in kitchen and bathroom only paint | Stiff with paint: cracks like eggshell where it bends. Comes away in whole drops if you find the thread | dry crackle over a soft rip |
 | 1994 pastel | corridor, child, sitting, bedroom, salon | Easy, wide, soft fibres; red thread; the border runs off as one ribbon around the room | long soft tear |
 | 1980 beige | corridor, sitting, bedroom | Stiff, thick; dry it comes in small plates, hot and wet in slabs | low, board-like |
 | 1972 vinyl | corridor, child, sitting | Tough skin, stays wide, stretches before it lets go; leaves a white fleece that wipes off wet | squeak, then a rubbery peel |

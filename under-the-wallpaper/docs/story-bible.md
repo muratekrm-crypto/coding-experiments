@@ -173,7 +173,7 @@ Weekdays are checked against the calendar.
 | Tue 7 Sept 1999 | Earthquake in Athens. He sends the one message of his life: a telegram, two words. Wed 8 Sept, her answer: one word |
 | Sept 1999 | Sevim leaves. He papers the wall by the door and screws a wardrobe over it. The flat stays empty; the salon becomes his |
 | 2003 – 12 June 2004 | Reading and writing course for adults; certificate |
-| Thu 1 Oct 2015 | Widad, Basel and Meryem move in. White paint over everything but the salon. He never takes rent; he puts in what he can himself |
+| Thu 1 Oct 2015 | Widad, Basel and Meryem move in. White over everything but the salon. He never takes rent; he puts in what he can himself |
 | 2011 | Gülten dies |
 | Mar 2024 | Eleni's last letter: she has lost the word for a bird |
 | 11–17 Nov 2024 | Nuri hangs the white strip around every room and ties her letters to the bells |
@@ -200,7 +200,7 @@ Ten times something was put on these walls. "Said" is what people thought at the
 | **H5** | 1980 | Nuri | Beige and brown: grasscloth, gold medallions, wood panelling (*lambri*), brown tiles | "the police left a mess" | to hide a door: a girl had lived behind it |
 | **H6** | 1994 | Nuri | Pastel sponge, roses, a border under the ceiling | "a present for good tenants" | to hide a door: Eleni had marked it |
 | **H7** | 1999 | Nuri | Thin grey-blue stripe; corridor, south wall only, then the wardrobe | earthquake repair | to hide a door: the earthquake had drawn it |
-| **H8** | 2015 | Nuri | White emulsion over the lot | a clean start | a clean start. The one honest coat |
+| **H8** | 2015 | Nuri | White over the lot: plain lining paper with two coats of emulsion in corridor and rooms, paint straight on the old in kitchen and bathroom | a clean start | a clean start. The one honest coat |
 | **H9** | 2024 | Nuri | The white strip, 12 cm, under every ceiling | "He didn't say why" | the line |
 
 From H4 on, Nuri lays a **red thread** in the paste along one edge of each drop: pull it and the sheet comes away whole.
@@ -217,7 +217,7 @@ door-shaped hole in time.
 |---|---|---|---|---|---|---|---|---|---|---|
 | Corridor | ● | ● | S wall | ● | ● | ● | ● | ● | ● | ● |
 | Child's room | ● | ● | – | ● | – | ● | ● | ● | – | ● swallows |
-| Kitchen | ● | ● | – | – | ● tiles below | ● gloss, vinyl above | ● | ● with the list | – | ● |
+| Kitchen | ● | ● | – | ● cream paint above the tiles, one skin with the white | ● tiles below | ● gloss, vinyl above | ● | ● with the list | – | ● |
 | Sitting room | ● | ● | – | ● | ● + lambri | ● vinyl | ● sea route | ● ovals | ● | ● |
 | Bathroom | ● | ● | – | – | ● tiles | ● gloss | – | ● oil paint | – | ● old tiles |
 | Back bedroom | ● | ● | – | ● | ● | – | ● | – | ● | ● pinholes |
@@ -523,6 +523,7 @@ The closed room of every family. Since 1999 it was his.
 | `sal.stone` ★ | The lump in the wall is a paving stone. They papered over it and left it | T |
 | `sal.panes` | Two panes of the bay are newer glass | T |
 | `sal.boots` | On the backs of H2: boots, hobnails, a child's shoe | M |
+| `sal.news55` | Pasted round the stone, a page of *Boğaz Postası*, Wed 7 Sept 1955: a photograph of a street white with cloth, glass and rolls of paper | T |
 | `sal.chandelier` | One arm is missing | T |
 | `sal.clock` | Ghost of a wall clock | M |
 | `sal.key` | In the tea glass: the wardrobe key | T |
@@ -608,7 +609,7 @@ three clues of at least three kinds, in at least two rooms. "Safe" says why a ca
 | **D** | The family had to leave in September 1964 with 20 kilos each | `kit.list` (W) · newspaper under H3 in every room (T) · Athens postmarks from October 1964 (T) | The list is on the wall under H3 and is recorded when first seen; newspapers in six rooms |
 | **E** | They papered the flat in the week they left – to hide a door | list under H3 (P) · mixed samples (T) · handle on the list (W) · no layer older than H3 at the door (P) · five hands (M) | Follows from D and the door |
 | **F** | Every paper after 1964 hides the door | dates of H4–H7 against Cem, Zeynep, Eleni, the earthquake (one clue each in its own room) · ledger "again he asked for nothing" (W) · the replies on the door | The door layers are always read before they can tear |
-| **G** | In 1955 their shop and windows were attacked, and they hung the trampled paper | `chi.boot`, `sal.boots` (M) · `sal.stone` (T) · `sal.panes` (T) · newspaper Sept 1955 (T) · tunic nail and button (T) | Boot marks are on the back of H2 in five rooms |
+| **G** | In 1955 their shop and windows were attacked, and they hung the trampled paper | `chi.boot`, `sal.boots` (M) · `sal.stone` (T) · `sal.panes` (T) · `sal.news55` (T) · tunic nail and button (T) | Boot marks are on the back of H2 in five rooms |
 | **H** | First: he took their house. Then: he saved it | Deed in Filiz's note, 5,000 lira (W) · letters never answered (W) · "Nothing is left" (W) → notice with 1 May 1972 (W) · deed three days earlier (W) · refused money order (T) · drift of rent (T) | Door and paper room are at the end of the main path |
 | **I** | Eleni came in 1994, and knew | ledger (W) · Filiz's note (W) · mark Ε at 162 = Ε 1964 (M, P) · telegram (W) | Mark is recorded before the sheet can be lifted |
 | **J** | He learned to write in order to answer | job book (W) · spelling on the door from 1972 to 1994 (W) · certificate (T) · *Sevgili Eleni* (W) | All loose things |

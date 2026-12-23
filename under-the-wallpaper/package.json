@@ -1,0 +1,30 @@
+{
+  "name": "under-the-wallpaper",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "npm run types && npm run lint && npm test",
+    "types": "tsc && tsc -p tsconfig.pure.json && tsc -p tests",
+    "lint": "oxlint --deny-warnings",
+    "test": "node tools/slot.mjs tests -- vitest run"
+  },
+  "dependencies": {
+    "@preact/signals": "2.12.0",
+    "preact": "11.3.0",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.188.0",
+    "esbuild": "0.28.2",
+    "oxlint": "1.99.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  }
+}

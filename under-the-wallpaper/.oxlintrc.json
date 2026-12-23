@@ -1,0 +1,5 @@
+{
+  "categories": { "correctness": "error", "suspicious": "warn", "perf": "warn" },
+  "rules": { "no-await-in-loop": "off", "no-console": "off", "no-unused-vars": "error", "react/react-in-jsx-scope": "off", "import/no-unassigned-import": "off" },
+  "ignorePatterns": ["dist", "public", ".cache", ".shots", "art"]
+}

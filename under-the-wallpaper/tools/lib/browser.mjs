@@ -1,0 +1,89 @@
+/** Opens the built game in a browser without a window. For every tool that looks at the game or plays it. */
+import { createRequire } from 'node:module';
+import { join } from 'node:path';
+import { buildPage } from './build.mjs';
+import { ROOT } from './paths.mjs';
+import { serve } from './server.mjs';
+import { takeSlot } from './slot.mjs';
+
+/** Installed for the whole machine, next to its browser. */
+const { chromium } = createRequire(import.meta.url)('playwright');
+
+/** Asked by the page, in the middle of getContext(), before it draws 3D for the first time. */
+const SLOT = '/render-slot';
+
+/** Milliseconds until window.__utw must exist, or the page must at least have asked for a slot: that wait does not count. */
+const START_LIMIT = 60_000;
+
+/** The browser about itself: without a graphics card it has to copy every finished picture. */
+const NOT_OURS = /GL Driver Message .*GPU stall due to ReadPixels/;
+
+/**
+ * `query` is the address behind the question mark, as an object: { test: 1, preset: 'slice' }.
+ * `problems` collects everything the browser complains about. Close it when done, also after an error.
+ */
+export async function openGame({ query = {}, width = 960, height = 540, sharpness = 1 } = {}) {
+  const folder = await buildPage();
+  const problems = [];
+  let slot = null;
+  const server = await serve([folder, join(ROOT, 'public')], {
+    [SLOT]: async () => {
+      slot ??= takeSlot(`page ${JSON.stringify(query)}`);
+      await slot;
+    },
+  });
+  const browser = await chromium.launch();
+  const close = async () => {
+    await browser.close();
+    server.close();
+    (await slot)?.release();
+  };
+  try {
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: sharpness });
+    const page = await context.newPage();
+    // Waiting for a slot can take long, and a script knows best how long it wants to play.
+    page.setDefaultTimeout(0);
+    const failed = Promise.withResolvers();
+    page.on('console', (message) => {
+      const isComplaint = ['error', 'warning'].includes(message.type()) && !NOT_OURS.test(message.text());
+      if (isComplaint) problems.push(`Console ${message.type()}: ${message.text()}`);
+    });
+    page.on('pageerror', (error) => {
+      problems.push(`Page error: ${error.stack ?? error}`);
+      failed.resolve(false);
+    });
+    page.on('response', (response) => {
+      if (response.status() < 400) return;
+      problems.push(`${response.status()}: ${response.url()}`);
+      failed.resolve(false);
+    });
+    await page.addInitScript(askForSlot, SLOT);
+    await page.goto(`${server.url}?${new URLSearchParams(query)}`);
+    if ('test' in query) {
+      const started = page.waitForFunction(() => window.__utw, null, { timeout: START_LIMIT }).then(() => true, () => slot !== null);
+      if (!(await Promise.race([started, failed.promise]))) throw new Error(`The page did not start.\n${problems.join('\n')}`);
+      await page.evaluate(() => window.__utw.ready);
+    }
+    return { page, problems, url: server.url, close };
+  } catch (error) {
+    await close();
+    throw error;
+  }
+}
+
+/** Runs in the page. The request is synchronous: the page stands still until the slot is free. */
+function askForSlot(address) {
+  let asked = false;
+  for (const Canvas of [HTMLCanvasElement, OffscreenCanvas]) {
+    const getContext = Canvas.prototype.getContext;
+    Canvas.prototype.getContext = function (type, ...options) {
+      if (!asked && String(type).startsWith('webgl')) {
+        asked = true;
+        const request = new XMLHttpRequest();
+        request.open('POST', address, false);
+        request.send();
+      }
+      return getContext.call(this, type, ...options);
+    };
+  }
+}
