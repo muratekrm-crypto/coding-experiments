@@ -262,7 +262,7 @@ Modules are listed in `src/modules.ts`, one line each. A module may offer an int
 
 - **One material for the world.** Every solid mesh carries, per vertex: position, normal, detail coordinates in metres, a material number and baked shade (ambient occlusion). A small table (from `src/data/specs/materials.json`, the single source for Blender and shader) turns the number into ink, roughness, metal, coat and grain. Colour variants replace table rows per instance. This keeps the style in one place, makes the three art treatments switchable (`render/look/*`), and lets furniture be drawn in a few batches.
 - **Labels** live in a texture array, one layer per product, 512 × 256. Every package shape maps its wrap to that rectangle. Goods are drawn instanced, one draw per shape and level of detail; units on far shelves use the light version.
-- **Signs and lettering** in the world are shapes, letter by letter (7.13); prices are instanced digits.
+- **Signs and lettering** in the world are shapes, letter by letter (7.14); prices are instanced digits.
 - **Light:** one sun, an **irradiance volume** for everything else (sky through the real windows, bounce, lamps, with blocking by furniture), computed in a worker when the layout or the hour changes and blended over; an environment capture for gloss; contact shade under and inside furniture (7.5). No other real-time lights. Furniture, people and building throw shadows, packages do not. The shadow maps are grids that lean with the light, so that uprights are columns and shelves are rows and their shadows have straight edges: one map for the street and one for each kind of way into the rooms (front, glass roof, side street). A picture of the front of the house makes the edge of a patch of sun softer the further it is from its window. `src/render/sun.ts` explains it.
 - **People** are skinned meshes on one skeleton with baked clips, look-at and reach on top, fewer bones and updates far away.
 - **Quality levels** (low, medium, high, listed in `src/render/quality.ts`) change resolution, shadow size, anti-aliasing and extras, never game rules. Automatic mode watches frame time and changes resolution first.
@@ -431,7 +431,7 @@ solid.moveTo(place);  solid.move('flap_front', angle);  solid.highlight(true);  
 - A model counts from its lowest edge: `stands: 'ceiling'` puts that at ceiling − `h`, `'hung'` at `bottom`, everything else on the floor. A piece with parts called `hour`, `minute` and `second` shows the time by itself, and the radio stands on the socket `radio` of a counter (`ctx.view.furniture.radio`, its sound comes from the socket `speaker`).
 - `ctx.view.furniture.get(piece)` is the `Solid` of a piece, `ctx.view.doors.get('shop_door')` that of a door.
 - The light version begins at eight times the radius of a thing, never nearer than 2.2 m, and that times `detail` of the quality level.
-- Rooms and fronts are built in code (7.13).
+- Rooms and fronts are built in code (7.14).
 
 ### 7.7 Goods on the screen
 
