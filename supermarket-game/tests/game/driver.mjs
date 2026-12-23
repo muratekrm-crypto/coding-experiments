@@ -229,12 +229,13 @@ function prepare(lock) {
     };
   }
   // Light and mirrors are drawn into small pictures of their own, once, when something changes: they are never left out.
+  // Nor are the smaller versions of a texture: labels and price tags are put there once, in a picture nobody may look at.
   const isAside = (gl) => {
     const [, , width, height] = gl.getParameter(gl.VIEWPORT);
     return width !== gl.canvas.width || height !== gl.canvas.height;
   };
   for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements',
-    'clear', 'clearBufferfv', 'clearBufferfi', 'blitFramebuffer', 'generateMipmap', 'invalidateFramebuffer']) {
+    'clear', 'clearBufferfv', 'clearBufferfi', 'blitFramebuffer', 'invalidateFramebuffer']) {
     const draw = WebGL2RenderingContext.prototype[name];
     WebGL2RenderingContext.prototype[name] = function (...given) {
       if (window.isDrawing || isAside(this)) draw.apply(this, given);
