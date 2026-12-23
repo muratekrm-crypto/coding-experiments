@@ -1,0 +1,64 @@
+{
+  "form": {
+    "officeLine": "Corporation Tramways · Lost Property Office",
+    "stamp": {
+      "released": "RELEASED",
+      "refused": "REFUSED",
+      "filed": "FILED",
+      "query": "QUERY",
+      "heldOver": "HELD OVER"
+    },
+    "slip": {
+      "no": "Form 3",
+      "title": "CLAIM",
+      "name": "Name",
+      "article": "Article",
+      "where": "Where lost",
+      "when": "When lost",
+      "marks": "Marks or contents",
+      "office": "for office use",
+      "ground1": "Ground 1",
+      "ground2": "Ground 2",
+      "foot": "To be sent up when complete."
+    },
+    "tag": {
+      "article": "Article",
+      "line": "Found",
+      "day": "Day",
+      "remark": "Remark",
+      "foot": "Held until claimed.",
+      "knot": "String through the hole, tied: two turns and a bar."
+    },
+    "nine": {
+      "no": "FORM 9",
+      "title": "Surrender of an Article",
+      "head": "One article to an owner.",
+      "article": "Article",
+      "owner": "Owner, or hand it was issued to",
+      "text": "The article named above is given up to the Office of my own accord,",
+      "because": "because",
+      "sign": "Signed",
+      "foot": "Goes across by the last car.\nClerk accompanies, unless reserved."
+    }
+  },
+  "ui.label": {
+    "company": "Corporation Tramways",
+    "office": "Lost Property Office",
+    "title": "HELD UNTIL\nCLAIMED",
+    "foot": "Not to be removed from the article.",
+    "table": "SETTINGS",
+    "tableNote": "Ring what is wanted.",
+    "text": { "head": "Text size", "100": "100", "125": "125", "150": "150", "200": "200" },
+    "speech": { "head": "Speech", "slow": "slow", "spoken": "as spoken", "once": "at once" },
+    "sound": { "head": "Sound" },
+    "room": { "head": "Room" },
+    "music": { "head": "Music" },
+    "captions": { "head": "Captions", "yes": "yes", "no": "no" },
+    "still": { "head": "Less movement", "yes": "yes", "no": "no" },
+    "plain": { "head": "Plain papers", "yes": "yes", "no": "no" },
+    "full": { "head": "Full screen", "yes": "yes", "no": "no" },
+    "keys": { "head": "Keys", "list": "see list" },
+    "language": { "head": "Language" },
+    "tableFoot": "Circles are punched from the left."
+  }
+}
