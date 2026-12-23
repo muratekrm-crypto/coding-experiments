@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lying Map: everything that can be heard</title>
+<style>
+  :root { --paper: #F3EAD3; --shade: #E2D3B0; --ink: #2A2320; --hair: #6E5E4C; --blue: #1B4B8F; --red: #D6402B; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px clamp(16px, 4vw, 56px) 80px; background: var(--paper); color: var(--ink); font: 16px/1.5 Georgia, 'Times New Roman', serif; }
+  h1 { font-size: 30px; font-weight: normal; letter-spacing: .06em; margin: 0 0 4px; }
+  h2 { font-size: 20px; font-weight: normal; letter-spacing: .05em; margin: 44px 0 10px; border-bottom: 1px solid var(--hair); padding-bottom: 4px; }
+  p { max-width: 70ch; margin: 6px 0; }
+  .bar { position: sticky; top: 0; background: var(--paper); padding: 10px 0; border-bottom: 3px double var(--hair); display: flex; flex-wrap: wrap; gap: 8px 22px; align-items: center; z-index: 2; }
+  label { display: inline-flex; gap: 8px; align-items: center; color: var(--hair); }
+  input[type=range] { width: 110px; accent-color: var(--blue); }
+  button { font: inherit; color: var(--ink); background: none; border: 1px solid var(--ink); padding: 3px 12px; cursor: pointer; }
+  button:hover { background: var(--shade); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  .one { display: grid; grid-template-columns: minmax(210px, 300px) minmax(0, 1fr); gap: 4px 20px; padding: 12px 0; border-bottom: 1px solid var(--shade); }
+  .one small { color: var(--hair); display: block; font-variant-numeric: tabular-nums; }
+  .one img { width: 100%; max-width: 1240px; display: block; }
+  .wide { display: block; }
+  .wide img { margin-top: 10px; }
+  canvas#sheet { width: 100%; max-width: 760px; height: 220px; border: 1px solid var(--hair); touch-action: none; cursor: crosshair; display: block; margin: 8px 0; }
+  @media (max-width: 760px) { .one { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<h1>Everything that can be heard</h1>
+<p>All of it is computed in this page. The first press wakes the sound. A sound asked for twice is a new take; try the boots.</p>
+<div class="bar" id="bar"></div>
+<main id="list"></main>
+<script src="specimen-audio.ts"></script>
+</body>
+</html>
