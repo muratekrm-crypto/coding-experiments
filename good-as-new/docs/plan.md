@@ -44,7 +44,7 @@
 
 | id | L | Task | Status |
 |---|:-:|---|---|
-| 0.01 | 2 | Scaffold | todo |
+| 0.01 | 2 | Scaffold | doing |
 | 0.02 | 3 | Test harness | todo |
 | 0.03 | 4 | Asset pipeline | todo |
 | 0.04 | 5 | Simulation core | todo |
