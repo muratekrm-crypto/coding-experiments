@@ -9,7 +9,7 @@ def _jar(p, neck_top, is_open=True):
     through. Real glass is only the empty bit at the neck, which a cloth covers (is_open). Returns height and radius where the lid sits."""
     R, H, lab = p.w / 2, p.h, p.spec["label"]
     g, a, b = R - 0.0007, lab["from"], lab["to"]
-    full, lid = b + 0.0120, neck_top
+    full, lid = b + (0.0120 if is_open else 0.0165), neck_top
     if p.near:
         n = 12
         start = 90 + 180 / n                                       # one column at the back stays free of paper
@@ -29,9 +29,7 @@ def _jar(p, neck_top, is_open=True):
         neck.sheet = top.sheet = True
         p.add(neck, top)
     else:                                                           # no underside: nobody sees it from afar
-        n = 3 + is_open                                             # the cloth comes down to the label
-        jar = lathe([(g, 0), (g, a), (g, b), (g * 0.84, lid)][:n], 14, "jam", slot=1, far_segs=7, ranks=[1, 1, 0][:n - 1], tags=["foot", "wall", "shoulder"][:n - 1],
-                    name="filled")
+        jar = lathe([(g, 0), (g, a), (g, b), (g * 0.84, lid)], 14, "jam", slot=1, far_segs=7, ranks=[1, 1, 0], tags=["foot", "wall", "shoulder"], name="filled")
         jar.sheet = True
         p.add(label_area(jar, p.spec, "wall"))
     return lid, g * 0.86
@@ -54,7 +52,7 @@ def large_jar(p):
                 pts.append(((radius + s * wave) * math.cos(a), (radius + s * wave) * math.sin(a), z + s * lift + 0.0012 * math.sin(a * 3 + 1)*(wave > 0.001)))
             return pts
         from goods.sheets import loft
-        rings = [ring(r * 1.20, lid - 0.0135, 0.0032, 0.0014), ring(r * 1.17, lid - 0.0098, 0.0026, 0.0012), ring(r * 1.05, tie, 0.0002), ring(r * 1.07, H - 0.0042, 0.0),
+        rings = [ring(r * 1.15, lid - 0.0052, 0.0028, 0.0012), ring(r * 1.13, lid - 0.0022, 0.0022, 0.0010), ring(r * 1.05, tie, 0.0002), ring(r * 1.07, H - 0.0042, 0.0),
                  ring(r * 0.93, H, 0.0)]
         cloth = loft(rings, "cotton", slots=[0, 2, 2, 2], tags=["hem", "skirt", "side", "edge"], ranks=[1, 1, 1, 0], sheet=True, name="cloth")
         lap = [[(x * 0.985, y * 0.985, z) for x, y, z in q] for q in (rings[2], rings[0])]
@@ -62,13 +60,13 @@ def large_jar(p):
         top = decal(rings[-1], "top", "cotton", 2, name="top")
         string = lathe([(r * 1.085, tie - 0.0012, (1, -0.3)), (r * 1.085, tie + 0.0012, (1, 0.3))], n, "card", name="string")
         string.sheet = True
-        bow = tube([(0.0010, -r * 1.10, tie), (0.0085, -r * 1.17, tie - 0.0150)], 0.0009, 3, "card", name="end")
+        bow = tube([(0.0010, -r * 1.10, tie), (0.0085, -r * 1.16, tie - 0.0130)], 0.0009, 3, "card", name="end")
         p.add(cloth, inner, top, string, bow)
     else:
-        cloth = lathe([(r * 1.205, p.spec["label"]["to"] - 0.0005), (r * 1.02, H, "s"), (0, H)], 14, "cotton", slot=2, far_segs=7, name="cloth")
+        cloth = lathe([(r * 1.15, lid - 0.0052), (r * 1.02, H, "s"), (0, H)], 14, "cotton", slot=2, far_segs=6, name="cloth")
         cloth.sheet = True
         p.add(cloth)
-    p.colours({"content": "berry", "cloth": "berry"}, "jam")
+    p.colours({"content": "berry", "cloth": "mustard"}, "jam")
     p.closeup(at=(0, -p.w * 0.2, H * 0.84), distance=0.26, yaw=26, pitch=22)
 
 

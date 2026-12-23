@@ -114,7 +114,8 @@ def long_flap(half, reach, way, words):
     def lie(x, y):
         bow = 0.0032 * math.sin(math.pi * y / reach * 0.9) * (0.7 + 0.3 * math.cos(x * 13 + way))
         bent = max(0.0, (way * x - (half - 0.046)) / 0.046) * max(0.0, (y - reach * 0.60) / (reach * 0.40))
-        return bow - 0.020 * bent
+        # No deeper than the board, or it would sink through the short flap below when the carton is closed.
+        return bow - 0.0052 * bent
 
     def sheet(z, up, ys, mat, slot=0, lift=0.0):
         pts = [[(x, y, z + lift + lie(x, y)) for x in cols] for y in ys]
