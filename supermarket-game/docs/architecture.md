@@ -108,7 +108,7 @@ declare module '../types' {
 - A **slot** is one stretch of one level for one product: `furnitureId:level:index`, counted from below and from the left. It stores `product, count, pulled, batches`; prices belong to products.
 - `pack(slotSize, package)` in `src/shared/packing.ts` returns columns, rows, layers, capacity and the position of every unit: front row first, each row from the left, each stack from the top. Units occupy positions `pulled` to `pulled + count − 1`, except that an incomplete last stack stands on the board (`takenPlaces()`). Customers take the first ones, so gaps open at the front; facing up sets `pulled` to 0. `packCarton()` does the same for cartons. Simulation, renderer and hands use the same functions, by product through `src/data/fitting.ts`; `frontOf()` and `unitAt()` in `src/sim/state/shop.ts` turn positions into places in the world.
 - Neighbouring slots with the same product count as one display, also across two shelves side by side: `displaysOf()`, `displayAt()` in `state/displays.ts`. `derived.slots` holds every slot with its place and its neighbours.
-- **Goods** (`state/goods.ts`) are a `Stock` in slots and cartons (`count`, and `batches` by last good day, only for goods that go off) and a `Unit` in hands, baskets and on the belt. A batch may carry the price of a yellow sticker; `priceOfUnit()` asks for that first.
+- **Goods** (`state/goods.ts`) are a `Stock` in slots and cartons (`count`, and `batches` by last good day, only for goods that go off) and a `Unit` in hands, baskets and on the belt. A batch may carry the price of a yellow sticker; `priceOfUnit()` asks for that first. A unit that was taken remembers the price on its tag (`seen`).
 - **Hands** (`state/people.ts`) are the same for the player and for bodies: `right` holds what one works with, `left` a basket, a bag, or up to eight flat cartons. A carton in the right hand is only a number; the carton stays in `shop.cartons` and says who carries it. A **tray** is a carton of kind `tray`: a slot is swept into it, and it is gone when it is empty.
 
 **Commands** of the shop. `by` is the body that acts, without it the player. Those with a star need reach and free or fitting hands. Each is refused with a reason from `ReasonMap` and then has changed nothing.
@@ -120,7 +120,7 @@ declare module '../types' {
 | `slot.take`, `slot.putBack` * | front unit ↔ right hand or basket | `slot.taken`, `slot.returned` |
 | `slot.face`, `slot.swap` * | slide to the front; exchange two slots | `slot.faced`, `slots.swapped` |
 | `slot.reserve` | what an empty slot is for | `slot.reserved` |
-| `goods.discard` * | all or only what is spoiled, from slot, carton or hand | `goods.discarded`, `goods.lost` |
+| `goods.discard` * | all or only what is spoiled, from slot, carton or hand, or from the basket of whoever does not shop | `goods.discarded`, `basket.discarded`, `goods.lost` |
 | `carton.take`, `carton.put`, `carton.store` * | carry; put on the floor or on a stack; into a rack | `carton.taken`, `carton.put`, `carton.stored` |
 | `carton.open`, `carton.flatten`, `cards.drop` * | lid; empty carton under the arm; into the cage or to the kerb | `carton.opened`, `carton.flattened`, `cards.dropped` |
 | `furniture.buy`, `.move`, `.sell`, `.paint`, `.switch` | with everything on it when it moves; sold for 60 % | `furniture.bought`, `.moved`, `.sold`, `.painted`, `.switched` |
@@ -161,6 +161,41 @@ Shoppers, staff, pedestrians and regulars share one body type in the state (`src
 ### 5.3 Attention
 
 Formula and factors as in `design.md` 2.1, all numbers in one table `src/data/attention.ts`. Sight is tested on the 0.25 m grid against the sight height of furniture and walls at the eye height of the person. Results feed `shopper.noticed` events and the daily `stats.looks` per slot and product, which the opera glasses and the day sheet read.
+
+### 5.4 The till
+
+From the moment somebody stands at the counter with a basket until they turn to leave, everything belongs to the tills: `systems/tills.ts` (commands), `src/sim/till` (`customer.ts` what customers do by themselves, `belt.ts`, `clerk.ts`), `state/tills.ts` (`state.tills[piece]`), all numbers in `src/data/tills.ts`. Length, width and speed of the belt, tray and bag are in the `till` block of `specs/furniture/counters.json`, because model, hands and rules share them. Any piece of furniture with a `till` block and the points `operator`, `customer` and `queue` is a till.
+
+A visit goes through the stages `goods` (basket → belt → bag), `purse` (looks for the money), `cash` or `card`, `laid`, `signing`, `signed`, and `goodbye`. Two people have room: who is served, and who is next behind the divider.
+
+**For minds and movement.** A till moves nobody; it only says when, sets gestures, and takes what is in the hands.
+
+| Who | Does |
+| --- | --- |
+| mind, on arrival at `customer`, or at `queue` behind somebody who is served | `till.join { till, by, payer }`. It is refused with `till_taken` if two are there already, and with `out_of_reach` further than 0.45 m from the point. `payer` may name any of: `way` (`round` notes, `exact`, `small` coins, `card`), `honest`, `patience` in seconds (25 to 90), `generous` 0 to 1, `secondsPerUnit`, `account` in cents. Without it: honest, round notes, half generous, patience at random |
+| movement, on `till.called { place }` | there is room for one more at `customer` (0) or `queue` (1). When `till.done` names the first one, the next one walks from `queue` to `customer`; their goods go on by themselves |
+| mind, on `till.done { outcome, record, seconds, patience, service }` | the customer turns to leave. `paid`: with a bag in the left hand; `nothing`, `impatient`, `quit`, `gone`: with empty hands. `record` and `service` (0 to 1) are for the score of the visit |
+| mind, at any time | `till.quit { by }`. `till.waited` tells of the signs of impatience, `till.mistaken` of everything that went wrong |
+
+`body.purse` holds real coins and notes. Put them there with `fillPurse()` from `src/shared/coins.ts` when a body is made, otherwise the till draws some; nobody ever pays with a piece they do not have. If the purse is too small they give something back (`till.declined`, `too_dear`).
+
+**Whoever serves** stands within 1.2 m of `operator` with free hands. `by` is a body, without it the player.
+
+| Command | Does | Event |
+| --- | --- | --- |
+| `till.enter`, `till.leave` | step in and out, at any moment; nothing is lost. The player relieves staff, staff relieve nobody. With `clerk` (pace, mistakes, neatness) the rest happens by itself. Walking away is leaving | `till.entered`, `till.left` |
+| `till.scan`, `till.weigh`, `till.type` | over the scanner; loose goods (`loose` in their data) under the right picture, all of one kind at once; the price of torn bars. A wrong key or price is put right by the customer: `accepted: false`, nothing is rung up | `till.rung`, `till.mistaken` |
+| `till.putAside` | what the customer does not want any more, from belt or bag | `till.setAside` |
+| `till.give`, `till.takeBack`, `till.handOver` | coin by coin into the hand; hand it over, or nod if nothing is due. `short` is said at once and one goes on; what is too much comes back from honest people | `till.given`, `till.takenBack`, `till.paid`, `till.tipped` |
+| `till.layCard`, `till.pullLever`, `till.tearSlip` | the imprinter; the customer signs before the third (`till.signed`) | `till.cardLaid`, `till.leverPulled`, `till.slipTorn`, `till.paid` |
+| `till.collect`, `till.deposit` | the basket with goods nobody bought into the left hand (then `slot.putBack`, or `goods.discard` for what fits nowhere; the last one makes `basket.emptied`), and back onto the counter | `till.collected`, `till.deposited` |
+
+- `nextMove(state, till)` in `till/clerk.ts` is the next faultless command, for bots, tests and hints.
+- **Price:** `priceAtTill()` is the lower one of now and of the moment when the unit was taken (`Unit.seen`). Loose goods cost their price per unit; the grams are for the needle.
+- **Places:** `BeltPlace { at, side }` is in metres from the end at the scanner to the middle of the thing, and from the middle line towards the customer. Events also carry `point`, the place in the world. Seen by the operator the belt comes from the right (local −x). `sizeOnBelt()` says how large a thing lies there.
+- `till.rung` has everything for hands and sound: where each unit lay, its place in the bag, price, running total, how many are left, streak. `till.paid` has the pieces on the tray, the change as it was handed over, what came back (`returned`, and `instead` if all of it did) and whether it was neat, with the fewest pieces.
+- Goods at tills are counted by `goodsAtTills()`; the audit and `stockFigures()` use it. A counter at which somebody stands can neither be moved nor sold (`in_use`); goods left on it stop only the sale. What a customer took after the total stays on the counter when they pay (`till.leftBehind`).
+- The drawer never runs out of coins; the sum is the shop's cash.
 
 ## 6. Presentation
 
@@ -299,3 +334,5 @@ One string per shop: a header (version, day, money, picture) and the compressed 
 ## 11. Checks everybody runs
 
 `npm run check` = types, lint, unit tests, content validation; under a minute. `npm run build` must stay clean. No warnings or errors in the browser console, ever.
+
+**The monkey** (`tests/sim/monkey.ts`, run by `shop-random.test.ts`) gives thousands of commands without sense and looks for goods and money out of nowhere, refusals that change something, and worlds that come out differently when replayed or loaded. Every system of the simulation adds its *tribe*: `makers` (its commands with a weight), `goTo` (where one has to stand for them) and `proof` (what has to have happened at least once). More seeds by hand: `SEEDS=40 FIRST=200 npx vitest run tests/sim/shop-random`; `FINE=1` finds the guilty command.

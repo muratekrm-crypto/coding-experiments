@@ -4,6 +4,7 @@ import type { ProductId } from '../../data/types';
 import type { WorldState } from '../types';
 import type { Book } from './money';
 import type { Hands } from './people';
+import { goodsAtTills } from './tills';
 
 export interface StatsState {
   /** Counted since the last evening. */
@@ -57,7 +58,7 @@ export interface StockFigures {
   onShelves: number;
   /** In cartons and trays, wherever they are. */
   inCartons: number;
-  /** In hands and baskets, not paid for yet. */
+  /** In hands and baskets and at the till, not paid for yet. */
   inHands: number;
   /** Paid for and on its way. */
   ordered: number;
@@ -85,6 +86,7 @@ export function stockFigures(state: WorldState): Record<ProductId, StockFigures>
   for (const hands of [player.hands, ...Object.values(bodies).map((body) => body.hands)]) {
     for (const product of inHandsOf(hands)) add(product, 'inHands', 1);
   }
+  for (const product of goodsAtTills(state)) add(product, 'inHands', 1);
   for (const { lines } of orders.underway) {
     for (const { product, units } of lines) add(product, 'ordered', units);
   }

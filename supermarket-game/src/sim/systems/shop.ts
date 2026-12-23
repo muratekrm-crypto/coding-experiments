@@ -9,6 +9,7 @@ import { toTurn, type Placed, type Turn } from '../../shared/grid';
 import { roundTo5 } from '../../shared/money';
 import type { Portion } from '../state/goods';
 import type { Carton, CartonPlace, Piece, ShopState } from '../state/shop';
+import { isInUse } from '../state/tills';
 import { DONE, refuse, type ReasonCode, type SimSystem, type WorldState } from '../types';
 import { canPay, earn, spend } from './money';
 import { isShopSound, whyNotHere, type Wish } from './placing';
@@ -51,6 +52,8 @@ declare module '../types' {
     not_for_sale: true;
     /** There are goods or cartons on it. */
     holds_goods: true;
+    /** Somebody is served there, or serves. */
+    in_use: true;
     /** The room is ours already. */
     already_ours: true;
     /** No wall between this room and one of ours can be opened. */
@@ -172,6 +175,7 @@ export const shop: SimSystem = {
       if (!isPlace({ x, z, rot })) return refuse('bad_value');
       const from = placedAt(piece);
       if (from.x === x && from.z === z && from.rot === rot) return refuse('nothing_to_do');
+      if (isInUse(c.state, id)) return refuse('in_use');
       const reason = whyNotHere(c.state, c.derived, { kind: piece.kind, x, z, rot, piece: id });
       if (reason) return refuse(reason);
       Object.assign(piece, { x, z, rot });
@@ -181,13 +185,16 @@ export const shop: SimSystem = {
     },
 
     'furniture.sell'(c, { piece: id }) {
+      const { tills } = c.state;
       const { furniture: pieces, cartons, cages } = c.state.shop;
       const piece = pieces[id];
       if (!piece) return refuse('not_found');
       const cents = resaleOf(piece.kind);
       if (cents === null) return refuse('not_for_sale');
+      if (isInUse(c.state, id)) return refuse('in_use');
       const isUsed =
         id in cages ||
+        (tills[id]?.returns.length ?? 0) > 0 ||
         piece.slots.some((level) => level.some(({ count }) => count > 0)) ||
         Object.values(cartons).some(({ at }) => at.where === 'rack' && at.piece === id);
       if (isUsed) return refuse('holds_goods');

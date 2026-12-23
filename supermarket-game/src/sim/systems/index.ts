@@ -14,6 +14,7 @@ import { prices } from './prices';
 import { shop } from './shop';
 import { slots } from './slots';
 import { stats } from './stats';
+import { tills } from './tills';
 
 export const systems: SimSystem[] = [
   clock,
@@ -27,4 +28,5 @@ export const systems: SimSystem[] = [
   orders,
   stats,
   day,
+  tills,
 ];

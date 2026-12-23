@@ -24,6 +24,8 @@ export interface Unit {
   sticker: number | null;
   /** The slot it was taken from, for the statistics; null if it comes from somewhere else. */
   slot: string | null;
+  /** Cents on the tag when it was taken off the shelf. Nobody pays more than that. */
+  seen?: number;
 }
 
 /** Goods on their way from one place to another. */

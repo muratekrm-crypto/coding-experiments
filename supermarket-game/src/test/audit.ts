@@ -13,6 +13,7 @@ import { cashAfter, weekOf } from '../sim/state/money';
 import type { Hands } from '../sim/state/people';
 import { findRackPlace, insideOf, roomIn, slotId } from '../sim/state/shop';
 import { inHandsOf } from '../sim/state/stats';
+import { goodsAtTills } from '../sim/state/tills';
 import { areaOf, boxOfCarton, hangs, isLying } from '../sim/systems/placing';
 import { isAllInReach } from '../sim/systems/ways';
 import type { Sim, WorldState } from '../sim/types';
@@ -45,12 +46,14 @@ export function audit({ state, derived }: Pick<Sim, 'state' | 'derived'>): strin
 type Check = (isRight: boolean, mistake: string) => void;
 
 /** Whatever came in is there, or was sold, or is lost. */
-function checkGoods({ shop, bodies, player, stats, money }: WorldState, check: Check): void {
+function checkGoods(state: WorldState, check: Check): void {
+  const { shop, bodies, player, stats, money } = state;
   const present = new Map<ProductId, number>();
   const add = (product: ProductId | null, count: number) => product && present.set(product, (present.get(product) ?? 0) + count);
   for (const { slots } of Object.values(shop.furniture)) for (const { product, count } of slots.flat()) add(product, count);
   for (const { product, count } of Object.values(shop.cartons)) add(product, count);
   for (const hands of [player.hands, ...Object.values(bodies).map((body) => body.hands)]) for (const product of inHandsOf(hands)) add(product, 1);
+  for (const product of goodsAtTills(state)) add(product, 1);
   for (const product of new Set([...present.keys(), ...Object.keys(stats.ever)])) {
     const { arrived, sold, lost } = stats.ever[product] ?? { arrived: 0, sold: 0, lost: 0 };
     const there = present.get(product) ?? 0;

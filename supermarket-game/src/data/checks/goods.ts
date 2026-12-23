@@ -1,6 +1,6 @@
 import { pack, packCarton, slotSpace } from '../../shared/packing';
 import type { Content } from '../content';
-import { nullOr, oneOf, rows, steps, text, type Report } from '../rules';
+import { flag, nullOr, oneOf, optional, rows, steps, text, type Report } from '../rules';
 import { STORAGE } from '../types';
 
 /** Departments, groups, brands, lines and products, and whether the products fit what they are put into. */
@@ -29,6 +29,7 @@ export function checkGoods(content: Content, report: Report): void {
     cost: steps(1, 1, 100_000),
     price: steps(5, 5, 100_000),
     keeps: nullOr(steps(1, 1, 60)),
+    loose: optional(flag),
   })(content.products, 'products', report);
 
   for (const { id } of content.lines) {

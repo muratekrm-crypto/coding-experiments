@@ -74,6 +74,11 @@ export function priceOfUnit(state: WorldState, { product, sticker }: Unit): numb
   return sticker ?? priceOf(state, product);
 }
 
+/** Cents a customer pays for it at the till: if the tag was changed after they took it, the lower price. */
+export function priceAtTill(state: WorldState, unit: Unit): number {
+  return Math.min(priceOfUnit(state, unit), unit.seen ?? Infinity);
+}
+
 /** What the rule of its department makes of the fair price, or the fair price itself. */
 export function suggestedPrice(state: WorldState, product: ProductId): number {
   const { percent, rounding } = state.prices.rules[departmentOf(product)] ?? { percent: 0, rounding: 5 };

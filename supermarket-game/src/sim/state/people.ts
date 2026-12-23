@@ -1,4 +1,5 @@
 /** Everybody one can see: shoppers, staff, people passing by. Minds decide, movement moves, the renderer draws what it reads here. */
+import type { Piece } from '../../shared/coins';
 import type { Point } from '../../shared/grid';
 import type { Unit } from './goods';
 
@@ -19,6 +20,8 @@ export interface Body extends Point {
   eye: number;
   gesture: Gesture | null;
   hands: Hands;
+  /** The coins and notes it has. Who has none gets an ordinary purse at the till. */
+  purse?: Piece[];
   /** −1 has had enough, 0 calm, 1 delighted. */
   mood: number;
 }

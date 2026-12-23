@@ -27,6 +27,8 @@ const MISTAKES: [what: string, plant: (c: Content) => unknown, expected: string]
   ['a board above the top', (c) => (c.furniture.shelving!.wall_shelf!.levels![4]!.y = 1.9), 'furniture.shelving.wall_shelf.levels[4] reaches above the top'],
   ['a board in the way of another', (c) => (c.furniture.shelving!.low_aisle_shelf!.levels![1]!.y = 0.3), 'low_aisle_shelf.levels[0] runs into another level'],
   ['a board on a side nobody uses', (c) => (c.furniture.storage!.storage_rack!.levels![3]!.side = 2), 'storage_rack.levels[3] faces a side nobody can use'],
+  ['a till with nowhere to stand', (c) => delete c.furniture.counters!.dots_counter!.points!.customer, 'counters.dots_counter.points has no customer, which a till needs'],
+  ['a belt that is too long', (c) => (c.furniture.counters!.dots_counter!.till!.belt.length = 1.4), 'counters.dots_counter.till sticks out of the piece'],
 
   ['an unknown brand', (c) => (c.products[0]!.brand = 'pesk'), 'products.osk_garden_peas.brand names the brand "pesk"'],
   ['a price of 82 cents', (c) => (c.products[0]!.price = 82), 'products.osk_garden_peas.price is 82, which is not a multiple of 5'],

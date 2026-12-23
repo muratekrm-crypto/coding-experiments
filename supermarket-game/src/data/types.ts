@@ -156,6 +156,8 @@ export interface FurnitureSpec {
   levels?: Level[];
   /** Named places people stand at. */
   points?: Record<string, StandingPoint>;
+  /** One can pay here. Such a piece has the points `operator`, `customer` and `queue`. */
+  till?: TillSpec;
   /** Up to three parts whose colour can be chosen; the first ink is the usual one. */
   colours?: { part: string; inks: Ink[] }[];
   lamp?: Lamp;
@@ -189,6 +191,16 @@ export interface Level {
 /** Where a person stands, relative to the piece, and which way they look. */
 export interface StandingPoint extends Point {
   rot: Turn;
+}
+
+/** Where things happen on a counter with a till, relative to the piece. The other places are named points of its model. */
+export interface TillSpec {
+  /** The middle of its end at the scanner, on its upper face. It comes from the −x side; speed is in metres per second. */
+  belt: { x: number; y: number; z: number; length: number; width: number; speed: number };
+  /** Where money and cards are laid down. */
+  tray: { x: number; y: number; z: number };
+  /** Where goods go once they are rung up. */
+  bag: { x: number; y: number; z: number };
 }
 
 export interface Lamp {
@@ -250,6 +262,8 @@ export interface Product {
   price: number;
   /** Days it stays fresh after delivery, or null if it keeps. */
   keeps: number | null;
+  /** Has no bars to scan: at the till it goes on the scale. */
+  loose?: true;
 }
 
 /* ------------------------------------------------------------------ beginnings */

@@ -62,7 +62,7 @@ describe('goods that go off', () => {
     sim.state.shop.cartons[cartonOf(sim, BISCUITS).id]!.batches[0]!.best = 9;
     must(sim, { type: 'slot.pour', slot: '3:0:0', carton: cartonOf(sim, BISCUITS).id, count: 6 });
     expect(slotOf(sim, '3:0:0').batches).toEqual([{ count: 4, best: 6, sticker: null }, { count: 6, best: 9, sticker: null }]);
-    expect(must(sim, { type: 'slot.take', slot: '3:0:0' }).units).toEqual([{ product: BISCUITS, best: 6, sticker: null, slot: '3:0:0' }]);
+    expect(must(sim, { type: 'slot.take', slot: '3:0:0' }).units).toEqual([{ product: BISCUITS, best: 6, sticker: null, slot: '3:0:0', seen: 110 }]);
     must(sim, { type: 'clock.set', day: 7 });
     sim.drain();
     must(sim, { type: 'slot.putBack', slot: '3:0:0' });

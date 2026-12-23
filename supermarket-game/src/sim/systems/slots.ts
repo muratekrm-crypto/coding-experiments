@@ -9,6 +9,7 @@ import { nextPlace, takenPlaces, type Packing } from '../../shared/packing';
 import { placesOfSlots, type SlotPlaces } from '../state/displays';
 import { countSpoiled, portionOf, putIn, takeOut, unitsOf, type Batch, type Unit } from '../state/goods';
 import type { Loss } from '../state/money';
+import { priceOf } from '../state/prices';
 import { findSlot, frontOf, insideOf, roomIn, type Carton, type FoundSlot, type Slot } from '../state/shop';
 import { DONE, refuse, type ReasonCode, type SimContext, type SimSystem, type WorldState } from '../types';
 import { areHandsFree, carriedBy, findCarton, removeCarton } from './cartons';
@@ -36,7 +37,10 @@ declare module '../types' {
     'slot.swap': { a: string; b: string };
     /** Says what an empty slot is for, or with null that it is free. */
     'slot.reserve': { slot: string; product: ProductId | null };
-    /** Throws goods away: from a slot, from a carton or tray, or, if neither is named, what is in the hands. */
+    /**
+     * Throws goods away: from a slot, from a carton or tray, or, if neither is named, what is in the right hand, and with
+     * nothing in it what is in the basket on the left. Not from the basket of somebody who shops.
+     */
     'goods.discard': { slot?: string; carton?: number; what?: 'all' | 'spoiled' };
     /** Goods out of nowhere. Only for tests, stages and pictures. */
     'slot.fill': { slot: string; product: ProductId; count: number; pulled?: number };
@@ -79,6 +83,8 @@ declare module '../types' {
     'slot.reserved': { slot: string; product: ProductId | null };
     /** `slot` with the places that are empty now, or `carton`, or neither: from the hand. */
     'goods.discarded': { product: ProductId; count: number; slot: string | null; places: number[]; carton: number | null; why: Loss; by: number };
+    /** Thrown away out of the basket, in the order in which they lay there. `left` are still in it. */
+    'basket.discarded': { units: { product: ProductId; why: Loss }[]; left: number; by: number };
     /** Goods out of nowhere. */
     'slot.filled': { slot: string; product: ProductId; count: number };
   }
@@ -253,7 +259,8 @@ export const slots: SimSystem = {
       const { product } = slot;
       const count = Math.min(wanted, slot.count);
       const places = takenPlaces(packingIn(found, product), slot.pulled, slot.count).slice(0, count);
-      const units = unitsOf(product, takeOut(slot, count, 'oldest'), id);
+      const seen = priceOf(c.state, product);
+      const units = unitsOf(product, takeOut(slot, count, 'oldest'), id).map((unit) => ({ ...unit, seen }));
       slot.pulled += count;
       clearIfEmpty(slot);
       if (hands.left?.kind === 'basket' && into === 'basket') hands.left.goods.push(...units);
@@ -371,6 +378,17 @@ export const slots: SimSystem = {
         if (what === 'spoiled' && countSpoiled(portion, day) === 0) return refuse('nothing_to_do');
         hands.right = null;
         return gone(product, 1, portion.batches, {});
+      }
+
+      if (number === undefined && hands?.right === null && hands.left?.kind === 'basket' && c.state.bodies[by ?? 0]?.role !== 'shopper') {
+        const units = hands.left.goods.map((unit) => ({ unit, why: discardWhy(portionOf(unit).batches, day) }));
+        const out = units.filter(({ why }) => what === 'all' || why === 'spoiled').map(({ unit, why }) => ({ product: unit.product, why }));
+        if (out.length === 0) return refuse('nothing_to_do');
+        const goods = what === 'all' ? [] : units.filter(({ why }) => why !== 'spoiled').map(({ unit }) => unit);
+        hands.left = { kind: 'basket', goods };
+        c.emit('basket.discarded', { units: out, left: goods.length, by: by ?? 0 });
+        for (const { product, why } of out) loseGoods(c, product, 1, why, by);
+        return { ok: true, count: out.length };
       }
 
       const carton = findCarton(c.state, number, by);

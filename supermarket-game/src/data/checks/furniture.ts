@@ -7,6 +7,7 @@ import { STORAGE, type FurnitureSpec, type Level } from '../types';
 export function checkFurniture(content: Content, report: Report): void {
   const side = steps(1, 0, 3);
   const offset = number(-4, 4);
+  const place = object({ x: offset, y: number(0, 3), z: offset });
   const shape = object({
     name: text(24),
     price: nullOr(steps(5, 0, 1_000_000)),
@@ -25,6 +26,9 @@ export function checkFurniture(content: Content, report: Report): void {
       ),
     ),
     points: optional(keyed(object({ x: offset, z: offset, rot: side }))),
+    till: optional(object({
+      belt: object({ x: offset, y: number(0, 1.5), z: offset, length: number(0.4, 4), width: number(0.2, 1), speed: number(0.05, 2) }), tray: place, bag: place,
+    })),
     colours: optional(list(object({ part: text(20), inks: list(oneOf(Object.keys(content.palette), 'ink'), 1) }), 1, 3)),
     lamp: optional(object({ y: number(0, 3.2), reach: number(0.5, 10), strength: number(0.1, 5) })),
     watts: optional(number(1, 5000)),
@@ -47,6 +51,13 @@ function checkPiece(piece: Omit<FurnitureSpec, 'id' | 'group'>, at: string, repo
   const levels = piece.levels ?? [];
   if (piece.sight > piece.h) report(`${at}.sight`, 'is above the top of the piece');
   if (levels.length > 0 !== (piece.storage !== undefined)) report(at, 'needs both storage and levels, or neither');
+  if (piece.till) {
+    const { belt, tray, bag } = piece.till;
+    const inside = (x: number, z: number) => Math.abs(x) <= piece.w / 2 && Math.abs(z) <= piece.d / 2;
+    const corners: [number, number][] = [[belt.x - belt.length, belt.z - belt.width / 2], [belt.x, belt.z + belt.width / 2], [tray.x, tray.z], [bag.x, bag.z]];
+    if (!corners.every(([x, z]) => inside(x, z))) report(`${at}.till`, 'sticks out of the piece');
+    for (const point of ['operator', 'customer', 'queue']) if (!piece.points?.[point]) report(`${at}.points`, `has no ${point}, which a till needs`);
+  }
   levels.forEach((level, i) => {
     const place = `${at}.levels[${i}]`;
     const [across, deep] = level.side % 2 === 0 ? [piece.w, piece.d] : [piece.d, piece.w];
