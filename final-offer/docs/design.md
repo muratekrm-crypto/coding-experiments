@@ -127,7 +127,7 @@ It is allowed to (R7). We cap **time, never power** (R8):
 
 - chains speed up with every step and can be skipped;
 - after 99 steps in a single play the customer gets dizzy, sits down on the carpet and buys at once. This is the in-world ending of every endless loop;
-- prices are written in coins up to 999,999, then in **sacks** (a million), **camels** (a thousand sacks), **ships**, **palaces**, **bazaars**, **moons**, and finally **everything**, which is the highest price there is.
+- prices are written in coins up to 999,999, then in **sacks** (a million), **carts** (a thousand sacks), **ships**, **palaces**, **bazaars**, **moons**, and finally **everything**, which is the highest price there is.
 
 ---
 
