@@ -11,6 +11,9 @@ import type { Page } from '@playwright/test';
 import { expect, layoutProblems, test } from './fixtures.ts';
 import { AT_THE_PASS, SCREENS, openAway, openEnding, openScreen, openTitle, reach, settle, smallText, staged } from './layoutkit.ts';
 
+// The world is painted only when a picture is taken (paint.ts): what is measured is the page's text and boxes.
+test.use({ paint: 'looked at' });
+
 const OUT = 'artifacts/layout';
 const SHOTS = !!process.env.HTS_LAYOUT_SHOTS;
 /** Screens pictured (HTS_LAYOUT_SHOTS=1) at each text size. */

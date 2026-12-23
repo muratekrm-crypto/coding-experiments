@@ -15,6 +15,9 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the state and the page.
+test.use({ paint: 'looked at' });
+
 interface PlayerState {
   u: number;
   v: number;
@@ -297,6 +300,9 @@ test('the first minutes through real input: clock in, pluck, pour, get paid, buy
   await page.keyboard.press('Tab');
   await expect.poll(async () => (await state(page)).screen).toBe('catalog');
   await page.waitForFunction(() => document.pointerLockElement === null, null, { timeout: 10_000 });
+  // The game hears of it from an event in the frame after. A second Tab in between, a few milliseconds here and as long as
+  // a frame, finds it still holding the pointer (input.ts, requestLock), and the player gets the card to click instead.
+  await expect.poll(async () => (await state(page)).locked).toBe(false);
   await page.keyboard.press('Tab');
   await expect.poll(async () => (await state(page)).screen).toBe(null);
   await page.waitForFunction(() => document.pointerLockElement !== null, null, { timeout: 10_000 });

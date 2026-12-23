@@ -14,6 +14,9 @@ import { HANDBOOK } from '../../src/content/handbook.ts';
 import { expect, test } from './fixtures.ts';
 import { padPress, padWake, plugInPad } from './pad.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the page.
+test.use({ paint: 'looked at' });
+
 async function openTitle(page: Page): Promise<void> {
   await page.goto('./?test=1&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true && window.__hts.mode() === 'title' && window.__hts.cards().length === 3);

@@ -18,6 +18,9 @@ import { AT_THE_PASS, staged } from './layoutkit.ts';
 import { AXIS, PAD, padHold, padPress, padPresses, padRelease, padSet, padStick, padTrigger, padWake, plugInPad } from './pad.ts';
 import { BUY } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it plays with the pad and reads the state and the page.
+test.use({ paint: 'looked at' });
+
 const SHOTS_DIR = 'artifacts/gamepad';
 const SHOTS = !!process.env.HTS_PAD_SHOTS;
 

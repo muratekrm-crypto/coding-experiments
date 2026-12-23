@@ -14,6 +14,9 @@ import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 import { expect, test } from './fixtures.ts';
 import { ALL_CERTS, own } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the state, the camera and the page.
+test.use({ paint: 'looked at' });
+
 interface State {
   context: string;
   tool: number;

@@ -20,6 +20,9 @@ import { plugInPad } from './pad.ts';
 import { PAD_SETTINGS, PadHands } from './padhands.ts';
 import { playOpening, type OpeningPlayer } from './opening.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it plays with the pad and reads the state and the page.
+test.use({ paint: 'looked at' });
+
 /** The stub gamepad: no dead zone, a straight response, the fastest turn (settings a player can choose). */
 const PAD_PLAYER: OpeningPlayer = { hands: (page) => new PadHands(page), settings: { ...PAD_SETTINGS } };
 

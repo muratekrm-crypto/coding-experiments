@@ -8,7 +8,7 @@ import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { hashState } from '../../src/sim/index.ts';
 import { starsEarned } from '../../src/sim/stars.ts';
 import { TICKET_DONE } from '../../src/sim/state.ts';
-import { FIXTURES, buildFixture } from '../../tools/balance/fixtures.ts';
+import { FIXTURES, buildFixture, playPoints, type FixtureName } from '../../tools/balance/fixtures.ts';
 import { runModel } from '../../tools/balance/sim-run.ts';
 
 describe('fixtures', () => {
@@ -43,6 +43,31 @@ describe('fixtures', () => {
     for (const k of tutorial) expect(s.ticketState[k], TICKETS[k].id).toBe(TICKET_DONE);
     expect(s.rail.filter((r) => TICKETS[r.k].tutorial)).toEqual([]);
     expect(starsEarned(s)).toBeGreaterThan(0);
+  });
+
+  it('are what one run through all of their points passes, the ones that wait for a ticket too', () => {
+    const passed: Record<string, string> = {};
+    playPoints([{ name: '30min' }, { name: '5min' }, { name: '5min', ticket: true }], (key, f) => {
+      passed[key] = `${f.sim.s.tick} ${hashState(f.sim.s)} ${JSON.stringify(f.input)}`;
+    });
+    const built = (name: FixtureName, ticket: boolean): string => {
+      const f = buildFixture(name, undefined, { ticket });
+      if (ticket) expect(f.sim.s.rail.length).toBeGreaterThan(0);
+      return `${f.sim.s.tick} ${hashState(f.sim.s)} ${JSON.stringify(f.input)}`;
+    };
+    expect(passed).toEqual({ '5min': built('5min', false), '5min+ticket': built('5min', true), '30min': built('30min', false) });
+  });
+
+  it('just short of Last Call has no gust going, and handing it over on the way changes nothing at the last sprinkle', { timeout: 300_000 }, () => {
+    const passed: Record<string, string> = {};
+    playPoints([{ name: 'lastCall' }, { name: 'last' }], (key, f) => {
+      if (key === 'lastCall') expect(f.sim.s.gust).toBe(null);
+      passed[key] = hashState(f.sim.s);
+    });
+    const short = buildFixture('lastCall').sim.s;
+    expect(short.gust).toBe(null);
+    expect(short.lastCall).toBe(-1);
+    expect(passed).toEqual({ lastCall: hashState(short), last: hashState(buildFixture('last').sim.s) });
   });
 
   it('are rebuilt the same every time', () => {

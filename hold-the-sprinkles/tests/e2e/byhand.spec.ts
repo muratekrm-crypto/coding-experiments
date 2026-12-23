@@ -22,6 +22,9 @@ import { expect, test } from './fixtures.ts';
 import { PAD, padHold, padIdle, padPress, padRelease, padStick, padTrigger, padWake, plugInPad } from './pad.ts';
 import { ALL_CERTS, IN_ZONE, LAST_ONE, own, plan } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it acts by hand and reads the state and the page.
+test.use({ paint: 'looked at' });
+
 /** Where the pictures of the long pour go, if they are wanted (HTS_BYHAND_SHOTS=<dir>). */
 const SHOTS = process.env.HTS_BYHAND_SHOTS ?? '';
 

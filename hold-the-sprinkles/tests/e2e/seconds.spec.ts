@@ -26,6 +26,9 @@ import { PLAQUE_CARD_SECONDS } from '../../src/ui/plaquecard.ts';
 import { expect, test } from './fixtures.ts';
 import { ALL_CERTS, LAST_ONE, PLUCK, own } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the page, the state and the renderer's own counts.
+test.use({ paint: 'looked at' });
+
 interface State {
   context: string;
   screen: string | null;

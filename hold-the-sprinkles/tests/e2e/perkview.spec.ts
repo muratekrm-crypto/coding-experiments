@@ -31,6 +31,9 @@ import { decodePng, type Image } from '../../tools/png.ts';
 import { expect, test } from './fixtures.ts';
 import { ALL_CERTS, COMPASS_CLEAR, RAIL_AS, hintsDone, own } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): the picture read is of a view that stands still.
+test.use({ paint: 'looked at' });
+
 interface State {
   context: string;
   stars: { free: number; earned: number };

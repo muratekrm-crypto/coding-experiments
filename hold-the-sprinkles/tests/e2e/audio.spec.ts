@@ -15,9 +15,28 @@ import { tIn, type Locale } from '../../src/i18n/index.ts';
 import { expect, test } from './fixtures.ts';
 import { PAD, padSet, plugInPad } from './pad.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the sound and the page.
+test.use({ paint: 'looked at' });
+
 const audio = (page: Page): Promise<AudioProbe> => page.evaluate(() => window.__hts!.audio());
 const music = (page: Page): Promise<JukeboxProbe> => page.evaluate(() => window.__hts!.music()!);
 const fader = (pct: number): number => (pct / 100) ** 2;
+/**
+ * The levels glide to new ones over some hundred milliseconds, all from the same moment but some of them further: wait until
+ * every one stands still before reading them together (a page that does not paint asks soon enough to meet them on the way).
+ */
+const settled = (page: Page): Promise<void> =>
+  expect
+    .poll(
+      async () => {
+        const a = (await audio(page)).gains;
+        await page.waitForTimeout(100);
+        const b = (await audio(page)).gains;
+        return Math.max(...(Object.keys(a) as (keyof typeof a)[]).map((k) => Math.abs(a[k] - b[k])));
+      },
+      { timeout: 5_000 },
+    )
+    .toBeLessThan(1e-5);
 
 /** The title, as a returning player sees it: no input of any kind yet. */
 async function openTitle(page: Page, lang: Locale = 'en'): Promise<void> {
@@ -153,6 +172,7 @@ test('the podcast preset, switched with the mouse: the band stops, the effects a
   await expect.poll(async () => (await music(page)).mood, { timeout: 15_000 }).toBeNull();
   await expect.poll(async () => (await music(page)).level, { timeout: 15_000 }).toBeLessThan(1e-4);
   await expect.poll(async () => (await audio(page)).gains.sfx, { timeout: 5_000 }).toBeCloseTo(off.gains.sfx * 0.5, 3);
+  await settled(page);
   const on = await audio(page);
   expect(on.podcast).toBe(true);
   expect(on.gains.music).toBeLessThan(0.001);
@@ -169,6 +189,7 @@ test('the podcast preset, switched with the mouse: the band stops, the effects a
   await expect.poll(async () => (await music(page)).mood, { timeout: 15_000 }).toBe('morning');
   await expect.poll(async () => (await music(page)).level, { timeout: 30_000 }).toBeGreaterThan(0.002);
   await expect.poll(async () => (await audio(page)).gains.sfx, { timeout: 5_000 }).toBeCloseTo(off.gains.sfx, 3);
+  await settled(page);
   const back = await audio(page);
   for (const b of ['master', 'music', 'sfx', 'ambience', 'ui'] as const) expect(back.gains[b], b).toBeCloseTo(off.gains[b], 3);
   await page.evaluate(() => window.__hts!.advance(0.5, 10, { drawEvery: 5 }));

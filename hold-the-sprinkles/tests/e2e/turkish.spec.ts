@@ -20,6 +20,9 @@ import { measureText } from '../content/fontmeasure.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
 import { ALL_CERTS, BUY, own } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the page's words and boxes.
+test.use({ paint: 'looked at' });
+
 const OUT = 'artifacts/turkish';
 const SHOTS = !!process.env.HTS_TURKISH_SHOTS;
 

@@ -152,16 +152,24 @@ function ball(t: Tri, r: number, segments: number, rings: number, sink: number):
   }
 }
 
-/** A flat disc or polygon with a rim. */
+/**
+ * A flat disc or polygon with a rim. A square one, the farthest level of the quins and of the gold leaf, has its top in two
+ * triangles and not four round a middle: the same shape, and up to a hundred thousand of them are on screen in the two
+ * densest views there are (job M7-12: with four, the densest of all was 1.29 million triangles, over the brief's 1.2).
+ */
 function disc(t: Tri, r: number, thick: number, sides: number, rim: boolean): void {
   const top = [0, 0, thick];
+  const at = (k: number): number[] => {
+    const a = (k / sides) * Math.PI * 2;
+    return [Math.cos(a) * r, Math.sin(a) * r, thick];
+  };
+  const up = (p: number[]): number[] => norm([p[0] * 0.35, p[1] * 0.35, r]);
+  if (sides === 4) t.quad(at(0), at(1), at(2), at(3), up(at(0)), up(at(1)), up(at(2)), up(at(3)));
   for (let k = 0; k < sides; k++) {
-    const a0 = (k / sides) * Math.PI * 2;
-    const a1 = ((k + 1) / sides) * Math.PI * 2;
-    const p0 = [Math.cos(a0) * r, Math.sin(a0) * r, thick];
-    const p1 = [Math.cos(a1) * r, Math.sin(a1) * r, thick];
+    const p0 = at(k);
+    const p1 = at(k + 1);
     // A slightly domed top so the candy sheen has something to catch.
-    t.add(top, p0, p1, [0, 0, 1], norm([p0[0] * 0.35, p0[1] * 0.35, r]), norm([p1[0] * 0.35, p1[1] * 0.35, r]));
+    if (sides !== 4) t.add(top, p0, p1, [0, 0, 1], up(p0), up(p1));
     if (rim) {
       const q0 = [p0[0], p0[1], 0];
       const q1 = [p1[0], p1[1], 0];
@@ -329,8 +337,33 @@ export function isThinShape(shape: ToppingDef['shape']): boolean {
  * The sink value pushes pieces a little into the glaze so they sit in it, not on it.
  */
 export function buildSprinkleGeometry(tp: ToppingDef, lod: number): BufferGeometry {
-  if (lod === 0) return sprinkleModel(tp, 0);
+  if (lod === 0) return aboveTheGlaze(sprinkleModel(tp, 0));
   return shadeLike(fitOutline(sprinkleModel(tp, lod), outlineOf(tp)), sprinkleModel(tp, 0));
+}
+
+/** The closest model with its underside, for a piece in the air. */
+export const wholeSprinkle = (tp: ToppingDef): BufferGeometry => sprinkleModel(tp, 0);
+
+/**
+ * A model without the triangles that lie under the glaze however the piece leans (the field's shader tips it by up to 0.15
+ * along x, and the ground's flat facets fall away from it by up to 0.0175 on either side): the bottom of the balls, a tenth
+ * of their triangles, which nobody can see while they lie on the glaze.
+ */
+function aboveTheGlaze(geo: BufferGeometry): BufferGeometry {
+  const p = geo.getAttribute('position').array as Float32Array;
+  const n = geo.getAttribute('normal').array as Float32Array;
+  const under = (i: number): boolean => p[i + 2] + 0.15 * Math.abs(p[i]) + 0.03 * Math.hypot(p[i], p[i + 1]) < 0;
+  const pos: number[] = [];
+  const nor: number[] = [];
+  for (let i = 0; i < p.length; i += 9) {
+    if (under(i) && under(i + 3) && under(i + 6)) continue;
+    pos.push(...p.subarray(i, i + 9));
+    nor.push(...n.subarray(i, i + 9));
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+  g.setAttribute('normal', new BufferAttribute(new Float32Array(nor), 3));
+  return g;
 }
 
 const outlines = new Map<string, Outline>();

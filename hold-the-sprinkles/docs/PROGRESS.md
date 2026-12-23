@@ -1040,19 +1040,31 @@ the work does not wait for the answer.
 (M6 is done, exit met 2026-12-22, D440; its notes follow M5's below.)
 
 ### Next in M7
-- The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): M7-12 (every budget
-  measured; running since 2026-12-23 at about 00:36 UTC, its code finished, in its last whole browser run
-  since 07:31) and the graphics pass the user asked for (D468): M7-20 (the diner as a real room, and its
-  light; running since about 06:12 UTC) and after it M7-22 (glaze, candy, shadows, the donut from afar);
-  M7-21 (the tools in the hand and the Pass; running since about 07:37 UTC, begun while M7-12 had only its
-  last run to do, with M7-12's work carried in its base) and after it M7-23 (machines, crew, the giant's
-  hands); then M7-24 (the title, the cold open, the ending). Then M7-4b; then M7-14, the final independent
-  review, with its findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final
-  report, and the demo. Done: M7-1, M7-16, M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery,
-  D450), M7-18 (nothing carried into another game, D451), M7-8 (the graphics preset chosen by a benchmark,
-  D452), M7-19 (six faults seen in the gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and
-  hashes, D457 to D461), M7-13 (the known-failure sweep, D462 and D463), LG-11 (the late prices, D469) and
-  M7-25 (a stutter, D470).
+- The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): the graphics pass the
+  user asked for (D468): M7-20 (the diner as a real room, and its light; running since 2026-12-23 at about
+  06:12 UTC) and after it M7-22 (glaze, candy, shadows, the donut from afar); M7-21 (the tools in the hand
+  and the Pass; running since about 07:37 UTC) and after it M7-23 (machines, crew, the giant's hands); then
+  M7-24 (the title, the cold open, the ending). Beside them, in the main session, M7-26 (two leads of M7-12)
+  and then the whole browser step on main. Then M7-4b; then M7-14, the final independent review, with its
+  findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the
+  demo. Done: M7-1, M7-16, M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18
+  (nothing carried into another game, D451), M7-8 (the graphics preset chosen by a benchmark, D452), M7-19
+  (six faults seen in the gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to
+  D461), M7-13 (the known-failure sweep, D462 and D463), LG-11 (the late prices, D469), M7-25 (a stutter,
+  D470) and M7-12 (every budget measured, D471 to D473).
+- Merged 2026-12-23 at about 08:07 UTC: M7-12 (tier 4, D471 to D473), started at about 00:36. Every row of
+  the brief's budget table has a check in `npm run verify`, which now ends with the table. All are met, most
+  by a wide margin: a tick 0.026 ms of 1.5, a playthrough 12 s of 180, a half hour away 55 ms of 250, script
+  time at Low 2.3 ms of 8, a save 0.12 MB of 1, the build 0.49 MB of 1.5, the page playable after 1.4 s of
+  3; the counts at High are the tight ones, 177 draw calls of 200 and 0.99 million triangles of 1.2. The
+  densest view had been 1.66 million until this job looked for it in every zone. The browser step takes
+  about a quarter of its time. Changes a player could notice: the title answers sooner, and High draws less.
+  `npm run check` on the merge: PASS (11/11 steps, 887 s, two jobs beside it).
+- Still open from it: the figures were taken before LG-11's prices, so the last verify's table is the one
+  that counts; no whole browser run has finished on the merged tree yet (the last one, on the job's own
+  tree, had 492 passed and 15 failed: 11 were repaired on main already, and of the other four, two were the
+  test's staging, one is a timing that a busy machine passes, and one is a gap in the game, M7-26); nobody
+  has run the suite with `HTS_PAINT=always`.
 - Recorded 2026-12-23 at about 07:44 UTC: the demo updated from 2097c2f8 (LG-11, M7-25 and the shaders
   compiled ahead; nothing new to see), checked first: it opens with no error in English and Turkish, and a
   new shift reaches the Supply Locker. The user is asked again after M7-20, when there is something new to
@@ -2062,7 +2074,7 @@ the work does not wait for the answer.
 - The `last-*` screens staged before the bell still draw every frame of their prelude. The ending's two
   browser tests draw one frame in ten in their waits since the M6 exit (D436: 2.2 and 1.9 minutes beside a
   second worker, against over 4.1 and 3.2 drawn whole), and the screens staged after the bell since M6-33
-  (D292: 50 s to 1.8 minutes each); a run's time is M7-12's.
+  (D292: 50 s to 1.8 minutes each). Since M7-12 most specs paint only what they look at (D472).
 - With the post pass on, the canvas allocates its own default MSAA buffer, which since D280 serves only the
   tool in the hand; an R11G11B10 target would also halve the targets' memory. Weigh both with the memory
   budget in M7.

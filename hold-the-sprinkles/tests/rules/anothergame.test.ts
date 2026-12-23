@@ -194,7 +194,7 @@ const KEPT: readonly (readonly [why: string, ...where: RegExp[]])[] = [
   ],
   [
     'models and buffers, made once and used again: drawn only as far as this game fills them',
-    /^renderer\.field\.((pool|active)\.\d+$|chunkDraws\.)/,
+    /^renderer\.field\.(pool\.[12]\.\d+$|active\.\d+$|chunkDraws\.)/,
     /^renderer\.fx\.((flyers|blasts|gusts)\.\d+|(\w+\.)+head)$/,
     /^renderer\.(finds\.((geos|tops|meshes|pieces|from|corners)\.\d+|made|shelfMesh)|glazier\.deckW)$/,
   ],

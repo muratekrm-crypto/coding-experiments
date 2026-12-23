@@ -16,6 +16,9 @@ import { BTN_USE } from '../../src/sim/index.ts';
 import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 import { expect, test } from './fixtures.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the rail on the page and the state.
+test.use({ paint: 'looked at' });
+
 interface State {
   context: string;
   screen: string | null;

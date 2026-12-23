@@ -17,7 +17,11 @@ import { SRC_FAN } from '../../src/sim/state.ts';
 import { FLASHES_PER_SECOND, FlashMeter, FullScreenMeter, luminance } from '../../tools/flash.ts';
 import { decodePng } from '../../tools/png.ts';
 import { expect, test } from './fixtures.ts';
+import { painting } from './paint.ts';
 import { ALL_CERTS, own } from './stage.ts';
+
+// The world is painted only when a picture is taken (paint.ts): a measure of frame after frame paints them all.
+test.use({ paint: 'looked at' });
 
 interface State {
   context: string;
@@ -317,6 +321,7 @@ test('with reduced flashing, a gust holds to three flashes a second on frames ca
       last = lum;
     };
     const frame = (): Promise<void> => page.evaluate(() => window.__hts!.advance(1 / 60, 60));
+    await painting(page, true);
     for (let i = 0; i < 6; i++) {
       await frame();
       await capture();

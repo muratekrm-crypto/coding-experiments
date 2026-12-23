@@ -18,6 +18,9 @@ import { test } from './fixtures.ts';
 import { Hands, SENS } from './hands.ts';
 import { playOpening, type OpeningPlayer } from './opening.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it plays with the mouse and the keys and reads the state and the page.
+test.use({ paint: 'looked at' });
+
 /** Mouse and keyboard: a fast mouse. */
 const KBM: OpeningPlayer = { hands: (page) => new Hands(page), settings: { mouseSens: SENS } };
 

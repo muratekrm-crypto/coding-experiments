@@ -15,11 +15,11 @@
 // A removed sprinkle disappears from all three at once. A piece of popping
 // candy is painted in its own colour (the candy texture says which slot it is).
 
-import { BufferAttribute, BufferGeometry, DataTexture, DataUtils, GLSL3, HalfFloatType, LinearFilter, Mesh, RGBAFormat, RawShaderMaterial, Sphere, Vector2, Vector3, Vector4, type IUniform } from 'three';
+import { BufferAttribute, BufferGeometry, DataTexture, DataUtils, GLSL3, Group, HalfFloatType, LinearFilter, Mesh, RGBAFormat, RawShaderMaterial, Sphere, Vector2, Vector3, Vector4, type IUniform } from 'three';
 import { TOPPINGS } from '../content/toppings.ts';
 import { ZONES } from '../content/zones.ts';
 import { TAU } from '../sim/dmath.ts';
-import { DENSITY, DV, GU, GV, R_MAJOR, R_TUBE } from '../sim/geom.ts';
+import { DENSITY, DV, GU, GV, R_MAJOR, R_TUBE, V_MAX } from '../sim/geom.ts';
 import { linearRgb } from './build.ts';
 import { FEEDBACK_CAPS } from '../content/feedback.ts';
 import { FIELD_FADE, GUST, HASH, HEADER, LIGHTING, SHEEN, TORUS } from './glsl.ts';
@@ -40,8 +40,58 @@ const UNDER_ROWS = 24;
 /** Cell-row coordinate where the underside wraps back to row 0. */
 export const CY_WRAP = TAU / DV;
 
-export function buildDonutGeometry(): BufferGeometry {
-  const rows = MESH_V + UNDER_ROWS;
+/**
+ * The donut is drawn in this many sectors round the ring, each left out while it is out of view, and of each only the rows
+ * that face the eye (rowsFacing): whole, its 155,648 triangles were drawn at every glance at the glaze underfoot, most of
+ * them turned away or behind the player (job M7-12). The corners and the triangles are the same ones.
+ */
+export const SECTORS = 16;
+export const DONUT_ROWS = MESH_V + UNDER_ROWS;
+const SECTOR_COLS = MESH_U / SECTORS;
+
+/**
+ * The row (and how far through it) at an angle v round the tube, from -PI to PI. A sector's rows are counted from the middle of
+ * the underside, which hardly ever faces an eye, so that those that do are one run of them: UNDER_ROWS / 2 rows of dough,
+ * the frosting's, and the rest of the dough's.
+ */
+function rowAt(v: number): number {
+  const dough = Math.PI - V_MAX;
+  if (v < -V_MAX) return ((v + Math.PI) / dough) * (UNDER_ROWS / 2);
+  if (v > V_MAX) return UNDER_ROWS / 2 + MESH_V + ((v - V_MAX) / dough) * (UNDER_ROWS / 2);
+  return UNDER_ROWS / 2 + ((v + V_MAX) / (2 * V_MAX)) * MESH_V;
+}
+
+/**
+ * The rows of a sector with any triangle that faces an eye at (x, y, z): from out[0] up to out[1], none when they are equal.
+ * In the slice of the tube at a column the eye's shadow is `far` from the tube's axis, at angle `v0` round it, and the tube
+ * faces it for acos(R_TUBE / far) to either side. With enough to spare for a slice being half a column off, and for the
+ * triangles being flat.
+ */
+export function rowsFacing(sector: number, x: number, y: number, z: number, out: [number, number]): void {
+  out[0] = DONUT_ROWS;
+  out[1] = 0;
+  const off = (Math.hypot(x, z) * Math.PI) / MESH_U;
+  for (let i = sector * SECTOR_COLS; i < (sector + 1) * SECTOR_COLS; i++) {
+    const u = ((i + 0.5) / MESH_U) * TAU;
+    const r = x * Math.cos(u) + z * Math.sin(u) - R_MAJOR;
+    const far = Math.hypot(r, y) + off;
+    if (far <= R_TUBE) continue;
+    const v0 = Math.atan2(r, y);
+    const h = Math.acos(R_TUBE / far) + off / R_TUBE + 0.04;
+    if (v0 - h < -Math.PI || v0 + h > Math.PI) {
+      // over the row where the count starts again: all of them
+      out[0] = 0;
+      out[1] = DONUT_ROWS;
+      return;
+    }
+    out[0] = Math.min(out[0], Math.floor(rowAt(v0 - h)));
+    out[1] = Math.max(out[1], Math.ceil(rowAt(v0 + h)));
+  }
+  if (out[1] < out[0]) out[1] = out[0];
+}
+
+export function buildDonutGeometry(): BufferGeometry[] {
+  const rows = DONUT_ROWS;
   const cols = MESH_U;
   const cell = new Float32Array((cols + 1) * (rows + 1) * 2);
   let o = 0;
@@ -53,28 +103,37 @@ export function buildDonutGeometry(): BufferGeometry {
       cell[o++] = cy;
     }
   }
-  const idx = new Uint32Array(cols * rows * 6);
-  o = 0;
-  for (let j = 0; j < rows; j++) {
-    for (let i = 0; i < cols; i++) {
-      const a = j * (cols + 1) + i; // (i, j)
-      const b = a + 1; // (i+1, j)
-      const c = a + cols + 1; // (i, j+1)
-      const d = c + 1; // (i+1, j+1)
-      // Two triangles split along the b-c diagonal; the instance shader assumes this split.
-      idx[o++] = a;
-      idx[o++] = b;
-      idx[o++] = c;
-      idx[o++] = d;
-      idx[o++] = c;
-      idx[o++] = b;
+  const corners = new BufferAttribute(cell, 2);
+  const wide = SECTOR_COLS;
+  // from the middle of a sector (on the tube's axis) its farthest corners are the ends of its arc round the outside
+  const out = R_MAJOR + R_TUBE;
+  const reach = Math.hypot(out * Math.cos(Math.PI / SECTORS) - R_MAJOR, out * Math.sin(Math.PI / SECTORS)) + 1;
+  return Array.from({ length: SECTORS }, (_, k) => {
+    const idx = new Uint32Array(wide * rows * 6);
+    let n = 0;
+    for (let row = 0; row < rows; row++) {
+      const j = (row + MESH_V + UNDER_ROWS / 2) % rows;
+      for (let i = k * wide; i < (k + 1) * wide; i++) {
+        const a = j * (cols + 1) + i; // (i, j)
+        const b = a + 1; // (i+1, j)
+        const c = a + cols + 1; // (i, j+1)
+        const d = c + 1; // (i+1, j+1)
+        // Two triangles split along the b-c diagonal; the instance shader assumes this split.
+        idx[n++] = a;
+        idx[n++] = b;
+        idx[n++] = c;
+        idx[n++] = d;
+        idx[n++] = c;
+        idx[n++] = b;
+      }
     }
-  }
-  const g = new BufferGeometry();
-  g.setAttribute('aCell', new BufferAttribute(cell, 2));
-  g.setIndex(new BufferAttribute(idx, 1));
-  g.boundingSphere = new Sphere(new Vector3(0, 0, 0), R_MAJOR + R_TUBE + 1);
-  return g;
+    const g = new BufferGeometry();
+    g.setAttribute('aCell', corners);
+    g.setIndex(new BufferAttribute(idx, 1));
+    const u = ((k + 0.5) / SECTORS) * TAU;
+    g.boundingSphere = new Sphere(new Vector3(R_MAJOR * Math.cos(u), 0, R_MAJOR * Math.sin(u)), reach);
+    return g;
+  });
 }
 
 const VERT = /* glsl */ `
@@ -946,7 +1005,7 @@ export interface DonutUniforms {
   [name: string]: IUniform;
 }
 
-export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, hdr: boolean): { mesh: Mesh; uniforms: DonutUniforms } {
+export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, hdr: boolean): { group: Group; uniforms: DonutUniforms } {
   const zoneShape: Vector4[] = [new Vector4(0.03, 0.01, 0.02, 0.5)];
   const zoneFar: Vector4[] = [new Vector4(0.002, 0, 0, 0)];
   // the far pieces' look (shapes.ts seenTable): a block of rows a zone, a row an elevation, a texel a depth,
@@ -1031,9 +1090,19 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     uniforms,
     defines: hdr ? { HDR_TARGET: 1 } : {},
   });
-  const mesh = new Mesh(buildDonutGeometry(), material);
-  mesh.frustumCulled = false;
-  mesh.matrixAutoUpdate = false;
-  mesh.renderOrder = 1;
-  return { mesh, uniforms };
+  const group = new Group();
+  group.matrixAutoUpdate = false;
+  const rows: [number, number] = [0, 0];
+  buildDonutGeometry().forEach((sector, k) => {
+    const mesh = new Mesh(sector, material);
+    mesh.onBeforeRender = (_gl, _scene, camera) => {
+      const at = camera.matrixWorld.elements;
+      rowsFacing(k, at[12], at[13], at[14], rows);
+      sector.setDrawRange(rows[0] * SECTOR_COLS * 6, (rows[1] - rows[0]) * SECTOR_COLS * 6);
+    };
+    mesh.matrixAutoUpdate = false;
+    mesh.renderOrder = 3;
+    group.add(mesh);
+  });
+  return { group, uniforms };
 }

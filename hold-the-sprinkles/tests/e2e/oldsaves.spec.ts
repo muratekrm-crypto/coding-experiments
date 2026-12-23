@@ -19,6 +19,9 @@ import { TR } from '../../src/content/strings/tr.ts';
 import { SAVE_BUILDS, exportedFiles, savePoints, storedRecords, storedRecordsJson, type SavePoint } from '../fixtures/saves/index.ts';
 import { expect, test } from './fixtures.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the page and the state an old save opens to.
+test.use({ paint: 'looked at' });
+
 const fill = (s: string, vars: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (_m, k: string) => String(vars[k]));
 const counter = (n: number): string => n.toLocaleString('en-US');
 

@@ -19,6 +19,9 @@ import { FONT_WAIT_MS } from '../../src/ui/fonts.ts';
 import { expect, test } from './fixtures.ts';
 import { ALL_CERTS, own } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): what is measured is the page's text.
+test.use({ paint: 'looked at' });
+
 const FAMILIES = Object.values(TYPE).map((f) => f.family);
 const MONO = TYPE.mono.family;
 /** The @font-face rules: each weight of each face in a Latin file and a Latin Extended file (tests/content/type.test.ts). */

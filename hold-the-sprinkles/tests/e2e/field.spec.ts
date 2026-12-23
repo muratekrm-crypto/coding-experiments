@@ -22,7 +22,11 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { DU, DV, R_TUBE, TU, TU_SHIFT, V_MAX, ringAt } from '../../src/sim/geom.ts';
 import { H, HAND_X, LIN, Mean, W, cellMetres, cellOf, deltaE, farNear, frame, hexOf, hitAt, labOf, lookAhead, open, spot, tileOfXY, type Cam, type Frame, type Preset } from './ground.ts';
 import { expect, test } from './fixtures.ts';
+import { painting } from './paint.ts';
 import { ALL_CERTS, IN_ZONE, SETTLED, own } from './stage.ts';
+
+// The world is painted only when a picture is taken (paint.ts): the picture read is of a view that stands still.
+test.use({ paint: 'looked at' });
 /** The near field per preset (renderer.ts PRESETS): its radius and the hand-over band's width. */
 const FIELD: Record<Preset, { radius: number; fade: number }> = { test: { radius: 4.5, fade: 1.5 }, high: { radius: 15, fade: 4 } };
 
@@ -371,6 +375,7 @@ test('cost of the near and far field at the test preset and at High', async ({ p
     await open(page, preset);
     await spot(page, zone);
     await lookAhead(page, FIELD[preset].radius - FIELD[preset].fade / 2);
+    await painting(page, true);
     const cost = await page.evaluate(() => window.__hts!.cost(5));
     const st = await page.evaluate(() => window.__hts!.render());
     lines.push(`${preset}, zone ${zone}: frame ${cost.all.toFixed(1)} ms, frosting ${(cost.all - cost.noDonut).toFixed(1)} ms, near field ${(cost.all - cost.noField).toFixed(1)} ms, instances ${st.instances}, field draws ${st.fieldDraws}, draw calls ${st.calls}, triangles ${st.triangles}`);

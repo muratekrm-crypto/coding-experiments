@@ -14,6 +14,9 @@ import { toolFoot } from '../../src/ui/tooldata.ts';
 import { expect, test } from './fixtures.ts';
 import { LATE, staged } from './layoutkit.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the page's boxes.
+test.use({ paint: 'looked at' });
+
 const STATS: readonly (readonly [number, readonly StatKey[]])[] = [
   [TOOL_TWEEZERS, ['multiPluck', 'snapRadius']],
   [TOOL_BRUSH, ['brushRadius', 'brushRate']],

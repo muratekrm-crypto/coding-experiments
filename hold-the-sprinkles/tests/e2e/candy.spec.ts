@@ -16,7 +16,11 @@ import { BTN_USE } from '../../src/sim/index.ts';
 import { FLASHES_PER_SECOND, FlashMeter } from '../../tools/flash.ts';
 import { decodePng } from '../../tools/png.ts';
 import { expect, test } from './fixtures.ts';
+import { painting } from './paint.ts';
 import { ALL_CERTS, own } from './stage.ts';
+
+// The world is painted only when a picture is taken (paint.ts): a measure of frame after frame paints them all.
+test.use({ paint: 'looked at' });
 
 interface State {
   context: string;
@@ -153,6 +157,7 @@ test('with reduced flashing, a chain holds to three flashes a second on frames c
     meter.push(img.rgba);
   };
   // a few frames before, then the pluck and 1.4 s of the chain, at 60 frames a second
+  await painting(page, true);
   for (let i = 0; i < 6; i++) {
     await page.evaluate(() => window.__hts!.advance(1 / 60, 60));
     await capture();

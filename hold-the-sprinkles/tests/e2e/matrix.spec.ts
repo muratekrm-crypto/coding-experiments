@@ -27,6 +27,9 @@ import { CELLS, FIXTURE_CELLS, MATRIX_LANGS, type Cell, type MatrixLang } from '
 import { AXIS, PAD, plugInPad } from './pad.ts';
 import { LAST_ONE, PLUCK } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): each cell is looked at once.
+test.use({ paint: 'looked at' });
+
 const OUT = 'artifacts/matrix';
 type Device = 'kbm' | 'pad';
 

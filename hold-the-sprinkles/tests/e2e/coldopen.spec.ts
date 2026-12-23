@@ -24,6 +24,9 @@ import { BTN_USE } from '../../src/sim/index.ts';
 import { expect, test } from './fixtures.ts';
 import { LAST_ONE, PLUCK } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the camera, the page and the state.
+test.use({ paint: 'looked at' });
+
 const TOTAL = 31_415_926;
 /** Frames a second while the test runs the cold open (each call to advance is one frame of a tenth of a second). */
 const FPS = 10;

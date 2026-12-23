@@ -34,6 +34,9 @@ import { expect, layoutProblems, test } from './fixtures.ts';
 import { ALL_CERTS, BUY, COMPASS_CLEAR, IN_ZONE, RAIL_AS, SETTLED, own } from './stage.ts';
 import { ZONES } from '../../src/content/zones.ts';
 
+// The world is painted only when a picture is taken (paint.ts): each stage is looked at once, at its end.
+test.use({ paint: 'looked at' });
+
 // Not under test-results/: Playwright empties that folder at the start of every run.
 const OUT = 'artifacts/screens';
 

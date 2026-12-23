@@ -12,8 +12,8 @@ import type { Page } from '@playwright/test';
 import { COLD_OPEN } from '../../src/content/coldopen.ts';
 import { ENDING_SHOW } from '../../src/content/ending.ts';
 import { PARTY, partyMc } from '../../src/content/party.ts';
-import { noPainting } from './allocation.ts';
 import { expect, test } from './fixtures.ts';
+import { noPainting } from './paint.ts';
 import { LAST_ONE, PLUCK } from './stage.ts';
 
 /** In the page: the programs linked so far, and those asked for their uniforms, each as its vertex shader's inputs. */
@@ -28,10 +28,9 @@ const asked = (page: Page): Promise<string[]> => page.evaluate(() => (window as 
 const compiled = (page: Page): Promise<unknown> => page.waitForFunction(() => window.__hts!.compiled(), null, { timeout: 120_000 });
 
 test.beforeEach(async ({ page }) => {
-  await noPainting(page);
+  await noPainting(page, { fromTheStart: true });
   await page.addInitScript(() => {
-    const w = window as unknown as Linked & { __noPaint: boolean };
-    w.__noPaint = true;
+    const w = window as unknown as Linked;
     w.__links = [];
     w.__asked = [];
     const gl = WebGL2RenderingContext.prototype;

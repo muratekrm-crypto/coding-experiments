@@ -22,6 +22,9 @@ import { expect, layoutProblems, test } from './fixtures.ts';
 import { padSet, plugInPad } from './pad.ts';
 import { ALL_CERTS, LAST_ONE, PLUCK, own } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the camera, the state and the page.
+test.use({ paint: 'looked at' });
+
 interface St {
   tick: number;
   endTick: number;

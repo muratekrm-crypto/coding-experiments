@@ -2,7 +2,7 @@
 // sprinkles, the Pass, the diner backdrop, effects, and the tool in the hand.
 // It reads the simulation and the camera view each frame and decides nothing.
 
-import { Color, Matrix4, Mesh, PerspectiveCamera, Scene, Texture, Vector2, Vector3, Vector4, WebGLRenderer, type Camera, type IUniform, type InstancedMesh, type Material, type Object3D, type ShaderMaterial } from 'three';
+import { Color, Matrix4, Mesh, PerspectiveCamera, Scene, Texture, Vector2, Vector3, Vector4, WebGLRenderer, type Camera, type Group, type IUniform, type InstancedMesh, type Material, type Object3D, type ShaderMaterial } from 'three';
 import { coldTimeline } from '../content/coldopen.ts';
 import { DAYLIGHT } from '../content/daylight.ts';
 import { FEEDBACK } from '../content/feedback.ts';
@@ -419,7 +419,7 @@ export class GameRenderer {
 
   private readonly assets: ToppingAssets[];
   private readonly donut: DonutUniforms;
-  private readonly donutMesh: Mesh;
+  private readonly donutGroup: Group;
   /** For tests (null in play): the light held at a time of day, as the share removed that brings it. */
   private dayHeld: number | null = null;
   /** For tests (null in play): the near field drawn round another point, or with other radii. */
@@ -555,7 +555,7 @@ export class GameRenderer {
     this.assets = makeToppingAssets(this.shared, false);
     const donut = makeDonut(this.shared, this.tex, false);
     this.donut = donut.uniforms;
-    this.donutMesh = donut.mesh;
+    this.donutGroup = donut.group;
     this.field = new SprinkleField(this.assets, this.tex, PRESETS.high.field);
     this.highlight = new Highlight(this.assets, false);
     this.fx = new Effects(this.assets, this.shared, false);
@@ -575,11 +575,10 @@ export class GameRenderer {
     this.beacons = new Beacons(this.shared, linearRgb(STRAGGLER_GLOW), false);
 
     // Draw order: near things first so the costly frosting shader is skipped where it is hidden.
-    donut.mesh.renderOrder = 3;
     this.field.group.renderOrder = 1;
     this.highlight.group.renderOrder = 2;
     this.fx.group.renderOrder = 4;
-    this.scene.add(donut.mesh, this.field.group, this.highlight.group, this.fx.group, this.juice.counters.mesh, this.backdrop.mesh, this.placed.group, this.finds.group, this.moments.group, this.ending.group, this.party.group, this.coldOpen.group, this.glazier.group, this.crew.group, this.swarm.mesh, this.beacons.mesh);
+    this.scene.add(donut.group, this.field.group, this.highlight.group, this.fx.group, this.juice.counters.mesh, this.backdrop.mesh, this.placed.group, this.finds.group, this.moments.group, this.ending.group, this.party.group, this.coldOpen.group, this.glazier.group, this.crew.group, this.swarm.mesh, this.beacons.mesh);
     this.scene.matrixAutoUpdate = false;
     this.scene.matrixWorldAutoUpdate = false;
     this.camera.matrixAutoUpdate = false;
@@ -972,7 +971,7 @@ export class GameRenderer {
       ms.sort((a, b) => a - b);
       return ms[ms.length >> 1];
     };
-    const out = { all: time(null), noDonut: time(this.donutMesh), noField: time(this.field.group) };
+    const out = { all: time(null), noDonut: time(this.donutGroup), noField: time(this.field.group) };
     kids.forEach((k, i) => (k.visible = was[i]));
     return out;
   }

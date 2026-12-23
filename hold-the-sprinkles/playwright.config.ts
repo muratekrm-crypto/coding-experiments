@@ -12,6 +12,8 @@ import { defineConfig } from '@playwright/test';
 // every test slower (D88).
 export default defineConfig({
   testDir: 'tests/e2e',
+  // the reference player's shift, played once for all the pages of a whole run (HTS_PLAY_ONCE=1)
+  globalSetup: './tests/e2e/played.ts',
   outputDir: 'test-results',
   timeout: 240_000,
   expect: { timeout: 20_000 },

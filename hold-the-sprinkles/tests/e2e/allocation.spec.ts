@@ -11,8 +11,9 @@
 // Whether a frame's cost grows with the time played is held elsewhere: nothing kept grows without an end
 // (tests/rules/growth.test.ts), and a tick costs what it did (tests/budgets/flat.test.ts).
 
-import { allocated, listed, noPainting, openPage, playOn, stand, type Allocated } from './allocation.ts';
+import { allocated, listed, openPage, playOn, stand, type Allocated } from './allocation.ts';
 import { expect, test } from './fixtures.ts';
+import { noPainting } from './paint.ts';
 
 /** Bytes a frame (job M7-10 measured 18,000 to 22,000 and 10,000 to 12,500; its own were 61,500 before it). */
 const MOST_OWN = 26_000;
@@ -26,7 +27,7 @@ const STRETCHES = 3;
 
 test('a steady frame late in a shift allocates next to nothing @budget', async ({ page }) => {
   test.setTimeout(12 * 60_000);
-  await noPainting(page);
+  await noPainting(page, { leaveOut: true });
   await openPage(page);
   await stand(page, '4h');
   await playOn(page, WARM);

@@ -12,6 +12,9 @@ import { BTN_USE } from '../../src/sim/state.ts';
 import { expect, test } from './fixtures.ts';
 import { own } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the page and the renderer's own counts.
+test.use({ paint: 'looked at' });
+
 /** One frame, as the player has it. */
 interface Look {
   /** Glosses wiping and colours rolling over the glaze, points of it still wet behind a tool, and all that is in the air. */

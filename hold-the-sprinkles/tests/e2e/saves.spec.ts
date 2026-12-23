@@ -13,7 +13,12 @@ import { EN } from '../../src/content/strings/en.ts';
 import { TR } from '../../src/content/strings/tr.ts';
 import { lockName } from '../../src/app/slots.ts';
 import { BTN_USE } from '../../src/sim/index.ts';
+import { BUDGETS, median, record } from '../../tools/budgets.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
+import { painting } from './paint.ts';
+
+// The world is painted only when a picture is taken (paint.ts): it reads the page and the saves.
+test.use({ paint: 'looked at' });
 
 const OUT = 'artifacts/screens';
 const fill = (s: string, vars: Record<string, string | number>): string => s.replace(/\{(\w+)\}/g, (_m, k: string) => String(vars[k]));
@@ -111,10 +116,10 @@ test('an autosave keeps the main thread at most 8 ms at a stretch (median of sev
   // machine; as the brief says, a browser timing fails only when it misses by more than double,
   // and a smaller miss is written down in docs/KNOWN_ISSUES.md. The Node figures: tests/budgets.
   // Tagged @budget: verify times it alone, on one worker, after the other browser tests (D88).
-  const BUDGET = 8;
-  const median = (xs: number[]): number => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
+  const BUDGET = BUDGETS.autosave.most;
   const lastBlock = async (): Promise<number> => (await page.evaluate(() => window.__hts!.saving()))!.lastBlockMs;
   await openTitle(page);
+  await painting(page, true); // (a save shares the machine with the picture)
   // the title prepares the untouched world's parts in the background; a player reads it for longer than that
   await page.waitForFunction(() => window.__hts!.savePartsReady());
   const first: number[] = [];
@@ -130,6 +135,8 @@ test('an autosave keeps the main thread at most 8 ms at a stretch (median of sev
     later.push(await lastBlock());
   }
   const fmt = (xs: number[]): string => `median ${median(xs).toFixed(2)} ms (${xs.map((x) => x.toFixed(2)).join(', ')})`;
+  // (the row of the budgets' table: the slower of the two)
+  record('autosave', median(first) > median(later) ? first : later);
   console.log(`first save of a new shift: ${fmt(first)}; later saves: ${fmt(later)}`);
   for (const [what, xs] of [['first save of a new shift', first], ['later saves', later]] as const) {
     if (median(xs) > BUDGET) test.info().annotations.push({ type: 'budget miss (record it in docs/KNOWN_ISSUES.md)', description: `${what}: ${fmt(xs)}` });

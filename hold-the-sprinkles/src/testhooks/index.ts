@@ -42,6 +42,7 @@ import { renderBand } from '../audio/band.ts';
 import { buildKit } from '../audio/kit.ts';
 import { moodFor } from '../content/music.ts';
 import { settleTick } from '../../tools/balance/sim-run.ts';
+import { InstanceCount } from '../render/instances.ts';
 import type { FieldHold, PresetId } from '../render/renderer.ts';
 import { fmtInt, fmtMoney, getLocale, setLocale, t, toolNameKey, type Locale } from '../i18n/index.ts';
 import { Game } from '../app/game.ts';
@@ -52,7 +53,8 @@ import type { OverlayMode } from '../ui/hud.ts';
 import type { TitleScreen } from '../ui/title.ts';
 import type { AutoQuality, Meter, QualityView } from '../app/autoquality.ts';
 import type { Benchmark } from '../platform/quality.ts';
-import { buildFixture, type FixtureName } from '../../tools/balance/fixtures.ts';
+import { buildFixture, type PointName } from '../../tools/balance/fixtures.ts';
+import { playedPoint } from './played.ts';
 import { ACTIONS } from '../platform/input.ts';
 import { Bot } from '../../tools/balance/bot.ts';
 import { Policy } from '../../tools/balance/policies.ts';
@@ -82,6 +84,11 @@ export interface TestHooks {
   /** One display frame with no game time: the renderer catches up with the state, nothing ticks. */
   draw(): void;
   /**
+   * The last frame's picture painted once more, just as it was set up: no frame of the game, nothing moved or eased.
+   * For a page that paints only what is looked at (tests/e2e/paint.ts).
+   */
+  repaint(): void;
+  /**
    * Staging for screenshots: tick the game with a scripted input through its own
    * path, so events reach the renderer, the sound and the HUD; then draw one
    * frame of `frameDt` seconds (effects need display time to move).
@@ -99,9 +106,12 @@ export interface TestHooks {
    * now and then rather than every frame. Stops at the end of the frame in which `until` happened: the
    * protected sprinkle left the only one ('lastOne'), the last one plucked ('cleared') or the bell rung
    * ('bell', the default). The same hands carry on from call to call on the same shift. Returns where it
-   * stopped, and the state's hash just after the bell was rung (null before).
+   * stopped, the state's hash just after the bell was rung (null before), and with `times` each frame's own work in
+   * milliseconds, start to end, the hands' thinking left out (they are the test's, not the game's). Each frame then starts with
+   * nothing left over for the graphics process to do: here it is another process on the same cores, and a page that never waits
+   * for it (these frames come as fast as they are done) fills the queue to it and stands still for seconds, in whichever frame it is.
    */
-  drive(seconds: number, opts?: { fps?: number; drawEvery?: number; until?: 'lastOne' | 'cleared' | 'bell' }): DriveResult;
+  drive(seconds: number, opts?: { fps?: number; drawEvery?: number; until?: 'lastOne' | 'cleared' | 'bell'; times?: boolean }): DriveResult;
   /** The aim angles from the player's eyes to the nearest pluckable sprinkle within reach, or null. */
   nearestTarget(): { yaw: number; pitch: number } | null;
   /** The equipment stats the rules read now (the derived record), as plain numbers. */
@@ -262,10 +272,11 @@ export interface TestHooks {
   /**
    * Load a fixture: the reference player's shift on the house seed (or `seed`) at 5 minutes, 30 minutes,
    * 2, 3 or 4 hours, just short of Last Call, or with one sprinkle left, built by playing its policy from a fresh game every time
-   * (tools/balance/fixtures.ts). With `ticket`, the reference player plays on until an order ticket is on
-   * the rail. The view looks where the player was looking. Returns where it stopped.
+   * (tools/balance/fixtures.ts): by this page, or once for every page of this run of the tests (played.ts), unless `here`.
+   * With `ticket`, the reference player plays on until an order ticket is on the rail. The view looks where the player was
+   * looking. Returns where it stopped.
    */
-  fixture(name: FixtureName, seed?: number, opts?: { ticket?: boolean }): { tick: number; remaining: number; hash: string };
+  fixture(name: PointName, seed?: number, opts?: { ticket?: boolean; here?: boolean }): { tick: number; remaining: number; hash: string };
   /** In Last Call: the unfinished tiles nearest the player first, as the map lists them (empty before and after it). */
   left(max?: number): LeftList;
   settings(patch: Partial<Settings>): void;
@@ -306,7 +317,9 @@ export interface TestHooks {
   cost(n: number): { all: number; noDonut: number; noField: number };
   locale(loc: Locale): void;
   /**
-   * The renderer's counters and what it showed in its last frame, as plain numbers. Among them: `glowing`, the
+   * The renderer's counters and what it showed in its last frame, as plain numbers. Among them: `live`, every instance
+   * of every instanced draw in it (`instances` is the near field's pieces alone); `textures` and `geometries`, what three.js
+   * holds on the graphics card; `glowing`, the
    * tiles the straggler glow lights; `glowPhase`, where in its swell the glow was (0 at its faintest, 0.5 at its
    * fullest; src/render/straggler.ts), and `glowSwell`, the share it was down by.
    */
@@ -412,6 +425,8 @@ export interface DriveResult {
   bellHash: string | null;
   frames: number;
   ms: number;
+  /** With `times`: each frame's work, ms. */
+  work: number[];
 }
 
 export interface SavingView {
@@ -543,6 +558,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
   });
   // Every event of the rules that reached the presentation, counted by type (the feedback table's rows: job M6-16).
   const eventsSeen = new Map<string, number>();
+  const live = new InstanceCount();
   g?.parts.listeners?.push((ev) => {
     eventsSeen.set(ev.t, (eventsSeen.get(ev.t) ?? 0) + 1);
   });
@@ -696,6 +712,9 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     draw() {
       need().frame(0);
     },
+    repaint() {
+      need().parts.renderer.timePicture(1);
+    },
     play(ticks, input, frameDt = 0) {
       const gm = need();
       for (let i = 0; i < ticks; i++) gm.scriptedTick({ ...neutralInput(gm.sim.s.p.yaw), ...input });
@@ -710,7 +729,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       }
     },
     drive(seconds, opts = {}) {
-      const { fps = 4, drawEvery = 1, until = 'bell' } = opts;
+      const { fps = 4, drawEvery = 1, until = 'bell', times = false } = opts;
       const gm = need();
       const sim = gm.sim;
       let hd = hands.get(sim);
@@ -721,8 +740,13 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const h = hd;
       const t0 = performance.now();
       let frames = 0;
+      const work: number[] = [];
+      const context = gm.parts.renderer.gl.getContext();
+      const pixel = new Uint8Array(4);
+      let thought = 0;
       gm.autopilot = (out) => {
         if (gm.sim !== sim) throw new Error('the shift changed under the reference player');
+        const from = times ? performance.now() : 0;
         h.bot.observe(h.unread);
         h.unread.length = 0;
         const inp = h.bot.tick();
@@ -730,6 +754,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         Object.assign(out, inp);
         // the picture looks where the hands aim
         gm.parts.controls.setView(inp.aimYaw, inp.aimPitch);
+        if (times) thought += performance.now() - from;
       };
       const s = sim.s;
       const done = (): boolean => (until === 'lastOne' ? s.lastOne >= 0 : until === 'cleared' ? s.remaining === 0 : s.endTick >= 0);
@@ -738,7 +763,14 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         while (frames < n && !done()) {
           frames++;
           gm.skipDraw = frames % drawEvery !== 0 && frames < n;
+          thought = 0;
+          const from = times ? performance.now() : 0;
           gm.frame(1 / fps);
+          if (times) {
+            work.push(performance.now() - from - thought);
+            // (WebGL's finish() is only a flush in Chromium: a pixel read back is what waits)
+            context.readPixels(0, 0, 1, 1, context.RGBA, context.UNSIGNED_BYTE, pixel);
+          }
         }
         // the last frame is drawn: the picture is up to date when the drive stops
         if (gm.skipDraw) {
@@ -749,7 +781,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
         gm.autopilot = null;
         gm.skipDraw = false;
       }
-      return { tick: s.tick, remaining: s.remaining, lastOne: s.lastOne, endTick: s.endTick, bellHash: h.bellHash, frames, ms: performance.now() - t0 };
+      return { tick: s.tick, remaining: s.remaining, lastOne: s.lastOne, endTick: s.endTick, bellHash: h.bellHash, frames, ms: performance.now() - t0, work };
     },
     nearestTarget() {
       const gm = need();
@@ -1145,7 +1177,8 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     },
     fixture(name, seed, opts) {
       const gm = need();
-      const { sim, input } = buildFixture(name, seed, opts);
+      const played = opts?.here ? null : playedPoint(name, seed, opts?.ticket ?? false, (n) => (gm.sim.world.seed === n ? gm.sim.world : generateWorld(n)));
+      const { sim, input } = played ?? buildFixture(name, seed, opts);
       gm.setSim(sim, input.aimYaw, input.aimPitch);
       return { tick: sim.s.tick, remaining: sim.s.remaining, hash: hashState(sim.s) };
     },
@@ -1195,7 +1228,8 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const drawnPatterns = r.patternsDrawn();
       const cm = r.camera.matrixWorld.elements;
       const cold = r.coldOpen.probe();
-      return { ...r.stats, patternsNear: drawnPatterns.near, patternsPainted: drawnPatterns.painted, camX: cm[12], camY: cm[13], camZ: cm[14], fwdX: -cm[8], fwdY: -cm[9], fwdZ: -cm[10], upX: cm[4], upY: cm[5], upZ: cm[6], rightX: cm[0], rightY: cm[1], rightZ: cm[2], handFov: r.hand.camera.fov, hand: r.handDrawn ? 1 : 0, coldPaper: cold.paper, coldStamp: cold.stamp, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, staffSee: r.glazier.seeing ? 1 : 0, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height, glowing: r.tex.glowingTiles(), glowPhase: r.glowPhase, glowSwell: r.glowSwell, beacons: r.beacons.count, daylight: r.daylight.stage, spot: r.spot.share, endHand: r.ending.seen.hand ? 1 : 0, endAway: r.ending.seen.away, endLift: r.ending.seen.lift, partyShown: party.shown, plates: party.plates, confetti: party.confettiShown ? 1 : 0, confettiAloft: party.confettiAloft, ballFromPass: party.ballFromPass, ballTurn: party.ballTurn };
+      live.count(r.scene, r.hand.scene);
+      return { ...r.stats, live: live.n, textures: r.gl.info.memory.textures, geometries: r.gl.info.memory.geometries, patternsNear: drawnPatterns.near, patternsPainted: drawnPatterns.painted, camX: cm[12], camY: cm[13], camZ: cm[14], fwdX: -cm[8], fwdY: -cm[9], fwdZ: -cm[10], upX: cm[4], upY: cm[5], upZ: cm[6], rightX: cm[0], rightY: cm[1], rightZ: cm[2], handFov: r.hand.camera.fov, hand: r.handDrawn ? 1 : 0, coldPaper: cold.paper, coldStamp: cold.stamp, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, staffSee: r.glazier.seeing ? 1 : 0, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height, glowing: r.tex.glowingTiles(), glowPhase: r.glowPhase, glowSwell: r.glowSwell, beacons: r.beacons.count, daylight: r.daylight.stage, spot: r.spot.share, endHand: r.ending.seen.hand ? 1 : 0, endAway: r.ending.seen.away, endLift: r.ending.seen.lift, partyShown: party.shown, plates: party.plates, confetti: party.confettiShown ? 1 : 0, confettiAloft: party.confettiAloft, ballFromPass: party.ballFromPass, ballTurn: party.ballTurn };
     },
     feedback() {
       const gm = need();

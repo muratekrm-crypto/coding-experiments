@@ -24,6 +24,9 @@ import { BTN_USE } from '../../src/sim/state.ts';
 import { expect, test } from './fixtures.ts';
 import { LAST_ONE } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the page and the music; its pictures are of the settings screen.
+test.use({ paint: 'looked at' });
+
 const juke = passProp('jukebox');
 /** Level on the music bus (RMS) above which the band is heard, and below which it is silent. */
 const HEARD = 0.002;

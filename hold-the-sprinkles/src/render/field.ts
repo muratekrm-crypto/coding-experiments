@@ -46,7 +46,7 @@ import { linearRgb } from './build.ts';
 import { MESH_U, MESH_V } from './donut.ts';
 import { FIELD_FADE, GUST, HASH, HEADER, LIGHTING, SHEEN, TORUS } from './glsl.ts';
 import { PATTERN_GLSL } from './pattern.ts';
-import { CANDY_GRANULES, LOD_COUNT, buildCandyGeometry, buildSprinkleGeometry, isThinShape, patternSpan } from './shapes.ts';
+import { CANDY_GRANULES, LOD_COUNT, buildCandyGeometry, buildSprinkleGeometry, isThinShape, patternSpan, wholeSprinkle } from './shapes.ts';
 import type { WorldTextures } from './worldtex.ts';
 
 export interface FieldQuality {
@@ -63,8 +63,16 @@ const CHUNK = 4; // tiles per chunk side
 const CU = TU / CHUNK; // 128
 const CV = TV / CHUNK; // 32
 const CHUNKS = CU * CV;
-// Hard maximum for one draw: 16 tiles x 64 cells x 16 slots. Nothing is ever dropped.
-const DRAW_CAPACITY = CHUNK * CHUNK * 64 * 16;
+/**
+ * Tiles a side of what is drawn, and left out of view, as one, by level of detail: a chunk is what is rebuilt together. The
+ * near levels are a circle of a few metres round the player, who sees a fifth of it, and a whole chunk (some 11 m by 7) that
+ * is in view by a corner brought most of the circle with it: 1.66 million triangles in the densest view, an untouched
+ * zone 6, against the brief's 1.2. (The farthest level by whole chunks is 26 draw calls less and 180,000 triangles more in
+ * the densest views: 151 and 1.17 million, against 177 and 0.99. Job M7-12.)
+ */
+const GROUP = [1, 2, 2] as const;
+/** Hard maximum for one draw: a group's tiles x 64 cells x 16 slots. Nothing is ever dropped. */
+const capacityOf = (group: number): number => group * group * 64 * 16;
 const HYST = 0.6;
 /**
  * Tiles are drawn out to this much past the radius, measured to their nearest point: the camera may have
@@ -298,11 +306,23 @@ interface Draw {
   data: Uint32Array;
   count: number;
   chunk: number;
+  /** The model (bits 0 to 3), the level of detail (4 to 7) and the group within the chunk (from 8). */
   key: number;
 }
 
+const lodOf = (key: number): number => (key >> 4) & 15;
+/** The key of what draws tile (ti, tj)'s pieces of a model at a level of detail. */
+function drawKey(ti: number, tj: number, lod: number, asset: number): number {
+  const g = GROUP[lod];
+  const at = Math.floor((tj % CHUNK) / g) * (CHUNK / g) + Math.floor((ti % CHUNK) / g);
+  return (at << 8) | (lod << 4) | asset;
+}
+
 export interface ToppingAssets {
+  /** The models of pieces lying on the glaze, closest first. */
   lods: BufferGeometry[];
+  /** The closest model all round, for a piece in the air. */
+  whole: BufferGeometry;
   material: RawShaderMaterial;
   uniforms: Record<string, IUniform>;
 }
@@ -351,7 +371,7 @@ export function makeToppingAssets(shared: Record<string, IUniform>, hdr: boolean
       side: isThinShape(tp.shape) ? DoubleSide : FrontSide,
       defines: hdr ? { HDR_TARGET: 1, HANDOVER: 1 } : { HANDOVER: 1 },
     });
-    return { lods, material, uniforms };
+    return { lods, whole: mergeVertices(wholeSprinkle(tp), 1e-5), material, uniforms };
   });
   assets.push(makeCandyAsset(shared, hdr));
   return assets;
@@ -383,7 +403,7 @@ function makeCandyAsset(shared: Record<string, IUniform>, hdr: boolean): Topping
     side: FrontSide,
     defines: hdr ? { HDR_TARGET: 1, CANDY: 1, HANDOVER: 1 } : { CANDY: 1, HANDOVER: 1 },
   });
-  return { lods, material, uniforms };
+  return { lods, whole: lods[0], material, uniforms };
 }
 
 /** The fizz on popping candy: full, or gentler with reduced flashing. */
@@ -429,7 +449,8 @@ export class SprinkleField {
   private readonly chunkDirty = new Uint8Array(CHUNKS);
   private readonly dirtyList = new Int32Array(CHUNKS);
   private nDirty = 0;
-  private readonly pool: Draw[] = [];
+  /** Draws not in use, by the tiles a side they have room for. */
+  private readonly pool: Record<(typeof GROUP)[number], Draw[]> = { 1: [], 2: [] };
   private lastU = 1e9;
   private lastV = 1e9;
   private readonly tmp = new Float64Array(3);
@@ -583,9 +604,11 @@ export class SprinkleField {
   }
 
   private acquire(chunk: number, key: number): Draw {
-    let d = this.pool.pop();
+    const lod = lodOf(key);
+    const group = GROUP[lod];
+    let d = this.pool[group].pop();
     if (!d) {
-      const data = new Uint32Array(DRAW_CAPACITY);
+      const data = new Uint32Array(capacityOf(group));
       const attr = new InstancedBufferAttribute(data, 1);
       attr.setUsage(DynamicDrawUsage);
       const geo = new InstancedBufferGeometry();
@@ -596,7 +619,6 @@ export class SprinkleField {
       geo.boundingSphere = new Sphere(new Vector3(), 8);
       d = { mesh, geo, attr, data, count: 0, chunk: -1, key: -1 };
     }
-    const lod = key >> 4;
     const topping = key & 15;
     const base = this.assets[topping].lods[lod];
     d.geo.setAttribute('position', base.getAttribute('position'));
@@ -606,21 +628,21 @@ export class SprinkleField {
     d.chunk = chunk;
     d.key = key;
     d.count = 0;
-    // Bounding sphere of the chunk, for view culling.
-    const cj = Math.floor(chunk / CU);
-    const ci = chunk % CU;
-    const u = (ci * 32 + 16) * DU;
-    const v = -V_MAX + (cj * 32 + 16) * DV;
+    // Bounding sphere of the group, for view culling.
+    const at = key >> 8;
+    const across = CHUNK / group;
+    const u = ((chunk % CU) * CHUNK + ((at % across) + 0.5) * group) * 8 * DU;
+    const v = -V_MAX + (Math.floor(chunk / CU) * CHUNK + (Math.floor(at / across) + 0.5) * group) * 8 * DV;
     surfacePoint(u, v, 0, this.tmp);
-    const halfW = ringAt(v) * DU * 16;
-    const halfH = R_TUBE * DV * 16;
+    const halfW = ringAt(v) * DU * 4 * group;
+    const halfH = R_TUBE * DV * 4 * group;
     d.geo.boundingSphere!.center.set(this.tmp[0], this.tmp[1], this.tmp[2]);
     d.geo.boundingSphere!.radius = Math.sqrt(halfW * halfW + halfH * halfH) + 0.5;
     this.group.add(d.mesh);
     return d;
   }
 
-  /** The chunk's draw for this level of detail and model, taken from the pool the first time. */
+  /** The chunk's draw for this group, level of detail and model, taken from the pool the first time. */
   private drawFor(list: Draw[], chunk: number, key: number): Draw {
     for (const x of list) if (x.key === key) return x;
     const d = this.acquire(chunk, key);
@@ -633,7 +655,7 @@ export class SprinkleField {
     this.instances -= d.count;
     d.count = 0;
     d.geo.instanceCount = 0;
-    this.pool.push(d);
+    this.pool[GROUP[lodOf(d.key)]].push(d);
   }
 
   private rebuildChunk(sim: Sim, c: number): void {
@@ -653,7 +675,7 @@ export class SprinkleField {
         const lod = this.tileLod[t];
         if (lod < 0) continue;
         const zone = w.tileZone[t];
-        const key = (lod << 4) | ZONES[zone - 1].topping;
+        const key = drawKey(ti, tj, lod, ZONES[zone - 1].topping);
         if (!list) this.chunkDraws[c] = list = [];
         const d = this.drawFor(list, c, key);
         const data = d.data;
@@ -670,7 +692,7 @@ export class SprinkleField {
               const cs = candySlot(w, cell);
               if ((m >> cs) & 1) {
                 m &= ~(1 << cs);
-                dc ??= this.drawFor(list, c, (lod << 4) | CANDY_ASSET);
+                dc ??= this.drawFor(list, c, drawKey(ti, tj, lod, CANDY_ASSET));
                 dc.data[dc.count++] = (cell << 4) | cs;
               }
             }
@@ -742,9 +764,9 @@ export class Highlight {
       attr.setUsage(DynamicDrawUsage);
       const geo = new InstancedBufferGeometry();
       geo.setAttribute('aSlot', attr);
-      geo.setAttribute('position', a.lods[0].getAttribute('position'));
-      geo.setAttribute('normal', a.lods[0].getAttribute('normal'));
-      geo.setIndex(a.lods[0].getIndex());
+      geo.setAttribute('position', a.whole.getAttribute('position'));
+      geo.setAttribute('normal', a.whole.getAttribute('normal'));
+      geo.setIndex(a.whole.getIndex());
       geo.instanceCount = 0;
       const mk = (over: Record<string, IUniform>, side: typeof BackSide | typeof FrontSide | typeof DoubleSide): { mesh: Mesh; uniforms: Record<string, IUniform> } => {
         const uniforms = { ...a.uniforms, ...over };

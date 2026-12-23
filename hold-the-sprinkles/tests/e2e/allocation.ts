@@ -2,7 +2,7 @@
 // (allocation.spec.ts, job M7-10).
 //
 // The whole game runs, the renderer's own submission with it (three.js sorts, sets its uniforms and calls WebGL as it
-// always does): only the calls that make the graphics card paint do nothing (noPainting), because here that is a
+// always does): only the calls that make the graphics card paint do nothing (paint.ts, noPainting), because here that is a
 // processor, and takes most of a frame's time. Bytes are read with Chromium's sampling heap profiler, which counts
 // what is allocated and collected again too; each sample is put down to its line of the source by the test build's
 // source maps. The reference player's hands (tools/, src/testhooks/) are the tests' own and are not counted.
@@ -16,21 +16,6 @@ import type { FixtureName } from '../../tools/balance/fixtures.ts';
 const ASSETS = fileURLToPath(new URL('../../dist-test/assets/', import.meta.url));
 /** On average one sample every this many bytes: fine enough to see a function that makes a hundred bytes a frame. */
 const SAMPLE_BYTES = 512;
-
-/** Before the page's scripts: the calls that paint can be turned off (window.__noPaint). */
-export async function noPainting(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    const gl = WebGL2RenderingContext.prototype as unknown as Record<string, (...a: unknown[]) => void>;
-    const w = window as unknown as { __noPaint: boolean };
-    w.__noPaint = false;
-    for (const k of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements', 'clear', 'blitFramebuffer']) {
-      const call = gl[k];
-      gl[k] = function (...a: unknown[]): void {
-        if (!w.__noPaint) call.apply(this, a);
-      };
-    }
-  });
-}
 
 /** The test build open and at work, the display's clock in the test's hands. */
 export async function openPage(page: Page): Promise<void> {

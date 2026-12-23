@@ -8,6 +8,9 @@ import { DU, DV, R_MAJOR, R_TUBE, TU, TU_SHIFT, TV, V_MAX } from '../../src/sim/
 import { expect, layoutProblems, test } from './fixtures.ts';
 import { ALL_CERTS, SETTLED, own } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): its pictures are looked at by eye, one for each stage.
+test.use({ paint: 'looked at' });
+
 const OUT = 'artifacts/screens';
 
 /**

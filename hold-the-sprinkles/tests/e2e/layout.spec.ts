@@ -7,6 +7,9 @@ import type { Page } from '@playwright/test';
 import { BTN_USE } from '../../src/sim/index.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
 
+// The world is painted only when a picture is taken (paint.ts): what is measured is the page's boxes.
+test.use({ paint: 'looked at' });
+
 /** Put the plaque card's slide at `ms`: held there (rate 0), or running on from there at `rate`. */
 const slide = (page: Page, ms: number, rate: number): Promise<void> =>
   page.evaluate(

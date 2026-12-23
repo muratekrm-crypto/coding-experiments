@@ -15,6 +15,9 @@ import { R_MAJOR, R_TUBE, surfDist, tileAt } from '../../src/sim/geom.ts';
 import { expect, test } from './fixtures.ts';
 import { ALL_CERTS, own } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the map's own canvas and the page, neither of them the world's picture.
+test.use({ paint: 'looked at' });
+
 interface State {
   context: string;
   overlay: string;

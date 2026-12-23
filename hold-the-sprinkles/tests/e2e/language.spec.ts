@@ -17,6 +17,9 @@ import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 import { expect, test } from './fixtures.ts';
 import { ALL_CERTS, own } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the page's words.
+test.use({ paint: 'looked at' });
+
 type Lang = 'en' | 'tr';
 
 interface State {

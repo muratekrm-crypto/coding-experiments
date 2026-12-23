@@ -28,6 +28,9 @@ import { MODELS } from '../../tools/balance/models.ts';
 import { settleTick } from '../../tools/balance/sim-run.ts';
 import { expect, test } from './fixtures.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it plays by the rules and reads the state and the page.
+test.use({ paint: 'looked at' });
+
 interface State {
   tick: number;
   seed: number;

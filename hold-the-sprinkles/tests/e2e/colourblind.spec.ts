@@ -20,6 +20,9 @@ import { decodePng } from '../../tools/png.ts';
 import { expect, test } from './fixtures.ts';
 import { ALL_CERTS, IN_ZONE, SETTLED, own } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): the picture read is of a view that stands still.
+test.use({ paint: 'looked at' });
+
 /** Rows of the 1280 x 800 view: the pieces drawn as models (within 2 m), and the painted field (5.6 to 7.8 m). */
 const NEAR: readonly [number, number] = [560, 800];
 const PAINTED: readonly [number, number] = [60, 130];

@@ -625,7 +625,7 @@ function ring(cap: number, base: BufferGeometry, material: RawShaderMaterial, or
   anim.setUsage(DynamicDrawUsage);
   geo.setAttribute('aSlot', slot);
   geo.setAttribute('aAnim', anim);
-  geo.instanceCount = cap;
+  geo.instanceCount = 0;
   const mesh = new Mesh(geo, material);
   mesh.frustumCulled = false;
   mesh.matrixAutoUpdate = false;
@@ -688,7 +688,24 @@ function emit(r: Ring, now: number, id: number, birth: number, dur: number, a: n
   r.slot.needsUpdate = true;
   r.anim.needsUpdate = true;
   if (birth + dur > r.until) r.until = birth + dur;
+  if (i >= r.geo.instanceCount) r.geo.instanceCount = i + 1;
   r.mesh.visible = true;
+}
+
+/**
+ * A pool draws as far as its last piece alive, and one with none starts again from its first place: drawn whole, two pools
+ * with a handful of popping candy in the air cost 55,000 triangles a frame, none of them to be seen (job M7-12). (A
+ * hundredth of a second to spare, so that the shader's own rounding never misses a piece's last frame.)
+ */
+function fit(r: Ring, now: number): void {
+  if (!r.mesh.visible) return;
+  const an = r.anim.array as Float32Array;
+  let n = r.geo.instanceCount;
+  while (n > 0 && an[(n - 1) * 4] + an[(n - 1) * 4 + 1] < now - 0.01) n--;
+  r.geo.instanceCount = n;
+  if (n > 0) return;
+  r.mesh.visible = false;
+  r.head = 0;
 }
 
 export class Effects {
@@ -741,7 +758,7 @@ export class Effects {
     this.shared = shared;
     this.hdr = hdr;
     this.group.matrixAutoUpdate = false;
-    this.flyers = assets.map((a) => ring(FLYER_CAP, a.lods[0], this.flyerMaterial(a), 5));
+    this.flyers = assets.map((a) => ring(FLYER_CAP, a.whole, this.flyerMaterial(a), 5));
     const another = (f: Ring): Ring => ring(FLYER_CAP, f.geo, f.mesh.material as RawShaderMaterial, 5);
     this.blasts = this.flyers.map(another);
     this.gusts = this.flyers.map(another);
@@ -1021,6 +1038,14 @@ export class Effects {
       if (this.time !== 0) this.clear();
     } else {
       this.time += dt;
+      fit(this.shine, this.time);
+      fit(this.sparks, this.time);
+      fit(this.bursts, this.time);
+      fit(this.puffs, this.time);
+      fit(this.confettiRing, this.time);
+      for (const r of this.flyers) fit(r, this.time);
+      for (const r of this.blasts) fit(r, this.time);
+      for (const r of this.gusts) fit(r, this.time);
     }
     this.uFxTime.value = this.time;
     void this.shared;
@@ -1035,6 +1060,8 @@ export class Effects {
     for (const r of this.rings()) {
       r.mesh.visible = false;
       r.until = -1;
+      r.geo.instanceCount = 0;
+      r.head = 0;
       const an = r.anim.array as Float32Array;
       for (let i = 0; i < r.cap; i++) an[i * 4] = -1e6;
       r.anim.needsUpdate = true;

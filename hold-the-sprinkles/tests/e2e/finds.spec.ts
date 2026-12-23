@@ -22,6 +22,9 @@ import { FORK, TWEEZERS } from '../../src/ui/icons.ts';
 import { expect, test } from './fixtures.ts';
 import { ALL_CERTS, hintsDone, own } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the page, the state and the renderer's own counts.
+test.use({ paint: 'looked at' });
+
 interface State {
   tick: number;
   context: string;

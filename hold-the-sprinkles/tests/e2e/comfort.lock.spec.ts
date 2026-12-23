@@ -8,6 +8,9 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the camera and the page.
+test.use({ paint: 'looked at' });
+
 /** Radians per pixel of mouse movement at sensitivity 50 (src/app/controls.ts). */
 const RAD_PER_PX = 0.0016;
 

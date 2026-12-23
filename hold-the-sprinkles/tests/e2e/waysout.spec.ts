@@ -10,6 +10,9 @@ import { expect, test } from './fixtures.ts';
 import { AT_THE_PASS } from './layoutkit.ts';
 import { PAD, padHold, padPress, padRelease, plugInPad } from './pad.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the page and the state.
+test.use({ paint: 'looked at' });
+
 interface St {
   screen: string | null;
   overlay: string;

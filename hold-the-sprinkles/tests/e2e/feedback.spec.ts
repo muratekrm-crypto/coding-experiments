@@ -39,6 +39,9 @@ import { SWARM_CAP } from '../../src/render/swarm.ts';
 import { expect, test } from './fixtures.ts';
 import { ALL_CERTS, IN_ZONE, SETTLED, own } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the page and the feedback's own counts.
+test.use({ paint: 'looked at' });
+
 type Row = keyof typeof FEEDBACK;
 const ROWS = Object.keys(FEEDBACK) as Row[];
 const NOTICE: ReadonlySet<Row> = new Set<NoticeRow>(['areaTools', 'pouchNear']);

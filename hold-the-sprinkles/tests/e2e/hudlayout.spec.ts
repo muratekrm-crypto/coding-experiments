@@ -18,6 +18,9 @@ import { tIn, type Locale } from '../../src/i18n/index.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
 import { FULLEST, LATE, fullHud, hudLook, hudWords, smallText, staged } from './layoutkit.ts';
 
+// The world is painted only when a picture is taken (paint.ts): what is measured is the display's boxes and words.
+test.use({ paint: 'looked at' });
+
 const OUT = 'artifacts/layout';
 const SHOTS = !!process.env.HTS_LAYOUT_SHOTS;
 

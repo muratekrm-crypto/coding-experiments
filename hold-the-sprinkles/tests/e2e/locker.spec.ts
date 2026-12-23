@@ -20,6 +20,9 @@ import { expect, test } from './fixtures.ts';
 import { staged } from './layoutkit.ts';
 import { BUY } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the page and the state.
+test.use({ paint: 'looked at' });
+
 async function openTitle(page: Page): Promise<void> {
   await page.goto('./?test=1&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true && window.__hts.mode() === 'title' && window.__hts.cards().length === 3);

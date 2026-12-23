@@ -19,6 +19,9 @@ import { SRC_ANTS, SRC_BOTS, SRC_POSTS, isPlayerSource, type SimEvent } from '..
 import { buildFixture } from '../../tools/balance/fixtures.ts';
 import { expect, test } from './fixtures.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the page and the state.
+test.use({ paint: 'looked at' });
+
 interface State {
   tick: number;
   removed: number;

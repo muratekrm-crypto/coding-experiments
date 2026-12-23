@@ -24,7 +24,7 @@
 //   view, it is asked back at once (and again at the next gesture). Loops
 //   asked for while it could not sound start as soon as it can.
 
-import { SAMPLE_RATE, buildAll, type SoundName } from './synth.ts';
+import { RECIPES, SAMPLE_RATE, type SoundName } from './synth.ts';
 import { cueOf, vary } from './cues.ts';
 import { BUSES, FOLD_MAX, FOLD_SHARE, GIVE_WAY, LIMITER, MAX_VOICES, MERGE_GAP, MIN_HEARD, TRIM, busLevels, ceilingCurve, type Bus, type Volumes } from './mix.ts';
 
@@ -146,13 +146,16 @@ export interface AudioProbe {
   loops: Record<string, number>;
 }
 
+/** Building the sounds beside the page's other work: a stretch of it ends once it has taken this long (milliseconds). */
+const PREPARE_MS = 6;
+
 export class AudioEngine {
   /** The live context (null before the first gesture), and the context the graph is on (the live one or an offline one). */
   private live: AudioContext | null = null;
   private ctx: BaseAudioContext | null = null;
   private offline = false;
   private graph: MixGraph | null = null;
-  private readonly samples: Map<SoundName, Float32Array>;
+  private readonly samples = new Map<SoundName, Float32Array>();
   private readonly buffers = new Map<SoundName, AudioBuffer>();
   private voices: Voice[] = [];
   private sounding = 0;
@@ -179,9 +182,23 @@ export class AudioEngine {
   /** Counts the contexts the graph has been built on: the jukebox starts again when it changes. */
   generation = 0;
 
-  constructor() {
-    // Built now, at load, so the first pluck never waits for synthesis.
-    this.samples = buildAll();
+  /**
+   * Build the sounds that are not built yet, a few milliseconds at a time with the page's other work let in between: most of a
+   * second in all on a slow machine. Asked for once the title answers (main.ts), so that opening the page does not wait
+   * for it (job M7-12) and the first pluck does not either.
+   */
+  async prepare(): Promise<void> {
+    let from = performance.now();
+    for (const [name, make] of RECIPES) {
+      if (this.samples.has(name)) continue;
+      if (performance.now() - from >= PREPARE_MS) {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        from = performance.now();
+        // (the first click may have come meanwhile and built them all)
+        if (this.samples.has(name)) continue;
+      }
+      this.samples.set(name, make());
+    }
   }
 
   get running(): boolean {
@@ -241,7 +258,10 @@ export class AudioEngine {
     this.generation++;
     this.graph = buildGraph(ctx, out, tap);
     this.buffers.clear();
-    for (const [name, data] of this.samples) {
+    // (what prepare() has not come to yet is built now)
+    for (const [name, make] of RECIPES) {
+      let data = this.samples.get(name);
+      if (!data) this.samples.set(name, (data = make()));
       const buf = ctx.createBuffer(1, data.length, SAMPLE_RATE);
       buf.copyToChannel(data as Float32Array<ArrayBuffer>, 0);
       this.buffers.set(name, buf);

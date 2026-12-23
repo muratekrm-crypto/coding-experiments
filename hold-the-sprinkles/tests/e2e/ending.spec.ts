@@ -20,6 +20,9 @@ import { ROLL_SPEED, ROLL_WAIT } from '../../src/ui/ending.ts';
 import { expect, test } from './fixtures.ts';
 import { LAST_ONE, PLUCK } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the page, the state and the renderer's own counts.
+test.use({ paint: 'looked at' });
+
 interface State {
   context: string;
   overlay: string;

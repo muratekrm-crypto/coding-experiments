@@ -1058,55 +1058,60 @@ export type SoundName =
   | `pop${number}`
   | `tick${number}`;
 
-/** Build every sound once. Takes a few milliseconds; done at load, never during play. */
+type Recipe = readonly [name: SoundName, make: () => Float32Array];
+
+/** Every sound and what makes it, in the order they are built (each on its own: none needs another). */
+export const RECIPES: readonly Recipe[] = [
+  ...Array.from({ length: PENTATONIC.length }, (_, i): Recipe => [`tick${i}`, () => pluckTick(i)]),
+  ['thump', thump],
+  ['fill', fillTone],
+  ['dull', dull],
+  ['rattle', rattleLoop],
+  ['tally', tally],
+  ['register', register],
+  ['hop', hop],
+  ['land', land],
+  ['ui', uiClick],
+  ['stamp', stamp],
+  ['drawer', drawer],
+  ['tile', tileFigure],
+  ['shimmer', shimmerLoop],
+  ['chord', chordSwell],
+  ['jingle', jingle],
+  ['brush', brushLoop],
+  ['scrape', scrapeLoop],
+  ['set', setDown],
+  ['pickup', pickUp],
+  ['vac', vacLoop],
+  ['vacMotor', vacMotorLoop],
+  ['engine', engineLoop],
+  ['deck', deckLoop],
+  ['whoosh', whoosh],
+  ['zip', zipLoop],
+  ['beep', beep],
+  ['printer', printer],
+  ['bell', serviceBell],
+  ['fanfare', fanfare],
+  ['ratchet', ratchet],
+  ['chalk', chalk],
+  ['erase', erase],
+  ['sting', sting],
+  ['dowse', dowse],
+  ...Array.from({ length: CANDY_POPS }, (_, i): Recipe => [`pop${i}`, () => candyPop(i)]),
+  ['crackle', crackleLoop],
+  ['buzz', buzzLoop],
+  ['mug', mugLift],
+  ['dripFall', dripFall],
+  ['splash', splash],
+  ['gust', gustRush],
+  ['swarm', swarmLoop],
+  ['plaque', plaque],
+  ['horn', partyHorn],
+  ['room', roomLoop],
+  ['crew', crewLoop],
+];
+
+/** Every sound, built one after another: most of a second on a slow machine. The game builds them a few at a time (engine.ts). */
 export function buildAll(): Map<SoundName, Float32Array> {
-  const m = new Map<SoundName, Float32Array>();
-  for (let i = 0; i < PENTATONIC.length; i++) m.set(`tick${i}`, pluckTick(i));
-  m.set('thump', thump());
-  m.set('fill', fillTone());
-  m.set('dull', dull());
-  m.set('rattle', rattleLoop());
-  m.set('tally', tally());
-  m.set('register', register());
-  m.set('hop', hop());
-  m.set('land', land());
-  m.set('ui', uiClick());
-  m.set('stamp', stamp());
-  m.set('drawer', drawer());
-  m.set('tile', tileFigure());
-  m.set('shimmer', shimmerLoop());
-  m.set('chord', chordSwell());
-  m.set('jingle', jingle());
-  m.set('brush', brushLoop());
-  m.set('scrape', scrapeLoop());
-  m.set('set', setDown());
-  m.set('pickup', pickUp());
-  m.set('vac', vacLoop());
-  m.set('vacMotor', vacMotorLoop());
-  m.set('engine', engineLoop());
-  m.set('deck', deckLoop());
-  m.set('whoosh', whoosh());
-  m.set('zip', zipLoop());
-  m.set('beep', beep());
-  m.set('printer', printer());
-  m.set('bell', serviceBell());
-  m.set('fanfare', fanfare());
-  m.set('ratchet', ratchet());
-  m.set('chalk', chalk());
-  m.set('erase', erase());
-  m.set('sting', sting());
-  m.set('dowse', dowse());
-  for (let i = 0; i < CANDY_POPS; i++) m.set(`pop${i}`, candyPop(i));
-  m.set('crackle', crackleLoop());
-  m.set('buzz', buzzLoop());
-  m.set('mug', mugLift());
-  m.set('dripFall', dripFall());
-  m.set('splash', splash());
-  m.set('gust', gustRush());
-  m.set('swarm', swarmLoop());
-  m.set('plaque', plaque());
-  m.set('horn', partyHorn());
-  m.set('room', roomLoop());
-  m.set('crew', crewLoop());
-  return m;
+  return new Map(RECIPES.map(([name, make]) => [name, make()]));
 }

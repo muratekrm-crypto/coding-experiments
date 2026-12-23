@@ -34,7 +34,11 @@ import { FLASHES_PER_SECOND, FlashMeter, FullScreenMeter } from '../../tools/fla
 import { decodePng } from '../../tools/png.ts';
 import { LAST_CALL_SHORT } from '../../tools/balance/fixtures.ts';
 import { expect, test } from './fixtures.ts';
+import { painting } from './paint.ts';
 import { ALL_CERTS, BUY, CLEAR_TO, IN_ZONE, LAST_ONE, PAST, PLUCK, SETTLED, hintsDone, own, plan } from './stage.ts';
+
+// The world is painted only when a picture is taken (paint.ts): a measure of frame after frame paints them all.
+test.use({ paint: 'looked at' });
 
 const SHOTS = process.env.HTS_JUICE_SHOTS ? 'artifacts/juice' : '';
 /** HTS_JUICE_DUMP=<folder> writes every frame the flash measures read, for a look at what swung. */
@@ -814,6 +818,7 @@ const domClock = (page: Page, run: boolean): Promise<void> =>
 async function measure(page: Page, name: string, w: number, h: number, n: number, act: () => Promise<unknown>, at = 6, fields = false, each: () => Promise<unknown> = () => frames(page, 1)): Promise<Flashes> {
   const whole = new FullScreenMeter(w, h, 60);
   const tenth = fields ? new FlashMeter(w, h, 60) : null;
+  await painting(page, true);
   for (let i = 0; i < n; i++) {
     if (i === at) await act();
     await each();
@@ -823,6 +828,7 @@ async function measure(page: Page, name: string, w: number, h: number, n: number
     tenth?.push(rgba);
   }
   await domClock(page, false);
+  await painting(page, false);
   const a = whole.report();
   const b = tenth?.report();
   const r = { name, frames: a.frames, wholeSwings: a.maxSwings, wholeShare: a.maxShare, flashes: b ? b.flashesPerSecond : 0, share: b ? b.maxShare : 0 };
@@ -1034,7 +1040,7 @@ test('caps at late-game rates (the 4h fixture: the Glazier, the crew, busbots, p
   expect(r.leapOver).toBe(0);
 });
 
-/** The 4h fixture at work for `secs`, then `n` frames of a sixtieth of a second: the renderer's own time for each, and the whole frame's cost. */
+/** The 4h fixture at work for two seconds, then `n` frames of a sixtieth of a second: the renderer's own time for each. */
 const LATE_SCENE = (n: number) => `
   h.freeze(true);
   h.fixture('4h');
@@ -1048,16 +1054,17 @@ const LATE_SCENE = (n: number) => `
     inst.push(st.instances);
   }
   cpu.sort((a, b) => a - b);
-  const cost = h.cost(5);
   const st = h.render();
-  return { cpu: cpu[cpu.length >> 1], cpuHi: cpu[Math.floor(cpu.length * 0.9)], all: cost.all, calls: st.calls, triangles: st.triangles, instances: Math.max(...inst) };
+  return { cpu: cpu[cpu.length >> 1], cpuHi: cpu[Math.floor(cpu.length * 0.9)], calls: st.calls, triangles: st.triangles, instances: Math.max(...inst) };
 `;
 
 test('cost: the late-game frame (4h fixture, the crew and machines at work)', async ({ page }) => {
   test.setTimeout(600_000);
   await page.goto('./?test=1&fresh&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true);
-  const r = (await page.evaluate((code) => new Function('h', code)(window.__hts!), LATE_SCENE(40))) as { cpu: number; cpuHi: number; all: number; calls: number; triangles: number; instances: number };
-  console.log(`[juice] late-game frame (4h fixture, test preset, 1280 x 800): renderer ${r.cpu.toFixed(2)} ms median, ${r.cpuHi.toFixed(2)} ms 90th centile; whole frame ${r.all.toFixed(1)} ms (median of 5); draw calls ${r.calls}, triangles ${r.triangles}, instances up to ${r.instances}`);
+  const r = (await page.evaluate((code) => new Function('h', code)(window.__hts!), LATE_SCENE(40))) as { cpu: number; cpuHi: number; calls: number; triangles: number; instances: number };
+  await painting(page, true);
+  const { all } = await page.evaluate(() => window.__hts!.cost(5));
+  console.log(`[juice] late-game frame (4h fixture, test preset, 1280 x 800): renderer ${r.cpu.toFixed(2)} ms median, ${r.cpuHi.toFixed(2)} ms 90th centile; whole frame ${all.toFixed(1)} ms (median of 5); draw calls ${r.calls}, triangles ${r.triangles}, instances up to ${r.instances}`);
   expect(r.calls).toBeGreaterThan(0);
 });

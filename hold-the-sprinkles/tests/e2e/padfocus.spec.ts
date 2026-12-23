@@ -10,6 +10,9 @@ import { expect, test } from './fixtures.ts';
 import { AT_THE_PASS, focusInView, staged } from './layoutkit.ts';
 import { PAD, padPress, padWake, plugInPad } from './pad.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the page.
+test.use({ paint: 'looked at' });
+
 const rail = (page: Page): Promise<string[]> => page.evaluate(() => (window.__hts!.state() as unknown as { rail: string[] }).rail);
 
 /** The order tickets opened at the Pass, the pad in use, and the d-pad's down pressed until the spindle's last line shows. */

@@ -20,6 +20,9 @@ import { TICK_HZ } from '../../src/sim/state.ts';
 import { expect, test } from './fixtures.ts';
 import { ALL_CERTS, hintsDone, own } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the state, the page, the sounds asked for and the renderer's own counts.
+test.use({ paint: 'looked at' });
+
 interface State {
   context: string;
   tick: number;

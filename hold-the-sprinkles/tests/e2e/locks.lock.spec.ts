@@ -9,6 +9,9 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { IN_ZONE, own } from './stage.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the page, the pointer lock and the state.
+test.use({ paint: 'looked at' });
+
 interface St {
   screen: string | null;
   overlay: string;

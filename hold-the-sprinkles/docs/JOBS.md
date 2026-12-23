@@ -397,6 +397,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M7-25** The stutter when an order ticket is dealt late in a shift: found by a profile of the whole
   shift, in processor time (the main session, 2026-12-23). *Ran 2026-12-23 in the main session, merged*
   (D470).
+- **M7-26** Two leads of M7-12 (the main session): a screen opened and closed again before the browser has
+  said that it has the pointer back leaves a card to click; and the glaze is drawn before the candy that
+  hides it, against the renderer's own comment, so its costly shader works for nothing there.
 - **S-1** (stretch) A demo build that ends after zone 3 and carries its save into the full game.
 - **S-2** (stretch) A desktop wrapper smoke test.
 - **S-3** (stretch) A photo mode.
@@ -507,6 +510,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   `allocated`); `tests/budgets/flat.test.ts` times a tick at half an hour and at four hours; its own times
   were taken with other jobs running, so take them again on a quiet machine. In software drawing the page
   has one task of 7 to 8 s before the title, probably the shaders' compiling: look at it with TECH-053.
+  *Ran 2026-12-23, merged* (job M7-12; D471 to D473).
 - **M7-13** The known-failure sweep: mechanics left out, data nothing reads, features that break in
   combination, regressions, input lost at pointer-lock changes, layouts, real clicks against direct calls.
   *Ran 2026-12-22, merged 2026-12-23* (job M7-13; D462, D463).

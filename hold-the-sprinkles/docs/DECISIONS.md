@@ -7707,3 +7707,70 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected:* counting a zone when its certificate is bought (the same stop at another moment); a worker
     for it (the rules would have to wait for the answer, or give another one on another machine); keeping
     the counts in the save (a second truth beside the mask).
+- **D471. Every row of the brief's budget table is measured by a check of `npm run verify`, which ends with
+  the table (M7; job M7-12).**
+  - *How.* `tools/budgets.ts` holds the limits in one place. Each check hands it the figure, its runs, the
+    machine's load and the time, and holds the figure to the limit it gets back; verify's last step prints
+    them all (`node tools/budgets.ts`) and fails when one is over or was not measured in that run. "The
+    median of several runs": the timings are medians of three to ten; counts, sizes and the heap come out
+    the same every time and are taken once.
+  - *The machine.* "If your machine is clearly slower, time a fixed loop once, record the factor and scale
+    them": the loop takes 15 to 16 ms here against the 20 ms noted for the machine the limits were set on,
+    so the factor is 1. It counts from half as slow again; the table prints it.
+  - *Timings in the browser* fail at twice their limit, as the brief says; between the limit and twice the
+    table says MISS, and such a miss goes into `docs/KNOWN_ISSUES.md`.
+  - *Painting is left out of the figures.* There is no graphics card here. While a figure is taken every
+    draw call is made with nothing to draw in it, so what is timed is the page's own thread, the brief's
+    "script time". What a graphics card needs for the rest is not known; the counts of draw calls, triangles
+    and pieces stand in for it.
+  - *Playable* is the time from opening the page until New Shift answers, and from the click until the
+    shift's first frame has been handed over: 1.4 s together on a quiet machine. The 7 to 9 s before the
+    title in software rendering are a processor compiling and painting; they are gone when nothing is
+    painted.
+  - *Put right on the way.* The run log, the one part of a save that grows with the time played and is not
+    compressed, could pass the megabyte by itself: at 2,400 lines (20,000 before) it joins old minutes two
+    by two and keeps the last hour's as they are. The title waited half a second and more for the short
+    sounds: they are made once it answers, in stretches of 6 ms at most.
+  - *No coarser mode* of the simulator exists: the model players play the game's own rules at 60 ticks a
+    second, and nothing needs to be shown to agree with them.
+  - *Rejected:* timing frames with the processor painting them (it times the rasteriser); limits set from
+    this machine's own figures; a budget checked only by hand.
+- **D472. The browser tests paint what is looked at, and the reference shift is played once for all of them
+  (M7; job M7-12; goes on from D292 and D436).**
+  - *What.* A processor paints here, up to two seconds a frame at High, and most tests read words, layout,
+    state and counters. In a spec that says `paint: 'looked at'` (`tests/e2e/paint.ts`; 49 of the 68) every
+    draw call is made with a count of 0, and clears and copies are left out; a screenshot paints the last
+    frame again, whole, first. With `HTS_PLAY_ONCE=1`, as verify sets it, the reference player's shift is
+    played once through every fixture's point (18 s), and each page takes its state from there: by the same
+    policy, in the same run, so not a stored file.
+  - *Why it cannot change what a test reads.* The game's frames, three.js's sorting, its programs, uniforms
+    and uploads all go on. A frame begins with a cleared target and takes nothing painted from the one
+    before, so the picture painted again is the picture: `tests/e2e/paint.spec.ts` compares the two pixel
+    for pixel at High and at Low, and `tests/e2e/game-fixtures.spec.ts` a state handed over with one a page
+    has played for itself, hash for hash.
+  - *Still heard in a frame that is not painted:* page errors, console errors and WebGL errors (a missing
+    program, a wrong texture target, a short matrix; tested). Not heard: an index buffer shorter than the
+    count drawn. Every screenshot, the 16 specs that always paint, and a run with `HTS_PAINT=always` in the
+    environment, which makes every page paint everything, hear that too.
+  - *Result.* The browser step took 4,659 s on two workers beside other work, against 17,082 s in the last
+    verify.
+  - *Rejected:* fewer checks; smaller windows; leaving the draw calls out altogether (errors in them would
+    go unheard; only `allocation.spec.ts` does it, whose limits were set that way).
+- **D473. The densest view is looked for in every zone as a player first comes to it, and what nobody can
+  see is not drawn (M7; job M7-12).**
+  - *Why.* The search had looked at four hours, at Last Call and at the ending. A zone still covered is
+    denser: 1,664,267 triangles in zone 6, against the brief's 1.2 million.
+  - *What went.* The near pieces are drawn, and left out of view, in smaller groups close to the player (one
+    tile, then two by two, where it was four by four). The donut is drawn in 16 sectors, and of each only
+    the rows that face the eye: all 155,648 triangles were drawn at every glance before. The pools of the
+    effects are drawn as far as their last living piece. A piece on the glaze has no underside; in the air,
+    in the hand and under the aim it has. `tests/rules/donutrows.test.ts` proves that no triangle facing the
+    eye is left out.
+  - *Now* 989,417 triangles, 177 draw calls and 126,637 pieces at most, each in its own densest view
+    (`tests/e2e/budgets.spec.ts`, 480 views a zone); a longer search came to 1,091,239 triangles. The
+    pictures are the same: 11 of 17 views to the pixel, three but for a handful of pixels, and three that
+    differ as much between two pages of the old build.
+  - *Tight:* the draw calls, 177 of 200. The farthest near pieces drawn four by four tiles would make 151 of
+    them, and 1.17 million triangles of 1.2.
+  - *Rejected:* a higher limit; plainer models or a shorter reach of the near pieces (both can be seen);
+    single tiles for the farther levels too (more draw calls).

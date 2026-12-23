@@ -14,6 +14,9 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 import { moving, still, type PauseState } from './pause.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the page, the pointer lock and the state.
+test.use({ paint: 'looked at' });
+
 const state = (page: Page): Promise<PauseState> => page.evaluate(() => window.__hts!.state() as unknown as PauseState);
 const overlay = async (page: Page): Promise<string> => (await state(page)).overlay;
 const lockHeld = (page: Page): Promise<unknown> => page.waitForFunction(() => document.pointerLockElement !== null, null, { timeout: 10_000 });

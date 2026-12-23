@@ -28,6 +28,7 @@ import { PERKS } from '../../src/content/perks.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { MODE_FIRST, MODE_NO_CREW, MODE_SECONDS } from '../../src/sim/modes.ts';
+import { machine, record, shown } from '../budgets.ts';
 import {
   CATALOG_LEVELS,
   DRAWS,
@@ -646,10 +647,13 @@ async function matrix(): Promise<void> {
   if (!perksMet) console.log(`MISSED  perks nobody takes: ${untakenAt.map((u, d) => `draw ${d}: ${u.join(', ') || 'none'}`).join('; ')}`);
   if (!plaquesMet) console.log(`MISSED  plaques nobody earns: ${unearnedAt.map((u, d) => `draw ${d}: ${u.join(', ') || 'none'}`).join('; ')}`);
   for (const x of helpMissed) console.log(`MISSED  ${seedName(x.seed)}: Second Helping ${x.agains.map(fmtMin).join(', ')} against the first shift's ${x.firsts.map(fmtMin).join(', ')}; No Crew ${drawnCell(x.solo, missedPlain)}`);
+  // the matrix's own time is a row of the brief's budgets, taken here, as it is far too long to play twice (tools/budgets.ts)
+  const took = record('matrix', [(performance.now() - t0) / 1000], { factor: machine().factor, note: `${all.length + helps.length} runs` });
+  console.log(shown(took));
   console.log(
     `balance: ${all.length + helps.length} runs to the bell (draws ${DRAWS.join(', ')} of every player that flips a coin, judged two of three: D237) in ${((performance.now() - t0) / 1000).toFixed(1)} s; ${failed ? failed + ' gated band result(s) missed' : 'every gated band met on every seed'}; wrote docs/BALANCE.md and docs/balance/*.csv`,
   );
-  process.exit(failed ? 1 : 0);
+  process.exit(failed || took.figure > took.fails ? 1 : 0);
 }
 
 if (process.argv.includes('--quick')) await quick();

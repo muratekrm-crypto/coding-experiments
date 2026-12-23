@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 import { HANDBOOK } from '../../src/content/handbook.ts';
 import { MILESTONES } from '../../src/content/milestones.ts';
 import { HOUSE_SEED } from '../../src/content/zones.ts';
-import { LOG_WHO, RunLog, TOTAL_EVERY, milestoneText } from '../../src/app/runlog.ts';
+import { LOG_CAP, LOG_WHO, RunLog, TOTAL_EVERY, milestoneText, type LogEntry } from '../../src/app/runlog.ts';
 import { RecordMaker, restore, toFile } from '../../src/app/save.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { G_COUNT, clearDirty, groupOf, type Sim } from '../../src/sim/state.ts';
@@ -165,6 +165,45 @@ describe('the run log', () => {
     // a minute's rates are those of the Time Clock's rows, and the ants' row is nought with no ants
     expect(Number(mRows[0][col('ants_sprinkles_per_s')])).toBe(0);
     expect(sim.s.tick).toBe(SECS * 60);
+  });
+
+  it('never passes its cap: a full log joins its older minutes, and its sums, its purchases and the last hour stay as they were', () => {
+    const { sim, log } = run;
+    const s = sim.s;
+    const was = { tick: s.tick, removedBy: [...s.removedBy], remaining: s.remaining };
+    const long = RunLog.parse(log.toJSON(), s.tick);
+    const others = (l: RunLog): LogEntry[] => l.entries.filter((e) => e.k !== 'total');
+    const before = others(long);
+    // on for sixty hours of play, a sprinkle a minute, a purchase every ten, saved on the way
+    const MINUTES = 3600;
+    const buys: number[] = [];
+    for (let i = 1; i <= MINUTES; i++) {
+      s.tick += TOTAL_EVERY;
+      s.removedBy[0]++;
+      s.remaining--;
+      if (i % 10 === 0) {
+        long.event({ t: 'buy', item: 'tweezers.speed', level: 1, mc: i }, sim);
+        buys.push(i);
+      }
+      long.frame(sim);
+      expect(long.entries.length).toBeLessThanOrEqual(LOG_CAP);
+      if (i % 97 === 0) expect(JSON.parse(long.toJSON())).toHaveLength(long.entries.length);
+    }
+    expect(others(long).slice(before.length).filter((e) => e.k === 'buy').map((e) => e.n[1])).toEqual(buys);
+    expect(others(long).slice(0, before.length)).toEqual(before);
+    const mins = long.minutes().filter((m) => m.k === 'total');
+    expect(mins.reduce((n, m) => n + m.span, 0)).toBe(s.tick);
+    expect(addsUp(long)).toBe(TOTAL_SPRINKLES - s.remaining);
+    for (const m of mins.slice(-60)) expect(m.span).toBe(TOTAL_EVERY);
+    // the same log again out of a save, and one that an earlier build kept longer is brought under the cap, its end with it
+    expect(RunLog.parse(long.toJSON(), s.tick).entries).toEqual(long.entries);
+    const old = Array.from({ length: 20_000 }, (_, i) => [(i + 1) * TOTAL_EVERY, 'total', '', ...mins[0].removed.map(() => 0), i]);
+    const short = RunLog.parse(JSON.stringify(old), 0);
+    expect(short.entries.length).toBeLessThanOrEqual(LOG_CAP);
+    expect(short.entries[short.entries.length - 1].t).toBe(20_000 * TOTAL_EVERY);
+    s.tick = was.tick;
+    s.remaining = was.remaining;
+    was.removedBy.forEach((n, i) => (s.removedBy[i] = n));
   });
 
   it('exports a file a spreadsheet opens: a header naming each column, the same count of cells on every row, no wall-clock time but the session dates', () => {

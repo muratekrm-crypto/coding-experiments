@@ -15,6 +15,9 @@ import { earnRate } from '../../src/ui/clockdata.ts';
 import { buildFixture } from '../../tools/balance/fixtures.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the page; its one picture is of the page's wages.
+test.use({ paint: 'looked at' });
+
 // Not under test-results/: Playwright empties that folder at the start of every run.
 const OUT = 'artifacts/screens';
 

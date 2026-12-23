@@ -27,6 +27,9 @@ import { expect, layoutProblems, test } from './fixtures.ts';
 import { AT_THE_PASS, SCREENS, openAway, openScreen, openTitle, settle, staged } from './layoutkit.ts';
 import { PAD, padPress, plugInPad } from './pad.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the renderer's own counts, and its pictures are looked at by eye.
+test.use({ paint: 'looked at' });
+
 const SHOTS_DIR = 'artifacts/diner';
 const SHOTS = !!process.env.HTS_DINER_SHOTS;
 const CHOC = 'rgb(59, 34, 24)';
@@ -435,13 +438,29 @@ test('the heads-up display and every screen over the game: every button a key ta
   const walk = newWalk();
   await staged(page, AT_THE_PASS, { preset: 'test' });
   // the display with everything that moves on it at once: a plaque's and a find's cards, a milestone's banner, a hint,
-  // a sale's slip printing, a purchase's stat; read at once, while they run
+  // a sale's slip printing, a purchase's stat; read while they run, and held meanwhile: the slip prints in 250 ms, which
+  // the questions below can outlast (what is read is which animations there are and the times they are given, not how far they are)
   await page.evaluate(() => {
     const h = window.__hts!;
     h.owe(25_000_000);
     h.hudShow({ plaque: 0, find: 0, stars: 2, mc: 120_000, milestone: 2, hint: 'A hint.', secs: 5, sale: { n: 120, mc: 150_000, credit: 'half' } });
+    const held = document.getAnimations().filter((a) => a instanceof CSSAnimation);
+    for (const a of held) a.pause();
+    const from = performance.now();
+    (window as unknown as { __letGo: () => void }).__letGo = () => {
+      for (const a of held) {
+        const at = Number(a.currentTime) + performance.now() - from;
+        // (played from past its end, one would begin again)
+        if (at >= Number(a.effect!.getComputedTiming().endTime)) a.finish();
+        else {
+          a.currentTime = at;
+          a.play();
+        }
+      }
+    };
   });
   await look(page, walk, 'the heads-up display', '.hud', { probe: false });
+  await page.evaluate(() => (window as unknown as { __letGo: () => void }).__letGo());
   const hudNames = walk.motion[0].animations;
   for (const n of ['banner-drop', 'plaque-slide', 'find-slide', 'slip-print']) expect(hudNames, n).toContain(n);
   await settle(page);

@@ -50,8 +50,14 @@ export interface LogEntry {
 
 /** A total line is written every this many ticks of play (one minute). */
 export const TOTAL_EVERY = 3600;
-/** The log never grows past this many lines (a whole shift needs about a twentieth of it). */
-export const LOG_CAP = 20_000;
+/**
+ * The log never grows past this many lines: about three whole shifts of the reference player's. It is the one part of a save
+ * that grows with the time played and is not compressed: at 20,000 lines, its cap until job M7-12, it alone could pass the megabyte the
+ * brief allows a save (tests/budgets/save-size.test.ts). A full log makes room by joining minutes, not by stopping (thin()).
+ */
+export const LOG_CAP = 2400;
+/** The minutes that a full log leaves as they are: the last hour's. */
+const KEPT_MINUTES = 60;
 /** Pages are looked at again at least this often (ticks), in case one was issued by something no event names. */
 const CHECK_EVERY = 60;
 const KINDS: ReadonlySet<string> = new Set<LogKind>(['session', 'buy', 'unlock', 'cert', 'zone', 'milestone', 'end', 'away', 'total']);
@@ -143,13 +149,12 @@ export class RunLog {
       if (typeof t !== 'number' || !Number.isFinite(t) || typeof d !== 'string') continue;
       if (typeof k !== 'string' || !KINDS.has(k)) continue;
       if (!n.every((x) => typeof x === 'number' && Number.isFinite(x))) continue;
-      log.entries.push({ t, k: k as LogKind, d, n: n as number[] });
-      if (log.entries.length >= LOG_CAP) break;
+      log.add({ t, k: k as LogKind, d, n: n as number[] });
     }
     return log;
   }
 
-  /** The lines written out so far, and how many: a line never changes once it is in the log. */
+  /** The lines written out so far, and how many: a line never changes once it is in the log (and thin() starts again). */
   private text = '';
   private written = 0;
 
@@ -166,7 +171,31 @@ export class RunLog {
   }
 
   private add(e: LogEntry): void {
+    if (this.entries.length >= LOG_CAP) this.thin();
     if (this.entries.length < LOG_CAP) this.entries.push(e);
+  }
+
+  /**
+   * Room in a full log: every other total line but the last hour's goes, the oldest first. A total line holds the shift's
+   * counters as they stood, so the line after one that went covers its minutes with its own (minutes(): its span is as much longer),
+   * and nothing is missing from the sums. Purchases, certificates and the rest all stay.
+   */
+  private thin(): void {
+    const all = this.entries;
+    let left = -KEPT_MINUTES;
+    for (const e of all) if (e.k === 'total') left++;
+    let to = 0;
+    let odd = false;
+    for (const e of all) {
+      if (e.k === 'total' && left-- > 0) {
+        odd = !odd;
+        if (odd) continue;
+      }
+      all[to++] = e;
+    }
+    all.length = to;
+    this.text = '';
+    this.written = 0;
   }
 
   /**

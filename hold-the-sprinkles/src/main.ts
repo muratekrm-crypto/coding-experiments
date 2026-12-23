@@ -1244,6 +1244,8 @@ async function boot(): Promise<void> {
   shift.preparing = false;
   if (skipTitle) await shift.startNow(1);
   else await shift.refresh();
+  // the title answers from here on: what can wait until now, waited (its first click builds what is left of it)
+  void audio.prepare();
 
   if (__TEST_HOOKS__) {
     const m = await import('./testhooks/index.ts');

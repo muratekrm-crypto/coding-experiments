@@ -21,7 +21,7 @@ const FPS = 10;
 /** What may grow, and where it ends. */
 const BOUNDED: readonly (readonly [where: string, most: number, why: string])[] = [
   ['sim.s.prog', PROG_CAP * 2, 'the progress record, thinned to every other pair when it is full (sim/history.ts)'],
-  ['log.entries', LOG_CAP, 'the run log: about three lines a minute, and no more once it is full (app/runlog.ts); a save makes text only of the new ones'],
+  ['log.entries', LOG_CAP, 'the run log: about three lines a minute, its older minutes joined two by two when it is full (app/runlog.ts); a save makes text only of the new ones'],
   ['log.text', LOG_CAP * 200, 'its lines as text, made once each'],
   ['heard.played', Infinity, "the stub page's own record of what was played"],
   ['heard.loops', Infinity, "the stub page's own record of what looped"],

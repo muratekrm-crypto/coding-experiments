@@ -3,19 +3,21 @@
 // its stretches of main-thread work are timed on a plain Node core, which the
 // brief reads as the target for a laptop-class core. Each figure is the median
 // of five runs after one warm-up (Node loads its stream modules on first use).
-// The browser side is measured in tests/e2e/saves.spec.ts.
+// The browser side is measured in tests/e2e/saves.spec.ts, and how large a save
+// comes in save-size.test.ts.
 
 import { describe, expect, it } from 'vitest';
 import { RunLog } from '../../src/app/runlog.ts';
 import { RecordMaker, SAVE_SLICE_MS, pristineParts, type SaveInput } from '../../src/app/save.ts';
 import { REGIONS } from '../../src/sim/serialize.ts';
 import { neutralInput, step, type Sim } from '../../src/sim/index.ts';
+import { BUDGETS, machine, median, record, shown } from '../../tools/budgets.ts';
 import { aimAtNearest, newSim } from '../rules/helpers.ts';
 
-const BUDGET_MS = 8;
+/** On a machine clearly slower than a laptop-class core the brief's Node figures are scaled (tools/budgets.ts). */
+const { factor } = machine();
+const BUDGET_MS = BUDGETS.autosaveNode.most * factor;
 const RUNS = 5;
-
-const median = (xs: readonly number[]): number => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
 
 function input(sim: Sim): () => SaveInput {
   const log = new RunLog();
@@ -101,7 +103,7 @@ describe('budget: an autosave blocks the main thread for at most 8 ms', () => {
     const xs = await stretches(sim, () => {
       for (let r = 0; r < REGIONS; r++) sim.saveDirty[r] = 1;
     });
-    console.log(show('every region changed', xs));
+    console.log(shown(record('autosaveNode', xs, { factor })));
     expect(median(xs)).toBeLessThanOrEqual(BUDGET_MS);
   });
 
@@ -115,6 +117,6 @@ describe('budget: an autosave blocks the main thread for at most 8 ms', () => {
     console.log(show('autosave after 30 s of play', xs));
     expect(median(xs)).toBeLessThanOrEqual(BUDGET_MS);
     // the slice length leaves room under the budget for a region's encoding and the sums
-    expect(SAVE_SLICE_MS).toBeLessThanOrEqual(BUDGET_MS / 2);
+    expect(SAVE_SLICE_MS).toBeLessThanOrEqual(BUDGETS.autosaveNode.most / 2);
   });
 });

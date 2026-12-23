@@ -5,6 +5,8 @@
 // (D120); the lock itself is tested in full Chromium (*.lock.spec.ts).
 
 import { test as base, expect, type Page } from '@playwright/test';
+import { paintWhenLookedAt } from './paint.ts';
+import { handOver } from './played.ts';
 
 /** Messages produced by headless Chromium itself, not by the game. Keep this short and specific. */
 export const CONSOLE_ALLOWLIST: RegExp[] = [
@@ -26,25 +28,40 @@ export interface Options {
    * the browser's own grant turns it on, and gives the pointer back at once.
    */
   shellLock: boolean;
+  /**
+   * 'always': the page paints every frame it draws. 'looked at': only for the test's screenshots (paint.ts, and why such a
+   * picture is the same one). For a spec that reads the page and the game and looks at few pictures or none.
+   * With HTS_PAINT=always in the environment every page paints everything, whatever its spec says.
+   */
+  paint: 'always' | 'looked at';
 }
 
 /**
  * Every request for the pointer is refused, as in a browser without pointer
  * lock: the promise is rejected and pointerlockerror fires. Runs in the page.
  */
-function refusePointerLock(): void {
+export function refusePointerLock(): void {
   Element.prototype.requestPointerLock = function (): Promise<void> {
     queueMicrotask(() => document.dispatchEvent(new Event('pointerlockerror')));
     return Promise.reject(new DOMException('pointer lock is off in the headless shell', 'NotSupportedError'));
   } as typeof Element.prototype.requestPointerLock;
 }
 
-export const test = base.extend<{ watch: ConsoleWatch; lockOff: void } & Options>({
+export const test = base.extend<{ watch: ConsoleWatch; lockOff: void; painter: void } & Options>({
   shellLock: [false, { option: true }],
+  paint: ['always', { option: true }],
+  painter: [
+    async ({ page, paint }, use) => {
+      if (paint === 'looked at' && process.env.HTS_PAINT !== 'always') await paintWhenLookedAt(page);
+      await use();
+    },
+    { auto: true },
+  ],
   lockOff: [
     async ({ context, shellLock }, use, testInfo) => {
       // every page of the test, a second tab included
       if (testInfo.project.name === 'shell' && !shellLock) await context.addInitScript(refusePointerLock);
+      await handOver(context);
       await use();
     },
     { auto: true },

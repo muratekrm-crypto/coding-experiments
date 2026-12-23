@@ -17,6 +17,9 @@ import { fmtInt, t } from '../../src/i18n/index.ts';
 import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 import { expect, test } from './fixtures.ts';
 
+// The world is painted only when a picture is taken (paint.ts): it reads the page and the state.
+test.use({ paint: 'looked at' });
+
 interface State {
   tick: number;
   context: string;

@@ -188,18 +188,60 @@ function handFrames(ms: number): void {
   for (const k of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements', 'clear', 'blitFramebuffer']) gl[k] = () => undefined;
 }
 
-/** The middle of the tile nearest the player, in a certified zone, that nobody has worked yet. */
-function nearestUntouched(sim: Sim): { u: number; v: number } {
-  const { s, world } = sim;
-  let at = { u: s.p.u, v: s.p.v };
-  let best = Infinity;
+/** What has to have a part in it: the crew, and each tool the holds take in the hand. */
+const AT_WORK = [SRC_TWEEZERS, SRC_BRUSH, SRC_SCRAPER, SRC_ANTS, SRC_BOTS, SRC_POSTS] as const;
+/** The time away in ticks, and where the player looks (down enough for the tweezers' 2.5 m where the glaze curves away). */
+const AWAY = 20 * 60 * 60;
+const LOOK = { yaw: 0, pitch: -0.8 };
+
+/** In Node what the page does: `away` ticks of absence credited, the frame that does it, and the holds. Returns the sprinkles each source took. */
+function playedInNode(sim: Sim, at: { yaw: number; pitch: number }, away: number, holds = HOLDS): number[] {
+  refreshDerived(sim);
+  const from = [...sim.s.removedBy];
+  expect(applyCommand(sim, { t: 'away', ticks: away })).toBe(true);
+  const look = { yaw: at.yaw, aimYaw: at.yaw, aimPitch: at.pitch };
+  const play = (n: number, inp: Partial<InputFrame> = {}): void => {
+    for (let i = n * TICKS; i > 0; i--) {
+      step(sim, { ...neutralInput(), ...look, ...inp, buttons: BTN_POUR | (inp.buttons ?? 0) });
+      sim.ev.length = 0;
+    }
+  };
+  play(1);
+  for (const h of holds) {
+    if (h.tool !== undefined) expect(applyCommand(sim, { t: 'tool', tool: h.tool })).toBe(true);
+    play(h.frames, h.input);
+  }
+  return Array.from(sim.s.removedBy, (n, src) => n - from[src]);
+}
+
+/**
+ * The player put where every tool will have work. The crew clears whole tiles while the player is away, and which ones follows
+ * the reference player's shift and the prices of the day (D464), so the place is picked on a copy that has had the
+ * absence and the first half minute already: the nearest tile, in a certified zone, that nobody has worked by then
+ * and from which the holds, played through on a copy of their own, find something for all of AT_WORK.
+ */
+async function standWhereWorkIsLeft(sim: Sim): Promise<void> {
+  const file = toFile(await saved(sim, LOOK));
+  const { sim: later } = await opened(file);
+  playedInNode(later, LOOK, AWAY, HOLDS.slice(0, 1));
+  const { s, world } = later;
+  const whole: { u: number; v: number; d: number }[] = [];
   for (let t = 0; t < TILES; t++) {
     if (s.zoneCert[world.tileZone[t]] !== 1 || s.tileRem[t] === 0 || s.tileRem[t] < world.tileStart[t]) continue;
     const [u, v] = [tileCenterU(t), tileCenterV(t)];
-    const d = surfDist(s.p.u, s.p.v, u, v);
-    if (d < best) [best, at] = [d, { u, v }];
+    whole.push({ u, v, d: surfDist(sim.s.p.u, sim.s.p.v, u, v) });
   }
-  return at;
+  whole.sort((a, b) => a.d - b.d);
+  for (const { u, v } of whole.slice(0, 30)) {
+    const { sim: copy } = await opened(file);
+    Object.assign(copy.s.p, { u, v });
+    const by = playedInNode(copy, LOOK, AWAY);
+    if (AT_WORK.every((src) => by[src] > 0)) {
+      Object.assign(sim.s.p, { u, v });
+      return;
+    }
+  }
+  throw new Error(`no place found where every tool has work after the time away (${whole.length} tiles nobody has worked by then)`);
 }
 
 /** The game in a save file, as a page reads it. */
@@ -223,9 +265,9 @@ test('the build that ships reaches the state hash Node does, from the same save 
   test.setTimeout(10 * 60_000);
   // two hours in: every kind of crew but the swarm at work; the player stands where there is still work for every tool
   const { sim: start } = buildFixture('2h');
-  Object.assign(start.s.p, nearestUntouched(start));
+  await standWhereWorkIsLeft(start);
   const file = testInfo.outputPath('shift.json');
-  writeFileSync(file, toFile(await saved(start, { yaw: 0, pitch: -0.6 })));
+  writeFileSync(file, toFile(await saved(start, LOOK)));
 
   await page.clock.install({ time: new Date('2026-12-01T12:00:00Z') });
   await page.addInitScript(handFrames, (TICKS * 1000) / 60 + 1e-4);
@@ -264,27 +306,13 @@ test('the build that ships reaches the state hash Node does, from the same save 
 
   // the same in Node: the file as it went in, the absence as the run log has it, and the same keys' inputs
   const { sim, extras } = await opened(readFileSync(file, 'utf8'));
-  refreshDerived(sim);
-  const from = { ...sim.s, removedBy: [...sim.s.removedBy] };
+  const from = { tick: sim.s.tick, remaining: sim.s.remaining };
   const away = RunLog.parse(there.log, there.sim.s.tick).entries.find((e) => e.k === 'away')!;
-  expect(applyCommand(sim, { t: 'away', ticks: away.n[0] })).toBe(true);
-  const look = { yaw: extras.yaw, aimYaw: extras.yaw, aimPitch: extras.pitch };
-  const play = (n: number, inp: Partial<InputFrame> = {}): void => {
-    for (let i = n * TICKS; i > 0; i--) {
-      step(sim, { ...neutralInput(), ...look, ...inp, buttons: BTN_POUR | (inp.buttons ?? 0) });
-      sim.ev.length = 0;
-    }
-  };
-  play(1);
-  for (const h of HOLDS) {
-    if (h.tool !== undefined) expect(applyCommand(sim, { t: 'tool', tool: h.tool })).toBe(true);
-    play(h.frames, h.input);
-  }
+  const by = playedInNode(sim, extras, away.n[0]);
   const here = await opened(toFile(await saved(sim)));
-  const by = sim.s.removedBy.map((n, src) => n - from.removedBy[src]);
   console.log(`the shipped build: ${there.sim.s.tick - from.tick} ticks, ${away.n[1]} of them away and ${frames * TICKS} played, ${from.remaining - there.sim.s.remaining} sprinkles removed (by source: ${by.join(', ')})`);
   // the crew and each tool in the hand had their part in it
-  for (const src of [SRC_TWEEZERS, SRC_BRUSH, SRC_SCRAPER, SRC_ANTS, SRC_BOTS, SRC_POSTS]) expect(by[src], `source ${src}`).toBeGreaterThan(0);
+  for (const src of AT_WORK) expect(by[src], `source ${src}`).toBeGreaterThan(0);
   expect(there.sim.s.tick).toBe(sim.s.tick);
   expect(hashState(there.sim.s)).toBe(hashState(here.sim.s));
 });

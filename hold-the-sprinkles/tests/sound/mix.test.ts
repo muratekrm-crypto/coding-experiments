@@ -441,6 +441,42 @@ describe('the voice cap', () => {
 // ---------------------------------------------------------------- start and recover
 
 describe('starting and recovering the context', () => {
+  it('builds the sounds a few milliseconds at a time once the title answers, and the rest at once if the first gesture comes before the last of them', async () => {
+    const built: string[] = [];
+    g.AudioContext = class extends FakeContext {
+      constructor() {
+        super();
+        made.push(this);
+      }
+      override createBuffer(channels: number, length: number, rate: number): ReturnType<FakeContext['createBuffer']> {
+        built.push(String(length));
+        return super.createBuffer(channels, length, rate);
+      }
+    };
+    const lengths = [...buildAll().values()].map((b) => String(b.length));
+    const engine = new AudioEngine();
+    let turns = 0;
+    const counting = setInterval(() => turns++, 0);
+    const all = engine.prepare();
+    // it gives way: others get their turn long before it is done
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    engine.start();
+    expect(built.slice(0, lengths.length), 'every sound has its buffer the moment the context is made').toEqual(lengths);
+    await all;
+    expect(turns).toBeGreaterThan(1);
+    // and a page whose player takes their time has them all before the first gesture
+    const later = new AudioEngine();
+    built.length = 0;
+    const t0 = performance.now();
+    await later.prepare();
+    const t1 = performance.now();
+    later.start();
+    expect(built.slice(0, lengths.length)).toEqual(lengths);
+    expect(performance.now() - t1, 'nothing left to build').toBeLessThan((t1 - t0) / 2);
+    clearInterval(counting);
+  });
+
   it('makes it on the first gesture only, resumes it after the page is shown again, and asks back a context the browser stopped', () => {
     g.AudioContext = class extends FakeContext {
       constructor() {
