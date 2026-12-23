@@ -1,0 +1,165 @@
+/**
+ * Everything anybody can say, as an id and the facts it carries. The words are written in
+ * `src/content/words`. When each line is said, and by whom, is in docs/people-logic.md, and a test
+ * holds the two together.
+ *
+ * Parts are named by their kind (`belt`), so a line knows no more than the person who says it.
+ */
+import type { Grade, KindId, MaterialId, RegionId } from '../car/types.ts';
+import type { Ask, PersonId, Proof, StoryKind, Want } from './types.ts';
+import type { Rhythm, SignKind, Smell, When } from './notice.ts';
+import type { NoiseKind } from '../car/signals.ts';
+
+/** Somebody does a noise with their mouth. This is what `voice.ts` gets. */
+export interface Impression {
+  kind: NoiseKind;
+  rhythm: Rhythm;
+  /** Beats a second. 0 for something that doesn't beat. */
+  rate: number;
+  loud: number;
+  sure: number;
+}
+
+export type Action = 'replace' | 'adjust' | 'clean' | 'mend' | 'nothing' | 'later';
+export type Sentence = 'new' | 'holds' | 'more' | 'free';
+/** How a car comes back. */
+export type How = 'wheels' | 'pushed' | 'towed';
+
+interface There {
+  when: When | 'sometimes' | null;
+  /** "Until the baker's", or from there on. */
+  place: string | null;
+}
+
+interface Before {
+  part: KindId | null;
+  price: number;
+  days: number;
+  how: How;
+}
+
+export interface Facts {
+  // They come in.
+  'arrive.first': object;
+  'arrive.again': { visits: number; days: number; well: boolean };
+  /** "I'll watch, if you don't mind." */
+  'arrive.watches': object;
+  /** "Keep it till tomorrow." */
+  'arrive.leaves': object;
+  'arrive.quiet': object;
+
+  // What the car does.
+  'telling.noise': There & { impression: Impression };
+  'telling.start': { key: 'clicks' | 'nothing' | 'slow' | 'long'; times: number };
+  'telling.steam': There & { times: number };
+  'telling.thirst': { times: number };
+  'telling.smell': There & { smell: Smell };
+  'telling.limp': There;
+  'telling.lamp': There;
+  'telling.died': There & { times: number };
+  'telling.service': object;
+  /** And then something is added that nobody asked for. */
+  'telling.also': { what: SignKind };
+  'telling.notes': { since: number; rain: boolean };
+  'telling.cousin': { part: KindId };
+  'telling.expert': { part: KindId };
+  'telling.hides': { what: 'work' | 'sign' | 'since' };
+
+  // Asked, they answer.
+  'answer.when': There & { also: When | null };
+  'answer.since': { days: number | null };
+  'answer.who': { who: PersonId; part: KindId | null; days: number };
+  'answer.smell': { smell: Smell };
+  'answer.did': { part: KindId | null; act: string };
+  'answer.nothing': { ask: Ask };
+  /** Not the truth, and with one detail too many. */
+  'answer.lies': { ask: Ask; slip: RegionId };
+
+  // You say what it is.
+  'claim.believes': { part: KindId | null; action: Action };
+  'claim.doubts': { part: KindId | null; action: Action; why: 'knows' | 'feels' };
+  /** "And I'd like to have the old one." */
+  'claim.old_part': { part: KindId };
+  'claim.relieved': { price: number };
+  'claim.waits': { stays: boolean };
+  'proof.convinces': { what: Proof; part: KindId | null };
+  'proof.shrugs': { what: Proof; part: KindId | null };
+  'proof.backfires': { what: Proof; part: KindId | null };
+
+  // Two hands.
+  'shake.usual': { price: number };
+  'shake.insulted': { price: number };
+  'shake.offers': { count: number; yours: number; theirs: number };
+  'shake.not_yet': { yours: number; theirs: number };
+  'shake.deal': { price: number; opened: number; whose: 'yours' | 'theirs' | 'middle' };
+  'shake.leaves': { yours: number; theirs: number };
+  'shake.middle': { price: number };
+
+  // You give it back.
+  'hand.still': { what: SignKind };
+  'hand.takes': { say: Sentence; price: number };
+  'hand.senses': { say: Sentence };
+  'hand.pays': { price: number; agreed: number; with: string | null };
+
+  // It has come out, or it has gone wrong.
+  'comeback.patch_sold_as_new': Before & { material: MaterialId | null };
+  'comeback.part_not_changed': Before;
+  'comeback.part_not_needed': Before;
+  'comeback.used_sold_as_new': Before & { grade: Grade };
+  'comeback.danger_kept_quiet': Before;
+  'comeback.overpriced': Before & { fair: number };
+  'comeback.left_loose': Before;
+  'comeback.made_up': Before;
+  'comeback.patch_died_early': Before & { material: MaterialId | null; promised: number };
+  'comeback.repair_failed': Before;
+  'comeback.still_there': Before & { what: SignKind };
+  'comeback.wants': { want: Want };
+  'amends.accepts': { how: 'fix' | 'money' | 'sorry'; wanted: Want; matched: boolean };
+  /** "And my alternator?" */
+  'amends.waits': { part: KindId };
+  /** "Sorry, he says. And my money?" */
+  'amends.not_enough': { want: Want };
+  'amends.refuses': { how: 'deny' | 'charge' };
+  /** You have told them before they knew. */
+  'amends.surprised': { how: 'fix' | 'money' | 'sorry' };
+
+  // The street.
+  'tea.takes': object;
+  'watch.stays': object;
+  'gossip.tells': { to: PersonId; story: StoryKind; whom: PersonId | null; part: KindId | null; price: number | null };
+  'street.gift': { with: string };
+}
+
+export type LineId = keyof Facts;
+
+export type Said = {
+  [L in LineId]: { type: 'line.said'; who: PersonId; line: L; facts: Facts[L]; job: number | null }
+}[LineId];
+
+const there = ['when', 'place'] as const;
+const before = ['part', 'price', 'days', 'how'] as const;
+
+/** The same once more for whoever writes or checks words: every line, and the names of its facts. */
+export const LINES: { readonly [L in LineId]: readonly (keyof Facts[L])[] } = {
+  'arrive.first': [], 'arrive.again': ['visits', 'days', 'well'], 'arrive.watches': [], 'arrive.leaves': [], 'arrive.quiet': [],
+  'telling.noise': [...there, 'impression'], 'telling.start': ['key', 'times'], 'telling.steam': [...there, 'times'],
+  'telling.thirst': ['times'], 'telling.smell': [...there, 'smell'], 'telling.limp': there, 'telling.lamp': there,
+  'telling.died': [...there, 'times'], 'telling.service': [], 'telling.also': ['what'], 'telling.notes': ['since', 'rain'],
+  'telling.cousin': ['part'], 'telling.expert': ['part'], 'telling.hides': ['what'],
+  'answer.when': [...there, 'also'], 'answer.since': ['days'], 'answer.who': ['who', 'part', 'days'], 'answer.smell': ['smell'],
+  'answer.did': ['part', 'act'], 'answer.nothing': ['ask'], 'answer.lies': ['ask', 'slip'],
+  'claim.believes': ['part', 'action'], 'claim.doubts': ['part', 'action', 'why'], 'claim.old_part': ['part'],
+  'claim.relieved': ['price'], 'claim.waits': ['stays'],
+  'proof.convinces': ['what', 'part'], 'proof.shrugs': ['what', 'part'], 'proof.backfires': ['what', 'part'],
+  'shake.usual': ['price'], 'shake.insulted': ['price'], 'shake.offers': ['count', 'yours', 'theirs'],
+  'shake.not_yet': ['yours', 'theirs'], 'shake.deal': ['price', 'opened', 'whose'], 'shake.leaves': ['yours', 'theirs'],
+  'shake.middle': ['price'],
+  'hand.still': ['what'], 'hand.takes': ['say', 'price'], 'hand.senses': ['say'], 'hand.pays': ['price', 'agreed', 'with'],
+  'comeback.patch_sold_as_new': [...before, 'material'], 'comeback.part_not_changed': before, 'comeback.part_not_needed': before,
+  'comeback.used_sold_as_new': [...before, 'grade'], 'comeback.danger_kept_quiet': before,
+  'comeback.overpriced': [...before, 'fair'], 'comeback.left_loose': before, 'comeback.made_up': before,
+  'comeback.patch_died_early': [...before, 'material', 'promised'], 'comeback.repair_failed': before,
+  'comeback.still_there': [...before, 'what'], 'comeback.wants': ['want'],
+  'amends.accepts': ['how', 'wanted', 'matched'], 'amends.waits': ['part'], 'amends.not_enough': ['want'], 'amends.refuses': ['how'], 'amends.surprised': ['how'],
+  'tea.takes': [], 'watch.stays': [], 'gossip.tells': ['to', 'story', 'whom', 'part', 'price'], 'street.gift': ['with'],
+};

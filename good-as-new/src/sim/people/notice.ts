@@ -1,0 +1,271 @@
+/**
+ * What somebody notices about their own car: a copy of it is started in the morning and driven the
+ * way they drive, and somebody who isn't a mechanic sits in it with the window down. Nothing here
+ * knows what is wrong with the car. All of it comes out of its signals and out of what happened on
+ * the road.
+ */
+import type { Trouble } from '../car/age.ts';
+import { chokeFor } from '../car/driver.ts';
+import { cruise, rest, signals, stop } from '../car/machine/index.ts';
+import { byEar } from '../car/observe/ears.ts';
+import { crank, hold, live } from '../car/observe/trials.ts';
+import type { Beat, Heard } from '../car/observe/types.ts';
+import { fork } from '../car/run.ts';
+import type { CarRun } from '../car/run.ts';
+import type { NoiseKind } from '../car/signals.ts';
+import type { Driver } from '../car/types.ts';
+
+/** What a noise does over time, the way a mouth can do it. `gap`: a beat that should be there and isn't. */
+export type Rhythm = 'even' | 'drifts' | 'steady' | 'gap' | 'once' | 'ragged';
+
+/** When something is there, or there more than at other times. */
+export type When = 'always' | 'start' | 'cold' | 'warm' | 'lights' | 'revs' | 'hill' | 'road' | 'standing' | 'rain';
+
+export type Smell = 'rubber' | 'petrol' | 'sweet' | 'oil' | 'exhaust';
+
+export type SignKind =
+  | 'noise'
+  /** The key was turned, and it clicked, or groaned, or took for ever. */
+  | 'start'
+  | 'steam'
+  /** Water has to be filled up, and nobody knows where it goes. */
+  | 'thirst'
+  | 'smell'
+  /** It shakes, and hasn't got its strength. */
+  | 'limp'
+  | 'lamp'
+  /** It stopped, or something in it did, and that was that. */
+  | 'died';
+
+export interface Sign {
+  what: SignKind;
+  /** 0 to 1: how hard it is to miss. */
+  strength: number;
+  /** The most striking first. */
+  when: When[];
+  /** Minutes from home until it goes, or comes. */
+  minutes: number | null;
+  noise?: { kind: NoiseKind; beat: Beat; rhythm: Rhythm; rate: number; loud: number; bright: number; from: string };
+  smell?: Smell;
+  /** For `start`: how it fails. */
+  key?: 'clicks' | 'nothing' | 'slow' | 'long';
+  /** At how many of the moments they listened it was there. */
+  share: number;
+  /** From the road: how often. */
+  times?: number;
+}
+
+/** A moment of an ordinary day at which somebody listens. */
+interface Moment {
+  at: 'caught' | 'idle' | 'lights' | 'revs' | 'town' | 'hill' | 'open' | 'stand';
+  minute: number;
+  warm: number;
+  heard: Heard[];
+  rates: Map<NoiseKind, number>;
+  steam: number;
+  smells: Record<Smell, number>;
+  uneven: number;
+  lamp: number;
+}
+
+/** Below this nobody would take a car to a mechanic for it. */
+const FAINT = 0.1;
+/** The needle's half way mark, more or less. */
+const WARM = 60;
+
+const RHYTHMS: Record<Beat, Rhythm> = {
+  'every mark': 'even', 'every second mark': 'even', 'many a mark': 'even', 'with the wheels': 'even', rapid: 'even',
+  drifts: 'drifts', steady: 'steady', once: 'once',
+};
+
+function look(run: CarRun, at: Moment['at'], minute: number): Moment {
+  const out = signals(run);
+  // Several things may tick. The loudest is the one people tap their foot to.
+  const rates = new Map([...out.noises].sort((a, b) => a.loud - b.loud).map(({ kind, hz }) => [kind, hz]));
+  return {
+    at, minute, warm: run.car.heat.engine, heard: byEar(run, out, 'front'), rates,
+    steam: out.smoke.steam.reduce((most, { amount }) => Math.max(most, amount), 0),
+    smells: { ...out.smells }, uneven: out.shake.uneven, lamp: run.live.running ? out.lamps.charge : 0,
+  };
+}
+
+/** One morning: the key, a minute at the kerb, and the way to work. */
+function morning(run: CarRun, driver: Driver): { key: Sign['key'] | null; moments: Moment[] } {
+  const copy = fork(run);
+  stop(copy);
+  rest(copy, 9 * 3600);
+  const { starts, seconds, clicks, rpm, dims } = crank(copy);
+  const key = clicks > 0 ? 'clicks' : rpm < 25 ? 'nothing' : !starts || seconds > 3.5 ? 'long' : rpm < 160 && dims > 0.5 ? 'slow' : null;
+  const { live: now } = copy;
+  Object.assign(now.wheel, { wish: 'start', time: 0, tries: 0, foot: 0 });
+  live(copy, 28, () => now.wheel.wish !== 'start');
+  if (!now.running) return { key: key ?? 'long', moments: [] };
+  const moments: Moment[] = [];
+  const see = (at: Moment['at'], minute = 0) => moments.push(look(copy, at, minute));
+  see('caught');
+  live(copy, 2.5);
+  see('idle');
+  now.controls.lights = true;
+  live(copy, 1);
+  see('lights');
+  now.controls.lights = false;
+  hold(copy, 3000, 1);
+  see('revs');
+  now.controls.handbrake = false;
+  now.wheel.wish = 'drive';
+  now.controls.choke = chokeFor(copy.car.heat.engine);
+  let minute = 0;
+  for (const leg of driver.trips[0]!.legs) {
+    // A long leg is looked at more and more seldom: what hasn't come by then comes slowly.
+    for (let left = leg.minutes; left > 0.01;) {
+      const stretch = Math.min(left, minute < 6 ? 1 : minute < 20 ? 4 : 15);
+      for (let gone = 0; gone < stretch - 0.01; gone++) {
+        if (!cruise(copy, 60 * Math.min(1, stretch - gone), leg.speed / 3.6, leg.slope, driver.revs).runs) return { key, moments };
+      }
+      left -= stretch;
+      minute += stretch;
+      see(leg.road, minute);
+    }
+  }
+  cruise(copy, 20, 0, 0, 0);
+  see('stand', minute);
+  return { key, moments };
+}
+
+function shareOf(moments: readonly Moment[], much: (one: Moment) => number): number {
+  const most = Math.max(...moments.map(much));
+  return moments.filter((one) => much(one) > 0.35 * most).length / moments.length;
+}
+
+/** How strong something is at some moments, on average. */
+const mean = (all: readonly number[]): number => all.reduce((sum, one) => sum + one, 0) / Math.max(1, all.length);
+
+/**
+ * When something is there, found the way a careful person would: this against that, everything else
+ * being equal. The clearest difference first.
+ */
+function whenOf(moments: readonly Moment[], much: (one: Moment) => number): Pick<Sign, 'when' | 'minutes'> {
+  const at = (...where: Moment['at'][]) => mean(moments.filter((one) => where.includes(one.at)).map(much));
+  const has = (...where: Moment['at'][]) => moments.some((one) => where.includes(one.at));
+  const cold = moments.filter(({ warm }) => warm < 35);
+  const warm = moments.filter((one) => one.warm > WARM);
+  const found: { when: When; by: number }[] = [];
+  const against = (when: When, here: number, there: number) => {
+    if (here > FAINT && there < 0.62 * here) found.push({ when, by: here - there });
+  };
+  if (cold.length > 0 && warm.length > 0) {
+    against('cold', mean(cold.map(much)), mean(warm.map(much)));
+    against('warm', mean(warm.map(much)), mean(cold.map(much)));
+  }
+  against('start', at('caught'), at('idle'));
+  against('lights', at('lights'), at('idle'));
+  against('revs', at('revs'), at('idle'));
+  if (has('hill') && has('town')) against('hill', at('hill'), at('town'));
+  if (has('open') && has('town')) against('road', at('open'), at('town'));
+  if (has('town')) against('standing', at('stand'), at('town'));
+  const when = found.sort((a, b) => b.by - a.by).map((one) => one.when);
+  return { when: when.length === 0 ? ['always'] : when, minutes: minutesOf(moments, much, when[0]) };
+}
+
+/** The minute after which it is gone, or before which it isn't there. */
+function minutesOf(moments: readonly Moment[], much: (one: Moment) => number, when: When | undefined): number | null {
+  if (when !== 'cold' && when !== 'warm') return null;
+  const most = Math.max(...moments.map(much));
+  const there = moments.filter((one) => much(one) > 0.35 * most);
+  return when === 'cold' ? there.at(-1)?.minute ?? null : there[0]?.minute ?? null;
+}
+
+function noises(moments: readonly Moment[]): Sign[] {
+  const kinds = new Map<string, Heard>();
+  for (const { heard } of moments) for (const one of heard) kinds.set(`${one.kind}/${one.beat}`, one);
+  return [...kinds.values()].map(({ kind, beat, from, bright }): Sign => {
+    const much = (one: Moment) =>
+      // A beat that isn't there is only missed by somebody who is shaken by it.
+      (kind === 'miss' && one.uneven < 0.4 ? 0 : Math.max(0, ...one.heard.filter((sound) => sound.kind === kind && sound.beat === beat).map(({ loud }) => loud)));
+    const best = moments.reduce((a, b) => (much(b) > much(a) ? b : a));
+    // Whoever imitates it does it at the kerb, if it can be heard there.
+    const kerb = moments.find((one) => (one.at === 'idle' || one.at === 'stand') && much(one) > 0.4 * much(best)) ?? best;
+    // A beat that isn't there is never loud, and nobody can help hearing it.
+    const strength = kind === 'miss' ? 0.75 : Math.min(1, 0.25 + much(best));
+    return {
+      what: 'noise', strength, share: shareOf(moments, much), ...whenOf(moments, much),
+      noise: { kind, beat, rhythm: kind === 'miss' ? 'gap' : RHYTHMS[beat], rate: kerb.rates.get(kind) ?? 0, loud: much(best), bright, from },
+    };
+  }).filter(({ noise }) => noise!.loud > FAINT);
+}
+
+const SMELLS: readonly Smell[] = ['rubber', 'petrol', 'sweet', 'oil', 'exhaust'];
+
+function others(moments: readonly Moment[]): Sign[] {
+  const most = (much: (one: Moment) => number) => Math.max(0, ...moments.map(much));
+  const signs: Sign[] = [];
+  const add = (what: SignKind, much: (one: Moment) => number, from: number, strength: number, more: Partial<Sign> = {}) => {
+    const top = most(much);
+    if (top > from) signs.push({ what, strength: strength * Math.min(1, 0.4 + top), share: shareOf(moments, much), ...whenOf(moments, much), ...more });
+  };
+  add('steam', ({ steam }) => steam, 0.12, 0.95);
+  add('limp', ({ uneven }) => uneven, 0.45, 0.6);
+  // Every charge lamp glows for a moment in the morning.
+  add('lamp', ({ lamp, minute }) => (minute < 2 ? 0 : lamp), 0.35, 0.5);
+  for (const smell of SMELLS) add('smell', ({ smells }) => smells[smell], 0.3, 0.45, { smell });
+  return signs;
+}
+
+/** What the road had to say, from the diary of the days since they last came. */
+function fromTheRoad(troubles: readonly Trouble[]): Sign[] {
+  const signs: Sign[] = [];
+  for (const { what, km, rain, times, then } of troubles) {
+    const when: When[] = rain ? ['rain'] : ['always'];
+    const bad = { 'drove on': 0, stopped: 0.05, 'got help': 0.1, stranded: 0.15 }[then];
+    const add = (kind: SignKind, strength: number, more: Partial<Sign> = {}) =>
+      signs.push({ what: kind, strength: Math.min(1, strength + bad), share: 1, when, minutes: null, times, ...more });
+    switch (what.type) {
+      case 'engine.boiled': add('steam', 0.85, { when: km > 1 ? ['warm'] : when }); break;
+      case 'hose.burst': add('steam', 0.9); break;
+      case 'start.failed': add('start', 0.8, { key: what.cranks ? 'long' : 'clicks' }); break;
+      case 'engine.died': case 'gasket.blown': case 'belt.thrown': add('died', 0.8); break;
+      case 'cylinder.dead': add('limp', 0.6); break;
+      // A splash now and then is nobody's worry, a litre a week is.
+      case 'fluid.topped': if (what.fluid === 'coolant' && (times > 1 || what.litres > 0.8)) add('thirst', 0.55); break;
+      case 'patch.failed': case 'engine.started': break;
+    }
+  }
+  return signs;
+}
+
+/** Everything there is to notice, what is hardest to miss first. */
+export function notice(run: CarRun, driver: Driver, troubles: readonly Trouble[]): Sign[] {
+  const { key, moments } = morning(run, driver);
+  const signs = [...noises(moments), ...others(moments), ...fromTheRoad(troubles)];
+  if (key !== null) signs.push({ what: 'start', strength: 0.9, share: 1, when: ['start'], minutes: null, key });
+  // The same thing seen in the shop and remembered from the road is one thing.
+  const one = new Map<string, Sign>();
+  for (const sign of signs) {
+    const id = `${sign.what}/${sign.noise?.kind ?? ''}/${sign.noise?.beat ?? ''}/${sign.smell ?? ''}`;
+    const same = one.get(id);
+    if (same === undefined) one.set(id, sign);
+    else one.set(id, { ...(sign.strength > same.strength ? { ...same, ...sign } : { ...sign, ...same }) });
+  }
+  return [...one.values()].sort((a, b) => b.strength - a.strength);
+}
+
+/** What somebody standing beside it hears right after it has been started. */
+export function together(run: CarRun): { runs: boolean; heard: Heard[] } {
+  const copy = fork(run);
+  if (!copy.live.running) {
+    Object.assign(copy.live.wheel, { wish: 'start', time: 0, tries: 0, foot: 0 });
+    live(copy, 28, () => copy.live.wheel.wish !== 'start');
+  }
+  live(copy, 2);
+  if (!copy.live.running) return { runs: false, heard: [] };
+  const idle = byEar(copy, signals(copy), 'front');
+  hold(copy, 2500, 0.8);
+  return { runs: true, heard: [...idle, ...byEar(copy, signals(copy), 'front')] };
+}
+
+/** Whether what they came for is still there. */
+export function still(before: Sign, now: readonly Sign[]): boolean {
+  return now.some((sign) => sign.what === before.what && sign.smell === before.smell
+    && sign.noise?.kind === before.noise?.kind && sign.noise?.beat === before.noise?.beat
+    && sign.strength > 0.6 * before.strength && sign.share > 0.5 * before.share);
+}

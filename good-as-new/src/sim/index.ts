@@ -10,14 +10,21 @@ import { clock } from './clock.ts';
 import type { ClockCommand, ClockEvent, ClockState } from './clock.ts';
 import { resume, start } from './game.ts';
 import type { AnyModule, Base, Game as AnyGame } from './game.ts';
+import type { JobCommand, JobEvent, JobState } from './job/inside.ts';
+import { job } from './job/module.ts';
+import type { Prices } from './job/types.ts';
+import { people } from './people/module.ts';
+import type { PeopleCommand, PeopleEvent } from './people/module.ts';
+import type { PeopleContent, PeopleState } from './people/types.ts';
 
 /** They tick and hear in this order. */
-const MODULES: readonly AnyModule[] = [clock, cars];
+const MODULES: readonly AnyModule[] = [clock, cars, job, people];
 
-export interface GameState extends Base, ClockState, CarsState {}
-export type Command = ClockCommand | CarCommand;
-export type GameEvent = ClockEvent | CarEvent;
-export type Content = CarContent;
+export interface GameState extends Base, ClockState, CarsState, JobState, PeopleState {}
+export type Command = ClockCommand | CarCommand | JobCommand | PeopleCommand;
+export type GameEvent = ClockEvent | CarEvent | JobEvent | PeopleEvent;
+/** Without people it is a game about cars alone, which is all that most tests and benches need. */
+export type Content = CarContent & Partial<PeopleContent & { prices: Prices }>;
 export type Game = AnyGame<GameState, Command, GameEvent, Content>;
 
 export const createGame = (content: Content, seed: number): Game => start(MODULES, content, seed);
@@ -40,3 +47,14 @@ export { describeCar, observe } from './car/observe/index.ts';
 export type { Beat, Cranking, Dash, Heard, Mood, Named, Observation, Smells, Smoke, Spot, Stain, Test } from './car/observe/index.ts';
 export type { Noise, NoiseKind, Signals, Sync } from './car/signals.ts';
 export type * from './car/types.ts';
+export type { Amends, Hands, JobEvent } from './job/inside.ts';
+export { round } from './job/shake.ts';
+export type { Move, Shake } from './job/shake.ts';
+export type { Claim, Due, Finding, Gap, Job as Visit, Outcome as Ending, PartPrice, Prices, Via } from './job/types.ts';
+export { fairPrice } from './job/worth.ts';
+export { LINES } from './people/lines.ts';
+export type { Action, Facts, How, Impression, LineId, Said, Sentence } from './people/lines.ts';
+export type { Rhythm, Sign as Notice, SignKind, Smell, When } from './people/notice.ts';
+export { comes, regard, street, trust } from './people/opinion.ts';
+export type { Signs, Trust } from './people/opinion.ts';
+export type * from './people/types.ts';
