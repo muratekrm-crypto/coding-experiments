@@ -36,10 +36,10 @@ export const ONLOOKER_ROOM = 20
 
 /** What the landlord wants from the first, second and third customer of each day. Friday is free. */
 export const RENT: readonly (readonly number[])[] = [
-  [300, 450, 700],
-  [900, 1300, 2000],
-  [2700, 3900, 6000],
-  [8000, 12000, 18000],
+  [600, 1000, 1800],
+  [3500, 6000, 10000],
+  [20000, 33000, 55000],
+  [110000, 180000, 300000],
   [0, 0, 0],
 ]
 /** From this share of the rent on he eats only so much of a biscuit. */

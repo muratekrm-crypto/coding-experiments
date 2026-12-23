@@ -140,7 +140,7 @@ It is allowed to (R7). We cap **time, never power** (R8):
 | | Mon | Tue | Wed | Thu | Fri |
 |---|---|---|---|---|---|
 | Customers | 2 ordinary + Big Name | the same | the same | the same | **The Buyer** |
-| Rents (start values) | 300, 500, 900 | 1,800, 3,000, 5,500 | 12,000, 20,000, 36,000 | 80,000, 130,000, 240,000 | their purse |
+| Rents (start values, from a first bot on the real engine: a starting deck reaches ×12 to ×32 of what the goods are worth) | 600, 1,000, 1,800 | 3,500, 6,000, 10,000 | 20,000, 33,000, 55,000 | 110,000, 180,000, 300,000 | their purse |
 | Light | early lemon | noon turquoise | dusk coral | night blue-green | first light, no colour |
 | Evening | first letter, market | letter, market | letter, market | last letter, market | the ending |
 
@@ -237,7 +237,7 @@ The number to beat has hung on the wall since Monday: **the Buyer's purse.** You
 
 Each act is three strings; price and position carry over. Then come the hands, as with everybody else: the last handshake of the week can still push the price past the purse, shake by shake, or break. If they walk out and do not come back, they go to the landlord and buy the building.
 
-**The landlord's biscuits.** On Friday he wants no rent. He sits in his box, and he does not read. When the Buyer is out of the door, or the grip breaks, he gets up for the first time in the week, holds out the plate and says: *"Sit. Have a biscuit."* Every biscuit you have saved brings them back once, to tile 3. The man who ate your shop bite by bite does not want to be bought either.
+**The landlord's biscuits.** On Friday he wants no rent. He sits in his box, and he does not read. When the Buyer is out of the door, or the grip breaks, he gets up for the first time in the week, holds out the plate and says: *"Sit. Have a biscuit."* Every biscuit you have saved brings them back once, to tile 3; a half one brings them back too, but only as far as the doorstep. The man who ate your shop bite by bite does not want to be bought either.
 
 **When the price passes the purse** the music is already down to one drum. They open the purse. They look inside. They close it, thank you, get up and walk. Tile by tile, no trick needed, all the way to the door. Your hand is empty except for one trick, the first one you ever had.
 
