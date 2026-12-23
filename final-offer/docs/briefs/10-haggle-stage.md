@@ -12,7 +12,7 @@ One complete haggle, from the customer's entrance to the sold receipt, that a st
 
 1. **Director.** Takes the core's events and turns them into beats (`stage.md` 3): order, overlap, natural and minimal lengths, acceleration of chains, emphasis of the last beat, cues. A new command never waits: it hurries what is left, without skipping end states. `director.idle` for tests. The picture always ends up equal to the state; a self-check compares them when idle and heals (and reports) any difference.
 2. **Cards.** Frame, slide, name, one effect line of live numbers and signs, ribbon, rarity; sharp at every size; hand with fan, hover, press, drag to play, drag to the glass to swallow, keyboard; numbers that roll when their value changes; inspect card with the full sentence and the explained words.
-3. **All of `stage.md` 1 and 2:** price tag with ladder, name plate with soft spot, beads with the whole timeline, bubble, runner with slipper, ghost and forecasts, regulars, till, rent and favours, pile and glass, receipt.
+3. **All of `stage.md` 1 and 2:** price tag with ladder, name plate with soft spot, beads with the whole timeline, bubble, runner with slipper, ghost and forecasts, regulars, rent on the tag, favours, the landlord's box (task 07b has built it: feed it), pile and glass, receipt.
 4. **Handshake, last call, sale** complete and playable in the staging of `stage.md` 4 to 6. Task 10b will refine these three moments, so build them cleanly in files of their own (`haggle/shake.ts`, `haggle/lastcall.ts`, `haggle/sale.ts`).
 5. **Reactions.** Moods of customer and shopkeeper follow price level, distance and events; looks follow what matters (the price tag when it jumps, the door when tempted, the hovered card now and then).
 

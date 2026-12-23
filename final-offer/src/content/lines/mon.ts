@@ -420,7 +420,7 @@ export const lines: Lines = {
     ],
     low: [
       '“Is that the price or the odds?”',
-      '“I’ll see that.”',
+      '“Such a small number. That’s how they get you.”',
     ],
     high: [
       '“Raise.” “You’re the buyer.” “RAISE.”',
@@ -659,7 +659,7 @@ export const lines: Lines = {
       'She holds your last word up to the light. “Glass.”',
       '“From here the flaws are smaller. So is everything else.”',
       '“My opinion is leaving. I go where it goes.”',
-      '“Nice door. Later than the shop, but nicer.”',
+      '“Nice door. The only original piece in here.”',
     ],
     home: [
       '“I may have used the wrong end of the loupe.”',
