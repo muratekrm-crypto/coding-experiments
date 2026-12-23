@@ -225,7 +225,7 @@ void main() {
   l.sunny = dot(s.face, uSun) > 0.0 ? sunAt(s.position, s.face) : 0.0;
   mat3x4 volume = volumeAt(s.position, s.face);
   vec3 mirrored = reflect(-s.view, s.normal);
-  l.ambient = lightFrom(volume, s.normal);
+  l.ambient = forInk(lightFrom(volume, s.normal), s.ink);
   l.soft = lightFrom(volume, mirrored);
   l.mirror = mirrorAt(s.position, mirrored, s.coat > 0.01 ? calm(0.12, s) : s.roughness, l.soft);
 

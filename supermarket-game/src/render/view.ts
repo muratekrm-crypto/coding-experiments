@@ -17,6 +17,7 @@ import { createFurniture, type Furniture } from './furniture';
 import { createGovernor } from './governor';
 import { createLamps, type Lamps } from './lamps';
 import type { HourNow } from './look/hours';
+import { createLight, type Light } from './light/light';
 import { looks } from './look/list';
 import type { Look } from './look/look';
 import type { Materials } from './material/materials';
@@ -28,7 +29,7 @@ import { takeSnapshot } from './snapshot';
 import { createShapes, type SolidsMeta } from './solids/shapes';
 import { createSolids, type Solids } from './solids/solids';
 import { addTestFunctions } from './testing';
-import { createVolumeSocket, type ShownVolume, type VolumeSocket } from './volume';
+import type { VolumeSocket } from './volume';
 
 export interface View {
   readonly renderer: WebGLRenderer;
@@ -50,6 +51,7 @@ export interface View {
   readonly feet: Feet;
   /** Rooms, walls and openings as they are drawn. Another object after every change. */
   readonly house: House;
+  /** How bright it is anywhere in the rooms. */
   readonly volume: VolumeSocket;
   readonly lamps: Lamps;
   /** The light of this moment. */
@@ -84,7 +86,7 @@ interface Parts {
   lamps: Lamps;
   camera: CameraSocket;
   daylight: Daylight;
-  volume: ShownVolume;
+  light: Light;
 }
 
 let parts: Parts | null = null;
@@ -111,14 +113,14 @@ export const view: Module = {
     const furniture = createFurniture(solids, feet, () => ctx.settings.get('lessMotion'));
     const doors = createDoors(solids);
     const building = createBuilding({ materials, world, casters, doors: doors.models });
-    const volume = createVolumeSocket(materials.uniforms);
     const lamps = createLamps();
     const camera = createCameraSocket(eye);
-    const daylight = createDaylight(engine, volume, look);
-    parts = { engine, building, doors, furniture, lamps, camera, daylight, volume };
+    const light = createLight({ renderer, uniforms: materials.uniforms, hourAt: (hour, target) => daylight.at(hour, target), onError: (error) => ctx.log.error('view.light', error) });
+    const daylight = createDaylight(engine, light, look);
+    parts = { engine, building, doors, furniture, lamps, camera, daylight, light };
 
     ctx.view = {
-      renderer, world, casters, eye, camera, materials, solids, furniture, doors, feet, volume, lamps, passes, marks,
+      renderer, world, casters, eye, camera, materials, solids, furniture, doors, feet, volume: light, lamps, passes, marks,
       hour: daylight.now, hourAt: daylight.at,
       get house() {
         return building.house;
@@ -131,6 +133,7 @@ export const view: Module = {
         look = findLook(id);
         engine.setLook(look);
         daylight.setLook(look);
+        light.changeSky();
         feet.setShapes(look.silhouettes ?? false);
       },
       get quality() {
@@ -142,7 +145,7 @@ export const view: Module = {
         shapes.dispose();
         feet.dispose();
         building.dispose();
-        volume.dispose();
+        light.dispose();
         engine.dispose();
         parts = null;
       },
@@ -152,19 +155,20 @@ export const view: Module = {
       environment.touch();
     };
     const use = followQuality(ctx, engine, wanted.get('quality'));
-    addTestFunctions(ctx, engine, { level: () => level, use: (next) => use(next, 1), script: () => script, draw: () => void engine.draw(volume.luminanceAt) });
+    addTestFunctions(ctx, engine, { level: () => level, use: (next) => use(next, 1), script: () => script, draw: () => void engine.draw(light.luminanceAt), settle: light.settle });
   },
 
   reset() {
     parts?.furniture.reset();
     parts?.lamps.reset();
     parts?.daylight.reset();
+    parts?.light.reset();
   },
 
   frame(ctx, dt, alpha) {
     if (!parts) return;
     began = performance.now();
-    const { engine, building, doors, furniture, lamps, camera, daylight } = parts;
+    const { engine, building, doors, furniture, lamps, camera, daylight, light } = parts;
     const { state: { shop, clock }, derived } = ctx.sim;
     camera.place(ctx, dt, alpha);
     engine.materials.uniforms.uTime.value += dt;
@@ -176,8 +180,10 @@ export const view: Module = {
     }
     doors.follow(clock.phase === 'open', dt);
     furniture.follow(ctx.sim.state, derived.layout, dt);
-    const areOther = lamps.follow(shop, derived.layout);
-    daylight.follow(clock.time / HOUR, lamps.on, areOther, dt);
+    lamps.follow(shop, derived.layout);
+    const hour = clock.time / HOUR;
+    const isOther = light.follow({ shop, house: building.house, layout: derived.layout, lamps: lamps.on, hour, dt });
+    daylight.follow(hour, isOther, dt);
     building.setLamps(daylight.now.lamps * 0.8);
   },
 };
@@ -194,8 +200,10 @@ export const picture: Module = {
   },
   frame(ctx) {
     if (!parts) return;
-    const { engine, volume } = parts;
-    const isDrawn = engine.draw(volume.luminanceAt);
+    const { engine, light } = parts;
+    // A moment longer the picture before, rather than one without light.
+    if (!light.isReady) return;
+    const isDrawn = engine.draw(light.luminanceAt);
     script = performance.now() - began;
     if (!isDrawn || !isNewHour) return;
     isNewHour = false;

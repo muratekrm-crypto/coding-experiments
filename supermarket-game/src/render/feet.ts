@@ -1,6 +1,7 @@
 /**
- * The soft dark line where things stand on the floor. One flat piece per thing, just above the floor, takes light away:
- * most under the thing, less and less beside it. All of them are one draw call.
+ * The soft dark foot of things that stand on the floor. One flat piece per thing, just above the floor, takes light away:
+ * most under the thing and right at its edge, less and less beside it. All of them are one draw call. The volume of light
+ * knows nothing smaller than a quarter of a metre; this is what is missing.
  */
 import {
   BufferAttribute, CustomBlending, DynamicDrawUsage, GLSL3, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, OneFactor, RawShaderMaterial,
@@ -8,8 +9,11 @@ import {
 } from 'three';
 
 export interface Foot {
-  /** Middle, size and heading of what stands there; `strength` is 1 for something whose lower edge touches the floor, less for legs. */
-  set(x: number, z: number, width: number, depth: number, heading: number, strength: number, y?: number): void;
+  /**
+   * Middle, size and heading of what stands there; `strength` is 1 for something whose lower edge touches the floor, less
+   * for legs and shoes. `y` is the height of what it stands on, and `round` goes from 0 for corners to 1 for none at all.
+   */
+  set(x: number, z: number, width: number, depth: number, heading: number, strength: number, y?: number, round?: number): void;
   remove(): void;
 }
 
@@ -20,7 +24,9 @@ export interface Feet {
 }
 
 /** Metres beside a thing after which nothing is seen of it. */
-const REACH = 0.16;
+const REACH = 0.36;
+/** Metres under a thing after which it does not get darker. */
+const UNDER = 0.12;
 /** Above the floor, or the two would fight for the pixels. */
 const LIFT = 0.004;
 
@@ -30,11 +36,11 @@ uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
 in vec2 position;
 in vec4 iAt;       // x, y, z, heading
-in vec4 iSize;     // half width, half depth, strength
+in vec4 iSize;     // half width, half depth, strength, radius of the corners
 out vec2 vAt;
-flat out vec3 vSize;
+flat out vec4 vSize;
 void main() {
-  vSize = iSize.xyz;
+  vSize = iSize;
   vAt = position * (iSize.xy + ${REACH.toFixed(3)});
   float c = cos(iAt.w);
   float s = sin(iAt.w);
@@ -46,16 +52,18 @@ void main() {
 const fragmentShader = /* glsl */ `
 precision highp float;
 in vec2 vAt;
-flat in vec3 vSize;
+flat in vec4 vSize;
 layout(location = 0) out vec4 oLight;
 #ifdef SHAPES
 layout(location = 1) out vec4 oShape;
 #endif
 void main() {
-  vec2 beside = abs(vAt) - vSize.xy;
-  float away = length(max(beside, 0.0)) / ${REACH.toFixed(3)};
-  float inside = clamp(-max(beside.x, beside.y) / ${REACH.toFixed(3)}, 0.0, 1.0);
-  float dark = vSize.z * mix(0.62 * pow(clamp(1.0 - away, 0.0, 1.0), 2.2), 0.8, inside);
+  vec2 beside = abs(vAt) - vSize.xy + vSize.w;
+  float away = length(max(beside, 0.0)) + min(max(beside.x, beside.y), 0.0) - vSize.w;
+  float near = clamp(1.0 - away / ${REACH.toFixed(3)}, 0.0, 1.0);
+  float under = smoothstep(0.0, 1.0, -away / ${UNDER.toFixed(3)});
+  float near3 = near * near * near;
+  float dark = vSize.z * (0.36 * near3 + 0.28 * near3 * near3 * near3 * near3 + 0.2 * under);
   oLight = vec4(1.0 - dark * vec3(0.94, 1.0, 1.0), 1.0);
 #ifdef SHAPES
   oShape = vec4(1.0);
@@ -124,9 +132,9 @@ export function createFeet(world: Scene): Feet & { setShapes(hasShapes: boolean)
       touch();
       let isGone = false;
       return {
-        set(x, z, width, depth, heading, strength, y = 0) {
+        set(x, z, width, depth, heading, strength, y = 0, round = 0) {
           at.setXYZW(foot.at, x, y, z, heading);
-          size.setXYZW(foot.at, width / 2, depth / 2, strength, 0);
+          size.setXYZW(foot.at, width / 2, depth / 2, strength, (round * Math.min(width, depth)) / 2);
           touch();
         },
         remove() {

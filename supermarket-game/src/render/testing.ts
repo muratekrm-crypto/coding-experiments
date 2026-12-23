@@ -53,11 +53,21 @@ export interface Shown {
   script(): number;
   /** The present picture once more, at once. */
   draw(): void;
+  /** Waits until the light in the rooms is worked out. True if it was not. */
+  settle(): Promise<boolean>;
 }
 
-export function addTestFunctions(ctx: Ctx, engine: Engine, { level, use, script, draw }: Shown): void {
+export function addTestFunctions(ctx: Ctx, engine: Engine, { level, use, script, draw, settle }: Shown): void {
   const { test } = ctx;
   if (!test) return;
+  // Light comes from another thread, in its own time. A script that has let time pass gets the picture with all of it.
+  const { advance } = test;
+  test.advance = async (seconds, options) => {
+    await advance(seconds, options);
+    if (!(await settle())) return;
+    engine.environment.forget();
+    await advance(0);
+  };
   const settled = async () => {
     await engine.settled();
     await test.advance(0);

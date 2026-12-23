@@ -137,6 +137,10 @@ export interface SurfaceSpec {
   name: string;
   material: MaterialName;
   ink: Ink;
+  /** What shows where a floor is worn. */
+  second?: Ink;
+  /** The boards on the lower part of a wall. */
+  low?: Ink;
 }
 
 /* ------------------------------------------------------------------ furniture */
@@ -228,6 +232,8 @@ export interface Lamp {
   reach: number;
   /** 1 for an ordinary lamp. */
   strength: number;
+  /** 'down' unless given: a shade throws most of its light to the floor. */
+  shines?: 'down' | 'around';
 }
 
 /* ------------------------------------------------------------------ goods */

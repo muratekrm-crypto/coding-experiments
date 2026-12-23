@@ -1,5 +1,6 @@
 /** The lamps of the shop that are on, for whoever works out the light. */
 import { furniture as specs } from '../data/index';
+import { rotate } from '../shared/grid';
 import type { Piece, ShopState } from '../sim/state/shop';
 
 /** Red, green and blue of linear light. */
@@ -11,8 +12,12 @@ export interface Lamp {
   z: number;
   colour: Rgb;
   strength: number;
-  /** Metres after which nothing is left. */
+  /** Metres until it is no longer of use. */
   reach: number;
+  /** It shines to all sides, and not mostly down like one with a shade. */
+  isOpen: boolean;
+  /** From the middle to one end of a lamp that is a line of light, along x and z; 0 for all others. */
+  half: { x: number; z: number };
 }
 
 export interface Lamps {
@@ -25,7 +30,9 @@ export interface Lamps {
 }
 
 /** About 2700 K, a little milder than it is: eyes get used to it. */
-const WARM: Rgb = [1, 0.74, 0.44];
+const WARM: Rgb = [1, 0.78, 0.5];
+/** Metres at each end of a tube that do not shine. */
+const ENDS = 0.08;
 
 export function createLamps(): Lamps {
   let known = -1;
@@ -47,8 +54,10 @@ export function createLamps(): Lamps {
       const before = JSON.stringify(on);
       signature = pieces.map((piece) => (piece.on ? '1' : '0')).join('');
       on = pieces.filter((piece) => piece.on).map((piece) => {
-        const { lamp } = specs.get(piece.kind);
-        return { x: piece.x, y: lamp?.y ?? 2, z: piece.z, colour: WARM, strength: lamp?.strength ?? 1, reach: lamp?.reach ?? 3 };
+        const { lamp, w, d } = specs.get(piece.kind);
+        // Much longer than wide: the light comes from all of its length.
+        const half = rotate({ x: w >= 2 * d ? w / 2 - ENDS : 0, z: 0 }, piece.rot);
+        return { x: piece.x, y: lamp?.y ?? 2, z: piece.z, colour: WARM, strength: lamp?.strength ?? 1, reach: lamp?.reach ?? 3, isOpen: lamp?.shines === 'around', half };
       });
       return JSON.stringify(on) !== before;
     },

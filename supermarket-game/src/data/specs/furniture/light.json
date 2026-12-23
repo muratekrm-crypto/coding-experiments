@@ -19,7 +19,7 @@
     "stands": "ceiling",
     "sight": 0,
     "access": [],
-    "lamp": { "y": 2.45, "reach": 3, "strength": 0.8 },
+    "lamp": { "y": 2.45, "reach": 3, "strength": 0.8, "shines": "around" },
     "watts": 40,
     "colours": [
       { "part": "fitting", "inks": ["mustard", "milk", "teal", "tomato", "ink"] }
@@ -32,7 +32,7 @@
     "stands": "ceiling",
     "sight": 0,
     "access": [],
-    "lamp": { "y": 2.61, "reach": 4.5, "strength": 1.2 },
+    "lamp": { "y": 2.61, "reach": 4.5, "strength": 1.2, "shines": "around" },
     "watts": 80,
     "colours": [
       { "part": "reflector", "inks": ["bottle", "milk", "teal", "mustard", "tomato"] }

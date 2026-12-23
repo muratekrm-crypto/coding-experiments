@@ -3,6 +3,7 @@ import {
   CustomBlending, DataArrayTexture, DoubleSide, GLSL3, Matrix4, OneFactor, OneMinusSrcAlphaFactor, RawShaderMaterial,
   Vector2, Vector3, Vector4, ZeroFactor, type CubeTexture, type Data3DTexture, type DepthTexture, type IUniform, type Texture,
 } from 'three';
+import { CELL, UP } from '../light/scene';
 import type { Look } from '../look/look';
 import { swapLook } from '../look/swap';
 import { INKS, inkColours } from './inks';
@@ -63,7 +64,7 @@ export interface WorldUniforms {
   uVolumeBlue: IUniform<Data3DTexture | null>;
   uVolumeMin: IUniform<Vector3>;
   uVolumeScale: IUniform<Vector3>;
-  uVolumeBias: IUniform<number>;
+  uVolumeBias: IUniform<Vector3>;
   uOutside: IUniform<Float32Array>;
 
   uEnvironment: IUniform<CubeTexture | null>;
@@ -125,7 +126,7 @@ export function createMaterials({ hasMultiDraw, first, detail: startDetail }: { 
     uVolumeBlue: { value: null },
     uVolumeMin: { value: new Vector3() },
     uVolumeScale: { value: new Vector3(1, 1, 1) },
-    uVolumeBias: { value: 0.2 },
+    uVolumeBias: { value: new Vector3(CELL / 2, UP / 2, CELL / 2) },
     uOutside: { value: new Float32Array(12) },
     uEnvironment: { value: null },
     uEnvironmentAt: { value: new Vector4(0, 0, 0, 1) },

@@ -90,6 +90,8 @@ export function createSun(uniforms: WorldUniforms, startSize: number): Sun {
   const hasMap = (name: MapName) => name === 'street' || ways[name].length > 0;
   /** Parts of `size` the texture is high. Most of the time nothing needs its upper rows. */
   const height = () => Math.max(...NAMES.filter(hasMap).map((name) => TILES[name][3]));
+  /** Nothing was ever drawn on the map: it does not even exist on the graphics card. */
+  let isBlank = true;
   let target = createMap();
 
   const way = new WebGLRenderTarget(Math.round(FRONT.width * FRONT.texelsPerMetre), Math.round(FRONT.height * FRONT.texelsPerMetre), {
@@ -100,6 +102,7 @@ export function createSun(uniforms: WorldUniforms, startSize: number): Sun {
   uSunFrontAt.value.set(FRONT.x, 1 / FRONT.width, 1 / FRONT.height, SPREAD * FRONT.texelsPerMetre);
 
   function createMap(): WebGLRenderTarget {
+    isBlank = true;
     const [columns, rows] = [2 * size, height() * size];
     const depth = new DepthTexture(columns, rows, UnsignedShortType);
     depth.name = 'sun';
@@ -225,7 +228,14 @@ export function createSun(uniforms: WorldUniforms, startSize: number): Sun {
         drawn.copy(now);
         setMatrices();
       }
+      if (now.y <= 0 && isBlank) {
+        // The shader asks the map at night, too.
+        renderer.setRenderTarget(target);
+        renderer.clear();
+        isBlank = false;
+      }
       if (now.y <= 0 || (!old.inside && !old.outside)) return;
+      isBlank = false;
 
       renderer.getClearColor(before);
       const alpha = renderer.getClearAlpha();
@@ -256,6 +266,7 @@ export function createSun(uniforms: WorldUniforms, startSize: number): Sun {
     },
     forget() {
       moved = true;
+      isBlank = true;
     },
     dispose() {
       target.depthTexture?.dispose();

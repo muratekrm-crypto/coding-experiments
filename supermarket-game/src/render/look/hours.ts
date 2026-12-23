@@ -46,6 +46,8 @@ export interface HourNow {
 }
 
 const FIELDS = 19;
+/** Degrees above the horizon from which on the sun has all of its light. Below the horizon it has none, whatever the keys say. */
+const RISEN = 4;
 
 /** Reads the curves at any hour into `now` without making anything new, so it may run in every frame. */
 export function createHours({ keys }: HourCurves): (hour: number, now: HourNow) => HourNow {
@@ -74,7 +76,8 @@ export function createHours({ keys }: HourCurves): (hour: number, now: HourNow) 
     }
     const [turn, height, sr, sg, sb, zr, zg, zb, hr, hg, hb, gr, gg, gb, indoors, outdoors, lamps, stars] = mixed as unknown as number[];
     sunwardAt(turn as number, height as number, now.sunward);
-    now.sun.set(sr as number, sg as number, sb as number);
+    const risen = Math.min(1, Math.max(0, (height as number) / RISEN));
+    now.sun.set(sr as number, sg as number, sb as number).multiplyScalar(risen * risen * (3 - 2 * risen));
     now.zenith.set(zr as number, zg as number, zb as number);
     now.horizon.set(hr as number, hg as number, hb as number);
     now.street.set(gr as number, gg as number, gb as number);

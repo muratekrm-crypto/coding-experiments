@@ -3,7 +3,7 @@
  * an ink only has to be multiplied with them.
  *
  * The volume: three 3D textures, one per colour, each with first-order harmonics in its four channels. For a surface
- * that faces n the light is x * n.x + y * n.y + z * n.z + w.
+ * that faces n the light is x * n.x + y * n.y + z * n.z + w. Their layers lie one above the other: z of the texture is y.
  */
 export const lightShader = /* glsl */ `
 uniform highp sampler3D uVolumeRed;
@@ -11,7 +11,7 @@ uniform highp sampler3D uVolumeGreen;
 uniform highp sampler3D uVolumeBlue;
 uniform vec3 uVolumeMin;
 uniform vec3 uVolumeScale;         // 1 / size of the box in metres
-uniform float uVolumeBias;         // metres a point moves out of its surface before it asks
+uniform vec3 uVolumeBias;          // half a cell: so far a point moves out of its surface before it asks
 uniform vec4 uOutside[3];          // the same harmonics for everything outside the box
 
 uniform vec3 uSun;                 // direction towards it
@@ -33,12 +33,22 @@ mat3x4 volumeAt(vec3 position, vec3 normal) {
   vec3 at = (position + normal * uVolumeBias - uVolumeMin) * uVolumeScale;
   vec3 beyond = max(abs(at - 0.5) - 0.5, 0.0) / uVolumeScale;
   float outside = clamp(2.0 * max(beyond.x, max(beyond.y, beyond.z)), 0.0, 1.0);
-  mat3x4 inside = mat3x4(texture(uVolumeRed, at), texture(uVolumeGreen, at), texture(uVolumeBlue, at));
+  mat3x4 inside = mat3x4(texture(uVolumeRed, at.xzy), texture(uVolumeGreen, at.xzy), texture(uVolumeBlue, at.xzy));
   return inside * (1.0 - outside) + mat3x4(uOutside[0], uOutside[1], uOutside[2]) * outside;
 }
 
 vec3 lightFrom(mat3x4 volume, vec3 direction) {
   return max(vec4(direction, 1.0) * volume, 0.12 * vec3(volume[0].w, volume[1].w, volume[2].w));
+}
+
+/**
+ * Eyes know the colour of a thing in any light. Warm light turns red and yellow things deeper, but it would turn mint into
+ * khaki: green and blue inks get most of it without its colour.
+ */
+vec3 forInk(vec3 light, vec3 ink) {
+  float cool = smoothstep(-0.03, 0.1, (ink.b - ink.r) / max(max(ink.r, ink.g), max(ink.b, 0.02)));
+  float warm = clamp(1.0 - light.b / max(light.r, 1e-4), 0.0, 1.0);
+  return mix(light, vec3(dot(light, vec3(0.2126, 0.7152, 0.0722))), 0.85 * cool * smoothstep(0.0, 0.3, warm));
 }
 
 /** 1 in the sun, 0 in shadow. */
@@ -67,12 +77,15 @@ float sunAt(vec3 position, vec3 normal) {
   at = (uSunMaps[map] * vec4(at, 1.0)).xyz;
   vec2 edge = min(at.xy - uSunTiles[map].xy, uSunTiles[map].zw - at.xy) - 2.0 * uSunTexel;
   if (min(edge.x, edge.y) < 0.0) return comes * beyond;
+  // The map of the street ends somewhere up the fronts when the sun is low: there shadows fade, instead of being cut off.
+  vec2 way = edge / (uSunTiles[map].zw - uSunTiles[map].xy);
+  float known = map == 0 ? smoothstep(0.0, 0.15, min(way.x, way.y)) : 1.0;
 #if SUN_TAPS == 1
-  return comes * textureLod(uSunMap, at, 0.0);
+  return comes * mix(beyond, textureLod(uSunMap, at, 0.0), known);
 #else
   // Edges run along columns and rows, and both kinds get softer by two samples across the corner.
   vec3 side = vec3(0.7 * uSunTexel, 0.0);
-  return comes * 0.5 * (textureLod(uSunMap, at + side, 0.0) + textureLod(uSunMap, at - side, 0.0));
+  return comes * mix(beyond, 0.5 * (textureLod(uSunMap, at + side, 0.0) + textureLod(uSunMap, at - side, 0.0)), known);
 #endif
 }
 
