@@ -1,6 +1,6 @@
 /** Everybody one can see: shoppers, staff, people passing by. Minds decide, movement moves, the renderer draws what it reads here. */
 import type { Point } from '../../shared/grid';
-import type { ProductId } from '../../data/types';
+import type { Unit } from './goods';
 
 export interface Body extends Point {
   id: number;
@@ -18,7 +18,7 @@ export interface Body extends Point {
   height: number;
   eye: number;
   gesture: Gesture | null;
-  hands: { left: Held | null; right: Held | null };
+  hands: Hands;
   /** −1 has had enough, 0 calm, 1 delighted. */
   mood: number;
 }
@@ -46,12 +46,23 @@ export type GestureKind =
   | 'kneel'
   | 'sweep';
 
-/** Something in a hand. What needs both hands is in the right one, and the left one is empty. */
+/**
+ * What somebody holds, the player and all the others alike. What one works with is in the right hand. If that needs
+ * both hands, like a carton, the left one is empty or has flat cartons under its arm.
+ */
+export interface Hands {
+  left: Held | null;
+  right: Held | null;
+}
+
 export type Held =
-  | { kind: 'product'; product: ProductId }
+  | ({ kind: 'product' } & Unit)
   /** Goods in the order in which they were put in. */
-  | { kind: 'basket' | 'bag'; goods: ProductId[] }
+  | { kind: 'basket' | 'bag'; goods: Unit[] }
+  /** A carton or a tray, by its number in the shop. */
   | { kind: 'carton'; carton: number }
+  /** Flat cartons under the arm, always on the left. */
+  | { kind: 'cards'; count: number }
   | { kind: 'tool'; tool: string };
 
 /** How far a gesture is: 0 at its start, 1 at its end, always 0 if it has none. `tick` may lie between two ticks. */

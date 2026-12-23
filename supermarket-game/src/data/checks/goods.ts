@@ -10,7 +10,12 @@ export function checkGoods(content: Content, report: Report): void {
   rows(named)(content.departments, 'departments', report);
   rows(named)(content.groups, 'groups', report);
   rows(named)(content.brands, 'brands', report);
-  rows({ ...named, department: oneOf(ids(content.departments), 'department') })(content.lines, 'lines', report);
+  rows({
+    ...named,
+    department: oneOf(ids(content.departments), 'department'),
+    fee: steps(5, 0, 100_000),
+    from: nullOr(steps(1, 1, 56)),
+  })(content.lines, 'lines', report);
   rows({
     name: text(24),
     brand: oneOf(ids(content.brands), 'brand'),

@@ -1,11 +1,9 @@
-import { contains, footprint, isInside, isOnGrid, overlaps, rotate, runsAlongX, type Placed, type Rect } from '../../shared/grid';
+import { contains, footprint, isInside, isOnGrid, overlaps, rotate, type Placed, type Rect } from '../../shared/grid';
 import { pack, packCarton, slotSpace } from '../../shared/packing';
 import type { Content } from '../content';
+import { doorZone } from '../plot';
 import type { Report } from '../rules';
 import type { FurnitureSpec, ShopStart, StartPiece } from '../types';
-
-/** Metres that stay free on both sides of a door. */
-const DOORWAY = 1;
 
 /** Beginnings and test situations: a shop the player could have built, holding goods that fit. */
 export function checkStarts(content: Content, report: Report): void {
@@ -28,13 +26,7 @@ function checkStart(content: Content, start: ShopStart, at: string, report: Repo
   if (!known(content.fronts, start.front)) report(`${at}.front`, `is the unknown shopfront ${start.front}`);
 
   const doorways = Object.values(content.walls).flatMap((wall) =>
-    wall.openings
-      .filter((opening) => opening.kind === 'door')
-      .map(({ from, to }): Rect =>
-        runsAlongX(wall)
-          ? { x: [from, to], z: [wall.z[0] - DOORWAY, wall.z[1] + DOORWAY] }
-          : { x: [wall.x[0] - DOORWAY, wall.x[1] + DOORWAY], z: [from, to] },
-      ),
+    wall.openings.filter((opening) => opening.kind === 'door').map((door) => doorZone(wall, door)),
   );
 
   const placed: { at: string; area: Rect; hangs: boolean }[] = [];

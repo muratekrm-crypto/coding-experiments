@@ -16,5 +16,17 @@
     "colours": [
       { "part": "frame", "inks": ["steel", "teal", "mustard", "tomato"] }
     ]
+  },
+  "cardboard_cage": {
+    "name": "Cardboard cage",
+    "price": 2000,
+    "w": 1, "d": 0.5, "h": 1.3,
+    "stands": "floor",
+    "sight": 0.9,
+    "access": [0],
+    "cards": 40,
+    "colours": [
+      { "part": "frame", "inks": ["steel", "teal", "mustard", "tomato"] }
+    ]
   }
 }

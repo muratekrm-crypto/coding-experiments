@@ -4,13 +4,27 @@
  */
 import type { SimSystem } from '../types';
 import { bodies } from './bodies';
+import { cartons } from './cartons';
 import { clock } from './clock';
+import { day } from './day';
+import { money } from './money';
+import { orders } from './orders';
 import { player } from './player';
+import { prices } from './prices';
 import { shop } from './shop';
+import { slots } from './slots';
+import { stats } from './stats';
 
 export const systems: SimSystem[] = [
   clock,
   player,
   shop,
   bodies,
+  money,
+  prices,
+  slots,
+  cartons,
+  orders,
+  stats,
+  day,
 ];

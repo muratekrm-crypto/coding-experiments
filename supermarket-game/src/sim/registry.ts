@@ -12,8 +12,8 @@ export interface Registry {
   commands: Map<string, { system: SimSystem; perform: Perform }>;
   /** Who listens to an event, in the order of a tick. */
   listeners: Map<string, { system: SimSystem; hear: Hear }[]>;
-  /** What makes an entry of `derived`. */
-  makers: Map<string, Make>;
+  /** What makes an entry of `derived`. A fixed one is kept when only cartons are moved. */
+  makers: Map<string, { make: Make; isFixed: boolean }>;
 }
 
 export function createRegistry(list: readonly SimSystem[]): Registry {
@@ -32,9 +32,11 @@ export function createRegistry(list: readonly SimSystem[]): Registry {
       const listeners = registry.listeners.get(type) ?? [];
       registry.listeners.set(type, [...listeners, { system, hear: hear as Hear }]);
     }
-    for (const [name, make] of Object.entries(system.derive ?? {})) {
-      if (registry.makers.has(name)) throw new Error(`Two systems make "${name}"`);
-      registry.makers.set(name, make as Make);
+    for (const isFixed of [false, true]) {
+      for (const [name, make] of Object.entries((isFixed ? system.deriveFixed : system.derive) ?? {})) {
+        if (registry.makers.has(name)) throw new Error(`Two systems make "${name}"`);
+        registry.makers.set(name, { make: make as Make, isFixed });
+      }
     }
   }
   return registry;

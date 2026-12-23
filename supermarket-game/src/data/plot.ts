@@ -1,7 +1,7 @@
 /** The house as solid blocks and holes, for everyone who walks, looks, lights or builds along its walls. */
 import { runsAlongX, type Rect, type Span } from '../shared/grid';
 import { CEILING, rooms, walls } from './index';
-import type { Opening, RoomId, WallSpec } from './types';
+import type { Opening, RoomId } from './types';
 
 /** A solid part of a wall. `y` is its range of heights. */
 export interface Block extends Rect {
@@ -16,9 +16,18 @@ export function isThere(opening: Opening, owned: Owned): boolean {
 }
 
 /** The floor area of an opening, right through the wall. */
-export function openingArea(wall: WallSpec, opening: Opening): Rect {
+export function openingArea(wall: Rect, opening: Opening): Rect {
   const along: Span = [opening.from, opening.to];
   return runsAlongX(wall) ? { x: along, z: wall.z } : { x: wall.x, z: along };
+}
+
+/** Metres that stay free on both sides of a door. */
+const DOORWAY = 1;
+
+/** The door and the floor before and behind it, where nothing may stand. */
+export function doorZone(wall: Rect, door: Opening): Rect {
+  const { x, z } = openingArea(wall, door);
+  return runsAlongX(wall) ? { x, z: [z[0] - DOORWAY, z[1] + DOORWAY] } : { x: [x[0] - DOORWAY, x[1] + DOORWAY], z };
 }
 
 /** All walls with their openings cut out: full height between them, and the parts below and above each one. */

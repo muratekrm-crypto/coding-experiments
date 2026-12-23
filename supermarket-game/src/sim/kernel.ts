@@ -55,6 +55,8 @@ function run(state: WorldState, game: NewGame, from: Recording['from'], options:
   const registry = createRegistry(list);
   const recording: Recording | null = record ? { from, commands: [], end: state.tick } : null;
   let layout = 1;
+  /** The layout at which rooms or furniture were changed last. */
+  let fixedLayout = 1;
   const derived = createDerived();
   const contexts = new Map(list.map((system) => [system, createContext(system)]));
   /** Not yet heard by the systems, and not yet fetched by whoever runs the simulation. */
@@ -76,21 +78,22 @@ function run(state: WorldState, game: NewGame, from: Recording['from'], options:
       },
       do: (command) => perform(command as Command) as never,
       newId: () => state.nextId++,
-      layoutChanged() {
+      layoutChanged(only) {
         layout++;
+        if (only !== 'cartons') fixedLayout = layout;
       },
     };
   }
 
   function createDerived(): Derived {
     const entries = Object.defineProperty({}, 'layout', { get: () => layout }) as Derived;
-    for (const [name, make] of registry.makers) {
+    for (const [name, { make, isFixed }] of registry.makers) {
       let value: unknown;
       let madeFor = 0;
       Object.defineProperty(entries, name, {
         enumerable: true,
         get() {
-          if (madeFor !== layout) {
+          if (madeFor < (isFixed ? fixedLayout : layout)) {
             value = make(state, entries);
             madeFor = layout;
           }

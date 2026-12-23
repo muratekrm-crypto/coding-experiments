@@ -4,6 +4,7 @@
  */
 import type { Derived, WorldState } from '../../sim/types';
 import type { Pen } from './pen';
+import { moneyLayer, stockLayer } from './shop';
 
 export interface PlanLayer {
   /** Its name in the address. */
@@ -12,4 +13,6 @@ export interface PlanLayer {
 }
 
 export const layers: PlanLayer[] = [
+  stockLayer,
+  moneyLayer,
 ];

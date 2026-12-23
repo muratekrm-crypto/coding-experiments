@@ -1,5 +1,6 @@
 /** Where the player stands and looks. The game says so once per tick, and rules about distance are checked against it. */
 import type { Point } from '../../shared/grid';
+import type { Hands } from '../state/people';
 import { DONE, refuse, type SimSystem, type WorldState } from '../types';
 
 export interface PlayerState extends Point {
@@ -8,6 +9,7 @@ export interface PlayerState extends Point {
   /** Radians above the horizon; negative looks down. */
   pitch: number;
   crouched: boolean;
+  hands: Hands;
   /** For scripts that play without walking: nothing is out of reach for them. */
   bot: boolean;
 }
@@ -45,13 +47,18 @@ export function canReach(state: WorldState, by: number | undefined, point: Point
   return Math.hypot(point.x - body.x, point.y - body.eye, point.z - body.z) <= REACH + TOLERANCE;
 }
 
+/** The hands of whoever acts, or null if there is no such body. */
+export function handsOf(state: WorldState, by: number | undefined): Hands | null {
+  return by ? (state.bodies[by]?.hands ?? null) : state.player.hands;
+}
+
 export const player: SimSystem = {
   id: 'player',
   part: 'movement',
 
   init(c, { bot = false }) {
     // Just inside the door, looking into the shop.
-    c.state.player = { x: 6.5, z: -1, heading: Math.PI, pitch: 0, crouched: false, bot };
+    c.state.player = { x: 6.5, z: -1, heading: Math.PI, pitch: 0, crouched: false, hands: { left: null, right: null }, bot };
   },
 
   commands: {

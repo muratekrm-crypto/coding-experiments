@@ -5,11 +5,12 @@ import { furnitureGroups } from './furniture';
 import { groups } from './groups';
 import { lines } from './lines';
 import { groceries } from './products/groceries';
+import { sweets } from './products/sweets';
 import materials from './specs/materials.json';
 import packages from './specs/packages.json';
 import palette from './specs/palette.json';
 import rooms from './specs/rooms.json';
-import { day1, slice } from './starts';
+import { day1, slice, week2 } from './starts';
 import { finishes, floors, fronts } from './surfaces';
 import type {
   Brand, Department, FurnitureSpec, Group, Line, MaterialSpec, PackageSpec, Product, RoomSpec, ShopStart, StreetSpec,
@@ -61,6 +62,6 @@ export const content: Content = {
   groups,
   brands,
   lines,
-  products: [...groceries],
-  starts: { day1, slice },
+  products: [...groceries, ...sweets],
+  starts: { day1, slice, week2 },
 };

@@ -161,6 +161,8 @@ export interface FurnitureSpec {
   lamp?: Lamp;
   /** Power it takes while it is on. */
   watts?: number;
+  /** How many flat cartons it takes, for a cardboard cage. */
+  cards?: number;
 }
 
 /**
@@ -222,6 +224,10 @@ export interface Line {
   id: LineId;
   name: string;
   department: DepartmentId;
+  /** Cents one pays once to be supplied. 0: from the first day, without asking. */
+  fee: number;
+  /** Day on which the supplier offers it by themselves; null if somebody has to bring it, as a favour or in a story. */
+  from: number | null;
 }
 
 export interface Product {

@@ -110,7 +110,8 @@ describe('modules', () => {
     expect(lines).toEqual(['hasty phase.changed', 'calm phase.changed open', 'hasty phase.changed', 'calm phase.changed closing']);
     lines.length = 0;
     tick();
-    expect(lines).toEqual(['hasty phase.changed', 'calm phase.changed evening', 'hasty tick 1', 'calm tick 1']);
+    expect(lines.slice(0, 2)).toEqual(['hasty phase.changed', 'calm phase.changed evening']);
+    expect(lines.slice(-2)).toEqual(['hasty tick 1', 'calm tick 1']);
   });
 
   it('offer something to each other and to scripts', async () => {
@@ -187,7 +188,7 @@ describe('the test API', () => {
     const api = createTestApi(app);
     api.newGame({ preset: 'slice', seed: 7, bot: true });
     expect(api.state()).toMatchObject({ seed: 7, clock: { day: 2 }, player: { bot: true } });
-    expect(Object.keys(api.state().shop.furniture)).toHaveLength(13);
+    expect(Object.keys(api.state().shop.furniture)).toHaveLength(14);
     api.do({ type: 'shop.open' });
     await api.advance(30, { fps: 0 });
     const saved = api.save();

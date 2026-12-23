@@ -33,7 +33,7 @@ const MISTAKES: [what: string, plant: (c: Content) => unknown, expected: string]
   ['a gift', (c) => (c.products[1]!.cost = 84), 'products.osk_sweetcorn.cost leaves a margin of 1 %'],
   ['a product written down twice', (c) => c.products.push({ ...c.products[2]! }), 'products.osk_chopped_tomatoes exists twice'],
   ['a carton too big for every rack', (c) => (c.products[6]!.carton = 30), 'products.millrace_sugar.carton makes a carton of'],
-  ['a line without products', (c) => c.lines.push({ id: 'tea_trolley', name: 'Tea trolley', department: 'groceries' }), 'lines.tea_trolley has no products'],
+  ['a line without products', (c) => c.lines.push({ id: 'tea_trolley', name: 'Tea trolley', department: 'groceries', fee: 0, from: 1 }), 'lines.tea_trolley has no products'],
 
   ['a shelf in front of the door', (c) => Object.assign(c.starts.day1!.furniture[5]!, { x: 6.5, z: -0.5 }), 'starts.day1.furniture[5] (low_aisle_shelf) blocks a door'],
   ['two lamps in one place', (c) => Object.assign(c.starts.day1!.furniture[8]!, { x: 1.75, z: -3.25 }), 'starts.day1.furniture[8] (pendant_lamp) overlaps starts.day1.furniture[7]'],

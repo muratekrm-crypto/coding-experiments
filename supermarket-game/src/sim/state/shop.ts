@@ -1,8 +1,10 @@
 /** What the shop is made of: rooms, furniture with its slots, cartons. Rules are in systems/, measurements in src/data/specs. */
-import { furniture } from '../../data/index';
+import { cartonPacking, trayPacking } from '../../data/fitting';
+import { furniture, products } from '../../data/index';
 import type { FinishId, FloorId, FrontId, FurnitureKind, Ink, Level, ProductId, RoomId } from '../../data/types';
 import { rotate, toTurn, toWorld, type Placed } from '../../shared/grid';
-import type { Place } from '../../shared/packing';
+import type { CartonPacking, Place } from '../../shared/packing';
+import type { Stock } from './goods';
 
 export interface ShopState {
   /** The rooms that belong to us. A room without an entry is still behind its wall. */
@@ -11,6 +13,8 @@ export interface ShopState {
   /** By number. */
   furniture: Record<number, Piece>;
   cartons: Record<number, Carton>;
+  /** Flat cartons in the cardboard cages, by the number of the piece. Empty cages have no entry. */
+  cages: Record<number, number>;
 }
 
 export interface RoomState {
@@ -33,33 +37,22 @@ export interface Piece extends Placed {
 }
 
 /** One stretch of one board for one product. The price belongs to the product, not to the slot. */
-export interface Slot {
+export interface Slot extends Stock {
   /** What the place is for. It stays when the last unit is sold; null is a free place. */
   product: ProductId | null;
-  /** Units on the board. */
-  count: number;
   /** Units gone from the front since it was last faced up. See takenPlaces() in shared/packing.ts. */
   pulled: number;
-  /** Only for goods that go off: how many go off when, front first. Their counts add up to `count`. */
-  batches: Batch[];
 }
 
-export interface Batch {
-  count: number;
-  /** Last day on which it is good. */
-  best: number;
-}
-
-export interface Carton {
+/**
+ * A carton, or a tray: what a slot is swept into. Both are carried, put down and poured from in the same way. A tray
+ * has no lid and is gone as soon as it is empty. Empty cartons stay until they are flattened; flat ones are only counted.
+ */
+export interface Carton extends Stock {
   id: number;
+  kind: 'carton' | 'tray';
   product: ProductId;
-  /** Units left in it. */
-  count: number;
-  /** Last day on which the goods are good, or null if they keep. */
-  best: number | null;
   open: boolean;
-  /** Empty and stamped flat. */
-  flat: boolean;
   /** 0 dry, 1 soaked and soft. */
   wet: number;
   at: CartonPlace;
@@ -89,10 +82,28 @@ export interface FoundSlot {
 
 /** null if there is no such slot (any more). */
 export function findSlot(shop: ShopState, id: string): FoundSlot | null {
-  const [number = -1, level = -1, index = -1] = id.split(':').map(Number);
+  const [number = -1, level = -1, index = -1] = String(id).split(':').map(Number);
   const piece = shop.furniture[number];
   const slot = piece?.slots[level]?.[index];
   return piece && slot ? { piece, level, index, slot } : null;
+}
+
+/** Outer size of a carton or tray, and the places of the units in it: `count` units lie on the last `count` places. */
+export function insideOf({ kind, product }: Carton): CartonPacking {
+  return kind === 'tray' ? trayPacking(product) : cartonPacking(product);
+}
+
+/** How many units go into it. */
+export function roomIn(carton: Carton): number {
+  return carton.kind === 'tray' ? trayPacking(carton.product).capacity : products.get(carton.product).carton;
+}
+
+/** The place for one carton in a rack, or null if there is none of this name. */
+export function findRackPlace(shop: ShopState, id: string): Omit<FoundSlot, 'slot'> | null {
+  const [number = -1, level = -1, index = -1] = String(id).split(':').map(Number);
+  const piece = shop.furniture[number];
+  const places = piece ? (furniture.get(piece.kind).levels?.[level]?.cartons ?? 0) : 0;
+  return piece && Number.isInteger(index) && index >= 0 && index < places ? { piece, level, index } : null;
 }
 
 /** Which carton stands where in the racks, by the same names as slots. */

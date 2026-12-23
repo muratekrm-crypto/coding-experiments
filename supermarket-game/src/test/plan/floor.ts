@@ -1,12 +1,12 @@
 /** The plan itself, from the ground up: street, rooms, walls, furniture with its stock, cartons, people. */
-import { cartonPacking, slotPacking } from '../../data/fitting';
+import { slotPacking } from '../../data/fitting';
 import { CEILING, furniture, products, rooms, street, walls } from '../../data/index';
 import { isThere, openingArea, type Owned } from '../../data/plot';
 import type { FurnitureSpec, Ink } from '../../data/types';
 import { CELL, footprint, isInside, runsAlongX, toTurn, toWorld, type Placed, type Point, type Rect } from '../../shared/grid';
 import { forward, headingOfTurn, headingTo } from '../../shared/heading';
 import type { Body } from '../../sim/state/people';
-import { cartonsInRacks, slotId, type Carton, type Piece } from '../../sim/state/shop';
+import { cartonsInRacks, insideOf, slotId, type Carton, type Piece } from '../../sim/state/shop';
 import type { Derived, WorldState } from '../../sim/types';
 import { markOf } from './goods';
 import type { Pen } from './pen';
@@ -178,19 +178,20 @@ function drawPoints(pen: Pen, piece: Piece, spec: FurnitureSpec): void {
 
 /** In their true size. The label says product: units; those of a stack stand above each other. */
 export function drawCartons(pen: Pen, { shop }: WorldState): void {
-  for (const { product, count, at, open, flat } of Object.values(shop.cartons)) {
+  for (const carton of Object.values(shop.cartons)) {
+    const { product, count, at, open } = carton;
     if (at.where !== 'floor' && at.where !== 'pavement') continue;
-    const { w, d, h } = cartonPacking(product);
+    const { w, d, h } = insideOf(carton);
     const along = forward(at.heading);
     const corner = (x: number, z: number): Point => ({ x: at.x + x * along.z + z * along.x, z: at.z - x * along.x + z * along.z });
     const outline = [corner(-w / 2, -d / 2), corner(w / 2, -d / 2), corner(w / 2, d / 2), corner(-w / 2, d / 2)];
-    pen.path(outline, { fill: 'sand', alpha: flat ? 0.4 : 1 });
+    pen.path(outline, { fill: 'sand' });
     pen.path([...outline, corner(-w / 2, -d / 2)], { line: 'cocoa', width: 1.5 });
     if (!open) pen.path([corner(-w / 2, 0), corner(w / 2, 0)], { line: 'cocoa' });
     const { number, ink } = markOf(product);
     const inStack = Math.round(at.y / h);
     const label = { x: at.x + Math.max(w, d) / 2 + 7 / pen.scale, z: at.z - (inStack * 15) / pen.scale };
-    if (!flat) pen.text(`${number}: ${count}`, label, { size: 10, bold: true, on: ink, align: 'left' });
+    pen.text(`${number}: ${count}`, label, { size: 10, bold: true, on: ink, align: 'left' });
   }
 }
 

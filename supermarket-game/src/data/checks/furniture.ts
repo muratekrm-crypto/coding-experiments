@@ -28,6 +28,7 @@ export function checkFurniture(content: Content, report: Report): void {
     colours: optional(list(object({ part: text(20), inks: list(oneOf(Object.keys(content.palette), 'ink'), 1) }), 1, 3)),
     lamp: optional(object({ y: number(0, 3.2), reach: number(0.5, 10), strength: number(0.1, 5) })),
     watts: optional(number(1, 5000)),
+    cards: optional(steps(1, 1, 500)),
   }) satisfies Rule;
 
   const seen = new Set<string>();

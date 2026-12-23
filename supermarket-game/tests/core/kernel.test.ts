@@ -209,6 +209,26 @@ describe('derived', () => {
     expect(sim.derived.perches).toEqual(perches);
     expect(make).toHaveBeenCalledTimes(2);
   });
+
+  it('is kept if it is fixed and only cartons were moved, whenever it was read last', () => {
+    const make = vi.fn(gulls.derive!.perches!);
+    const only: ('cartons' | undefined)[] = ['cartons', undefined, 'cartons', 'cartons'];
+    const builder: SimSystem = { id: 'builder', part: 'story', on: { 'gull.fed': (c) => c.layoutChanged(only.shift()) } };
+    const sim = createSim({ seed: 1 }, { systems: [...systems, { ...gulls, derive: {}, deriveFixed: { perches: make } }, builder] });
+    const { perches, layout } = sim.derived;
+    const feed = () => sim.do({ type: 'gull.feed', crumbs: 1 });
+    feed();
+    expect(sim.derived.perches).toBe(perches);
+    // Furniture and then a carton, without a look in between.
+    feed();
+    feed();
+    expect(sim.derived.perches).not.toBe(perches);
+    expect(make).toHaveBeenCalledTimes(2);
+    feed();
+    expect(sim.derived.perches).toEqual(perches);
+    expect(make).toHaveBeenCalledTimes(2);
+    expect(sim.derived.layout).toBe(layout + 4);
+  });
 });
 
 it('refuses a state of another version', () => {

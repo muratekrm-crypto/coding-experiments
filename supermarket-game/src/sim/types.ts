@@ -130,6 +130,11 @@ export interface SimSystem {
   on?: { [K in EventType]?: (c: SimContext, event: EventOf<K>) => void };
   /** Makes entries of `derived`. */
   derive?: { [K in Exclude<keyof Derived, 'layout'>]?: (state: WorldState, derived: Derived) => Derived[K] };
+  /**
+   * The same for entries that follow from rooms and furniture alone. They are kept when only cartons are moved, so
+   * they may not read any entry of `derive`.
+   */
+  deriveFixed?: SimSystem['derive'];
 }
 
 /** What a system works with. Every system gets its own. */
@@ -142,6 +147,6 @@ export interface SimContext {
   /** Gives a command from within, for staff and story. It is not recorded: a replay gives it again by itself. */
   do<K extends CommandType>(command: CommandOf<K>): CommandResult<K>;
   newId(): number;
-  /** To be called after building, moving or removing something that stands in the shop. */
-  layoutChanged(): void;
+  /** To be called after building, moving or removing something that stands in the shop. Say so if it was only cartons. */
+  layoutChanged(only?: 'cartons'): void;
 }

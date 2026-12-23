@@ -72,8 +72,9 @@ interface SimSystem {
   commands?: { [type: string]: (c: SimContext, command) => CommandResult };
   on?: { [type: string]: (c: SimContext, event) => void };        // hears events of every system
   derive?: { [name: string]: (state, derived) => unknown };       // makes entries of derived
+  deriveFixed?: { … };                         // the same for what follows from rooms and furniture alone
 }
-interface SimContext { state; derived; rng(name?); emit(type, fields); do(command); newId(); layoutChanged() }
+interface SimContext { state; derived; rng(name?); emit(type, fields); do(command); newId(); layoutChanged(only?: 'cartons') }
 ```
 
 - Each system owns one branch of `WorldState` and is the only one that writes there; others ask through helper functions it exports or through events.
@@ -83,14 +84,14 @@ interface SimContext { state; derived; rng(name?); emit(type, fields); do(comman
 // src/sim/systems/orders.ts
 declare module '../types' {
   interface WorldState { orders: OrdersState }
-  interface CommandMap { 'order.place': { lines: OrderLine[]; express?: boolean } }
-  interface EventMap   { 'order.placed': { id: number; cost: number } }
+  interface CommandMap { 'order.write': { product: ProductId; cartons: number } }
+  interface EventMap   { 'order.arrived': { order: number; cartons: number[]; express: boolean } }
 }
 ```
 
 - Order of a tick: clock, weather, street, arrivals, minds, movement, attention, tills, staff, goods, money, story, statistics: the `part` of a system. The list `src/sim/systems/index.ts`, one line per system, is the order in which they are set up; new ones go to the end. A system that is new to an old save is set up when it is loaded.
 - Events are heard by other systems as soon as the command, or the turn of the system in a tick, that caused them is over. After an error a system only misses its turn; `ctx.log` has the details.
-- An entry of `derived` is made when it is first read and thrown away by `layoutChanged()`. It may depend on nothing but the state.
+- An entry of `derived` is made when it is first read and thrown away by `layoutChanged()`. It may depend on nothing but the state. If only cartons on the floor were moved, `layoutChanged('cartons')` keeps the entries of `deriveFixed` (`walls`, `freeFloor`, `slots`); so these may not read entries of `derive`. Cartons in racks and in hands change no layout.
 - `rng()` gives every system its own random stream, saved with the state, so that a new feature does not change old days.
 - The player is part of the state: once per tick the game sends `player.pose`. Distance rules use `canReach()` (reach 2.6 m); bots reach everything. Commands of staff carry `by`, the number of their body.
 - `replay()` lives through a recorded game again, `hashState()` compares two worlds.
@@ -106,7 +107,52 @@ declare module '../types' {
 
 - A **slot** is one stretch of one level for one product: `furnitureId:level:index`, counted from below and from the left. It stores `product, count, pulled, batches`; prices belong to products.
 - `pack(slotSize, package)` in `src/shared/packing.ts` returns columns, rows, layers, capacity and the position of every unit: front row first, each row from the left, each stack from the top. Units occupy positions `pulled` to `pulled + count − 1`, except that an incomplete last stack stands on the board (`takenPlaces()`). Customers take the first ones, so gaps open at the front; facing up sets `pulled` to 0. `packCarton()` does the same for cartons. Simulation, renderer and hands use the same functions, by product through `src/data/fitting.ts`; `frontOf()` and `unitAt()` in `src/sim/state/shop.ts` turn positions into places in the world.
-- Neighbouring slots with the same product count as one display.
+- Neighbouring slots with the same product count as one display, also across two shelves side by side: `displaysOf()`, `displayAt()` in `state/displays.ts`. `derived.slots` holds every slot with its place and its neighbours.
+- **Goods** (`state/goods.ts`) are a `Stock` in slots and cartons (`count`, and `batches` by last good day, only for goods that go off) and a `Unit` in hands, baskets and on the belt. A batch may carry the price of a yellow sticker; `priceOfUnit()` asks for that first.
+- **Hands** (`state/people.ts`) are the same for the player and for bodies: `right` holds what one works with, `left` a basket, a bag, or up to eight flat cartons. A carton in the right hand is only a number; the carton stays in `shop.cartons` and says who carries it. A **tray** is a carton of kind `tray`: a slot is swept into it, and it is gone when it is empty.
+
+**Commands** of the shop. `by` is the body that acts, without it the player. Those with a star need reach and free or fitting hands. Each is refused with a reason from `ReasonMap` and then has changed nothing.
+
+| Command | Does | Event |
+| --- | --- | --- |
+| `slot.pour` * | carton or tray → slot, as many as fit or `count`; faces up by itself if there is no room behind | `slot.poured`, `slot.faced` |
+| `slot.sweep` * | slot → open carton or tray in the hands, or a new tray | `slot.swept` |
+| `slot.take`, `slot.putBack` * | front unit ↔ right hand or basket | `slot.taken`, `slot.returned` |
+| `slot.face`, `slot.swap` * | slide to the front; exchange two slots | `slot.faced`, `slots.swapped` |
+| `slot.reserve` | what an empty slot is for | `slot.reserved` |
+| `goods.discard` * | all or only what is spoiled, from slot, carton or hand | `goods.discarded`, `goods.lost` |
+| `carton.take`, `carton.put`, `carton.store` * | carry; put on the floor or on a stack; into a rack | `carton.taken`, `carton.put`, `carton.stored` |
+| `carton.open`, `carton.flatten`, `cards.drop` * | lid; empty carton under the arm; into the cage or to the kerb | `carton.opened`, `carton.flattened`, `cards.dropped` |
+| `furniture.buy`, `.move`, `.sell`, `.paint`, `.switch` | with everything on it when it moves; sold for 60 % | `furniture.bought`, `.moved`, `.sold`, `.painted`, `.switched` |
+| `room.buy`, `room.use`, `room.paint`, `front.paint` | rooms that touch ours | `room.bought`, `room.changed`, `front.changed` |
+| `line.open`; `order.write`, `.clear`, `.repeat`, `.send`; `order.express` | supplier lines; the order form; one carton by Cousin Bram | `line.offered`, `line.opened`, `order.written`, `.cleared`, `.sent`, `.arrived`, `carton.arrived` |
+| `price.set` (* with a `slot`), `price.rule` | tag by hand; rule of a department | `price.changed`, `price.ruled`, `costs.changed` |
+
+Events about goods name the places of `pack()` in the slot and in the carton, one for each unit, in the order in which it is to be seen and heard. `slot.fill` puts goods into a slot out of nowhere, for tests and pictures only.
+
+**For other systems.** Goods and money change hands only through these; `audit()` in `src/test/audit.ts` finds whoever cheats, `expect(audit(sim)).toEqual([])`.
+
+| Helper | For |
+| --- | --- |
+| `sellGoods(c, [{ unit, price }], { buyer, by })`, `loseGoods(c, product, count, why, by)` in `systems/money.ts` | tills, thieves, accidents. The caller has taken the units out of the basket before |
+| `spend(c, cents, entry)`, `earn(c, cents, entry)`, `canPay()` | every other cent. `spend` gives back false if there is too little; bills pass `{ anyway: true }` and may push the cash below 0 |
+| `putEverythingDown(c, by)` in `systems/cartons.ts` | before a body is removed: carton and flat cartons stay behind. Goods in its hands are for `loseGoods()` |
+| `count(c, 'looks' or 'noticed', product, slot)`, `countVisitor(c)` in `systems/stats.ts` | minds and doors. Taken, returned and sold units are counted from events |
+| `soakCartons(c, hours, strength)`, `offerLine(c, line)` | weather; story |
+| `whyNotHere()`, `landingOf()`, `roomInSlot()`, `previewOrder()` | what a command would answer, for ghosts and prompts |
+| `stockFigures()`, `daySheet()`, `weekBookOf()`, `forecastSunday()`, `faceOf()`, `suggestedPrice()` | screens |
+| `isAllInReach()` in `systems/ways.ts` | the coarse way check on half metres, the one place to replace it |
+
+**The day.** What was not named may happen at any time.
+
+| Phase | Only then | On entering it |
+| --- | --- | --- |
+| morning (clock stands) | `shop.open`, `room.buy`, `order.express` | paper man, costs (Mondays) and fair prices, rules write tags, lines are offered, vans unload |
+| open | `shop.close`, `order.express` if Bram can be here before closing | |
+| closing | | customers finish; then evening |
+| evening (clock stands) | `day.end`, `room.buy` | Cousin Bram if he is still on his way, power, on Sundays rent, the ledger and the count are closed, `day.closed`: the day sheet is ready |
+
+Everything ordered before `day.end` stands on the pavement (or in the loading bay) next morning, on Sundays too. It comes with one van, so it counts together for the minimum and the fee. What is paid in the evening is in the book of the next day, so that a printed day sheet never changes. Books and counts are kept by product for 14 days, then by week. All numbers one may want to tune are in `src/data/economy.ts`.
 
 ### 5.2 People
 
@@ -219,8 +265,8 @@ interface TestApi {
 ```
 
 - `src/test/api.ts` holds what works without pictures and sound. Modules bring the rest (`camera, look, weather, perf, sounds, aim`): declared in their own file, set on `ctx.test` in `init`.
-- Presets are named situations built through commands or data (`day1`, `slice`, `week2_rush`, `full_shop`, `night`), usable by every test, in Node through `startPreset()`.
-- `?plan=1` draws the shop from above with stock, people and what they see, without any 3D. Systems show their work as further layers (`src/test/plan/layers.ts`): `?plan=routes,dirt`. `?plan=plot` shows all rooms.
+- Presets are named situations built through commands or data (`day1`, `slice`, `week2`, `full_shop`, later `week2_rush`, `night`), usable by every test, in Node through `startPreset()`.
+- `?plan=1` draws the shop from above with stock, people and what they see, without any 3D. Systems show their work as further layers (`src/test/plan/layers.ts`): `?plan=stock,money`. `?plan=plot` shows all rooms.
 - `tools/shot` takes pictures (stage or preset, camera, hour, size) and, with `--strip`, sheets of consecutive frames; it fails if the page complained. `tools/day` plays whole days through the API or with real mouse and keyboard only, `tools/bots` runs weeks without graphics and prints money, unlocks and problems, `tools/loudness` measures every sound, `tools/perf` checks budgets.
 - Rendering here is done in software: about a quarter of a second per picture at 1280 × 720. Tests must step time, never wait for it, and use small pictures unless a person will look at them.
 - **Two render slots.** Everything that draws 3D (browser or Blender with Cycles) starts through `node tools/slot.mjs -- <command>`, which waits for one of two locks kept in the shared `.git` folder, so all worktrees together never draw more than two pictures at once. The tools above do this by themselves: a page gets its slot when it first asks for WebGL, so that the plan and other flat pages never wait.
