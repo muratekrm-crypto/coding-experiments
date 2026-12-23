@@ -25,7 +25,7 @@ Four cores, no graphics card, several of you at once.
 
 - Anything that draws 3D or renders with Blender goes through the two render slots (`node tools/slot.mjs -- …`; our own tools do it by themselves). Waiting for a slot is normal.
 - Never wait for real time in tests: step it. Work at 960 × 540 or smaller while you iterate; take full-size pictures for the final look.
-- Do not run watchers, and no test suites in a loop. `npm run check` stays under a minute: keep your tests fast.
+- Do not run watchers, and no test suites in a loop. While you work, run the tests of your own area (`npx vitest run tests/<area>`) and `npm run types`; `npm run check` before a commit that others will use. It waits until nobody else runs all tests: that is normal, start it in the background and go on. Keep your tests fast: no single one above two seconds without a good reason.
 - Do not install software. Node packages only if your brief allows it.
 
 ## 4. What finished means

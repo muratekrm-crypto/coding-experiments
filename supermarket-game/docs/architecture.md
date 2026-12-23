@@ -766,6 +766,7 @@ interface TestApi {
 - `tools/shot` takes pictures (stage or preset, camera, hour, size) and, with `--strip`, sheets of consecutive frames; it fails if the page complained. `tools/day` plays whole days through the API or with real mouse and keyboard only, `tools/bots` runs weeks without graphics and prints money, unlocks and problems, `tools/loudness` measures every sound, `tools/perf` checks budgets.
 - Rendering here is done in software: about a quarter of a second per picture at 1280 × 720. Tests must step time, never wait for it, and use small pictures unless a person will look at them.
 - **Two render slots.** Everything that draws 3D (browser or Blender with Cycles) starts through `node tools/slot.mjs -- <command>`, which waits for one of two locks kept in the shared `.git` folder, so all worktrees together never draw more than two pictures at once. The tools above do this by themselves: a page gets its slot when it first asks for WebGL, so that the plan and other flat pages never wait.
+- **All tests run once at a time.** `npm test` and `npm run check` wait until nobody else in any worktree runs all tests (`node tools/slot.mjs tests -- …`). A few tests at once, `npx vitest run tests/ui`, need not wait.
 - `tools/lib/sim.mjs` runs the simulation in Node, `tools/lib/browser.mjs` opens the game in a browser: every new tool starts from these two.
 
 ### 9.1 Who has the pointer

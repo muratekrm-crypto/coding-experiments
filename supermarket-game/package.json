@@ -13,7 +13,7 @@
     "types": "tsc && tsc -p tsconfig.pure.json && tsc -p tests",
     "lint": "oxlint --deny-warnings",
     "content": "node tools/validate.mjs",
-    "test": "vitest run"
+    "test": "node tools/slot.mjs tests -- vitest run"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "0.21.0",

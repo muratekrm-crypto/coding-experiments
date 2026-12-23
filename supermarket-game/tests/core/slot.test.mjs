@@ -1,4 +1,4 @@
-/** The two render slots, wanted by real processes at the same time. */
+/** The slots of the machine, wanted by real processes at the same time. */
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -15,8 +15,11 @@ const env = { ...process.env, SC_SLOT: '', SC_SLOT_FOLDER: folder };
 const SLOT = [process.execPath, join(ROOT, 'tools/slot.mjs'), '--'];
 
 /** Starts a command inside a slot. `done` gives its exit code and what it wrote. */
-function start(...command) {
-  const [node, ...args] = [...SLOT, ...command];
+const start = (...command) => run([...SLOT, ...command]);
+/** The same inside a slot of this kind. */
+const startIn = (kind, ...command) => run([...SLOT.slice(0, 2), kind, '--', ...command]);
+
+function run([node, ...args]) {
   const tool = spawn(node, args, { env, stdio: ['ignore', 'pipe', 'pipe'] });
   let output = '';
   tool.stdout.on('data', (data) => (output += data));
@@ -42,6 +45,20 @@ it('are never used by more than two of four parallel calls', async () => {
   expect(atOnce).toHaveLength(8);
   expect(Math.max(...atOnce)).toBe(2);
   expect([isFree(1), isFree(2)]).toEqual([true, true]);
+});
+
+it('let all tests run only once at a time, and nobody who draws waits for them', async () => {
+  const diary = join(folder, 'tests-diary');
+  const work = (sign, wait) => script(`const write = (word) => require('fs').appendFileSync(${JSON.stringify(diary)}, word); write('${sign}'); setTimeout(write, ${wait}, '${sign}')`);
+  const results = await Promise.all(['a', 'b', 'c'].map((sign) => startIn('tests', ...work(sign, 300)).done));
+  expect(results.map(({ code }) => code)).toEqual([0, 0, 0]);
+  expect(readFileSync(diary, 'utf8')).toMatch(/^(?:aa|bb|cc){3}$/);
+
+  const long = startIn('tests', ...script('console.log("tests"); setTimeout(() => {}, 60000)'));
+  await vi.waitFor(() => expect(long.output()).toBe('tests\n'), 4000);
+  expect((await start(...script('process.exit(0)')).done).code).toBe(0);
+  long.tool.kill('SIGTERM');
+  await long.done;
 });
 
 it('pass on how the command ended', async () => {
