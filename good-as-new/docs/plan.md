@@ -129,6 +129,7 @@
 | 1.27 | 3 | Paper interface, fonts, menus, settings | 0.07 | doing |
 | 1.28 | 2 | Saving | 0.04 | done |
 | 1.29 | 3 | Words for the slice | 1.25 | doing |
+| 1.29b | 4 | The second pen: the same words, less polished | 1.29 | todo |
 | 1.30 | 5 | The slice from first light to tow truck | all | todo |
 | 1.31 | 3 | Blind diagnosis, round 1 (ten causes) | 1.30 | todo |
 | 1.32 | 3 | Strict critic, rounds until clean | 1.30 | todo |
@@ -160,7 +161,8 @@
 **1.26** *Owns:* `src/world/scenes/handshake.ts`, `src/hands/shake.ts`. *Check:* played with real input: hold, give, show, clap, walk away; tells readable in strips.
 **1.27** Fonts, job card, questions, verdict pointing, sentence at handover, subtitles, title, pause, settings with rebinding and comfort. *Owns:* `src/ui/`. *Check:* screens at 1280×720 and 1920×1080; Turkish letters; keyboard only; no rounded cards.
 **1.28** *Owns:* `src/app/save*.ts`. *Check:* save in the middle of a bolt, reload, same state; blocked storage handled.
-**1.29** *Owns:* `src/content/words/slice.ts`. *Check:* read aloud test by the lead; 14 words a bubble.
+**1.29** *Owns:* `src/content/words/`. *Check:* read aloud test by the lead; 14 words a bubble.
+**1.29b** A new, stronger writer goes over the same words after two blind readings. *Owns:* `src/content/words/`. *Check:* a third stranger reads ten visits and finds at most mild signs of a machine; the budget of wit is tested.
 **1.30** Opening, Hayri, siftah, Fikret, evening, rain, tow truck, second word. *Owns:* `src/app/`, `src/world/scenes/`. *Check:* scripted real-input playthroughs (honest, patched, wrong) from a new save with a reload in the middle, no console message.
 
 ---
