@@ -17,8 +17,14 @@ const TURN_UP = 18;
 /** Metres per second of the small steps that go in any direction. */
 export const SHUFFLE = 0.45;
 export const SQUEEZE = 0.6;
+/** The same for quick steps out from under a shelf. */
+const CLIMB = 0.9;
 /** Radians the shoulders are turned while squeezing. */
 const SIDEWAYS = 1.05;
+/** Metres a pram may press into somebody while one of the two turns. */
+const PRESSES = 0.03;
+/** Metres per tick one steps away from somebody to be able to turn. */
+const AWAY = 0.03;
 /** Metres apart from which on two cannot touch. */
 const REACH = 1.6;
 /** Beyond this angle one turns on the spot before walking on. */
@@ -39,7 +45,7 @@ export function walk(me: Mover, floor: Floor): void {
   // In a crowd one steps to the side instead of turning there.
   const isBesideTheWay = me.gx * me.dx + me.gz * me.dz < 0.8;
   if (me.go > 0.02 && speed < 0.45 && isBesideTheWay && Math.abs(turnBetween(me.heading, target)) > 0.6) {
-    sidestep(me, floor);
+    sidestep(me, floor, squeezes);
     return;
   }
   const isPivot = Math.abs(error) > (body.gait === 'turn' ? PIVOT * 0.5 : PIVOT) && speed < 0.35;
@@ -60,7 +66,7 @@ export function walk(me: Mover, floor: Floor): void {
   if (Math.abs(legs.twist) < 0.01) legs.twist = 0;
   // The feet follow the way at once, the body after a small step to the side takes a moment.
   const behind = turnBetween(me.heading, me.course + legs.twist);
-  face(me, me.heading + Math.max(-0.34, Math.min(0.34, behind)));
+  turnBody(me, legs, me.heading + Math.max(-0.34, Math.min(0.34, behind)), floor);
 
   const middle = (before + me.course) / 2;
   const apart = stepApart(me);
@@ -93,7 +99,7 @@ export function shuffle(
   legs.twist = 0;
   const error = heading === null ? 0 : turnBetween(me.heading, heading);
   spin(legs, Math.abs(error) < 0.04 && Math.abs(legs.spin) < 0.2 ? 0 : error, TURN_STANDING * 0.8);
-  face(me, me.heading + legs.spin * DT);
+  turnBody(me, legs, me.heading + legs.spin * DT, floor);
   const apart = stepApart(me);
   const isMoving = Math.sqrt(vx * vx + vz * vz) > 0.005 || apart.x !== 0 || apart.z !== 0;
   const moved = isMoving ? move(me, vx * DT + apart.x, vz * DT + apart.z, floor) / DT : 0;
@@ -103,27 +109,80 @@ export function shuffle(
   return rests && me.speed < 0.03 && Math.abs(error) < 0.12;
 }
 
-/** A few slow steps in the direction gx, gz, while looking where one wants to go. */
-function sidestep(me: Mover, floor: Floor): void {
+/** A few slow steps in the direction gx, gz, while looking where one wants to go, or with the shoulders turned. */
+function sidestep(me: Mover, floor: Floor, squeezes: boolean): void {
   const { walk: legs, body } = me;
   if (!legs || !body) return;
   const fast = Math.min(me.go, SHUFFLE);
   const part = shareOfChange(me, me.gx * fast, me.gz * fast, SPEED_UP * DT);
   const vx = me.vx + (me.gx * fast - me.vx) * part;
   const vz = me.vz + (me.gz * fast - me.vz) * part;
-  const error = turnBetween(me.heading, Math.atan2(me.dx, me.dz));
+  const twist = squeezes ? SIDEWAYS * (me.tightSide || 1) : 0;
+  const error = turnBetween(me.heading, Math.atan2(me.dx, me.dz) + twist);
   spin(legs, Math.abs(error) < 0.3 ? 0 : error, TURN_WALKING);
-  face(me, me.heading + legs.spin * DT);
-  legs.twist = 0;
+  turnBody(me, legs, me.heading + legs.spin * DT, floor);
+  // Goes on from here with the shoulders as they are.
+  legs.twist = squeezes ? Math.max(-SIDEWAYS, Math.min(SIDEWAYS, turnBetween(Math.atan2(me.dx, me.dz), me.heading))) : 0;
   me.speed = move(me, vx * DT, vz * DT, floor) / DT;
   me.course = me.speed > 0.03 ? Math.atan2(me.vx, me.vz) : me.heading;
   body.gait = me.speed > 0.03 ? 'shuffle' : Math.abs(legs.spin) > 0.15 ? 'turn' : 'stand';
+}
+
+/**
+ * Quick small steps out of a place where nobody can walk, past people but over everything else. True when it is there,
+ * or as good as there on the way to a further place.
+ */
+export function climb(me: Mover, x: number, z: number, isLast: boolean, floor: Floor): boolean {
+  const { walk: legs, body } = me;
+  if (!legs || !body) return true;
+  const dx = x - me.x;
+  const dz = z - me.z;
+  const distance = Math.sqrt(dx * dx + dz * dz);
+  if (distance < (isLast ? 0.03 : 0.15)) return true;
+  const fast = Math.min(CLIMB, distance / DT, isLast ? Math.sqrt(0.01 + 2 * SLOW_DOWN * distance) : CLIMB);
+  const part = shareOfChange(me, (dx / distance) * fast, (dz / distance) * fast, SLOW_DOWN * DT);
+  const vx = me.vx + ((dx / distance) * fast - me.vx) * part;
+  const vz = me.vz + ((dz / distance) * fast - me.vz) * part;
+  legs.twist = 0;
+  // For a step or two one does not turn round.
+  spin(legs, distance < 0.5 && isLast ? 0 : turnBetween(me.heading, Math.atan2(dx, dz)), TURN_STANDING);
+  turnBody(me, legs, me.heading + legs.spin * DT, floor);
+  const { wall } = me;
+  me.wall = -Infinity;
+  me.speed = move(me, vx * DT, vz * DT, floor) / DT;
+  me.wall = wall;
+  me.course = me.speed > 0.03 ? Math.atan2(me.vx, me.vz) : me.heading;
+  body.gait = me.speed <= 0.03 ? 'stand' : Math.abs(turnBetween(me.heading, me.course)) < 0.35 ? 'walk' : 'shuffle';
+  return false;
 }
 
 /** How much of the way to another speed and direction one gets if they change by `most` at once. */
 function shareOfChange(me: Mover, vx: number, vz: number, most: number): number {
   const change = Math.sqrt((vx - me.vx) ** 2 + (vz - me.vz) ** 2);
   return change > most ? most / change : 1;
+}
+
+/** Turns the body, unless that would press the end of a pram into somebody: then it first takes a small step away. */
+function turnBody(me: Mover, legs: { spin: number }, heading: number, floor: Floor): void {
+  const before = me.heading;
+  face(me, heading);
+  for (const it of me.near) {
+    if (!me.wide && !it.wide) continue;
+    const distance = Math.sqrt((it.x - me.x) ** 2 + (it.z - me.z) ** 2);
+    if (distance > me.radius + it.radius) continue;
+    const least = closest(me, it);
+    if (least - distance < PRESSES) continue;
+    face(me, before);
+    if (least <= closest(me, it)) {
+      face(me, heading);
+      continue;
+    }
+    legs.spin = 0;
+    const { vx, vz } = me;
+    move(me, ((me.x - it.x) / distance) * AWAY, ((me.z - it.z) / distance) * AWAY, floor);
+    [me.vx, me.vz] = [vx, vz];
+    return;
+  }
 }
 
 /** Turns towards `error` radians from here, gently at both ends. */
@@ -186,8 +245,10 @@ function move(me: Mover, dx: number, dz: number, floor: Floor): number {
     const room = roomAt(floor, me.x + x, me.z + z);
     if (room < least - 1e-6) {
       const away = awayFromWalls(floor, me.x + x, me.z + z);
-      x += away.x * (least - room);
-      z += away.z * (least - room);
+      // Room ends at once at the edge of the world, but nobody is thrown back further than they came.
+      const back = Math.min(least - room, 2 * Math.sqrt(x * x + z * z));
+      x += away.x * back;
+      z += away.z * back;
       if (roomAt(floor, me.x + x, me.z + z) < least - 0.004) {
         x = 0;
         z = 0;

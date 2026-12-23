@@ -9,7 +9,7 @@ import { roomAt } from '../../src/sim/nav/floor';
 import type { Sim } from '../../src/sim/types';
 import { startPreset } from '../../src/test/presets';
 import { aisle, put, shopWith } from './nav-helpers';
-import { cartonOf } from './shop-helpers';
+import { cartonOf, must } from './shop-helpers';
 
 const adult = { radius: 0.28, role: 'shopper' } as const;
 const wheels = { radius: 0.5, role: 'shopper' } as const;
@@ -75,6 +75,20 @@ describe('ways', () => {
     const [shopper, staff] = [put(sim, 5, -1.5), put(sim, 4, -1.5, { role: 'staff' })];
     expect([shopper, staff].map((id) => canGetTo(sim, id, { to: 'side', piece: rack }))).toEqual([false, true]);
     expect(canGetTo(sim, 999, { to: 'side', piece: rack })).toBe(false);
+  });
+
+  it('are open to customers as soon as a storage room becomes part of the shop', () => {
+    const sim = startPreset('full_shop', { bot: true });
+    const { x, z } = rooms.get('workroom');
+    const goal = { to: 'point', x: (x[0] + x[1]) / 2, z: (z[0] + z[1]) / 2 } as const;
+    const id = put(sim, STREET.x, STREET.z);
+    const isOpen = () => canGetTo(sim, id, goal);
+    const use = (as: 'sales' | 'storage') => must(sim, { type: 'room.use', room: 'workroom', use: as });
+    expect(isOpen()).toBe(true);
+    use('storage');
+    expect(isOpen()).toBe(false);
+    use('sales');
+    expect(isOpen()).toBe(true);
   });
 
   it('take about as long as they are said to', () => {

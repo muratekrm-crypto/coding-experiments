@@ -5,7 +5,7 @@ import { roomAt } from '../../src/sim/nav/floor';
 import type { Sim } from '../../src/sim/types';
 import { audit } from '../../src/test/audit';
 import { startPreset } from '../../src/test/presets';
-import { arrivals, aisle, bodyOf, play, put, send, shopWith } from './nav-helpers';
+import { arrivals, aisle, bodyOf, deepest, play, put, send, shopWith } from './nav-helpers';
 import { must, withOutside } from './shop-helpers';
 import { startCrowd, wanderers } from './walk-lab';
 import { systems } from '../../src/sim/systems/index';
@@ -47,13 +47,20 @@ describe('a shelf that is moved', () => {
     expect(Math.abs(bodyOf(sim, id).z - z)).toBeLessThan(0.8);
   });
 
-  it('pushes nobody into the wall: they stand beside it at once', () => {
+  it.each([[0.28, 0], [0.28, 3], [0.5, 1]])('lets those come out on foot whom it lands on: radius %d, and %i beside them', (radius, others) => {
     const sim = startPreset('slice', { bot: true });
-    const id = put(sim, 4, -2);
+    const id = put(sim, 4, -2, { radius });
+    for (let i = 0; i < others; i++) put(sim, 4 + Math.sin(i * 2) * 0.9, -2 + Math.cos(i * 2) * 0.9);
     drop(sim, 5, 4, -2);
-    const events = play(sim, 5, (all) => all.some(({ type }) => type === 'walk.rescued'));
-    expect(events.at(-1)).toMatchObject({ id, from: { x: 4, z: -2 } });
-    const { x, z } = bodyOf(sim, id);
+    expect(play(sim, 1, () => true)).toContainEqual(expect.objectContaining({ type: 'walk.rescued', id, from: { x: 4, z: -2 } }));
+    let { x, z } = bodyOf(sim, id);
+    play(sim, 40, () => sim.state.walking.walks[id]!.out === null, () => {
+      const body = bodyOf(sim, id);
+      // Nobody ever sees somebody jump.
+      expect(Math.hypot(body.x - x, body.z - z)).toBeLessThan(0.1);
+      ({ x, z } = body);
+      expect(deepest(sim)).toBeLessThan(0.1);
+    });
     expect(roomAt(sim.derived.walkFloor, x, z)).toBeGreaterThan(0.15);
     expect(Math.hypot(x - 4, z + 2)).toBeLessThan(1.3);
   });
@@ -66,6 +73,21 @@ describe('a shelf that is moved', () => {
     play(sim, 5, (all) => all.some((event) => event.type === 'walk.rescued' && event.id === id));
     send(sim, id, { to: 'away' });
     play(sim, 600, (all) => arrivals(all).length > 0);
+  });
+});
+
+describe('the edge of the world', () => {
+  it('throws nobody back who walks up to it', () => {
+    const sim = startPreset('slice', { bot: true });
+    const id = put(sim, 35.25, 11.97, { speed: 0.8 });
+    send(sim, id, { to: 'away', way: 'left' });
+    let { x, z } = bodyOf(sim, id);
+    for (let t = 0; t < 30; t++) {
+      sim.tick();
+      const body = bodyOf(sim, id);
+      expect(Math.hypot(body.x - x, body.z - z)).toBeLessThan(0.25);
+      ({ x, z } = body);
+    }
   });
 });
 

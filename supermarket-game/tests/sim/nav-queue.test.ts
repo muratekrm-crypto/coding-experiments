@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { hasArrived, lineOf, standsAt } from '../../src/sim/nav/ask';
 import type { Sim, SimEvent } from '../../src/sim/types';
 import { startPreset } from '../../src/test/presets';
-import { bodyOf, deepest, play, put, send } from './nav-helpers';
+import { arrivals, bodyOf, deepest, play, put, send } from './nav-helpers';
 
 const TILL = 1;
 const queue = { to: 'queue', piece: TILL } as const;
@@ -81,6 +81,36 @@ describe('a line at the till', () => {
     expect(standsAt(sim, TILL, 0)).toBe(ids[0]);
     const second = bodyOf(sim, ids[1]!);
     expect(Math.hypot(second.x - 5.5, second.z + 3.05)).toBeLessThan(0.3);
+  });
+
+  it.each([0.28, 0.5])('lets whoever has paid get away: radius %d', (radius) => {
+    const { sim, ids } = lineUp(4, radius);
+    for (const id of ids) {
+      send(sim, id, away);
+      const from = { x: bodyOf(sim, id).x, z: bodyOf(sim, id).z };
+      play(sim, 100, () => Math.hypot(bodyOf(sim, id).x - from.x, bodyOf(sim, id).z - from.z) > 1.5, () => expect(deepest(sim)).toBeLessThan(0.1));
+      if (id !== ids.at(-1)) play(sim, 150, () => standsAt(sim, TILL, 0) !== null && standsAt(sim, TILL, 0) !== id);
+    }
+  });
+
+  it('opens for somebody who has to get through, and closes again', () => {
+    const { sim, ids } = lineUp(5);
+    const places = ids.map((id) => ({ ...sim.state.bodies[id]! }));
+    const middle = { x: (places[3]!.x + places[2]!.x) / 2, z: (places[3]!.z + places[2]!.z) / 2 };
+    const along = { x: places[3]!.x - places[2]!.x, z: places[3]!.z - places[2]!.z };
+    const far = Math.hypot(along.x, along.z);
+    const across = (metres: number) => ({ x: middle.x + (along.z / far) * metres, z: middle.z - (along.x / far) * metres });
+    const [from, to] = [across(1.6), across(-1.6)];
+    const id = put(sim, from.x, from.z, { heading: Math.atan2(to.x - from.x, to.z - from.z) });
+    send(sim, id, { to: 'point', ...to });
+    let nearest = 9;
+    play(sim, 100, (all) => arrivals(all).includes(id), () => {
+      expect(deepest(sim)).toBeLessThan(0.1);
+      nearest = Math.min(nearest, Math.hypot(bodyOf(sim, id).x - middle.x, bodyOf(sim, id).z - middle.z));
+    });
+    expect(nearest).toBeLessThan(0.4);
+    play(sim, 60, () => ids.every((one, i) => Math.hypot(bodyOf(sim, one).x - places[i]!.x, bodyOf(sim, one).z - places[i]!.z) < 0.15));
+    expect(lineOf(sim, TILL)).toEqual(ids);
   });
 
   it('takes only as many as it has room for, and says so to the next one', () => {

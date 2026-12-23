@@ -209,6 +209,9 @@ export interface Report {
   jolts: number;
   /** Metres walked sideways per tick at most while the gait is `walk`. */
   slide: number;
+  /** Metres somebody moved in one tick at most, and all steps that no legs could make. */
+  jump: number;
+  jumps: string[];
   events: Record<string, number>;
   /** Milliseconds per tick. */
   cost: number;
@@ -250,7 +253,7 @@ export function overlap(a: Body, b: Body): number {
 export function watch(sim: Sim, ticks: number, now: () => number = () => 0): Report {
   const report: Report = {
     ticks, people: 0, hours: 0, longestStuck: 0, stuck: [], failed: [], overlaps: 0, touches: [], deepest: 0, inside: 0, leastRoom: 1, fastestTurn: 0, wiggles: 0,
-    pace: { wide: 0, narrow: 0, all: 0 }, jolt: 0, jolts: 0, slide: 0, events: {}, cost: 0, worst: 0,
+    pace: { wide: 0, narrow: 0, all: 0 }, jolt: 0, jolts: 0, slide: 0, jump: 0, jumps: [], events: {}, cost: 0, worst: 0,
   };
   const trails = new Map<number, Trail>();
   const close = new Map<string, number>();
@@ -283,10 +286,11 @@ export function watch(sim: Sim, ticks: number, now: () => number = () => 0): Rep
       const inLine = walk.goal?.to === 'queue' && state.walking.queues[walk.goal.piece]?.line.some(({ id }) => id === a.id);
       // Whoever waits beside a shelf for its place is not stuck.
       const waits = walk.second && walk.route.length === 0;
-      const isGoing = walk.goal !== null && !walk.there && !inLine && !waits;
+      const isGoing = walk.goal !== null && !walk.there && !inLine && !waits && !walk.out;
       const room = roomAt(floor, a.x, a.z);
-      report.leastRoom = Math.min(report.leastRoom, room);
-      if (isSolid(floor.grid.near, a.x, a.z)) report.inside++;
+      // Whoever comes out from under a shelf that was put there cannot help it.
+      if (!walk.out) report.leastRoom = Math.min(report.leastRoom, room);
+      if (!walk.out && isSolid(floor.grid.near, a.x, a.z)) report.inside++;
 
       const trail = trails.get(a.id) ?? { xs: [], zs: [], heading: a.heading, speed: 0, lastTurn: 0, turned: 0, turnedAt: 0, since: state.tick };
       trails.set(a.id, trail);
@@ -294,6 +298,8 @@ export function watch(sim: Sim, ticks: number, now: () => number = () => 0): Rep
       const step = Math.hypot(a.x - px, a.z - pz);
       const turn = turnBetween(trail.heading, a.heading);
       report.fastestTurn = Math.max(report.fastestTurn, (Math.abs(turn) * 1800) / Math.PI);
+      report.jump = Math.max(report.jump, step);
+      if (step > 0.24) report.jumps.push(`${state.tick}: ${a.id} (${a.gait}) from ${px.toFixed(2)}, ${pz.toFixed(2)} to ${a.x.toFixed(2)}, ${a.z.toFixed(2)}`);
       if (step < 0.4) {
         const jolt = Math.abs(a.speed - trail.speed);
         report.jolt = Math.max(report.jolt, jolt);

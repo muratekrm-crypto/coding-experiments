@@ -1,20 +1,24 @@
 /** Finds the place somebody wants to go to and the way there, round the people who stand about. */
 import type { Point } from '../../shared/grid';
-import type { Post } from '../state/walking';
-import { roomNear, waysFor, type Floor } from './floor';
+import type { Post, Walk } from '../state/walking';
+import { roomNear, waysFor, type Floor, type Ways } from './floor';
 import { COLUMNS, ROWS, STEP, TOWN, columnOf, rowOf } from './grid';
 import { abreast, type Mover } from './mover';
 import { findPlace, type NoPlace, type Taken } from './places';
 import { drawRoute, freeTowards } from './route';
 import type { Scene } from './scene';
-import { METRE, findWay, stepOn, type Crowd } from './search';
+import { METRE, findWay, priceOfLine, stepOn, type Crowd } from './search';
 
 /** Metres of detour somebody is worth who stands in the way: for people on foot, for wheels, in a queue, and after getting stuck. */
-const DETOUR = { slim: 2.5, wide: 7, line: 7, stuck: 14 };
+const DETOUR = { slim: 4.5, wide: 7, line: 7, stuck: 14 };
 /** Metres of the way one looks ahead for people who stand on it. */
 const LOOKS = 3;
 /** Metres from which on one sees that all places are taken. */
 const NOTICES = 2.5;
+/** Metres to a better place to wait at for which one does not move. */
+const STAYS = 1.6;
+/** A new way has to be so much better than the one somebody is on. */
+const KEEPS = 1.25;
 /** People further away will have moved by the time one gets there. */
 const SEES = 9;
 
@@ -41,6 +45,14 @@ export function choosePost(scene: Scene, me: Mover): NoPlace | null {
     if (typeof there === 'object' && Math.hypot(there.post.x - me.x, there.post.z - me.z) > NOTICES) place = { ...there, second: true };
   }
   if (typeof place === 'string') return place;
+  // Whoever waits near by stays there until the place itself is free, and does not go from one corner to the next.
+  const isWaiting = walk.second && walk.route.length === 0 && walk.post !== null;
+  if (isWaiting && place.second && Math.hypot(place.post.x - me.x, place.post.z - me.z) < STAYS) {
+    walk.post = { x: me.x, z: me.z, heading: place.post.heading };
+    return null;
+  }
+  // Has waited long enough, and starts anew.
+  if (isWaiting && !place.second) Object.assign(walk.trouble, { begin: scene.tick, since: scene.tick, told: false });
   walk.post = place.post;
   walk.second = place.second;
   return null;
@@ -57,11 +69,29 @@ export function planWay(scene: Scene, me: Mover, post: Post): boolean {
   if (start < 0 || goal < 0) return false;
   const way = findWay(ways, start, goal, crowdFor(scene.movers, me, walk.trouble.tries > 0));
   if (!way) return false;
+  walk.again = false;
+  // Nobody turns round for a way that is hardly better, or they would do so again and again.
+  if (priceOfRest(ways, me, walk, post) < KEEPS * (way.paid.at(-1) as number)) return true;
   walk.route = drawRoute(floor, ways, me.radius, way, { x: me.x, z: me.z }, post);
   walk.at = 0;
-  walk.again = false;
   walk.trouble.left = 1e6;
   return true;
+}
+
+/** What the rest of the route would cost now, with the people of the last search; Infinity if it leads elsewhere. */
+function priceOfRest(ways: Ways, me: Mover, { route, at }: Walk, post: Point): number {
+  const last = route.length / 2 - 1;
+  if (last < 1) return Infinity;
+  const end = onRoute(route, last);
+  if (Math.hypot(end.x - post.x, end.z - post.z) > 0.3) return Infinity;
+  let price = 0;
+  let from: Point = me;
+  for (let i = Math.min(last, at + 3); ; i = Math.min(last, i + 3)) {
+    const to = onRoute(route, i);
+    price += priceOfLine(ways, from, to);
+    if (i === last || price === Infinity) return price;
+    from = to;
+  }
 }
 
 /** What it costs to go where others stand. Who walks is no obstacle, unless one got stuck already. */
@@ -107,6 +137,7 @@ export function isBarred({ movers, floor }: Scene, me: Mover): boolean {
       if ((it.x - x) ** 2 + (it.z - z) ** 2 >= near * near) continue;
       // Between two in line there is no way through, past the last one there is.
       if (it.inLine > 0) {
+        if (me.crosses) continue;
         if ((it.x - x) ** 2 + (it.z - z) ** 2 < (near - 0.15) ** 2) return true;
         continue;
       }

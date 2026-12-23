@@ -13,9 +13,11 @@ import { PIECES } from '../../src/shared/coins';
 import { toTurn, type Point } from '../../src/shared/grid';
 import { chance, createRng, int, pick, range, type Rng } from '../../src/shared/rng';
 import { createSim, hashState, loadSim, replay } from '../../src/sim/kernel';
+import { exitPoint } from '../../src/sim/nav/places';
 import type { Hands } from '../../src/sim/state/people';
 import { slotId, type Carton, type Piece } from '../../src/sim/state/shop';
 import { inHandsOfCustomer, operatedBy, standAt } from '../../src/sim/state/tills';
+import type { Exit, Goal } from '../../src/sim/state/walking';
 import { nextMove } from '../../src/sim/till/clerk';
 import type { Command, Sim, SimEvent } from '../../src/sim/types';
 import { audit } from '../../src/test/audit';
@@ -32,6 +34,10 @@ export interface Tribe {
   goTo?(at: Moment, command: Command): boolean;
   /** What is counted, by the name under which it is reported. */
   proof: Record<string, (event: SimEvent) => boolean>;
+  /** The same for commands that have to be refused. */
+  refused?: Record<string, (command: Command, reason: string) => boolean>;
+  /** What is wrong with the world, besides what `audit` finds. */
+  mistakes?(sim: Sim): string[];
 }
 
 /* ------------------------------------------------------------------ what a maker can choose from */
@@ -131,7 +137,7 @@ const house: Tribe = {
   makers: ({ dice, by, somePiece, some, grid }) => {
     const kind = () => some<string>(furniture.all.map(({ id }) => id), 'throne') as FurnitureKind;
     return [
-      [3, () => ({ type: 'furniture.buy', kind: kind(), x: grid(0, 21), z: grid(-21, 3), rot: toTurn(int(dice, 0, 3)) })],
+      [7, () => ({ type: 'furniture.buy', kind: kind(), x: grid(0, 21), z: grid(-21, 3), rot: toTurn(int(dice, 0, 3)) })],
       [2, () => ({ type: 'furniture.move', piece: somePiece(), x: grid(0, 8), z: grid(-9, 0), rot: toTurn(int(dice, 0, 3)) })],
       [0.5, () => ({ type: 'furniture.sell', piece: somePiece() })],
       [0.3, () => ({ type: 'furniture.switch', piece: somePiece(), on: chance(dice, 0.5), by })],
@@ -240,6 +246,78 @@ const tills: Tribe = {
   },
 };
 
+/** People who are sent about, stopped, turned and taken away while others trade, build and pay. */
+const walkers: Tribe = {
+  name: 'walkers',
+  makers({ sim, dice, people, pieces, some, by, body, somePiece, slot, spot, grid }) {
+    const exits: Exit[] = ['left', 'right', 'far_left', 'far_right', 'side'];
+    const counter = some(pieces.filter(({ id }) => sim.state.tills[id]), undefined);
+    const till = () => counter?.id ?? 9999;
+    const goal = (): Goal =>
+      pick<() => Goal>(dice, [
+        () => ({ to: 'slot', slot: slot() }),
+        () => ({ to: 'slot', slot: slot() }),
+        () => ({ to: 'queue', piece: till() }),
+        () => ({ to: 'queue', piece: till() }),
+        () => ({ to: 'side', piece: somePiece(), ...(chance(dice, 0.5) ? { side: toTurn(int(dice, 0, 3)) } : {}) }),
+        () => ({ to: 'stand', piece: chance(dice, 0.7) ? till() : somePiece(), point: pick(dice, ['customer', 'operator', 'throne']) }),
+        () => ({ to: 'door', door: pick(dice, ['shop_door', 'shop_back', 'trapdoor']), side: pick(dice, ['in', 'out']) }),
+        () => ({ to: 'away', ...(chance(dice, 0.5) ? { way: pick(dice, exits) } : {}) }),
+        () => ({ to: 'point', ...spot(), ...(chance(dice, 0.3) ? { pass: true } : {}), ...(chance(dice, 0.3) ? { heading: range(dice, -4, 4) } : {}) }),
+        () => ({ to: 'body', body: chance(dice, 0.2) ? 0 : body() }),
+      ])();
+    const role = pick(dice, ['shopper', 'shopper', 'staff', 'pedestrian'] as const);
+    // Whoever pays is only rarely called away, or nobody would get that far.
+    const paying = new Set(Object.values(sim.state.tills).flatMap(({ visits }) => visits.map(({ customer }) => customer)));
+    const walker = () => (chance(dice, 0.1) ? body() : some(people.filter((id) => !paying.has(id)), 9999));
+    return [
+      [people.length < 12 ? 4 : 0, () => ({ type: 'test.enter', ...exitPoint(pick(dice, exits)) })],
+      [people.length < 12 ? 3 : 0, () => ({ type: 'body.place', body: { role, radius: chance(dice, 0.15) ? 0.5 : range(dice, 0.24, 0.3), ...exitPoint(pick(dice, exits)) } })],
+      [18, () => ({ type: 'body.walk', id: walker(), goal: goal(), ...(chance(dice, 0.2) ? { pace: range(dice, -0.2, 2.5) } : {}) })],
+      [1.5, () => ({ type: 'body.stop', id: walker() })],
+      [1.5, () => ({ type: 'body.turn', id: walker(), heading: chance(dice, 0.05) ? Number.NaN : range(dice, -7, 7) })],
+      [people.length > 8 ? 0.7 : 0, () => ({ type: 'body.remove', id: walker() })],
+      [counter ? 1 : 0, () => ({ type: 'furniture.move', piece: till(), x: (counter?.x ?? 0) + grid(-1, 1), z: (counter?.z ?? 0) + grid(-1, 1), rot: toTurn(int(dice, 0, 3)) })],
+      [0.5, () => ({ type: 'player.pose', ...spot(), heading: 0, pitch: 0, crouched: by > 0 })],
+      // With so many people about, those at the till would hardly ever have second thoughts.
+      [paying.size > 0 ? 16 : 0, () => ({ type: 'slot.take', slot: slot(), by: some([...paying], 9999), into: 'basket', count: 1 })],
+    ];
+  },
+  proof: {
+    'arrived at a shelf': (event) => event.type === 'walk.arrived' && event.goal.to === 'slot',
+    'arrived beside somebody': (event) => event.type === 'walk.arrived' && event.goal.to === 'body',
+    'gone out of sight': (event) => event.type === 'walk.arrived' && event.goal.to === 'away',
+    'walked up to the till': (event) => event.type === 'queue.reached' && event.place === 0,
+    'left the line': ({ type }) => type === 'queue.left',
+    'through the door': ({ type }) => type === 'door.passed',
+    'found no way': (event) => event.type === 'walk.failed' && event.reason === 'unreachable',
+    'found nothing any more': (event) => event.type === 'walk.failed' && event.reason === 'gone',
+    'asked to be let through': ({ type }) => type === 'walk.excused',
+    'out from under a shelf': ({ type }) => type === 'walk.rescued',
+  },
+  refused: {
+    'counter in use not moved': (command, reason) => command.type === 'furniture.move' && reason === 'in_use',
+    'pace of nobody': (command, reason) => command.type === 'body.walk' && reason === 'bad_value',
+  },
+  mistakes({ state }) {
+    const { bodies, walking } = state;
+    const found: string[] = [];
+    for (const { id, x, z, heading, speed } of Object.values(bodies)) {
+      if (![x, z, heading, speed].every(Number.isFinite)) found.push(`${id} is nowhere: ${x}, ${z}, ${heading}, ${speed}`);
+      if (speed > 2.6) found.push(`${id} runs at ${speed} m/s`);
+    }
+    for (const id in walking.walks) if (!bodies[Number(id)]) found.push(`${id} has gone, and still walks`);
+    const waiting = Object.entries(walking.queues).flatMap(([piece, { line }]) => line.map(({ id }) => ({ id, piece: Number(piece) })));
+    for (const { id, piece } of waiting) {
+      const goal = walking.walks[id]?.goal;
+      // Who was removed or sent elsewhere since the last tick leaves the line at the next one.
+      if (goal && goal.to === 'queue' && goal.piece !== piece) found.push(`${id} stands in line at ${piece} and wants to go to ${goal.piece}`);
+    }
+    if (new Set(waiting.map(({ id }) => id)).size < waiting.length) found.push('Somebody stands in two lines');
+    return found;
+  },
+};
+
 const music: Tribe = {
   name: 'music',
   makers: ({ dice, by }) => [
@@ -253,7 +331,7 @@ const music: Tribe = {
 };
 
 /** Everybody. Where several say where to stand, the first one is right. */
-export const tribes: readonly Tribe[] = [tills, goods, house, trade, days, music];
+export const tribes: readonly Tribe[] = [tills, goods, house, trade, days, walkers, music];
 
 /* ------------------------------------------------------------------ the run */
 
@@ -276,6 +354,7 @@ export function letLoose({ seed, preset, bot, commands, isFine = false }: Run): 
   const done = new Set<string>();
   const seen = new Map<string, number>();
   const proofs = tribes.flatMap(({ proof }) => Object.entries(proof));
+  const refusals = tribes.flatMap(({ refused = {} }) => Object.entries(refused));
   const count = (counts: Map<string, number>, name: string) => counts.set(name, (counts.get(name) ?? 0) + 1);
 
   for (let i = 0; i < commands; i++) {
@@ -290,10 +369,13 @@ export function letLoose({ seed, preset, bot, commands, isFine = false }: Run): 
     count(answers, result.ok ? 'ok' : result.reason);
     if (result.ok) done.add(command.type);
     else if (before) expect(JSON.stringify(sim.state) === before, `${about} was refused, but changed something`).toBe(true);
-    if (!result.ok) expect(['internal_error', 'unknown_command'], about).not.toContain(result.reason);
+    if (!result.ok) {
+      expect(['internal_error', 'unknown_command'], about).not.toContain(result.reason);
+      for (const [name, is] of refusals) if (is(command, result.reason)) count(seen, name);
+    }
     for (const event of sim.drain()) for (const [name, is] of proofs) if (is(event)) count(seen, name);
 
-    if (isFine || i % 100 === 99) expect(audit(sim), `after ${about}`).toEqual([]);
+    if (isFine || i % 100 === 99) expect([...audit(sim), ...tribes.flatMap(({ mistakes }) => mistakes?.(sim) ?? [])], `after ${about}`).toEqual([]);
     // What is kept while cartons move is still what a loaded game works out.
     if (i % 100 === 99) expect({ ...sim.derived }, `after ${about}`).toEqual({ ...reload().derived });
   }

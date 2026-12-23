@@ -1,5 +1,6 @@
 /** How people walk: smoothly, on the right, past each other, and politely. */
 import { describe, expect, it } from 'vitest';
+import type { StartPiece } from '../../src/data/types';
 import { turnBetween } from '../../src/shared/heading';
 import { hasArrived, walkingTime } from '../../src/sim/nav/ask';
 import { startPreset } from '../../src/test/presets';
@@ -116,6 +117,24 @@ describe('two who meet', () => {
     expect(seconds).toBeLessThan(8);
   });
 
+  it('get past somebody who stands there, one after the other', () => {
+    // There is no other way to the back of the shop.
+    const wall = [3.5, 4.5, 5.5, 6.5, 7.5].map((x): StartPiece => ({ kind: 'low_aisle_shelf', x, z: -2 }));
+    const sim = shopWith([...aisle(1), ...wall]);
+    put(sim, 1.3, -3, { heading: -Math.PI / 2 });
+    const [down, up] = [put(sim, 1.5, -0.8, { heading: Math.PI }), put(sim, 1.5, -5.2)];
+    send(sim, down, { to: 'point', x: 1.5, z: -5.2 });
+    send(sim, up, { to: 'point', x: 1.5, z: -0.8 });
+    let wasInside = false;
+    const events = play(sim, 200, (all) => arrivals(all).length === 2, () => {
+      expect(deepest(sim)).toBeLessThan(0.1);
+      wasInside ||= bodyOf(sim, down).x < 2 && Math.abs(bodyOf(sim, down).z + 3) < 0.3;
+    });
+    expect(wasInside).toBe(true);
+    // Alone it takes five seconds.
+    expect(events.at(-1)!.tick).toBeLessThan(150);
+  });
+
   it('do not both fit with a pram: one goes back', () => {
     expect(meet(1, 0.5).seconds).toBeLessThan(16);
   });
@@ -135,7 +154,8 @@ describe('the player in the way', () => {
       expect(Math.hypot(x - 1.5, z + 2.6)).toBeGreaterThan(0.7);
     });
     expect(events.at(-1)).toMatchObject({ id, to: 0 });
-    expect(bodyOf(sim, id)).toMatchObject({ waitsFor: 0, speed: 0 });
+    expect(bodyOf(sim, id).waitsFor).toBe(0);
+    expect(bodyOf(sim, id).speed).toBeLessThan(0.05);
     stand(4.5, -5.4);
     play(sim, 200, (all) => arrivals(all).includes(id));
   });

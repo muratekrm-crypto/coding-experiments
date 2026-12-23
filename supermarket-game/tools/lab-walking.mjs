@@ -36,9 +36,10 @@ console.table({
   'ticks with somebody inside something': sum((report) => report.inside),
   'fastest turn, degrees per second': most((report) => report.fastestTurn).toFixed(0),
   'furthest sideways in a tick, m': most((report) => report.slide).toFixed(2),
+  'furthest in a tick, m': most((report) => report.jump).toFixed(2),
   'speed in aisles of 1.5 m, share of the free one': mean((report) => report.pace.wide).toFixed(3),
   'in aisles of 1 m': mean((report) => report.pace.narrow).toFixed(3),
   'everywhere': mean((report) => report.pace.all).toFixed(3),
   'ms per tick of the whole simulation': mean((report) => report.cost).toFixed(2),
 });
-if (values.list) for (const { seed, stuck, touches, failed } of reports) for (const line of [...stuck, ...touches, ...failed]) console.log(`seed ${seed}, tick ${line}`);
+if (values.list) for (const { seed, stuck, touches, jumps, failed } of reports) for (const line of [...stuck, ...touches, ...jumps, ...failed]) console.log(`seed ${seed}, tick ${line}`);

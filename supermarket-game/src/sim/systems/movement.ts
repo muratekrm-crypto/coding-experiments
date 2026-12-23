@@ -1,7 +1,9 @@
 /** Everybody walks: to shelves, tills and doors, round each other, and out of the way. How, is in src/sim/nav. */
 import type { Point } from '../../shared/grid';
 import { turnBetween } from '../../shared/heading';
+import { besideThem, goRound, isStraight } from '../nav/around';
 import { fileAside, goAside, isPast, makeRoom, takeAside, wayAside, type Step } from '../nav/aside';
+import { crossLine } from '../nav/crossing';
 import { useDoors } from '../nav/doors';
 import { layFloor, roomNear, type Floor } from '../nav/floor';
 import { buildGrid } from '../nav/grid';
@@ -10,11 +12,12 @@ import { DT, face, introduce, takeMover, type Mover } from '../nav/mover';
 import { isAtGoal } from '../nav/places';
 import { choosePost, isBarred, isRouteFree, onRoute, planWay } from '../nav/plan';
 import { endOfQueue, joinQueue, keepQueues, openLine, queueGoal, reachPlace } from '../nav/queues';
-import { rescue } from '../nav/rescue';
+import { comeOut, rescue } from '../nav/rescue';
 import { freeTowards } from '../nav/route';
 import type { Scene } from '../nav/scene';
 import { METRE } from '../nav/search';
 import { steer } from '../nav/steer';
+import { takeTurns } from '../nav/turns';
 import type { Goal, Post, Walk, WalkingState } from '../state/walking';
 import { DONE, refuse, type SimContext, type SimSystem } from '../types';
 
@@ -72,12 +75,18 @@ const OTHER_WAY = 24;
 const GIVES_UP = 150;
 /** Every so many ticks one looks whether the way ahead is still free. */
 const LOOKS_AHEAD = 6;
+/** Metres beside its route from which on one looks whether it can still be reached. */
+const STRAYS = 0.35;
 /** Metres one has to get on to count as moving. */
 const PROGRESS = 0.12;
+/** Metres to the place one looks at while walking, at least. */
+const CLOSEST = 0.35;
 /** Metres before the end of a way from which on small steps do the rest. */
 const LAST_STEPS = 0.35;
 /** Metres one steps aside sideways or backwards instead of turning round for it. */
 const STEPS_BACK = 1.1;
+/** Metres of way back for the others that are better than sending back somebody who was let go first. */
+const LET_GO = 5;
 /** Metres from its end at which one sees that no more people fit into a line. */
 const SEES_LINE = 4;
 /** Metres per second squared to come to rest at the goal. */
@@ -130,7 +139,7 @@ export function turnTo(c: SimContext, id: number, heading: number): void {
 function createWalk(): Walk {
   return {
     goal: null, pace: 0, post: null, there: true, second: false, route: [], at: 0, look: 0, again: false, spin: 0, twist: 0,
-    trouble: { left: 1e6, since: 0, begin: 0, x: 0, z: 0, tries: 0, told: false, excused: -1000 }, aside: null,
+    trouble: { left: 1e6, since: 0, begin: 0, x: 0, z: 0, tries: 0, told: false, excused: -1000 }, aside: null, out: null, lets: null,
   };
 }
 
@@ -164,7 +173,7 @@ function enter(c: SimContext): Scene {
     me.vz = Math.cos(body.course) * body.speed;
     me.going = walk.route.length > 0;
     const { gesture } = body;
-    me.still = gesture !== null && gesture.duration !== null && ['reach', 'put', 'pay', 'kneel'].includes(gesture.kind);
+    me.still = walk.out !== null || (gesture !== null && gesture.duration !== null && ['reach', 'put', 'pay', 'kneel'].includes(gesture.kind));
     walk.post ??= { x: body.x, z: body.z, heading: null };
     movers.push(me);
     byId.set(body.id, me);
@@ -180,7 +189,7 @@ function lookForWays(scene: Scene): void {
   let ways = 0;
   for (const me of movers) {
     const { walk } = me;
-    if (!walk || walk.look > tick || me.inLine >= 0) continue;
+    if (!walk || walk.out || walk.look > tick || me.inLine >= 0) continue;
     if ((walk.route.length > 0 && !walk.again) || walk.aside) continue;
     const isAway = walk.there && walk.post !== null && Math.hypot(walk.post.x - me.x, walk.post.z - me.z) > 0.7;
     if (walk.there && !isAway) continue;
@@ -248,23 +257,41 @@ function follow(scene: Scene, me: Mover): void {
     me.going = false;
     return;
   }
+  // Pushed off its way, and now the leaf of an open door is in between.
+  if (nearest > STRAYS * STRAYS && walk.look <= scene.tick && (scene.tick + me.id) % LOOKS_AHEAD === 0) {
+    const back = onRoute(route, found);
+    walk.again ||= !isStraight(scene.floor, me, back, Math.sqrt(nearest));
+  }
   const end = onRoute(route, last);
   me.ex = end.x - me.x;
   me.ez = end.z - me.z;
   const toEnd = Math.sqrt(me.ex * me.ex + me.ez * me.ez);
   me.rest = Math.max(toEnd, (last - found) * 0.25);
 
-  const ahead = found + (0.4 + 0.45 * me.speed) / 0.25;
-  const aim = onRoute(route, ahead);
-  const length = Math.max(1e-6, Math.hypot(aim.x - me.x, aim.z - me.z));
-  me.dx = (aim.x - me.x) / length;
-  me.dz = (aim.z - me.z) / length;
-
   const here = onRoute(route, Math.min(found, last - 2));
   const next = onRoute(route, found + 2);
   const step = Math.hypot(next.x - here.x, next.z - here.z);
-  me.tx = step > 0.05 ? (next.x - here.x) / step : me.dx;
-  me.tz = step > 0.05 ? (next.z - here.z) / step : me.dz;
+  me.tx = step > 0.05 ? (next.x - here.x) / step : me.ex / Math.max(1e-6, toEnd);
+  me.tz = step > 0.05 ? (next.z - here.z) / step : me.ez / Math.max(1e-6, toEnd);
+  const most = crossLine(scene, me);
+  if (most === null) goRound(me, scene.floor);
+
+  let ahead = found + (0.4 + 0.45 * me.speed) / 0.25;
+  let aim = besideThem(me, ahead, scene.floor);
+  let length = Math.hypot(aim.x - me.x, aim.z - me.z);
+  // Moved aside, a point ahead may be just where one stands, and gives no direction.
+  while (length < CLOSEST && ahead < last) {
+    aim = besideThem(me, ++ahead, scene.floor);
+    length = Math.hypot(aim.x - me.x, aim.z - me.z);
+  }
+  // Not across the corner of a shelf: then only to where one still sees the route.
+  for (let nearer = ahead - 0.4; nearer > found + 0.5 && !isStraight(scene.floor, me, aim, length); nearer -= 0.4) {
+    aim = besideThem(me, nearer, scene.floor);
+    length = Math.hypot(aim.x - me.x, aim.z - me.z);
+  }
+  length = Math.max(1e-6, length);
+  me.dx = (aim.x - me.x) / length;
+  me.dz = (aim.z - me.z) / length;
 
   const a = onRoute(route, ahead + 1);
   const b = onRoute(route, ahead + 3);
@@ -273,7 +300,7 @@ function follow(scene: Scene, me: Mover): void {
   if (!isPassing(walk)) want = Math.min(want, Math.sqrt(0.16 + 2 * SETTLE * Math.max(0, me.rest - LAST_STEPS)));
   me.gap = isGap(scene.floor, me);
   if (me.gap) want = Math.min(want, me.wide ? 0.8 : SQUEEZE + 0.1);
-  me.want = want;
+  me.want = Math.min(want, most ?? Infinity);
 }
 
 /** There is hardly more room ahead than it needs, on both sides. */
@@ -378,9 +405,14 @@ function mindTrouble(scene: Scene, me: Mover): void {
     trouble.since = tick;
   }
   if (Math.hypot(me.x - trouble.x, me.z - trouble.z) > 1) Object.assign(trouble, { x: me.x, z: me.z, begin: tick, tries: 0, told: false });
+  const { waitsTurnOf } = me;
+  if (waitsTurnOf && me.blocker < 0) me.blocker = waitsTurnOf.id;
+  // Nobody looks for another way who sees that it is their turn in a moment.
+  if (waitsTurnOf && waitsTurnOf.speed > 0.1) trouble.since = tick;
   const stuck = tick - trouble.since;
   const lost = tick - trouble.begin;
-  body.waitsFor = me.speed < 0.15 && me.blocker >= 0 && stuck > 2 ? me.blocker : null;
+  if (me.speed >= 0.15 || lost < 3) body.waitsFor = null;
+  else if (me.blocker >= 0) body.waitsFor = me.blocker;
   if (walk.aside && stuck > walk.aside.patience) endAside(walk, tick);
   if (stuck < ASKS || walk.aside) return;
   const other = me.blocker >= 0 ? byId.get(me.blocker) : undefined;
@@ -469,7 +501,9 @@ function untie(scene: Scene, ring: Mover[]): void {
       const other = ring.find(({ blocker }) => blocker === it.id);
       const steps = other ? stepsOf(it, other) : null;
       if (!other || !steps) continue;
-      const price = steps.reduce((sum, { who, way }) => sum + (way.paid.at(-1) as number) + (who.wide ? 4 * METRE : 0), 0);
+      // Whoever was let go first just now does not have to go back in turn.
+      const isLetGo = other.walk?.lets?.to === it.id && scene.tick < other.walk.lets.until;
+      const price = steps.reduce((sum, { who, way }) => sum + (way.paid.at(-1) as number) + (who.wide ? 4 * METRE : 0), isLetGo ? LET_GO * METRE : 0);
       if (price < least) [least, best] = [price, { steps, other }];
     }
     return best;
@@ -484,28 +518,30 @@ function untie(scene: Scene, ring: Mover[]): void {
 
 /** After furniture or cartons were moved: nobody stays inside a shelf or shut in, and all ways are checked. */
 function floorChanged(scene: Scene): void {
-  const { walking, movers, floor, state } = scene;
+  const { walking, movers, floor } = scene;
   walking.floor = floor.key;
   for (const me of movers) {
     const { walk } = me;
     if (!walk) continue;
-    if (rescue(scene, me) && !walk.goal) walk.post = { x: me.x, z: me.z, heading: walk.post?.heading ?? null };
+    rescue(scene, me);
+    if (walk.out) continue;
     if (walk.route.length > 0 && !isRouteFree(floor, me)) {
       walk.route = [];
       walk.aside = null;
       walk.look = 0;
     }
-    const { goal, post } = walk;
-    if (!walk.there || !goal || !post || !me.body || isAtGoal(state, floor, me.body, goal, post)) continue;
-    // Whoever looked at a shelf follows it to its new place.
-    const problem = choosePost(scene, me);
-    if (problem) {
-      fail(scene.c, me, goal, problem);
-    } else {
-      walk.there = false;
-      walk.trouble.since = scene.tick;
-    }
+    keepUp(scene, me);
   }
+}
+
+/** Whoever looked at a shelf follows it to its new place. */
+function keepUp(scene: Scene, me: Mover): void {
+  const { goal, post, there, trouble } = me.walk as Walk;
+  if (!there || !goal || !post || !me.body || isAtGoal(scene.state, scene.floor, me.body, goal, post)) return;
+  const problem = choosePost(scene, me);
+  if (problem) return fail(scene.c, me, goal, problem);
+  (me.walk as Walk).there = false;
+  trouble.since = scene.tick;
 }
 
 function leave({ movers }: Scene): void {
@@ -542,7 +578,7 @@ export const movement: SimSystem = {
         me.going = false;
       }
       const piece = queueGoal(walk.goal);
-      if (piece !== null && me.inLine < 0 && !walk.there && !walk.aside && joinQueue(scene, me, piece)) {
+      if (piece !== null && me.inLine < 0 && !walk.there && !walk.aside && !walk.out && joinQueue(scene, me, piece)) {
         walk.route = [];
         me.going = false;
       }
@@ -550,11 +586,16 @@ export const movement: SimSystem = {
     lookForWays(scene);
     for (const me of movers) if (me.going) follow(scene, me);
     useDoors(scene);
+    takeTurns(scene);
     for (const me of movers) if (me.going) steer(me, floor, scene.tick - (me.walk as Walk).trouble.since);
     for (const me of movers) {
       if (!me.walk) continue;
-      if (!me.going) stand(scene, me);
+      if (me.walk.out) {
+        if (comeOut(me, floor)) keepUp(scene, me);
+      } else if (!me.going) stand(scene, me);
       else if (me.rest < (me.walk.aside ? STEPS_BACK : LAST_STEPS) && !isPassing(me.walk)) settleDown(scene, me);
+      // Nobody turns a pram round to make way: it is pulled back.
+      else if (me.walk.aside && me.wide) shuffle(me, me.x + me.dx * 0.5, me.z + me.dz * 0.5, null, floor);
       else takeStep(me, floor);
     }
     for (const me of movers) {
@@ -562,7 +603,7 @@ export const movement: SimSystem = {
       if (me.going) {
         mindTrouble(scene, me);
         passBy(scene, me);
-      } else if (me.walk.second && !me.walk.there && !me.walk.aside) {
+      } else if (me.walk.second && !me.walk.there && !me.walk.aside && !me.walk.out) {
         mindTaken(scene, me);
       }
     }

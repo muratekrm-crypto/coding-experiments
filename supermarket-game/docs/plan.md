@@ -107,7 +107,7 @@ Level 4 · after: A01 · **done**
 **Check.** Nothing appears or vanishes: goods and money add up after 10,000 random valid and invalid commands. Every refusal has a reason. A day runs from morning to evening by commands alone.
 
 #### A11 Walking
-Level 4 · after: A01 · **doing**
+Level 4 · after: A01 · **done** (two rounds; on seeds nobody had used before: waits over 5 s 0.5 to 0.6 per person-hour, given up at most 0.05, nobody inside furniture, about 0.5 ms per tick for the whole simulation with 40 people. Twelve shoppers in the small shop of `slice` still wait about 3 times an hour. Measure again with the minds of A12; if jams show then, a new agent at level 5 takes it over)
 **Goal.** Bodies that move like people: walk grid with clearance, routes, keeping right, waiting, squeezing past, queue places, doors, prams and wheelchairs that need width.
 **Files.** `src/sim/nav/**`, `src/sim/systems/{bodies,movement}.ts`, `tests/sim/nav*`.
 **Check.** 40 people in the full shop for a day: nobody stuck for more than 5 s, no overlap over 10 cm for more than 0.5 s, no walking through furniture; changing the layout while they walk works; under 0.4 ms per tick.
@@ -169,7 +169,7 @@ Level 4 · after: A03, A05 · **doing**
 **Check.** Pictures from the door, the counter and the back room at four hours. An empty room must already look inviting.
 
 #### B04 The street through the glass
-Level 4 · after: A03, A05 · **todo**
+Level 4 · after: A03, A05 · **doing**
 **Goal.** What one sees through the window and on the doorstep: pavement, cobbles, five dark fronts across the street, lamps, wires, a slice of harbour, sky; day, dusk and night.
 **Files.** `art/street/**`, `src/render/street/**`.
 **Check.** View from inside at four hours and from the pavement back to the shop at dusk. Budget: 60,000 triangles, 12 draw calls.

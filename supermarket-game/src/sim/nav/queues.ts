@@ -1,4 +1,5 @@
 /** Standing in line: who comes last stands last, and when the first one leaves the others close up one by one. */
+import type { Point } from '../../shared/grid';
 import { range } from '../../shared/rng';
 import type { Goal, Post, Queue } from '../state/walking';
 import type { Floor } from './floor';
@@ -14,6 +15,11 @@ const JOINS = 0.8;
 /** Metres and ticks somebody in line steps back for those who want to cross it. */
 const PASSAGE = 0.65;
 const OPENS = 35;
+/** Metres from the next one at which somebody has left the front, and ticks after which nobody waits for that any more. */
+const LEAVES = { slim: 0.05, wide: 0.25 };
+const GOES_ANYWAY = 60;
+/** Metres per second at which somebody on foot is leaving, and one can follow them. */
+const WALKS = 0.2;
 /** Somebody in line closes up when so many metres are free: while the others move, and when all stand. */
 const MOVES = { going: 0.3, standing: 0.1 };
 
@@ -49,7 +55,8 @@ export function keepQueues(scene: Scene): void {
   }
 }
 
-function closeUp({ byId, tick, floor }: Scene, { line: waiting }: Queue, line: Line): void {
+function closeUp(scene: Scene, { line: waiting }: Queue, line: Line): void {
+  const { byId, tick, floor } = scene;
   let before: Mover | null = null;
   let far = 0;
   waiting.forEach((one, place) => {
@@ -58,7 +65,7 @@ function closeUp({ byId, tick, floor }: Scene, { line: waiting }: Queue, line: L
     const { walk } = me;
     if (!walk) return;
     // Behind the place of the one before, as long as that one is still on the way there.
-    const wanted = before ? behind(line, far, before, me, one.gap + (tick < one.opens ? PASSAGE : 0)) : 0;
+    const wanted = before ? behind(line, far, before, me, one.gap + (tick < one.opens ? PASSAGE : 0)) : one.far < 0.1 || isFrontFree(scene, me, line) ? 0 : one.far;
     const isMoving = before !== null && before.speed > 0.05;
     const free = one.far - wanted;
     if (free > (place === 0 ? 0.01 : isMoving ? MOVES.going : MOVES.standing) || free < -0.05 || !walk.post) {
@@ -67,6 +74,20 @@ function closeUp({ byId, tick, floor }: Scene, { line: waiting }: Queue, line: L
     }
     far = one.far;
     before = me;
+  });
+}
+
+/**
+ * Whether the front is free for `me`. Whoever has just paid would be shut in at the till by the next one, and most of
+ * all where one of the two has a pram.
+ */
+function isFrontFree({ movers, tick }: Scene, me: Mover, { points }: Line): boolean {
+  const front = points[0] as Point;
+  return movers.every((it) => {
+    if (it === me || !it.walk || it.inLine >= 0 || it.walk.there || tick - it.walk.trouble.begin > GOES_ANYWAY) return true;
+    const onWheels = it.wide || me.wide;
+    if (!onWheels && it.speed > WALKS) return true;
+    return Math.hypot(it.x - front.x, it.z - front.z) > me.radius + it.radius + (onWheels ? LEAVES.wide : LEAVES.slim);
   });
 }
 
@@ -86,13 +107,14 @@ function placeInLine(floor: Floor, me: Mover, line: Line, far: number): Post {
 }
 
 /** Where somebody has to go who wants to join, and whether there is room at all; null if there is no such queue. */
-export function endOfQueue({ walking, byId, state, floor }: Scene, me: Mover, piece: number) {
+export function endOfQueue(scene: Scene, me: Mover, piece: number) {
+  const { walking, byId, state, floor } = scene;
   const line = state.shop.furniture[piece] ? lineAt(state, floor, piece) : null;
   if (!line) return null;
   const waiting = walking.queues[piece]?.line ?? [];
   const last = waiting[waiting.length - 1];
   const before = last && byId.get(last.id);
-  const far = last && before ? behind(line, last.far, before, me, (GAP[0] + GAP[1]) / 2) : 0;
+  const far = last && before ? behind(line, last.far, before, me, (GAP[0] + GAP[1]) / 2) : isFrontFree(scene, me, line) ? 0 : (line.far[1] as number);
   return { far, post: placeInLine(floor, me, line, far), isFull: far > lengthOf(line) };
 }
 
@@ -112,13 +134,18 @@ export function reachPlace({ walking, state, floor, c }: Scene, me: Mover): void
 }
 
 /**
- * Somebody wants to cross the line where `me` stands: it takes a step back, and so do all behind it. The first two
- * stay, their goods may lie on the belt.
+ * Somebody does not get past `me`, who stands in line: it takes a step back, and so do all behind it. The first two
+ * stay, their goods may lie on the belt; but who is not quite at the front yet lets the last one out.
  */
-export function openLine({ walking, tick }: Scene, me: Mover): void {
+export function openLine({ walking, tick, state, floor }: Scene, me: Mover): void {
   const piece = queueGoal(me.walk?.goal);
   const one = piece === null ? undefined : walking.queues[piece]?.line[me.inLine];
-  if (one && me.inLine > 1 && one.opens < tick) one.opens = tick + OPENS;
+  if (piece === null || !one || !me.walk) return;
+  if (me.inLine > 1 && one.opens < tick) one.opens = tick + OPENS;
+  const line = me.inLine === 0 && one.told > 0 ? lineAt(state, floor, piece) : null;
+  if (!line) return;
+  one.far = line.far[1] as number;
+  me.walk.post = placeInLine(floor, me, line, one.far);
 }
 
 /** Joins the queue when close to its end. */

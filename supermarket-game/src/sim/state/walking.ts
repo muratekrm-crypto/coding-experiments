@@ -55,6 +55,10 @@ export interface Walk {
   trouble: Trouble;
   /** Makes way for somebody. */
   aside: Aside | null;
+  /** The way out from under a shelf that was put there, as x, z, x, z, …; walls and shelves do not count on it. */
+  out: number[] | null;
+  /** Whom it made way for last, and the tick until which that one goes first. */
+  lets: { to: number; until: number } | null;
 }
 
 /** What is known about not getting on. */

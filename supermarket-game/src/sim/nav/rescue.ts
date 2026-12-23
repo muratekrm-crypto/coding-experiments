@@ -1,13 +1,20 @@
 /** For people who stand where a shelf arrives, or whom a new shelf has shut in. */
 import { rooms, street } from '../../data/index';
-import { nodeAt, pointOf } from './grid';
+import type { Point } from '../../shared/grid';
+import type { Walk } from '../state/walking';
 import { roomAt, waysFor, type Floor, type Ways } from './floor';
+import { STEP, nodeAt, pointOf } from './grid';
+import { climb } from './legs';
 import type { Mover } from './mover';
 import type { Scene } from './scene';
-import { stepOn } from './search';
+import { METRE, findNearest, stepOn } from './search';
 
-/** Metres one can be moved at most; a room is never larger. */
+/** Metres one can be away from the way to the street at most; a room is never larger. */
 const FAR = 16;
+/** Metres one goes straight out, whatever stands there. */
+const STRAIGHT = 0.9;
+/** Metres to the furniture with which one only stands too close. With less it is in one's chest. */
+const CLOSE = 0.1;
 
 /** The points from which one can get to the street. */
 function mainPart(ways: Ways): number {
@@ -25,51 +32,77 @@ export function isShutIn(floor: Floor, me: Mover): boolean {
 }
 
 /**
- * Puts somebody beside the furniture that arrived on them, or outside of the corner in which they are shut in.
- * Who only stands too close makes the step on foot. True if the place where they belong has changed.
+ * Lets somebody out from under the furniture that arrived on them, or from the corner in which they are shut in. They
+ * come out on foot: along a way that is only too narrow for them, else straight on, over what stands there. Who only
+ * stands too close makes the step by itself. True if the place where they belong has changed.
  */
 export function rescue(scene: Scene, me: Mover): boolean {
   const { floor, movers, c } = scene;
   if (!me.body || !me.walk) return false;
+  const { walk } = me;
   const room = roomAt(floor, me.x, me.z);
   const isShut = isShutIn(floor, me);
+  walk.out = null;
   if (!isShut && room >= me.wall) return false;
 
   const ways = waysFor(floor, me.body);
   const main = mainPart(ways);
+  const suits = (node: number) => {
+    const { x, z } = pointOf(node);
+    return ways.part[node] === main && movers.every((it) => it === me || (it.x - x) ** 2 + (it.z - z) ** 2 > (me.radius + it.radius) ** 2);
+  };
+  const best = nearestTo(me, suits);
+  if (best < 0) return false;
+  const to = pointOf(best);
+  const distance = Math.hypot(to.x - me.x, to.z - me.z);
+  const isStep = !isShut && room >= CLOSE && distance < 0.5;
+  if (isStep || distance <= STRAIGHT) {
+    if (!isStep) walk.out = [to.x, to.z];
+  } else {
+    const slim = waysFor(floor, { radius: 0, role: 'staff' });
+    const start = stepOn(slim, me, STRAIGHT);
+    const way = start < 0 ? null : findNearest(slim, start, FAR * METRE, suits);
+    // Nobody can get out of there, not even sideways.
+    walk.out = way ? way.nodes.flatMap((node) => [pointOf(node).x, pointOf(node).z]) : [to.x, to.z];
+  }
+  const end = { x: walk.out?.at(-2) ?? to.x, z: walk.out?.at(-1) ?? to.z };
+  if (walk.there) walk.post = { ...end, heading: walk.post?.heading ?? null };
+  if (!walk.out) return true;
+  walk.route = [];
+  walk.aside = null;
+  me.going = false;
+  c.emit('walk.rescued', { id: me.id, from: { x: me.x, z: me.z } });
+  return true;
+}
+
+/** The nearest point that suits, ring by ring, so that it ends soon in the usual case. −1 if there is none. */
+function nearestTo({ x: mx, z: mz }: Point, suits: (node: number) => boolean): number {
   let best = -1;
   let nearest = Infinity;
-  const reach = Math.ceil(FAR / 0.25);
-  const { x: mx, z: mz } = me;
-  // Ring by ring, so that it ends soon in the usual case.
-  for (let ring = 0; ring <= reach && ring * 0.25 < nearest + 0.25; ring++) {
+  for (let ring = 0; ring * STEP <= FAR && ring * STEP < nearest + STEP; ring++) {
     for (let k = -ring; k <= ring; k++) {
       for (const [i, j] of ring === 0 ? [[0, 0]] : [[k, -ring], [k, ring], [-ring, k], [ring, k]]) {
-        const node = nodeAt(mx + (i as number) * 0.25, mz + (j as number) * 0.25);
-        if (node < 0 || ways.part[node] !== main) continue;
-        const { x, z } = pointOf(node);
-        const distance = Math.hypot(x - mx, z - mz);
-        if (distance >= nearest) continue;
-        const isFree = movers.every((it) => it === me || (it.x - x) ** 2 + (it.z - z) ** 2 > (me.radius + it.radius) ** 2);
-        if (isFree) [best, nearest] = [node, distance];
+        const node = nodeAt(mx + (i as number) * STEP, mz + (j as number) * STEP);
+        if (node < 0) continue;
+        const distance = Math.hypot(pointOf(node).x - mx, pointOf(node).z - mz);
+        if (distance < nearest && suits(node)) [best, nearest] = [node, distance];
       }
     }
   }
-  if (best < 0) return false;
-  const to = pointOf(best);
-  if (!isShut && room >= 0 && nearest < 0.5) {
-    if (me.walk.there) me.walk.post = { ...to, heading: me.walk.post?.heading ?? null };
-    return true;
-  }
-  const from = { x: me.x, z: me.z };
-  me.x = to.x;
-  me.z = to.z;
-  me.vx = 0;
-  me.vz = 0;
-  me.speed = 0;
-  if (me.walk.there) me.walk.post = { ...to, heading: me.walk.post?.heading ?? null };
-  me.walk.route = [];
-  me.going = false;
-  c.emit('walk.rescued', { id: me.id, from });
+  return best;
+}
+
+/** One more step on the way out. True when that was the last one. */
+export function comeOut(me: Mover, floor: Floor): boolean {
+  const walk = me.walk as Walk;
+  const out = walk.out as number[];
+  const isLast = out.length === 2;
+  const [x, z] = out as [number, number];
+  if (climb(me, x, z, isLast, floor)) out.splice(0, 2);
+  if (out.length > 0) return false;
+  walk.out = null;
+  // Stays here, or looks for its way anew.
+  walk.look = 0;
+  if (walk.there) walk.post = { x: me.x, z: me.z, heading: walk.post?.heading ?? null };
   return true;
 }

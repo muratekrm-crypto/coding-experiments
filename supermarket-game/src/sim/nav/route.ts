@@ -5,10 +5,14 @@
 import type { Point } from '../../shared/grid';
 import { awayFromWalls, isWide, roomNear, type Floor, type Ways } from './floor';
 import { GROUND, STEP, nodeAt, pointOf, type Door } from './grid';
-import { priceOfLine, type Way } from './search';
+import { priceOfLine, priceOfPeople, type Way } from './search';
 
 /** Aisles wider than this have no sides: one takes the shortest line. */
 const OPEN = 4;
+/** Metres to the right that one goes in any case: in a narrow aisle those one meets matter more. */
+const ALWAYS = 0.25;
+/** Metres further to the side per point of the line, where it comes back from round somebody. */
+const LEANS = 0.12;
 /** Metres before and behind a door in which one stays on one's side. */
 const DOORSTEP = 0.9;
 
@@ -71,6 +75,7 @@ function keepRight(floor: Floor, points: Point[], radius: number): void {
   for (let round = 0; round < 3; round++) {
     shifts = shifts.map((shift, k) => (k === 0 || k === last ? 0 : (shift * 2 + (shifts[k - 1] as number) + (shifts[k + 1] as number)) / 4));
   }
+  keepOffPeople(points, rights, shifts);
   for (const door of floor.grid.doors) stayInLane(points, rights, shifts, door, radius);
   for (let k = 1; k < last; k++) {
     // One begins where one stands and ends where one wants to be.
@@ -79,6 +84,22 @@ function keepRight(floor: Floor, points: Point[], radius: number): void {
     const moved = { x: point.x + right.x * shift, z: point.z + right.z * shift };
     if (roomNear(floor, moved.x, moved.z) >= Math.min(radius, roomNear(floor, point.x, point.z))) points[k] = moved;
   }
+}
+
+/** The way leads round those who stand about already, so nobody is moved to the right into them. */
+function keepOffPeople(points: Point[], rights: Point[], shifts: Float64Array): void {
+  const most = shifts.map((shift, k) => {
+    const [{ x, z }, right] = [points[k] as Point, rights[k] as Point];
+    const here = priceOfPeople(x, z);
+    for (let far = ALWAYS + STEP / 2; far < Math.abs(shift) + STEP / 2; far += STEP / 2) {
+      const on = Math.min(far, Math.abs(shift)) * Math.sign(shift);
+      if (priceOfPeople(x + right.x * on, z + right.z * on) > here) return far - STEP / 2;
+    }
+    return Infinity;
+  });
+  for (let k = 1; k < most.length; k++) most[k] = Math.min(most[k] as number, (most[k - 1] as number) + LEANS);
+  for (let k = most.length - 2; k >= 0; k--) most[k] = Math.min(most[k] as number, (most[k + 1] as number) + LEANS);
+  for (let k = 0; k < shifts.length; k++) shifts[k] = Math.max(-(most[k] as number), Math.min(most[k] as number, shifts[k] as number));
 }
 
 /** How far to the right one would like to walk here, in metres; negative is to the left. */

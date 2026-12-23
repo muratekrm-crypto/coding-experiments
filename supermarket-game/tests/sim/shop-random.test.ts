@@ -13,7 +13,7 @@ declare const process: { env: Record<string, string | undefined> };
 const { SEEDS = '3', FIRST = '1', FINE } = process.env;
 
 const SHOPS = [{ preset: 'day1', bot: false }, { preset: 'slice', bot: true }, { preset: 'week2', bot: false }, { preset: 'slice', bot: false }] as const;
-const COMMANDS = 5_000;
+const COMMANDS = 6_000;
 /** Milliseconds. A run takes about one second, but not on a machine that is busy with something else. */
 const PATIENCE = FINE ? 600_000 : 60_000;
 
@@ -34,7 +34,7 @@ describe(`${COMMANDS.toLocaleString('en')} commands without sense`, () => {
   }, PATIENCE);
 
   it('and get as far as they should', () => {
-    const missing = tribes.flatMap(({ name, proof }) => Object.keys(proof).filter((what) => !total.has(what)).map((what) => `${name}: ${what}`));
+    const missing = tribes.flatMap(({ name, proof, refused }) => Object.keys({ ...proof, ...refused }).filter((what) => !total.has(what)).map((what) => `${name}: ${what}`));
     expect(missing, [...total].map(([what, count]) => `${count} × ${what}`).join(', ')).toEqual([]);
   });
 });

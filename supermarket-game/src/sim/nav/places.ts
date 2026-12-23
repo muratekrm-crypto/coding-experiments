@@ -23,6 +23,13 @@ export type Taken = (x: number, z: number) => boolean;
 const VIEWING = 0.45;
 /** To the side of a slot from which it can still be reached, best first. */
 const BESIDE = [0, 0.3, 0.6, 0.85];
+/** Metres between shelves below which somebody who stands there is in the way of two who meet, and what that costs. */
+const PASSAGE = 1.3;
+const IN_THE_WAY = 0.5;
+/** Metres before such a passage that belong to it for those who only wait. */
+const MOUTH = 0.9;
+/** What it costs to wait there for a place. */
+const WAITS_IN_THE_WAY = 4;
 /** To the side of a slot where one waits for a place, and metres behind those who have one. */
 const WAITING = [1.2, 1.5, 1.8, 2.4, 3];
 const BEHIND = 0.65;
@@ -129,22 +136,26 @@ function besideEdge(
   const need = needOf(walker.radius);
   // In a narrow aisle people stand closer to the shelf, and leave the rest to others.
   const depth = freeTowards(floor, { x: edge.x + out.x * 0.12, z: edge.z + out.z * 0.12 }, out, 1) + 0.12;
-  const far = isWide(walker.radius) ? walker.radius : Math.min(VIEWING, Math.max(0.29, depth * 0.3));
+  const far = isWide(walker.radius) ? walker.radius : Math.min(VIEWING, Math.max(0.29, depth * 0.24));
   const facing = headingOfTurn(edge.rot) + Math.PI;
   let isCrowded = false;
+  let cheapest = Infinity;
   const search = (list: number[], away: number, second: boolean): Place | null => {
     let best: Point | null = null;
     let least = Infinity;
     for (const offset of list.flatMap((far_) => (far_ === 0 ? [0] : [far_, -far_]))) {
       const spot = { x: edge.x + out.x * away + along.x * offset, z: edge.z + out.z * away + along.z * offset };
       if (roomAt(floor, spot.x, spot.z) < need - 0.01 || !canGetTo(spot)) continue;
+      // Rather at the end of a narrow aisle than in it.
       if (taken(spot.x, spot.z)) {
         isCrowded = true;
         continue;
       }
-      const price = Math.abs(offset) + 0.12 * Math.hypot(spot.x - at.x, spot.z - at.z);
+      const isInTheWay = freeTowards(floor, spot, out, 1) + away < PASSAGE || (second && isBeforePassage(floor, spot));
+      const price = Math.abs(offset) + 0.12 * Math.hypot(spot.x - at.x, spot.z - at.z) + (isInTheWay ? (second ? WAITS_IN_THE_WAY : IN_THE_WAY) : 0);
       if (price < least) [best, least] = [spot, price];
     }
+    cheapest = least;
     return best && { post: { ...best, heading: mixHeading(facing, headingTo(best, edge), 0.6) }, second };
   };
   const found = search(offsets, far, false);
@@ -153,7 +164,20 @@ function besideEdge(
   if (!isCrowded) return 'unreachable';
   // Behind the others only where people can still walk past.
   const second = far + BEHIND + walker.radius;
-  return search(WAITING, far, true) ?? (depth > second + walker.radius + 0.75 ? search([0, 0.6, 1.2], second, true) : null) ?? 'taken';
+  const beside = search(WAITING, far, true);
+  if ((beside && cheapest < WAITS_IN_THE_WAY) || depth <= second + walker.radius + 0.75) return beside ?? 'taken';
+  return search([0, 0.6, 1.2], second, true) ?? beside ?? 'taken';
+}
+
+/** Whoever comes out of a narrow passage would run into somebody here. */
+function isBeforePassage(floor: Floor, { x, z }: Point): boolean {
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+    if (freeTowards(floor, { x, z }, { x: dx, z: dz }, 1, MOUTH + 0.1) < MOUTH) continue;
+    const ahead = { x: x + dx * MOUTH, z: z + dz * MOUTH };
+    const across = { x: dz, z: dx };
+    if (freeTowards(floor, ahead, across, 1) + freeTowards(floor, ahead, across, -1) < PASSAGE) return true;
+  }
+  return false;
 }
 
 /** True if somebody at this post still stands at the goal, now that the furniture may have moved. */

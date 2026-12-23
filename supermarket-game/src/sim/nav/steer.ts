@@ -21,6 +21,9 @@ const SPARE = 0.015;
 /** Metres per second squared to come to rest in front of somebody without a jolt. */
 const BRAKE = 1.6;
 
+/** Metres per second sideways to make room while squeezing past. */
+const STEP_OUT = 0.4;
+
 /** Directions to try, in radians from the wanted one: to the right first. */
 const TURNS = [0, -0.2, 0.2, -0.42, 0.42, -0.7, 0.7, -1.05, 1.05, -1.45, 1.45];
 const PACES = [1, 0.65, 0.35];
@@ -42,6 +45,8 @@ interface Other {
   meets: boolean;
   /** There is just enough room for the two side by side: one walks along the wall instead of round the other. */
   narrow: boolean;
+  /** The side on which we pass then: +1 with our right shoulder to the wall, −1 the left. */
+  passes: 1 | -1;
   mover: Mover;
 }
 
@@ -91,7 +96,7 @@ export function steer(me: Mover, floor: Floor, stuck: number): void {
     }
     if (least > wait) me.go = 0;
   }
-  holdBack(me, count);
+  holdBack(me, count, floor);
 }
 
 /** Somebody comes towards us who has to be walked round. */
@@ -129,7 +134,16 @@ function lookAround(me: Mover, floor: Floor): number {
     const meets = it.going && it.want > 0.05 && it.tx * me.tx + it.tz * me.tz < -0.3;
     let keep = near + COMFORT;
     let narrow = false;
-    if (distance < 3.6) {
+    let passes: 1 | -1 = 1;
+    if (it === me.round) {
+      // Where to pass is clear already.
+      narrow = true;
+      passes = me.side;
+      if (me.roundTight && distance < near + 0.45) {
+        me.tight = it.id;
+        me.tightSide = passes;
+      }
+    } else if (distance < 3.6) {
       // How much room there is for two depends on the aisle: in a narrow one they come close.
       const right = { x: -me.tz, z: me.tx };
       // Two who walk meet half-way.
@@ -140,10 +154,10 @@ function lookAround(me: Mover, floor: Floor): number {
       if (room < near + 0.2) {
         const least = abreast(me, it, me.tx, me.tz) - TURNED;
         keep = Math.min(keep, Math.max(least + 0.01, room));
-        narrow = room < near + 0.2 && room > least - SPARE && x * me.tx + z * me.tz > -0.3 && (meets || (it.speed < 0.15 && !isSameWay));
+        narrow = room < near + 0.2 && room > least - SPARE && x * me.tx + z * me.tz > -0.3 && (meets || !it.going || it.speed < 0.15);
         if (narrow) {
           const beside = x * right.x + z * right.z;
-          const passes = meets ? (beside > 0.2 ? -1 : 1) : onRight > onLeft ? 1 : -1;
+          passes = meets ? (beside > 0.2 ? -1 : 1) : onRight > onLeft ? 1 : -1;
           if (distance < closestHug) {
             closestHug = distance;
             hugs = passes;
@@ -155,7 +169,7 @@ function lookAround(me: Mover, floor: Floor): number {
         }
       }
     }
-    const other = (others[count] ??= { x: 0, z: 0, vx: 0, vz: 0, least: 0, keep: 0, share: 1, meets: false, narrow: false, mover: it });
+    const other = (others[count] ??= { x: 0, z: 0, vx: 0, vz: 0, least: 0, keep: 0, share: 1, meets: false, narrow: false, passes, mover: it });
     other.x = x;
     other.z = z;
     other.vx = it.vx;
@@ -164,6 +178,7 @@ function lookAround(me: Mover, floor: Floor): number {
     other.keep = keep;
     other.meets = meets;
     other.narrow = narrow;
+    other.passes = passes;
     other.mover = it;
     other.share = it.going && it.speed > 0.15 ? shareOf(me, other) : 1;
     count++;
@@ -257,8 +272,8 @@ function priceOf(me: Mover, ux: number, uz: number, speed: number, count: number
   return price;
 }
 
-/** Not past somebody before both have made room, but a step to the side is always possible. */
-function squeezeBy(me: Mover, { x, z, meets, mover }: Other): void {
+/** Not past somebody before both have made room, but sideways until there is enough of it. */
+function squeezeBy(me: Mover, { x, z, meets, passes, mover }: Other, floor: Floor): void {
   const least = abreast(me, mover, me.tx, me.tz) - TURNED;
   const beside = Math.abs(x * me.tz - z * me.tx);
   const forwards = x * me.tx + z * me.tz;
@@ -267,8 +282,12 @@ function squeezeBy(me: Mover, { x, z, meets, mover }: Other): void {
   const most = Math.sqrt(2 * BRAKE * (meets ? gap / 2 : gap));
   const along = (me.gx * me.tx + me.gz * me.tz) * me.go;
   if (along <= most) return;
-  const vx = me.gx * me.go - me.tx * (along - most);
-  const vz = me.gz * me.go - me.tz * (along - most);
+  const side = { x: -me.tz * passes, z: me.tx * passes };
+  const free = freeTowards(floor, me, side, 1, 0.6) - me.wall - SPARE;
+  const missing = Math.min(least - beside + 0.02, free);
+  const across = Math.max(0, Math.min(STEP_OUT, missing / 0.2), (me.gx * side.x + me.gz * side.z) * me.go);
+  const vx = me.tx * Math.max(0, Math.min(along, most)) + side.x * across;
+  const vz = me.tz * Math.max(0, Math.min(along, most)) + side.z * across;
   me.go = Math.sqrt(vx * vx + vz * vz);
   if (me.go > 0.02) {
     me.gx = vx / me.go;
@@ -283,11 +302,11 @@ function gapTo(me: Mover, it: Mover, forwards: number, beside: number, least: nu
 }
 
 /** Never faster than one can stop behind whoever is right in front. */
-function holdBack(me: Mover, count: number): void {
+function holdBack(me: Mover, count: number, floor: Floor): void {
   for (let i = 0; i < count; i++) {
     const { x, z, vx, vz, mover, narrow } = others[i] as Other;
     if (narrow) {
-      squeezeBy(me, others[i] as Other);
+      squeezeBy(me, others[i] as Other, floor);
       continue;
     }
     const forwards = x * me.gx + z * me.gz;

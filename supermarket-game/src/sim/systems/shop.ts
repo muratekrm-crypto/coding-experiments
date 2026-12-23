@@ -262,6 +262,8 @@ export const shop: SimSystem = {
       if (use !== 'sales' && use !== 'storage') return refuse('bad_value');
       if (rooms.get(room).use !== 'either' || ours.use === use) return refuse('nothing_to_do');
       ours.use = use;
+      // Only staff walk in storage rooms.
+      c.layoutChanged();
       c.emit('room.changed', { room });
       return DONE;
     },

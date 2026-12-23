@@ -127,6 +127,7 @@ function letThrough(scene: Scene, door: Door, state: DoorState, near: Mover[]): 
     }
     me.want = Math.min(me.want, left <= 0.02 ? 0 : Math.sqrt(2 * left));
     me.waits = left < 0.5;
+    if (me.want < 0.9) me.waitsTurnOf = byId.get((against[0] ?? state.users[0])?.id ?? -1) ?? asking.find((it) => it.doorWay !== me.doorWay) ?? null;
   }
   holdFor(door, state, byId, tick);
 }

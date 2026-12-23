@@ -158,7 +158,7 @@ Everything ordered before `day.end` stands on the pavement (or in the loading ba
 
 Shoppers, staff, pedestrians and regulars share one body type in the state (`src/sim/state/people.ts`): position, heading, speed, what both hands hold, mood, and a gesture (`look, reach, put, queue, pay, talk, wave, sigh, kneel, sweep …`) with start, duration and target; `progressOf()` says how far it is. Minds decide, movement executes, the renderer animates what it reads.
 
-**Walking** is `systems/movement.ts` with `src/sim/nav`. A mind says where, never how: `walkTo(c, id, goal)`. People find a way round furniture, cartons and each other, keep to the right, turn their shoulders in aisles of 1 m, step aside, ask to be let through, and look for another way when they do not get on for 2.4 s. The player is somebody like them; a script that plays (`bot`) has no body and is in nobody's way.
+**Walking** is `systems/movement.ts` with `src/sim/nav`. A mind says where, never how: `walkTo(c, id, goal)`. People find a way round furniture, cartons and each other, keep to the right, turn their shoulders in aisles of 1 m, take turns where somebody stands in one, step aside, ask to be let through, and look for another way when they do not get on for 2.4 s. The player is somebody like them; a script that plays (`bot`) has no body and is in nobody's way.
 
 | Goal | Where that is |
 | --- | --- |
@@ -174,13 +174,13 @@ Shoppers, staff, pedestrians and regulars share one body type in the state (`src
 | `walk.blocked { reason, by }` | not got on for 3 s because of `people`, or all places at the shelf are `taken`. It goes on trying. `by`: who is in the way, 0 the player, null nobody in particular |
 | `walk.failed { reason }` | gave up and stays where it is: `unreachable`, `gone`, `stuck` (15 s), `taken` (15 s at a shelf, or the line at the till is full). The mind has to think of something else |
 | `walk.excused { to }` | says excuse me to somebody who stands in the way |
-| `walk.rescued { from }` | stood where furniture arrived, or was shut in, and stands beside it now |
+| `walk.rescued { from }` | stands where furniture arrived, or is shut in, and begins to come out: on foot, a second or two of quick steps, never in one jump. Until then `walks[id].out` is the way |
 | `queue.joined`, `queue.reached`, `queue.left { piece }` | stands in line at `place`; has come to rest at `customer` (`place` 0) or `queue` (1), time for `till.join`; has another goal, or a moved shelf made the line shorter |
 | `door.opened { door }`, `door.passed { way }` | a closed door begins to open for somebody; somebody went `in` or `out` |
 
-The **next in line** comes by itself: as soon as the one in front gets another goal (after `till.done`), everybody closes up, one after the other, and `queue.reached` follows. The first two never step back to let others through the line.
+The **next in line** comes by itself: as soon as the one in front gets another goal (after `till.done`), everybody closes up, one after the other, and `queue.reached` follows. They leave the one who has paid room to get out first. Whoever has to cross a line goes round its end if that is not much further, or else somebody takes a step back in time; those who stand at `customer` and `queue` never do.
 
-In the body, new at every tick and to be interpolated between two: `x, z`; `heading` of chest and head, the short way round; `speed` in m/s; `course`, the direction in which it moves, which differs from `heading` in small steps and when squeezing; `gait`: `stand`, `walk`, `turn` (on the spot), `shuffle` (small steps in any direction, up to 0.45 m/s), `squeeze` (sideways past somebody or through a gap); `waitsFor`, the body it stops for (0 the player) or null. `state.walking` has the rest: `walks[id]` (goal, route, `post` where it is going to stand), `queues[piece].line`, `doors[id].open` 0 to 1 and `heldBy`.
+In the body, new at every tick and to be interpolated between two: `x, z`; `heading` of chest and head, the short way round; `speed` in m/s; `course`, the direction in which it moves, which differs from `heading` in small steps and when squeezing; `gait`: `stand`, `walk`, `turn` (on the spot), `shuffle` (small steps in any direction, up to 0.45 m/s, out from under a shelf 0.9), `squeeze` (sideways past somebody or through a gap); `waitsFor`, the body it stops for (0 the player) or null. `state.walking` has the rest: `walks[id]` (goal, route, `post` where it is going to stand), `queues[piece].line`, `doors[id].open` 0 to 1 and `heldBy`.
 
 | Helper | For |
 | --- | --- |

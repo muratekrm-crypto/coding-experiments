@@ -88,6 +88,12 @@ export function priceOfLine({ cost }: Ways, a: Point, b: Point): number {
   return ((sum / (parts + 1)) * length * STRAIGHT) / STEP;
 }
 
+/** What the people of the last search cost at this place. */
+export function priceOfPeople(x: number, z: number): number {
+  const node = rowOf(z) * COLUMNS + columnOf(x);
+  return extraFor[node] === search ? (extra[node] as number) : 0;
+}
+
 /** Metres of the best way from here to every point, dear ground counted as longer; Infinity where none leads. */
 export function measureFrom(ways: Ways, start: number): Float32Array {
   run(ways, start, NOWHERE, Infinity, undefined, null);

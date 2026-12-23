@@ -64,6 +64,17 @@ export interface Mover {
   rest: number;
   ex: number;
   ez: number;
+  /** Who stands on its way and is to be walked round, on which side: +1 the right one. */
+  round: Mover | null;
+  side: 1 | -1;
+  /** How far the way is moved aside for them, and after how many points of the route. */
+  shiftX: number;
+  shiftZ: number;
+  shiftAt: number;
+  /** Goes through the line at a till, in front of this one. */
+  crosses: Mover | null;
+  /** That gap is only just wide enough. */
+  roundTight: boolean;
   /** Who is in its way, or −1. */
   blocker: number;
   /** Whom it squeezes past, or −1. */
@@ -78,6 +89,8 @@ export interface Mover {
   doorFar: number;
   /** Lets others through a door first. */
   waits: boolean;
+  /** Lets this one past somebody who stands in a narrow place. */
+  waitsTurnOf: Mover | null;
 }
 
 const pool: Mover[] = [];
@@ -85,8 +98,8 @@ const pool: Mover[] = [];
 function createMover(): Mover {
   return {
     id: 0, body: null, walk: null, near: [], x: 0, z: 0, vx: 0, vz: 0, course: 0, heading: 0, speed: 0, radius: 0, halfWidth: 0, halfDepth: 0, fx: 0, fz: 1, wide: false, wall: 0, need: 0,
-    going: false, still: false, inLine: -1, dx: 0, dz: 0, want: 0, tx: 0, tz: 0, gx: 0, gz: 0, go: 0, rest: 0, ex: 0, ez: 0, blocker: -1, tight: -1, tightSide: 0, gap: false,
-    door: null, doorWay: 1, doorFar: 0, waits: false,
+    going: false, still: false, inLine: -1, dx: 0, dz: 0, want: 0, tx: 0, tz: 0, gx: 0, gz: 0, go: 0, rest: 0, ex: 0, ez: 0, round: null, side: 1, shiftX: 0, shiftZ: 0, shiftAt: 0, crosses: null, roundTight: false, blocker: -1, tight: -1, tightSide: 0, gap: false,
+    door: null, doorWay: 1, doorFar: 0, waits: false, waitsTurnOf: null,
   };
 }
 
@@ -124,6 +137,13 @@ export function takeMover(index: number, id: number, x: number, z: number, radiu
   mover.rest = 0;
   mover.ex = 0;
   mover.ez = 0;
+  mover.round = null;
+  mover.side = 1;
+  mover.shiftX = 0;
+  mover.shiftZ = 0;
+  mover.shiftAt = 0;
+  mover.crosses = null;
+  mover.roundTight = false;
   mover.blocker = -1;
   mover.tight = -1;
   mover.tightSide = 0;
@@ -132,6 +152,7 @@ export function takeMover(index: number, id: number, x: number, z: number, radiu
   mover.doorWay = 1;
   mover.doorFar = 0;
   mover.waits = false;
+  mover.waitsTurnOf = null;
   return mover;
 }
 
@@ -158,7 +179,7 @@ export function face(mover: Mover, heading: number): void {
 }
 
 /** Metres it reaches in the direction x, z of length 1: people are ovals from above. */
-function reachOf({ halfWidth, halfDepth, fx, fz }: Mover, x: number, z: number): number {
+export function reachOf({ halfWidth, halfDepth, fx, fz }: Mover, x: number, z: number): number {
   const side = (x * fz - z * fx) * halfWidth;
   const front = (x * fx + z * fz) * halfDepth;
   return Math.sqrt(side * side + front * front);

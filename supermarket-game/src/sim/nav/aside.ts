@@ -14,11 +14,19 @@ const NOTICES = 1.7;
 const STEP_ASIDE = 0.35;
 /** Metres of the other's way that have to be free. */
 const CLEARS = 3.5;
-/** Most metres one goes back for somebody. */
-const GOES_BACK = 7;
+/** Metres between two circles when a usual distance was not enough. */
+const MORE = 0.3;
+/** Most metres one goes back for somebody on foot and for wheels; in a narrow aisle a metre counts double. */
+const GOES_BACK = { slim: 7, wide: 14 };
 /** Ticks after which one goes on, whatever became of the other, and ticks one tries to get aside: alone, and in a file. */
-const ALONE = { until: 20, patience: 8 };
+const ALONE = { until: 20, patience: 14 };
+/** Ticks for a quarter of a metre, on the way back in front of wheels. */
+const PER_POINT = 1.5;
 const IN_FILE = { until: 80, patience: 30 };
+/** Ticks without getting on after which the other one is not let go first any more. */
+const NO_USE = 12;
+/** Ticks for which somebody one made way for goes first. */
+const GOES_FIRST = 60;
 /** Most people who go back together. */
 const FILE = 7;
 
@@ -66,22 +74,22 @@ export function wayAside(scene: Scene, me: Mover, other: Mover, file: Mover[] = 
   const start = stepOn(ways, me);
   if (start < 0) return null;
 
+  const most = me.wide || other.wide ? GOES_BACK.wide : GOES_BACK.slim;
   const danger: Point[] = [{ x: other.x, z: other.z }];
   if (other.walk && other.walk.route.length > 0) {
     for (let far = 0; far <= CLEARS; far += 0.25) danger.push(onRoute(other.walk.route, other.walk.at + far * 4));
   } else {
     for (let far = 0.25; far <= CLEARS / 2; far += 0.25) danger.push({ x: other.x + other.dx * far, z: other.z + other.dz * far });
   }
-  const apart = me.radius + other.radius + 0.06;
   const others = file.length > 0 ? movers.filter((it) => !file.includes(it)) : movers;
-  const standing = others.filter((it) => it !== me && it !== other && Math.hypot(it.x - me.x, it.z - me.z) < GOES_BACK + 1);
+  const standing = others.filter((it) => it !== me && it !== other && Math.hypot(it.x - me.x, it.z - me.z) < most + 1);
   const crowd = crowdFor(others, me, true);
   // Not through the one who wants to pass.
-  addPerson(crowd, other, apart, GOES_BACK * METRE);
-  return findNearest(
+  addPerson(crowd, other, me.radius + other.radius + 0.06, most * METRE);
+  const search = (apart: number) => findNearest(
     ways,
     start,
-    GOES_BACK * METRE,
+    most * METRE,
     (node) => {
       const { x, z } = pointOf(node);
       if (danger.some((point) => (point.x - x) ** 2 + (point.z - z) ** 2 < apart * apart)) return false;
@@ -94,6 +102,9 @@ export function wayAside(scene: Scene, me: Mover, other: Mover, file: Mover[] = 
     },
     crowd,
   );
+  // Whoever asks for more room than that does not get past where one stands now.
+  const way = search(me.radius + other.radius + 0.06);
+  return way && way.nodes.length < 2 ? search(me.radius + other.radius + MORE) : way;
 }
 
 /** Somebody and the way they go back. */
@@ -140,7 +151,10 @@ export function takeAside({ floor, tick }: Scene, me: Mover, other: Mover, way: 
   walk.trouble.left = 1e6;
   walk.trouble.since = tick;
   const { until, patience } = isFile ? IN_FILE : ALONE;
-  walk.aside = { for: other.id, until: tick + until, patience, x: me.x, z: me.z };
+  // Before wheels one has to leave the whole aisle, and would turn back half way.
+  const takes = me.wide || other.wide ? (walk.route.length / 2 - 1) * PER_POINT : 0;
+  walk.aside = { for: other.id, until: tick + until + Math.round(takes), patience, x: me.x, z: me.z };
+  walk.lets = { to: other.id, until: tick + GOES_FIRST };
 }
 
 /** Whether the way is free again for somebody who stepped aside. */
@@ -149,6 +163,8 @@ export function isPast({ byId, tick }: Scene, me: Mover): boolean {
   if (!aside || tick >= aside.until) return true;
   const other = byId.get(aside.for);
   if (!other || (other.walk && (!other.going || other.walk.aside))) return true;
+  // Stepped aside, and it was no use.
+  if (other.walk && me.walk?.route.length === 0 && other.speed < 0.05 && tick - other.walk.trouble.since > NO_USE) return true;
   const apart = (me.radius + other.radius + 0.1) ** 2;
   if ((other.x - aside.x) ** 2 + (other.z - aside.z) ** 2 < apart) return false;
   // The player goes where they like.
