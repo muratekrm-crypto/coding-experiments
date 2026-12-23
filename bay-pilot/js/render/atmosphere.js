@@ -31,9 +31,9 @@ void main(){
     for(int k=0;k<20;k++){
       vec3 p=ro+rd*(float(k)+.5)*dt; float rr=length(p); medium(max(rr-RG,0.),sR,sM,sH,ext);
       vec3 s=sR+vec3(sM+sH),e=exp(-ext*dt); float m=dot(p/rr,L); float vis=rayR(p,L,RG)>0.?0.:1.;
-      vec3 S=texture(tTrans,transUV(rr,m)).rgb*vis*s/(4.*PI); lum+=T*(S-S*e)/ext; f+=T*(s-s*e)/ext; T*=e;
+      vec3 S=textureLod(tTrans,transUV(rr,m),0.).rgb*vis*s/(4.*PI); lum+=T*(S-S*e)/ext; f+=T*(s-s*e)/ext; T*=e;
     }
-    if(tg>0.){ vec3 p=ro+rd*tg; float m=dot(normalize(p),L); if(m>0.) lum+=T*texture(tTrans,transUV(RG+.01,m)).rgb*m*.18/PI; }
+    if(tg>0.){ vec3 p=ro+rd*tg; float m=dot(normalize(p),L); if(m>0.) lum+=T*textureLod(tTrans,transUV(RG+.01,m),0.).rgb*m*.18/PI; }
     l2+=lum/64.; fms+=f/64.;
   }
   o=vec4(l2/(1.-fms),1.);
@@ -44,7 +44,7 @@ vec3 lit(vec3 p,float rr,vec3 rd,vec3 L,vec3 E,vec3 sR,float sM,float sH){
   float m=dot(p/rr,L),c=dot(rd,L),g=.8,g2=g*g; float vis=smoothstep(-.012,.004,m+sqrt(max(0.,1.-RG*RG/(rr*rr))));
   float pR=3./(16.*PI)*(1.+c*c),pM=3./(8.*PI)*(1.-g2)*(1.+c*c)/((2.+g2)*pow(1.+g2-2.*g*c,1.5));
   float gh=.62,pH=(1.-gh*gh)/(4.*PI*pow(1.+gh*gh-2.*gh*c,1.5));
-  float tw=smoothstep(.16,-.02,m)*smoothstep(-.16,-.03,m); vec3 T=texture(tTrans,transUV(rr,m)).rgb*vis, ms=texture(tMulti,vec2((m+.07*tw)*.5+.5,clamp((rr-RG+9.*tw)/(RT-RG),0.,1.))).rgb*(1.+.5*tw);
+  float tw=smoothstep(.16,-.02,m)*smoothstep(-.16,-.03,m); vec3 T=textureLod(tTrans,transUV(rr,m),0.).rgb*vis, ms=textureLod(tMulti,vec2((m+.07*tw)*.5+.5,clamp((rr-RG+9.*tw)/(RT-RG),0.,1.)),0.).rgb*(1.+.5*tw);
   return E*(T*(sR*pR+sM*pM+sH*pH)+ms*(sR+vec3(sM+sH)));
 }
 void main(){

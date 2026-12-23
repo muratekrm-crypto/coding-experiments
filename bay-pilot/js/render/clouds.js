@@ -21,7 +21,7 @@ void main(){ vec3 p=vec3(vUv,uZ); float pf=0.,a=.5; for(float n=4.;n<=32.;n*=2.)
 const DENS = /* glsl */`
 uniform sampler3D tN3; uniform sampler2D tFog; uniform vec4 uCl,uCl2,uFogP,uFogB; uniform vec3 uCw,uFw;
 // uCl: base m, top m, coverage, density /m ; uCl2: cell size m, stratus 0..1, detail, anvil
-float cover(vec2 w){ vec2 q=(w+uCw.xz); float a=texture(tNoise,q/41000.).r,b=texture(tNoise,q/13000.+.31).g; if(uCl2.y>.5) return clamp((a*.68+b*.42-(1.-uCl.z)*.98)*3.2+uCl.z*.35,0.,1.);
+float cover(vec2 w){ vec2 q=(w+uCw.xz); float a=textureLod(tNoise,q/41000.,0.).r,b=textureLod(tNoise,q/13000.+.31,0.).g; if(uCl2.y>.5) return clamp((a*.68+b*.42-(1.-uCl.z)*.98)*3.2+uCl.z*.35,0.,1.);
   float c=textureLod(tNoise,q/uCl2.x*.83+.17,1.).r; return clamp((a*.42+b*.30+c*.46-mix(.695,.32,uCl.z))*5.5,0.,1.); } // fair weather: separate heaps, tallest in their middle
 float cloudD(vec3 w,float cv,float lod,bool fine){
   float h=(w.y-uCl.x)/(uCl.y-uCl.x); if(h<=0.||h>=1.) return 0.; h/=mix(.26+.74*smoothstep(.05,.95,cv),1.,uCl2.y); if(h>=1.) return 0.; vec3 q=(w+uCw)/uCl2.x; float n=textureLod(tN3,vec3(q.x,q.y*1.15,q.z),lod).r;

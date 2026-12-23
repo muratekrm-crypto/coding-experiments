@@ -56,9 +56,9 @@ vec3 shadeWater(vec3 rel,vec2 w,vec3 V,float dist,float shore,vec3 im,float sh,v
   vec3 E=uSunCol*max(uSunDir.y,0.)*mix(.35,1.,sh)/PI+skyIrr(vec3(0.,1.,0.)); vec3 col=body*E*(1.-F)*1.6+refl*F+spec;
   // whitecaps and surf
   float foam=0.; if(foot<4.&&sea>.34){ // short-lived streaks on a jittered grid, each with its own size, angle and age
-    mat2 wr=mat2(wd.x,wd.y,-wd.y,wd.x); vec2 q=w*wr; float cov=smoothstep(.40,1.05,sea)*.55;
+    float fl=max(log2(max(foot,1e-3)*.19*float(textureSize(tNoise,0).x)),0.); mat2 wr=mat2(wd.x,wd.y,-wd.y,wd.x); vec2 q=w*wr; float cov=smoothstep(.40,1.05,sea)*.55;
     for(int L=0;L<2;L++){ vec2 g=L==0?vec2(23.,31.):vec2(41.,17.),u=q*(L==0?mat2(.96,.28,-.28,.96):mat2(.92,-.39,.39,.92)); u.x-=uTime*(L==0?1.1:.7); vec2 c=floor(u/g); vec4 r=fract(sin(vec4(dot(c,vec2(127.1,311.7)),dot(c,vec2(269.5,183.3)),dot(c,vec2(419.2,371.9)),dot(c,vec2(73.7,157.3)))+float(L)*17.)*43758.5453); float age=fract(uTime*.13*(.7+.6*r.w)+r.z);
-      if(r.x*r.w*1.4+.02<cov*(.35+1.3*gust*gust)){ vec2 d=(fract(u/g)-.5)*g-(r.yz-.5)*g*.62; float sz=mix(.9,2.6,r.y*r.y)*(.45+age); d.x+=d.y*d.y*.05*(r.x-.3); float e=length(d/vec2(sz*.55,sz*1.9)); float t=texture(tNoise,(w+r.xy*90.)*.19).r*.7+texture(tNoise,w*.61).g*.5; foam=max(foam,smoothstep(1.,.25,e+t*.55-.2)*smoothstep(1.,.35,age)*smoothstep(0.,.12,age)); } }
+      if(r.x*r.w*1.4+.02<cov*(.35+1.3*gust*gust)){ vec2 d=(fract(u/g)-.5)*g-(r.yz-.5)*g*.62; float sz=mix(.9,2.6,r.y*r.y)*(.45+age); d.x+=d.y*d.y*.05*(r.x-.3); float e=length(d/vec2(sz*.55,sz*1.9)); float t=textureLod(tNoise,(w+r.xy*90.)*.19,fl).r*.7+textureLod(tNoise,w*.61,fl+1.7).g*.5; foam=max(foam,smoothstep(1.,.25,e+t*.55-.2)*smoothstep(1.,.35,age)*smoothstep(0.,.12,age)); } }
     foam*=smoothstep(4.,.8,foot)*.7; }
   if(shore<58.){
     // surf: broken lines of breakers that come and go along the shore, and a wet edge
