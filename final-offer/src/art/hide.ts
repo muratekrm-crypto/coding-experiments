@@ -71,7 +71,7 @@ function paintSheet(ctx: Ctx, s: Sheet, scale: number, look: Look): void {
     ctx.fillStyle = ctx.strokeStyle = '#140810'
     ctx.fill(shape, 'evenodd')
     if (weight) for (const run of runs) ctx.fill(contour(run, weight, seed))
-    if (look.pierced) pierce(ctx, s)
+    if (look.pierced) pierce(ctx, s, scale)
     return
   }
 
@@ -253,7 +253,8 @@ function area(pts: Pt[]): number {
 
 // ---- holes
 
-function pierce(ctx: Ctx, s: Sheet): void {
+/** With a scale, the hide is black and only the light behind it is seen: no burr, and a warm shine around every hole. */
+function pierce(ctx: Ctx, s: Sheet, black?: number): void {
   const path = new Path2D()
   let count = 0
   const punch = (x: number, y: number, r: number, shape: HoleShape, angle: number) => {
@@ -277,6 +278,15 @@ function pierce(ctx: Ctx, s: Sheet): void {
   ctx.save()
   ctx.lineJoin = 'round'
   ctx.globalCompositeOperation = 'source-atop'
+  if (black) {
+    ctx.shadowColor = '#ffb545'
+    ctx.fillStyle = ctx.strokeStyle = light
+    ctx.lineWidth = 0.9
+    for (const blur of [9, 4]) { ctx.shadowBlur = blur * black; ctx.fill(path) }
+    ctx.stroke(path)
+    ctx.restore()
+    return
+  }
   ctx.strokeStyle = 'rgba(255,226,150,.2)'
   for (const w of [5.5, 3.4]) { ctx.lineWidth = w; ctx.stroke(path) }
   ctx.globalCompositeOperation = 'source-over'

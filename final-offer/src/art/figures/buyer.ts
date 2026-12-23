@@ -17,7 +17,7 @@ const skin: Dye = ['#e39d69', '#bd7346']
 /** The holes of a seam, one after the other. */
 const along = (seam: string, at: number, until: number): Wave => {
   const { pts } = flatten(seam, 6)[0]!
-  return { d: limb(pts.map(([x, y]) => [x, y, 6])), from: pts[0]!, at, until, holes: true, soft: 8 }
+  return { d: limb(pts.map(([x, y]) => [x, y, 9])), from: pts[0]!, at, until, holes: true, soft: 8 }
 }
 const flood = (d: string | undefined, from: Pt, at: number, until: number): Wave => ({ ...(d && { d }), from, at, until })
 const woken = (art: Art, ...dawn: Wave[]): Sheet[] => sheets(art).map((s, i) => (i ? s : { ...s, dawn }))
@@ -37,7 +37,7 @@ const dots = (r: number, ...at: [number, number][]) => at.map(([x, y]) => ({ x, 
 const things = {
   /** Rıfat’s, where the lamps hang. */
   lamp: [
-    { d: loop('0,-20 11,-8 13,3 5,14! 0,22 -5,14! -13,3 -11,-8'), dye: 'madder', lines: [{ d: curve('-10,-8 0,-5 10,-8'), w: 1.4 }], holes: [{ x: 0, y: 3, r: 4.4, shape: 'star' }] },
+    { d: loop('0,-20 11,-8 13,3 5,14! 0,22 -5,14! -13,3 -11,-8'), dye: 'madder', lines: [{ d: curve('-10,-8 0,-5 10,-8'), w: 1.4 }], holes: [{ x: 0, y: 3, r: 5, shape: 'star' }] },
   ],
   /** Nazlı’s: a glass, and a thread of steam. */
   tea: [
@@ -225,7 +225,7 @@ const skirt: Record<string, Sheet> = {
   lap: coat(loop('-27,-12! 24,-12! 32,16 54,19 71,28 78,46 80,94! 62,98 45,94! 45,66 36,57! 8,55 -22,57! -30,82 -34,112! -50,116 -70,113! -64,80 -48,44 -34,16'), '-27,-12 -34,16 -48,44 -64,80 -70,113', '24,-12 32,16 54,19 71,28 78,46 80,94'),
 }
 
-const lampAt = { x: 11, y: -70, size: 0.95 }
+const lampAt = { x: 12, y: -70, size: 0.95 }
 const upperCells = {
   lamps: loop('-4,-110! 40,-110! 40,-41! -2,-36! -6,-60'), pots: loop('-50,-110! -4,-110! -6,-60 -2,-36! -50,-44!'),
   garden: loop('-50,-44! -2,-36! 0,30! -50,30!'), sugar: loop('-2,-36! 40,-41! 40,30! 0,30!'),
@@ -241,11 +241,11 @@ const body: Sheet = sew({
   ],
   holes: [{ x: -20, y: -26, r: 3.6, shape: 'moon' }, { x: -11, y: -12, r: 2.6, shape: 'star' }, { x: -23, y: -8, r: 2, shape: 'star' }],
   dawn: [
-    { d: oval(11, -67, 11), from: [11, -67], at: 0, until: 0.05, holes: true, soft: 5 },
-    flood(placed(things.lamp, lampAt)[0]!.d, [11, -67], 0.07, 0.15),
+    { d: oval(11.5, -67, 12.5), from: [12, -67], at: 0, until: 0.06, holes: true, soft: 10 },
+    flood(placed(things.lamp, lampAt)[0]!.d, [12, -67], 0.07, 0.15),
     flood(oval(26, -68, 9), [26, -68], 0.13, 0.17),
     ...upperSeams.map((seam) => along(seam, 0.14, 0.24)),
-    flood(upperCells.lamps, [11, -67], 0.26, 0.38), flood(oval(28, -36, 9), [28, -36], 0.3, 0.34), flood(oval(27, -6, 9), [27, -6], 0.36, 0.4),
+    flood(upperCells.lamps, [12, -67], 0.26, 0.38), flood(oval(28, -36, 9), [28, -36], 0.3, 0.34), flood(oval(27, -6, 9), [27, -6], 0.36, 0.4),
     flood(upperCells.sugar, [0, -38], 0.34, 0.44), flood(upperCells.garden, [0, -38], 0.4, 0.5), flood(upperCells.pots, [-4, -60], 0.44, 0.54),
   ],
 }, ...placed(things.lamp, lampAt))
@@ -419,8 +419,9 @@ const tea = over(seated, {
 /** One hand lets go and undoes the top button. */
 const untying = over(tea, { turn: { body: -1, head: -8, hat: -3, armB: -18, foreB: -126, handB: -14 }, show: { handB: 'pinch' } })
 const opened = over(tea, { turn: { head: 6 }, show: { collar: 'open' } })
-/** The hat goes back, and there is somebody. */
-const awake = over(opened, { turn: { body: 0, head: -3, hat: -15, brow: -9 }, show: { jaw: 'smile' }, lid: 0.2, under: 0.14, pupil: 1.2, look: [0.9, 0.05] })
+/** The hat goes back, and there is somebody; and then they open their eyes. */
+const lifted = over(opened, { turn: { body: 0, head: -3, hat: -15, brow: -9 }, show: { jaw: 'flat' } })
+const awake = over(lifted, { show: { jaw: 'smile' }, lid: 0.2, under: 0.14, pupil: 1.2, look: [0.9, 0.05] })
 const sip = over(opened, { turn: { body: 0, head: -9, hat: -10, armA: -14, foreA: -130, armB: -18, foreB: -120, handA: 26, handB: 20 }, lid: 0.8 })
 
 // Called back, with the door in front of them and the shop behind.
@@ -429,7 +430,7 @@ const glance = over(over(halted, back), { turn: { body: -2, head: 2 } })
 /** “Me?” */
 const me = over(buttoned, { turn: { body: -2, head: -3, hat: -7, armA: 6, foreA: -40, armB: -66, foreB: -146, handB: -10 }, show: { handB: 'heart' } })
 
-export const stances = { offer, purseUp, purseOpen, purseLook, buttoning, buttoned, halted, glance, me, seated, tea, untying, opened, awake, sip } satisfies Record<string, Pose>
+export const stances = { offer, purseUp, purseOpen, purseLook, buttoning, buttoned, halted, glance, me, seated, tea, untying, opened, lifted, awake, sip } satisfies Record<string, Pose>
 
 /**
  * The last minute of the week, from the moment they sit: `[seconds, stance]` for `rig.strike`, and `[seconds, light]` with
@@ -437,7 +438,7 @@ export const stances = { offer, purseUp, purseOpen, purseLook, buttoning, button
  */
 export const dawn = {
   seconds: 11,
-  stances: [[0, 'seated'], [0.6, 'tea'], [1.9, 'untying'], [2.8, 'opened'], [8.9, 'awake']],
+  stances: [[0, 'seated'], [0.6, 'tea'], [1.9, 'untying'], [2.8, 'opened'], [8.3, 'lifted'], [10, 'awake']],
   light: [[2.8, 0], [3.3, 0.06], [4.7, 0.06], [6, 0.32], [8.6, 0.8], [9.6, 0.95], [10.1, 1]],
 } satisfies { seconds: number; stances: [number, keyof typeof stances][]; light: [number, number][] }
 
