@@ -174,6 +174,7 @@ export class Hand {
     s.tile = s.other
     s.other = tile
     s.who = s.who ? 0 : 1
+    if (this.emit) this.emit({ e: 'who', who: s.who, by: this.by })
   }
   /** In a handshake: this shake pays so many times as much; every later one pays this much more. */
   pays(times: number | string): void { if (!this.mute && this.s.shook) this.s.shook.times *= this.times(times) }

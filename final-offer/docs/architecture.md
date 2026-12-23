@@ -125,7 +125,7 @@ The core narrates what it does; view, audio and spoken lines live from it (`Game
 |---|---|
 | start | `enter`, `runner` (numbers, 0 where there is none), `string` |
 | tricks | `play`, `struck`, `held`, `happen` (the nth time of how many), `swallow`, `draw`, `shuffle`, `card` (goes from one place to another), `grow`, `look`, `take`, `draught` |
-| price and feet | `price` (from, to, kind add/mul/set, x), `walk` (from, to, who, why), `blocked`, `carried`, `home` (tile, x, from, to), `carpet`, `pile` (glasses, empties, onlookers, extras), `mark`, `dice` |
+| price and feet | `price` (from, to, kind add/mul/set, x), `walk` (from, to, who, why), `who` (customers made of two: this one is moved from now on), `blocked`, `carried`, `home` (tile, x, from, to), `carpet`, `pile` (glasses, empties, onlookers, extras), `mark`, `dice` |
 | time | `bead`, `beads` (a string gets longer or shorter), `move`, `skipped` |
 | people | `rule` (somebody's rule acts), `soft` |
 | end | `reach` (hands meet), `shake`, `flip`, `hold`, `saved`, `break`, `leave`, `last`, `shout`, `turn` (they come back), `lost`, `dizzy`, `sold` |

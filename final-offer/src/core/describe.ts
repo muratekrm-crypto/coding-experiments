@@ -27,6 +27,7 @@ export interface Described {
 interface Numbers {
   /** Is there a table to count on? */
   table: boolean
+  strength: number
   get(name: string): Num
   /** The value now; undefined if something is counted and there is no table to count on. */
   value(num: Num): number | undefined
@@ -43,8 +44,8 @@ interface Numbers {
 const slot = /(\+|×)?\{(\w+)(?:\.(each|base|grow|then))?\}(%)?/g
 /** What only makes sense at a table: `(now +60)`. */
 const nowOnly = / ?\(now[^()]*\)/g
-/** `{beads} more bead(s)`: one bead, two beads. */
-const plural = /(\d[\d,.]*)([^\d.]*?)\(s\)/g
+/** `{beads} more bead(s)`: one bead, two beads; `{glasses} glass(es)`. */
+const plural = /(\d[\d,.]*)([^\d.]*?)\((e?s)\)/g
 const hasCoins = /\+\{\w+\}(?!%)/
 
 /** This trick at this table, as if it were played now. */
@@ -102,6 +103,7 @@ function atTable(t: Hand): Numbers {
   const step = { back: 1, closer: -1 } as const
   return {
     table: true,
+    strength,
     get: (name) => t.numbered(name),
     value: (num) => valueOf(num, t.now?.card.grown ?? 0, t),
     coins: (n, part) => printed(t, n) - (part ? printed(t, 0) : 0),
@@ -119,6 +121,7 @@ function atHome(n: Record<string, Num> | undefined, whose: string, day: number, 
   const known = (num: Num): number | undefined => (typeof num === 'number' ? num : num.per ? undefined : (num.base ?? 0))
   return {
     table: false,
+    strength,
     get(name) {
       const num = n?.[name]
       if (num === undefined) throw new Error(`${whose} has no number "${name}"`)
@@ -144,18 +147,19 @@ function fill(template: string, numbers: Numbers, money: Money): string {
     // A number that is typed in: coins of a rule, which has no names for its numbers.
     const num: Num = /^\d/.test(name) ? Number(name) : numbers.get(name)
     if (kind === '×' || percent) return factorText(numbers, num, part, percent !== undefined)
+    // Only the whole is rounded: a part of it may be half a step.
     const write = (n: number, one: boolean): string => {
       if (kind) return `+${money(Math.round(numbers.coins(n, one)))}`
-      return one && n % 1 ? short(n) : `${numbers.count(n, one ? '' : name)}`
+      return one ? short(n * numbers.strength) : `${numbers.count(n, name)}`
     }
     if (part) return write(partOf(num, part), true)
     const value = numbers.value(num)
     if (value !== undefined) return write(value, false)
     // Nothing to count on: +25 × [glass], [closer] 1 + [doubt].
     const { base = 0, each = 0, sign } = counted(num)
-    const many = !kind && each === 1 ? `[${sign}]` : `${write(each, true)} × [${sign}]`
+    const many = !kind && each * numbers.strength === 1 ? `[${sign}]` : `${write(each, true)} × [${sign}]`
     return base ? `${write(base, true)} ${kind ? many.replace('+', '+ ') : `+ ${many}`}` : many
-  }).replace(plural, (_, n: string, thing: string) => `${n}${thing}${n === '1' ? '' : 's'}`)
+  }).replace(plural, (_, n: string, thing: string, s: string) => `${n}${thing}${n === '1' ? '' : s}`)
 }
 
 type Part = 'each' | 'base' | 'grow' | 'then'

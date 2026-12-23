@@ -49,6 +49,10 @@ describe.each(tricks.map(({ id }) => id))('%s does what its card says', (id) => 
   })
 })
 
+it('a Loose Thread makes two of everything, in the words as well', () => {
+  for (const { id } of tricks) expect(describeTrick(id, { ribbon: 'loose' }, plain).text, id).not.toMatch(/(?<![\d.])([2-9]|\d\d+)( more)? (bead|Doubt|glass|onlooker|string|tile|time|trick)\b/)
+})
+
 /** `TEXTS=1 npx vitest run tests/content/words-1` prints every trick as a player reads it. */
 afterAll(() => {
   if (!process.env.TEXTS) return

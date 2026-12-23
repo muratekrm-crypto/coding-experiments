@@ -34,6 +34,8 @@ export type GameEvent =
   // price and feet
   | { e: 'price'; from: number; to: number; kind: 'add' | 'mul' | 'set'; x: number; by?: By }
   | { e: 'walk'; from: number; to: number; who: 0 | 1; why: WalkWhy; by?: By }
+  /** Customers made of two: from now on this one is moved. */
+  | { e: 'who'; who: 0 | 1; by?: By }
   /** Somebody or something stops them from leaving. */
   | { e: 'blocked'; tile: number; by: By }
   | { e: 'carried'; from: number; to: number; x: number }
@@ -47,6 +49,7 @@ export type GameEvent =
   | { e: 'dice'; n: number; got: number; by: By }
   // time
   | { e: 'bead'; string: number; bead: number; of: number; silent: boolean }
+  /** A string gets longer or shorter, is added (`from` 0) or taken away (`to` 0). */
   | { e: 'beads'; string: number; from: number; to: number; by?: By }
   | { e: 'move'; string: number; sign: string; n: number; by: By }
   | { e: 'skipped'; string: number; by: By }
@@ -60,7 +63,7 @@ export type GameEvent =
   | { e: 'hold'; n: number; r: number; risky: boolean; from: number; to: number }
   | { e: 'break'; from: number; to: number; tile: number }
   /** The grip would have broken, but somebody holds on. */
-  | { e: 'saved'; tile: number; by: By }
+  | { e: 'saved'; tile: number; other?: number; by: By }
   | { e: 'leave'; from: number; why: 'step' | 'beads' | 'trick' | 'end'; by?: By }
   | { e: 'last'; way: 'door' | 'grip'; price: number; half: number; full: number; of: number; hits: number }
   | { e: 'shout'; for: 'half' | 'full' }

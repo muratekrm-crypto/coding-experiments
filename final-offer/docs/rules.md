@@ -28,7 +28,7 @@ Numbers in `CAPS` live in one table, `src/core/tune.ts`.
 7. The hand is filled up to `HAND`. The new trick takes the place of the old one. If the pile is empty, the discard is shuffled into a new pile first. A hand with more tricks than `HAND` is simply not filled. Whatever else takes tricks out of your hand (Auntie Pockets, the wind): it is full again before your next decision.
 8. Unless the trick is Quick, beads fall: one, or as many as it says.
 
-**"Your last trick happens again"** (and the parrot, the uncle, the silence): the trick before this one does what it says one time, with its ribbon, with no extra times of its own, no bead, and it does not count as played. Tricks that repeat are never the last trick themselves. A trick that has grown is back to its first value by then; one that was held back happens as strong as it was when it was played.
+**"Your last trick happens again"** (and the parrot, the uncle, the silence): the trick before this one does what it says one time, with its ribbon, with no extra times of its own, no bead, and it does not count as played. Tricks that repeat are never the last trick themselves. A trick that has grown is back to its first value by then; one that was held back happens as strong as it was when it was played. Tricks you chose from your hand for it only count if they are in your hand at that moment.
 
 **Choices** are made when the trick is played. When a trick with a choice happens again, it uses the same choice; if that is impossible, nothing. A trick that happens without being played (The Speech) takes the choice marked in its data.
 
