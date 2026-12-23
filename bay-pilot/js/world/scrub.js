@@ -4,7 +4,6 @@ import { resetGL } from '../render/pass.js';
 import { CLIP_GLSL, REL_GLSL } from './clipmap.js';
 import { TREE_FRAG } from './trees.js';
 import { treeAtlas, ELEV } from './treeatlas.js';
-import { abs } from '../core/worker.js';
 
 // Bushes, low clumps and boulders of the open hills. Where the ground shader paints a patch of scrub,
 // a real bush stands in the first few hundred metres: the graphics card looks up photo, map and
@@ -44,7 +43,7 @@ export class Scrub {
     const air = Object.values(airports).map(a => { const x = a.rwy.flatMap(r => [r[2], r[4]]), z = a.rwy.flatMap(r => [r[3], r[5]]); return new THREE.Vector4(Math.min(...x) - 220, Math.min(...z) - 220, Math.max(...x) + 220, Math.max(...z) + 220); }).slice(0, 6); while (air.length < 6) air.push(new THREE.Vector4());
     this.e = engine; const q = engine.q, T = engine.terrain, r = engine.renderer, half = engine.touch || q.clip < 1536, a2c = q.samples > 0, N = this.n = Math.ceil(this.range * 2 / STEP), A = { value: null }, B = { value: null };
     const uni = { ...T.u, uAir: { value: air }, tTreeA: A, tTreeB: B, uTexS: { value: half ? new THREE.Vector2(1024, 512) : new THREE.Vector2(2048, 1024) }, uFar: this.far = { value: this.range }, uN: this.un = { value: N } };
-    treeAtlas(r, abs('data/fac/'), half, engine.touch ? 2 : 4, 'bush', 2048).then(([a, b]) => { A.value = a; B.value = b; this.on = true; resetGL(r); }, e => { this.off = true; console.warn('scrub', e); });
+    treeAtlas(r, engine.art, half, engine.touch ? 2 : 4, 'bush', 2048).then(([a, b]) => { A.value = a; B.value = b; this.on = true; resetGL(r); }, e => { this.off = true; console.warn('scrub', e); });
     const M = sh => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: uni, vertexShader: VERT(T.heightGLSL), fragmentShader: TREE_FRAG, defines: { BUSH: 1, ...(sh ? { SHADOW: 1 } : a2c ? { A2C: 1 } : {}) }, side: THREE.DoubleSide, alphaToCoverage: !sh && a2c });
     const g = this.g = new THREE.InstancedBufferGeometry(); g.setAttribute('aC', new THREE.BufferAttribute(new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), 2)); g.setIndex([0, 1, 3, 0, 3, 2]); g.instanceCount = N * N; g.boundingSphere = new THREE.Sphere();
     const add = (scene, m, ro) => { const s = new THREE.Mesh(g, m); s.frustumCulled = false; s.visible = false; s.renderOrder = ro; scene.add(s); return s; };

@@ -5,7 +5,6 @@ import { CLIP_GLSL, REL_GLSL } from './clipmap.js';
 import { resetGL } from '../render/pass.js';
 import { BlockStore, BLOCK, FETCH } from './blocks.js';
 import { treeAtlas, HALF, ELEV } from './treeatlas.js';
-import { abs } from '../core/worker.js';
 
 // Every tree of the 8 m canopy survey near the camera, as lit pictures of real tree models that
 // turn towards the viewer (or the sun, when drawn into a shadow map).
@@ -71,7 +70,7 @@ void main(){
 export class Trees {
   constructor(engine) {
     this.e = engine; const q = engine.q, r = engine.renderer; this.st = new BlockStore(r, q.treeRows, 2, 9); this.pend = new Set(); this.failed = new Map();
-    const A = { value: null }, B = { value: null }, half = engine.touch || q.clip < 1536; this.ready = treeAtlas(r, abs('data/fac/'), half, engine.touch ? 2 : 4).then(([a, b]) => { A.value = a; B.value = b; this.mesh.visible = true; this.on = true; resetGL(r); }, e => console.warn('trees', e));
+    const A = { value: null }, B = { value: null }, half = engine.touch || q.clip < 1536; this.ready = treeAtlas(r, engine.art, half, engine.touch ? 2 : 4).then(([a, b]) => { A.value = a; B.value = b; this.mesh.visible = true; this.on = true; resetGL(r); }, e => console.warn('trees', e));
     const uni = env({ tData: this.st.uniform, tTreeA: A, tTreeB: B, uTexS: { value: half ? new THREE.Vector2(2048, 512) : new THREE.Vector2(4096, 1024) }, tRel: U.tRel, uRel: U.uRel, tClip: U.tClip, uClip: U.uClip, uFar: this.uFar = { value: q.treeDist } }), a2c = q.samples > 0;
     const M = sh => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: uni, vertexShader: VERT, fragmentShader: TREE_FRAG, defines: sh ? { SHADOW: 1 } : a2c ? { A2C: 1 } : {}, side: THREE.DoubleSide, alphaToCoverage: !sh && a2c });
     const a = new Uint8Array(BLOCK * 16), ix = new Uint16Array(BLOCK * 6); for (let k = 0; k < BLOCK; k++) { for (let i = 0; i < 4; i++) a.set([i & 1, i >> 1, k, 0], (k * 4 + i) * 4); ix.set([k * 4, k * 4 + 1, k * 4 + 3, k * 4, k * 4 + 3, k * 4 + 2], k * 6); }
@@ -83,9 +82,9 @@ export class Trees {
   get pendingCount() { return this.pend.size + (this.on ? 0 : 1); }
   stream(pos) {
     if (this.pend.size) return; const { x, z } = pos; let best = null, bd = this.far + 400; const D = (fx, fz) => Math.hypot(Math.max(fx * 8192 - x, 0, x - fx * 8192 - 8192), Math.max(fz * 8192 - z, 0, z - fz * 8192 - 8192));
-    for (const [fx, fz] of this.e.index.tree) { const k = fx + ',' + fz; if (this.st.files.has(k) || (this.failed.get(k) || 0) > performance.now()) continue; const d = D(fx, fz); if (d < bd) { bd = d; best = [fx, fz, k]; } }
-    if (!best) return; const [fx, fz, key] = best; this.pend.add(key);
-    this.e.worker.run('trees', { url: abs(`data/tree/${fx}_${fz}.png`), fx, fz }).then(d => {
+    for (const [fx, fz, ...at] of this.e.index.tree) { const k = fx + ',' + fz; if (this.st.files.has(k) || (this.failed.get(k) || 0) > performance.now()) continue; const d = D(fx, fz); if (d < bd) { bd = d; best = [fx, fz, k, at]; } }
+    if (!best) return; const [fx, fz, key, at] = best; this.pend.add(key);
+    this.e.stock.part(at).then(data => this.e.worker.run('trees', { data, fx, fz })).then(d => {
       while (!this.st.add(key, d)) { let w = null, wd = -1; for (const k of this.st.files.keys()) { const [a, b] = k.split(',').map(Number), q = D(a, b); if (q > wd) { wd = q; w = k; } } if (!w || wd <= bd) { this.failed.set(key, performance.now() + 30000); break; } this.st.remove(w); }
     }, () => this.failed.set(key, performance.now() + 9000)).finally(() => this.pend.delete(key));
   }

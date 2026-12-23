@@ -67,7 +67,7 @@ js/world/            dünya: arazi, deniz ve üstünde duran her şey (aşağıd
 js/aircraft/         uçağın modeli, kokpit ve göstergeler
 js/sim/flight.js     uçuş fiziği
 js/game/             menü, görevler, ekran göstergeleri, kumanda, ses, kamera
-data/                hazır harita verisi (213 MB, uçarken yalnız gereken parçalar yüklenir)
+data/                hazır harita verisi (212 MB, uçarken yalnız gereken parçalar yüklenir)
 tools/               bu veriyi kaynaklardan yeniden üreten betikler
 tests/               uçuş fiziği ve görüntü kalitesi ayarı testleri
 dev.html             motoru menüsüz açan deneme sayfası (?x=&y=&z=&yaw=&hour=)

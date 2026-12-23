@@ -1,7 +1,6 @@
 import * as THREE from '../../vendor/three.min.js';
 import { U } from '../render/uniforms.js';
 import { resetGL } from '../render/pass.js';
-import { load } from '../core/net.js';
 
 // Aerial imagery as a clipmap: a texture array where layer L holds a window of
 // imagery at 2^L / 2 metres per texel, centred on the camera and addressed
@@ -12,9 +11,9 @@ import { load } from '../core/net.js';
 const T = 256;
 
 export class Clipmap {
-  constructor(renderer, sources, base, { size = 2048, levels = 8, aniso = 8, cache = 8, loads = 3, keep = 96, fine = 0.5, grey = false, tex = U.tClip, info = U.uClip } = {}) {
+  constructor(renderer, sources, files, { size = 2048, levels = 8, aniso = 8, cache = 8, loads = 3, fine = 0.5, grey = false, tex = U.tClip, info = U.uClip } = {}) {
     this.r = renderer; const gl = this.gl = renderer.getContext(); this.fine = fine; this.grey = grey; this.fmt = grey ? gl.RED : gl.RGBA;
-    this.N = size; this.nT = size / T; this.levels = levels; this.base = base; this.mips = 6;
+    this.N = size; this.nT = size / T; this.levels = levels; this.files = files; this.mips = 6;
     this.tex = gl.createTexture();
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.tex);
     gl.texStorage3D(gl.TEXTURE_2D_ARRAY, this.mips, grey ? gl.R8 : gl.SRGB8_ALPHA8, size, size, levels);
@@ -32,7 +31,7 @@ export class Clipmap {
       s.span = s.res * (s.n || 2048); const gx = Math.floor(s.x / s.span + 1e-6), gz = Math.floor(s.z / s.span + 1e-6);
       s.ox = s.x - gx * s.span; s.oz = s.z - gz * s.span; m.set(`${gx},${gz}`, s);
     }
-    this.cache = new Map(); this.cacheMax = cache; this.maxLoads = loads; this.files = new Map(); this.keep = keep * 1e6; this.kept = 0;   // open photos; files, up to `keep` MB
+    this.cache = new Map(); this.cacheMax = cache; this.maxLoads = loads;   // open photos
     this.queue = []; this.ready = []; this.active = this.loading = this.opened = this.failed = 0; this.eager = false;   // eager: do not wait for the next frame
   }
   res(l) { return this.fine * 2 ** l; }
@@ -101,18 +100,11 @@ export class Clipmap {
       if (c && c.tx === tx && c.tz === tz && !c.own) { this.fill(c); this.cascade(c); }
     }
   }
-  // the photo files as they came, so that coming back to a place needs no second download
-  file(f) {
-    let e = this.files.get(f); if (e) { this.files.delete(f); this.files.set(f, e); return e.p; }
-    e = { n: 0, p: load(this.base + f, 3).then(r => r.blob()) }; this.files.set(f, e);
-    e.p.then(b => { e.n = b.size; this.kept += b.size; for (const [k, v] of this.files) { if (this.kept <= this.keep) break; if (v !== e && v.n) { this.kept -= v.n; this.files.delete(k); } } }, () => this.files.delete(f));
-    return e.p;
-  }
   // unpack a photo: 16 MB each, so only a few at a time
   open(src) {
-    const e = { refs: 0, bmp: null }; this.cache.set(src.f, e); this.loading++; this.opened++;
-    this.file(src.f).then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
-      .then(b => { e.bmp = b; src.retry = 0; }, err => { const q = this.files.get(src.f); if (q) { this.kept -= q.n; this.files.delete(src.f); } this.failed++; this.lastError = String(err); this.cache.delete(src.f); src.retry = performance.now() + 4000; })
+    const e = { refs: 0, bmp: null }; this.cache.set(src, e); this.loading++; this.opened++;
+    this.files.part(src.at, 'image/webp').then(b => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
+      .then(b => { e.bmp = b; src.retry = 0; }, err => { this.files.drop(src.at[0]); this.failed++; this.lastError = String(err); this.cache.delete(src); src.retry = performance.now() + 4000; })
       .finally(() => { this.loading--; if (this.eager) this.pump(); });
   }
   // room for one more photo: drops the one that has not been needed for longest
@@ -124,17 +116,17 @@ export class Clipmap {
   pump() {
     const now = performance.now(), idle = s => !s.busy && !s.own && s.retry <= now, wanted = new Set();
     for (const s of this.queue) {   // first every tile that the open photos can give
-      const f = s.src.f, e = this.cache.get(f); if (!e || !idle(s)) continue; wanted.add(f);
+      const f = s.src, e = this.cache.get(f); if (!e || !idle(s)) continue; wanted.add(f);
       if (e.bmp && this.active < 10 && this.ready.length < 40) this.cut(s, e);
     }
     for (const s of this.queue) {   // then the next photos, the most important first
-      if (this.loading >= this.maxLoads) break; if (!idle(s) || this.cache.has(s.src.f) || s.src.retry > now) continue;
-      if (!this.room(wanted)) break; wanted.add(s.src.f); this.open(s.src);
+      if (this.loading >= this.maxLoads) break; if (!idle(s) || this.cache.has(s.src) || s.src.retry > now) continue;
+      if (!this.room(wanted)) break; wanted.add(s.src); this.open(s.src);
     }
   }
   cut(s, e) {
     const src = s.src, w = T * this.res(s.l), px = w / src.res, sx = (s.tx * w - src.x) / src.res, sy = (s.tz * w - src.z) / src.res;
-    s.busy = true; this.active++; e.refs++; this.cache.delete(src.f); this.cache.set(src.f, e);
+    s.busy = true; this.active++; e.refs++; this.cache.delete(src); this.cache.set(src, e);
     createImageBitmap(e.bmp, sx, sy, px, px, { premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(px !== T ? { resizeWidth: T, resizeHeight: T, resizeQuality: 'medium' } : {}) })
       .then(b => { this.ready.push([s, b]); }, err => { this.lastError = String(err); s.retry = performance.now() + 4000; s.busy = false; })
       .finally(() => { this.active--; e.refs--; if (this.eager) this.pump(); });
@@ -157,7 +149,7 @@ export class Clipmap {
     resetGL(this.r); return n;
   }
   get pendingCount() { let n = this.ready.length; for (const s of this.queue) if (!s.own && !s.retry && !s.src.retry) n++; return n; }
-  dispose() { this.queue = []; this.files.clear(); this.gl.deleteTexture(this.tex); this.gl.deleteFramebuffer(this.fr); this.gl.deleteFramebuffer(this.fd); for (const e of this.cache.values()) e.bmp?.close(); }
+  dispose() { this.queue = []; this.gl.deleteTexture(this.tex); this.gl.deleteFramebuffer(this.fr); this.gl.deleteFramebuffer(this.fd); for (const e of this.cache.values()) e.bmp?.close(); }
 }
 
 // Imagery lookup with explicit gradients, blending to the next level near the window edge

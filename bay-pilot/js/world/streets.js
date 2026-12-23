@@ -2,7 +2,6 @@ import * as THREE from '../../vendor/three.min.js';
 import { U } from '../render/uniforms.js';
 import { HEAD } from '../render/glsl.js';
 import { SEG, CELL, CN } from './streetdata.js';
-import { abs } from '../core/worker.js';
 import { PARK_GLSL, STALL, AISLE } from './parked.js';
 
 // Streets are not painted into the photo: a small map around the camera holds, for every
@@ -14,7 +13,7 @@ const res = l => l ? 4 : 1;
 
 export class Streets {
   constructor(engine) {
-    this.e = engine; this.files = new Map(); this.busy = new Map(); this.bad = new Map(); this.have = new Set(engine.index.road.map(([a, b]) => a + ',' + b));
+    this.e = engine; this.files = new Map(); this.busy = new Map(); this.bad = new Map(); this.have = new Map(engine.index.road.map(([a, b, ...at]) => [a + ',' + b, at]));
     this.slots = Array.from({ length: LV }, () => new Array(NT * NT).fill(null)); this.queue = []; this.waiting = 0;
     this.rt = new THREE.WebGLRenderTarget(N, N * LV, { format: THREE.RGBAIntegerFormat, type: THREE.UnsignedShortType, internalFormat: 'RGBA16UI', minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, depthBuffer: true, generateMipmaps: false }); this.rt.scissorTest = true;
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 1, 0, -1, 1, 1, 1]), 2)); g.setIndex([0, 1, 2, 2, 1, 3]);
@@ -39,7 +38,7 @@ export class Streets {
   }
   fetch(k, a, b) {
     if (this.busy.has(k) || this.busy.size > 2 || (this.bad.get(k) || 0) > performance.now()) return;
-    this.busy.set(k, this.e.worker.run('streets', { url: abs(`data/road/${a}_${b}.png`), fx: a, fz: b }).then(r => { r.stamp = new Uint32Array(r.seg.length / SEG); this.files.set(k, r); }, () => this.bad.set(k, performance.now() + 8000)).finally(() => this.busy.delete(k)));
+    this.busy.set(k, this.e.stock.part(this.have.get(k)).then(data => this.e.worker.run('streets', { data, fx: a, fz: b })).then(r => { r.stamp = new Uint32Array(r.seg.length / SEG); this.files.set(k, r); }, () => this.bad.set(k, performance.now() + 8000)).finally(() => this.busy.delete(k)));
   }
   update(dt, cam, e) {
     for (let l = 0; l < LV; l++) { const w = T * res(l), x0 = Math.round(cam.x / w) - NT / 2, z0 = Math.round(cam.z / w) - NT / 2; for (let j = 0; j < NT; j++) for (let i = 0; i < NT; i++) { const tx = x0 + i, tz = z0 + j, si = ((tx % NT) + NT) % NT, sj = ((tz % NT) + NT) % NT, k = sj * NT + si, s = this.slots[l][k]; if (s && s.tx === tx && s.tz === tz) continue; if (s) s.dead = true; const n = this.slots[l][k] = { l, tx, tz, si, sj }; this.queue.push(n); } }

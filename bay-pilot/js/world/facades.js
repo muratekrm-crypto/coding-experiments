@@ -1,15 +1,14 @@
 import * as THREE from '../../vendor/three.min.js';
 import { U } from '../render/uniforms.js';
 import { fsMaterial, runPass } from '../render/pass.js';
-import { load } from '../core/net.js';
 import { LAYERS, PLAN_GLSL } from './plan.js';
 
 // Pictures of house fronts, tower fronts and roof coverings, one square each, kept in two
 // texture arrays: colour with corner shade, and glass, paint, tilt. Walls near and far use
 // the same squares, so a house keeps its windows when it turns from a box into a model.
 const ACROSS = 8;
-export async function loadFacades(renderer, base, size, aniso = 4) {
-  const get = async k => { const b = await createImageBitmap(await (await load(`${base}fac${size}_${k}.webp`)).blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); const t = new THREE.Texture(b); if (k !== 'c') { t.format = THREE.RedFormat; t.internalFormat = 'R8'; t.unpackAlignment = 1; } t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; };
+export async function loadFacades(renderer, art, size, aniso = 4) {
+  const get = async k => { const b = await createImageBitmap(await art(`fac${size}_${k}`), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); const t = new THREE.Texture(b); if (k !== 'c') { t.format = THREE.RedFormat; t.internalFormat = 'R8'; t.unpackAlignment = 1; } t.flipY = false; t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.NearestFilter; t.needsUpdate = true; return t; };
   const K = ['c', 'ao', 'gl', 'pt', 'nx', 'ny'], T = await Promise.all(K.map(get)), S = Object.fromEntries(K.map((k, i) => [k, { value: T[i] }]));
   const target = srgb => new THREE.WebGLArrayRenderTarget(size, size, LAYERS, { type: THREE.UnsignedByteType, format: THREE.RGBAFormat, colorSpace: srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace, internalFormat: srgb ? 'SRGB8_ALPHA8' : 'RGBA8', depthBuffer: false, generateMipmaps: false, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, anisotropy: aniso });
   const at = { value: new THREE.Vector2() }, P = `ivec2 p=ivec2(int(gl_FragCoord.x),${size - 1}-int(gl_FragCoord.y))+ivec2(at);`, pass = (t, m) => { for (let k = 0; k < LAYERS; k++) { t.texture.generateMipmaps = k === LAYERS - 1; at.value.set(k % ACROSS * size, Math.floor(k / ACROSS) * size); runPass(renderer, m, t, k); } m.dispose(); };

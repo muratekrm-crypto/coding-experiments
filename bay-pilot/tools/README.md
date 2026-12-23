@@ -42,6 +42,7 @@ python tools/pack_streets.py gap 0 1 && python tools/pack_streets.py pack
 python tools/build_trees.py 0 1 && python tools/pack_trees.py 0 1
 
 # 5. data/ klasörüne yerleştirme, harita çizimi, kapılardaki körükler
+#    (cepheler ve ağaç resimleri de burada pakete girer; önce aşağıdaki bölüm)
 python tools/build_index.py && python tools/make_chart.py
 node tools/gate_walls.mjs .
 
@@ -73,9 +74,9 @@ for k in broad fir cypress euca street oak palm pine; do python tools/bake/trees
 for c in 0 1 2 3 4 5 6 7; do python tools/bake/bush.py $c 256 24 2 bake/bush256; done
 
 python tools/build_ground.py assets bake/scrub out/ground.webp && cp out/ground.webp data/gnd/
-python tools/build_facades.py assets bake/fac out/fac && cp out/fac/*.webp data/fac/
-python tools/build_trees_atlas.py bake/tree out/tree_atlas && cp out/tree_atlas/tree_?.webp data/fac/
-python tools/build_bush_atlas.py bake/bush256 out/bush && cp out/bush/bush_?.webp data/fac/
+python tools/build_facades.py assets bake/fac out/fac
+python tools/build_trees_atlas.py bake/tree out/tree
+python tools/build_bush_atlas.py bake/bush256 out/bush
 ```
 
 ## Ne nereden gelir
@@ -84,18 +85,26 @@ python tools/build_bush_atlas.py bake/bush256 out/bush && cp out/bush/bush_?.web
 | --- | --- | --- |
 | `fetch_img`, `fetch_half`, `fetch_more`, `fetch_fields`, `fetch_far`, `encode_img`, `enc_more` | NAIP (Microsoft Planetary Computer) | `data/img` |
 | `get_dem`, `build_dem` | USGS 3DEP | `data/dem` |
-| `fetch_relief`, `build_relief` | USGS 3DEP, 1 m lazer taraması | `data/rel` |
+| `fetch_relief`, `build_relief` | USGS 3DEP, 1 m lazer taraması | `data/near` |
 | `get_overture`, `build_buildings` | Overture Maps | `data/bld` |
 | `get_roads`, `pack_roads` | Overture Maps | `data/roads.png`, `data/bridges.json` |
-| `pack_streets` | Overture Maps; genişlikler evlerin arasına sığdırılır | `data/road` |
+| `pack_streets` | Overture Maps; genişlikler evlerin arasına sığdırılır | `data/near` |
 | `dump_seg`, `heights`, `build_decks` | sokak haritası ve arazi | `data/raised.png` |
 | `pack_airports`, `gate_walls` | Overture Maps | `data/airports.json` |
 | `get_land`, `build_land` | Overture Maps ve hava fotoğrafı | `data/gnd/land*.webp` |
 | `fetch_port`, `find_containers`, `find_boats`, `build_site` | hava fotoğrafı ve Overture Maps | `data/site.png` |
-| `build_trees`, `pack_trees` | Meta / WRI kanopi yüksekliği | `data/tree` |
-| `bake/*`, `build_facades`, `build_ground`, `build_trees_atlas`, `build_bush_atlas` | Poly Haven, ambientCG (CC0) ve bu betiklerde kurulan modeller | `data/fac`, `data/gnd/ground.webp` |
+| `build_trees`, `pack_trees` | Meta / WRI kanopi yüksekliği | `data/near` |
+| `bake/*`, `build_facades`, `build_ground`, `build_trees_atlas`, `build_bush_atlas` | Poly Haven, ambientCG (CC0) ve bu betiklerde kurulan modeller | `data/art`, `data/gnd/ground.webp` |
 | `make_chart` | yukarıdakilerin hepsi | `data/chart.webp` |
 
-`dem`, `bld`, `tree`, `road`, `roads.png`, `site.png` ve `raised.png` içindeki PNG dosyaları resim
-değildir; sıkıştırılmış sayı taşırlar. Açan kod `js/core/pack.js`, çözen kod `js/workers/jobs.js`
-ve oradan çağrılan `*data.js` dosyalarıdır.
+## Dosyaların biçimi
+
+PNG dosyaları resim değildir; sıkıştırılmış sayı taşırlar. Açan kod `js/core/pack.js`, çözen kod
+`js/workers/jobs.js` ve oradan çağrılan `*data.js` dosyalarıdır.
+
+Yayınlanan sayfa en çok 512 dosya taşıyabildiği için `build_index.py` birlikte gereken küçük dosyaları
+tek dosyada toplar: 0,5 m'lik fotoğraflar dörder, 1 m'likler ikişer; ince kabartma, sokaklar ve ağaçlar
+8192 m'lik kare başına bir dosya (`data/near`); cepheler ve bitki resimleri `data/art`. Paketler geçerli
+WebP resimleridir: açınca içindekilerin küçük bir görünümü çıkar, asıl dosyalar arkadaki ek bölümlerdedir.
+Neyin hangi dosyanın kaçıncı baytında olduğu `data/index.json` içinde yazar; okuyan kod `js/core/net.js`
+içindeki `Files` sınıfıdır.

@@ -16,7 +16,7 @@ import { loadLand } from './world/land.js';
 import { loadFacades } from './world/facades.js';
 import { makeWaves, makeNoise } from './world/water.js';
 import { DataWorker, abs } from './core/worker.js';
-import { load } from './core/net.js';
+import { load, Files } from './core/net.js';
 import { PRESETS, NAMES, LIVE, choose, gpuName, handheld } from './core/quality.js';
 import { clamp, smooth } from './core/geo.js';
 
@@ -44,11 +44,11 @@ export class Engine {
   setTime(hour, day = this.day) { this.hour = hour; this.day = day; sunDirection(hour, day, U.uSunTrue.value); const s = U.uSunTrue.value; const a = Math.atan2(-s.x, -s.z) + 0.6, e = clamp(0.75 - s.y * 0.5, 0.35, 1.1); U.uMoonDir.value.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)); U.uNight.value = smooth(0.04, -0.09, s.y); }
 
   async load(progress = () => { }) {
-    const idx = this.index = await (await load(abs('data/index.json'))).json(); const w = this.worker = new DataWorker(); let done = 0; const total = 5; const step = (label) => progress(++done / total, label); this.grids = {};
-    const names = ['hi', 'core', 'far'], fronts = loadFacades(this.renderer, abs('data/fac/'), this.maxTex < 4096 || this.touch || this.q.clip < 1536 ? 256 : 512, this.touch ? 2 : 8).catch(e => console.warn('fronts', e)); await Promise.all(names.map(async n => { const g = idx.dem[n], r = await w.run('dem', { url: abs(`data/dem/${n}.png`), g, name: n }); this.grids[n] = { ...g, data: r.data }; step('Arazi'); }));
+    const idx = this.index = await (await load(abs('data/index.json'))).json(); const w = this.worker = new DataWorker(), at = L => L.map(([res, x, z, ...at]) => ({ res, x, z, at })), stock = this.stock = new Files(abs('data/'), idx.files, this.touch ? 14e6 : 28e6); this.art = k => stock.part(idx.art[k], 'image/webp'); let done = 0; const total = 5; const step = (label) => progress(++done / total, label); this.grids = {};
+    const names = ['hi', 'core', 'far'], fronts = loadFacades(this.renderer, this.art, this.maxTex < 4096 || this.touch || this.q.clip < 1536 ? 256 : 512, this.touch ? 2 : 8).catch(e => console.warn('fronts', e)); await Promise.all(names.map(async n => { const g = idx.dem[n], r = await w.run('dem', { url: abs(`data/dem/${n}.png`), g, name: n }); this.grids[n] = { ...g, data: r.data }; step('Arazi'); }));
     this.terrain = new Terrain(this.grids); this.scene.add(this.terrain.init(this.renderer, { useHi: this.q.useHi, r0: this.q.terrainR0 }));
-    this.clip = new Clipmap(this.renderer, idx.img.map(([res, x, z]) => ({ res, x, z, f: `data/img/${res}_${x}_${z}.webp` })), abs('./'), { size: this.q.clip, levels: this.q.clip < 2048 ? 10 : 9, aniso: this.q.aniso, cache: this.touch ? 5 : 8, loads: this.touch ? 3 : 4, keep: this.touch ? 32 : 96 });
-    this.relief = new Clipmap(this.renderer, idx.rel.map(([res, x, z]) => ({ res, x, z, n: 1024, f: `data/rel/${res}_${x}_${z}.webp` })), abs('./'), { size: this.q.clip < 1536 ? 1536 : 2048, levels: 2, aniso: 1, cache: this.touch ? 6 : 9, loads: 2, keep: 16, fine: 2, grey: true, tex: U.tRel, info: U.uRel });
+    this.clip = new Clipmap(this.renderer, at(idx.img), new Files(abs('data/'), idx.files, this.touch ? 34e6 : 100e6), { size: this.q.clip, levels: this.q.clip < 2048 ? 10 : 9, aniso: this.q.aniso, cache: this.touch ? 5 : 8, loads: this.touch ? 3 : 4 });
+    this.relief = new Clipmap(this.renderer, at(idx.rel).map(s => ({ ...s, n: 1024 })), stock, { size: this.q.clip < 1536 ? 1536 : 2048, levels: 2, aniso: 1, cache: this.touch ? 6 : 9, loads: 2, fine: 2, grey: true, tex: U.tRel, info: U.uRel });
     loadLand(this.renderer, abs('data/gnd/'), this.touch || this.maxTex < 4096, this.touch ? 1 : 4).then(() => resetGL(this.renderer), () => { });
     loadGround(this.renderer, abs('data/gnd/ground.webp'), this.touch ? 2 : 6).then(() => resetGL(this.renderer), () => { });
     if (this.maxTex >= 2048) this.streets = this.add(new Streets(this));
