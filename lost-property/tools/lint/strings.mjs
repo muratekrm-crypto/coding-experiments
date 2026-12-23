@@ -55,7 +55,7 @@ export function lintStrings(root, { forbidden = [], allow = {} } = {}) {
       const free = Object.entries(allow).filter(([k]) => key.startsWith(k)).flatMap(([, v]) => v), excerpt = text.length > 70 ? `${text.slice(0, 67)}…` : text;
       for (const [id, what, test] of RULES) if (!free.includes(id) && test(text)) say(key, `${what}: «${excerpt}»`);
       if (!free.includes('words')) for (const [w, re, better] of OLD) if (re.test(text)) say(key, `"${w}" is not a word of 1926 (${better}): «${excerpt}»`);
-      for (const [, re] of banned) if (re.test(text)) say(key, `forbidden word "${re.exec(text)[0]}": «${excerpt}»`);
+      if (!free.includes('forbidden')) for (const [, re] of banned) if (re.test(text)) say(key, `forbidden word "${re.exec(text)[0]}": «${excerpt}»`);
     }
   }
   return { bad, note: `${count} texts` };
