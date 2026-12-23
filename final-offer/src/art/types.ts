@@ -52,6 +52,8 @@ export interface Sheet {
   ink?: number
   /** How dark the dye gathers along the edge: 1 is normal, 0 is flat paint without any skin (eyes, light). */
   edge?: number
+  /** Light goes through it even where a whole figure is black: a glass of tea in dark hands. */
+  lit?: boolean
   /** Which piece of skin it is cut from. By default the outline decides; the same number keeps clouds and wobble alike in sheets of several sizes. */
   seed?: number
 }
@@ -121,6 +123,8 @@ export interface Part {
   travel?: readonly [number, number]
   /** Seconds this part and everything on it lag behind the mood: second figures, animals. */
   late?: number
+  /** Can be pulled out along its own y axis, like a sleeve: how long it is drawn. `rig.stretch` sets the length, and whatever is tied to it goes along. */
+  long?: number
 }
 
 export interface FigureDef {
@@ -136,6 +140,10 @@ export interface FigureDef {
   acts?: Record<string, Act>
   /** Breaths per second and depth (1 is normal). */
   breath?: readonly [rate: number, depth: number]
+  /** Moves this many times slower and with less swing than others; what dangles (`loose` near 1) stays as it is. */
+  calm?: number
+  /** Does not hop from place to place but glides, without a footfall. */
+  glides?: boolean
   /** The light does not go through: painted black, without holes, until the view says otherwise. */
   unlit?: boolean
 }

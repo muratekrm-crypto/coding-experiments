@@ -31,7 +31,9 @@ export interface Rig {
   /** Shows another piece of a part, whatever the mood says; null gives it back. */
   swap(part: string, piece: string | null): void
   kick(act: string, strength?: number): void
-  /** Hops to x. */
+  /** Pulls parts with a drawn length out to this many pixels in all; several of one role share it. Null gives the drawn length back. */
+  stretch(part: string, length: number | null): void
+  /** Hops or glides to x. */
   travel(x: number, seconds: number): void
   step(dt: number): void
   /** Jumps to where everything comes to rest. */
@@ -55,8 +57,12 @@ interface Joint {
   /** What being thrown about adds to the angle, and the most it may add. */
   sway: Spring; most: number
   stiff: number; damp: number; loose: number
+  /** How many times slower than usual. */
+  slow: number
   /** Centre of mass, for swinging. */
   mass: readonly [number, number]
+  /** How far it is pulled out, 1 as drawn. */
+  pulled: number
   /** Angles in the world, its own and its parent's; place and speed of the pivot one tick ago. */
   world: number; above: number; px: number; py: number; vx: number; vy: number
   ground: Ground | undefined
@@ -171,9 +177,14 @@ export function createRig(def: FigureDef, mood: MoodId = 'curious'): Rig {
     const hop = ground.hops[0]
     if (hop) {
       // Walking rocks from one foot to the other and leans into the way.
-      if (!hop.time) j.angle.speed += Math.sign(hop.to - hop.from) * (ground.hops.length % 2 ? 2.6 : -0.9)
+      if (!hop.time && !def.glides) j.angle.speed += Math.sign(hop.to - hop.from) * (ground.hops.length % 2 ? 2.6 : -0.9)
       hop.time += tick
       const s = Math.min(1, hop.time / hop.length)
+      if (def.glides) {
+        ground.x = hop.from + (hop.to - hop.from) * s * s * (3 - 2 * s)
+        if (s >= 1) ground.hops.shift()
+        return
+      }
       ground.x = hop.from + (hop.to - hop.from) * s
       ground.up = 4 * hop.height * s * (1 - s)
       if (s >= 1) {
@@ -195,8 +206,8 @@ export function createRig(def: FigureDef, mood: MoodId = 'curious'): Rig {
     pull(angle, j.stiff, j.damp)
     pull(j.sway, j.stiff, j.damp)
     angle.goal = goal
-    pull(j.x, 3600, 84)
-    pull(j.y, 3600, 84)
+    pull(j.x, 3600 / j.slow ** 2, 84 / j.slow)
+    pull(j.y, 3600 / j.slow ** 2, 84 / j.slow)
     pull(j.size, 2600, 70)
 
     // Late: a part keeps its direction for a moment while the one it is tied to turns, and is thrown by its pivot.
@@ -225,7 +236,7 @@ export function createRig(def: FigureDef, mood: MoodId = 'curious'): Rig {
       return
     }
     const p = parent!.m
-    const x = part.at[0] + j.x.at, y = part.at[1] + j.y.at
+    const x = part.at[0] + j.x.at, y = part.at[1] * parent!.pulled + j.y.at
     m[0] = p[0] * cos + p[2] * sin; m[1] = p[1] * cos + p[3] * sin
     m[2] = p[2] * cos - p[0] * sin; m[3] = p[3] * cos - p[1] * sin
     m[4] = p[0] * x + p[2] * y + p[4]; m[5] = p[1] * x + p[3] * y + p[5]
@@ -235,7 +246,7 @@ export function createRig(def: FigureDef, mood: MoodId = 'curious'): Rig {
     for (const j of joints) {
       if (!j.shown) continue
       const m = j.shown.m, size = j.size.at
-      for (let i = 0; i < 6; i++) m[i] = j.m[i]! * (i < 4 ? size : 1)
+      for (let i = 0; i < 6; i++) m[i] = j.m[i]! * (i < 2 ? size : i < 4 ? size * j.pulled : 1)
       if (j.role === 'lid') blink(j, m)
     }
   }
@@ -301,11 +312,16 @@ export function createRig(def: FigureDef, mood: MoodId = 'curious'): Rig {
         startBeat(g, 0)
       })
     },
+    stretch(name, length) {
+      const parts = joints.filter((j) => j.part.long && (j.part.id === name || j.role === name))
+      if (!parts.length) throw new Error(`rig ${def.id}: nothing to stretch called "${name}"`)
+      for (const j of parts) j.pulled = length === null ? 1 : length / parts.length / j.part.long!
+    },
     travel(x, seconds) {
       for (const j of joints) {
         if (!j.ground) continue
         const start = { from: j.ground.x }
-        const count = Math.max(1, Math.round(Math.abs(x - start.from) / 70))
+        const count = def.glides ? 1 : Math.max(1, Math.round(Math.abs(x - start.from) / 70))
         const go = () => {
           const length = seconds / count
           const height = Math.min(30, 7 + 130 * length * length)
@@ -338,7 +354,7 @@ function buildJoints(def: FigureDef, mood: MoodId, groups: Map<number, Group>): 
     for (const part of ready) {
       if (made.has(part.id)) throw new Error(`rig ${def.id}: two parts called "${part.id}"`)
       const parent = isGround(part) ? undefined : made.get(part.on ?? 'stand')
-      made.set(part.id, jointOf(part, parent, groupFor(groups, (parent?.group.late ?? 0) + (part.late ?? 0), mood)))
+      made.set(part.id, jointOf(part, parent, groupFor(groups, (parent?.group.late ?? 0) + (part.late ?? 0), mood), def.calm))
     }
     left = left.filter((p) => !made.has(p.id))
   }
@@ -355,18 +371,19 @@ function groupFor(groups: Map<number, Group>, late: number, mood: MoodId): Group
   return g
 }
 
-function jointOf(part: Part, parent: Joint | undefined, group: Group): Joint {
+function jointOf(part: Part, parent: Joint | undefined, group: Group, calm = 1): Joint {
   const role = roleOf(part)
   const loose = part.loose ?? usualLoose(role)
-  const pace = 2 * Math.PI * (1.5 + 6.5 * (1 - loose) ** 1.3)
+  const slow = 1 + (calm - 1) * (1 - loose)
+  const pace = (2 * Math.PI * (1.5 + 6.5 * (1 - loose) ** 1.3)) / slow
   const m: Matrix = [1, 0, 0, 1, 0, 0]
   return {
-    part, role, parent, group, m, loose,
+    part, role, parent, group, m, loose, slow,
     shown: part.art ? { part, piece: pieceFor(part, undefined), m: [1, 0, 0, 1, 0, 0] } : undefined,
     angle: spring(0), x: spring(0), y: spring(0), size: spring(1),
     sway: spring(0), most: part.hang ? 1.1 : 0.1 + 0.5 * loose,
-    stiff: pace * pace, damp: 2 * (0.66 - 0.44 * loose) * pace,
-    mass: massOf(part),
+    stiff: pace * pace, damp: 2 * Math.min(1, (0.66 - 0.44 * loose) * slow) * pace,
+    mass: massOf(part), pulled: 1,
     world: 0, above: 0, px: 0, py: 0, vx: 0, vy: 0,
     ground: isGround(part) ? { hops: [], x: 0, up: 0, squash: spring(0) } : undefined,
   }

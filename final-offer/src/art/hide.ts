@@ -65,7 +65,7 @@ function paintSheet(ctx: Ctx, s: Sheet, scale: number, look: Look): void {
   const box = boxOf(runs)
   const weight = s.ink ?? 4
 
-  if (look.dark) {
+  if (look.dark && !s.lit) {
     ctx.fillStyle = ctx.strokeStyle = '#140810'
     ctx.fill(shape, 'evenodd')
     if (weight) for (const run of runs) ctx.fill(contour(run, weight, seed))
