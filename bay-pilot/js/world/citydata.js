@@ -2,7 +2,7 @@
 // share one idea: every primitive is a single RGBA32UI texel, and an instance
 // draws a whole block of 64 of them, so the city needs only a few draw calls.
 import earcut from '../../vendor/earcut.js';
-import { planBox, planPoly } from './plan.js';
+import { planBox, planPoly, book } from './plan.js';
 
 export const BLOCK = 64, CHUNK = 1024;
 const HALF = 512;
@@ -26,8 +26,8 @@ export function decodeCity(u8, ground) {
     let x = 0, z = 0, b = 0; const near = [], far = [];
     for (let i = 0; i < c.n; i++, k++) {
       x += zz(col[0][0][k] | col[0][1][k] << 8 | col[0][2][k] << 16); z += zz(col[1][0][k] | col[1][1][k] << 8 | col[1][2][k] << 16); b += zz(col[6][0][k] | col[6][1][k] << 8);
-      const w = col[2][0][k], d = col[3][0][k], a = col[4][0][k] | col[4][1][k] << 8, h = col[5][0][k], seed = col[7][0][k], X = x / 32, Z = z / 32, r = Math.hypot(w, d) / 8, base = b / 10 - 20;
-      const it = [X - r, X + r, Z - r, Z + r, base, base + h / 4 + 4, (x | z << 16) >>> 0, (w | d << 8 | h << 16 | seed << 24) >>> 0, (b | (a & 1023) << 16 | (a >> 10 & 3) << 26 | (a >> 13 & 7) << 28) >>> 0, planBox(a >> 13 & 7, seed, c.x + X, c.z + Z, w / 4, d / 4, h / 4, a >> 10 & 3, (a >> 13 & 7) < 3 && ground ? ground(c.x + X + Math.sin((a & 1023) * Math.PI / 512) * d / 8, c.z + Z + Math.cos((a & 1023) * Math.PI / 512) * d / 8) - base : 0)];
+      const w = col[2][0][k], d = col[3][0][k], a = col[4][0][k] | col[4][1][k] << 8, h = col[5][0][k], seed = col[7][0][k], X = x / 32, Z = z / 32, r = Math.hypot(w, d) / 8, base = b / 10 - 20, own = book(a >> 13 & 7, c.x + X, c.z + Z, h / 4, w * d / 16); if (own === 0) continue; const st = own ? own.st : a >> 13 & 7, roof = own?.roof ?? (a >> 10 & 3);
+      const it = [X - r, X + r, Z - r, Z + r, base, base + h / 4 + 4, (x | z << 16) >>> 0, (w | d << 8 | h << 16 | seed << 24) >>> 0, (b | (a & 1023) << 16 | roof << 26 | st << 28) >>> 0, planBox(st, seed, c.x + X, c.z + Z, w / 4, d / 4, h / 4, roof, st < 3 && ground ? ground(c.x + X + Math.sin((a & 1023) * Math.PI / 512) * d / 8, c.z + Z + Math.cos((a & 1023) * Math.PI / 512) * d / 8) - base : 0, own?.w)];
       (h >= 56 || w * d > 9600 ? far : near).push(it);
     }
     push('box', 0, c.x, c.z, near); push('box', 1, c.x, c.z, far);
@@ -36,18 +36,18 @@ export function decodeCity(u8, ground) {
     const end = p + c.pb, wall = [[], []], roof = [[], []], extra = [];
     const vi = () => { let v = 0, s = 0, b; do { b = u8[p++]; v |= (b & 127) << s; s += 7; } while (b & 128); return v >>> 0; };
     while (p < end) {
-      const ss = u8[p++], style = ss & 7, seed = ss >> 3, bq = u8[p] | u8[p + 1] << 8, hq = u8[p + 2] | u8[p + 3] << 8; p += 4; const nR = vi(); let x = 0, z = 0; const pts = [], holes = [];
+      const ss = u8[p++]; let style = ss & 7, own = null; const seed = ss >> 3, bq = u8[p] | u8[p + 1] << 8, hq = u8[p + 2] | u8[p + 3] << 8; p += 4; const nR = vi(); let x = 0, z = 0; const pts = [], holes = [];
       const base = bq / 10 - 20, top = base + hq / 10, F = hq > 130 ? 1 : 0; let bx0 = 1e9, bx1 = -1e9, bz0 = 1e9, bz1 = -1e9;
       let plan = 0; for (let r = 0; r < nR; r++) {
         const n = vi(), s = pts.length / 2; if (r) holes.push(s); for (let i = 0; i < n; i++) { x += zz(vi()); z += zz(vi()); pts.push(x / 8, z / 8); }
-        if (!r) { let q = 0; for (let i = 0; i < n; i++) { const j = (i + 1) % n; q += pts[i * 2] * pts[j * 2 + 1] - pts[j * 2] * pts[i * 2 + 1]; } plan = planPoly(style, seed, c.x + pts[0], c.z + pts[1], hq / 10, Math.abs(q) / 2); }
-        for (let i = 0; i < n; i++) { // rings are wound so the outside is on a fixed side
+        if (!r) { let q = 0; for (let i = 0; i < n; i++) { const j = (i + 1) % n; q += pts[i * 2] * pts[j * 2 + 1] - pts[j * 2] * pts[i * 2 + 1]; } own = book(style, c.x + pts[0], c.z + pts[1], hq / 10, Math.abs(q) / 2); if (own) style = own.st; plan = planPoly(style, seed, c.x + pts[0], c.z + pts[1], hq / 10, Math.abs(q) / 2, own?.w); }
+        if (own !== 0) for (let i = 0; i < n; i++) { // rings are wound so the outside is on a fixed side
           const j = (i + 1) % n, ax = pts[(s + i) * 2], az = pts[(s + i) * 2 + 1], cx = pts[(s + j) * 2], cz = pts[(s + j) * 2 + 1], L = Math.hypot(cx - ax, cz - az);
           if (ax < bx0) bx0 = ax; if (ax > bx1) bx1 = ax; if (az < bz0) bz0 = az; if (az > bz1) bz1 = az;
           if (L > 0.2) wall[F].push([Math.min(ax, cx), Math.max(ax, cx), Math.min(az, cz), Math.max(az, cz), base, top, E(ax, az), E(cx, cz), (bq | hq << 16) >>> 0, (plan | (i & 31) << 18 | (r ? 1 : 0) << 23) >>> 0]);
         }
       }
-      if (pts.length >= 6) { let t = []; try { t = earcut(pts, holes); } catch { /* broken outline */ }
+      if (own === 0) continue; if (pts.length >= 6) { let t = []; try { t = earcut(pts, holes); } catch { /* broken outline */ }
         for (let i = 0; i < t.length; i += 3) { let [a, b, d] = [t[i] * 2, t[i + 1] * 2, t[i + 2] * 2]; if ((pts[b + 1] - pts[a + 1]) * (pts[d] - pts[a]) - (pts[b] - pts[a]) * (pts[d + 1] - pts[a + 1]) < 0) [b, d] = [d, b]; roof[F].push([Math.min(pts[a], pts[b], pts[d]), Math.max(pts[a], pts[b], pts[d]), Math.min(pts[a + 1], pts[b + 1], pts[d + 1]), Math.max(pts[a + 1], pts[b + 1], pts[d + 1]), top, top, E(pts[a], pts[a + 1]), E(pts[b], pts[b + 1]), E(pts[d], pts[d + 1]), (Math.min(65535, bq + hq) | style << 16 | seed << 19 | Math.min(255, Math.round(hq / 20)) << 24) >>> 0]); } }
       if (hq > 170 && (bx1 - bx0) * (bz1 - bz0) > 380) { // lift and plant room on the roof
         let A = 0, mx = 0, mz = 0, bl = 0, ya = 0; const m = holes.length ? holes[0] : pts.length / 2;

@@ -27,6 +27,18 @@ layer('ov_land',{'grass':[(1,235)],'grassland':[(1,60),(3,90)],'beach':[(2,255)]
 layer('ov_land_use',{'bunker':[(2,255)],'nature_reserve':[(3,90)],'state_park':[(3,120)],'national_park':[(3,90)]})
 # streets and lots around houses: where many buildings stand there is no wild scrub; paved surfaces win over mown grass
 P,G,B,W=[cv2.resize(m,(N,N),interpolation=cv2.INTER_AREA).astype(np.float32)/255 for m in L]; G=G*(1-.0*P); W=W*(1-P)*(1-np.clip(G*1.1-.3,0,1)); 
+# airfields: nothing grows wild there. The photo tells the grass (yellow, brown, green) from tarmac and concrete (grey)
+A=np.zeros((N,N),np.uint8)
+for w, in c.execute("select wkb from 'raw/ov_infrastructure.parquet' where class in ('airport','international_airport','private_airport')").fetchall():
+    for g in getattr((h:=to_xz(wkb.loads(bytes(w)))),'geoms',[h]):
+        if g.geom_type=='Polygon': cv2.fillPoly(A,[np.round((np.asarray(g.exterior.coords)-O)*N/SPAN).astype(np.int32)],1)
+print('airfields',int(A.sum())*196//10000,'ha')
+y,x=np.nonzero(A); T=set(zip((x*14//8192).tolist(),(y*14//8192).tolist()))
+for i,j in sorted(T):
+    f=f'raw/img/4_{O+i*8192}_{O+j*8192}.npy'
+    if not os.path.exists(f): print('no photo',f); continue
+    a=np.load(f)[:3].transpose(1,2,0).astype(np.float32)+1; r,gr,b=a[...,0],a[...,1],a[...,2]; k=np.clip((b/r-.70)/.12,0,1)*np.clip(1-((gr-np.maximum(r,b))/gr-.03)/.05,0,1); k=k*k*(3-2*k)
+    m=cv2.warpAffine(cv2.blur(k,(3,3)),np.array([[14/4,0,-i*8192/4+1.25],[0,14/4,-j*8192/4+1.25]]),(N,N),flags=cv2.INTER_LINEAR|cv2.WARP_INVERSE_MAP,borderMode=cv2.BORDER_CONSTANT,borderValue=-1); t=(A>0)&(m>=0); P[t]=np.maximum(P[t]*(m[t]>.5),m[t]); G[t]=1-m[t]; W[t]=0; B[t]=0
 out=np.dstack([P,G,B,W]); q=np.round(out*15).astype(np.uint8)
 # land.webp: grey, four bits each: paved*16+grass, below it sand*16+scrub; land_s.webp the same at half size
 from PIL import Image

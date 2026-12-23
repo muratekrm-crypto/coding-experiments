@@ -39,14 +39,27 @@ function dress(st, h, area, R, x) {
   else { A = 20 + (R() * 3 | 0); P = 4; }
   return [A, G, P, S];
 }
+// Well-known places where the general rules would dress a building wrongly: x0, z0, x1, z1, rule.
+// A rule answers null (nothing special), 0 (leave it out: a landmark model stands there) or
+// { st, roof, w: [front, ground floor, paint, wall set] }.
+const LADY = [23, 22, 7, 9, 5, 2, 30], of = (L, r) => L[Math.min(L.length - 1, r * L.length | 0)];
+const RULE = {
+  out: () => 0,
+  rock: (st, h, area, r) => ({ st: 3, w: [area > 2200 ? 15 : r < .5 ? 14 : 15, 15, of([23, 28, 19, 27], r), 1] }),          // Alcatraz: pale concrete with rows of windows
+  ferry: () => ({ st: 3, w: [15, 15, 20, 1] }),                                                                              // grey stone
+  air: (st, h, area, r) => h > 30 && area < 9000 ? null : st === 4 || area > 9000 && h > 28 ? { st: 4, w: [16, 14, of([20, 22, 0, 3], r), 1] } : { st: 3, w: [r < .6 ? 14 : 15, 15, of([20, 22, 3, 0, 29], r * 7 % 1), 1] }, // terminals and hangars
+  lady: (st, h, area, r, x, z) => ({ st: 1, roof: 1, w: [5, 1, LADY[Math.max(0, Math.min(6, (z - 388) / 7.2 | 0))], 0] }),   // the seven sisters on Alamo Square
+};
+const BOOK = [[3172, 18199, 3200, 18227, 'out'], [-513, -508, -437, -432, 'out'], [2313, -1726, 2337, -1702, 'out'], [-690, -5500, 90, -4900, 'rock'], [2240, -1840, 2500, -1640, 'ferry'], [2060, 16400, 5400, 19500, 'air'], [17300, 6600, 19300, 8300, 'air'], [17700, 4300, 19300, 5700, 'air'], [-1131, 388, -1114, 440, 'lady']];
+export function book(st, x, z, h, area) { for (const [a, b, c, d, k] of BOOK) if (x >= a && x <= c && z >= b && z <= d) return RULE[k](st, h, area, mix32(Math.imul(Math.round(x), 19349663) ^ Math.imul(Math.round(z), 83492791)) / 4294967296, x, z); return null; }
 // box: front 5 bits, ground floor 4, paint 5, wall set 2, roof cover 3, pitch 3, mirrored 1, trim 2, street above the foot of the walls 4 (0.3 m), chance 3
-export function planBox(st, seed, x, z, w, d, h, roof, lift = 0) {
-  const R = stream(mix32(Math.imul(seed + 1, 73856093) ^ Math.imul(Math.round(x * 4), 19349663) ^ Math.imul(Math.round(z * 4), 83492791))), [A, G, P, S] = dress(st, h, w * d, R, x);
+export function planBox(st, seed, x, z, w, d, h, roof, lift = 0, own = null) {
+  const R = stream(mix32(Math.imul(seed + 1, 73856093) ^ Math.imul(Math.round(x * 4), 19349663) ^ Math.imul(Math.round(z * 4), 83492791))), rule = dress(st, h, w * d, R, x), [A, G, P, S] = own || rule;
   const cover = roof ? (R() < .72 ? 2 : 3) : st === 4 ? (R() < .55 ? 5 : R() < .5 ? 7 : 1) : pick([.4, 0, .35, 1, .25, 7], R());
   return (A | G << 5 | P << 9 | S << 14 | cover << 16 | (R() * 8 | 0) << 19 | (R() * 2 | 0) << 22 | (R() * 4 | 0) << 23 | Math.max(0, Math.min(15, Math.round(lift / 0.3))) << 25 | (R() * 8 | 0) << 29) >>> 0;
 }
 // wall of an irregular building: the same first 16 bits, trim 2, its place along the outline 5, courtyard 1, style 3, chance 5
-export function planPoly(st, seed, x, z, h, area) { const R = stream(mix32(Math.imul(seed + 7, 73856093) ^ Math.imul(Math.round(x * 4), 19349663) ^ Math.imul(Math.round(z * 4), 83492791))), [A, G, P, S] = dress(st, h, area, R, x); return (A | G << 5 | P << 9 | S << 14 | (R() * 4 | 0) << 16 | st << 24 | (R() * 32 | 0) << 27) >>> 0; }
+export function planPoly(st, seed, x, z, h, area, own = null) { const R = stream(mix32(Math.imul(seed + 7, 73856093) ^ Math.imul(Math.round(x * 4), 19349663) ^ Math.imul(Math.round(z * 4), 83492791))), rule = dress(st, h, area, R, x), [A, G, P, S] = own || rule; return (A | G << 5 | P << 9 | S << 14 | (R() * 4 | 0) << 16 | st << 24 | (R() * 32 | 0) << 27) >>> 0; }
 // how high a pitched roof rises over half the width of the house
 export const pitch = k => .32 + .05 * (k >>> 19 & 7), lift = k => (k >>> 25 & 15) * .3;
 // how the picture k fits a wall of W by H metres: bays and floors are whole; answers the scale and the start

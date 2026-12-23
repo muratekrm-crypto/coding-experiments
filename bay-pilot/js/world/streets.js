@@ -60,9 +60,9 @@ export class Streets {
 
 // how a stretch of road looks, for the ground and for the decks of bridges alike
 export const PAINT_GLSL = PARK_GLSL + /* glsl */`
-uniform float uParked; bool onDeck=false;
+uniform float uParked; bool onDeck=false; float laneN=0.; // laneN: number of lanes where it is known
 struct Road{ float e,d,s,j,hw,sw,id; int k; bool one; };
-float band(float x,float c,float h,float aa){ return clamp((h-abs(x-c))/aa+.5,0.,1.)*min(1.,2.*h/aa); }
+float band(float x,float c,float h,float aa){ return clamp((h-abs(x-c))/aa+.5,0.,1.)*min(1.,3.*h/aa); }
 float dash(float s,float len,float per,float aa){ float x=abs(fract(s/per)-.5)*per; return clamp((len*.5-x)/aa+.5,0.,1.); }
 // asphalt, kerb, pavement and paint over the ground colour c; far is the photo averaged over some metres
 vec3 wide10(vec3 c){ float l=dot(c,vec3(.3,.59,.11)); return c*min(1.,.2/max(l,.01)); }
@@ -76,7 +76,10 @@ vec3 paint(Road r,vec3 c,vec3 far,vec2 w,vec2 dx,vec2 dy,inout vec3 n,vec3 n0,in
     // the photo knows new black asphalt from old grey concrete
     float g=clamp(L*.9,r.k==0?.085:.060,r.k==0?.24:.155)*(.90+r.id*.2); vec3 A=vec3(1.,.985,.97)*g*mix(1.,as.r,.75)*(1.+nz*.22+nf*.14); float ad=abs(r.d),y=0.,wh=0.; bool open=r.j>.5;
     if(open){
-      if(r.k==0){ float ln=max(2.,floor((r.hw*2.-3.4)/3.66)),x=(r.d+ln*1.83)/3.66,i=floor(x+.5); wh=(i>.5&&i<ln-.5?band(x*3.66,i*3.66,.07,aa)*dash(r.s,3.,12.,aa):0.); wh=max(wh,band(r.d,ln*1.83,.08,aa)); y=band(r.d,-ln*1.83,.08,aa); }
+      if(r.k==0){
+        float ln=laneN>0.?laneN:max(2.,floor((r.hw*2.-3.4)/3.66)),lw=laneN>0.?min(3.66,(r.hw*2.-.7)/ln):3.66,x=(r.d+ln*lw*.5)/lw,i=floor(x+.5); wh=(i>.5&&i<ln-.5?band(x*lw,i*lw,.075,aa)*dash(r.s,3.,12.,aa):0.); wh=max(wh,band(r.d,ln*lw*.5,.08,aa)); y=band(r.d,-ln*lw*.5,.08,aa);
+        // the middle of every lane is dark with oil and rubber, the more so on pale concrete
+        float u=abs(fract(x)-.5),q=x>0.&&x<ln?mix(smoothstep(.50,.16,u),.5,smoothstep(1.,3.2,aa)):.12; A*=1.+mix(.05,.17,smoothstep(.10,.20,g))*(.42-q)*(1.+nf*1.5)*2.; }
       else {
         float side=r.one?-r.hw:0.; if(!r.one&&r.k<=4&&r.j>1.) y=max(band(ad,.17,.055,aa),0.); float pk=2.2,ln=r.one?floor((r.hw*2.-pk*2.)/3.2):floor((r.hw-pk)/3.1),lw=r.one?(r.hw*2.-pk*2.)/max(ln,1.):(r.hw-pk)/max(ln,1.); float x=r.one?r.d+r.hw-pk:ad; float i=floor(x/lw+.5);
         if(r.k<=4&&i>.5&&i<ln-.5&&r.j>5.) wh=band(x,i*lw,.055,aa)*dash(r.s,2.,7.5,aa);

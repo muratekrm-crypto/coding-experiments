@@ -1,5 +1,5 @@
 # everything that stands around besides houses, trees and streets: containers, cranes and ships of the port, piers and quays,
-# power lines, tanks, masts, signals, moored boats. python build_site.py out.png (needs raw/containers.json from find_containers.py,
+# power lines, tanks, masts, signals, moored boats. python build_site.py out.png bay-pilot (needs raw/containers.json from find_containers.py,
 # raw/boats_*.json from find_boats.py and raw/seg.f32 from dump_seg.mjs)
 import sys; sys.path.insert(0,'tools')
 from common import *; from pack import png_bytes
@@ -74,7 +74,8 @@ for k,g,_ in rows('ov_infrastructure',['storage_tank','silo','water_tower']):
     if r<1.6: continue
     bh=[B[i][1] or 0 for i in BT.query(p) if B[i][0].contains(p)]; h={'storage_tank':min(15,max(5,4+r*.55)),'silo':18,'water_tower':30}[k]; h=max(h,max(bh,default=0)+.6); pt(p.x,p.y,{'storage_tank':2,'silo':2,'water_tower':3}[k],tone(p.x,p.y,r),h*4,r*4); nt+=len(bh)>0
 print('tanks inside a building outline',nt)
-for k,g,_ in rows('ov_infrastructure',['communication_tower','mobile_phone_tower']): p=g.centroid; pt(p.x,p.y,4,hash((round(p.x),round(p.y)))&255,{'communication_tower':60,'mobile_phone_tower':28}[k])
+RW=shapely.union_all([shapely.LineString([(r[2]-(r[4]-r[2])*.2,r[3]-(r[5]-r[3])*.2),(r[4]+(r[4]-r[2])*.2,r[5]+(r[5]-r[3])*.2)]) for a in json.load(open(sys.argv[2]+'/data/airports.json')).values() for r in a['rwy']])   # beside a runway stand only the short antennas of the landing system
+for k,g,_ in rows('ov_infrastructure',['communication_tower','mobile_phone_tower']): p=g.centroid; pt(p.x,p.y,4,(round(p.x)*7+round(p.y)*13)&255,14 if RW.distance(p)<650 else {'communication_tower':60,'mobile_phone_tower':28}[k])
 for k,g,_ in rows('ov_infrastructure',['lighting']): p=g.centroid; pt(p.x,p.y,5,0,30)
 # signals: the map has them in the middle of the street; the pole goes to the kerb on the right, its arm over the lanes
 SG=np.fromfile('raw/seg.f32',np.float32).reshape(-1,10); kd=SG[:,7].astype(int)&15; SG=SG[(kd>=1)&(kd<=5)]; d=SG[:,2:4]-SG[:,:2]; ln=np.hypot(*d.T); m=np.maximum(1,np.ceil(ln/3)).astype(int)

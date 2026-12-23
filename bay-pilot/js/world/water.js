@@ -52,7 +52,7 @@ vec3 shadeWater(vec3 rel,vec2 w,vec3 V,float dist,float shore,vec3 im,float sh,v
   // light scattered back out of the water
   vec3 deep=vec3(.005,.024,.040), bay=vec3(.027,.052,.055), south=vec3(.056,.068,.052);
   float plume=texture(tNoise,w*.00007+.3).r; vec3 body=mix(mix(mix(bay,south,smoothstep(2000.,26000.,w.y+9000.*(plume-.5))),deep,ocean),vec3(.018,.028,.018),lake)*(.8+.5*plume);
-  float shal=exp(-max(shore,0.)/mix(16.,26.,ocean)); body=mix(body,im*.55+body*.35,shal*.75);
+  float shal=exp(-max(shore,0.)/mix(16.,26.,ocean)); im=min(im,vec3(mix(.34,.085,smoothstep(3.,24.,shore)))); im.r=min(im.r,im.g*1.08+.004); im.b=min(im.b,im.g*1.25+.01); body=mix(body,im*.55+body*.35,shal*.75);
   vec3 E=uSunCol*max(uSunDir.y,0.)*mix(.35,1.,sh)/PI+skyIrr(vec3(0.,1.,0.)); vec3 col=body*E*(1.-F)*1.6+refl*F+spec;
   // whitecaps and surf
   float foam=0.; if(foot<4.&&sea>.34){ // short-lived streaks on a jittered grid, each with its own size, angle and age

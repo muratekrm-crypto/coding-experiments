@@ -23,7 +23,7 @@ function goldenGate(S, ground, lights, decks) {
     b.color(ORANGE, 1); for (const t of [-13.8, 13.8]) { b.beam(P(a, ya + 0.9, t), P(c, yb + 0.9, t), 0.12, 1.3); } for (const t of [-9.6, 9.6]) b.beam(P(a, ya + 0.55, t), P(c, yb + 0.55, t), 0.25, 0.7);
     b.color(0xd8b53c, 0); b.beam(P(a, ya + 0.35, 0), P(c, yb + 0.35, 0), 0.3, 0.8);
   });
-  b.color(0xdadad2, 0); for (let s = SE + 10; s < E - 8; s += 12) { const y = yd(s) + 0.03, y2 = yd(s + 3.6) + 0.03; for (const t of [-6.2, -3.1, 3.1, 6.2]) b.quad(P(s, y, t - 0.09), P(s, y, t + 0.09), P(s + 3.6, y2, t + 0.09), P(s + 3.6, y2, t - 0.09)); }
+  for (const d of [-1, 1]) { const L = []; seg(SE, E, 40, (a, c, i) => { for (const s of i ? [c] : [a, c]) { const q = P(s, yd(s), d * 4.75); L.push([cx + q.x, q.y, cz + q.z]); } }); decks.roads.push({ pts: d < 0 ? L.reverse() : L, hw: 4.7, lanes: 3 }); }
   // stiffening truss
   b.color(ORANGE, 1); const pan = 7.62;
   seg(-E, E, pan, (a, c, i) => { const ya = yd(a) - 0.8, yb = yd(c) - 0.8; for (const t of [-13.7, 13.7]) { b.beam(P(a, ya, t), P(c, yb, t), 0.8, 0.9); b.beam(P(a, ya - 7.6, t), P(c, yb - 7.6, t), 0.8, 0.9); b.beam(P(a, ya, t), P(a, ya - 7.6, t), 0.5, 0.4); if (i & 1) b.beam(P(a, ya - 7.6, t), P(c, yb, t), 0.55, 0.5); else b.beam(P(a, ya, t), P(c, yb - 7.6, t), 0.55, 0.5); } if (i % 2 === 0) { b.beam(P(a, ya - 0.6, -13.7), P(a, ya - 0.6, 13.7), 0.5, 1.4); b.beam(P(a, ya - 7.6, -13.7), P(a, ya - 7.6, 13.7), 0.4, 0.6); b.beam(P(a, ya - 7.6, i % 4 ? 13.7 : -13.7), P(c + pan, yb - 7.6, i % 4 ? -13.7 : 13.7), 0.35, 0.35); } });
@@ -61,12 +61,12 @@ function goldenGate(S, ground, lights, decks) {
 
 function bayWest(S, ground, lights, decks) {
   // two end-to-end suspension bridges with a shared centre anchorage, double deck
-  const ax = 2781.6, az = -924.4, F = frame(ax, az, 4643.4, -3113.6), P = F.P, T = [354, 1058, 1815.5, 2519], C = 1436.7, L = F.L, b = new Builder(), S0 = -394;
-  const yd = s => s < 0 ? lerp(56, 30, Math.min(1, -s / 394)) : s < 354 ? lerp(56, 64, s / 354) : s < 2519 ? 64 + 5 * Math.sin(Math.PI * clamp((s - 354) / 2165, 0, 1)) : lerp(64, 57, (s - 2519) / (L - 2519));
+  const ax = 2781.6, az = -924.4, F = frame(ax, az, 4643.4, -3113.6), P = F.P, T = [354, 1058, 1815.5, 2519], C = 1436.7, L = F.L, b = new Builder(), S0 = -267;
+  const yd = s => s < 0 ? lerp(56, 45, Math.min(1, s / S0)) : s < 354 ? lerp(56, 64, s / 354) : s < 2519 ? 64 + 5 * Math.sin(Math.PI * clamp((s - 354) / 2165, 0, 1)) : lerp(64, 57, (s - 2519) / (L - 2519));
   const yc = s => { const sp = [[0, 354, 57, 158], [354, 1058, 158, 158], [1058, C, 158, 74], [C, 1815.5, 74, 158], [1815.5, 2519, 158, 158], [2519, L, 158, 60]]; for (const [a, c, h0, h1] of sp) if (s >= a - 0.01 && s <= c + 0.01) { const k = (s - a) / (c - a), sag = h0 === h1 ? 78 : 78 * ((c - a) / 704) ** 2; return lerp(h0, h1, k) - 4 * sag * k * (1 - k); } return 0; };
   const seg = (s0, s1, st, f) => { const n = Math.max(1, Math.round((s1 - s0) / st)); for (let i = 0; i < n; i++) f(s0 + (s1 - s0) * i / n, s0 + (s1 - s0) * (i + 1) / n, i); };
   seg(S0, L + 30, 36, (a, c) => { const y0 = yd(a), y1 = yd(c); b.color(ASPH, 2); b.beam(P(a, y0 - 0.4), P(c, y1 - 0.4), 19.5, 0.8); b.beam(P(a, y0 - 7.6), P(c, y1 - 7.6), 19.5, 0.8); b.color(STEEL, 1); for (const t of [-9.9, 9.9]) { b.beam(P(a, y0 + 0.5, t), P(c, y1 + 0.5, t), 0.25, 1); b.beam(P(a, y0 - 6.7, t), P(c, y1 - 6.7, t), 0.25, 1); } });
-  b.color(0xdadad2, 0); for (let s = S0 + 10; s < L; s += 12) { const y = yd(s) + 0.03, y2 = yd(s + 3.6) + 0.03; for (const t of [-5.7, -1.9, 1.9, 5.7]) b.quad(P(s, y, t - 0.09), P(s, y, t + 0.09), P(s + 3.6, y2, t + 0.09), P(s + 3.6, y2, t - 0.09)); }
+  for (const e of [0, -7.2]) { const R = []; seg(S0, L + 30, 36, (a, c, i) => { for (const s of i ? [c] : [a, c]) { const q = P(s, yd(s) + e); R.push([ax + q.x, q.y, az + q.z]); } }); decks.roads.push({ pts: e ? R : R.reverse(), hw: 9.5, lanes: 5 }); }
   b.color(STEEL, 1); seg(0, L, 9.2, (a, c, i) => { const y0 = yd(a), y1 = yd(c); for (const t of [-10, 10]) { b.beam(P(a, y0 - 0.7, t), P(c, y1 - 0.7, t), 0.7, 0.8); b.beam(P(a, y0 - 8.6, t), P(c, y1 - 8.6, t), 0.7, 0.8); b.beam(P(a, y0 - 0.7, t), P(a, y0 - 8.6, t), 0.45, 0.4); b.beam(P(a, y0 - (i & 1 ? 8.6 : 0.7), t), P(c, y1 - (i & 1 ? 0.7 : 8.6), t), 0.5, 0.5); } });
   for (const t of [-10, 10]) { b.color(STEEL, 1); seg(0, L, 17.6, (a, c) => b.tube(P(a, yc(a), t), P(c, yc(c), t), 0.37, 6)); for (let s = 18; s < L; s += 18) { if (T.some(q => Math.abs(q - s) < 9) || Math.abs(s - C) < 24) continue; if (yc(s) > yd(s) + 1.5) b.tube(P(s, yc(s), t), P(s, yd(s) - 0.8, t), 0.075, 3); }
     // necklace of lamps along the cables
@@ -80,9 +80,12 @@ function bayWest(S, ground, lights, decks) {
   }
   b.color(CONC, 2); b.box(P(C, 0).x, -8, P(C, 0).z, 58, 68, 29, yaw, 0.86); b.box(P(C, 0).x, 60, P(C, 0).z, 22, 13, 24, yaw, 0.9);
   b.box(P(0, 0).x, 0, P(0, 0).z, 12, 60, 23, yaw, 0.9); b.box(P(L + 12, 0).x, 6, P(L + 12, 0).z, 40, 58, 30, yaw, 0.92);
-  for (let s = -40; s > S0; s -= 44) { const g = ground(ax + P(s, 0).x, az + P(s, 0).z); b.beam(P(s, g - 1, -7.5), P(s, yd(s) - 8.6, -7.5), 2.2, 2.2, P(1, 0)); b.beam(P(s, g - 1, 7.5), P(s, yd(s) - 8.6, 7.5), 2.2, 2.2, P(1, 0)); b.beam(P(s, yd(s) - 8.9, -10), P(s, yd(s) - 8.9, 10), 2, 1.6); }
+  for (let s = -40; s > S0; s -= 44) { const g = ground(ax + P(s, 0).x, az + P(s, 0).z); for (const t of [-10.9, 10.9]) b.beam(P(s, g - 1, t), P(s, yd(s) - 0.4, t), 2, 2.4, P(1, 0)); b.beam(P(s, yd(s) - 9, -10.9), P(s, yd(s) - 9, 10.9), 2, 1.8); b.beam(P(s, yd(s) - 1.6, -10.9), P(s, yd(s) - 1.6, 10.9), 1.6, 1.6); }
   for (let s = S0 + 10; s < L; s += 50) for (const t of [-9.7, 9.7]) { b.color(STEEL, 1); b.tube(P(s, yd(s), t), P(s, yd(s) + 9, t), 0.1, 3); lights.push([ax + P(s, 0, t).x, yd(s) + 9, az + P(s, 0, t).z, 1, 0.78, 0.5, 0.5, 0]); }
   S.add(b, ax, 0, az, { far: 60000 });
+  // over Rincon Hill the decks part: the upper one runs on to the skyway, the lower one comes up from the street
+  viaduct(S, lights, decks, [[2608.6, -720.9], [2578, -688], [2534, -647], [2480, -606.6]], { kind: 'bw', w: 19.6, depth: 1.7, step: 15, y: k => lerp(45, 38, k), ground, span: () => 2e9, lamp: 60, far: 14000, lane: [{ t: 0, hw: 9.5, lanes: 5 }], portal: 38 });
+  viaduct(S, lights, decks, [[2525, -635], [2553, -661], [2580, -690], [2608.6, -720.9]], { kind: 'bw', w: 19.6, depth: 1.4, step: 15, y: k => lerp(32, 37.8, k), ground, span: () => 36, pw: 1.7, twin: true, far: 14000, lane: [{ t: 0, hw: 9.5, lanes: 5 }] });
   decks.push({ kind: 'bw', test: (x, z) => { const [s, t] = F.st(x, z); return s > S0 && s < L + 40 && Math.abs(t) < 17 ? yd(s) : null; }, solid: (x, y, z) => { const [s, t] = F.st(x, z), a = Math.abs(t); if (s < S0 || s > L + 30 || a > 30) return false; const d = yd(s); if (a < 10.6 && y < d + 1.2 && y > d - 9.4) return true; if (Math.abs(s - C) < 30 && a < 15 && y < 73) return true; if (y < 163 && T.some(q => Math.abs(q - s) < 4)) { if (Math.abs(a - 11) < 3.6) return true; if (a < 11 && (y < 54 || y > 153 || (y > 72 && y < 156 && Math.abs(((y - 72) / 28 % 1) - (t + 11) / 22) < 0.07))) return true; } return s > 0 && s < L && Math.abs(a - 10) < 0.8 && Math.abs(y - yc(s)) < 1; } });
 }
 
@@ -100,6 +103,8 @@ function viaduct(S, lights, decks, pts, o) {
   }
   b.color(o.pierCol || CONC, 2); let last = -1e9; for (let i = 0; i < p.length; i++) { const sp = o.span(p[i][2] / p.L); if (p[i][2] - last < sp) continue; last = p[i][2]; const g = o.ground(p[i][0], p[i][1]), top = y[i] - (o.truss || dp); if (top - g < 1.5) continue; const yaw = Math.atan2(p[i][3], p[i][4]); if (o.twin) for (const t of [-w * 0.6, w * 0.6]) b.box(at(i, 0, t).x, g - 6, at(i, 0, t).z, o.pw * 1.1, top - g + 6, o.pw, yaw, 0.96, false); else b.box(at(i, 0, 0).x, g - 6, at(i, 0, 0).z, w * (o.pierW || 0.8), top - g + 6, o.pw, yaw, 1.12, false); }
   if (o.lamp) for (let i = 0; i < p.length; i += Math.max(1, Math.round(o.lamp / (o.step || 30)))) { const t = o.median ? 0 : (i & 1 ? w : -w), q = at(i, 9.5, t); b.color(STEEL, 1); b.tube(at(i, 0, t), q, 0.1, 3); lights.push([ox + q.x, q.y, oz + q.z, 1, 0.8, 0.52, 0.5, 0]); }
+  for (const l of o.lane || []) { const L = p.map((q, i) => { const v = at(i, l.dy || 0, l.t); return [ox + v.x, v.y, oz + v.z]; }); decks.roads.push({ pts: l.back ? L.reverse() : L, hw: l.hw, lanes: l.lanes }); }
+  if (o.portal) { b.color(CONC, 2); for (let i = 1, s = 0; i < p.length; i++) { s += p[i][2] - p[i - 1][2]; if (s < o.portal) continue; s = 0; const g = o.ground(p[i][0], p[i][1]), yaw = Math.atan2(p[i][3], p[i][4]); if (y[i] - g < 3) continue; for (const t of [-w - 1.3, w + 1.3]) b.box(at(i, 0, t).x, g - 3, at(i, 0, t).z, 1.7, y[i] - g + 3, 2, yaw); b.beam(at(i, -dp - 0.7, -w - 1.3), at(i, -dp - 0.7, w + 1.3), 1.7, 1.6); } }
   S.add(b, ox, 0, oz, { far: o.far || 30000 });
   // coarse grid of path points for deck height queries
   const cell = 200, G = new Map(); p.forEach((q, i) => { const k = `${Math.floor(q[0] / cell)},${Math.floor(q[1] / cell)}`; if (!G.has(k)) G.set(k, []); G.get(k).push(i); });
@@ -112,7 +117,8 @@ function bayEast(S, ground, lights, decks, br) {
   // self-anchored suspension span with a single white tower, then the skyway
   const E = br.filter(q => q[0] === 'bay' && q[3].some(p => p[0] > 5500)).map(q => q[3][0][0] < q[3][q[3].length - 1][0] ? q[3] : q[3].slice().reverse()); if (E.length < 2) return; const W = 0xe4e3de;
   const y = (k, s) => s < 760 ? 58 - s * 0.006 : lerp(53.5, 5.5, smooth(0, 1, clamp((s - 760) / 2350, 0, 1)));
-  for (const pts of E) viaduct(S, lights, decks, pts, { kind: 'be', w: 26, depth: 6, inset: 0.45, col: W, pierCol: W, y, ground, span: k => k < 0.13 ? 900 : k < 0.8 ? 158 : 70, pw: 5, pierW: 0.9, lamp: 60, far: 45000 });
+  const mean = q => q.reduce((a, p) => a + p[1], 0) / q.length, north = mean(E[0]) < mean(E[1]) ? E[0] : E[1];
+  for (const pts of E) viaduct(S, lights, decks, pts, { lane: [{ t: 0, hw: 12.6, lanes: 5, back: pts === north }], kind: 'be', w: 26, depth: 6, inset: 0.45, col: W, pierCol: W, y, ground, span: k => k < 0.13 ? 900 : k < 0.8 ? 158 : 70, pw: 5, pierW: 0.9, lamp: 60, far: 45000 });
   const cx = 5417, cz = -3914, F = frame(cx, cz, cx + 0.93, cz - 0.367), P = F.P, b = new Builder(); b.color(W, 0, 1); const lt = q => 4.4 - 2.4 * q;
   for (const [a, c] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) for (let k = 0; k < 8; k++) { const y0 = 4 + 156 * k / 8, y1 = 4 + 156 * (k + 1) / 8; b.beam(P(a * lt(k / 8) * 0.8, y0, c * lt(k / 8)), P(a * lt((k + 1) / 8) * 0.8, y1, c * lt((k + 1) / 8)), 3.4 - k * 0.12, 3.4 - k * 0.12, P(1, 0)); }
   for (let q = 60; q < 156; q += 6) { const k = (q - 4) / 156; b.box(0, q, 0, lt(k) * 2, 1.6, lt(k) * 2, F.yaw); } b.box(0, 158, 0, 7, 5, 9, F.yaw); b.color(CONC, 2); b.box(0, -6, 0, 26, 11, 26, F.yaw);
@@ -121,13 +127,13 @@ function bayEast(S, ground, lights, decks, br) {
 }
 
 export function buildBridges(engine, S, lights, list, ground) {
-  const decks = []; const gg = goldenGate(S, ground, lights, decks); bayWest(S, ground, lights, decks); bayEast(S, ground, lights, decks, list);
+  const decks = []; decks.roads = []; const gg = goldenGate(S, ground, lights, decks); bayWest(S, ground, lights, decks); bayEast(S, ground, lights, decks, list);
   const mid = (a, c) => { const p = path(a, 60), q = path(c, 60); if (Math.hypot(p[0][0] - q[0][0], p[0][1] - q[0][1]) > Math.hypot(p[0][0] - q[q.length - 1][0], p[0][1] - q[q.length - 1][1])) q.reverse(); return p.map((u, i) => { const v = q[Math.round(i / (p.length - 1) * (q.length - 1))]; return [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2]; }); };
   const get = k => list.filter(q => q[0] === k).map(q => q[3]); const [sm1, sm2] = get('smh'), [r1, r2] = get('rsr'), [d1, d2] = get('dum');
   // San Mateo: long trestle, then the high steel span over the ship channel
-  if (sm2) viaduct(S, lights, decks, mid(sm1, sm2), { kind: 'sm', w: 27, depth: 2.6, step: 45, y: k => 7.5 + 38 * smooth(0.55, 0.76, k) * smooth(1.0, 0.86, k), ground, span: k => k < 0.6 ? 27 : k > 0.74 && k < 0.84 ? 200 : 88, pw: 3, median: true, lamp: 180, far: 32000 });
+  if (sm2) viaduct(S, lights, decks, mid(sm1, sm2), { lane: [{ t: 6.7, hw: 6.4, lanes: 3 }, { t: -6.7, hw: 6.4, lanes: 3, back: true }], kind: 'sm', w: 27, depth: 2.6, step: 45, y: k => 7.5 + 38 * smooth(0.55, 0.76, k) * smooth(1.0, 0.86, k), ground, span: k => k < 0.6 ? 27 : k > 0.74 && k < 0.84 ? 200 : 88, pw: 3, median: true, lamp: 180, far: 32000 });
   // Richmond–San Rafael: the double-deck "roller coaster" truss
-  if (r2) viaduct(S, lights, decks, mid(r1, r2), { kind: 'rs', w: 13, depth: 1, step: 24, truss: 9, col: 0x7b8582, mat: 1, y: k => 17 + 46 * Math.max(smooth(0.2, 0.36, k) * smooth(0.52, 0.42, k), smooth(0.48, 0.6, k) * smooth(0.8, 0.66, k)) + 6 * Math.sin(Math.PI * k), hump: k => { const h = c => { const d = Math.abs(k - c) * 6500; return d < 326 ? 9 + 15 * Math.max(Math.exp(-(((d - 163) / 46) ** 2)), 0) : 0; }; return Math.max(h(0.39), h(0.63)); }, ground, span: k => (k > 0.33 && k < 0.45) || (k > 0.57 && k < 0.69) ? 326 : 92, pw: 6, twin: true, lamp: 240, far: 32000 });
-  if (d2) viaduct(S, lights, decks, mid(d1, d2), { kind: 'du', w: 26, depth: 3, step: 40, y: k => 8 + 21 * smooth(0.12, 0.42, k) * smooth(0.95, 0.62, k), ground, span: () => 60, pw: 3, lamp: 160, far: 22000 });
-  return { decks, gg, deck(x, z) { for (const d of decks) { if (d.box && (x < d.box[0] || z < d.box[1] || x > d.box[2] || z > d.box[3])) continue; const y = d.test(x, z); if (y !== null) return y; } return null; }, hit(x, y, z) { if (y > 235) return false; for (const d of decks) if ((!d.box || (x > d.box[0] && z > d.box[1] && x < d.box[2] && z < d.box[3])) && d.solid(x, y, z)) return d.kind; return false; } };
+  if (r2) viaduct(S, lights, decks, mid(r1, r2), { lane: [{ t: 0, hw: 6.2, lanes: 2 }, { t: 0, dy: -8.15, hw: 5.9, lanes: 2, back: true }], kind: 'rs', w: 13, depth: 1, step: 24, truss: 9, col: 0x7b8582, mat: 1, y: k => 17 + 46 * Math.max(smooth(0.2, 0.36, k) * smooth(0.52, 0.42, k), smooth(0.48, 0.6, k) * smooth(0.8, 0.66, k)) + 6 * Math.sin(Math.PI * k), hump: k => { const h = c => { const d = Math.abs(k - c) * 6500; return d < 326 ? 9 + 15 * Math.max(Math.exp(-(((d - 163) / 46) ** 2)), 0) : 0; }; return Math.max(h(0.39), h(0.63)); }, ground, span: k => (k > 0.33 && k < 0.45) || (k > 0.57 && k < 0.69) ? 326 : 92, pw: 6, twin: true, lamp: 240, far: 32000 });
+  if (d2) viaduct(S, lights, decks, mid(d1, d2), { lane: [{ t: 6.5, hw: 6.1, lanes: 3 }, { t: -6.5, hw: 6.1, lanes: 3, back: true }], kind: 'du', w: 26, depth: 3, step: 40, y: k => 8 + 21 * smooth(0.12, 0.42, k) * smooth(0.95, 0.62, k), ground, span: () => 60, pw: 3, lamp: 160, far: 22000 });
+  return { decks, gg, roads: decks.roads, deck(x, z) { for (const d of decks) { if (d.box && (x < d.box[0] || z < d.box[1] || x > d.box[2] || z > d.box[3])) continue; const y = d.test(x, z); if (y !== null) return y; } return null; }, hit(x, y, z) { if (y > 235) return false; for (const d of decks) if ((!d.box || (x > d.box[0] && z > d.box[1] && x < d.box[2] && z < d.box[3])) && d.solid(x, y, z)) return d.kind; return false; } };
 }
