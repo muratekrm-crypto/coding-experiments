@@ -1,0 +1,322 @@
+{
+  "registry": {
+    "filed": "FILED.",
+    "stands": "STANDS. ON THE CLERK’S AUTHORITY.",
+    "none": "NEITHER GROUND BEARS ON IT.",
+    "ground1": "GROUND 1 DOES NOT BEAR ON IT.",
+    "ground2": "GROUND 2 DOES NOT BEAR ON IT.",
+    "apart": "BOTH BEAR ON IT. THEY DO NOT MEET.",
+    "spoiled": "YOU SHOWED THEM THAT.",
+    "light": "TOO MUCH LIGHT.",
+    "opposite": "GROUNDS GOOD. VERDICT ODD.",
+    "value": "GROUNDS GOOD. ENTRY ODD.",
+    "pending": "HELD OVER.",
+    "ditto": "NOTED, NOT CHECKED.",
+    "notall": "NOT ALL CORRECT.",
+    "allcorrect": "ALL CORRECT.",
+    "letter": "NOT UNDER THAT LETTER."
+  },
+  "phone.nobody": "It rings for a long time in an empty room.",
+  "room": {
+    "clock": "The clock. It is right twice a day and slow in between.",
+    "rules": "Rule 2: Nothing is released or refused without two grounds. Rule 4: An owner may surrender an article on Form 9.",
+    "poster": "A poster. MUNICIPAL CONCERT, Monday, half past seven. The names get smaller as you go down. At the foot, where the paste has run: Triangle, L. Tripp.",
+    "floor": "Boards. Swept.",
+    "ceiling": "A ceiling."
+  },
+  "room.drawer": {
+    "front": "The drawer of old slips, A to Z. T sticks out a little.",
+    "t": "Under T: seven slips, six of them stamped."
+  },
+  "shelf": {
+    "jacket.tag": "Jacket, dress, black. 94 days.",
+    "jacket.cloth": "Green at the seams. Short in the arm.",
+    "bell.tag": "Bell, dinner. 101 days.",
+    "bell.clapper": "It has one."
+  },
+  "people": {
+    "askew": {
+      "name": "Winifred Askew",
+      "phone": "Askew. Which matter is it?",
+      "shrug": ["I can’t see it from here.", "Hold it nearer the telephone.", "I had that desk for years. It was never tidy either."],
+      "no": "I have one.",
+      "keep": "I’ve nothing left in there that’s mine."
+    },
+    "tripp": {
+      "name": "Leopold Tripp",
+      "look.hands": "White cuffs. The first three fingers of the right hand are flat at the tips.",
+      "look.face": "A well-shaved man of forty. He is counting something under his breath.",
+      "shrug": ["I couldn’t say.", "I should have to see it from the back.", "Is that in four?"],
+      "no": "That’s kind. It wouldn’t go with anything.",
+      "keep": "I’d rather hold on to it. I have so few entrances."
+    },
+    "mother": {
+      "name": "Mrs Tripp",
+      "look.lap": "She is knitting a grey sock. One needle is steel, the other is a pencil.",
+      "look.shoes": "Good shoes, off.",
+      "shrug": ["I’ve not got my glasses.", "Is it washable?", "I’d have to put this down, dear, and I’m at the heel."],
+      "no": "I’ve nowhere to put it. Give it to somebody with a hall.",
+      "keep": "Not in the middle of a row."
+    },
+    "nunn": {
+      "name": "Albert Nunn",
+      "look.arm": "He holds his left arm bent in front of him. There is nothing on it.",
+      "look.cardigan": "A cardigan, buttoned as if it were something else.",
+      "shrug": ["I’ll ask in the kitchen.", "I couldn’t recommend it.", "It’s not on tonight."],
+      "no": "Not while I’m on duty. Thank you.",
+      "keep": "I need it. I’d only fold my arms."
+    },
+    "tansley": {
+      "name": "Arthur Tansley",
+      "look.pencil": "Three pencils in the top pocket, in order of length.",
+      "shrug": ["That will have been minuted.", "It isn’t on the agenda.", "I should have to put that to the ten others."],
+      "no": "The Society cannot accept gifts. We looked into it.",
+      "keep": "I am only the Secretary. Nothing is mine."
+    },
+    "hask": {
+      "name": "Mrs Hask",
+      "look.skirt": "A good black skirt with green velvet fluff all down the lap.",
+      "shrug": ["Is that what they’re wearing?", "I grow, dear. I don’t know about things.", "I’d boil it."],
+      "no": "You keep it. You’ve a draught in here.",
+      "keep": "He’s a first, dear. You don’t hand in a first."
+    },
+    "orde": {
+      "name": "Mr Orde",
+      "look.boots": "One boot is laced. The other is done up with string.",
+      "shrug": ["Hm.", "Hm?", "I’ve seen bigger."],
+      "no": "No room. It’s all leeks.",
+      "keep": "Grow your own."
+    },
+    "arkwright": {
+      "name": "Miss Arkwright",
+      "look.glove": "White gloves. On the right one, a round brown stain, about one egg across.",
+      "shrug": ["How very interesting for somebody.", "I really couldn’t.", "I’m only here till ten to."],
+      "no": "I couldn’t possibly. What is it?",
+      "keep": "I should want it back at once, so there’d be no point."
+    }
+  },
+
+  "t01.coat": {
+    "tag": "Coat, tail, gent’s, black. Line 2, Sat 2 Oct, last car.",
+    "front": "Black wool, brushed. One crumb, where a brush does not reach.",
+    "right": "The right sleeve. Black.",
+    "right.low": "Nothing rises. A sleeve that has led a quiet life.",
+    "left": "The left sleeve. Black.",
+    "left.low": "Across the forearm the cloth is pressed flat, a hand wide, as if something had hung there for years.",
+    "cuffs": "Long cuffs. They can be turned up.",
+    "tails": "Two tails, the same length. Somebody has been careful with doors.",
+    "on.tripp": "The coat closes. The sleeves go on past the ends of his arms. No hands.",
+    "on.tripp+turned": "With the cuffs turned up he has hands again. It might be his.",
+    "on.nunn": "It fits. His left arm comes up by itself, bends, and stays there.",
+    "on.nunn+turned": "It fits, with a good deal of wrist. His left arm comes up by itself."
+  },
+  "t01.bill": {
+    "head": "GRAND HOTEL. Dinner, Saturday 2 October. Telephone Morrow 31.",
+    "soup": "Soup of the day.",
+    "orders": "In pencil, on the back: 9, two soup. 10, one soup, one without soup. 11 says soup is cold. It is cold soup."
+  },
+  "t01.tripp": {
+    "slip": { "name": "Leopold Tripp, Conductor", "article": "Coat, tail, one", "where": "The 2", "when": "Saturday, after the performance", "marks": "Black" },
+    "hello": "Good morning. You have my coat.",
+    "ask": {
+      "name": ["Tripp. Conductor.", "Of music."],
+      "article": ["A tail coat. Black. They come in black.", "One stands with one’s back to people. The coat is what they’ve paid for."],
+      "where": "On the 2. I was beating time and it slid off my knee.",
+      "when": ["Saturday, after the performance. There was applause.", "Some of it was for us."],
+      "marks": "The right sleeve will be worn. It’s the arm one uses."
+    },
+    "show": {
+      "coat.left-worn": "The left? …That will be from turning the pages.",
+      "tripp.conductor": "My own hand. Thank you.",
+      "bill.hand": "Somebody has been ordering soup in my coat.",
+      "mother.triangle": "Mother.",
+      "t01.coat": "Yes. That’s the back I know."
+    },
+    "try": {
+      "t01.coat": "There. …One moment. …I can feel a button.",
+      "t01.coat+turned": "You see? It only wanted encouraging."
+    },
+    "good": "That seems to be in order. …Might I have another form?",
+    "told": ["There’s a certain amount of conducting in the triangle.", "Might I have another form?"],
+    "weak": "“Refused.” I don’t follow it. But I’ve been counted out before.",
+    "wrong": "Thank you. As a rule one bows.",
+    "after": "Thank you.",
+    "late": "Dear Sir or Madam, The coat is coming back to you by the 2, on a hanger. L. Tripp, Triangle."
+  },
+  "t01.widow": {
+    "slip": { "name": "Mrs E. Tripp", "article": "Tail coat. My late husband’s", "where": "The 2", "when": "Saturday", "marks": "Black. Sentimental" },
+    "hello": "This one is for my mother.",
+    "ask": {
+      "name": "It is her name. I’ve only lent her the pencil.",
+      "article": "My late father’s. He was a larger man. …He is a larger man.",
+      "where": "As before.",
+      "when": "As before. She was with me.",
+      "marks": "She can’t speak of it. You needn’t try."
+    },
+    "good": ["It’s for tonight. Our conductor has a cold, and I’m to do the overture. Eight minutes.", "They said, white tie, Tripp, and rang off. Nobody asked if I had a coat."],
+    "weak": "I don’t follow that one either. It’s a no, though, isn’t it.",
+    "wrong": "She’ll be so pleased. I’ll tell her.",
+    "late": "Dear Sir or Madam, My mother asks me to say that my father is well. L. Tripp.",
+    "settled": "I was only looking at it."
+  },
+  "t01.tripp.give.shelf.jacket": ["It stops before I do.", "Good. Then they’ll see my hands."],
+  "t01.mother": {
+    "ask": {
+      "name": "Mrs Tripp. I’ve come with him. It’s warm and you’ve got a bench.",
+      "when": "Saturday? We came home on the 2. I’d got as far as the heel."
+    },
+    "show": {
+      "tripp.conductor": "Conductor! He’s the triangle. He’s very good. He’s never once been early.",
+      "widow.late": "Late? He’s always late. He’s at home with the pigeons.",
+      "t01.coat": "It wants letting down. Or he does.",
+      "find.beater": "I’d wondered where that had got to. …Where he had got to with it, I mean."
+    }
+  },
+  "t01.nunn": {
+    "slip": { "name": "A. Nunn", "article": "Tail coat", "where": "Line 2, by the door", "when": "Saturday, gone midnight", "marks": "Would know it anywhere" },
+    "hello": "You’ll have a tail coat. I did Sunday luncheon in a cardigan. Nobody said anything, which is worse.",
+    "back": "That’s luncheon done. Is he still in it?",
+    "walks": "Well. If it suits the gentleman. I’ve tables.",
+    "settled": "I see. …It wants brushing with the nap. You might tell him.",
+    "waits": "Not with him sitting there. I’d only start on about the collar.",
+    "ask": {
+      "name": ["Nunn. Two n’s at the end. They never put the second.", "Tables nine to sixteen."],
+      "article": "A tail coat. It was black when I bought it.",
+      "where": "On the 2, by the door. I’d taken it off to sit down. You don’t sit down in it.",
+      "when": "Saturday, ten past twelve. We’d had a wedding. They wouldn’t go.",
+      "marks": "The left arm’s gone, across here. That’s the cloth. Eleven years I’ve had a cloth on it."
+    },
+    "show": {
+      "coat.left-worn": "That’s right. That’s where it sits.",
+      "bill.hand": "Eleven sent it back. It’s cold soup. It’s meant to be.",
+      "t01.coat": "That’s mine. …Is that a crumb?"
+    },
+    "try": { "t01.coat": "Thank you. …Sorry. It does that by itself.", "t01.coat+turned": "If you’d turn them down again. The manager measures." },
+    "good": "Eleven years, and nobody’s ever noticed the arm.",
+    "good.bill.hand": "That’s my writing. That’s the soup.",
+    "good.tables": "Nine, ten, eleven. I still owe eleven an apology.",
+    "after": "Will there be anything else? …Sorry. It’s the coat.",
+    "weak": "“Released.” It doesn’t say how you knew. …I’ll not send it back.",
+    "wrong": "No. Well. I’ve the cardigan.",
+    "late": "I hear it’s been written down properly. I’ve come to sign for the arm."
+  },
+  "t01.grand": "Grand Hotel, Nunn. …Him? Still? I’ll come round.",
+  "t01.sent": "COAT SENT TO THE GRAND BY FIRST CAR. CRUMB INCLUDED.",
+  "t01.trap": {
+    "turned": "WHO TURNED THEM UP?",
+    "arm": "THEN WHOSE ARM IS IT?"
+  },
+  "t01.registry.letter": "TRIPP IS WITH A T.",
+  "t01.topic": { "arm": "The tail coat", "owner": "The waiter" },
+  "t01.hint": {
+    "arm": ["He tells you which arm is worn. Have you looked, or did you take his word?", "Put the lamp down low and go along both sleeves.", "What he says about the right sleeve, and what the left one looks like."],
+    "owner": ["What does a waiter do with his left arm all day?", "There is something in the pocket. Somebody wrote on the back of it.", "The writing on the bill of fare, and the writing on his slip."]
+  },
+  "t01.news": {
+    "seen": "MUNICIPAL CONCERT. The overture was taken by Mr L. Tripp. It lasts eight minutes. Mr Tripp was through in six. He could be seen from every seat.",
+    "sleeves": "MUNICIPAL CONCERT. The overture was taken by a tail coat. No hands were visible. The orchestra followed the sleeves.",
+    "cardigan": "The manager’s written to me. He says a cardigan is not a livery.",
+    "goes": "I only came in to be out of the wind."
+  },
+
+  "t02.marrow": {
+    "tag": "Marrow, one. Last 9, Sat 2 Oct. Weighed here on receipt: 38 lb.",
+    "label": "FIRST. Mrs Hask. 41 lb.",
+    "skin": "Green, striped, and very sure of itself.",
+    "end": "The blunt end.",
+    "end.low": "A ring as wide as a teacup, cut in and put back.",
+    "inside": "It is hollow, as far as a spoon goes."
+  },
+  "t02.shot.lead": "A handful of small lead weights, the kind that are sewn into curtains.",
+  "t02.minutes": {
+    "head": "Ferry Hill and District Allotment Society. Autumn Show, Saturday 2 October.",
+    "first": "Marrow, first: Mrs Hask, 41 lb. Weighed by self. A. Tansley.",
+    "second": "Marrow, second: Mr Orde, 40 lb. Mr Orde said Hm."
+  },
+  "t02.onions.string": "Eight onions, tied up with a bootlace.",
+  "t02.jar": { "label": "EGGS, PICKLED, TWELVE.", "eggs": "Eleven." },
+  "t02.basket.cushion": "A basket with a green velvet cushion. Something long and heavy has slept on it.",
+  "t02.trowel": { "tag": "Trowel. Line 4, Fri 2 Oct 1925.", "handle": "Burnt into the handle: A.T.", "blade": "Clean." },
+  "t02.oldslip.paper": "A claim slip, a year old. The lower half is empty.",
+  "t02.tansley": {
+    "slip": { "name": "A. Tansley, Hon. Sec.", "article": "Correction to the register", "where": "Your page for Saturday", "when": "At your convenience", "marks": "For 38 lb read 41 lb" },
+    "hello": "Good afternoon. It’s a small thing. It’s three pounds.",
+    "ask": {
+      "name": "Tansley. Honorary Secretary of the Allotment Society. There are eleven of us.",
+      "article": ["One figure. You have thirty-eight. It was forty-one.", "I’ve brought both papers. I took the liberty of putting them in."],
+      "where": "The marrow. It got off the tram before Mrs Hask did.",
+      "when": "Before they engrave the spoon.",
+      "marks": "I weighed it myself. Twice, since it was Mrs Hask."
+    },
+    "show": {
+      "marrow.ring": "Do they have rings? …Trees have rings.",
+      "shot.lead": "That would be about three pounds. …Oh.",
+      "marrow.38": "Yes. That’s the figure I mean."
+    },
+    "good": ["I held the lamp for her while she put it on the scales.", "She said, mind your back, Arthur."],
+    "weak": "“Refused.” I don’t quite follow. But it’s your register.",
+    "wrong": "Much obliged. The Society will be glad to have it settled.",
+    "late": "Dear Clerk, The figure of 38 lb is to stand. The Society has asked for the spoon back. A. Tansley, Hon. Sec."
+  },
+  "t02.lastyear.slip": { "name": "A. Tansley", "article": "Trowel", "where": "Line 4", "when": "2 October last", "marks": "A.T., burnt in, for safety" },
+  "t02.lastyear.good": "My trowel! I wrote to the tramways about it. …They’ll have sent the letter here.",
+  "t02.lastyear.after": "It’s kept its edge.",
+  "t02.lastyear.weak": "Is it? How did you… No, I’ll take it. I’ve been digging with a spoon.",
+  "t02.lastyear.wrong": "No? It says A.T. …There’ll be others, I suppose.",
+  "t02.lastyear.late": "Dear Clerk, One trowel received with thanks, a year and two days late. A. Tansley.",
+  "t02.hask": {
+    "warm": "It’s very close in here. Is anybody else close?",
+    "show": {
+      "marrow.41": "Nineteen years I’ve had second. You get a card. I’ve a drawer of cards.",
+      "marrow.ring": "That’s a scar, dear. He was moved as a baby.",
+      "marrow.spoon": "They go like that when they’re proud.",
+      "shot.lead": "Off the front-room curtains. They’ve not hung right since Friday."
+    },
+    "form9.t02.marrow": ["Give it here, I’ll sign.", "Put it down as soup."],
+    "hand.t02.marrow": "Not just now, dear. Let him rest.",
+    "hand.right": "That’s his cushion.",
+    "hand.wrong": "I came with a cushion, dear."
+  },
+  "t02.orde": { "hand.right": "My bootlace. …And onions.", "hand.wrong": "Not mine. Mine would be bigger." },
+  "t02.arkwright": { "hand.right": "There were twelve. It was a very long prize-giving.", "hand.wrong": "I never carry anything that isn’t in a jar." },
+  "t02.trap.scales": "TWO PAPERS. ONE PAIR OF SCALES.",
+  "t02.topic": { "weight": "The three pounds", "home": "The people on the bench" },
+  "t02.hint": {
+    "weight": ["Both of his papers say the same. Who told them?", "Take hold of the marrow. Then take the lamp down to the end of it.", "The ring in the marrow, and the forty-one on its label."],
+    "home": ["You don’t need a slip for everything.", "Look at what each of them has on, not at what they say.", "The bootlace to the boot, the eggs to the glove, the cushion to the skirt."]
+  },
+  "t02.news": {
+    "record": "ALLOTMENTS. The Eastern Society has asked to see the marrow of record weight. Mrs Hask regrets that it is no longer with us.",
+    "soup": "Dear Clerk, It did for eleven, with bread. Mr Orde said Hm, twice. E. Hask."
+  },
+
+  "find.beater": {
+    "tag": "Rod, steel, small. Swept up at the depot, Sunday 3 October.",
+    "rod": "A steel rod, a hand long. One end shines from hitting things.",
+    "rod.low": "It is bent, very slightly. A sock might do that.",
+    "cork": "A cork handle with three flat places, side by side, where fingers go.",
+    "wool": "A tail of grey wool, knotted round the middle.",
+    "say": { "wait": "LADY NOT YET ASKED. HELD OVER." },
+    "trap": { "wool": "WOOL IS NOT A SIGNATURE.", "swept": "THAT IS WHEN IT WAS SWEPT." },
+    "topic": { "owner": "The steel rod: whose", "lostby": "The steel rod: who lost it", "loston": "The steel rod: when", "damagedby": "The steel rod: who bent it" },
+    "hint": {
+      "owner": ["It isn’t for knitting. It’s for hitting.", "Somebody has held that cork for years. Look at people’s hands.", "The three flat places on the cork, and his three flat fingers."],
+      "lostby": ["Whoever owns a thing need not be the one who lost it.", "There’s wool on it. Who has wool?", "The grey wool, and what is in her lap."],
+      "loston": ["When it was swept up is not when it was dropped.", "They came home together. Ask her when.", "Her Saturday on the 2, and the Sunday on the tag."],
+      "damagedby": ["Is it quite straight?", "Low lamp, along the rod.", "The bend, and the sock."]
+    }
+  },
+
+  "td1": {
+    "letter": ["Dear Clerk, The bell sticks. The lamp wants a firm hand. Write down two things; one is an opinion.", "The depot sends up what the brooms find. Enter it in the register before you go home. W. Askew."],
+    "tube": "ENTRY SEEN. THE BROOMS THANK YOU.",
+    "night": "Askew. Did you eat? …Good night, then.",
+    "notyet": "REGISTER OPEN AT TODAY. OWNER?"
+  },
+  "td2.mother": {
+    "hello": "It’s only me. I’ve dropped a needle. Not the pencil, the good one.",
+    "needle": "That’s it! It’s his, by rights. I only borrow it for the heel.",
+    "bye": "I’ll use the other pencil."
+  },
+  "td3.night": "Askew. Three days. The relief clerk managed two."
+}

@@ -1,0 +1,50 @@
+# The whole first day of the sample, as a careful person might play it with tools/text.mjs.
+look T4
+note T4.3             # the cork
+look P1
+next                  # the first caller
+look
+ask name
+ask name
+ask article
+ask where
+ask when
+ask marks
+look P1
+note P1.1
+register T4 owner P1 N1 N2
+lamp low
+look T5
+note T5.3
+note T5.4
+lamp up
+word N4 cloth
+ring 214
+ring 214 1
+slip S1
+frame S1 L9 N4       # what he says of the right sleeve, and the left one
+release S1            # try the wrong stamp
+refuse S1
+look
+ask article
+note S2.2
+show N5 P2
+frame S2 N5 L15      # late, and at home
+refuse S2
+drawer S2 L
+drawer S2 T
+give T2 P1
+call P3
+ask marks
+ask name
+ask name
+open T5 pocket
+look T6
+note T6.3
+frame S3 N6 L23       # his writing, and nine to sixteen
+release S3
+hand T5 P3
+call P1
+hand T5 P3
+next
+book

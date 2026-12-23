@@ -72,6 +72,15 @@ Its own ledger, 25 years old, in Miss Askew's hand. Columns: *Found · Article �
 
 The player's own lines go on the right page. *Lost by* is normally "ditto".
 
+### The finished slip (lies on the desk on the first morning)
+
+Miss Askew's last, exactly where every slip will lie. It shows the job without a word, and it has the whole secret in it for anybody who lays it beside the book: she entered the handle on Saturday the 2nd.
+
+> Col. J. Avery / Handle of umbrella / In the river, Second Steps / Monday 4 October, about noon / Duck. One eye only.
+> Grounds: a picture of the duck's empty eye socket · the words *One eye only.* · RELEASED · date stamp 5 OCT · strip: FILED.
+
+If anybody rings her about it: "The Colonel was leaning over to look at a duck."
+
 ## 3. The rules card (exact text)
 
 > CORPORATION TRAMWAYS · LOST PROPERTY OFFICE, FERRY HILL · RULES
