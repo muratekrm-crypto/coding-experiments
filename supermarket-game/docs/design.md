@@ -138,7 +138,7 @@ After Midwinter the game goes on with a new year (section 17).
 
 ## 5. Daily work
 
-**Ordering.** From the store computer or the clipboard. Orders placed by 18:00 arrive next morning; Cousin Bram's van brings a forgotten carton within the hour for a fee. The order page always shows shelf stock, stockroom stock, yesterday's sales and what tomorrow's weather and calendar will do, so nobody needs an outside notepad. A typical day-seven order takes under a minute. Later: repeat last order, order to level, then standing orders that run by themselves.
+**Ordering.** From the store computer or the clipboard. Whatever is ordered before going to bed stands on the pavement next morning; Cousin Bram's van brings a forgotten carton within the hour for a fee. The order page always shows shelf stock, stockroom stock, yesterday's sales and what tomorrow's weather and calendar will do, so nobody needs an outside notepad. A typical day-seven order takes under a minute. Later: repeat last order, order to level, then standing orders that run by themselves.
 
 **Unpacking.** Cartons arrive stacked on the pavement, printed with product name and picture, sized by content, with weight you can feel in how they move. Carry one, or several on the hand truck. Cartons left in the rain go soft after three hours; gulls open crisps.
 
