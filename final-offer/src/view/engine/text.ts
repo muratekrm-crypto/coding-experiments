@@ -120,6 +120,7 @@ export class Counter extends Container {
   readonly #glyphs: Text[] = []
   readonly #digitWidth: number
   #value: number
+  #now = 0
   #shown = ''
   #width = 0
 
@@ -140,6 +141,9 @@ export class Counter extends Container {
     this.#show(value, true)
   }
 
+  /** The number that can be read at this moment, on its way to `value`. */
+  get shown(): number { return this.#now }
+
   get textWidth(): number { return this.#width }
 
   roll(motions: Motions, value: number, ms = 450): Motion {
@@ -151,6 +155,7 @@ export class Counter extends Container {
   }
 
   #show(value: number, still: boolean): void {
+    this.#now = value
     const shown = this.#format(value)
     if (shown === this.#shown && !still) return
     this.#shown = shown
