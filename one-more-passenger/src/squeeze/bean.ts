@@ -21,6 +21,8 @@ export interface BeanSpec {
   /** -1 = dough: others press into them, 1 = hard muscle: they press into others. Default: a little, by id. */
   firm?: number;
   tilt?: number;
+  /** How far the body stands above the street on its legs. The engine folds them away when somebody is helpless. Default 0. */
+  legs?: number;
 }
 
 /** One person. Everything in `BeanPose` is for drawing; the rest is for the game to read. Change them through the world. */
@@ -45,10 +47,13 @@ export class Bean implements BeanPose {
   grounded = false;
   /** 1 = tumbling and helpless after a burst, falls to 0 as they sit up. */
   limp = 0.1;
+  /** Runs past the others without touching them: a crowd storming off must not climb over itself. */
+  ghost = false;
   spin = 0.1;
   tall = 0.1;
   pear = 0.04;
   firm = 0.1;
+  legs = 0.1;
 
   /** @internal Everything below belongs to the engine. */
   slot = 0;
@@ -76,6 +81,7 @@ export class Bean implements BeanPose {
   gy = 0.1;
   gf = 0.1;
   goal = NaN;
+  pace = 330;
   quiet = 0.1;
   stride = 0.1;
   /** Contact acceleration of this step, for the wobble. */

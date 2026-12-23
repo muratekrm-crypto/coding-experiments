@@ -70,8 +70,8 @@ export const SKIN = {
   deep: mix(mix(SUNFLOWER, TOMATO, 0.52), INK, 0.54),
 } as const;
 const HAIR = {
-  black: mix(INK, TURQUOISE, 0.12),
-  brown: mix(INK, TOMATO, 0.36),
+  black: mix(mix(INK, TURQUOISE, 0.2), PAPER, 0.07),
+  brown: mix(mix(INK, TOMATO, 0.46), SUNFLOWER, 0.1),
   auburn: mix(TOMATO, INK, 0.34),
   fair: mix(SUNFLOWER, mix(TOMATO, INK, 0.4), 0.32),
   grey: mix(PAPER, INK, 0.26),
@@ -155,9 +155,9 @@ export function makeLook(kind: Kind, seed: number): Look {
   }
   const base = CAST[rng.pick(REGULARS)]!;
   const look: Look = { ...base, seed: own };
-  if (rng.chance(0.4)) return look;
+  if (rng.chance(0.22)) return look;
   // A relative of the original: same outfit idea, other colours, nose and hair.
-  const cloths = [TOMATO, TURQUOISE, SUNFLOWER, PINK, PAPER, DEEP, PLUM, MINT, ORANGE];
+  const cloths = [TOMATO, TURQUOISE, SUNFLOWER, PINK, PAPER, MINT, ORANGE, BUTTER, BLUSH];
   const a = rng.pick(cloths.filter((c) => c !== look.hat?.a));
   const b = rng.pick([PAPER, SUNFLOWER, TOMATO, TURQUOISE, PINK].filter((c) => c !== a));
   look.clothes = { ...look.clothes, a, b };
@@ -176,7 +176,7 @@ export function makeLook(kind: Kind, seed: number): Look {
     if (look.beard?.cell === 's_beard' || look.beard?.cell === 's_goatee') look.beard = hairy(look.beard.cell, c);
   }
   // More hats than in real life: they carry the colour of a crowd.
-  if (!look.hat && !['h_bun', 'h_bunches', 'h_curly'].includes(look.hair?.cell ?? '') && rng.chance(0.4)) {
+  if (!look.hat && !['h_bun', 'h_bunches'].includes(look.hair?.cell ?? '') && rng.chance(0.62)) {
     const long = look.hair?.cell === 'h_bob' || look.hair?.cell === 'h_long';
     look.hat = wear(rng.pick(long ? ['c_beanie', 'c_sun', 'c_bucket'] : ['c_cap', 'c_flat', 'c_beanie', 'c_bucket']), rng.pick([TOMATO, TURQUOISE, SUNFLOWER, PINK, PAPER, MINT].filter((c) => c !== a)), rng.pick([PAPER, SUNFLOWER, TOMATO]));
     if (!long) look.hair = null;

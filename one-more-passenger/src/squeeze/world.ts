@@ -87,6 +87,8 @@ export class Pusher {
   force = 1.5;
   /** Take this person: they ride on the palm, and the hand touches nobody else. -1 = push whoever is there. */
   only = -1;
+  /** Touch only people in this layer; -1 = everybody. A hand in the street must not feel those behind the wall. */
+  layer: Layer | -1 = -1;
   /** Push back from the people right now, as a share of `force` (0..1): show the strain in the arm. */
   load = 0;
   /** @internal */
@@ -139,6 +141,8 @@ export class SqueezeWorld {
   time = 0;
   /** Area factor for everybody, followed smoothly: 0.92 = breathed out, 1.08 = breathed in. */
   breath = 1;
+  /** Sideways acceleration of those inside, as when the bus starts (< 0 = thrown to the rear) or rocks. */
+  lean = 0;
   private breathNow = 1;
   private breathV = 0;
 
@@ -211,8 +215,9 @@ export class SqueezeWorld {
     // Small steady differences, so that no two contact lines curve alike.
     b.firm = spec.firm ?? ((b.id * 0.618034) % 1) * 1.2 - 0.6;
     b.stride = (b.id * 0.381966) % 1;
+    b.legs = spec.legs ?? 0;
     b.layer = spec.layer ?? (this.container?.contains(b.x, b.y) ? INSIDE : OUTSIDE);
-    b.ray.fill(b.rest * 0.6);
+    b.ray.fill(b.rest);
     b.rv.fill(0);
     this.beans.push(b);
     this.byId.set(b.id, b);
@@ -278,7 +283,7 @@ export class SqueezeWorld {
 
   // ── Forces from the game ──────────────────────────────────────────────────────────────────────────────────
 
-  addPusher(init: Partial<Pick<Pusher, 'radius' | 'half' | 'angle' | 'force' | 'only'>> = {}): Pusher {
+  addPusher(init: Partial<Pick<Pusher, 'radius' | 'half' | 'angle' | 'force' | 'only' | 'layer'>> = {}): Pusher {
     const p = Object.assign(new Pusher(), init);
     this.pushers.push(p);
     return p;
@@ -299,10 +304,12 @@ export class SqueezeWorld {
     if (b) b.grab = false;
   }
 
-  /** Walk there, on the street. NaN = stand where you are. */
-  walk(id: number, x: number): void {
+  /** Walk there, on the street, at most this fast. NaN = stand where you are. */
+  walk(id: number, x: number, pace = 330): void {
     const b = this.byId.get(id);
-    if (b) b.goal = x;
+    if (!b) return;
+    b.goal = x;
+    b.pace = pace;
   }
 
   /** A shock from a point: speed for everybody near, and a dent in their skin. */
@@ -497,6 +504,7 @@ export class SqueezeWorld {
         const reach = r + pr[j]!;
         const d2 = dx * dx + dy * dy;
         if (d2 > reach * reach) continue;
+        if (beans[i]!.ghost || beans[j]!.ghost) continue;
         const lj = beans[j]!.layer;
         // Far neighbours fade in. The range follows the outline, so a hard edge would let the outline switch them on and off.
         let g = 1;
@@ -770,9 +778,14 @@ export class SqueezeWorld {
     return null;
   }
 
+  /** Where the street is for this body: it stands on its legs, unless it lies about. */
+  private groundFor(b: Bean): number {
+    return this.groundY - b.legs * (1 - Math.min(1, b.limp * 1.5));
+  }
+
   /** Gravity, street, the pointer's spring, walking, standing up. */
   private outerForces(dt: number): void {
-    const { beans, groundY } = this;
+    const { beans } = this;
     const { gravity, upright, drag } = this.tuning;
     for (let i = 0; i < beans.length; i++) {
       const b = beans[i]!;
@@ -781,7 +794,9 @@ export class SqueezeWorld {
       b.fx -= drag * m * b.vx;
       b.fy -= drag * m * b.vy;
       b.grounded = false;
-      if (b.layer !== INSIDE) {
+      if (b.layer === INSIDE) b.fx += this.lean * m;
+      else {
+        const groundY = this.groundFor(b);
         const down = -b.uy;
         const R = b.a * (1 + b.tall * (2 * down * down - 1) - b.pear * down * (4 * down * down - 3));
         const deep = R - (groundY - b.y);
@@ -793,7 +808,7 @@ export class SqueezeWorld {
           b.press += f;
           if (b.vy > 160 && b.quiet <= 0) {
             b.quiet = 0.16;
-            this.emit('ground', b.id, -1, b.x, groundY, (b.vy / 700) * Math.sqrt(m));
+            this.emit('ground', b.id, -1, b.x, this.groundY, (b.vy / 700) * Math.sqrt(m));
           }
           // Upright they brake with their feet; helpless they roll.
           const slip = b.vx - b.spin * R;
@@ -801,10 +816,10 @@ export class SqueezeWorld {
           b.torque += 6 * b.limp * slip * m * R * 0.5 * ramp;
           if (b.goal === b.goal && b.limp < 0.3 && !b.grab) {
             const dx = b.goal - b.x;
-            const want = Math.max(-330, Math.min(330, dx * 5));
+            const want = Math.max(-b.pace, Math.min(b.pace, dx * 5));
             b.fx += 14 * m * want + 12 * m * (want - b.vx);
             if (Math.abs(want) > 40) {
-              b.stride += dt * 3.2;
+              b.stride += (dt * 3.2 * (b.pace + 330)) / 660;
               if (b.stride >= 1) {
                 b.stride -= 1;
                 b.vy -= 120;
@@ -831,7 +846,7 @@ export class SqueezeWorld {
       }
       if (b.limp > 0) {
         const calm = b.press > 0 && Math.abs(b.vy) < 90 && Math.abs(b.vx) < 160;
-        b.limp = Math.max(0, b.limp - dt * (calm ? 1.1 : b.layer === INSIDE ? 1 : 0.02));
+        b.limp = Math.max(0, b.limp - dt * (calm ? 1.6 : b.layer === INSIDE ? 1 : 0.02));
       }
       if (b.quiet > 0) b.quiet -= dt;
       if (b.greased > 0) b.greased -= dt;
@@ -852,7 +867,7 @@ export class SqueezeWorld {
       const limit = p.force * 16000;
       for (let i = 0; i < beans.length; i++) {
         const b = beans[i]!;
-        if (p.only >= 0 && p.only !== b.id) continue;
+        if ((p.only >= 0 && p.only !== b.id) || (p.layer >= 0 && p.layer !== b.layer)) continue;
         const tx = -Math.sin(p.angle);
         const ty = Math.cos(p.angle);
         const s = Math.max(-p.half, Math.min(p.half, (b.x - p.x) * tx + (b.y - p.y) * ty));
@@ -984,11 +999,11 @@ export class SqueezeWorld {
   /** The hard rule behind the soft forces: nobody's middle crosses the shell, except through an open gap. */
   private keepInRoom(): void {
     const c = this.container;
-    const { beans, groundY } = this;
+    const { beans } = this;
     for (let i = 0; i < beans.length; i++) {
       const b = beans[i]!;
       if (b.layer !== INSIDE) {
-        const min = groundY - 0.3 * b.a;
+        const min = this.groundFor(b) - 0.3 * b.a;
         if (b.y > min) {
           b.y = min;
           if (b.vy > 0) b.vy *= -0.2;
@@ -1138,7 +1153,8 @@ export class SqueezeWorld {
       this.freeSkin(b);
       this.wallHit.fill(0);
       if (b.layer !== LOOSE && this.container && !this.container.broken) this.cutByShell(b, o, this.container);
-      if (b.layer !== INSIDE && this.groundY - b.y < b.a * 2) this.cutByLine(o, 0, 1, Math.max(this.groundY - b.y, b.a * 0.25), 0);
+      const street = this.groundFor(b);
+      if (b.layer !== INSIDE && street - b.y < b.a * 2) this.cutByLine(o, 0, 1, Math.max(street - b.y, b.a * 0.25), 0);
       this.cutByPushers(b, o);
       this.settle(b, o, dt);
     }
@@ -1258,7 +1274,7 @@ export class SqueezeWorld {
   private cutByPushers(b: Bean, o: number): void {
     for (let i = 0; i < this.pushers.length; i++) {
       const p = this.pushers[i]!;
-      if (!p.on || (p.only >= 0 && p.only !== b.id)) continue;
+      if (!p.on || (p.only >= 0 && p.only !== b.id) || (p.layer >= 0 && p.layer !== b.layer)) continue;
       const tx = -Math.sin(p.angle);
       const ty = Math.cos(p.angle);
       const s = Math.max(-p.half, Math.min(p.half, (b.x - p.x) * tx + (b.y - p.y) * ty));
@@ -1431,8 +1447,9 @@ export class SqueezeWorld {
     b.midY += (my / (3 * area) - b.midY) * ease;
     area *= 0.5 * Math.sin(TAU / RAYS);
     const share = area / (0.99162 * Math.PI * b.a * b.a);
-    b.lam += ((1 / Math.max(share, 0.3) - 1) * swellRate - Math.max(0, b.lam - 1.2) * 1.5) * dt;
-    b.lam = Math.min(swellMax + 0.4 * jam, Math.max(0.92, b.lam));
+    // Between two posts nearly every side is taken, so the free ones must give fast and far, or the person seems to shrink.
+    b.lam += ((1 / Math.max(share, 0.3) - 1) * swellRate * (1 + 2 * jam) - Math.max(0, b.lam - 1.2) * 1.5 * (1 - jam)) * dt;
+    b.lam = Math.min(swellMax + 1.1 * jam, Math.max(0.92, b.lam));
 
     const w2 = skin * skin;
     const c = 2 * skinDamp * skin;

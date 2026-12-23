@@ -1,0 +1,160 @@
+// Checks the sound: every effect and the worst mix offline, then the real thing on the lab page.   node tools/audio/check.mjs [seconds of hammering, default 60]
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { build } from '../build.mjs';
+import { STRICT_CSP } from '../shot.mjs';
+import { openAudio, problems } from './render.mjs';
+
+const { chromium } = createRequire(import.meta.url)('playwright');
+const HAMMER = Number(process.argv[2] ?? 60);
+let failed = 0;
+const say = (ok, name, note = '') => {
+  if (!ok) failed++;
+  console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name}${note ? `  (${note})` : ''}`);
+};
+
+// Offline: numbers
+const audio = await openAudio();
+try {
+  const sounds = await audio.call('sounds');
+  // Answers to the hand: these must be heard within 10 ms of audio time, compressor included.
+  const prompt = ['squeeze', 'pop', 'thud', 'press', 'hover', 'coin', 'horn', 'ripple', 'cannotAfford', 'purchase', 'burst', 'scream', 'step', 'rivet'];
+  const loud = {}, bad = [], late = [];
+  let slowest = 0;
+  for (const s of sounds) {
+    const d = await audio.render({ sound: s.id }, { full: false }), p = problems(d);
+    if (p.length) bad.push(`${s.id}: ${p.join(', ')}`);
+    loud[s.id] = d.report.loud;
+    if (prompt.includes(s.id)) {
+      slowest = Math.max(slowest, d.report.first);
+      if (!(d.report.first < 10)) late.push(`${s.id} ${d.report.first.toFixed(1)}`);
+    }
+  }
+  say(!bad.length, `${sounds.length} sounds render clean`, bad.join('; '));
+  say(!late.length, 'press to sound under 10 ms', late.join(', ') || `slowest ${slowest.toFixed(1)} ms`);
+  const range = (ids, lo, hi) => {
+    const out = ids.filter((id) => !(loud[id] >= lo && loud[id] <= hi)).map((id) => `${id} ${loud[id].toFixed(1)}`);
+    say(!out.length, `level ${lo} to ${hi} LUFS: ${ids.join(' ')}`, out.join(', '));
+  };
+  range(['burst', 'fanfare', 'pop', 'thud', 'total', 'scream', 'horn', 'raspberry'], -18.5, -12);
+  range(['squeeze', 'oof', 'ay', 'hmm', 'eh', 'giggle', 'scold', 'sigh', 'hiccup', 'meow', 'purchase', 'rivet', 'coin', 'slideWhistle', 'landing', 'hubcap', 'brake'], -24, -16);
+  range(['ripple', 'snore', 'creak', 'stretch', 'glass', 'crowd', 'kettle', 'tremble', 'motor', 'driveOff', 'press', 'cannotAfford'], -27, -19);
+  range(['hover', 'step', 'patter'], -30, -24);
+
+  const cut = (n, from = 0.05, to = 0.9) => [n + from, n + to];
+  const [l, r, mid, dull, inside, paused, button, tone, ducked] = (await audio.render({ scenario: 'desk' }, {
+    full: false, parts: [[0.05, 0.9], cut(1, 0), cut(2, 0, 0.6), cut(3, 0, 0.6), cut(4, 0, 0.6), cut(5, 0), cut(6, 0, 0.7), [7.4, 7.9], [8.6, 9.5]],
+  })).parts;
+  say(l.left > l.right + 4 && r.right > r.left + 4 && Math.abs(mid.left - mid.right) < 1, 'left is left, right is right, both ears always hear it',
+    `left ${l.left.toFixed(0)}/${l.right.toFixed(0)}, right ${r.left.toFixed(0)}/${r.right.toFixed(0)} LUFS`);
+  say(dull.left < mid.left - 8 && Math.abs(inside.left - mid.left) < 2, 'muffle takes the street away and leaves what is inside', `${mid.left.toFixed(0)}, muffled ${dull.left.toFixed(0)}, inside ${inside.left.toFixed(0)} LUFS`);
+  say(paused.left < -60 && button.left > -30, 'paused: the street is silent, buttons are not', `${paused.left.toFixed(0)} and ${button.left.toFixed(0)} LUFS`);
+  say(ducked.rms < tone.rms - 10, 'a burst ducks the music', `${(ducked.rms - tone.rms).toFixed(0)} dB`);
+  const breaths = (await audio.render({ scenario: 'breath' }, { full: false, parts: [1, 2, 3].flatMap((k) => [[k * 2.4 + 0.5, k * 2.4 + 1.2], [k * 2.4 + 1.75, k * 2.4 + 2.35]]) })).parts;
+  const level = (odd) => breaths.filter((_, i) => i % 2 === odd).reduce((s, p) => s + p.rms, 0) / 3;
+  say(level(1) > level(0) + 2.5, 'the crowd hushes on the inhale and speaks on the exhale', `${(level(1) - level(0)).toFixed(1)} dB louder`);
+
+  const worst = await audio.render({ scenario: 'worst' }, { full: false });
+  say(!problems(worst).length && worst.report.peak < -0.5, 'the loudest mix possible does not clip', `peak ${worst.report.peak.toFixed(1)} dBFS, loudest ${worst.report.loud.toFixed(1)} LUFS`);
+  const hammer = await audio.render({ scenario: 'hammer' }, { full: false }), h = hammer.load;
+  say(!problems(hammer).length && h.nodes < 500 && h.halves[1] < h.halves[0] * 1.2 && h.left === h.idle, 'a minute of hammering: bounded, and nothing is left',
+    `${h.voices} voices, ${h.halves.join(' and ')} nodes in each half, ${h.left} at the end, ${h.cost.toFixed(0)} ms of work per second`);
+} finally {
+  await audio.close();
+}
+
+// Live: the page, a strict CSP, the browser's own rules for sound, real clicks
+const file = await build('lab-audio');
+const dir = mkdtempSync(join(tmpdir(), 'omp-lab-'));
+const browser = await chromium.launch({ args: ['--mute-audio'] });
+try {
+  writeFileSync(join(dir, 'lab.html'), readFileSync(file, 'utf8').replace(/<head>/i, (h) => `${h}<meta http-equiv="Content-Security-Policy" content="${STRICT_CSP}">`));
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const noise = [];
+  page.on('console', (m) => ['error', 'warning'].includes(m.type()) && noise.push(m.text()));
+  page.on('pageerror', (e) => noise.push(String(e.stack ?? e)));
+  page.on('request', (r) => /^(file|data|blob):/.test(r.url()) || noise.push(`outside request ${r.url()}`));
+  await page.goto(pathToFileURL(join(dir, 'lab.html')).href);
+  await page.waitForFunction(() => window.__lab);
+  const state = () => page.evaluate(() => window.__lab.audio.stats());
+  const running = () => page.waitForFunction(() => window.__lab.audio.stats().state === 'running', null, { timeout: 3000 }).then(() => true, () => false);
+
+  await page.waitForTimeout(300);
+  say((await state()).state === 'silent' && !noise.length, 'before the first click: no sound card touched, no warning', noise.join('; '));
+  await page.locator('[data-sound=pop]').click();
+  say(await running(), 'the first click starts the sound');
+  say(await page.evaluate(() => window.__lab.audio.now) >= 0 && (await state()).nodes > 36, 'and that same click is heard');
+
+  await page.evaluate(() => window.__lab.audio.ctx.suspend());
+  const n0 = (await state()).voices;
+  await page.evaluate(async () => {
+    await new Promise((r) => setTimeout(r, 450));
+    for (let i = 0; i < 20; i++) window.__lab.sfx.thud({});
+  });
+  say((await state()).voices <= n0, 'sounds asked for while the system sleeps are dropped, not saved up');
+  await page.locator('[data-sound=thud]').click();
+  say(await running(), 'a click wakes it after the system suspended it');
+
+  const hide = (v) => page.evaluate((hidden) => {
+    Object.defineProperty(document, 'hidden', { value: hidden, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, v);
+  await hide(true);
+  say(await page.waitForFunction(() => window.__lab.audio.ctx.state === 'suspended', null, { timeout: 3000 }).then(() => true, () => false), 'a hidden page falls silent');
+  await hide(false);
+  say(await running(), 'and comes back when it is shown');
+
+  for (const b of await page.locator('[data-sound]').all()) await b.click();
+  for (const id of ['motor', 'crowd', 'kettle', 'tremble']) await page.locator(`[data-sound=${id}]`).click();
+  const box = await page.locator('#shove').boundingBox();
+  await page.mouse.move(box.x + 50, box.y + 50);
+  for (let i = 0; i < 4; i++) {
+    await page.mouse.down();
+    await page.waitForTimeout(300);
+    await page.mouse.up();
+    await page.waitForTimeout(150);
+  }
+  say(!noise.length, 'every pad pressed and four shoves, no error or warning', noise.join('; '));
+  await page.waitForFunction(() => window.__lab.audio.bank.progress === 1, null, { timeout: 60000 });
+  const made = await state();
+  console.log(`      all takes made: ${made.cost} ms of work, 3 ms a frame`);
+
+  // The hammer in real time: does the sound card keep up, and what does a frame cost?
+  const live = await page.evaluate(async (seconds) => {
+    const { audio, sfx, clock } = window.__lab, r = audio.rng, ids = ['pop', 'thud', 'ripple', 'rivet', 'burst', 'fanfare', 'purchase', 'total', 'horn', 'giggle', 'driveOff', 'patter', 'scream', 'coin'];
+    const old = audio.update.bind(audio);
+    let work = 0, frames = 0, worst = 0, nodes = 0, squeeze = null;
+    audio.update = (f) => {
+      const t = performance.now();
+      old(f);
+      sfx.crowd({ people: 1 + (f.time * 9) % 150, mood: (f.time * 0.13) % 1 });
+      sfx.kettle({ strain: (f.time * 0.31) % 1 });
+      sfx.motor({ rev: (f.time * 0.17) % 1 });
+      if (frames % 3 === 0) sfx[r.pick(ids)]({ grade: 'perfect', step: r.int(40), force: 1, tier: 3, cram: 3 });
+      if (frames % 12 === 0) (squeeze?.release(), (squeeze = sfx.squeeze({ force: r.next() })));
+      const d = performance.now() - t;
+      work += d;
+      worst = Math.max(worst, d);
+      nodes = Math.max(nodes, audio.stats().nodes);
+      frames++;
+    };
+    const a0 = audio.now, t0 = performance.now();
+    await new Promise((done) => setTimeout(done, seconds * 1000));
+    const real = (performance.now() - t0) / 1000, sound = audio.now - a0;
+    audio.update = old;
+    sfx.silence();
+    await new Promise((done) => setTimeout(done, 1500));
+    return { real, sound, mean: work / frames, worst, nodes, left: audio.stats().nodes, frames, running: clock.running };
+  }, HAMMER);
+  say(live.sound > live.real * 0.97 && live.nodes < 500 && live.left <= 36, `${HAMMER} s of hammering in real time`,
+    `sound clock ran ${((live.sound / live.real) * 100).toFixed(1)}%, most nodes ${live.nodes}, left ${live.left}, per frame ${live.mean.toFixed(2)} ms, worst ${live.worst.toFixed(1)} ms, ${live.frames} frames`);
+  say(!noise.length, 'still no error or warning', noise.join('; '));
+} finally {
+  await browser.close();
+  rmSync(dir, { recursive: true, force: true });
+}
+console.log(failed ? `${failed} FAILED` : 'All good');
+process.exitCode = failed ? 1 : 0;

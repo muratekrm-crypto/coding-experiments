@@ -106,6 +106,8 @@ export class Container {
   readonly openings: OpeningState[] = [];
   thickness = 12;
   hold = 1;
+  /** Blows the whole shell up from inside, as if by breath: 1 = about as hard as a crammed bus presses. */
+  inflate = 0;
   /** Mean pressure on the whole shell, smoothed. */
   overall = 0;
   /** True after a burst, until `mend()`: nothing touches the shell. */
@@ -285,7 +287,8 @@ export class Container {
     }
     const follow = Math.min(1, dt * 14);
     for (let k = 0; k < n; k++) {
-      const l = this.broken ? 0 : Math.max(-MAX_LOAD, Math.min(MAX_LOAD, tmp[k]!));
+      const crowd = this.broken ? 0 : tmp[k]!;
+      const l = this.broken ? 0 : Math.max(-MAX_LOAD, Math.min(MAX_LOAD, crowd + this.inflate * 170));
       const a = bulge[k === 0 ? n - 1 : k - 1]!;
       const b = bulge[k === n - 1 ? 0 : k + 1]!;
       const u = bulge[k]!;
@@ -295,7 +298,7 @@ export class Container {
       // The added mass (half implicit) keeps neighbouring nodes from chattering, however stiff they are.
       const mass = 1 + (hard + 2 * TENSION) * dt * dt;
       v[k]! += ((l * LOAD - hard * u + TENSION * (a + b - 2 * u) - c * v[k]!) * dt) / (mass + c * dt);
-      const p = l / 170;
+      const p = Math.max(-MAX_LOAD, Math.min(MAX_LOAD, crowd)) / 170;
       pressure[k]! += (p - pressure[k]!) * follow;
       sum += p;
     }

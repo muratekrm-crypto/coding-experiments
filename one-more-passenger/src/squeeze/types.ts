@@ -24,4 +24,7 @@ export interface BeanPose {
   squeeze: number;
   /** Contact direction and amount with glass (camera side is flat): 0..1 share of the outline against a wall. */
   wall: number;
+  /** Middle of the visible outline, from (x, y). The face hangs here, clear of the edges. Default: the centre. */
+  midX?: number;
+  midY?: number;
 }

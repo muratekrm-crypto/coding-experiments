@@ -18,6 +18,14 @@ export interface BusPose {
   outline: ArrayLike<number>;
   /** Which points of the outline are the corners: rear top, front top, front bottom, rear bottom. */
   corners: readonly [number, number, number, number];
+  /** More holes in the wall besides the door, such as a window or a hatch: first and last place in `outline`, as point numbers. */
+  gaps?: readonly { from: number; to: number; heat?: number }[];
+  /** How sore the lips of the door are, 0..1: they swell and go red where too many came in. The same for each gap. */
+  doorHeat?: number;
+  /** Where the luggage lies along the roof, 0 = rear … 1 = front (default 0.5), and its size (default 1). */
+  rack?: { at: number; size: number };
+  /** The leaf of the door, while it stands off the wall: middle, half its height, how it leans, how far it bends. */
+  leaf?: { x: number; y: number; half: number; angle: number; bend: number } | null;
   /** Height of the street. */
   ground: number;
   /** 0 = at ease … 1 = about to burst. */
@@ -392,27 +400,46 @@ export class BusView {
     const t = this.time;
     const width = (s: number): number => this.thickness(s, rt, ft, fb, rb);
 
+    // The wall in pieces, from hole to hole.
+    const gaps = (pose.gaps ?? []).map((g): [number, number, number] => [path.distance(g.from), path.distance(g.to), g.heat ?? 0]).filter(([a, z]) => z - a > 6);
+    const sore = pose.doorHeat ?? 0;
+    const walls: [number, number][] = [];
+    const lips: [number, 1 | -1, number][] = [];
+    let start = 0;
+    let hot = sore;
+    for (const [a, z, heat] of [...gaps, [len, len, sore] as const]) {
+      walls.push([start, a]);
+      lips.push([start, 1, hot], [a, -1, heat]);
+      start = z;
+      hot = heat;
+    }
+    const free = (s: number, margin: number): boolean => gaps.every(([a, z]) => s < a - margin || s > z + margin);
+
     // Luggage first, so that its feet stand behind the edge of the roof.
-    const mid = rt + (ft - rt) * 0.5;
-    const room = Math.min(1.25, (ft - rt) / 520);
+    const mid = rt + (ft - rt) * (pose.rack?.at ?? 0.5);
+    const room = Math.min(1.25, (ft - rt) / 520) * (pose.rack?.size ?? 1);
     b.bent(pics.rack, 14, 1, (x, y, r) => path.at(mid + x * room, ROOF - 2 - y * room, r));
 
     // Rubber lips on the door: the mouth where everybody goes in.
-    for (const [s, dir] of [[0, 1], [len, -1]] as const) {
+    for (const [s, dir, heat] of lips) {
+      const h = Math.min(1, heat);
+      const fat = 1 + 0.42 * h * (1 + 0.12 * Math.sin(t * 13));
+      const color = mix(PINK, TOMATO, h * 0.85);
       const lip: number[] = [];
       for (let i = 0; i <= 4; i++) {
         path.at(s + dir * i * 9, WALL * 0.5, q);
         lip.push(q.x, q.y);
       }
       path.at(s, WALL * 0.5, q);
-      b.disc(q.x, q.y, WALL * 0.5 + 13, INK);
-      b.ribbon(lip, [13, 13, 12, 9, 5].map((w) => WALL * 0.5 + w), INK);
-      b.disc(q.x, q.y, WALL * 0.5 + 6, PINK, 0, 0.35);
-      b.ribbon(lip, [6, 6, 5, 3, 0].map((w) => WALL * 0.5 + w), PINK, 0, 0.35);
+      const r = WALL * 0.5 + 6;
+      b.disc(q.x, q.y, r * fat + 7, INK);
+      b.ribbon(lip, [13, 13, 12, 9, 5].map((w) => (WALL * 0.5 + w - 7) * fat + 7), INK);
+      b.disc(q.x, q.y, r * fat, color, 0, 0.35);
+      b.ribbon(lip, [6, 6, 5, 3, 0].map((w) => (WALL * 0.5 + w) * fat), color, 0, 0.35);
       b.disc(q.x - 5, q.y - 6, 4.2, PAPER);
     }
-    this.band(b, path, 26, len - 26, width, TOMATO);
-    for (const s of [26, len - 26]) {
+    for (const [a, z] of walls) if (z - a > 60) this.band(b, path, a + 26, z - 26, width, TOMATO);
+    for (const s of walls.flatMap(([a, z]) => (z - a > 60 ? [a + 26, z - 26] : []))) {
       const w = width(s);
       path.at(s, -LINE * 0.3, o);
       path.at(s, w + LINE * 0.3, q);
@@ -420,16 +447,19 @@ export class BusView {
     }
 
     // A painted stripe round the body.
-    const stripe: number[] = [];
-    for (let s = 40; s <= fb - 50; s += 12) {
-      path.at(s, width(s) * 0.42, q);
-      stripe.push(q.x, q.y);
+    for (const [a, z] of walls) {
+      const stripe: number[] = [];
+      for (let s = a + 40; s <= Math.min(z - 40, fb - 50); s += 12) {
+        path.at(s, width(s) * 0.42, q);
+        stripe.push(q.x, q.y);
+      }
+      if (stripe.length > 4) b.ribbon(stripe, 3.2, PAPER);
     }
-    b.ribbon(stripe, 3.2, PAPER);
 
     // Seams: closed lines at first, then they gape and only the thread holds.
     const open = ramp(strain, 0.22, 0.95);
     const gape = (s: number, k: number): void => {
+      if (!free(s, 50)) return;
       const w = width(s);
       const g = 1.6 + open * k * 13;
       const pt = (ds: number, out: number): number[] => {
@@ -459,7 +489,7 @@ export class BusView {
     let off = 0;
     let i = 0;
     for (let s = 46; s < len - 40; s += 41, i++) {
-      if (s > ft + 10 && s < fb + 20) continue;
+      if ((s > ft + 10 && s < fb + 20) || !free(s, 36)) continue;
       const w = width(s);
       const lost = hash(i * 3.1) < ramp(strain, 0.5, 1) * 0.62;
       path.at(s, s > fb ? 11 : w * 0.76, q);
@@ -471,14 +501,15 @@ export class BusView {
     }
     this.gone = off;
 
-    // Bobble fringe under the roof.
+    // Bobble fringe under the roof: kept short, because the eyes of the top row are right behind it.
     const n = Math.max(1, Math.round((ft - rt - 30) / 124));
     for (let k = 0; k < n; k++) {
       const s0 = rt + 15 + ((ft - rt - 30) * k) / n;
       const f = (ft - rt - 30) / n / 120;
+      if (!free(s0, 12) || !free(s0 + 60 * f, 60) || !free(s0 + 120 * f, 12)) continue;
       b.bent(pics.fringe, 6, 1, (x, y, r) => {
         const s = s0 + x * f;
-        path.at(s, -y * 0.8 - 2, r);
+        path.at(s, 5 - y * 0.62, r);
         r.x += Math.max(0, y - 10) * (0.12 * Math.sin(t * 2.6 + s * 0.02) + 0.12 * ramp(strain, 0.6, 1) * Math.sin(t * 37 + s));
       });
     }
@@ -496,10 +527,37 @@ export class BusView {
       b.pic(pic, { x: q.x, y: q.y, rot: turn, sx: k === 2 ? 0.8 : 0.92 });
     }
 
+    if (pose.leaf) this.drawLeaf(b, pose.leaf);
+
     // The charm swings at the rear corner, a little behind every shove.
     path.at(rt * 0.96, WALL + 2, q);
     this.swing(q.x, q.y, dt);
     b.pic(pics.charm, { x: q.x, y: q.y, rot: this.charm.a, sx: 0.95 });
+  }
+
+  /** The door itself: a tin plate with a rubber edge and a handle, bent by whoever is behind it. */
+  private drawLeaf(b: InkBatch, l: NonNullable<BusPose['leaf']>): void {
+    const c = Math.cos(l.angle);
+    const s = Math.sin(l.angle);
+    const line = (out: number, from = -1, to = 1): number[] => {
+      const p: number[] = [];
+      for (let i = 0; i <= 8; i++) {
+        const u = from + ((to - from) * i) / 8;
+        const x = out - l.bend * (1 - u * u);
+        const y = u * l.half;
+        p.push(l.x + x * c - y * s, l.y + x * s + y * c);
+      }
+      return p;
+    };
+    b.ribbon(line(0), 17, INK);
+    for (const u of [-1, 1]) {
+      const p = line(0, u, u);
+      b.disc(p[0]!, p[1]!, 24, INK);
+      b.disc(p[0]!, p[1]!, 16, PINK, 0, 0.35);
+      b.disc(p[0]! - 5, p[1]! - 6, 4, PAPER);
+    }
+    b.ribbon(line(0, -0.86, 0.86), 10.5, TOMATO, 0, 0.25);
+    b.ribbon(line(-3, -0.8, 0.8), 2.6, PAPER);
   }
 
   private swing(x: number, y: number, dt: number): void {

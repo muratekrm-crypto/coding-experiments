@@ -76,11 +76,12 @@ void main() {
       vC = vec4(unpack(h3.z), h2.y);
       vBox = T(${PART0 - 1});
       vUv.x = T(${PART0 - 2}).z;
+      vUv.y = 1.0 - 0.45 * smoothstep(1.0, 0.62, h2.x);  // less shade in the crowd
     } else {
       vec2 n = normalize(dir * r.x - vec2(-dir.y, dir.x) * r.y);
       float w2 = line * (0.5 + 0.16 * wander(a, seed) + 0.05 * wander(a * 2.0, boil));
       // Between neighbours one line stands for two, so it is a stronger one.
-      if (h2.x < 0.99) w2 *= 1.36;
+      w2 *= 1.0 + 0.62 * smoothstep(1.0, 0.62, h2.x);
       w2 *= 1.0 - 0.34 * dot(n, vec2(${f(LIGHT.x)}, ${f(LIGHT.y)}));
       float shift = 0.12 * line * uPress.y * wander(a * 1.5 + 2.0, boil + 3.0);
       w += dir * r.x + n * (shift + aAt.y * (w2 + 1.0));
@@ -218,7 +219,7 @@ void main() {
     tone = max(tone, vB.a * (1.0 - cloth) * smoothstep(0.34, 0.05, length(cheek)));
     tone = max(tone, t.a * 0.9);
     // Lighter on skin: a face is not to look as if it had measles.
-    tone *= mix(0.62, 1.0, cloth);
+    tone *= mix(0.62, 1.0, cloth) * vUv.y;
     col = mix(col, overprint(col, mix(0.62, 0.95, cloth)), halftone(vHere, tone));
     col = grain(col, n);
     col = mix(cPaper, col, in1);

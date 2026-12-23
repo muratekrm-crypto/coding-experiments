@@ -219,3 +219,8 @@ trip and purchase to the browser, with export and import as text. It pauses when
 - 2026-12-23: At once, not lifetime (§1). One persistent cab. No prestige reset: each act transforms the bus instead (R8).
 - 2026-12-23: PixiJS 8 on WebGL2, everything on one canvas including UI, so print effects and shake cover all of it.
 - 2026-12-23: Own alphabet instead of a font from the web: the brief allows CC0 or code, and most free fonts are OFL.
+- 2026-12-23: **Squeeze: the mix of A and B won** (`src/proto`, key 4). Hold and release at the door is the whole verb on day
+  one; dragging a person of your choice to the opening of your choice is there for whoever tries it. Shove alone was crisp but
+  asks only "when"; Stuff alone blurs the timing while you carry; Press was the funniest with a crowd in the doorway, but it is
+  indirect and mashing nearly beats it. Press returns as an upgrade (the plunger door). Judged on strips and well-timed bots;
+  no person has played it yet.

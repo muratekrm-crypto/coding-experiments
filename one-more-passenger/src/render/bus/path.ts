@@ -9,11 +9,17 @@ export class WallPath {
   length = 0;
   /** Distances of the four corners: rear top, front top, front bottom, rear bottom. */
   readonly corner = new Float32Array(4);
+  /** Distance of every point that was given to `set`. */
+  private given = new Float32Array(512);
+  private givenN = 0;
 
   set(p: ArrayLike<number>, corners: ArrayLike<number>, step = 9): void {
     const m = p.length / 2;
     let total = 0;
     for (let i = 1; i < m; i++) total += Math.hypot(p[i * 2]! - p[i * 2 - 2]!, p[i * 2 + 1]! - p[i * 2 - 1]!);
+    if (this.given.length < m) this.given = new Float32Array(m * 2);
+    this.givenN = m;
+    this.given[0] = 0;
     const n = Math.min(this.x.length, Math.max(8, Math.round(total / step) + 1));
     const gap = total / (n - 1);
     let k = 0;
@@ -36,6 +42,7 @@ export class WallPath {
         k++;
       }
       s += d;
+      this.given[i] = s;
       mark(i);
     }
     while (k < n) {
@@ -54,6 +61,13 @@ export class WallPath {
     }
     this.n = n;
     this.length = total;
+  }
+
+  /** Distance along the wall of a place in the given outline, as a (fractional) point number. */
+  distance(i: number): number {
+    const k = Math.max(0, Math.min(this.givenN - 1.001, i));
+    const f = Math.floor(k);
+    return this.given[f]! + (this.given[f + 1]! - this.given[f]!) * (k - f);
   }
 
   /** The point at distance `s`, `out` units outside the wall. */

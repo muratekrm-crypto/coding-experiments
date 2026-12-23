@@ -9,7 +9,7 @@ import type { Look, Piece } from './look.ts';
 import { PlateAtlas, type Cell } from './plates.ts';
 import { FRAGMENT, VERTEX } from './shader.ts';
 
-export const MOODS = ['calm', 'waiting', 'exhale', 'squeezed', 'crushed', 'shocked', 'flying', 'annoyed', 'paying', 'asleep', 'dazed'] as const;
+export const MOODS = ['calm', 'waiting', 'hold', 'exhale', 'squeezed', 'crushed', 'shocked', 'flying', 'annoyed', 'paying', 'asleep', 'dazed'] as const;
 export type Mood = (typeof MOODS)[number];
 export type Arms = 'auto' | 'none' | 'hang' | 'brace' | 'flail' | 'pay' | 'hips' | 'wheel' | 'reach';
 
@@ -51,6 +51,8 @@ const F = (o: Partial<Face>): Face => ({ top: 0, low: 0, slant: 0, eye: 1, pupil
 const FACES: Record<Mood, Face> = {
   calm: F({}),
   waiting: F({ top: 0.2, brow: 0.03, mouth: 'm_bored', pupil: 0.36 }),
+  // Full of air, for the moment before everybody lets go.
+  hold: F({ top: -0.06, eye: 1.12, pupil: 0.3, brow: -0.13, worry: 0.16, mouth: 'm_pout', mouthSize: 0.92, blush: 0.9 }),
   exhale: F({ brow: -0.1, worry: 0.12, mouth: 'm_blow', shut: 'e_sleep', blush: 0.7 }),
   squeezed: F({ top: -0.12, low: 0.12, eye: 1.08, pupil: 0.33, brow: -0.04, worry: 0.3, pinch: 0.02, mouth: 'm_wavy', blush: 0.45 }),
   crushed: F({ top: -0.4, eye: 1.3, pupil: 0.2, brow: -0.13, worry: 0.4, mouth: 'm_pout', mouthSize: 1.15, blush: 0.8 }),
@@ -93,7 +95,15 @@ interface Person {
   tilt: number;
   walk: number;
   pop: number;
+  /** 0 = drawn free, 1 = packed; glides, so that nobody's hat jumps in the doorway. */
+  packed: number;
+  /** Middle of the face, away from the middle of the body, in the person's frame. */
+  fx: number;
+  fy: number;
 }
+
+/** Parts that move with the middle of the face. */
+const FACE = new Set<PartName>(['press', 'extra', 'eyeL', 'eyeR', 'mouth', 'stache', 'nose', 'glasses', 'browL', 'browR']);
 
 const ATLAS = 2048;
 const UNIT = 128;
@@ -216,6 +226,16 @@ export class PeopleView {
     this.view.visible = n > 0;
   }
 
+  /** Take somebody over from another view, with where they look and how their hat swings. Call it before the first `update` with them. */
+  adopt(from: PeopleView, id: number): void {
+    const p = from.people.get(id);
+    if (!p || from === this || this.people.has(id)) return;
+    from.people.delete(id);
+    from.free.push(p.row);
+    if (!this.free.length) this.sweep(true);
+    this.people.set(id, { ...p, row: this.free.pop()!, look: null, seen: this.frame });
+  }
+
   /** Forget people who are no longer drawn. */
   private sweep(now: boolean): void {
     if (!now && this.people.size === 0) return;
@@ -233,6 +253,7 @@ export class PeopleView {
     const p: Person = {
       row, look: null, seen: 0, mood: d.mood, since: 9, top: d.look.lid, low: 0, slant: 0, eye: 1, pupil: 0.4, brow: 0, worry: 0, pinch: 0, size: 1, blush: 0.2,
       gx: 0, gy: 0, turn: s > 0.5 ? 0.4 : -0.4, side: s > 0.5 ? 1 : -1, blinkAt: 0.6 + s * 3, glanceAt: s * 1.5, tx: 0, ty: 0, sway: 0, swayV: 0, tilt: d.pose.tilt, walk: s * 6, pop: 0,
+      packed: d.crowd ? 1 : 0, fx: 0, fy: 0,
     };
     const f = FACES[d.mood];
     p.top = d.look.lid + f.top;
@@ -325,12 +346,17 @@ export class PeopleView {
     const fx = give((L + R) / 2 / rest);
     const fy = give((T + B) / 2 / rest);
     const lw = 1.7 + rest * 0.068;
-    const loose = d.crowd ? 1 : 0;
+    p.packed += ((d.crowd ? 1 : 0) - p.packed) * (1 - Math.pow(2, -dt / 0.07));
+    const ox = (pose.midX ?? 0) * 0.85;
+    const oy = (pose.midY ?? 0) * 0.85;
+    p.fx = Math.max(-0.4, Math.min(0.4, (ox * ct + oy * st) / ((L + R) / 2)));
+    p.fy = Math.max(-0.4, Math.min(0.4, (-ox * st + oy * ct) / ((T + B) / 2)));
     set4(data, o, 0, pose.x, pose.y, pose.tilt, rest);
     set4(data, o, 1, L, R, T, B);
-    set4(data, o, 2, loose ? 0.62 - 0.36 * sq : 1, p.blush, lw, seed);
-    const flush = 0.2 * Math.max(0, sq - 0.25) + (mood === 'annoyed' ? 0.12 : 0);
-    const skin = cat ? look.skin : mix(look.skin, TOMATO, flush);
+    set4(data, o, 2, 1 - p.packed * (0.38 + 0.36 * sq), p.blush, lw, seed);
+    const flush = 0.16 * Math.max(0, sq - 0.25) + (mood === 'annoyed' ? 0.12 : 0);
+    // Many small faces side by side turn into one brown field; in the crowd everybody is printed a little lighter.
+    const skin = cat ? look.skin : mix(mix(look.skin, TOMATO, flush), PAPER, 0.13 * p.packed);
     set4(data, o, 3, look.clothes.a, look.clothes.b, skin, p.blush);
     const wearCell = this.cells.get(look.clothes.cell)!;
     set4(data, o, PART0 - 2, fx, fy, wearCell.box[1] + 1.12 - wearCell.box[3], 0);
@@ -388,7 +414,8 @@ export class PeopleView {
         set4(data, o, at + 1, 0, 0, 0, 0);
         return;
       }
-      set4(data, o, at, x, y, rot, a);
+      const face = FACE.has(name);
+      set4(data, o, at, face ? x + p.fx : x, face ? y + p.fy : y, rot, a);
       set4(data, o, at + 1, sx, sy, b, mode * 2 + alpha);
       set4(data, o, at + 2, c.box[0], c.box[1], c.box[2], c.box[3]);
       set4(data, o, at + 3, c.uv[0], c.uv[1], c.uv[2], c.uv[3]);
@@ -424,7 +451,7 @@ export class PeopleView {
       const pr = p.pupil;
       const room = 0.92 - pr;
       const top = blink ? 1 : p.top;
-      set4(data, o, at, x, y, 0, mix(skin, TOMATO, cat ? 0 : 0.12));
+      set4(data, o, at, x + p.fx, y + p.fy, 0, mix(skin, TOMATO, cat ? 0 : 0.12));
       set4(data, o, at + 1, s * 0.235 * size * far, 0.3 * size, p.slant * (cat ? 0.4 : 1), 4 + Math.min(1.9, pr));
       set4(data, o, at + 2, -1.55, -1.55, 1.55, 1.55);
       const px = Math.max(-room, Math.min(room, p.gx * 0.62)) * s;
@@ -556,7 +583,7 @@ export class PeopleView {
     const thick = rest * (look.kind === 'wrestler' ? 0.2 : cat ? 0.1 : 0.135);
     none('load');
     none('back');
-    if (look.load) piece('load', look.load, p.sway * 0.4, -1.16 - (look.hat ? 0.12 : 0), p.sway * 0.5, d.crowd ? 0.62 : 0.86, (d.crowd ? 0.62 : 0.86) * (1 + 0.1 * p.pop), 1);
+    if (look.load) piece('load', look.load, p.sway * 0.4, -1.16 - (look.hat ? 0.12 : 0) + 0.3 * p.packed, p.sway * 0.5, d.crowd ? 0.62 : 0.86, (d.crowd ? 0.62 : 0.86) * (1 + 0.1 * p.pop), 1);
     if (look.back) {
       const tail = cat ? Math.sin(t * 2.1) * 0.16 : 0;
       if (cat) piece('back', look.back, d.crowd ? 0.5 : 0.72, d.crowd ? -0.1 : 0.62, tail - 0.1, 0.8, 0.8, 1);

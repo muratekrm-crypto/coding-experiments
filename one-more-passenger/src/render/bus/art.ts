@@ -178,9 +178,10 @@ function bits(at: PicAtlas<BusPic>): void {
     const s = [34, -44, 42, -58, 56, -58, 66, -44, 66, -6, 56, 6, 42, 6, 34, -6];
     p.solid(s, TOMATO, 6.5, { shade: 0.5 }).solid([43, -42, 50, -49, 58, -41, 58, -10, 50, -3, 43, -10], GLASS, 3.4, { shade: 0.3, slip: 0.4 });
   });
-  at.add('sign', [-86, -52, 86, 8], (p) => {
+  at.add('sign', [-90, -64, 90, 8], (p) => {
     p.line([-40, 2, -40, -10], 9, { ends: [1, 1] }).line([40, 2, 40, -10], 9, { ends: [1, 1] });
-    p.solid(rrect(-76, -46, 152, 42, 11), PAPER, 7, { shade: 0.35 }).text('DOLMUŞ', 1, -17.5, 27, TOMATO, { slip: 0.3 });
+    // Room below the line for the cedilla.
+    p.solid(rrect(-80, -57, 160, 53, 12), PAPER, 7, { shade: 0.22 }).text('DOLMUŞ', 0, -23, 28, TOMATO, { slip: 0.25 });
   });
   // The kettle whistle on the cab's roof.
   at.add('whistle', [-28, -62, 34, 8], (p) => {

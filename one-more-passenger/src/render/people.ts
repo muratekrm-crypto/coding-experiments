@@ -10,3 +10,4 @@
  */
 export { CAST, KINDS, makeLook, restRing, SKIN, type Kind, type Look, type Piece } from './people/look.ts';
 export { MOODS, peopleAtlas, PeopleView, type Arms, type Mood, type PeopleOpts, type PersonDraw } from './people/view.ts';
+export { Acting, type Air } from './people/acting.ts';
