@@ -263,10 +263,10 @@ function onGlass(sound: Float32Array, rate: number): Float32Array {
     const x = sound[i] ?? 0
     const tick = x - before
     before = x
-    out[i] = rims.next(0, tick) + 0.8 * rims.next(1, tick) + 0.6 * rims.next(2, tick)
+    out[i] = rims.next(0, tick) + rims.next(1, tick) + 1.4 * rims.next(2, tick)
     top = Math.max(top, Math.abs(out[i]!))
   }
-  return out.map((ring, i) => (ring / top) * 0.55 * Math.min(1, (out.length - i) / 600) + 0.6 * (sound[i] ?? 0))
+  return out.map((ring, i) => 0.7 * Math.tanh((3 * ring) / top) * Math.min(1, (out.length - i) / 600) + 0.45 * (sound[i] ?? 0))
 }
 const filters = { telephone, glass: onGlass }
 
