@@ -140,8 +140,9 @@ class Game {
   }
   // keeps the picture moving: trims resolution first, then remembers a lower preset
   tune(raw) {
-    const p = this.perf, e = this.engine; if (this.fixed || raw > 0.4) return; p.n++; if (p.n < 40) return; p.ema += (raw * 1000 - p.ema) * 0.05; const L = [1, 0.86, 0.74, 0.63, 0.54]; let i = p.i ?? 0; p.slow = p.ema > 23 ? p.slow + raw : 0; p.good = p.ema < 17.6 ? p.good + raw : 0; p.lock -= raw;
-    if (p.slow > 1.4 && i < L.length - 1) { p.i = i + 1; e.dyn = L[p.i]; p.slow = 0; p.good = 0; p.n = 20; if (p.up) { p.lock = 60; p.up = 0; } } else if (p.good > 9 && i > 0 && p.lock <= 0) { p.i = i - 1; e.dyn = L[p.i]; p.good = 0; p.n = 20; p.up = 1; }
+    const p = this.perf, e = this.engine; if (this.fixed || raw > 0.4) return; p.n++; if (p.n < 40) return; p.ema += (raw * 1000 - p.ema) * 0.05; const L = [1, 0.86, 0.74, 0.63, 0.54]; let i = p.i ?? 0; p.slow = p.ema > (p.cap ? 40 : 23) ? p.slow + raw : 0; p.good = p.ema < 17.6 ? p.good + raw : 0; p.lock -= raw;
+    if (!i) p.base = p.ema; const cap = i === 2 && Math.abs(p.base - 33.3) < 2.2 && Math.abs(p.ema - 33.3) < 2.2; // half the pixels, same 30 Hz: the screen sets that pace, not the picture
+    if (p.slow > 1.4 && cap) { p.cap = true; p.i = 0; e.dyn = 1; p.slow = p.good = 0; p.n = 20; } else if (p.slow > 1.4 && i < L.length - 1) { p.i = i + 1; e.dyn = L[p.i]; p.slow = 0; p.good = 0; p.n = 20; if (p.up) { p.lock = 60; p.up = 0; } } else if (p.good > 9 && i > 0 && p.lock <= 0) { p.i = i - 1; e.dyn = L[p.i]; p.good = 0; p.n = 20; p.up = 1; }
     if (i === L.length - 1 && p.ema > 36 && this.autoQuality && !p.told) { p.bad = (p.bad || 0) + raw; if (p.bad > 6) { p.told = true; this.lighten(); const o = ['low', 'medium', 'high', 'ultra'], k = o.indexOf(e.qname); if (k > 0) store.set('autoQ', o[k - 1]); } }
   }
   lighten() { const q = this.engine.q; q.treeDist *= 0.6; q.nearCity *= 0.65; q.farCity *= 0.7; q.nearShadow *= 0.5; q.lights *= 0.7; this.engine.shadows.every = [1, 3, 6, 18]; }

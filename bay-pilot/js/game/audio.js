@@ -28,14 +28,14 @@ export class Sound {
     this.rainF = F('bandpass', 3400, 0.35, this.world); this.rain = G(0, this.rainF); N(this.white, this.rain, 0.8); this.markO = c.createOscillator(); this.markO.frequency.value = 400; this.mark = G(0, this.ui); this.markO.connect(this.mark); this.markO.start();
     this.on = true; this.fl = 0;
   }
-  set(p, v, t = 0.05) { p.setTargetAtTime(v, this.ctx.currentTime, t); }
+  set(p, v, t = 0.05) { if (Number.isFinite(v)) p.setTargetAtTime(v, this.ctx.currentTime, t); }
 
   // f: Flight; view: cockpit or outside; dist: metres from camera to aeroplane; doppler: pitch factor
   update(dt, f, { inside, dist = 10, doppler = 1, playing, rain = 0, marker = 0 }) {
-    if (!this.on) return; const vol = this.muted ? 0 : store.get('volume'); this.set(this.master.gain, vol * vol, 0.08); this.set(this.world.gain, playing ? 1 : 0, playing ? 0.15 : 0.25); if (!playing) { this.set(this.mark.gain, 0); return; }
-    const n = f.rpm / 60, x = clamp(f.rpm / 2700, 0, 1.2), load = clamp(f.powerK, 0, 1), lit = f.running && f.rpm > 200 ? 1 : 0, V = f.tas || 0, far = inside ? 1 : clamp(11 / Math.max(dist, 11), 0, 1) ** 0.9; if (f.crashed) { for (const g of [this.eng, this.prop, this.chop, this.chopM, this.wind, this.hiss, this.rumble, this.horn, this.flap]) this.set(g.gain, 0, 0.05); this.set(this.rain.gain, rain * 0.05); return; }
+    if (!this.on) return; const vol = this.muted ? 0 : store.get('volume'); this.set(this.master.gain, vol * vol, 0.08); this.set(this.world.gain, playing ? 1.75 : 0, playing ? 0.15 : 0.25); if (!playing) { this.set(this.mark.gain, 0); return; }
+    const n = f.rpm / 60, x = clamp(f.rpm / 2700, 0, 1.2), load = clamp(f.powerK || 0, 0, 1), lit = f.running && f.rpm > 200 ? 1 : 0, V = f.tas || 0, far = inside ? 1 : clamp(11 / Math.max(dist, 11), 0, 1) ** 0.9; if (f.crashed) { for (const g of [this.eng, this.prop, this.chop, this.chopM, this.wind, this.hiss, this.rumble, this.horn, this.flap]) this.set(g.gain, 0, 0.05); this.set(this.rain.gain, rain * 0.05); return; }
     const jit = 1 + (Math.random() - 0.5) * 0.006; this.set(this.osc.frequency, Math.max(1, n / 2) * doppler * jit, 0.03); this.set(this.osc2.frequency, Math.max(1, n * 2) * doppler, 0.03);
-    this.set(this.eng.gain, lit * (0.055 + 0.16 * x * x * (0.55 + 0.45 * load)) * far * (inside ? 1 : 1.15)); this.set(this.prop.gain, (0.02 + 0.17 * x ** 2.4) * (n > 1 ? 1 : 0) * far * (inside ? 0.8 : 1.3)); this.set(this.chop.gain, 0.10 * x * x * far * (inside ? 0.8 : 1.6)); this.set(this.chopM.gain, 0.14 * x * x * far * (inside ? 0.7 : 1.5)); this.set(this.chopF.frequency, 260 + 520 * x);
+    this.set(this.eng.gain, lit * (0.055 + 0.16 * x * x * (0.55 + 0.45 * load)) * far * (inside ? 1 : 1.15)); this.set(this.prop.gain, (0.02 + 0.17 * x ** 2.4) * (n > 1 ? 1 : 0) * far * (inside ? 0.8 : 1.3)); this.set(this.chop.gain, 0.10 * x * x * far * (inside ? 0.8 : 2.1)); this.set(this.chopM.gain, 0.14 * x * x * far * (inside ? 0.7 : 1.5)); this.set(this.chopF.frequency, 260 + 520 * x);
     this.set(this.cabin.frequency, inside ? 620 + 700 * x : 1500 + 3800 * far * x + 400, 0.1); this.set(this.body.frequency, inside ? 130 : 190);
     const q = clamp(V / 70, 0, 1.6), air = q * q, bf = f.buffet; this.set(this.windF.frequency, 260 + 620 * q + 200 * Math.abs(f.beta || 0) * 6); this.set(this.wind.gain, (inside ? 0.42 : 0.16) * air * (1 + bf * 1.8 * Math.random()) + (inside ? f.flap / 30 * 0.10 * air : 0)); this.set(this.hiss.gain, (inside ? 0.020 : 0.008) * air);
     const roll = f.onGround ? clamp(f.gs / 30, 0, 1) : 0; this.set(this.rumble.gain, roll * (inside ? 1.5 : 0.5) * (0.7 + 0.6 * Math.random()), 0.03); this.set(this.rumbleF.frequency, 60 + 90 * roll);
