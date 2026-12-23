@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lying Map: every hand that writes in it</title>
+<style>
+  :root { --paper: #F3EAD3; --ink: #2A2320; --hair: #6E5E4C; --blue: #1B4B8F; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 Georgia, 'Times New Roman', serif; }
+  header { position: sticky; top: 0; z-index: 1; background: var(--paper); border-bottom: 3px double var(--hair); padding: 10px 24px; display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: baseline; }
+  h1 { font-size: 20px; font-weight: normal; letter-spacing: .05em; margin: 0; }
+  label { color: var(--hair); display: inline-flex; gap: 8px; align-items: baseline; }
+  select, input[type=text] { font: inherit; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--hair); }
+  input[type=text] { width: 18em; }
+  input[type=range] { accent-color: var(--blue); }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Every hand that writes</h1>
+  <label>write <input type="text" id="text" maxlength="120" placeholder="anything"></label>
+  <label>as <select id="style"></select></label>
+  <label>size <input type="range" id="size" min="12" max="150" value="48"></label>
+  <label>lying to living <input type="range" id="living" min="0" max="1" step="0.01" value="0"></label>
+</header>
+<main></main>
+<script src="specimen-lettering.ts"></script>
+</body>
+</html>

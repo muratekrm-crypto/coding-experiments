@@ -1,24 +1,20 @@
 # Design: The Lying Map
 
-Version 1, 23 December 2026. Written before any game code. **R1** to **R20** are the design rules at the end of
+Version 2, 23 December 2026, after the five rule sketches. **R1** to **R20** are the design rules at the end of
 [`research.md`](research.md); every big choice here names the finding it answers (table in section 13).
 
-Two things in this file are still open on purpose:
-
-- **Section 2 is the leading candidate, not a verdict.** Milestone 0 sketches it against four rivals with plain shapes and
-  records the result in section 2.6. If another set wins, sections 2 to 4 are rewritten before anything is built.
-- **Chapters 4 to 8 each add one sentence.** A sentence goes into the game only after a plain sketch has yielded at least six
-  puzzles with different points. If it does not, the chapter is cut or replaced.
+What is settled: the rules of the first area (sections 2.1 to 2.4), chosen from five playable sketches (2.6). What is not: each later chapter adds one sentence, and a
+sentence goes into the game only when at least six sheets with six different points have been found and proven for it. If they are not found, the chapter is cut or replaced.
 
 ---
 
 ## 1. The game in six lines
 
 You are the new postie. In the dead-letter drawer you find a parcel nobody could deliver: a folded map and a pen.
-The map is full of lies, and the land believes it.
+The map is full of lies, and the land believes every word.
 On the left of the screen lies the paper. On the right lives the land it describes. They are never apart and never disagree.
 On every panel of the map stands a red letterbox you cannot reach. Change what the map says until you can.
-Rub out a river and it runs dry. Lift the word LAKE off the paper and the lake is gone. Fold the sheet and two far shores touch.
+**You have ink for one line.** Rub it out and draw it somewhere else. Push the word LAKE through the gap, and the lake goes with it.
 In the middle of the map is a village the mapmaker once hid from an army by writing one word over it: NOWHERE.
 
 **The feeling we are after:** a small, wry kind of omnipotence. You are a god with a very small bottle of ink.
@@ -29,120 +25,159 @@ In the middle of the map is a village the mapmaker once hid from an army by writ
 
 ### 2.1 What the player learns, in the player's words
 
-The base game is seven sentences. They are never shown as a list; each is met alone, on a sheet where it is hard to miss.
+The first area is five sentences. They are never shown as a list; each is met alone, on a sheet where it is hard to miss.
 
-1. **Every line stops a name.**
-2. **A name fills its place, right up to the lines.**
-3. **A place is everything it is called.**
-4. **A river joined to a spring runs with water, and water stops you.** Any other blue line is only a dry bank.
-5. **A road carries you over anything.**
-6. **Ink is never lost.** What you rub out, you can draw again, in the same colour.
-7. **The land never hurts you.** Whatever happens, there is dry ground under your feet.
+1. **A name fills its place, right up to the lines.**
+2. **You can push a name about in its place. It cannot cross a line.**
+3. **You have one line.** Rub it out, draw it again anywhere. Everything thin is printed and stays.
+4. **A line joined to a spring runs.** You cannot cross running water or walk into a lake. Any other line is a dry bed: step over it.
+5. **The ground under your feet is always safe,** and from it you may step to any dry spot beside you.
 
-"Lines say where. Names say what." Everything else in the game is a consequence.
+"Lines say where. Names say what." Each later chapter adds one sentence, and each is something every map does:
+
+| Chapter | Sentence |
+|---|---|
+| High ground | **HIGH lifts its place, and you with it.** You cannot climb up or down its edge. (And a hedge stops feet, nothing else) |
+| Which way up | **You can turn the map. Names always read upright** |
+| Creases | **What is folded away is not there** |
+| Hard frost | **COLD turns the water in its place, and along its edge, to ice** |
+| You are here | **HERE is a name too** |
+| Namesakes | **Two places of the same name are the same place** |
+| Long names | *(nothing new; it was always so)* LAKESIDE is no lake. LAKE, on its own, is |
+| Nowhere | *(nothing new)* |
 
 ### 2.2 The exact rules (this is what the code implements)
 
-**The sheet.** `W × H` cells (4 × 3 up to 9 × 7). *Points* sit at cell corners. *Edges* join neighbouring points. The frame round
-the sheet stops names and feet. The points are nudged off the square grid by a fixed amount per sheet, so nothing looks like graph
-paper; topology stays square, which keeps every line drawable and every puzzle checkable by a solver.
+**The sheet.** `W × H` spots (we say *cells* in code), 4 × 1 up to 6 × 4. *Points* sit at cell corners, *edges* join neighbouring points. The frame stops
+everything. The points are nudged off the square grid by a fixed amount per sheet, so nothing looks like graph paper; topology stays square, which keeps
+every line drawable and every puzzle checkable by a solver.
 
-**Lines.** Each edge holds at most one line:
+**Edges** hold one thing at most:
 
-| Line | Look on the map | Stops names | Stops feet | Can be fresh |
+| | On the map | In the land | Stops names and water | Stops feet |
 |---|---|---|---|---|
-| River | blue | yes | only while *wet* | yes |
-| Road | brown | yes | no, it carries them | yes |
-| Hedge | thin, dotted, black | yes | no (there is always a stile) | no |
-| Cliff | thick, hatched, black | yes | yes | no |
+| **Line**, dry | a drawn line | a stony brook bed between two low banks | yes | no, one stride |
+| **Line**, running | the same, blue, with moving flecks | a fast brook | yes | yes |
+| **Hedge** (from chapter 2) | a line of little crosses | a hedge, chest high | no | yes |
 
-**Fresh or printed.** *Fresh* ink is wet, thick and glossy; it can be rubbed out and drawn again. *Printed* lines are flat and fine;
-they stay. Only a few edges on a sheet are fresh, and the player can count them at a glance. The number of fresh edges of each colour
-never changes: on the paper or in the pen.
+**Fresh or printed.** Fresh ink is thick, wet and glossy, and there is one stroke of it on a sheet (two on very few). It can be rubbed out and drawn on any empty edge, as often
+as you like. Printed lines are thin and stay. The number of fresh strokes never changes: on the paper or in the pen.
 
-**Wet.** A river edge is wet if a chain of river edges joins it to a printed *spring*. Everything else about flow is decoration.
-Cut a river near its spring and all of it below the cut runs dry. A dry river still stops names.
+**Running.** A line runs if a chain of lines, printed or fresh, joins it to a printed *spring*. Cut it near the spring and everything beyond runs dry.
 
-**Places.** A *place* is a maximal set of cells joined without crossing a line. (Feet may cross a bank or a hedge; names may not.)
+**Places.** A *place* is a largest set of cells joined without crossing a line.
 
-**Names.** A name sits in one cell and belongs to the whole place around it. *Printed* names stay put. *Loose* names are paper slips on
-a pin: lift one and the land forgets it at once, drop it in any cell. A place may have several names.
+**Names** are slips of paper, four letters and two cells wide, held by a brass pin at their first half. They read from left to right. A slip can be pushed cell by cell in any direction
+as long as neither half crosses a line or lies on another slip. No line can be drawn under a slip. (A hedge does not mind.) A name belongs to the whole place it lies in:
+pushing it about changes nothing, until a line shuts it out.
 
-| Name | The place becomes | Feet |
+| Name | Its place becomes | Feet |
 |---|---|---|
 | *(none)* | bare meadow | walk |
-| **LAKE** | open water | stopped |
-| **WOOD** | thicket | stopped |
-| **BULL** | a field with a bull in it | stopped (you are a postie, not a fool) |
-| **WINTER** | frost and snow; water in or beside it freezes | walk |
-| **NIGHT** | dark; what is awake falls asleep | walk |
-| **HIGH** | lifted one storey, with whatever stands on it | walk, but not up or down its edges |
+| **LAKE** | open water | cannot walk in |
+| **HIGH** | one storey up, with whatever stands on it | cannot climb up or down |
+| **COLD** | frost and snow; a lake in it and any running line along it is ice | walk over the ice |
 
-**Names together.** Common sense decides, and each pair is shown once where nothing is at stake before a puzzle needs it.
+A place may have several names and is everything it is called: LAKE and HIGH make a lake on a hill, LAKE and COLD make ice.
 
-| Pair | Result |
-|---|---|
-| LAKE + WINTER | ice: you can walk |
-| LAKE + WOOD | the trees float: a log-jam you can walk |
-| BULL + NIGHT | the bull sleeps: you can walk |
-| wet river beside WINTER | frozen: you can cross it |
-| any other pair | both, side by side; if either stops you, you are stopped |
+**Feet.** You may step to a neighbouring cell if there is no hedge and no running, unfrozen line between, if both cells are at the same height, and if the cell you step into is not open
+water. The cell you *leave* does not matter: from your dry spot in a lake you can step ashore.
 
-So every obstacle has a natural answer, and LAKE is both an obstacle and an answer.
-
-**Compound names.** Two printed names in neighbouring cells are lettered as one word, as on real maps: LAKEWOOD, WINTERWOOD, HIGHLAKE.
-A line between the two halves parts them. (This prepares the last puzzle of the game.)
-
-**Feet.** You move freely inside cells. From a cell you may step to a neighbour if the edge between is not a cliff and not a wet,
-unfrozen river; if the neighbour's place can be walked; and if both are at the same height. From any road edge you may step to any
-walkable cell beside it, at either height (a road along a drop is a stair), and to any road edge that shares a point with it (a road
-that crosses a river at a point is a bridge; one that crosses a cliff is a cutting).
-
-**Dry ground.** If the place you stand in turns into something that stops you, you keep an islet, a clearing or a haystack exactly where
-you are, and you may step off it to any neighbour the rules allow. If the ground rises, you rise with it.
+**Dry ground.** If the place you stand in becomes a lake, you keep an islet exactly where you are. If the ground rises or sinks, you go with it.
 
 **Delivery.** Step into the letterbox's cell. The sheet is done, and stays done.
 
-**The Angler.** Every sheet also holds a man sitting on a stool with a rod. If he has water when the letter is delivered (his place is a
-LAKE, frozen or not, or a wet river touches his cell) he catches a fish and you get a **stamp**. That is the only optional goal in the
-game, one sentence long, and it turns most sheets into a second, harder puzzle: *cross the water without costing him his.*
+**Turning** (sheets held by one pin in the middle instead of four in the corners). A quarter turn either way. Every slip swings round its own pin so that it still reads upright; so its second
+half now lies over another cell. If a line, another slip or the frame is in the way of any slip, the map will not turn, and that slip shows it. The land turns with the map.
+
+**Folding** (sheets with a pleat: two printed creases). Pull, and the strip between the creases folds away under the sheet; pull again and it opens. What is in it is not there: no land, no names, no
+springs, no lines. The two creases now lie on each other and count as one edge: what is on either is on it. A slip lying over a crease stops the fold, and one lying
+over the closed pleat stops it opening. You cannot fold away the spot you stand on.
+
+**HERE** (from chapter 6, when the wax seal comes off). The red marker can be pushed like a name: anywhere in its place, water or not. Slips do not stop it. What a line stops is the
+marker; what water stops is feet. So lines stop one half of you and water the other.
+
+**Namesakes** (chapter 7). Places that share a name are one place. A name in one fills both. HERE and slips can be pushed from one into the other.
+
+**Long names.** On every sheet from the first there are village names in small print: HIGHMOOR, COLDWELL, LAKESIDE. They mean nothing, as village names do. Each lies across one edge, four letters on either
+side. Draw a line there and it is two names: LAKE | SIDE. The one that says something fills its place. Nobody tells the player until chapter 8. It works from the first minute.
+
+**The last word.** NOWHERE is printed across the last sheet, one letter to a cell. A line between two letters makes two words of it.
+
+**The Angler.** Every sheet also holds a man sitting on a stool with a rod. If he has water when the letter is delivered (his place is a LAKE, frozen or not, or a running line touches
+his cell) he catches a fish and you get a **stamp**. That is the only optional goal in the game, one sentence long, and it turns most sheets into a second, harder puzzle.
 
 ### 2.3 What never happens
 
 - No gesture is ever interpreted, no shape recognised (R8). A line is drawn on the edge that is already glowing, or not at all.
 - No timing, no quick hands, no death, no damage, no enemies that chase (R12, R19).
-- No sheet has a private rule (R4). If a puzzle needs one, the puzzle goes.
+- No sheet has a private rule (R4). What a sheet allows (turning, folding, pushing HERE) can be seen on it: pins, creases, seal.
 - No counter of moves, no par, no score.
 - Ink is never given, bought, found or refilled during a sheet (R9).
 
 ### 2.4 Known "one trick for everything" dangers, and the answer to each
 
-| Universal trick | Why it would spoil the game | Answer |
-|---|---|---|
-| *Bottle the word*: fence in the one cell that holds LAKE | Solves any lake | It costs four edges in the open. It gets its own sheet as a discovery; afterwards the solver proves each sheet has too little ink for it, unless it is the point |
-| *The diving bell*: fence in yourself and walk the dry box across | Crosses anything | Same: one sheet makes it the solution, the rest cannot afford it |
-| Endless shuffling of long rivers | Any drawing becomes possible | Only a few edges are fresh; the rest is printed |
+| Universal trick | Answer |
+|---|---|
+| *Bottle the word*: shut LAKE into the smallest room that holds it | The word is two cells wide, so it needs a room two cells wide; one line seldom makes one. One sheet is about it |
+| *The diving bell*: carry a dry spot across a lake | In the open that takes three lines. One line can do it only where printed lines do the rest. One sheet is about it |
+| More ink | Each extra fresh line makes good sheets three to five times rarer (measured). One line, two at most |
+| Dropping names anywhere | Kills every puzzle (measured: nothing deeper than one change). Names are pushed, never lifted |
+| Names that switch other names off | Measured: rubbing one line solves nearly everything. No such name |
+| Fiddling | On most sheets pressing at random needs hundreds of presses; sheets where thirty do are kept only for their picture |
 
-### 2.5 The rivals that milestone 0 must beat
+### 2.5 The five sketches
 
-Each is built with plain shapes, a solver and six to eight puzzles, by a separate agent told to make *its* rules win.
+Each was built with plain shapes, a solver and eight sheets, by a separate builder told to make *its* rules win, and then played by someone who knew nothing. All are in `sketches/`;
+diaries in `docs/playtests/m0-*.md`.
 
-| | Rules in one line | The hope |
-|---|---|---|
-| **A. Stamps** | The map holds marks (bridge, hill, tree, house). Where a mark is, the thing is. Move the marks | Simplest to grasp |
-| **B. Lines and names** | Section 2.1 | Topology plus meaning: two simple halves that multiply |
-| **C. Contours** | Every closed loop lifts what is inside it by one step; a gap lets it sink; water fills the hollows | One rule, and hills that rise the moment a loop closes |
-| **D. Loose ink** | Paint and lift watercolour freehand; a fixed volume of ink; what is blue is water, brown is ground, green is wood | Total freedom of the hand |
-| **E. The key** | The drawing cannot be touched. Only the legend can: change what each sign *means* | The strangest thought |
+| | Rules in one line | Sentences | Proven points | Builder's guess: lasts | The blind player | Best thing in it |
+|---|---|---|---|---|---|---|
+| **A. Stamps** | Marks in line join up: hills into ridges, springs into rivers. Move the marks | 7, six exceptions | 14 | 1½ to 2 h | solved 8 of 8, all at the first go; "from sheet 3 on I planned on the map alone" | The river that must come back round you |
+| **B. Lines and names** | Names fill places, lines stop names, one line is yours | 7, one exception | 18 | 2 to 3 h | solved 8 of 8; rules right after two sheets; first plan wrong once, and that was the best moment; "twenty more if there are new words" | Old Mill: the line that holds the lake feeds the river |
+| **C. Contours** | A closed line lifts what is inside it | 5 | about 15 | 1 to 1½ h | loved the flood; worst was a ring that silently did nothing | The Long Dam |
+| **D. Loose ink** | Paint and lift freely; an amount never changes | 7 and small print | 6 or 7 | 1 to 1½ h | solved 8 of 8; "I never once had to give up a first idea" | The bare toy, best of all five |
+| **E. The key** | Only the legend can be changed | 8 to 9 | 17 | about 2 h | solved all, "twenty more, gladly"; close to Baba Is You | What I stop being stays behind |
 
-**How we choose.** For each sketch: how many sentences does it need? How many of its puzzles have a point that the others do not? Does the
-solver prove that the point is needed? Does a blind player explain the rule correctly after two sheets? Is the bare toy worth playing
-with? Would a stranger watching over your shoulder see what happened? The winner has the most *different* surprises per sentence. A loser's
-best idea may join the winner as a chapter.
+### 2.6 The decision
 
-### 2.6 Result of the sketches
+**B is the game.** It has the most different surprises from the fewest rules, it is the only one that is plainly about *a map* (lines and lettering, a pen that matters), its sheets are
+the smallest and still go deepest, and it was the only one where a clever first plan failed for a good reason. Its builder and its player agree on the weakness: with LAKE and HIGH
+alone it repeats after two or three hours, in one rhythm of the hands. So every chapter must bring a new thing for the hands and for the head.
 
-*To be filled in at the end of milestone 0.*
+What kind of new thing? I measured it: random small sheets with one line, kept only if they cannot be solved without the new rule.
+
+| New rule | Sheets that need it | Deepest found in half a minute | Verdict |
+|---|---|---|---|
+| Turn the sheet, names stay upright | 12 to 14 % | 13 changes with *one word* on 3 × 3 | the richest thing we have |
+| Fold a strip away | 4 to 7 % | 9 to 14 changes on 5 × 2 | very rich |
+| HERE can be pushed | 2 % | 4, with HIGH 7 | turns the obstacle into the way |
+| COLD, with springs | 0.2 to 0.6 % | 10, but in many ways | worth a chapter if six points are found |
+| Hedges (stop feet only) | 0.2 % | 12 | a tool for the designer: closes ways round |
+| Same name, same place | 0.1 to 0.3 % | 4, with HIGH 10 | rare and strange: good |
+| Two names pushed together cancel each other | 20 % | 3 | **no:** the same three presses solve everything |
+| A name that cancels the others in its place | 0 to 0.3 % | 4 | **no:** an off-switch makes shallow sheets |
+
+**The law we take from it: a good new rule moves something (you, the ground, a name, the far shore). A bad one switches something off.**
+
+What the losers give: *you stay when the ground goes* (A) was in B already and is its heart; the way up is a flood (C); the key, amounts that never change and names as signs you carry wait in
+[`ideas.md`](ideas.md), first in line if a chapter fails.
+
+### 2.7 What the sketches taught us about the screen
+
+1. **Say why feet stop.** Four players of five could not tell, or blamed the wrong thing. The postie walks as near as they can and then acts the reason: shakes a wet boot, looks up the cliff, peers over the edge, rattles the hedge. On the paper
+   the thing that stopped them shivers. A bare refusal is a bug.
+2. **A slip that does not fit strains, knocks, and shows which line is in the way.** That was the worst second *and* the best moment of B's player: the thought was right, only the paper was silent.
+3. **An islet must look like somewhere to step from**, not like being stranded. Footprints show at once where you can go from it.
+4. **The red letterbox stands on every sheet, the first toy included.**
+5. **Fresh and running are two different things** and must differ in two different ways: thickness and gloss for *mine*, colour and movement for *running*.
+6. **A slip lies in the middle of its two cells**, so that nobody tries to draw under it.
+7. **A cliff is clearly taller than the postie.** Ankle-high asks for a jump.
+8. **Undo takes back one thing at a time**: first the walk, then the change before it.
+9. **What a stroke would do is shown the moment the pen is near**, as a thin pencil outline round the place, never as arrows, which look like something happening.
+10. **Pushing LAKE changes nothing and must not feel like nothing**: the heart of the lake, its ripples and its ducks follow the word.
+11. **Both halves must stay needed.** After some sheets people plan on the paper alone. So the land shows things first, and best: where the ground is high, what the Angler has got, who is asleep, what a long name woke up.
+12. **Walking works everywhere**: click the land, click the paper, keys. And nothing leaves a sheet without saying whether it was delivered.
 
 ---
 
@@ -151,106 +186,104 @@ best idea may join the winner as a chapter.
 The most dangerous part of the game, because drawing invites the question "why didn't that count?" (R8). The answer is a pen that shows
 its intention before it touches the paper.
 
-1. **Dots come up to meet the nib.** Within about a cell and a half of the pen, faint survey dots fade in at the points. Elsewhere the
-   paper is clean.
-2. **The nearest edge answers.** Blank edge and ink in the pen: a pale ghost stroke lies exactly where the line will go. Fresh line: it
-   glistens and the pen turns over to its rubber end. Printed line: a tiny padlocked shiver and a dry *tick*; it plainly will not move. No
-   ink: the ghost is a dry scratch and the inkwell clinks.
+1. **Dots come up to meet the nib.** Within about a cell and a half of the pen, faint survey dots fade in at the points. Elsewhere the paper is clean.
+2. **The nearest edge answers.** Empty edge and ink in the pen: a pale ghost stroke lies exactly where the line will go, and a thin pencil outline shows the place it would shut. The fresh line: it
+   glistens and the pen turns over to its rubber end. Printed line: a tiny padlocked shiver and a dry *tick*. No ink: the ghost is a dry scratch and the inkwell clinks; the fresh line gives a wink from wherever it is.
 3. **Press, and that edge commits.** Nothing waits for the button to come up. The land starts to change on the same frame.
-4. **Keep dragging, and it goes on**, point to point towards the hand, bending through corners like a real stroke. Drag back over the
-   last piece and it un-draws. What the first edge was (drawing or rubbing) holds until release, so a stroke never does both.
-5. **Strokes are drawn as curves.** Where two edges meet, the ink rounds the corner. Any set of edges looks like a river someone drew. The
-   same curve is the bank in the land, the edge of the wash, and the line your boots stop at. Nothing on screen is an approximation of
-   anything else.
+4. **One stroke, two ways to move it.** Rub it out and draw it elsewhere; or press on it and drag, and it is rubbed out here and drawn there when you let go.
+5. **Strokes are drawn as curves.** Where two edges meet, the ink rounds the corner. Any set of edges looks like a brook someone drew. The same curve is the bank in the land, the edge of the
+   wash, and the line your boots stop at. Nothing on screen is an approximation of anything else.
+6. **A drag that starts on a corner waits** until the hand has chosen a direction. It never guesses.
 
-**Names** are lifted by their pin. While a slip is in the air the land has already forgotten it, and the outline of the place it would fill
-is traced under it, on the paper *and* in the land. Let go anywhere on the sheet: it lands in the nearest free cell.
+**Slips** are pushed with a fingertip: press on one and it follows, sliding along lines, turning corners, stopping where it does not fit. The land's signpost goes with it.
 
-**The inkwell** in the lower margin shows the drops in hand, by colour and by shape (round drops for blue, square crumbs for brown).
+**The inkwell** stands beside the sheet: full or empty.
 
-**The giant pen.** Whatever the pen does on paper happens in the land at the land's own size. Hover, and the soft shadow of an enormous nib
-crosses the fields and the grass bends. Press, and the nib comes down out of the sky and ploughs the river in front of you; the rubber end
-descends and scrubs it away. A still picture of that explains the whole game (R2).
+**The giant pen.** Whatever the pen does on paper happens in the land at the land's own size. Hover, and the soft shadow of an enormous nib crosses the fields and the grass bends. Press, and the nib comes
+down out of the sky and ploughs the brook in front of you; the rubber end descends and scrubs it away; a fingertip as big as a barn pushes the signpost. A still picture of that explains the whole game (R2).
 
-**Feet** are moved with WASD or arrows, or by clicking the land, or by dragging your own red HERE marker on the map; you walk there if there
-is a way, at about 3.5 cells a second, running if it is far.
+**Turning** is a drag at a corner of the sheet, or Q and E. **Folding** is a drag at the crease, or F. Both can be held half-way to look.
 
-**Undo** is Z, or the mouse wheel rolled back, and it includes where you stood. **Reset** is R, and it can be undone.
+**Feet** are moved with WASD or arrows (always as seen on the screen), by clicking the land or the paper, or by dragging your own red marker; you walk there if there is a way, at about 3.5 cells a second.
+
+**Undo** is Z, or the mouse wheel rolled back. **Reset** is R, and it can be undone.
 
 ---
 
 ## 4. The order in which ideas arrive
 
-Nine chapters. One new sentence at a time. Every tool is met alone, used twice, then comes back only when something new has changed what it
-means (R5). In the folded map each sheet is one *panel*; panels unfold as letters are delivered.
+Nine chapters. One new sentence at a time. Every tool is met alone, used twice, then comes back only when something new has changed what it means (R5).
+In the folded map each sheet is one *panel*; panels unfold as letters are delivered.
 
-| # | Chapter | New sentence | What the player ends up thinking | Sheets |
-|---|---|---|---|---|
-| 0 | The parcel | *(title screen)* | "I can move the ink in the title" | 1 |
-| 1 | **Waterside** | Lines stop names. Rivers need springs. Ink is never lost | "It isn't a lake. It's the *word* lake, and a shore" | 8 |
-| 2 | **Loose names** | Names can be lifted; a place is everything it is called | "Two problems in one place can be one answer" | 7 |
-| 3 | **Brown ink** | A road carries you over anything, and is still a line. HIGH | "The bridge is also a dam" | 7 |
-| 4 | **Creases** | What is folded away isn't there | "Distance is a property of the paper" | 6 |
-| 5 | **Twins** | Two places with one name are one place. BULL, NIGHT | "I can touch the sea from a puddle" | 6 |
-| 6 | **The key** | The key says what the lines mean | "I can't move the cliff, but I can change what a cliff *is*" | 6 |
-| 7 | **Not to scale** | The land changes size; you don't | "I was the thing that was too small" | 5 |
-| 8 | **Both ways** | *(nothing new: it was always so)* | "The land has been writing on the map all along" | 7 |
-| 9 | **Nowhere** | *(nothing new)* | "It says NOW HERE" | 4 + the last sheet |
-| ✉ | **Dead letters** | none; the hard ones | for people who want more | about 12, spread |
+| # | Chapter | What is new for the hands | What the player ends up thinking | Weather and place | Sheets |
+|---|---|---|---|---|---|
+| 0 | The parcel | *(title screen)* | "I can move the ink in the title" | the sorting office | 1 |
+| 1 | **Waterside** | rub, draw, push a word | "It isn't a lake. It's the *word* lake" | early summer, water-meadows | 8 |
+| 2 | **High ground** | – | "The question is not how to get there but where to stand when it changes" | wind, chalk downs, sheep | 7 |
+| 3 | **Which way up** | turn the map | "Of course: names are always upright" | orchards, windmills, weathercocks | 7 |
+| 4 | **Creases** | fold the map | "Distance is a property of the paper" | autumn, beech woods | 7 |
+| 5 | **Hard frost** | – | "The river is a road" | snow | 6 |
+| 6 | **You are here** | push yourself | "I am on the map as well" | harbour, islands, evening | 7 |
+| 7 | **Namesakes** | go where your name is | "It says I'm in LAKE. It doesn't say which" | two villages, dusk, lamps | 6 |
+| 8 | **Long names** | write in the middle of a word | "It was printed there all the time" | village streets, first light | 5 |
+| 9 | **Nowhere** | open the last fold | "It says NOW HERE" | white paper | 4 + the last sheet |
+| ✉ | **Dead letters** | – | for people who want more | everywhere | about 12, spread |
 
-About 57 sheets on the road, 12 beside it. At four to five minutes each that is four to five hours, plus stamps and dead letters.
+About 58 sheets on the road, 12 beside it. At four to five minutes each that is four to five hours, plus stamps and dead letters.
 Numbers follow the puzzles, not the other way round: a sheet nobody would miss is cut (R6).
 
 ### 4.1 Waterside, step by step (the first area)
 
-| Sheet | The point | What teaches it |
+| Sheet | The point | From |
 |---|---|---|
-| 1 | Rub out a river and walk through | A river of fresh ink stands between you and the box. Anything you do to it works |
-| 2 | Draw a line and hold back a lake | The shore has a gap; you hold one drop; the lake lies across your path. Closing the gap dries your side |
-| 3 | Cut a lake, and the half without the name dries | The lake's shore is printed: you cannot open it, only cross it with a line |
-| 4 | Cut the river upstream; the dry bed still holds the lake | Rubbing the near bank floods you (and is funny); rubbing it higher up opens the whole bed |
-| 5 | The same ink twice | Cross, then take the line with you |
-| 6 | Bottle the word | The lake is too wide to cut; the word is small |
-| 7 | The diving bell | Fence yourself in and let the lake come |
-| 8 | Finale: a slip of paper reads WINTER | Everything so far, and the first loose name: do *not* keep the lake out of winter; let it in |
+| 1 | Rub the piece by the spring and the whole bed runs dry | sketch B 1 |
+| 2 | The *word* is wet, not the spot: pushing it changes nothing until a line shuts it out | sketch B 2 |
+| 3 | With the wall gone two rooms are one: the lake can change rooms while you stand in it | sketch B 3 |
+| 4 | Your only line keeps the letterbox dry: lend it, and give it back | sketch B 4 |
+| 5 | The line that holds the lake also feeds the river | sketch B 7 |
+| 6 | A river made to run for a moment, only to be stopped again behind you | solver |
+| 7 | Two lakes: one is parted from the other by sending its name to the far end | solver |
+| 8 | Finale: everything so far, and the word that will not fit through the gap | to be found |
 
 The exact layouts are found with the solver and changed by blind play. The *points* are what this table fixes.
 
 ### 4.2 Pairs
 
-`docs/puzzles.md` will list every pair of tools and the sheet that owns it. A pair with no good puzzle is noted as tried.
+`docs/puzzles.md` lists every pair of tools and the sheet that owns it. A pair with no good puzzle is noted as tried.
 
 ---
 
 ## 5. What changes what you think the map is
 
-The game has one great reversal and three small ones; all are true from the first minute (R7).
+Four reversals; all are true from the first minute (R7).
 
-**Both ways (chapter 8).** For seven chapters the pen commands and the land obeys. But "the map and the land always agree" has no
-direction. Every loose name has stood in the land all this time as a wooden signpost. In chapter 8 a tea stain covers part of the paper,
-the pen cannot touch what is under it, and the player finds that the postie can simply *pick the signpost up*. Carry WINTER and winter walks
-with you: the lake freezes under each step and thaws behind. On the map, the word crawls along under its own power. Go back to the
-first sheets and it works there too. It always did.
+**You are on it (chapter 6).** The red marker has said HERE since the first sheet, under a blob of sealing wax. The wax breaks, and it is a slip like any other. For five chapters water stopped you and lines did not. Now it
+turns out that half of you is ink, and for ink it is the other way round. The lake was never in your way. It was the way.
 
-**It was always one sheet (chapter 9).** The panels you solved one by one are panels of one folded map. When it lies open, the frames
-between them are gone. Your own old solutions are now each other's neighbours: a lake you left against an edge pours into the next panel.
+**It could be read all along (chapter 8).** Every sheet has carried village names in small print. LAKESIDE stood next to a letterbox in the first ten minutes. In chapter 8 the only thing left on the paper is such a name, and one line. Draw it between the E and the S, and there
+is a lake. Then people go back to the first sheet to try it there, and it works there too. It always did.
 
-**The word (the last sheet).** The middle of the map is blank but for one long word, lettered one letter to a cell: N O W H E R E. The player
-knows that a line parts a name. The player's own marker has said HERE since the first sheet. One line, between the W and the H.
+**There was one more fold (chapter 9).** The big folded map, which the player has seen after every sheet, never quite fits in the middle: a stream goes into a crease and comes out a little lower down. It is a pleat. The gesture learned in chapter 4 opens it.
+
+**The word (the last sheet).** On the strip that comes out there is white paper and one word: N O W H E R E. No way leads in. But a line parts a name; HERE is a name, and it is mine; and two places of the same name are the same place. One line,
+between the W and the H, and you are standing in the village. Three chapters meet in one stroke, and nothing on that sheet has to be explained.
 
 **The title.** On the title screen the title is written in fresh ink. The Y of LYING is a V standing on a stem. Move the stem one
-place to the left: THE LIVING MAP. Ink is never lost. It can be done in the first second of the game; the end sends you back to look.
+place to the left: THE LIVING MAP. It is the one line of the game. It can be done in the first second; the end sends you back to look.
 
 ---
 
 ## 6. World and story
 
-**Where.** One valley, seen panel by panel: water-meadows, a beech wood, sheep, a mill, cottages with smoke, a chapel, stone bridges, a
-coast far off. No century in particular; a bicycle would not surprise you. Panels of one chapter share a mood and a light.
+**Where.** One valley, seen panel by panel, from the water-meadows up to the downs and out to the sea: orchards, windmills, a beech wood, sheep, cottages with smoke, a
+chapel, a harbour. No century in particular; a bicycle would not surprise you. Panels of one chapter share a mood and a light (table in section 4).
 
 **Who.** The **postie**: small, brisk, red cap, satchel, never named, always "they". The **Angler**: on a stool with his rod on *every*
-sheet, fishing in whatever the land has become: a lake, a snowdrift, a wood, the dark. He is barefoot. He is the running joke. And the
+sheet, fishing in whatever the land has become: a lake, a snowdrift, a hilltop, a ditch that was a river a moment ago. He is barefoot. He is the running joke. And the
 householders whose letters you bring, each known only by an envelope.
+
+**Why "lying".** The first thing in the game is the wrapping of the parcel. On it, in pencil: *"Not a word of this map is true. The land believes every one of them. Mind what you rub out. H."*
+Then the map unfolds, and the first thing it says is wrong: there is a river in front of the letterbox. Two blind players of the sketches asked where the lie was. Nobody may have to ask that again.
 
 **The envelope is the title of the sheet.** "Mr Pym, The Far Bank." "The Misses Larch, Behind the Lake." "The Occupier, Dry Cottage (formerly
 Wet)." Ten words at most: a name, a joke, and a nudge towards the point.
@@ -259,8 +292,8 @@ Wet)." Ten words at most: a name, a joke, and a nudge towards the point.
 instructions. "Rub something out. Go on." "You never could wait for a ferry." "You forgot your boots again, didn't you."
 
 **What happened.** Long ago an army was coming up the valley. The mapmaker, Hanne, drew them a map with lies in it, and the land believed
-her: a lake where the road was, winter in June. Over her own village she wrote the biggest lie, and it vanished with her in it. It worked.
-Nobody has found it since. But one man was out fishing that day.
+her: a lake where the road was, frost in June, one village under two names. Over her own village she wrote the biggest lie, folded it away for good measure, and it vanished with
+her in it. It worked. Nobody has found it since. But one man was out fishing that day.
 
 **What the player slowly sees.** The notes were never written to the postie. They were written to *him*. The parcel in the dead-letter
 drawer is addressed, under forty years of rubber stamps: "To Joss, by the water." He has been sitting on every sheet since the first. The
@@ -274,14 +307,14 @@ Rules for the writing (R17): never blocks play, never explains a puzzle, never l
 
 Easy, huge and personal (R18).
 
-1. **NOW | HERE.** The player draws one line. A bell rings, a clock starts, and round the red marker the village unfolds out of white paper: roofs, smoke,
+1. **NOW | HERE.** The player draws one line, and is there: the marker says HERE, the village says HERE, and two places of one name are one place. A bell rings, a clock starts, and round the red marker the village unfolds out of white paper: roofs, smoke,
    washing on lines, people in mid-step picking up where they stopped. Hanne looks up.
 2. **Draw him the way home.** The rest of the great sheet is blank. The inkwell overflows: for the first time there is no limit, and every
    name in the game lies loose in the margin. Across the sheet sits Joss. He reels in, and for the first time he stands up. Whatever the
    player draws between him and the village is the land he walks home through. Nothing can go wrong: if you leave him a lake, he is delighted.
 3. **Write its name.** Nobody remembers what the village was called. A blank slip, a cursor, the keyboard. What the player types goes up on the
-   signpost. (The land believes whatever it says: type LAKE, WINTER, NIGHT or NOWHERE and see.)
-4. **The whole map.** The camera rises, and there is the entire valley, every panel as *this* player left it, rivers moved, lakes cut, winters
+   signpost. (The land believes whatever it says: type LAKE, HIGH, COLD or NOWHERE and see.)
+4. **The whole map.** The camera rises, and there is the entire valley, every panel as *this* player left it, rivers moved, lakes cut, frost
    misplaced, all alive at once. The credits are written along its rivers. The picture can be saved.
 5. **The title screen**, with one line of fresh ink in it.
 
@@ -294,10 +327,10 @@ title screen for people who just want to play God.
 
 One view, always (R2, R11). No map key to press, no menus between the two halves.
 
-- **Left, 44%: the paper.** A real sheet with weight and curl, lying a little askew. Inside the frame: the map. In its margins, everything
-  a game usually puts in a HUD: the envelope (title), the pencil note, the key, the inkwell, undo and reset as small pencil marks.
-- **Right, 56%: the land.** A living diorama, same way up as the map, seen from the south at about 50 degrees. It runs under the paper's edge
-  and fades into white, unfinished pencil at the horizon.
+- **Left, 44%: the paper.** A real sheet with weight and curl, lying a little askew on a drawing board: four brass pins in its corners, or one in the middle if it can be turned. Around it on the
+  board lies everything a game usually puts in a HUD: the envelope (title), the pencil note on a scrap, the inkwell, undo and reset as small pencil marks. The sheet turns and folds; the board stays.
+- **Right, 56%: the land.** A living diorama, same way up as the map, seen at about 50 degrees. It runs under the board's edge
+  and fades into white, unfinished pencil at the horizon. When the map turns, the land turns: the far side of the hill comes round to the front.
 - **They answer each other.** Point at a cell on one side and the same spot stirs on the other. The postie is a red dot on both.
 - Works from 1280 × 720 up; on 21:9 the land gets the extra room.
 
@@ -327,21 +360,21 @@ It suits the subject (maps, letters, stamps and postmarks were all engraved), no
 |---|---|---|
 | Paper | ground, sky | `#F3EAD3`, shade `#E2D3B0` |
 | Iron-gall ink | printed line | `#2A2320`, hairline `#6E5E4C` |
-| Prussian blue | fresh river, lake | line `#1B4B8F`, wash `#6FA6C4` |
-| Burnt sienna | road | line `#8E4A22`, wash `#C98F5A` |
-| Sap green | wood, meadow tint | `#5E7A3B`, `#A9B772` |
+| Prussian blue | running water, lake | line `#1B4B8F`, wash `#6FA6C4` |
+| Burnt sienna | earth, banks, roofs | line `#8E4A22`, wash `#C98F5A` |
+| Sap green | trees, hedges, meadow tint | `#5E7A3B`, `#A9B772` |
 | Ochre | high ground | `#D3A95A` |
-| Frost | winter | `#E4EEF3`, shadow `#9FB4CF` |
-| Indigo | night | `#2C3160`, lamp `#F4C35A` |
+| Frost | COLD | `#E4EEF3`, shadow `#9FB4CF` |
+| Indigo | dusk and lamps of chapter 7 | `#2C3160`, lamp `#F4C35A` |
 | Vermilion | you, letterbox | `#D6402B` |
 
-Nothing is told by colour alone (R19): each name has its own pattern (wave, tree, flake, star, hachure, hoof), and wet, dry, fresh and printed
-lines differ in shape.
+Nothing is told by colour alone (R19): each name has its own pattern (wave, hachure, flake), and running, dry, fresh and printed
+lines differ in shape. **Mine** is thickness and gloss; **running** is blue and movement.
 
 **What must feel like magic** (each gets its own strip of frames to study at every milestone): the river draining from the cut downwards,
 fish flapping; the lake bursting through a gap; the shore line closing and the far half draining to mud and then meadow; frost running over a
-lake with a crackle and geese skidding; a wood pushing up tree by tree; the ground lifting with its sheep still on it; the paper folding and
-the valley closing like a book.
+lake with a crackle and geese skidding; the ground lifting with its sheep still on it; the lake following its word through a gap; the map turning and the whole valley with it, every signpost swinging upright; the paper folding and
+the valley closing like a book; a lake standing up out of the word LAKESIDE.
 
 ---
 
@@ -353,9 +386,9 @@ Everything is synthesised in the browser with Web Audio (R19: nothing is ever to
 - **The land.** Water has size: trickle, river, lake. Ice cracks in descending pings. Trees arrive as a rustling run. Birds, sheep, a bull, owls,
   wind; each belongs to a place and is heard from where it is.
 - **The post.** Boots on grass, snow, wood, stone; the letterbox flap; the *thunk* of the postmark, which should be the most satisfying sound in the game.
-- **The music is the map.** One slow folk-like theme per chapter, played by plucked strings. Every name on the sheet brings its own instrument:
-  LAKE a harp in broken chords, WINTER glass bells, WOOD a low reed, HIGH a far horn, NIGHT a hushed pad and crickets, BULL a bassoon with ideas above its
-  station. Lift the name and its instrument leaves. The chord changes when two names meet in one place.
+- **The music is the map.** One slow folk-like theme per chapter, played by plucked strings. Every name on the sheet has its own instrument:
+  LAKE a harp in broken chords, HIGH a far horn, COLD glass bells, HERE a tin whistle: you. In your own place an instrument plays close by; with a line between, it is heard as from the next room. So pushing a word
+  through a gap can be heard. The chord changes when two names meet in one place. A quarter turn of the map starts the tune from another note; a fold leaves out the bars that are folded away.
 - **Waves play the map.** As a change sweeps across the land, the trees, letters and points it passes ring notes of the current chord.
 
 ---
@@ -369,7 +402,7 @@ Everything is synthesised in the browser with Web Audio (R19: nothing is ever to
   question of a few words; (2) a **scrap**, a tiny playable map of a few cells that holds only the idea; (3) one dashed pencil stroke, the first of a solution.
   After that, and only if asked again: "Send it by carrier", which marks the sheet delivered by hand and lets you move on. No penalty and no comment.
 - **Never hint uninvited.** After several minutes without progress the pencil in the margin rolls a little. That is all.
-- **Wrong answers get their own theatre** (R16): flood yourself and the postie sits on an islet with an umbrella; let the bull out and they are up a haystack.
+- **Wrong answers get their own theatre** (R16): flood yourself and the postie sits on an islet with an umbrella; lift the wrong hill and they look down on the letterbox they were bringing the letter to.
 - **Access** (R19): patterns with every colour, reduced motion (waves become short fades), larger lettering, mouse-only play, remappable keys, separate
   volumes, nothing timed.
 
@@ -382,12 +415,14 @@ Everything is synthesised in the browser with Web Audio (R19: nothing is ever to
 | First land change possible | under 10 s from "play", first sheet needs one press |
 | Commit after press | same frame |
 | Water wave | 7 cells/s; a drained river empties downstream at 9 |
-| Frost, wood, night | 5 cells/s |
+| Frost, rising ground | 5 cells/s |
+| A quarter turn, a fold | 0.9 s, follows the hand while it is held |
 | Whole change of a sheet, longest | 1.6 s; you can walk on a spot as soon as the wave has passed it |
 | Undo | the wave runs backwards at double speed; undo can be pressed again at once |
 | Walk | 3.5 cells/s; run 6 when the way is longer than 4 cells |
 | Letter delivered to next sheet playable | under 4 s, skippable |
-| Fresh edges per sheet | 1 to 5 per colour |
+| Fresh lines per sheet | one; two on very few |
+| Sheets | 4 × 1 to 6 × 4 cells |
 | Frame time | 60 fps at 1080p on integrated graphics; a quality switch and automatic resolution below that |
 
 ---
@@ -399,10 +434,10 @@ Everything is synthesised in the browser with Web Audio (R19: nothing is ever to
 | Paper and land side by side, never a separate map screen | R2, R11: Carto's "constantly opening the map"; "just watch the video" |
 | Rub out the river on the first press of the game | R1: 14-minute median demo; long intros lose creators |
 | Lines on a hidden lattice, ghost stroke first | R8: Okami's failed strokes; circles that did not close |
-| A few fresh edges, ink conserved | R9: Crayon Physics' one solution for everything |
-| Names fill places | R4, R10: one visible rule instead of a description to match; the result can be foreseen by following the lines |
-| One new sentence per chapter, tools return in combination | R5, R6: Maquette and Superliminal, the "underused idea" charge |
-| Signposts were labels all along; NOW HERE | R7: The Witness and Tunic, knowledge that rewrites what you saw |
+| **One line of ink**, never more | R9: Crayon Physics' one solution for everything; measured: each extra line makes good sheets several times rarer. And it is a sentence people can repeat |
+| Names fill places, and are pushed, not placed | R4, R10: one visible rule instead of a description to match; the result can be foreseen by following the lines |
+| One new sentence per chapter, each with something new for the hands; tools return in combination | R5, R6: Maquette and Superliminal, the "underused idea" charge |
+| HERE, LAKESIDE, the last fold, NOW HERE | R7: The Witness and Tunic, knowledge that rewrites what you saw |
 | Postie, envelopes, pencil notes | R17: weak stories were the commonest complaint after length; Portal's voice kept people going |
 | The Angler as the one optional goal | R14: too hard and too easy at once; R16: he makes wrong answers funny |
 | Draw the way home; the whole map as you left it | R18: Portal's best-loved scene; a picture to show |
@@ -410,8 +445,9 @@ Everything is synthesised in the browser with Web Audio (R19: nothing is ever to
 | Small sheets, quick walking, wheel to undo | R11: waiting and walking complaints |
 | Living engraving, own lettering | R20: "looks like a tech demo"; creators pick the visually striking |
 
-**How this is not Carto:** no tiles, no rotating or matching of edges, no riddle that describes a place. One sheet of paper; you change its ink and its words.
+**How this is not Carto:** no tiles, no matching of edges, no riddle that describes a place. One sheet of paper; you change its ink and push its words.
 **How this is not Paper Trail:** folding is one chapter, and it does only what folding does to a *map*: hides what is written and brings two far edges together.
+**How this is not Baba Is You:** words never form sentences and never change a rule. A word is a thing with a width that lies in a place.
 
 ---
 
@@ -431,7 +467,9 @@ Everything is synthesised in the browser with Web Audio (R19: nothing is ever to
 
 | Question | Who answers it |
 |---|---|
-| Is "a name fills its place up to the lines" as plain to others as to us? | Blind players of sketch B, milestone 0 |
-| Do creases, twins, the key and scale each hold six different puzzles? | A plain sketch each, before their chapter is built |
+| ~~Is "a name fills its place up to the lines" as plain to others as to us?~~ | Yes: the blind player of sketch B wrote it down unasked after two sheets |
+| Do turning, folding, COLD, HERE, namesakes and long names each hold six different points? | A designer with the solver for each, then a blind player on the plain bench, before the art for it is made |
+| Can the land turn by a quarter and still look drawn? | The stage and the ground, milestone 1, shown in one strip |
 | Is a square lattice under wobbly lines noticed or resented? | Blind players and the critic, milestone 1 |
+| Does somebody cut LAKESIDE in the first hour by accident, and what do they think? | Blind players, every milestone |
 | Is the music pleasant for four hours? | The user; we can only measure it |
