@@ -60,12 +60,12 @@ Appendix to [`design.md`](../design.md). Workshop facts come from [`research/dia
 
 | # | id | W | What's wrong | Signs | Doubles → split | Misleads | Proper fix | Tempting patch → next |
 |--:|---|:-:|---|---|---|---|---|---|
-| 25 | `tappet_loose` | 1 | One valve clearance too wide | Light tick, spike every **second** dot, strongest on the rocker cover, **same cold and hot** | `manifold_leak`, `fan_worn`, `lead_cracked` → wait until warm; feeler gauge in the gap: goes quiet | Low oil ticks too: dipstick first | Set the gap | Engine Honey: quiet for days. **Set too tight → silence now, `valve_burnt` later** |
+| 25 | `tappet_loose` | 1 | One valve clearance too wide | Light tick, spike every **second** dot, strongest on the rocker cover, **same cold and hot** | `manifold_leak`, `fan_worn`, `lead_cracked` → wait until warm; feeler gauge in the gap: goes quiet | Low oil ticks too: dipstick first | Set the gap | Engine Molasses: quiet for days. **Set too tight → silence now, `valve_burnt` later** |
 | 26 | `valve_burnt` | 3 | Exhaust valve burnt | Missing beat, puff in the exhaust every second dot · paper at the tailpipe is sucked back | `plug_fouled`, `head_gasket` → swap plug and lead: it **stays** on that cylinder; compression gauge | Costs people three sets of plugs | Head off, Vahit grinds it | None that lasts |
 | 27 | `rocker_gasket` | 2 | Rocker cover weeps | Burnt oil after ten minutes, blue wisps off the exhaust · oil trail from the top down | `oil_leak` → wipe, run, look: wet first at the **top** | The drip is at the bottom | New gasket | Cardboard: weeks → soaks through |
 | 28 | `oil_leak` | 2 | Drain plug or sump gasket leaks | Drip where it stood · oil lamp flickers in bends · when low, **ticks everywhere** | `rocker_gasket`, `tappet_loose`, `big_end` → dipstick; look from the pit | Topping up cures all the noises | New washer or gasket, fill up | Gum, soap: a drive → no oil, `big_end` |
 | 29 | `head_gasket` | 4 | Head gasket blown | White sweet smoke, water vanishes with no puddle, **top hose hard within seconds of a cold start**, bubbles in the filler; or two neighbours dead | `cap_weak`, `rad_clogged`, `valve_burnt` → cap off, start it cold, watch | Cream under the oil cap only means short trips | Head off, Vahit skims it, new gasket | Egg, Honey, prayers: a day → cooked engine |
-| 30 | `big_end` | 4 | Big-end bearing worn | Deep knock at **every** dot, strongest low down, worse hot and pulling; softer with that lead off · oil lamp at hot idle | `mount_broken`, `loose_tin`, `tappet_loose` → dots; rod on sump, not cover; pull leads | A loose tin shield next to the sump sounds terminal | Sump off, new shells | Engine Honey: quiet for days → engine gone |
+| 30 | `big_end` | 4 | Big-end bearing worn | Deep knock at **every** dot, strongest low down, worse hot and pulling; softer with that lead off · oil lamp at hot idle | `mount_broken`, `loose_tin`, `tappet_loose` → dots; rod on sump, not cover; pull leads | A loose tin shield next to the sump sounds terminal | Sump off, new shells | Engine Molasses: quiet for days → engine gone |
 | 31 | `mount_broken` | 2 | Engine mount torn | Clunk pulling away and lifting off · engine rocks · fan scrapes its cowl | `uj_worn`, `hanger_broken`, `joint_worn` → handbrake on, feed in the clutch, watch the engine climb | Under the car everything looks fine | New mount | Rope or wood: days → tears hoses, cracks the exhaust |
 
 ## F. Exhaust
@@ -145,7 +145,7 @@ Game numbers, 0 = useless, 5 = excellent. The limits are what kills a patch. Whe
 | Foil | 1 | 1 | 0 | 5 | 1 | 0 | 4 | 0 | 4 | 5 | 5 | 1 | tears | as a fuse: the loom becomes the fuse |
 | Egg | 3 (from inside) | 0 | 0 | 0 | 1 | 0 | 3 | 2 | - | - | - | 4 | flakes off | clogs radiator and heater |
 | Two-part putty | 4 | 3 | 1 | 0 | 4 | 2 | 3 | 3 | 4 | 3 | 3 | 1 on anything that flexes | cracks | needs clean metal and an hour |
-| Engine Honey | 1 | 0 | 0 | 0 | 1 | 5 | 2 | 1 | 0 | 1 | 5 | 5 | thins out, burns off | starves cold oilways |
+| Engine Molasses | 1 | 0 | 0 | 0 | 1 | 5 | 2 | 1 | 0 | 1 | 5 | 5 | thins out, burns off | starves cold oilways |
 
 A patch's strength = material × how well it was put on × how clean the place was. Its life is spent by stress above each limit, computed from how the owner really drives.
 

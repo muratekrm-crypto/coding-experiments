@@ -407,7 +407,7 @@ export interface FluidState {
   age: number;
   /** Share of something that got in by itself and thins it: petrol in oil, water in petrol. */
   foreign: number;
-  /** What somebody stirred in on purpose, 1 is a proper dose: Honey in the oil, an egg in the water. */
+  /** What somebody stirred in on purpose, 1 is a proper dose: molasses in the oil, an egg in the water. */
   stirred: Record<MaterialId, number>;
 }
 

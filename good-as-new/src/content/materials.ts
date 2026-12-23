@@ -168,7 +168,7 @@ export const materials: Record<string, Material> = {
     harms: {},
   },
   honey: {
-    name: 'Engine Honey',
+    name: 'Engine Molasses',
     does: { seal: 1, bind: 0, tension: 0, conduct: 0, insulate: 0, fill: 1, hush: 5 },
     stands: { heat: 2, pressure: 1, water: 0, petrol: 1, oil: 5, shaking: 5 },
     fussy: 0,
