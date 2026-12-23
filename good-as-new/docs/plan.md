@@ -54,7 +54,7 @@
 | 0.07 | 3 | Walk, look, lean in | done |
 | 0.08a | 4 | Corner: Keklik outside | doing |
 | 0.08b | 4 | Corner: engine front and bay | doing |
-| 0.08c | 3 | Corner: the room | todo |
+| 0.08c | 3 | Corner: the room | doing |
 | 0.08d | 4 | Corner: Sabri and your hand | doing |
 | 0.09a | 4 | Look A: puppet film | todo |
 | 0.09b | 4 | Look B: printed poster | todo |
@@ -62,7 +62,7 @@
 | 0.10 | 4 | Hands bench: pull, turn, sweep | todo |
 | 0.11 | 3 | One-bolt build | todo |
 | 0.12 | 3 | Baked light | todo |
-| 0.13 | 3 | The sound of hands | doing |
+| 0.13 | 3 | The sound of hands | check |
 
 **0.01 Scaffold.** Project that builds, checks and opens. *Owns:* `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.ts`, `tests/boundaries.test.ts`, `tools/wt.sh`, `README.md`. *Needs:* -. *Check:* `npm run check` and `npm run build` pass; the built page opens from a plain file server with no console message; a deliberate forbidden import makes the boundary test fail.
 
