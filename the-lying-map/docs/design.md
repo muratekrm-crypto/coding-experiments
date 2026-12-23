@@ -97,12 +97,14 @@ over the closed pleat stops it opening. You cannot fold away the spot you stand 
 **HERE** (from chapter 6, when the wax seal comes off). The red marker can be pushed like a name: anywhere in its place, water or not. Slips do not stop it. What a line stops is the
 marker; what water stops is feet. So lines stop one half of you and water the other.
 
-**Namesakes** (chapter 7). Places that share a name are one place. A name in one fills both. HERE and slips can be pushed from one into the other.
+**Namesakes** (chapter 7). Places that share a name are one place. A name in one fills both. HERE and slips can be pushed from one into the other. This is true from the first minute too. Therefore no
+sheet before chapter 7 carries the same name twice, and that is a promise to the player: the first time a word stands on a map twice, it means something.
 
-**Long names.** On every sheet from the first there are village names in small print: HIGHMOOR, COLDWELL, LAKESIDE. They mean nothing, as village names do. Each lies across one edge, four letters on either
-side. Draw a line there and it is two names: LAKE | SIDE. The one that says something fills its place. Nobody tells the player until chapter 8. It works from the first minute.
+**Long names.** On many sheets from the first there are village names in small print: HIGHMOOR, COLDWELL, LAKESIDE. They mean nothing, as village names do. Each lies across one edge. Draw a
+line there and it is two names: LAKE | SIDE. The one that says something fills its place. Nobody tells the player until chapter 8. It works from the first minute.
 
-**The last word.** NOWHERE is printed across the last sheet, one letter to a cell. A line between two letters makes two words of it.
+**There, elsewhere, nowhere.** HERE hides in many words. A village called THERE, with a line between the T and the H, is a place called HERE; you are HERE; and two places of one name are one place. *"You can't get
+there from here."* You can. NOWHERE is printed across the last sheet, one letter to a cell, and it has been standing in the middle of the big folded map since the first evening.
 
 **The Angler.** Every sheet also holds a man sitting on a stool with a rod. If he has water when the letter is delivered (his place is a LAKE, frozen or not, or a running line touches
 his cell) he catches a fish and you get a **stamp**. That is the only optional goal in the game, one sentence long, and it turns most sheets into a second, harder puzzle.
@@ -225,8 +227,8 @@ In the folded map each sheet is one *panel*; panels unfold as letters are delive
 | 5 | **Hard frost** | – | "The river is a road" | snow | 6 |
 | 6 | **You are here** | push yourself | "I am on the map as well" | harbour, islands, evening | 7 |
 | 7 | **Namesakes** | go where your name is | "It says I'm in LAKE. It doesn't say which" | two villages, dusk, lamps | 6 |
-| 8 | **Long names** | write in the middle of a word | "It was printed there all the time" | village streets, first light | 5 |
-| 9 | **Nowhere** | open the last fold | "It says NOW HERE" | white paper | 4 + the last sheet |
+| 8 | **Long names** | write in the middle of a word | "It was printed there all the time", and then: "NOWHERE!" | village streets, first light | 6 |
+| 9 | **Nowhere** | open the last fold | "It says NOW, too" | white paper | 3 + the last sheet |
 | ✉ | **Dead letters** | – | for people who want more | everywhere | about 12, spread |
 
 About 58 sheets on the road, 12 beside it. At four to five minutes each that is four to five hours, plus stamps and dead letters.
@@ -242,7 +244,7 @@ Numbers follow the puzzles, not the other way round: a sheet nobody would miss i
 | 4 | Your only line keeps the letterbox dry: lend it, and give it back | sketch B 4 |
 | 5 | The line that holds the lake also feeds the river | sketch B 7 |
 | 6 | A river made to run for a moment, only to be stopped again behind you | solver |
-| 7 | Two lakes: one is parted from the other by sending its name to the far end | solver |
+| 7 | Dry spots, one after another: a lake crossed by standing in the right places when it goes | solver |
 | 8 | Finale: everything so far, and the word that will not fit through the gap | to be found |
 
 The exact layouts are found with the solver and changed by blind play. The *points* are what this table fixes.
@@ -265,8 +267,9 @@ is a lake. Then people go back to the first sheet to try it there, and it works 
 
 **There was one more fold (chapter 9).** The big folded map, which the player has seen after every sheet, never quite fits in the middle: a stream goes into a crease and comes out a little lower down. It is a pleat. The gesture learned in chapter 4 opens it.
 
-**The word (the last sheet).** On the strip that comes out there is white paper and one word: N O W H E R E. No way leads in. But a line parts a name; HERE is a name, and it is mine; and two places of the same name are the same place. One line,
-between the W and the H, and you are standing in the village. Three chapters meet in one stroke, and nothing on that sheet has to be explained.
+**The word (the last sheet).** Near the end of chapter 8 stands a village called THERE. Whoever gets there looks up at the folded map, at the word that has been in the middle of it all along, and knows. That is the moment the game is
+built for, and it comes *before* the game asks. What is missing is the way to the paper it is printed on: the last fold. On the strip that comes out there is white paper and one word: N O W H E R E. No way leads in. One line between the W and the H, and
+you are standing in the village. And it does not only say HERE. It says NOW: the clocks start.
 
 **The title.** On the title screen the title is written in fresh ink. The Y of LYING is a V standing on a stem. Move the stem one
 place to the left: THE LIVING MAP. It is the one line of the game. It can be done in the first second; the end sends you back to look.
