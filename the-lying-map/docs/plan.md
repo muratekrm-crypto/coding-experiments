@@ -65,7 +65,7 @@ Each milestone from 1 on ends with these five tasks. They are repeated until the
 
 | ID | Task and goal | Owns | Needs | Check | Lvl | Status |
 |---|---|---|---|---|---|---|
-| 1.1 | **Skeleton.** TypeScript, three.js, bundling to one folder that runs from disk, tests, type check, dev server | `package.json`, `tsconfig.json`, `tools/build.mjs`, `src/main.ts`, `index.html` | 0.8 | `npm run build`, `npm test`, `npm run check` pass; page opens from disk without error | 2 | running |
+| 1.1 | **Skeleton.** TypeScript, three.js, bundling to one folder that runs from disk, tests, type check, dev server | `package.json`, `tsconfig.json`, `tools/build.mjs`, `src/main.ts`, `index.html` | 0.8 | `npm run build`, `npm test`, `npm run check` pass; page opens from disk without error | 2 | done |
 | 1.2 | **The rules module.** Sheet format, places, wetness, feet, actions, history, exactly as design 2.2. No screen code | `src/core/`, `tests/core/` | 1.1 | Tests cover every sentence and edge case; 1 million random actions keep ink conserved and never trap the player | 4 | todo |
 | 1.3 | **Solver and shortcut finder** on the rules module: all shortest solutions, solutions that avoid a named idea, use of all cores | `tools/solve/` | 1.2 | Finds known solutions of the chosen sketch; a five-stroke sheet in under a minute | 4 | todo |
 | 1.4 | **The shared stage.** One canvas; paper and land fed by the same curves, place masks, waves and clock; plain materials; test mode (`window.game`) | `src/view/stage/`, `src/game/session.ts`, `src/game/testmode.ts` | 1.2 | A change on the paper and in the land starts on the same frame and covers the same shape (measured from pixels); undo runs it backwards; 60 fps with room to spare | 5 | todo |
