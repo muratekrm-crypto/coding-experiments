@@ -1,5 +1,6 @@
 import { FillGradient, Graphics } from 'pixi.js'
-import { Card, prepareCards } from '../../../src/view/card.ts'
+import { Card, prepareCards, type CardMarks } from '../../../src/view/card.ts'
+import { createHand } from '../../../src/view/haggle/hand.ts'
 import { colours, type SceneContext, type SceneMaker } from '../../../src/view/engine/index.ts'
 import { allTricks, faceOf } from './hand-faces.ts'
 
@@ -26,6 +27,48 @@ export const wallScene: SceneMaker = (context) => ({
     faces.forEach((face, i) => {
       const card = root.addChild(new Card(context, face))
       card.position.set(140 + (i % 7) * 166, 130 + Math.floor(i / 7) * 230)
+    })
+  },
+})
+
+/** A pile, a hand, a price: enough of a haggle to play with for a while. */
+export const tableScene = (log: string[]): SceneMaker => (context) => {
+  const { root, stage, motion } = context
+  const deck = ['special', 'silly', 'tea', 'special', 'loss', 'sit', 'come', 'tea', 'silly', 'whisper', 'holding', 'count', 'cousin', 'closing', 'genuine', 'last']
+  let uid = 0
+  const next = () => faceOf(deck[uid % deck.length]!, ++uid)
+  const places = { pile: { x: 1106, y: 596 }, lantern: { x: 560, y: 250 } }
+  const hand = createHand(context, {
+    places,
+    play(which) {
+      log.push(`play ${which}`)
+      hand.play(which)
+      motion.sequence(() => motion.wait(170), () => hand.deal(next()))
+    },
+  })
+  return {
+    async enter(params) {
+      root.addChild(theatre(context), hand.view)
+      await prepareCards(stage, deck.map((id, i) => faceOf(id, i)))
+      hand.show(Array.from({ length: Number(params.cards ?? 5) }, next))
+    },
+  }
+}
+
+/** Every state a card can be in, side by side. */
+export const statesScene: SceneMaker = (context) => ({
+  async enter() {
+    const { root, stage } = context
+    const states: [string, Partial<CardMarks>][] = [
+      ['whisper', {}], ['tea', { home: '2,940' }], ['silly', { out: true }], ['come', { home: '12,345,678' }], ['special', { rescue: true }], ['sit', { asleep: true }], ['loss', { struck: true }],
+    ]
+    root.addChild(theatre(context))
+    await prepareCards(stage, states.map(([id], i) => faceOf(id, i)))
+    states.forEach(([id, marks], i) => {
+      const face = { ...faceOf(id, i), ...(i < 4 && { ribbon: ['red', 'blue', 'gold', 'black'][i]!, badge: '[copy]' }) }
+      const card = root.addChild(new Card(context, face))
+      card.position.set(130 + i * 170, 592)
+      card.mark(marks)
     })
   },
 })

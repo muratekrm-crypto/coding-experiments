@@ -112,10 +112,10 @@ export class Workshop {
       ctx.scale(scale, scale)
       const random = createRandom(7)
       for (const [x1, y1, x2, y2] of [[36, 246, 208, 62], [30, 74, 214, 232]] as const) {
-        for (let i = 0; i < 26; i++) {
+        for (let i = 0; i < 15; i++) {
           const along = random() * 0.12
-          const aside = (random() - 0.5) * 15
-          ctx.strokeStyle = veil('#fff6e2', 0.28 + random() * 0.5)
+          const aside = (random() - 0.5) * 11
+          ctx.strokeStyle = veil('#fff6e2', 0.2 + random() * 0.42)
           ctx.lineWidth = 0.8 + random() * 2.4
           ctx.lineCap = 'round'
           ctx.beginPath()

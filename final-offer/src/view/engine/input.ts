@@ -29,7 +29,7 @@ export interface NoteText {
 }
 
 export interface ThingOptions {
-  /** Unique on screen: tests find it by this name. */
+  /** Unique on screen: tests find it by this name. `command` and `order` may be getters: a card that moves up gets another key. */
   name: string
   /** Where it can be touched, in its own coordinates. Keep it still; let a child inside swing or lift. */
   area: Area
@@ -45,6 +45,8 @@ export interface ThingOptions {
   adjust?(direction: -1 | 1): void
   /** What the paper note says when somebody looks closer. */
   note?(): NoteText | undefined
+  /** Right click, long touch or I, instead of the note at once: for things that have a close up of their own. */
+  inspect?(): void
   /** Called when its state changes. */
   look?(state: ThingState): void
   /** Place in the Tab order; equal numbers go by age. */
@@ -230,7 +232,8 @@ export function createInput({ root, toStage, screen, setCursor, report }: InputO
     const state: ThingState = { lit: false, down: false, enabled: options.enabled ?? true }
     let gone = false
     const entry: Entry = {
-      name: options.name, command: options.command, age: age++, view, group, options, state,
+      name: options.name, age: age++, view, group, options, state,
+      get command() { return options.command },
       useful: Boolean(options.command || options.press || options.drag),
       adjustable: Boolean(options.adjust),
       get enabled() { return state.enabled },
@@ -307,6 +310,11 @@ export function createInput({ root, toStage, screen, setCursor, report }: InputO
   }
 
   function inspect(entry: Entry | undefined): boolean {
+    if (entry?.options.inspect) {
+      light(entry)
+      guard(() => entry.options.inspect?.())
+      return true
+    }
     if (!entry?.options.note) return false
     const same = entry === current && inspecting
     light(entry)
@@ -394,7 +402,7 @@ export function createInput({ root, toStage, screen, setCursor, report }: InputO
       if (mouse && !held && !byKey) light(at(mouse.x, mouse.y))
       if (!held?.touch || held.dragging || held.spent) return
       held.ms += ms
-      if (held.ms < longPress || !held.entry.options.note) return
+      if (held.ms < longPress || !(held.entry.options.note ?? held.entry.options.inspect)) return
       held.spent = true
       held.entry.set({ down: false })
       inspect(held.entry)
