@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | 0.08a, b, d the corner's models, 0.12 baked light and the corner, 0.10 hands bench, 1.25 people logic, 1.28 saving. Next: the three looks (0.09); in the gaps 1.21-1.24 (sound), 1.27 |
+| **Doing** | 0.08b, d the corner's engine bay and people, 0.12 baked light and the corner, 0.10 hands bench, 1.21 noises, 1.22 liquids and street sounds, 1.28 saving, 1.29 words. Next: the three looks (0.09); in the gaps 1.23, 1.24, 1.27 |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief |
 | **Published build** | none yet |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -118,15 +118,15 @@
 | 1.18 | 3 | Steam, smoke, sparks, drips, dust, rain | 1.01 | todo |
 | 1.19 | 3 | Paper sounds, Scribbler, tea | 0.04 | todo |
 | 1.20 | 4 | Patching by hand | 1.16 | todo |
-| 1.21 | 3 | Twelve noises and the rod | 0.06 | todo |
-| 1.22 | 3 | Sounds of liquids, air and the shop | 0.13 | todo |
+| 1.21 | 3 | Twelve noises and the rod | 0.06 | doing |
+| 1.22 | 3 | Sounds of liquids, air and the shop | 0.13 | doing |
 | 1.23 | 4 | Voices and impressions | 0.06 | todo |
 | 1.24 | 4 | Theme and first radio piece | 0.06 | todo |
 | 1.25 | 4 | People logic: memory, questions, verdict, price, word | 0.04 | done |
 | 1.26 | 4 | The handshake | 1.25, 1.08, 1.11 | todo |
 | 1.27 | 3 | Paper interface, fonts, menus, settings | 0.07 | todo |
 | 1.28 | 2 | Saving | 0.04 | doing |
-| 1.29 | 3 | Words for the slice | 1.25 | todo |
+| 1.29 | 3 | Words for the slice | 1.25 | doing |
 | 1.30 | 5 | The slice from first light to tow truck | all | todo |
 | 1.31 | 3 | Blind diagnosis, round 1 (ten causes) | 1.30 | todo |
 | 1.32 | 3 | Strict critic, rounds until clean | 1.30 | todo |
