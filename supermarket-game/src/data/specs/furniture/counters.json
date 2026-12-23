@@ -2,14 +2,14 @@
   "dots_counter": {
     "name": "Dot's counter",
     "price": null,
-    "w": 2, "d": 1, "h": 1.35,
+    "w": 2.5, "d": 1, "h": 1.35,
     "stands": "floor",
     "sight": 0.95,
     "access": [0, 2],
     "points": {
-      "operator": { "x": 0.2, "z": -0.85, "rot": 0 },
+      "operator": { "x": 0.1, "z": -0.85, "rot": 0 },
       "customer": { "x": 0.2, "z": 0.85, "rot": 2 },
-      "queue": { "x": -0.6, "z": 0.95, "rot": 1 }
+      "queue": { "x": -0.75, "z": 0.95, "rot": 1 }
     },
     "colours": [
       { "part": "front", "inks": ["mint", "teal", "tomato", "mustard", "sky"] },

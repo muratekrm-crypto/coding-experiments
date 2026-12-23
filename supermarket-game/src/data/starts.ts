@@ -11,7 +11,7 @@ export const day1: ShopStart = {
   rooms,
   front: 'as_found',
   furniture: [
-    { kind: 'dots_counter', x: 6, z: -4 },
+    { kind: 'dots_counter', x: 6.25, z: -4 },
     { kind: 'basket_stack', x: 7.75, z: -0.75, rot: 3 },
     {
       kind: 'wall_shelf', x: 1.5, z: -5.75,
@@ -46,7 +46,7 @@ export const slice: ShopStart = {
   rooms,
   front: 'as_found',
   furniture: [
-    { kind: 'dots_counter', x: 6, z: -4 },
+    { kind: 'dots_counter', x: 6.25, z: -4 },
     { kind: 'basket_stack', x: 7.75, z: -0.75, rot: 3 },
     {
       kind: 'wall_shelf', x: 1.5, z: -5.75,
@@ -115,7 +115,7 @@ export const week2: ShopStart = {
   rooms,
   front: 'as_found',
   furniture: [
-    { kind: 'dots_counter', x: 6, z: -4 },
+    { kind: 'dots_counter', x: 6.25, z: -4 },
     { kind: 'basket_stack', x: 7.75, z: -0.75, rot: 3 },
     {
       kind: 'wall_shelf', x: 0.5, z: -5.75,

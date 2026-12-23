@@ -147,10 +147,10 @@ const cases = {
     refused(sim, { type: 'furniture.buy', kind: 'low_aisle_shelf', x: 2, z: -3, rot: 0 }, 'somebody_there');
   },
   blocks_way() {
-    // A row from the wall to the counter leaves one way to the shelf behind it, past the till.
+    // A row that almost reaches the counter leaves one way to the shelf behind it.
     const row = (x: number): StartPiece => ({ kind: 'low_aisle_shelf', x, z: -3.5 });
-    const sim = shopWith({ furniture: [shelf, ...[0.5, 1.5, 2.5, 3.5, 4.5].map(row)] });
-    refused(sim, { type: 'furniture.buy', kind: 'low_aisle_shelf', x: 7.5, z: -3.5, rot: 0 }, 'blocks_way');
+    const sim = shopWith({ furniture: [shelf, { kind: 'basket_stack', x: 7.75, z: -3.75 }, ...[0.5, 1.5, 2.5, 3.5].map(row)] });
+    refused(sim, { type: 'furniture.buy', kind: 'low_aisle_shelf', x: 4.5, z: -3.5, rot: 0 }, 'blocks_way');
     // An empty corner may be closed, but not with somebody in it.
     const corner = shopWith({ furniture: [{ kind: 'aisle_end', x: 0.5, z: -4.75 }] });
     const { id } = must(corner, { type: 'test.enter', x: 0.5, z: -5.5 });

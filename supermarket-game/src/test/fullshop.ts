@@ -15,7 +15,7 @@ export const bareShop: ShopStart = {
     back: { use: 'storage', floor: 'old_boards', wall: 'paint_paper' },
   },
   front: 'as_found',
-  furniture: [{ kind: 'dots_counter', x: 6, z: -4 }, { kind: 'basket_stack', x: 7.75, z: -0.75, rot: 3 }],
+  furniture: [{ kind: 'dots_counter', x: 6.25, z: -4 }, { kind: 'basket_stack', x: 7.75, z: -0.75, rot: 3 }],
   cartons: [],
 };
 
