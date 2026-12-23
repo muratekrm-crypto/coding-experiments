@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Lying Map: sketch B</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #b9b29c; }
+  canvas { display: block; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="rules.js"></script>
+<script src="puzzles.js"></script>
+<script>
+'use strict';
+const R = window.Rules, PUZZLES = window.PUZZLES;
+const canvas = document.getElementById('c'), g = canvas.getContext('2d');
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------------------------------------------------------------- state
+let idx = 0, S, st, view, hist, delivered, wave = null, bump = null, tick = null;
+let man, pathCells = [], held = [];                  // the drawn postie follows the postie of the rules
+let mouse = { x: -1, y: -1 }, press = null, wordAt = [], now = 0, U = 100, PX, PY, LX, LY;
+
+const WORD_Y = .3;                                    // names sit in the upper part of their spots, people and letterboxes in the lower part
+function load(i) {
+  idx = Math.max(0, Math.min(PUZZLES.length - 1, i));
+  S = R.parse(PUZZLES[idx]); st = R.initial(S); view = R.look(S, st); hist = []; delivered = false; wave = bump = tick = press = null;
+  settle(); layout(); try { history.replaceState(null, '', '#' + idx); } catch (e) { /* some browsers refuse this on file:// */ }
+}
+function settle() { man = centre(st.at); pathCells = []; wordAt = st.names.map(c => ({ x: c % S.W + 1, y: Math.floor(c / S.W) + WORD_Y })); }
+const same = (a, b) => a.r === b.r && a.d === b.d && a.names.every((n, i) => n === b.names[i]);
+const copy = s => ({ r: s.r, d: s.d, names: s.names.slice(), at: s.at });
+
+// The one way anything on the paper changes. The land changes in the same call.
+function change(action) {
+  const next = R.act(S, st, action); if (!next) return false;
+  hist.push(copy(st)); pathCells = [];
+  const before = { st, view }; st = next; view = R.look(S, st);
+  if (action[0] !== 'slide') { const m = edgeMid(action[1]); wave = { old: before, x: m.x, y: m.y, t: now }; }
+  if (st.at === S.goal) delivered = true;
+  return true;
+}
+function undo() { if (hist.length) { st = hist.pop(); } else st = R.initial(S); view = R.look(S, st); wave = bump = press = null; delivered = st.at === S.goal; settle(); }
+function reset() { if (!same(st, R.initial(S))) hist.push(copy(st)); st = R.initial(S); view = R.look(S, st); wave = bump = press = null; delivered = st.at === S.goal; settle(); }
+
+// ---------------------------------------------------------------- geometry: corners are nudged off the square grid
+function rnd(n) { const x = Math.sin(n * 127.1 + idx * 311.7 + 5.3) * 43758.5453; return x - Math.floor(x); }
+function corner(v) {
+  const V = S.W + 1, x = v % V, y = (v - x) / V;
+  return { x: x + (x > 0 && x < S.W ? (rnd(v * 2) - .5) * .2 : 0), y: y + (y > 0 && y < S.H ? (rnd(v * 2 + 1) - .5) * .2 : 0) };
+}
+const centre = c => ({ x: c % S.W + .5, y: Math.floor(c / S.W) + .5 });
+function quad(c) { const V = S.W + 1, v = Math.floor(c / S.W) * V + c % S.W; return [corner(v), corner(v + 1), corner(v + V + 1), corner(v + V)]; }
+const edgeEnds = e => S.ends[e].map(corner);
+function edgeMid(e) { const [a, b] = edgeEnds(e); return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+function layout() {
+  const w = innerWidth, h = innerHeight, d = Math.min(2, devicePixelRatio || 1);
+  canvas.width = w * d; canvas.height = h * d; canvas.style.width = w + 'px'; canvas.style.height = h + 'px'; g.setTransform(d, 0, 0, d, 0, 0);
+  const half = w / 2; U = Math.floor(Math.min((half - 84) / S.W, (h - 210) / S.H, 170));
+  PX = Math.round(half / 2 - U * S.W / 2 + 8); LX = Math.round(half + half / 2 - U * S.W / 2 - 8); PY = LY = Math.round(88 + (h - 210 - U * S.H) / 2 + 12);
+}
+addEventListener('resize', layout);
+
+// ---------------------------------------------------------------- drawing: small tools
+const C = { paper: '#f3ead3', ink: '#2a2320', faint: '#8d7f67', water: '#5f9fca', deep: '#1b4b8f', meadow: '#a9c178', meadow2: '#9fb86d', high: '#d9b56a', cliff: '#8a6236', red: '#d6402b', dry: '#b79a6b' };
+const LIFT = .17;                                    // how far HIGH ground stands up in the land, in cells
+function poly(pts, dy) { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p.x * U, (p.y - (dy || 0)) * U) : g.moveTo(p.x * U, (p.y - (dy || 0)) * U)); g.closePath(); }
+function seg(a, b, dy) { g.beginPath(); g.moveTo(a.x * U, (a.y - (dy || 0)) * U); g.lineTo(b.x * U, (b.y - (dy || 0)) * U); }
+function stroke(col, w, dash, off) { g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash || []); g.lineDashOffset = off || 0; g.lineCap = dash ? 'butt' : 'round'; g.lineJoin = 'round'; g.stroke(); g.setLineDash([]); }
+const lines = v => { const out = []; for (let e = 0; e < 2 * S.N; e++) if (((e < S.N ? v.R : v.D) >> (e % S.N)) & 1) out.push(e); return out; };
+const isWet = (v, e) => !!((e < S.N ? v.wetR : v.wetD) >> (e % S.N) & 1);
+const has = (mask, c) => !!(mask >> c & 1);
+
+// waves on water: short strokes that drift
+function ripples(c, dy, col) {
+  const p = centre(c); g.strokeStyle = col; g.lineWidth = 2; g.lineCap = 'round';
+  for (let i = 0; i < 3; i++) {
+    const x = (p.x - .28 + .28 * i + .04 * Math.sin(now / 900 + c + i)) * U, y = (p.y - .24 + .24 * ((i * 2 + c) % 3) - dy) * U, r = .07 * U;
+    g.beginPath(); g.moveTo(x - r, y); g.quadraticCurveTo(x - r / 2, y - r * .7, x, y); g.quadraticCurveTo(x + r / 2, y + r * .7, x + r, y); g.stroke();
+  }
+}
+function lineMark(e, fresh, wet, land, dy) {
+  const [a, b] = edgeEnds(e), w = U / 100;
+  if (land) {
+    seg(a, b, dy); stroke(fresh ? '#4b3524' : '#7d6a45', (fresh ? 15 : 11) * w);
+    seg(a, b, dy); if (wet) { stroke('#3f87bd', (fresh ? 11 : 8) * w); seg(a, b, dy); stroke('#d9eef8', 2.4 * w, [9 * w, 13 * w], -now / 28); } else stroke(fresh ? '#8a6a48' : '#c4ad7c', (fresh ? 8 : 5) * w);
+    return;
+  }
+  if (fresh) {
+    seg(a, b); stroke('#0e2c5c', 14 * w); seg(a, b); stroke(wet ? '#2f7fd0' : '#1d4488', 10 * w);
+    const n = { x: (b.y - a.y) * .022, y: -(b.x - a.x) * .022 }, m = k => ({ x: a.x + (b.x - a.x) * k + n.x, y: a.y + (b.y - a.y) * k + n.y });
+    if (wet) { seg(a, b); stroke('#e8f5ff', 3 * w, [9 * w, 13 * w], -now / 28); } else { seg(m(.12), m(.55)); stroke('rgba(255,255,255,.75)', 2.4 * w); }
+    for (const p of [a, b]) { g.beginPath(); g.arc(p.x * U, p.y * U, 9 * w, 0, 7); g.fillStyle = '#0e2c5c'; g.fill(); }
+  } else {
+    if (wet) { seg(a, b); stroke('#7db4dc', 9 * w); }
+    seg(a, b); stroke('#3b4258', 3 * w);
+    if (wet) { seg(a, b); stroke('#ffffff', 2.4 * w, [9 * w, 13 * w], -now / 28); }
+  }
+}
+function edgesBetween(mask) {                         // the rim of a set of cells, as segments with the side the set lies on
+  const out = [], W = S.W;
+  for (let c = 0; c < S.N; c++) if (has(mask, c)) { const q = quad(c), x = c % W;
+    if (c < W || !has(mask, c - W)) out.push([q[0], q[1], 0]); if (x === W - 1 || !has(mask, c + 1)) out.push([q[1], q[2], 1]);
+    if (c + W >= S.N || !has(mask, c + W)) out.push([q[2], q[3], 2]); if (x === 0 || !has(mask, c - 1)) out.push([q[3], q[0], 3]); }
+  return out;
+}
+
+// ---------------------------------------------------------------- the paper
+function drawPaper(o) {
+  const { st, view: v } = o, w = U / 100;
+  g.fillStyle = C.paper; g.fillRect(0, 0, S.W * U, S.H * U);
+  for (let c = 0; c < S.N; c++) {
+    const q = quad(c);
+    if (has(v.high, c)) { poly(q); g.fillStyle = '#ecd59a'; g.fill(); g.strokeStyle = '#ecd59a'; g.lineWidth = 1; g.stroke(); }
+    if (has(v.lake, c)) { poly(q); g.globalAlpha = has(v.high, c) ? .75 : 1; g.fillStyle = '#a5cbe4'; g.fill(); g.strokeStyle = '#a5cbe4'; g.lineWidth = 1; g.stroke(); g.globalAlpha = 1; ripples(c, 0, '#5d93bd'); }
+  }
+  for (const [a, b] of edgesBetween(v.high)) {        // hachures: short strokes down the slope
+    const n = Math.hypot(b.x - a.x, b.y - a.y), ux = (b.x - a.x) / n, uy = (b.y - a.y) / n; g.strokeStyle = '#8a6236'; g.lineWidth = 1.6 * w; g.lineCap = 'round';
+    for (let t = .08; t < 1; t += .115) { const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t; g.beginPath(); g.moveTo((x - uy * .05) * U, (y + ux * .05) * U); g.lineTo((x - uy * .13) * U, (y + ux * .13) * U); g.stroke(); }
+  }
+  for (const e of lines(v)) if (!R.isFresh(S, st, e)) lineMark(e, false, isWet(v, e), false);
+  for (const e of lines(v)) if (R.isFresh(S, st, e)) lineMark(e, true, isWet(v, e), false);
+  for (const p of S.springs) spring(corner(p), 0);
+  g.strokeStyle = C.ink; g.lineWidth = 3; g.strokeRect(0, 0, S.W * U, S.H * U);
+}
+function spring(p, dy) {
+  const w = U / 100; g.beginPath(); g.arc(p.x * U, (p.y - dy) * U, 12 * w, 0, 7); g.fillStyle = '#f7fbff'; g.fill(); g.strokeStyle = C.deep; g.lineWidth = 3 * w; g.stroke();
+  const k = (now / 900) % 1; g.beginPath(); g.arc(p.x * U, (p.y - dy) * U, (2 + 8 * k) * w, 0, 7); g.strokeStyle = `rgba(27,75,143,${1 - k})`; g.stroke(); g.beginPath(); g.arc(p.x * U, (p.y - dy) * U, 3 * w, 0, 7); g.fillStyle = C.deep; g.fill();
+}
+function word(i, land, ghost) {
+  const p = wordAt[i], w = U / 100, text = S.words[i], cell = st.names[i], dy = land ? (has(view.high, cell) ? LIFT : 0) : 0, hot = press && press.word === i || (hover && hover.kind === 'word' && hover.i === i);
+  const x = p.x * U, y = (p.y - dy) * U, bw = 1.62 * U, bh = .4 * U;
+  g.save(); g.translate(x, y - (land ? .06 * U : 0));
+  if (land) {
+    g.strokeStyle = '#5b3d22'; g.lineWidth = 7 * w; g.lineCap = 'butt'; for (const k of [-.55, .55]) { g.beginPath(); g.moveTo(k * U, 0); g.lineTo(k * U, .42 * U); g.stroke(); }
+    g.fillStyle = '#c99a5f'; g.strokeStyle = '#5b3d22'; g.lineWidth = 3 * w; g.fillRect(-bw / 2, -bh / 2, bw, bh); g.strokeRect(-bw / 2, -bh / 2, bw, bh);
+  } else {
+    g.shadowColor = 'rgba(40,30,10,.45)'; g.shadowBlur = hot ? 12 : 4; g.shadowOffsetY = hot ? 6 : 2; g.fillStyle = hot ? '#fffdf4' : '#fbf5e4'; g.fillRect(-bw / 2, -bh / 2, bw, bh); g.shadowColor = 'transparent';
+    g.strokeStyle = '#a89467'; g.lineWidth = 1.4; g.strokeRect(-bw / 2, -bh / 2, bw, bh);
+  }
+  g.fillStyle = C.ink; g.font = `700 ${Math.round(.31 * U)}px Georgia, 'Times New Roman', serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (let k = 0; k < text.length; k++) g.fillText(text[k], (-.6 + .4 * k) * U, .012 * U);
+  g.restore();
+}
+
+// ---------------------------------------------------------------- the land
+function drawLand(o) {
+  const { st, view: v } = o, w = U / 100, W = S.W;
+  g.fillStyle = C.meadow; g.fillRect(0, 0, S.W * U, S.H * U);
+  const ground = (c, dy) => {
+    const q = quad(c); poly(q, dy);
+    const col = has(v.lake, c) ? C.water : dy ? C.high : (c % W + Math.floor(c / W)) % 2 ? C.meadow : C.meadow2;
+    g.fillStyle = col; g.fill(); g.strokeStyle = col; g.lineWidth = 1; g.stroke();
+    if (has(v.lake, c)) ripples(c, dy, '#cfe6f4');
+    else { g.strokeStyle = dy ? '#b8924a' : '#7f9c50'; g.lineWidth = 2 * w; g.lineCap = 'round'; for (let k = 0; k < 4; k++) { const x = (centre(c).x - .36 + .72 * rnd(c * 9 + k)) * U, y = (centre(c).y - .3 + .62 * rnd(c * 9 + k + 40) - dy) * U; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 3 * w, y - 7 * w); g.moveTo(x, y); g.lineTo(x + 3 * w, y - 7 * w); g.stroke(); } }
+  };
+  for (let c = 0; c < S.N; c++) if (!has(v.high, c)) ground(c, 0);
+  shore(v, false);
+  const lifted = e => { const c = e % S.N, o = e < S.N ? c + 1 : c + W; return e < S.N ? has(v.high, c) || has(v.high, o) : has(v.high, o); };
+  for (const e of lines(v)) if (!lifted(e)) lineMark(e, R.isFresh(S, st, e), isWet(v, e), true, 0);
+  if (v.high) {
+    for (let c = 0; c < S.N; c++) if (has(v.high, c)) {
+      const q = quad(c); if (c + W >= S.N || !has(v.high, c + W)) {
+        g.beginPath(); g.moveTo(q[3].x * U, (q[3].y - LIFT) * U); g.lineTo(q[2].x * U, (q[2].y - LIFT) * U); g.lineTo(q[2].x * U, q[2].y * U); g.lineTo(q[3].x * U, q[3].y * U); g.closePath(); g.fillStyle = C.cliff; g.fill();
+        g.strokeStyle = '#6a4725'; g.lineWidth = 1.6 * w; for (let t = .06; t < 1; t += .1) { const x = q[3].x + (q[2].x - q[3].x) * t, y = q[3].y + (q[2].y - q[3].y) * t; g.beginPath(); g.moveTo(x * U, (y - LIFT) * U); g.lineTo(x * U, (y - .02) * U); g.stroke(); }
+      }
+      ground(c, LIFT);
+    }
+    shore(v, true);
+    for (const [a, b, d] of edgesBetween(v.high)) if (d % 2) {   // the side of a cliff: a narrow face between the raised rim and the foot
+      const out = d === 1 ? .07 : -.07, x = (a.x + b.x) / 2; if (x < .1 || x > W - .1) continue;
+      g.beginPath(); g.moveTo(a.x * U, (a.y - LIFT) * U); g.lineTo(b.x * U, (b.y - LIFT) * U); g.lineTo((b.x + out) * U, b.y * U); g.lineTo((a.x + out) * U, a.y * U); g.closePath(); g.fillStyle = C.cliff; g.fill(); g.strokeStyle = '#6a4725'; g.lineWidth = 1.6 * w; g.stroke();
+    }
+    for (const [a, b] of edgesBetween(v.high)) { seg(a, b, LIFT); stroke('#6a4725', 4 * w); }
+    for (const e of lines(v)) if (lifted(e)) lineMark(e, R.isFresh(S, st, e), isWet(v, e), true, LIFT);
+  }
+  for (const p of S.springs) spring(corner(p), 0);
+  g.strokeStyle = '#5d6b3c'; g.lineWidth = 3; g.strokeRect(0, 0, S.W * U, S.H * U);
+}
+function shore(v, high) { for (const [a, b] of edgesBetween(v.lake & (high ? v.high : ~v.high))) { seg(a, b, high ? LIFT : 0); stroke('#e6dcae', 5 * U / 100); } }
+function letterbox(land) {
+  if (S.goal < 0) return; const p = centre(S.goal), w = U / 100, dy = land && has(view.high, S.goal) ? LIFT : 0, big = land ? 1 : .8;
+  g.save(); g.translate((p.x + .2) * U, (p.y + .38 - dy) * U); g.scale(w * big, w * big);
+  g.fillStyle = 'rgba(0,0,0,.18)'; if (land) { g.beginPath(); g.ellipse(0, 0, 17, 6, 0, 0, 7); g.fill(); }
+  g.fillStyle = C.red; g.strokeStyle = '#7c1c10'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-13, 0); g.lineTo(-13, -36); g.arc(0, -36, 13, Math.PI, 0); g.lineTo(13, 0); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = '#4a0f08'; g.fillRect(-8, -36, 16, 4); if (delivered) { g.fillStyle = '#fffdf4'; g.fillRect(-6, -44, 12, 10); g.strokeRect(-6, -44, 12, 10); }
+  g.restore();
+}
+function postie(land) {
+  const w = U / 100, hi = has(view.high, st.at), wetFeet = has(view.lake, st.at), dy = land && hi ? LIFT : 0;
+  let x = man.x, y = man.y; if (bump) { const k = Math.sin(Math.min(1, (now - bump.t) / 180) * Math.PI) * .12; x += bump.dx * k; y += bump.dy * k; }
+  g.save(); g.translate((x - .14) * U, (y + .36 - dy) * U); g.scale(w, w);
+  if (wetFeet) { g.beginPath(); g.ellipse(0, land ? 2 : -14, land ? 27 : 24, land ? 12 : 22, 0, 0, 7); g.fillStyle = land ? C.meadow : C.paper; g.fill(); g.strokeStyle = '#e6dcae'; g.lineWidth = 4; g.stroke(); }
+  if (!land) { g.beginPath(); g.arc(0, -14, 12, 0, 7); g.fillStyle = C.red; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke(); g.beginPath(); g.arc(0, -14, 15, 0, 7); g.strokeStyle = '#7c1c10'; g.lineWidth = 1.5; g.stroke(); g.restore(); return; }
+  const walk = pathCells.length || Math.hypot(man.x - centre(st.at).x, man.y - centre(st.at).y) > .02 ? Math.sin(now / 55) * 4 : 0;
+  g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(0, 1, 13, 5, 0, 0, 7); g.fill();
+  g.strokeStyle = '#22304a'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(-4, -12); g.lineTo(-4 + walk, -1); g.moveTo(4, -12); g.lineTo(4 - walk, -1); g.stroke();
+  g.fillStyle = '#2f4a7c'; g.beginPath(); g.moveTo(-9, -10); g.lineTo(-7, -31); g.lineTo(7, -31); g.lineTo(9, -10); g.closePath(); g.fill(); g.fillStyle = '#8a5a30'; g.fillRect(3, -20, 9, 9);
+  g.fillStyle = '#f0c9a0'; g.beginPath(); g.arc(0, -37, 8, 0, 7); g.fill(); g.fillStyle = C.red; g.beginPath(); g.arc(0, -39, 8.5, Math.PI, 0); g.closePath(); g.fill(); g.fillRect(0, -41, 13, 3.4);
+  g.restore();
+}
+
+// ---------------------------------------------------------------- what the pen would do here
+let hover = null;
+const toPaper = (x, y) => ({ x: (x - PX) / U, y: (y - PY) / U });
+function segDist(p, a, b) { const dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy))); return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy); }
+function nearestEdge(p, ok) { let best = -1, bd = 1e9; for (let e = 0; e < 2 * S.N; e++) { if (R.isFrame(S, e) || (ok && !ok(e))) continue; const [a, b] = edgeEnds(e), d = segDist(p, a, b); if (d < bd) { bd = d; best = e; } } return { e: best, d: bd }; }
+function probe() {                                    // looks at the mouse, decides the one thing a press would do
+  const p = toPaper(mouse.x, mouse.y); hover = null;
+  if (p.x > -.1 && p.y > -.1 && p.x < S.W + .1 && p.y < S.H + .1) {
+    const near = nearestEdge(p);
+    for (let i = 0; i < wordAt.length; i++) if (Math.abs(p.x - wordAt[i].x) < .81 && Math.abs(p.y - wordAt[i].y) < .24) { hover = { kind: 'word', i }; return; }
+    if (near.e >= 0 && near.d < .36) {
+      const e = near.e; if (R.isFresh(S, st, e)) hover = { kind: 'rub', e }; else if (R.canDraw(S, st, e)) hover = { kind: 'draw', e }; else if (R.isPrinted(S, e)) hover = { kind: 'printed', e }; else if (!(e < S.N && st.names.includes(e))) hover = { kind: 'empty', e };
+      if (hover && (hover.kind === 'rub' || hover.kind === 'draw')) { const n = R.act(S, st, [hover.kind, e]); hover.next = { st: n, view: R.look(S, n) }; }
+    }
+    return;
+  }
+  const x = (mouse.x - LX) / U, y = (mouse.y - LY) / U;
+  if (x >= 0 && y >= 0 && x < S.W && y < S.H) {       // on high ground the picture stands a little above its cell
+    let c = Math.floor(y) * S.W + Math.floor(x); const below = Math.floor(y + LIFT) * S.W + Math.floor(x); if (below < S.N && has(view.high, below)) c = below;
+    hover = { kind: 'walk', c, ok: has(R.reach(S, view, st.at), c) };
+  }
+}
+function changedCells(n) { const a = view, b = n.view; return (a.lake ^ b.lake) | (a.high ^ b.high); }
+function ghost(land) {                                // the pale outcome of a press, on both sides, before the press
+  if (!hover || press) { if (press && press.word !== undefined) slideGhost(); return; }
+  if (hover.kind === 'word') { slideGhost(); return; }
+  if (!hover.next && hover.kind !== 'printed' && hover.kind !== 'empty') return;
+  const w = U / 100, e = hover.e, [a, b] = edgeEnds(e);
+  if (hover.next) {
+    const mask = changedCells(hover.next);
+    if (mask) {
+      g.save(); g.beginPath(); for (let c = 0; c < S.N; c++) if (has(mask, c)) { const q = quad(c); q.forEach((p, i) => i ? g.lineTo(p.x * U, p.y * U) : g.moveTo(p.x * U, p.y * U)); g.closePath(); }
+      g.clip(); g.globalAlpha = .34 + .1 * Math.sin(now / 260); (land ? drawLand : drawPaper)(hover.next); g.restore();
+      for (const [p, q] of edgesBetween(mask)) { seg(p, q); stroke('rgba(255,255,255,.9)', 3 * w, [8 * w, 8 * w]); }
+    }
+    for (let f = 0; f < 2 * S.N; f++) if (f !== e && isWet(view, f) !== isWet(hover.next.view, f)) { const [p, q] = edgeEnds(f); seg(p, q); stroke(isWet(hover.next.view, f) ? '#2f9be8' : '#fff', 6 * w, [5 * w, 7 * w], now / 60); }
+  }
+  if (land && !hover.next) return;
+  if (hover.kind === 'draw') { seg(a, b); g.globalAlpha = .55; stroke('#1d4488', 12 * w); g.globalAlpha = 1; seg(a, b); stroke('#fff', 2 * w, [5 * w, 6 * w]); }
+  if (hover.kind === 'rub') { seg(a, b); stroke('#fff', 17 * w, [6 * w, 6 * w]); seg(a, b); g.globalAlpha = .6; stroke('#d98a8a', 9 * w); g.globalAlpha = 1; }
+  if (hover.kind === 'empty') { seg(a, b); stroke('rgba(90,80,60,.45)', 2 * w, [2 * w, 8 * w]); }
+  if (hover.kind === 'printed') { seg(a, b); stroke('rgba(90,80,60,.35)', 11 * w); }
+}
+function slideGhost() {                               // where this word can go: its own place, up to the lines
+  const i = press && press.word !== undefined ? press.word : hover.i, w = U / 100, sl = R.slots(S, st, i); let cells = 0; for (let c = 0; c < S.N; c++) if (has(sl, c)) cells |= 3 << c;
+  g.fillStyle = 'rgba(255,255,255,.75)'; for (let c = 0; c < S.N; c++) if (has(cells, c)) { const p = centre(c); g.beginPath(); g.arc(p.x * U, p.y * U, 5 * w, 0, 7); g.fill(); }
+  for (const [a, b] of edgesBetween(R.placeOf(S, st, st.names[i]))) { seg(a, b); stroke('#fff', 3.5 * w, [10 * w, 7 * w], now / 50); }
+}
+function tool() {
+  if (!hover || hover.kind === 'walk') { canvas.style.cursor = hover ? (hover.ok ? 'pointer' : 'default') : 'default'; return; }
+  if (hover.kind === 'word') { canvas.style.cursor = press ? 'grabbing' : 'grab'; return; }
+  canvas.style.cursor = 'none'; g.save(); g.translate(mouse.x, mouse.y); g.rotate(-.6);
+  if (hover.kind === 'rub') { g.fillStyle = '#e39a94'; g.strokeStyle = '#7a4640'; g.lineWidth = 2; g.fillRect(-9, -34, 18, 34); g.strokeRect(-9, -34, 18, 34); g.fillStyle = '#4c6ea6'; g.fillRect(-9, -34, 18, 13); g.strokeRect(-9, -34, 18, 13); }
+  else { g.rotate(1.2); g.fillStyle = hover.kind === 'draw' ? '#1d4488' : '#b8ad94'; g.strokeStyle = '#2a2320'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, 0); g.lineTo(-7, -20); g.lineTo(7, -20); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#6b4a2b'; g.fillRect(-5, -46, 10, 26); g.strokeRect(-5, -46, 10, 26); }
+  g.restore();
+}
+
+// ---------------------------------------------------------------- mouse and keys
+canvas.addEventListener('mousemove', ev => { mouse = { x: ev.clientX, y: ev.clientY }; if (press) drag(); else probe(); });
+canvas.addEventListener('mousedown', ev => {
+  if (ev.button) return; mouse = { x: ev.clientX, y: ev.clientY };
+  for (const b of buttons) if (mouse.x > b.x && mouse.x < b.x + b.w && mouse.y > b.y && mouse.y < b.y + b.h) { b.go(); return; }
+  probe(); if (!hover) return; const h = hover;
+  if (h.kind === 'word') { const p = toPaper(mouse.x, mouse.y); press = { word: h.i, dx: p.x - wordAt[h.i].x, dy: p.y - wordAt[h.i].y, start: copy(st) }; return; }
+  if (h.kind === 'rub' || h.kind === 'draw') { change([h.kind, h.e]); press = { line: h.kind, last: h.e }; return; }
+  if (h.kind === 'empty') tick = { t: now, what: 'pen' }; if (h.kind === 'printed') tick = { t: now, what: 'line', e: h.e };
+  if (h.kind === 'walk') { if (h.ok) walkTo(h.c); else { const d = nearDir(h.c); if (d >= 0) go(d); } }
+});
+addEventListener('mouseup', () => { if (press && press.word !== undefined && !same(press.start, st)) { press.start.at = st.at; hist.push(press.start); } press = null; probe(); });
+function drag() {
+  const p = toPaper(mouse.x, mouse.y);
+  if (press.word !== undefined) {                      // the word goes to the nearest spot it can be slid to
+    const i = press.word, x = p.x - press.dx - 1, y = p.y - press.dy - WORD_Y, sl = R.slots(S, st, i); let best = st.names[i], bd = 1e9;
+    for (let c = 0; c < S.N; c++) if (has(sl, c)) { const d = Math.hypot(c % S.W - x, Math.floor(c / S.W) - y); if (d < bd - 1e-6) { bd = d; best = c; } }
+    if (best !== st.names[i]) { const n = R.act(S, st, ['slide', i, best]); if (n) { st = n; view = R.look(S, st); } } return;
+  }
+  const ends = S.ends[press.last], ok = e => e !== press.last && S.ends[e].some(v => ends.includes(v)) && (press.line === 'rub' ? R.isFresh(S, st, e) : R.canDraw(S, st, e));
+  const n = nearestEdge(p, ok), all = nearestEdge(p); if (n.e >= 0 && n.e === all.e && n.d < .22) { change([press.line, n.e]); press.last = n.e; }
+}
+canvas.addEventListener('mouseleave', () => { mouse = { x: -1, y: -1 }; if (!press) hover = null; });
+const KEYS = { ArrowUp: 0, KeyW: 0, ArrowRight: 1, KeyD: 1, ArrowDown: 2, KeyS: 2, ArrowLeft: 3, KeyA: 3 };
+addEventListener('keydown', ev => {
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (ev.code in KEYS) { ev.preventDefault(); if (!ev.repeat) { held = held.filter(k => k !== ev.code); held.push(ev.code); pathCells = []; if (still()) go(KEYS[ev.code]); } }
+  else if (ev.code === 'KeyZ') undo(); else if (ev.repeat) return; else if (ev.code === 'KeyR') reset(); else if (ev.code === 'KeyN') load(idx + 1); else if (ev.code === 'KeyP') load(idx - 1);
+  if (!press) probe();
+});
+addEventListener('keyup', ev => { held = held.filter(k => k !== ev.code); });
+addEventListener('blur', () => { held = []; press = null; });
+
+const still = () => { const p = centre(st.at); return Math.hypot(p.x - man.x, p.y - man.y) < .02; };
+function nearDir(c) { const d = [-S.W, 1, S.W, -1].indexOf(c - st.at); return (d === 1 && st.at % S.W === S.W - 1) || (d === 3 && st.at % S.W === 0) ? -1 : d; }
+function go(dir) {
+  const r = R.step(S, view, st.at, dir), v = [[0, -1], [1, 0], [0, 1], [-1, 0]][dir];
+  if (r.to >= 0) { st = Object.assign(copy(st), { at: r.to }); arrive(); } else if (!bump) bump = { t: now, dx: v[0], dy: v[1], why: r.why, dir };
+}
+function arrive() { if (st.at === S.goal) delivered = true; }
+function walkTo(c) {
+  const prev = { [st.at]: -1 }, q = [st.at]; while (q.length) { const u = q.shift(); if (u === c) break; for (let d = 0; d < 4; d++) { const t = R.step(S, view, u, d).to; if (t >= 0 && !(t in prev)) { prev[t] = u; q.push(t); } } }
+  const p = []; for (let u = c; u !== st.at; u = prev[u]) p.unshift(u); pathCells = p;
+}
+
+// ---------------------------------------------------------------- frame
+let buttons = [], last = 0;
+function side(land) {
+  g.save(); g.translate(land ? LX : PX, land ? LY : PY);
+  g.fillStyle = 'rgba(60,45,20,.25)'; if (land) g.fillRect(-10, -10, S.W * U + 26, S.H * U + 26); else { g.fillRect(-24, -20, S.W * U + 58, S.H * U + 100); g.fillStyle = C.paper; g.fillRect(-30, -28, S.W * U + 60, S.H * U + 100); }
+  const draw = land ? drawLand : drawPaper, cur = { st, view };
+  if (wave) {
+    const k = REDUCED ? 1 : (now - wave.t) / 650, far = Math.hypot(S.W, S.H) + .5;
+    if (k >= 1) wave = null; else {
+      draw(wave.old); g.save(); g.beginPath(); g.arc(wave.x * U, wave.y * U, Math.max(.02, k * (2 - k) * far) * U, 0, 7); g.clip(); draw(cur); g.restore();
+      g.save(); g.beginPath(); g.rect(0, 0, S.W * U, S.H * U); g.clip(); g.beginPath(); g.arc(wave.x * U, wave.y * U, k * (2 - k) * far * U, 0, 7); g.strokeStyle = `rgba(255,255,255,${.7 * (1 - k)})`; g.lineWidth = 7; g.stroke(); g.restore();
+    }
+  }
+  if (!wave) draw(cur);
+  ghost(land);
+  if (land && hover && hover.kind === 'walk' && !press) { poly(quad(hover.c), has(view.high, hover.c) ? LIFT : 0); stroke(hover.ok ? 'rgba(255,255,255,.85)' : 'rgba(60,40,20,.3)', 3, hover.ok ? null : [4, 7]); }
+  if (land && bump) {                                  // the thing that stopped the feet answers
+    const k = (now - bump.t) / 420, to = R.step(S, view, st.at, bump.dir).cell; g.globalAlpha = Math.max(0, 1 - k);
+    if (bump.why === 'lake' && to >= 0) { const p = centre(to); g.beginPath(); g.ellipse((p.x - bump.dx * .3) * U, (p.y - bump.dy * .3) * U, (.1 + .3 * k) * U, (.06 + .2 * k) * U, 0, 0, 7); stroke('#fff', 4); }
+    else if (to >= 0) { const a = Math.min(st.at, to), e = bump.dir % 2 ? a : a + S.N, [p, q] = edgeEnds(e); seg(p, q, bump.why === 'cliff' ? LIFT / 2 : 0); stroke('#fff', bump.why === 'cliff' ? 16 : 9); }
+    g.globalAlpha = 1; if (k >= 1) bump = null;
+  }
+  const order = [[centre(S.goal < 0 ? 0 : S.goal).y + .38, () => letterbox(land)], [man.y + .36, () => postie(land)], ...wordAt.map((p, i) => [land ? p.y + .3 : -1, () => word(i, land)])];
+  order.sort((a, b) => a[0] - b[0]).forEach(o => o[1]());
+  if (!land) {
+    if (tick && tick.what === 'line') { const [a, b] = edgeEnds(tick.e); seg(a, b); g.globalAlpha = Math.max(0, 1 - (now - tick.t) / 300); stroke('#2a2320', 7); g.globalAlpha = 1; }
+    const free = R.inPen(S, st), sh = tick && tick.what === 'pen' ? Math.sin((now - tick.t) / 22) * 5 * Math.max(0, 1 - (now - tick.t) / 350) : 0;   // ink in the pen: full strokes; ink on the paper: hollow ones
+    for (let i = 0; i < S.ink; i++) { const x = i * 62 + sh + 12, y = S.H * U + 36; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 40, y); if (i < free) { stroke('#0e2c5c', 14); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 40, y); stroke('#1d4488', 10); g.beginPath(); g.moveTo(x + 4, y - 2); g.lineTo(x + 20, y - 2); stroke('rgba(255,255,255,.75)', 2.4); } else { stroke('#a89467', 13); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 40, y); stroke(C.paper, 10); } }
+    if (delivered) { g.save(); g.translate(S.W * U - 34, S.H * U + 36); g.rotate(-.25); g.strokeStyle = C.red; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 25, 0, 7); g.stroke(); g.beginPath(); g.arc(0, 0, 18, 0, 7); g.stroke(); for (const k of [-6, 0, 6]) { g.beginPath(); g.moveTo(-46, k); g.lineTo(-27, k); g.stroke(); } g.restore(); }
+  }
+  g.restore();
+}
+function frame(t) {
+  now = t; const dt = Math.min(50, t - last); last = t;
+  // the postie walks after the rules
+  let left = dt / 1000 * 7; while (left > 0) {
+    const p = centre(st.at), d = Math.hypot(p.x - man.x, p.y - man.y);
+    if (d > left) { man = { x: man.x + (p.x - man.x) / d * left, y: man.y + (p.y - man.y) / d * left }; break; }
+    man = p; left -= d;
+    if (pathCells.length) { st = Object.assign(copy(st), { at: pathCells.shift() }); arrive(); } else if (held.length) { const a = st.at; go(KEYS[held[held.length - 1]]); if (st.at === a) break; } else break;
+  }
+  st.names.forEach((c, i) => { const w = wordAt[i], tx = c % S.W + 1, ty = Math.floor(c / S.W) + WORD_Y, k = 1 - Math.exp(-dt / 45); w.x += (tx - w.x) * k; w.y += (ty - w.y) * k; });
+  g.fillStyle = '#b9b29c'; g.fillRect(0, 0, innerWidth, innerHeight);
+  g.fillStyle = C.ink; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = "700 26px Georgia, 'Times New Roman', serif"; g.fillText(`${idx}   ${PUZZLES[idx].title}`, 34, 34);
+  buttons = []; let x = innerWidth - 34; g.font = "17px Georgia, 'Times New Roman', serif"; g.textAlign = 'center';
+  for (const [name, go2, on] of [['Next  N', () => load(idx + 1), idx < PUZZLES.length - 1], ['Back  P', () => load(idx - 1), idx > 0], ['Reset  R', reset, true], ['Undo  Z', undo, true]]) {
+    const w = 92; x -= w; const over = mouse.x > x && mouse.x < x + w && mouse.y > 16 && mouse.y < 52, glow = delivered && name[0] === 'N' && on;
+    g.globalAlpha = on ? 1 : .35; g.fillStyle = glow ? '#e8c9bf' : over ? '#efe6cc' : '#d8cfb6'; g.fillRect(x, 16, w, 36); g.strokeStyle = glow ? C.red : '#8d7f67'; g.lineWidth = glow ? 2.5 : 1.2; g.strokeRect(x, 16, w, 36); g.fillStyle = C.ink; g.fillText(name, x + w / 2, 35); g.globalAlpha = 1;
+    if (on) buttons.push({ x, y: 16, w, h: 36, go: go2 }); x -= 10;
+  }
+  side(true); side(false); tool();
+  requestAnimationFrame(frame);
+}
+
+// ---------------------------------------------------------------- for scripts
+window.sketch = {
+  count: PUZZLES.length, load,
+  state: () => ({ sheet: idx, title: PUZZLES[idx].title, r: st.r, d: st.d, names: st.names.slice(), at: st.at, pen: R.inPen(S, st), solved: delivered, moving: !still() || !!pathCells.length }),
+  actions: () => { const out = R.changes(S, st), m = R.reach(S, view, st.at); for (let c = 0; c < S.N; c++) if (has(m, c) && c !== st.at) out.push(['walk', c]); return out; },
+  act: a => { if (a[0] !== 'walk') return change(a); const n = R.act(S, st, a); if (!n) return false; st = n; man = centre(st.at); pathCells = []; arrive(); return true; },
+  solved: () => delivered, solution: i => PUZZLES[i].solution || [],
+  // where things are on the screen, so that a script can use the real mouse
+  spot: a => { if (a[0] === 'walk') { const p = centre(a[1]); return { x: LX + p.x * U, y: LY + (p.y - (has(view.high, a[1]) ? LIFT : 0)) * U }; } if (a[0] === 'slide') { const f = wordAt[a[1]]; return { x: PX + f.x * U, y: PY + f.y * U, tx: PX + (a[2] % S.W + 1) * U, ty: PY + (Math.floor(a[2] / S.W) + WORD_Y) * U }; } const m = edgeMid(a[1]); return { x: PX + m.x * U, y: PY + m.y * U }; },
+};
+load(+(location.hash.slice(1)) || 0); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

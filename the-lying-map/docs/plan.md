@@ -50,7 +50,7 @@ Each milestone from 1 on ends with these five tasks. They are repeated until the
 |---|---|---|---|---|---|---|
 | 0.1 | **Player harness.** A real browser that stays open and obeys shell commands (shot, move, drag, keys, wheel, wait, frame strip), for blind players and for the lead. Plus the page that lists the sketches | `tools/player/`, `sketches/index.html` | – | Lead plays a sketch start to finish through it, seeing only pictures | 3 | done |
 | 0.2 | **Sketch A, stamps.** Marks on places; move the marks | `sketches/a-stamps/` | – | `node check.mjs` in its folder proves each puzzle and its point in under a minute; lead plays all; report answers the questions in design 2.5 | 4 | done |
-| 0.3 | **Sketch B, lines and names.** Names fill places up to the lines | `sketches/b-lines-names/` | – | same | 4 | running |
+| 0.3 | **Sketch B, lines and names.** Names fill places up to the lines | `sketches/b-lines-names/` | – | same | 4 | done |
 | 0.4 | **Sketch C, contours.** Closed loops lift the land; water finds the hollows | `sketches/c-contours/` | – | same | 4 | done |
 | 0.5 | **Sketch D, loose ink.** Freehand watercolour with a fixed volume | `sketches/d-loose-ink/` | – | same (solutions replayed; search by sampling) | 4 | done |
 | 0.6 | **Sketch E, the key.** Only the legend changes | `sketches/e-key/` | – | same | 4 | done |
