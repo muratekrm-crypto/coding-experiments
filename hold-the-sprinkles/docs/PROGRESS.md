@@ -1041,10 +1041,11 @@ the work does not wait for the answer.
 
 ### Next in M7
 - The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): M7-12 (every budget
-  measured; running since 2026-12-23 at about 00:36 UTC) and the graphics pass the user asked for (D468):
-  M7-20 (the diner as a real room, and its light; running since about 06:12 UTC, begun while LG-11 had only
-  its last tests to run) and after it M7-22 (glaze, candy, shadows, the donut from afar); as soon as M7-12
-  is merged, M7-21 (the tools in the hand and the Pass) and after it M7-23 (machines, crew, the giant's
+  measured; running since 2026-12-23 at about 00:36 UTC, its code finished, in its last whole browser run
+  since 07:31) and the graphics pass the user asked for (D468): M7-20 (the diner as a real room, and its
+  light; running since about 06:12 UTC) and after it M7-22 (glaze, candy, shadows, the donut from afar);
+  M7-21 (the tools in the hand and the Pass; running since about 07:37 UTC, begun while M7-12 had only its
+  last run to do, with M7-12's work carried in its base) and after it M7-23 (machines, crew, the giant's
   hands); then M7-24 (the title, the cold open, the ending). Then M7-4b; then M7-14, the final independent
   review, with its findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final
   report, and the demo. Done: M7-1, M7-16, M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery,
@@ -1052,6 +1053,10 @@ the work does not wait for the answer.
   D452), M7-19 (six faults seen in the gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and
   hashes, D457 to D461), M7-13 (the known-failure sweep, D462 and D463), LG-11 (the late prices, D469) and
   M7-25 (a stutter, D470).
+- Recorded 2026-12-23 at about 07:44 UTC: the demo updated from 2097c2f8 (LG-11, M7-25 and the shaders
+  compiled ahead; nothing new to see), checked first: it opens with no error in English and Turkish, and a
+  new shift reaches the Supply Locker. The user is asked again after M7-20, when there is something new to
+  look at.
 - Merged 2026-12-23 at about 07:30 UTC: M7-25 (in the main session, D470), a stutter found by measuring
   every frame of the reference player's whole shift: when an order ticket was dealt late in the shift, the
   rules counted up to nine million sprinkles by colour in one frame (82 ms). They are counted ahead now, a

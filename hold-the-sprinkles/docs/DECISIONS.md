@@ -7701,9 +7701,9 @@ Numbered, newest last. One or two sentences of reasoning each.
     (39 ms, two fifths of it the test build's hash). In Node the longest tick of the rules is 6 ms, against
     82.
   - *Left as it is:* what is over 8 ms now and then for other reasons, each once or a few times in a shift:
-    the display laid out again at a purchase (10 to 13 ms), the autosave (4 to 10 ms), a page of the
-    handbook given out (6 ms). The plates, built again whole whenever one is earned, are for the job on the
-    machines and the party (M7-23).
+    a milestone's banner, which has the display laid out on the spot (10 to 15 ms), the autosave (4 to 10
+    ms), a page of the handbook given out (6 ms). The plates, built again whole whenever one is earned, are
+    for the job on the machines and the party (M7-23).
   - *Rejected:* counting a zone when its certificate is bought (the same stop at another moment); a worker
     for it (the rules would have to wait for the answer, or give another one on another machine); keeping
     the counts in the save (a second truth beside the mask).
