@@ -333,7 +333,7 @@ bool screenMix() {
 vec3 encodeS(vec3 c) { return displayColour(c, uExposure, uBrightness); }
 // what displayColour turns into e (the shoulder's slight desaturation of highlights left out)
 vec3 decodeS(vec3 e) {
-  vec3 c = mix(e / 12.92, pow((e + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), e)) / max(uBrightness, 1e-3);
+  vec3 c = mix(e / 12.92, power((e + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), e)) / max(uBrightness, 1e-3);
   float p = max(c.r, max(c.g, c.b));
   const float start = ${TONE.start.toFixed(4)};
   if (p > start) {
@@ -800,7 +800,7 @@ void main() {
   // covered glaze is rough and mostly hidden: the room's outline is all it shows; the whole room comes in
   // as the glaze is cleaned (and the many lamps are not paid for under the sprinkles)
   vec3 rdir = reflect(-V, Ng);
-  reflW = fwidth(rdir);
+  reflW = turning(rdir);   // (the dough beside the lip has returned by now)
   vec3 envR = envLite(rdir, rough);
   float roomIn = smoothstep(0.35, 0.65, clean);
   if (roomIn > 0.0 && uFullRoom > 0.5) envR = mix(envR, envColorFrom(vWorld, rdir, rough), roomIn);
@@ -856,12 +856,13 @@ void main() {
     // Black diner coffee, read as coffee from across the glaze: its sky reflection is kept low and warm,
     // or at a glancing look the puddle turns the colour of the backdrop.
     vec3 coffee = vec3(0.16, 0.075, 0.03);
-    float fc = pow(1.0 - max(dot(N, V), 0.0), 5.0);
+    float fc = pow5(1.0 - max(dot(N, V), 0.0));
     vec3 wetCol = coffee * diffuseLight(N) * 0.9 + envColorFrom(vWorld, reflect(-V, N), 0.0) * vec3(1.0, 0.82, 0.66) * (0.04 + 0.3 * fc)
                 + uKeyCol * specTerm(N, V, uKeyDir, 240.0) * 0.6;
     col = mix(col, wetCol, inside * uSpillK.x * 0.94);
     // the ring a drying drop leaves, wide enough to see from a few metres off at a glancing look
-    float ring = exp(-pow((d + 0.3) / 0.3, 2.0)) * inside;
+    float off = (d + 0.3) / 0.3;
+    float ring = exp(-off * off) * inside;
     col = mix(col, coffee * diffuseLight(N) * 0.8, ring * uSpillK.y * 0.75);
   }
   col *= shadeAt(vWorld);

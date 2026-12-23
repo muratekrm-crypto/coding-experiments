@@ -1,7 +1,7 @@
 // The pointer lock taken away and given back in the middle of things (docs/SPEC.md, "Known failures", "Input that breaks
 // when pointer lock changes"; VER-060, job M7-13): lost while a key is held, while the button is held, while the mouse
-// moves, while a menu opens; asked for and no longer wanted by the time the browser gives it. Nothing goes on by itself,
-// nothing sticks, and nothing the mouse does over a menu turns the view. Full Chromium, where the lock is real
+// moves, while a menu opens; asked for and no longer wanted by the time the browser gives it; asked for by the click that
+// brings the window to the front, and refused because it is not there yet. Nothing goes on by itself, nothing sticks, and nothing the mouse does over a menu turns the view. Full Chromium, where the lock is real
 // (*.lock.spec.ts); the game's clock is frozen and stepped, so only the browser's own answers are waited for. The cards
 // and prompts themselves are pause.lock.spec.ts.
 
@@ -245,4 +245,42 @@ test('a screen opened and closed again before the browser has said that it has t
     }
   }
   expect(await notes()).toEqual([]);
+});
+
+test('a click that reaches the page before its window is in front: refused as Firefox does, the pointer comes a moment later; and where it never comes the view turns by dragging', async ({ page }) => {
+  await begin(page);
+  // the browser refuses a window that is not in front, whatever is asked, until it is
+  await page.evaluate(() => {
+    const w = window as unknown as { __front: boolean; __asked: number };
+    const real = Element.prototype.requestPointerLock as (o?: unknown) => Promise<void>;
+    w.__front = false;
+    w.__asked = 0;
+    Element.prototype.requestPointerLock = function (this: Element, o?: unknown): Promise<void> {
+      w.__asked++;
+      return w.__front ? real.call(this, o) : Promise.reject(new DOMException('The document is not focused.', 'WrongDocumentError'));
+    } as typeof Element.prototype.requestPointerLock;
+  });
+  const front = (to: boolean): Promise<void> => page.evaluate((f) => void ((window as unknown as { __front: boolean }).__front = f), to);
+  const asked = (): Promise<number> => page.evaluate(() => (window as unknown as { __asked: number }).__asked);
+  const look = (): Promise<{ locked: boolean; dragLook: boolean; overlay: string }> => page.evaluate(() => window.__hts!.state() as unknown as { locked: boolean; dragLook: boolean; overlay: string });
+  // (the pointer lost long enough ago for the browser to give it again)
+  await browserEscape(page);
+  await page.waitForTimeout(2200);
+  await page.click('.overlay .btn');
+  await expect.poll(asked).toBeGreaterThanOrEqual(4);
+  expect(await look(), 'not taken for a browser without a pointer').toMatchObject({ locked: false, dragLook: false });
+  await front(true);
+  await lock(page, true);
+  expect(await look()).toMatchObject({ dragLook: false, overlay: 'none' });
+  // never in front: a second of asking, then the view turns by dragging, and it is not asked for any more
+  await browserEscape(page);
+  await front(false);
+  await page.waitForTimeout(2200);
+  const before = await asked();
+  await page.click('.overlay .btn');
+  await expect.poll(async () => (await look()).dragLook, { timeout: 5000 }).toBe(true);
+  const n = await asked();
+  expect(n - before, 'unaccelerated and plain, at first and each time again').toBe(14);
+  await page.waitForTimeout(600);
+  expect(await asked()).toBe(n);
 });

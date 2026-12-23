@@ -273,12 +273,11 @@ void main() {
   int gi = candyGranule(vLocal);
   albedo = uCandy[gi];
 #endif
-  // colour-blind mode: the variant's pattern, its mark laid on part of the piece
-  if (vPattern > 0.5) {
-    float px = vLocal.x / uSpan;
-    float ps = vLocal.y / uSpan;
-    albedo = mix(albedo, patternMark(albedo), patternMask(vPattern, px, ps, fwidth(px), fwidth(ps)));
-  }
+  // colour-blind mode: the variant's pattern, its mark laid on part of the piece (how much of it a pixel takes in is
+  // asked here, where all four pixels of the quad run, not in the branch)
+  vec2 pp = vLocal.xy / uSpan;
+  vec2 pw = fwidth(pp);
+  if (vPattern > 0.5) albedo = mix(albedo, patternMark(albedo), patternMask(vPattern, pp.x, pp.y, pw.x, pw.y));
   // Darker where the piece meets the glaze.
   float contact = mix(0.55, 1.0, smoothstep(0.0, uSize.y * 0.7, vLocal.z));
   vec3 col = candyLight(albedo, n, V, uGloss, contact);

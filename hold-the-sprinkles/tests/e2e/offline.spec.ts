@@ -81,10 +81,17 @@ const promptText = (page: Page): Promise<string> =>
 /** The sprinkles left, as the counter reads them out. */
 const counter = async (page: Page): Promise<number> => Number(((await page.locator('.hud-counter .sr-only').textContent()) ?? '').replace(/\D/g, ''));
 
-/** Hold keys together for a moment, as one short step. */
+/** One more frame of the game drawn (its own callback for the frame was asked for before this one, and runs first). */
+const drawn = (page: Page): Promise<void> => page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => r())));
+
+/**
+ * Hold keys together for a moment, as one short step: for `ms`, and until the game has drawn a frame with them down.
+ * (A machine with other work draws two or three frames a second here, and a press that begins and ends between two of
+ * them is no step: the way out to the sprinkles was then walked in one stride of three.)
+ */
 async function step(page: Page, keys: string[], ms: number): Promise<void> {
   for (const k of keys) await page.keyboard.down(k);
-  await page.waitForTimeout(ms);
+  await Promise.all([page.waitForTimeout(ms), drawn(page)]);
   for (const k of [...keys].reverse()) await page.keyboard.up(k);
   await page.waitForTimeout(200);
 }
@@ -290,9 +297,9 @@ test('the production build asks only for its own files, all while it loads, and 
   let pours = 0;
   for (;;) {
     await pluck(page, Math.max(20, PLAY_SECS - (Date.now() - t0) / 1000), 12, way);
-    // (the way out is walked by the clock, and a busy machine draws two or three frames a second here: one short stride
+    // (a busy machine draws two or three frames a second here, and a look about takes seconds of it: one short stride
     // each few seconds then, so it is given the time to come to where the sprinkles still are; job M7-8)
-    if ((await pouch(page)) === 0) await pluck(page, 150, 1, way);
+    if ((await pouch(page)) === 0) await pluck(page, 300, 1, way);
     const carried = await pouch(page);
     expect(carried, 'sprinkles plucked into the pouch').toBeGreaterThan(0);
     const pulses = await toTheChute(page, way);

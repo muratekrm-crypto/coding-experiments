@@ -198,6 +198,9 @@ export type CaptureKind = 'kbm' | 'pad';
 
 /** How long after the player's Escape took the pointer it is asked for again, when the browser refuses it before, ms (Chromium: 1,250). */
 const LOCK_AGAIN_MS = 1300;
+/** A window that is not in front yet gets no pointer: how often, and how many times, it is asked for again meanwhile. */
+const FRONT_MS = 150;
+const FRONT_TRIES = 6;
 
 export class Input {
   /** Which device the player touched last: decides the glyphs in prompts. */
@@ -261,6 +264,8 @@ export class Input {
   /** When the pointer was last lost, given back or taken (performance.now()). */
   private lostAt = -Infinity;
   private askLater: ReturnType<typeof setTimeout> | undefined;
+  /** Times the pointer has been asked for again since the player's click because the window was not in front yet. */
+  private frontTries = 0;
   /** Numbers each request for the pointer; the refusal of one that is no longer the latest is ignored. */
   private lockSeq = 0;
   /** The latest request's refusal comes back through its promise, so the error event (which names no request) is not needed. */
@@ -545,6 +550,7 @@ export class Input {
     if (this.locked && this.going === 'no') return;
     this.wantLock = true;
     this.softLock = soft;
+    this.frontTries = 0;
     if (!this.asking && this.going !== 'given') this.ask();
   }
 
@@ -560,16 +566,25 @@ export class Input {
       const p = plain ? el.requestPointerLock() : el.requestPointerLock({ unadjustedMovement: true });
       this.lockByPromise = !!p && typeof p.catch === 'function';
       if (p && this.lockByPromise)
-        p.catch(() => {
-          if (seq === this.lockSeq) this.lockRefused(plain);
+        p.catch((why: unknown) => {
+          if (seq === this.lockSeq) this.lockRefused(plain, why);
         });
     } catch {
       this.lockRefused(plain);
     }
   }
 
+  /** Ask once more in `ms`, if the pointer is still wanted then. */
+  private askIn(ms: number): void {
+    this.asking = true;
+    this.askLater = setTimeout(() => {
+      this.asking = false;
+      if (this.wantLock) this.ask();
+    }, ms);
+  }
+
   /** The browser refused the latest request. */
-  private lockRefused(plain: boolean): void {
+  private lockRefused(plain: boolean, why?: unknown): void {
     this.asking = false;
     if (!this.wantLock) return;
     if (!plain) {
@@ -582,11 +597,14 @@ export class Input {
     // seconds: it is asked once more when that time is over, not taken for a browser without a pointer.
     const since = performance.now() - this.lostAt;
     if (since < LOCK_AGAIN_MS + 700) {
-      this.asking = true;
-      this.askLater = setTimeout(() => {
-        this.asking = false;
-        if (this.wantLock) this.ask();
-      }, Math.max(100, LOCK_AGAIN_MS - since));
+      this.askIn(Math.max(100, LOCK_AGAIN_MS - since));
+      return;
+    }
+    // A click that brings the window to the front can reach the page before the focus does, and the pointer is
+    // refused to a page without it (seen in Firefox): it is asked for again until the window is there.
+    if (why instanceof DOMException && why.name === 'WrongDocumentError' && this.frontTries < FRONT_TRIES) {
+      this.frontTries++;
+      this.askIn(FRONT_MS);
       return;
     }
     this.wantLock = false;

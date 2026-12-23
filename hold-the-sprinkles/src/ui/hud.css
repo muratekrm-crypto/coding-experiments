@@ -1166,10 +1166,14 @@ button:focus-visible,
 
 /* --- pouch and tool ------------------------------------------------------- */
 
+/* No wider than its column, whatever it says (the layout above): the longest label and a full hopper's count at its
+   largest, swollen as it is when nearly full, stay clear of the prompt at its widest (hudlayout.spec.ts). */
 .hud-pouch {
   position: absolute;
   right: var(--x0);
   bottom: var(--edge);
+  max-width: var(--side);
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 0.6rem;
@@ -1227,6 +1231,7 @@ button:focus-visible,
 .pouch-text {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   line-height: 1;
 }
 
@@ -1245,6 +1250,13 @@ button:focus-visible,
   /* the display face's glyph box is 1.2 em tall: a tighter line runs past its box */
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* what it can hold, beside what it holds */
+.pouch-cap {
+  font-size: 1.15rem;
+  font-weight: 700;
 }
 
 .hud-dock {
@@ -1263,8 +1275,8 @@ button:focus-visible,
   box-sizing: border-box;
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0.9rem 0.35rem 0.5rem;
+  gap: 0.4rem;
+  padding: 0.35rem 0.6rem 0.35rem 0.5rem;
   background: var(--mint);
 }
 
@@ -1278,7 +1290,8 @@ button:focus-visible,
   font-weight: 800;
   font-size: 1.3rem;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  /* the longest name, "Vantilatör Kumandası", stands on one line at every text size, with 0.3 rem to spare (toolcard.spec.ts) */
+  letter-spacing: 0.01em;
 }
 
 .tool-foot {
@@ -1295,7 +1308,39 @@ button:focus-visible,
   padding: 0 0.25em;
 }
 
-/* The tool chip's picture and the owned-tool number slots. */
+/* The tool chip's picture, the lane lock's sign under it (in the picture's own column, so that the card grows for
+   neither and the counter stays the largest thing on the display), and the owned-tool number slots. */
+.tool-side {
+  flex: none;
+  width: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.tool-lane {
+  padding: 0.05rem 0.25rem;
+  border-radius: 5px;
+  background: var(--choc);
+  color: var(--receipt);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  letter-spacing: 0.03em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.tool-lane.hidden {
+  display: none;
+}
+
+.tool-side:has(> .tool-lane:not(.hidden)) > .tool-pic {
+  height: 2rem;
+}
+
 .tool-pic {
   display: flex;
   align-items: center;

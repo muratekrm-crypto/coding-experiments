@@ -178,7 +178,7 @@ void main() {
     counter *= 1.0 - shade * (1.0 - smoothstep(PLATE_R - 6.0 - uRoomLift * 0.3, PLATE_R + 34.0 + uRoomLift * 0.6, rc));
     counter *= diffuseLight(vec3(0.0, 1.0, 0.0)) * 0.62;
     // a soft sheen from the lamps
-    counter += uKeyCol * 0.05 * pow(max(dot(reflect(dr, vec3(0.0, 1.0, 0.0)), uKeyDir), 0.0), 24.0);
+    counter += uKeyCol * 0.05 * power(max(dot(reflect(dr, vec3(0.0, 1.0, 0.0)), uKeyDir), 0.0), 24.0);
     float keep = exp(-tc * 0.00035);
     col = mix(mix(C_BOOTH_FAR * 0.8, C_WALL, 0.35) * uRoomTint, counter, keep);
     col = applyFog(col, tc * 0.5);
@@ -207,7 +207,7 @@ void main() {
     plate *= 1.0 - 0.42 * (1.0 - smoothstep(R_TUBE - 30.0, R_TUBE + 34.0, under));
     // a glaze of light across the ceramic
     vec3 refl = reflect(d, n);
-    float fres = 0.04 + 0.96 * pow(1.0 - max(dot(-d, n), 0.0), 5.0);
+    float fres = 0.04 + 0.96 * pow5(1.0 - max(dot(-d, n), 0.0));
     plate += envColorFrom(pp, refl, 0.0) * fres * 0.35;
     plate *= 1.0 - 0.1 * (1.0 - smoothstep(0.0, 3.0, abs(r - PLATE_FLAT)));
     float edge = 1.0 - smoothstep(PLATE_R - 1.5, PLATE_R, r);

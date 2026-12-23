@@ -187,7 +187,7 @@ float zoneZeta(vec2 cc, vec2 m, vec2 gx, vec2 gy) {
 }
 
 vec3 srgbDecode(vec3 c) {
-  return mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
+  return mix(c / 12.92, power((c + 0.055) / 1.055, vec3(2.4)), step(vec3(0.04045), c));
 }
 
 void zoneBlend(float zb, out vec3 frost, out vec3 tint) {

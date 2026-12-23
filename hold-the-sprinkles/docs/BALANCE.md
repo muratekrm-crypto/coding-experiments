@@ -7,6 +7,7 @@ Written by `npm run balance` (tools/balance/run.ts). The model players of docs/S
 - Two of three (D237): every player whose run depends on its coin (steady, random, saver, rusher, nocrew, manager, completionist) plays draws 0, 1, 2 of its coin on every seed, and a band judged on one seed's run is met there when at least two of that seed's three runs meet it; a band read on the seeds pooled is pooled at each draw and met when at least two of the three draws' pools meet it. The players that flip no coin (expert, casual, best, cheapest) play one run, which is every draw of theirs; a finishing band sets it against each of the reference's three runs.
 - Gated bands: **all met on every seed**. Reported bands are shown with their result but do not fail the run yet; the reason is given with each.
 - CSV: `docs/balance/runs.csv` (one row per run), `purchases.csv` (with the reason for each), `samples.csv` (one row a minute), `policies.csv` (the matrix against the reference), `summary.csv`. The previous report is kept as `docs/balance/BALANCE.previous.md`.
+- What the model players are taken to be able to do, and what was changed while tuning, are the two sections before the last.
 
 ## Reference player (steady), every seed
 
@@ -775,6 +776,80 @@ Why it was bought: *best*, the best payback on offer; *random*, the reference pl
 | 247:35 | paper.seniority | value | 9 | $65,000,000 | 15:27 | best |
 
 Median gap between purchases: 33 s in the first 30 minutes, 58 s after. Median payback of the levels whose worth is income: 19:45.
+
+## What the model players assume
+
+Every band is measured against a model player, so these figures are part of the specification. They are the brief's own (docs/SPEC.md, "Pacing and balance bands"), pinned by `tests/tools/yardstick.test.ts`; none was moved while tuning. **They are assumptions: no person has been timed yet.** A person's run log (docs/PLAYTEST.md) is what will replace them.
+
+| | Steady active (the reference) | Fast expert | Casual |
+|---|---|---|---|
+| Share of a tool's raw rate achieved (aim, reach, moving between patches) | 75% | 95% | 60% |
+| Width lost to overlap between lanes and strokes | 15% | 5% | 25% |
+| Extra distance walked over the shortest path | 10% | none | 25% |
+| A visit to the catalog | 5 s and 3 s a purchase | 2 s and 1 s a purchase | 10 s and 5 s a purchase |
+| A pause to read at the first sight of a new tool, crew type or system | 15 s | 5 s | 30 s |
+| Idle | 5%: 3 s of every minute, in one go | never | 15%: 9 s of every minute, in one go |
+| What it buys | an unlock or a certificate it can afford; it saves for one under 90 s of income away; otherwise the best payback among affordable items four times in five, any affordable item the fifth time | always the best payback; it saves up to 3 minutes of income for a better buy | the cheapest affordable item |
+| Tickets | those that lie in the area it works; the rest are swapped when a swap is free | only those that pay for their time (for a player who takes no detours, those in the area it works) | every ticket offered, worked towards |
+| Finds | as they turn up, and with the fork when one is within 60 m | as they turn up, and with the fork when one is within 60 m | as they turn up |
+
+The other players of the matrix (best payback; cheapest first; random purchases; saver (hoards for the next tool); far-zone rusher; no crew; crew manager (no hand tools after 1:00); completionist (every ticket and find)) have the reference's hands and differ in what they buy or where they work.
+
+What the brief's table leaves open, and how it is played (`tools/balance/bot.ts`; D35, D136, D156, D164):
+
+- The share is a ration: tool work beyond it is not done, and at most 3 s of it can be saved up while walking to the next patch. The extra distance is a slower pace on the way. Longer ways are sprinted.
+- Shopping, the map, reading, placing and idling are done standing still. A visit to the map costs what a visit to the catalog does, each change on it counted as a purchase; placing something in the world, and picking up a find, cost the seconds of one purchase (3 s for the reference). What can wait on the map is done at most every 60 s; with the pager the catalog is opened at most every 30 s.
+- A new inlet is set down where the nearest is over 6 m from the work; one with no work left within 12 m is moved, without the hookup only when the nearest is over 15 m away.
+- A trip over 20 m goes by tube or zipline when that saves 25% of it, 3 s of boarding counted.
+- A housefly is walked over to within 10 m, a find that is seen within 30 m; with the fork's needle a look of 1.5 s is taken every 90 s of work.
+- The fan is called as often as the share allows, at the place it takes the most, when that is at least 35% of a full gust.
+- The fifth purchase in five, and what it is, are a coin's: each player that flips one plays three throws of it on every seed (D237).
+- Nobody leaves the page, so nobody has away progress, and nobody puts a perk back.
+
+Rules of steering that were added while tuning, because the model wasted time no player would (D184, D188):
+
+- The Glazier passes by a lane with less than 35% of its glaze still covered, and spaces its lanes by what the deck and the swarm beside it clear together. It plans up to 16 rows of tiles and 24 tiles either side, on tiles with at least 60% of their sprinkles; what it leaves goes to the crew.
+- A player with no colony and no post clears on foot what is left of a zone when that is 120 s of work or less, before the Glazier drives on.
+- A colony, a post or the flag goes to the fullest of 16 spots that would do.
+
+Two more were taken out again, because they had been chosen by the figure of a band (D456, D469): crew only where two minutes of work lay, and the first stretch for the Glazier that cleared half its rate.
+
+## What was changed while tuning
+
+In the order it was done; each decision in docs/DECISIONS.md has the figures before and after, and what was tried and rejected.
+
+| Decision | What changed | Why |
+|---|---|---|
+| D34 | Every price fitted to a planned minute of purchase; the fit moves prices, never the model players | the first hour |
+| D49 | The scraper needs bus tub 4 | its price would otherwise be the floor of its upgrades |
+| D93, D107 | Early levels that paid back in an hour repriced; levels that save time judged by the time they save | the median payback of the first half hour was 10 to 11 minutes |
+| D106, D109 | The vac starts at 650 a second (500 in the brief), the Glazier 3.3 m wide at 5.6 m/s (2.5 m at 4.5 m/s); 36 rows fitted again | each opened level with the full tool before it, not 1.5 times ahead |
+| D121 | 25 rows of the second hour priced again | the vac, busbots, posts and Glazier came a few minutes before their planned times |
+| D130 | The vac's suction levels 2 to 6 dearer | popping candy pays in lumps, and they paid back too fast |
+| D143, D147 | Two estimates of payback corrected; four rows priced again, then five; two requirements moved | outliers on the house seed, 11 and 33; 18 minutes with nothing new on seed 33 |
+| D159, D163, D166 | The late catalog in fewer, bigger levels; the second half planned again round the arrivals the brief names; the fan in three pairs | levels of a tenth paid back in 50 to 150 minutes at any price; purchases came in bunches |
+| D185, D220 | The flag states a worth of 5% of income, and costs $8M instead of $15M | the best-payback player never bought it; then it was an outlier |
+| D187 | The Glazier's and the swarm's levels a tenth each; late zones cheaper; prices fitted again | the bell came at 4:03 to 4:07 |
+| D189 | The zone 6 certificate $80,000 to $70,000 | 17 minutes with nothing new on the house seed |
+| D199 | Milestones at 1,250,000 and at 45% | 1,000,000 to 1,500,000 took up to 16 minutes |
+| D211, D221, D222, D241 | The late tickets: hand orders on full glaze, the last ones one at a time, tips of 30 s from the Glazier's order on, two find orders made tile orders | tickets paid two fifths of the income of the last half hour before 4:00 |
+| D224, D226 | The late ladder repriced | gaps of the best-payback player over 4 minutes; the bell near 4:25 |
+| D242, D244, D246 | The fork's needle, its readout and the route planner each in a stretch of its own; certificates 5 to 8, seniority and busbot prices | up to 20 minutes with nothing new, most of them between 2:06 and 2:46 |
+| D250 | Holes in the late price ladder filled | the longest gap of the best-payback player sat at 4 minutes |
+| D463 | The vac pulls its full rate; two finds that did nothing give something | faults, not tuning, but the runs moved |
+| D469 | 59 prices in 24 rows, fitted without the model's two chosen habits | the payback medians had leaned on them |
+
+No limit the brief states was moved. Where its words leave a reading open, these were chosen:
+
+- "About minute 20" is 22:00 at the latest (D50).
+- "A minute or two at the start" is the median of the first five minutes; a half hour counts when the run covers all of it (D108).
+- The 4-minute ceiling between purchases is held by the best-payback policy, as the brief words it; the reference's longest gap is shown (D186).
+- A payback is asked only of levels that earn (D198).
+- A zone is new when it opens, not when it is finished; the major milestones are the tenths and the countdown (D199).
+- "Rises smoothly" is no half hour a fifth below the highest before it; "about 40 minutes" is 44 at most (D207).
+- "About 1.5 times ahead" is read on the tools' rates, at least 1.35, and never behind in play (D212).
+- The rise of the payback medians and of the removal rate is read on the five seeds together (the user's answers) (D216, D228).
+- Where a coin decides, a band is met on a seed when two of its three runs meet it (the user's answer) (D237).
 
 ## Changes since the previous report
 

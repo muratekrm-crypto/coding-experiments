@@ -97,13 +97,13 @@ out vec4 fragColor;
 void main() {
   float across = exp(-vC.x * vC.x * 6.0);
   float core = exp(-vC.x * vC.x * 40.0);
-  float up = pow(1.0 - vC.y, 2.0);
+  float up = (1.0 - vC.y) * (1.0 - vC.y);
   float foot = exp(-vC.y * 18.0);
   float swell = 1.0 - uBeamPulse * 0.25 * (0.5 + 0.5 * sin(uTime * 2.2 + vPhase));
   float a = ((across * 0.2 + core * 0.5) * up + foot * across * 0.35) * swell * vLight;
   if (a < 0.003) discard;
   // drawn straight to the screen the layers mix in the screen's own units, where the same share of light looks darker
-  if (uPost < 0.5) a = pow(a, 0.75);
+  if (uPost < 0.5) a = power(a, 0.75);
   fragColor = vec4(finalize(uBeamCol).rgb, min(a, 1.0));
 }
 `;

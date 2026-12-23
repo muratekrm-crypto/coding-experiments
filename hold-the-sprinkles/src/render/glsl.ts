@@ -14,11 +14,24 @@ const f = (x: number): string => {
   return /[.e]/.test(s) ? s : s + '.0';
 };
 
+/**
+ * What every shader starts with: its precisions, and the powers it may take. No shader calls pow() itself: that of less
+ * than nothing is no number, a cosine or a dot product that should be nothing is often a hair less, and what one pixel
+ * without a number does to the picture is told in D481. Where a value may be well below nothing the shader says
+ * max(x, 0.0) itself (tests/e2e/numbers.spec.ts holds both rules).
+ */
 export const HEADER = /* glsl */ `
 precision highp float;
 precision highp int;
 precision highp sampler2D;
 precision highp usampler2D;
+
+float power(float x, float y) { return pow(max(x, 0.0), y); }
+vec3 power(vec3 x, vec3 y) { return pow(max(x, vec3(0.0)), y); }
+float pow5(float x) {
+  float y = x * x;
+  return y * y * x;
+}
 `;
 
 export const TORUS = /* glsl */ `
@@ -210,7 +223,7 @@ ${TONE_GLSL}
 
 vec3 linearToSrgb(vec3 c) {
   c = clamp(c, 0.0, 1.0);
-  return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
+  return mix(c * 12.92, 1.055 * power(c, vec3(1.0 / 2.4)) - 0.055, step(vec3(0.0031308), c));
 }
 
 // Linear light in, what goes on the screen out.
@@ -575,6 +588,15 @@ vec3 tableSeven(vec3 col, vec3 o, vec3 d, float tMax, float soft);
 // bright wires (job M7-19). Each light takes the turning across itself only: a chrome post turns the room fast round
 // it and not at all up and down, and the cove light in it stays as sharp as it is.
 vec3 reflW = vec3(0.0);
+// How far a direction turns from this pixel to the next. Where the pixel beside this one has left the shader by then
+// (the dough beside the glaze's lip), the difference is taken with whatever lay there, which may be no number at all,
+// and one pixel of that was a black patch 300 pixels across once the bloom had spread it (D481). So it is
+// held to the most two directions can differ by, and what is no number counts as that (mix with a bool picks, it does
+// not multiply).
+vec3 turning(vec3 d) {
+  vec3 w = fwidth(d);
+  return mix(vec3(4.0), w, lessThan(w, vec3(4.0)));
+}
 
 // The spotlight on the last sprinkle (render/spotlight.ts): a little more light inside its circle, less outside.
 float spotAt(vec3 p) {
@@ -595,7 +617,7 @@ float shadeAt(vec3 p) {
   return k * (1.0 - uShadeK * (1.0 - smoothstep(uShade.w * 0.3, uShade.w, length(p - uShade.xyz))));
 }
 
-vec3 srgbToLinear(vec3 c) { return pow(c, vec3(2.2)); }
+vec3 srgbToLinear(vec3 c) { return power(c, vec3(2.2)); }
 
 float wrapAngle(float a) { return a - 6.283185307 * floor(a / 6.283185307 + 0.5); }
 
@@ -661,7 +683,7 @@ float wallWash(vec3 d, float soft) {
   float h = (d.y - 0.03) / (STRIP_LOW - 0.03);   // 0 at the booths' tops, 1 at the wall's top
   if (h <= 0.0 || h >= 1.0) return 0.0;
   float c = 0.5 + 0.5 * cos(atan(d.z, d.x) * WASH_N);
-  float pool = pow(c, mix(1.5, 9.0, h)) * smoothstep(0.0, 0.3, h) * (1.0 - smoothstep(0.8, 1.0, h));
+  float pool = power(c, mix(1.5, 9.0, h)) * smoothstep(0.0, 0.3, h) * (1.0 - smoothstep(0.8, 1.0, h));
   return mix(pool, 0.2 * smoothstep(0.0, 0.3, h) * (1.0 - smoothstep(0.8, 1.0, h)), smoothstep(0.0, 0.12, soft));
 }
 
@@ -760,12 +782,12 @@ vec3 diffuseLight(vec3 n) {
 // A normalised Blinn-Phong lobe: shininess from about 8 (a broad sheen) to a few hundred (a glint).
 float specTerm(vec3 n, vec3 v, vec3 l, float shininess) {
   vec3 h = normalize(l + v);
-  return pow(max(dot(n, h), 0.0), shininess) * (shininess + 8.0) / 25.0;
+  return power(max(dot(n, h), 0.0), shininess) * (shininess + 8.0) / 25.0;
 }
 
 // Schlick's Fresnel for a surface whose reflectance head-on is f0.
 float fresnel(float f0, float ndv) {
-  return f0 + (1.0 - f0) * pow(1.0 - ndv, 5.0);
+  return f0 + (1.0 - f0) * pow5(1.0 - ndv);
 }
 
 // Candy: a sugar shell over a coloured body. Saturated colour that keeps itself on the shaded side,

@@ -34,7 +34,7 @@ export const EN = {
   'hud.caption': 'Sprinkles remaining · {done}',
   'hud.money': 'Wages',
   'hud.pouch': 'Pouch',
-  'hud.pouchCount': '{n} / {cap}',
+  'hud.pouchCap': '/ {cap}',
   'hud.pouchFull': 'Pouch full. Pour it down a tube.',
   'hud.pouring': 'Pouring',
   // a pour that takes a while, with a bigger intake or a wider funnel still to buy (src/ui/pourdata.ts)
@@ -57,7 +57,7 @@ export const EN = {
 
   'hud.foot.brush': '{r}\u00a0cm\u00a0disc\u00a0· {n}\u00a0per\u00a0second',
   'hud.foot.scraper': '{w}\u00a0m\u00a0blade\u00a0· {s}\u00a0m/s\u00a0loaded',
-  'hud.foot.laneLock': '{foot}\u00a0· lane\u00a0lock',
+  'hud.lane': 'Lane lock',
   'hud.toolNotOwned': 'The {tool} is not yours yet. It is in the Supply Locker.',
   'hud.openCatalog': '{key} Supply Locker',
   'hud.openClock': '{key} Time Clock',
@@ -97,7 +97,7 @@ export const EN = {
   'hud.hopper': 'Hopper',
   'hud.hopperFull': 'The hopper is full. Drive near an inlet to unload.',
   'hud.unloading': 'Unloading',
-  'hud.hooked': 'Hooked up: straight down the tube',
+  'hud.hooked': 'Hooked up: down the tube',
   'hud.foot.vac': '{r}\u00a0m,\u00a0{a}°\u00a0cone\u00a0· {n}/s',
   'hud.foot.ride': '{w}\u00a0m\u00a0deck\u00a0· {s}\u00a0m/s',
   'hud.rideOn': 'On the Glazier. Choose another tool to climb off.',

@@ -12,7 +12,7 @@ import { fanEye, newGustPlan, planGust } from '../sim/fan.ts';
 import { DENSITY_LUT, cellPieces } from '../render/worldtex.ts';
 import { inletInReach } from '../sim/inlets.ts';
 import { hashState } from '../sim/digest.ts';
-import { ACH_KEPT, FIND_BURIED, FIND_OUT, FIND_TAKEN, MARK_NONE, MARK_PINNED, SRC_ANTS, SRC_TWEEZERS, TICKET_DONE, neutralInput, type InputFrame, type RailTicket, type Sim, type SimEvent } from '../sim/state.ts';
+import { ACH_KEPT, DT, FIND_BURIED, FIND_OUT, FIND_TAKEN, MARK_NONE, MARK_PINNED, SRC_ANTS, SRC_TWEEZERS, TICKET_DONE, neutralInput, type InputFrame, type RailTicket, type Sim, type SimEvent } from '../sim/state.ts';
 import { COVER } from '../sim/uncover.ts';
 import { findU, findV } from '../sim/finds.ts';
 import { removeBits, tileOriginCell } from '../sim/removal.ts';
@@ -1347,7 +1347,11 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       return need().save();
     },
     freeze(on) {
-      need().manualClock = on;
+      const gm = need();
+      gm.manualClock = on;
+      // What the last real frames left of a tick may be a hair under a whole one, and a hair is what the sums of a
+      // long advance() are out by: now and then a tick more than asked for. From half a tick there never is.
+      if (on) gm['acc'] = DT / 2;
     },
     overlay(mode) {
       if (shifts) shifts.card(mode);

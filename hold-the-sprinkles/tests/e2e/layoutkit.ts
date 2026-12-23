@@ -4,6 +4,7 @@
 
 import type { Page } from '@playwright/test';
 import { ACHIEVEMENTS } from '../../src/content/achievements.ts';
+import { CATALOG } from '../../src/content/catalog.ts';
 import { FINDS } from '../../src/content/finds.ts';
 import { MILESTONES } from '../../src/content/milestones.ts';
 import { TICKETS } from '../../src/content/tickets.ts';
@@ -87,6 +88,11 @@ export interface HudWords {
   piece: string;
   fund: string;
   fork: string;
+  tool: string;
+  /** The pouch's label, and what it holds and can hold at the most (the Glazier's hopper, with everything bought and found). */
+  pouch: string;
+  held: string;
+  cap: string;
   /** The plaque, the find and the milestone with the most words on their cards (indices). */
   plaque: number;
   find: number;
@@ -110,9 +116,15 @@ function wordiest(loc: Locale, ids: readonly string[], prefix: string): number {
 /** The sprinkles on the fullest sales slip: merged pours seldom come to more. */
 const SLIP_N = 9_999_999;
 
+/** The most the Glazier's hopper ever holds: the largest one sold, with what the finds add. */
+const HOPPER = Math.round(
+  FINDS.reduce((m, f) => (f.bonus?.stat === 'hopperCap' ? m * f.bonus.mult : m), Math.max(...CATALOG.filter((i) => i.stat === 'hopperCap').flatMap((i) => i.values ?? []))),
+);
+
 /** The longest words each piece can show in `loc`. */
 export function hudWords(loc: Locale): HudWords {
   const item = longest(loc, named(/^cat\.[a-zA-Z0-9.]+\.name$/));
+  const hopper = HOPPER.toLocaleString(loc === 'tr' ? 'tr' : 'en');
   return {
     hint: longest(loc, HINT_KEYS, { key: 'G', use: 'LMB', name: longest(loc, named(/^party\.[a-zA-Z0-9]+\.name$/)), tool: longest(loc, named(/^tool\.[a-zA-Z0-9]+\.name$/)) }),
     prompt: longest(loc, PROMPT_KEYS, { name: longest(loc, named(/^music\.[a-z]+$/)) }),
@@ -120,6 +132,10 @@ export function hudWords(loc: Locale): HudWords {
     piece: longest(loc, named(/^piece\./)),
     fund: tIn(loc, 'party.next', { money: '$999.9K' }),
     fork: longest(loc, named(/^fork\.(none|faint|warm|warmer|hot|candy)$/)),
+    tool: longest(loc, named(/^tool\.[a-zA-Z0-9]+\.name$/)),
+    pouch: longest(loc, ['hud.pouch', 'hud.hopper', 'hud.hooked']),
+    held: hopper,
+    cap: tIn(loc, 'hud.pouchCap', { cap: hopper }),
     plaque: wordiest(loc, ACHIEVEMENTS.map((a) => a.id), 'ach'),
     find: wordiest(loc, FINDS.map((f) => f.id), 'find'),
     milestone: MILESTONES.reduce((b, _, i) => (tIn(loc, milestoneLineKey(i)).length > tIn(loc, milestoneLineKey(b)).length ? i : b), 0),
@@ -192,6 +208,14 @@ export async function fullHud(page: Page, w: HudWords, banner = false): Promise<
       up('.stat-flash', w.stat);
       up('.reticle-name', w.piece);
       up('.money-fund', w.fund);
+      // the tool card with the longest name (its small line at its widest is toolcard.spec.ts's) and the lane lock on
+      rich(q('.tool-name'), w.tool);
+      q('.tool-lane').classList.remove('hidden');
+      // the pouch's tag with its longest label and the widest count, swollen as it is when full
+      rich(q('.pouch-label'), w.pouch);
+      q('.pouch-held').textContent = w.held;
+      q('.pouch-cap').textContent = w.cap;
+      q('.hud-pouch').classList.add('near', 'full');
       const fork = up('.hud-fork');
       q('.fork-word').textContent = w.fork;
       q('.fork-dial').classList.remove('hidden');

@@ -202,11 +202,12 @@ interface Shown {
   prompt: string;
   reticle: number;
   fill: number;
-  /** The tool's line: whose it is, its numbers (tooldata.ts footStats), the lane lock and the fork's key. */
+  /** The tool's line: whose it is, its numbers (tooldata.ts footStats) and the fork's key. */
   foot: number;
   footStats: Float64Array;
-  footLane: boolean;
   footKey: string;
+  /** The lane lock's sign under the tool's picture. */
+  lane: boolean;
   slots: number;
   label: string;
   /** The Staff Party's next decoration named under the money (-1: none is). */
@@ -215,7 +216,7 @@ interface Shown {
 }
 
 function nothingShown(): Shown {
-  return { remaining: -1, done: NaN, caption: false, money: -1, rate: '', debt: NaN, pouchN: -1, pouchCap: -1, pouchMode: '', tool: -1, prompt: '', reticle: -1, fill: -1, foot: NaN, footStats: new Float64Array(3), footLane: false, footKey: '', slots: -1, label: '', fund: NaN, name: '' };
+  return { remaining: -1, done: NaN, caption: false, money: -1, rate: '', debt: NaN, pouchN: -1, pouchCap: -1, pouchMode: '', tool: -1, prompt: '', reticle: -1, fill: -1, foot: NaN, footStats: new Float64Array(3), footKey: '', lane: false, slots: -1, label: '', fund: NaN, name: '' };
 }
 
 /** Placement refusals the prompt explains. */
@@ -312,9 +313,11 @@ export class Hud {
   private unloadOwed = false;
   private readonly pouchFill: SVGRectElement;
   private readonly pouchLabel: HTMLElement;
-  private readonly pouchCount: HTMLElement;
+  private readonly pouchHeld: HTMLElement;
+  private readonly pouchCap: HTMLElement;
   private readonly tool: HTMLElement;
   private readonly toolPic: HTMLElement;
+  private readonly toolLane: HTMLElement;
   private readonly toolName: HTMLElement;
   private readonly toolFoot: HTMLElement;
   private readonly toolSlots: HTMLElement;
@@ -474,7 +477,11 @@ export class Hud {
     this.pouchFill = this.pouch.querySelector('.pouch-fill') as SVGRectElement;
     const ptext = el('div', 'pouch-text', this.pouch);
     this.pouchLabel = el('div', 'pouch-label', ptext);
-    this.pouchCount = el('div', 'pouch-count', ptext);
+    // what it holds, and in smaller type what it can hold
+    const count = el('div', 'pouch-count', ptext);
+    this.pouchHeld = el('span', 'pouch-held', count);
+    count.append(' ');
+    this.pouchCap = el('span', 'pouch-cap', count);
     this.pouch.addEventListener('animationend', () => this.pouch.classList.remove('bounce'));
     // the slip stands over the pouch, however tall the pouch's words make it (hud.css, --pouch-h)
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => this.root.style.setProperty('--pouch-h', `${this.pouch.offsetHeight}px`)).observe(this.pouch);
@@ -502,8 +509,11 @@ export class Hud {
     // where the display is short the fork's gauge stands over it (hud.css)
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => this.root.style.setProperty('--dock-h', `${dock.offsetHeight}px`)).observe(dock);
     this.tool = el('div', 'hud-tool tag', dock);
-    this.toolPic = el('div', 'tool-pic', this.tool);
+    // its picture, and under it the lane lock's sign while the lock is on
+    const side = el('div', 'tool-side', this.tool);
+    this.toolPic = el('div', 'tool-pic', side);
     this.toolPic.innerHTML = TWEEZERS;
+    this.toolLane = el('div', 'tool-lane hidden', side);
     const ttext = el('div', 'tool-text', this.tool);
     this.toolName = el('div', 'tool-name', ttext);
     this.toolFoot = el('div', 'tool-foot', ttext);
@@ -603,6 +613,8 @@ export class Hud {
     this.counter.setSeparator(getLocale() === 'tr' ? '.' : ',');
     this.moneyLabel.textContent = t('hud.money');
     this.pouchLabel.textContent = t('hud.pouch');
+    this.toolLane.textContent = t('hud.lane');
+    this.toolLane.classList.add('hidden');
     this.coldSkipLabel.textContent = t('hud.skip');
     this.clockLabel.textContent = t('hud.shiftClock');
     this.clockShown = NaN;
@@ -1280,10 +1292,13 @@ export class Hud {
       this.pouchLabel.textContent = t(riding ? 'hud.hopper' : hooked ? 'hud.hooked' : 'hud.pouch');
       this.pouch.classList.toggle('hooked', hooked);
     }
-    if (meterN !== sh.pouchN || meterCap !== sh.pouchCap) {
+    if (meterN !== sh.pouchN) {
       sh.pouchN = meterN;
+      this.pouchHeld.textContent = fmtInt(meterN);
+    }
+    if (meterCap !== sh.pouchCap) {
       sh.pouchCap = meterCap;
-      this.pouchCount.textContent = t('hud.pouchCount', { n: fmtInt(meterN), cap: fmtInt(meterCap) });
+      this.pouchCap.textContent = t('hud.pouchCap', { cap: fmtInt(meterCap) });
     }
     const fill = Math.min(1, meterN / meterCap);
     if (fill !== sh.fill) {
@@ -1312,15 +1327,16 @@ export class Hud {
     }
     footStats(tool, d, this.foot);
     const footKey = forkOut ? f.forkGlyph : '';
-    if (sh.foot !== card || sh.footLane !== f.laneLocked || sh.footKey !== footKey || sh.footStats[0] !== this.foot[0] || sh.footStats[1] !== this.foot[1] || sh.footStats[2] !== this.foot[2]) {
+    if (sh.foot !== card || sh.footKey !== footKey || sh.footStats[0] !== this.foot[0] || sh.footStats[1] !== this.foot[1] || sh.footStats[2] !== this.foot[2]) {
       sh.foot = card;
-      sh.footLane = f.laneLocked;
       sh.footKey = footKey;
       sh.footStats.set(this.foot);
-      let foot = forkOut ? t('hud.foot.fork', { key: footKey }) : toolFoot(tool, d);
-      if (f.laneLocked) foot = t('hud.foot.laneLock', { foot });
       // a key named in the line is drawn as a key cap
-      fillRich(this.toolFoot, foot);
+      fillRich(this.toolFoot, forkOut ? t('hud.foot.fork', { key: footKey }) : toolFoot(tool, d));
+    }
+    if (sh.lane !== f.laneLocked) {
+      sh.lane = f.laneLocked;
+      this.toolLane.classList.toggle('hidden', !f.laneLocked);
     }
     // The tools the player owns, by their number key; the one chosen is marked, also while the fork is out
     // (it comes back to the hand when the fork is put away).

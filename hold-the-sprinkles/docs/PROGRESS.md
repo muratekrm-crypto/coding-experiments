@@ -1044,14 +1044,26 @@ the work does not wait for the answer.
   user asked for (D468): M7-20 (the diner as a real room, and its light; running since 2026-12-23 at about
   06:12 UTC) and after it M7-22 (glaze, candy, shadows, the donut from afar); M7-21 (the tools in the hand
   and the Pass; running since about 07:37 UTC) and after it M7-23 (machines, crew, the giant's hands); then
-  M7-24 (the title, the cold open, the ending). Beside them, in the main session, the whole browser step on
-  main. Then M7-4b; then M7-14, the final independent review, with its findings fixed; last M7-6, `npm ci &&
-  npm run verify` from a clean clone and the final report, and the demo. Done: M7-1, M7-16, M7-15, M7-17,
+  M7-27 (the effects and the aim marks) and M7-24 (the title, the cold open, the ending). Beside them, in
+  the main session, the whole browser step on main. Then M7-4b; then M7-14, the final independent review,
+  with its findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report,
+  and the demo. Done: M7-1, M7-16, M7-15, M7-17,
   LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into another game, D451),
   M7-8 (the graphics preset chosen by a benchmark, D452), M7-19 (six faults seen in the gallery, D453),
   M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461), M7-13 (the known-failure sweep, D462
   and D463), LG-11 (the late prices, D469), M7-25 (a stutter, D470), M7-12 (every budget measured, D471 to
   D473) and M7-26 (the pointer after a quick key or Escape, the drawing order, D474 and D475).
+- Recorded 2026-12-23 at about 11:32 UTC: repairs in the main session, most of them from the whole browser
+  run on da8462de (504 passed, 7 failed, all seven mended here; the timed part is still to run). The pouch's
+  tag could lie over the prompt line at a large text size, or in a small window, while the hose is hooked up
+  (D478); the tool card could be larger than the counter, in Turkish with the Fan Remote, and with the lane
+  lock on (D479): both faults a player could see. Two tests hung on the machine's pace (D476). Firefox and
+  Safari's engine were tried for the first time: the whole shift replays to the same state in both, the
+  shipped build plays in both, and two faults that only they show are mended: a pointer refused in Firefox
+  (D480), and one bad pixel that the bloom spread into a black patch at Last Call on High (D481, with a test
+  that every shader asks only what has an answer). And `docs/BALANCE.md` says what the model players assume
+  and what was changed while tuning, as the brief asks (D477). A sixth graphics job is planned, M7-27: the
+  effects and the aim marks, looked at one by one. `npm run check` passed 11/11 (905 s, beside two jobs).
 - Merged 2026-12-23 at about 08:49 UTC: M7-26 (in the main session, D474 and D475). A quick Tab, Tab goes
   straight back to work, and so does a click right after Escape, which in Chrome had left the player looking
   around by dragging until the next break: a fault a player meets in the first hour, found by pressing a

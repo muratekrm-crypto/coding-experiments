@@ -161,34 +161,34 @@ export const BANK_SECS = 3;
 /** Place a new inlet when the nearest one is farther than this from the work. */
 export const PLACE_DIST = 6;
 /** An inlet with no workable tile this close is "stale" and may be moved. */
-const STALE_DIST = 12;
+export const STALE_DIST = 12;
 /** Without the hookup, move a stale inlet only when the nearest one is this far from the work. */
-const FETCH_DIST = 15;
+export const FETCH_DIST = 15;
 /** With the hookup, keep the work this far inside the hookup range of the nearest inlet. */
 const HOOK_MARGIN = 3;
 /** With the pager, the catalog is opened where the player stands at most this often, seconds. */
-const PAGER_EVERY = 30;
+export const PAGER_EVERY = 30;
 /** Map work that can wait (idle crew, a waiting bot) is done at most this often, seconds. */
-const MAP_EVERY = 60;
+export const MAP_EVERY = 60;
 /** Busbots get blocks whose centre is at least this far from the player's own work, metres. */
 const BOT_CLEAR = 18;
 /**
  * The Glazier works tiles with at least this share of their sprinkles left; the leftovers go to the
  * crew, or are cleaned up on foot by a player with no colony or post to leave them to (D184).
  */
-const RIDE_FRESH = 0.6;
+export const RIDE_FRESH = 0.6;
 /**
  * A player with no colony or post finishes the oldest zone with work left on foot before the
  * Glazier drives on, when what is left there would take the best tool on foot no longer than
  * this, seconds (D52, D165, D184).
  */
-const FINISH_SECS = 120;
+export const FINISH_SECS = 120;
 /** Scraper runs reach at most this many tiles either side of the tile they start from. */
 const RUN_REACH = 4;
 /** Vac and Glazier lanes reach this far either side: long lanes keep the walk back and the turns rare (D184). */
-const LANE_REACH: Record<number, number> = { [TOOL_VAC]: 8, [TOOL_RIDE]: 24 };
+export const LANE_REACH: Record<number, number> = { [TOOL_VAC]: 8, [TOOL_RIDE]: 24 };
 /** A Glazier plan is a band of at most this many tile rows (D184). */
-const RIDE_ROWS = 16;
+export const RIDE_ROWS = 16;
 /** Seconds the Glazier takes to get from one lane plan to the start of the next (a short drive and a turn on the spot). */
 const RIDE_APPROACH = 4;
 /**
@@ -196,13 +196,13 @@ const RIDE_APPROACH = 4;
  * fan and the crew work beside the deck, and a player steers past a strip that is already clear
  * (the fan's GUST_FILL is the same share; D184).
  */
-const LANE_FILL = 0.35;
+export const LANE_FILL = 0.35;
 /** ... its strip is sampled every this many metres along, three across. */
 const LANE_STEP = 1.5;
 /** A waiting bot is given the fullest of this many blocks near the work. */
 const BLOCK_CHOICES = 12;
 /** A colony, a post or the flag goes to the fullest of this many spots that would do (D188). */
-const CREW_CHOICES = 16;
+export const CREW_CHOICES = 16;
 /** Fresh tiles tried as the start of a Glazier plan per look for work (a pocket costs one try). */
 const RIDE_TRIES = 40;
 /** The Glazier looks for its next stretch this many tile columns and rows around it first (about 40 m by 35 m). */
@@ -211,11 +211,11 @@ const NEAR_ROWS = 20;
 /** A lane plan that has not finished in this many seconds is given up (should not happen). */
 const PLAN_LIMIT = 300;
 /** Trips shorter than this (metres) are made straight, without looking for a tube or the zipline. */
-const SHORTCUT_MIN = 20;
+export const SHORTCUT_MIN = 20;
 /** A tube ride or the zipline is taken when the trip by it takes less than this share of going straight. */
-const SHORTCUT_GAIN = 0.75;
+export const SHORTCUT_GAIN = 0.75;
 /** Seconds a boarding costs besides the ride (slowing down, lining up, stepping out). */
-const BOARD_SECS = 3;
+export const BOARD_SECS = 3;
 /** How a trip goes: straight, by tube, by the zipline. */
 const VIA_NONE = 0;
 const VIA_TUBE = 1;
@@ -240,17 +240,17 @@ export const FLY_DETOUR = 10;
 /** A find lying out that the player knows of is fetched within this many metres (the brief's "about 60 m"). */
 export const FIND_DETOUR = 60;
 /** Seen finds are always fetched within this many metres, whatever the habit. */
-const FIND_NEAR = 30;
+export const FIND_NEAR = 30;
 /** With the fork and its needle: a look every this many seconds of work ('all': twice as often). */
-const DOWSE_EVERY = 90;
+export const DOWSE_EVERY = 90;
 /** Seconds the fork is held out for a look. */
-const DOWSE_LOOK = 1.5;
+export const DOWSE_LOOK = 1.5;
 /** A walk after a find, a fly or a dowse is given up after this many seconds. */
 const TRIP_LIMIT = 180;
 /** A ticket is swapped at most once a minute, whatever the rules allow, and a ticket swapped away is kept if it comes back within this many minutes. */
 const SWAP_AGAIN = 10;
 /** The fan: a swath is worth a gust when what it would add is at least this share of a full swath of glaze (gustWorth). */
-const GUST_FILL = 0.35;
+export const GUST_FILL = 0.35;
 /** ... the points it may touch down at are tried on a grid this many metres apart round the player. */
 const GUST_GRID = 4.5;
 /** ... a swath is sampled every this many metres along, three across. */

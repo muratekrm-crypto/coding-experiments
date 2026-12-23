@@ -97,8 +97,13 @@ void main() {
   if (!gl_FrontFacing) n = -n;
   vec3 V = normalize(uCamPos - vWorld);
   vec3 rd = reflect(-V, n);
-  // how much of the room one pixel's reflection takes in (glsl.ts); here, where all four pixels of the quad run
+  // how much of the room one pixel's reflection takes in (glsl.ts), and of the brushed steel's grain; here, where all
+  // four pixels of the quad run
   reflW = fwidth(rd);
+#ifdef BRUSHED
+  float gc = dot(vLocal, uGrainA) + 0.61 * dot(vLocal, uGrainB);
+  float gcW = fwidth(gc);
+#endif
   vec3 albedo = vColor.rgb;
   float gloss = vColor.a;
   bool skin = gloss < 0.0;
@@ -117,7 +122,7 @@ void main() {
   } else {
     float metal = smoothstep(0.8, 0.95, gloss);
     float ndv = max(dot(n, V), 0.0);
-    float fres = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
+    float fres = 0.04 + 0.96 * pow5(1.0 - ndv);
     // the whole room only in what is near a mirror (chrome, the tools' steel); anything rougher shows the
     // room's outline, which is all a blurred reflection keeps (and a large prop costs far less per pixel)
     vec3 spec = uKeyCol * specTerm(n, V, uKeyDir, mix(14.0, 200.0, gloss)) * gloss * 0.5
@@ -130,8 +135,7 @@ void main() {
     vec3 env = metal >= 1.0 ? vec3(0.0) : gloss > 0.7 ? envColorFrom(vWorld, rd, 1.0 - min(gloss, 1.0)) : envLite(rd, 1.0 - gloss);
     vec3 satin = envLite(rd, mix(0.62, 0.3, smoothstep(0.85, 1.0, gloss)));
     satin /= 1.0 + 0.5 * max(satin.r, max(satin.g, satin.b));
-    float gc = dot(vLocal, uGrainA) + 0.61 * dot(vLocal, uGrainB);
-    satin *= 1.0 + (grainHash(floor(gc)) - 0.5) * 0.2 * (1.0 - smoothstep(0.35, 0.9, fwidth(gc)));
+    satin *= 1.0 + (grainHash(floor(gc)) - 0.5) * 0.2 * (1.0 - smoothstep(0.35, 0.9, gcW));
     env = mix(env, satin, metal);
     spec = mix(spec, uKeyCol * specTerm(n, V, uKeyDir, 40.0) * gloss * 0.3 + uFillCol * specTerm(n, V, uFillDir, 24.0) * gloss * 0.1, metal);
 #else

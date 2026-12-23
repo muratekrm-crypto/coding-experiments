@@ -7809,3 +7809,118 @@ Numbered, newest last. One or two sentences of reasoning each.
     32% (Low) and 22% (High) looking down at zone 6, nothing where the room fills the view. The pictures are
     the same but for some dozens of stray pixels where two surfaces are at one depth. On a graphics card the
     gain is not known; a card that sorts what it hides itself has less of one.
+- **D476. Two tests that hung on the machine's pace (M7, in the main session).**
+  - *Seen.* The shift clock's test counted 3,901 ticks in 65 seconds, once: the frames drawn before a test
+    freezes the clock leave a part of a tick over, and when that part is a hair under a whole one, the
+    rounding of a long advance makes one tick more.
+  - *What.* `h.freeze(true)` sets what is left over to half a tick. Worked out for every stretch from half a
+    second to 300 s: from a hair under a tick there is one too many at 5, 6, 10, 12, 15 and 20 frames a
+    second, from half a tick never at 4 to 60. Only the test hook changed; the game counts as it did.
+  - *And* the offline test, which plays the shipped build with real keys, held each step for 90 or 150 ms by
+    the clock: on a machine that draws two or three frames a second most of them began and ended between two
+    frames and were no steps, and it never came back to the sprinkles. A step is now held until the game has
+    drawn a frame with its keys down.
+  - *Rejected:* a tick of tolerance in the tests that count them (it would hide a real one); a longer time
+    limit alone for the offline test.
+- **D477. The balance report says what it rests on (M7, in the main session).**
+  - *Why.* The brief asks that `docs/BALANCE.md` hold "the assumptions about player speed, and what you
+    changed while tuning". It held neither: they lay in the model players' tables and in some sixty
+    decisions.
+  - *What.* `tools/balance/assumptions.ts` writes two sections into every report. The first is the brief's
+    table read from the players the runs use, what the brief leaves open and what was taken for it, the
+    rules of steering with their figures read from the bot, and the two habits taken out again (D469). The
+    second lists what was changed while tuning (rules, prices, how a player steers) and how a band is read
+    where the brief leaves it open, each line with its decision. `tests/tools/report.test.ts` holds the
+    report on file to them.
+  - *Found on the way:* the numbers of the model players themselves were never moved while tuning (every
+    version of `models.ts` read).
+  - *Rejected:* a page written by hand (it goes stale with the next change of a number).
+- **D478. The pouch's tag keeps to its column (M7, in the main session).**
+  - *Seen.* With the hose hooked up, "Hooked up: straight down the tube" made the tag at the bottom right 19
+    rem wide in a column of 16.5: at a text size of 150%, or in a window of 1024 x 600, it lay over the end
+    of a prompt of two lines. A full hopper's count (100,800 / 100,800) was too wide as well. Found by the
+    whole browser run: the layout test puts the longest words on every piece, and had left this one out; it
+    passed while its four-hour shift happened to stand away from an inlet, and since LG-11's prices it
+    stands at one.
+  - *What.* The tag is never wider than its column (a longer label wraps); the label is "Hooked up: down the
+    tube" ("Hortum bağlı: boruya gider"); what the pouch can hold stands in smaller type beside what it
+    holds. The layout tests put up the longest label and the widest count, on a tag swollen as a full
+    pouch's is.
+  - *Rejected:* a narrower prompt line (it would wrap more often for everyone); no label while hooked up (it
+    says why the pouch stays empty).
+- **D479. The tool card stays smaller than the counter, and the lane lock has a sign of its own (M7, in the
+  main session).**
+  - *Seen.* The brief: the sprinkle counter "is the largest element on the heads-up display". In Turkish
+    "Vantilatör Kumandası" broke over two lines, which made the tool card a quarter larger than the counter
+    whenever the Fan Remote was in the hand; and with the lane lock on, "· lane lock" broke the card's small
+    line in two, which made it larger with every tool, by 11% in English and 16% in Turkish. Found while
+    following up D478: the layout test compared the two with whichever tool its shift happened to hold, and
+    never with the lock on.
+  - *What.* The longest name stands on one line at every text size and window, with 0.3 rem to spare (a
+    little less space between its letters, beside the picture and at the card's right edge). The lane lock
+    is a small dark sign under the tool's picture, in the picture's own column, and the small line keeps to
+    the tool's numbers: with every tool, locked or not, the card is at most 97% of the counter's plate
+    (Turkish at 80% text; English 93%). `tests/e2e/toolcard.spec.ts` compares them for each tool in both
+    languages with the lock on, in five windows and text sizes, and the layout tests put up the longest name
+    and the sign.
+  - *On the way:* the first version was measured at 1280 x 800 only, where the name held by a hair; at 125%
+    text and on every larger window it broke. The layout tests found it.
+  - *Rejected:* a shorter Turkish name (the catalog, the handbook and the achievement use it); a larger
+    counter (it would push the hint line down).
+- **D480. Firefox and Safari's engine tried here (M7, in the main session; TECH-006).**
+  - *Why.* The brief: "Target browsers are current desktop Chromium, Firefox and Safari: test in what is
+    installed, avoid features only one engine has unless there is a fallback, and list anything untested".
+    Only Chromium is installed, and every test runs in it. The game was never seen in another engine.
+  - *What was run* (2026-12-23, on the builds of da8462de, outside the project, nothing of it installed in
+    it): a stock Firefox 162.0.2 from its maker, and WebKitGTK 2.52.6 (Safari's engine, as Ubuntu 24.04
+    packs it), both on a virtual screen with software graphics.
+  - *The rules.* The whole log of the reference player's first shift (942,810 ticks, 540 commands, recorded
+    in Node) replayed in the page of each: the state's hash is Node's after each of the 27 parts of ten
+    minutes, in both. `dmath.ts` does what it is for: three engines, one game.
+  - *The shipped build.* In both: the title, the cold open, play, the Supply Locker, the break card, the
+    shift offered again after a reload, and nothing said in the console. In a real Firefox window, with real
+    keys and clicks: unaccelerated movement is refused and the plain request granted, Escape is a break, a
+    click gives the pointer back, a screen lets go of it and gives it back when its key closes it. WebKitGTK
+    gives the pointer too. With a real mouse, on the test build: six sprinkles plucked in Firefox and five
+    in WebKitGTK, each one off the counter and in the pouch.
+  - *Pictures.* Both drew the shift at five minutes, two hours, four hours and Last Call on High, and at two
+    hours on Medium and Low: Chromium's pictures over again, but for a black patch at Last Call on High in
+    both (D481).
+  - *Found, and mended.* A click that reached the page before its window had the focus was refused the
+    pointer ("The document is not focused"), and the game took Firefox for a browser without one: the view
+    turned by dragging until the next break. That refusal (`WrongDocumentError`) is asked again, six times
+    in a second, before dragging takes over (`src/platform/input.ts`; `tests/e2e/locks.lock.spec.ts`).
+  - *The features used.* The type checker's own names for every browser object, method and event the game
+    touches (663 of them in 202 files) and every property, value and selector of the stylesheets, looked up
+    in MDN's compatibility tables of 2026-12-17: what one of the three lacks has a fallback (idle time, the
+    keyboard's layout, unaccelerated movement) or is used by the test hooks alone (an offline audio clock
+    that can be stopped).
+  - *Not tested:* Safari itself, which runs on Apple's systems only; sound and a gamepad in either; any
+    browser on real graphics hardware.
+  - *Rejected:* the two among the checks (neither is installed, and the project fetches nothing but its npm
+    packages).
+- **D481. No pixel without a number (M7, in the main session).**
+  - *Seen.* At Last Call on High a black patch with eight sides at the right, 7% of the picture, in Firefox
+    and in Safari's engine. Never in Chromium.
+  - *Cause.* One pixel. At the frosting's lip the glaze's shader asked how much the mirrored view turns from
+    one pixel to the next (`fwidth`) after its neighbour, on bare dough, had left the shader; what a driver
+    answers then is anybody's guess, and here it was no number at all. The bloom took that one pixel into
+    its small pictures and spread it over some 70,000.
+  - *What.* A difference between pixels is asked for before any way out of the shader and outside every
+    branch, or through `turning()`, which takes what is no number for a great turn. No shader calls `pow()`:
+    `power()` takes less than nothing for nothing, and `pow5()` multiplies, as one minus a cosine is a hair
+    under nothing where a surface faces the eye, and the power of that is undefined. And the bloom and the
+    last pass read every pixel through `sane()`, so that a bad one, should there be one again, stays one
+    pixel.
+  - *The test.* No picture taken here can show it: the software renderer under Chromium answers with
+    something harmless. So `tests/e2e/numbers.spec.ts` reads the text of every shader for both rules, and
+    draws twenty scenes, from the first look to the party, on High and on Low, with each shader made to note
+    every question without an answer (a power of less than nothing, the direction of nothing, light that is
+    no number) and every draw call read back by itself; it also fails when a shader is drawn in none of
+    them, so a new kind of thing on screen needs its place there.
+  - *And nothing is passed on `flat`* from the corners of a triangle: WebGL takes that from the last corner,
+    Direct3D 11 and Metal from the first, and Chrome makes up for it with a geometry shader on Windows and
+    with index lists written anew on Macs, for every such draw. The same test looks for it.
+  - *Seen again* in both engines after the change: no patch, and nothing in the console.
+  - *Rejected:* the guard in the last passes alone (Low draws without them, and the bad pixel would stay); a
+    second engine among the checks (D480).

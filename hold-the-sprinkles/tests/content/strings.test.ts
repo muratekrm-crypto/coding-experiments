@@ -25,7 +25,7 @@ const tr = TR as Record<string, string>;
 const placeholders = (s: string): string[] => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
 /** Strings that are the same in both languages on purpose: templates with no words of their own (their numbers are formatted for each language). */
-const SAME_IN_BOTH = new Set(['hud.pouchCount', 'hud.stat', 'ticket.progress', 'ticket.colourOrder', 'fmt.list', 'lf.zoneCount', 'unit.cm', 'unit.m', 'unit.km', 'unit.mult', 'unit.deg', 'find.bonus', 'find.cash', 'hb.ctl.none']);
+const SAME_IN_BOTH = new Set(['hud.pouchCap', 'hud.stat', 'ticket.progress', 'ticket.colourOrder', 'fmt.list', 'lf.zoneCount', 'unit.cm', 'unit.m', 'unit.km', 'unit.mult', 'unit.deg', 'find.bonus', 'find.cash', 'hb.ctl.none']);
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((f) => {
@@ -170,7 +170,8 @@ describe('string table', () => {
 
   it('never lets a number leave its unit on the tool card: a line may break only after a dot between two parts (M7-19)', () => {
     const keys = Object.keys(en).filter((k) => k.startsWith('hud.foot.'));
-    expect(keys.length).toBeGreaterThanOrEqual(8);
+    // (the six tools and the fork; the lane lock has a sign of its own, D479)
+    expect(keys.length).toBeGreaterThanOrEqual(7);
     for (const [lang, table] of [['en', en], ['tr', tr]] as const)
       for (const k of keys) {
         // the parts as an ordinary space leaves them: a part with a number in it is held together with no-break spaces

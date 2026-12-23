@@ -274,7 +274,8 @@ out vec4 fragColor;
 void main() {
   vec3 n = normalize(vN);
   vec3 V = normalize(uCamPos - vWorld);
-  float rim = pow(1.0 - abs(dot(n, V)), 2.0);
+  float rim = 1.0 - abs(dot(n, V));
+  rim *= rim;
   // slow bands rising through it, so it reads as "not there yet" even when still
   float band = 0.5 + 0.5 * sin(vZ * 60.0 - uTime * 3.0);
   vec3 col = uGhostCol * (0.75 + 0.7 * rim + 0.15 * band);

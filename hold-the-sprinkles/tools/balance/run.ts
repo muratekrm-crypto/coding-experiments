@@ -29,6 +29,7 @@ import { HOUSE_SEED } from '../../src/content/zones.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { MODE_FIRST, MODE_NO_CREW, MODE_SECONDS } from '../../src/sim/modes.ts';
 import { machine, record, shown } from '../budgets.ts';
+import { assumptions, tuning } from './assumptions.ts';
 import {
   CATALOG_LEVELS,
   DRAWS,
@@ -453,7 +454,8 @@ async function matrix(): Promise<void> {
     `- Two of three (D237): every player whose run depends on its coin (${players.filter((m) => COIN_PLAYERS.has(m)).join(', ')}) plays draws ${DRAWS.join(', ')} of its coin on every seed, and a band judged on one seed's run is met there when at least two of that seed's three runs meet it; a band read on the seeds pooled is pooled at each draw and met when at least two of the three draws' pools meet it. The players that flip no coin (${players.filter((m) => !COIN_PLAYERS.has(m)).join(', ')}) play one run, which is every draw of theirs; a finishing band sets it against each of the reference's three runs.`,
   );
   L.push(`- Gated bands: ${failed === 0 ? '**all met on every seed**' : `**${failed} missed**`}. Reported bands are shown with their result but do not fail the run yet; the reason is given with each.`);
-  L.push(`- CSV: \`docs/balance/runs.csv\` (one row per run), \`purchases.csv\` (with the reason for each), \`samples.csv\` (one row a minute), \`policies.csv\` (the matrix against the reference), \`summary.csv\`. The previous report is kept as \`docs/balance/BALANCE.previous.md\`.`, '');
+  L.push(`- CSV: \`docs/balance/runs.csv\` (one row per run), \`purchases.csv\` (with the reason for each), \`samples.csv\` (one row a minute), \`policies.csv\` (the matrix against the reference), \`summary.csv\`. The previous report is kept as \`docs/balance/BALANCE.previous.md\`.`);
+  L.push('- What the model players are taken to be able to do, and what was changed while tuning, are the two sections before the last.', '');
 
   L.push('## Reference player (steady), every seed', '');
   L.push(`Each cell holds the seed's three runs, draws ${DRAWS.join(', ')} in order: a run that missed the band is in bold, and the count is how many of the three met it. A band is met on a seed when two or three of its runs meet it (D237).`, '');
@@ -623,6 +625,9 @@ async function matrix(): Promise<void> {
   L.push('');
   const pbAll = paybacks(house).filter((p) => Number.isFinite(p.s));
   L.push(`Median gap between purchases: ${median(purchaseGaps(house, 0, 1800)).toFixed(0)} s in the first 30 minutes, ${median(purchaseGaps(house, 1800, house.secs)).toFixed(0)} s after. Median payback of the levels whose worth is income: ${fmtMin(median(pbAll.map((p) => p.s)))}.`, '');
+
+  // what the players are taken to be able to do, and what was tuned (docs/SPEC.md, "Deliverables")
+  L.push(...assumptions(), ...tuning());
 
   L.push('## Changes since the previous report', '');
   const changed = Object.keys(summary).filter((k) => before[k] !== undefined && before[k] !== summary[k]);

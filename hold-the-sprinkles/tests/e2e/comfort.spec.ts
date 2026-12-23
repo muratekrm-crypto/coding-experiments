@@ -1421,7 +1421,7 @@ test("the page hidden stops the player's own tools, whatever is toggled or locke
   /** What the player has taken and earned and where they stand: unchanged while the page is hidden (the world's tick moves on). */
   const theirs = (m: Mine) => ({ plucked: m.plucked, pouchN: m.pouchN, money: m.money, removedBy: m.removedBy, u: m.player.u, v: m.player.v, dist: m.player.dist });
   const using = (m: Mine): boolean => (m.buttons & BTN_USE) !== 0;
-  const foot = page.locator('.tool-foot');
+  const lane = page.locator('.hud-tool .tool-lane');
 
   // --- the tool toggled on ---
   await openSettingsFromBreak(page);
@@ -1471,7 +1471,8 @@ test("the page hidden stops the player's own tools, whatever is toggled or locke
   // --- the lane lock and auto-walk on ---
   await page.keyboard.press('KeyC');
   await tick(page);
-  await expect(foot).toContainText('lane lock');
+  await expect(lane).toBeVisible();
+  await expect(lane).toHaveText('Lane lock');
   await page.keyboard.press('KeyZ');
   await tick(page, 1);
   const f0 = await mine();
@@ -1489,13 +1490,13 @@ test("the page hidden stops the player's own tools, whatever is toggled or locke
   const g2 = await mine();
   expect(g2.tick - g.tick).toBeGreaterThanOrEqual(120);
   expect(theirs(g2)).toEqual(theirs(g));
-  await expect(foot).not.toContainText('lane lock');
+  await expect(lane).toBeHidden();
   // shown again: no auto-walk (standing still with no key held) and no lane lock (the walk follows the view again)
   await back();
   await tick(page, 1);
   const h = await mine();
   expect(theirs(h)).toEqual(theirs(g));
-  await expect(foot).not.toContainText('lane lock');
+  await expect(lane).toBeHidden();
   await page.keyboard.down('KeyW');
   await tick(page, 0.3);
   await drag(page, 400, 0, { frames: 2 });

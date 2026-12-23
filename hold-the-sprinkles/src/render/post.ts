@@ -82,9 +82,20 @@ void main() {
 }
 `;
 
+/**
+ * The scene as the passes read it. A pixel whose light is no number (or without end) would be spread by every blur
+ * below: one such pixel, beside the glaze's lip, was a black patch 300 pixels across in two browsers (D481).
+ * Here it counts as dark, or as bright as half floats go, and stays one pixel. (mix with a bool picks a value, it does
+ * not multiply; and nothing the game draws is meant to be darker than nothing.)
+ */
+const SANE = /* glsl */ `
+vec3 sane(vec3 c) { return mix(vec3(0.0), min(c, vec3(65504.0)), greaterThan(c, vec3(0.0))); }
+`;
+
 /** The first step down: only the light above the threshold, each tap weighted against fireflies. */
 const PREFILTER = /* glsl */ `
 ${HEADER}
+${SANE}
 in vec2 vUv;
 out vec4 fragColor;
 uniform sampler2D uSrc;
@@ -105,7 +116,7 @@ vec3 bright(vec3 c) {
   return m > uCurve.z ? c * (uCurve.z / m) : c;
 }
 vec3 tap(vec2 uv) {
-  vec3 c = bright(texture(uSrc, uv).rgb);
+  vec3 c = bright(sane(texture(uSrc, uv).rgb));
   // Karis: a lone very bright texel does not flicker as the view moves
   return c / (1.0 + max(max(c.r, c.g), c.b));
 }
@@ -121,15 +132,16 @@ void main() {
 
 const DOWN = /* glsl */ `
 ${HEADER}
+${SANE}
 in vec2 vUv;
 out vec4 fragColor;
 uniform sampler2D uSrc;
 uniform vec2 uTexel;
 void main() {
   vec2 h = uTexel;
-  vec3 s = texture(uSrc, vUv).rgb * 4.0;
-  s += texture(uSrc, vUv - h).rgb + texture(uSrc, vUv + h).rgb;
-  s += texture(uSrc, vUv + vec2(h.x, -h.y)).rgb + texture(uSrc, vUv - vec2(h.x, -h.y)).rgb;
+  vec3 s = sane(texture(uSrc, vUv).rgb) * 4.0;
+  s += sane(texture(uSrc, vUv - h).rgb) + sane(texture(uSrc, vUv + h).rgb);
+  s += sane(texture(uSrc, vUv + vec2(h.x, -h.y)).rgb) + sane(texture(uSrc, vUv - vec2(h.x, -h.y)).rgb);
   fragColor = vec4(s / 8.0, 1.0);
 }
 `;
@@ -154,6 +166,7 @@ void main() {
 
 const COMPOSITE = /* glsl */ `
 ${HEADER}
+${SANE}
 ${OUTPUT}
 in vec2 vUv;
 out vec4 fragColor;
@@ -180,7 +193,7 @@ vec3 tiltShift(vec3 sharp) {
   return mix(b, texture(uLv3, vUv).rgb, min(lv - 2.0, 1.0));
 }
 void main() {
-  vec3 hdr = tiltShift(texture(uScene, vUv).rgb);
+  vec3 hdr = tiltShift(sane(texture(uScene, vUv).rgb));
   // the bloom was taken after exposure: bring it back to the scene's units
   hdr += texture(uBloom, vUv).rgb * (uBloomK / max(uExposure, 1e-3));
   vec3 c = displayColour(hdr, uExposure, uBrightness);

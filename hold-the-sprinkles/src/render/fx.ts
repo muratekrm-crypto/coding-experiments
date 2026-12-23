@@ -348,7 +348,7 @@ void main() {
   // A soft pink puff with six short rays, brightest at once and gone in a moment.
   float r = length(vP);
   float a = atan(vP.y, vP.x);
-  float rays = pow(max(0.0, cos(a * 3.0)), 18.0) * max(0.0, 1.0 - r) * 0.8;
+  float rays = power(max(0.0, cos(a * 3.0)), 18.0) * max(0.0, 1.0 - r) * 0.8;
   float core = exp(-r * r * 9.0);
   float fade = (1.0 - vLife) * (1.0 - vLife);
   vec3 col = mix(vec3(1.0, 0.42, 0.7), vec3(1.0), core * 0.6) * (core + rays) * fade * 1.8;

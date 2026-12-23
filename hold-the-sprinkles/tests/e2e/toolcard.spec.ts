@@ -2,6 +2,8 @@
 // tool's stands on one line, in English and Turkish, at every value the game can give it: every level of the
 // catalog's items for that tool, with and without the finds that better it. The Fan Remote's broke "every 8 / s".
 // (That a number never leaves its unit, wherever a line does break, is held by tests/content/strings.test.ts.)
+// And the card itself: with any tool in the hand its name stands on one line and the card is smaller than the
+// sprinkle counter, the largest thing on the display (UI-004), also while the lane lock's sign is up.
 
 import { CATALOG } from '../../src/content/catalog.ts';
 import { FINDS } from '../../src/content/finds.ts';
@@ -108,3 +110,53 @@ for (const [w, h] of [
     }
     expect(broken).toEqual({});
   });
+
+/** The windows and text sizes the card is measured at: the text's own size on screen is what may break a name in two. */
+const CARD_SIZES = [
+  [1280, 800, 100],
+  [1280, 720, 125],
+  [1280, 720, 150],
+  [1920, 1080, 100],
+  [2560, 1440, 100],
+] as const;
+
+test('with any tool in the hand, and the lane lock on, the card has its name on one line and is smaller than the counter, in English and Turkish, at every text size (UI-004, CMF-030)', async ({ page }) => {
+  await staged(page, LATE);
+  // at work: the lane lock's key is heard only there
+  await page.evaluate(() => window.__hts!.overlay('prompt'));
+  await page.click('.overlay');
+  await expect.poll(() => page.evaluate(() => window.__hts!.state().context)).toBe('play');
+  await page.keyboard.press('KeyC');
+  const found: string[] = [];
+  let seen = 0;
+  for (const [w, h, textScale] of CARD_SIZES) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.evaluate((ts) => window.__hts!.settings({ textScale: ts }), textScale);
+    for (const lang of ['en', 'tr'] as Locale[]) {
+      await page.evaluate((l) => window.__hts!.locale(l), lang);
+      for (let tool = 0; tool < TOOLS.length; tool++) {
+        await page.evaluate((tool) => {
+          window.__hts!.command({ t: 'tool', tool });
+          window.__hts!.advance(0.2, 10, { noDraw: true });
+        }, tool);
+        await page.evaluate(() => document.fonts.ready.then(() => undefined));
+        const look = await page.evaluate(() => {
+          const at = (s: string): HTMLElement => document.querySelector<HTMLElement>(s)!;
+          const area = (s: string): number => at(s).getBoundingClientRect().width * at(s).getBoundingClientRect().height;
+          const name = at('.tool-name');
+          const words = document.createRange();
+          words.selectNodeContents(name);
+          const tall = words.getBoundingClientRect().height;
+          words.setEnd(name.firstChild!, 1);
+          return { name: name.textContent, lines: Math.round(tall / words.getBoundingClientRect().height), lane: at('.tool-lane').checkVisibility(), card: Math.round(area('.hud-tool')), counter: Math.round(area('.hud-counter')) };
+        });
+        const where = `${w} x ${h} at ${textScale}%, ${lang}, ${look.name}`;
+        expect(look.lane, `${where}: the lane lock's sign`).toBe(true);
+        seen++;
+        if (look.lines !== 1 || look.card >= look.counter) found.push(`${where}: ${look.lines} lines, ${look.card} px\u00b2 against the counter's ${look.counter}`);
+      }
+    }
+  }
+  expect(seen).toBe(CARD_SIZES.length * 2 * TOOLS.length);
+  expect(found).toEqual([]);
+});

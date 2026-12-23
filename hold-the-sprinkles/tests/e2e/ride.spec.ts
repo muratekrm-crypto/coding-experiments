@@ -127,7 +127,7 @@ test('the M3 lines: hooked up near an inlet, the tube at an inlet with the pass,
   const label = page.locator('.pouch-label');
 
   // by an inlet: hooked up, and Interact rides the tube from here
-  await expect(label).toHaveText('Hooked up: straight down the tube');
+  await expect(label).toHaveText('Hooked up: down the tube');
   await expect(prompt).toContainText('Ride the tube: pick where on the map');
   await expect(prompt).toHaveClass(/show/);
 

@@ -210,8 +210,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   in the README's map. *Ran 2026-12-22, merged* (job M7-5; D450): thirteen pictures, and a spec that takes
   them again on request; the six faults they showed are M7-19's (fixed, D453).
 - **M7-6** `npm ci && npm run verify` from a clean clone, and the final report. Before it the screenshot
-  matrix and the gallery are taken again from the final build and looked at; the gallery's Last Call
-  (picture 10) needs a new place to stand first, as nothing is left where it stands now (since M7-13).
+  matrix, the gallery and the layout pictures (`HTS_LAYOUT_SHOTS=1`) are taken again from the final build
+  and looked at; the gallery's Last Call (picture 10) needs a new place to stand first, as nothing is left
+  where it stands now (since M7-13); and Firefox and WebKitGTK draw and play the final build once more, as
+  the graphics jobs bring new shaders (D480).
 - **M7-15** Three tests the M6 exit's sweep found missing (job M6-25a): a catalog row nearly affordable,
   seen on screen (ECO-020: every other state of a row is in a picture); a held mouse button or key buying
   again, and the locker's page and scroll kept when it is closed and opened (ECO-021: only the pad's A held
@@ -394,6 +396,12 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   the donut at its best, the cold open's pull-back that shows it whole, and the ending, composed as pictures
   with what the jobs before it built; the compass strip, a dark bar with nothing on it in the first minutes,
   looked at too.
+- **M7-27** The short-lived things (D468; after M7-22, may run beside M7-24): pops, dust, crumbs, the
+  streams of the vac and the pour, a tile's gloss wipe, the gust, and the marks that show where a tool will
+  work. Seen in still pictures on High on 2026-12-23: the brush leaves a plain circle under a flat white
+  wash, the gloss wipe is a pale square with hard edges, a popping candy goes off in a few small stars, the
+  vac's and the scraper's marks are thin white lines, and the fan's strip lies as a white haze over half of
+  the view.
 - **M7-25** The stutter when an order ticket is dealt late in a shift: found by a profile of the whole
   shift, in processor time (the main session, 2026-12-23). *Ran 2026-12-23 in the main session, merged*
   (D470).
@@ -627,7 +635,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
    one slot, and after them M7-11, which writes only proposals for the ledger and so runs beside any job,
    and M7-13; M7-1, M7-16, M7-15, M7-17, M7-18, M7-8 and M7-10 in the other, and after them LG-11 (the late
    prices, D456) and M7-12, which uses what M7-10 builds; then the graphics pass the user asked for (D468):
-   M7-20 and after it M7-22, beside them M7-21 and after it M7-23, then M7-24; then M7-4b; then M7-14 (the
-   final review) with its findings fixed; last M7-6 (`npm ci && npm run verify` from a clean clone, and the
-   final report) and the demo. M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6 exit (D391).
+   M7-20 and after it M7-22, beside them M7-21 and after it M7-23, then M7-27 and M7-24; then M7-4b; then
+   M7-14 (the final review) with its findings fixed; last M7-6 (`npm ci && npm run verify` from a clean
+   clone, and the final report) and the demo. M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6 exit
+   (D391).
 5. Stretch goals S-1 to S-4, only after every check passes.

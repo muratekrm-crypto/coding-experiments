@@ -1,0 +1,117 @@
+// No shader asks for what has no answer (D481; strict.ts says what that is and why no picture taken here would show it).
+//
+// The page is opened with every shader made to note such a question. First their text is read: no difference between
+// pixels where one of them may have left the shader, no power but through power() and pow5() (src/render/glsl.ts), and,
+// while they are read, nothing passed on `flat`: WebGL takes that from a triangle's last corner, Direct3D 11 and Metal
+// from the first, and Chrome makes up for it with a geometry shader or with index lists written anew for every such draw.
+// Then a shift is staged from its first minutes to the party, everything the game draws somewhere in it, and in one
+// frame of each scene every draw call must come without a note. Every shader has to have been drawn by the end: a new
+// kind of thing on screen needs its place in a scene here.
+//
+// With HTS_STRICT_OUT=<folder> the shaders that asked are written there, by their numbers.
+
+import { mkdirSync, writeFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
+import { ENDING_SHOW } from '../../src/content/ending.ts';
+import { DRIP_SHOW, MOMENTS } from '../../src/content/moments.ts';
+import { PARTY, partyMc } from '../../src/content/party.ts';
+import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
+import { BTN_GUST, BTN_POUR, BTN_USE } from '../../src/sim/state.ts';
+import { expect, test } from './fixtures.ts';
+import { noPainting } from './paint.ts';
+import { LAST_ONE, PLUCK } from './stage.ts';
+import { barePowers, strayDifferences, strictShaders } from './strict.ts';
+
+const HELP = `
+  const USE = ${BTN_USE}, POUR = ${BTN_POUR}, GUST = ${BTN_GUST}, R = ${R_MAJOR}, r = ${R_TUBE};
+  // n frames of a sixtieth of a second with these buttons held
+  const hold = (n, buttons, mf = 0, turn = 0) => {
+    for (let i = 0; i < n; i++) {
+      const c = h.state().camera;
+      h.play(1, { mf, yaw: c.yaw + turn, aimYaw: c.yaw + turn, aimPitch: c.pitch, buttons }, 1 / 60);
+    }
+  };
+  const from = (name) => { h.fixture(name); h.overlay('none'); };
+  const tool = (n) => h.command({ t: 'tool', tool: n });
+  // the nearest piece in reach under the reticle
+  const aim = () => {
+    const t = h.nearestTarget();
+    if (!t) throw new Error('nothing within reach');
+    h.look(t.yaw, t.pitch);
+    h.advance(0.2, 10);
+  };
+`;
+
+/** What is on screen, and how it comes there; each goes on from the one before it. */
+const SCENES: readonly (readonly [string, string])[] = [
+  ['the first look at the Pass', ''],
+  ['a find on the glaze', `h.uncoverFind(0, 'crew'); const at = h.findsView(0).lies; h.teleport(at[0] + 1.5 / R, at[1]); h.lookAt(at[0], at[1], 0.1); h.advance(1, 10);`],
+  ['a sprinkle plucked', `from('5min'); tool(0); aim(); hold(4, USE);`],
+  ['brushed', `from('30min'); tool(1); aim(); hold(20, USE, 0, 0.01);`],
+  ['poured out at the Pass', `hold(90, USE, 0.6, 0.02); h.teleport(-0.7 / R, 0.7 / r); h.lookAt(-1.6 / R, -0.5 / r, 0.55); h.advance(0.5, 10); hold(20, POUR);`],
+  ['a drip from the mug on its way', `h.momentNow('mugDrip'); h.advance(1 / 60, 60); const at = h.momentsView().dripAt; h.lookAt(at[0], at[1]); h.advance(${DRIP_SHOW.detach}, 10);`],
+  ['the coffee spilt', `h.advance(${MOMENTS.find((m) => m.id === 'mugDrip')!.params.landSecs - DRIP_SHOW.detach + 0.2}, 20);`],
+  ['the housefly on its way in', `h.momentNow('housefly'); h.advance(0.25, 60); const f = h.momentsView().fly; h.lookAt(f.u, f.v); h.look(h.state().camera.yaw, 0); h.advance(1 / 60, 60);`],
+  ['popping candy set off, with the patterns on', `from('2h'); h.settings({ colourblind: true, patterns: true }); tool(0); const c = h.candyPiece(0, 0, 30); h.teleport(c.u + 1.3 / R, c.v); h.lookAt(c.u, c.v); h.advance(0.5, 10); hold(8, USE); hold(6, 0);`],
+  ['an inlet in the hand', `h.settings({ colourblind: false, patterns: false }); h.teleport(7 / R, 1.5 / r); h.look(0, -0.55); h.startPlacing('inlet'); h.advance(0.3, 6);`],
+  ['the vac at work', `from('2h'); tool(3); h.look(0.4, -0.45); hold(30, USE, 0.5);`],
+  ['on the Glazier, seen from behind', `from('3h'); tool(4); h.advance(1, 10); hold(20, USE, 1);`],
+  ['a zone finished', `for (let i = 0; i < 1200 && h.feedback().confettiAlive === 0; i++) h.drive(1, { fps: 2 }); if (!h.feedback().confettiAlive) throw new Error('no zone finished in twenty minutes');`],
+  ['a gust of the fan', `from('4h'); tool(5); h.teleport(h.state().player.u, 0.5); h.look(0, -0.2); h.advance(0.5, 10); hold(1, GUST); hold(12, 0); if (!h.state().fan.going) throw new Error('no gust: ' + h.state().fan.plan.why);`],
+  ["at the frosting's edge", `h.teleport(0.4, 1.95); h.look(1.2, -0.35); h.advance(0.5, 10);`],
+  ['Last Call', `from('lastCall'); for (let i = 0; i < 300 && h.state().lastCall < 0; i++) h.advance(0.1, 10); h.advance(1, 10); if (h.render().beacons < 1) throw new Error('no beacons');`],
+  ['the last one, with every decoration paid for', `${LAST_ONE}; h.grant(${partyMc(PARTY.length - 1)});`],
+  ['the bell is due', PLUCK],
+  ['the plate lifted, the party under way', `h.command({ t: 'bell' }); h.advance(${(ENDING_SHOW.up + ENDING_SHOW.lower) / 2}, 10);`],
+  ['the party after it', `h.advance(${ENDING_SHOW.ticket - ENDING_SHOW.lower}, 10);`],
+];
+
+/** A shader by what comes into it. */
+const nameOf = (source: string): string => (source.match(/^in [^;]+/gm) ?? []).join(', ') + ' ... ' + (source.match(/^uniform \w+ \w+/gm) ?? []).slice(-3).join(', ');
+
+async function look(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const w = window as unknown as { __noPaint: boolean };
+    w.__noPaint = false;
+    window.__strict.on = true;
+    window.__hts!.draw();
+    window.__strict.on = false;
+    w.__noPaint = true;
+  });
+}
+
+for (const preset of ['high', 'low'] as const)
+  test(`every draw call of a shift, from the first look to the party, asks its shader only what has an answer (${preset})`, async ({ page }) => {
+    test.setTimeout(1_200_000);
+    await noPainting(page, { fromTheStart: true });
+    await page.addInitScript(strictShaders);
+    await page.goto(`./?test=1&fresh&preset=${preset}`);
+    await page.waitForFunction(() => window.__hts?.ready === true && window.__hts.compiled(), null, { timeout: 180_000 });
+    const { sources, plain } = await page.evaluate(() => window.__strict);
+    expect(sources.length, 'shaders').toBeGreaterThan(12);
+    expect(plain.map(nameOf), 'shaders that could not be made to note anything').toEqual([]);
+    for (const s of sources) {
+      expect(strayDifferences(s), `differences between pixels that may have parted: ${nameOf(s)}`).toEqual([]);
+      expect(barePowers(s), `powers of their own: ${nameOf(s)}`).toEqual([]);
+      expect(s.match(/^\s*flat\s.*/gm) ?? [], `passed on flat: ${nameOf(s)}`).toEqual([]);
+    }
+
+    await page.evaluate(() => window.__hts!.freeze(true));
+    const faults: string[] = [];
+    for (const [what, code] of SCENES) {
+      await page.evaluate(([help, code]) => new Function('h', help + code)(window.__hts!), [HELP, code]);
+      await look(page);
+      const found = await page.evaluate(() => window.__strict.found.splice(0));
+      for (const f of found) {
+        faults.push(`${what}: ${f.asked.join(', ')}; ${f.pixels} pixels, the first at ${f.at.join(' and ')}; shader ${f.shader}: ${nameOf(sources[f.shader] ?? '')}`);
+        const out = process.env.HTS_STRICT_OUT;
+        if (out) {
+          mkdirSync(out, { recursive: true });
+          writeFileSync(`${out}/${preset}-${f.shader}.frag`, sources[f.shader] ?? '');
+        }
+      }
+    }
+    expect(faults).toEqual([]);
+    const drawn = await page.evaluate(() => window.__strict.drawn);
+    expect(sources.filter((_, k) => !drawn.includes(k)).map(nameOf), 'shaders that no scene here drew').toEqual([]);
+  });
