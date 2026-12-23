@@ -7,6 +7,9 @@ import { HEADINGS } from './book.ts';
 import type { Story } from './engine.ts';
 import type { PersonId, Src, ThingId } from './types.ts';
 
+/** Without the marks of the printer: {id|words}, _words_, *words*, ^words^. */
+export const unmarked = (text: string): string => text.replace(/\{[\w-]*~?\|([^{}]*)\}/g, '$1').replace(/(?<!\\)[*_^]/g, '').replace(/\\(.)/g, '$1');
+
 export interface Spot { src: Src; text: string; low?: string }
 
 /** Everything on one thing, person, slip ('slip:c01.sidney') or in the room ('room') that can be pointed at now. */
@@ -21,7 +24,7 @@ export function spotsOf(story: Story, root: string): Spot[] {
   const shut = Object.entries(ix.things.get(root)?.parts ?? {}).filter(([part]) => !save.things[root]?.open.includes(part)).flatMap(([, p]) => p.shows ?? []);
   return regions.filter(r => !shut.includes(r)).map(r => {
     const low = strings.get(`${root}.${r}.low`);
-    return { src: `${root}#${r}`, text: strings.get(`${root}.${r}`) ?? '', ...(low === undefined ? {} : { low }) };
+    return { src: `${root}#${r}`, text: unmarked(strings.get(`${root}.${r}`) ?? ix.inner.get(`${root}.${r}`) ?? ''), ...(low === undefined ? {} : { low }) };
   });
 }
 

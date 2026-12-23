@@ -56,3 +56,32 @@ Thin gold, worn flat on one side, one nick; **a wisp of faded blue ribbon in the
 **Ninety-day shelf** (gifts, each with one movement): grey overcoat; brass ring in a matchbox; girl's boots size 3 (laces); tin whistle (sounds when clicked); thick spectacles in a case; working umbrella (opens); hot water bottle.
 **Desk:** counter bell that sticks (first press dull, second clear), telephone with receiver, lamp with bead chain, tube with brass flap, ball of white string (gets smaller every day), stamps RELEASED and REFUSED, pencil, nameplate W. ASKEW held by two screws, spike, tear-off calendar.
 **Cupboard,** closed: inside the door on two hooks a blue enamel plate **RESERVED**, white letters, a chip beside the D; brooms; paper bags.
+
+## Names (contract between things, papers, people and case files)
+
+A spot exists because it has a string; pictures use the same names. Nobody renames these alone. More regions are welcome. Lines of a paper are `p1`, `p2` …; words that matter are marked inside the text: `{end|and I}`.
+
+| Thing or paper | Its file of words | Regions the cases rely on |
+|---|---|---|
+| `c01.teeth` | c01.json | `gold` `front` `molars` `gap` `springs` `plate` `maker` `chip` `tag` |
+| `c02.coat` | c02.json | `buttons` `odd1` `odd2` `cuff` `cuffleft` `collar` `lining` `mend` `hanger` `label` `hem` `tag` |
+| `c02.letter` | papers1.json | `day` (Sunday) `dear` (Dear Tom) `end` (the last words) `empty` (everything below them) `blot` `back` `fold` |
+| `c02.mints` | papers1.json | `print` `inside` |
+| `c03.ring` | c03.json | `n` `j` `day` (the 14) `four` (its 4; low lamp: the 5) `rest` (6·84) `nick` `ribbon` `flat` `outside` `mark` `tag` |
+| `courier.1030` (Saturday's paper, on the spike) | papers1.json | `ring` (the notice), inside it `initials` and `date`; `teeth` `umbrellas` `fares` `lanterns` and one per advertisement |
+| `find.case` | finds.json | `letters` `corner` `lid` (wet one: `scratch` too) `back` `hinge` `thread` `inside` `bands` `cigarettes` |
+| `find.case.card` | papers1.json | `name` `trade` `address` |
+| `find.case.ticket` | papers1.json | `line` `fare` `date` `out` `return` (the two halves, where a hole would be) `valid` `number` `small` (back) |
+| `c04.case` | c04.json | the same as `find.case`, without `scratch` and `thread` |
+| `find.spectacles` | finds.json | `left` (blue thread) `right` `lens` `bridge` (red) `tag` |
+| `room.rules` | room.json | `r1` … `r7` `knot` |
+| `room.calendar` | room.json | `date` `month` `maker` `chart` |
+| `room.fares` | room.json | `from` `single` `return` |
+| `room.certificate` | room.json | `text` `date` `signature` `number` |
+| `room.numbers` (telephone card) | room.json | one per number: `n214` `n31` … |
+| `room.sample` (the finished slip) | room.json | `name` `article` `where` `when` `marks` `frame1` `frame2` `stamp` `date` `strip` |
+| `room.ninth` (the book, left page) | room.json | rows `pin` `duck` `bob` `spectacles`, cells `duck.found` … |
+| `letter.appointment`, `letter.askew` | papers1.json | `p1` … |
+| in the room, no thing of its own | office.json as `room.clock` … | `clock` `door` `mirror` `bench` `window` `bell` `telephone` `tube` `lamp` `string` `stamps` `pencil` `nameplate` `photo` (staff photograph) `photo.spectacles` `cupboard` `drawer` `top` (label on the four parcels) `cat` `stove` |
+| ninety-day shelf | office.json | `shelf.coat` `shelf.ring` `shelf.boots` `shelf.whistle` `shelf.glasses` `shelf.umbrella` `shelf.bottle`, each with `tag` and two or three spots |
+| people | people.json as `people.sidney.look.…` | everybody: `face` `left-hand` `right-hand` and what the cast sheet prints bold: `sidney`: `mouth` (his own teeth) `hat` `apron` · `silas`: `scarf` `mouth` `pocket` (pipe) `cap` · `tom`: `cuffs` `jacket` · `pruett`: `right-hand` (brass-green palm) `cap` `moustache` · `violet`: `hat` `left-hand` (glove; later the pale band) `coat` · `nora`: `ribbon` `right-hand` `shawl` `bun` · `tilda`: `hand` (the china hand) `basket` `coat` · `tarrant`: `collar` `coat` `buttons` |

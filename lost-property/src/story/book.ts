@@ -28,6 +28,9 @@ const full = (s: FactSrc): Exclude<FactSrc, string> => (typeof s === 'string' ? 
 /** 'c01.teeth#gold' → 'c01.teeth'; 'slip:c01.sidney#name' → 'slip:c01.sidney'. Lines have none. */
 export const baseOf = (src: Src): string | undefined => (src.startsWith('line:') || !src.includes('#') ? undefined : src.slice(0, src.indexOf('#')));
 
+/** Parts of a text that can be pointed at on their own, as papers mark them: {id|words}, crossed out {id~|words}. */
+const innerSpots = (text: string): [id: string, words: string][] => [...text.matchAll(/\{([\w-]+)~?\|([^{}]*)\}/g)].map(m => [m[1]!, m[2]!]);
+
 export class Index {
   readonly book: Book;
   readonly strings: Strings;
@@ -49,6 +52,8 @@ export class Index {
   readonly doubleFacts: FactId[] = [];
   /** What can be pointed at on a thing, in the room or on a person: its strings, THING.region. */
   readonly regions = new Map<string, string[]>();
+  /** The words of spots inside a text: 'c02.letter.end' for {end|and I} in c02.letter.p3. */
+  readonly inner = new Map<string, string>();
   private readonly bySrc = new Map<Src, FactAt[]>();
 
   constructor(book: Book) {
@@ -110,8 +115,9 @@ export class Index {
     for (const key of this.strings.keys()) {
       const m = /^(.*)\.([^.]+)$/.exec(key), root = m && roots.get(m[1]!);
       if (!root || !m) continue;
-      const list = this.regions.get(root) ?? [];
-      if (!list.includes(m[2]!)) list.push(m[2]!);
+      const list = this.regions.get(root) ?? [], add = (id: string): void => { if (!list.includes(id)) list.push(id); };
+      add(m[2]!);
+      for (const line of this.strings.list(key)) for (const [id, words] of innerSpots(line)) { add(id); this.inner.set(`${root}.${id}`, words); }
       this.regions.set(root, list);
     }
   }

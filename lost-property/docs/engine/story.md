@@ -139,7 +139,7 @@ A **fact** is what one spot shows. It gets an id, `owner.what`, and one or more 
 
 - `low: true`: it counts only if noted under a low lamp. In other light the note carries nothing and Registry says TOO MUCH LIGHT.
 - Facts are global. Another case may use them as long as they can still be seen or were noted. Never define the same fact in two files.
-- **Regions exist because they have a string**: `c01.teeth.gold` is a spot. Therefore call remarks that belong to a thing `find.tram.say.x`, not `find.tram.x`.
+- **Regions exist because they have a string**: `c01.teeth.gold` is a spot. On papers, words marked inside a text are spots too: `{end|and I}` in `c02.letter.p4` is `c02.letter#end`. Therefore call remarks that belong to a thing `find.tram.say.x`, not `find.tram.x`.
 
 A **pair** is two facts, in any order. A side may be a list: any of these will do. `{ pair, as: 'aloud' }` gives the grounds a name. Every claimant needs two pairs or more. Good pairs join two different kinds of evidence: what somebody says and what a thing shows.
 

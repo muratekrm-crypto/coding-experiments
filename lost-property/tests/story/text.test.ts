@@ -26,3 +26,14 @@ test('it starts anywhere, plays by itself, and keeps a save', () => {
   assert.equal(spawnSync(process.execPath, ['tools/text.mjs', '--book', 'sample', '--save', file], { cwd: root }).status, 1);
   fs.rmSync(path.dirname(file), { recursive: true });
 });
+
+test('spots inside a printed or written text can be pointed at', async () => {
+  const { Index } = await import('../../src/story/book.ts'), { makeStrings } = await import('../../src/core/strings.ts'), { sample } = await import('../../src/story/sample/index.ts');
+  const { unmarked } = await import('../../src/story/look.ts');
+  const words = { 't01.bill': { p9: 'Two of the {soup|brown soup}, {old~|one} two _spoons_.' } };
+  const both = makeStrings({ ...Object.fromEntries(sample.strings.keys().map(k => [k, sample.strings.list(k)])), ...words } as never);
+  const ix = new Index({ ...sample, strings: both });
+  assert.ok(ix.regions.get('t01.bill')?.includes('soup') && ix.regions.get('t01.bill')?.includes('old') && ix.regions.get('t01.bill')?.includes('p9'));
+  assert.equal(ix.inner.get('t01.bill.soup'), 'brown soup');
+  assert.equal(unmarked('Two of the {soup|brown soup}, {old~|one} two _spoons_.'), 'Two of the brown soup, one two spoons.');
+});
