@@ -46,3 +46,33 @@ The door looks south-east. In the **morning** the light comes in from +X +Z and 
 - Things people would walk into get the property `solid=True` (a box from their bounds) or `solid='round'`. The game makes the floor out of that; keep at least 0.75 m free between them wherever somebody has to pass: door → both sides of the car → bench → desk → stairs, and through the gap into the dark bay.
 - Things somebody can pick up, open, switch or move are their own nodes with a name that says what they are: `lamp:tube_1`, `door:shutter`, `take:tea_glass`, `sit:stool_1`. Everything else is merged by region: `bench`, `right_wall`, `left_wall`, `office`, `loft`, `dark`, `door_wall`, `floor`, `ceiling`.
 - The pack of a set stands in the world as it is: coordinates here are the coordinates in the file.
+
+## The street
+
+68 metres from the arch to the bend, in numbers in [`src/content/places/street.ts`](../src/content/places/street.ts): plots, doors, rooms, where everybody stands, the ways on foot. `tests/places/street.test.ts` checks that nobody walks through a wall and that everything can be reached. The sounds (`src/audio/street-habits.ts`) come from these same places.
+
+```
+ arch                                                                                                bend
+ x −36        −29.6        −19.6        −9.6    −3.8         4.4      9.8      16.8       24.6         32
+   ┌────────────┬────────────┬─ TEA ──────┬ SCRAP ┬─ CENGİZ ──┬─ shut ─┬─ LATHE ─┬─ PARTS ──┬───────────┐ z 19.8
+   │ springs    │ radiators, │ Şeref      │ gate, │ white     │ ghost  │ Vahit   │ Nurten   │ wall with │
+   │            │ silencers  │            │ yard  │ tiles     │ sign   │ Usta    │ Hanım    │ posters   ╲
+   └────────────┴──▭─────────┴────────────┴──────▷┴───────────┴──▭─────┴─────────┴──────────┴────────────╲
+        ways on foot along z 16.6                                                                          ╲ the road
+   ═══ in → ═════════════════════════════════════════════════════════════════════ z 14.1 ═══════           ╱ goes on
+   ═══ ← out ════════════════════════════════════════════════════════════════════ z 10.5 ═══════          ╱
+        ways on foot along z 9.3        drain z 8.8                                                      ╱
+   ┌──────┬──────────┬────▭────┬───▭──────┬─ No. 14 ─────┬ tree ♣ ─┬──▭────────┬──────────┬─────────────┐ z 5
+   │ hut  │ lunch    │ wiring  │ tyres    │ dark │ door  │ seats   │ dents     │ paint    │ office of   │
+   │ dogs │          │         │          │ bay  │       │ board ▫ │           │ (closed) │ the estate  │
+   └──────┴──────────┴─────────┴──────────┴──────┴───────┴─────────┴───────────┴──────────┴─────────────┘
+ x −36  −32.4      −25       −17.4      −6.5          3.2       8.6         16.4       23.8           32
+```
+
+- **Whatever you need is within ten seconds on foot** and lies across the road, so that you look back at your own shop from every errand: is somebody waiting? Is Zeyno alone with the bonnet open? Is that Cengiz in the doorway?
+- **Cengiz stands exactly opposite.** Every time you look up from an engine, there he is.
+- **The tree** is on our side, one door further, and under it the board: Sabri is never further away than two raps on a pipe.
+- **The scrapyard goes round the corner** behind the tea house: the only place in the street you can get lost in.
+- **The dents** next door but one: the first hammer of the morning is him, and when he stops everybody looks up.
+- **Cars come in through the arch,** pass on the far lane, and turn left into our shop, nose first. They leave backwards, and then out through the arch.
+- **The shut one** between Cengiz and the lathe is where the café people hang their drawing in week 3.

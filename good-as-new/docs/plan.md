@@ -177,14 +177,14 @@
 |---|:-:|---|---|---|
 | 2.01 | 4 | Street buildings and ground | M1 | todo |
 | 2.02 | 3 | Street things: stools, tyres, cables, plants, carts | 2.01 | todo |
-| 2.03 | 2 | Signs, plates, stickers, lettering | 2.01 | todo |
-| 2.04 | 3 | Neighbours inside: tea house, parts, scrap, lathe, Doktor | 2.01 | todo |
+| 2.03 | 3 | Signs, plates, stickers, lettering, invented firms | 2.01 | todo |
+| 2.04 | 3 | Neighbours inside, two builders: a tea house, parts, lathe · b scrapyard, Doktor | 2.01 | todo |
 | 2.05 | 4 | Zeyno | M1 | todo |
-| 2.06 | 4 | Melek, Şeref, Nurten, Rıza, Vahit, Cengiz | M1 | todo |
+| 2.06 | 4 | The street's people, two builders: a Melek, Nurten, Vahit · b Şeref, Rıza, Cengiz | M1 | todo |
 | 2.07 | 3 | Bayram, Perihan, Rüştü | M1 | todo |
 | 2.08 | 3 | Keklik pickup, taxi, de luxe, official | M1 | todo |
 | 2.09 | 4 | Street life: paths, habits, reactions, cat, dogs | 2.01, 2.06 | todo |
-| 2.10 | 3 | Movements for the street people | 2.05, 2.06 | todo |
+| 2.10 | 3 | Work, seen from outside: eighteen trades as movements | 2.05, 2.06, 2.09 | todo |
 | 2.11 | 3 | Baked light for the street, four times of day | 2.01-2.04 | todo |
 | 2.12 | 4 | The test loop: road, town edge, quince, backdrop | M1 | todo |
 | 2.13 | 4 | Driving and what you learn from it | 2.12, 2.19 | todo |
@@ -196,19 +196,17 @@
 | 2.19 | 4 | The road as rules, and the last six causes of week 1 (sim only, may run beside M1) | 0.04 | doing |
 | 2.20 | 3 | Parts and hand moments for them | 2.19 | todo |
 | 2.21 | 4 | Test mechanics (honest, crooked, careless) and balance report | 2.15-2.17 | todo |
-| 2.22 | 3 | Words, week 1 | 2.15 | todo |
+| 2.22 | 4 | Words, week 1, two builders: a customers · b the street and Zeyno | 2.15, 2.17, 1.29b | todo |
 | 2.23 | 4 | Radio stations, band piece (sound only, may run beside M1) | 1.24, 1.23 | todo |
-| 2.24 | 3 | Saturday: rent and the band | 2.09, 2.23 | todo |
+| 2.24 | 3 | Saturday: rent and the band | 2.06, 2.09, 2.23 | todo |
 | 2.25 | 3 | Interlude map | 2.15 | todo |
 | 2.26 | 2 | Shop improvements and gifts | 2.15 | todo |
-| 2.27 | 4 | Week 1 in one piece | all | todo |
+| 2.27 | 5 | Week 1 in one piece | all | todo |
 | 2.28 | 3 | Blind diagnosis, round 2 | 2.27 | todo |
 | 2.29 | 3 | Strict critic | 2.27 | todo |
 | 2.31 | 3 | Keklik underside: floor, axles, springs, exhaust, tank, propshaft, hubs, brakes | 1.04 | todo |
 
-2.31 used to be 1.06: nobody gets under a car in the slice. *Owns:* `assets-src/cars/keklik/under.py`; *check:* three views from the pit, every slot named.
-
-*Owns / checks:* models in `assets-src/street/`, `assets-src/people/`, `assets-src/loop/` (naming test, triangles, portraits and silhouettes); logic in `src/sim/day/`, `src/sim/shop/`, `src/sim/zeyno/`, `src/sim/bots/` (Node tests; three mechanics finish week 1 with different, never hopeless books); views in `src/world/street/`, `src/world/drive/`, `src/ui/notebook/` (real-input scripts, strips). Exact files go into each brief.
+All briefs of this milestone are written (`tasks/2.*.md`); 2.28 and 2.29 follow [`tasks/review.md`](tasks/review.md). The plan of the street, with every plot, room and way in numbers, is a contract like the shop's: [`shop.md`](shop.md), section "The street", and `src/content/places/street.ts`. Good order: 2.01 first; then 2.02, 2.03, 2.04 and the people beside each other; light and life when both are in; words after Zeyno's rules.
 
 ## M3 "Rain"
 
