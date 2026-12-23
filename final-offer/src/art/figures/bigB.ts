@@ -3,7 +3,7 @@ import { eyeCut, eyeParts, type Eye } from '../figure.ts'
 import { hand } from '../hands.ts'
 import { armParts } from '../limbs.ts'
 import { curve, limb, loop, oval } from '../path.ts'
-import type { Art, Dye, FigureDef, Hole, Ink, Part, Pose, Sheet } from '../types.ts'
+import type { Art, Dye, FigureDef, Hole, Ink, Part, Row, Sheet } from '../types.ts'
 
 const teeth: Dye = ['#ffffff', '#ffeccb']
 const throat: Dye = ['#74123a', '#3a0a1c']
@@ -87,7 +87,7 @@ const duchess = ((): FigureDef => {
   const silk: Dye = ['#f284a6', '#b52f66']
   const night: Dye = ['#6a2a5e', '#33132f']
   const lace: Dye = ['#fffaf0', '#f6dcb4']
-  const eye: Eye = { shape: loop('-17,2! -10,-10 4,-13 18,-3! 10,9 -8,10'), at: [13, -50], lid: ['#c65a92', '#8d3274'], pupil: 7.4 }
+  const eye: Eye = { shape: loop('-17,2! -10,-10 4,-13 18,-3! 10,9 -8,10'), at: [17, -49], lid: ['#c65a92', '#8d3274'], pupil: 7.4 }
 
   const head: Sheet[] = [{
     d: loop('-28,-54 -26,-86 -6,-100 16,-98 32,-84 36,-66 35,-50! 47,-49 59,-59 67,-55! 66,-42 56,-32 39,-28! 43,-22 38,-12! 32,8 14,22 -12,22 -24,6 -30,-22'),
@@ -103,7 +103,7 @@ const duchess = ((): FigureDef => {
   const back: Sheet[] = ([[14, 46], [-48, 34], [2, 56], [-37, 50], [-11, 62], [-25, 60]] as Bone[]).map(([x, y]) => ({ ...string(8, [x * 0.4 - 8, -36], [x * 0.95 - 8, 0], [x, y]), dye: shade }))
   const fringe: Sheet[] = [
     { d: loop('-34,-34! -44,-66 -30,-94 0,-107 28,-98 43,-76! 20,-76 -6,-74 -18,-40'), dye: wool, ink: 3.2, span: [-120, 30] },
-    ...([[-40, -14, -32], [-29, -7, -26], [-18, -12, -19], [45, -72, 26], [-9, -30, -12], [34, -77, 18], [23, -82, 10], [-1, -58, -5], [12, -82, 3]] as const).map(([x, y, root]) => string(6.8, [root, -92], [(root + x) / 2 + (x - root) * 0.35, (y - 92) / 2 - 6], [x, y])),
+    ...([[-40, -14, -32], [-29, -7, -26], [-18, -12, -19], [45, -73, 26], [-14, -26, -14], [34, -79, 18], [23, -84, 10], [-9, -48, -7], [12, -84, 3], [2, -76, -3]] as const).map(([x, y, root]) => string(6.8, [root, -92], [(root + x) / 2 + (x - root) * 0.35, (y - 92) / 2 - 6], [x, y])),
   ]
   const biscuit: Sheet[] = [
     { d: limb([[0, 0, 1.4], [0, 9, 1.4]]), dye: 'saffron', ink: 1.6 },
@@ -127,18 +127,28 @@ const duchess = ((): FigureDef => {
     },
     { d: loop('-25,-94! -14,-104 6,-107 24,-102 30,-92! 16,-84 -8,-83'), dye: lace, ink: 3, rows: [{ d: curve('-19,-93 4,-91 24,-94'), gap: 6, r: 1.6 }] },
   ]
+  /** One tier of the skirt, from `top` to `low`, with `count` scallops along its hem and a lace edge under them. */
+  const tier = (dye: Dye, [topWidth, top]: Bone, [lowWidth, low]: Bone, count: number, holes: Hole[], hem?: Row): Sheet[] => {
+    const edge = (drop: number, wide: number) => Array.from({ length: count }, (_, i) => {
+      const at = (t: number) => (1 - (2 * t) / count) * (lowWidth + wide)
+      return `${at(i + 0.5)},${low + drop + 9} ${at(i + 1)},${low + drop}!`
+    }).join(' ')
+    const outline = (drop: number, wide: number) => loop(`${-topWidth},${top}! ${topWidth},${top}! ${(topWidth + lowWidth) / 2 - 3},${(top + low) / 2} ${lowWidth + wide},${low + drop}! ${edge(drop, wide)} ${-(topWidth + lowWidth) / 2 + 3},${(top + low) / 2}`)
+    return [
+      { d: outline(9, 3), dye: lace, ink: 2.8, rows: [{ d: `M${lowWidth * (1 / count - 1)},${low + 11}L${lowWidth * (1 - 1 / count)},${low + 11}`, gap: (lowWidth * 2) / count, r: 2.2, shape: 'drop' }] },
+      {
+        d: outline(0, 0), dye, holes, rows: hem ? [hem] : [], ink: 3.6,
+        lines: Array.from({ length: count - 1 }, (_, i) => {
+          const t = 1 - (2 * (i + 1)) / count
+          return { d: `M${t * lowWidth},${low}L${t * (lowWidth * 0.8 + topWidth * 0.2)},${low - (low - top) * 0.38}`, w: 1.9, taper: 'end' as const }
+        }),
+      },
+    ]
+  }
   const skirt: Sheet[] = [
-    { d: loop('-100,100! 100,100! 107,118! 95,126 83,118! 71,127 59,119! 47,128 35,120! 23,129 11,120! -1,129 -13,120! -25,129 -37,120! -49,128 -61,119! -73,127 -85,118! -97,126 -109,118!'), dye: lace, ink: 3, rows: [{ d: curve('-100,113 0,117 100,113'), gap: 8, r: 2, shape: 'drop' }] },
-    {
-      d: loop('-36,-16! 36,-16! 50,22 74,66 104,110! 60,114 0,116 -60,114 -106,110! -76,66 -52,22'), dye: ['#d44a80', '#96265e'],
-      patches: [
-        { d: loop('-120,84! -60,90 0,92 60,90 120,84! 120,120! -120,120!'), dye: night, ink: 2.6 },
-        { d: loop('8,-20! 30,-20! 66,88! 22,92! 14,40'), dye: lace, ink: 2.4 },
-      ],
-      lines: fine(['-22,-6 -34,40 -56,82', '-6,-6 -10,40 -18,86'], 2),
-      holes: [...paw(-46, 60, 5.4, 24), ...paw(-24, 34, 4.6, -4), ...paw(-26, 3, 3.8, 30), ...paw(-2, 68, 5, -14)],
-      rows: [{ d: curve('-92,101 0,105 92,101'), gap: 14, r: [2.6, 3.8, 2.6], shape: ['round', 'diamond'] }, ...[[20, 26, 8], [22, 38, 36], [26, 50, 62]].map(([a, b, y]) => ({ d: curve(`${a},${y} ${(a! + b!) / 2 + 2},${y! + 4} ${b! + 6},${y}`), gap: 6, r: 1.5 }))],
-    },
+    ...tier(night, [70, 60], [116, 106], 11, [], { d: curve('-88,92 0,96 88,92'), gap: 13, r: [3, 4, 3], shape: ['round', 'diamond'] }),
+    ...tier(['#c23a72', '#8f2459'], [46, 20], [94, 70], 7, [-54, -27, 0, 27, 54].flatMap((x, i) => paw(x, 59 + (i % 2) * 3, 4.8, [-14, 10, -4, 16, -8][i]))),
+    ...tier(['#ea6a98', '#bb3a6e'], [36, -18], [66, 28], 5, [], { d: curve('-54,16 0,20 54,16'), gap: 9, r: [1.8, 2.6, 1.8] }),
   ]
   const shoe: Sheet[] = [
     { d: limb([[0, -14, 6], [0, 24, 5.4]]), dye: lace, ink: 3 },
@@ -178,15 +188,15 @@ const duchess = ((): FigureDef => {
       { id: 'head', on: 'body', at: [2, -100], turn: -4, art: head, late: 0.35 },
       { id: 'jaw', on: 'head', at: [-3, -4], art: jaw },
       { id: 'fringe', on: 'head', at: [0, 0], art: fringe, loose: 0 },
-      { id: 'brow', on: 'head', at: [15, -72], art: { d: loop('-17,4! -5,-6 10,-6 20,3! 8,0 -4,1'), dye: 'ink', ink: 1.8 } },
+      { id: 'brow', on: 'head', at: [18, -72], art: { d: loop('-17,4! -5,-6 10,-6 20,3! 8,0 -4,1'), dye: 'ink', ink: 1.8 } },
       { id: 'topknot', role: 'hat', on: 'head', at: [-4, -102], turn: -8, art: topknot },
-      { id: 'earring', on: 'head', at: [-17, -18], art: biscuit, hang: true, loose: 0.9 },
+      { id: 'earring', on: 'head', at: [-14, -34], art: biscuit, hang: true, loose: 0.9 },
       { id: 'handle', on: 'handA', at: [-2, 13], art: handle, loose: 0.2 },
       { id: 'leash', on: 'handA', at: [4, 30], art: { end: leash }, hang: true, loose: 0.7 },
       ...armParts({ side: 'A', at: [-16, -76], upper, fore, elbow: 42, wrist: 42, skin, hand: 0.44 }),
     ],
     moods: {
-      curious: { turn: { stand: 0, body: 2, head: 0, ...collar(-39, 23), armA: -34, foreA: -44, armB: -26, foreB: -92 }, show: { handA: 'grip', handB: 'open' }, lid: 0.34 },
+      curious: { turn: { stand: 0, body: 2, head: 0, ...collar(-47, 22), armA: -34, foreA: -44, armB: -26, foreB: -92 }, show: { handA: 'grip', handB: 'open' }, lid: 0.34 },
       tempted: { turn: { stand: 2, body: 7, head: 8, ...collar(-34, 27), armA: -50, foreA: -30, armB: -30, foreB: -118 }, show: { handA: 'grip', handB: 'rub' } },
       offended: { turn: { stand: -2, body: -6, head: -16, ...collar(-52, 14), armA: 10, foreA: -92, armB: -62, foreB: -20 }, show: { handA: 'grip', handB: 'away' }, lid: 0.58 },
       shocked: { turn: { stand: -4, body: -7, head: -5, hat: -14, ...collar(-128, 4), armA: -70, foreA: -40, armB: -96, foreB: -74 }, show: { handA: 'grip', handB: 'spread' } },
