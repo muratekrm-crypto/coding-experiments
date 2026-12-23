@@ -1,0 +1,196 @@
+"""From a Shape to the points the graphics card gets: normals, corners in shade, rubbed edges, dirt.
+
+A `Baked` mesh has one row per drawn point: points of a Shape are split where the shading, the
+material or the detail coordinates jump.
+"""
+from dataclasses import dataclass, field
+
+import numpy as np
+from mathutils.bvhtree import BVHTree
+
+from .chance import noise
+from .ops import triangles
+from .shape import Shape, unit
+
+
+def _spans(starts: np.ndarray, lengths: np.ndarray) -> np.ndarray:
+    """start, start+1 … for every span, one after the other."""
+    total = np.concatenate([[0], np.cumsum(lengths)])
+    return np.arange(total[-1]) - np.repeat(total[:-1], lengths) + np.repeat(starts, lengths)
+
+
+def corner_normals(shape: Shape) -> np.ndarray:
+    """Each corner averages the faces round its point that differ by less than the crease angle.
+    Big faces count more, so flat sides stay flat right up to their rounded edges."""
+    face, vectors = shape.face_of_corner, shape.face_vectors()
+    normals = unit(vectors)
+    p = shape.v[shape.corners]
+    following = shape._next_corner()
+    previous = np.empty_like(following)
+    previous[following] = np.arange(len(following))
+    a, b = unit(p[following] - p), unit(p[previous] - p)
+    weight = np.arccos(np.clip((a * b).sum(1), -1, 1)) * np.linalg.norm(vectors[face], axis=1)
+
+    order = np.argsort(shape.corners, kind='stable')
+    count = np.bincount(shape.corners, minlength=len(shape.v))
+    first = np.concatenate([[0], np.cumsum(count)[:-1]])
+    mine = np.repeat(np.arange(len(face)), count[shape.corners])
+    theirs = order[_spans(first[shape.corners], count[shape.corners])]
+    limit = np.cos(np.radians(np.minimum(shape.crease[face], 179.9)))[mine]
+    near = (normals[face[mine]] * normals[face[theirs]]).sum(1) >= limit - 1e-6
+    pull = normals[face[theirs]] * (weight[theirs] * near)[:, None]
+    total = np.stack([np.bincount(mine, pull[:, i], len(face)) for i in range(3)], 1)
+    result = np.where(np.linalg.norm(total, axis=1, keepdims=True) > 1e-14, unit(total), normals[face])
+
+    hint = shape.hint[shape.corners]
+    known = (hint * hint).sum(1) > 0.5
+    use = known & ((hint * normals[face]).sum(1) > np.cos(np.radians(60)))
+    return np.where(use[:, None], hint, result)
+
+
+def roundness(shape: Shape) -> np.ndarray:
+    """How much sharper than its surroundings the surface turns outwards at each point: about 1 over
+    the radius of an edge, nothing on flat faces and on evenly round things such as wires, negative
+    in hollows."""
+    n = shape.point_normals()
+    following = shape._next_corner()
+    a, b = shape.corners, shape.corners[following]
+    d = shape.v[b] - shape.v[a]
+    length2 = np.maximum((d * d).sum(1), 1e-14)
+    # An edge is walked once from each side, so taking both ends counts every edge twice at both.
+    bend_a = -2 * (n[a] * d).sum(1) / length2
+    bend_b = 2 * (n[b] * d).sum(1) / length2
+    ends = np.concatenate([a, b])
+    bends = np.concatenate([bend_a, bend_b])
+    high, low = np.zeros(len(n)), np.zeros(len(n))
+    np.maximum.at(high, ends, bends)
+    np.minimum.at(low, ends, bends)
+    # A point that also belongs to a big flat face must stay plain, or the whole face would go bare.
+    vectors = shape.face_vectors()
+    normals, areas = unit(vectors), np.linalg.norm(vectors, axis=1)
+    face = shape.face_of_corner
+    flat = np.clip(((normals[face] * n[shape.corners]).sum(1) - 0.965) / 0.02, 0, 1)
+    lies = np.bincount(shape.corners, areas[face] * flat, len(n)) / np.maximum(
+        np.bincount(shape.corners, areas[face], len(n)), 1e-18)
+    calm = np.clip((lies - 0.5) / 0.4, 0, 1)
+    turn = np.where(high > -low, high, low) * (1 - calm)
+    around = turn.copy()
+    for _ in range(2):
+        least = around.copy()
+        np.minimum.at(least, a, around[b])
+        np.minimum.at(least, b, around[a])
+        around = least
+    return np.where(turn > 0, turn - np.maximum(around, 0), turn)
+
+
+@dataclass
+class Baked:
+    position: np.ndarray
+    normal: np.ndarray
+    uv: np.ndarray
+    surface: np.ndarray                 # index into style.surfaces
+    index: np.ndarray                   # triangles × 3
+    point: np.ndarray                   # which point of the Shape each row came from
+    uv1: np.ndarray | None = None
+    weights: np.ndarray | None = None
+    mask: np.ndarray | None = field(default=None)  # open, bare, dirt, wet; 0..1
+
+
+def bake_points(shape: Shape) -> Baked:
+    normal = corner_normals(shape)
+    corners, faces = triangles(shape)
+    used = corners.reshape(-1)
+    surface = shape.surface[np.repeat(faces, 3)]
+    rows = [shape.corners[used], surface, *np.round(normal[used] * 500).astype(int).T,
+            *np.round(shape.uv[used] * 1e5).astype(np.int64).T]
+    if shape.uv1 is not None:
+        rows += list(np.round(shape.uv1[used] * 1e5).astype(np.int64).T)
+    key = np.stack(rows, 1).astype(np.int64)
+    _, first, same = np.unique(key, axis=0, return_index=True, return_inverse=True)
+    # Numbered in the order the triangles need them, which is kind to the card and to gzip.
+    order = np.argsort(first)
+    number = np.empty_like(order)
+    number[order] = np.arange(len(order))
+    pick = used[first[order]]
+    points = shape.corners[pick]
+    return Baked(shape.v[points], normal[pick], shape.uv[pick], surface[first[order]],
+                 number[same.reshape(-1)].reshape(-1, 3), points,
+                 None if shape.uv1 is None else shape.uv1[pick],
+                 None if shape.weights is None else shape.weights[points])
+
+
+# --- corners in shade -------------------------------------------------------------------------------
+
+def _rays(count: int) -> np.ndarray:
+    """Evenly spread directions over a half sphere, more of them near the pole."""
+    i = np.arange(count) + 0.5
+    r, a = np.sqrt(i / count), np.pi * (1 + 5 ** 0.5) * i
+    return np.stack([r * np.cos(a), r * np.sin(a), np.sqrt(1 - i / count)], 1)
+
+
+def openness(position, normal, blockers: BVHTree, reach: float, rays: int) -> np.ndarray:
+    """1 where a point sees the open, 0 where it's shut in. Things further than `reach` don't count."""
+    d = _rays(rays)
+    n = unit(normal)
+    side = unit(np.cross(n, np.where(np.abs(n[:, :1]) < 0.9, [[1.0, 0, 0]], [[0, 1.0, 0]])))
+    over = np.cross(n, side)
+    # Each point turns the pattern by its own angle, from its place, so rebuilding gives the same.
+    spin = noise(position * 977.0, 1.0, 5) * np.pi * 3
+    c, s = np.cos(spin)[:, None], np.sin(spin)[:, None]
+    a, b = side * c + over * s, over * c - side * s
+    ways = (a[:, None] * d[None, :, :1] + b[:, None] * d[None, :, 1:2] + n[:, None] * d[None, :, 2:])
+    starts = position + n * (reach * 2e-3)
+    cast = blockers.ray_cast
+    out = np.empty(len(n))
+    for i, (start, fan) in enumerate(zip(starts.tolist(), ways.tolist())):
+        shut = 0.0
+        for way in fan:
+            hit, _, _, distance = cast(start, way, reach)
+            if hit is not None:
+                shut += 1 - (distance / reach) ** 2
+        out[i] = 1 - shut / rays
+    return out
+
+
+def blockers(parts, ground=None) -> BVHTree | None:
+    """A search tree over baked meshes in pack coordinates, with a floor if there is one."""
+    points, faces, at = [], [], 0
+    for position, index in parts:
+        points.append(position)
+        faces.append(index + at)
+        at += len(position)
+    if ground is not None and points:
+        everything = np.concatenate(points)
+        low, high = everything.min(0), everything.max(0)
+        far = np.ptp(everything, 0).max() * 3 + 1
+        points.append(np.array([[low[0] - far, ground, low[2] - far], [low[0] - far, ground, high[2] + far],
+                                [high[0] + far, ground, high[2] + far], [high[0] + far, ground, low[2] - far]]))
+        faces.append(np.array([[0, 1, 2], [0, 2, 3]]) + at)
+    if not points:
+        return None
+    return BVHTree.FromPolygons(np.concatenate(points).tolist(), np.concatenate(faces).tolist(), all_triangles=True)
+
+
+# --- wear --------------------------------------------------------------------------------------------
+
+def wear(shape: Shape, baked: Baked, position, normal, open_: np.ndarray, *, edge: float, wear: float,
+         dust: float, grime: float, seed: int) -> np.ndarray:
+    """The four masks of every row. `position` and `normal` are in pack coordinates."""
+    p = baked.point
+    turn = roundness(shape)[p]
+    size = float(np.linalg.norm(np.ptp(position, 0)))
+    big, small = noise(position, max(size * 0.3, 0.01), seed, 2), noise(position, max(size * 0.05, 0.003), seed + 7)
+
+    # Edges rounder than `edge` are never rubbed through; patches come and go along the sharp ones.
+    sharp = np.clip(turn * edge - 0.55, 0, 1.6)
+    bare = np.clip(sharp * (0.55 + 0.55 * big + 0.35 * small) * wear, 0, 1) * shape.point['auto_bare'][p]
+
+    hollow = np.clip((0.72 - open_) / 0.55, 0, 1) + 0.35 * np.clip(-turn * edge * 0.6, 0, 1)
+    lying = np.clip((normal[:, 1] - 0.55) / 0.45, 0, 1)
+    dirt = hollow * (0.6 + 0.3 * big) * grime + lying * (0.55 + 0.45 * big) * 0.22 * dust
+    dirt = np.clip(dirt, 0, 1) * shape.point['auto_dirt'][p] * (1 - bare * 0.7)
+
+    return np.stack([np.clip(open_ * shape.point['open'][p], 0, 1),
+                     np.clip(np.maximum(bare, shape.point['bare'][p]), 0, 1),
+                     np.clip(np.maximum(dirt, shape.point['dirt'][p]), 0, 1),
+                     np.clip(shape.point['wet'][p], 0, 1)], 1)

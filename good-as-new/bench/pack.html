@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Bench: pack</title>
+    <link rel="icon" href="data:," />
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #14110f;
+        color: #ece8dd;
+        font: 13px/1.5 system-ui, sans-serif;
+      }
+      body {
+        display: flex;
+      }
+      #view {
+        flex: 1;
+        min-width: 0;
+        height: 100%;
+      }
+      #panel {
+        width: 250px;
+        padding: 12px;
+        box-sizing: border-box;
+        overflow: auto;
+      }
+      #panel[hidden] {
+        display: none;
+      }
+      #panel h1 {
+        margin: 0 0 2px;
+        font-size: 16px;
+      }
+      #panel label {
+        display: flex;
+        justify-content: space-between;
+        margin: 6px 0;
+      }
+      #panel select {
+        width: 140px;
+      }
+      #panel ul {
+        margin: 10px 0;
+        padding: 0;
+        list-style: none;
+      }
+      #panel li {
+        display: flex;
+        justify-content: space-between;
+        white-space: nowrap;
+      }
+      #panel li:hover {
+        color: #e8b022;
+      }
+      #panel li span {
+        opacity: 0.6;
+      }
+    </style>
+  </head>
+  <body>
+    <aside id="panel" hidden></aside>
+    <canvas id="view"></canvas>
+    <script type="module" src="../src/bench/pack.ts"></script>
+  </body>
+</html>
