@@ -121,7 +121,7 @@ There is no list of allowed bodges and no "patch" button. You pick something up 
 |---|---|
 | seal · bind · hold tension · conduct · fill a gap · hush | heat · pressure · water · petrol · oil · shaking · current · time |
 
-**Fourteen materials:** insulating tape, inner tube, wire, cable tie, tights, rope, soap, chewing gum, tin can with clips, cardboard, foil, egg, two-part putty, and *Motor Balı* ("Engine Honey", a thick syrup that hushes nearly anything for a few days).
+**Fourteen materials:** insulating tape, inner tube, wire, cable tie, tights, rope, soap, chewing gum, tin can with clips, cardboard, foil, egg, two-part putty, and *Motor Pekmezi* ("Engine Molasses", a thick syrup that hushes nearly anything for a few days).
 
 They work about as well as real mechanics say they do ([notes](research/diagnosis.md#7-patches-real-people-used)). Soap really does hold petrol. Foil really does replace a fuse, and the wiring becomes the fuse. How neatly you put it on matters: you wrap, stuff, tie, smear and tap with your own hands.
 
