@@ -5,7 +5,7 @@ def cp(a,b):
     if not os.path.exists(b) or os.path.getsize(a)!=os.path.getsize(b) or os.path.getmtime(a)>os.path.getmtime(b): shutil.copyfile(a,b)
 img=[]
 for f in sorted(glob.glob('out/img/*.webp')):
-    r,x,z=map(int,os.path.basename(f)[:-5].split('_')); img.append([r,x,z]); cp(f,f'{D}/img/{r}_{x}_{z}.webp')
+    r,x,z=(float(v) for v in os.path.basename(f)[:-5].split('_')); r,x,z=int(r) if r>=1 else r,int(x),int(z); img.append([r,x,z]); cp(f,f'{D}/img/{r}_{x}_{z}.webp')
 G={'hi':(-12288,-12288,3073,4096,8,.1),'core':(-24576,-24576,3585,3585,16,.25),'far':(-131072,-131072,2049,2049,128,1.)}
 for k in G: cp(f'out/dem_{k}.png',f'{D}/dem/{k}.png')
 bld=[]

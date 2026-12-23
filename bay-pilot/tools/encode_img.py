@@ -3,8 +3,7 @@ import sys
 from common import *
 import numpy as np, cv2, duckdb, shapely, pickle, glob, io
 from shapely import wkb, STRtree
-from PIL import Image
-import shapely.ops, struct
+import shapely.ops, struct, webp
 def to_xz(g): return shapely.transform(g,lambda a: np.stack([(a[:,0]-LON0)*MLON,-(a[:,1]-LAT0)*MLAT],1))
 LK=('lake','reservoir','water','river','canal')
 def geoms(far):
@@ -41,20 +40,23 @@ def grade(a,w,res):
     f=a[:3].transpose(1,2,0).astype(np.float32)/255; lin=f**2.2; L=lin@np.array([.3,.59,.11],np.float32)+1e-4
     if res<=4:
         valid=(w==0).astype(np.float32); s=26/res; num=cv2.GaussianBlur(L*valid,(0,0),s); den=cv2.GaussianBlur(valid,(0,0),s)+1e-3; B=num/den
-        r=L/np.maximum(B,.02); k=.62; g=np.where(r<k,k*np.power(np.maximum(r,.02)/k,.55),r); g=np.where(g>2.2,2.2+(g-2.2)*.5,g); lift=g/np.maximum(r,.02)
+        r=L/np.maximum(B,.02); k=.62; g=np.where(r<k,k*np.power(np.maximum(r,.02)/k,.68),r); g=np.where(g>2.2,2.2+(g-2.2)*.5,g); lift=g/np.maximum(r,.02)
         # shadows are lit by blue sky: warm them as they are lifted
         t=np.clip(lift-1,0,1.5)[...,None]; lin=lin*lift[...,None]*(1+t*np.array([.07,.01,-.10],np.float32))
     return (np.clip(lin,0,1)**(1/2.2)*255+.5).astype(np.uint8)
+def webp_bytes(im,q):
+    """WebP without its smoothing filter: at these sizes that filter melts grass, scrub and roofs into a blur"""
+    p=webp.WebPPicture.from_numpy(np.ascontiguousarray(im)); c=webp.WebPConfig.new(quality=q); k=c.ptr; k.method=6; k.filter_strength=0; k.sns_strength=50; k.alpha_quality=100
+    return bytes(p.encode(c).buffer())
 def encode(fn,q=None):
-    res,x,z=map(int,os.path.basename(fn)[:-4].split('_')); out=f'out/img/{res}_{x}_{z}.webp'
+    res,x,z=(float(v) for v in os.path.basename(fn)[:-4].split('_')); x,z=int(x),int(z); res=int(res) if res>=1 else res; out=f'out/img/{res}_{x}_{z}.webp'
     a=np.load(fn); al,w=alpha(x,z,res); rgb=grade(a,w,res); hole=(a[:3].max(0)==0)
     if al is None: al=np.full(w.shape,255,np.uint8)
     deep=(al==0); rgb[deep|(hole&(w>0))]=(38,62,66); rgb[hole&(w==0)]=(92,96,80)
-    im=Image.fromarray(np.dstack([rgb,al]) if (al<255).any() else rgb); q=q or {1:32,2:32,4:26,16:40,64:45}[res]
-    im.save(out,quality=q,method=6,alpha_quality=100); return res,x,z,os.path.getsize(out),float((al==255).mean()),float(hole.mean())
+    b=webp_bytes(np.dstack([rgb,al]) if (al<255).any() else rgb,q or {.5:42,1:45,2:45,4:42,16:55,64:55}[res]); open(out+'.tmp','wb').write(b); os.replace(out+'.tmp',out)
+    return res,x,z,len(b),float((al==255).mean()),float(hole.mean())
 if __name__=='__main__':
-    k,n=int(sys.argv[1]),int(sys.argv[2]); L=sorted(glob.glob('raw/img/*_*_*.npy')); L=[f for f in L if 'tmp' not in f]
+    k,n=int(sys.argv[1]),int(sys.argv[2]); L=sorted(f for f in glob.glob('raw/img/*_*_*.npy') if 'tmp' not in f)
     for f in L[k::n]:
-        r,x,z=os.path.basename(f)[:-4].split('_')
-        if os.path.exists(f'out/img/{r}_{x}_{z}.webp'): continue
+        if os.path.exists(f'out/img/{os.path.basename(f)[:-4]}.webp'): continue
         print(*encode(f),flush=True)

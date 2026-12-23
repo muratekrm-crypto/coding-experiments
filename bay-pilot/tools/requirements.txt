@@ -5,3 +5,4 @@ pillow==13.0.0
 rasterio==1.5.2
 requests==2.34.2
 shapely==2.2.0
+webp==0.4.0
