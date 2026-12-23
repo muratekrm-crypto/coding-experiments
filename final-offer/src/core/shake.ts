@@ -174,6 +174,7 @@ export function shakeOdds(run: RunState): ShakeOdds {
   const odds = findBreakers(h.run)
   const pay = shakePay(h, odds, h.s.shook!.shakes + 1)
   const r = shareOf(pay)
-  const gain = r * (pay.whole ? priceOf(h.s) : h.s.shook!.price)
-  return { ...odds, r, gain, price: Math.round(priceOf(h.s) + gain) }
+  const price = priceOf(h.s)
+  const gain = Math.min(h.s.cap - price, r * (pay.whole ? price : h.s.shook!.price))
+  return { ...odds, r, gain, price: Math.round(price + gain) }
 }

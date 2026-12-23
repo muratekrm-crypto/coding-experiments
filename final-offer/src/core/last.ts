@@ -30,9 +30,12 @@ export interface CallOdds {
 
 export function callOdds(run: RunState): CallOdds {
   const s = run.haggle!
-  const { price, half, full } = s.last!
-  return { of: s.pile.length, hits: hits(s), half: Math.max(1, Math.round(price * half)), full: Math.max(1, Math.round(price * full)) }
+  const { half, full } = s.last!
+  return { of: s.pile.length, hits: hits(s), half: Math.round(paid(s, half)), full: Math.round(paid(s, full)) }
 }
+
+/** What a share of the last price comes to; a ceiling holds at the door as well. */
+const paid = (s: Haggle, share: number): number => Math.min(s.cap, Math.max(1, s.last!.price * share))
 
 const hits = (s: Haggle): number => s.pile.filter((uid) => typesOf(s.cards[uid]!).includes('CHARM')).length
 
@@ -55,7 +58,7 @@ export function callFull(h: Hand): void {
 }
 
 function comeBack(h: Hand, share: number, way: 'half' | 'full'): void {
-  h.s.coins = (h.s.last!.price * share) / h.s.mult
+  h.s.coins = paid(h.s, share) / h.s.mult
   if (h.emit) h.emit({ e: 'turn', price: priceOf(h.s) })
   sell(h, way)
 }

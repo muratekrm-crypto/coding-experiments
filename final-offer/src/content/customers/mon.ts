@@ -223,7 +223,8 @@ const kid: CustomerDef = {
   gift: { line: 'Every sale: [favour] 1', text: 'After every sale: 1 favour.', rule: { over(h, result) { if (result.way !== 'lost') h.favours(1) } } },
 }
 
-const SHY = 3
+/** As far as he may go. */
+const FAR = 3
 
 /** He has kept to this side of the carpet until the hands meet. */
 function stayed(h: Hand): void {
@@ -245,7 +246,7 @@ const shy: CustomerDef = {
         h.soft()
       },
       pass(h, tile) {
-        if (tile <= SHY || !h.mem.home || h.s.phase !== 'talk' || h.s.soft.now === h.s.soft.goal) return
+        if (tile <= FAR || !h.mem.home || h.s.phase !== 'talk' || h.s.soft.now === h.s.soft.goal) return
         h.mem.past = true
         h.softTo(0)
       },

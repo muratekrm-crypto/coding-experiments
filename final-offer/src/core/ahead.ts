@@ -50,8 +50,11 @@ export function preview(run: RunState, action: Action): Preview {
     now: spot(copy), then: spot(copy), homes: 0, leaves: false, stops: [], moves: false, hands: false, draught: false, unsure: false,
   }
   let beads = false
+  const drawn = new Set<number>()
   listen((event, stop) => {
-    if (hidden.has(event.e)) {
+    if (event.e === 'draw') drawn.add(event.uid)
+    // Whoever pockets a trick that has only just been drawn shows what it was.
+    if (hidden.has(event.e) || (event.e === 'card' && event.to === 'pocket' && drawn.has(event.uid))) {
       result.unsure = true
       stop()
     }
