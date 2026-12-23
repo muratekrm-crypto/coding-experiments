@@ -20,6 +20,8 @@ interface Shown {
 /** Seconds from the start of a stamp until it hits. */
 export const SLAM = 0.1;
 const LEAVE = 0.2;
+/** So far words stay from the edge of the window. */
+const EDGE = 14;
 
 /** Painted words and numbers that arrive with a bang and leave again. */
 export class Lettering {
@@ -66,12 +68,39 @@ export class Lettering {
     this.list.length = j;
   }
 
-  draw(b: InkBatch): void {
+  /** `view`: the window. No letter leaves it: a word finds its place inside, and one that is wider than the window is written smaller. */
+  draw(b: InkBatch, view: { x: number; y: number; width: number; height: number }): void {
     for (const s of this.list) {
+      this.fit(s, view);
       if (s.kind === 'stamp') this.stamp(b, s);
       else if (s.kind === 'pop') this.pop(b, s);
       else this.number(b, s);
     }
+  }
+
+  private fit(s: Shown, v: { x: number; y: number; width: number; height: number }): void {
+    const word = s.kind === 'number' ? null : this.art.words.get(s.text)!;
+    // With the star or the banner behind it.
+    const [x0, y0, x1, y1] = word?.pic.box ?? [0, 0, 0, 0];
+    const w = word ? Math.max(word.w, x1 - x0) : this.lineWidth(s.text, s.coin);
+    // How far it reaches from its middle, with its swing and its bounce. A number stands on its foot and rises, a pop rises too.
+    const tilt = Math.abs(s.tilt) + 0.03;
+    const h = word ? Math.max(word.h, y1 - y0) : NUMBER_SIZE;
+    const half = (w * Math.cos(tilt) + h * Math.sin(tilt)) * 0.53;
+    const tall = (h * Math.cos(tilt) + w * Math.sin(tilt)) * 0.53;
+    const right = s.sub ? Math.max(half, w * 0.5 + 30 + this.lineWidth(s.sub) * 1.5 * 0.4) : half;
+    const up = s.kind === 'number' ? h + 74 : s.kind === 'pop' ? tall + 46 : tall;
+    const down = s.kind === 'number' ? 14 : s.sub ? tall + 100 : tall;
+    s.size = Math.min(s.size, (v.width - 2 * EDGE) / (half + right));
+    const { size } = s;
+    s.x = Math.max(v.x + EDGE + half * size, Math.min(v.x + v.width - EDGE - right * size, s.x));
+    s.y = Math.max(v.y + EDGE + up * size, Math.min(v.y + v.height - EDGE - down * size, s.y));
+  }
+
+  private lineWidth(text: string, coin = false): number {
+    let w = coin ? 62 : 0;
+    for (const c of text) w += (this.art.advance.get(c) ?? 0) + 2;
+    return w;
   }
 
   private stamp(b: InkBatch, s: Shown): void {
@@ -144,8 +173,7 @@ export class Lettering {
   /** A line of figures around x (align 0 = starts there, 0.5 = middle), its foot at y. `t` lets the figures jump up one after another. */
   private glyphs(b: InkBatch, text: string, x: number, y: number, size: number, rot: number, align: number, coin = false, t = 9): void {
     if (size <= 0.01) return;
-    let w = coin ? 62 : 0;
-    for (const c of text) w += (this.art.advance.get(c) ?? 0) + 2;
+    const w = this.lineWidth(text, coin);
     let d = -w * align;
     const c = Math.cos(rot);
     const s = Math.sin(rot);

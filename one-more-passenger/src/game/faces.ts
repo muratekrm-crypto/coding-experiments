@@ -32,7 +32,7 @@ export class Faces {
         p.mood = flying ? 'flying' : sits ? 'annoyed' : 'dazed';
         p.lookAt = flying ? null : { x: 60, y: -300 };
       } else if (p.role === 'hand') {
-        p.lookAt = { x: body.rear + 60, y: b.y };
+        p.lookAt = crowd.stares ? { x: b.x, y: b.y + 8 } : { x: body.rear + 60, y: b.y };
       } else if (p.entry) {
         const { entry } = p;
         const wriggles = entry.t > 0.3 && entry.fly <= 0;
@@ -53,6 +53,11 @@ export class Faces {
         const near = guest && guest.role === 'hand' && Math.hypot(guest.bean.x - b.x, guest.bean.y - b.y) < 270 ? guest.bean : null;
         p.lookAt = acting.gaze(b.id) ?? near;
       } else {
+        if (p.act) {
+          p.mood = p.act;
+          p.lookAt = p.act === 'shocked' ? { x: b.x + 10, y: b.y + 600 } : null;
+          continue;
+        }
         const touched = palm.on && Math.hypot(palm.x - b.x, palm.y - b.y) < b.a + palm.radius + 8;
         const far = Math.abs(b.goal - b.x) > 60;
         const d = Math.hypot(pointer.x - b.x, pointer.y - b.y);

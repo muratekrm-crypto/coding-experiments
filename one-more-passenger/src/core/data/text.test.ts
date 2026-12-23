@@ -1,18 +1,21 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import type { KindDef, PartDef } from '../content.ts';
+import type { KindDef, MoodDef, PartDef } from '../content.ts';
 import { REASONS } from '../state.ts';
 import { ACT1 } from './act1.ts';
 import { FEEL } from './feel.ts';
+import * as stops from './stops.ts';
 import * as text from './text.ts';
 
 const kinds: readonly KindDef[] = ACT1.kinds;
 const parts: readonly PartDef[] = ACT1.parts;
+const moods: readonly MoodDef[] = stops.MOODS;
 
 /** The longest line of each export, by where it goes: bubble 28, button 14, note 60, paint on the picture less. */
-const LONGEST: Readonly<Record<keyof typeof text, number>> = {
-  WHY: 60, WHY_TIP: 60, NO: 28, BARKS: 28, KIND_BARKS: 28, DEBUT: 48, DRIVER: 28, CRAM: 12, STREAK: 12, SHOUT: 12, HAGGLE: 28, AFTER: 28, TITLE: 28, BUTTON: 14, SETTING: 14, MENU: 60,
+const LONGEST: Readonly<Record<keyof typeof text | 'SAID' | 'GUEST_BARKS' | 'AROUND' | 'NAMES' | 'ABOUT', number>> = {
+  NOPE: 28, TIRED: 28, SAID: 28, GUEST_BARKS: 28, AROUND: 28, NAMES: 16, ABOUT: 48,
+  WHY: 60, WHY_TIP: 60, NO: 28, BARKS: 28, KIND_BARKS: 28, DEBUT: 48, DRIVER: 28, CRAM: 12, STREAK: 12, SHOUT: 12, HAGGLE: 28, SOLD: 28, AFTER: 28, TITLE: 28, BUTTON: 14, SETTING: 14, MENU: 60,
   ERROR: 60, PROMPT: 60, SIGNS: 24, BAND: 24, ROAD: 28,
 };
 
@@ -21,7 +24,10 @@ const strings = (x: unknown, at: string): [string, string][] =>
   typeof x === 'string' ? [[at, x]] : Object.entries(x as object).flatMap(([k, v]) => strings(v, `${at}.${k}`));
 
 /** Only the driver's silences may be empty. */
-const said = strings(text, 'text').filter(([at, s]) => !(at.startsWith('text.NO.') && s === ''));
+const said = [
+  ...strings(text, 'text').filter(([at, s]) => !(at.startsWith('text.NO.') && s === '')), ...strings(stops.SAID, 'text.SAID'), ...strings(stops.GUEST_BARKS, 'text.GUEST_BARKS'), ...strings(stops.AROUND, 'text.AROUND'),
+  ...stops.MOODS.flatMap((m): [string, string][] => (m.name ? [[`text.NAMES.${m.id}`, m.name], [`text.ABOUT.${m.id}`, m.about]] : [])),
+];
 
 /** What the README of the fonts says they can draw. */
 function alphabet(): Set<string> {
@@ -34,7 +40,7 @@ function alphabet(): Set<string> {
 
 test('every line is there, and short enough for where it goes', () => {
   for (const [at, s] of said) {
-    const most = LONGEST[at.split('.')[1] as keyof typeof text];
+    const most = LONGEST[at.split('.')[1] as keyof typeof LONGEST];
     assert.ok(s !== '' && s === s.trim() && !s.includes('  '), `${at}: '${s}' is empty or untidy`);
     assert.ok([...s].length <= most, `${at}: '${s}' is ${[...s].length} long, ${most} fit`);
   }
@@ -61,7 +67,7 @@ test('nothing is said twice', () => {
 test('every cause the core can report has a line that names it', () => {
   for (const reason of REASONS) assert.ok(text.WHY[reason].length >= 2, reason);
   // What `tip` can be in Act I besides 'shove' and 'lean', which the reason tells: the crowd itself, and whoever jolts the bus.
-  const jolts = [...kinds, ...parts].filter((x) => x.effects?.some((e) => e.type === 'hiccup')).map((x) => x.id);
+  const jolts = [...kinds, ...parts, ...moods].filter((x) => x.effects?.some((e) => e.type === 'hiccup' || e.type === 'hurry')).map((x) => x.id);
   assert.ok(jolts.length > 0);
   assert.deepEqual(Object.keys(text.WHY_TIP).sort(), ['breath', ...jolts].sort());
 });

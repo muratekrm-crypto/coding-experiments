@@ -41,7 +41,7 @@ Waves run in parallel; a wave starts when the one before it is done.
 | T18 | 3 | Bots (careless, average, expert), pacing report, Act I prices; perfect shoves must pay | `tools/bots/`, `src/core/data/act1.ts`, `feel.ts`, `src/core/fares.ts` | T10 | Report within design §7 for Act I | done |
 | T19 | 2 | Pause, settings, save export and import | `src/ui/menu/` | T15 | Real input toggles all; bad import is refused | done |
 | T20 | – | Milestone review: play, look, balance, critic | – | T17–T19 | Critic finds nothing serious | done |
-| T21 | 3 | Critic's list for Act I: flat middle, wall over the late bus, cut stamp, sliced tags, unexplained haggling, small things | `src/ui/`, `src/render/fx/`, `src/core/{shop,data/act1}.ts` | T20 | Each point re-shot; bots in range | doing |
+| T21 | 3 | Critic's list for Act I: flat middle, wall over the late bus, cut stamp, sliced tags, unexplained haggling, small things | `src/ui/`, `src/render/fx/`, `src/core/{shop,data/act1}.ts` | T20 | Each point re-shot; bots in range | done |
 | T22 | 4 | Stops with a mood: something different to play for at every few stops, so that 45 trips are not one gesture; dead presses inside the bus | `src/core/stops.ts`, `src/game/`, `src/render/street/` | T20 | Core tests, bots, real input at each mood | doing |
 
 Review 1 (2026-12-23, Act I): 7.5/10, recommended, nothing serious; its seven medium points became T21 and T22.
@@ -55,7 +55,7 @@ Review 1 (2026-12-23, Act I): 7.5/10, recommended, nothing serious; its seven me
 | T32 | 4 | Rules: air, kneading, vents, conductors, groups | `src/core/acts/dough.ts` + data | T20 | Core tests; bots | todo |
 | T33 | 2 | Act II data and text | `src/core/data/act2.ts` | T32 | Data test | todo |
 | T34 | 3 | Seaside scene and act change | `src/render/street/` | T20 | Strips | todo |
-| T35 | 3 | Act II sounds and music | `src/audio/` | T20 | WAV checks | todo |
+| T35 | 3 | Act II sounds and music (done early) | `src/audio/` | T20 | WAV checks | done |
 | T36 | 4 | Integrate; teach kneading without text | `src/game/`, `src/ui/` | T30–T35 | Real input through the act | todo |
 | T37 | – | Milestone review | – | T36 | Critic | todo |
 

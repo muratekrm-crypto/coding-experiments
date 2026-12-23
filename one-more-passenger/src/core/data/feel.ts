@@ -42,6 +42,8 @@ export const FEEL = {
     /** A hold has pressed them two thirds flat after this long. */
     charge: 0.24,
     least: 0.09,
+    /** Nobody waits for ever: after this long they go in by themselves, whatever the breath says. */
+    tired: 10,
     /** From rough (a tap) to smooth (a long hold). */
     rough: 2,
     smooth: 0.8,
@@ -88,11 +90,17 @@ export const FEEL = {
   /** After each burst in a row the neighbours find this much more of the coins that rolled away, and at most so many times. */
   neighbours: { more: 0.6, most: 5 },
 
-  /** Whoever has shoved this often since the last purchase may haggle: `off` for every `each` shoves more, down to `least` of the price. */
-  haggle: { after: 36, each: 6, off: 0.1, least: 0.2 },
+  /**
+   * The mechanic gives in to whoever cannot pay for anything on the wall: after so many shoves since the last purchase `off` for every
+   * `each` shoves more, down to `least` of the price. A burst counts as `pity` shoves: nobody can watch that.
+   */
+  haggle: { after: 64, each: 16, off: 0.1, least: 0.5, pity: 56 },
 
   /** Room that a patch adds, and how many fit on one body. */
   patch: { room: 0.03, most: 5 },
+
+  /** How much faster the ride goes by for whoever cannot wait. */
+  rush: 2.6,
 
   /** Seconds of each phase that ends by itself. `ride` is also `TRIP_SECONDS` of the street scene. From the cord to the next hand on a back it takes 3.4. */
   time: { pull: 0.35, ride: 2.15, arrive: 0.9, burst: 2.5, recover: 0.8, change: 4 },

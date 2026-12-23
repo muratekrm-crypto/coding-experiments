@@ -1,7 +1,8 @@
 import { Container } from 'pixi.js';
 import type { Command, Game, GameEvent, Refusal } from '../core/index.ts';
 import { HandView, type HandPose } from '../render/hand.ts';
-import { INSIDE, type Opening, type Pusher } from '../squeeze/index.ts';
+import { INSIDE, LOOSE, OUTSIDE, type Opening, type Pusher } from '../squeeze/index.ts';
+import { FEEL } from '../core/data/feel.ts';
 import type { Person } from './crowd.ts';
 import type { Spot, Stage } from './stage.ts';
 
@@ -16,10 +17,14 @@ type Mode =
   | 'follow';
 
 /** What lies under a free hand, for its shape. */
-export type Over = 'cord' | 'part' | 'pause' | 'thing' | null;
+export type Over = 'cord' | 'part' | 'pause' | 'thing' | 'shoo' | null;
 
 const FORCE = 2.6;
 const RADIUS = 30;
+/** Where the bus ends in front, in the engine's room. A press on it or to the left of it is a shove. */
+const NOSE = 420;
+/** The hand as a pointer, over things to read. */
+const SMALL = 0.5;
 
 /**
  * The player's hand: turns presses into commands, and shows what the core says about whoever is in it. The rule of the prototype stays:
@@ -39,6 +44,10 @@ export class Hand {
   /** Openings that arrow keys have chosen. */
   hole = 'door';
   onRefusal: (why: Refusal) => void = () => {};
+  /** Somebody was let go at this place of the room, and not into an opening. */
+  onDrop: (who: Person, at: Spot) => void = () => {};
+  /** They are pressed for ever: at first, after a while, and when they have gone in by themselves. */
+  onTired: (who: Person, step: 0 | 1 | 2) => void = () => {};
   private readonly push: Pusher;
   private readonly draw = new HandView();
   /** The one that is bought: it brings the next in line along. */
@@ -48,6 +57,10 @@ export class Hand {
   private t = 0;
   private down = false;
   private byKey = false;
+  /** Pressed on the bus, somewhere: the hand went to an opening, and only another opening can call it away. */
+  private blind = false;
+  /** How often they have complained. */
+  private said = 0;
   private dragged = false;
   private readonly from: Spot = { x: 0, y: 0 };
   private drawn = false;
@@ -56,6 +69,7 @@ export class Hand {
   /** Seconds since the pointer moved: a hand that nobody holds goes to the door by itself. */
   private idle = 99;
   private strain = 0;
+  private wave = 0;
 
   constructor(
     private readonly stage: Stage,
@@ -112,17 +126,24 @@ export class Hand {
     const { bus } = game;
     let person: number | undefined;
     let opening: string | undefined;
+    // Come on!
+    if (bus.phase === 'pull' || bus.phase === 'ride') this.give({ type: 'rush' });
+    if (bus.phase === 'pull' || bus.phase === 'ride' || bus.phase === 'burst') return false;
     const p = stage.toRoom(this.at.x, this.at.y);
+    this.blind = false;
     if (byKey) opening = this.hole;
     else {
       const at = this.seek(p, 1);
-      const who = stage.crowd.pick(p.x, p.y);
+      const who = stage.crowd.pick(p.x, p.y, 26, game.mood?.guest);
       if (who && who !== stage.crowd.guest && who.role === 'queue') person = who.id;
-      else if (at && at !== 'door') opening = at;
-      else if (!who && p.x > stage.crowd.body.rear + 230) return false;
+      else if (at) opening = at;
+      else if (p.x > NOSE) return false;
+      else {
+        opening = this.nearest(p);
+        this.blind = p.x > stage.crowd.body.rear;
+      }
       this.hole = 'door';
     }
-    if (bus.phase === 'pull' || bus.phase === 'ride' || bus.phase === 'burst') return false;
     return this.begin(person, opening, byKey);
   }
 
@@ -145,7 +166,9 @@ export class Hand {
   release(): void {
     if (!this.down) return;
     this.down = false;
+    const who = this.mode === 'carry' ? this.who : null;
     this.give({ type: 'endShove' });
+    if (who) this.onDrop(who, { x: who.bean.x, y: who.bean.y });
   }
 
   /** Arrow keys: the next opening. */
@@ -154,6 +177,12 @@ export class Hand {
     const i = Math.max(0, holes.indexOf(this.hole));
     this.hole = holes[(i + by + holes.length) % holes.length]!;
     if (this.down && this.byKey) this.give({ type: 'aim', opening: this.hole });
+  }
+
+  /** Wherever one presses on the bus: this one is meant. */
+  private nearest({ x, y }: Spot): string {
+    const far = (o: Opening): number => Math.hypot(x - o.cx, y - o.cy);
+    return this.stage.crowd.world.container!.openings.reduce((a, b) => (far(b) < far(a) ? b : a)).id;
   }
 
   /** The opening at a place: their own one keeps hold a little longer. */
@@ -212,6 +241,7 @@ export class Hand {
         break;
       case 'shoved':
         if (e.shove.by !== 'you') return;
+        if (this.down && this.who) this.onTired(this.who, 2);
         if (e.shove.parties.length > 1) this.helper.sweep = 0;
         this.push.force = FORCE * 1.6;
         if (this.who) this.go('follow');
@@ -233,6 +263,8 @@ export class Hand {
 
   private finish(): void {
     this.who = null;
+    this.said = 0;
+    this.stage.crowd.stares = false;
     this.mode = 'free';
     this.push.on = false;
     this.push.only = -1;
@@ -262,23 +294,37 @@ export class Hand {
       // To the place before the opening, as fast as the core counts.
       world.grab(b.id, o.cx + o.nx * (b.a + 22), o.cy + o.ny * (b.a + 22), 4.2);
       if (!hand || hand.reach <= 0.012) {
+        b.layer = OUTSIDE;
         push.angle = Math.atan2(dy, dx);
         push.place(b.x + o.nx * (b.a + 8), b.y + o.ny * (b.a + 8));
         this.go('press');
       }
     } else if (this.mode === 'carry') {
       const p = stage.pointer;
+      // Held up before everything, the bus too.
+      b.layer = LOOSE;
       world.grab(b.id, p.x, p.y + b.a * 0.8, 3.2);
     } else if (this.mode === 'press') {
       const charge = this.game.charge;
       const e = -0.95 + 0.75 * charge;
       push.moveTo(o.cx + dx * (e * b.a - back), o.cy + dy * (e * b.a - back) + 2);
       who.mood = charge > 0.55 ? 'crushed' : 'squeezed';
+      // An arm is only an arm. After a while they notice, and then they say so.
+      const tired = this.tired;
+      crowd.stares = tired > 0.12;
+      if (crowd.stares) who.mood = 'annoyed';
+      if ((tired > 0.14 && this.said === 0) || (tired > 0.62 && this.said === 1)) this.onTired(who, this.said++ as 0 | 1);
     } else if (this.mode === 'follow') {
       push.moveTo(o.cx - dx * 6, o.cy - dy * 6);
       if (this.t > 0.42 || !who.entry || who.bean.layer === INSIDE) this.finish();
     }
     if (this.mode === 'lift' || this.mode === 'carry') who.mood = 'shocked';
+  }
+
+  /** 0 at first, 1 when the arm gives up. */
+  private get tired(): number {
+    const held = this.game.bus.hand?.held ?? 0;
+    return this.mode === 'press' ? Math.max(0, Math.min(1, (held - 2.8) / (FEEL.hand.tired - 2.8))) : 0;
   }
 
   /** How far the hand leans on the bus, for its springs. */
@@ -296,6 +342,8 @@ export class Hand {
     }
     const at = this.seek(stage.pointer);
     if (at === (this.mode === 'carry' ? null : this.hole)) return;
+    if (at === null && this.blind) return;
+    this.blind = false;
     this.give({ type: 'aim', opening: at });
   }
 
@@ -338,16 +386,21 @@ export class Hand {
     const s = stage.see(push.x + c * (push.radius - 6), push.y + n * (push.radius - 6));
     const charge = this.game.charge;
     const effort = this.mode === 'press' ? charge * (0.25 + 0.75 * Math.min(1, this.game.live().fill)) : 0;
-    return { x: s.x, y: s.y, gesture: effort > 0.45 ? 'strain' : 'push', press: this.mode === 'press' ? 0.35 + 0.6 * charge : 0.2, strain: effort, angle: push.angle + 0.05, scale: 0.86 * size };
+    const { tired } = this;
+    const shake = 20 * tired * tired * size;
+    return {
+      x: s.x + shake * Math.sin(this.t * 61), y: s.y + shake * Math.sin(this.t * 47 + 1), gesture: effort > 0.45 || tired > 0.2 ? 'strain' : 'push',
+      press: this.mode === 'press' ? 0.35 + 0.6 * charge : 0.2, strain: Math.max(effort, 1.4 * tired), angle: push.angle + 0.05 + tired * (0.3 + 0.2 * Math.sin(this.t * 23)), scale: 0.86 * size,
+    };
   }
 
   private idlePose(): HandPose {
     const { stage } = this;
     const { crowd } = stage;
-    const size = Math.max(0.98, stage.scale) * 0.82;
+    const size = Math.max(0.7, stage.scale) * 0.82;
     // Without a mouse it waits behind the next one in line.
     const rests = this.idle > 60 || !this.seen;
-    if (rests && this.points) return { x: 300, y: 1500, gesture: 'point', angle: -0.95, scale: size * 0.8 };
+    if (rests && this.points) return { x: 300, y: 1500, gesture: 'point', angle: -0.95, scale: SMALL };
     if (rests) {
       const o = this.opening();
       const s = stage.seeStreet(o.cx + o.nx * 190, o.cy + o.ny * 190);
@@ -355,18 +408,23 @@ export class Hand {
     }
     const { x, y } = this.at;
     // It points from below, so that the arm does not lie on the words.
-    if (this.points) return { x, y, gesture: 'point', angle: -0.95, scale: size * 0.8 };
+    if (this.points) return { x, y, gesture: 'point', angle: -0.95, scale: SMALL };
     if (this.pulls) return { x, y, gesture: 'pull', angle: -0.5, scale: size };
     if (this.over === 'cord') return { x, y, gesture: 'grab', angle: -0.5, scale: size };
-    if (this.over) return { x, y, gesture: 'point', angle: this.over === 'part' ? -1.2 : -0.8, scale: size * 0.86 };
+    // Small, and from under the part: neither its picture nor its price lies under the hand.
+    if (this.over === 'part') return { x, y: Math.max(y, stage.app.visible.y + stage.app.visible.height - 22), gesture: 'point', angle: -1.3, scale: SMALL };
+    // Off with you!
+    if (this.over === 'shoo') return { x, y, gesture: 'open', angle: -0.5 + 0.55 * Math.sin(this.wave * 19), scale: size };
+    if (this.over) return { x, y, gesture: 'point', angle: -0.8, scale: SMALL };
     const over = crowd.pick(stage.pointer.x, stage.pointer.y, 6);
     if (this.game.bus.phase !== 'board') return { x, y, gesture: 'open', angle: 0, scale: size };
     if (over && over === crowd.guest) return { x, y, gesture: 'push', angle: 0.05, press: 0.1, scale: size };
-    return { x, y, gesture: over ? 'grab' : 'open', angle: 0, scale: size };
+    return { x, y, gesture: over && !over.act ? 'grab' : 'open', angle: 0, scale: size };
   }
 
   frame(dt: number): void {
     this.idle += dt;
+    this.wave = this.over === 'shoo' ? this.wave + dt : 0;
     const s = this.now;
     const h = this.pose();
     const pose = h ?? this.idlePose();

@@ -181,10 +181,7 @@ export class Show {
         this.bought(e.part, e.owned);
         break;
       case 'haggled': {
-        const { shelf } = hud;
-        shelf.shake(1);
-        const s = hud.scale;
-        fx.stamp(SHOUT.cheaper, shelf.at.x, shelf.at.y - 150 * s, { grade: 1, size: 0.5, hold: 0.8, tilt: -0.05 });
+        hud.shelf.shake(1);
         for (let i = 0; i < 4; i++) fx.clap(this.middle.x - 180 + 120 * i, this.middle.y - 60 + 40 * hash(i), 0.9, 0.1 * i);
         break;
       }

@@ -1,6 +1,7 @@
 import { Mesh, type Container } from 'pixi.js';
 import { SOUND_IDS } from '../audio/sfx/index.ts';
 import { Game, play as playOn, SteadyHand, type Player } from '../core/index.ts';
+import { lookAhead, makeReady } from '../core/boarding.ts';
 import type { Hook } from '../engine/hook.ts';
 import type { OnTheRoad } from './index.ts';
 import { Pilot } from './pilot.ts';
@@ -28,6 +29,8 @@ export function installTests(hook: Hook, play: OnTheRoad): void {
   hook.register('menu', () => play.pause.state());
   hook.register('finale', () => play.finale.state());
   hook.register('gadgets', () => play.gadgets.state());
+  hook.register('mood', () => play.moods.state());
+  hook.register('ride', () => play.ride.turn);
   hook.register('debut', () => play.debut.state());
   hook.register('scene', () => {
     const { crowd, stage } = play;
@@ -63,6 +66,24 @@ export function installTests(hook: Hook, play: OnTheRoad): void {
     const done = playOn(game, new SteadyHand(seed), { until: (g) => g.state.best >= best && g.bus.phase === 'board', most: 6 * 3600 });
     play.begin(game);
     return done;
+  });
+  /** This is what goes on at the next stop; or, with `now`, at this one. */
+  hook.action('mood', (id: string, now = false) => {
+    play.game.tamper((s, w) => {
+      s.stats.trips = Math.max(s.stats.trips, 30);
+      s.moods.wait = 0;
+      s.moods.last = null;
+      for (const m of w.book.moods.keys()) s.moods.seen[m] = 1;
+      delete s.moods.seen[id];
+      for (const k of w.book.kinds.values()) if (k.weight > 0 && !s.met.includes(k.id)) s.met.push(k.id);
+      if (!now) return;
+      s.bus.riders = [];
+      w.touch();
+      lookAhead(w, s.bus, s.bus.place);
+      makeReady(w, s.bus, null, s.bus.trip.mood);
+      [s.bus.phase, s.bus.since, s.bus.scream] = ['arrive', 0, null];
+    });
+    if (now) play.begin(play.game);
   });
   hook.action('save', () => play.game.save());
   hook.action('load', (text: string) => {

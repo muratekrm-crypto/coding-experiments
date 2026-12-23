@@ -24,6 +24,10 @@ export interface SceneState {
   /** Phase of the crowd's breath, 0..1. 0 = lungs empty, 0.5 = full. */
   breath: number;
   strain: number;
+  /** 0..1: rain clouds. */
+  gloom?: number;
+  /** Nothing passes by close to the eye: something else is there. */
+  clear?: boolean;
   /** What the cat and the shopkeeper watch, in lane units: the hand, or the door. */
   lookAt?: { x: number; y: number } | null;
   /** Shadows on the ground under whatever others put there: middle and half sizes. At most 8; the street adds its own. */
@@ -219,7 +223,7 @@ export class SceneView {
 
     this.aim();
     const box = this.app.visible;
-    this.sky.update(box, t, lungs, state.strain, this.flash);
+    this.sky.update(box, t, lungs, state.strain, this.flash, state.gloom ?? 0);
     this.belt(this.far, set.far, run);
     this.belt(this.town, set.town, run);
 
@@ -295,7 +299,7 @@ export class SceneView {
       const ox = 960 + (0.5 - way) * LEG * d;
       const seen = this.span(d);
       this.passing.begin(...wrapPin(-run * d, 0));
-      if (speed > 0) for (const i of set.passing.items) this.item(this.passing, this.pics, i, ox, seen, 0);
+      if (speed > 0 && !state.clear) for (const i of set.passing.items) this.item(this.passing, this.pics, i, ox, seen, 0);
       this.passing.end(t);
     }
   }

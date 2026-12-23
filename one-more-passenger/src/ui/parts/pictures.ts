@@ -392,6 +392,81 @@ const fanfare = (p: Painter): void => {
   p.solid([18, 104, 30, 98, 48, 104, 60, 112, 50, 122, 30, 122, 18, 116], COAL, M, { shade: 0, slip: 0 });
 };
 
+const frontDoor = (p: Painter): void => {
+  // With its frame, its number, and the mat still in front of it.
+  p.solid([-34, 24, -34, 24, 34, 22, 34, 22, 36, 116, 36, 116, -35, 118, -35, 118], WOOD, L, { shade: 0.4 });
+  p.solid([-24, 33, -24, 33, 25, 32, 25, 32, 26, 116, 26, 116, -24, 117, -24, 117], TURQUOISE, M, { shade: 0.55 });
+  for (const [x, y, w, h] of [[-17, 62, 14, 20], [4, 62, 14, 20], [-17, 89, 14, 21], [4, 89, 14, 21]] as const) p.line(poly(x, y, x + w, y, x + w, y + h, x, y + h), F, { closed: true, press: 0, color: DEEP });
+  p.solid(rrect(-12, 38, 25, 18, 4), PAPER, F, { shade: 0.2, slip: 0.3 }).text('14', 0.5, 53, 17, INK);
+  p.solid(ell(18, 86, 4.4), SUNFLOWER, F, { shade: 0, slip: 0 }).line([-3, 72, -3, 80, 3, 80, 3, 72], F, { color: SUNFLOWER, ends: [1, 1] });
+  p.solid([-40, 116, 40, 114, 46, 124, -46, 125], TOMATO, M, { shade: 0.2 });
+};
+
+const bathtub = (p: Painter): void => {
+  p.solid([-34, 104, -26, 102, -28, 120, -42, 120], SUNFLOWER, M, { shade: 0.3 }).solid([26, 102, 34, 104, 42, 120, 28, 120], SUNFLOWER, M, { shade: 0.3 });
+  // Foam, with somebody's duck on it.
+  for (const [x, y, r] of [[-34, 58, 11], [-16, 52, 13], [4, 55, 12], [36, 57, 11]] as const) p.solid(ell(x, y, r), PAPER, M, { shade: 0.2, slip: 0.3 });
+  p.solid([14, 58, 12, 44, 20, 40, 21, 30, 32, 28, 37, 36, 34, 44, 40, 48, 36, 60], SUNFLOWER, M, { shade: 0.3 }).solid([36, 34, 46, 36, 37, 41], TOMATO, F, { shade: 0, slip: 0 }).blot(ell(30, 35, 2.4));
+  p.solid([-58, 60, -58, 60, 58, 57, 58, 57, 52, 84, 38, 104, 0, 108, -38, 106, -52, 86], PINK, L, { shade: 0.6 });
+  p.line([-62, 60, 0, 60, 62, 57], 14, { ends: [1, 1] }).line([-61, 60, 0, 60, 61, 57], 6, { ends: [1, 1], color: PAPER });
+  p.line([-48, 60, -50, 44, -40, 38, -34, 46], M + 4, { ends: [1, 1] }).line([-48, 60, -50, 44, -40, 38, -34, 46], 4, { ends: [1, 1], color: TIN });
+  shine(p, [-44, 76, -38, 90, -28, 97], F + 1);
+};
+
+const wardrobe = (p: Painter): void => {
+  p.solid([-46, 34, -46, 34, -30, 25, 0, 21, 30, 24, 46, 32, 46, 32], DEEP_RED, M + 1, { shade: 0.3 });
+  p.solid(poly(-43, 34, 43, 32, 44, 114, -42, 116), DEEP_RED, L, { shade: 0.6 });
+  // One door is open. A sleeve looks out.
+  p.fill(poly(4, 42, 36, 41, 37, 108, 5, 109), COAL, { slip: 0 }).line(poly(4, 42, 36, 41, 37, 108, 5, 109), M, { closed: true, press: 0 });
+  p.solid([8, 50, 20, 46, 32, 50, 33, 104, 8, 105], TURQUOISE, F + 0.6, { shade: 0.4 }).solid([22, 52, 34, 54, 50, 78, 58, 74, 60, 84, 46, 92, 24, 72], TOMATO, F + 0.6, { shade: 0.3 });
+  p.line([14, 46, 20, 40, 26, 46], F, { ends: [1, 1], color: SUNFLOWER });
+  p.solid(poly(-36, 42, 1, 41, 2, 109, -35, 110), mix(DEEP_RED, TOMATO, 0.4), M, { shade: 0.4 }).solid([-26, 54, -17, 47, -8, 53, -8, 92, -26, 93], TIN, F, { shade: 0.3 });
+  p.solid(ell(-4, 78, 3.6), SUNFLOWER, F - 0.4, { shade: 0, slip: 0 });
+  shine(p, [-21, 62, -14, 55]);
+  for (const x of [-34, 36]) p.solid(ell(x, 119, 7, 5), WOOD, M, { shade: 0.2 });
+};
+
+const dish = (p: Painter): void => {
+  rod(p, [2, 78, 4, 112], 8, TIN, M + 1);
+  p.solid(rrect(-20, 108, 48, 11, 4), DEEP, M, { shade: 0.2 });
+  p.solid([-46, 42, -34, 30, -6, 34, 24, 58, 38, 86, 30, 96, 0, 94, -32, 72], PAPER, L, { shade: 0.6 });
+  p.line([-34, 44, -14, 44, 12, 62, 24, 82], F, { ends: [0.4, 0.4], color: TOMATO });
+  rod(p, [-4, 64, 26, 34], 4, TIN, M);
+  p.solid(ell(29, 31, 8), TOMATO, M, { shade: 0.3 });
+  for (const r of [15, 24]) p.line(arc(29, 31, r, r, -1.5, 0.1, 7), F + 0.6, { ends: [0.5, 0.5] });
+};
+
+const chandelier = (p: Painter): void => {
+  rod(p, [0, 10, 0, 62], 5, SUNFLOWER, M);
+  p.solid(ell(0, 40, 10, 8), SUNFLOWER, M, { shade: 0.3 }).solid(ell(0, 84, 13, 15), SUNFLOWER, M + 0.6, { shade: 0.5 });
+  for (const [x, y] of [[-48, 66], [-26, 74], [26, 73], [48, 65]] as const) {
+    p.line([0, 80, x * 0.5, y + 28, x, y + 12], 10, { ends: [1, 1] }).line([0, 80, x * 0.5, y + 28, x, y + 12], 4.4, { ends: [1, 1], color: SUNFLOWER });
+    p.solid(rrect(x - 5, y - 12, 10, 22, 2), PAPER, F, { shade: 0.2, slip: 0.2 }).solid([x, y - 30, x + 6, y - 17, x, y - 12, x - 6, y - 17], TOMATO, F, { shade: 0, slip: 0.2 });
+    p.solid([x, y + 18, x + 5, y + 27, x, y + 36, x - 5, y + 27], MINT, F, { shade: 0.3, slip: 0.2 });
+  }
+  p.solid([0, 98, 7, 109, 0, 122, -7, 109], MINT, F + 0.4, { shade: 0.3, slip: 0.2 });
+};
+
+const piano = (p: Painter): void => {
+  // Sawn through, from top to bottom.
+  const s = [-46, 38, -46, 38, 24, 34, 24, 34, 30, 44, 21, 52, 31, 62, 22, 72, 33, 82, 24, 94, 32, 106, 26, 116, 26, 116, -44, 118, -44, 118];
+  p.solid(s, WOOD, L, { shade: 0.55 });
+  p.line([26, 38, 30, 44, 21, 52, 31, 62, 22, 72, 33, 82, 24, 94, 32, 106], M, { color: STRAW, ends: [1, 1] });
+  p.solid([-54, 72, -54, 72, 22, 69, 22, 69, 33, 82, 28, 88, 28, 88, -54, 91, -54, 91], PAPER, M + 0.6, { shade: 0.1 });
+  for (let i = 0; i < 6; i++) p.line([-42 + i * 12, 73, -42 + i * 12, 89], 2.4, { ends: [1, 1] });
+  for (const x of [-36, -24, 0, 12]) p.line([x - 6, 74, x - 6, 82], 6.5, { ends: [1, 1] });
+  p.solid(rrect(-28, 46, 32, 18, 3), PAPER, F, { shade: 0.2, slip: 0.3 }).line([-22, 52, -2, 51], 2, { ends: [1, 1] }).line([-22, 57, -8, 57], 2, { ends: [1, 1] });
+  note(p, 44, 54, 0.9);
+  note(p, 56, 84, 0.7);
+};
+
+/** Whose arm it is nobody knows. From inside over the edge. */
+const elbow = (p: Painter, x: number, sleeve: number, k: number): void => {
+  const s = [x - 15 * k, -26, x - 3 * k, 6, x + 21 * k, -10, x + 28 * k, -28];
+  p.line(s, 21, { ends: [1, 1] }).line(s, 13, { ends: [1, 1], color: sleeve });
+  p.line([x - 7 * k, -6, x - 1 * k, -10], F, { ends: [0.5, 0.5] });
+};
+
 /** Whatever has no picture yet comes wrapped in paper. */
 const parcel = (p: Painter): void => {
   const s = [-46, 44, -46, 44, 44, 40, 44, 40, 48, 108, 48, 108, -44, 114, -44, 114];
@@ -514,11 +589,21 @@ export const PICTURES: Readonly<Record<string, PartPicture>> = {
     },
   },
 
-  // Not in the data yet. From the list of design §6.
-  goat: { hang: hung(goat, -17, 47), bolt: { anchor: 'roof.front', box: [-70, -118, 70, 10], draw: at(0, -114, 1, goat) } },
+  // What the welder found. Those that stand inside are behind the people: one sees them while there is room.
+  'front-door': { hang: hung(frontDoor, -24, 26, 24, 25), bolt: { anchor: 'skirt.mid', behind: true, turn: false, box: [-170, -196, -20, 10], draw: at(-95, -196, 1.56, frontDoor) } },
+  bathtub: { hang: hung(bathtub, -44, 58, 44, 56), bolt: { anchor: 'roof.mid', box: [-140, -106, 0, 12], draw: at(-66, -112, 0.98, bathtub) } },
+  wardrobe: { hang: hung(wardrobe, -20, 26, 20, 25), bolt: { anchor: 'skirt.mid', behind: true, turn: false, box: [15, -198, 200, 10], draw: at(95, -204, 1.62, wardrobe) } },
+  dish: { hang: hung(dish, -20, 34, 16, 48), bolt: { anchor: 'roof.front', box: [-4, -96, 104, 14], draw: at(46, -102, 0.88, dish) } },
+  chandelier: { hang: hung(chandelier, 0, 12), bolt: { anchor: 'roof.mid', behind: true, turn: false, swing: true, box: [-90, 0, 92, 200], draw: at(0, -8, 1.62, (p) => { rod(p, [0, 0, 0, 14], 5, SUNFLOWER, M); chandelier(p); }) } },
+  piano: { hang: hung(piano, -32, 38, 14, 36), bolt: { anchor: 'skirt.front', behind: true, turn: false, box: [-150, -178, 60, 10], draw: at(-56, -184, 1.6, piano) } },
+  // On the sign of the cab. It got up there by itself, and nobody can say how.
+  goat: { hang: hung(goat, -17, 47), bolt: { anchor: 'cab.roof', box: [-72, -112, 66, 14], draw: at(-2, -106, 1, goat) } },
   shoehorn: { hang: hung(shoehorn, 0, 22), bolt: { anchor: 'door.bottom', turn: false, box: [-92, -30, 36, 34], draw: at(26, -2, 0.76, shoehorn, Math.PI / 2 + 0.12) } },
   whistle: { hang: hung(whistle, 0, 6), bolt: { anchor: 'cab.mirror', turn: false, swing: true, box: [-44, -6, 44, 80], draw: at(0, -2, 0.62, whistle) } },
-  'open-window': { hang: hung(pane, -30, 24, 32, 24), bolt: null },
+  'open-window': {
+    hang: hung(pane, -30, 24, 32, 24),
+    bolt: { anchor: 'skirt.mid', box: [40, -44, 250, 22], draw: (p) => { elbow(p, 74, TURQUOISE, 1); elbow(p, 150, SUNFLOWER, -1); elbow(p, 214, PINK, 1); } },
+  },
   funnel: { hang: hung(funnel, -40, 38, 40, 36), bolt: { anchor: 'roof.rear', box: [-46, -96, 48, 14], draw: at(0, -96, 0.86, funnel) } },
 };
 

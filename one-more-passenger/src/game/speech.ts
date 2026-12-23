@@ -1,5 +1,7 @@
-import { BARKS, DRIVER, HAGGLE, KIND_BARKS, NO, WHY, WHY_TIP } from '../core/data/text.ts';
-import type { Game, GameEvent, Refusal } from '../core/index.ts';
+import { GUEST_BARKS, SAID } from '../core/data/stops.ts';
+import { FEEL } from '../core/data/feel.ts';
+import { BARKS, DRIVER, HAGGLE, KIND_BARKS, NO, NOPE, SOLD, TIRED, WHY, WHY_TIP } from '../core/data/text.ts';
+import type { Game, GameEvent, MoodId, Refusal } from '../core/index.ts';
 import { Rng } from '../engine/rng.ts';
 import type { Hud } from '../ui/index.ts';
 import type { Person } from './crowd.ts';
@@ -22,6 +24,8 @@ class Deck {
 }
 
 type Level = 'easy' | 'tight' | 'alarm';
+/** What only they say, in the queue. */
+const OWN: Readonly<Record<string, readonly string[]>> = { ...KIND_BARKS, ...GUEST_BARKS };
 
 /**
  * Who says what, and above all when not: a bubble is a small thing that happens now and then, never a wall of text. The driver speaks at
@@ -43,6 +47,11 @@ export class Speech {
   words = '';
   /** How often each cause of a burst has been told: the plain words first, then others. */
   private readonly reasons = new Map<readonly string[], number>();
+
+  /** The prices have come down since the last part was sold. */
+  private soft = false;
+  /** What the seller has yet to say: they wait for the bus to stand still. */
+  private offer: string | null = null;
 
   constructor(private readonly stage: Stage, private readonly hud: Hud, private game: Game, seed = 11) {
     this.rng = new Rng(seed);
@@ -101,9 +110,21 @@ export class Speech {
     if (text && this.driverRest < 3.4) this.driver(text, { hold: 1.5 });
   }
 
+  /** There is no way in there. */
+  nope(over: keyof typeof NOPE): void {
+    this.driver(this.deck(`nope ${over}`, NOPE[over]), { hold: 1.5 });
+  }
+  /** Somebody is being pressed for ever. `step`: at first, after a while, and when they have gone in by themselves. */
+  tired(p: Person, step: 0 | 1 | 2): void {
+    this.hush(4);
+    this.speak(p, this.deck(`tired ${step}`, TIRED[step]), { hold: 2 });
+  }
+
   note(e: GameEvent): void {
     if ('level' in e && e.level !== 0) return;
     if (this.quiet && e.type !== 'burst') return;
+    const { bus } = this.game;
+    const here = bus.trip.mood === null ? null : SAID[bus.trip.mood as MoodId];
     switch (e.type) {
       case 'shoved': {
         if (e.shove.by !== 'you' || this.crowdRest > 0 || this.game.bus.scream !== null) return;
@@ -144,20 +165,45 @@ export class Speech {
       }
       case 'paid':
         this.level = 'easy';
-        if (this.rng.next() < 0.5) this.after(0.5, () => this.driver(this.deck('away', DRIVER.away), { hold: 1.4 }));
+        // Nobody has lost anything by what went on there: the driver only has something to say about it, and not every time.
+        if (this.rng.next() < (e.receipt.mood > 0 ? 1 : 0.5)) {
+          const own = here ? (e.receipt.mood > 0 ? here.won : here.missed) : [];
+          const [id, lines] = own.length ? [`${bus.trip.mood} ${e.receipt.mood > 0}`, own] : ['away', DRIVER.away];
+          this.after(0.5, () => this.driver(this.deck(id, lines), { hold: own.length ? 1.9 : 1.4 }));
+        }
         if (e.receipt.people > 8 && this.rng.next() < 0.45) this.after(0.9, () => {
           const p = this.anyone((q) => q.role === 'aboard' && q.mood === 'paying');
           if (p) this.speak(p, this.deck('paying', BARKS.paying), { hold: 1.3 });
         });
         break;
       case 'haggled':
-        this.driver(this.deck('haggle', HAGGLE), { hold: 1.8 });
+        // One line for each step down: they give in a little, and at the last one they say that it is the last.
+        this.soft = true;
+        this.offer = HAGGLE[Math.min(HAGGLE.length, Math.round((1 - e.share) / FEEL.haggle.off)) - 1]!;
+        this.after(0.6, () => this.sell());
+        break;
+      case 'bought':
+        if (this.soft) {
+          this.offer = SOLD;
+          this.after(0.7, () => this.sell());
+        }
+        this.soft = false;
         break;
       case 'phase':
-        if (e.phase === 'board') this.level = 'easy';
+        if (e.phase === 'board') {
+          this.level = 'easy';
+          this.after(0.9, () => this.sell());
+          if (here?.driver.length) this.after(0.35, () => this.driver(this.deck(bus.trip.mood!, here.driver), { hold: 1.9 }));
+        }
         break;
       default:
     }
+  }
+
+  private sell(): void {
+    if (!this.offer || this.game.bus.phase !== 'board') return;
+    this.hud.sell(this.offer);
+    this.offer = null;
   }
 
   /** The crowd holds its tongue for a while: somebody else has the stage. */
@@ -168,7 +214,7 @@ export class Speech {
   /** The debut of a kind: they say something at once. */
   greet(p: Person, delay = 0): void {
     this.after(delay, () => {
-      if (p.role !== 'loose' && p.role !== 'leaving') this.speak(p, this.deck(p.kind, KIND_BARKS[p.kind as keyof typeof KIND_BARKS]), { hold: 2 });
+      if (p.role !== 'loose' && p.role !== 'leaving') this.speak(p, this.deck(p.kind, OWN[p.kind]!), { hold: 2 });
     });
   }
 
@@ -205,7 +251,7 @@ export class Speech {
       if (p) return this.speak(p, this.deck('squeezed', BARKS.squeezed), { hold: 1.7 });
     } else {
       const p = this.anyone((q) => q.role === 'queue' && q !== this.stage.crowd.guest);
-      const own = p && KIND_BARKS[p.kind as keyof typeof KIND_BARKS];
+      const own = p && OWN[p.kind];
       if (p && own) return this.speak(p, this.rng.next() < 0.6 ? this.deck(p.kind, own) : this.deck('waiting', BARKS.waiting), { hold: 2 });
     }
   }

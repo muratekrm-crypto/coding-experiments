@@ -60,14 +60,14 @@ test('the hatch opens a third way in', () => {
 });
 
 test('the evil eye holds the bus together once a trip', () => {
-  const game = scene({ aboard: { regular: 16 }, parts: { 'evil-eye': 1 }, line });
+  const game = scene({ aboard: { regular: 17 }, parts: { 'evil-eye': 1 }, line });
   const events = record(game);
   stepUntil(game, () => game.bus.scream !== null);
   const { room } = game.live().sheet;
   stepUntil(game, () => game.bus.scream === null);
   assert.equal(only(events, 'rescued')[0]!.part, 'evil-eye');
   assert.equal(game.bus.phase, 'board');
-  assert.equal(game.live().people, 16);
+  assert.equal(game.live().people, 17);
   assert.ok(game.live().sheet.room > room && game.bus.trip.cause === null);
   game.tamper((s) => (s.bus.riders[0]!.load = 9));
   stepUntil(game, () => game.bus.phase === 'burst');
@@ -222,6 +222,22 @@ test('haggling: after many shoves without a purchase every price comes down, ste
   assert.equal(game.do({ type: 'buy', part: game.wall.offers[0]!.part.id }), null);
   assert.equal(game.state.money, 0);
   assert.ok(game.wall.offers.every((o) => o.price === o.full));
+});
+
+test('haggling: only an empty purse softens the mechanic, and a burst counts as many shoves', () => {
+  const { after, off, pity }: Record<'after' | 'off' | 'pity', number> = FEEL.haggle;
+  // Dear things only: the coins from the street do not buy one.
+  const game = scene({ line, parts: { benches: 1, shoehorn: 1, sill: 1, 'roof-rack': 1, 'front-door': 1, 'change-tray': 1 } });
+  rich(game, game.wall.offers[0]!.price);
+  game.tamper((s) => (s.waited = after));
+  shove(game);
+  assert.equal(game.state.waited, after, 'who can pay and waits, waits for nothing');
+  rich(game, 0);
+  shove(game);
+  assert.equal(game.wall.offers[0]!.price, Math.round(game.wall.offers[0]!.full * (1 - off)));
+  game.tamper((s) => ([s.waited, s.bus.riders[0]!.load] = [0, 90]));
+  stepUntil(game, () => game.bus.phase === 'recover');
+  assert.ok(game.state.stats.bursts === 1 && game.state.waited === pity);
 });
 
 test('the tag says how many trips away it is, by what the last trips brought', () => {

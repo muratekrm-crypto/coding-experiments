@@ -1,0 +1,184 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { Flesh } from './flesh.ts';
+import { COLS, Floor, NC, NODES, NR, ROWS } from './floor.ts';
+import { digHole, HOLE, stepAside, stepBack } from './holes.ts';
+import { FIRST, lookOf, LOOKS, looks, MANY, rowOf } from './looks.ts';
+import { Net, STRIDE } from './net.ts';
+import { heightOf } from './order.ts';
+
+/** The inside of a bus with round corners of radius r, whose roof and rear wall bulge. The corner beside the cab is the hard part. */
+function bus(w: number, h: number, bulge = 0, r = 60): number[] {
+  const o: number[] = [];
+  const line = (x0: number, y0: number, x1: number, y1: number, bx: number, by: number): void => {
+    for (let i = 0; i < 16; i++) {
+      const b = Math.sin((i / 16) * Math.PI);
+      o.push(x0 + ((x1 - x0) * i) / 16 + bx * b, y0 + ((y1 - y0) * i) / 16 + by * b);
+    }
+  };
+  const bend = (cx: number, cy: number, from: number): void => {
+    for (let i = 0; i < 8; i++) o.push(cx + r * Math.cos(from + (i / 8) * (Math.PI / 2)), cy + r * Math.sin(from + (i / 8) * (Math.PI / 2)));
+  };
+  line(-w, -r, -w, r - h, -bulge * 0.2, 0);
+  bend(r - w, r - h, Math.PI);
+  line(r - w, -h, -r, -h, 0, -bulge);
+  bend(-r, r - h, -Math.PI / 2);
+  line(0, r - h, 0, -r, bulge * 0.12, 0);
+  bend(-r, -r, 0);
+  line(-r, 0, r - w, 0, 0, bulge * 0.3);
+  bend(r - w, -r, Math.PI / 2);
+  return o;
+}
+const egg = (w: number, h: number): number[] => Array.from({ length: 192 }, (_, i) => (i % 2 ? (h / 2) * Math.sin(((i >> 1) / 96) * Math.PI * 2) - h / 2 : (w / 2) * Math.cos(((i >> 1) / 96) * Math.PI * 2) - w / 2));
+const SHAPES: [string, number[]][] = [['bus', bus(980, 600)], ['strained bus', bus(1010, 620, 60, 76)], ['long bus', bus(1400, 520, 90)], ['egg', egg(1000, 640)]];
+const feel = new Float32Array(NODES * 4);
+function net(outline: number[], n: number, door: 'left' | 'right' = 'left'): Net {
+  const c = new Net();
+  c.n = n;
+  c.floor.set(outline, n, door);
+  c.lay();
+  c.write(feel);
+  return c;
+}
+/** Triangles that are inside out: whoever lives there is not seen. */
+function folds(c: Net): number {
+  const { px, py } = c;
+  let sum = 0;
+  for (let j = 0; j < ROWS; j++) for (let i = 1; i < COLS - 1; i++) {
+    const o = j * NC + i;
+    for (const [a, b, d] of [[o, o + 1, o + NC], [o + 1, o + NC + 1, o + NC]] as const) {
+      if ((px[b]! - px[a]!) * (py[d]! - py[a]!) - (px[d]! - px[a]!) * (py[b]! - py[a]!) <= 0) sum++;
+    }
+  }
+  return sum;
+}
+
+test('everybody aboard is in the picture, exactly', () => {
+  for (const [name, outline] of SHAPES) for (const n of [1, 2, 150, 1000, 54_321]) {
+    const c = net(outline, n).census();
+    assert.equal(c.seen, n, `${name}, ${n} aboard: ${c.missing.length} missing, such as ${c.missing.slice(0, 5)}`);
+  }
+});
+
+test('a million people are a million people', () => {
+  const c = net(SHAPES[1]![1], 1_000_000).census();
+  assert.equal(c.seen, 1_000_000, `missing: ${c.missing.slice(0, 9)}`);
+});
+
+test('nobody is lost in a shove, nor while the bus brakes', () => {
+  for (const [name, outline] of SHAPES) {
+    const c = net(outline, 20_000);
+    const flesh = new Flesh(c);
+    flesh.impulse(-950, -300, 2600, 0, 110);
+    for (let f = 0; f < 60; f++) {
+      flesh.step(1 / 60, f > 30 ? 2500 : 0, 0, null);
+      c.lay();
+      assert.equal(folds(c), 0, `${name}: the net is folded in frame ${f}`);
+      if (f % 12 !== 3) continue;
+      c.write(feel);
+      assert.equal(c.census().seen, 20_000, `${name}, frame ${f}`);
+    }
+  }
+});
+
+// A wrong step once went from mesh to mesh through the whole bus, and the census did not notice.
+test('steps to the neighbours are true everywhere, also where people are pressed flat', () => {
+  for (const n of [150, 20_000, 1_000_000]) {
+    const c = net(SHAPES[1]![1], n);
+    const flesh = new Flesh(c);
+    flesh.impulse(-950, -300, 2600, 0, 110);
+    for (let f = 0; f < 40; f++) {
+      flesh.step(1 / 60, 0, 0, null);
+      c.lay();
+      c.write(feel);
+      for (let j = 0; j < ROWS; j++) for (let i = 1; i < NC; i++) {
+        const w = (j * NC + i) * STRIDE;
+        const [ka, kb, ta, tb] = [c.out[w + 12]!, c.out[w + 13]!, c.out[w + 14]!, c.out[w + 15]!];
+        const off = (k: number, t: number): number => Math.abs(k * 0.6180339887498949 - t - Math.round(k * 0.6180339887498949 - t));
+        assert.ok(off(ka, ta) < 1e-3 && off(kb, tb) < 1e-3 && Math.abs(Math.abs(ka * tb - kb * ta) - 1) < 1e-2, `n ${n}, frame ${f}, mesh ${i}/${j}: ${ka} ${ta} ${kb} ${tb}`);
+      }
+    }
+  }
+});
+
+test('the net has room for everybody in buses of every size', () => {
+  for (const [w, h] of [[400, 330], [600, 700], [980, 600], [1400, 800]] as const) for (const bulge of [0, 30, 70, 110]) {
+    assert.equal(folds(net(bus(w, h, bulge), 1_000_000)), 0, `${w} x ${h}, bulge ${bulge}`);
+  }
+});
+
+test('one more passenger: nobody jumps, and the new one comes in at the door', () => {
+  for (const [n, door] of [[300, 'left'], [5000, 'left'], [5000, 'right']] as const) {
+    const [a, b] = [net(SHAPES[0]![1], n, door), net(SHAPES[0]![1], n + 1, door)];
+    const [p, q] = [{ x: 0, y: 0, size: 0 }, { x: 0, y: 0, size: 0 }];
+    let most = 0;
+    for (let k = 0; k < n; k++) {
+      a.place(k, p);
+      b.place(k, q);
+      most = Math.max(most, Math.hypot(p.x - q.x, p.y - q.y) / p.size);
+    }
+    assert.ok(most < 0.3, `somebody moved by ${most.toFixed(2)} of their size`);
+    b.place(n, q);
+    assert.ok(door === 'left' ? q.x < -980 + q.size * 1.5 : q.x > -q.size * 1.5, `the new one stands at ${q.x}`);
+  }
+  assert.ok(Math.abs(heightOf(999_999) - 0.76) < 1e-6, 'the driver, the millionth, gets in at the door');
+});
+
+test('people make room for a bubble and for a bean, and all of them are still there', () => {
+  for (const [x, y, r, wall, nx, ny] of [[-500, -300, 60, 300, 0, 1], [-935, -250, 45, 45, 1, 0], [-500, -575, 40, 25, 0, 1]] as const) {
+    const c = net(SHAPES[0]![1], 5000);
+    digHole({ x, y, r, kind: 1, seed: 0 }, wall, nx, ny, c.holes, 0);
+    c.holeCount = 1;
+    c.write(feel);
+    assert.equal(c.census().seen, 5000);
+    const p = { x: 0, y: 0, size: 0 };
+    for (let k = 0; k < 5000; k++) assert.ok(Math.hypot(c.place(k, p).x - x, p.y - y) > r - 0.01, `${k} stands in the hole`);
+    for (let i = 0; i < 500; i++) {
+      const a = { x: x + Math.sin(i * 7.1) * r * 3, y: y + Math.sin(i * 3.3) * r * 3 };
+      if (a.x < -980 || a.x > 0 || a.y < -600 || a.y > 0) continue;
+      const b = { ...a };
+      stepAside(c.holes, 0, b);
+      stepBack(c.holes, 0, b);
+      assert.ok(Math.hypot(a.x - b.x, a.y - b.y) < 1e-2);
+    }
+  }
+  assert.equal(HOLE, 12);
+});
+
+test('a shove walks through the bus, and dies away', () => {
+  const c = net(SHAPES[0]![1], 1000);
+  const flesh = new Flesh(c);
+  flesh.impulse(-940, -300, 1500, 0, 90);
+  const row = (NR >> 1) * NC;
+  const top = [0, 0];
+  for (let f = 0; f < 60; f++) {
+    flesh.step(1 / 60, 0, 0, null);
+    for (const [q, i] of [[0, 12], [1, 34]] as const) if (Math.abs(c.ux[row + i]!) > 2 && !top[q]) top[q] = f + 1;
+  }
+  assert.ok(top[0]! > 0 && top[1]! > top[0]!, `arrives at the rear in frame ${top[0]}, at the front in frame ${top[1]}`);
+  // Nodes that nothing held once drifted away for thousands of units, unseen, and pulled at their neighbours.
+  const most = (): number => Math.max(...c.ux.map(Math.abs), ...c.uy.map(Math.abs));
+  for (let f = 0; f < 180; f++) flesh.step(1 / 60, 0, 0, null);
+  assert.ok(most() < 3, `after four seconds still ${most()}`);
+  for (let f = 0; f < 600; f++) flesh.step(1 / 60, 0, 0, null);
+  assert.ok(most() < 0.1, `it never comes to rest: ${most()}`);
+});
+
+test('everybody has a look, the same one every time', () => {
+  assert.equal(looks().length, LOOKS);
+  assert.equal(FIRST[6]! + MANY[6]!, LOOKS);
+  const used = new Set<number>();
+  for (let k = 0; k < 1_000_000; k += 7) {
+    const r = rowOf(k);
+    assert.ok(r >= 0 && r < LOOKS);
+    used.add(r);
+  }
+  assert.ok(used.size > LOOKS * 0.98, `only ${used.size} looks are used`);
+  assert.equal(lookOf(123_456), lookOf(123_456));
+});
+
+test('a floor knows its own size', () => {
+  const f = new Floor();
+  f.set(bus(1000, 600, 0, 40), 500);
+  assert.ok(Math.abs(f.area / (1000 * 600 - (4 - Math.PI) * 1600) - 1) < 0.01, String(f.area));
+});

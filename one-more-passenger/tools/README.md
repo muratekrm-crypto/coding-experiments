@@ -67,6 +67,23 @@ The game adds to `state()`: `game crowd hand sound hud lessons scene gadgets deb
 entrance again), `save()`, `load(text)`, `play(bot)`, `measure(true)` (ms by section in `state().cost`), `census()`, `hear([names])` (only
 these sounds from now on).
 
+## Sound: `tools/audio`
+
+Everything goes through the game's own engine, on a sound card that writes into memory.
+
+```
+node tools/audio/render.mjs pfft size=1 character=stutter      WAV, picture and numbers into shots/audio; --help for the rest
+node tools/audio/render.mjs knead bubble --muffle --sheet x    as heard from inside the bus; all on one picture
+node tools/audio/render.mjs --scenario dough                   a scripted scene: shift, evening, worst; Act II: dough, arrive, form-2, masses, worst-2 ...
+node tools/audio/check.mjs [15]                                levels, latency, muffle, worst mixes, hammering, the lab page; about 2 minutes
+node tools/audio/music.mjs                                     both songs: cues on the breath, do they stand out, tuning, level; about 4 minutes
+npm run build -- lab-audio                                     dist/lab-audio.html, every sound on a pad: for ears
+```
+
+A new sound is a recipe in `sfx/bank.ts` (or `DOUGH` in `sfx/act2.ts`), a method on `Sfx`, a row in `sfx/catalogue.ts`; tests, pads and checks
+then find it by themselves. A song is one file of score (`music/act2.ts`), read by `music.play(ACT_2)`. Its cues need `needs`: the pieces
+that must be made before it starts.
+
 ## `window.__omp`
 
 `manual(on)`, `step(ms, dt?, draw?)`, `speed(x)`, `state()`, `do(name, …)`, `actions()`, `ready`. `?test=1` starts with the clock

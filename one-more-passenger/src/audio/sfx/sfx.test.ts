@@ -2,11 +2,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { envelope, flutter, onsets, strongest } from '../../../tools/audio/analysis.ts';
 import { AudioEngine } from '../engine.ts';
+import { DoughSounds } from './act2.ts';
 import { Bank, LEVEL, RECIPES, TAKE_NAMES, type Take, type TakeName } from './bank.ts';
 import { defaults, SOUND_IDS, SOUNDS } from './catalogue.ts';
 import { peak } from './dsp.ts';
 import { climb, Sfx } from './index.ts';
 import { loudness } from './loudness.ts';
+import { MoodSounds } from './moods.ts';
 import { airflow, HICAZ, lungs, newBreath, note, TimeLock, until } from './timing.ts';
 import { SPEAKER_IDS } from './voice.ts';
 
@@ -39,7 +41,7 @@ test('one-shots start at once and start and end in silence', () => {
     assert.ok(Math.abs(x[0]!) < p * 0.01 && Math.abs(x[x.length - 1]!) < p * 0.01, `${id}: click`);
     const first = x.findIndex((v) => Math.abs(v) > p * 0.03) / t.sr;
     // A phrase may begin with lips still shut; snores and seams come up slowly.
-    const calm: TakeName[] = ['snore', 'stretch', 'calm', 'panic'];
+    const calm: TakeName[] = ['snore', 'stretch', 'calm', 'panic', 'shout', 'family', 'team', 'wedding'];
     assert.ok(first < (calm.includes(name) ? 0.06 : 0.03), `${id}: silent for ${(first * 1000).toFixed(0)} ms`);
   });
   for (const name of ['grab', 'popPerfect', 'popGood', 'thud', 'press', 'dab', 'tongue'] as const) {
@@ -176,7 +178,8 @@ test('breath: in for two thirds of the bar, out on the long beat', () => {
 });
 
 test('the catalogue lists every function, and all of them are harmless without sound', () => {
-  const names = Object.getOwnPropertyNames(Sfx.prototype).filter((n) => !['constructor', 'silence', 'whole', 'end', 'shot', 'near', 'say', 'ring', 'blow'].includes(n));
+  const own = ['constructor', 'silence', 'whole', 'end', 'shot', 'near', 'say', 'ring', 'blow', 'deep', 'letGo', 'hold'];
+  const names = [Sfx, MoodSounds, DoughSounds].flatMap((c) => Object.getOwnPropertyNames(c.prototype)).filter((n) => !own.includes(n));
   assert.deepEqual([...SOUND_IDS].sort(), names.sort());
   const sfx = new Sfx(new AudioEngine());
   for (const s of SOUNDS) (sfx[s.id] as (p: unknown) => unknown).call(sfx, defaults(s));

@@ -21,7 +21,8 @@ const audio = await openAudio();
 try {
   const sounds = await audio.call('sounds');
   // Answers to the hand: these must be heard within 10 ms of audio time, compressor included.
-  const prompt = ['squeeze', 'pop', 'thud', 'press', 'hover', 'coin', 'horn', 'ripple', 'cannotAfford', 'purchase', 'burst', 'scream', 'step', 'rivet'];
+  const prompt = ['squeeze', 'pop', 'thud', 'press', 'hover', 'coin', 'horn', 'ripple', 'cannotAfford', 'purchase', 'burst', 'scream', 'step', 'rivet',
+    'knead', 'bubble', 'pocket', 'pfft', 'heft', 'vent', 'patch', 'wobble', 'shout', 'whistle'];
   const loud = {}, bad = [], late = [];
   let slowest = 0;
   for (const s of sounds) {
@@ -43,6 +44,31 @@ try {
   range(['squeeze', 'oof', 'ay', 'hmm', 'eh', 'giggle', 'scold', 'sigh', 'hiccup', 'meow', 'purchase', 'rivet', 'coin', 'slideWhistle', 'landing', 'hubcap', 'brake'], -24, -16);
   range(['ripple', 'snore', 'creak', 'stretch', 'glass', 'crowd', 'kettle', 'tremble', 'motor', 'driveOff', 'press', 'cannotAfford'], -27, -19);
   range(['hover', 'step', 'patter'], -30, -24);
+  // Act II: the joke in front, the hand's own work next, everybody else behind.
+  range(['pfft', 'patch', 'knead', 'vent'], -19, -12.5);
+  range(['bubble', 'pocket', 'heft', 'shout', 'wobble', 'boards', 'rubber', 'slosh', 'whistle'], -24, -18);
+  range(['leak'], -28, -22);
+
+  // From inside the bus: all of it still there, all of it further away, and the treble gone.
+  const act2 = sounds.filter((s) => ['Dough', 'Conductors and groups'].includes(s.group)).map((s) => s.id), odd = [];
+  const jobs = [...act2.filter((id) => id !== 'boards').map((sound) => ({ sound })), ...['family', 'team', 'wedding', 'brass'].map((group) => ({ sound: 'boards', params: { group } }))];
+  const heard = [];
+  // The two that come in by the window are a thin tone near 2.3 kHz; the measure of treble is a gentle filter and counts some of it.
+  const thin = { whistle: 0.1, leak: 0.03 };
+  for (const job of jobs) {
+    const near = (await audio.render(job, { full: false })).report, d = await audio.render({ ...job, muffle: true }, { full: false }), far = d.report;
+    heard.push(far.loud);
+    if (problems(d).length || !(far.loud > -44 && far.loud < near.loud - 7 && far.harsh < (thin[job.sound] ?? 0.012))) odd.push(`${job.params?.group ?? job.sound} ${near.loud.toFixed(1)} to ${far.loud.toFixed(1)}, ${(far.harsh * 100).toFixed(1)}% treble`);
+  }
+  say(!odd.length, 'Act II from inside the bus: audible, further away, dull', odd.join('; ') || `${Math.min(...heard).toFixed(0)} to ${Math.max(...heard).toFixed(0)} LUFS`);
+
+  // The best joke has to stay one: length and level by size.
+  const puffs = [];
+  for (const size of [0, 0.25, 0.5, 0.75, 1]) puffs.push((await audio.render({ sound: 'pfft', params: { size, through: 'door', character: 'plain', react: false }, seconds: 6 }, { full: false })).report);
+  say(puffs.every((p, i) => !i || (p.duration > puffs[i - 1].duration && p.loud > puffs[i - 1].loud - 0.3)), 'pfffft: bigger is longer and louder', puffs.map((p) => `${p.duration.toFixed(1)} s ${p.loud.toFixed(0)}`).join(', '));
+  const mass = [];
+  for (const people of [100, 400, 1000, 2000]) mass.push((await audio.render({ sound: 'crowd', params: { people, mood: 0.1 }, seconds: 9 }, { full: false })).report);
+  say(mass.every((m) => m.loud < -18.5 && m.harsh < 0.03) && mass[3].lufs > mass[0].lufs && mass[3].lufs < mass[0].lufs + 6, 'a crowd of 100, 400, 1,000, 2,000: fuller, never a wall', mass.map((m) => `${m.lufs.toFixed(1)}`).join(', ') + ' LUFS');
 
   const cut = (n, from = 0.05, to = 0.9) => [n + from, n + to];
   const [l, r, mid, dull, inside, paused, button, tone, ducked] = (await audio.render({ scenario: 'desk' }, {
@@ -59,6 +85,10 @@ try {
 
   const worst = await audio.render({ scenario: 'worst' }, { full: false });
   say(!problems(worst).length && worst.report.peak < -0.5, 'the loudest mix possible does not clip', `peak ${worst.report.peak.toFixed(1)} dBFS, loudest ${worst.report.loud.toFixed(1)} LUFS`);
+  const worst2 = await audio.render({ scenario: 'worst-2' }, { full: false });
+  say(!problems(worst2).length && worst2.report.peak < -0.5 && worst2.load.nodes < 500, 'nor does the loudest one of Act II', `peak ${worst2.report.peak.toFixed(1)} dBFS, loudest ${worst2.report.loud.toFixed(1)} LUFS, ${worst2.load.nodes} nodes`);
+  const round2 = await audio.render({ scenario: 'dough' }, { full: false });
+  say(!problems(round2).length && round2.report.peak < -0.5 && round2.load.nodes < 500, 'a round of Act II with band and effects', `peak ${round2.report.peak.toFixed(1)} dBFS, whole ${round2.report.lufs.toFixed(1)} LUFS, ${round2.load.nodes} nodes`);
   const hammer = await audio.render({ scenario: 'hammer' }, { full: false }), h = hammer.load;
   say(!problems(hammer).length && h.nodes < 500 && h.halves[1] < h.halves[0] * 1.2 && h.left === h.idle, 'a minute of hammering: bounded, and nothing is left',
     `${h.voices} voices, ${h.halves.join(' and ')} nodes in each half, ${h.left} at the end, ${h.cost.toFixed(0)} ms of work per second`);
@@ -124,17 +154,20 @@ try {
 
   // The hammer in real time: does the sound card keep up, and what does a frame cost?
   const live = await page.evaluate(async (seconds) => {
-    const { audio, sfx, clock } = window.__lab, r = audio.rng, ids = ['pop', 'thud', 'ripple', 'rivet', 'burst', 'fanfare', 'purchase', 'total', 'horn', 'giggle', 'driveOff', 'patter', 'scream', 'coin'];
+    const { audio, sfx, clock } = window.__lab, r = audio.rng, ids = ['pop', 'thud', 'ripple', 'rivet', 'burst', 'fanfare', 'purchase', 'total', 'horn', 'giggle', 'driveOff', 'patter', 'scream', 'coin',
+      'pfft', 'pocket', 'leak', 'wobble', 'slosh', 'rubber', 'vent', 'patch', 'whistle', 'shout', 'heft', 'boards'];
     const old = audio.update.bind(audio);
-    let work = 0, frames = 0, worst = 0, nodes = 0, squeeze = null;
+    let work = 0, frames = 0, worst = 0, nodes = 0, squeeze = null, hand = null;
     audio.update = (f) => {
       const t = performance.now();
       old(f);
-      sfx.crowd({ people: 1 + (f.time * 9) % 150, mood: (f.time * 0.13) % 1 });
+      sfx.crowd({ people: 1 + (f.time * 90) % 2000, mood: (f.time * 0.13) % 1 });
       sfx.kettle({ strain: (f.time * 0.31) % 1 });
       sfx.motor({ rev: (f.time * 0.17) % 1 });
       if (frames % 3 === 0) sfx[r.pick(ids)]({ grade: 'perfect', step: r.int(40), force: 1, tier: 3, cram: 3 });
       if (frames % 12 === 0) (squeeze?.release(), (squeeze = sfx.squeeze({ force: r.next() })));
+      if (frames % 20 === 0) (hand?.release(), (hand = sfx[r.pick(['knead', 'bubble'])]({ pressure: r.next(), speed: r.next(), size: r.next() })));
+      else hand?.set({ speed: r.next() });
       const d = performance.now() - t;
       work += d;
       worst = Math.max(worst, d);

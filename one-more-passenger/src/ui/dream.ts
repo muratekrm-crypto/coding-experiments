@@ -32,7 +32,7 @@ export class Dream {
     } else this.worth = Math.min(this.worth, m.worth);
     this.greed = approach(this.greed, clamp01((m.cram - 1) / 2), 0.1, dt);
     this.there = approach(this.there, on ? 1 : 0, on ? 0.12 : 0.05, dt);
-    this.size.target = on ? 0.7 + 0.38 * this.greed : this.size.target;
+    this.size.target = on ? 0.64 + 0.2 * this.greed : this.size.target;
     this.star.target = on ? ramp(m.cram, 1.02, 1.1) * (0.76 + 0.44 * this.greed) : 0;
     this.shown = approach(this.shown, this.worth, 0.05, dt);
     if (Math.abs(this.shown - this.worth) < 0.6) this.shown = this.worth;
@@ -81,11 +81,11 @@ export class Dream {
 
     // Stacks of coins grow in it, left of the number.
     const text = short(Math.round(this.shown));
-    const size = Math.min(76, (76 * 176) / Math.max(1, numberWidth(art, text, 76))) * k;
+    const size = Math.min(76, (76 * 162) / Math.max(1, numberWidth(art, text, 76))) * k;
     const wide = numberWidth(art, text, size);
     const coins = Math.min(15, Math.round(2.6 * Math.log2(1 + this.shown / 14)));
     const pile = 62 * k;
-    const x0 = x - (wide + pile) / 2 - 14 * k;
+    const x0 = x - (wide + pile) / 2 - 20 * k;
     const base = y + 46 * k;
     for (let i = 0; i < coins; i++) {
       const col = i % 3;
@@ -98,7 +98,7 @@ export class Dream {
 
     const big = this.star.value * s * this.there * (1 + 0.05 * greed * Math.sin(t * (4 + 7 * greed)));
     if (big > 0.05) {
-      const [sx, sy] = [x + 122 * k, y - 54 * k];
+      const [sx, sy] = [x + 136 * k, y - 62 * k];
       const rot = -0.12 + 0.06 * Math.sin(t * 2.2) + nerve * 0.06 * Math.sin(t * 41);
       b.pic(art.pic.star!, { x: sx, y: sy, rot: rot + 0.1 * Math.sin(t * 0.8), sx: big });
       const times = `×${this.cram.toFixed(1)}`;

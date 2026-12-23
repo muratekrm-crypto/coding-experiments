@@ -18,6 +18,7 @@ import type { SongText } from './song.ts';
 export const ACT_1: SongText = {
   id: 'act1',
   tonic: 293.66,
+  needs: ['sazHard', 'dum', 'tek', 'ka'],
   bar: 2.6,
 
   modes: {

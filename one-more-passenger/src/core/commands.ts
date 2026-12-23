@@ -9,9 +9,11 @@ export type BaseCommand =
   /** Let go: pop them in. In the air it puts them back in the queue. */
   | { type: 'endShove' }
   | { type: 'pullAway' }
+  /** On the way: come on, faster. */
+  | { type: 'rush' }
   /** Buy what hangs on a hook. */
   | { type: 'buy'; part: string }
-  /** Reach for a part that waits for it, such as the megaphone. */
+  /** Reach for something that waits for it: a part such as the megaphone, or by the id of its mood what goes on at the stop. */
   | { type: 'use'; part: string }
   /** Comfort: this many times as long for a good shove, 1..2. */
   | { type: 'assist'; window: number };

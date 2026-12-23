@@ -13,6 +13,8 @@ export interface Content {
   parts: readonly PartDef[];
   /** By number of people. The last one is the goal of the act. */
   milestones: readonly Milestone[];
+  /** What may be going on at a stop. In the order in which it should turn up. */
+  moods?: readonly MoodDef[];
 }
 
 /** Ordinary people. Whoever walks on by themselves is of this kind. */
@@ -28,7 +30,7 @@ export interface KindDef {
   fare?: number;
   /** How rough it is to shove them. Default 1. */
   shock?: number;
-  /** How often they come, against the others. */
+  /** How often they come, against the others. 0 = only where something brings them along. */
   weight: number;
   /** When they are seen for the first time. */
   meet?: Condition;
@@ -61,6 +63,21 @@ export interface Milestone {
   name: string;
   /** From then on the body holds this many times more. The last one of an act splits the seams. */
   room?: number;
+}
+
+/** Something that is going on at a stop, and changes for one trip what is smart to do. */
+export interface MoodDef {
+  id: string;
+  /** Painted on the picture as it comes into sight. Empty = it comes unannounced. */
+  name: string;
+  about: string;
+  /** After so many trips at the earliest, and when this is met. */
+  after?: number;
+  meet?: Condition;
+  /** So many times in a whole game. Default: whenever it is its turn. */
+  most?: number;
+  /** In force from the moment the stop comes into sight until the bus leaves it or bursts. */
+  effects: readonly Effect[];
 }
 
 /** The anchors of the bus art, the body as a whole, and the hand. */

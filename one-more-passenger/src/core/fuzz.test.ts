@@ -19,7 +19,8 @@ function anything(r: Rng, game: Game): Command {
     [1, () => ({ type: 'aim', opening: r.pick([null, ...openings]) })],
     [0.5, () => ({ type: 'pullAway' })],
     [1, () => ({ type: 'buy', part: r.pick([...wall.offers.map((o) => o.part.id), ...BOOK.parts.keys(), 'constructor']) })],
-    [0.5, () => ({ type: 'use', part: r.pick(['megaphone', 'tea', 'hasOwnProperty']) })],
+    [0.5, () => ({ type: 'use', part: r.pick(['megaphone', 'tea', 'hasOwnProperty', bus.trip.mood ?? '']) })],
+    [0.3, () => ({ type: 'rush' })],
     [0.1, () => ({ type: 'assist', window: r.pick([1, 1.5, 2, 0, NaN, 9]) })],
     [0.2, () => ({ type: r.pick(['knead', 'toString', '']) })],
   ];
@@ -70,7 +71,7 @@ test('100,000 steps of random commands: never an impossible state, and what was 
   assert.equal(steps, 100_000);
   const everything: GameEvent['type'][] = [
     'took', 'aimed', 'putBack', 'shoved', 'joined', 'walkedOn', 'cue', 'scream', 'spilled', 'rescued', 'burst', 'phase', 'paid', 'stop', 'hung', 'bought', 'record',
-    'milestone', 'news', 'save',
+    'milestone', 'news', 'save', 'mood', 'antic', 'moodOver',
   ];
   assert.deepEqual(everything.filter((type) => !seen.has(type)), [], 'all of it has happened');
 });

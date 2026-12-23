@@ -55,8 +55,8 @@ export const taste: Record<'first' | 'fancy' | 'value' | 'late', Choice> = {
     return can.part.id;
   },
 
-  /** The same, but only when the mechanic has gone down as far as they go. */
-  late: (see, dice) => (see.wall.offers.some((o) => o.full > 5 * o.price * 0.99) ? taste.value(see, dice) : null),
+  /** Believes that waiting pays: buys only at a lower price, or when there is money for everything on the wall and still none comes. */
+  late: (see, dice) => (see.wall.offers.some((o) => o.full > o.price) || see.wall.offers.every((o) => o.affordable) ? taste.value(see, dice) : null),
 };
 
 /** The one within reach who is best now: pays much for little room, and does something that is needed. */

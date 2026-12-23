@@ -165,6 +165,8 @@ export class Timeline {
   clear(now: number): void {
     this.waiting = [];
     this.take(now);
+    // What is left has been struck since the last frame; there is nothing to take back, and after an `end` nobody would sweep it up.
+    this.sent = [];
   }
 
   private send(cue: Cue, t: number): void {

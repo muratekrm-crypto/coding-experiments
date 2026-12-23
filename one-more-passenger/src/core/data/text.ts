@@ -23,6 +23,7 @@ export const WHY: Readonly<Record<Reason, readonly string[]>> = {
 export const WHY_TIP: Readonly<Partial<Record<string, readonly string[]>>> = {
   breath: ['Too full, and then everybody breathed in.', 'This tight, one deep breath is enough.'],
   hiccupper: ['The hiccupper hiccupped. That did it.', 'Hic. And that was the bus.'],
+  traffic: ['They honked us apart.', 'One honk, and everybody jumped.'],
 };
 
 /** What the driver says when a command cannot be done. Empty = says nothing. */
@@ -162,11 +163,26 @@ export const CRAM: Readonly<Record<1 | 2 | 3, readonly string[]>> = {
 /** Perfect shoves in a row: the first word is for two of them, the last stays for as long as it goes on. */
 export const STREAK: readonly string[] = ['NEAT!', 'SMOOTH!', 'SHOW-OFF!', 'AFERİN!', 'OH, STOP IT!'];
 
-/** What else is stamped: the charm has held the bus, the mechanic has painted lower prices, a hundred are in. */
-export const SHOUT = { saved: 'NOT TODAY!', cheaper: 'CHEAPER!', hundred: 'ONE HUNDRED!' } as const;
+/** What else is stamped: the charm has held the bus, a hundred are in. */
+export const SHOUT = { saved: 'NOT TODAY!', hundred: 'ONE HUNDRED!' } as const;
 
 /** What the mechanic says when the prices come down. */
-export const HAGGLE: readonly string[] = ['Fine. For you, cheaper.', 'My last price. Again.', 'I have children, you know.', 'Take it. I saw nothing.'];
+export const HAGGLE: readonly string[] = ['Nobody buying? Ten off.', 'Fine. For you, a bit less.', 'I have children, you know.', 'My hand shakes. Less.', 'Half. My very last price.'];
+/** And when it is sold at such a price: from now on the next one costs what it says. */
+export const SOLD = 'Sold! Now full price again.';
+
+/** The driver, about somebody who was let go over the cab, the side of the bus, or the sky. */
+export const NOPE = {
+  cab: ['Nope.', 'This seat is taken.', 'Not on my lap!', 'I drive. They sit. Back!'],
+  wall: ['That is a wall.', 'The door. Try the door.', 'My paint!', 'It does not open there.'],
+  sky: ['There is no upstairs.', 'They do not fly. Yet.', 'And now down again.', 'Up is full.'],
+} as const;
+/** Somebody who is being pressed and pressed and pressed: at first, after a while, and when they go in by themselves. */
+export const TIRED = [
+  ['Take your time.', 'Any moment now?', 'I felt that. Go on.'],
+  ['Your arm is shaking.', 'Shall I do it myself?', 'My tea is getting cold.'],
+  ['Fine. I walked.', 'There. Was that so hard?', 'I let myself in.'],
+] as const;
 
 /** After the hundredth: painted over the street, where the next act will begin. */
 export const AFTER = { name: 'THE ROAD GOES ON', note: 'Nobody has said stop.', cloth: 'MAŞALLAH', driver: 'A hundred. In MY bus.' } as const;

@@ -20,6 +20,8 @@ export interface Push extends Moment {
   opening: string;
   phase: number;
   charge: number;
+  /** Seconds that they were pressed. */
+  held: number;
   /** Multiplies the shock. */
   rough: number;
 }
@@ -35,6 +37,9 @@ function heldBack(w: World, bus: Bus, party: Party): Refusal | null {
   return null;
 }
 
+/** Some wait until the player asks for them. */
+const stays = (w: World, bus: Bus, party: Party): boolean => w.live(bus).effects.some((x) => x.rule.stays?.(x.effect, party));
+
 export function beginShove(w: World, bus: Bus, person?: number, opening?: string): Refusal | null {
   // One may take hold while the last walk-ons are still going in; the hand waits for them.
   const wait = bus.phase === 'board' ? 0 : bus.phase === 'arrive' || bus.phase === 'recover' ? FEEL.time[bus.phase] - bus.since : null;
@@ -43,7 +48,8 @@ export function beginShove(w: World, bus: Bus, person?: number, opening?: string
   const { sheet, openings } = w.live(bus);
   const hole = opening ?? openings[0]!;
   if (!openings.includes(hole)) return 'no-such-opening';
-  const place = person === undefined ? 0 : bus.queue.findIndex((p) => p.id === person);
+  // When nobody else is left, whoever waits to be asked comes, too.
+  const place = person === undefined ? Math.max(0, bus.queue.findIndex((p) => !stays(w, bus, p))) : bus.queue.findIndex((p) => p.id === person);
   const party = bus.queue[place];
   if (!party) return 'nobody';
   if (place >= sheet.reach) return 'out-of-reach';
@@ -95,18 +101,20 @@ export function stepHand(w: World, bus: Bus, dt: number): void {
   h.reach = Math.max(0, late);
   if (late > 0 || h.opening === null || bus.phase !== 'board') return;
   h.held += Math.min(dt, -late);
-  if (!h.down && h.held >= H.least) release(w, bus);
+  if ((!h.down && h.held >= H.least) || h.held >= H.tired) release(w, bus);
 }
 
 /** The shove that letting go now would make. */
 function pushOf(w: World, bus: Bus): Push {
-  const { party, opening } = bus.hand!;
+  const { party, opening, held } = bus.hand!;
   const { phase } = w.state.breath;
-  const { hands, window } = w.live(bus).sheet;
-  const moment = judge(phase, window * w.state.options.window);
+  const { effects, sheet } = w.live(bus);
+  let { hands } = sheet;
+  for (const x of effects) hands += x.rule.along?.(x.effect, x, w, bus, held) ?? 0;
+  const moment = judge(phase, sheet.window * w.state.options.window);
   // With more hands the next in line go in along with them. Into full lungs only the first gets through, and the others bounce back.
-  const along = bus.queue.slice(0, Math.round((hands - 1) * moment.quality)).filter((p) => !heldBack(w, bus, p));
-  return { by: 'you', parties: [party, ...along], opening: opening!, phase, charge: chargeOf(w, bus), rough: 1, ...moment };
+  const along = bus.queue.filter((p) => !stays(w, bus, p)).slice(0, Math.round((hands - 1) * moment.quality)).filter((p) => !heldBack(w, bus, p));
+  return { by: 'you', parties: [party, ...along], opening: opening!, phase, charge: chargeOf(w, bus), held, rough: 1, ...moment };
 }
 
 function release(w: World, bus: Bus): void {
@@ -130,12 +138,12 @@ export function riskOf(w: World, bus: Bus): number {
 
 /** Somebody else shoves: takes one from the back of the queue, to the opening that is least crowded. */
 export function helpingHand(w: World, bus: Bus, by: string, quality: number): void {
-  const party = bus.queue.findLast((p) => !heldBack(w, bus, p));
+  const party = bus.queue.findLast((p) => !stays(w, bus, p) && !heldBack(w, bus, p));
   if (!party) return;
   bus.queue.splice(bus.queue.indexOf(party), 1);
   const { openings } = w.live(bus);
   const opening = openings.reduce((a, b) => ((bus.sore[b] ?? 0) < (bus.sore[a] ?? 0) ? b : a));
-  goIn(w, bus, { by, parties: [party], opening, phase: w.state.breath.phase, charge: 0.5, rough: 1, quality, best: false });
+  goIn(w, bus, { by, parties: [party], opening, phase: w.state.breath.phase, charge: 0.5, held: 0, rough: 1, quality, best: false });
   refill(w, bus);
 }
 

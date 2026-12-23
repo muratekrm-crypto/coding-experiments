@@ -10,6 +10,8 @@ export const MOST_MONEY = 1e15;
 export interface Bill {
   /** In regular fares, on top of what the riders pay. */
   tips: number;
+  /** Who comes along to the next stop. */
+  people: number;
 }
 
 export interface Receipt {
@@ -21,6 +23,8 @@ export interface Receipt {
   /** Pulled away in the middle of the scream. Those who fell out are not in here. */
   saved: boolean;
   tips: number;
+  /** The part of the tips that what was going on at the stop has brought. */
+  mood: number;
   /** The part of the tips that was thrown for perfect shoves, how many there were, and the longest streak. */
   applause: number;
   perfect: number;
@@ -55,8 +59,13 @@ export function receiptOf(w: World, bus: Bus, riders: readonly Party[] = bus.rid
   const { sheet, load, effects } = w.live(bus);
   // Whoever fell out at the back does not squeeze anybody: a trip saved in the scream is a relief, not a feat.
   const cram = cramOf((load - room(bus.riders) + room(riders)) / sheet.room, bus.trip.comfort);
-  const bill: Bill = { tips: 0 };
-  for (const x of effects) x.rule.pay?.(x.effect, x, w, bus, bill);
+  const bill: Bill = { tips: 0, people: heads(riders) };
+  let mood = 0;
+  for (const x of effects) {
+    const before = bill.tips;
+    x.rule.pay?.(x.effect, x, w, bus, bill);
+    if (x.from === bus.trip.mood) mood += bill.tips - before;
+  }
   // Rounded as a running sum, so that the coins of all fares together are the sum of the fares to the coin.
   let sum = 0;
   let given = 0;
@@ -74,7 +83,7 @@ export function receiptOf(w: World, bus: Bus, riders: readonly Party[] = bus.rid
   const tips = Math.round(bill.tips * sheet.fare) + applause;
   const grade = FEEL.fare.grades.filter((g) => cram >= g).length as Receipt['grade'];
   return {
-    people: heads(riders), cram, grade, saved: bus.scream !== null, tips, applause, perfect, streak: longest, plain: Math.round(plain), total: given + tips, fares,
+    people: bill.people, cram, grade, saved: bus.scream !== null, tips, mood: Math.round(mood * sheet.fare), applause, perfect, streak: longest, plain: Math.round(plain), total: given + tips, fares,
   };
 }
 

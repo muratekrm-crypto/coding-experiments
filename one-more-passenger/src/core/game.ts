@@ -12,7 +12,8 @@ import { buy, wallOf, type Wall } from './shop.ts';
 import { aim, beginShove, endShove, riskOf, tightness } from './shove.ts';
 import type { Bus, GameState, StrainParts } from './state.ts';
 import { chargeOf, strainOf, strainParts } from './strain.ts';
-import { mayPullAway, pullAway, stepBus } from './trip.ts';
+import { glanceAt, type Glance } from './stops.ts';
+import { mayPullAway, pullAway, rush, stepBus } from './trip.ts';
 import { World } from './world.ts';
 
 /** The state as others may see it. */
@@ -28,6 +29,7 @@ const DO: { readonly [T in BaseCommand['type']]: (w: World, c: Extract<BaseComma
   aim: (w, c) => aim(w, w.focus, c.opening),
   endShove: (w) => endShove(w, w.focus),
   pullAway: (w) => pullAway(w, w.focus),
+  rush: (w) => rush(w, w.focus),
   buy: (w, c) => buy(w, c.part),
   use: (w, c) => {
     const x = w.live(w.focus).effects.find((e) => e.from === c.part && e.rule.use);
@@ -177,6 +179,10 @@ export class Game {
   get worth(): Receipt {
     const { riders } = this.w.focus;
     return receiptOf(this.w, this.w.focus, riders.slice(0, riders.length - hangingOut(this.w.focus).length));
+  }
+  /** What is going on at this stop. Null at most of them. */
+  get mood(): Glance | null {
+    return glanceAt(this.w, this.w.focus, this.w.focus.trip.mood === null ? 0 : this.worth.mood);
   }
   get mayPullAway(): boolean {
     return mayPullAway(this.w.focus);

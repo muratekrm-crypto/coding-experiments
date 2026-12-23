@@ -6,6 +6,7 @@ import type { Bill } from './fares.ts';
 import type { Stat, Tally } from './sheet.ts';
 import { helpingHand, type Push } from './shove.ts';
 import type { Bus, Party, Shove } from './state.ts';
+import type { Glance, MoodEffect } from './stops.ts';
 import { bump, calm } from './strain.ts';
 import type { World } from './world.ts';
 
@@ -20,7 +21,8 @@ export type Trigger =
 
 /**
  * What parts do and what people do, as data. A part's effects are in force from the day it is bolted on, a kind's while one
- * of them is aboard. Every type has one rule in `RULES`; nothing else in the core knows the ids of parts or kinds.
+ * of them is aboard, a mood's at its stop. Every type has one rule in `RULES` or `MOOD_RULES`; nothing else in the core knows the ids
+ * of parts, kinds or moods.
  */
 export type Effect =
   /** Changes a number, once for each level or person, but at most `most` times. `with`: only while one of that kind is aboard. */
@@ -43,6 +45,7 @@ export type Effect =
   | { type: 'shout'; times: number }
   /** Shoves somebody in unasked, on every so many exhales, until the bus is this full. */
   | { type: 'conductor'; bars: number; quality: number; upTo: number }
+  | MoodEffect
   | ActEffect;
 
 /** Where an effect comes from, the key of its memory, and the level of the part or the number of such people aboard. */
@@ -67,8 +70,24 @@ export interface Rule<E> {
   rescue?(e: E, own: Own, w: World, bus: Bus): boolean;
   /** The player reaches for it. */
   use?(e: E, own: Own, w: World, bus: Bus): Refusal | null;
-  /** Fares are being added up. */
+  /** Fares are being added up. Also asked while the door is open: what would it bring? */
   pay?(e: E, own: Own, w: World, bus: Bus, bill: Bill): void;
+
+  // For what is going on at a stop
+  /** The stop comes into sight, and its queue forms. */
+  comes?(e: E, own: Own, w: World, bus: Bus): void;
+  /** The bus is there: the trip begins, the memory is empty. */
+  ready?(e: E, own: Own, w: World, bus: Bus): void;
+  /** All the time while the door is open, after the hand has moved. */
+  step?(e: E, own: Own, w: World, bus: Bus): void;
+  /** The next in line is of this kind. */
+  who?(e: E): string;
+  /** This one is not taken along unless the player asks for them. */
+  stays?(e: E, party: Party): boolean;
+  /** So many more go in with a shove, after pressing for so long. */
+  along?(e: E, own: Own, w: World, bus: Bus, held: number): number;
+  /** What one sees of it. */
+  tell?(e: E, own: Own, w: World, bus: Bus): Partial<Glance>;
 }
 export type Rules<E extends { type: string }> = { readonly [T in E['type']]: Rule<Extract<E, { type: T }>> };
 
@@ -83,7 +102,7 @@ const use = (bus: Bus, own: Own, n = 1): number => (bus.trip.used[own.key] = use
 const cue = (w: World, bus: Bus, what: Cue, own: Own, party?: Party): void =>
   w.emit({ type: 'cue', level: bus.level, cue: what, from: own.from, ...(party && { party }) });
 
-export const RULES: Rules<Exclude<Effect, ActEffect>> = {
+export const RULES: Rules<Exclude<Effect, ActEffect | MoodEffect>> = {
   mod: {
     numbers(e, own, t, bus) {
       if (e.with !== undefined && !bus.riders.some((p) => p.kind === e.with)) return;

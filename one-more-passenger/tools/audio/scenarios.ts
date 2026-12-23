@@ -1,7 +1,8 @@
 import type { AudioEngine, Breath } from '../../src/audio/engine.ts';
-import type { Music } from '../../src/audio/music/index.ts';
+import type { Music, SongText } from '../../src/audio/music/index.ts';
 import type { Sfx, SoundInfo } from '../../src/audio/sfx/index.ts';
 import type { Squeeze } from '../../src/audio/sfx/loops.ts';
+import { poke, SEASIDE } from './scenarios-act2.ts';
 import { defaults } from '../../src/audio/sfx/catalogue.ts';
 
 /** What a script sees 60 times a second. `t` is in seconds. */
@@ -25,6 +26,8 @@ export interface Scenario {
   /** When the sound to be timed is asked for. */
   called?: number;
   music?: boolean;
+  /** What the band begins with. Default: Act I. */
+  song?: SongText;
   /** Default: 2.4 s, steady. */
   breath?(t: number): Partial<Breath>;
   frame(s: Stage): void;
@@ -39,12 +42,13 @@ export function demo(info: SoundInfo, over: Record<string, unknown>, seconds?: n
   const f = (s: Stage): ((p: unknown) => unknown) => (s.sfx[info.id] as (p: unknown) => unknown).bind(s.sfx);
   const about = `${info.id} ${Object.entries(p).map(([k, v]) => `${k}=${v}`).join(' ')}`;
   if (info.kind === 'hold') {
+    const swept = info.sweep ?? 'force';
     return {
-      about: `${about}; force 0 to 1 in 1.2 s, then in`, seconds: seconds ?? 1.9, called: CALL,
+      about: `${about}; ${swept} 0 to 1 in 1.2 s, then in`, seconds: seconds ?? 1.9, called: CALL,
       frame: (s) => {
-        if (s.at(CALL)) s.mem['h'] = f(s)({ ...p, force: 'force' in over ? over['force'] : 0.05 });
-        const h = s.mem['h'] as Squeeze | undefined;
-        if (!('force' in over)) h?.set({ force: ramp(s.t, CALL, CALL + 1.2) });
+        if (s.at(CALL)) s.mem['h'] = f(s)({ ...p, [swept]: swept in over ? over[swept] : 0.05 });
+        const h = s.mem['h'] as Pick<Squeeze, 'release'> & { set(p: Record<string, number>): void } | undefined;
+        if (!(swept in over)) h?.set({ [swept]: ramp(s.t, CALL, CALL + 1.2) });
         if (s.at(CALL + 1.4)) h?.release(true);
       },
     };
@@ -60,8 +64,23 @@ export function demo(info: SoundInfo, over: Record<string, unknown>, seconds?: n
       },
     };
   }
-  const len: Record<string, number> = { burst: 4.4, driveOff: 4.4, fanfare: 3, purchase: 1.8, total: 2.8, hubcap: 2.4, snore: 2.1, rivet: 1.4, brake: 1.6 };
+  const len: Record<string, number> = { burst: 4.4, driveOff: 4.4, fanfare: 3, purchase: 1.8, total: 2.8, hubcap: 2.4, snore: 2.1, rivet: 1.4, brake: 1.6, pfft: 5.5, wobble: 1.8, slosh: 1.8, shout: 1.6, boards: 2.6 };
   return { about, seconds: seconds ?? len[info.id] ?? 1.3, called: CALL, frame: (s) => void (s.at(CALL) && f(s)(p)) };
+}
+
+/** The same heard from inside the bus. The muffle gets time to close first. */
+export function muffled(d: Scenario): Scenario {
+  // Not a whole number of frames, or rounding would let a cue fall between two of them.
+  const lead = 0.595;
+  return {
+    ...d, about: `${d.about}, muffled`, seconds: d.seconds + lead, called: (d.called ?? 0) + lead,
+    frame: (s) => {
+      if (s.at(0)) s.audio.muffle(1);
+      s.t -= lead;
+      if (s.t >= 0) d.frame(s);
+      s.t += lead;
+    },
+  };
 }
 
 export const SCENARIOS: Record<string, Scenario> = {
@@ -184,7 +203,7 @@ export const SCENARIOS: Record<string, Scenario> = {
       const { sfx, t, audio } = s, r = audio.rng;
       if (s.at(60)) sfx.silence();
       if (t >= 60) return;
-      sfx.crowd({ people: 1 + (t * 9) % 150, mood: (t * 0.13) % 1 });
+      sfx.crowd({ people: 1 + (t * 9) % 150 + (t > 30 ? 60 * (t - 30) : 0), mood: (t * 0.13) % 1 });
       sfx.kettle({ strain: (t * 0.31) % 1 });
       sfx.tremble({ strain: (t * 0.23) % 1 });
       sfx.motor({ rev: (t * 0.17) % 1, load: 0.5 });
@@ -198,6 +217,7 @@ export const SCENARIOS: Record<string, Scenario> = {
         () => sfx.rivet(), () => sfx.creak({ strain: r.next() }), () => sfx.landing(), () => sfx.hover(), () => sfx.press(), () => sfx.horn(), () => sfx.ay(),
         () => sfx.giggle(), () => sfx.purchase(), () => sfx.total({ cram: 3 }), () => sfx.burst({ people: 40 }), () => sfx.fanfare({ tier: 3 }), () => sfx.patter(), () => sfx.driveOff(),
         () => sfx.scream(), () => sfx.brake(), () => sfx.stretch({ strain: 1 }), () => sfx.glass(), () => sfx.cannotAfford(),
+        ...poke(sfx, r),
       ];
       r.pick(shots)();
     },
@@ -323,3 +343,4 @@ Object.assign(SCENARIOS, {
     frame: ({ music, t }) => music.set({ scene: t >= 8 && t < 16 ? 'shop' : 'board', fill: 0.7, strain: 0 }),
   },
 } satisfies Record<string, Scenario>);
+Object.assign(SCENARIOS, SEASIDE);

@@ -1,6 +1,6 @@
 import { Buffer, BufferUsage, Geometry, Shader } from 'pixi.js';
 import { DOT_ANGLE, DOT_PITCH, GLSL_PRINT, noiseTexture, PrintMesh } from '../ink.ts';
-import { INK, rgb } from '../palette.ts';
+import { INK, mix, PAPER, rgb, TURQUOISE } from '../palette.ts';
 import type { GroundStyle, Rect, SkyStyle } from './types.ts';
 
 const VERTEX = /* glsl */ `#version 300 es
@@ -68,12 +68,16 @@ class Plane {
 
 // ------------------------------------------------------------------------------------------------------------------ sky
 
+/** Field and rays of a wet sky. */
+const DULL = [mix(mix(PAPER, INK, 0.3), TURQUOISE, 0.34), mix(mix(PAPER, INK, 0.2), TURQUOISE, 0.26)] as const;
+
 const skyFragment = (s: SkyStyle): string => /* glsl */ `#version 300 es
 precision highp float;
 in vec2 vP;
 uniform sampler2D uNoise;
 uniform vec4 uSky;   // turn, width of the rays 0..1, heat 0..1, flash 0..1
 uniform vec4 uBox;   // the window: x, y, width, height
+uniform vec4 uAir;   // rain clouds 0..1
 out vec4 finalColor;
 ${GLSL_PRINT}
 void main() {
@@ -88,9 +92,11 @@ void main() {
   float aa = max(fwidth(vP.x), 0.5) * 0.7;
   float ray = smoothstep(aa, -aa, e);
   vec3 col = mix(${v3(s.field)}, ${v3(s.ray)}, ray);
+  // In the rain the sun is only an idea. Heat burns it away.
+  col = mix(col, mix(${v3(DULL[0])}, ${v3(DULL[1])}, ray), uAir.x * (1.0 - 0.75 * uSky.z));
   // Paper glows through in the middle.
   float glow = max(0.0, 1.0 - r / (820.0 + 160.0 * uSky.w));
-  col = mix(col, cPaper, halftone(vP, 0.34 * glow * glow + 0.4 * uSky.w * glow) * 0.8);
+  col = mix(col, cPaper, halftone(vP, 0.34 * glow * glow * (1.0 - 0.6 * uAir.x) + 0.4 * uSky.w * glow) * 0.8);
   // Heat comes in from the edges as dots.
   vec2 m = min(vP - uBox.xy, uBox.xy + uBox.zw - vP) / vec2(560.0, 420.0);
   float edge = 1.0 - clamp(min(m.x, m.y), 0.0, 1.0);
@@ -102,11 +108,12 @@ void main() {
 
 export class SkyPlane extends Plane {
   constructor(s: SkyStyle) {
-    super('sky', skyFragment(s), { uSky: 1, uBox: 1 });
+    super('sky', skyFragment(s), { uSky: 1, uBox: 1, uAir: 1 });
   }
   /** `breath` 0..1 = how full the lungs are. */
-  update(box: Rect, time: number, breath: number, strain: number, flash: number): void {
+  update(box: Rect, time: number, breath: number, strain: number, flash: number, gloom = 0): void {
     const v = this.values.uSky!;
+    this.values.uAir![0] = gloom;
     v[0] = (time * 0.012) % 1;
     v[1] = 0.5 + 0.035 * breath + 0.05 * strain * Math.sin(time * 9) * Math.max(0, strain - 0.7);
     v[2] = Math.max(0, (strain - 0.45) / 0.55);

@@ -7,12 +7,18 @@ import { faults } from './faults.ts';
 import { stateShape } from './state-shape.ts';
 
 /** Raise it when the state changes in a way that old saves do not fit, and say below how to read them. */
-export const VERSION = 1;
+export const VERSION = 2;
 
 type Old = Record<string, unknown>;
 /** Entry n turns the state of version n into that of n + 1. Once released, an entry never changes. */
 export type Migrations = Readonly<Record<number, (old: Old) => Old>>;
-const MIGRATIONS: Migrations = {};
+const MIGRATIONS: Migrations = {
+  // Stops with a mood, and the ride that can be hurried.
+  1: (old) => {
+    const bus = old['bus'] as Old;
+    return { ...old, moods: { seen: {}, last: null, wait: 2 }, bus: { ...bus, rush: false, trip: { ...(bus['trip'] as Old), mood: null } } };
+  },
+};
 
 /** newer: from a later version of the game. damaged: something is missing or was changed. invalid: whole, but it makes no sense. */
 export type SaveError = 'empty' | 'not-a-save' | 'damaged' | 'newer' | 'invalid';

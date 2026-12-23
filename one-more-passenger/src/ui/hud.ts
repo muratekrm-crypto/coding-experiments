@@ -1,7 +1,7 @@
 import { Container } from 'pixi.js';
 import type { GameApp } from '../engine/app.ts';
 import { InkBatch } from '../render/ink.ts';
-import { paintUi, WALL, type UiArt } from './art.ts';
+import { hookX, paintUi, WALL, type UiArt } from './art.ts';
 import { Bubbles, type SayOpts } from './bubbles.ts';
 import { Chalk } from './chalk.ts';
 import { Cord } from './cord.ts';
@@ -33,6 +33,9 @@ export interface HudPlaces {
   /** Head of the driver. Follow the bus with it. */
   driver: { x: number; y: number };
 }
+
+/** Under this line there is only road, whatever bus stands there: the wheels end here. */
+const ROAD = 966;
 
 export type HudSpot = 'cord' | 'part' | 'pause';
 export const HUD_PIECES = ['count', 'cord', 'sign', 'purse', 'dream', 'shelf'] as const;
@@ -164,20 +167,22 @@ export class Hud {
     sign.at.y = top + 198 * s - 420 * s * out('sign');
     sign.at.top = Math.min(top, sign.at.y - 198 * s);
     dream.at.scale = s;
-    dream.at.x = Math.min(places.driver.x - 66, sign.at.x - 326 * s);
+    dream.at.x = Math.min(places.driver.x - 40, sign.at.x - 292 * s);
     dream.at.y = top + 112 * s + spare * 0.42 - 300 * s * out('dream');
 
     // At the foot: the parts between the wheels, the purse in front of the bus.
-    const room = places.wheels.front - places.wheels.rear;
     const low = Math.max(0, foot - 1080);
+    // The rail stands in the road and stays under the wheels: only a taller window lets it grow.
     shelf.at.x = (places.wheels.rear + places.wheels.front) / 2;
-    shelf.at.scale = Math.min(Math.max(s, 1), 1.36) * Math.min(1, (room + low * 3) / 722);
+    shelf.at.scale = Math.max(1, Math.min(s, (foot - ROAD) / WALL.h));
     shelf.at.y = foot - (low > 20 ? 8 * s : 1) + 330 * s * out('shelf');
     purse.at.scale = s;
     purse.at.x = Math.min(right - 316 * s, places.wheels.front + 154 * s + Math.max(0, right - 1920) * 0.5);
     purse.at.y = foot - 14 * s + 260 * s * out('purse');
+    purse.room = right - purse.at.x - 104 * s;
     // Where the window is narrow for its height, the two would touch.
     shelf.at.x = Math.min(shelf.at.x, purse.at.x - 80 * s - (WALL.w / 2 + 12) * shelf.at.scale);
+    shelf.at.x = Math.max(shelf.at.x, left + (WALL.w / 2 + 14) * shelf.at.scale);
     this.prints.sharpen(scale * renderer.resolution * s);
     this.bubbles.scale = s;
     this.chalk.visible = v;
@@ -251,6 +256,13 @@ export class Hud {
     this.cord.shake(k);
     this.sign.shake(k * 1.4);
   }
+  /** Nobody could pay for a long time: the seller takes something off, and says so. */
+  sell(words: string): void {
+    this.shelf.sell(() => {
+      const { x, y } = this.shelf.mouth;
+      this.say(words, x, y, { who: 'seller', hold: 2.4, head: 60 * this.scale });
+    });
+  }
   burst(): void {
     this.shake(1.8);
     this.dream.pop();
@@ -317,7 +329,7 @@ export class Hud {
     const at = (p: { x: number; y: number }): { x: number; y: number } => ({ x: Math.round(p.x), y: Math.round(p.y) });
     return {
       draws: views.filter((v) => v.visible).length, uploads: this.prints.uploads, wipes: this.prints.wipes, scale: this.scale, atlas: `${this.art.source.width}x${this.art.source.height}`,
-      cord: at(this.cord.grip), purse: at(this.purse.mouth), pause: at(this.sign.pauseAt), tags: [0, 1, 2, 3].map((i) => at({ x: this.shelf.at.x + (i - 2) * 117 * this.shelf.at.scale, y: this.shelf.at.y - 100 * this.shelf.at.scale })),
+      cord: at(this.cord.grip), purse: at(this.purse.mouth), pause: at(this.sign.pauseAt), tags: [0, 1, 2, 3].map((i) => at({ x: this.shelf.at.x + (hookX(i) + 20) * this.shelf.at.scale, y: this.shelf.at.y - 50 * this.shelf.at.scale })),
       hover: this.shelf.hover, focus: this.shelf.focus,
     };
   }

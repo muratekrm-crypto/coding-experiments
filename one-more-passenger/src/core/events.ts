@@ -5,6 +5,27 @@ import type { Cause, Party, Phase, Shove } from './state.ts';
 /** Small things people and parts do, for a voice, a face and a puff of smoke. */
 export type Cue = 'soothe' | 'sigh' | 'slick' | 'hiccup' | 'shout' | 'tip';
 
+/** What the people and animals of a stop with a mood do. */
+export type Antic =
+  /** The cars honk. n = how often so far. */
+  | 'honk'
+  /** The umbrella springs open in the hand, or stays shut. */
+  | 'umbrella' | 'dry'
+  /** The pigeons come down, take a coin, are chased away. n = share of the coins that is left. */
+  | 'land' | 'steal' | 'shoo'
+  /** Somebody gets into the other bus (n = how many it has), and it drives off. */
+  | 'boards' | 'gone'
+  /** So many have come along by the hand. */
+  | 'chain'
+  /** The bet has doubled (n = how often), or is lost. */
+  | 'double' | 'lost'
+  /** The officer turns to the bus or away from it; sees a shove, or does not. */
+  | 'looks' | 'looksAway' | 'seen' | 'unseen'
+  /** A guest pins gold on the bride (n = how much of it there is, 0..1); she is in. */
+  | 'gold' | 'bride'
+  /** Somebody aboard wants to get off; is out; has given up. */
+  | 'asks' | 'off' | 'stays';
+
 /** What happened, in order. `level` says on which bus: 0 is the one in the street. Payloads are for reading only. */
 export type BaseEvent =
   // The hand and the door
@@ -27,6 +48,13 @@ export type BaseEvent =
   | { type: 'paid'; level: number; receipt: Receipt }
   /** Another stop comes into sight. The queue is a new one from here on: those who wait there follow as 'joined'. */
   | { type: 'stop'; level: number; place: number }
+  // What is going on at a stop
+  /** It is in force from now on: the stop comes into sight. */
+  | { type: 'mood'; level: number; id: string }
+  /** Something about it has happened: see `Antic`. `n` is a number that goes with it. */
+  | { type: 'antic'; level: number; mood: string; what: Antic; n: number; party?: Party }
+  /** It is over: the bus has left or burst. `won` = coins that it brought. */
+  | { type: 'moodOver'; level: number; id: string; won: number }
   // The garage
   | { type: 'hung'; part: string; hook: number }
   /** So many shoves without a purchase: the mechanic paints a lower price on every tag. `share` of the full one is left. */

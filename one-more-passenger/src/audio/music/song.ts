@@ -1,8 +1,14 @@
+import type { KitName } from './kit.ts';
 import { beat, chord, cents, harmony, line, ScoreError, type Harmony, type Hit, type Line, type Mode } from './score.ts';
 
-/** Who sits in the band. Every act has these chairs; what instrument is on them is up to the act (`tone`). */
-export const CHAIRS = ['lute', 'reed', 'bass', 'pad', 'drum', 'jingle', 'hands', 'voices'] as const;
+/**
+ * Who may sit in the band. An act fills the chairs it wants (`joins`) and says how they sound (`tone`). `box` is the accordion with
+ * the tune, `pad` the one that holds chords; `sea` is no player at all: gulls and the ferry.
+ */
+export const CHAIRS = ['lute', 'reed', 'bass', 'pad', 'drum', 'jingle', 'hands', 'voices', 'box', 'mandolin', 'tuba', 'sea'] as const;
 export type Chair = (typeof CHAIRS)[number];
+/** Who can have the tune. */
+export type Leader = 'lute' | 'reed' | 'box' | 'mandolin' | 'tuba';
 
 /** `title` also serves as idle, `shop` also as pause. */
 export type Scene = 'title' | 'board' | 'ride' | 'shop';
@@ -17,16 +23,23 @@ export interface Tone {
   dull?: number;
   /** -1..1 */
   pan?: number;
+  /** Drum only: the metal goblet drum of the seaside. */
+  as?: 'darbuka';
 }
 
 /** Eight bars, as written. */
 export interface SectionText {
   mode: string;
-  /** Who has the tune. If that is the reed and there is none aboard yet, the lute takes over its line. */
-  lead: 'lute' | 'reed';
+  /** Who has the tune. If they are not aboard yet, whoever is `first` in the song takes over their line. */
+  lead: Leader;
   lute: string;
   reed: string;
   bass: string;
+  box?: string;
+  mandolin?: string;
+  tuba?: string;
+  /** What comes over the water on the long beat, bar by bar: g gulls, h the ferry's horn, . nothing. */
+  sea?: string;
   chords: string;
   /** Drums of its own instead of those that go with the crowd, once there is one. */
   groove?: string;
@@ -57,6 +70,16 @@ export interface SongText {
   id: string;
   /** Hz */
   tonic: number;
+  /** The one player who is always there and minds the tune. Default: the lute. */
+  first?: 'lute' | 'box';
+  /** What has to be made before the song can begin. */
+  needs: readonly KitName[];
+  /** How far the off-beats lag, in eighths. Default 0.045; more is lazier. */
+  swing?: number;
+  /** 0..1: how hard the tune leans on the first beat, where they start to breathe in. Default 0.6: not at all. */
+  call?: number;
+  /** Sections that lead into the song when it follows another one: `Music.play`. */
+  arrive?: readonly string[];
   /** Seconds a bar should last when the breath does not say, that is, before the first trip. */
   bar: number;
   modes: Record<string, Mode>;
@@ -71,22 +94,28 @@ export interface SongText {
     from: number;
     reed: string;
   };
-  /** The note the lute trembles on while everybody screams; it should want to go home. */
+  /** Who trembles while everybody screams. Default: the lute. */
+  trembles?: 'lute' | 'mandolin';
+  /** The note they tremble on; it should want to go home. */
   scream: string;
   /** After a burst: the band finds its places again. */
   restart: string;
   /** The quick ending when the bus pulls away. Starts on any eighth, so it is counted from there. */
-  cadence: { lute: string; reed: string; bass: string; drum: string; jingle: string; chords: string };
+  cadence: { lute: string; reed: string; bass: string; drum: string; jingle: string; chords: string; box?: string; mandolin?: string; tuba?: string };
   tone?: Partial<Record<Chair, Tone>>;
 }
 
 export interface Section {
   name: string;
   mode: Mode;
-  lead: 'lute' | 'reed';
+  lead: Leader;
   lute: Line;
   reed: Line;
   bass: Line;
+  box: Line;
+  mandolin: Line;
+  tuba: Line;
+  sea: string;
   chords: readonly Harmony[];
   /** For every bar the voicing of both chords, in cents above the tonic: each voice goes to the nearest note. */
   voicing: readonly { in: readonly number[]; out: readonly number[] }[];
@@ -109,7 +138,7 @@ export interface Song {
   grooves: Record<string, Groove>;
   nerve: Line;
   scream: number;
-  cadence: { lute: Line; reed: Line; bass: Line; drum: readonly Hit[]; jingle: readonly Hit[]; chords: Harmony };
+  cadence: { lute: Line; reed: Line; bass: Line; box: Line; mandolin: Line; tuba: Line; drum: readonly Hit[]; jingle: readonly Hit[]; chords: Harmony };
   /** Chords of the cadence, voiced in each mode. */
   close: Record<string, { in: readonly number[]; out: readonly number[] }>;
 }
@@ -149,6 +178,8 @@ function open(notes: Notes): Notes {
   return fifth === undefined ? [root, root + 1200] : [root, root + ((((fifth - notes[0]!) % 1200) + 1200) % 1200), root + 1200];
 }
 
+const NOTHING = '.........';
+
 /** Reads a song and complains about whatever does not fit together. */
 export function compile(text: SongText): Song {
   const mode = (name: string): Mode => {
@@ -164,7 +195,8 @@ export function compile(text: SongText): Song {
   const sections: Record<string, Section> = {};
   for (const [name, s] of Object.entries(text.sections)) {
     const m = mode(s.mode), chords = harmony(s.chords);
-    const parts = { lute: line(s.lute), reed: line(s.reed), bass: line(s.bass) };
+    const rest = (l?: string): Line => (l === undefined ? chords.map(() => []) : line(l));
+    const parts = { lute: line(s.lute), reed: line(s.reed), bass: line(s.bass), box: rest(s.box), mandolin: rest(s.mandolin), tuba: rest(s.tuba) };
     for (const [who, l] of Object.entries({ ...parts, chords })) {
       if (l.length !== chords.length) throw new ScoreError(`${text.id} ${name}: ${l.length} bars for the ${who}, ${chords.length} of harmony`);
     }
@@ -176,7 +208,7 @@ export function compile(text: SongText): Song {
     });
     sections[name] = {
       name, mode: m, lead: s.lead, ...parts, chords, voicing, open: chords.map((h) => ({ in: open(notes(m, h.in)), out: open(notes(m, h.out)) })),
-      groove: s.groove ?? null, pad: s.pad ?? '1'.repeat(chords.length), swap: s.swap ?? false, bars: chords.length,
+      groove: s.groove ?? null, pad: s.pad ?? '1'.repeat(chords.length), swap: s.swap ?? false, sea: s.sea ?? '', bars: chords.length,
     };
   }
   const grooves: Record<string, Groove> = {};
@@ -186,7 +218,7 @@ export function compile(text: SongText): Song {
   const known = (what: string, all: object, names: readonly string[]): void => {
     for (const n of names) if (!(n in all)) throw new ScoreError(`${text.id}: no ${what} "${n}"`);
   };
-  known('section', sections, [...Object.values(text.scenes).flatMap((s) => s.form), text.restart]);
+  known('section', sections, [...Object.values(text.scenes).flatMap((s) => s.form), text.restart, ...(text.arrive ?? [])]);
   known('groove', grooves, [
     ...Object.values(text.scenes).flatMap((s) => s.grooves.map((g) => g[1])), ...text.strain.grooves.map((g) => g[1]),
     ...Object.values(text.sections).flatMap((s) => (s.groove ? [s.groove] : [])),
@@ -200,6 +232,6 @@ export function compile(text: SongText): Song {
   }
   return {
     id: text.id, text, sections, grooves, nerve: line(text.strain.reed), scream: line(`${text.scream}_______${'_'}`)[0]![0]!.step,
-    cadence: { lute: line(c.lute), reed: line(c.reed), bass: line(c.bass), drum: beat(c.drum), jingle: beat(c.jingle), chords: end }, close,
+    cadence: { lute: line(c.lute), reed: line(c.reed), bass: line(c.bass), box: line(c.box ?? NOTHING), mandolin: line(c.mandolin ?? NOTHING), tuba: line(c.tuba ?? NOTHING), drum: beat(c.drum), jingle: beat(c.jingle), chords: end }, close,
   };
 }

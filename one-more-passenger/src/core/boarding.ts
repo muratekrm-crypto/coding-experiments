@@ -5,14 +5,15 @@ import { FEEL } from './data/feel.ts';
 import { countHeads } from './goals.ts';
 import { fromActs, introduce, makeParty, refill } from './queue.ts';
 import type { Bus, Party, Trip } from './state.ts';
+import { pickMood } from './stops.ts';
 import type { World } from './world.ts';
 
 // A stop, until its door opens: who waits there, and who walks on without being shoved.
 
-const newTrip = (): Trip => ({ walkOns: 0, walked: 0, comfort: 0, shoves: 0, streak: 0, longest: 0, perfect: 0, applause: 0, debut: null, last: null, cause: null, used: {} });
+const newTrip = (): Trip => ({ walkOns: 0, walked: 0, comfort: 0, shoves: 0, streak: 0, longest: 0, perfect: 0, applause: 0, debut: null, mood: null, last: null, cause: null, used: {} });
 
 export const emptyBus = (level: number): Bus => ({
-  level, phase: 'arrive', since: 0, place: 0, patches: 0, riders: [], queue: [], hand: null, next: 0, shock: {}, hit: null, scream: null, sore: {},
+  level, phase: 'arrive', since: 0, place: 0, patches: 0, riders: [], queue: [], hand: null, next: 0, shock: {}, hit: null, scream: null, rush: false, sore: {},
   trip: newTrip(),
 });
 
@@ -24,10 +25,13 @@ export function newBus(w: World, level: number): Bus {
   return bus;
 }
 
-export function makeReady(w: World, bus: Bus, debut: string | null): void {
+/** `mood`: what is going on there. After a burst it is over: everybody has other worries. */
+export function makeReady(w: World, bus: Bus, debut: string | null, mood: string | null = null): void {
   const { sheet, load } = w.live(bus);
   const walkOns = planWalkOns(sheet.room - load, sheet.hands * sheet.bundle);
-  bus.trip = { ...newTrip(), walkOns, comfort: (load + walkOns) / sheet.room, debut };
+  bus.trip = { ...newTrip(), walkOns, comfort: (load + walkOns) / sheet.room, debut, mood };
+  w.touch(bus);
+  for (const x of w.live(bus).effects) x.rule.ready?.(x.effect, x, w, bus);
   refill(w, bus);
 }
 
@@ -65,6 +69,9 @@ export function lookAhead(w: World, bus: Bus, place: number): void {
   leaveBehind(w, bus);
   bus.trip.debut = bus.level === 0 ? introduce(w) : null;
   w.emit({ type: 'stop', level: bus.level, place });
+  bus.trip.mood = bus.level === 0 ? pickMood(w, bus) : null;
+  w.touch(bus);
+  for (const x of w.live(bus).effects) x.rule.comes?.(x.effect, x, w, bus);
   refill(w, bus);
 }
 

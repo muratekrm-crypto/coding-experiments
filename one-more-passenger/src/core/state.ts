@@ -28,12 +28,22 @@ export interface GameState {
   waited: number;
   /** Kinds of people seen so far, in order. */
   met: string[];
+  /** Stops where something is going on. */
+  moods: Moods;
   /** Most people at once. Every goal hangs on it, so nothing that was reached is ever lost. */
   best: number;
   /** Everything that was new to the player, with its time. */
   news: News[];
   stats: Stats;
   options: Options;
+}
+
+export interface Moods {
+  /** How often each has been met. */
+  seen: Record<string, number>;
+  last: string | null;
+  /** Plain stops until the next one. */
+  wait: number;
 }
 
 /** One bar of 9/8 is one breath of the crowd. Music and pictures both follow it. */
@@ -99,6 +109,8 @@ export interface Bus {
   hit: { source: string; at: number } | null;
   /** Seconds of the last-chance scream so far. */
   scream: number | null;
+  /** The player cannot wait: the ride goes by faster. */
+  rush: boolean;
   /** How crowded it still is behind each opening. */
   sore: Record<string, number>;
   trip: Trip;
@@ -133,10 +145,12 @@ export interface Trip {
   applause: number;
   /** A kind that is here for the first time, and has the stop to itself. */
   debut: string | null;
+  /** What is going on at this stop: the id of a mood. */
+  mood: string | null;
   last: Shove | null;
   /** Why the bus is screaming, or has burst. */
   cause: Cause | null;
-  /** One number of memory for each effect that needs one. */
+  /** The memory of effects: a number for each that needs one, or a few. */
   used: Record<string, number>;
 }
 

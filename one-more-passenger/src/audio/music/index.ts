@@ -10,6 +10,7 @@ import { EIGHTHS, LONG, tuningOf } from './score.ts';
 import { compile, type Chair, type Scene, type Song, type SongText } from './song.ts';
 
 export { ACT_1 } from './act1.ts';
+export { ACT_2 } from './act2.ts';
 export { CHAIRS, compile, type Chair, type Scene, type SongText } from './song.ts';
 export type { Mood, Place, Play } from './arrange.ts';
 
@@ -33,7 +34,7 @@ export interface MusicState extends Partial<Mood> {
  *   music.streak(3);                                       // after every shove: perfect ones in a row, 0 when it breaks
  *   music.payout();                                        // the bus pulls away: ending, a drum that rolls on, then the ride
  *   music.burst();                                         // everybody falls over; begins again by itself
- *   music.play(ACT_2);                                     // from the next bar on
+ *   music.play(ACT_2);                                     // from the next bar on: out of the old tune into the new one, with a flourish
  *
  * Needs nothing else: it runs inside `audio.update`. The breath may change its pace at any time. If it stands still, as in a menu,
  * the band goes on at the last pace; `audio.pause(true, 1)` keeps it audible there.
@@ -44,6 +45,8 @@ export class Music {
   readonly mood: Mood = { scene: 'title', fill: 0, strain: 0, streak: 0, scream: false };
   private song: Song;
   private coming: Song | null = null;
+  /** Sections still to be played before the form begins. */
+  private intro: string[] = [];
   private band: Band | null = null;
   private readonly timeline = new Timeline((t) => this.band?.retract(t));
   private readonly rng: Rng;
@@ -72,6 +75,7 @@ export class Music {
     this.song = compile(song);
     this.kit = kit ?? new Kit(seed);
     this.rng = new Rng(hash(`music ${seed}`));
+    this.kit.prefer(song.needs);
     audio.alsoMake((ms) => this.kit.prepare(ms));
     audio.onUpdate((f) => this.update(f));
   }
@@ -146,9 +150,14 @@ export class Music {
     this.restart = true;
   }
 
-  /** Another song, from the next bar on. */
-  play(song: SongText): void {
+  /**
+   * Another song, from the next bar on. `intro`: sections of it to be played first, by everybody and once, whatever the scene.
+   * Default is the song's own way in, `arrive`; [] goes straight into the form.
+   */
+  play(song: SongText, intro: readonly string[] = song.arrive ?? []): void {
     this.coming = compile(song);
+    this.intro = [...intro];
+    this.kit.prefer(song.needs);
     if (!this.on) this.change();
   }
 
@@ -202,8 +211,8 @@ export class Music {
   private update(f: AudioFrame): void {
     const { audio, conductor: c, timeline } = this, now = audio.now;
     this.band?.sweep(now);
-    // The lute and the drum are made first; they are enough to begin.
-    if (!this.on || !this.kit.ready('ka', 3)) return;
+    // What the song needs first is made first, and is enough to begin.
+    if (!this.on || !this.kit.has(this.song.text.needs)) return;
     this.open();
     const dt = clamp(now - this.lastNow, 0, 0.1), { strain } = this.mood;
     this.lastNow = now;
@@ -294,8 +303,11 @@ export class Music {
     let p: Place;
     if (this.restart) {
       this.restart = false;
+      this.intro = [];
       p = { section: song.sections[song.text.restart]!, bar: 0, pass: 0, count: bar, all: true };
-    } else if (before && this.playing === mood.scene && before.bar + 1 < before.section.bars) p = { ...before, bar: before.bar + 1, count: bar };
+    } else if (before?.intro && before.bar + 1 < before.section.bars) p = { ...before, bar: before.bar + 1, count: bar };
+    else if (this.intro.length > 0) p = { section: song.sections[this.intro.shift()!]!, bar: 0, pass: 0, count: bar, all: true, intro: true };
+    else if (before && this.playing === mood.scene && before.bar + 1 < before.section.bars) p = { ...before, bar: before.bar + 1, count: bar };
     else {
       const t = this.turn[mood.scene], form = ruleOf(song, mood.scene).form;
       t.part++;

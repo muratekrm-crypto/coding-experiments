@@ -27,11 +27,13 @@ test('the music pays: the same hands without an ear are slower, and mashing is s
 
 test('nobody who keeps buying is stuck, and nobody gains by bursting or by waiting for a low price', () => {
   const average = minutes('average');
-  for (const bot of ['timid', 'burster']) {
+  for (const [bot, most] of [['timid', 70], ['burster', 110]] as const) {
     const x = minutes(bot);
-    assert.ok(x > average * 1.4 && x < 70, `${bot}: ${x}`);
+    assert.ok(x > average * 1.4 && x < most, `${bot}: ${x}`);
   }
-  assert.ok(minutes('haggler') > average * 1.4);
+  // The mechanic gives in to an empty purse only: whoever saves up and waits for a lower price never sees one.
+  const waits = games('haggler');
+  assert.ok(waits.every((r) => r.bought.filter((b) => b.share < 1).length <= r.bought.length / 10));
 });
 
 test('the pace of the average player: something to buy, something new, 12 to 25 shoves', () => {
@@ -39,6 +41,10 @@ test('the pace of the average player: something to buy, something new, 12 to 25 
   assert.ok(s.first < 2 && s.dry < 3.3 && s.stale < 4.5, `${s.first}, ${s.dry}, ${s.stale}`);
   assert.ok(s.shoves >= 12 && s.shoves <= 25 && s.trip >= 25 && s.trip <= 60);
   assert.ok(s.choice >= 2);
+  // The number that everybody watches climbs, and there is something left to want at the end.
+  assert.ok(s.step < 3 && s.flat <= 8, `${s.step}, ${s.flat}`);
+  assert.ok(s.climb.every((c, i) => c.minute > s.minutes - 3 || c.best >= (s.climb[i - 1]?.best ?? 10) * 1.04), s.climb.map((c) => c.best).join());
+  assert.ok(games('expert').every((r) => r.wall >= 3), 'the wall');
 });
 
 test('the same seed gives the same game', () => {

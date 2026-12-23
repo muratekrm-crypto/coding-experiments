@@ -93,7 +93,8 @@ export class Purse {
     }
     b.pic(art.pic.purseFront!, { x, y, sx, sy });
     const text = short(Math.round(this.shown));
-    const size = 74 * scale;
+    // A long number is written smaller: it ends before the window does.
+    const size = Math.min(74 * scale, (74 * this.room) / Math.max(1, numberWidth(art, text, 74)));
     drawNumber(b, art, 'n', text, x + 84 * scale, y - 14 * scale, size, { rot: -0.03, sy: 1 + this.hop.value * 0.004, hop: (i) => (i === text.length - 1 ? -Math.min(0, this.hop.value) : -Math.min(0, this.hop.value) * 0.3) });
     this.width = numberWidth(art, text, size);
     // On their way to the tag.
@@ -108,4 +109,6 @@ export class Purse {
     }
   }
   width = 0;
+  /** From the first figure to the edge of the window. */
+  room = 260;
 }

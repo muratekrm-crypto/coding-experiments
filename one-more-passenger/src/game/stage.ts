@@ -23,7 +23,6 @@ const words = (): typeof WORDS => {
   const like = [WORDS['TIGHT!']!, WORDS['SARDINES!']!, WORDS['ONE PERSON!']!];
   ([1, 2, 3] as const).forEach((g) => CRAM[g].forEach((w) => (out[w] ??= like[g - 1]!)));
   out[SHOUT.saved] ??= like[1]!;
-  out[SHOUT.cheaper] ??= like[0]!;
   out[SHOUT.hundred] ??= like[2]!;
   STREAK.forEach((w, i) => (out[w] ??= { color: [TURQUOISE, SUNFLOWER, PINK, TOMATO, PAPER][i % 5]!, size: 96 + 6 * i, plate: 'none' }));
   return out;
@@ -48,6 +47,12 @@ export class Stage {
   private readonly box = new Container({ label: 'bus' });
   /** The strain as it is shown: it follows within a frame or two, or the metal would jitter. */
   shown = 0;
+  /** 0..1: how much it rains. */
+  gloom = 0;
+  /** What the road does to the bus: a push for everybody in it, forwards, and a pitch. See `ride.ts`. */
+  readonly push = { lean: 0, tilt: 0 };
+  /** The ride has something right before the eye: poles and bushes stay away. */
+  crowded = false;
   /** How good this moment is to let go, 0..1, as it is shown. */
   glow = 0;
   /** Bunches of balloons that pull the body up. */
@@ -111,6 +116,10 @@ export class Stage {
     const c = this.camera.now;
     return { x: ((x - 960) / c.zoom + c.x - JOINT) / SCALE, y: ((y - 540) / c.zoom + c.y - LANE) / SCALE };
   }
+  /** Room to lane, for things that stand in the street. */
+  toLane({ x, y }: Spot): Spot {
+    return { x: x * SCALE + JOINT, y: y * SCALE + LANE };
+  }
   /** Units of the screen for each unit of the room. */
   get scale(): number {
     return SCALE * this.camera.now.zoom;
@@ -160,11 +169,11 @@ export class Stage {
     const at = scream !== null ? this.lane(door.cx, door.cy) : null;
     const wide = bus.phase === 'burst' ? -5.5 : bus.phase === 'ride' ? -2.5 * Math.sin(Math.PI * ride) : 0;
     // Those among the luggage are taller than the luggage.
-    camera.update(dt, crowd.body.w, crowd.body.h + (game.state.parts['roof-rack'] ? 102 : 0), scream !== null ? 3.2 : wide, at);
+    camera.update(dt, crowd.body.w, crowd.body.h + (game.state.parts['roof-rack'] ? 172 : 0), scream !== null ? 3.2 : wide, at);
     Object.assign(street.camera, camera.now);
     const eye = this.pointer;
     street.update(dt, {
-      place: bus.place, drive: ride, breath: Math.acos(-air) / (2 * Math.PI), strain: this.shown,
+      place: bus.place, drive: ride, breath: Math.acos(-air) / (2 * Math.PI), strain: this.shown, gloom: this.gloom, clear: this.crowded,
       lookAt: { x: eye.x * SCALE + JOINT, y: eye.y * SCALE + LANE }, shadows: this.shade(),
     });
     const { trip } = street;
@@ -174,7 +183,7 @@ export class Stage {
     this.fx.scroll(-slide * SCALE);
     const push = dt > 0 ? (trip.speed - this.speed) / dt : 0;
     this.speed = trip.speed;
-    crowd.world.lean = Math.max(-1700, Math.min(1300, -900 * push));
+    crowd.world.lean = Math.max(-1700, Math.min(1300, -900 * push)) + this.push.lean;
 
     // The body on its springs.
     const strain = board ? Math.min(1, game.strain()) : 0;
@@ -182,7 +191,7 @@ export class Stage {
     const x = Math.min(1.1, fill);
     const wind = bus.phase === 'burst' ? 0 : 1;
     rig.sag.target = wind * (34 * Math.pow(x, 1.3) - 3.5 * air * Math.min(1, x * 1.5) - 13 * this.lift);
-    rig.tilt.target = -0.02 * Math.min(1, x) + trip.pitch * 1.5 + 0.008 * this.lift * Math.sin(street.distance * 0.004 + 6.283 * phase);
+    rig.tilt.target = -0.02 * Math.min(1, x) + trip.pitch * 1.5 + this.push.tilt + 0.008 * this.lift * Math.sin(street.distance * 0.004 + 6.283 * phase);
     rig.sway.target = o.rough;
     if (scream !== null) {
       rig.sway.value += Math.sin(scream * 190) * 2.4;

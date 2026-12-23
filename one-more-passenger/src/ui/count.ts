@@ -2,15 +2,16 @@ import { approach, Spring } from '../engine/spring.ts';
 import { BIG, BIG_CAP, BIG_STEP, DRAWINGS } from './art.ts';
 import { clamp01, hash, ramp, type Desk, type Rect } from './kit.ts';
 import { commas, type HudModel } from './model.ts';
-import { PAPER } from '../render/palette.ts';
+import { PAPER, SUNFLOWER } from '../render/palette.ts';
 
 const COMMA = BIG * 0.3;
-/** Seconds for one figure to push out another. */
-const ROLL = 0.2;
+/** Seconds until a new figure has its full height. It is there at once: a number must be readable in every single picture. */
+const ROLL = 0.09;
+/** The highest hop of a figure. */
+const HOP = 34;
 
 interface Digit {
   now: string;
-  old: string;
   /** 0 = the new one is only coming in .. 1 = it is there. */
   roll: number;
   wait: number;
@@ -39,21 +40,29 @@ export class Count {
   private dropDue = 0;
   private seed = 1;
   private fresh = true;
+  /** The record as this trip began, and whether it has fallen. */
+  private best = Infinity;
+  private ahead = false;
+  private readonly cheer = new Spring(0, { freq: 3, damping: 0.25 });
 
   update(dt: number, m: HudModel): void {
     this.air = m.air;
     this.scream = m.scream;
     this.strain = approach(this.strain, m.boarding ? m.strain : Math.min(m.strain, 0.3), 0.08, dt);
     const text = [...commas(m.count)].reverse();
+    if (!m.boarding || this.best === Infinity) this.best = m.goal?.best ?? Infinity;
+    const ahead = m.boarding ? m.count > this.best && this.best > 0 : this.ahead && m.count > 0;
+    if (ahead && (!this.ahead || m.count > this.value)) this.cheer.kick(this.ahead ? 9 : 22);
+    this.ahead = ahead;
+    this.cheer.step(dt);
     if (m.count !== this.value || this.fresh) {
       const up = m.count > this.value && !this.fresh;
       const much = Math.min(1.6, 0.85 + 0.12 * Math.abs(m.count - this.value));
       text.forEach((c, i) => {
         const d = this.digits[i];
         if (!d) {
-          this.digits[i] = { now: c, old: '', roll: this.fresh ? 1 : 0, wait: 0, y: new Spring(0, { freq: 3.4, damping: 0.34 }), squash: new Spring(0, { freq: 4.6, damping: 0.26 }), lean: new Spring(0, { freq: 3, damping: 0.2 }) };
+          this.digits[i] = { now: c, roll: this.fresh ? 1 : 0, wait: 0, y: new Spring(0, { freq: 3.4, damping: 0.34 }), squash: new Spring(0, { freq: 4.6, damping: 0.26 }), lean: new Spring(0, { freq: 3, damping: 0.2 }) };
         } else if (d.now !== c) {
-          d.old = d.now;
           d.now = c;
           d.roll = 0;
           d.wait = i * 0.045;
@@ -62,7 +71,7 @@ export class Count {
           // The units jump, the others are nudged by them.
           const k = much / (1 + i * 0.9);
           this.digits[i]!.y.kick(-1050 * k);
-          this.digits[i]!.squash.kick(-9 * k);
+          this.digits[i]!.squash.kick(-6 * k);
           this.digits[i]!.lean.kick((i % 2 ? 1 : -1) * 1.5 * k);
         }
       });
@@ -126,8 +135,10 @@ export class Count {
 
     const stroke = art.pic.stroke!;
     b.pic(stroke, { x: this.at.x + 3, y: this.at.y + 38 * this.at.scale, sx: this.at.scale * 0.82, sy: this.at.scale * 0.92 });
-    const label = desk.prints.get('aboard', [-110, -26, 110, 14], (p) => void p.text('ON BOARD', 0, 0, 33, PAPER, { shadow: 2.4 }));
-    desk.backPrint.pic(label, { x: this.at.x, y: this.at.y + 50 * this.at.scale, sx: this.at.scale });
+    // More than ever before: the sign under it says so, and every one on top gives it a knock.
+    const word = this.ahead ? 'NEW RECORD!' : 'ON BOARD';
+    const label = desk.prints.get(word, [-150, -34, 150, 18], (p) => void p.text(word, 0, 0, 33, this.ahead ? SUNFLOWER : PAPER, { shadow: 2.4 }));
+    desk.backPrint.pic(label, { x: this.at.x, y: this.at.y + 50 * this.at.scale, rot: 0.03 * this.cheer.value, sx: this.at.scale * (1 + 0.12 * this.cheer.value) });
 
     // Drawn from the right; the ones on the left lie on top, as if they leaned back against the pushing.
     this.digits.forEach((d, i) => {
@@ -135,7 +146,9 @@ export class Count {
       const w = (comma ? COMMA : BIG_STEP) * tight * k;
       x -= w;
       const mid = x + w / 2 + shake * Math.sin(t * 61 + i * 2.1);
-      const foot = this.at.y + (d.y.value + shake * 0.7 * Math.sin(t * 73 + i * 4)) * k;
+      // Up to so far they hop: the top of the picture cuts no figure off.
+      const hop = d.y.value < 0 ? -HOP * Math.tanh(-d.y.value / HOP) : d.y.value;
+      const foot = this.at.y + (hop + shake * 0.7 * Math.sin(t * 73 + i * 4)) * k;
       const odd = i % 2 ? 1 : -1;
       const rot = d.lean.value * 0.12 + odd * (0.02 + 0.05 * fear) + fear * 0.03 * Math.sin(t * 17 + i * 1.9);
       // With the lungs of the crowd: wide and low, thin and tall.
@@ -145,20 +158,12 @@ export class Count {
       const sy = k * tall * (1 - puff * 0.6 - sq + 0.05 * fear);
       const roll = clamp01(d.roll);
       const half = comma ? COMMA / 2 : BIG_STEP / 2;
-      const one = (c: string, grow: number, lift: number): void => {
-        if (!c || grow <= 0.02) return;
-        const name = c === ',' ? ',' : `${c}_${i % DRAWINGS}`;
-        const place = { x: mid - half * sx + Math.sin(rot) * lift, y: foot - lift, rot, sx, sy: sy * grow };
-        b.pic(art.pic[`d${name}`]!, place);
-        const hot = ramp(strain, 0.62, 1) * (0.72 + 0.28 * Math.sin(t * 11));
-        if (hot > 0.02) b.pic(art.pic[`h${name}`]!, place, hot);
-      };
-      // The new one grows from the floor and flattens the old one against the ceiling.
-      if (roll < 1) {
-        const r = roll * roll * (3 - 2 * roll);
-        one(d.old, 1 - r, BIG_CAP * sy * r);
-        one(d.now, r, 0);
-      } else one(d.now, 1, 0);
+      const name = comma ? ',' : `${d.now}_${i % DRAWINGS}`;
+      // The new one springs up from the floor.
+      const place = { x: mid - half * sx, y: foot, rot, sx, sy: sy * (0.66 + 0.34 * roll) };
+      b.pic(art.pic[`d${name}`]!, place);
+      const hot = ramp(strain, 0.62, 1) * (0.72 + 0.28 * Math.sin(t * 11));
+      if (hot > 0.02) b.pic(art.pic[`h${name}`]!, place, hot);
     });
     for (const p of this.drops) b.pic(art.pic.drop!, { x: p.x, y: p.y, rot: Math.atan2(p.vy, p.vx) - Math.PI / 2, sx: p.s * Math.min(1, (0.75 - p.t) * 8) });
   }

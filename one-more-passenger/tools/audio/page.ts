@@ -6,7 +6,7 @@ import { Sfx, SOUNDS } from '../../src/audio/sfx/index.ts';
 import { css, INK } from '../../src/render/palette.ts';
 import { measure, type Report } from './analysis.ts';
 import { draw } from './picture.ts';
-import { demo, SCENARIOS, type Scenario, type Stage } from './scenarios.ts';
+import { demo, muffled, SCENARIOS, type Scenario, type Stage } from './scenarios.ts';
 
 // Runs in headless Chromium; render.mjs drives it. The engine is the game's own, on a sound card that writes into memory.
 
@@ -25,6 +25,8 @@ export interface Done {
   wishes?: Wish[];
   /** With `wishes`: when the breath of the script itself reached the exhale, independent of the band's own clockwork. */
   exhales?: number[];
+  /** The same for the start of the bar, where they breathe in. */
+  inhales?: number[];
 }
 interface Clip {
   title: string;
@@ -50,7 +52,7 @@ export interface Wish {
   marks: string;
 }
 
-async function run(sc: Scenario, seed: number, o: { solo?: Chair[]; wishes?: Wish[]; exhales?: number[] } = {}): Promise<Clip> {
+async function run(sc: Scenario, seed: number, o: { solo?: Chair[]; wishes?: Wish[]; exhales?: number[]; inhales?: number[] } = {}): Promise<Clip> {
   const ctx = new OfflineAudioContext(2, Math.round(sc.seconds * SR), SR);
   const audio = new AudioEngine({ context: ctx, seed });
   audio.setVolume('master', 1);
@@ -66,7 +68,7 @@ async function run(sc: Scenario, seed: number, o: { solo?: Chair[]; wishes?: Wis
   if (sc.music) {
     kit ??= new Kit(1);
     while (!kit.prepare(1000));
-    s.music = new Music(audio, undefined, seed, kit);
+    s.music = new Music(audio, sc.song, seed, kit);
     if (o.solo) s.music.solo(o.solo);
   }
   const breath = sc.breath ?? ((t: number) => ({ phase: (t / 2.4) % 1, period: 2.4 }));
@@ -92,6 +94,7 @@ async function run(sc: Scenario, seed: number, o: { solo?: Chair[]; wishes?: Wis
     if (o.wishes) track.push({ t: s.t, pos: s.music.conductor.pos });
     const { phase = 0 } = f.breath ?? {}, e = 6 / 9;
     if (before >= 0 && before < e && phase >= e) o.exhales?.push(s.t - ((phase - e) / (phase - before)) / FPS);
+    if (before > e && phase < e) o.inhales?.push(s.t - (phase / (phase + 1 - before)) / FPS);
     before = phase;
     const st = audio.stats();
     load.nodes = Math.max(load.nodes, st.nodes);
@@ -166,7 +169,7 @@ function wav(ch: readonly Float32Array[], sr: number): string {
   return btoa(s);
 }
 
-type Job = { sound: string; params?: Record<string, unknown>; seconds?: number } | { scenario: string; solo?: Chair[] } | { take: string; i?: number } | { piece: string; i?: number };
+type Job = { sound: string; params?: Record<string, unknown>; seconds?: number; muffle?: boolean } | { scenario: string; solo?: Chair[] } | { take: string; i?: number } | { piece: string; i?: number };
 
 function piece(name: KitName, i: number, seed: number): Clip {
   kit ??= new Kit(seed);
@@ -183,17 +186,18 @@ const api = {
   async render(job: Job, o: { seed?: number; full?: boolean; keep?: boolean; wide?: boolean; wishes?: boolean; parts?: [number, number][] } = {}): Promise<Done> {
     const seed = o.seed ?? 1;
     let clip: Clip;
-    const wishes: Wish[] = [], exhales: number[] = [];
+    const wishes: Wish[] = [], exhales: number[] = [], inhales: number[] = [];
     if ('scenario' in job) {
       const sc = SCENARIOS[job.scenario];
       if (!sc) throw new Error(`No scenario ${job.scenario}`);
-      clip = await run(sc, seed, { ...(job.solo && { solo: job.solo }), ...(o.wishes && { wishes, exhales }) });
+      clip = await run(sc, seed, { ...(job.solo && { solo: job.solo }), ...(o.wishes && { wishes, exhales, inhales }) });
     } else if ('piece' in job) clip = piece(job.piece as KitName, job.i ?? 0, seed);
     else if ('take' in job) clip = raw(job.take as TakeName, job.i ?? 0, seed);
     else {
       const info = SOUNDS.find((s) => s.id === job.sound);
       if (!info) throw new Error(`No sound ${job.sound}`);
-      clip = await run(demo(info, job.params ?? {}, job.seconds), seed);
+      const d = demo(info, job.params ?? {}, job.seconds);
+      clip = await run(job.muffle ? muffled(d) : d, seed);
     }
     if (o.keep) kept.push(clip);
     return {
@@ -203,7 +207,7 @@ const api = {
         return { left: l!.loud, right: r!.loud, harsh: l!.harsh, rms: l!.rms };
       }),
       wav: o.full === false ? '' : wav(clip.channels, clip.sr), picture: o.full === false ? '' : picture([clip], 1, o.wide ? 2400 : 1200, o.wide ? 700 : 560),
-      ...(o.wishes && { wishes, exhales }),
+      ...(o.wishes && { wishes, exhales, inhales }),
     };
   },
   /** Makes all takes as the game does, `ms` per frame, and says what each frame cost. */

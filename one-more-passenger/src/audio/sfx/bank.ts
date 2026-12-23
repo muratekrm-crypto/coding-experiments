@@ -1,9 +1,11 @@
 import { Rng } from '../../engine/rng.ts';
+import { DOUGH } from './act2.ts';
 import { clap } from '../music/drums.ts';
 import * as body from './body.ts';
 import { dB, peak, SR, VOICE_SR, type Slow } from './dsp.ts';
 import { loudness } from './loudness.ts';
 import * as metal from './metal.ts';
+import { MOOD_TAKES } from './moods.ts';
 import { bed, hiccup, meow, phrase, REACTIONS, snore, together, type ReactionId } from './speech.ts';
 import * as tones from './tones.ts';
 import { SPEAKER_IDS, SPEAKERS } from './voice.ts';
@@ -18,7 +20,7 @@ export interface Take {
   readonly duration: number;
 }
 
-interface Recipe {
+export interface Recipe {
   /** How many different takes there are. */
   n: number;
   sr?: number;
@@ -108,6 +110,10 @@ export const RECIPES = {
   snore: { n: 2, sr: VOICE_SR, make: (r, i) => snore(r, i) },
   hiccup: { n: 8, sr: VOICE_SR, make: (r, i) => hiccup(r, SPEAKERS[SPEAKER_IDS[i]!]) },
   meow: { n: 4, sr: VOICE_SR, make: (r, i) => meow(r, i < 2 ? 0 : 1) },
+  // Stops with a mood
+  ...MOOD_TAKES,
+  // Act II
+  ...DOUGH,
 } as const satisfies Record<string, Recipe>;
 
 export type TakeName = keyof typeof RECIPES;

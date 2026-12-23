@@ -45,10 +45,14 @@ export function haggled(waited: number): number {
   return Math.max(least, 1 - off * Math.max(0, Math.ceil((waited - after) / each)));
 }
 
-/** One more shove without a new part. */
-export function haggle(w: World): void {
+/**
+ * One more shove without a new part, or a burst. Only an empty purse softens the mechanic: whoever can pay for something and waits, waits for
+ * nothing. So nobody is stuck, and nobody plays better by not buying.
+ */
+export function haggle(w: World, by = 1): void {
+  if (w.state.hooks.some((id) => id !== null && w.state.money >= tagOf(w, w.book.parts.get(id)!))) return;
   const before = haggled(w.state.waited);
-  const share = haggled(++w.state.waited);
+  const share = haggled((w.state.waited += by));
   if (share < before) w.emit({ type: 'haggled', share });
 }
 
@@ -67,6 +71,7 @@ function onSale(w: World): PartDef[] {
 
 /** At each stop the garage hangs out the cheapest parts there are. What hangs already keeps its hook. */
 export function restock(w: World): void {
+  if (w.state.bus.phase === 'recover') haggle(w, FEEL.haggle.pity);
   const wanted = onSale(w).slice(0, HOOKS);
   const { hooks } = w.state;
   for (let i = 0; i < HOOKS; i++) if (!wanted.some((p) => p.id === hooks[i])) hooks[i] = null;

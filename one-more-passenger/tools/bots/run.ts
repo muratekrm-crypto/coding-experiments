@@ -38,6 +38,10 @@ export interface Run {
   milestones: { id: string; at: number }[];
   trips: TripLog[];
   bought: { id: string; owned: number; price: number; /** Share of the full price that was left after haggling. */ share: number; at: number; trip: number }[];
+  /** The most people aboard so far, each time that it grew: the number that the player watches. */
+  records: { at: number; people: number; trip: number }[];
+  /** Things on the wall as the door opens for the last time. */
+  wall: number;
   /** New kinds and parts that behave, milestones too. */
   news: { what: string; id: string; at: number }[];
   refused: number;
@@ -51,7 +55,7 @@ export function run(bot: string, seed: number, act = 1, most = 3 * 3600): Run {
   const game = Game.start(seed);
   const { milestones } = game.book.acts[act - 1]!.content;
   const goal = milestones[milestones.length - 1]!.at;
-  const log: Run = { bot, seed, act, done: false, seconds: 0, best: 0, milestones: [], trips: [], bought: [], news: [], refused: 0 };
+  const log: Run = { bot, seed, act, done: false, seconds: 0, best: 0, milestones: [], trips: [], bought: [], records: [], wall: 0, news: [], refused: 0 };
   let from = 0;
   let [shoves, perfect, dull, streak, choice, fill] = [0, 0, 0, 0, 0, 0];
   let share = 1;
@@ -78,7 +82,10 @@ export function run(bot: string, seed: number, act = 1, most = 3 * 3600): Run {
       if (e.shove.grade === 'perfect') perfect++;
       if (e.shove.grade === 'dull') dull++;
       streak = Math.max(streak, e.shove.streak);
-    } else if (e.type === 'phase' && e.phase === 'board') [from, choice] = [time, within()];
+    } else if (e.type === 'phase' && e.phase === 'board') {
+      [from, choice] = [time, within()];
+      log.wall = game.wall.offers.length;
+    }
     else if (e.type === 'paid') {
       const r = e.receipt;
       over({
@@ -90,6 +97,7 @@ export function run(bot: string, seed: number, act = 1, most = 3 * 3600): Run {
       log.bought.push({ id: e.part, owned: e.owned, price: e.price, share, at: time, trip: log.trips.length });
       share = 1;
     }
+    else if (e.type === 'record') log.records.push({ at: time, people: e.people, trip: log.trips.length });
     else if (e.type === 'milestone') log.milestones.push({ id: e.id, at: time });
     else if (e.type === 'news' && e.what !== 'first') {
       if (e.what !== 'part' || !plain(game.book.parts.get(e.id)!.effects)) log.news.push({ what: e.what, id: e.id, at: time });

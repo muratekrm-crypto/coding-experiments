@@ -4,7 +4,7 @@ import { FEEL } from '../data/feel.ts';
 import { MOST_MONEY } from '../fares.ts';
 import type { Rulebook } from '../rulebook.ts';
 import { HOOKS } from '../shop.ts';
-import type { Breath, Bus, Cause, GameState, Grade, Hand, News, Options, Party, Phase, Shove, Stats, StrainParts, Trip } from '../state.ts';
+import type { Breath, Bus, Cause, GameState, Grade, Hand, Moods, News, Options, Party, Phase, Shove, Stats, StrainParts, Trip } from '../state.ts';
 import { REASONS } from '../state.ts';
 import { int, list, maybe, num, object, oneOf, table, text, flag, type Shape } from './shape.ts';
 
@@ -24,6 +24,8 @@ const any = (): boolean => true;
 export function busShape(book: Rulebook): Shape<Bus> {
   // Whoever is of a kind that no longer exists becomes a regular.
   const kind: Shape<string> = (x, at) => (book.kinds.has(text()(x, at)) ? (x as string) : REGULAR);
+  // What is no longer in the game is not going on.
+  const mood: Shape<string | null> = (x, at) => (x !== null && book.moods.has(text()(x, at)) ? (x as string) : null);
   const party = object<Party>({ id: int(1, Number.MAX_SAFE_INTEGER), kind, people: heads, load, fare: load, season: flag });
   const parties = list(party, MOST_PARTIES);
   const strains = object<StrainParts>({ crowd: strain, breath: swing, lean: strain, shock: table(strain, any), acts: table(swing, any) });
@@ -33,13 +35,13 @@ export function busShape(book: Rulebook): Shape<Bus> {
   });
   const cause = object<Cause>({ reason: oneOf(REASONS), tip: text(), people: heads, fill: strain, strain: strains, shove: maybe(shove) });
   const trip = object<Trip>({
-    walkOns: heads, walked: heads, comfort: strain, shoves: count, streak: count, longest: count, perfect: count, applause: count, debut: maybe(kind), last: maybe(shove), cause: maybe(cause),
-    used: table(num(0, 1e9), any),
+    walkOns: heads, walked: heads, comfort: strain, shoves: count, streak: count, longest: count, perfect: count, applause: count, debut: maybe(kind), mood, last: maybe(shove), cause: maybe(cause),
+    used: table(num(0, Number.MAX_SAFE_INTEGER), any),
   });
   return object<Bus>({
     level: int(0, 9), phase: oneOf(PHASES), since: time, place: count, patches: int(0, FEEL.patch.most), riders: parties, queue: list(party, 40),
     hand: maybe(object<Hand>({ party, opening: maybe(text()), reach: num(0, 60), held: time, down: flag })),
-    next: num(0, 60), shock: table(strain, any), hit: maybe(object<{ source: string; at: number }>({ source: text(), at: time })), scream: maybe(num(0, 60)),
+    next: num(0, 60), shock: table(strain, any), hit: maybe(object<{ source: string; at: number }>({ source: text(), at: time })), scream: maybe(num(0, 60)), rush: flag,
     sore: table(strain, any), trip,
   });
 }
@@ -57,7 +59,8 @@ export function stateShape(book: Rulebook): Shape<GameState> {
     seed: num(-Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER), rng, time, nextId: int(1, Number.MAX_SAFE_INTEGER), act: oneOf(acts),
     layers: (x, at) => table<object>((y) => y as object, (id) => acts.includes(id))(x, at),
     breath: object<Breath>({ bar: count, phase: num(0, 1 - Number.EPSILON / 2), rate: num(1e-4, 100), sigh: num(1, 20) }),
-    bus: busShape(book), money: int(0, MOST_MONEY), parts: table(int(1, 1e6), part), hooks: list(maybe(text()), HOOKS), waited: count, met: list(text(), 500), best: heads,
+    bus: busShape(book), money: int(0, MOST_MONEY), parts: table(int(1, 1e6), part), hooks: list(maybe(text()), HOOKS), waited: count, met: list(text(), 500),
+    moods: object<Moods>({ seen: table(count, (id) => book.moods.has(id)), last: maybe(text()), wait: int(0, 99) }), best: heads,
     news: list(object<News>({ at: time, what: text(), id: text() }), 2000),
     stats: object<Stats>({
       trips: count, bursts: count, unlucky: count, saves: count, perfect: count, good: count, dull: count, longestStreak: count, carried: count, earned: int(0, MOST_MONEY),

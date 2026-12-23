@@ -16,8 +16,9 @@ export const GOOD = EXHALE + 0.15;
 export const BEAT = EXHALE + 0.01;
 export const FULL = EXHALE - 0.1;
 
-/** Act I with some of its data replaced. */
-export const bookWith = (content: Partial<Content>): Rulebook => makeRulebook([{ ...stop, content: { ...stop.content, ...content } }]);
+/** Act I with some of its data replaced. With other people the stops are plain: some moods need theirs. */
+export const bookWith = (content: Partial<Content>): Rulebook =>
+  makeRulebook([{ ...stop, content: { ...stop.content, ...(content.kinds && { moods: [] }), ...content } }]);
 
 /** A game at the open door, with nobody but these aboard and nobody but these in line. */
 export function scene({ aboard = {}, line = [], parts = {}, met, book = BOOK }: {

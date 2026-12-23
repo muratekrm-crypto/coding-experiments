@@ -302,6 +302,10 @@ export class AudioEngine {
     if (this.strips) for (const id of BUSES) this.applyMuffle(id);
   }
 
+  get muffling(): number {
+    return this.muffled;
+  }
+
   private applyMuffle(id: BusId): void {
     if (id === 'ui') return;
     const s = this.strips![id], top = Math.min(20000, this.ctx!.sampleRate / 2);

@@ -19,10 +19,14 @@ export const queueLength = (w: World, bus: Bus): number => {
 export function refill(w: World, bus: Bus): void {
   while (bus.queue.length < queueLength(w, bus)) {
     const party = nextInLine(w, bus);
-    if (!party) return;
+    if (!party) break;
     bus.queue.push(party);
     w.emit({ type: 'joined', level: bus.level, party });
   }
+  // Whoever waits to be asked lets the others go first, and stays within reach.
+  const at = bus.queue.findIndex((p) => w.live(bus).effects.some((x) => x.rule.stays?.(x.effect, p)));
+  const place = Math.min(2, bus.queue.length - 1);
+  if (at >= 0 && at !== place) bus.queue.splice(place, 0, ...bus.queue.splice(at, 1));
 }
 
 function nextInLine(w: World, bus: Bus): Party | null {
@@ -43,6 +47,7 @@ export function fromActs(w: World, bus: Bus, heads: number, walksOn: boolean): P
 
 function pickKind(w: World, bus: Bus): string {
   const waiting = (id: string): number => bus.queue.reduce((n, p) => n + (p.kind === id ? 1 : 0), 0);
+  for (const x of w.live(bus).effects) if (x.rule.who) return x.rule.who(x.effect);
   const { debut } = bus.trip;
   // A kind that is new has the stop to itself: always one of them among regulars, and never the first in line.
   if (debut) return bus.queue.length > 0 && waiting(debut) === 0 ? debut : REGULAR;
@@ -55,7 +60,7 @@ function pickKind(w: World, bus: Bus): string {
 export function introduce(w: World): string | null {
   const { state } = w;
   for (const kind of w.book.kinds.values()) {
-    if (state.met.includes(kind.id) || !w.acts.some((a) => a.content.kinds.includes(kind)) || !meets(state, kind.meet)) continue;
+    if (kind.weight === 0 || state.met.includes(kind.id) || !w.acts.some((a) => a.content.kinds.includes(kind)) || !meets(state, kind.meet)) continue;
     state.met.push(kind.id);
     news(w, 'kind', kind.id);
     return kind.id;

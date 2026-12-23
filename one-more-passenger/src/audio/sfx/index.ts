@@ -1,24 +1,17 @@
 import type { AudioEngine, Voice } from '../engine.ts';
+import type { Where } from './desk.ts';
 import { clamp, lerp } from './dsp.ts';
 import { Crowd, Kettle, Motor, Squeeze, Tremble, type CrowdParams, type Loop, type MotorParams, type SqueezeParams, type StrainParams } from './loops.ts';
+import { MoodSounds } from './moods.ts';
 import { note } from './timing.ts';
-import { SPEAKER_IDS, type SpeakerId } from './voice.ts';
+import type { SpeakerId } from './voice.ts';
 
 export type { CrowdParams, MotorParams, Squeeze, SqueezeParams, StrainParams } from './loops.ts';
 export type { SpeakerId } from './voice.ts';
+export type { Where } from './desk.ts';
+export type { Bubble, BubbleParams, Call, Character, GroupKind, Knead, KneadParams, Leaving } from './act2.ts';
 export { SOUNDS, SOUND_IDS, type ParamInfo, type SoundInfo } from './catalogue.ts';
 
-/** Every sound takes these. */
-export interface Where {
-  /** Place on the screen in design units, 0..1920. Default: the middle. */
-  x?: number;
-  /** Seconds from now. */
-  delay?: number;
-  /** dB on top. */
-  gain?: number;
-  /** In here with you, so `muffle` leaves it alone. */
-  inside?: boolean;
-}
 /** Who speaks. Default: anyone. */
 export interface Said extends Where {
   who?: SpeakerId;
@@ -47,15 +40,13 @@ export interface BurstPlan {
  * Every effect of the game, one function each. All are safe to call at any time: without sound they do nothing.
  * `kettle`, `tremble`, `motor` and `crowd` are states, not events: call them every frame, or whenever the value changes.
  */
-export class Sfx {
+export class Sfx extends MoodSounds {
   private readonly on: { kettle?: Kettle; tremble?: Tremble; motor?: Motor; crowd?: Crowd } = {};
   private readonly squeezes = new Set<Squeeze>();
   /** Engines on their way out of the picture. */
   private readonly leaving = new Set<Motor>();
   /** Audio time until which the bus is in pieces: strain and crowd stay silent, whatever the game still reports. */
   private broken = -1;
-
-  constructor(private readonly audio: AudioEngine) {}
 
   // The shove
 
@@ -75,7 +66,7 @@ export class Sfx {
   /** In, on the exhale. `streak` counts perfect ones in a row, from 1; each is one note higher, for eight notes. */
   pop({ grade, streak = 1, size = 1, ...w }: { grade: 'perfect' | 'good'; streak?: number; size?: number } & Where): void {
     const k = 1 / clamp(size, 0.4, 3) ** 0.35;
-    if (grade === 'good') return this.shot('popGood', MIX.popGood, w, { rate: k, rank: 5 });
+    if (grade === 'good') return void this.shot('popGood', MIX.popGood, w, { rate: k, rank: 5 });
     const up = Math.min(8, Math.max(0, streak - 1));
     // The ring at the end of the take lies at 806 Hz.
     this.shot('popPerfect', MIX.popPerfect - up * 0.35, w, { rate: note(this.audio.tuning, 9 + up) / 806, rank: 5, vary: 0.15 });
@@ -196,21 +187,24 @@ export class Sfx {
 
   /**
    * All of it, about 3 s. Ends kettle, tremble, crowd and squeezes, and keeps the first three quiet for half a second. Returns when and where it lets people land, so that the picture can
-   * follow; or pass `landings: false` and call `landing()` for each body as it hits the ground.
+   * follow; or pass `landings: false` and call `landing()` for each body as it hits the ground. `belly` 0..1: how much of the bus is
+   * rubber by now; it makes the burst deep, and longer.
    */
-  burst({ people = 20, strain = 1, landings = true, ...w }: { people?: number; strain?: number; landings?: boolean } & Where = {}): BurstPlan {
+  burst({ people = 20, strain = 1, landings = true, belly = 0, ...w }: { people?: number; strain?: number; landings?: boolean; belly?: number } & Where = {}): BurstPlan {
     const { audio } = this, { rng } = audio, x = w.x ?? 960, d = w.delay ?? 0;
     this.broken = audio.now + d + 0.5;
     this.end('kettle', 0.05);
     this.end('tremble', 0.05);
     this.end('crowd', 0.15);
     for (const s of this.squeezes) s.release(false);
+    this.letGo();
     audio.duck('music', -14, d + 2.2);
     const big = clamp(Math.log10(Math.max(1, people)) / 2);
     this.shot('bang', MIX.bang, w, { rate: lerp(1.15, 0.9, big), rank: 9 });
-    this.raspberry({ ...w, size: lerp(0.45, 1, big) * lerp(0.8, 1, clamp(strain)), delay: d + 0.06 });
+    if (belly > 0) this.deep(belly, { ...w, x, delay: d });
+    else this.raspberry({ ...w, size: lerp(0.45, 1, big) * lerp(0.8, 1, clamp(strain)), delay: d + 0.06 });
     this.slideWhistle({ ...w, delay: d + 0.2 });
-    const plan: BurstPlan = { landings: [], hubcap: 1.75, end: 3.6 };
+    const plan: BurstPlan = { landings: [], hubcap: 1.75 + 0.9 * clamp(belly), end: 3.6 + 0.9 * clamp(belly) };
     const n = Math.round(clamp(people, 1, 22));
     for (let k = 0; k < n; k++) {
       // Few at first, then a shower, then the last ones.
@@ -403,6 +397,8 @@ export class Sfx {
   silence(fade = 0.2): void {
     for (const id of ['kettle', 'tremble', 'motor', 'crowd'] as const) this.end(id, fade);
     for (const s of this.squeezes) s.release(false);
+    this.letGo();
+    this.rain({ force: 0 });
     for (const m of this.leaving) m.stop(fade);
     this.audio.hushAll(fade);
   }
@@ -416,25 +412,6 @@ export class Sfx {
   private end(id: 'kettle' | 'tremble' | 'motor' | 'crowd', fade: number): void {
     (this.on[id] as Loop | undefined)?.stop(fade);
     delete this.on[id];
-  }
-
-  private shot(take: Parameters<AudioEngine['play']>[0]['take'], gain: number, w: Where, more: Partial<Parameters<AudioEngine['play']>[0]> = {}): void {
-    this.audio.play({ take, x: w.x, delay: w.delay, inside: w.inside, ...more, gain: gain + (w.gain ?? 0) });
-  }
-
-  /** A take of the wished tightness; `wander` allows a neighbour, so that it does not repeat. */
-  private near(t: number, n: number, wander = true): number {
-    const { rng } = this.audio;
-    return clamp(Math.round(t * (n - 1) + (wander ? rng.range(-0.9, 0.9) : 0)), 0, n - 1);
-  }
-
-  private say(
-    what: 'oof' | 'ay' | 'hmm' | 'eh' | 'giggle' | 'scold' | 'sigh' | 'grunt' | 'no' | 'hiccup', gain: number, who: SpeakerId | undefined, w: Where,
-    rank = 3, max = 4, bus?: 'ui',
-  ): void {
-    const n = SPEAKER_IDS.length, takes = this.audio.bank.count(what) / n;
-    const i = who === undefined ? undefined : SPEAKER_IDS.indexOf(who) + n * this.audio.rng.int(takes);
-    this.shot(what, gain, w, { i, rank, max, ...(bus && { bus }) });
   }
 
   private ring(n: number, gain: number, w: Where): void {

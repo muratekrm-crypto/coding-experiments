@@ -5,7 +5,7 @@ import { airflow, lungs } from './timing.ts';
 
 // Sounds that last as long as something lasts. They are small chains of nodes whose knobs the game turns every frame.
 
-interface Layer {
+export interface Layer {
   src: AudioBufferSourceNode;
   amp: GainNode;
 }
@@ -244,6 +244,8 @@ export class Crowd extends Loop {
   private readonly many: Layer;
   private readonly alarm: Layer;
   private readonly lungs: Layer;
+  /** Hundreds, and the hall they are in. Only there once they are. */
+  private throng: Layer | null = null;
   private readonly mouth: BiquadFilterNode;
   private readonly throat: BiquadFilterNode;
   private p: Required<CrowdParams> = { people: 0, mood: 0, x: 960, width: 900 };
@@ -284,7 +286,14 @@ export class Crowd extends Loop {
     const fewG = smooth(2, 7, people) * (1 - 0.75 * smooth(18, 60, people)), manyG = smooth(12, 60, people);
     const calm = Math.sqrt(1 - 0.85 * smooth(0.35, 1, m));
     this.to(this.few.amp.gain, loud * fewG * calm);
-    this.to(this.many.amp.gain, loud * manyG * calm);
+    // From 150 on, the few you could tell apart sink into the many: denser and deeper, and only a little louder, because there will be 2,000.
+    const mass = smooth(150, 700, people);
+    if (people > 150) this.throng ??= this.layer('throng', this.mouth);
+    this.to(this.many.amp.gain, loud * manyG * calm * Math.sqrt(1 - 0.75 * mass));
+    if (this.throng) {
+      this.to(this.throng.amp.gain, loud * Math.sqrt(mass) * calm * 1.12);
+      this.to(this.throng.src.playbackRate, lerp(1, 0.94, smooth(500, 2000, people)) * (1 + 0.1 * m) * (0.985 + 0.03 * full));
+    }
     this.to(this.alarm.amp.gain, loud * smooth(0.3, 1, m) * smooth(2, 25, people) * 1.05);
     // Voices rise with worry, and sag a little as the air runs out.
     const pitch = (1 + 0.14 * m) * (0.985 + 0.03 * full);

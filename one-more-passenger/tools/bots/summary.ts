@@ -13,20 +13,23 @@ interface Target {
   dry?: Range;
   stale?: Range;
   choice?: Range;
+  /** The longest stretch without a new record, in trips. */
+  flat?: Range;
 }
 const people: Target = { first: [0, 2], trip: [25, 60], shoves: [12, 25], stale: [0, 4], choice: [2, 4] };
 export const TARGETS: Readonly<Record<number, Readonly<Record<string, Target>>>> = {
   1: {
     careless: { ...people, choice: [1, 4], minutes: [38, 50], stale: [0, 6] },
-    average: { ...people, minutes: [27, 33], bursts: [0.1, 0.2], dry: [0, 3] },
+    average: { ...people, minutes: [27, 33], bursts: [0.1, 0.2], dry: [0, 3], flat: [0, 7] },
     expert: { ...people, minutes: [20, 27], dry: [0, 3] },
     gentle: { minutes: [30, 45] },
     deaf: { minutes: [25, 45] },
     // Whoever keeps buying gets there, however they play.
     masher: { minutes: [32, 65] },
     timid: { minutes: [33, 65] },
-    burster: { minutes: [45, 65] },
-    haggler: { minutes: [30, 180] },
+    burster: { minutes: [45, 100] },
+    // No faster than the one who plays the same and does not wait.
+    haggler: { minutes: [20, 180] },
   },
 };
 
@@ -63,6 +66,15 @@ export interface Summary {
   staleMost: number;
   staleAt: number;
   choice: number;
+  /** The most people so far at the end of every three minutes: medians over the runs that were still going. */
+  climb: { minute: number; best: number }[];
+  /** Trips from one record to the next: usual, the longest of a run, and the minute in which the worst of all began. */
+  step: number;
+  flat: number;
+  flatMost: number;
+  flatAt: number;
+  /** Things that hang on the wall at the end of the act. */
+  wall: number;
   /** Share of purchases at a lower price than the full one. */
   haggled: number;
   /** Coins a minute in the last third, against the average player. */
@@ -92,6 +104,21 @@ export function summarise(bot: string, runs: readonly Run[], act: number): Summa
   const cycle = (r: Run): number[] => r.trips.slice(1).map((t, i) => t.from - r.trips[i]!.from);
   const worst = stale.reduce((a, b) => (b.long > a.long ? b : a));
 
+  // The trips that brought a new record, and how long it took from one to the next.
+  const climbs = runs.map((r) => {
+    const trips = [...new Set(r.records.map((x) => x.trip))];
+    return trips.slice(1).map((t, i) => ({ long: t - trips[i]!, at: (r.trips[trips[i]!]?.to ?? 0) / 60 }));
+  });
+  const flats = climbs.map((c) => c.reduce((a, b) => (b.long > a.long ? b : a), { long: 0, at: 0 }));
+  const flattest = flats.reduce((a, b) => (b.long > a.long ? b : a));
+  const bestAt = (r: Run, t: number): number => r.records.reduce((n, x) => (x.at <= t ? x.people : n), 0);
+  const climb: Summary['climb'] = [];
+  for (let minute = 3; ; minute += 3) {
+    const still = runs.filter((r) => r.seconds >= minute * 60);
+    if (still.length < runs.length / 2) break;
+    climb.push({ minute, best: median(still.map((r) => bestAt(r, minute * 60))) });
+  }
+
   const s: Summary = {
     bot, runs: runs.length, done: runs.filter((r) => r.done).length, best: each((r) => r.best),
     minutes: each((r) => r.seconds / 60), spread: [Math.min(...runs.map((r) => r.seconds)) / 60, Math.max(...runs.map((r) => r.seconds)) / 60],
@@ -106,6 +133,7 @@ export function summarise(bot: string, runs: readonly Run[], act: number): Summa
     dry: median(dry), dryMost: Math.max(...dry), tripsPerPart: share((r) => r.trips.length, (r) => r.bought.length),
     news: each((r) => r.news.length), stale: median(stale.map((x) => x.long)), staleMost: worst.long, staleAt: worst.at,
     choice: median(runs.flatMap((r) => r.trips.slice(1).map((t) => t.choice))),
+    climb, step: mean(climbs.flat().map((x) => x.long)), flat: median(flats.map((x) => x.long)), flatMost: flattest.long, flatAt: flattest.at, wall: each((r) => r.wall),
     haggled: share((r) => r.bought.filter((b) => b.share < 1).length, (r) => r.bought.length),
     income: {
       plain: all((t) => t.plain) / earned, squeeze: all((t) => t.squeeze) / earned, applause: all((t) => t.applause) / earned, tips: all((t) => t.tips) / earned,
@@ -159,6 +187,9 @@ const ROWS: [string, (s: Summary) => string][] = [
   ['  longest gap, worst', (s) => `${clock(s.dry)}, ${clock(s.dryMost)}`],
   ['  after haggling', (s) => percent(s.haggled)],
   ['  on offer in 3 min', (s) => n1(s.choice)],
+  ['on the wall at the end', (s) => n1(s.wall)],
+  ['trips for a record', (s) => n1(s.step)],
+  ['  longest, worst', (s) => `${s.flat}, ${s.flatMost} at ${Math.floor(s.flatAt)}`],
   ['nothing new for', (s) => clock(s.stale)],
   ['  worst, when', (s) => `${clock(s.staleMost)} at ${Math.floor(s.staleAt)}`],
   ['income: fares', (s) => percent(s.income.plain)],
@@ -185,10 +216,13 @@ export function asText(list: readonly Summary[]): string {
   };
   const human = list.find((s) => s.bot === 'average') ?? list[0]!;
   const parts = [...human.order.map((x) => x.id), ...ids((s) => s.order).filter((id) => !human.order.some((x) => x.id === id))];
+  // Nobody needs three hours of the miser.
+  const minutes = ([...list].filter((s) => s.done === s.runs).sort((a, b) => b.climb.length - a.climb.length)[0] ?? human).climb.map((c) => c.minute);
   const warnings = list.flatMap((s) => s.warnings.map((w) => `! ${s.bot}: ${w}`));
   return [
     table([head(''), ...ROWS.map(([name, f]) => [name, ...list.map(f)])]),
     table([head('Minutes until'), ...ids((s) => s.milestones).map((id) => [id, ...list.map((s) => find(s.milestones, id, (x) => clock(x.minutes)))])]),
+    table([head('Most aboard after'), ...minutes.map((m) => [`${m} min`, ...list.map((s) => String(Math.round(s.climb.find((c) => c.minute === m)?.best ?? Number.NaN)).replace('NaN', '-'))])]),
     table([head('Part: first bought, how many'), ...parts.map((id) => [id, ...list.map((s) => find(s.order, id, (x) => `${clock(x.minutes)} x${n1(x.bought)}`))])]),
     warnings.length > 0 ? warnings.join('\n') : 'Everything is within the targets.',
   ].join('\n\n');

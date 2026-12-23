@@ -17,7 +17,8 @@ import type { Tuning } from '../sfx/timing.ts';
  * Before a note:   ~ slides into it from below
  * After a note:    > lets it fall   % trill   m quick upper neighbour   ^ accent   * short
  *
- * Drums: D dum, T tek, K ka, P slap; J tap and S shiver of the tambourine, Z a shake; C hands. Small letters are soft.
+ * Drums: D dum, T tek, K ka, P slap; J tap and S shiver of the tambourine, Z a shake, I finger cymbals; C hands. Small letters are soft.
+ * On the tuba, > is a belch. The mandolin trembles by itself on whatever is longer than an eighth, unless it is short.
  * Harmony: `iv>I` is iv while they breathe in, I while they breathe out.
  */
 
@@ -120,7 +121,7 @@ export function line(text: string): Line {
   });
 }
 
-const HITS = /[_.]|[DTKPJSZC]/i;
+const HITS = /[_.]|[DTKPJSZIC]/i;
 
 /** Reads one bar of drums. */
 export function beat(text: string): readonly Hit[] {

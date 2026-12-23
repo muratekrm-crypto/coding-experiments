@@ -72,6 +72,21 @@ test('a quick tap goes through the least of a shove by itself', () => {
   assert.equal(only(events, 'shoved').length, 1);
 });
 
+test('nobody holds forever: when the arm gives up they go in by themselves, and the button that is still down does nothing more', () => {
+  const game = scene({ line });
+  const events = record(game);
+  const { people } = game.live();
+  const t = game.state.time;
+  assert.equal(game.do({ type: 'beginShove' }), null);
+  stepUntil(game, () => !game.bus.hand);
+  assert.ok(Math.abs(game.state.time - t - FEEL.hand.tired) < 2 * DT);
+  assert.equal(only(events, 'shoved').length, 1);
+  assert.equal(game.live().people, people + 1);
+  for (let i = 0; i < 200; i++) game.step(DT);
+  assert.equal(only(events, 'shoved').length, 1);
+  assert.equal(game.do({ type: 'endShove' }), 'hand-empty');
+});
+
 test('whom and where: the first few in line may be chosen, any opening may be used, one at a time', () => {
   const game = scene({ line: line.slice(0, 4) });
   const [, second, third, fourth] = game.bus.queue;

@@ -23,8 +23,13 @@ const GLYPHS = `0123456789,.×+KMBT${COIN}`;
 /** Two drawings of each figure, for numbers with a pair. */
 export const DRAWINGS = 2;
 
-/** The wall of the garage, carried out to the street. Its origin is the middle of its foot. */
-export const WALL = { w: 624, h: 214, pole: -189, step: 117, hooks: 5 } as const;
+/**
+ * The stall of the garage: a low rail that stands in the road, before the wheels and under every face. Its origin is the middle of its
+ * foot. Each part hangs on its hook with its tag beside it, in a place of its own, `step` wide.
+ */
+export const WALL = { w: 936, h: 112, pole: -93, step: 206, hook: 24, hooks: 5 } as const;
+/** From the hook to the hole of the tag, and from there to the middle of what is written on it. */
+export const TAG = { x: 44, y: 34, mid: 58, wide: 92 } as const;
 
 const GOLD = mix(SUNFLOWER, TOMATO, 0.42);
 const DEEP = mix(TURQUOISE, INK, 0.4);
@@ -157,30 +162,31 @@ function printed(img: HTMLCanvasElement, color: number, dots: number, k: number)
 
 // ----------------------------------------------------------------------------------------------------------------- the wall
 
-export const hookX = (i: number): number => (i - (WALL.hooks - 1) / 2) * WALL.step;
+export const hookX = (i: number): number => -WALL.w / 2 + 20 + WALL.hook + i * WALL.step;
 
 function wall(at: PicAtlas<string>): void {
   const { w, h, pole } = WALL;
   const half = w / 2;
-  at.add('wall', [-half - 16, -h - 12, half + 16, 14], (p) => {
+  at.add('wall', [-half - 16, -h - 10, half + 16, 14], (p) => {
     const field = mix(PAPER, SUNFLOWER, 0.16);
-    for (const x of [-half + 36, half - 36]) p.line([x, -30, x, 16], 24, { ends: [1, 1] }).line([x, -30, x, 16], 13, { ends: [1, 1], color: WOOD });
-    const s = poly(-half + 8, -h + 14, half - 8, -h + 12, half - 6, -12, -half + 6, -10);
-    p.fill(s, field).tone(s, toned(field), (x, y) => 0.45 * Math.max(0, (y + 90) / 80) + 0.3 * Math.max(0, (x - half + 70) / 60));
-    // It is made of boards.
-    for (const y of [-128, -70]) p.line([-half + 12, y, 0, y + 1, half - 12, y - 1], 2.4, { color: mix(field, INK, 0.28), ends: [0.6, 0.6], uneven: 0.6 });
-    p.line(poly(-half + 19, -h + 27, half - 19, -h + 25, half - 17, -23, -half + 17, -21), 3, { closed: true, press: 0, color: TOMATO });
-    p.line(s, 7.5, { closed: true });
+    const s = poly(-half + 6, -h + 10, half - 6, -h + 9, half - 4, -3, -half + 4, -2);
+    p.fill(s, field).tone(s, toned(field), (x, y) => 0.4 * Math.max(0, (y + 44) / 44) + 0.3 * Math.max(0, (x - half + 60) / 60));
+    // It is made of boards, and each thing has a place of its own.
+    p.line([-half + 10, -40, 0, -39, half - 10, -41], 2.4, { color: mix(field, INK, 0.24), ends: [0.6, 0.6], uneven: 0.6 });
+    for (let i = 1; i < WALL.hooks; i++) {
+      const x = hookX(i) - 45;
+      p.line([x, pole + 14, x + 1, -8], 3, { color: TOMATO, ends: [0.7, 0.7] });
+    }
+    p.line(s, 7, { closed: true });
     // The same pole and hooks as at the garage.
-    p.line([-half + 24, pole, half - 24, pole - 1], 17, { ends: [1, 1] }).line([-half + 26, pole, half - 26, pole - 1], 8.6, { ends: [1, 1], color: WOOD });
+    p.line([-half + 12, pole, half - 12, pole - 1], 14, { ends: [1, 1] }).line([-half + 14, pole, half - 14, pole - 1], 6.4, { ends: [1, 1], color: WOOD });
     for (let i = 0; i < WALL.hooks; i++) {
       const x = hookX(i);
-      p.line([x - 6, pole - 3, x - 6, pole + 12, x, pole + 19, x + 8, pole + 12], 7, { ends: [1, 0.8] }).blot(ell(x - 6, pole - 4, 4.6), PAPER);
+      p.line([x - 5, pole - 2, x - 5, pole + 7, x, pole + 12, x + 6, pole + 7], 6, { ends: [1, 0.8] });
     }
     // Tin along the top, as on its roof.
-    const roof = poly(-half - 6, -h - 4, half + 6, -h - 6, half + 6, -h + 18, -half - 6, -h + 20);
-    p.solid(roof, TURQUOISE, 7, { shade: 0.4 });
-    for (let x = -half + 16; x < half; x += 25) p.line([x, -h - 3, x, -h + 17], 3, { ends: [1, 1] });
+    p.solid(poly(-half - 6, -h - 3, half + 6, -h - 4, half + 6, -h + 11, -half - 6, -h + 12), TURQUOISE, 6.4, { shade: 0.4 });
+    for (let x = -half + 16; x < half; x += 25) p.line([x, -h - 2, x, -h + 10], 2.8, { ends: [1, 1] });
     p.flecks(-half, -h, w, h, 0.7);
   }, 1.25);
 }
@@ -208,19 +214,29 @@ function small(at: PicAtlas<string>): void {
     p.solid(ell(0, 0, 25), SUNFLOWER, 6, { shade: 0.6, slip: 0.5 });
     p.line(ell(0, 0, 17), 2, { closed: true, color: GOLD, press: 0 }).text(COIN, 0, 10.5, 29, INK).line(arc(0, 0, 20, 20, -2.9, -1.9, 5), 3.4, { color: PAPER, ends: [0.3, 0.3] });
   }, 1.2);
-  // Two price tags on a string: one for now, one for later. The hole is the origin.
+  // Two price tags: one for now, one for later. The hole is the origin; they lie to its right.
   for (const [name, color] of [['tagYes', SUNFLOWER], ['tagNo', PAPER]] as const) {
-    at.add(name, [-62, -16, 64, 66], (p) => {
-      const s = [-54, 12, -40, -6, -40, -6, 41, -8, 41, -8, 54, 10, 54, 10, 53, 54, 53, 54, -52, 56, -52, 56];
-      p.solid(s, color, 5.6, { shade: name === 'tagYes' ? 0.45 : 0.3 }).solid(ell(0, 0, 4.6), WOOD, 3.2, { shade: 0, slip: 0 }).blot(ell(0, 0, 2));
+    at.add(name, [-16, -48, 122, 50], (p) => {
+      const s = [-9, 0, 9, -38, 9, -38, 110, -40, 110, -40, 112, 40, 112, 40, 9, 41, 9, 41];
+      p.solid(s, color, 5.4, { shade: name === 'tagYes' ? 0.45 : 0.3 }).solid(ell(3, 0, 4), WOOD, 3, { shade: 0, slip: 0 }).blot(ell(3, 0, 1.7));
     }, 1.25);
   }
-  // A tiny minibus: one trip.
-  at.add('mini', [-19, -15, 20, 14], (p) => {
-    const s = [-15, -9, -8, -11, 6, -11, 12, -4, 16, -1, 16, 7, 16, 7, -15, 7, -15, 7];
-    p.solid(s, TOMATO, 3.6, { shade: 0, slip: 0.4 }).fill(poly(-10, -7, -3, -7, -3, -1, -10, -1), PAPER, { slip: 0, under: null }).fill(poly(0, -7, 6, -7, 9, -1, 0, -1), PAPER, { slip: 0, under: null });
-    for (const x of [-8, 9]) p.blot(ell(x, 8, 4.6)).blot(ell(x, 8, 1.6), PAPER);
-  }, 1.4);
+  // The mechanic, who sells these things, as they look over the rail. The origin is the edge that they hold on to.
+  at.add('seller', [-76, -128, 80, 22], (p) => {
+    const skin = mix(mix(TOMATO, PAPER, 0.62), SUNFLOWER, 0.25);
+    p.solid([-46, 20, -52, -30, -44, -74, -18, -98, 16, -99, 44, -76, 52, -32, 46, 20], skin, 6.6, { shade: 0.6 });
+    // Blue-green cap, with oil on it.
+    p.solid([-52, -66, -46, -96, -16, -118, 20, -117, 46, -96, 52, -68, 20, -78, -20, -78], DEEP, 6.4, { shade: 0.4 }).solid([14, -80, 44, -78, 70, -66, 66, -58, 38, -62, 12, -68], DEEP, 5.6, { shade: 0.2 });
+    p.fill(ell(-14, -98, 8, 6), INK, { slip: 0, under: null }).solid(ell(2, -119, 5), SUNFLOWER, 3.6, { shade: 0 });
+    for (const x of [-20, 18]) {
+      p.solid(ell(x, -46, 13, 14), PAPER, 4.6, { shade: 0, slip: 0 }).blot(ell(x + 4, -43, 5.4));
+      p.line([x - 13, -64 - (x < 0 ? 4 : 0), x, -69, x + 14, -63], 8, { ends: [0.5, 0.5] });
+    }
+    p.solid([-10, -40, 4, -44, 16, -32, 16, -18, 0, -10, -14, -18], mix(skin, TOMATO, 0.35), 5, { shade: 0.4 });
+    // The moustache does the talking.
+    p.solid([0, -14, 18, -20, 40, -12, 54, -20, 44, 0, 20, 6, 0, -2, -20, 6, -44, 0, -54, -20, -40, -12, -18, -20], INK, 3, { shade: 0, slip: 0 });
+    for (const x of [-60, 60]) p.solid([x - 15, 14, x - 15, -8, x - 5, -14, x + 6, -13, x + 15, -7, x + 15, 14], PAPER, 5.4, { shade: 0.3 }).line([x - 4, -8, x - 4, 6], 3, { ends: [0.5, 0.5] }).line([x + 5, -8, x + 5, 6], 3, { ends: [0.5, 0.5] });
+  }, 1.2);
   // The tin bus that runs along the road sign.
   at.add('toy', [-34, -44, 36, 6], (p) => {
     p.solid([-28, -8, -28, -8, -29, -30, -20, -37, 4, -37, 12, -32, 18, -22, 28, -18, 30, -8, 30, -8], TOMATO, 4.8, { shade: 0.45, slip: 0.5 });

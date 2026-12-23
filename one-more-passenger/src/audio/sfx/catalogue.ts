@@ -12,11 +12,13 @@ export type ParamInfo =
 export interface SoundInfo {
   id: SoundId;
   label: string;
-  group: 'Shove' | 'People' | 'Strain' | 'Burst' | 'Fares' | 'Bus' | 'Garage';
+  group: 'Shove' | 'People' | 'Strain' | 'Burst' | 'Fares' | 'Bus' | 'Garage' | 'Stops' | 'Dough' | 'Conductors and groups';
   bus: BusId;
   /** shot: plays and ends. hold: from press to release. state: goes on until its value is 0 (motor: null). */
   kind: 'shot' | 'hold' | 'state';
   about: string;
+  /** What a hold or a state is swept through when it is shown. Default: force, or strain. */
+  sweep?: string;
   params: Record<string, ParamInfo>;
 }
 
@@ -27,8 +29,8 @@ const who = choice(['anyone', 'dede', 'usta', 'abi', 'genc', 'abla', 'teyze', 'n
 const size = num(1, 0.6, 1.8);
 
 type Row = Omit<SoundInfo, 'id'>;
-const row = (group: Row['group'], kind: Row['kind'], label: string, about: string, params: Row['params'] = {}, bus: BusId = 'effects'): Row =>
-  ({ label, group, bus, kind, about, params });
+const row = (group: Row['group'], kind: Row['kind'], label: string, about: string, params: Row['params'] = {}, bus: BusId = 'effects', sweep?: string): Row =>
+  ({ label, group, bus, kind, about, params, ...(sweep && { sweep }) });
 
 const LIST = {
   squeeze: row('Shove', 'hold', 'Squeeze', 'Wet rubber that tightens', { force: num(0.5), strain: num(0.3), size }),
@@ -37,7 +39,7 @@ const LIST = {
   ripple: row('Shove', 'shot', 'Squelch ripple', 'The push runs through the crowd', { force: num(0.6), count: num(5, 1, 9, 1) }),
   step: row('Shove', 'shot', 'Footstep', 'One slipper', { size }),
   patter: row('Shove', 'shot', 'Boarding patter', 'People walk in by themselves', { count: num(6, 1, 12, 1), time: num(1, 0.3, 3) }),
-  crowd: row('People', 'state', 'Crowd', 'Talks out, breathes in', { people: num(30, 0, 150, 1), mood: num(0) }, 'crowd'),
+  crowd: row('People', 'state', 'Crowd', 'Talks out, breathes in', { people: num(30, 0, 2000, 1), mood: num(0) }, 'crowd'),
   applause: row('People', 'shot', 'Applause', 'For a streak, or for a price that falls', { people: num(8, 1, 40, 1), time: num(0.9, 0.3, 3) }),
   oof: row('People', 'shot', 'Oof', 'Air pushed out', { who }),
   ay: row('People', 'shot', 'Ay!', 'Somebody stood on a foot', { who }),
@@ -56,7 +58,7 @@ const LIST = {
   tremble: row('Strain', 'state', 'Tremble', 'Loose parts', { strain: num(0.5) }),
   kettle: row('Strain', 'state', 'Kettle', 'Whistle, rising', { strain: num(0.5) }),
   scream: row('Strain', 'shot', 'Last-chance scream', '0.6 s to the top', { people: num(20, 1, 100, 1) }),
-  burst: row('Burst', 'shot', 'Burst', 'All of it', { people: num(20, 1, 100, 1), strain: num(1), landings: flag(true) }),
+  burst: row('Burst', 'shot', 'Burst', 'All of it', { people: num(20, 1, 100, 1), strain: num(1), belly: num(0), landings: flag(true) }),
   raspberry: row('Burst', 'shot', 'Raspberry', 'Air leaves rudely', { size: num(0.7) }),
   slideWhistle: row('Burst', 'shot', 'Slide whistle', 'People go up, people come down'),
   landing: row('Burst', 'shot', 'Landing', 'Soft, on asphalt', { size, grunt: flag(true), who }),
@@ -73,6 +75,29 @@ const LIST = {
   press: row('Garage', 'shot', 'Button', 'Rubber, in and out', { down: flag(true) }, 'ui'),
   visor: row('Garage', 'shot', 'Sun visor', 'The pause menu', { what: choice(['open', 'close', 'hover', 'press', 'switch', 'turn', 'tear', 'no', 'yes']), k: num(0.5) }, 'ui'),
   fanfare: row('Garage', 'shot', 'Milestone', 'The street band', { tier: num(1, 1, 3, 1) }),
+  umbrella: row('Stops', 'shot', 'Umbrella', 'Fwump', { size }),
+  shutter: row('Stops', 'shot', 'Shutter', 'Ka-chick, and on to the next one'),
+  bell: row('Stops', 'shot', 'School bell', 'Everybody out'),
+  flap: row('Stops', 'shot', 'Wings', 'In a hurry', { count: num(1, 1, 4, 1) }),
+  coo: row('Stops', 'shot', 'Coo', 'It means nothing by it'),
+  boing: row('Stops', 'shot', 'Spring', 'Lets go of somebody', { size }),
+  davul: row('Stops', 'shot', 'Wedding drum', 'Two sticks', { deep: flag(true), force: num(1) }),
+  rain: row('Stops', 'state', 'Rain', 'On tin and stone', { force: num(1) }, 'effects', 'force'),
+  // Act II
+  knead: row('Dough', 'hold', 'Knead', 'Heavy and wet; deeper the deeper you go', { pressure: num(0.6), speed: num(0.6), strain: num(0.3), height: num(0.5) }, 'effects', 'pressure'),
+  bubble: row('Dough', 'hold', 'Push a bubble', 'It would rather stay', { speed: num(0.6), size: num(0.4), near: num(0) }, 'effects', 'speed'),
+  pocket: row('Dough', 'shot', 'Air pocket', 'Gulp', { size: num(0.4) }),
+  pfft: row('Dough', 'shot', 'Pfffft', 'Out it goes', { size: num(0.6), through: choice(['vent', 'door']), character: choice(['anyone', 'plain', 'squeal', 'question', 'motor', 'lady', 'stutter', 'tune', 'lastWord']), react: flag(true) }),
+  leak: row('Dough', 'shot', 'Tiny leak', 'A seam that does not quite hold', { size: num(0.3) }),
+  wobble: row('Dough', 'shot', 'Belly wobble', 'Pudding on a tray', { size: num(0.5), force: num(0.6) }),
+  slosh: row('Dough', 'shot', 'Slosh', 'Everybody to one side, and back', { force: num(0.6) }),
+  rubber: row('Dough', 'shot', 'Rubber creak', 'Near its end', { strain: num(0.7) }),
+  vent: row('Dough', 'shot', 'Vent', 'The plug comes out, or the flap falls shut', { open: flag(true) }),
+  patch: row('Dough', 'shot', 'Patch', 'Smack, rub, rub, smack', { size: num(0.5) }),
+  whistle: row('Conductors and groups', 'shot', 'Whistle', 'With a pea in it', { mood: choice(['ready', 'go', 'stop', 'tired']) }),
+  shout: row('Conductors and groups', 'shot', 'Shout', 'Three conductors', { call: choice(['hop', 'heave', 'go', 'full', 'pack']), who: num(0, 0, 2, 1) }),
+  heft: row('Conductors and groups', 'shot', 'Conductor\'s shove', 'No finesse', { force: num(0.6), voice: flag(false) }),
+  boards: row('Conductors and groups', 'shot', 'A group boards', 'One hears which', { group: choice(['family', 'team', 'wedding', 'brass']) }),
 } as const satisfies Record<SoundId, Row>;
 
 export const SOUND_IDS = Object.keys(LIST) as SoundId[];
@@ -83,6 +108,6 @@ export function defaults(info: SoundInfo, over: Record<string, unknown> = {}): R
   const p: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(info.params)) p[k] = v.value;
   Object.assign(p, over);
-  if (p['who'] === 'anyone') delete p['who'];
+  for (const k of ['who', 'character']) if (p[k] === 'anyone') delete p[k];
   return p;
 }

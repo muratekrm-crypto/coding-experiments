@@ -3,6 +3,7 @@ import { dB, peak, SR, VOICE_SR, type Slow } from '../sfx/dsp.ts';
 import { loudness } from '../sfx/loudness.ts';
 import * as drums from './drums.ts';
 import * as reeds from './reeds.ts';
+import * as sea from './seaside.ts';
 import { bass, BASS_COUNT, bassHz, saz, SAZ_COUNT, sazHz, snap } from './strings.ts';
 
 type Buf = Float32Array<ArrayBuffer>;
@@ -35,6 +36,17 @@ export const KIT = {
   snap: { n: 1, make: (r) => snap(r) },
   drop: { n: 1, make: (r) => drums.drop(r) },
   squeak: { n: 2, make: (r) => reeds.squeak(r) },
+  // Act II
+  musette: { n: 1, loop: true, make: (r) => sea.musette(r) },
+  doum: { n: 3, make: (r) => sea.doum(r) },
+  rim: { n: 4, make: (r) => sea.rim(r, false) },
+  ring: { n: 4, make: (r) => sea.rim(r, true) },
+  zil: { n: 2, make: (r) => sea.zil(r) },
+  tuba: { n: sea.TUBA_COUNT, sr: VOICE_SR, make: (r, i) => sea.tuba(r, sea.tubaHz(i)) },
+  belch: { n: sea.BELCH_COUNT, sr: VOICE_SR, make: (r, i) => sea.belch(r, i) },
+  mandolin: { n: sea.MANDOLIN_COUNT, make: (r, i) => sea.mandolin(r, sea.mandolinHz(i)) },
+  gull: { n: 2, sr: VOICE_SR, make: (r, i) => sea.gull(r, i) },
+  ferry: { n: 1, sr: VOICE_SR, make: (r) => sea.ferry(r) },
 } as const satisfies Record<string, Recipe>;
 
 export type KitName = keyof typeof KIT;
@@ -55,6 +67,7 @@ export class Kit {
   private readonly buffers = new Map<string, AudioBuffer>();
   private readonly root: Rng;
   private readonly todo: Generator<void, void>;
+  private readonly order = [...KIT_NAMES];
   private made = 0;
   private readonly total = KIT_NAMES.reduce((sum, name) => sum + recipe(name).n, 0);
   /** ms spent so far */
@@ -67,6 +80,11 @@ export class Kit {
 
   get progress(): number {
     return this.made / this.total;
+  }
+
+  /** These first: what a song cannot begin without. */
+  prefer(names: readonly KitName[]): void {
+    this.order.sort((a, b) => Number(names.includes(b)) - Number(names.includes(a)));
   }
 
   /** Works for about `ms` milliseconds. True when all is made. */
@@ -92,8 +110,13 @@ export class Kit {
     return this.buffers.get(`${name}${i}`) ?? null;
   }
 
+  /** All takes of these are there. */
+  has(names: readonly KitName[]): boolean {
+    return names.every((name) => this.buffers.has(`${name}${KIT[name].n - 1}`));
+  }
+
   private *work(): Generator<void, void> {
-    for (const name of KIT_NAMES) {
+    for (let name = this.order.shift(); name; name = this.order.shift()) {
       for (let i = 0; i < recipe(name).n; i++) {
         const p = yield* this.make(name, i);
         yield;

@@ -6,6 +6,7 @@ import { Clarinet, type Move } from './clarinet.ts';
 import type { Cue } from './conductor.ts';
 import type { Kit, KitName } from './kit.ts';
 import { REED_HZ } from './reeds.ts';
+import { BELCH_COUNT, belchHz, BOX_HZ, FERRY_HZ, MANDOLIN_COUNT, mandolinHz, MANDOLIN_LOW, MANDOLIN_STEP, TUBA_COUNT, tubaHz, TUBA_LOW, TUBA_STEP } from './seaside.ts';
 import { CHAIRS, type Chair, type Tone } from './song.ts';
 import { BASS_COUNT, bassHz, BASS_LOW, BASS_STEP, SAZ_COUNT, sazHz, SAZ_LOW, SAZ_STEP } from './strings.ts';
 
@@ -19,15 +20,26 @@ export const MIX: Record<Chair, { gain: number; pan: number }> = {
   jingle: { gain: -14, pan: 0.42 },
   hands: { gain: -13, pan: -0.45 },
   voices: { gain: -11, pan: 0 },
+  box: { gain: -5, pan: -0.16 },
+  mandolin: { gain: -6, pan: 0.36 },
+  tuba: { gain: -8, pan: -0.06 },
+  sea: { gain: -14.5, pan: 0.5 },
 };
 const DRUMS: Record<string, { take: KitName; n: number; gain: number }> = {
   D: { take: 'dum', n: 3, gain: 2.5 }, T: { take: 'tek', n: 4, gain: -2 }, K: { take: 'ka', n: 4, gain: -4 }, P: { take: 'slap', n: 2, gain: -5 },
   J: { take: 'tap', n: 3, gain: 0 }, S: { take: 'shiver', n: 2, gain: 4 }, Z: { take: 'shake', n: 3, gain: -4 }, C: { take: 'clap', n: 4, gain: 0 },
+  I: { take: 'zil', n: 2, gain: 5.8 },
 };
+const DARBUKA: typeof DRUMS = { ...DRUMS, D: { take: 'doum', n: 3, gain: 2.5 }, T: { take: 'rim', n: 4, gain: -2 }, K: { take: 'ring', n: 4, gain: -4 } };
+/** What the choir's "haa" is sung on. */
+const HAA_HZ = 293.66;
 /** Everybody together, in dB. The effects are what the game is played with; but the beat says when, and must be heard through all of them. */
 const ALL = 1;
 /** Notes that may sound at the same time; the oldest makes room. */
 export const MAX_NOTES = 40;
+
+/** Who is told to stop, and how fast (seconds) it dies away then. The others end by themselves. */
+const FADE: Partial<Record<Chair, number>> = { lute: 0.045, bass: 0.05, pad: 0.035, box: 0.022, mandolin: 0.03, tuba: 0.045 };
 
 interface Strip {
   input: GainNode;
@@ -84,6 +96,7 @@ export class Band {
     for (const c of CHAIRS) {
       const s = this.strips[c], t = tone[c] ?? {}, now = this.audio.now;
       this.shift[c] = (t.shift ?? 0) * 100;
+      if (c === 'drum') this.skins = t.as === 'darbuka' ? DARBUKA : DRUMS;
       s.input.gain.setTargetAtTime(dB(MIX[c].gain + (t.gain ?? 0)), now, 0.05);
       s.pan.pan.setTargetAtTime(t.pan ?? MIX[c].pan, now, 0.05);
       s.dull?.disconnect();
@@ -93,6 +106,7 @@ export class Band {
       else s.input.connect(s.pan);
     }
   }
+  private skins = DRUMS;
   private readonly shift = Object.fromEntries(CHAIRS.map((c) => [c, 0])) as Record<Chair, number>;
 
   get notes(): number {
@@ -124,9 +138,10 @@ export class Band {
       if (s) this.forget(s);
       s = null;
     });
-    if (p.chair !== 'lute' && p.chair !== 'bass' && p.chair !== 'pad') return [starts];
-    const len = p.short ? p.len * 0.5 : p.len, tau = p.chair === 'pad' ? 0.035 : p.chair === 'bass' ? 0.05 : p.short ? 0.018 : 0.045;
-    return [starts, at(p.at + len, p.chair === 'pad' ? -0.012 : 0, (t) => {
+    const fade = FADE[p.chair];
+    if (fade === undefined || p.what === 'belch') return [starts];
+    const len = p.short ? p.len * 0.5 : p.len, tau = p.short ? Math.min(0.018, fade) : fade;
+    return [starts, at(p.at + len, p.chair === 'pad' || p.chair === 'box' ? -0.012 : 0, (t) => {
       if (s) this.end(s, (off = t), tau);
     }, () => {
       if (!s) return;
@@ -195,12 +210,58 @@ export class Band {
         g.setTargetAtTime(0.62, t + secs * 0.3, secs * 0.3);
         f.setTargetAtTime(2000, t + secs * 0.3, secs * 0.35);
       }
+    } else if (p.chair === 'box') {
+      // The bellows are pulled at the start of a note and let go after it. Both registers hang on the same air.
+      const tone = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 1300 + 2300 * vel, Q: -2 }), g = amp.gain, secs = p.len * pace.eighth, up = p.upper! - p.pitch[0]!;
+      for (const c of p.pitch) {
+        const rate = hz(c) / BOX_HZ, src = add(kit.ready('musette'), rate, t, rng.range(0, 1.9), true);
+        if (!src) continue;
+        src.connect(tone);
+        const r = src.playbackRate, to = (v: number, when: number): unknown => r.setValueAtTime(v, t + when);
+        if (p.slide) {
+          to(rate * 2 ** (-1.6 / 12), 0);
+          r.setTargetAtTime(rate, t + 0.03, 0.03);
+        }
+        if (p.mordent) (to(rate * 2 ** (up / 1200), 0.055), to(rate, 0.115));
+        else if (p.trill) for (let x = 0.075, k = 1; x < secs - 0.05; x += 0.075, k++) to(k % 2 ? rate * 2 ** (up / 1200) : rate, x);
+        // Runs out of air, and of pitch.
+        if (p.fall) r.setTargetAtTime(rate * 2 ** (-2.6 / 12), t + secs * 0.5, secs * 0.3);
+      }
+      tone.connect(amp);
+      s.extra.push(tone);
+      const level = vel ** 1.3 * (p.pitch.length > 1 ? 0.72 : 1);
+      g.setTargetAtTime(level, t, 0.005);
+      g.setTargetAtTime(level * 0.72, t + 0.07, 0.12);
+      if (p.fall) {
+        g.setTargetAtTime(level * 0.2, t + secs * 0.5, secs * 0.25);
+        tone.frequency.setTargetAtTime(900, t + secs * 0.4, secs * 0.3);
+      } else if (secs > 0.5) g.setTargetAtTime(level * 0.95, t + 0.2, secs * 0.3);
+    } else if (p.chair === 'mandolin') {
+      const f = hz(p.pitch[0]!), i = Math.round(clamp((12 * Math.log2(f / MANDOLIN_LOW)) / MANDOLIN_STEP, 0, MANDOLIN_COUNT - 1));
+      const src = add(kit.ready('mandolin', i), f / mandolinHz(i), t);
+      src?.connect(amp);
+      if (src && p.mordent) (src.playbackRate.setValueAtTime(hz(p.upper!) / mandolinHz(i), t + 0.05), src.playbackRate.setValueAtTime(f / mandolinHz(i), t + 0.1));
+      amp.gain.value = vel ** 1.25;
+    } else if (p.chair === 'tuba') {
+      const f = hz(p.pitch[0]! - 1200), rude = p.what === 'belch';
+      if (rude) {
+        // Whichever of the two pitches lies nearer, any of its takes.
+        const side = Math.abs(Math.log(f / belchHz(0))) < Math.abs(Math.log(f / belchHz(1))) ? 0 : 1, i = side + 2 * rng.int(BELCH_COUNT / 2);
+        add(kit.ready('belch', i), f / belchHz(i), t)?.connect(amp);
+      } else {
+        const i = Math.round(clamp((12 * Math.log2(f / TUBA_LOW)) / TUBA_STEP, 0, TUBA_COUNT - 1));
+        add(kit.ready('tuba', i), f / tubaHz(i), t)?.connect(amp);
+      }
+      amp.gain.value = vel ** 1.3;
+    } else if (p.chair === 'sea') {
+      add(p.what === 'ferry' ? kit.ready('ferry') : kit.ready('gull', rng.int(2)), p.what === 'ferry' ? (this.tonic / 2 / FERRY_HZ) : rng.range(0.92, 1.08), t)?.connect(amp);
+      amp.gain.value = vel;
     } else if (p.what === 'haa' || p.what === 'hey') {
       const k = rng.int(2);
-      add(p.what === 'haa' ? kit.ready('haa', k) : this.audio.bank.buffer('hey', k), rng.range(0.985, 1.015), t)?.connect(amp);
+      add(p.what === 'haa' ? kit.ready('haa', k) : this.audio.bank.buffer('hey', k), rng.range(0.985, 1.015) * (p.what === 'haa' ? this.tonic / HAA_HZ : 1), t)?.connect(amp);
       amp.gain.value = vel * (p.what === 'haa' ? 1 : 0.9);
     } else {
-      const d = DRUMS[p.what!];
+      const d = this.skins[p.what!];
       const k = d ? rng.int(d.n) : 0;
       if (d) add(kit.ready(d.take, k), rng.range(0.985, 1.015), t)?.connect(amp);
       amp.gain.value = d ? vel ** 1.4 * dB(d.gain) : 0;

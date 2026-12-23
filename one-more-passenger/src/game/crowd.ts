@@ -1,7 +1,8 @@
 import type { Game, GameEvent } from '../core/index.ts';
 import { Rng } from '../engine/rng.ts';
 import { buildOf, type BusRig, type Rider } from '../render/busrig.ts';
-import { Acting, makeLook, restRing, type Kind, type Look, type Mood } from '../render/people.ts';
+import { Acting, restRing, type Kind, type Look, type Mood } from '../render/people.ts';
+import { lookOf } from '../render/street/moods/looks.ts';
 import { INSIDE, LOOSE, OUTSIDE, SqueezeWorld, type Bean, type Opening } from '../squeeze/index.ts';
 import { bodyFor, FLOOR, type Body } from './shape.ts';
 import { Walkers } from './walkers.ts';
@@ -21,6 +22,8 @@ export interface Person extends Rider {
   bean: Bean;
   look: Look;
   mood: Mood;
+  /** They make this face, whatever goes on. */
+  act: Mood | null;
   role:
     | 'queue'
     /** In the player's hand. */
@@ -92,6 +95,8 @@ export class Crowd {
   guest: Person | null = null;
   /** Somebody in the queue who makes an entrance: they walk by themselves, and everybody looks. See `debut.ts`. */
   star: { who: Person; own: Mood; others: Mood | null; on: boolean } | null = null;
+  /** Whoever is in the hand has had enough and looks at the player. */
+  stares = false;
   /** The free hand touches people in the street. */
   readonly palm;
   rig: BusRig | null = null;
@@ -144,12 +149,12 @@ export class Crowd {
 
   private make(p: Party, x: number, y: number, layer: typeof INSIDE | typeof OUTSIDE, role: Person['role'], small = false): Person {
     const kind = p.kind as Kind;
-    const look = makeLook(kind, p.id * 17 + 3);
+    const look = lookOf(kind, p.id * 17 + 3);
     const own = (p.id * 0.618034) % 1;
-    const rest = kind === 'cat' ? 40 : Math.min(80, SIZE * Math.pow(Math.max(0.5, p.load), 0.36) * (0.94 + 0.12 * own));
+    const rest = kind === 'cat' ? 40 : (p.kind === 'pupil' ? 0.82 : 1) * Math.min(80, SIZE * Math.pow(Math.max(0.5, p.load), 0.36) * (0.94 + 0.12 * own));
     const bean = this.world.add({ x, y, rest: small ? 15 : rest, layer, ...buildOf(look, rest) });
     if (small) this.world.resize(bean.id, rest);
-    const who: Person = { id: p.id, kind, heads: p.people, bean, look, mood: 'calm', role, since: 0, entry: null, wait: 0, mark: this.mark, perch: null, place: x };
+    const who: Person = { id: p.id, kind, heads: p.people, bean, look, mood: 'calm', act: null, role, since: 0, entry: null, wait: 0, mark: this.mark, perch: null, place: x };
     this.people.set(p.id, who);
     this.byBean.set(bean.id, who);
     return who;
@@ -193,14 +198,14 @@ export class Crowd {
   }
 
   /** Somebody in the queue near a place. */
-  pick(x: number, y: number, slack = 26): Person | undefined {
+  pick(x: number, y: number, slack = 26, wanted?: number): Person | undefined {
     let best: Person | undefined;
     let least = slack;
     for (const p of this.people.values()) {
       if (p.role !== 'queue' && p.role !== 'hand') continue;
       const b = p.bean;
       // Legs count too.
-      const d = Math.hypot(b.x - x, (b.y - y) * (y > b.y ? 0.7 : 1)) - b.a * 1.1;
+      const d = Math.hypot(b.x - x, (b.y - y) * (y > b.y ? 0.7 : 1)) - b.a * (p.id === wanted ? 1.6 : 1.1);
       if (d < least) {
         least = d;
         best = p;
@@ -263,6 +268,14 @@ export class Crowd {
         break;
       case 'burst':
         this.burst();
+        break;
+      case 'antic':
+        if (e.what === 'off' && e.party) this.letOut(e.party.id);
+        // They take each other by the hand, all the way back.
+        if (e.what === 'chain') this.game.bus.queue.slice(0, e.n).forEach((p, i) => {
+          const who = this.people.get(p.id);
+          if (who?.role === 'queue') this.world.walk(who.bean.id, this.body.rear - LINE.front + 34 - 66 * i, 700);
+        });
         break;
       case 'phase':
         this.phase(e.phase);
@@ -550,6 +563,18 @@ export class Crowd {
       b.vy = -o.ny * 200;
     }
     this.hooks.in?.(who, e.hole, e.until > 0.5);
+  }
+
+  /** Out of the door again, on their own two feet. */
+  private letOut(id: number): void {
+    const who = this.people.get(id);
+    if (!who) return;
+    const o = this.opening('door')!;
+    who.bean.spin = -3;
+    this.walkers.add('off', who.bean, who.look, 'flying', (who.perch ? (who.perch.place === 'roof' ? this.rig?.roofers : this.rig?.steppers) : this.rig?.crowd) ?? null, {
+      dir: -1, lane: 1, x: who.perch ? who.bean.x : o.cx - 30, y: who.perch ? who.bean.y : o.cy, vx: -380, vy: -520,
+    });
+    this.drop(who);
   }
 
   private take(who: Person): void {

@@ -1,5 +1,5 @@
 // Listens to the band with numbers: is the exhale on the beat, does it stand out, is everybody in tune, is it as loud as it should be?
-//   node tools/audio/music.mjs            about two minutes
+//   node tools/audio/music.mjs            about five minutes
 import { openAudio } from './render.mjs';
 
 let failed = 0;
@@ -36,10 +36,12 @@ function high(x, sr, hz) {
 function onset(e, t) {
   const w = 0.002, h = 0.0005, level = (at) => Math.sqrt(e(at, at + w));
   const base = median(Array.from({ length: 60 }, (_, i) => level(t - 0.06 + i * h)));
-  let top = 0;
-  for (let at = t - 0.03; at < t + 0.05; at += h) top = Math.max(top, level(at));
-  for (let at = t - 0.03; at < t + 0.05; at += h) if (level(at) > base + 0.3 * (top - base)) return at + w * 0.7 - t;
-  return NaN;
+  let top = 0, peak = t;
+  for (let at = t - 0.03; at < t + 0.05; at += h) if (level(at) > top) (top = level(at)), (peak = at);
+  // Back from the peak to the foot of it: a reed that shimmers beforehand is not an attack.
+  let at = peak;
+  while (at > t - 0.03 && level(at - h) > base + 0.3 * (top - base)) at -= h;
+  return at + w * 0.7 - t;
 }
 /** Cents away from `hz`: the best comb of five harmonics. */
 function off(x, sr, hz, a, b) {
@@ -68,52 +70,77 @@ try {
   const start = await audio.call('band', 3);
   say(start.worst < 50, 'the kit is made a little per frame', `${start.total} ms in ${start.frames} frames, ready to begin after ${start.first} ms, longest frame ${f1(start.worst)} ms, ${start.mb} MB`);
 
-  // On the beat, and louder than the rest of the bar
-  const worst = [], stands = [], messy = [];
-  for (const [scenario, limit] of [['alone', 10], ['light', 10], ['packed', 10], ['nervous', 10], ['ride', 10], ['tempo', 10], ['menu', 10], ['gasp', 10], ['form', 10]]) {
-    const d = await audio.render({ scenario }, { wishes: true }), x = mono(d.wav), clicks = energy(high(x, SR, 9000), SR);
-    if (d.report.bad || d.report.clipped || Math.abs(d.report.dc) > 0.002) messy.push(scenario);
-    // While the menu is open or time flies, there is no beat to keep.
-    const quiet = scenario === 'gasp' ? [23.9, 30.5] : scenario === 'menu' ? [8, 16.1] : [0, 0];
-    const beats = d.exhales.filter((t, i) => i > 0 && !(t > quiet[0] && t < quiet[1]) && t < x.length / SR - 0.2);
-    const errors = beats.map((t) => onset(clicks, t) * 1000), far = Math.max(...errors.map(Math.abs));
-    worst.push([scenario, far, errors.reduce((a, b) => a + b, 0) / errors.length, beats.length]);
-    if (!(far < limit)) say(false, `${scenario}: exhale within ${limit} ms`, errors.map(f1).join(' '));
-    if (scenario === 'gasp' || scenario === 'menu') continue;
-    const row = [38, 220].map((hz) => {
-      const e = energy(high(x, SR, hz), SR);
-      return beats.slice(1).map((t, i) => {
-        const bar = (t - beats[i]) / 9, inhale = Array.from({ length: 12 }, (_, k) => e(t - (k + 1) * bar * 0.5, t - (k + 1) * bar * 0.5 + 0.12));
-        return 10 * Math.log10(e(t, t + 0.12) / Math.max(...inhale));
+  /** The last stretch of a scenario in which there is no beat to keep: a menu is open, or time flies. */
+  const QUIET = { gasp: [23.9, 30.5], menu: [8, 16.1] };
+  /** On the beat, and louder than the rest of the bar. `both`: the first beat, where they start to breathe in, is a signal as well. */
+  async function beats(act, scenarios, both) {
+    const worst = [], stands = [], messy = [], calls = [];
+    for (const scenario of scenarios) {
+      const d = await audio.render({ scenario }, { wishes: true }), x = mono(d.wav), clicks = energy(high(x, SR, 9000), SR);
+      if (d.report.bad || d.report.clipped || Math.abs(d.report.dc) > 0.002) messy.push(scenario);
+      const quiet = QUIET[scenario] ?? [0, 0];
+      const heard = (t, i) => i > 0 && !(t > quiet[0] && t < quiet[1]) && t < x.length / SR - 0.2;
+      const exact = (times) => {
+        const errors = times.map((t) => onset(clicks, t) * 1000), far = Math.max(...errors.map(Math.abs));
+        return { errors, far, mean: errors.reduce((a, b) => a + b, 0) / errors.length };
+      };
+      const beats = d.exhales.filter(heard), out = exact(beats);
+      worst.push([scenario, out.far, out.mean, beats.length]);
+      if (!(out.far < 10)) say(false, `${scenario}: exhale within 10 ms`, out.errors.map(f1).join(' '));
+      if (scenario in QUIET) continue;
+      const row = [38, 220].map((hz) => {
+        const e = energy(high(x, SR, hz), SR);
+        return beats.slice(1).map((t, i) => {
+          const bar = (t - beats[i]) / 9, inhale = Array.from({ length: 12 }, (_, k) => e(t - (k + 1) * bar * 0.5, t - (k + 1) * bar * 0.5 + 0.12));
+          return 10 * Math.log10(e(t, t + 0.12) / Math.max(...inhale));
+        });
       });
-    });
-    stands.push([scenario, ...row.map(median), ...row.map((r) => Math.min(...r))]);
+      stands.push([scenario, ...row.map(median), ...row.map((r) => Math.min(...r))]);
+      if (!both) continue;
+      // The call: on time, and up where nothing else is, louder than anything between it and the long beat.
+      const firsts = d.inhales.filter(heard), into = exact(firsts), bright = energy(high(x, SR, 3000), SR);
+      const over = firsts.map((t) => {
+        const eighth = ((d.exhales.find((z) => z > t) ?? t + 2) - t) / 6;
+        return 10 * Math.log10(bright(t, t + 0.12) / Math.max(...[1, 2, 3, 4, 5].map((k) => bright(t + k * eighth - 0.02, t + k * eighth + 0.1))));
+      });
+      calls.push([scenario, into.far, into.mean, median(over), Math.min(...over)]);
+      if (!(into.far < 10)) say(false, `${scenario}: inhale within 10 ms`, into.errors.map(f1).join(' '));
+    }
+    say(worst.every(([, far]) => far < 10), `${act}: the exhale is heard within 10 ms of the breath`, worst.map(([s, far, mean, n]) => `${s} worst ${f1(far)}, mean ${f1(mean)}, ${n} bars`).join('; '));
+    say(stands.every(([, a, b, c, d]) => a > 4 && b > 3 && c > 1.5 && d > 1), 'and is the loudest moment of every bar', stands.map(([s, a, b, c, d]) => `${s} +${f1(a)} dB, laptop +${f1(b)}, least +${f1(c)}/+${f1(d)}`).join('; '));
+    if (both) say(calls.every(([, far, , m]) => far < 10 && m > 1), 'the inhale has its own signal, on time and brighter than what follows', calls.map(([s, far, mean, m, l]) => `${s} worst ${f1(far)}, mean ${f1(mean)} ms, +${f1(m)} dB, least ${f1(l)}`).join('; '));
+    say(!messy.length, 'no clipping, DC or broken samples', messy.join(' '));
   }
-  say(worst.every(([, far]) => far < 10), 'the exhale is heard within 10 ms of the breath', worst.map(([s, far, mean, n]) => `${s} worst ${f1(far)}, mean ${f1(mean)}, ${n} bars`).join('; '));
-  say(stands.every(([, a, b, c, d]) => a > 4 && b > 3 && c > 1.5 && d > 1), 'and is the loudest moment of every bar', stands.map(([s, a, b, c, d]) => `${s} +${f1(a)} dB, laptop +${f1(b)}, least +${f1(c)}/+${f1(d)}`).join('; '));
-  say(!messy.length, 'no clipping, DC or broken samples', messy.join(' '));
+  await beats('Act I', ['alone', 'light', 'packed', 'nervous', 'ride', 'tempo', 'menu', 'gasp', 'form'], false);
+  await beats('Act II', ['alone-2', 'light-2', 'packed-2', 'nervous-2', 'ride-2', 'quick-2', 'form-2'], true);
 
-  // In tune
-  for (const [chair, base] of [['lute', 1], ['reed', 1], ['bass', 0.25]]) {
-    const d = await audio.render({ scenario: 'packed', solo: [chair] }, { wishes: true }), x = mono(d.wav), cents = [];
+  // In tune: [player, octave they are written in, how close]
+  for (const [scenario, tonic, bar, chairs] of [
+    ['packed', 293.66, 2.6, [['lute', 1, 6], ['reed', 1, 6], ['bass', 0.25, 6]]],
+    // The accordion's reeds are tuned apart on purpose; what is measured is their middle.
+    ['packed-2', 261.63, 3, [['box', 1, 13], ['tuba', 0.5, 15]]],
+  ]) for (const [chair, base, limit] of chairs) {
+    const d = await audio.render({ scenario, solo: [chair] }, { wishes: true }), x = mono(d.wav), cents = [];
     for (const w of d.wishes) {
-      const secs = (w.len * 2.6) / 9;
-      if (w.t < 1 || w.chair !== chair || w.pitch.length !== 1 || w.marks.replace('tied', '').trim() || secs < 0.12 || w.t > 60) continue;
-      cents.push(off(x, SR, 293.66 * base * 2 ** (w.pitch[0] / 1200), w.t + 0.035, w.t + Math.min(secs, chair === 'bass' ? 0.45 : 0.32) - 0.01));
+      const secs = (w.len * bar) / 9;
+      if (w.t < 1 || w.chair !== chair || (w.pitch.length !== 1 && chair !== 'box') || w.what || w.marks.replace('tied', '').trim() || secs < 0.12 || w.t > 60) continue;
+      cents.push(off(x, SR, tonic * base * 2 ** (w.pitch[0] / 1200), w.t + 0.035, w.t + Math.min(secs, chair === 'bass' || chair === 'tuba' ? 0.45 : 0.32) - 0.01));
     }
     const far = cents.map(Math.abs).sort((a, b) => a - b);
-    say(far[Math.floor(far.length * 0.95)] < 6, `${chair} in tune with what is written`, `${far.length} notes, median ${f1(median(cents))} cents, 95% within ${f1(far[Math.floor(far.length * 0.95)])}, worst ${f1(far.at(-1))}`);
+    say(far[Math.floor(far.length * 0.95)] < limit, `${chair} in tune with what is written`, `${far.length} notes, median ${f1(median(cents))} cents, 95% within ${f1(far[Math.floor(far.length * 0.95)])}, worst ${f1(far.at(-1))}`);
   }
 
   // In the bus
-  const both = await audio.render({ scenario: 'evening' }, { full: false }), music = await audio.render({ scenario: 'band' }, { full: false }), band = await audio.render({ scenario: 'packed' }, { full: false });
+  const both = await audio.render({ scenario: 'evening' }, { full: false }), music = await audio.render({ scenario: 'band' }, { full: false }), band = await audio.render({ scenario: 'packed' }, { full: false }), pier = await audio.render({ scenario: 'packed-2' }, { full: false });
   say(!both.report.clipped && !both.report.bad && both.report.peak < -1, 'two minutes with all effects: nothing clips', `peak ${f1(both.report.peak)} dBFS, ${both.report.clipped} clipped, whole ${f1(both.report.lufs)} LUFS`);
   let main = 0;
   const MAIN = ['pop', 'thud', 'burst', 'fanfare', 'total', 'horn', 'raspberry', 'scream'];
   for (const sound of MAIN) main += (await audio.render({ sound }, { full: false })).report.lufs / MAIN.length;
-  const under = main - band.report.lufs;
   // Near enough to be the clock that one pushes by, far enough to leave the pop on top.
-  say(under > 4 && under < 7, 'the whole band lies 4 to 7 LU under the main effects', `${f1(under)} LU; effects ${f1(main)}, band ${f1(band.report.lufs)} LUFS`);
+  for (const [act, b] of [['I', band], ['II', pier]]) {
+    const under = main - b.report.lufs;
+    say(under > 4 && under < 7, `Act ${act}: the whole band lies 4 to 7 LU under the main effects`, `${f1(under)} LU; effects ${f1(main)}, band ${f1(b.report.lufs)} LUFS`);
+  }
   say(both.load.nodes < 500 && music.load.nodes < 200, 'nodes and work are bounded', `music ${music.load.nodes}, with effects ${both.load.nodes}, left ${both.load.left}, ${Math.round(music.load.cost)} ms per second of music`);
 } finally {
   await audio.close();

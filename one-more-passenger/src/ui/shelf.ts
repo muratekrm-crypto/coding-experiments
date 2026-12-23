@@ -1,16 +1,18 @@
 import { approach, Spring } from '../engine/spring.ts';
-import { INK, mix, PAPER, SUNFLOWER, TOMATO } from '../render/palette.ts';
+import { INK, mix, PAPER, SUNFLOWER, TOMATO, TURQUOISE } from '../render/palette.ts';
 import { ell, type Painter } from '../render/ink.ts';
-import { hookX, WALL } from './art.ts';
+import { hookX, TAG, WALL } from './art.ts';
 import { clamp01, hash, lerp, outBack, slice, smooth, type Desk, type Rect } from './kit.ts';
 import { commas, short, type HudModel, type OfferView } from './model.ts';
 import { widthOf, wrap } from './prints.ts';
 import { HANG } from './parts/pictures.ts';
 
-/** How large parts are on the wall, and where their tags begin. */
-const PART = 0.85;
-const TAG_Y = 113;
-const HOOK_Y = WALL.pole + 15;
+/** How large parts are on the rail. */
+const PART = 0.62;
+const HOOK_Y = WALL.pole + 14;
+/** Seconds that the seller looks over the rail, with what they say. */
+const SELLS = 3.4;
+const DEEP = mix(TURQUOISE, INK, 0.5);
 /** Seconds that a part flies to the bus. */
 const FLY = 0.52;
 
@@ -42,8 +44,8 @@ interface Flight {
 }
 
 /**
- * The wall of the garage, carried along: a board at the foot of the picture, under the belly of the bus and between its wheels. Parts
- * hang on its hooks with their price on a string. A part gets its colour from the foot up as the money comes in: when it is whole, it
+ * The wall of the garage, carried along: a low rail at the foot of the picture, before the wheels of the bus and under every face. Parts
+ * hang on its hooks, each with its price beside it. A part gets its colour from the foot up as the money comes in: when it is whole, it
  * can be bought. The last hook shows only the outline of what follows.
  */
 export class Shelf {
@@ -64,12 +66,13 @@ export class Shelf {
   }));
   private readonly flights: Flight[] = [];
   private fresh = true;
+  private seller = { x: 0, t: 99, say: (): void => {} };
 
   hit(x: number, y: number): number {
     const s = this.at.scale;
     const dy = (y - this.at.y) / s;
     if (dy < -WALL.h || dy > 6) return -1;
-    const i = Math.round((x - this.at.x) / s / WALL.step + (WALL.hooks - 1) / 2);
+    const i = Math.floor(((x - this.at.x) / s - hookX(0) + 45) / WALL.step);
     if (i < 0 || i >= WALL.hooks - 1 || Math.abs(x - this.at.x) / s > WALL.w / 2) return -1;
     return this.slots[i]!.id ? i : -1;
   }
@@ -105,13 +108,13 @@ export class Shelf {
     const s = this.at.scale;
     const slot = this.slots[Math.max(0, i)]!;
     if (i >= 0) slot.gone = true;
-    this.flights.push({ id, x: this.at.x + hookX(Math.max(0, i)) * s, y: this.at.y + (HOOK_Y + 55) * s, t: 0, to, done });
+    this.flights.push({ id, x: this.at.x + hookX(Math.max(0, i)) * s, y: this.at.y + (HOOK_Y + 40) * s, t: 0, to, done });
     for (const o of this.slots) o.swing.kick((hash(i + o.due) - 0.5) * 3);
   }
   /** Where the tag of a part hangs: coins fly there. */
   tagOf(id: string): { x: number; y: number } {
     const i = Math.max(0, this.slots.findIndex((s) => s.id === id));
-    return { x: this.at.x + hookX(i) * this.at.scale, y: this.at.y + (HOOK_Y + TAG_Y + 20) * this.at.scale };
+    return { x: this.at.x + (hookX(i) + TAG.x + TAG.mid) * this.at.scale, y: this.at.y + (HOOK_Y + TAG.y) * this.at.scale };
   }
   /** Something shook the street: they all swing. */
   shake(k: number): void {
@@ -121,7 +124,22 @@ export class Shelf {
     });
   }
 
+  /** The seller gives in: up they come behind the thing nobody can pay for, and say so. */
+  sell(say: () => void): void {
+    const i = this.slots.findIndex((s) => s.offer && !s.gone);
+    this.seller = { x: hookX(Math.max(0, i)) + TAG.x, t: 0, say };
+    for (const s of this.slots) if (s.offer) s.tag.kick(-26);
+  }
+  /** Over the head of the seller, while they are there. */
+  get mouth(): { x: number; y: number } {
+    return { x: this.at.x + this.seller.x * this.at.scale, y: this.at.y - (WALL.h + 60) * this.at.scale };
+  }
+
   update(dt: number, m: HudModel): void {
+    const early = this.seller.t < 0.26;
+    this.seller.t += dt;
+    // First they are up, then they speak.
+    if (early && this.seller.t >= 0.26) this.seller.say();
     this.focusFor -= dt;
     if (this.focusFor <= 0) this.focus = -1;
     this.slots.forEach((s, i) => {
@@ -192,6 +210,7 @@ export class Shelf {
   draw(desk: Desk): void {
     const { back: b, backPrint: t, art, prints } = desk;
     const s = this.at.scale;
+    this.drawSeller(desk);
     b.pic(art.pic.wall!, { x: this.at.x, y: this.at.y, sx: s });
     this.slots.forEach((slot, i) => {
       const hx = this.at.x + hookX(i) * s;
@@ -199,21 +218,22 @@ export class Shelf {
       const { id, offer } = slot;
       if (i < WALL.hooks - 1) {
         const on = i === this.focus || i === this.hover;
-        b.pic(art.pic[`key${i + 1}`]!, { x: hx, y: this.at.y + (-WALL.h + 6) * s, sx: s * (on ? 1.3 : 1) });
+        b.pic(art.pic[`key${i + 1}`]!, { x: hx + (TAG.x + TAG.mid) * s, y: this.at.y + (-WALL.h + 5) * s, sx: s * (on ? 1.3 : 1) });
       }
       if (!id || slot.gone) return;
       const grow = Math.max(0, slot.size.value);
-      const a = slot.swing.value * 0.1;
+      // It swings, but never as far as its neighbours.
+      const a = 0.2 * Math.tanh(slot.swing.value * 0.4);
       const k = PART * s * grow;
       const y = hy + slot.hop.value * s;
       const place = { x: hx, y, rot: a, sx: k * (i === this.hover ? 1.07 : 1) };
-      if (i === this.focus) b.pic(art.pic.ring!, { x: hx - Math.sin(a) * 52 * s, y: y + 52 * s, rot: 0.06 * Math.sin(desk.time * 5), sx: s * (0.98 + 0.03 * Math.sin(desk.time * 9)) });
+      if (i === this.focus) b.pic(art.pic.ring!, { x: hx - Math.sin(a) * 38 * s, y: y + 38 * s, rot: 0.06 * Math.sin(desk.time * 5), sx: 0.7 * s * (0.98 + 0.03 * Math.sin(desk.time * 9)) });
       const pic = (kind: string) => art.pic[`${kind}:${id}`] ?? art.pic[`${kind}:`]!;
       if (!offer) {
         // What follows: an outline, and a question.
         b.pic(pic('dark'), place);
         const q = prints.get('what', [-22, -34, 24, 10], (p) => void p.text('?', 0, 0, 40, PAPER, { outline: 2.5 }));
-        t.pic(q, { x: hx - Math.sin(a) * 64 * s, y: y + 74 * s, rot: 0.1 * Math.sin(desk.time * 1.7), sx: s * grow });
+        t.pic(q, { x: hx - Math.sin(a) * 46 * s, y: y + 54 * s, rot: 0.1 * Math.sin(desk.time * 1.7), sx: 0.8 * s * grow });
         return;
       }
       const have = offer.affordable && slot.share > 0.985 ? 1 : slot.share;
@@ -228,10 +248,10 @@ export class Shelf {
         const u = slot.glint / 0.5;
         for (let n = 0; n < 5; n++) {
           const w = n * 1.26 + 0.5;
-          b.pic(art.pic.glint!, { x: hx + Math.cos(w) * (40 + 34 * u) * s, y: y + (56 + Math.sin(w) * (40 + 30 * u)) * s, rot: u * 2, sx: s * 0.9 * Math.sin(u * Math.PI) });
+          b.pic(art.pic.glint!, { x: hx + Math.cos(w) * (30 + 26 * u) * s, y: y + (40 + Math.sin(w) * (30 + 22 * u)) * s, rot: u * 2, sx: s * 0.8 * Math.sin(u * Math.PI) });
         }
       }
-      this.drawTag(desk, slot, offer, hx - Math.sin(a) * TAG_Y * s, y + Math.cos(a) * TAG_Y * s, a, s * grow);
+      this.drawTag(desk, slot, offer, hx + TAG.x * s, hy + (TAG.y + slot.hop.value * 0.3) * s, s * grow);
     });
     this.slots.forEach((slot, i) => {
       if (slot.turn > 0.5 && slot.offer) this.drawCard(desk, slot.offer, i, smooth((slot.turn - 0.5) * 2));
@@ -239,47 +259,51 @@ export class Shelf {
     this.drawFlights(desk);
   }
 
-  /** The small price tag. It spins as its back is shown large, and shows the price again: that must stay in sight. */
-  private drawTag(desk: Desk, slot: Slot, offer: OfferView, x: number, y: number, a: number, s: number): void {
+  /** The price tag, beside its part. It spins as its back is shown large, and shows the price again: that must stay in sight. */
+  private drawTag(desk: Desk, slot: Slot, offer: OfferView, x: number, y: number, s: number): void {
     const { back: b, backPrint: t, art, prints } = desk;
-    const w = a * 0.4 + slot.tag.value * 0.06;
-    const sx = s * Math.max(0.03, Math.abs(Math.cos(smooth(slot.turn) * Math.PI)));
-    b.ribbon([x + Math.sin(a) * 14 * s, y - 14 * s, x, y + 2 * s], 1.6 * s, INK);
-    b.pic(art.pic[offer.affordable ? 'tagYes' : 'tagNo']!, { x, y, rot: w, sx, sy: s });
-    const put = (lx: number, ly: number): [number, number] => [x + lx * sx * Math.cos(w) - ly * s * Math.sin(w), y + lx * sx * Math.sin(w) + ly * s * Math.cos(w)];
+    const w = 0.07 * Math.tanh(slot.tag.value * 0.5);
+    const sy = s * Math.max(0.03, Math.abs(Math.cos(smooth(slot.turn) * Math.PI)));
+    b.ribbon([x + 3 * s, y, x - 12 * s, y - 12 * s, x - (TAG.x - 4) * s, y - (TAG.y - 2) * s], 1.8 * s, INK);
+    b.pic(art.pic[offer.affordable ? 'tagYes' : 'tagNo']!, { x, y, rot: w, sx: s, sy });
+    const put = (lx: number, ly: number): [number, number] => [x + lx * s * Math.cos(w) - ly * sy * Math.sin(w), y + lx * s * Math.sin(w) + ly * sy * Math.cos(w)];
     const cheaper = offer.full > offer.price;
     const trips = !offer.affordable && offer.trips ? offer.trips : 0;
     const two = cheaper || trips > 0;
-    const price = prints.get(`price:${offer.price}:${two}:${cheaper}`, [-56, -34, 56, 8], (p) => {
-      const text = offer.price < 1e6 ? commas(offer.price) : short(offer.price);
-      const size = Math.min(cheaper ? 29 : two ? 32 : 37, (32 * 96) / widthOf(text, 32, 'Tabela Display'));
-      p.text(text, 0, 0, size, INK);
+    const num = (n: number): string => (n < 1e6 ? commas(n) : short(n));
+    const price = prints.get(`price:${offer.price}`, [-56, -36, 56, 10], (p) => {
+      const text = num(offer.price);
+      p.text(text, 0, 0, Math.min(38, (32 * TAG.wide) / widthOf(text, 32, 'Tabela Display')), INK);
     });
-    const [px, py] = put(0, cheaper ? 28 : two ? 33 : 41);
-    t.pic(price, { x: px, y: py, rot: w, sx, sy: s });
-    if (cheaper) {
-      const old = prints.get(`old:${offer.full}`, [-50, -24, 50, 8], (p) => {
-        const text = offer.full < 1e6 ? commas(offer.full) : short(offer.full);
-        const half = widthOf(text, 24) / 2;
-        p.text(text, 0, 0, 24, mix(PAPER, INK, 0.8), { font: 'Tabela Text' }).line([-half - 5, -6, half + 6, -11], 3, { color: TOMATO, ends: [0.8, 0.4] });
-      });
-      const [ox, oy] = put(0, 50);
-      t.pic(old, { x: ox, y: oy, rot: w, sx, sy: s });
-    } else if (trips > 0) {
-      // One small bus for each trip that it still takes.
-      const n = Math.min(4, trips);
-      const many = trips > 4;
-      for (let i = 0; i < (many ? 1 : n); i++) {
-        const [mx, my] = put(many ? -20 : (i - (n - 1) / 2) * 25, 45);
-        const jig = trips === 1 ? 0.08 * Math.sin(desk.time * 9) : 0;
-        b.pic(art.pic.mini!, { x: mx, y: my, rot: w + jig, sx: sx * 0.66, sy: s * 0.66 });
-      }
-      if (many) {
-        const times = prints.get(`trips:${Math.min(99, trips)}`, [-26, -22, 30, 8], (p) => void p.text(`×${Math.min(99, trips)}`, 0, 0, 24, INK, { font: 'Tabela Text' }));
-        const [mx, my] = put(16, 52);
-        t.pic(times, { x: mx, y: my, rot: w, sx, sy: s });
-      }
-    }
+    const [px, py] = put(TAG.mid, two ? -4 : 13);
+    t.pic(price, { x: px, y: py, rot: w, sx: s, sy });
+    if (!two) return;
+    // What it cost before, or how many trips it still takes: in words, no smaller than any other line.
+    const line = cheaper
+      ? prints.get(`old:${offer.full}`, [-52, -26, 52, 8], (p) => {
+          const text = num(offer.full);
+          const size = Math.min(26, (24 * TAG.wide) / widthOf(text, 24));
+          const half = widthOf(text, size) / 2;
+          p.text(text, 0, 0, size, mix(PAPER, INK, 0.72), { font: 'Tabela Text' }).line([-half - 4, -5, half + 4, -11], 3.4, { color: TOMATO, ends: [0.8, 0.4] });
+        })
+      : prints.get(`trips:${Math.min(99, trips)}`, [-52, -26, 52, 10], (p) => {
+          const text = trips > 99 ? '99+ trips' : trips === 1 ? '1 trip' : `${trips} trips`;
+          p.text(text, 0, 0, Math.min(26, (24 * TAG.wide) / widthOf(text, 24)), DEEP, { font: 'Tabela Text' });
+        });
+    const jig = !cheaper && trips === 1 ? 1.5 * Math.sin(desk.time * 9) : 0;
+    const [ox, oy] = put(TAG.mid, 27 + jig);
+    t.pic(line, { x: ox, y: oy, rot: w, sx: s, sy });
+  }
+
+  /** Behind the rail: eyebrows up, and down again when it has been said. */
+  private drawSeller(desk: Desk): void {
+    const { t, x } = this.seller;
+    if (t >= SELLS) return;
+    const s = this.at.scale;
+    const up = outBack(clamp01(t / 0.32), 1.5) * (1 - smooth(clamp01((t - SELLS + 0.3) / 0.3)));
+    // They nod as they talk.
+    const nod = t < 1.6 ? 4 * Math.abs(Math.sin(t * 9)) : 0;
+    desk.back.pic(desk.art.pic.seller!, { x: this.at.x + x * s, y: this.at.y - (WALL.h - 134 * (1 - up) + nod) * s, rot: 0.05 * Math.sin(t * 5), sx: s });
   }
 
   /** The back of the tag, large: what the part does. It rises over the wall, so that the other prices stay in sight. */
@@ -296,11 +320,11 @@ export class Shelf {
     const pic = desk.prints.get(text, [-wide / 2 - 10, -high - 12, wide / 2 + 14, 12], (p) => paintCard(p, offer, price, lines, wide, high));
     const half = (wide / 2) * s;
     const limit = (WALL.w / 2 + 40) * s;
-    const hx = this.at.x + hookX(i) * s;
+    const hx = this.at.x + (hookX(i) + 50) * s;
     const x = Math.max(this.at.x - limit + half, Math.min(this.at.x + limit - half, hx));
     const y = this.at.y - (WALL.h + 16) * s;
     // Its string goes down to the hook.
-    desk.front.ribbon([x + (hx - x) * 0.6, y - 12 * s, hx, this.at.y + (WALL.pole - 6) * s], 2.2 * s, INK);
+    desk.front.ribbon([x + (hx - x) * 0.6, y - 12 * s, hx, this.at.y - (WALL.h - 6) * s], 2.2 * s, INK);
     const k = outBack(u, 1.4);
     desk.frontPrint.pic(pic, { x: lerp(hx, x, u), y: y + 30 * (1 - u) * s, rot: 0.012 + 0.012 * Math.sin(desk.time * 2.3) + 0.12 * (1 - u), sx: s * Math.max(0.03, k), sy: s * lerp(0.6, 1, k) });
   }
@@ -317,7 +341,7 @@ export class Shelf {
         const hop = Math.sin(Math.min(1, u / 0.3) * Math.PI) * 24 * s;
         const x = lerp(f.x, goal.x, k);
         const y = lerp(f.y, goal.y, k) - hop - Math.sin(k * Math.PI) * 190;
-        const size = lerp(PART * s * (1 + 0.35 * Math.sin(Math.min(1, u * 2.4) * Math.PI)), (goal.scale ?? 1.2) * 0.86, k);
+        const size = lerp(PART * s * (1 + 0.6 * Math.sin(Math.min(1, u * 2.4) * Math.PI)), (goal.scale ?? 1.2) * 0.86, k);
         const rot = (goal.x < f.x ? -1 : 1) * (0.25 * Math.sin(Math.min(1, u * 4) * Math.PI) + Math.PI * 2 * smooth(k));
         for (let i = 1; i <= 3 && k > 0; i++) {
           const q = Math.max(0, k - i * 0.055);

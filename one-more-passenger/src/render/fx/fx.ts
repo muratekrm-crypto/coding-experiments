@@ -678,7 +678,7 @@ export class FxLayer {
     this.fares.draw(high);
     this.drawCoins(high);
     this.top.draw(high);
-    this.words.draw(high);
+    this.words.draw(high, this.visible);
     high.end(this.time);
     this.dizzyCount = 0;
   }

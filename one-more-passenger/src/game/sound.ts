@@ -194,7 +194,7 @@ export class Sound {
         for (let i = 0; i < 4; i++) this.play('press', { down: i % 2 === 0, x: 860 + 110 * i, delay: 0.1 * i });
         break;
       case 'bought': {
-        const big = ['weld', 'running-board', 'accordion', 'hatch', 'wide-door', 'plunger', 'suspenders'].includes(e.part);
+        const big = ['weld', 'front-door', 'running-board', 'accordion', 'hatch', 'bathtub', 'wide-door', 'wardrobe', 'plunger', 'suspenders', 'funnel', 'dish', 'chandelier', 'piano'].includes(e.part);
         this.play('purchase', { size: big ? 0.95 : 0.45, x: 1000, delay: 0.14 });
         break;
       }

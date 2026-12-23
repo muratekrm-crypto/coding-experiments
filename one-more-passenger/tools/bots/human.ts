@@ -1,6 +1,6 @@
 import { Rng } from '../../src/engine/rng.ts';
 import { pressure } from '../../src/core/strain.ts';
-import type { Command, Player, Sight } from '../../src/core/index.ts';
+import { respond, type Command, type Hint, type Player, type Sight } from '../../src/core/index.ts';
 import { favourite, taste } from './taste.ts';
 
 type Span = readonly [least: number, most: number];
@@ -32,6 +32,8 @@ export interface Habits {
   picks: 'first' | 'fancy' | 'best';
   /** How often they use another opening while the door is crowded, 0..1. */
   roam: number;
+  /** Notices what is going on at a stop, and does the simple thing about it. */
+  minds: boolean;
   /** Looks around at every new stop, and at everything that is new. */
   look: Span;
   awe: Span;
@@ -59,6 +61,7 @@ export class Human implements Player {
   private goal: { place: number; off: number } | { at: number } | null = null;
   private basket: { part: string; at: number } | null = null;
   private browsed = false;
+  private hint: Hint = {};
   private megaphone = 0;
   private dream: number;
 
@@ -88,6 +91,7 @@ export class Human implements Player {
       this.goal = null;
       this.pause(now, h.look);
     }
+    this.hint = h.minds ? respond(see) : {};
     if (bus.hand) return this.press(see);
     if (now < this.ready) return null;
     if (now > this.dream) {
@@ -97,13 +101,14 @@ export class Human implements Player {
     }
     const buy = this.shop(see);
     if (buy !== undefined) return buy;
-    if (bus.phase !== 'board') return null;
+    if (bus.phase !== 'board' || this.hint.off) return null;
+    if (this.hint.first) return this.done(now, this.hint.first);
     if (!this.goal) {
-      if (see.mayPullAway && (this.enough(see) || bus.queue.length === 0)) return this.done(now, { type: 'pullAway' });
+      if (see.mayPullAway && (this.hint.leave || this.enough(see) || bus.queue.length === 0)) return this.done(now, { type: 'pullAway' });
       this.goal = this.plan(see);
     }
     // Nobody leans on a crowded door for the whole of a breath.
-    return h.ear === 'music' && this.left(see) > 0.8 ? null : this.reach(see);
+    return (h.ear === 'music' || this.hint.most) && this.left(see) > (this.hint.most ?? 0.8 + (this.hint.least ?? 0)) ? null : this.reach(see);
   }
 
   // The door
@@ -128,7 +133,8 @@ export class Human implements Player {
   private reach(see: Sight): Command {
     const { bus } = see;
     const { habits: h, dice } = this;
-    const person = h.picks === 'first' ? undefined : h.picks === 'best' ? favourite(see) : dice.chance(0.4) ? dice.pick(bus.queue.slice(0, see.live().sheet.reach)).id : undefined;
+    const liked = h.picks === 'first' ? undefined : h.picks === 'best' ? favourite(see) : dice.chance(0.4) ? dice.pick(bus.queue.slice(0, see.live().sheet.reach)).id : undefined;
+    const person = this.hint.person ?? (liked === this.hint.not ? undefined : liked);
     let opening: string | undefined;
     if (dice.chance(h.roam)) {
       const { openings } = see.live();
@@ -154,6 +160,12 @@ export class Human implements Player {
       this.goal = { place: breath.bar + 1 + breath.exhale + BEAT, off: dice.normal(h.late, h.uneven) };
       return null;
     }
+    if (this.hint.hold) {
+      // Somebody is looking. On the other beat, or in the next breath.
+      const beat = breath.bar + breath.exhale;
+      this.goal = { place: breath.phase < breath.exhale + 0.15 ? beat + SECOND : beat + 1 + BEAT, off: dice.normal(h.late, h.uneven) };
+      return null;
+    }
     this.goal = null;
     return this.done(now, { type: 'endShove' });
   }
@@ -168,7 +180,9 @@ export class Human implements Player {
   private plan(see: Sight): NonNullable<Human['goal']> {
     const { breath, bus, state } = see;
     const { habits: h, dice } = this;
-    const soonest = Math.max(bus.hand?.reach ?? 0, bus.next) + 0.2;
+    const { least = 0.2, single } = this.hint;
+    const soonest = Math.max(bus.hand?.reach ?? 0, bus.next) + least;
+    if (single) return { place: breath.bar + (breath.phase < 0.4 ? 0.5 : 1.5), off: 0 };
     if (h.ear === 'none' || see.live().crowd < h.hasty) return { at: state.time + soonest - 0.2 + this.between(...h.press) };
     const off = dice.normal(h.late, h.uneven);
     const place = breath.bar + breath.phase;
@@ -191,7 +205,7 @@ export class Human implements Player {
     const { bus, breath, live } = see as Sight & { live: Sight['live'] };
     if (this.habits.ear === 'none' || this.megaphone === this.trip || live.call(see).crowd < 0.45) return null;
     if (bus.hand!.held < 0.25 || breath.phase > 0.45 || breath.phase < 0.05) return null;
-    const tool = live.call(see).effects.find((x) => x.rule.use);
+    const tool = live.call(see).effects.find((x) => x.effect.type === 'shout');
     if (!tool) return null;
     this.megaphone = this.trip;
     this.goal = { place: breath.bar + breath.exhale + BEAT, off: this.dice.normal(this.habits.late, this.habits.uneven) };

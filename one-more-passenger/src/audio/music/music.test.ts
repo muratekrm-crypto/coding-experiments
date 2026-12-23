@@ -13,6 +13,7 @@ import { Music } from './index.ts';
 import { Kit, KIT, KIT_LEVEL, KIT_NAMES } from './kit.ts';
 import { beat, cents, chord, EIGHTHS, harmony, line, LONG } from './score.ts';
 import { CHAIRS, compile, type Chair } from './song.ts';
+import { mandolinHz, tubaHz } from './seaside.ts';
 import { bassHz, sazHz } from './strings.ts';
 
 const song = compile(ACT_1);
@@ -120,6 +121,9 @@ test('arranger: same question, same answer; the scream leaves next to nothing; t
 
 const kit = new Kit(1);
 
+/** Seconds that some may take to speak: lips and lungs are not strings. */
+const SLOW: Partial<Record<(typeof KIT_NAMES)[number], number>> = { haa: 0.08, squeak: 0.02, tuba: 0.009, belch: 0.012, gull: 0.03, ferry: 0.06 };
+
 test('the kit: clean, one level, in tune', () => {
   for (const name of KIT_NAMES) {
     for (let i = 0; i < KIT[name].n; i++) {
@@ -130,7 +134,7 @@ test('the kit: clean, one level, in tune', () => {
       if (!loop) {
         assert.ok(top <= 0.971 && (loudness([data], sr).max > KIT_LEVEL - 0.5 || top > 0.96), `${id}: level`);
         assert.ok(Math.abs(data[0]!) < top * 0.01 && Math.abs(data[data.length - 1]!) < top * 0.01, `${id}: click`);
-        assert.ok(data.findIndex((v) => Math.abs(v) > top * 0.1) / sr < (name === 'haa' ? 0.08 : name === 'squeak' ? 0.02 : 0.004), `${id}: slow`);
+        assert.ok(data.findIndex((v) => Math.abs(v) > top * 0.1) / sr < (SLOW[name] ?? 0.004), `${id}: slow`);
       } else {
         let step = 0;
         for (let k = 1; k < data.length; k++) step = Math.max(step, Math.abs(data[k]! - data[k - 1]!));
@@ -141,6 +145,8 @@ test('the kit: clean, one level, in tune', () => {
   const off = (x: Float32Array, sr: number, hz: number, at: number, win: number): number => 1200 * Math.log2(strongest(x, sr, at, win, hz * 0.95, hz * 1.05, 65536) / hz);
   for (let i = 0; i < KIT.sazHard.n; i++) for (const name of ['sazHard', 'sazSoft'] as const) near(off(kit.piece(name, i).data, 48000, sazHz(i), 0.25, 0.4), 0, 4, `${name} ${i}, cents`);
   for (let i = 0; i < KIT.bass.n; i++) near(off(kit.piece('bass', i).data, 24000, bassHz(i), 0.35, 0.5), 0, 4, `bass ${i}, cents`);
+  for (let i = 0; i < KIT.mandolin.n; i++) near(off(kit.piece('mandolin', i).data, 48000, mandolinHz(i), 0.12, 0.25), 0, 5, `mandolin ${i}, cents`);
+  for (let i = 0; i < KIT.tuba.n; i++) near(off(kit.piece('tuba', i).data, 24000, tubaHz(i), 0.3, 0.8), 0, 12, `tuba ${i}, cents`);
 });
 
 // Time

@@ -19,10 +19,15 @@ const AFTER: Partial<Record<Phase, Phase>> = { pull: 'ride', ride: 'arrive', arr
 const seconds = (phase: Phase): number => (phase === 'board' ? 0 : FEEL.time[phase]);
 
 export function stepBus(w: World, bus: Bus, dt: number): void {
-  bus.since += dt;
+  // Whoever cannot wait gets there sooner.
+  bus.since += bus.rush && (bus.phase === 'pull' || bus.phase === 'ride') ? dt * FEEL.rush : dt;
   cool(w, bus, dt);
   stepHand(w, bus, dt);
-  if (bus.phase === 'board') return stepScream(w, bus, dt);
+  if (bus.phase === 'board') {
+    stepScream(w, bus, dt);
+    if (bus.phase === 'board') for (const x of w.live(bus).effects) x.rule.step?.(x.effect, x, w, bus);
+    return;
+  }
   const long = seconds(bus.phase);
   if (bus.phase === 'arrive' || bus.phase === 'recover') walkOn(w, bus, bus.since / long);
   if (bus.since >= long) enter(w, bus, AFTER[bus.phase]!, bus.since - long);
@@ -50,7 +55,8 @@ function enter(w: World, bus: Bus, phase: Phase, since = 0): void {
   if (phase === 'change') nextAct(w);
   if (phase === 'arrive' || phase === 'recover') {
     // Whoever bursts at every stop gets to know new people at the same stop.
-    makeReady(w, bus, bus.trip.debut ?? (phase === 'recover' && bus.level === 0 ? introduce(w) : null));
+    bus.rush = false;
+    makeReady(w, bus, bus.trip.debut ?? (phase === 'recover' && bus.level === 0 ? introduce(w) : null), phase === 'arrive' ? bus.trip.mood : null);
     if (bus.level === 0) restock(w);
   }
 }
@@ -86,6 +92,7 @@ export function pullAway(w: World, bus: Bus): Refusal | null {
     w.emit({ type: 'paid', level: bus.level, receipt });
     news(w, 'first', 'fares');
   }
+  moodOver(w, bus, receipt.mood);
   enter(w, bus, 'pull');
   w.emit({ type: 'save', why: 'trip' });
   return null;
@@ -131,8 +138,20 @@ function burst(w: World, bus: Bus): void {
   w.emit({ type: 'burst', level: bus.level, people, coins, cause, patched });
   getOff(w, bus, bus.riders, 'burst');
   news(w, 'first', 'burst');
+  moodOver(w, bus, 0);
   enter(w, bus, 'burst');
   w.emit({ type: 'save', why: 'burst' });
+}
+
+function moodOver(w: World, bus: Bus, won: number): void {
+  if (bus.trip.mood !== null) w.emit({ type: 'moodOver', level: bus.level, id: bus.trip.mood, won });
+}
+
+/** Come on! */
+export function rush(w: World, bus: Bus): Refusal | null {
+  if ((bus.phase !== 'pull' && bus.phase !== 'ride') || bus.rush) return 'not-now';
+  bus.rush = true;
+  return null;
 }
 
 const settledByAct = (w: World, bus: Bus, receipt: Receipt, why: 'away' | 'burst'): boolean =>

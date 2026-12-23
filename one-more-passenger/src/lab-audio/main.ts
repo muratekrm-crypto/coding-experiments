@@ -2,13 +2,13 @@ import tabela from '../../assets/font/TabelaDisplay.woff2';
 import { SCENARIOS, type Scenario, type Stage } from '../../tools/audio/scenarios.ts';
 import { airflow, AudioEngine, BUSES, lungs, type VolumeId } from '../audio/engine.ts';
 import { defaults } from '../audio/sfx/catalogue.ts';
-import { CHAIRS, Music, type Chair, type Scene } from '../audio/music/index.ts';
-import { Sfx, SOUNDS, type SoundInfo } from '../audio/sfx/index.ts';
+import { ACT_1, ACT_2, CHAIRS, Music, type Chair, type Scene } from '../audio/music/index.ts';
+import { Sfx, SOUNDS, type Bubble, type Knead, type Leaving, type SoundInfo } from '../audio/sfx/index.ts';
 import type { Squeeze } from '../audio/sfx/loops.ts';
 import { browserClock } from '../engine/clock.ts';
 import { css, INK, mix, PAPER, PINK, SUNFLOWER, TOMATO, TURQUOISE } from '../render/palette.ts';
 
-// A page for ears (T13, T14): every sound on a pad, the band with all its moods, a shove to play with, and whole rounds. Not part of the game.
+// A page for ears (T13, T14, T35): every sound on a pad, the band with all its moods, a shove and a belly to play with, and whole rounds. Not part of the game.
 
 const audio = new AudioEngine().listen();
 const sfx = new Sfx(audio);
@@ -39,7 +39,12 @@ input[type=range] { width: 100%; accent-color: ${css(TOMATO)}; margin: 0; } sele
 #shove { font-size: 30px; height: 150px; position: relative; overflow: hidden; margin-bottom: 12px; }
 #shove i { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; background: ${css(PINK)}; transform-origin: bottom; }
 #shove i.out { background: ${css(TURQUOISE)}; } #shove b { position: relative; font-weight: 400; }
-#shove ~ button { margin-bottom: 10px; }
+#shove ~ button { margin-bottom: 10px; } p ~ button { margin-bottom: 10px; }
+#dough { position: relative; height: 230px; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; overflow: hidden; border-radius: 10px; background: ${css(mix(PAPER, TURQUOISE, 0.45))}; margin-bottom: 10px; }
+#dough:focus-visible { outline: 3px solid ${css(TURQUOISE)}; }
+#belly { position: absolute; left: 8%; right: 14%; top: 14%; bottom: 8%; background: ${css(PINK)}; border: 3px solid ${css(INK)}; border-radius: 46% 54% 38% 42%; transform-origin: 50% 100%; pointer-events: none; }
+#vent { position: absolute; right: 9%; top: 42%; width: 9%; height: 44px; background: ${css(SUNFLOWER)}; border: 3px solid ${css(INK)}; border-radius: 6px 14px 14px 6px; pointer-events: none; }
+.pocket { position: absolute; background: ${css(PAPER)}; border: 3px solid ${css(INK)}; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; } .row button { width: auto; flex: 1 0 auto; font-size: 17px; padding: 7px 11px; }
 .beats { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; height: 44px; margin: 4px 0 8px; } .beats i { background: ${css(mix(PAPER, INK, 0.12))}; border-radius: 6px; }
 .beats i:nth-child(n+7) { background: ${css(mix(PAPER, TURQUOISE, 0.35))}; } .beats i.on { background: ${css(TOMATO)}; }
@@ -129,6 +134,68 @@ calm.addEventListener('click', () => {
   for (const r of rounds) r.classList.remove('on');
   for (const s of states) s.off();
 });
+// The belly: knead it anywhere, and push the bubbles to the yellow vent. Knead for a while and new air gets in.
+
+const belly = el('div', { id: 'belly' }), vent = el('div', { id: 'vent' });
+const dough = el('div', { id: 'dough' }, belly, vent);
+interface Pocket { x: number; y: number; size: number; el: HTMLElement }
+const pockets: Pocket[] = [];
+const hand = { on: false, x: 0, y: 0, speed: 0, work: 0, k: null as Knead | null, b: null as Bubble | null, p: null as Pocket | null };
+let air: Leaving | null = null, airAt = 0, was = 1;
+function addPocket(x: number, y: number, size: number): void {
+  const p: Pocket = { x, y, size, el: el('div', { className: 'pocket' }) };
+  Object.assign(p.el.style, { width: `${26 + 60 * size}px`, height: `${22 + 50 * size}px`, left: `${x * 100}%`, top: `${y * 100}%` });
+  dough.append(p.el);
+  pockets.push(p);
+}
+const onScreen = (x: number): number => 300 + 1300 * x;
+function letGo(): void {
+  hand.on = false;
+  hand.k?.release();
+  hand.b?.release();
+  hand.k = hand.b = hand.p = null;
+}
+dough.addEventListener('pointerdown', (e) => {
+  dough.setPointerCapture(e.pointerId);
+  const r = dough.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  Object.assign(hand, { on: true, x, y, speed: 0 });
+  hand.p = pockets.find((p) => Math.hypot((p.x - x) * r.width, (p.y - y) * r.height) < 24 + 34 * p.size) ?? null;
+  if (hand.p) hand.b = sfx.bubble({ speed: 0, size: hand.p.size, x: onScreen(x) });
+  else hand.k = sfx.knead({ pressure: 0.45, speed: 0, strain: lab.strain, height: 1 - y, x: onScreen(x) });
+});
+dough.addEventListener('pointermove', (e) => {
+  if (!hand.on) return;
+  const r = dough.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, d = Math.hypot(x - hand.x, y - hand.y);
+  hand.speed = Math.min(1, hand.speed + d * 2.2);
+  Object.assign(hand, { x, y });
+  const { p } = hand;
+  if (!p) {
+    hand.work += d;
+    if (hand.work > 3 && pockets.length < 4) {
+      hand.work = 0;
+      const size = audio.rng.range(0.1, 1);
+      addPocket(audio.rng.range(0.15, 0.6), audio.rng.range(0.3, 0.8), size);
+      sfx.pocket({ size, x: onScreen(x) });
+    }
+    return;
+  }
+  Object.assign(p, { x: Math.min(0.84, Math.max(0.12, x)), y: Math.min(0.88, Math.max(0.2, y)) });
+  Object.assign(p.el.style, { left: `${p.x * 100}%`, top: `${p.y * 100}%` });
+  if (p.x > 0.8 && Math.abs(p.y - 0.52) < 0.2) {
+    hand.b?.release(true);
+    hand.b = hand.p = null;
+    hand.on = false;
+    p.el.remove();
+    pockets.splice(pockets.indexOf(p), 1);
+    air = sfx.pfft({ size: p.size, through: 'vent', x: 1600 });
+    airAt = audio.now;
+    was = 1 + 0.16 * p.size;
+  }
+});
+for (const t of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) dough.addEventListener(t, letGo);
+addPocket(0.35, 0.6, 0.35);
+addPocket(0.55, 0.45, 0.9);
+
 const rounds: HTMLButtonElement[] = [];
 function rounder(text: string, id: string): HTMLButtonElement {
   const b = el('button', { textContent: text });
@@ -136,7 +203,10 @@ function rounder(text: string, id: string): HTMLButtonElement {
     sfx.silence(0.1);
     toy = false;
     playing = SCENARIOS[id]!;
-    if (playing.music) band(null);
+    if (playing.music) {
+      band(null);
+      pick(playing.song ?? ACT_1, []);
+    }
     stage = {
       t: 0, dt: 0, audio, sfx, music, mem: {},
       at: (x) => stage!.t >= x && stage!.t - stage!.dt < x,
@@ -150,6 +220,8 @@ function rounder(text: string, id: string): HTMLButtonElement {
 const round = rounder('Play a whole round (40 s)', 'shift');
 const evening = rounder('The band in two minutes, with effects', 'evening');
 const bare = rounder('The same without effects', 'band');
+const seaside = rounder('A round of Act II, band and effects (66 s)', 'dough');
+const change = rounder('From Act I to Act II (60 s)', 'arrive');
 
 // The band
 
@@ -166,6 +238,17 @@ function band(scene: Scene | null): void {
   if (scene === null) music.end();
   else music.set({ scene, fill: tune.fill, strain: tune.strain });
 }
+/** Which song; `intro` as for `music.play`. */
+const songs = [ACT_1, ACT_2].map((song, i) => {
+  const b = el('button', { textContent: `Act ${'I'.repeat(i + 1)}` });
+  b.addEventListener('click', () => pick(song));
+  return b;
+});
+function pick(song: typeof ACT_1, intro?: Parameters<Music['play']>[1]): void {
+  music.play(song, intro);
+  songs.forEach((b, i) => b.classList.toggle('on', song === [ACT_1, ACT_2][i]));
+}
+songs[0]!.classList.add('on');
 const does = (text: string, fn: () => void): HTMLButtonElement => {
   const b = el('button', { textContent: text });
   b.addEventListener('click', fn);
@@ -218,11 +301,11 @@ function pad(info: SoundInfo): HTMLElement {
   });
   let live: (() => void) | null = null;
   if (info.kind === 'hold') {
-    let h: Squeeze | null = null;
+    let h: { set(p: Record<string, number>): void; release(through?: boolean): void } | null = null;
     // The harder, the longer: up to the force on the slider.
     held(b, () => {
-      h = call() as Squeeze | null;
-      live = () => h?.set({ force: p['force'] as number, strain: p['strain'] as number, size: p['size'] as number });
+      h = call() as typeof h;
+      live = () => h?.set(p as Record<string, number>);
     }, () => ((live = null), h?.release(true)));
   } else if (info.kind === 'state') {
     const off = (): void => {
@@ -266,9 +349,13 @@ root.append(el('main', {},
     el('div', { className: 'box' }, said, vol('master'), ...BUSES.map(vol),
       slider('muffle', 0, 1, 0, 0.01, (v) => audio.muffle(v)), slider('place', 0, 1920, 960, 10, (v) => void (lab.x = v)),
       slider('breath', 1.2, 5, 2.4, 0.1, (v) => void (audio.breath.period = v)))),
+  el('h2', { textContent: 'The dough' }),
+  el('div', { className: 'top' },
+    el('div', { className: 'box' }, dough),
+    el('div', { className: 'box' }, el('p', { textContent: 'Knead the belly: hold and move, fast or slow, high or low. After a while air gets in. Take a bubble and push it to the yellow vent. The belly sinks with the sound, and waits when it waits.' }), seaside, change)),
   el('h2', { textContent: 'The band' }),
   el('div', { className: 'top' },
-    el('div', { className: 'box' }, el('div', { className: 'row' }, ...sceneButtons), el('div', { className: 'beats' }, ...beats), where,
+    el('div', { className: 'box' }, el('div', { className: 'row' }, ...songs, does('Flourish of Act II', () => (pick(ACT_2, ['open']), band('board')))), el('div', { className: 'row' }, ...sceneButtons), el('div', { className: 'beats' }, ...beats), where,
       el('p', { textContent: 'One bar is one breath. The last three boxes are the long beat: shove when it lights up, or shut your eyes and wait for the big drum.' }), evening, bare),
     el('div', { className: 'box' },
       slider('full', 0, 1, tune.fill, 0.01, (v) => void (tune.fill = v)), slider('strain', 0, 1, 0, 0.01, (v) => void (tune.strain = v)),
@@ -298,6 +385,17 @@ clock.onFrame((dt) => {
     push.t += dt;
     push.h?.set({ force: Math.min(1, 0.08 + push.t / 0.6), strain: lab.strain });
   }
+  if (hand.on) {
+    hand.speed *= Math.exp(-dt / 0.09);
+    hand.k?.set({ speed: hand.speed, pressure: 0.45 + 0.4 * hand.speed, strain: lab.strain, height: 1 - hand.y, x: onScreen(hand.x) });
+    hand.b?.set({ speed: hand.speed, near: Math.max(0, (hand.x - 0.4) / 0.4), x: onScreen(hand.x) });
+  }
+  if (air) {
+    const t = audio.now - airAt - audio.latency, f = air.flow(t);
+    belly.style.transform = `scale(${1 + 0.012 * f * Math.sin(t * 190)}, ${1 + (was - 1) * (1 - air.gone(t))})`;
+    vent.style.transform = `translate(${4 * f * Math.sin(t * 150)}px, ${-7 * f}px)`;
+    if (t > air.length) air = null;
+  } else belly.style.transform = hand.k ? `scale(${1 + 0.02 * hand.speed}, ${0.97 - 0.02 * hand.speed})` : '';
   if (stage) {
     if (stage.t < playing.seconds) playing.frame(stage);
     else {

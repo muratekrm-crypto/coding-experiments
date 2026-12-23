@@ -41,6 +41,7 @@ export function look(w: World, bus: Bus): Live {
     const n = aboard.get(kind) ?? 0;
     if (n > 0) for (const b of book.effects.get(kind)!) effects.push({ ...b, n });
   }
+  if (bus.trip.mood !== null) effects.push(...(book.effects.get(bus.trip.mood) ?? []));
   let people = heads(bus.riders);
   let load = room(bus.riders);
   tally.times('room', 1 + FEEL.patch.room * bus.patches);
