@@ -2,7 +2,7 @@
 
 > **Do not read this if you want to play the game.** Everything is given away in the first ten lines.
 > This file is the truth. If the game and this file disagree, the game is wrong.
-> Status: **v2**, rewritten after four outside critics (their reports: `notes/bible-critics-1.md`). What was not taken over, and why: section 15.
+> Status: **v2.1**, rewritten after four outside critics and checked once more by a fifth (their reports: `notes/bible-critics-1.md`). What was not taken over, and why: section 15.
 
 Contents: 0 the rule · 1 the re-readings · 2 the world · 3 the rules card · 4 true events · 5 the river finds · 6 the field book · 7 the photograph · 8 people · 9 cases day by day · 10 the last Friday · 11 the last Saturday ·
 12 texts of 1901 and other papers · 13 how the big mystery can be solved · 14 consequences, gifts, lanterns · 15 decisions
@@ -40,7 +40,7 @@ Consequences, always kept:
 - **Corporation Bridge:** opened 1904 where the ferry used to cross. One tram track and a footway. The footway has been "closed for painting" since March. No painter has been seen. The paint is in a cupboard on the third floor of the Corporation offices.
 - **Line 9:** Exchange, Market, Harbour, **Ferry Hill**, bridge, Eastside Quay, Eastside, Eastern Depot. Line 4: Exchange, Gasworks, Hospital. Line 2: Exchange, Cathedral, Park.
 - **Ferry Hill:** a steep straight street down to the bridge. At its top: the **stand** of Line 9 (a siding on the slope; cars are chocked) and beside it the Lost Property Office with its loading door.
-- **The last car:** comes west from Eastside Quay at a quarter past eleven, waits at the stand, leaves again at 11.40, down the hill, across the bridge, to the Eastern Depot. Both halves are "the last 9". On the second Friday of the month it takes the consignment, and then it is car 27.
+- **The last car:** comes west from Eastside Quay at a quarter past eleven, waits at the stand, leaves again at 11.40, down the hill, across the bridge, to the Eastern Depot. Both halves are "the last 9". On the second Friday of the month it takes the consignment. Then it is car 27, which stands on the siding from six in the evening to be loaded, and the late crew have no other run that night.
 - **The night boat** sails from Eastside Quay at 11.10. On Lantern Night it waits until 12.30.
 - **Lantern Night, 12 November:** every year the city floats a lantern for each of the twelve dead of the *Patience*. This is the 25th. The twelve lanterns ride on the last car, outside, along the rails; the car stops in the middle of the bridge while they are put in.
 - **The Sisters' Home** raises foundlings and gives them the name of the place where they were found: Quay, Market, Lantern. The clerk is **Ninth**.
@@ -65,8 +65,8 @@ Its own ledger, 25 years old, in Miss Askew's hand. Columns: *Found · Article �
 
 | Found | Article | Owner | Lost by | Lost on | Lost at |
 |---|---|---|---|---|---|
-| Tue 14 Sept | Hat pin, jet | Mrs Cobb | ditto | Wed 15 Sept | Line 2 |
-| Sat 2 Oct | Umbrella handle, duck | Col. Avery | ditto | Mon 4 Oct | Ferry Hill |
+| Tue 14 Sept | Hat pin, jet | Mrs Cobb | ditto | Wed 15 Sept | Harbour |
+| Sat 2 Oct | Umbrella handle, duck | Col. Avery | ditto | Mon 4 Oct | Second Steps |
 | Mon 18 Oct | Dog's collar, BOB | Bob | ditto | Tue 19 Oct | First Steps |
 | Thu 28 Oct | 1 pr spectacles, steel, left arm mended with | | | | |
 
@@ -78,9 +78,9 @@ The player's own lines go on the right page. *Lost by* is normally "ditto".
 > 1. An article goes back to the hand that lost it. If more than one hand has lost it, the first counts.
 > 2. Nothing is released or refused without two grounds.
 > 3. What you tell a claimant, the claimant knows.
-> 4. An owner may surrender an article on Form 9. It is then ours.
+> 4. An owner, or the hand it was issued to, may surrender an article on Form 9. It is then ours.
 > 5. What has lain here ninety days may be given where the clerk sees need.
-> 6. On the second Friday of the month unclaimed and surrendered articles go across to the Eastern Depot by the last car. Forty pieces or more reserve the car. A reserved car carries no passengers.
+> 6. On the second Friday of the month surrendered articles, and those unclaimed that the Registry lists, go across to the Eastern Depot by the last car. Forty pieces or more reserve the car. A reserved car carries no passengers.
 > 7. Every article is tagged. This knot: *(figure)*
 
 The whole solution hangs on the wall from the first minute.
@@ -92,12 +92,12 @@ The whole solution hangs on the wall from the first minute.
 - **Wed 6 Nov**, dawn: a child of about four in a wet red coat is found alive on the Ninth Steps and brought to the Ferry Office. The junior clerk **Winifred Askew**, 29, enters it as an article. It gives no name. It says "the boat fell down". No boat has. It eats two biscuits.
 - 6 to 11 Nov: other things come from the Steps. She enters them with their true dates. The Courier prints her notices.
 - **Fri 8 Nov:** a neighbour has seen "your boy" through the office window. The Hallams come over with Kit by the hand: same coat, same face, same mark. "Ours is here." They leave without a word. The same day she shows the mate of the *Patience* a brass whistle engraved PATIENCE. He laughs: his is round his neck. That is **Septimus Rook**, 42.
-- **Mon 11 Nov:** a black handbag comes up, while Edith Hallam still has hers at home. Inside: comb, latchkey, one of the office's own claim forms, washed blank.
+- **Mon 11 Nov:** a black handbag comes up, while Edith Hallam still has hers at home. Inside: comb, latchkey, one of the office's own claim forms, washed to a stain.
 - **Fri 8 to Tue 12 Nov:** the Hallams talk of nothing else. Thomas builds a second small bed. Edith has taken a claim form from the counter.
 - **Tue 12 Nov**, evening: she fills it in with copying pencil. They take the ferry to claim the child, with Kit, because there is nobody to leave Kit with. Rook sells them the tickets at the Eastside landing. She wants *two and a half over, two and two halves back*. He tells her she has counted wrong. She says she has not. He has been uneasy since Friday and has told
   nobody. He hangs his whistle in the wheelhouse, goes to the Anchor for one drink, has four, and the *Patience* leaves without him. She sinks in mid-river. Twelve names: eleven bodies, and Kit, "not found". Kit goes into the water on the 12th and comes out at the Ninth Steps on the 6th.
 - **Wed 13 Nov:** the Sisters come for the child and name it Ninth. Askew never closes the entry. She pins the leaf shut.
-- When the list of the dead is printed, she learns whose child it was. She has known the clerk's name for 25 years and has never said it, because she would have had to say that the parents had looked and said no. That is what she believes. What Rook has never told anyone: he had held the wreck's whistle in his hand four days before the wreck.
+- On the 13th, when the list of the dead is printed, she learns whose child it was. She has known the clerk's name for 25 years and has never said it, because she would have had to say that the parents had looked and said no. That is what she believes. What Rook has never told anyone: he had held the wreck's whistle in his hand four days before the wreck.
 - 1902: Jack and Maud Pell take 11 Chandler Street "with everything in it": two small beds in the back room, one jumped to matchwood, one new, made by hand, never slept in.
 
 ### 1926
@@ -131,17 +131,17 @@ Fifteen things. **Twelve have a stub of red string with the tag knot. Three have
 | 11 | Thu 11 | small china hand | Tilda Quay | she shows only this: a red thread hanging out of her pocket | – |
 | 12 | Fri 12, morning | brass nameplate NINTH | the clerk | through the screw hole | the real one comes with the evening post |
 
-The river also keeps things: the other twenty-eight pieces of the consignment never come up, nor does Pym's right glove. Nobody had asked for them.
+The river also keeps things: the other twenty-seven pieces of the consignment never come up, nor does Pym's right glove. Nobody had asked for them.
 On Friday the finds cannot be handed out instead of the twins: "NOT YET LOST. CANNOT BE CLAIMED."
 
 ## 6. The field book (find 3)
 
-The river has glued the pages. They come apart one by one as the book dries beside the lamp: **every morning one more entry**, always the entry for that day. Written in copying pencil: the dye has gone, the groove has stayed, and the low lamp raises it. Where an entry would give away the day, only its first half is loose in the morning; the rest
+The river has glued the pages. They come apart one by one as the book dries beside the lamp: **every morning one more entry**, always the entry for that day. Written in copying pencil: the dye has run to a faint violet stain, the groove has stayed, and the low lamp raises it. Where an entry would give away the day, only its first half is loose in the morning; the rest
 lets go in the evening (marked /). The twin has nothing after Mon 1 when Vaughan first shows it.
 
 > Mon 1 Nov. Cold, dry. E. span, pin 7: 2⅛. As Saturday.
 > Tue 2. Wind. Called at Lost Property, noon. Shown a copy of this book. My hand to the life.
-> Wed 3. 2⅛. Fetched my bag.
+> Wed 3. Cold. 2⅛. / Asked after my bag.
 > Thu 4. Rain from four. No work.
 > Fri 5. Fog. 2¼. At L.P.O. / The boy's tram broke. Saw it done.
 > Sat 6. Fine. 2¼.
@@ -166,7 +166,7 @@ Night, flash powder. The stand on Ferry Hill, car 27, along its rail **twelve ho
 | Lionel Tarrant | arm round Flood | a loose cigarette, no case |
 | Ignatius Flood | holds a cornet | the cornet has no mouthpiece |
 | Nora Bell | hand at her throat | the ribbon has no ring on it |
-| Winifred Askew | a small woman squinting | no spectacles, two marks on the nose |
+| Winifred Askew | a small woman squinting | no spectacles, two marks on the nose; a lantern in her hand, the label turned away |
 | Alfie Dunn | sitting on a crate | empty hands |
 | Tilda Quay | boots | the bootlace round her neck has nothing on it (and the boots are standing on our ninety-day shelf) |
 | a clerk at the edge | the flash has washed the face out | the left hand lies on the crate with the handle in it; a small mark on the thumb |
@@ -196,7 +196,7 @@ How to read an entry: *who, age, what the eye takes in* · **voice** with a samp
    letters every morning. I say the post's late.") · **Friday:** the late car, the night boat, a new district. "I always take a return. It looks better." · **Gives:** the ticket without a hole. He never boarded.
 3. **Emrys Vaughan**, 51, bridge inspector. Weathered, pencil behind the ear, coat with too many pockets. · **Voice:** numbers. "Two and an eighth on Saturday. Two and an eighth on Monday. I don't like a thing that stays the same." / "It's a pin. It holds up a bridge. I've written to them about it." · **Wants** someone to read what he writes. · **Never says** that he thinks he signed the certificate himself. ·
    **Friday:** to stand on the bridge and stop people by hand. · **Gives:** his own last line.
-4. **Alfie Dunn**, 8. Hair, eyes and one tin tram above the edge of the counter. · **Voice:** facts about trams; answers the question before last. "That's a nine. You can tell by the nine." · **Wants** to ride in front. · **Never says** that he heard his mother cry about the keys. · **Friday:** promised since his birthday: the front seat, the lanterns from the middle of the bridge. "Mum's on nights. Mr Pruett's
+4. **Alfie Dunn**, 8. Hair, eyes and one tin tram above the edge of the counter. · **Voice:** facts about trams; answers the question before last. "That's a nine. You can tell by the nine." · **Wants** to ride in front. · **Never says** that he heard his mother cry about the keys. · **Friday:** promised since his birthday: the front seat, the lanterns from the middle of the bridge. "Mum's walking down with a lantern. Mr Pruett's
    minding me." · **Gives:** he understands quickest.
 5. **Zofia Baran**, 36, street photographer, Second Steps. Leather apron, stained fingers, looks at everybody as if measuring light. · **Voice:** direct, curious, perfect English without a single contraction. "You want to know, or you do not want to know? With a film it is always this." · **Wants** one picture that is not of somebody's aunt. · **Never says** that she cannot sleep since she saw it. · **Friday:** the
    Courier pays a guinea for the lanterns at midnight. · **Gives:** she is not in the picture, so she is behind it.
@@ -239,7 +239,7 @@ anything. · **Never says** "I". The first time he does is the last Friday. · *
 ## 9. Cases, day by day
 
 **How to read a case.** Every claimant hands in a slip that is **complete before anything is shown; what is written on it always counts.** `Slip:` gives name / article / where / when / marks. The other lines are what they say when a heading is clicked, or `[shown X]`. They are the key lines in their final wording unless a better one is found; the case file adds the rest in the same voice.
-**Facts** in the grounds may be any region or line that carries them. **Any ground for the owner also refuses a rival.** *Traps* are for the second query only; the first query is always flat ("GROUND 2 DOES NOT BEAR ON IT."). The claimant always reads the grounds on the slip; what they say afterwards may only quote a ground that was really given.
+**Facts** in the grounds may be any region or line that carries them. **Any ground for the owner also refuses a rival.** What somebody says about a thing after seeing it never counts for them; it may count against them. *Traps* are for the second query only; the first query is always flat ("GROUND 2 DOES NOT BEAR ON IT."). The claimant always reads the grounds on the slip; what they say afterwards may only quote a ground that was really given.
 **If nobody gets it**, or the slip stays open: the thing stays with us, the slip can be filed on any later day, and on the day named under *Nobody* it goes to its owner anyway, by a note from Miss Askew ("Somebody has been waiting for this.").
 **Weak:** the third stamp without grounds: the person does not follow, takes it or goes, and the *After* does not play until good grounds are filed from the book.
 **Hints** are Miss Askew's three steps.
@@ -289,7 +289,7 @@ The Ninth Steps book lies open at her last line, which stops in the middle. The 
 - **Reasoning:** the letter is *to* a Tom, so that proves nothing. But nobody carries a letter somebody sent him that stops in the middle of a sentence. It is still in the pocket of the person who is writing it. Whose hand is it? Pruett's slip.
 - **RELEASED (Pruett):** writing of the letter + writing on his slip; cuff + his brass-green palm, or + "I've the late 9".
 - **REFUSED (Tom):** the empty part, or the broken-off sentence + "I'm Tom", "From my dad" or his slip; cuff + his clean hands.
-- *Traps:* release to Tom on "Dear Tom" → "FROM WHOM?" · refuse Tom because the letter is in another hand → "HE SAYS IT WAS WRITTEN TO HIM." · release to Pruett on "That's not finished" → spoiled: "YOU SHOWED HIM THAT."
+- *Traps:* the fit, either way (sleeves over his knuckles, "like a door") → "COATS HAVE FITTED THE WRONG MAN BEFORE." · release to Tom on "Dear Tom" → "FROM WHOM?" · refuse Tom because the letter is in another hand → "HE SAYS IT WAS WRITTEN TO HIM." · release to Pruett on "That's not finished" → spoiled: "YOU SHOWED HIM THAT."
 - **After:** Pruett feels for the letter and does not take it out. "He's in Eastside. It's twenty minutes. It's my own line." Tom: "I had it on for two stops. It's a good coat."
 - **Gift:** the old grey overcoat → Tom. He goes through the pockets at once. "Nothing in it. Good."
 - **If wrong:** Tue: Pruett in the cold without a coat: "He can have the coat. There was a letter." Wed: Tom puts it on the counter: "I read it. It stops. I couldn't button it after that." **Nobody:** Wed. **Weak:** "It's my coat, though."
@@ -299,7 +299,7 @@ The Ninth Steps book lies open at her last line, which stops in the middle. The 
 - **Tag:** Ring, lady's, gold. Line 2, Tue 26 Oct.
 - **Truth:** Nora Bell's. The jeweller cut 14 for 15, and later scratched a shallow 5 over the deep 4. Violet Strand sold her own in August and needs one by Thursday.
 - **The thing:** thin, worn flat on one side; a wisp of faded blue ribbon caught in a nick. Inside: **N. & J. 14·6·84**. Under the low lamp a shallow, worn **5** lies over the deep 4.
-- **On the spike:** Saturday's Courier: "FOUND, Line 2: lady's gold ring, engr. **N. & I. 14.6.84**. Teeth, 1 set. Umbrellas, var." The J was misprinted.
+- **On the spike:** Saturday's Courier: "FOUND, Line 2, Tuesday: lady's gold ring, engr. **N. & I. 14.6.84**. Teeth, 1 set. Umbrellas, var." The J was misprinted.
 - **Violet.** *Slip:* Miss V. Strand / Lady's gold ring / Line 2 / Tuesday / Engr. N. & I., 14 June 1884. · "I believe you have a ring of mine. It was my mother's." · Name: "Strand. I have the desk at the Terminus." · Marks: "N and I, the fourteenth of June, 'eighty-four. Nell and Isaac." · [shown the J] "It's an old-fashioned I." · [shown the notice] "I don't take the Courier." · *Try:* she does not take off her glove. "I'd rather not. It's cold in here."
 - **Nora.** *Slip:* N. Bell / My ring / the 2 / Tuesday / N. & J. 15 June '84. · "Morning, love. I've lost my ring. I'm not going to cry about it, I did that on the tram." · Name: "Nora Bell. I do the teas at the Depot. Forty gallons a day." · Article: "Plain gold. Thin. It was thicker." · Where: "On the 2. It won't go over the knuckle now, so I keep it on a ribbon. The ribbon went." (round her neck: what is left of it) · Marks: "N and J, that's me and John. And the
   date. The fifteenth of June, 'eighty-four." · [shown 14] "It would." · *Try:* it stops at the knuckle. "Thirty years ago, love."
@@ -309,7 +309,7 @@ The Ninth Steps book lies open at her last line, which stops in the middle. The 
 - *Traps:* refuse Nora on fifteen against fourteen → "IS THAT A FOUR?" · release to Violet on the date → "IT WAS IN THE PAPER."
 - **After:** Nora threads the ribbon. "He cut it wrong, the jeweller. John took it back, and he had a go at it, and that was worse. John said leave it, then we'll have two days." Violet takes off one glove: a pale band on the finger. "I sold it in August. You're looking at it." The hat. "You can't ask for a post at the Terminus bareheaded. I got the post."
 - **Gift:** the brass ring → Violet. "His ship's in on Thursday. He'll look at my hand first. He always does. …It'll be dark."
-- **If wrong:** Thu: Violet puts it on the counter. "I left it by the basin. He picked it up and read it. He said, who's J?" **Nobody:** Sat (Nora must have it by Monday). **Weak:** "I don't follow, love, but I'll take it."
+- **If wrong:** Fri: Violet puts it on the counter. "I left it by the basin. He picked it up and read it. He said, who's J?" **Nobody:** Sat (Nora must have it by Monday). **Weak:** "I don't follow, love, but I'll take it."
 - **Large mystery:** the ring comes back out of the river on Monday.
 - **Hints:** How would anybody know what is inside a ring? / They each got one thing wrong. Where did each mistake come from? / Put the lamp down low and look at the four.
 
@@ -330,10 +330,10 @@ The Ninth Steps book lies open at her last line, which stops in the middle. The 
 - **Truth:** it was Ned Cope's father's. Ned is fifteen, has told the insurance office he is eighteen, and wears it with newspaper behind the band.
 - **The thing:** good old bowler, gilt letters **J.C.**; behind the sweatband a **folded strip of the Courier of 28 October**, eight thick. It comes out. It can be put back.
 - **Rook,** a hat of his own under his arm. *Slip,* capitals: CAPT. S. ROOK / MY HAT / LINE 4 / FRIDAY / ROUND THE HORN TWICE. · "MY HAT! I had that hat off a Portuguese admiral." · [shown his own hat] "This is my OTHER hat." · Name: "The S is for STORMS." · Marks: "It has been round the Horn twice. Once without me." · [shown J.C.] "The admiral." · [shown paper] "Ballast." · *Try,* paper out: "There. It GREW there." Paper in: it sits on him like a teacup. "It has shrunk. From grief."
-- **Ned.** *Slip:* Edward Cope / Hat, black / No. 4 / Friday, twenty past eight / J.C. in gilt. · "Good morning. I am here with regard to a hat." · Name: "Edward Cope. Eighteen." · Article: "It's a business hat. I'm in insurance." · Marks: "It has J.C. in it. You needn't turn down the band." · [shown J.C.] "They'd run out of E's." · [shown paper] his ears. "I like to keep up with the news." · *Try,* paper out: it comes down to his nose. From inside: "It's been rained on." Paper in: it fits, and
+- **Ned.** *Slip:* Edward Cope / Hat, black / No. 4 / Friday, twenty past eight / None that need be looked at. · "Good morning. I am here with regard to a hat." · Name: "Edward Cope. Eighteen." · Article: "It's a business hat. I'm in insurance." · Marks: "It's quite plain. You needn't turn down the band." · [shown J.C.] "They'd run out of E's." · [shown paper] his ears. "I like to keep up with the news." · *Try,* paper out: it comes down to his nose. From inside: "It's been rained on." Paper in: it fits, and
   he is somebody.
 - **Reasoning:** the hat fits Rook when the paper is out. But somebody put the paper in last Thursday, so it is too big for whoever wears it.
-- **RELEASED (Ned):** paper + Ned in the hat (either way); paper + "you needn't turn down the band"; J.C. + his "J.C. in gilt".
+- **RELEASED (Ned):** paper + Ned in the hat (either way); paper + "you needn't turn down the band".
 - **REFUSED (Rook):** paper + Rook in the hat (either way); J.C. + S. Rook.
 - *Traps:* release to Rook because it fits → "WITH THE PAPER OR WITHOUT?" · refuse Ned because it is too big → "HATS ARE NOT REFUSED FOR SIZE." · Ned on J.C. + the name Cope → "HE SIGNS E."
 - **After:** Ned: "It was my dad's. It doesn't fit yet." Rook gets up. "Keep the paper in, boy. Change it at Christmas."
@@ -364,7 +364,7 @@ The Ninth Steps book lies open at her last line, which stops in the middle. The 
 
 ### DAY 3 · Wednesday 3 November · clear, cold
 
-**Morning.** The book: *"Wed 3. Cold. 2⅛."* (evening: *"Fetched my bag."*) **Tilda** (find A): a broken piece of blue enamel, white letters **SERVED**, a chip beside the D, no thread. "Off a public house. Dinner's served. Tuppence. …Penny, then."
+**Morning.** The book: *"Wed 3. Cold. 2⅛."* (evening: *"Asked after my bag."*) **Tilda** (find A): a broken piece of blue enamel, white letters **SERVED**, a chip beside the D, no thread. "Off a public house. Dinner's served. Tuppence. …Penny, then."
 
 #### Case 7 · The Bag (6 min) — *the perfect description*
 - **Tag:** Bag, document. Line 9, Mon 1 Nov.
@@ -384,13 +384,13 @@ The Ninth Steps book lies open at her last line, which stops in the middle. The 
 - **Tags:** Suitcase, tan. Last 9, coming west, Tue 2 Nov. / Suitcase, tan. Harbour stop, on the bench, Tue 2 Nov, midnight.
 - **Truth:** Basil and Ivy were to run away together on Tuesday's night boat, from his mother. Each carried the other's case, so that nobody would see them leave with their own. "The Quay, eleven." He waited at the boat, on the Eastside Quay. She waited at the Harbour Quay, where they always meet. Each believes the other did not come.
 - **The things:** first case: nightdress, hairbrush, shoes size four, a pincushion. Second: a suit, a razor **B.P.**, collars, a new book, *Dinners for Two*.
-- **Basil** (morning). *Slip:* B. Penny / Suitcase, tan. It isn't mine / the 9, coming home / last night / Please send to Miss I. Cole, 8 Linden Row. · "I'm so sorry. It's a suitcase. It isn't mine. I mean, I lost it, but it isn't—" · Name: "Penny. Mother keeps house for me. She has views on feathers." · Contents: "Clothes." Ears. "Not my clothes." · Where: "I'd been at Eastside, at the boat. Till it went."
+- **Basil** (morning). *Slip:* B. Penny / Suitcase, tan. It isn't mine / the 9, coming home from the boat / last night / Please send to Miss I. Cole, 8 Linden Row. · "I'm so sorry. It's a suitcase. It isn't mine. I mean, I lost it, but it isn't—" · Name: "Penny. Mother keeps house for me. She has views on feathers." · Contents: "Clothes." Ears. "Not my clothes." · Where: "I'd been at Eastside, at the boat. Till it went."
 - **Ivy** (afternoon). *Slip:* I. Cole / Suitcase, tan. Not mine / Harbour stop, the bench / midnight / Send to Mr B. Penny. Do not say from whom. · "One suitcase, tan, Harbour stop, and I want it sent on, not collected." · Name: "Ivy Cole. Hats." · Contents: "A suit. A razor. He shaves twice when he's nervous." · Where: "I sat there till midnight. Then I thought, that's enough." · When: "He said the Quay. Eleven, at the Quay."
 - **RELEASED** (sent on): Basil: "not my clothes" + anything of hers; the 9 + the tag; Ivy: razor or suit + the same; the bench + the tag; B.P. + B. Penny. *Trap:* refuse on "It isn't mine" → "HE LOST IT. RULE 1."
-- **The real answer** is not a stamp. *Show* Ivy what Basil said about the boat, or his slip. She reads it twice. "Till it *went*?" She sits down on the bench. "I'll give him till midnight." At closing time Basil comes back for his hat. Basil: "I said the Quay." Ivy: "There are two quays, Basil."
+- **The real answer** is not a stamp. *Show* Ivy what Basil said about the boat, or his slip. She reads it twice. "Till it went?" (from the slip: "From the *boat*?") She sits down on the bench. "I'll give him till midnight." At closing time Basil comes back for his hat. Basil: "I said the Quay." Ivy: "There are two quays, Basil."
 - *Rule 3 says what you tell a claimant the claimant knows. Here that is the point.*
 - **Registry:** "TWO ARTICLES. TWO ADDRESSES. WALKING DISTANCE. FILED."
-- **If only sent on:** on Tue 9 both come for umbrellas and sit at opposite ends of the bench, and it comes out by itself, a week late.
+- **If only sent on:** on Tue 9 both come to hand back our string and sit at opposite ends of the bench, and it comes out by itself, a week late.
 - **Later:** the next boat with two berths is Friday the twelfth.
 - **Gift:** the working umbrella → Basil. "I couldn't." He looks at Ivy. "I could."
 - **Hints:** Neither of them is lying. / Each of them waited. Where? / Tell her what he told you.
@@ -406,14 +406,14 @@ The Ninth Steps book lies open at her last line, which stops in the middle. The 
 - They come one after another, three lines each, and stay on the bench.
   - **Rose.** *Slip:* R. Tully / Harry's watch / the 2 / Sunday / "From his own R." · "Ooh, is that it?" · Marks: "R for Rose. I paid for the writing. Eleven shillings." · When: "He lost it Sunday. He was ever so upset, he had to go home early."
   - **Enid.** *Slip:* E. Marsh / Watch, silver / a railway carriage / 12 September / Engraved "From his own E." · "It is engraved. I supplied the wording." · Name: "Miss Marsh. Third standard, Cathedral School. For the present." Chalk on her sleeve. · When: "It was stolen in September. He told me so himself, with some feeling."
-  - **Maud.** *Slip:* M. Pell / Watch / – / June / "From his own M." and the year. · "It was Jack's. My husband's. Hal was only to see to the spring. I lost it in June. I thought I'd lent it." · Name: "Maud Pell. Pell's Laundry, **11 Chandler Street, Eastside**." · [asked twice why a man of forty comes to a widow] "It's a big house. There were two little beds in the back when we took it, Jack and me. One jumped to matchwood, one home-made and never slept in. We left them up. You do, the first year. Hal was going to clear it for me. He got as far as
+  - **Maud.** *Slip:* M. Pell, Pell's Laundry, 11 Chandler Street / Watch / – / June / "From his own M." and the year. · "It was Jack's. My husband's. Hal was only to see to the spring. I lost it in June. I thought I'd lent it." · Name: "Maud Pell. It's on the vans. **11 Chandler Street, Eastside**." · Where (she has left it empty): "At home, I suppose. It's a big house. There were two little beds in the back when we took it, Jack and me. One jumped to matchwood, one home-made and never slept in. We left them up. You do, the first year. Hal was going to clear it for me. He got as far as
     taking his coat off."
-  - **Harry** comes in out of the rain at four and sees nobody. "I believe you have a watch of mine. Engraved. 'From his own'—" The bench looks up. "—circle of friends." *Slip:* H. Vane / Watch / the 2 / Sunday / see above.
+  - **Harry** comes in out of the rain at four and sees nobody. "Silver watch, with a lid. Engraved. 'From his own'—" The bench looks up. "—circle of friends." *Slip:* H. Vane / Watch / the 2 / Sunday / see above.
 - **Reasoning:** at first two of the three must be lying. Under the low lamp none is. Then: who had it first? The faintest line has been polished twice, and it carries the year. Rule 1: the first loss counts.
-- **RELEASED (Maud):** her "M", her name, "the year" or "Jack's" + the lowest line; the lowest line + either of the two above it (which came first); rule 1 + June, or + the lowest line. **REFUSED (Rose, Enid, Harry):** any of these; for Harry also "circle of friends" + any line.
-- *Traps:* Rose + the R → "TRUE. RULE 1." · Enid + the E → "TRUE. RULE 1." · Harry + anything → "HIS OWN WHAT?"
+- **RELEASED (Maud):** her "M", her name, "the year" or "Jack's" + the lowest line; the lowest line + either of the two above it (which came first); rule 1 + the lowest line. **REFUSED (Rose, Enid, Harry):** any of these; for Harry also "circle of friends" + any line.
+- *Traps:* rule 1 + June → "SAID, NOT SHOWN." · Rose + the R → "TRUE. RULE 1." · Enid + the E → "TRUE. RULE 1." · Harry + anything → "HIS OWN WHAT?"
 - **After:** Maud winds it and listens. "Nothing wrong with the spring." Rose: "Eleven shillings!" Enid: "Eleven shillings." Maud: "You'd better come and have some tea, Hal." He pays for the tea.
-- **If wrong (Rose):** Fri: she puts it down. "I breathed on it to give it a polish. There's other people under me." **Nobody:** Sat, to Maud. **Weak:** they all look at one another. "We don't follow."
+- **If wrong (Rose):** Fri: she puts it down. "I breathed on it to give it a polish. There's other people under me." (Enid) Fri: "There is an earlier hand under mine." (Harry) Sat, by post, on a card: *"It seems to be everybody's."* **Nobody:** Sat, to Maud. **Weak:** they all look at one another. "We don't follow."
 - **While this case runs the clock reaches four, and it starts to rain.** Nobody remarks on it. **Large mystery:** that; and the two beds.
 - **Hints:** Suppose nobody is lying. / Take the lamp down. / Which of them has been rubbed out most often?
 
@@ -443,7 +443,7 @@ The Ninth Steps book lies open at her last line, which stops in the middle. The 
 - **Reasoning:** whose it is: his writing. What it is: card + chart. So the man who drives the last car a week from tonight cannot see. That is a true fact and the wrong explanation; the pin (Wednesday) shows it.
 - **Both verdicts are filed.** RELEASED: writing on the card + his writing. REFUSED: card + chart → "HIS. REFUSED ALL THE SAME." Without the chart the player may not notice there was a decision.
 - **Shown card + chart, before the stamp:** "I know every yard of it. It's only the people move." Dot has been calling out the dogs.
-- **Released:** he looks in at four. "I said it all off, first time. …He hadn't hung it up yet." **Refused:** he nods. "That's right. That's quite right." He goes without it. *Either way* the doctor has known him thirty years, has nobody else for Lantern Night, and gives him till the thirteenth.
+- **Released:** he looks in at three. "I said it all off, first time. …He hadn't hung it up yet." **Refused:** he nods. "That's right. That's quite right." He goes without it. *Either way* the doctor has known him thirty years, has nobody else for Lantern Night, and gives him till the thirteenth.
 - **Gift** (now or later): the thick spectacles. He looks out of the window. "That's the Harbour light. I thought they'd stopped lighting it." He puts them in his pocket.
 - **Hints:** It isn't hymns. / You have seen those letters. You see them every morning. / What you do about it is your own affair. I never had to.
 
@@ -465,7 +465,7 @@ The Ninth Steps book lies open at her last line, which stops in the middle. The 
 #### Case 13 · The Toy (8 min) — *by hand* · the first re-reading
 - Four o'clock. **Vaughan** is on the bench: he has come to look at the other book again.
 - **Alfie:** "Tilda says you've got my tram. You've not. It's here." He lifts it on to the counter. "Let me see that one." Yellow wheel and yellow wheel. ALF and ALF. "Yours wants a step. You can't run one without a step. You'd have people all over the road."
-- The player takes the boy's tram in the hand to compare. The front step is bent and tired. When it has been turned over once, it goes: *tick*. The piece lies in the palm, bright at the break. (A player who will not touch it: Alfie turns it over himself, to show the wheel.)
+- The player takes the boy's tram in the hand to compare. The front step is bent and tired. When it has been turned over once, it goes: *tick*. The piece lies in the palm, bright at the break. (A player who will not touch it: Alfie pushes it across to the other one, and the step catches on the brass edge of our counter.)
 - "It was going to come off," he says. Then he does.
 - **The proof:** the piece fits the river toy's wound. The wound is brown and round-edged; the piece is still bright.
 - **Register, find 4. *Damaged by:*** this office, with the bright piece + the old wound → "FOUND THURSDAY. BROKEN FRIDAY. DATE IRREGULAR. NO REGULATION AGAINST IT. FILED." This line must be filed to close the day. The one from Monday (*lost on: 12 November*) comes back with it: "FILED."
@@ -479,7 +479,7 @@ The Ninth Steps book lies open at her last line, which stops in the middle. The 
 
 ### DAY 6 · Saturday 6 November · fine · half day
 
-**Morning.** **Tilda** (find 6): a ticket punch, red thread on its ring. The player tries it on paper: a swallow. Outside somebody sweeps up fireworks. The bell: a gentleman with a folder.
+**Morning.** **Tilda** (find 6): a ticket punch, red thread on its ring. The player tries it on paper: a swallow. Outside somebody sweeps up fireworks. A new tag on the desk: *Guy, stuffed. Last 4. Fare not paid.* The bell: a gentleman with a folder.
 
 #### Case 14 · Correction to the Register (11 min) — *the office itself is accused*
 - **Gilbert Purvis,** Secretary, *Patience* Memorial Committee: the register of 1901 is to be shown on Friday under glass. It contains four errors of date. *Slip:* G. Purvis / **Correction to the register** / lines 612, 613, 614, 616 / to read 13 November and after / The *Patience* was lost on the 12th. **Both frames are already filled:** the date of the sinking, cut from the programme, and the word PATIENCE on line 614. "The Committee makes allowances. She was twenty-nine and had had a shock."
@@ -495,12 +495,12 @@ The Ninth Steps book lies open at her last line, which stops in the middle. The 
 - **Hints:** He says she wrote it afterwards. How would the page look then? / Somebody else has signed on that page. / What stands above the eggs?
 
 #### Case 15 · The Photograph (8 min) · river find 5
-- **Zofia Baran** puts her camera beside the other. "That is my camera. This is also my camera." She does not laugh and is not afraid. "There is a film in this one. You want to know, or you do not want to know? With a film it is always this." She has kept it wet since yesterday. She needs a dark cupboard and twenty minutes.
+- **Zofia Baran** puts her camera beside the other. "That is my camera. This is also my camera." She does not laugh and is not afraid. "There is a film in this one. You want to know, or you do not want to know? With a film it is always this." Her answer came last night: *Keep it wet. I come tomorrow.* It has stood in our basin. She needs a dark cupboard and twenty minutes: she uses ours, and inside its door hangs a plate, RESERVED, with a chip beside the D. *Owner, find A:* chip + chip → "OURS. STILL ON ITS HOOK. FILED."
 - The player rocks the print in the tray. White first, then faces (section 7).
 - "That is my light. That is how I would do it. Six years I have photographed aunts. This is not an aunt." · "The one at the edge has spoiled it. Too near the flash. Nice hands."
 - **Register, find 5.** *Lost on:* banner or clock + the Courier's notice of Lantern Night → "12 NOVEMBER. IRREGULAR. FILED." **On the back of the print** the player may write who is who. No verdict; when all are right she says: "So. You know everybody." On this day nobody can know the man with the cornet.
 - From now on the photograph can be shown to anybody (section 7).
-- **Close.** Askew telephones. "You've sent the Secretary home with his dates, I hear. …I wondered how long you'd be. It took me until the twelfth. There's a leaf pinned in that book. I'd be obliged if you'd leave the pin where it is until Friday's over. I can't stop you." If asked about the handbag: "There was a form in it. I have it. It was wet and it was blank. Not on the telephone."
+- **Close.** Askew telephones. "You've sent the Secretary home with his dates, I hear. …I wondered how long you'd be. It took me until the twelfth. There's a leaf pinned in that book. I'd be obliged if you'd leave the pin where it is until Friday's over. I can't stop you." If asked about the handbag: "There was a form in it. I have it. There was nothing on it but a stain. Not on the telephone."
 - The pin can be pulled at any time (section 12). If it is, she knows. "You've had the pin out."
 - **Hints:** Write down what the picture says about the day. / Who is in it? You have met nearly all of them. / What is each of them *not* holding? *(only from Thursday)*
 
@@ -532,7 +532,7 @@ The Ninth Steps book lies open at her last line, which stops in the middle. The 
 - **Frith.** *Slip:* E. Frith / Umbrella / – / – / Any. · "Your bell's a B flat. It's trying to be." · "An umbrella. It doesn't matter which." · [shown the box] "I don't know that box. It's a nice box. It slides in F." · "Do things ever get *properly* lost here? So that nobody brings them back?" · Where: "The window side. You can hear the water. There used to be a rail." · [shown Friday's notice] "With four hundred people? He was shy."
 - **Truth:** his brother Herbert. There is no ferry any more and the footway is shut, so he leaves him on the last car, which crosses the water. People are honest and hand him in. The next day he cannot bear it and fetches him.
 - **Reasoning:** the same man, the same car, the same window, every second Sunday: nobody loses a thing like that six times. Releasing it solves nothing. Rules 4 and 6 do.
-- **The answer: Form 9,** offered with a reason in its one frame ("because"): the card, or rule 6, or any two old slips' dates, or his own "rail".
+- **The answer: Form 9,** offered with a reason in its one frame ("because"): the card, or rule 6, or any one of the old slips, or his own "rail". *At the foot of the form: Goes across by the last car. Clerk accompanies, unless reserved.*
 - *If released to him* (his name on old and new slip): he takes it, thanks you, and on Wednesday it is back: HIM AGAIN. AGAIN. So is he. If he never signs, line 7 of Friday's form is another article.
 - **After:** signs *E. & H. Frith*. "Friday, then. On the last car. Does anybody go with him?" The form says the clerk does. He puts down threepence. "I always pay for him."
 - **Hints:** He has come for something. Not that. / Look in the drawer under F. / What does he want to happen to it? Read rules 4 and 6.
@@ -540,7 +540,7 @@ The Ninth Steps book lies open at her last line, which stops in the middle. The 
 ### DAY 8 · Tuesday 9 November · grey
 
 **Morning.** The book: *"Tue 9. Reply. It will hold till spring."* **Tilda** (finds 8 and 9, one basket): "Two today. It's never two." A cornet mouthpiece; a brass handle, stamped 27. Both with red.
-The tube: "SCRATCH RECEIVED. FILED." **Tarrant,** for company: "Look at that. The hotel cat." Right across the lid, a long new scratch.
+**Tarrant,** for company: "Look at that. The hotel cat." Right across the lid, a long new scratch. The tube: "SCRATCH RECEIVED. FILED."
 
 #### Case 18 · Six Umbrellas (4 min) — *old acquaintances* · no slip
 Everything Thursday's rain washed off the trams. Six black umbrellas, the labels run to nothing. Five people on the bench, each says one useless thing about a black umbrella. The player simply hands them out. The faces answer.
@@ -559,7 +559,7 @@ Everything Thursday's rain washed off the trams. Six black umbrellas, the labels
 - **Hints:** You know all five. / Look at the handles before you look at the people. / Who eats handles?
 
 #### Case 19 · The Whistle (9 min) — *the one time he told the truth*
-- **Rook.** *Slip:* CAPT. S. ROOK / ONE PARROT / THE HIGH SEAS / THURSDAY / I TAUGHT IT MYSELF. The parrot left on Friday. REFUSED: Friday's slip + his, or the bird's lines + "taught it myself" ("It learned that at an office"). "Put it with the others," he says, content.
+- **Rook.** *Slip:* CAPT. S. ROOK / ONE PARROT / THE HIGH SEAS / THURSDAY / I TAUGHT IT MYSELF. The parrot left on Friday. REFUSED: the parrot's slip + his, or the bird's lines + "taught it myself" ("It learned that at an office"). "Put it with the others," he says, content.
 - **The player files it** in the drawer, under R: a thick wad in capital letters, all REFUSED: a fish kettle, a bishop's gaiters, one half of a tandem. And one in small plain writing, never stamped at all: *Name:* S. Rook, mate. *Article:* **Whistle.** *Where lost:* The Patience. *When lost:* this day last year. (12 November 1902.) *Marks:* **bitten, left side.**
 - **On the top shelf since 1901:** the whistle. PATIENCE. Toothmarks, left side. In the register, line 614: "Shown to the mate of the same boat. Says his is round his neck."
 - He does not claim it. The player puts it in front of him, or the slip. All the capitals go out of him. "Put that back."
@@ -571,7 +571,7 @@ Everything Thursday's rain washed off the trams. Six black umbrellas, the labels
 
 ### DAY 9 · Wednesday 10 November · still
 
-**Morning.** The book: *"Wed 10. 2½. Took it to L.P.O."* (the rest is stuck until evening). **Tilda** (finds 10 and B): a brass whistle, PATIENCE, bitten left, a red cord through its ring (we gave it away yesterday, or its twin still lies on our own top shelf); and a broken piece of steel as thick as a wrist: two thirds of the break brown, one third bright. "That's not a nice one. I don't know why it brought me that." *Request to close:* pin + a page of the book → "RECEIVED."
+**Morning.** The book: *"Wed 10. 2½. Took it to L.P.O."* (the rest is stuck until evening). **Tilda** (finds 10 and B): a brass whistle, PATIENCE, bitten left, a red cord through its ring (we gave it away yesterday, or its twin still lies on our own top shelf); and a broken piece of steel as thick as a man's forearm: two thirds of the break brown, one third bright. "That's not a nice one. I don't know why it brought me that." *Request to close:* pin + a page of the book → "RECEIVED."
 **Lil Dunn** on her way home (or Stott, if she has lost her place), a leather blotter under her coat: "I found it in the stove on the third floor. It hadn't caught. It's good leather. …Somebody *lost* it. Say somebody lost it."
 
 #### Case 20 · The Blame (14 min) — *what a man claims that is not his*
@@ -582,9 +582,10 @@ Everything Thursday's rain washed off the trams. Six black umbrellas, the labels
 - **REFUSED:** any two of: signature on the certificate; practice on the blotter; his true writing.
 - *Traps:* release on certificate + slip (same name) → "SAME NAME." · **Released** for good is not possible: "SIGNATURES DIFFER. RETURNED." and he sits down again.
 - **After:** a long time. "That's not my g." He sits. "Eight months I've not slept, on account of a *g*." He looks at the piece of steel. "That's Seven. That's my pin. …I measured her this morning. She's still up there."
+- [the certificate, shown on any earlier day] "That's my name. I'd sooner not look at it."
 - The slip stays on the counter: *One blame. Refused to E. Vaughan. Held until claimed.*
-- **Pym,** three o'clock, under his own name, with a typed sheet: *"All articles from the Ninth Steps, and one blotter, to be handed to bearer. By order, A. Clough, General Manager."* He sees Vaughan on the bench. · [asked about the blotter] "It was not in the stove. One thought of where things are taken."
-- **REFUSED (the order):** rule 1 + "to bearer"; "one blotter" + "in the stove", or + the blotter's empty tag (nobody has told him we have it); *Dear Mother* + Pym's slip from Friday. *If it is released all the same,* he gets as far as the door with the basket. The pin lies on top. He puts it all back.
+- **Pym,** three o'clock, under his own name, with a typed sheet: *"All articles from the Ninth Steps, and one blotter, to be handed to bearer. By order, A. Clough, General Manager."* He sees Vaughan on the bench. · [asked about the blotter] "It was not in the stove. One thought of where things are taken." · [shown the photograph] "One has not sat for that."
+- **REFUSED (the order):** rule 1 + "to bearer", or + any name in the *Owner* column; "one blotter" + "in the stove", or + the blotter's empty tag (nobody has told him we have it); *Dear Mother* + Pym's slip from Friday. *If it is released all the same,* he gets as far as the door with the basket. The pin lies on top. He puts it all back.
 - **After:** Vaughan: "Why didn't you ask him to sign it himself?" Pym: "He would have asked what was wrong with the bridge." He looks at the piece of steel. "It was said that it would hold till spring. It *was* spring. When it was said." He reads the slip on the counter. "That is still here, then." He goes, and not back to the office.
 - **Register:** *Lost at,* for all finds: pin + field book ("pin 7", "E. span") → "CORPORATION BRIDGE. FILED." Photograph + handle 27 → "CAR 27. FILED. WHERE WAS THE CAR?"
 - **Evening:** the page lets go of its second half: *"They would not have it from me."*
@@ -592,24 +593,24 @@ Everything Thursday's rain washed off the trams. Six black umbrellas, the labels
 
 ### DAY 10 · Thursday 11 November · very quiet
 
-**Morning.** The book: *"Thu 11. 2⅝. Old rust two thirds through. Will not see the week out."* By tube, three things one after another:
+**Morning.** The book: *"Thu 11. 2⅝. Old rust two thirds through. Will not see the week out."* By tube and post, two things one after another:
 - the request: "**GRANTED. WITH EFFECT FROM MONDAY 15 NOVEMBER. PAINTERS TO BE INFORMED.**" (Without the player's request it is Vaughan's: the same answer.)
-- tomorrow's transfer form: car 27, 11.40 p.m. **Forty numbered lines, 27 filled.** *Passengers: carried. Clerk accompanies, unless reserved. List closed at noon today; additions by Form 9 only. Tied or boxed counts as one.*
 - a parcel from Stores: "*String, white: discontinued. String, red, one reel. Sign.*" The white ball ran out yesterday.
 
-One article comes in, nobody saw who left it: a plaster cat, on the step. Line 28. The player tags it. It is the first red knot the office has ever tied, and it is the same knot as the twelve others on the shelf. Nobody says anything.
+One article comes in, nobody saw who left it: a plaster cat, on the step. The player tags it. It is the first red knot the office has ever tied, and it is the same knot as the ten others on the shelf. Nobody says anything.
 At eleven the trams stop for two minutes. Nobody says anything about that either.
-Nobody on the bench all day. If the player rings up the people of the photograph, they all have their reasons (section 8); one does not cancel Lantern Night because of a cigarette case. **Vaughan,** by telephone, to anybody who wants the bridge shut now: "It wants a second signature. His." And: "That book has me writing at ten past nine on Friday. So she stands till then."
+At noon the tube brings tomorrow's transfer form: car 27, 11.40 p.m. **Forty numbered lines, 28 filled,** the plaster cat last. *Passengers: carried. Clerk accompanies, unless reserved. List closed at noon today; additions by Form 9 only. Tied or boxed counts as one.*
+Nobody on the bench all day. If the player rings up the people of the photograph, they all have their reasons (section 8); one does not cancel Lantern Night because of a cigarette case. **Vaughan,** by telephone, to anybody who wants the bridge shut now: "It wants a second signature. His." And: "There's one more page in that book, stuck, and it's got my pencil on it. So she stands till I've written it."
 **Tilda** at the side window, quick: a grey glove, left hand, pearl button, thumb mended (find C). "One glove. No good to anybody, one glove. …Nothing else today." She does not take the biscuit. *Owner:* thumb + Pym's glove. There is no thread on it.
 
 #### Case 21 · Nothing Today (8 min) — the second re-reading
 - **At dusk Tilda** comes in by the street door, which she never does, and sits on the bench like a claimant. "I'm not selling. I'm just sitting."
 - The china hand hangs on its bootlace round her neck. Out of her coat pocket hangs a red thread, dripping.
 - *Show* her the thread, or "Nothing else today" + the thread. She opens her fist: the same china hand, wet, a red string on it. "I had it when they found me. It's the only thing I had." · "It doesn't bring rubbish. It brings what's *going*. A hat pin, a dog's collar. I never told her I'd noticed. …I've been selling you people. Tuppence each." · "So that's me, then."
-- Nobody contradicts her. The player opens the book. *Owner:* Tilda Quay. ***Lost by:*** eleven dittos, and a place for the twelfth.
+- Nobody contradicts her. The player opens the book. *Owner:* Tilda Quay. ***Lost by:*** a column of dittos (eleven, if every owner has been found), and a place for the next. The lines of this book have no third stamp, and this one must be filed before the lamp goes off.
 - **LOST BY THIS OFFICE:** the old knot on any find + the knot on the plaster cat, or + the red reel, or + rule 7; or the tagged handle in the crate in the photograph + our knot. The player's pencil goes through the dittos, one after another. → "LOST PROPERTY OFFICE HAS LOST PROPERTY. FILED."
 - **Whoever filed it earlier** (any day, on the knot alone → "OUR STRING IS WHITE. HELD OVER.") gets it back when the reel is signed for: "FILED." Then the book lies open when Tilda comes in, and it is she who reads.
-- **Tilda** looks at the page, at the reel, at the knot. "That's your knot." … "That's not me in the river." She holds up the wet one. "That's that in the river." She thinks. "What do you want to go and lose it for?" A very long time. She lifts the bootlace over her head and puts the dry one beside the wet one. "You'd better give it back."
+- **Tilda** looks at the page, at the reel, at the knot. "That's your knot." … "That's not me in the river." She holds up the wet one. "That's that in the river." She thinks. "What do you want to go and lose it for?" A very long time. She takes the dry one off the bootlace, puts the bootlace back on, and lays it beside the wet one. "You'd better give it back."
 - She reads the transfer form upside down. "It says passengers." She eats the biscuit. Lamp off.
 - **Askew,** by telephone: "There was a couple on that boat, with a child. I have always wondered where they were going. At that hour there was nothing on this side but the gasworks. …I once didn't tell somebody something. I said it was for their good. Good night."
 - **Hints:** She said nothing today. Look at her pocket. / What has every one of them got tied to it? All but three. / Who ties knots like that?
@@ -620,14 +621,14 @@ Nobody on the bench all day. If the player rings up the people of the photograph
 
 ## 10. The last Friday (35 to 40 min)
 
-**Morning.** The book's last page: *"Fri 12. Signed it over, 9.10 p.m."* **Tilda** (find 12): a brass nameplate, NINTH, red string through the screw hole. "It's got your name on." The desk still says W. ASKEW. The Courier: programme for tonight; Sir Aubrey Clough cuts the ribbon at midnight, the public walks out to the middle of the bridge.
+**Morning.** The book's last page: *"Fri 12. Signed it over, 9.10 p.m."* **Tilda** (find 12): a brass nameplate, NINTH, red string through the screw hole. "It's got your name on." The desk still says W. ASKEW. The Courier: programme for tonight; Sir Aubrey Clough cuts the ribbon at midnight, the public walks out to the middle of the bridge. Purvis fetches the register for his glass case.
 On the desk: the transfer form with its **forty numbered lines, 28 filled, twelve empty**, the pad of Form 9, the telephone, the people's cards. A first try to put the finds from the shelf on the form: "NOT YET LOST. CANNOT BE SENT." To hand one to its owner: "NOT YET LOST. CANNOT BE CLAIMED."
 
 **What the player has to see.** Twelve empty lines; twelve things of living people with our string on them. *Forty pieces reserve the car. A reserved car carries no passengers.* (And: SERVED is RE-SERVED; the ticket has no hole; in the photograph every hand is empty.)
 
-**Why the car has to go at all.** **Dot** looks in first, on her way to the early shift, before anybody has signed anything: "What've I got tonight? Twenty-eight. Then I'm carrying." · "If I don't take her, Perce does. If nobody does, it's the six-ten tomorrow, full by the Harbour." · Vaughan, whenever he is asked: "It'll be tonight. It's only a question of what's on it."
+**Why the car has to go at all.** **Dot** looks in first, hours before her shift, before anybody has signed anything: "What've I got tonight? Twenty-eight. Then I'm carrying." · "If I don't take her, Perce does. If nobody does, it's the six-ten tomorrow, full by the Harbour." · Vaughan, whenever he is asked: "It'll be tonight. It's only a question of what's on it."
 
-**Form 9.** The player persuades six, one after another, in any order, each with one picture in the frame ("because"). The others bring one another. A form signed before Friday counts. *Accepted from everybody:* the thing's own river find, or that person's part of the photograph, or the open page *Lost by: this office*. Anything else gets a friendly no in their own voice.
+**Form 9.** The player persuades six, one after another (Pruett last; Nora does not come back until Vaughan has signed; the rest in any order), each with one picture in the frame ("because"). The others bring one another. A form signed before Friday counts. *At the head of every Form 9 stands: One article to an owner.* Tarrant, asked for buttons instead: "I've eleven gross. Not one of them's got your string on." Anybody outside the twelve: "I would. But it isn't mine you've got on that shelf." *Accepted from everybody:* the thing's own river find, or that person's part of the photograph, or the open page *Lost by: this office*. Anything else gets a friendly no in their own voice.
 
 | | Also accepted | What they say |
 |---|---|---|
@@ -645,7 +646,7 @@ On the desk: the transfer form with its **forty numbered lines, 28 filled, twelv
 | **Winifred Askew** | eight o'clock, by the street door, for the first time | She looks at the lamp, at the shelf, at the clerk. "These, I think. Somebody will have to see me to the car." Takes off the spectacles. Signs beside the line. |
 | **The clerk** | the evening post: the nameplate, brand new | The player ties the string. |
 
-With every thing its phrase joins the music (design, 17). Every thing gets its red knot from the player's own hand.
+With every thing its phrase joins the music (design, 18). Every thing gets its red knot from the player's own hand.
 **Hints:** Count the lines. / Look at the picture again. What is nobody holding? / Form 9. Ask them. Take the wet one with you.
 
 **The stand, eleven o'clock.** Car 27, crates, the hill going down between the houses to the water, lanterns everywhere below. A dozen passengers wait at the stop with theirs. On the rail of the car twelve hooks; Askew hangs up eleven lanterns and keeps one in her hand. On its label: *Kit Hallam, 4.* "That one stays here."
@@ -653,9 +654,9 @@ With every thing its phrase joins the music (design, 17). Every thing gets its r
 1. *Forty.* Dot adds up. "Twenty-eight on the list and twelve on the pad. Forty. I'll be blowed." She fetches the plate out of the cupboard herself and hangs it on the car: **RESERVED**. The passengers groan. It is the best sound of the night.
 2. *The photograph.* Zofia: "Everybody there. It is the light." They shuffle together. The clock says 11.34. Flash. For a moment the screen is the picture we have had since Saturday, and there is no difference. (The third window: nobody saw him get in, everybody was looking at Zofia.) The camera gets its string.
 3. *A cat.* Loading. "…thirty-eight, thirty-nine, and a cat." It is sitting on line 6: *Umbrella, grey, held since 3 March.* Askew: "That is an umbrella." Dot: "It is not." It is lifted off. **Thirty-nine.** Dot reaches up for the plate. "I can't. It's forty or it's passengers." The passengers pick up their bags.
-4. *The thirteenth.* The player needs the **glove without string** (nobody surrendered it, so somebody was wearing it) or the **face in the third window.** Show either to anyone, or click the window. If the player waits, Dot walks through the car all the same: "I've never let one go without." Pym sits in the third window with his ticket on his knee. "It is quite all right. One has a ticket." · "If somebody from the office is on it, it will *have* to hold." Vaughan gets in and sits down opposite. "She's a bridge, Mr Pym. She doesn't know who's on her."
+4. *The thirteenth.* The player needs the **glove without string** (nobody surrendered it, so somebody was wearing it) or the **face in the third window.** Show either to anyone, or click the window. (Anything a bystander surrenders is accepted: "Forty. I've still to walk through her. I've never let one go without." Pym's glove is then the forty-first.) If the player waits, Dot walks through the car all the same: "I've never let one go without." Pym sits in the third window with his ticket on his knee. "It is quite all right. One has a ticket." · "If somebody from the office is on it, it will *have* to hold." Vaughan gets in and sits down opposite. "She's a bridge, Mr Pym. She doesn't know who's on her."
    Pym: "**I** signed it. It's my g." Vaughan: "I know. It's a better g than mine." He gets out. One glove stays on the seat. (*"Then sign Sir Aubrey's name and shut the thing!"* Pym: "I have given that up.")
-5. *Forty.* He looks at the other glove. "It's no use on its own." The player ties the string on. Dot lets go of the plate.
+5. *Forty.* He looks at the other glove. "It's no use on its own." He signs the last Form 9. The player ties the string on. Dot lets go of the plate.
 6. *The hill.* The street has to be kept clear. The people from the small cases stand along the kerb with their lanterns (section 14). Norman Crisp sets the points; he has watched it done since September. Silas Sims, for once with all his teeth: "**STAND BACK! SIDNEY! STAND BACK!**" and four hundred people stand back.
 7. *The chock.* A wedge of wood on a rope. The player pulls it. 11.49.
 8. The car goes by itself, lit and empty, past every lantern there is; past Sir Aubrey with his scissors ("It'll—"); out on to the bridge; slows where it rises. 11.52. The lights go out all at once, and so does the music.
@@ -674,10 +675,10 @@ Tilda and Maud cannot get home and sleep on our bench.
 - **Frith:** "He's in, then." He laughs till he has to sit down.
 - **Askew** puts on her spectacles, mended, one lens cracked, and looks at the clerk for a long moment. She unscrews her own nameplate herself. NINTH.
 
-**The last article.** Everybody has gone. Askew has not. "There's one left." From the top shelf the parcel: a child's red coat. The black handbag. The register of 1901, line 612. If the pin is still in, she pulls it. Out of her own bag she takes an old folded form and lays it down. "It was in the handbag. It was wet and it was blank. I've not unfolded it since."
-The player unfolds it. The same form as on the first morning, and blank. The lamp goes down on the desk, low, and the pencil comes up out of the paper (section 12).
+**The last article.** Everybody has gone. Askew has not. "There's one left." From the top shelf the parcel: a child's red coat. The black handbag. The register of 1901, line 612. If the pin is still in, she pulls it. Out of her own bag she takes an old folded form and lays it down. "It was in the handbag. It was wet and there was nothing on it but a stain. I've not unfolded it since."
+The player unfolds it. The same form as on the first morning, with nothing on it but a faint violet stain. The lamp goes down on the desk, low, and the pencil comes up out of the paper (section 12).
 The lower half has been empty for twenty-five years: two frames and room for a stamp.
-**RELEASED:** the line about the thumb + **the clerk's own left hand**, which has been lying on every paper since the first morning.
+**RELEASED:** the line about the thumb + **the clerk's own left hand**, which has been lying on every paper since the first morning. This slip has no third stamp. Coat, leaf or line 612 + the form → "THAT IS WHAT CAME IN. WHERE IS IT NOW?", from the first query on.
 "FILED."
 Askew: "I could have told you your name any day these twenty-five years. I'd have had to tell you they looked and said no."
 The player turns the form round and pushes it across. She reads it. She says nothing. She puts two biscuits on the counter. Lamp off.
@@ -685,7 +686,7 @@ The player turns the form round and pushes it across. She reads it. She says not
 
 **Sunday.** No words but these. The Ninth Steps, a small boat, Rook in a clean collar selling tickets. He looks at the clerk, and at the little red coat over the clerk's arm. "One and a half," he says.
 Eastside. A laundry. Maud Pell opens a door at the back. Two little beds, one jumped to matchwood, one new. The player lays the coat on the new one.
-*Credits, over the photograph, with two lines of news from everybody whose slip had good grounds. After them, Monday: the bell sticks. The street door. Tilda, who has never used it but once, comes in and hangs up her coat.*
+*Credits, over the photograph, with two lines of news from everybody whose slip had good grounds. After them, Monday: the bell sticks. The street door. Tilda, who has hardly ever used it, comes in and hangs up her coat.*
 
 ## 12. Texts of 1901 and other papers
 
@@ -698,7 +699,7 @@ Eastside. A laundry. Maud Pell opens a door at the back. Two little beds, one ju
 | 613 | Thu 7 | Boot, gent's, left. Wet | Ninth Steps | |
 | 614 | Fri 8 | Whistle, brass, PATIENCE. Wet | Ninth Steps | *Shown to the mate of the same boat. Says his is round his neck.* |
 | 615 | Sat 9 | Basket, eggs, eleven | Ferry | claimed 9 Nov. *Mrs Truss.* "There were twelve." |
-| 616 | Mon 11 | Handbag, lady's, black. Comb, key, one of our forms, blank. Wet | Ninth Steps | *Form taken out to dry. W.A.* |
+| 616 | Mon 11 | Handbag, lady's, black. Comb, key, one of our forms, nothing on it but a stain. Wet | Ninth Steps | *Form taken out to dry. W.A.* |
 | 617 | Mon 11 | Umbrella, lady's | Ferry | claimed 12 Nov, noon. *C. Dace* |
 | | Tue 12 | *Closed at six. After six, knock.* | | |
 | 618 | Wed 13 | Lifebuoy, PATIENCE | Harbour | |
@@ -736,7 +737,7 @@ Josiah Purvis, master · John Bell, stoker · William Orr, seaman · Harold Loma
 11 Trombone slide, no trombone · 12 Bath, tin · 13 Violin case containing fishing rod · 14 Beard, theatrical · 15 Scales, grocer's · 16 Picture of a cow · 17 Chessmen, black only, boxed · 18 Perambulator wheel · 19 Bishop's gaiters · 20 Parcel, "Do not open". Opened · 21 Left boots, four, tied · 22 Bird cage, empty ·
 23 Bowler hats, stack of four · 24 Dinner bell · 25 Half a tandem · 26 Wreath, "With sincere regret" · 27 Accordion, wet · 28 Plaster cat
 
-*Saturday's new tags, on the desk among the hand-backs:* Guy, stuffed. Last 4. Fare not paid. · Scissors, silver, on ribbon. The bridge.
+*Saturday's new tag, on the desk among the hand-backs:* Scissors, silver, on a ribbon. The bridge, west end.
 
 ## 13. How the big mystery can be solved
 
@@ -786,7 +787,7 @@ A brilliant player can know on day 6 that nobody dies. The game lets them act: *
 |---|---|---|
 | Silas and Sidney Sims | always (he has to shout) | – |
 | Tom Gadd | always; in a coat if one was given | shivering |
-| Violet Strand and her sailor | ring given, or Nora's ring brought back | a gap |
+| Violet Strand and her sailor | she always; he if a ring was given or brought back | she stands alone |
 | Ned Cope, in the hat | hat good or mended | a gap |
 | Lil Dunn, Cyril Stott | Lil always (Alfie's mother); Stott if refused | one lantern instead of two |
 | Basil and Ivy | they found each other (either way) | – |

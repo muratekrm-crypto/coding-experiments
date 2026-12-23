@@ -439,3 +439,95 @@ L = line in story-bible.md, D = line in design.md. I ran the calendar dates, day
 - Photograph + handle proves the car, not the bridge.
 - After-lines quote grounds the player may not have used.
 - Gloves, palm and lips must stay available on the People cards.
+
+
+---
+
+# Second check (of version 2)
+
+I read the bible twice. The 1901 and 1926 dates I checked by script all hold. The third re-reading and the first naming of the thumb hold too. No files changed.
+
+## A. Breaks fairness, logic or the ending
+
+1. **Field book, Wed 3, "Fetched my bag."** This is false if the bag went to Hill, or to nobody (then he gets it on Friday). The river's book would lie. Section 6 also lacks the "Cold." that Day 3 has. → Both places: *"Wed 3. Cold. 2⅛. / Asked after my bag."*
+
+2. **Thursday, Vaughan: "That book has me writing at ten past nine on Friday."** That page only opens on Friday morning. → "There's one more page in that book, stuck, and it's got my pencil on it. So she stands till I've written it."
+
+3. **Thursday's transfer form.** It comes in the morning with 13 lines free and closes "at noon today". A quick player fills it from the ninety-day shelf and Friday is over. → Cut it from the morning tube ("two things"). After the two minutes' silence add: "At noon the tube brings tomorrow's transfer form: car 27, 11.40 p.m. **Forty numbered lines, 28 filled.** *Passengers: carried. Clerk accompanies, unless reserved. List closed at noon today; additions by Form 9 only. Tied or boxed counts as one.*"
+
+4. **Friday: why these twelve treasures?** Any Form 9 counts, and Tarrant has a case full of buttons. → Print on Form 9: "*One article to an owner.*" Tarrant, asked for buttons: "I've eleven gross. Not one of them's got your string on." Anybody outside the twelve: "I would. But it isn't mine you've got on that shelf."
+
+5. **Friday, step 3, thirty-nine.** The natural move is that any bystander surrenders anything. The text accepts only Pym's glove. → Add to step 4: "Anything else surrendered here is accepted: 'Forty. I've still to walk through her. I've never let one go without.' Pym's glove is then the forty-first." (Rule 6 says "forty or more".) Step 5 also needs "Pym signs the last Form 9", because the list is closed.
+
+6. **"The stand, eleven o'clock. Car 27".** Section 2 has the last car arriving from Eastside at 11.15. Pruett would need his handle and Dot her punch to bring it, and both are already surrendered. → Section 2: "On the second Friday of the month it takes the consignment. Then it is car 27, which stands on the siding from six in the evening to be loaded, and the late crew have no other run that night." Section 10: Dot looks in "hours before her shift", not "on her way to the early shift".
+
+7. **The last claim.** The first pairs everybody will try lie on the desk: "Red coat" + the coat, and "one child, about four" + the pinned leaf. Neither has an answer, and by the general rule a third stamp passes with junk. → Add: "This slip has no third stamp. Coat, leaf or line 612 + the form → 'THAT IS WHAT CAME IN. WHERE IS IT NOW?', from the first query on."
+
+8. **Watch: RELEASED on "rule 1 + June".** The three slips and the wall solve it without opening the watch, and June is only her word. → Delete that pair; keep rule 1 + the lowest line. Trap: rule 1 + June → "SAID, NOT SHOWN."
+
+9. **Hat: RELEASED on J.C. + "J.C. in gilt".** The slip matches at first glance, so nobody needs the paper or the trying-on. → Slip marks: "None that need be looked at." Marks line: "It's quite plain. You needn't turn down the band." Delete the pair from RELEASED. J.C. + S. Rook may still refuse Rook.
+
+10. **Ring: Violet knows "Tuesday".** The notice gives only "Line 2"; the tag says Tue 26 Oct. A stubborn player has a real ground for her. → Notice: "FOUND, Line 2, Tuesday: lady's gold ring, engr. N. & I. 14.6.84."
+
+11. **Toy, player will not touch it.** If Alfie breaks it himself, "Damaged by: this office" is false. → "(A player who will not touch it: Alfie pushes it across to the other one, and the step catches on the brass edge of our counter.)"
+
+## B. Would irritate an attentive player
+
+1. **Maud's two beds** hang on "[asked twice why a man of forty comes to a widow]". No verb can ask that, and Sunday depends on it. → Slip name: "M. Pell, Pell's Laundry, 11 Chandler Street". Put the speech under her empty *Where*, opening: "At home, I suppose. It's a big house. There were two little beds…"
+
+2. **Rule 4, "An owner may surrender".** The punch and handle 27 are Corporation property, as the Keys case has just taught. → "An owner, or the hand it was issued to, may surrender an article on Form 9."
+
+3. **Rules 5 and 6 collide.** If all unclaimed articles go monthly, nothing ever lies here ninety days. → Rule 6: "On the second Friday of the month surrendered articles, and those unclaimed that the Registry lists, go across…"
+
+4. **Suitcases: "or his slip".** His slip does not mention the boat, yet Ivy reads "Till it *went*?" → Slip where: "the 9, coming home from the boat". Shown the slip only: "From the *boat*?"
+
+5. **Lines said after showing.** Tom's "From my dad" is accepted against him; Pruett's "That's not finished" is spoiled. The design says nothing said afterwards counts. → "What somebody says about a thing after seeing it never counts for them. It may count against them."
+
+6. **SERVED has no register answer,** though the chip can be matched, and nothing leads to the closed cupboard. → Case 15: "Zofia uses the closed cupboard; the plate hangs inside its door." *Owner, find A:* chip + chip → "OURS. STILL ON ITS HOOK. FILED."
+
+7. **Pym shown the photograph.** Everybody will show him the grey glove on Wednesday. No line exists. → "One has not sat for that."
+
+8. **Case 21 has no lock,** but Friday needs the line. → "Register lines have no third stamp. *Lost by: this office* must be filed before the lamp goes off."
+
+9. **"the same knot as the twelve others on the shelf".** On Thursday morning there are ten. → "the ten others". Likewise "eleven dittos" is only right if the player wrote one for the spectacles, whose owner may never have been found. → "a column of dittos (eleven, if every owner has been found)".
+
+10. **Frith's Form 9 has one frame,** but "any two old slips' dates" is accepted. → "any one of the old slips". Also "The form says the clerk does": the transfer form is three days off. → Print at the foot of Form 9: "*Goes across by the last car. Clerk accompanies, unless reserved.*"
+
+11. **Friday's order.** It says "in any order", yet Vaughan signs at 9.10, Nora returns at ten and Pruett is last. → "Pruett last; Nora does not come back until Vaughan has signed; the rest in any order."
+
+12. **Alfie: "Mum's on nights."** Lil stands on the hill that night, and in the wrong branch works at the laundry. → "Mum's walking down with a lantern. Mr Pruett's minding me."
+
+13. **The twelfth lantern.** Askew holds it before the flash, but the photograph's list omits it. → Askew's row: "a lantern in her hand, the label turned away".
+
+14. **Coat: trying it on has no answer** (Tom's sleeves, Pruett "like a door"), and everybody will stamp it. → Trap, both ways: "COATS HAVE FITTED THE WRONG MAN BEFORE."
+
+15. **Ninth Steps book: hat pin lost at "Line 2".** That line never touches the river, so the one table that teaches the rule breaks it. → "Harbour". For the duck handle "Ferry Hill" → "Second Steps".
+
+16. **Violet's lantern.** The player who decided rightly but gave no brass ring gets a gap; the one who gave her Nora's ring does not. Section 14 calls gifts only kindness. → "Violet | always; her sailor if a ring was given or brought back | alone".
+
+17. **Ring, wrong branch, "Thu".** His ship comes in on Thursday, and she already reports it that day. → "Fri".
+
+18. **Watch, wrong branch** exists only for Rose. → Enid, Fri: "There is an earlier hand under mine." Harry: Sat, by post, no letter: "*It seems to be everybody's.*"
+
+19. **Photograph: "She has kept it wet since yesterday."** We had the film. → "Her answer came last night: *Keep it wet. I come tomorrow.* It has stood in our basin."
+
+20. **Suitcases sent on only: "both come for umbrellas".** All six umbrellas are accounted for, and the Registry counts seven with the cat. → "both come to hand back our string".
+
+## C. Small
+
+- **Section 5, "the other twenty-eight pieces… nor does Pym's right glove"** counts the glove twice. → "twenty-seven".
+- **Tilda** gives up the hand with its bootlace, but wears the lace in the photograph. → "She takes the dry one off the bootlace, puts the bootlace back on, and lays it beside the wet one."
+- **"(design, 17)":** the music is in 18. Design 17 still says "Until the eighth day", and design 5's table has the old days.
+- **Section 4, "When the list of the dead is printed, she learns whose child".** Her leaf already knows on the 13th. → "On the 13th, when the list is printed".
+- **Tue 9:** the tube says SCRATCH RECEIVED before Tarrant shows the scratch. Swap them.
+- **Parrot slip, "Friday's slip":** in the Oriel branch it left on Saturday. → "the parrot's slip".
+- **Card, "He looks in at four":** the Toy starts at four. → "at three".
+- **Pin "as thick as a wrist":** 2⅝ as two thirds makes four inches. → "as a man's forearm".
+- **Register of 1901:** no line lets it leave. → Friday morning: "Purvis fetches the register."
+- **Guy, tagged on Saturday 13:** eight days late. → Move to Saturday 6.
+- **Epilogue, "has never used it but once":** she also used it on Friday night. → "hardly ever".
+- **Certificate shown to Vaughan before Wednesday:** no line. → "That's my name. I'd sooner not look at it."
+- **Pym's order:** rule 1 + any name in the *Owner* column is as good as "to bearer". Accept it.
+- **Same voice:** Violet "I believe you have a ring of mine", Harry "I believe you have a watch of mine". → Harry: "Silver watch, with a lid. Engraved. 'From his own'—"
+- **History, not sure:** copying pencil was sold as indelible; water turns it violet, it does not vanish. → "the dye has run to a faint violet stain, the groove has stayed"; Askew: "It was wet and there was nothing on it but a stain." The form then is not quite "blank".
+- **Not sure:** with the pin pulled, "Ours is here" plus Rook's fares tell a sharp player on Tuesday 9 where the couple were going. The thumb still lands, but section 1's "What nobody guesses" is too hopeful. No change needed.
