@@ -11,6 +11,12 @@ export interface SettingValues {
   fieldOfView: number;
   /** 1 is normal. */
   mouseSpeed: number;
+  /** Pushing the mouse away looks down. */
+  invertLook: boolean;
+  /** Turning the wheel towards oneself makes things more. */
+  invertWheel: boolean;
+  /** The cursor stays and is the aim, instead of the mouse turning the view. For trackpads, and where a page may not have the mouse. */
+  freeCursor: boolean;
   /** One press starts and another one ends what is otherwise done by holding a button. */
   toggleHolds: boolean;
   /** Overlays that can be read without telling red from green. */
@@ -35,6 +41,9 @@ export const DEFAULT_SETTINGS: SettingValues = {
   headMovement: true,
   fieldOfView: 58,
   mouseSpeed: 1,
+  invertLook: false,
+  invertWheel: false,
+  freeCursor: false,
   toggleHolds: false,
   colourSafe: false,
   captions: false,

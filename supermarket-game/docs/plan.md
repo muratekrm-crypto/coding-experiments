@@ -2,7 +2,7 @@
 
 Everything that has to be done, in order, with proof for each step. A new session can carry on from this file alone: read `brief.md`, then this file from the top, then continue with the first open task whose dependencies are done.
 
-**Now:** milestone 1, foundation. A01, A02, A03, A05, A09, A10, A11, A13, A14, A15, A16, B02, B13 and the first part of B12 are done; A11 is merged with its second round, the first state of A06 is merged too (skeleton, 33 clips, Greet and Fenwick; faces, wardrobe and other bodies follow). Running since 23 December 2026: A04, A06, A07, A08, A12, B03, B04, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, B01 to B19, C01 to C19, D01 to D19, E01 to E18, F01 to F11, G01 to G14, H01 to H19, I01 to I15 and J01 to J17 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, E01 to E03 `E01-03.md`, E15 to E17 `E15-17.md`, F09 and F10 `F09-10.md`, G07 and G08 `G07-08.md`, G11 to G13 `G11-13.md`, H06 and H07 `H06-07.md`, H11 to I14 in pairs and threes, all of J in `J.md`, all reviews use `critic.md`). Those of milestones 2 to 9 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
+**Now:** milestone 1, foundation. A01, A02, A03, A05, A08, A09, A10, A11, A13, A14, A15, A16, B02, B13 and the first part of B12 are done; the first state of A06 is merged too (skeleton, 33 clips, Greet and Fenwick; wardrobe and other bodies follow). Running since 23 December 2026: A04, A06, A07, A12, B03, B04, B06, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, B01 to B19, C01 to C19, D01 to D19, E01 to E18, F01 to F12, G01 to G14, H01 to H19, I01 to I15 and J01 to J17 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, E01 to E03 `E01-03.md`, E15 to E17 `E15-17.md`, F09 and F10 `F09-10.md`, G07 and G08 `G07-08.md`, G11 to G13 `G11-13.md`, H06 and H07 `H06-07.md`, H11 to I14 in pairs and threes, all of J in `J.md`, all reviews use `critic.md`). Those of milestones 2 to 9 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
 **Decided while building:** prices belong to products, not to slots (A01). Boxes show front and right side on their label picture and repeat them behind (`LabelArea` in `src/data/types.ts`). Whatever is ordered before going to bed arrives next morning, every day of the week (A10). A product id is brand + name.
 **Published build:** none yet. *(Artifact link, slug and version go here.)*
 
@@ -89,7 +89,7 @@ Level 4 · after: A02, A06 · **doing**
 **Check.** 60 people in at most 6 draw calls and 2 ms of script per frame here. Strips: start, walk, turn, stop, reach, return, at three speeds; foot drift under 2 cm.
 
 #### A08 First person
-Level 4 · after: A02 · **doing**
+Level 4 · after: A02 · **done** (1132 tests; 575 m along all furniture with real events in both ways of looking, never inside anything, never slower than geometry allows; 0.08 ms per picture. Nobody has felt it in real time yet: the first published build shows. The verbs at the till are plain until B08)
 **Goal.** Being there: input with rebinding, pointer lock and the free cursor when it is refused, camera with weight, crouch, collision with furniture and people, one interaction system with targets, prompts and hold actions, carrying.
 **Files.** `src/game/{input,camera,move,interact,carry}/**`, `tests/game/**`.
 **Check.** With real events: walk round the shop without getting stuck, along furniture edges at every angle, aim at each kind of target. The same tour with pointer lock refused. Prompt and highlight change in the same frame as the aim.
@@ -181,7 +181,7 @@ Level 4 · after: A06, A07 · **todo**
 **Check.** Portraits at 1.5 m, line-up at 8 m told apart by an agent from silhouettes, strips of each walk.
 
 #### B06 Hands
-Level 4 · after: A05, A08 · **todo**
+Level 4 · after: A05, A08 · **doing**
 **Goal.** The player's arms and hands: model, finger skeleton, poses and moves for carrying, pouring, scanning, coins, lever, tag, broom handle, glasses; they lag, settle and react.
 **Files.** `art/hands/**`, `src/render/hands/**`, `src/stages/hands.ts`.
 **Check.** Strips of every action from the player's eye. Fingers touch what they hold. No clipping at any field of view from 50 to 80.
@@ -561,8 +561,12 @@ Level 3 · after: E18 · **todo**
 Level 3 · after: E18 · **todo**
 **Goal.** Papers that sell in the morning and foretell the day after, returns, postcards, stamps. **Files.** `src/sim/systems/kiosk.ts`, `src/data/dept/kiosk.ts`. **Check.** What the paper says comes true.
 
+#### F12 Labels in memory
+Level 4 · after: E18, before F07 · **todo** (added on 23 December 2026: A04 measured 217 of 260 MB with 54 products)
+**Goal.** 180 products in one shop inside the texture budget: labels compressed in the graphics memory, also those drawn at run time, layers used again. **Files.** `src/render/goods/{labels,layers}.ts`, `src/label/build/**`, `tests/goods/memory*`. **Check.** 360 layers below 260 MB for everything; compressed and uncompressed cannot be told apart at 0.6 m; no frame dropped when a label arrives.
+
 #### F07 Labels II: sweets, drinks, frozen, kiosk
-Level 3 · after: C08 · **todo**
+Level 3 · after: C08, F12 · **todo**
 **Goal.** The remaining labels of these departments, about 49. **Check.** As C08.
 
 #### F08 Children, prams, wheels

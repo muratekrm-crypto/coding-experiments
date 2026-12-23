@@ -5,12 +5,14 @@
 import type { Module } from './app';
 import { createSound } from './audio/module';
 import { createMusic } from './audio/music';
+import { createFirstPerson } from './game/module';
 import { picture, view } from './render/view';
 import { createSaving } from './save/module';
 import { createInterface } from './ui/module';
 
 export const modules: Module[] = [
   // Input and first person: src/game
+  createFirstPerson(),
 
   // Pictures: src/render
   view, // first: light, building, camera

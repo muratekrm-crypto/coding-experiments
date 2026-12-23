@@ -1,6 +1,6 @@
 /**
  * Doors that people walk through. The one to the street has a bell on its inner side: glad when somebody comes in, calm
- * when they go. The player's own way through the front is still seen in walking.ts.
+ * when they go. For the player the leaf itself says when: src/game/door.ts.
  */
 import type { SimContext } from '../../sim/types';
 import type { Hit, SoundMap } from '../rules';
@@ -21,6 +21,13 @@ function placeOf({ derived }: Pick<SimContext, 'derived'>, id: string): Spot | n
 export function bell(at: Spot, way: 'in' | 'out'): Hit {
   const isIn = way === 'in';
   return { sound: isIn ? 'bell_glad' : 'bell_calm', at: { ...at, y: 2.4 }, bell: isIn ? 89 : 84, gap: 0.8, caption: isIn ? 'The shop bell' : 'The shop bell, softly', weight: 1 };
+}
+
+/** The same door when the player walks through it, for whoever moves its leaf: it begins to open, meets the bell, falls shut. */
+export function doorSounds(id: string, what: 'opens' | 'rings' | 'shuts', way: 'in' | 'out'): Hit[] {
+  const at = { x: 6.5, y: 1.2, z: 0 };
+  if (what === 'rings') return BELLS.has(id) ? [bell(at, way)] : [];
+  return [what === 'opens' ? { sound: 'door_open', at, gap: 0.4, db: -2 } : { sound: 'door_close', at, gap: 0.4, db: -3 }];
 }
 
 export const doors: SoundMap = {

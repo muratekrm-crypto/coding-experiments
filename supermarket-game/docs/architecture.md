@@ -256,7 +256,7 @@ Modules are listed in `src/modules.ts`, one line each. A module may offer an int
 
 **Address.** `?stage=goods` opens a review page (`src/stages/goods.ts` exports `stage: Stage`, with modules and a preset of its own), `?plan=1` the plan view, `?test=1` the test mode; `&preset=slice&seed=7` choose the situation.
 
-**Interaction.** Each frame `game/interact` casts a ray (or uses the free cursor) against simple boxes taken from the state, not against meshes, and finds one `Target`. Actions register for a kind of target and provide prompt, `primary, secondary, use, wheel` with `down, hold, up`. The nearest useful action wins. Highlight and prompt are drawn by one place.
+**Interaction.** Each frame `game/interact` casts one ray, through the middle of the picture or the free cursor, against simple boxes taken from the state, not against meshes, and finds one `Target`. Verbs register for a kind of target and a button. The nearest thing one can do something with wins. Outline, prompt and press belong to the same picture: 7.12.
 
 ## 7. Rendering
 
@@ -520,6 +520,58 @@ Milliseconds for a shelf of labels at 960 × 540 without a graphics card, the be
 
 Building the house anew takes 12 ms of script as a rule.
 
+### 7.12 Things and verbs: the first person
+
+`src/game/module.ts` puts these parts in their order, `ctx.player` (`src/game/player.ts`) is what others get: `pose`, `eye`, `aim`, `mode` (`locked, free, waiting, away`), `things`, `verbs`, `carry`, `isDown(action)`, `act(command)`, `refuse(why)`, `dip(weight)`, `glideTo(place, seconds)`.
+
+| Folder | Holds |
+|---|---|
+| `input` | `actions.ts` is the table of keys, the only place that names one; its keys are changed by the setting `keys`. Wheel, latches, looking, pointer lock |
+| `move`, `camera` | feet at the rate of pictures against `derived.walkFloor`, the crowd as soft obstacles; eyes, knees, steps. One count of steps drives the camera and what is heard |
+| `interact` | ray, aim, the two registries, and what a press does |
+| `things`, `verbs`, `carry` | everything the rules offer today, one file for each kind |
+
+**A thing** is a kind of target: where its boxes are, what the prompt says about it, how its outline is drawn. **A verb** is one button on one kind of thing. A feature brings both in a file of its own, and nobody else has to be touched:
+
+```ts
+declare module '../interact/things' {
+  interface Targets { plant: { piece: number } }
+}
+
+const plants: Thing<'plant'> = {
+  kind: 'plant',
+  asked: 'layout',                                    // 'change': after every event and tick; 'frame': it moves
+  *boxes({ sim }) { /* yield { target: { kind: 'plant', piece }, x, y, z, halfW, halfH, halfD, heading, piece } */ },
+  describe: () => ({ title: 'Rubber plant', detail: 'A little dry' }),
+  mark: outlineOf(({ view }, { piece }) => view.furniture.get(piece)),
+};
+
+const water: Verb<'plant'> = {
+  id: 'plant.water', on: 'plant', by: 'use', says: 'Water',
+  when: ({ sim }, { piece }) => isDry(sim.state, piece) || 'It has had enough',   // true, false for no question here, or why not
+  press: ({ player }, { piece }) => void player.act({ type: 'plant.water', piece }),
+};
+
+export const createPlants = (): Module => ({
+  id: 'plants',
+  init({ player }) {
+    player.things.add(plants);
+    player.verbs.add(water);
+  },
+});
+```
+
+- **To make a verb better, add one with the same `id`:** it takes the place of the one that is there, for this target and button only. `things.add` with the same `kind` does the same for boxes, words and outline. So stocking (`slot.*`, `held.*`, `carton.*`), the till (`till.*`) and building get their own feel from one file each, and `src/game/verbs` shows what they have to do at least. `verbs.add(verb, true)` stands before the others for the same button, `verbs.remove(id)` takes one away; `add` returns a function that undoes it.
+- `press` is called in the picture of the press, `hold` in every later one, `release` at the end. `grip` says how long and by which button. **If `grip.isLost`, nobody has let go:** the page lost the keyboard, a page came up or another shop was loaded. Nothing is thrown or put down for that. `turn` hears the wheel.
+- `takes: 0.6` asks for a hold of so many seconds and shows the ring; `grip.share` sets the ring by hand; `inTurn(grip, 1 / 12, act)` does something twelve times a second at any picture rate. Verbs with the same `chain` follow each other while the button is held, from slot to slot or from opening a carton to pouring; only they count as aims meanwhile.
+- `on: 'anywhere'` counts when the thing aimed at has nothing for this button. `behind` in a thing names a second one for the buttons it has no use for: the goods behind their price tag.
+- Give commands through `player.act`: it tells the simulation where the player stands right now, and says a refusal on the prompt. The words for the reasons of the rules are in `interact/words.ts`; `when` may also return words of its own. If all verbs fail for one reason, the prompt says it once.
+- The simulation hears `player.pose` once per tick, as late as possible, and before each command. If the state has the player somewhere else than was last told (a load, a scene, `__sc.player.place`), the first person goes there without a movement.
+- The way of a carton from the hands to the floor or into a rack, and from there to the hands, belongs to the goods on the screen. `carry` only says where the hands are (`goods.hold`), and flies a throw.
+- The shop door opens for the player on the screen only (`src/game/door.ts`): the simulation knows no `door.opened` of theirs. It asks for the sounds of `src/audio/map/doors.ts` itself, as the steps ask `footfall` in `src/audio/map/walking.ts`, so that leaf, foot and sound share one number.
+- With a free cursor the right button turns the view when it is moved and does its verb when it is held still; the wheel turns what is under the cursor if that has a verb for it, otherwise the view.
+- Tests: `tests/game/lab.ts` runs all of it in Node with keys and mouse in the hands of the test, a whole shop in 50 ms. `tests/game/driver.mjs` plays with the real mouse and keyboard of a browser, with the pointer lock and with one that refuses it (the lock itself is acted by the page, because a browser without a window falls behind with a mouse it has caught; `lock: 'browser'` takes the real one for short tests); `node tests/game/tour.mjs` walks along all furniture with it and measures.
+
 ## 8. Files the page may use
 
 Tested against the real viewer's own copy in December 2026:
@@ -543,7 +595,9 @@ interface TestApi {
   advance(seconds: number, o?: { fps?: number }): Promise<void>;   // simulation and presentation in fixed steps; fps 0 draws only the last
   live(on: boolean): void;                                         // real time on or off
   do(command: Command): CommandResult;  state(): WorldState;  events(fromTick?: number): SimEvent[];
-  player: { place(x, z, heading, pitch?); lookAt(x, y, z); aim(): TargetInfo };
+  player: { place(x, z, heading, pitch?); lookAt(x, y, z);
+    aim(): { target; far; title?; offers } | null;   // what one points at, and the prompt
+    now(): Pose & { eye; speed; mode } };           // in this picture, between two ticks
   camera(p: { pos; look; fov? } | null): void;                     // free camera for pictures
   look(id: string): Promise<void>;                                 // resolves when a picture with all its textures is drawn
   quality(level: 'low' | 'medium' | 'high'): Promise<void>;        // high unless asked for something else
@@ -557,7 +611,7 @@ interface TestApi {
 }
 ```
 
-- `src/test/api.ts` holds what works without pictures and sound. Modules bring the rest (`camera, look, weather, perf, sounds, aim`): declared in their own file, set on `ctx.test` in `init`.
+- `src/test/api.ts` holds what works without pictures and sound. Modules bring the rest (`camera, look, weather, perf, sounds, aim, now`): declared in their own file, set on `ctx.test` in `init`.
 - `&keep=1` lets a script use the saved shops of the browser like a player: the page goes on with the last shop. Without it, shops are kept in memory only. `__sc.saves` is `ctx.save`.
 - Presets are named situations built through commands or data (`day1`, `slice`, `week2`, `full_shop`, later `week2_rush`, `night`), usable by every test, in Node through `startPreset()`.
 - `?plan=1` draws the shop from above with stock, people and what they see, without any 3D. Systems show their work as further layers (`src/test/plan/layers.ts`): `?plan=stock,money`. `?plan=plot` shows all rooms.

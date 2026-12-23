@@ -1,5 +1,6 @@
 /** An example of a page to set things on: the options that src/settings.ts knows. Task B10 makes the real one from it. */
 import { useState } from 'preact/hooks';
+import { ACTIONS as KEYS, actionIds } from '../../game/input/actions';
 import type { Settings, SettingValues } from '../../settings';
 import { Page, Setting } from '../paper/page';
 import { Button } from '../parts/button';
@@ -13,20 +14,8 @@ import type { Ui } from '../ui';
 
 const percent = (value: number) => `${Math.round(value * 100)} %`;
 
-const ACTIONS: [id: string, name: string, code: string][] = [
-  ['walk_ahead', 'Walk ahead', 'KeyW'],
-  ['walk_back', 'Walk back', 'KeyS'],
-  ['walk_left', 'Walk left', 'KeyA'],
-  ['walk_right', 'Walk right', 'KeyD'],
-  ['hurry', 'Hurry', 'ShiftLeft'],
-  ['crouch', 'Crouch', 'KeyC'],
-  ['use', 'Use, talk', 'KeyE'],
-  ['put_down', 'Put down, throw', 'KeyQ'],
-  ['glasses', 'Opera glasses', 'KeyV'],
-  ['clipboard', 'Clipboard', 'Tab'],
-  ['build', 'Build', 'KeyB'],
-  ['take', 'Take, pour, scan', 'MouseLeft'],
-];
+/** What can be told to hands and feet, as src/game knows it. */
+const ACTIONS = actionIds.map((id) => [id, KEYS[id].name, KEYS[id].key] as const);
 
 type Part = 'reading' | 'sound' | 'hands';
 

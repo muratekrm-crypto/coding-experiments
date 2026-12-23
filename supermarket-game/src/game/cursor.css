@@ -1,0 +1,14 @@
+/* With a free cursor the browser draws the aim: nothing that is drawn with the picture can be as close behind the hand. */
+
+#game[data-aim='free'] .picture {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='-16 -16 32 32'%3E%3Ccircle r='5.4' fill='%2325211D'/%3E%3Ccircle r='3.7' fill='%23FBF6EA'/%3E%3C/svg%3E") 16 16, crosshair;
+}
+#game[data-aim='free'][data-can] .picture {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='-16 -16 32 32'%3E%3Ccircle r='7.4' fill='%2325211D'/%3E%3Ccircle r='5.4' fill='%23F6B73C'/%3E%3C/svg%3E") 16 16, crosshair;
+}
+#game[data-aim='free'][data-turning] .picture {
+  cursor: grabbing;
+}
+#game[data-aim='free'] :is(.aim-dot, .aim-rim) {
+  visibility: hidden;
+}

@@ -1,0 +1,54 @@
+/** What the first person offers to the rest of the game, as `ctx.player`. docs/architecture.md 7.12 has examples. */
+import type { Ctx } from '../app';
+import type { Point } from '../shared/grid';
+import type { CommandOf, CommandResult, CommandType } from '../sim/types';
+import type { Carry } from './carry/carry';
+import type { ActionId } from './input/actions';
+import type { PointerMode } from './input/pointer';
+import type { Aimed } from './interact/aim';
+import type { Spot3, Things } from './interact/things';
+import type { Verbs, Why } from './interact/verbs';
+
+export interface Pose extends Point {
+  /** Radians, growing counter-clockwise seen from above; 0 looks to the street. */
+  heading: number;
+  /** Radians above the horizon. */
+  pitch: number;
+  crouched: boolean;
+}
+
+export interface Player {
+  /** Where the feet are and where one looks, in this picture. The simulation hears of it once per tick. */
+  readonly pose: Readonly<Pose>;
+  /** Where the eyes are, steps and bent knees included. */
+  readonly eye: Readonly<Spot3>;
+  /** What one points at, or null. */
+  readonly aim: Aimed | null;
+  /** Who has the mouse. In 'free' the cursor is the aim. */
+  readonly mode: PointerMode;
+  readonly things: Things;
+  readonly verbs: Verbs;
+  /** What is in the hands, on its way from and to them. */
+  readonly carry: Carry;
+  /** True while the key for it is down. */
+  isDown(action: ActionId): boolean;
+  /** Gives a command. If the rules refuse it, the player is told why. */
+  act<K extends CommandType>(command: CommandOf<K>): CommandResult<K>;
+  /** Tells why something cannot be done: at the aim, with a sound. */
+  refuse(why: Why): void;
+  /** Something of this weight left the hands: 1 is a full carton of tins. */
+  dip(weight: number): void;
+  /** Walks there by itself, straight, within so many seconds: a step up to the till. Any key ends it. */
+  glideTo(place: Point, seconds: number): void;
+}
+
+declare module '../app' {
+  interface Ctx {
+    player: Player;
+  }
+}
+
+/** Without `?test=1`, a picture or an interface some parts of `ctx` are missing. */
+export type Partly = { [K in 'view' | 'audio' | 'ui']: Ctx[K] | undefined };
+/** The parts of `ctx` that need not be there: `?blind=1` has no picture, tests in Node have no interface. */
+export const partly = (ctx: Ctx): Partly => ctx;

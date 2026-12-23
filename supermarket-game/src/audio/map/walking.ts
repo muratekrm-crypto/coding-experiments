@@ -1,4 +1,8 @@
-/** The player's own feet, and their way through the shop door. Seen in the state: steps are no events. */
+/**
+ * The player's own feet, and their way through the shop door. Steps are no events. The first person (src/game) says
+ * itself when a foot comes down, so that it is heard and seen in the same picture; for scripts that play without it,
+ * steps and door are made from the way covered in the state.
+ */
 import type { WorldState } from '../../sim/types';
 import { groundAt } from '../places';
 import type { Hit, SoundMap } from '../rules';
@@ -10,6 +14,13 @@ const STRIDE = 0.68;
 const JUMP = 1.5;
 /** Metres in a tick that are no more than a sway. */
 const STILL = 0.006;
+/** One foot of the player comes down now. `count` tells left from right. */
+export function footfall(state: WorldState, x: number, z: number, count: number, isCrouched: boolean): Hit[] {
+  const db = isCrouched ? -7 : 0;
+  const side = count % 2 === 0 ? 1 : -1;
+  return [{ sound: `step_${groundAt(state, x, z)}`, db: db + 0.4 * side, pitch: 0.2 * side }, ...boardUnder(state, x, z, 1, 0, db - 2, 1.6)];
+}
+
 /** The bell hangs over this opening of the front. */
 const DOOR = { from: 5.9, to: 7.1, line: 0.25 };
 /**
@@ -32,7 +43,8 @@ export const walking: SoundMap = {
     feet = null;
   },
 
-  tick({ sim: { state } }) {
+  tick({ sim: { state }, player }) {
+    if (player as unknown) return [];
     const { x, z, crouched } = state.player;
     const moved = feet ? Math.hypot(x - feet.x, z - feet.z) : 0;
     if (!feet || moved > JUMP) {
@@ -56,9 +68,7 @@ export const walking: SoundMap = {
     const delay = 0.1 * (1 - over / moved);
     feet.way = over;
     feet.steps++;
-    const db = crouched ? -7 : 0;
-    const side = feet.steps % 2 === 0 ? 1 : -1;
-    hits.push({ sound: `step_${groundAt(state, x, z)}`, db: db + 0.4 * side, pitch: 0.2 * side, delay }, ...boardUnder(state, x, z, 1, delay, db - 2, 1.6));
+    hits.push(...footfall(state, x, z, feet.steps, crouched).map((hit) => ({ ...hit, delay: delay + (hit.delay ?? 0) })));
     return hits;
   },
 };

@@ -1,0 +1,247 @@
+/**
+ * What is in the hands: low in front of the body, so that one sees over it, a little behind every turn, heavier or
+ * lighter. It comes into the hands in one movement that begins in the picture of the press. The way down to the floor or
+ * into a rack belongs to the goods (src/render/goods); only a throw is flown here, and put down where it lands.
+ */
+import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
+import type { Ctx } from '../../app';
+import { turnBetween } from '../../shared/heading';
+import { insideOf, roomIn } from '../../sim/state/shop';
+import { carriedBy } from '../../sim/systems/cartons';
+import type { ReasonCode } from '../../sim/types';
+import { follow, part, type Spring } from '../camera/spring';
+import type { Spot3 } from '../interact/things';
+import { contactOf, solidsNear, type Contact } from '../move/solids';
+import { weightOf, type Spot } from './spot';
+import { airTime, RISE, tossTo } from './toss';
+
+/** A place in the air with every way to turn. Radians. */
+export interface Held extends Spot3 {
+  heading: number;
+  pitch: number;
+  roll: number;
+}
+
+export interface Carry {
+  /** Where the carton would stand if it was put down now, or why it cannot. null with nothing to put down. */
+  readonly spot: Spot | ReasonCode | null;
+  /** It was thrown and is still in the air. */
+  readonly isBusy: boolean;
+  /** Where the carton, tray or cardboard is now. null: the hands are empty. */
+  readonly held: Readonly<Held> | null;
+  /** Seconds that are left of a movement into or out of the hands. */
+  readonly moving: number;
+  /** Lets it go there. `land` gives the command and says whether it was obeyed; if not, it comes back. */
+  toss(spot: Spot, land: () => boolean): void;
+  /** 0 to 1: how far one has wound up for a throw. null: not at all. */
+  windUp(share: number | null): void;
+  /** Where a throw of this strength would land, or why there is no place. */
+  tossTo(share: number): Spot | ReasonCode;
+}
+
+/** For whoever moves the player. */
+export interface CarryParts extends Carry {
+  readonly wound: number | null;
+  /** Something comes into the hands from there. */
+  receive(from: Held): void;
+  /** Another world. */
+  reset(): void;
+  aimAt(spot: Spot | ReasonCode | null): void;
+  /** `hands`: where the eyes are, where the view goes, and how much the steps lift the head. */
+  frame(ctx: Ctx, dt: number, hands: Hands): Matrix4 | null;
+}
+
+export interface Hands {
+  eye: Spot3;
+  heading: number;
+  pitch: number;
+  bob: number;
+}
+
+/** Metres from the eye to its middle. */
+const AHEAD = 0.5;
+/**
+ * How far below the middle of the picture its upper front edge is seen, in radians: looking straight ahead only the edge
+ * shows; looking down, where one wants to put it down, it still leaves the middle free.
+ */
+const BELOW = { level: 0.42, down: 0.24 };
+/** Arms are no longer than this: metres from the eye down to its upper edge. */
+const ARMS = { least: 0.24, most: 0.76 };
+/** Looking down one takes it nearer to the body, by so many metres. */
+const PULLED = 0.3;
+/** Nearer to the body it does not come, however close the shelf is. */
+const LEAST = 0.2;
+/** Part of a turn by which it lags behind, the most of it, and how soon it is there again, per second. */
+const LAG = 0.45;
+const MOST = 0.15;
+const CATCHES_UP = 15;
+/** Seconds into the hands for something light; heavy things take longer. */
+const COMES = 0.2;
+const HEAVY = 0.07;
+/** Flat cardboard under the left arm, on its long edge, the print away from the body: out of the picture until one looks down. */
+const CARDS = { ahead: 0.16, left: 0.32, down: 0.78, pitch: 1.5 };
+
+interface Movement {
+  kind: 'in' | 'toss';
+  /** Where it began, or where it goes. */
+  other: Held;
+  seconds: number;
+  passed: number;
+  land?: () => boolean;
+}
+
+const smooth = (from: number, to: number, value: number) => {
+  const share = Math.min(1, Math.max(0, (value - from) / (to - from)));
+  return share * share * (3 - 2 * share);
+};
+const contact: Contact = { distance: 0, nx: 0, nz: 0, isSeam: false };
+
+export function createCarry(ctx: Ctx): CarryParts {
+  const now: Held = { x: 0, y: 0, z: 0, heading: 0, pitch: 0, roll: 0 };
+  const matrix = new Matrix4();
+  const swing: Spring = { at: 0, speed: 0 };
+  let ahead = AHEAD;
+  let lastHeading: number | null = null;
+  let movement: Movement | null = null;
+  let spot: Spot | ReasonCode | null = null;
+  let wound: number | null = null;
+  /** The wound-up arms, as they are seen: they follow, and go back by themselves. */
+  let drawn = 0;
+  let isHolding = false;
+  let last: Hands = { eye: now, heading: 0, pitch: 0, bob: 0 };
+
+  let target: Held = now;
+
+  /** Where the hands hold it in this picture. */
+  function atRest({ eye, heading, pitch, bob }: Hands, dt: number): Held {
+    const { state, derived } = ctx.sim;
+    const carton = carriedBy(state, 0);
+    if (lastHeading !== null) swing.at = Math.max(-MOST, Math.min(MOST, swing.at - turnBetween(lastHeading, heading) * LAG));
+    lastHeading = heading;
+    follow(swing, 0, CATCHES_UP, dt);
+    drawn += ((wound ?? 0) - drawn) * part(16, dt);
+
+    const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
+    if (!carton) {
+      const { ahead: far, left, down, pitch: upright } = CARDS;
+      return { x: eye.x + sin * far + cos * left, y: eye.y - down - bob * 0.5, z: eye.z + cos * far - sin * left, heading: heading + swing.at + Math.PI / 2, pitch: upright, roll: 0 };
+    }
+    const { d, h } = insideOf(carton);
+    const weight = weightOf(carton, roomIn(carton));
+    // Before a shelf the arms are pulled in.
+    let room = AHEAD;
+    for (const solid of solidsNear(derived.walkFloor, eye.x, eye.z)) {
+      if (solid.isCarton) continue;
+      for (let far = LEAST; far < room; far += 0.06) {
+        const { distance } = contactOf(solid, eye.x + sin * (far + d / 2), eye.z + cos * (far + d / 2), contact);
+        if (distance < 0.02) room = far;
+      }
+    }
+    ahead += (room - ahead) * part(room < ahead ? 26 : 9, dt);
+    const down = smooth(0.2, 1, -pitch);
+    const up = Math.min(1, Math.max(0, pitch) / 0.8);
+    const far = ahead - PULLED * down * (ahead / AHEAD) - 0.1 * drawn;
+    // The upper front edge goes along with the view, as far as arms can.
+    const edge = far + d / 2;
+    const below = Math.min(1.45, Math.max(0, -pitch) + BELOW.level + (BELOW.down - BELOW.level) * smooth(0, 0.35, -pitch));
+    const top = Math.min(ARMS.most, Math.max(ARMS.least, Math.tan(below) * edge));
+    return {
+      x: eye.x + sin * far, z: eye.z + cos * far,
+      y: eye.y - top - h - 0.03 * weight + 0.16 * up - bob * 0.6 + 0.05 * drawn,
+      // Its front, with the label, looks at who carries it.
+      heading: heading + Math.PI + swing.at, pitch: 0.1 * up - 0.12 * drawn, roll: swing.at * 0.25,
+    };
+  }
+
+  function blend(from: Held, to: Held, share: number, rise: number): Held {
+    const mix = (a: number, b: number) => a + (b - a) * share;
+    return {
+      x: mix(from.x, to.x), y: mix(from.y, to.y) + rise * 4 * share * (1 - share), z: mix(from.z, to.z),
+      heading: from.heading + turnBetween(from.heading, to.heading) * share, pitch: mix(from.pitch, to.pitch), roll: mix(from.roll, to.roll),
+    };
+  }
+
+  function step(rest: Held, dt: number): Held {
+    if (!movement) return rest;
+    movement.passed += dt;
+    const { kind, other, seconds, passed } = movement;
+    const share = Math.min(1, passed / seconds);
+    if (share < 1) {
+      if (kind === 'in') return blend(other, rest, 1 - (1 - share) ** 3, 0.03);
+      return blend(other, target, share, RISE);
+    }
+    const { land } = movement;
+    movement = null;
+    if (!land || land()) return rest;
+    carry.receive(target);
+    return target;
+  }
+
+  const carry: CarryParts = {
+    get spot() {
+      return spot;
+    },
+    get wound() {
+      return wound;
+    },
+    get isBusy() {
+      return movement?.land !== undefined;
+    },
+    get held() {
+      return isHolding ? now : null;
+    },
+    get moving() {
+      return movement ? movement.seconds - movement.passed : 0;
+    },
+    toss(to, land) {
+      if (!carriedBy(ctx.sim.state, 0) || movement?.land) return;
+      movement = { kind: 'toss', other: { ...now }, seconds: airTime(now, to), passed: 0, land };
+      target = { ...to, pitch: 0, roll: 0 };
+    },
+    windUp(share) {
+      wound = share;
+    },
+    tossTo(share) {
+      const carton = carriedBy(ctx.sim.state, 0);
+      return carton ? tossTo(ctx.sim.state, ctx.sim.derived.walkFloor, carton, last.eye, last.heading, share) : 'nothing_in_hands';
+    },
+    receive(from) {
+      const carton = carriedBy(ctx.sim.state, 0);
+      movement = { kind: 'in', other: { ...from }, seconds: COMES + HEAVY * (carton ? weightOf(carton, roomIn(carton)) : 0), passed: 0 };
+    },
+    reset() {
+      [movement, spot, wound, lastHeading, drawn, isHolding] = [null, null, null, null, 0, false];
+      [swing.at, swing.speed, ahead] = [0, 0, AHEAD];
+    },
+    aimAt(next) {
+      spot = next;
+    },
+    frame(_, dt, hands) {
+      last = hands;
+      const { left, right } = ctx.sim.state.player.hands;
+      const isFlying = movement?.land !== undefined;
+      isHolding = right?.kind === 'carton' || left?.kind === 'cards';
+      if (!isHolding) {
+        [movement, lastHeading] = [null, null];
+        return null;
+      }
+      Object.assign(now, step(atRest(hands, dt), dt));
+      // It has just landed: it is drawn where it stands from now on.
+      if (isFlying && !movement && carriedBy(ctx.sim.state, 0) === null && ctx.sim.state.player.hands.left?.kind !== 'cards') {
+        isHolding = false;
+        return null;
+      }
+      return matrixOf(now, matrix);
+    },
+  };
+  return carry;
+}
+
+const angles = new Euler();
+const turn = new Quaternion();
+const middle = new Vector3();
+const ONE = new Vector3(1, 1, 1);
+
+function matrixOf({ x, y, z, heading, pitch, roll }: Held, into: Matrix4): Matrix4 {
+  return into.compose(middle.set(x, y, z), turn.setFromEuler(angles.set(pitch, heading, roll, 'YXZ')), ONE);
+}

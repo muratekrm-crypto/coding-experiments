@@ -38,7 +38,7 @@ Pages: `order order_short order_long order_all settings daysheet parts papers si
 
 ## First person: aim, prompt, pointer
 
-Who has the pointer is settled in `docs/architecture.md`, 9.1. The prompt may be set every frame; the same words again cost nothing.
+Who has the pointer is settled in `docs/architecture.md`, 9.1. The prompt may be set every frame; the same words again cost nothing. If all offers share one `unless`, it is said once, below them. What one points at in the world is registered in `src/game` (7.12 there), not here.
 
 ```tsx
 import type { Module } from '../app';

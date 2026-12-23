@@ -122,15 +122,15 @@ describe.skipIf(!hasBrowser())('sound in the browser', () => {
 
     await page.mouse.click(200, 200);
     await page.waitForFunction(() => __sc.soundState() === 'running');
-    await page.evaluate(async () => {
-      for (let i = 0; i < 12; i++) {
-        __sc.do({ type: 'player.pose', x: 5, z: -2 - i * 0.3, heading: 0, pitch: 0, crouched: false });
-        await __sc.advance(0.2);
-      }
-    });
+    await page.evaluate(() => __sc.player.place(4.4, -1, Math.PI));
+    for (const key of ['KeyW', 'KeyS']) {
+      await page.keyboard.down(key);
+      await page.evaluate(() => __sc.advance(1.4));
+      await page.keyboard.up(key);
+    }
     const heard = await page.evaluate(() => __sc.sounds().filter(({ not }) => !not));
     expect(heard.filter(({ id }) => id === 'step_wood').length).toBeGreaterThan(3);
-    expect(heard.map(({ why }) => why)).toEqual(expect.arrayContaining(['tick', 'loop room', 'loop sea']));
+    expect(heard.map(({ why }) => why)).toEqual(expect.arrayContaining(['a step of the player', 'loop room', 'loop sea']));
 
     const hide = (hidden) =>
       page.evaluate((value) => {

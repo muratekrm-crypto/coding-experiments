@@ -16,6 +16,9 @@ export interface AimLayerProps {
 export function AimLayer({ offered, hidden, place, held }: AimLayerProps) {
   const prompt = offered.value;
   const possible = prompt?.offers.some(({ unless }) => !unless);
+  // Several things that fail for one reason: it stands once below them.
+  const [first, ...others] = prompt?.offers ?? [];
+  const shared = first?.unless && others.length > 0 && others.every(({ unless }) => unless === first.unless) ? first.unless : null;
   return (
     <div class="layer layer-aim" hidden={hidden.value}>
       <div ref={place} class="aim">
@@ -40,11 +43,12 @@ export function AimLayer({ offered, hidden, place, held }: AimLayerProps) {
                   <span>
                     {hold && !unless && <span class="t-soft">Hold: </span>}
                     <span class="t-strong">{verb}</span>
-                    {unless && <span class="prompt-reason">{unless}</span>}
+                    {unless && !shared && <span class="prompt-reason">{unless}</span>}
                   </span>
                 </p>
               ))}
               </div>
+              {shared && <p class="prompt-reason">{shared}</p>}
             </Paper>
           </div>
         )}
