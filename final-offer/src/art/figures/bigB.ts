@@ -1,5 +1,6 @@
-import { placed } from '../art.ts'
+import { glue, placed } from '../art.ts'
 import { eyeCut, eyeParts, type Eye } from '../figure.ts'
+import { hand } from '../hands.ts'
 import { armParts } from '../limbs.ts'
 import { curve, limb, loop, oval } from '../path.ts'
 import type { Art, Dye, FigureDef, Hole, Ink, Part, Pose, Sheet } from '../types.ts'
@@ -496,4 +497,158 @@ const admiral = ((): FigureDef => {
   }
 })()
 
-export const figures: FigureDef[] = [duchess, duchess2, admiral]
+// ---- The Philosopher: a very large question on two bare feet. The pigeon knows more than it says.
+
+const philosopher = ((): FigureDef => {
+  const skin: Dye = 'skin3'
+  const sheet: Dye = ['#fffaf0', '#f8e6cc']
+  const violet: Dye = ['#8a58d0', '#4b2c8c']
+  const hair: Dye = ['#f2e6f6', '#b9a2cf']
+  const lamp: Dye = ['#fffef6', '#ffedb8']
+  const eye: Eye = { shape: loop('-17,2! -9,-13 5,-14 18,-1! 10,11 -8,12'), at: [14, -46], lid: ['#bd7348', '#a4603c'], pupil: 7.4 }
+
+  const head: Sheet[] = [
+    {
+      d: loop('-24,-20 -40,-52 -54,-90 -56,-132 -38,-166 2,-180 40,-168 62,-136 63,-100 54,-76 42,-62! 57,-50 68,-32 64,-20! 52,-16 41,-18! 45,-8 39,2! 32,14 12,22 -12,20 -24,6'), dye: skin, span: [-180, 24], cuts: [eyeCut(eye)],
+      patches: [{ d: oval(18, -16, 11, 8), dye: ['#e08a68', '#c96a52'], ink: 0 }],
+      lines: fine(['-34,-104 6,-92 58,-104', '-26,-90 8,-80 48,-91', '58,-27 51,-31 47,-24', '4,-29 14,-26 26,-30', '-6,-46 -13,-49 -17,-54', '-6,-41 -14,-40 -19,-42'], 2),
+    },
+    { d: loop('-26,-48 -16,-54 -8,-44 -11,-30 -18,-21 -27,-25 -32,-37'), dye: skin, ink: 3.2, lines: fine(['-24,-39 -17,-46 -12,-39 -16,-30']) },
+  ]
+  /** The big questions are all outside. So is his hair. */
+  const curls: Sheet[] = ([[-52, -92, 13], [-58, -72, 15], [-40, -78, 13], [-55, -48, 16], [-38, -56, 12], [-46, -24, 15], [-33, -4, 12]] as const).map(([x, y, r]) => ({ d: oval(x, y, r, r * 0.92), dye: hair, ink: 3, lines: fine([`${x - r * 0.5},${y + r * 0.2} ${x},${y - r * 0.5} ${x + r * 0.4},${y + r * 0.1} ${x},${y + r * 0.3}`], 1.5) }))
+  /** What goes on behind the forehead, seen against the lamp. */
+  const seen = (d: string): Sheet => ({ d, dye: lamp, ink: 2.8, edge: 0.15 })
+  const thought: Record<string, Sheet> = {
+    ask: seen(`${limb([[-19, -20, 5], [-10, -36, 6.4], [9, -38, 6.8], [18, -22, 6.6], [6, -7, 5.6], [2, 5, 4.6]])}${oval(2, 21, 6.4)}`),
+    maze: seen(limb([[0, 0, 3.6], [8, -5, 4], [4, -13, 4], [-9, -11, 4.2], [-13, 4, 4.4], [2, 14, 4.6], [21, 6, 4.8], [23, -16, 4.8], [4, -29, 5], [-22, -22, 5], [-32, 0, 5], [-24, 22, 4.6], [-2, 30, 4]])),
+    dots: seen([-24, 0, 24].map((x, i) => oval(x, 2 - i * 3, 5 + i)).join('')),
+    yes: seen(`${limb([[4, -36, 7.4], [1, -4, 4.4]])}${oval(-1, 17, 6.6)}`),
+  }
+  const jaw = jaws({ skin, span: [-176, 28], size: 0.9, low: [[37, 24], [27, 34], [10, 36], [-2, 30]] })
+  const beard: Sheet = { d: loop('-22,-10! 0,2 20,2 34,-4! 38,14 30,34 36,52! 20,46 12,60! 2,44 -8,48! -12,26 -22,14'), dye: hair, ink: 3.2, lines: fine(['-10,2 -2,24 2,42', '6,6 12,26 13,52', '20,6 24,24 30,44']) }
+
+  const pigeon: Sheet[] = placed([
+    { d: loop('-20,-30! -58,-24 -78,-12! -76,-2 -52,-4! -24,-10'), dye: ['#9a8fd0', '#5e5299'], ink: 3, lines: fine(['-30,-20 -52,-15 -68,-10', '-30,-15 -50,-10 -66,-5'], 1.6) },
+    {
+      d: loop('-34,-26 -14,-40 10,-46! 20,-60 32,-56 34,-40 28,-18 8,-4 -16,-4 -34,-12'), dye: ['#d8d0f0', '#968bcb'], ink: 3.6,
+      patches: [{ d: loop('6,-70! 44,-70! 44,-34! 32,-28 20,-34 6,-40!'), dye: 'turquoise', ink: 2 }], rows: [{ d: curve('12,-42 22,-38 33,-41'), gap: 6, r: 1.6, shape: 'drop' }],
+    },
+  ], { size: 0.84 })
+  const claws: Sheet = { d: `${limb([[-5, -8, 2.6], [-6, 4, 2.4], [3, 6, 2]])}${limb([[7, -8, 2.6], [8, 4, 2.4], [17, 6, 2]])}`, dye: 'madder', ink: 2.2 }
+  const quills = fine(['-36,-8 -16,-2 4,-6', '-30,-2 -14,4 2,0'], 1.6)
+  const wing: Record<string, Sheet> = {
+    shut: { d: loop('10,-14! 20,0 10,12 -14,14 -46,4! -40,-6 -16,-16'), dye: ['#b9aee2', '#7568b4'], ink: 3, lines: quills, rows: [{ d: curve('-2,-8 6,2 0,9'), gap: 6, r: 1.8 }] },
+    out: { d: loop('10,-12! 20,2 8,16 -14,17! -20,30 -34,28 -34,15! -44,26 -58,20 -54,8! -68,14 -78,4 -70,-6! -84,-6 -90,-18 -78,-26! -44,-28 -12,-22'), dye: ['#b9aee2', '#7568b4'], ink: 3, lines: fine(['-6,0 -20,6 -31,14', '-8,-6 -32,-2 -51,7', '-10,-12 -40,-11 -67,-7'], 1.6), rows: [{ d: curve('4,-14 11,0 3,12'), gap: 6, r: 1.8 }] },
+  }
+  /** One look for every occasion. */
+  const pigeonHead = (kind: 'calm' | 'wide' | 'shut' | 'cross'): Sheet[] => placed([
+    { d: loop('17,-13! 32,-8 31,-3 17,-4!'), dye: 'copper', ink: 2.2, lines: [{ d: 'M18,-8L28,-6', w: 1.2 }] },
+    { d: loop('-11,8! -14,-10 -4,-23 11,-22 19,-12 17,0 12,10! 0,14'), dye: ['#c4badf', '#8d82c4'], ink: 3.2, melt: [[0, 13, 9]] },
+    { d: oval(16, -14, 3.4, 2.6), dye: 'steam', ink: 1.6 },
+    ...(kind === 'shut'
+      ? [{ d: limb([[-2, -9, 0.8], [3, -6, 1], [8, -9, 0.8]]), dye: 'ink', ink: 1 } satisfies Sheet]
+      : [
+          { d: oval(4, -10, kind === 'wide' ? 8.6 : 6.4), dye: 'saffron', ink: 2.2, edge: 0.2 } satisfies Sheet,
+          { d: oval(kind === 'wide' ? 4 : 5, -10, kind === 'wide' ? 2.4 : 3.2), dye: 'ink', ink: 0, edge: 0 } satisfies Sheet,
+        ]),
+    ...(kind === 'cross' ? [{ d: loop('-6,-20! 13,-14! 13,-9! -5,-14!'), dye: ['#a196cd', '#7a6eb0'] as Dye, ink: 2 }] : []),
+  ], { size: 0.92 })
+
+  const robe: Sheet[] = [
+    {
+      d: loop('-20,-98! 18,-100! 38,-84 42,-52 40,-10 49,28! 30,36 14,26! -4,38 -20,28! -36,38 -50,26! -42,-10 -44,-56 -38,-84'), dye: sheet,
+      lines: fine(['22,-40 20,0 26,28', '34,-30 34,4 40,26', '6,10 4,20 8,26'], 1.9), rows: [{ d: curve('-44,22 -20,21 14,20 44,21'), gap: 9, r: 1.8 }],
+    },
+    {
+      d: loop('-34,-92! -20,-102 -2,-99! 18,-60 46,-26! 50,-2 46,16! 10,24 -26,22 -54,8! -46,-20 -46,-64'), dye: violet,
+      lines: fine(['-22,-88 -14,-40 30,-6', '-32,-74 -28,-26 10,8', '-38,-48 -38,-16 -16,10', '-10,-86 6,-50 40,-20'], 2), rows: [{ d: curve('-48,4 -26,14 10,16 42,9'), gap: 10, r: [2.4, 3], shape: ['diamond', 'round'] }],
+    },
+  ]
+  /** It was on the line. He was thinking. The peg came too. */
+  const peg: Sheet[] = [{ d: loop('-7,-20! 0,-23 7,-20! 6,14! 1,14! 0,0! -1,14! -6,14!'), dye: 'saffron', ink: 2.6, lines: [{ d: 'M-7,-5L7,-5', w: 2 }] }]
+  const trail: Sheet[] = [{ d: loop('-13,-8! 12,-8! 18,26 14,56 24,86! 8,80 -2,92! -10,80 -24,84! -16,50 -20,20'), dye: violet, lines: fine(['-4,0 -6,40 -8,76', '6,0 6,40 10,74'], 1.8), rows: [{ d: curve('-17,72 -2,78 17,74'), gap: 7, r: 1.8 }] }]
+
+  const upper: Sheet[] = [
+    { d: limb([[0, 0, 11], [-2, 24, 11.5], [0, 52, 8]]), dye: skin, lines: fine(['-6,42 0,46 5,42'], 1.5) },
+    { d: loop('-15,-12 0,-18 15,-11 18,8 22,22! 8,27 -8,22! -20,24 -18,6'), dye: sheet, ink: 3.4, rows: [{ d: curve('-14,17 0,17 15,18'), gap: 6.4, r: 1.5 }] },
+  ]
+  const fore: Sheet = { d: limb([[0, -2, 8.6], [3, 14, 9], [0, 46, 6]]), dye: skin, lines: fine(['-4,-4 -7,0 -5,5'], 1.4) }
+  const thigh: Sheet = { d: limb([[0, -14, 12], [0, 14, 10.5], [0, 30, 9.4]]), dye: skin }
+  const shin: Sheet[] = [
+    { d: limb([[0, -1, 9], [-3, 12, 8.4], [0, 30, 6.4]]), dye: skin, lines: fine(['3,-5 7,0 3,5'], 1.5) },
+  ]
+  const foot: Sheet[] = [
+    ...([[44, 9, 4.6], [39, 4, 4.6], [33, 1, 4.6]] as const).map(([x, y, r]): Sheet => ({ d: oval(x, y, r + 1, r), dye: skin, ink: 2.6 })),
+    { d: loop('-9,-10! 8,-11! 18,-2 34,2 42,10 40,15! 20,14 8,11 -4,16! -15,13 -15,2'), dye: skin, ink: 3.4, lines: fine(['-10,-3 -12,3 -8,7'], 1.5) },
+    { d: oval(44, 8, 7.4, 7), dye: skin, ink: 3, patches: [{ d: oval(47, 5, 3.6, 2.8), dye: 'steam', ink: 1.2 }] },
+  ]
+
+  /** He has never needed two. */
+  const two = glue(placed({ d: limb([[24, -8, 7.4], [58, -34, 7.4], [90, -56, 6]], 'flat'), dye: skin, span: [-52, 48], ink: 3.6 }, { size: 0.56, turn: 90 }), hand('point', { skin, size: 0.56, turn: 90 }))
+  const withTwo = (part: Part): Part => (part.id === 'handB' ? { ...part, art: { ...(part.art as Record<string, Art>), two } } : part)
+
+  return {
+    id: 'philosopher',
+    name: 'The Philosopher',
+    tall: 390,
+    breath: [0.2, 1.2],
+    parts: [
+      ...armParts({ side: 'B', at: [24, -80], upper, fore, elbow: 50, wrist: 46, skin, hand: 0.56 }).map(withTwo),
+      { id: 'footB', on: 'shinB', at: [0, 30], art: foot, loose: 0.4 },
+      { id: 'shinB', on: 'legB', at: [0, 28], art: shin, loose: 0.3 },
+      { id: 'legB', at: [16, -72], art: thigh, loose: 0.3 },
+      { id: 'footA', on: 'shinA', at: [0, 30], art: foot, hang: true, loose: 0.1 },
+      { id: 'shinA', on: 'legA', at: [0, 28], art: shin, loose: 0.1 },
+      { id: 'legA', at: [-14, -72], art: thigh, loose: 0.2 },
+      { id: 'body', at: [0, -70], art: robe },
+      { id: 'curls', role: 'hair', on: 'head', at: [0, 0], art: curls, loose: 0.2 },
+      ...eyeParts(eye),
+      { id: 'head', on: 'body', at: [2, -96], art: head, loose: 0.4 },
+      { id: 'thought', on: 'head', at: [5, -119], art: Object.fromEntries(Object.entries(thought).map(([name, art]) => [name, placed(art, { size: 0.9 })])), loose: 0.15 },
+      { id: 'jaw', on: 'head', at: [-2, -4], art: jaw },
+      { id: 'beard', on: 'jaw', at: [6, 24], art: beard, loose: 0.6 },
+      { id: 'brow', on: 'head', at: [18, -68], art: { d: loop('-24,8! -20,-5 -4,-11 12,-10 28,-2 34,8! 22,3 16,9! 6,2 -4,8! -12,4'), dye: hair, ink: 2.8, lines: fine(['-10,-6 -6,-2 -6,3', '8,-7 10,-2 8,3'], 1.4) } },
+      { id: 'claws', on: 'head', at: [0, -178], art: { grip: claws }, loose: 0.1, late: 0.35 },
+      { id: 'pigeon', on: 'claws', at: [0, 1], art: pigeon, loose: 0.35 },
+      { id: 'wing', on: 'pigeon', at: [2, -20], art: Object.fromEntries(Object.entries(wing).map(([name, art]) => [name, placed(art, { size: 0.84 })])), loose: 0.4 },
+      { id: 'pigeonhead', role: 'bird', on: 'pigeon', at: [22, -46], art: { calm: pigeonHead('calm'), wide: pigeonHead('wide'), shut: pigeonHead('shut'), cross: pigeonHead('cross') }, loose: 0.3 },
+      { id: 'trail', on: 'body', at: [-28, -78], art: trail, hang: true, loose: 0.6 },
+      { id: 'peg', on: 'body', at: [38, -34], turn: 34, art: peg, loose: 0.3 },
+      ...armParts({ side: 'A', at: [-22, -78], upper, fore, elbow: 50, wrist: 46, skin, hand: 0.5 }),
+    ],
+    moods: {
+      curious: { turn: { stand: 0, body: 2, head: 0, legB: -64, shinB: 44, footB: 12, armA: 10, foreA: -86, armB: -102, foreB: -66, pigeon: 0, bird: -10 }, show: { handA: 'open', handB: 'point', thought: 'ask', wing: 'shut', bird: 'calm' }, look: [0.6, -0.4] },
+      tempted: { turn: { stand: 1, body: 7, head: 7, legB: -30, shinB: 30, footB: 0, armA: -18, foreA: -116, armB: -56, foreB: -36, pigeon: 24, bird: 26 }, show: { handA: 'rub', handB: 'open', thought: 'dots', wing: 'shut', bird: 'calm' } },
+      offended: { turn: { stand: -2, body: -5, head: -9, legB: -14, shinB: 14, footB: 0, armA: 28, foreA: -96, armB: -96, foreB: -66, pigeon: -12, bird: 12 }, show: { handA: 'fist', handB: 'two', thought: 'maze', wing: 'shut', bird: 'cross' } },
+      shocked: { turn: { stand: -3, body: -6, head: -8, legB: -20, shinB: 20, footB: 0, armA: 66, foreA: -16, armB: -34, foreB: 6, pigeon: -14, bird: 12, wing: 66 }, move: { claws: [-14, -16] }, show: { handA: 'spread', handB: 'point', thought: '', wing: 'out', bird: 'wide' } },
+      leaving: { turn: { stand: -4, body: -5, head: 4, legA: 8, legB: -72, shinB: 40, footB: 14, armA: 26, foreA: -62, armB: -104, foreB: -62, pigeon: -4, bird: -14, wing: 12 }, show: { handA: 'open', handB: 'point', thought: 'maze', wing: 'out', bird: 'calm' }, lid: 0.55, look: [0.7, -0.5] },
+      delighted: { turn: { stand: 0, body: -2, head: -6, legB: -48, shinB: 44, footB: 6, armA: -14, foreA: -92, armB: -110, foreB: -54, pigeon: 4, bird: 14 }, show: { handA: 'open', handB: 'point', thought: 'yes', wing: 'shut', bird: 'shut' } },
+    },
+    acts: {
+      /** He sets out, one finger ahead of him, and stops in the middle of the step. The pigeon coughs. He goes on. */
+      own: {
+        length: 2.5,
+        beats: [
+          { at: 0, hop: 5, pose: { turn: { stand: 3, body: 6, head: 2, legB: -84, shinB: 60, footB: 6, armA: 20, foreA: -60, armB: -60, foreB: -70 }, show: { handB: 'fist', thought: 'dots' }, lid: 0.2 } },
+          { at: 0.3, pose: { turn: { stand: -3, body: -5, head: -10, legB: -88, shinB: 50, footB: 16, armA: 26, foreA: -96, armB: -118, foreB: -58, bird: -16 }, show: { handB: 'point', thought: 'ask', jaw: 'open' }, lid: 0.1, look: [0.2, -1] }, push: { armB: -300, claws: -60 } },
+          { at: 0.8, pose: { turn: { stand: -3, body: -5, head: -10, legB: -88, shinB: 50, footB: 16, armA: 26, foreA: -96, armB: -118, foreB: -58, pigeon: 26, bird: 30 }, show: { handB: 'point', thought: 'maze', bird: 'cross' }, lid: 0.3, look: [0.1, -1] } },
+          { at: 1.35, pose: { turn: { stand: -3, body: -5, head: -4, legB: -88, shinB: 50, footB: 16, armA: 26, foreA: -96, armB: -112, foreB: -60, pigeon: -10, bird: -20, wing: 30 }, show: { handB: 'point', thought: 'maze', bird: 'wide', wing: 'out' }, lid: 0, look: [-0.2, -1] }, push: { bird: 900, pigeon: 260 } },
+          { at: 1.75, hop: 9, pose: { turn: { stand: 3, body: 5, head: 4, legA: 20, legB: -22, shinB: 10, footB: 12 }, show: { thought: 'dots' }, lid: 0.4 }, push: { curls: 160, trail: -200 } },
+        ],
+      },
+      /** Is he in? The pigeon is, and lands. */
+      enter: {
+        length: 2.4,
+        beats: [
+          { at: 0, pose: { turn: { body: 4, head: 8, legB: -84, shinB: 56, footB: 10, armB: -30, foreB: -70, pigeon: -22, bird: 10, wing: 70 }, move: { claws: [-64, -10] }, show: { handB: 'fist', thought: '', wing: 'out', bird: 'wide' }, look: [0.8, 0.9], lid: 0.3 } },
+          { at: 0.4, pose: { turn: { body: 4, head: 8, legB: -84, shinB: 56, footB: 10, armB: -30, foreB: -70, pigeon: 10, bird: 4, wing: 20 }, move: { claws: [-20, -12] }, show: { handB: 'fist', thought: 'dots', wing: 'out', bird: 'wide' }, look: [0.8, 0.9], lid: 0.3 }, push: { wing: -500 } },
+          { at: 0.8, pose: { turn: { stand: -2, body: -4, head: -8, armB: -114, foreB: -58, bird: -10 }, show: { handB: 'point', thought: 'ask', wing: 'shut', bird: 'calm', jaw: 'open' }, look: [0.7, -0.7], lid: 0.05 }, push: { armB: -300, curls: -160, head: -120 } },
+          { at: 1.5, pose: { turn: { stand: -2, body: -4, head: -5, armB: -114, foreB: -58, pigeon: 22, bird: 28 }, show: { handB: 'point', thought: 'ask', jaw: 'smile' }, look: [0.4, -1] } },
+        ],
+      },
+    },
+  }
+})()
+
+export const figures: FigureDef[] = [duchess, duchess2, admiral, philosopher]
