@@ -13,8 +13,11 @@ def _jar(p, neck_top, is_open=True):
     if p.near:
         n = 12
         start = 90 + 180 / n                                       # one column at the back stays free of paper
-        jar = lathe([(g * 0.84, 0, ((0.35, -0.94), (0.6, -0.8))), (g, a, (1, 0)), (g, b, (1, 0)), (g * 0.90, full, (0.62, 0.78))], n, "jam", slot=1,
-                    start=start, ranks=[1, 1, 1], tags=["foot", "wall", "shoulder"], name="filled")
+        jar = lathe([(g * 0.84, 0, ((0.35, -0.94), (0.6, -0.8))), (g * 0.965, a * 0.36, (0.93, -0.36)), (g, a, (1, 0)), (g, b, (1, 0)), (g * 0.90, full, (0.62, 0.78))], n, "jam", slot=1,
+                    start=start, ranks=[1, 1, 1, 1], tags=["edge", "foot", "wall", "shoulder"], name="filled")
+        # Light gets through where there is little in its way: the foot glows, and what is behind the paper is deep.
+        for f in jar.f:
+            f.dim = {"edge": 1.0, "foot": 0.72, "shoulder": 0.84}.get(f.tag, 0.6)
         jar.f = [f for f in jar.f if not (f.tag == "wall" and sum(jar.v[i][1] for i in f.i) / 4 < g * 0.93)]
         paper = label_area(lathe([(R, a), (R, b)], n - 1, "label_paper", start=start, arc=360 * (n - 1) / n, name="paper"), p.spec)
         jar.sheet = True
@@ -59,13 +62,13 @@ def large_jar(p):
         top = decal(rings[-1], "top", "cotton", 2, name="top")
         string = lathe([(r * 1.085, tie - 0.0012, (1, -0.3)), (r * 1.085, tie + 0.0012, (1, 0.3))], n, "card", name="string")
         string.sheet = True
-        bow = tube([(0.0010, -r * 1.10, tie), (0.0080, -r * 1.15, tie - 0.0060), (0.0100, -r * 1.16, tie - 0.0165)], 0.0009, 3, "card", name="end")
+        bow = tube([(0.0010, -r * 1.10, tie), (0.0085, -r * 1.17, tie - 0.0150)], 0.0009, 3, "card", name="end")
         p.add(cloth, inner, top, string, bow)
     else:
         cloth = lathe([(r * 1.205, p.spec["label"]["to"] - 0.0005), (r * 1.02, H, "s"), (0, H)], 14, "cotton", slot=2, far_segs=7, name="cloth")
         cloth.sheet = True
         p.add(cloth)
-    p.colours({"content": "plum", "cloth": "berry"}, "jam")
+    p.colours({"content": "berry", "cloth": "berry"}, "jam")
     p.closeup(at=(0, -p.w * 0.2, H * 0.84), distance=0.26, yaw=26, pitch=22)
 
 

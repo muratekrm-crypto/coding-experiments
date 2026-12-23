@@ -3,6 +3,7 @@ import { DataArrayTexture, PerspectiveCamera, Scene, type InstancedBufferGeometr
 import { packages } from '../../src/data/index';
 import { createFeet } from '../../src/render/feet';
 import { createFurniture } from '../../src/render/furniture';
+import type { Closeups } from '../../src/render/goods/closeup';
 import { createGoods, type AllGoods } from '../../src/render/goods/goods';
 import type { Labels, Print } from '../../src/render/goods/labels';
 import { platePack } from '../../src/render/goods/plates';
@@ -25,6 +26,7 @@ const THINGS: Record<string, ThingSpec> = {
   ...Object.fromEntries(packages.all.map(({ id, w, h, d }) => [id, bar(w, h, d)])),
   carton: { ...bar(0.42, 0.32, 0.3), moving: { flap_front: flap([1, 0, 0]), flap_back: flap([-1, 0, 0]), flap_left: flap([0, 0, 1]), flap_right: flap([0, 0, -1]) } },
   carton_flat: bar(0.72, 0.01, 0.62),
+  bar_tray: bar(0.1552, 0.026, 0.398),
 };
 const PIECES: Record<string, ThingSpec> = {
   cardboard_cage: { ...bar(0.8, 1.6, 0.6), sockets: { cards: { at: [0, 0.2, -0.2] } } },
@@ -52,7 +54,7 @@ export interface GoodsShop {
   kept(): Record<string, number>;
 }
 
-export function openGoods(sim: Sim, { labels = plainLabels() } = {}): GoodsShop {
+export function openGoods(sim: Sim, { labels = plainLabels(), closeups }: { labels?: Labels; closeups?: Closeups } = {}): GoodsShop {
   const [world, casters] = [new Scene(), new Scene()];
   const passes = new Set<PassHook>();
   const marks = new Set<unknown>();
@@ -72,7 +74,7 @@ export function openGoods(sim: Sim, { labels = plainLabels() } = {}): GoodsShop 
   const printed: string[] = [];
   const print = (text: string) => text as unknown as OffscreenCanvas;
   const goods = createGoods({
-    ...batch, shapes, plates, labels, furniture, feet, eye, shades: createShades(world), touch: () => {},
+    ...batch, shapes, plates, labels, ...(closeups && { closeups }), furniture, feet, eye, shades: createShades(world), touch: () => {},
     layers: { uniform: { value: new DataArrayTexture() }, put: (picture, layer) => void (printed[layer] = picture as unknown as string), dispose: () => {} },
     printer: { tag: (product, cents, face) => print(`${product} ${cents} ${face}`), card: (product) => print(`card ${product}`) },
   });
@@ -135,7 +137,7 @@ function ownThings(object: Object3D): number {
 export function plainLabels(): Labels {
   const layers = new Map<string, number>();
   return {
-    uniform: { value: new DataArrayTexture() }, bareCarton: 1, version: 0, missing: new Set(),
+    uniform: { value: new DataArrayTexture() }, bareCarton: 1, version: 0, missing: new Set(), isDrawn: () => true,
     layerOf(what: Print, product) {
       const key = `${what} ${product}`;
       layers.set(key, layers.get(key) ?? layers.size + 2);

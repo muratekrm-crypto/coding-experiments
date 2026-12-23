@@ -39,7 +39,7 @@ vec3 shade(Surface s, Light l) {
   // What a metal mirrors in a corner is the corner, which is dim but not black.
   open = mix(open, 0.35 + 0.65 * open, s.metal);
   // Labels keep their colours: a sheen, but no veil.
-  open *= 1.0 - 0.7 * s.label;
+  open *= s.sheen;
 
   vec3 sunlight = l.sun * sun;
   vec3 light = body * (sunlight + l.ambient * inCorner(s.openness, ink));

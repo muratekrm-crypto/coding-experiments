@@ -6,6 +6,7 @@ import type { Ctx, Module } from '../../app';
 import { isThrown } from '../../game/player';
 import { loadPack } from '../pack';
 import { createShapes, type SolidsMeta } from '../solids/shapes';
+import { createCloseups, type Closeups } from './closeup';
 import { countState, type Counts } from './counts';
 import { LIMITS, type Crowd, type Limits } from './crowd';
 import { createGoods, type AllGoods } from './goods';
@@ -62,11 +63,12 @@ export const goods: Module = {
     for (const one of [pack, others, trayPack()]) shapes.add(one);
     plates.add(platePack());
     const layers = createLayers({ renderer, name: 'tags', ...PRINT, room: 64, onLost: () => all?.tags.restore() });
+    const closeups = createCloseups({ renderer, hasOwnLabel: labels.isDrawn, onError: (error) => log.error('goods', error) });
     shades = createShades(world);
-    all = createGoods({ ...view, shapes, plates, labels, layers, printer: tagPrinter, shades, touch: view.touch });
+    all = createGoods({ ...view, shapes, plates, labels, closeups, layers, printer: tagPrinter, shades, touch: view.touch });
     view.goods = all.offer;
     settings.watch('lessMotion', (isOn) => all?.setCalm(isOn));
-    addTestFunctions(ctx, all, labels, missing);
+    addTestFunctions(ctx, all, labels, closeups, missing);
     // The first picture of the shop already shows it as it is.
     all.follow(ctx.sim, now);
     await labels.settled();
@@ -96,7 +98,7 @@ export const goods: Module = {
   },
 };
 
-function addTestFunctions({ test }: Ctx, shown: AllGoods, labels: Labels, shapes: readonly string[]): void {
+function addTestFunctions({ test }: Ctx, shown: AllGoods, labels: Labels, closeups: Closeups, shapes: readonly string[]): void {
   if (!test) return;
   test.goods = {
     counts: () => ({ state: countState(test.state()), picture: shown.counts }),
@@ -115,6 +117,7 @@ function addTestFunctions({ test }: Ctx, shown: AllGoods, labels: Labels, shapes
     // What has just come into the shop asks for its label in the next picture.
     await test.advance(0);
     await labels.settled();
+    await closeups.settled();
     await before();
   };
 }

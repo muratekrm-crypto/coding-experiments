@@ -121,11 +121,13 @@
     "mirror":         { "number": 176, "ink": "ice",      "roughness": 0.06, "metal": 1, "coat": 0,    "grain": "smooth",     "grainSize": 1,    "grainStrength": 0 },
 
     "kraft":          { "number": 190, "ink": "sand",     "roughness": 0.8,  "metal": 0, "coat": 0.04, "grain": "paper",      "grainSize": 0.3,  "grainStrength": 1 },
-    "label_varnish":  { "number": 191, "ink": "milk",     "roughness": 0.34, "metal": 0, "coat": 0.5,  "grain": "paper",      "grainSize": 0.2,  "grainStrength": 0.2 },
+    "label_varnish":  { "number": 191, "ink": "milk",     "roughness": 0.3, "metal": 0.14, "coat": 0, "sheen": 0.6,  "grain": "paper",      "grainSize": 0.2,  "grainStrength": 0.2 },
     "label_matt":     { "number": 192, "ink": "milk",     "roughness": 0.85, "metal": 0, "coat": 0,    "grain": "paper",      "grainSize": 0.2,  "grainStrength": 0.8 },
-    "label_tin":      { "number": 193, "ink": "milk",     "roughness": 0.26, "metal": 0, "coat": 0.7,  "grain": "tin",        "grainSize": 0.3,  "grainStrength": 0.2 },
-    "label_film":     { "number": 194, "ink": "milk",     "roughness": 0.2,  "metal": 0, "coat": 0.8,  "grain": "smooth",     "grainSize": 1,    "grainStrength": 0 },
-    "foil":           { "number": 195, "ink": "ice",      "roughness": 0.3,  "metal": 1, "coat": 0,    "grain": "tin",        "grainSize": 0.1,  "grainStrength": 0.8 },
+    "label_tin":      { "number": 193, "ink": "milk",     "roughness": 0.28, "metal": 0.4, "coat": 0, "sheen": 0.6,  "grain": "tin",        "grainSize": 0.3,  "grainStrength": 0.2 },
+    "label_film":     { "number": 194, "ink": "milk",     "roughness": 0.14, "metal": 0.2, "coat": 0, "sheen": 0.7,  "grain": "smooth",     "grainSize": 1,    "grainStrength": 0 },
+    "foil":           { "number": 195, "ink": "ice",      "roughness": 0.26, "metal": 0.6, "coat": 0,    "grain": "tin",        "grainSize": 0.1,  "grainStrength": 0.8 },
+    "tinplate":       { "number": 197, "ink": "ice",      "roughness": 0.28, "metal": 0.32, "coat": 0,  "grain": "tin",        "grainSize": 0.3,  "grainStrength": 0.4 },
+    "label_satin":    { "number": 198, "ink": "milk",     "roughness": 0.33,  "metal": 0.32, "coat": 0, "sheen": 0.75, "grain": "paper",     "grainSize": 0.2,  "grainStrength": 0.1 },
     "jam":            { "number": 196, "ink": "plum",     "roughness": 0.05, "metal": 0, "coat": 1,    "grain": "smooth",     "grainSize": 1,    "grainStrength": 0 },
 
     "nail":           { "number": 200, "ink": "blush",    "second": "milk", "roughness": 0.34, "metal": 0, "coat": 0.3,  "grain": "skin",       "grainSize": 0.2,  "grainStrength": 0.7 },

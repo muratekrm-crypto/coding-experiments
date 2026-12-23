@@ -5,9 +5,11 @@ import type { MaterialSpec } from '../../data/types';
 import { inkNumber, NO_INK } from './inks';
 
 /** Columns of four numbers each. The order is known to `surfaceOf` in shaders/vertex.ts. */
-export const TABLE_COLUMNS = 3;
+export const TABLE_COLUMNS = 4;
 /** Metres after which nobody sees a grain any more, unless the material says otherwise. */
 const REACH = 5;
+/** What a label keeps of its gloss, unless the material says otherwise. */
+const SHEEN = 0.3;
 const ROWS = 256;
 
 /** How the shader treats the grain of a material. A drawing lies on skin: sixteen fields in one layer, one is chosen per piece. */
@@ -42,6 +44,7 @@ export function rowOf(spec: MaterialSpec): number[] {
     inkNumber(spec.ink), spec.second ? inkNumber(spec.second) : NO_INK, spec.roughness, spec.metal,
     spec.coat, spec.glow ?? 0, layer, grainKind(spec),
     1 / spec.grainSize, spec.grainStrength, spec.opacity ?? 1, 1 / (spec.grainReach ?? REACH),
+    spec.sheen ?? SHEEN, 0, 0, 0,
   ];
 }
 

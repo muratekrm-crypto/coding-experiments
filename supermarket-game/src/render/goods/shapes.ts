@@ -14,11 +14,22 @@ export interface Look {
   inks: readonly [Ink, Ink, Ink];
 }
 
+/** The card that a column of bars stands in on the shelf: its colour, and that of the line along its foot. */
+export type TrayInks = readonly [Ink, Ink];
+const TRAYS: Readonly<Record<ProductId, TrayInks>> = {
+  perlman_milk_chocolate: ['cocoa', 'blush'],
+  perlman_dark_chocolate: ['mustard', 'ink'],
+  perlman_nut_bar: ['mustard', 'bottle'],
+  perlman_wafer_bar: ['butter', 'sea'],
+  perlman_caramel_chews: ['cocoa', 'lamp'],
+};
+export const trayOf = (product: ProductId): TrayInks | null => TRAYS[product] ?? null;
+
 const LOOKS: Readonly<Record<ProductId, { shape?: string; inks?: readonly [Ink, Ink?] }>> = {
   perlman_nut_bar: { shape: 'bar_film' },
   perlman_wafer_bar: { shape: 'bar_film' },
   perlman_caramel_chews: { shape: 'bar_bag' },
-  bramble_end_plum_jam: { inks: ['plum', 'berry'] },
+  bramble_end_plum_jam: { inks: ['berry', 'berry'] },
   bramble_end_marmalade: { inks: ['apricot', 'bottle'] },
   bramble_end_honey: { inks: ['lamp', 'milk'] },
   ridolina_tomato_sauce: { shape: 'large_jar_lid', inks: ['tomato', 'bottle'] },
@@ -29,7 +40,7 @@ const LOOKS: Readonly<Record<ProductId, { shape?: string; inks?: readonly [Ink, 
   olio_fronda_wine_vinegar: { inks: ['plum', 'ink'] },
 };
 
-export const named = (): ProductId[] => Object.keys(LOOKS);
+export const named = (): ProductId[] => [...new Set([...Object.keys(LOOKS), ...Object.keys(TRAYS)])];
 
 export function lookOf(product: ProductId): Look {
   const { brand, package: shape } = products.get(product);

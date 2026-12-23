@@ -106,7 +106,7 @@ export function createSlots(crowd: Crowd): Slots {
   let marked: SlotTarget | null = null;
   let isMarkDue = false;
   const offset = { x: 0, y: 0, z: 0 };
-  const wobble = { turn: 0, x: 0, z: 0 };
+  const wobble = { turn: 0, x: 0, z: 0, tone: 1 };
   const [start, goal, end] = [createPose(), createPose(), createPose()];
   const around: Around = { depth: 0, ceiling: 0, cover: 0, beside: 0 };
 
@@ -240,6 +240,7 @@ export function createSlots(crowd: Crowd): Slots {
       const seen = sight.units[i] as Seen;
       stand(view, packing, seen.place, seen, end);
       put(bunch, i, end, seen, 0, 0);
+      bunch.openness(i, wobble.tone);
       addBlot(view, seen, end);
     }
     addCurtains(view, sight);
@@ -281,6 +282,8 @@ export function createSlots(crowd: Crowd): Slots {
         flyIn(start, goal, now - flight.leaves, flight.lands - flight.leaves, out, sin, cos, end, over);
       } else if (flight) squash = SQUASH * give((now - flight.lands) / SETTLE);
       put(bunch, i, end, seen, seen ? offset.z - rowShift(packing, place, seen.place) : 0, squash);
+      // In the air it is like any other.
+      bunch.openness(i, 1 - (1 - wobble.tone) * (flight ? Math.min(1, Math.max(0, (now - flight.lands) / SETTLE)) : 1));
       if (seen) addBlot(view, seen, end);
     });
     if (view.sight) addCurtains(view, view.sight);

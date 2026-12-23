@@ -9,6 +9,7 @@ import type { Materials } from '../material/materials';
 import type { PassHook } from '../passes';
 import { changeRows, createCopies, createRows, IN_THE_OPEN, type Copies, type Rows } from '../solids/copies';
 import type { Lod, Shapes } from '../solids/shapes';
+import { ROOM, type Closeups } from './closeup';
 import type { Shades } from './shades';
 
 /** What of a product never changes, or only when its label arrives. */
@@ -41,9 +42,15 @@ export interface Limits {
   near: number;
   /** Metres up to which one sees between two tins what stands behind them. */
   between: number;
+  /** Metres to the nearest point of a bunch up to which its first row shows labels of double size, and up to which they are printed. */
+  close: number;
+  ask: number;
 }
-/** Measured at 1920 × 1080 with `node tests/goods/browser.mjs switch`: beyond this nobody sees the versions change. */
-export const LIMITS: Limits = { near: 3.8, between: 3.8 };
+/**
+ * Measured at 1920 × 1080 with `node tests/goods/browser.mjs switch`: beyond this nobody sees the versions change. Up to
+ * `close` a label has fewer pixels than the screen, on a large one. It is asked for from `ask` on.
+ */
+export const LIMITS: Limits = { near: 3.8, between: 3.8, close: 0.9, ask: 1.8 };
 
 export class Bunch {
   readonly product: ProductId;
@@ -57,6 +64,8 @@ export class Bunch {
   shades = new Float32Array(0);
   /** For the crowd alone. */
   state = HIDDEN;
+  /** Layer of its label of double size while that is shown, else −1. */
+  close = -1;
   far = 0;
   hasChanged = true;
   isShown = true;
@@ -174,7 +183,7 @@ export class Bunch {
       iInks[i * 4 + 2] = inks[2];
       iInks[i * 4 + 3] = inks[3];
       iLook[i * 4 + 1] = 1;
-      iLook[i * 4 + 3] = layer;
+      iLook[i * 4 + 3] = i < this.open && this.close >= 0 ? this.close : layer;
     }
   }
 }
@@ -224,13 +233,19 @@ export interface CrowdOptions {
   marks: Set<unknown>;
   dressOf(product: ProductId): Dress;
   shades: Shades;
+  closeups?: Closeups | undefined;
 }
 
-export function createCrowd({ shapes, materials, uniforms, world, passes, marks, dressOf, shades }: CrowdOptions): Crowd {
+export function createCrowd({ shapes, materials, uniforms, world, passes, marks, dressOf, shades, closeups }: CrowdOptions): Crowd {
   const solidMaterial = materials.get({ instanced: true, labels: true }, uniforms);
   const glassMaterial = materials.get({ instanced: true, labels: true, glass: true }, uniforms);
   const markMaterial = materials.get({ instanced: true, mark: true }, uniforms);
+  /** The same with the texture of large labels; there is none before the first of them has been printed. */
+  let closeMaterial: RawShaderMaterial | null = null;
   const groups = new Map<string, [light: Group, near: Group]>();
+  const closeGroups = new Map<string, Group>();
+  /** The nearest products, for `closeups`. */
+  const wanted: ProductId[] = [];
   /** Roughly in the order of their distance, kept from picture to picture. */
   const order: Bunch[] = [];
   const frustum = new Frustum();
@@ -251,7 +266,18 @@ export function createCrowd({ shapes, materials, uniforms, world, passes, marks,
     return pair;
   }
 
-  function createGroup(shape: string, lod: Lod, version: string): Group {
+  /** The good version once more, for those whose label is large. */
+  function closeGroupOf(shape: string): Group | null {
+    let group = closeGroups.get(shape) ?? null;
+    if (!group && closeups?.uniform) {
+      closeMaterial ??= materials.get({ instanced: true, labels: true }, { ...uniforms, uLabels: closeups.uniform });
+      group = createGroup(shape, shapes.get(shape).lods[0] as Lod, 'close', closeMaterial);
+      closeGroups.set(shape, group);
+    }
+    return group;
+  }
+
+  function createGroup(shape: string, lod: Lod, version: string, solids = solidMaterial): Group {
     const rows = createRows(0);
     const copies = (what: string, range: Lod['solid'], material: RawShaderMaterial, renderOrder: number) => {
       const mesh = createCopies(`${shape} ${version} ${what}`, shapes, range, rows, material);
@@ -263,7 +289,7 @@ export function createCrowd({ shapes, materials, uniforms, world, passes, marks,
     const hasGlass = lod.glass.count > 0;
     return {
       shape, lod, rows, room: 0, count: 0, isMarked: false, hasChanged: false,
-      solid: copies('solid', lod.solid, solidMaterial, 0),
+      solid: copies('solid', lod.solid, solids, 0),
       glass: hasGlass ? copies('glass', lod.glass, glassMaterial, 201) : null,
       mark: hasGlass ? copies('mark', lod.glass, markMaterial, 211) : null,
     };
@@ -279,10 +305,10 @@ export function createCrowd({ shapes, materials, uniforms, world, passes, marks,
   }
 
   /** Which units of a bunch a version shows. A shape with a single one shows everything with it. */
-  type Version = 'near' | 'light' | 'only';
-  const partOf = (version: Version, { state, parts }: Bunch): Part | null => {
-    if (state === HIDDEN || (version === 'near' && state !== NEAR)) return null;
-    if (version === 'near') return parts.open;
+  type Version = 'close' | 'near' | 'light' | 'only';
+  const partOf = (version: Version, { state, parts, close }: Bunch): Part | null => {
+    if (state === HIDDEN) return null;
+    if (version === 'close' || version === 'near') return state === NEAR && close >= 0 === (version === 'close') ? parts.open : null;
     if (state === AFAR) return parts.always;
     return state === NEAR && version === 'light' ? parts.rest : parts.all;
   };
@@ -323,6 +349,14 @@ export function createCrowd({ shapes, materials, uniforms, world, passes, marks,
     return far < LIMITS.between * detail * (bunch.state === MIDDLE ? 1.04 : 1) ? MIDDLE : AFAR;
   }
 
+  /** The layer of its large label, if it is close enough and that is there. Whoever comes near is asked for before. */
+  function closeOf({ far, radius, product, close }: Bunch, state: number, hasVersions: boolean): number {
+    if (!closeups || state !== NEAR || !hasVersions || far - radius > LIMITS.ask) return -1;
+    // `order` was sorted when something changed last, so the nearest are roughly the first.
+    if (wanted.length < ROOM && !wanted.includes(product)) wanted.push(product);
+    return far - radius < LIMITS.close * (close >= 0 ? 1.1 : 1) ? closeups.layerOf(product) : -1;
+  }
+
   function sort(): void {
     for (let i = 1; i < order.length; i++) {
       const bunch = order[i] as Bunch;
@@ -337,18 +371,28 @@ export function createCrowd({ shapes, materials, uniforms, world, passes, marks,
     frustum.setFromProjectionMatrix(matrix);
     eye.setFromMatrixPosition(camera.matrixWorld);
     let isNew = hasGone;
+    wanted.length = 0;
     for (const bunch of order) {
       bunch.far = Math.hypot(bunch.x - eye.x, bunch.y - eye.y, bunch.z - eye.z);
       const state = stateOf(bunch, detail);
-      if (state === bunch.state && (!bunch.hasChanged || state === HIDDEN)) continue;
-      if (bunch.hasChanged) bunch.wear();
       const [light, near] = groupsOf(bunch.dress.shape);
-      if (state === NEAR || bunch.state === NEAR) near.hasChanged = true;
+      const close = closeOf(bunch, state, light !== near);
+      if (state === bunch.state && close === bunch.close && (!bunch.hasChanged || state === HIDDEN)) continue;
+      if (bunch.hasChanged || close !== bunch.close) {
+        bunch.close = close;
+        bunch.wear();
+      }
+      if (state === NEAR || bunch.state === NEAR) {
+        near.hasChanged = true;
+        const large = closeGroups.get(bunch.dress.shape) ?? (close >= 0 ? closeGroupOf(bunch.dress.shape) : null);
+        if (large) large.hasChanged = true;
+      }
       light.hasChanged = true;
       bunch.state = state;
       if (state !== HIDDEN) bunch.hasChanged = false;
       isNew = true;
     }
+    closeups?.want(wanted);
     if (isNew) {
       // From near to far, so that what is in front hides the rest before it is worked out.
       sort();
@@ -362,11 +406,23 @@ export function createCrowd({ shapes, materials, uniforms, world, passes, marks,
         drawn += light.count + (near === light ? 0 : near.count);
         hasMarks ||= light.isMarked || near.isMarked;
       }
+      for (const group of closeGroups.values()) {
+        if (group.hasChanged) write(group, 'close');
+        group.hasChanged = false;
+        drawn += group.count;
+        hasMarks ||= group.isMarked;
+      }
       if (hasMarks) marks.add(groups);
       else marks.delete(groups);
       shades.write(order);
       hasGone = false;
     }
+  }
+
+  function show({ count, isMarked, solid, glass, mark }: Group, isEye: boolean): void {
+    solid.visible = isEye && count > 0;
+    if (glass) glass.visible = solid.visible;
+    if (mark) mark.visible = solid.visible && isMarked;
   }
 
   const hook: PassHook = (camera, pass, detail) => {
@@ -377,13 +433,8 @@ export function createCrowd({ shapes, materials, uniforms, world, passes, marks,
     } else if (pass !== 'mirror') return;
     // In the tiny picture that polished things mirror nobody misses them.
     const isEye = pass === 'eye';
-    for (const pair of groups.values()) {
-      for (const { count, isMarked, solid, glass, mark } of pair) {
-        solid.visible = isEye && count > 0;
-        if (glass) glass.visible = solid.visible;
-        if (mark) mark.visible = solid.visible && isMarked;
-      }
-    }
+    for (const pair of groups.values()) pair.forEach((group) => show(group, isEye));
+    for (const group of closeGroups.values()) show(group, isEye);
     shades.show(isEye);
   };
   passes.add(hook);
@@ -402,6 +453,8 @@ export function createCrowd({ shapes, materials, uniforms, world, passes, marks,
       if (at < 0) return;
       order.splice(at, 1);
       for (const group of groups.get(bunch.dress.shape) ?? []) group.hasChanged = true;
+      const large = closeGroups.get(bunch.dress.shape);
+      if (large) large.hasChanged = true;
       hasGone = true;
     },
     dressAnew() {
@@ -418,14 +471,15 @@ export function createCrowd({ shapes, materials, uniforms, world, passes, marks,
     dispose() {
       passes.delete(hook);
       marks.delete(groups);
-      for (const group of [...groups.values()].flat()) {
+      for (const group of [...[...groups.values()].flat(), ...closeGroups.values()]) {
         for (const mesh of meshesOf(group)) {
           mesh.removeFromParent();
           changeRows(mesh, null);
         }
       }
       groups.clear();
-      for (const material of [solidMaterial, glassMaterial, markMaterial]) material.dispose();
+      closeGroups.clear();
+      for (const material of [solidMaterial, glassMaterial, markMaterial, closeMaterial]) material?.dispose();
     },
   };
 }

@@ -3,16 +3,13 @@ import {
   DataArrayTexture, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace, Texture, Vector3, type IUniform, type WebGLRenderer,
 } from 'three';
 
-/** Row 0 of a texture is its lower edge, so pictures come in upside down. */
-export const UPRIGHT = { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' } as const;
-
 /** Room is made for so many at once. More would waste memory: a label takes 0.7 MB. */
 const STEP = 8;
 
 export interface Layers {
   /** For `uLabels` of every material that prints. */
   readonly uniform: IUniform<DataArrayTexture>;
-  /** Upside down, see UPRIGHT. Bitmaps are closed afterwards. `isLast` of several that come together: smaller versions are made only once. */
+  /** Upside down, see upright.ts. Bitmaps are closed afterwards. `isLast` of several that come together: smaller versions are made only once. */
   put(picture: ImageBitmap | OffscreenCanvas, layer: number, isLast?: boolean): void;
   dispose(): void;
 }

@@ -92,6 +92,86 @@ def pressed(half, reach, way):
     return out
 
 
+#: The share of the carton's print that says what is in it: name, number, size. Beside its picture and above its small print.
+WORDS = ((0.505, 0.980), (0.105, 0.730))
+#: All of it, smaller, for the flap that hangs down before the side and covers that.
+WHOLE = ((0.020, 0.980), (0.060, 0.960))
+
+
+def long_flap(half, reach, way, words):
+    """A long flap, lying flat like flap(): it has bowed a little since it was opened, and one corner (way: which end of x)
+    got bent. Half of the tape is still on it. words: which way up its inside says what is in the carton, for somebody who
+    stands in front: 1 while it stands up behind the goods, -1 while it hangs down before them, with the picture."""
+    if not near():
+        out = flap(half, reach, True)
+        out.append(_inside_words(reach, words, lambda x, y: 0.0))
+        return out
+    g = 0.0015
+    end, y1 = half - g, reach - g
+    cols = [-end, -end + 0.034, -0.096, 0.0, 0.096, end - 0.034, end]
+    rows = [0.0, reach * 0.36, reach * 0.74, y1]
+
+    def lie(x, y):
+        bow = 0.0032 * math.sin(math.pi * y / reach * 0.9) * (0.7 + 0.3 * math.cos(x * 13 + way))
+        bent = max(0.0, (way * x - (half - 0.046)) / 0.046) * max(0.0, (y - reach * 0.60) / (reach * 0.40))
+        return bow - 0.020 * bent
+
+    def sheet(z, up, ys, mat, slot=0, lift=0.0):
+        pts = [[(x, y, z + lift + lie(x, y)) for x in cols] for y in ys]
+        order = pts if up > 0 else [q[::-1] for q in pts]
+        return surface(order, mat, slot, uv=[[(y, x) for x, y, _ in q] for q in order], name="flap", tag="top" if up > 0 else "bottom")
+    out = [sheet(0.0, 1, rows, "card"), sheet(-T, -1, rows, "card"), sheet(0.0, 1, [reach - TAPE / 2, y1], "paper", 1, lift=0.0006)]
+    border = [[(cols[0], y) for y in rows], [(x, y1) for x in cols], [(cols[-1], y) for y in rows[::-1]]]
+    for part, looks in zip(border, ((-1, 0, 0), (0, 1, 0), (1, 0, 0))):
+        rim = Part("rim")
+        rim.sheet = True
+        low, high = [[(x, y, lie(x, y) - t) for x, y in part] for t in (T, 0.0)]
+        for k in range(len(part) - 1):
+            ids = [low[k], low[k + 1], high[k + 1], high[k]]
+            if dot(newell(ids), looks) < 0:
+                ids = ids[::-1]
+            rim.face(ids, [(0, 0), (0.012, 0), (0.012, T), (0, T)], "card", rank=0, tag="rim", dim=0.94)
+            a, b = [tuple((v + w) / 2 for v, w in zip(low[i], high[i])) for i in (k, k + 1)]
+            out.append(flutes(a, b, (0, 0, 1), looks))
+        out.append(rim)
+    out.append(_inside_words(reach, words, lie))
+    return out
+
+
+def _inside_words(reach, words, lie):
+    """What is in it, printed once more on the inside of a flap."""
+    (u0, u1), (v0, v1) = WORDS if words > 0 else WHOLE
+    low, high = reach * 0.20, reach * 0.66
+    wide = high * 2 * (u1 - u0) / (v1 - v0)
+    ys = [low, reach * 0.36, reach * 0.74, low + high] if near() else [low, low + high]
+    xs = [-wide / 2, 0.0, wide / 2] if near() else [-wide / 2, wide / 2]
+    # Seen from below, x runs to the left; the flap that hangs down shows its crease above.
+    line = xs[::-1] if words > 0 else xs
+    rows, uv = [], []
+    for y in ys if words > 0 else ys[::-1]:
+        rows.append([(x, y, -T - 0.0005 + lie(x, y)) for x in line])
+        k = (y - low) / high
+        uv.append([(u0 + (u1 - u0) * i / (len(line) - 1), v0 + (v1 - v0) * (k if words > 0 else 1 - k)) for i in range(len(line))])
+    return surface(rows, "card", uv=uv, flags=LABEL, name="words", tag="bottom")
+
+
+def crushed(walls, w, d):
+    """Somebody has put it down on one corner: the lower right one in front has given way."""
+    at = 0.052
+
+    def low(tag):
+        return [k for k, f in enumerate(walls.f) if f.tag == tag and sum(walls.v[i][2] for i in f.i) / len(f.i) < at * 2.6]
+    walls.cut_faces(low("front"), (1, 0, 0), w - at)
+    walls.cut_faces(low("right"), (0, 1, 0), -d + at)
+    for tag in ("front", "right", "round"):
+        walls.cut_faces([k for k, f in enumerate(walls.f) if f.tag == tag], (0, 0, 1), at * 0.9)
+
+    def push(x, y, z):
+        k = max(0.0, 1 - (w - x) / at) * max(0.0, 1 - (y + d) / at) * max(0.0, 1 - z / (at * 0.9))
+        return x - 0.010 * k, y + 0.012 * k, z + 0.004 * k
+    return walls.warp(push)
+
+
 def print_area(part, way, a, b):
     """The middle of a side carries the print, twice as wide as high, u and v from 0 to 1."""
     k = 0 if way in ("front", "back") else 1
@@ -126,6 +206,8 @@ def carton(p):
     for way, half in (("front", w), ("back", w), ("left", d), ("right", d)):
         r = half * PRINT
         walls = print_area(walls, way, (-r, r), (h * 0.46 - r / 2, h * 0.46 + r / 2))
+    if p.near:
+        walls = crushed(walls, w, d)
     i, j = w - T, d - T
     inside = prism(rect((-i, i), (-j, j)), (T, top), "z", "card", end_tags=("floor", "open"), name="inside").without("open").flip()
     rim = Part("rim")
@@ -141,7 +223,7 @@ def carton(p):
         m = p.moving(f"flap_{name}", (math.sin(a) * (out - T / 2), -math.cos(a) * (out - T / 2), top), (math.cos(a), math.sin(a), 0), (0, 270),
                      shade_at=205)
         # The carrier stands in front: for the flap on the left that is where x ends, for the other one where it begins.
-        parts = flap(half, d, True) if level == h else pressed(half, d, 1 if name == "left" else -1)
+        parts = long_flap(half, d, -1 if name == "back" else 1, 1 if name == "back" else -1) if level == h else pressed(half, d, 1 if name == "left" else -1)
         m.add([q.at(0, -out, level).turn("z", turn) for q in parts])
 
     for s in (-1, 1):

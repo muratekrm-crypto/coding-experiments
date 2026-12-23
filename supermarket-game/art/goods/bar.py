@@ -24,16 +24,22 @@ def bar(p):
             sleeve.cut_faces([k for k, q in enumerate(sleeve.f) if q.tag == "front" and q.rank == 1], (1, 0, 0), at)
         # what lies below shows through: the paper sinks a hair between the ribs of the chocolate
         sleeve = sleeve.warp(lambda x, y, z: (x, y + (0.0007 if y < 0 and abs(abs(x) - W * 0.24) < 1e-4 or y < 0 and abs(x) < 1e-4 else 0), z))
-        p.add(_printed(p, sleeve))
+        p.add(_printed(p, sleeve), _seam(paper, D, H))
         _ends(p, W, H, D, paper, foil)
     else:
         b = block(paper, D, H, "label_paper", name="sleeve", hide="left right")
-        p.add(_printed(p, b))
+        p.add(_printed(p, b), _seam(paper, D, H))
         for s in (-1, 1):
             x = s * (paper / 2 + (W - paper) / 4)
             p.add(block((x - (W - paper) / 4, x + (W - paper) / 4), D - 0.002, (0.001, H - 0.001), "foil", hide="left" if s > 0 else "right", name="foil"))
     p.colours({}, "crackers")
     p.closeup(at=(W * 0.34, -D / 2, H * 0.7), distance=0.17, yaw=38, pitch=26)
+
+
+def _seam(paper, D, H):
+    """On top the sleeve is glued: the unprinted edge of the paper lies there, and catches the light from above."""
+    z = H + 0.0002
+    return decal([(-paper / 2, D * 0.06, z), (paper / 2, D * 0.06, z), (paper / 2, D * 0.36, z), (-paper / 2, D * 0.36, z)], "top", "paper", name="seam")
 
 
 def _printed(p, q):

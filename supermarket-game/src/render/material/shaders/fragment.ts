@@ -26,6 +26,7 @@ struct Surface {
   vec3 shadeInk;     // what the ink turns into in the shade, see Look.shades
   float skin;        // 1 on skin
   float label;       // 1 on what is printed
+  float sheen;       // share of its gloss that it keeps: less than 1 only on what is printed
   float piece;       // 0 to 1, another for every thing: a shelf, a person, a tin
 };
 
@@ -173,12 +174,14 @@ void main() {
 
   s.skin = 0.0;
   s.label = 0.0;
+  s.sheen = 1.0;
 #ifdef SHADES
   s.shadeInk = vShade;
 #endif
 
 #ifdef LABELS
   s.label = step(0.5, vGrain.w);
+  s.sheen = mix(1.0, vGrain.w - 1.0, s.label);
   s.ink = mix(s.ink, texture(uLabels, vec3(vUv, floor(vGrain.x + 0.5))).rgb, s.label);
 #ifndef SHELVED
   // Water climbs up in the card and leaves an uneven line. What is wet is darker and stronger in colour.

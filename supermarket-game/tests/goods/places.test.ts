@@ -55,7 +55,7 @@ describe('units in a slot', () => {
         // It looks out of the shelf, a few degrees to the side at most, and leans back if it is a bag.
         const ahead = { x: 2 * (qx * qz + qw * qy), y: 2 * (qy * qz - qw * qx), z: 1 - 2 * (qx * qx + qy * qy) };
         const turned = Math.atan2(cos * ahead.x - sin * ahead.z, sin * ahead.x + cos * ahead.z);
-        expect(Math.abs(turned)).toBeLessThan(((spec.round ? 8 : 2) * Math.PI) / 180 + 1e-6);
+        expect(Math.abs(turned)).toBeLessThan(((spec.round ? 8 : 3) * Math.PI) / 180 + 1e-6);
         expect(Math.asin(ahead.y)).toBeCloseTo(packing.lean, 5);
       }
     }

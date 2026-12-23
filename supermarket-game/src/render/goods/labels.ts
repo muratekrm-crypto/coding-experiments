@@ -8,8 +8,9 @@ import { palette } from '../../data/index';
 import type { ProductId } from '../../data/types';
 import { CARD } from '../../label/carton';
 import { CELL } from '../../label/library';
-import { createLayers, UPRIGHT } from './layers';
+import { createLayers } from './layers';
 import { loadLetters } from './letters';
+import { UPRIGHT } from './upright';
 
 /** What the sheets hold: docs/architecture.md 7.4. */
 interface Index {
@@ -33,6 +34,8 @@ export interface Labels {
   readonly uniform: IUniform<DataArrayTexture>;
   /** Where the picture of a product lies, or something bare as long as it is not there. Asking for it fetches it. */
   layerOf(what: Print, product: ProductId): number;
+  /** Whether somebody has drawn one for it. */
+  isDrawn(product: ProductId): boolean;
   /** Card without print. */
   readonly bareCarton: number;
   /** Grows whenever layers have arrived. */
@@ -146,6 +149,7 @@ export async function createLabels({ renderer, onError }: LabelOptions): Promise
 
   return {
     uniform: sheet.uniform, missing,
+    isDrawn: (product) => product in index.labels.places,
     bareCarton: BARE.carton,
     layerOf(what, product) {
       const key = `${what}:${product}`;

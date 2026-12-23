@@ -24,13 +24,13 @@ def flat_tin(p):
         lid = front + key + 0.0022
         rings = [ring(0.0013, D / 2), ring(0.0013, front + key + 0.0054), ring(0, front + key + 0.0040), ring(0, front + key + 0.0012),
                  ring(0.0014, front + key), ring(0.0048, lid)]
-        body = loft(rings, "tin", ranks=[1, 0, 1, 0, 1], tags=["wall", "seam", "seam", "rim", "step"], sheet=True, name="body")
-        p.add(body, cap(rings[0], "tin", tag="back", up=False, name="back"))
+        body = loft(rings, "tinplate", ranks=[1, 0, 1, 0, 1], tags=["wall", "seam", "seam", "rim", "step"], sheet=True, name="body")
+        p.add(body, cap(rings[0], "tinplate", tag="back", up=False, name="back"))
         p.add(label_area(cap(rings[-1], "label_tin", tag="lid", name="lid"), p.spec, mat="label_tin"))
         _key(p, W / 2 - 0.0148, H / 2, lid)
     else:
         rings = [ring(0, D / 2), ring(0, front), ring(0.0044, front)]
-        p.add(loft(rings, "tin", tags=["wall", "rim"], groups=[0, 1], sheet=True, name="body"), cap(rings[0], "tin", tag="back", up=False, name="back"))
+        p.add(loft(rings, "tinplate", tags=["wall", "rim"], groups=[0, 1], sheet=True, name="body"), cap(rings[0], "tinplate", tag="back", up=False, name="back"))
         p.add(label_area(cap(rings[-1], "label_tin", tag="lid", name="lid"), p.spec, mat="label_tin"))
     p.colours({}, "peas")
     p.closeup(at=(W * 0.2, -D / 2, H * 0.62), distance=0.26, yaw=30, pitch=24)
@@ -44,4 +44,4 @@ def _key(p, x, z, lid):
     p.add(tube(loop, r, 3, "steel", caps=False, name="loop"))
     p.add(tube([(x, y, z + 0.0125), (x, y, z - 0.0250)], r * 1.15, 4, "steel", name="shank"))
     p.add(decal([(x - 0.0050, lid - 0.0004, z - 0.0290), (x + 0.0050, lid - 0.0004, z - 0.0290), (x + 0.0050, lid - 0.0004, z - 0.0205), (x - 0.0050, lid - 0.0004, z - 0.0205)],
-                "front", "tin", name="tongue"))
+                "front", "tinplate", name="tongue"))

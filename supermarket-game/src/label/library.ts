@@ -107,9 +107,9 @@ export function print(area: Area, { inks, paper = 'paper', name, slip = 0.15, gr
 
 /** Drawn by the processor, because we read it back and because every machine should draw the same. */
 function canvasOf(width: number, height: number): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D & Context } {
-  const canvas = document.createElement('canvas');
-  canvas.width = width;
-  canvas.height = height;
+  // A worker has no page; there it is one without a place in it, and nobody asks for more than its picture.
+  const canvas = typeof document === 'undefined' ? (new OffscreenCanvas(width, height) as unknown as HTMLCanvasElement) : document.createElement('canvas');
+  Object.assign(canvas, { width, height });
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) throw new Error('This browser does not draw');
   return { canvas, ctx };

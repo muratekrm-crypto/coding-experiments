@@ -11,6 +11,8 @@ import type { PassHook } from '../passes';
 import type { Shapes } from '../solids/shapes';
 import { createSolids } from '../solids/solids';
 import { createCartons } from './cartons';
+import { createBarTrays, type BarTrays } from './bartrays';
+import type { Closeups } from './closeup';
 import type { Counts } from './counts';
 import { createCrowd, type Crowd, type Dress } from './crowd';
 import { tellEvent, type Actors } from './events';
@@ -28,6 +30,7 @@ export interface AllGoods extends Actors {
   /** What others get to see. */
   readonly offer: Goods;
   readonly crowd: Crowd;
+  readonly barTrays: BarTrays;
   /** Once per picture, when the camera and the furniture are in their places. `now` in seconds that pictures have shown. */
   follow(sim: Sim, now: number): void;
   /** `isThere`: a carton that is put down has flown by itself and stands already. */
@@ -46,6 +49,7 @@ export interface GoodsOptions {
   shapes: Shapes;
   plates: Shapes;
   labels: Labels;
+  closeups?: Closeups;
   layers: Layers;
   printer: TagPrinter;
   shades: Shades;
@@ -61,7 +65,7 @@ export interface GoodsOptions {
   touch(z: number, radius: number): void;
 }
 
-export function createGoods({ shapes, plates, labels, layers, printer, shades, materials, world, casters, passes, marks, furniture, feet, eye, touch }: GoodsOptions): AllGoods {
+export function createGoods({ shapes, plates, labels, closeups, layers, printer, shades, materials, world, casters, passes, marks, furniture, feet, eye, touch }: GoodsOptions): AllGoods {
   // In the small picture that polished things mirror nobody misses them.
   const batch = { materials, world, casters, passes, marks, mirrored: false, variant: { labels: true } };
   const prints = createSolids({ name: 'cartons', shapes, ...batch, uniforms: { uLabels: labels.uniform } });
@@ -80,15 +84,16 @@ export function createGoods({ shapes, plates, labels, layers, printer, shades, m
     return dress;
   };
 
-  const crowd = createCrowd({ shapes, materials, uniforms: { uLabels: labels.uniform }, world, passes, marks, dressOf, shades });
+  const crowd = createCrowd({ shapes, materials, uniforms: { uLabels: labels.uniform }, world, passes, marks, dressOf, shades, closeups });
   const slots = createSlots(crowd);
   const hands = createHands(crowd, eye);
   const cartons = createCartons({ prints, crowd, labels, feet, furniture, eye });
+  const barTrays = createBarTrays(prints);
   const tags = createTags({ solids: papers, layers, furniture, printer });
   const liftOf = (piece: number) => furniture.get(piece)?.matrix.elements[13] ?? 0;
 
   const all: AllGoods = {
-    slots, hands, cartons, tags, crowd, stream: createStream(),
+    slots, hands, cartons, barTrays, tags, crowd, stream: createStream(),
     offer: {
       mark(target) {
         slots.mark(target && ('slot' in target || 'display' in target) ? target : null);
@@ -105,13 +110,14 @@ export function createGoods({ shapes, plates, labels, layers, printer, shades, m
         crowd.dressAnew();
       }
       slots.follow(state.shop, derived.slots, now, liftOf);
+      barTrays.follow(state.shop, slots.all);
       cartons.follow(state, now);
       hands.follow(now);
       tags.follow(state, derived.slots, now);
     },
     tell: (sim, event, now, isThere = false) => tellEvent(sim, all, event, now, isThere),
     reset() {
-      for (const part of [slots, cartons, hands, tags]) part.reset();
+      for (const part of [slots, barTrays, cartons, hands, tags]) part.reset();
     },
     settle() {
       for (const part of [slots, cartons, hands]) part.settle();

@@ -139,7 +139,7 @@ out vec3 vShade;
 out vec3 vSecondShade;
 #endif
 out vec4 vSurface;                 // roughness, metal, coat, opacity
-out vec4 vGrain;                   // layer, strength, kind, 1 / metres it reaches; with labels: layer, 0, 0, is it one
+out vec4 vGrain;                   // layer, strength, kind, 1 / metres it reaches; with labels: layer, water, height, 1 + the gloss it keeps or 0
 out vec4 vTone;                    // openness, edge, glow, highlight
 flat out float vPiece;
 #ifdef SHELVED
@@ -234,7 +234,8 @@ void main() {
 #ifdef LABELS
   float label = float(flags & 1);
   vUv = uv;
-  vGrain = vec4(piece.look.w, max(-piece.inks.w, 0.0), point.y, label);
+  float sheen = texelFetch(uTable, ivec2(3, number), 0).x;
+  vGrain = vec4(piece.look.w, max(-piece.inks.w, 0.0), point.y, label * (1.0 + sheen));
 #endif
 #ifdef SHELVED
   vShelf = vec4(iShelf.x - point.z, iShelf.y - point.y, iShelf.z - point.y, iBody.x - point.z);

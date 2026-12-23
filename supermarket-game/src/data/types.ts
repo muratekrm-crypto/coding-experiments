@@ -38,7 +38,7 @@ export interface MaterialSpec {
   ink: Ink;
   /** 0 mirror to 1 chalk. */
   roughness: number;
-  /** 0 or 1. */
+  /** 1 for metal, 0 for everything else. Shares between are for tin with paint on it and for print that mirrors a little. */
   metal: number;
   /** 0 to 1: strength of a clear coat on top. */
   coat: number;
@@ -59,6 +59,8 @@ export interface MaterialSpec {
   glow?: number;
   /** Glass only: how much it hides what is behind it, 0 to 1. */
   opacity?: number;
+  /** Print only: the share of its gloss that a label keeps, 0.3 unless given, so that no veil lies over its colours. */
+  sheen?: number;
 }
 
 /** One of the 26 package shapes: size, stacking and printed area. Origin at the bottom centre. */
