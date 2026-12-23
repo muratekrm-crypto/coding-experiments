@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | 0.03, 0.04, 0.05, 0.06, 0.07 in parallel. Next: 0.08a-d and 0.13 as soon as 0.03 and 0.06 are in, then 0.12, the three looks, the hands bench |
+| **Doing** | 0.05 renderer, 0.06 engine sound (second round: a dead cylinder must be heard at the bonnet), 0.08a-d the corner's models, 1.25 people logic. 0.13 hand sounds passed and waits for 0.06, whose code it uses. Next: 0.12, the three looks, the hands bench |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief |
 | **Published build** | none yet |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
