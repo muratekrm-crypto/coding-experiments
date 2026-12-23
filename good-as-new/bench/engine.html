@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Bench: engine sound</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --ground: #14110f;
+        --cream: #ede0c2;
+        --dim: #9c9078;
+        --line: #423a31;
+        --mustard: #d8a02a;
+        --tomato: #d4553f;
+        --blue: #6fb1ae;
+        color-scheme: dark;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--ground);
+        color: var(--cream);
+        font: 15px/1.35 "Avenir Next", "Gill Sans", "Trebuchet MS", "Noto Sans", sans-serif;
+        display: flex;
+        justify-content: center;
+      }
+      main {
+        width: min(1240px, 100vw - 40px);
+        padding: 16px 0 20px;
+        display: grid;
+        gap: 14px;
+        align-content: start;
+      }
+      header { display: flex; align-items: baseline; gap: 28px; }
+      h1 { font-size: 24px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+      h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; color: var(--mustard); }
+      header fieldset { margin-left: auto; }
+      fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+      canvas { display: block; width: 100%; }
+      #engine { height: clamp(190px, 29vh, 330px); }
+      #strip { height: clamp(84px, 14vh, 170px); background: #e9dfc6; }
+
+      .board { display: grid; grid-template-columns: 1.05fr 1.15fr 1.55fr 1.15fr; border-top: 1px solid var(--line); }
+      .board > section { padding: 12px 22px 0; border-left: 1px solid var(--line); }
+      .board > section:first-child { padding-left: 0; border-left: 0; }
+      .board > section:last-child { padding-right: 0; }
+
+      button, .pick span {
+        font: inherit;
+        color: var(--cream);
+        background: none;
+        border: 1px solid var(--dim);
+        padding: 7px 12px;
+        cursor: pointer;
+        text-align: left;
+      }
+      button:hover, .pick span:hover { border-color: var(--cream); }
+      button:active { background: #2a241e; }
+      #key { background: var(--mustard); border-color: var(--mustard); color: #1d1508; font-weight: 600; }
+      #key:hover { background: #e8b23c; }
+      #key.running { background: none; color: var(--cream); border-color: var(--dim); }
+      .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 11px; }
+      .row button { text-align: center; padding: 8px; }
+
+      :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+      .pick { display: flex; }
+      .pick label { display: block; }
+      .pick input { position: absolute; opacity: 0; pointer-events: none; }
+      .pick label + label span { border-left: 0; }
+      .pick span { display: block; }
+      .pick input:checked + span { background: var(--cream); color: #1d1b1a; border-color: var(--cream); }
+      .pick input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+      .cars { flex-direction: column; }
+      .cars span, .cars label + label span { border: 0; padding: 4px 10px; }
+      .cars span:hover { background: #221d18; }
+
+      .knob { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; margin-bottom: 7px; }
+      .knob output { color: var(--dim); font-variant-numeric: tabular-nums; }
+      .knob input { grid-column: 1 / -1; }
+      input[type="range"] { appearance: none; width: 100%; height: 20px; margin: 0; background: none; cursor: pointer; }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 3px;
+        background: linear-gradient(to right, var(--mustard) var(--fill, 0%), var(--line) var(--fill, 0%));
+      }
+      input[type="range"]::-moz-range-track { height: 3px; background: var(--line); }
+      input[type="range"]::-moz-range-progress { height: 3px; background: var(--mustard); }
+      input[type="range"]::-webkit-slider-thumb { appearance: none; width: 9px; height: 19px; margin-top: -8px; background: var(--cream); }
+      input[type="range"]::-moz-range-thumb { width: 9px; height: 19px; border: 0; border-radius: 0; background: var(--cream); }
+      .faults { display: grid; grid-template-columns: 1fr 1fr; column-gap: 26px; align-content: start; }
+      .faults h2, .faults .dead { grid-column: 1 / -1; }
+      .faults .knob input::-webkit-slider-runnable-track {
+        background: linear-gradient(to right, var(--tomato) var(--fill, 0%), var(--line) var(--fill, 0%));
+      }
+      .dead { display: flex; align-items: center; gap: 12px; margin-bottom: 13px; }
+      .dead span { width: 36px; text-align: center; }
+      .dead .pick input:checked + span { background: var(--tomato); border-color: var(--tomato); color: #fff6e6; }
+      #healthy { margin-top: 4px; grid-column: 1 / -1; justify-self: start; }
+      .hint { color: var(--dim); font-size: 13.5px; margin: 4px 0 0; }
+      kbd { font: inherit; color: var(--cream); }
+
+      @media (max-width: 1000px) {
+        .board { grid-template-columns: 1fr 1fr; row-gap: 20px; }
+        .board > section:nth-child(odd) { padding-left: 0; border-left: 0; }
+        header { flex-wrap: wrap; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Engine sound</h1>
+        <p class="hint"><kbd>S</kbd> starts and stops, <kbd>Space</kbd> is the pedal</p>
+        <fieldset class="pick" id="ears" aria-label="Where you listen from"></fieldset>
+        <label class="knob" style="width: 150px; margin: 0">Volume <output></output>
+          <input type="range" id="volume" min="0" max="1" step="0.01" value="0.8" /></label>
+      </header>
+
+      <canvas id="engine" role="img" aria-label="The engine from the side, moving as it sounds"></canvas>
+      <canvas id="strip" role="img" aria-label="The last seconds of sound, low pitches at the bottom"></canvas>
+
+      <div class="board">
+        <section>
+          <h2>Car</h2>
+          <fieldset class="pick cars" id="cars" aria-label="Car"></fieldset>
+        </section>
+
+        <section>
+          <h2>Driving</h2>
+          <div class="row">
+            <button id="key">Start</button>
+            <button id="blip">Blip</button>
+          </div>
+          <label class="knob">Pedal <output></output><input type="range" id="pedal" min="0" max="1" step="0.01" value="0" /></label>
+          <label class="knob">Uphill <output></output><input type="range" id="hill" min="0" max="1" step="0.01" value="0" /></label>
+          <label class="knob">Engine warmth <output></output><input type="range" id="heat" min="0" max="1" step="0.01" value="1" /></label>
+          <label class="knob">Pops on lift-off <output></output><input type="range" id="pops" min="0" max="1" step="0.01" value="0.35" /></label>
+        </section>
+
+        <section class="faults">
+          <h2>What is wrong with it</h2>
+          <div class="dead">Dead cylinder
+            <fieldset class="pick" id="dead" aria-label="Dead cylinders"></fieldset>
+          </div>
+          <label class="knob">Spark too late <output></output><input type="range" id="spark" min="0" max="35" step="1" value="0" data-unit="°" /></label>
+          <label class="knob">Manifold gap <output></output><input type="range" id="gap" min="0" max="1" step="0.01" value="0" /></label>
+          <label class="knob">Hole in the silencer <output></output><input type="range" id="hole" min="0" max="1" step="0.01" value="0" /></label>
+          <label class="knob">Loose tappet <output></output><input type="range" id="lash" min="0" max="1" step="0.01" value="0" /></label>
+          <label class="knob">Low oil <output></output><input type="range" id="dry" min="0" max="1" step="0.01" value="0" /></label>
+          <label class="knob">Weak battery <output></output><input type="range" id="flat" min="0" max="1" step="0.01" value="0" /></label>
+          <button id="healthy">All healthy again</button>
+        </section>
+
+        <section>
+          <h2>Fan belt</h2>
+          <label class="knob">Slip <output></output><input type="range" id="slip" min="0" max="1" step="0.01" value="0" /></label>
+          <label class="knob">Load on the pulley <output></output><input type="range" id="pull" min="0" max="1" step="0.01" value="0.4" /></label>
+          <label class="knob">Glazed and torn <output></output><input type="range" id="rough" min="0" max="1" step="0.01" value="0.3" /></label>
+          <button id="spray">Spray water on it</button>
+          <p class="hint" style="margin-top: 12px">Slip at 20 chirps once per round of the belt, at 100 it screams. Water makes it worse, then better, and dries off.</p>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="../src/bench/engine.ts"></script>
+  </body>
+</html>

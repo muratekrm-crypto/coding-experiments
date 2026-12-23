@@ -1,0 +1,26 @@
+/** Every voice the worklet can host. A new voice needs one line in each of the two lists. */
+import type { Voice } from '../dsp/core.ts';
+import { ENGINE_OUTPUTS, Engine } from '../dsp/engine.ts';
+import type { EngineParams } from '../dsp/engine.ts';
+import { SQUEAL_OUTPUTS, Squeal } from '../dsp/squeal.ts';
+import type { SquealParams } from '../dsp/squeal.ts';
+import type { BusId } from './levels.ts';
+
+export interface VoiceParams {
+  engine: EngineParams;
+  squeal: SquealParams;
+}
+
+export type VoiceKind = keyof VoiceParams;
+
+interface Maker<P> {
+  readonly outputs: readonly string[];
+  /** Where it goes unless somebody says otherwise. */
+  readonly bus: BusId;
+  make(sampleRate: number): Voice<P>;
+}
+
+export const VOICES: { readonly [K in VoiceKind]: Maker<VoiceParams[K]> } = {
+  engine: { outputs: ENGINE_OUTPUTS, bus: 'engine', make: (rate) => new Engine(rate) },
+  squeal: { outputs: SQUEAL_OUTPUTS, bus: 'engine', make: (rate) => new Squeal(rate) },
+};

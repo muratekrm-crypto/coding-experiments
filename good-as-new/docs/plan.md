@@ -50,7 +50,7 @@
 | 0.03 | 4 | Asset pipeline | done |
 | 0.04 | 5 | Simulation core | done |
 | 0.05 | 4 | Renderer core | doing |
-| 0.06 | 4 | Engine sound | doing |
+| 0.06 | 4 | Engine sound | done |
 | 0.07 | 3 | Walk, look, lean in | done |
 | 0.08a | 4 | Corner: Keklik outside | doing |
 | 0.08b | 4 | Corner: engine front and bay | doing |
