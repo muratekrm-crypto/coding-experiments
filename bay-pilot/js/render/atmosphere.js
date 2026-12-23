@@ -56,6 +56,7 @@ void main(){
     float f=float(k)/40.,t1=tm*f*f,dt=t1-t0; vec3 p=ro+rd*(t0+dt*.4); float rr=length(p); medium(max(rr-RG,0.),sR,sM,sH,ext);
     vec3 S=lit(p,rr,rd,uL0,uE0,sR,sM,sH)+lit(p,rr,rd,uL1,uE1,sR,sM,sH),e=exp(-ext*dt); lum+=T*(S-S*e)/ext; T*=e; t0=t1;
   }
+  lum=max(mix(vec3(dot(lum,vec3(.2126,.7152,.0722))),lum,.92),vec3(0.));
   o=vec4(min(lum,vec3(6e4)),1.);
 }`;
 
@@ -138,7 +139,9 @@ export class Atmosphere {
       for (let i = 0; i < 9; i++) for (let j = 0; j < 3; j++) c[i][j] += col[j] * Y[i] * w;
     }
     const K = [0.282095, 0.488603, 0.488603, 0.488603, 1.092548, 1.092548, 0.315392, 1.092548, 0.546274], A = [1, 2 / 3, 2 / 3, 2 / 3, 0.25, 0.25, 0.25, 0.25, 0.25];
-    this.sh = c.map((q, i) => q.map(v => v * K[i] * A[i]));
+    // Three wavelengths stand in for the whole spectrum, which overstates the blue in the shade: the mix brings it to what the
+    // eye's primaries make of it. The gain is light passed on between buildings, streets and hills.
+    this.sh = c.map((q, i) => { const l = q[0] * 0.2126 + q[1] * 0.7152 + q[2] * 0.0722; return q.map(v => (l + (v - l) * 0.74) * K[i] * A[i] * 1.4); });
     this.skyUp = up; this.applySH();
   }
   // clouds overhead replace blue skylight with their own grey-white light

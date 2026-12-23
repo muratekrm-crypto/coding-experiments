@@ -59,8 +59,8 @@ export class Pipeline {
   constructor(renderer, q) {
     this.r = renderer; this.q = q; this.rev = renderer.reversed; this.w = this.h = 0;
     const T = v => ({ value: v }), V4 = (a, b, c, d) => ({ value: new THREE.Vector4(a, b, c, d) });
-    this.lum = rt(1, 1, { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
-    this.exp = [0, 1].map(() => rt(1, 1, { type: THREE.FloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter })); this.ei = 0; this.snap = 3;
+    const one = { type: renderer.extensions.has('EXT_color_buffer_float') ? THREE.FloatType : THREE.HalfFloatType, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }; // some phones only draw to half floats
+    this.lum = rt(1, 1, one); this.exp = [0, 1].map(() => rt(1, 1, one)); this.ei = 0; this.snap = 3;
     this.mE = fsMaterial(EXPO, { t: T(null), uP: V4(0, 0, 0, 0) });
     this.mA = fsMaterial(ADAPT, { tLum: T(this.lum.texture), tPrev: T(null), uP: V4(0.05, 0.05, 60, 1), uQ: V4(0.28, 0.65, 0, 0) });
     this.mD = fsMaterial(DOWN, { t: T(null), uP: V4(0, 0, 0, 0), tExp: T(null) });
