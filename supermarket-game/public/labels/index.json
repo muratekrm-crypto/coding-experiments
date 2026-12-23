@@ -1,0 +1,43 @@
+{
+  "stamp": "950e1bd787b2",
+  "size": 2048,
+  "cell": [512, 256],
+  "labels": {
+    "sheets": [
+      "labels-0.webp"
+    ],
+    "places": {
+      "osk_garden_peas": [0, 0],
+      "osk_sweetcorn": [0, 1],
+      "osk_chopped_tomatoes": [0, 2],
+      "osk_butter_beans": [0, 3],
+      "fennimore_breakfast_tea": [0, 4],
+      "tidewell_sardines_in_oil": [0, 5],
+      "tidewell_mackerel_in_tomato": [0, 6],
+      "tidewell_tuna_chunks": [0, 7],
+      "fennimore_smoked_tea": [0, 8],
+      "fennimore_green_tea": [0, 9],
+      "perlman_milk_chocolate": [0, 10],
+      "perlman_dark_chocolate": [0, 11]
+    }
+  },
+  "cartons": {
+    "sheets": [
+      "cartons-0.webp"
+    ],
+    "places": {
+      "osk_garden_peas": [0, 0],
+      "osk_sweetcorn": [0, 1],
+      "osk_chopped_tomatoes": [0, 2],
+      "osk_butter_beans": [0, 3],
+      "fennimore_breakfast_tea": [0, 4],
+      "tidewell_sardines_in_oil": [0, 5],
+      "tidewell_mackerel_in_tomato": [0, 6],
+      "tidewell_tuna_chunks": [0, 7],
+      "fennimore_smoked_tea": [0, 8],
+      "fennimore_green_tea": [0, 9],
+      "perlman_milk_chocolate": [0, 10],
+      "perlman_dark_chocolate": [0, 11]
+    }
+  }
+}

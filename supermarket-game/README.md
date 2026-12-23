@@ -35,7 +35,7 @@ node tools/slot.mjs -- <command>               for other programs that draw 3D: 
 
 The top of `tools/shot.mjs` lists its options: camera, hour, size, a script to run before, strips of pictures. Both tools need `flock`, which every Linux has.
 
-In a browser, `?plan=1&preset=slice` shows the plan and `?stage=<name>` a review page. With `?test=1` time stands still and a script plays through `window.__sc`, see `src/test/api.ts`.
+In a browser, `?plan=1&preset=slice` shows the plan and `?stage=<name>` a review page. `?stage=labels` shows labels on their packages, on shelves and on cartons. With `?test=1` time stands still and a script plays through `window.__sc`, see `src/test/api.ts`.
 
 ## Folders
 
@@ -59,6 +59,7 @@ In a browser, `?plan=1&preset=slice` shows the plan and `?stage=<name>` a review
 | a rule of the game | `src/sim/systems/<name>.ts`, like `clock.ts` | `src/sim/systems/index.ts` |
 | something to see or hear | a `Module` in its folder | `src/modules.ts` |
 | goods | `src/data/products/<department>.ts` | `src/data/content.ts` |
+| the label of a product | `src/label/products/<brand>.ts`; for a new brand also `src/label/brands/<brand>.ts`; then `node art/labels/build.mjs` | |
 | furniture | `src/data/specs/furniture/<group>.json` | `src/data/furniture.ts`, for a new group |
 | a situation | `src/data/starts.ts` | `src/test/presets.ts`, `src/data/content.ts` |
 | a review page | `src/stages/<name>.ts` with `export const stage: Stage` | |

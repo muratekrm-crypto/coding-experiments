@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.12" },
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -20,6 +22,12 @@
     "three": "0.188.0"
   },
   "devDependencies": {
+    "@fontsource/anton": "5.3.1",
+    "@fontsource/barlow-condensed": "5.3.1",
+    "@fontsource/dm-serif-display": "5.3.1",
+    "@fontsource/londrina-solid": "5.3.1",
+    "@fontsource/molle": "5.3.1",
+    "@fontsource/suez-one": "5.3.1",
     "@types/three": "0.188.0",
     "esbuild": "0.28.2",
     "oxlint": "1.99.0",

@@ -84,7 +84,7 @@ export const groceries: Product[] = [
   },
   {
     id: 'tidewell_tuna_chunks', name: 'Tuna Chunks', brand: 'tidewell', line: 'from_the_sea', group: 'tinned_fish', tier: 'standard',
-    package: 'tin', size: '185 g', storage: 'shelf', carton: 12, cost: 95, price: 140, keeps: null,
+    package: 'flat_tin', size: '160 g', storage: 'shelf', carton: 12, cost: 95, price: 140, keeps: null,
   },
 
   // G6 Soups and sauces

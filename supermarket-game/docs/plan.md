@@ -2,8 +2,8 @@
 
 Everything that has to be done, in order, with proof for each step. A new session can carry on from this file alone: read `brief.md`, then this file from the top, then continue with the first open task whose dependencies are done.
 
-**Now:** milestone 1, foundation. A01 and A05 are done. Running since 23 December 2026: A02, A06, A09, A10, A11, A15, B13, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, B01 to B19 and C01 to C19 (B14 to B16 share `looks.md`, all reviews use `critic.md`). Those of milestone 2 were written before the slice existed: check them against it before use.
-**Decided while building:** prices belong to products, not to slots (A01). Boxes show front and right side on their label picture and repeat them behind (`LabelArea` in `src/data/types.ts`).
+**Now:** milestone 1, foundation. A01, A05, A10 and A15 are done. Running since 23 December 2026: A02, A06, A09, A11, A13, A14, B13, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, B01 to B19 and C01 to C19 (B14 to B16 share `looks.md`, all reviews use `critic.md`). Those of milestone 2 were written before the slice existed: check them against it before use.
+**Decided while building:** prices belong to products, not to slots (A01). Boxes show front and right side on their label picture and repeat them behind (`LabelArea` in `src/data/types.ts`). Whatever is ordered before going to bed arrives next morning, every day of the week (A10). A product id is brand + name.
 **Published build:** none yet. *(Artifact link, slug and version go here.)*
 
 ## How to run it
@@ -101,7 +101,7 @@ Level 3 · after: A01 · **doing**
 **Check.** The stage page at 1280 × 720 and 1920 × 1080, at 100 and 150 % text, passes `style.md` 2 item by item. Everything reachable by keyboard. Contrast measured.
 
 #### A10 Shop simulation
-Level 4 · after: A01 · **doing**
+Level 4 · after: A01 · **done**
 **Goal.** The shop as rules: rooms, furniture, slots, cartons, pouring, taking, sweeping, facing up; orders and deliveries; costs, fair prices and tags; money book; phases of the day; statistics.
 **Files.** `src/sim/systems/{shop,slots,cartons,orders,prices,money,day,stats}.ts`, `src/data/economy.ts`, `tests/sim/shop*`.
 **Check.** Nothing appears or vanishes: goods and money add up after 10,000 random valid and invalid commands. Every refusal has a reason. A day runs from morning to evening by commands alone.
@@ -119,19 +119,19 @@ Level 5 · after: A10, A11 · **todo**
 **Check.** Tables from 200 simulated days: tea at eye level outsells tea at the floor by the factors of the design; children reverse it; light, facings, gaps, ends and pairings each move sales in the right direction; a thoughtful layout earns 1.6 to 2.2 times a careless one. A day with 150 customers in under 2 s.
 
 #### A13 The till
-Level 3 · after: A10 · **todo**
+Level 3 · after: A10 · **doing**
 **Goal.** Checkout as rules: queue, belt, scan, weigh, cash with real coins and notes, change right, short and over, neat change, card, patience, abandoned baskets, player and staff alike.
 **Files.** `src/sim/systems/tills.ts`, `src/shared/coins.ts`, `tests/sim/till*`.
 **Check.** Money adds up in 2,000 random checkouts with every kind of mistake. Smallest change is found for every amount. A till can be taken over in the middle.
 
 #### A14 Sound engine
-Level 4 · after: A01 · **todo**
+Level 4 · after: A01 · **doing**
 **Goal.** The ear: buses, places in the room, distance, walls, room size; sounds bound to events in small maps; variants; notes that climb in the key of the song; ducking; captions; packs built from CC0 clips and our own synthesis; the loudness tool. First 60 sounds.
 **Files.** `src/audio/**`, `art/sound/**`, `tools/loudness.mjs`, `public/audio/**`, `tests/audio/**`.
 **Check.** The loudness table passes `style.md` 4.2. An event log of a scripted day has a sound for every audible event. Offline renders show no clicks and no clipping with 30 sounds at once.
 
 #### A15 Label engine
-Level 4 · after: A01 · **doing**
+Level 4 · after: A01 · **done**
 **Goal.** Packaging as a system: brands as graphic ideas with rules, illustrations from shapes, layout for wraps and faces, small print, printing character; builds sheets for the game and preview rows. Four brands, twelve products at final quality.
 **Files.** `src/label/**`, `art/labels/**`, `public/labels/**`, `src/stages/labels.ts`, `tests/label/**`.
 **Check.** Each label is read correctly by an agent that sees it at the size it has at 2 m. Four brands side by side look like four companies. Sheets rebuild identically.

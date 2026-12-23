@@ -26,7 +26,10 @@ All under the SIL Open Font License 1.1, from the Fontsource packages (`@fontsou
 | Schibsted Grotesk | interface |
 | Courier Prime | receipts, ledger, codes |
 | Covered By Your Grace | Aunt Dot's notes |
-| Packaging faces, used to draw labels and signs | listed here as they are used |
+| Londrina Solid, Barlow Condensed | labels of Osk; small print of Osk and Tidewell |
+| DM Serif Display | labels of Fennimore |
+| Anton | labels of Tidewell |
+| Molle, Suez One | labels of Perlman |
 
 The florin sign is our own drawing.
 
