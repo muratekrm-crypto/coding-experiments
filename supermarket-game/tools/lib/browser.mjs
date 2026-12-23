@@ -20,13 +20,15 @@ const NOT_OURS = /GL Driver Message .*GPU stall due to ReadPixels/;
 
 /**
  * `query` is the address behind the question mark, as an object: { test: 1, preset: 'slice' }.
+ * `prepare(page)` runs before the page is loaded, for example to put something wrong into it on purpose.
+ * `built`: a folder with a finished page, to look at that one instead of the present source.
  * `problems` collects everything the browser complains about. Close it when done, also after an error.
  */
-export async function openGame({ query = {}, width = 960, height = 540, sharpness = 1 } = {}) {
-  const folder = await buildPage();
+export async function openGame({ query = {}, width = 960, height = 540, sharpness = 1, prepare, built } = {}) {
+  const folder = built ?? (await buildPage());
   const problems = [];
   let slot = null;
-  const server = await serve([folder, join(ROOT, 'public')], {
+  const server = await serve(built ? [folder] : [folder, join(ROOT, 'public')], {
     [SLOT]: async () => {
       slot ??= takeSlot(`page ${JSON.stringify(query)}`);
       await slot;
@@ -58,6 +60,7 @@ export async function openGame({ query = {}, width = 960, height = 540, sharpnes
       failed.resolve(false);
     });
     await page.addInitScript(askForSlot, SLOT);
+    await prepare?.(page);
     await page.goto(`${server.url}?${new URLSearchParams(query)}`);
     if ('test' in query) {
       const started = page.waitForFunction(() => window.__sc, null, { timeout: START_LIMIT }).then(() => true, () => slot !== null);

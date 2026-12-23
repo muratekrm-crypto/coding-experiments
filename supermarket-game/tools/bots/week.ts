@@ -1,0 +1,185 @@
+/** Days played by one of the three in Node: what happened on each of them, and what that says about the game. */
+import { products } from '../../src/data/index';
+import type { ProductId } from '../../src/data/types';
+import { daySheet } from '../../src/sim/state/daysheet';
+import { forecastSunday, weeklyRent } from '../../src/sim/state/money';
+import { shelvesOf } from '../../src/sim/look/shelves';
+import type { Sim, SimEvent } from '../../src/sim/types';
+import { audit } from '../../src/test/audit';
+import { startPreset } from '../../src/test/presets';
+import { STEP } from './body';
+import { characters, type Character, type CharacterId } from './characters';
+import { createKeeper, type Keeper } from './keeper';
+import { offersOf, type Offer } from './offers';
+import type { Run } from './verdicts';
+
+export interface DayRecord {
+  day: number;
+  customers: number;
+  buyers: number;
+  /** Cents. */
+  takings: number;
+  goods: number;
+  costs: number;
+  invested: number;
+  profit: number;
+  cash: number;
+  /** Cash that the forecast sees left on Sunday, as the player reads it in the evening. */
+  forecast: number;
+  /** Products that somebody wanted while they stood nowhere: sold out in the course of the day. */
+  stockouts: number;
+  looks: number;
+  /** Products on the shelves, and the good name. */
+  range: number;
+  name: number;
+  /** What was new. */
+  unlocks: string[];
+  goal: string | null;
+  goalCents: number | null;
+  /** Cash that is not needed for the bills until Sunday. */
+  free: number;
+  /** Of real time: before the shop opened, while it was open, and after it. */
+  minutes: { morning: number; open: number; evening: number };
+  metres: number;
+  /** People who left without having paid for anything. */
+  lost: number;
+  /** Cash when the last one had gone, before anything was ordered or bought; and what of it is not needed for the rent. */
+  closing: number;
+  freeAtClosing: number;
+  /** Things on people's lists, and those they went without, by the reason the game gives; `turned_away` counts people who did not even get in. */
+  wanted: number;
+  missed: Record<string, number>;
+  /** Everything on sale that evening: tools/bots/offers.ts. */
+  offers: Offer[];
+}
+
+/** Real seconds after which a day that does not end is taken for a dead end. */
+const LONGEST = 3600;
+
+export interface Watch {
+  /** After every step, before the events of it are taken. */
+  each?: (events: readonly SimEvent[]) => void;
+  /** Time goes on in the morning and the evening, too, as in the page. It changes nothing but the number of ticks. */
+  alwaysTicks?: boolean;
+}
+
+/** Plays one day. Throws nothing: a day that does not end is told by `ends`. */
+export function playDay(sim: Sim, keeper: Keeper, { each, alwaysTicks = false }: Watch = {}): { record: DayRecord; ends: boolean; events: Record<string, number> } {
+  const { state } = sim;
+  const { day } = state.clock;
+  const { body } = keeper;
+  const events: Record<string, number> = {};
+  const unlocks: string[] = [];
+  const minutes = { morning: 0, open: 0, evening: 0 };
+  const [start, from] = [body.spent, body.metres];
+  const known = new Set(Object.values(state.shop.furniture).map(({ kind }) => kind as string));
+  let [lost, wanted] = [0, 0];
+  const missed: Record<string, number> = {};
+  let evening: { closing: number; freeAtClosing: number; offers: Offer[] } | null = null;
+  let sheet = daySheet(state, day);
+  let forecast = 0;
+  const hear = (event: SimEvent) => {
+    events[event.type] = (events[event.type] ?? 0) + 1;
+    if (event.type === 'line.offered') unlocks.push(`offer ${event.line}`);
+    if (event.type === 'line.opened') unlocks.push(`line ${event.line}`);
+    if (event.type === 'room.bought') unlocks.push(`room ${event.room}`);
+    if (event.type === 'furniture.bought' && !known.has(event.kind)) {
+      known.add(event.kind);
+      unlocks.push(`first ${event.kind}`);
+    }
+    if (event.type === 'shopper.turnedAway') missed.turned_away = (missed.turned_away ?? 0) + 1;
+    if (event.type === 'shopper.left') {
+      if (event.cents === 0) lost++;
+      wanted += event.needs;
+      for (const { why } of event.without) missed[why] = (missed[why] ?? 0) + 1;
+    }
+  };
+
+  const job = keeper.day();
+  let ends = true;
+  const gone = new Set<ProductId>();
+  while (state.clock.day === day) {
+    const { phase } = state.clock;
+    if (phase === 'evening') evening ??= { closing: state.money.cash, freeAtClosing: state.money.cash - weeklyRent(state), offers: offersOf(sim) };
+    const step = job.next();
+    if (step.done && state.clock.day === day) {
+      ends = false;
+      break;
+    }
+    const isTrading = phase === 'open' || phase === 'closing';
+    if (isTrading) minutes.open += STEP;
+    else if (phase === 'morning') minutes.morning += STEP;
+    else minutes.evening += STEP;
+    // Before the shop opens and after it closes the clock stands, and nobody is about.
+    if (isTrading || alwaysTicks) sim.tick();
+    if (isTrading) {
+      if (state.tick % 50 === 0) for (const product of goneFrom(sim)) gone.add(product);
+    }
+    const told = sim.drain();
+    told.forEach(hear);
+    each?.(told);
+    if (phase === 'evening' && state.clock.day === day) {
+      sheet = daySheet(state, day);
+      forecast = forecastSunday(state).left;
+    }
+    if (body.spent - start > LONGEST) {
+      ends = false;
+      break;
+    }
+  }
+  for (const event of sim.drain()) hear(event);
+  // The evening belongs to the next book; what was bought in it is told with this day all the same.
+  const cents = (sum: readonly { cents: number }[] | undefined) => (sum ?? []).reduce((total, line) => total + line.cents, 0);
+  const seen = state.stats.days.findLast((stats) => stats.day === day);
+  return {
+    ends, events,
+    record: {
+      day, customers: sheet?.visitors ?? 0, buyers: sheet?.buyers ?? 0, takings: sheet?.takings ?? 0, goods: sheet?.spentOnGoods ?? 0, costs: cents(sheet?.costs),
+      invested: sheet?.invested ?? 0, profit: sheet?.profit ?? 0, cash: state.money.cash, forecast, stockouts: gone.size,
+      looks: Object.values(seen?.products ?? {}).reduce((sum, { looks }) => sum + looks, 0),
+      range: new Set(shelvesOf(sim).all.map(({ place }) => state.shop.furniture[place.piece]?.slots[place.level]?.[place.index]).flatMap((slot) => (slot && slot.count > 0 ? [slot.product] : []))).size,
+      name: Math.round(state.town.reputation), unlocks, goal: keeper.goal?.what ?? null, goalCents: keeper.goal?.cents ?? null, free: state.money.cash - weeklyRent(state),
+      minutes: { morning: minutes.morning / 60, open: minutes.open / 60, evening: minutes.evening / 60 }, metres: Math.round(body.metres - from), lost, wanted, missed,
+      closing: evening?.closing ?? state.money.cash, freeAtClosing: evening?.freeAtClosing ?? 0, offers: evening?.offers ?? [],
+    },
+  };
+}
+
+/** Products of our lines that were here once and stand on no shelf now. */
+function goneFrom({ state }: Sim): ProductId[] {
+  const there = new Set<ProductId>();
+  for (const { slots } of Object.values(state.shop.furniture)) for (const level of slots) for (const { product, count } of level) if (product && count > 0) there.add(product);
+  return products.all.filter(({ id }) => (state.stats.ever[id]?.arrived ?? 0) + (state.stats.ever[id]?.sold ?? 0) > 0 && !there.has(id)).map(({ id }) => id);
+}
+
+export function hire(sim: Sim, who: CharacterId, seed: number, changes: Partial<Character> = {}): Keeper {
+  return createKeeper(sim, { ...characters[who], ...changes }, seed);
+}
+
+/** A whole run, from the first morning. `more` changes the character or the start: a poor bot, a mark-up. */
+export function play({ who, seed, days, cash, markup, preset = 'day1' }: Trial): { run: Run; sim: Sim } {
+  const sim = startPreset(preset, { seed, ...(cash === undefined ? {} : { cash }) });
+  const keeper = hire(sim, who, seed, markup === undefined ? {} : { markup });
+  const run: Run = { who, seed, days: [], stuckOn: null, refused: keeper.body.refused, lostWays: keeper.body.lost, wrong: [] };
+  for (let i = 0; i < days && run.stuckOn === null; i++) {
+    const { record, ends } = playDay(sim, keeper);
+    run.days.push(record);
+    if (!ends) {
+      run.stuckOn = record.day;
+      run.stuckState = JSON.stringify(sim.state);
+    }
+  }
+  run.wrong = audit(sim);
+  return { run, sim };
+}
+
+export interface Trial {
+  who: CharacterId;
+  seed: number;
+  days: number;
+  /** Cents to begin with. */
+  cash?: number;
+  /** Percent on top of the fair price. */
+  markup?: number;
+  preset?: string;
+}

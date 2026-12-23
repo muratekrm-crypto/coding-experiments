@@ -147,7 +147,7 @@ Level 3 · after: A10 · **done**
 **Check.** Save, load, continue equals never having saved (state hash after a further day). A cut-off or damaged save falls back to the last good one and says so. Works with storage blocked.
 
 #### A17 Test tools
-Level 3 · after: A12, A13 · **doing**
+Level 3 · after: A12, A13 · **doing** (merged: `accept`, `day`, `bots`, `strip`, `milestone`, `perf`, `publish-check`, `hands`; what they found is in `balance.md` and in A19. Still coming: a view that keeps dragging after a short right click, and the evening played by hand, without a single command)
 **Goal.** The machines that play: day player through the API, driver with real mouse and keyboard, bots with three characters that run weeks without graphics, strips, budget check, milestone picture set, publish check against the rules in `architecture.md` 8.
 **Files.** `tools/{day,hands,bots,strip,perf,publish-check}.mjs`, `tools/bots/**`, `tests/tools/**`.
 **Check.** Each tool runs and fails when it should: a planted leak, a planted silent action, a file type that is not served, a bot that goes broke.

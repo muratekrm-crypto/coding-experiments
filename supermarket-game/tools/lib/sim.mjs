@@ -17,6 +17,12 @@ const DAY = 24 * 60 * 60 * 1000;
 
 /** The exports of all these files together. Files that share code share it as in the game. */
 export async function importGame(...files) {
+  process.setSourceMapsEnabled(true);
+  return import(await bundleGame(...files));
+}
+
+/** The same as an address to import, for threads that load it themselves. */
+export async function bundleGame(...files) {
   const { outputFiles } = await build({
     stdin: { contents: files.map((file) => `export * from './${file}';`).join('\n'), resolveDir: ROOT, sourcefile: 'entry.ts', loader: 'ts' },
     bundle: true,
@@ -27,7 +33,6 @@ export async function importGame(...files) {
     write: false,
     logLevel: 'error',
   });
-  process.setSourceMapsEnabled(true);
 
   const code = outputFiles[0].contents;
   const folder = cacheFolder('node');
@@ -41,5 +46,5 @@ export async function importGame(...files) {
     writeFileSync(`${file}.${process.pid}`, code);
     renameSync(`${file}.${process.pid}`, file);
   }
-  return import(pathToFileURL(file).href);
+  return pathToFileURL(file).href;
 }

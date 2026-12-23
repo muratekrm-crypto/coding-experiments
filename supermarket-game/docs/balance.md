@@ -68,6 +68,42 @@ Two counts differ if the distance for each person is 1.6 times (looks) or 2 time
 - **Day 1** earns ƒ24 if the player only empties cartons. That is a strong lesson for day 2, and perhaps a poor first evening.
 - **Pairs** show less in sales (1.27) than in the event `shopper.paired`. The day sheet should count the event.
 - **Week eight** was played with stand-ins for the groups that have no products yet: ƒ11 for each of 150 people, 70 to 75 % of the list found, one in ten things missed because the purse was empty. To be looked at again with the real goods.
-- **How fast a good name grows** (`name.perDay`) and the window (0.9 to 1.12) have never been played for weeks on end.
-- **A mark-up** of up to 20 % makes next to no difference: what each package earns more is lost in sales. Regulars and the picture people have of the prices should pull it down; so far that costs only a few visitors.
 - **Schoolchildren** bring ƒ1.50 each and fill the shop twice a day. Their number (`share`) is chosen by feeling.
+
+## Weeks on end
+
+Three players without graphics (`tools/bots.mjs`): one careless, one average, one expert, who walk, reach and see as the game lets a player. Four seeds of 28 days, unless it says otherwise:
+
+```
+node tools/bots.mjs --days 28 --seeds 4
+node tools/bots.mjs --days 1 --seeds 12 --layout 0
+node tools/bots.mjs --days 14 --seeds 3 --who average,expert --markup=20 --layout 0
+```
+
+They are only as clever as they were written: they hire nobody, and spend only a part (0.6 to 0.9) of what is left after the bills they expect. A player who thinks can do better, so takings are a guide and no proof.
+
+| Day | Goal: people, takings | Careless | Average | Expert |
+| --- | --- | --- | --- | --- |
+| 1 | 10, ƒ40 | 10, ƒ20 | 10, ƒ18 | 10, ƒ32 |
+| 6 | 20, ƒ98 | 14, ƒ19 | 16, ƒ35 | 18, ƒ85 |
+| 13 | 36, ƒ213 | 28, ƒ53 | 38, ƒ149 | 42, ƒ254 |
+| 20 | 54, ƒ397 | 37, ƒ61 | 42, ƒ177 | 48, ƒ266 |
+| 27 | 72, ƒ592 | 37, ƒ24 | 47, ƒ195 | 48, ƒ258 |
+
+- **Day 1** brings ƒ13 to ƒ25 to the careless and average, ƒ23 to ƒ37 to the expert (twelve seeds each). Most of what people went without was too low, too few on the shelf, or, for the expert, too high.
+- **Something to look forward to:** on days 1 to 3 there are fewer than two things in reach that would help, on day 1 none, with about ƒ360 free. The first line is offered for the evening of day 3. Afterwards it is two or more on 13 of 28 days, and hardly ever from day 14 on.
+- **From the third week on it stands still.** Fewer than 50 people a day, and everybody saves for the tailor's shop (ƒ400). Nobody had it by day 28, though the experts were within a day or two. Nothing new comes for eight or nine days meanwhile, which is 114 minutes of play for the average player and 173 for the expert. That the one till and the 48 m² set the limit is likely (see above), not shown: only 2 to 3 % of wishes failed in the crowd.
+- **The careless go broke** in all four seeds, on day 14 or 21, always with a warning in the forecast before. They come up for a day or two and are below nothing again on day 28: less money, emptier shelves, fewer things sold.
+- **A good name** starts at 45 and is about 53 after two weeks and 59 after four; for the expert 56 and 64. That is half a point to 0.7 a day. It rises for the careless too (52), although four of five wishes in their shop fail.
+- **Mark-ups** over 14 days (profit before what is invested; share of wishes given up as too dear; name on day 14; three seeds):
+
+| Mark-up on the recommended prices | Average | Expert |
+| --- | --- | --- |
+| -10 % | ƒ78, 0 %, 53 | ƒ279, 0 %, 57 |
+| 0 | ƒ133, 0 %, 53 | ƒ407, 1 %, 56 |
+| 10 % | ƒ168, 5 %, 51 | ƒ487, 8 %, 54 |
+| 20 % | ƒ153, 11 %, 49 | ƒ469, 18 %, 52 |
+| 30 % | ƒ111, 23 %, 46 | ƒ340, 34 %, 48 |
+
+  Ten percent more is the best for two weeks, and costs two points of the name. Whether the lost name costs more later has not been played.
+- **Layout** from careless to expert in the shop of the second week: 1.44 (goal 1.6 to 2.2), from the places of goods alone 1.10.

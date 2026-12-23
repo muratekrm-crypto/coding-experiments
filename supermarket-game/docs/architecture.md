@@ -36,7 +36,7 @@ supermarket-game/
     stages/            review stages: goods, furniture, people, street, hands, interface
     test/              the test API behind window.__sc, presets, the plan view
   art/                 Blender scripts, label build, sound and music synthesis, sources.json
-  tools/               Node scripts: shots, slots, day player, bots, loudness, publish check; lib/ is what they share
+  tools/               Node scripts: shots, slots, players, bots, loudness, budgets, publish check; lib/ is what they share
   tests/               Vitest specs, browser specs, golden saves
   docs/
 ```
@@ -937,7 +937,21 @@ interface TestApi {
 - `&keep=1` lets a script use the saved shops of the browser like a player: the page goes on with the last shop. Without it, shops are kept in memory only. `__sc.saves` is `ctx.save`.
 - Presets are named situations built through commands or data (`day1`, `slice`, `week2`, `full_shop`, later `week2_rush`, `night`), usable by every test, in Node through `startPreset()`.
 - `?plan=1` draws the shop from above with stock, people and what they see, without any 3D. Systems show their work as further layers (`src/test/plan/layers.ts`): `?plan=stock,money`. `?plan=plot` shows all rooms.
-- `tools/shot` takes pictures (stage or preset, camera, hour, size) and, with `--strip`, sheets of consecutive frames; it fails if the page complained. `tools/day` plays whole days through the API or with real mouse and keyboard only, `tools/bots` runs weeks without graphics and prints money, unlocks and problems, `tools/loudness` measures every sound, `tools/perf` checks budgets. `tools/start-picture` takes the picture that is there while the shop loads (`src/ui/screens/start.webp`); run it again when light, street or people have changed.
+- `tools/shot` takes pictures (stage or preset, camera, hour, size) and, with `--strip`, sheets of consecutive frames; it fails if the page complained. `tools/loudness` measures every sound. `tools/start-picture` takes the picture that is there while the shop loads (`src/ui/screens/start.webp`); run it again when light, street or people have changed.
+- **The machines that play and measure** say little when all is well and end with 1 when it is not. What each cannot judge stands at the top of its file.
+
+| Tool | Question |
+| --- | --- |
+| `tools/accept` | May this be taken in? The check, the build and what fits the changed files; what fails is tried once more by itself. `--detach` comes back at once |
+| `tools/day` | Does a whole day work in the page: every command accepted, every action heard, the same world as in Node, a save that goes on? With a picture of each moment |
+| `tools/hands` | Can a person do it with mouse and keyboard only, with the pointer lock and without? |
+| `tools/bots` | How do a careless, an average and an expert player fare over weeks: money, what people went without and why, what is in reach to buy; stuck, broke, idle? |
+| `tools/milestone` | How does it look? The same views each time beside those of the time before |
+| `tools/strip` | How does it move? |
+| `tools/perf` | What does a picture cost in the worst views, and does anything stay behind after playing on? |
+| `tools/publish-check` | Does the build keep to section 8? The files in groups for publishing |
+
+- `tools/bots/` is a player in Node: `body.ts` walks and reaches as the game does and refuses every command that no player has (`ALLOWED`: a new command for players belongs there), `characters.ts` holds the three as numbers, `film.ts` records a day for the page, `scenes.ts` finds moments for pictures, `offers.ts` says what of the things on sale would be of use.
 - Rendering here is done in software: about a quarter of a second per picture at 1280 × 720. Tests must step time, never wait for it, and use small pictures unless a person will look at them.
 - **Two render slots.** Everything that draws 3D (browser or Blender with Cycles) starts through `node tools/slot.mjs -- <command>`, which waits for one of two locks kept in the shared `.git` folder, so all worktrees together never draw more than two pictures at once. The tools above do this by themselves: a page gets its slot when it first asks for WebGL, so that the plan and other flat pages never wait.
 - **All tests run once at a time.** `npm test` and `npm run check` wait until nobody else in any worktree runs all tests (`node tools/slot.mjs tests -- …`). A few tests at once, `npx vitest run tests/ui`, need not wait.
