@@ -42,6 +42,32 @@ Share materials: every `set()` with options of its own is one more call. `materi
 
 **Attributes** (architecture, section 4): `mat` is u8×4 and *not* normalised: craft, colour, shine (128 is neutral), flags. `mask` is u8×4 normalised: open, bare, dirt, oil. V of `uv` runs along the grain, in metres. Colours are numbered in the order in which `style.md` lists them, slots from 240; a test compares the two.
 
+## Models
+
+A pack becomes things in the scene through `src/world/render/model.ts`. One `Models` per stage loads every pack once; its `Mould` holds what all copies share, a `Model` is one copy and an ordinary `Object3D`.
+
+```ts
+const models = new Models(stage.materials, stage.book);
+const keklik = await models.load('keklik_body');                   // assets/packs/keklik_body.wasm
+const car = keklik.make({ slots: { paint_a: 'cream' }, grime: { dust: 0.2 } });
+car.bundle(['slot:wiper_l']);                                      // 200 parts become a few calls
+stage.join(car);
+```
+
+| Need | Use |
+|---|---|
+| A node by its name | `car.find('slot:alternator')`, an `Object3D` to move, turn, or hang elsewhere. Its properties are in `userData` and `car.props(name)`; `car.meshOf(name)` is what it draws |
+| What a ray hit | `car.nameOf(hit.object)` |
+| Another colour, dirt | `car.slots = {…}`, `car.grime = {…}`. Only copies that ask get materials of their own |
+| Bones | `man.pose('listening', 0.7)`. Poses add up, each as its difference to how the pack was modelled: let a pair go over into each other with weights that sum to 1, and put `blink` on top. Bones no pose touches are yours, and may be turned by hand |
+| Fewer calls | `bundle(apart)` after everything stands where it belongs. Doors, bones and whatever `spins`, `swings` or `slides` stay apart by themselves, `apart` names more. `free('slot:battery')` takes a part out to be moved, `settle` puts it back. Both cost next to nothing |
+| Simpler copies far away | `car.refine(camera, pixelsHigh, stage.quality)` after the camera moved |
+| Places to lean in | `docksOf(car)` from `world/camera/docks.ts` |
+| Merge with the still set | `mould.still((name, above) => above.includes('still'), matrix)` gives what `mergeStill` takes; `Seams` puts it in the lightmap ("Files the baker writes") |
+| Glass, liquid, decal | The pack says so (`draw=`). Properties `tint`, `clean`, `murk`, `stir`, `part`, `fading` on the node set them; decals need `models.ink` and `uv1` as their place in the sheet |
+
+`dispose()` a copy to give back its materials and bone textures; `models.dispose()` lets go of the packs.
+
 ## What it costs
 
 The bench room at 1920×1080, `wide` (the most expensive view; limits in brackets):
@@ -64,7 +90,32 @@ Four baked components, stored without colour or strength: `door` (sky through do
 
 A `Place` is a box of its own light: a volume, a reflection cube and the box the reflections are corrected for. At a wall with an opening, `low`/`high` end at its outer face and light fades over the last `fade` metres; at closed walls put them a metre further out. `stage.room` is where you are, `stage.outside` what lies around it (at first an endless, evenly lit street). In a car the room is its cabin and the outside is the shop.
 
-## Files the baker writes (task 0.12)
+## Files the baker writes
+
+A scene script per set, `assets-src/light/<name>.py`, says which packs stand where, which lamps there are, what they give to which component, and how many pixels a metre of what gets. `assets-src/light/corner.py` is the one to copy.
+
+```sh
+python assets-src/light/corner.py --draft     # a few minutes, coarse
+python assets-src/light/corner.py             # for the game: took 45 minutes on a crowded machine; let it run in the background
+python assets-src/light/corner.py --check     # does the light still belong to the packs? Ends with 1 if not
+```
+
+Each lamp is a step of its own that takes a render slot and stays in `--work`; after a change to one lamp only that one runs again. The same packs and the same script give the same bytes.
+
+- **Bake what stands still, and only that.** Cars, people, hands and whatever hangs on a hinge get `leave_out` or aren't named at all: they would leave their shade behind when they go. `Shades` gives them one that comes along. Things somebody may carry off can stay in the bake if they are small.
+- **Pixels go where people look:** 50 to 60 a metre on floor and walls, 120 on a bench, 20 on a roof. A `sheet` draws a wall with all its tiles as one picture from the front; everything else is unwrapped piece by piece. What is smaller than half a metre, or thin, takes its light from the volume: nobody sees the difference, and a hundred slivers cost more than a wall.
+- **Close the set.** `outside` puts up plates for the street and round the room, or the sky shines in through every joint. The live sun needs the same (`shell` in `src/bench/corner.ts`).
+- **The sun itself isn't baked,** only what it throws off ground and walls.
+
+In the game `model.ts` puts the unwrapping on the parts:
+
+```ts
+const [baked, seams] = await Promise.all([loadBaked(stage.pictures, 'assets/light/', 'corner'), Seams.load('assets/light/', 'corner')]);
+const { lit, rest } = seams.sort(room.still());       // throws if a pack changed its shape since
+const walls = new Mesh(mergeStill(lit, book), materials.set({ lightmap: baked.maps.get('corner') }));
+const things = new Mesh(mergeStill(rest, book), materials.set({ still: true }));
+seams.drawOn(floor, stain);                           // the same light for a decal that lies on a lit wall or floor
+```
 
 `<name>.json`, metres in world coordinates:
 
@@ -77,9 +128,11 @@ All data pictures are **grey** webp files of four equal tiles, first component t
 
 - **Lightmap** (`uv1`, V downwards in the picture, lossy, quality 88): tile *k* holds `255 · sqrt(light / reach[k])`. Light is that of a white sheet, bounces included, for a component of strength 1. Take `reach` from the brightest 1.5 % and cut the rest. Leave 2 pixels between charts and fill them.
 - **Volume** (lossless): tiles are R, G, B, A of a texture `cells.x` wide and `cells.y · cells.z · 4` high; rows run over y, then z, then component. A is `255 · sqrt(level / reach[k])`, where `level` is the average light from all around. RGB is `127.5 + 127.5 · M / level`, with `M` the average of light times direction towards it. `low` is the middle of the first cell, `size` the way to the last one's. Cells inside of things, or squeezed in below a shelf, take over the nearest good one.
+- **Seams** (`<name>-seams.wasm`): a pack with a node `<pack>/<node>` at the place of every lit part. Its mesh says for each point which one of the real mesh it is (`position.x`) and where that lies in the lightmap (`uv1`), because a point on a seam lies in two places. Walls have `flat` instead: two rows of four numbers that turn a place in the world into `uv1`.
+- **`from`** in the json: a number for the shape and colours of each pack, and whether it is a draft.
 - **Corners** go into `mask.x` of the vertices. Leave out what lies flat on a floor.
 
-`src/bench/room/bake.ts` is a small baker for the bench room, about five minutes; `assets-src/textures/light.py` packs its result:
+The bench room isn't made of packs and has a small baker of its own, `src/bench/room/bake.ts`, about five minutes; `assets-src/textures/light.py` packs its result:
 
 ```sh
 node src/bench/room/bake.ts /tmp/bake && python3 assets-src/textures/light.py /tmp/bake public/bench/light

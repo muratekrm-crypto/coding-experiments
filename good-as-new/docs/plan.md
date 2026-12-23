@@ -61,7 +61,7 @@
 | 0.09c | 4 | Look C: painted chunky | todo |
 | 0.10 | 4 | Hands bench: pull, turn, sweep | doing |
 | 0.11 | 4 | One-bolt build | todo |
-| 0.12 | 3 | Baked light | doing |
+| 0.12 | 3 | Baked light | done |
 | 0.13 | 3 | The sound of hands | done |
 | 0.14 | 2 | Listening room: every sound on one page | todo |
 

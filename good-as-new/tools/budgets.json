@@ -5,6 +5,7 @@
   },
   "views": {
     "harness": { "page": "bench/harness.html", "cams": ["front", "side"], "lights": ["noon", "lamp"] },
-    "room": { "page": "bench/room.html", "cams": ["wide", "bench", "close"], "lights": ["noon", "evening"] }
+    "room": { "page": "bench/room.html", "cams": ["wide", "bench", "close"], "lights": ["noon", "evening"] },
+    "corner": { "page": "bench/corner.html", "cams": ["wide", "bay", "man"], "lights": ["morning", "evening"] }
   }
 }
