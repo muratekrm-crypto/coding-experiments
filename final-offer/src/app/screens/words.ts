@@ -1,9 +1,9 @@
 import { customerDef, goodsDef, trickDef, type By } from '../../core/index.ts'
 
-/** The line of a trick with its plain numbers filled in: '+60  [back] 2'. */
-export function lineOf(id: string): string {
-  const { line, n = {} } = trickDef(id)
-  return line.replace(/\{(\w+)\}/g, (hole, name: string) => {
+/** The words of a trick with its plain numbers filled in: '+60  [back] 2'. */
+export function wordsOf(id: string, which: 'line' | 'text'): string {
+  const { n = {}, [which]: words } = trickDef(id)
+  return words.replace(/\{(\w+)\}/g, (hole, name: string) => {
     const number = (n as Record<string, unknown>)[name]
     return typeof number === 'number' ? String(number) : hole
   })

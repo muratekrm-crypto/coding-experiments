@@ -5,13 +5,13 @@ import { bringRun, dusk, takeRunAlong, type Shop } from './parts.ts'
 
 const buses: [Bus, string][] = [['master', '[sound] Everything'], ['music', '[music] Music'], ['effects', 'Noises'], ['voices', '[voice] Voices']]
 const seedArea = new Rectangle(-70, -14, 140, 28)
-const speedWords = (speed: Speed): string => `[speed] ${speed === 'skip' ? 'Skip' : `× ${speed}`}`
+const speedWords = (speed: Speed): string => `${speed === 'skip' ? 'Skip' : `× ${speed}`}`
 
 /** Everything works the moment it is touched; there is nothing to confirm. */
 export const settingsScene = (shop: Shop): SceneMaker => ({ root, ui, input, stage, settings: engine, close, onGone }) => ({
   enter() {
     const { game, settings, fullscreen } = shop
-    root.addChild(dusk(stage, 0.9))
+    root.addChild(dusk(stage, 0.95))
     root.addChild(new Label('Settings', 'title', { anchor: [0.5, 0.5] })).position.set(640, 92)
 
     buses.forEach(([bus, label], i) => ui.slider({
@@ -20,15 +20,16 @@ export const settingsScene = (shop: Shop): SceneMaker => ({ root, ui, input, sta
     }))
 
     const toggle = (name: string, label: string, on: boolean, y: number, change: (on: boolean) => void) => ui.toggle({ name, label, on, x: 720, y, change })
-    toggle('calm', 'Less movement', engine.calm, 170, (calm) => settings.change({ calm }))
+    toggle('calm', 'Less movement', engine.calm, 160, (calm) => settings.change({ calm }))
     toggle('noflash', 'No flashes', engine.noFlash, 238, (noFlash) => settings.change({ noFlash }))
-    toggle('largetext', 'Larger words', engine.largeText, 306, (largeText) => settings.change({ largeText }))
-    const full = toggle('fullscreen', fullscreen.possible ? 'Full screen' : 'Full screen (not in this window)', fullscreen.on, 374, fullscreen.want)
+    toggle('largetext', 'Larger words', engine.largeText, 316, (largeText) => settings.change({ largeText }))
+    const full = toggle('fullscreen', fullscreen.possible ? 'Full screen' : 'Full screen (not in this window)', fullscreen.on, 394, fullscreen.want)
     full.enabled = fullscreen.possible
     onGone(fullscreen.watch(() => { if (!full.view.destroyed) full.on = fullscreen.on }))
 
+    root.addChild(new Label('Speed', 'strong', { anchor: [0.5, 0.5] })).position.set(1085, 172)
     const speed = ui.tag({
-      name: 'speed', label: speedWords(settings.choices.speed), dye: 'turquoise', x: 1085, y: 180, width: 150,
+      name: 'speed', label: speedWords(settings.choices.speed), dye: 'turquoise', x: 1085, y: 192, width: 150,
       press() {
         settings.change({ speed: speeds[(speeds.indexOf(settings.choices.speed) + 1) % speeds.length]! })
         speed.label = speedWords(settings.choices.speed)

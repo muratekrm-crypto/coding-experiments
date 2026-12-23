@@ -143,3 +143,29 @@ export async function contactSheet(browser, pictures, { columns = Math.min(4, pi
     await page.close()
   }
 }
+
+/** Walks a run to the state after so many actions without playing it: for pictures of one moment. Needs `clock=manual`. */
+export async function jumpTo(page, steps, n) {
+  await page.evaluate(async (actions) => {
+    for (const action of actions) __fo.act(action)
+    await __fo.idle()
+  }, steps.slice(await count(page), n).map(({ action }) => action))
+}
+
+/** `count` pictures, `every` ms of the game's own time apart. Between two pictures time moves in frames of at most 17 ms. */
+export async function film(page, count, every) {
+  const pictures = []
+  for (let i = 0; i < count; i++) {
+    if (i) await pass(page, every)
+    pictures.push({ label: `${i * every} ms`, png: await page.screenshot() })
+  }
+  return pictures
+}
+
+/** Lets so many milliseconds pass on a clock that we hold. */
+export async function pass(page, ms, frame = 17) {
+  await page.evaluate(async ([length, most]) => {
+    const steps = Math.max(1, Math.ceil(length / most))
+    for (let i = 0; i < steps; i++) await __fo.step(length / steps)
+  }, [ms, frame])
+}

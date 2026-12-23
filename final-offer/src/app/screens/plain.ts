@@ -3,7 +3,7 @@ import { callOdds, customerDef, favourCost, goodsDef, priceOf, shakeOdds, trickD
 import { coins, colours, Counter, Label, paper, type Command, type Drag, type Motion, type SceneMaker } from '../../view/engine/index.ts'
 import type { Game, Hud, Told } from '../../view/game.ts'
 import { choose, type Choosing } from './choosing.ts'
-import { lineOf, nameOf } from './words.ts'
+import { nameOf, wordsOf } from './words.ts'
 
 const runner = { left: 262, tile: 144, top: 404, bottom: 450 }
 const hand = { left: 236, right: 1010, top: 508, width: 132, height: 176 }
@@ -41,7 +41,7 @@ export const plainScene = (game: Game): SceneMaker => ({ root, ui, input, motion
       story = motion.script(async (m) => {
         for (const event of events) {
           if (event.e === 'walk') await m.to(person, { x: placeOf(event.to) }, 130 + 60 * Math.abs(event.to - event.from), 'inOut')
-          if (event.e === 'price') await m.parallel(price.roll(m, event.to, 260), m.wait(120))
+          if (event.e === 'price' || event.e === 'home') await m.parallel(price.roll(m, event.to, 260), m.wait(120))
         }
         settle(after)
       })
@@ -89,7 +89,8 @@ export const plainScene = (game: Game): SceneMaker => ({ root, ui, input, motion
     put(new Label(name, 'name', { fill: colours.madder, outline: 0, size: 23 }), 950, 36)
     put(new Label(habit.line, 'small', { fill: colours.ink, width: 262 }), 950, 66)
     put(new Label(`[heart] ${soft.line} ${s.soft.now}/${s.soft.goal}`, 'small', { fill: colours.ink, width: 262 }), 950, 108)
-    put(new Label(`${goodsDef(s.goods).name}, worth ${coins(s.worth)}`, 'small', { anchor: [0.5, 0] }), 640, 122)
+    put(paper(280, 100, 140, 5), 500, 14)
+    put(new Label(`${goodsDef(s.goods).name}\nworth ${coins(s.worth)}`, 'small', { anchor: [0.5, 0.5], width: 190, align: 'centre' }), 125, 391)
 
     s.runner.forEach((tile, i) => {
       const x = runner.left + i * runner.tile
@@ -121,7 +122,7 @@ export const plainScene = (game: Game): SceneMaker => ({ root, ui, input, motion
       // A gap: while they look at the pile, the next trick has not come yet.
       const card = run.haggle!.cards[uid]
       if (!card) return
-      const { name, type, text } = trickDef(card.id)
+      const { name, type } = trickDef(card.id)
       const place = put(new Container(), hand.left + i * step, y)
       const inside = place.addChild(new Container())
       const picked = choosing?.picked.includes(uid) || choosing?.uid === uid
@@ -130,7 +131,7 @@ export const plainScene = (game: Game): SceneMaker => ({ root, ui, input, motion
         new Graphics().roundRect(0, 0, hand.width, hand.height, 9).fill(colours.bone).stroke({ width: picked ? 7 : 4, color: picked ? colours.saffron : edge[type], alignment: 1 }),
         new Graphics().rect(8, 8, hand.width - 16, 9).fill(edge[type]),
         moved(new Label(name, 'name', { fill: colours.ink, outline: 0, size: 19, width: hand.width - 22, align: 'centre' }), 11, 26),
-        moved(new Label(lineOf(card.id), 'strong', { fill: colours.ink, size: 17, width: hand.width - 20, align: 'centre' }), 10, 112),
+        moved(new Label(wordsOf(card.id, 'line'), 'strong', { fill: colours.ink, size: 17, width: hand.width - 20, align: 'centre' }), 10, 112),
       )
       if (!looking) shownCards.set(uid, place)
       const slot = (i + 1) as 1 | 2 | 3 | 4 | 5
@@ -138,7 +139,7 @@ export const plainScene = (game: Game): SceneMaker => ({ root, ui, input, motion
       controls.push(input.add(place, {
         name: `card:${uid}`, area: new Rectangle(0, 0, Math.min(hand.width, uids.length > 5 ? step : hand.width), hand.height),
         ...(keyed && { command: `play${slot}` as Command }),
-        note: () => ({ title: name, text }),
+        note: () => ({ title: name, text: wordsOf(card.id, 'text') }),
         press: () => press(uid),
         look: ({ lit }) => { if (!picked) inside.y = lit ? -10 : 0 },
         drag: (drag) => dragged(uid, inside, drag),
@@ -204,7 +205,7 @@ export const plainScene = (game: Game): SceneMaker => ({ root, ui, input, motion
   }
 
   /** The two halves of a line with a stroke in the middle are the two options. */
-  const optionOf = (run: RunState, uid: number, i: number): string => lineOf(run.haggle!.cards[uid]!.id).split(' / ')[i] ?? `Number ${i + 1}`
+  const optionOf = (run: RunState, uid: number, i: number): string => wordsOf(run.haggle!.cards[uid]!.id, 'line').split(' / ')[i] ?? `Number ${i + 1}`
 
   function shakeWords(run: RunState): string {
     const { price: then, breakers, of } = shakeOdds(run)
@@ -259,7 +260,7 @@ export const plainScene = (game: Game): SceneMaker => ({ root, ui, input, motion
       onGone(() => cloth.destroy())
       back.addChild(
         new Graphics().rect(0, 0, 1280, 460).fill(cloth), new Graphics().rect(0, 460, 1280, 260).fill(colours.houseLight),
-        moved(paper(280, 100, 140, 5), 500, 14), new Graphics().roundRect(20, 330, 210, 122, 8).fill('#4a2330'),
+        new Graphics().roundRect(20, 330, 210, 122, 8).fill('#4a2330'),
       )
       price.position.set(640, 68)
       person.addChild(new Graphics().ellipse(0, -52, 30, 54).circle(0, -124, 24).fill(colours.ink), new Graphics().ellipse(0, -52, 18, 40).fill(colours.turquoise))
