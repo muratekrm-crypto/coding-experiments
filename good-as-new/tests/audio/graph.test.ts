@@ -42,6 +42,14 @@ test('without any sound on this machine everything still works, silently', async
   useAll(graph);
 });
 
+test('turning the engine down turns the rod down with it, and nothing else', () => {
+  const graph = new AudioGraph();
+  const three = ['engine', 'rod', 'street'] as const;
+  const before = three.map((bus) => graph.loudness(bus));
+  graph.level('engine', 0.25);
+  assert.deepEqual(three.map((bus, i) => graph.loudness(bus) / before[i]!), [0.25, 0.25, 1]);
+});
+
 test('a browser that refuses is no reason to stop either', async () => {
   let closed = 0;
   // An AudioContext, but no AudioWorklet in it.

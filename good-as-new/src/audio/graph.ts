@@ -1,5 +1,5 @@
 /**
- * The way from voices to loudspeakers: six buses, places in the world, one room, one limiter.
+ * The way from voices to loudspeakers: seven buses, places in the world, one room, one limiter.
  *
  * Everything here may be called at any time, also before the first click and on a machine without
  * sound. Nothing throws; it just stays quiet, and what was set is used once sound begins.
@@ -125,10 +125,11 @@ export class AudioGraph {
     this.#glide(this.#output?.gain, gain);
   }
 
-  /** 0 to 1 for one kind of sound. */
-  level(bus: BusId, gain: number): void {
+  /** 0 to 1 for one kind of sound. The rod has no level of its own: what it says is the engine, too. */
+  level(bus: Exclude<BusId, 'rod'>, gain: number): void {
     this.#levels.set(bus, gain);
-    this.#glide(this.#buses.get(bus)?.gain, this.#loud(bus));
+    if (bus === 'engine') this.#levels.set('rod', gain);
+    for (const one of bus === 'engine' ? ['engine', 'rod'] as const : [bus]) this.#glide(this.#buses.get(one)?.gain, this.loudness(one));
   }
 
   /**
@@ -137,12 +138,13 @@ export class AudioGraph {
    */
   cover(left: Partial<Record<BusId, number>> | null): void {
     this.#cover = left;
-    for (const bus of BUSES) this.#glide(this.#buses.get(bus)?.gain, this.#loud(bus), COVER);
+    for (const bus of BUSES) this.#glide(this.#buses.get(bus)?.gain, this.loudness(bus), COVER);
     this.#glide(this.#world?.gain, left ? COVERED.gain : 0, COVER);
     for (const live of this.#live) live.hear();
   }
 
-  #loud(bus: BusId): number {
+  /** What a bus lets through at this moment, settings and the rod at the ear included. */
+  loudness(bus: BusId): number {
     return BUS_GAIN[bus] * this.#levels.get(bus)! * (this.#cover ? this.#cover[bus] ?? 1 : 1);
   }
 
@@ -211,7 +213,7 @@ export class AudioGraph {
       },
       hear: () => {
         for (const { spot, echo } of outputs) {
-          if (echo) this.#glide(echo.gain, this.#loud(bus) * (spot ? echoGain(this.#distance(spot)) : 1));
+          if (echo) this.#glide(echo.gain, this.loudness(bus) * (spot ? echoGain(this.#distance(spot)) : 1));
         }
       },
     };
@@ -289,7 +291,7 @@ export class AudioGraph {
       this.#sendNear.connect(this.#room);
       this.#sendGlass = this.#pane(context, this.#room);
       for (const bus of BUSES) {
-        const gain = new GainNode(context, { gain: this.#loud(bus) });
+        const gain = new GainNode(context, { gain: this.loudness(bus) });
         gain.connect(BEHIND_GLASS[bus] ? this.#pane(context, this.#world) : IN_WORLD[bus] ? this.#world : limiter);
         this.#buses.set(bus, gain);
       }
