@@ -45,11 +45,11 @@
 | id | L | Task | Status |
 |---|:-:|---|---|
 | 0.01 | 2 | Scaffold | done |
-| 0.02 | 3 | Test harness | todo |
-| 0.03 | 4 | Asset pipeline | todo |
-| 0.04 | 5 | Simulation core | todo |
+| 0.02 | 3 | Test harness | doing |
+| 0.03 | 4 | Asset pipeline | doing |
+| 0.04 | 5 | Simulation core | doing |
 | 0.05 | 4 | Renderer core | todo |
-| 0.06 | 4 | Engine sound | todo |
+| 0.06 | 4 | Engine sound | doing |
 | 0.07 | 3 | Walk, look, lean in | todo |
 | 0.08a | 4 | Corner: Keklik outside | todo |
 | 0.08b | 4 | Corner: engine front and bay | todo |
