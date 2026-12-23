@@ -63,9 +63,9 @@ export const FEEL = {
   opening: { sore: 0.6, halfLife: 1.3, pack: 0.4, free: 0.7, jammed: 1.5 },
 
   trip: {
-    /** As many walk on by themselves as leave about this many shoves until the bus is full, and never more than `most`. */
+    /** As many walk on by themselves as leave about this many shoves until the bus is full, and never more than `most` times that. */
     shoves: 18,
-    most: 25,
+    most: 25 / 18,
     /** Walk-ons fill at least and at most this share of the room. */
     walkOns: [0.15, 0.7],
     /** Pulling away in the scream saves the bus, but this share of the crowd, the last ones in, falls out at the back. */
@@ -109,5 +109,5 @@ export const FEEL = {
 /** The numbers of a bus with nothing bolted on. Acts replace some of them. */
 export const BASE: Sheet = {
   room: 15, hands: 1, bundle: 1, reach: 3, fare: 5, tempo: 1, exhale: 1, window: 1, shock: 1, settle: 1, swing: 1, sore: 1, press: 1, pace: 1, scream: 0.6,
-  salvage: 0.3, cheer: 10,
+  salvage: 0.3, cheer: 10, work: FEEL.trip.shoves, draft: 1, stake: 1,
 };

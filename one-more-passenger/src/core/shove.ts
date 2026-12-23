@@ -134,18 +134,24 @@ export function riskOf(w: World, bus: Bus): number {
   if (!bus.hand || bus.hand.opening === null) return strain;
   const { load, crowd, sheet } = w.live(bus);
   const push = pushOf(w, bus);
-  return strain - leanOf(w, bus) + tryOut(w, bus, push).shock + pressure((load + room(push.parties)) / sheet.room) - crowd;
+  let more = room(push.parties);
+  for (const act of w.acts) more += act.drags?.(w, w.layer(act), bus, push) ?? 0;
+  return strain - leanOf(w, bus) + tryOut(w, bus, push).shock + pressure((load + more) / sheet.room) - crowd;
 }
 
-/** Somebody else shoves: takes one from the back of the queue, to the opening that is least crowded. */
-export function helpingHand(w: World, bus: Bus, by: string, quality: number): void {
-  const party = bus.queue.findLast((p) => !stays(w, bus, p) && !heldBack(w, bus, p));
-  if (!party) return;
-  bus.queue.splice(bus.queue.indexOf(party), 1);
+/**
+ * Somebody else shoves: takes one from the back of the queue, or brings somebody along (`own`), to the opening that is least crowded.
+ * `rough`: their share of the shock that such a shove of yours would make.
+ */
+export function helpingHand(w: World, bus: Bus, by: string, quality: number, { rough = 1, own }: { rough?: number; own?: Party | null } = {}): Shove | null {
+  const party = own === undefined ? bus.queue.findLast((p) => !stays(w, bus, p) && !heldBack(w, bus, p)) : own;
+  if (!party) return null;
+  if (!own) bus.queue.splice(bus.queue.indexOf(party), 1);
   const { openings } = w.live(bus);
   const opening = openings.reduce((a, b) => ((bus.sore[b] ?? 0) < (bus.sore[a] ?? 0) ? b : a));
-  goIn(w, bus, { by, parties: [party], opening, phase: w.state.breath.phase, charge: 0.5, held: 0, rough: 1, quality, best: false });
+  goIn(w, bus, { by, parties: [party], opening, phase: w.state.breath.phase, charge: 0.5, held: 0, rough, quality, best: false });
   refill(w, bus);
+  return bus.trip.last;
 }
 
 // The shove itself

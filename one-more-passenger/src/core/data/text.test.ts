@@ -4,19 +4,25 @@ import { test } from 'node:test';
 import type { KindDef, MoodDef, PartDef } from '../content.ts';
 import { REASONS } from '../state.ts';
 import { ACT1 } from './act1.ts';
+import { ACT2 } from './act2.ts';
 import { FEEL } from './feel.ts';
 import * as stops from './stops.ts';
 import * as text from './text.ts';
+import * as text2 from './text2.ts';
 
 const kinds: readonly KindDef[] = ACT1.kinds;
 const parts: readonly PartDef[] = ACT1.parts;
 const moods: readonly MoodDef[] = stops.MOODS;
+const kinds2: readonly KindDef[] = ACT2.kinds;
+const parts2: readonly PartDef[] = ACT2.parts;
+const moods2: readonly MoodDef[] = ACT2.moods;
 
 /** The longest line of each export, by where it goes: bubble 28, button 14, note 60, paint on the picture less. */
-const LONGEST: Readonly<Record<keyof typeof text | 'SAID' | 'GUEST_BARKS' | 'AROUND' | 'NAMES' | 'ABOUT', number>> = {
+const LONGEST: Readonly<Record<keyof typeof text | keyof typeof text2 | 'SAID' | 'GUEST_BARKS' | 'AROUND' | 'NAMES' | 'ABOUT', number>> = {
   NOPE: 28, TIRED: 28, SAID: 28, GUEST_BARKS: 28, AROUND: 28, NAMES: 16, ABOUT: 48,
   WHY: 60, WHY_TIP: 60, NO: 28, BARKS: 28, KIND_BARKS: 28, DEBUT: 48, DRIVER: 28, CRAM: 12, STREAK: 12, SHOUT: 12, HAGGLE: 28, SOLD: 28, AFTER: 28, TITLE: 28, BUTTON: 14, SETTING: 14, MENU: 60,
   ERROR: 60, PROMPT: 60, SIGNS: 24, BAND: 24, ROAD: 28,
+  DOUGH_WHY_TIP: 60, DOUGH_BARKS: 28, DOUGH_DEBUT: 48, DOUGH_ROAD: 28, DOUGH_SAID: 28, CREW: 28, PFFT: 28, AIR_TALK: 28, GIFTS: 28, DOUGH_PROMPT: 60, DOUGH_SHOUT: 12, DOUGH_AFTER: 40,
 };
 
 /** Every string under `x`, with where it is. */
@@ -25,8 +31,8 @@ const strings = (x: unknown, at: string): [string, string][] =>
 
 /** Only the driver's silences may be empty. */
 const said = [
-  ...strings(text, 'text').filter(([at, s]) => !(at.startsWith('text.NO.') && s === '')), ...strings(stops.SAID, 'text.SAID'), ...strings(stops.GUEST_BARKS, 'text.GUEST_BARKS'), ...strings(stops.AROUND, 'text.AROUND'),
-  ...stops.MOODS.flatMap((m): [string, string][] => (m.name ? [[`text.NAMES.${m.id}`, m.name], [`text.ABOUT.${m.id}`, m.about]] : [])),
+  ...strings(text, 'text').filter(([at, s]) => !(at.startsWith('text.NO.') && s === '')), ...strings(text2, 'text2'), ...strings(stops.SAID, 'text.SAID'), ...strings(stops.GUEST_BARKS, 'text.GUEST_BARKS'), ...strings(stops.AROUND, 'text.AROUND'),
+  ...[...moods, ...moods2].flatMap((m): [string, string][] => (m.name ? [[`text.NAMES.${m.id}`, m.name], [`text.ABOUT.${m.id}`, m.about]] : [])),
 ];
 
 /** What the README of the fonts says they can draw. */
@@ -70,16 +76,20 @@ test('every cause the core can report has a line that names it', () => {
   const jolts = [...kinds, ...parts, ...moods].filter((x) => x.effects?.some((e) => e.type === 'hiccup' || e.type === 'hurry')).map((x) => x.id);
   assert.ok(jolts.length > 0);
   assert.deepEqual(Object.keys(text.WHY_TIP).sort(), ['breath', ...jolts].sort());
+  // In Act II also the hand in the dough and the wasp. For air ('dough') there is a reason of its own.
+  assert.deepEqual(Object.keys(text2.DOUGH_WHY_TIP).sort(), ['knead', ...moods2.filter((m) => m.effects.some((e) => e.type === 'wasp')).map((m) => m.id)].sort());
 });
 
 test('every kind has three to five lines of its own, and the cat only stares', () => {
   assert.deepEqual(Object.keys(text.KIND_BARKS).sort(), kinds.map((k) => k.id).sort());
   for (const [id, lines] of Object.entries(text.KIND_BARKS)) assert.ok(lines.length >= 3 && lines.length <= 5, `${id}: ${lines.length}`);
   for (const line of text.KIND_BARKS.cat) assert.match(line, /^[.…?!]+$/);
+  assert.deepEqual(Object.keys(text2.DOUGH_BARKS).sort(), kinds2.map((k) => k.id).sort());
+  for (const [id, lines] of Object.entries(text2.DOUGH_BARKS)) assert.ok(lines.length >= 3 && lines.length <= 5, `${id}: ${lines.length}`);
 });
 
 test('what is heard all the time has a dozen lines or more', () => {
-  for (const [when, lines] of [...Object.entries(text.BARKS), ...Object.entries(text.DRIVER)]) assert.ok(lines.length >= 12, `${when}: ${lines.length}`);
+  for (const [when, lines] of [...Object.entries(text.BARKS), ...Object.entries(text.DRIVER), ['conductor', text2.CREW.shoves] as const]) assert.ok(lines.length >= 12, `${when}: ${lines.length}`);
 });
 
 test('stamps, prompts, signs and sayings come in the numbers asked for', () => {
@@ -90,9 +100,21 @@ test('stamps, prompts, signs and sayings come in the numbers asked for', () => {
   assert.ok(text.STREAK.length > 0);
   const prompts = Object.values(text.PROMPT);
   assert.ok(prompts.length <= 5);
-  for (const p of prompts) assert.ok(p.split(' ').length <= 4, `'${p}' is more than four words`);
+  for (const p of [...prompts, ...Object.values(text2.DOUGH_PROMPT)]) assert.ok(p.split(' ').length <= 4, `'${p}' is more than four words`);
   assert.equal(text.SIGNS.shop.length + text.SIGNS.stop.length, 24);
   assert.equal(text.BAND.length, 12);
+});
+
+test('Act II: what is written on tags and signs is short enough, and all of it can be drawn', () => {
+  const can = alphabet();
+  const longest = { name: Math.max(...parts.map((p) => p.name.length)), about: Math.max(...parts.map((p) => p.about.length), ...kinds.map((k) => k.about.length)) };
+  for (const x of [...kinds2, ...parts2]) {
+    assert.ok(x.name.length <= longest.name, `${x.id}: '${x.name}' is ${x.name.length} long`);
+    assert.ok(x.about.length <= longest.about, `${x.id}: '${x.about}' is ${x.about.length} long, those of Act I ${longest.about}`);
+    for (const c of x.name + x.about) assert.ok(can.has(c), `${x.id}: no glyph for '${c}'`);
+  }
+  const names = [...kinds, ...parts, ...ACT1.milestones, ...kinds2, ...parts2, ...ACT2.milestones].map((x) => x.name.toLowerCase());
+  assert.equal(new Set(names).size, names.length, 'every name once');
 });
 
 test('the road sign can promise whatever waits', () => {
@@ -100,6 +122,11 @@ test('the road sign can promise whatever waits', () => {
   assert.deepEqual(Object.keys(promised).sort(), kinds.filter((k) => k.meet).map((k) => k.id).sort());
   for (const [i, { id, at }] of ACT1.milestones.entries()) {
     const something = kinds.some((k) => k.meet?.best === at) || parts.some((p) => p.shown?.best === at) || i === ACT1.milestones.length - 1;
+    assert.ok(something, `nothing to promise at '${id}'`);
+  }
+  assert.deepEqual(Object.keys(text2.DOUGH_ROAD.kind).sort(), kinds2.map((k) => k.id).sort());
+  for (const [i, { id, at }] of ACT2.milestones.entries()) {
+    const something = [...kinds2, ...moods2].some((k) => k.meet?.best === at) || parts2.some((p) => p.shown?.best === at) || i === ACT2.milestones.length - 1;
     assert.ok(something, `nothing to promise at '${id}'`);
   }
 });

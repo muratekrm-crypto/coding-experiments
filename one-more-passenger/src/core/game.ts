@@ -1,4 +1,6 @@
 import { Bus as EventBus } from '../engine/bus.ts';
+import { bellyOf, type Belly } from './acts/dough.ts';
+import { ACTS, SHOWN } from './acts/index.ts';
 import { air, EXHALE, judge, stepBreath, type Moment } from './breath.ts';
 import type { BaseCommand, Command, Refusal } from './commands.ts';
 import type { GameEvent, GameEvents } from './events.ts';
@@ -184,6 +186,10 @@ export class Game {
   get mood(): Glance | null {
     return glanceAt(this.w, this.w.focus, this.w.focus.trip.mood === null ? 0 : this.worth.mood);
   }
+  /** Act II: air, vents, the hand in the dough and the conductors. Null before it. */
+  get belly(): Belly | null {
+    return bellyOf(this.w);
+  }
   get mayPullAway(): boolean {
     return mayPullAway(this.w.focus);
   }
@@ -203,5 +209,6 @@ export class Game {
   }
 }
 
-/** The real game's data and rules. */
-export const BOOK: Rulebook = makeRulebook();
+/** The data and rules of the game as it is shown, and with all acts that have rules. They read each other's saves up to the act that both have. */
+export const BOOK: Rulebook = makeRulebook(ACTS.slice(0, SHOWN));
+export const WHOLE: Rulebook = SHOWN < ACTS.length ? makeRulebook(ACTS) : BOOK;

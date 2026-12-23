@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Rng } from '../../engine/rng.ts';
 import { ACT1 } from '../data/act1.ts';
-import { BOOK, Game } from '../game.ts';
+import { BOOK, Game, WHOLE } from '../game.ts';
 import { play } from '../play/player.ts';
 import { SteadyHand } from '../play/steady.ts';
 import { bookWith, DT, record, scene, stepUntil } from '../testing.ts';
@@ -12,7 +13,7 @@ import { pack, unpack, VERSION, type Migrations } from './save.ts';
 
 type Loose = Record<string, any>;
 const again = (game: Game): Game => {
-  const loaded = Game.load(game.save());
+  const loaded = Game.load(game.save(), game.book);
   assert.ok(loaded.ok, loaded.ok ? '' : `${loaded.why}: ${loaded.detail}`);
   return loaded.game;
 };
@@ -31,6 +32,38 @@ const later = (): Game => {
   play(game, new SteadyHand(5), { most: 150 });
   return game;
 };
+
+/** Written by the versions of the game that players have had: at the start, in the middle of things, near the end of Act I and past it. */
+const OLD = readdirSync('src/core/save/old').map((name) => ({ name, text: readFileSync(`src/core/save/old/${name}`, 'utf8') }));
+/** In the middle of Act II, from one of them. */
+const kneading = (seed: number, most: number): Game => {
+  const read = Game.load(OLD.find((o) => o.name === 'v2-at-150.txt')!.text, WHOLE);
+  assert.ok(read.ok);
+  read.game.tamper((s) => ([s.parts['vent'], s.parts['crew'], s.money] = [1, 2, seed * 40_000]));
+  play(read.game, new SteadyHand(seed, { nerve: 0.95 }), { until: (g) => g.state.act === 'dough', most: 600 });
+  play(read.game, new SteadyHand(seed + 1, { nerve: 0.95 }), { most });
+  return read.game;
+};
+
+test('the saves that players have are read, lack nothing, and go on: in the game as it is shown, and into Act II', () => {
+  assert.ok(OLD.length >= 8);
+  for (const { name, text } of OLD) {
+    const was = JSON.parse(decode(text.trim().split('.')[2]!)) as { v: number; state: Loose };
+    assert.equal(was.v, 2, name);
+    for (const book of [BOOK, WHOLE]) {
+      const read = Game.load(text, book);
+      assert.ok(read.ok, read.ok ? '' : `${name}: ${read.why}, ${read.detail}`);
+      const { state } = read.game;
+      for (const key of ['money', 'parts', 'best', 'met', 'time', 'rng', 'news', 'hooks', 'act', 'breath'] as const) assert.deepEqual(state[key], was.state[key], `${name}: ${key}`);
+      assert.deepEqual(state.bus.riders, was.state['bus'].riders, name);
+      assert.deepEqual([state.stats.strokes, state.stats.pffts, state.bus.trip.strokes], [0, 0, 0], name);
+      play(read.game, new SteadyHand(1), { most: 150 });
+      read.game.tamper((_s, w) => assert.deepEqual(faults(w), [], name));
+      // Whoever has had a hundred aboard already gets into the belly with the next trip, as soon as there is one.
+      if (was.state['best'] >= 100) assert.equal(read.game.state.act, book === WHOLE || BOOK.acts.length > 1 ? 'dough' : 'stop', name);
+    }
+  }
+});
 
 test('any letters survive', () => {
   const r = new Rng(1);
@@ -63,6 +96,30 @@ test('saved and loaded at any moment, the game goes on as if nothing had happene
   assert.ok(seen.size >= 3, [...seen].join());
 });
 
+test('in Act II as well: with a hand in the dough, air on its way out, and conductors at work', () => {
+  const dice = new Rng(5);
+  const seen = new Set<string>();
+  for (let round = 0; round < 24; round++) {
+    const game = kneading(round, dice.range(10, 60));
+    // Until there is something going on in the belly, each time something else.
+    const wanted = (['hand', 'leaving', 'pockets', 'mood'] as const)[round % 4]!;
+    const there = (): boolean => (wanted === 'hand' ? !!game.belly!.hand : wanted === 'mood' ? game.mood !== null && game.bus.phase === 'board' : game.belly![wanted].length > 0);
+    const next = (['wasp', 'bridge', 'tunnel'] as const)[(round >> 2) % 3]!;
+    if (wanted === 'mood') game.tamper((s) => ([s.best, s.moods.seen] = [900, Object.fromEntries([...WHOLE.moods.keys()].filter((id) => id !== next).map((id) => [id, 1]))]));
+    play(game, new SteadyHand(2), { until: there, most: 400 });
+    assert.ok(there(), wanted);
+    seen.add(wanted === 'mood' ? game.mood!.id : wanted);
+    const copy = again(game);
+    assert.deepEqual(copy.state, game.state);
+    assert.deepEqual([copy.belly, copy.strain(), copy.live().sheet], [game.belly, game.strain(), game.live().sheet]);
+    const [a, b] = [record(game), record(copy)];
+    for (const g of [game, copy]) play(g, new SteadyHand(3, { nerve: 1 }), { most: 60, dt: 1 / 50 });
+    assert.deepEqual(b, a);
+    assert.equal(copy.save(), game.save());
+  }
+  assert.deepEqual([...seen].sort(), ['bridge', 'hand', 'leaving', 'pockets', 'tunnel', 'wasp']);
+});
+
 test('the text may be broken into lines, quoted and padded on its way', () => {
   const text = later().save();
   assert.match(text, /^OMP\.[0-9a-z]{7}\.[\w-]+$/);
@@ -93,6 +150,25 @@ test('impossible states are refused', () => {
     (s) => (s.layers = {}), (s) => (s.options.window = 50), (s) => (s.bus.level = 1),
   ];
   for (const [i, change] of bad.entries()) assert.equal(whyNot(edited(change)), 'invalid', `number ${i}: ${change}`);
+});
+
+test('an impossible belly is refused', () => {
+  const game = kneading(1, 20);
+  play(game, new SteadyHand(2), { until: () => game.belly!.pockets.length > 1 && !game.bus.hand, most: 400 });
+  const why = (change: (s: Loose, d: Loose) => void): string => {
+    const loaded = Game.load(edited((s) => change(s, s.layers.dough), game), WHOLE);
+    return loaded.ok ? 'loaded' : loaded.why;
+  };
+  assert.equal(why(() => {}), 'loaded');
+  const bad: ((s: Loose, d: Loose) => void)[] = [
+    (_s, d) => (d.pockets[0].size = -1), (_s, d) => (d.pockets[0].x = 1.2), (_s, d) => (d.pockets[0].vx = null), (_s, d) => (d.pockets[0].mine = 1),
+    (_s, d) => (d.pockets[1].id = d.pockets[0].id), (s, d) => (d.pockets[0].id = s.nextId), (_s, d) => d.pockets.push(...Array.from({ length: 6 }, () => ({ ...d.pockets[0] }))),
+    (s, d) => d.leaving.push({ id: s.nextId++, x: 0.5, y: 0.5, size: 1, left: 2, seconds: 1, via: -1 }),
+    (s, d) => d.leaving.push({ id: s.nextId++, x: 0.5, y: 0.5, size: 1, left: 1, seconds: 0, via: -1 }),
+    (_s, d) => (d.vents = [2]), (_s, d) => (d.vents = 'none'), (_s, d) => (d.palm = {}), (s) => delete s.layers.dough, (s) => (s.act = 'stop'),
+    (s, d) => ([s.bus.phase, d.palm] = ['ride', { x: 0.5, y: 0.5, toX: 0.5, toY: 0.5, vx: 0, vy: 0, force: 1, press: 1 }]),
+  ];
+  for (const [i, change] of bad.entries()) assert.equal(why(change), 'invalid', `number ${i}: ${change}`);
 });
 
 test('nothing extra gets in, and what no longer exists goes without harm', () => {
@@ -142,22 +218,22 @@ test('a save goes on after the data has changed', () => {
   assert.ok(loaded.game.state.met.every((k) => k === 'regular'));
 });
 
-test('whatever is changed in a save, it is refused or it can be played', () => {
+for (const act of ['stop', 'dough']) test(`whatever is changed in a save, it is refused or it can be played: ${act}`, () => {
   const dice = new Rng(5);
-  const text = JSON.stringify(later().state);
+  const text = JSON.stringify((act === 'stop' ? later() : kneading(3, 25)).state);
   const spots = [...text.matchAll(/(?<=[:[,])(-?[\d.e+-]+|"[^"]*"|null|true|false)(?=[,\]}])/g)];
   const values = ['0', '-1', '1', '2.5', '1e8', '1e300', 'null', 'true', '""', '"weld"', '"regular"', '[]', '{}', '"window"'];
   let loaded = 0;
   for (let i = 0; i < 1000; i++) {
     const spot = dice.pick(spots);
     const changed = text.slice(0, spot.index) + dice.pick(values) + text.slice(spot.index + spot[0].length);
-    const read = Game.load(pack(JSON.parse(changed)));
+    const read = Game.load(pack(JSON.parse(changed)), WHOLE);
     if (!read.ok) continue;
     loaded++;
     play(read.game, new SteadyHand(i), { most: 3, dt: 1 / 30 });
     const what = `${text.slice(spot.index - 40, spot.index)} → ${changed.slice(spot.index, spot.index + 20)}`;
     read.game.tamper((_s, w) => assert.deepEqual(faults(w), [], what));
-    const next = Game.load(read.game.save());
+    const next = Game.load(read.game.save(), WHOLE);
     assert.ok(next.ok, next.ok ? '' : `${what}: ${next.detail}`);
   }
   assert.ok(loaded > 100 && loaded < 900, `${loaded} loaded`);

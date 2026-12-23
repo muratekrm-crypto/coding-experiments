@@ -8,6 +8,8 @@ interface Target {
   first?: Range;
   trip?: Range;
   shoves?: Range;
+  /** Shoves and strokes. */
+  actions?: Range;
   bursts?: Range;
   /** The longest stretch in minutes without a purchase, and without a new kind of passenger or behaviour. */
   dry?: Range;
@@ -15,8 +17,12 @@ interface Target {
   choice?: Range;
   /** The longest stretch without a new record, in trips. */
   flat?: Range;
+  tripsPerPart?: Range;
+  /** For those who take all evening: this many aboard after three hours, and still climbing. */
+  best?: Range;
 }
 const people: Target = { first: [0, 2], trip: [25, 60], shoves: [12, 25], stale: [0, 4], choice: [2, 4] };
+const busy: Target = { trip: [25, 60], actions: [12, 25], stale: [0, 5], choice: [2, 4] };
 export const TARGETS: Readonly<Record<number, Readonly<Record<string, Target>>>> = {
   1: {
     careless: { ...people, choice: [1, 4], minutes: [38, 50], stale: [0, 6] },
@@ -30,6 +36,21 @@ export const TARGETS: Readonly<Record<number, Readonly<Record<string, Target>>>>
     burster: { minutes: [45, 100] },
     // No faster than the one who plays the same and does not wait.
     haggler: { minutes: [20, 180] },
+  },
+  2: {
+    careless: { ...busy, choice: [1, 4], minutes: [50, 75], stale: [0, 11] },
+    average: { ...busy, minutes: [40, 50], dry: [0, 4.5], flat: [0, 7], tripsPerPart: [1, 3] },
+    expert: { ...busy, minutes: [30, 42], dry: [0, 4] },
+    gentle: { minutes: [40, 65] },
+    deaf: { minutes: [32, 60] },
+    masher: { minutes: [45, 100] },
+    timid: { minutes: [50, 110] },
+    // Never pulls the cord, and gets on.
+    burster: { best: [400, 2500] },
+    // Clearly slower than the average, but there.
+    dry: { minutes: [52, 90] },
+    // Never shoves, and gets on.
+    masseur: { best: [600, 2500] },
   },
 };
 
@@ -48,6 +69,13 @@ export interface Summary {
   trip: number;
   atDoor: number;
   shoves: number;
+  strokes: number;
+  actions: number;
+  pffts: number;
+  crew: number;
+  /** Share of the room that is air as the bus leaves. */
+  air: number;
+  people: number;
   pace: number;
   perfect: number;
   dull: number;
@@ -78,7 +106,7 @@ export interface Summary {
   /** Share of purchases at a lower price than the full one. */
   haggled: number;
   /** Coins a minute in the last third, against the average player. */
-  income: { plain: number; squeeze: number; applause: number; tips: number; salvage: number };
+  income: { plain: number; squeeze: number; applause: number; tips: number; laughs: number; salvage: number };
   milestones: { id: string; minutes: number }[];
   order: { id: string; minutes: number; bought: number }[];
   warnings: string[];
@@ -125,6 +153,9 @@ export function summarise(bot: string, runs: readonly Run[], act: number): Summa
     first: Math.max(...runs.map((r) => (r.bought[0]?.at ?? r.seconds) / 60)),
     trips: each((r) => r.trips.length), trip: median(runs.flatMap(cycle)), atDoor: median(runs.flatMap((r) => r.trips.map((t) => t.to - t.from))),
     shoves: median(runs.flatMap((r) => r.trips.map((t) => t.shoves))),
+    strokes: median(runs.flatMap((r) => r.trips.map((t) => t.strokes))), actions: median(runs.flatMap((r) => r.trips.map((t) => t.shoves + t.strokes))),
+    pffts: median(runs.flatMap((r) => r.trips.map((t) => t.pffts))), crew: median(runs.flatMap((r) => r.trips.map((t) => t.crew))), air: mean(runs.flatMap((r) => r.trips.map((t) => t.air))),
+    people: each((r) => r.trips.length > 0 ? r.trips.at(-1)!.people : 0),
     pace: each((r) => sum(r, (t) => t.shoves) / (sum(r, (t) => t.to - t.from) / 60)),
     perfect: share((r) => sum(r, (t) => t.perfect), (r) => sum(r, (t) => t.shoves)), dull: share((r) => sum(r, (t) => t.dull), (r) => sum(r, (t) => t.shoves)),
     streak: median(runs.flatMap((r) => r.trips.map((t) => t.streak))), cram: median(runs.flatMap((r) => r.trips.filter((t) => !t.burst).map((t) => t.cram))),
@@ -136,7 +167,7 @@ export function summarise(bot: string, runs: readonly Run[], act: number): Summa
     climb, step: mean(climbs.flat().map((x) => x.long)), flat: median(flats.map((x) => x.long)), flatMost: flattest.long, flatAt: flattest.at, wall: each((r) => r.wall),
     haggled: share((r) => r.bought.filter((b) => b.share < 1).length, (r) => r.bought.length),
     income: {
-      plain: all((t) => t.plain) / earned, squeeze: all((t) => t.squeeze) / earned, applause: all((t) => t.applause) / earned, tips: all((t) => t.tips) / earned,
+      plain: all((t) => t.plain) / earned, squeeze: all((t) => t.squeeze) / earned, applause: all((t) => t.applause) / earned, tips: all((t) => t.tips) / earned, laughs: all((t) => t.laughs) / earned,
       salvage: all((t) => t.salvage) / earned,
     },
     milestones: [], order: [], warnings: [],
@@ -151,7 +182,7 @@ export function summarise(bot: string, runs: readonly Run[], act: number): Summa
   s.order.sort((a, b) => a.minutes - b.minutes);
 
   const target = TARGETS[act]?.[bot];
-  if (target && s.done < s.runs) s.warnings.push(`only ${s.done} of ${s.runs} runs got to the end of the act`);
+  if (target?.minutes && s.done < s.runs) s.warnings.push(`only ${s.done} of ${s.runs} runs got to the end of the act`);
   for (const [what, [least, most]] of Object.entries(target ?? {}) as [keyof Target, Range][]) {
     const x = s[what];
     if (!(x >= least && x <= most)) s.warnings.push(`${what} is ${x.toFixed(2)}, should be ${least} to ${most}`);
@@ -175,6 +206,9 @@ const ROWS: [string, (s: Summary) => string][] = [
   ['seconds a trip', (s) => String(Math.round(s.trip))],
   ['  at the door', (s) => String(Math.round(s.atDoor))],
   ['shoves a trip', (s) => String(s.shoves)],
+  ['  strokes, pffffts', (s) => `${s.strokes}, ${s.pffts}`],
+  ['  by conductors', (s) => String(s.crew)],
+  ['  air as it leaves', (s) => `${n1(s.air * 100)}%`],
   ['shoves a minute', (s) => String(Math.round(s.pace))],
   ['  perfect / dull', (s) => `${percent(s.perfect)} / ${percent(s.dull)}`],
   ['longest streak', (s) => String(s.streak)],
@@ -196,6 +230,7 @@ const ROWS: [string, (s: Summary) => string][] = [
   ['  squeeze', (s) => percent(s.income.squeeze)],
   ['  applause', (s) => percent(s.income.applause)],
   ['  tips', (s) => percent(s.income.tips)],
+  ['  for pffffts', (s) => percent(s.income.laughs)],
   ['  after bursts', (s) => percent(s.income.salvage)],
 ];
 

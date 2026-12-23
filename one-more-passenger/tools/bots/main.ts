@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { moodTable } from './moods.ts';
 import { BOTS } from './roster.ts';
-import { run, type Run } from './run.ts';
+import { runs as playThrough, type Run } from './run.ts';
 import { asText, summarise } from './summary.ts';
 
 // Bundled and started by report.mjs. The same file plays the games in other processes: one job a message.
@@ -18,12 +18,13 @@ interface Job {
   most: number;
 }
 
-const HELP = `node tools/bots/report.mjs [--act 1] [--seeds 8] [--bots average,expert] [--hours 3] [--json shots/bots.json] [--strict]
+const HELP = `node tools/bots/report.mjs [--act 2] [--seeds 6] [--bots average,expert] [--hours 3] [--json shots/bots.json] [--strict]
+  --act      play from the start to the end of this act, and show each act on the way (default: all there are)
   --strict   exit code 1 if anything is outside the targets
-  --moods all | rain,photo    instead: what a stop with a mood pays, minded and ignored, against a plain one`;
+  --moods all | rain,photo    instead: what a stop with a mood pays in this act, minded and ignored, against a plain one`;
 
 function work(): void {
-  process.on('message', ({ bot, seed, act, most }: Job) => process.send!(run(bot, seed, act, most)));
+  process.on('message', ({ bot, seed, act, most }: Job) => process.send!(playThrough(bot, seed, act, most)));
 }
 
 function playAll(jobs: Job[]): Promise<Run[]> {
@@ -37,7 +38,7 @@ function playAll(jobs: Job[]): Promise<Run[]> {
         if (job) child.send(job);
         else child.disconnect();
       };
-      child.on('message', (r: Run) => (runs.push(r), next()));
+      child.on('message', (r: Run[]) => (runs.push(...r), next()));
       child.on('exit', (code) => (code === 0 ? done() : failed(new Error(`A player gave up with code ${code}`))));
       next();
     });
@@ -47,24 +48,27 @@ function playAll(jobs: Job[]): Promise<Run[]> {
 async function main(): Promise<void> {
   const { values: v } = parseArgs({
     options: {
-      act: { type: 'string', default: '1' }, seeds: { type: 'string', default: '8' }, bots: { type: 'string' }, hours: { type: 'string', default: '3' },
+      act: { type: 'string', default: '2' }, seeds: { type: 'string', default: '6' }, bots: { type: 'string' }, hours: { type: 'string', default: '3' },
       json: { type: 'string', default: 'shots/bots.json' }, strict: { type: 'boolean' }, moods: { type: 'string' }, help: { type: 'boolean' },
     },
   });
   if (v.help) return console.log(HELP);
-  if (v.moods) return console.log(moodTable(Number(v.seeds) * 10, v.moods === 'all' ? undefined : v.moods.split(',')));
+  if (v.moods) return console.log(moodTable(Number(v.seeds) * 10, Number(v.act), v.moods === 'all' ? undefined : v.moods.split(',')));
   const [act, seeds, most] = [Number(v.act), Number(v.seeds), Number(v.hours) * 3600];
   const bots = v.bots?.split(',') ?? Object.keys(BOTS);
   const wrong = bots.filter((b) => !(b in BOTS));
   if (wrong.length > 0 || !(act >= 1) || !(seeds >= 1) || !(most > 0)) throw new Error(`${HELP}\n  bots: ${Object.keys(BOTS).join(', ')}`);
   const began = performance.now();
   const runs = await playAll(bots.flatMap((bot) => Array.from({ length: seeds }, (_, i) => ({ bot, seed: i + 1, act, most }))));
-  const list = bots.map((bot) => summarise(bot, runs.filter((r) => r.bot === bot).sort((a, b) => a.seed - b.seed), act));
+  const acts = Array.from({ length: act }, (_, i) => i + 1).map((n) => ({
+    act: n, list: bots.map((bot) => ({ bot, its: runs.filter((r) => r.bot === bot && r.act === n).sort((a, b) => a.seed - b.seed) })).filter(({ its }) => its.length > 0).map(({ bot, its }) => summarise(bot, its, n)),
+  }));
   const out = resolve(v.json);
   mkdirSync(dirname(out), { recursive: true });
-  writeFileSync(out, JSON.stringify({ act, seeds, summaries: list, runs }, null, 1));
-  console.log(`Act ${act}, ${seeds} games each, medians. ${((performance.now() - began) / 1000).toFixed(0)} s. All numbers: ${v.json}\n\n${asText(list)}`);
-  if (v.strict && list.some((s) => s.warnings.length > 0)) process.exitCode = 1;
+  writeFileSync(out, JSON.stringify({ act, seeds, summaries: acts, runs }, null, 1));
+  console.log(`${seeds} games each, medians. ${((performance.now() - began) / 1000).toFixed(0)} s. All numbers: ${v.json}`);
+  for (const { act: n, list } of acts) if (list.length > 0) console.log(`\n===== Act ${n} =====\n\n${asText(list)}`);
+  if (v.strict && acts.some(({ list }) => list.some((s) => s.warnings.length > 0))) process.exitCode = 1;
 }
 
 if (process.argv.includes('--work')) work();

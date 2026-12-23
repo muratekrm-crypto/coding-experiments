@@ -70,9 +70,10 @@ these sounds from now on).
 
 ## Bots: `tools/bots`
 
-`node tools/bots/report.mjs --seeds 12` plays whole acts without a picture and prints a table: how long, how many trips, what they lived on
-(`--help` for the rest). `--moods all` or `--moods rain,photo` tells instead what such a stop pays against a plain one, at three sizes, to
-those who mind it and to those who do not. Change a price or a mood, and run both.
+`node tools/bots/report.mjs --seeds 12` plays from the first shove to the end of the last act that has rules, without a picture, and prints a table for
+each act: how long, how many trips, what they lived on (`--act 1` stops after Act I; `--help` for the rest). `--moods all` or `--moods rain,photo`
+tells instead what such a stop pays against a plain one, at three sizes of that act, to those who mind it and to those who do not. Change a price or
+a mood, and run both. `dry` never kneads, `masseur` never shoves: neither may be stuck.
 
 ## Sound: `tools/audio`
 

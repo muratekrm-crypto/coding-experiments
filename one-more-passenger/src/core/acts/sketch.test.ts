@@ -1,6 +1,7 @@
 /**
  * Acts II to IV as toys, to prove that they fit through the interface in `act.ts`: air and kneading, buses in buses, a city that must
- * add up. The real ones go into dough.ts, inside.ts and city.ts, and their commands, events and effects into the unions of `index.ts`.
+ * add up. The real ones go into dough.ts (there already: this one is called 'batter' so that nobody mixes them up), inside.ts and city.ts,
+ * and their commands, events and effects into the unions of `index.ts`.
  */
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -33,7 +34,7 @@ interface Dough {
   pockets: { at: number; air: number }[];
 }
 const dough: Act<Dough> = {
-  id: 'dough',
+  id: 'batter',
   content: {
     base: { room: 50, bundle: 2 }, openings: ['trunk'], kinds: [{ id: 'family', name: '', about: '', weight: 4, people: 5, room: 4, fare: 5 }],
     parts: [
@@ -201,7 +202,7 @@ test('four acts in a row, from the first shove to exactly a million', () => {
       return done;
     },
   });
-  assert.deepEqual(acts, ['dough', 'inside', 'city']);
+  assert.deepEqual(acts, ['batter', 'inside', 'city']);
   assert.equal(game.state.best, 1_000_000);
   assert.equal(game.goal, null);
   assert.ok(game.state.met.includes('family'));
@@ -214,7 +215,7 @@ test('from act to act: an empty bus without patches, new people waiting, all par
   const waiting: number[] = [];
   game.events.on('act', () => waiting.push(...game.bus.queue.map((p) => p.id)));
   play(game, new SteadyHand(1), { until: (g) => g.bus.phase === 'change', most: 120 });
-  assert.equal(game.state.act, 'dough');
+  assert.equal(game.state.act, 'batter');
   assert.deepEqual([game.live().people, game.bus.patches, game.state.parts['benches']], [0, 0, 1]);
   assert.deepEqual(game.bus.queue.map((p) => p.id), waiting);
   assert.ok(game.live().openings.includes('trunk') && game.live().openings[0] === 'door');
@@ -225,11 +226,11 @@ test('from act to act: an empty bus without patches, new people waiting, all par
 });
 
 test('II: air takes room until it is kneaded to a vent, on the inhale', () => {
-  const game = at('dough');
+  const game = at('batter');
   game.tamper((s) => (s.parts['vent'] = 1));
   play(game, new SteadyHand(3, { nerve: 9 }), { until: (g) => g.bus.trip.shoves >= 4 && !g.bus.hand, most: 60 });
   const { load, people } = game.live();
-  const { pockets } = game.state.layers['dough'] as Dough;
+  const { pockets } = game.state.layers['batter'] as Dough;
   assert.ok(pockets.length >= 4);
   assert.ok(load > room(game.bus.riders as Party[]) + 0.3);
   const knead = (): string | null => game.do(toy({ type: 'knead', at: 1, way: -0.5 }));
@@ -242,7 +243,7 @@ test('II: air takes room until it is kneaded to a vent, on the inhale', () => {
 });
 
 test('II: a conductor fills the bus unasked, up to a level', () => {
-  const game = at('dough');
+  const game = at('batter');
   game.tamper((s) => (s.parts['conductor'] = 2));
   const by: string[] = [];
   game.events.on('shoved', (e) => by.push(e.shove.by));

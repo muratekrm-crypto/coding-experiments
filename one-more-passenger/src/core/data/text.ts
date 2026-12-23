@@ -17,6 +17,7 @@ export const WHY: Readonly<Record<Reason, readonly string[]>> = {
   hurry: ['Too soon. The last one was still wobbling.', 'Too fast. Let them settle first.', 'One after the other. Not one into the other.'],
   lean: ['Pressed too long. The door gave in.', 'You leaned on it until it popped.'],
   jolt: ['Something shook the bus.', 'One jolt, and off went the lid.'],
+  air: ['Too much air in there. Press it out.', 'It was half air. Expensive air.', 'They would have fitted without the air.'],
 };
 
 /** Where `cause.tip` knows more than the reason: `WHY_TIP[cause.tip] ?? WHY[cause.reason]`. */

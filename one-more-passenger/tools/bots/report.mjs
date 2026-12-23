@@ -1,5 +1,5 @@
 // Lets the bots play and says whether the pace is right.
-//   node tools/bots/report.mjs [--act 1] [--seeds 8] [--bots average,expert] [--strict]      --help for the rest
+//   node tools/bots/report.mjs [--act 1] [--seeds 6] [--bots average,expert] [--strict]      --help for the rest
 import { spawnSync } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import { join } from 'node:path';

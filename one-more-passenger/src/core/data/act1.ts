@@ -164,7 +164,7 @@ export const ACT1 = {
     },
     // The one that never runs out, for whoever has everything.
     {
-      id: 'weld', name: "Another hand's width", about: 'The welder makes the bus a little longer. Again.', price: [11300], more: 1.35, slot: 'body',
+      id: 'weld', name: "Another hand's width", about: 'The welder makes the bus a little longer. Again.', price: [11300], more: 1.35, until: { act: 'dough' }, slot: 'body',
       effects: [{ type: 'mod', stat: 'room', add: 3 }],
     },
   ],

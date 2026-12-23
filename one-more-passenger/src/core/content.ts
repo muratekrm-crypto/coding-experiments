@@ -30,6 +30,10 @@ export interface KindDef {
   fare?: number;
   /** How rough it is to shove them. Default 1. */
   shock?: number;
+  /** How much air they drag in with them, against others of their size. Default 1. */
+  air?: number;
+  /** They are as many as they are: a team, a bride. Everybody else comes by the armful, once there are armfuls (`bundle`). */
+  whole?: boolean;
   /** How often they come, against the others. 0 = only where something brings them along. */
   weight: number;
   /** When they are seen for the first time. */
@@ -48,8 +52,9 @@ export interface PartDef {
   /** After those it can be bought for ever, each time this many times dearer. */
   more?: number;
   needs?: readonly string[];
-  /** When it first hangs on the wall. */
+  /** When it first hangs on the wall, and when it is taken off again. */
   shown?: Condition;
+  until?: Condition;
   /** Where the view bolts it on. */
   slot: Slot;
   effects: readonly Effect[];

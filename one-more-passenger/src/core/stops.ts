@@ -74,15 +74,24 @@ export interface Glance {
   guest?: number;
   /** Somebody aboard wants to get off: leave the door alone. */
   asks?: number;
+
+  // Act II
+  /** Something sits there, in parts of the belly; and as long as it says `press` the hand has to go there. */
+  at?: { x: number; y: number };
+  press?: { x: number; y: number };
+  /** All air has to be out before the bus leaves: `rest` tells how flat it is, 1 = as flat as can be. */
+  flat?: true;
+  /** Your shoves come again at these places (bars, with the phase after the point), the next one first. */
+  echoes?: number[];
 }
 
 const get = (bus: Bus, own: Own, what = ''): number => bus.trip.used[own.key + what] ?? 0;
 const set = (bus: Bus, own: Own, what: string, n: number): number => (bus.trip.used[own.key + what] = n);
 const add = (bus: Bus, own: Own, what = '', n = 1): number => set(bus, own, what, get(bus, own, what) + n);
 /** The same stop is always the same: chance, but none that anybody could try again. */
-const lot = (w: World, bus: Bus, what: string | number): number => new Rng(`${w.state.seed} ${bus.place} ${what}`).next();
-/** What a comfortable full bus pays, in regular fares. */
-const stake = (w: World, bus: Bus): number => w.live(bus).sheet.room;
+export const lot = (w: World, bus: Bus, what: string | number): number => new Rng(`${w.state.seed} ${bus.place} ${what}`).next();
+/** What a comfortable full bus pays, in regular fares, and as many times of that as the act says. */
+export const stake = (w: World, bus: Bus): number => w.live(bus).sheet.room * w.live(bus).sheet.stake;
 const antic = (w: World, bus: Bus, own: Own, what: Antic, n = 0, party?: Party): void =>
   w.emit({ type: 'antic', level: bus.level, mood: own.from, what, n, ...(party && { party }) });
 
@@ -120,8 +129,7 @@ export const MOOD_RULES: Rules<MoodEffect> = {
   exactly: {
     // Fixed when the door opens. At least a few shoves away, so that nobody has it for nothing.
     ready(e, own, w, bus) {
-      const { hands, bundle } = w.live(bus).sheet;
-      const [have, unit] = [seated(w, bus), hands * bundle];
+      const [have, unit] = [seated(w, bus), Math.max(1, Math.round(w.live(bus).unit))];
       const n = Math.round(filled(w, bus, e.from + (e.to - e.from) * lot(w, bus, own.key)));
       // It can be had by whole shoves: whoever has two hands need not know how to let in just one.
       set(bus, own, '', have + unit * Math.max(3, Math.round((n - have) / unit)));
@@ -175,7 +183,8 @@ export const MOOD_RULES: Rules<MoodEffect> = {
 
   chain: {
     comes: (e, _own, w, bus) => void (w.state.met.includes(e.teacher) && brings(w, bus, e.teacher)),
-    who: (e) => e.kind,
+    // From Act II on others wait between them: a stop without a single family or team would be a poor one.
+    who: (e, w) => (w.acts.length > 1 && w.state.nextId % 2 === 0 ? undefined : e.kind),
     along: (e, _own, w, bus, held) => links(e, w, bus, held),
     judge(e, _own, w, bus, push) {
       const more = push.parties.length - w.live(bus).sheet.hands;
@@ -196,7 +205,7 @@ export const MOOD_RULES: Rules<MoodEffect> = {
   double: {
     shoved(e, own, w, bus) {
       if (get(bus, own, '.lost')) return;
-      const n = e.marks.filter((m) => w.live(bus).fill >= m).length;
+      const n = e.marks.filter((m) => w.live(bus).packed >= m).length;
       if (n > get(bus, own)) antic(w, bus, own, 'double', set(bus, own, '', n));
     },
     step(_e, own, w, bus) {
@@ -209,10 +218,10 @@ export const MOOD_RULES: Rules<MoodEffect> = {
       if (n > 0 && !get(bus, own, '.lost')) bill.tips += e.share * stake(w, bus) * 2 ** (n - e.marks.length);
     },
     tell(e, own, w, bus) {
-      const { sheet, load } = w.live(bus);
+      const { sheet, packed } = w.live(bus);
       const [done, mark] = [get(bus, own), e.marks[get(bus, own)]];
       // Those who wait are counted as they are, the others behind them as one seat each.
-      let [need, more] = [(mark ?? 0) * sheet.room - load - 1e-6, 0];
+      let [need, more] = [((mark ?? 0) - packed) * sheet.room - 1e-6, 0];
       for (const p of bus.queue) if (need > 0) [need, more] = [need - p.load, more + p.people];
       const first = done === 0 ? { prize: e.share * stake(w, bus) * 2 ** (1 - e.marks.length) } : {};
       return { done, lost: get(bus, own, '.lost') > 0, ...first, ...(mark !== undefined && { more: more + Math.max(0, Math.ceil(need)) }) };
@@ -303,13 +312,22 @@ const seated = (w: World, bus: Bus): number => w.live(bus).people + bus.trip.wal
 /** People, when the hand has filled this share of what they leave free. */
 const filled = (w: World, bus: Bus, share: number): number => seated(w, bus) + share * Math.max(0, w.live(bus).sheet.room - w.live(bus).load - bus.trip.walkOns);
 
-/** So many more or less still look right when they come by the bundle. */
-const slack = (w: World, bus: Bus): number => Math.floor((w.live(bus).sheet.bundle - 1) / 2);
+/** So many more or less still look right when they come by the dozen: whoever shoves with all hands can always hit it. */
+function slack(w: World, bus: Bus): number {
+  const { sheet, unit } = w.live(bus);
+  return unit > sheet.hands ? Math.ceil(0.55 * unit) : 0;
+}
+
+/** Somebody counts heads, and wants so many. Whoever helps at the door leaves the last ones to the player. */
+export const wanted = (w: World, bus: Bus): number | null => {
+  const x = w.live(bus).effects.find((y) => y.effect.type === 'exactly');
+  return x ? get(bus, x) : null;
+};
 
 /** How many hang on. Where there is no room left they let go of each other: nobody bursts because they did not know. */
 function links(e: Extract<MoodEffect, { type: 'chain' }>, w: World, bus: Bus, held: number): number {
-  const { load, sheet } = w.live(bus);
-  const fit = Math.floor((0.72 * sheet.room - load) / sheet.bundle) - sheet.hands;
+  const { load, sheet, unit } = w.live(bus);
+  const fit = Math.floor(((0.72 * sheet.room - load) * sheet.hands) / unit) - sheet.hands;
   return held < e.first ? 0 : Math.max(0, Math.min(e.most, fit, 1 + Math.floor((held - e.first) / e.each)));
 }
 

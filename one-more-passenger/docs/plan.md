@@ -51,21 +51,21 @@ Review 1 (2026-12-23, Act I): 7.5/10, recommended, nothing serious; its seven me
 | ID | Lv | Goal | Owns | Needs | Check | Status |
 |---|---|---|---|---|---|---|
 | T30 | 4 | Crowd shader and soft grid; hand-over from beans | `src/render/crowd/` | T20 | Count drawn = count aboard at 150, 1K, 1M; strips ripple | done |
-| T31 | 4 | Belly: rubber body, bulge, seams, patches | `src/render/belly.ts` | T30 | Strips at strain 0 to 1 | doing |
-| T32 | 4 | Rules: air, kneading, vents, conductors, groups | `src/core/acts/dough.ts` + data | T20 | Core tests; bots | doing |
-| T33 | 2 | Act II data and text | `src/core/data/act2.ts` | T32 | Data test | doing |
+| T31 | 4 | Belly: rubber body, bulge, seams, patches | `src/render/belly.ts` | T30 | Strips at strain 0 to 1 | done |
+| T32 | 4 | Rules: air, kneading, vents, conductors, groups | `src/core/acts/dough.ts` + data | T20 | Core tests; bots | done |
+| T33 | 2 | Act II data and text | `src/core/data/act2.ts` | T32 | Data test | done |
 | T34 | 3 | Seaside scene and act change | `src/render/street/` | T20 | Strips | done |
 | T35 | 3 | Act II sounds and music (done early) | `src/audio/` | T20 | WAV checks | done |
-| T36 | 4 | Integrate; teach kneading without text | `src/game/`, `src/ui/` | T30–T35 | Real input through the act | todo |
+| T36 | 4 | Integrate; teach kneading without text | `src/game/`, `src/ui/` | T30–T35 | Real input through the act | doing |
 | T37 | – | Milestone review | – | T36 | Critic | todo |
 
 ## M3 The Bus Inside the Bus, 2,000 → 50,000
 
 | ID | Lv | Goal | Owns | Needs | Check | Status |
 |---|---|---|---|---|---|---|
-| T40 | 5 | Rules: nested levels, folding, shock between levels, apprentices | `src/core/acts/inside.ts` | T37 | Core tests; bots | todo |
+| T40 | 5 | Rules: nested levels, folding, shock between levels, apprentices | `src/core/acts/inside.ts` | T37 | Core tests; bots | doing |
 | T41 | 4 | Seamless dive camera and nested rendering | `src/render/dive.ts` | T37 | Strip of dive and return without a cut | todo |
-| T42 | 4 | Interior world art, three depths | `src/render/interior/` | T37 | Shots at each depth | todo |
+| T42 | 4 | Interior world art, three depths | `src/render/interior/` | T37 | Shots at each depth | done |
 | T43 | 2 | Act III data and text | `src/core/data/act3.ts` | T40 | Data test | todo |
 | T44 | 3 | Interior sound: outside muffled, inside close | `src/audio/` | T37 | WAV checks | todo |
 | T45 | 4 | Integrate and teach | `src/game/`, `src/ui/` | T40–T44 | Real input through the act | todo |
@@ -76,7 +76,7 @@ Review 1 (2026-12-23, Act I): 7.5/10, recommended, nothing serious; its seven me
 | ID | Lv | Goal | Owns | Needs | Check | Status |
 |---|---|---|---|---|---|---|
 | T50 | 4 | Rules: districts, persistent load, ten gimmicks | `src/core/acts/city.ts` | T46 | Core tests; population sums to 1,000,000; bots | todo |
-| T51 | 4 | Giants as soft things: ten of them | `src/render/giants/` | T46 | Sheet and squash strips | todo |
+| T51 | 4 | Giants as soft things: ten of them | `src/render/giants/` | T46 | Sheet and squash strips | doing |
 | T52 | 3 | City map and emptying skyline | `src/render/street/`, `src/ui/map.ts` | T46 | Shots at 0, 50 and 100% | todo |
 | T53 | 3 | District music and sounds | `src/audio/` | T46 | WAV checks | todo |
 | T54 | 4 | Integrate the districts | `src/game/` | T50–T53 | Real input through three districts, bot through all | todo |

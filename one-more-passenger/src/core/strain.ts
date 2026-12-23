@@ -51,7 +51,14 @@ export function strainParts(w: World, bus: Bus): StrainParts {
   const l = w.live(bus);
   const acts: Record<string, number> = {};
   for (const act of w.acts) if (act.strain) acts[act.id] = act.strain(w, w.layer(act), bus);
-  return { crowd: l.crowd, breath: l.swing * air(w.state.breath.phase), lean: leanOf(w, bus), shock: { ...bus.shock }, acts };
+  // The room that is lost to something dead is not the crowd's fault.
+  let crowd = l.crowd;
+  for (const [id, load] of Object.entries(l.dead)) {
+    const without = pressure(Math.max(0, l.load - load) / l.sheet.room);
+    acts[id] = (acts[id] ?? 0) + l.crowd - without;
+    crowd += without - l.crowd;
+  }
+  return { crowd, breath: l.swing * air(w.state.breath.phase), lean: leanOf(w, bus), shock: { ...bus.shock }, acts };
 }
 
 /**
@@ -60,7 +67,7 @@ export function strainParts(w: World, bus: Bus): StrainParts {
  */
 export function explain(w: World, bus: Bus, dt: number): Cause {
   const strain = strainParts(w, bus);
-  const { people, fill } = w.live(bus);
+  const { people, fill, dead } = w.live(bus);
   const { last } = bus.trip;
   let tip = 'breath';
   let most = strain.crowd + Math.max(0, strain.breath) > 0.97 ? Infinity : 0.02;
@@ -68,11 +75,15 @@ export function explain(w: World, bus: Bus, dt: number): Cause {
     if (x > most) [tip, most] = [source, x];
   }
   if (bus.hit && w.state.time - bus.hit.at <= dt + 1e-9) tip = bus.hit.source;
-  return { reason: reasonOf(tip, last), tip, people, fill, strain, shove: last };
+  // A fair shove that would have gone in without all that air.
+  const all = strain.crowd + strain.breath + strain.lean + Object.values(strain.shock).reduce((a, b) => a + b, 0);
+  if (tip === 'shove' && last?.grade !== 'dull' && all < 0.97) for (const id of Object.keys(dead)) if (strain.acts[id]! > 0.06) tip = id;
+  return { reason: reasonOf(tip, last, tip in dead), tip, people, fill, strain, shove: last };
 }
 
-function reasonOf(tip: string, last: Shove | null): Reason {
+function reasonOf(tip: string, last: Shove | null, dead: boolean): Reason {
   if (tip === 'breath') return 'full';
+  if (dead) return 'air';
   if (tip === 'lean') return 'lean';
   if (tip !== 'shove') return 'jolt';
   if (last?.grade === 'dull') return 'inhale';

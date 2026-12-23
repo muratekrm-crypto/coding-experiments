@@ -137,6 +137,8 @@ export interface Trip {
   /** Share of the room that is comfortable. Fares rise from here. */
   comfort: number;
   shoves: number;
+  /** How often the hand went into the dough. */
+  strokes: number;
   /** Perfect shoves since the last dull one, and the most of them on this trip. */
   streak: number;
   longest: number;
@@ -178,9 +180,9 @@ export interface Shove {
   applause: number;
 }
 
-export const REASONS = ['full', 'inhale', 'hurry', 'lean', 'jolt'] as const;
+export const REASONS = ['full', 'inhale', 'hurry', 'lean', 'jolt', 'air'] as const;
 /**
- * full: simply too many. inhale: shoved while they were full of air. hurry: before the last shock had faded.
+ * full: simply too many. air: they would have fitted without the air among them. inhale: shoved while they were full of air. hurry: before the last shock had faded.
  * lean: pressed too long. jolt: something else shook the bus; `tip` says what.
  */
 export type Reason = (typeof REASONS)[number];
@@ -188,7 +190,7 @@ export type Reason = (typeof REASONS)[number];
 /** Why the bus gave way. There is always a reason, never a roll of dice. */
 export interface Cause {
   reason: Reason;
-  /** What tipped it over: 'breath' (the crowd itself), 'shove', 'lean', or the id of a kind, a part or an act that shook it. */
+  /** What tipped it over: 'breath' (the crowd itself), 'shove', 'lean', 'knead', or the id of a kind, a part, a mood or an act that shook it. */
   tip: string;
   people: number;
   fill: number;
@@ -205,7 +207,7 @@ export interface StrainParts {
   /** The hand on the door. */
   lean: number;
   shock: Record<string, number>;
-  /** Strain that an act adds, by its id. */
+  /** Strain that an act adds, by its id. 'dough' = the air: what it presses, and the room that it takes. */
   acts: Record<string, number>;
 }
 
@@ -229,6 +231,9 @@ export interface Stats {
   good: number;
   dull: number;
   longestStreak: number;
+  /** Strokes in the dough, and pockets of air that got out. */
+  strokes: number;
+  pffts: number;
   /** People who paid, and what. */
   carried: number;
   earned: number;

@@ -3,9 +3,10 @@ import { news } from './goals.ts';
 import type { Bus, Party } from './state.ts';
 import type { World } from './world.ts';
 
-/** `times`: how many of the ordinary size, for when single people are too few to matter. */
-export function makeParty(w: World, kind: KindDef, times = 1): Party {
+/** `armful`: how many of the ordinary size, for when single people are too few to matter. Whole teams stay as they are. */
+export function makeParty(w: World, kind: KindDef, armful = 1): Party {
   const { people = 1, room = 1, fare = 1 } = kind;
+  const times = kind.whole ? 1 : armful;
   return { id: w.state.nextId++, kind: kind.id, people: people * times, load: room * times, fare: fare * times, season: false };
 }
 
@@ -47,7 +48,10 @@ export function fromActs(w: World, bus: Bus, heads: number, walksOn: boolean): P
 
 function pickKind(w: World, bus: Bus): string {
   const waiting = (id: string): number => bus.queue.reduce((n, p) => n + (p.kind === id ? 1 : 0), 0);
-  for (const x of w.live(bus).effects) if (x.rule.who) return x.rule.who(x.effect);
+  for (const x of w.live(bus).effects) {
+    const only = x.rule.who?.(x.effect, w, bus);
+    if (only !== undefined) return only;
+  }
   const { debut } = bus.trip;
   // A kind that is new has the stop to itself: always one of them among regulars, and never the first in line.
   if (debut) return bus.queue.length > 0 && waiting(debut) === 0 ? debut : REGULAR;

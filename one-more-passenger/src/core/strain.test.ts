@@ -5,7 +5,7 @@ import type { Game } from './game.ts';
 import { play } from './play/player.ts';
 import { SteadyHand } from './play/steady.ts';
 import { REASONS, type Cause, type Reason, type StrainParts } from './state.ts';
-import { DT, FULL, GOOD, only, record, scene, shove, stepUntil } from './testing.ts';
+import { doughScene, DT, FULL, GOOD, only, record, scene, shove, stepUntil } from './testing.ts';
 
 const line = Array.from({ length: 6 }, () => 'regular');
 const sum = (s: StrainParts): number =>
@@ -160,9 +160,12 @@ test('every burst has a reason, and it is the right one', () => {
       game.tamper((s) => (s.bus.riders[0]!.load = 1.2));
       return screaming(game);
     },
+    // Act II: fifteen would fit, but not with all that air.
+    air: () => screaming(doughScene({ aboard: { regular: 14 }, line, pockets: [{ x: 0.3, y: 0.5, share: 0.08 }, { x: 0.7, y: 0.5, share: 0.08 }] })),
   };
   for (const r of REASONS) assert.equal(reason[r]().reason, r);
   assert.equal(reason.jolt().tip, 'hiccupper');
+  assert.equal(reason.air().tip, 'dough');
 });
 
 test('the last straw gets the blame, even if it is not the largest', () => {

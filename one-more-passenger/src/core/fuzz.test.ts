@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { Rng } from '../engine/rng.ts';
 import { REFUSALS, type Command } from './commands.ts';
 import type { GameEvent } from './events.ts';
-import { BOOK, Game } from './game.ts';
+import { Game, WHOLE } from './game.ts';
 import { faults } from './save/faults.ts';
 import { record } from './testing.ts';
 
@@ -11,6 +11,7 @@ import { record } from './testing.ts';
 function anything(r: Rng, game: Game): Command {
   const { bus, wall } = game;
   const openings = [...game.live().openings, 'chimney', '__proto__'];
+  const place = (): number => r.pick([r.next(), r.next(), 0, 1, -0.1, 1.5, NaN]);
   const people = [undefined, ...bus.queue.map((p) => p.id), -1, 0.5, NaN];
   const forms: [number, () => object][] = [
     [12, () => ({ type: 'beginShove' })],
@@ -18,31 +19,40 @@ function anything(r: Rng, game: Game): Command {
     [12, () => ({ type: 'endShove' })],
     [1, () => ({ type: 'aim', opening: r.pick([null, ...openings]) })],
     [0.5, () => ({ type: 'pullAway' })],
-    [1, () => ({ type: 'buy', part: r.pick([...wall.offers.map((o) => o.part.id), ...BOOK.parts.keys(), 'constructor']) })],
+    [1, () => ({ type: 'buy', part: r.pick([...wall.offers.map((o) => o.part.id), ...WHOLE.parts.keys(), 'constructor']) })],
     [0.5, () => ({ type: 'use', part: r.pick(['megaphone', 'tea', 'hasOwnProperty', bus.trip.mood ?? '']) })],
     [0.3, () => ({ type: 'rush' })],
     [0.1, () => ({ type: 'assist', window: r.pick([1, 1.5, 2, 0, NaN, 9]) })],
-    [0.2, () => ({ type: r.pick(['knead', 'toString', '']) })],
+    [0.2, () => ({ type: r.pick(['toString', '']) })],
+    [10, () => ({ type: 'knead', x: place(), y: place(), force: r.pick([undefined, 1, 1, 0.5, 0, 3]) })],
+    [3, () => ({ type: 'lift' })],
+    [0.3, () => ({ type: 'place', vent: r.pick([0, 1, 3, -1, 0.5]), x: place() })],
   ];
   return r.weighted(forms, ([n]) => n)[1]() as Command;
 }
 
-test('100,000 steps of random commands: never an impossible state, and what was reached stays reached', () => {
+test('140,000 steps of random commands through both acts: never an impossible state, and what was reached stays reached', () => {
   let steps = 0;
   const seen = new Set<string>();
-  for (let round = 0; round < 10; round++) {
+  for (let round = 0; round < 20; round++) {
     const r = new Rng(round);
-    const game = Game.start(round);
+    const game = Game.start(round, WHOLE);
     const events = record(game);
-    game.tamper((s) => ([s.money, s.best] = [round * 5000, 9 + round * 9]));
+    // Ten games in Act I, the last of them near its end, and ten that begin Act II with the next trip and see more and more of it.
+    const late = round - 10;
+    game.tamper((s) => {
+      [s.money, s.best] = late < 0 ? [round * 5000, 9 + round * 9] : [late * 400_000, 100 + late * 180];
+      if (late >= 0) s.parts = { weld: 10 + late * 2, vent: 1 + (late % 3), pin: 1, crew: 1, ...(late % 2 && { piston: 1, 'safety-pin': 1 }) };
+    });
     let { best } = game.state;
     let met = 0;
     let news = 0;
     let earned = 0;
     let overdue = 0;
-    let goal = game.goal!.milestone.at;
+    let goal = 0;
+    let { act } = game.state;
     let phase = game.state.breath.bar + game.state.breath.phase;
-    for (let i = 0; i < 10_000; i++, steps++) {
+    for (let i = 0; i < 7000; i++, steps++) {
       if (r.chance(0.3)) {
         const c = anything(r, game);
         const { money } = game.state;
@@ -60,6 +70,8 @@ test('100,000 steps of random commands: never an impossible state, and what was 
       assert.ok(state.best >= best && state.met.length >= met && state.news.length >= news && state.stats.earned >= earned);
       const now = state.breath.bar + state.breath.phase;
       assert.ok(now > phase && now - phase < 0.3);
+      // With a new act there are new goals.
+      if (state.act !== act) [act, goal] = [state.act, 0];
       const next = game.goal?.milestone.at ?? Infinity;
       assert.ok(next >= goal);
       overdue = game.strain() >= 1 && state.bus.scream === null && state.bus.phase === 'board' ? overdue + 1 : 0;
@@ -68,10 +80,11 @@ test('100,000 steps of random commands: never an impossible state, and what was 
     }
     for (const e of events) seen.add(e.type);
   }
-  assert.equal(steps, 100_000);
+  assert.equal(steps, 140_000);
   const everything: GameEvent['type'][] = [
     'took', 'aimed', 'putBack', 'shoved', 'joined', 'walkedOn', 'cue', 'scream', 'spilled', 'rescued', 'burst', 'phase', 'paid', 'stop', 'hung', 'bought', 'record',
     'milestone', 'news', 'save', 'mood', 'antic', 'moodOver',
+    'act', 'gifts', 'air', 'merged', 'pfft', 'aired', 'crew', 'piston', 'pinned', 'plugged', 'scrum', 'placed',
   ];
   assert.deepEqual(everything.filter((type) => !seen.has(type)), [], 'all of it has happened');
 });

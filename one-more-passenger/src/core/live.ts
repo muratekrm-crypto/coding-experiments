@@ -15,6 +15,11 @@ export interface Live {
   load: number;
   /** load / room */
   fill: number;
+  /** The same without what nobody pays for: the part of the load that is people, against the room; and that dead load by the act it is from. */
+  packed: number;
+  dead: Readonly<Record<string, number>>;
+  /** Room that an ordinary shove takes: what one can expect of those who come here. */
+  unit: number;
   /** Strain of the crowd, and how much of it comes and goes with the breath. */
   crowd: number;
   swing: number;
@@ -44,6 +49,7 @@ export function look(w: World, bus: Bus): Live {
   if (bus.trip.mood !== null) effects.push(...(book.effects.get(bus.trip.mood) ?? []));
   let people = heads(bus.riders);
   let load = room(bus.riders);
+  const dead: Record<string, number> = {};
   tally.times('room', 1 + FEEL.patch.room * bus.patches);
   for (const act of w.acts) for (const m of act.content.milestones) if (m.room && state.best >= m.at) tally.times('room', m.room);
   for (const act of w.acts) {
@@ -53,11 +59,28 @@ export function look(w: World, bus: Bus): Live {
     const more = act.aboard?.(w, layer, bus);
     if (more) {
       people += more.people;
-      load += more.load;
+      load += more.load + (more.dead ?? 0);
+      if (more.dead) dead[act.id] = more.dead;
     }
   }
   for (const x of effects) x.rule.numbers?.(x.effect, x, tally, bus);
   const sheet = tally.total(base);
   const fill = Math.max(0, load) / sheet.room;
-  return { sheet, openings: tally.openings, people, load, fill, crowd: pressure(fill), swing: FEEL.strain.swing * sheet.swing * fill * fill, effects };
+  const alive = load - Object.values(dead).reduce((a, b) => a + b, 0);
+  return {
+    sheet, openings: tally.openings, people, load, fill, packed: Math.max(0, alive) / sheet.room, dead, unit: sheet.hands * usualSize(w, sheet.bundle),
+    crowd: pressure(fill), swing: FEEL.strain.swing * sheet.swing * fill * fill, effects,
+  };
+}
+
+/** Room of an average party. Ordinary people count as one each, so that it is simply the armful as long as nobody comes as a whole team. */
+function usualSize(w: World, bundle: number): number {
+  let [sum, all] = [0, 0];
+  for (const id of w.state.met) {
+    const kind = w.book.kinds.get(id);
+    if (!kind) continue;
+    sum += kind.weight * (kind.whole ? (kind.room ?? 1) : bundle);
+    all += kind.weight;
+  }
+  return all > 0 ? sum / all : bundle;
 }

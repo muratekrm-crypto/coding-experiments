@@ -59,13 +59,16 @@ export function haggle(w: World, by = 1): void {
 /** What the next level costs today. */
 const tagOf = (w: World, part: PartDef): number => Math.max(1, Math.round(priceOf(part, ownedOf(w, part)) * haggled(w.state.waited)));
 
+/** The garage no longer has it. */
+const isOver = (w: World, part: PartDef): boolean => part.until !== undefined && meets(w.state, part.until);
+
 const ownedOf = (w: World, part: PartDef): number => w.state.parts[part.id] ?? 0;
 
 /** Everything that could hang on the wall now, the cheapest first. */
 function onSale(w: World): PartDef[] {
   const parts = w.acts.flatMap((act) => act.content.parts);
   return parts
-    .filter((p) => ownedOf(w, p) < levelsOf(p) && meets(w.state, p.shown) && (p.needs ?? []).every((id) => (w.state.parts[id] ?? 0) > 0))
+    .filter((p) => ownedOf(w, p) < levelsOf(p) && !isOver(w, p) && meets(w.state, p.shown) && (p.needs ?? []).every((id) => (w.state.parts[id] ?? 0) > 0))
     .sort((a, b) => priceOf(a, ownedOf(w, a)) - priceOf(b, ownedOf(w, b)));
 }
 
@@ -123,6 +126,6 @@ export function wallOf(w: World): Wall {
     const trips = short <= 0 ? 0 : incomes.length === 0 ? null : Math.ceil(short / income);
     offers.push({ part, hook, owned, levels: part.more ? null : part.price.length, price, full: priceOf(part, owned), affordable: short <= 0, trips });
   });
-  const next = w.acts.flatMap((act) => act.content.parts).find((p) => ownedOf(w, p) === 0 && !state.hooks.includes(p.id));
+  const next = w.acts.flatMap((act) => act.content.parts).find((p) => ownedOf(w, p) === 0 && !isOver(w, p) && !state.hooks.includes(p.id));
   return { offers, next: next ?? null };
 }

@@ -10,7 +10,7 @@ import type { World } from './world.ts';
 
 // A stop, until its door opens: who waits there, and who walks on without being shoved.
 
-const newTrip = (): Trip => ({ walkOns: 0, walked: 0, comfort: 0, shoves: 0, streak: 0, longest: 0, perfect: 0, applause: 0, debut: null, mood: null, last: null, cause: null, used: {} });
+const newTrip = (): Trip => ({ walkOns: 0, walked: 0, comfort: 0, shoves: 0, strokes: 0, streak: 0, longest: 0, perfect: 0, applause: 0, debut: null, mood: null, last: null, cause: null, used: {} });
 
 export const emptyBus = (level: number): Bus => ({
   level, phase: 'arrive', since: 0, place: 0, patches: 0, riders: [], queue: [], hand: null, next: 0, shock: {}, hit: null, scream: null, rush: false, sore: {},
@@ -27,8 +27,9 @@ export function newBus(w: World, level: number): Bus {
 
 /** `mood`: what is going on there. After a burst it is over: everybody has other worries. */
 export function makeReady(w: World, bus: Bus, debut: string | null, mood: string | null = null): void {
-  const { sheet, load } = w.live(bus);
-  const walkOns = planWalkOns(sheet.room - load, sheet.hands * sheet.bundle);
+  const { sheet, load, unit, effects } = w.live(bus);
+  const helped = effects.reduce((n, x) => n + (x.rule.helps?.(x.effect, x, w, bus) ?? 0), 0);
+  const walkOns = planWalkOns(sheet.room - load, unit, sheet.work, helped);
   bus.trip = { ...newTrip(), walkOns, comfort: (load + walkOns) / sheet.room, debut, mood };
   w.touch(bus);
   for (const x of w.live(bus).effects) x.rule.ready?.(x.effect, x, w, bus);
@@ -36,10 +37,10 @@ export function makeReady(w: World, bus: Bus, debut: string | null, mood: string
 }
 
 /** Routine people walk on by themselves, so that whatever the numbers are there is about the same left for the hand to do. */
-export function planWalkOns(room: number, unit: number): number {
-  const { shoves, most, walkOns } = FEEL.trip;
-  const usual = Math.min(room * walkOns[1], Math.max(room * walkOns[0], room - shoves * unit));
-  return Math.max(0, Math.round(Math.max(usual, room - most * unit)));
+export function planWalkOns(room: number, unit: number, shoves: number = FEEL.trip.shoves, helped = 0): number {
+  const { most, walkOns } = FEEL.trip;
+  const usual = Math.min(room * walkOns[1], Math.max(room * walkOns[0], room - helped - shoves * unit));
+  return Math.max(0, Math.round(Math.max(usual, room - helped - shoves * most * unit)));
 }
 
 /** They come one by one while they are few and in bunches when they are many. */

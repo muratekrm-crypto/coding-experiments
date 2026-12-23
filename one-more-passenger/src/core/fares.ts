@@ -56,9 +56,10 @@ export function hangingOut(bus: Bus): Party[] {
 
 /** What these riders pay with the bus as full as it is now. */
 export function receiptOf(w: World, bus: Bus, riders: readonly Party[] = bus.riders): Receipt {
-  const { sheet, load, effects } = w.live(bus);
+  const { sheet, packed, effects } = w.live(bus);
   // Whoever fell out at the back does not squeeze anybody: a trip saved in the scream is a relief, not a feat.
-  const cram = cramOf((load - room(bus.riders) + room(riders)) / sheet.room, bus.trip.comfort);
+  // And nobody pays for air.
+  const cram = cramOf(packed + (room(riders) - room(bus.riders)) / sheet.room, bus.trip.comfort);
   const bill: Bill = { tips: 0, people: heads(riders) };
   let mood = 0;
   for (const x of effects) {

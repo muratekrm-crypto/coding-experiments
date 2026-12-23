@@ -1,19 +1,18 @@
 import { lookAhead, makeReady } from '../../src/core/boarding.ts';
-import { Game, play, SteadyHand } from '../../src/core/index.ts';
-import { MOODS } from '../../src/core/data/stops.ts';
+import { Game, play, SteadyHand, WHOLE } from '../../src/core/index.ts';
 import { Human } from './human.ts';
 import { BOTS } from './roster.ts';
 
 // What a stop with a mood is worth against a plain one: to a player who does what it asks for, and to one who takes no notice.
 
 /** Well behind a milestone: just before one, people take risks that say nothing about the stop. */
-const SIZES = [22, 46, 70];
+const SIZES: Readonly<Record<number, readonly number[]>> = { 1: [22, 46, 70], 2: [240, 730, 1300] };
 /** Evenings that got so far, each with other parts and people. */
 const EVENINGS = 5;
 
 /** One trip from the open door to the next: coins of the trip, of the mood alone, and seconds. */
 function trip(save: string, mood: string | null, bot: string, minds: boolean, seed: number): { coins: number; won: number; seconds: number; burst: boolean } {
-  const got = Game.load(save);
+  const got = Game.load(save, WHOLE);
   if (!got.ok) throw new Error(got.why);
   const { game } = got;
   game.tamper((s, w) => {
@@ -46,10 +45,11 @@ function trip(save: string, mood: string | null, bot: string, minds: boolean, se
   return out;
 }
 
-export function moodTable(seeds: number, only: readonly string[] = MOODS.map((m) => m.id)): string {
+export function moodTable(seeds: number, act: number, only: readonly string[] = WHOLE.acts.slice(0, act).flatMap((a) => (a.content.moods ?? []).map((m) => m.id))): string {
   const lines: string[] = [];
-  const saves = SIZES.map((best) => Array.from({ length: EVENINGS }, (_, i) => {
-    const game = Game.start(best + i);
+  const sizes = SIZES[act]!;
+  const saves = sizes.map((best) => Array.from({ length: EVENINGS }, (_, i) => {
+    const game = Game.start(best + i, WHOLE);
     play(game, new SteadyHand(best + i), { until: (g) => g.state.best >= best && g.bus.phase === 'board', most: 6 * 3600 });
     return game.save();
   }));
@@ -59,7 +59,7 @@ export function moodTable(seeds: number, only: readonly string[] = MOODS.map((m)
   });
   const pct = (x: number): string => `${Math.round(x * 100)}%`.padStart(5);
   lines.push(`Coins of a trip and coins a second against a plain stop, ${seeds} trips each. "won" = share of trips with something in the pot.\n`);
-  lines.push(`${''.padEnd(12)}${SIZES.map((s) => `at ${s} people: average minds it   | expert minds it     | nobody cares (average, careless)`.padEnd(100)).join('')}`);
+  lines.push(`${''.padEnd(12)}${sizes.map((s) => `at ${s} people: average minds it   | expert minds it     | nobody cares (average, careless)`.padEnd(100)).join('')}`);
   for (const id of only) {
     const cells = saves.map((evenings) => {
       const all = (mood: string | null, bot: string, minds: boolean) => mean(Array.from({ length: seeds }, (_, i) => trip(evenings[i % EVENINGS]!, mood, bot, minds, i + 1)));

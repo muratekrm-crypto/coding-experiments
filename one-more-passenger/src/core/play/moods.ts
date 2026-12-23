@@ -19,6 +19,9 @@ export interface Hint {
   most?: number;
   /** Just one more: into full lungs only the first gets in. */
   single?: boolean;
+  /** Act II: put the hand there. And: all air has to be out before the cord is pulled. */
+  press?: { x: number; y: number };
+  flat?: boolean;
 }
 
 /** The simple answer to each of them, not the best one. It goes by what the glance tells, never by which mood it is. */
@@ -27,7 +30,7 @@ export function respond(see: Sight): Hint {
   if (!mood) return {};
   const { people, fill, sheet } = see.live();
   const { phase } = see.breath;
-  const unit = sheet.hands * sheet.bundle;
+  const { unit } = see.live();
   if (mood.shoo !== undefined) return mood.shoo && !bus.hand && phase > 0.1 && phase < 0.45 ? { first: { type: 'use', part: mood.id } } : {};
   if (mood.melts) return { leave: bus.trip.shoves >= 4 && mood.rest! > 0.45 };
   if (mood.exactly !== undefined) {
@@ -40,6 +43,8 @@ export function respond(see: Sight): Hint {
   if (mood.hold !== undefined) return fill < 0.85 ? { least: mood.hold } : {};
   if (mood.watched !== undefined) return { hold: mood.watched };
   if (mood.done !== undefined && mood.done > 0 && !mood.lost) return { leave: mood.more === undefined || (see.live().crowd > 0.82 && mood.more > unit) };
+  if (mood.at !== undefined) return mood.press ? { press: mood.press } : {};
+  if (mood.flat) return { flat: true };
   if (mood.asks !== undefined) return { off: true };
   if (mood.guest !== undefined) return fill > 0.78 || mood.rest! >= 1 ? { person: mood.guest } : { not: mood.guest };
   return {};

@@ -7,7 +7,7 @@ import { faults } from './faults.ts';
 import { stateShape } from './state-shape.ts';
 
 /** Raise it when the state changes in a way that old saves do not fit, and say below how to read them. */
-export const VERSION = 2;
+export const VERSION = 3;
 
 type Old = Record<string, unknown>;
 /** Entry n turns the state of version n into that of n + 1. Once released, an entry never changes. */
@@ -17,6 +17,11 @@ const MIGRATIONS: Migrations = {
   1: (old) => {
     const bus = old['bus'] as Old;
     return { ...old, moods: { seen: {}, last: null, wait: 2 }, bus: { ...bus, rush: false, trip: { ...(bus['trip'] as Old), mood: null } } };
+  },
+  // Act II: the hand goes into the dough, too. What the act keeps for itself begins with the act, so nobody lacks it.
+  2: (old) => {
+    const bus = old['bus'] as Old;
+    return { ...old, stats: { ...(old['stats'] as Old), strokes: 0, pffts: 0 }, bus: { ...bus, trip: { ...(bus['trip'] as Old), strokes: 0 } } };
   },
 };
 

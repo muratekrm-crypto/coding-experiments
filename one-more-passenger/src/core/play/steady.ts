@@ -1,5 +1,6 @@
 import { Rng } from '../../engine/rng.ts';
 import type { Command } from '../commands.ts';
+import { behind, towards, worst, type Spot } from './dough.ts';
 import type { Player, Sight } from './player.ts';
 
 /** Seconds, unless it says otherwise. */
@@ -28,6 +29,7 @@ export class SteadyHand implements Player {
   private readonly habits: Habits;
   private ready = 1;
   private letGo = 0;
+  private stroke: { pocket: number; hand: Spot; since: number; at: number } | null = null;
 
   constructor(seed = 1, habits: Partial<Habits> = {}) {
     this.dice = new Rng(seed);
@@ -38,6 +40,7 @@ export class SteadyHand implements Player {
     const { bus, state } = see;
     const { startled, easy, nerve } = this.habits;
     if (bus.scream !== null) return bus.scream >= startled ? { type: 'pullAway' } : null;
+    if (this.stroke) return this.knead(see);
     if (state.time < this.ready) return null;
     if (bus.hand) {
       if (!bus.hand.down || bus.phase !== 'board') return null;
@@ -47,10 +50,28 @@ export class SteadyHand implements Player {
     const bargain = this.choose(see);
     if (bargain) return this.then(see, { type: 'buy', part: bargain });
     if (bus.phase !== 'board') return null;
+    // While they breathe in there is time to press some air out.
+    const pocket = see.belly && see.belly.gives > 0.9 && (see.breath.exhale - see.breath.phase) * see.breath.period > 1 ? worst(see.belly, 0.012) : undefined;
+    if (pocket) {
+      this.stroke = { pocket: pocket.id, hand: behind(pocket, see.belly!.vents), since: state.time, at: state.time };
+      return this.knead(see);
+    }
     const tight = see.live().crowd + (bus.trip.last?.shock ?? 0) >= nerve;
     if (see.mayPullAway && (tight || bus.queue.length === 0)) return this.then(see, { type: 'pullAway' });
     this.letGo = state.time + this.untilBeat(see);
     return { type: 'beginShove' };
+  }
+
+  private knead(see: Sight): Command | null {
+    const s = this.stroke!;
+    const now = see.state.time;
+    const p = see.belly?.pockets.find((q) => q.id === s.pocket);
+    if (see.bus.phase === 'board' && now - s.since < 0.8 && p) {
+      [s.hand, s.at] = [towards(s.hand, behind(p, see.belly!.vents), 1.8 * (now - s.at)), now];
+      return { type: 'knead', ...s.hand };
+    }
+    this.stroke = null;
+    return see.belly?.hand ? this.then(see, { type: 'lift' }) : null;
   }
 
   /** What to buy now, or null. */

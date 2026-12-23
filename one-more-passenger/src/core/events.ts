@@ -24,7 +24,12 @@ export type Antic =
   /** A guest pins gold on the bride (n = how much of it there is, 0..1); she is in. */
   | 'gold' | 'bride'
   /** Somebody aboard wants to get off; is out; has given up. */
-  | 'asks' | 'off' | 'stays';
+  | 'asks' | 'off' | 'stays'
+  // Act II
+  /** The wasp settles somewhere else, stings, is chased from its place, leaves for good. n = share of the chases. */
+  | 'flies' | 'stings' | 'shooed' | 'out'
+  /** A shove has come back. n = how good it was. */
+  | 'echo';
 
 /** What happened, in order. `level` says on which bus: 0 is the one in the street. Payloads are for reading only. */
 export type BaseEvent =

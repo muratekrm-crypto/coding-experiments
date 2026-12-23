@@ -59,7 +59,7 @@ export const MOODS = [
 
 /** Who is only ever here for one of them. Nobody of them comes by chance. */
 export const GUESTS = [
-  { id: 'bride', name: 'Bride', about: 'The dress alone takes a seat and a half.', weight: 0, room: 2.4, fare: 3, shock: 1.3 },
+  { id: 'bride', name: 'Bride', about: 'The dress alone takes a seat and a half.', weight: 0, room: 2.4, fare: 3, shock: 1.3, whole: true },
   { id: 'pupil', name: 'Pupil', about: 'Small, but there are always more of them.', weight: 0, room: 0.92, fare: 1.3, shock: 0.68 },
 ] as const satisfies readonly KindDef[];
 

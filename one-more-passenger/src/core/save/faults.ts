@@ -45,5 +45,6 @@ export function faults(w: World): string[] {
   need(state.bus.level === 0, 'the level of the bus in the street');
   w.eachBus(check);
   need(state.best >= w.live(state.bus).people, 'the record');
+  for (const act of w.acts) found.push(...(act.faults?.(w, w.layer(act)) ?? []));
   return found;
 }

@@ -17,7 +17,9 @@ export type Trigger =
   /** Every so many of your shoves. */
   | { every: number }
   /** Every so many perfect ones without a dull one between them. */
-  | { streak: number };
+  | { streak: number }
+  /** A pocket of air gets out. */
+  | 'pfft';
 
 /**
  * What parts do and what people do, as data. A part's effects are in force from the day it is bolted on, a kind's while one
@@ -66,6 +68,8 @@ export interface Rule<E> {
   happen?(e: E, own: Own, w: World, bus: Bus, party?: Party): void;
   /** Each eighth of the bar, 0..8, while the door is open. */
   beat?(e: E, own: Own, w: World, bus: Bus, beat: number): void;
+  /** Room that it will have filled by itself by the time the bus is full: so many fewer walk on. */
+  helps?(e: E, own: Own, w: World, bus: Bus): number;
   /** The scream is over. True = the bus holds after all. */
   rescue?(e: E, own: Own, w: World, bus: Bus): boolean;
   /** The player reaches for it. */
@@ -81,7 +85,7 @@ export interface Rule<E> {
   /** All the time while the door is open, after the hand has moved. */
   step?(e: E, own: Own, w: World, bus: Bus): void;
   /** The next in line is of this kind. */
-  who?(e: E): string;
+  who?(e: E, w: World, bus: Bus): string | undefined;
   /** This one is not taken along unless the player asks for them. */
   stays?(e: E, party: Party): boolean;
   /** So many more hang on to whoever is shoved, after pressing for so long. */
@@ -148,19 +152,16 @@ export const RULES: Rules<Exclude<Effect, ActEffect | MoodEffect>> = {
       cue(w, bus, 'tip', own, party);
     },
     pay(e, own, w, bus, bill) {
-      const { hands, bundle } = w.live(bus).sheet;
-      bill.tips += used(bus, own) * e.fares * hands * bundle;
+      bill.tips += used(bus, own) * e.fares * w.live(bus).unit;
     },
   },
 
   hiccup: {
     beat(e, own, w, bus, beat) {
       if (beat !== e.beat) return;
-      // They take turns, so that two of them are twice as often and not twice as hard.
-      let due = 0;
-      for (let i = 0; i < own.n; i++) if ((w.state.breath.bar + i) % e.bars === 0) due++;
-      if (due === 0) return;
-      bump(w, bus, own.from, e.shock * due * (0.3 + w.live(bus).fill));
+      // They take turns, so that two of them are twice as often and not twice as hard. A hundred of them are one a bar.
+      if (w.state.breath.bar % e.bars >= own.n) return;
+      bump(w, bus, own.from, e.shock * (0.3 + w.live(bus).fill));
       cue(w, bus, 'hiccup', own);
     },
   },
@@ -201,6 +202,10 @@ export function doorOpens(w: World, bus: Bus): void {
   for (const x of w.live(bus).effects) if (triggerOf(x) === 'start') x.rule.happen?.(x.effect, x, w, bus);
 }
 
+export function pocketLeaves(w: World, bus: Bus): void {
+  for (const x of w.live(bus).effects) if (triggerOf(x) === 'pfft') x.rule.happen?.(x.effect, x, w, bus);
+}
+
 /** A shove has gone in. What does it set off? */
 export function setOff(w: World, bus: Bus, shove: Shove): void {
   const { effects } = w.live(bus);
@@ -209,7 +214,7 @@ export function setOff(w: World, bus: Bus, shove: Shove): void {
     const on = triggerOf(x);
     if (on === undefined) {
       for (const party of shove.parties) if (party.kind === x.from) x.rule.happen?.(x.effect, x, w, bus, party);
-    } else if (on !== 'start' && shove.by === 'you') {
+    } else if (typeof on === 'object' && shove.by === 'you') {
       const due = 'every' in on ? bus.trip.shoves % on.every === 0 : shove.grade === 'perfect' && shove.streak % on.streak === 0;
       if (due) x.rule.happen?.(x.effect, x, w, bus);
     }

@@ -3,9 +3,11 @@ import { test } from 'node:test';
 import type { Anchor } from '../render/bus.ts';
 import type { Kind } from '../render/people.ts';
 import type { KindDef, PartDef, Slot } from './content.ts';
+import { SHOWN } from './acts/index.ts';
 import { ACT1 } from './data/act1.ts';
+import { ACT2 } from './data/act2.ts';
 import type { Effect } from './effects.ts';
-import { BOOK } from './game.ts';
+import { BOOK, WHOLE } from './game.ts';
 import type { KindId } from './index.ts';
 import { bookWith } from './testing.ts';
 
@@ -45,5 +47,9 @@ test('whatever waits for a number of people waits at a milestone, so that the ro
   const parts: readonly PartDef[] = ACT1.parts;
   for (const { id, meet } of kinds) assert.ok(id === 'regular' || at.has(meet!.best!), id);
   for (const { id, shown } of parts) assert.ok(shown?.best === undefined || at.has(shown.best), id);
-  assert.equal(BOOK.milestones.at(-1)!.at, 100);
+  // The game that is played ends with the last act that the picture can show; the rules know them all.
+  assert.equal(BOOK.milestones.at(-1)!.at, [100, 2000][SHOWN - 1]);
+  assert.equal(WHOLE.milestones.at(-1)!.at, 2000);
+  const second = new Set<number>(ACT2.milestones.map((m) => m.at));
+  for (const { id, meet } of [...ACT2.kinds, ...ACT2.moods]) assert.ok(second.has(meet.best), id);
 });

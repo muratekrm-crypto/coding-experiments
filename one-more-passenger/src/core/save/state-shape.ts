@@ -35,7 +35,7 @@ export function busShape(book: Rulebook): Shape<Bus> {
   });
   const cause = object<Cause>({ reason: oneOf(REASONS), tip: text(), people: heads, fill: strain, strain: strains, shove: maybe(shove) });
   const trip = object<Trip>({
-    walkOns: heads, walked: heads, comfort: strain, shoves: count, streak: count, longest: count, perfect: count, applause: count, debut: maybe(kind), mood, last: maybe(shove), cause: maybe(cause),
+    walkOns: heads, walked: heads, comfort: strain, shoves: count, strokes: count, streak: count, longest: count, perfect: count, applause: count, debut: maybe(kind), mood, last: maybe(shove), cause: maybe(cause),
     used: table(num(0, Number.MAX_SAFE_INTEGER), any),
   });
   return object<Bus>({
@@ -63,7 +63,7 @@ export function stateShape(book: Rulebook): Shape<GameState> {
     moods: object<Moods>({ seen: table(count, (id) => book.moods.has(id)), last: maybe(text()), wait: int(0, 99) }), best: heads,
     news: list(object<News>({ at: time, what: text(), id: text() }), 2000),
     stats: object<Stats>({
-      trips: count, bursts: count, unlucky: count, saves: count, perfect: count, good: count, dull: count, longestStreak: count, carried: count, earned: int(0, MOST_MONEY),
+      trips: count, bursts: count, unlucky: count, saves: count, perfect: count, good: count, dull: count, longestStreak: count, strokes: count, pffts: count, carried: count, earned: int(0, MOST_MONEY),
       bestCram: num(0, 1e3), bestTrip: int(0, MOST_MONEY), shoved: table(count, kind), incomes: list(int(0, MOST_MONEY), 3),
     }),
     options: object<Options>({ window: num(1, 2) }),

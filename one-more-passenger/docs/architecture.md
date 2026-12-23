@@ -31,7 +31,8 @@ every frame       ◄── game.state, live(), strain(), breath, moment, worth,
 It may read everything, keep things of its own (springs, faces, coins in the air) and send commands. It may not change the state, decide
 anything, or keep a second copy of a rule. Show progress with `bus.since` and the `seconds` of the `phase` event instead of timers.
 Payloads of events are for reading. A new or loaded game tells nothing about how it came to be: build the picture from `state`, then listen.
-Save on the `save` event. `tamper()` is for tests and the test hook. `KindId`, `PartId` and `OpeningId` type tables that must not miss any.
+Save on the `save` event. `tamper()` is for tests and the test hook. `KindId`, `PartId` and `OpeningId` type tables that must not miss any; for Act II there are
+`DoughKindId`, `DoughPartId` and `DoughMoodId`.
 
 `state.bus` is the bus in the street; `game.bus` is the one under the hand, and events say which with `level`. In Act I they are the same.
 
@@ -48,9 +49,10 @@ Save on the `save` event. `tamper()` is for tests and the test hook. `KindId`, `
 | `shop.ts`, `goals.ts` | The wall, milestones, the log of new things |
 | `stops.ts`, `data/stops.ts` | Stops with a mood: when one comes, its rules, what one sees of it (`game.mood`), and the ten of them |
 | `acts/` | `act.ts` the interface, `stop.ts` Act I, `change.ts` from act to act, `sketch.test.ts` toys of Acts II to IV |
-| `data/` | `feel.ts` how the toy behaves, `act1.ts` kinds, parts, milestones, `text.ts` |
-| `save/` | Text with checksum and version; `state-shape.ts` reads it, `faults.ts` refuses what cannot be |
-| `play/` | `Player` (`think(see) → command`), `play()`, and an example, `SteadyHand` |
+| `acts/dough.ts`, `doughrules.ts`, `air.ts` | Act II: the act and what one sees of it (`game.belly`), what its parts, people and stops do, and how air moves in dough |
+| `data/` | `feel.ts` how the toy behaves, `act1.ts` and `act2.ts` kinds, parts, milestones (`act2.ts` also its stops, and `AIR`: how the dough behaves), `text.ts`, `text2.ts` |
+| `save/` | Text with checksum and version; `state-shape.ts` reads it, `faults.ts` refuses what cannot be; `old/` saves as older versions wrote them |
+| `play/` | `Player` (`think(see) → command`), `play()`, and an example, `SteadyHand`; `moods.ts` and `dough.ts` what a sensible person does at a stop and with the dough |
 
 ## How to add
 
@@ -69,18 +71,72 @@ kinds appear in data only.
 its lines in `SAID`. Its rule is one object in `MOOD_RULES` (`stops.ts`), with the hooks of any effect and `tell`, which says what a glance
 shows: the pot now, the `prize` that is not won yet, and what it hangs on. Bots play by the same glance: add how a sensible person answers it
 in `play/moods.ts`. On the picture it is a `Scene` in `render/street/moods/scenes.ts`. It may only ever pay more: check with
-`node tools/bots/report.mjs --moods all`, and play it in `tools/play/moods.mjs`.
+`node tools/bots/report.mjs --moods all --act 1` (and `--act 2`), and play it in `tools/play/moods.mjs`.
 
 **An act.** One object of type `Act` in `acts/`, listed in `ACTS`, its own commands, events and effects in the unions beside it. It brings data,
 state of its own and the `shape` that reads it, and hooks where it differs. Acts are layers: an earlier one stays in force.
 
 | Act | State | Hooks |
 |---|---|---|
-| II Dough | air pockets | `shoved` drags air in, `aboard` gives it room, `command` kneads, effect `vent`; conductors and groups are data |
+| II Dough | pockets, air on its way out, the hand, places of the vents | `shoved` drags air in, `aboard` gives it room as `dead` load (nobody pays for it), `drags` tells `risk` beforehand, `strain`, `command` kneads, `faults`; conductors, groups and parts are data |
 | III Inside | depth, inner buses (`newBus`) | `buses` and `focus`, `command` dives, `fetch` takes loose people from around, `gone` folds or gives them back, `bump(w, outer, 'inner', …)`; an apprentice calls `beginShove`, `endShove` and `pullAway` on their bus in `step` |
 | IV City | district, left, kept | `fetch` hands out exact heads until nobody is left, `aboard` keeps them, `gone` returns who burst, spilled or missed the bus, `effects` the district's rule, `allow` the stamp, `done` |
 
-**A change of the state.** The compiler points at `state-shape.ts`. Raise `VERSION` and write a migration in `save.ts` once saves are out.
+`ACTS` are all acts there are, and `SHOWN` (`acts/index.ts`) is how many of them the picture can show. The game that is played, `BOOK`, ends with
+the last of those; `WHOLE` has them all, for bots and tests: `Game.start(seed, WHOLE)`. **Whoever has taught the picture an act raises `SHOWN`**;
+saves of people who are past the end of Act I then go on into Act II with their next trip.
+
+**A change of the state.** The compiler points at `state-shape.ts`. Raise `VERSION`, write a migration in `save.ts`, and keep a save of the version
+before in `save/old`: the tests load and play all of them.
+
+## Act II: what the picture must show
+
+`game.belly` (type `Belly`) is null in Act I; from the event `act` on it has all there is to see. Read it every frame.
+
+**Places** in the belly are parts of it: `x` 0 at the cab … 1 at the door, `y` 0 at the floor … 1 at the roof. Radii and speeds are in belly
+heights; the belly counts as `AIR.long` = 2.4 times as long as high, whatever it looks like.
+
+| `belly.` | |
+|---|---|
+| `pockets` | Up to 6: `id, x, y, r, share` of the room, `vx, vy`. They bulge the skin. The id stays with the larger one when two merge |
+| `leaving` | On their way out: they stay where they are and shrink, `done` 0..1; `vent` is its number, or null = through the door |
+| `vents` | Places along the roof, one for each level of the part `vent`. The player may drag them: `place {vent, x}` |
+| `hand` | Where the hand really is (it follows the mouse as fast as an arm can) and how deep, `press` 0..1. `reach` = how far it is felt |
+| `gives` | How willing the dough is: 1 while they breathe in, 0.22 while they breathe out. The hand should feel and look different |
+| `air` | Share of the room that is air. Somewhere on the picture this must be plain, for it is what one loses |
+| `crew` | One entry per conductor: `who`, and in how many bars they shove again (`inBars`; null = they rest) |
+
+**The hand.** `knead {x, y, force?}` puts it in or moves it, on every mouse move; `lift` takes it out. There is one hand: with somebody at the door
+the answer is `hand-full`, and whoever takes somebody to the door has let go of the dough. Pockets go *away* from the hand and along with it, so
+one presses behind them, on the side away from the exit. Pressing while they breathe out shakes the bus (`shock.knead`) and moves little.
+
+**Events**, besides those of Act I (sizes 0..1 are for eye and ear, 1 = a tenth of the room; `pfft`, `pocket`, `whistle`, `shout`, `boards` of the
+sound take them as they are):
+
+| | |
+|---|---|
+| `gifts` | Just before `act`: the mechanic bolts on what was left of the old wall (`parts`), and the hundredth passenger stays as the first conductor |
+| `air` | A shove has dragged air in at `opening`: a new pocket, or `into` one that is there |
+| `merged` | `gone` is now part of `pocket` |
+| `pfft` | It is getting out, for `seconds`: `vent` or null, `coins` for it, `mine` = the hand has pressed it (without that hardly anybody laughs). `aired` when it is over |
+| `crew` | A conductor (`who`) has shoved; the shove itself came just before as `shoved` with `by: 'crew'`. `together` = on the whistle. They bring people from further back, **not from the queue** |
+| `piston`, `pinned`, `plugged`, `scrum`, `placed` | The piston knocks; a pocket has burst instead of the bus; children have crawled into one; a team pushes from inside; a vent has moved |
+
+`shoved` may also come from `by: 'tunnel'` (the echo; it takes somebody from the queue).
+
+**People.** `family` 4, `team` 11, `party` 25, `brass` 40: one entry in the queue, one in the hand, one shove; `party.people` says how many to draw.
+From the part `revolving` on, single people come by the armful, too. Doors: `gangway` (behind the cab) is new, with the part `second-belly`.
+
+**Stops.** New fields of the glance (`game.mood`): the wasp has `at`, and `press` as long as the hand has to go there; the bridge has `flat`, and
+`rest` = how flat they are; the tunnel has `echoes`, the places in the bar at which your shoves come again. Antics: `flies`, `stings`, `shooed`,
+`out`, `echo`. Of the old ones the photograph has a `slack` now.
+
+**Words** are in `text2.ts`, where each says when. A burst through air has the reason `air`; then `cause.strain.acts.dough` is its share. The act is over with
+`actDone` at 2,000, and the game goes on.
+
+**Not decided here:** `BellyView` has five necks at fixed places, the rules put up to four vents anywhere along the roof. Either the necks learn to
+move, or the picture offers its places only and sends `place` with their `x`. The slots of the new parts are those of the tin bus and need places
+on the belly (`BELLY_ANCHORS`).
 
 ## The join (`src/game`)
 
@@ -109,5 +165,8 @@ Then play it: `npm run play` (see `tools/README.md`).
 
 ## Tests
 
-`npm test -- core` (about 6 s). `testing.ts` sets a scene and shoves at a given place in the bar. The fuzz test sends random commands for
-100,000 steps and asks `faults()` after each. The example player must reach 100 people from a new game.
+`npm test -- core` (about 10 s). `testing.ts` sets a scene and shoves at a given place in the bar; `doughScene` does so in Act II, with pockets where
+one wants them, and `stroke` kneads. The fuzz test sends random commands through both acts for 140,000 steps and asks `faults()` after each. The
+example player must reach 100 people from a new game. `tools/bots/bots.test.ts` plays both acts with a few of the bots.
+
+The pace of an act is for the bots to say: `node tools/bots/report.mjs` plays both acts with all of them in about a minute.

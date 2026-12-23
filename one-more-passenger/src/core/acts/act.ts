@@ -5,6 +5,7 @@ import type { Receipt } from '../fares.ts';
 import type { Rulebook } from '../rulebook.ts';
 import type { Shape } from '../save/shape.ts';
 import type { Tally } from '../sheet.ts';
+import type { Push } from '../shove.ts';
 import type { Bus, Party, Shove } from '../state.ts';
 import type { World } from '../world.ts';
 
@@ -39,11 +40,13 @@ export interface Act<S extends object = object> {
   numbers?(w: World, s: S, bus: Bus, t: Tally): void;
   /** Effects in force without a part or a kind, such as the rule of a district. `w.book.tie` makes them from data. */
   effects?(w: World, s: S, bus: Bus): readonly InForce[];
-  /** Who and what is aboard besides the riders: people who stay, trapped air. */
-  aboard?(w: World, s: S, bus: Bus): { people: number; load: number } | null;
+  /** Who and what is aboard besides the riders: people who stay; `dead` = room taken by what nobody pays for, such as trapped air. */
+  aboard?(w: World, s: S, bus: Bus): { people: number; load: number; dead?: number } | null;
 
   /** Strain besides the crowd and shocks, at this moment. */
   strain?(w: World, s: S, bus: Bus): number;
+  /** Room that this shove would take besides those who go in. Changes nothing: it is asked beforehand. */
+  drags?(w: World, s: S, bus: Bus, push: Push): number;
 
   /** Somebody to wait or to walk on, of about this many heads. null = nobody is left. undefined = the usual people. */
   fetch?(w: World, s: S, bus: Bus, heads: number, walksOn: boolean): Party | null | undefined;
@@ -54,6 +57,8 @@ export interface Act<S extends object = object> {
   settle?(w: World, s: S, bus: Bus, receipt: Receipt, why: 'away' | 'burst'): boolean;
   /** The bus is rid of them. For acts that must not lose anybody. */
   gone?(w: World, s: S, bus: Bus, parties: readonly Party[], why: Exit): void;
+  /** What cannot be true of its state. For saves that somebody has edited, and for tests after every step. */
+  faults?(w: World, s: S): readonly string[];
 }
 
 /** At the next stop, through the seams, at the back while the bus was saved from bursting, or never aboard: they still waited as it drove off. */

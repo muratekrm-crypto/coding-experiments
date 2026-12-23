@@ -2,7 +2,8 @@ import { EXHALE } from './breath.ts';
 import type { Command } from './commands.ts';
 import type { Content } from './content.ts';
 import type { GameEvent } from './events.ts';
-import { BOOK, Game } from './game.ts';
+import type { Dough } from './acts/air.ts';
+import { BOOK, Game, WHOLE } from './game.ts';
 import { makeParty, refill } from './queue.ts';
 import { makeRulebook, type Rulebook } from './rulebook.ts';
 import { restock } from './shop.ts';
@@ -73,3 +74,32 @@ export const only = <T extends GameEvent['type']>(list: readonly GameEvent[], ty
   list.filter((e): e is Extract<GameEvent, { type: T }> => e.type === type);
 
 export const streetBus = (game: Game): Bus => game.state.bus as Bus;
+
+// Act II
+
+/** The same in Act II, with these pockets in the belly: place, and share of the room. */
+export function doughScene({ pockets = [], ...rest }: { pockets?: { x: number; y: number; share: number }[] } & Omit<Parameters<typeof scene>[0] & object, 'book'> = {}): Game {
+  const game = scene({ ...rest, book: WHOLE });
+  game.tamper((s, w) => {
+    s.act = 'dough';
+    s.layers['dough'] = { pockets: [], leaving: [], palm: null, vents: [] };
+    w.sync();
+    restock(w);
+    const { room } = w.live(s.bus).sheet;
+    layerOf(game).pockets = pockets.map(({ x, y, share }) => ({ id: s.nextId++, x, y, vx: 0, vy: 0, size: share * room, mine: false }));
+    w.touch();
+  });
+  return game;
+}
+export const layerOf = (game: Game): Dough => (game.state as unknown as { layers: { dough: Dough } }).layers.dough;
+
+/** One stroke through these places, each held for a moment; from this place in the bar on. */
+export function stroke(game: Game, from: number, path: readonly { x: number; y: number }[], seconds = 0.5): void {
+  stepUntil(game, () => game.breath.phase >= from && game.breath.phase < from + 0.05);
+  for (const at of path) {
+    const no = game.do({ type: 'knead', ...at });
+    if (no) throw new Error(`Cannot knead: ${no}`);
+    for (let t = 0; t < seconds / path.length; t += DT) game.step(DT);
+  }
+  game.do({ type: 'lift' });
+}

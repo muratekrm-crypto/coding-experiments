@@ -1,8 +1,9 @@
 import type { ACT1 } from './data/act1.ts';
+import type { ACT2 } from './data/act2.ts';
 import type { MOODS } from './data/stops.ts';
 
 /** The rules of the game: pure, seeded, and without a picture. See docs/architecture.md. */
-export { BOOK, Game, type Frozen, type Loaded } from './game.ts';
+export { BOOK, Game, WHOLE, type Frozen, type Loaded } from './game.ts';
 export type { Command, Refusal } from './commands.ts';
 export type { Antic, Cue, GameEvent, GameEvents } from './events.ts';
 export type { Bill, Receipt } from './fares.ts';
@@ -19,7 +20,10 @@ export { FEEL } from './data/feel.ts';
 export { NO, WHY } from './data/text.ts';
 export { makeRulebook, type Rulebook } from './rulebook.ts';
 export type { Act } from './acts/act.ts';
+export type { Belly, DoughCommand, DoughEvent } from './acts/dough.ts';
+export { SHOWN } from './acts/index.ts';
 export { VERSION, type SaveError } from './save/save.ts';
+export { behind, towards, worst, type Spot } from './play/dough.ts';
 export { respond, type Hint } from './play/moods.ts';
 export { play, type Played, type Player, type Sight } from './play/player.ts';
 export { SteadyHand, type Habits } from './play/steady.ts';
@@ -30,3 +34,7 @@ export type KindId = (typeof ACT1.kinds)[number]['id'];
 export type MoodId = (typeof MOODS)[number]['id'];
 export type PartId = Parts['id'];
 export type OpeningId = (typeof ACT1.openings)[number] | Extract<Parts['effects'][number], { type: 'opening' }>['opening'];
+/** The same for Act II. */
+export type DoughKindId = (typeof ACT2.kinds)[number]['id'];
+export type DoughPartId = (typeof ACT2.parts)[number]['id'];
+export type DoughMoodId = (typeof ACT2.moods)[number]['id'];
