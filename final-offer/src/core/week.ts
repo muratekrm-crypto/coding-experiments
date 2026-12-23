@@ -7,7 +7,7 @@ import { custWeight, draw } from './pool.ts'
 import { inflation } from './price.ts'
 import { every } from './registry.ts'
 import { endRun } from './sale.ts'
-import { ask, Shop } from './shop.ts'
+import { ask, mayForget, Shop } from './shop.ts'
 import { rentsToday } from './state.ts'
 import { CUSTOMERS } from './tune.ts'
 import type { Action, RunState } from './types.ts'
@@ -104,7 +104,7 @@ function wares(run: RunState): Action[] {
     ...tricks.map((_, i): Action => ({ a: 'buy', what: 'trick', i })),
     ...ties(run, ribbons, (i, uid) => ({ a: 'buy', what: 'ribbon', i, uid })),
     { a: 'buy', what: 'biscuit' }, { a: 'buy', what: 'stool' },
-    ...run.deck.map((card): Action => ({ a: 'forget', uid: card.uid })),
+    ...run.deck.filter(mayForget).map((card): Action => ({ a: 'forget', uid: card.uid })),
   ]
   return all.filter((action) => mayPay(run, action))
 }
@@ -181,7 +181,7 @@ const hasBare = (run: RunState, uid: number): boolean => run.deck.some((card) =>
 function shopping(run: RunState, action: Action, emit?: Emit): boolean {
   if (action.a !== 'buy' && action.a !== 'forget') return false
   if (!mayPay(run, action)) return false
-  if (action.a === 'forget' && !run.deck.some((card) => card.uid === action.uid)) return false
+  if (action.a === 'forget' && !run.deck.some((card) => card.uid === action.uid && mayForget(card))) return false
   if (action.a === 'buy' && action.what === 'ribbon' && !hasBare(run, action.uid)) return false
   buy(run, action, emit)
   return true

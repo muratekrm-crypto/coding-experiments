@@ -59,11 +59,11 @@ export class Shop {
     if (this.emit) this.emit({ e: 'learn', uid: card.uid, id, ribbon, by: this.by })
     return card
   }
-  /** Takes a trick out of the deck. The last few stay. */
+  /** Takes a trick out of the deck. The last few stay, and so does the shopkeeper's own. */
   forget(uid: number): void {
     const { run } = this
     const card = this.card(uid)
-    if (!card || run.deck.length <= DECK_LEAST) return
+    if (!card || !mayForget(card) || run.deck.length <= DECK_LEAST) return
     run.deck = run.deck.filter((other) => other !== card)
     if (run.week && !trickDef(card.id).junk) run.week.forgotten = [...run.week.forgotten, card.id]
     if (this.emit) this.emit({ e: 'forget', uid, id: card.id, by: this.by })
@@ -110,6 +110,9 @@ export class Shop {
     return yes
   }
 }
+
+/** The signature trick is who the shopkeeper is. */
+export const mayForget = (card: DeckCard): boolean => trickDef(card.id).rarity !== 'S'
 
 /** Everybody who bends rules between the haggles, in the order of rules.md 9. */
 export function household(run: RunState): By[] {
