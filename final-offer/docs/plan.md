@@ -120,8 +120,8 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 | 48 | **Friday on stage and the three endings** | 4 | `src/view/scenes/{friday,endings}.ts` | 10, 46, 47 | all endings played by hand; a reader who does not know the story can retell it | open |
 | 49 | **Letters, closing shops, the emptying street** | 3 | `src/content/letters.ts`, `src/view/scenes/letter.ts`, evening scene | 17 | Monday to Thursday tell one story in order | open |
 | 50 | **Music of the week.** Tuesday, Wednesday, Thursday, night market, Big Name, the Buyer; the ensemble that shrinks and returns | 3 | `src/audio/pieces/**` | 18 | eight pieces, four layers each, no loop seam; mix-downs measured | open |
-| 51 | **Lines II.** Tuesday's cast; Tea House, Tall Tales | 3 | `src/content/lines/{tue,tricks2}.ts` | 16 | as 16 | open |
-| 52 | **Lines III.** Wednesday's and Thursday's cast; the Crowd | 3 | `src/content/lines/{wed,thu,tricks3}.ts` | 16 | as 16 | open |
+| 51 | **Lines II.** Tuesday's cast; Tea House, Tall Tales | 3 | `src/content/lines/{tue,tricks2}.ts` | 16 | as 16 | running |
+| 52 | **Lines III.** Wednesday's and Thursday's cast; the Crowd | 3 | `src/content/lines/{wed,thu,tricks3}.ts` | 16 | as 16 | running |
 | 53 | **Lines IV.** Big Names, the Cat, the Buyer, the landlord | 3 | `src/content/lines/{big,buyer}.ts` | 16 | as 16 | open |
 | 54 | **Profile.** Memory of customers, unlocks, records, what a lost run leaves behind | 3 | `src/app/profile.ts`, `src/content/unlocks.ts`, tests | 09, 11 | unlocks fire once, survive reload, old saves load | open |
 | 55 | **Balance I** | 4 | numbers in `src/content/**`, `content.md`, `docs/balance.md` | all rules | targets of design 17 for season 1 | open |
