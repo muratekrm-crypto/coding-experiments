@@ -116,6 +116,7 @@ function comeHome(h: Hand): void {
   const tile = brings ? s.carried : 0
   s.all.homes++
   s.on.homes++
+  s.homesFrom = s.runner.map((_, i) => (s.homesFrom[i] ?? 0) + (i === tile ? 1 : 0))
   if (brings) s.runner[tile]!.here = false
   for (const t of s.runner) t.passed = false
   s.carried = 0

@@ -265,6 +265,20 @@ Every customer has a **first tile** (0 unless noted: Miss Just-Looking 3, the Cr
 | 29 | ghost | **The Ghost** | Thu | CHARM tricks go through him. So do walls: a step past the doorstep brings him home. Every move: 1 back. | Send him through the wall 2 times. | Once a day, a customer who walks out comes home through the wall. |
 | 30 | rival | **The Rival in a Moustache** | Thu | He is a shopkeeper too. Every move he undoes what your last trick did to the price. | Twice, leave him nothing to undo. | Trick rewards show 1 more to choose from. |
 
+**Friends.** Whose gift goes with what (`goesWith` in the data): one of the two at the door is often chosen by this, and comes as a *friend of* that regular or that shop sign. It works in both directions.
+
+| Customer | goes with |
+|---|---|
+| Miss Just-Looking | the Man on the Phone; Doorstep |
+| The Man on the Phone | Miss Just-Looking; Doorstep |
+| Mr. Half-Price | The Crowd, The Cousin |
+| The Contrarian | the Shy One; Doorstep, Throw It In |
+| The Napper | Tea House, Long Silence |
+| The Critic | Patter |
+| The Gambler | The Grip |
+| Auntie Pockets | Patter, Long Silence |
+| The Shy One | the Contrarian; Throw It In |
+
 ### 2.2 Big Names (8): the third customer of Monday to Thursday
 
 | # | id | Big Name | Habit | Soft spot | Gift |
@@ -308,7 +322,7 @@ Seven per day, Monday to Thursday. Worth is Monday's money; inflation does the r
 | Mon | pot | **Copper Coffee Pot** | 90 | your first CHARM trick that would take a bead is Quick |
 | Mon | bowl | **Very Plain Bowl** | 110 | none; it really is very plain |
 | Mon | pillow | **Feather Pillow** | 80 | steps back of 2 or more are 1 shorter |
-| Mon | spoon | **Silver Spoon, One of Six** | 70 | sell it, and the next one you meet in this run is worth twice as much |
+| Mon | spoon | **Silver Spoon, One of Six** | 70 | sell it, and the next one you meet in this run is worth twice as much (the only goods that come back after they were sold) |
 | Mon | backgammon | **Backgammon Set** | 90 | every risky shake rolls two dice; doubles pay twice as much |
 | Mon | slippers | **Woollen Slippers** | 60 | the first step closer on each string is 1 longer |
 | Tue | mirror | **Tall Mirror** | 100 | the first trick of the second string happens one more time |

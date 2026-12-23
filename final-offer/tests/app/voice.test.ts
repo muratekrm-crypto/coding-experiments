@@ -255,7 +255,7 @@ describe('memory of earlier runs', () => {
   it('a sale is remembered by what was paid', () => {
     const sale = (patch: Partial<Sale>): Sale => ({
       way: 'hand', price: 400, favours: 1, biscuit: 0, soft: false, cust: 'looker', goods: 'lamp', day: 0, slot: 0,
-      worth: 60, rent: 300, played: 9, homes: 1, shakes: 0, risky: 0, ...patch,
+      worth: 60, rent: 300, played: 9, tricks: {}, homes: 1, homesFrom: [], shakes: 0, risky: 0, risks: [], left: '', asked: 0, flips: 0, seated: false, ...patch,
     })
     expect(metAs(sale({}), false)).toBeUndefined()
     expect(metAs(sale({}), true)).toBe('family')

@@ -1,4 +1,5 @@
 import type { Hand } from './hand.ts'
+import type { WeekRule } from './weekdefs.ts'
 import type { By, Card, Rarity, Result, RunState, SaleWay, TrickType } from './types.ts'
 
 /**
@@ -149,7 +150,7 @@ export interface PayBend {
  * `h` speaks for the owner of the rule and has its memory: `h.mem` for this customer, `h.keep` for the run.
  * Every hook may do anything `h` offers. Questions about the future are answered on a copy, so no hook has to be free of effects.
  */
-export interface Rule {
+export interface Rule extends WeekRule {
   /** Before the hand is dealt: worth, runner, first tile, beads, reach, size of the hand. */
   setup?(h: Hand): void
   /** Everybody is in their place. */
@@ -239,6 +240,10 @@ export interface CustomerDef {
   hand?: number
   /** They pay no rent and bring none. */
   noRent?: boolean
+  /** How often they come to the door, compared with everybody else (1). */
+  often?: number
+  /** Regulars and themes that their gift goes well with: `['looker', 'teahouse']`. They come as a friend of one of these. */
+  goesWith?: readonly string[]
   /** On the name plate, at most eight words: `Every move: [back] 1`. */
   habit: Words
   /** One per string, over and over; or whatever the table says at the start of a string. */
@@ -259,6 +264,8 @@ export interface GoodsDef {
   worth: number
   /** At most six words: `[bead] 6 and 12: ×1.2`. */
   twist: Words
+  /** There are more of them: sold ones may be asked for again. */
+  many?: boolean
   rule?: Rule
 }
 
@@ -291,6 +298,9 @@ export interface KeeperDef {
   reach?: number
   hand?: number
   stools?: number
+  /** The tricks they begin with, signature included, and whether one of each of the week's themes joins them, any one. */
+  deck?: readonly string[]
+  themed?: boolean
   rule?: Rule
 }
 
@@ -301,9 +311,9 @@ export interface SeasonDef {
   rule?: Rule
 }
 
-// Tasks 11 and later fill these in.
-export interface AlleyDef { id: string }
-export interface LetterDef { id: string }
+export type { AlleyChoice, AlleyDef, LetterDef, WeekRule } from './weekdefs.ts'
+
+// Later tasks fill these in.
 export interface UnlockDef { id: string }
 export interface FeatDef { id: string }
 export interface FeudDef { id: string }

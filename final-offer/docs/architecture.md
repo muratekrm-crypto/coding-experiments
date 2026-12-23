@@ -40,13 +40,14 @@ core ◀── content ◀── sim             core knows nothing about the ou
 
 ## 3. The core
 
-Files, each with one topic: `types` (state, actions) · `events` · `defs` (tricks, customers, goods …, `Rule`) · `tune` (numbers) · `registry` · `chance` · `hooks` (who acts, in which order) · `hand` (what tricks and rules can do) · `price` · `runner` · `walk` · `piles` · `cards` · `play` · `beads` · `shake` · `last` · `sale` · `state` (new run, table) · `clone` · `legal` · `act` · `ahead` · `moves`. The surface for everybody else is `index.ts`; `content-howto.md` is the manual for people who write tricks and customers.
+Files, each with one topic: `types` (state, actions) · `events` · `defs` (tricks, customers, goods …, `Rule`) · `tune` (numbers) · `registry` · `chance` · `hooks` (who acts, in which order) · `hand` (what tricks and rules can do) · `price` · `runner` · `walk` · `piles` · `cards` · `play` · `beads` · `shake` · `last` · `sale` · `state` (new run, table) · `clone` · `legal` · `act` · `ahead` · `moves`; and for the week around the haggles: `run` (a new week, the last curtain, memories) · `week` (which phase follows which) · `door` · `offers` · `night` (evening, market, alley) · `pool` (who and what can turn up) · `shop` (what gifts and encounters can do between haggles) · `weekdefs`. The surface for everybody else is `index.ts`; `content-howto.md` is the manual for people who write tricks and customers.
 
 ### 3.1 One function changes the world
 
 ```ts
 register(content): void             // definitions; core never imports content. Later ones replace earlier ones
-newRun(setup): RunState             // `queue` is the list of customers until the week chooses them
+newWeek(setup, emit?): RunState     // a whole run, standing in its first morning; `emit` hears that morning
+newRun(setup): RunState             // only a list of customers (`queue`), for tests and tools; `run.week` is null
 act(run, action, emit?): void       // mutates run; throws on an illegal action
 legal(run): Action[]                // never empty until phase 'end'
 clone(run): RunState                // about 1 µs; also the way to look ahead
@@ -58,12 +59,18 @@ shakeOdds(run): ShakeOdds           // breakers with names and tiles, pay, price
 callOdds(run): CallOdds             // hits, half, full
 stake(run, price)                   // { favours, biscuit }: what the landlord would leave or eat at this price
 rentFor(run, cust)                  // before they come in
+rentsToday(run)                     // the three rents on the slip in the morning
+visit(run, i): Visit                // who stands at the door, as they would be at the table: worth, price, rent, tile, reach, strings
+prices(run): Prices                 // everything at the market; 0 is not for sale
+dealCost(run)                       // what `again` costs between haggles
+summary(run): Summary               // the last curtain, at any moment
+memoryOf(sale): Memory | ''         // how they will remember this in later runs
 favourCost(haggle)                  // what `again` costs now
 ```
 
 `describe(run, uid, money)` → `{ line, text, badges }` fills the words of a trick with the numbers of this moment; `describeTrick(id, { ribbon, day }, money)` does it where there is no table. `money` writes coins (the view brings it). Both come with task 02b and use `coinsFor` and `printed` of `price.ts`, as `add` does, so that what is printed is what happens. `wordsIn(text)` of `content/glossary.ts` finds the words that need explaining.
 
-`RunState` is plain JSON. A run is reproduced exactly by `setup + actions[]`; the app stores both. Two things are shared between copies and therefore never changed in place, only replaced: the cards of `run.deck` and the entries of `history` and `sales`.
+`RunState` is plain JSON. A run is reproduced exactly by `setup + actions[]`; the app stores both. Two things are shared between copies and therefore never changed in place, only replaced: the cards of `run.deck` and the entries of `history` and `sales`. All lists in `run.week` are replaced as well.
 
 ### 3.2 The haggle
 
@@ -75,7 +82,7 @@ The exact rules, with order and corner cases, are in `rules.md`. Every number th
 - **Two places.** `tile` is always the one who is being moved, `other` the second one of customers made of two, `who` which of them that is.
 - **Actors.** Everybody who bends rules at this table, in the order of `rules.md` 9, each with a name (`by`) and a memory. Lasting tricks join at the end and may leave after a string.
 - **Marks** wait for the next thing that fits: `skip`, `stay`, `quick`, `more`, `farther`, `twice`.
-- **Phases:** `talk → (look → talk) → shake → last → done`; the run has `haggle`, `seat` (all stools are taken, who goes?) and `end`.
+- **Phases:** `talk → (look → talk) → shake → last → done`. While somebody is at the table the run is in phase `haggle`; `seat` follows if all stools are taken (who goes?).
 
 The receipt is not in the state: it is the list of price events, and a loaded run gets it back by playing its actions again.
 
@@ -87,7 +94,26 @@ The receipt is not in the state: it is the list of price events, and a loaded ru
 
 `{ a: 'play', uid, pick? }` and so on: `go` (next customer) · `play uid [pick]` · `swallow uid` · `wait` (no trick left) · `take uid` (while looking at the pile) · `use i` (the gift on stool i) · `hand` · `shake` · `sold` · `call half|full` · `letgo` · `again` (a favour deals it again) · `seat i` · `thank`. `pick` is an option, or tricks of the hand.
 
-Task 11 adds those of the week: `door i` · `skip` · `tie uid` · `buy i [uid]` · `alley i [uid]` · `finale tea|goodbye`.
+Those of the week, by phase:
+
+| Phase | What is on the table | Actions |
+|---|---|---|
+| `morning` | `rentsToday`, `week.big` | `go` |
+| `door` | `week.door`: who, goods, `friend` (`cust:looker`, `theme:teahouse`), `memory`; `visit` for the rest | `door i` · `again` |
+| `haggle`, done | `haggle.result`, the last of `sales` | `go` |
+| `seat` | `run.guest` | `seat i` · `thank` |
+| `offer` | `week.tricks` | `learn i` · `skip` (a favour) · `again` |
+| `ribbon` | `week.ribbons` | `tie i uid` (`uid` of the deck) · `skip` · `again` |
+| `evening` | `week.letter`; what the evening brought is told by events | `go` |
+| `market` | `week.stand`, `prices` | `buy trick i` · `buy ribbon i uid` · `buy biscuit` · `buy stool` · `forget uid` · `again` · `go` |
+| `alley` | `week.alley`, its two choices | `alley i [pick]`; `go` only if there is nothing to choose |
+| `end` | `run.end`: `shop` (no biscuit left) or `week`; `summary` | |
+
+`legal` lists them all, with every trick that can be meant, so a scene can ask it what to light up. An encounter may put tricks on the table: then `offer` comes once more, with `week.night` still set, and after it the morning.
+
+**Setup of a week** (`WeekSetup`): seed, keeper, four themes, seasons in force, and if wanted: another deck, `memory` per customer, the ribbons that are unlocked, `first` (who comes first of all, alone, and the first tricks that are drawn), `days` (1 is only Monday). The app writes setup and actions down, nothing else is needed. **Friday** goes into `nextDay` of `week.ts`.
+
+**A page per customer.** `sales` keeps `Sale` for everybody who was at the table: result, worth, rent, tricks by id, homecomings by tile, the risk of every shake, how they left and at which price, flips, soft spot, stool. Balance, receipts, feats and memories are made from these.
 
 ### 3.4 Events
 
@@ -102,6 +128,8 @@ The core narrates what it does; view, audio and spoken lines live from it (`Game
 | people | `rule` (somebody's rule acts), `soft` |
 | end | `reach` (hands meet), `shake`, `flip`, `hold`, `saved`, `break`, `leave`, `last`, `shout`, `turn` (they come back), `lost`, `dizzy`, `sold` |
 | shop | `landlord`, `favours`, `biscuits`, `seat`, `stand`, `end` |
+| week | `morning` (inflation from and to, rents, Big Name), `door`, `called`, `memory`, `offer`, `ribbons`, `evening`, `market`, `bought`, `alley`, `chosen` |
+| the deck | `learn`, `forget`, `tie` (an empty ribbon is taken off), `also` (one more type), `room` (stools) |
 
 Events are facts in order; they carry before and after values, so a listener never has to read the state (`tests/core/events.test.ts` follows random runs by events alone). An event is told right after its change, so the state is exactly as far as the event. Without `emit` no event is even built.
 
@@ -121,6 +149,8 @@ const phone: CustomerDef = { id: 'phone', name: 'The Man on the Phone', day: 0, 
 Everything that bends the rules is a **Rule**: an object with optional hooks. Customers' habits, goods, gifts, shopkeepers, seasons, ribbons and lasting tricks all use the same type:
 
 `setup, start, stringStart, beforeTrick, times, coin, steps, beads, afterTrick, swallow, glassStays, glass, pass, tile, leave, bring, home, price, fell, bead, silent, move, moved, stringEnd, drawn, gone, hands, pay, hold, broke, maySell, lastCall, back, sold, over, usable, use, rent`
+
+Between the haggles the same Rule has `begin, morning, evening` and the numbers `door, offer`. These speak through a **Shop** (`w`): favours, biscuits, stools, the deck, chance. An encounter's choice may have a rule too; it is in force all of the next day, at the table and around it.
 
 A trick and a rule both speak through a **Hand** (`t`, `h`): the table to read, and operations to act. It holds no state; the memory of a rule is `h.mem` (this customer) and `h.keep` (the run). A rule that acts calls `h.acts()` first, so that its owner hops on the stool and the receipt names them.
 

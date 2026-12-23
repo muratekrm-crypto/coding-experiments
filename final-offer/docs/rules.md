@@ -98,7 +98,7 @@ The trick goes to the discard, the hand is filled. The first swallow on a string
 
 ## 9. Order
 
-Rules act in this order, always: the customer, the goods, the shopkeeper, stools from left to right, the season, lasting tricks from oldest to newest, the ribbon of the trick itself.
+Rules act in this order, always: the customer, the goods, the shopkeeper, stools from left to right, the season, what the night before has promised for today, lasting tricks from oldest to newest, the ribbon of the trick itself.
 
 If two rules want to stop the same thing, the first one does and the second one is not used up.
 
@@ -118,3 +118,20 @@ Everything random comes from five streams kept in the save: who comes, goods, of
 8. Nothing else keeps the money. All sales of a run are added up for the last curtain.
 
 So there is one ladder, and every rung is a doubling: half the rent (half a biscuit saved), the rent (all of it, and 1 favour), twice the rent (2 favours), four times (3) … *Half price* is exactly one rung down.
+
+## 12. The week
+
+Between two haggles nothing happens by itself: one phase waits for one decision. The order of a day is morning, door, haggle, offer, door, haggle, offer, door of the Big Name, haggle, ribbon, evening, market, alley.
+
+1. **Morning.** Everything that was promised for today is in force until the end of the evening. The Big Name is drawn now, from those who may come on this day and have not been there.
+2. **The door.** `DOOR_ROOM` (2) people, each wants something else. Everybody may come from their own day on; who is new today, and goods that are new today, turn up `NEWS` (3) times as often as the rest.
+   - Nobody stands at your door twice in a run, called in or not. Only when everybody has been there, those come again who were never called in; if nobody at all is left, the day is over.
+   - What is sold does not come back, unless there are more of them (the spoon). What was not sold may be wanted by somebody else.
+   - With a chance of `FRIEND` (0.6) one of the two places is kept for somebody whose gift goes with a regular or with one of the four signs, if there is such a person: *friend of*. Never both.
+   - The Big Name comes alone, and no favour brings anybody else.
+3. **Memory** (`content.md` 2.4) works when they are called in. If several things are true of the last time, the first one counts: walked out, sat on your stool, paid 25 times the worth, paid less than the rent or brought none.
+4. **Offers.** Three different tricks from the base set and the four signs; how rare each one is depends on the day (`RARITY`), and those of the signs turn up `SIGNED` (2) times as often as those of the base set. After the Big Name three different ribbons; a ribbon needs a trick that has none and is not junk. Either can be left where it is for `SKIPPED` (1) favour.
+5. **A favour deals again** what is on the table: other people, other tricks, other ribbons, the whole stand, what was sold included. 1, 2, 4 … for the same door, offer or market; every new one begins at 1.
+6. **The market.** Four different tricks: two of any kind, one that is not common, one rare; 3, 4 or 6 favours. Two ribbons for 4, tied at once. Forgetting a trick costs 2, every further one of the same night 1 more; the last `DECK_LEAST` (5) stay. A biscuit costs 5, and 2 more for each one bought before in this run; it fills the plate up to 4, and a full plate takes none. One more stool for 8, once in a run.
+7. **The alley.** One encounter a night, none twice in a run. A choice that you cannot pay, or that needs a trick you do not have, is not there; if none is left, you walk on.
+8. The week is won when the last night is over. Friday has rules of its own.
