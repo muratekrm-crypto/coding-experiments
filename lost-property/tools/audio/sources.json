@@ -1,0 +1,14 @@
+{
+  "fsd50k": { "clips": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/{split}/{id}.wav", "info": "https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/metadata/{split}_clips_info_FSD50K.json", "page": "https://freesound.org/s/{id}/" },
+  "oga": {
+    "kenney-rpg": { "title": "50 RPG sound effects", "author": "Kenney", "page": "https://opengameart.org/content/50-rpg-sound-effects", "file": "https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip" },
+    "kenney-casino": { "title": "54 Casino sound effects (cards, dice, chips)", "author": "Kenney", "page": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips", "file": "https://opengameart.org/sites/default/files/kenney_casino-audio.zip" },
+    "rd-100": { "title": "100 CC0 SFX", "author": "rubberduck", "page": "https://opengameart.org/content/100-cc0-sfx", "file": "https://opengameart.org/sites/default/files/100-CC0-SFX_0.zip" },
+    "rd-100b": { "title": "100 CC0 SFX #2", "author": "rubberduck", "page": "https://opengameart.org/content/100-cc0-sfx-2", "file": "https://opengameart.org/sites/default/files/sfx_100_v2.zip" },
+    "rd-woodmetal": { "title": "100 CC0 metal and wood SFX", "author": "rubberduck", "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx", "file": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip" },
+    "rd-rpg": { "title": "80 CC0 RPG SFX", "author": "rubberduck", "page": "https://opengameart.org/content/80-cc0-rpg-sfx", "file": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip" },
+    "accessory": { "title": "Fantasy Accessory SFX Library", "author": "Vehicle", "page": "https://opengameart.org/content/fantasy-accessory-sfx-library", "file": "https://opengameart.org/sites/default/files/accessory.zip" },
+    "bookflips": { "title": "10 Book Page Flips", "author": "StarNinjas", "page": "https://opengameart.org/content/10-book-page-flips", "file": "https://opengameart.org/sites/default/files/book_flips_-_starninjas.zip" },
+    "map": { "title": "Opening and Closing a Map Sounds", "author": "Spring Spring", "page": "https://opengameart.org/content/opening-and-closing-a-map-sounds", "file": ["https://opengameart.org/sites/default/files/snd_close_map.wav", "https://opengameart.org/sites/default/files/snd_use_map.wav"] }
+  }
+}
