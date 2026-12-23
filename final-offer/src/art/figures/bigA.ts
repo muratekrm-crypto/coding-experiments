@@ -72,7 +72,7 @@ const envoy = ((): FigureDef => {
   const skin: Dye = 'skin1', hers: Dye = 'skin4'
   const canvas: Dye = ['#fff3d6', '#f0c489']
   const sash: Dye = ['#4d59cc', '#26276c']
-  const ginger: Dye = ['#f2a045', '#b4501f']
+  const sailcloth: Dye = ['#fff3dc', '#cfc3d6']
   const night: Dye = ['#4a2138', '#260f20']
   const green: Dye = ['#55b65a', '#1d6c3d']
   const eye: Eye = { shape: loop('-14,3! -7,-9 6,-11 15,0! 8,8 -7,8'), at: [14, -46], lid: ['#f0b288', '#dd9474'], pupil: 6.8 }
@@ -93,12 +93,12 @@ const envoy = ((): FigureDef => {
   const lock = (d: string, w = 1.8) => ({ d: curve(d), w, taper: 'end' as const })
   const jib: Sheet[] = [
     {
-      d: loop('-18,-62! -44,-108! -60,-92 -66,-62 -58,-34 -74,-16! -50,-18 -40,2! -26,-14 -17,-34!'), dye: ginger,
+      d: loop('-18,-62! -44,-108! -60,-92 -66,-62 -58,-34 -74,-16! -50,-18 -40,2! -26,-14 -17,-34!'), dye: sailcloth,
       lines: [lock('-44,-102 -54,-74 -46,-40 -54,-22'), lock('-40,-96 -40,-66 -34,-40 -38,-12')],
       rows: [{ d: curve('-49,-92 -50,-66 -42,-36'), gap: 8, r: [1.4, 2.4, 1.4] }],
     },
     {
-      d: loop('-20,-58! -28,-86 -20,-114 0,-132! 26,-129 48,-114! 46,-108 66,-98! 58,-93 68,-80! 50,-74 34,-73! 14,-72 -4,-66 -14,-44!'), dye: ginger,
+      d: loop('-20,-58! -28,-86 -20,-114 0,-132! 26,-129 48,-114! 46,-108 66,-98! 58,-93 68,-80! 50,-74 34,-73! 14,-72 -4,-66 -14,-44!'), dye: sailcloth,
       lines: [lock('0,-126 -14,-96 -12,-66'), lock('2,-126 8,-98 4,-74'), lock('4,-127 30,-108 32,-80'), lock('6,-128 34,-112 48,-84'), lock('1,-126 -4,-100 -4,-72', 1.4)],
       rows: [{ d: curve('8,-120 40,-108 56,-88'), gap: 8, r: [1.6, 2.6, 1.6] }],
     },
@@ -199,7 +199,7 @@ const envoy = ((): FigureDef => {
       { id: 'head', on: 'body', at: [4, -178], turn: -5, art: head },
       { id: 'jaw', on: 'head', at: [4, -6], art: jaw },
       { id: 'jib', role: 'hair', on: 'head', at: [0, 0], art: jib, loose: 0.12 },
-      { id: 'brow', on: 'head', at: [16, -64], art: { d: loop('-19,5! -8,-6 8,-8 23,2! 8,2 -8,2'), dye: ginger, ink: 2.4 } },
+      { id: 'brow', on: 'head', at: [16, -64], art: { d: loop('-19,5! -8,-6 8,-8 23,2! 8,2 -8,2'), dye: sailcloth, ink: 2.4 } },
       { id: 'collar', on: 'body', at: [0, 0], art: collar, loose: 0 },
       { id: 'word', on: 'head', at: [38, -8], art: words, show: '', hang: true, loose: 0.3 },
       ...armParts({ side: 'A', at: [-34, -126], upper, fore, elbow: 50, wrist: 44, skin, hand: 0.52 }),
