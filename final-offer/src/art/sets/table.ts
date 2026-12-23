@@ -36,6 +36,34 @@ export function cordPlate(width: number, dye: Dye, height = 27): Art {
   }
 }
 
+/** The same, with a silk fringe below: where a string of beads ends and the customer moves. */
+export function tassel(width: number, dye: Dye): Art {
+  const x = width / 2 - 6
+  const count = Math.max(4, Math.round(width / 6))
+  const step = (2 * x) / count
+  const threads = Array.from({ length: count }, (_, i) => `${-x + step * i},17 ${-x + step * (i + 0.2)},${25 + (i % 3)} ${-x + step * (i + 0.8)},${25 + (i % 3)}`).join(' ')
+  return [
+    { d: poly(`${x},8 ${-x},8 ${threads} ${x},17`), dye: ['#ffc43a', '#d9780c'], ink: 2, edge: 0.2 },
+    cordPlate(width, dye, 29) as Sheet,
+  ]
+}
+
+/** The lath on the front edge of the stage in which the beads run, its middle at 0, 0. */
+export function lath(width: number): Art {
+  const x = width / 2
+  return {
+    d: loop(`${-x + 14},-17! 0,-18 ${x - 14},-17! ${x - 11},-9 ${x},0! ${x - 11},9 ${x - 14},17! 0,18 ${-x + 14},17! ${-x + 11},9 ${-x},0! ${-x + 11},-9`),
+    dye: ['#5d2f2a', '#341520'], ink: 4, edge: 0.8,
+    patches: [{ d: poly(`${-x + 24},-9 ${x - 24},-9 ${x - 18},0 ${x - 24},9 ${-x + 24},9 ${-x + 18},0`), dye: ['#200d18', '#2c1320'], ink: 1.6 }],
+    rows: both((side) => ({ d: `M${-x + 26},${side * 13}L${x - 26},${side * 13}`, gap: 15, r: 1.1 })),
+  }
+}
+
+/** A worry bead of amber. The cord runs through 0, 0. */
+const amber = (dye: Dye, marks: Partial<Sheet>): Sheet => ({
+  d: loop('-10.5,0 -8,-8.5 0,-11 8,-8.5 10.5,0 8,8.5 0,11 -8,8.5'), dye, ink: 2.8, edge: 0.7, ...marks,
+})
+
 /** A favour: glass, blue, an eye in it that sees everything. */
 const eyebead = (r: number): Sheet[] => [
   { d: oval(0, 0, r), dye: ['#4c7dff', '#2440bd'], ink: 2.6, edge: 0.6 },
@@ -51,4 +79,7 @@ export const sets: SetDef[] = [
   { id: 'eyebead', art: eyebead(9.5) },
   { id: 'knob', art: knob },
   { id: 'mint', art: mint },
+  { id: 'worrybead', art: amber(['#ffc23c', '#e8650f'], { holes: [{ x: -3, y: -3.4, r: 2.6, shape: 'drop', turn: 50 }] }) },
+  { id: 'worrybead-silent', art: amber(['#8f7bea', '#4a3aa8'], { holes: [-5, 0, 5].map((x) => ({ x, y: 0, r: 1.7 })) }) },
+  { id: 'worrybead-fallen', art: amber(['#6b4038', '#3d1f28'], { edge: 1 }) },
 ]

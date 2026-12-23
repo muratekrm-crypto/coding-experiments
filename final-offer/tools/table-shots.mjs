@@ -21,6 +21,7 @@ const browser = await chromium.launch()
 const problems = []
 
 const top = { x: 400, y: 0, width: 480, height: 220 }
+const line = { x: 180, y: 430, width: 920, height: 80 }
 const parts = {
   up: () => strip('up', 'parts.tag.to(118)', { clip: top }),
   leap: () => strip('leap', 'parts.tag.to(360)', { clip: top }),
@@ -28,6 +29,9 @@ const parts = {
   jump: () => strip('jump', 'parts.tag.to(7600)', { before: 'parts.tag.set({ price: 780, worth: 90, rent: 900 })', clip: top, every: 50 }),
   down: () => strip('down', 'parts.tag.to(700)', { before: 'parts.tag.set({ price: 1100, worth: 90, rent: 900 })', clip: top }),
   prices,
+  strings,
+  flick: () => strip('flick', 'parts.beads.to(usual(3))', { before: 'parts.beads.set(usual(2))', clip: line, columns: 2 }),
+  chain: () => strip('chain', 'parts.beads.to(usual(7))', { before: 'parts.beads.set(usual(2))', clip: line, columns: 2, every: 50, count: 14 }),
 }
 try {
   for (const name of chosen.length ? chosen : Object.keys(parts)) {
@@ -51,7 +55,7 @@ async function open({ width = 1280, height = 720, day = 'mon' } = {}) {
   await page.goto(`http://localhost:5311/tools/table-demo.html?manual&day=${day}${picture}`)
   await page.waitForFunction(() => window.table, null, { timeout: 40000 })
   const step = (ms, tick = 20) => page.evaluate(async ([left, by]) => { for (; left > 0; left -= by) await table.engine.clock.step(Math.min(by, left)) }, [ms, tick])
-  const run = (code) => page.evaluate(`{ const { parts, engine } = table; void (${code}) }`)
+  const run = (code) => page.evaluate(`{ const { parts, engine, usual } = table; void (${code}) }`)
   await step(300)
   return { page, step, run }
 }
@@ -81,8 +85,7 @@ async function sheet(page, name, frames, columns, width) {
 
 /** The tag in every state it can be in. */
 async function prices() {
-  const { page, step, run } = await open()
-  const states = {
+  await states('prices', top, 3, {
     'at the start': 'parts.tag.set({ price: 90, worth: 90, rent: 900 })',
     'a trick is asked for': 'parts.tag.set({ price: 684, worth: 90, rent: 900 }); parts.tag.forecast({ price: 744 })',
     'it would pay the rent': 'parts.tag.set({ price: 684, worth: 90, rent: 900 }); parts.tag.forecast({ price: 1026, home: true })',
@@ -95,12 +98,34 @@ async function prices() {
     'carts': 'parts.tag.set({ price: 734.2e9, worth: 90, rent: 900 })',
     'everything': 'parts.tag.set({ price: 1e30, worth: 90, rent: 900 })',
     'no rent': 'parts.tag.set({ price: 1, worth: 1, rent: 0 })',
-  }
+  })
+}
+
+/** The line of beads, from short to very long. */
+async function strings() {
+  const row = (count, beads, more = '') => `parts.beads.set({ current: 1, strings: Array.from({ length: ${count} }, (_, i) => ({ beads: ${beads}, fallen: i ? i === 1 ? 1 : 0 : ${beads}, moves: [{ sign: i % 3 ? '[back] 1' : '[closer] 2' }]${more} })) })`
+  await states('strings', line, 2, {
+    'at the start': 'parts.beads.set(usual(0))',
+    'in the second string': 'parts.beads.set(usual(4))',
+    'a trick would take two and end it': 'parts.beads.set(usual(4)); parts.beads.forecast(2)',
+    'silent beads, a move skipped': "parts.beads.set(usual(4, [{}, { silent: [0, 1] }, { skipped: true }, { beads: 5 }]))",
+    'four beads': row(2, 2),
+    'a string of nine': "parts.beads.set(usual(4, [{}, { beads: 9 }]))",
+    'thirty': row(6, 5),
+    'forty': row(8, 5),
+    'the last string': 'parts.beads.set(usual(10))',
+    'all fallen': 'parts.beads.set(usual(12))',
+  })
+}
+
+/** One picture for every state, on one sheet. */
+async function states(name, clip, columns, all) {
+  const { page, step, run } = await open()
   const frames = []
-  for (const [label, code] of Object.entries(states)) {
+  for (const [label, code] of Object.entries(all)) {
     await run(`(() => { ${code} })()`)
     await step(200)
-    frames.push({ label, png: (await page.screenshot({ clip: top })).toString('base64') })
+    frames.push({ label, png: (await page.screenshot({ clip })).toString('base64') })
   }
-  await sheet(page, 'prices', frames, 3, 480)
+  await sheet(page, name, frames, columns, clip.width)
 }
