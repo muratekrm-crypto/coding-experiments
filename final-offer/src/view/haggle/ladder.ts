@@ -159,18 +159,13 @@ export function createLadder({ motion, random }: Kit, width: number, reached: (r
     void motion.to(piece, { x, y }, ms)
   }
 
-  /** The rent is paid: everybody has a moment to read it before it takes its place. */
+  /** The rent is paid: big for a moment, so that nobody misses it. */
   function proclaim(): void {
-    const { x, y } = paid
-    const middle = width / 2 - hookWidth - paid.plateWidth * 0.8
+    paid.scale.set(0.6)
     void motion.sequence(
-      () => {
-        onCord(paid, middle)
-        paid.scale.set(0.6)
-        return motion.to(paid.scale, { x: 1.5, y: 1.5 }, 200, 'bump')
-      },
-      () => motion.wait(160),
-      () => motion.parallel(motion.to(paid, { x, y }, 300, 'inOut'), motion.to(paid.scale, { x: 1, y: 1 }, 300)),
+      () => motion.to(paid.scale, { x: 1.4, y: 1.4 }, 200, 'bump'),
+      () => motion.wait(260),
+      () => motion.to(paid.scale, { x: 1, y: 1 }, 260),
     )
   }
 

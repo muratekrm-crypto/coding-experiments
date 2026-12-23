@@ -48,6 +48,19 @@ export function tassel(width: number, dye: Dye): Art {
   ]
 }
 
+/** The sign that says who is here: a bone board with a carved frame. 0, 0 is the middle of its upper edge. */
+export function signboard(width: number, height: number): Art {
+  const x = width / 2
+  const outline = (inset: number, bite: number): string => {
+    const r = x - inset, top = inset, bottom = height - inset, near = bite * 0.75
+    return loop(`${-r + bite},${top}! 0,${top - 1.6} ${r - bite},${top}! ${r - near},${top + near} ${r},${top + bite}! ${r + 1.2},${height / 2} ${r},${bottom - bite}! ${r - near},${bottom - near} ${r - bite},${bottom}! 0,${bottom + 1.6} ${-r + bite},${bottom}! ${-r + near},${bottom - near} ${-r},${bottom - bite}! ${-r - 1.2},${height / 2} ${-r},${top + bite}! ${-r + near},${top + near}`)
+  }
+  return [
+    { d: outline(0, 13), dye: ['#a8633a', '#6b3220'], ink: 4.4, holes: both((side) => ({ x: side * (x - 25), y: 6, r: 1.8 })) },
+    { d: outline(6.5, 11), dye: ['#fff3d8', '#f0cd97'], ink: 2, edge: 0.5 },
+  ]
+}
+
 /** The lath on the front edge of the stage in which the beads run, its middle at 0, 0. */
 export function lath(width: number): Art {
   const x = width / 2

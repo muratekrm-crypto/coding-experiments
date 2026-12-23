@@ -22,6 +22,7 @@ const problems = []
 
 const top = { x: 400, y: 0, width: 480, height: 220 }
 const line = { x: 180, y: 430, width: 920, height: 80 }
+const corner = { x: 830, y: 0, width: 320, height: 200 }
 const parts = {
   up: () => strip('up', 'parts.tag.to(118)', { clip: top }),
   leap: () => strip('leap', 'parts.tag.to(360)', { clip: top }),
@@ -31,6 +32,15 @@ const parts = {
   down: () => strip('down', 'parts.tag.to(700)', { before: 'parts.tag.set({ price: 1100, worth: 90, rent: 900 })', clip: top }),
   prices,
   strings,
+  plates: () => states('plates', corner, 3, {
+    'who is it': 'parts.plate.set(guests.looker, { have: 0, need: 2 })',
+    'half way': 'parts.plate.set(guests.looker, { have: 1, need: 2 })',
+    'touched': 'parts.plate.set(guests.looker, { have: 2, need: 2 })',
+    'a long name': 'parts.plate.set(guests.phone, { have: 0, need: 1 })',
+    'two lines': 'parts.plate.set(guests.critic, { have: 0, need: 1 })',
+    'the habit strikes': 'parts.plate.strike()',
+  }),
+  strike: () => strip('strike', 'parts.plate.strike()', { clip: corner, columns: 4, every: 60 }),
   flick: () => strip('flick', 'parts.beads.to(usual(3))', { before: 'parts.beads.set(usual(2))', clip: line, columns: 2 }),
   chain: () => strip('chain', 'parts.beads.to(usual(7))', { before: 'parts.beads.set(usual(2))', clip: line, columns: 2, every: 50, count: 14 }),
 }
@@ -56,7 +66,7 @@ async function open({ width = 1280, height = 720, day = 'mon' } = {}) {
   await page.goto(`http://localhost:5311/tools/table-demo.html?manual&day=${day}${picture}`)
   await page.waitForFunction(() => window.table, null, { timeout: 40000 })
   const step = (ms, tick = 20) => page.evaluate(async ([left, by]) => { for (; left > 0; left -= by) await table.engine.clock.step(Math.min(by, left)) }, [ms, tick])
-  const run = (code) => page.evaluate(`{ const { parts, engine, usual } = table; void (${code}) }`)
+  const run = (code) => page.evaluate(`{ const { parts, engine, usual, guests } = table; void (${code}) }`)
   await step(300)
   return { page, step, run }
 }

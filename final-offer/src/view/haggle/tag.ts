@@ -1,9 +1,9 @@
-import { Container, Graphics, Rectangle } from 'pixi.js'
+import { Container, Rectangle } from 'pixi.js'
 import { sets } from '../../art/index.ts'
 import { tagSize } from '../../art/sets/table.ts'
-import { colours, hide, Label, type Motion } from '../engine/index.ts'
+import { hide, Label, type Motion } from '../engine/index.ts'
 import { Amount, money, moneyWords, times } from '../money.ts'
-import { blow, type Kit, type Point } from './kit.ts'
+import { blow, cordTo, type Kit, type Point } from './kit.ts'
 import { createLadder, type Rung } from './ladder.ts'
 
 export interface PriceTagOptions {
@@ -41,9 +41,6 @@ export function createPriceTag(kit: Kit, { reached }: PriceTagOptions = {}): Pri
   /** Turns round the nail; everything on the cord goes with it. */
   const hung = view.addChild(new Container())
   const slab = hung.addChild(new Container({ y: cordLength }))
-  const cord = new Graphics()
-    .moveTo(0, -30).lineTo(0, cordLength).stroke({ width: 7, color: colours.ink, cap: 'round' })
-    .moveTo(0, -30).lineTo(0, cordLength).stroke({ width: 3, color: '#d9a066', cap: 'round' })
   const ladder = createLadder(kit, tagSize.width - 4, (rung) => reached?.(rung))
   ladder.view.y = tagSize.height - 3
   const amount = new Amount({ look: 'price', size: 66, fill: '#fff3d6', outline: 5, room: 262 })
@@ -54,7 +51,7 @@ export function createPriceTag(kit: Kit, { reached }: PriceTagOptions = {}): Pri
   const next = new Container({ y: 73, visible: false })
   const coins = new Container()
   slab.addChild(ladder.view, hide(sets.pricetag!.art), number, small, next)
-  hung.addChild(cord)
+  hung.addChild(cordTo(0, -30, cordLength))
   view.addChildAt(coins, 0)
 
   let worth = 1
