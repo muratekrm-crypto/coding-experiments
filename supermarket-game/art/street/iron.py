@@ -138,13 +138,13 @@ def drain(p):
 @piece("cover", group="street", size=(0.62, 0.02, 0.62), tris=(460, 180))
 def cover(p):
     """The lid of the sewer, with the town's anchor in the middle."""
-    p.add(shell([(0.31, 0), (0.31, 0.012), (0.3, 0.018), (0.262, 0.018), (0.258, 0.012), (0.25, 0.016), (0, 0.016)], 24, "steel_dark", far_segs=16, ranks=[1, 0, 1, 0, 0, 1], name="lid"))
+    p.add(shell([(0.31, 0), (0.31, 0.012), (0.3, 0.018), (0.262, 0.018), (0.258, 0.012), (0.25, 0.016), (0, 0.016)], 24, "iron_old", far_segs=16, ranks=[1, 0, 1, 0, 0, 1], name="lid"))
     if p.near:
         for k in range(12):
             a = k * math.tau / 12
-            p.add(block((-0.018, 0.018), (0.12, 0.235), (0.014, 0.02), "steel_dark", hide="bottom", name="rib").turn("z", math.degrees(a)))
-        p.add(block((-0.009, 0.009), (-0.075, 0.06), (0.014, 0.021), "steel_dark", hide="bottom"), block((-0.04, 0.04), (0.025, 0.04), (0.014, 0.021), "steel_dark", hide="bottom"))
-        p.add(tube([(-0.06, -0.03, 0.017), (-0.045, -0.062, 0.017), (0, -0.078, 0.017), (0.045, -0.062, 0.017), (0.06, -0.03, 0.017)], 0.008, 4, "steel_dark", name="fluke"))
+            p.add(block((-0.018, 0.018), (0.12, 0.235), (0.014, 0.02), "iron_old", hide="bottom", name="rib").turn("z", math.degrees(a)))
+        p.add(block((-0.009, 0.009), (-0.075, 0.06), (0.014, 0.021), "iron_old", hide="bottom"), block((-0.04, 0.04), (0.025, 0.04), (0.014, 0.021), "iron_old", hide="bottom"))
+        p.add(tube([(-0.06, -0.03, 0.017), (-0.045, -0.062, 0.017), (0, -0.078, 0.017), (0.045, -0.062, 0.017), (0.06, -0.03, 0.017)], 0.008, 4, "iron_old", name="fluke"))
 
 
 

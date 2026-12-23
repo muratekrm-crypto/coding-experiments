@@ -493,7 +493,7 @@
     "street_bench": ["bottle"],
     "bicycle": ["teal"],
     "cat": ["soot", "milk"],
-    "paper_bag": ["sand"],
+    "lost_bag": ["sand"],
     "gull": ["steel"],
     "crab_pots": ["teal", "apricot"],
     "barrel": ["sand", "walnut"],

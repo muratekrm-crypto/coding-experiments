@@ -33,6 +33,12 @@ it('holds the packages of packages.json in their size', () => {
   }
 });
 
+it('has no two pieces of one name, or art/build.py builds nothing any more', () => {
+  const names = packs.flatMap(({ name, meta }) => Object.keys(meta.meshes).map((piece) => ({ piece, name })));
+  const first = new Map(names.toReversed().map(({ piece, name }) => [piece, name]));
+  expect(names.filter(({ piece, name }) => first.get(piece) !== name).map(({ piece, name }) => `${piece}: ${first.get(piece)} and ${name}`)).toEqual([]);
+});
+
 describe.each(packs.map((pack) => [pack.name, pack]))('pack %s', (_, pack) => {
   const { position, normal, uv, mat, index } = pack.blocks;
 

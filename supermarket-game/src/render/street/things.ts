@@ -79,7 +79,7 @@ export function createThings(solids: Solids, feet: Feet): Things {
   const catFoot = feet.add();
   shades.push(catFoot);
   let seat: (typeof town.cat)[number] | null = null;
-  const bag = add('paper_bag', { x: 0, y: -9, z: 0 }, { shadow: false });
+  const bag = add('lost_bag', { x: 0, y: -9, z: 0 }, { shadow: false });
   const gulls = GULLS.map(() => add('gull', { x: 0, y: -9, z: 0 }, { shadow: false }));
   const ahead = new Vector3();
   const towards = new Vector3();

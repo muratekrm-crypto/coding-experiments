@@ -115,8 +115,8 @@ def cat(p):
     p.closeup(at=(0, -0.05, 0.28), distance=0.55)
 
 
-@piece("paper_bag", group="street", size=(0.19, 0.155, 0.117), tris=(160, 100), overhang=True)
-def paper_bag(p):
+@piece("lost_bag", group="street", size=(0.19, 0.155, 0.117), tris=(160, 100), overhang=True)
+def lost_bag(p):
     """Empty and crumpled. The wind carries it a step at a time."""
     rows = [[(-0.085, 0, 0.0), (-0.03, -0.052, 0.004), (0.045, -0.045, 0.0), (0.085, 0.01, 0.006), (0.03, 0.055, 0.0), (-0.05, 0.045, 0.004)],
             [(-0.095, -0.005, 0.07), (-0.02, -0.062, 0.075), (0.05, -0.038, 0.065), (0.095, 0.005, 0.08), (0.035, 0.05, 0.07), (-0.045, 0.052, 0.068)],
