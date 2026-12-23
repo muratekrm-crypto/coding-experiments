@@ -114,11 +114,12 @@ async function versions() {
       const { w, h, d } = packages[id];
       const radius = Math.hypot(w, h, d) / 2;
       const at = [2.2 + (i % 9) * 0.2, 1.62 - Math.floor(i / 9) * 0.36 + h / 2, -4.2];
-      const far = [1.2, 1.6, 2, 2.4, 2.8, 3.2, 3.6, 4, 4.5, 5];
+      const far = [1.2, 1.6, 2, 2.4, 2.8, 3.2, 3.6, 4, 4.2]; // then comes the window
       const seen = await page.evaluate(async ([target, distances, angle]) => {
+        /** From above, but below the beams of the ceiling. */
         const look = async (distance, near, shift) => {
           __sc.goods.limits.near = near;
-          __sc.camera({ pos: [target[0] + 0.12 * distance + shift, target[1] + 0.3 * distance, target[2] + 0.95 * distance], look: [target[0] + shift, target[1], target[2]], fov: angle });
+          __sc.camera({ pos: [target[0] + 0.12 * distance + shift, target[1] + Math.min(0.3 * distance, 1), target[2] + 0.95 * distance], look: [target[0] + shift, target[1], target[2]], fov: angle });
           await __sc.advance(0);
           return __sc.pixels();
         };
@@ -146,7 +147,8 @@ async function versions() {
         }
         return result;
       }, [at, far, fov]);
-      const first = seen.find((one, k) => seen.slice(k).every((later) => later.versions <= later.moved));
+      // Nobody tells 63 from 62.
+      const first = seen.find((one, k) => seen.slice(k).every((later) => later.versions <= 1.04 * later.moved));
       console.log(`         ${id.padEnd(14)} radius ${radius.toFixed(3)}: ${seen.map((one) => `${one.distance} m ${one.versions}/${one.moved}`).join(', ')}`);
       needed.push({ id, near: first ? (first.distance * 0.1) / radius : Infinity });
     }

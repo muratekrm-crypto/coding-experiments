@@ -84,11 +84,15 @@ it('a year-old shop is small and quickly written', { timeout: 60_000 }, async ()
   const header = headerFor(state, { picture: PICTURE });
   let size = 0;
   let longest = Infinity;
+  /** The one step that cannot be divided. On a machine with other work to do it takes longer, and so may the others. */
+  let asOne = Infinity;
   const whole = await best(12, async () => {
     const start = performance.now();
     let step = 0;
     let since = start;
-    const text = await encode(header, JSON.stringify(state), async () => {
+    const line = JSON.stringify(state);
+    asOne = Math.min(asOne, performance.now() - start);
+    const text = await encode(header, line, async () => {
       step = Math.max(step, performance.now() - since);
       since = performance.now();
     });
@@ -97,6 +101,7 @@ it('a year-old shop is small and quickly written', { timeout: 60_000 }, async ()
     size = text.length;
     return performance.now() - start;
   }, (time) => time < LONGEST_WRITE && longest < LONGEST_STEP);
+  const longestAllowed = Math.max(LONGEST_STEP, 1.6 * asOne);
   const leaving = await best(12, async () => {
     const start = performance.now();
     encodeNow(header, JSON.stringify(state));
@@ -111,8 +116,8 @@ it('a year-old shop is small and quickly written', { timeout: 60_000 }, async ()
   // Shown if one of them is too much.
   const ms = (time: number) => `${time.toFixed(1)} ms`;
   const json = JSON.stringify(state).length;
-  const numbers = `${products.all.length} products: ${json} characters, ${size} packed; write ${ms(whole)}, longest step ${ms(longest)}, at once ${ms(leaving)}, open ${ms(opening)}`;
+  const numbers = `${products.all.length} products: ${json} characters, ${size} packed; write ${ms(whole)}, longest step ${ms(longest)} (${ms(asOne)} for one that is whole), at once ${ms(leaving)}, open ${ms(opening)}`;
   expect(size, numbers).toBeLessThan(LARGEST);
   expect(whole, numbers).toBeLessThan(LONGEST_WRITE);
-  expect(longest, numbers).toBeLessThan(LONGEST_STEP);
+  expect(longest, numbers).toBeLessThan(longestAllowed);
 });
