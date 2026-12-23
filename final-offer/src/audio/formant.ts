@@ -27,6 +27,8 @@ export interface Syllable {
   loud: number
   consonant: string
   vowel: string
+  /** The mouth shuts in the middle of it. */
+  cut?: true
 }
 
 type Shape = [f1: number, f2: number, f3: number]
@@ -65,7 +67,7 @@ function moment(s: Syllable, mouth: Mouth, t: number): Moment {
   const burst = airy[s.consonant] ?? 0
   return {
     shape: target.map((f, i) => blend(from[i]!, f, opened)) as Shape,
-    loud: s.loud * start * hum * (1 - 0.94 * closing ** 1.6),
+    loud: s.loud * start * hum * (s.cut ? 1 : 1 - 0.94 * closing ** 1.6),
     voice: 'hstkp'.includes(s.consonant) ? smooth((t - onset * 0.7) / 0.03) : 1,
     air: s.consonant === 'h' ? 0.9 * (1 - opened) : 0,
     hiss: t < onset ? burst * smooth(t / 0.01) * (s.consonant === 'h' ? 0 : 1) : 0,

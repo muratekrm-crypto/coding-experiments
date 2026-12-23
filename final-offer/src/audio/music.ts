@@ -21,6 +21,8 @@ export interface Music {
   land(after: number): void
   /** The note of a tile in the key of the piece, as a MIDI number with cents. */
   tile(tile: number): number
+  /** Seconds of one step at the present tempo, so that a stinger can stay on the beat. */
+  step(): number
   playing(): string | undefined
   /** Prepares everything that sounds before `until`. The engine calls this many times a second. */
   run(until: number): void
@@ -104,6 +106,7 @@ export function music(desk: Desk, pieces: Record<string, PieceDef>): Music {
       set?.clock.leap(desk.ctx.currentTime + after)
     },
     tile: (tile) => tileOf(key, tile),
+    step: () => current()?.clock.step() ?? 60 / 236,
     playing: () => current()?.piece.id,
     run(until) {
       const now = desk.ctx.currentTime

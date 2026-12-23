@@ -49,6 +49,8 @@ export interface Sequencer {
   leap(at: number): void
   /** Where the music is: bar from the beginning, and when the next one starts at the present tempo. */
   place(): { bar: number; section: string; nextBar: number }
+  /** Seconds of one step at the present tempo. */
+  step(): number
 }
 
 export function sequencer(piece: PieceDef, stage: Stage, start: number, first: Partial<Wish> = {}, fromBar = 0): Sequencer {
@@ -124,6 +126,7 @@ export function sequencer(piece: PieceDef, stage: Stage, start: number, first: P
     leap(at) {
       landing = at
     },
+    step: stepSeconds,
     place: () => ({ bar, section: form[Math.floor((bar % total) / piece.bars)]!, nextBar: time + ((perBar - step) % perBar) * stepSeconds() }),
   }
 }

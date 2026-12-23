@@ -3,6 +3,7 @@ import { drone, violin } from './synth/bow.ts'
 import type { Sound } from './synth/dsp.ts'
 import { bead, bell, coins, glass, teeth, tray, wood, zil } from './synth/metal.ts'
 import { ney } from './synth/reed.ts'
+import * as stage from './synth/stagecraft.ts'
 import { clap, davul, dum, flutter, frame, ka, slap, tek } from './synth/skins.ts'
 import { kanun, snap, ud } from './synth/strings.ts'
 import * as things from './synth/things.ts'
@@ -58,6 +59,16 @@ export const sheets: Sheet[] = [
       ...takes('teeth', 4, (seed) => teeth(0.13, (t) => 85 + 260 * t, () => 1250, seed)), ...takes('zip', 4, (seed) => teeth(0.15, (t) => 260 + 1400 * t, (t) => 1500 + 9000 * t, seed)),
       ...takes('gulp', 4, things.gulp), ...takes('knock', 4, (seed) => wood(205, 0.09, 0.7, seed)), ...takes('stamp', 3, things.stamp), ...takes('snap', 2, snap),
       ...takes('pour', 3, things.pour), ...takes('sip', 3, things.sip), ...takes('curtain', 2, things.curtain), ...takes('door', 2, things.door), ...takes('till', 2, things.till),
+    ],
+  },
+  {
+    id: 'stage', quality: 7, recipes: () => [
+      ...takes('crunch', 3, stage.crunch), ...takes('munch', 4, stage.munch), ...takes('crick', 4, stage.crick), ...takes('keys', 4, stage.keys),
+      ...takes('plate', 4, stage.plate), ...takes('crumbs', 3, stage.crumbs), ...takes('stitch', 5, stage.stitch), ...takes('unroll', 2, stage.unroll),
+      ...takes('tassel', 4, stage.tassel), ...takes('shutter', 2, stage.shutter), ...takes('doorbell', 3, stage.doorbell), ...takes('stool', 3, stage.stool),
+      ...takes('gust', 2, stage.gust), ...takes('applause', 2, stage.applause), ...takes('slip', 5, stage.slip), ...takes('creak', 4, stage.creak),
+      ...takes('swish', 4, stage.swish), ...takes('latch', 4, stage.latch), ...takes('coo', 2, stage.coo), ...takes('rattle', 5, stage.rattle),
+      ...takes('trickle', 5, stage.trickle), ...takes('flare', 2, stage.flare), ...takes('print', 4, stage.print), ...takes('match', 2, stage.match),
     ],
   },
   {
