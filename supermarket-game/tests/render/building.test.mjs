@@ -11,6 +11,7 @@ import { nichesOf } from '../../src/render/building/niches.ts';
 import { readPack } from '../../src/render/pack.ts';
 import { departmentAround } from '../../src/render/signs.ts';
 import { createAlphabet } from '../../src/render/writing/alphabet.ts';
+import { describeOnce, SIM } from '../lib/once.mjs';
 
 const packOf = (name) => readPack(new Blob([readFileSync(join(import.meta.dirname, '../../public/packs', `${name}.wasm`))]).stream());
 
@@ -60,6 +61,20 @@ describe('the house', () => {
     }
   });
 
+  it('stays within its budget with everything that is screwed to it', () => {
+    const { points, corners } = build(atStart);
+    const count = { rooms: 0, front: 0 };
+    for (let i = 0; i < corners.length; i += 3) {
+      const [x, , z] = points[corners[i]];
+      if (x < 8.25) count[z < 0.1 ? 'rooms' : 'front']++;
+    }
+    for (const { shape, z } of fittingsOf(houseOf(atStart), [])) count[z < 0.1 ? 'rooms' : 'front'] += (models.meta.meshes[shape]?.lods[0]?.i[1] ?? 0) / 3;
+    expect(count.rooms).toBeLessThan(50_000);
+    expect(count.front).toBeLessThan(30_000);
+  });
+});
+
+describeOnce('the ways through the house', [...SIM, 'public/packs', 'src/render', 'tests/render/building.test.mjs'], () => {
   it('cuts panels, rails and skirting where one walks through, whatever is bought first', () => {
     for (const ours of steps) {
       const { points, corners } = build(ours);
@@ -75,19 +90,7 @@ describe('the house', () => {
         expect({ id, blocking }).toEqual({ id, blocking: [] });
       }
     }
-  });
-
-  it('stays within its budget with everything that is screwed to it', () => {
-    const { points, corners } = build(atStart);
-    const count = { rooms: 0, front: 0 };
-    for (let i = 0; i < corners.length; i += 3) {
-      const [x, , z] = points[corners[i]];
-      if (x < 8.25) count[z < 0.1 ? 'rooms' : 'front']++;
-    }
-    for (const { shape, z } of fittingsOf(houseOf(atStart), [])) count[z < 0.1 ? 'rooms' : 'front'] += (models.meta.meshes[shape]?.lods[0]?.i[1] ?? 0) / 3;
-    expect(count.rooms).toBeLessThan(50_000);
-    expect(count.front).toBeLessThan(30_000);
-  });
+  }, 120_000);
 });
 
 describe('niches', () => {

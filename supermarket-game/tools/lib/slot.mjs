@@ -3,12 +3,11 @@
  * drawn at once, and all tests run only once at a time. Used by tools/slot.mjs for commands, and by lib/browser.mjs
  * for pages that draw 3D.
  */
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { lock, tryLock } from './lock.mjs';
-import { ROOT } from './paths.mjs';
+import { sharedFolder } from './paths.mjs';
 
 /** What there is to wait for: its files, and what they are called while waiting. */
 const KINDS = {
@@ -43,12 +42,6 @@ export async function takeSlot(what, kind = 'render') {
   }
 }
 
-/** In the .git folder that all worktrees share. */
-function slotFolder() {
-  const common = () => execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: ROOT, encoding: 'utf8' }).trim();
-  const folder = process.env.SC_SLOT_FOLDER ?? join(resolve(ROOT, common()), 'small-change-slots');
-  mkdirSync(folder, { recursive: true });
-  return folder;
-}
+const slotFolder = () => process.env.SC_SLOT_FOLDER ?? sharedFolder('small-change-slots');
 
 const owners = (files) => files.map((file, i) => `  ${i + 1}: ${readFileSync(file, 'utf8').trim()}`).join('\n');

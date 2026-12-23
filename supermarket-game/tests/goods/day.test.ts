@@ -6,6 +6,7 @@ import { chance, createRng, int, pick, range } from '../../src/shared/rng';
 import { slotId } from '../../src/sim/state/shop';
 import type { Command } from '../../src/sim/types';
 import { startPreset } from '../../src/test/presets';
+import { describeOnce, SIM } from '../lib/once.mjs';
 import { openGoods, posesOf, type GoodsShop } from './workshop';
 
 const HALF_A_DAY = 5000;
@@ -57,7 +58,7 @@ const inState = ({ sim }: GoodsShop) => {
   return { shelf, cartons, carton, cards };
 };
 
-describe('half a day of trade', () => {
+describeOnce('half a day of trade', [...SIM, 'src/game', 'src/label', 'src/render', 'tests/goods', 'tests/render'], () => {
   it.each([1, 2])('ends with the goods of the state on the screen, and with nothing else (seed %i)', (seed) => {
     const dice = createRng(seed, 'trade');
     const shop = openGoods(startPreset('week2', { bot: true, seed, cash: 500_000 }));

@@ -13,6 +13,7 @@ import { hasRoomAt, inHandsOfCustomer, servedAt, type TillState } from '../../sr
 import { nextMove } from '../../src/sim/till/clerk';
 import type { Command, Sim, SimEvent } from '../../src/sim/types';
 import { audit } from '../../src/test/audit';
+import { describeOnce, SIM } from '../lib/once.mjs';
 import { must } from './shop-helpers';
 import { BISCUITS, JAM, openShop, PEAS, sellLoose, setOdds, stand, SUGAR, takeFromShelf, TEA, TOMATOES } from './till-helpers';
 
@@ -68,113 +69,115 @@ function randomMove(sim: Sim, till: TillState, dice: Rng): Command {
   ]);
 }
 
-describe.each(SEEDS)('seed %i', (seed) => {
-  it(`${CUSTOMERS} customers come and go, and everything adds up`, () => {
-    const dice = createRng(seed, 'monkey');
-    const { sim, till, counter } = openShop({ seed }, { record: seed === 1 });
-    // A long day, so that no bill comes in between.
-    must(sim, { type: 'clock.pace', pace: 1 });
-    const staff = [0, 1].map(() => must(sim, { type: 'body.place', body: { role: 'staff', x: 6, z: -8 } }).id);
-    /** Of everybody at the counter: what they came with, what has gone over the counter, and when they came. */
-    const guests = new Map<number, { money: number; paid: number; tick: number }>();
-    let [came, went, cash] = [0, 0, sim.state.money.cash];
+describeOnce('two thousand customers', [...SIM, 'tests/sim'], () => {
+  describe.each(SEEDS)('seed %i', (seed) => {
+    it(`${CUSTOMERS} customers come and go, and everything adds up`, () => {
+      const dice = createRng(seed, 'monkey');
+      const { sim, till, counter } = openShop({ seed }, { record: seed === 1 });
+      // A long day, so that no bill comes in between.
+      must(sim, { type: 'clock.pace', pace: 1 });
+      const staff = [0, 1].map(() => must(sim, { type: 'body.place', body: { role: 'staff', x: 6, z: -8 } }).id);
+      /** Of everybody at the counter: what they came with, what has gone over the counter, and when they came. */
+      const guests = new Map<number, { money: number; paid: number; tick: number }>();
+      let [came, went, cash] = [0, 0, sim.state.money.cash];
 
-    const hear = (event: SimEvent) => {
-      if (event.type.startsWith('till.')) note(event.type);
-      if (event.type === 'till.mistaken') note(event.mistake);
-      if (event.type === 'till.declined') note(event.why);
-      if (event.type === 'till.paid') {
-        const guest = guests.get(event.customer)!;
-        note(event.way);
-        if (event.way !== 'card') {
-          expect(worthOf(event.tendered) - worthOf(event.change) + worthOf(event.returned) - worthOf(event.instead)).toBe(event.total - event.kept);
-          guest.paid += event.total - event.kept;
+      const hear = (event: SimEvent) => {
+        if (event.type.startsWith('till.')) note(event.type);
+        if (event.type === 'till.mistaken') note(event.mistake);
+        if (event.type === 'till.declined') note(event.why);
+        if (event.type === 'till.paid') {
+          const guest = guests.get(event.customer)!;
+          note(event.way);
+          if (event.way !== 'card') {
+            expect(worthOf(event.tendered) - worthOf(event.change) + worthOf(event.returned) - worthOf(event.instead)).toBe(event.total - event.kept);
+            guest.paid += event.total - event.kept;
+          }
+          cash += event.total - event.kept;
+          if (event.neat) note('neat');
         }
-        cash += event.total - event.kept;
-        if (event.neat) note('neat');
-      }
-      if (event.type === 'till.tipped') {
-        guests.get(event.customer)!.paid += event.cents;
-        cash += event.cents;
-      }
-      if (event.type === 'till.done') {
-        const { money, paid, tick } = guests.get(event.customer)!;
-        guests.delete(event.customer);
-        note(event.outcome);
-        went++;
-        expect(event.service >= 0 && event.service <= 1).toBe(true);
-        expect(sim.state.tick - tick).toBeLessThan(3000);
-        const body = sim.state.bodies[event.customer];
-        if (!body) return;
-        expect(worthOf(body.purse!), `the purse of ${event.customer} after ${event.outcome}`).toBe(money - paid);
-        expect(body.hands.left?.kind ?? null).toBe(event.outcome === 'paid' ? 'bag' : null);
-        must(sim, { type: 'body.remove', id: event.customer });
-      }
-    };
-
-    for (let turn = 0; turn < 200_000; turn++) {
-      if (went === CUSTOMERS) break;
-      if (came < CUSTOMERS && hasRoomAt(till) && chance(dice, 0.1)) {
-        if (came % 5 === 0) restock(sim);
-        const id = comeIn(sim, till, dice);
-        guests.set(id, { money: worthOf(sim.state.bodies[id]!.purse!), paid: 0, tick: sim.state.tick });
-        came++;
-      }
-      // Who is next moves up as soon as there is nobody before them.
-      const [first] = till.visits;
-      if (first && first.stage !== 'goodbye') stand(sim, first.customer, 'customer');
-
-      const by = till.operator ?? pick(dice, [0, ...staff]);
-      const who = by === 0 ? {} : { by };
-      if (till.operator === null) {
-        if (chance(dice, 0.3)) {
-          stand(sim, by, 'operator');
-          const clerk = by !== 0 || chance(dice, 0.2) ? { clerk: { ...usualClerk, secondsPerUnit: range(dice, 0.3, 2), mistakes: 0.3, neat: 0.5 } } : {};
-          sim.do({ type: 'till.enter', till: till.id, ...who, ...clerk });
+        if (event.type === 'till.tipped') {
+          guests.get(event.customer)!.paid += event.cents;
+          cash += event.cents;
         }
-      } else if (chance(dice, 0.004)) {
-        sim.do(pick<Command>(dice, [
-          { type: 'till.leave', ...who },
-          by === 0 ? { type: 'player.pose', x: 6, z: -8, heading: 0, pitch: 0, crouched: false } : { type: 'body.place', body: { id: by, x: 6, z: -8 } },
-          { type: 'till.enter', till: till.id, by: pick(dice, staff) },
-          { type: 'till.enter', till: till.id },
-        ]));
-      } else if (till.clerk === null) {
-        const right = nextMove(sim.state, till);
-        if (right && chance(dice, 0.6)) sim.do({ ...right, ...who });
-        if (chance(dice, 0.1)) sim.do({ ...randomMove(sim, till, dice), ...who });
+        if (event.type === 'till.done') {
+          const { money, paid, tick } = guests.get(event.customer)!;
+          guests.delete(event.customer);
+          note(event.outcome);
+          went++;
+          expect(event.service >= 0 && event.service <= 1).toBe(true);
+          expect(sim.state.tick - tick).toBeLessThan(3000);
+          const body = sim.state.bodies[event.customer];
+          if (!body) return;
+          expect(worthOf(body.purse!), `the purse of ${event.customer} after ${event.outcome}`).toBe(money - paid);
+          expect(body.hands.left?.kind ?? null).toBe(event.outcome === 'paid' ? 'bag' : null);
+          must(sim, { type: 'body.remove', id: event.customer });
+        }
+      };
+
+      for (let turn = 0; turn < 200_000; turn++) {
+        if (went === CUSTOMERS) break;
+        if (came < CUSTOMERS && hasRoomAt(till) && chance(dice, 0.1)) {
+          if (came % 5 === 0) restock(sim);
+          const id = comeIn(sim, till, dice);
+          guests.set(id, { money: worthOf(sim.state.bodies[id]!.purse!), paid: 0, tick: sim.state.tick });
+          came++;
+        }
+        // Who is next moves up as soon as there is nobody before them.
+        const [first] = till.visits;
+        if (first && first.stage !== 'goodbye') stand(sim, first.customer, 'customer');
+
+        const by = till.operator ?? pick(dice, [0, ...staff]);
+        const who = by === 0 ? {} : { by };
+        if (till.operator === null) {
+          if (chance(dice, 0.3)) {
+            stand(sim, by, 'operator');
+            const clerk = by !== 0 || chance(dice, 0.2) ? { clerk: { ...usualClerk, secondsPerUnit: range(dice, 0.3, 2), mistakes: 0.3, neat: 0.5 } } : {};
+            sim.do({ type: 'till.enter', till: till.id, ...who, ...clerk });
+          }
+        } else if (chance(dice, 0.004)) {
+          sim.do(pick<Command>(dice, [
+            { type: 'till.leave', ...who },
+            by === 0 ? { type: 'player.pose', x: 6, z: -8, heading: 0, pitch: 0, crouched: false } : { type: 'body.place', body: { id: by, x: 6, z: -8 } },
+            { type: 'till.enter', till: till.id, by: pick(dice, staff) },
+            { type: 'till.enter', till: till.id },
+          ]));
+        } else if (till.clerk === null) {
+          const right = nextMove(sim.state, till);
+          if (right && chance(dice, 0.6)) sim.do({ ...right, ...who });
+          if (chance(dice, 0.1)) sim.do({ ...randomMove(sim, till, dice), ...who });
+        }
+        const hands = sim.state.player.hands;
+        if (hands.left && chance(dice, 0.05)) sim.do({ type: 'till.deposit', till: till.id });
+        if (chance(dice, 0.01)) sim.do({ type: 'price.set', product: pick(dice, GOODS), price: int(dice, 5, 40) * 5 });
+        if (chance(dice, 0.001) && servedAt(till)) sim.do({ type: 'till.quit', by: servedAt(till)!.customer });
+        // Whoever takes somebody out of the world has to see to what is in their hands; here only empty ones vanish.
+        const ghost = till.visits.find(({ customer }) => inHandsOfCustomer(sim.state, customer).length === 0)?.customer;
+        if (ghost && chance(dice, 0.001)) must(sim, { type: 'body.remove', id: ghost });
+
+        sim.tick();
+        const before = went;
+        sim.drain().forEach(hear);
+        expect(sim.state.money.cash).toBe(cash);
+        if (went > before && went % 10 === 0) expect(audit(sim), `after customer ${went}`).toEqual([]);
       }
-      const hands = sim.state.player.hands;
-      if (hands.left && chance(dice, 0.05)) sim.do({ type: 'till.deposit', till: till.id });
-      if (chance(dice, 0.01)) sim.do({ type: 'price.set', product: pick(dice, GOODS), price: int(dice, 5, 40) * 5 });
-      if (chance(dice, 0.001) && servedAt(till)) sim.do({ type: 'till.quit', by: servedAt(till)!.customer });
-      // Whoever takes somebody out of the world has to see to what is in their hands; here only empty ones vanish.
-      const ghost = till.visits.find(({ customer }) => inHandsOfCustomer(sim.state, customer).length === 0)?.customer;
-      if (ghost && chance(dice, 0.001)) must(sim, { type: 'body.remove', id: ghost });
+      expect([came, went]).toEqual([CUSTOMERS, CUSTOMERS]);
+      for (let i = 0; i < 100; i++) sim.tick();
+      expect(till).toMatchObject({ belt: [], visits: [], divider: null, id: counter.id });
+      expect(audit(sim)).toEqual([]);
+      if (!sim.recording) return;
+      expect(hashState(replay(sim.recording).state)).toBe(hashState(sim.state));
+      expect(hashState(loadSim(JSON.parse(JSON.stringify(sim.state))).state)).toBe(hashState(sim.state));
+    }, PATIENCE);
+  });
 
-      sim.tick();
-      const before = went;
-      sim.drain().forEach(hear);
-      expect(sim.state.money.cash).toBe(cash);
-      if (went > before && went % 10 === 0) expect(audit(sim), `after customer ${went}`).toEqual([]);
-    }
-    expect([came, went]).toEqual([CUSTOMERS, CUSTOMERS]);
-    for (let i = 0; i < 100; i++) sim.tick();
-    expect(till).toMatchObject({ belt: [], visits: [], divider: null, id: counter.id });
-    expect(audit(sim)).toEqual([]);
-    if (!sim.recording) return;
-    expect(hashState(replay(sim.recording).state)).toBe(hashState(sim.state));
-    expect(hashState(loadSim(JSON.parse(JSON.stringify(sim.state))).state)).toBe(hashState(sim.state));
-  }, PATIENCE);
-});
-
-afterAll(() => {
-  const all = [
-    'till.rung', 'till.divided', 'till.undivided', 'till.setAside', 'till.signed', 'till.waited', 'till.abandoned', 'till.collected', 'till.deposited', 'till.left',
-    'round', 'exact', 'small', 'card', 'neat', 'wrong_key', 'price_high', 'price_low', 'short', 'over', 'over_kept', 'second_thoughts', 'too_dear',
-    'paid', 'nothing', 'impatient', 'quit', 'gone', 'till.tipped',
-  ];
-  expect(all.filter((what) => !seen.has(what))).toEqual([]);
-  expect(seen.get('paid')).toBeGreaterThan((SEEDS.length * CUSTOMERS) / 2);
-  expect(products.get(SUGAR).loose).toBe(true);
+  afterAll(() => {
+    const all = [
+      'till.rung', 'till.divided', 'till.undivided', 'till.setAside', 'till.signed', 'till.waited', 'till.abandoned', 'till.collected', 'till.deposited', 'till.left',
+      'round', 'exact', 'small', 'card', 'neat', 'wrong_key', 'price_high', 'price_low', 'short', 'over', 'over_kept', 'second_thoughts', 'too_dear',
+      'paid', 'nothing', 'impatient', 'quit', 'gone', 'till.tipped',
+    ];
+    expect(all.filter((what) => !seen.has(what))).toEqual([]);
+    expect(seen.get('paid')).toBeGreaterThan((SEEDS.length * CUSTOMERS) / 2);
+    expect(products.get(SUGAR).loose).toBe(true);
+  });
 });

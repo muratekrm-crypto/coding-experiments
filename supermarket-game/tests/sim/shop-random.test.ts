@@ -2,9 +2,10 @@
  * The monkey with everything there is. One run is a seed in one of these shops.
  *
  * More of it by hand: `SEEDS=40 FIRST=200 npx vitest run tests/sim/shop-random`. With `FINE=1` it looks for mistakes
- * after every command: for a seed that is broken, to find the guilty one.
+ * after every command: for a seed that is broken, to find the guilty one. `ALL=1` if it has passed already.
  */
-import { describe, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
+import { describeOnce, SIM } from '../lib/once.mjs';
 import { letGoOff } from './shop-helpers';
 import { letLoose, tribes } from './monkey';
 import { sellLoose, setOdds } from './till-helpers';
@@ -26,7 +27,7 @@ setOdds({ torn: 0.05, secondThoughts: 0.05, tips: 0.6, easesChange: 0.25 });
 
 const runs = Array.from({ length: Number(SEEDS) }, (_, i) => ({ seed: Number(FIRST) + i, ...SHOPS[i % SHOPS.length]! }));
 
-describe(`${COMMANDS.toLocaleString('en')} commands without sense`, () => {
+describeOnce(`${COMMANDS.toLocaleString('en')} commands without sense, ${SEEDS} seeds from ${FIRST}${FINE ? ', looked at after each one' : ''}`, [...SIM, 'tests/sim'], () => {
   const total = new Map<string, number>();
 
   it.each(runs)('leave everything in order: $preset, seed $seed', (run) => {
