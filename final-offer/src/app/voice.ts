@@ -4,6 +4,7 @@ import type { GameEvent, RunState, Sale } from '../core/index.ts'
 import { customerCues, enterCue } from './voice/customer.ts'
 import type { Met } from './voice/customer.ts'
 import { keeperCue, tellFlip } from './voice/keeper.ts'
+import { shoutCues } from './voice/shout.ts'
 import { fitsLine } from './voice/moments.ts'
 import { copyVoice, countWords, keyOf, newHeard, pick, roll } from './voice/memory.ts'
 import type { VoiceMemory } from './voice/memory.ts'
@@ -22,7 +23,7 @@ export interface Said {
   who: 'keeper' | 'customer' | 'regular' | 'landlord' | 'street'
   /** Which stool, for a regular; −1 for everybody else. */
   stool: number
-  /** `trick:special`, `cust:looker`, `landlord`, `street`. */
+  /** `trick:special`, `shout`, `cust:looker`, `landlord`, `street`. */
   speaker: string
   occasion: string
   text: string
@@ -79,10 +80,11 @@ function greeting(scene: Scene, memory: VoiceMemory, met: Met | undefined, lines
   ]
 }
 
-/** At most the shopkeeper and one answer. */
+/** At most the shopkeeper and one answer; in the last call the shout, what comes of it, and the end. */
 function answer(scene: Scene, memory: VoiceMemory, lines: Lines): Said[] {
   const { events, heard, s } = scene
   const breath = heard.streak >= BREATH
+  const shouts = shoutCues(scene).flatMap((cue) => speak(scene, memory, [cue], lines))
   const keeper = speak(scene, memory, keeperCue(scene, memory, breath), lines)
   const reach = findEvent(events, 'reach')
   const over = s.phase === 'last' || s.phase === 'done'
@@ -90,7 +92,7 @@ function answer(scene: Scene, memory: VoiceMemory, lines: Lines): Said[] {
     .filter((cue) => cue.at > reach || cue.weight >= LAST_WORD)
     .filter((cue) => !breath || cue.weight >= MATTERS)
   const first = speak(scene, memory, cues, lines, keeper.length > 0)
-  return keeper.length ? [...keeper, ...first] : [...first, ...afterSale(scene, memory, lines)]
+  return keeper.length ? [...keeper, ...first] : [...shouts, ...first, ...afterSale(scene, memory, lines)]
 }
 
 /** When the money is counted: whoever takes a stool says why, or a regular whose gift works then says something. */
@@ -142,6 +144,6 @@ function shaking(events: readonly GameEvent[], at: number): boolean {
 
 function line({ at, speaker, occasion }: Pick<Cue, 'at' | 'speaker' | 'occasion'>, text: string, stools: string[]): Said {
   const stool = occasion === 'stool' ? stools.indexOf(speaker.slice(5)) : -1
-  const who = speaker.startsWith('trick:') ? 'keeper' : speaker === 'landlord' || speaker === 'street' ? speaker : stool >= 0 ? 'regular' : 'customer'
+  const who = speaker.startsWith('trick:') || speaker === 'shout' ? 'keeper' : speaker === 'landlord' || speaker === 'street' ? speaker : stool >= 0 ? 'regular' : 'customer'
   return { at, who, stool, speaker, occasion, text, stay: Math.min(2.6, Math.max(1.6, 1.2 + 0.1 * countWords(text))) }
 }

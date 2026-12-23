@@ -59,7 +59,7 @@ function decide(run, random) {
     const { breaks, of } = shakeOdds(run)
     return actions.find((x) => x.a === (breaks / of < 0.2 + random() * 0.3 ? 'shake' : 'sold')) ?? actions[0]
   }
-  if (s.phase === 'last') return s.last.flips ? actions[0] : actions[random() < 0.5 ? 0 : 1]
+  if (s.phase === 'last') return actions[random() < 0.5 ? 0 : 1] ?? actions[0]
   const lateHand = s.string === s.strings.length - 1 && s.bead === s.strings[s.string] - 1
   if (lateHand && random() < 0.7 && actions.some((x) => x.a === 'hand')) return { a: 'hand' }
   const scored = actions.filter((x) => x.a !== 'hand' && x.a !== 'again').map((action) => ({ action, value: worthOf(run, action) * (0.65 + random() * 0.7) }))
@@ -119,7 +119,7 @@ function happens(events) {
 function count(runs) {
   const spoken = {}
   const plays = {}
-  const answers = { actions: 0, 0: 0, 1: 0, 2: 0 }
+  const answers = { actions: 0, 0: 0, 1: 0, 2: 0, 3: 0, 4: 0 }
   const haggles = {}
   /** Haggles (or runs, for tricks and regulars) in which the last line of an occasion was used up. */
   const dry = {}
@@ -144,19 +144,21 @@ function count(runs) {
       }
     })
   }
-  console.log(`actions ${answers.actions}; silent ${share(answers[0], answers.actions)}, one line ${share(answers[1], answers.actions)}, two ${share(answers[2], answers.actions)}\n`)
+  console.log(`actions ${answers.actions}; silent ${share(answers[0], answers.actions)}, one line ${share(answers[1], answers.actions)}, two ${share(answers[2], answers.actions)}, more ${share(answers[3] + answers[4], answers.actions)}\n`)
   console.log('| Speaker | Occasion | Lines | Spoken per run (tricks) or per haggle (customers) | Ran dry | Played per run |\n|---|---|---|---|---|---|')
   const rows = Object.entries(spoken).map(([key, n]) => {
     const [speaker, occasion] = key.split(' ')
     const of = perRun(speaker, occasion) ? runs : haggles[speaker.slice(5)]
-    return { speaker, occasion, written: lines[speaker][occasion].length, often: n / of, dry: share(dry[key] ?? 0, of), played: (plays[speaker] ?? 0) / runs }
+    return { speaker, occasion, written: lines[speaker][occasion].length, often: n / of, dry: once.test(occasion) ? '' : share(dry[key] ?? 0, of), played: (plays[speaker] ?? 0) / runs }
   })
   for (const r of rows.sort((a, b) => b.often / b.written - a.often / a.written)) {
     console.log(`| ${r.speaker} | ${r.occasion} | ${r.written} | ${r.often.toFixed(2)} | ${r.dry} | ${r.played ? r.played.toFixed(1) : ''} |`)
   }
 }
 
-const perRun = (speaker, occasion) => speaker.startsWith('trick:') || occasion === 'stool'
+const perRun = (speaker, occasion) => speaker.startsWith('trick:') || speaker === 'shout' || occasion === 'stool'
+/** Said once per customer at most, so one line is enough. */
+const once = /^(enter|again\..+|soft|gone|sold)$/
 const share = (n, of) => `${Math.round((100 * n) / of)}%`
 
 function shuffled(items, random) {

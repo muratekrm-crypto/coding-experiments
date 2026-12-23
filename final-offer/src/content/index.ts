@@ -36,6 +36,7 @@ import { lines as lBuyer } from './lines/buyer.ts'
 import { lines as lKeepers } from './lines/keepers.ts'
 import { lines as lHikmet } from './lines/hikmet.ts'
 import { lines as lStools } from './lines/stools.ts'
+import { lines as lShout } from './lines/shout.ts'
 import { alley as alleyList } from './alley.ts'
 import { feats as featsList } from './feats.ts'
 import { feuds as feudsList } from './feuds.ts'
@@ -69,4 +70,4 @@ export const letters = byId('letters', lettersList)
 export const unlocks = byId('unlocks', unlocksList)
 export const feats = byId('feats', featsList)
 export const feuds = byId('feuds', feudsList)
-export const lines = mergeLines(lTricks1, lTricks2, lTricks3, lTricks4, lMon, lTue, lWed, lThu, lBig, lBuyer, lKeepers, lHikmet, lStools)
+export const lines = mergeLines(lTricks1, lTricks2, lTricks3, lTricks4, lMon, lTue, lWed, lThu, lBig, lBuyer, lKeepers, lHikmet, lStools, lShout)
