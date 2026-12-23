@@ -71,7 +71,7 @@ Openness is baked into the points: 1 in the open, less where the piece, the floo
 - **Two faces in one plane** flicker. Lay prints and plates at least 0.5 mm above the ground.
 - **Bevels everywhere.** A bevel costs up to 40 triangles. Edges that touch a neighbour need none.
 - **Fine lettering.** `fine=0.03` halves the triangles of small type and nobody notices. Text that changes, or that a player must read from afar, belongs on a label.
-- **Colours by hand.** Only material names from `materials.json`; whatever a player may recolour gets a slot.
+- **Colours by hand.** Only material names from `materials.json`; whatever a player may recolour gets a slot. New materials take numbers from the block of their task: A02 60 to 79, A05 80 to 109, A06 110 to 149, B02 150 to 164, B03 165 to 179, B04 180 to 189, everything later 190 to 254.
 - **A light version that looks different.** It may lose detail, never outline or colour. The checker compares outlines, your eye the colours.
 - **Chance.** Marks of wear are placed by hand: one or two, where hands, feet and cartons hit. No random numbers, or the packs change with every build.
 - **The same scratch ten times.** Shelves stand in rows, and one striking mark at the same place on each of them gives the copy away. Things that stand there often get wear that is even and quiet (rubbed edges, a sagging board); a mark one remembers belongs on a piece that exists once.

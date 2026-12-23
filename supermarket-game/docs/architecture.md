@@ -241,6 +241,7 @@ Tested against the real viewer's own copy in December 2026:
 - Binary data therefore travels in `.wasm` files: a valid, empty WebAssembly module with the data in a custom section named `sc`. `art/kit/pack.py` and `tools/lib/pack.mjs` write them, `src/render/pack.ts` reads them.
 - Works: WebAssembly, module workers and blob workers, `eval`, IndexedDB, localStorage (both may still throw), Web Audio after a click, full screen, `requestPointerLock()` **without options** (with `unadjustedMovement` it can fail, so try that first and fall back). Clipboard and pointer lock may be refused: always catch, always have another way.
 - Blocked: other hosts, `alert`, `confirm`, `prompt`, `window.open`, downloads started by the page, service workers.
+- **A new build while the page is open:** the host loads the page again. What must not be lost goes through `window.claude?.hot?.snapshot(() => state)` (plain JSON, called just before), and the page starts with `window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {})`; `start` gets what the snapshot returned, or an empty object. IndexedDB and localStorage survive a new build in the same browser, but the host promises nothing: they may be missing, throw or be cleared.
 - All paths relative. Music streams through an audio element (a decoded two-minute piece costs 40 MB); short sounds are decoded once from packs.
 
 ## 9. Test mode
