@@ -104,7 +104,7 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 | 35 | **Tuesday's people: rules** (10) | 3 | `src/content/customers/tue.ts`, its test | 08 | as 08 | open |
 | 36 | **Wednesday's and Thursday's people: rules** (10), with two walkers, hidden length, reversed prices | 4 | `src/content/customers/{wed,thu}.ts`, their tests | 08 | as 08 | open |
 | 37 | **Big Names and the Cat: rules** (7 + 1) | 4 | `src/content/customers/{big,cat}.ts`, their tests | 08 | as 08 | open |
-| 38a | **Puppets: Tuesday A.** Poet, Lady With the Parrot, Strong Man, White Gloves, Fortune Teller | 3 | `src/art/figures/tueA.ts` | 12 | as 12 | running |
+| 38a | **Puppets: Tuesday A.** Poet, Lady With the Parrot, Strong Man, White Gloves, Fortune Teller | 3 | `src/art/figures/tueA.ts` | 12 | as 12 | done |
 | 38b | **Puppets: Tuesday B.** Tax Inspector, Tour Guide, Retired Judge, Hiccupper, Man in a Hurry | 3 | `src/art/figures/tueB.ts` | 12 | as 12 | running |
 | 39a | **Puppets: Wednesday.** Painter, General, Couple, Parents, Storyteller, Waiting Man | 3 | `src/art/figures/wed.ts` | 12 | as 12 | running |
 | 39b | **Puppets: Thursday.** Twins, Magician, Ghost, Rival; the Cat | 3 | `src/art/figures/{thu,cat}.ts` | 12 | as 12 | running |

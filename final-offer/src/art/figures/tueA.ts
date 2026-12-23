@@ -404,10 +404,10 @@ const parrot = ((): FigureDef => {
 // ---- The Strong Man: everything is large except the head, the legs, the hat and the voice
 
 const strong = ((): FigureDef => {
-  const skin: Dye = 'skin4'
-  const hair: Dye = ['#4a2230', '#2a1220']
+  const skin: Dye = 'skin1'
+  const hair: Dye = ['#c8582c', '#8a2f1c']
   const boot: Dye = ['#b86a3c', '#7a3420']
-  const eye: Eye = { shape: loop('-13,2! -7,-9 4,-11 14,0! 7,8 -6,8'), at: [8, -28], lid: ['#8d5236', '#6d3a29'], pupil: 6.6 }
+  const eye: Eye = { shape: loop('-13,2! -7,-9 4,-11 14,0! 7,8 -6,8'), at: [8, -28], lid: ['#eda37c', '#d08563'], pupil: 6.6 }
 
   const head: Sheet[] = [
     {
@@ -415,7 +415,7 @@ const strong = ((): FigureDef => {
       dye: skin,
       span: [-54, 22],
       cuts: [eyeCut(eye)],
-      patches: [{ d: oval(9, -9, 8), dye: ['#d8644a', '#b84c3e'], ink: 0 }],
+      patches: [{ d: oval(9, -9, 8), dye: ['#ef8f7c', '#dd6f62'], ink: 0 }],
       rows: [{ d: oval(9, -9, 5), gap: 5.3, r: 1.2 }],
       lines: [{ d: curve('38,-19 33,-22 31,-17'), w: 1.7 }],
     },
