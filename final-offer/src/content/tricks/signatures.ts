@@ -18,7 +18,7 @@ export const tricks: TrickDef[] = [
   {
     id: 'unroll', name: 'Unroll Another One', set: 'signatures', type: 'SCHEME', rarity: 'S', once: true,
     line: 'Onto a new [tile] ×3 or more',
-    text: 'Once. The carpet gets one tile longer, and they step onto the last tile. The new one is ×3, and 1 more for every tile added before it and every good carpet.',
+    text: 'Once. The carpet gets one tile longer, and they step onto the last tile. The new tile is ×3, or higher on a good carpet or if one was added before.',
     play(t) { t.lengthen(); t.go(t.lastTile) },
   },
   {

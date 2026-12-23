@@ -33,7 +33,7 @@ export const tricks: TrickDef[] = [
     id: 'loss', name: 'I Sell at a Loss!', set: 'base', type: 'SCHEME', rarity: 'C',
     n: { less: 0.8, closer: 1, times: 1 },
     line: '×{less}  [closer] {closer}  [price][again]',
-    text: '×{less}. {closer} closer. Your next PRICE trick happens {times} more time(s).',
+    text: '×{less}. {closer} closer. Your next PRICE trick happens {times} more time.',
     play(t) { t.mul('less'); t.closer('closer'); t.more('times', 'PRICE') },
   },
   {
@@ -47,7 +47,7 @@ export const tricks: TrickDef[] = [
     id: 'whisper', name: 'Lower Your Voice', set: 'base', type: 'CHARM', rarity: 'C',
     n: { closer: 1, add: 30 },
     line: '[closer] {closer}  +{add}',
-    text: '{closer} closer. Then +{add}, and more if they bring a number home with it.',
+    text: '{closer} closer, then +{add}. A number they bring home multiplies this as well.',
     play(t) { t.closer('closer'); t.add('add') },
   },
   {
@@ -100,7 +100,7 @@ export const tricks: TrickDef[] = [
   },
   {
     id: 'again', name: 'Say It Again', set: 'base', type: 'SCHEME', rarity: 'U', repeats: true,
-    line: '[again] last trick',
+    line: 'Last trick [again]',
     text: 'The last trick you played on this customer happens again. Tricks that repeat others do not count as the last one.',
     play(t) { t.repeat(t.last()) },
   },
@@ -114,7 +114,7 @@ export const tricks: TrickDef[] = [
     id: 'thing', name: 'One Last Thing', set: 'base', type: 'SCHEME', rarity: 'U', quick: true,
     n: { beads: 1 },
     line: '[bead] {beads} more',
-    text: 'Quick. This string gets {beads} more bead(s).',
+    text: 'Quick. This string of beads gets {beads} longer.',
     play(t) { t.beads('beads') },
   },
   {

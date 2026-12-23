@@ -69,7 +69,7 @@ describe('the base set', () => {
     expect([t.gain, beadsOn(t)]).toEqual([20, 0])
   })
 
-  it('Lower Your Voice: 1 closer. Then +30, and more if they bring a number home with it.', () => {
+  it('Lower Your Voice: 1 closer, then +30. A number they bring home multiplies this as well.', () => {
     const t = holding('whisper', { tile: 3 }).play('whisper')
     expect([t.gain, t.tile]).toEqual([30, 2])
     expect(holding('whisper', { tile: 1 }).play('whisper').price).toBe(156)
@@ -145,7 +145,7 @@ describe('the base set', () => {
     expect([t.tile, t.s.glasses, t.phase]).toEqual([to, 2, 'talk'])
   })
 
-  it('One Last Thing: Quick. This string gets 1 more bead.', () => {
+  it('One Last Thing: Quick. This string of beads gets 1 longer.', () => {
     const t = holding('thing', { bead: 2 }).play('thing')
     expect([t.s.strings, beadsOn(t)]).toEqual([[4, 3, 3, 3], 2])
   })
@@ -411,5 +411,27 @@ describe('with an empty pile', () => {
   it.each(tricks.map(({ id }) => [id]))('%s as the only trick there is', (id) => {
     const t = look(at2({ hand: [id], pile: [] }).play(id))
     expect(t.legal().length).toBeGreaterThan(0)
+  })
+})
+
+describe('the printed coins are what the price changes by', () => {
+  const tables: Record<string, Table> = {
+    'on Monday': {}, 'on Thursday, at ×3': { day: 3, mult: 3 }, 'with Mr. Half-Price': { cust: 'half' }, 'before 4 onlookers': { onlookers: 4 },
+    'on a good day for Mr. Half-Price': { cust: 'half', stools: ['half'], onlookers: 2, day: 2, mult: 1.7 },
+  }
+  /** Where the number counts: most of them anywhere, some only on one tile. */
+  const where: Record<string, number> = { 'tea add': 0, 'holding far': 5 }
+  const coins = tricks.flatMap((def) => [...def.line.matchAll(/\+\{(\w+)\}/g)].map(([, number]) => [def.id, number!] as const))
+
+  describe.each(coins)('%s: %s', (id, number) => {
+    it.each(Object.entries(tables))('%s', (_, setup) => {
+      for (const strength of ['', '+faint', '+loose']) {
+        const t = table({ tile: where[`${id} ${number}`] ?? 3, coins: 100, ...setup, hand: [id + strength] })
+        const said = t.printed(id, number)
+        t.play(id)
+        const [added] = t.all('price').filter(({ kind }) => kind === 'add') as unknown as { from: number; to: number }[]
+        expect(Math.abs(added!.to - added!.from - said)).toBeLessThanOrEqual(1)
+      }
+    })
   })
 })

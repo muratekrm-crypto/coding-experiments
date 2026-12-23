@@ -22,7 +22,7 @@ export const tricks: TrickDef[] = [
   {
     id: 'halfway', name: 'Halfway Back', set: 'doorstep', type: 'CHARM', rarity: 'C',
     n: { closer: { each: 0.5, per: (t) => t.tile, sign: 'tile' } },
-    line: '[closer] {closer}',
+    line: '[closer] half way (now {closer})',
     text: 'They come half the way home, rounded up (now {closer} closer).',
     play(t) { t.closer('closer') },
   },
@@ -57,12 +57,12 @@ export const tricks: TrickDef[] = [
     id: 'remember', name: 'I Will Remember You', set: 'doorstep', type: 'SCHEME', rarity: 'U', quick: true,
     n: { farther: 1 },
     line: 'Next [home] {farther} farther',
-    text: 'Quick. The next homecoming brings the number {farther} tile(s) farther than the one they carry, gone or not. Past the doorstep lies ×3 or more.',
+    text: 'Quick. The next homecoming brings the number {farther} tile farther than the one they carry, gone or not. Past the doorstep lies ×3 or more.',
     play(t) { t.farther('farther') },
   },
   {
     id: 'street', name: 'The Whole Street Heard', set: 'doorstep', type: 'SCHEME', rarity: 'U', once: true,
-    line: 'Shouted back: [home]',
+    line: 'Called back: [home]',
     text: 'Once. With this customer, a full-price shout that brings them back through the door does not sell: they come home, and the haggle goes on.',
     play(t) { t.stays() },
     rule: {

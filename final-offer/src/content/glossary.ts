@@ -37,7 +37,7 @@ export const glossary: readonly Word[] = [
   { id: 'once', sign: 'once', title: 'Once', text: 'Gone after one use. It is back for the next customer.', said: /\bOnce(?=\.)/, explained: /gone until the next customer/ },
   { id: 'skip', sign: 'skip', title: 'Skips a move', text: 'The string ends, but the customer does nothing.', said: /\bskips?\b/ },
   { id: 'move', sign: 'skip', title: 'Move', text: 'What the customer does at the end of a string. Their bubble shows it in advance.', said: /\b(?:every|next|first|last|third|two|after a|their) moves?\b/i },
-  { id: 'again', sign: 'again', title: 'One more time', text: 'The trick does everything it says once more. Several of these add up.', said: /\bmore times?\b/ },
+  { id: 'again', sign: 'again', title: 'One more time', text: 'The trick does everything it says once more. Several of these add up.', said: /\bmore times?\b|\bhappens again\b/ },
   { id: 'swallow', sign: 'swallow', title: 'Swallow', text: 'Throw a trick away unplayed and draw another. The first on every string takes no bead.', said: /\bswallow(?:s|ed|ing)?\b/ },
 
   // ---- the end of a haggle
