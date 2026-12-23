@@ -28,7 +28,7 @@ export class Builder {
   beam(p, q, w, h, up = V(0, 1, 0)) {
     const d = V().subVectors(q, p).normalize(), r = V().crossVectors(d, up); if (r.lengthSq() < 1e-6) r.set(1, 0, 0); r.normalize(); const u = V().crossVectors(r, d); r.multiplyScalar(w / 2); u.multiplyScalar(h / 2); const K = (o, a, b) => V().copy(o).addScaledVector(r, a).addScaledVector(u, b);
     const A = [K(p, -1, -1), K(p, 1, -1), K(p, 1, 1), K(p, -1, 1)], B = [K(q, -1, -1), K(q, 1, -1), K(q, 1, 1), K(q, -1, 1)];
-    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; this.quad(A[i], A[j], B[j], B[i]); } this.quad(A[3], A[2], A[1], A[0]); return this.quad(B[0], B[1], B[2], B[3]);
+    for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; this.quad(A[j], A[i], B[i], B[j]); } this.quad(A[0], A[1], A[2], A[3]); return this.quad(B[3], B[2], B[1], B[0]);
   }
   tube(p, q, r, sides = 5) {
     const d = V().subVectors(q, p).normalize(), a = Math.abs(d.y) < 0.95 ? V(0, 1, 0) : V(1, 0, 0), x = V().crossVectors(d, a).normalize(), y = V().crossVectors(x, d), T = this.t, dir = []; for (let i = 0; i < sides; i++) { const k = i / sides * 2 * Math.PI; dir.push(V().addScaledVector(x, Math.cos(k)).addScaledVector(y, Math.sin(k))); }

@@ -47,7 +47,7 @@ const RULE = {
   out: () => 0,
   rock: (st, h, area, r) => ({ st: 3, w: [area > 2200 ? 15 : r < .5 ? 14 : 15, 15, of([23, 28, 19, 27], r), 1] }),          // Alcatraz: pale concrete with rows of windows
   ferry: () => ({ st: 3, w: [15, 15, 20, 1] }),                                                                              // grey stone
-  air: (st, h, area, r) => h > 30 && area < 9000 ? null : st === 4 || area > 9000 && h > 28 ? { st: 4, w: [16, 14, of([20, 22, 0, 3], r), 1] } : { st: 3, w: [r < .6 ? 14 : 15, 15, of([20, 22, 3, 0, 29], r * 7 % 1), 1] }, // terminals and hangars
+  air: (st, h, area, r) => h > 30 && area < 9000 ? null : st === 4 || area > 9000 && h > 28 ? { st: 4, w: [16, 14, of([20, 22, 0, 3], r), 1] } : { st: 3, w: [area < 1200 ? (r < .5 ? 14 : 4) : r < .8 ? 22 : 20, 15, of([20, 22, 3, 0, 29], r * 7 % 1), 1] }, // terminals and hangars
   barge: () => ({ st: 3, h: 9, w: [14, 15, 29, 1] }),                                                                         // the fire boats' floating station
   lady: (st, h, area, r, x, z) => ({ st: 1, roof: 1, w: [5, 1, LADY[Math.max(0, Math.min(6, (z - 388) / 7.2 | 0))], 0] }),   // the seven sisters on Alamo Square
 };

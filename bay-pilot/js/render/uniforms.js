@@ -44,6 +44,7 @@ export const U = {
   tExp: { value: null },
   tGlow: { value: new THREE.DataTexture(new Uint8Array([0]), 1, 1, THREE.RedFormat) }, // street-lamp density
   tLand: { value: new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1) }, uLand: { value: 0 },   // what the ground is made of
+  uSlab: { value: new THREE.Vector4() }, uSlabD: { value: new THREE.Vector2(1, 0) },  // concrete slabs of the nearest airfield
   uThinK: { value: 0.001 },                                 // half a pixel per metre of distance
   // view rays: direction = uRX * ndc.x + uRY * ndc.y + uRZ
   uRX: { value: new THREE.Vector3() }, uRY: { value: new THREE.Vector3() }, uRZ: { value: new THREE.Vector3() },
