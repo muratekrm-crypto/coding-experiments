@@ -31,7 +31,7 @@ const tableScene: SceneMaker = (context) => {
       const front = root.addChild(new Container())
 
       const tag = createPriceTag(context, { reached: (favours) => log.push(`reached ${favours}`) })
-      tag.view.position.set(640, -20)
+      tag.view.position.set(640, -12)
       tag.set({ price: 90, worth: 90, rent: 900 })
       front.addChild(tag.view)
 

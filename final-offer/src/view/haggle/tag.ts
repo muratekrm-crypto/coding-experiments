@@ -33,7 +33,7 @@ export interface PriceTag {
 /** From the nail to the hole in the leather. */
 const cordLength = 34
 const up = '#ffc93c'
-const down = '#a99aa8'
+const down = '#c9bccf'
 
 export function createPriceTag(kit: Kit, { reached }: PriceTagOptions = {}): PriceTag {
   const { motion, input, settings, random } = kit
@@ -45,17 +45,17 @@ export function createPriceTag(kit: Kit, { reached }: PriceTagOptions = {}): Pri
     .moveTo(0, -30).lineTo(0, cordLength).stroke({ width: 7, color: colours.ink, cap: 'round' })
     .moveTo(0, -30).lineTo(0, cordLength).stroke({ width: 3, color: '#d9a066', cap: 'round' })
   const ladder = createLadder(kit, tagSize.width - 4, (favours) => reached?.(favours))
-  ladder.view.y = tagSize.height - 4
+  ladder.view.y = tagSize.height - 3
   const amount = new Amount({ look: 'price', size: 66, fill: '#fff3d6', outline: 5, room: 262 })
   /** Swells and drops without disturbing the size the number needs. */
-  const number = new Container({ y: 34, children: [amount] })
+  const number = new Container({ y: 31, children: [amount] })
   const small = new Label('', 'small', { size: 17, fill: '#f3cfa0', anchor: [0.5, 0.5] })
-  small.y = 74
-  const next = new Container({ y: 72, visible: false })
+  small.y = 70
+  const next = new Container({ y: 73, visible: false })
   const coins = new Container()
   slab.addChild(ladder.view, hide(sets.pricetag!.art), number, small, next)
   hung.addChild(cord)
-  view.addChild(coins)
+  view.addChildAt(coins, 0)
 
   let worth = 1
   let rent = 0
@@ -73,7 +73,7 @@ export function createPriceTag(kit: Kit, { reached }: PriceTagOptions = {}): Pri
 
   function tellWorth(): void {
     const ratio = amount.value / worth
-    small.text = ratio < 1 ? 'less than its worth' : ratio === 1 ? 'what it is worth' : `${times(ratio)} times its worth`
+    small.text = ratio < 1 ? 'less than its worth' : ratio < 1.1 ? 'what it is worth' : ratio < 1e6 ? `${times(ratio)} times its worth` : 'nobody asks what it is worth'
   }
 
   function forecast(ahead: { price: number; home?: boolean } | null): void {
@@ -92,12 +92,12 @@ export function createPriceTag(kit: Kit, { reached }: PriceTagOptions = {}): Pri
     void motion.to(next.scale, { x: 1, y: 1 }, 130, 'bump')
   }
 
-  /** Small coins jump out behind the number and rain down. */
+  /** Small coins jump out from behind the leather and rain down; they never cover the number. */
   function shower(count: number): void {
     for (let i = 0; i < count; i++) {
       const coin = coins.addChild(hide(sets.mint!.art))
-      const speed = { x: (random() - 0.5) * 520, y: -180 - random() * 260 }
-      const from = { x: (random() - 0.5) * 150, y: cordLength + 40 }
+      const speed = { x: (random() - 0.5) * 640, y: -120 - random() * 280 }
+      const from = { x: (random() - 0.5) * 230, y: cordLength + 40 }
       const seconds = 0.75 + random() * 0.35
       const spin = 6 + random() * 10
       const size = 0.85 + random() * 0.5
@@ -143,6 +143,7 @@ export function createPriceTag(kit: Kit, { reached }: PriceTagOptions = {}): Pri
         sag.kick(210 * calm)
       }
       amount.tint = rises ? up : down
+      small.visible = false
       return motion.parallel(
         amount.roll(motion, price, length, (shown) => ladder.pass(shown)),
         motion.tween(length + 260, (t) => {
@@ -150,7 +151,11 @@ export function createPriceTag(kit: Kit, { reached }: PriceTagOptions = {}): Pri
           number.scale.set(rises ? 1 + 0.16 * force * arc : 1 - 0.06 * arc)
           if (t === 1) amount.tint = 0xffffff
         }, 'linear'),
-        motion.tween(length, (t) => { if (t === 1) tellWorth() }),
+        motion.tween(length, (t) => {
+          if (t < 1) return
+          tellWorth()
+          small.visible = !asked
+        }),
       )
     },
     forecast,

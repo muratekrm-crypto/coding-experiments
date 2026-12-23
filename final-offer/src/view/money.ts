@@ -55,9 +55,8 @@ export function moneyChange(by: number): string {
   return `${by < 0 ? '−' : '+'}${money(Math.abs(by))}`
 }
 
-/** How many times its worth: `1.4`, `12`, `3,400`. */
+/** How many times something: `1.4`, `12`, `3,400`. */
 export function times(ratio: number): string {
-  if (ratio >= 1e6) return moneyWords(ratio)
   return ratio >= 10 ? Math.floor(ratio).toLocaleString('en-GB') : String(Math.floor(ratio * 10 + 1e-6) / 10)
 }
 

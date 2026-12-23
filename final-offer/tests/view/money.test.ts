@@ -32,6 +32,6 @@ describe('money', () => {
   })
 
   it('counts how many times its worth', () => {
-    expect([1, 1.38, 9.99, 12.7, 3400, 4e6].map(times)).toEqual(['1', '1.3', '9.9', '12', '3,400', '4 sacks'])
+    expect([1, 1.38, 9.99, 12.7, 3400].map(times)).toEqual(['1', '1.3', '9.9', '12', '3,400'])
   })
 })

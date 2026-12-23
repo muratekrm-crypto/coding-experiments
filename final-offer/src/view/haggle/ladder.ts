@@ -93,7 +93,7 @@ export function createLadder({ motion, random }: Kit, width: number, reached: (f
     const wanted = many ? 1 : Math.max(favours, later)
     while (beads.length > wanted) beads.pop()!.destroy({ children: true })
     while (beads.length < wanted) beads.push(onCord(pack.addChild(hide(sets.eyebead!.art)), beadAt(beads.length)))
-    beads.forEach((bead, i) => { bead.alpha = many || i < Math.min(favours, later) ? 1 : 0.5 })
+    beads.forEach((bead, i) => { bead.alpha = many || i < Math.min(favours, later) ? 1 : 0.62 })
     count?.destroy({ children: true })
     count = undefined
     if (!many) return
@@ -196,7 +196,7 @@ class Plate extends Container {
 
 /** Words on a small plate; plates of nearly the same width share their hide. */
 function plate(text: string, dye: Dye, fill: string): Plate {
-  const words = new Label(text, 'strong', { size: 18, fill, anchor: [0.5, 0.5] })
+  const words = new Label(text, 'strong', { size: 19, fill, anchor: [0.5, 0.5] })
   const width = Math.ceil((words.textWidth + 18) / 6) * 6
   const key = `${width} ${String(dye)}`
   const art = hides.get(key) ?? cordPlate(width, dye)
