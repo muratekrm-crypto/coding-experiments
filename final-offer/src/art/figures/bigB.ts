@@ -222,14 +222,14 @@ const duchess2 = ((): FigureDef => {
   const eye: Eye = { shape: loop('-13,1 -8,-12 4,-14 14,-4 11,9 0,13 -10,10'), at: [20, -32], lid: ['#f0cfa0', '#dcae78'], pupil: 8 }
   const face: Sheet[] = [
     {
-      d: loop('-28,-20 -30,-48 -10,-66 16,-64 34,-48 38,-30! 48,-32 58,-22 56,-8 40,-2 10,4 -16,4'), dye: fluff, span: [-70, 20], cuts: [eyeCut(eye)],
-      holes: [[42, -14], [47, -9], [40, -7]].map(([x, y]) => ({ x: x!, y: y!, r: 1.5 })),
-      lines: fine(['55,-16 50,-6 38,-3 28,-7'], 2),
+      d: loop('-28,-20 -30,-48 -10,-66 16,-64 34,-48 38,-31! 54,-32 67,-22 64,-9 44,-3 10,4 -16,4'), dye: fluff, span: [-70, 20], cuts: [eyeCut(eye)],
+      holes: [[46, -15], [52, -10], [44, -8]].map(([x, y]) => ({ x: x!, y: y!, r: 1.5 })),
+      lines: fine(['63,-15 56,-7 42,-4 30,-8'], 2),
     },
-    { d: loop('46,-32 54,-40 65,-38 69,-28 61,-20 50,-22'), dye: 'ink', ink: 2.4, holes: [{ x: 58, y: -33, r: 2.6 }] },
+    { d: loop('55,-32 63,-41 74,-39 79,-29 71,-20 59,-22'), dye: 'ink', ink: 2.4, holes: [{ x: 67, y: -33, r: 2.6 }] },
   ]
   /** His beard is his lower jaw. */
-  const beard = (drop: number) => ([[4, 26], [16, 32], [50, 20], [28, 35], [40, 31]] as Bone[]).map(([x, y]) => string(5.8, [x * 0.8 + 4, -4 + drop], [x * 0.96 + 1, y / 2 + drop], [x, y + drop * 0.6]))
+  const beard = (drop: number) => ([[0, 26], [12, 33], [45, 22], [23, 36], [35, 31]] as Bone[]).map(([x, y]) => string(5.8, [x * 0.8 + 4, -4 + drop], [x * 0.96 + 1, y / 2 + drop], [x, y + drop * 0.6]))
   const tongue: Sheet = { d: loop('30,-6! 48,-8! 53,10 52,30 43,37 35,28 34,10'), dye: ['#ff8ea4', '#e2476f'], ink: 2.8, lines: fine(['42,-4 44,10 43,24'], 1.6) }
   const mouth: Record<string, Art> = {
     flat: beard(0),
@@ -289,7 +289,7 @@ const duchess2 = ((): FigureDef => {
       tempted: { turn: { stand: 2, body: 3, head: 6, brow: -18, tail: 26, legA: 0, legB: -12 }, move: { brow: [0, -8] }, show: { jaw: 'smile' } },
       offended: { turn: { stand: -2, body: -3, head: -14, brow: 8, tail: -46, legA: 6, legB: -6 }, move: { brow: [0, -4] }, show: { jaw: 'frown' }, lid: 0.5, look: [0.9, 0.1] },
       shocked: { turn: { stand: -3, body: -10, head: -8, brow: -58, hat: -8, tail: 24, legA: -30, legB: -44 }, move: { brow: [-6, -12], body: [0, -13] }, show: { coat: 'fright', jaw: 'open' } },
-      leaving: { turn: { stand: 0, body: 8, head: 30, brow: -14, tail: 22, legA: 24, legB: -26 }, show: { jaw: 'flat' }, lid: 0.35, look: [0.9, 0.6] },
+      leaving: { turn: { stand: 0, body: 3, head: 30, brow: -14, tail: 22, legA: 24, legB: -26 }, show: { jaw: 'flat' }, lid: 0.35, look: [0.9, 0.6] },
       delighted: { turn: { stand: 0, body: -30, head: 14, brow: -26, coat: 14, tail: -30, legA: -52, legB: -70 }, move: { brow: [0, -9], body: [0, -12] }, show: { jaw: 'grin' } },
     },
     acts: {
@@ -320,4 +320,180 @@ const duchess2 = ((): FigureDef => {
   }
 })()
 
-export const figures: FigureDef[] = [duchess, duchess2]
+// ---- The Retired Admiral: there is a sea, it is only not here at the moment. He stands on it anyway.
+
+const admiral = ((): FigureDef => {
+  const skin: Dye = 'skin4'
+  const navy: Dye = ['#4a58cc', '#262a74']
+  const canvas: Dye = ['#fffaec', '#f3dcae']
+  const gold: Dye = 'saffron'
+  const foam: Dye = ['#ffffff', '#e3f2ee']
+  const eye: Eye = { shape: loop('-16,1! -8,-11 5,-12 17,-1! 9,9 -7,10'), at: [12, -46], lid: ['#8d5232', '#784428'], pupil: 7.4 }
+
+  const head: Sheet[] = [
+    {
+      d: loop('-34,-40 -30,-76 -6,-90 18,-88 32,-74 35,-58! 46,-60 57,-50 56,-37 46,-30 37,-33! 40,-18 34,2 14,16 -14,16 -30,0'), dye: skin, span: [-92, 22], cuts: [eyeCut(eye)],
+      patches: [{ d: oval(51, -44, 9, 9), dye: ['#cf6a55', '#b14c46'], ink: 0 }, { d: oval(16, -20, 11, 8), dye: ['#c4614c', '#a84c40'], ink: 0 }],
+      lines: fine(['50,-36 44,-39 41,-33', '4,-30 14,-28 24,-32', '-8,-46 -15,-50 -19,-55', '-8,-41 -16,-41 -21,-43'], 1.8),
+    },
+    { d: loop('-24,-42 -15,-47 -7,-38 -10,-25 -17,-17 -26,-20 -30,-31'), dye: skin, ink: 3.2, lines: fine(['-22,-33 -15,-40 -11,-33 -15,-25']) },
+    { d: `${oval(-19, -10, 6.5, 7.5)}${oval(-19, -10, 3.2, 4)}`, dye: gold, ink: 2.2 },
+  ]
+  const jaw = jaws({ skin, span: [-88, 26], size: 0.88, low: [[38, 24], [30, 36], [14, 38], [0, 30]] })
+
+  /** A wave that grows on a chin, falls, and rises again to break in front of him. */
+  const wave = (dye: Dye, size: number): Sheet[] => placed([
+    {
+      d: loop('-26,-18! 0,2 30,6! 40,30 42,52 54,58 66,46 62,34 52,34! 58,20 78,20 94,36 98,60 84,88 52,108 16,106 -16,86 -34,50 -36,12'), dye, ink: 4,
+      lines: fine(['-22,8 -20,44 4,76 40,88 70,74', '-6,16 -2,44 20,66 46,72', '10,18 14,36 28,52'], 2.2),
+      rows: [{ d: curve('-28,28 -20,62 10,90 46,97 78,78'), gap: 10, r: [1.4, 3, 1.6], shape: 'drop' }],
+    },
+    ...([[88, 78, 7], [97, 62, 9], [96, 43, 10], [85, 27, 11], [68, 19, 10], [54, 25, 8], [49, 36, 5.6]] as const).map(([x, y, r]): Sheet => ({ d: oval(x, y, r), dye: foam, ink: 2.6, holes: r > 8 ? [{ x: x + 2, y: y - 2, r: 2 }] : [] })),
+  ], { size })
+  const moustache: Sheet[] = [
+    { d: loop('6,-8! -4,6 -16,10 -28,4! -24,20 -4,22 16,8! 34,16 52,12 62,0 60,-12 52,-14! 52,-4 44,-3 34,-12 20,-14'), dye: foam, ink: 3.2, lines: fine(['8,-2 26,2 46,6', '8,2 -6,14 -18,14']) },
+  ]
+  /** It was a pond. This is all that is left of the fleet. */
+  const duck: Sheet[] = [
+    { d: loop('-20,-12! -8,-12 0,-16! -3,-30 8,-37 19,-30 18,-18 16,-14 20,-4 8,4 -10,4 -20,-4'), dye: ['#ffd23e', '#f0a01c'], ink: 2.8, lines: fine(['-10,-8 -3,-3 6,-8'], 1.7), holes: [{ x: 10, y: -27, r: 2.2 }] },
+    { d: loop('17,-29! 28,-27 27,-22 17,-20!'), dye: 'tea', ink: 2.2 },
+  ]
+
+  /** Other admirals have a cocked hat. His has a keel. */
+  const hull: Sheet[] = [
+    { d: limb([[62, -30, 3.6], [92, -46, 3], [112, -54, 2]]), dye: 'walnut', ink: 2.6 },
+    { d: loop('-64,-18! -78,-14 -80,12! -66,16! -58,2!'), dye: 'walnut', ink: 2.8, holes: [{ x: -71, y: 1, r: 2 }] },
+    {
+      d: loop('-70,-42! -40,-32 0,-28 40,-31 88,-52! 80,-26 62,-2 40,12! 4,6 -38,11! -56,4 -64,-14'), dye: navy,
+      patches: [{ d: loop('-80,-46! -40,-32 0,-28 40,-31 96,-58! 92,-38! 44,-17 0,-14 -44,-18 -80,-27!'), dye: gold, ink: 2.6 }],
+      rows: [{ d: curve('-62,-33 -40,-25 0,-21 40,-24 78,-39'), gap: 11, r: 2 }], lines: fine(['-60,2 0,-4 60,-2'], 1.7),
+      holes: [-40, -16, 9, 34].map((x) => ({ x, y: -6, r: 4 })),
+    },
+  ]
+  const mast: Sheet[] = [
+    { d: limb([[0, 0, 4], [1, -50, 3.4], [0, -98, 2.6]]), dye: 'walnut', ink: 2.6 },
+    { d: oval(0, -100, 4.4), dye: gold, ink: 2.4 },
+  ]
+  const pennant: Sheet = { d: loop('0,-7! 22,-3 44,-8! 36,0! 45,7! 22,5 0,7!'), dye: 'madder', ink: 2.6, holes: [{ x: 13, y: 0, r: 2 }, { x: 25, y: 0, r: 1.7 }] }
+  const cloth = (d: string, seams: string[], hem: string): Sheet => ({ d: loop(d), dye: canvas, ink: 3.4, lines: fine(seams, 1.8), rows: [{ d: curve(hem), gap: 7, r: 1.6 }], holes: [] })
+  const sail: Record<string, Art> = {
+    full: { ...cloth('0,-92! 0,-8! 28,-12 54,-6! 66,-26 58,-56 32,-82', ['2,-66 30,-60 58,-54', '2,-38 34,-34 63,-30'], '4,-14 28,-18 50,-13'), holes: [{ x: 27, y: -47, r: 7, shape: 'star' }] },
+    back: { ...cloth('0,-92! 0,-8! -28,-12 -54,-6! -66,-26 -58,-56 -32,-82', ['-2,-66 -30,-60 -58,-54', '-2,-38 -34,-34 -63,-30'], '-4,-14 -28,-18 -50,-13'), holes: [{ x: -27, y: -47, r: 7, shape: 'star' }] },
+    slack: { ...cloth('0,-92! 0,-8! 8,-2 22,-6! 16,-24 26,-44 14,-66', ['3,-70 10,-52 8,-22', '6,-46 16,-34 14,-14'], '3,-12 10,-8 18,-10'), holes: [{ x: 9, y: -56, r: 3.6, shape: 'star' }] },
+    down: { ...cloth('-34,-10! -30,-22 -14,-28 2,-24 18,-30 34,-20 40,-8! 24,-3 10,-7 -8,-2 -22,-6', ['-20,-22 -14,-12 -18,-6', '2,-23 6,-14 0,-6', '20,-26 20,-16 26,-6'], '-26,-10 0,-9 30,-10') },
+  }
+
+  const tails: Sheet = { d: loop('-14,-22! -26,4 -46,28 -74,40! -46,56 -18,48! -12,56 6,50! 22,20 26,-18!'), dye: ['#3c46ae', '#20235f'], ink: 3.8, rows: [{ d: curve('-62,40 -42,46 -20,38'), gap: 7, r: 1.7 }], lines: fine(['-6,-8 -14,18 -17,42']) }
+  const coat: Sheet[] = [
+    {
+      d: loop('-18,-134! 20,-134! 46,-116 58,-84 60,-46 48,-8 34,10! -38,10! -52,-20 -54,-64 -46,-110'), dye: navy,
+      patches: [{ d: loop('4,-144! 40,-144! 74,-90 72,-30 50,24! 20,24! 26,-40 18,-90'), dye: canvas, ink: 2.4 }],
+      rows: [{ d: curve('9,-110 17,-70 14,-20 10,4'), gap: 19, r: 4.4 }, { d: curve('-45,-18 -47,-60 -40,-102'), gap: 8, r: 1.6 }],
+      lines: fine(['-24,-30 -14,-22 -10,-10', '-34,-94 -24,-90 -16,-94', '34,-60 46,-54 54,-58']),
+    },
+    { d: loop('-26,-128! -16,-142 6,-146 24,-140 32,-126! 10,-120 -12,-120'), dye: gold, ink: 3, rows: [{ d: curve('-18,-130 4,-128 24,-130'), gap: 7, r: 1.7 }] },
+  ]
+  // In case the floor gives way.
+  const belt = (y: number, front: boolean): Sheet[] => {
+    const half = (rx: number, ry: number, lift: number) => Array.from({ length: 9 }, (_, i) => {
+      const a = (i / 8) * Math.PI
+      return `${(-Math.cos(a) * rx).toFixed(1)},${(y + (front ? 1 : -1) * Math.sin(a) * ry + lift).toFixed(1)}`
+    })
+    const d = loop(`${half(78, 26, 17).join(' ')} ${half(80, 24, -17).reverse().join(' ')}`)
+    return [{
+      d, dye: 'madder', ink: 3.8,
+      patches: [-66, -22, 24, 66].map((x) => ({ d: loop(`${x - 13},${y - 50}! ${x + 11},${y - 50}! ${x * 0.9 + 14},${y + 70}! ${x * 0.9 - 12},${y + 70}!`), dye: canvas, ink: 2.4 })),
+      ...(front && { rows: [{ d: curve(`-70,${y + 2} -40,${y + 20} 0,${y + 26} 40,${y + 20} 70,${y + 2}`), gap: 11, r: 2.2 }] }),
+    }]
+  }
+
+  const upper: Sheet = { d: limb([[0, -6, 17], [-2, 24, 15], [0, 50, 13]], 'round', 'flat'), dye: ['#5a69dc', '#2f358a'], lines: fine(['-12,38 -4,32 4,36', '8,-14 13,2 11,18']) }
+  const fore: Sheet[] = [
+    { d: limb([[0, 28, 8], [0, 46, 7]]), dye: skin },
+    { d: limb([[0, -2, 13], [1, 18, 13], [0, 38, 15]], 'round', 'flat'), dye: ['#5a69dc', '#2f358a'], patches: [10, 19, 28].map((y) => ({ d: loop(`-20,${y}! 0,${y + 2} 20,${y}! 20,${y + 5}! 0,${y + 7} -20,${y + 5}!`), dye: gold, ink: 1.4 })) },
+  ]
+  /** Rolled up. The water is lower than it was, but one never knows. */
+  const leg: Sheet[] = [
+    { d: limb([[0, 14, 8], [2, 34, 8.6], [0, 60, 6]]), dye: skin, lines: fine(['8,34 11,38', '6,41 9,45'], 1.4) },
+    { d: limb([[0, -16, 17], [0, 10, 16], [0, 28, 17]], 'round', 'flat'), dye: canvas, patches: [-9, 5].map((x) => ({ d: `M${x},-40L${x + 6},-40L${x + 6},40L${x},40Z`, dye: 'turquoise' as const, ink: 1.4 })) },
+    { d: limb([[-15, 26, 6], [0, 29, 6.4], [15, 26, 6]]), dye: canvas, ink: 3, lines: fine(['-12,26 0,29 13,26'], 1.5) },
+  ]
+  const shoe: Sheet[] = [
+    { d: loop('-13,-10! 10,-10! 20,0 38,4 42,14! -15,14! -16,2'), dye: ['#3a3f8f', '#1d1c50'], ink: 3.4, lines: fine(['-12,8 14,9 38,9']) },
+    { d: loop('6,-9! 20,-8! 22,4! 9,3!'), dye: gold, ink: 2.4, holes: [{ x: 14, y: -2, r: 2.6 }] },
+  ]
+  /** Held at 0,0; the eye belongs at its left end. */
+  const telescope: Record<string, Art> = {
+    long: [
+      { d: loop('44,-6! 82,-8! 82,8! 44,6!'), dye: gold, ink: 2.8 }, { d: loop('14,-8! 50,-9! 50,9! 14,8!'), dye: 'turquoise', ink: 3 },
+      { d: loop('-26,-11! 20,-11! 20,11! -26,11!'), dye: gold, ink: 3.2, rows: [{ d: 'M-20,0L14,0', gap: 8, r: 2, shape: 'diamond' }] }, { d: loop('78,-11! 88,-11! 88,11! 78,11!'), dye: gold, ink: 2.8 },
+    ],
+    short: [{ d: loop('-26,-11! 24,-11! 24,11! -26,11!'), dye: gold, ink: 3.2, rows: [{ d: 'M-20,0L16,0', gap: 8, r: 2, shape: 'diamond' }] }, { d: loop('20,-13! 32,-13! 32,13! 20,13!'), dye: gold, ink: 3 }],
+  }
+
+  /** Everything he has in one straight line, and that line at an angle. */
+  const list = (lean: number) => ({ stand: 0, body: lean, legA: lean + 7, legB: lean - 9 })
+  return {
+    id: 'admiral',
+    name: 'The Retired Admiral',
+    tall: 390,
+    breath: [0.22, 3],
+    parts: [
+      { id: 'telescope', role: 'prop', on: 'handB', at: [0, 16], art: telescope, show: 'long', hang: true, loose: 0.2 },
+      ...armParts({ side: 'B', at: [30, -104], upper, fore, elbow: 46, wrist: 44, skin, hand: 0.5 }),
+      ...(['B', 'A'] as const).flatMap((side): Part[] => [
+        { id: `foot${side}`, on: `leg${side}`, at: [0, 60], art: shoe, hang: true, loose: 0.15 },
+        { id: `leg${side}`, at: [side === 'A' ? -26 : 24, -74], art: leg },
+      ]),
+      { id: 'tails', on: 'body', at: [-26, -2], art: tails, hang: true, loose: 0.5 },
+      { id: 'beltback', on: 'body', at: [0, 0], art: belt(-18, false), loose: 0.3 },
+      { id: 'body', at: [0, -76], art: coat },
+      { id: 'belt', on: 'body', at: [0, 0], art: belt(-18, true), loose: 0.3 },
+      ...eyeParts(eye),
+      { id: 'head', on: 'body', at: [6, -132], art: head },
+      { id: 'jaw', on: 'head', at: [0, -8], art: jaw },
+      { id: 'brow', on: 'head', at: [16, -63], art: { d: loop('-20,6! -16,-6 -2,-11 12,-9 24,-2 26,6! 16,3 12,8! 4,3 -4,8! -10,4'), dye: foam, ink: 2.6 } },
+      { id: 'waveA', on: 'jaw', at: [0, 14], art: wave(['#3a55c4', '#1f2f86'], 1), loose: 0.55 },
+      { id: 'duck', on: 'waveA', at: [84, 20], art: duck, hang: true, loose: 0.6 },
+      { id: 'waveB', on: 'jaw', at: [0, 16], art: wave(['#2bb6c0', '#0d6b86'], 0.74), loose: 0.62 },
+      { id: 'waveC', on: 'jaw', at: [2, 18], art: wave(['#a5e6dc', '#4fb9bd'], 0.5), loose: 0.7 },
+      { id: 'moustache', on: 'head', at: [16, -18], art: moustache, loose: 0.3 },
+      { id: 'mast', on: 'hat', at: [0, -22], art: mast, loose: 0.3 },
+      { id: 'pennant', on: 'mast', at: [0, -93], art: pennant, loose: 0.8 },
+      { id: 'sail', on: 'mast', at: [0, 0], art: sail, loose: 0.3 },
+      { id: 'hat', on: 'head', at: [0, -83], turn: -3, art: hull, loose: 0.5 },
+      ...armParts({ side: 'A', at: [-30, -102], upper, fore, elbow: 46, wrist: 44, skin, hand: 0.5 }),
+    ],
+    moods: {
+      curious: { turn: { ...list(-12), head: 10, waveA: 0, armA: 4, foreA: -70, armB: -92, foreB: -30, telescope: -6 }, show: { sail: 'full', handA: 'open', handB: 'grip' } },
+      tempted: { turn: { ...list(13), head: -6, armA: -30, foreA: -80, armB: -72, foreB: -36, telescope: 20 }, show: { sail: 'full', handA: 'rub', handB: 'grip', telescope: 'short' } },
+      offended: { turn: { ...list(-16), head: 2, waveA: -16, waveB: -26, waveC: -10, armA: 34, foreA: -96, armB: -20, foreB: -40, telescope: 50, pennant: 60 }, show: { sail: 'slack', handA: 'fist', handB: 'grip', telescope: 'short' } },
+      shocked: { turn: { ...list(-20), head: 4, waveA: -34, waveB: -48, waveC: -24, hat: -12, duck: -150, armA: 46, foreA: 22, armB: -60, foreB: -10, telescope: 66, pennant: 180 }, move: { hat: [0, -14], duck: [44, -40] }, show: { sail: 'back', handA: 'spread', handB: 'grip' } },
+      leaving: { turn: { ...list(-24), legB: -40, head: 16, waveA: 8, waveB: 14, armA: 20, foreA: -30, armB: -100, foreB: 6, telescope: -20, pennant: 180 }, show: { sail: 'back', handA: 'away', handB: 'grip' } },
+      delighted: { turn: { ...list(5), head: -8, waveA: -6, armA: -112, foreA: -110, armB: -12, foreB: -76, telescope: 14, pennant: 70 }, show: { sail: 'down', handA: 'cover', handB: 'grip', telescope: 'short' } },
+    },
+    acts: {
+      /** The shop rolls. Nobody else has noticed. He has got used to that. */
+      own: {
+        length: 2.2,
+        beats: [
+          { at: 0, pose: { turn: { ...list(-6), head: 2, armA: 40, foreA: -30, armB: -70, foreB: -20, telescope: 10 }, show: { sail: 'slack', handA: 'spread', handB: 'grip', jaw: 'flat' }, lid: 0, look: [0, 0.9] } },
+          { at: 0.3, hop: 7, pose: { turn: { ...list(-27), head: 14, legB: -44, waveA: -34, waveB: -44, waveC: -20, duck: -30, armA: -20, foreA: -50, armB: -130, foreB: -20, telescope: -50, pennant: 180 }, show: { sail: 'back', handA: 'spread', handB: 'grip', jaw: 'open' }, lid: 0, pupil: 0.6 }, push: { mast: -300, belt: 160 } },
+          { at: 0.85, hop: 9, pose: { turn: { ...list(25), head: -16, legA: 42, waveA: 14, waveB: 24, waveC: 20, duck: 24, armA: 50, foreA: -40, armB: -60, foreB: -20, telescope: 40 }, show: { sail: 'full', handA: 'spread', handB: 'grip', jaw: 'open' }, lid: 0.05, pupil: 0.7 }, push: { mast: 340, belt: -160, tails: 300 } },
+          { at: 1.4, pose: { turn: { ...list(-13), head: 6, armA: -112, foreA: -110, armB: -40, foreB: -50, telescope: 30 }, show: { sail: 'full', handA: 'cover', handB: 'grip', jaw: 'smile' }, lid: 0.55 }, push: { mast: -200, handA: 200 } },
+        ],
+      },
+      /** Land! It is a doormat. */
+      enter: {
+        length: 2.3,
+        beats: [
+          { at: 0, pose: { turn: { ...list(-26), head: 18, waveA: -10, armA: 40, foreA: -40, armB: -104, foreB: -10, telescope: -24, pennant: 0 }, show: { sail: 'full', handA: 'spread', handB: 'grip', jaw: 'flat' }, lid: 0.1, look: [1, -0.4] }, push: { mast: 200 } },
+          { at: 0.55, hop: 10, pose: { turn: { ...list(18), head: -8, waveA: -30, waveB: -40, armA: -40, foreA: -50, armB: -96, foreB: 0, telescope: 4 }, show: { sail: 'full', handA: 'spread', handB: 'grip', jaw: 'open' }, lid: 0, look: [1, 0.2] }, push: { mast: 300, duck: 400, tails: 400 } },
+          { at: 1.2, pose: { turn: { ...list(-11), head: 0, armA: -112, foreA: -110, armB: -30, foreB: -50, telescope: 40, pennant: 70 }, show: { sail: 'down', handA: 'cover', handB: 'grip', telescope: 'short', jaw: 'smile' }, lid: 0.3 }, push: { mast: -260, handA: 260, belt: 120 } },
+        ],
+      },
+    },
+  }
+})()
+
+export const figures: FigureDef[] = [duchess, duchess2, admiral]
