@@ -74,6 +74,12 @@ export interface Scene {
   /** Colours of the surfaces around each cell, as places in `inks`, by the way they look. */
   readonly ink: Uint8Array;
   readonly inks: Rgb[];
+  /**
+   * Where light comes in, three numbers for each: the cells one meets on the way in from the glass. The first lies in front
+   * of the pane and among its bars, the second between them and the room, the third in the room, or −1 if a wall or a
+   * piece of furniture stands there. A roof of glass has no depth, so there the first is −1.
+   */
+  readonly mouths: Int32Array;
 }
 
 /** Pavement, kerb and house fronts: what gets light from a shop window at night. */
@@ -178,7 +184,20 @@ export function createScene({ x, z, nx, nz, outside, spaces, panes, things }: Pl
     }
     if (cover > 0.99) each([ax, ay, az, bx, by, bz], (at) => (kind[at] = SOLID));
   }
-  return { min, size, kind, pass, ink, inks };
+
+  // A door has two panes, one above the other for a part of it, so each place counts once.
+  const mouths = new Map<number, readonly number[]>();
+  for (const { box } of panes) {
+    const axis = thinnest(box);
+    const step = steps[axis] as number;
+    each(above(box, axis), (at) => {
+      const [first, way] = kind[at] === OPEN ? [at, step] : [at - step, -step];
+      if (kind[first] !== OPEN || kind[first - way] !== OUTSIDE) return;
+      const orNone = (place: number) => (kind[place] === OPEN ? place : -1);
+      mouths.set(first, axis === 1 ? [-1, first, orNone(first + way)] : [first, orNone(first + way), orNone(first + 2 * way)]);
+    });
+  }
+  return { min, size, kind, pass, ink, inks, mouths: Int32Array.from([...mouths.values()].flat()) };
 }
 
 /** The axis a flat box looks along. */

@@ -16,10 +16,16 @@ const LOOKED_AT = 14;
 const ENDING = 1.2;
 /** At night eyes in the street take the light of a shop window for more than it is. */
 const OUTDOORS = 2.5;
+/** Share of the mean that the darkest direction still has, as in lightFrom() of the shader. */
+const LEAST = 0.12;
+/** How bright red, green and blue look. */
+const BRIGHT = [0.2126, 0.7152, 0.0722] as const;
+/** The white paint around a window keeps this share of the colour of the sky: it is white by day, and by night the lamps make it warm. */
+const REVEAL = 0.3;
 /** Cells inside walls and furniture get the light in front of them, so many deep. */
 const DEEP = 3;
 
-export function createWriter({ size: [nx, ny, nz], kind, pass }: Scene): Writer {
+export function createWriter({ size: [nx, ny, nz], kind, pass, mouths }: Scene): Writer {
   const count = nx * ny * nz;
   const steps = [1, nx, nx * ny] as const;
   const fills = findFills([nx, ny, nz], kind);
@@ -55,12 +61,46 @@ export function createWriter({ size: [nx, ny, nz], kind, pass }: Scene): Writer 
     }
   }
 
+  /** What a surface in a cell gets that looks along an axis, or against it. As in the shader it is never quite dark. */
+  const toward = (list: ArrayLike<number>, at: number, axis: number, sign: 1 | -1) =>
+    Math.max(sign * (list[at + axis] as number) + (list[at + 3] as number), LEAST * (list[at + 3] as number));
+
+  /**
+   * Daylight counts for more indoors, and somewhere it has to begin to: in the depth of the window. Its bars and all that
+   * lies in front of them have the light of the street. Half way in it is as many times brighter than that as the room is
+   * brighter than half way in, in every direction, so there is no line at which one light ends. The rooms lose nothing:
+   * what is written here is what one sees, the light itself has passed.
+   */
+  function open(outside: readonly number[]): void {
+    for (let m = 0; m < mouths.length; m += 3) {
+      const [first, second, third] = [mouths[m], mouths[m + 1], mouths[m + 2]] as [number, number, number];
+      if (first >= 0) all.set(outside, first * 12);
+      if (second < 0) continue;
+      const room = (third < 0 ? second : third) * 12;
+      for (let colour = 0; colour < 12; colour += 4) {
+        const between = (axis: number, sign: 1 | -1) => Math.sqrt(toward(outside, colour, axis, sign) * toward(all, room + colour, axis, sign));
+        const middle = [0, 0, 0, 0];
+        for (let axis = 0; axis < 3; axis++) {
+          const [ahead, behind] = [between(axis, 1), between(axis, -1)];
+          middle[axis] = (ahead - behind) / 2;
+          middle[3] = (middle[3] as number) + (ahead + behind) / 6;
+        }
+        all.set(middle, second * 12 + colour);
+      }
+      for (let n = second * 12; n < second * 12 + 4; n++) {
+        const grey = BRIGHT.reduce((sum, share, colour) => sum + share * (all[n + colour * 4] as number), 0);
+        for (let colour = 0; colour < 12; colour += 4) all[n + colour] = grey + REVEAL * ((all[n + colour] as number) - grey);
+      }
+    }
+  }
+
   return (light, outside) => {
     for (let at = 0; at < count; at++) {
       if (kind[at] === OPEN) fit(light, at, 1);
       else if (kind[at] === OUTSIDE && outside) all.set(outside, at * 12);
       else if (kind[at] === OUTSIDE) fit(light, at, ends[Math.floor(at / (nx * ny)) * nx + (at % nx)] as number);
     }
+    if (outside) open(outside);
     for (let f = 0; f < fills.length; ) {
       const [at, from] = [(fills[f] as number) * 12, fills[f + 1] as number];
       for (let n = 0; n < 12; n++) {

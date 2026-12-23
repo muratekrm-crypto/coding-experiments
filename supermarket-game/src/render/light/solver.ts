@@ -38,6 +38,9 @@ const LEAST = [0.016, 0.023, 0.046] as const;
 const SOMEHOW = 0.13;
 /** Surfaces throw back this share of what they should when a lamp lights them, or its island would fill the whole room. */
 const OF_LAMPS = 0.42;
+/** The place of a shade: metres around the middle of its lamp, and layers of cells above the one with the lamp in it. */
+const AROUND = 0.5;
+const SHADE = 2;
 /** Lamps of the street, above the kerb. Their light comes in through the windows. */
 const STREET_LAMPS: readonly Triple[] = [[-1.4, 4.2, 3.4], [10.6, 4.2, 3.4], [22.6, 4.2, 3.4]];
 const STREET_LAMP = { colour: [2.6, 1.75, 0.9], reach: 16, above: 0.7 } as const;
@@ -96,6 +99,28 @@ export function createSolver(): Solver & { readonly scene: Scene | null } {
     }
   }
 
+  /**
+   * What a lamp throws up through its shade is for the ceiling. Around the shade itself only light counts that has met a
+   * wall or the ceiling before: otherwise the enamel mirrors a bulb that it hides, and red turns into pink.
+   */
+  function hideUnderShade({ from, to }: Lit): void {
+    if (!scene) return;
+    const { min, size: [nx, ny, nz] } = scene;
+    const total = kernel.floats(totalAt, nx * ny * nz * SIDES * 4);
+    const cells = (axis: 0 | 2, count: number): [number, number] => {
+      const at = (place: number) => Math.min(count, Math.max(0, Math.round((place - min[axis]) / CELL)));
+      return [at(Math.min(from[axis], to[axis]) - AROUND), at(Math.max(from[axis], to[axis]) + AROUND)];
+    };
+    const [[x0, x1], [z0, z1]] = [cells(0, nx), cells(2, nz)];
+    const layer = Math.floor((from[1] - BOTTOM) / UP);
+    for (let k = z0; k < z1; k++) {
+      for (let j = layer; j <= Math.min(layer + SHADE, ny - 1); j++) {
+        const row = (k * ny + j) * nx;
+        total.fill(0, (row + x0) * SIDES * 4, (row + x1) * SIDES * 4);
+      }
+    }
+  }
+
   function result(outside: readonly number[] | null): Colours {
     if (!scene || !write) throw new Error('The solver has no house yet');
     const [nx, ny, nz] = scene.size;
@@ -124,17 +149,18 @@ export function createSolver(): Solver & { readonly scene: Scene | null } {
       return result(sky.outside);
     },
     lamps(lamps, care) {
-      const { bounce: ways, rounds, lamp } = CARE[care];
+      const { bounce: ways, rounds, lamp: samples } = CARE[care];
       call.clear();
       for (const { from, to, colour, reach, above } of lamps) {
         const long = Math.hypot(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
         const points = long > 0.2 ? Math.ceil(long / 0.3) : 1;
         for (let p = 0; p < points; p++) {
           const at = (axis: 0 | 1 | 2) => from[axis] + ((p + 0.5) / points) * (to[axis] - from[axis]);
-          call.lamp(at(0), at(1), at(2), colour[0] / points, colour[1] / points, colour[2] / points, reach, above, lamp, 0);
+          call.lamp(at(0), at(1), at(2), colour[0] / points, colour[1] / points, colour[2] / points, reach, above, samples, 0);
         }
       }
       call.keep(1, 1, 1, sumAt);
+      for (const lamp of lamps) if (lamp.above < 1) hideUnderShade(lamp);
       if (lamps.length > 0) bounce(ways, rounds, OF_LAMPS);
       return result(null);
     },
