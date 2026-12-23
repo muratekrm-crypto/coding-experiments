@@ -33,7 +33,7 @@ export const tricks: TrickDef[] = [
     id: 'loss', name: 'I Sell at a Loss!', set: 'base', type: 'SCHEME', rarity: 'C',
     n: { less: 0.8, closer: 1, times: 1 },
     line: '×{less}  [closer] {closer}  [price][again]',
-    text: '×{less}. {closer} closer. Your next PRICE trick happens {times} more time.',
+    text: '×{less}. {closer} closer. Your next PRICE trick happens {times} more time(s).',
     play(t) { t.mul('less'); t.closer('closer'); t.more('times', 'PRICE') },
   },
   {
@@ -60,7 +60,7 @@ export const tricks: TrickDef[] = [
   {
     id: 'closing', name: 'We Are Closing Early', set: 'base', type: 'PRICE', rarity: 'C', beads: 2,
     n: { add: 90, back: 1 },
-    line: '+{add}  [back] {back}  [bead] 2',
+    line: '+{add}  [back] {back}',
     text: '+{add}. {back} back. Takes 2 beads.',
     play(t) { t.add('add'); t.back('back') },
   },
@@ -114,7 +114,7 @@ export const tricks: TrickDef[] = [
     id: 'thing', name: 'One Last Thing', set: 'base', type: 'SCHEME', rarity: 'U', quick: true,
     n: { beads: 1 },
     line: '[bead] {beads} more',
-    text: 'Quick. This string gets {beads} more bead.',
+    text: 'Quick. This string gets {beads} more bead(s).',
     play(t) { t.beads('beads') },
   },
   {

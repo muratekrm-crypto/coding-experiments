@@ -1,8 +1,4 @@
-import { valueAt } from '../../core/index.ts'
-import type { Hand, TrickDef } from '../../core/index.ts'
-
-/** The number a tile would have that is added behind the last one. */
-const nextNumber = (t: Hand): number => valueAt(t.s, t.lastTile + 1)
+import type { TrickDef } from '../../core/index.ts'
 
 export const tricks: TrickDef[] = [
   {
@@ -21,9 +17,8 @@ export const tricks: TrickDef[] = [
   },
   {
     id: 'unroll', name: 'Unroll Another One', set: 'signatures', type: 'SCHEME', rarity: 'S', once: true,
-    n: { next: { each: 1, per: nextNumber } },
-    line: 'Onto a new [tile] ×{next}',
-    text: 'Once. The carpet gets one tile longer (now ×{next}), and they step onto it.',
+    line: 'Onto a new [tile] ×3 or more',
+    text: 'Once. The carpet gets one tile longer, and they step onto the last tile. The new one is ×3, and 1 more for every tile added before it and every good carpet.',
     play(t) { t.lengthen(); t.go(t.lastTile) },
   },
   {

@@ -12,7 +12,7 @@ export const tricks: TrickDef[] = [
   {
     id: 'plate', name: 'Another Plate', set: 'junk', type: 'SCHEME', rarity: 'C', junk: true, beads: 2,
     n: { closer: 1 },
-    line: '[closer] {closer}  [bead] 2',
+    line: '[closer] {closer}',
     text: '{closer} closer. Takes 2 beads. Gone after. Flipped: {closer} closer.',
     play(t) { t.closer('closer') },
   },
