@@ -137,6 +137,7 @@ export class Hand {
     once(h, h.s.cards[uid]!, pick, { n: 1, of: 1 })
     return { price: h.price, tile: h.tile, out: h.s.out }
   }
+  private times(x: number | string): number { return this.factor(typeof x === 'string' ? this.numbered(x) : x) }
   /** Whole things: steps, glasses, tricks. At half strength rounded up. */
   whole(n: number | string): number {
     const x = this.num(n) * this.strength
@@ -154,7 +155,7 @@ export class Hand {
 
   /** Adds coins: Monday's number, bent by the rules, times inflation and everything so far. */
   add(n: number | string): void { if (!this.mute) add(this, this.num(n)) }
-  mul(x: number | string): void { if (!this.mute) multiply(this, this.factor(typeof x === 'string' ? this.numbered(x) : x)) }
+  mul(x: number | string): void { if (!this.mute) multiply(this, this.times(x)) }
   set(price: number): void { if (!this.mute) setPrice(this, price) }
   /** Puts coins and multiplier back to what they were once. */
   putBack(coins: number, mult: number): void { if (!this.mute) change(this, coins, mult, 'set') }
@@ -187,10 +188,10 @@ export class Hand {
     s.who = s.who ? 0 : 1
   }
   /** In a handshake: this shake pays so many times as much; every later one pays this much more. */
-  pays(times: number): void { if (!this.mute && this.s.shook) this.s.shook.times *= times }
-  paysLater(more: number): void { if (!this.mute && this.s.shook) this.s.shook.later += more }
+  pays(times: number | string): void { if (!this.mute && this.s.shook) this.s.shook.times *= this.times(times) }
+  paysLater(more: number | string): void { if (!this.mute && this.s.shook) this.s.shook.later += this.num(more) * this.strength }
   /** The last call of this customer pays so many times as much, half price too. */
-  callPays(times: number): void { if (!this.mute) this.s.lastPays *= times }
+  callPays(times: number | string): void { if (!this.mute) this.s.lastPays *= this.times(times) }
   /** The one who is not being moved goes to a tile. */
   other(tile: number): void { if (!this.mute) moveOther(this, tile) }
   /** You can reach so many tiles farther with this customer. */
@@ -276,10 +277,11 @@ export class Hand {
     }
   }
   /** One more string at the end. */
-  string(beads: number): void {
+  string(beads: number | string): void {
     if (this.mute) return
-    this.s.strings.push(beads)
-    if (this.emit) this.emit({ e: 'beads', string: this.s.strings.length - 1, from: 0, to: beads, by: this.by })
+    const to = this.whole(beads)
+    this.s.strings.push(to)
+    if (this.emit) this.emit({ e: 'beads', string: this.s.strings.length - 1, from: 0, to, by: this.by })
   }
 
   // ---- marks
