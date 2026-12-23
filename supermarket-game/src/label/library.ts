@@ -7,11 +7,10 @@ import { rgbOf } from './colour';
 import { Press, type Marked, type Printed, type Watch } from './press';
 import { proof } from './proof';
 import { loadFaces, type Context } from './type';
-import type { Goods, Label, LabelBrand } from './types';
+import type { Goods, LabelBrand } from './types';
 
-/** One file per brand, loaded when the first of its labels is wanted: rules in brands/, products in products/. */
-const brandFiles = import.meta.glob<{ brand: LabelBrand }>('./brands/*.ts');
-const labelFiles = import.meta.glob<{ labels: Record<ProductId, Label> }>('./products/*.ts');
+/** What has been drawn for all brands. Loaded when the first label is wanted, and together: many small files are slower. */
+const drawn = () => import('./drawn');
 
 export interface Design {
   brand: LabelBrand;
@@ -26,26 +25,22 @@ export interface Size {
 /** A layer of the texture array. */
 export const CELL: Size = { width: 512, height: 256 };
 
-export function hasLabels(brand: BrandId): boolean {
-  return `./brands/${brand}.ts` in brandFiles && `./products/${brand}.ts` in labelFiles;
+export async function hasLabels(brand: BrandId): Promise<boolean> {
+  const { brandOf, labelsOf } = await drawn();
+  return brandOf(brand) !== undefined && labelsOf(brand) !== undefined;
 }
 
 /** All products that have a label, in the order of the tables. */
 export async function labelled(): Promise<ProductId[]> {
-  const known = new Set<ProductId>();
-  for (const [path, load] of Object.entries(labelFiles)) {
-    const brand = path.slice(path.lastIndexOf('/') + 1, -3);
-    if (hasLabels(brand)) for (const id of Object.keys((await load()).labels)) known.add(id);
-  }
-  return products.all.map(({ id }) => id).filter((id) => known.has(id));
+  const { brandOf, labelsOf } = await drawn();
+  return products.all.filter(({ id, brand }) => brandOf(brand) && labelsOf(brand)?.[id]).map(({ id }) => id);
 }
 
 export async function loadDesign(id: ProductId): Promise<Design> {
   const product = products.get(id);
-  const loadBrand = brandFiles[`./brands/${product.brand}.ts`];
-  const loadLabel = labelFiles[`./products/${product.brand}.ts`];
-  if (!loadBrand || !loadLabel) throw new Error(`Nobody has drawn labels for ${product.brand}`);
-  const [{ brand }, { labels }] = await Promise.all([loadBrand(), loadLabel()]);
+  const { brandOf, labelsOf } = await drawn();
+  const [brand, labels] = [brandOf(product.brand), labelsOf(product.brand)];
+  if (!brand || !labels) throw new Error(`Nobody has drawn labels for ${product.brand}`);
   const label = labels[id];
   if (!label) throw new Error(`Nobody has drawn a label for ${id}`);
   await loadFaces(brand.faces);

@@ -25,7 +25,7 @@ export interface Answer {
 }
 
 async function printed({ product, page, isPlain }: Wish): Promise<ImageBitmap> {
-  if (isPlain || !hasLabels(products.get(product).brand)) {
+  if (isPlain || !(await hasLabels(products.get(product).brand))) {
     for (const face of [NAME, SMALL]) face.url = new URL(face.url, page).href;
     await loadLetters();
     return createImageBitmap(printPlain(product, CLOSE), UPRIGHT);
