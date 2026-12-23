@@ -1,10 +1,9 @@
-"""Strips: one person in consecutive moments, in the light of the game, to judge movement."""
+"""What the game does with a clip for one person, and strips: one person in consecutive moments, to judge movement."""
 import copy
 
 import numpy as np
 
 import body
-from look import Stage
 from person import Person, express, ground, paint, stoop
 from rot import ry
 
@@ -185,27 +184,17 @@ def mouth_at(clip, f, rest):
     return rest if cell == 'rest' else cell
 
 
-def strip(person, clip, frames, out, yaw=90, size=(1500, 330), samples=10, step=None, high=None, props=None, travel=True, rest='rest', stage=None):
-    """yaw 90: seen from the person's right side, walking to the right."""
-    st = stage or Stage(size, samples, wall=-1.8)
-    st.clear()
-    own = fit(person, clip)
-    k = len(frames)
-    high = high or 1.95
-    wide = high * size[0] / size[1]
-    step = step or wide / k
-    g = None
+def strip(stage, person, clip, frames, yaw=90, props=None, rest='rest', wide=8.8, high=1.95):
+    """Puts somebody on a stage in several moments side by side. yaw 90: seen from their right, walking to the right.
+    props: see carried() in props.py."""
+    stage.clear()
+    own, floor = fit(person, clip), person_floor(person)
     for i, f in enumerate(frames):
-        s, m = shape_at(person, own, f)
-        if g is None:
-            g = person_floor(person)
-        x = (i - (k - 1) / 2) * step
-        paint(st, s, (x, -g, 0), mouth_at(clip, f, rest), yaw)
+        at = ((i - (len(frames) - 1) / 2) * wide / len(frames), -floor, 0)
+        paint(stage, shape_at(person, own, f)[0], at, mouth_at(clip, f, rest), yaw)
         if props:
-            props(st, person, own, f, (x, -g, 0), yaw)
-    st.camera((0, high * 0.47, 9.0), (0, high * 0.47, 0), ortho=wide)
-    st.shot(out)
-    return st
+            props(stage, person, own, f, at, yaw)
+    stage.camera((0, high * 0.47, 9.0), (0, high * 0.47, 0), ortho=wide)
 
 
 _floor = {}

@@ -24,8 +24,10 @@ from rot import euler, rx, rz
 
 
 def load(name):
-    """A recipe by its file name; that name is what the game calls the look of a person."""
-    return {**json.load(open(os.path.join(SPECS, name + '.json'))), 'id': name}
+    """A recipe by its file name; that name is what the game calls the look of a person. To try something out: the path of
+    any other file that ends in .json."""
+    path = name if name.endswith('.json') else os.path.join(SPECS, name + '.json')
+    return {**json.load(open(path)), 'id': os.path.basename(path)[:-5]}
 
 
 def shaped(r):
@@ -154,14 +156,10 @@ def _hands(bare):
 
 
 def _item(numbers, kind, more, bun):
-    h = head_of(numbers)
-    if kind == 'spectacles':
-        return items.spectacles(h, **more)
-    if kind == 'spoon':
-        return items.spoon(bun, **more)
-    if kind == 'pencil':
-        return items.pencil(h, **more)
-    raise KeyError(kind)
+    """A function of items.py. `head` and `bun` among its arguments are those of the person."""
+    make = getattr(items, kind)
+    given = dict(head=head_of(numbers), bun=bun)
+    return make(**{k: given[k] for k in inspect.signature(make).parameters if k in given}, **more)
 
 
 def tailor(kind):

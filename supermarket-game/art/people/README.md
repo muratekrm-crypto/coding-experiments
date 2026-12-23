@@ -4,6 +4,7 @@ Everybody in Ternsea is made here: bodies and heads are modelled as soft volumes
 
     python art/people/build.py                      everybody, every clip; checks budgets, writes the pack and tests/art/people.json
     python art/people/build.py --only halloran --out /tmp/greet.wasm
+    python art/people/show.py line /tmp/line.png all          pictures, see below
     npx vitest run tests/art/people.test.mjs         feet that slide, hands that miss, broken weights
 
 `python` is one with `art/requirements.txt` (`$SC_PYTHON`). Finished parts are kept in `art/.cache` (or `$SC_CACHE`) by what they are made from, so a second build takes seconds.
@@ -12,8 +13,31 @@ Everybody in Ternsea is made here: bodies and heads are modelled as soft volumes
 
 1. Read their line in `docs/cast.md`. **One strong silhouette, one odd thing, one warm thing**: broad, a wooden spoon in the bun, an open laugh. If you cannot recognise the outline at 8 m, begin again.
 2. Write `src/data/specs/people/<id>.json`; the fields are in 7.3, `halloran.json` and `fenwick.json` are the examples. Start with `build` and `posture`, then `head`, then hair, clothes last.
-3. Look at them in the light of the game before you turn the next screw: `?stage=furniture&show=people`, face at 1.5 m, whole figure at 3 and at 9 m. Then in `reach_low`, `reach_high`, `carton_walk` and their usual idle clip.
+3. Look at them before you turn the next screw, first as a draft, then in the light of the game (next chapter): the face, the whole figure, the outline in the line-up. Then in `walk_easy`, `reach_low`, `reach_high`, `carton_walk`.
 4. Adults are 5.5 heads tall, with big hands and feet. Eyes are the darkest point of a face and stay small. Nobody stands straight: a posture, uneven brows.
+
+While you try things out, a recipe may lie anywhere: all commands take a path that ends in `.json` in place of a name.
+
+## Looking at people
+
+    python art/people/show.py faces   page.png all                       heads at eye height, from three sides
+    python art/people/show.py figures page.png halloran,fenwick          whole, as they stand and wait, from four sides
+    python art/people/show.py line    page.png all                       side by side, 8 m away, and once more as black shapes
+    python art/people/show.py strip   page.png halloran walk_easy reach_high:90:shelf+packet pay@0,24,40,56:-35:counter
+
+Many people come on one page. **`--draft` first**: a picture takes seconds and needs no render slot, but has no shadows. Without it Cycles draws in a light like that of the shop, as soon as a slot is free. `--far` shows the light version, `--px 400` larger pictures, `--yaws=-28,12` other sides, `--mouth grin` another face. The words of a strip are clip@frames:yaw:props, all but the clip may be left out; `show.py --help` lists the props.
+
+What counts in the end is the game: `?stage=furniture&show=people`, face at 1.5 m, whole figure at 3 and at 9 m, at 9 and at 21 o'clock.
+
+## A new part
+
+Find the nearest thing that exists and copy how it is made.
+
+- **Something they wear or carry on themselves** (a satchel, a key on a string) is a function in `items.py`; its name is the `part` of the recipe, `with` its arguments. Arguments called `head` and `bun` are filled in with those of the person. It returns a `Part`: `rod` bends a round bar along a line, `block` is a box with broken edges, `join` puts pieces together.
+- **Clothes** are functions in `wardrobe.py`, `knitwear.py`, `outdoors.py` or `gowns.py`, found by the same rule. If they have an argument `fine`, it is the number of triangles.
+- **Hair, beards and hats** also stand in the tables `STYLES`, `BEARDS` and `HATS` at the end of their files.
+- Every piece says what moves it: `.hold('spine_03')` fixes it to one joint, `.weigh()` lets it bend with the body below it, as cloth does.
+- `is_far()` is true while the light version is made: leave out what is smaller than a finger.
 
 ## Files
 
@@ -25,11 +49,12 @@ Everybody in Ternsea is made here: bodies and heads are modelled as soft volumes
 | `cloth.py` | sewing: seams, hems, buttons, cloth coordinates, the light version |
 | `wardrobe.py` | shirt, trousers, apron, shoes, boots, bow tie, and what garments leave free or hide of each other |
 | `knitwear.py`, `outdoors.py`, `gowns.py`, `headwear.py` | jumper and cardigan; coat, jacket and boiler suit; dress, skirt and legs; caps, hats and scarves |
-| `items.py` | spectacles, spoon, pencil |
+| `items.py` | spectacles, spoon, pencil, and what such things are made of |
 | `person.py`, `build.py` | recipe to parts; parts and clips to the pack |
 | `clips/act.py`, `acts.py`, `walk.py` | the acting bench, all clips, all walks |
-| `strip.py`, `props.py`, `look.py` | what a clip looks like on a person; pictures in Cycles with the light of the game (they wait for a render slot) |
-| `clips/retarget.py`, `glb.py`, `puppet.py` | clips of other libraries on our skeleton, to compare |
+| `strip.py` | what the game does with a clip for one person: feet that stand, hands that arrive |
+| `show.py`, `look.py`, `sketch.py`, `props.py` | pictures: the command, the stage in Cycles, the stage for drafts, things in the hands |
+| `compare.py`, `clips/retarget.py`, `glb.py`, `puppet.py` | our clips beside those of the free libraries (`tools/fetch-sources.mjs`), to judge pace and weight |
 
 ## The wardrobe
 

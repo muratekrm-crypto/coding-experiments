@@ -177,6 +177,7 @@ def check(recipe, height, eyes):
 
 def put_person(blocks, meshes, name):
     recipe = load(name)
+    name = recipe['id']
     near = Person(recipe)
     parts, count = [], [0, 0]
     for o in orders(recipe):
@@ -227,7 +228,7 @@ def proofs(people):
 
 def main():
     ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ask.add_argument('--only', help='names of recipes, with commas')
+    ask.add_argument('--only', help='names or paths of recipes, with commas')
     ask.add_argument('--out', default=os.path.join(ROOT, 'public', 'packs', 'people.wasm'))
     ask.add_argument('--jobs', type=int, default=3)
     a = ask.parse_args()
@@ -246,7 +247,9 @@ def main():
     blocks, meshes, wrong = Blocks(), {}, []
     about, people = {}, {}
     for name in names:
-        about[name], (near, far), bad, people[name] = put_person(blocks, meshes, name)
+        one, (near, far), bad, person = put_person(blocks, meshes, name)
+        name = person.recipe['id']
+        about[name], people[name] = one, person
         wrong += bad
         print(f'{name:14} near {near:5}  far {far:5}  {about[name]["height"]} m, eyes at {about[name]["eyes"]} m')
     clips = {name: put_clip(blocks, acts.make(name)) for name in acts.CLIPS}
@@ -255,7 +258,7 @@ def main():
     size = write_pack(a.out, 'people', 'people', blocks.all(), dict(meshes=meshes, rig=rig_meta(), fps=FPS, mouths=CELLS, clips=clips, people=about))
     if not a.only:
         with open(os.path.join(ROOT, 'tests', 'art', 'people.json'), 'w') as f:
-            json.dump(proofs({n: people[n] for n in names[:2]}), f, separators=(',', ':'))
+            json.dump(proofs(dict(list(people.items())[:2])), f, separators=(',', ':'))
             f.write('\n')
     print(f'{len(names)} people, {len(meshes)} parts, {len(clips)} clips: {size / 1e6:.2f} MB')
 

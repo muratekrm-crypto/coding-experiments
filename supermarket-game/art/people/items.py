@@ -1,4 +1,5 @@
-"""Things people wear on themselves: spectacles, a spoon through the bun, a pencil behind the ear."""
+"""Things people wear on themselves: spectacles, a spoon through the bun, a pencil behind the ear. The first two functions
+are what such things are made of."""
 import numpy as np
 
 from cloth import Part, is_far, join
@@ -55,6 +56,37 @@ def rod(points, radius, sides=5, per=1, mat='metal', slot=1, caps=True, closed=F
     if bad.mean() > 0.5:
         t = t[:, ::-1]
     return Part(v, t, n, None, mat, slot)
+
+
+def block(w, h, d, bevel=0.006, y=0.0, mat='cloth', slot=1):
+    """A box with broken edges, standing on y."""
+    b = bevel
+    x, z = w / 2, d / 2
+    v, t = [], []
+    faces = [((0, 0, 1), (1, 0, 0), (0, 1, 0)), ((0, 0, -1), (-1, 0, 0), (0, 1, 0)), ((1, 0, 0), (0, 0, -1), (0, 1, 0)),
+             ((-1, 0, 0), (0, 0, 1), (0, 1, 0)), ((0, 1, 0), (1, 0, 0), (0, 0, -1)), ((0, -1, 0), (1, 0, 0), (0, 0, 1))]
+    half = np.array([x, h / 2, z])
+    for n, u, w_ in faces:
+        n, u, w_ = map(np.array, (n, u, w_))
+        c = n * half
+        a, e = u * (np.abs(half @ np.abs(u)) - b), w_ * (np.abs(half @ np.abs(w_)) - b)
+        k = len(v)
+        v += [c - a - e, c + a - e, c + a + e, c - a + e]
+        t += [[k, k + 1, k + 2], [k, k + 2, k + 3]]
+    v = np.array(v)
+    # bevels: join the corners of neighbouring faces by a hull
+    from scipy.spatial import ConvexHull
+    q = ConvexHull(v)
+    t = q.simplices.copy()
+    c = v[t]
+    n = np.cross(c[:, 1] - c[:, 0], c[:, 2] - c[:, 0])
+    bad = np.sum(n * c.mean(1), 1) < 0
+    t[bad] = t[bad][:, ::-1]
+    c = v[t]
+    n = np.cross(c[:, 1] - c[:, 0], c[:, 2] - c[:, 0])
+    n /= np.linalg.norm(n, axis=1, keepdims=True)
+    p = c.reshape(-1, 3) + [0, h / 2 + y, 0]
+    return Part(p, np.arange(len(p)).reshape(-1, 3), np.repeat(n, 3, 0), None, mat, slot)
 
 
 def spectacles(head, size=1.0, kind='round', slot=1, low=0.0, out=0.0, segments=14, sides=3, glass=False, bar=0.0021):
