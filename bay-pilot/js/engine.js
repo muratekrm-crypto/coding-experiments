@@ -42,7 +42,7 @@ export class Engine {
     const idx = this.index = await (await load(abs('data/index.json'))).json(); const w = this.worker = new DataWorker(); let done = 0; const total = 5; const step = (label) => progress(++done / total, label); this.grids = {};
     const names = ['hi', 'core', 'far']; await Promise.all(names.map(async n => { const g = idx.dem[n], r = await w.run('dem', { url: abs(`data/dem/${n}.png`), g, name: n }); this.grids[n] = { ...g, data: r.data }; step('Arazi'); }));
     this.terrain = new Terrain(this.grids); this.scene.add(this.terrain.init(this.renderer, { useHi: this.q.useHi, r0: this.q.terrainR0 }));
-    this.clip = new Clipmap(this.renderer, idx.img.map(([res, x, z]) => ({ res, x, z, f: `data/img/${res}_${x}_${z}.webp` })), abs('./'), { size: this.q.clip, levels: this.q.clip < 2048 ? 10 : 9, aniso: this.q.aniso, cache: this.touch ? 5 : 8, loads: this.touch ? 3 : 4 });
+    this.clip = new Clipmap(this.renderer, idx.img.map(([res, x, z]) => ({ res, x, z, f: `data/img/${res}_${x}_${z}.webp` })), abs('./'), { size: this.q.clip, levels: this.q.clip < 2048 ? 10 : 9, aniso: this.q.aniso, cache: this.touch ? 5 : 8, loads: this.touch ? 3 : 4, keep: this.touch ? 32 : 96 });
     this.city = new City(this.renderer, this.q); this.scene.add(this.city.group);
     for (const c of this.shadows.c) { c.city = this.city.shadowView(); c.scene.add(c.city); if (c.i > 0) { c.terrain = this.terrain.shadowView(); c.scene.add(c.terrain); } }
     this.ready = true; step('Şehir'); return this;
@@ -93,7 +93,7 @@ export class Engine {
     const r = this.renderer; r.info.reset(); this.time += dt; U.uTime.value = this.time; this.resize(); this.camera(); const cam = this.pos;
     this.atmo.update(dt); const S = U.uSunCol.value, k = this.atmo.skyUp || [2, 2, 2]; // white walls facing the sun must not burn out, however dark the rest is
     this.pipe.maxE = Math.min(7, 6 / Math.max(S.x * 0.21 + S.y * 0.72 + S.z * 0.07 + k[0] * 0.21 + k[1] * 0.72 + k[2] * 0.07, 1e-3)); this.pipe.mA.uniforms.uQ.value.x = Math.min(this.pipe.maxE, 0.33 * Math.pow(14 / Math.max(this.atmo.illum, 1e-4), 0.75)); this.sky.mat.uniforms.uSunE.value.copy(this.atmo.sunE);
-    this.clip.update(cam.x, cam.z); this.clip.flush(this.warm ? 40 : 5); this.streamCity(); for (const s of this.systems) s.update?.(dt, cam, this);
+    this.clip.eager = this.warm; this.clip.update(cam.x, cam.z); this.clip.flush(this.warm ? 40 : 5); this.streamCity(); for (const s of this.systems) s.update?.(dt, cam, this);
     this.shadows.update(cam, this.f, (c, fr) => { if (c.terrain) this.terrain.select(c.terrain, fr, cam, 0); this.city.selectShadow(c.city, fr, cam, c.i); for (const s of this.systems) s.shadow?.(c, fr, cam, this); }, this.focus);
     this.stats = { patches: this.terrain.select(this.terrain.mesh, this.frustum, cam), blocks: this.city.select(this.frustum, cam) }; for (const s of this.systems) s.view?.(this.frustum, cam, this);
     r.setRenderTarget(this.pipe.main); r.setClearColor(0, 1); r.render(this.scene, this.cam);
