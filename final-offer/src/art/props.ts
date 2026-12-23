@@ -189,3 +189,16 @@ export function prop(name: PropName, dye?: Dye): Art {
   if (!art) kept.set(key, (art = glue(draw(dye))))
   return art
 }
+
+// ---- parts for goods: metals, sticks and hoops
+
+export const brass: Dye = ['#ffcf3f', '#c8720f']
+export const silver: Dye = ['#f6f8ff', '#a9b3d6']
+/** What a window, a lens or a bulb looks like with a lamp behind it. */
+export const lit: Dye = ['#fffbe0', '#ffd873']
+
+/** A stick or a wire through points `[x, y, radius]`. */
+export const rod = (dye: Dye, bone: [number, number, number][], ink = 2.8): Sheet => ({ d: limb(bone), dye, ink })
+
+/** An upright hoop, `thick` from edge to edge. */
+export const hoop = (dye: Dye, x: number, y: number, rx: number, ry: number, thick: number, ink = 3): Sheet => ({ d: `${oval(x, y, rx, ry)}${oval(x, y, rx - thick, ry - thick)}`, dye, ink })
