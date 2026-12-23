@@ -2,7 +2,7 @@
 
 Everything that has to be done, in order, with proof for each step. A new session can carry on from this file alone: read `brief.md`, then this file from the top, then continue with the first open task whose dependencies are done.
 
-**Now:** milestone 1, foundation. A01 to A05, A08, A09, A10, A11, A13, A14, A15, A16, B02, B03, B13 and the first part of B12 are done; merged in a state others can build on: A06 (skeleton, 33 clips, Greet and Fenwick; wardrobe and other bodies follow) A07 (people walk, reach, take, pay; a last look with real goods follows) and B06 (the player's hands with 30 actions in a first form, `ctx.view.hands`, architecture 7.13; each is still being judged and improved). Running since 23 December 2026: A03b, A06, A07, A12, B01, B04, B06, B08, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, B01 to B19, C01 to C19, D01 to D19, E01 to E18, F01 to F12, A03b, G01 to G14, H01 to H19, I01 to I15 and J01 to J17 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, E01 to E03 `E01-03.md`, E15 to E17 `E15-17.md`, F09 and F10 `F09-10.md`, G07 and G08 `G07-08.md`, G11 to G13 `G11-13.md`, H06 and H07 `H06-07.md`, H11 to I14 in pairs and threes, all of J in `J.md`, all reviews use `critic.md`). Those of milestones 2 to 9 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
+**Now:** milestone 1, foundation. A01 to A05, A08, A09, A10, A11, A13, A14, A15, A16, B02, B03, B13 and the first part of B12 are done; merged in a state others can build on: A06 (skeleton, 33 clips, Greet and Fenwick; wardrobe and other bodies follow) A07 (people walk, reach, take, pay; a last look with real goods follows) and B06 (the player's hands with 30 actions in a first form, `ctx.view.hands`, architecture 7.13; each is still being judged and improved). Running since 23 December 2026: A03b, A18, A06, A07, A12, B01, B04, B06, B08, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, B01 to B19, C01 to C19, D01 to D19, E01 to E18, F01 to F12, A03b, G01 to G14, H01 to H19, I01 to I15 and J01 to J17, A18 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, E01 to E03 `E01-03.md`, E15 to E17 `E15-17.md`, F09 and F10 `F09-10.md`, G07 and G08 `G07-08.md`, G11 to G13 `G11-13.md`, H06 and H07 `H06-07.md`, H11 to I14 in pairs and threes, all of J in `J.md`, all reviews use `critic.md`). Those of milestones 2 to 9 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
 **Decided while building:** prices belong to products, not to slots (A01). Boxes show front and right side on their label picture and repeat them behind (`LabelArea` in `src/data/types.ts`). Whatever is ordered before going to bed arrives next morning, every day of the week (A10). A product id is brand + name.
 **Published build:** none yet. *(Artifact link, slug and version go here.)*
 
@@ -151,6 +151,12 @@ Level 3 · after: A12, A13 · **todo**
 **Goal.** The machines that play: day player through the API, driver with real mouse and keyboard, bots with three characters that run weeks without graphics, strips, budget check, milestone picture set, publish check against the rules in `architecture.md` 8.
 **Files.** `tools/{day,hands,bots,strip,perf,publish-check}.mjs`, `tools/bots/**`, `tests/tools/**`.
 **Check.** Each tool runs and fails when it should: a planted leak, a planted silent action, a file type that is not served, a bot that goes broke.
+
+#### A18 Names
+Level 1 · after: none · **doing**
+**Goal.** Every invented name checked against real companies and brands, thoroughly, before the first build is published; replacements for those that exist (*Nonna Pia* and *Kettleby* do).
+**Files.** `docs/names.md`.
+**Check.** Every name a player can see is in the table; ten names picked by the lead lead to the same verdict. The lead decides and renames, ids included, while no saved shop of a player exists.
 
 ## B. Slice at final quality
 
