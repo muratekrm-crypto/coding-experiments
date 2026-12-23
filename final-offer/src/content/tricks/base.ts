@@ -47,7 +47,7 @@ export const tricks: TrickDef[] = [
     id: 'whisper', name: 'Lower Your Voice', set: 'base', type: 'CHARM', rarity: 'C',
     n: { closer: 1, add: 30 },
     line: '[closer] {closer}  +{add}',
-    text: '{closer} closer, then +{add}. A number they bring home multiplies this as well.',
+    text: '{closer} closer. +{add}.',
     play(t) { t.closer('closer'); t.add('add') },
   },
   {
@@ -68,14 +68,14 @@ export const tricks: TrickDef[] = [
     id: 'cousin', name: 'My Cousin Sells It for Double', set: 'base', type: 'PRICE', rarity: 'C',
     n: { add: { each: 20, per: (t) => t.tile, sign: 'tile' }, back: 1 },
     line: '+{add}  [back] {back}',
-    text: '+{add.each} for each tile between them and the counter (now +{add}). Then {back} back.',
+    text: '+{add.each} for every step between them and the counter (now +{add}). Then {back} back.',
     play(t) { t.add('add'); t.back('back') },
   },
   {
     id: 'hold', name: 'Hold This for a Second', set: 'base', type: 'CHARM', rarity: 'C',
     n: { add: 30 },
     line: '+{add}  [stay]',
-    text: '+{add}. They cannot leave on this string, not even from the doorstep.',
+    text: '+{add}. They cannot leave on this string.',
     play(t) { t.add('add'); t.stay() },
   },
   {

@@ -182,7 +182,7 @@ describe('Doorstep', () => {
     expect(holding('halfway', { tile: 1 }).play('halfway').price).toBe(120)
   })
 
-  it('Slam the Counter: +50. 2 back. If they then stand on the doorstep, they cannot leave on this string.', () => {
+  it('Slam the Counter: +50. 2 back. They cannot leave on this string.', () => {
     const t = table({ hand: ['slam', 'nod', 'silly', 'nod', 'nod'], tile: 3 }).play('slam')
     expect([t.gain, t.tile]).toEqual([50, 5])
     expect(t.play('silly').tile).toBe(5)
@@ -190,9 +190,11 @@ describe('Doorstep', () => {
     expect(t.play('nod').phase).toBe('last')
   })
 
-  it('Slam the Counter elsewhere holds nobody, and from tile 4 it is one step too many', () => {
-    expect(holding('slam', { tile: 2 }).play('slam').s.marks.stay).toBe(false)
-    expect(holding('slam', { tile: 4 }).play('slam').phase).toBe('last')
+  it('Slam the Counter from tile 4 or 5 leaves them on the doorstep', () => {
+    for (const tile of [4, 5]) {
+      const t = holding('slam', { tile }).play('slam')
+      expect([t.tile, t.phase]).toEqual([5, 'talk'])
+    }
   })
 
   it('Run After Them: home. Takes every bead left on this string.', () => {
@@ -374,7 +376,7 @@ const expected: Record<string, string[]> = {
   go: ['100 5', '100 out', '100 4', '100 5', '300 5', '140 0', '100 out', '100 out'],
   holding: ['140 2', '180 2', '120 2', '120 2', '1050 2', '140 2', '180 2', '200 2'],
   halfway: ['100 1', '140 0', '100 1', '100 1', '300 1', '100 3', '140 0', '200 1'],
-  slam: ['150 4', '200 out', '125 3', '125 4', '1238 4', '210 0', '200 out', '100 out'],
+  slam: ['150 4 stay', '200 5 stay', '125 3 stay', '125 4 stay', '1238 4 stay', '210 0 stay', '200 5 stay', '100 out'],
   run: ['140 0', '140 0', '140 0', '140 0', '420 0', '140 0', '140 0', '240 0'],
   goodbye: ['100 1', '140 0', '100 1', '100 1', '300 1', '100 3', '140 0', '200 1'],
   remember: ['100 2 farther 1', '100 2 farther 2', '100 2 farther 1', '100 2 farther 1', '300 2 farther 1', '100 2 farther 1', '100 2 farther 2', '200 2'],

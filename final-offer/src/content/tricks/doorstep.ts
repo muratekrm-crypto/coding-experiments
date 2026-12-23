@@ -29,12 +29,12 @@ export const tricks: TrickDef[] = [
   {
     id: 'slam', name: 'Slam the Counter', set: 'doorstep', type: 'PRICE', rarity: 'C',
     n: { add: 50, back: 2 },
-    line: '+{add}  [back] {back}  [door]: [stay]',
-    text: '+{add}. {back} back. If they then stand on the doorstep, they cannot leave on this string.',
+    line: '+{add}  [back] {back}  [stay]',
+    text: '+{add}. {back} back. They cannot leave on this string.',
     play(t) {
+      t.stay()
       t.add('add')
       t.back('back')
-      if (t.onDoorstep) t.stay()
     },
   },
   {
