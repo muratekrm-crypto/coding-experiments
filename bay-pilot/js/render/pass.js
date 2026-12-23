@@ -13,8 +13,8 @@ export function fsMaterial(frag, uniforms = {}, opts = {}) {
     uniforms: { uFarZ: { value: 0 }, ...uniforms }, depthTest: false, depthWrite: false, ...opts,
   });
 }
-export function runPass(renderer, material, target = null) {
-  mesh.material = material; renderer.setRenderTarget(target); renderer.render(scene, cam);
+export function runPass(renderer, material, target = null, layer = 0) {
+  mesh.material = material; renderer.setRenderTarget(target, layer); renderer.render(scene, cam);
 }
 export const rt = (w, h, o = {}) => new THREE.WebGLRenderTarget(w, h, {
   type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,

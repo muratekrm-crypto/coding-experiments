@@ -5,6 +5,8 @@ import { unpackPNG, decodeHeights } from '../core/pack.js';
 import { decodeCity } from '../world/citydata.js';
 import { scatterTrees } from '../world/treedata.js';
 import { decodeRoads } from '../world/roaddata.js';
+import { decodeStreets } from '../world/streetdata.js';
+import { buildHouses } from '../world/housework.js';
 
 const get = async url => (await load(url)).arrayBuffer();
 const dem = {};
@@ -13,8 +15,10 @@ const ground = (x, z) => { for (const k of ['hi', 'core', 'far']) if (dem[k]) { 
 
 export const jobs = {
   async dem({ url, g, name }) { const data = decodeHeights(await unpackPNG(await get(url)), g.w, g.h), copy = data.slice(); dem[name] = { ...g, data: copy }; return [{ data }, [data.buffer]]; },
-  async city({ url }) { const r = decodeCity(await unpackPNG(await get(url))); return [r, r.transfer]; },
+  async city({ url }) { const r = decodeCity(await unpackPNG(await get(url)), ground); return [r, r.transfer]; },
   async trees({ url, fx, fz }) { const r = scatterTrees(await unpackPNG(await get(url)), fx, fz, ground); return [r, [r.data.buffer, r.blocks.buffer]]; },
   async roads({ url, share }) { const r = decodeRoads(await unpackPNG(await get(url)), ground, share); return [r, r.transfer]; },
+  async streets({ url, fx, fz }) { const r = decodeStreets(await unpackPNG(await get(url)), fx, fz); return [r, r.transfer]; },
+  async houses(a) { const r = buildHouses(a, ground); return [r, [r.P.buffer, r.N.buffer, r.Q.buffer, r.M.buffer]]; },
   async bytes({ url }) { const b = await unpackPNG(await get(url)); return [{ data: b }, [b.buffer]]; },
 };

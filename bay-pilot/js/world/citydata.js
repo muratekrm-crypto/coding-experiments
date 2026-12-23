@@ -2,14 +2,15 @@
 // share one idea: every primitive is a single RGBA32UI texel, and an instance
 // draws a whole block of 64 of them, so the city needs only a few draw calls.
 import earcut from '../../vendor/earcut.js';
+import { planBox, planPoly } from './plan.js';
 
 export const BLOCK = 64, CHUNK = 1024;
 const HALF = 512;
 
-// box texel : x|z (1/32 m) , width|depth|height|seed , base(0.1 m)|yaw<<16|roof<<26|style<<28 , ax colour noise
-// wall texel: x0|z0 , x1|z1 (1/16 m, +512 m bias) , base|height (0.1 m) , run(0.25 m)|style<<16|seed<<19|part<<24
+// box texel : x|z (1/32 m) , width|depth|height|seed , base(0.1 m)|yaw<<16|roof<<26|style<<28 , plan (plan.js)
+// wall texel: x0|z0 , x1|z1 (1/16 m, +512 m bias) , base|height (0.1 m) , plan with place along the outline<<18 and courtyard<<23
 // roof texel: three corners as x|z (1/16 m, +512 m bias) , top (0.1 m)|style<<16|seed<<19|height(2 m)<<24
-export function decodeCity(u8) {
+export function decodeCity(u8, ground) {
   const dv = new DataView(u8.buffer, u8.byteOffset), nC = dv.getUint32(0, true), ch = []; let p = 4, nB = 0;
   for (let i = 0; i < nC; i++, p += 12) { const c = { x: dv.getInt16(p, true) * CHUNK, z: dv.getInt16(p + 2, true) * CHUNK, n: dv.getUint16(p + 4, true), np: dv.getUint16(p + 6, true), pb: dv.getUint32(p + 8, true) }; nB += c.n; ch.push(c); }
   const col = []; for (const k of [3, 3, 1, 1, 2, 1, 2, 1]) { const c = []; for (let j = 0; j < k; j++) { c.push(u8.subarray(p, p + nB)); p += nB; } col.push(c); }
@@ -26,7 +27,7 @@ export function decodeCity(u8) {
     for (let i = 0; i < c.n; i++, k++) {
       x += zz(col[0][0][k] | col[0][1][k] << 8 | col[0][2][k] << 16); z += zz(col[1][0][k] | col[1][1][k] << 8 | col[1][2][k] << 16); b += zz(col[6][0][k] | col[6][1][k] << 8);
       const w = col[2][0][k], d = col[3][0][k], a = col[4][0][k] | col[4][1][k] << 8, h = col[5][0][k], seed = col[7][0][k], X = x / 32, Z = z / 32, r = Math.hypot(w, d) / 8, base = b / 10 - 20;
-      const it = [X - r, X + r, Z - r, Z + r, base, base + h / 4 + 4, (x | z << 16) >>> 0, (w | d << 8 | h << 16 | seed << 24) >>> 0, (b | (a & 1023) << 16 | (a >> 10 & 3) << 26 | (a >> 13 & 7) << 28) >>> 0, 0];
+      const it = [X - r, X + r, Z - r, Z + r, base, base + h / 4 + 4, (x | z << 16) >>> 0, (w | d << 8 | h << 16 | seed << 24) >>> 0, (b | (a & 1023) << 16 | (a >> 10 & 3) << 26 | (a >> 13 & 7) << 28) >>> 0, planBox(a >> 13 & 7, seed, c.x + X, c.z + Z, w / 4, d / 4, h / 4, a >> 10 & 3, (a >> 13 & 7) < 3 && ground ? ground(c.x + X + Math.sin((a & 1023) * Math.PI / 512) * d / 8, c.z + Z + Math.cos((a & 1023) * Math.PI / 512) * d / 8) - base : 0)];
       (h >= 56 || w * d > 9600 ? far : near).push(it);
     }
     push('box', 0, c.x, c.z, near); push('box', 1, c.x, c.z, far);
@@ -37,13 +38,13 @@ export function decodeCity(u8) {
     while (p < end) {
       const ss = u8[p++], style = ss & 7, seed = ss >> 3, bq = u8[p] | u8[p + 1] << 8, hq = u8[p + 2] | u8[p + 3] << 8; p += 4; const nR = vi(); let x = 0, z = 0; const pts = [], holes = [];
       const base = bq / 10 - 20, top = base + hq / 10, F = hq > 130 ? 1 : 0; let bx0 = 1e9, bx1 = -1e9, bz0 = 1e9, bz1 = -1e9;
-      for (let r = 0; r < nR; r++) {
+      let plan = 0; for (let r = 0; r < nR; r++) {
         const n = vi(), s = pts.length / 2; if (r) holes.push(s); for (let i = 0; i < n; i++) { x += zz(vi()); z += zz(vi()); pts.push(x / 8, z / 8); }
-        let run = 0;
+        if (!r) { let q = 0; for (let i = 0; i < n; i++) { const j = (i + 1) % n; q += pts[i * 2] * pts[j * 2 + 1] - pts[j * 2] * pts[i * 2 + 1]; } plan = planPoly(style, seed, c.x + pts[0], c.z + pts[1], hq / 10, Math.abs(q) / 2); }
         for (let i = 0; i < n; i++) { // rings are wound so the outside is on a fixed side
           const j = (i + 1) % n, ax = pts[(s + i) * 2], az = pts[(s + i) * 2 + 1], cx = pts[(s + j) * 2], cz = pts[(s + j) * 2 + 1], L = Math.hypot(cx - ax, cz - az);
           if (ax < bx0) bx0 = ax; if (ax > bx1) bx1 = ax; if (az < bz0) bz0 = az; if (az > bz1) bz1 = az;
-          if (L > 0.2) wall[F].push([Math.min(ax, cx), Math.max(ax, cx), Math.min(az, cz), Math.max(az, cz), base, top, E(ax, az), E(cx, cz), (bq | hq << 16) >>> 0, (Math.min(65535, Math.round(run * 4)) | style << 16 | seed << 19 | (r ? 1 : 0) << 24) >>> 0]); run += L;
+          if (L > 0.2) wall[F].push([Math.min(ax, cx), Math.max(ax, cx), Math.min(az, cz), Math.max(az, cz), base, top, E(ax, az), E(cx, cz), (bq | hq << 16) >>> 0, (plan | (i & 31) << 18 | (r ? 1 : 0) << 23) >>> 0]);
         }
       }
       if (pts.length >= 6) { let t = []; try { t = earcut(pts, holes); } catch { /* broken outline */ }
@@ -52,7 +53,7 @@ export function decodeCity(u8) {
         let A = 0, mx = 0, mz = 0, bl = 0, ya = 0; const m = holes.length ? holes[0] : pts.length / 2;
         for (let i = 0; i < m; i++) { const j = (i + 1) % m, ax = pts[i * 2], az = pts[i * 2 + 1], cx = pts[j * 2], cz = pts[j * 2 + 1], q = ax * cz - cx * az, L = Math.hypot(cx - ax, cz - az); A += q; mx += (ax + cx) * q; mz += (az + cz) * q; if (L > bl) { bl = L; ya = Math.atan2(cx - ax, cz - az); } }
         const gx = mx / (3 * A), gz = mz / (3 * A), side = Math.sqrt(Math.abs(A) / 2) * (0.34 + (seed % 5) * 0.05), ha = 3 + seed % 4;
-        if (gx > 1 && gz > 1 && gx < 1023 && gz < 1023) { const w = Math.min(255, Math.round(side * 4)), d = Math.min(255, Math.round(side * (0.7 + (seed % 3) * 0.2) * 4)), yq = Math.round(((ya + 2 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI) * 1024) & 1023; extra.push([gx - side, gx + side, gz - side, gz + side, top, top + ha, (Math.round(gx * 32) | Math.round(gz * 32) << 16) >>> 0, (w | d << 8 | ha * 4 << 16 | seed << 24) >>> 0, ((bq + hq) | yq << 16 | 4 << 28) >>> 0, 0]); }
+        if (gx > 1 && gz > 1 && gx < 1023 && gz < 1023) { const w = Math.min(255, Math.round(side * 4)), d = Math.min(255, Math.round(side * (0.7 + (seed % 3) * 0.2) * 4)), yq = Math.round(((ya + 2 * Math.PI) % (2 * Math.PI)) / (2 * Math.PI) * 1024) & 1023; extra.push([gx - side, gx + side, gz - side, gz + side, top, top + ha, (Math.round(gx * 32) | Math.round(gz * 32) << 16) >>> 0, (w | d << 8 | ha * 4 << 16 | seed << 24) >>> 0, ((bq + hq) | yq << 16 | 7 << 28) >>> 0, (4 | 15 << 5 | 29 << 9 | 1 << 14 | 1 << 16) >>> 0]); }
       }
       if (hq > 250) colliders.push(c.x + bx0, c.z + bz0, c.x + bx1, c.z + bz1, base, top);
     }

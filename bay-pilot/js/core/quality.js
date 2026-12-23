@@ -2,14 +2,14 @@
 import { clamp } from './geo.js';
 // ao: taps of the corner shading, mp: most pixels (in millions) drawn in 3D
 export const PRESETS = {
-  low: { name: 'Düşük', samples: 2, mp: 1.6, ao: 0, shadowRes: 1024, shadowEvery: [1, 2, 4, 12], terrainR0: 800, useHi: true, aniso: 6, clip: 1536, nearCity: 3000, farCity: 16000, nearShadow: 1000, cityRows: [900, 704, 480], loadR: 10000, treeDist: 1500, treeRows: 500, cloudDiv: 4, cloudSteps: 18, noise3: 32, lights: 0.4, cars: 250, gauge: 256 },
-  medium: { name: 'Orta', samples: 4, mp: 2.6, ao: 8, shadowRes: 1536, shadowEvery: [1, 1, 3, 9], terrainR0: 950, useHi: true, aniso: 8, clip: 2048, nearCity: 4800, farCity: 24000, nearShadow: 2000, cityRows: [1280, 1024, 704], loadR: 15000, treeDist: 2300, treeRows: 900, cloudDiv: 3, cloudSteps: 28, noise3: 64, lights: 0.7, cars: 500, gauge: 384 },
-  high: { name: 'Yüksek', samples: 4, mp: 4.2, ao: 10, shadowRes: 2048, shadowEvery: [1, 1, 2, 6], terrainR0: 1150, useHi: true, aniso: 12, clip: 2048, nearCity: 7500, farCity: 34000, nearShadow: 3200, cityRows: [1408, 1088, 768], loadR: 24000, treeDist: 3600, treeRows: 1600, cloudDiv: 2, cloudSteps: 40, noise3: 64, lights: 1, cars: 900, gauge: 512 },
-  ultra: { name: 'Çok yüksek', samples: 4, mp: 8.4, ao: 14, shadowRes: 3072, shadowEvery: [1, 1, 1, 4], terrainR0: 1500, useHi: true, aniso: 16, clip: 2048, nearCity: 11000, farCity: 45000, nearShadow: 5500, cityRows: [1408, 1088, 768], loadR: 40000, treeDist: 5200, treeRows: 2400, cloudDiv: 2, cloudSteps: 64, noise3: 96, lights: 1, cars: 1400, gauge: 512 },
+  low: { name: 'Düşük', samples: 2, mp: 1.6, ao: 0, shadowRes: 1024, shadowEvery: [1, 2, 4, 12], terrainR0: 800, useHi: true, aniso: 6, clip: 1536, nearCity: 3000, houseR: 260, farCity: 16000, nearShadow: 1000, cityRows: [900, 704, 480], loadR: 10000, treeDist: 1500, treeRows: 500, cloudDiv: 4, cloudSteps: 18, noise3: 32, lights: 0.4, cars: 250, gauge: 256 },
+  medium: { name: 'Orta', samples: 4, mp: 2.6, ao: 8, shadowRes: 1536, shadowEvery: [1, 1, 3, 9], terrainR0: 950, useHi: true, aniso: 8, clip: 2048, nearCity: 4800, houseR: 460, farCity: 24000, nearShadow: 2000, cityRows: [1280, 1024, 704], loadR: 15000, treeDist: 2300, treeRows: 900, cloudDiv: 3, cloudSteps: 28, noise3: 64, lights: 0.7, cars: 500, gauge: 384 },
+  high: { name: 'Yüksek', samples: 4, mp: 4.2, ao: 10, shadowRes: 2048, shadowEvery: [1, 1, 2, 6], terrainR0: 1150, useHi: true, aniso: 12, clip: 2048, nearCity: 7500, houseR: 680, farCity: 34000, nearShadow: 3200, cityRows: [1408, 1088, 768], loadR: 24000, treeDist: 3600, treeRows: 1600, cloudDiv: 2, cloudSteps: 40, noise3: 64, lights: 1, cars: 900, gauge: 512 },
+  ultra: { name: 'Çok yüksek', samples: 4, mp: 8.4, ao: 14, shadowRes: 3072, shadowEvery: [1, 1, 1, 4], terrainR0: 1500, useHi: true, aniso: 16, clip: 2048, nearCity: 11000, houseR: 900, farCity: 45000, nearShadow: 5500, cityRows: [1408, 1088, 768], loadR: 40000, treeDist: 5200, treeRows: 2400, cloudDiv: 2, cloudSteps: 64, noise3: 96, lights: 1, cars: 1400, gauge: 512 },
 };
 export const NAMES = Object.keys(PRESETS);
 // what may change while flying; the rest is sized once, for the highest detail this device may reach
-export const LIVE = ['samples', 'ao', 'shadowRes', 'shadowEvery', 'terrainR0', 'aniso', 'nearCity', 'farCity', 'nearShadow', 'loadR', 'treeDist', 'cloudDiv', 'cloudSteps', 'lights'];
+export const LIVE = ['samples', 'ao', 'shadowRes', 'shadowEvery', 'terrainR0', 'aniso', 'nearCity', 'houseR', 'farCity', 'nearShadow', 'loadR', 'treeDist', 'cloudDiv', 'cloudSteps', 'lights'];
 
 export const gpuName = gl => { const e = gl.getExtension('WEBGL_debug_renderer_info'); return String((e && gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) || gl.getParameter(gl.RENDERER) || ''); };
 // drawn by the processor, because the browser does not use the graphics card

@@ -3,12 +3,16 @@ import { U, env } from '../render/uniforms.js';
 import { SURFACE } from '../render/glsl.js';
 import { fsMaterial, runPass, rt } from '../render/pass.js';
 import { DEPTH_FRAG } from '../render/shadows.js';
-import { CLIP_GLSL } from './clipmap.js';
+import { CLIP_GLSL, REL_GLSL } from './clipmap.js';
+import { GROUND_GLSL } from './ground.js';
+import { STREET_GLSL } from './streets.js';
 import { WATER_GLSL } from './water.js';
 
 // Terrain is a CDLOD quadtree drawn as instanced 32x32 patches whose vertices
-// read real USGS heights in the shader and morph smoothly between levels.
-const PATCH = 32, BASE = 8, NODE0 = PATCH * 2 * BASE, ROOT = 262144, LEVELS = 10;
+// read real USGS heights in the shader and morph smoothly between levels. Level 0
+// has a vertex every 8 m, like the height grid; near hills go on to 4 and 2 m,
+// where the fine relief from laser surveys takes over.
+const PATCH = 32, BASE = 8, NODE0 = PATCH * 2 * BASE, ROOT = 262144, LEVELS = 10, FINER = 2;
 
 export class Terrain {
   constructor(grids) { this.g = grids; this.r0 = 1100; this.buildMinMax(); }
@@ -51,7 +55,7 @@ export class Terrain {
         { t: { value: t }, k: { value: new THREE.Vector4(g.w, g.h, g.q, g.s) } });
       runPass(renderer, m, target); m.dispose(); return target.texture;
     };
-    const u = this.u = env({ tClip: U.tClip, uClip: U.uClip, tWaves: U.tWaves, uWave: U.uWave, uR0: { value: r0 }, tGlow: U.tGlow, uUseHi: { value: useHi ? 1 : 0 }, uLL: { value: [new THREE.Vector4(), new THREE.Vector4()] } });
+    const u = this.u = env({ tClip: U.tClip, uClip: U.uClip, tWaves: U.tWaves, uWave: U.uWave, uR0: { value: r0 }, tGlow: U.tGlow, tRel: U.tRel, uRel: U.uRel, tGnd: U.tGnd, uGnd: U.uGnd, tRoad: U.tRoad, uRoad: U.uRoad, uUseHi: { value: useHi ? 1 : 0 }, uLL: { value: [new THREE.Vector4(), new THREE.Vector4()] } });
     for (const k of useHi ? ['hi', 'core', 'far'] : ['core', 'far']) { const g = this.g[k], t = tex(g); u['h_' + k] = { value: t }; u['n_' + k] = { value: nrm(g, t) }; u['g_' + k] = { value: new THREE.Vector4(g.x0, g.z0, g.s, g.q) }; }
     renderer.setRenderTarget(null);
     const grid = `
@@ -63,10 +67,10 @@ export class Terrain {
       float ins(ivec2 z,vec4 g,vec2 w,float m){ vec2 a=(w-g.xy),b=vec2(z-1)*g.z-a; float e=min(min(a.x,a.y),min(b.x,b.y)); return clamp(e/m,0.,1.); }`;
     const mat = this.mat = new THREE.RawShaderMaterial({
       glslVersion: THREE.GLSL3, uniforms: u,
-      vertexShader: SURFACE + grid + inside + /* glsl */`
+      vertexShader: SURFACE + REL_GLSL + grid + inside + /* glsl */`
         in vec2 position; in vec4 aInst; uniform mat4 viewMatrix,projectionMatrix; uniform float uR0; out vec3 vRel;
         float H(vec2 w){ float c=ins(textureSize(h_core,0),g_core,w,1500.); float h; if(c<1.){ h=bil(h_far,g_far,w); if(c>0.) h=mix(h,bil(h_core,g_core,w),c); } else {
-          ${useHi ? 'float k=ins(textureSize(h_hi,0),g_hi,w,160.); if(k>0.){ h=bil(h_hi,g_hi,w); if(k<1.) h=mix(bil(h_core,g_core,w),h,k); } else' : ''} h=bil(h_core,g_core,w); } return h; }
+          ${useHi ? 'float k=ins(textureSize(h_hi,0),g_hi,w,160.); if(k>0.){ h=bil(h_hi,g_hi,w); if(k<1.) h=mix(bil(h_core,g_core,w),h,k); } else' : ''} h=bil(h_core,g_core,w); } return h+relief(w); }
         void main(){
           float sp=aInst.z,R=uR0*exp2(aInst.w); vec2 w=aInst.xy+position*sp; float d=distance(vec3(w.x,H(w),w.y),uCam);
           w-=fract(position*.5)*2.*sp*clamp((d/R-.62)/.34,0.,1.);
@@ -78,7 +82,7 @@ export class Terrain {
 #endif
           ,1.);
         }`,
-      fragmentShader: SURFACE + CLIP_GLSL + WATER_GLSL + inside + /* glsl */`
+      fragmentShader: SURFACE + CLIP_GLSL + REL_GLSL + GROUND_GLSL + STREET_GLSL + WATER_GLSL + inside + /* glsl */`
         uniform sampler2D n_core,n_far,tGlow; uniform vec4 g_core,g_far,uLL[2]; ${useHi ? 'uniform sampler2D n_hi; uniform vec4 g_hi;' : ''}
         in vec3 vRel; out vec4 o;
         vec2 nn(sampler2D t,vec4 g,vec2 w){ return texture(t,((w-g.xy)/g.z+.5)/vec2(textureSize(t,0))).xy*2.-1.; }
@@ -86,18 +90,16 @@ export class Terrain {
           vec2 w=uCam.xz+vRel.xz; float dist=length(vRel); vec3 V=-vRel/dist; vec2 dx=dFdx(vRel.xz),dy=dFdy(vRel.xz);
           vec2 a=nn(n_core,g_core,w); float c=ins(textureSize(n_core,0),g_core,w,1500.); if(c<1.) a=mix(nn(n_far,g_far,w),a,c);
           ${useHi ? 'float k=ins(textureSize(n_hi,0),g_hi,w,160.); if(k>0.) a=mix(a,nn(n_hi,g_hi,w),k);' : ''}
-          vec3 N=normalize(vec3(a.x,sqrt(max(1.-dot(a,a),.02)),a.y)); vec4 im=clipTex(w,dx,dy);
+          vec3 N=normalize(vec3(a.x,sqrt(max(1.-dot(a,a),.02)),a.y)); N=normalize(vec3(N.xz/N.y+relSlope(w,max(length(dx),length(dy))*.8),1.)).xzy; float fpx=max(length(dx),length(dy)); vec2 wj=w; if(fpx<.45&&dist<900.){ vec4 q=texture(tNoise,w*.19),r=texture(tNoise,w*.71+.3); wj+=((q.xy+r.xy*.6)-.8)*1.5*smoothstep(.45,.12,fpx); } vec4 im=clipTex(w,dx,dy); if(im.a>.98&&fpx<.45) im=vec4(clipTex(wj,dx,dy).rgb,im.a);
           float land=smoothstep(.70,.92,im.a); land=max(land,smoothstep(.992,.975,N.y)); vec3 col=vec3(0.);
           float sh=1.; if(land>0.||dist<9000.) sh=sunShadow(vRel,N); sh*=cloudShade(vRel);
           if(land<.999){ float shore=(1.-im.a/.63)*60.; col=shadeWater(vRel,w,V,dist,shore,im.rgb,sh,dx,dy); }
           if(land>.001){
             vec3 alb=photo(im.rgb); float lum=dot(im.rgb,vec3(.3,.59,.11));
-            // what the photo cannot show: grain close by, and scrub and rock on slopes, where a picture taken from above is stretched
-            float near=smoothstep(1100.,80.,dist),nr2=smoothstep(230.,20.,dist),steep=smoothstep(.93,.74,N.y)*smoothstep(3600.,500.,dist); vec4 n1=texture(tNoise,w*.0193); vec3 n3=texture(tNoise,mat2(.8,.6,-.6,.8)*w*.071).rgb,n2=nr2>0.?textureLod(tNoise,mat2(.36,.933,-.933,.36)*w*.29,log2(max(dist*.12,1.))).rgb:vec3(.5); // three turned scales, so no tile shows
-            float mx=max(im.r,max(im.g,im.b)),grn=clamp((im.g-max(im.r,im.b))*14.+.25,0.,1.),wild=smoothstep(.10,.34,1.-min(im.r,min(im.g,im.b))/max(mx,1e-3)); steep*=max(wild,smoothstep(.10,.03,mx)); float g1=mix(.22,.36,steep);
-            if(steep>0.){ float y=uCam.y+vRel.y; vec2 q=N.xz*N.xz+1e-4; q/=q.x+q.y; vec4 s1=texture(tNoise,vec2(w.y,y*1.1)*.021)*q.x+texture(tNoise,vec2(w.x,y*1.1)*.021)*q.y,s2=texture(tNoise,vec2(w.y,y)*.0047)*q.x+texture(tNoise,vec2(w.x,y)*.0047)*q.y; n1=mix(n1,s1,steep); alb*=1.+steep*((s1.b-.46)*.75+(s2.b-.46)*.40+(s2.g-.5)*.35); }
-            alb*=1.+(near*((n1.r-.5)*g1+(n3.g-.5)*.26)+nr2*(n2.g-.5)*.6)*mix(.45,1.,grn);
-            vec3 nd=normalize(N+mix(.08,.35,max(grn,steep))*(near*vec3(n3.r-.5,0.,n1.g-.5)+nr2*vec3(n2.r-.5,0.,n2.g-.5)+steep*vec3(n1.r-.5,(n1.b-.5)*.6,n1.g-.5))*1.6);
+            float grn=clamp((im.g-max(im.r,im.b))*14.+.25,0.,1.); vec3 nd=N; float town=smoothstep(.03,.20,texture(tGlow,(w+24576.)/57344.).r); vec3 wide=photo(clipTex(w,max(abs(dx),vec2(4.,0.)),max(abs(dy),vec2(0.,4.))).rgb);
+            if(town>0.&&dist<2600.){ // yards and lots: lift the shadows that other houses threw in the photo
+              vec3 av=photo(clipTex(w,vec2(18.,0.),vec2(0.,18.)).rgb); float la=dot(av,vec3(.3,.59,.11)),l=dot(alb,vec3(.3,.59,.11))/max(la,.02); alb=mix(alb,mix(alb,av,.35)*clamp(.62/max(l,.12),1.,3.),town*smoothstep(.75,.45,l)*.8); }
+            alb=ground(alb,w,uCam.y+vRel.y,dx,dy,nd,town); float wetRoad; alb=street(alb,wide,w,dx,dy,nd,N,wetRoad);
             float ndl=max(dot(nd,uSunDir),0.); vec3 lit=alb*(uSunCol/PI*ndl*sh+skyIrr(nd)*mix(1.,.86,grn));
             if(uNight>0.){ vec2 q=(w+24576.)/57344.; float g=texture(tGlow,q).r; float road=smoothstep(.32,.05,abs(lum-.17)/.35)*(1.-grn*.7); lit+=alb*vec3(1.,.70,.40)*g*uNight*mix(.05,.16,road); }
             if(uWet>0.){ float f=(pow(1.-max(V.y,0.),5.)*.45+.03)*smoothstep(.985,.999,N.y)*exp(-dist/1800.); lit=mix(lit*mix(1.,.75,uWet),skyMir(reflect(-V,normalize(mix(N,vec3(0.,1.,0.),.9)))),f*uWet); }
@@ -130,11 +132,11 @@ export class Terrain {
     const vis = (x, z, s, a, b) => { box.min.set(x - cx, a - bendY(x, z, s) - cy, z - cz); box.max.set(x + s - cx, b - cy, z + s - cz); return fr.intersectsBox(box); };
     const patch = (x, z, s, l) => { if (n < max) { const i = n++ * 4; out[i] = x; out[i + 1] = z; out[i + 2] = s / PATCH; out[i + 3] = l; } };
     const rec = (l, ix, iz) => {
-      const [nn, mn, mx] = mm[l], s = NODE0 * (1 << l), x = ix * s - half, z = iz * s - half, a = mn[iz * nn + ix], b = mx[iz * nn + ix], d = d2box(x, z, s, a, b), R = r0 * (1 << l);
+      const k0 = l < 0 ? -l : 0, [nn, mn, mx] = mm[l + k0], s = NODE0 * 2 ** l, x = ix * s - half, z = iz * s - half, i0 = (iz >> k0) * nn + (ix >> k0), a = mn[i0], b = mx[i0], d = d2box(x, z, s, a, b), R = r0 * 2 ** l;
       if (d > R * R && l < LEVELS - 1) return false;
       if (!vis(x, z, s, a, b)) return true;
       const h = s / 2, Rl = R / 2;
-      if (l === 0 || d > Rl * Rl) { for (let k = 0; k < 4; k++) { const px = x + (k & 1) * h, pz = z + (k >> 1) * h; if (vis(px, pz, h, a, b)) patch(px, pz, h, l); } return true; }
+      if (l === -FINER || d > Rl * Rl || (l === 0 && b - a < 95)) { for (let k = 0; k < 4; k++) { const px = x + (k & 1) * h, pz = z + (k >> 1) * h; if (vis(px, pz, h, a, b)) patch(px, pz, h, l); } return true; }
       for (let k = 0; k < 4; k++) { const kx = ix * 2 + (k & 1), kz = iz * 2 + (k >> 1); if (!rec(l - 1, kx, kz)) { const px = x + (k & 1) * h, pz = z + (k >> 1) * h; if (vis(px, pz, h, a, b)) patch(px, pz, h, l); } }
       return true;
     };

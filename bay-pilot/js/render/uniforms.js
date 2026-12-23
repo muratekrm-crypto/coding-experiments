@@ -33,6 +33,11 @@ export const U = {
   // imagery clipmap
   tClip: { value: null },
   uClip: { value: new THREE.Vector4(860, 1 / 2048, 8, 0) },        // reach of level 0, 1/span of level 0, levels
+  tRel: { value: null },                                    // fine relief of the ground, its reach and scale
+  uRel: { value: new THREE.Vector4(900, 1 / 2048, 2, 0) },
+  tGnd: { value: null }, uGnd: { value: 0 },                // close-up texture of the ground
+  tRoad: { value: null }, uRoad: { value: new THREE.Vector4() }, // streets around the camera and how far the two rings reach
+  tFacA: { value: null }, tFacB: { value: null },           // house fronts, tower fronts, roofs
   tAux: { value: null },
   uExposure: { value: 1 },
   uCurve: { value: 1 / (2 * 6371000) },
