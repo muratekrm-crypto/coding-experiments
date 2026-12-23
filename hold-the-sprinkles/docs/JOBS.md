@@ -390,6 +390,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   fine bright lines on small round things (the party's balloons, the marble). Each with a test that fails
   without its fix, and the gallery's pictures taken again where a player would see a difference. *Ran
   2026-12-22, merged* (job M7-19; D453).
+- **M7-24** The first and the last pictures (D468; after M7-20 and M7-22): the title over a view that shows
+  the donut at its best, the cold open's pull-back that shows it whole, and the ending, composed as pictures
+  with what the jobs before it built; the compass strip, a dark bar with nothing on it in the first minutes,
+  looked at too.
 - **S-1** (stretch) A demo build that ends after zone 3 and carries its save into the full game.
 - **S-2** (stretch) A desktop wrapper smoke test.
 - **S-3** (stretch) A photo mode.
@@ -503,6 +507,13 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M7-13** The known-failure sweep: mechanics left out, data nothing reads, features that break in
   combination, regressions, input lost at pointer-lock changes, layouts, real clicks against direct calls.
   *Ran 2026-12-22, merged 2026-12-23* (job M7-13; D462, D463).
+- **M7-21** The tools in the hand and the Pass, made to be looked at (D468): a builder of rounded and
+  bevelled shapes with smooth normals and occlusion worked out when they are made; kinds of surface told
+  apart (steel, chrome, enamel, wood, rubber, paper, glass, bristles); the six tools, the fork, every piece
+  of the Pass from every side, the signs and the 25 finds.
+- **M7-23** The machines, the crew and the giant's hands (D468; after M7-21, with its builder and its
+  surfaces): the Glazier and its driver with a face, the busbots, the ants and their boxes, the inlets, the
+  posts and tubes, the flies, the housefly, the party, the hand at the drip and at the ending.
 - **S-4** (stretch) The second order: "one everything bagel, hold everything".
 - **LG-9** The last late-game band, and room (D249): the best-payback policy's longest gap on seed 22
   under 4 minutes (4:10 now) with every other band still met under D237; room on the tightest edges
@@ -569,6 +580,14 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   merged part by part; novelty.max and payback.outliers met on every seed and the open sets removed; the
   best-payback gap on seed 22 (4:10) missed, and room, the unjudged draws, one fan browser test and the
   full verify left to LG-9.
+- **M7-20** The diner as a real room, and its light on everything (D468): modelled in code, drawn by the
+  game into its own textures, out of focus as through a macro lens, and reflected by everything from the
+  same textures, on Low as on High; the customer at Table 7 as a person across the room; the colours, the
+  haze and the four times of day.
+- **M7-22** The glaze, the candy, shadows, and the donut from afar (D468; after M7-20): thick wet glaze with
+  depth, the edge where work stopped as a lip of glaze and not a stepped strip, a highlight and a shadow
+  with a direction on every piece, soft shadows of the tools, the machines and the crew, zone borders
+  without steps, and a donut that looks good to eat from the far side and from above.
 - **M7-14** The final independent review against the brief, with screenshots, and its findings fixed. Note
   from M6-16: since the gust's pieces fly in a pool of their own, a gust starts fewer of them (789 in 3 s
   against 1,703, as many in the air at once; D426): look at its spray, and make the gust's pool larger if it
@@ -597,7 +616,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 4. M7, two at a time where their files differ (D340): LG-10 (with the late bands of D190), M7-5 and M7-19 in
    one slot, and after them M7-11, which writes only proposals for the ledger and so runs beside any job,
    and M7-13; M7-1, M7-16, M7-15, M7-17, M7-18, M7-8 and M7-10 in the other, and after them LG-11 (the late
-   prices, D456) and M7-12, which uses what M7-10 builds; then M7-4b; then M7-14 (the final review) with its
-   findings fixed; last M7-6 (`npm ci && npm run verify` from a clean clone, and the final report) and the
-   demo. M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6 exit (D391).
+   prices, D456) and M7-12, which uses what M7-10 builds; then the graphics pass the user asked for (D468):
+   M7-20 and after it M7-22, beside them M7-21 and after it M7-23, then M7-24; then M7-4b; then M7-14 (the
+   final review) with its findings fixed; last M7-6 (`npm ci && npm run verify` from a clean clone, and the
+   final report) and the demo. M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6 exit (D391).
 5. Stretch goals S-1 to S-4, only after every check passes.

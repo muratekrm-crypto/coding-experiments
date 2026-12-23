@@ -7614,3 +7614,29 @@ Numbered, newest last. One or two sentences of reasoning each.
     the extension); compiling everything before the title comes up (it would come up later); drawing every
     model once out of sight (its price where no graphics chip helps, for a gain that cannot be measured
     here).
+- **D468. A graphics pass of five jobs before the final review, judged from fixed viewpoints (M7; the user,
+  2026-12-23: "demo looks good but i think you need to improve graphics").**
+  - *Seen* in 36 views staged by coordinates, the title and the cold open, at Low and High. The diner is an
+    empty beige box: it is worked out by formulas in the shader, for every pixel, so it can only be a box
+    with stripes. The glaze's swell bends those stripes into bright contour lines. The customer at Table 7
+    is see-through and has no face. Low reflects even less. Everything made has flat faces, knife edges and
+    one material; nothing casts a shadow. The candy on screen has a quarter to a third less chroma than its
+    palette. From above, where the cold open shows it whole, the donut is pale noise with stepped zone
+    borders.
+  - *The jobs.* M7-20: the diner modelled in code and drawn by the game into textures of its own, out of
+    focus, which the walls and every reflection read, on Low too; its light on everything. M7-21: rounded
+    shapes and real surfaces, for the tools in the hand and the Pass. M7-22: the glaze, the candy, shadows,
+    the donut from afar. M7-23: the machines, the crew, the giant's hands. M7-24: the title, the cold open
+    and the ending as pictures. M7-22 follows M7-20 and M7-23 follows M7-21, two at a time (D340); a demo
+    after each of tier 4 and 5.
+  - *Judged* on the same views before and after, at Low and High, opened at full size. The brief's budgets,
+    the contrasts of ART-010, near and far agreeing (ART-011), the comfort set and the four times of day
+    stay.
+  - *Before* M7-4b and M7-14: the document of known issues and the final review are about the game the
+    player gets.
+  - *May be overturned* by M7-20 if the pictures bear it out: D273 turned cube maps down as assets, but a
+    texture the game draws itself from a model made in code is none; D309 turned a mesh customer down for
+    its sharp edges, but one drawn into a small texture and blurred has none.
+  - *Rejected:* models, textures or pictures from elsewhere (the brief: "Everything is made in code");
+    another art style than the brief's; higher budgets; waiting for the user to say what looks weakest
+    (asked; the work goes on meanwhile, D320).

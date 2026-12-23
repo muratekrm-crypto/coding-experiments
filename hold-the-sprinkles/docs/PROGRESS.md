@@ -1042,12 +1042,22 @@ the work does not wait for the answer.
 ### Next in M7
 - The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): LG-11 (the late prices
   without two habits of the model player, D456; running since 2026-12-22 at about 23:57 UTC) in one slot;
-  M7-12 (every budget measured) in the other, started after M7-13's merge. Done: M7-1, M7-16, M7-15, M7-17,
-  LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into another game, D451),
-  M7-8 (the graphics preset chosen by a benchmark, D452), M7-19 (six faults seen in the gallery, D453),
-  M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461) and M7-13 (the known-failure sweep,
-  D462 and D463). Then M7-4b; then M7-14, the final independent review, with its findings fixed; last M7-6,
-  `npm ci && npm run verify` from a clean clone and the final report, and the demo.
+  M7-12 (every budget measured; running since 2026-12-23 at about 00:36 UTC) in the other. As soon as one of
+  them is merged, the graphics pass the user asked for (D468): M7-20 (the diner as a real room, and its
+  light) and after it M7-22 (glaze, candy, shadows, the donut from afar); beside them M7-21 (the tools in
+  the hand and the Pass) and after it M7-23 (machines, crew, the giant's hands); then M7-24 (the title, the
+  cold open, the ending). Then M7-4b; then M7-14, the final independent review, with its findings fixed;
+  last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the demo. Done: M7-1,
+  M7-16, M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into
+  another game, D451), M7-8 (the graphics preset chosen by a benchmark, D452), M7-19 (six faults seen in the
+  gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461) and M7-13 (the
+  known-failure sweep, D462 and D463).
+- Recorded 2026-12-23 at about 06:03 UTC: the user on the demo after M7-13, at about 05:43 UTC: "demo looks
+  good but i think you need to improve graphics". They were told that a graphics pass comes before the final
+  review and that an updated demo follows, and asked what looks weakest to them (the donut and its
+  sprinkles, the diner, the light or the menus) and which setting the title names. The main session took 36
+  fixed views, the title and the cold open at Low and High and judged them; what it saw and the five jobs
+  that follow from it are D468.
 - Recorded 2026-12-23 at about 05:52 UTC: two causes of a short freeze in the middle of play are gone, both
   found through the allocation test. Every find picked up made the whole Lost & Found shelf again (25 to 35
   ms in one frame late in the shift): the finds and the shelf are made once now, behind the title (D466).
@@ -1961,6 +1971,8 @@ the work does not wait for the answer.
   1797985998-eb9c; booted locally to the title in English and Turkish and played through the opening shift,
   no test hooks, no failed request, no error), with the question of the demo before it: which graphics
   setting the game chose, and whether it runs smoothly.
+- The user on that demo, 2026-12-23 at about 05:43 UTC: "demo looks good but i think you need to improve
+  graphics": the graphics pass, D468.
 
 ### Open problems
 - Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to
