@@ -1,7 +1,7 @@
 import { placed, sheets } from '../art.ts'
 import { eyeCut, eyeParts, type Eye } from '../figure.ts'
 import { armParts, handPieces } from '../limbs.ts'
-import { curve, limb, loop, oval } from '../path.ts'
+import { curve, limb, loop, moved, oval } from '../path.ts'
 import { piecesOf } from '../rig.ts'
 import type { Art, Dye, FigureDef, Part, Pose, Sheet } from '../types.ts'
 import { figures as counter } from './rifat.ts'
@@ -32,7 +32,7 @@ const twins = ((): FigureDef => {
     },
     { d: loop('-20,-46 -11,-51 -4,-43 -7,-31 -13,-23 -21,-25 -25,-35'), dye: skin, ink: 3.2, lines: [{ d: curve('-19,-37 -13,-45 -9,-38 -12,-31'), w: 1.8 }] },
   ]
-  const jawOf = (lip: string, low = '35,15 18,25 -6,17'): Sheet => ({ d: loop(`-8,-9! ${lip} ${low}`), dye: skin, span: [-84, 32], edge: 0.3, melt: [[-5, 5, 13]] })
+  const jawOf = (lip: string, low = '35,15 18,25 -6,17'): Sheet => ({ d: loop(`-8,-9! ${lip} ${low}`), dye: skin, span: [-84, 32], edge: 0.3, melt: [[-5, 2, 14], [3, -9, 9]] })
   const jaw = {
     flat: jawOf('14,-5 36,-7! 39,2'),
     smile: jawOf('10,-13! 22,-1 40,-9! 42,1'),
@@ -157,11 +157,352 @@ const twins = ((): FigureDef => {
       own: {
         length: 0.95,
         beats: [
-          { at: 0, hop: 5, pose: { turn: { head: 16, neck: 8, armA: -92, foreA: -14, handA: 0 }, move: { brow: [0, -8] }, show: { handA: 'point', jaw: 'open' }, lid: 0.1, look: [1, 0.2] }, push: { head: 200, hair: 300 } },
-          { at: 0.42, pose: { turn: { head: -6, armA: -30, foreA: -110 }, show: { handA: 'heart', jaw: 'grin' }, lid: 0.5, under: 0.5 }, push: { head: -160 } },
+          { at: 0, hop: 5, pose: { turn: { head: 16, neck: 8, neck2: -2, head2: 12, armA: -92, foreA: -14, handA: 0 }, move: { brow: [0, -8] }, show: { handA: 'point', jaw: 'open' }, lid: 0.1, look: [1, 0.2] }, push: { head: 200, hair: 300 } },
+          { at: 0.42, pose: { turn: { head: -6, neck2: -4, head2: -4, armA: -30, foreA: -110 }, show: { handA: 'heart', jaw: 'grin' }, lid: 0.5, under: 0.5 }, push: { head: -160 } },
         ],
       },
     },
+  }
+})()
+
+// ---- The Magician: nobody is more surprised than he is
+
+const magician = ((): FigureDef => {
+  const skin: Dye = 'skin3'
+  const silver: Dye = ['#fbf3e6', '#cdbccb']
+  const night: Dye = ['#4b2f8a', '#2a1a56']
+  const eye: Eye = { shape: loop('-16,1 -11,-13 3,-17 15,-9 17,4 8,13 -7,13'), at: [11, -47], lid: ['#b86f48', '#a05a3c'], pupil: 7 }
+
+  const head: Sheet[] = [
+    {
+      d: loop('-26,-52 -23,-80 4,-92 28,-84 33,-66 34,-56! 42,-63 56,-61 64,-49 61,-36 49,-28 37,-27! 33,-12 16,4 -10,7 -25,-10'),
+      dye: skin,
+      span: [-92, 28],
+      cuts: [eyeCut(eye)],
+      patches: [{ d: oval(12, -20, 9, 6), dye: ['#e08a68', '#c96a52'], ink: 0 }, { d: oval(55, -51, 9, 8), dye: ['#e08a68', '#c96a52'], ink: 0 }],
+      lines: [{ d: curve('51,-32 45,-37 41,-32 43,-28'), w: 2 }, { d: curve('-3,-31 9,-28 20,-31'), w: 1.7 }, { d: curve('28,-24 23,-16 23,-8'), w: 1.8 }],
+    },
+    { d: loop('-18,-52 -8,-56 -1,-47 -5,-34 -11,-26 -19,-28 -24,-39'), dye: skin, ink: 3.2, lines: [{ d: curve('-17,-41 -10,-49 -6,-42 -10,-34'), w: 1.8 }] },
+    { d: loop('-22,-84! -8,-86! -10,-68 -13,-54! -22,-56 -40,-46! -36,-56 -46,-62! -36,-66 -40,-76! -28,-74'), dye: silver, ink: 3, lines: [{ d: curve('-14,-76 -17,-66 -26,-62'), w: 1.6 }] },
+  ]
+  const jawOf = (lip: string, low = '34,14 18,22 -6,17'): Sheet => ({ d: loop(`-8,-9! ${lip} ${low}`), dye: skin, span: [-86, 32], edge: 0.3, melt: [[-5, 2, 14], [3, -9, 9]] })
+  const jaw = {
+    flat: jawOf('14,-5 35,-7! 38,1'),
+    smile: jawOf('8,-14! 21,-1 39,-9! 41,1'),
+    frown: jawOf('12,3! 23,-7 37,-2! 38,5'),
+    grin: [{ d: loop('4,-14! 38,-13! 36,6 14,4'), dye: teeth, ink: 2, edge: 0.2, lines: [15, 24, 31].map((x) => ({ d: `M${x},-14L${x + 1},8`, w: 1.2 })) } satisfies Sheet, jawOf('4,-13! 17,6 39,-2! 42,6', '36,18 18,28 -6,19')],
+    open: [{ d: loop('6,-18! 38,-19! 44,10 16,14'), dye: throat, ink: 2, patches: [{ d: oval(28, 11, 11, 6), dye: 'rose', ink: 1.4 }] } satisfies Sheet, jawOf('8,5! 21,16 42,9! 46,17', '38,29 18,35 -6,22')],
+  }
+  const beard: Sheet = {
+    d: loop('-13,-5! 0,-9 13,-7! 14,8 9,24 10,38 20,44 27,36 21,31! 30,24 39,34 34,52 16,58 -1,48 -6,28 -12,10'), dye: silver, ink: 3.2,
+    lines: [{ d: curve('0,-3 2,14 2,34 8,46'), w: 1.7 }],
+    rows: [{ d: curve('-6,2 -3,20 2,38 14,51'), gap: 9, r: [1.8, 1.5, 1.2], shape: 'slit' }],
+  }
+
+  /** Fingers that arrive before he does. Wrist at 0,0, pointing down. */
+  type Bone = [x: number, y: number, r: number][]
+  const longHand = (fingers: Bone[], thumb: Bone, thumbOver = false): Sheet[] => {
+    const finger = (bone: Bone): Sheet => ({
+      d: limb(bone, 'flat'), dye: skin, span: [-40, 60], ink: 3, melt: [[bone[0]![0], bone[0]![1], bone[0]![2] * 1.7]],
+      lines: bone.slice(1, -1).map(([x, y, r]) => ({ d: curve(`${x - 1},${y - r * 0.8} ${x + 1},${y} ${x - 1},${y + r * 0.3}`), w: 1.4 })),
+    })
+    const palm: Sheet = { d: loop('-7,-8 8,-10 24,-13 34,-10 36,2 32,12 20,13 6,9 -7,7'), dye: skin, span: [-40, 60], ink: 3.2 }
+    const all = thumbOver ? [...fingers.map(finger), palm, finger(thumb)] : [finger(thumb), palm, ...fingers.map(finger)]
+    return placed(all, { turn: 90, size: 0.92 })
+  }
+  const hands = {
+    open: longHand([[[28, 9, 5], [50, 14, 4.4], [72, 8, 3.2]], [[30, 4, 5], [56, 5, 4.5], [82, -6, 3.2]], [[31, -2, 5], [58, -6, 4.5], [82, -22, 3.2]], [[29, -7, 5], [54, -16, 4.4], [72, -36, 3.2]]], [[12, -8, 5.4], [22, -24, 4.8], [36, -36, 3.6]]),
+    spread: longHand([[[26, 10, 5], [44, 26, 4.4], [58, 46, 3.2]], [[30, 5, 5], [56, 14, 4.5], [82, 22, 3.2]], [[31, -2, 5], [60, -6, 4.5], [90, -8, 3.2]], [[29, -8, 5], [54, -24, 4.5], [76, -44, 3.2]]], [[12, -8, 5.4], [16, -28, 4.8], [14, -48, 3.6]]),
+    point: longHand([[[28, 9, 5], [42, 14, 4.6], [30, 20, 4]], [[30, 4, 5], [48, 9, 4.8], [36, 17, 4]], [[31, 0, 5], [50, 3, 4.8], [40, 11, 4]], [[29, -7, 5], [58, -11, 4.5], [92, -10, 3.2]]], [[12, -8, 5.4], [26, -20, 4.8], [44, -20, 3.6]]),
+    fist: longHand([[[26, 9, 5], [46, 16, 4.4], [40, 34, 3.4]], [[29, 4, 5], [54, 8, 4.5], [54, 30, 3.4]], [[30, -2, 5], [60, -1, 4.5], [66, 22, 3.4]], [[29, -7, 5], [60, -11, 4.5], [76, 10, 3.4]]], [[12, -4, 5.4], [30, 2, 4.8], [44, 12, 3.6]], true),
+    pinch: longHand([[[26, 9, 5], [46, 20, 4.4], [68, 22, 3.2]], [[29, 4, 5], [56, 11, 4.5], [80, 10, 3.2]], [[30, -2, 5], [60, -4, 4.5], [84, -14, 3.2]], [[29, -7, 5], [52, -26, 4.5], [58, -4, 3.4]]], [[12, -8, 5.4], [32, -22, 4.8], [54, -4, 3.6]]),
+  }
+
+  const star = (x: number, y: number, r: number, turn = 0) => ({ x, y, r, shape: 'star' as const, turn })
+  const topper: Sheet[] = [
+    {
+      d: loop('-29,4! -30,-26 -42,-62! 0,-69 40,-66! 31,-30 29,4!'), dye: 'violet',
+      patches: [{ d: loop('-34,-22! 0,-17 36,-22! 36,6! -34,6!'), dye: 'turquoise', ink: 2.4 }],
+      holes: [star(-16, -44, 6.5, 10), star(12, -48, 8.5, -8)],
+      rows: [{ d: curve('-24,-8 0,-5 24,-8'), gap: 9, r: 2.6, shape: 'diamond' }],
+      lines: [{ d: curve('26,-60 22,-46 22,-34'), w: 1.7 }],
+    },
+    { d: loop('-52,-3! -28,0 2,1 32,-1 60,-9! 52,8 28,12 -4,13 -34,11'), dye: 'violet', rows: [{ d: curve('-40,5 0,7 46,2'), gap: 8, r: 1.5 }] },
+  ]
+  const flap: Sheet = { d: oval(40, -4, 42, 13), dye: 'violet', ink: 3.4, rows: [{ d: oval(40, -4, 33, 7), gap: 9, r: 1.4 }], patches: [{ d: oval(40, -4, 26, 4.5), dye: 'turquoise', ink: 1.8 }] }
+  const peeping = (x: number, y: number, wide: number): Sheet[] => [
+    { d: oval(x, y, wide, 9), dye: 'steam', ink: 2.4, edge: 0 },
+    { d: oval(x + 2.6, y + 1, 3.6), dye: 'ink', ink: 0, edge: 0, holes: [{ x: x + 4, y: y - 0.4, r: 1.1 }] },
+  ]
+  const lodger = {
+    hat: [
+      { d: loop('-18,-10! 18,-10! 20,30! -20,30!'), dye: night, ink: 3 } satisfies Sheet,
+      ...peeping(-8, 5, 7), ...peeping(9, 5, 7.6),
+      { d: loop('-17,-10! -18,-32 0,-41 18,-33 17,-10!'), dye: 'rose', ink: 3.4, patches: [{ d: loop('-22,-20! 0,-16 22,-20! 22,-6! -22,-6!'), dye: 'saffron', ink: 2 }], holes: [star(1, -28, 4.6)] } satisfies Sheet,
+      { d: loop('-28,-12! 0,-8 30,-14! 24,-4 0,-3 -22,-4'), dye: 'rose', ink: 3.2 } satisfies Sheet,
+    ],
+    rabbit: [
+      { d: loop('-14,-12! -26,-44 -20,-66 -10,-60 -4,-36 -4,-16!'), dye: 'bone', ink: 3.4, patches: [{ d: loop('-13,-20 -19,-46 -16,-56 -10,-40'), dye: 'rose', ink: 1.4 }] } satisfies Sheet,
+      { d: loop('2,-16! 4,-46 14,-68 23,-60 20,-34 14,-12!'), dye: 'bone', ink: 3.4, patches: [{ d: loop('8,-20 10,-46 16,-57 15,-34'), dye: 'rose', ink: 1.4 }] } satisfies Sheet,
+      { d: loop('-20,30! -21,-4 -10,-20 8,-21 22,-10 27,2 22,30!'), dye: 'bone', ink: 3.4, lines: [{ d: curve('18,3 23,5 27,2'), w: 1.8 }] } satisfies Sheet,
+      ...peeping(-5, -3, 7), ...peeping(11, -3, 7.6),
+    ],
+  }
+
+  const jacket: Sheet[] = [
+    { d: loop('-14,-110! 12,-112! 24,-92 30,-60 28,-24 26,10! -22,10!'), dye: 'bone' },
+    {
+      d: loop('2,-84! 20,-70 30,-54 29,-24 25,2! 14,12! 2,2!'), dye: 'saffron', ink: 3, holes: [star(14, -44, 4.6), star(15, -26, 4.6), star(14, -9, 4.6)],
+      lines: [{ d: curve('20,-66 22,-40 20,0'), w: 1.7 }],
+    },
+    {
+      d: loop('-12,-112! -28,-92 -30,-50 -26,-16 -34,34! -16,44 -4,36! -8,14 6,-6! 10,-40 4,-76 2,-110!'), dye: night,
+      lines: [{ d: curve('0,-100 -4,-80 6,-62 7,-30'), w: 2 }],
+    },
+    { d: loop('8,-108! -8,-116! -6,-96! 8,-103 22,-94! 24,-114!'), dye: 'turquoise', ink: 3, holes: [{ x: 8, y: -105, r: 1.8 }] },
+  ]
+  const lining: Sheet = {
+    d: loop('6,-108! -30,-100 -54,-60 -70,0 -104,66! -76,60 -56,76! -34,62 -14,74! 0,62 14,70! 22,30 10,-20'), dye: 'saffron',
+    lines: [{ d: curve('-6,60 -2,20 -8,-20'), w: 2 }, { d: curve('-46,64 -34,30 -34,0'), w: 2 }],
+  }
+  const cape: Sheet = {
+    d: loop('16,-108! -14,-110 -40,-92 -54,-54 -68,-2 -114,58! -92,56 -74,72! -58,58 -40,72! -30,56 -16,64! -12,24 -16,-18 -8,-62 14,-94!'), dye: 'violet',
+    holes: [star(-34, -66, 7, 12), star(-26, -36, 10, -10), star(-48, -18, 6.5, 20), star(-34, 6, 12, 4), star(-62, 22, 8.5, -14), star(-30, 38, 7.5, 10), star(-82, 48, 6, 16), star(-55, 48, 6, -6), star(-15, -84, 5, 6)],
+    lines: [{ d: curve('-40,64 -44,34 -46,10'), w: 1.9, taper: 'end' }, { d: curve('-74,62 -64,40 -58,34'), w: 1.8, taper: 'end' }],
+    rows: [{ d: curve('8,-92 -10,-64 -21,-20 -17,24 -21,52'), gap: 9, r: 1.5 }],
+  }
+  const collar: Sheet = {
+    d: loop('24,-104! 6,-114 -18,-120 -38,-134 -58,-160! -54,-124 -38,-98 -10,-86 14,-88!'), dye: 'saffron',
+    rows: [{ d: curve('-50,-142 -36,-116 -14,-101 14,-97'), gap: 9, r: [1.4, 2.4, 2.4], shape: 'drop', turn: 90 }],
+  }
+  const clasp: Sheet = { d: oval(14, -98, 7), dye: 'turquoise', ink: 2.8, holes: [star(14, -98, 4)] }
+
+  const leg: Sheet[] = [
+    {
+      d: loop('-10,66! 10,66! 14,73 28,74 44,71 62,75! 58,84! -12,84! -14,74'), dye: 'walnut', ink: 3.6, holes: [star(16, 78, 3.4)], lines: [{ d: curve('10,68 12,74 20,76'), w: 1.7 }],
+    },
+    { d: loop('-15,-16! 15,-16! 15,14 10,40 13,72! 0,75 -13,72! -10,40 -16,14'), dye: night, lines: [{ d: curve('0,66 -2,40 1,12'), w: 1.7 }], rows: [{ d: curve('-9,64 -7,40 -11,8'), gap: 11, r: 1.6, shape: 'slit', turn: 90 }] },
+  ]
+  const upper: Sheet = { d: limb([[0, -4, 14], [1, 18, 13], [0, 46, 11]], 'round', 'flat'), dye: night, lines: [{ d: curve('-11,34 -3,29 3,33'), w: 1.8 }] }
+  const fore: Sheet[] = [
+    { d: limb([[0, 30, 8], [0, 48, 6.6]]), dye: skin },
+    { d: loop('-13,28! 0,31 13,28! 15,42! 0,46 -14,42!'), dye: 'steam', ink: 2.8, holes: [star(0, 37, 3.4)] },
+    { d: limb([[0, -3, 11], [2, 14, 11.5], [0, 34, 15]], 'round', 'flat'), dye: night, rows: [{ d: curve('-11,28 0,31 12,28'), gap: 6.5, r: 1.4 }] },
+  ]
+
+  /** The price: the small end first, or the big end first. No digits, because the stage mirrors him. */
+  const ticket = (sizes: number[], dye: Dye): Sheet => ({
+    d: loop('-40,-3! -29,-20! 40,-21! 41,20! -28,22!'), dye, ink: 3.2, holes: [{ x: -30, y: -1, r: 2.6 }],
+    patches: sizes.map((size, i) => ({ d: oval(-13 + i * 19, 0, size), dye: 'madder', ink: 2 })),
+  })
+  const tricks = {
+    wand: { d: limb([[-24, 0, 3], [58, 0, 2.4]]), dye: 'ink', ink: 1.6, patches: [{ d: loop('42,-8! 70,-8! 70,8! 42,8!'), dye: 'steam', ink: 1.6 }, { d: loop('-40,-8! -16,-8! -16,8! -40,8!'), dye: 'steam', ink: 1.6 }] } satisfies Sheet,
+    front: ticket([4, 7, 12], 'steam'),
+    edge: { d: limb([[0, -20, 2], [0, 20, 2]]), dye: 'steam', ink: 2.6 } satisfies Sheet,
+    back: ticket([12, 7, 4], 'saffron'),
+    flowers: [
+      ...[[-20, -34, -24], [2, -46, 0], [24, -36, 26]].map(([x, y]): Sheet => ({ d: limb([[0, 6, 2], [x! * 0.5, y! * 0.5, 2], [x!, y!, 1.6]]), dye: 'leaf', ink: 2 })),
+      ...([[-22, -38, 'rose'], [2, -52, 'madder'], [26, -40, 'saffron']] as const).map(([x, y, dye]): Sheet => ({
+        d: loop([0, 1, 2, 3, 4].map((i) => { const a = i * 1.257 - 1.57, b = a + 0.628; return `${x + Math.cos(a) * 15},${y + Math.sin(a) * 15} ${x + Math.cos(b) * 7},${y + Math.sin(b) * 7}!` }).join(' ')), dye, ink: 2.8, holes: [{ x, y, r: 3.4 }],
+      })),
+    ],
+  }
+  const silk = (dye: Dye): Sheet => ({ d: loop('0,-5! 9,2 13,16 8,30 0,42! -8,30 -12,15 -8,2'), dye, ink: 3, rows: [{ d: 'M0,6L0,32', gap: 8, r: [1.4, 2.4, 1.4], shape: 'diamond' }], lines: [{ d: curve('-6,8 -2,16 -5,28'), w: 1.5 }] })
+  const silks = (['rose', 'turquoise', 'saffron', 'madder', 'violet'] as const).map((dye, i): Part => ({
+    id: `silk${i}`, on: i ? `silk${i - 1}` : 'handB', at: i ? [0, 37] : [2, 34], art: { out: silk(dye) }, show: '', hang: true, loose: 0.85, turn: [-34, 26, -16, 20, -10][i]!,
+  })).reverse()
+  const smoke: Sheet[] = ([[-58, -26, 30], [44, -18, 24], [-18, -14, 27], [14, -34, 22], [-40, -58, 20]] as const).map(([x, y, r], i): Sheet => ({
+    d: loop([0, 1, 2, 3, 4, 5].map((k) => { const a = k * 1.047 + i; return `${x + Math.cos(a) * r},${y + Math.sin(a) * r * 0.8} ${x + Math.cos(a + 0.52) * r * 0.82},${y + Math.sin(a + 0.52) * r * 0.66}!` }).join(' ')),
+    dye: ['#ffffff', '#c9d5e6'], ink: 3, edge: 0.5, lines: [{ d: curve(`${x - r * 0.4},${y + 3} ${x},${y - r * 0.35} ${x + r * 0.4},${y}`), w: 1.7 }],
+  }))
+
+  const arm = (side: 'A' | 'B', at: [number, number]): Part[] => armParts({ side, at, upper, fore, elbow: 42, wrist: 46, skin }).map((part) => (part.id.startsWith('hand') ? { ...part, art: hands } : part))
+  return {
+    id: 'magician',
+    name: 'The Magician',
+    tall: 340,
+    parts: [
+      ...silks,
+      ...arm('B', [12, -94]),
+      { id: 'lining', role: 'cape', on: 'body', at: [-4, 0], art: lining, loose: 0.6 },
+      { id: 'legB', at: [14, -84], turn: -5, art: leg },
+      { id: 'legA', at: [-8, -84], turn: 3, art: leg },
+      { id: 'body', at: [0, -84], art: jacket },
+      { id: 'collar', on: 'body', at: [0, 0], art: collar, loose: 0 },
+      ...eyeParts(eye),
+      { id: 'lodger', on: 'hat', at: [-1, -80], art: lodger, loose: 0.1 },
+      { id: 'flap', on: 'hat', at: [-40, -64], turn: -74, art: flap, loose: 0.6 },
+      { id: 'head', on: 'body', at: [8, -106], art: head },
+      { id: 'jaw', on: 'head', at: [0, -5], art: jaw },
+      { id: 'beard', on: 'jaw', at: [22, 15], art: beard, loose: 0.7 },
+      { id: 'hat', on: 'head', at: [-1, -92], turn: -5, art: topper, loose: 0.4 },
+      { id: 'brow', on: 'head', at: [13, -70], art: { d: loop('-17,6! -10,-7 5,-10 21,0! 6,-2 -6,2'), dye: silver, ink: 2.2 } },
+      { id: 'cape', on: 'body', at: [0, 0], art: [cape, clasp], loose: 0.6 },
+      ...arm('A', [-8, -88]),
+      { id: 'trick', role: 'prop', on: 'handA', at: [-2, 50], art: tricks, show: 'wand', loose: 0.3 },
+      { id: 'smoke', at: [0, 0], art: { puff: smoke }, show: '' },
+    ],
+    moods: {
+      curious: { turn: { armA: -34, foreA: -74, handA: -10, trick: 10, armB: 0, foreB: -120, handB: 20 }, show: { handA: 'pinch', handB: 'open' }, move: { lodger: [0, 2] } },
+      tempted: { turn: { armA: -12, foreA: -92, handA: -6, armB: -56, foreB: -44, handB: 16, flap: -34, lodger: 10 }, show: { handA: 'open', handB: 'fist', trick: '' }, move: { lodger: [5, -12] } },
+      offended: { turn: { body: -8, armA: 30, foreA: -118, handA: 44, armB: 30, foreB: -40, flap: 76, cape: -10 }, show: { handA: 'fist', handB: 'fist', trick: '' }, move: { lodger: [0, 44] } },
+      shocked: { turn: { armA: -58, foreA: -52, handA: -14, trick: 134, armB: -138, foreB: -10, flap: -40 }, show: { handA: 'fist', trick: 'flowers', lodger: 'rabbit' }, move: { lodger: [0, -6], brow: [0, -7] }, look: [0.7, -0.3] },
+      leaving: { turn: { armA: 46, foreA: -34, handA: 10, armB: -148, foreB: -4, handB: -10, cape: 16, flap: 70, hat: 14 }, show: { handA: 'fist', handB: 'pinch', trick: '', smoke: 'puff', jaw: 'smile' }, move: { lodger: [0, 40] } },
+      delighted: { turn: { body: -7, armA: -4, foreA: -96, handA: -6, armB: -118, foreB: -14, flap: -36, lodger: 8, cape: -10 }, show: { handA: 'open', trick: '', silk: 'out' }, move: { lodger: [0, -20], brow: [0, -6] } },
+    },
+    acts: {
+      // The price goes round. Nobody told him that it really would.
+      own: {
+        length: 2,
+        beats: [
+          { at: 0, pose: { turn: { armA: -58, foreA: -44, handA: 0, trick: 88, armB: -110, foreB: -50, handB: 30 }, show: { handA: 'pinch', handB: 'open', trick: 'front', jaw: 'smile' }, lid: 0.4, look: [0.9, 0.2] }, push: { body: 120, cape: 200 } },
+          { at: 0.55, pose: { turn: { armA: -62, foreA: -46, handA: 10, trick: 88, armB: -84, foreB: -40 }, show: { handA: 'pinch', handB: 'spread', trick: 'edge' }, lid: 0.9 }, push: { armA: -300 } },
+          { at: 0.68, pose: { turn: { armA: -62, foreA: -46, handA: 10, trick: 88, armB: -84, foreB: -40 }, show: { handA: 'pinch', handB: 'spread', trick: 'back', jaw: 'smile' }, lid: 0.9 } },
+          { at: 1.05, mood: 'shocked', hop: 10, pose: { turn: { armA: -58, foreA: -44, handA: 0, trick: 88 }, show: { handA: 'pinch', trick: 'back' }, look: [1, 0.3] }, push: { head: -200, hat: -160 } },
+        ],
+      },
+    },
+  }
+})()
+
+// ---- The Ghost: no, not the curtain
+
+const ghost = ((): FigureDef => {
+  const pale: Dye = ['#fdfff8', '#cdeae0']
+  const fold: Dye = ['#d9f3ea', '#a6d8d2']
+  const eye: Eye = { shape: loop('-14,3 -11,-11 1,-18 13,-11 16,3 7,12 -6,12'), at: [14, -44], lid: ['#e3f6ee', '#b5ded7'], pupil: 7.6 }
+
+  const head: Sheet[] = [
+    {
+      d: loop('-40,18! -48,-14 -47,-54 -28,-86 2,-95 30,-86 44,-62 47,-46! 58,-44 64,-34 57,-25 46,-25! 45,-6 50,20! 34,12 20,24! 2,14 -20,25!'),
+      dye: pale,
+      cuts: [eyeCut(eye)],
+      lines: [
+        { d: curve('-34,16 -38,-16 -32,-50'), w: 2, taper: 'end' }, { d: curve('-16,16 -20,-12 -16,-34'), w: 1.8, taper: 'end' },
+        { d: curve('-14,-88 -26,-70 -30,-60'), w: 1.8 }, { d: curve('16,-90 20,-80 18,-72'), w: 1.7 },
+        { d: curve('2,-25 13,-21 26,-25'), w: 1.8 }, { d: curve('54,-31 49,-34 46,-30'), w: 1.7 },
+      ],
+      rows: [{ d: curve('-40,-6 -40,-46 -24,-74'), gap: 13, r: 2.2, shape: 'drop' }],
+    },
+  ]
+  /** He has no chin to speak of. */
+  const mouth = {
+    flat: { d: limb([[12, 0, 1.4], [20, -3, 1.8], [27, 1, 1.8], [36, -2, 1.3]]), dye: 'ink', ink: 1 } satisfies Sheet,
+    smile: { d: limb([[10, -5, 1.4], [20, 2, 2], [31, 1, 2], [40, -7, 1.3]]), dye: 'ink', ink: 1 } satisfies Sheet,
+    frown: { d: limb([[13, 4, 1.4], [21, -3, 2], [30, -3, 2], [37, 4, 1.3]]), dye: 'ink', ink: 1 } satisfies Sheet,
+    grin: { d: loop('7,-9! 24,-4 42,-11! 38,5 25,10 13,5'), dye: throat, ink: 2.6, patches: [{ d: loop('0,-16! 48,-18! 42,-3 25,2 8,-2'), dye: teeth, ink: 1.4 }] } satisfies Sheet,
+    open: { d: loop('16,-6 27,-10 36,-3 36,13 26,20 16,12'), dye: throat, ink: 2.8, patches: [{ d: oval(27, 15, 8, 5), dye: 'rose', ink: 1.2 }] } satisfies Sheet,
+  }
+  const blush: Sheet = { d: oval(0, 0, 11, 7), dye: ['#ffb9c2', '#f59bab'], ink: 0, edge: 0, rows: [{ d: 'M-5,1L6,-1', gap: 5, r: 1.3 }] }
+  const hooks = ([[-24, -86, -14], [2, -95, 0], [27, -86, 16]] as const).map(([x, y, turn], i): Part => ({
+    id: `hook${i}`, role: 'hook', on: 'head', at: [x, y], turn, loose: 0.75,
+    art: [
+      { d: `${oval(0, -17, 9)}${oval(0, -17, 5)}`, dye: 'saffron', ink: 2.6 },
+      { d: loop('-6,4! -4,-12 0,-14 4,-12 6,4!'), dye: fold, ink: 2.6 },
+    ],
+  }))
+
+  const drape: Sheet = {
+    d: loop('-28,16! -40,-8 -52,-42 -52,-78 -38,-104 -6,-116 26,-110 44,-88 47,-54 38,-18 28,16!'), dye: pale,
+    lines: [
+      { d: curve('-20,10 -34,-24 -38,-64'), w: 2, taper: 'end' }, { d: curve('-6,10 -12,-30 -10,-70'), w: 1.8, taper: 'end' },
+      { d: curve('8,10 14,-24 12,-56'), w: 1.8, taper: 'end' }, { d: curve('20,8 30,-22 34,-50'), w: 2, taper: 'end' },
+    ],
+    rows: [
+      { d: curve('-26,2 -40,-34 -44,-70'), gap: 13, r: [3.4, 2, 1.4], shape: 'drop' },
+      { d: curve('-12,2 -22,-32 -24,-66'), gap: 13, r: [3.6, 2.4, 1.4], shape: 'drop' },
+      { d: curve('1,2 2,-30 1,-60'), gap: 13, r: [3.6, 2.4, 1.4], shape: 'drop' },
+      { d: curve('14,2 23,-32 23,-62'), gap: 13, r: [3.4, 2, 1.4], shape: 'drop' },
+    ],
+  }
+  /** From here on he is mostly not there. */
+  const windows = (y: number, xs: number[], rx: number, ry: number) => xs.map((x) => moved(loop(`0,${-ry}! ${rx},${ry * 0.2} 0,${ry} ${-rx},${ry * 0.2}`), { x, y, turn: -x * 0.32 }))
+  const skirt: Sheet = {
+    d: loop('-28,-16! -36,10 -52,50 -70,100! -56,116 -42,103! -26,120 -10,105! 6,121 21,105! 38,118 53,102! 62,112 74,94! 56,48 38,10 28,-16!'), dye: pale, ink: 3.4,
+    cuts: [
+      ...windows(26, [-28, -10, 9, 28], 5.4, 9), ...windows(48, [-38, -19, 0, 20, 40], 6.6, 10.5), ...windows(72, [-49, -30, -10, 11, 32, 52], 7.6, 11.5),
+    ],
+    rows: [
+      { d: curve('-26,6 0,11 27,6'), gap: 9, r: 2.6, shape: 'round' },
+      { d: curve('-58,92 -30,95 0,96 32,95 62,89'), gap: 11, r: 4, shape: ['diamond', 'round'] },
+      { d: curve('-62,104 -56,109 -48,104'), gap: 7, r: 2 }, { d: curve('-33,107 -26,112 -18,107'), gap: 7, r: 2 },
+      { d: curve('-3,108 6,113 14,108'), gap: 7, r: 2 }, { d: curve('29,107 38,111 46,105'), gap: 7, r: 2 },
+    ],
+  }
+  const cord: Sheet[] = [
+    { d: loop('-33,-6! 0,2 33,-7! 34,5! 0,14 -34,6!'), dye: 'turquoise', ink: 3.2, lines: [-22, -10, 2, 14, 25].map((x) => ({ d: `M${x - 3},-2L${x + 3},10`, w: 1.6 })) },
+  ]
+  const tassel: Sheet[] = [
+    { d: limb([[0, -3, 2.6], [3, 12, 2.4], [0, 24, 2.6]]), dye: 'turquoise', ink: 2.2 },
+    { d: loop('-6,20! 6,20! 11,46! 5,42 0,48! -5,42 -11,46!'), dye: 'turquoise', ink: 2.8, rows: [{ d: 'M-5,26L6,26', gap: 5, r: 1.4 }], lines: [{ d: 'M-2,30L-4,42', w: 1.4 }, { d: 'M3,30L4,42', w: 1.4 }] },
+  ]
+  const slipper: Sheet[] = [
+    { d: loop('-24,-4! 38,-4! 40,5 30,8 -20,8 -27,3'), dye: 'walnut', ink: 3 },
+    {
+      d: loop('-2,-5! 0,-20 12,-26 28,-22 40,-10 39,-2! 12,0 -2,0!'), dye: 'turquoise', ink: 3.4, rows: [{ d: curve('4,-6 14,-8 32,-7'), gap: 7, r: 1.6 }],
+    },
+    { d: loop('28,-22 22,-30 30,-36 39,-32 42,-22 34,-16'), dye: 'saffron', ink: 2.8, holes: [{ x: 32, y: -26, r: 1.8 }] },
+  ]
+  const upper: Sheet = { d: limb([[0, -4, 15], [-2, 16, 15], [0, 40, 13]], 'round', 'flat'), dye: pale, lines: [{ d: curve('-10,32 -3,24 -4,10'), w: 1.7 }], rows: [{ d: curve('5,8 4,34'), gap: 11, r: [1.4, 2.4], shape: 'drop' }] }
+  const fore: Sheet[] = [{
+    d: loop('-13,-10! 12,-11! 14,14 15,34! 6,38 2,46 -6,60 -13,66! -20,48 -18,20'), dye: pale,
+    lines: [{ d: curve('-8,54 -8,34 -4,16'), w: 1.7, taper: 'end' }], rows: [{ d: curve('-13,52 -11,30 -6,8'), gap: 11, r: [3.4, 2], shape: 'drop' }, { d: curve('-2,38 5,31 11,30'), gap: 6.5, r: 1.5 }],
+  }]
+  const bricks: Sheet = {
+    d: loop('-64,0! -66,-54! -60,-56! -62,-112! -67,-114! -64,-176! -59,-178! -62,-240! -66,-242! -62,-306! -20,-312! 18,-306! 58,-310! 62,-250! 55,-248! 60,-190! 66,-188! 62,-124! 56,-122! 61,-62! 66,-60! 64,0!'),
+    dye: ['#9b4f86', '#4b2a63'],
+    lines: Array.from({ length: 9 }, (_, i) => i).flatMap((i) => [
+      { d: curve(`-60,${-34 * (i + 1) + 1} 0,${-34 * (i + 1) - 1} 58,${-34 * (i + 1) + 1}`), w: 2.2, taper: 'none' as const },
+      ...[-34, 8, 46].map((x) => ({ d: `M${x - (i % 2) * 22},${-34 * i - 1}l1,-32`, w: 2.2, taper: 'none' as const })),
+    ]),
+    rows: [{ d: 'M-46,-289L46,-291', gap: 15, r: 3.6, shape: 'diamond' }],
+  }
+
+  const hand: Dye = ['#f4fff8', '#b9e2d9']
+  const arm = (side: 'A' | 'B', at: [number, number]): Part[] => armParts({ side, at, upper, fore, elbow: 36, wrist: 38, skin: hand, hand: 0.44 })
+  const away: Pose['move'] = { body: [-64, 0], slipA: [-60, 0], slipB: [-60, 0] }
+  return {
+    id: 'ghost',
+    name: 'The Ghost',
+    tall: 325,
+    parts: [
+      { id: 'slipB', role: 'legB', at: [30, -16], turn: -10, art: slipper, loose: 0.6 },
+      { id: 'slipA', role: 'legA', at: [-22, -10], turn: 7, art: slipper, loose: 0.6 },
+      ...arm('B', [28, -80]),
+      { id: 'skirt', on: 'body', at: [0, 0], art: skirt, loose: 0.9 },
+      { id: 'body', at: [0, -148], art: drape, late: 0.12 },
+      { id: 'cord', on: 'body', at: [0, 2], art: cord, loose: 0 },
+      { id: 'tassel', on: 'body', at: [-22, 8], art: tassel, hang: true, loose: 0.85 },
+      ...hooks,
+      ...eyeParts(eye),
+      { id: 'head', on: 'body', at: [2, -98], art: head, loose: 0.6, late: 0.12 },
+      { id: 'blush', on: 'head', at: [10, -17], art: { a: blush }, show: '' },
+      { id: 'jaw', on: 'head', at: [0, -10], art: mouth },
+      { id: 'brow', on: 'head', at: [16, -72], art: { d: limb([[-12, 3, 1.6], [0, -2, 2.8], [14, 1, 1.4]]), dye: ['#6fb9b8', '#3f8f95'], ink: 1.8 } },
+      ...arm('A', [-22, -78]),
+      { id: 'wall', at: [-62, 0], art: { bricks }, show: '' },
+    ],
+    moods: {
+      curious: { turn: { stand: 0, body: 2, head: 6, brow: -16, armA: 4, foreA: -96, handA: 24, armB: -6, foreB: -92, handB: 20, skirt: 4 }, show: { handA: 'hold', handB: 'open' }, look: [0.7, 0.1] },
+      tempted: { turn: { stand: 0, body: 10, head: 8, brow: -20, armA: 2, foreA: -118, handA: 10, armB: -40, foreB: -60, handB: 0, skirt: 10 }, show: { handA: 'cover', handB: 'open', blush: 'a' } },
+      offended: { turn: { stand: 0, body: -4, head: -4, brow: 12, armA: -98, foreA: 6, handA: 48, armB: -122, foreB: 12, handB: 58, skirt: -4 }, show: { handA: 'away', handB: 'away', jaw: 'frown', blush: 'a' }, lid: 0.35, look: [0.9, 0] },
+      shocked: { turn: { stand: 0, body: -5, head: -7, brow: -18, armA: -36, foreA: -128, handA: 0, armB: -54, foreB: -112, handB: 10, skirt: -12, legA: -8, legB: 10, hook: 8 }, move: { body: [-6, -34] }, show: { handA: 'spread', handB: 'spread' } },
+      leaving: { turn: { stand: 0, body: -14, head: 12, brow: -22, armA: -24, foreA: -30, armB: -74, foreB: -30, handB: 30, skirt: 34, legA: -6, legB: -16 }, move: { body: [-16, 6] }, show: { handA: 'open', handB: 'away' }, look: [0.8, 0.6] },
+      delighted: { turn: { stand: 0, body: -3, head: -10, brow: -12, armA: -44, foreA: -96, handA: 0, armB: -112, foreB: -34, skirt: -8, legA: 10, legB: -14, hook: -10 }, move: { body: [0, -12] }, show: { handA: 'heart', handB: 'spread', blush: 'a' } },
+    },
+    acts: {
+      // Out of the door, in again through next door's kitchen.
+      own: {
+        length: 2.3,
+        beats: [
+          { at: 0, pose: { turn: { stand: 0, body: 0 }, move: away, show: { wall: 'bricks' }, lid: 0.2 } },
+          { at: 0.5, pose: { turn: { stand: 0, body: 13, head: 14, brow: -20, armB: -84, foreB: -10 }, move: { ...away, body: [-34, 0], slipB: [-16, 0] }, show: { wall: 'bricks', handB: 'open' }, lid: 0.1, look: [1, 0] } },
+          { at: 1, pose: { turn: { stand: 0, body: 4, head: 4, skirt: 22, armA: -60, foreA: -20 }, move: { body: [6, -4] }, show: { wall: 'bricks', blush: 'a', jaw: 'flat' }, look: [-0.8, 0] }, push: { hook: 300 } },
+          { at: 1.5, pose: { turn: { stand: 0, body: 12, head: 16, armA: -10, foreA: -124, armB: 0, foreB: -100 }, size: { wall: 0.03 }, show: { wall: 'bricks', blush: 'a', handA: 'heart', jaw: 'smile' }, lid: 0.8, look: [0.6, 1] } },
+        ],
+      },
+    },
+    breath: [0.22, 2.4],
   }
 })()
 
@@ -340,4 +681,4 @@ const rival = ((): FigureDef => {
   }
 })()
 
-export const figures: FigureDef[] = [twins, rival]
+export const figures: FigureDef[] = [twins, magician, ghost, rival]
