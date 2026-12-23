@@ -16,6 +16,7 @@ import { atCatalog } from './sim/catalog.ts';
 import { lastSprinkleAt } from './sim/endgame.ts';
 import { hashState } from './sim/digest.ts';
 import { surfDist } from './sim/geom.ts';
+import { chainParts } from './sim/tickets.ts';
 import { generateWorld, type World } from './sim/worldgen.ts';
 import { SettingsStore, browserStore, effectiveMusic } from './platform/settings.ts';
 import { BestTimes } from './platform/best.ts';
@@ -82,6 +83,22 @@ function deviceName(r: GameRenderer): string {
 /** Two animation frames: whatever was just put on the page has been painted. */
 function painted(): Promise<void> {
   return new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+}
+
+/** Do `job` while nothing much is happening, within a few seconds. */
+function whenQuiet(job: () => void): void {
+  const idle = (window as Window & { requestIdleCallback?: (fn: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+  if (idle) idle(job, { timeout: 4000 });
+  else setTimeout(job, 2000);
+}
+
+/** Do `parts` one after another, each in a quiet moment of its own. */
+function inTurn(parts: readonly (() => void)[], k = 0): void {
+  if (k < parts.length)
+    whenQuiet(() => {
+      parts[k]();
+      inTurn(parts, k + 1);
+    });
 }
 
 async function boot(): Promise<void> {
@@ -196,6 +213,7 @@ async function boot(): Promise<void> {
       worlds.clear();
       w = generateWorld(seed);
       worlds.set(seed, w);
+      inTurn(chainParts(w));
     }
     return w;
   };
@@ -1220,9 +1238,7 @@ async function boot(): Promise<void> {
   });
   game.start();
   // the map's lookup tables are built while nothing much is happening, not on its first opening
-  const idle = (window as Window & { requestIdleCallback?: (fn: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
-  if (idle) idle(() => map.prepare(game.sim), { timeout: 4000 });
-  else setTimeout(() => map.prepare(game.sim), 2000);
+  whenQuiet(() => map.prepare(game.sim));
 
   await slots.migrateLegacy().catch(() => false);
   shift.preparing = false;

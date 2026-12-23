@@ -10,7 +10,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { passProp } from '../../src/content/pass.ts';
-import { perkIndex } from '../../src/content/perks.ts';
+import { PERKS, perkIndex } from '../../src/content/perks.ts';
 import { CATALOG } from '../../src/content/catalog.ts';
 import { FINDS } from '../../src/content/finds.ts';
 import { RETURN_LAST, RETURN_STEP, TICKETS } from '../../src/content/tickets.ts';
@@ -19,9 +19,9 @@ import { t, ticketNoteKey, toppingNameKey, variantNameKey, zoneNameKey } from '.
 import { ticketsDone } from '../../src/sim/achieve.ts';
 import { ticketText } from '../../src/ui/ticketdata.ts';
 import { TOPPINGS } from '../../src/content/toppings.ts';
-import { ZONES } from '../../src/content/zones.ts';
+import { HOUSE_SEED, ZONES } from '../../src/content/zones.ts';
 import { EYE_HEIGHT, GU_MASK, GU_SHIFT, GV, R_MAJOR, R_TUBE, TOTAL_SPRINKLES, aimAngles, slotHash, slotRoll, surfDist, tileOfCell, variantOfRoll } from '../../src/sim/geom.ts';
-import { tileOriginCell } from '../../src/sim/removal.ts';
+import { sweepTile, tileOriginCell } from '../../src/sim/removal.ts';
 import {
   BTN_POUR,
   FIND_TAKEN,
@@ -39,9 +39,11 @@ import {
   applyCommand,
   attachSim,
   candySlot,
+  chainParts,
   chainPossible,
   deckDone,
   encodeRegion,
+  generateWorld,
   hashState,
   retargeted,
   ticketStars,
@@ -50,6 +52,7 @@ import {
   migrateHeader,
   unreadable,
   neutralInput,
+  newGameState,
   nextInDeck,
   nextPrice,
   pieceInPlace,
@@ -579,6 +582,29 @@ describe('order tickets: colours counted exactly', () => {
     removeUntil(late, 40_000, SRC_ANTS, [1, 2]);
     expect(Array.from(zoneColours(late, 2))).toEqual(recount(late, 2));
   });
+
+  it('counts every zone ahead, a few tiles a tick, within the first minute and a half, and stays exact while sprinkles go from tiles counted and not counted yet', () => {
+    const sim = newSim();
+    own(sim, { 'paper.cert': 9, 'brush.unlock': 1 });
+    const whole = (): number => ZONES.filter((_, k) => sim.colourTo[k + 1] === sim.world.zoneTileCount[k + 1]).length;
+    /** The zone the count has got to, a good way in: some of its tiles counted, some not. */
+    const under = (): number => ZONES.findIndex((_, k) => sim.colourTo[k + 1] > 400 && sim.colourTo[k + 1] < sim.world.zoneTileCount[k + 1] - 400) + 1;
+    let halves = 0;
+    for (let i = 0; i < 90 * 60 && whole() < ZONES.length; i++) {
+      step(sim, neutralInput());
+      const z = under();
+      if (i % 300 !== 0 || z === 0) continue;
+      // two tiles go, one counted and one not, and a hundred more of a colour wherever they lie
+      halves++;
+      const at = sim.world.zoneTileOffset[z] + sim.colourTo[z];
+      for (const k of [at - 1 - (halves % 7), at + (halves % 7)]) sweepTile(sim, sim.world.tilesByZone[k], halves % 2 === 0 ? SRC_ANTS : SRC_BRUSH);
+      removeColour(sim, z, 0, SRC_POSTS, 100);
+      if (halves === 3) expect(Array.from(zoneColours(sim, z)), `zone ${z}, asked about half way`).toEqual(recount(sim, z));
+    }
+    expect(halves).toBeGreaterThan(5);
+    expect(whole(), 'zones counted').toBe(ZONES.length);
+    for (let z = 1; z <= ZONES.length; z++) expect(Array.from(sim.colours[z]!), `zone ${z}`).toEqual(recount(sim, z));
+  });
 });
 
 describe('order tickets: running out', () => {
@@ -808,6 +834,28 @@ describe('order tickets: chains and finds', () => {
     check();
     sim.d.candyGap = 1;
     check();
+  });
+
+  it('has a world’s candy mapped ahead of play, in parts, for every reach a fuse can have: a question maps nothing then, and is answered the same', () => {
+    const mapped = generateWorld(HOUSE_SEED);
+    for (const part of chainParts(mapped)) part();
+    // (the map is made by going through every byte of the world's candy; a question about single pieces reads none of it)
+    let reads = 0;
+    const candy = mapped.candy;
+    Object.defineProperty(mapped, 'candy', { get: () => (reads++, candy) });
+    const ahead = attachSim(mapped, newGameState(mapped, 0));
+    const asked = newSim();
+    for (const sim of [ahead, asked]) own(sim, { 'paper.cert': 9 });
+    // the two there are: a fuse that jumps no gap, and the perk's
+    for (const gap of [0, PERKS[perkIndex('candyJump')].sets!.candyGap!]) {
+      const answers = [ahead, asked].map((sim) => {
+        sim.d.candyGap = gap;
+        return [5, 30, 60, 120, 240, 1000].map((need) => chainPossible(sim, need));
+      });
+      expect(answers[0], `gap ${gap}`).toEqual(answers[1]);
+      expect(answers[0]).toContain(true);
+    }
+    expect(reads).toBe(0);
   });
 
   it('a chain ticket is filled by a chain the player sets off, not by one the suction posts set off', () => {

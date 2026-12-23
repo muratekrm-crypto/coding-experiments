@@ -442,6 +442,18 @@ function candyOf(w: World): { cells: Int32Array; zone: Uint8Array; row: Int32Arr
   return out;
 }
 
+/**
+ * The work behind a chain ticket's first questions about a world, in parts: its
+ * candy, and its lodes for each reach a fuse can have. Done in the middle of
+ * play they held a frame up for 15 to 30 ms, so the page has them done one after
+ * another when it makes a world (main.ts); whoever does not call them has each
+ * worked out when it is asked for.
+ */
+export function chainParts(w: World): (() => void)[] {
+  const reaches = new Set([...GAPS.map((gap) => 1 + gap), REACH_MAX]);
+  return [() => void candyOf(w), ...[...reaches].map((reach) => () => void lodesOf(w, reach))];
+}
+
 function lodesOf(w: World, reach: number): Lodes {
   let byReach = _lodes.get(w);
   if (byReach === undefined) {
@@ -668,15 +680,20 @@ export function chainPossible(sim: Sim, need: number): boolean {
   return false;
 }
 
+/** The gaps a fuse can jump: the one it starts with, and each that a catalog level or a perk sets (a gap is set, not added). */
+const GAPS: readonly number[] = [
+  STAT_DEFAULTS.candyGap,
+  ...CATALOG.flatMap((c) => (c.stat === 'candyGap' && c.values ? [...c.values] : [])),
+  ...PERKS.flatMap((p) => (p.sets?.candyGap === undefined ? [] : [p.sets.candyGap])),
+];
+
 /**
- * The longest reach a fuse can ever have: one, and the largest gap that any
- * catalog level or perk sets (a gap is set, not added), times what the finds
- * multiply it by. Too long a reach here only keeps a ticket in the deck.
+ * The longest reach a fuse can ever have: one, and the largest gap there is,
+ * times what the finds multiply it by. Too long a reach here only keeps a
+ * ticket in the deck.
  */
 const REACH_MAX = (() => {
-  let gap: number = STAT_DEFAULTS.candyGap;
-  for (const c of CATALOG) if (c.stat === 'candyGap' && c.values) for (const v of c.values) gap = Math.max(gap, v);
-  for (const p of PERKS) gap = Math.max(gap, p.sets?.candyGap ?? 0);
+  let gap = Math.max(...GAPS);
   for (const f of FINDS) if (f.bonus.stat === 'candyGap') gap *= Math.max(1, f.bonus.mult);
   return 1 + Math.max(0, Math.round(gap));
 })();

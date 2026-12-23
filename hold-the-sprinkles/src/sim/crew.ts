@@ -183,35 +183,52 @@ function openCertified(sim: Sim): boolean {
   return false;
 }
 
+/** The inner equator's ring: no ring round the donut is smaller. */
+const RING_MIN = R_MAJOR - R_TUBE;
+
 /**
- * The open tile nearest colony i, in a certified zone, at whose middle a colony
- * may stand (the placing rules: off the pad and the edge, clear of the other
- * colonies), the lower tile of two as near, or -1. Every open tile of the
- * certified zones is measured: well under a millisecond, where a search in
- * widening rings took a hundred times that when nothing anywhere would do.
+ * The open tile nearest (u0, v0), in a certified zone, at whose middle a colony
+ * (colony i, clear of the others) or the flag may stand by the placing rules,
+ * the lower tile of two as near, or -1. Every open tile of the certified zones
+ * is looked at, where a search in widening rings took a hundred times as long
+ * when nothing anywhere would do. One that cannot be nearer than the best so
+ * far, measured with the shortest ring there is (a hair under it, for rounding),
+ * is passed over without the sine its own distance takes: with ten zones open
+ * that is nearly all of them, and measuring each held a frame up for 10 ms.
  */
-export function colonySpot(sim: Sim, i: number): number {
+function nearestSpot(sim: Sim, kind: 'colony' | 'flag', i: number, u0: number, v0: number): number {
   const s = sim.s;
   const w = sim.world;
-  const c = s.colonies[i];
   let best = -1;
   let bestD = Infinity;
+  let far2 = Infinity;
   for (let z = 1; z < w.zoneTileCount.length; z++) {
     if (s.zoneCert[z] !== 1) continue;
     const end = w.zoneTileOffset[z] + w.zoneTileCount[z];
     for (let k = w.zoneTileOffset[z]; k < end; k++) {
       const t = w.tilesByZone[k];
       if (s.tileRem[t] === 0) continue;
-      const u = tileCenterU(t);
       const v = tileCenterV(t);
-      const d = surfDist(c.u, c.v, u, v);
-      if ((d < bestD || (d === bestD && t < best)) && spotRefusal(sim, 'colony', u, v, i) === null) {
+      const dy = R_TUBE * (v - v0);
+      if (dy * dy > far2) continue;
+      const u = tileCenterU(t);
+      const dx = RING_MIN * wrapPi(u - u0);
+      if (dx * dx + dy * dy > far2) continue;
+      const d = surfDist(u0, v0, u, v);
+      if ((d < bestD || (d === bestD && t < best)) && spotRefusal(sim, kind, u, v, i) === null) {
         best = t;
         bestD = d;
+        far2 = d * d * (1 + 1e-9);
       }
     }
   }
   return best;
+}
+
+/** Where colony i would move to: the nearest open tile it may stand at, or -1. */
+export function colonySpot(sim: Sim, i: number): number {
+  const c = sim.s.colonies[i];
+  return nearestSpot(sim, 'colony', i, c.u, c.v);
 }
 
 /** Do the crew retarget themselves now: at Last Call, every one of them does. */
@@ -295,29 +312,10 @@ export function flagIdle(sim: Sim): boolean {
   return true;
 }
 
-/** The open tile nearest the flag, in a certified zone, at whose middle a flag may stand, or -1. */
+/** Where the flag would move to: the nearest open tile it may stand at, or -1. */
 function flagSpot(sim: Sim): number {
-  const s = sim.s;
-  const w = sim.world;
-  const f = s.flag!;
-  let best = -1;
-  let bestD = Infinity;
-  for (let z = 1; z < w.zoneTileCount.length; z++) {
-    if (s.zoneCert[z] !== 1) continue;
-    const end = w.zoneTileOffset[z] + w.zoneTileCount[z];
-    for (let k = w.zoneTileOffset[z]; k < end; k++) {
-      const t = w.tilesByZone[k];
-      if (s.tileRem[t] === 0) continue;
-      const u = tileCenterU(t);
-      const v = tileCenterV(t);
-      const d = surfDist(f.u, f.v, u, v);
-      if ((d < bestD || (d === bestD && t < best)) && spotRefusal(sim, 'flag', u, v, 0) === null) {
-        best = t;
-        bestD = d;
-      }
-    }
-  }
-  return best;
+  const f = sim.s.flag!;
+  return nearestSpot(sim, 'flag', 0, f.u, f.v);
 }
 
 /** At Last Call a flag with nothing left in reach moves itself to the nearest open tile. */

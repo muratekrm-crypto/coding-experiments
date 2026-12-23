@@ -741,11 +741,16 @@ export interface Sim {
   fork: ForkSignal;
   /**
    * Per zone (1..10): how many sprinkles of each colour of its topping are still
-   * on the donut, counted exactly the first time it is needed and kept exact by
-   * every removal after that (colours.ts); null until then. Worked out from the
-   * mask, never saved.
+   * on the tiles counted so far, kept exact by every removal from them
+   * (colours.ts); null until the first is counted. Worked out from the mask,
+   * never saved.
    */
   colours: (Float64Array | null)[];
+  /** Per zone: how many of its tiles are counted, in the order of the world's tilesByZone; and 1 for each tile that is. */
+  colourTo: Int32Array;
+  colourIn: Uint8Array;
+  /** The zone being counted ahead (countAhead); one past the last once all of them are. */
+  colourZone: number;
   /** Per zone: the colours (a bitmask of variants) whose removal by the player tickets on the rail are counting. */
   colourWatch: Uint16Array;
   /** The rail has changed since colourWatch was worked out. */
@@ -862,6 +867,9 @@ export function attachSim(world: World, s: GameState): Sim {
     planNone: [],
     fork: { out: false, target: -1, candy: -1, dist: 0, heat: 0, bearing: 0, u: 0, v: 0, range: 0 },
     colours: new Array<Float64Array | null>(ZONES.length + 1).fill(null),
+    colourTo: new Int32Array(ZONES.length + 1),
+    colourIn: new Uint8Array(TILES),
+    colourZone: 1,
     colourWatch: new Uint16Array(ZONES.length + 1),
     watchStale: true,
     candyGone: 0,

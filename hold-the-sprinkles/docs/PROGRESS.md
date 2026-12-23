@@ -1050,7 +1050,17 @@ the work does not wait for the answer.
   report, and the demo. Done: M7-1, M7-16, M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery,
   D450), M7-18 (nothing carried into another game, D451), M7-8 (the graphics preset chosen by a benchmark,
   D452), M7-19 (six faults seen in the gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and
-  hashes, D457 to D461), M7-13 (the known-failure sweep, D462 and D463) and LG-11 (the late prices, D469).
+  hashes, D457 to D461), M7-13 (the known-failure sweep, D462 and D463), LG-11 (the late prices, D469) and
+  M7-25 (a stutter, D470).
+- Merged 2026-12-23 at about 07:30 UTC: M7-25 (in the main session, D470), a stutter found by measuring
+  every frame of the reference player's whole shift: when an order ticket was dealt late in the shift, the
+  rules counted up to nine million sprinkles by colour in one frame (82 ms). They are counted ahead now, a
+  few tiles a tick. Measured again over the same shift with the same probe: the longest frame before the
+  last sprinkle has 15 ms of the game's own work. Two are over 20 ms, both staged moments in which nothing
+  moves fast: the last sprinkle's (32 ms: the plaque board's plates, the display laid out) and the bell's
+  (39 ms, two fifths of it the test build's hash). In Node the longest tick of the rules is 6 ms, against
+  82. The shift itself is the same to the bit. `npm run check` PASS, 11/11 steps, 1,085 s, with two jobs
+  beside it.
 - Merged 2026-12-23 at about 07:06 UTC: LG-11 (tier 4, the late prices, D469), started the evening before at
   about 23:57. Two habits of the model player that a band's figure had chosen are gone, and the late prices
   are fitted without them: every gated band is met on every seed, 157 runs, the matrix exits 0.

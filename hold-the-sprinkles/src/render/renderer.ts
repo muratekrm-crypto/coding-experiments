@@ -770,6 +770,9 @@ export class GameRenderer {
       if (made.length > n) {
         do await new Promise((r) => setTimeout(r, COMPILE_PAUSE));
         while (!over() && !ready());
+        if (over()) return;
+        // what three.js asks a program at its first use (its errors, where its inputs are) waits for the driver too
+        for (let i = n; i < made.length; i++) made[i].getUniforms();
       }
     }
     if (!over()) this.compiled = true;

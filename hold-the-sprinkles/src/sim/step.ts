@@ -10,6 +10,7 @@ import { creditAway } from './away.ts';
 import { takeFind, updateFinds } from './finds.ts';
 import { forkHeld, updateFork } from './fork.ts';
 import { updateChains } from './candy.ts';
+import { countAhead } from './colours.ts';
 import { ringBell, rideHome, updateEndgame } from './endgame.ts';
 import { updateFan } from './fan.ts';
 import { assignBot, syncBots, updateCrew } from './crew.ts';
@@ -160,6 +161,7 @@ export function step(sim: Sim, inp: InputFrame): void {
   updateParty(sim);
   checkAchievements(sim);
   recordActivity(sim);
+  countAhead(sim);
   s.p.prevButtons = inp.buttons;
   s.tick++;
   sampleProgress(sim);

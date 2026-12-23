@@ -1,8 +1,9 @@
 // No shader is left to compile while the player is at work (D467). The title's first frames compile what they draw, and
 // the game compiles the rest behind the title (renderer.ts, compileAhead): one left to its first showing would hold the
 // picture up then, for as long as the graphics driver takes, at the first pluck, the first gust, the first fly.
-// Here every program the page links is counted. Once it says that all are compiled, none is linked any more, whatever
-// comes on screen: a new shift with its cold open, the reference player's shift at every stage of it with the player's
+// Here every program the page links is counted, and every one that three.js asks where its uniforms are, which it does at
+// a program's first use and which waits for the driver as well. Once the page says that all are compiled, none is linked
+// and none is asked any more, whatever comes on screen: a new shift with its cold open, the reference player's shift at every stage of it with the player's
 // hands at work, the ending with the whole party and the receipt, another donut. Nothing is painted meanwhile (that
 // takes a processor long, and links nothing). A new kind of thing in the scene that is made only when it is first needed
 // fails here: make it, or a mesh with its material, when the renderer is made.
@@ -15,12 +16,14 @@ import { noPainting } from './allocation.ts';
 import { expect, test } from './fixtures.ts';
 import { LAST_ONE, PLUCK } from './stage.ts';
 
-/** In the page: the programs linked so far, each as its vertex shader's inputs. */
+/** In the page: the programs linked so far, and those asked for their uniforms, each as its vertex shader's inputs. */
 interface Linked {
   __links: string[];
+  __asked: string[];
 }
 
 const links = (page: Page): Promise<string[]> => page.evaluate(() => (window as unknown as Linked).__links);
+const asked = (page: Page): Promise<string[]> => page.evaluate(() => (window as unknown as Linked).__asked);
 /** Every shader compiled, as the renderer says. */
 const compiled = (page: Page): Promise<unknown> => page.waitForFunction(() => window.__hts!.compiled(), null, { timeout: 120_000 });
 
@@ -30,8 +33,9 @@ test.beforeEach(async ({ page }) => {
     const w = window as unknown as Linked & { __noPaint: boolean };
     w.__noPaint = true;
     w.__links = [];
+    w.__asked = [];
     const gl = WebGL2RenderingContext.prototype;
-    const { attachShader, linkProgram } = gl;
+    const { attachShader, linkProgram, getActiveUniform } = gl;
     const inputs = new WeakMap<WebGLProgram, string>();
     gl.attachShader = function (program, shader) {
       const its = (this.getShaderSource(shader) ?? '').match(/^in [^;]+/gm);
@@ -41,6 +45,12 @@ test.beforeEach(async ({ page }) => {
     gl.linkProgram = function (program) {
       w.__links.push(inputs.get(program) ?? '');
       linkProgram.call(this, program);
+    };
+    const known = new WeakSet<WebGLProgram>();
+    gl.getActiveUniform = function (program, k) {
+      if (!known.has(program)) w.__asked.push(inputs.get(program) ?? '');
+      known.add(program);
+      return getActiveUniform.call(this, program, k);
     };
   });
 });
@@ -53,13 +63,18 @@ for (const preset of ['test', 'high'] as const) {
     await compiled(page);
     const ahead = await links(page);
     expect(ahead.length, 'programs linked behind the title').toBeGreaterThan(15);
-    /** What was linked since, and where. */
+    let q = (await asked(page)).length;
+    expect(q, 'of them, asked for their uniforms there too').toBe(ahead.length);
+    /** What was linked or asked since, and where. */
     const late: string[] = [];
     let n = ahead.length;
     const none = async (where: string): Promise<void> => {
       const all = await links(page);
       for (const what of all.slice(n)) late.push(`${where}: ${what}`);
       n = all.length;
+      const used = await asked(page);
+      for (const what of used.slice(q)) late.push(`${where}, asked: ${what}`);
+      q = used.length;
     };
 
     // a new shift, with its cold open
@@ -109,10 +124,12 @@ test('a picture lost and back: every shader is compiled again, and none is left 
   );
   await compiled(page);
   const n = (await links(page)).length;
+  const q = (await asked(page)).length;
   expect(n, 'programs linked, the lost ones and those made again').toBeGreaterThanOrEqual(2 * first.size);
   await page.evaluate(() => {
     window.__hts!.fixture('4h');
     window.__hts!.drive(60, { fps: 10 });
   });
   expect((await links(page)).slice(n)).toEqual([]);
+  expect((await asked(page)).slice(q)).toEqual([]);
 });

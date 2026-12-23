@@ -7676,3 +7676,34 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Beside it* two browser tests stage what they need (D464): the vein of popping candy that
     `feedback.spec.ts` lights is one the scraper has work at, and the count of the crew's finished tiles
     leaves out those that went with the tile beside them.
+- **D470. What an order ticket asks about the donut is worked out before it asks (M7, job M7-25, in the main
+  session).**
+  - *Seen* in a profile of the reference player's whole shift in the browser, in processor time of the
+    page's own thread, which a busy machine does not blur: of 159,000 frames, at ten a second, 36 spent more
+    than 8 ms on the game's own work. Every one over 20 ms was an order ticket being dealt, but for one (the
+    state hash that only the test build takes at the bell). The rules counted a zone's sprinkles by colour
+    in one go then, up to nine million of them (82 ms at 2:56:38, and 22 to 46 ms three times before it), or
+    mapped the popping candy (31 ms).
+  - *What.* `countAhead` (`src/sim/colours.ts`) counts the zones' colours from the first tick on, 16 tiles a
+    tick: the whole donut in about 70 seconds. A removal is taken off only where its tile is counted
+    already, so the count is exact at any time, and a question that comes sooner has the rest of its zone
+    counted there and then. The page maps the candy in quiet moments after it has made a donut
+    (`chainParts`), for the two reaches a fuse can have. An idle colony's search for a new place passes over
+    what cannot be nearer without the sine each distance takes (1.2 to 0.4 ms a search, and up to six
+    colonies move at once). And what three.js asks the graphics driver at a shader's first use is asked
+    behind the title as well (D467); `tests/e2e/shaders.spec.ts` counts that too.
+  - *Nothing else changes.* The reference player's shift has the same state, to the bit, at every half hour
+    and at the bell, and a save holds nothing new. `tests/rules/tickets.test.ts` holds the count against a
+    recount while sprinkles go from tiles counted and not counted yet.
+  - *Result.* Measured again over the same shift with the same probe: the longest frame before the last
+    sprinkle has 15 ms of the game's own work. Two are over 20 ms, both staged moments in which nothing
+    moves fast: the last sprinkle's (32 ms: the plaque board's plates, the display laid out) and the bell's
+    (39 ms, two fifths of it the test build's hash). In Node the longest tick of the rules is 6 ms, against
+    82.
+  - *Left as it is:* what is over 8 ms now and then for other reasons, each once or a few times in a shift:
+    the display laid out again at a purchase (10 to 13 ms), the autosave (4 to 10 ms), a page of the
+    handbook given out (6 ms). The plates, built again whole whenever one is earned, are for the job on the
+    machines and the party (M7-23).
+  - *Rejected:* counting a zone when its certificate is bought (the same stop at another moment); a worker
+    for it (the rules would have to wait for the answer, or give another one on another machine); keeping
+    the counts in the save (a second truth beside the mask).

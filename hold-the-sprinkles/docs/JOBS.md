@@ -394,6 +394,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   the donut at its best, the cold open's pull-back that shows it whole, and the ending, composed as pictures
   with what the jobs before it built; the compass strip, a dark bar with nothing on it in the first minutes,
   looked at too.
+- **M7-25** The stutter when an order ticket is dealt late in a shift: found by a profile of the whole
+  shift, in processor time (the main session, 2026-12-23). *Ran 2026-12-23 in the main session, merged*
+  (D470).
 - **S-1** (stretch) A demo build that ends after zone 3 and carries its save into the full game.
 - **S-2** (stretch) A desktop wrapper smoke test.
 - **S-3** (stretch) A photo mode.
