@@ -3,7 +3,7 @@ import { MISSIONS, MEDAL } from './missions.js';
 import { WEATHER } from './weather.js';
 import { Chart } from './chart.js';
 import { store } from './store.js';
-import { PRESETS } from '../core/quality.js';
+import { PRESETS, software } from '../core/quality.js';
 import { DEG } from '../core/geo.js';
 
 // The front page, pause sheet and result sheet.
@@ -34,7 +34,7 @@ export class Menu {
     const free = this.free = h('section', { id: 'sec-serbest', role: 'tabpanel', 'aria-labelledby': 'tab-serbest' }, h('div', { class: 'chart' }, this.canvas), this.note, h('div', { class: 'places' }, this.places), this.sky);
     this.rows = MISSIONS.map(m => { const best = h('span', { class: 'best' }), b = h('button', { type: 'button', class: 'mission', onclick: () => this.pickMission(m) }, h('span', { class: 'm-t' }, h('b', {}, m.name), h('small', {}, m.short)), best); b.best = best; return b; }); const miss = this.miss = h('section', { id: 'sec-gorev', role: 'tabpanel', 'aria-labelledby': 'tab-gorev' }, this.rows); const set = this.set = h('section', { id: 'sec-ayar', role: 'tabpanel', 'aria-labelledby': 'tab-ayar' }); this.settings(set);
     const seg = ['Kolay', 'Gerçekçi'].map((t, i) => h('button', { type: 'button', role: 'radio', onclick: () => { store.set('easy', i === 0); g.sound.play('click'); this.sync(); } }, t)); this.seg = seg; this.segNote = h('p', { class: 'note' }); this.go = h('button', { type: 'button', class: 'btn main', onclick: () => this.launch() }, 'Uçuşa başla'); this.scroll = h('div', { class: 'scroll' }, free, miss, set);
-    this.el.append(h('div', { class: 'panel' }, h('header', {}, h('h1', {}, 'Körfez Pilotu'), h('p', {}, 'San Francisco Körfezi, gerçek arazi ve şehir verisiyle')), h('nav', { role: 'tablist' }, this.tabs), this.scroll, this.foot = h('footer', {}, h('div', { class: 'foot' }, h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Zorluk' }, seg), this.go), this.segNote)));
+    this.el.append(h('div', { class: 'panel' }, h('header', {}, h('h1', {}, 'Körfez Pilotu'), h('p', {}, 'San Francisco Körfezi, gerçek arazi ve şehir verisiyle')), h('nav', { role: 'tablist' }, this.tabs), this.scroll, this.foot = h('footer', {}, h('div', { class: 'foot' }, h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Zorluk' }, seg), this.go), this.segNote, software(g.engine.gl) ? h('p', { class: 'note alert' }, 'Tarayıcın ekran kartını kullanmıyor, oyun çok yavaş akar. Tarayıcı ayarlarından donanım hızlandırmayı aç.') : null)));
   }
   settings(root) {
     const g = this.g, T = g.input.touch, q = h('select', { id: 'set-q' }, h('option', { value: 'auto' }, `Otomatik (${PRESETS[g.engine.qname].name.toLowerCase()})`), Object.entries(PRESETS).map(([k, p]) => h('option', { value: k }, p.name))); q.value = store.get('quality'); const re = h('button', { type: 'button', class: 'btn', hidden: true, onclick: () => g.reload() }, 'Uygula ve yeniden yükle'); q.addEventListener('change', () => { store.set('quality', q.value); store.set('autoQ', null); re.hidden = (q.value === 'auto' ? g.engine.qname : q.value) === g.engine.qname; });
