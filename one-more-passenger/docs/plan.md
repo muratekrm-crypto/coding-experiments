@@ -1,7 +1,7 @@
 # Plan
 
 **Resume here.** Read `brief.md`, `design.md`, then the first task below that is not `done`.
-Branch `claude/project-thread-7vezy4`. Build link: *(none yet)*.
+Branch `claude/project-thread-7vezy4`. Build: https://claude.ai/artifact/3MCFVVVYcNKX3btQoUDPZx (slug 130415ef-7df7-4f2a-a33a-1122ed1f7b1f; republish `dist/index.html` as `index.html`).
 
 Status: `todo` · `doing` · `done` · `redo`. Levels map to agents: 5 opus/max, 4 opus/xhigh, 3 opus/high, 2 opus/medium,
 1 sonnet/max. Each task runs in its own subagent; the lead runs the check. Only the listed owner edits a file during a wave.
