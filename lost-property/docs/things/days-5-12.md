@@ -113,3 +113,54 @@ Ash, planed by somebody who had time. Dovetails, no nail. *Move:* `lid` slides o
 **`last.form`** · the claim slip of 1901: folded three times, soft as cloth, an old print of the form we know. High lamp: a violet cloud. Low lamp: writing comes up **stroke after stroke behind the moving light**, not all at once. Two empty frames, room for a stamp; *overleaf* four lines.
 **`left.hand`** · the clerk's own, on the paper as always. For the first time it can be pointed at: region `thumb` (the scar: a small fish-hook). From the first day it is drawn exactly like this, and this drawing must never change.
 **Sunday:** two tickets and a half ticket of the new ferry (S. Rook's print: *1½*), in our hand.
+
+## Names (contract between things, papers, people and case files)
+
+As in `day-1.md`. Files of words: things of a case in `c11.json` …, finds in `finds.json`, printed and written papers in `papers5.json` … `papers12.json`, people in `people5.json` …, the last two days in `d11.json`, `d12.json`. A find and its twin have the same region names.
+
+| Thing or paper | Regions the cases rely on |
+|---|---|
+| `find.camera`, `zofia.camera` | `strap` `corner` `worn` `lens` `scale` `counter` `card` `film` `thread` (wet one only) |
+| `c11.card` | `row1` … `row5` `last` (the row he has gone over) `back` `corner`; to be compared with `room.calendar#chart` |
+| `c12.parrot` | `beak` `ring` `eye` `patch` `perch` `tag`; its five sentences are lines of the person `admiral`: `line:c12.admiral.1` … `5` |
+| `c12` the door | `room.door`, flag `shut` after he has shut it; the gesture leaves the entry `line:c12.hill.door` |
+| `c13.piece` | `break` `edge`; flag `brown` from day 8 |
+| `find.tram`, `alfie.tram` | as in days 2 to 4; flags `broken` (step off), `brown` (break of Alfie's own from day 8), `piece` (the step is in place, day 12) |
+| `find.punch`, `dot.punch` | `shape` `letters` `strokes` `ring` `drawer` `thread` |
+| `book1901` | cells `611.day` `611.article` `611.where` `611.note` `611.signed` … `618.…`, `closed` (the line of the 12th), `number` `ribbon` `pin` `outline`; page back: `596.…` to `610.…` (only a few are read) |
+| `book1901.leaf` (the pinned leaf, behind the pin) | `contents` `fri8` `tue12` `wed13` |
+| `top.box`, `top.courier` | `card` · `notice` (inside it `coat` `boot` `whistle` `knock`) `date` |
+| `top.coat` `top.boot` `top.whistle` `top.handbag` | `tag` everywhere (inside it `number` `day`) · `paper` · `sand` `star` `eyelets` · `letters` `teeth` `green` `ring` · `clasp` `lining` `comb` `key` `oblong` |
+| `c14.folder`, `c14.list` | `title` `tape` · one per name: `purvis` `bell` `orr` `lomas` `dace` `orme` `dole` `thomas` `edith` `kit` `unknown` |
+| `slip:c14.purvis` | the two pictures already in the frames are the notes `n.c14.sunk` and `n.c14.patience`; they come off like any other |
+| `find.print` | per person `rook.face` `rook.hands` `rook.neck`, the same for `pruett` `dot` (`dot.belt`) `vaughan` `tarrant` `flood` (`flood.cornet`) `nora` (`nora.neck`) `askew` (`askew.nose` `askew.lantern`) `alfie` `tilda` (`tilda.neck` `tilda.boots`) `clerk` (`clerk.face` `clerk.hand`); `banner` `clock` `crate` `handle` `knot` `plate` `window3` `glove` `lanterns` `hooks` `edge`; back: `b1` … `b11` |
+| `room.plate` (off its hooks) | `letters` `chip` `hooks` `back` |
+| `find.ring` | as `c03.ring`, and `thread` |
+| `works.form` | `frame1` `frame2` `small` `head` |
+| `c16.case` · `c16.brick` · `c16.ticket` | `hollow` `print` `lyre` `label` `corner` `oil` `tag` · `towel` `stripe` `letters` · `shop` `number` `date` `article` `chip` `nomouthpiece` `price` `brown` |
+| `flood#mouthpiece` `flood#lips` | |
+| `c17.box` · `c17.tin` · `c17.card` | `groove` `dovetail` `under` `corner` `string` `tag` · `lid` `tape` · `text` `ferry` (Off the ferry) `h` |
+| `drawer.f` | `f1` … `f5`, inside each `name` `article` `where` `date` `stamp`; `query` (the small question mark) |
+| `form9.pad`, a filled one `form9:NAME` | `head` (One article to an owner) `article` `owner` `frame1` `signed` `foot` |
+| `find.mouthpiece`, `flood.mouthpiece` | `rim` `dent` `shank` `thread` |
+| `find.handle`, `pruett.handle` | `number` (27) `grip` `neck` `boss` `thread` |
+| `find.case`, `c04.case` | as on day 1; `c04.case#scratch` from day 8 |
+| `c18.u1` … `c18.u6` | `handle` everywhere; `feather` · `band` · `dust` · `plate` · `rib` `darn` · `collar` `strap` |
+| `drawer.r` | `r1` … `r6` (the readable jokes), then `c19.slip`: `name` `article` `where` `when` `marks` |
+| `find.whistle` | as `top.whistle`, and `thread` |
+| `find.pin` | `old` `new` `rings` `stamp` `head` `paint` |
+| `c20.blotter` | `sig1` … `sig14`, `last` `mother` (inside it `g`) `scorch` `corner` `pocket` `doodle`; only readable as notes when they were taken in the mirror |
+| `room.certificate` | `text` `date` `signature` (inside it `g`) `number` |
+| `c20.order` | `bearer` `blotter` `signature` `small` |
+| `reel`, `stores.parcel` | `thread` `cone` `label` · `label` `wax` |
+| `c21.cat` | `ear` `slot` `face` `tag` `knot` |
+| `transfer.form` | `l1` … `l40` `count` `passengers` `closed` `small` |
+| `find.glove` | `thumb` `pearl` `cuff` `palm`; the same names on `pym#left-glove` |
+| `tilda.hand`, `find.hand` | `fingers` `hole` `thread` |
+| `find.nameplate`, `post.nameplate` | `letters` `screw` `thread` |
+| the stand (day 11) | `stand.plate` `stand.hooks` `stand.lanterns` `stand.window3` `stand.cat` `stand.chock` `stand.clock` `stand.rail` |
+| `courier.13` | `head` `ferry` `picture` |
+| `last.coat` | `buttons` `tape` `pocket` `crumb` |
+| `last.form` | `stain` `name` `article` `where` `when` `marks` (inside it `thumb`) `over` `frame1` `frame2` |
+| `clerk` (a person without a face) | `left-hand` `thumb` `right-hand`; `thumb` can be cut out from the first day like everything else |
+| the book of the Ninth Steps | row names of the finds: `spectacles` `case` `fieldbook` `plate` `tram` `camera` `punch` `ring` `mouthpiece` `handle` `whistle` `pin` `glove` `hand` `nameplate` |
