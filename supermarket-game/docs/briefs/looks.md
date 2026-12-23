@@ -35,6 +35,8 @@ Strips of twelve pictures, ten a second: a shopper walks, notices, reaches, take
 
 ## Direction for all
 
+The same shelf stands ten times in a row and the same tin forty times. Every look needs a cheap way to break that up in the shader, by position in the world: brush marks, tone, gloss that never repeat from piece to piece.
+
 Labels must read at 2 and 4 m as well as in `base`. Colours come from the 34 inks. Faces are what people look at first. Try at least three clearly different versions of your idea on pictures 1, 3 and 4 before you refine one; put them side by side and say which one you chose and why. After that at least five rounds of refinement on all eight.
 
 ## Check

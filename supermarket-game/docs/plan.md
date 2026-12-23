@@ -2,7 +2,7 @@
 
 Everything that has to be done, in order, with proof for each step. A new session can carry on from this file alone: read `brief.md`, then this file from the top, then continue with the first open task whose dependencies are done.
 
-**Now:** milestone 1, foundation. A01 is done. Running since 23 December 2026: A02, A05, A06, A10, A11, A15, B13, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17 and B01 to B19 (B14 to B16 share `looks.md`, all reviews use `critic.md`).
+**Now:** milestone 1, foundation. A01 and A05 are done. Running since 23 December 2026: A02, A06, A09, A10, A11, A15, B13, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17 and B01 to B19 (B14 to B16 share `looks.md`, all reviews use `critic.md`).
 **Decided while building:** prices belong to products, not to slots (A01). Boxes show front and right side on their label picture and repeat them behind (`LabelArea` in `src/data/types.ts`).
 **Published build:** none yet. *(Artifact link, slug and version go here.)*
 
@@ -71,7 +71,7 @@ Level 4 · after: A02, A10 · **todo**
 **Check.** 7,000 visible units in at most 80 draw calls and 500,000 triangles. Every unit stands where `pack()` says. Strips of a pour, a take and a face-up show no popping. Half a day of trade leaves no leak.
 
 #### A05 Art kit
-Level 4 · after: A01 · **doing** (started early; connects to A01's specs and packs once they are merged)
+Level 4 · after: A01 · **done**
 **Goal.** The workshop for all solid art: a Python library over Blender with chunky bevelled building blocks, materials by name, baked openness and edges, light versions, sockets and moving parts, a checker for budgets and mistakes, preview sheets. Proven on final-quality pieces: wall shelf, low aisle shelf, carton, shop door, tin, jar, box, pillow bag, bottle.
 **Files.** `art/kit/**` (except `pack.py`), `art/build.py`, `art/furniture/shelving/{wall_shelf,low_aisle_shelf}.py`, `art/building/shop_door.py`, `art/goods/{tin,small_jar,medium_box,pillow_bag,glass_bottle,carton}.py`, `public/packs/**`.
 **Check.** A full build in under a minute. Sizes match the specs to 5 mm. The checker finds planted mistakes. The preview sheet passes `style.md` 5.
@@ -95,7 +95,7 @@ Level 4 · after: A02 · **todo**
 **Check.** With real events: walk round the shop without getting stuck, along furniture edges at every angle, aim at each kind of target. The same tour with pointer lock refused. Prompt and highlight change in the same frame as the aim.
 
 #### A09 Interface kit
-Level 3 · after: A01 · **todo**
+Level 3 · after: A01 · **doing**
 **Goal.** Ink on paper: tokens, subset fonts, the florin sign, slips, tags, tickets, receipts, buttons, lists, tabs, dialogs, focus and keyboard handling, screen manager, first HUD, prompt, first 32 icons, text size and reduced motion.
 **Files.** `src/ui/**`, `src/stages/interface.ts`, `public/fonts/**`, `tests/ui/**`.
 **Check.** The stage page at 1280 × 720 and 1920 × 1080, at 100 and 150 % text, passes `style.md` 2 item by item. Everything reachable by keyboard. Contrast measured.
