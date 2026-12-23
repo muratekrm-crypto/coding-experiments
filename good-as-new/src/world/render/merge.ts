@@ -2,7 +2,7 @@
  * Many still things as one mesh: a shelf of cans costs as much as one can. Merge per region
  * (regions.ts), so a room that can't be seen isn't drawn.
  */
-import { BufferAttribute, BufferGeometry, Matrix3, Matrix4, Vector3 } from 'three';
+import { Box3, BufferAttribute, BufferGeometry, Matrix3, Matrix4, Sphere, Vector3 } from 'three';
 import type { Book } from './book.ts';
 import { FIRST_SLOT, SLOTS, SLOT_DEFAULTS } from './palette.ts';
 import type { Slots } from './palette.ts';
@@ -88,4 +88,39 @@ export function mergeStill(parts: readonly StillPart[], book: Book): BufferGeome
   out.setIndex(new BufferAttribute(index, 1));
   out.computeBoundingSphere();
   return out;
+}
+
+/**
+ * The same triangles in cells of `side` metres. They share the vertices and only have an index of
+ * their own, so a shadow map can draw the few cells in a beam instead of the whole room.
+ */
+export function cells(geometry: BufferGeometry, side: number): BufferGeometry[] {
+  const position = geometry.getAttribute('position');
+  const { index } = geometry;
+  const corners = index?.count ?? position.count;
+  const found = new Map<number, number[]>();
+  // Room for 2048 cells each way, which no place comes near.
+  const cellOf = (sum: number) => Math.floor(sum / 3 / side) + 1024;
+  for (let i = 0; i < corners; i += 3) {
+    const [a, b, c] = [index?.getX(i) ?? i, index?.getX(i + 1) ?? i + 1, index?.getX(i + 2) ?? i + 2];
+    const x = cellOf(position.getX(a) + position.getX(b) + position.getX(c));
+    const y = cellOf(position.getY(a) + position.getY(b) + position.getY(c));
+    const z = cellOf(position.getZ(a) + position.getZ(b) + position.getZ(c));
+    const key = (x * 2048 + y) * 2048 + z;
+    const list = found.get(key);
+    if (list === undefined) found.set(key, [a, b, c]);
+    else list.push(a, b, c);
+  }
+  const point = new Vector3();
+  return [...found.values()].map((list) => {
+    const cell = new BufferGeometry();
+    cell.setAttribute('position', position);
+    cell.setIndex(new BufferAttribute(position.count > 65535 ? Uint32Array.from(list) : Uint16Array.from(list), 1));
+    // From its own corners only: three.js would take all the vertices, and never leave a cell out.
+    const box = new Box3();
+    for (const i of list) box.expandByPoint(point.fromBufferAttribute(position, i));
+    cell.boundingBox = box;
+    cell.boundingSphere = box.getBoundingSphere(new Sphere());
+    return cell;
+  });
 }

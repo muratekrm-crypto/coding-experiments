@@ -78,7 +78,7 @@ async function build(stage: Stage): Promise<{ named: Map<string, Object3D>; shin
   stage.regions = regions;
 
   const named = new Map<string, Object3D>();
-  const still = (name: string, geometry: BufferGeometry, material: Mesh['material'], region: string | null, part = { casts: true, mirrored: true }): Mesh => {
+  const still = (name: string, geometry: BufferGeometry, material: Mesh['material'], region: string | null, part = { casts: true, still: true, mirrored: true }): Mesh => {
     const mesh = new Mesh(geometry, material);
     mesh.name = name;
     named.set(name, mesh);
@@ -86,9 +86,9 @@ async function build(stage: Stage): Promise<{ named: Map<string, Object3D>; shin
     if (region !== null) regions.put(region, mesh);
     return mesh;
   };
-  const clear = { casts: false, mirrored: false };
+  const clear = { casts: false, still: true, mirrored: false };
   // Reflections are too coarse for small things, and are drawn faster without them.
-  const small = { casts: true, mirrored: false };
+  const small = { casts: true, still: true, mirrored: false };
   // Walls, floor and roof stay whole: the sun comes from behind them.
   const inside = all.inside.map(({ shape }) => ({ shape, size: shape.spread })).map(({ shape, size }) => ({ shape: size > 8 ? shape : shape.seenFrom(EYES.low, EYES.high), size }));
   const pick = (big: boolean) => mergeStill(inside.filter(({ size }) => size > 1.3 === big).map(({ shape }) => ({ geometry: shape.geometry() })), book);
@@ -100,11 +100,11 @@ async function build(stage: Stage): Promise<{ named: Map<string, Object3D>; shin
   still('street', all.outside.seenFrom(EYES.low, EYES.high).geometry(), street, 'street');
   const marks = mergeStill(all.marks.map(({ shape }) => ({ geometry: shape.geometry() })), book);
   marks.setAttribute('ink', new BufferAttribute(new Float32Array(all.marks.flatMap(({ ink }) => ink)), 2));
-  still('marks', marks, materials.decal({ ink, lightmap }), 'room', { casts: false, mirrored: false });
+  still('marks', marks, materials.decal({ ink, lightmap }), 'room', { casts: false, still: true, mirrored: false });
   const tubes = materials.set();
   const coals = materials.set();
-  still('tubes', all.tubes.geometry(), tubes, 'room', { casts: false, mirrored: true });
-  still('coals', all.coals.geometry(), coals, 'room', { casts: false, mirrored: true });
+  still('tubes', all.tubes.geometry(), tubes, 'room', { casts: false, still: true, mirrored: true });
+  still('coals', all.coals.geometry(), coals, 'room', { casts: false, still: true, mirrored: true });
   still('panes', all.panes.geometry(), materials.glass({ tint: 0.1, clean: 0.55 }), 'room', clear);
   still('tea', all.tea.geometry(), materials.liquid({ murk: 1.3, stir: 0.03 }), 'room', clear);
 
@@ -122,7 +122,7 @@ async function build(stage: Stage): Promise<{ named: Map<string, Object3D>; shin
   }
   nuts.name = 'nuts';
   named.set('nuts', nuts);
-  stage.join(nuts);
+  stage.join(nuts, { still: true });
   regions.put('room', nuts);
 
   const car = new Object3D();
@@ -203,6 +203,9 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
   };
   cam('wide');
   lightNow('noon');
+  /** Makes everything that can move do so, to see what the worst frame costs. */
+  let busy = false;
+  let time = 0;
 
   // ---- Looking around, for people
   let drag = false;
@@ -244,17 +247,22 @@ async function boot(canvas: HTMLCanvasElement, loop: Loop): Promise<void> {
   loop.on('view', () => {
     // Held in the right hand, a little below the eye.
     stage.lamp.at.set(0.26, -0.2, -0.1).applyQuaternion(camera.quaternion).add(camera.position);
-    stage.lamp.to.set(-0.09, 0.02, -1).applyQuaternion(camera.quaternion).normalize();
+    stage.lamp.to.set(-0.09 + (busy ? Math.sin(time * 5) * 0.2 : 0), 0.02, -1).applyQuaternion(camera.quaternion).normalize();
   });
-  loop.on('render', (dt) => stage.draw(dt));
+  loop.on('render', (dt) => {
+    time += dt;
+    stage.moving = busy;
+    stage.draw(dt);
+  });
 
   provide({
     state: () => ({ light: LIGHTS.find((name) => DAYLIGHT[name] === to), quality: stage.quality, look: stage.look.name, materials: stage.materials.count }),
     cam, light: lightNow, quality,
     send: (what: unknown) => {
-      const { look: name } = what as { look?: string };
-      if (name === undefined) throw new Error('This page only knows { "look": "plain" or "ink" }');
-      return look(name);
+      const { look: name, busy: wanted } = what as { look?: string; busy?: boolean };
+      if (wanted !== undefined) busy = wanted;
+      else if (name === undefined) throw new Error('This page only knows { "look": "plain" or "ink" } and { "busy": true or false }');
+      return name === undefined ? undefined : look(name);
     },
     look: counters(stage.renderer, loop),
     text: () => 'A dark workshop with samples of every material on the bench and a red car in the door.',

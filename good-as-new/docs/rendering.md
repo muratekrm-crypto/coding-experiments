@@ -54,9 +54,9 @@ The bench room at 1920×1080, `wide` (the most expensive view; limits in bracket
 | Craft pictures, reflections | 256², 64² | 512², 128² | 512², 256² |
 | Left out | depth of field, close-up grain, shadows that soften with distance | close-up grain | |
 
-Some frames cost more. One that refreshes a side of a reflection draws everything `mirrored` again, here up to 70,000 triangles. One that redraws the lamp's or the sun's map draws everything that casts, here 260,000. So on `low` this room is over its limit for as long as the lamp moves; the game needs coarser models there, or `casts: false` for what stands against a wall. At 2560×1440 `high` takes 134 MB.
+Some frames cost more. One that refreshes a side of a reflection draws everything `mirrored` again, here up to 70,000 triangles. At 2560×1440 `high` takes 134 MB.
 
-The sun's map is drawn again when the light changes, and every frame while `stage.moving` is true and the sun shines. The lamp's map follows the lamp. Set `moving` to false while nothing that throws a shadow moves: it halves the triangles. Reflections are refreshed one face per frame after a change; mark only big things as `mirrored`, small ones cost much there and nobody misses them.
+Shadow maps are cheap if you say what stands still: `stage.join(object, { still: true })` for the building and everything merged. The sun's map draws those once and from then on only copies them, every frame while `stage.moving` is true and the sun shines, and draws what may move on top. The hand lamp's map can't be kept, so big still meshes are cut into cells of two metres and only those in the beam are drawn, on `low` only up to 3.5 m away. With everything moving, `low` takes 318,000 triangles in the sun and 270,000 to 330,000 leaning in with the lamp. From afar the lamp still costs 460,000 there, because the rack of samples and the car stand in its beam: the game needs coarser models on `low`. After you change something still, call `stage.touch()`. Set `moving` to false while nothing that throws a shadow moves. Reflections are refreshed one face per frame after a change; mark only big things as `mirrored`, small ones cost much there and nobody misses them.
 
 ## Light
 

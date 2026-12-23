@@ -55,6 +55,27 @@ export default async ({ gan, run, page, step, expect, log, key, state }) => {
   const looked = await rest();
   expect(looked === before, `four changes of look leave nothing behind: ${looked}`);
 
+  // The dearest frames: a lamp that swings in the dark, things that move in the sun. On `low` the
+  // lamp is judged where it is used, leaning in: from afar it lights the whole rack of samples.
+  const dearest = {
+    low: { limit: 350_000, views: [['wide', 'noon'], ['close', 'lamp'], ['bench', 'lamp']] },
+    high: { limit: 700_000, views: [['wide', 'noon'], ['wide', 'lamp'], ['close', 'lamp']] },
+  };
+  for (const [level, { limit, views }] of Object.entries(dearest)) {
+    await gan('quality', level);
+    await run('await gan.ready');
+    for (const [cam, light] of views) {
+      await gan('cam', cam);
+      await gan('light', light);
+      await gan('send', { busy: true });
+      await step(0.05);
+      const { calls, tris } = await gan('look');
+      expect(tris < limit, `${level}, ${cam}, ${light}, everything moving: ${calls} calls, ${tris} triangles`);
+      log(`${level}, ${cam}, ${light}, everything moving: ${calls} calls, ${tris} triangles`);
+      await gan('send', { busy: false });
+    }
+  }
+
   await key('Digit1');
   await step(3);
   expect((await state()).light === 'morning', 'the keys change the light');

@@ -10,8 +10,10 @@ import type { Camera, Scene, WebGLRenderer } from 'three';
 import { DEPTH_FRAGMENT, DEPTH_VERTEX } from './glsl/set.ts';
 import type { SharedUniforms } from './shared.ts';
 
-/** Objects on this layer throw shadows. */
+/** Things on this layer throw shadows and may move. */
 export const CASTS = 1;
+/** Things on this layer throw shadows from where they are: the sun's map draws them once. */
+export const CASTS_STILL = 3;
 
 function depthTarget(side: number, mips: boolean): WebGLRenderTarget {
   const depthTexture = new DepthTexture(side, side, UnsignedShortType);
@@ -36,6 +38,9 @@ export class Shadows {
   readonly #sun = new OrthographicCamera();
   readonly #lamp = new PerspectiveCamera();
   #sunTarget: WebGLRenderTarget;
+  /** The sun's map with only still things in it. */
+  #sunStill: WebGLRenderTarget;
+  readonly #sunWas = new Matrix4();
   #lampTarget: WebGLRenderTarget;
   readonly #centre = new Vector3();
   #radius = 6;
@@ -47,16 +52,20 @@ export class Shadows {
     this.#renderer = renderer;
     this.#shared = shared;
     this.#sunTarget = depthTarget(sunSide, true);
+    this.#sunStill = depthTarget(sunSide, false);
     this.#lampTarget = depthTarget(lampSide, false);
-    this.#sun.layers.set(CASTS);
     this.#lamp.layers.set(CASTS);
+    this.#lamp.layers.enable(CASTS_STILL);
     this.#publish();
   }
 
   resize(sunSide: number, lampSide: number): void {
     if (sunSide !== this.#sunTarget.width) {
       this.#drop(this.#sunTarget);
+      this.#drop(this.#sunStill);
       this.#sunTarget = depthTarget(sunSide, true);
+      this.#sunStill = depthTarget(sunSide, false);
+      this.#sunWas.identity();
     }
     if (lampSide !== this.#lampTarget.width) {
       this.#drop(this.#lampTarget);
@@ -72,8 +81,7 @@ export class Shadows {
 
   #publish(): void {
     // Shaders read both maps from the first frame on, whether or not something was drawn into them.
-    this.#renderer.initRenderTarget(this.#sunTarget);
-    this.#renderer.initRenderTarget(this.#lampTarget);
+    for (const target of [this.#sunTarget, this.#sunStill, this.#lampTarget]) this.#renderer.initRenderTarget(target);
     this.#shared.uSunMap.value = this.#sunTarget.depthTexture;
     this.#shared.uSunNear.value = this.#sunTarget.texture;
     this.#shared.uLampMap.value = this.#lampTarget.depthTexture;
@@ -86,7 +94,7 @@ export class Shadows {
     this.#depth = depth;
   }
 
-  #draw(scene: Scene, camera: Camera, target: WebGLRenderTarget): void {
+  #draw(scene: Scene, camera: Camera, target: WebGLRenderTarget, onTop = false): void {
     const renderer = this.#renderer;
     const colour = renderer.getClearColor(new Color());
     const alpha = renderer.getClearAlpha();
@@ -94,12 +102,15 @@ export class Shadows {
     scene.overrideMaterial = this.#material;
     renderer.setClearColor(0xffffff, 1);
     renderer.setRenderTarget(target);
+    renderer.autoClear = !onTop;
     renderer.render(scene, camera);
+    renderer.autoClear = true;
     renderer.setClearColor(colour, alpha);
     scene.overrideMaterial = material;
   }
 
-  drawSun(scene: Scene, to: Vector3): void {
+  /** `stale` when still things have changed. Otherwise only what may move is drawn, on top of them. */
+  drawSun(scene: Scene, to: Vector3, stale: boolean): void {
     const camera = this.#sun;
     const { uSunTo, uSunRight, uSunUp, uSunMatrix, uSunMap4 } = this.#shared;
     const side = this.#sunTarget.width;
@@ -126,9 +137,27 @@ export class Shadows {
     camera.far = this.#depth;
     camera.updateProjectionMatrix();
 
-    this.#draw(scene, camera, this.#sunTarget);
     uSunMatrix.value.multiplyMatrices(TO_MAP, camera.projectionMatrix).multiply(camera.matrixWorldInverse);
+    // Not exactly equal: working out the same direction twice can differ in the last digit.
+    const was = this.#sunWas.elements;
+    if (stale || uSunMatrix.value.elements.some((value, i) => Math.abs(value - (was[i] as number)) > 1e-7)) {
+      this.#sunWas.copy(uSunMatrix.value);
+      camera.layers.set(CASTS_STILL);
+      this.#draw(scene, camera, this.#sunStill);
+    }
+    this.#copy(this.#sunStill, this.#sunTarget);
+    camera.layers.set(CASTS);
+    this.#draw(scene, camera, this.#sunTarget, true);
     uSunMap4.value.set(texel, 1 / side, this.#depth, this.softness);
+  }
+
+  #copy(from: WebGLRenderTarget, to: WebGLRenderTarget): void {
+    if (from.depthTexture === null || to.depthTexture === null) return;
+    this.#renderer.copyTextureToTexture(from.depthTexture, to.depthTexture);
+    // The smaller sizes are made once, when the moving things are in as well.
+    to.texture.generateMipmaps = false;
+    this.#renderer.copyTextureToTexture(from.texture, to.texture);
+    to.texture.generateMipmaps = true;
   }
 
   drawLamp(scene: Scene, at: Vector3, to: Vector3, angle: number, reach: number): void {
@@ -150,8 +179,7 @@ export class Shadows {
   }
 
   dispose(): void {
-    this.#drop(this.#sunTarget);
-    this.#drop(this.#lampTarget);
+    for (const target of [this.#sunTarget, this.#sunStill, this.#lampTarget]) this.#drop(target);
     this.#material.dispose();
   }
 }

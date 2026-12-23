@@ -2,7 +2,9 @@
  * The renderer. One `Stage` holds the scene and everything that lights and draws it; the rest of
  * the game puts objects in it, tells it the light and the camera, and calls `draw` once a frame.
  */
-import { Color, IcosahedronGeometry, Mesh, PerspectiveCamera, Scene, Vector2, Vector3, WebGLRenderer } from 'three';
+import {
+  Color, IcosahedronGeometry, InstancedMesh, Mesh, PerspectiveCamera, Scene, SkinnedMesh, Vector2, Vector3, WebGLRenderer,
+} from 'three';
 import type { Object3D, WebGLArrayRenderTarget } from 'three';
 import { Book } from './book.ts';
 import { DAYLIGHT, between, shining, sunDirection } from './daylight.ts';
@@ -12,6 +14,7 @@ import { PLAIN_LOOK } from './look.ts';
 import type { Look } from './look.ts';
 import { Materials } from './materials.ts';
 import type { SceneMaterial } from './materials.ts';
+import { cells } from './merge.ts';
 import { Mirrors, MIRROR_LEVELS, MIRRORED } from './mirrors.ts';
 import { Pictures } from './pictures.ts';
 import { GLOWS_IN_ORDER, Place, evenVolume } from './place.ts';
@@ -20,7 +23,7 @@ import type { Quality, QualityName } from './quality.ts';
 import type { Regions } from './regions.ts';
 import { Screen } from './screen.ts';
 import { Shades } from './shades.ts';
-import { CASTS, Shadows } from './shadows.ts';
+import { CASTS, CASTS_STILL, Shadows } from './shadows.ts';
 import { sharedUniforms } from './shared.ts';
 
 export interface StageOptions {
@@ -34,6 +37,11 @@ export interface StageOptions {
 export interface Part {
   /** Throws shadows. Default true. */
   casts?: boolean;
+  /**
+   * Stays where it is until `touch()`. The sun's map then draws it once, and the hand lamp's only
+   * draws what the beam can reach of it. For the building and everything merged. Default false.
+   */
+  still?: boolean;
   /** Is seen in reflections. For still things only. Default false. */
   mirrored?: boolean;
 }
@@ -49,6 +57,35 @@ export interface HandLamp {
   /** Half the opening of the beam, radians. */
   angle: number;
   reach: number;
+}
+
+/** Metres. Smaller cells fit a beam better, but each is a call of its own. */
+const CELL = 2;
+
+const isBig = (object: Object3D): object is Mesh => object instanceof Mesh && !(object instanceof SkinnedMesh)
+  && !(object instanceof InstancedMesh) && (object.geometry.index?.count ?? 0) > 6000;
+
+/** A cell of a big still mesh. Only shadow maps can see it. */
+class Cell extends Mesh {}
+
+function throwInCells(mesh: Mesh): void {
+  for (const geometry of cells(mesh.geometry, CELL)) {
+    const cell = new Cell(geometry, mesh.material);
+    cell.layers.set(CASTS_STILL);
+    mesh.add(cell);
+    mesh.geometry.addEventListener('dispose', () => geometry.dispose());
+  }
+}
+
+function dropCells(object: Object3D): void {
+  const old: Cell[] = [];
+  object.traverse((child) => {
+    if (child instanceof Cell) old.push(child);
+  });
+  for (const cell of old) {
+    cell.removeFromParent();
+    cell.geometry.dispose();
+  }
 }
 
 export class Stage {
@@ -155,13 +192,20 @@ export class Stage {
   // ---- What is where ---------------------------------------------------------------------------
 
   /** Puts an object into the scene and says how it takes part. Works through all its children. */
-  join(object: Object3D, { casts = true, mirrored = false }: Part = {}): void {
+  join(object: Object3D, { casts = true, still = false, mirrored = false }: Part = {}): void {
+    dropCells(object); // It may have been here before, taking part in another way.
+    const big: Mesh[] = [];
     object.traverse((child) => {
-      if (casts) child.layers.enable(CASTS);
+      const inCells = casts && still && isBig(child);
+      if (inCells) big.push(child);
+      if (casts && !still) child.layers.enable(CASTS);
       else child.layers.disable(CASTS);
+      if (casts && still && !inCells) child.layers.enable(CASTS_STILL);
+      else child.layers.disable(CASTS_STILL);
       if (mirrored) child.layers.enable(MIRRORED);
       else child.layers.disable(MIRRORED);
     });
+    for (const mesh of big) throwInCells(mesh);
     this.scene.add(object);
     this.#sunStale = this.#lampStale = true;
     this.#mirrorsStale ||= mirrored;
@@ -374,13 +418,13 @@ export class Stage {
     const { lamp } = this;
     const u = this.#shared;
     if (this.#sunStale || (this.moving && this.#light.sun.strength > 0)) {
-      this.shadows.drawSun(this.scene, u.uSunTo.value);
+      this.shadows.drawSun(this.scene, u.uSunTo.value, this.#sunStale);
       this.#sunStale = false;
     }
     const held = this.#lampWas;
     const lampMoved = !held.at.equals(lamp.at) || !held.to.equals(lamp.to) || held.angle !== lamp.angle || held.reach !== lamp.reach;
     if (lamp.on && (this.moving || lampMoved || this.#lampStale)) {
-      this.shadows.drawLamp(this.scene, lamp.at, lamp.to, lamp.angle, lamp.reach);
+      this.shadows.drawLamp(this.scene, lamp.at, lamp.to, lamp.angle, Math.min(lamp.reach, this.#quality.lampShadows));
       held.at.copy(lamp.at);
       held.to.copy(lamp.to);
       held.angle = lamp.angle;

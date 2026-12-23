@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BufferAttribute, BufferGeometry, Matrix4, Mesh, PerspectiveCamera, Vector3 } from 'three';
 import { Book, MAX_SCHEMES } from '../../src/world/render/book.ts';
-import { mergeStill } from '../../src/world/render/merge.ts';
+import { cells, mergeStill } from '../../src/world/render/merge.ts';
 import { FIRST_SLOT, PALETTE, colourIndex, linear } from '../../src/world/render/palette.ts';
 import { Regions } from '../../src/world/render/regions.ts';
 
@@ -120,4 +120,24 @@ test('hidden things stay in shadows and reflections, and come back when they are
   undo();
   assert.ok(car.layers.isEnabled(0));
   assert.throws(() => regions.put('moon', car), /no region "moon"/);
+});
+
+test('cells hold every triangle once, right way round, and know how far they reach', () => {
+  const book = new Book();
+  const parts = [0, 1, 2, 9].map((x) => ({ geometry: triangle(4), matrix: new Matrix4().makeRotationY(x).setPosition(x, -x, 0.5 * x) }));
+  const merged = mergeStill(parts, book);
+  const found = cells(merged, 2);
+  assert.ok(found.length > 1 && found.length < 4, `${found.length} cells`);
+  const names = found.flatMap((cell) => {
+    const corners = [...(cell.index as BufferAttribute).array];
+    assert.equal(cell.getAttribute('position'), merged.getAttribute('position'), 'the vertices are shared');
+    for (const i of corners) {
+      const point = new Vector3().fromBufferAttribute(merged.getAttribute('position'), i);
+      assert.ok(cell.boundingSphere?.containsPoint(point) || Math.abs(cell.boundingSphere?.distanceToPoint(point) ?? 1) < 1e-5);
+    }
+    assert.ok((cell.boundingSphere?.radius ?? 99) < 3, 'a cell does not reach as far as the whole mesh');
+    return [0, 1, 2].slice(0, corners.length / 3).map((k) => corners.slice(k * 3, k * 3 + 3).join());
+  });
+  const all = [0, 3, 6, 9].map((first) => [0, 1, 2].map((k) => merged.index?.getX(first + k)).join());
+  assert.deepEqual(names.sort(), all.sort());
 });
