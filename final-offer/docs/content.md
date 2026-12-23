@@ -241,7 +241,7 @@ Every customer has a **first tile** (0 unless noted: Miss Just-Looking 3, the Cr
 | 5 | napper | **The Napper** | Mon | Sleeps through two moves; on the third he wakes with a jump: 4 back. | Take his hand before he ever wakes. | Every customer sleeps through their first move. |
 | 6 | critic | **The Critic** | Mon | If your last two tricks were the same type: 2 back. If not: 1 closer. | PRICE, CHARM and SCHEME on one string. | Whenever your last three tricks are three different types: ×1.2. |
 | 7 | gambler | **The Gambler** | Mon | Flips the top trick of your pile: PRICE ×1.3, CHARM 2 closer, SCHEME 2 back. | Hold 2 risky shakes. | Every risky shake pays 15% more. |
-| 8 | auntie | **Auntie Pockets** | Mon | Every move she pockets the trick on the left of your hand. When she comes home she has to empty her pockets: everything is back in your hand. | Let her pocket 3. | Tricks you swallow for free go into her pocket until the customer is gone, and you may swallow 2 for free on every string. |
+| 8 | auntie | **Auntie Pockets** | Mon | Every move she pockets the trick on the left of your hand, and it works on her: she takes its steps (nothing else in it happens). When she comes home she has to empty her pockets: everything is back in your hand. | Let her pocket 3. | Tricks you swallow for free go into her pocket until the customer is gone, and you may swallow 2 for free on every string. |
 | 9 | kid | **The Kid With One Coin** | Mon | He has one coin, and that is the price, so he can never pay the rent: the landlord looks at him, looks at the biscuit, and gives it to him. Every homecoming and every risky shake is worth a favour. | Sell to him. | After every sale: 1 favour. |
 | 10 | shy | **The Shy One** | Mon | Starts on the doorstep, behind a plant. PRICE tricks push 1 step more. Every move: 1 closer. | After the first homecoming, never past tile 3 again. | Customers start on tile 2. |
 | 11 | poet | **The Poet** | Tue | Two tricks in a row of the same type rhyme: ×1.1. A string without a rhyme: 2 back. | Three of one type in a row. | Two tricks in a row of the same type: +8%. |
@@ -405,7 +405,7 @@ Each season keeps every rule before it.
 | 3. **The Nephew** | The landlord brings his nephew. You start with two biscuits instead of three. |
 | 4. **Word Gets Around** | The trick you used most yesterday takes 1 more bead today. |
 | 5. **Full Moon** | Every Big Name also has the habit of an ordinary customer. |
-| 6. **A Draught in the Shop** | Tile 4 is a doorstep too: nobody waits there either. |
+| 6. **A Draught in the Shop** | Whenever somebody steps onto the doorstep, the wind takes one trick out of your hand, any one. |
 | 7. **Everybody Has a Cousin** | Every customer brings one, who stands on tile 3: the first time they pass, −10%. |
 | 8. **The Buyer Is in Town** | The Buyer also comes on Wednesday, in disguise. |
 

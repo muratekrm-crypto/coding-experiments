@@ -23,17 +23,17 @@ What is where, what moves when, and how it feels. Coordinates are on the logical
 | Thing | Where | Notes |
 |---|---|---|
 | Runner | x 262 to 1126, tiles 144 wide, y 404 to 450 | six tiles; a seventh makes all of them narrower. On tiles 1 to 5 lies a **number**, stitched on with a few threads; the doorstep is saffron. A number that has been brought home leaves a bare patch with loose threads. Every better carpet is finer and brighter than the last: everyday stripes, the good one, the one from the window, grandmother's, the one the museum thinks is a copy |
-| The number they carry | at the customer's hand, on a string, about 60 wide | the best number they have passed. It jumps from the carpet into their hand when they step on or over it (a lost slipper stays on its tile), and beside it, small and saffron, **what the price would be if they came home now: "home 2,940"**. Nothing in the hand at the counter |
+| The number they carry | at the customer's hand, on a string, about 60 wide | the best number they have passed. It jumps from the carpet into their hand when they step on or over it, a better one replaces it, and beside it, small and saffron, **what the price would be if they came home now: "home 2,940"**. Nothing in the hand at the counter |
 | Counter and shopkeeper | x 20 to 250 | the goods stand on the counter, their worth on a small label |
 | Customer | feet on the runner, 300 to 370 high | faces the counter; on the doorstep half turned to the door |
 | Regulars | in the back between the arches, x 330, 510, 690, 870 (1050), about 160 high, sitting | slightly out of focus and pale until they act: then they are pressed to the cloth, sharp and coloured, hop, and show what they did |
 | Door | x 1130 to 1280 | the street behind it is the brightest or darkest thing on stage, depending on the day |
-| Price tag | hangs at x 640, y 20 to 110, about 300 wide | the biggest thing on screen. The rent is a notch with the landlord's sign on the cord below it, then come hooks for every doubling: the price climbs along them, the notch snaps shut when the rent is paid, every hook reached hangs a blue bead. Small: "12 times its worth" |
+| Price tag | hangs at x 640, y 20 to 110, about 300 wide | the biggest thing on screen. On the cord below it is **the ladder**, a rung for every doubling: half the rent (a broken biscuit), the rent (a notch with the landlord's sign), then hooks: the price climbs along them, the notch snaps shut when the rent is paid, every hook reached hangs a blue bead. Small: "12 times its worth" |
 | Name plate | sign on two hooks, top right, left of the door | name; habit in at most eight words; heart with the soft spot and its progress. Hover: full text |
 | Beads | on the front edge of the stage, centred, y 466 | the whole haggle as one line: fallen beads are dark, strings are divided by a tassel that carries the sign of the move that happens there; the last tassel carries two hands. Unknown moves show their odds |
-| Hand | five cards, 132 × 184, y 500 to 690, a slight fan | the hovered card rises, grows by a quarter, never covers the customer |
+| Hand | five cards, 132 × 184, y 500 to 690, a slight fan | the hovered card rises, grows by a quarter, never covers the customer. **A trick that would bring them home right now is lit from behind and carries a small saffron flag with what they would pay: "[home] 2,940"; one that would lose them carries a small dark door.** So a glance at the hand tells what can be cashed in now and what must not be touched |
 | Pile, water glass | right of the hand | the pile shows how many tricks and their three colours; the glass is full while a free swallow is left |
-| The landlord's box | bottom left, x 16 to 232, y 492 to 708 | a theatre box with its own small lit cloth: the landlord in his chair, slippers up, keys, newspaper. He holds out his hand with a slip of paper: the **rent** of this customer. On the ledge the plate with the **biscuits**. Rent not reached: hand out, fingers rubbing now and then. Rent reached: he takes the hand back and reads. A choice that would cost a biscuit (hovering SOLD below the rent, HALF PRICE below the rent): his hand moves to the plate |
+| The landlord's box | bottom left, x 16 to 232, y 492 to 708 | a theatre box with its own small lit cloth: the landlord in his chair, slippers up, keys, newspaper. He holds out his hand with a slip of paper: the **rent** of this customer. On the ledge the plate with the **biscuits**. Less than half the rent: hand out, fingers rubbing now and then. Half of it or more: he leans forward and stops chewing; now it is only about half a biscuit. Rent reached: he takes the hand back and reads. A choice that would cost him nothing and you a biscuit (hovering SOLD or HALF PRICE): his hand moves to the plate, and two fingers show how much it will be, half or whole |
 | Favours | a string of blue beads with a number, right of the hand under *Take the hand* | the beads fly there from the price tag |
 | Take the hand | right of the hand, a big tag with two hands | only there when it is allowed |
 | Receipt | bottom right, below the door, a paper strip | one line for every change of the price, newest at the bottom, with a small sign of who did it |
@@ -63,7 +63,7 @@ Natural lengths; the director shortens them when more is waiting, and a new comm
 | price up | 220 to 500 | the number rolls, the tag swings on its cord by the size of the jump; small coins spin up; the audience answers from ×5 on | ticks rising with the number |
 | price down | 250 | the tag drops a little, the number turns grey for a moment | wooden thud |
 | step back | 180 a tile | the customer hops, head last; a better number tears off its threads and jumps into their hand, the one they had drops back to its place | one note of the scale for each tile |
-| step closer | 170 a tile | hops back; the slipper stays where it was | notes downward |
+| step closer | 170 a tile | hops back; the number swings from their hand | notes downward |
 | held by a glass | 260 | leans back, the glass on the counter empties, stays | a gulp |
 | **homecoming** | 900 | the customer trots home, number held high, each tile lights up under them and its light runs into the price tag; they slap the number onto the tag; one frame of stillness; the price jumps; a ring runs through the cloth; then all numbers in the hand roll | run down the scale, big drum, coins |
 | the good carpet | 700 | when the last number is gone: the shopkeeper kicks a roll from behind the counter; it unrolls to the door under everybody's feet, everybody hops once, five bigger numbers pop up one after the other. He says what it is ("The good one.", "The one from the window.") | a long roll of the frame drum, five rising notes |
@@ -81,7 +81,7 @@ Natural lengths; the director shortens them when more is waiting, and a new comm
 The lights go down on everything but the two of them. Two forearms come in from the sides, as big as the stage is high, in the sleeves of the shopkeeper and the customer, and clasp in the middle. The two puppets watch from behind, very close, eyebrows working. A hand drum starts.
 
 - The pile lies above the hands. **Below them the whole pile is laid out face down as small slides, one for each trick, those that would break the grip marked in madder.** That row *is* the odds; a line says it in words: "3 of 12 would break it."
-- Left tag: **SHAKE**, with what you would have then: "3,394". Right tag: **SOLD!**, with what you have: "2,190". Both carry what it means tonight in signs: blue beads for favours, a bitten biscuit if it is short of the rent. Under the hands, small and honest: "if it breaks, they walk: 986 for a half, or a shout for 1,972".
+- Left tag: **SHAKE**, with what you would have then: "3,394". Right tag: **SOLD!**, with what you have: "2,190". Both carry what it means tonight in signs: blue beads for favours, half a biscuit or a whole one if it is short of the rent. Under the hands, small and honest: "if it breaks, they walk: 986 for a half, or a shout for 1,972".
 - The talking is over, only the feet count: a flipped trick shows its slide and its steps, nothing else (tricks of The Grip have more to say, and say it).
 - A shake has two halves, and both can be seen: **the pull** (arms jerk toward the door, the customer hops one tile back), then **the trick** (arms go up, down, the top trick flips above them, big enough to read, and its steps happen). Does it hold: the clasp tightens, the gain counts up, the drum gets a little faster, the customer leans in. Does it break: silence, the hands slide apart finger by finger, the customer is already walking.
 - Safe shakes run by themselves at six a second as a drum roll, each with its 5 %.
@@ -94,7 +94,7 @@ All music stops. The lamp sinks until only the door is lit; the customer stands 
 
 **HALF PRICE!** "493, for certain" · **MY FRIEND! COME BACK!** "2,958 · 5 of 12"
 
-Each with its beads or its bitten biscuit, so that the question is always the same: is half enough for the landlord? Below the second tag, small: "if it misses, another shout costs a favour: 1, then 2, then 4".
+Each with its beads or its biscuit, half or whole, so that the question is always the same: is one rung down good enough? Below the second tag, small: "if it misses, another shout costs a favour: 1, then 2, then 4".
 
 - *Half:* he shouts, they stop, turn around at once, a little too quickly. The light comes back at half strength; a sad trombone would be too much, one bent string is enough.
 - *Full:* he shouts, a card rises from the pile and hangs face down in front of the door. 700 ms of nothing. It turns. CHARM: the figure turns into colour while turning round, runs the whole carpet home, everybody jumps up. Anything else: they take one more step. The lamp sinks further. "Shout again" with its price in favours, "Let them go".
@@ -106,7 +106,7 @@ The receipt gets its last line, SOLD is stamped across it (stage shakes by a hai
 
 A sale that is one of the best three of a run gets a curtain call: audience on its feet, hats.
 
-**Short of the rent.** The coins stop early. The landlord looks at his hand. He looks at the plate. The music waits. He takes a biscuit, looks you in the eye, and bites: *crunch*, very loud, the only sound in the theatre; crumbs. The empty place on the plate stays visible for the rest of the run. With the last one he shakes the plate, looks around the shop, and nods: it will do.
+**Short of the rent.** The coins stop early. The landlord looks at his hand. He looks at the plate. The music waits. **With at least half the rent** he breaks a biscuit in two, compares the halves with care, eats the bigger one and lays the other back exactly where it was: a small *crick*, a small crunch. **With less** he takes a whole one, looks you in the eye, and bites: *crunch*, very loud, the only sound in the theatre; crumbs. The empty place on the plate stays visible for the rest of the run. With the last one he shakes the plate, looks around the shop, and nods: it will do.
 
 ## 7. Words
 

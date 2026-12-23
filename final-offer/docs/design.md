@@ -8,7 +8,7 @@ R1 to R20 are the design rules in `research.md`, part 6. The exact order of play
 
 ## 1. The game on one page
 
-You keep a shop in a grand bazaar. It is Monday. On Friday somebody very rich is coming to buy your shop, as they have already bought half the street. Until then: three customers a day, a hand full of tricks, and the landlord, who has pulled up a chair beside your counter. **He wants his rent from every single customer.** When a sale falls short he eats one of your three biscuits. When the plate is empty, he takes the shop.
+You keep a shop in a grand bazaar. It is Monday. On Friday somebody very rich is coming to buy your shop, as they have already bought half the street. Until then: three customers a day, a hand full of tricks, and the landlord, who has pulled up a chair beside your counter. **He wants his rent from every single customer.** Half the rent costs you half a biscuit, less than that a whole one, and there are three on the plate. When it is empty, he takes the shop.
 
 The customer stands on **a long carpet that runs from your counter to the door.** Every time you raise the price, they step back toward the door. Every time you are charming, they come closer. Numbers lie on the carpet: ×1.2 one step from the counter, ×2.5 on the doorstep. A customer who walks picks up the best one they pass, and when they come all the way back to your counter, **the price is multiplied by the number they bring.** So the most profitable customer is the one who has very nearly left. Each number can be brought home once: the next trip needs another plan. When all five are gone, you roll out the good carpet, and every number on it is bigger. But nobody waits on a doorstep: you have one trick to call them back, or they are gone.
 
@@ -52,6 +52,10 @@ What the blind players told us, and what we changed because of it:
 | "Zero-risk shakes are clicks", then "safe shakes waste my arm." | Safe shakes run by themselves, fast, like a drum roll, pay 5% each and use nothing up. The game stops only where there is a real question. |
 | "*Half price* is a fake choice." | Half price is now certain, the full price is the gamble, and you must choose before the first flip. Losing a customer is always your own greed. |
 | "Day one paid for day two. No stakes left.", "Rent is covered by the first customer, then nothing matters." | The landlord sits in the shop and wants a rent from **every single customer**. Falling short costs a biscuit, not the run; paying more earns favours, one for every doubling, so the next step is always in sight. |
+| "Short by 144 or by 23,000, it costs the same. So I always shake.", "Half price is no choice, it costs the biscuit anyway." | **Half the rent costs half a biscuit.** One ladder with a rung at every doubling: half the rent, the rent, twice, four times. Half price is exactly one rung down, for certain, so shakes and shouts have something to lose on every rung. |
+| "Auntie and the Napper feel the same: both stand still." | Whatever Auntie pockets, she does: the trick on the left of your hand sends her walking. |
+| "There is a lot to compute.", "Show *home now* and *after this trick* big, hide the rest." | A trick that would bring them home right now is lit and carries the price they would pay; one that would lose them carries the door. |
+| A gust that takes a trick when somebody steps onto the doorstep: "chat would scream", "mostly noise, I could plan less" | Tried, and kept out of the rules. It is the season *A Draught in the Shop*. |
 | "One plan fits everyone: up to the door, back home, repeat." | Each number on the carpet can be brought home once. After the ×2.5 comes the question *which one now?*, and it has a different answer for every customer. When all are gone, a better carpet is rolled out. |
 | "The first string is always climbing." | Many customers do not start at the counter: Miss Just-Looking is already half out of the door when she comes in. |
 | "My first shakes are always free." | With every shake the customer pulls one step back before the trick counts. Bring them close before you take their hand. |
@@ -70,7 +74,7 @@ What the blind players told us, and what we changed because of it:
 - **The price.** One number, on a big tag. It starts at what the goods are worth.
 - **The rent.** The number the landlord wants from this customer. It hangs on the same tag, and he sits there holding out his hand.
 - **The carpet.** Tiles 0 (counter) to 5 (doorstep). On five of them lies a number: ×1.2, ×1.4, ×1.7, ×2, ×2.5. Past the doorstep is the street.
-- **The slipper.** The customer has lost a slipper on the best number they have passed since they were last at the counter. That is the number they would bring home now, and the price they would make with it is always written beside it.
+- **The number they carry.** Whatever number they step on or over, they pick up, and they keep the best. It dangles from their hand until they are back at the counter, and the price they would make with it now is always written beside it.
 - **The beads.** Usually four strings of three. Every trick flicks one bead. When a string is finished the customer makes their **announced move**, which has been hanging in their thought bubble all along.
 - **Your hand:** five tricks. Whatever leaves it is replaced at once from your **pile**.
 
@@ -107,9 +111,9 @@ Because every shake adds the same kind of amount while the pile of money you can
 - **"HALF PRICE!"** They turn around. Half the money, for certain.
 - **"MY FRIEND! COME BACK!"** Flip the top trick. A CHARM trick brings them back at the full price.
 
-Called back through the door they pay ×3, one better than the doorstep: this is the wildest bet in the game, and a legal plan. Called back after a broken grip, they pay the price you first shook on. If the flip misses, half price is no longer on offer, but a favour buys another flip (1, then 2, then 4). If you stop, they are gone. The choice is real because of the rent: when half still pays it, half is wise; when it does not, only a shout can save the biscuit.
+Called back through the door they pay ×3, one better than the doorstep: this is the wildest bet in the game, and a legal plan. Called back after a broken grip, they pay the price you first shook on. If the flip misses, half price is no longer on offer, but a favour buys another flip (1, then 2, then 4). If you stop, they are gone. The choice is real because half price is exactly one rung down the landlord's ladder: from twice the rent to the rent costs a favour, from the rent to half of it costs half a biscuit, from there a whole one. Only a shout can do better, or lose it all.
 
-**The landlord.** The rent paid: 1 favour, and 1 more for every doubling above it. Short of the rent, or no sale: *crunch.* All of it goes into his slipper either way.
+**The landlord.** The rent paid: 1 favour, and 1 more for every doubling above it. Only half the rent: he breaks a biscuit in two and eats one half. Less than that, or no sale: *crunch*, a whole one. All of the money goes into his slipper either way.
 
 ### 3.4 Why it works
 
@@ -127,7 +131,7 @@ It is allowed to (R7). We cap **time, never power** (R8):
 
 - chains speed up with every step and can be skipped;
 - after 99 steps in a single play the customer gets dizzy, sits down on the carpet and buys at once. This is the in-world ending of every endless loop;
-- prices are written in coins up to 999,999, then in **sacks** (a million), **camels** (a thousand sacks), **ships**, **palaces**, **bazaars**, **moons**, and finally **everything**, which is the highest price there is.
+- prices are written in coins up to 999,999, then in **sacks** (a million), **carts** (a thousand sacks), **ships**, **palaces**, **bazaars**, **moons**, and finally **everything**, which is the highest price there is.
 
 ---
 
@@ -146,7 +150,7 @@ It is allowed to (R7). We cap **time, never power** (R8):
 
 **Every customer is their own hurdle.** Coins never carry over, so no lucky Monday buys a sleepy Thursday, and no lucky first customer buys a sleepy afternoon. What a great sale leaves behind is favours, regulars and a receipt for the wall.
 
-**Biscuits (R6).** Three on the plate, room for four. A sale below the rent, or no sale, costs one; the last one costs the shop. Half price is always for certain, so a biscuit is nearly always lost by your own choice. More can be bought at the night market (5 favours, then 7, then 9), and your mother bakes. On Friday, the landlord does something he has never done before (section 9). You always leave a run with something: the people you met, your best receipt, and progress on the next unlock.
+**Biscuits (R6).** Three on the plate, room for four. Half the rent costs half a biscuit; less than that, or no sale, a whole one; an empty plate costs the shop. Half price is always for certain, so a biscuit is nearly always lost by your own choice. More can be bought at the night market (5 favours, then 7, then 9), and your mother bakes. On Friday, the landlord does something he has never done before (section 9). You always leave a run with something: the people you met, your best receipt, and progress on the next unlock.
 
 ---
 
@@ -380,6 +384,8 @@ TypeScript, strict. **PixiJS 8** for drawing (fast 2D, small, filters and meshes
 | 2026-12-23 | Multipliers raise card numbers as well | blind players: "+25 is noise" |
 | 2026-12-23 | The landlord wants a rent from every customer and eats a biscuit when it falls short; favours are what stays | one lucky sale paid for a day, and nothing was at stake afterwards |
 | 2026-12-23 | One trick on the doorstep, then they leave | the ×3 was routine, not a gamble |
+| 2026-12-23 | Half the rent costs only half a biscuit | "nothing to lose" was true for a fifth of all shakes and nearly all last calls; bots now find a fifth more of them close |
+| 2026-12-23 | No draught on the doorstep, except as a season | one blind player loved it, the other could plan less and gained nothing; the rules are full enough |
 | 2026-12-23 | Every number on the carpet can be brought home once; then a better carpet | "one plan fits everyone"; both blind players of the last round chose it over the version where the farthest tile always pays |
 | 2026-12-23 | Customers start on different tiles | the first string was always the same climb |
 | 2026-12-23 | In the handshake only the feet count, and the customer pulls one step with every shake | 14 of 15 shakes at the counter had been free of risk |

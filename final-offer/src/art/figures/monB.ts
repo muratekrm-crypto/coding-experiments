@@ -175,7 +175,7 @@ const auntie = ((): FigureDef => {
         beats: [{ at: 0, pose: { turn: { stand: 0, body: 6, head: 18, brow: -10, lootC: 10, lootD: 14, armB: -74, foreB: -20 }, move: { head: [10, 3] }, show: { handB: 'pinch' }, lid: 0.2, look: [1, 0.35] }, push: { lootA: 480, lootB: 360, lootC: 420 } }],
       },
       /** The near hand waves, the far one works, and everything she owns rattles. */
-      pocket: {
+      own: {
         length: 1.5,
         beats: [
           { at: 0, pose: { turn: { head: -4, armA: -96, foreA: -40, armB: -20, foreB: -30 }, show: { handA: 'point', handB: 'pinch' }, look: [-0.9, -0.4] }, push: { lootA: 420, lootC: -420, lootE: 300 } },
@@ -283,7 +283,7 @@ const kid = ((): FigureDef => {
     },
     acts: {
       /** Both sides of the coin. It is still one. */
-      flip: {
+      own: {
         length: 1.3,
         beats: [
           { at: 0, pose: { move: { prop: [46, 26] }, show: { coin: 'edge' }, look: [0.4, -1] }, push: { armA: -160, armB: 160 } },
@@ -428,7 +428,7 @@ const shy = ((): FigureDef => {
         beats: [{ at: 0, pose: { turn: { stand: 2, body: 13, head: 4, brow: -10, pot: 24, leafA: 34, leafF: 24, leafB: 28 }, move: { pot: [14, 2] }, lid: 0.12, look: [0.9, 0.35] }, push: { leafC: 160, leafD: 200 } }],
       },
       /** The plant steps aside; what is behind it follows, and wishes it had not. */
-      hide: {
+      own: {
         length: 1.6,
         beats: [
           { at: 0, pose: { turn: { pot: 16, leafA: 86, leafF: 26, leafB: 34 }, lid: 0, look: [1, 0] }, push: { leafC: 200, leafD: 200, leafE: 220 } },
@@ -579,7 +579,7 @@ const carat = ((): FigureDef => {
     },
     acts: {
       /** Turns, glitters, stops. */
-      glitter: {
+      own: {
         length: 1.2,
         beats: [
           { at: 0, pose: { turn: { body: -8, head: 6 }, show: { sparks: 'first' } }, push: { body: -120, beam: 160 } },
@@ -707,7 +707,7 @@ const hikmet = ((): FigureDef => {
     },
     acts: {
       /** Swings the tray to the edge of a disaster and back. Nothing is spilled. */
-      swing: {
+      own: {
         length: 1.6,
         beats: [
           { at: 0, pose: { turn: { body: 8, armB: -112, foreB: -20 }, show: { jaw: 'grin' }, look: [1, 0.3] }, push: { tray: -620, towel: 420, hat: 260 } },

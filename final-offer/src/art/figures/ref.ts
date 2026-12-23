@@ -158,6 +158,18 @@ const looker = ((): FigureDef => {
       leaving: { turn: { stand: -5, body: -14, neck: 30, head: 0, armA: 14, foreA: -40, armB: -46, foreB: -46, handB: -26 }, show: { handA: 'fist', handB: 'away' }, lid: 0.46 },
       delighted: { turn: { body: -2, neck: 10, head: 9, armA: -16, foreA: -96, armB: -34, foreB: -122, handB: -30 }, show: { handA: 'fist', handB: 'open' } },
     },
+    acts: {
+      /** Her body is already on its way to the door. Her head has not finished looking. */
+      own: {
+        length: 1.6,
+        beats: [
+          { at: 0, pose: { turn: { stand: -7, body: -10, neck: 40, head: 3, legA: 14, legB: -16 }, lid: 0.2, look: [1, 0.3] }, push: { bag: 260 } },
+          { at: 0.3, pose: { turn: { stand: -12, body: -14, neck: 54, head: 2, legA: -16, legB: 14 }, lid: 0.12, look: [1, 0.35] }, push: { bag: -220, hat: 120 } },
+          { at: 0.6, pose: { turn: { stand: -16, body: -16, neck: 62, head: 0, legA: 14, legB: -16 }, lid: 0.08, look: [1, 0.4] }, push: { bag: 260 } },
+          { at: 1.1, pose: { turn: { stand: -6, body: -8, neck: 14, head: -8 }, lid: 0.5, look: [0.7, 0] }, push: { neck: -260, hat: -260, earring: 300 } },
+        ],
+      },
+    },
   }
 })()
 
@@ -288,6 +300,17 @@ const napper = ((): FigureDef => {
       shocked: { turn: { stand: -9, body: -4, tipA: 70, tipB: 136, tipC: 170, armA: -30, foreA: -88, armB: -140, foreB: -20, pillow: 24 }, move: { pillow: [24, 14] } },
       leaving: { turn: { stand: -17, body: -3, head: 14, armA: 12, foreA: -56, armB: -84, foreB: -8, handB: 30 }, show: { jaw: 'snore', handA: 'cover', handB: 'away' }, lid: 0.9 },
       delighted: { turn: { stand: 15, body: 3, head: 4, armA: 0, foreA: -94, handA: -10, armB: -40, foreB: -112, handB: -20 }, show: { jaw: 'smile', handA: 'cover', handB: 'cover' }, lid: 1, under: 0.2 },
+    },
+    acts: {
+      /** Deeper, deeper, and then he remembers that he is standing in a shop. */
+      own: {
+        length: 1.7,
+        beats: [
+          { at: 0, pose: { turn: { stand: 23, body: 7, head: 14 }, show: { jaw: 'snore' }, lid: 1 }, push: { tipA: -160 } },
+          { at: 0.55, mood: 'shocked', hop: 34, pose: { turn: { stand: -8, body: -7, head: -12, armA: -40, foreA: -80, armB: -146, foreB: -14 } }, push: { hat: -420, tipA: -900, tipB: 700, pillow: 420, legA: 260, legB: -260 } },
+          { at: 1.25, pose: { turn: { stand: 4, body: 0, head: 2 }, show: { jaw: 'flat' }, lid: 0.35, pupil: 0.8, look: [-0.6, 0] }, push: { head: 120 } },
+        ],
+      },
     },
   }
 })()
