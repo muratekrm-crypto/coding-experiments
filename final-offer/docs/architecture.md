@@ -145,7 +145,17 @@ A rule that acts calls `h.acts(this)` first, so that its owner hops on the stool
 
 ## 6. Art
 
-`src/art/hide.ts` draws a *part*: outline path, dyes, inner fills, ink lines, rows of holes, cut-outs. Parts are combined into **figures** (joints, moods), **slides** (card scenes), **goods**, **props** and **sets**. All coordinates are in stage pixels at scale 1; textures are drawn at device scale, lazily, and cached. `art.md` has the rules of style, `npm run sheet` renders contact sheets of any group for review.
+`src/art/hide.ts` paints a *part*: outline path, dyes, inner fills, ink lines, rows of holes, cut-outs. Parts are combined into **figures** (joints, moods), **slides** (card scenes), **goods**, **props** and **sets**. All coordinates are in stage pixels at scale 1; textures are drawn at device scale, lazily, and cached. `art.md` has the rules of style, `art-howto.md` explains with examples how to draw each kind, `npm run sheet` renders contact sheets of any group for review.
+
+| File | What the view needs from it |
+|---|---|
+| `index.ts` | the tables: `figures`, `slides`, `goodsArt`, `sets`, `ribbons`, `shopSigns`, `signs` (tables only, no functions) |
+| `rig.ts` | `createRig(def)`: moods, acts, springs, `shown` (part, piece, matrix); no canvas |
+| `hide.ts` | `painted(art, scale, { dark }, pin)`: canvas, and where its pivot is |
+| `slide.ts`, `frame.ts` | `drawSlide`, `drawCard`, `cardSize`, `cardLayout` (where name, effect and ribbon go) |
+| `palette.ts` | dyes, lamps, type colours |
+
+Slides need the cast, so the figure table lives in `cast.ts` and `index.ts` passes it on. Hide is put on the cloth with *multiply*; holes are near white and therefore shine.
 
 ## 7. Sound
 
