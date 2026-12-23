@@ -2,7 +2,7 @@
 import { Matrix4, RawShaderMaterial } from 'three';
 import { describe, expect, it } from 'vitest';
 import { NO_INK } from '../../src/render/material/inks';
-import { createCopies, createRows } from '../../src/render/solids/copies';
+import { changeRows, createCopies, createRows } from '../../src/render/solids/copies';
 import { createInstances } from '../../src/render/solids/instances';
 import { createShapes } from '../../src/render/solids/shapes';
 import { packOf } from './workshop';
@@ -57,5 +57,22 @@ describe('copies', () => {
     expect(glass.first).toBe(solid.first + solid.count);
     expect(body!.geometry.getAttribute('iLook')).toBe(pane!.geometry.getAttribute('iLook'));
     expect(body!.geometry.instanceCount).toBe(0);
+  });
+
+  it('get longer rows and go without taking the corners of the shape from anybody else', () => {
+    const shapes = createShapes();
+    shapes.add(packOf('test', { crate: { box: [[0, 0, 0], [1, 1, 1]] } }));
+    const mesh = createCopies('crate', shapes, shapes.get('crate').lods[0]!.solid, createRows(8), new RawShaderMaterial());
+    const { geometry } = mesh;
+    const [corners, index] = [{ ...shapes.geometry.attributes }, shapes.geometry.index];
+    // Whatever a geometry still has when it is disposed of leaves the graphics card, no matter who else draws it.
+    const gone: string[][] = [];
+    geometry.addEventListener('dispose', () => gone.push([...Object.keys(geometry.attributes), ...(geometry.index ? ['index'] : [])].toSorted()));
+    const longer = createRows(32);
+    changeRows(mesh, longer);
+    expect(geometry.attributes).toEqual({ ...corners, ...longer });
+    expect(geometry.index).toBe(index);
+    changeRows(mesh, null);
+    expect(gone).toEqual([Object.keys(longer).toSorted(), Object.keys(longer).toSorted()]);
   });
 });

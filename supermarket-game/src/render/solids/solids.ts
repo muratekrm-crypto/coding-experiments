@@ -52,6 +52,8 @@ export interface Solid {
   shade(openness: number): void;
   /** For printed shapes: which layer of the labels it shows. */
   label(layer: number): void;
+  /** For printed shapes: how much water the card has drawn, from the foot up. 0 dry, 1 soaked. */
+  soak(share: number): void;
   show(isShown: boolean): void;
   /** Where a named point of the shape is now. False if it has none of this name. */
   socket(name: string, target: Matrix4): boolean;
@@ -203,6 +205,12 @@ function createSolid(batch: Batch, shape: Shape, start: Place | Matrix4, inks: r
       if (look.layer === layer) return;
       look.layer = layer;
       setLook();
+    },
+    soak(share) {
+      // Printed shapes have no pattern, so its place is free. Below 0 it cannot be taken for one.
+      if (colours[3] === -share) return;
+      colours[3] = -share;
+      setInks();
     },
     show(next) {
       if (isShown === next) return;

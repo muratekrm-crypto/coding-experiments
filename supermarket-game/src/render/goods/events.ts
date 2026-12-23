@@ -1,0 +1,159 @@
+/** What each event about goods sets in motion. Where everything ends says the state, so an event that is missing here only lacks its movement. */
+import { packages, products } from '../../data/index';
+import type { ProductId } from '../../data/types';
+import type { Sim, SimEvent } from '../../sim/types';
+import { besideOf } from '../solids/copies';
+import type { Cartons } from './cartons';
+import { held } from './ease';
+import type { Hands } from './hands';
+import { LANDS, POUR_PER_SECOND, SWAP, SWAP_ALL, SWAP_OUT, SWEEP, TAKE, TAKE_APART } from './pace';
+import { copyPose, createPose, type Pose } from './pose';
+import type { Slots } from './slots';
+import type { Stream } from './stream';
+import type { Tags } from './tags';
+
+export interface Actors {
+  slots: Slots;
+  cartons: Cartons;
+  hands: Hands;
+  tags: Tags;
+  stream: Stream;
+}
+
+/** Metres in front of the shelf and below it where things go that are thrown away. */
+const AWAY = { ahead: 0.45, down: 0.35 };
+
+export function tellEvent(sim: Sim, { slots, cartons, hands, tags, stream }: Actors, event: SimEvent, now: number, isThere: boolean): void {
+  /** Where a unit stands, and the direction out of its shelf. */
+  const standing = (slot: string, product: ProductId, place: number) => {
+    const from = createPose();
+    if (!slots.poseOf(slot, product, place, from)) return null;
+    const heading = slots.get(slot)?.heading ?? 0;
+    return { from, x: Math.sin(heading), z: Math.cos(heading) };
+  };
+  const thrown = (from: Pose, x: number, z: number, product: ProductId, delay: number) => {
+    const goal = copyPose(from, createPose());
+    goal.x += x * AWAY.ahead;
+    goal.z += z * AWAY.ahead;
+    goal.y -= AWAY.down;
+    hands.leave({ product, from, x, z, delay, to: (target) => void copyPose(goal, target), shrinks: true }, now);
+  };
+
+  switch (event.type) {
+    case 'slot.poured': {
+      const { slot, carton, places, from } = event;
+      const first = stream.poured(event);
+      const units = places.map((place, i) => {
+        const leaves = now + (first + i) / POUR_PER_SECOND;
+        return { place, leaves, lands: leaves + LANDS };
+      });
+      slots.expect(slot, units, (i) => (target) => cartons.outOf(carton, from[i] as number, target));
+      cartons.keep(carton, from.map((place, i) => ({ place, until: units[i]?.leaves ?? now })));
+      return;
+    }
+    case 'slot.swept': {
+      const { slot, product, places, carton, to } = event;
+      const step = Math.min(1 / POUR_PER_SECOND, SWEEP / places.length);
+      slots.release(slot, places);
+      cartons.expect(carton, to.map((place, i) => ({ place, until: now + i * step + TAKE })));
+      places.forEach((place, i) => {
+        const stood = standing(slot, product, place);
+        if (stood) hands.leave({ product, ...stood, delay: i * step, to: (target) => cartons.outOf(carton, to[i] as number, target) }, now);
+      });
+      return;
+    }
+    case 'slot.taken': {
+      const { slot, product, places, by } = event;
+      slots.release(slot, places);
+      places.forEach((place, i) => {
+        const stood = standing(slot, product, place);
+        if (stood) hands.leave({ product, ...stood, delay: i * TAKE_APART, isFree: true, to: (target) => hands.handOf(sim.state, by, target) }, now);
+      });
+      return;
+    }
+    case 'slot.returned': {
+      const { slot, product, places, by } = event;
+      const from = createPose();
+      const stood = standing(slot, product, places[0] ?? 0);
+      if (!stood || !hands.lastOf(product, stood.from, from)) hands.handOf(sim.state, by, from);
+      slots.expect(slot, places.map((place) => ({ place, leaves: now, lands: now + LANDS })), () => (target) => void copyPose(from, target));
+      return;
+    }
+    case 'slot.faced':
+      stream.faced(event);
+      slots.renumber(event.slot, event.from, event.to);
+      return;
+    case 'slots.swapped': {
+      const { a, b } = event;
+      // Both still show what they had.
+      const poses = [a, b].map(({ slot }) => {
+        const view = slots.get(slot);
+        return (view?.stands ?? []).flatMap(({ place }) => {
+          const stood = view?.product ? standing(slot, view.product, place) : null;
+          return stood ? [stood.from] : [];
+        });
+      }) as [Pose[], Pose[]];
+      for (const { slot } of [a, b]) slots.release(slot, (slots.get(slot)?.stands ?? []).map(({ place }) => place));
+      // Two streams, one after the other and at different distances from the shelf, so that they pass each other. Who
+      // stands in front leaves first and gets to the back. The first has to wait outside until the others are gone.
+      const streams = [{ from: a, to: b, sources: poses[0] }, { from: b, to: a, sources: poses[1] }].filter(({ sources }) => sources.length > 0);
+      streams.forEach(({ from, to, sources }, i) => {
+        const place = slots.get(from.slot)?.place.front;
+        const { product } = to;
+        if (!place || !product) return;
+        const heading = slots.get(from.slot)?.heading ?? 0;
+        const [x, z] = [Math.sin(heading), Math.cos(heading)];
+        const isFirst = i === 0 && streams.length > 1;
+        const { d, h } = packages.get(products.get(product).package);
+        const edge = d * (isFirst ? 2 : 0.5) + 0.03;
+        const room = slots.heightOf(from.slot);
+        const setsOff = (n: number) => now + i * SWAP + (SWAP_ALL * n) / to.count;
+        const units = slots.placesOf(to.slot).toReversed().map((goal, n) => {
+          const leaves = setsOff(n) + SWAP_OUT;
+          return { place: goal, leaves, lands: leaves + LANDS + (isFirst ? SWAP_ALL : 0) };
+        });
+        slots.expect(to.slot, units, (n) => (target, time, around) => {
+          const stood = sources[n] ?? (sources[0] as Pose);
+          const deep = -(stood.x - place.x) * x - (stood.z - place.z) * z;
+          const way = held((time - setsOff(n)) / SWAP_OUT) * (edge + deep);
+          copyPose(stood, target);
+          around.depth = deep - way;
+          around.ceiling = room - stood.y + place.y;
+          // The first row stands in the light until it goes, and leaves it to the next.
+          around.cover = deep - way < d ? -9 : h;
+          around.beside = besideOf(1, 1);
+          target.x += x * way;
+          target.z += z * way;
+        });
+      });
+      return;
+    }
+    case 'goods.discarded': {
+      const { slot, product, count, places, carton } = event;
+      if (slot !== null) {
+        slots.release(slot, places);
+        places.forEach((place, i) => {
+          const stood = standing(slot, product, place);
+          if (stood) thrown(stood.from, stood.x, stood.z, product, (i * SWEEP) / places.length);
+        });
+      } else if (carton !== null) {
+        cartons.lastPlaces(carton, count).forEach((pose, i) => thrown(pose, 0, 0, product, (i * SWEEP) / count));
+      }
+      return;
+    }
+    case 'carton.put':
+      if (isThere) cartons.landed(event.carton);
+      return;
+    case 'carton.opened':
+      cartons.opened(event.carton, now);
+      return;
+    case 'carton.flattened':
+      cartons.flattened(event.carton, event.by, now);
+      return;
+    case 'price.changed':
+    case 'price.ruled':
+    case 'costs.changed':
+      tags.check();
+      return;
+  }
+}

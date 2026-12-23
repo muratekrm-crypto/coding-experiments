@@ -27,6 +27,8 @@ export interface Carry {
   readonly spot: Spot | ReasonCode | null;
   /** It was thrown and is still in the air. */
   readonly isBusy: boolean;
+  /** A throw touches the ground at this very moment. Whoever hears of `carton.put` then knows that it has come all the way. */
+  readonly isLanding: boolean;
   /** Where the carton, tray or cardboard is now. null: the hands are empty. */
   readonly held: Readonly<Held> | null;
   /** Seconds that are left of a movement into or out of the hands. */
@@ -78,8 +80,11 @@ const CATCHES_UP = 15;
 /** Seconds into the hands for something light; heavy things take longer. */
 const COMES = 0.2;
 const HEAVY = 0.07;
-/** Flat cardboard under the left arm, on its long edge, the print away from the body: out of the picture until one looks down. */
-const CARDS = { ahead: 0.16, left: 0.32, down: 0.78, pitch: 1.5 };
+/**
+ * Flat cardboard under the left arm: out of the picture until one looks down. Its lower edge stands away from the hip, so
+ * that one then sees the print and not only a line.
+ */
+const CARDS = { ahead: 0.2, left: 0.4, down: 0.8, pitch: 0.7 };
 
 interface Movement {
   kind: 'in' | 'toss';
@@ -108,6 +113,7 @@ export function createCarry(ctx: Ctx): CarryParts {
   /** The wound-up arms, as they are seen: they follow, and go back by themselves. */
   let drawn = 0;
   let isHolding = false;
+  let isLanding = false;
   let last: Hands = { eye: now, heading: 0, pitch: 0, bob: 0 };
 
   let target: Held = now;
@@ -172,7 +178,11 @@ export function createCarry(ctx: Ctx): CarryParts {
     }
     const { land } = movement;
     movement = null;
-    if (!land || land()) return rest;
+    if (!land) return rest;
+    isLanding = true;
+    const isDown = land();
+    isLanding = false;
+    if (isDown) return rest;
     carry.receive(target);
     return target;
   }
@@ -186,6 +196,9 @@ export function createCarry(ctx: Ctx): CarryParts {
     },
     get isBusy() {
       return movement?.land !== undefined;
+    },
+    get isLanding() {
+      return isLanding;
     },
     get held() {
       return isHolding ? now : null;

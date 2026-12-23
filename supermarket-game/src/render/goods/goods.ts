@@ -1,0 +1,130 @@
+/** Everything for sale, put together: slots, cartons, single units and price tags, from the state and the events of a shop. */
+import type { PerspectiveCamera, Scene } from 'three';
+import { packages, products } from '../../data/index';
+import type { ProductId } from '../../data/types';
+import type { Sim, SimEvent } from '../../sim/types';
+import type { Feet } from '../feet';
+import type { Furniture } from '../furniture';
+import { inkNumber } from '../material/inks';
+import type { Materials } from '../material/materials';
+import type { PassHook } from '../passes';
+import type { Shapes } from '../solids/shapes';
+import { createSolids } from '../solids/solids';
+import { colourOf } from './brands';
+import { createCartons } from './cartons';
+import type { Counts } from './counts';
+import { createCrowd, type Crowd, type Dress } from './crowd';
+import { tellEvent, type Actors } from './events';
+import { createHands } from './hands';
+import type { Labels } from './labels';
+import type { Layers } from './layers';
+import type { Shades } from './shades';
+import { createSlots } from './slots';
+import { createStream } from './stream';
+import { createTags, type TagPrinter } from './tags';
+import type { Goods } from './types';
+
+export interface AllGoods extends Actors {
+  /** What others get to see. */
+  readonly offer: Goods;
+  readonly crowd: Crowd;
+  /** Once per picture, when the camera and the furniture are in their places. `now` in seconds that pictures have shown. */
+  follow(sim: Sim, now: number): void;
+  /** `isThere`: a carton that is put down has flown by itself and stands already. */
+  tell(sim: Sim, event: SimEvent, now: number, isThere?: boolean): void;
+  /** Another shop. */
+  reset(): void;
+  /** Time has jumped: everything is where it was going. */
+  settle(): void;
+  /** Reduced movement. */
+  setCalm(isCalm: boolean): void;
+  readonly counts: Counts;
+}
+
+export interface GoodsOptions {
+  /** Packages, cartons and the tray; and the tags. */
+  shapes: Shapes;
+  plates: Shapes;
+  labels: Labels;
+  layers: Layers;
+  printer: TagPrinter;
+  shades: Shades;
+  materials: Materials;
+  world: Scene;
+  casters: Scene;
+  passes: Set<PassHook>;
+  marks: Set<unknown>;
+  furniture: Furniture;
+  feet: Feet;
+  eye: PerspectiveCamera;
+  /** Something that stops the sun has moved. */
+  touch(z: number, radius: number): void;
+}
+
+export function createGoods({ shapes, plates, labels, layers, printer, shades, materials, world, casters, passes, marks, furniture, feet, eye, touch }: GoodsOptions): AllGoods {
+  // In the small picture that polished things mirror nobody misses them.
+  const batch = { materials, world, casters, passes, marks, mirrored: false, variant: { labels: true } };
+  const prints = createSolids({ name: 'cartons', shapes, ...batch, uniforms: { uLabels: labels.uniform } });
+  prints.onMove = touch;
+  const papers = createSolids({ name: 'tags', shapes: plates, ...batch, uniforms: { uLabels: layers.uniform } });
+
+  const dresses = new Map<ProductId, Dress>();
+  let version = labels.version;
+  const dressOf = (product: ProductId): Dress => {
+    let dress = dresses.get(product);
+    if (!dress) {
+      const { brand, package: shape } = products.get(product);
+      const ink = inkNumber(colourOf(brand));
+      dress = { shape: packages.get(shape).id, inks: [ink, ink, ink, 0], layer: labels.layerOf('label', product) };
+      dresses.set(product, dress);
+    }
+    return dress;
+  };
+
+  const crowd = createCrowd({ shapes, materials, uniforms: { uLabels: labels.uniform }, world, passes, marks, dressOf, shades });
+  const slots = createSlots(crowd);
+  const hands = createHands(crowd, eye);
+  const cartons = createCartons({ prints, crowd, labels, feet, furniture, eye });
+  const tags = createTags({ solids: papers, layers, furniture, printer });
+  const liftOf = (piece: number) => furniture.get(piece)?.matrix.elements[13] ?? 0;
+
+  const all: AllGoods = {
+    slots, hands, cartons, tags, crowd, stream: createStream(),
+    offer: {
+      mark(target) {
+        slots.mark(target && ('slot' in target || 'display' in target) ? target : null);
+        tags.mark(target && 'tag' in target ? target.tag : null);
+        cartons.mark(target && 'carton' in target ? target.carton : null);
+      },
+      hold: cartons.hold,
+      unit: (product, kind = 'other') => hands.unit(product, kind),
+    },
+    follow({ state, derived }, now) {
+      if (version !== labels.version) {
+        version = labels.version;
+        dresses.clear();
+        crowd.dressAnew();
+      }
+      slots.follow(state.shop, derived.slots, now, liftOf);
+      cartons.follow(state, now);
+      hands.follow(now);
+      tags.follow(state, derived.slots, now);
+    },
+    tell: (sim, event, now, isThere = false) => tellEvent(sim, all, event, now, isThere),
+    reset() {
+      for (const part of [slots, cartons, hands, tags]) part.reset();
+    },
+    settle() {
+      for (const part of [slots, cartons, hands]) part.settle();
+    },
+    setCalm(isCalm) {
+      for (const part of [slots, cartons, hands, tags]) part.isCalm = isCalm;
+    },
+    get counts() {
+      const { cartons: boxes, units, cards } = cartons.count;
+      const { hand, basket, bag, till } = hands.counts;
+      return { shelf: slots.count, cartons: boxes, carton: units, cards, hand, basket, bag, till };
+    },
+  };
+  return all;
+}

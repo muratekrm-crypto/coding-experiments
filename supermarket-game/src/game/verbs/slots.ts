@@ -1,7 +1,7 @@
 /** Stocking: pouring from a carton, sweeping back, facing up, and saying what a place is for. */
 import type { Ctx } from '../../app';
 import { products } from '../../data/index';
-import { POUR_PER_SECOND } from '../../audio/map/stock';
+import { POUR_PER_SECOND } from '../../render/goods/pace';
 import { findSlot, roomIn, type Carton, type FoundSlot } from '../../sim/state/shop';
 import { areHandsFree, carriedBy } from '../../sim/systems/cartons';
 import { roomInSlot } from '../../sim/systems/slots';

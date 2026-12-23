@@ -6,6 +6,7 @@
 import type { Ctx, Module } from '../app';
 import { TICK } from '../app';
 import { footfall } from '../audio/map/walking';
+import { PUT, STORE } from '../render/goods/pace';
 import { headingOfTurn } from '../shared/heading';
 import { insideOf, placeInRack, roomIn } from '../sim/state/shop';
 import { carriedBy, middleOf } from '../sim/systems/cartons';
@@ -54,8 +55,6 @@ const SAYS = 1.6;
 const AGAIN = 0.45;
 /** Metres before the feet for what is put down without looking anywhere. */
 const BEFORE = 0.78;
-/** Seconds from the press until a carton stands: the goods show it, and it is heard then. */
-const LANDS = 0.13;
 /** Slower than this one stands. */
 const STANDS = 0.05;
 
@@ -360,7 +359,9 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
       if (front) carry.receive({ x: front.x, y: front.y - 0.1, z: front.z, heading: headingOfTurn(front.rot), pitch: 0, roll: 0 });
     } else if ((event.type === 'carton.put' || event.type === 'carton.stored') && event.by === 0) {
       const carton = shop.cartons[event.carton];
-      if (carton) dip = { weight: weightOf(carton, roomIn(carton)), left: LANDS };
+      // The goods show how it gets there, and it is heard when it stands. A throw is there already.
+      const left = event.type === 'carton.stored' ? STORE : carry.isLanding ? 0 : PUT;
+      if (carton) dip = { weight: weightOf(carton, roomIn(carton)), left };
     }
   }
 

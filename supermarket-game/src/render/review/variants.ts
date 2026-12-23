@@ -4,7 +4,7 @@ import type { Ink } from '../../data/types';
 import { MeshBuilder } from '../building/mesh';
 import { inkNumber, NO_INK } from '../material/inks';
 import type { Variant } from '../material/materials';
-import { createCopies, createRows } from '../solids/copies';
+import { changeRows, createCopies, createRows, type Copies } from '../solids/copies';
 import type { View } from '../view';
 import type { Exhibit } from './exhibit';
 import { createSkittles } from './skittles';
@@ -15,6 +15,7 @@ const BENCH = 0.46;
 export function createVariants(view: View): Exhibit {
   const { materials, world, casters, solids } = view;
   const meshes: Mesh[] = [];
+  const copies: Copies[] = [];
   const names: Exhibit['names'] = [];
   const name = (text: string, x: number) => names.push({ text, at: [x, 0.02, Z + 0.34] });
   const put = (mesh: Mesh, scene: Object3D, order = 0) => {
@@ -63,6 +64,7 @@ export function createVariants(view: View): Exhibit {
       const mesh = createCopies(shape, solids.shapes, part, rows, materials.get({ instanced: true, ...variant }));
       mesh.geometry.instanceCount = places.length;
       put(mesh, scene, order);
+      copies.push(mesh);
     };
     draw(near.solid, {}, world);
     if (near.glass.count > 0) draw(near.glass, { glass: true }, world, 201);
@@ -102,6 +104,7 @@ export function createVariants(view: View): Exhibit {
       carton.remove();
       door.remove();
       skittles.dispose();
+      for (const mesh of copies) changeRows(mesh, null);
       for (const mesh of meshes) {
         mesh.removeFromParent();
         mesh.geometry.dispose();

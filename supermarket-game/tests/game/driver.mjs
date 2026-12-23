@@ -228,11 +228,16 @@ function prepare(lock) {
       return change(this);
     };
   }
+  // Light and mirrors are drawn into small pictures of their own, once, when something changes: they are never left out.
+  const isAside = (gl) => {
+    const [, , width, height] = gl.getParameter(gl.VIEWPORT);
+    return width !== gl.canvas.width || height !== gl.canvas.height;
+  };
   for (const name of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements',
     'clear', 'clearBufferfv', 'clearBufferfi', 'blitFramebuffer', 'generateMipmap', 'invalidateFramebuffer']) {
     const draw = WebGL2RenderingContext.prototype[name];
     WebGL2RenderingContext.prototype[name] = function (...given) {
-      if (window.isDrawing) draw.apply(this, given);
+      if (window.isDrawing || isAside(this)) draw.apply(this, given);
     };
   }
   let last = window.mouseIs ?? { x: 0, y: 0 };

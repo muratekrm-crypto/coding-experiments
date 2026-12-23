@@ -52,3 +52,6 @@ declare module '../app' {
 export type Partly = { [K in 'view' | 'audio' | 'ui']: Ctx[K] | undefined };
 /** The parts of `ctx` that need not be there: `?blind=1` has no picture, tests in Node have no interface. */
 export const partly = (ctx: Ctx): Partly => ctx;
+
+/** Asked at `carton.put`: the player has thrown it, so it has come all the way already, and touches the ground at this moment. */
+export const isThrown = (ctx: { player?: Partial<Player> }): boolean => ctx.player?.carry?.isLanding ?? false;

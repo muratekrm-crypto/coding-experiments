@@ -2,6 +2,8 @@
 import { middleOf } from '../../sim/systems/cartons';
 import type { Carton, CartonPlace, ShopState } from '../../sim/state/shop';
 import { placeInRack } from '../../sim/state/shop';
+import { isThrown } from '../../game/player';
+import { FLAP, FLAPS, PUT, STORE, TUCK } from '../../render/goods/pace';
 import type { SoundMap } from '../rules';
 import type { Spot } from '../space';
 
@@ -20,24 +22,25 @@ export const cartons: SoundMap = {
   events: {
     'carton.taken': ({ from, count }, { sim }) => ({ sound: 'carton_take', at: placeOf(sim.state.shop, from), ...weight(count) }),
 
-    'carton.put': ({ at, on, count }, { sim }) => {
+    'carton.put': ({ at, on, count }, ctx) => {
+      const { sim } = ctx;
       const { pitch, db } = weight(count);
       // On another carton: no floor below that answers.
-      return { sound: 'carton_put', at: placeOf(sim.state.shop, at), pitch: pitch + (on === null ? 0 : 1.5), db: db - (on === null ? 0 : 1.5) };
+      return { sound: 'carton_put', at: placeOf(sim.state.shop, at), delay: isThrown(ctx) ? 0 : PUT, pitch: pitch + (on === null ? 0 : 1.5), db: db - (on === null ? 0 : 1.5) };
     },
 
     'carton.stored': ({ at, count }, { sim }) => [
       { sound: 'carton_slide', at: placeOf(sim.state.shop, at), pitch: 2, db: -4 },
-      { sound: 'carton_put', at: placeOf(sim.state.shop, at), delay: 0.24, ...weight(count) },
+      { sound: 'carton_put', at: placeOf(sim.state.shop, at), delay: STORE, ...weight(count) },
     ],
 
     'carton.opened'({ carton }, { sim }) {
       const { shop } = sim.state;
       const at = middle(shop, shop.cartons[carton]);
-      return [{ sound: 'carton_open', at }, ...[0, 1].map((i) => ({ sound: 'carton_flap' as const, at, delay: 0.34 + i * 0.17, db: -2 * i, gap: 0 }))];
+      return [{ sound: 'carton_open', at }, ...FLAPS.map((starts, i) => ({ sound: 'carton_flap' as const, at, delay: starts + FLAP, db: -2 * i, gap: 0 }))];
     },
 
-    'carton.flattened': ({ at }, { sim }) => [{ sound: 'carton_flat', at: placeOf(sim.state.shop, at) }, { sound: 'carton_tuck', delay: 0.42 }],
+    'carton.flattened': ({ at }, { sim }) => [{ sound: 'carton_flat', at: placeOf(sim.state.shop, at) }, { sound: 'carton_tuck', delay: TUCK }],
 
     'cards.dropped'({ piece, count }, { sim }) {
       const cage = piece === null ? undefined : sim.state.shop.furniture[piece];

@@ -3,6 +3,7 @@
  * which brings `vec3 shade(Surface s, Light l)` and `vec4 shadeGlass(Surface s, Light l)`.
  */
 import { lightShader } from './light';
+import { shelfShader } from './shelf';
 
 /** What a look can read. */
 const structs = /* glsl */ `
@@ -97,6 +98,12 @@ in vec4 vSurface;
 in vec4 vGrain;
 in vec4 vTone;
 flat in float vPiece;
+#ifdef SHELVED
+in vec4 vShelf;
+in vec4 vFacing;
+flat in vec4 vBeside;
+flat in vec2 vFront;
+#endif
 
 layout(location = 0) out vec4 oLight;
 #ifdef SHAPES
@@ -113,6 +120,9 @@ uniform sampler2DArray uGrain;
 
 ${structs}
 ${lightShader}
+#ifdef SHELVED
+${shelfShader}
+#endif
 ${shading}
 #ifdef SHAPES
 ${shape}
@@ -170,6 +180,14 @@ void main() {
 #ifdef LABELS
   s.label = step(0.5, vGrain.w);
   s.ink = mix(s.ink, texture(uLabels, vec3(vUv, floor(vGrain.x + 0.5))).rgb, s.label);
+#ifndef SHELVED
+  // Water climbs up in the card and leaves an uneven line. What is wet is darker and stronger in colour.
+  float along = s.position.x + s.position.z;
+  float line = vGrain.y * 0.42 - 0.02 + 0.012 * sin(along * 31.0) + 0.007 * sin(along * 83.0 + 1.0) - vGrain.z;
+  float wet = vGrain.y > 0.0 ? max(smoothstep(-0.004, 0.012, line) * (0.85 + 0.15 * vGrain.y), 0.4 * vGrain.y) : 0.0;
+  s.ink *= mix(vec3(1.0), 0.1 + 0.3 * s.ink / max(max(s.ink.r, s.ink.g), max(s.ink.b, 0.01)), wet);
+  s.roughness -= 0.25 * wet;
+#endif
 #ifdef SHADES
   s.shadeInk = mix(s.shadeInk, s.ink, s.label);
 #endif
@@ -218,6 +236,10 @@ void main() {
   s.edge = isDrawing ? 0.0 : clamp(vTone.y, 0.0, 1.0);
 #endif
   s.glow = max(vTone.z, 0.0);
+#ifdef SHELVED
+  float shelf = packageLight(normalize(vFacing.xyz), vShelf, vBeside, vFacing.w);
+  s.openness *= shelf;
+#endif
 
   Light l;
   l.sunward = uSun;
@@ -230,6 +252,14 @@ void main() {
   l.ambient = forInk(around, s.ink);
   l.soft = lightFrom(volume, mirrored);
   l.mirror = mirrorAt(s.position, mirrored, s.coat > 0.01 ? calm(0.12, s) : s.roughness, l.soft);
+#ifdef SHELVED
+  // The map of the sun knows the shelf and not the goods, which stand in each other's way.
+  l.sunny *= smoothstep(0.04, 0.4, shelf);
+  l.mirror *= mirrorLight(mirrored, vFront, vShelf);
+#ifdef GLASS
+  l.ambient *= shelf;
+#endif
+#endif
 
 #ifdef GLASS
   oLight = shadeGlass(s, l);

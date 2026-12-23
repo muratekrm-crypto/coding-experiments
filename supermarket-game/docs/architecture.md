@@ -435,7 +435,25 @@ solid.moveTo(place);  solid.move('flap_front', angle);  solid.highlight(true);  
 
 ### 7.7 Goods on the screen
 
-`src/render/goods/types.ts` says what others may ask: `ctx.view.goods.mark(target)`, `.hold(matrix)`, `.unit(product)`. How to draw packages with labels:
+`src/render/goods` draws every unit and every carton of the state: slots, cartons anywhere, flat cards under an arm and in the cage, price tags. What others may ask stands in `types.ts` and is `ctx.view.goods`, once the module `goods` has loaded:
+
+- `mark(target)`: the outline around the next unit of a slot, all of it, a whole display, a tag, a carton; `null` for none. `front` follows by itself when that unit is taken.
+- `hold(matrix)`: where the carton, tray or flat cards of the player are, once per frame. Without it they wait low in front of the camera. The way into the hands and a throw belong to whoever calls it, the way down to the floor or into a rack to the goods.
+- `unit(product, kind)`: a package from the pool, for hands, baskets, bags, belt and tray. Units in the state of bodies and tills are **not drawn by the goods**: whoever draws the body or the till asks for them and says where they are. Give the `kind`, then `__sc.goods.counts()` compares state and picture for `hand`, `basket`, `bag` and `till` too. Asked for in the frame of `slot.taken`, a unit flies out of the shelf to where you move it.
+
+**The state decides, events only move.** Every picture looks at what changed in the slots and cartons; an event (`events.ts`) adds where a unit comes from and when. So a missing event costs only its movement, and after a jump in time (`advance` with `fps: 0`, a loaded game) everything stands where the state says. All durations are in `pace.ts`, which `src/audio/map/stock.ts` and `cartons.ts` read as well: a poured unit sets off at once and touches the board after `LANDS`, exactly when it is heard. `stream.ts` lines up several pours and exists once in the picture and once in the sound; both are told the same events. Change a number there and nowhere else.
+
+**A new package or label** is a new file and no code: a shape in the pack `goods` with the name of the package (`lods` 0 to 2, 7.1), a label sheet (7.4). Without them a product is a plain box, tin or bottle in the colour of its brand; `__sc.goods.missing()` names them.
+
+**How it is drawn.** A slot is a `Bunch` in the `Crowd`: rows of numbers that change only with the slot. Before each pass the crowd takes the bunches in view, picks a version by distance (`LIMITS`, for a package of 0.1 m radius, measured with `node tests/goods/browser.mjs switch`) and draws all units of one shape in one call. `sight.ts` says which units can be seen at all and what stands around them. From that `material/shaders/shelf.ts` works out the light: gap to the board above, neighbours left and right, what stands in front and on top. Nothing is baked, so it is right when a tin is gone. `shades.ts` adds the dark on boards and between rows. `wobble.ts` is the hand that put them there: turn and shift by place, less in neat rows.
+
+**Tags** (`tags.ts`) have a print per product, price and face in one texture array, drawn when it is needed. The lower third of the paper beside the name is free for the yellow sticker of C09. Reserved empty slots show a card with the name.
+
+**Memory**: a label takes 0.7 MB, a tag 0.13 MB. Layers of tags nobody shows are used again, labels stay. A product takes two, one for its cartons. The stage `house` has 112 of them (54 products) and needs 217 of the 260 MB in 7.11: from about 80 products in one shop on, labels have to be compressed or given back.
+
+**Checks**: `tests/goods/workshop.ts` opens the whole thing in Node, without a picture (`openGoods(sim)`, then `do`, `show`, `rest`); use it for whatever moves goods. `node tests/goods/browser.mjs` measures costs, versions and life with a lost context. `?stage=goods&show=…`: `shelf`, `packages`, `aisle`, `cartons`, `house` (21,000 units) and `used`, a shelf as customers leave it; `await __sc.show(part)` changes it.
+
+Whoever draws labelled things that are **not** goods does it like this (full example: `src/render/review/labelled.ts`, `?stage=furniture&show=labels`):
 
 ```ts
 const shapes = createShapes();                                                        // solids/shapes.ts
@@ -448,13 +466,13 @@ copies.geometry.instanceCount = seen;                                           
 ctx.view.world.add(copies);
 ```
 
-- A row holds `iPlace` (x, y, z, size), `iTurn` (quaternion), `iInks` (numbers from `inkNumber()` for the slots 1 to 3, −1 for the material's own; pattern or 0) and `iLook` (highlight, glow, openness, layer of the label). After writing `needsUpdate`, and `addUpdateRange()` if it was only a part.
+- A row holds `iPlace` (x, y, z, size), `iTurn` (quaternion), `iInks` (numbers from `inkNumber()` for the slots 1 to 3, −1 for the material's own; pattern or 0) and `iLook` (highlight, glow, openness, layer of the label). `iShelf` and `iBody` say what is around it, see `copies.ts`; as `createRows()` leaves them, it stands in the open. After writing `needsUpdate`, and `addUpdateRange()` if it was only a part.
 - Copies that show the same units may share their rows: the solid part and the glass of a jar do.
-- Labels that arrive one by one: `texture.addLayerUpdate(layer)` and `needsUpdate`, but only after a first upload of the whole array, or the other layers stay black. Textures come back after a lost context if their data is still in memory.
-- Openness makes the depth of a shelf: 1 in front, down to 0.3 at the back.
+- More room, or no copies any more: `changeRows(copies, rows)`, `changeRows(copies, null)`. Never `copies.geometry.dispose()`: three.js then deletes the corners all others draw with, too, and somebody else's things vanish.
+- Labels that arrive one by one: `texture.addLayerUpdate(layer)` and `needsUpdate`, but only after a first upload of the whole array, or the other layers stay black. `goods/layers.ts` does without a copy in memory and grows; it has to put everything again after a lost context.
 - Outline: `iLook.x = 1` for the unit and `ctx.view.marks.add(this)` for as long as anything of yours is marked. Marked glass is drawn once more with the variant `mark: true`.
 - Who brings uniforms gets a material of their own and disposes of it. After `shapes.add()` make the copies anew.
-- Full example with a dozen products, jars and all: `src/render/review/labelled.ts`, shown by `?stage=furniture&show=labels`.
+- Printed solids can be wet: `solid.soak(0.4)`.
 
 ### 7.8 People on the screen
 
@@ -611,7 +629,7 @@ export const createPlants = (): Module => ({
 - `on: 'anywhere'` counts when the thing aimed at has nothing for this button. `behind` in a thing names a second one for the buttons it has no use for: the goods behind their price tag.
 - Give commands through `player.act`: it tells the simulation where the player stands right now, and says a refusal on the prompt. The words for the reasons of the rules are in `interact/words.ts`; `when` may also return words of its own. If all verbs fail for one reason, the prompt says it once.
 - The simulation hears `player.pose` once per tick, as late as possible, and before each command. If the state has the player somewhere else than was last told (a load, a scene, `__sc.player.place`), the first person goes there without a movement.
-- The way of a carton from the hands to the floor or into a rack, and from there to the hands, belongs to the goods on the screen. `carry` only says where the hands are (`goods.hold`), and flies a throw.
+- The way of a carton from the hands to the floor or into a rack belongs to the goods on the screen: it takes `PUT` or `STORE` (`render/goods/pace.ts`), and then it is heard and felt. `carry` says where the hands are (`goods.hold`), brings a carton into them and flies a throw. Whoever hears of `carton.put` asks `isThrown(ctx)` whether it stands already.
 - The shop door opens for the player on the screen only (`src/game/door.ts`): the simulation knows no `door.opened` of theirs. It asks for the sounds of `src/audio/map/doors.ts` itself, as the steps ask `footfall` in `src/audio/map/walking.ts`, so that leaf, foot and sound share one number.
 - With a free cursor the right button turns the view when it is moved and does its verb when it is held still; the wheel turns what is under the cursor if that has a verb for it, otherwise the view.
 - Tests: `tests/game/lab.ts` runs all of it in Node with keys and mouse in the hands of the test, a whole shop in 50 ms. `tests/game/driver.mjs` plays with the real mouse and keyboard of a browser, with the pointer lock and with one that refuses it (the lock itself is acted by the page, because a browser without a window falls behind with a mouse it has caught; `lock: 'browser'` takes the real one for short tests); `node tests/game/tour.mjs` walks along all furniture with it and measures.

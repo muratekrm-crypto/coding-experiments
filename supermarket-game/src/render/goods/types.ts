@@ -5,8 +5,14 @@
 import type { Matrix4 } from 'three';
 import type { ProductId } from '../../data/types';
 
-/** Something of the goods one can point at. `front`: the unit a hand would take next. `all`: everything in the slot. */
-export type GoodsTarget = { slot: string; part: 'front' | 'all' } | { tag: string } | { carton: number };
+/**
+ * Something of the goods one can point at. `front`: the unit a hand would take next. `all`: everything in the slot.
+ * `display`: everything that stands on this piece of furniture.
+ */
+export type GoodsTarget = { slot: string; part: 'front' | 'all' } | { display: number } | { tag: string } | { carton: number };
+
+/** What a unit is for. Only the count of state against picture asks for it. */
+export type UnitKind = 'hand' | 'basket' | 'bag' | 'till' | 'other';
 
 /** One package that is moved by somebody: in a hand, in a basket, on the belt, in a bag, in the air. */
 export interface Unit {
@@ -26,10 +32,14 @@ export interface Goods {
   /**
    * Where the carton, the tray or the flat cartons are that the player carries, in the world. Said in every frame by
    * whoever moves the hands: src/game/carry, later the hands themselves. null: goods wait in front of the camera.
+   * The way into the hands and a throw are theirs, too. Down to the floor or into a rack a carton goes by itself.
    */
   hold(place: Matrix4 | null): void;
-  /** A package that is nowhere in the state, or whose place somebody else decides. */
-  unit(product: ProductId): Unit;
+  /**
+   * A package that is nowhere in the state, or whose place somebody else decides. If the same product has just been taken
+   * from a shelf, it comes from there: asked for in the frame of `slot.taken`, it flies into the hand by itself.
+   */
+  unit(product: ProductId, kind?: UnitKind): Unit;
 }
 
 declare module '../view' {

@@ -21,7 +21,7 @@ in vec4 mat;       // material number, colour slot, edge, flags
 
 struct Piece {
   mat4x3 place;
-  vec4 inks;       // of the colour slots 1 to 3; a material whose pattern covers slot 1. Below 0: none chosen
+  vec4 inks;       // of the colour slots 1 to 3, below 0: none chosen; a material whose pattern covers slot 1, below 0: how wet a print is
   vec4 look;       // highlight, glow, openness, layer of the label or row of the person
   float number;    // of the piece, so that no two of them have quite the same tone and grain. Of a person, or of a copy
 };
@@ -72,12 +72,21 @@ in vec4 iPlace;    // x, y, z, size
 in vec4 iTurn;     // quaternion
 in vec4 iInks;
 in vec4 iLook;
+#ifdef SHELVED
+in vec4 iShelf;    // see Rows in solids/copies.ts
+in vec2 iBody;
+#endif
 
 Piece pieceOf() {
   vec3 q = iTurn.xyz;
   vec3 x = vec3(1.0, 0.0, 0.0) + 2.0 * cross(q, cross(q, vec3(1.0, 0.0, 0.0)) + iTurn.w * vec3(1.0, 0.0, 0.0));
   vec3 y = vec3(0.0, 1.0, 0.0) + 2.0 * cross(q, cross(q, vec3(0.0, 1.0, 0.0)) + iTurn.w * vec3(0.0, 1.0, 0.0));
-  return Piece(mat4x3(x * iPlace.w, y * iPlace.w, cross(x, y) * iPlace.w, iPlace.xyz), iInks, iLook, float(gl_InstanceID));
+  vec3 size = vec3(iPlace.w);
+#ifdef SHELVED
+  // Giving way: a little lower, and a little wider for it.
+  size *= vec3(1.0 + 0.5 * iBody.y, 1.0 - iBody.y, 1.0 + 0.5 * iBody.y);
+#endif
+  return Piece(mat4x3(x * size.x, y * size.y, cross(x, y) * size.z, iPlace.xyz), iInks, iLook, float(gl_InstanceID));
 }
 
 #else
@@ -133,6 +142,12 @@ out vec4 vSurface;                 // roughness, metal, coat, opacity
 out vec4 vGrain;                   // layer, strength, kind, 1 / metres it reaches; with labels: layer, 0, 0, is it one
 out vec4 vTone;                    // openness, edge, glow, highlight
 flat out float vPiece;
+#ifdef SHELVED
+out vec4 vShelf;                   // metres: behind the front edge, up to the board, up to the top of what is before it, forward to that
+out vec4 vFacing;                  // normal in its own frame, height above its foot
+flat out vec4 vBeside;             // what stands left, right and on top; free corners: 1 left, 2 right
+flat out vec2 vFront;              // where its front looks, along x and z of the world
+#endif
 
 vec3 inkOf(float number) {
   return uInks[int(number + 0.5)];
@@ -219,7 +234,14 @@ void main() {
 #ifdef LABELS
   float label = float(flags & 1);
   vUv = uv;
-  vGrain = vec4(piece.look.w, 0.0, 0.0, label);
+  vGrain = vec4(piece.look.w, max(-piece.inks.w, 0.0), point.y, label);
+#endif
+#ifdef SHELVED
+  vShelf = vec4(iShelf.x - point.z, iShelf.y - point.y, iShelf.z - point.y, iBody.x - point.z);
+  vFacing = vec4(away, point.y);
+  int beside = int(iShelf.w + 0.5);
+  vBeside = vec4(vec2(beside & 15, (beside >> 4) & 15) / 15.0, (beside >> 8) & 1, beside >> 9);
+  vFront = normalize(piece.place[2].xz);
 #endif
   float glow = second.y * piece.look.y;
   if ((flags & 2) != 0) glow = max(glow, piece.look.y);

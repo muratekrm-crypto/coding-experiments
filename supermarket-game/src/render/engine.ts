@@ -128,20 +128,19 @@ export function createEngine({ root, look: firstLook, quality: firstQuality, log
   let scale = 1;
   let target: WebGLRenderTarget | null = null;
   let isLost = false;
+  /** The graphics card is empty and gets everything with the next picture. */
+  let isEmpty = false;
   const stop = new AbortController();
   canvas.addEventListener('webglcontextlost', () => (isLost = true), { signal: stop.signal });
   canvas.addEventListener('webglcontextlost', () => freeOnlyWhatIsThere(renderer.getContext() as WebGL2RenderingContext), { signal: stop.signal, once: true });
   canvas.addEventListener('webglcontextrestored', () => {
     isLost = false;
-    // Three.js uploads what it has in memory by itself, but only the changed parts of textures that name them.
-    for (const texture of texturesInUse()) {
-      texture.clearUpdateRanges();
-      if (texture instanceof DataArrayTexture) texture.clearLayerUpdates();
-    }
+    isEmpty = true;
     // What was drawn has to be drawn again.
     sun.forget();
     environment.forget();
-    inTime(grain.restore());
+    // The next picture does not wait for the grain, so what polished things mirror is taken once more when it is there.
+    inTime(grain.restore().then(() => environment.forget()));
   }, { signal: stop.signal });
 
   /** Canvas and target follow the page, the quality level and the look, right before a picture, so that nothing flickers. */
@@ -186,6 +185,15 @@ export function createEngine({ root, look: firstLook, quality: firstQuality, log
     return textures;
   }
 
+  /** Three.js uploads what it has in memory by itself, but only the changed parts of textures that name them. */
+  function sendAll(): void {
+    for (const texture of texturesInUse()) {
+      texture.clearUpdateRanges();
+      if (texture instanceof DataArrayTexture) texture.clearLayerUpdates();
+    }
+    isEmpty = false;
+  }
+
   const engine: Engine = {
     onDraw: () => {},
     renderer, world, casters, eye, materials, sun, sky, environment, finish, grain, passes, marks, size,
@@ -217,6 +225,8 @@ export function createEngine({ root, look: firstLook, quality: firstQuality, log
     },
     draw(brightnessAt) {
       if (isLost || !fit()) return false;
+      // Only now: things may have moved since the card came back, and named their part.
+      if (isEmpty) sendAll();
       renderer.info.reset();
       eye.updateMatrixWorld();
       uniforms.uEye.value.setFromMatrixPosition(eye.matrixWorld);

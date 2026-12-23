@@ -1,0 +1,237 @@
+/** Flat cartons: how an empty one is folded and tucked away, those under the arm of somebody, and those in the cage. */
+import { Matrix4, Quaternion, Vector3, type PerspectiveCamera } from 'three';
+import type { ProductId } from '../../data/types';
+import type { WorldState } from '../../sim/types';
+import type { Furniture } from '../furniture';
+import type { Solid, Solids } from '../solids/solids';
+import { arrive, glide } from './ease';
+import type { Labels } from './labels';
+import { FOLD, TUCK } from './pace';
+import { copyPose, createPose, mixTurn, poseOf, standAt, within, type Pose } from './pose';
+
+/** Size of the model of a carton, which is stretched to what each product needs, and of a flat one. */
+export const MODEL = { w: 0.42, h: 0.32, d: 0.3 };
+const FLAT = { w: 0.72, h: 0.62, d: 0.0105 };
+/** How far each flap of an open carton hangs down, in radians, and in which of the two pairs it swings: first those on top. */
+export const FLAPS_OPEN = [['flap_front', 3.8, 0], ['flap_back', 3.87, 0], ['flap_left', 3.58, 1], ['flap_right', 3.7, 1]] as const;
+
+/** One that is being folded and tucked under the arm. */
+interface Folding {
+  solid: Solid;
+  flat: Solid | null;
+  from: Pose;
+  size: { w: number; h: number; d: number };
+  product: ProductId;
+  since: number;
+  by: number;
+}
+
+interface Stack {
+  solids: Solid[];
+  products: (ProductId | null)[];
+  /** Where it was when its cartons were put in their places. */
+  at: Pose;
+  version: number;
+  isSeen: boolean;
+}
+
+export interface Cards {
+  /** `holding` is where the hands of the player are, if somebody says so and nothing else is in them. */
+  follow(state: WorldState, now: number, holding: Pose | null): void;
+  /** Takes over the solid of an open, empty carton. */
+  fold(solid: Solid, from: Pose, size: { w: number; h: number; d: number }, product: ProductId, by: number, now: number): void;
+  /** Nothing is on its way any more. */
+  settle(): void;
+  reset(): void;
+  readonly count: number;
+}
+
+export function createCards({ prints, labels, furniture, eye }: { prints: Solids; labels: Labels; furniture: Furniture; eye: PerspectiveCamera }): Cards {
+  /** By the number of whoever carries them, and by that of the cage. */
+  const [arms, cages] = [new Map<number, Stack>(), new Map<number, Stack>()];
+  const foldings: Folding[] = [];
+  /** What is printed on those that were folded, or have just left an arm. */
+  const folded: (ProductId | null)[] = [];
+  const [arm, goal, own, spot] = [createPose(), createPose(), createPose(), createPose()];
+  const matrix = new Matrix4();
+  const [point, turn, scale] = [new Vector3(), new Quaternion(), new Vector3()];
+  /** Lying it looks up, on its edge it looks to the front. */
+  const UPRIGHT = Math.PI / 2;
+
+  const show = (solid: Solid, { x, y, z, qx, qy, qz, qw }: Pose) => solid.moveTo(matrix.compose(point.set(x, y, z), turn.set(qx, qy, qz, qw), scale.set(1, 1, 1)));
+
+  /** Where the first one under an arm is: outside of the left hip, on its edge, looking away from the body. */
+  function armOf({ bodies }: WorldState, by: number, holding: Pose | null): boolean {
+    let [x, y, z, heading] = [0, 0, 0, 0];
+    if (by !== 0) {
+      const body = bodies[by];
+      if (!body) return false;
+      ({ x, z, heading } = body);
+      y = body.height * 0.5;
+    } else if (holding) {
+      copyPose(holding, arm);
+      return true;
+    } else {
+      const m = eye.matrixWorld.elements;
+      heading = Math.atan2(-(m[8] as number), -(m[10] as number));
+      [x, y, z] = [m[12] as number, (m[13] as number) - 0.74, m[14] as number];
+    }
+    const [ahead, beside] = [0.12, 0.3];
+    // The left of somebody who looks along +z is +x.
+    standAt(arm, x + Math.sin(heading) * ahead + Math.cos(heading) * beside, y, z + Math.cos(heading) * ahead - Math.sin(heading) * beside, heading + Math.PI / 2, -UPRIGHT);
+    return true;
+  }
+
+  /** The state only counts flat cartons. After a load they are some of those the shop sells. */
+  function guess({ shop }: WorldState, seed: number): ProductId | null {
+    const sold = new Set<ProductId>();
+    for (const { slots } of Object.values(shop.furniture)) for (const { product } of slots.flat()) if (product) sold.add(product);
+    const list = [...sold].toSorted();
+    return list[seed % Math.max(1, list.length)] ?? null;
+  }
+
+  /** `ownPlace` writes the place of one of them, seen from the stack. */
+  function setStack(stacks: Map<number, Stack>, key: number, count: number, state: WorldState, at: Pose, ownPlace: (i: number, target: Pose) => void): void {
+    let stack = stacks.get(key);
+    if (!stack) {
+      if (count === 0) return;
+      stack = { solids: [], products: [], at: createPose(), version: -1, isSeen: true };
+      stacks.set(key, stack);
+    }
+    const { solids, products } = stack;
+    stack.isSeen = true;
+    const isSame = solids.length === count && stack.version === labels.version && stack.at.x === at.x && stack.at.y === at.y && stack.at.z === at.z && stack.at.qy === at.qy && stack.at.qw === at.qw;
+    if (isSame) return;
+    while (solids.length > count) {
+      solids.pop()?.remove();
+      folded.push(products.pop() ?? null);
+    }
+    while (solids.length < count) {
+      products.push(folded.pop() ?? guess(state, key + solids.length));
+      solids.push(prints.add('carton_flat', matrix.identity(), { shadow: false }));
+    }
+    solids.forEach((solid, i) => {
+      const product = products[i];
+      solid.label(product ? labels.layerOf('carton', product) : labels.bareCarton);
+      ownPlace(i, own);
+      show(solid, within(at, own, spot));
+    });
+    copyPose(at, stack.at);
+    stack.version = labels.version;
+  }
+
+  const onArm = (i: number, target: Pose) => void standAt(target, 0, i * FLAT.d, 0, 0);
+  /** On the long edge and leaning against the back, no two quite alike. */
+  function inCage(i: number, target: Pose): void {
+    const tilt = 0.05 + 0.006 * ((i * 5) % 4);
+    const half = FLAT.h / 2;
+    standAt(target, 0.012 * (((i * 7) % 5) - 2), half * Math.cos(tilt), i * FLAT.d - half * Math.sin(tilt) + half * 0.05, 0, tilt - UPRIGHT);
+  }
+
+  function carry(state: WorldState, by: number, count: number, holding: Pose | null): void {
+    let busy = 0;
+    for (const folding of foldings) if (folding.by === by) busy++;
+    if (armOf(state, by, holding)) setStack(arms, by, Math.max(0, count - busy), state, arm, onArm);
+  }
+
+  /** Those nobody has asked for this time are gone. */
+  function sweep(stacks: Map<number, Stack>): void {
+    for (const [key, stack] of stacks) {
+      if (!stack.isSeen || stack.solids.length === 0) {
+        for (const solid of stack.solids) solid.remove();
+        folded.push(...stack.products);
+        stacks.delete(key);
+      }
+      stack.isSeen = false;
+    }
+  }
+
+  function followFolding(state: WorldState, one: Folding, now: number, holding: Pose | null): boolean {
+    const { solid, from, size: { w, h, d }, product, since, by } = one;
+    const t = now - since;
+    if (t >= TUCK) return false;
+    if (t < FOLD) {
+      // The flaps swing out, and the sides go down between them.
+      const way = arrive(t / FOLD);
+      for (const [flap, open] of FLAPS_OPEN) solid.move(flap, open + (Math.PI - open) * way);
+      const low = h * (1 - 0.95 * way * way);
+      scale.set((w + (FLAT.w - w) * way * 0.6) / MODEL.w, low / MODEL.h, (d + (FLAT.h - d) * way * 0.6) / MODEL.d);
+      solid.moveTo(matrix.compose(point.set(from.x, from.y + (h - low) * 0.3, from.z), turn.set(from.qx, from.qy, from.qz, from.qw), scale));
+      return true;
+    }
+    if (!one.flat) {
+      solid.show(false);
+      one.flat = prints.add('carton_flat', matrix.identity(), { shadow: false });
+      one.flat.label(labels.layerOf('carton', product));
+    }
+    if (!armOf(state, by, holding)) return false;
+    const { left } = by === 0 ? state.player.hands : (state.bodies[by]?.hands ?? { left: null });
+    onArm(Math.max(0, (left?.kind === 'cards' ? left.count : 1) - 1), own);
+    within(arm, own, goal);
+    const way = glide((t - FOLD) / (TUCK - FOLD));
+    mixTurn(from, goal, way, spot);
+    const y = from.y + h * 0.3;
+    spot.x = from.x + (goal.x - from.x) * way;
+    spot.y = y + (goal.y - y) * way;
+    spot.z = from.z + (goal.z - from.z) * way;
+    show(one.flat, spot);
+    return true;
+  }
+
+  function drop({ solid, flat }: Folding): void {
+    solid.remove();
+    flat?.remove();
+  }
+
+  const cards: Cards = {
+    follow(state, now, holding) {
+      const { player: { hands: { left } }, bodies, shop } = state;
+      /** Of those that are being folded, how many each one still has: they may lie in the cage already. */
+      const rest = new Map<number, number>();
+      for (let i = foldings.length - 1; i >= 0; i--) {
+        const one = foldings[i] as Folding;
+        const held = one.by === 0 ? left : bodies[one.by]?.hands.left;
+        const has = rest.get(one.by) ?? (held?.kind === 'cards' ? held.count : 0);
+        rest.set(one.by, has - 1);
+        if (has > 0 && followFolding(state, one, now, holding)) continue;
+        drop(one);
+        foldings.splice(i, 1);
+      }
+      if (left?.kind === 'cards') carry(state, 0, left.count, holding);
+      for (const id in bodies) {
+        const held = bodies[id]?.hands.left;
+        if (held?.kind === 'cards') carry(state, Number(id), held.count, holding);
+      }
+      sweep(arms);
+      for (const id in shop.cages) {
+        const solid = furniture.get(Number(id));
+        if (solid?.socket('cards', matrix)) setStack(cages, Number(id), shop.cages[id] ?? 0, state, poseOf(matrix.elements, goal), inCage);
+      }
+      sweep(cages);
+      // Whoever left an arm has found a cage by now, or lies at the kerb and is gone.
+      if (foldings.length === 0) folded.length = 0;
+    },
+    fold(solid, from, size, product, by, now) {
+      folded.push(product);
+      foldings.push({ solid, flat: null, from: { ...from }, size, product, since: now, by });
+    },
+    settle() {
+      foldings.forEach(drop);
+      foldings.length = 0;
+    },
+    reset() {
+      cards.settle();
+      for (const stacks of [arms, cages]) {
+        for (const { solids } of stacks.values()) for (const solid of solids) solid.remove();
+        stacks.clear();
+      }
+      folded.length = 0;
+    },
+    get count() {
+      let count = foldings.length;
+      for (const stacks of [arms, cages]) for (const { solids } of stacks.values()) count += solids.length;
+      return count;
+    },
+  };
+  return cards;
+}
