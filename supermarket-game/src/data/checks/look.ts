@@ -16,6 +16,7 @@ export function checkLook(content: Content, report: Report): void {
     object({
       number: steps(1, 1, 255), ink, roughness: share, metal: share, coat: share,
       grain: oneOf(content.grains, 'grain'), grainSize: number(0.05, 4), grainStrength: share,
+      grainReach: optional(number(1, 200)), second: optional(ink), glow: optional(number(0, 8)), opacity: optional(share),
     }),
   )(content.materials, 'materials', report);
   const numbers = new Map<number, string>();

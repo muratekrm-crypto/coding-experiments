@@ -27,7 +27,7 @@ describe.skipIf(!hasBrowser())('music in the browser', () => {
   let game;
   let page;
   beforeAll(async () => {
-    game = await openGame({ query: { test: 1, preset: 'slice' } });
+    game = await openGame({ query: { test: 1, preset: 'slice', blind: 1 } });
     page = game.page;
     // What is played from memory, by its length: the five notes are.
     await page.evaluate(() => {

@@ -2,7 +2,7 @@
 
 Everything that has to be done, in order, with proof for each step. A new session can carry on from this file alone: read `brief.md`, then this file from the top, then continue with the first open task whose dependencies are done.
 
-**Now:** milestone 1, foundation. A01, A05, A09, A10, A13, A14, A15, A16, B13 and the first part of B12 are done; A11 is merged and has a second round (people who wait too long, a sideways jump with prams). Running since 23 December 2026: A02, A06, A11, A12, B02, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, B01 to B19, C01 to C19, D01 to D19, E01 to E18, F01 to F11, G01 to G14, H01 to H19, I01 to I15 and J01 to J17 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, E01 to E03 `E01-03.md`, E15 to E17 `E15-17.md`, F09 and F10 `F09-10.md`, G07 and G08 `G07-08.md`, G11 to G13 `G11-13.md`, H06 and H07 `H06-07.md`, H11 to I14 in pairs and threes, all of J in `J.md`, all reviews use `critic.md`). Those of milestones 2 to 9 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
+**Now:** milestone 1, foundation. A01, A02, A05, A09, A10, A13, A14, A15, A16, B13 and the first part of B12 are done; A11 is merged and has a second round (people who wait too long, a sideways jump with prams). Running since 23 December 2026: A03, A04, A06, A08, A11, A12, B02, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, B01 to B19, C01 to C19, D01 to D19, E01 to E18, F01 to F11, G01 to G14, H01 to H19, I01 to I15 and J01 to J17 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, E01 to E03 `E01-03.md`, E15 to E17 `E15-17.md`, F09 and F10 `F09-10.md`, G07 and G08 `G07-08.md`, G11 to G13 `G11-13.md`, H06 and H07 `H06-07.md`, H11 to I14 in pairs and threes, all of J in `J.md`, all reviews use `critic.md`). Those of milestones 2 to 9 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
 **Decided while building:** prices belong to products, not to slots (A01). Boxes show front and right side on their label picture and repeat them behind (`LabelArea` in `src/data/types.ts`). Whatever is ordered before going to bed arrives next morning, every day of the week (A10). A product id is brand + name.
 **Published build:** none yet. *(Artifact link, slug and version go here.)*
 
@@ -53,19 +53,19 @@ Level 5 · after: none · **done**
 **Check.** `npm run check` under a minute, `npm run build` clean. Same seed and commands give the same state hash after a day, another seed does not. `pack()` keeps every package on every shelf inside its slot, without overlap, ordered front to back (property test). A pack written in Python reads back the same in TypeScript. Of four `shot` calls at once never more than two draw. (Was: never more than two browsers. Those that wait keep an idle page open, which costs memory but no processor; measured by the lead: four open, two drawing.)
 
 #### A02 Engine and material
-Level 5 · after: A01 · **doing**
+Level 5 · after: A01 · **done** (958 tests; `node tests/render/browser.mjs`: 300 solids in 19 calls, at most 8 texture fetches, 200 rounds without a leak, lost context; seen in the artifact viewer with 3D; never measured on a graphics card)
 **Goal.** The renderer: one world material fed by the material table, colour slots and a detail texture array; packs into batches; building shell from the room data with openings; moving parts; highlight; sun with a stable shadow map; sky and hour curves; anti-aliasing, tone and optional extras; quality levels with automatic resolution; the `look` interface through which a treatment replaces shading, grading and finishing.
 **Files.** `src/render/**` except `goods/ light/ people/ street/ hands/ fx/`, `src/stages/furniture.ts`, `art/textures/**`, `public/tex/**`, `tests/render/**`.
 **Check.** 300 pieces of furniture in at most 25 draw calls. Pictures at 8, 12, 17 and 21 o'clock hold up next to each other. Context loss, resize and 200 rounds of adding and removing leave texture and geometry counts where they were. No console message.
 
 #### A03 Light
-Level 4 · after: A02 · **todo**
+Level 4 · after: A02 · **doing**
 **Goal.** Light that explains the room: sky and sun through the real windows, bounced from floor and walls, stopped by walls and furniture; lamps with reach; computed in a worker when layout or hour changes and blended over; contact shade under and inside furniture.
 **Files.** `src/render/light/**`, `tests/light/**`.
 **Check.** A closed room without lamps is almost dark; a window lights the floor near it first; a moved shelf moves its shade; no light through walls in four test pictures; an update takes under 1.5 s here and never blocks a frame.
 
 #### A04 Goods on shelves
-Level 4 · after: A02, A10 · **todo**
+Level 4 · after: A02, A10 · **doing**
 **Goal.** Everything for sale drawn from state: on shelves, in cartons, in baskets, on the belt; instanced by shape and distance, label layers, shade inside the shelf, price tags with real digits; units that fly in, settle, are taken, slide forward, driven by events.
 **Files.** `src/render/goods/**`, `src/stages/goods.ts`, `tests/goods/**`.
 **Check.** 7,000 visible units in at most 80 draw calls and 500,000 triangles. Every unit stands where `pack()` says. Strips of a pour, a take and a face-up show no popping. Half a day of trade leaves no leak.
@@ -89,7 +89,7 @@ Level 4 · after: A02, A06 · **todo**
 **Check.** 60 people in at most 6 draw calls and 2 ms of script per frame here. Strips: start, walk, turn, stop, reach, return, at three speeds; foot drift under 2 cm.
 
 #### A08 First person
-Level 4 · after: A02 · **todo**
+Level 4 · after: A02 · **doing**
 **Goal.** Being there: input with rebinding, pointer lock and the free cursor when it is refused, camera with weight, crouch, collision with furniture and people, one interaction system with targets, prompts and hold actions, carrying.
 **Files.** `src/game/{input,camera,move,interact,carry}/**`, `tests/game/**`.
 **Check.** With real events: walk round the shop without getting stuck, along furniture edges at every angle, aim at each kind of target. The same tour with pointer lock refused. Prompt and highlight change in the same frame as the aim.

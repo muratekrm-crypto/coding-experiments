@@ -44,7 +44,7 @@ function humming(script) {
   return levels;
 }
 
-const game = await openGame({ query: { test: 1, preset: 'slice' } });
+const game = await openGame({ query: { test: 1, preset: 'slice', blind: 1 } });
 try {
   for (const { name, seconds, script, cost } of scripts) {
     const { rate, channels, diary, most } = await game.page.evaluate(([list, length]) => window.__sc.renderSounds(list, length), [script, seconds]);

@@ -9,9 +9,9 @@ export const floors: SurfaceSpec[] = [
 ];
 
 export const finishes: SurfaceSpec[] = [
-  { id: 'paint_oat', name: 'Oat paint', material: 'plaster', ink: 'oat' },
-  { id: 'paint_paper', name: 'Paper white paint', material: 'plaster', ink: 'paper' },
-  { id: 'paint_mint', name: 'Mint paint', material: 'plaster', ink: 'mint' },
+  { id: 'paint_oat', name: 'Oat paint', material: 'wall_paint', ink: 'oat' },
+  { id: 'paint_paper', name: 'Paper white paint', material: 'wall_paint', ink: 'paper' },
+  { id: 'paint_mint', name: 'Mint paint', material: 'wall_paint', ink: 'mint' },
 ];
 
 export const fronts: SurfaceSpec[] = [{ id: 'as_found', name: 'As found', material: 'wood_paint_teal', ink: 'teal' }];

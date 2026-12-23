@@ -18,7 +18,7 @@ describe.skipIf(!hasBrowser())('sound in the browser', () => {
   let game;
   let page;
   beforeAll(async () => {
-    game = await openGame({ query: { test: 1, preset: 'slice' } });
+    game = await openGame({ query: { test: 1, preset: 'slice', blind: 1 } });
     page = game.page;
   }, 60_000);
   afterAll(async () => {
@@ -197,7 +197,7 @@ describe.skipIf(!hasBrowser())('sound in the browser', () => {
       quiet.on('pageerror', (error) => problems.push(String(error)));
       quiet.on('console', (message) => ['error', 'warning'].includes(message.type()) && problems.push(message.text()));
       await quiet.addInitScript(refuse);
-      await quiet.goto(`${game.url}?test=1&preset=slice`);
+      await quiet.goto(`${game.url}?test=1&preset=slice&blind=1`);
       await quiet.waitForFunction(() => window.__sc);
       await quiet.evaluate(() => __sc.ready);
       await quiet.mouse.click(200, 200);

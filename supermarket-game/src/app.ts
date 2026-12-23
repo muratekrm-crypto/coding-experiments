@@ -40,6 +40,8 @@ export interface Ctx {
 export interface Module {
   /** Lower snake case, also its name in the log. */
   id: string;
+  /** Works with `ctx.view`. Left out under ?blind=1, for scripts that need no picture and shall not wait for one. */
+  needsView?: true;
   /** Once, one module after the other. */
   init?(ctx: Ctx): void | Promise<void>;
   /** Another world: after init, a new game and a load. */

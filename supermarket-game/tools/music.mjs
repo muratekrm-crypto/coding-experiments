@@ -37,7 +37,7 @@ function look(what, input, folder) {
 
 async function day() {
   const SPEED = 8;
-  const game = await openGame({ query: { test: 1 } });
+  const game = await openGame({ query: { test: 1, blind: 1 } });
   const { page } = game;
   try {
     // Songs run faster than they were played; everything else is told to.
@@ -212,7 +212,7 @@ async function noon() {
   if (fridge) parts.room.push({ time: 0, id: 'fridge', loop: true, options: { at: { x: fridge.x, y: 0.3, z: fridge.z } } });
   parts.street.push({ time: 0, id: 'street', loop: true, options: { at: { x: stand.x, y: 2, z: 1.5 }, db: 11 } }, { time: 0, id: 'sea', loop: true, options: { at: { x: stand.x + 5, y: 2, z: 3 }, db: 14 } });
 
-  const game = await openGame({ query: { test: 1, preset: 'slice' } });
+  const game = await openGame({ query: { test: 1, preset: 'slice', blind: 1 } });
   const folder = join(ROOT, '.shots/noon');
   mkdirSync(folder, { recursive: true });
   try {

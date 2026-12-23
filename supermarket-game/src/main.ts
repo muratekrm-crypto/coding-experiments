@@ -5,6 +5,7 @@
  *   ?test=1            no real time; a script plays through window.__sc
  *   &preset=slice      the situation to begin with, &seed=7 its seed
  *   &keep=1            with test: a script that wants the saved shops of this browser, like a player
+ *   &blind=1           nothing in 3D, for scripts that listen, save or count and need no graphics card
  */
 import './page.css';
 import { createApp, type Module, type Stage } from './app';
@@ -32,6 +33,7 @@ async function start(): Promise<void> {
     preset ??= found.preset ?? null;
   }
   if (query.has('plan')) modules = [(await import('./test/planview')).planView];
+  if (query.has('blind')) modules = modules.filter(({ needsView }) => !needsView);
 
   let game: NewGame = { seed: Number(query.get('seed') ?? (isTest ? 1 : Math.floor(Math.random() * 1e9))) };
   let play: ((sim: Sim) => void) | undefined;

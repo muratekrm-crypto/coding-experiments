@@ -48,6 +48,17 @@ export interface MaterialSpec {
   grainSize: number;
   /** 0 to 1. */
   grainStrength: number;
+  /** Metres from the eye at which the grain is gone, 5 unless given. More for what is built: bricks, boards, slabs. */
+  grainReach?: number;
+  /**
+   * Makes the grain a pattern: its mask mixes `ink` with this one. Where the colour is chosen per piece, the next colour
+   * slot takes its place. With the grain "skin" the mask is the detail coordinate u: how warm the skin is there.
+   */
+  second?: Ink;
+  /** Light of its own, as a multiple of its ink. */
+  glow?: number;
+  /** Glass only: how much it hides what is behind it, 0 to 1. */
+  opacity?: number;
 }
 
 /** One of the 26 package shapes: size, stacking and printed area. Origin at the bottom centre. */

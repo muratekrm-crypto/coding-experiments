@@ -1,0 +1,171 @@
+/** The building: made from rooms.json and the state of the shop, and made again whenever a room or a surface changes. */
+import { Mesh, type BufferGeometry, type Scene } from 'three';
+import { finishes, floors, fronts, rooms, CEILING } from '../../data/index';
+import { wallBlocks } from '../../data/plot';
+import type { Outside, RoomId } from '../../data/types';
+import type { Span } from '../../shared/grid';
+import type { ShopState } from '../../sim/state/shop';
+import type { Materials } from '../material/materials';
+import type { WayIn, WaysIn } from '../sun';
+import { buildDoor, buildFronts, buildWindow, type Shell } from './front';
+import { blockAt, gapsOf, isOutside, sidesOf, type House, type OurRoom } from './house';
+import { MeshBuilder } from './mesh';
+import { buildOutside, coverRoofs } from './outside';
+import { buildPassage, buildRoom } from './rooms';
+
+export interface Building {
+  /** Builds again if a room was bought or a surface changed, and says so. Cheap when nothing has. */
+  follow(shop: ShopState): boolean;
+  /** How brightly the windows across the street shine; 0 puts them out. */
+  setLamps(brightness: number): void;
+  /** As it was last built. */
+  readonly house: House;
+  dispose(): void;
+}
+
+export interface BuildingOptions {
+  materials: Materials;
+  world: Scene;
+  casters: Scene;
+  /** Openings whose door comes as a model, so that no plain one is built. */
+  doors?: ReadonlySet<string>;
+}
+
+export function createBuilding({ materials, world, casters, doors = new Set() }: BuildingOptions): Building {
+  const lamps = { value: [0, 0, 1, 0] };
+  const lit = materials.get({}, { uLook: lamps });
+  const parts = {
+    house: new Mesh<BufferGeometry>(undefined, materials.get({})),
+    glass: new Mesh<BufferGeometry>(undefined, materials.get({ glass: true })),
+    street: new Mesh<BufferGeometry>(undefined, materials.get({})),
+    lit: new Mesh<BufferGeometry>(undefined, lit),
+    shadow: new Mesh<BufferGeometry>(undefined, materials.get({ depth: true })),
+  };
+  for (const [name, mesh] of Object.entries(parts)) {
+    mesh.name = `building ${name}`;
+    mesh.matrixAutoUpdate = false;
+    // The house is always in the picture, and it is one mesh.
+    mesh.frustumCulled = false;
+    (name === 'shadow' ? casters : world).add(mesh);
+  }
+  const outside = { solid: new MeshBuilder(), lit: new MeshBuilder() };
+  buildOutside(outside);
+  parts.street.geometry = outside.solid.build();
+  parts.lit.geometry = outside.lit.build();
+
+  /** What the house was built from, one entry per room and one for the front. */
+  const known = new Map<string, string | null | undefined>();
+
+  function hasChanged(shop: ShopState): boolean {
+    let changed = known.get('front') !== shop.front;
+    known.set('front', shop.front);
+    for (const id of ids) {
+      const room = shop.rooms[id];
+      const floor = room ? room.floor : undefined;
+      const wall = room ? room.wall : undefined;
+      if (known.get(id) === floor && known.get(WALL_KEYS[id]) === wall && known.has(id)) continue;
+      changed = true;
+      known.set(id, floor);
+      known.set(WALL_KEYS[id], wall);
+    }
+    return changed;
+  }
+
+  let house: House = { rooms: [], owned: () => false, front: fronts.get('as_found'), doors };
+
+  function build(shop: ShopState): void {
+    const here = new Set(ids.filter((id) => shop.rooms[id] !== undefined));
+    const owned = (id: RoomId) => here.has(id);
+    house = { rooms: ids.filter(owned).map((id) => describe(id, shop)), owned, front: fronts.get(shop.front), doors };
+    const shell: Shell = { solid: new MeshBuilder(), glass: new MeshBuilder(), casters: new MeshBuilder() };
+    buildHouse(shell, house);
+    for (const [mesh, builder] of [[parts.house, shell.solid], [parts.glass, shell.glass], [parts.shadow, shell.casters]] as const) {
+      mesh.geometry.dispose();
+      mesh.geometry = builder.build();
+    }
+  }
+
+  return {
+    follow(shop) {
+      if (!hasChanged(shop)) return false;
+      build(shop);
+      return true;
+    },
+    get house() {
+      return house;
+    },
+    setLamps(brightness) {
+      lamps.value[1] = brightness;
+      parts.lit.visible = brightness > 0.01;
+    },
+    dispose() {
+      for (const mesh of Object.values(parts)) {
+        mesh.removeFromParent();
+        mesh.geometry.dispose();
+      }
+      lit.dispose();
+    },
+  };
+}
+
+const ids = rooms.all.map(({ id }) => id as RoomId);
+const WALL_KEYS = Object.fromEntries(ids.map((id) => [id, `${id} wall`])) as Record<RoomId, string>;
+
+function describe(id: RoomId, shop: ShopState): OurRoom {
+  const state = shop.rooms[id];
+  return {
+    spec: rooms.get(id),
+    floor: state?.floor ? floors.get(state.floor) : null,
+    wall: state?.wall ? finishes.get(state.wall) : null,
+  };
+}
+
+/** The whole house without the street, from what belongs to us and how it is painted. */
+export function buildHouse(shell: Shell, house: House): void {
+  const gaps = gapsOf(house.owned);
+  const isOurs = (sides: readonly string[]) => sides.some((side) => rooms.has(side) && house.owned(side as RoomId));
+  for (const room of house.rooms) if (room.spec.use !== 'outside') buildRoom(shell, room, sidesOf(room.spec, gaps));
+  for (const gap of gaps) {
+    const { kind, id, joins } = gap.opening;
+    const paint = { material: house.front.material, ink: isOurs(joins) ? house.front.ink : 'cocoa' } as const;
+    if (kind === 'window') buildWindow(shell, gap, paint, isOurs(joins));
+    else if (kind === 'passage') buildPassage(shell.solid, gap);
+    else if (isOurs(joins) || joins.some(isOutside)) {
+      const isInner = joins.every((side) => !isOutside(side) && house.owned(side));
+      buildDoor(shell, gap, isInner ? { material: 'wood_paint_milk' } : paint, isOurs(joins), !isInner && !house.doors.has(id));
+    }
+  }
+  buildFronts(shell, house, gaps);
+  buildShadows(shell, house);
+}
+
+/** Walls and roofs as the sun meets them. */
+function buildShadows(shell: Shell, house: House): void {
+  const { casters } = shell;
+  const paint = { material: 'plaster' } as const;
+  for (const { x, y: [bottom, top], z } of wallBlocks(house.owned)) {
+    // They go on above the ceiling, or a low sun would look over them.
+    const y: Span = [bottom, top === CEILING ? CEILING + 0.4 : top];
+    casters.face({ axis: 2, sign: 1, at: z[1], x, y, paint });
+    casters.face({ axis: 2, sign: -1, at: z[0], x, y, paint });
+    casters.face({ axis: 0, sign: 1, at: x[1], y, z, paint });
+    casters.face({ axis: 0, sign: -1, at: x[0], y, z, paint });
+    if (y[0] > 0) casters.face({ axis: 1, sign: -1, at: y[0], x, z, paint });
+    if (y[1] < CEILING) casters.face({ axis: 1, sign: 1, at: y[1], x, z, paint });
+  }
+  const open = house.rooms.filter(({ spec }) => spec.roof === 'glass').map(({ spec }) => ({ x: spec.x, z: spec.z }));
+  coverRoofs(shell, open, CEILING);
+}
+
+/** Every way for the sun into our rooms. */
+export function waysIn({ owned, rooms: ours }: House): WaysIn {
+  const from = (street: Outside) => gapsOf(owned).flatMap((gap): WayIn[] => {
+    const { opening: { sill, top }, sides, span, wall } = gap;
+    const inner = isOutside(sides[1]) ? 0 : 1;
+    const room = sides[inner];
+    if (!sides.includes(street) || isOutside(room) || !owned(room)) return [];
+    return [blockAt(gap, span, [sill, top], [wall[inner], wall[inner]])];
+  });
+  const above = ours.filter(({ spec }) => spec.roof === 'glass').map(({ spec: { x, z } }): WayIn => ({ x, y: [CEILING, CEILING], z }));
+  return { front: from('street'), above, beside: from('side_street') };
+}

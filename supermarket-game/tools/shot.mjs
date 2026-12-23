@@ -51,7 +51,7 @@ try {
     async ({ hour, look, player, camera, code, advance }) => {
       const api = window.__sc;
       if (hour !== undefined) api.hour(hour);
-      if (look) api.look(look);
+      if (look) await api.look(look);
       if (player) api.player.place(player[0], player[1], (player[2] * Math.PI) / 180, ((player[3] ?? 0) * Math.PI) / 180);
       if (camera) api.camera({ pos: camera.slice(0, 3), look: camera.slice(3, 6), fov: camera[6] });
       if (code) await new Function(`return (async () => { ${code}\n })()`)();

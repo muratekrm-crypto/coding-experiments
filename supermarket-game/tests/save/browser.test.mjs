@@ -19,14 +19,14 @@ describe.skipIf(!hasBrowser())('saved shops in a browser', () => {
   let game;
   let page;
   beforeAll(async () => {
-    game = await openGame({ query: { test: 1, keep: 1 }, width: 640, height: 360 });
+    game = await openGame({ query: { test: 1, keep: 1, blind: 1 }, width: 640, height: 360 });
     page = game.page;
   }, 60_000);
   afterAll(async () => {
     await game?.close();
   });
 
-  const open = async (query = 'test=1&keep=1') => {
+  const open = async (query = 'test=1&keep=1&blind=1') => {
     await page.goto(`${game.url}?${query}`);
     await page.waitForFunction(() => window.__sc);
     await page.evaluate(() => __sc.ready);
@@ -65,7 +65,7 @@ describe.skipIf(!hasBrowser())('saved shops in a browser', () => {
     const other = await page.context().newPage();
     await other.addInitScript(() => Object.defineProperty(window, 'localStorage', { get: () => { throw new DOMException('Denied', 'SecurityError'); } }));
     const start = async () => {
-      await other.goto(`${game.url}?test=1&keep=1`);
+      await other.goto(`${game.url}?test=1&keep=1&blind=1`);
       await other.waitForFunction(() => window.__sc);
       await other.evaluate(() => __sc.ready);
     };
@@ -81,7 +81,7 @@ describe.skipIf(!hasBrowser())('saved shops in a browser', () => {
     await open();
     const [{ name }] = await shops();
     const other = await page.context().newPage();
-    await other.goto(`${game.url}?test=1&keep=1`);
+    await other.goto(`${game.url}?test=1&keep=1&blind=1`);
     await other.waitForFunction(() => window.__sc);
     await other.evaluate(() => __sc.ready.then(() => __sc.advance(1, { fps: 0 })).then(() => __sc.saves.now()));
     const theirs = digest(await other.evaluate(() => __sc.save()));
@@ -157,7 +157,7 @@ describe.skipIf(!hasBrowser())('saved shops in a browser', () => {
     const complaints = [];
     closed.on('console', (message) => complaints.push(message.text()));
     // As a player opens it: in real time, without a script.
-    await closed.goto(game.url);
+    await closed.goto(`${game.url}?blind=1`);
     await closed.getByText('This browser keeps nothing: the shop is gone when you close the page.').waitFor();
     expect(complaints).toEqual([]);
     await closed.close();
@@ -166,7 +166,7 @@ describe.skipIf(!hasBrowser())('saved shops in a browser', () => {
   it('are written without a script, too', { timeout: 30_000 }, async () => {
     const context = await page.context().browser().newContext({ viewport: { width: 640, height: 360 } });
     const player = await context.newPage();
-    await player.goto(game.url);
+    await player.goto(`${game.url}?blind=1`);
     const names = () =>
       player.evaluate(async () => {
         // Asking for it would make it, before the game does.
@@ -182,7 +182,7 @@ describe.skipIf(!hasBrowser())('saved shops in a browser', () => {
     await expect.poll(names, { timeout: 20_000 }).toHaveLength(2);
     // The review pages leave no traces.
     const before = await names();
-    await player.goto(`${game.url}?preset=slice`);
+    await player.goto(`${game.url}?preset=slice&blind=1`);
     await player.locator('.ui-pages').waitFor({ state: 'attached' });
     const shopsIn = (list) => list.filter((name) => name.startsWith('shop/'));
     expect(shopsIn(await names())).toEqual(shopsIn(before));

@@ -252,6 +252,8 @@ Modules are listed in `src/modules.ts`, one line each. A module may offer an int
 
 **Main loop** (`src/app.ts`). Real time is collected into ticks; frames interpolate between the last two ticks. First-person movement, hands and pointer run at frame rate. When the page is hidden the game pauses. After a frame longer than half a second the game goes on where it was.
 
+**Without 3D.** A module that works with `ctx.view` says `needsView: true`. `?blind=1` leaves these out: tests that listen, save or count open the page that way, because everything in 3D has to wait for a render slot (9).
+
 **Address.** `?stage=goods` opens a review page (`src/stages/goods.ts` exports `stage: Stage`, with modules and a preset of its own), `?plan=1` the plan view, `?test=1` the test mode; `&preset=slice&seed=7` choose the situation.
 
 **Interaction.** Each frame `game/interact` casts a ray (or uses the free cursor) against simple boxes taken from the state, not against meshes, and finds one `Target`. Actions register for a kind of target and provide prompt, `primary, secondary, use, wheel` with `down, hold, up`. The nearest useful action wins. Highlight and prompt are drawn by one place.
@@ -261,10 +263,19 @@ Modules are listed in `src/modules.ts`, one line each. A module may offer an int
 - **One material for the world.** Every solid mesh carries, per vertex: position, normal, detail coordinates in metres, a material number and baked shade (ambient occlusion). A small table (from `src/data/specs/materials.json`, the single source for Blender and shader) turns the number into ink, roughness, metal, coat and grain. Colour variants replace table rows per instance. This keeps the style in one place, makes the three art treatments switchable (`render/look/*`), and lets furniture be drawn in a few batches.
 - **Labels** live in a texture array, one layer per product, 512 × 256. Every package shape maps its wrap to that rectangle. Goods are drawn instanced, one draw per shape and level of detail; units on far shelves use the light version.
 - **Signs and lettering** come from one atlas; prices are instanced digits.
-- **Light:** one sun with a shadow map (furniture, people, building; packages do not cast), an **irradiance volume** for everything else (sky through the real windows, bounce, lamps, with blocking by furniture), computed in a worker when the layout or the hour changes and blended over; an environment capture for gloss; contact shade under and inside furniture. No other real-time lights.
+- **Light:** one sun, an **irradiance volume** for everything else (sky through the real windows, bounce, lamps, with blocking by furniture), computed in a worker when the layout or the hour changes and blended over; an environment capture for gloss; contact shade under and inside furniture. No other real-time lights. Furniture, people and building throw shadows, packages do not. The shadow maps are grids that lean with the light, so that uprights are columns and shelves are rows and their shadows have straight edges: one map for the street and one for each kind of way into the rooms (front, glass roof, side street). A picture of the front of the house makes the edge of a patch of sun softer the further it is from its window. `src/render/sun.ts` explains it.
 - **People** are skinned meshes on one skeleton with baked clips, look-at and reach on top, fewer bones and updates far away.
-- **Quality levels** (low, medium, high) change resolution, shadow size, anti-aliasing and extras, never game rules. Automatic mode watches frame time and changes resolution first.
+- **Quality levels** (low, medium, high, listed in `src/render/quality.ts`) change resolution, shadow size, anti-aliasing and extras, never game rules. Automatic mode watches frame time and changes resolution first.
 - **Never** allocate per frame in hot paths; no per-item objects for goods; dispose what is removed.
+
+**One picture.** The module `view` prepares it: it places the camera, follows rooms, furniture and lamps of the state, and works out sun, sky and exposure. Then come the `frame` hooks of goods, people and everything else, listed between `view` and `picture` in `src/modules.ts`. The module `picture` draws: shadow maps that are out of date, now and then the small picture that polished things mirror, the scene, the finishing pass.
+
+`ctx.view` (interface `View` in `src/render/view.ts`) offers `world` and `casters` (the scene, and what stops the sun), `materials`, `solids`, `furniture`, `doors`, `feet`, `volume`, `lamps`, `house`, `hour`, `camera`, `passes`, `marks`, `look`, `quality`. Rules for whoever adds a mesh of their own:
+
+- `matrixWorld` is yours: nothing updates it. Whoever culls by hand sets `frustumCulled = false`.
+- What throws a shadow needs a second mesh in `casters` with `materials.get({ depth: true, … })`. After a movement call `ctx.view.touch(z, radius)`, or the shadow stays behind.
+- `ctx.view.passes.add((camera, pass, detail) => …)` runs before each view is drawn: `eye`, `mirror`, and for the sun `inside` (up to three times, once per kind of way in), `outside` and `front`. Set `visible` and `instanceCount` there. `detail` stretches the distances at which light versions begin.
+- Everything on the graphics card is freed by whoever made it. After 200 rounds of coming and going the numbers in `__sc.perf()` have to be the old ones.
 
 ### 7.1 Packs
 
@@ -290,7 +301,11 @@ All meshes of a pack share the blocks `position, normal, uv, mat, index`; `meta.
 | `mat` | u8 × 4 | material number, colour slot (0 fixed, 1 to 3 chosen per piece), edge (how convex, for wear and highlights), flags (1 label, 2 lamp glass, 4 glass, 8 cloth that sways) |
 | `joints`, `weights` | u8 × 4 each | people only, weights normalised |
 
-`src/data/specs/materials.json` lists the materials: number, name, ink, roughness, metal, coat, grain (name of a layer in the detail texture array), grain size and strength. Blender code refers to materials by name. Whoever needs a new material adds a row at the end of its kind, with a number from the block of the task: A02 60 to 79, A05 80 to 109, A06 110 to 149; later tasks get theirs in their brief.
+The **last** of the `lods` also throws the shadow: leave out what is too thin for it, such as spectacles or wires. Each piece may bring its own colours for the slots 1 to 3, and slot 1 may take on the pattern of another material.
+
+`src/data/specs/materials.json` lists the materials: number, name, ink, roughness, metal, coat, grain (name of a layer in the detail texture array), grain size and strength. Blender code refers to materials by name. Four fields are optional: `second` turns the grain into a pattern whose mask mixes the ink with this one (where the piece chooses its colour, the next colour slot takes its place), `glow` is light of its own as a multiple of the ink, `opacity` belongs to glass, `grainReach` is the distance in metres at which the grain is gone (5 unless given; more for bricks, boards and slabs). Whoever needs a new material adds a row at the end of its kind, with a number from the block of the task: A02 60 to 79 (all taken), A05 80 to 109, A06 110 to 149; later tasks get theirs in their brief.
+
+**Grains** are drawn by `art/textures`: a function with `@layer("name", metres)` in `wood.py`, `stone.py`, `metal.py` or `cloth.py`, the name at the end of `grains` in `materials.json`, then `python art/textures/build.py name --sheet a.png`. A layer holds four grey fields in one picture: tone (or the mask of a pattern), roughness, and how the surface leans along u and v. `rib` (cord for jumpers) and `asphalt` are ready and not yet used by any material. `?stage=furniture&show=materials` shows every material side by side.
 
 ### 7.3 People
 
@@ -303,6 +318,123 @@ Sheets of 2048 × 2048 with 32 labels of 512 × 256, cut into the layers of the 
 How the picture lies on a package is written in `packages.json` and explained at `LabelArea` in `src/data/types.ts`; the shapes in `art/goods` and the layouts in `src/label` both follow it. `wrap` goes around with its middle in front, `panels` shows front and right side and repeats them behind, `face` covers the front only. On `uv`, u runs to the right and v upwards over the whole picture. Tops, lids and seams take a material, or continue the colour of the picture's upper or lower edge, so labels end in a plain or striped edge.
 
 The picture is pressed or stretched to fill 512 × 256. Whoever draws a label draws it for an area of `around` × (`to` − `from`) metres and scales it at the end.
+
+### 7.5 Light from everywhere
+
+```ts
+import type { LightVolume } from '../volume';          // src/render/volume.ts
+
+ctx.view.volume.set(volume);                           // shown from the next picture on; the simple light of plainlight.ts rests from then on
+ctx.view.volume.touch();                               // its lists were written to, for example while blending
+ctx.view.volume.brightnessAt(x, y, z);                 // [red, green, blue], the mean of all directions
+```
+
+- **Form.** A box (`min`, `size` in metres) of `cells`. Three lists, `red`, `green` and `blue`, with four half floats per cell (`DataUtils.toHalfFloat` of three.js); x runs fastest, then y, then z. The light of a cell belongs to its middle. The four numbers c say what a **white, matt surface** facing n sends back: `c0 * n.x + c1 * n.y + c2 * n.z + c3`. So the cosine is already folded in, and a wall is simply its ink times this. Sun that arrives directly is not in it, the shader adds that; what it throws back is.
+- **Sampling.** The shader asks 0.2 m in front of the surface and mixes the eight cells around that point. Walls are 0.5 m thick: cells inside one should hold the light in front of it, or the corner goes dark. Beyond the box the light fades within half a metre to that of the street, `outsideLight()` in `plainlight.ts`.
+- **What it is made from.** `ctx.view.house` (rooms with floor and wall as they are painted; another object after every change; `gapsOf`, `sidesOf`, `isOutside`, `blockAt` in `building/house.ts` give the openings), `ctx.view.lamps.on` (lamps that are on; another list after every change), `ctx.view.hour` for now and `ctx.view.hourAt(hour, emptyHour())` for any other hour (`look/hours.ts`: sun, zenith, horizon, street, how far the lamps of the street are on).
+- **Exposure** gets used to the volume where the eye stands (`daylight.ts`): before the tone curve a white surface usually has 0.6 to 0.95; brighter rooms are toned down by most of the difference, dimmer ones lifted a little. So the level of a new volume is not critical, its differences are.
+- **More light in the shader** goes into `material/shaders/light.ts`, its uniforms into `WorldUniforms` in `material/materials.ts`. All eight fetches of an opaque pixel are taken (7.11): anything new has to be arithmetic.
+- **Dark lines on the floor:** `const foot = ctx.view.feet.add(); foot.set(x, z, width, depth, heading, strength, y); foot.remove()`. Furniture has them already.
+
+### 7.6 Solids: furniture, doors, cartons
+
+```ts
+const solid = ctx.view.solids.add('carton', { x, y, z, heading }, { inks: ['oat', null, null], shadow: true });
+solid.moveTo(place);  solid.move('flap_front', angle);  solid.highlight(true);  solid.socket('hold_l', matrix);  solid.remove();
+```
+
+- All solids together are one draw call for what is solid, one for glass and one per map for shadows, however many there are. `Solid` (`src/render/solids/solids.ts`) also has `paint`, `wrap` (a pattern), `glow` (lamps and lit signs), `shade` (deep in a shelf), `label` and `show`. Shadows and mirrors follow by themselves.
+- **A new pack** of furniture or building parts: the file from `art/kit` in `public/packs`, its name in `src/render/solids/packs.ts`. `ctx.view.solids.shapes.add(await loadPack(…))` adds one later. A piece of furniture appears as soon as there is a shape named like its kind (`ctx.view.furniture.missing` lists the kinds without one), a door as soon as there is one named like its opening in `rooms.json`; until then the building has a plain door.
+- `ctx.view.furniture.get(piece)` is the `Solid` of a piece, `ctx.view.doors.get('shop_door')` that of a door.
+- The light version begins at eight times the radius of a thing, never nearer than 2.2 m, and that times `detail` of the quality level.
+- Rooms and fronts are built in code, `src/render/building`, with `MeshBuilder` from `building/mesh.ts`.
+
+### 7.7 Goods on the screen
+
+```ts
+const shapes = createShapes();                                                        // solids/shapes.ts
+shapes.add(await loadPack<SolidsMeta>('packs/goods.wasm'));                           // pack.ts
+const uniforms = { uLabels: { value: labels } };                                      // DataArrayTexture 512 × 256, sRGB, mipmaps; row 0 is the lower edge
+const material = ctx.view.materials.get({ instanced: true, labels: true }, uniforms); // for the glass of a jar also glass: true and renderOrder 201
+const rows = createRows(room);                                                        // solids/copies.ts
+const copies = createCopies('tin', shapes, shapes.get('tin').lods[0].solid, rows, material);
+copies.geometry.instanceCount = seen;                                                 // the first so many rows are drawn
+ctx.view.world.add(copies);
+```
+
+- A row holds `iPlace` (x, y, z, size), `iTurn` (quaternion), `iInks` (numbers from `inkNumber()` for the slots 1 to 3, −1 for the material's own; pattern or 0) and `iLook` (highlight, glow, openness, layer of the label). After writing `needsUpdate`, and `addUpdateRange()` if it was only a part.
+- Copies that show the same units may share their rows: the solid part and the glass of a jar do.
+- Labels that arrive one by one: `texture.addLayerUpdate(layer)` and `needsUpdate`, but only after a first upload of the whole array, or the other layers stay black. Textures come back after a lost context if their data is still in memory.
+- Openness makes the depth of a shelf: 1 in front, down to 0.3 at the back.
+- Outline: `iLook.x = 1` for the unit and `ctx.view.marks.add(this)` for as long as anything of yours is marked. Marked glass is drawn once more with the variant `mark: true`.
+- Who brings uniforms gets a material of their own and disposes of it. After `shapes.add()` make the copies anew.
+- Full example with a dozen products, jars and all: `src/render/review/labelled.ts`, shown by `?stage=furniture&show=labels`.
+
+### 7.8 People on the screen
+
+```ts
+const shapes = createShapes(['position', 'normal', 'uv', 'mat', 'joints', 'weights']);
+const uJoints = { value: new DataTexture(poses, joints * 3, people, RGBAFormat, FloatType) };
+const { materials, world, casters, passes, marks } = ctx.view;
+const batch = createBatch({ name: 'people', shapes, materials, world, casters, passes, marks, mirrored: false, variant: { skinned: true }, uniforms: { uJoints } });
+const id = batch.add(shapes.get('jumper'));                                           // one per part of a person
+batch.setPlace(id, matrix);  batch.setInks(id, first, second, third, pattern);  batch.setLook(id, highlight, glow, openness, row);
+```
+
+- `uJoints` has a row per person and three texels per joint: the first three rows of its matrix from the bind pose to where it is now, in the space of the person. `batch.setPlace` moves the whole person. All parts of one person share the row.
+- The batch culls, sorts and chooses versions by itself, by the `bounds` of the shape: leave room in them for arms that reach out. It draws everybody in one call, one more for glass (spectacles), one per map for shadows.
+- When somebody moves: `ctx.view.touch(z, radius)`. Otherwise their shadow stays.
+- `pattern` is the number of a material with `second`, its two inks are those of slot 1 and 2. Skin reads the first detail coordinate as warmth: 0 usual, 1 a red cheek or ear.
+- `ctx.view.look.steps` is set if the look wants movement in steps per second. `ctx.view.feet` for the dark line under shoes.
+- Full example: `src/render/review/skittles.ts`, shown by `?stage=furniture&show=variants`.
+
+### 7.9 Camera and outline
+
+```ts
+ctx.view.camera.use((eye, ctx, dt, alpha) => { … });   // sets position, rotation (order YXZ, heading + π) and fov; null gives back the plain view
+ctx.view.furniture.get(piece)?.highlight(true);        // the outline is there in the same picture
+ctx.view.doors.get('shop_door')?.move('door', angle);  // radians, within the limits of the model
+```
+
+- Modules of `src/game` stand before `view` in `src/modules.ts`. So `ctx.view` is not there yet in their `init`: take the camera in `reset`. And in their `frame` the eye still stands where the last picture was taken: aim from your own numbers or at the end of the pose, which `view` calls first of all. Whatever is highlighted or moved before `picture` draws is seen in the same picture.
+- `ctx.view.camera.tripod` belongs to `__sc.camera()` and goes before every pose.
+- The outline is crisp and warm, a 400th of the picture's height wide. It costs nothing while nothing is marked.
+- Set `ctx.ui.pins.project` (9.1) with `ctx.view.eye`.
+
+### 7.10 Looks
+
+A look is a folder in `src/render/look` and a line in `look/list.ts`; `?look=<id>` starts with it, `ctx.view.useLook(id)` changes it. `Look` in `look/look.ts` describes all of it:
+
+- GLSL: `vec3 shade(Surface s, Light l)` and `vec4 shadeGlass(Surface s, Light l)`, `vec3 sky(vec3 direction)`, `vec3 finish(vec2 at)`. The structs are explained in `material/shaders/fragment.ts`; `calm(roughness, s)` keeps gloss from glittering on thin edges.
+- `hours`: sun, sky, exposure and lamps as keys over the day. `material(spec)`: other inks, varnish or grain per material. `grain`: grain pictures of its own. `shades`: what each ink turns into in the shade (`s.shadeInk`).
+- For lines, mist and a blurred far and near: `silhouettes: true` keeps normal and distance of every pixel (`shapeAt(at)` in `finish`; `shape` may keep something else), `softened: true` keeps the scene out of focus (`softAt(at, level)`). `uniforms` whose names begin with `uOwn`, `start()` and `stop()` for pictures of its own. `steps` for movement in steps.
+- `src/render/review/lines.ts` uses all of these at once, to prove that they work: `?look=review_lines` on the review page.
+
+### 7.11 What it costs
+
+Budget: 250 draw calls, 900,000 triangles, 260 MB of textures, 6 ms of script, eight texture fetches per opaque pixel. `node tests/render/browser.mjs` measures all of it.
+
+Fetches of an opaque pixel indoors: 3 volume, 1 grain or label, 1 mirror, 1 front of the house, 2 shadow map, so never more than 8. In the street the front falls away, in the shade of a wall all of the sun does. Counted in pictures, at most and on average:
+
+| Variant | high, medium | low |
+|---|---|---|
+| plain and `batched` (rooms, furniture) | 8 (6.0) | 6 (4.7) |
+| `instanced` + `labels` (goods) | 6 (5.5) | 5 (4.5) |
+| `batched` + `skinned` (people) | 7 (6.3) | 5 (4.7) |
+| `glass`, `twoSided` | 7 (7.0) | 5 (5.0) |
+| `depth`, `mark`, sky, `feet` | 0 | 0 |
+| finishing pass | 1, and 17 more while something is outlined | the same |
+
+The table of materials is read per vertex: 3 fetches, 2 more for a chosen pattern, 6 for `batched`, 12 for `skinned`.
+
+Milliseconds for a shelf of labels at 960 × 540 without a graphics card, the best of two runs on four shared processors. No graphics card has been measured yet:
+
+| Level | whole | without the finishing pass | without the shadows of the sun | with all shadow maps drawn anew |
+|---|---|---|---|---|
+| high | 294 | 297 | 274 | 353 |
+| low | 254 | 244 | 222 | 278 |
+
+Building the house anew takes 12 ms of script as a rule.
 
 ## 8. Files the page may use
 
@@ -329,8 +461,13 @@ interface TestApi {
   do(command: Command): CommandResult;  state(): WorldState;  events(fromTick?: number): SimEvent[];
   player: { place(x, z, heading, pitch?); lookAt(x, y, z); aim(): TargetInfo };
   camera(p: { pos; look; fov? } | null): void;                     // free camera for pictures
-  look(name: string): void;  hour(h: number): void;  weather(w: string): void;
-  perf(): { calls; triangles; textures; textureMB; geometries; programs };
+  look(id: string): Promise<void>;                                 // resolves when a picture with all its textures is drawn
+  quality(level: 'low' | 'medium' | 'high'): Promise<void>;        // high unless asked for something else
+  settled(): Promise<void>;                                        // waits for textures, for example after a lost context
+  hour(h: number): void;  weather(w: string): void;
+  perf(): { calls; triangles; textures; textureMB; geometries; programs; level; width; height; script };   // the last picture; script in ms
+  pixels(): Uint8ClampedArray;                                     // the present picture, four numbers per pixel; the canvas itself is empty once it was shown
+  view: View;                                                      // the same as ctx.view
   sounds(): { time; id; why; db; pan; not }[];                     // what was played; what was not, and why not
   errors(): string[];
 }

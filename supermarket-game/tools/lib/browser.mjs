@@ -12,7 +12,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 /** Asked by the page, in the middle of getContext(), before it draws 3D for the first time. */
 const SLOT = '/render-slot';
 
-/** Milliseconds until window.__sc must exist. Waiting for a slot comes later and does not count. */
+/** Milliseconds until window.__sc must exist, or the page must at least have asked for a slot: that wait does not count. */
 const START_LIMIT = 60_000;
 
 /** The browser about itself: without a graphics card it has to copy every finished picture. */
@@ -60,7 +60,7 @@ export async function openGame({ query = {}, width = 960, height = 540, sharpnes
     await page.addInitScript(askForSlot, SLOT);
     await page.goto(`${server.url}?${new URLSearchParams(query)}`);
     if ('test' in query) {
-      const started = page.waitForFunction(() => window.__sc, null, { timeout: START_LIMIT }).then(() => true, () => false);
+      const started = page.waitForFunction(() => window.__sc, null, { timeout: START_LIMIT }).then(() => true, () => slot !== null);
       if (!(await Promise.race([started, failed.promise]))) throw new Error(`The page did not start.\n${problems.join('\n')}`);
       await page.evaluate(() => window.__sc.ready);
     }
