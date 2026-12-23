@@ -51,6 +51,7 @@ spoiler-free pictures and lines to the user.
 | 1.9 | 3 | Sound pass over the day | `src/audio/map/d01.ts` | 1.7 | every touch has a sound; list with none is empty | todo |
 | 1.13 | 4 | Experiment: case 1 with three ways to decide and two ways to examine (design 12) | `src/desk/variants/**` | 0.10 1.6 | all variants playable from bell to handover | todo |
 | 1.14 | 3 | Blind testers play the variants; result into design 15; the best one stays | report | 1.13 | clearest "aha", fewest accidental right answers | todo |
+| 1.15 | 4 | The clerk's hands, the pointer, string, knot and label | `src/people/clerk*.ts`, `src/things/tag.ts`, `demo/clerk*` | 0.1 0.8 | `node tools/demo.mjs clerk --do demo/clerk.steps.mjs` | todo |
 | 1.10 | 3 | Blind solving, 3 solvers | report | all | every case solved by reasoning; every defended answer accepted or fixed | todo |
 | 1.11 | 2 | Fact check against the bible | report | all | only planted contradictions | todo |
 | 1.12 | 4 | Critic | report | all | nothing serious | todo |
