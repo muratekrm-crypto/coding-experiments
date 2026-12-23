@@ -108,7 +108,7 @@ export const voices: Record<string, VoiceDef> = {
     tract: 1.18, open: 0.6, breath: 0.12, nose: 0, rough: 0, edge: 0.9,
   },
   landlord: {
-    pitch: 88, range: 2.5, speed: 2.3, consonants: 'm', vowels: 'ı', melody: 'fall', level: -9, pan: -0.6, most: 1, props: { takes: ['munch'], level: -26, often: 0.35 },
+    pitch: 88, range: 2.5, speed: 2.3, consonants: 'm', vowels: 'ı', melody: 'fall', level: -5, pan: -0.6, most: 1, props: { takes: ['munch'], level: -26, often: 0.35 },
     tract: 0.9, open: 0, breath: 0.12, nose: 0.95, rough: 0.3, edge: 0.3,
   },
 }

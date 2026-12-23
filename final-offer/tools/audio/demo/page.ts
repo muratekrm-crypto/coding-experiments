@@ -117,16 +117,29 @@ const playerButtons = everybody.map((id) => button({ violin: 'Sabri, violin', ne
 }, 'on'))
 
 const cueRows: [string, [label: string, name: CueName, params?: object][]][] = [
-  ['The hand', [['hover', 'hover'], ['pick up', 'pick'], ['play PRICE', 'play', { edge: 'price' }], ['play CHARM', 'play', { edge: 'charm' }], ['play SCHEME', 'play', { edge: 'scheme' }], ['draw', 'draw'], ['draw five', 'draw', { n: 5 }], ['shuffle', 'shuffle'], ['swallow', 'swallow']]],
-  ['The clock', [['bead', 'bead'], ['silent bead', 'bead', { silent: true }], ['last bead', 'bead', { last: true }]]],
-  ['The carpet', [['one back', 'step', { from: 1, to: 2 }], ['three back', 'step', { from: 1, to: 4 }], ['two closer', 'step', { from: 4, to: 2 }], ['doorstep', 'doorstep'], ['held back', 'blocked'], ['home ×1.1', 'home', { tile: 1, x: 1.1 }], ['home ×1.5', 'home', { tile: 3, x: 1.5 }], ['home ×3', 'home', { tile: 5, x: 3 }], ['home ×6', 'home', { tile: 7, x: 6 }]]],
-  ['Money', [['+10%', 'price', { from: 100, to: 110 }], ['doubled', 'price', { from: 100, to: 200 }], ['×20', 'price', { from: 100, to: 2000 }], ['halved', 'price', { from: 200, to: 100 }], ['a coin', 'coins', { amount: 0 }], ['coins', 'coins', { amount: 0.5 }], ['a chest', 'coins', { amount: 1 }], ['a favour', 'favour', { n: 1 }], ['four favours', 'favour', { n: 4 }]]],
-  ['Tea and hearts', [['tea', 'tea'], ['glass emptied', 'sip'], ['soft spot, once', 'soft', { done: false }], ['soft spot, done', 'soft', { done: true }]]],
-  ['Handshake', [['hands meet', 'meet'], ['shake 1', 'shake', { n: 1, risk: 0 }], ['shake 4', 'shake', { n: 4, risk: 0.3 }], ['shake 9', 'shake', { n: 9, risk: 0.7 }], ['grip breaks', 'break']]],
-  ['The end', [['last call', 'lastcall'], ['flip, good', 'flip', { good: true }], ['flip, bad', 'flip', { good: false }], ['sold ×1.5', 'sold', { x: 1.5 }], ['sold ×8', 'sold', { x: 8 }], ['sold ×60', 'sold', { x: 60 }], ['gone', 'gone']]],
-  ['Around it', [['button', 'button'], ['paper', 'paper'], ['tear off', 'tear'], ['stamp', 'stamp'], ['curtain up', 'curtain', { open: true }], ['curtain down', 'curtain', { open: false }], ['murmur', 'crowd', { size: 0.2 }], ['cheer', 'crowd', { size: 0.5 }], ['roar', 'crowd', { size: 1 }]]],
+  ['The hand', [['hover', 'hover'], ['pick up', 'pick'], ['play PRICE', 'play', { edge: 'price' }], ['play CHARM', 'play', { edge: 'charm' }], ['play SCHEME', 'play', { edge: 'scheme' }], ['two colours', 'play', { edge: 'price', also: 'scheme' }], ['happens again', 'again', { n: 2 }], ['and again', 'again', { n: 4 }], ['struck down', 'struck'], ['kept for later', 'kept']]],
+  ['The pile', [['draw', 'draw'], ['draw five', 'draw', { n: 5 }], ['shuffle', 'shuffle'], ['swallow', 'swallow'], ['gone for good', 'card', { to: 'gone' }], ['into a pocket', 'card', { to: 'pocket' }], ['grows', 'grow', { n: 1 }], ['look at three', 'look', { n: 3 }], ['draught', 'draught'], ['all numbers roll', 'numbers']]],
+  ['The clock', [['new string', 'string', { beads: 3 }], ['last string', 'string', { beads: 3, last: true }], ['bead', 'bead'], ['silent bead', 'bead', { silent: true }], ['last bead', 'bead', { last: true }], ['two more beads', 'beads', { from: 2, to: 4 }], ['two fewer', 'beads', { from: 4, to: 2 }], ['their move', 'move'], ['no move', 'skipped']]],
+  ['The carpet', [['numbers laid out', 'runner'], ['one back', 'step', { from: 1, to: 2 }], ['three back', 'step', { from: 1, to: 4 }], ['two closer', 'step', { from: 4, to: 2 }], ['number jumps', 'carry', { from: 0, to: 2 }], ['better number', 'carry', { from: 2, to: 5 }], ['lets go', 'carry', { from: 2, to: 0 }], ['doorstep', 'doorstep'], ['off the doorstep', 'relief'], ['held by a glass', 'blocked', { by: 'glass' }], ['held back', 'blocked']]],
+  ['Coming home', [['×1.1', 'home', { tile: 1, x: 1.1 }], ['×1.5', 'home', { tile: 3, x: 1.5 }], ['×3', 'home', { tile: 5, x: 3 }], ['×6', 'home', { tile: 7, x: 6 }], ['slap on the tag', 'slap', { x: 3 }], ['the good carpet', 'carpet', { n: 1 }], ['the third one', 'carpet', { n: 3 }]]],
+  ['Money', [['+10%', 'price', { from: 100, to: 110 }], ['doubled', 'price', { from: 100, to: 200 }], ['×20', 'price', { from: 100, to: 2000 }], ['halved', 'price', { from: 200, to: 100 }], ['a coin', 'coins', { amount: 0 }], ['a chest', 'coins', { amount: 1 }], ['a hook', 'rung', { n: 1 }], ['fourth hook', 'rung', { n: 4 }], ['rent paid', 'paid'], ['a favour', 'favour', { n: 1 }], ['four favours', 'favour', { n: 4 }], ['one spent', 'spend', { n: 1 }], ['four spent', 'spend', { n: 4 }]]],
+  ['On the counter', [['tea', 'tea'], ['glass held', 'glass', { full: true }], ['glass empty', 'glass', { full: false }], ['sip', 'sip'], ['extra', 'extra'], ['mark', 'mark'], ['dice, good', 'dice', { n: 6, got: 5 }], ['dice, bad', 'dice', { n: 6, got: 0 }], ['their habit', 'rule']]],
+  ['Visitors', [['comes in', 'enter'], ['doorbell', 'doorbell'], ['turns away', 'leave'], ['gone', 'gone'], ['sits down', 'seat', { i: 1 }], ['gets up', 'stand', { i: 1 }], ['into focus', 'focus', { i: 2 }], ['soft spot, once', 'soft', { done: false }], ['soft spot, done', 'soft', { done: true }], ['onlookers', 'onlookers', { n: 2 }]]],
+  ['The landlord', [['mm', 'mm'], ['whole biscuit', 'crunch', { size: 1 }], ['snap', 'snap', { size: 1 }], ['half biscuit', 'crunch', { size: 0.4 }], ['plate', 'plate', { size: 0.4 }], ['plate shaken', 'plate', { size: 1 }], ['keys', 'keys', { size: 1 }], ['slip', 'paper', { size: 0.5 }], ['newspaper', 'paper', { size: 1 }], ['coin in the palm', 'coins', { size: 0.2 }], ['full palm', 'coins', { size: 0.9 }], ['into the slipper', 'coins', { size: 1 }]]],
+  ['Handshake', [['hands meet', 'meet'], ['pull', 'pull'], ['shake 1', 'shake', { n: 1, risk: 0 }], ['shake 4', 'shake', { n: 4, risk: 0.3 }], ['shake 9', 'shake', { n: 9, risk: 0.7 }], ['trick turns', 'flip'], ['holds', 'hold', { n: 3, risky: true }], ['saved', 'saved'], ['grip breaks', 'break'], ['fingers', 'fingers']]],
+  ['Last call', [['silence', 'lastcall'], ['Half price!', 'shout', { way: 'half' }], ['Come back!', 'shout', { way: 'full' }], ['turns, half', 'turn', { half: true }], ['turns, full', 'turn', { half: false }], ['flip, good', 'flip', { good: true }], ['flip, bad', 'flip', { good: false }]]],
+  ['The end', [['sold ×1.5', 'sold', { x: 1.5 }], ['sold ×8', 'sold', { x: 8 }], ['sold ×60', 'sold', { x: 60 }], ['record', 'record', { rank: 1 }], ['third best', 'record', { rank: 3 }], ['dizzy', 'dizzy'], ['receipt line', 'print'], ['torn off', 'tear'], ['stamp', 'stamp']]],
+  ['The house', [['button', 'button'], ['inflation', 'inflation'], ['curtain up', 'curtain', { open: true }], ['curtain down', 'curtain', { open: false }], ['shutter', 'shutter'], ['lamp on', 'lamp', { on: true }], ['lamp out', 'lamp', { on: false }], ['lamp flares', 'flare'], ['murmur', 'crowd', { size: 0.2 }], ['cheer', 'crowd', { size: 0.5 }], ['roar', 'crowd', { size: 1 }], ['applause', 'applause', { size: 0.8 }], ['one lonely clap', 'clap'], ['no shop left', 'end', { why: 'shop' }], ['end of the week', 'end', { why: 'week' }]]],
 ]
-const people: [string, string][] = [['rifat', 'Rıfat'], ['looker', 'Miss Just-Looking'], ['napper', 'The Napper'], ['phone', 'The Man on the Phone'], ['hikmet', 'Hikmet']]
+const people: [string, string][] = [
+  ['rifat', 'Rıfat'], ['looker', 'Miss Just-Looking'], ['phone', 'The Man on the Phone'], ['half', 'Mr. Half-Price'], ['contra', 'The Contrarian'], ['napper', 'The Napper'], ['critic', 'The Critic'], ['gambler', 'The Gambler'],
+  ['auntie', 'Auntie Pockets'], ['kid', 'The Kid With One Coin'], ['shy', 'The Shy One'], ['carat', 'Madam Carat'], ['hikmet', 'Hikmet'], ['landlord', 'The Landlord'],
+]
+/** Starts another piece from its first bar. */
+const play = (piece: string, more: object = {}): void => {
+  audio.music.stop('fade')
+  audio.music.set(piece, { ensemble: [...everybody], tension: 0, ...more })
+}
 const moods: Mood[] = ['curious', 'tempted', 'offended', 'shocked', 'leaving', 'delighted']
 
 document.querySelector('#mixer')!.append(
@@ -139,6 +152,14 @@ document.querySelector('#room')!.append(
   section('Monday, taken apart', 'Two minutes and eight seconds before it repeats. Choose layers to hear them alone; choose none to hear what the tension asks for. Everything changes on the bar line.',
     row('The tune', button('From the top', () => { audio.music.stop('fade'); audio.music.set('monday', { ...wish, bar: 0 }) }), button('From the haggle (C)', () => { audio.music.stop('fade'); audio.music.set('monday', { ...wish, bar: 24 }) }), button('From the breath (D)', () => { audio.music.stop('fade'); audio.music.set('monday', { ...wish, bar: 40 }) }), button('Stop at the bar', () => audio.music.stop('bar'))),
     row('Tension', slider('counter to doorstep', 0, (x) => { wish.tension = x; send() })), row('Who is there', ...playerButtons), row('Only these layers', ...layerButtons)),
+  section('Other pieces', 'The title and the evening share one tune: whistle it tomorrow. In the evening one neighbour plays the question of it alone, and nobody plays the answer.',
+    row('Title', button('One lamp', () => { cue('lamp', { on: true }); play('title') })),
+    row('Doors and offers', button('Doors', () => play('shop')), button('Offers', () => play('shop', { tension: 0.5 })), button('Choosing a trick', () => play('shop', { tension: 0.8 }))),
+    row('Evening', button('All four', () => play('evening')), ...(['violin', 'ney', 'kanun', 'ud'] as const).map((id, i) => button(`${['Monday', 'Tuesday', 'Wednesday', 'Thursday'][i]}: one leaves`, () => {
+      play('evening', { ensemble: everybody.slice(i) })
+      timers.push(setTimeout(() => audio.music.set('evening', { goodbye: id }), 11000))
+    })), button('Friday morning', () => play('evening', { ensemble: ['tray'] }))),
+    button('Stop', hush)),
   section('Voices', 'Mumbled, never the same twice. Tell them apart with your eyes shut.', ...people.map(([id, name]) => row(name, ...moods.map((mood) => button(mood, () => void audio.mumble(id, { length: 7, mood })))))),
   section('Every sound', 'Click each a few times: nothing repeats unchanged.', ...cueRows.map(([title, list]) => row(title, ...list.map(([label, name, params]) => button(label, () => cue(name, params)))))),
   section('Every instrument', 'One at a time, dry humour included.', ...auditions.map(([name, listen, piece]) => row(name, button('Play', () => { audio.music.stop('fade'); audio.music.set(piece.id) }), button('Stop', () => audio.music.stop('fade')), ` ${listen}`))),
