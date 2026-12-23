@@ -1,0 +1,26 @@
+@import '../../../src/fonts.css';
+
+:root { --house: #1c0d1f; --cloth: #341a35; --bone: #fff0cf; --saffron: #f6b01e; --madder: #d8304a; --turquoise: #1fa3ae; --violet: #7a4cc2; --quiet: #c9ab9f; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--house); color: var(--bone); font: 500 17px/1.45 'Alegreya Sans'; }
+header, main { max-width: 1080px; margin: 0 auto; padding: 24px 20px 0; }
+h1, h2 { font-family: 'Rakkas'; font-weight: 400; line-height: 1; margin: 0; }
+h1 { font-size: 46px; color: var(--saffron); }
+h2 { font-size: 28px; color: var(--saffron); margin-bottom: 4px; }
+p { margin: 6px 0 14px; max-width: 72ch; }
+.hint { color: var(--quiet); }
+section { border-top: 2px dotted #6d4a6b; padding: 22px 0 26px; }
+button { font: 700 16px/1 'Alegreya Sans'; color: var(--bone); background: var(--cloth); border: 2px solid #6d4a6b; padding: 10px 14px 11px; margin: 0 6px 8px 0; cursor: pointer; clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px); }
+button:hover, button:focus-visible { border-color: var(--saffron); outline: none; }
+button:active { background: #54305a; }
+button.on { background: var(--saffron); border-color: var(--saffron); color: var(--house); }
+button.big { font-size: 20px; padding: 14px 20px 15px; background: var(--madder); border-color: var(--madder); }
+label { display: inline-flex; align-items: center; gap: 8px; margin: 0 18px 8px 0; }
+input[type='range'] { width: 150px; accent-color: var(--saffron); }
+.carpet { display: flex; gap: 4px; margin-bottom: 10px; }
+.carpet button { flex: 1; min-width: 0; margin: 0; height: 74px; clip-path: none; background: linear-gradient(#941338, #6b1029); border: 0; border-bottom: 5px dashed var(--saffron); font-size: 20px; padding: 0; }
+.carpet button.here { background: linear-gradient(#f6b01e, #d87a0c); color: var(--house); }
+.row { display: flex; flex-wrap: wrap; align-items: baseline; }
+.row > span { flex: 0 0 170px; font-weight: 800; }
+.row > div { flex: 1; min-width: 260px; }
+#now { min-height: 1.5em; color: var(--saffron); font-weight: 700; }

@@ -12,6 +12,7 @@ npm run sheet -- figures looker           # one figure, larger
 npm run sheet -- strip looker hop         # twelve frames of an act, a mood or a walk
 npm run sheet -- slides base              # or: cards base, to see them on their cards
 npm run sheet -- goods mon                # also: sets shop, props, hands, frames
+npm run sheet -- signs                    # the cut signs on three grounds, from 64 down to 18 pixels
 ```
 
 Options: `--day tue`, `--black`, `--quarter`, `--flip`, `--mood shocked`, `--scale 2`, `--out dir`; `--help` lists them all. Pictures land in `shots/`. On the dev server, `/sheet.html?kind=figures&names=looker&day=tue` shows the same and reloads when you save.

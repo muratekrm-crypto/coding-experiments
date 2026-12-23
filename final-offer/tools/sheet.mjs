@@ -16,6 +16,7 @@ const help = `npm run sheet -- <kind> [groups or ids …] [options]
   slides base            card slides without a card      cards base        the same on their cards
   frames                 the three card frames in four rarities, junk, back
   goods mon   sets shop  hands   props
+  signs                  the cut signs on paper, hide and wood at 64, 32, 24 and 18 pixels
 
   --day mon|tue|wed|thu|fri|night   whose lamp
   --black                solid silhouettes

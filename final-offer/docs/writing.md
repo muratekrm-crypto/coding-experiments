@@ -50,6 +50,10 @@ Each customer needs, at least (speaker `cust:looker`, occasions as below):
 | `soft` | their soft spot is touched | 1 |
 | `stool` | their gift works, from the stool | 3 |
 | `habit` | what they do on their own move, if it is more than a step (the wife's orders, a pocket, a change of mind) | 3 |
+| `habit.back` `habit.closer` `habit.sleep` | instead of or beside `habit`, when one habit does different things (the wife's two orders, the critic's two verdicts, the nap itself) | 3 each |
+| `empty` | Auntie Pockets comes home and has to empty her pockets on the counter | 3 |
+
+An occasion that can never happen is left out: the Kid's one coin is always below the rent, so he has eight lines for `low` and none for `high`, `absurd` and `again.dear`. A customer may meet any goods in any shop on any day, so a line names neither the goods, the shopkeeper nor the weekday. The shopkeeper speaks without contractions, customers mostly with them. To read everything in one table: `node tools/lines.mjs mon tricks1`.
 
 A trick (speaker `trick:special`, occasion `play`) needs 3 lines, the most common ones (Special Price, Silly Price, Pour Tea) 8. If it can be flipped with a text of its own, 1 for `flip`.
 

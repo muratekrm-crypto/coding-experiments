@@ -22,7 +22,8 @@ What is where, what moves when, and how it feels. Coordinates are on the logical
 
 | Thing | Where | Notes |
 |---|---|---|
-| Runner | x 262 to 1126, tiles 144 wide, y 404 to 450 | six tiles; a seventh makes all of them narrower. Numbers are woven in; the doorstep is saffron |
+| Runner | x 262 to 1126, tiles 144 wide, y 404 to 450 | six tiles; a seventh makes all of them narrower. On tiles 1 to 5 lies a **number**, stitched on with a few threads; the doorstep is saffron. A number that has been brought home leaves a bare patch with loose threads. Every better carpet is finer and brighter than the last: everyday stripes, the good one, the one from the window, grandmother's, the one the museum thinks is a copy |
+| The number they carry | at the customer's hand, on a string, about 60 wide | the best number they have passed. It jumps from the carpet into their hand when they step on or over it (a lost slipper stays on its tile), and beside it, small and saffron, **what the price would be if they came home now: "home 2,940"**. Nothing in the hand at the counter |
 | Counter and shopkeeper | x 20 to 250 | the goods stand on the counter, their worth on a small label |
 | Customer | feet on the runner, 300 to 370 high | faces the counter; on the doorstep half turned to the door |
 | Regulars | in the back between the arches, x 330, 510, 690, 870 (1050), about 160 high, sitting | slightly out of focus and pale until they act: then they are pressed to the cloth, sharp and coloured, hop, and show what they did |
@@ -45,7 +46,7 @@ Hovering or focusing a trick shows, at once and without a click:
 
 - a **ghost** of the customer (outline and holes only) on the tile where they would stand, and dotted footprints on the way;
 - on the price tag, next to the old number, the **exact new one**;
-- if they would come home: the counter lights up with "×2"; if they would leave: the door opens a hand's width and the ghost stands in it. On the doorstep this is true for every trick that does not move them off it: nobody waits there, and the bubble says so;
+- if they would come home: the number in their hand swings toward the counter, and the tag shows the price with it; if they would leave: the door opens a hand's width and the ghost stands in it. On the doorstep this is true for every trick that does not move them off it: nobody waits there, and the bubble says so;
 - if a glass or a regular would step in, they lift their head;
 - the bead or beads that would fall tremble; if that finishes the string, the move's tassel lights up, and the ghost of what comes after the move stands there, fainter.
 
@@ -61,10 +62,11 @@ Natural lengths; the director shortens them when more is waiting, and a new comm
 | play | 160 | card flies onto the cloth between the two, its slide becomes large for a moment and dissolves into the act: the shopkeeper's gesture, the spoken line | by type: madder slap, turquoise pour, violet rattle |
 | price up | 220 to 500 | the number rolls, the tag swings on its cord by the size of the jump; small coins spin up; the audience answers from ×5 on | ticks rising with the number |
 | price down | 250 | the tag drops a little, the number turns grey for a moment | wooden thud |
-| step back | 180 a tile | the customer hops, head last; the slipper slides along if it is a new farthest tile, and its number pops | one note of the scale for each tile |
+| step back | 180 a tile | the customer hops, head last; a better number tears off its threads and jumps into their hand, the one they had drops back to its place | one note of the scale for each tile |
 | step closer | 170 a tile | hops back; the slipper stays where it was | notes downward |
 | held by a glass | 260 | leans back, the glass on the counter empties, stays | a gulp |
-| **homecoming** | 900 | the customer trots home, each tile lights up under them and its light runs into the price tag; the slipper flies up and slaps its number onto the tag; one frame of stillness; the price jumps; a ring runs through the cloth; then all numbers in the hand roll | run down the scale, big drum, coins |
+| **homecoming** | 900 | the customer trots home, number held high, each tile lights up under them and its light runs into the price tag; they slap the number onto the tag; one frame of stillness; the price jumps; a ring runs through the cloth; then all numbers in the hand roll | run down the scale, big drum, coins |
+| the good carpet | 700 | when the last number is gone: the shopkeeper kicks a roll from behind the counter; it unrolls to the door under everybody's feet, everybody hops once, five bigger numbers pop up one after the other. He says what it is ("The good one.", "The one from the window.") | a long roll of the frame drum, five rising notes |
 | bead | 120 | the bead drops with a click along the cord | click; the last one of a string lower |
 | their move | 350 + walk | head turns, bubble pops, they do it | their voice |
 | stepping onto the doorstep | 300 | the door light falls on them, one hand on the frame, a second bubble with a door: **one trick**. Their weight shifts from foot to foot until they leave the tile; every trick in the hand that would call them back glows | a held, itchy note |
@@ -81,10 +83,10 @@ The lights go down on everything but the two of them. Two forearms come in from 
 - The pile lies above the hands. **Below them the whole pile is laid out face down as small slides, one for each trick, those that would break the grip marked in madder.** That row *is* the odds; a line says it in words: "3 of 12 would break it."
 - Left tag: **SHAKE**, with what you would have then: "3,394". Right tag: **SOLD!**, with what you have: "2,190". Both carry what it means tonight in signs: blue beads for favours, a bitten biscuit if it is short of the rent. Under the hands, small and honest: "if it breaks, they walk: 986 for a half, or a shout for 1,972".
 - The talking is over, only the feet count: a flipped trick shows its slide and its steps, nothing else (tricks of The Grip have more to say, and say it).
-- A shake: arms go up, down, the top trick flips above them, big enough to read. Does it hold: the clasp tightens, the gain counts up, the drum gets a little faster, the customer leans in. Does it break: silence, the hands slide apart finger by finger, the customer is already walking.
+- A shake has two halves, and both can be seen: **the pull** (arms jerk toward the door, the customer hops one tile back), then **the trick** (arms go up, down, the top trick flips above them, big enough to read, and its steps happen). Does it hold: the clasp tightens, the gain counts up, the drum gets a little faster, the customer leans in. Does it break: silence, the hands slide apart finger by finger, the customer is already walking.
 - Safe shakes run by themselves at six a second as a drum roll, each with its 5 %.
 - From the third risky shake on, sweat drops fly (small holes of light), the regulars stand up, the audience hums.
-- Hovering SHAKE lists the breakers with the reason ("Silly Price: 2 back, tile 3").
+- Hovering SHAKE lists the breakers with the reason ("they pull 1, Silly Price 2 more: tile 3").
 
 ## 5. The last call
 

@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { layout, tokenize } from '../../src/view/engine/layout.ts'
 import { between, coins } from '../../src/view/engine/numbers.ts'
 
-/** Every character is ten wide. */
-const lines = (text: string, limit?: number) => layout(tokenize(text), (words) => words.length * 10, 12, limit)
+/** Every character is ten wide, every sign twelve. */
+const lines = (text: string, limit?: number) => layout(tokenize(text), (words) => words.length * 10, () => 12, limit)
 
 describe('lines of words and signs', () => {
   it('puts signs between words and keeps the spaces', () => {
