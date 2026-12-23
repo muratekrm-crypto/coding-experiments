@@ -96,7 +96,7 @@ const head: Sheet[] = [
     holes: dots(1.1, [6, -19], [11, -21], [16, -19], [9, -14], [14, -14]),
   },
   {
-    d: loop('28,-62! 20,-60 12,-53 2,-52 -5,-46 -8,-38! -13,-42 -20,-37 -18,-26! -16,-18 -11,-10 -17,-5! -28,-13 -33,-34 -28,-58 -12,-71 10,-73!'),
+    d: loop('33,-57! 23,-58 12,-55 2,-52 -5,-46 -8,-38! -13,-42 -20,-37 -18,-26! -16,-18 -11,-10 -17,-5! -28,-13 -33,-34 -28,-58 -12,-71 10,-74 26,-68!'),
     dye: hair, ink: 3,
     lines: [{ d: curve('4,-60 -10,-52 -19,-42'), w: 1.5 }, { d: curve('-14,-58 -24,-46 -26,-28 -21,-13'), w: 1.5 }],
   },
@@ -334,7 +334,7 @@ const parts: Part[] = [
   ...eyeParts(eye),
   { id: 'head', on: 'body', at: [4, -106], art: { front: woken(head, face), back: headBack } },
   { id: 'jaw', on: 'head', at: [0, 0], art: wokenAll(jaw, face), show: 'flat', loose: 0 },
-  { id: 'brow', on: 'head', at: [11, -52], art: { front: { d: loop('-13,3! -2,-5 14,-1! 1,1'), dye: ['#7c6f92', '#574a72'], ink: 1.6, dawn: [flood(undefined, [0, 20], 0.92, 0.95)] } } },
+  { id: 'brow', on: 'head', at: [14, -49], art: { front: { d: loop('-12,3! -2,-4 12,0! 1,0.5'), dye: ['#6d5f86', '#4b3f66'], ink: 1.4, dawn: [flood(undefined, [0, 20], 0.92, 0.95)] } } },
   { id: 'collar', on: 'body', at: [0, -94], art: collar, loose: 0.1 },
   { id: 'cord', on: 'hat', at: [-88, 10], art: cord, loose: 0.9, hang: true },
   { id: 'bead', on: 'cord', at: [0, 62], art: bead, loose: 0.9 },
@@ -348,7 +348,7 @@ const parts: Part[] = [
 // ---- six moods, each a tenth of what others would make of it
 
 /** Both hands in front, around the purse: how one stands in somebody else's hall. */
-const waiting = { armA: 4, foreA: -84, handA: 16, armB: -8, foreB: -66, handB: 12 }
+const waiting = { jaw: 0, armA: 4, foreA: -84, handA: 16, armB: -8, foreB: -66, handB: 12 }
 const moods = {
   curious: {
     turn: { ...waiting, stand: 0, body: 2, head: 4, hat: 0, brow: -9 }, show: { handA: 'hold', handB: 'hold', jaw: 'flat' },
@@ -361,13 +361,13 @@ const moods = {
   },
   // Smaller: the head goes down between the shoulders, the hat over the eyes, the purse to the chest.
   offended: {
-    turn: { ...waiting, stand: 0, body: -3, head: 9, hat: 6, brow: -14, skirt: 0, armA: 24, foreA: -128, handA: 0, armB: 14, foreB: -112, handB: 0 },
+    turn: { ...waiting, stand: 0, body: -3, head: 9, hat: 6, brow: -14, skirt: 0, armA: 32, foreA: -146, handA: -6, armB: 20, foreB: -128, handB: -4 },
     move: { head: [-4, 13], hat: [0, 5], brow: [0, 1], trunk: [-4, 0] }, show: { handA: 'hold', handB: 'hold' }, lid: 0.5, under: 0.1, pupil: 1, look: [0.5, 0.8],
   },
   // On tiptoe, and the hat a hand's width higher still.
   shocked: {
     turn: { ...waiting, stand: 0, body: -3, head: -6, hat: -4, armA: 12, foreA: -58, handA: 10, armB: -40, foreB: -78, handB: -20 },
-    move: { trunk: [-2, -10], hat: [0, -15] }, show: { handA: 'hold', handB: 'spread', legA: 'toes', legB: 'toes' },
+    move: { trunk: [-2, -10], hat: [0, -23], brow: [0, -3] }, show: { handA: 'hold', handB: 'spread', jaw: 'open', legA: 'toes', legB: 'toes' }, lid: 0,
   },
   // One foot is turned to the door already; two fingers at the brim, for having taken your time.
   leaving: {
@@ -504,7 +504,8 @@ const lit: FigureDef = {
   calm: 1.4,
   glides: true,
   parts: parts.map((part) => (part.id === 'hat' ? { ...part, turn: -13, at: [-4, -62] } : part)),
-  moods, acts,
+  moods: { ...moods, shocked: { ...moods.shocked, turn: { ...moods.shocked.turn, hat: 3 }, move: { ...moods.shocked.move, hat: [2, -11] } } },
+  acts,
 }
 
 const buyer: FigureDef = {
