@@ -67,6 +67,19 @@ group('the words of a trick at a table', () => {
     expect(on({ cust: 'shy', stools: ['pillows'] }, 'silly').line).toBe('+60  [back] 2')
   })
 
+  it('a number that is another one here says so, and both can be named', () => {
+    trick('atDoor', { type: 'PRICE', n: { add: { base: 40, when: (t) => t.tile >= 4, then: 120 } }, line: '+{add}', text: '+{add.base}. On tile 4 or 5: +{add.then} instead.', play(t) { t.add('add') } })
+    expect(on({ tile: 4, day: 1 }, 'atDoor')).toMatchObject({ line: '+300', text: '+100. On tile 4 or 5: +300 instead.' })
+    expect(on({ tile: 3 }, 'atDoor').line).toBe('+40')
+    expect(describeTrick('atDoor', {}, money).line).toBe('+40')
+  })
+
+  it('one bead, two beads', () => {
+    trick('longer', { n: { beads: 1 }, line: '[bead] {beads}', text: 'This string gets {beads} more bead(s).', play(t) { t.beads('beads') } })
+    expect(on({}, 'longer').text).toBe('This string gets 1 more bead.')
+    expect(on({}, 'longer+loose').text).toMatch(/^This string gets 2 more beads\./)
+  })
+
   it('what has grown', () => {
     const t = table({ hand: ['brow', 'hum'] })
     t.s.cards[0]!.grown = 2
@@ -145,6 +158,9 @@ group('where there is no table', () => {
     expect(describeTrick('brow', {}, money)).toMatchObject({ line: '+20', text: '+20. Grows: +30.', badges: ['[grows]'] })
     trick('sameAgain', { type: 'PRICE', n: { add: { base: 25, each: 25, per: (t) => t.played('sameAgain') - 1, sign: 'copy' } }, line: '+{add}', text: '', play(t) { t.add('add') } })
     expect(describeTrick('sameAgain', {}, money).line).toBe('+25 + 25 × [copy]')
+    trick('half way', { type: 'CHARM', n: { closer: { each: 0.5, per: (t) => t.tile, sign: 'tile' } }, line: '[closer] {closer}', text: '', play(t) { t.closer('closer') } })
+    expect(describeTrick('half way', {}, money).line).toBe('[closer] 0.5 × [tile]')
+    expect(on({ tile: 5 }, 'half way').line).toBe('[closer] 3')
   })
 })
 

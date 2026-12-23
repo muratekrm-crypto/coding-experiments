@@ -38,10 +38,12 @@ interface Numbers {
   count(n: number, name: string): number
 }
 
-/** `+{add}` coins, `×{mul}` and `+{mul}%` factors, `{back}` anything counted; `.each`, `.base` and `.grow` are parts of a number. */
-const slot = /(\+|×)?\{(\w+)(?:\.(each|base|grow))?\}(%)?/g
+/** `+{add}` coins, `×{mul}` and `+{mul}%` factors, `{back}` anything counted; `.each`, `.base`, `.grow` and `.then` are parts of a number. */
+const slot = /(\+|×)?\{(\w+)(?:\.(each|base|grow|then))?\}(%)?/g
 /** What only makes sense at a table: `(now +60)`. */
 const nowOnly = / ?\(now[^()]*\)/g
+/** `{beads} more bead(s)`: one bead, two beads. */
+const plural = /(\d[\d,.]*)([^\d.]*?)\(s\)/g
 const hasCoins = /\+\{\w+\}(?!%)/
 
 /** This trick at this table, as if it were played now. */
@@ -141,18 +143,21 @@ function fill(template: string, numbers: Numbers, money: Money): string {
     // A number that is typed in: coins of a rule, which has no names for its numbers.
     const num: Num = /^\d/.test(name) ? Number(name) : numbers.get(name)
     if (kind === '×' || percent) return factorText(numbers, num, part, percent !== undefined)
-    const write = (n: number, one: boolean): string => (kind ? `+${money(Math.round(numbers.coins(n, one)))}` : `${numbers.count(n, one ? '' : name)}`)
-    if (part) return !kind && partOf(num, part) % 1 ? short(partOf(num, part)) : write(partOf(num, part), true)
+    const write = (n: number, one: boolean): string => {
+      if (kind) return `+${money(Math.round(numbers.coins(n, one)))}`
+      return one && n % 1 ? short(n) : `${numbers.count(n, one ? '' : name)}`
+    }
+    if (part) return write(partOf(num, part), true)
     const value = numbers.value(num)
     if (value !== undefined) return write(value, false)
     // Nothing to count on: +25 × [glass], [closer] 1 + [doubt].
     const { base = 0, each = 0, sign } = counted(num)
     const many = !kind && each === 1 ? `[${sign}]` : `${write(each, true)} × [${sign}]`
     return base ? `${write(base, true)} ${kind ? many.replace('+', '+ ') : `+ ${many}`}` : many
-  })
+  }).replace(plural, (_, n: string, thing: string) => `${n}${thing}${n === '1' ? '' : 's'}`)
 }
 
-type Part = 'each' | 'base' | 'grow'
+type Part = 'each' | 'base' | 'grow' | 'then'
 const counted = (num: Num): Exclude<Num, number> => (typeof num === 'number' ? { base: num } : num)
 const partOf = (num: Num, part: Part): number => counted(num)[part] ?? 0
 

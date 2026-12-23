@@ -1,15 +1,16 @@
 import { beadsLeft, growHand } from './beads.ts'
 import { draught, flipTop, inHand, moveCard, newCard, newHand, reshuffle, typesOf } from './cards.ts'
 import { dice, roll } from './chance.ts'
+import { clone } from './clone.ts'
 import type { Num, Rule } from './defs.ts'
 import type { Emit, Pile, Place } from './events.ts'
 import { autoPick, feet, lastPlayed, once } from './play.ts'
 import { pile, refill } from './piles.ts'
 import { add, change, inflation, multiply, priceOf, setCap, setPrice } from './price.ts'
 import { customerDef, ribbonDef, ruleOf, trickDef } from './registry.ts'
-import { lastTile, lengthen, runnerChanged, shiftNumbers } from './runner.ts'
+import { lastTile, lengthen, runnerChanged, shiftNumbers, shuffleNumbers } from './runner.ts'
 import type { Actor, By, Card, Haggle, Mem, Played, RunState, Stream, TrickType } from './types.ts'
-import { goOut, moveOther, step, walkTo } from './walk.ts'
+import { moveOther, send, step } from './walk.ts'
 
 /** The trick that is happening right now. Lives only as long as it happens. */
 export interface Now {
@@ -18,6 +19,8 @@ export interface Now {
   readonly pick: readonly number[]
   /** Every number is this many times as strong: 0.5 at half strength. */
   readonly strength: number
+  /** The part of it that does not come from the ribbon. */
+  readonly power: number
   /** Steps back are left out. */
   readonly noBack: boolean
   /** Flipped in a handshake. */
@@ -33,7 +36,8 @@ const noRule: Rule = {}
 /** What a number is worth when it has grown so often, with whatever is counted for it at this table. */
 export function valueOf(num: Num, grown: number, t: Hand): number {
   if (typeof num === 'number') return num
-  const { base = 0, each = 0, per, grow = 0, pow } = num
+  const { base = 0, each = 0, per, grow = 0, pow, when, then = 0 } = num
+  if (when?.(t)) return then
   if (pow) return each ** per!(t)
   return base + (per ? each * per(t) : 0) + grow * grown
 }
@@ -77,7 +81,7 @@ export class Hand {
   forTrick(card: Card, pick: readonly number[], strength = 1, noBack = false, flipped: '' | 'feet' | 'text' = ''): Hand {
     const now: Now = {
       card, pick, noBack, types: typesOf(card), flipped: flipped !== '', feet: flipped === 'feet', crowd: true,
-      strength: strength * ((card.ribbon && ribbonDef(card.ribbon).strength) || 1),
+      power: strength, strength: strength * ((card.ribbon && ribbonDef(card.ribbon).strength) || 1),
     }
     return new Hand(this.run, this.emit, { by: `trick:${card.id}`, mem: {}, until: 'haggle' }, noRule, now)
   }
@@ -127,6 +131,12 @@ export class Hand {
   }
   private num(n: number | string): number { return typeof n === 'string' ? this.n(n) : n }
   private get strength(): number { return this.now?.strength ?? 1 }
+  /** What a trick would do if it happened now, tried on a copy. */
+  wouldBe(uid: number, pick: readonly number[] = []): { price: number; tile: number; out: boolean } {
+    const h = new Hand(clone(this.run), undefined, this.actor)
+    once(h, h.s.cards[uid]!, pick, { n: 1, of: 1 })
+    return { price: h.price, tile: h.tile, out: h.s.out }
+  }
   /** Whole things: steps, glasses, tricks. At half strength rounded up. */
   whole(n: number | string): number {
     const x = this.num(n) * this.strength
@@ -162,10 +172,10 @@ export class Hand {
   }
   closer(n: number | string): void { if (this.live) step(this, this.whole(n), -1, this.now ? 'trick' : this.why) }
   /** To a tile, from wherever they are. */
-  go(tile: number): void { if (this.live) walkTo(this, Math.max(0, Math.min(this.lastTile, tile)), this.now ? 'trick' : this.why) }
+  go(tile: number): void { if (this.live) send(this, Math.max(0, Math.min(this.lastTile, tile)), this.now ? 'trick' : this.why) }
   home(): void { this.go(0) }
   /** Out of the door, and nobody stops them. */
-  out(): void { if (!this.mute) goOut(this, 'trick') }
+  out(): void { if (!this.mute) send(this, this.lastTile + 1, this.now ? 'trick' : this.why) }
   /** They wait for one more trick on the doorstep. */
   wait(): void { if (!this.mute) this.s.waiting = false }
   /** Customers made of two: from now on the other one is moved. */
@@ -192,6 +202,8 @@ export class Hand {
 
   lengthen(): void { if (!this.mute) lengthen(this) }
   shift(by: number): void { if (!this.mute) shiftNumbers(this, by) }
+  /** The numbers are dealt out anew, any one to any tile. */
+  shuffleNumbers(): void { if (!this.mute) shuffleNumbers(this) }
   /** Changes numbers directly; what they carry is looked up again. */
   runner(change: (tiles: Haggle['runner']) => void): void {
     if (this.mute) return
@@ -254,6 +266,15 @@ export class Hand {
     s.strings[s.string] = to
     if (this.emit && to !== from) this.emit({ e: 'beads', string: s.string, from, to, by: this.by })
   }
+  /** This string is the last one; those after it are taken away. */
+  lastString(): void {
+    if (this.mute) return
+    const { strings, string } = this.s
+    while (strings.length > string + 1) {
+      const from = strings.pop()!
+      if (this.emit) this.emit({ e: 'beads', string: strings.length, from, to: 0, by: this.by })
+    }
+  }
   /** One more string at the end. */
   string(beads: number): void {
     if (this.mute) return
@@ -308,6 +329,12 @@ export class Hand {
   repeat(played: Played | undefined, way: { strength?: number; noBack?: boolean } = {}): void {
     if (played && !this.mute) once(this, this.s.cards[played.uid]!, played.pick, { n: 1, of: 1, ...way })
   }
+  /** This trick happens so many more times, in the same way. */
+  again(n: number | string): void {
+    if (this.mute || !this.now) return
+    const { card, pick, power, noBack } = this.now
+    for (let i = this.whole(n); i > 0; i--) once(this, card, pick, { n: 1, of: 1, strength: power, noBack })
+  }
   /** A trick happens from wherever it is, without being played. */
   happen(uid: number): void {
     const card = this.s.cards[uid]!
@@ -320,7 +347,13 @@ export class Hand {
     if (this.mute) return
     const { held } = this.s
     this.s.held = []
-    for (const { uid, pick, times } of held) for (let n = 1; n <= times; n++) once(this, this.s.cards[uid]!, pick, { n, of: times })
+    for (const { uid, pick, times, grown } of held) {
+      const card = this.s.cards[uid]!
+      const now = card.grown
+      card.grown = grown
+      for (let n = 1; n <= times; n++) once(this, card, pick, { n, of: times })
+      card.grown = now
+    }
   }
   /** The rule of this trick stays on the table: with this customer, or on this string. */
   stays(until: 'haggle' | 'string' = 'haggle'): void {
@@ -331,12 +364,21 @@ export class Hand {
 
   // ---- people
 
+  /** In `setup`: they also have the habit of another customer, moves included. */
+  habit(id: string): void {
+    const actor: Actor = { by: `cust:${id}`, mem: {}, until: 'haggle' }
+    this.s.actors.splice(1, 0, actor)
+    const h = this.of(actor)
+    h.rule.setup?.(h)
+  }
   /** The owner of a rule shows that it was them. */
   acts(): void { if (this.emit) this.emit({ e: 'rule', by: this.by }) }
   /** One step toward the soft spot. */
   soft(n = 1): void { this.softTo(this.s.soft.now + n) }
   softTo(n: number): void {
-    const { soft } = this.s
+    const { soft, cust } = this.s
+    // A borrowed habit does not touch the soft spot of somebody else.
+    if (this.by.startsWith('cust:') && this.by !== `cust:${cust}`) return
     const now = Math.max(0, Math.min(soft.goal, n))
     if (now === soft.now) return
     soft.now = now

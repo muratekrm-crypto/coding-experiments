@@ -1,8 +1,8 @@
 import { act } from './act.ts'
-import { customerHand, moveOf, whoSkips } from './beads.ts'
+import { moveOf, movers, whoSkips } from './beads.ts'
 import { clone } from './clone.ts'
 import type { Emit, GameEvent } from './events.ts'
-import { plainHand } from './hooks.ts'
+import { owners, plainHand } from './hooks.ts'
 import { priceOf } from './price.ts'
 import { customerDef } from './registry.ts'
 import type { Action, By, RunState } from './types.ts'
@@ -101,6 +101,8 @@ export function homePrice(run: RunState): number {
 
 export interface MoveInfo {
   string: number
+  /** Whose habit it is: `cust:looker`, or somebody else's if they have more than their own. */
+  by: By
   sign: string
   n: number
   say: string
@@ -117,10 +119,14 @@ export interface MoveInfo {
 export function moveInfo(run: RunState): MoveInfo[] {
   const s = run.haggle!
   const shows = Math.min(customerDef(s.cust).shows ?? 1, s.strings.length - s.string)
-  return Array.from({ length: shows }, (_, i) => oneMove(run, s.string + i))
+  const own = Array.from({ length: shows }, (_, i) => oneMove(run, s.string + i, 0))
+  const [first, ...later] = own
+  const borrowed = movers(plainHand(run, undefined)).slice(1).map((_, i) => oneMove(run, s.string, i + 1))
+  return [first!, ...borrowed, ...later]
 }
 
-function oneMove(run: RunState, string: number): MoveInfo {
+/** The move of the `who`th habit at the end of a string. The habits before it have moved then. */
+function oneMove(run: RunState, string: number, who: number): MoveInfo {
   const copy = clone(run)
   const s = copy.haggle!
   const here = s.string === string
@@ -133,15 +139,17 @@ function oneMove(run: RunState, string: number): MoveInfo {
   listen((event, stop) => {
     if (hidden.has(event.e)) {
       sure = false
-      stop()
+      if (info) stop()
     }
     if (event.e === 'walk' && event.who === s.who) to = event.to
     if (event.e === 'leave') leaves = true
   }, (emit) => {
-    const owner = customerHand(plainHand(copy, emit))
+    const all = movers(plainHand(copy, emit))
+    if (!skipped) for (const before of all.slice(0, who)) moveOf(before, string).do(before)
+    const owner = all[who]!
     const move = moveOf(owner, string)
     const { sign, say = '', n = 0, odds = [] } = move
-    info = { string, sign, say, n: typeof n === 'function' ? n(owner) : n, odds: typeof odds === 'function' ? odds(owner) : odds }
+    info = { string, by: owner.by, sign, say, n: typeof n === 'function' ? n(owner) : n, odds: typeof odds === 'function' ? odds(owner) : odds }
     if (!skipped) move.do(owner)
   })
   if (!info) throw new Error('a move may not depend on chance before it is made')
@@ -156,4 +164,12 @@ export function doorstep(run: RunState): { leaves: boolean; stops: By } | null {
   let stops = ''
   stepOut(plainHand(copy, (event) => { if (event.e === 'blocked') stops = event.by }))
   return { leaves: s.out, stops }
+}
+
+/** The next tricks of the pile that lie open before you, the next one first (the Fortune Teller's gift). */
+export function openPile(run: RunState): number[] {
+  const s = run.haggle
+  if (!s || s.phase === 'done') return []
+  const open = Math.max(0, ...owners(plainHand(run, undefined), 'sees').map((owner) => owner.rule.sees!(owner)))
+  return open ? s.pile.slice(-open).reverse() : []
 }

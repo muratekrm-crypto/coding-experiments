@@ -67,6 +67,8 @@ export interface Held {
   uid: number
   pick: readonly number[]
   times: number
+  /** What it had grown to when it was played. */
+  grown: number
 }
 
 /** What waits for the next thing that fits. */

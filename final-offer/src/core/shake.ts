@@ -9,7 +9,7 @@ import { trickDef } from './registry.ts'
 import { sell } from './sale.ts'
 import { clone } from './clone.ts'
 import { PAY_STEP, PULL, SAFE, SHAKE_CAP } from './tune.ts'
-import type { Card, RunState } from './types.ts'
+import type { By, Card, RunState } from './types.ts'
 import { step } from './walk.ts'
 
 /** A trick that would break the grip, and where it would take them. */
@@ -33,6 +33,8 @@ export interface Breakers {
 
 /** The next shake, before anybody decides. */
 export interface ShakeOdds extends Breakers {
+  /** Dice will fall when the hands meet (the Suitcase): `gain` and `price` do not know yet what they do. */
+  unsure: boolean
   /** Share of the price it pays if it holds, how much that is, and the price then, if the trick itself changes nothing. */
   r: number
   gain: number
@@ -46,9 +48,11 @@ export function meet(h: Hand): void {
 }
 
 /** The price is remembered, and everything becomes one pile. */
-function join(h: Hand): void {
+function join(h: Hand, everybody = owners(h, 'hands')): void {
   const { s } = h
-  for (const owner of owners(h, 'hands')) owner.rule.hands!(owner)
+  for (const owner of everybody) owner.rule.hands!(owner)
+  s.looks = []
+  s.grab = false
   s.marks.more = []
   s.marks.quick = 0
   s.held = []
@@ -167,13 +171,33 @@ function shakePay(h: Hand, odds: Breakers, n = h.s.shook!.shakes): PayBend {
 
 const shareOf = (pay: PayBend): number => pay.r * (1 + pay.more) * pay.times
 
+const chance = Symbol('chance')
+
+/** Does somebody roll dice when the hands meet? Tried on a copy, and nobody hears what they show. */
+function rolls(run: RunState, by: By): boolean {
+  const h = plainHand(clone(run), (event) => { if (event.e === 'dice') throw chance })
+  try {
+    for (const owner of owners(h, 'hands')) if (owner.by === by) owner.rule.hands!(owner)
+    return false
+  } catch (e) {
+    if (e !== chance) throw e
+    return true
+  }
+}
+
 /** What the next shake would be; during the talk, what the first one would be if you took their hand now. */
 export function shakeOdds(run: RunState): ShakeOdds {
   const h = plainHand(clone(run), undefined)
-  if (h.s.phase !== 'shake') join(h)
+  let unsure = false
+  if (h.s.phase !== 'shake') {
+    const all = owners(h, 'hands')
+    const sure = all.filter((owner) => !rolls(run, owner.by))
+    unsure = sure.length < all.length
+    join(h, sure)
+  }
   const odds = findBreakers(h.run)
   const pay = shakePay(h, odds, h.s.shook!.shakes + 1)
   const r = shareOf(pay)
   const gain = r * (pay.whole ? priceOf(h.s) : h.s.shook!.price)
-  return { ...odds, r, gain, price: Math.round(priceOf(h.s) + gain) }
+  return { ...odds, unsure, r, gain, price: Math.round(priceOf(h.s) + gain) }
 }

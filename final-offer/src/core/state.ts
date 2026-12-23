@@ -51,7 +51,7 @@ export function startHaggle(run: RunState, cust: string, goods: string, emit?: E
     runner, sill: runner.length - 1, carpets: 0, tile: customer.at ?? 0, other: customer.two?.at ?? 0, who: 0, carried: 0,
     reach: customer.reach ?? keeper?.reach ?? REACH,
     strings: [...(customer.strings ?? STRINGS)], string: 0, bead: 0, waiting: false,
-    cards: run.deck.map(cardOf), pile: [], hand: [], discard: [], gone: [], pocket: [], inPlay: -1, takes: 0,
+    cards: run.deck.map(cardOf), pile: [], hand: [], discard: [], gone: [], pocket: [], inPlay: -1, takes: -1,
     handSize: customer.hand ?? keeper?.hand ?? HAND, freeSwallows: FREE_SWALLOWS,
     glasses: 0, empties: 0, onlookers: 0, extras: 0,
     actors: actorsFor(run, cust, goods),

@@ -1,3 +1,4 @@
+import { shuffle } from './chance.ts'
 import type { Hand } from './hand.ts'
 import { CARPET_STEP, NEXT_TILE, TILES } from './tune.ts'
 import type { Haggle, Tile } from './types.ts'
@@ -12,6 +13,9 @@ export const lastTile = (s: Haggle): number => s.runner.length - 1
 export function valueAt(s: Haggle, tile: number): number {
   return s.runner[tile]?.x ?? tile - TILES.length + NEXT_TILE + s.carpets * CARPET_STEP
 }
+
+/** The value of a tile so much farther; never less than their own number, wherever rules have put the others. */
+export const fartherValue = (s: Haggle, tile: number, farther: number): number => Math.max(valueAt(s, tile), valueAt(s, tile + farther))
 
 /** They carry the best number they have passed that is still there. */
 export function carryBest(h: Hand): void {
@@ -53,6 +57,15 @@ export function shiftNumbers(h: Hand, by: number): void {
   const [counter, ...numbers] = h.s.runner
   const n = numbers.length
   h.s.runner = [counter!, ...numbers.map((_, i) => numbers[(((i - by) % n) + n) % n]!)]
+  runnerChanged(h)
+}
+
+/** Every number goes to any tile but the counter. */
+export function shuffleNumbers(h: Hand): void {
+  const [counter, ...numbers] = h.s.runner
+  // Told as chance, so that no forecast shows the new order before it is there.
+  if (h.emit) h.emit({ e: 'dice', n: numbers.length, got: 0, by: h.by })
+  h.s.runner = [counter!, ...shuffle(h.run, 'table', numbers)]
   runnerChanged(h)
 }
 

@@ -1,11 +1,11 @@
 import { takeBeads } from './beads.ts'
-import { fill, newHand } from './cards.ts'
+import { newHand } from './cards.ts'
 import type { Emit } from './events.ts'
 import type { Hand } from './hand.ts'
 import { plainHand } from './hooks.ts'
 import { callFull, callHalf, lastCall } from './last.ts'
 import { favourCost, mayReach, maySell, picks, usable } from './legal.ts'
-import { lookedAt, play, swallow, take } from './play.ts'
+import { lookedAt, play, swallow, take, yourTurn } from './play.ts'
 import { endRun, giveSeat, lose, sell, thank } from './sale.ts'
 import { meet, shake, shakeOn } from './shake.ts'
 import { startHaggle } from './state.ts'
@@ -23,7 +23,7 @@ export function act(run: RunState, action: Action, emit?: Emit): void {
   if (!done) throw illegal(run, action)
   if (s.dizzy) sell(h, 'dizzy')
   else if (s.out) lastCall(h, 'door')
-  else if (s.phase === 'talk') fill(h)
+  else if (s.phase === 'talk') yourTurn(h)
 }
 
 /** Returns false if this is not the time for it. */

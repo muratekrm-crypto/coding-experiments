@@ -15,9 +15,10 @@ Working examples: `tests/core/fixtures/everyday.ts` (tricks, ten customers, good
 ```
 
 - **Every number has a name in `n`**, and operations take the name: `t.add('add')`. So the card shows what will happen, and half strength or a Loose Thread bend the same number.
-- A number is plain, or counted: `{ base, each, per }` is `base + each × per(t)`; `{ each: 1.15, per, pow: true }` is `1.15 ^ per(t)`; `grow: 30` adds 30 for every time the trick has grown.
+- A number is plain, or counted: `{ base, each, per }` is `base + each × per(t)`; `{ each: 1.15, per, pow: true }` is `1.15 ^ per(t)`; `grow: 30` adds 30 for every time the trick has grown; `{ base: 40, when: (t) => …, then: 120 }` is 120 as long as `when` is true (its parts: `+{add.base}`, `+{add.then}`).
 - **Two ways to say it**, for tricks, habits, soft spots, gifts and goods alike. `line` is for looking at: numbers and cut signs (`view-howto.md` lists them), as few words as possible, two spaces between two things. `text` is for reading: complete sentences, literally true, corner cases included, one word per thing. Numbers are never typed into either of them if they have a name in `n`.
 - In both: `+{add}` is written as coins of this moment; `×{mul}` is a factor, and one below 1 comes out as `−20%`; `+{mul}%` is the same factor as `+10%`; `{back}` and everything else is counted. Parts of a number: `+{add.each}` is what one of the counted things brings, `{closer.base}` what is there without any, `+{add.grow}` and `{mul.grow}` what it grows by. "+10% for each extra" is `{ base: 1, each: 0.1, per, sign: 'extra' }` and `+{mul.each}% for each extra (now +{mul}%)`.
+- `{beads} more bead(s)` becomes "1 more bead" or "2 more beads".
 - Steps are called `back` and `closer` in `n`: then the card also shows what rules make of them (the Shy One's extra step).
 - A bracket that begins with `(now` disappears where there is no table (shop, album), and a counted number becomes `+20 × [tile]`, `[closer] 1 + [doubt]` or `×1.15 each [home]` there. So every counted number needs its `sign`.
 - `describe` answers as if the trick were played now, so "for each trick played on this string" counts the trick itself, on the card and when it happens.
@@ -48,6 +49,7 @@ Working examples: `tests/core/fixtures/everyday.ts` (tricks, ten customers, good
 | happens one more time | `times`: `p.times++` (also for flipped tricks; `p.flipped` tells) |
 | half the coins, 50% more, +5 each | `coin`: `c.times *= 0.5`, `c.share += 0.5`, `c.flat += 5` |
 | 1 step more, 1 shorter, turned round | `steps`: `s.n`, `s.dir`, and `s.why` (trick, rule, move, pull) |
+| does not come when called, cannot be sent anywhere | `goes`: `g.to = h.tile` (also for `home` and `out`; `g.why` as in `steps`) |
 | is Quick, takes 1 bead more | `beads`: `b.n = 0`, `b.n++` |
 | after a trick; three types in a row | `afterTrick` with `h.history`, `h.onString` |
 | when a glass is emptied; glasses stay full | `glass`; `glassStays` |
@@ -64,7 +66,10 @@ Working examples: `tests/core/fixtures/everyday.ts` (tricks, ten customers, good
 | a break holds; no "sold" yet | `broke`; `maySell` |
 | a shout pays more; the haggle goes on | `lastCall` (change `h.s.last`); `back` |
 | when it is sold; after every sale | `sold` (may still change the price); `over` |
+| you always see the next trick of the pile | `sees`: how many |
 | a button | `use`, and `usable` for when |
+| they also have the habit of another customer | `setup` with `h.habit('critic')`: rule and moves |
+| this string is the last one | `h.lastString()` in a move or in `stringEnd` |
 | the rent | `rent`, a plain function: there is no table yet |
 
 ## Traps
@@ -74,6 +79,7 @@ Working examples: `tests/core/fixtures/everyday.ts` (tricks, ten customers, good
 - **Use operations, not the state**, for everything that happens during a haggle: only they are silent in a handshake, are told to the stage and wake other rules. Reading `h.s` is always fine; writing to it is for `setup`.
 - **Chance** comes from `h.dice(6)`, `h.chance(0.25)` and `h.flip()`. The forecast stops there, so nothing hidden leaks.
 - A rule of a ribbon has no memory; use `h.first` ("the first time you play it on each customer").
+- `t.again(2)`: this trick happens two more times, in the same way. `h.wouldBe(uid)`: price, tile and `out` if a trick happened now, tried on a copy.
 - `t.last()` is the trick before this one, never a repeater. `t.repeat(t.last(), { strength: 0.5 })`, `{ noBack: true }`.
 
 ## Tests

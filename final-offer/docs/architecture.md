@@ -51,7 +51,8 @@ act(run, action, emit?): void       // mutates run; throws on an illegal action
 legal(run): Action[]                // never empty until phase 'end'
 clone(run): RunState                // about 1 µs; also the way to look ahead
 preview(run, action): Preview       // see 3.6
-moveInfo(run): MoveInfo[]           // the announced move, and the next ones if the customer shows them
+moveInfo(run): MoveInfo[]           // the announced move, those of borrowed habits, and the next ones if the customer shows them
+openPile(run): number[]             // tricks of the pile that lie open before the player (the Fortune Teller's gift)
 doorstep(run)                       // null, or whether the next bead sends them off and who stops them
 homePrice(run): number              // the price if they came home now
 shakeOdds(run): ShakeOdds           // breakers with names and tiles, pay, price; during the talk: of the first shake
@@ -120,13 +121,13 @@ const phone: CustomerDef = { id: 'phone', name: 'The Man on the Phone', day: 0, 
 
 Everything that bends the rules is a **Rule**: an object with optional hooks. Customers' habits, goods, gifts, shopkeepers, seasons, ribbons and lasting tricks all use the same type:
 
-`setup, start, stringStart, beforeTrick, times, coin, steps, beads, afterTrick, swallow, glassStays, glass, pass, tile, leave, bring, home, price, fell, bead, silent, move, moved, stringEnd, drawn, gone, hands, pay, hold, broke, maySell, lastCall, back, sold, over, usable, use, rent`
+`setup, start, stringStart, beforeTrick, times, coin, steps, goes, beads, afterTrick, swallow, glassStays, glass, pass, tile, leave, bring, home, price, fell, bead, silent, move, moved, stringEnd, drawn, gone, hands, pay, hold, broke, sees, maySell, lastCall, back, sold, over, usable, use, rent`
 
 A trick and a rule both speak through a **Hand** (`t`, `h`): the table to read, and operations to act. It holds no state; the memory of a rule is `h.mem` (this customer) and `h.keep` (the run). A rule that acts calls `h.acts()` first, so that its owner hops on the stool and the receipt names them.
 
 ### 3.6 Seeing ahead
 
-Every question about the future is answered on a `clone`, so hooks may do whatever they like. `preview` listens to the events of the copy and stops at the first one that chance or a hidden trick decides (`dice`, `flip`, `look`): it can say *that* it is unsure from there on, never what will come. It tells two spots, `now` (the trick is over) and `then` (beads and the customer's move, too), each with the price if they came home from there; who stops them, whether they leave, come home for ×n, or shake hands. Rules therefore take chance only from `h.dice`, `h.chance` and `h.flip`.
+Every question about the future is answered on a `clone`, so hooks may do whatever they like. `preview` listens to the events of the copy and stops at the first one that chance or a hidden trick decides (`dice`, `flip`, `look`): it can say *that* it is unsure from there on, never what will come. It tells two spots, `now` (the trick is over) and `then` (beads and the customer's move, too), each with the price if they came home from there; who stops them, whether they leave, come home for ×n, or shake hands. Rules therefore take chance only from `h.dice`, `h.chance`, `h.flip` and `h.shuffleNumbers`. `shakeOdds` leaves out whoever rolls dice when the hands meet, and says so (`unsure`).
 
 ## 4. The app
 
