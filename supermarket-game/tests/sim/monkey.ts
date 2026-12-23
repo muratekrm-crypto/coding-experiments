@@ -6,7 +6,8 @@
  * has to have happened at least once, so that the test proves that it got that far (`proof`).
  */
 import { expect } from 'vitest';
-import { furniture, lines, products, rooms } from '../../src/data/index';
+import { furniture, groups, lines, products, rooms } from '../../src/data/index';
+import { kinds, type KindId } from '../../src/data/kinds';
 import { usualClerk } from '../../src/data/tills';
 import type { FurnitureKind, ProductId, RoomId } from '../../src/data/types';
 import { PIECES } from '../../src/shared/coins';
@@ -196,8 +197,9 @@ const days: Tribe = {
 
 const tills: Tribe = {
   name: 'tills',
-  makers({ sim, dice, by, body, shopper, some }) {
+  makers({ sim, dice, by, body, shopper, some, slot }) {
     const all = Object.values(sim.state.tills);
+    const paying = all.flatMap(({ visits }) => visits).filter(({ stage }) => stage !== 'goods' && stage !== 'goodbye');
     const till = some(all, undefined);
     const at = till?.id ?? 9999;
     const unit = some(all.flatMap(({ belt, visits }) => [...belt, ...visits.flatMap(({ rung }) => rung)]), undefined)?.id ?? 77_777;
@@ -209,6 +211,8 @@ const tills: Tribe = {
       [6, () => ({ type: 'till.enter', till: at, by, ...(chance(dice, 0.3) ? { clerk: { ...usualClerk, mistakes: 0.3 } } : {}) })],
       [1.5, () => ({ type: 'till.leave', by: who })],
       [0.7, () => ({ type: 'till.quit', by: body() })],
+      // One thing more while the money is counted.
+      [paying.length > 0 ? 4 : 0, () => ({ type: 'slot.take', slot: slot(), by: pick(dice, paying).customer, into: 'basket' })],
       [40, () => (right ? { ...right, by: who } : { type: 'till.scan', unit, by: who })],
       [4, () => ({ type: 'till.scan', unit, by: who })],
       [3, () => ({ type: 'till.weigh', unit, as: some(products.all.filter(({ loose }) => loose).map(({ id }) => id), 'moon_cheese'), by: who })],
@@ -330,8 +334,27 @@ const music: Tribe = {
   },
 };
 
+/** People who come by themselves, and some more. The other tribes push them about, fill their hands and move the shelves. */
+const shoppers: Tribe = {
+  name: 'shoppers',
+  makers({ sim, dice, some }) {
+    const kind = () => some<string>(kinds.all.map(({ id }) => id), 'ghost') as KindId;
+    const need = () => ({ group: some(groups.all.map(({ id }) => id), 'moonlight'), units: int(dice, chance(dice, 0.05) ? 0 : 1, 3) });
+    const more = () => ({
+      ...(chance(dice, 0.3) ? { needs: Array.from({ length: int(dice, 0, 4) }, need) } : {}),
+      ...(chance(dice, 0.2) ? { money: int(dice, -1, 600) * (chance(dice, 0.9) ? 5 : 3) } : {}),
+    });
+    return [[Object.keys(sim.state.shoppers).length < 3 ? 4 : 0, () => ({ type: 'shopper.send', kind: kind(), luck: int(dice, 0, 1e6), ...more() })]];
+  },
+  proof: {
+    'noticed something': ({ type }) => type === 'shopper.noticed',
+    'said something': ({ type }) => type === 'shopper.remarked',
+    'went home without something': (event) => event.type === 'shopper.left' && event.without.length > 0,
+  },
+};
+
 /** Everybody. Where several say where to stand, the first one is right. */
-export const tribes: readonly Tribe[] = [tills, goods, house, trade, days, walkers, music];
+export const tribes: readonly Tribe[] = [tills, goods, house, trade, days, walkers, music, shoppers];
 
 /* ------------------------------------------------------------------ the run */
 
@@ -347,7 +370,8 @@ export interface Run {
 /** Lives through it, complains about whatever is wrong, and returns how often everything in `proof` has happened. */
 export function letLoose({ seed, preset, bot, commands, isFine = false }: Run): Map<string, number> {
   const dice = createRng(seed, 'monkey');
-  const sim = createSim({ seed, ...presets[preset].game, bot, cash: 200_000 }, { systems: withOutside, record: true });
+  // Few people by themselves: nobody serves here for long, and a full shop takes its time.
+  const sim = createSim({ seed, ...presets[preset].game, bot, visitors: 0.25, cash: 200_000 }, { systems: withOutside, record: true });
   sim.do({ type: 'clock.pace', pace: 60 });
   const reload = () => loadSim(JSON.parse(JSON.stringify(sim.state)), { systems: withOutside });
   const answers = new Map<string, number>();

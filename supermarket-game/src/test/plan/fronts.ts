@@ -8,12 +8,15 @@ import { cartonsInRacks, frontOf, slotId, type Carton, type Piece, type Slot } f
 import type { WorldState } from '../../sim/types';
 import { EYE_CROUCHED, EYE_STANDING } from '../../sim/systems/player';
 import { markOf } from './goods';
+import type { FrontSlot } from './layers';
 import { createPen, writeText, type Box, type Pen } from './pen';
 
 const SIDES = ['front', 'right', 'back', 'left'];
 /** Pixels between two of them, and for the name above each. */
 const MARGIN = 18;
 const HEADING = 30;
+/** Metres below a board for its label. */
+const LABEL = 0.1;
 /** Pixels per metre: the first one with which all of them fit, or else the last. */
 const SCALES = [118, 96, 80, 64, 50];
 
@@ -25,8 +28,8 @@ interface View {
   w: number;
 }
 
-/** Returns how far down they reach. */
-export function drawFronts(sheet: CanvasRenderingContext2D, box: Box, { shop }: WorldState): number {
+/** `over` draws over every slot. Returns how far down they reach. */
+export function drawFronts(sheet: CanvasRenderingContext2D, box: Box, { shop }: WorldState, over: readonly ((pen: Pen, slot: FrontSlot) => void)[]): number {
   const inRacks = cartonsInRacks(shop);
   const views = Object.values(shop.furniture).flatMap((piece): View[] => {
     const spec = furniture.get(piece.kind);
@@ -41,6 +44,7 @@ export function drawFronts(sheet: CanvasRenderingContext2D, box: Box, { shop }: 
     writeText(sheet, w * page.scale > 100 ? `${piece.id} ${spec.name}` : `${piece.id}`, x, y + 6, { align: 'left', bold: true });
     if (spec.access.length > 1) writeText(sheet, SIDES[side] ?? '', x, y + 20, { align: 'left', size: 10, ink: 'clay' });
     drawFront(pen, piece, spec, side, w, inRacks);
+    if (over.length > 0) for (const slot of slotsOf(piece, spec, side)) for (const draw of over) draw(pen, slot);
   }
   const missing = views.length - page.places.length;
   if (missing > 0) writeText(sheet, `and ${missing} more`, box.x, page.bottom + 14, { align: 'left', ink: 'clay' });
@@ -81,6 +85,18 @@ function drawFront(pen: Pen, piece: Piece, spec: FurnitureSpec, side: number, w:
   for (const eye of [EYE_STANDING, EYE_CROUCHED]) {
     if (eye < spec.h) pen.path([{ x: -w / 2, z: -eye }, { x: w / 2, z: -eye }], { line: 'tomato', dash: [4, 3] });
   }
+}
+
+function slotsOf(piece: Piece, { h, levels = [] }: FurnitureSpec, side: number): FrontSlot[] {
+  return levels.flatMap((board, level) => {
+    const slots = board.side === side ? (board.slots ?? 0) : 0;
+    const above = Math.min(h, ...levels.filter((other) => other.side === side && other.y > board.y).map(({ y }) => y - LABEL));
+    const w = board.w / Math.max(1, slots);
+    return Array.from({ length: slots }, (_, index): FrontSlot => ({
+      id: slotId(piece.id, level, index),
+      area: { x: [index * w - board.w / 2, (index + 1) * w - board.w / 2], z: [-above, -board.y] },
+    }));
+  });
 }
 
 /** The farthest first; what stands further back is paler. */

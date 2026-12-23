@@ -50,7 +50,10 @@ export interface Gesture {
   start: number;
   /** Ticks it takes, or null if it goes on until something else begins. */
   duration: number | null;
-  /** The point it is about: what is looked at, reached for, talked to. */
+  /**
+   * The point it is about: what is looked at or reached for, the head of whoever is talked or waved to. `put` without
+   * one is into the own basket, or under the arm.
+   */
   target: { x: number; y: number; z: number } | null;
   /** `put`: where the others go that are in the same hand. */
   others?: { x: number; y: number; z: number }[];
@@ -66,7 +69,12 @@ export type GestureKind =
   | 'wave'
   | 'sigh'
   | 'kneel'
-  | 'sweep';
+  | 'sweep'
+  // Shrugs, scratches the head, looks at the watch, stands with folded arms.
+  | 'shrug'
+  | 'scratch'
+  | 'watch'
+  | 'fold';
 
 /**
  * What somebody holds, the player and all the others alike. What one works with is in the right hand. If that needs

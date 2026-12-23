@@ -6,7 +6,8 @@
  * A feature that keeps ids of products or furniture in a branch of its own adds a function to `parts`.
  */
 import { slotPacking } from '../data/fitting';
-import { departments, finishes, floors, fronts, furniture, lines, products, rooms } from '../data/index';
+import { departments, finishes, floors, fronts, furniture, groups, lines, products, rooms } from '../data/index';
+import { kinds } from '../data/kinds';
 import type { FurnitureKind, Ink, ProductId } from '../data/types';
 import { boxesOverlap } from '../shared/boxes';
 import { sorted } from '../shared/coins';
@@ -40,7 +41,7 @@ interface Fitting {
 type Part = (fitting: Fitting) => void;
 
 /** In this order: prices are asked for until the end. */
-const parts: Part[] = [fitRooms, fitFurniture, fitCartons, fitHands, fitTills, fitOrders, fitBooks, fitPrices];
+const parts: Part[] = [fitRooms, fitFurniture, fitCartons, fitHands, fitTills, fitShoppers, fitOrders, fitBooks, fitPrices];
 
 /** Changes the state in place. null if nothing had to go. */
 export function fit(state: WorldState, retired: Retired = retiredContent): Returned | null {
@@ -335,6 +336,33 @@ function closeTill({ state, giveBack }: Fitting, till: TillState): void {
   delete state.tills[till.id];
 }
 
+/**
+ * What is gone from the world is gone from their lists and minds. A slot that is gone needs nothing here: whoever
+ * remembers it finds something else there, as they would after a morning of moving shelves.
+ */
+function fitShoppers({ state }: Fitting): void {
+  // A shop from before there were any gets them when it is loaded.
+  const { shoppers = {}, looks = null, town = null, arrivals = null } = state as Partial<Pick<WorldState, 'shoppers' | 'looks' | 'town' | 'arrivals'>>;
+  const isGood = ({ product }: { product: ProductId | null }) => product === null || products.has(product);
+  for (const shopper of Object.values(shoppers)) {
+    if (!kinds.has(shopper.kind)) shopper.kind = kinds.all[0]?.id ?? shopper.kind;
+    const list = shopper.needs;
+    shopper.needs = list.filter((need) => groups.has(need.group) && isGood(need));
+    for (const need of shopper.needs) if (need.gone !== null && !products.has(need.gone)) need.gone = null;
+    const { aim, thought } = shopper;
+    for (const one of [aim, thought]) if (one) one.need = shopper.needs.findIndex((need) => need === list[one.need]);
+    if (aim && !isGood(aim)) shopper.aim = null;
+    if (thought && !isGood(thought)) shopper.thought = null;
+    shopper.wishes = shopper.wishes.filter(isGood);
+    shopper.passed = shopper.passed.filter((product) => products.has(product));
+    removeUnknown(shopper.seen);
+  }
+  for (const day of [looks?.today, looks?.yesterday]) if (day) removeUnknown(day.lists, groups);
+  if (looks) removeUnknown(looks.places, groups);
+  if (town) removeUnknown(town.prices, departments);
+  if (arrivals) arrivals.plan = arrivals.plan.filter(({ kind }) => kinds.has(kind));
+}
+
 function fitOrders({ state: { orders }, back }: Fitting): void {
   const isLine = (line: string) => lines.has(line);
   if (!orders.open.every(isLine)) orders.open = orders.open.filter(isLine);
@@ -368,9 +396,9 @@ function fitBooks({ state: { money, stats } }: Fitting): void {
 function fitPrices({ state: { prices } }: Fitting): void {
   removeUnknown(prices.market);
   removeUnknown(prices.tags);
-  for (const id of Object.keys(prices.rules)) if (!departments.has(id)) delete prices.rules[id];
+  removeUnknown(prices.rules, departments);
 }
 
-function removeUnknown(table: Record<ProductId, unknown>): void {
-  for (const id of Object.keys(table)) if (!products.has(id)) delete table[id];
+function removeUnknown(rows: Record<string, unknown>, known: { has(id: string): boolean } = products): void {
+  for (const id of Object.keys(rows)) if (!known.has(id)) delete rows[id];
 }

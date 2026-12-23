@@ -395,6 +395,12 @@ export function takeBag(c: SimContext, piece: Piece, till: TillState, visit: Vis
   c.emit('till.bagTaken', { till: till.id, customer: visit.customer, point: placeAtTill(piece, 'bag') });
 }
 
+/** Puts everything down on the counter and goes, without ever having been served. For minds that have waited long enough. */
+export function giveUpInLine(c: SimContext, piece: Piece, till: TillState, customer: number): void {
+  const goods = leaveGoods(c, till, customer).map(({ product }) => product);
+  if (goods.length > 0) c.emit('till.leftBehind', { till: till.id, customer, products: goods, point: placeAtTill(piece, 'bag') });
+}
+
 /** What somebody still holds that is not paid for stays on the counter, and so does their basket. */
 function leaveGoods(c: SimContext, till: TillState, customer: number): Unit[] {
   const units = inHandsOfCustomer(c.state, customer).map((unit) => ({ ...unit }));

@@ -12,7 +12,7 @@ import { presets } from '../../src/test/presets';
 import { cartonOf, eventsOf, goTo, must, pieceOf, refused, slotId, withOutside } from './shop-helpers';
 
 it('goes well', () => {
-  const sim = createSim({ seed: 1, ...presets.day1.game }, { systems: withOutside });
+  const sim = createSim({ seed: 1, visitors: 0, ...presets.day1.game }, { systems: withOutside });
   const { shop, player, money, clock } = sim.state;
   const until = (phase: Phase) => { while (clock.phase !== phase) sim.tick(); };
   const untilHour = (hour: number) => { while (clock.time < hour * HOUR) sim.tick(); };

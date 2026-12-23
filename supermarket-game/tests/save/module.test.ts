@@ -34,8 +34,9 @@ afterEach(() => void vi.restoreAllMocks());
 
 const paper: Module = { id: 'paper', init: (ctx) => void (ctx.ui = { slip: ({ text }: { text: string }) => said.push(text) } as never) };
 
+/** Nobody comes in who could keep the shop open after seven. */
 async function openPage(): Promise<App> {
-  const app = createApp({ modules: [paper, createSaving()], game: { seed: 1 }, settings: createSettings(null), root: {} as HTMLElement });
+  const app = createApp({ modules: [paper, createSaving()], game: { seed: 1, visitors: 0 }, settings: createSettings(null), root: {} as HTMLElement });
   await app.start();
   await app.ctx.save.goOn();
   return app;

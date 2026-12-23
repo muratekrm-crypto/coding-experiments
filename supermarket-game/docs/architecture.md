@@ -194,9 +194,58 @@ In the body, new at every tick and to be interpolated between two: `x, z`; `head
 
 On the plan: `?plan=grid,routes,queues,feet`, and `near:x:z:metres` to look closely. `node tools/lab-walking.mjs` plays whole days with a crowd without minds and reports jams, touches and speed.
 
-### 5.3 Attention
+### 5.3 Attention and minds
 
-Formula and factors as in `design.md` 2.1, all numbers in one table `src/data/attention.ts`. Sight is tested on the 0.25 m grid against the sight height of furniture and walls at the eye height of the person. Results feed `shopper.noticed` events and the daily `stats.looks` per slot and product, which the opera glasses and the day sheet read.
+Shoppers see only what somebody in their place could see, and what they see decides what they buy (`design.md` 2.1). What the numbers do to a day, and why they are as they are, is in `balance.md`.
+
+| Where | What |
+| --- | --- |
+| `data/attention.ts`, `minds.ts`, `wants.ts`, `kinds.ts` | every number: what catches the eye; how people decide, wait and judge, and how many come; how much each of the fifty groups is needed or tempting, and in which aisle people look for it; who comes |
+| `sim/look` | eyes without a mind: `look.ts` (`lookRound()`: every slot in sight of somebody, and how strongly it draws), `light.ts`, `why.ts` (the factors one by one), `kin.ts` (what belongs together), `pull.ts` (the window seen from the pavement), `report.ts` (what the tools show) |
+| `sim/mind` | a file for each thing a mind does: `person` (makes somebody), `plan` (what next, searching, asking), `round` (at which shelf), `sides` (where one stands before it, how far that is, who fits), `thought` (noticed: go there or not), `buy` (in front of the shelf), `price`, `choose`, `pay`, `outside` (the line before the door), `doors` (which one, and is there room inside), `visit` (basket, home), `say`, `score` |
+| `systems/attention.ts`, `minds.ts`, `arrivals.ts` | points twice a second; everybody's steps; the plan of the day |
+| `state/shoppers.ts`, `state/looks.ts` | `state.shoppers[id]`: list, money, what they are `doing`, what is in their eye. `state.looks`: floor, lists and visits of today and yesterday. `state.town`: reputation, and what people think of the prices |
+
+Everything in sight gets points: height × facings × order × display × light × distance and angle × doorway × appetite. They fade, and come again with the next look. Above a limit the goods are noticed (`shopper.noticed`); then the person thinks for a moment and decides with price, purse and list. A mind never uses what the person has not seen: `seen`, `need.known` and the yesterday of those who were `local` are all it has. All tastes and chances of a person follow from one number, `luck`: with the same numbers the same people come into another layout, so that two shops can be compared.
+
+| Event | When, and what for |
+| --- | --- |
+| `shopper.entered { kind, party }`, `shopper.turnedAway` | through the door; or not let in, and on they walk: after 14 s before a packed shop (less than 2.2 m² of floor for each), after 40 s in line beside the door, after five tries to get through it, or when the shop closes |
+| `shopper.noticed { product, slot, point, isWanted, child }` | something has caught an eye. `child`: the little one in the pram has pointed at it |
+| `shopper.remarked { key, product, group, slot, reason, point }` | says something. Keys in `data/text/remarks.keys.ts`. `reason` is one of `misses` in `state/looks.ts`, or null: behind a `not_found` what was to blame, behind `dear` that the purse is too small |
+| `shopper.asked { of, group, product }`, `shopper.helped { by, knows }` | asks somebody of the shop, 0 is the player, and has got an answer |
+| `shopper.paired { product, with, slot }` | has taken something because it goes with something else they have, want or saw |
+| `shopper.left { score, bought, cents, whims, needs, without, causes, seconds }` | out again: the whole visit. `without`: what they did not get, and why |
+| `basket.taken`, `basket.returned { piece }` | in passing, at the stack |
+
+**To be seen in the body.** `aim.slot` is where they are going; the hand holds the unit from the end of `reach` on.
+
+| Moment | Gesture, seconds, target |
+| --- | --- |
+| has noticed something; compares in front of it | `look` 0.7, the goods; the step slows |
+| takes a unit | `reach` 0.7, above 1.5 m 0.9, below 0.6 m 1.2 on one knee; the unit |
+| puts it into the basket or under the arm | `put` 0.6, up from the knee 1, the second of the same 0.4; no target |
+| too dear, with the thing in the hand | `look` 1, the own hand; then `put` back as long as `reach`, the slot |
+| too dear, without touching it, or stands with a pram before an aisle that is too narrow; gives up looking for something | `shrug` 1.7; `scratch` 2.6 |
+| asks | `talk` 1.6, the head of the other one |
+| in line, with 60, 35 and 12 % of the patience left | `watch` 2.4, `fold` 6, `sigh` 1.7 |
+| stuck on the way out: after half a minute folds the pram up and carries it, and in the end squeezes past sideways | none; `radius` goes from 0.5 to 0.28, and then to 0.14 |
+
+**For the tools of the player** everything is in `look/report.ts`, worked out from the state when it is asked for; in the evening it is about the day that is over. `reportOn(world, slot)` has the one word why these goods go as they go (`verdict`), all factors (1 is ordinary), whether there is room for prams, and the tally of the block of slots with the same product; `mostLookedAtNeverBought`, `darkestCorner`, `missedGoods`, `floorUse`, and for the glasses `views` (who looks where) and `inEyesOf(world, id)`. Counts per slot and product are in `state.stats`.
+
+**To add something**
+
+| What | Where |
+| --- | --- |
+| a person of the story | `shopper.send { kind, luck, needs, money }`, or `sendPerson(c, wish)`. In a need, `product` means only this one will do, and `known` is the slot where they expect it |
+| a kind of people, a pair of goods, a piece that shows goods well | a row in `kinds.ts`; `pairs` and `displays` in `attention.ts` |
+| something people do not like about a place (dirt, a smell) | a line in `nuisances` (`mind/places.ts`), and what it costs in `score.flaws` |
+| something that changes what everybody has an appetite for (weather, a headline) | a line in `moods` (`mind/appetite.ts`) |
+| something that changes the list, the aim, the wishes or the hands of somebody | raise `shopper.turn` with it: what they have eyes for is worked out only then. Whoever forgets it gets a game that goes on differently after a save, and `minds-save.test.ts` says so |
+| signs that say what stands where | `partOf()` in `look/kin.ts`: what people think a shelf is for |
+| goods in places without a shelf | `shelvesOf()` in `look/shelves.ts`; `LOOKING` in `systems/attention.ts` says while doing what people have eyes for goods |
+
+On the plan: `?plan=stock,gaze` (who looks where, at what, and what they want), `stock,looks` (how many noticed each slot and how much was sold from it, on the shelves themselves, and how the day went), `paths` (where people walked and stood). A layer may also draw on the fronts of the shelves (`front`) and have its say beside the plan (`notes`), see `src/test/plan/layers.ts`. `node tools/lab-attention.mjs` plays days without pictures and prints what each factor does; `--only light,price`, `--days 12`, `--set points.notice=6` to try a number.
 
 ### 5.4 The till
 

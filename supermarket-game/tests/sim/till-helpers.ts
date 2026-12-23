@@ -29,9 +29,9 @@ export function sellLoose(...ids: string[]): void {
   for (const id of ids) products.get(id).loose = true;
 }
 
-/** The slice on its second day, open, with the player behind the counter. */
+/** The slice on its second day, open, with the player behind the counter. Nobody comes by themselves. */
 export function openShop(game: Parameters<typeof startPreset>[1] = {}, options?: Parameters<typeof startPreset>[2]) {
-  const sim = startPreset('slice', game, options);
+  const sim = startPreset('slice', { visitors: 0, ...game }, options);
   const counter = pieceOf(sim, 'dots_counter');
   const till = sim.state.tills[counter.id] as TillState;
   must(sim, { type: 'shop.open' });

@@ -80,10 +80,12 @@ function drawPlan(on: HTMLCanvasElement, { sim: { state, derived } }: Ctx, words
   const side: Box = { x: box.x + box.w + 32, y: top, w: 0, h: height - top - MARGIN };
   side.w = width - side.x - MARGIN;
   const isWide = side.w > 640;
-  const below = drawFronts(sheet, { ...side, h: side.h - (isWide ? 240 : Math.min(480, side.h / 2)) }, state) + 34;
+  const over = chosen.flatMap(({ front }) => front?.(state, derived) ?? []);
+  const below = drawFronts(sheet, { ...side, h: side.h - (isWide ? 240 : Math.min(480, side.h / 2)) }, state, over) + 34;
   const endOfList = drawStockList(sheet, side.x, below, height - MARGIN, state);
-  if (isWide) drawKey(sheet, side.x + 340, below, height, state);
-  else drawKey(sheet, side.x, endOfList + 26, height, state);
+  const notes = chosen.flatMap(({ notes: write }) => (write ? [write(state, derived)] : []));
+  if (isWide) drawKey(sheet, side.x + 340, below, height, state, notes);
+  else drawKey(sheet, side.x, endOfList + 26, height, state, notes);
 }
 
 function areaOf(list: readonly Rect[]): Rect {
@@ -151,9 +153,11 @@ function drawStockList(sheet: CanvasRenderingContext2D, x: number, y: number, bo
   return line;
 }
 
-function drawKey(sheet: CanvasRenderingContext2D, x: number, y: number, bottom: number, state: WorldState): void {
+/** What the layers have to say comes first. */
+function drawKey(sheet: CanvasRenderingContext2D, x: number, y: number, bottom: number, state: WorldState, notes: readonly string[][]): void {
   const others = Object.values(state.shop.furniture).filter(({ kind }) => !furniture.get(kind).levels);
   const lists: [string, string[]][] = [
+    ...notes.map(([title = '', ...lines]): [string, string[]] => [title, lines]),
     ['Other furniture', others.map(({ id, kind }) => `${id} ${furniture.get(kind).name}`)],
     [
       'How to read the plan',

@@ -3,10 +3,13 @@
  * so each finds the state of those above it. Their order within a tick comes from `part`.
  */
 import type { SimSystem } from '../types';
+import { arrivals } from './arrivals';
+import { attention } from './attention';
 import { bodies } from './bodies';
 import { cartons } from './cartons';
 import { clock } from './clock';
 import { day } from './day';
+import { minds } from './minds';
 import { money } from './money';
 import { movement } from './movement';
 import { orders } from './orders';
@@ -33,4 +36,7 @@ export const systems: SimSystem[] = [
   movement,
   tills,
   radio,
+  minds,
+  attention,
+  arrivals,
 ];

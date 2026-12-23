@@ -43,7 +43,8 @@ function play(sim: Sim, from = 0, to = 2 * DAY): Sim {
   return sim;
 }
 
-const start = () => startPreset('week2', { bot: true });
+/** Shoppers with everything on their minds: tests/sim/minds-save.test.ts. */
+const start = () => startPreset('week2', { bot: true, visitors: 0 });
 
 describe('a shop that was saved and opened again', () => {
   const whole = play(start());

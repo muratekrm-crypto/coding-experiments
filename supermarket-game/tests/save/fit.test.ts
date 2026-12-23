@@ -17,9 +17,9 @@ const copy = (state: WorldState): WorldState => JSON.parse(JSON.stringify(state)
 /** The same shop from a build in which this had another id. */
 const renamed = (state: WorldState, id: string, old: string): WorldState => JSON.parse(JSON.stringify(state).replaceAll(`"${id}"`, `"${old}"`));
 
-/** Peas everywhere: on shelves, in cartons, in hands, on paper, in the books. */
+/** Peas everywhere: on shelves, in cartons, in hands, on paper, in the books, on shopping lists and in people's minds. */
 function busyShop(): Sim {
-  const sim = startPreset('week2', { bot: true });
+  const sim = startPreset('week2', { bot: true, visitors: 0 });
   const does = (command: Parameters<Sim['do']>[0]) => {
     const result = sim.do(command);
     if (!result.ok) throw new Error(`${JSON.stringify(command)}: ${result.reason}`);
@@ -42,8 +42,11 @@ function busyShop(): Sim {
   does({ type: 'slot.take', slot, count: 1, into: 'hand' });
   does({ type: 'goods.discard', what: 'all' });
   does({ type: 'slot.take', slot, count: 1, into: 'hand' });
+  const { group } = products.get(PEAS);
+  for (const luck of [1, 2, 3, 4]) does({ type: 'shopper.send', kind: 'parent', luck, needs: [{ group, product: PEAS, units: 2 }, { group: 'spreads', units: 1 }] });
   for (let i = 0; i < 600; i++) sim.tick();
   expect(audit(sim)).toEqual([]);
+  expect(Object.values(sim.state.shoppers).filter(({ aim, seen }) => aim?.product === PEAS || PEAS in seen).length).toBeGreaterThan(0);
   return sim;
 }
 
@@ -106,12 +109,13 @@ describe('an old shop', () => {
     expect(old.money.cash).toBe(cash + returned!.cents);
     expect(old.orders.form).toEqual({});
     expect(old.player.hands).toEqual({ left: null, right: null });
+    expect(Object.values(old.shoppers).map(({ needs }) => needs.map(({ group }) => group))).toEqual(Array.from({ length: 4 }, () => ['spreads']));
     expect(Object.keys(old.prices.market)).toHaveLength(products.all.length - 1);
     livesOn(old);
   });
 
   it('gets another piece in place of one that is gone, and what does not fit goes back', () => {
-    const { state } = startPreset('full_shop');
+    const { state } = startPreset('full_shop', { visitors: 0 });
     const old = renamed(state, 'wall_shelf', 'plank_shelf');
     expect(fit(old, { ...none, furniture: { plank_shelf: 'wall_shelf' } })).toBeNull();
     expect(hashState(old)).toBe(hashState(state));
@@ -122,7 +126,7 @@ describe('an old shop', () => {
   });
 
   it('stands without a piece that nobody knows', () => {
-    const { state } = startPreset('full_shop');
+    const { state } = startPreset('full_shop', { visitors: 0 });
     const old = renamed(state, 'low_aisle_shelf', 'plank_shelf');
     const pieces = Object.values(state.shop.furniture).filter(({ kind }) => kind === 'low_aisle_shelf').length;
     const returned = fit(old);
@@ -132,7 +136,7 @@ describe('an old shop', () => {
   });
 
   it('survives lower boards, fewer slots, smaller cartons and other colours', () => {
-    const { state } = startPreset('full_shop');
+    const { state } = startPreset('full_shop', { visitors: 0 });
     // As if everything had held more before.
     let added = 0;
     const more = (product: string, count: number) => ((state.stats.ever[product]!.arrived += count), (added += count), count);

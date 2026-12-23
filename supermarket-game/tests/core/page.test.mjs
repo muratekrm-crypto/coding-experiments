@@ -31,7 +31,8 @@ describe.skipIf(!hasBrowser())('the page', () => {
     const play = `
       __sc.do({ type: 'shop.open' });
       await __sc.advance(41);
-      if (__sc.events().length !== 2) throw new Error('Two events should have happened');`;
+      const types = __sc.events().map(({ type }) => type);
+      if (types.filter((type) => type === 'phase.changed' || type === 'hour.struck').length !== 2) throw new Error('It should have opened, and an hour should have struck');`;
     expect(await shoot('--preset', 'slice', '--run', play, '--out', out)).toEqual({ code: 0, complaints: '' });
     const picture = readFileSync(out);
     expect([picture.toString('latin1', 1, 4), picture.readUInt32BE(16), picture.readUInt32BE(20)]).toEqual(['PNG', 640, 400]);

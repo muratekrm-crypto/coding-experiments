@@ -41,9 +41,14 @@ describe('the golden shop', () => {
     expect(Object.values(bodies)[0]?.hands.left).toMatchObject({ kind: 'basket', goods: [{}, {}] });
     expect([orders.underway.length, money.books.length]).toEqual([1, 1]);
     const [till] = Object.values(golden.state.tills);
-    expect(till).toMatchObject({ clerk: {}, divider: expect.any(Number), visits: [{ stage: 'goods' }, { stage: 'goods', rung: [] }], returns: [{}] });
+    expect(till).toMatchObject({ clerk: {}, divider: expect.any(Number), visits: [{ stage: 'goods' }, { stage: 'goods', rung: [] }] });
+    expect(till!.returns.length).toBeGreaterThan(0);
     expect(till!.visits[0]!.rung.length).toBeGreaterThan(1);
     expect(new Set(till!.belt.map(({ customer }) => customer)).size).toBe(2);
+    const shoppers = Object.values(golden.state.shoppers);
+    expect(shoppers.some(({ aim }) => aim)).toBe(true);
+    expect(shoppers.some(({ thought }) => thought)).toBe(true);
+    expect([golden.state.arrivals.plan.length, Object.keys(golden.state.looks.places).length].every((many) => many > 0)).toBe(true);
   });
 
   it('passes its own test', async () => {

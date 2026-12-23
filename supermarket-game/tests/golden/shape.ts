@@ -1,5 +1,7 @@
 /** What a state is made of: every field with the kinds of values it had. Two builds that mean the same have the same shape. */
 import { brands, departments, finishes, floors, fronts, furniture, groups, lines, products, rooms } from '../../src/data/index';
+import { remarkKeys } from '../../src/data/text/remarks.keys';
+import { misses } from '../../src/sim/state/looks';
 import { CATEGORIES } from '../../src/sim/state/money';
 import { systems } from '../../src/sim/systems/index';
 
@@ -7,6 +9,7 @@ export type Shape = Map<string, Set<string>>;
 
 const rows = [brands, departments, finishes, floors, fronts, furniture, groups, lines, products, rooms].map((table) => (key: string) => table.has(key));
 const systemIds = new Set(systems.map(({ id }) => id));
+const fates = new Set<string>(['got', ...misses]);
 
 /**
  * Objects that are tables: what differs from one shop to the next are their keys, and only their rows have a shape. An
@@ -17,10 +20,13 @@ const KEYS: ((key: string) => boolean)[] = [
   (key) => /^\d+(:\d+)*$/.test(key),
   (key) => key in CATEGORIES,
   (key) => systemIds.has(key.split('.')[0] ?? ''),
+  // What became of the things on shopping lists, and what was said lately: too_low, dear fennimore_breakfast_tea.
+  (key) => fates.has(key),
+  (key) => (key.split(' ')[0] ?? '') in remarkKeys,
   ...rows,
 ];
 /** Fields that say which of several kinds of thing it is. Each kind has a shape of its own. */
-const KINDS = ['kind', 'where'] as const;
+const KINDS = ['kind', 'where', 'to'] as const;
 
 export function shapeOf(state: unknown): Shape {
   const shape: Shape = new Map();
