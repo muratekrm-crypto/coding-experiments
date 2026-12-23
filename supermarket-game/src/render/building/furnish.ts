@@ -74,8 +74,8 @@ export function createFittings(solids: Solids, lines: Lines, doors: Doors): Fitt
   function caption(photo: Solid): void {
     const back = new Matrix4().copy(photo.matrix).invert();
     const spot = new Matrix4();
-    if (photo.socket('name', spot)) lines.writeOn(photo, { text: 'D. QUILL', face: 'caprasimo', height: 0.0082, track: 0.1, most: 0.1 }, 'milk', spot.premultiply(back));
-    if (photo.socket('caption', spot)) lines.writeOn(photo, { text: 'Opening day. It rained at noon.', face: 'hand', height: 0.0105, most: 0.25 }, 'cocoa', spot.premultiply(back));
+    if (photo.socket('name', spot)) lines.writeOn(photo, { text: 'D. QUILL', face: 'caprasimo', height: 0.0128, track: 0.08, most: 0.15 }, 'milk', spot.premultiply(back));
+    if (photo.socket('caption', spot)) lines.writeOn(photo, { text: 'Opening day. It rained.', face: 'hand', height: 0.03, most: 0.33 }, 'ink', spot.premultiply(back));
   }
 
   /** Tears off a page. */

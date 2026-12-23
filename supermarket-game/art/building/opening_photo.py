@@ -3,17 +3,18 @@ from furniture.common import *
 from kit import *
 
 LIGHT, MID, DARK = 1, 2, 3                     # colour slots: the three inks of the print
+K = 1.15                                       # as much larger than life as the goods are: one looks at it from a step away
 
 
-@piece("opening_photo", group="building", size=(0.34, 0.27, 0.024), tris=(620, 220), stands="hung", loops=0.2)
+@piece("opening_photo", group="building", size=(0.391, 0.3105, 0.0276), tris=(620, 220), stands="hung", loops=0.2)
 def opening_photo(p):
     """Framed, with a wide mount. Sockets: `name` on the fascia in the picture, `caption` on the mount below it."""
-    f, back = p.near, p.d.wall
+    f, back = p.near, p.d.wall / K
     # a flat oak frame, its inner edge a little lower
     p.add(frame((-0.150, 0.150), (0.020, 0.250), [(0.0, 0.0), (0.020, 0.0), (0.020, 0.0235, 0.004), (0.006, 0.0235, 0.002), (0.0, 0.0195)] if f else [(0, 0), (0.020, 0), (0.020, 0.0235), (0, 0.021)], "y", "wood_oak", name="frame").at(0, back, 0))
     y = back - 0.0168                                      # in front of the hook it hangs on
     p.add(decal([(-0.151, y, 0.019), (0.151, y, 0.019), (0.151, y, 0.251), (-0.151, y, 0.251)], "front", "label_paper", dim=0.92, name="mount"))
-    x0, z0, layer = 0.0, 0.066, [y - 0.0004]
+    x0, z0, layer = 0.0, 0.072, [y - 0.0004]
 
     def shape(points, slot, mat="paper", name="print"):
         """Metres from the middle of the lower edge of the print; counter-clockwise. Each lies a hair above the one before."""
@@ -74,7 +75,9 @@ def opening_photo(p):
     round_(u + 0.0092, 0.1045, 0.0052, DARK, 8)
     round_(u - 0.0008, 0.0952, 0.0074, LIGHT, 12, tall=1.08)
 
-    p.socket("name", (x0 - 0.010, layer[0] - 0.0002, z0 + 0.1122))
-    p.socket("caption", (0.0, y - 0.0004, 0.037))
+    # larger as a whole, its back still on the wall
+    p.parts = [q.scale(K) for q in p.parts]
+    p.socket("name", ((x0 - 0.010) * K, (layer[0] - 0.0002) * K, (z0 + 0.1122) * K))
+    p.socket("caption", (0.0, (y - 0.0004) * K, 0.0382 * K))
     p.colours({"light": "oat", "mid": "clay", "dark": "cocoa"})
-    p.closeup(at=(0, back, 0.135), distance=0.55, yaw=-16, pitch=6)
+    p.closeup(at=(0, back * K, 0.135 * K), distance=0.70, yaw=-16, pitch=6)

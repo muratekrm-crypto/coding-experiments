@@ -2,10 +2,10 @@
 from furniture.common import *
 from kit import *
 
-DEEP = 0.30
+DEEP = 0.38
 
 
-@piece("keep_plank", group="building", size=(1.0, 0.028, 0.30), tris=(140, 30), stands="free", loops=0.03)
+@piece("keep_plank", group="building", size=(1.0, 0.028, 0.38), tris=(140, 30), stands="free", loops=0.03)
 def keep_plank(p):
     """Two boards of oak side by side, waxed once, dusted never. It stands on z = 0, and what is on it on z = 0.028."""
     f, t = p.near, 0.028

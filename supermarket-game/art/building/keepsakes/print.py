@@ -23,6 +23,35 @@ def grown(by):
     return wrap
 
 
+def heavier(part, by):
+    """Letters with thicker strokes: every edge of a flat part moves out by so many metres. For what has to be read from a step away."""
+    key = lambda v: (round(v[0], 6), round(v[2], 6))
+    edges = {}
+    for f in part.f:
+        ring_ = [key(part.v[i]) for i in f.i]
+        for a, b in zip(ring_, ring_[1:] + ring_[:1]):
+            edges[(a, b)] = 1
+    out = {}
+    for a, b in edges:
+        if (b, a) in edges or a == b:
+            continue
+        n = math.dist(a, b)
+        side = ((b[1] - a[1]) / n, (a[0] - b[0]) / n)
+        for end in (a, b):
+            out.setdefault(end, []).append(side)
+    moved = []
+    for v in part.v:
+        sides = out.get(key(v))
+        if not sides:
+            moved.append(v)
+            continue
+        x, z = sum(q[0] for q in sides), sum(q[1] for q in sides)
+        n = math.hypot(x, z) or 1.0
+        moved.append((v[0] + x / n * by, v[1], v[2] + z / n * by))
+    part.v = moved
+    return part
+
+
 class Print:
     def __init__(self):
         self.shapes = []                       # (convex polygon, material, slot, layer, dim)
@@ -71,12 +100,14 @@ class Print:
         p = [(math.cos(2 * math.pi * k / n), math.sin(2 * math.pi * k / n)) for k in range(n + 1)]
         return self.many([[(u + r_ * a, v + r_ * tall * b) for r_, (a, b) in ((r, p[k]), (r, p[k + 1]), (r - wide, p[k + 1]), (r - wide, p[k]))] for k in range(n)], mat, slot, **kw)
 
-    def text(self, words, u, v, height, mat, slot=0, face="caprasimo", fine=0.05, width=None, both=False, name="text"):
-        """both: also from afar, where most lines are only a stripe or nothing."""
+    def text(self, words, u, v, height, mat, slot=0, face="caprasimo", fine=0.05, width=None, both=False, bold=0.0, name="text"):
+        """both: also from afar, where most lines are only a stripe or nothing. bold: metres by which the strokes grow on every side."""
         if not near() and not both:
             return self
         self.layer += 1
         part = letters(words, u, v, 0.0, height, "enamel_ink", face=face, fine=fine, width=width)
+        if bold:
+            heavier(part, bold)
         for f in part.f:
             q = [part.v[i] for i in f.i]
             self.shapes.append(([(a, c) for a, _, c in q], mat, slot, self.layer, 1.0, name))
@@ -168,4 +199,4 @@ def box_tin(w, d, h, mat, slot=0, r=0.012, at=(0, 0, 0), top=True, name="box"):
     return prism(rect((x - w / 2, x + w / 2), (y - d / 2, y + d / 2), r, 3), (z, z + h), "z", mat, slot, bevel=(0, 0.004 if near() else 0), hide=("end0",) if top else ("end0", "end1"), name=name)
 
 
-__all__ = ["Print", "grown", "LAYER", "stripes", "drum", "lid", "box_tin"]
+__all__ = ["Print", "grown", "heavier", "LAYER", "stripes", "drum", "lid", "box_tin"]

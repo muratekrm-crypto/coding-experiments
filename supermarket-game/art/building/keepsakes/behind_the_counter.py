@@ -43,7 +43,7 @@ def keep_phone(p):
     hy = y - 0.040
     for s in (-1, 1):
         q = [(hy - 0.024, top - 0.006), (hy + 0.024, top - 0.006), (hy + 0.022, top + 0.026), (hy + 0.014, top + 0.030), (hy + 0.010, top + 0.014), (hy - 0.010, top + 0.014), (hy - 0.014, top + 0.030), (hy - 0.022, top + 0.026)]
-        p.add(prism(q, (s * 0.040 - 0.009, s * 0.040 + 0.009), "x", "steel", bevel=0.002 if f else 0, name="horn"))
+        p.add(prism(q, (s * 0.040 - 0.009, s * 0.040 + 0.009), "x", "steel", name="horn"))
     ear = p.moving("earpiece", (0, hy, hz), (0, 0, 1), (-20, 20), shades=False)
     grip = [(-0.098, hy, hz + 0.008), (-0.070, hy, hz + 0.019), (0.0, hy, hz + 0.022), (0.070, hy, hz + 0.019), (0.098, hy, hz + 0.008)]
     line, wide = spline(grip, [0.0145, 0.0118, 0.0108, 0.0118, 0.0145], 2)
@@ -51,8 +51,6 @@ def keep_phone(p):
     for s in (-1, 1):
         cup = [(0.0, 0.026), (0.016, 0.022), (0.024, 0.008), (0.0265, -0.006), (0.0265, -0.014), (0.0, -0.017)] if f else [(0.0, 0.026), (0.021, 0.014), (0.0265, -0.014), (0.0, -0.017)]
         ear.add(lathe(cup[::-1], 14, ink, far_segs=7, name="cup").turn("y", s * 14).at(s * 0.103, hy, hz + 0.002))
-        if f:
-            ear.add(shell([(0.0270, -0.010), (0.0278, -0.0085), (0.0270, -0.007)], 14, "brass", name="band").turn("y", s * 14).at(s * 0.103, hy, hz + 0.002))
     # the cord: out of the case below, down, and up to the mouth, twisted from forty years of walking to and fro with it
     a, b = (-0.045, y - 0.030, z0 + 0.004), (-0.113, hy, hz - 0.012)
     path = [a, (-0.043, y - 0.030, z0 - 0.050), (-0.062, y - 0.030, z0 - 0.098), (-0.100, y - 0.030, z0 - 0.094), (-0.116, y - 0.032, z0 - 0.020), (-0.113, y - 0.036, z0 + 0.110), b]
@@ -68,7 +66,7 @@ def keep_phone(p):
             e = 0.0066 * min(1.0, k / 6, (len(line) - 1 - k) / 9)
             g = 2 * math.pi * k / 4.2
             out.append(tuple(q[i] + e * (u[i] * math.cos(g) + w[i] * math.sin(g)) for i in range(3)))
-        p.add(tube(out, 0.0024, 4, "rubber", caps=False, name="cord"))
+        p.add(tube(out, 0.0025, 3, "rubber", caps=False, name="cord"))
     else:
         p.add(tube(path, 0.0052, 3, "rubber", caps=False, name="cord"))
     if f:
@@ -76,53 +74,51 @@ def keep_phone(p):
     p.colours({})
 
 
-@piece("keep_pad", group="building", size=(0.262, 0.262, 0.026), tris=(800, 320), stands="hung", loops=0.03)
+@piece("keep_pad", group="building", size=(0.330, 0.336, 0.026), tris=(800, 420), stands="hung", loops=0.03)
 def keep_pad(p):
-    """A pad on its nail, the pencil on a string so that nobody walks off with it. On the next nail the glasses she looks for."""
+    """A pad on its nail, the pencil on a string so that nobody walks off with it. On the next nail the glasses she looks for.
+    Two words, written for somebody without glasses: they are read from the till."""
     f, back = p.near, p.d.wall
-    x, w, top = -0.070, 0.112, 0.282
-    p.add(block((x - w / 2, x + w / 2), (back - 0.011, back), (top - 0.158, top - 0.006), "paper", bevel=0.0012 if f else 0, hide="back", name="pad"),
-          block((x - w / 2 - 0.002, x + w / 2 + 0.002), (back - 0.013, back), (top - 0.024, top), "enamel_tomato", bevel=0.0015 if f else 0, hide="back", name="binding"))
+    x, w, top, tall = -0.075, 0.180, 0.350, 0.225
+    p.add(block((x - w / 2, x + w / 2), (back - 0.011, back), (top - tall, top - 0.006), "paper", bevel=0.0012 if f else 0, hide="back", name="pad"),
+          block((x - w / 2 - 0.002, x + w / 2 + 0.002), (back - 0.013, back), (top - 0.030, top), "enamel_tomato", bevel=0.0015 if f else 0, hide="back", name="binding"))
     y = back - 0.0118
     # the last sheet does not lie flat any more
-    z1 = top - 0.158
+    z1 = top - tall
+    p.add(surface([[(x + u * w / 2, y - lift - 0.004 * max(0, u) * (lift > 0.002), z) for u in (-1, 0, 1)] for z, lift in ((z1 + 0.003, 0.009), (z1 + 0.024, 0.004), (z1 + 0.055, 0.001), (top - 0.030, 0.0002))], "label_paper", name="sheet"))
+    p.add(heavier(letters("eggs", x - 0.018, top - 0.068, y - 0.0014, 0.042, "paint_sign", face="hand", fine=0.028), 0.0008),
+          heavier(letters("Edda", x - 0.010, top - 0.138, y - 0.0018, 0.042, "paint_sign", face="hand", fine=0.028), 0.0008))
     if f:
-        p.add(surface([[(x + u * w / 2, y - lift - 0.004 * max(0, u) * (lift > 0.002), z) for u in (-1, 0, 1)] for z, lift in ((z1 + 0.003, 0.009), (z1 + 0.024, 0.004), (z1 + 0.055, 0.001), (top - 0.024, 0.0002))], "label_paper", name="sheet"))
-    else:
-        p.add(surface([[(x + u * w / 2, y - lift, z) for u in (-1, 1)] for z, lift in ((z1 + 0.003, 0.010), (top - 0.024, 0.0002))], "label_paper", name="sheet"))
-    if f:
-        p.add(letters("eggs", x - 0.020, top - 0.050, y - 0.0014, 0.018, "paint_sign", face="hand", fine=0.07),
-              letters("for Edda", x + 0.002, top - 0.078, y - 0.0016, 0.018, "paint_sign", face="hand", fine=0.07),
-              strip([(x + 0.018, y - 0.0016, top - 0.046), (x + 0.025, y - 0.0016, top - 0.055), (x + 0.042, y - 0.0016, top - 0.034)], 0.0026, (0, -1, 0), "plastic_tomato", name="tick"))
-        p.add(screw((x, back - 0.013, top - 0.010), "front", 0.005, "brass"))
+        p.add(strip([(x + 0.044, y - 0.0024, top - 0.064), (x + 0.056, y - 0.0024, top - 0.080), (x + 0.080, y - 0.0024, top - 0.044)], 0.0050, (0, -1, 0), "plastic_tomato", name="tick"))
+        p.add(screw((x, back - 0.013, top - 0.012), "front", 0.005, "brass"))
     # pencil on its string
     px = x + w / 2 + 0.006
-    p.add(wire([(x + 0.030, back - 0.0145, top - 0.010), (px, back - 0.012, top - 0.060), (px + 0.004, back - 0.009, top - 0.142)], 0.0011, 3, "wool", name="string"))
-    z = top - 0.140
-    p.add(tube([(px + 0.0045, back - 0.0075, z + 0.004), (px + 0.0075, back - 0.0065, z - 0.082)], 0.0046, 6 if f else 4, "enamel_mustard", name="pencil"))
-    p.add(shell([(0.0, -0.018), (0.0046, 0.0)], 6, "wood_pine", name="point").turn("y", -2).at(px + 0.0075, back - 0.0065, z - 0.082))
+    p.add(wire([(x + 0.050, back - 0.0145, top - 0.012), (px, back - 0.012, top - 0.080), (px + 0.004, back - 0.009, top - 0.182)], 0.0012, 3, "wool", name="string"))
+    z = top - 0.180
+    p.add(tube([(px + 0.0045, back - 0.0075, z + 0.004), (px + 0.0080, back - 0.0065, z - 0.100)], 0.0052, 6 if f else 4, "enamel_mustard", name="pencil"))
+    p.add(shell([(0.0, -0.020), (0.0052, 0.0)], 6, "wood_pine", name="point").turn("y", -2).at(px + 0.0080, back - 0.0065, z - 0.100))
     # glasses on a cord
-    g, low = 0.082, 0.052
-    p.add(screw((g, back - 0.001, 0.272), "front", 0.0055, "brass") if f else None)
-    cord = [(g - 0.030, back - 0.005, low + 0.014), (g - 0.026, back - 0.004, low + 0.080), (g - 0.004, back - 0.006, 0.274), (g + 0.004, back - 0.006, 0.274), (g + 0.020, back - 0.004, low + 0.090), (g + 0.034, back - 0.005, low + 0.017)]
+    g, low = 0.106, 0.052
+    p.add(screw((g, back - 0.001, 0.312), "front", 0.0055, "brass") if f else None)
+    cord = [(g - 0.036, back - 0.005, low + 0.014), (g - 0.031, back - 0.004, low + 0.090), (g - 0.004, back - 0.006, 0.314), (g + 0.004, back - 0.006, 0.314), (g + 0.025, back - 0.004, low + 0.100), (g + 0.041, back - 0.005, low + 0.017)]
     p.add(wire(cord, 0.0014, 4 if f else 3, "wool", 1, name="cord"))
     for s in (-1, 1):
-        c = (g + 0.002 + s * 0.026, back - 0.007, low - 0.010 + s * 0.0015)
-        p.add(tube([(c[0] + 0.0205 * math.cos(t), c[1], c[2] + 0.0175 * math.sin(t)) for t in [2 * math.pi * k / 12 for k in range(12)]], 0.0026, 5 if f else 4, "leather", closed=True, name="rim"))
-        p.add(decal([(c[0] + 0.0190 * math.cos(t), c[1], c[2] + 0.0160 * math.sin(t)) for t in [2 * math.pi * k / 12 for k in range(12)]], "front", "glass_clear", flags=GLASS, name="lens"))
-    p.add(tube([(g - 0.004, back - 0.008, low - 0.008), (g + 0.002, back - 0.0095, low - 0.003), (g + 0.008, back - 0.008, low - 0.007)], 0.0024, 4 if f else 3, "leather", name="bridge"))
+        c = (g + 0.002 + s * 0.032, back - 0.007, low - 0.012 + s * 0.0018)
+        p.add(tube([(c[0] + 0.0255 * math.cos(t), c[1], c[2] + 0.0215 * math.sin(t)) for t in [2 * math.pi * k / 12 for k in range(12)]], 0.0029, 5 if f else 4, "leather", closed=True, name="rim"))
+        p.add(decal([(c[0] + 0.0235 * math.cos(t), c[1], c[2] + 0.0195 * math.sin(t)) for t in [2 * math.pi * k / 12 for k in range(12)]], "front", "glass_clear", flags=GLASS, name="lens"))
+    p.add(tube([(g - 0.005, back - 0.008, low - 0.010), (g + 0.002, back - 0.0095, low - 0.004), (g + 0.009, back - 0.008, low - 0.009)], 0.0026, 4 if f else 3, "leather", name="bridge"))
     p.colours({"cord": "teal"})
 
 
-@piece("keep_numbers", group="building", size=(0.190, 0.166, 0.002), tris=(280, 240), stands="hung", loops=0.0)
+@piece("keep_numbers", group="building", size=(0.281, 0.314, 0.002), tris=(480, 380), stands="hung", loops=0.0)
 def keep_numbers(p):
     """Four numbers written straight on the wall, because the pad was full. The ice comes out of a cupboard now."""
     f, y = p.near, p.d.wall - 0.0012
-    for text, x, z, h, turn, width in (("Edda 17", -0.020, 0.158, 0.026, 2.0, 0.142), ("Dr Demir 5", 0.006, 0.112, 0.022, -1.5, 0.172), ("ice 12", -0.034, 0.066, 0.026, 1.0, 0.108), ("Tibbet 9", 0.010, 0.018, 0.024, 3.0, 0.150)):
-        q = letters(text, 0, 0, y, h, "paint_sign", 1, face="hand", fine=0.05 if f else 0.02, width=width)
+    for text, x, z, h, turn, width in (("Edda 17", -0.022, 0.300, 0.047, 2.0, 0.232), ("Demir 5", 0.006, 0.214, 0.044, -1.5, 0.240), ("ice 12", -0.034, 0.128, 0.046, 1.0, 0.184), ("Tibbet 9", 0.010, 0.036, 0.046, 3.0, 0.262)):
+        q = heavier(letters(text, 0, 0, y, h, "paint_sign", 1, face="hand", fine=0.028 if f else 0.02, width=width), 0.0009)
         p.add(q.turn("y", -turn).at(x, 0, z))
         if text.startswith("ice"):
-            p.add([brush([(-width / 2 - 0.010 + e, y - 0.0003 - 0.0002 * i, d), (0.0, y - 0.0003 - 0.0002 * i, d + 0.004), (width / 2 + 0.008 - e, y - 0.0003 - 0.0002 * i, d - 0.003)], [0.0024, 0.0034, 0.0020], (0, -1, 0), "paint_sign", 1, between=2 if f else 1, name="line").at(x, 0, z) for i, (e, d) in enumerate(((0, 0.002), (0.012, -0.004)))])
+            p.add(brush([(-width / 2 - 0.016, y - 0.0003, -0.012), (0.0, y - 0.0003, 0.001), (width / 2 + 0.014, y - 0.0003, 0.012)], [0.0040, 0.0056, 0.0034], (0, -1, 0), "paint_sign", 1, between=2 if f else 1, name="line").at(x, 0, z))
     p.colours({"pencil": "soot"})
 
 
@@ -201,23 +197,23 @@ def keep_crate(p):
     p.colours({})
 
 
-@piece("keep_marks", group="building", size=(0.050, 1.220, 0.002), tris=(460, 400), stands="hung", loops=0.0)
+@piece("keep_marks", group="building", size=(0.052, 1.240, 0.002), tris=(420, 260), stands="hung", loops=0.0)
 def keep_marks(p):
-    """On the frame of the door: how tall somebody was, on six Saturdays. And far below, once, how tall the cat was."""
+    """On the frame of the door: how tall somebody was, every year from seven to twelve. And far below, once, how tall the cat was.
+    Only the age stands there, large, for it is read by somebody who walks through."""
     f, y = p.near, p.d.wall - 0.0012
-    for k, (z, age, day, year) in enumerate(((0.915, 7, "6 Spring", 55), (0.978, 8, "13 Spring", 56), (1.033, 9, "6 Summer", 57), (1.097, 10, "6 Spring", 58), (1.150, 11, "13 Autumn", 59), (1.206, 12, "6 Spring", 60))):
+    for k, (z, age) in enumerate(((0.915, 7), (0.978, 8), (1.033, 9), (1.097, 10), (1.150, 11), (1.206, 12))):
         turn = (1.5, -2.0, 0.8, -1.0, 2.4, -0.6)[k]
-        q = [strip([(-0.024, y, 0), (0.024 - 0.003 * (k % 3), y, 0)], 0.0019, (0, -1, 0), "paint_sign", 1, name="line").turn("y", turn)]
-        q.append(letters(str(age), -0.014 + 0.002 * (k % 2), 0.0115, y, 0.0165, "paint_sign", 1, face="hand", fine=0.05 if f else 0.03))
-        q.append(letters(day, 0.001, -0.0095, y, 0.0105, "paint_sign", 1, face="hand", fine=0.08 if f else 0.045, width=0.046))
-        q.append(letters(f"’{year}", 0.0125, 0.0105, y, 0.0110, "paint_sign", 1, face="hand", fine=0.08 if f else 0.04))
+        q = [strip([(-0.025, y, 0), (0.025 - 0.002 * (k % 3), y, 0)], 0.0032, (0, -1, 0), "paint_sign", 1, name="line").turn("y", turn)]
+        q.append(heavier(letters(str(age), 0.002 * (k % 3) - 0.004, 0.0235, y, 0.0350, "paint_sign", 1, face="hand", fine=0.028), 0.0011))
         p.add([a.at(0, 0, z) for a in q])
-    p.add(strip([(-0.022, y, 0.002), (0.020, y, 0.0035)], 0.0019, (0, -1, 0), "paint_sign", 1, name="line"))
-    p.add(letters("Herring", 0.0, 0.0140, y, 0.0125, "paint_sign", 1, face="hand", fine=0.08 if f else 0.03, width=0.043))
+    # the cat did not hold still for more than a line; the name is written up the frame
+    p.add(strip([(-0.025, y, 0.002), (0.024, y, 0.0035)], 0.0032, (0, -1, 0), "paint_sign", 1, name="line"))
+    p.add(heavier(letters("Herring", 0, 0, y, 0.0320, "paint_sign", 1, face="hand", fine=0.03), 0.0008).turn("y", -90).at(-0.005, 0, 0.090))
     p.colours({"pencil": "soot"})
 
 
-@piece("keep_chart", group="building", size=(1.250, 0.850, 0.026), tris=(2000, 360), stands="hung", loops=0.0)
+@piece("keep_chart", group="building", size=(1.250, 0.850, 0.026), tris=(1900, 480), stands="hung", loops=0.0)
 def keep_chart(p):
     """The bay as her father sailed it, printed in three colours of which the sun has left one and a half. The pencil is his."""
     f, back = p.near, p.d.wall
@@ -251,7 +247,7 @@ def keep_chart(p):
         pr.many([_stroke(q, r, 0.0016) for q, r in dash if math.dist(q, r) > 0.004], *faint, name="depth")
         pr.many([_stroke(q, r, 0.0022) for q, r in zip(coast, coast[1:])], *faint, dim=0.7, name="shore")
         # soundings
-        for text, x, z in (("4", -0.128, 0.545), ("7", -0.060, 0.600), ("6", 0.130, 0.625), ("5", 0.250, 0.560), ("11", 0.010, 0.500), ("9", -0.170, 0.400), ("14", 0.205, 0.470), ("23", 0.400, 0.420), ("18", -0.205, 0.285), ("31", 0.330, 0.330), ("27", -0.262, 0.120), ("46", 0.480, 0.300)):
+        for text, x, z in (("4", -0.128, 0.545), ("7", -0.060, 0.600), ("6", 0.130, 0.625), ("5", 0.250, 0.560), ("9", -0.170, 0.400), ("23", 0.450, 0.480), ("18", -0.215, 0.285), ("27", -0.262, 0.120)):
             pr.text(text, x, z, 0.0165, *faint, face="grotesk", fine=0.13)
             pr.layer -= 1
     # a rose
@@ -261,28 +257,21 @@ def keep_chart(p):
         for half, mat in ((1, faint), (-1, paper if f else faint)):
             pr.many([[(c[0] + math.cos(t) * m + math.sin(t) * w, c[1] + math.sin(t) * m - math.cos(t) * w) for m, w in ((0.0, 0.0), (wide, half * wide), (long, 0.0))] for t in [math.radians(turn + 90 * k) for k in range(4)]], *mat, dim=1.0 if half > 0 else 0.86, name="rose")
     pr.text("N", c[0], c[1] + r + 0.018, 0.024, *faint, face="caprasimo", fine=0.09)
-    # the town, the light, the way of the ferry
+    # the town and the light
     pr.many([[(x, z), (x + s, z), (x + s, z + 0.016), (x, z + 0.016)] for x, z, s in ((-0.075, 0.702, 0.022), (-0.045, 0.712, 0.016), (-0.022, 0.728, 0.020), (0.010, 0.744, 0.024), (0.066, 0.728, 0.020), (0.094, 0.716, 0.024))], *faint, dim=0.75, name="town")
     pr.text("Ternsea", 0.010, 0.778, 0.026, *faint, face="caprasimo", fine=0.08)
     pr.rays(0.352, 0.522, 0.010, 0.030, 8, "enamel_coral", 0, share=0.34, name="light")
-    way = [(0.038, 0.690), (0.060, 0.560), (0.140, 0.430), (0.300, 0.370), (0.440, 0.375), (a, 0.400)]
-    if f:
-        q = spline([(x, 0, z) for x, z in way], [1] * len(way), 6)[0]
-        pr.many([_stroke((s[0], s[2]), (t[0], t[2]), 0.0024) for s, t in list(zip(q, q[1:]))[::2]], *faint, dim=0.8, name="ferry")
     pr.text("TERNSEA BAY", 0.300, 0.190, 0.046, *faint, face="caprasimo", fine=0.05, width=0.400, both=True)
     pr.text("Depths in fathoms", 0.300, 0.140, 0.0175, *faint, face="grotesk", fine=0.11)
     pr.many([[(x0, 0.112), (x1, 0.112), (x1, 0.118), (x0, 0.118)] for x0, x1 in ((0.180, 0.240), (0.300, 0.360))], *faint, name="scale")
-    # her father's pencil
-    if f:
-        marks = ((-0.030, 0.405, "herring"), (0.205, 0.292, "mackerel"), (-0.285, 0.205, None), (0.090, 0.335, "nothing, twice"))
-        s = 0.013
-        pr.many([_stroke((x - s, z - s * w), (x + s, z + s * w), 0.0030) for x, z, _ in marks for w in (1, -1)], "paint_sign", name="pencil")
-        pr.ring(-0.030, 0.405, 0.029, 0.0026, "paint_sign", 0, 16, 0.86)
-        for x, z, text in marks:
-            if text:
-                pr.text(text, x + 0.012, z - 0.044, 0.0240, "paint_sign", face="hand", fine=0.045)
-        pr.many([_stroke((0.034, 0.688), (-0.012, 0.560), 0.0020), _stroke((-0.012, 0.560), (-0.028, 0.436), 0.0020)], "paint_sign", name="pencil")
-        pr.text("E.Q. 1938", -0.460, 0.700, 0.0360, "paint_sign", face="hand", fine=0.06)
+    # her father's pencil, written large, for a boat that moves: it is read from behind the counter
+    s = 0.024
+    for x, z in ((-0.045, 0.470), (0.090, 0.330)):
+        pr.many([_stroke((x - s, z - s * w), (x + s, z + s * w), 0.0070) for w in (1, -1)], "paint_sign", name="pencil")
+    pr.ring(-0.045, 0.470, 0.050, 0.0060, "paint_sign", 0, 18, 0.86)
+    pr.many([_stroke((0.034, 0.688), (-0.022, 0.600), 0.0045), _stroke((-0.022, 0.600), (-0.040, 0.520), 0.0045)], "paint_sign", name="pencil")
+    for text, x, z, h, width in (("herring", 0.130, 0.462, 0.062, 0.220), ("nothing, twice", 0.330, 0.322, 0.056, 0.390), ("E.Q. 1938", -0.425, 0.690, 0.058, 0.250)):
+        pr.text(text, x, z, h, "paint_sign", face="hand", fine=0.026, width=width, both=True, bold=0.0014)
     p.add(pr.flat(back - 0.0045))
     if f:
         # the wire and the nail it hangs on

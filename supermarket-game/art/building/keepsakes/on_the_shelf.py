@@ -7,12 +7,12 @@ from kit import *
 WALL = 0.12
 
 
-@piece("keep_tea", group="building", size=(0.920, 0.350, 0.212), tris=(1700, 300), stands="free", loops=0.03)
+@piece("keep_tea", group="building", size=(0.920, 0.350, 0.222), tris=(1700, 300), stands="free", loops=0.03)
 @grown(1.15)
 def keep_tea(p):
-    """Four canisters for loose tea, as they stood on every counter before there were bags. Number three was lent to somebody."""
+    """Four canisters for loose tea, as they stood on every counter before there were bags. Number three is gone, see `keep_trace`."""
     f = p.near
-    for k, x in enumerate((-0.305, -0.100, 0.305)):
+    for k, x in enumerate((-0.305, -0.122, 0.300)):
         number = (1, 2, 4)[k]
         q = []
         w, d, h = 0.176, 0.160, 0.246
@@ -26,17 +26,37 @@ def keep_tea(p):
         pr.text(str(number), 0, 0.140, 0.062, "enamel_teal", 1, both=True)
         pr.text("Fennimore", 0, 0.088, 0.0110, "enamel_teal", 1, width=0.076, fine=0.09)
         q.append(pr.flat(-d / 2))
-        turn = (4, -3, 11)[k]
-        p.add([a.turn("z", turn).at(x, -0.004 + 0.008 * (k == 2), 0) for a in q])
+        turn = (3, -2, 17)[k]
+        p.add([a.turn("z", turn).at(x, (0.0, -0.006, 0.0)[k], 0) for a in q])
     p.colours({"can": "teal", "gold": "mustard", "label": "paper"})
 
 
-@piece("keep_vob", group="building", size=(0.363, 0.418, 0.168), tris=(1500, 440), stands="free", loops=0.03)
+@piece("keep_trace", group="building", size=(0.232, 0.357, 0.004), tris=(90, 50), stands="hung", loops=0.0)
+@grown(1.15)
+def keep_trace(p):
+    """Where canister number three stood for thirty years. The board is too high to see the dust on it, but the wall behind it stayed pale."""
+    f, y = p.near, p.d.wall / 1.15 - 0.0003
+    w, h = 0.176, 0.246
+
+    def outline(by):
+        """Shoulders, neck and lid as they were, so much larger."""
+        a, b = w / 2 + by, 0.060 + by
+        side = [(a, 0.0), (a, h - 0.010 + by * 0.5), (a - 0.010, h + by * 0.7), (b, h + 0.012 + by), (b, h + 0.046 + by * 0.6), (b - 0.012, h + 0.052 + by)]
+        return side + [(-u, v) for u, v in reversed(side)]
+    pr = Print()
+    for k, by in enumerate((0.0125, 0.0085, 0.0045, 0.0) if f else (0.0085, 0.0)):
+        last = by == 0.0
+        pr.shape(outline(by), "paper", 2 if last else 1, dim=1.0 if last else (0.985, 0.95, 0.91)[k] if f else 0.95)
+    p.add(pr.flat(y, lift=0.0))
+    p.colours({"wall": "oat", "pale": "milk"})
+
+
+@piece("keep_vob", group="building", size=(0.315, 0.418, 0.330), tris=(1500, 440), stands="free", loops=0.03)
 @grown(1.12)
 def keep_vob(p):
-    """Garden peas from before the pod had learned to be modern. Empty, all three: one was put back on its head."""
+    """Garden peas from before the pod had learned to be modern. Empty, all three: two one on the other, and the third rolled away and was left."""
     r, h = 0.070, 0.186
-    for k, (x, y, z, turn) in enumerate(((-0.090, 0.0, 0.0, 16), (-0.081, 0.006, h + 0.0005, -12), (0.092, 0.004, 0.0, 8))):
+    for k, (x, y, z, turn) in enumerate(((-0.0705, 0.067, 0.0, 16), (-0.0645, 0.071, h + 0.0005, -22), (0.0345, -0.060, r, 0))):
         pr = Print()
         circle = 2 * math.pi * r * 1.04
         pr.box((-circle / 2, circle / 2), (0.018, 0.060), "enamel_bottle", 2)
@@ -49,7 +69,9 @@ def keep_vob(p):
         pr.text("VOB", 0, 0.0385, 0.027, "label_matt", 0, face="grotesk", fine=0.08, both=True)
         q = [drum(r, h, "litho_old", 1, 12, 8, 0.0022), pr.round_(r, 12, 8)]
         if k == 2:
-            q = [a.turn("x", 180).turn("z", 180).at(0, 0, h) for a in q]
+            # on its side, the name turned up a little, one end towards the door
+            q.append(shell([(0.0, 0.0), (r - 0.003, 0.0)], 12, "litho_old", 1, far_segs=8, name="bottom"))
+            q = [a.turn("z", 28).at(0, 0, -h / 2).turn("y", 90).turn("z", 12) for a in q]
         p.add([a.turn("z", turn).at(x, y, z) for a in q])
     p.colours({"tin": "oat", "band": "bottle", "peas": "leaf"})
 
@@ -219,3 +241,41 @@ def keep_demijohn(p):
         p.add([tube([(0.157 * math.sin(a), -0.157 * math.cos(a), 0.204), (0.1605 * math.sin(a + 0.05), -0.1605 * math.cos(a + 0.05), 0.158), (0.152 * math.sin(a), -0.152 * math.cos(a), 0.086)], 0.0032, 4, "wool", name="twine") for a in (0.42, 0.50, 0.58)])
         p.add(decal([(-0.052, -0.1210, 0.300), (-0.004, -0.1290, 0.292), (0.000, -0.1130, 0.330), (-0.048, -0.1050, 0.338)], "front", "card", name="tag"))
     p.colours({"willow": "sand", "band": "clay"})
+
+
+@piece("keep_tray", group="building", size=(0.470, 0.464, 0.088), tris=(420, 130), stands="free", loops=0.03)
+def keep_tray(p):
+    """The tray for the tea at four, put behind everything else because it is the only thing that fits there. It leans at the wall."""
+    f, r = p.near, 0.235
+    dish = [(0.0, 0.010), (r - 0.030, 0.010), (r - 0.012, 0.022), (r - 0.003, 0.024), (r, 0.020), (r - 0.012, 0.0), (0.0, 0.0)] if f else [(0.0, 0.010), (r - 0.026, 0.010), (r, 0.022), (r - 0.012, 0.0)]
+    q = [shell(dish[::-1], 24, "enamel_bottle", 0, far_segs=14, name="tray")]
+    pr = Print()
+    pr.ring(0, 0, r - 0.040, 0.007, "enamel_mustard", 0, 24)
+    if f:
+        # a wreath, worn off where the pot stood
+        pr.many([[(m * math.cos(t + e), m * math.sin(t + e)) for m, e in ((0.150, 0.0), (0.168, 0.075), (0.186, 0.0), (0.168, -0.075))] for k in range(14) if k not in (4, 5) for t in [2 * math.pi * k / 14]], "enamel_mustard")
+    q.append(pr.flat(0).turn("x", -90).at(0, 0, 0.0108))
+    # stands on its rim, the face to the room
+    p.add([a.turn("x", 90).turn("x", -8).at(0, 0.013, r * math.cos(math.radians(8))) for a in q])
+    p.colours({})
+
+
+@piece("keep_ball", group="building", size=(0.236, 0.224, 0.236), tris=(420, 110), stands="free", loops=0.03)
+def keep_ball(p):
+    """Kicked up here one wet afternoon. Nobody ever admitted to it, and by the time the ladder was out it was soft."""
+    f, r = p.near, 0.118
+    n, m = (12, 9) if f else (8, 5)
+
+    def spot(i, j):
+        t, a = math.pi * i / m, 2 * math.pi * j / n
+        x, y, z = r * math.sin(t) * math.cos(a), r * math.sin(t) * math.sin(a), -r * math.cos(t)
+        # lying on its axis, and flat where it rests
+        return x * math.cos(0.9) - z * math.sin(0.9), y, x * math.sin(0.9) + z * math.cos(0.9)
+
+    def rest(x, y, z):
+        return x, y, max(z + r * 0.90, 0.0)
+    for j in range(n):
+        stripe = j * 6 // n
+        gore = [[spot(i, j + e) for e in (0, 1)] for i in range(m + 1)]
+        p.add(surface([[rest(*q) for q in row] for row in gore], ("enamel_tomato", "label_matt", "enamel_navy")[stripe % 3], normals=[[tuple(c / r for c in q) for q in row] for row in gore], name="ball"))
+    p.colours({})

@@ -38,7 +38,7 @@ export interface Fitting {
 }
 
 /** How deep the hung pieces are, from art/building: their origin is in the middle of that. */
-const DEPTHS = { light_switch: 0.036, wall_calendar: 0.026, coat_hooks: 0.097, notice_board: 0.026, wall_ladder: 0.105, opening_photo: 0.024, fascia_lamp: 0.587 } as const;
+const DEPTHS = { light_switch: 0.036, wall_calendar: 0.026, coat_hooks: 0.097, notice_board: 0.026, wall_ladder: 0.105, opening_photo: 0.0276, fascia_lamp: 0.587 } as const;
 type Hung = keyof typeof DEPTHS;
 
 /** A thing on a wall at this place along it. Its back lies on the plaster. */
@@ -55,7 +55,7 @@ function besideOpening(side: Side, gap: Gap, room: Room, first: -1 | 1 = -1): nu
 
 const SWITCH: Room = { wide: 0.1, up: [1.24, 1.32], deep: 0.01 };
 const CALENDAR: Room = { wide: 0.26, up: [1.42, 1.8], deep: 0.01 };
-const PHOTO: Room = { wide: 0.36, up: [-0.245, 0.03], deep: 0.01 };
+const PHOTO: Room = { wide: 0.405, up: [-0.276, 0.0345], deep: 0.01 };
 const HOOKS: Room = { wide: 0.76, up: [0.9, 1.86], deep: 0.09 };
 const NOTICES: Room = { wide: 0.94, up: [1.28, 1.92], deep: 0.01 };
 const LADDER: Room = { wide: 2.4, up: [2.21, 2.7], deep: 0.09 };

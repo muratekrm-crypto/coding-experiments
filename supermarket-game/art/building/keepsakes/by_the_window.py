@@ -64,7 +64,7 @@ def keep_plants(p):
         a = i * 137.5
         rr = 0.045 * math.sqrt(t)
         z = h - 0.006 + 0.108 * (1 - t ** 1.6)
-        p.add(leaf((x + rr * math.cos(math.radians(a)), y + 0.7 * rr * math.sin(math.radians(a)), z), a, 62 - 62 * t, (0.062 + 0.014 * (i % 3)), 0.036, ("leaf_dark", "leaf_dark", "enamel_bottle")[i % 3], 0.5 + 0.5 * t, 3 if t > 0.4 else 2))
+        p.add(leaf((x + rr * math.cos(math.radians(a)), y + 0.7 * rr * math.sin(math.radians(a)), z), a, 62 - 62 * t, (0.062 + 0.014 * (i % 3)), 0.036, ("leaf_dark", "leaf_dark", "enamel_bottle")[i % 3], 0.5 + 0.5 * t, 3 if t > 0.75 else 2))
     for (dx, dy, dz) in ((0.022, -0.030, 0.168), (-0.040, -0.020, 0.150), (-0.004, 0.020, 0.176)):
         p.add(wire([(x + dx * 0.3, y + dy * 0.3, h), (x + dx, y + dy, h + dz - 0.010)], 0.0016, 3, "leaf_dark", name="stem"))
         p.add([ball(0.0125 if f else 0.0190, (x + dx + 0.013 * math.cos(b) * f, y + dy + 0.013 * math.sin(b) * f, h + dz - 0.008 + 0.006 * (j % 2)), 6, 4, "plastic_tomato", name="flower") for j, b in enumerate((0.3, 2.4, 4.5) if f else (0,))])
@@ -113,33 +113,45 @@ def keep_blanket(p):
     p.colours({})
 
 
-@piece("keep_twine", group="building", size=(0.178, 1.480, 0.178), tris=(1240, 580), stands="ceiling", loops=0.03)
+@piece("keep_twine", group="building", size=(0.178, 2.206, 0.232), tris=(1500, 640), stands="ceiling", loops=0.03)
 def keep_twine(p):
-    """A cage of cast iron like a beehive, with the ball of twine in it. The end hangs where a hand at the counter finds it."""
+    """A cage of cast iron like a beehive, with the ball of twine in it. It hangs over the edge at which parcels were tied: the end
+    lies on the counter in one lazy bend and hangs over the edge, where the last one was cut off. Made for a counter 0.921 m
+    high, whose edge is 0.140 m behind the cage."""
     f = p.near
-    top = 1.480
-    r, z0 = 0.086, 0.775
+    top = 2.206
+    counter = 0.921 - (3.010 - top)                    # the lower side of the beam is at 3.010
+    r, z0 = 0.086, top - 0.705
     prof = [(0.046, 0.000), (0.074, 0.018), (0.086, 0.056), (0.082, 0.104), (0.064, 0.148), (0.034, 0.178), (0.012, 0.190)]
+    c = 0.030                                          # the cage from the middle of the footprint
+    q = []
     for k, (a, z) in enumerate(prof[k] for k in (0, 2, 3, 4)):
-        p.add(tube([(a * math.cos(math.pi * i / 6), a * math.sin(math.pi * i / 6), z0 + z) for i in range(12)], 0.0034 if k else 0.0052, 4 if f else 3, "iron_old", closed=True, name="ring"))
+        q.append(tube([(a * math.cos(math.pi * i / 6), a * math.sin(math.pi * i / 6), z0 + z) for i in range(12)], 0.0034 if k else 0.0052, 3 if k or not f else 4, "iron_old", closed=True, name="ring"))
     for k in range(6):
         a = 2 * math.pi * (k + 0.5) / 6
-        q = prof if f else [prof[0], prof[2], prof[4], prof[6]]
-        p.add(tube([(b * math.cos(a), b * math.sin(a), z0 + z) for b, z in q], 0.0034, 3, "iron_old", caps=False, name="rib"))
-    p.add(shell([(0.0, 0.0), (0.016, 0.002), (0.018, 0.012), (0.010, 0.020), (0.0, 0.022)] if f else [(0.016, 0.0), (0.016, 0.018), (0.0, 0.020)], 10, "iron_old", at=(0, 0, z0 + 0.186), far_segs=5, name="crown"))
+        rib = prof if f else [prof[0], prof[2], prof[4], prof[6]]
+        q.append(tube([(b * math.cos(a), b * math.sin(a), z0 + z) for b, z in rib], 0.0034, 3, "iron_old", caps=False, name="rib"))
+    q.append(shell([(0.0, 0.0), (0.016, 0.002), (0.018, 0.012), (0.010, 0.020), (0.0, 0.022)] if f else [(0.016, 0.0), (0.016, 0.018), (0.0, 0.020)], 10, "iron_old", at=(0, 0, z0 + 0.186), far_segs=5, name="crown"))
     # rod and plate
-    p.add(tube([(0, 0, z0 + 0.204), (0, 0, top - 0.010)], 0.0038, 6 if f else 3, "iron_old", caps=False, name="rod"),
+    q += [tube([(0, 0, z0 + 0.204), (0, 0, top - 0.010)], 0.0038, 6 if f else 3, "iron_old", caps=False, name="rod"),
           shell([(0.030, -0.008), (0.032, -0.003), (0.032, 0.0)] if f else [(0.031, -0.006), (0.031, 0.0)], 12, "iron_old", at=(0, 0, top), far_segs=12, name="plate"),
-          shell([(0.0, -0.012), (0.012, -0.010), (0.030, -0.008)] if f else [(0.0, -0.008), (0.031, -0.006)], 12, "iron_old", at=(0, 0, top), far_segs=12, name="plate"))
+          shell([(0.0, -0.012), (0.012, -0.010), (0.030, -0.008)] if f else [(0.0, -0.008), (0.031, -0.006)], 12, "iron_old", at=(0, 0, top), far_segs=12, name="plate")]
     # the ball, a third of it used
     m = 7 if f else 5
-    p.add(shell([(0.060 * math.sin(math.pi * i / m), -0.060 * math.cos(math.pi * i / m)) for i in range(m + 1)], 12, "straw", 1, at=(0.004, 0, z0 + 0.064), far_segs=10, name="ball"))
+    q.append(shell([(0.060 * math.sin(math.pi * i / m), -0.060 * math.cos(math.pi * i / m)) for i in range(m + 1)], 12, "straw", 1, at=(0.004, 0, z0 + 0.064), far_segs=10, name="ball"))
     if f:
-        for k, (tilt, turn) in enumerate(((20, 0), (-35, 50))):
-            p.add(tube([(0.0605 * math.cos(t), 0.0605 * math.sin(t), 0) for t in [2 * math.pi * i / 14 for i in range(14)]], 0.0018, 3, "straw", 1, closed=True, name="turn").turn("x", tilt).turn("z", turn).at(0.004, 0, z0 + 0.064))
-    end = [(0.004, 0, z0 + 0.010), (0.001, 0, z0 - 0.140), (0.003, 0.002, z0 - 0.420), (0.000, 0.001, z0 - 0.640), (0.010, 0.000, z0 - 0.730), (0.004, -0.004, z0 - 0.772)]
-    p.add(tube(end if f else end[::2] + end[-1:], 0.0024 if f else 0.0028, 4 if f else 3, "straw", 1, name="end"))
-    p.add(ball(0.0052, (0.0005, 0.001, z0 - 0.640), 6, 4, "straw", 1, name="knot") if f else None)
+        for tilt, turn in ((20, 0), (-35, 50)):
+            q.append(tube([(0.0605 * math.cos(t), 0.0605 * math.sin(t), 0) for t in [2 * math.pi * i / 14 for i in range(14)]], 0.0018, 3, "straw", 1, closed=True, name="turn").turn("x", tilt).turn("z", turn).at(0.004, 0, z0 + 0.064))
+    # the end: as thick as twine is, and without a corner in it. It comes down slack, lies, and goes over the edge
+    w = 0.0015
+    on = counter + w
+    line = [(0.004, 0.000, z0 + 0.010), (0.003, 0.001, z0 - 0.300), (0.000, 0.003, z0 - 0.800), (-0.003, 0.004, on + 0.300), (-0.002, 0.002, on + 0.070), (0.004, -0.004, on + 0.014), (0.024, -0.010, on),
+            (0.052, 0.006, on), (0.058, 0.036, on), (0.036, 0.058, on), (0.004, 0.070, on), (-0.012, 0.092, on), (-0.010, 0.112, on - 0.002), (-0.006, 0.132, on - 0.010), (-0.004, 0.1425, on - 0.040),
+            (-0.004, 0.1430, on - 0.085), (0.002, 0.1440, on - 0.118)]
+    path = [tuple(v[:3]) for v in spline(line, [1] * len(line), 3 if f else 1)[0]]
+    path = path[:9 if f else 3:3] + path[9 if f else 3:]     # hardly a bend in it up there
+    q.append(tube(path, w if f else w * 1.25, 4 if f else 3, "wool", 1, name="end"))
+    p.add([a.at(0, -c, 0) for a in q])
     p.colours({"twine": "sand"})
 
 

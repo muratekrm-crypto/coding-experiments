@@ -7,14 +7,17 @@ import { day1, slice, week2 } from '../../src/data/starts.ts';
 import { fittingsOf } from '../../src/render/building/fittings.ts';
 import { SIZES } from '../../src/render/building/keepsakes.ts';
 import { boxesOf, cuts } from '../../src/render/building/places.ts';
+import { RADIUS } from '../../src/game/move/solids.ts';
 import { readPack } from '../../src/render/pack.ts';
 
 let meshes;
 let positions;
+let index;
 beforeAll(async () => {
   const { meta, blocks } = await readPack(new Blob([readFileSync(join(import.meta.dirname, '../../public/packs/building.wasm'))]).stream());
   ({ meshes } = meta);
   positions = blocks.position;
+  ({ index } = blocks);
 });
 
 const everything = rooms.all.map(({ id }) => id);
@@ -40,6 +43,50 @@ function boxOf({ shape, x, y, z, heading, long = 1 }) {
   return { x: span(corners.map(([a]) => a)), z: span(corners.map(([, b]) => b)), y: [y + low[1], y + high[1]], moving };
 }
 const meet = (a, b, by = 0.004) => ['x', 'y', 'z'].every((axis) => cuts([a[axis][0] + by, a[axis][1] - by], b[axis]));
+
+/** The outline of a fitting from above, cut at this height: the hull of all points at which its triangles cross it. */
+function outlineAt({ shape, x, y, z, heading }, height) {
+  const { v: [first_], i: [from, count] } = meshes[shape].lods[0];
+  const points = [];
+  for (let i = from; i < from + count; i += 3) {
+    const corners = [0, 1, 2].map((k) => positions.subarray((first_ + index[i + k]) * 3, (first_ + index[i + k]) * 3 + 3));
+    for (const [a, b] of [[0, 1], [1, 2], [2, 0]].map((pair) => pair.map((k) => corners[k]))) {
+      const [low, high] = [a[1] + y - height, b[1] + y - height];
+      if (low * high > 0 || low === high) continue;
+      const [u, w] = [0, 2].map((k) => a[k] + ((b[k] - a[k]) * low) / (low - high));
+      points.push([x + u * Math.cos(heading) + w * Math.sin(heading), z - u * Math.sin(heading) + w * Math.cos(heading)]);
+    }
+  }
+  points.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const half = (list) => {
+    const hull = [];
+    for (const point of list) {
+      while (hull.length > 1 && (hull.at(-1)[0] - hull.at(-2)[0]) * (point[1] - hull.at(-2)[1]) - (hull.at(-1)[1] - hull.at(-2)[1]) * (point[0] - hull.at(-2)[0]) <= 0) hull.pop();
+      hull.push(point);
+    }
+    return hull;
+  };
+  return [...half(points).slice(0, -1), ...half(points.toReversed()).slice(0, -1)];
+}
+
+/** Whether two fittings go into each other by more than 4 mm at any height. Things on the shelf lean against and stand behind each other, so their boxes say little. */
+function meetInside(one, other) {
+  const [a, b] = [boxOf(one), boxOf(other)];
+  if (!meet(a, b)) return false;
+  for (let height = Math.max(a.y[0], b.y[0]) + 0.012; height < Math.min(a.y[1], b.y[1]); height += 0.03) {
+    const [p, q] = [outlineAt(one, height), outlineAt(other, height)];
+    if (p.length < 3 || q.length < 3) continue;
+    const isApart = [p, q].some((hull) => hull.some((from, i) => {
+      const to = hull[(i + 1) % hull.length];
+      const long = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1;
+      const [nx, nz] = [(to[1] - from[1]) / long, (from[0] - to[0]) / long];
+      const along = (list) => list.map(([u, w]) => u * nx + w * nz);
+      return Math.min(...along(hull === p ? q : p)) > Math.max(...along(hull)) - 0.004;
+    }));
+    if (!isApart) return true;
+  }
+  return false;
+}
 
 const ghosts = [
   { x: [0, 0.05], z: [-0.8, -0.52], y: [1.78, 2.14] },
@@ -93,14 +140,15 @@ describe('keepsakes', () => {
     for (const pieces of [[], start(day1), start(slice), start(week2), wallsFull, hung]) {
       for (const house of [first, all]) {
         const solid = boxesOf(pieces);
-        const found = find(house, pieces).map((one) => ({ shape: one.shape, box: boxOf(one) }));
-        const others = fittingsOf(house, pieces).filter((one) => !isOurs(one) && !['cable_run', 'cable_holder', 'scullery', 'radiator'].includes(one.shape)).map((one) => ({ shape: one.shape, box: boxOf(one) }));
-        for (const [i, { shape, box }] of found.entries()) {
-          // The end of the twine hangs over the counter, and the pad hangs under the numbers.
-          expect({ shape, meets: solid.filter((other) => meet(box, other)) }).toEqual({ shape, meets: [] });
-          const hangsDown = (one) => one === 'keep_jug' || one === 'keep_bunting';
+        const found = find(house, pieces).map((one) => ({ ...one, box: boxOf(one) }));
+        const others = fittingsOf(house, pieces).filter((one) => !isOurs(one) && !['cable_run', 'cable_holder', 'scullery', 'radiator'].includes(one.shape)).map((one) => ({ ...one, box: boxOf(one) }));
+        for (const [i, one] of found.entries()) {
+          const { shape, box } = one;
+          // The end of the twine lies on the counter.
+          expect({ shape, meets: solid.filter((other, k) => !(shape === 'keep_twine' && pieces[k].kind === 'dots_counter') && meet(box, other)) }).toEqual({ shape, meets: [] });
+          const hangsDown = (name) => name === 'keep_jug' || name === 'keep_bunting';
           const near = [...others, ...found.slice(i + 1)].filter((other) => !(hangsDown(shape) && other.shape === 'keep_plank') && !(hangsDown(other.shape) && shape === 'keep_plank'));
-          expect({ shape, meets: near.filter((other) => meet(box, other.box)).map((other) => other.shape) }).toEqual({ shape, meets: [] });
+          expect({ shape, meets: near.filter((other) => meetInside(one, other)).map((other) => other.shape) }).toEqual({ shape, meets: [] });
           // Two of the pale places on the walls stay empty.
           expect({ shape, covers: ghosts.some((ghost) => meet(box, { ...ghost, x: ghost.x[0] < 1 ? [-0.1, 0.3] : [7.7, 8.1] }, 0)) }).toEqual({ shape, covers: false });
         }
@@ -118,6 +166,28 @@ describe('keepsakes', () => {
     const without = shapes(find(first, [shelf]));
     for (const shape of ['keep_phone', 'keep_pad', 'keep_numbers', 'keep_crate']) expect(without).not.toContain(shape);
     expect(find(first, [])).toEqual(before);
+  });
+
+  it('keep the crate where no foot reaches it, and the twine over the edge of the counter', () => {
+    const counter = piece('dots_counter', 6.25, -4);
+    const found = find(first, [counter]);
+    const crate = boxOf(found.find(({ shape }) => shape === 'keep_crate'));
+    const [{ x: ours, z: deep }] = boxesOf([counter]);
+    // Whoever is as wide as the player and stands at the corner of the counter and at the wall gets no nearer than this.
+    const at = 8 - RADIUS;
+    const reach = (edge, way) => edge - way * Math.sqrt(RADIUS ** 2 - (at - ours[1]) ** 2) + way * RADIUS;
+    expect(crate.x[0]).toBeGreaterThan(ours[1]);
+    expect(crate.z[0]).toBeGreaterThan(reach(deep[0], 1));
+    expect(crate.z[1]).toBeLessThan(reach(deep[1], -1));
+    // Broken through there, it goes back into the corner; so it does without a counter.
+    for (const other of [find(all, [counter]), find(first, [])]) expect(boxOf(other.find(({ shape }) => shape === 'keep_crate')).z[1]).toBeLessThan(-5.4);
+    const twine = boxOf(found.find(({ shape }) => shape === 'keep_twine'));
+    expect(twine.z[0]).toBeCloseTo(deep[0] - 0.0035, 2);
+    expect(twine.y[0]).toBeGreaterThan(0.7);
+    expect(twine.y[0]).toBeLessThan(0.9);
+    // Never before the eyes of the one at the till, and not where the edge runs across the beam.
+    expect(shapes(find(first, [piece('dots_counter', 5.25, -4)]))).not.toContain('keep_twine');
+    expect(shapes(find(first, [piece('dots_counter', 5.5, -3.25, 1)]))).not.toContain('keep_twine');
   });
 
   it('leave the passages free when they are broken through', () => {

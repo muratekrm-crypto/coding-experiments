@@ -100,38 +100,40 @@ def keep_ledgers(p):
     p.colours({"red": "berry", "blue": "navy"})
 
 
-@piece("keep_lighthouse", group="building", size=(0.190, 0.240, 0.020), tris=(300, 90), stands="hung", loops=0.03)
+@piece("keep_lighthouse", group="building", size=(0.340, 0.440, 0.022), tris=(340, 120), stands="hung", loops=0.03)
 def keep_lighthouse(p):
-    """A photograph of a dark night with one lamp in it. Somebody has coloured the lamp by hand."""
+    """A photograph of a dark night with one lamp in it. Somebody has coloured the lamp by hand, and written two words below it."""
     f, back = p.near, p.d.wall
-    a, b, h = 0.083, 0.012, 0.228
-    p.add(frame((-a, a), (b, h), [(0.0, 0.0), (0.012, 0.0), (0.012, 0.016, 0.003), (0.004, 0.019, 0.002), (0.0, 0.015)] if f else [(0, 0), (0.012, 0), (0.012, 0.018), (0, 0.016)], "y", "wood_oak", name="frame").at(0, back, 0))
+    a, b, h = 0.152, 0.018, 0.422
+    p.add(frame((-a, a), (b, h), [(0.0, 0.0), (0.018, 0.0), (0.018, 0.018, 0.003), (0.006, 0.021, 0.002), (0.0, 0.016)] if f else [(0, 0), (0.018, 0), (0.018, 0.020), (0, 0.018)], "y", "wood_oak", name="frame").at(0, back, 0))
     pr = Print()
     pr.box((-a - 0.001, a + 0.001), (b - 0.001, h + 0.001), "label_matt")
-    u, v = (-0.064, 0.064), (0.040, 0.210)
-    pr.box(u, v, "enamel_navy")
-    lamp = (-0.014, 0.156)
-    for (x0, x1, z0, z1) in ((u[0], None, 0.172, 0.146), (u[1], None, 0.190, 0.138)):
-        pr.shape([lamp, (x0, z0), (x0, z1)], "enamel_oat", 0, dim=0.62)
-    pr.shape([(u[0], 0.040), (u[1], 0.040), (u[1], 0.058), (0.030, 0.066), (0.006, 0.088), (-0.034, 0.090), (-0.050, 0.072), (u[0], 0.062)], "enamel_ink")
-    pr.shape([(-0.030, 0.086), (0.002, 0.086), (-0.006, 0.148), (-0.022, 0.148)], "label_matt", dim=0.92)
-    pr.shape([(-0.0275, 0.105), (-0.0005, 0.105), (-0.0030, 0.124), (-0.0250, 0.124)], "enamel_tomato", dim=0.55)
-    pr.box((-0.024, -0.004), (0.146, 0.149), "enamel_ink")
-    pr.shape([(-0.022, 0.164), (-0.006, 0.164), (-0.014, 0.174)], "enamel_ink")
-    pr.box((-0.020, -0.008), (0.149, 0.164), "enamel_butter")
+    k, lift = 2.06, 0.018
+    at = lambda points: [(x * k, z * k * 0.98 + lift - 0.012) for x, z in points]
+    u, v = (-0.064, 0.064), (0.046, 0.194)
+    pr.shape(at([(u[0], v[0]), (u[1], v[0]), (u[1], v[1]), (u[0], v[1])]), "paper", 1)
+    lamp = (-0.014, 0.150)
+    for z0, z1, x in ((0.172, 0.134, u[0]), (0.190, 0.126, u[1])):
+        pr.shape(at([lamp, (x, z0), (x, z1)]), "label_paper", 0, dim=0.80)
+    pr.shape(at([(u[0], v[0]), (u[1], v[0]), (u[1], 0.062), (0.030, 0.070), (0.006, 0.088), (-0.034, 0.090), (-0.050, 0.076), (u[0], 0.066)]), "paint_sign")
+    pr.shape(at([(-0.032, 0.084), (0.004, 0.084), (-0.004, 0.142), (-0.024, 0.142)]), "label_matt")
+    pr.shape(at([(-0.0288, 0.103), (0.0008, 0.103), (-0.0018, 0.122), (-0.0262, 0.122)]), "paper", 3, dim=0.8)
+    pr.shape(at([(-0.026, 0.141), (-0.002, 0.141), (-0.002, 0.145), (-0.026, 0.145)]), "paint_sign")
+    pr.shape(at([(-0.024, 0.161), (-0.004, 0.161), (-0.014, 0.173)]), "paint_sign")
+    pr.shape(at([(-0.022, 0.145), (-0.006, 0.145), (-0.006, 0.161), (-0.022, 0.161)]), "paper", 2)
+    pr.text("Still burning", 0, 0.058, 0.0330, "paint_sign", 0, face="hand", fine=0.028, width=0.250, both=True, bold=0.0007)
     if f:
-        pr.text("Still burning, 1958", 0, 0.026, 0.0090, "paint_sign", 0, face="hand", fine=0.09, width=0.104)
-        pr.many([[(x, z), (x + s, z), (x + s, z + 0.0011), (x, z + 0.0011)] for x, z, s in ((0.022, 0.050, 0.026), (0.036, 0.055, 0.016), (-0.058, 0.052, 0.020), (0.010, 0.045, 0.034))], "enamel_oat", dim=0.6)
+        pr.many([at([(x, z), (x + s, z), (x + s, z + 0.0014), (x, z + 0.0014)]) for x, z, s in ((0.022, 0.054, 0.026), (0.036, 0.059, 0.016), (-0.058, 0.056, 0.020), (0.010, 0.050, 0.034))], "label_paper", dim=0.7)
     p.add(pr.flat(back - 0.0045))
-    p.colours({})
+    p.colours({"night": "navy", "lamp": "mustard", "band": "tomato"})
 
 
 @piece("keep_shoes", group="building", size=(0.220, 0.076, 0.257), tris=(700, 460), stands="wall", loops=0.03)
 def keep_shoes(p):
     """She has changed into her slippers. Forty-one years of standing have pressed them flat on the outside."""
     f = p.near
-    n = 16
-    long, toe = 0.246, 0.040
+    n = 16 if f else 10
+    long = 0.246
 
     def outline(grow, side):
         """The sole, toe to the front. side: -1 for the left shoe."""

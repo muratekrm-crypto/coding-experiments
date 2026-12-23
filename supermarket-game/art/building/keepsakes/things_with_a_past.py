@@ -1,5 +1,5 @@
-"""The rest of the high shelf: what was never for sale. The boat, the baskets, the jar of buttons, the bunting of the opening
-day and the weights of a scale that is long gone. They stand on z = 0, their backs towards the wall."""
+"""The rest of the high shelf: what was never for sale. The boat, the baskets, the jars and the bunting of the opening day.
+They stand on z = 0, their backs towards the wall."""
 from building.keepsakes.print import *
 from furniture.common import *
 from kit import *
@@ -112,13 +112,13 @@ def keep_baskets(p):
     p.colours({"other": "sand", "rim": "clay"})
 
 
-@piece("keep_jars", group="building", size=(0.436, 0.288, 0.185), tris=(1340, 440), stands="free", loops=0.03)
+@piece("keep_jars", group="building", size=(0.324, 0.288, 0.282), tris=(1340, 440), stands="free", loops=0.03)
 @grown(1.1)
 def keep_jars(p):
     """Jars for sweets, from Perlman's. One holds all the buttons that customers ever lost, the other the pegs."""
     f = p.near
     r = 0.080
-    for k, (x, y) in enumerate(((-0.118, 0.0), (0.120, 0.008))):
+    for k, (x, y) in enumerate(((-0.066, 0.050), (0.070, -0.048))):
         glass_ = [(r - 0.006, 0.0), (r, 0.008), (r, 0.180), (r - 0.022, 0.206), (r - 0.022, 0.224)] if f else [(r, 0.0), (r, 0.180), (r - 0.022, 0.206), (r - 0.022, 0.224)]
         q = [shell(glass_, 16, "glass_clear", far_segs=9, name="glass").paint(flags=GLASS)]
         q.append(lid(r - 0.012, 0.032, "plastic_tomato", 0, 16, 9, 0.010, (0, 0, 0.219)))
@@ -132,6 +132,8 @@ def keep_jars(p):
             for i in range(nz):
                 for j in range(nx):
                     u = (j + 0.5 * (i % 2) + 0.24 * math.sin(i * 5.3 + j * 2.9)) / nx - 0.5
+                    if abs(u) > 0.34:                      # the wall is behind them
+                        continue
                     v = (0.016 if f else 0.026) + (fill - (0.036 if f else 0.052)) * (i + 0.18 * math.sin(j * 4.1 + i)) / (nz - 1)
                     e = (0.0142 if f else 0.021) * (0.82 + 0.28 * math.sin(i * 3.7 + j * 1.9))
                     groups.setdefault((i * 5 + j * 7 + (i * j) % 3) % 6, []).append([(u * 2 * math.pi * (r - 0.007) + e * math.cos(t), v + e * math.sin(t)) for t in [2 * math.pi * (s + 0.5) / 5 for s in range(5)]])
@@ -140,7 +142,7 @@ def keep_jars(p):
                 pr.layer -= 1
             q.append(pr.round_(r - 0.007, 16, 9))
         else:
-            for i in range(13 if f else 6):
+            for i in range(11 if f else 6):
                 a, e = i * 2.39996, (0.052 if i % 3 else 0.026)
                 b = a + 1.9 + 0.5 * math.sin(i * 3.1)
                 z0 = 0.012 + 0.0068 * i * (1 if f else 1.85)
@@ -210,31 +212,3 @@ def keep_bunting(p):
     e = -0.098
     garland([(0.130, -0.030, h + 0.002), (0.172, -0.050, h + 0.008), (0.184, -0.092, 0.070), (0.190, e, 0.006), (0.140, e, -0.052), (0.020, e, -0.086), (-0.100, e, -0.056), (-0.158, e, 0.006), (-0.166, -0.080, 0.008)], (0.192, 0.293, 0.394, 0.495), 0.092, 0.140, 0)
     p.colours({"a": "tomato", "b": "mustard", "c": "teal"})
-
-
-@piece("keep_weights", group="building", size=(0.528, 0.156, 0.149), tris=(1000, 340), stands="free", loops=0.03)
-@grown(1.2)
-def keep_weights(p):
-    """The scale was taken by the inspector, the weights stayed. One hole is empty."""
-    f = p.near
-    s_ = Set(p, (0, 0.008, 0), 0)
-    # the block
-    s_.add(prism(rect((-0.215, 0.085), (-0.050, 0.050), 0.006, 2), (0, 0.040), "z", "wood_walnut", bevel=(0, 0.004) if f else 0, hide=("end0",), name="wood"))
-    x = -0.182
-    for k, r in enumerate((0.027, 0.0225, 0.0185, 0.0150, 0.0120, 0.0095)):
-        if k == 2:
-            s_.add(decal([(x + r * math.cos(2 * math.pi * i / 10), r * math.sin(2 * math.pi * i / 10), 0.0406) for i in range(10)], "top", "enamel_ink", name="hole"))
-        else:
-            h = r * 2.0
-            prof = [(r, 0.0), (r, h), (r * 0.86, h + r * 0.14), (r * 0.31, h + r * 0.30), (r * 0.54, h + r * 0.94), (0.0, h + r * 1.34)] if f else [(r, 0.0), (r, h), (r * 0.44, h + r * 0.24), (0.0, h + r * 1.34)]
-            s_.add(shell(prof, 11, "brass", at=(x, 0, 0.0400), far_segs=6, name="brass"))
-        x += r + (0.0225, 0.0185, 0.0150, 0.0120, 0.0095, 0)[k] + 0.0075
-    # two of iron with rings
-    for u, v, s, turn in ((0.140, 0.008, 1.0, 14), (0.192, -0.040, 0.62, -20)):
-        w, h = 0.040 * s, 0.092 * s
-        q = [prism(rect((-w, w), (-w, w), 0.010 * s, 2), (0, h), "z", "iron_old", bevel=(0, 0.008 * s) if f else 0, hide=("end0",), name="iron")]
-        q.append(tube([(0.026 * s * math.cos(t), 0, h + 0.028 * s * math.sin(t) - 0.002) for t in [math.pi * i / (6 if f else 3) for i in range((6 if f else 3) + 1)]], 0.0060 * s, 6 if f else 4, "iron_old", caps=False, name="ring"))
-        if f:
-            q.append(letters("2 kg" if s == 1 else "1", 0, h * 0.46, -w - 0.0006, 0.023 * s if s == 1 else 0.024, "paint_gold", face="grotesk", fine=0.06))
-        s_.add([a.turn("z", turn).at(u, v, 0) for a in q])
-    p.colours({})
