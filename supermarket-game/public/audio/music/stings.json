@@ -26,10 +26,10 @@
   {"kind":"lamp","key":"Bb","keyRoot":10,"file":"stings/lamp-Bb.mp3","duration":2.4,"tones":[5,10,9,2,0],"lufs":-18.0,"truePeak":-7.4},
   {"kind":"chapter","key":"C","keyRoot":0,"file":"stings/chapter-C.mp3","duration":3.0,"tones":[7,0,11,4,2],"lufs":-18.0,"truePeak":-7.7},
   {"kind":"chapter","key":"D","keyRoot":2,"file":"stings/chapter-D.mp3","duration":3.0,"tones":[9,2,1,6,4],"lufs":-18.0,"truePeak":-7.9},
-  {"kind":"chapter","key":"Eb","keyRoot":3,"file":"stings/chapter-Eb.mp3","duration":3.0,"tones":[10,3,2,7,5],"lufs":-18.0,"truePeak":-7.5},
-  {"kind":"chapter","key":"F","keyRoot":5,"file":"stings/chapter-F.mp3","duration":3.0,"tones":[0,5,4,9,7],"lufs":-18.0,"truePeak":-7.5},
-  {"kind":"chapter","key":"G","keyRoot":7,"file":"stings/chapter-G.mp3","duration":3.0,"tones":[2,7,6,11,9],"lufs":-18.0,"truePeak":-7.6},
-  {"kind":"chapter","key":"A","keyRoot":9,"file":"stings/chapter-A.mp3","duration":3.0,"tones":[4,9,8,1,11],"lufs":-18.0,"truePeak":-5.8},
-  {"kind":"chapter","key":"Bb","keyRoot":10,"file":"stings/chapter-Bb.mp3","duration":3.0,"tones":[5,10,9,2,0],"lufs":-18.0,"truePeak":-8.4}
+  {"kind":"chapter","key":"Eb","keyRoot":3,"file":"stings/chapter-Eb.mp3","duration":3.0,"tones":[10,3,2,7,5],"lufs":-18.0,"truePeak":-7.6},
+  {"kind":"chapter","key":"F","keyRoot":5,"file":"stings/chapter-F.mp3","duration":3.0,"tones":[0,5,4,9,7],"lufs":-18.0,"truePeak":-7.3},
+  {"kind":"chapter","key":"G","keyRoot":7,"file":"stings/chapter-G.mp3","duration":3.0,"tones":[2,7,6,11,9],"lufs":-18.0,"truePeak":-7.4},
+  {"kind":"chapter","key":"A","keyRoot":9,"file":"stings/chapter-A.mp3","duration":3.0,"tones":[4,9,8,1,11],"lufs":-18.0,"truePeak":-5.7},
+  {"kind":"chapter","key":"Bb","keyRoot":10,"file":"stings/chapter-Bb.mp3","duration":3.0,"tones":[5,10,9,2,0],"lufs":-18.0,"truePeak":-8.2}
  ]
 }

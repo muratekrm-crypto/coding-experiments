@@ -4,6 +4,7 @@
  */
 import type { Module } from './app';
 import { createSound } from './audio/module';
+import { createMusic } from './audio/music';
 import { createSaving } from './save/module';
 import { createInterface } from './ui/module';
 
@@ -14,6 +15,7 @@ export const modules: Module[] = [
 
   // Sound: src/audio
   createSound(),
+  createMusic(),
 
   // Interface: src/ui
   createInterface(),

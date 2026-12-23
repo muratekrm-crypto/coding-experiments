@@ -6,11 +6,13 @@ import type { Ctx, Module, Stage } from '../app';
 import { createSound } from '../audio/module';
 import { createMelody, HOME, run } from '../audio/notes';
 import type { Loop, SoundOptions } from '../audio/rules';
-import type { SongTrack } from '../audio/song';
+import { createMusic } from '../audio/music';
 import type { Spot } from '../audio/space';
+import { stingKinds, type StingFile } from '../audio/stings';
 import { soundIds, sounds, type Kind, type SoundId } from '../audio/table';
 import { rangeOf } from '../audio/takes';
 import { palette } from '../data';
+import { stations } from '../data/songs';
 import { createRng } from '../shared/rng';
 
 /** We stand in the middle of the shop and look at the back wall. */
@@ -23,7 +25,7 @@ const PLACES: Readonly<Record<string, Spot | undefined>> = {
   'in the back room': { x: 3, y: 1, z: -8.5 },
   'in the street': { x: 4, y: 1, z: 3 },
 };
-const SONGS = { 'Low-Tide Bossa': 'low-tide-bossa', 'Cash Up': 'cash-up', 'Small Change': 'small-change' } as const;
+const SONGS = new Map(stations.flatMap(({ songs }) => songs).map(({ id, title }) => [title, id]));
 const KINDS: Readonly<Record<Kind, string>> = { hands: 'Hands and goods', till: 'The till', room: 'The shop', steps: 'Feet', people: 'What others do', interface: 'Paper and buttons', ambience: 'In the air' };
 
 const humming = new Set<SoundId>();
@@ -172,11 +174,17 @@ function build(ctx: Ctx): void {
   });
 
   const music = group('Music');
-  choice(music, ['no music', ...Object.keys(SONGS)], (name) => void playSong(ctx, SONGS[name as keyof typeof SONGS]));
+  choice(music, ['no music', ...SONGS.keys()], (name) => ctx.music.play(SONGS.get(name) ?? null));
+  const from = group('In the song');
+  for (const [text, seconds] of [['from the beginning', 0], ['half a minute in', 30], ['the last ten seconds', -10]] as const) button(from, text, () => void ctx.music.jump(seconds));
   const over = group('Over it');
   flip(over, 'from the radio on the counter', (on) => audio.radioAt(on ? { x: 6.6, y: 1.1, z: -1.4 } : null));
   flip(over, 'somebody talks to us', (on) => audio.dialogue(on));
   flip(over, 'through opera glasses', (on) => audio.glasses(on));
+  const notes = group('Five notes, in the key of the song and on its beat');
+  for (const kind of stingKinds) button(notes, kind, () => ctx.music.sting(kind));
+  const alone = group('Five notes in every key, alone, and from the radio if that is where music comes from');
+  void listStings(ctx, (text, press) => button(alone, text, press));
 
   for (const [kind, title] of Object.entries(KINDS)) {
     const buttons = group(title);
@@ -188,18 +196,12 @@ function build(ctx: Ctx): void {
   }
 }
 
-async function playSong({ audio, log }: Ctx, id: string | undefined): Promise<void> {
-  const { speaker } = audio;
-  audio.song.follow(null);
-  if (!id || !speaker) {
-    speaker?.stop();
-    return;
-  }
+async function listStings({ audio, log }: Ctx, add: (text: string, press: () => void) => void): Promise<void> {
   try {
-    const track = (await (await fetch(`./audio/music/${id}.json`)).json()) as SongTrack;
-    if (await speaker.play(`./audio/music/${id}.mp3`, { onEnd: () => audio.song.follow(null) })) audio.song.follow(track, () => speaker.time);
+    const { stings } = (await (await fetch('./audio/music/stings.json')).json()) as { stings: StingFile[] };
+    for (const { kind, key, file } of stings) add(`${kind} ${key}`, () => void audio.speaker?.play(`./audio/music/${file}`, { fade: 0.1 }));
   } catch (error) {
-    log.error('sounds.song', error);
+    log.error('sounds.stings', error);
   }
 }
 
@@ -213,4 +215,4 @@ const table: Module = {
 
 const loops = (): Loop[] => [...humming].map((sound) => ({ key: sound, sound, ...(place && { at: place }) }));
 
-export const stage: Stage = { preset: 'slice', modules: [createSound({ maps: [{ loops }] }), table] };
+export const stage: Stage = { preset: 'slice', modules: [createSound({ maps: [{ loops }] }), createMusic({ programme: false }), table] };

@@ -12,6 +12,7 @@ import { movement } from './movement';
 import { orders } from './orders';
 import { player } from './player';
 import { prices } from './prices';
+import { radio } from './radio';
 import { shop } from './shop';
 import { slots } from './slots';
 import { stats } from './stats';
@@ -31,4 +32,5 @@ export const systems: SimSystem[] = [
   day,
   movement,
   tills,
+  radio,
 ];

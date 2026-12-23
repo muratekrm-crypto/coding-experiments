@@ -1,11 +1,12 @@
 /** The same chain without loudspeakers: for tests, and for pictures of what one would hear. */
 import type { Bank } from './bank';
-import { createMixer, type Veil } from './mixer';
+import { createMixer, decibels, type Veil } from './mixer';
 import { createPlayer } from './player';
 import type { Played } from './diary';
 import type { Harmony } from './notes';
 import type { Loop, SoundOptions } from './rules';
-import { createHouse, type Ear } from './space';
+import { createHouse, type Ear, type Spot } from './space';
+import { createChain } from './speaker';
 import { RATE, type SoundId } from './table';
 
 /** Samples that a browser works out at once. */
@@ -22,6 +23,10 @@ export interface Scripted {
   veil?: Veil;
   ear?: Ear;
   harmony?: Harmony;
+  /** Music from a file, from so many seconds on. */
+  song?: { url: string; from?: number; db?: number };
+  /** Where the radio stands, from which it comes. Without one it goes straight into the ears. */
+  radio?: Spot;
   /** Everything that sounds without end from now on, as the rules say it. */
   loops?: readonly Loop[];
   /** The doors that stand open from now on. */
@@ -46,20 +51,32 @@ export async function render(bank: Bank, script: readonly Scripted[], seconds: n
   const doors = new Set<string>();
   player.house(house, doors);
   player.use({ mixer, bank });
+  const chain = createChain(mixer);
+  chain.radio(script.some(({ radio }) => radio));
+  const songs = new Map<string, AudioBuffer>();
+  for (const { song } of script) if (song && !songs.has(song.url)) songs.set(song.url, await context.decodeAudioData(await (await fetch(song.url)).arrayBuffer()));
 
+  let radio: Spot | undefined;
   let ear: Ear = { x: 4, y: 1.62, z: -3, heading: Math.PI };
   let loops: Loop[] = [];
   let most = 0;
   const act = (time: number, steps: readonly Scripted[]) => {
     for (const step of steps) {
-      if (step.ear) ear = step.ear;
+      ear = step.ear ?? ear;
+      radio = step.radio ?? radio;
       if (step.loops) loops = [...step.loops];
       if (!step.doors) continue;
       doors.clear();
       for (const id of step.doors) doors.add(id);
     }
+    if (radio) chain.hear(house.hear(ear, radio, doors));
     player.frame(time, Math.floor(time * 10), ear);
-    for (const { id, loop, options = {}, veil, harmony } of steps) {
+    for (const { id, loop, options = {}, veil, harmony, song } of steps) {
+      if (song) {
+        const source = new AudioBufferSourceNode(context, { buffer: songs.get(song.url) ?? null });
+        source.connect(new GainNode(context, { gain: decibels(song.db ?? 0) })).connect(chain.input);
+        source.start(0, song.from ?? 0);
+      }
       if (veil) mixer.veil(veil);
       if (harmony) player.harmony = harmony;
       if (!id) continue;

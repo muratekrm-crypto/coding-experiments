@@ -2,7 +2,8 @@
     score()  -> Score          BAND = dict(swing=…, lift=…, …)
     VOICES   = {part: dict(player=Player(…), inst=(kind, args, kwargs), desk=dict(level=…, pan=…, …))}
     DRUMS    = dict(player=Player(…), desk={lane: dict(…)})
-    MASTER   = dict(lufs=…, eq=…, …)     LEAD = {section: part}     LOOP = (section, section) or None"""
+    MASTER   = dict(lufs=…, eq=…, …)     LEAD = {section: part}     LOOP = (section, section) or None
+    RIDE     = {section or "section+bar": dB}, the whole band, if it rises too far or too little"""
 from .config import SR, CACHE, HERE
 from . import dsp, bank, mix, kit
 from .winds import Wind
@@ -47,6 +48,16 @@ def perform(piece, S=None):
     return S, band, notes, hits, end
 
 
+def ride(S, band, pre, moves):
+    """{"section" or "section+bar": dB} as points for a fader: [(second, dB), …]. Each holds until the end of the section or the next bar named."""
+    r = []
+    for sec, bars in S.sections:
+        a, e = band.time(S.start[sec]) + pre, band.time(S.start[sec] + bars * S.metre) + pre
+        r += [(a + .05, moves.get(sec, 0.0)), (e - .05, moves.get(sec, 0.0))]
+        r += [(band.time(S.start[sec] + (int(k.split("+")[1]) - 1) * S.metre) + pre, v) for k, v in moves.items() if k.startswith(sec + "+")]
+    return sorted(r)
+
+
 def render(piece, only=None, quiet=False):
     t0 = time.time(); S, band, notes, hits, end = perform(piece); stems, stretch = {}, {}
     pre = max(getattr(piece, "PRE", 0.35), getattr(piece, "PRE", 0.30) - min(n.t for N in notes.values() for n in N))      # room for an upbeat before the first bar
@@ -72,14 +83,13 @@ def render(piece, only=None, quiet=False):
     D = mix.Desk(end + pre + 0.3, **getattr(piece, "ROOM", {}))
     for name, x in stems.items():
         d = dict(piece.DRUMS["desk"][name[6:]] if name.startswith("drums ") else piece.VOICES[name]["desk"])
-        if "ride" in d:                                            # {"section" or "section+bar": dB}, held until the next section
-            r = []
-            for sec, bars in S.sections:
-                a = band.time(S.start[sec]) + pre; e = a + band.time(S.start[sec] + bars * S.metre) - band.time(S.start[sec]); r += [(a + .05, d["ride"].get(sec, 0.0)), (e - .05, d["ride"].get(sec, 0.0))]
-                r += [(band.time(S.start[sec] + (int(k.split("+")[1]) - 1) * S.metre) + pre, v) for k, v in d["ride"].items() if k.startswith(sec + "+")]
-            d["ride"] = sorted(r)
+        if "ride" in d:
+            d["ride"] = ride(S, band, pre, d["ride"])
         D.add(name, x, **d)
-    y, info = mix.master(D.sum(), **piece.MASTER)
+    whole = D.sum()
+    if getattr(piece, "RIDE", None):                               # the hand on the last fader: how far the piece rises as a whole
+        t, v = zip(*ride(S, band, pre, piece.RIDE)); g = dsp.smooth(np.interp(np.arange(0, len(whole) + 441, 441) / SR, t, v), 121); whole = whole * 10 ** (np.interp(np.arange(len(whole)), np.arange(len(g)) * 441, g) / 20)[:, None]
+    y, info = mix.master(whole, **piece.MASTER)
     if not quiet:
         print(f"  mixed {time.time() - t0:.0f}s", info)
     return dict(S=S, band=band, notes=notes, hits=hits, desk=D, sound=y, info=info, pre=pre, end=end, stretch=stretch)

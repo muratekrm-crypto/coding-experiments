@@ -151,6 +151,8 @@ DRUMS = dict(player=Player("drums", lag=5, drift=5, jitter=3.5), desk={
     "kick": dict(level=-33, pan=0.05, dist=2.6, wet=-8, early=-7), "hat": dict(level=-34.5, pan=0.26, dist=2.6, wet=-2)})
 MASTER = dict(lufs=-18.0, drive=0.5, glue=(4.0, 1.7), eq=[("pk", 165, .7, 3.5), ("pk", 480, 1, -1.5), ("pk", 1200, .6, -3), ("hs", 1700, .4, 2.0), ("hs", 4000, .5, 7.5), ("pk", 7000, .9, 1.5)])
 ROOM = dict(wet=-14.0, rt=0.95)
+# More players make it larger; the last fader keeps the street from shouting.
+RIDE = {"intro": 1.0, "A1": 0.5, "B+9": -1.0, "B+11": -1.8, "B+15": -0.6, "C": 0.4, "C+3": 0.8, "A3": -0.9, "A3+9": -1.1, "coda": 0.5, "coda+7": 1.0}
 LEAD = {"A1": ["clarinet"], "A2": ["flute"], "B": ["violins"], "C": ["glock", "harp", "flute"], "A3": ["clarinet", "flute"], "coda": ["clarinet"]}
 LOOP = ("A1", "coda")
 RING = 3.2

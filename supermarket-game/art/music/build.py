@@ -1,13 +1,13 @@
 """Builds the music: python art/music/build.py [small_change low_tide_bossa cash_up stings] [--no-sheet]
 
 For every piece: public/audio/music/<name>.mp3 and .json (what the game needs to know), a sheet for people
-(art/music/sheets/<name>.txt and .png), and the list of recordings used in art/sources.music.json.
+(art/music/sheets/<name>.txt and .png, the tune as played in .tune.json), and the list of recordings used in art/sources.music.json.
 The same scores always give the same sound. One to two and a half minutes per piece, about one when the instruments are cached.
 The recordings (addresses in art/sources.music.json) are looked for in $MUSIC_SAMPLES, prepared notes are kept in $MUSIC_CACHE."""
 import importlib, json, re, subprocess, sys, time
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent)); sys.dont_write_bytecode = True
-from lib import bank, check, dsp, picture, produce
+from lib import bank, check, dsp, picture, produce, till
 from lib.config import CACHE, HERE, OUT, SAMPLES, SHEETS, SR
 from lib.score import KIND, PC, chord
 import numpy as np
@@ -50,7 +50,8 @@ def data(name, x, R, piece, rep):
     for a, b in zip(ch, ch[1:]):
         if abs(a["end"] - b["t"]) > .002 or not set(a["tones"]) <= set(a["scale"]):
             raise ValueError(f"{name}: chord track broken at {a['name']}, {a['end']} s")
-    beats = [at(b) for b in range(S.beats)]
+    beats = [at(b) for b in range(S.beats)]; tune = till.tune(R, piece); ch = till.fit(ch, tune, 60 / S.tempo)
+    SHEETS.mkdir(exist_ok=True); (SHEETS / f"{name.replace('_', '-')}.tune.json").write_text(compact(dict(beat=round(60 / S.tempo, 4), notes=tune)))      # for the check of the till and its picture
     root = S.key.rstrip("m")
     return dict(id=name.replace("_", "-"), title=S.title, by=S.by, file=name.replace("_", "-") + ".mp3", key=S.key, keyRoot=(PC[root[0]] + root.count("#") - root.count("b")) % 12, mode="minor" if S.key.endswith("m") else "major",
                 metre=S.metre, tempo=S.tempo, swing=piece.BAND.get("swing", .5), duration=round(len(x) / SR, 3), firstBeat=at(0), lastBeat=at(S.beats), lufs=rep["lufs"], truePeak=rep["true_peak"],

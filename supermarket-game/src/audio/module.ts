@@ -37,11 +37,15 @@ export interface Audio {
   radioAt(spot: Spot | null): void;
   dialogue(on: boolean): void;
   glasses(on: boolean): void;
+  /** false: the game may stand still, but one does not hear it, as on the title page. */
+  veiled(on: boolean): void;
   /** From here the ear is asked for each frame, instead of from the player's place ten times a second. */
   listenFrom(ear: (() => Ear) | null): void;
   /** A door to the outside opens or falls shut: openings in src/data/specs/rooms.json. */
   door(id: string, open: boolean): void;
   onCaption(listener: (caption: Caption) => void): () => void;
+  /** In words, what is not played through this module, such as music. */
+  tell(caption: Caption): void;
   /** 'waiting' for the first click, 'running', 'resting' while the page is hidden, 'silent' if there is no sound here. */
   readonly state: 'waiting' | 'running' | 'resting' | 'silent';
   /** The sounds are loaded and unpacked. false: they never will be. */
@@ -79,6 +83,7 @@ export function createSound({ pack = './audio/sfx.wasm', maps = allMaps }: { pac
   const player = createPlayer(1);
   const song = createSongClock();
   const veil: Veil = { dialogue: false, glasses: false, paused: false };
+  let isVeiled = true;
   const doors = new Set<string>();
   const unheard = new Set<string>();
   let chances: Chances | null = null;
@@ -239,6 +244,11 @@ export function createSound({ pack = './audio/sfx.wasm', maps = allMaps }: { pac
           veil.glasses = on;
           mixer?.veil(veil);
         },
+        veiled(on) {
+          isVeiled = on;
+          veil.paused = on && ctx.paused;
+          mixer?.veil(veil);
+        },
         listenFrom(ear) {
           listenFrom = ear;
         },
@@ -247,6 +257,7 @@ export function createSound({ pack = './audio/sfx.wasm', maps = allMaps }: { pac
           else doors.delete(id);
         },
         onCaption: (listener) => player.captions.on(listener),
+        tell: (caption) => player.captions.tell(caption, time),
         get state() {
           return state;
         },
@@ -316,7 +327,7 @@ export function createSound({ pack = './audio/sfx.wasm', maps = allMaps }: { pac
     },
 
     pause(_, paused) {
-      veil.paused = paused;
+      veil.paused = paused && isVeiled;
       mixer?.veil(veil);
     },
   };

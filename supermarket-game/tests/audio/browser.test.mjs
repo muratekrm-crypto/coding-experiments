@@ -159,7 +159,7 @@ describe.skipIf(!hasBrowser())('sound in the browser', () => {
     const hears = (id, after) => table.waitForFunction(([song, time]) => __sc.song()?.id === song && __sc.song().time > time && __sc.song().chord, [id, after]);
 
     await press('from the radio on the counter');
-    await press('Low-Tide Bossa');
+    await press('Low Tide Bossa');
     await hears('low-tide-bossa', 0.6);
     const [before, clock] = await table.evaluate(() => [__sc.song().time, performance.now()]);
     await table.waitForTimeout(600);

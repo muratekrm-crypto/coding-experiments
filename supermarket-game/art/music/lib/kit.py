@@ -76,8 +76,9 @@ def _brush_parts():
 
 def bristles(speed, rng, density=5200, wire=0.55):
     """speed: hand speed 0…1 per sample. Returns the sound of a brush on a coated snare."""
+    # A wire bends before it hits hard: without the limit one in some thousands sticks out as a tick.
     take("snare", 0, 0); n = len(speed); lam = density * np.clip(speed, 0, 2) ** 0.8 / SR
-    hit = (rng.random(n) < lam) * rng.lognormal(0, 0.7, n) * rng.choice([-1.0, 1.0], n) * np.clip(speed, 0, 2) ** 1.1
+    hit = (rng.random(n) < lam) * np.minimum(rng.lognormal(0, 0.7, n), 2.2) * rng.choice([-1.0, 1.0], n) * np.clip(speed, 0, 2) ** 1.1
     tick, head = _brush_parts(); a = sg.fftconvolve(hit, tick)[:n]; b = sg.fftconvolve(hit, head)[:n]
     y = a * (1 - wire) * 1.25 + b * wire * 0.5
     dark = dsp.eq(y, ("lp", 2600, 0.6)); w = np.clip(speed, 0, 1)      # a slow hand is a dark sound

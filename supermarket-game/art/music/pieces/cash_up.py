@@ -78,14 +78,14 @@ BAND = dict(swing=0.63, lift={"B": 1.02, "A3": 0.985, "coda": 0.95}, drift=0.006
 VOICES = {
     "tune": dict(player=Player("keys", lag=24, drift=10, jitter=5, arch=.06, rubato=20, accent=[.02, 0, .01, -.01, 0], spread=(4, 9), contour=.006), inst=("tines", (), dict(span=20, bite=1.05)),
                  desk={**KEYS, "level": -20.5, "eq": [("hp", 180), ("pk", 420, .8, -1), ("pk", 1800, .8, 1), ("hs", 3000, .7, 3)]}),
-    "keys": dict(player=Player("keys", lag=20, drift=10, jitter=5, arch=.02, accent=[.02, 0, 0, 0, -.02], spread=(5, 12)), inst=("tines", (), dict(span=20, bite=.8)), desk={**KEYS, "level": -26.5}),
+    "keys": dict(player=Player("keys", lag=20, drift=10, jitter=5, arch=.02, accent=[.02, 0, 0, 0, -.02], spread=(5, 12)), inst=("tines", (), dict(span=20, bite=.8)), desk={**KEYS, "level": -26.5, "ride": {"S": -2.5}}),
     "trumpet": dict(player=Player("trumpet", lag=30, drift=12, jitter=5, arch=.07, rubato=30, accent=[.01, 0, 0, 0, 0], contour=.005), inst=("wind", ("trumpet_harmon",), dict(vib=(5.0, 14, .8), delay=.45, scoop=14, span=14, layers=3, glide=.05, release=.10)),
                     desk=dict(level=-21.5, pan=0.30, dist=3.0, eq=[("hp", 250), ("pk", 700, .6, 2.0), ("pk", 2300, .8, -4), ("hs", 3600, .6, -6.5)], wet=4)),
     "bass": dict(player=Player("bass", lag=-3, drift=6, jitter=3.5, accent=[.03, 0, .01, 0, -.03], arch=0.01, touch=.97, unsteady=.02), inst=("struck", ("bass",), dict(layers=(.40,), soft=(1300, 5000), damp=.09, span=18, vib=(4.4, 8), hp=.75)),
-                 desk=dict(level=-20.5, pan=0.05, dist=1.8, eq=[("hp", 36), ("pk", 170, .7, 1.5), ("pk", 1000, .8, 2)], wet=-6, early=-6, ride={"S": 2, "intro": 1.5, "B": -1})),
+                 desk=dict(level=-20.5, pan=0.05, dist=1.8, eq=[("hp", 36), ("pk", 170, .7, 1.5), ("pk", 1000, .8, 2)], wet=-6, early=-6, ride={"S": 3.6, "intro": 1.5, "B": -1})),
 }
 DRUMS = dict(player=Player("drums", lag=9, drift=7, jitter=4), desk={
-    "stir": dict(level=-29.8, pan=0.18, dist=2.1, eq=[("pk", 1000, .7, -2), ("hs", 5000, .7, 2)], wet=-3), "tap": dict(level=-28, pan=0.18, dist=2.3, wet=-1), "sweep": dict(level=-31, pan=0.18, dist=2.2, wet=-1),
+    "stir": dict(level=-29.8, pan=0.18, dist=2.1, eq=[("pk", 1000, .7, -2), ("hs", 5000, .7, 2)], wet=-3, ride={"S": -1.5}), "tap": dict(level=-28, pan=0.18, dist=2.3, wet=-1), "sweep": dict(level=-31, pan=0.18, dist=2.2, wet=-1),
     "kick": dict(level=-33, pan=0.04, dist=2.4, wet=-8, early=-8), "hat": dict(level=-33, pan=0.3, dist=2.3, wet=-2), "ride": dict(level=-32, pan=-.3, dist=2.6, wet=2)})
 MASTER = dict(lufs=-24.0, drive=0.6, glue=(4.0, 1.7), eq=[("pk", 330, 1, -1), ("pk", 700, .7, -1), ("pk", 1300, .7, 1.5), ("pk", 2600, 1.2, -2), ("hs", 4500, .5, 5.5)])
 ROOM = dict(wet=-14.0, rt=1.0)

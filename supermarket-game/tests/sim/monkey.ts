@@ -240,8 +240,20 @@ const tills: Tribe = {
   },
 };
 
+const music: Tribe = {
+  name: 'music',
+  makers: ({ dice, by }) => [
+    [0.4, () => ({ type: 'radio.switch', on: chance(dice, 0.5), by })],
+    [0.4, () => ({ type: 'radio.turn', volume: int(dice, -1, 11) / 10, by })],
+  ],
+  proof: {
+    'radio switched': ({ type }) => type === 'radio.switched',
+    'volume turned': ({ type }) => type === 'radio.turned',
+  },
+};
+
 /** Everybody. Where several say where to stand, the first one is right. */
-export const tribes: readonly Tribe[] = [tills, goods, house, trade, days];
+export const tribes: readonly Tribe[] = [tills, goods, house, trade, days, music];
 
 /* ------------------------------------------------------------------ the run */
 
