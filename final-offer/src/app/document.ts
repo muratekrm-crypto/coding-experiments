@@ -7,8 +7,8 @@ export interface Kind<T> {
   version: number
   /** `steps[1]` turns data of version 1 into data of version 2, and so on. */
   steps?: Readonly<Record<number, (old: unknown) => unknown>>
-  /** Throws or returns false if this cannot be used. */
-  check(data: unknown): data is T
+  /** Makes sure that it can be used, and throws if not. */
+  accept(data: unknown): T
 }
 
 interface Sealed {
@@ -36,8 +36,7 @@ export function unseal<T>(kind: Kind<T>, text: string): T {
     if (!step) throw new Error(`no way from version ${version}`)
     data = step(data)
   }
-  if (!kind.check(data)) throw new Error('not usable')
-  return data
+  return kind.accept(data)
 }
 
 export interface Drawer<T> {

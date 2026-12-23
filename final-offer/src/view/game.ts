@@ -47,6 +47,8 @@ export interface Game {
   legal(): Action[]
   /** Does it, saves it, tells everybody. Returns false, and changes nothing, if it is not legal now. */
   dispatch(action: Action): boolean
+  /** A new run; without a seed nobody knows it. */
+  again(seed?: number): void
   /** Everything that happened in this run, also before it was loaded; a receipt is written from it. */
   told(): readonly Told[]
   /** Shows the table and tells every turn from now on. Returns the way out: call it in `leave`. */

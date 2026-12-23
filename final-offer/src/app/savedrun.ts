@@ -12,9 +12,12 @@ export interface SavedRun {
 export const savedRun: Kind<SavedRun> = {
   key: 'fo.run',
   version: 1,
-  check(data): data is SavedRun {
-    const { setup, actions, state } = data as SavedRun
+  accept(data) {
+    const saved = data as SavedRun
+    const { setup, actions, state } = saved
     // Asking for the next moves walks through tricks, customer and rules: if something is unknown here, it throws.
-    return Array.isArray(setup.deck) && Array.isArray(actions) && (state.phase === 'end' || legal(state).length > 0)
+    const goesOn = state.phase === 'end' || legal(state).length > 0
+    if (!goesOn || !Array.isArray(setup.deck) || !Array.isArray(actions)) throw new Error('not a run')
+    return saved
   },
 }

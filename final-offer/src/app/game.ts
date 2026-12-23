@@ -22,11 +22,12 @@ export interface Controller extends Game {
 
 export interface GameOptions {
   drawer: Pick<Drawer<SavedRun>, 'write'>
+  setupFor(seed: number): RunSetup
   /** A listener or a scene that breaks must not take the run with it. */
   report(error: unknown, where: string): void
 }
 
-export function createGame(first: SavedRun | RunSetup, { drawer, report }: GameOptions): Controller {
+export function createGame(first: SavedRun | RunSetup, { drawer, setupFor, report }: GameOptions): Controller {
   const huds = new Set<Hud>()
   const listeners = new Set<Listener>()
   const waiting: Turn[] = []
@@ -113,6 +114,7 @@ export function createGame(first: SavedRun | RunSetup, { drawer, report }: GameO
       tell(turn)
       return true
     },
+    again: (seed = newSeed()) => game.start(setupFor(seed)),
     start: (wanted) => lay(fresh(wanted)),
     load: lay,
     listen(listener) {
@@ -131,6 +133,9 @@ export function createGame(first: SavedRun | RunSetup, { drawer, report }: GameO
 }
 
 export const fresh = (setup: RunSetup): SavedRun => ({ setup, actions: [], state: newRun(setup) })
+
+/** Short enough to be told to a friend. */
+export const newSeed = (): number => Math.floor(Math.random() * 1e6)
 
 const isIllegal = (error: unknown): boolean => error instanceof Error && error.message.startsWith('illegal:')
 

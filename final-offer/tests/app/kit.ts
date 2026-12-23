@@ -41,7 +41,7 @@ export function open(from: () => Storage | undefined, seed = 7, kept: unknown[] 
   const troubles: Trouble[] = []
   const errors: string[] = []
   const drawer = runDrawer(from, troubles)
-  const game = createGame(drawer.read(kept) ?? setupFor(seed), { drawer, report: (error, where) => errors.push(`${where}: ${error}`) })
+  const game = createGame(drawer.read(kept) ?? setupFor(seed), { drawer, setupFor, report: (error, where) => errors.push(`${where}: ${error}`) })
   return { game, drawer, troubles, errors }
 }
 

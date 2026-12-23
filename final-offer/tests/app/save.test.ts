@@ -109,9 +109,12 @@ describe('older and newer versions', () => {
   const today: Kind<Purse> = {
     key: 'purse', version: 3,
     steps: { 1: (old) => ({ coins: old }), 2: (old) => ({ ...(old as object), owner: 'Rifat' }) },
-    check: (data): data is Purse => typeof (data as Purse).coins === 'number',
+    accept(data) {
+      if (typeof (data as Purse).coins !== 'number') throw new Error('not coins')
+      return data as Purse
+    },
   }
-  const older = (version: number): Kind<unknown> => ({ key: 'purse', version, check: (data): data is unknown => true })
+  const older = (version: number): Kind<unknown> => ({ key: 'purse', version, accept: (data) => data })
 
   it('takes every step from the version it was written in', () => {
     expect(unseal(today, seal(older(1), 5))).toEqual({ coins: 5, owner: 'Rifat' })
@@ -122,7 +125,7 @@ describe('older and newer versions', () => {
   it('leaves alone what it cannot understand', () => {
     expect(() => unseal(today, seal(older(4), { coins: 1 }))).toThrow('newer')
     expect(() => unseal(today, seal(older(0), 1))).toThrow('no way from version 0')
-    expect(() => unseal(today, seal(older(3), { coins: 'many' }))).toThrow('not usable')
+    expect(() => unseal(today, seal(older(3), { coins: 'many' }))).toThrow('not coins')
     expect(() => unseal(today, seal({ ...older(3), key: 'hat' }, 1))).toThrow('not a purse')
     const drawer = storage()
     const text = seal(older(4), { coins: 1 })
