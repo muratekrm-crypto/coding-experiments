@@ -1,0 +1,46 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#222"><canvas id=c width=1000 height=1100></canvas>
+<script type=module>
+import {Plate,printer,p,circle,ell,rr} from './lib2.js';
+const P=new Plate(1000,1100); const t0=performance.now();
+P.form(rr(-2,-2,1004,1104),{ink:'#33474a',base:.0,top:.02,bevel:1,ang:1.2});
+// body: dark coat with fur collar, three-quarter view facing right
+P.form(p('M 90 1110 C 110 960 190 880 330 842 L 640 838 C 790 880 880 960 905 1110 Z'),{ink:'#4d3340',top:1.1,bevel:170,gloss:.0,ang:.9,prof:'dome'});
+P.form(p('M 300 850 C 260 900 300 1010 400 1110 L 560 1110 C 500 1010 440 920 420 842 Z'),{ink:'#8a6a4a',base:.6,top:1.35,bevel:60,ang:.2,fn:(x,y)=>Math.sin(x*.21+Math.sin(y*.13)*2.2)*Math.sin(y*.17)*.05});
+P.form(p('M 690 846 C 730 900 690 1010 610 1110 L 500 1110 C 560 1010 600 920 590 842 Z'),{ink:'#8a6a4a',base:.6,top:1.3,bevel:56,ang:-.3,fn:(x,y)=>Math.sin(x*.21+Math.sin(y*.13)*2.2)*Math.sin(y*.17)*.05});
+// neck
+P.form(p('M 432 690 C 430 780 420 840 440 880 L 540 930 L 600 870 C 612 820 604 760 600 690 Z'),{ink:'#d6a988',base:.3,top:1.1,bevel:80,ang:.9,prof:'dome'});
+// hair back mass, grey bun
+P.form(p('M 300 470 C 270 320 360 200 520 196 C 640 194 706 260 712 360 L 700 470 C 640 420 420 430 380 620 C 330 610 305 560 300 470 Z'),{ink:'#8d8a86',base:.2,top:1.5,bevel:120,ang:.3,gloss:.25,prof:'dome',fn:(x,y,t)=>Math.sin((x*.55+y*.9)*.12)*.03*t});
+P.form(ell(316,330,86,78,-.4),{ink:'#8d8a86',base:.2,top:1.2,bevel:70,ang:-.6,gloss:.25,prof:'dome',fn:(x,y,t)=>Math.sin(Math.hypot(x-316,y-330)*.35)*.03*t});
+// face, three-quarter
+const face=p('M 398 420 C 392 330 470 268 570 276 C 650 282 692 330 694 400 C 696 430 690 446 698 470 C 700 500 690 520 688 560 C 684 640 640 730 560 752 C 500 764 440 700 420 620 C 404 560 402 490 398 420 Z');
+P.form(face,{ink:'#e3b795',base:.5,top:2.0,bevel:150,ang:.75,gloss:.08,prof:'dome'});
+P.form(p('M 398 470 C 366 446 350 480 360 530 C 366 570 392 590 408 574 Z'),{ink:'#d9a684',base:.6,top:1.2,bevel:22,ang:.4});
+// planes
+P.bump(p('M 586 420 C 604 470 622 520 634 566'),.62,64); P.bump(p('M 610 584 C 626 594 642 590 652 576'),.34,34); 
+P.bump(p('M 470 556 C 500 590 520 620 528 660'),.36,96); P.bump(p('M 664 552 C 668 580 664 600 658 620'),.26,46);
+P.bump(p('M 470 424 C 510 398 548 402 572 424'),.30,44); P.bump(p('M 640 420 C 660 402 680 404 692 420'),.26,34);
+P.bump(p('M 470 486 C 500 474 540 476 566 494'),-.42,54); P.bump(p('M 648 486 C 662 478 682 480 692 490'),-.36,40);
+P.bump(p('M 560 712 C 584 726 610 722 626 706'),.30,60); P.bump(p('M 566 664 C 590 658 630 656 648 662'),-.16,18);
+P.bump(p('M 566 600 C 546 626 534 650 536 684'),-.20,16); P.bump(p('M 452 660 C 480 720 530 742 560 744'),-.16,30);
+P.bump(p('M 440 330 C 500 300 600 300 660 334'),-.05,8);P.bump(p('M 440 356 C 500 330 600 330 670 360'),-.05,8);
+// eyes
+const eye=(x,y,w,s)=>{P.ink(p(`M ${x-w} ${y} C ${x-w*.4} ${y-15} ${x+w*.4} ${y-15} ${x+w} ${y+1} C ${x+w*.4} ${y+11} ${x-w*.4} ${y+11} ${x-w} ${y} Z`),'#efe6d2');P.solid(circle(x+w*.28,y-2,9.5));P.white(circle(x+w*.28+4,y-6,2.6));P.line(p(`M ${x-w-3} ${y+2} C ${x-w*.4} ${y-19} ${x+w*.4} ${y-19} ${x+w+4} ${y+2}`),5.5);P.line(p(`M ${x-w*.7} ${y+17} C ${x-w*.2} ${y+23} ${x+w*.4} ${y+22} ${x+w*.8} ${y+15}`),2);P.line(p(`M ${x-w*.8} ${y-24} C ${x-w*.2} ${y-34} ${x+w*.4} ${y-33} ${x+w} ${y-22}`),2.4);};
+eye(520,496,31);eye(662,492,24);
+P.solid(p('M 462 446 C 494 420 536 418 568 438 C 536 430 500 434 466 456 Z'));P.solid(p('M 640 436 C 658 420 678 420 694 434 C 678 429 660 431 642 444 Z'));
+// nose underside, mouth
+P.line(p('M 612 600 C 620 612 640 612 650 598'),5);P.line(p('M 654 580 C 660 566 654 552 646 540'),3);
+P.line(p('M 556 668 C 580 660 600 668 614 664 C 630 660 644 660 652 666'),6);P.line(p('M 584 690 C 600 697 622 696 636 688'),3);
+P.line(p('M 398 420 C 402 490 404 560 420 620 C 440 700 500 764 560 752 C 640 730 684 640 688 560'),4.5);
+// spectacles, left arm mended with blue thread
+for(const [x,w] of [[522,62],[664,44]]){P.form(ell(x,498,w,46),{ink:'#b9b4a6',stroke:7,base:1.7,top:2.3,bevel:4,gloss:.9});P.line(ell(x,498,w+4,50),1.8);P.white(p(`M ${x-w*.55} ${472} L ${x-w*.2} ${460}`),4);}
+P.form(p('M 582 486 C 592 474 606 474 620 486'),{ink:'#b9b4a6',stroke:7,base:1.7,top:2.3,bevel:4,gloss:.9});
+P.form(p('M 462 486 L 372 470'),{ink:'#b9b4a6',stroke:7,base:1.6,top:2.2,bevel:4,gloss:.9});
+P.form(p('M 440 482 L 414 477'),{ink:'#2f6f9f',stroke:15,base:1.8,top:2.4,bevel:7});for(let i=0;i<5;i++)P.line(p(`M ${417+i*5.5} 470 l -2 14`),1.6);
+// hair over ear, strands
+for(let i=0;i<9;i++)P.line(p(`M ${352+i*20} ${250+Math.abs(i-4)*3} C ${330+i*12} ${330} ${340+i*7} ${400} ${372+i*3} ${470+i*6}`),2);
+// brooch
+P.form(ell(505,905,30,24),{ink:'#c39a42',base:1.2,top:1.7,bevel:14,gloss:.9});P.form(ell(505,905,17,13),{ink:'#8f2f2a',base:1.6,top:1.95,bevel:12,gloss:.9});
+const pr=printer(document.getElementById('c'));pr.load(P);console.log('plate ms',Math.round(performance.now()-t0));
+window.shot=(o)=>pr.draw(o);pr.draw({lamp:[1.0,.95,.55],pow:2.2,amb:.12,k:26});
+</script>

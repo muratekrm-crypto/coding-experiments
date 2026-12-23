@@ -1,0 +1,24 @@
+{
+  "name": "held-until-claimed",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A detective game at the counter of a lost property office.",
+  "type": "module",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/serve.mjs",
+    "types": "tsc --noEmit",
+    "lint": "node tools/lint.mjs",
+    "test": "node --test tests/",
+    "check": "npm run types && npm run lint && npm test && npm run build"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/three": "0.188.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2"
+  }
+}

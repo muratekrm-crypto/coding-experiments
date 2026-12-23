@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf8><body style="margin:0;background:#222"><canvas id=c width=1000 height=1000></canvas>
+<script type=module>
+import {makePlate,printer,p,circle,rr} from './lib1-for-watch.js';
+const P=makePlate(1000,1000);
+// table cloth
+P.form(rr(-20,-20,1040,1040,0),{ink:'#3d5a56',base:.02,top:.05,bevel:1,gloss:0});
+// chain
+for(let i=0;i<9;i++){const x=610+i*38,y=150-i*6+Math.sin(i)*10;const q=new Path2D();q.ellipse(x,y,24,13,i%2?.5:-.6,0,7);P.raise(q,.30,13);P.inkLine(q,'#c9a24a',11);}
+// crown + bow
+P.form(rr(470,98,60,70,10),{ink:'#c39a42',base:.1,top:.5,bevel:18,gloss:.8});
+{const q=new Path2D();q.arc(500,86,46,0,7);P.raise(q,.4,20);P.inkLine(q,'#c39a42',17);}
+// case body
+P.form(circle(500,540,382),{ink:'#c8a048',base:.05,top:.55,bevel:70,gloss:.85});
+P.cut(circle(500,540,322),.10,8);
+P.form(circle(500,540,312),{ink:'#d3ae58',base:.5,top:.66,bevel:120,gloss:.9});
+// guilloche engraving
+for(let k=0;k<36;k++){const a=k/36*Math.PI*2;const q=new Path2D();for(let s=0;s<=40;s++){const r=205+s*2.3;const t=a+Math.sin(s/40*Math.PI)*.22;const x=500+Math.cos(t)*r,y=540+Math.sin(t)*r;s?q.lineTo(x,y):q.moveTo(x,y);}P.cut(q,.05,4);}
+P.cut(circle(500,540,196),.08,7);P.cut(circle(500,540,184),.05,4);
+// shield + monogram
+P.rel.save();P.rel.font='italic 700 190px Georgia';P.rel.textAlign='center';P.rel.textBaseline='middle';P.rel.globalCompositeOperation='difference';for(let i=0;i<4;i++){P.rel.strokeStyle='rgb(12,12,12)';P.rel.lineWidth=9-i*2;P.rel.strokeText('E.K',500,545);}P.rel.fillStyle='rgb(26,26,26)';P.rel.fillText('E.K',500,545);P.rel.restore();
+// dent & scratches
+{const q=p('M 270 690 C 330 640 420 760 470 720');P.cut(q,.07,5);P.cut(p('M 640 330 L 742 430'),.09,4);P.cut(p('M 655 322 L 735 400'),.05,3);}
+const pr=printer(document.getElementById('c'));pr.load(P);
+window.shot=(o)=>pr.draw(o);pr.draw({lamp:[.15,.1,.55]});
+</script>
