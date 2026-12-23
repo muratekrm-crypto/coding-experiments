@@ -37,10 +37,10 @@ Waves run in parallel; a wave starts when the one before it is done.
 | T14 | 4 | Adaptive 9/8 music locked to the breath | `src/audio/music/` | T13 | Rendered stems; exhale lands on the long beat within 10 ms | done |
 | T15 | 4 | HUD and parts wall: plate, road sign, coin, hooks and tags | `src/ui/` | T03, T10 | Screens at 1280×720, 1920×1080, 2560×1080 | done |
 | T16 | 3 | Fare chain, burst, print post-effect, particles | `src/render/fx/` | T04 | Strips of payout and burst | done |
-| T17 | 5 | Put it together: game loop, camera, view of core events, first-minute teaching | `src/game/`, `src/main.ts` | T10–T16 | Real input from new save to 100 people, no error | doing |
+| T17 | 5 | Put it together: game loop, camera, view of core events, first-minute teaching | `src/game/`, `src/main.ts` | T10–T16 | Real input from new save to 100 people, no error | done |
 | T18 | 3 | Bots (careless, average, expert), pacing report, Act I prices; perfect shoves must pay | `tools/bots/`, `src/core/data/act1.ts`, `feel.ts`, `src/core/fares.ts` | T10 | Report within design §7 for Act I | done |
-| T19 | 2 | Pause, settings, save export and import | `src/ui/menu/` | T15 | Real input toggles all; bad import is refused | doing |
-| T20 | – | Milestone review: play, look, balance, critic | – | T17–T19 | Critic finds nothing serious | todo |
+| T19 | 2 | Pause, settings, save export and import | `src/ui/menu/` | T15 | Real input toggles all; bad import is refused | done |
+| T20 | – | Milestone review: play, look, balance, critic | – | T17–T19 | Critic finds nothing serious | doing |
 
 ## M2 The Dough, 100 → 2,000
 
