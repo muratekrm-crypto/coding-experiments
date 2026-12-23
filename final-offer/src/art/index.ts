@@ -20,6 +20,7 @@ import { sets as setStreet } from './sets/street.ts'
 import { sets as setNight } from './sets/night.ts'
 import { sets as setAlley } from './sets/alley.ts'
 import { sets as setShops } from './sets/shops.ts'
+import { sets as setBox } from './sets/box.ts'
 import { ribbons as ribbonList } from './ribbons.ts'
 import { shopSigns as shopSignList } from './shopsigns.ts'
 import { signs as signList } from './signs.ts'
@@ -27,7 +28,7 @@ import { byId } from './registry.ts'
 
 export const slides = byId('slides', sBase, sDoorstep, sTeahouse, sTalltales, sCrowd, sPatter, sSobstory, sSilence, sThrowin, sGrip, sCousin, sSignatures, sJunk)
 export const goodsArt = byId('goodsArt', gMon, gTue, gWed, gThu)
-export const sets = byId('sets', setShop, setStreet, setNight, setAlley, setShops)
+export const sets = byId('sets', setShop, setStreet, setNight, setAlley, setShops, setBox)
 export const ribbons = byId('ribbons', ribbonList)
 export const shopSigns = byId('shopSigns', shopSignList)
 export const signs = byId('signs', signList)

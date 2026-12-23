@@ -133,18 +133,20 @@ Every question about the future is answered on a `clone`, so hooks may do whatev
 - `Game.dispatch(action)`: `act` → save → director plays the events → lines are chosen. Input is never blocked: a new action fast-forwards whatever is still playing (R17).
 - **Save** (`fo.run`, `fo.run.bak`, `fo.profile`, `fo.settings` in `localStorage`, all inside `try`): versioned JSON with checksum, written after every action, previous good copy kept. If storage is missing the game says so once and offers the run as text. State also survives a republish of the artifact through its hot-reload hook if there is one.
 - **Profile:** met customers and memories, unlocks, records, receipts, feats, settings of the last run.
-- **Voice:** picks lines by event, mood and price level from `content/lines`, never repeating one in a run while an unused one is left.
+- **Voice** (`voice.ts`): `listen(events, run, memory, met?)` says who speaks after an action: at most one line of the shopkeeper and one answer, each with the place of its event in `events` and the seconds it wants to stay. `recite(speaker, occasion, memory, run?)` is for scenes without a haggle (Friday, the evening), `metAs(sale, seated)` is what the profile keeps for the next meeting. Both return a new `memory`, plain JSON, part of the save of a run (`newVoice(seed)`); nothing else changes. No line comes back while an unused one of its occasion is left. `node tools/overheard.mjs` prints ten haggles to read, `--count 100` how often every occasion comes up.
 
 ## 5. The view
 
 - Logical stage of 1280 × 720, scaled to the window; the frame's pattern fills what is left. Text is rendered at device resolution.
-- Layers from back to front: `wall · cloth (light shader) · far shadows · set pieces · puppets · carpet · props · front light · frame · receipt, tag, bubble · hand · audience · overlay`.
+- Layers from back to front: `street and wall · far shadows · regulars · door · shopkeeper · counter · customer · lanterns and valance` (all of it behind the cloth, under one light shader) `· stage edge and runner · footlights · halos · the number in somebody's hand · audience` (all of it in `theatre.view`), then what scenes put on top: receipt, tag, bubble, hand of cards, overlays. The frame around the stage belongs to `createHouse`.
+- **Theatre:** `src/view/theatre/index.ts`, manual `theatre-howto.md`. `createTheatre(context, { day, tiles, carpet })` is the stage in words of the stage: `day, lights, flare, place, enter, walk, take, roll, leave, seats, act, goods, glasses, onlookers, extras, watch, update`. `runner` holds the numbers (`take, drop, bring, change, shuffle, roll, carried, beside`), `view/puppet.ts` makes a figure of the art kit stand, hop, look and talk. The theatre knows nothing of rules or events; the director translates.
 - **Director:** turns events into a timeline of beats. Each beat has a natural length, a minimum length and a sound cue. A run of beats longer than 2.5 seconds is accelerated. Speeds 1×, 2×, 4×, skip. `director.idle` is a promise used by tests.
 - **Motion:** `spring()` for anything that hangs, stands or is held; `to()` for travel; `script()` for stories. `hurry()` jumps to the end without skipping a step. Puppets are trees of joints; an *action* (hop, lean, gasp, shrug, sip, shout, shake …) kicks springs, moods set rest poses.
 - **Focus pull:** `presence` from 0 (large, blurred, grey) to 1 (sharp, coloured) for every hide object.
 - **Engine:** `src/view/engine/index.ts` is the surface for everybody else, `view-howto.md` the manual. `createEngine()` gives `{ stage, clock, input, scenes, feel, settings, errors, idle() }`. A scene is `(context) => ({ enter(params), leave?(), command?(cmd), update?(dt) })`; what it takes from its context ends with it.
 - **Clock:** the only source of time and of cosmetic random numbers. Live, or by hand: `clock.manual(seed)`, `clock.step(ms)` is one frame and one picture. Controls run in real time, scenes in game time (speed, hit stop).
 - **Input:** pointer and keyboard go through one map of commands; everything reachable by keyboard shows its key when hovered or when Tab is pressed.
+- **The landlord:** `createLandlord(context, { cue, day })` in `src/view/haggle/landlord.ts` is a box of 216 × 216 for 16, 492 with a cloth of its own. Tell him `rent`, `biscuits` (halves count: 2.5), `price`, `threaten` (what the choice under the pointer costs: 0, 0.5 or 1); play `collect`, `bite` (half), `crunch` (whole), `leave`, `watch` (Friday) and `offer`, which return motions. He decides himself what he thinks of a price. `landlordbox.ts` is the picture, `landlordwhims.ts` what he does while nothing happens; `/tools/landlord-demo.html` on the dev server shows everything.
 
 ## 6. Art
 
@@ -188,6 +190,8 @@ Music changes on bar lines unless `now` is set. Everything works without sound (
 | `reach` · `hold` · `break` · `shout`, `flip` | `meet` · `shake {n, risk}` · `break` · `lastcall`, `flip {good}` |
 | `sold` · `leave`, `lost` | `sold {x}` (times worth) · `gone` |
 | interface | `hover`, `pick`, `button`, `paper`, `tear`, `stamp`, `coins {amount}`, `curtain {open}`, `crowd {size}` |
+
+Cues of the landlord, with `{ size }` from 0 to 1: `crunch` (a whole biscuit is 1, a half 0.4), `snap` (a biscuit breaks: a dry *crick*), `plate` (put down, shaken), `paper` (slip, newspaper), `keys`, `coins` (into the palm, louder with each; 1 is into the slipper), `mm` (all he ever says, no size).
 
 ## 8. Test mode
 

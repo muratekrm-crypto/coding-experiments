@@ -22,6 +22,7 @@ Working examples: `tests/core/fixtures/everyday.ts` (tricks, ten customers, good
 - **Choices:** `choose: { of: 2, flipped: 0 }`, then `t.pick[0]` is 0 or 1; `choose: { hand: 2 }` is up to two other tricks of the hand (`min: 1` for "choose a trick"), and `t.pick` holds their uids.
 - **Flipped:** `flip(t)` is what happens instead in a handshake. Without it only the steps of `play` happen; you do not have to do anything for that.
 - **"With this customer …", "on this string …":** put the rule into `rule` and write `play(t) { t.stays() }` or `t.stays('string')`.
+- `t.callPays('pays')` ("this last call pays twice as much") and `t.string('beads')` (one more string at the end) take the name of a number as well, so a Loose Thread doubles them.
 
 ## A customer
 

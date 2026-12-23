@@ -63,7 +63,7 @@ Starting deck (12): Special Price ×4, Silly Price ×2, Pour Tea ×3, Sit, Sit! 
 | go | Fine. Go. | SCHEME | C | Quick. 3 back. |
 | holding | I Am Holding the Door | PRICE | C | +40. On tile 4 or 5: +120 instead, and they wait one more trick. |
 | halfway | Halfway Back | CHARM | C | They come half the way home, rounded up. |
-| slam | Slam the Counter | PRICE | C | +50. 2 back. If they land on the doorstep, they cannot leave on this string. |
+| slam | Slam the Counter | PRICE | C | +50. 2 back. They cannot leave on this string. |
 | run | Run After Them | CHARM | C | Home. Takes every bead left on this string. |
 | goodbye | Long Goodbye | SCHEME | U | On the doorstep: ×1.6. Then 1 closer. |
 | remember | I Will Remember You | SCHEME | U | Quick. The next homecoming counts one tile farther (past the doorstep: ×3, ×4 …). |

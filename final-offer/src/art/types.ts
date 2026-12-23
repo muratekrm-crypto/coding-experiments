@@ -52,6 +52,8 @@ export interface Sheet {
   ink?: number
   /** How dark the dye gathers along the edge: 1 is normal, 0 is flat paint without any skin (eyes, light). */
   edge?: number
+  /** Which piece of skin it is cut from. By default the outline decides; the same number keeps clouds and wobble alike in sheets of several sizes. */
+  seed?: number
 }
 
 /** One sheet, or several glued together from back to front. */
