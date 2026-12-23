@@ -43,6 +43,13 @@ describe('7 The handshake', () => {
     expect(t.saw({ e: 'reach', price: 80, tile: 1, pile: 5 })).toBe(true)
   })
 
+  it('7.2 what was held back never happens', () => {
+    customer('holder', { beforeTrick(h, p) { p.held = h.by } })
+    const t = table({ cust: 'holder', hand: ['nod', 'loud'], pile: pile('nod') }).play('loud').takeHand()
+    expect(t.s.held).toEqual([])
+    expect(t.all('happen')).toHaveLength(0)
+  })
+
   it('7.2 `hands` comes before the price is remembered', () => {
     goods('chandelier', { hands(h) { h.mul(0.5) } })
     expect(shaking({ goods: 'chandelier', pile: pile('back2'), tile: 1 }).s.shook!.price).toBe(50)

@@ -94,6 +94,12 @@ describe('8 The last call, the sale', () => {
     expect(() => t.act({ a: 'again' })).toThrow('illegal')
   })
 
+  it('8.5 a new hand and another flip are paid from the same series', () => {
+    const t = table({ favours: 3, hand: ['nod', 'nod', 'nod', 'nod', 'nod'], pile: ['back9', 'nod', 'nod', 'nod', 'nod', 'nod', 'nod'] })
+    t.act({ a: 'again' }).play('back9').stack('nod').full()
+    expect(t.act({ a: 'again' }).run.favours).toBe(0)
+  })
+
   it('8.6 `sold` rules change the price, then the landlord holds out his hand', () => {
     goods('round', { sold(h) { h.set(h.price * 2) } })
     const t = gone({ goods: 'round' }).half()

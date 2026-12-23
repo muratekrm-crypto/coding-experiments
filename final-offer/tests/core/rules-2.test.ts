@@ -153,6 +153,16 @@ describe('2 Playing a trick', () => {
       expect(t.gain).toBe(10)
     })
 
+    it('“your last PRICE trick, without steps back”; tricks that happen without being played', () => {
+      trick('uncle', { repeats: true, play(t) { t.repeat(t.last('PRICE'), { noBack: true }) } })
+      const t = table({ hand: ['silly+black', 'tea', 'uncle'] }).play('silly').play('tea').play('uncle')
+      expect(t).toMatchObject({ gain: 60, tile: 1 })
+      trick('speech', { play(s) { for (const card of s.hand) s.happen(card.uid) } })
+      const s = table({ hand: ['plus', 'speech', 'choice', 'plus'] }).play('speech')
+      expect(s.all('happen').map((e) => e.id)).toEqual(['speech', 'plus', 'choice', 'plus'])
+      expect(s).toMatchObject({ gain: 20, tile: 1, s: { all: { played: 1 } } })
+    })
+
     it('nothing happens if there was none', () => {
       expect(table({ hand: ['again'] }).play('again').gain).toBe(0)
     })

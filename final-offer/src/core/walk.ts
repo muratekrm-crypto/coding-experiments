@@ -1,11 +1,11 @@
-import { customerDef } from './registry.ts'
 import type { BringBend, StepBend } from './defs.ts'
 import type { WalkWhy } from './events.ts'
 import type { Hand } from './hand.ts'
 import { owners } from './hooks.ts'
 import { emptyGlass } from './piles.ts'
 import { add, change } from './price.ts'
-import { goodCarpet, lastTile, carryBest, valueAt } from './runner.ts'
+import { customerDef } from './registry.ts'
+import { carryBest, goodCarpet, lastTile, valueAt } from './runner.ts'
 import { EXTRA } from './tune.ts'
 
 /** So many steps back (`dir` 1) or closer (−1), bent by the rules, held by glasses. */
