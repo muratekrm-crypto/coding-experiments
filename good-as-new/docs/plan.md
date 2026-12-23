@@ -48,9 +48,9 @@
 | 0.02 | 3 | Test harness | done |
 | 0.03 | 4 | Asset pipeline | doing |
 | 0.04 | 5 | Simulation core | doing |
-| 0.05 | 4 | Renderer core | todo |
+| 0.05 | 4 | Renderer core | doing |
 | 0.06 | 4 | Engine sound | doing |
-| 0.07 | 3 | Walk, look, lean in | todo |
+| 0.07 | 3 | Walk, look, lean in | doing |
 | 0.08a | 4 | Corner: Keklik outside | todo |
 | 0.08b | 4 | Corner: engine front and bay | todo |
 | 0.08c | 3 | Corner: the room | todo |
