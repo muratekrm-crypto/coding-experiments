@@ -6,7 +6,7 @@ Rules for every thing: see `day-1.md`. Same tags, same neutral ids, same care fo
 
 **`find.fieldbook`** (wet) and **`vaughan.fieldbook`** (dry) · 330×460 · mat `leather` · weight 0.4
 Inspector's pocket book in black oilcloth, elastic strap, a loop with a stub of pencil. Label: E. VAUGHAN, BRIDGES. Ruled pages, copying pencil, dated entries, small neat measurements, one sketch of a pin with an arrow.
-- *Wet one:* swollen, corners like petals, pages stuck together in one block; a red thread between the pages like a marker ribbon, its end tied (two loops and a bar). It lies by the lamp from now on. Every morning one more page lets go. The dye has gone: **high lamp: empty paper with a violet shadow; low lamp: the writing as grooves.** Where the bible marks "/", only the first half can be read in the morning.
+- *Wet one:* swollen, corners like petals, pages stuck together in one block; a red thread between the pages like a marker ribbon, its end a knot pulled to a hard grain (which knot, one cannot tell). It lies by the lamp from now on. Every morning one more page lets go. The dye has gone: **high lamp: empty paper with a violet shadow; low lamp: the writing as grooves.** Where the bible marks "/", only the first half can be read in the morning.
 - *Dry one:* the same book, clean, violet writing, nothing after Monday.
 - *Moves:* `strap` (snaps), `cover`, then one `leaf` after another (page turn 160 ms, later 70). *Regions:* `label`, `strap`, one per entry (`p1a`, `p1b`…), `sketch`, `ribbon`, `stuck`, `pencil`.
 - *Decoys:* a squashed fly on 14 October, a sum that does not come out, "Socks" underlined twice.
@@ -49,7 +49,7 @@ Two tan suitcases of pressed fibre, bought on the same day in the same shop. Two
 
 **`find.tram`** and **`alfie.tram`** · 460×300 · mat `tin` · weight 0.4
 Printed tin tram, cream and petrol, number **9**, one wheel painted **yellow** by hand, **ALF** scratched underneath; clockwork that has not worked for years, but the wheels turn. Little faces printed in the windows; one has a moustache added in pencil.
-- *Wet one:* front step broken off; **the wound brown, rounded, old**; red string tied to the front like a pull-string, ends with the knot.
+- *Wet one:* front step broken off; **the wound brown, rounded, old**; red string tied to the front like a pull-string, ends with a knot pulled to a hard grain.
 - *Alfie's:* whole until day 5, step bent and tired; afterwards **a bright, sharp break**, and the piece (`c13.piece`, 60×20) in our pen tray; by day 8 the break has gone brown.
 - *Regions:* `number`, `wheel1..4`, `under`, `step`, `front`, `windows`, `string`, `key`. *Moves:* wheels spin; bell on the roof (*ting*).
 - The piece has to fit the wound of the wet one by hand: turn it, bring it close, it clicks in and can be taken out again.

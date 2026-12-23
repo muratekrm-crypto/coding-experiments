@@ -114,13 +114,18 @@ export class Story {
     const note = this.save.notes.find(n => n.id === ref);
     if (note) for (const p of this.present()) if (!note.shown.includes(p)) note.shown.push(p);
     this.learn(c.live, this.present(), who);
-    const names = [c.src, ...c.live, ...(base ? [base] : [])];
-    this.respond({ on: names.map(n => `show:${who}:${n}`) }, () => this.react(who, [...names.map(n => `show.${n}`), 'shrug']));
+    const names = [c.src, ...c.live, ...(base ? [base] : [])], from = this.wordsOf(c.src);
+    this.respond({ on: names.map(n => `show:${who}:${n}`) }, () => this.react(who, [...names.map(n => `show.${n}`), ...(from === who ? ['own'] : from && c.src.startsWith('line:') ? ['said'] : []), 'shrug']));
+  }
+  /** Whose words these are, if they are words. */
+  private wordsOf(src: Src): PersonId | undefined {
+    return src.startsWith('line:') ? this.save.said.find(x => `line:${x.key}` === src)?.who : src.startsWith('slip:') ? this.ix.slips.get(src.slice(5).split('#')[0]!)?.claim.who : undefined;
   }
 
   private tryOn(who: PersonId, thing: ThingId): void {
     if (this.at(who) === 'away') return this.nothing('away');
     if (!this.inOffice(thing)) return this.nothing('thing');
+    if (this.ix.shelf.includes(thing)) return this.give(who, thing); // from the ninety-day shelf one offers, and does not dress people
     const flags = this.flagsOf(thing), what = [thing, ...flags].join('+'), src = ['try:' + thing + '@' + who, ...flags].join('+');
     if (!this.save.tried.includes(src)) this.save.tried.push(src);
     this.emit({ ev: 'tried', src });
@@ -173,8 +178,8 @@ export class Story {
   private call(who: PersonId): void {
     if (this.at(who) !== 'bench' && this.at(who) !== 'door') return this.nothing('away');
     const c = this.running(), mine = c ? this.slipsOf(c).filter(d => d.claim.who === who && d.claim.claims !== false && this.save.came.includes(d.id)) : [];
-    this.toHatch(who, { call: who });
     this.respond({ on: [`call:${who}`] }, () => {
+      this.toHatch(who, { call: who });
       // Somebody else has got it: they hear so and go.
       if (!mine.length || !mine.every(d => { const won = this.released(d); return won && won.claim.who !== who; })) return;
       this.sayIf(`${mine.at(-1)!.id}.settled`);
@@ -440,7 +445,7 @@ export class Story {
       const due = this.slipsOf(c).find(d => this.save.slips[d.id]?.due && this.at(d.claim.who) === 'away');
       if (due) return this.arrive(due.claim.who, 'hatch');
       const waiting = this.unheard(c), back = waiting.find(d => !d.claim.old && this.at(d.claim.who) === 'away');
-      if (!back || waiting.some(d => this.at(d.claim.who) !== 'away')) return this.nothing('busy');
+      if (!back || waiting.some(d => this.at(d.claim.who) !== 'away')) return this.waits();
       return this.arrive(back.claim.who, 'hatch');
     }
     if (scene) {
@@ -460,6 +465,12 @@ export class Story {
       for (const t of this.ix.firstThings(k)) this.put(t);
       this.respond({ own: ['start'], in: k.id });
     } else for (const d of this.unheard(k)) if (!d.claim.old && s.came.includes(d.id) && this.at(d.claim.who) === 'away') this.arrive(d.claim.who, this.hatch() ? 'bench' : 'hatch');
+  }
+
+  /** The bell rings while somebody stands there and has no answer yet: they say what they think of it. */
+  private waits(): void {
+    const who = this.hatch(), key = who && this.find(who, ['idle']);
+    if (who && key) this.sayNext(key, who, true); else this.nothing('busy');
   }
 
   private lampoff(): void {
@@ -733,7 +744,7 @@ export class Story {
   /** The most specific thing this person has to say. General answers go round, special ones stay at the last line. */
   private react(who: PersonId, names: string[]): void {
     const key = this.find(who, names);
-    if (key) this.sayNext(key, who, /\.(shrug|no|keep)$/.test(key));
+    if (key) this.sayNext(key, who, /\.(shrug|own|said|no|keep)$/.test(key));
   }
   /** A small scene: its beats, or all lines of that name. */
   private play(who: PersonId, beats: Beat[] | undefined, name: string): void {

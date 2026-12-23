@@ -30,7 +30,7 @@ export const c03: Case = {
     'violet.hat': 'violet#hat',
     'nora.fifteen': ['slip:c03.nora#marks', { src: 'line:c03.nora.ask.marks.1', spoiledBy: ['ring.low'] }],
     'nora.j': ['slip:c03.nora#marks', { src: 'line:c03.nora.ask.marks.0', spoiledBy: ['ring.j'] }],
-    'nora.ribbon': ['nora#ribbon', { src: 'line:c03.nora.ask.where.0', spoiledBy: ['ring.ribbon'] }],
+    'nora.ribbon': ['nora#ribbon', { src: 'line:c03.nora.ask.where.0', spoiledBy: ['ring.ribbon'] }, ...['case', 'spectacles'].map(x => ({ src: `line:c03.nora.show.${x}.thread`, spoiledBy: ['ring.ribbon'] }))],
     'nora.dent': 'nora#left-hand',
     'nora.knuckle': 'try:c03.ring@nora',
   },

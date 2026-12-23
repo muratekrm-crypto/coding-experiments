@@ -47,6 +47,8 @@
       "look.hands": "White cuffs. The first three fingers of the right hand are flat at the tips.",
       "look.face": "A well-shaved man of forty. He is counting something under his breath.",
       "shrug": ["I couldn’t say.", "I should have to see it from the back.", "Is that in four?"],
+      "own": ["I did say so. I’d take it a little slower now.", "My own words. They sounded better from the wings."],
+      "said": ["I wouldn’t know. I was off.", "That was somebody else’s part."],
       "no": "That’s kind. It wouldn’t go with anything.",
       "keep": "I’d rather hold on to it. I have so few entrances."
     },
@@ -55,6 +57,8 @@
       "look.lap": "She is knitting a grey sock. One needle is steel, the other is a pencil.",
       "look.shoes": "Good shoes, off.",
       "shrug": ["I’ve not got my glasses.", "Is it washable?", "I’d have to put this down, dear, and I’m at the heel."],
+      "own": ["I said that two rows ago.", "Did I? Then it’s so."],
+      "said": ["People will talk while I’m counting.", "That’s as may be. Knit two."],
       "no": "I’ve nowhere to put it. Give it to somebody with a hall.",
       "keep": "Not in the middle of a row."
     },
@@ -63,6 +67,9 @@
       "look.arm": "He holds his left arm bent in front of him. There is nothing on it.",
       "look.cardigan": "A cardigan, buttoned as if it were something else.",
       "shrug": ["I’ll ask in the kitchen.", "I couldn’t recommend it.", "It’s not on tonight."],
+      "own": ["As I said, sir. Nothing with it?", "I believe you had that already."],
+      "said": ["I never repeat what is said at another table.", "I didn’t hear that. I was pouring."],
+      "idle": ["Take your time. We’re open till eleven.", "I’ve stood longer for less."],
       "no": "Not while I’m on duty. Thank you.",
       "keep": "I need it. I’d only fold my arms."
     },
@@ -70,6 +77,8 @@
       "name": "Arthur Tansley",
       "look.pencil": "Three pencils in the top pocket, in order of length.",
       "shrug": ["That will have been minuted.", "It isn’t on the agenda.", "I should have to put that to the ten others."],
+      "own": ["That is a correct minute.", "I said that. It was not seconded."],
+      "said": ["Through the chair, please.", "I shall note that it was said."],
       "no": "The Society cannot accept gifts. We looked into it.",
       "keep": "I am only the Secretary. Nothing is mine."
     },
@@ -77,6 +86,8 @@
       "name": "Mrs Hask",
       "look.skirt": "A good black skirt with green velvet fluff all down the lap.",
       "shrug": ["Is that what they’re wearing?", "I grow, dear. I don’t know about things.", "I’d boil it."],
+      "own": ["I said it and I meant it, dear.", "That’s me. You’ve got it all in the right order."],
+      "said": ["They would say that. They’ve clay soil.", "You don’t want to listen to everybody, dear. They wilt."],
       "no": "You keep it. You’ve a draught in here.",
       "keep": "He’s a first, dear. You don’t hand in a first."
     },
@@ -84,6 +95,8 @@
       "name": "Mr Orde",
       "look.boots": "One boot is laced. The other is done up with string.",
       "shrug": ["Hm.", "Hm?", "I’ve seen bigger."],
+      "own": ["I did.", "Hm. I did."],
+      "said": ["Talk.", "Leeks don’t."],
       "no": "No room. It’s all leeks.",
       "keep": "Grow your own."
     },
@@ -91,6 +104,8 @@
       "name": "Miss Arkwright",
       "look.glove": "White gloves. On the right one, a round brown stain, about one egg across.",
       "shrug": ["How very interesting for somebody.", "I really couldn’t.", "I’m only here till ten to."],
+      "own": ["I am sure I put it better.", "Did you write that down? How brave."],
+      "said": ["People are so definite.", "I never listen. It’s rude to remember."],
       "no": "I couldn’t possibly. What is it?",
       "keep": "I should want it back at once, so there’d be no point."
     }

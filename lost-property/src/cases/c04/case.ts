@@ -11,15 +11,17 @@ export const c04: Case = {
     'twin.corner': 'c04.case#corner',
     'twin.back': 'c04.case#back',
     'twin.lid': 'c04.case#lid',
+    'twin.empty': 'c04.case#inside',
     'tarrant.name': 'line:c04.tarrant.ask.name.0',
     'tarrant.marks': 'line:c04.tarrant.ask.marks.0',
     'tarrant.buttons': 'tarrant#buttons',
-    'tarrant.travels': [{ src: 'line:c04.tarrant.ask.when.1', spoiledBy: ['ticket.any'] }, { src: 'line:c04.tarrant.show.find.case.ticket', spoiledBy: ['ticket.any'] }],
+    'tarrant.travels': ['line:c04.tarrant.ask.when.1', 'line:c04.tarrant.show.find.case.ticket.0', 'line:c04.tarrant.show.find.case.ticket.1', 'line:c04.tarrant.show.courier.nightboat'],
+    'tarrant.kept': ['line:c04.tarrant.show.twin.lid', 'line:c04.tarrant.show.case.scratch.0'],
   },
 
   claimants: [{
     who: 'tarrant', claims: false,
-    moods: { 'show.case.scratch': 'compares', 'show.coat.odd': 'opens', 'show.tarrant.buttons': 'opens', bye: 'alone' },
+    moods: { 'show.case.scratch': 'compares', 'show.twin.lid': 'compares', 'show.tilda.when': 'compares', 'show.coat.odd': 'opens', 'show.tarrant.buttons': 'opens', 'show.find.case.ticket.2': 'alone', 'show.violet.letters': 'alone', 'idle.1': 'alone', bye: 'alone' },
   }],
   hand: { 'c04.case': 'tarrant' },
 

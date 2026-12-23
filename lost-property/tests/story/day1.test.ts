@@ -215,11 +215,11 @@ test('coat: both stay to the end; Tuesday and Wednesday if it went to the wrong 
   assert.deepEqual(said(stamp(p, 'c02.tom', 'refused', 'c02.letter#end', 'slip:c02.tom#name')), ['c02.tom.good.letter.end', 'c02.tom.good']);
   assert.notEqual(p.q.here('tom'), 'away');
   assert.deepEqual(said(stamp(p, 'c02.pruett', 'released', 'c02.letter#end', 'slip:c02.pruett#name')), ['c02.pruett.good.letter.hand']);
-  assert.deepEqual(said(p.hand('c02.coat', 'pruett')), ['c02.pruett.home', 'c02.tom.two', 'c02.pruett.bag']);
+  assert.deepEqual(said(p.hand('c02.coat', 'pruett')), ['c02.pruett.home', 'c02.tom.two', 'c02.tom.two.1', 'c02.pruett.bag']);
   assert.equal(p.q.with('c02.letter'), 'pruett'); assert.equal(p.q.with('c02.mints'), 'tom');
 
   p = reach('c02.pruett'); stamp(p, 'c02.pruett', 'released', 'c02.coat#cuff', 'pruett#right-hand'); // without a word about the young man
-  assert.deepEqual(said(p.hand('c02.coat', 'pruett')), ['c02.pruett.home', 'c02.tom.two', 'c02.pruett.bag']); assert.equal(p.q.outcome('c02'), 'good');
+  assert.deepEqual(said(p.hand('c02.coat', 'pruett')), ['c02.pruett.home', 'c02.tom.two', 'c02.tom.two.1', 'c02.pruett.bag']); assert.equal(p.q.outcome('c02'), 'good');
 
   p = reach('c02.tom'); p.force('c02.tom', 'released'); assert.equal(p.q.outcome('c02'), 'wrong'); assert.ok(p.q.said('c02.pruett.settled'));
   assert.deepEqual(until(p, 2), ['c02.news.cold', 'c02.news.all']);
@@ -304,26 +304,42 @@ test('the wet cigarette case: what holds, what waits, and what comes true by its
     const e = register(q, CASE, 'owner', 'tarrant', a, b); assert.equal(answer(e), 'filed', `${a} + ${b}`); assert.equal(strip(e), 'OWNER HAS IT. SO HAVE YOU. FILED.');
   }
   const clean = structured(p); clean.save.register = {};
-  for (const b of ['room.fares#return', 'room.fares#from', 'room.calendar#date', 'courier.1030#lanterns', 'line:c04.tarrant.ask.when.1']) {
-    const e = register(structured(clean), CASE, 'loston', '11-12', 'find.case.ticket#date', b); assert.equal(answer(e), 'pending', b); assert.equal(strip(e), 'HELD OVER.');
+  for (const b of ['room.fares#return', 'room.fares#from', 'room.calendar#date', 'courier.1030#lanterns', 'line:c04.tarrant.ask.when.1', 'room.ninth#duck', 'room.ninth#bob', 'c04.case#inside', 'find.case.ticket#date > line:c04.tarrant.show.find.case.ticket', 'courier.1030#boat > line:c04.tarrant.show.courier.nightboat']) {
+    const e = register(structured(clean), CASE, 'loston', '11-12', 'find.case.ticket#date', b); assert.equal(answer(e), 'pending', b); assert.equal(strip(e), 'THE TWELFTH IS NOT OPEN YET. HELD OVER.');
   }
-  const seen = structured(clean); seen.show('tarrant', seen.note('find.case.ticket#date'));
-  assert.equal(strip(register(seen, CASE, 'loston', '11-12', 'find.case.ticket#date', 'line:c04.tarrant.ask.when.1')), 'YOU SHOWED HIM THAT.');
+  const seen = structured(clean); seen.show('tarrant', seen.note('find.case.ticket#date')); // he may have seen it; it is not his claim that is being weighed
+  assert.equal(answer(register(seen, CASE, 'loston', '11-12', 'find.case.ticket#date', 'line:c04.tarrant.ask.when.1')), 'pending');
   p = structured(clean);
-  const twice = (field: 'loston' | 'owner', value: string, a: string, b: string): string => { const q = structured(clean); assert.match(answer(register(q, CASE, field, value, a, b)), /^query (?!trap)/); return strip(register(q, CASE, field, value, a, b)); };
+  const twice = (field: 'loston' | 'owner' | 'lostby', value: string, a: string, b: string): string => { const q = structured(clean); assert.match(answer(register(q, CASE, field, value, a, b)), /^query (?!trap)/); return strip(register(q, CASE, field, value, a, b)); };
   assert.equal(twice('loston', '11-01', 'find.case.ticket#date', 'room.calendar#date'), 'THAT IS WHEN IT WAS FOUND.');
   assert.equal(twice('loston', '11-12', 'find.case.ticket#fare', 'room.fares#return'), 'THAT IS THE PRICE.');
-  assert.equal(twice('loston', '11-12', 'find.case.ticket#date', 'find.case.ticket#out'), 'TODAY IS THE FIRST.');
+  assert.equal(twice('loston', '11-12', 'find.case.ticket#date', 'find.case.ticket#out'), 'UNUSED IS NOT A DATE.');
   assert.equal(twice('owner', 'tilda', `${CASE}#letters`, 'tilda#basket'), 'FINDER IS NOT OWNER.');
   assert.equal(twice('owner', 'tarrant', `${CASE}#back`, 'c04.case#back'), 'MANY WERE MADE THAT YEAR.');
   assert.equal(strip(p.do({ do: 'register', thing: CASE, field: 'lostby', value: 'ditto', pair: null })), 'NOTED, NOT CHECKED.');
-  assert.equal(strip(register(p, CASE, 'lostby', 'office', `${CASE}#thread low`, 'room.rules#knot')), 'OUR STRING IS WHITE. HELD OVER.');
-  assert.equal(answer(register(structured(clean), CASE, 'lostby', 'office', `${CASE}#thread`, 'room.rules#knot')), 'query light');
-  assert.equal(strip(register(p, CASE, 'damagedby', 'scratch', `${CASE}#scratch`, 'c04.case#lid')), 'HELD OVER.');
+  assert.equal(twice('lostby', 'office', `${CASE}#thread low`, 'room.rules#knot'), 'IT IS A KNOT. WHICH KNOT?');
+  for (const b of ['c04.case#lid', 'c04.case#lid > line:c04.tarrant.show.twin.lid', `${CASE}#scratch > line:c04.tarrant.show.case.scratch`]) assert.equal(strip(register(structured(p), CASE, 'damagedby', 'scratch', `${CASE}#scratch`, b)), 'OWNER REPORTS NO DAMAGE. HELD OVER.', b);
+  register(p, CASE, 'damagedby', 'scratch', `${CASE}#scratch`, 'c04.case#lid');
   register(p, CASE, 'loston', '11-12', 'find.case.ticket#date', 'room.fares#return');
   assert.deepEqual(strips(p, 5).filter(s => s !== 'OWNER HAS IT. SO HAVE YOU. FILED.' && s !== 'ONE CASE RETURNED. ONE CASE HELD.'), []);
   assert.deepEqual(strips(p, 6), ['FILED.']); assert.deepEqual(strips(p, 7), []); assert.deepEqual(strips(p, 8), ['FILED.']); // Friday’s and Tuesday’s
-  assert.ok(strips(p, 11).includes('LOST PROPERTY OFFICE HAS LOST PROPERTY. FILED.'));
+});
+
+test('nobody gets the old man to the hatch before his son has been answered', () => {
+  const p = at('c01');
+  for (const a of [{ do: 'call', who: 'silas' }, { do: 'ask', who: 'silas', heading: 'marks' }, { do: 'show', who: 'silas', note: p.note('c01.teeth#gold') }] as const) {
+    const lines = said(p.do(a)); assert.equal(lines.length, 1); assert.match(lines[0]!, /^c01\.sidney\./); assert.equal(p.q.here('silas'), 'bench');
+  }
+  stamp(p, 'c01.sidney', 'refused', ...TEETH); assert.equal(p.q.here('silas'), 'hatch');
+});
+
+test('whoever stands at the hatch has something to say when the bell rings, and to a thing from the shelf', () => {
+  let p = at('c04'); assert.equal(p.q.here('tarrant'), 'hatch');
+  assert.deepEqual([1, 2, 3].flatMap(() => said(p.next())), ['c04.tarrant.idle', 'c04.tarrant.idle.1', 'c04.tarrant.idle']); assert.ok(!p.q.done('c04'));
+  p = at('c03');
+  const violet = p.q.here('violet') === 'hatch'; if (!violet) p.do({ do: 'call', who: 'violet' });
+  const lines = said(p.do({ do: 'try', who: 'violet', thing: 'shelf.whistle' }));
+  assert.match(lines.join(), /violet\.(no|offer)/); assert.ok(p.q.has('shelf.whistle')); assert.equal(p.save.tried.length, 0, 'offered, not put on');
 });
 
 test('the owner filed from papers alone waits for the gentleman, and files itself when he lays his own beside it', () => {
@@ -439,6 +455,6 @@ test('three transcripts: well, badly, and by somebody who shows everybody everyt
   const play = (name: string): string => execFileSync('node', ['tools/text.mjs', '--do', `tests/story/play/${name}.txt`], { cwd: root, encoding: 'utf8', input: '' });
   for (const name of ['d01-well', 'd01-badly', 'd01-shows-everything']) {
     const out = play(name);
-    assert.match(out, /Askew\. How was the bell\?/, name); assert.doesNotMatch(out, /nothing: (?!same)/, name);
+    assert.match(out, /Askew\. How was the bell\?/, name); assert.doesNotMatch(out, /nothing: (?!it is so already)/, name);
   }
 });

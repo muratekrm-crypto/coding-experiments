@@ -194,6 +194,21 @@ test('reactions: the most specific one, then three shrugs in turn', () => {
   assert.deepEqual([1, 2, 3, 4].flatMap(() => p.show('nunn', floor)), ['people.nunn.shrug', 'people.nunn.shrug.1', 'people.nunn.shrug.2', 'people.nunn.shrug']);
 });
 
+test('what somebody said, shown to them or to others, is not just any paper', () => {
+  const p = coat(); p.ask('tripp', 'when');
+  const words = line('t01.tripp.ask.when.0');
+  assert.deepEqual([1, 2, 3].flatMap(() => p.show('tripp', words)), ['people.tripp.own', 'people.tripp.own.1', 'people.tripp.own']);
+  assert.deepEqual(p.show('tripp', p.note('slip:t01.tripp#when')), ['people.tripp.own.1'], 'their own slip, too');
+  assert.deepEqual([1, 2, 3].flatMap(() => p.show('mother', words)), ['people.mother.said', 'people.mother.said.1', 'people.mother.said']);
+  assert.deepEqual(p.show('mother', p.note('slip:t01.tripp#when')), ['people.mother.shrug'], 'but a slip is a paper to everybody else');
+});
+
+test('the bell, while somebody waits for an answer', () => {
+  const p = untilNunn(); p.ask('nunn', 'name');
+  assert.deepEqual([1, 2, 3].flatMap(() => said(p.next())), ['people.nunn.idle', 'people.nunn.idle.1', 'people.nunn.idle']);
+  const q = coat(); assert.equal(why(q.next()), 'busy', 'whoever has nothing to say about it says nothing');
+});
+
 test('a refused slip goes into the drawer under its letter, by hand', () => {
   const p = coat(); p.force('t01.tripp', 'refused'); p.force('t01.widow', 'refused');
   const no = p.do({ do: 'drawer', slip: 't01.widow', letter: 'L' });

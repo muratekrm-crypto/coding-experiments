@@ -21,10 +21,11 @@ export function spotsOf(story: Story, root: string): Spot[] {
   }
   const regions = ix.regions.get(root) ?? [];
   if (ix.people.has(root)) return regions.flatMap(r => { const key = story.find(root, [`look.${r}`]); return key ? [{ src: `${root}#${r}`, text: strings.get(key)! }] : []; });
+  const date = ix.days.find(d => d.n === save.day)?.date ?? '', today = (text: string): string => text.replace('{n}', String(Number(date.slice(8)))); // the leaf of the calendar
   const shut = Object.entries(ix.things.get(root)?.parts ?? {}).filter(([part]) => !save.things[root]?.open.includes(part)).flatMap(([, p]) => p.shows ?? []);
   return regions.filter(r => !shut.includes(r)).map(r => {
     const low = strings.get(`${root}.${r}.low`);
-    return { src: `${root}#${r}`, text: unmarked(strings.get(`${root}.${r}`) ?? ix.inner.get(`${root}.${r}`) ?? ''), ...(low === undefined ? {} : { low }) };
+    return { src: `${root}#${r}`, text: today(unmarked(strings.get(`${root}.${r}`) ?? ix.inner.get(`${root}.${r}`) ?? '')), ...(low === undefined ? {} : { low }) };
   });
 }
 

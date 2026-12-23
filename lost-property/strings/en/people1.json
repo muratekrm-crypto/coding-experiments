@@ -29,7 +29,10 @@
         "left-hand": "A thin white scar runs across the forefinger.",
         "right-hand": "It lies flat on the counter, as if something might slide off."
       },
-      "shrug": ["Very nice. What’s it a pound?", "I could wrap that for you.", "We don’t stock it. We could get it in."],
+      "shrug": ["I’d put a bit of parsley round that.", "I could wrap that for you.", "We don’t stock it. We could get it in."],
+      "own": ["That’s me. Word for word.", "I’d say it again. I’d say it louder."],
+      "said": ["I’d not put that in the window.", "People say things. I nod and I weigh it."],
+      "idle": ["No hurry. I’m only losing trade.", "I’ve left BACK IN FIVE MINUTES on the door."],
       "no": "Very kind. I’d only put it in the window.",
       "keep": "I couldn’t let that go under a shilling."
     },
@@ -39,12 +42,15 @@
         "face": "What can be seen of it is nose and eyebrows. They are doing the talking.",
         "scarf": "Hand-knitted, moss and sand, wound up to the nose.",
         "mouth": "Where the mouth is, the scarf goes in.",
-        "pocket": "A short pipe in the breast pocket, bowl up. The stem is round and as thick as a pencil.",
+        "pocket": "A short pipe in the breast pocket, bowl up. The stem is round, and bitten at the end.",
         "cap": "A flat cap, pulled down to meet the scarf.",
         "left-hand": "It holds the scarf where it is.",
         "right-hand": "Large, scrubbed, nicked in two places. The tip of the thumb is brown."
       },
       "shrug": ["Sidney sees to that side.", "Smoke it, I should say. Six hours.", "I’d sell it by Saturday."],
+      "own": ["So I said. So I say still.", "Same as I said. I don’t mince it."],
+      "said": ["Sidney says all sorts. He gets it from customers.", "So somebody says. It costs them nothing."],
+      "idle": ["Sausages spoil, you know.", "I’ll stand. I’ve stood since I was six."],
       "no": "Save it for some shivering soul.",
       "keep": "It stays in the shop."
     },
@@ -59,7 +65,11 @@
         "left-hand": "Narrow and clean. He has been blowing on it.",
         "right-hand": "Narrow and clean, palm and all. The nails have been scrubbed."
       },
+      "show": { "ticket.date": "That’s the lanterns. I’ve forty of those to paste." },
       "shrug": ["That one I’d own up to.", "I could put a notice up about it.", "Is it warm?"],
+      "own": ["I did say that. It sounded better out loud.", "That was me, yes. Sorry."],
+      "said": ["I’d have believed that.", "I’m sure that’s right. It’s nicely put."],
+      "idle": ["No hurry on my account. It’s warm in here.", "Take as long as you like. I mean that."],
       "no": "You’re very good. I’ve nowhere to put it.",
       "keep": "I haven’t so much that I’d sign for less.",
       "give.shelf.coat": "Nothing in it. Good."
@@ -75,7 +85,11 @@
         "left-hand": "Large, clean, folded round nothing.",
         "right-hand": "The palm is green, the green of old brass. It has gone into the lines."
       },
+      "show": { "find.case.ticket": "The nine. That’s my line.", "ticket.date": "I’ll be driving that.", "calendar.chart": "I know that one.", "pruett.eyes": "They’re all right." },
       "shrug": ["I only drive.", "That’s for the conductor.", "It’d be behind me. I look in front."],
+      "own": ["I said that.", "That’s what I said. That’s all of it."],
+      "said": ["They’re not to talk to the driver.", "Could be."],
+      "idle": ["I can wait.", "I’ve waited for fog."],
       "no": "I’ve one at home.",
       "offer.shelf.coat": "That’s somebody’s.",
       "offer.shelf.glasses": "Those are for people who can’t see.",
@@ -91,6 +105,9 @@
         "right-hand": "The other glove is in it, folded in half. An ink spot on the thumb."
       },
       "shrug": ["I can have somebody look into that.", "That would be the porter.", "We don’t accept those after eleven."],
+      "own": ["That is what I said.", "I believe I gave you that once already."],
+      "said": ["I couldn’t comment. We never do.", "You hear all sorts at a desk. I write down the breakfast."],
+      "idle": ["I’m expected at the desk.", "I have eleven minutes. I had twenty."],
       "no": "Thank you, no. I have everything I need.",
       "offer.shelf.ring": "That’s brass.",
       "keep": "I’m afraid that isn’t possible.",
@@ -107,7 +124,11 @@
         "left-hand": "The knuckles are thick. Below the third there is a dent, all the way round.",
         "right-hand": "Freckled, broad, and pink from hot water."
       },
+      "show": { "card.name": "Lionel. That’s a name to call up the stairs.", "ticket.date": "That’s the lanterns, love. I always go over for that." },
       "shrug": ["Put it by the urn, love. Somebody’ll want it.", "I had one of those. …No, that was a mangle.", "Not mine, love. Does it take sugar?"],
+      "own": ["That’s what I said, love. I’d say it the same again.", "Did I? I did. I’d forgotten I was in the middle of it."],
+      "said": ["Did they, love? Well. They’ll have their reasons.", "That’s nicely said. You don’t get that at the Depot."],
+      "idle": ["No rush, love. It’s only forty gallons.", "I’ll stand, love. If I sit I’ll stop."],
       "no": "Give it to somebody who’ll use it, love. I’ve a kitchen full.",
       "keep": "I’d miss it, love. I miss everything, I’m like that."
     },
@@ -122,6 +143,8 @@
         "right-hand": "It is held out."
       },
       "shrug": ["Penny.", "I’d not bend down for that.", "That’s never been in a river."],
+      "own": ["That’s what I said. You wrote it down.", "I’d have said it dearer if I’d known you were keeping it."],
+      "said": ["What did you give them for that?", "People say that."],
       "no": "I don’t get given things. I find them.",
       "keep": "I don’t sign. I sell.",
       "give.shelf.boots": ["What do you want for them?", "Nothing?", "There’s something wrong with them, then."]
@@ -137,9 +160,11 @@
         "left-hand": "It has gone to the pocket where the case lives.",
         "right-hand": "Clean, soft, quick. It has rolled a great many buttons across counters."
       },
-      "shrug": ["I could do you that in horn.", "Not my line. I know a man.", "What does it fasten?"],
+      "shrug": ["Ask me one on buttons.", "I could take a gross of those. I couldn’t sell them.", "Very nice. Does it do up?", "I know a man who’d buy that. He’d want it in navy."],
+      "own": ["Did I say that? I say a great deal. It’s the trade.", "That’s me. I’d know the patter anywhere."],
+      "said": ["I never argue with a customer.", "Is that so? I’ll use that."],
       "no": "I travel light. It’s only the samples that don’t.",
-      "keep": "I’ll hang on to it, if it’s all the same. It’s got my name on."
+      "keep": ["I’ll hang on to it, if it’s all the same. It’s got my name on.", "Sign it away? I’ve only just been told I’ve got two.", "Ask me when I’ve given up."]
     }
   }
 }

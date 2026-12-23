@@ -2,7 +2,7 @@
 
 Rules for every thing: see `day-1.md`. Same tags, same neutral ids, same care for decoys, backs and edges. One pleasant thing each that is not a clue. **Red** only where this page says so: string stubs, the reel, the coat.
 Many things exist twice, once from the river and once still in somebody's pocket. **Always one drawing with flags** (`wet`, `string`, …), never two drawings: whoever lays them side by side must find the same nick in the same place.
-River version, always: grooves dull, one or two waterlines, a little sand in the corners, a red stub of string that has a harmless look of its own and ends in the office knot (two turns and a bar, countable at the closest look).
+River version, always: grooves dull, one or two waterlines, a little sand in the corners, a red stub of string that has a harmless look of its own and ends in a knot. **On the camera (Fri 5) it is still a hard grain, as on everything before it; from the punch (Sat 6) on it is the office knot, two turns and a bar, countable at the closest look.**
 
 ## Day 5
 
@@ -47,7 +47,7 @@ Register of the Ferry Office, 1901, tall, half calf, marbled edges. It opens whe
 The two pictures already in the frames of his slip: the date of the sinking cut out of the programme with nail scissors, and the word PATIENCE of line 614, both pasted a little crooked. They come off when dragged.
 
 **`find.print`** · 820×600 · mat `card`, glossy, deckle edge · weight 0.1 · **the photograph.** Own task (see plan): a grisaille plate at portrait quality, exact list in the bible, section 7. In the tray first: white paper under dark water; the tray is rocked by moving the mouse; blacks come first, then banner and lamps, then faces, hands last (12 to 20 s, it cannot fail). Afterwards it hangs from a peg on the string over the desk. *Regions:* every person with parts `face`, `hands`, `neck` or `belt`; `banner`, `clock`, `crate`, `handle`, `knot`, `plate`, `window3`, `glove`, `lanterns`, `boots`, `mark` (the thumb), `edge`; **back:** empty, eleven lines for names.
-**`room.plate`** · in our cupboard, on two hooks: RESERVED, blue enamel, chip beside the D. It can be taken off and laid against `find.plate`: same letters, same chip, same screw hole.
+**`room.plate`** · in our cupboard, on two hooks: RESERVED, blue enamel, chip beside the D. Back: *NO PASSENGERS. NOT ONE. NOT EVEN WET ONES. D.M.*, big loud pencil. It can be taken off and laid against `find.plate`: same letters, same chip, same screw hole.
 
 ## Day 7
 

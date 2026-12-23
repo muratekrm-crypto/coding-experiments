@@ -23,7 +23,7 @@
       "article": ["Upper and lower. One gold, just here.", "Just here. You’ll have to imagine it."],
       "where": ["On the 4. I’d had them out for a toffee.", "It was a good toffee."],
       "when": ["Thursday. We’ve missed them since Thursday.", "It’s been very quiet since Thursday."],
-      "marks": ["They’re teeth. They make marks.", "I could do you one in an apple."]
+      "marks": ["Toothmarks.", "I could do you one in an apple."]
     },
     "show": {
       "sidney.teeth": "Thank you. I brush.",
@@ -34,6 +34,7 @@
       "teeth.year": "Nineteen-four? I’d have been ten. I was a big lad.",
       "teeth.chip": "That’ll be the pie with the button in it. Not one of ours.",
       "c01.teeth": "That’s them. You can tell they’re pleased to see me.",
+      "silas.toffee": "All right. It was his toffee, too.",
       "courier.shop": "We’ve eleven sorts of sausage. Dad would put lamb.",
       "courier.widow": "“Own teeth.” You see? People ask for it.",
       "room.rules#r1": "Or the mouth.",
@@ -74,11 +75,15 @@
       "sidney.teeth": "All that, and he never paid a penny for it.",
       "sidney": "My boy. He could talk a pig on to the hook.",
       "sidney.said": "You didn’t hear that.",
+      "sidney.toffee": "He had them out? He never had them in.",
       "courier.shop": "I wrote that. Lamb. You can’t go wrong with lamb.",
       "courier.widow": "Good luck to him."
     },
     "try.c01.teeth": "Not out here.",
     "shrug": ["Can you boil it?", "Lamb?", "I’d hang it for a week and look again."],
+    "own": ["I know what I told you.", "That I did. Don’t let it go to your head."],
+    "said": ["Let them talk. I can’t.", "That much talk, and not a word about lamb."],
+    "idle": "I’m not going to wait till they grow.",
     "no": "Give it to a beggar. I’m a butcher.",
     "keep": "Put my name to that? Never.",
     "good": "Well, I never knew that. Hand them over.",

@@ -21,8 +21,8 @@ An old set, upper and lower, joined at the back by two small coiled springs, as 
 Thin silver case, rounded corners, engine-turned waves on lid and back, a smooth cartouche with **L.T.** in thin script, one corner pushed in (upper right, soft crease). Inside: gilt, two elastic bands gone slack, room for ten.
 - *Move:* `lid`, hinge at the left, 260 ms, with a thumb catch (`catch`, back: true) that clicks.
 - *Regions:* `letters`, `corner`, `lid`, `back` (hallmarks: anchor, lion, letter for 1911, decoy), `hinge`, `inside`, `bands`.
-- **Wet one:** drops on the silver, tarnish in the grooves, **a long scratch right across the lid from lower left to upper right** (clearly seen high, a canyon low), a short end of **red thread jammed in the hinge** (only here is red allowed; two loops and a bar can be made out at its end), three drowned cigarettes, a card (`find.case.card`) behind the band, a ticket (`find.case.ticket`) behind the card. Slots `band` and `behind`.
-- **Dry one:** no scratch, no thread, six cigarettes, no card, no ticket. Better kept.
+- **Wet one:** drops on the silver, tarnish in the grooves, **a long scratch right across the lid from lower left to upper right** (clearly seen high, a canyon low), a short end of **red thread jammed in the hinge** (only here is red allowed; at its end a knot that the wet has pulled to a hard grain: one sees *that* it is a knot, never which, not even with the low lamp), three drowned cigarettes, a card (`find.case.card`) behind the band, a ticket (`find.case.ticket`) behind the card. Slots `band` and `behind`.
+- **Dry one:** no scratch, no thread, six cigarettes, no card, no ticket. Better kept: it is rubbed up every evening. An empty place behind the band that one can look at.
 - *Pleasure:* the snap; cigarettes roll a little when it is tilted.
 
 ## Case 2
@@ -52,10 +52,10 @@ Thin gold, worn flat on one side, one nick; **a wisp of faded blue ribbon in the
 
 ## In the room from the first morning
 
-**`find.spectacles`** · 420×170 · mat `metal` · steel, round lenses, the left arm wound with **blue** thread, right lens cracked; round the bridge a bit of **red** thread. Moves: both arms fold. In the tray with a tag begun and not finished.
+**`find.spectacles`** · 420×170 · mat `metal` · steel, round lenses, the left arm wound with **blue** thread, right lens cracked; round the bridge a bit of **red** thread, its knot shrunk to a grain (same rule as the cigarette case). Moves: both arms fold. In the tray with a tag begun and not finished.
 **Ninety-day shelf** (gifts, each with one movement): grey overcoat; brass ring in a matchbox; girl's boots size 3 (laces); tin whistle (sounds when clicked); thick spectacles in a case; working umbrella (opens); hot water bottle.
 **Desk:** counter bell that sticks (first press dull, second clear), telephone with receiver, lamp with bead chain, tube with brass flap, ball of white string (gets smaller every day), stamps RELEASED and REFUSED, pencil, nameplate W. ASKEW held by two screws, spike, tear-off calendar.
-**Cupboard,** closed: inside the door on two hooks a blue enamel plate **RESERVED**, white letters, a chip beside the D; brooms; paper bags.
+**Cupboard,** closed: inside the door on two hooks a blue enamel plate **RESERVED**, white letters, a chip beside the D (on its back, from day 6: big loud pencil, see the bible); brooms; paper bags.
 
 ## Names (contract between things, papers, people and case files)
 

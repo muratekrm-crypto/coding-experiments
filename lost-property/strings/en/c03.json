@@ -23,7 +23,7 @@
     "hello": "I believe you have a ring of mine. It was my mother’s.",
     "ask": {
       "name": ["Strand. I have the desk at the Terminus.", "Strand. With an S."],
-      "article": ["A lady’s ring, gold. The value is sentimental.", "Sentimental. One says so."],
+      "article": ["A lady’s ring, gold. The value is sentimental.", "Sentimental. That is the word for it, I believe."],
       "where": ["On Line 2. I had my gloves off. I don’t as a rule.", "Line 2, towards the Park."],
       "when": ["Tuesday. It was my half-day.", "Last Tuesday."],
       "marks": ["N and I, the fourteenth of June, ’eighty-four. Nell and Isaac.", "Nell and Isaac."]
@@ -31,7 +31,7 @@
     "show": {
       "ring.j": "It’s an old-fashioned I.",
       "ring.n": "Nell.",
-      "ring.low": "That’s a scratch.",
+      "ring.low": "That must have happened since.",
       "ring.fourteen": "The fourteenth. As I said.",
       "ring.ribbon": "Packing, I expect.",
       "ring.flat": "She worked very hard.",
@@ -41,15 +41,14 @@
       "nora": "I’m sure she has lost a ring. People do.",
       "violet.glove": "It’s November.",
       "violet.hat": "Thank you. It’s paid for.",
-      "courier.boat": "It’s the evening tide. One hears these things, at the desk.",
+      "courier.boat": "It’s the evening tide. You hear these things, at the desk.",
       "shelf.ring": "That’s brass.",
-      "room#mirror": "Thank you. I looked on the way in.",
-      "card.any": "Number nine asks for letters every morning. I say the post’s late."
+      "room#mirror": "Thank you. I looked on the way in."
     },
     "try.c03.ring": "I’d rather not. It’s cold in here.",
     "good": "I see.",
     "good.ring.j": "I see. It’s a J.",
-    "good.notice.i": "I see. …One does expect a newspaper to be able to spell.",
+    "good.notice.i": "I see. …You would think a newspaper could spell.",
     "stays": "I should like to know whose it is. If I may.",
     "weak": "“Refused.” It doesn’t say why. At the Terminus we give a reason.",
     "wrong": "Thank you. You’ve been very correct.",
@@ -81,6 +80,8 @@
       "violet.hat": "Isn’t it a lovely hat.",
       "violet.glove": "She’s cold, poor love. She wants a tea.",
       "violet": "She’s got a good straight back. That’s standing, that is.",
+      "case.thread": "That’s not off mine, love. Mine’s blue.",
+      "spectacles.thread": "That’s not off mine, love. Mine’s blue.",
       "nora.ribbon": "It’s only the one end now.",
       "nora.dent": "That’s where he lives.",
       "c02.coat": "That’s Walter Pruett’s. It hangs by my urn. It steams.",
@@ -96,6 +97,7 @@
     "good.ring.ribbon": "Well, look at that. It hung on.",
     "cut": ["He cut it wrong, the jeweller. John took it back, and he had a go at it, and that was worse.", "John said leave it, then we’ll have two days."],
     "hat": "It’s a lovely hat, love.",
+    "idle": ["You take your time, love. I’ve been a week without it.", "No rush. It’s only forty gallons."],
     "weak": "I don’t follow, love, but I’ll take it.",
     "wrong": "No? …No. I’ll go home by the 2, then, and look under the seats again.",
     "settled": "It’s hers, is it? Then there’s two of us.",

@@ -252,7 +252,7 @@ smaller every day. On the tenth a reel of red string comes from Stores. On the l
 ## 18. The last Friday
 
 The solution is an action with tools the player already has: Form 9 (an owner may surrender an article), the rule on the wall since the first
-minute (forty pieces reserve the car, a reserved car carries no passengers) and the transfer form (forty printed lines, 28 filled). The player asks six
+minute (forty pieces go by reserved car), a thing the conductor grumbles about on day 4 (a reserved car carries no passengers) and the transfer form (forty printed lines, 28 filled). The player asks six
 people for the one thing each of them would never give; the others bring one another. What persuades each is something the player has learned about them. *R19, "a player who knows the truth
 can act on it at once".*
 

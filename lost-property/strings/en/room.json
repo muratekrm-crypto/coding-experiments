@@ -8,7 +8,7 @@
     "r3": "3.\tWhat you tell a claimant, the claimant knows.",
     "r4": "4.\tAn owner, or the hand it was issued to, may surrender an article on Form 9. It is then ours.",
     "r5": "5.\tWhat has lain here ninety days may be given where the clerk sees need.",
-    "r6": "6.\tOn the second Friday of the month surrendered articles, and those unclaimed that the Registry lists, go across to the Eastern Depot by the last car. Forty pieces or more reserve the car. A reserved car carries no passengers.",
+    "r6": "6.\tOn the second Friday of the month surrendered articles, and those unclaimed that the Registry lists, go across to the Eastern Depot by the last car: fewer than forty on the front platform, forty or more by reserved car.",
     "r7": "7.\tEvery article is tagged. This knot:",
     "knot": "A drawing of a cord: two turns, and a bar through them.",
     "by": "To be hung where the clerk can see it."
@@ -52,7 +52,7 @@
     "address": "12 Market Street. Eyes tested, not judged.",
     "month": "November",
     "october": "October",
-    "date": "The day of the month, in figures as tall as a hand.",
+    "date": "The {n}, in figures as tall as a hand.",
     "weekday": { "1": "Monday", "2": "Tuesday", "3": "Wednesday", "4": "Thursday", "5": "Friday", "6": "Saturday", "7": "Sunday" },
     "lamps": "Lighting-up time",
     "chart": "Letters in five rows, getting smaller. N. E O. T H U. L P D A. F Z C K E.",

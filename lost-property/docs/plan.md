@@ -41,7 +41,7 @@ spoiler-free pictures and lines to the user.
 | ID | Lv | Goal | Owns | Needs | Check | Status |
 |---|---|---|---|---|---|---|
 | 1.1 | 4 | People: Silas, Tom, Pruett | `src/people/{silas,tom,pruett}.ts` | 0.8 | sheet of all moods beside the anchors | doing |
-| 1.2 | 4 | People: Violet, Tilda, Tarrant | `src/people/{violet,tilda,tarrant}.ts` | 0.8 | same | doing |
+| 1.2 | 4 | People: Violet, Tilda, Tarrant | `src/people/{violet,tilda,tarrant}.ts` | 0.8 | same | done |
 | 1.3 | 4 | Things: teeth, both cigarette cases, steel spectacles | `src/cases/{c01,c04}/things.ts`, `src/finds/spectacles.ts` | 0.1 | `tools/sheet.mjs`: every side high/low; every clue legible at 1080p and 720p | todo |
 | 1.4 | 4 | Things: overcoat with pockets, ring; the gifts of the ninety-day shelf | `src/cases/{c02,c03}/things.ts`, `src/things/gifts.ts` | 0.1 | same | todo |
 | 1.5 | 3 | Papers of day 1 and of the room | `src/cases/{c01,c02,c03,c04}/papers.ts`, `src/rooms/office/papers.ts` | 0.3 | picture sheet; texts equal the bible | done |
@@ -52,7 +52,7 @@ spoiler-free pictures and lines to the user.
 | 1.13 | 4 | Experiment: case 1 with three ways to decide and two ways to examine (design 12) | `src/desk/variants/**` | 0.10 1.6 | all variants playable from bell to handover | todo |
 | 1.14 | 3 | Blind testers play the variants; result into design 15; the best one stays | report | 1.13 | clearest "aha", fewest accidental right answers | todo |
 | 1.15 | 4 | The clerk's hands, the pointer, string, knot and label | `src/people/clerk*.ts`, `src/things/tag.ts`, `demo/clerk*` | 0.1 0.8 | `node tools/demo.mjs clerk --do demo/clerk.steps.mjs` | todo |
-| 1.16 | 3 | Early test of the logic: two blind testers play the first day as text only, while the pictures are being made | report | 1.6 | every case solvable by reasoning in words; refused good arguments repaired before the desk exists | doing |
+| 1.16 | 3 | Early test of the logic: two blind testers play the first day as text only, while the pictures are being made | report | 1.6 | every case solvable by reasoning in words; refused good arguments repaired before the desk exists | done |
 | 1.10 | 3 | Blind solving, 3 solvers | report | all | every case solved by reasoning; every defended answer accepted or fixed | todo |
 | 1.11 | 2 | Fact check against the bible | report | all | only planted contradictions | todo |
 | 1.12 | 4 | Critic | report | all | nothing serious | todo |

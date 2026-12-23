@@ -28,7 +28,7 @@ test('strings: missing, unused, wrong number, given twice', () => {
   finds(text({ 't01.nunn.show.nothing': 'Eh?' }), /nothing called nothing can be shown/);
   finds(text({ 't01.nunn.goood': 'Eh?' }), /never says this/);
   finds(text({ 't01.elsewhere': 'Eh?' }), /nobody uses/);
-  finds(text({ 'people.orde.shrug': ['Hm.'] }), /needs 3 lines, has 1/);
+  finds(text({ 'people.orde.shrug': ['Hm.'] }), /needs 3 lines or more, has 1/);
   finds({ ...sample, strings: makeStrings(words, { 'room.clock': 'Again.' }) }, /given twice/);
 });
 

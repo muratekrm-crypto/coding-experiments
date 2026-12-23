@@ -13,7 +13,7 @@ const terminus: Phone[] = [
 
 export const d01: Day = {
   id: 'd01', n: 1, date: '1926-11-01', weather: 'dry',
-  facts: { 'tilda.hand': 'tilda#hand' },
+  facts: { 'tilda.hand': 'tilda#hand', 'calendar.chart': ['chart', 'chart1', 'chart2', 'chart3', 'chart4', 'chart5'].map(r => `room.calendar#${r}`) },
   open: [
     { sound: 'tram.pass' }, { act: 'first-lamp' },
     { put: 'letter.envelope' }, { put: 'room.sample' }, { put: 'room.ninth' }, { put: 'find.spectacles' },

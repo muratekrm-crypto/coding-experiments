@@ -137,7 +137,7 @@ export interface Rule {
   do: Beat[];
 }
 
-/** Strings: people.ID.name, .shrug (three), .no (to a gift), .keep (to Form 9). `mood`: the usual one. */
+/** Strings: people.ID.name, .shrug (three), .own (shown their own words), .said (shown somebody else’s), .idle (the bell rings while they wait), .no (to a gift), .keep (to Form 9). `mood`: the usual one. */
 export interface Person { id: PersonId; mood?: Mood }
 
 export interface Thing {

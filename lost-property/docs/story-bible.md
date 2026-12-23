@@ -29,7 +29,7 @@ Consequences, always kept:
 ## 1. The re-readings
 
 1. **Friday 5 Nov.** "These are not copies. They are the same things, from later." Proved by hand: a piece that breaks off in the player's own hands fits the old, rusted wound of a thing that has been on the shelf since yesterday. The register asks: *Damaged by?* This office.
-2. **Thursday 11 Nov.** The finds seem to prove that twelve people will go into the river on Friday the 12th. For ten days the player has written "ditto" under *Lost by*. They prove only that twelve *things* will. Every one carries a stub of **red string with this office's knot**, and today the office has got red string. Lost by: this office. The player strikes out eleven dittos.
+2. **Thursday 11 Nov.** The finds seem to prove that twelve people will go into the river on Friday the 12th. For ten days the player has written "ditto" under *Lost by*. They prove only that twelve *things* will. Every one carries a stub of **red string with this office's knot** (on the first five the wet has pulled it to a grain: one sees that it is a knot, not which), and today the office has got red string. Lost by: this office. The player strikes out eleven dittos.
 3. **Saturday 13 Nov.** The oldest unclaimed article in the office had contents: a living child. The clerk's name is Ninth; many players will have guessed that much since the first Saturday, and the pinned leaf tells them the rest: a couple came, looked, and said *ours is here*. What nobody guesses: on the evening they drowned, those two were on their way to the counter with a claim form for the other one.
 
 ## 2. The world
@@ -89,10 +89,10 @@ If anybody rings her about it: "The Colonel was leaning over to look at a duck."
 > 3. What you tell a claimant, the claimant knows.
 > 4. An owner, or the hand it was issued to, may surrender an article on Form 9. It is then ours.
 > 5. What has lain here ninety days may be given where the clerk sees need.
-> 6. On the second Friday of the month surrendered articles, and those unclaimed that the Registry lists, go across to the Eastern Depot by the last car. Forty pieces or more reserve the car. A reserved car carries no passengers.
+> 6. On the second Friday of the month surrendered articles, and those unclaimed that the Registry lists, go across to the Eastern Depot by the last car: fewer than forty on the front platform, forty or more by reserved car.
 > 7. Every article is tagged. This knot: *(figure)*
 
-The whole solution hangs on the wall from the first minute.
+Half the solution hangs on the wall from the first minute. The other half, that a reserved car carries no passengers, is a thing Dot grumbles about on day 4 without being asked; it stands in her pencil on the back of our plate (day 6) and in small print at the foot of Form 9 (day 7). (It used to be the last sentence of rule 6. Both text testers had the ending from it on the first day.)
 
 ## 4. True events
 
@@ -121,6 +121,7 @@ The whole solution hangs on the wall from the first minute.
 ## 5. The river finds
 
 Fifteen things. **Twelve have a stub of red string with the tag knot. Three have none.** Each stub has a harmless look of its own, so nobody remarks on it.
+**The knot can be read only from Saturday 6 on** (find 6, the punch, and all later ones; also in the photograph): two turns and a bar. On finds 1 to 5 the wet has pulled it to a hard grain. One can see *that* there is a knot, and ask oneself which. Two blind testers wrote "lost by: this office" on the first evening, from the knot alone; that is five days too early for the best thought in the game.
 
 | # | Comes up | Find | Owner | Where the red is, and how it passes for something else | Marks the twin does not have yet |
 |---|---|---|---|---|---|
@@ -269,9 +270,9 @@ The Ninth Steps book lies open at her last line, which stops in the middle. The 
 - **Tag:** Teeth, 1 set, upper and lower. Line 4, Thu 28 Oct, under a seat.
 - **Truth:** they are Silas Sims's. He cannot say the name of his own shop without them. His son claims them as his own.
 - **The thing:** two halves, pink vulcanite, one gold eye-tooth upper left. Put together they leave a **neat round hole at one side**: twenty years of the same pipe.
-- **Sidney.** *Slip:* Sidney Sims / Teeth, 1 set / No. 4 / Thursday / 1 gold, upper left. · "Good morning, good morning. You've got my teeth." (all his own, a shopful) · Name: "Sims and Son, Sausages. I'm the Son." · Article: "Upper and lower. One gold, just here." · Where: "On the 4. I'd had them out for a toffee." · When: "Thursday. We've missed them since Thursday." · Marks: "They're teeth. They make marks." ·
+- **Sidney.** *Slip:* Sidney Sims / Teeth, 1 set / No. 4 / Thursday / 1 gold, upper left. · "Good morning, good morning. You've got my teeth." (all his own, a shopful) · Name: "Sims and Son, Sausages. I'm the Son." · Article: "Upper and lower. One gold, just here." · Where: "On the 4. I'd had them out for a toffee." · When: "Thursday. We've missed them since Thursday." · Marks: "Toothmarks." ·
   [shown his own mouth] "Thank you. I brush." · [shown the man on the bench] "Him? He's with me. He's resting it." · [shown the pipe] "It's never out of his mouth, that. Well. Since Thursday it's never in it." · [shown the hole] "That's for the air."
-- **The bench:** an old man, scarf up to the nose, pipe in the breast pocket. Says nothing, pulls the scarf higher. *Try* the teeth on him: he puts his hand over them. Sidney: "Not in front of people."
+- **The bench:** an old man, scarf up to the nose, pipe in the breast pocket. Says nothing, pulls the scarf higher, and does not come to the hatch for anybody, whatever one asks, shows or calls, until Sidney has been refused. *Try* the teeth on him: he puts his hand over them. Sidney: "Not in front of people."
 - **REFUSED (Sidney):** his own teeth + the teeth, or + any line or slip that says they are his. *Then:* the smile closes. "They're Dad's. He won't come up. Since Thursday he'll only sell you lamb." Silas comes. *Slip,* capitals: S. SIMS / TEETH / THE 4 / THURSDAY / MINE.
 - **RELEASED (Silas):** the round hole + the pipe.
 - *Traps:* release to Sidney on the gold tooth → "HAS HE NONE OF HIS OWN?" · Silas on his empty mouth → "HALF THE CITY HAS NO TEETH." · Silas on "They're Dad's" → "SAID, NOT SHOWN."
@@ -299,7 +300,7 @@ The Ninth Steps book lies open at her last line, which stops in the middle. The 
 - **RELEASED (Pruett):** writing of the letter + writing on his slip; cuff + his brass-green palm, or + "I've the late 9".
 - **REFUSED (Tom):** the empty part, or the broken-off sentence + "I'm Tom", "From my dad" or his slip; cuff + his clean hands.
 - *Traps:* the fit, either way (sleeves over his knuckles, "like a door") → "COATS HAVE FITTED THE WRONG MAN BEFORE." · release to Tom on "Dear Tom" → "FROM WHOM?" · refuse Tom because the letter is in another hand → "HE SAYS IT WAS WRITTEN TO HIM." · release to Pruett on "That's not finished" → spoiled: "YOU SHOWED HIM THAT."
-- **After:** Pruett feels for the letter and does not take it out. "He's in Eastside. It's twenty minutes. It's my own line." Tom: "I had it on for two stops. It's a good coat."
+- **After:** Pruett feels for the letter and does not take it out. "My Tom's in Eastside. It's twenty minutes. It's my own line." Tom: "I am a Tom. That part was true. I had it on for two stops. It's a good coat."
 - **Gift:** the old grey overcoat → Tom. He goes through the pockets at once. "Nothing in it. Good."
 - **If wrong:** Tue: Pruett in the cold without a coat: "He can have the coat. There was a letter." Wed: Tom puts it on the counter: "I read it. It stops. I couldn't button it after that." **Nobody:** Wed. **Weak:** "It's my coat, though."
 - **Hints:** Read the letter to the end. / Who has a letter like that in his pocket? / Compare the writing.
@@ -325,8 +326,8 @@ The Ninth Steps book lies open at her last line, which stops in the middle. The 
 #### Case 4 · The Cigarette Case, second half (5 min) — *nobody can explain it*
 - **Tarrant,** ten to six, from across the street. "My cigarette case? That's handsome of you. Only it can't be. Mine's here." Same letters, same dent. No scratch. · [shown dent] "The stairs of the Grand. I was going down them, and it was going down them faster." · "Somebody's copied me. Nobody's ever gone to the trouble before." · [shown ticket] "The twelfth. That's the day I go. I've not bought one yet. …I always take a return. It looks better." · [shown thread] "Not one of mine.
   I travel in ribbons." · [shown scratch] looks at his own. "Mine's better kept."
-- **The Ninth Steps book.** *Owner:* any mark on one + the same mark on the other → "OWNER HAS IT. SO HAVE YOU. FILED." · *Lost by:* ditto → "NOTED, NOT CHECKED." · *Lost on:* 12 Nov with the ticket + the fare poster (4d only since today) or + the calendar (the twelfth is a Friday) → "HELD OVER." It is filed together with the toy on Friday. · *Damage:* scratch + the bare lid of his → "HELD OVER." It is filed on Tue 9.
-- **Close.** The telephone. "Askew. How was the bell? …Did anything come up at the Ninth? …Don't tell me what. Put it on the shelf by itself. Don't give it to anybody. Good night."
+- **The Ninth Steps book.** *Owner:* any mark on one + the same mark on the other → "OWNER HAS IT. SO HAVE YOU. FILED." · *Lost by:* ditto → "NOTED, NOT CHECKED." · this office, on the thread → "IT IS A KNOT. WHICH KNOT?" · *Lost on:* 12 Nov with the date on the ticket + anything that fixes or needs that day (the fare poster, 4d only since today; the calendar; the left page of the book; the Courier's lanterns; that he travels on it; that his own case has no ticket in it) → "THE TWELFTH IS NOT OPEN YET. HELD OVER." It is filed together with the toy on Friday. On the ticket that nobody has punched → "UNUSED IS NOT A DATE." · *Damage:* scratch + the bare lid of his, or + "Mine's better kept." → "OWNER REPORTS NO DAMAGE. HELD OVER." It is filed on Tue 9.
+- **Close.** The telephone. "Askew. How was the bell? …Did anything come up at the Ninth? …Don't tell me what. Put it on the shelf by itself. If anybody comes for it, they're early. Good night."
 - **Hints:** Ring the man. / Two cases. What has the one got that the other hasn't? / Read the ticket, then read the wall.
 
 ### DAY 2 · Tuesday 2 November · wind
@@ -427,8 +428,8 @@ The Ninth Steps book lies open at her last line, which stops in the middle. The 
 - **Hints:** Suppose nobody is lying. / Take the lamp down. / Which of them has been rubbed out most often?
 
 #### Case 10 · The Weekly Ticket (9 min) — *which truth do you read out?*
-- **Dot Mercer** brings it herself, on her break: "Weekly, all lines. It was on the last 9. You'll be careful with it, won't you." · Name: "Mercer. The late 9. They kept six of us on after the war. I'm the loud one." · [shown a hole] "That's a bird, that's me. Everybody's got their own, so they know who to shout at. **If it's not got a hole in it, you've never been on my car.**" · [shown the last row] "He's on when I start and he's on when I stop. I don't ask." · [about rule 6] "You had forty-one pieces last month and took the whole car off me. *Reserved!* For umbrellas! I'd a dozen
-  people stood in the rain."
+- **Dot Mercer** brings it herself, on her break: "Weekly, all lines. It was on the last 9. You'll be careful with it, won't you." · Name: "Mercer. The late 9. They kept six of us on after the war. I'm the loud one." · [shown a hole] "That's a bird, that's me. Everybody's got their own, so they know who to shout at. **If it's not got a hole in it, you've never been on my car.**" · [shown the last row] "He's on when I start and he's on when I stop. I don't ask." · **unasked, as soon as she looks at the clerk properly:** "You had forty-one pieces last month and took the whole car off me. *Reserved!* For umbrellas! I'd a dozen
+  people stood in the rain." (She says it whatever the player does: it is the only other half of rule 6 before Saturday.)
 - **The thing:** a card, week of Mon 1 Nov, signature *N. Crisp*. Days across, hours down, a hole for every ride, each in the shape of a conductor: nine, ten, eleven, noon, two, three, four, and every night, last row, a swallow.
 - **Norman** and **Dora Crisp,** together. *Slip,* her writing, his signature: N. Crisp / Weekly ticket / the 4 / this week / Signed. · Dora: "He's lost his weekly. He needs it for the office. Nineteen years at Harker and Lamb and never once late. Early, once. He apologised." · Norman: "The 4. Ten past eight. Quarter past six." Dora: "And the stocktaking, evenings, since September. They think the world of him." · Name (hers): "Collars, I do. Turned and mended. I'm never without a needle." · Bowler, brushed; cuffs as clean as at breakfast.
 - **Truth:** he lost his place in September and rides all day. She has known since August that something was wrong and says "nineteen years" so that he can hear it.
@@ -504,7 +505,7 @@ The Ninth Steps book lies open at her last line, which stops in the middle. The 
 - **Hints:** He says she wrote it afterwards. How would the page look then? / Somebody else has signed on that page. / What stands above the eggs?
 
 #### Case 15 · The Photograph (8 min) · river find 5
-- **Zofia Baran** puts her camera beside the other. "That is my camera. This is also my camera." She does not laugh and is not afraid. "There is a film in this one. You want to know, or you do not want to know? With a film it is always this." Her answer came last night: *Keep it wet. I come tomorrow.* It has stood in our basin. She needs a dark cupboard and twenty minutes: she uses ours, and inside its door hangs a plate, RESERVED, with a chip beside the D. *Owner, find A:* chip + chip → "OURS. STILL ON ITS HOOK. FILED."
+- **Zofia Baran** puts her camera beside the other. "That is my camera. This is also my camera." She does not laugh and is not afraid. "There is a film in this one. You want to know, or you do not want to know? With a film it is always this." Her answer came last night: *Keep it wet. I come tomorrow.* It has stood in our basin. She needs a dark cupboard and twenty minutes: she uses ours, and inside its door hangs a plate, RESERVED, with a chip beside the D. On its back, in big loud pencil: *NO PASSENGERS. NOT ONE. NOT EVEN WET ONES. D.M.* *Owner, find A:* chip + chip → "OURS. STILL ON ITS HOOK. FILED."
 - The player rocks the print in the tray. White first, then faces (section 7).
 - "That is my light. That is how I would do it. Six years I have photographed aunts. This is not an aunt." · "The one at the edge has spoiled it. Too near the flash. Nice hands."
 - **Register, find 5.** *Lost on:* banner or clock + the Courier's notice of Lantern Night → "12 NOVEMBER. IRREGULAR. FILED." **On the back of the print** the player may write who is who. No verdict; when all are right she says: "So. You know everybody." On this day nobody can know the man with the cornet.
@@ -617,8 +618,8 @@ Nobody on the bench all day. If the player rings up the people of the photograph
 - The china hand hangs on its bootlace round her neck. Out of her coat pocket hangs a red thread, dripping.
 - *Show* her the thread, or "Nothing else today" + the thread. She opens her fist: the same china hand, wet, a red string on it. "I had it when they found me. It's the only thing I had." · "It doesn't bring rubbish. It brings what's *going*. A hat pin, a dog's collar. I never told her I'd noticed. …I've been selling you people. Tuppence each." · "So that's me, then."
 - Nobody contradicts her. The player opens the book. *Owner:* Tilda Quay. ***Lost by:*** a column of dittos (eleven, if every owner has been found), and a place for the next. The lines of this book have no third stamp, and this one must be filed before the lamp goes off.
-- **LOST BY THIS OFFICE:** the old knot on any find + the knot on the plaster cat, or + the red reel, or + rule 7; or the tagged handle in the crate in the photograph + our knot. The player's pencil goes through the dittos, one after another. → "LOST PROPERTY OFFICE HAS LOST PROPERTY. FILED."
-- **Whoever filed it earlier** (any day, on the knot alone → "OUR STRING IS WHITE. HELD OVER.") gets it back when the reel is signed for: "FILED." Then the book lies open when Tilda comes in, and it is she who reads.
+- **LOST BY THIS OFFICE:** the knot on any find from the punch on + the knot on the plaster cat, or + the red reel, or + rule 7; the red thread on any of the first five + the red reel; or the tagged handle in the crate in the photograph + our knot. The player's pencil goes through the dittos, one after another. → "LOST PROPERTY OFFICE HAS LOST PROPERTY. FILED."
+- **Whoever filed it earlier** (from Saturday 6 on, on the knot alone → "OUR STRING IS WHITE. HELD OVER."; before that no knot can be read: "IT IS A KNOT. WHICH KNOT?") gets it back when the reel is signed for: "FILED." Then the book lies open when Tilda comes in, and it is she who reads.
 - **Tilda** looks at the page, at the reel, at the knot. "That's your knot." … "That's not me in the river." She holds up the wet one. "That's that in the river." She thinks. "What do you want to go and lose it for?" A very long time. She takes the dry one off the bootlace, puts the bootlace back on, and lays it beside the wet one. "You'd better give it back."
 - She reads the transfer form upside down. "It says passengers." She eats the biscuit. Lamp off.
 - **Askew,** by telephone: "There was a couple on that boat, with a child. I have always wondered where they were going. At that hour there was nothing on this side but the gasworks. …I once didn't tell somebody something. I said it was for their good. Good night."
@@ -759,8 +760,8 @@ Josiah Purvis, master · John Bell, stoker · William Orr, seaman · Harold Loma
 | It happens on the night of the 12th | ticket; photograph (banner, clock); last page | day 1 / 6 / 11 |
 | It happens on the bridge, with car 27 | field book; pin; handle 27; photograph | day 2 to 9 |
 | The bridge is the cause, not the motorman | pin: two thirds old rust; field book | day 9 |
-| The people were not on board | ticket without a hole + "you've never been on my car"; SERVED + RE in the photograph + our plate = RESERVED + rule 6; nobody has their thing in the photograph at 11.34 | **day 6** |
-| We put the things there | our knot on every find; in the photograph the handle, with our tag and knot, already sticks out of a crate under the clerk's hand; Tilda's boots, which are on our shelf | day 2 / **6** |
+| The people were not on board | ticket without a hole + "you've never been on my car"; SERVED + RE in the photograph + our plate = RESERVED + what Dot says about reserved cars (day 4), the back of the plate (day 6), the foot of Form 9 (day 7); nobody has their thing in the photograph at 11.34 | **day 6** |
+| We put the things there | our knot, which can be read from find 6 on; in the photograph the handle, with our tag and knot, already sticks out of a crate under the clerk's hand; Tilda's boots, which are on our shelf | **day 6** |
 | Nobody else will prevent it | the request: Monday; Vaughan's second signature; the crowd at midnight | day 7 / 10 |
 | What to do | forty lines, 28 filled; rule 6; Form 9; list closed | day 10 / 11 |
 | Somebody is in the car | glove without string; third window | day 6 / 10 |

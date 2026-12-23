@@ -62,10 +62,10 @@ class Lint {
 
   private error(where: string, what: string): void { this.out.push({ level: 'error', where, what }); }
   private warn(where: string, what: string): void { this.out.push({ level: 'warn', where, what }); }
-  private need(key: Key, where: string, lines?: number): void {
+  private need(key: Key, where: string, lines?: number, orMore = false): void {
     this.used.add(key);
     const n = this.ix.strings.list(key).length;
-    if (!n) this.error(where, `no string ${key}`); else if (lines && n !== lines) this.error(where, `${key} needs ${lines} lines, has ${n}`);
+    if (!n) this.error(where, `no string ${key}`); else if (lines && (orMore ? n < lines : n !== lines)) this.error(where, `${key} needs ${lines} lines${orMore ? ' or more' : ''}, has ${n}`);
   }
   private fact(f: FactId, where: string): void { this.usedFacts.add(f); if (!this.ix.facts.has(f)) this.error(where, `unknown fact ${f}`); }
   private person(p: PersonId, where: string): void { if (!this.ix.people.has(p) && !['registry', 'paper'].includes(p)) this.error(where, `unknown person ${p}`); }
@@ -256,7 +256,8 @@ class Lint {
   private people(): void {
     const { book } = this, has = (t: boolean, ...keys: string[]): void => { if (t) for (const k of keys) this.need(`registry.${k}`, 'registry'); };
     for (const p of book.people) {
-      this.need(`people.${p.id}.name`, p.id); this.need(`people.${p.id}.shrug`, p.id, 3); this.need(`people.${p.id}.no`, p.id); this.need(`people.${p.id}.keep`, p.id);
+      this.need(`people.${p.id}.name`, p.id); this.need(`people.${p.id}.shrug`, p.id, 3, true); this.need(`people.${p.id}.no`, p.id); this.need(`people.${p.id}.keep`, p.id);
+      if (this.ix.regions.has(p.id)) for (const k of ['own', 'said']) this.need(`people.${p.id}.${k}`, p.id, 2, true); // whoever comes in person is shown what was said
     }
     const pairs = book.cases.some(c => c.claimants.some(x => x.claims !== false)), finds = book.finds.length > 0;
     has(pairs || finds, 'filed', 'stands', 'none', 'ground1', 'ground2', 'apart', 'spoiled', 'light');
@@ -304,7 +305,7 @@ class Lint {
     const known = (x: string): boolean => { if (ix.facts.has(x)) { this.usedFacts.add(x); return true; } return ix.things.has(x) || ix.people.has(x) || x.startsWith('line:') || (x.includes('#') && (x.startsWith('slip:') || x.startsWith('room#') || ix.things.has(x.split('#')[0]!) || ix.people.has(x.split('#')[0]!))); };
     const bad = `${root} never says this: ${rest}`;
     switch (kind) {
-      case 'shrug': case 'no': return of ? bad : undefined;
+      case 'shrug': case 'own': case 'said': case 'idle': case 'no': return of ? bad : undefined;
       case 'keep': return !of || ix.things.has(of) ? undefined : bad;
       case 'look': return undefined;
       case 'ask': return HEADINGS.includes(of as 'name') ? undefined : bad;

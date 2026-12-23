@@ -105,12 +105,16 @@ export const dx1: Day = {
       "name": "Mr Pell",
       "look.trousers": "Short white hairs up to the knee.",
       "shrug": ["Couldn’t say.", "Would it hurt a dog?", "I’d give that to somebody dry."],
+      "own": ["I said that, yes. She heard me.", "Word for word. I’d no idea I was so dull."],
+      "said": ["She’d have barked at that.", "I wouldn’t know. I only walk behind."],
       "no": "She’d only have it.", "keep": "I’m attached to it. So is she."
     },
     "quill": {
       "name": "Miss Quill",
       "look.gloves": "Dry gloves. She has been indoors since August.",
       "shrug": ["How should I know?", "Is it clean?", "I came about an umbrella."],
+      "own": ["I know what I said. I was there.", "Kindly read it back to yourself."],
+      "said": ["I never discuss other people’s umbrellas.", "Some people talk because it’s raining."],
       "no": "I couldn’t. Is it raining still?", "keep": "Certainly not. It’s mine."
     }
   }
@@ -155,7 +159,7 @@ A **pair** is two facts, in any order. A side may be a list: any of these will d
 
 ## Strings
 
-`"c01.sidney": { "ask": { "marks": … } }` and `"c01.sidney.ask.marks": …` are the same. A list is several lines. After `ask`, `show`, `try`, `hand` and `waits` they come one at a time, and the last one again and again; `shrug`, `no` and `keep` go round; everywhere else all lines come in a row.
+`"c01.sidney": { "ask": { "marks": … } }` and `"c01.sidney.ask.marks": …` are the same. A list is several lines. After `ask`, `show`, `try`, `hand` and `waits` they come one at a time, and the last one again and again; `shrug`, `own`, `said`, `idle`, `no` and `keep` go round; everywhere else all lines come in a row.
 
 | Name after `c01.sidney.` | When |
 |---|---|
@@ -163,7 +167,7 @@ A **pair** is two facts, in any order. A side may be a list: any of these will d
 | `hello` | hands in the slip, at the hatch for the first time |
 | `back` | comes back after having left |
 | `ask.name` … `ask.marks` | the five questions. All five |
-| `show.FACT` `show.THING` `show.ADDRESS` | is shown a note. The address wins over the fact, the fact over the thing, then a shrug |
+| `show.FACT` `show.THING` `show.ADDRESS` | is shown a note. The address wins over the fact, the fact over the thing; then `own` (their own words, spoken or on their slip), `said` (somebody else’s words), and last a `shrug` |
 | `try.THING`, `try.THING+flag` | has it on |
 | `good` `weak` `wrong` | after the verdict: filed · right without grounds · wrong. In `weak` they read the slip and do not follow |
 | `good.NAME`, `good.FACT` | the same, if these grounds were given. Never let anybody quote a ground in plain `good` |
@@ -171,12 +175,13 @@ A **pair** is two facts, in any order. A side may be a list: any of these will d
 | `late` | the slip was filed late: the truth, as a letter or (with `late: 'visit'`) in person |
 | `settled` | somebody else has got it |
 | `waits` | does not take it yet |
+| `idle` | the bell is rung while they stand there without an answer. Good for a person who has to wait; without it nothing is said |
 | `give.THING` · `offer.THING` | takes a gift · their own no to this gift |
 | `form9.THING` · `keep.THING` | signs · their own no to this request |
 | `hand.THING` `hand.right` `hand.wrong` | is given a thing without a slip |
 | `look.REGION` | a region of the person in this case only |
 
-A name is looked for in the slip (`c01.sidney`), the case (`c01.PERSON`, for companions and second slips), the day (`d01.sidney`), then `people.sidney`. Every person has `people.ID.name`, `.shrug` (three), `.no` (to gifts), `.keep` (to Form 9), `.look.REGION`.
+A name is looked for in the slip (`c01.sidney`), the case (`c01.PERSON`, for companions and second slips), the day (`d01.sidney`), then `people.sidney`. Every person has `people.ID.name`, `.shrug` (three or more), `.no` (to gifts), `.keep` (to Form 9), `.look.REGION`; whoever comes in person also has `.own` and `.said` (two or more each). These general lines are heard more often than any other. They must be as good as the best line of the case, and none may sound like a hint: play-testers read a dull one as "there is nothing here" and stop asking.
 
 Things: `THING.REGION`, and `THING.REGION.low` for what the low lamp adds; `THING.on.PERSON` (`+flag`) for how it looks on somebody.
 Case, find, day: `c01.topic.ID` (what the matter is) and `c01.hint.ID` (exactly three steps: look again · where · the two grounds), `c01.news.ID`, `c01.sent`, `d01.notyet`.
@@ -234,7 +239,7 @@ The speaker is found in the key; otherwise add `who`. Nobody speaks who is not t
 2. Read each accepted pair aloud as a sentence: "He says …, but the … shows …". Would a sceptic accept it? Is there a third pair just as good that is missing?
 3. Is every slip vague where the answer is? Slip fields are never spoiled.
 4. Does `good` quote only what the player has shown? Otherwise `good.FACT`.
-5. Show every fact to everybody in the case: who should have something to say? The rest shrug.
+5. Show every fact to everybody in the case, and also what the others have said: who should have something to say? The rest shrug.
 6. Low lamp: does the string without `.low` admit that there is nothing to see in this light?
 7. What does each outcome change later? Refuse everybody once, and play on.
 8. Three hint steps: the third gives both grounds in plain words.

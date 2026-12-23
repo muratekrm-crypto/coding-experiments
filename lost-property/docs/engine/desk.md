@@ -39,6 +39,8 @@ One rule for the mouse everywhere: **click = use it, drag = move it, wheel = clo
 - **Two things** can be held side by side: with one in the hand, click a second on the mat.
 - **The lamp.** Drag its head anywhere over the desk: low while in the hand and where it is left. Click on its home place or L: up again.
 - **The pencil.** P, or click it. In the hand it draws a thin rectangle round whatever it would cut out under the point. Click cuts: *snip*, the little print flies to the notebook (240 ms) and lands crooked. It stays in the hand until it is put back (P, right button, click on the notebook). Holding Shift is the same as having the pencil for as long as it is held.
+- **Straight from the thing.** Cutting and showing are one movement, too: press with the pencil, drag what comes loose over a person, a frame or a field of the book, and let go. It is noted on the way and used there. In the text test this was the step everybody forgot; "note, then show" is two thoughts, pointing at a thing while looking at somebody is one.
+- **Something from the ninety-day shelf** dropped on a person is an offer, never a fitting: they take it, or say no in their own words.
 - **Notes and lines of speech.** Drag one to a frame on the slip, to the person, to somebody on the bench. Or click it (it lifts a little), then click the target. Double click puts it into the first empty frame. Click on a filled frame takes the note out.
 - **Stamps.** Drag or click the stamp, then the slip. It hits on press. Before both frames are filled the stamp knocks on the slip without ink and Miss Askew's rule 2 on the wall is a little brighter for a moment.
 
@@ -53,6 +55,7 @@ Papers, wall things and things on shelves come to the hold view like any other t
 A person speaks: the mouth moves, the clerk's pencil writes it down on the strip under the face, 45 letters a second, with pencil sound in the rhythm of the words. One click finishes the line, the next one brings the following line. Nothing goes on by itself while a line is there. Then the line slips into the notebook (180 ms) as an entry with the speaker's initial.
 Never more than two lines of text on the strip (about 110 letters): longer speech is split in the strings file. Gestures (`he shuts the door`) are shown, not written, but leave an entry with a small picture, so that they can be used.
 Sound off changes nothing. Speed settings: slow, normal, at once.
+**While somebody waits** and the player presses the bell, or has touched nothing at all for about a minute, the person at the hatch says one of their `idle` lines. Once in the quiet, then never again until the player has done something; with the bell every time. Whoever has no such line only shifts their weight.
 
 ## 5. The slip
 
@@ -70,10 +73,12 @@ Articles: every thing that was here, as a small plate; click = in the hand again
 
 ## 7. The book of the Ninth Steps
 
-One line per find: *Found · Article · Owner · Lost by · Lost on · Lost at · Damage.* The player clicks a field, chooses what to write (a name from the people cards, a day from the calendar, *ditto*, *this office*, a place from the map on the wall) and gives two grounds in the same two frames. FILED, HELD OVER and QUERY come as marks of the Registry in the margin. HELD OVER turns into FILED by itself, seen at the next morning's opening.
+One line per find: *Found · Article · Owner · Lost by · Lost on · Lost at · Damage.* The player clicks a field, chooses what to write (a name from the people cards, a day from the calendar, *ditto*, *this office*, a place from the map on the wall) and gives two grounds in the same two frames. FILED, HELD OVER and QUERY come as marks of the Registry in the margin, large enough to be read with the book lying at rest, and each with its own sound: two of our testers did not know whether a line had been accepted, and both stopped writing. HELD OVER turns into FILED by itself, seen at the next morning's opening.
+**What can be written is always offered,** never typed: a click on a field opens what belongs there. *Owner* and *Lost by*: the people cards (and for the second *this office* and *ditto*, both always there, both as plain as any name). *Lost on*: the wall calendar comes to the hand, any day can be ringed. *Damage*: the marks noted on this find, as small prints, and *none*. *Lost at*: the map. The two frames lie open beside it from the first click, so that one sees from the start that grounds are asked for.
 
 ## 8. Telephone, hints, letters
 
+**Form 9** is not on the desk in the first days. The pad lies in the drawer under the counter, where one finds it if one looks; it comes to the desk by itself when somebody first needs it. (On the desk from the first morning it made both testers ask everybody to sign away everything.)
 Lifting the receiver shows the card with the numbers beside it. Dialling is one click on a number. Miss Askew asks *which matter?* and the open matters lie there as small strips; each gives three answers, one more with every ring. She says no more than that. The counter bell gives the same texts on paper.
 Post and newspaper lie on the desk in the morning and go on the spike after reading; the spike keeps everything.
 

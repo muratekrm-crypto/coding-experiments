@@ -32,6 +32,8 @@ export const c01: Case = {
     'sidney.claims': ['slip:c01.sidney#name', 'slip:c01.sidney#article', 'slip:c01.sidney#marks', 'line:c01.sidney.hello', 'line:c01.sidney.ask.article', 'line:c01.sidney.ask.where', 'line:c01.sidney.ask.when', 'line:c01.sidney.ask.marks'],
     'sidney.ten': 'line:c01.sidney.show.teeth.year',
     'sidney.said': 'line:c01.sidney.good',
+    'sidney.toffee': 'line:c01.sidney.ask.where',
+    'silas.toffee': 'line:c01.silas.ask.where',
     'silas.pipe': 'silas#pocket',
     'silas.mouth': 'silas#mouth',
     'pipe.always': 'line:c01.sidney.show.silas.pipe',
@@ -47,7 +49,7 @@ export const c01: Case = {
         ['sidney.teeth', ['teeth.any', 'sidney.claims']],
         ['teeth.year', 'sidney.ten'],
       ],
-      moods: { good: 'shut', weak: 'sheepish', wrong: 'salesman', 'show.silas': 'glance', 'show.sidney.teeth': 'salesman', 'ask.article': 'salesman' },
+      moods: { good: 'shut', weak: 'sheepish', wrong: 'salesman', 'show.silas': 'glance', 'show.sidney.teeth': 'salesman', 'show.silas.toffee': 'sheepish', 'ask.article': 'salesman' },
       scenes: {
         good: [{ say: 'c01.sidney.good' }, { mood: 'rest', who: 'silas' }, { call: 'silas' }], // and he stays
         weak: [{ say: 'c01.sidney.weak' }, { mood: 'rest', who: 'silas' }, { call: 'silas' }],
@@ -72,7 +74,7 @@ export const c01: Case = {
 
   rules: [
     { on: 'start', do: [{ clock: '8:00' }] },
-    { on: ['ask:silas.*', 'show:silas:*', 'offer:*:silas', 'keep:silas:*'], if: onBench, instead: true, do: sonAnswers },
+    { on: ['call:silas', 'ask:silas.*', 'show:silas:*', 'offer:*:silas', 'keep:silas:*'], if: onBench, instead: true, do: sonAnswers }, // he does not come up for anybody
     { on: 'try:silas:c01.teeth', if: onBench, instead: true, do: [{ mood: 'c01.teeth', who: 'silas' }, { say: 'c01.sidney.bench' }] },
   ],
 

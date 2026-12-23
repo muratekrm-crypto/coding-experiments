@@ -23,14 +23,25 @@
     "show": {
       "case.corner": "The stairs of the Grand. I was going down them, and it was going down them faster.",
       "twin.corner": "The stairs of the Grand. I was going down them, and it was going down them faster.",
-      "case.scratch": "Mine’s better kept.",
+      "twin.lid": "Not a mark on it. I give it a rub of an evening. There’s a good deal of evening.",
+      "case.scratch": ["Mine’s better kept.", "Right across. I’d have cried."],
       "case.thread": "Not one of mine. I travel in ribbons.",
+      "spectacles.thread": "Nor is that. It’s a poor red.",
       "case.letters": "That’s my L. The man charged extra for the tail.",
       "twin.letters": "That’s my L. The man charged extra for the tail.",
       "case.smokes": "He’s even got my brand.",
       "find.case": "Somebody’s copied me. Nobody’s ever gone to the trouble before.",
       "card.any": "That’s my card. That’s my hand, too. I write the address in, because it changes.",
-      "find.case.ticket": "The twelfth. That’s the day I go. I’ve not bought one yet. …I always take a return. It looks better.",
+      "find.case.ticket": ["The twelfth. That’s the day I go. I’ve not bought one yet. …I always take a return. It looks better.", "It’s the right day, and it’s the right car. I haven’t been to the window yet.", "You’ve shown me that one. …I’d as soon not look at it."],
+      "ticket.fare": "Fourpence. It was threepence-ha’penny when I went to bed.",
+      "ticket.whole": "Nobody’s punched it. …That’s fourpence wasted.",
+      "calendar.today": "I like a Monday. Somebody’s always short of a button.",
+      "courier.nightboat": "That’s mine. Friday week. One bag, and the samples.",
+      "ninth.before": "Lovely hand. …She’s got her days the wrong way round. I do that with invoices.",
+      "office.knot": "It’s a good knot. I couldn’t sell it. People want a bow.",
+      "tilda.where": "I’ve never been down there. I don’t care for water. I only cross it.",
+      "tilda.when": "Quarter past seven? I was having one out of it. I have one before I shave.",
+      "violet.letters": "…She has very good manners, that young lady.",
       "coat.odd": "Two orphans on a pilot coat. I’d have matched him those for tuppence.",
       "violet.hat": "That’s the young lady’s. She hangs it where she can see it.",
       "letter.appointment#p3": "I’ve stayed at that hotel.",
@@ -39,10 +50,13 @@
       "room#cat": "Nice bit of grey. Does it come by the yard?",
       "tarrant.buttons": "Horn, corozo, pearl, jet. Say when."
     },
+    "idle": ["I’ll want mine back. The dry one.", "Take your time. Nobody’s waiting up."],
+    "try.find.case": "It sits in the pocket just the same. …Only wet.",
+    "try.c04.case": "There’s a place worn for it, look. You could find it in the dark.",
     "hand": { "right": "Obliged to you.", "wrong": "That one’s been swimming." },
     "bye": "If he calls for it, send him over. Room nine. I’d like to meet him."
   },
   "c04.registry.allcorrect": "ONE CASE RETURNED. ONE CASE HELD.",
   "c04.topic.two": "The gentleman from room nine",
-  "c04.hint.two": ["Show him what you have.", "Two cases. What has the one got that the other hasn’t?", "Lay the scratched lid beside his. Then give him back his own, the dry one."]
+  "c04.hint.two": ["Put the two of them side by side.", "What has the one got that the other hasn’t?", "He has lost nothing. Give him back his own, the dry one. The other stays with us."]
 }

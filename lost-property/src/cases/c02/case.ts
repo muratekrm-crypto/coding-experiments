@@ -25,9 +25,13 @@ export const c02: Case = {
     'tom.hand': 'slip:c02.tom#*',
     'tom.hands': ['tom#right-hand', 'tom#left-hand'],
     'tom.paste': ['tom#cuffs', 'line:c02.tom.ask.name.0'],
+    'tom.dad': 'line:c02.tom.show.c02.letter',
+    'tom.ran': 'line:c02.tom.show.letter.end',
+    'tom.seat': 'line:c02.tom.ask.where',
     'tom.fit': 'try:c02.coat@tom',
     'pruett.hand': 'slip:c02.pruett#*',
     'pruett.palm': 'pruett#right-hand',
+    'pruett.eyes': 'pruett#eyes',
     'pruett.drives': ['line:c02.pruett.ask.name.0', 'pruett#cap'],
     'pruett.handle': { src: 'line:c02.pruett.show.coat.cuff', spoiledBy: ['coat.cuff'] },
     'pruett.on-letter': { src: 'line:c02.pruett.show.c02.letter', spoiledBy: ['letter.hand'] },
@@ -60,7 +64,7 @@ export const c02: Case = {
         ['letter.end', 'pruett.on-letter'],
         ['coat.any', 'nora.urn'],
       ],
-      moods: { 'show.c02.letter': 'letter', 'try.c02.coat': 'c02.coat', wrong: 'boots', settled: 'boots' },
+      moods: { 'show.c02.letter': 'letter', 'show.tom.dad': 'boots', 'show.tom.ran': 'boots', 'try.c02.coat': 'c02.coat', wrong: 'boots', settled: 'boots' },
       scenes: {
         after: [
           { take: 'c02.letter', by: 'pruett' }, { mood: 'c02.coat', who: 'pruett' }, { act: 'feels-pocket', who: 'pruett' }, { say: 'c02.pruett.home', mood: 'window' },
