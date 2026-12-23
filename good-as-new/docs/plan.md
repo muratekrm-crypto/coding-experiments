@@ -185,17 +185,17 @@
 | 2.10 | 3 | Movements for the street people | 2.05, 2.06 | todo |
 | 2.11 | 3 | Baked light for the street, four times of day | 2.01-2.04 | todo |
 | 2.12 | 4 | The test loop: road, town edge, quince, backdrop | M1 | todo |
-| 2.13 | 4 | Driving and what you learn from it | 2.12 | todo |
+| 2.13 | 4 | Driving and what you learn from it | 2.12, 2.19 | todo |
 | 2.14 | 3 | Arrivals, parking, traffic, tow truck | 2.01 | todo |
 | 2.15 | 4 | Days: clock, visits, rent, siftah, return of cars, gossip (pulled forward: the slice lives by it) | 1.25 | doing |
-| 2.16 | 3 | Buying, selling, credit, lathe jobs, judging used parts | 2.15 | todo |
-| 2.17 | 4 | Zeyno watches, learns, does chores | 2.15 | todo |
-| 2.18 | 3 | The notebook: findings, rules, drawings | 2.17 | todo |
-| 2.19 | 3 | Rest of the week-1 causes | M1 | todo |
+| 2.16 | 4 | Parts, tools and favours: Nurten, Rıza, Vahit, the shelf (pulled forward: the slice needs it) | 2.15 | todo |
+| 2.17 | 5 | Zeyno watches, learns, does chores | 2.15 | todo |
+| 2.18 | 4 | The notebook: findings, rules, drawings | 2.17, 1.27 | todo |
+| 2.19 | 4 | The road as rules, and the last six causes of week 1 (sim only, may run beside M1) | 0.04 | todo |
 | 2.20 | 3 | Parts and hand moments for them | 2.19 | todo |
 | 2.21 | 4 | Test mechanics (honest, crooked, careless) and balance report | 2.15-2.17 | todo |
 | 2.22 | 3 | Words, week 1 | 2.15 | todo |
-| 2.23 | 3 | Radio stations, band piece | M1 | todo |
+| 2.23 | 4 | Radio stations, band piece (sound only, may run beside M1) | 1.24, 1.23 | todo |
 | 2.24 | 3 | Saturday: rent and the band | 2.09, 2.23 | todo |
 | 2.25 | 3 | Interlude map | 2.15 | todo |
 | 2.26 | 2 | Shop improvements and gifts | 2.15 | todo |
