@@ -29,6 +29,7 @@ export function legal(run: RunState): Action[] {
 
 function tricks(s: Haggle): Action[] {
   const hand = inHand(s)
+  if (!hand.length) return [{ a: 'wait' }]
   const plays = hand.flatMap((uid) => picks(s, uid).map((pick): Action => (pick.length ? { a: 'play', uid, pick } : { a: 'play', uid })))
   return [...plays, ...hand.map((uid): Action => ({ a: 'swallow', uid }))]
 }

@@ -190,6 +190,16 @@ describe('6 Swallowing', () => {
     expect(t.swallow('nod').s.bead).toBe(1)
   })
 
+  it('with nothing left in your hand you can only let beads pass in silence', () => {
+    trick('gone', { once: true, play() {} })
+    const t = table({ hand: ['gone'], pile: [], tile: 4, strings: [2] }).play('gone')
+    expect(t.legal()).toEqual([{ a: 'wait' }])
+    t.act({ a: 'wait' })
+    expect(t.s.all.silent).toBe(1)
+    expect(t.phase).toBe('last')
+    expect(() => table({ hand: ['nod'] }).act({ a: 'wait' })).toThrow('illegal')
+  })
+
   it('beads that a trick lets pass in silence are silent beads as well', () => {
     const t = table({ hand: ['silence'], bead: 1 }).play('silence')
     expect(t.s.all.silent).toBe(2)

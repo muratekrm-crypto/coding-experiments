@@ -10,7 +10,7 @@ Numbers in `CAPS` live in one table, `src/core/tune.ts`.
 
 1. **Worth** = goods' Monday worth × `INFLATION`^day (2.5), then the rules that change worth, rounded.
 2. **Price** = `max(1, round(coins × mult))`; at the start `coins = worth`, `mult = 1`.
-3. **Runner:** `TILES` = 1, 1.2, 1.4, 1.7, 2, 2.5. Tile 0 is the counter, the last tile is the doorstep. Every other tile has a **number**, and each number can be brought home once (4.5). Rules may lengthen the runner (next values 3, 4, 5 …), change, move or take away numbers. When the last number is gone, **the good carpet** is rolled out: every number is back, and 1 higher than it was; this can happen any number of times. "One tile farther" takes the value of the next tile, whether its number is still there or not; past the doorstep ×3, then ×4, and so on.
+3. **Runner:** `TILES` = 1, 1.2, 1.4, 1.7, 2, 2.5. Tile 0 is the counter, the last tile is the doorstep. Every other tile has a **number**, and each number can be brought home once (4.5). Rules may lengthen the runner (next values 3, 4, 5 …), change, move or take away numbers (a number that moves and has been passed stays passed). When the last number is gone, **the good carpet** is rolled out: every number is back, and 1 higher than it was; this can happen any number of times. "One tile farther" takes the value of the next tile, whether its number is still there or not; past the doorstep ×3, then ×4, and so on.
 4. **Rent:** the number the landlord wants from this customer (section 11). It is known before you call them in and does not change during the haggle.
 5. The customer stands on their first tile: `at` in their data, 0 for most, then the rules that change it. **They carry** the best number they have passed since they were last at the counter and that is still on the runner: the one they would bring home now. The number of their first tile counts as passed. (A number they carry still belongs to its tile: it is gone from the runner only when it has been brought home.)
 6. **Beads:** the customer's strings (default 3, 3, 3, 3), then the rules that change them.
@@ -25,12 +25,12 @@ Numbers in `CAPS` live in one table, `src/core/tune.ts`.
 4. Each time, the trick does what its text says, from left to right, then what its ribbon says. If the customer is out of the door, or the haggle is over, the rest does not happen.
 5. `afterTrick`, once.
 6. The trick goes to the discard; *Once* tricks and junk are gone until the next customer (junk for good).
-7. The hand is filled up to `HAND`. The new trick takes the place of the old one. If the pile is empty, the discard is shuffled into a new pile first. A hand with more tricks than `HAND` is simply not filled.
+7. The hand is filled up to `HAND`. The new trick takes the place of the old one. If the pile is empty, the discard is shuffled into a new pile first. A hand with more tricks than `HAND` is simply not filled. Whatever else takes tricks out of your hand (Auntie Pockets, the wind): it is full again before your next decision.
 8. Unless the trick is Quick, beads fall: one, or as many as it says.
 
-**"Your last trick happens again"** (and the parrot, the uncle, the silence): the trick before this one does what it says one time, with its ribbon, with no extra times of its own, no bead, and it does not count as played. Tricks that repeat are never the last trick themselves.
+**"Your last trick happens again"** (and the parrot, the uncle, the silence): the trick before this one does what it says one time, with its ribbon, with no extra times of its own, no bead, and it does not count as played. Tricks that repeat are never the last trick themselves. A trick that has grown is back to its first value by then.
 
-**Choices** are made when the trick is played. When a trick with a choice happens again, it uses the same choice; if that is impossible, nothing.
+**Choices** are made when the trick is played. When a trick with a choice happens again, it uses the same choice; if that is impossible, nothing. A trick that happens without being played (The Speech) takes the choice marked in its data.
 
 **Marks** wait until used: *skip the next move*, *your next PRICE trick*, *your next trick is Quick*, *the next homecoming …*. Playing the same mark twice before it is used: numbers add up; *skip* does not.
 
@@ -38,11 +38,11 @@ Numbers in `CAPS` live in one table, `src/core/tune.ts`.
 
 ## 3. Coins and multipliers
 
-- "+40" adds `40 × INFLATION^day` to `coins`, after the rules that change coin numbers (`coin`): shares are added together first, then applied (`+50%` and `half` make 75%), then flat bonuses such as onlookers.
+- "+40" adds `40 × INFLATION^day` to `coins`, after the rules that change coin numbers (`coin`): shares are added together first, then applied (`+50%` and `half` make 75%), then flat bonuses such as onlookers. Onlookers join a PRICE trick once each time it happens, with its first coin number; a PRICE trick without a coin number gets nothing from them.
 - "×1.4", "+10%", "−20%" and homecomings change `mult`. So a coin number that is printed on a card is `n × INFLATION^day × mult`, after rules, and that is what the price changes by (give or take rounding).
 - "+5% for each onlooker" is one multiplication by 1 + 0.05 × onlookers. "×1.08 each" is one multiplication per onlooker.
 - **The price falls** whenever an effect lowers it. Each such effect counts once. In a handshake the price never falls: the lowering part of a trick does nothing.
-- "Halved" effects (Mr. Half-Price): coins × 0.5, a multiplier ×1.4 becomes ×1.2, steps are halved and rounded up.
+- "Halved" effects (Mr. Half-Price): coins × 0.5, a multiplier ×1.4 becomes ×1.2, steps are halved and rounded up, and so is everything that is counted (glasses, tricks, beads). "Every number doubled" (Loose Thread) is the same the other way: coins × 2, ×1.4 becomes ×1.8, steps and counted things × 2.
 - A price that is *set* (turned around, rounded, capped) is reached by changing `coins`; `mult` stays.
 
 ## 4. Walking
@@ -54,7 +54,7 @@ Numbers in `CAPS` live in one table, `src/core/tune.ts`.
 2. **Closer n:** rules change n, then they walk, at most to tile 0. Arriving at tile 0 from anywhere else is a **homecoming**.
 3. "They go to tile 3" is a walk of the needed length in the needed direction; it is not changed by `steps` and not held by glasses.
 4. A rule about *standing* on a tile looks at the tile where a walk ends; a rule about *passing* looks at every tile on the way.
-5. **Homecoming:** first the extras (+15 each), then `mult ×=` the number they carry (of a tile farther, if anything says so; twice, if anything says so). That number is now gone from the runner. If they carry none, the homecoming counts, but multiplies by nothing. Then their hands are empty, then `home`, then, if the runner is bare, the good carpet.
+5. **Homecoming:** first the extras (+15 each), then `mult ×=` the number they carry (of a tile farther, if anything says so; twice, if anything says so). That number is now gone from the runner. If they carry none, the homecoming counts, but multiplies by nothing. If a rule lets the homecoming pay nothing, the number stays on the runner. Then their hands are empty, then `home`, then, if the runner is bare, the good carpet.
 6. Reversed walking (the Contrarian) turns *back* into *closer* and the other way round, for tricks and gifts, not for leaving.
 7. Customers made of two (the Couple, the Duchess and the dog) have two places. Tricks speak about the one who is being moved. They share one number: the best either of them has passed. Who has to be home, and whose hand you shake, is part of their habit.
 
@@ -65,22 +65,22 @@ Numbers in `CAPS` live in one table, `src/core/tune.ts`.
    - if a mark says so, the move is skipped;
    - else they make their announced move.
 3. Then everything "on this string" ends, tricks in the hand that **grow** grow, the free swallow is back, and the next string begins (`stringStart`).
-4. If that was the last string: with the customer within reach, the hands meet (section 7); otherwise they leave.
+4. If that was the last string: with the customer within reach, the hands meet (section 7); otherwise they leave, and nobody can stop that.
 5. Moves are announced from the start of their string, chance included ("2 back or 2 closer: 1 in 2"). While the customer stands on the doorstep, a second bubble with a door says that the next bead sends them off.
-6. Beads added to a string count for that string only. A string may be longer than it was; it is never shorter than the beads already fallen.
+6. Beads added to a string count for that string only. A string may be longer than it was; it is never shorter than the beads already fallen; shortened to exactly those, it is over once the trick is.
 
 ## 6. Swallowing
 
-The trick goes to the discard, the hand is filled. The first swallow on a string (`FREE_SWALLOWS`) takes no bead. Any other takes one, and that is a **silent bead**: it counts as silence, `silent` happens, then the bead falls. Beads that a trick lets pass in silence are silent beads as well.
+The trick goes to the discard, the hand is filled. The first swallow on a string (`FREE_SWALLOWS`) takes no bead. Any other takes one, and that is a **silent bead**: it counts as silence, `silent` happens, then the bead falls. Beads that a trick lets pass in silence are silent beads as well. With no trick left in your hand, you can let a silent bead pass.
 
 ## 7. The handshake
 
 1. Allowed when the customer is within `REACH` (tiles 0 to 2) and at least one trick was played or swallowed; happens by itself after the last string.
-2. **The price you shook on** is remembered, with `coins` and `mult`. Marks waiting for a next trick are gone. Everything that is not gone is shuffled into one pile.
+2. **The price you shook on** is remembered, with `coins` and `mult`. Marks waiting for a next trick are gone. Everything that is not gone, nor in somebody's pocket, is shuffled into one pile.
 3. **A shake:** first the customer **pulls**: one step back (`PULL`), like any other step, but not a step of your trick (the Contrarian does not turn it round). Then the top trick is flipped. The talking is over: a flipped trick does what its *Flipped* text says, or else **only its steps** (back, closer, home, to a tile), as often as rules say it happens. Everything else in its text stays silent: coins, multipliers, piles, marks, beads, cards. A trick with a choice takes the one marked in its data. A flip does not count as played. What follows from the steps counts in full: glasses hold, tiles are stood on, and **a homecoming brings its number** and the extras, on the whole price.
-4. If the customer is then, after the pull and the trick, farther than reach, or out of the door, **the grip breaks**: the price goes back to what you shook on, and the last call begins. If something says that the break holds, they are put on the farthest tile within reach instead.
+4. If the customer is then, after the pull and the trick, farther than reach, or out of the door, **the grip breaks**: the price goes back to what you shook on, and the last call begins. If something says that the break holds, they are put on the farthest tile within reach instead; that is not a walk, so no rule and no number reacts to it.
 5. If it holds, you gain `r ×` the price you shook on. With `N` tricks in the pile before the flip and `b` of them that would have broken the grip, the odds are fair: `r = b ÷ (N − b)`, rounded to 5%, at least 0.05 (`SAFE`), at most 2 (`SHAKE_CAP`); if `b = N`, `r = 2`. The gain is a plain amount of coins; later multipliers apply to it.
-6. `b` is counted by trying every trick in the pile on a copy of the table. It is shown before every decision, with the names of the breakers and the reason (which step takes them out of reach).
+6. `b` is counted by trying every trick in the pile on a copy of the table, so a break that would be held does not count. It is shown before every decision, with the names of the breakers and the reason (which step takes them out of reach).
 7. As long as `b = 0`, shakes run by themselves. Otherwise the player says *shake* or *sold*. An empty pile means sold.
 8. **Risky shake:** a shake with `b > 0`.
 
@@ -88,12 +88,12 @@ The trick goes to the discard, the hand is filled. The first swallow on a string
 
 1. It begins when they leave (**through the door**) or when the grip breaks (**broken grip**). Everything that is not gone is shuffled into one pile.
 2. **Half price:** only before the first flip, always works. The price is halved: of the price at that moment through the door, of the price you shook on after a broken grip.
-3. **Full price:** the next trick is flipped; it does nothing but show its type. CHARM: they come back and pay, through the door × `DOOR` (3), after a broken grip × 1. Otherwise they keep walking.
+3. **Full price:** the next trick is flipped; it does nothing but show its type. CHARM: they come back and pay, through the door × `DOOR` (3), after a broken grip × 1. Otherwise they keep walking. If something says that the haggle goes on instead (The Whole Street Heard), they walk home from where they left, your hand is filled, and the string goes on where it stopped: the bead of the trick that drove them out is not taken. If no bead of that string is left, the next one begins, or the hands meet.
 4. After a miss: another flip for a favour, or let them go. Flipped tricks do not return, so the odds are always right.
 5. **A favour deals it again:** new hand, three other tricks, two other people, another flip. On one customer the first favour costs 1, every further one twice as much as the one before, whatever it is spent on. Outside a haggle: 1, 2, 4 within the same offer.
 6. **Sold:** `sold` rules change the price. Then the landlord holds out his hand (section 11).
 7. If the soft spot was touched and the sale was made, the customer takes a stool. If all are taken, you choose who gives up their place (that person leaves 2 favours) or thank them (1 favour).
-8. **Dizzy:** when tricks have happened 99 times within one action, the customer sits down and buys at the price of that moment, without a handshake.
+8. **Dizzy:** when tricks have happened 99 times within one action (flips in a handshake do not count), the customer sits down and buys at the price of that moment, without a handshake.
 
 ## 9. Order
 

@@ -1,3 +1,4 @@
+import { takeBeads } from './beads.ts'
 import { fill, newHand } from './cards.ts'
 import type { Emit } from './events.ts'
 import type { Hand } from './hand.ts'
@@ -52,6 +53,11 @@ function talk(h: Hand, action: Action): boolean {
     case 'swallow':
       if (!s.hand.includes(action.uid)) return false
       swallow(h, action.uid)
+      return true
+    case 'wait':
+      if (s.hand.length) return false
+      s.waiting = h.onDoorstep
+      takeBeads(h, 1, true)
       return true
     case 'use': {
       const gift = usable(h, action.i)

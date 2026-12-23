@@ -304,6 +304,8 @@ export type Action =
   /** `pick`: the choice a trick asks for (an option, or tricks of your hand). */
   | { a: 'play'; uid: number; pick?: readonly number[] }
   | { a: 'swallow'; uid: number }
+  /** With no trick left in the hand: a bead passes in silence. */
+  | { a: 'wait' }
   /** Take one of the tricks you are looking at. */
   | { a: 'take'; uid: number }
   /** A gift with a button: which stool. */
