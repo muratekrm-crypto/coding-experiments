@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | 0.08a-d the corner's models, 0.12 baked light and the corner, 0.10 hands bench, 1.25 people logic. Next: the three looks (0.09); in the gaps 1.21-1.24 (sound), 1.27, 1.28 |
+| **Doing** | 0.08a, b, d the corner's models, 0.12 baked light and the corner, 0.10 hands bench, 1.25 people logic, 1.28 saving. Next: the three looks (0.09); in the gaps 1.21-1.24 (sound), 1.27 |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief |
 | **Published build** | none yet |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -125,7 +125,7 @@
 | 1.25 | 4 | People logic: memory, questions, verdict, price, word | 0.04 | doing |
 | 1.26 | 4 | The handshake | 1.25, 1.08, 1.11 | todo |
 | 1.27 | 3 | Paper interface, fonts, menus, settings | 0.07 | todo |
-| 1.28 | 2 | Saving | 0.04 | todo |
+| 1.28 | 2 | Saving | 0.04 | doing |
 | 1.29 | 3 | Words for the slice | 1.25 | todo |
 | 1.30 | 5 | The slice from first light to tow truck | all | todo |
 | 1.31 | 3 | Blind diagnosis, round 1 (ten causes) | 1.30 | todo |
