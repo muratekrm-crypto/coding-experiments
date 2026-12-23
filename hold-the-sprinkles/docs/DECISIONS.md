@@ -8295,3 +8295,32 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rules for models, held by* `tests/rules/crewmodels.test.ts`: no triangle's corners look opposite ways,
     and no part is drawn in further than its corners are round. Both showed as faults here first.
   - *Rejected.* Rebuilding the plate's hand for each size (a matrix does it); drawing every ant as a model.
+- **D512. Every topping is as light at each level of detail as close by (main session, after the merge of
+  M7-22; ART-011).**
+  - *Why.* Between 8 and 15 m at High the simplest models stand in for the pieces, and three toppings went
+    dark there: the nuts by 6 to 7 L*, the rock candy by 3, the gold leaf by 3 to 5 (from 4 m on); the
+    pearls by 4, only against the light. It was a ring on the ground that went where the player went. The
+    tests had only looked at the closest models beside the painted pieces.
+  - *The tone goes by itself.* What a face's tone is (a nut's pale cut, a crystal's deep facet) went to the
+    pixels as the length of its corners' normals, and between corners that face different ways that length
+    shrinks: a nut's simplest model was drawn at 0.70 of its colour where 0.96 was meant (found by job
+    M7-22's agent). It is a varying of its own now (`vTone` in `src/render/field.ts`, and in the flying
+    pieces' shader).
+  - *A ball is round at any level.* What way its skin faces is worked out pixel by pixel from where on the
+    circle a point lies, so six corners shade as sixteen do, the lit rim against the light included.
+  - *Foil.* Gold leaf is as light as what its folds happen to mirror, and at a low angle one fold hides
+    another, so no mean of their tilts is a stand-in. The closest model (18 triangles) serves out to 8 m,
+    and from there on five faces, each shaded as one of the 18 (`LEAF_FACES` in `src/render/shapes.ts`).
+    Which five was worked out in plain numbers, both models drawn from all round 8 to 16 degrees up with the
+    candy shader's own arithmetic: of all choices these come nearest, within 1.5 L*. The leaf also stands
+    1.15 times as high as its outline from the side asks for (`LEAF_HIGHER`), so that at those angles it
+    hides as much of the glaze as the folded one (it hid 6 to 9% less). Half the triangles from 8 m on (5
+    for 10), where most of the leaves are.
+  - *The nut's* simplest model has its cut on top again, with four sides (10 triangles for 9).
+  - *Tried and dropped.* One flat normal for each face of the simplest rock candy: right on the screen too,
+    but not needed once the tone goes by itself. Five leaf faces chosen by their tilts alone, without what
+    hides what: still 4 L* too dark.
+  - *Held by* `tests/e2e/field.spec.ts` 'every topping is as light at each level of detail as close by: the
+    same ground drawn by all three, looking either way, at High': within 1.6 L* of the closest in the first
+    nine zones from 4 to 13 m, and the gold leaf within 1.7 L* where its simplest model serves (from 8 m on;
+    2.4 nearer than that). The limits are 2.5 L* and 3.5 in colour.

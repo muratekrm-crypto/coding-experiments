@@ -153,6 +153,7 @@ uniform float uVary;           // how much one piece is longer and narrower than
 uniform vec3 uCamPos;
 uniform sampler2D uTileData;   // the tile flags (worldtex.ts): bit 2, its stragglers glow
 centroid out vec3 vN;
+centroid out float vTone;   // its face's tone (shapes.ts)
 centroid out vec3 vWorld;
 out vec3 vCol;
 centroid out vec3 vLocal;
@@ -207,7 +208,9 @@ void main() {
     vec3 mid = pl.P + pl.N * (uBall.y * size + uLift);
     vec3 fwd = normalize(uCamPos - mid);
     vec3 rgt = normalize(cross(abs(dot(fwd, pl.Tu)) < 0.8 ? pl.Tu : pl.Tv, fwd));
-    vN = rgt * normal.x + cross(fwd, rgt) * normal.y + fwd * normal.z;
+    // (how far out from its middle this corner lies, as seen: the pixels work out from that what way the ball's skin faces)
+    vN = rgt * position.x + cross(fwd, rgt) * position.y;
+    vTone = 1.0;
     vec3 out3 = rgt * position.x + cross(fwd, rgt) * position.y + fwd * position.z;
     world = mid + out3 * (uBall.x * size);
     // where that is on the piece, for its pattern and how open it lies
@@ -223,8 +226,10 @@ void main() {
     world = pl.P + pl.Tu * xy.x + pl.Tv * xy.y + pl.N * (lp.z + uLift);
     vec3 ln = normalize(vec3((normal.x - normal.z * lean) / vary, normal.y * vary, normal.z + normal.x * lean));
     vec2 nxy = vec2(cr * ln.x - sr * ln.y, sr * ln.x + cr * ln.y);
-    // (a corner's normal is as long as its face's tone, shapes.ts)
-    vN = (pl.Tu * nxy.x + pl.Tv * nxy.y + pl.N * ln.z) * length(normal);
+    vN = pl.Tu * nxy.x + pl.Tv * nxy.y + pl.N * ln.z;
+    // (A corner's normal is as long as its face's tone, shapes.ts. The tone goes to the pixels by itself: between corners that face
+    // different ways the length of a normal shrinks, most on the simplest models, whose nuts came out 6 L* darker than the closest.)
+    vTone = length(normal);
     vLocal = position;
   }
   vWorld = world;
@@ -275,6 +280,7 @@ const FRAG = /* glsl */ `
 ${HEADER}
 ${LIGHTING}
 centroid in vec3 vN;
+centroid in float vTone;
 centroid in vec3 vWorld;
 in vec3 vCol;
 centroid in vec3 vLocal;
@@ -293,6 +299,7 @@ uniform vec4 uFlat;      // rgb + strength: outline shells are drawn in one flat
 uniform float uGlow;
 uniform vec2 uSize;      // length and thickness of the piece, metres
 uniform float uSpan;     // the piece's extent along its length (model x), metres: what the patterns are laid out on
+uniform vec2 uBall;      // a ball's radius, or nothing
 ${CANDY_GLSL}
 
 ${PATTERN_GLSL}
@@ -300,14 +307,15 @@ ${CONTACT_GLSL}
 ${TONED_GLSL}
 
 void main() {
-  float tone = length(vN);
-  vec3 n = vN / max(tone, 1e-4);
+  vec3 V = normalize(uCamPos - vWorld);
+  vec3 n = vN / max(length(vN), 1e-4);
+  // (a ball, however few its corners: how far out from its middle a point lies, as seen, says what way it faces)
+  if (uBall.x > 0.0) n = normalize(vN + V * sqrt(max(1.0 - dot(vN, vN), 0.0)));
   // how far the face turns within this pixel (candyParts)
   vec3 nx = dFdx(n);
   vec3 ny = dFdy(n);
   float rho = 1.0 - min(0.045 * (dot(nx, nx) + dot(ny, ny)), 0.4);
   if (!gl_FrontFacing) n = -n;
-  vec3 V = normalize(uCamPos - vWorld);
   vec3 albedo = vCol;
 #ifdef CANDY
   int gi = candyGranule(vLocal);
@@ -321,7 +329,7 @@ void main() {
   // (what is clear shows the glaze it lies on in its deep faces, the more the less colour it has of its own)
   if (uFinish2.w > 0.5) {
     float pale = min(albedo.r, min(albedo.g, albedo.b)) / max(max(albedo.r, max(albedo.g, albedo.b)), 1e-3);
-    albedo = mix(toned(albedo, tone, uFinish2.w), uGround.rgb, uGround.a * pale * max(1.0 - tone, 0.0));
+    albedo = mix(toned(albedo, vTone, uFinish2.w), uGround.rgb, uGround.a * pale * max(1.0 - vTone, 0.0));
   }
   vec3 kd, kb, ks;
   candyParts(n, V, uFinish, uFinish2, 1.0 + min(vGlow, 0.0), contactAt(vLocal.z / uSize.y, uFoot), rho, kd, kb, ks);

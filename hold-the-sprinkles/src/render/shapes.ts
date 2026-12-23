@@ -206,7 +206,8 @@ function ball(t: Tri, r: number, segments: number, rings: number, sink: number):
  * The half of a ball of radius 1 that faces the eye, about its middle: x to the right, y up, z toward the eye. The near
  * field turns it to the eye piece by piece (field.ts, uBall), so its outline is a circle's, in 16 corners, 12 and 6, from
  * wherever it is seen, with nothing behind it that nobody sees: 32, 24 and 4 triangles, where a ball all round took 90 and 20
- * and was seen to have ten corners and five. (The corners stand out as far as makes the polygon as big as the circle.)
+ * and was seen to have ten corners and five. (The corners stand out as far as makes the polygon as big as the circle.) How its
+ * skin faces is worked out pixel by pixel from where on that circle a point lies (field.ts), so six corners are as round as sixteen.
  */
 function facingBall(t: Tri, lod: number): void {
   const outer = [16, 12, 6][lod];
@@ -218,10 +219,11 @@ function facingBall(t: Tri, lod: number): void {
     return [[Math.cos(a) * s * wide, Math.sin(a) * s * wide, Math.cos(tilt)], [Math.cos(a) * s, Math.sin(a) * s, Math.cos(tilt)]];
   };
   if (lod === 2) {
-    // six corners and no middle: shaded from the way to the eye out to 62 degrees off it
+    // six corners and no middle, as far toward the eye as the skin of the half ball lies on average (how open to the light a point is
+    // goes by its height)
     const rim = Array.from({ length: outer }, (_, k) => {
-      const [p] = at(k, outer, Math.PI / 2, spread);
-      return [p, at(k, outer, 1.08, 1)[1]];
+      const [p, n] = at(k, outer, Math.PI / 2, spread);
+      return [[p[0], p[1], 2 / 3], n];
     });
     for (let k = 1; k + 1 < outer; k++) t.add(rim[0][0], rim[k][0], rim[k + 1][0], rim[0][1], rim[k][1], rim[k + 1][1]);
     return;
@@ -277,9 +279,9 @@ function tablet(t: Tri, r: number, thick: number, sides: number): void {
 }
 
 /**
- * A flat disc or polygon with a rim. A square one, the farthest level of the quins and of the gold leaf, has its top in two
- * triangles and not four round a middle: the same shape, and up to a hundred thousand of them are on screen in the two
- * densest views there are (job M7-12: with four, the densest of all was 1.29 million triangles, over the brief's 1.2).
+ * A flat disc or polygon with a rim. A square one, the farthest level of the quins, has its top in two triangles and not four
+ * round a middle: the same shape, and up to a hundred thousand of them are on screen in one of the densest views there are (job
+ * M7-12: with four, the densest of all was 1.29 million triangles, over the brief's 1.2).
  */
 function disc(t: Tri, r: number, thick: number, sides: number, rim: boolean): void {
   const top = [0, 0, thick];
@@ -329,9 +331,9 @@ function star(t: Tri, r: number, thick: number, fine: boolean): void {
 
 /**
  * A piece of a chopped nut: a rounded back in its skin, and on top the slanted face where the knife went through, pale.
- * `sides` corners round it.
+ * `sides` corners round it; `belly`: with the bulge halfway up.
  */
-function choppedNut(t: Tri, len: number, width: number, height: number, sides: number, seed: number): void {
+function choppedNut(t: Tri, len: number, width: number, height: number, sides: number, seed: number, belly = true): void {
   const rnd = dice(seed);
   const rx = len / 2;
   const ry = width / 2;
@@ -350,12 +352,13 @@ function choppedNut(t: Tri, len: number, width: number, height: number, sides: n
     const z = i === 2 ? Math.max(height * 0.45, cut.z + cut.x * px + cut.y * py) : [0, height * 0.42][i];
     return [[px, py, z], norm([c / rx, s / ry, [-0.1, 0.35, 1.1][i] / (height * 0.7)], [0.8, 0.9, 1][i])];
   };
+  const rows = belly ? [0, 1, 2] : [0, 2];
   for (let k = 0; k < sides; k++) {
-    for (let i = 0; i < 2; i++) {
-      const [a, na] = at(k, i);
-      const [b, nb] = at(k + 1, i);
-      const [c, nc] = at(k, i + 1);
-      const [d, nd] = at(k + 1, i + 1);
+    for (let i = 0; i + 1 < rows.length; i++) {
+      const [a, na] = at(k, rows[i]);
+      const [b, nb] = at(k + 1, rows[i]);
+      const [c, nc] = at(k, rows[i + 1]);
+      const [d, nd] = at(k + 1, rows[i + 1]);
       t.quad(a, b, d, c, na, nb, nd, nc);
     }
   }
@@ -573,7 +576,8 @@ export function buildSprinkleGeometry(tp: ToppingDef, lod: number): BufferGeomet
     facingBall(t, lod);
     return t.geometry();
   }
-  if (lod === 0) return aboveTheGlaze(sprinkleModel(tp, 0));
+  if (lod === 0 || (lod === 1 && tp.shape === 'leaf')) return aboveTheGlaze(sprinkleModel(tp, 0));
+  if (tp.shape === 'leaf') return leafFromAfar(fitOutline(sprinkleModel(tp, lod), outlineOf(tp)), sprinkleModel(tp, 0));
   return shadeLike(fitOutline(sprinkleModel(tp, lod), outlineOf(tp)), sprinkleModel(tp, 0));
 }
 
@@ -703,6 +707,23 @@ function shadeLike(geo: BufferGeometry, model: BufferGeometry): BufferGeometry {
   return geo;
 }
 
+/**
+ * Gold leaf from afar: five faces, each shaded as one of the closest model's 18. Foil is as light as what its folds happen to mirror,
+ * and at a low angle one fold hides another, so no mean of their tilts will do. Of all choices these five send the eye most nearly the
+ * light the closest model does, seen from all round 8 to 16 degrees up (within 1.5 L*); and the leaf stands a little higher than its
+ * outline from the side asks for, so that at those angles it hides as much of the glaze as the folded one.
+ */
+const LEAF_FACES = [3, 8, 0, 14, 15] as const;
+const LEAF_HIGHER = 1.15;
+function leafFromAfar(geo: BufferGeometry, model: BufferGeometry): BufferGeometry {
+  const p = geo.getAttribute('position').array as Float32Array;
+  const n = geo.getAttribute('normal').array as Float32Array;
+  const m = model.getAttribute('normal').array as Float32Array;
+  LEAF_FACES.forEach((f, i) => n.set(m.subarray(f * 9, f * 9 + 9), i * 9));
+  for (let i = 2; i < p.length; i += 3) p[i] *= LEAF_HIGHER;
+  return geo;
+}
+
 /** How far a rod or a ball is sunk into the glaze, as a share of its thickness. */
 const SINK = 0.12;
 
@@ -736,7 +757,7 @@ export function sprinkleModel(tp: ToppingDef, lod: number): BufferGeometry {
     case 'nut':
       if (lod <= 0) choppedNut(t, L, L * 0.62, T, 8, 11);
       else if (lod === 1) choppedNut(t, L, L * 0.62, T, 5, 11);
-      else lump(t, L, L * 0.62, T, 3, 11, false);
+      else choppedNut(t, L, L * 0.62, T, 4, 11, false);
       break;
     case 'crystal':
       if (lod <= 0) crystal(t, L * 0.8, L * 0.62, T * 1.25, 6, 29);
@@ -749,9 +770,7 @@ export function sprinkleModel(tp: ToppingDef, lod: number): BufferGeometry {
       else tent(t, L, 0.03, 0.022);
       break;
     case 'leaf':
-      if (lod <= 0) flake(t, L / 2, 6, 5);
-      else if (lod === 1) flake(t, L / 2, 5, 5);
-      else disc(t, L * 0.42, 0.008, 4, true);
+      flake(t, L / 2, lod <= 0 ? 6 : 5, 5);
       break;
   }
   return t.geometry();

@@ -1053,6 +1053,17 @@ the work does not wait for the answer.
   D470), M7-12 (every budget measured, D471 to D473), M7-26 (the pointer after a quick key or Escape, the
   drawing order, D474 and D475), M7-20 (D483 to D485), M7-21 (D486 to D489), M7-28 (D491 and D492), M7-22
   (D503 to D510) and M7-23 (D511).
+- Done 2026-12-23 at about 22:00 UTC, in the main session: every topping is as light at each of its three
+  levels of detail as close by (D512, ART-011 done). The nuts, the rock candy and the gold leaf came out 3
+  to 7 L* darker between 8 and 15 m on High, a ring on the ground that went where the player went. A new
+  test draws the same ground with each level and holds them together: within 1.6 L* in nine zones, the gold
+  leaf within 1.7 where its simplest model serves. `npm run check` PASS 11/11 (1,276 s); the densest-view
+  budget test as before (134 draw calls, 1,014,670 triangles, 127,001 pieces); the strict shader tests and
+  the picture tests of the field, the glaze, the candy, the colour-blind views, the look and the room
+  passed. The whole graphics pass so far, measured in software in eleven views against the build before it
+  (medians of three rounds): on High 0.57 to 1.12 of the old frame's time, cheaper in four of the eleven.
+  The same run on Low had a busy machine beside it: by the fastest of its three rounds 0.81 to 1.05 in ten
+  views and 1.24 at the start of a shift, which is to be measured again on a quiet machine.
 - Merged 2026-12-23 at about 21:05 UTC: M7-22 and M7-23 (tiers 5 and 4, D494 to D511), the second two jobs
   of the graphics pass the user asked for. The glaze is thick and wet, with a lip of its own where work
   stopped in place of a stepped band; every kind of candy has a shape with a lit and a shaded side and the

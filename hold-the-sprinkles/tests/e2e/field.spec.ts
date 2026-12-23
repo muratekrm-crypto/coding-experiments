@@ -291,6 +291,74 @@ function blockMeans(f: Frame, blocks: { tiles: Set<number>; name: string }[], di
   return means;
 }
 
+/**
+ * How much lighter or darker (L*), and how different in colour (CIE76), the same ground may come out when every piece on it is drawn by a
+ * farther level of detail. A step of 5 L* between two levels is a ring on the ground that goes where the player goes.
+ */
+const LEVELS_AGREE = { light: 2.5, colour: 3.5 };
+
+test('every topping is as light at each level of detail as close by: the same ground drawn by all three, looking either way, at High', async ({ page }) => {
+  test.setTimeout(600_000);
+  await open(page, 'high');
+  const rings = [[4, 8], [8, 13]] as const;
+  const lines: string[] = [];
+  const off: string[] = [];
+  for (let zone = 1; zone <= 10; zone++) {
+    const at = await spot(page, zone, 3);
+    // the middle of a run of its untouched tiles, so that all the ground within 13 m is this zone's
+    const u = at.u0 + (Math.min(at.run, 24) / 2) * 8 * DU;
+    const v = at.v0;
+    const [cx, cy] = cellOf(u, v);
+    const ring = ringAt(v);
+    for (const yaw of [0, Math.PI]) {
+      const hits: { i: number; ring: number }[] = [];
+      const seen: number[][][] = [];
+      for (const level of [0, 1, 2]) {
+        await page.evaluate(
+          ([u, v, yaw, level]) => {
+            const h = window.__hts!;
+            h.teleport(u, v);
+            h.look(yaw, -0.19);
+            h.field({ at: [u, v], lod0: level === 0 ? 99 : 0, lod1: level === 2 ? 0 : 99 });
+            h.draw();
+            h.draw();
+          },
+          [u, v, yaw, level],
+        );
+        const f = await frame(page);
+        if (!hits.length) {
+          for (let y = 0; y < H; y += 4) {
+            for (let x = 0; x < HAND_X; x += 8) {
+              const g = hitAt(f.cam, x, y, W, H, 20);
+              if (!g) continue;
+              const d = cellMetres(g.cx, g.cy, cx, cy, ring);
+              const k = rings.findIndex(([lo, hi]) => d >= lo && d < hi);
+              if (k >= 0) hits.push({ i: y * W + x, ring: k });
+            }
+          }
+        }
+        const means = rings.map(() => new Mean());
+        for (const p of hits) means[p.ring].add(f.rgba, p.i * 4);
+        for (const m of means) expect(m.n, `zone ${zone}: pixels in a ring`).toBeGreaterThan(400);
+        seen.push(means.map((m) => m.rgb));
+      }
+      const row: string[] = [];
+      for (const level of [1, 2]) {
+        rings.forEach(([lo, hi], k) => {
+          const dL = labOf(seen[level][k])[0] - labOf(seen[0][k])[0];
+          const dE = deltaE(seen[level][k], seen[0][k]);
+          row.push(`${dL >= 0 ? '+' : ''}${dL.toFixed(1)} (${dE.toFixed(1)})`);
+          if (Math.abs(dL) > LEVELS_AGREE.light || dE > LEVELS_AGREE.colour) off.push(`zone ${zone}, level ${level}, ${lo} to ${hi} m, looking ${yaw ? 'back' : 'ahead'}: L* ${dL.toFixed(2)}, dE ${dE.toFixed(2)}`);
+        });
+      }
+      lines.push(`  zone ${String(zone).padStart(2)} ${yaw ? 'back ' : 'ahead'}  level 1: ${row[0]}, ${row[1]}   level 2: ${row[2]}, ${row[3]}`);
+    }
+  }
+  await page.evaluate(() => window.__hts!.field(null));
+  console.log(`[field] each level of detail against the closest, L* (dE) at ${rings.map(([lo, hi]) => `${lo} to ${hi} m`).join(' and ')}:\n${lines.join('\n')}`);
+  expect(off, 'levels of detail lighter, darker or of another colour than the closest').toEqual([]);
+});
+
 for (const preset of ['test', 'high'] as const) {
   test(`sparse ground reads as not clean from afar, and clean ground never as covered (${preset})`, async ({ page }) => {
     test.setTimeout(600_000);

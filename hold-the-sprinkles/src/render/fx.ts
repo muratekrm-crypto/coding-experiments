@@ -139,6 +139,7 @@ uniform vec3 uSuckTo[${SUCK_SLOTS}]; // mouths that pull: the vac's nozzle, then
 uniform vec3 uLeapTo[${LEAP_SLOTS}];  // where a finished tile's stragglers leap to, besides the pouch
 uniform vec2 uSize;
 centroid out vec3 vN;
+centroid out float vTone;  // its face's tone (field.ts)
 centroid out vec3 vWorld;
 out vec3 vCol;
 centroid out vec3 vLocal;
@@ -259,6 +260,7 @@ void main() {
   }
   vec3 world = centre + pl.Tu * lp.x + pl.Tv * lp.y + pl.N * lp.z;
   vN = pl.Tu * ln.x + pl.Tv * ln.y + pl.N * ln.z;
+  vTone = length(normal);
   vWorld = world;
   int variant = int((slotRoll(pl.h) * uint(uVarCount + 0.5)) >> 8u);
   vCol = uVar[variant];
