@@ -121,28 +121,42 @@ function count(runs) {
   const plays = {}
   const answers = { actions: 0, 0: 0, 1: 0, 2: 0 }
   const haggles = {}
+  /** Haggles (or runs, for tricks and regulars) in which the last line of an occasion was used up. */
+  const dry = {}
   const add = (table, key) => { table[key] = (table[key] ?? 0) + 1 }
   for (let seed = 1; seed <= runs; seed++) {
+    const inRun = {}
+    let inHaggle = {}
     play(seed, 12, (action, events, said, run) => {
-      if (action.a === 'go') add(haggles, run.haggle.cust)
+      if (action.a === 'go') {
+        add(haggles, run.haggle.cust)
+        inHaggle = {}
+      }
       answers.actions++
       answers[said.length]++
       for (const e of events) if (e.e === 'play') add(plays, `trick:${e.id}`)
-      for (const { speaker, occasion } of said) add(spoken, `${speaker} ${occasion}`)
+      for (const { speaker, occasion } of said) {
+        const key = `${speaker} ${occasion}`
+        const heard = perRun(speaker, occasion) ? inRun : inHaggle
+        add(spoken, key)
+        add(heard, key)
+        if (heard[key] === lines[speaker][occasion].length) add(dry, key)
+      }
     })
   }
   console.log(`actions ${answers.actions}; silent ${share(answers[0], answers.actions)}, one line ${share(answers[1], answers.actions)}, two ${share(answers[2], answers.actions)}\n`)
-  console.log('| Speaker | Occasion | Lines | Spoken per run (tricks) or per haggle (customers) | Played per run |\n|---|---|---|---|---|')
+  console.log('| Speaker | Occasion | Lines | Spoken per run (tricks) or per haggle (customers) | Ran dry | Played per run |\n|---|---|---|---|---|---|')
   const rows = Object.entries(spoken).map(([key, n]) => {
     const [speaker, occasion] = key.split(' ')
-    const often = speaker.startsWith('trick:') || occasion === 'stool' ? n / runs : n / haggles[speaker.slice(5)]
-    return { speaker, occasion, written: lines[speaker][occasion].length, often, played: (plays[speaker] ?? 0) / runs }
+    const of = perRun(speaker, occasion) ? runs : haggles[speaker.slice(5)]
+    return { speaker, occasion, written: lines[speaker][occasion].length, often: n / of, dry: share(dry[key] ?? 0, of), played: (plays[speaker] ?? 0) / runs }
   })
   for (const r of rows.sort((a, b) => b.often / b.written - a.often / a.written)) {
-    console.log(`| ${r.speaker} | ${r.occasion} | ${r.written} | ${r.often.toFixed(2)} | ${r.played ? r.played.toFixed(1) : ''} |`)
+    console.log(`| ${r.speaker} | ${r.occasion} | ${r.written} | ${r.often.toFixed(2)} | ${r.dry} | ${r.played ? r.played.toFixed(1) : ''} |`)
   }
 }
 
+const perRun = (speaker, occasion) => speaker.startsWith('trick:') || occasion === 'stool'
 const share = (n, of) => `${Math.round((100 * n) / of)}%`
 
 function shuffled(items, random) {

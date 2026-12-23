@@ -133,7 +133,7 @@ Every question about the future is answered on a `clone`, so hooks may do whatev
 - `Game.dispatch(action)`: `act` → save → director plays the events → lines are chosen. Input is never blocked: a new action fast-forwards whatever is still playing (R17).
 - **Save** (`fo.run`, `fo.run.bak`, `fo.profile`, `fo.settings` in `localStorage`, all inside `try`): versioned JSON with checksum, written after every action, previous good copy kept. If storage is missing the game says so once and offers the run as text. State also survives a republish of the artifact through its hot-reload hook if there is one.
 - **Profile:** met customers and memories, unlocks, records, receipts, feats, settings of the last run.
-- **Voice:** picks lines by event, mood and price level from `content/lines`, never repeating one in a run while an unused one is left.
+- **Voice** (`voice.ts`): `listen(events, run, memory, met?)` says who speaks after an action: at most one line of the shopkeeper and one answer, each with the place of its event in `events` and the seconds it wants to stay. `recite(speaker, occasion, memory, run?)` is for scenes without a haggle (Friday, the evening), `metAs(sale, seated)` is what the profile keeps for the next meeting. Both return a new `memory`, plain JSON, part of the save of a run (`newVoice(seed)`); nothing else changes. No line comes back while an unused one of its occasion is left. `node tools/overheard.mjs` prints ten haggles to read, `--count 100` how often every occasion comes up.
 
 ## 5. The view
 

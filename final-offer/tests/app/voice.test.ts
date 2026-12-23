@@ -179,6 +179,12 @@ describe('what matters is said', () => {
     expect(home.events[back!.at]).toMatchObject({ e: 'home' })
   })
 
+  it('a doubt speaks up when it is flipped in the middle of a handshake', () => {
+    const t = table({ cust: 'looker', tile: 0, played: 1, pile: ['doubt', 'go', 'nod', 'nod'] }).takeHand().stack('doubt').shake()
+    const said = Array.from({ length: 10 }, (_, i) => listen(t.events, t.run, newVoice(i)).said).flat()
+    expect(said).toContainEqual(expect.objectContaining({ who: 'keeper', speaker: 'trick:doubt', occasion: 'flip' }))
+  })
+
   it('takes a breath after three speaking actions', () => {
     const voice = newVoice(5)
     voice.heard.streak = 3

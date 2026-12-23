@@ -27,7 +27,7 @@ export function keeperCue(scene: Scene, memory: VoiceMemory, breath: boolean): C
   return [{ at, speaker, occasion: 'play', weight: 100, chance: 1 }]
 }
 
-/** Some tricks speak when they are flipped in the middle of a handshake. */
+/** Some tricks speak when they are flipped in the middle of a handshake, not by a person (`cust:gambler`) nor by a shout. */
 export function tellFlip({ events }: Scene): Cue[] {
   return events.flatMap((event, at): Cue[] =>
     (event.e === 'flip' && !event.by && event.good === undefined ? [{ at, speaker: `trick:${event.id}`, occasion: 'flip', weight: 57, chance: 0.9 }] : []))
