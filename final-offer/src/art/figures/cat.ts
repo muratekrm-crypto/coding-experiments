@@ -134,7 +134,7 @@ const cat: FigureDef = {
       beats: [
         { at: 0, pose: lying({ turn: { head: -3, earA: 10, earB: 12 }, move: { head: [0, -7] }, show: { pupil: 'wide' }, lid: 0.1, look: [1, 0.9] }) },
         ...[0.5, 0.75, 1, 1.25].map((at, i) => ({ at, pose: stride(i % 2 ? -1 : 1) })),
-        { at: 1.5, pose: lying({ turn: { head: 3, tailC: -20 }, lid: 0.75 }), push: { tailA: 300 } },
+        { at: 1.5, pose: lying({ turn: { head: 3, tailC: -20 }, lid: 0.75 }), push: { tailA: -160 } },
       ],
     },
     ...Object.fromEntries(['nod', 'shake', 'shrug', 'sip', 'laugh', 'shout', 'wave', 'bow', 'stagger', 'faint'].map((act) => [act, blink])),
