@@ -53,7 +53,7 @@
 | 0.06 | 4 | Engine sound | done |
 | 0.07 | 3 | Walk, look, lean in | done |
 | 0.08a | 4 | Corner: Keklik outside | done |
-| 0.08b | 4 | Corner: engine front and bay | doing |
+| 0.08b | 4 | Corner: engine front and bay | done |
 | 0.08c | 3 | Corner: the room | done |
 | 0.08d | 4 | Corner: Sabri and your hand | doing |
 | 0.09a | 4 | Look A: puppet film | todo |
