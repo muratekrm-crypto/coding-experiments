@@ -121,6 +121,10 @@ export class Bits {
     this.live = 0;
   }
 
+  scroll(dx: number): void {
+    if (this.live > 0) for (const b of this.pool) if (b.on) b.x += dx;
+  }
+
   update(dt: number): void {
     if (this.live === 0) return;
     for (const b of this.pool) {

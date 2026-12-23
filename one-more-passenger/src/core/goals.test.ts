@@ -68,6 +68,23 @@ test('records and milestones are told once, as they are reached, and a burst doe
   assert.equal(only(events, 'milestone').length, 0);
 });
 
+test('the hundredth splits the seams: the shocks are gone, and there is more room for good', () => {
+  const game = scene({ aboard: { regular: 98 }, line: ['regular', 'regular', 'regular', 'regular'] });
+  game.tamper((s, w) => {
+    for (const p of s.bus.riders) p.load = 0.05;
+    w.touch();
+  });
+  shove(game);
+  const [room, best] = [game.live().sheet.room, game.state.best];
+  assert.equal(best, 99);
+  shove(game);
+  assert.equal(game.state.best, 100);
+  assert.ok(game.live().sheet.room > room * 1.1);
+  assert.deepEqual(Object.values(game.bus.shock).filter((x) => x > 0), []);
+  const again = Game.load(game.save());
+  assert.ok(again.ok && again.game.live().sheet.room === game.live().sheet.room);
+});
+
 test('the log of what was new: in order, with its time, nothing twice', () => {
   const game = Game.start(1);
   const told: string[] = [];

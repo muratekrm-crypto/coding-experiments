@@ -17,6 +17,8 @@ export type { Mood, Place, Play } from './arrange.ts';
 const SHOCK = 2.3;
 /** dB more for the fall. */
 const UNDER = 6;
+/** Those who play on between the ending and the next tune. */
+const ROLLING: ReadonlySet<Chair> = new Set<Chair>(['drum', 'jingle']);
 
 export interface MusicState extends Partial<Mood> {
   scene?: Scene | undefined;
@@ -29,7 +31,7 @@ export interface MusicState extends Partial<Mood> {
  *   music.set({ scene: 'title' });                         // from the first click on
  *   music.set({ scene: 'board', fill, strain, scream });   // every frame, or when something changes
  *   music.streak(3);                                       // after every shove: perfect ones in a row, 0 when it breaks
- *   music.payout();                                        // the bus pulls away: ending, then the ride
+ *   music.payout();                                        // the bus pulls away: ending, a drum that rolls on, then the ride
  *   music.burst();                                         // everybody falls over; begins again by itself
  *   music.play(ACT_2);                                     // from the next bar on
  *
@@ -99,7 +101,7 @@ export class Music {
     this.cueIn({ chair: 'voices', at: 0, len: 2, late: 0, vel: clamp(0.62 + 0.06 * n, 0, 1), pitch: [], what: 'hey' }, this.nextEighth(0.12));
   }
 
-  /** The ending, a second long, on the next eighth; then the ride. */
+  /** The ending, a second long, on the next eighth; the drum rolls on, and the next tune begins with the next bar. */
   payout(): void {
     const { song, mood } = this;
     mood.scene = 'ride';
@@ -111,9 +113,22 @@ export class Music {
     const plays = cadence(song, mode, this.seated);
     for (const p of plays) this.cueIn(p, start, plays);
     this.felt = 0;
-    this.from = start + Math.max(...plays.map((p) => p.at + p.len)) / EIGHTHS;
     this.playing = null;
-    this.next = Math.ceil(this.from - 1e-6) * 2;
+    this.next = Math.ceil(start + Math.max(...plays.map((p) => p.at + p.len)) / EIGHTHS - 1e-6) * 2;
+    this.roll(start + (Math.max(...plays.map((p) => p.at)) + 2) / EIGHTHS);
+  }
+
+  /** The wheels keep turning: from `from` on, drum and tambourine go on alone, up to the bar line where the next tune begins. */
+  private roll(from: number): void {
+    const { song, conductor: c } = this, name = ruleOf(song, 'ride').form[0]!;
+    this.from = from;
+    for (let bar = Math.floor(from); bar < this.next / 2; bar++) {
+      const p: Place = { section: song.sections[name]!, bar: 0, pass: 0, count: bar };
+      for (const half of [0, 1] as const) {
+        const eighth = c.eighth(half ? LONG : 0);
+        this.send(arrange(song, p, half, { scene: 'ride', fill: 0, strain: 0, streak: 0, scream: false }, ROLLING, eighth), (e) => bar + phaseAt(e, c.exhale), eighth);
+      }
+    }
   }
 
   /** The band collapses, lies there, and picks itself up, one after another. */

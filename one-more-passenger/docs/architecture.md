@@ -75,6 +75,30 @@ state of its own and the `shape` that reads it, and hooks where it differs. Acts
 
 **A change of the state.** The compiler points at `state-shape.ts`. Raise `VERSION` and write a migration in `save.ts` once saves are out.
 
+## The join (`src/game`)
+
+`OnTheRoad` (`index.ts`) holds one `Game` and everything that shows it. Each part has `reset(game)` (build the picture from the state: a new
+or loaded game, without a word about how it came to be), `note(event)`, `frame(dt)`, and `state()` for the test hook.
+
+| | |
+|---|---|
+| `crowd.ts`, `shape.ts` | Who has a body and where. The lists of the core decide; the soft bodies only follow. `drawn` = aboard, up to 150 |
+| `walkers.ts` | People in the street who belong to nobody any more: got off, fell out, missed it |
+| `stage.ts`, `camera.ts` | Street, bus, effects. Three rooms: bodies (joint = 0) → street → screen; `see`, `lane`, `toRoom` lead from one to another |
+| `hand.ts`, `pilot.ts` | The player's hand, and a bot at the same handles |
+| `show.ts`, `sound.ts` | What happens, for eye and ear. `show.air` finds a place for words that covers nothing |
+| `gadgets.ts`, `habits.ts`, `debut.ts` | Parts at work; what special people do all the time; the entrance of each kind |
+| `speech.ts`, `lessons.ts`, `title.ts` | Bubbles, the five lines of chalk, and when each sign comes in |
+| `finale.ts`, `cloth.ts` | The hundredth, and the open road after it |
+| `pause.ts`, `settings.ts`, `store.ts`, `placard.ts` | The menu's place, the knobs, the drawer, the loading picture |
+
+In a step of the clock: pilot, core, hand, crowd, bodies. In a frame: stage, show and speech, signs, hand, effects, sound. While the menu is
+open no time passes for any of them. `stage.warp` alone makes time slow or stand still; the core never knows.
+
+**The next act** begins at the `ATTACH` note in `finale.ts`. **A new part** needs its look in `render/bus.ts`, its picture in `ui/parts`, and,
+if it does something, a case in `gadgets.ts` or `show.cue`. **A new kind** needs an entry in `debut.ts`, and in `habits.ts` if it never rests.
+Then play it: `npm run play` (see `tools/README.md`).
+
 ## Tests
 
 `npm test -- core` (about 6 s). `testing.ts` sets a scene and shoves at a given place in the bar. The fuzz test sends random commands for

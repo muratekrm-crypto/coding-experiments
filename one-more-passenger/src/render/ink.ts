@@ -167,8 +167,9 @@ export function brushPath(p: Pts, o: Brush): Path2D {
   const ends = closed ? null : (o.ends ?? [0.55, 0.45]);
   const raw = curve(p, closed, 12);
   if (closed) raw.push(raw[0]!, raw[1]!);
-  // Even spacing, so that the width does not depend on how the points were set.
-  const gap = w * 0.2;
+  // Even spacing, so that the width does not depend on how the points were set. Only ever measured by the line itself: some
+  // pictures are drawn in pixels, and some in heads.
+  const gap = w * 0.28;
   const s: number[] = [raw[0]!, raw[1]!];
   let left = gap;
   let total = 0;
@@ -190,16 +191,17 @@ export function brushPath(p: Pts, o: Brush): Path2D {
   }
   const n = s.length / 2;
   const path = new Path2D();
-  let px = 0;
-  let py = 0;
-  let pr = 0;
+  // A strip of quads that share their corners, and a disc wherever the line begins, ends or turns sharply. A disc at every place
+  // would look the same and take four times as long, and all the pictures of the game are waiting.
+  let [ax, ay, bx, by] = [0, 0, 0, 0];
   for (let i = 0; i < n; i++) {
     const x = s[i * 2]!;
     const y = s[i * 2 + 1]!;
     const a = Math.max(0, i - 1);
     const b = Math.min(n - 1, i + 1);
-    const tx = s[b * 2]! - s[a * 2]!;
-    const ty = s[b * 2 + 1]! - s[a * 2 + 1]!;
+    const [ix, iy] = [x - s[a * 2]!, y - s[a * 2 + 1]!];
+    const [ox, oy] = [s[b * 2]! - x, s[b * 2 + 1]! - y];
+    const [tx, ty] = [ix + ox, iy + oy];
     const len = Math.hypot(tx, ty) || 1;
     const dist = i * gap;
     let r = 0.5 * w * (1 + uneven * noise1(dist / (w * 5), seed));
@@ -210,23 +212,19 @@ export function brushPath(p: Pts, o: Brush): Path2D {
       const e1 = Math.min(1, Math.max(0, total - dist) / reach);
       r *= (ends[0] + (1 - ends[0]) * Math.sqrt(e0)) * (ends[1] + (1 - ends[1]) * Math.sqrt(e1));
     }
-    path.moveTo(x + r, y);
-    path.arc(x, y, r, 0, Math.PI * 2);
+    const [ux, uy] = [(-ty / len) * r, (tx / len) * r];
     if (i) {
-      const nx = -(y - py);
-      const ny = x - px;
-      const nl = Math.hypot(nx, ny) || 1;
-      const ux = nx / nl;
-      const uy = ny / nl;
-      path.moveTo(px + ux * pr, py + uy * pr);
-      path.lineTo(px - ux * pr, py - uy * pr);
-      path.lineTo(x - ux * r, y - uy * r);
-      path.lineTo(x + ux * r, y + uy * r);
+      path.moveTo(ax, ay);
+      path.lineTo(bx, by);
+      path.lineTo(x - ux, y - uy);
+      path.lineTo(x + ux, y + uy);
       path.closePath();
     }
-    px = x;
-    py = y;
-    pr = r;
+    [ax, ay, bx, by] = [x + ux, y + uy, x - ux, y - uy];
+    if (i === 0 || i === n - 1 || ix * ox + iy * oy < 0.96 * Math.hypot(ix, iy) * Math.hypot(ox, oy)) {
+      path.moveTo(x + r, y);
+      path.arc(x, y, r, 0, Math.PI * 2);
+    }
   }
   return path;
 }
@@ -884,15 +882,41 @@ export class InkBatch {
 }
 
 /**
+ * All the pictures of the game take a few seconds to paint. While `patient` is on, an atlas is laid out at once but painted by and
+ * by, a little in every frame (`work`), so that whatever is on the screen meanwhile keeps moving. Nobody may look at an atlas
+ * before the shop is empty.
+ */
+export const printShop = {
+  patient: false,
+  jobs: [] as (() => void)[],
+  done: 0,
+  order(...jobs: (() => void)[]): void {
+    if (this.patient) this.jobs.push(...jobs);
+    else for (const job of jobs) job();
+  },
+  /** Paint for about so many milliseconds. True = nothing is left to do. */
+  work(ms: number): boolean {
+    const till = performance.now() + ms;
+    while (this.jobs.length > 0) {
+      this.jobs.shift()!();
+      this.done++;
+      if (performance.now() >= till) break;
+    }
+    return this.jobs.length === 0;
+  },
+};
+
+/**
  * Finished pictures side by side on one canvas, painted once. `add` them, then `print`: `pics` tells where each one is.
  * Boxes are in design units; `scale` = pixels per unit.
  */
 export class PicAtlas<K extends string> {
   readonly pics = {} as Record<K, Pic>;
-  private readonly orders: { name: K; box: readonly [number, number, number, number]; draw: (p: Painter) => void; scale: number }[] = [];
+  private readonly orders: { name: K; box: readonly [number, number, number, number]; draw: readonly ((p: Painter) => void)[]; scale: number }[] = [];
 
-  add(name: K, box: readonly [number, number, number, number], draw: (p: Painter) => void, scale = 1): void {
-    this.orders.push({ name, box, draw, scale });
+  /** A large picture may come in several steps, so that the shop can take a breath between them. */
+  add(name: K, box: readonly [number, number, number, number], draw: ((p: Painter) => void) | readonly ((p: Painter) => void)[], scale = 1): void {
+    this.orders.push({ name, box, draw: typeof draw === 'function' ? [draw] : draw, scale });
   }
 
   print(width: number, scale: number): HTMLCanvasElement {
@@ -919,15 +943,17 @@ export class PicAtlas<K extends string> {
     list.forEach(({ o, w, h }, i) => {
       const s = spots[i]!;
       const k = scale * o.scale;
-      g.save();
-      g.beginPath();
-      g.rect(s.x, s.y, w, h);
-      g.clip();
-      g.translate(s.x - o.box[0] * k, s.y - o.box[1] * k);
-      g.scale(k, k);
-      o.draw(new Painter(g, k));
-      g.restore();
       this.pics[o.name] = { box: o.box, uv: [s.x / width, s.y / canvas.height, (s.x + w) / width, (s.y + h) / canvas.height] };
+      for (const draw of o.draw) printShop.order(() => {
+        g.save();
+        g.beginPath();
+        g.rect(s.x, s.y, w, h);
+        g.clip();
+        g.translate(s.x - o.box[0] * k, s.y - o.box[1] * k);
+        g.scale(k, k);
+        draw(new Painter(g, k));
+        g.restore();
+      });
     });
     return canvas;
   }

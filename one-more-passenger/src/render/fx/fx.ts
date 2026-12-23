@@ -89,6 +89,12 @@ export class FxLayer {
   reduceFlash = false;
   /** Where the window ends: the flash and the confetti use it. Give it `app.visible`. */
   visible = { x: 0, y: 0, width: 1920, height: 1080 };
+  /**
+   * When `scene` hangs in something that moves (a street under a camera) and `over` does not: the same window in the units of
+   * `scene`, and the way from there to `over`. By default both layers have the same units.
+   */
+  sceneVisible: { x: number; y: number; width: number; height: number } | null = null;
+  lift: (x: number, y: number) => { x: number; y: number } = (x, y) => ({ x, y });
   /** Wishes for screen shake, 0..1: connect it to `Shake.add`. */
   onShake: ((trauma: number) => void) | null = null;
 
@@ -167,6 +173,11 @@ export class FxLayer {
     });
   }
 
+  /** Size of a painted word, for whoever has to find a place for it. */
+  wordSize(word: string): { w: number; h: number } {
+    return this.words.size(word);
+  }
+
   /** "+12" rises from a place. */
   fareNumber(x: number, y: number, amount: number, o: { size?: number; coin?: boolean; hold?: number } = {}): void {
     const n = Math.round(Math.abs(amount)).toString().replace(/\B(?=(\d{3})+$)/g, ',');
@@ -175,8 +186,11 @@ export class FxLayer {
 
   // ------------------------------------------------------------------------------------------------------------- shove
 
-  /** Someone pops in at the door. `angle` points out of the door, to where the hand is (Math.PI = left). `word` for a perfect one. */
-  pop(x: number, y: number, quality: PopQuality, o: { angle?: number; word?: string; size?: number } = {}): void {
+  /**
+   * Someone pops in at the door. `angle` points out of the door, to where the hand is (Math.PI = left). `word` for a perfect one;
+   * `at` = where it stands, in the units of `over`.
+   */
+  pop(x: number, y: number, quality: PopQuality, o: { angle?: number; word?: string; size?: number; wordSize?: number; at?: { x: number; y: number } } = {}): void {
     const out = o.angle ?? Math.PI;
     const k = o.size ?? 1;
     const { rng, near, art } = this;
@@ -206,13 +220,14 @@ export class FxLayer {
     const perfect = quality === 'perfect';
     if (perfect) {
       const b = near.add();
-      b.pics = [art.pic['bang']!, art.pic['bang']!, art.pic['bang2']!];
-      b.x = x;
-      b.y = y;
+      b.pics = [art.pic['bang']!, art.pic['bang2']!, art.pic['bang2']!];
+      // Outside, where the hand is: whoever goes in keeps their face.
+      b.x = x + Math.cos(out) * 52 * k;
+      b.y = y + Math.sin(out) * 52 * k;
       b.size = 1.5 * k;
       b.swell = 1.25;
       b.rot = rng.range(-0.2, 0.2);
-      b.life = 0.19;
+      b.life = 0.17;
       b.grow = 0.045;
       b.z = 2;
       this.star4(near, x + Math.cos(out - 0.9) * 190 * k, y + Math.sin(out - 0.9) * 190 * k, 0.9 * k, 0.1);
@@ -235,7 +250,10 @@ export class FxLayer {
       b.drag = 5;
       b.z = 0;
     }
-    if (perfect && o.word) this.words.add('pop', o.word, x + Math.cos(out) * 80 * k, y - 170 * k, { size: k, tilt: -0.1, hold: 0.42 });
+    if (perfect && o.word) {
+      const at = o.at ?? this.lift(x + Math.cos(out) * 80 * k, y - 170 * k);
+      this.words.add('pop', o.word, at.x, at.y, { size: o.wordSize ?? k, tilt: -0.1, hold: 0.42 });
+    }
     this.onShake?.(perfect ? 0.12 : 0.07);
   }
 
@@ -342,6 +360,84 @@ export class FxLayer {
       else if (size > 0.7) this.order('suck', v.x, v.y, v.angle, -8 * flow, size);
     }
   }
+  /** One puff of air out of every vent, now: a beat that can be seen. */
+  huffs(vents: readonly Vent[], strength = 1): void {
+    for (const v of vents) this.huff(v.x, v.y, v.angle, (v.size ?? 1) * strength);
+  }
+  /** Three short strokes at each lip of a hole, now. `half` = half the length of the hole, `angle` points out of it. */
+  tick(x: number, y: number, angle: number, half: number, strength = 1): void {
+    for (const s of [-1, 1]) {
+      const px = x - Math.sin(angle) * half * s;
+      const py = y + Math.cos(angle) * half * s;
+      for (let i = 0; i < 3; i++) {
+        const a = angle + s * (0.28 + 0.42 * i);
+        // Long against their width: `Bits` leaves out strokes that would look like beans.
+        this.near.stroke(px, py, a, 30, 30 + (64 + 66 * strength) * (i === 1 ? 1 : 0.76), 6.5 + 4.5 * strength, 0.24, PAPER, 4.6).z = 3;
+      }
+    }
+  }
+  /** Somebody claps, there: three short strokes at each side of a pair of hands. */
+  clap(x: number, y: number, size = 1, delay = 0): void {
+    for (const s of [0, Math.PI]) {
+      for (let i = -1; i <= 1; i++) {
+        const b = this.near.stroke(x, y, s + i * 0.55, 15 * size, (i ? 34 : 42) * size, 6.5 * size, 0.15, PAPER, 4);
+        b.z = 3;
+        b.delay = delay;
+      }
+    }
+  }
+
+  /** A note of music that floats up from there, or the z of a snore. */
+  note(x: number, y: number, size = 1, delay = 0, what: 'note' | 'zed' = 'note'): void {
+    const b = this.near.add();
+    b.pics = [this.art.pic[what === 'zed' ? 'zed' : this.rng.next() < 0.5 ? 'note0' : 'note1']!];
+    b.x = x;
+    b.y = y;
+    b.vx = this.rng.range(-60, 60);
+    b.vy = -this.rng.range(190, 260);
+    b.drag = 1.1;
+    b.rot = this.rng.range(-0.25, 0.25);
+    b.vr = this.rng.range(-0.5, 0.5);
+    b.sway = 26;
+    b.size = size;
+    b.grow = 0.08;
+    b.fade = 0.22;
+    b.life = this.rng.range(0.9, 1.3);
+    b.delay = delay;
+    b.z = 3;
+  }
+
+  /** Somebody shouts through a horn: arcs run out along `angle`, one after another. */
+  shout(x: number, y: number, angle: number, far = 520, n = 5): void {
+    for (let i = 0; i < n; i++) {
+      const b = this.near.add();
+      b.pics = [this.art.pic[i % 2 ? 'wave1' : 'wave0']!];
+      b.x = x + Math.cos(angle) * 40;
+      b.y = y + Math.sin(angle) * 40;
+      b.rot = angle;
+      b.vx = Math.cos(angle) * far * 2.6;
+      b.vy = Math.sin(angle) * far * 2.6;
+      b.drag = 1.9;
+      b.size = 0.34;
+      b.swell = 7;
+      b.fade = 0.16;
+      b.life = 0.62;
+      b.z = 3;
+      b.delay = i * 0.085;
+    }
+  }
+
+  /** Everything in the scene slides along: the street runs away under what lies on it. */
+  scroll(dx: number): void {
+    if (dx === 0) return;
+    this.near.scroll(dx);
+    const end = (this.sceneVisible ?? this.visible).x - 300;
+    for (const p of this.loose.list) {
+      p.x += dx;
+      if (p.x < end) p.state = 'gone';
+    }
+    this.loose.left += dx;
+  }
   /** Stars that circle over a head of radius r. */
   dizzy(x: number, y: number, r: number, strength = 1): void {
     const d = (this.dizzies[this.dizzyCount] ??= { x: 0, y: 0, r: 0, k: 0 });
@@ -358,8 +454,9 @@ export class FxLayer {
     const ry = o.ry ?? 300;
     const power = o.power ?? 1;
     this.onLand = o.onLand;
-    this.loose.left = (o.left ?? this.visible.x) + 60;
-    this.loose.right = (o.right ?? this.visible.x + this.visible.width) - 60;
+    const seen = this.sceneVisible ?? this.visible;
+    this.loose.left = (o.left ?? seen.x) + 60;
+    this.loose.right = (o.right ?? seen.x + seen.width) - 60;
     if (!this.reduceFlash) this.wash.fire(mix(PAPER, SUNFLOWER, 0.25), x, y, 0.035, 0.2);
     this.star.fire(x, y, rx * 1.25, ry * 1.25, rng.int(1000), this.reduceFlash);
     this.ring.fire(x, y, rx * 2.3, 0.72, 0.5, rng.int(1000));
@@ -445,7 +542,7 @@ export class FxLayer {
       const py = y + Math.sin(a) * ry * from;
       if (kind === 'hubcap' && !late) {
         late = true;
-        this.loose.throw(kind, x + rng.range(-0.3, 0.3) * rx, this.visible.y - 80, rng.range(-160, 160), 500, ground, 0.95);
+        this.loose.throw(kind, x + rng.range(-0.3, 0.3) * rx, seen.y - 80, rng.range(-160, 160), 500, ground, 0.95);
       } else this.loose.throw(kind, px, py, Math.cos(a) * v, Math.sin(a) * v, ground, 0.1 + rng.range(0, 0.06));
     });
   }
@@ -472,7 +569,7 @@ export class FxLayer {
     b.delay = delay;
     b.z = 3;
     for (let i = 0; i < 5; i++) this.near.stroke(p.x, p.y, -Math.PI / 2 + (i - 2) * 0.6, 44, 92, 7, 0.2).delay = delay;
-    this.coins.push({ x: p.x, y: p.y, to, age: -delay, value, done });
+    this.coins.push({ ...this.lift(p.x, p.y), to, age: -delay, value, done });
   }
 
   /** Bought: glints run round the new part. */
@@ -559,7 +656,7 @@ export class FxLayer {
     this.words.update(dt);
     this.star.update(dt);
     this.ring.update(dt);
-    this.wash.update(dt, this.visible);
+    this.wash.update(dt, this.sceneVisible ?? this.visible);
     for (const c of this.coins) {
       c.age += dt;
       if (c.age >= 0.55) c.done?.(c.value);

@@ -28,7 +28,7 @@ export interface Said extends Where {
 const MIX = {
   grab: -8, popPerfect: 0, popGood: -1.5, thud: 0, oof: -5, squelch: -5, step: -12, landing: -5, grunt: -9, bang: 2, raspberry: 0.5, slide: -4.5,
   hubcap: -6.5, creak: -7, stretch: -8, glass: -9, rivet: -4, scream: -1, coin: -6, chime: -7, horn: -3, brake: -7, ratchet: -7, clank: -4,
-  brass: -6, drum: -5, lid: -11, hey: -5, tongue: -8, no: -8, dab: -14, button: -9, reaction: -6, snore: -7, meow: -7,
+  brass: -6, drum: -5, lid: -11, hey: -5, tongue: -8, no: -8, clap: -11, dab: -14, button: -9, reaction: -6, snore: -7, meow: -7,
 } as const;
 
 /** One landing of a burst: when (seconds from the call) and where. */
@@ -110,6 +110,14 @@ export class Sfx {
     (this.on.crowd ??= new Crowd(this.audio, p.inside ?? false)).set(p);
   }
 
+  /** `people` of them clap for `time` seconds: all at once, then fewer and fewer. */
+  applause({ people = 8, time = 0.9, ...w }: { people?: number; time?: number } & Where = {}): void {
+    const { rng } = this.audio, n = Math.round(clamp(people * time * 2.2, 3, 34)), x = w.x ?? 960;
+    for (let k = 0; k < n; k++) {
+      const u = (k + rng.range(0, 0.8)) / n;
+      this.shot('clap', MIX.clap + rng.range(-5, 1) - 7 * u * u, { ...w, x: x + rng.normal(0, 150), delay: (w.delay ?? 0) + time * u ** 1.3 }, { rate: rng.range(0.8, 1.3), rank: 1, max: 16 });
+    }
+  }
   oof({ who, ...w }: Said = {}): void {
     this.say('oof', MIX.reaction, who, w);
   }
@@ -344,6 +352,26 @@ export class Sfx {
 
   hover(w: Where = {}): void {
     this.shot('dab', MIX.dab, w, { bus: 'ui', max: 3, rank: 1, vary: 1.6 });
+  }
+  /** The sun visor with its radio, switches and papers, for the pause menu: it can be heard while the street is silent. `k` 0..1. */
+  visor({ what, k = 0 }: { what: 'open' | 'close' | 'hover' | 'press' | 'switch' | 'turn' | 'tear' | 'no' | 'yes'; k?: number }): void {
+    const ui = { bus: 'ui', rank: 4, max: 3 } as const;
+    const x = 960;
+    if (what === 'open') {
+      this.shot('creak', MIX.creak - 2, { x }, { ...ui, i: 1, rate: 1.2 });
+      this.shot('lid', MIX.lid + 4, { x, delay: 0.24 }, { ...ui, rate: 0.8 });
+    } else if (what === 'close') {
+      this.shot('creak', MIX.creak - 5, { x }, { ...ui, i: 0, rate: 1.5 });
+      this.shot('lid', MIX.lid + 3, { x, delay: 0.12 }, { ...ui, rate: 1.1 });
+    } else if (what === 'hover') this.hover({ x });
+    else if (what === 'press') this.press({ x });
+    else if (what === 'switch') {
+      this.shot('press', MIX.button + 1, { x }, { ...ui, rate: k > 0 ? 1.12 : 0.88 });
+      this.shot('lid', MIX.lid, { x, delay: 0.03 }, { ...ui, rate: k > 0 ? 1.7 : 1.4 });
+    } else if (what === 'turn') this.shot('release', MIX.button - 3, { x: 700 }, { ...ui, rate: 0.9 + 0.7 * clamp(k), vary: 0.1 });
+    else if (what === 'tear') this.shot('ratchet', MIX.ratchet - 6, { x: 1400 }, { ...ui, rate: 1.9 + 0.5 * clamp(k) });
+    else if (what === 'no') this.cannotAfford({ x });
+    else for (const [i, n] of [4, 7].entries()) this.shot('chime', MIX.chime, { x, delay: 0.09 * i }, { ...ui, rate: note(this.audio.tuning, n) / 293.66, vary: 0.08 });
   }
   /** `down` when the button goes in, again with `down: false` when it comes out. */
   press({ down = true, ...w }: { down?: boolean } & Where = {}): void {

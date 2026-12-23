@@ -10,19 +10,19 @@ import type { Reason } from '../state.ts';
 
 // Why it burst, and why not
 
-/** Why it burst, in the driver's words. */
-export const WHY: Readonly<Record<Reason, string>> = {
-  full: 'One too many. It happens.',
-  inhale: 'Shoved while they were full of air.',
-  hurry: 'Too soon. The last one was still wobbling.',
-  lean: 'Pressed too long. The door gave in.',
-  jolt: 'Something shook the bus.',
+/** Why it burst, in the driver's words. The first line says it plainly; the others are for the times after that, and name the cause, too. */
+export const WHY: Readonly<Record<Reason, readonly string[]>> = {
+  full: ['One too many. It happens.', 'No room left. Not even for air.', 'Full is full. The roof told me.', 'We were over by one elbow.'],
+  inhale: ['Shoved while they were full of air.', 'They breathed in. You shoved.', 'First they breathe out. Then you shove.'],
+  hurry: ['Too soon. The last one was still wobbling.', 'Too fast. Let them settle first.', 'One after the other. Not one into the other.'],
+  lean: ['Pressed too long. The door gave in.', 'You leaned on it until it popped.'],
+  jolt: ['Something shook the bus.', 'One jolt, and off went the lid.'],
 };
 
 /** Where `cause.tip` knows more than the reason: `WHY_TIP[cause.tip] ?? WHY[cause.reason]`. */
-export const WHY_TIP: Readonly<Partial<Record<string, string>>> = {
-  breath: 'Too full, and then everybody breathed in.',
-  hiccupper: 'The hiccupper hiccupped. That did it.',
+export const WHY_TIP: Readonly<Partial<Record<string, readonly string[]>>> = {
+  breath: ['Too full, and then everybody breathed in.', 'This tight, one deep breath is enough.'],
+  hiccupper: ['The hiccupper hiccupped. That did it.', 'Hic. And that was the bus.'],
 };
 
 /** What the driver says when a command cannot be done. Empty = says nothing. */
@@ -103,6 +103,20 @@ export const KIND_BARKS: Readonly<Record<KindId, readonly string[]>> = {
   cat: ['…', '.', '?', '!'],
 };
 
+/** Chalked on the road under somebody who is here for the first time: what they do to a bus. */
+export const DEBUT: Readonly<Record<KindId, string>> = {
+  regular: 'Going somewhere.',
+  student: 'Thin. Pays half.',
+  auntie: 'Two places, three fares. Calms everybody down.',
+  sleeper: 'Goes in like a cushion. Slows the breath.',
+  baker: 'Fresh bread! The next breath out is long.',
+  wrestler: 'Enormous. The next three slide in on the oil.',
+  musician: 'Faster breath, better fares.',
+  hiccupper: 'Pays four fares. Shakes the bus. Hic!',
+  balloons: 'Lifts the bus: more room, more wobble.',
+  cat: 'Everybody makes room for the cat.',
+};
+
 /** The driver: by strain (easy below 0.6, tight to 0.85, alarm to 1, then the scream), as the bus pulls away, and after it burst. */
 export const DRIVER: Readonly<Record<'easy' | 'tight' | 'alarm' | 'scream' | 'away' | 'burst', readonly string[]>> = {
   easy: [
@@ -147,6 +161,15 @@ export const CRAM: Readonly<Record<1 | 2 | 3, readonly string[]>> = {
 
 /** Perfect shoves in a row: the first word is for two of them, the last stays for as long as it goes on. */
 export const STREAK: readonly string[] = ['NEAT!', 'SMOOTH!', 'SHOW-OFF!', 'AFERİN!', 'OH, STOP IT!'];
+
+/** What else is stamped: the charm has held the bus, the mechanic has painted lower prices, a hundred are in. */
+export const SHOUT = { saved: 'NOT TODAY!', cheaper: 'CHEAPER!', hundred: 'ONE HUNDRED!' } as const;
+
+/** What the mechanic says when the prices come down. */
+export const HAGGLE: readonly string[] = ['Fine. For you, cheaper.', 'My last price. Again.', 'I have children, you know.', 'Take it. I saw nothing.'];
+
+/** After the hundredth: painted over the street, where the next act will begin. */
+export const AFTER = { name: 'THE ROAD GOES ON', note: 'Nobody has said stop.', cloth: 'MAŞALLAH', driver: 'A hundred. In MY bus.' } as const;
 
 // The interface
 
@@ -198,7 +221,7 @@ export const MENU = {
 } as const;
 
 /** Why an import was refused (the `why` of `Game.load`), and what else can go wrong. */
-export const ERROR: Readonly<Record<SaveError | 'copy' | 'store' | 'graphics', string>> = {
+export const ERROR: Readonly<Record<SaveError | 'copy' | 'store' | 'broken' | 'graphics' | 'graphicsHelp' | 'start' | 'startHelp', string>> = {
   empty: 'Nothing was pasted.',
   'not-a-save': 'That is not one of our saves.',
   damaged: 'Part of it is missing or changed.',
@@ -206,7 +229,13 @@ export const ERROR: Readonly<Record<SaveError | 'copy' | 'store' | 'graphics', s
   invalid: 'It opens, but it makes no sense.',
   copy: 'Copy failed. Select the text by hand.',
   store: 'This browser will not keep a save. Export one.',
+  /** A bubble of the driver: what was in the drawer does not open. */
+  broken: 'Your save broke. New bus!',
   graphics: 'This browser cannot draw the bus.',
+  graphicsHelp: 'Turn on WebGL, or try another browser.',
+  /** Something else went wrong before the first picture. */
+  start: 'A wheel came off before we left.',
+  startHelp: 'Load the page again. Your save is safe.',
 };
 
 /** The first minute: each one when it is first of use. */

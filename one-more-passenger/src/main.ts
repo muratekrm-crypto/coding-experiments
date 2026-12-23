@@ -1,83 +1,103 @@
-import { Container, Graphics } from 'pixi.js';
+import displayFont from '../assets/font/TabelaDisplay.woff2';
+import textFont from '../assets/font/TabelaText.woff2';
+import { ERROR } from './core/data/text.ts';
 import { GameApp } from './engine/app.ts';
 import { installHook } from './engine/hook.ts';
-import { Rng } from './engine/rng.ts';
-import { Spring, Spring2 } from './engine/spring.ts';
-import { ease, Tweens } from './engine/tween.ts';
-import { INK, PAPER, PINK, SUNFLOWER, TOMATO, TURQUOISE, mix } from './render/palette.ts';
+import { OnTheRoad } from './game/index.ts';
+import { Placard } from './game/placard.ts';
+import { KEYS, openStore } from './game/store.ts';
+import { installTests } from './game/testing.ts';
+import { printShop } from './render/ink.ts';
+import { SUNFLOWER } from './render/palette.ts';
 
-// A demo that only proves the pipeline (T01): a bean on springs. T17 replaces all of this with the game.
-async function main(): Promise<void> {
-  const app = await GameApp.create({ parent: document.getElementById('game')!, background: SUNFLOWER });
-  const { hook, markReady } = installHook(app);
-  const { clock, input } = app;
-  const rng = new Rng(Number(new URLSearchParams(location.search).get('seed') ?? 1));
-  const tweens = new Tweens();
-
-  const ground = new Graphics();
-  const paintGround = (): void => {
-    const v = app.visible;
-    ground.clear().rect(v.x, 800, v.width, v.y + v.height - 800).fill(TURQUOISE);
-    ground.rect(v.x, 800, v.width, 10).fill(INK);
-    for (let x = Math.ceil(v.x / 60) * 60; x < v.x + v.width; x += 60) ground.circle(x, 850, 9).fill(mix(TURQUOISE, INK, 0.35));
-  };
-  paintGround();
-  app.events.on('resize', paintGround);
-
-  const bean = new Container();
-  const body = new Graphics().ellipse(0, -130, 95, 130).fill(TOMATO).stroke({ width: 12, color: INK });
-  body.circle(-34, -170, 24).fill(PAPER).stroke({ width: 7, color: INK }).circle(34, -170, 24).fill(PAPER).stroke({ width: 7, color: INK });
-  body.ellipse(0, -128, 26, 20).fill(PINK).stroke({ width: 7, color: INK });
-  const pupils = new Graphics().circle(-34, -170, 10).circle(34, -170, 10).fill(INK);
-  bean.addChild(body, pupils);
-  const rings = new Container();
-  app.scene.addChild(ground, rings, bean);
-
-  const place = new Spring2(960, 800, { freq: 1.6, damping: 0.45 });
-  const squash = new Spring(1, { freq: 3.2, damping: 0.16 });
-  let nudge = 0;
-  const held = (): boolean => input.pointer.down || input.isDown('Space');
-  const pop = (): void => {
-    squash.kick(6 + rng.range(-1, 1));
-    const ring = new Graphics().ellipse(0, 0, 100, 30).stroke({ width: 10, color: INK });
-    ring.position.set(place.x, 806);
-    rings.addChild(ring);
-    tweens.to(ring.scale, { x: 3, y: 3 }, 0.5, { ease: ease.outCubic });
-    tweens.to(ring, { alpha: 0 }, 0.5, { ease: ease.linear, onDone: () => ring.destroy() });
-  };
-
-  input.events.on('move', (p) => {
-    nudge = 0;
-    place.to(p.x, 800);
-  });
-  input.events.on('up', pop);
-  input.events.on('keydown', ({ code }) => {
-    if (code === 'ArrowLeft') nudge -= 220;
-    if (code === 'ArrowRight') nudge += 220;
-    if (code.startsWith('Arrow')) place.to(input.pointer.x + nudge, 800);
-  });
-  input.events.on('keyup', ({ code }) => {
-    if (code === 'Space') pop();
-  });
-
-  clock.onStep((dt) => {
-    place.step(dt);
-    squash.target = held() ? 0.55 : 1;
-    squash.step(dt);
-  });
-  clock.onFrame((dt) => {
-    tweens.update(dt);
-    const breath = 1 + 0.025 * Math.sin(clock.time * 3);
-    const sy = Math.max(0.2, squash.value * breath);
-    bean.position.set(place.x, 800);
-    bean.scale.set(1 / Math.sqrt(sy), sy);
-    bean.skew.x = Math.max(-0.5, Math.min(0.5, place.vx / 6000));
-    pupils.x = Math.max(-10, Math.min(10, (input.pointer.x - place.x) / 20));
-  });
-
-  hook.register('demo', () => ({ x: place.x, squash: squash.value, held: held() }));
-  hook.action('pop', pop);
-  markReady();
+/** What a republished page hands over to the next one. See `hot` below. */
+interface Hot {
+  data?: unknown;
+  ready?: (start: (data: unknown) => void) => void;
+  snapshot?: (take: () => unknown) => void;
+}
+declare global {
+  interface Window {
+    claude?: { hot?: Hot };
+  }
 }
 
-void main();
+/** Milliseconds of painting in one frame while the bus drives in. */
+const WORK = 13;
+const nextFrame = (): Promise<number> => new Promise((done) => requestAnimationFrame(done));
+
+const parent = document.getElementById('game')!;
+let placard: Placard | null = null;
+
+/** No game today. It is said in the picture, in whatever size the window gets. */
+function sorry(...lines: string[]): void {
+  const sign = (placard ??= new Placard(parent));
+  const show = (): void => sign.message(lines);
+  show();
+  window.addEventListener('resize', show);
+}
+
+async function main(handed: unknown): Promise<void> {
+  // Tests want the game at once, and the same in every run.
+  const test = new URLSearchParams(location.search).get('test') === '1';
+  for (const [name, uri] of [['Tabela Display', displayFont], ['Tabela Text', textFont]] as const) document.fonts.add(await new FontFace(name, `url(${uri})`).load());
+  if (!test) placard = new Placard(parent);
+  placard?.draw(0, 0, 0);
+
+  let app: GameApp;
+  try {
+    app = await GameApp.create({ parent, background: SUNFLOWER });
+  } catch {
+    return sorry(ERROR.graphics, ERROR.graphicsHelp);
+  }
+  const { hook, markReady } = installHook(app);
+  const store = openStore();
+  const save = (handed as { save?: unknown } | null)?.save;
+  printShop.patient = !test;
+  const game = new OnTheRoad(app, { store, hook, seed: test ? 1 : Math.floor(Math.random() * 2 ** 31), saved: typeof save === 'string' ? save : store.get(KEYS.save) });
+  printShop.patient = false;
+  installTests(hook, game);
+  window.claude?.hot?.snapshot?.(() => ({ save: game.game.save() }));
+  // A tab may be closed at any time, and a phone never says when.
+  document.addEventListener('visibilitychange', () => document.hidden && game.keep());
+  window.addEventListener('pagehide', () => game.keep());
+
+  if (placard) {
+    // One picture after the other, a few in each frame, and the bus shows how far it has got.
+    const all = printShop.jobs.length;
+    const start = await nextFrame();
+    let last = start;
+    let done = false;
+    while (!done) {
+      done = printShop.work(WORK);
+      const now = await nextFrame();
+      placard.draw(1 - printShop.jobs.length / Math.max(1, all), Math.min(0.1, (now - last) / 1000), (now - start) / 1000);
+      last = now;
+    }
+    // The pictures go to the graphics card behind the paper, where nobody sees the hitch.
+    game.warmUp();
+    for (let i = 0; i < 20; i++) {
+      const now = await nextFrame();
+      placard.draw(1, Math.min(0.1, (now - last) / 1000), (now - start) / 1000);
+      last = now;
+    }
+    placard.open();
+    markReady();
+    while (!placard.gone) {
+      const now = await nextFrame();
+      placard.draw(1, Math.min(0.05, (now - last) / 1000), (now - start) / 1000);
+      last = now;
+    }
+    placard.destroy();
+    game.pause.prepare();
+  } else markReady();
+}
+
+const hot = window.claude?.hot;
+const boot = (data: unknown): void => void main(data).catch((e: unknown) => {
+  // Whatever it was: better a word than an empty page. The console gets the rest.
+  sorry(ERROR.start, ERROR.startHelp);
+  throw e;
+});
+if (hot?.ready) hot.ready(boot);
+else boot(hot?.data ?? null);

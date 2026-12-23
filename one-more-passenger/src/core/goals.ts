@@ -1,5 +1,6 @@
 import { meets, type Milestone } from './content.ts';
 import type { Bus } from './state.ts';
+import { calm } from './strain.ts';
 import type { World } from './world.ts';
 
 /** What the road sign shows. */
@@ -44,6 +45,10 @@ export function countHeads(w: World, bus: Bus): void {
   for (const act of w.acts) {
     for (const m of act.content.milestones) {
       if (m.at <= before || m.at > people) continue;
+      if (m.room) {
+        calm(bus, 1);
+        w.touch(bus);
+      }
       w.emit({ type: 'milestone', id: m.id, at: m.at });
       news(w, 'milestone', m.id);
     }

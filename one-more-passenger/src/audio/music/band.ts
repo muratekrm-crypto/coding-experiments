@@ -24,8 +24,8 @@ const DRUMS: Record<string, { take: KitName; n: number; gain: number }> = {
   D: { take: 'dum', n: 3, gain: 2.5 }, T: { take: 'tek', n: 4, gain: -2 }, K: { take: 'ka', n: 4, gain: -4 }, P: { take: 'slap', n: 2, gain: -5 },
   J: { take: 'tap', n: 3, gain: 0 }, S: { take: 'shiver', n: 2, gain: 4 }, Z: { take: 'shake', n: 3, gain: -4 }, C: { take: 'clap', n: 4, gain: 0 },
 };
-/** Everybody together, in dB: the effects are what the game is played with. */
-const ALL = -1.5;
+/** Everybody together, in dB. The effects are what the game is played with; but the beat says when, and must be heard through all of them. */
+const ALL = 1;
 /** Notes that may sound at the same time; the oldest makes room. */
 export const MAX_NOTES = 40;
 

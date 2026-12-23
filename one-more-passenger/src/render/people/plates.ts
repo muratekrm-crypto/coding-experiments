@@ -1,5 +1,5 @@
 import { BufferImageSource } from 'pixi.js';
-import { arc, brushPath, curve, pathOf, type Brush, type Pts } from '../ink.ts';
+import { arc, brushPath, curve, pathOf, printShop, type Brush, type Pts } from '../ink.ts';
 
 /**
  * An atlas of separated printing plates instead of finished pictures, so that one drawing serves every colour of coat:
@@ -195,29 +195,39 @@ export class PlateAtlas {
     list.forEach(({ o, w, h }, i) => {
       const s = spots[i]!;
       const k = unit * o.scale;
-      for (const c of [g, t]) {
-        c.save();
-        c.beginPath();
-        c.rect(s.x, s.y, w, h);
-        c.clip();
-        c.translate(s.x - o.box[0] * k, s.y - o.box[1] * k);
-        c.scale(k, k);
-      }
-      o.draw(new Plates(g, t));
-      g.restore();
-      t.restore();
       this.cells.set(o.name, { name: o.name, box: o.box, uv: [s.x / size, s.y / height, (s.x + w) / size, (s.y + h) / height] });
+      printShop.order(() => {
+        for (const c of [g, t]) {
+          c.save();
+          c.beginPath();
+          c.rect(s.x, s.y, w, h);
+          c.clip();
+          c.translate(s.x - o.box[0] * k, s.y - o.box[1] * k);
+          c.scale(k, k);
+        }
+        o.draw(new Plates(g, t));
+        g.restore();
+        t.restore();
+      });
     });
-    const ci = g.getImageData(0, 0, size, height).data;
-    const ti = t.getImageData(0, 0, size, height).data;
     const out = new Uint8Array(size * height * 4);
-    for (let i = 0; i < out.length; i += 4) {
-      out[i] = ci[i]!;
-      out[i + 1] = ci[i + 1]!;
-      out[i + 2] = ci[i + 2]!;
-      out[i + 3] = ti[i]!;
+    // Read and mixed in strips: all at once it would be a pause that one can see.
+    const strip = 128;
+    for (let y = 0; y < height; y += strip) {
+      printShop.order(() => {
+        const rows = Math.min(strip, height - y);
+        const ci = g.getImageData(0, y, size, rows).data;
+        const ti = t.getImageData(0, y, size, rows).data;
+        const o = y * size * 4;
+        for (let i = 0; i < ci.length; i += 4) {
+          out[o + i] = ci[i]!;
+          out[o + i + 1] = ci[i + 1]!;
+          out[o + i + 2] = ci[i + 2]!;
+          out[o + i + 3] = ti[i]!;
+        }
+      });
     }
-    soften(out, size, height);
+    for (const pass of soften(out, size, height)) printShop.order(pass);
     return new BufferImageSource({
       resource: out, width: size, height, format: 'rgba8unorm', alphaMode: 'no-premultiply-alpha',
       scaleMode: 'linear', addressMode: 'clamp-to-edge', autoGenerateMipmaps: true,
@@ -225,24 +235,32 @@ export class PlateAtlas {
   }
 }
 
-/** A small blur, so that the shader can find crisp edges at any zoom and roughen them like ink. */
-function soften(px: Uint8Array, n: number, rows: number): void {
-  const row = new Uint8Array(n * 4);
-  for (let y = 0; y < rows; y++) {
-    const o = y * n * 4;
-    row.set(px.subarray(o, o + n * 4));
-    for (let i = 4; i < n * 4 - 4; i++) px[o + i] = (row[i - 4]! + 2 * row[i]! + row[i + 4]! + 2) >> 2;
-  }
+/** A small blur, so that the shader can find crisp edges at any zoom and roughen them like ink. In pieces, to be done in order. */
+function soften(px: Uint8Array, n: number, rows: number): (() => void)[] {
   const s = n * 4;
+  const strip = 256;
+  const row = new Uint8Array(s);
   const prev = new Uint8Array(s);
   const cur = new Uint8Array(s);
-  prev.set(px.subarray(0, s));
-  for (let y = 1; y < rows - 1; y++) {
-    const o = y * s;
-    cur.set(px.subarray(o, o + s));
-    for (let i = 0; i < s; i++) px[o + i] = (prev[i]! + 2 * cur[i]! + px[o + s + i]! + 2) >> 2;
-    prev.set(cur);
-  }
+  const across = (from: number): void => {
+    for (let y = from; y < Math.min(rows, from + strip); y++) {
+      const o = y * s;
+      row.set(px.subarray(o, o + s));
+      for (let i = 4; i < s - 4; i++) px[o + i] = (row[i - 4]! + 2 * row[i]! + row[i + 4]! + 2) >> 2;
+    }
+  };
+  const down = (from: number): void => {
+    if (from === 0) prev.set(px.subarray(0, s));
+    for (let y = Math.max(1, from); y < Math.min(rows - 1, from + strip); y++) {
+      const o = y * s;
+      cur.set(px.subarray(o, o + s));
+      for (let i = 0; i < s; i++) px[o + i] = (prev[i]! + 2 * cur[i]! + px[o + s + i]! + 2) >> 2;
+      prev.set(cur);
+    }
+  };
+  const jobs: (() => void)[] = [];
+  for (const pass of [across, down]) for (let y = 0; y < rows; y += strip) jobs.push(() => pass(y));
+  return jobs;
 }
 
 /** The edge of a smooth closed shape between two of its points (by index), as an open line. */

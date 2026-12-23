@@ -1,0 +1,212 @@
+import { BARKS, DRIVER, HAGGLE, KIND_BARKS, NO, WHY, WHY_TIP } from '../core/data/text.ts';
+import type { Game, GameEvent, Refusal } from '../core/index.ts';
+import { Rng } from '../engine/rng.ts';
+import type { Hud } from '../ui/index.ts';
+import type { Person } from './crowd.ts';
+import type { Stage } from './stage.ts';
+
+/** Lines in a shuffled order: nothing is said twice before everything has been said. */
+class Deck {
+  private left: string[] = [];
+  constructor(private readonly lines: readonly string[], private readonly rng: Rng) {}
+  draw(): string {
+    if (this.left.length === 0) {
+      this.left = [...this.lines];
+      for (let i = this.left.length - 1; i > 0; i--) {
+        const j = this.rng.int(i + 1);
+        [this.left[i], this.left[j]] = [this.left[j]!, this.left[i]!];
+      }
+    }
+    return this.left.pop()!;
+  }
+}
+
+type Level = 'easy' | 'tight' | 'alarm';
+
+/**
+ * Who says what, and above all when not: a bubble is a small thing that happens now and then, never a wall of text. The driver speaks at
+ * the turning points of a trip; of the crowd, one at a time, and with a pause.
+ */
+export class Speech {
+  private readonly rng: Rng;
+  private readonly decks = new Map<string, Deck>();
+  /** Seconds until the crowd, and the driver, may speak again. */
+  private crowdRest = 7;
+  private driverRest = 2;
+  private level: Level = 'easy';
+  private readonly later: { at: number; fn: () => void }[] = [];
+  private time = 0;
+  /** Nobody speaks: in the first moments, and in the finale. */
+  quiet = false;
+  said = 0;
+  /** The last words of the driver. */
+  words = '';
+  /** How often each cause of a burst has been told: the plain words first, then others. */
+  private readonly reasons = new Map<readonly string[], number>();
+
+  constructor(private readonly stage: Stage, private readonly hud: Hud, private game: Game, seed = 11) {
+    this.rng = new Rng(seed);
+  }
+
+  reset(game: Game): void {
+    this.game = game;
+    this.later.length = 0;
+    this.level = 'easy';
+    this.crowdRest = 5;
+    this.driverRest = 2;
+  }
+
+  private deck(id: string, lines: readonly string[]): string {
+    let d = this.decks.get(id);
+    if (!d) this.decks.set(id, (d = new Deck(lines, this.rng)));
+    return d.draw();
+  }
+
+  driver(text: string, o: { loud?: boolean; hold?: number } = {}): void {
+    if (!text) return;
+    this.words = text;
+    const { x, y } = this.hud.places.driver;
+    this.hud.say(text, x - 34, y - 4, { who: 'driver', head: 66 * this.stage.scale, ...o });
+    this.driverRest = 4.5;
+    this.said++;
+  }
+
+  /** `p` opens their mouth. */
+  private speak(p: Person, text: string, o: { loud?: boolean; hold?: number } = {}): void {
+    const b = p.bean;
+    const s = p.role === 'aboard' ? this.stage.see(b.x, b.y - b.a * 0.25) : this.stage.seeStreet(b.x, b.y - b.a * 0.35);
+    const v = this.stage.app.visible;
+    if (s.x < v.x + 50 || s.x > v.x + v.width - 50) return;
+    this.hud.say(text, s.x, s.y, { who: `p${p.id}`, head: b.a * 0.95 * this.stage.scale, lean: p.role === 'queue' ? -1 : 0, ...o });
+    this.crowdRest = 4.5 + 4 * this.rng.next();
+    this.said++;
+  }
+
+  private anyone(test: (p: Person) => boolean): Person | undefined {
+    const list = [...this.stage.crowd.people.values()].filter((p) => p.kind !== 'cat' && test(p));
+    return list.length ? list[this.rng.int(list.length)] : undefined;
+  }
+  private after(seconds: number, fn: () => void): void {
+    this.later.push({ at: this.time + seconds, fn });
+  }
+
+  /** Something has gone wrong that the player should know of. */
+  sorry(text: string): void {
+    this.after(0.9, () => this.driver(text, { hold: 5 }));
+  }
+
+  /** The mechanic, the driver and the rules say no. */
+  refuse(why: Refusal): void {
+    const text = NO[why];
+    if (text && this.driverRest < 3.4) this.driver(text, { hold: 1.5 });
+  }
+
+  note(e: GameEvent): void {
+    if ('level' in e && e.level !== 0) return;
+    if (this.quiet && e.type !== 'burst') return;
+    switch (e.type) {
+      case 'shoved': {
+        if (e.shove.by !== 'you' || this.crowdRest > 0 || this.game.bus.scream !== null) return;
+        const who = this.stage.crowd.person(e.shove.parties[0]?.id);
+        if (!who || who.kind === 'cat') return;
+        if (this.rng.next() < 0.34) {
+          this.crowdRest = 1.5;
+          this.after(0.5, () => who.role === 'aboard' && this.speak(who, this.deck('popped', BARKS.popped), { hold: 1.5 }));
+        }
+        break;
+      }
+      case 'took':
+        if (this.crowdRest > 0 || this.rng.next() > 0.12) return;
+        this.after(0.05, () => {
+          const who = this.stage.crowd.person(e.party.id);
+          if (who?.role === 'hand') this.speak(who, this.deck('shoved', BARKS.shoved), { hold: 1.3 });
+        });
+        break;
+      case 'scream':
+        this.driver(this.deck('scream', DRIVER.scream), { loud: true, hold: 1 });
+        break;
+      case 'burst': {
+        this.later.length = 0;
+        const lines = WHY_TIP[e.cause.tip] ?? WHY[e.cause.reason];
+        const told = this.reasons.get(lines) ?? 0;
+        this.reasons.set(lines, told + 1);
+        const why = lines[told % lines.length]!;
+        // First it is quiet for a moment. Then the driver says why, and then those in the street have something to say.
+        this.after(0.75, () => this.driver(why, { hold: 2.6 }));
+        for (const [i, at] of [1.5, 1.95].entries()) {
+          if (e.people > 6 + 10 * i) this.after(at, () => {
+            // Only somebody who has landed: the words would hang in the air without them.
+            const p = this.anyone((q) => q.role === 'loose' && Math.hypot(q.bean.vx, q.bean.vy) < 90 && q.bean.y > -q.bean.a * 1.8 && Math.abs(this.stage.seeStreet(q.bean.x, 0).x - 760 - i * 340) < 420);
+            if (p) this.speak(p, this.deck('burst', BARKS.burst), { hold: 1.5 });
+          });
+        }
+        break;
+      }
+      case 'paid':
+        this.level = 'easy';
+        if (this.rng.next() < 0.5) this.after(0.5, () => this.driver(this.deck('away', DRIVER.away), { hold: 1.4 }));
+        if (e.receipt.people > 8 && this.rng.next() < 0.45) this.after(0.9, () => {
+          const p = this.anyone((q) => q.role === 'aboard' && q.mood === 'paying');
+          if (p) this.speak(p, this.deck('paying', BARKS.paying), { hold: 1.3 });
+        });
+        break;
+      case 'haggled':
+        this.driver(this.deck('haggle', HAGGLE), { hold: 1.8 });
+        break;
+      case 'phase':
+        if (e.phase === 'board') this.level = 'easy';
+        break;
+      default:
+    }
+  }
+
+  /** The crowd holds its tongue for a while: somebody else has the stage. */
+  hush(seconds: number): void {
+    this.crowdRest = Math.max(this.crowdRest, seconds);
+  }
+
+  /** The debut of a kind: they say something at once. */
+  greet(p: Person, delay = 0): void {
+    this.after(delay, () => {
+      if (p.role !== 'loose' && p.role !== 'leaving') this.speak(p, this.deck(p.kind, KIND_BARKS[p.kind as keyof typeof KIND_BARKS]), { hold: 2 });
+    });
+  }
+
+  frame(dt: number): void {
+    this.time += dt;
+    for (let i = this.later.length - 1; i >= 0; i--) {
+      const l = this.later[i]!;
+      if (this.time < l.at) continue;
+      this.later.splice(i, 1);
+      l.fn();
+    }
+    this.crowdRest -= dt;
+    this.driverRest -= dt;
+    const { bus } = this.game;
+    if (this.quiet || bus.phase !== 'board' || bus.scream !== null) return;
+    const strain = this.game.strain();
+    const level: Level = strain < 0.6 ? 'easy' : strain < 0.85 ? 'tight' : 'alarm';
+    if (level !== this.level && this.driverRest <= 0) {
+      const up = ['easy', 'tight', 'alarm'].indexOf(level) > ['easy', 'tight', 'alarm'].indexOf(this.level);
+      this.level = level;
+      if (up) this.driver(this.deck(level, DRIVER[level]), { hold: 1.7 });
+    }
+    if (this.crowdRest > 0) return;
+    const { phase, exhale } = this.game.breath;
+    if (strain > 0.35 && phase > exhale && phase < exhale + 0.05 && this.rng.next() < 0.3) {
+      const p = this.anyone((q) => q.role === 'aboard' && !q.entry);
+      if (p) return this.speak(p, this.deck('exhale', BARKS.exhale), { hold: 1.2 });
+    }
+    if (strain > 0.8) {
+      const p = this.anyone((q) => q.role === 'aboard' && !q.entry && q.bean.squeeze > 0.4);
+      if (p) return this.speak(p, this.deck('crushed', BARKS.crushed), { hold: 1.5 });
+    } else if (strain > 0.45) {
+      const p = this.anyone((q) => q.role === 'aboard' && !q.entry);
+      if (p) return this.speak(p, this.deck('squeezed', BARKS.squeezed), { hold: 1.7 });
+    } else {
+      const p = this.anyone((q) => q.role === 'queue' && q !== this.stage.crowd.guest);
+      const own = p && KIND_BARKS[p.kind as keyof typeof KIND_BARKS];
+      if (p && own) return this.speak(p, this.rng.next() < 0.6 ? this.deck(p.kind, own) : this.deck('waiting', BARKS.waiting), { hold: 2 });
+    }
+  }
+}

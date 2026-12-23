@@ -1,0 +1,737 @@
+import type { Game, GameEvent } from '../core/index.ts';
+import { Rng } from '../engine/rng.ts';
+import { buildOf, type BusRig, type Rider } from '../render/busrig.ts';
+import { Acting, makeLook, restRing, type Kind, type Look, type Mood } from '../render/people.ts';
+import { INSIDE, LOOSE, OUTSIDE, SqueezeWorld, type Bean, type Opening } from '../squeeze/index.ts';
+import { bodyFor, FLOOR, type Body } from './shape.ts';
+import { Walkers } from './walkers.ts';
+
+// The soft-body world as a mirror of the core's bus. The core says who is where; in here they get a body. Whoever is in the core's lists
+// has exactly one person in this world, found by the party's id, and whoever is no longer in them leaves in a way that fits. So the
+// picture cannot drift from the numbers, whatever happens and however fast.
+
+type Party = Game['bus']['riders'][number];
+type Grade = 'perfect' | 'good' | 'dull';
+
+export interface Person extends Rider {
+  /** The party's id in the core. */
+  readonly id: number;
+  readonly kind: Kind;
+  readonly heads: number;
+  bean: Bean;
+  look: Look;
+  mood: Mood;
+  role:
+    | 'queue'
+    /** In the player's hand. */
+    | 'hand'
+    /** Aboard for the core. With `entry` they are still on their way through an opening. */
+    | 'aboard'
+    /** Has arrived, and gets off when their turn comes. */
+    | 'leaving'
+    /** Thrown out by a burst. */
+    | 'loose';
+  /** Seconds in this role. */
+  since: number;
+  entry: Entry | null;
+  /** Seconds until they get off. */
+  wait: number;
+  mark: number;
+  /** Rides outside, and has left the squeeze: on the roof rack or on the running board. */
+  perch: Perch | null;
+  /** Their place in the line. */
+  place: number;
+}
+
+interface Perch {
+  place: 'roof' | 'step';
+  i: number;
+  /** Seconds there. */
+  t: number;
+}
+
+/** So many ride outside when there is a place for them. */
+const PERCHES = { roof: 3, step: 3 } as const;
+
+interface Entry {
+  hole: string;
+  t: number;
+  /** Seconds of flight from the queue to the opening. */
+  fly: number;
+  /** They wriggle in the frame until then; after that they are in, whatever the crowd says. */
+  until: number;
+  speed: number;
+  grade: Grade;
+  /** Forced through: touches nobody for a moment. */
+  forced: number;
+}
+
+/** More than this many are not drawn aboard: a face would be a dot, and nobody can count them. */
+export const MOST_DRAWN = 150;
+const MOST_BODIES = 192;
+export const LINE = { front: 160, step: 100, pace: 420 };
+const SIZE = 56;
+
+export interface CrowdHooks {
+  /** Somebody is through an opening. `slow` = they were stuck in it for a while. */
+  in?: (who: Person, hole: string, slow: boolean) => void;
+  /** Two people knock together, or somebody the wall. `force` about 1 for a hearty shove. */
+  hit?: (x: number, y: number, force: number) => void;
+  /** Somebody lands in the street. */
+  land?: (x: number, force: number, id: number) => void;
+}
+
+export class Crowd {
+  readonly world: SqueezeWorld;
+  readonly acting = new Acting();
+  readonly walkers = new Walkers();
+  /** By the party's id. */
+  readonly people = new Map<number, Person>();
+  body: Body;
+  /** Who hangs on at the door, or is in the hand. */
+  guest: Person | null = null;
+  /** Somebody in the queue who makes an entrance: they walk by themselves, and everybody looks. See `debut.ts`. */
+  star: { who: Person; own: Mood; others: Mood | null; on: boolean } | null = null;
+  /** The free hand touches people in the street. */
+  readonly palm;
+  rig: BusRig | null = null;
+  hooks: CrowdHooks = {};
+  private readonly byBean = new Map<number, Person>();
+  private readonly list: Person[] = [];
+  private readonly rng: Rng;
+  private key = '';
+  private mark = 0;
+  private dirty = true;
+  /** Steps until it looks again, even when nothing was said. */
+  private look = 0;
+  private hung = 0;
+
+  constructor(public game: Game, seed = 5) {
+    this.rng = new Rng(seed);
+    this.body = this.measure();
+    this.world = new SqueezeWorld({ container: this.body.spec, groundY: 0, minX: this.body.rear - 1100, maxX: 1400, seed: 3 });
+    this.palm = this.world.addPusher({ radius: 22, force: 0.7, layer: OUTSIDE });
+    this.walkers.onLand = (x, v, id) => this.hooks.land?.(x, v / 900, id);
+  }
+
+  // ------------------------------------------------------------------------------------------------------------------ the body
+
+  private measure(): Body {
+    const { sheet, openings } = this.game.live();
+    const wide = (this.game.state.parts['wide-door'] ?? 0) > 0;
+    this.key = `${sheet.room.toFixed(2)} ${openings.join()} ${wide}`;
+    return bodyFor(sheet.room, openings, wide);
+  }
+
+  /** The rules have changed the room or the holes: the belly follows. */
+  private grow(seconds: number): boolean {
+    const was = this.key;
+    const next = this.measure();
+    if (was === this.key) return false;
+    this.body = next;
+    this.world.container!.reshape(next.spec, seconds);
+    this.rig?.reshape(next.spec.corners);
+    this.world.minX = next.rear - 1100;
+    this.line();
+    return true;
+  }
+
+  opening(id: string): Opening | undefined {
+    return this.world.container!.opening(id);
+  }
+
+  // ------------------------------------------------------------------------------------------------------------------- people
+
+  private make(p: Party, x: number, y: number, layer: typeof INSIDE | typeof OUTSIDE, role: Person['role'], small = false): Person {
+    const kind = p.kind as Kind;
+    const look = makeLook(kind, p.id * 17 + 3);
+    const own = (p.id * 0.618034) % 1;
+    const rest = kind === 'cat' ? 40 : Math.min(80, SIZE * Math.pow(Math.max(0.5, p.load), 0.36) * (0.94 + 0.12 * own));
+    const bean = this.world.add({ x, y, rest: small ? 15 : rest, layer, ...buildOf(look, rest) });
+    if (small) this.world.resize(bean.id, rest);
+    const who: Person = { id: p.id, kind, heads: p.people, bean, look, mood: 'calm', role, since: 0, entry: null, wait: 0, mark: this.mark, perch: null, place: x };
+    this.people.set(p.id, who);
+    this.byBean.set(bean.id, who);
+    return who;
+  }
+
+  private drop(who: Person): void {
+    this.world.remove(who.bean.id);
+    this.acting.forget(who.bean.id);
+    this.byBean.delete(who.bean.id);
+    this.people.delete(who.id);
+    if (this.guest === who) this.guest = null;
+    if (this.star?.who === who) this.star = null;
+  }
+
+  *beans(layer: number): Iterable<Bean> {
+    for (const b of this.world.beans) if (b.layer === layer) yield b;
+  }
+  get inside(): Iterable<Bean> {
+    return this.beans(INSIDE);
+  }
+  person(id: number | undefined): Person | undefined {
+    return id === undefined ? undefined : this.people.get(id);
+  }
+  /** Heads aboard that have a body here. */
+  get drawn(): number {
+    let n = 0;
+    for (const p of this.people.values()) if (p.role === 'aboard') n += p.heads;
+    return n;
+  }
+  /** Heads that have arrived and are not out of the door yet. For the core they are gone already. */
+  get leaving(): number {
+    let n = 0;
+    for (const p of this.people.values()) if (p.role === 'leaving') n += p.heads;
+    return n;
+  }
+  /** For the tests: whoever is aboard for the core, but not yet inside for the eye. */
+  get outside(): number {
+    let n = 0;
+    for (const p of this.people.values()) if (p.role === 'aboard' && p.bean.layer !== INSIDE) n++;
+    return n;
+  }
+
+  /** Somebody in the queue near a place. */
+  pick(x: number, y: number, slack = 26): Person | undefined {
+    let best: Person | undefined;
+    let least = slack;
+    for (const p of this.people.values()) {
+      if (p.role !== 'queue' && p.role !== 'hand') continue;
+      const b = p.bean;
+      // Legs count too.
+      const d = Math.hypot(b.x - x, (b.y - y) * (y > b.y ? 0.7 : 1)) - b.a * 1.1;
+      if (d < least) {
+        least = d;
+        best = p;
+      }
+    }
+    return best;
+  }
+
+  // ---------------------------------------------------------------------------------------------------------- from the core
+
+  /** Begin with the bus as it is: a new game, or a loaded one. Nobody moves until they have settled. */
+  reset(game: Game): void {
+    this.game = game;
+    this.world.clear();
+    if (this.world.container!.broken) this.world.mend();
+    this.people.clear();
+    this.byBean.clear();
+    this.walkers.clear();
+    this.acting.clear();
+    this.guest = null;
+    this.star = null;
+    this.mark = 0;
+    this.perchLater = -1;
+    this.body = this.measure();
+    this.world.container!.reshape(this.body.spec, 0);
+    this.world.minX = this.body.rear - 1100;
+    this.dirty = true;
+    const { bus } = game;
+    const { rear, w, h } = this.body;
+    for (const p of bus.riders) {
+      if (this.people.size >= MOST_DRAWN) break;
+      this.make(p, rear + 60 + this.rng.next() * (w - 120), FLOOR - 60 - this.rng.next() * (h - 150), INSIDE, 'aboard');
+    }
+    this.sync();
+    this.perchSome(true);
+    for (const o of this.world.container!.openings) this.world.container!.setOpen(o.id, bus.phase === 'board' || bus.phase === 'arrive' ? 1 : 0, true);
+    for (let i = 0; i < 110; i++) this.world.step(1 / 120);
+    this.world.drain(() => {});
+  }
+
+  /** Everything the core tells goes through here, in order. */
+  note(e: GameEvent): void {
+    if ('level' in e && e.level !== 0) return;
+    switch (e.type) {
+      case 'shoved': {
+        const { shove } = e;
+        const { fill } = this.game.live();
+        // As long as the next one has to wait, this one may wriggle.
+        const until = Math.max(0.18, this.game.bus.next - 0.08);
+        shove.parties.forEach((p, i) => {
+          const who = this.people.get(p.id);
+          if (!who) return;
+          const mine = i === 0 && shove.by === 'you';
+          this.goIn(who, shove.opening, { fly: mine ? 0 : 0.13 + 0.05 * i, until: mine ? until : until + 0.2, grade: shove.grade, speed: 640 + 420 * shove.charge + 160 * (1 - fill) });
+        });
+        break;
+      }
+      case 'spilled':
+        this.spill(e.parties);
+        break;
+      case 'burst':
+        this.burst();
+        break;
+      case 'phase':
+        this.phase(e.phase);
+        break;
+      case 'bought':
+        if (e.part === 'roof-rack' || e.part === 'running-board') this.perchLater = 1.1;
+        break;
+      default:
+    }
+    this.dirty = true;
+  }
+
+  // ----------------------------------------------------------------------------------------------------------------- outside
+
+  /** Seconds until those who prefer the fresh air climb out to a place that has just been bolted on. */
+  private perchLater = -1;
+
+  private free(place: Perch['place']): number[] {
+    const { parts } = this.game.state;
+    if (!parts[place === 'roof' ? 'roof-rack' : 'running-board']) return [];
+    const all = Array.from({ length: PERCHES[place] }, (_, i) => i);
+    for (const p of this.people.values()) if (p.perch?.place === place) all[p.perch.i] = -1;
+    return all.filter((i) => i >= 0);
+  }
+
+  /** Out of the squeeze with them, and up there. */
+  private climb(who: Person, place: Perch['place'], i: number, at: 'there' | 'street' | 'here'): void {
+    const b = who.bean;
+    who.perch = { place, i, t: at === 'there' ? 9 : 0 };
+    who.entry = null;
+    this.world.remove(b.id);
+    this.byBean.delete(b.id);
+    b.layer = INSIDE;
+    b.slotIn = -1;
+    b.ghost = false;
+    b.squeeze = b.wall = b.midX = b.midY = 0;
+    b.ray.set(restRing(who.look, b.rest));
+    const goal = this.seat(who.perch, b);
+    if (at !== 'here') {
+      b.x = goal.x;
+      b.y = at === 'there' ? goal.y : place === 'roof' ? goal.y + 130 : -b.legs - b.a;
+      b.vx = b.vy = 0;
+    }
+  }
+
+  /** Where the middle of their body belongs, in the engine's room. */
+  private seat({ place, i }: Perch, b: Bean): { x: number; y: number } {
+    const { rig } = this;
+    const o = { x: 0, y: 0 };
+    if (!rig) return o;
+    if (place === 'roof') {
+      const at = this.game.state.parts['hatch'] ? 0.72 : 0.5;
+      rig.bus.onRoof(at, [-140, -20, 98][i]!, 92 + 10 * (i % 2), o);
+      o.y -= b.a * 0.42;
+    } else {
+      rig.bus.onSkirt([0.9, 0.78, 0.66][i]!, 0, 50, o);
+      o.y -= b.legs + b.a * 0.98;
+    }
+    return rig.toRoom(o.x, o.y);
+  }
+
+  /** Some of those aboard go outside, if there is a place and enough of them. `there` = they have been there all the time. */
+  private perchSome(there: boolean): void {
+    if (!this.rig) return;
+    const list = [...this.people.values()].filter((p) => p.role === 'aboard' && !p.entry && !p.perch && p.kind === 'regular');
+    if (list.length < 6) return;
+    for (const place of ['step', 'roof'] as const) {
+      for (const i of this.free(place)) {
+        // Whoever is nearest to it, as if they had seen it first.
+        const up = place === 'roof' ? 1 : -1;
+        list.sort((a, b) => up * (a.bean.y - b.bean.y));
+        const who = list.shift();
+        if (who) this.climb(who, place, i, there ? 'there' : 'here');
+      }
+    }
+  }
+
+  private stepPerches(dt: number): void {
+    if (this.perchLater > 0 && (this.perchLater -= dt) <= 0) this.perchSome(false);
+    const { lean } = this.world;
+    for (const p of this.people.values()) {
+      const { perch } = p;
+      if (!perch) continue;
+      perch.t += dt;
+      const b = p.bean;
+      const goal = this.seat(perch, b);
+      // On springs: they sway, and in a curve they hang out.
+      const [k, c] = [330, 12];
+      b.vx += ((goal.x - b.x) * k - b.vx * c + 0.3 * lean) * dt;
+      b.vy += ((goal.y - b.y) * k - b.vy * c) * dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      const own = perch.i * 2.1 + (perch.place === 'roof' ? 1 : 0);
+      const want = Math.max(-0.4, Math.min(0.4, 0.09 * Math.sin(perch.t * 2.2 + own) + b.vx * 0.0011));
+      b.tilt += (want - b.tilt) * (1 - Math.pow(2, -dt / 0.06));
+    }
+  }
+
+  private phase(phase: string): void {
+    const shell = this.world.container!;
+    if (phase === 'pull') {
+      // The doors shut: nobody stays in the frame.
+      for (const p of this.people.values()) if (p.entry) this.force(p, true);
+      for (const o of shell.openings) shell.setOpen(o.id, 0);
+      if (this.guest) this.letGo(this.guest);
+      this.guest = null;
+    } else if (phase === 'arrive' || phase === 'recover') {
+      if (phase === 'recover') {
+        this.sendAway();
+        this.world.mend();
+      }
+      for (const o of shell.openings) shell.setOpen(o.id, 1);
+    }
+  }
+
+  /** One more look at the lists of the core. Whoever is new gets a body, whoever is gone leaves. */
+  private sync(): void {
+    this.dirty = false;
+    this.look = 24;
+    const { bus } = this.game;
+    this.mark++;
+    if (this.grow(0.7)) this.look = 6;
+    let aboard = 0;
+    for (const p of this.people.values()) if (p.role === 'aboard') aboard++;
+    for (const p of bus.riders) {
+      let who = this.people.get(p.id);
+      if (!who) {
+        if (aboard >= MOST_DRAWN) continue;
+        const outside = this.climbUp(p, aboard);
+        if (outside) {
+          outside.mark = this.mark;
+          aboard++;
+          continue;
+        }
+        // No room for another body until some of the old riders are out of the door.
+        if (this.world.beans.length >= MOST_BODIES) {
+          this.look = 2;
+          continue;
+        }
+        who = this.boardAlone(p);
+        aboard++;
+      } else if (who.role !== 'aboard') this.goIn(who, 'door', { fly: 0.12, until: 0.3, grade: 'good', speed: 800 });
+      who.mark = this.mark;
+    }
+    const riding = bus.phase === 'ride';
+    bus.queue.forEach((p, i) => {
+      let who = this.people.get(p.id);
+      if (!who) {
+        if (this.world.beans.length >= MOST_BODIES + 6) return;
+        const last = this.body.rear - LINE.front - i * LINE.step;
+        // At the next stop they have been standing for a while; at this one they come running.
+        const x = riding || this.mark < 2 ? last : Math.min(this.body.rear - 620, last - 220);
+        who = this.make(p, x, -90, OUTSIDE, 'queue');
+        if (riding) who.bean.y = -who.bean.legs - who.bean.a;
+      } else if (who.role === 'hand') this.letGo(who);
+      who.mark = this.mark;
+    });
+    const held = bus.hand && this.people.get(bus.hand.party.id);
+    if (held) {
+      if (held.role !== 'hand') this.take(held);
+      held.mark = this.mark;
+    }
+    const gone: Person[] = [];
+    for (const who of this.people.values()) if (who.mark !== this.mark && who.role !== 'loose' && who.role !== 'leaving') gone.push(who);
+    if (gone.length > 0) this.gone(gone, bus.phase);
+    this.line();
+  }
+
+  /** Routine people were sitting on the floor all the time, one might think: they pop up between the others. */
+  private boardAlone(p: Party): Person {
+    const { rear, w } = this.body;
+    const phase = this.game.bus.phase;
+    const quick = phase === 'arrive' || phase === 'recover' || phase === 'board';
+    const x = rear + 60 + this.rng.next() * (w - 120);
+    const who = this.make(p, x, FLOOR - (quick ? 24 : 120), INSIDE, 'aboard', quick);
+    if (quick) this.world.kick(who.bean.id, this.rng.range(-60, 60), -this.rng.range(240, 460), this.rng.range(-2, 2));
+    return who;
+  }
+
+  /** Of the routine people some never go in: they step up to the board, or are on the roof already. */
+  private climbUp(p: Party, aboard: number): Person | null {
+    const { phase } = this.game.bus;
+    if (!this.rig || p.kind !== 'regular' || aboard < 3 || (phase !== 'arrive' && phase !== 'recover')) return null;
+    for (const place of ['step', 'roof'] as const) {
+      const [i] = this.free(place);
+      if (i === undefined) continue;
+      const who = this.make(p, 0, -90, INSIDE, 'aboard');
+      this.climb(who, place, i, 'street');
+      return who;
+    }
+    return null;
+  }
+
+  private gone(list: Person[], phase: string): void {
+    const aboard = list.filter((p) => p.role === 'aboard');
+    if (phase === 'arrive' || phase === 'change') {
+      // Whoever is next to the cab is first at the door.
+      aboard.sort((a, b) => b.bean.x + b.bean.y * 0.4 - (a.bean.x + a.bean.y * 0.4));
+      const long = Math.min(0.62, 0.12 + aboard.length * 0.02);
+      aboard.forEach((p, i) => {
+        this.world.release(p.bean.id);
+        p.entry = null;
+        p.role = 'leaving';
+        p.since = 0;
+        p.wait = 0.03 + (long * i) / aboard.length;
+      });
+    } else for (const p of aboard) this.drop(p);
+    for (const p of list) {
+      if (p.role !== 'queue' && p.role !== 'hand') continue;
+      if (phase === 'ride' && p.bean.layer !== INSIDE) this.walkers.add('missed', p.bean, p.look, p.mood, this.rig?.street ?? null, { lane: 0 });
+      this.drop(p);
+    }
+  }
+
+  // ------------------------------------------------------------------------------------------------------------ in and out
+
+  private goIn(who: Person, hole: string, o: { fly: number; until: number; grade: Grade; speed: number }): void {
+    if (this.guest === who) this.guest = null;
+    who.role = 'aboard';
+    who.since = 0;
+    who.entry = { hole, t: 0, forced: 0, ...o };
+    const b = who.bean;
+    if (o.fly > 0) {
+      b.ghost = true;
+      this.world.kick(b.id, 0, -300, 2);
+    } else {
+      this.world.release(b.id);
+      this.world.pop(b.id, hole, o.speed);
+    }
+  }
+
+  private stepEntries(dt: number): void {
+    const { world } = this;
+    for (const who of this.people.values()) {
+      const e = who.entry;
+      if (!e) continue;
+      const b = who.bean;
+      const o = this.opening(e.hole) ?? this.opening('door')!;
+      e.t += dt;
+      if (e.fly > 0) {
+        e.fly -= dt;
+        world.grab(b.id, o.cx + o.nx * (b.a + 10), o.cy + o.ny * (b.a + 10), 7);
+        if (e.fly <= 0) {
+          b.ghost = false;
+          world.release(b.id);
+          world.pop(b.id, e.hole, e.speed);
+          e.t = 0;
+        }
+        continue;
+      }
+      if (e.forced > 0) {
+        e.forced -= dt;
+        if (e.forced <= 0 || (b.layer === INSIDE && b.slotIn < 0)) this.force(who, b.layer !== INSIDE);
+        continue;
+      }
+      if (e.t < 0.3 && e.t < e.until) continue;
+      if (e.t < e.until) {
+        // In the frame, half in and half out: a wriggle at a time.
+        const u = (e.t - 0.3) / Math.max(0.05, e.until - 0.3);
+        const deep = (-0.3 + 0.75 * u) * b.a + 5 * Math.sin(e.t * 24);
+        const side = 7 * Math.sin(e.t * 17);
+        world.grab(b.id, o.cx - o.nx * deep + o.ny * side, o.cy - o.ny * deep - o.nx * side, 2.6);
+      } else {
+        b.ghost = true;
+        e.forced = 0.16;
+        world.grab(b.id, o.cx - o.nx * 1.5 * b.a, o.cy - o.ny * 1.5 * b.a, 8);
+      }
+    }
+  }
+
+  /** They are in now. `jump` = put them there, wherever they are. */
+  private force(who: Person, jump: boolean): void {
+    const e = who.entry!;
+    const b = who.bean;
+    const o = this.opening(e.hole) ?? this.opening('door')!;
+    who.entry = null;
+    b.ghost = false;
+    this.world.release(b.id);
+    if (jump && b.layer !== INSIDE) {
+      b.layer = INSIDE;
+      b.slotIn = -1;
+      b.x = o.cx - o.nx * 1.15 * b.a;
+      b.y = o.cy - o.ny * 1.15 * b.a;
+      b.vx = -o.nx * 200;
+      b.vy = -o.ny * 200;
+    }
+    this.hooks.in?.(who, e.hole, e.until > 0.5);
+  }
+
+  private take(who: Person): void {
+    if (this.guest && this.guest !== who) this.letGo(this.guest);
+    this.guest = who;
+    who.role = 'hand';
+    who.since = 0;
+  }
+
+  /** Back into the queue. */
+  private letGo(who: Person): void {
+    if (this.guest === who) this.guest = null;
+    who.role = 'queue';
+    who.since = 0;
+    this.world.release(who.bean.id);
+  }
+
+  /** The entrance is over: back into the line. */
+  exit(): void {
+    this.star = null;
+    this.line();
+  }
+
+  /** They stand in line; the first one is at the door. */
+  private line(): void {
+    let i = 0;
+    for (const p of this.game.bus.queue) {
+      const who = this.people.get(p.id);
+      if (!who || who.role !== 'queue') continue;
+      if (who === this.guest) continue;
+      who.place = this.body.rear - LINE.front - i * LINE.step;
+      if (who !== this.star?.who) this.world.walk(who.bean.id, who.place, LINE.pace);
+      i++;
+    }
+  }
+
+  /** Is somebody still in the frame of this opening? */
+  busy(hole: string): boolean {
+    for (const p of this.people.values()) if (p.entry && p.entry.hole === hole && p.entry.until - p.entry.t > 0.1) return true;
+    return false;
+  }
+
+  /** The first in line hops on and holds on to the frame. */
+  private stepGuest(): void {
+    const { bus } = this.game;
+    if (bus.hand || bus.phase !== 'board') {
+      if (this.guest && this.guest.role === 'queue') this.letGo(this.guest);
+      return;
+    }
+    const first = bus.queue[0] && this.people.get(bus.queue[0].id);
+    if (this.guest && this.guest !== first && this.guest.role === 'queue') this.letGo(this.guest);
+    if (!this.guest && first && first.role === 'queue' && first !== this.star?.who && !this.busy('door') && first.bean.x > this.body.rear - LINE.front - 90) {
+      this.guest = first;
+      this.hung = 0;
+      this.world.kick(first.bean.id, 60, -460, -1);
+      this.line();
+    }
+    if (!this.guest) return;
+    const b = this.guest.bean;
+    const o = this.opening('door')!;
+    this.hung += 1 / 120;
+    this.world.grab(b.id, this.waitX(b), o.cy + Math.sin(this.hung * 5) * 3, 2);
+  }
+  /** Where somebody hangs who waits at the door. */
+  waitX(b: Bean): number {
+    return this.opening('door')!.ax - 30 - b.a * 0.85;
+  }
+
+  private stepLeaving(dt: number): void {
+    for (const p of this.people.values()) {
+      if (p.role !== 'leaving') continue;
+      p.wait -= dt;
+      if (p.wait > 0) continue;
+      const b = p.bean;
+      const own = (p.id * 0.754877) % 1;
+      // Over the skirt and into the street, in front of the bus.
+      this.walkers.add('off', b, p.look, 'flying', (p.perch ? (p.perch.place === 'roof' ? this.rig?.roofers : this.rig?.steppers) : this.rig?.crowd) ?? null, { dir: 1, lane: own, vx: 260 + 520 * own, vy: -520 - 420 * ((p.id * 0.569840) % 1) });
+      this.drop(p);
+    }
+  }
+
+  /** Those who hung out at the back when it pulled away in the last moment. */
+  private spill(parties: readonly Party[]): void {
+    const o = this.opening('door')!;
+    parties.forEach((q, i) => {
+      const p = this.people.get(q.id);
+      if (!p) return;
+      const own = (q.id * 0.618034) % 1;
+      p.bean.spin = -6 - 8 * own;
+      this.walkers.add('spilled', p.bean, p.look, 'flying', this.rig?.crowd ?? null, {
+        dir: -1, lane: 0.2 + 0.7 * own, x: o.cx - 30 - 60 * own, y: o.cy - 20 + 60 * (i % 3) - 50, vx: -260 - 560 * own, vy: -240 - 460 * ((q.id * 0.569840) % 1),
+      });
+      this.drop(p);
+    });
+  }
+
+  private burst(): void {
+    const { world } = this;
+    for (const p of [...this.people.values()]) {
+      if (p.perch) {
+        // They go with the metal that they were holding on to.
+        const own = (p.id * 0.618034) % 1;
+        const up = p.perch.place === 'roof';
+        p.bean.spin = 7 * (own > 0.5 ? 1 : -1);
+        this.walkers.add('spilled', p.bean, p.look, 'flying', up ? this.rig!.roofers : this.rig!.steppers, { dir: own > 0.5 ? 1 : -1, lane: 0.4 + 0.6 * own, vx: (up ? 700 : 420) * (own - 0.5) * 2, vy: up ? -1150 : -720 });
+        this.drop(p);
+      } else if (p.role === 'aboard' || p.role === 'leaving') {
+        p.role = 'loose';
+        p.since = 0;
+        p.entry = null;
+        p.bean.ghost = false;
+        world.release(p.bean.id);
+      }
+    }
+    if (this.guest) this.letGo(this.guest);
+    this.guest = null;
+    world.burst(1);
+    world.impulse(this.body.rear, FLOOR - 100, 900, 500, OUTSIDE);
+  }
+
+  /** Whoever still lies in the street gets up, says what there is to say, and goes. */
+  sendAway(): void {
+    this.walkers.rise();
+    const loose = [...this.people.values()].filter((p) => p.role === 'loose').sort((a, b) => a.bean.x - b.bean.x);
+    loose.forEach((p, i) => {
+      const u = i / Math.max(1, loose.length);
+      this.walkers.add('risen', p.bean, p.look, 'annoyed', this.rig?.street ?? null, { dir: u < 0.3 ? -1 : 1, lane: 0.15 + 0.8 * ((p.id * 0.618034) % 1), wait: 0.35 * ((p.id * 0.754877) % 1) });
+      this.drop(p);
+    });
+  }
+
+  // -------------------------------------------------------------------------------------------------------------------- time
+
+  /** Who is where: with every step of the clock. */
+  step(dt: number): void {
+    if (this.dirty || --this.look <= 0) this.sync();
+    for (const p of this.people.values()) p.since += dt;
+    this.stepEntries(dt);
+    this.stepGuest();
+    this.stepLeaving(dt);
+    this.stepPerches(dt);
+  }
+
+  /** The bodies. At high speed this may be left out now and then: the numbers stay right. */
+  stepBodies(dt: number): void {
+    const { world, game } = this;
+    const { bus } = game;
+    const { fill } = game.live();
+    const { air } = game.breath;
+    // Few people breathe lightly; a packed bus breathes as one.
+    const deep = bus.phase === 'board' ? 0.35 + 0.65 * Math.min(1, fill * 1.4) : 0.3;
+    world.breath = 1 + deep * (air > 0 ? air * 0.075 : air * 0.1);
+    world.step(dt);
+    world.drain((e) => {
+      const p = this.byBean.get(e.a);
+      if (!p) return;
+      if (e.kind === 'pop' && e.inward) {
+        if (p.entry) this.force(p, false);
+      } else if (e.kind === 'hit' && e.force > 0.5) {
+        this.acting.happen(this.inside, e.x, e.y, 90, 'squeezed', 0.35);
+        this.hooks.hit?.(e.x, e.y, e.force);
+      } else if (e.kind === 'ground' && e.force > 0.35) this.hooks.land?.(e.x, e.force, e.a);
+    });
+  }
+
+  /** Everybody for the rig: those further back in the queue stand behind the others. */
+  riders(): Person[] {
+    const { list } = this;
+    list.length = 0;
+    for (const p of this.people.values()) list.push(p);
+    list.sort((p, q) => (p === this.guest ? 1 : 0) - (q === this.guest ? 1 : 0) || p.bean.x - q.bean.x);
+    return list;
+  }
+
+  /** For looking closely: who lies where, who is in which hole. */
+  state(): Record<string, unknown> {
+    let [loose, leaving, entering] = [0, 0, 0];
+    for (const p of this.people.values()) {
+      if (p.role === 'loose' || p.bean.layer === LOOSE) loose++;
+      if (p.role === 'leaving') leaving++;
+      if (p.entry) entering++;
+    }
+    return { bodies: this.world.beans.length, drawn: this.drawn, outside: this.outside, loose, leaving, entering, walkers: this.walkers.count, guest: this.guest?.id ?? null };
+  }
+}

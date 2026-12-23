@@ -94,8 +94,8 @@ export const FEEL = {
   /** Room that a patch adds, and how many fit on one body. */
   patch: { room: 0.03, most: 5 },
 
-  /** Seconds of each phase that ends by itself. The street scene drives for 3.4. */
-  time: { pull: 0.45, ride: 3.4, arrive: 1.2, burst: 2.5, recover: 0.8, change: 4 },
+  /** Seconds of each phase that ends by itself. `ride` is also `TRIP_SECONDS` of the street scene. From the cord to the next hand on a back it takes 3.4. */
+  time: { pull: 0.35, ride: 2.15, arrive: 0.9, burst: 2.5, recover: 0.8, change: 4 },
 } as const;
 
 /** The numbers of a bus with nothing bolted on. Acts replace some of them. */

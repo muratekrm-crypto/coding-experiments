@@ -1,0 +1,239 @@
+import { ERROR, PROMPT } from '../core/data/text.ts';
+import type { Game, GameEvent } from '../core/index.ts';
+import { Spring } from '../engine/spring.ts';
+import { HUD_PIECES, type Hud, type HudModel, type HudPiece } from '../ui/index.ts';
+import type { Hand } from './hand.ts';
+import type { Stage } from './stage.ts';
+import { TITLE, Title } from './title.ts';
+
+type Lesson = 'hold' | 'let go' | 'exhale' | 'cord' | 'wall';
+
+/**
+ * The first minutes. Nothing hangs in the picture but the title; every sign comes in at the moment it is of use, and stays. Five
+ * short lines of chalk may appear, each only if the player has not found out by themselves. All of it follows from the state of the
+ * game: whoever loads a game has learnt this already.
+ */
+export class Lessons {
+  private title: Title | null = null;
+  private readonly springs = Object.fromEntries(HUD_PIECES.map((k) => [k, new Spring(0, { freq: 2.1, damping: 0.62 })])) as Record<HudPiece, Spring>;
+  private line: Lesson | null = null;
+  /** Seconds that something has been the case, by name. */
+  private readonly age: Record<string, number> = {};
+  private time = 0;
+  /** Lines written so far. */
+  written = 0;
+  /** The browser keeps no save. Said once, at a quiet moment. */
+  homeless = false;
+  private warned = -1;
+  private readonly done = new Set<Lesson>();
+  /** Shoves without an ear since the last one that went well, and well ones since the last one without. */
+  private deaf = 0;
+  private well = 0;
+  private waited = 0;
+  /** How often each line has been written: nobody is told anything a third time. */
+  private readonly told: Partial<Record<Lesson, number>> = {};
+
+  constructor(private readonly stage: Stage, private readonly hud: Hud, private readonly hand: Hand, private game: Game) {}
+
+  /** Nobody has gone in yet, ever. */
+  private get fresh(): boolean {
+    const { stats } = this.game.state;
+    return stats.perfect + stats.good + stats.dull + stats.trips + stats.bursts === 0;
+  }
+  private get novice(): boolean {
+    const { stats } = this.game.state;
+    return stats.trips + stats.bursts === 0;
+  }
+
+  reset(game: Game): void {
+    this.game = game;
+    this.hud.chalk.wipeAll();
+    this.line = null;
+    this.deaf = 0;
+    this.well = 0;
+    this.waited = 0;
+    this.done.clear();
+    for (const k in this.age) delete this.age[k];
+    for (const k in this.told) delete this.told[k as Lesson];
+    this.title?.destroy();
+    this.title = null;
+    if (this.fresh) {
+      this.title = new Title();
+      this.stage.street.actors.addChildAt(this.title.view, 0);
+    }
+    const want = this.want();
+    for (const k of HUD_PIECES) this.springs[k].snap(want[k]);
+    this.hang();
+  }
+
+  /** The title is still there: nobody has touched anything. */
+  get still(): boolean {
+    return this.title !== null && this.fresh;
+  }
+
+  note(e: GameEvent): void {
+    if ('level' in e && e.level !== 0) return;
+    if (e.type === 'shoved' && e.shove.by === 'you') {
+      this.title?.leave();
+      this.done.add('hold').add('let go');
+      const dull = e.shove.grade === 'dull';
+      this.deaf = dull ? this.deaf + 1 : 0;
+      this.well = dull ? 0 : this.well + 1;
+      // One that goes well may be luck. Two: understood.
+      if (this.well > 1 && this.line === 'exhale') this.finish('exhale');
+      this.wipe('hold');
+      this.wipe('let go');
+    } else if (e.type === 'phase' && e.phase !== 'board') {
+      this.wipe('cord');
+      this.wipe('exhale');
+      if (e.phase === 'pull') this.done.add('cord');
+    } else if (e.type === 'bought') {
+      this.done.add('wall');
+      this.wipe('wall');
+    } else if (e.type === 'took') this.wipe('hold');
+  }
+
+  // ------------------------------------------------------------------------------------------------------------ what hangs there
+
+  private want(): Record<HudPiece, number> {
+    const { game, fresh, novice } = this;
+    const { bus } = game;
+    const { stats } = game.state;
+    const away = bus.phase === 'pull' || bus.phase === 'ride' || bus.phase === 'burst';
+    const out = novice || (stats.trips + stats.bursts === 1 && away);
+    // Whoever flies through the picture needs all of it: the board with the parts goes down until they have landed.
+    const clear = bus.phase === 'burst' && bus.since < 1.75;
+    // One thing after the other: the number when the title has gone, the cord when there is something to win.
+    const cord = !novice || (game.mayPullAway && stats.perfect + stats.good + stats.dull >= 3);
+    return { count: fresh || this.title ? 0 : 1, cord: cord ? 1 : 0, dream: cord ? 1 : 0, purse: novice ? 0 : 1, shelf: out || clear ? 0 : 1, sign: 1 };
+  }
+
+  /** There is a line on the road. */
+  get writes(): boolean {
+    return this.line !== null || this.hud.chalk.has('store');
+  }
+
+  /** The board is in its place, or on its way there. */
+  get board(): boolean {
+    return this.springs.shelf.value > 0.3;
+  }
+
+  /** The disc for the pause hangs there from the beginning; the sign round it comes after the first trip. */
+  shape(m: HudModel): HudModel {
+    const { stats, parts } = this.game.state;
+    const { phase } = this.game.bus;
+    const first = stats.trips + stats.bursts === 1 && phase !== 'board' && Object.keys(parts).length === 0;
+    if (this.novice || first) m.goal = null;
+    return m;
+  }
+
+  private hang(): void {
+    for (const k of HUD_PIECES) this.hud.shown[k] = Math.max(0, this.springs[k].value);
+  }
+
+  // ------------------------------------------------------------------------------------------------------------------- the chalk
+
+  private write(id: Lesson, text: string, x: number, y: number, to: { x: number; y: number }, bow = 0.2, size = 46): void {
+    if (this.line !== id) {
+      if (this.line) this.wipe(this.line);
+      this.line = id;
+      this.written++;
+      this.told[id] = (this.told[id] ?? 0) + 1;
+      this.waited = 0;
+    }
+    this.hud.chalk.write(id, text, x, y, { size: size * this.hud.scale, to, bow });
+  }
+  private finish(id: Lesson): void {
+    this.done.add(id);
+    this.wipe(id);
+  }
+  private wipe(id: Lesson): void {
+    if (this.line === id) this.line = null;
+    this.hud.chalk.wipe(id);
+  }
+  /** For how long this has been so. */
+  private since(name: string, on: boolean, dt: number): number {
+    return (this.age[name] = on ? (this.age[name] ?? 0) + dt : 0);
+  }
+
+  frame(dt: number): void {
+    const { game, hud, hand, stage, done } = this;
+    const { bus } = game;
+    this.time += dt;
+    this.waited += dt;
+    if (this.title) {
+      const at = stage.base(TITLE.x, TITLE.y);
+      this.title.update(dt, at.x, at.y, 1 / stage.camera.base.zoom);
+      if (this.title.gone) {
+        this.title.destroy();
+        this.title = null;
+      }
+    }
+    const want = this.want();
+    for (const k of HUD_PIECES) {
+      const s = this.springs[k];
+      s.target = want[k];
+      if (k === 'shelf' && want.shelf === 0) s.value = Math.max(0, s.value);
+      s.step(dt);
+    }
+    this.hang();
+
+    const board = bus.phase === 'board';
+    const v = stage.app.visible;
+    const foot = v.y + v.height - 34 * hud.scale;
+    const door = stage.crowd.opening('door')!;
+    const lip = stage.seeStreet(door.cx - 10, door.cy + door.gap / 2 + 40);
+    const guest = stage.crowd.guest ?? hand.guest;
+    const there = guest ? stage.seeStreet(guest.bean.x - 20, guest.bean.y + guest.bean.a + 46) : lip;
+    const left = Math.max(v.x + 250 * hud.scale, there.x - 300);
+
+    // Hold.
+    const idle = this.since('idle', board && !hand.held && !!stage.crowd.guest && !done.has('hold') && this.novice, dt);
+    if (idle > 1.1 && !done.has('hold')) this.write('hold', '[hold] Hold.', left, foot, there);
+    // Let go. Only for those who keep holding.
+    const holds = this.since('holds', board && hand.held && game.charge > 0.5 && !done.has('let go') && this.novice, dt);
+    if (holds > 0.25) this.write('let go', '[let-go] Let go.', left, foot, there);
+    // The exhale: for those who shove against the breath. It stays until one shove has gone well.
+    const { stats } = game.state;
+    if (this.line === 'exhale' && board) {
+      if (this.waited > 14) this.finish('exhale');
+      else this.write('exhale', PROMPT.exhale, left + 40, foot, lip);
+    } else if (board && this.line === null && !done.has('exhale') && this.deaf >= ((this.told.exhale ?? 0) > 0 ? 7 : 2) && stats.trips < 3 && bus.scream === null) {
+      if ((this.told.exhale ?? 0) < 2) this.write('exhale', PROMPT.exhale, left + 40, foot, lip);
+    }
+    // The cord: when it is time to go, and nobody has ever pulled it. It stays until the bus is gone, one way or the other.
+    const strain = game.strain();
+    const tight = board && stats.trips === 0 && game.mayPullAway && (strain > (stats.bursts > 0 ? 0.42 : 0.52) || bus.queue.length === 0 || bus.scream !== null);
+    if (this.since('tight', tight, dt) > 0.12 || (board && this.line === 'cord')) {
+      const { x, y } = hud.cord.grip;
+      this.write('cord', PROMPT.pullAway, x - 250 * hud.scale, y + 190 * hud.scale, { x: x - 34 * hud.scale, y: y + 52 * hud.scale }, 0.24);
+    }
+    // The wall.
+    const offer = Object.keys(game.state.parts).length === 0 && !done.has('wall') && stats.trips > 0 ? game.wall.offers.find((o) => o.affordable) : undefined;
+    const shows = this.since('wall', !!offer && this.springs.shelf.value > 0.9 && !hand.held, dt);
+    if (offer && shows > 1.2 && this.line !== 'exhale') {
+      const tag = hud.shelf.tagOf(offer.part.id);
+      const edge = hud.shelf.rect.x;
+      this.write('wall', PROMPT.buy, edge - 210 * hud.scale, foot, { x: edge - 6, y: tag.y - 10 }, -0.12);
+      if (this.waited > 14) {
+        done.add('wall');
+        this.wipe('wall');
+      }
+    } else if (!offer) this.wipe('wall');
+    this.warn(dt, board, left, foot);
+  }
+
+  /** The one line that is no lesson: whoever closes this page loses the bus. */
+  private warn(dt: number, board: boolean, x: number, y: number): void {
+    const { hud, game } = this;
+    if (!this.homeless || this.warned > 9) return;
+    if (this.warned < 0 && (!board || this.line || game.state.stats.trips < 2 || game.bus.trip.shoves > 0)) return;
+    this.warned = Math.max(0, this.warned) + dt;
+    if (this.warned > 9 || this.line) hud.chalk.wipe('store');
+    else hud.chalk.write('store', ERROR.store, x + 60 * hud.scale, y, { size: 30 * hud.scale });
+  }
+
+  state(): Record<string, unknown> {
+    return { title: this.title !== null, line: this.line, written: this.written, homeless: this.homeless, shown: Object.fromEntries(HUD_PIECES.map((k) => [k, Math.round(this.springs[k].value * 100) / 100])) };
+  }
+}

@@ -286,6 +286,31 @@ function small(at: PicAtlas<string>): void {
   };
   at.add('glint', [-42, -48, 42, 48], (p) => void p.solid(glint(40, 8.5), PAPER, 5.5, { shade: 0, slip: 0 }));
   at.add('glinty', [-42, -48, 42, 48], (p) => void p.solid(glint(40, 8.5), SUNFLOWER, 5.5, { shade: 0, slip: 0 }));
+  // Notes, for whoever makes music.
+  const rod = (p: Painter, s: number[], w: number): void => void p.line(s, w + 6, { ends: [1, 1] }).line(s, w, { ends: [1, 1], color: PAPER });
+  at.add('note0', [-32, -46, 34, 36], (p) => {
+    rod(p, [6, 16, 6, -34], 4.6);
+    rod(p, [6, -33, 14, -20, 24, -14, 22, -2], 4.6);
+    p.solid(ell(-6, 18, 14, 10.5, -0.35), PAPER, 5.5, { shade: 0.4, slip: 0.4 });
+  });
+  at.add('note1', [-46, -46, 44, 36], (p) => {
+    rod(p, [-14, 18, -14, -28], 4.6);
+    rod(p, [28, 12, 28, -36], 4.6);
+    p.solid([-17, -38, -17, -38, 31, -46, 31, -46, 31, -30, 31, -30, -17, -22, -17, -22], SUNFLOWER, 5, { shade: 0.3, slip: 0.4 });
+    p.solid(ell(-24, 20, 12.5, 9.5, -0.35), PAPER, 5.5, { shade: 0.4, slip: 0.4 }).solid(ell(18, 14, 12.5, 9.5, -0.35), PAPER, 5.5, { shade: 0.4, slip: 0.4 });
+  });
+  // A wave of a loud voice; it runs to the right.
+  for (const [name, color] of [['wave0', PAPER], ['wave1', SUNFLOWER]] as const) {
+    at.add(name, [-44, -96, 34, 96], (p) => {
+      const arc = Array.from({ length: 9 }, (_, i) => -1.08 + (2.16 * i) / 8).flatMap((a) => [-64 + 82 * Math.cos(a), 82 * Math.sin(a)]);
+      p.line(arc, 23, { ends: [0.35, 0.35] }).line(arc, 12.5, { ends: [0.3, 0.3], color });
+    });
+  }
+  // Somebody sleeps.
+  at.add('zed', [-34, -36, 36, 34], (p) => {
+    const z = [-20, -20, -20, -20, 20, -22, 20, -22, -18, 20, -18, 20, 22, 18, 22, 18];
+    p.line(z, 17, { ends: [1, 1] }).line(z, 9.5, { ends: [1, 1], color: PAPER });
+  });
   // The shape of a clean pop, and of a hit.
   at.add('bang', [-96, -92, 96, 92], (p) => {
     const s = starPts(11, 82, 50, 0.1, 0.16, 5);
@@ -457,7 +482,26 @@ function word(at: PicAtlas<string>, text: string, { color, size, plate }: WordSt
   const hw = w / 2 + px * k;
   const hh = cap / 2 + py * k;
   const m = 14;
-  at.add(`w:${text}`, [-hw - m, -hh - m, hw + m, hh + m], (p) => {
+  // Large and full of dots: in steps, so that the loading picture does not stand still meanwhile.
+  const steps: ((p: Painter) => void)[] = [];
+  const spikes = (k: number): number[] => {
+    const s: number[] = [];
+    const n = 20;
+    for (let i = 0; i < n * 2; i++) {
+      const a = ((i + 0.3 * noise1(i * 1.9, 6)) / (n * 2)) * Math.PI * 2;
+      const r = (i % 2 ? 0.7 : 0.94 + 0.07 * noise1(i * 1.3, 9)) * k;
+      // Fuller than an ellipse, so that the word fits.
+      const c = Math.cos(a);
+      const s_ = Math.sin(a);
+      const e = 1 / Math.pow(Math.pow(Math.abs(c), 2.5) + Math.pow(Math.abs(s_), 2.5), 1 / 2.5);
+      s.push(c * r * e * hw, s_ * r * e * hh, c * r * e * hw, s_ * r * e * hh);
+    }
+    return s;
+  };
+  if (plate === 'star') steps.push(
+    (p) => void p.solid(spikes(1), TOMATO, 10, { shade: 0.3 }), (p) => void p.fill(spikes(0.87), PAPER, { under: null, slip: 0.4 }), (p) => void p.solid(spikes(0.83), SUNFLOWER, 4, { shade: 0.55, slip: 0.4 }),
+  );
+  steps.push((p) => {
     if (plate === 'brush') {
       // Three strokes of a wide brush.
       for (const [y, x0, x1, t] of [[-0.42, -0.84, 0.72, 0.4], [0.02, -0.92, 0.92, 0.46], [0.46, -0.74, 0.87, 0.4]] as const) {
@@ -475,22 +519,6 @@ function word(at: PicAtlas<string>, text: string, { color, size, plate }: WordSt
       p.solid(rrect(-hw + 40, y - 20, hw * 2 - 80, 38, 18), PAPER, 7.5, { shade: 0.6 });
       p.line([-hw + 62, y - 7, 0, y - 9, hw - 90, y - 7], 4, { color: mix(PAPER, INK, 0.3), ends: [0.3, 0.3] });
       p.line([hw - 70, y + 6, hw - 62, y - 1, hw - 70, y - 7, hw - 78, y - 1, hw - 71, y + 3], 3.6);
-    } else if (plate === 'star') {
-      const spikes = (k: number): number[] => {
-        const s: number[] = [];
-        const n = 20;
-        for (let i = 0; i < n * 2; i++) {
-          const a = ((i + 0.3 * noise1(i * 1.9, 6)) / (n * 2)) * Math.PI * 2;
-          const r = (i % 2 ? 0.7 : 0.94 + 0.07 * noise1(i * 1.3, 9)) * k;
-          // Fuller than an ellipse, so that the word fits.
-          const c = Math.cos(a);
-          const s_ = Math.sin(a);
-          const e = 1 / Math.pow(Math.pow(Math.abs(c), 2.5) + Math.pow(Math.abs(s_), 2.5), 1 / 2.5);
-          s.push(c * r * e * hw, s_ * r * e * hh, c * r * e * hw, s_ * r * e * hh);
-        }
-        return s;
-      };
-      p.solid(spikes(1), TOMATO, 10, { shade: 0.3 }).fill(spikes(0.87), PAPER, { under: null, slip: 0.4 }).solid(spikes(0.83), SUNFLOWER, 4, { shade: 0.55, slip: 0.4 });
     }
     // Without a backing it needs a white edge, to stand before anything.
     if (plate === 'none') {
@@ -506,6 +534,8 @@ function word(at: PicAtlas<string>, text: string, { color, size, plate }: WordSt
     }
     const y = cap / 2 + (plate === 'tin' ? 14 * k : 0);
     p.text(text, 0, y, size, color, { outline: Math.max(5, size * 0.062), shadow: size * 0.07, slip: 0.4 });
+  }, (p) => {
+    const y = cap / 2 + (plate === 'tin' ? 14 * k : 0);
     // Halftone in the lower part of the letters: painted aside, because it may only cover the letters.
     const box = [-hw, y - cap - 8, hw * 2, cap + 30] as const;
     const aside = sheet(box[2], box[3], p.scale, -box[0], -box[1]);
@@ -513,7 +543,7 @@ function word(at: PicAtlas<string>, text: string, { color, size, plate }: WordSt
     aside.p.g.globalCompositeOperation = 'source-atop';
     aside.p.tone(poly(-hw, y - cap - 8, hw, y - cap - 8, hw, y + 22, -hw, y + 22), toned(color), (_x, yy) => 0.62 * Math.max(0, (yy - y + cap * 0.62) / cap));
     p.g.drawImage(aside.canvas, box[0], box[1], aside.canvas.width / p.scale, aside.canvas.height / p.scale);
-    p.flecks(-hw, -hh, hw * 2, hh * 2, 0.35);
-  }, 0.78);
+  }, (p) => void p.flecks(-hw, -hh, hw * 2, hh * 2, 0.35));
+  at.add(`w:${text}`, [-hw - m, -hh - m, hw + m, hh + m], steps, 0.78);
   return [w, cap];
 }

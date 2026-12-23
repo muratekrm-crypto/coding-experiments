@@ -332,9 +332,14 @@ test('band: pulling away ends the tune at once and goes for a ride', () => {
   const at = r.t, n = r.ctx.started.length;
   r.music.payout();
   r.run(1.3);
-  const starts = r.ctx.started.slice(n).filter((x) => !x.revoked).map((x) => x.start0 - at);
+  const ROLL = /^(dum|tek|ka|tap|shake|shiver|slap)$/;
+  const sent = r.ctx.started.slice(n).filter((x) => !x.revoked);
+  const starts = sent.filter((x) => x.buffer && !ROLL.test(takeOf(x.buffer))).map((x) => x.start0 - at);
   assert.ok(Math.min(...starts) < 0.33 && Math.max(...starts) < 1.05, `${Math.min(...starts)} to ${Math.max(...starts)}`);
   r.run(5);
+  const all = r.ctx.started.slice(n).filter((x) => !x.revoked).map((x) => x.start0 - at).sort((a, b) => a - b);
+  const gap = Math.max(...all.slice(1).map((t, i) => t - all[i]!));
+  assert.ok(gap < 0.65, `the drum rolls on into the next tune, longest gap ${gap.toFixed(2)} s`);
   assert.equal(r.music.stats().section, 'ride');
   near(r.audio.tuning.steps[2]!, 3.85, 1e-9);
   near(r.audio.tuning.steps[6]!, 10.86, 1e-9, 'coins ring in the mode of the ride');

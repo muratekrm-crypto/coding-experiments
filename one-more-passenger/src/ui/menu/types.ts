@@ -1,0 +1,37 @@
+import type { Settings } from '../../game/settings.ts';
+
+/** Amounts are 0..1. */
+export type MenuSettings = Settings;
+
+/** What the menu shows when it opens. It works on a copy of the settings: changes come through `MenuCalls.change`. */
+export interface MenuModel {
+  settings: Readonly<MenuSettings>;
+  trips: number;
+  /** Seconds played. */
+  seconds: number;
+  /** Most people on board so far. */
+  best?: number;
+}
+
+/**
+ * hover: another thing has the focus. press: a button gives way. switch: a lever falls over. turn: a knob clicks on by one step,
+ * `k` = its new value 0..1. tear: paper is being torn, `k` = how far. open, close: the visor. no: refused. yes: it worked.
+ */
+export type MenuSound = 'open' | 'close' | 'hover' | 'press' | 'switch' | 'turn' | 'tear' | 'no' | 'yes';
+
+export interface MenuCalls {
+  /** The player wants to go on. The menu has closed itself already. */
+  resume?: () => void;
+  change?: <K extends keyof MenuSettings>(key: K, value: MenuSettings[K]) => void;
+  /** The save as text. */
+  exportSave?: () => string;
+  /** Is this text a good save? null, or why not, in words for the player. Must change nothing. */
+  checkSave?: (text: string) => string | null;
+  /** Replace the game by this save. Only after `checkSave` said null and the player said yes. null, or why it failed. */
+  loadSave?: (text: string) => string | null | void;
+  /** Throw everything away and begin again. The player has held the button for two seconds. */
+  startOver?: () => void;
+  sound?: (name: MenuSound, k?: number) => void;
+}
+
+export type MenuSpot = 'knob' | 'switch' | 'button' | 'text';

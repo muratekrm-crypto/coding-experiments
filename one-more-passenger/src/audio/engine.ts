@@ -112,7 +112,7 @@ export class AudioEngine {
   /** The music has its own door out, so that a menu may keep it. */
   private band: GainNode | null = null;
   private out: GainNode | null = null;
-  private readonly volumes: Record<VolumeId, number> = { master: 0.8, effects: 1, crowd: 1, music: 1, ui: 1 };
+  private readonly volumes: Record<VolumeId, number> = { master: 1, effects: 1, crowd: 1, music: 1, ui: 1 };
   private readonly voices = new Set<Playing>();
   private readonly lastTake = new Map<TakeName, number>();
   private readonly starters: ((ctx: BaseAudioContext) => void)[] = [];
@@ -279,9 +279,9 @@ export class AudioEngine {
     return this.volumes[id];
   }
 
-  /** 0..1, as on a slider: half way sounds half as loud. */
+  /** 1 = as it was mixed; as on a slider, half of that sounds half as loud. Up to 1.3 (+4.5 dB) for those who want more. */
   setVolume(id: VolumeId, v: number): void {
-    this.volumes[id] = clamp(v);
+    this.volumes[id] = clamp(v, 0, 1.3);
     if (!this.ctx) return;
     const node = id === 'master' ? this.out! : this.strips![id].volume;
     node.gain.setTargetAtTime(this.volumes[id] ** 1.7, this.now, 0.02);

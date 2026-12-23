@@ -44,6 +44,7 @@ export function look(w: World, bus: Bus): Live {
   let people = heads(bus.riders);
   let load = room(bus.riders);
   tally.times('room', 1 + FEEL.patch.room * bus.patches);
+  for (const act of w.acts) for (const m of act.content.milestones) if (m.room && state.best >= m.at) tally.times('room', m.room);
   for (const act of w.acts) {
     const layer = w.layer(act);
     if (act.effects) effects.push(...act.effects(w, layer, bus));

@@ -110,6 +110,8 @@ export class Container {
   inflate = 0;
   /** Mean pressure on the whole shell, smoothed. */
   overall = 0;
+  /** Which node each corner of the spec is at, or will be at once a change of shape is over. */
+  readonly corners: number[] = [];
   /** True after a burst, until `mend()`: nothing touches the shell. */
   broken = false;
 
@@ -156,6 +158,8 @@ export class Container {
     this.dent = 60;
     for (const q of spec.corners) this.dent = Math.min(this.dent, Math.max(8, 0.7 * (q.round ?? 30)));
     path.sample(n, this.toX, this.toY, this.toS);
+    this.corners.length = 0;
+    for (const q of spec.corners) this.corners.push(Math.round(path.nearest(q.x, q.y, n)) % n);
 
     const old = this.openings.splice(0);
     for (const o of spec.openings ?? []) {

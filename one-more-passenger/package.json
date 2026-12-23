@@ -12,7 +12,8 @@
     "test": "node tools/test.mjs",
     "check": "npm run typecheck && npm run test",
     "shot": "node tools/shot.mjs",
-    "verify": "node tools/verify.mjs"
+    "verify": "node tools/verify.mjs",
+    "play": "node tools/play/run.mjs"
   },
   "dependencies": {
     "pixi.js": "8.24.0"

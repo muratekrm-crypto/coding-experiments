@@ -460,7 +460,8 @@ export const PICTURES: Readonly<Record<string, PartPicture>> = {
   'change-tray': { hang: hung(tray, -50, 56, 50, 53), bolt: { box: [-46, -46, 62, 26], draw: at(4, -56, 0.72, tray, 0.1) } },
   'running-board': {
     hang: hung((p) => { shoe(p, -22, 80, TOMATO, PAPER); shoe(p, 12, 79, DEEP, SUNFLOWER); board(p, 58, 80); }, -42, 48, 42, 48),
-    bolt: { box: [-176, -10, 176, 66], draw: (p) => { board(p, 160, 38); } },
+    // Along the rear half of the skirt, where one can see who stands on it.
+    bolt: { anchor: 'skirt.rear', box: [-96, -10, 256, 66], draw: (p) => { p.g.save(); p.g.translate(80, 0); board(p, 160, 38); p.g.restore(); } },
   },
   'tip-jar': { hang: hung(jar, -27, 28, 27, 28), bolt: { box: [-150, -62, -84, 14], draw: at(-117, -73, 0.7, jar) } },
   'wide-door': {

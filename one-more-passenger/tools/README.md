@@ -6,6 +6,7 @@ npm run build -- proto     src/<name>/main.ts → dist/<name>.html
 npm run dev                rebuild on change (readable code); also `-- proto`
 npm run check              types + unit tests; `npm test -- rng` runs only matching files
 npm run verify             smoke test of the built page: errors, CSP, sandbox, same bytes twice, holds, sizes, lost GPU
+npm run play               plays the built game by mouse and keyboard; `-- rough keep` runs only these
 npm run shot -- --help     pictures
 ```
 
@@ -40,6 +41,31 @@ Also: `mouse.up / click / hold(x, y, ms) / drag(x0, y0, x1, y1, ms) / wheel(d)`,
 `eval(fn, arg)`, `startStrip()` for frames at uneven moments, `pageShot()` when DOM elements must show.
 As a module: `import { withGame, openGame, launch } from './shot.mjs'`; the options are listed above `openGame`.
 Share one `launch()` browser between pages: starting it is the slow part.
+
+## Playing: `tools/play`
+
+`npm run play [-- names]`, or one with its variables: `SEED=5 SECONDS=90 npm run shot -- --scenario tools/play/newcomer.mjs`.
+Pictures go to `shots/t17/play/`.
+
+| Scenario | Who plays | Fails when |
+|---|---|---|
+| `start` | opens the page in real time; then without WebGL, and with a failure on the way | nothing painted at once, a long freeze, no message |
+| `newcomer` | reads nothing, has no ear, pokes about (SEED, SECONDS) | no pop in 15 s, no fares in 2 min, more than 8 lines of chalk |
+| `evening` | shoves on the beat, buys by mouse (SEED, TRIPS, BEST) | a long wait between trips; a click on a tag buys nothing |
+| `bursts` | overdoes it, at four sizes; saves the bus in the scream (SIZES) | the door stays shut; no reason given; somebody stays lying there |
+| `keep` | loads the page again in every phase; broken saves; no storage; hand-over | something is lost, or it does not go on |
+| `rough` | new window sizes mid-shove, lost focus, let go outside, hidden tab | a hand is stuck; something is outside of the picture |
+| `menu` | turns every knob, lever and paper on the visor | a setting does not arrive; a bad save is taken, a good one is not |
+| `act1` | a bot of `tools/bots` plays the whole act at 8x (BOT, SEED, UNTIL, FROM, SPEED) | picture and rules differ in any frame; refused commands; things pile up |
+
+Two more only measure, and are not in `npm run play`: `cost` (ms of a frame by section, mean and worst, at SIZES aboard) and `listen`
+(the real game's sound, rendered in step with the clock into a WAV and a picture, with the loudness of every part of a trip; MIX, KNOBS).
+
+`lib.mjs` has the hands (`shove`, `mash`, `pull`, `buy`) and `sameBus`; `bots.mjs` brings any bot into the page.
+The game adds to `state()`: `game crowd hand sound hud lessons scene gadgets debut finale menu settings cost pilot`; to `do()`:
+`give(money)`, `reach(most aboard, seed)` (played by the rules alone, then shown), `part(id, levels)`, `forget(kind)` (they make their
+entrance again), `save()`, `load(text)`, `play(bot)`, `measure(true)` (ms by section in `state().cost`), `census()`, `hear([names])` (only
+these sounds from now on).
 
 ## `window.__omp`
 

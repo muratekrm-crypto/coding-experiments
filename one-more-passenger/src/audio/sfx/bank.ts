@@ -1,4 +1,5 @@
 import { Rng } from '../../engine/rng.ts';
+import { clap } from '../music/drums.ts';
 import * as body from './body.ts';
 import { dB, peak, SR, VOICE_SR, type Slow } from './dsp.ts';
 import { loudness } from './loudness.ts';
@@ -53,6 +54,7 @@ export const RECIPES = {
   dab: { n: 3, make: (r) => body.dab(r) },
   press: { n: 2, make: (r) => body.button(r, false) },
   release: { n: 2, make: (r) => body.button(r, true) },
+  clap: { n: 5, make: (r) => clap(r) },
   // The crowd
   calm: { n: 16, sr: VOICE_SR, make: (r, i) => phrase(r, SPEAKERS[SPEAKER_IDS[i % 8]!], 0) },
   air: { n: 1, loop: true, make: (r) => tones.air(r) },

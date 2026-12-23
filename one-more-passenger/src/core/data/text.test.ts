@@ -12,7 +12,7 @@ const parts: readonly PartDef[] = ACT1.parts;
 
 /** The longest line of each export, by where it goes: bubble 28, button 14, note 60, paint on the picture less. */
 const LONGEST: Readonly<Record<keyof typeof text, number>> = {
-  WHY: 60, WHY_TIP: 60, NO: 28, BARKS: 28, KIND_BARKS: 28, DRIVER: 28, CRAM: 12, STREAK: 12, TITLE: 28, BUTTON: 14, SETTING: 14, MENU: 60,
+  WHY: 60, WHY_TIP: 60, NO: 28, BARKS: 28, KIND_BARKS: 28, DEBUT: 48, DRIVER: 28, CRAM: 12, STREAK: 12, SHOUT: 12, HAGGLE: 28, AFTER: 28, TITLE: 28, BUTTON: 14, SETTING: 14, MENU: 60,
   ERROR: 60, PROMPT: 60, SIGNS: 24, BAND: 24, ROAD: 28,
 };
 
@@ -59,7 +59,7 @@ test('nothing is said twice', () => {
 });
 
 test('every cause the core can report has a line that names it', () => {
-  for (const reason of REASONS) assert.ok(text.WHY[reason], reason);
+  for (const reason of REASONS) assert.ok(text.WHY[reason].length >= 2, reason);
   // What `tip` can be in Act I besides 'shove' and 'lean', which the reason tells: the crowd itself, and whoever jolts the bus.
   const jolts = [...kinds, ...parts].filter((x) => x.effects?.some((e) => e.type === 'hiccup')).map((x) => x.id);
   assert.ok(jolts.length > 0);

@@ -94,7 +94,8 @@ export class GameApp {
       loadTextures.config.preferCreateImageBitmap = false;
     }
     const renderer = await autoDetectRenderer({
-      preference: 'webgl',
+      // In a list, because a single word is only a wish: without WebGL Pixi would then draw on a flat canvas, and none of our ink works there.
+      preference: ['webgl'],
       preferWebGLVersion: 2,
       width: 16,
       height: 16,

@@ -112,7 +112,8 @@ try {
   const MAIN = ['pop', 'thud', 'burst', 'fanfare', 'total', 'horn', 'raspberry', 'scream'];
   for (const sound of MAIN) main += (await audio.render({ sound }, { full: false })).report.lufs / MAIN.length;
   const under = main - band.report.lufs;
-  say(under > 6 && under < 9, 'the whole band lies 6 to 9 LU under the main effects', `${f1(under)} LU; effects ${f1(main)}, band ${f1(band.report.lufs)} LUFS`);
+  // Near enough to be the clock that one pushes by, far enough to leave the pop on top.
+  say(under > 4 && under < 7, 'the whole band lies 4 to 7 LU under the main effects', `${f1(under)} LU; effects ${f1(main)}, band ${f1(band.report.lufs)} LUFS`);
   say(both.load.nodes < 500 && music.load.nodes < 200, 'nodes and work are bounded', `music ${music.load.nodes}, with effects ${both.load.nodes}, left ${both.load.left}, ${Math.round(music.load.cost)} ms per second of music`);
 } finally {
   await audio.close();

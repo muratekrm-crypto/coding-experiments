@@ -59,6 +59,8 @@ export interface Milestone {
   at: number;
   /** For the road sign. What waits there, the goal finds out by itself. */
   name: string;
+  /** From then on the body holds this many times more. The last one of an act splits the seams. */
+  room?: number;
 }
 
 /** The anchors of the bus art, the body as a whole, and the hand. */

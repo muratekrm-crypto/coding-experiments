@@ -1,0 +1,434 @@
+import { Container } from 'pixi.js';
+import type { Command, Game, GameEvent, Refusal } from '../core/index.ts';
+import { HandView, type HandPose } from '../render/hand.ts';
+import { INSIDE, type Opening, type Pusher } from '../squeeze/index.ts';
+import type { Person } from './crowd.ts';
+import type { Spot, Stage } from './stage.ts';
+
+type Mode =
+  | 'free'
+  /** Pulls somebody to the opening. */
+  | 'lift'
+  /** Carries them through the air. */
+  | 'carry'
+  | 'press'
+  /** Lets go: goes in after them. */
+  | 'follow';
+
+/** What lies under a free hand, for its shape. */
+export type Over = 'cord' | 'part' | 'pause' | 'thing' | null;
+
+const FORCE = 2.6;
+const RADIUS = 30;
+
+/**
+ * The player's hand: turns presses into commands, and shows what the core says about whoever is in it. The rule of the prototype stays:
+ * a press is seen in the very next frame, before anybody has thought about it.
+ */
+export class Hand {
+  readonly view = new Container({ label: 'hands' });
+  /** On the screen. */
+  readonly at: Spot = { x: 430, y: 560 };
+  /** What the pointer is over; whoever owns the signs says so. */
+  over: Over = null;
+  /** The menu is open: there is nothing to shove, only to point at. */
+  points = false;
+  /** The cord is being pulled. */
+  pulls = false;
+  mode: Mode = 'free';
+  /** Openings that arrow keys have chosen. */
+  hole = 'door';
+  onRefusal: (why: Refusal) => void = () => {};
+  private readonly push: Pusher;
+  private readonly draw = new HandView();
+  /** The one that is bought: it brings the next in line along. */
+  private readonly other = new HandView();
+  private readonly helper = { x: -300, y: 900, on: 0, sweep: 9 };
+  private who: Person | null = null;
+  private t = 0;
+  private down = false;
+  private byKey = false;
+  private dragged = false;
+  private readonly from: Spot = { x: 0, y: 0 };
+  private drawn = false;
+  private seen = false;
+  private readonly now = { x: -200, y: 700, dx: 0, dy: 0, busy: false };
+  /** Seconds since the pointer moved: a hand that nobody holds goes to the door by itself. */
+  private idle = 99;
+  private strain = 0;
+
+  constructor(
+    private readonly stage: Stage,
+    private game: Game,
+    private readonly give: (c: Command) => Refusal | null,
+  ) {
+    this.push = stage.crowd.world.addPusher({ radius: RADIUS, force: FORCE });
+    this.view.addChild(this.other.view, this.draw.view);
+  }
+
+  reset(game: Game): void {
+    this.game = game;
+    this.finish();
+    this.down = false;
+  }
+
+  get busy(): boolean {
+    return this.mode !== 'free' && this.mode !== 'follow';
+  }
+  /** Where it was drawn last, on the screen. */
+  get shown(): Spot {
+    return this.now;
+  }
+  /** Who is in it, and how flat: for faces and voices. */
+  get guest(): Person | null {
+    return this.who;
+  }
+  get held(): boolean {
+    return this.down;
+  }
+
+  private opening(id = this.hole): Opening {
+    const { crowd } = this.stage;
+    return crowd.opening(id) ?? crowd.opening('door')!;
+  }
+
+  // ------------------------------------------------------------------------------------------------------------------- input
+
+  move(x: number, y: number): void {
+    this.at.x = x;
+    this.at.y = y;
+    this.idle = 0;
+    this.seen = true;
+  }
+
+  leave(): void {
+    this.idle = 99;
+  }
+
+  /** The button goes down at the pointer, or a key without a place. Returns false when there was nothing to take. */
+  press(byKey = false): boolean {
+    if (this.down) return false;
+    const { stage, game } = this;
+    const { bus } = game;
+    let person: number | undefined;
+    let opening: string | undefined;
+    const p = stage.toRoom(this.at.x, this.at.y);
+    if (byKey) opening = this.hole;
+    else {
+      const at = this.seek(p, 1);
+      const who = stage.crowd.pick(p.x, p.y);
+      if (who && who !== stage.crowd.guest && who.role === 'queue') person = who.id;
+      else if (at && at !== 'door') opening = at;
+      else if (!who && p.x > stage.crowd.body.rear + 230) return false;
+      this.hole = 'door';
+    }
+    if (bus.phase === 'pull' || bus.phase === 'ride' || bus.phase === 'burst') return false;
+    return this.begin(person, opening, byKey);
+  }
+
+  /** Take somebody: this one, or the next in line. */
+  begin(person: number | undefined, opening: string | undefined, byKey: boolean): boolean {
+    if (this.down) return false;
+    this.byKey = byKey;
+    const no = this.give({ type: 'beginShove', person, opening });
+    if (no) {
+      this.onRefusal(no);
+      return false;
+    }
+    this.down = true;
+    this.dragged = false;
+    this.from.x = this.at.x;
+    this.from.y = this.at.y;
+    return true;
+  }
+
+  release(): void {
+    if (!this.down) return;
+    this.down = false;
+    this.give({ type: 'endShove' });
+  }
+
+  /** Arrow keys: the next opening. */
+  choose(by: number): void {
+    const holes = this.game.live().openings;
+    const i = Math.max(0, holes.indexOf(this.hole));
+    this.hole = holes[(i + by + holes.length) % holes.length]!;
+    if (this.down && this.byKey) this.give({ type: 'aim', opening: this.hole });
+  }
+
+  /** The opening at a place: their own one keeps hold a little longer. */
+  private seek({ x, y }: Spot, reach = 1): string | null {
+    let best: string | null = null;
+    let least = 1;
+    for (const o of this.stage.crowd.world.container!.openings) {
+      const along = Math.abs((x - o.cx) * -o.ny + (y - o.cy) * o.nx);
+      const out = (x - o.cx) * o.nx + (y - o.cy) * o.ny;
+      const own = o.id === this.hole && this.who ? 0.75 : 1;
+      const d = Math.hypot(along / (Math.max(70, o.gap * 0.85) * reach), (out < 0 ? out * 0.55 : out) / (150 * reach)) * own;
+      if (d < least) {
+        least = d;
+        best = o.id;
+      }
+    }
+    return best;
+  }
+
+  // -------------------------------------------------------------------------------------------------------------- the core says
+
+  note(e: GameEvent): void {
+    if ('level' in e && e.level !== 0) return;
+    const { crowd } = this.stage;
+    switch (e.type) {
+      case 'took': {
+        this.finish();
+        const who = crowd.person(e.party.id);
+        if (!who) return;
+        this.who = who;
+        this.hole = e.opening;
+        const b = who.bean;
+        const o = this.opening();
+        const { push } = this;
+        push.only = b.id;
+        push.force = FORCE;
+        push.angle = Math.atan2(-o.ny, -o.nx);
+        push.place(b.x + o.nx * (b.a + 4), b.y + o.ny * (b.a + 4));
+        // Seen in the very next frame: the back flattens under the palm, the neighbours look up.
+        crowd.world.kick(b.id, -o.nx * 260, -o.ny * 260 - 20, 0.6);
+        crowd.acting.happen(crowd.inside, o.cx, o.cy, 210, 'squeezed', 0.5);
+        const near = Math.hypot(b.x - (o.cx + o.nx * (30 + b.a * 0.85)), b.y - o.cy) < 75;
+        this.go(near && e.reach < 0.05 ? 'press' : 'lift');
+        break;
+      }
+      case 'aimed':
+        if (!this.who) return;
+        if (e.opening === null) this.go('carry');
+        else {
+          this.hole = e.opening;
+          this.go('lift');
+        }
+        break;
+      case 'putBack':
+        this.finish();
+        break;
+      case 'shoved':
+        if (e.shove.by !== 'you') return;
+        if (e.shove.parties.length > 1) this.helper.sweep = 0;
+        this.push.force = FORCE * 1.6;
+        if (this.who) this.go('follow');
+        break;
+      case 'phase':
+        if (e.phase !== 'board' && this.mode === 'follow') this.finish();
+        break;
+      default:
+    }
+  }
+
+  private go(mode: Mode): void {
+    this.mode = mode;
+    this.t = 0;
+    if (mode === 'press') this.stage.crowd.world.release(this.who!.bean.id);
+    if (mode === 'lift' || mode === 'press') this.drawn = true;
+    this.push.on = mode === 'press' || mode === 'follow';
+  }
+
+  private finish(): void {
+    this.who = null;
+    this.mode = 'free';
+    this.push.on = false;
+    this.push.only = -1;
+    this.drawn = false;
+  }
+
+  // -------------------------------------------------------------------------------------------------------------------- time
+
+  step(dt: number): void {
+    const { stage, push } = this;
+    const { crowd } = stage;
+    const { world } = crowd;
+    this.t += dt;
+    const { palm } = crowd;
+    const free = this.game.bus.phase === 'board' && !this.busy && this.over === null && this.seen;
+    if (free) this.feel(dt);
+    else palm.on = false;
+    const { who } = this;
+    if (!who) return;
+    const hand = this.game.bus.hand;
+    const b = who.bean;
+    if (this.down && !this.byKey && this.mode !== 'follow') this.steer();
+    const o = this.opening();
+    const [dx, dy] = [-o.nx, -o.ny];
+    const back = b.a + push.radius - 14;
+    if (this.mode === 'lift') {
+      // To the place before the opening, as fast as the core counts.
+      world.grab(b.id, o.cx + o.nx * (b.a + 22), o.cy + o.ny * (b.a + 22), 4.2);
+      if (!hand || hand.reach <= 0.012) {
+        push.angle = Math.atan2(dy, dx);
+        push.place(b.x + o.nx * (b.a + 8), b.y + o.ny * (b.a + 8));
+        this.go('press');
+      }
+    } else if (this.mode === 'carry') {
+      const p = stage.pointer;
+      world.grab(b.id, p.x, p.y + b.a * 0.8, 3.2);
+    } else if (this.mode === 'press') {
+      const charge = this.game.charge;
+      const e = -0.95 + 0.75 * charge;
+      push.moveTo(o.cx + dx * (e * b.a - back), o.cy + dy * (e * b.a - back) + 2);
+      who.mood = charge > 0.55 ? 'crushed' : 'squeezed';
+    } else if (this.mode === 'follow') {
+      push.moveTo(o.cx - dx * 6, o.cy - dy * 6);
+      if (this.t > 0.42 || !who.entry || who.bean.layer === INSIDE) this.finish();
+    }
+    if (this.mode === 'lift' || this.mode === 'carry') who.mood = 'shocked';
+  }
+
+  /** How far the hand leans on the bus, for its springs. */
+  get lean(): number {
+    if (this.mode !== 'press') return 0;
+    return 5 * this.game.charge * -this.opening().nx;
+  }
+
+  /** As long as the button is down the pointer says where to. */
+  private steer(): void {
+    const { stage } = this;
+    if (!this.dragged) {
+      if (Math.hypot(this.at.x - this.from.x, this.at.y - this.from.y) < 48) return;
+      this.dragged = true;
+    }
+    const at = this.seek(stage.pointer);
+    if (at === (this.mode === 'carry' ? null : this.hole)) return;
+    this.give({ type: 'aim', opening: at });
+  }
+
+  /** The palm goes where the pointer goes, and those who wait feel it. */
+  private feel(dt: number): void {
+    const { crowd, pointer } = this.stage;
+    const { palm, world } = crowd;
+    if (!palm.on) palm.place(pointer.x, pointer.y);
+    palm.on = true;
+    const dx = pointer.x - palm.x;
+    const dy = pointer.y - palm.y;
+    // Left to its own spring, a gentle pusher is also a slow one and never arrives.
+    const k = Math.min(1, (2600 * dt) / Math.max(1, Math.hypot(dx, dy)));
+    palm.place(palm.x + dx * k, palm.y + dy * k);
+    palm.vx = (dx * k) / dt;
+    palm.vy = (dy * k) / dt;
+    for (const p of crowd.people.values()) {
+      if (p.role !== 'queue' || p === crowd.guest) continue;
+      const b = p.bean;
+      // Whoever feels the hand gives way and only then walks back to their place.
+      b.pace = Math.hypot(palm.x - b.x, palm.y - b.y) < b.a + palm.radius + 8 ? 90 : 420;
+    }
+  }
+
+  // -------------------------------------------------------------------------------------------------------------------- view
+
+  /** What the hand does, on the screen. After the bus has moved. */
+  private pose(): HandPose | null {
+    const { stage, push, who } = this;
+    const size = stage.scale;
+    // In the menu it is the pointer, whatever it was doing before; time stands still for everything else.
+    if (!who || this.mode === 'free' || this.points) return null;
+    const b = who.bean;
+    if (this.mode === 'carry' || this.mode === 'lift') {
+      const s = stage.seeStreet(b.x + Math.sin(b.tilt) * b.a * 0.8, b.y - b.a * 1.12);
+      return { x: s.x, y: s.y, gesture: 'grab', angle: 0.35, scale: 0.86 * size };
+    }
+    const c = Math.cos(push.angle);
+    const n = Math.sin(push.angle);
+    const s = stage.see(push.x + c * (push.radius - 6), push.y + n * (push.radius - 6));
+    const charge = this.game.charge;
+    const effort = this.mode === 'press' ? charge * (0.25 + 0.75 * Math.min(1, this.game.live().fill)) : 0;
+    return { x: s.x, y: s.y, gesture: effort > 0.45 ? 'strain' : 'push', press: this.mode === 'press' ? 0.35 + 0.6 * charge : 0.2, strain: effort, angle: push.angle + 0.05, scale: 0.86 * size };
+  }
+
+  private idlePose(): HandPose {
+    const { stage } = this;
+    const { crowd } = stage;
+    const size = Math.max(0.98, stage.scale) * 0.82;
+    // Without a mouse it waits behind the next one in line.
+    const rests = this.idle > 60 || !this.seen;
+    if (rests && this.points) return { x: 300, y: 1500, gesture: 'point', angle: -0.95, scale: size * 0.8 };
+    if (rests) {
+      const o = this.opening();
+      const s = stage.seeStreet(o.cx + o.nx * 190, o.cy + o.ny * 190);
+      return { x: s.x, y: s.y, gesture: 'open', angle: Math.atan2(-o.ny, -o.nx), scale: size };
+    }
+    const { x, y } = this.at;
+    // It points from below, so that the arm does not lie on the words.
+    if (this.points) return { x, y, gesture: 'point', angle: -0.95, scale: size * 0.8 };
+    if (this.pulls) return { x, y, gesture: 'pull', angle: -0.5, scale: size };
+    if (this.over === 'cord') return { x, y, gesture: 'grab', angle: -0.5, scale: size };
+    if (this.over) return { x, y, gesture: 'point', angle: this.over === 'part' ? -1.2 : -0.8, scale: size * 0.86 };
+    const over = crowd.pick(stage.pointer.x, stage.pointer.y, 6);
+    if (this.game.bus.phase !== 'board') return { x, y, gesture: 'open', angle: 0, scale: size };
+    if (over && over === crowd.guest) return { x, y, gesture: 'push', angle: 0.05, press: 0.1, scale: size };
+    return { x, y, gesture: over ? 'grab' : 'open', angle: 0, scale: size };
+  }
+
+  frame(dt: number): void {
+    this.idle += dt;
+    const s = this.now;
+    const h = this.pose();
+    const pose = h ?? this.idlePose();
+    // Between its own way and the pointer's the hand does not jump: the difference melts away in a few frames.
+    if (!!h !== s.busy) {
+      s.busy = !!h;
+      s.dx = s.x - pose.x;
+      s.dy = s.y - pose.y;
+    }
+    const k = Math.pow(2, -dt / 0.022);
+    s.dx *= k;
+    s.dy *= k;
+    s.x = pose.x + s.dx;
+    s.y = pose.y + s.dy;
+    this.strain = pose.strain ?? 0;
+    this.draw.update({ ...pose, x: s.x, y: s.y }, dt);
+    this.second(dt);
+  }
+
+  /** Where the second hand waits: at the edge of the picture, over the heads of the queue. */
+  get rest(): Spot {
+    const { stage } = this;
+    const v = stage.app.visible;
+    return { x: v.x + 66, y: Math.min(v.y + v.height - 200, stage.seeStreet(0, -318).y) };
+  }
+
+  /** While the first hand presses, the second one takes the next in line by the back, and in they go together. */
+  private second(dt: number): void {
+    const { helper: h, stage, game, other } = this;
+    const { bus } = game;
+    const own = !!game.state.parts['second-hand'];
+    other.view.visible = own && !this.points;
+    if (!other.view.visible) return;
+    const size = Math.max(0.98, stage.scale) * 0.8;
+    h.sweep += dt;
+    const door = this.opening();
+    const next = bus.queue.map((p) => stage.crowd.person(p.id)).find((p) => p && p !== this.who && p.role === 'queue');
+    let pose: HandPose;
+    if (h.sweep < 0.3) {
+      // After them, into the opening.
+      const s = stage.see(door.cx + door.nx * 40, door.cy + door.ny * 40 + 30);
+      pose = { x: s.x, y: s.y, gesture: 'push', press: 0.4, angle: Math.atan2(-door.ny, -door.nx), scale: size };
+    } else if (this.mode === 'press' && next) {
+      const b = next.bean;
+      const s = stage.seeStreet(b.x - b.a * 0.9, b.y);
+      pose = { x: s.x, y: s.y, gesture: 'push', press: 0.2 + 0.5 * game.charge, angle: 0.02, scale: size, strain: 0.4 * game.charge };
+      stage.crowd.world.walk(b.id, stage.crowd.body.rear - 150 + 46 * game.charge, 520);
+    } else {
+      // It has seen a perfect one, or it drums with its fingers.
+      const { rest } = this;
+      const happy = bus.trip.streak > 1 && h.sweep < 1.3;
+      const air = 5 * game.breath.air;
+      pose = { x: rest.x, y: rest.y + air, gesture: happy ? 'thumb' : 'open', angle: happy ? -0.1 : 0.16, scale: size * 0.9 };
+    }
+    const k = 1 - Math.pow(2, -dt / (this.mode === 'press' || h.sweep < 0.3 ? 0.035 : 0.09));
+    if (h.x < -200) Object.assign(h, { x: pose.x - 300, y: pose.y });
+    h.x += (pose.x - h.x) * k;
+    h.y += (pose.y - h.y) * k;
+    other.update({ ...pose, x: h.x, y: h.y }, dt);
+  }
+
+  state(): Record<string, unknown> {
+    return { mode: this.mode, hole: this.hole, who: this.who?.id ?? null, down: this.down, over: this.over, x: Math.round(this.now.x), y: Math.round(this.now.y), strain: this.strain, drawn: this.drawn };
+  }
+}

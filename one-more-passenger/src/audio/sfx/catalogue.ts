@@ -38,6 +38,7 @@ const LIST = {
   step: row('Shove', 'shot', 'Footstep', 'One slipper', { size }),
   patter: row('Shove', 'shot', 'Boarding patter', 'People walk in by themselves', { count: num(6, 1, 12, 1), time: num(1, 0.3, 3) }),
   crowd: row('People', 'state', 'Crowd', 'Talks out, breathes in', { people: num(30, 0, 150, 1), mood: num(0) }, 'crowd'),
+  applause: row('People', 'shot', 'Applause', 'For a streak, or for a price that falls', { people: num(8, 1, 40, 1), time: num(0.9, 0.3, 3) }),
   oof: row('People', 'shot', 'Oof', 'Air pushed out', { who }),
   ay: row('People', 'shot', 'Ay!', 'Somebody stood on a foot', { who }),
   hmm: row('People', 'shot', 'Hmm', 'Not convinced', { who }),
@@ -70,6 +71,7 @@ const LIST = {
   cannotAfford: row('Garage', 'shot', 'Cannot afford', 'Tongue click, ih-ih', { who }, 'ui'),
   hover: row('Garage', 'shot', 'Hover', 'Finger on a balloon', {}, 'ui'),
   press: row('Garage', 'shot', 'Button', 'Rubber, in and out', { down: flag(true) }, 'ui'),
+  visor: row('Garage', 'shot', 'Sun visor', 'The pause menu', { what: choice(['open', 'close', 'hover', 'press', 'switch', 'turn', 'tear', 'no', 'yes']), k: num(0.5) }, 'ui'),
   fanfare: row('Garage', 'shot', 'Milestone', 'The street band', { tier: num(1, 1, 3, 1) }),
 } as const satisfies Record<SoundId, Row>;
 

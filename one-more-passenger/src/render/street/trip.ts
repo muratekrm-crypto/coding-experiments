@@ -3,7 +3,7 @@
 /** Lane units from one stop to the next. */
 export const LEG = 5040;
 /** Seconds for `drive` to go from 0 to 1, evenly. The easing is in here, not in the caller. */
-export const TRIP_SECONDS = 3.4;
+export const TRIP_SECONDS = 2.15;
 
 export type TripPhase = 'stopped' | 'pulling' | 'driving' | 'arriving';
 

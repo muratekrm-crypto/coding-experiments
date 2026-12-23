@@ -1,5 +1,5 @@
 import { approach, Spring } from '../engine/spring.ts';
-import { ell, poly, type Painter } from '../render/ink.ts';
+import { arc, ell, poly, type Painter } from '../render/ink.ts';
 import { INK, mix, PAPER, SUNFLOWER, TURQUOISE } from '../render/palette.ts';
 import { KINDS, makeLook, PeopleView, restRing, type Kind, type Look, type PersonDraw } from '../render/people.ts';
 import { widthOf } from './prints.ts';
@@ -69,7 +69,8 @@ export class Sign {
       if (this.flip >= FLIP) this.flip = 0;
     }
     this.bus = Math.max(0, this.bus - dt * 2);
-    this.rolled = approach(this.rolled, this.share, 0.16, dt);
+    // On the open road it never arrives.
+    this.rolled = this.goal?.open ? (this.rolled + dt * 0.07) % 1 : approach(this.rolled, this.share, 0.16, dt);
     this.swing.step(dt);
     this.bounce.step(dt);
     this.peek.step(dt);
@@ -179,7 +180,8 @@ export class Sign {
       }
     }
     const left = Math.max(1, g.at - g.best);
-    const print = desk.prints.get(`goal:${g.id}:${left}`, [-W / 2 - 14, -H / 2 - 14, W / 2 + 34, H / 2 + 16], (p) => paintBoard(p, g, left));
+    const box = [-W / 2 - 14, -H / 2 - 14, W / 2 + 34, H / 2 + 16] as const;
+    const print = g.open ? desk.prints.get(`goal:${g.id}`, box, (p) => paintOpen(p, g.name)) : desk.prints.get(`goal:${g.id}:${left}`, box, (p) => paintBoard(p, g, left));
     t.pic(print, { x: X, y: Y, rot: a, sx: s * sx * zoom, sy: s * zoom });
 
     // Hands over the edge. The board is a print and lies over this batch, so they go in front.
@@ -196,8 +198,9 @@ export class Sign {
     }
     // The tin bus.
     if (sx > 0.9) {
-      const [bx, by] = P(lerp(-W / 2 + 40, W / 2 - 40, clamp01(this.rolled)), ROAD + 9 - Math.abs(Math.sin(desk.time * 22)) * 3 * this.bus);
-      desk.front.pic(art.pic.toy!, { x: bx, y: by, rot: a + 0.02 * Math.sin(desk.time * 3), sx: s * 0.92 });
+      const r = clamp01(this.rolled);
+      const [bx, by] = P(lerp(-W / 2 + 40, W / 2 - 40, r), ROAD + 9 - Math.abs(Math.sin(desk.time * 22)) * 3 * this.bus);
+      desk.front.pic(art.pic.toy!, { x: bx, y: by, rot: a + 0.02 * Math.sin(desk.time * 3), sx: s * 0.92 * (g.open ? clamp01(Math.min(r, 1 - r) * 9) : 1) });
     }
     this.drawPause(desk, P(W / 2 - 26, H / 2 - 4), 48);
   }
@@ -218,17 +221,30 @@ export class Sign {
 /** Where people look over the board. */
 const PEEK_X = 58;
 
+/** No number any more: the sun at the end of the road. */
+function paintOpen(p: Painter, name: string): void {
+  const [x1, y0] = [W / 2, -H / 2];
+  paintTin(p);
+  const [sx, sy] = [x1 - 54, 33];
+  const sun = arc(sx, sy, 32, 32, Math.PI, Math.PI * 2, 9);
+  for (let i = 0; i < 7; i++) {
+    const a = Math.PI * (1.06 + 0.147 * i);
+    p.line([sx + Math.cos(a) * 38, sy + Math.sin(a) * 38, sx + Math.cos(a) * 49, sy + Math.sin(a) * 49], 4.6, { color: SUNFLOWER, ends: [1, 0.4] });
+  }
+  p.solid([...sun, sx + 32, sy, sx - 32, sy], SUNFLOWER, 4.5, { shade: 0.6 });
+  // In two lines, of which the second is short: the sun has the rest.
+  const words = name.split(' ');
+  const half = Math.ceil(words.length / 2);
+  [words.slice(0, half).join(' '), words.slice(half).join(' ')].forEach((line, i) => {
+    const size = Math.min(40, (40 * (W - 136)) / widthOf(line, 40, 'Tabela Display'));
+    p.text(line, -W / 2 + 22, y0 + 45 + 39 * i, size, i ? SUNFLOWER : PAPER, { align: 'left', shadow: 3 });
+  });
+  p.flecks(-W / 2, y0, W, H, 0.7);
+}
+
 function paintBoard(p: Painter, g: GoalView, left: number): void {
-  const [x0, x1, y0, y1] = [-W / 2, W / 2, -H / 2, H / 2];
-  const shape = poly(x0, y0 + 2, x1 - 20, y0, x1 + 16, 4, x1 - 22, y1, x0 + 2, y1 - 2);
-  p.solid(shape, TURQUOISE, 7.5, { shade: 0.4 });
-  p.line(poly(x0 + 10, y0 + 12, x1 - 25, y0 + 10, x1 + 3, 4, x1 - 27, y1 - 11, x0 + 12, y1 - 12), 3.6, { closed: true, press: 0, color: PAPER });
-  // Road for the tin bus.
-  const road = poly(x0 + 14, ROAD - 15, x1 - 4, ROAD - 15, x1 - 25, y1 - 13, x0 + 14, y1 - 14);
-  p.fill(road, mix(TURQUOISE, INK, 0.5), { slip: 0, under: null });
-  for (let x = x0 + 24; x < x1 - 40; x += 24) p.line([x, ROAD + 3, x + 12, ROAD + 3], 3, { color: PAPER, ends: [1, 1] });
-  // A flag where the road ends.
-  p.line([x1 - 34, ROAD + 9, x1 - 34, ROAD - 26], 4, { ends: [1, 1] }).fill(poly(x1 - 34, ROAD - 27, x1 - 14, ROAD - 20, x1 - 34, ROAD - 12), SUNFLOWER, { slip: 0.3, under: null }).line(poly(x1 - 34, ROAD - 27, x1 - 14, ROAD - 20, x1 - 34, ROAD - 12), 3, { closed: true, press: 0 });
+  const [x0, x1, y0] = [-W / 2, W / 2, -H / 2];
+  paintTin(p);
   // The number, and how many are missing.
   const number = commas(g.at);
   const more = `${left < 1e4 ? commas(left) : `${Math.round(left / 1000)}K`} more`;
@@ -241,7 +257,21 @@ function paintBoard(p: Painter, g: GoalView, left: number): void {
   const wide = Math.min(1, (x1 - 24 - at) / widthOf(more, 29, 'Tabela Display'));
   p.text(more, at + 4, -14, 29 * wide, SUNFLOWER, { align: 'left', shadow: 2.2 });
   const name = 26 * Math.min(1, (W - 46) / widthOf(g.name, 26));
-  p.text(g.name, x0 + 22, 19, Math.max(24, name), PAPER, { font: 'Tabela Text', align: 'left' });
+  p.text(g.name, x0 + 22, 19, Math.max(20, name), PAPER, { font: 'Tabela Text', align: 'left' });
   for (const [x, y] of [[x0 + 18, y0 + 20], [x1 - 36, y0 + 18]] as const) p.blot(ell(x, y, 3));
   p.flecks(x0, y0, W, H, 0.7);
+}
+
+/** The tin itself, with the road along its foot. */
+function paintTin(p: Painter): void {
+  const [x0, x1, y0, y1] = [-W / 2, W / 2, -H / 2, H / 2];
+  const shape = poly(x0, y0 + 2, x1 - 20, y0, x1 + 16, 4, x1 - 22, y1, x0 + 2, y1 - 2);
+  p.solid(shape, TURQUOISE, 7.5, { shade: 0.4 });
+  p.line(poly(x0 + 10, y0 + 12, x1 - 25, y0 + 10, x1 + 3, 4, x1 - 27, y1 - 11, x0 + 12, y1 - 12), 3.6, { closed: true, press: 0, color: PAPER });
+  // Road for the tin bus.
+  const road = poly(x0 + 14, ROAD - 15, x1 - 4, ROAD - 15, x1 - 25, y1 - 13, x0 + 14, y1 - 14);
+  p.fill(road, mix(TURQUOISE, INK, 0.5), { slip: 0, under: null });
+  for (let x = x0 + 24; x < x1 - 40; x += 24) p.line([x, ROAD + 3, x + 12, ROAD + 3], 3, { color: PAPER, ends: [1, 1] });
+  // A flag where the road ends.
+  p.line([x1 - 34, ROAD + 9, x1 - 34, ROAD - 26], 4, { ends: [1, 1] }).fill(poly(x1 - 34, ROAD - 27, x1 - 14, ROAD - 20, x1 - 34, ROAD - 12), SUNFLOWER, { slip: 0.3, under: null }).line(poly(x1 - 34, ROAD - 27, x1 - 14, ROAD - 20, x1 - 34, ROAD - 12), 3, { closed: true, press: 0 });
 }

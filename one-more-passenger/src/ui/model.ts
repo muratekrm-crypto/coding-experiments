@@ -29,6 +29,8 @@ export interface GoalView {
   /** Who and what waits there, by id. */
   kinds: readonly string[];
   parts: readonly string[];
+  /** There is no number to reach: the sign shows the open road. */
+  open?: boolean;
 }
 
 /** All that the interface knows about the game, once a frame. Plain data; `modelOf` fills it from the getters. */

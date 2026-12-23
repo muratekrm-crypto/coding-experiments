@@ -128,6 +128,7 @@ export const ACT1 = {
     { id: 'pickles', at: 54, name: 'The pickle shop' },
     { id: 'fair', at: 67, name: 'The fair' },
     { id: 'fish', at: 82, name: 'The fish market' },
-    { id: 'hundred', at: 100, name: 'One hundred' },
+    // The seams split and the belly gives: nobody bursts of joy, and there is room to go on.
+    { id: 'hundred', at: 100, name: 'One hundred', room: 1.18 },
   ],
 } as const satisfies Content;

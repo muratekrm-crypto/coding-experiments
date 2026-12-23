@@ -10,6 +10,10 @@ export interface SayOpts {
   loud?: boolean;
   /** Who speaks: a new line of the same one takes the place of the old. */
   who?: string;
+  /** Half the width of the speaker's head: the bubble leaves the face alone. */
+  head?: number;
+  /** The better side: -1 = to the left of the mouth, 1 = to the right. For those who stand next to somebody. */
+  lean?: number;
 }
 
 interface Bubble {
@@ -29,6 +33,7 @@ interface Bubble {
   hold: number;
   size: Spring;
   n: number;
+  face: Rect | null;
 }
 
 const MOST = 3;
@@ -56,9 +61,9 @@ export class Bubbles {
     const lines = wrap(text, loud ? 300 : 290, size, loud ? 'Tabela Display' : undefined);
     const w = Math.max(...lines.map((l) => widthOf(l, size, loud ? 'Tabela Display' : undefined))) + (loud ? 96 : 52);
     const h = lines.length * size * 1.2 + (loud ? 64 : 34);
-    const b: Bubble = { text, lines, loud, who, mx: x, my: y, x, y, w, h, s: this.scale, age: 0, hold: o.hold ?? 1.1 + text.length * 0.045, size: new Spring(0.3, { freq: 4.2, damping: 0.4 }), n: ++this.n };
+    const b: Bubble = { text, lines, loud, who, mx: x, my: y, x, y, w, h, s: this.scale, age: 0, hold: o.hold ?? 1.1 + text.length * 0.045, size: new Spring(0.3, { freq: 4.2, damping: 0.4 }), n: ++this.n, face: o.head ? { x: x - o.head, y: y - o.head * 1.5, width: o.head * 2, height: o.head * 2 } : null };
     b.size.target = 1;
-    this.settle(b);
+    this.settle(b, o.lean ?? 0);
     this.list.push(b);
   }
 
@@ -67,7 +72,7 @@ export class Bubbles {
     for (const b of this.list) b.age = Math.max(b.age, b.hold);
   }
 
-  private settle(b: Bubble): void {
+  private settle(b: Bubble, lean: number): void {
     const { s } = b;
     const [w, h] = [b.w * s, b.h * s];
     const v = this.visible;
@@ -76,10 +81,11 @@ export class Bubbles {
       const x = b.mx + side * w;
       const y = b.my - up * (h / 2 + 34 * s);
       const box = { x: x - w / 2 - 8, y: y - h / 2 - 8, width: w + 16, height: h + 16 };
-      let cost = Math.hypot(x - b.mx, y - b.my) * 0.6 + (up < 0 ? 60 : 0) + 10 * hash(b.n + side);
+      let cost = Math.hypot(x - b.mx, y - b.my) * 0.6 + (up < 0 ? 340 : 0) + 10 * hash(b.n + side) + Math.max(0, 0.3 - side * lean) * Math.abs(lean) * 130;
       const out = Math.max(0, v.x + 10 - box.x) + Math.max(0, box.x + box.width - v.x - v.width + 10) + Math.max(0, v.y + 10 - box.y) + Math.max(0, box.y + box.height - v.y - v.height + 10);
       cost += out * 30;
       for (const r of this.clear) cost += overlap(box, r) * 0.5;
+      if (b.face) cost += overlap(box, b.face) * 0.35;
       for (const o of this.list) if (o.age < o.hold) cost += overlap(box, { x: o.x - (o.w * o.s) / 2, y: o.y - (o.h * o.s) / 2, width: o.w * o.s, height: o.h * o.s }) * 0.3;
       if (cost < least) {
         least = cost;

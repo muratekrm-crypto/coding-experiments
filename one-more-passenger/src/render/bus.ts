@@ -22,6 +22,12 @@ export interface BusPose {
   gaps?: readonly { from: number; to: number; heat?: number }[];
   /** How sore the lips of the door are, 0..1: they swell and go red where too many came in. The same for each gap. */
   doorHeat?: number;
+  /** The good moment, 0..1: all lips swell and light up, as if the bus opened its mouth. */
+  glow?: number;
+  /** The stretch of the skirt for the motto: 0 = at the cab … 1 = at the door. Default: all of it. */
+  motto?: { from: number; to: number };
+  /** The old benches. Default: they are still in. */
+  benches?: boolean;
   /** Where the luggage lies along the roof, 0 = rear … 1 = front (default 0.5), and its size (default 1). */
   rack?: { at: number; size: number };
   /** The leaf of the door, while it stands off the wall: middle, half its height, how it leans, how far it bends. */
@@ -35,6 +41,8 @@ export interface BusPose {
   since?: number;
   /** 0..5 */
   patches?: number;
+  /** The seams have split for good and pink dough swells out between the plates: 0 = no … 1 = at the moment it happens. */
+  rip?: number;
   plate: string;
   /** Units driven so far: turns the wheels. */
   distance?: number;
@@ -106,6 +114,8 @@ export class BusView {
   private blinkAt = 1.6;
   private gone = 0;
   private readonly popped: { x: number; y: number }[] = [];
+  /** Share of the rivets that this crowd has cost so far. */
+  private loss = 0;
 
   constructor(opts: BusOpts = {}) {
     this.art = paintBus(opts.motto ?? 'ROOM FOR ONE MORE');
@@ -309,7 +319,7 @@ export class BusView {
         b.pic(pics.window, { x: q.x, y: q.y + high * 0.36, sx: Math.min(1.25, high / 330) });
       }
       const m = Math.max(1, Math.round(span / 190));
-      for (let i = 0; i < m; i++) {
+      for (let i = 0; i < m && pose.benches !== false; i++) {
         path.at(fb + ((rb - fb) * (i + 0.5)) / m, -2, q);
         b.pic(pics.bench, { x: q.x, y: q.y, sx: 1.1 });
       }
@@ -418,13 +428,14 @@ export class BusView {
     // Luggage first, so that its feet stand behind the edge of the roof.
     const mid = rt + (ft - rt) * (pose.rack?.at ?? 0.5);
     const room = Math.min(1.25, (ft - rt) / 520) * (pose.rack?.size ?? 1);
-    b.bent(pics.rack, 14, 1, (x, y, r) => path.at(mid + x * room, ROOF - 2 - y * room, r));
+    if (room > 0.02) b.bent(pics.rack, 14, 1, (x, y, r) => path.at(mid + x * room, ROOF - 2 - y * room, r));
 
     // Rubber lips on the door: the mouth where everybody goes in.
+    const glow = clamp01(pose.glow ?? 0);
     for (const [s, dir, heat] of lips) {
       const h = Math.min(1, heat);
-      const fat = 1 + 0.42 * h * (1 + 0.12 * Math.sin(t * 13));
-      const color = mix(PINK, TOMATO, h * 0.85);
+      const fat = 1 + 0.42 * h * (1 + 0.12 * Math.sin(t * 13)) + 0.34 * glow;
+      const color = mix(mix(PINK, TOMATO, h * 0.85), SUNFLOWER, glow * 0.92);
       const lip: number[] = [];
       for (let i = 0; i <= 4; i++) {
         path.at(s + dir * i * 9, WALL * 0.5, q);
@@ -436,7 +447,7 @@ export class BusView {
       b.ribbon(lip, [13, 13, 12, 9, 5].map((w) => (WALL * 0.5 + w - 7) * fat + 7), INK);
       b.disc(q.x, q.y, r * fat, color, 0, 0.35);
       b.ribbon(lip, [6, 6, 5, 3, 0].map((w) => (WALL * 0.5 + w) * fat), color, 0, 0.35);
-      b.disc(q.x - 5, q.y - 6, 4.2, PAPER);
+      b.disc(q.x - 5, q.y - 6, 4.2 + 3 * glow, PAPER);
     }
     for (const [a, z] of walls) if (z - a > 60) this.band(b, path, a + 26, z - 26, width, TOMATO);
     for (const s of walls.flatMap(([a, z]) => (z - a > 60 ? [a + 26, z - 26] : []))) {
@@ -458,15 +469,34 @@ export class BusView {
 
     // Seams: closed lines at first, then they gape and only the thread holds.
     const open = ramp(strain, 0.22, 0.95);
+    const rip = Math.max(0, pose.rip ?? 0);
     const gape = (s: number, k: number): void => {
       if (!free(s, 50)) return;
       const w = width(s);
-      const g = 1.6 + open * k * 13;
+      const g = 1.6 + open * k * 13 + rip * (9 + 12 * k);
       const pt = (ds: number, out: number): number[] => {
         path.at(s + ds, out, q);
         return [q.x, q.y];
       };
-      if (g > 3.4) {
+      if (rip > 0.02) {
+        // The belly itself: it was never only metal.
+        const swell = w + rip * (15 + 9 * k) + 2.5 * open * Math.sin(t * 5 + s * 0.05);
+        const wide = g * (1 + 0.35 * rip);
+        const dough = (d: number): number[] => [
+          ...pt(0, w * 0.4), ...pt(-wide * 0.55 - d, w * 0.08 - d), ...pt(-wide * 0.62 - d, w * 0.8), ...pt(-wide * 0.95 - d, w + (swell - w) * 0.45), ...pt(-wide * 0.55, swell * 0.98 + d),
+          ...pt(0, swell + 3 + d), ...pt(wide * 0.55, swell * 0.98 + d), ...pt(wide * 0.95 + d, w + (swell - w) * 0.45), ...pt(wide * 0.62 + d, w * 0.8), ...pt(wide * 0.55 + d, w * 0.08 - d), ...pt(-wide * 0.55 - d, w * 0.08 - d),
+        ];
+        b.area(dough(5.5), INK);
+        b.area(dough(0), PINK, () => 0.24);
+        const shine = [...pt(-wide * 0.5, swell - 5), ...pt(-wide * 0.1, swell - 2)];
+        b.ribbon(shine, 2.6, PAPER);
+        for (let i = 0; i < 2; i++) {
+          const y = w * (0.34 + 0.4 * i);
+          const line = [...pt(-wide - 9, y - 3), ...pt(-wide * 0.4, y + 2), ...pt(wide * 0.4, y - 2), ...pt(wide + 9, y + 3)];
+          b.ribbon(line, 4, INK);
+          b.ribbon(line, 1.8, PAPER);
+        }
+      } else if (g > 3.4) {
         b.area([...pt(-g * 0.35, 0), ...pt(-g * 0.9, w * 0.5), ...pt(-g * 0.6, w), ...pt(g * 0.6, w), ...pt(g * 0.9, w * 0.5), ...pt(g * 0.35, 0)], INK);
         b.area([...pt(-g * 0.1, w * 0.12), ...pt(-g * 0.5, w * 0.5), ...pt(-g * 0.25, w * 0.88), ...pt(g * 0.25, w * 0.88), ...pt(g * 0.5, w * 0.5), ...pt(g * 0.1, w * 0.12)], PINK);
         const n = w > 50 ? 4 : 2;
@@ -485,13 +515,15 @@ export class BusView {
     for (const [f, k] of [[0.07, 0.9], [0.93, 1.1]] as const) gape(fb + (rb - fb) * f, k);
     gape(rt * 0.52, 0.8);
 
-    // Rivets; from half strain on they ping off, always the same ones first.
+    // Rivets; from half strain on they ping off, always the same ones first. What is off stays off until the bus is empty again: it
+    // breathes in many times, but nobody bolts them back on in between.
+    this.loss = strain < 0.25 ? 0 : Math.max(this.loss, ramp(strain, 0.5, 1) * 0.62);
     let off = 0;
     let i = 0;
     for (let s = 46; s < len - 40; s += 41, i++) {
       if ((s > ft + 10 && s < fb + 20) || !free(s, 36)) continue;
       const w = width(s);
-      const lost = hash(i * 3.1) < ramp(strain, 0.5, 1) * 0.62;
+      const lost = hash(i * 3.1) < this.loss;
       path.at(s, s > fb ? 11 : w * 0.76, q);
       if (lost) {
         off++;
@@ -515,8 +547,9 @@ export class BusView {
     }
 
     // Motto on the skirt; it bends with the belly.
-    const fit = Math.min(1.08, (rb - fb - 150) / this.art.mottoWidth);
-    if (fit > 0.3) b.bent(pics.motto, 26, 2, (x, y, r) => path.at((fb + rb) / 2 - x * fit, SKIRT * 0.54 + y * fit, r));
+    const { from, to } = pose.motto ?? { from: 0, to: 1 };
+    const fit = Math.min(1.08, ((rb - fb) * (to - from) - 150) / this.art.mottoWidth);
+    if (fit > 0.3) b.bent(pics.motto, 26, 2, (x, y, r) => path.at(fb + ((rb - fb) * (from + to)) / 2 - x * fit, SKIRT * 0.54 + y * fit, r));
 
     // Patches: what earlier bursts left.
     const spots = [[rt + (ft - rt) * 0.2, ROOF * 0.5, 0.2], [fb + (rb - fb) * 0.9, SKIRT * 0.5, -0.25], [rt * 0.9, WALL * 0.4, 0.5], [rt + (ft - rt) * 0.82, ROOF * 0.45, -0.2], [fb + (rb - fb) * 0.1, SKIRT * 0.56, 0.3]] as const;
@@ -558,6 +591,17 @@ export class BusView {
     }
     b.ribbon(line(0, -0.86, 0.86), 10.5, TOMATO, 0, 0.25);
     b.ribbon(line(-3, -0.8, 0.8), 2.6, PAPER);
+  }
+
+  /** A place on the roof: `u` 0 = rear … 1 = front and then `along` units further, `out` units off the edge. For whoever sits there. */
+  onRoof(u: number, along: number, out: number, o: { x: number; y: number }): void {
+    const [a, b] = this.path.corner;
+    this.path.at(a! + (b! - a!) * u + along, out, o);
+  }
+  /** The same on the skirt: `u` 0 = cab … 1 = door. */
+  onSkirt(u: number, along: number, out: number, o: { x: number; y: number }): void {
+    const [, , a, b] = this.path.corner;
+    this.path.at(a! + (b! - a!) * u + along, out, o);
   }
 
   private swing(x: number, y: number, dt: number): void {

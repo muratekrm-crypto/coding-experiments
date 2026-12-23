@@ -35,6 +35,8 @@ export interface HudPlaces {
 }
 
 export type HudSpot = 'cord' | 'part' | 'pause';
+export const HUD_PIECES = ['count', 'cord', 'sign', 'purse', 'dream', 'shelf'] as const;
+export type HudPiece = (typeof HUD_PIECES)[number];
 
 /**
  * The interface of the game, all of it things of this street (T15).
@@ -66,17 +68,26 @@ export class Hud {
   readonly chalk: Chalk;
   readonly bolted: PartsOnBus;
   readonly art: UiArt;
+  /** More places where no bubble may stand: whatever else the game hangs in the picture. */
+  readonly keepOff: Rect[] = [];
   readonly places: HudPlaces = {
     door: { x: 400, y: 400, width: 200, height: 340 },
     wheels: { rear: 740, front: 1462 },
     driver: { x: 1545, y: 318 },
   };
+  /**
+   * How far each piece has come into the picture: 0 = still outside, and nobody can touch it, 1 = in its place. In the first minute they
+   * come one by one, when they are of use. Write it whenever you like; the next `update` moves them.
+   */
+  readonly shown: Record<HudPiece, number> = { count: 1, cord: 1, sign: 1, purse: 1, dream: 1, shelf: 1 };
   /** Size of everything against 1080p: grows in small windows, where letters would get too small. */
   scale = 1;
 
   private readonly prints = new Prints();
   private readonly desk: Desk;
   private readonly off: () => void;
+  /** What the layout was made for: places and pieces. */
+  private readonly laid = new Float64Array(5 + HUD_PIECES.length);
 
   constructor(
     private readonly app: GameApp,
@@ -112,7 +123,18 @@ export class Hud {
 
   // ------------------------------------------------------------------------------------------------------------- places
 
-  /** Everything finds its place in the window. Call it when `places` has changed for good. */
+  /** Have the places or the pieces moved since the last layout? Then once more: the bus grows, the camera follows it. */
+  private follow(): void {
+    const { places, laid, shown } = this;
+    const now = [places.door.x, places.wheels.rear, places.wheels.front, places.driver.x, 0, ...HUD_PIECES.map((k) => shown[k] * 400)];
+    let moved = false;
+    for (let i = 0; i < now.length; i++) if (Math.abs(now[i]! - laid[i]!) > 0.25) moved = true;
+    if (!moved) return;
+    laid.set(now);
+    this.layout();
+  }
+
+  /** Everything finds its place in the window. `update` calls it by itself when `places` or `shown` have changed. */
   layout(): void {
     const v = this.app.visible;
     const { scale, renderer } = this.app;
@@ -122,34 +144,38 @@ export class Hud {
     const { count, cord, sign, purse, dream, shelf, places } = this;
 
     // Over the door: how many, and the cord, both near the hand.
-    cord.at.scale = s;
-    cord.at.x = places.door.x + 108;
-    cord.at.y = top - 4;
+    const out = (piece: HudPiece): number => 1 - Math.min(1.1, this.shown[piece]);
     const spare = Math.max(0, -top);
-    cord.at.length = 92 + (spare / s) * 0.75;
-    cord.place();
+    // However long the bus is, there is room for three digits to the left of the cord.
+    const [cordX, cordY, long] = [Math.max(left + 332 * s, places.door.x + 108), top - 4 - 190 * s * out('cord'), 92 + (spare / s) * 0.75];
+    // Only a jump makes the rope hang still again: when it moves a little it swings along.
+    if (cord.at.scale !== s || Math.hypot(cord.at.x - cordX, cord.at.y - cordY) > 40) cord.place();
+    cord.at.scale = s;
+    cord.at.x = cordX;
+    cord.at.y = cordY;
+    cord.at.length = long;
     count.at.scale = s;
     count.at.width = Math.min(620, cord.at.x - 62 * s - Math.max(left, cord.at.x - 62 * s - 560) - 26);
     count.at.x = cord.at.x - 62 * s - count.at.width / 2;
-    count.at.y = top + 208 * s;
+    count.at.y = top + 208 * s - 330 * s * out('count');
 
     sign.at.scale = s;
     sign.at.x = right - 164 * s;
-    sign.at.y = top + 198 * s;
-    sign.at.top = top;
+    sign.at.y = top + 198 * s - 420 * s * out('sign');
+    sign.at.top = Math.min(top, sign.at.y - 198 * s);
     dream.at.scale = s;
-    dream.at.x = Math.min(places.driver.x - 66, sign.at.x - 298 * s);
-    dream.at.y = top + 112 * s + spare * 0.42;
+    dream.at.x = Math.min(places.driver.x - 66, sign.at.x - 326 * s);
+    dream.at.y = top + 112 * s + spare * 0.42 - 300 * s * out('dream');
 
     // At the foot: the parts between the wheels, the purse in front of the bus.
     const room = places.wheels.front - places.wheels.rear;
     const low = Math.max(0, foot - 1080);
     shelf.at.x = (places.wheels.rear + places.wheels.front) / 2;
     shelf.at.scale = Math.min(Math.max(s, 1), 1.36) * Math.min(1, (room + low * 3) / 722);
-    shelf.at.y = foot - (low > 20 ? 8 * s : 1);
+    shelf.at.y = foot - (low > 20 ? 8 * s : 1) + 330 * s * out('shelf');
     purse.at.scale = s;
     purse.at.x = Math.min(right - 316 * s, places.wheels.front + 154 * s + Math.max(0, right - 1920) * 0.5);
-    purse.at.y = foot - 14 * s;
+    purse.at.y = foot - 14 * s + 260 * s * out('purse');
     // Where the window is narrow for its height, the two would touch.
     shelf.at.x = Math.min(shelf.at.x, purse.at.x - 80 * s - (WALL.w / 2 + 12) * shelf.at.scale);
     this.prints.sharpen(scale * renderer.resolution * s);
@@ -161,9 +187,10 @@ export class Hud {
 
   /** What is under this place, if it belongs to the interface: for the shape of the hand. */
   over(x: number, y: number): HudSpot | null {
-    if (this.sign.hitPause(x, y)) return 'pause';
-    if (this.cord.hit(x, y)) return 'cord';
-    return this.shelf.hit(x, y) >= 0 ? 'part' : null;
+    const { shown } = this;
+    if (shown.sign > 0.5 && this.sign.hitPause(x, y)) return 'pause';
+    if (shown.cord > 0.5 && this.cord.hit(x, y)) return 'cord';
+    return shown.shelf > 0.5 && this.shelf.hit(x, y) >= 0 ? 'part' : null;
   }
   move(x: number, y: number): HudSpot | null {
     const spot = this.over(x, y);
@@ -180,7 +207,7 @@ export class Hud {
     else if (spot === 'part') this.shelf.press(this.shelf.hover);
     else if (spot === 'pause') this.calls.pause?.();
     // The board is a thing: nobody reaches through it.
-    return spot !== null || inRect(this.shelf.rect, x, y);
+    return spot !== null || (this.shown.shelf > 0.5 && inRect(this.shelf.rect, x, y));
   }
   up(): void {
     this.cord.release();
@@ -192,11 +219,12 @@ export class Hud {
   /** KeyboardEvent.code. Enter pulls the cord, 1 to 4 buy. Returns true if it was one of these. */
   key(code: string): boolean {
     if (code === 'Enter' || code === 'NumpadEnter') {
-      this.cord.pull();
+      if (this.shown.cord > 0.5) this.cord.pull();
       return true;
     }
     const n = /^(?:Digit|Numpad)([1-4])$/.exec(code);
     if (!n) return false;
+    if (this.shown.shelf <= 0.5) return true;
     this.shelf.press(Number(n[1]) - 1, true);
     return true;
   }
@@ -229,20 +257,33 @@ export class Hud {
     this.bubbles.hush();
   }
 
+  /** What hangs there for good and must stay readable: the number, the cord, the board, the signpost, the dream. */
+  fixed(): Rect[] {
+    const { cord, shown, scale: s } = this;
+    const out: Rect[] = [];
+    if (shown.count > 0.1) out.push(this.count.rect);
+    if (shown.dream > 0.1) out.push(this.dream.rect);
+    if (shown.shelf > 0.1) out.push(this.shelf.rect);
+    if (shown.cord > 0.1) out.push({ x: cord.grip.x - 60 * s, y: cord.grip.y - 200 * s, width: 120 * s, height: 270 * s });
+    if (shown.sign > 0.1) out.push({ x: this.sign.at.x - 160 * s, y: this.sign.at.y - 200 * s, width: 320 * s, height: 370 * s });
+    return out;
+  }
   /** Where bubbles must not go. */
   private fence(): void {
-    const { cord } = this;
-    const s = this.scale;
     this.bubbles.visible = this.app.visible;
-    this.bubbles.clear.splice(0, Infinity, this.places.door, this.count.rect, this.dream.rect, this.shelf.rect, { x: cord.grip.x - 60 * s, y: cord.grip.y - 200 * s, width: 120 * s, height: 270 * s }, { x: this.sign.at.x - 160 * s, y: this.sign.at.y - 200 * s, width: 320 * s, height: 370 * s });
+    const { clear } = this.bubbles;
+    clear.length = 0;
+    clear.push(this.places.door, ...this.keepOff, ...this.fixed());
   }
 
   // ------------------------------------------------------------------------------------------------------------- update
 
   /** Once a frame, after the bus: the model is read, nothing else is asked. */
   update(dt: number, m: HudModel): void {
-    const { desk } = this;
+    const { desk, shown } = this;
     desk.time += dt;
+    this.follow();
+    this.sign.people.view.visible = shown.sign > 0.01;
     this.dream.head.x = this.places.driver.x;
     this.dream.head.y = this.places.driver.y;
     this.count.update(dt, m);
@@ -257,12 +298,12 @@ export class Hud {
     this.prints.draw(() => {
       const t = desk.time;
       for (const b of [desk.back, desk.backPrint, desk.front, desk.frontPrint]) b.begin();
-      this.shelf.draw(desk);
-      this.purse.draw(desk);
-      this.sign.draw(desk);
-      this.dream.draw(desk);
-      this.cord.draw(desk);
-      this.count.draw(desk);
+      if (shown.shelf > 0.01) this.shelf.draw(desk);
+      if (shown.purse > 0.01) this.purse.draw(desk);
+      if (shown.sign > 0.01) this.sign.draw(desk);
+      if (shown.dream > 0.01) this.dream.draw(desk);
+      if (shown.cord > 0.01) this.cord.draw(desk);
+      if (shown.count > 0.01) this.count.draw(desk);
       this.bubbles.draw(desk);
       for (const b of [desk.back, desk.backPrint, desk.front, desk.frontPrint]) b.end(t);
       this.chalk.draw(t);
