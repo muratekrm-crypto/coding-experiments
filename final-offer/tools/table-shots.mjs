@@ -25,6 +25,7 @@ const line = { x: 180, y: 430, width: 920, height: 80 }
 const corner = { x: 830, y: 0, width: 320, height: 200 }
 const middle = { x: 560, y: 0, width: 640, height: 400 }
 const stage = { x: 0, y: 0, width: 1280, height: 720 }
+const till = { x: 1080, y: 470, width: 200, height: 250 }
 const parts = {
   up: () => strip('up', 'parts.tag.to(118)', { clip: top }),
   leap: () => strip('leap', 'parts.tag.to(360)', { clip: top }),
@@ -56,6 +57,19 @@ const parts = {
     `still.stand('${who}', ${tile}); parts.bubble.doorstep(${tile === 5}); parts.bubble.set({ thoughts: [{ sign: '[back] 1' }], beads: 2 });
      parts.speech.say('guest', '“I’m just looking at the number. It’s a lot of number.”', still.guest); parts.speech.say('keeper', ${tile === 5 ? "'“MY FRIEND!”'" : "'“Tea. No, no, you already said yes.”'"}, still.keeper)`])))),
   say: () => strip('say', "parts.speech.say('keeper', '“Tea. No, no, you already said yes.”', still.keeper)", { clip: { x: 0, y: 40, width: 520, height: 280 }, every: 30, count: 8 }),
+  receipts: () => states('receipts', till, 5, {
+    'fresh': 'parts.receipt.set([])',
+    'one': 'parts.receipt.set(sale.slice(0, 1))',
+    'four': 'parts.receipt.set(sale.slice(0, 4))',
+    'eight': 'parts.receipt.set(sale)',
+    'large': "parts.receipt.set([...sale, { sign: '[stool]', what: 'Auntie with the Bag', change: '+1.253 [sack]', sum: 90.13e6 }]); parts.receipt.stamp({ word: 'GONE', lost: true })",
+  }),
+  wall: () => states('wall', stage, 2, {
+    'finished': "still.view.parent.addChild(picture(sale, { word: 'SOLD' })).position.set(300, 100); still.view.parent.addChild(picture([...sale, ...sale, ...sale], { word: 'GONE', lost: true }, 9)).position.set(600, 100)",
+    'wound back': "parts.receipt.set([...sale, ...sale]); engine.input.pointer.move(1200, 600)",
+  }),
+  print: () => strip('print', 'parts.receipt.print(sale[5])', { before: 'parts.receipt.set(sale.slice(0, 5))', clip: till, every: 30, count: 10, columns: 5 }),
+  tear: () => strip('tear', "(async () => { await parts.receipt.print(sale[7]); await parts.receipt.stamp({ word: 'SOLD' }); await parts.receipt.tear({ x: 900, y: 150 }) })()", { before: 'parts.receipt.set(sale.slice(0, 7))', clip: { x: 760, y: 120, width: 520, height: 600 }, every: 90, count: 12, columns: 6 }),
   flick: () => strip('flick', 'parts.beads.to(usual(3))', { before: 'parts.beads.set(usual(2))', clip: line, columns: 2 }),
   chain: () => strip('chain', 'parts.beads.to(usual(7))', { before: 'parts.beads.set(usual(2))', clip: line, columns: 2, every: 50, count: 14 }),
 }
@@ -81,7 +95,7 @@ async function open({ width = 1280, height = 720, day = 'mon' } = {}) {
   await page.goto(`http://localhost:5311/tools/table-demo.html?manual&day=${day}${picture}`)
   await page.waitForFunction(() => window.table, null, { timeout: 40000 })
   const step = (ms, tick = 20) => page.evaluate(async ([left, by]) => { for (; left > 0; left -= by) await table.engine.clock.step(Math.min(by, left)) }, [ms, tick])
-  const run = (code) => page.evaluate(`{ const { parts, engine, usual, guests, still } = table; void (${code}) }`)
+  const run = (code) => page.evaluate(`{ const { parts, engine, usual, guests, still, sale, picture } = table; void (${code}) }`)
   await step(300)
   return { page, step, run }
 }

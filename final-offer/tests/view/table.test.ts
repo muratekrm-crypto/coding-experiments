@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { layBeads, type Haggle } from '../../src/view/haggle/beads.ts'
 import { rungOf } from '../../src/view/haggle/ladder.ts'
 import { blow } from '../../src/view/haggle/kit.ts'
+import { shorten } from '../../src/view/haggle/receipt.ts'
 
 describe('the ladder', () => {
   it('counts one bead for the rent and one more for every full doubling', () => {
@@ -60,5 +61,21 @@ describe('the line of beads', () => {
   it('leaves free cord between the beads that have fallen and those that wait', () => {
     const [first, second, third] = lay(line(4, 3, 0)).beads[0]!
     expect(second!.x - first!.x).toBeGreaterThan(third!.x - second!.x)
+  })
+})
+
+describe('a long receipt on the wall', () => {
+  const lines = Array.from({ length: 24 }, (_, i) => i)
+
+  it('is left alone while it fits', () => {
+    expect(shorten(lines.slice(0, 9), 9)).toEqual({ head: lines.slice(0, 9), left: 0, tail: [] })
+  })
+
+  it('keeps how it began and how it ended, and counts the rest', () => {
+    const { head, left, tail } = shorten(lines, 9)
+    expect(head.length + 1 + tail.length).toBe(9)
+    expect(head.length + left + tail.length).toBe(24)
+    expect(head[0]).toBe(0)
+    expect(tail.at(-1)).toBe(23)
   })
 })

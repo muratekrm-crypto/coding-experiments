@@ -7,6 +7,7 @@ import { createBeads, type Beads, type Haggle } from '../../../src/view/haggle/b
 import { createBubble, type Bubble } from '../../../src/view/haggle/bubble.ts'
 import { createNamePlate, type NamePlate, type Who } from '../../../src/view/haggle/plate.ts'
 import type { Rect } from '../../../src/view/haggle/places.ts'
+import { createReceipt, receiptPicture, type Receipt, type ReceiptLine } from '../../../src/view/haggle/receipt.ts'
 import { createSpeech, type Speech } from '../../../src/view/haggle/speech.ts'
 import { createPriceTag, type PriceTag } from '../../../src/view/haggle/tag.ts'
 import { createStill, photograph, type Still } from './still.ts'
@@ -15,7 +16,7 @@ declare global {
   interface Window { table?: Demo }
 }
 
-interface Parts { tag: PriceTag; beads: Beads; plate: NamePlate; bubble: Bubble; speech: Speech }
+interface Parts { tag: PriceTag; beads: Beads; plate: NamePlate; bubble: Bubble; speech: Speech; receipt: Receipt }
 const tagBox: Rect = { x: 482, y: 0, width: 316, height: 146 }
 const plateBox: Rect = { x: 858, y: 0, width: 260, height: 150 }
 
@@ -26,6 +27,8 @@ interface Demo {
   usual: typeof usual
   guests: typeof guests
   readonly still: Still
+  sale: ReceiptLine[]
+  picture: typeof receiptPicture
 }
 
 /** ?day=tue, ?back=picture of the theatre, ?manual for pictures step by step */
@@ -52,6 +55,17 @@ const usual = (fallen: number, extra: Partial<Haggle['strings'][number]>[] = [])
   const strings = moves.map((move, i) => ({ beads: 3, fallen: Math.max(0, Math.min(3, fallen - i * 3)), moves: move, ...extra[i] }))
   return { strings, current: Math.floor(fallen / 3) }
 }
+/** How a price grows, line by line. */
+const sale: ReceiptLine[] = [
+  { sign: '[price]', what: 'Silly Price', change: '+60', sum: 150 },
+  { sign: '[price]', what: 'Special Price', change: '+60', sum: 210 },
+  { sign: '[home]', what: 'Home', change: '×1.7', sum: 357 },
+  { sign: '[charm]', what: 'My Cousin Has One', change: '−30', falls: true, sum: 327 },
+  { sign: '[stool]', what: 'The Man on the Phone', change: '×1.5', sum: 490 },
+  { sign: '[scheme]', what: 'Last One, My Friend', change: '+120', sum: 610 },
+  { sign: '[home]', what: 'Home', change: '×2.5', sum: 1525 },
+  { sign: '[shake]', what: 'Handshake', change: '×2', sum: 3050 },
+]
 let parts: Parts
 let people: Still
 
@@ -94,7 +108,12 @@ const tableScene: SceneMaker = (context) => {
       })
       front.addChild(speech.view)
 
-      parts = { tag, beads, plate, bubble, speech }
+      const receipt = createReceipt(context)
+      receipt.view.position.set(1196, 500)
+      receipt.set(sale.slice(0, 2))
+      front.addChild(receipt.view)
+
+      parts = { tag, beads, plate, bubble, speech, receipt }
     },
     update() {
       parts.bubble.follow(people.guest)
@@ -107,4 +126,4 @@ const tableScene: SceneMaker = (context) => {
 const engine = await createEngine({ manual: query.has('manual') })
 engine.scenes.add('table', tableScene)
 await engine.scenes.go('table')
-window.table = { engine, get parts() { return parts }, log, usual, guests, get still() { return people } }
+window.table = { sale, picture: receiptPicture, engine, get parts() { return parts }, log, usual, guests, get still() { return people } }

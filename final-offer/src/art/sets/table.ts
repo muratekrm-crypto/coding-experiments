@@ -99,6 +99,64 @@ export function cloud(width: number, height: number, dye: Dye): Art {
   return { d: `${d}Z`, dye, ink: 3.4, edge: 0.45 }
 }
 
+// ---- the receipt
+
+/** Everything of the receipt is this wide; one entry is this high. */
+export const receiptSize = { width: 140, row: 42 }
+
+const receiptDye: Dye = ['#fff8e4', '#fbeccb']
+const margin = 7.5
+
+/** The paper of one entry, 0, 0 in its left upper corner; entries lie edge to edge. */
+export const receiptPaper: Sheet = {
+  d: `M0,-0.5H${receiptSize.width}V${receiptSize.row + 0.5}H0Z`, dye: receiptDye, ink: 0, edge: 0,
+  lines: [
+    ...[0, receiptSize.width].map((x) => ({ d: `M${x},-1V${receiptSize.row + 1}`, w: 3, taper: 'none' as const })),
+    { d: `M16,${receiptSize.row - 1}H${receiptSize.width - 16}`, w: 1, colour: '#b0763a55', taper: 'none' },
+  ],
+  rows: [margin, receiptSize.width - margin].map((x) => ({ d: `M${x},7V${receiptSize.row}`, gap: 14, r: 1.9 })),
+}
+
+/** Blank paper with one end torn along the holes: the upper one of a strip (1) or the lower one (−1). 0, 0 is where it joins the entries. */
+export function receiptEnd(side: 1 | -1, height: number): Sheet {
+  const { width } = receiptSize
+  const count = Math.round(width / 9)
+  const teeth = Array.from({ length: count + 1 }, (_, i) => `L${(i * width) / count},${side * (-height + (i % 2 ? 4 : 0))}`).join('')
+  return {
+    d: `M0,${side * 0.5}${teeth}L${width},${side * 0.5}Z`, dye: receiptDye, ink: 0, edge: 0,
+    lines: [{ d: `M0,${side}${teeth}L${width},${side}`, w: 3, taper: 'none' }],
+  }
+}
+
+/** Paper wound round a stick; the more, the thicker. 0, 0 is its middle. */
+export function paperRoll(thickness: number): Art {
+  const x = receiptSize.width / 2 + 1, y = thickness / 2
+  return {
+    d: loop(`${-x},${-y}! 0,${-y - 0.6} ${x},${-y}! ${x + 2},0 ${x},${y}! 0,${y + 0.6} ${-x},${y}! ${-x - 2},0`), dye: ['#fffdf2', '#dcb983'], ink: 3, edge: 0.3,
+    lines: [0.3, 0.62].map((t) => ({ d: `M${-x + 3},${-y + thickness * t}H${x - 3}`, w: 1, colour: '#8a552f50', taper: 'none' })),
+  }
+}
+
+/** The stick, with a turned knob at both ends. */
+const stick: Sheet[] = [
+  { d: limb([[-75, 0, 5], [75, 0, 5]]), dye: ['#8d5230', '#4d2620'], ink: 3, edge: 0.6 },
+  ...both((side): Sheet => ({ d: `${oval(side * 76, 0, 6.5, 9.5)}`, dye: ['#ffc43a', '#d9780c'], ink: 3, edge: 0.5, holes: [{ x: side * 76, y: 0, r: 2.3 }] })),
+]
+
+/** The box the paper comes out of. 0, 0 is the middle of its mouth. */
+const till: Sheet[] = [
+  { d: loop('-77,-9! 0,-10 77,-9! 80,0 78,26! 74,32 66,32! 0,33 -66,32! -74,32 -78,26! -80,0'), dye: ['#7c4030', '#401a24'], ink: 4, edge: 0.9, rows: [{ d: 'M-63,24L63,24', gap: 14, r: 1.6 }], holes: both((side) => ({ x: side * 56, y: 13, r: 3.6, shape: 'diamond' })) },
+  { d: loop('-73,-5! 0,-5.5 73,-5! 75,0 73,5! 0,5.5 -73,5! -75,0'), dye: ['#ffc43a', '#d9780c'], ink: 2.6, edge: 0.4 },
+  { d: 'M-71,-1.6H71V1.8H-71Z', dye: 'ink', ink: 0, edge: 0 },
+]
+
+/** The frame of a rubber stamp for a word of this width, its middle at 0, 0: red ink that did not take everywhere. */
+export function stampFrame(width: number, height: number, dye: Dye): Sheet {
+  const x = width / 2, y = height / 2
+  const frame = (inset: number): string => loop(`${-x + inset + 4},${-y + inset}! 0,${-y + inset - 0.7} ${x - inset - 4},${-y + inset}! ${x - inset},${-y + inset + 4}! ${x - inset + 0.6},0 ${x - inset},${y - inset - 4}! ${x - inset - 4},${y - inset}! 0,${y - inset + 0.6} ${-x + inset + 4},${y - inset}! ${-x + inset},${y - inset - 4}! ${-x + inset - 0.6},0 ${-x + inset},${-y + inset + 4}!`)
+  return { d: `${frame(0)}${frame(4.5)}`, dye, ink: 0, edge: 0 }
+}
+
 /** The lath on the front edge of the stage in which the beads run, its middle at 0, 0. */
 export function lath(width: number): Art {
   const x = width / 2
@@ -132,6 +190,8 @@ export const sets: SetDef[] = [
   { id: 'knob', art: knob },
   { id: 'mint', art: mint },
   { id: 'puff', art: puff(8) },
+  { id: 'stick', art: stick },
+  { id: 'till', art: till },
   { id: 'worrybead', art: amber(['#ffc23c', '#e8650f'], { holes: [{ x: -3, y: -3.4, r: 2.6, shape: 'drop', turn: 50 }] }) },
   { id: 'worrybead-silent', art: amber(['#8f7bea', '#4a3aa8'], { holes: [-5, 0, 5].map((x) => ({ x, y: 0, r: 1.7 })) }) },
   { id: 'worrybead-fallen', art: amber(['#6b4038', '#3d1f28'], { edge: 1 }) },
