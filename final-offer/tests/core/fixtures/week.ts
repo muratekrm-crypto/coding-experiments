@@ -1,5 +1,5 @@
-import { back, closer, newWeek, rest } from '../../../src/core/index.ts'
-import type { AlleyDef, Content, CustomerDef, Emit, GoodsDef, KeeperDef, LetterDef, Rarity, RibbonDef, RunState, SeasonDef, TrickDef, WeekSetup } from '../../../src/core/index.ts'
+import { act, back, closer, legal, newWeek, rest } from '../../../src/core/index.ts'
+import type { Action, AlleyDef, Content, CustomerDef, Emit, GameEvent, GoodsDef, KeeperDef, LetterDef, Rarity, RibbonDef, RunPhase, RunState, SeasonDef, TrickDef, WeekSetup } from '../../../src/core/index.ts'
 import { list } from './everyday.ts'
 
 /** A small bazaar for four days: plain people, plain goods, plain tricks. What is special about them is in their ids. */
@@ -95,3 +95,32 @@ export const bazaar: Content = {
 
 export const signs = ['red', 'green', 'blue', 'white']
 export const week = (setup: Partial<WeekSetup> = {}, emit?: Emit): RunState => newWeek({ seed: 1, keeper: 'plain', themes: signs, ...setup }, emit)
+
+/** Plays a haggle in the plainest way: whatever comes first, their hand as soon as it is there, half price at the last call. */
+export function haggle(run: RunState): void {
+  while (run.phase === 'haggle' && run.haggle!.phase !== 'done') {
+    const actions = legal(run)
+    act(run, actions.find(({ a }) => a === 'hand' || a === 'sold') ?? actions[0]!)
+  }
+}
+
+/** The plainest way on: the last thing on the list, nobody new on a stool, no favour spent. */
+export function onward(run: RunState): void {
+  haggle(run)
+  if (run.phase !== 'end') act(run, legal(run).findLast(({ a }) => a !== 'again')!)
+}
+
+/** Goes on until the run stands in this phase, on this day, for this customer. */
+export function until(run: RunState, phase: RunPhase, day = run.day, slot = -1): RunState {
+  do onward(run)
+  while (run.phase !== phase || run.day !== day || (slot >= 0 && run.slot !== slot))
+  return run
+}
+
+/** Does it and returns what was told. */
+export function told(run: RunState, action: Action): GameEvent[] {
+  const events: GameEvent[] = []
+  act(run, action, (event) => events.push(event))
+  return events
+}
+export const may = (run: RunState, a: Action['a']): boolean => legal(run).some((action) => action.a === a)
