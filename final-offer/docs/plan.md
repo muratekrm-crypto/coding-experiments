@@ -117,7 +117,7 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 | 44 | **The night market** | 3 | `src/view/scenes/market.ts`, `src/art/sets/night.ts` | 11, 17 | buy, forget, re-deal, stool, by mouse and by keys | open |
 | 45 | **The alley.** Sixteen encounters: rules, scene, art, text | 3 | `src/content/alley.ts`, `src/view/scenes/alley.ts`, `src/art/sets/alley.ts`, test | 11, 44 | both choices of each tested; each has its own picture | open |
 | 46 | **Friday: rules.** The Buyer, purse, three acts, endings | 4 | `src/core/friday.ts`, `src/content/customers/buyer.ts`, tests | 11 | every road to every ending tested; expert bots win 60 to 80 % of the Fridays they reach | open |
-| 47 | **The Buyer: puppet** without light, and with light at last | 4 | `src/art/figures/buyer.ts` | 12 | the change from shadow to colour, as a strip | running |
+| 47 | **The Buyer: puppet** without light, and with light at last | 4 | `src/art/figures/buyer.ts` | 12 | the change from shadow to colour, as a strip | done |
 | 48 | **Friday on stage and the three endings** | 4 | `src/view/scenes/{friday,endings}.ts` | 10, 46, 47 | all endings played by hand; a reader who does not know the story can retell it | open |
 | 49 | **Letters, closing shops, the emptying street** | 3 | `src/content/letters.ts`, `src/view/scenes/letter.ts`, evening scene | 17 | Monday to Thursday tell one story in order | open |
 | 50 | **Music of the week.** Tuesday, Wednesday, Thursday, night market, Big Name, the Buyer; the ensemble that shrinks and returns | 3 | `src/audio/pieces/**` | 18 | eight pieces, four layers each, no loop seam; mix-downs measured | open |
