@@ -1053,6 +1053,18 @@ the work does not wait for the answer.
   and D463), LG-11 (the late prices, D469), M7-25 (a stutter, D470), M7-12 (every budget measured, D471 to
   D473), M7-26 (the pointer after a quick key or Escape, the drawing order, D474 and D475), M7-20 (D483 to
   D485) and M7-21 (D486 to D489).
+- Recorded 2026-12-23 at about 15:35 UTC: the whole browser step has run on the merged tree (19e05c40),
+  beside M7-22 and M7-23: 526 tests passed and 3 failed (17 more only make pictures, when asked). One of the
+  three is the hand-over at High that M7-22 mends (ART-011). One found a fault of the game: 48 corners of
+  the vac's model and one of the seashell's, where a sheet runs out to a point, had a normal of no length,
+  so that one pixel at Low took the direction of nothing; such a tip now takes its normal from just inside
+  (`MeshBuilder.sheet`), and `tests/rules/models.test.ts` asks every corner of every tool, prop and find for
+  one (nothing else that the game makes in the twenty scenes of `numbers.spec.ts` lacks it). One was the
+  test's own: it read a list's place while the browser was still gliding there; it now waits until the list
+  has come to rest, as does one like it (`turnWheel`). Both specs pass on the mended tree. The tweezers'
+  white trim is metal now (D490, `docs/screenshots/m7/tools/tweezers.jpg`). Firefox 162 and Safari's engine
+  (WebKitGTK 2.52) draw the merged tree as Chrome does, in 21 views on High, Medium and Low, and report
+  nothing. `npm run check` passed 11/11 (895 s, beside the two jobs).
 - Merged 2026-12-23 at about 13:53 UTC: M7-20 and M7-21 (tiers 5 and 4, D483 to D489), the first two jobs of
   the graphics pass the user asked for. The diner is a real room, modelled in code and drawn by the game,
   out of focus, into textures of its own, and the glaze, the plate and all metal reflect it, on Low as at

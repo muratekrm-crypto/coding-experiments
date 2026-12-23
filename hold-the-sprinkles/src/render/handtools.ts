@@ -63,18 +63,20 @@ function arm(s: number): { w: number; t: number; y: number } {
 /** Points `from` to `to` of an outline, as an open line. */
 const partOf = (line: Outline, from: number, to: number): Outline => ({ n: to - from + 1, at: (k, out, p) => line.at((from + k) % (line.n - 1), out, p) });
 
-/** The tips' black, the shade of an arm's inner face, and the polish on its edges. */
+/** The tips' black, the shade of an arm's inner face, the ground edges, and the chrome of the beads. */
 const TIP = '#23282F';
-const INSIDE = '#7C8794';
+const INSIDE = '#8A95A2';
 const EDGE = '#EEF3F8';
+const BEAD = '#77828F';
 /** Where the black tips begin, a share of the arm. */
 const TIP_AT = 0.81;
 
 /**
  * One arm of the tweezers, on the side the tweezers open to (1: up): a slim bowed strip of steel, brushed along its
  * length, knurled where the fingers go, with a fine black tip set in, as on the ones that must not scratch a plate.
- * Both edges are ground and polished from end to end, and the inner face is darker than the outer: a bright line and a
- * dark one side by side, so that the arms and their tips stand off candy of any colour.
+ * Both edges are ground bright from end to end, and the inner face is darker than the outer: a light line and a dark
+ * one side by side, so that the arms and their tips stand off candy of any colour. (Not mirrors: what looks up shows
+ * the lamplit ceiling, and flat chrome that shows nothing else is a white stripe. The beads are round for that.)
  */
 export function tweezerArm(side: 1 | -1): MeshBuilder {
   const b = new MeshBuilder();
@@ -101,7 +103,7 @@ export function tweezerArm(side: 1 | -1): MeshBuilder {
   for (const list of [back, front]) skin(list, 'out');
   b.mat('steel', INSIDE, 0.66);
   for (const list of [back, front]) skin(list, 'in');
-  b.mat('chrome', EDGE, 0.94);
+  b.mat('steel', EDGE, 0.94);
   skin([...back, 0.36, ...front, ...tip.slice(1)], 'edges');
   b.mat('plastic', TIP, 0.82);
   skin(tip, 'out', 0.00016);
@@ -113,8 +115,8 @@ export function tweezerArm(side: 1 | -1): MeshBuilder {
   const [g0, g1] = [0.25, 0.47];
   b.mat('knurl', '#A3ACB8');
   b.loft([g0, 0.3, 0.36, 0.42, g1].map((s) => row(s, 0.00045, 0.0009)));
-  b.mat('chrome', EDGE);
-  for (const [g, d] of [[g0, 0.007], [g1, 0.007], [TIP_AT, 0.0055]]) b.loft([[-d, 0], [-d * 0.57, 0.0007], [d * 0.57, 0.0007], [d, 0]].map(([k, over]) => row(g + k, over + 0.0001, over * 2)));
+  b.mat('chrome', BEAD);
+  for (const [g, d] of [[g0, 0.0075], [g1, 0.0075], [TIP_AT, 0.006]]) b.loft([-1, -0.8, -0.4, 0, 0.4, 0.8, 1].map((k) => row(g + k * d, 0.0001 + 0.0011 * Math.sqrt(1 - k * k), 0.0022 * Math.sqrt(1 - k * k))));
   b.pop();
   return b.occlude(0.0016, { strength: 0.8 });
 }
@@ -141,12 +143,12 @@ export function tweezerHeel(): MeshBuilder {
   }
   b.loft(rows);
   // a band round the place where the arms come out of it
-  const band = [[0.0036, 0], [0.0042, 0.0006], [0.0072, 0.0006], [0.0078, 0]].map(([x, over]) => ({ at: [x, 0, 0], u: [0, 0, 1], v: [0, 1, 0], line: rect(0.0126 + over * 2, ARM_T * 2.3 + over * 2, 0.0022, 3) }));
-  b.mat('chrome', EDGE).loft(band).mat('steel', STEEL, 0.78);
+  const band = [-1, -0.8, -0.4, 0, 0.4, 0.8, 1].map((k) => [0.0057 + 0.0021 * k, 0.0008 * Math.sqrt(1 - k * k)]).map(([x, over]) => ({ at: [x, 0, 0], u: [0, 0, 1], v: [0, 1, 0], line: rect(0.0126 + over * 2, ARM_T * 2.3 + over * 2, 0.0022, 3) }));
+  b.mat('chrome', BEAD).loft(band).mat('steel', STEEL, 0.78);
   // the hole, its rim turned
   b.push().translate(-HEEL * 0.42, ARM_T * 1.12, 0).rotate(0, -Math.PI / 2);
-  b.mat('chrome', EDGE).turn([[0.0034, -0.0004], [0.0034, 0.0004, 0.0003], [0.0024, 0.0004, 0.0003], [0.0022, -0.0006]], 18);
-  b.shade(0.05).mat('steel', '#5A626C').turn([[0.0024, 0.00012], [0, 0.0001]], 18).shade();
+  b.mat('chrome', BEAD).turn([[0.0034, -0.0004], [0.0034, 0.0004, 0.0003], [0.0024, 0.0004, 0.0003], [0.0022, -0.0006]], 18);
+  b.shade(0.05).mat('steel', '#5A626C').turn([[0.0024, 0.0003], [0, 0.0003]], 18).shade();
   b.pop();
   return b;
 }

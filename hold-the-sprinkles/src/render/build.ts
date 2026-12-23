@@ -1005,25 +1005,33 @@ export class MeshBuilder {
     const B = list(vs);
     const [w, h] = o.size ?? [1, 1];
     const e = 1e-3;
+    // which way it runs at a point along a and along b, and the normal there
+    const runs = (a: number, b: number): readonly number[] => {
+      const a0 = at(Math.max(0, a - e), b);
+      const a1 = at(Math.min(1, a + e), b);
+      const b0 = at(a, Math.max(0, b - e));
+      const b1 = at(a, Math.min(1, b + e));
+      const ux = a1[0] - a0[0];
+      const uy = a1[1] - a0[1];
+      const uz = a1[2] - a0[2];
+      const vx = b1[0] - b0[0];
+      const vy = b1[1] - b0[1];
+      const vz = b1[2] - b0[2];
+      return [ux, uy, uz, vx, vy, vz, uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
+    };
     for (const side of o.both ? [1, -1] : [1]) {
       this.parts++;
       const first = this.pos.length / 3;
       for (const b of B) {
         for (const a of A) {
           const p = at(a, b);
-          const a0 = at(Math.max(0, a - e), b);
-          const a1 = at(Math.min(1, a + e), b);
-          const b0 = at(a, Math.max(0, b - e));
-          const b1 = at(a, Math.min(1, b + e));
-          const ux = a1[0] - a0[0];
-          const uy = a1[1] - a0[1];
-          const uz = a1[2] - a0[2];
-          const vx = b1[0] - b0[0];
-          const vy = b1[1] - b0[1];
-          const vz = b1[2] - b0[2];
-          const nx = (uy * vz - uz * vy) * side;
-          const ny = (uz * vx - ux * vz) * side;
-          const nz = (ux * vy - uy * vx) * side;
+          let way = runs(a, b);
+          // at a tip, where all of an edge is one point, it has no width to take a normal from: what it is just inside
+          if (Math.hypot(way[6], way[7], way[8]) <= 1e-6 * way.slice(0, 6).reduce((sum, x) => sum + x * x, 0)) way = runs(a + (0.5 - a) * 0.02, b + (0.5 - b) * 0.02);
+          const [ux, uy, uz, vx, vy, vz] = way;
+          const nx = way[6] * side;
+          const ny = way[7] * side;
+          const nz = way[8] * side;
           const l = Math.hypot(nx, ny, nz) || 1;
           o.paint?.(a, b);
           const k = o.upright ? this.vert(p[0], p[1], p[2], nx / l, ny / l, nz / l, vx, vy, vz, b * h, a * w, 0, o.open?.(a, b)) : this.vert(p[0], p[1], p[2], nx / l, ny / l, nz / l, ux, uy, uz, a * w, b * h, 0, o.open?.(a, b));

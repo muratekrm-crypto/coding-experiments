@@ -4,6 +4,7 @@ Taken with the test build at 1280 x 800, the clock stopped, in the room of job M
 
 - `before-and-after-low.jpg`: the tweezers, the brush, the vac and the Pass on Low; before above, after below.
 - `before-and-after-high.jpg`: the clock-in card and the cold open's order ticket on High; before left, after right.
+- `tweezers.jpg`: the tweezers in the morning, at golden hour and at closing; above with white trim, below with steel edges and round chrome beads (D490; the other pictures here were taken before it).
 - `tools-at-rest-low.jpg`: the five tools at rest over clean glaze in the morning and the dowsing fork, on Low.
 - `tools-in-use-high.jpg`: each tool as it works late in the shift, on High.
 - `pass-front-high.jpg`, `pass-front-low.jpg`: the Pass from its open side, on High and on Low.

@@ -4,7 +4,7 @@
 // shell the browser refuses pointer lock, so the game looks around by dragging
 // (D120); the lock itself is tested in full Chromium (*.lock.spec.ts).
 
-import { test as base, expect, type Page } from '@playwright/test';
+import { test as base, expect, type Locator, type Page } from '@playwright/test';
 import { paintWhenLookedAt } from './paint.ts';
 import { handOver } from './played.ts';
 
@@ -109,6 +109,28 @@ export async function pixelAt(page: Page, x: number, y: number): Promise<number[
     },
     [buf.toString('base64'), x, y] as const,
   );
+}
+
+/**
+ * Turns the wheel over the middle of a list and waits until the list has come to rest somewhere else. The browser glides
+ * there in its own time, which is long on a busy machine; a list that cannot move that way never answers.
+ */
+export async function turnWheel(page: Page, list: Locator, dy: number): Promise<void> {
+  const b = (await list.boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await list.evaluate((e) => {
+    const from = e.scrollTop;
+    (window as { __atRest?: Promise<void> }).__atRest = new Promise((done) => {
+      const ended = (): void => {
+        if (e.scrollTop === from) return; // the end of a scroll from before
+        e.removeEventListener('scrollend', ended);
+        done();
+      };
+      e.addEventListener('scrollend', ended);
+    });
+  });
+  await page.mouse.wheel(0, dy);
+  await page.evaluate(() => (window as { __atRest?: Promise<void> }).__atRest);
 }
 
 /**

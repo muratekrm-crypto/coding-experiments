@@ -53,6 +53,14 @@ const PARTS: [string, MeshBuilder][] = [
   ['fork', tools.forkModel()],
 ];
 
+/** All of it: the parts of the tools, the lamps, the props of the Pass with their signs, the finds. */
+function everyModel(): [string, MeshBuilder][] {
+  const all: [string, MeshBuilder][] = [...PARTS, ['vac, its lamp', tools.vacLamp(true)], ['remote, its light', tools.remoteLights(true)], ['locker, its lamp', lockerLamp(true)]];
+  for (const p of PASS_PROPS) all.push([p.id, prop(p.id).b]);
+  for (const [k, f] of FINDS.entries()) all.push([f.id, find(k)]);
+  return all;
+}
+
 const FROM = { front: [1, 0, 0], back: [-1, 0, 0], left: [0, 1, 0], right: [0, -1, 0], above: [0, 0, 1] } as const;
 const CORNERS = [[1, 0.7, 0.5], [1, -0.7, 0.5], [-1, 0.7, 0.5], [-1, -0.7, 0.5]] as const;
 
@@ -81,11 +89,8 @@ describe('what the models cost', () => {
   it('makes every triangle of one kind of surface', () => {
     // the material looks up at each corner what the kind does with the light, and takes what comes between three
     // corners for the same (src/render/solid.ts)
-    const all: [string, MeshBuilder][] = [...PARTS, ['vac, its lamp', tools.vacLamp(true)], ['remote, its light', tools.remoteLights(true)], ['locker, its lamp', lockerLamp(true)]];
-    for (const p of PASS_PROPS) all.push([p.id, prop(p.id).b]);
-    for (const [k, f] of FINDS.entries()) all.push([f.id, find(k)]);
     const seen = new Set<number>();
-    for (const [n, b] of all) {
+    for (const [n, b] of everyModel()) {
       let mixed = 0;
       for (let i = 0; i < b.idx.length; i += 3) {
         const [p, q, r] = [0, 1, 2].map((c) => b.surf[b.idx[i + c] * 4 + 2]);
@@ -96,6 +101,21 @@ describe('what the models cost', () => {
     }
     for (const k of seen) expect(Number.isInteger(k) && k >= 0 && k < KINDS, String(k)).toBe(true);
     expect(seen.size).toBeGreaterThan(10);
+  });
+
+  it('gives every corner a normal and a way for its grain, at the tips of a sheet too', () => {
+    // a normal of no length is a question without an answer at the one pixel that meets it (tests/e2e/numbers.spec.ts)
+    const leaf = new MeshBuilder().sheet(2, 8, (p, q) => [(p - 0.5) * Math.sin(q * Math.PI), q, 0], { both: true });
+    for (const [n, b] of [['a leaf, a point at both ends', leaf] as const, ...everyModel()]) {
+      const short = (of: number[], width: number): number => {
+        let c = 0;
+        for (let i = 0; i < of.length; i += width) if (Math.abs(Math.hypot(of[i], of[i + 1], of[i + 2]) - 1) > 1e-3) c++;
+        return c;
+      };
+      expect(short(b.nor, 3), `${n}: normals`).toBe(0);
+      expect(short(b.tan, 4), `${n}: the way of the grain`).toBe(0);
+    }
+    expect(leaf.nor.filter((_, i) => i % 3 === 2).map(Math.round)).toEqual([...Array<number>(27).fill(1), ...Array<number>(27).fill(-1)]);
   });
 
   it('makes the same surfaces every time', () => {

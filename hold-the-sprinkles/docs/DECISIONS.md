@@ -8049,3 +8049,12 @@ Numbered, newest last. One or two sentences of reasoning each.
     plastic. For the same reason only part of the glaze's colour shows in it (`src/render/under.ts`: 0.4 in
     the hand, 0.6 on the Pass). The brief calls its palette starting values. The tool table, the tools'
     steel parts, the finds and the interface keep #C9CED6.
+- **D490. Polished metal is for round parts; a flat edge is ground steel (M7; ART-013, builds on D486).**
+  - *Why.* The tweezers' bright trim passed for white tape. Chrome shows the room, and a flat face shows one
+    point of it: on a tool in the hand that is the lamplit ceiling, in every light of the day. A round part
+    shows ceiling, walls and floor side by side, which is what makes it look like metal.
+  - *What.* The edges of the tweezers' arms are steel; the beads between their parts and the band at the
+    heel have a round section, in a darker chrome (`BEAD` in `src/render/handtools.ts`). The other tools and
+    the Pass were looked at in the same light and need nothing.
+  - *Rejected:* a dark band in all that chrome shows, as photographers hold a black card to it (one more
+    number a kind in `WAYS`): side by side it could hardly be told from the chrome as it is.

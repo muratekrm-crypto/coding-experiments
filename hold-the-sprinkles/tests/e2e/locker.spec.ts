@@ -16,7 +16,7 @@ import { mkdirSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { CATALOG, CATALOG_INDEX, priceMc } from '../../src/content/catalog.ts';
 import { MARK_AFFORD, MARK_LOCK, MARK_MAX, MARK_NEAR, MARK_SHORT } from '../../src/ui/icons.ts';
-import { expect, test } from './fixtures.ts';
+import { expect, test, turnWheel } from './fixtures.ts';
 import { staged } from './layoutkit.ts';
 import { BUY } from './stage.ts';
 
@@ -304,10 +304,8 @@ test('held to buy again: a mouse button or Enter held buys again after 0.35 s, t
   // scrolled further
   const list = catalog.locator('.menu-list');
   const scrollOf = (): Promise<number> => list.evaluate((e) => Math.round(e.scrollTop));
-  const lb = (await list.boundingBox())!;
   const wheel = async (dy: number): Promise<void> => {
-    await page.mouse.move(lb.x + lb.width / 2, lb.y + lb.height / 2);
-    await page.mouse.wheel(0, dy);
+    await turnWheel(page, list, dy);
     await tick(page, 0.1, 30);
   };
   await wheel(300);

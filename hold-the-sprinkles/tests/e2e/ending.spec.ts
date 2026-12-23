@@ -17,7 +17,7 @@ import { HAIR_INDEX } from '../../src/content/finds.ts';
 import { tIn } from '../../src/i18n/index.ts';
 import { R_MAJOR, R_TUBE, TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 import { ROLL_SPEED, ROLL_WAIT } from '../../src/ui/ending.ts';
-import { expect, test } from './fixtures.ts';
+import { expect, test, turnWheel } from './fixtures.ts';
 import { LAST_ONE, PLUCK } from './stage.ts';
 
 // The world is painted only when a picture is taken (paint.ts): it reads the page, the state and the renderer's own counts.
@@ -197,12 +197,8 @@ test('the ending: the bell rung, the hand takes the plate, the last ticket, the 
   const rolled = await paperTop(page);
   expect(rolled).toBeGreaterThan(ROLL_SPEED * 1.5);
   expect(rolled).toBeLessThan(ROLL_SPEED * 2.5);
-  const box = (await paper.boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.wheel(0, 120);
+  await turnWheel(page, paper, 120);
   await tick(page, 0.2);
-  // the wheel's own scroll may ease in over a few real frames
-  await page.waitForTimeout(400);
   const held = await paperTop(page);
   expect(held).toBeGreaterThan(rolled);
   await tick(page, 2);
