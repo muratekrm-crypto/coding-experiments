@@ -58,7 +58,7 @@ function onto(ctx: Ctx, box: Box, scale: number, work: () => void): void {
 
 /** Paints one sheet at the current transform. `scale` is the device scale, for blur and smoothness. */
 function paintSheet(ctx: Ctx, s: Sheet, scale: number, look: Look): void {
-  const seed = hash(s.d)
+  const seed = s.seed ?? hash(s.d)
   const step = Math.min(3, Math.max(0.8, 2.4 / scale))
   const runs = flatten(s.d, step).map((run, i) => unsteady(run, seed + i))
   const shape = trace(runs)

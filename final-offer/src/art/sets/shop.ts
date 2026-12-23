@@ -185,6 +185,9 @@ const weaves: Weave[] = [
 const finest = weaves.length - 1
 const tileCache = new Map<string, Art>()
 
+/** All fields are cut from the same skin, so that a longer runner is not a darker one. */
+const carpetSeed = 1414915568
+
 /** One field of a carpet, from 0,0 to w,h. Its middle stays calm: there lies the number. */
 export function tileArt(w: number, h: number, carpet: number, place: 'home' | 'odd' | 'even' | 'last'): Art {
   const level = Math.min(carpet, finest)
@@ -203,7 +206,7 @@ function drawTile(w: number, h: number, { dyes, last, trim, side, fine }: Weave,
   const gap = [0, 9, 6.8, 6.4, 5.2][fine]!
   const other = dyes[place === 'even' ? 0 : 1]
   return [{
-    d: poly(`0,0 ${w},0 ${w},${h} 0,${h}`), dye: place === 'last' ? last : dyes[place === 'even' ? 1 : 0], ink: 3, edge: 0.7,
+    d: poly(`0,0 ${w},0 ${w},${h} 0,${h}`), dye: place === 'last' ? last : dyes[place === 'even' ? 1 : 0], ink: 3, edge: 0.7, seed: carpetSeed,
     patches: [
       { d: band(w, -4, 7.4), dye: trim, ink: 1.8 },
       { d: band(w, h - 7.4, h + 4), dye: trim, ink: 1.8 },
@@ -220,7 +223,7 @@ function doormat(w: number, h: number, { trim }: Weave): Sheet[] {
   const straw = numbers(Math.floor((w - 16) / 6)).map((i) => 9 + i * 6)
   return [
     {
-      d: poly(`0,0 ${w},0 ${w},${h} 0,${h}`), dye: ['#94592f', '#5b301f'], ink: 3, edge: 0.8,
+      d: poly(`0,0 ${w},0 ${w},${h} 0,${h}`), dye: ['#94592f', '#5b301f'], ink: 3, edge: 0.8, seed: carpetSeed,
       patches: [{ d: band(w, -4, 5), dye: trim, ink: 1.8 }, { d: band(w, h - 5, h + 4), dye: trim, ink: 1.8 }],
       lines: [{ d: straw.map((x, i) => `M${x},7.5L${x + (i % 2 ? 1 : -1)},14M${x},${h - 14}L${x + (i % 2 ? -1 : 1)},${h - 7.5}`).join(''), w: 1.3 }],
       holes: [{ x: w / 2 - 34, y: h / 2, r: 5.4, shape: 'diamond' }, { x: w / 2 + 34, y: h / 2, r: 5.4, shape: 'diamond' }, { x: w / 2 - 50, y: h / 2, r: 3, shape: 'diamond' }, { x: w / 2 + 50, y: h / 2, r: 3, shape: 'diamond' }],
