@@ -61,7 +61,7 @@ Glasses on a chain, never looks up from her knitting. Remembers eleven thousand 
 ### 7. Rıza, 48, scrap
 Round, sheepskin jacket, three watches, none right. Polishes whatever he's selling on his stomach.
 - **Habits:** every part has had one owner, and the owner is always a doctor. Lets you handle the goods, which is how you find out.
-- **Sells:** used parts, Engine Honey, and advice. Buys what you take off.
+- **Sells:** used parts, Motor Pekmezi, and advice. Buys what you take off.
 - "I have never lied about a part. I tell stories *near* them."
 
 ### 8. Vahit Usta, 71, lathe and welding
