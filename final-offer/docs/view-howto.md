@@ -131,7 +131,7 @@ One sign for one thing, everywhere: on cards, in bubbles, on tags and seats. A n
 | Signs | Mean |
 |---|---|
 | `back` `closer` `home` `door` `stay` | steps toward the door · toward you · all the way to the counter · the doorstep, and leaving through it · cannot leave |
-| `tile` `slipper` `skip` | a piece of the runner · the farthest tile so far · they skip their next move |
+| `tile` `number` `skip` | a piece of the runner · the number they carry · they skip their next move |
 | `bead` `silent` `quick` `once` `grows` | a bead · a silent bead · takes no bead · gone after one use · gets stronger while you hold it |
 | `coin` `multiplied` `falls` `sold` | the price · multiplied · it falls · sold |
 | `rent` `favour` `biscuit` `biscuit-bitten` | the landlord’s hand · a blue bead · a biscuit · it costs one |

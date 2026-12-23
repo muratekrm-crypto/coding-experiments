@@ -42,7 +42,7 @@ export const signsScene: SceneMaker = (context) => ({
     words('Every string: [back] 1. Hates [glass-empty].', 352, 63, 'small')
     words('[heart-half] Say nothing for a string, 2 of 4', 352, 86, 'small')
     put(receipt(210, 196, 7), 1010, 0)
-    const lines = ['+60    Silly Price', '×1.5   [home]  [slipper]', '−20%   [falls]', '×1.25  [shake]', 'short: [biscuit-bitten]']
+    const lines = ['+60    Silly Price', '×1.5   [home]  [number]', '−20%   [falls]', '×1.25  [shake]', 'short: [biscuit-bitten]']
     lines.forEach((line, i) => words(line, 1028, 20 + i * 32, 'strong'))
 
     ui.tag({ name: 'shake', label: '[shake] Shake', dye: 'madder', x: 140, y: 130 })
