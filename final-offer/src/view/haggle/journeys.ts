@@ -40,11 +40,11 @@ export function playJourney(context: CardContext, motion: Motions, card: Card, t
   let slide: Sprite | undefined
   return motion.sequence(
     () => motion.tween(lengths.play, (t) => {
-      // Thrown, not carried: most of the speed is there from the first moment.
-      const at = bow(from, { x: to.x, y: to.y + windowUp }, 40, 1 - (1 - t) ** 1.6)
+      // Thrown, not carried: the speed is there from the first moment, and enough of it is left to slap against the cloth.
+      const at = bow(from, { x: to.x, y: to.y + windowUp }, 40, 1 - (1 - t) ** 1.22)
       card.position.set(at.x, at.y)
       card.rotation = mixed(rotation, lean, t)
-      card.scale.set(mixed(size, 0.94, smooth(t)))
+      card.scale.set(mixed(size, 0.94, t * t))
       card.lift = mixed(lift, 0, t * t)
       card.glow = mixed(glow, 1, t)
     }, 'linear'),
@@ -55,16 +55,21 @@ export function playJourney(context: CardContext, motion: Motions, card: Card, t
     },
     () => motion.tween(lengths.lantern, (t) => {
       const open = 1 - (1 - t) ** 3
-      // The leather drops off behind the light.
-      const gone = during(t, 0, 0.3)
-      card.position.set(to.x, to.y + windowUp + 26 * gone * gone)
-      card.scale.set(0.94 - 0.1 * gone)
-      card.alpha = 1 - smooth(gone)
-      card.glow = 1 - gone
+      // The leather has given its picture away and drops.
+      const gone = during(t, 0, 0.5)
+      card.position.set(to.x + lean * 60 * gone, to.y + windowUp + 6 * gone + 120 * gone * gone)
+      card.rotation = lean + (lean < 0 ? -0.5 : 0.5) * gone * gone
+      card.scale.set(0.94 - 0.16 * gone)
+      card.alpha = 1 - smooth(during(gone, 0.25, 1))
+      card.dark = gone
+      card.glow = 1 - during(gone, 0, 0.4)
       if (!slide) return
       slide.position.set(to.x, to.y - 10 * open)
       slide.rotation = lean * (1 - open)
-      slide.scale.set(mixed(windowWidth * 0.94, lanternWidth, open) / slide.texture.width)
+      // Pressed flat by the slap, for two frames.
+      const slap = 1 + 0.12 * (1 - during(t, 0, 0.12))
+      const wide = mixed(windowWidth * 0.94, lanternWidth, open) / slide.texture.width
+      slide.scale.set(wide * slap, wide / slap)
       slide.alpha = 1 - smooth(during(t, 0.36, 1))
     }, 'linear'),
     () => {

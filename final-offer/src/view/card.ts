@@ -89,7 +89,9 @@ const lineRoom = { x: 22, y: 235, w: 196, h: 74 }
 const lineMiddle = { x: lineRoom.x + lineRoom.w / 2, y: lineRoom.y + lineRoom.h / 2 }
 /** Low enough to leave the upper edge to the flag; the ribbon has the left corner. */
 const badgeAt = { x: 214, y: 66 }
-const flagAt = { home: { x: 66, y: 8 }, out: { x: 98, y: 12 } }
+const flagAt = { home: { x: 60, y: 8 }, out: { x: 98, y: 12 } }
+/** Among others the flag stands above the edge, where no neighbour covers it; a raised card has it lower, clear of the beads. */
+const flagRise = 24
 const fitLine = (line: string): Words => fitWords(line, { w: lineRoom.w - 12, h: lineRoom.h }, { most: 47, oneRow: 38, least: 20 })
 
 /**
@@ -365,7 +367,9 @@ export class Card extends Container {
 
   #write(text: string, rolling = false): void {
     this.#shown = text
-    const painted = `${text} ${rolling} ${this.#heat.toFixed(2)}`
+    // Twelve shades between cold and white-hot are enough for every eye.
+    const heat = Math.round(this.#heat * 12) / 12
+    const painted = `${text} ${rolling} ${heat}`
     if (painted === this.#painted) return
     this.#painted = painted
     const { canvas, ctx } = canvasOf(this.#line.texture)
@@ -375,7 +379,7 @@ export class Card extends Container {
     ctx.setTransform(scale, 0, 0, scale, canvas.width / 2, canvas.height / 2)
     const { junk } = this.#face
     const cold = junk ? cardLayout.name.colour : cardLayout.effect.colour
-    const fill = this.#heat >= 0 ? mix(cold, '#fffdf3', this.#heat) : mix(cold, '#b9a6b4', -this.#heat)
+    const fill = heat >= 0 ? mix(cold, '#fffdf3', heat) : mix(cold, '#b9a6b4', -heat)
     drawWords(ctx, rolling ? setRolling(text, this.#still) : this.#still, fill, junk ? 0 : 5, scale)
     this.#line.texture.source.update()
   }
@@ -455,7 +459,8 @@ export class Card extends Container {
         continue
       }
       const at = flagAt[flag.kind]
-      const [px, py] = bent(total, (at.x - cardSize.w / 2) * handUnit, (at.y - cardSize.h / 2) * handUnit)
+      const rise = flag.kind === 'home' ? flagRise * (1 - Math.max(0, Math.min(1, (this.scale.x - 1) * 4))) : 0
+      const [px, py] = bent(total, (at.x - cardSize.w / 2) * handUnit, (at.y - rise - cardSize.h / 2) * handUnit)
       flag.position.set(px, py)
       flag.rotation = this.#sway.lagX * 0.012 + this.#sway.twist
       flag.renderable = !back

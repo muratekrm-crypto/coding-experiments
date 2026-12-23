@@ -85,6 +85,19 @@ export function fitWords(text: string, room: { w: number; h: number }, sizes: { 
   return setWords(two ? best.rows : [text], Math.max(sizes.least, two ? best.size : alone))
 }
 
+const signPictures = new Map<string, Canvas>()
+
+/** Cut once: while numbers roll, a line is painted in every frame, and only its digits are new. */
+function signPicture(id: string, size: number, fill: string, outline: number, scale: number): Canvas {
+  const key = [id, size, fill, outline, scale].join()
+  let picture = signPictures.get(key)
+  if (!picture) {
+    if (signPictures.size > 300) signPictures.clear()
+    signPictures.set(key, (picture = drawSign(signOf(id), size, { fill, outline, scale })))
+  }
+  return picture
+}
+
 /** Draws with the middle of the whole block at 0, 0. */
 export function drawWords(ctx: Ctx, { lines, size, even }: Words, fill: string, outline: number, scale: number): void {
   const row = size * leading
@@ -110,10 +123,10 @@ export function drawWords(ctx: Ctx, { lines, size, even }: Words, fill: string, 
   lines.forEach((line, i) => {
     for (const piece of line.pieces) {
       if (piece.kind !== 'sign') continue
-      const picture = drawSign(signOf(piece.id), size * signs2letters, { fill, outline, scale })
+      const picture = signPicture(piece.id, size * signs2letters, fill, outline, scale)
       const w = picture.width / scale
       const h = picture.height / scale
-      ctx.drawImage(picture as Canvas, piece.x - line.width / 2 + signWidth(piece.id, size) / 2 - w / 2, (i - (lines.length - 1) / 2) * row - h / 2, w, h)
+      ctx.drawImage(picture, piece.x - line.width / 2 + signWidth(piece.id, size) / 2 - w / 2, (i - (lines.length - 1) / 2) * row - h / 2, w, h)
     }
   })
 }

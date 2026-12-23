@@ -115,7 +115,7 @@ export const tableScene = (log: string[]): SceneMaker => (context) => {
       cards = Number(params.cards ?? 5)
       pile = Number(params.pile ?? 23)
       root.addChild(theatre(context))
-      Object.entries(tricks).forEach(([name, press], i) => ui.tag({ name, label: name, dye: 'walnut', x: 60 + (i % 14) * 88, y: 4, press }))
+      Object.entries(tricks).forEach(([name, press], i) => ui.tag({ name, label: name, dye: 'walnut', x: 80 + (i % 8) * 160, y: i < 8 ? 0 : 66, press }))
       root.addChild(new Graphics().rect(1160, 540, 90, 120).fill({ color: colours.turquoise, alpha: 0.3 }), hand.view)
       await prepareCards(stage, deck.map((id, i) => faceOf(id, i)))
       hand.show(Array.from({ length: cards }, () => next()))

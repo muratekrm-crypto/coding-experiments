@@ -208,7 +208,7 @@ export function createHand(context: HandContext, options: HandOptions): Hand {
       x: motion.spring({ stiffness: 430, damping: 33, value: spot.x, precision: 0.05 }),
       y: motion.spring({ stiffness: 430, damping: 33, value: spot.y, precision: 0.05 }),
       turn: motion.spring({ stiffness: 320, damping: 24, value: spot.rotation, precision: 0.0005 }),
-      size: motion.spring({ stiffness: 560, damping: 31, value: 1, precision: 0.001 }),
+      size: motion.spring({ stiffness: 760, damping: 37, value: 1, precision: 0.001 }),
     }
     held.set(face.uid, one)
     things.set(face.uid, input.add(touch, {
@@ -277,7 +277,9 @@ export function createHand(context: HandContext, options: HandOptions): Hand {
     return inTheEnd(motion, motion.tween(ms, (t) => { flight.t = 1 - (1 - t) ** 2.2 }, 'linear'), () => {
       if (one.flight !== flight) return
       one.flight = undefined
-      if (flight.t < 1) fly(one, from(one, 0), 160)
+      // It comes to lie: a little down into the others and back.
+      if (flight.t === 1) one.card.jump(-120)
+      else fly(one, from(one, 0), 160)
     })
   }
 
@@ -286,10 +288,10 @@ export function createHand(context: HandContext, options: HandOptions): Hand {
     ({ from: { x: card.x, y: card.y, rotation: card.rotation, size: card.scale.x }, t: 0, up, spin: 0, tip: 0 })
 
   /** On a layer of its own: whatever a journey brings to the stage is gone when it is over. */
-  function leave(uid: number, journey: (card: Card) => Motion): Motion {
+  function leave(uid: number, journey: (card: Card) => Motion, zIndex = 200): Motion {
     const card = release(uid)
     if (!card) return motion.wait(0)
-    const layer = view.addChild(new Container({ children: [card], zIndex: 200 }))
+    const layer = view.addChild(new Container({ children: [card], zIndex }))
     return inTheEnd(motion, journey(card), () => layer.destroy({ children: true }))
   }
 
@@ -409,7 +411,7 @@ export function createHand(context: HandContext, options: HandOptions): Hand {
     tie: (face) => held.get(face.uid)?.card.tie(face) ?? motion.wait(0),
     swallow: (uid) => leave(uid, (card) => swallowJourney(motion, card, places.mouth)),
     throwAway: (uid) => leave(uid, (card) => awayJourney(motion, card, card.x < 300 ? 1 : -1)),
-    pocket: (uid) => leave(uid, (card) => pocketJourney(motion, card)),
+    pocket: (uid) => leave(uid, (card) => pocketJourney(motion, card), -1),
     draught: (uid) => leave(uid, (card) => draughtJourney(motion, card, places.door)),
     tear: (uid) => leave(uid, (card) => tearJourney(context, motion, card)),
     play: (uid) => leave(uid, (card) => playJourney(context, motion, card, places.lantern)),
