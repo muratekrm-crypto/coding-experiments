@@ -112,7 +112,12 @@ Never make the player wait: `command` is called at once, whatever moves. Hurry w
 - With a `command`, its key works and the hint shows it. Without `press`, a click and the key both arrive at the scene's `command`, so there is one place that handles them.
 - `look({ lit, down, enabled })` is hover and keyboard focus in one. There is no difference, on purpose.
 - `note: () => ({ title, text, picture })` is the paper note: after a short rest, at once with a right click, a long touch or I.
+- `inspect()` takes the place of the note for things with a close up of their own: right click, long touch or I.
+- `command` and `order` may be getters: a card that moves up gets the key of its new place.
+- `pointerOnly` is for a ground that is only there to be pushed or clicked; Tab and the arrows pass over it.
 - `drag({ phase, x, y, dx, dy, own })` starts after 7 pixels; `cancel` must put things back. `enabled = false` greys out and `refuse` answers a press.
+
+The wheel goes to `scroll(pixels)` of the topmost scene that has one. Only what can be seen can be chosen with the arrows, so a scene that scrolls lets the next row peek out and follows `input.byKey` (see `haggle/pile.ts`).
 
 Enter presses what the keyboard has lit; otherwise it means *sold*, then *continue*. Space is *shake*, then *continue*. `command()` returns true if it was of use; if not, the next meaning gets its turn.
 

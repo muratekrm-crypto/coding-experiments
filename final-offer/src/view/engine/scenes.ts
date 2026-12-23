@@ -20,6 +20,8 @@ export interface Scene {
   leave?(): void
   /** Answers at once, whatever is moving. Return true if the command was of use. */
   command?(command: Command): boolean
+  /** The wheel was turned this many stage pixels; down is positive. */
+  scroll?(pixels: number): void
   /** Every frame, with milliseconds of game time. */
   update?(dt: number): void
 }
@@ -119,7 +121,7 @@ export function createScenes({ stage, input, clock, feel, settings, errors }: Sc
     const fail = (error: unknown, lost: boolean): void => (lost ? broke(self, error) : errors.report(error, `scene ${name}: motion`))
     const motion = createMotions(fail)
     const hands = createMotions(fail)
-    const group = input.group({ modal: onTop, command: (command) => obey(self, command) })
+    const group = input.group({ modal: onTop, command: (command) => obey(self, command), scroll: (pixels) => self.scene.scroll?.(pixels) })
     group.awake = false
     const self: Live = { name, root, motion, hands, input: group, broken: false, onTop, cleanUps: [], scene: { enter: () => undefined } }
     self.scene = make({

@@ -29,7 +29,7 @@ export interface NoteText {
 }
 
 export interface ThingOptions {
-  /** Unique on screen: tests find it by this name. */
+  /** Unique on screen: tests find it by this name. `command` and `order` may be getters: a card that moves up gets another key. */
   name: string
   /** Where it can be touched, in its own coordinates. Keep it still; let a child inside swing or lift. */
   area: Area
@@ -41,10 +41,14 @@ export interface ThingOptions {
   drag?(drag: Drag): void
   /** Drags from the first touch, without waiting whether the finger really moves. */
   grab?: boolean
+  /** A ground to push or to click on: Tab and the arrows pass over it. */
+  pointerOnly?: boolean
   /** Left and right arrow while it is lit, for sliders. */
   adjust?(direction: -1 | 1): void
   /** What the paper note says when somebody looks closer. */
   note?(): NoteText | undefined
+  /** Right click, long touch or I, instead of the note at once: for things that have a close up of their own. */
+  inspect?(): void
   /** Called when its state changes. */
   look?(state: ThingState): void
   /** Place in the Tab order; equal numbers go by age. */
@@ -72,12 +76,16 @@ export interface InputGroup {
   add(view: Container, options: ThingOptions): Thing
   /** Asleep, a group gets nothing and shows up nowhere. */
   awake: boolean
+  /** The player is using the keyboard right now. */
+  readonly byKey: boolean
   remove(): void
 }
 
 export interface GroupOptions {
   /** Return true if the command was of use; otherwise the next one gets it. */
   command?(command: Command): boolean
+  /** The wheel, in stage pixels; down is positive. */
+  scroll?(pixels: number): void
   /** Hides everything below it from mouse and keyboard. */
   modal?: boolean
 }
@@ -109,6 +117,8 @@ export interface Input {
   /** Real milliseconds: counts the long press and notices what slides under a resting mouse. */
   tick(ms: number): void
   key(press: KeyPress & { repeat?: boolean }): boolean
+  /** The wheel, in canvas pixels. The topmost group that can scroll gets it. */
+  scroll(pixels: number): boolean
   pointer: {
     move(x: number, y: number, touch?: boolean): void
     down(x: number, y: number, touch?: boolean): void
@@ -230,7 +240,8 @@ export function createInput({ root, toStage, screen, setCursor, report }: InputO
     const state: ThingState = { lit: false, down: false, enabled: options.enabled ?? true }
     let gone = false
     const entry: Entry = {
-      name: options.name, command: options.command, age: age++, view, group, options, state,
+      name: options.name, age: age++, view, group, options, state,
+      get command() { return options.command },
       useful: Boolean(options.command || options.press || options.drag),
       adjustable: Boolean(options.adjust),
       get enabled() { return state.enabled },
@@ -274,7 +285,7 @@ export function createInput({ root, toStage, screen, setCursor, report }: InputO
   }
 
   function go(move: Move): void {
-    const all = things()
+    const all = things().filter(({ options }) => !options.pointerOnly)
     if (!all.length) return
     const place = current ? all.indexOf(current) : -1
     byKey = true
@@ -307,6 +318,11 @@ export function createInput({ root, toStage, screen, setCursor, report }: InputO
   }
 
   function inspect(entry: Entry | undefined): boolean {
+    if (entry?.options.inspect) {
+      light(entry)
+      guard(() => entry.options.inspect?.())
+      return true
+    }
     if (!entry?.options.note) return false
     const same = entry === current && inspecting
     light(entry)
@@ -347,6 +363,7 @@ export function createInput({ root, toStage, screen, setCursor, report }: InputO
       let awake = true
       const group: Group = {
         options,
+        get byKey() { return byKey },
         get awake() { return awake },
         set awake(value) {
           awake = value
@@ -394,7 +411,7 @@ export function createInput({ root, toStage, screen, setCursor, report }: InputO
       if (mouse && !held && !byKey) light(at(mouse.x, mouse.y))
       if (!held?.touch || held.dragging || held.spent) return
       held.ms += ms
-      if (held.ms < longPress || !held.entry.options.note) return
+      if (held.ms < longPress || !(held.entry.options.note ?? held.entry.options.inspect)) return
       held.spent = true
       held.entry.set({ down: false })
       inspect(held.entry)
@@ -417,6 +434,13 @@ export function createInput({ root, toStage, screen, setCursor, report }: InputO
       }
       if (press.key === ' ' && chosen) chosen.press()
       return commands.length > 0
+    },
+    scroll(pixels) {
+      const group = awakeGroups().find(({ options }) => options.scroll)
+      if (!group) return false
+      byKey = false
+      guard(() => group.options.scroll?.(toStage(0, pixels).y - toStage(0, 0).y))
+      return true
     },
     pointer: {
       move(x, y, touch = false) {

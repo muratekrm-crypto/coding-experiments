@@ -41,6 +41,7 @@ describe('keys', () => {
   it.each([
     ['1', 'Digit1', false, 'play1'], ['!', 'Digit1', true, 'swallow1'], ['&', 'Digit1', false, 'play1'], ['5', 'Numpad5', false, 'play5'],
     ['h', 'KeyH', false, 'hand'], ['H', 'KeyH', true, 'hand'], ['f', 'KeyF', false, 'favour'], ['ı', 'KeyI', false, 'inspect'],
+    ['0', 'Digit0', false, 'play10'], ['=', 'Digit0', true, 'swallow10'], ['d', 'KeyD', false, 'pile'],
     [' ', 'Space', false, 'shake'], ['Enter', 'NumpadEnter', false, 'sold'], ['Escape', 'Escape', false, 'back'], ['m', 'KeyM', false, 'menu'],
   ])('%s at %s means %s', (key, code, shiftKey, command) => {
     expect(readKey({ key, code, shiftKey }).commands[0]).toBe(command)
@@ -52,7 +53,7 @@ describe('keys', () => {
   })
 
   it('names keys the way they are printed', () => {
-    expect([keyLabel('play3'), keyLabel('swallow2'), keyLabel('shake'), keyLabel('sold')]).toEqual(['3', 'Shift 2', 'Space', 'Enter'])
+    expect([keyLabel('play3'), keyLabel('swallow2'), keyLabel('play10'), keyLabel('shake'), keyLabel('sold'), keyLabel('pile')]).toEqual(['3', 'Shift 2', '0', 'Space', 'Enter', 'D'])
   })
 })
 
@@ -105,6 +106,18 @@ describe('commands', () => {
   })
 })
 
+it('give a thing that moves up another key', () => {
+  let place: 1 | 2 = 2
+  const view = root.addChild(new Container())
+  input.group().add(view, { name: 'card', area: new Rectangle(0, 0, 100, 60), get command() { return `play${place}` as const }, press: () => log.push('card') })
+  press('1', 'Digit1')
+  place = 1
+  press('1', 'Digit1')
+  press('2', 'Digit2')
+  expect(log).toEqual(['card'])
+  expect(input.rects()[0]?.command).toBe('play1')
+})
+
 describe('focus', () => {
   it('goes round with Tab and by place with arrows', () => {
     const group = input.group()
@@ -123,6 +136,17 @@ describe('focus', () => {
     expect(lit()).toBe('a')
     press('Enter')
     expect(log).toEqual(['a'])
+  })
+
+  it('passes over a ground that is only there to be pushed', () => {
+    const group = input.group()
+    box(group, 'ground', 0, 0, { pointerOnly: true })
+    box(group, 'card', 200, 0)
+    press('Tab')
+    press('Tab')
+    expect(lit()).toBe('card')
+    click(20, 30)
+    expect(log).toEqual(['ground'])
   })
 
   it('looks the same as hover, and only one thing is lit', () => {
@@ -202,6 +226,27 @@ describe('mouse and finger', () => {
     input.tick(500)
     input.pointer.up(20, 30, true)
     expect([input.inspecting, log]).toEqual([true, []])
+  })
+
+  it('open the close up of a thing that has one, without a note', () => {
+    box(input.group(), 'card', 0, 0, { inspect: () => log.push('close up') })
+    input.pointer.inspect(20, 30)
+    press('i', 'KeyI')
+    input.pointer.down(20, 30, true)
+    input.tick(500)
+    input.pointer.up(20, 30, true)
+    expect(log).toEqual(['close up', 'close up', 'close up'])
+    expect(input.inspecting).toBe(false)
+  })
+
+  it('turn the wheel for the topmost group that scrolls, in stage pixels', () => {
+    expect(input.scroll(10)).toBe(false)
+    input.group({ scroll: (pixels) => log.push(`below ${pixels}`) })
+    const top = input.group({ modal: true })
+    expect(input.scroll(10)).toBe(false)
+    top.remove()
+    expect(input.scroll(-10)).toBe(true)
+    expect(log).toEqual(['below -20'])
   })
 
   it('notice what comes and goes under a resting mouse', () => {
