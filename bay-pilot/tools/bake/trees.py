@@ -33,14 +33,11 @@ def build(v):
     elif kind=='oak': pick('island_tree_01',0)
     elif kind=='pine': pick('pine_tree_01',[0,2][v])
     elif kind=='fir': pick(*[('fir_tree_01',0),('fir_sapling_medium',0)][v])
-    elif kind=='euca':   # tall pale trunk that forks, foliage in hanging clumps
-        t=crown(pick('tree_small_02',0),'tree_small_02_trunk'); m=bark((.42,.36,.29)); tops=[]
-        for i in range(4+v): a=i*2.4+R.uniform(-.3,.3)+v; d=R.uniform(.03,.15); z=.52+.12*i; tops.append((math.cos(a)*d,math.sin(a)*d,min(z,.9)))
-        limb(bend((0,0,0),(tops[-1][0]*.4,tops[-1][1]*.4,.80),.03),.022,.008,m)
-        for q in tops: limb(bend((0,0,q[2]*.55),q,.04),.012,.005,m)
-        for i,q in enumerate(tops):
-            for j in range(3): a=R.uniform(0,6.28); d=R.uniform(.02,.10); k=R.uniform(.26,.36); copy(t,(q[0]+math.cos(a)*d,q[1]+math.sin(a)*d,min(q[2]-.12+R.uniform(-.07,.07),.98-k)),(k,k,k),(R.uniform(-.3,.3),R.uniform(-.3,.3),R.uniform(0,6.3)))
-        for j in range(3): a=R.uniform(0,6.28); k=.3; copy(t,(math.cos(a)*.03,math.sin(a)*.03,.99-k),(k*.9,k*.9,k),(0,0,a))
+    elif kind=='euca':   # tall pale stem, drooping clumps of foliage over the upper two thirds
+        t=crown(pick('tree_small_02',0),'tree_small_02_trunk'); m=bark((.40,.35,.29)); lean=R.uniform(-.05,.05); limb(bend((0,0,0),(lean,.02,.92),.03,9),.021,.004,m); n=25
+        for i in range(n):
+            u=(i+.5)/n; z=.42+.55*u; rad=(.17+.04*v)*math.sin(math.pi*min(1,.20+.74*u))**.6*R.uniform(.45,1.12); a=i*2.4+v*1.3; q=(math.cos(a)*rad+lean*z,math.sin(a)*rad,z)
+            limb(bend((lean*z*.7,0,max(.26,z-R.uniform(.12,.22))),q,.02),.0072,.0022,m); k=R.uniform(.19,.29)*(1.1-.25*u); copy(t,(q[0],q[1],min(z-k*.62,.995-k)),(k*1.05,k*1.05,k*1.2),(R.uniform(-.35,.35),R.uniform(-.35,.35),R.uniform(0,6.3)))
         t.hide_render=True
     elif kind=='cypress':   # dark, dense, wind-flattened crown on a short thick trunk
         t=crown(pick('island_tree_02',0),'island_tree_02'); m=bark((.16,.12,.09)); limb(bend((0,0,0),(.03,0,.62),.04),.035,.014,m)

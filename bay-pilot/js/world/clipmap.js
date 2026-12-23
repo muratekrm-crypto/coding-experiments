@@ -183,8 +183,8 @@ float relief(vec2 w){ vec2 q=abs(w-uCam.xz); float m=max(q.x,q.y)/uRel.x,r=0.; i
 // slope of the relief, over at least one texel or the size of a pixel (foot, metres)
 vec2 relSlope(vec2 w,float foot){
   vec2 q=abs(w-uCam.xz); float m=max(q.x,q.y)/uRel.x; if(m>=2.) return vec2(0.); vec2 g=vec2(0.); float k=smoothstep(1.,.88,m);
-  if(k<1.){ float o=max(0.,log2(foot*.25)),e=4.*exp2(o); g=vec2(relAt(w-vec2(e,0.),1.,o)-relAt(w+vec2(e,0.),1.,o),relAt(w-vec2(0.,e),1.,o)-relAt(w+vec2(0.,e),1.,o))/(2.*e)*smoothstep(2.,1.75,m); }
-  if(k>0.){ float o=max(0.,log2(foot*.5)),e=2.*exp2(o); g=mix(g,vec2(relAt(w-vec2(e,0.),0.,o)-relAt(w+vec2(e,0.),0.,o),relAt(w-vec2(0.,e),0.,o)-relAt(w+vec2(0.,e),0.,o))/(2.*e),k); }
+  if(k<1.){ float o=max(0.,log2(foot*.25)),e=6.*exp2(o),h=relAt(w-e*.35,1.,o); g=vec2(h-relAt(w+vec2(e*.65,-e*.35),1.,o),h-relAt(w+vec2(-e*.35,e*.65),1.,o))/e*smoothstep(2.,1.75,m); }
+  if(k>0.){ float o=max(0.,log2(foot*.5)),e=3.*exp2(o),h=relAt(w-e*.35,0.,o); g=mix(g,vec2(h-relAt(w+vec2(e*.65,-e*.35),0.,o),h-relAt(w+vec2(-e*.35,e*.65),0.,o))/e,k); }
   return g; // points downhill, like the xz of a normal
 }
 `;

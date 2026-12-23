@@ -2,8 +2,8 @@
 # python build_trees_atlas.py bake/tree[,dir2...] out_dir       later directories win. tree_c.webp colour, tree_g.webp four grey pictures side by side below each other: cover, normal x, normal y, light
 import sys, os, numpy as np, cv2
 D=sys.argv[1].split(','); OUT=sys.argv[2]; K=['broad','fir','cypress','euca','street','oak','palm','pine']; T=256
-TINT=dict(pine=(.80,1.04,.82),oak=(.92,1.,.95),broad=(.90,1.,.95),palm=(1.02,.96,.95),street=(1.02,.98,1.))   # r g b
-LUM=dict(broad=.105,fir=.066,cypress=.066,euca=.110,street=.115,oak=.082,palm=.105,pine=.070)
+TINT=dict(pine=(.80,1.04,.82),oak=(.80,1.,.90),broad=(.83,1.,.92),cypress=(.86,1.,.90),euca=(1.02,1.,.98),palm=(1.02,.96,.95),street=(1.02,.98,1.))   # r g b
+LUM=dict(broad=.090,fir=.064,cypress=.060,euca=.082,street=.100,oak=.070,palm=.095,pine=.066)
 def rd(k,v,r,m):
     for d in D[::-1]:
         p=f'{d}/{k}_{v}_{r}_{m}.png'

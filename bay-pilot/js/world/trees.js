@@ -33,10 +33,17 @@ void main(){
   vTint=vec4(0.); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
 #endif
 }`;
-const FRAG = SURFACE + /* glsl */`
-in vec3 vRel,vX,vY,vZ; in vec2 vUv; in vec4 vTint; uniform sampler2D tTreeA,tTreeB; uniform float uTexH; out vec4 o;
+export const TREE_FRAG = SURFACE + /* glsl */`
+in vec3 vRel,vX,vY,vZ; in vec2 vUv; in vec4 vTint;
+#ifdef BUSH
+in float vG;
+#endif
+uniform sampler2D tTreeA,tTreeB; uniform vec2 uTexS; out vec4 o;
 void main(){
-  vec4 a=texture(tTreeA,vUv); vec2 gx=dFdx(vUv)*vec2(4.,1.)*uTexH,gy=dFdy(vUv)*vec2(4.,1.)*uTexH; float lod=max(0.,.5*log2(max(dot(gx,gx),dot(gy,gy)))),al=a.a*(1.+lod*.22); // smaller copies lose cover: give it back
+  vec4 a=texture(tTreeA,vUv); vec2 gx=dFdx(vUv)*uTexS,gy=dFdy(vUv)*uTexS; float lod=max(0.,.5*log2(max(dot(gx,gx),dot(gy,gy)))),al=a.a*(1.+lod*.22); // smaller copies lose cover: give it back
+#ifdef BUSH
+  al*=clamp((vG-texture(tNoise,vUv*vec2(9.,5.)).g*.26+.03)*9.,0.,1.); // a ragged foot, not a straight cut along the slope
+#endif
 #ifdef SHADOW
   if(al<.4) discard; o=vec4(1.);
 #else
@@ -45,9 +52,14 @@ void main(){
 #else
   if(al<.45) discard; al=1.;
 #endif
-  vec4 b=texture(tTreeB,vUv); vec2 q=b.xy*2.-1.; vec3 n=normalize(vX*q.x+vY*q.y+vZ*sqrt(max(1.-dot(q,q),.04))),V=-normalize(vRel); float leaf=smoothstep(-.01,.02,a.g-a.r*.96),sk=b.z;
-  vec3 alb=a.rgb*mix(vec3(1.),vTint.rgb,leaf); alb=mix(vec3(dot(alb,vec3(.3,.59,.11))),alb,.86); float s=sunShadow(vRel+uSunDir*vTint.w*.42,n)*cloudShade(vRel),nl=dot(n,uSunDir);
-  float dir=max(nl*.82+.18,0.)*mix(.30,1.15,sk),thru=leaf*(pow(max(dot(-V,uSunDir),0.),5.)*.6*sk+max(-nl*.5+.35,0.)*.28*sk);
+  vec4 b=texture(tTreeB,vUv); vec2 q=b.xy*2.-1.; vec3 n=normalize(vX*q.x+vY*q.y+vZ*sqrt(max(1.-dot(q,q),.04))),V=-normalize(vRel); float sk=b.z;
+#ifdef BUSH
+  float leaf=step(0.,vTint.w); vec3 alb=a.rgb*vTint.rgb; // the pictures are neutral, the photo of the place gives the colour
+#else
+  float leaf=smoothstep(-.01,.02,a.g-a.r*.96); vec3 alb=a.rgb*mix(vec3(1.),vTint.rgb,leaf); alb=mix(vec3(dot(alb,vec3(.3,.59,.11))),alb,.77);
+#endif
+  float s=sunShadow(vRel+uSunDir*abs(vTint.w)*.42,n)*cloudShade(vRel),nl=dot(n,uSunDir);
+  float dir=max(nl*.82+.18,0.)*mix(.30,1.15,sk),thru=leaf*(pow(max(dot(-V,uSunDir),0.),5.)*.5*sk+max(-nl*.5+.35,0.)*.22*sk);
   vec3 c=alb*(uSunCol/PI*(dir+thru*vec3(1.15,1.3,.45))*s+skyIrr(normalize(n+vec3(0.,.35,0.)))*mix(.28,1.05,sk)); c+=alb*vec3(1.,.72,.42)*uNight*.006; o=vec4(aerial(c,vRel),al);
 #endif
 }`;
@@ -56,8 +68,8 @@ export class Trees {
   constructor(engine) {
     this.e = engine; const q = engine.q, r = engine.renderer; this.st = new BlockStore(r, q.treeRows, 2, 9); this.pend = new Set(); this.failed = new Map();
     const A = { value: null }, B = { value: null }, half = engine.touch || q.clip < 1536; this.ready = treeAtlas(r, abs('data/fac/'), half, engine.touch ? 2 : 4).then(([a, b]) => { A.value = a; B.value = b; this.mesh.visible = true; this.on = true; resetGL(r); }, e => console.warn('trees', e));
-    const uni = env({ tData: this.st.uniform, tTreeA: A, tTreeB: B, uTexH: { value: half ? 512 : 1024 }, tRel: U.tRel, uRel: U.uRel, tClip: U.tClip, uClip: U.uClip, uFar: this.uFar = { value: q.treeDist } }), a2c = q.samples > 0;
-    const M = sh => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: uni, vertexShader: VERT, fragmentShader: FRAG, defines: sh ? { SHADOW: 1 } : a2c ? { A2C: 1 } : {}, side: THREE.DoubleSide, alphaToCoverage: !sh && a2c });
+    const uni = env({ tData: this.st.uniform, tTreeA: A, tTreeB: B, uTexS: { value: half ? new THREE.Vector2(2048, 512) : new THREE.Vector2(4096, 1024) }, tRel: U.tRel, uRel: U.uRel, tClip: U.tClip, uClip: U.uClip, uFar: this.uFar = { value: q.treeDist } }), a2c = q.samples > 0;
+    const M = sh => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: uni, vertexShader: VERT, fragmentShader: TREE_FRAG, defines: sh ? { SHADOW: 1 } : a2c ? { A2C: 1 } : {}, side: THREE.DoubleSide, alphaToCoverage: !sh && a2c });
     const a = new Uint8Array(BLOCK * 16), ix = new Uint16Array(BLOCK * 6); for (let k = 0; k < BLOCK; k++) { for (let i = 0; i < 4; i++) a.set([i & 1, i >> 1, k, 0], (k * 4 + i) * 4); ix.set([k * 4, k * 4 + 1, k * 4 + 3, k * 4, k * 4 + 3, k * 4 + 2], k * 6); }
     const g = new THREE.BufferGeometry(); g.setAttribute('aC', new THREE.BufferAttribute(a, 4)); g.setIndex(new THREE.BufferAttribute(ix, 1)); const max = q.treeRows * 16;
     this.mesh = this.st.view(g, M(false), max); this.mesh.renderOrder = 4; this.mesh.name = 'trees'; engine.scene.add(this.mesh); this.sh = []; const sm = M(true);

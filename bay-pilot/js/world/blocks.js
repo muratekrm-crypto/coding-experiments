@@ -33,7 +33,7 @@ export class BlockStore {
   }
   // rule(distance², isFar) -> how many of a block's primitives to draw (0 = none)
   select(mesh, frustum, cam, rule, curve = 1 / 12742000) {
-    const out = mesh.inst.array, P = planes(frustum), st = this.stride, o0 = st === 10 ? 4 : 3, cx = cam.x, cy = cam.y, cz = cam.z, per = TW / BLOCK; let n = 0, prims = 0;
+    const m4 = mesh.max * 4; if (TMP.length < m4) { TMP = new Float32Array(m4); KEY = new Uint8Array(mesh.max); } const out = TMP, P = planes(frustum), st = this.stride, o0 = st === 10 ? 4 : 3, cx = cam.x, cy = cam.y, cz = cam.z, per = TW / BLOCK; let n = 0, prims = 0;
     for (const f of this.files.values()) {
       const b = f.blocks, base = f.y * per;
       for (let i = 0, p = 0; i < f.count; i++, p += st) {
@@ -41,12 +41,15 @@ export class BlockStore {
         const dx = x0 > 0 ? x0 : x1 < 0 ? -x1 : 0, dz = z0 > 0 ? z0 : z1 < 0 ? -z1 : 0, d2 = dx * dx + dz * dz; const c = rule(d2, st === 10 ? b[p + 3] : 0, b[p + 2]); if (!c) continue;
         const drop = d2 * curve; let ok = true;
         for (let k = 0; k < 24; k += 4) { const a = P[k], bb = P[k + 1], cc = P[k + 2]; if (a * (a > 0 ? x1 : x0) + bb * (bb > 0 ? y1 : y0 - drop) + cc * (cc > 0 ? z1 : z0) + P[k + 3] < 0) { ok = false; break; } }
-        if (!ok) continue; if (n >= mesh.max) break; const o = n++ * 4; out[o] = b[p]; out[o + 1] = b[p + 1]; out[o + 2] = base + i; out[o + 3] = c; prims += c;
+        if (!ok) continue; if (n >= mesh.max) break; const o = n * 4; KEY[n++] = Math.min(255, Math.sqrt(d2) / 70); out[o] = b[p]; out[o + 1] = b[p + 1]; out[o + 2] = base + i; out[o + 3] = c; prims += c;
       }
     }
+    // near blocks first: what stands behind them is then not painted in vain
+    AT.fill(0); for (let i = 0; i < n; i++) AT[KEY[i] + 1]++; for (let i = 1; i < 256; i++) AT[i] += AT[i - 1]; const to = mesh.inst.array; for (let i = 0; i < n; i++) { const o = i * 4, q = AT[KEY[i]]++ * 4; to[q] = out[o]; to[q + 1] = out[o + 1]; to[q + 2] = out[o + 2]; to[q + 3] = out[o + 3]; }
     mesh.geometry.instanceCount = n; mesh.visible = n > 0; if (n) { mesh.inst.clearUpdateRanges(); mesh.inst.addUpdateRange(0, n * 4); mesh.inst.needsUpdate = true; } mesh.prims = prims; return n;
   }
 }
+let TMP = new Float32Array(0), KEY = new Uint8Array(0); const AT = new Uint32Array(257);
 const PL = new Float64Array(24);
 export function planes(fr) { for (let i = 0; i < 6; i++) { const p = fr.planes[i]; PL[i * 4] = p.normal.x; PL[i * 4 + 1] = p.normal.y; PL[i * 4 + 2] = p.normal.z; PL[i * 4 + 3] = p.constant; } return PL; }
 export const FETCH = /* glsl */`uniform highp usampler2D tData; in vec4 aInst;

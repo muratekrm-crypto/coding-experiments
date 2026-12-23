@@ -65,12 +65,14 @@ export class Terrain {
         return (mix(mix(a,b,u.x),mix(c,d,u.x),u.y)-100.)*g.w; }`;
     const inside = `
       float ins(ivec2 z,vec4 g,vec2 w,float m){ vec2 a=(w-g.xy),b=vec2(z-1)*g.z-a; float e=min(min(a.x,a.y),min(b.x,b.y)); return clamp(e/m,0.,1.); }`;
+    const H = `
+        float H(vec2 w){ float c=ins(textureSize(h_core,0),g_core,w,1500.); float h; if(c<1.){ h=bil(h_far,g_far,w); if(c>0.) h=mix(h,bil(h_core,g_core,w),c); } else {
+          ${useHi ? 'float k=ins(textureSize(h_hi,0),g_hi,w,160.); if(k>0.){ h=bil(h_hi,g_hi,w); if(k<1.) h=mix(bil(h_core,g_core,w),h,k); } else' : ''} h=bil(h_core,g_core,w); } return h+relief(w); }`; this.heightGLSL = grid + inside + H;   // height of the ground at w, for everything that grows on it
     const mat = this.mat = new THREE.RawShaderMaterial({
       glslVersion: THREE.GLSL3, uniforms: u,
       vertexShader: SURFACE + REL_GLSL + grid + inside + /* glsl */`
         in vec2 position; in vec4 aInst; uniform mat4 viewMatrix,projectionMatrix; uniform float uR0; out vec3 vRel;
-        float H(vec2 w){ float c=ins(textureSize(h_core,0),g_core,w,1500.); float h; if(c<1.){ h=bil(h_far,g_far,w); if(c>0.) h=mix(h,bil(h_core,g_core,w),c); } else {
-          ${useHi ? 'float k=ins(textureSize(h_hi,0),g_hi,w,160.); if(k>0.){ h=bil(h_hi,g_hi,w); if(k<1.) h=mix(bil(h_core,g_core,w),h,k); } else' : ''} h=bil(h_core,g_core,w); } return h+relief(w); }
+${H}
         void main(){
           float sp=aInst.z,R=uR0*exp2(aInst.w); vec2 w=aInst.xy+position*sp; float d=distance(vec3(w.x,H(w),w.y),uCam);
           w-=fract(position*.5)*2.*sp*clamp((d/R-.62)/.34,0.,1.);
@@ -90,16 +92,17 @@ export class Terrain {
           vec2 w=uCam.xz+vRel.xz; float dist=length(vRel); vec3 V=-vRel/dist; vec2 dx=dFdx(vRel.xz),dy=dFdy(vRel.xz);
           vec2 a=nn(n_core,g_core,w); float c=ins(textureSize(n_core,0),g_core,w,1500.); if(c<1.) a=mix(nn(n_far,g_far,w),a,c);
           ${useHi ? 'float k=ins(textureSize(n_hi,0),g_hi,w,160.); if(k>0.) a=mix(a,nn(n_hi,g_hi,w),k);' : ''}
-          vec3 N=normalize(vec3(a.x,sqrt(max(1.-dot(a,a),.02)),a.y)); N=normalize(vec3(N.xz/N.y+relSlope(w,max(length(dx),length(dy))*.8),1.)).xzy; float fpx=max(length(dx),length(dy)); vec2 wj=w; if(fpx<.45&&dist<900.){ vec4 q=texture(tNoise,w*.19),r=texture(tNoise,w*.71+.3); wj+=((q.xy+r.xy*.6)-.8)*1.5*smoothstep(.45,.12,fpx); } vec4 im=clipTex(w,dx,dy); if(im.a>.98&&fpx<.45) im=vec4(clipTex(wj,dx,dy).rgb,im.a);
+          vec3 N=normalize(vec3(a.x,sqrt(max(1.-dot(a,a),.02)),a.y)); N=normalize(vec3(N.xz/N.y+relSlope(w,max(length(dx),length(dy))*.8),1.)).xzy; float fpx=max(length(dx),length(dy)); vec2 wj=w; if(fpx<.45&&dist<900.){ wj+=(texture(tNoise,w*.31).xy-.5)*2.1*smoothstep(.45,.12,fpx); } vec4 im=clipTex(wj,dx,dy); if(im.a<.999&&fpx<.45){ vec4 q=clipTex(w,dx,dy); im=q.a>.98?vec4(im.rgb,q.a):q; }
           float land=smoothstep(.70,.92,im.a); land=max(land,smoothstep(.992,.975,N.y)); vec3 col=vec3(0.);
           float sh=1.; if(land>0.||dist<9000.) sh=sunShadow(vRel,N); sh*=cloudShade(vRel);
           if(land<.999){ float shore=(1.-im.a/.63)*60.; col=shadeWater(vRel,w,V,dist,shore,im.rgb,sh,dx,dy); }
           if(land>.001){
             vec3 alb=photo(im.rgb); float lum=dot(im.rgb,vec3(.3,.59,.11));
-            float grn=clamp((im.g-max(im.r,im.b))*14.+.25,0.,1.); vec3 nd=N; float town=smoothstep(.03,.20,texture(tGlow,(w+24576.)/57344.).r); vec3 wide=photo(clipTex(w,max(abs(dx),vec2(4.,0.)),max(abs(dy),vec2(0.,4.))).rgb); vec2 lq=(w+24576.)/57344.; vec4 made=max(abs(lq.x-.5),abs(lq.y-.5))<.5?texture(tLand,lq):vec4(0.); float open=max(town,smoothstep(.45,.8,made.r));
-            if(open>0.&&dist<2600.){ // yards and lots: lift the shadows that other houses threw in the photo
+            float grn=clamp((im.g-max(im.r,im.b))*14.+.25,0.,1.); vec3 nd=N; float town=smoothstep(.03,.20,texture(tGlow,(w+24576.)/57344.).r); vec2 lq=(w+24576.)/57344.; vec4 made=max(abs(lq.x-.5),abs(lq.y-.5))<.5?texture(tLand,lq):vec4(0.); float open=max(town,smoothstep(.45,.8,made.r));
+            Road rd; float rf; bool full=false,on=dist<8000.&&streetAt(w,fpx,rd,rf,full);
+            if(!full&&open>0.&&dist<2600.){ // yards and lots: lift the shadows that other houses threw in the photo
               vec3 av=photo(clipTex(w,vec2(18.,0.),vec2(0.,18.)).rgb); float la=dot(av,vec3(.3,.59,.11)),l=max(dot(alb,vec3(.3,.59,.11))/max(la,.02),.06),k=l<.85?mix(l,.85,.82*open)/l:l>1.2?mix(l,1.2,.6*made.r)/l:1.; alb=mix(alb,av*l,.55*open*clamp(1.-l/.85,0.,1.))*min(k,4.); }
-            alb=ground(alb,w,uCam.y+vRel.y,dx,dy,nd,town,made); float wetRoad; { float l=dot(alb,vec3(.3,.59,.11)); alb*=1.-.34*smoothstep(.16,.42,l)*smoothstep(.45,.8,made.r); } alb=street(alb,wide,w,dx,dy,nd,N,wetRoad,town,made);
+            float wetRoad=0.; if(!full){ alb=ground(alb,w,uCam.y+vRel.y,dx,dy,nd,town,made); float l=dot(alb,vec3(.3,.59,.11)); alb*=1.-.34*smoothstep(.16,.42,l)*smoothstep(.45,.8,made.r); } if(on) alb=street(rd,rf,alb,w,dx,dy,nd,N,wetRoad,town,made);
             float ndl=max(dot(nd,uSunDir),0.); vec3 lit=alb*(uSunCol/PI*(ndl*sh+max(uSunDir.y,0.)*.055*open*vec3(1.,.95,.88))+skyIrr(nd)*mix(1.,.86,grn));
             if(uNight>0.){ vec2 q=(w+24576.)/57344.; float g=texture(tGlow,q).r; float road=smoothstep(.32,.05,abs(lum-.17)/.35)*(1.-grn*.7); lit+=alb*vec3(1.,.70,.40)*g*uNight*mix(.05,.16,road); }
             if(uWet>0.){ float f=(pow(1.-max(V.y,0.),5.)*.45+.03)*smoothstep(.985,.999,N.y)*exp(-dist/1800.); lit=mix(lit*mix(1.,.75,uWet),skyMir(reflect(-V,normalize(mix(N,vec3(0.,1.,0.),.9)))),f*uWet); }

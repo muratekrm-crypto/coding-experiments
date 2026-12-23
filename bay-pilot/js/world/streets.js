@@ -68,7 +68,7 @@ float dash(float s,float len,float per,float aa){ float x=abs(fract(s/per)-.5)*p
 vec3 wide10(vec3 c){ float l=dot(c,vec3(.3,.59,.11)); return c*min(1.,.2/max(l,.01)); }
 vec3 paint(Road r,vec3 c,vec3 far,vec2 w,vec2 dx,vec2 dy,inout vec3 n,vec3 n0,inout float wet,float town,vec4 m){
   float fp=max(sqrt(length(dx)*length(dy)),.015),aa=max(fp,.03),L=dot(far,vec3(.3,.59,.11)),in_=clamp(.5-r.e/aa,0.,1.); vec3 o=c;
-  float nz=texture(tNoise,w*.011).r-.5,nf=texture(tNoise,w*.093).g-.5; vec4 as=gnd(G_ASPHALT,w/9.,dx/9.,dy/9.),co=gnd(G_CONCRETE,w/6.,dx/6.,dy/6.);
+  float nz=texture(tNoise,w*.011).r-.5,nf=texture(tNoise,w*.093).g-.5; vec4 as=vec4(1.,.5,0.,0.),co=as; if(fp<2.2){ if(r.k<=6&&(in_>0.||r.k==6)) as=gnd(G_ASPHALT,w/9.,dx/9.,dy/9.); if(in_<1.||r.k==7||r.k==10) co=gnd(G_CONCRETE,w/6.,dx/6.,dy/6.); }
   if(r.k==7&&(1.-town)*(1.-m.r)*(1.-smoothstep(.3,.6,m.g))>.5) r.k=8; // a path in the hills is a trodden one
   if(r.k==10){ // the ground below a viaduct: dust, gravel and old concrete instead of the photo of the deck above
     in_=clamp(.5-(r.e-1.2+nf*1.6)/max(aa,1.2),0.,1.); vec4 so=gnd(G_SOIL,w/6.,dx/6.,dy/6.); float cc=smoothstep(-.1,.1,nz); vec3 B=mix(vec3(.175,.155,.125)*so.r,vec3(.175,.17,.16)*co.r,cc)*(1.+nf*.4+nz*.3); o=mix(o,mix(B,wide10(far),.18),in_*.94); }
@@ -119,8 +119,14 @@ bool roadAt(vec2 w,out Road r){
   r.hw=float(h.z>>8)/8.; vec4 g=vec4((a.w&32u)!=0u,(b.w&32u)!=0u,(c.w&32u)!=0u,(d.w&32u)!=0u)*2.-1.; r.d=dot((E+r.hw)*g,S); r.s=dot(vec4(a.y,b.y,c.y,d.y),S)/64.; r.j=dot(vec4(a.z&255u,b.z&255u,c.z&255u,d.z&255u),S)/4.-8.;
   r.k=int(h.w&15u); r.one=(h.w&16u)!=0u; r.sw=float((h.w>>6)&31u)/4.; r.id=float((h.w>>11)&31u)/31.; return true;
 }
-vec3 street(vec3 c,vec3 far,vec2 w,vec2 dx,vec2 dy,inout vec3 n,vec3 n0,out float wet,float town,vec4 m){
-  Road r; wet=0.; if(uRoad.x<=0.||!roadAt(w,r)) return c; vec2 q=abs(w-uCam.xz); float fade=smoothstep(uRoad.y,uRoad.y*.8,max(q.x,q.y)); if(fade<=0.) return c;
+// is there anything of a street at w? how much of it shows (fade) and whether it hides the ground altogether (full)
+bool streetAt(vec2 w,float fp,out Road r,out float fade,out bool full){
+  fade=0.; full=false; if(uRoad.x<=0.||!roadAt(w,r)) return false; vec2 q=abs(w-uCam.xz); fade=smoothstep(uRoad.y,uRoad.y*.8,max(q.x,q.y));
+  if(fade<=0.||r.e>max(r.sw,(r.k==0||r.k==6?5.6:r.k==9||r.k==10?3.:1.5))+(r.sw>.3&&r.k>2&&r.k<6?8.:0.)+fp*2.) return false; // beside the road
+  full=fade>=1.&&r.k<=5&&r.e<(r.sw>.2?r.sw:0.)-max(fp,.03)*.7; return true;
+}
+vec3 street(Road r,float fade,vec3 c,vec2 w,vec2 dx,vec2 dy,inout vec3 n,vec3 n0,out float wet,float town,vec4 m){
+  wet=0.; float g=max(4.,sqrt(length(dx)*length(dy))); vec3 far=photo(clipTex(w,vec2(g,0.),vec2(0.,g)).rgb); // round, not stretched: that is one sample instead of many
   return mix(c,paint(r,c,far,w,dx,dy,n,n0,wet,town,m),fade);
 }
 `;
