@@ -124,7 +124,7 @@
 | 1.25 | 4 | People logic: memory, questions, verdict, price, word | 0.04 | done |
 | 1.26 | 4 | The handshake | 1.25, 1.08, 1.11 | todo |
 | 1.27 | 3 | Paper interface, fonts, menus, settings | 0.07 | todo |
-| 1.28 | 2 | Saving | 0.04 | doing |
+| 1.28 | 2 | Saving | 0.04 | done |
 | 1.29 | 3 | Words for the slice | 1.25 | doing |
 | 1.30 | 5 | The slice from first light to tow truck | all | todo |
 | 1.31 | 3 | Blind diagnosis, round 1 (ten causes) | 1.30 | todo |
