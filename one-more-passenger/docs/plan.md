@@ -40,13 +40,17 @@ Waves run in parallel; a wave starts when the one before it is done.
 | T17 | 5 | Put it together: game loop, camera, view of core events, first-minute teaching | `src/game/`, `src/main.ts` | T10–T16 | Real input from new save to 100 people, no error | done |
 | T18 | 3 | Bots (careless, average, expert), pacing report, Act I prices; perfect shoves must pay | `tools/bots/`, `src/core/data/act1.ts`, `feel.ts`, `src/core/fares.ts` | T10 | Report within design §7 for Act I | done |
 | T19 | 2 | Pause, settings, save export and import | `src/ui/menu/` | T15 | Real input toggles all; bad import is refused | done |
-| T20 | – | Milestone review: play, look, balance, critic | – | T17–T19 | Critic finds nothing serious | doing |
+| T20 | – | Milestone review: play, look, balance, critic | – | T17–T19 | Critic finds nothing serious | done |
+| T21 | 3 | Critic's list for Act I: flat middle, wall over the late bus, cut stamp, sliced tags, unexplained haggling, small things | `src/ui/`, `src/render/fx/`, `src/core/{shop,data/act1}.ts` | T20 | Each point re-shot; bots in range | doing |
+| T22 | 4 | Stops with a mood: something different to play for at every few stops, so that 45 trips are not one gesture; dead presses inside the bus | `src/core/stops.ts`, `src/game/`, `src/render/street/` | T20 | Core tests, bots, real input at each mood | doing |
+
+Review 1 (2026-12-23, Act I): 7.5/10, recommended, nothing serious; its seven medium points became T21 and T22.
 
 ## M2 The Dough, 100 → 2,000
 
 | ID | Lv | Goal | Owns | Needs | Check | Status |
 |---|---|---|---|---|---|---|
-| T30 | 4 | Crowd shader and soft grid; hand-over from beans | `src/render/crowd/` | T20 | Count drawn = count aboard at 150, 1K, 1M; strips ripple | todo |
+| T30 | 4 | Crowd shader and soft grid; hand-over from beans | `src/render/crowd/` | T20 | Count drawn = count aboard at 150, 1K, 1M; strips ripple | doing |
 | T31 | 4 | Belly: rubber body, bulge, seams, patches | `src/render/belly.ts` | T30 | Strips at strain 0 to 1 | todo |
 | T32 | 4 | Rules: air, kneading, vents, conductors, groups | `src/core/acts/dough.ts` + data | T20 | Core tests; bots | todo |
 | T33 | 2 | Act II data and text | `src/core/data/act2.ts` | T32 | Data test | todo |
