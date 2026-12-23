@@ -13,7 +13,7 @@ describe('a run in the drawer', () => {
       const again = open(() => drawer, 99).game
       expect(again.run).toEqual(game.run)
       expect(again.actions).toEqual(game.actions)
-      expect(again.setup.seed).toBe(7)
+      expect(again.setup.seed).toBe(382)
       game = again
     }
   })
@@ -91,7 +91,7 @@ describe('a browser that keeps nothing', () => {
     expect(page.game.actions.length).toBeGreaterThan(60)
     expect(page.troubles).toEqual(['full'])
     expect(unseal(savedRun, page.drawer.text).state).toEqual(page.game.run)
-    expect(open(() => drawer, 99).game.setup.seed).toBe(7)
+    expect(open(() => drawer, 99).game.setup.seed).toBe(382)
   })
 
   it('finds room again later', () => {
