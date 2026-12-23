@@ -48,7 +48,7 @@ Each customer needs, at least (speaker `cust:looker`, occasions as below):
 | `gone` | they leave for good | 2 |
 | `sold` | they pay | 3 |
 | `soft` | their soft spot is touched | 1 |
-| `stool` | their gift works, from the stool | 3 |
+| `stool` | their gift works, from the stool | 3; Monday's customers and Madam Carat, who sit there longest, 6 |
 | `habit` | what they do on their own move, if it is more than a step (the wife's orders, a pocket, a change of mind) | 3 |
 | `habit.back` `habit.closer` `habit.sleep` | instead of or beside `habit`, when one habit does different things (the wife's two orders, the critic's two verdicts, the general's two orders, the Tax Inspector's steps for your PRICE tricks, the steps of the trick Auntie has pocketed, a nap or a baby that goes on sleeping: `habit` is then the waking up) | 3 each |
 | `habit.rhyme` | the Poet: two tricks in a row have rhymed (`habit.back`: a string without a rhyme) | 3 |
@@ -92,9 +92,20 @@ Friday has occasions of its own. Those marked *in order* are said from the first
 | `street` | `empty` | Friday morning | 5, *in order* |
 | | `quiet` `sold` `open` | the ending in which they walk; they own the shop; they stay | 4, 5, 6, *in order* |
 
+In the last call only the shopkeeper speaks until they pay or leave (speaker `shout`, `src/content/lines/shout.ts`). Every shout is heard, and so is what comes of it, so these lines have to work for both ways out, for every customer, every goods, every day and every price. Say *they* and *the goods*, never *he* or *she*.
+
+| Occasion | When | Lines |
+|---|---|---|
+| `half` | you give in at once and shout half the price: certain, funny, a little shameful | 10 |
+| `full` | everything on “my friend, come back”, before the trick turns; at most nine words, all of them shouted | 12 |
+| `again` | once more, for a favour: more desperate, more absurd, never angry | 8 |
+| `price` | a PRICE trick has turned, so a price comes out of your mouth instead. Speech begins with “…”: it goes on from the shout | 8 |
+| `scheme` | a SCHEME trick has turned: something quite beside the point, also from “…” on | 8 |
+| `charm` | a CHARM trick has turned: they have stopped and are about to turn round. Short, and no speech | 8 |
+
 An occasion that can never happen is left out: the Kid's one coin is always below the rent, so he has eight lines for `low` and none for `high`, `absurd` and `again.dear`. A customer may meet any goods in any shop on any day, so a line names neither the goods, the shopkeeper nor the weekday. The shopkeeper speaks without contractions, customers mostly with them. To read everything in one table: `node tools/lines.mjs mon tricks1`.
 
-A trick (speaker `trick:special`, occasion `play`) needs 3 lines, but the starting deck is played many times in every run: Special Price 16, Silly Price 14, Pour Tea 12, the others and the shopkeeper's signature about 9. If it can be flipped with a text of its own, 1 for `flip`.
+A trick (speaker `trick:special`, occasion `play`) needs 3 lines, but the starting deck is played many times in every run: Special Price 24, Pour Tea 20, Silly Price 14, the others and the shopkeeper's signature 12. Other tricks that are heard often have 8 or 9. If it can be flipped with a text of its own, 1 for `flip`.
 
 ## Rules
 

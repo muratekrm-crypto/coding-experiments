@@ -48,7 +48,7 @@ export const lines: Lines = {
       '“…I can go higher!”',
       '“…and you still owe me for the tea!”',
       '“…plus tax!”',
-      '“…the price misses you, too! It has grown!”',
+      '“…the price misses you! It has grown!”',
       '“…and coming back costs extra!”',
       'You open your heart. There is a price tag in it.',
       '“…it is only money! A lot of it, but only money!”',
