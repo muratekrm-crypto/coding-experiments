@@ -88,7 +88,7 @@ describe('the checker itself', () => {
     ['core/a.ts', `const x = await import('../view/x.ts')`],
     ['core/a.ts', `import { Text } from 'pixi.js'`],
     ['content/a.ts', `export * from '../sim/index.ts'`],
-    ['view/a.ts', `import { x } from '../content/index.ts'`],
+    ['view/a.ts', `import { x } from '../app/x.ts'`],
     ['art/a.ts', `import { x } from '../core/index.ts'`],
     ['main.ts', `import { x } from './sim/index.ts'`],
     ['app/a.ts', `import { x } from './b'`],
