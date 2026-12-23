@@ -14,9 +14,9 @@ What is where, what moves when, and how it feels. Coordinates are on the logical
  │ ▟███ counter                  bubble                            │    ││
  │ ████ ▒0▒▒▒▒×1.1▒▒▒×1.25▒▒▒×1.5▒▒▒▒×2▒▒▒▒▒×3▒ runner             └────┘│ 452
  ├── · · · · ●●○[1▶] ○○○[1▶] ○○○[1▶] ○○○[hands] beads on the edge · · ────┤ 478
- │ till, rent      ┌───┐┌───┐┌───┐┌───┐┌───┐                  receipt     │
- │ favours         │   ││   ││   ││   ││   │   take the hand   strip       │
- │ pile, glass     └───┘└───┘└───┘└───┘└───┘                               │ 720
+ │ ┌─landlord─┐    ┌───┐┌───┐┌───┐┌───┐┌───┐                  receipt     │
+ │ │ hand 900 │    │   ││   ││   ││   ││   │   take the hand   strip       │
+ │ └ (o)(o)(o)┘    └───┘└───┘└───┘└───┘└───┘   pile, glass, favours        │ 720
  └───────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -27,12 +27,13 @@ What is where, what moves when, and how it feels. Coordinates are on the logical
 | Customer | feet on the runner, 300 to 370 high | faces the counter; on the doorstep half turned to the door |
 | Regulars | in the back between the arches, x 330, 510, 690, 870 (1050), about 160 high, sitting | slightly out of focus and pale until they act: then they are pressed to the cloth, sharp and coloured, hop, and show what they did |
 | Door | x 1130 to 1280 | the street behind it is the brightest or darkest thing on stage, depending on the day |
-| Price tag | hangs at x 640, y 20 to 110, about 300 wide | the biggest thing on screen. Below it, small: "12 times its worth", and the next favour on the ladder as an empty hook; every step reached hangs a blue bead on the string |
+| Price tag | hangs at x 640, y 20 to 110, about 300 wide | the biggest thing on screen. The rent is a notch with the landlord's sign on the cord below it, then come hooks for every doubling: the price climbs along them, the notch snaps shut when the rent is paid, every hook reached hangs a blue bead. Small: "12 times its worth" |
 | Name plate | sign on two hooks, top right, left of the door | name; habit in at most eight words; heart with the soft spot and its progress. Hover: full text |
 | Beads | on the front edge of the stage, centred, y 466 | the whole haggle as one line: fallen beads are dark, strings are divided by a tassel that carries the sign of the move that happens there; the last tassel carries two hands. Unknown moves show their odds |
 | Hand | five cards, 132 × 184, y 500 to 690, a slight fan | the hovered card rises, grows by a quarter, never covers the customer |
-| Pile, water glass | left of the hand | the pile shows how many tricks and their three colours; the glass is full while a free swallow is left |
-| Till, rent, favours | bottom left | coins against tonight's rent as a level in the till; favours as blue beads with a number |
+| Pile, water glass | right of the hand | the pile shows how many tricks and their three colours; the glass is full while a free swallow is left |
+| The landlord's box | bottom left, x 16 to 232, y 492 to 708 | a theatre box with its own small lit cloth: the landlord in his chair, slippers up, keys, newspaper. He holds out his hand with a slip of paper: the **rent** of this customer. On the ledge the plate with the **biscuits**. Rent not reached: hand out, fingers rubbing now and then. Rent reached: he takes the hand back and reads. A choice that would cost a biscuit (hovering SOLD below the rent, HALF PRICE below the rent): his hand moves to the plate |
+| Favours | a string of blue beads with a number, right of the hand under *Take the hand* | the beads fly there from the price tag |
 | Take the hand | right of the hand, a big tag with two hands | only there when it is allowed |
 | Receipt | bottom right, below the door, a paper strip | one line for every change of the price, newest at the bottom, with a small sign of who did it |
 
@@ -44,7 +45,7 @@ Hovering or focusing a trick shows, at once and without a click:
 
 - a **ghost** of the customer (outline and holes only) on the tile where they would stand, and dotted footprints on the way;
 - on the price tag, next to the old number, the **exact new one**;
-- if they would come home: the counter lights up with "×2"; if they would leave: the door opens a hand's width and the ghost stands in it;
+- if they would come home: the counter lights up with "×2"; if they would leave: the door opens a hand's width and the ghost stands in it. On the doorstep this is true for every trick that does not move them off it: nobody waits there, and the bubble says so;
 - if a glass or a regular would step in, they lift their head;
 - the bead or beads that would fall tremble; if that finishes the string, the move's tassel lights up, and the ghost of what comes after the move stands there, fainter.
 
@@ -66,7 +67,7 @@ Natural lengths; the director shortens them when more is waiting, and a new comm
 | **homecoming** | 900 | the customer trots home, each tile lights up under them and its light runs into the price tag; the slipper flies up and slaps its number onto the tag; one frame of stillness; the price jumps; a ring runs through the cloth; then all numbers in the hand roll | run down the scale, big drum, coins |
 | bead | 120 | the bead drops with a click along the cord | click; the last one of a string lower |
 | their move | 350 + walk | head turns, bubble pops, they do it | their voice |
-| stepping onto the doorstep | 300 | the door light falls on them, the bubble becomes a door, their weight shifts from foot to foot until they leave the tile | a held, itchy note |
+| stepping onto the doorstep | 300 | the door light falls on them, one hand on the frame, a second bubble with a door: **one trick**. Their weight shifts from foot to foot until they leave the tile; every trick in the hand that would call them back glows | a held, itchy note |
 | regular acts | 300 | focus pull, hop, a word | their voice, short |
 | draw | 140 | the card slides from the pile into the empty place | paper |
 | swallow | 260 | card shrinks into the shopkeeper's mouth, he drinks | gulp, somewhere a pigeon |
@@ -78,7 +79,8 @@ Natural lengths; the director shortens them when more is waiting, and a new comm
 The lights go down on everything but the two of them. Two forearms come in from the sides, as big as the stage is high, in the sleeves of the shopkeeper and the customer, and clasp in the middle. The two puppets watch from behind, very close, eyebrows working. A hand drum starts.
 
 - The pile lies above the hands. **Below them the whole pile is laid out face down as small slides, one for each trick, those that would break the grip marked in madder.** That row *is* the odds; a line says it in words: "3 of 12 would break it."
-- Left tag: **SHAKE**, with what you gain: "+1,204". Right tag: **SOLD!**, with what you have: "2,190". Under the hands, small: "if it breaks: 986".
+- Left tag: **SHAKE**, with what you would have then: "3,394". Right tag: **SOLD!**, with what you have: "2,190". Both carry what it means tonight in signs: blue beads for favours, a bitten biscuit if it is short of the rent. Under the hands, small and honest: "if it breaks, they walk: 986 for a half, or a shout for 1,972".
+- The talking is over, only the feet count: a flipped trick shows its slide and its steps, nothing else (tricks of The Grip have more to say, and say it).
 - A shake: arms go up, down, the top trick flips above them, big enough to read. Does it hold: the clasp tightens, the gain counts up, the drum gets a little faster, the customer leans in. Does it break: silence, the hands slide apart finger by finger, the customer is already walking.
 - Safe shakes run by themselves at six a second as a drum roll, each with its 5 %.
 - From the third risky shake on, sweat drops fly (small holes of light), the regulars stand up, the audience hums.
@@ -90,15 +92,19 @@ All music stops. The lamp sinks until only the door is lit; the customer stands 
 
 **HALF PRICE!** "493, for certain" · **MY FRIEND! COME BACK!** "2,958 · 5 of 12"
 
+Each with its beads or its bitten biscuit, so that the question is always the same: is half enough for the landlord? Below the second tag, small: "if it misses, another shout costs a favour: 1, then 2, then 4".
+
 - *Half:* he shouts, they stop, turn around at once, a little too quickly. The light comes back at half strength; a sad trombone would be too much, one bent string is enough.
 - *Full:* he shouts, a card rises from the pile and hangs face down in front of the door. 700 ms of nothing. It turns. CHARM: the figure turns into colour while turning round, runs the whole carpet home, everybody jumps up. Anything else: they take one more step. The lamp sinks further. "Shout again" with its price in favours, "Let them go".
 - *Gone:* the door closes. One line. The fumble is printed on the receipt in madder, for the wall.
 
 ## 6. The sale
 
-The receipt gets its last line, SOLD is stamped across it (stage shakes by a hair), it tears off and hangs next to the tag. Coins run from the tag into the till, faster the more there are; the level reaches the rent line with a bell. Blue beads fall from the tag into the favours, one by one, each higher. "31 times its worth." If the soft spot was touched, the customer does not leave: they walk back, look for a stool, sit, go a little out of focus, and are at home.
+The receipt gets its last line, SOLD is stamped across it (stage shakes by a hair), it tears off and hangs next to the tag. Coins run from the tag into the landlord's hand, which gets heavier and sinks; he counts out his rent, looks at the rest, looks at you, and puts all of it into his slipper. Blue beads fall from the tag onto your string, one by one, each a note higher. "31 times its worth." If the soft spot was touched, the customer does not leave: they walk back, look for a stool, sit, go a little out of focus, and are at home.
 
 A sale that is one of the best three of a run gets a curtain call: audience on its feet, hats.
+
+**Short of the rent.** The coins stop early. The landlord looks at his hand. He looks at the plate. The music waits. He takes a biscuit, looks you in the eye, and bites: *crunch*, very loud, the only sound in the theatre; crumbs. The empty place on the plate stays visible for the rest of the run. With the last one he shakes the plate, looks around the shop, and nods: it will do.
 
 ## 7. Words
 

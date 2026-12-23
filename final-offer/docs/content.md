@@ -14,9 +14,10 @@ How to read an effect line:
 | **Once** | gone after one use, until the next customer |
 | **on this string** | until the customer's next move is over |
 | **with this customer** | for the rest of the haggle |
+| **the rent** | the number the landlord wants from this customer |
 | **one more time** | the trick happens again, everything it does; several add up |
 | **Grows** | gets stronger at the end of every string you hold it; back to its first value once played |
-| **Flipped** | what happens instead when the trick is flipped in a handshake |
+| **Flipped** | what happens instead when the trick is flipped in a handshake. A trick without this line only moves their feet there; its coins, multipliers and everything else stay silent |
 | **glass, onlooker, Doubt, extra** | the four things that pile up around a haggle; see the theme that uses them |
 
 You hold **5 tricks**, and a played or swallowed trick is replaced at once. The first trick you **swallow** (throw away unplayed) on every string is free; any further one takes a bead, and that is a **silent bead**.
@@ -54,15 +55,17 @@ Starting deck (12): Special Price ×4, Silly Price ×2, Pour Tea ×3, Sit, Sit! 
 
 ### 1.2 Doorstep (9): the drama of leaving
 
+*Nobody waits on a doorstep: whoever still stands there after your next trick, leaves.*
+
 | id | Name | Type | R | Effect |
 |---|---|---|---|---|
 | go | Fine. Go. | SCHEME | C | Quick. 3 back. |
-| holding | I Am Holding the Door | PRICE | C | +40. On tile 4 or 5: +120 instead. |
+| holding | I Am Holding the Door | PRICE | C | +40. On tile 4 or 5: +120 instead, and they wait one more trick. |
 | halfway | Halfway Back | CHARM | C | They come half the way home, rounded up. |
-| slam | Slam the Counter | PRICE | C | +50. 2 back. If they land on the doorstep, they skip their next move. |
+| slam | Slam the Counter | PRICE | C | +50. 2 back. If they land on the doorstep, they cannot leave on this string. |
 | run | Run After Them | CHARM | C | Home. Takes every bead left on this string. |
 | goodbye | Long Goodbye | SCHEME | U | On the doorstep: ×1.6. Then 1 closer. |
-| remember | I Will Remember You | SCHEME | U | Quick. The next homecoming counts one tile farther (past the doorstep: ×4, ×5 …). |
+| remember | I Will Remember You | SCHEME | U | Quick. The next homecoming counts one tile farther (past the doorstep: ×3, ×4 …). |
 | street | The Whole Street Heard | SCHEME | U | Once. With this customer, a shout that brings them back through the door does not end the haggle: they come home and it goes on. |
 | out | And Don't Come Back! | SCHEME | R | They go out the door. This last call pays twice as much, half price too. |
 
@@ -134,7 +137,7 @@ Starting deck (12): Special Price ×4, Silly Price ×2, Pour Tea ×3, Sit, Sit! 
 |---|---|---|---|---|
 | packaging | My Children Eat the Packaging | SCHEME | C | Quick. −10%. 1 more bead on this string. |
 | tear | Wipe a Tear | CHARM | C | 2 closer. If the price has fallen with this customer: +40. |
-| landlord | The Landlord Is Watching | PRICE | C | +50. 2 back. While tonight's rent is not covered: +100 instead. |
+| landlord | The Landlord Is Watching | PRICE | C | +50. 2 back. While the rent is not paid: +100 instead. |
 | shoes | Look at My Shoes | CHARM | C | Quick. 1 closer. −5%. |
 | grandfather | My Grandfather Made This | PRICE | C | +80. 2 back. No steps if the price fell on this string. |
 | after | After All I Lost on This | PRICE | U | +40 for each time the price has fallen with this customer. 1 back. |
@@ -210,7 +213,7 @@ Starting deck (12): Special Price ×4, Silly Price ×2, Pour Tea ×3, Sit, Sit! 
 |---|---|---|---|---|
 | come | Come Back, My Friend! | CHARM | Rıfat | 4 closer. |
 | onthehouse | On the House | CHARM | Nazlı | Once. 3 closer. 3 glasses. |
-| unroll | Unroll Another One | SCHEME | Feride | Once. The carpet gets one tile longer (×4), and they step onto the last tile. |
+| unroll | Unroll Another One | SCHEME | Feride | Once. The carpet gets one tile longer (×3), and they step onto the last tile. |
 | genuine | Absolutely Genuine | PRICE | Mümtaz | Once. The price doubles. 3 Doubts. |
 | intermission | Intermission | SCHEME | The Prompter | Once. Quick. One more string of 3 beads at the end, and a new hand. |
 
@@ -232,20 +235,20 @@ Every customer has a **habit** (always visible, acts at the end of a string unle
 |---|---|---|---|---|---|---|
 | 1 | looker | **Miss Just-Looking** | Mon | Every move: 1 back. | Bring her home 2 times. | The first time each customer would walk out, they stop on the doorstep. |
 | 2 | phone | **The Man on the Phone** | Mon | His wife's orders take turns: "Come home!" 3 back. "Fine, buy it!" 2 closer. | Get him to the doorstep once. | Whenever a customer reaches the doorstep: ×1.2. |
-| 3 | half | **Mr. Half-Price** | Mon | Your PRICE tricks work at half: half the coins, half the steps (rounded up). Every move: −20%. | Lower the price yourself once. | Your PRICE tricks add half as much again. |
+| 3 | half | **Mr. Half-Price** | Mon | Your PRICE tricks bring half the coins. Every move he walks half the way back to you, rounded up. | Lower the price yourself once. | Your PRICE tricks add half as much again. |
 | 4 | contra | **The Contrarian** | Mon | After every move he changes direction: closer means back, back means closer. | Bring him home with a PRICE trick. | The first homecoming with each customer counts one tile farther. |
 | 5 | napper | **The Napper** | Mon | Sleeps through two moves; on the third he wakes with a jump: 4 back. | Take his hand before he ever wakes. | Every customer sleeps through their first move. |
-| 6 | critic | **The Critic** | Mon | If your last two tricks were the same type: 2 back. | PRICE, CHARM and SCHEME on one string. | Whenever your last three tricks are three different types: ×1.2. |
+| 6 | critic | **The Critic** | Mon | If your last two tricks were the same type: 2 back. If not: 1 closer. | PRICE, CHARM and SCHEME on one string. | Whenever your last three tricks are three different types: ×1.2. |
 | 7 | gambler | **The Gambler** | Mon | Flips the top trick of your pile: PRICE ×1.3, CHARM 2 closer, SCHEME 2 back. | Hold 2 risky shakes. | Every risky shake pays 15% more. |
-| 8 | auntie | **Auntie Pockets** | Mon | Pockets the top trick of your pile. You get it back afterwards. | Let her pocket 3. | Tricks you swallow for free go into her pocket until the customer is gone, and you may swallow 2 for free on every string. |
-| 9 | kid | **The Kid With One Coin** | Mon | He has one coin, and that is the price. Every homecoming and every risky shake is worth a favour instead. | Sell to him. | After every sale: 1 favour. |
+| 8 | auntie | **Auntie Pockets** | Mon | Every move she comes 1 closer and pockets the trick on the left of your hand. You get it back afterwards. | Let her pocket 3. | Tricks you swallow for free go into her pocket until the customer is gone, and you may swallow 2 for free on every string. |
+| 9 | kid | **The Kid With One Coin** | Mon | He has one coin, and that is the price, so he can never pay the rent: the landlord looks at him, looks at the biscuit, and gives it to him. Every homecoming and every risky shake is worth a favour. | Sell to him. | After every sale: 1 favour. |
 | 10 | shy | **The Shy One** | Mon | Starts on the doorstep, behind a plant. PRICE tricks push 1 step more. Every move: 1 closer. | After the first homecoming, never past tile 3 again. | Customers start on tile 2. |
 | 11 | poet | **The Poet** | Tue | Two tricks in a row of the same type rhyme: ×1.1. A string without a rhyme: 2 back. | Three of one type in a row. | Two tricks in a row of the same type: +8%. |
 | 12 | parrot | **The Lady With the Parrot** | Tue | The parrot repeats your last trick. | Let the parrot bring her home. | With every customer, the parrot repeats the last trick of the first string. |
 | 13 | strong | **The Strong Man** | Tue | You can take his hand up to tile 4, but he does not let go: 3 risky shakes before you may say "Sold". Every move: 1 back. | Hold all 3. | You can reach one tile farther. |
 | 14 | gloves | **The Man in White Gloves** | Tue | Shakes hands only at the counter. Every risky shake pays 40% more. Every move: 1 back. | Two risky shakes without a break. | Shakes that nobody can lose pay 15% instead of 5%. |
 | 15 | seer | **The Fortune Teller** | Tue | Names the type of the next string's first trick. Right: ×1.25. Wrong: 2 back. | Make 3 of her visions come true. | You always see the next trick in your pile (in a handshake, only before the first shake). |
-| 16 | tax | **The Tax Inspector** | Tue | 1 back for each PRICE trick on that string. | A whole string without a PRICE trick. | Every evening: 1 favour for each customer you sold to. |
+| 16 | tax | **The Tax Inspector** | Tue | 1 back for each PRICE trick on that string. | A whole string without a PRICE trick. | Every evening: 1 favour for each customer who paid the rent that day. |
 | 17 | guide | **The Tour Guide** | Tue | Follows a printed route, shown from the start: tile 4, tile 1, tile 5, tile 2. | Be on the right tile before she says so, twice. | Once with every customer, you may send them to tile 3. |
 | 18 | judge | **The Retired Judge** | Tue | "Objection!" Every fourth trick does nothing. Every move: 1 back. | Have him strike down a trick that would have cost you something. | The second move of every customer is struck down. |
 | 19 | hiccup | **The Hiccupper** | Tue | After the second trick of every string: hic! 1 back. A fright cures him (the price doubles at once). | Cure him. | Every sixth trick happens one more time. Hic! |
@@ -253,7 +256,7 @@ Every customer has a **habit** (always visible, acts at the end of a string unle
 | 21 | painter | **The Painter** | Wed | The first time he stands on a tile: ×1.12 ("Hold that light!"). Every move: 1 back. | Stand him on all six tiles. | The first time each customer stands on tile 3, and on tile 4: ×1.1. |
 | 22 | general | **The General** | Wed | Shows his whole battle plan: 2 back, 3 closer, 3 back, 4 back. | Bring him home on a string that was planned as a retreat. | The first move that would push a customer back brings them closer instead. |
 | 23 | couple | **The Couple Who Disagree** | Wed | Two people, two places. Your tricks move her and him in turn. They come home when both are at the counter; you need both within reach; if one walks out, both do. Every move: the one who is farther away takes 1 back. | Have them on the same tile (not the counter) when a string ends. | CHARM tricks bring customers 1 step closer still. |
-| 24 | parents | **The Parents With the Sleeping Baby** | Wed | If one PRICE trick raises the price by half or more, the baby wakes: 3 back. | Reach ten times the worth without waking the baby. | The first PRICE trick of every string pushes nobody back. |
+| 24 | parents | **The Parents With the Sleeping Baby** | Wed | If one PRICE trick raises the price by half or more, the baby wakes: 3 back. | Reach twice the rent without waking the baby. | The first PRICE trick of every string pushes nobody back. |
 | 25 | story | **The Storyteller** | Wed | Two strings of 6, and you hold 7 tricks. At the end of each: 4 back. | 5 different tricks on one string. | You hold 1 more trick. |
 | 26 | waiting | **The Man Waiting for His Wife** | Wed | Nobody knows when she comes: after 3, 4, 5 or 6 strings, odds shown. His move: he looks at the clock. | Still be haggling when she walks in. | When the last bead falls, there is one more string of 2. |
 | 27 | twins | **The Twins** | Thu | Every trick happens one more time, once for each. | Bring them home 2 times. | The second trick you play on every customer happens one more time. |
@@ -270,16 +273,16 @@ Every customer has a **habit** (always visible, acts at the end of a string unle
 | 33 | matriarch | **The Matriarch** | Every CHARM trick you play, she answers: Another Plate goes into your pile. Every move: 2 back unless you ate on that string. | Eat 3 plates. | Every customer starts with 2 extras, "for the road". |
 | 34 | round | **The Man of Round Numbers** | Every move he rounds the price to its first digit (1,376 becomes 1,000; 1,600 becomes 2,000). | Have him round up 2 times. | Every sale is rounded up to its first digit. |
 | 35 | duchess | **The Duchess and the Small Dog** | Your tricks move the dog. The leash is two tiles long: only when it is tight does she follow. The dog comes home and the dog runs out; the hand you shake is hers. Every move the dog changes its mind: 2 back or 2 closer, shown. | The dog at the counter while she is on tile 2. | Steps back of 3 or more are 1 shorter. |
-| 36 | admiral | **The Retired Admiral** | The floor rolls. Every move the numbers on the carpet shift one tile, and he staggers: 1 back, 2 closer, 1 back, 2 closer. | Bring him home from a ×3 that is not the doorstep. | Tiles 1 and 2 pay ×1.2 and ×1.5. |
+| 36 | admiral | **The Retired Admiral** | The floor rolls. Every move the numbers on the carpet shift one tile, and he staggers: 1 back, 2 closer, 1 back, 2 closer. | Bring him home from the ×2.5 while it is not the doorstep. | Tiles 1 and 2 pay ×1.2 and ×1.5. |
 | 37 | philosopher | **The Philosopher** | Every move he asks whether far is not also near, and the numbers on the carpet are shuffled. | A whole string in silence. | Every silent bead: +10%. |
-| 38 | landlord | **The Landlord, Shopping** | He reminds you of the rent: PRICE tricks work at half until tonight's rent is covered, at one and a half after. Every move: 1 back. | Sell to him for more than the rent. | Rent is 10% lower. |
+| 38 | landlord | **The Landlord, Shopping** | He pays himself, and reminds you: PRICE tricks bring half the coins until the rent is paid, one and a half times as much after. Every move: 1 back. | Sell to him for 4 times the rent. | Rent is 10% lower. |
 
 ### 2.3 The two who are not on any list
 
 | # | id | Who | Notes |
 |---|---|---|---|
 | 39 | buyer | **The Buyer** | Friday. See `design.md`, section 9. |
-| 40 | cat | **The Cat** | Turns up at the door now and then and sits on the goods. Every move it goes to a tile of its choice (odds shown). Your tricks do not move it; every silent bead brings it 1 closer. Pays with a dead mouse (1 coin). Soft spot: a whole string in silence. Gift: customers start with 1 more bead on every string, because there is a cat to pet. |
+| 40 | cat | **The Cat** | Turns up at the door now and then and sits on the goods. Every move it goes to a tile of its choice (odds shown). Your tricks do not move it; every silent bead brings it 1 closer. Pays with a dead mouse; the landlord does not argue with cats and wants no rent. Soft spot: a whole string in silence. Gift: customers start with 1 more bead on every string, because there is a cat to pet. |
 
 ### 2.4 Memory
 
@@ -288,7 +291,7 @@ Customers remember the last time you met, in any run. It shows on their card at 
 | Last time | They come back as | Effect |
 |---|---|---|
 | sold at 25 times the worth or more | *Still paying it off* | starts 1 tile back; the goods are worth 20% more |
-| sold below 5 times the worth | *Telling everyone about you* | 1 favour at the door |
+| paid less than the rent | *Telling everyone about you* | 1 favour at the door |
 | walked out for good | *Pretending it never happened* | 1 more bead on the first string |
 | sat on your stool | *Family* | the soft spot starts one step closer to done |
 
@@ -314,7 +317,7 @@ Seven per day, Monday to Thursday. Worth is Monday's money; inflation does the r
 | Tue | musicbox | **Music Box** | 110 | three different types in a row: +30 |
 | Tue | glasses | **Reading Glasses** | 90 | the first piece of junk you draw on each string is gone at once |
 | Tue | chess | **Chess Set, Missing a King** | 120 | no homecoming pays on the first string; the next one pays 0.5 more |
-| Wed | carpet | **Rolled-Up Carpet** | 140 | one more tile on the runner, ×4 |
+| Wed | carpet | **Rolled-Up Carpet** | 140 | one more tile on the runner, ×3 |
 | Wed | birdcage | **Empty Birdcage** | 100 | the first trick after every homecoming is Quick |
 | Wed | chandelier | **Half a Chandelier** | 150 | worth double, but the price is halved when you take their hand |
 | Wed | telescope | **Telescope** | 120 | tiles 4 and 5 pay 0.5 more, tiles 1 and 2 pay nothing |
@@ -359,7 +362,7 @@ A ribbon is tied to one trick and stays there. One ribbon per trick.
 |---|---|---|---|---|---|
 | rifat | **Rıfat** | lamps | Come Back, My Friend! | Every homecoming lights a lamp. The fifth lamp of a day pays ×2 on that homecoming, and they all go out. | from the start |
 | nazli | **Nazlı** | tea and copper | On the House | Every customer starts with 1 glass. When you take a hand, each full glass is +10%. | reach Wednesday |
-| feride | **Feride** | carpets | Unroll Another One | Her runner has 7 tiles (the last is ×4), but she reaches only tiles 0 and 1. | bring one customer home from the doorstep 3 times |
+| feride | **Feride** | carpets | Unroll Another One | Her runner has 7 tiles (the last is ×3), but she reaches only tiles 0 and 1. | bring one customer home from the doorstep 3 times |
 | mumtaz | **Mümtaz** | antiques | Absolutely Genuine | Goods are worth 25% more. Every customer starts with 1 Doubt. | sell anything for 100 times its worth |
 | prompter | **The Prompter** | the puppet theatre | Intermission | Starts with one random trick from each of this week's four themes instead of the Special Prices. Holds 6 tricks, has 3 stools. | win a run |
 
@@ -373,7 +376,7 @@ One each evening, in the alley behind the market. Two choices, both useful, both
 |---|---|---|---|---|
 | 1 | forgetter | **The Man Who Forgets for You** | forget a trick | forget two, and one random trick is remembered by mistake |
 | 2 | apprentice | **The Ribbon Seller's Apprentice** | a random ribbon on a random trick | choose the trick, for 2 favours |
-| 3 | mother | **Your Mother, Two Shops Down** | 3 favours and a lecture (Lost Receipt in your deck) | dinner: tomorrow your gifts work at one and a half |
+| 3 | mother | **Your Mother, Two Shops Down** | 3 favours and a lecture (Lost Receipt in your deck) | a plate of the good biscuits: 1 biscuit |
 | 4 | pigeon | **The Pigeon With a Letter** | read it: tomorrow you choose from three people at the door | send it on: 2 favours |
 | 5 | alleygame | **Backgammon in the Alley** | play for 2 favours: double or nothing, odds shown | watch: take one of three tricks |
 | 6 | locked | **The Locked Shop** | knock: a rare trick, and tomorrow everybody starts with 1 Doubt | walk on: 1 favour |
@@ -382,10 +385,10 @@ One each evening, in the alley behind the market. Two choices, both useful, both
 | 9 | guard | **The Sleeping Guard** | tiptoe past: two rare tricks at the market tonight | wake him: 2 favours, he is grateful |
 | 10 | catwall | **The Cat on the Wall** | pet it (it may come to your door tomorrow) | do not pet it (the button runs away) |
 | 11 | mirrormaker | **The Mirror Maker** | one trick counts as another type as well, from now on | 1 favour |
-| 12 | accountant | **The Accountant's Dream** | pay half of tomorrow's rent now, with 4 favours | sleep |
+| 12 | accountant | **The Accountant's Dream** | tomorrow's three rents are a third lower, for 4 favours | sleep |
 | 13 | lostumbrella | **The Lost Umbrella** | keep it: once tomorrow, a customer cannot walk out | return it: 2 favours tomorrow evening |
 | 14 | oldkeeper | **The Old Shopkeeper** | trade one trick for a random one of the next rarity | a story: one more of the Buyer's habits, today |
-| 15 | offer | **A Very Good Offer** | 5 favours now, tomorrow's rent is 30% higher | no, thank you: 1 favour |
+| 15 | offer | **A Very Good Offer** | 5 favours now, tomorrow's three rents are 30% higher | no, thank you: 1 favour |
 | 16 | farewell | **The Neighbour's Farewell** | their sign: one random trick of yours gets a Coin String | their stool: 1 more stool |
 
 ---
@@ -398,7 +401,7 @@ Each season keeps every rule before it.
 |---|---|
 | 1. **An Ordinary Week** | none |
 | 2. **Freshly Waxed** | Tile 3 is slippery: whoever steps back onto it slides to tile 4. |
-| 3. **The Nephew** | The landlord's nephew sits on one of your stools until Wednesday morning. |
+| 3. **The Nephew** | The landlord brings his nephew. You start with two biscuits instead of three. |
 | 4. **Word Gets Around** | The trick you used most yesterday takes 1 more bead today. |
 | 5. **Full Moon** | Every Big Name also has the habit of an ordinary customer. |
 | 6. **A Draught in the Shop** | Tile 4 is a doorstep too: nobody waits there either. |
@@ -416,7 +419,7 @@ A run uses the base set and **four themes** (four shop signs on the street befor
 | Doorstep, Tea House, Tall Tales, The Crowd | from the start |
 | Patter | you finish your first run, won or lost |
 | The Grip | you hold 3 risky shakes with one customer |
-| Sob Story | a day ends short of the rent, or you win a run |
+| Sob Story | a sale falls short of the rent, or you win a run |
 | Long Silence | you make a sale after two silent beads in a row |
 | Throw It In | you reach Thursday |
 | The Cousin | you play the same trick 4 times on one customer |

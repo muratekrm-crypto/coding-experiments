@@ -13,6 +13,7 @@ Nobody here is a type from somewhere. Skin, age, build and gender are spread ove
 | **Feride**, carpets | very tall, a rolled carpet over the shoulder like a long gun, round spectacles, plait down to the floor | indigo, madder | slowly, then all at once | dry alto, long pauses | every carpet has a story, none of them short |
 | **Mümtaz**, antiques | tiny and ancient, looks like one of his own antiques, a price tag on his ear, a clock chain that ends nowhere | walnut, violet | creaks, dust falls | thin, rustling | it is older than you think |
 | **The Prompter**, the puppet theatre | sits in a wooden box up to the chest, pages in both hands, lit from below | bone, ink, one leaf-green scarf | only hands and eyebrows | whisper | the script |
+| **The Landlord** | a ring of keys as big as himself, belly, house slippers, a newspaper, a biscuit always near the mouth. Sits in his own box at the edge of the stage for the whole week, in close-up (bust, hands, plate); on Thursday he comes in as a customer, full figure | walnut, ink, saffron keys | sits down wherever he is; only the hand moves, and the eyes | chewing; no words, one "mm" for every mood | the first of the month, which is after every customer |
 | **Hikmet**, the tea man | a tray swinging on three chains, wider than he is; apron; always half out of the picture | bone, turquoise | never stands still, the tray never spills | two notes, like a doorbell | your tea is getting cold |
 
 ## Monday
@@ -76,7 +77,6 @@ Nobody here is a type from somewhere. Skin, age, build and gender are spread ove
 | **The Duchess and the Small Dog** | a cone of dress with a collar like a peacock's tail; a dog like a mop with the same hair | rose, ink; dog bone | she pretends to decide where they go | sighs in capital letters; dog: one syllable | the dog's opinion |
 | **The Retired Admiral** | a hat with a small sail on it, a beard of waves, stands at an angle to everybody else | indigo, turquoise, bone | sways; when he stands still, the shop sways | foghorn | the sea, which is where? |
 | **The Philosopher** | mostly forehead, barefoot, one finger up, a pigeon on his head | bone, violet | stops halfway through any step | a question, a longer question | is it, though |
-| **The Landlord** | a ring of keys as big as himself, belly, house slippers, a biscuit | walnut, ink, saffron keys | sits down wherever he is | chewing | the first of the month, which is every evening |
 
 ## Off the list
 

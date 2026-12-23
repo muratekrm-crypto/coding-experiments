@@ -8,11 +8,11 @@ R1 to R20 are the design rules in `research.md`, part 6. The exact order of play
 
 ## 1. The game on one page
 
-You keep a shop in a grand bazaar. It is Monday. On Friday somebody very rich is coming to buy your shop, as they have already bought half the street. Until then: three customers a day, rent every evening, and a hand full of tricks.
+You keep a shop in a grand bazaar. It is Monday. On Friday somebody very rich is coming to buy your shop, as they have already bought half the street. Until then: three customers a day, a hand full of tricks, and the landlord, who has pulled up a chair beside your counter. **He wants his rent from every single customer.** When a sale falls short he eats one of your three biscuits. When the plate is empty, he takes the shop.
 
-The customer stands on **a long carpet that runs from your counter to the door.** Every time you raise the price, they step back toward the door. Every time you are charming, they come closer. Numbers are woven into the carpet: ×1.1 one step from the counter, ×3 on the doorstep. When a customer walks all the way back to your counter, **the price is multiplied by the farthest number they stood on.** So the most profitable customer is the one who has very nearly left. But nobody waits on a doorstep: whoever still stands there when their turn comes, goes.
+The customer stands on **a long carpet that runs from your counter to the door.** Every time you raise the price, they step back toward the door. Every time you are charming, they come closer. Numbers are woven into the carpet: ×1.1 one step from the counter, ×2.5 on the doorstep. When a customer walks all the way back to your counter, **the price is multiplied by the farthest number they stood on.** So the most profitable customer is the one who has very nearly left. But nobody waits on a doorstep: you have one trick to call them back, or they are gone.
 
-When time is up you **shake hands**, and in this bazaar a handshake is a negotiation too: you may keep shaking. Every shake flips a trick from your own pile. The riskier the shake, the more it pays. When the grip breaks, they walk, and you have one shout left: half price for certain, or everything on one card.
+When time is up you **shake hands**, and in this bazaar a handshake is a negotiation too: you may keep shaking. Every shake flips a trick from your own pile, and its steps move their feet. The riskier the shake, the more it pays. When the grip breaks, they walk, and you have one shout left: half price for certain, or everything on one card. Is half enough for the landlord?
 
 People you win over **stay**. They sit down on a stool in your shop, and the habit that nearly ruined you now works for you.
 
@@ -66,7 +66,8 @@ What the blind players told us, and what we changed because of it:
 ### 3.1 On the table
 
 - **The price.** One number, on a big tag. It starts at what the goods are worth.
-- **The carpet.** Tiles 0 (counter) to 5 (doorstep), marked ×1, ×1.1, ×1.25, ×1.5, ×2, ×3. Past the doorstep is the street.
+- **The rent.** The number the landlord wants from this customer. It hangs on the same tag, and he sits there holding out his hand.
+- **The carpet.** Tiles 0 (counter) to 5 (doorstep), marked ×1, ×1.1, ×1.25, ×1.5, ×2, ×2.5. Past the doorstep is the street.
 - **The slipper.** A lost slipper marks the farthest tile the customer has reached since they were last at the counter. It shows what a homecoming would pay now.
 - **The beads.** Usually four strings of three. Every trick flicks one bead. When a string is finished the customer makes their **announced move**, which has been hanging in their thought bubble all along.
 - **Your hand:** five tricks. Whatever leaves it is replaced at once from your **pile**.
@@ -85,7 +86,7 @@ Instead of playing a trick you may **swallow** it: it goes away unsaid and you d
 
 **Homecoming.** The moment the customer reaches the counter, the price and every coin number you have are multiplied by the slipper's tile. The slipper resets.
 
-**The doorstep.** Nobody waits on a doorstep. As long as they stand there, their thought bubble shows a door: whatever move was announced, they will leave instead. Get them off it before the last bead of the string.
+**The doorstep.** Nobody waits on a doorstep. Once they stand there you have **one trick** to get them off it. If the next bead falls and they have not moved, they are gone. (Quick tricks and the free swallow take no bead: time to think of something.)
 
 *Under the hood the price is `coins × multiplier`. The player never sees two numbers; they see that all their words got bigger.*
 
@@ -95,23 +96,25 @@ Instead of playing a trick you may **swallow** it: it goes away unsaid and you d
 - If the last bead falls while they are **out of reach**, they walk out. Last call.
 - If a step takes them **past the doorstep**, they are out. Last call.
 
-**The handshake.** All your tricks are shuffled into one pile. Every shake flips the top one for free. If the customer ends up beyond your reach, the grip breaks and the price falls back to what you shook on. If it holds, you gain a share **of the price you shook on**: `1.15 × tricks in the pile ÷ tricks that would have held, minus 1`, at most 200%. Three in twelve break it: +55%. Six in twelve: +130%. Shakes nobody can lose run by themselves and pay 5% each. Tricks never lower the price in a handshake; everything else they do counts, and a customer brought home still pays the slipper's tile. After any shake you may say **"Sold!"**. When the pile is empty the hands part and the goods are sold.
+**The handshake.** The talking is over, only the feet count. All your tricks are shuffled into one pile. Every shake flips the top one for free, and it does nothing but its steps: back, or closer. If the customer ends up beyond your reach, the grip breaks. If it holds, you gain a share **of the price you shook on**: `1.15 × tricks in the pile ÷ tricks that would have held, minus 1`, at most 200%. Three in twelve break it: +55%. Six in twelve: +130%. Shakes nobody can lose run by themselves and pay 5% each. A customer who is brought home in the middle of it still pays the slipper's tile on everything, so shaking hands early, with a far slipper, is a plan of its own. After any shake you may say **"Sold!"**. When the pile is empty the hands part and the goods are sold.
 
-Because every shake adds the same kind of amount while the pile of money you can lose grows, there is always a right moment to stop, and it is never quite clear.
+Because every shake adds the same kind of amount while the pile of money you can lose grows, there is always a right moment to stop, and it is never quite clear. The rent makes it hurt: *2,190 is 310 short. Four in twelve break it.*
 
 **The last call.** They are leaving, the music stops, and you choose once:
 
 - **"HALF PRICE!"** They turn around. Half the money, for certain.
 - **"MY FRIEND! COME BACK!"** Flip the top trick. A CHARM trick brings them back at the full price.
 
-Called back through the door they pay the door's ×3: this is the wildest bet in the game, and a legal plan. Called back after a broken grip, they pay the price you first shook on. If the flip misses, half price is no longer on offer, but a favour buys another flip (1, then 2, then 4). If you stop, they are gone.
+Called back through the door they pay ×3, one better than the doorstep: this is the wildest bet in the game, and a legal plan. Called back after a broken grip, they pay the price you first shook on. If the flip misses, half price is no longer on offer, but a favour buys another flip (1, then 2, then 4). If you stop, they are gone. The choice is real because of the rent: when half still pays it, half is wise; when it does not, only a shout can save the biscuit.
+
+**The landlord.** The rent paid: 1 favour, and 1 more for every doubling above it. Short of the rent, or no sale: *crunch.* All of it goes into his slipper either way.
 
 ### 3.4 Why it works
 
 | Feels like | Because |
 |---|---|
 | Easy to grasp | one trick, one reaction, one clock, one price. Nothing to count that the game does not already show (R3, R15) |
-| Tense | the best price and the worst mistake are the same tile (R1, R2). You never know the next trick, but you always know the odds |
+| Tense | the best price and the worst mistake are the same tile (R1, R2). Every customer has a number to reach and something to lose, from the first to the last. You never know the next trick, but you always know the odds |
 | Funny | every rule is a gesture: shouting after somebody, pouring tea to stop them leaving, shaking a hand too long (R14) |
 | No one right rhythm | short safe trips, one long trip, sitting at the counter with nine teas, slamming the door on purpose, or a boring haggle and a crazy handshake can all win, and each customer's habit favours a different one (R4, R5) |
 | Fair | you are never thrown out without having seen it coming, and a customer is only ever lost by turning down half (R3, R6) |
@@ -131,26 +134,26 @@ It is allowed to (R7). We cap **time, never power** (R8):
 | | Mon | Tue | Wed | Thu | Fri |
 |---|---|---|---|---|---|
 | Customers | 2 ordinary + Big Name | the same | the same | the same | **The Buyer** |
-| Rent (start value) | 3,500 | 20,000 | 110,000 | 600,000 | their purse |
+| Rents (start values) | 300, 500, 900 | 1,800, 3,000, 5,500 | 12,000, 20,000, 36,000 | 80,000, 130,000, 240,000 | their purse |
 | Light | early lemon | noon turquoise | dusk coral | night blue-green | first light, no colour |
-| Evening | first letter, market | market | market | market, last letter | the ending |
+| Evening | first letter, market | letter, market | letter, market | last letter, market | the ending |
 
 **Thirteen haggles**, 12 of about two minutes and one of about six, plus choices and evenings: 32 to 42 minutes (measured from bot action counts and human reading speed; to be checked in every milestone).
 
-**A day.** *Morning:* inflation. Every coin number in the game is stamped over with a bigger one (×2.5 a day), the joke every shopkeeper knows, and the reason cheap tricks never go stale. Today's Big Name and tonight's rent are announced. *Twice:* two people at the door, you call one in; you see habit, goods, soft spot and gift before you choose. After each sale, take one of three tricks, or a favour. *Third customer:* the Big Name. Their prize is a ribbon, one of three. *Evening:* the landlord takes the till, all of it; what is above the rent he calls a tip. Then a letter, the night market with four stands, and one encounter in an alley.
+**A day.** *Morning:* inflation. Every coin number in the game is stamped over with a bigger one (×2.5 a day), the joke every shopkeeper knows, and the reason cheap tricks never go stale. Today's Big Name and the landlord's three numbers are on a slip of paper on his chair. *Twice:* two people at the door, you call one in; you see habit, goods, rent, soft spot and gift before you choose. After each sale, take one of three tricks, or a favour. *Third customer:* the Big Name, with the highest rent of the day. Their prize is a ribbon, one of three. *Evening:* a letter; a neighbour closes; the landlord takes his chair home. Then the night market with four stands, and one encounter in an alley.
 
-**Every day is its own hurdle.** Coins never carry over, so no lucky Monday buys a sleepy Thursday. What a great sale leaves behind is favours, regulars and a receipt.
+**Every customer is their own hurdle.** Coins never carry over, so no lucky Monday buys a sleepy Thursday, and no lucky first customer buys a sleepy afternoon. What a great sale leaves behind is favours, regulars and a receipt for the wall.
 
-**Losing (R6).** A lost customer costs one sale. A day short of the rent costs a stool: **the landlord sits down in your shop**, eats your biscuits, and stays until the debt is paid the next evening. A second short evening while he is still sitting there ends the run. You always leave with something: the people you met, your best receipt, and progress on the next unlock.
+**Biscuits (R6).** Three on the plate, room for four. A sale below the rent, or no sale, costs one; the last one costs the shop. Half price is always for certain, so a biscuit is nearly always lost by your own choice. More can be bought at the night market (5 favours, then 7, then 9), and your mother bakes. On Friday, the landlord does something he has never done before (section 9). You always leave a run with something: the people you met, your best receipt, and progress on the next unlock.
 
 ---
 
 ## 5. Favours: one small currency, one luck-fixer (R10)
 
-Coins are for the landlord and for glory. **Favours** are for you. They are small numbers (0 to about 30) while prices explode, so shops never have to explode with them.
+Coins are for the landlord's slipper and for glory. **Favours** are for you. They are small numbers (0 to about 30) while prices explode, so shops never have to explode with them.
 
-- **You earn them** by selling for ×5, ×10, ×20, ×40 … of an item's worth: 1 for each rung. Also for skipping a trick reward, and from some people.
-- **You spend them** at the night market (tricks 3 to 6, ribbons 4, forgetting a trick 2, a fifth stool 8).
+- **You earn them** with every rent you pay: 1, and 1 more for every doubling above it. Also for skipping a trick reward, and from some people. So the next one is always in sight, and in every haggle there is a moment where the rent is paid and the question becomes: go on?
+- **You spend them** at the night market (tricks 3 to 6, ribbons 4, forgetting a trick 2, a biscuit 5, a fifth stool 8).
 - **A favour deals it again.** Anything the game has dealt you, a favour deals again: your hand, the three tricks on offer, the two people at the door, a missed last call. One rule, everywhere.
 
 On the same customer every further favour costs double (1, 2, 4 …). That makes a favour spent in a haggle a real price: it is tonight's ribbon.
@@ -228,6 +231,8 @@ The number to beat has hung on the wall since Monday: **the Buyer's purse.** You
 
 Each act is three strings; price and position carry over. Then come the hands, as with everybody else: the last handshake of the week can still push the price past the purse, shake by shake, or break. If they walk out and do not come back, they go to the landlord and buy the building.
 
+**The landlord's biscuits.** On Friday he wants no rent. He sits in his box, and he does not read. When the Buyer is out of the door, or the grip breaks, he gets up for the first time in the week, holds out the plate and says: *"Sit. Have a biscuit."* Every biscuit you have saved brings them back once, to tile 3. The man who ate your shop bite by bite does not want to be bought either.
+
 **When the price passes the purse** the music is already down to one drum. They open the purse. They look inside. They close it, thank you, get up and walk. Tile by tile, no trick needed, all the way to the door. Your hand is empty except for one trick, the first one you ever had.
 
 **Three endings**
@@ -236,7 +241,7 @@ Each act is three strings; price and position carry over. Then come the hands, a
 2. **Closed.** You let them walk. The shop is yours. The street is quiet.
 3. **Final Offer.** You play **"Come Back, My Friend!"** Nobody has ever called them back before. They stop on the doorstep. "One tea," you say. "Final offer." They come home from the farthest tile there is, sit down on the last stool, and light comes through the puppet for the first time: it has more colours than anyone. The shops reopen, the instruments return one by one.
 
-After the third ending the Buyer turns up in later runs as a customer who is learning to haggle and is terrible at it. Beyond Friday lies **The Longest Saturday**, the endless mode, where rent never stops growing.
+After the third ending the Buyer turns up in later runs as a customer who is learning to haggle and is terrible at it. Beyond Friday lies **The Longest Saturday**, the endless mode, where the rent never stops growing.
 
 A run is a **performance**: the audience, the curtain and the puppets explain why the same week can be played again, and seasons are new stagings of it.
 
@@ -266,9 +271,9 @@ Combinations do the rest: 210 different sets of four themes, times 5 shopkeepers
 
 No tutorial screen. The first customer is always Miss Just-Looking with a brass lamp, and the first hand is stacked so that the obvious plays walk her to the doorstep and bring her back. **Hikmet the tea man**, who carries his tray through everybody's shop, says one short line at a time, only when something happens for the first time ("She is walking. Good. The farther they walk, the more they pay to come back."). Eleven such lines in the whole game, each once per player, all repeatable from the guest book.
 
-New ideas arrive one at a time: carpet and homecoming (customer 1), handshake (1), soft spot (2), last call (whenever it first happens), favours (first evening), ribbons (first Big Name), themes with their own pieces (second day on).
+New ideas arrive one at a time: carpet and homecoming (customer 1), rent and biscuits (1), handshake (1), soft spot (2), last call (whenever it first happens), favours (first offer), ribbons (first Big Name), themes with their own pieces (second day on).
 
-Hover or right-click anything to get one sentence and one picture. One word per thing, everywhere: *back, closer, home, bead, quick, sleeve, shake, favour* (R15).
+Hover or right-click anything to get one sentence and one picture. One word per thing, everywhere: *back, closer, home, bead, quick, swallow, shake, favour, rent, biscuit* (R15).
 
 ---
 
@@ -302,7 +307,7 @@ What to avoid: brown-beige "oriental" kitsch, domes and crescents as decoration,
 
 ## 14. Screen and feel
 
-The whole game happens in one theatre. The stage fills the upper two thirds: your counter and stools on the left, the carpet, the door on the right. The price tag hangs over the stage from a string and is the biggest thing on screen. Your hand lies along the lower edge in front of the audience; on the right a **receipt** prints one line for each change of price, so there is always an answer to "why?" (Clarity). After a sale it is stamped, torn off and, if it is a record, pinned to the wall.
+The whole game happens in one theatre. The stage fills the upper two thirds: your counter on the left, the carpet, the door on the right, your regulars on their stools behind it. In the lower left corner the landlord has his own box, with his hand, his slip of paper and the plate. The price tag hangs over the stage from a string and is the biggest thing on screen. Your hand lies along the lower edge in front of the audience; on the right a **receipt** prints one line for each change of price, so there is always an answer to "why?" (Clarity). After a sale it is stamped, torn off and, if it is a record, pinned to the wall.
 
 Feel, in numbers:
 
@@ -349,8 +354,9 @@ Short reactions during play (R14). At most 12 words for a trick, 14 for a custom
 | Win rate in season 8, expert | 25 to 45% |
 | Best theme set against worst, expert | less than 2 times the win rate |
 | Any single trick or gift | no pick changes the win rate by more than 12 points up or 6 down |
-| Customers lost | 5 to 20% for an average player, no single customer above 30% |
-| Handshake | worth ×2 to ×2.5 on average; the best one in a hundred under ×10 without a build for it |
+| Rents missed | about 1 in 5 for an average player over a whole run, 1 in 20 for an expert; no single customer above 1 in 3 |
+| Rent still open when the hands meet | in 40 to 70% of an average player's haggles |
+| Handshake | worth ×1.5 to ×2 on average; the best one in a hundred under ×7 without a build for it |
 | Real decisions per handshake | 1.5 to 3 on average |
 | Length of a haggle | 60 to 150 seconds |
 
