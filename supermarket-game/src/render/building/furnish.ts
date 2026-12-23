@@ -62,9 +62,11 @@ export function createFittings(solids: Solids, lines: Lines, doors: Doors): Fitt
     switches = [...shown.values()].flatMap(({ solid, room }) => (room ? [{ room, solid, lamps: lampsIn(rooms.get(room), Object.values(shop.furniture)), isOn: null }] : []));
   }
 
-  function show({ shape, inks, long, light, room }: Fitting, at: Matrix4): Shown {
-    const solid = solids.add(shape, at, { inks, shadow: long === undefined });
+  function show({ shape, inks, light, room }: Fitting, at: Matrix4): Shown {
+    const solid = solids.add(shape, at, { inks, shadow: shape !== 'cable_run' });
     if (shape === 'opening_photo') caption(solid);
+    // Fair, more or less: it was tapped this morning.
+    if (shape === 'keep_barometer') solid.move('needle', -0.7);
     return { solid, light, room };
   }
 
@@ -121,10 +123,10 @@ export function createFittings(solids: Solids, lines: Lines, doors: Doors): Fitt
   };
 }
 
-function matrixOf({ x, y, z, heading, long = 1, isUpright = false, askew }: Fitting): Matrix4 {
+function matrixOf({ shape, x, y, z, heading, long = 1, isUpright = false, askew }: Fitting): Matrix4 {
   const matrix = new Matrix4().makeRotationY(heading);
   if (askew) return matrix.multiply(new Matrix4().makeRotationZ(askew)).setPosition(x, y, z);
   if (long === 1) return matrix.setPosition(x, y, z);
   if (isUpright) matrix.multiply(new Matrix4().makeRotationZ(Math.PI / 2));
-  return matrix.scale(new Vector3(long, 1, 1)).multiply(new Matrix4().makeTranslation(0, -RADIUS, 0)).premultiply(new Matrix4().makeTranslation(x, y, z));
+  return matrix.scale(new Vector3(long, 1, 1)).multiply(new Matrix4().makeTranslation(0, shape === 'cable_run' ? -RADIUS : 0, 0)).premultiply(new Matrix4().makeTranslation(x, y, z));
 }

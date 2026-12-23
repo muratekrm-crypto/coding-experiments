@@ -179,7 +179,7 @@ Level 4 · after: A03, A05 · **done** (rooms about 47,000 and front under 30,00
 **Check.** Pictures from the door, the counter and the back room at four hours. An empty room must already look inviting.
 
 #### B20 What Dot left behind
-Level 4 · after: B03 · **doing**
+Level 4 · after: B03 · **doing** (merged: shelf, twine, telephone, chart, marks on the door frame, shoes by the stairs, bunting; 11,000 triangles, one draw call. A stranger named seven things about Dot from five pictures. A short second pass follows: the twine, the order on the shelf, writing one can read from where one stands)
 **Goal.** Things somebody used, loved and forgot, so that the rooms stop being tidy: a high shelf with tins of four decades, the crate and the pencil marks of your childhood, telephone, twine, plants, umbrellas, barometer, framed things; in the back room the first sign of the shop, a corner for tea, ledgers. Added when the first pictures of the furnished shop showed bare upper walls.
 **Files.** `art/building/keepsakes/**`, `src/render/building/keepsakes.ts`.
 **Check.** Pictures with and without at three hours; a stranger names five things about Dot. 25,000 triangles, 2 draw calls.

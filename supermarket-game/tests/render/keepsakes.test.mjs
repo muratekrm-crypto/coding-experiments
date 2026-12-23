@@ -1,0 +1,153 @@
+/** What Dot left behind: at walls, on irons, on the sill. Never where somebody walks, never in what a player puts up, and back when that goes. */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { finishes, floors, fronts, rooms } from '../../src/data/index.ts';
+import { day1, slice, week2 } from '../../src/data/starts.ts';
+import { fittingsOf } from '../../src/render/building/fittings.ts';
+import { SIZES } from '../../src/render/building/keepsakes.ts';
+import { boxesOf, cuts } from '../../src/render/building/places.ts';
+import { readPack } from '../../src/render/pack.ts';
+
+let meshes;
+let positions;
+beforeAll(async () => {
+  const { meta, blocks } = await readPack(new Blob([readFileSync(join(import.meta.dirname, '../../public/packs/building.wasm'))]).stream());
+  ({ meshes } = meta);
+  positions = blocks.position;
+});
+
+const everything = rooms.all.map(({ id }) => id);
+const houseOf = (ours) => ({
+  rooms: ours.map((id) => ({ spec: rooms.get(id), floor: floors.get('old_boards'), wall: finishes.get(id === 'back' ? 'paint_paper' : 'paint_oat') })),
+  owned: (id) => ours.includes(id), front: fronts.get('as_found'), doors: new Set(),
+});
+const first = houseOf(['shop', 'back']);
+const all = houseOf(everything);
+
+let next = 1;
+const piece = (kind, x, z, rot = 0) => ({ id: next++, kind, x, z, rot, colours: [], on: true, slots: [] });
+const isOurs = ({ shape }) => shape.startsWith('keep_');
+const find = (house, pieces) => fittingsOf(house, pieces).filter(isOurs);
+const shapes = (list) => list.map(({ shape }) => shape);
+
+/** Where a fitting is, from the shape in the pack. */
+function boxOf({ shape, x, y, z, heading, long = 1 }) {
+  const { bounds: [low, high], moving = {} } = meshes[shape];
+  const corners = [[low[0] * long, low[2]], [high[0] * long, low[2]], [low[0] * long, high[2]], [high[0] * long, high[2]]]
+    .map(([a, b]) => [x + a * Math.cos(heading) + b * Math.sin(heading), z - a * Math.sin(heading) + b * Math.cos(heading)]);
+  const span = (values) => [Math.min(...values), Math.max(...values)];
+  return { x: span(corners.map(([a]) => a)), z: span(corners.map(([, b]) => b)), y: [y + low[1], y + high[1]], moving };
+}
+const meet = (a, b, by = 0.004) => ['x', 'y', 'z'].every((axis) => cuts([a[axis][0] + by, a[axis][1] - by], b[axis]));
+
+const ghosts = [
+  { x: [0, 0.05], z: [-0.8, -0.52], y: [1.78, 2.14] },
+  { x: [7.95, 8], z: [-5.18, -4.78], y: [1.56, 1.86] },
+];
+
+describe('keepsakes', () => {
+  it('are as large as their rules believe, and all there in an empty shop', () => {
+    for (const [shape, { wide, up, deep }] of Object.entries(SIZES)) {
+      const [low, high] = meshes[shape].bounds;
+      expect({ shape, wide: high[0] - low[0] <= wide + 0.012, deep: high[2] - low[2] <= deep + 0.012, low: low[1] >= up[0] - 0.012, high: high[1] <= up[1] + 0.012 }).toEqual({ shape, wide: true, deep: true, low: true, high: true });
+    }
+    expect(new Set(shapes(find(first, [])))).toEqual(new Set(['keep_plank', ...Object.keys(SIZES).filter((shape) => shape !== 'keep_twine')]));
+    // Twine is for a counter.
+    expect(shapes(find(first, [piece('dots_counter', 6.25, -4)]))).toContain('keep_twine');
+  });
+
+  it('stand on a board with their whole foot: one looks up at them, and most have no underside', () => {
+    const found = find(first, []);
+    const planks = found.filter(({ shape }) => shape === 'keep_plank').map(boxOf);
+    let count = 0;
+    for (const { shape, x, y, z, heading } of found) {
+      const under = planks.filter((plank) => Math.abs(plank.y[1] - y) < 1e-6 && x > plank.x[0] && x < plank.x[1] && z > plank.z[0] && z < plank.z[1]);
+      if (under.length === 0) continue;
+      count++;
+      const [from, length] = meshes[shape].lods[0].v;
+      const on = planks.filter((plank) => plank.y[1] === under[0].y[1]);
+      const beside = [];
+      for (let i = from; i < from + length; i++) {
+        const [a, up, b] = positions.subarray(i * 3, i * 3 + 3);
+        if (Math.abs(up) > 0.002) continue;
+        const [px, pz] = [x + a * Math.cos(heading) + b * Math.sin(heading), z - a * Math.sin(heading) + b * Math.cos(heading)];
+        // Two boards end 3 mm from each other.
+        if (!on.some((plank) => px > plank.x[0] - 0.003 && px < plank.x[1] + 0.003 && pz > plank.z[0] - 0.003 && pz < plank.z[1] + 0.003)) beside.push([px, pz]);
+      }
+      expect({ shape, beside }).toEqual({ shape, beside: [] });
+    }
+    expect(count).toBeGreaterThan(12);
+  });
+
+  it('stay in the rooms that were hers', () => {
+    const places = (house) => find(house, []).filter(({ shape }) => shape !== 'keep_sign' && shape !== 'keep_chart').map(({ shape, x, z }) => `${shape} ${x} ${z}`);
+    expect(places(all)).toEqual(places(first));
+    for (const { shape, x, z } of find(all, [])) expect({ shape, isHers: x > -0.1 && x < 8.1 && z > -9.6 && z < 0.5 }).toEqual({ shape, isHers: true });
+  });
+
+  it('never meet furniture, lamps, signs, openings or each other', () => {
+    const wallsFull = [0.5, 1.5, 2.5, 3.5, 4.5].flatMap((at) => [piece('wall_shelf', at, -5.75), piece('wall_shelf', 0.25, -at, 1), piece('wall_shelf', 7.75, -at, 3)]);
+    const hung = [piece('wall_clock', 2.25, -5.75), piece('pendant_lamp', 0.25, -4.25), piece('department_sign', 4, -5.75), piece('wall_clock', 0.25, -8.25, 1), piece('dots_counter', 6.25, -4)];
+    const start = ({ furniture }) => furniture.map(({ kind, x, z, rot }) => piece(kind, x, z, rot));
+    for (const pieces of [[], start(day1), start(slice), start(week2), wallsFull, hung]) {
+      for (const house of [first, all]) {
+        const solid = boxesOf(pieces);
+        const found = find(house, pieces).map((one) => ({ shape: one.shape, box: boxOf(one) }));
+        const others = fittingsOf(house, pieces).filter((one) => !isOurs(one) && !['cable_run', 'cable_holder', 'scullery', 'radiator'].includes(one.shape)).map((one) => ({ shape: one.shape, box: boxOf(one) }));
+        for (const [i, { shape, box }] of found.entries()) {
+          // The end of the twine hangs over the counter, and the pad hangs under the numbers.
+          expect({ shape, meets: solid.filter((other) => meet(box, other)) }).toEqual({ shape, meets: [] });
+          const hangsDown = (one) => one === 'keep_jug' || one === 'keep_bunting';
+          const near = [...others, ...found.slice(i + 1)].filter((other) => !(hangsDown(shape) && other.shape === 'keep_plank') && !(hangsDown(other.shape) && shape === 'keep_plank'));
+          expect({ shape, meets: near.filter((other) => meet(box, other.box)).map((other) => other.shape) }).toEqual({ shape, meets: [] });
+          // Two of the pale places on the walls stay empty.
+          expect({ shape, covers: ghosts.some((ghost) => meet(box, { ...ghost, x: ghost.x[0] < 1 ? [-0.1, 0.3] : [7.7, 8.1] }, 0)) }).toEqual({ shape, covers: false });
+        }
+      }
+    }
+  });
+
+  it('give way to what is put up in their place, and come back', () => {
+    const before = find(first, []);
+    const clock = piece('wall_clock', 3.25, -5.75);
+    const cut = find(first, [clock]);
+    expect(shapes(cut)).not.toContain('keep_vob');
+    expect(cut).toContainEqual(before.find(({ shape }) => shape === 'keep_jug'));
+    const shelf = piece('wall_shelf', 7.75, -5.5, 3);
+    const without = shapes(find(first, [shelf]));
+    for (const shape of ['keep_phone', 'keep_pad', 'keep_numbers', 'keep_crate']) expect(without).not.toContain(shape);
+    expect(find(first, [])).toEqual(before);
+  });
+
+  it('leave the passages free when they are broken through', () => {
+    expect(shapes(find(houseOf(['shop', 'back', 'tailor']), []))).not.toContain('keep_chart');
+    const sign = (house) => find(house, []).find(({ shape }) => shape === 'keep_sign');
+    expect(sign(first).x).toBeGreaterThan(7.8);
+    const after = sign(houseOf(['shop', 'back', 'tailor', 'workroom']));
+    if (after) expect(boxOf(after).x[1]).toBeLessThan(7.9);
+  });
+
+  it('stand where nobody walks: close to a wall, over the counter, or higher than people are', () => {
+    const counter = piece('dots_counter', 6.25, -4);
+    for (const one of find(first, [counter])) {
+      if (one.shape === 'keep_twine') continue;
+      const { x, z, y } = boxOf(one);
+      const fromWall = Math.min(x[1], 8 - x[0], Math.abs(z[1] + 6), Math.abs(z[0]), Math.abs(z[1] + 9.5), Math.abs(z[0] + 6.5));
+      if (z[1] > 0) continue;
+      expect({ shape: one.shape, isAside: y[0] > 2.1 || fromWall < 0.36 }).toEqual({ shape: one.shape, isAside: true });
+    }
+  });
+
+  it('cost no more than what was agreed, wherever one stands', () => {
+    const found = find(first, slice.furniture.map(({ kind, x, z, rot }) => piece(kind, x, z, rot)));
+    const count = (lods) => (lods?.i[1] ?? 0) / 3;
+    const cost = (eye) => found.reduce((sum, { shape, x, y, z }) => {
+      const { bounds: [low, high], lods, moving = {} } = meshes[shape];
+      const radius = Math.hypot(high[0] - low[0], high[1] - low[1], high[2] - low[2]) / 2;
+      const level = Math.hypot(eye[0] - x, eye[1] - y, eye[2] - z) > Math.max(2.2, 8 * radius) ? 1 : 0;
+      return sum + [{ lods }, ...Object.values(moving)].reduce((parts, part) => parts + count(part.lods[level]), 0);
+    }, 0);
+    for (let x = 0.5; x < 8; x += 0.5) for (let z = -9; z < 0; z += 0.5) expect(cost([x, 1.62, z])).toBeLessThan(25_000);
+  });
+});

@@ -3,15 +3,17 @@
  * by coordinates of one room. Each rule names places in the order of its liking, and the thing takes the first one that no
  * furniture covers. If all are covered it is gone until there is room again: the player may use every wall.
  */
-import { furniture as specs, rooms, CEILING } from '../../data/index';
+import { furniture as specs, CEILING } from '../../data/index';
 import type { Ink, RoomId, RoomSpec } from '../../data/types';
-import { footprint, type Rect, type Span } from '../../shared/grid';
+import type { Rect, Span } from '../../shared/grid';
 import type { Piece } from '../../sim/state/shop';
 import { BEAM, beamsOf } from './ceiling';
 import { characterOf } from './character';
-import { gapsOf, isOutside, sidesOf, type Gap, type House, type Side } from './house';
+import { gapsOf, sidesOf, type Gap, type House, type Side } from './house';
+import { keepsakesOf } from './keepsakes';
 import { nailsOf } from './marks';
 import { allGaps, freeOf, nichesOf } from './niches';
+import { atWall, boxesOf, boxOnWall, doorBetween, isFree, type Box, type Room } from './places';
 import { lampsOver, recessOf } from './shopfront';
 import { FRAME_WIDTH, PLASTER } from './measures';
 
@@ -23,7 +25,7 @@ export interface Fitting {
   z: number;
   heading: number;
   inks?: readonly (Ink | null)[];
-  /** For cables: metres. Without it they are one metre long. */
+  /** For what is made a metre long, cables and boards: metres. */
   long?: number;
   /** A cable that runs up the wall. */
   isUpright?: boolean;
@@ -35,43 +37,12 @@ export interface Fitting {
   room?: RoomId;
 }
 
-/** Room for a thing on a wall: width along it, from which height to which, and how far it stands out. */
-interface Room {
-  wide: number;
-  up: Span;
-  deep: number;
-}
-
-type Box = Rect & { y: Span };
-
-/** Where pieces of furniture are, also those that hang. */
-export function boxesOf(pieces: Iterable<Piece>): Box[] {
-  return Array.from(pieces, (piece) => {
-    const spec = specs.get(piece.kind);
-    const low = spec.stands === 'ceiling' ? CEILING - spec.h : (spec.bottom ?? 0);
-    return { ...footprint(spec, piece), y: [low, low + spec.h] };
-  });
-}
-
-const cuts = (a: Span, b: Span) => Math.min(a[1], b[1]) - Math.max(a[0], b[0]) > 0.001;
-const isFree = (box: Box, boxes: readonly Box[]) => !boxes.some((other) => cuts(box.x, other.x) && cuts(box.y, other.y) && cuts(box.z, other.z));
-
 /** How deep the hung pieces are, from art/building: their origin is in the middle of that. */
 const DEPTHS = { light_switch: 0.036, wall_calendar: 0.026, coat_hooks: 0.097, notice_board: 0.026, wall_ladder: 0.105, opening_photo: 0.024, fascia_lamp: 0.587 } as const;
 type Hung = keyof typeof DEPTHS;
 
 /** A thing on a wall at this place along it. Its back lies on the plaster. */
-function onWall({ axis, sign, at }: Side, along: number, y: number, shape?: Hung): Pick<Fitting, 'x' | 'y' | 'z' | 'heading'> {
-  const wall = at + sign * (PLASTER + (shape ? DEPTHS[shape] / 2 : 0));
-  const heading = axis === 2 ? (sign === 1 ? 0 : Math.PI) : (sign * Math.PI) / 2;
-  return axis === 2 ? { x: along, y, z: wall, heading } : { x: wall, y, z: along, heading };
-}
-
-function boxOnWall({ axis, sign, at }: Side, along: number, { wide, up, deep }: Room): Box {
-  const line: Span = [along - wide / 2, along + wide / 2];
-  const out: Span = sign === 1 ? [at, at + deep] : [at - deep, at];
-  return axis === 2 ? { x: line, z: out, y: up } : { x: out, z: line, y: up };
-}
+const onWall = (side: Side, along: number, y: number, shape?: Hung) => atWall(side, along, y, shape ? DEPTHS[shape] / 2 : 0);
 
 /** Places on this wall next to an opening, on both sides of it and then on, every half metre. The near ones come first. */
 function besideOpening(side: Side, gap: Gap, room: Room, first: -1 | 1 = -1): number[] {
@@ -111,6 +82,7 @@ export function fittingsOf(house: House, pieces: readonly Piece[]): Fitting[] {
     const store = inside.find(({ spec }) => spec.use === 'storage');
     furnishShop(found, first.spec, boxes);
     if (store) furnishStore(found, store.spec, first.spec, boxes);
+    found.push(...keepsakesOf(house, first.spec, store?.spec ?? null, pieces, boxes));
   }
   furnishStreet(found, house, boxes);
   return found;
@@ -253,14 +225,6 @@ function furnishStore(found: Fitting[], spec: RoomSpec, shop: RoomSpec, boxes: r
   const [from, to] = freeOf(side, FRAME_WIDTH + 0.03).toSorted((a, b) => b[1] - b[0] - (a[1] - a[0]))[0] ?? [0, 0];
   const middle = from + Math.max(LADDER.wide / 2 + 0.3, (to - from) * 0.42);
   if (to - from > LADDER.wide + 0.6 && isFree(boxOnWall(side, middle, LADDER), boxes)) found.push({ shape: 'wall_ladder', ...onWall(side, middle, LADDER.up[0], 'wall_ladder') });
-}
-
-/** The door from this room to that one, or to the first one of that use. */
-function doorBetween(sides: readonly Side[], here: RoomSpec, there: RoomSpec['use'] | RoomId): [Side, Gap] | null {
-  for (const side of sides) {
-    for (const gap of side.gaps) if (gap.opening.kind === 'door' && gap.sides.some((room) => room !== here.id && !isOutside(room) && (room === there || rooms.get(room).use === there))) return [side, gap];
-  }
-  return null;
 }
 
 /** The outer face of the wall. */

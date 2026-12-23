@@ -80,14 +80,26 @@ def scullery(p):
           block((-0.404, -0.286), (back - 0.154, back - 0.041), (s + 0.165, s + 0.190), "enamel_mustard", 0, 0.005 if f else 0, name="lid"))
     if f:
         p.add(letters("TEA", -0.345, s + 0.095, back - 0.150, 0.030, "enamel_ink", face="caprasimo", fine=0.03))
-    for k, (x, mat) in enumerate(((-0.215, "enamel_sky"), (-0.125, "enamel_sky"), (-0.170, "enamel_milk"))):
-        up = 0.072 if k == 2 else 0.0
+    # Three cups: the one of every day with a chip, a very small one with a boat, and one that nobody ever dared to use: its label still hangs on it.
+    y, z0 = back - 0.095, s + 0.0242
+    for k, (x, mat, size, turn) in enumerate(((-0.235, "enamel_sky", 1, -40), (-0.145, "enamel_milk", 0.66, 62), (-0.050, "enamel_coral", 0.94, 48))):
         cup = [(0.022, 0.0), (0.030, 0.004), (0.037, 0.030), (0.039, 0.068), (0.0365, 0.068), (0.034, 0.030), (0.0, 0.008)] if f else [(0.026, 0.0), (0.038, 0.034), (0.039, 0.068), (0.0, 0.050)]
-        p.add(shell(cup, 14, mat, at=(x, back - 0.095, s + 0.0242 + up), far_segs=7, name="cup"))
+        p.add(shell([(r * size, z * size) for r, z in cup], 14, mat, at=(x, y, z0), far_segs=7, name="cup"))
         if f:
-            a = math.radians((-40, 30, -10)[k])
-            handle = [(x + r * math.sin(a), back - 0.095 - r * math.cos(a), s + 0.0242 + up + z) for r, z in ((0.036, 0.054), (0.056, 0.052), (0.060, 0.034), (0.050, 0.018), (0.033, 0.018))]
-            p.add(tube(spline(handle, [1] * 5, 2)[0], 0.0040, 6, mat, caps=False, name="handle"))
+            a = math.radians(turn)
+            handle = [(x + r * size * math.sin(a), y - r * size * math.cos(a), z0 + z * size) for r, z in ((0.036, 0.054), (0.056, 0.052), (0.060, 0.034), (0.050, 0.018), (0.033, 0.018))]
+            p.add(tube(spline(handle, [1] * 5, 2)[0], 0.0040 * size, 5, mat, caps=False, name="handle"))
+    if f:
+        on = lambda x, r, a, z: (x + r * math.sin(a), y - r * math.cos(a), z0 + z)
+        p.add(decal([on(-0.235, 0.0396, 0.20, 0.0684), on(-0.235, 0.0393, 0.36, 0.053), on(-0.235, 0.0394, 0.54, 0.057), on(-0.235, 0.0396, 0.68, 0.0684)], "front", "iron_old", name="chip"),
+              decal([on(-0.145, 0.0262, -0.52, 0.0225), on(-0.145, 0.0255, -0.30, 0.0150), on(-0.145, 0.0255, 0.30, 0.0150), on(-0.145, 0.0262, 0.52, 0.0225)], "front", "enamel_ink", name="hull"),
+              decal([on(-0.145, 0.0264, -0.38, 0.0250), on(-0.145, 0.0264, 0.06, 0.0250), on(-0.145, 0.0268, 0.06, 0.0400)], "front", "enamel_coral", name="sail"))
+        # over the edge of the shelf, on a thread
+        a = math.radians(48)
+        hook = (-0.050 + 0.054 * math.sin(a), y - 0.054 * math.cos(a), z0 + 0.032)
+        x, edge = hook[0] + 0.004, back - 0.1925
+        p.add(wire([hook, (x, edge, s + 0.0250), (x, edge - 0.001, s - 0.030)], 0.0007, 3, "enamel_ink", name="thread"),
+              decal([(x - 0.013, edge - 0.002, s - 0.062), (x + 0.013, edge - 0.002, s - 0.064), (x + 0.013, edge - 0.002, s - 0.036), (x, edge - 0.002, s - 0.028), (x - 0.013, edge - 0.002, s - 0.036)], "front", "card", name="tag"))
     jar = [(0.030, 0.0), (0.034, 0.004), (0.034, 0.082), (0.028, 0.092), (0.029, 0.104)] if f else [(0.032, 0.0), (0.034, 0.080), (0.029, 0.104)]
     p.add(shell(jar, 14, "glass_clear", at=(0.075, back - 0.090, s + 0.0242), far_segs=7, name="jar").paint(flags=GLASS))
     if f:

@@ -46,6 +46,9 @@ export function marksOn(side: Side, marks: readonly Mark[]): Mark[] {
     span[0] - 0.12 < along[1] && span[1] + 0.12 > along[0] && sill < up[1] && top + 0.12 > up[0]));
 }
 
+/** Where something stood for so long that nothing should stand there now, on this side of a room. */
+export const paperOn = (room: RoomId, side: Side): Span[] => marksOn(side, MARKS[room] ?? []).filter(({ is }) => is === 'paper').map(({ along }) => along);
+
 export const nailOf = ({ up }: Pick<Mark, 'up'>): number => up[1] - DROP;
 
 /** Where something can be hung up again, whatever the wall is painted with: hooks first, they carry more than nails. */

@@ -4,10 +4,11 @@ import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { departments, finishes, floors, fronts, furniture as specs, lines as supply, products, rooms } from '../../src/data/index.ts';
 import { buildHouse } from '../../src/render/building/building.ts';
-import { boxesOf, fittingsOf, switchOf } from '../../src/render/building/fittings.ts';
+import { fittingsOf, switchOf } from '../../src/render/building/fittings.ts';
 import { gapsOf, sidesOf } from '../../src/render/building/house.ts';
 import { MeshBuilder } from '../../src/render/building/mesh.ts';
 import { nichesOf } from '../../src/render/building/niches.ts';
+import { boxesOf } from '../../src/render/building/places.ts';
 import { readPack } from '../../src/render/pack.ts';
 import { departmentAround } from '../../src/render/signs.ts';
 import { createAlphabet } from '../../src/render/writing/alphabet.ts';
@@ -68,7 +69,8 @@ describe('the house', () => {
       const [x, , z] = points[corners[i]];
       if (x < 8.25) count[z < 0.1 ? 'rooms' : 'front']++;
     }
-    for (const { shape, z } of fittingsOf(houseOf(atStart), [])) count[z < 0.1 ? 'rooms' : 'front'] += (models.meta.meshes[shape]?.lods[0]?.i[1] ?? 0) / 3;
+    // What Dot left behind has a budget of its own: tests/render/keepsakes.test.mjs.
+    for (const { shape, z } of fittingsOf(houseOf(atStart), [])) if (!shape.startsWith('keep_')) count[z < 0.1 ? 'rooms' : 'front'] += (models.meta.meshes[shape]?.lods[0]?.i[1] ?? 0) / 3;
     expect(count.rooms).toBeLessThan(50_000);
     expect(count.front).toBeLessThan(30_000);
   });
