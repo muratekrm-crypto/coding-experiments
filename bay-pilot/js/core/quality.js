@@ -22,24 +22,26 @@ export function guess(name, touch, mem = 8) {
   const g = (d, top, now, most, clip = 2048) => ({ d, floor: 0, top, now, most, clip }), has = r => r.test(name);
   if (has(/swiftshader|llvmpipe|software|basic render/i)) return g(0, 0, 0.4, 1, 1024);
   if (touch) {
-    if (has(/apple/i)) return g(1, 1, 1.1, 2.6, 1536);
-    if (has(/adreno \(tm\) ([78]\d\d|6[4-9]\d)|immortalis|mali-g(7[1-9]\d|6[1-9]\d|7[78])|xclipse|nvidia|intel/i)) return g(1, 1, 0.9, 2.2, 1536);
-    return g(0, 1, 0.65, 1.6, 1024);
+    if (has(/apple/i)) return g(1, 1, 0.9, 2.6, 1536);
+    if (has(/adreno \(tm\) ([78]\d\d|6[4-9]\d)|immortalis|mali-g(7[1-9]\d|6[1-9]\d|7[78])|xclipse|nvidia|intel/i)) return g(1, 1, 0.72, 2.2, 1536);
+    return g(0, 1, 0.52, 1.6, 1024);
   }
   if (has(/rtx|radeon(\(tm\))? rx [5-9]\d{3}|rx 9|arc\(tm\) [ab][5-7]|m[1-9] (pro|max|ultra)/i)) return g(2, 3, 3.6, 8.4);
   if (has(/apple/i)) return g(2, 2, 2, 5);
   if (has(/nvidia|geforce|quadro|radeon rx|radeon pro/i)) return g(2, 3, 2, 5);
-  if (has(/iris|arc|radeon(\(tm\))? [678]\d\dm|adreno/i)) return g(1, 2, 1.2, 3.7);
-  if (has(/intel|uhd|vega|radeon|mali/i) || mem <= 4) return g(0, 1, 0.9, 2.6, 1536);
-  return g(1, 2, 1.3, 3.7);
+  if (has(/iris|arc|radeon(\(tm\))? [678]\d\dm|adreno/i)) return g(1, 2, 1, 3.7);
+  if (has(/intel|uhd|vega|radeon|mali/i) || mem <= 4) return g(0, 1, 0.75, 2.6, 1536);
+  return g(1, 2, 1.05, 3.7);
 }
 // quality: a preset by name, or auto; seen: what the tuner found out on this machine last time
+// (WORLD goes up when the same picture has become more work; what was found out before then counts for less)
+export const WORLD = 2;
 // fragile: how many times in a row the browser ran out of memory here lately, so ask for less
 export function choose(quality, name, touch, mem, seen, fragile = 0) {
   const k = NAMES.indexOf(quality), g = guess(name, touch, mem);
   if (k >= 0) { const { mp, clip } = PRESETS[quality]; return { d: k, floor: k, top: k, now: mp, most: mp, clip: touch ? Math.min(clip, 1536) : clip }; }
   if (fragile) { g.clip = 1024; g.most = Math.min(g.most, fragile > 1 ? 1.1 : 1.8); g.now = Math.min(g.now, g.most); if (fragile > 1) g.d = g.top = touch ? 0 : Math.min(g.top, 1); }
-  if (seen && seen.gpu === name) { g.d = clamp(seen.d | 0, 0, g.top); g.now = clamp(+seen.mp || g.now, 0.4, g.most); } return g;
+  if (seen && seen.gpu === name) { g.d = clamp(seen.d | 0, 0, g.top); g.now = clamp((+seen.mp || g.now) * (seen.w === WORLD ? 1 : 0.65), 0.4, g.most); } return g;
 }
 
 // Holds the frame rate and otherwise gives the picture everything the machine can carry. It has two

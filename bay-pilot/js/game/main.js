@@ -16,7 +16,7 @@ import { store } from './store.js';
 import { clamp, wrapPi, DEG, FT, KT, damp } from '../core/geo.js';
 import { abs } from '../core/worker.js';
 import { load } from '../core/net.js';
-import { Tuner, choose } from '../core/quality.js';
+import { Tuner, choose, WORLD } from '../core/quality.js';
 
 const $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms)), nextFrame = () => new Promise(requestAnimationFrame);
 const HITS = [[0, 0, -2.3], [0, 0.6, 5], [-5.3, 0.95, 0], [5.3, 0.95, 0], [0, 0.9, 0]], CRASH = { bina: 'Binaya çarptın', 'köprü': 'Köprüye çarptın', gemi: 'Gemiye çarptın', 'yolcu uçağı': 'Yolcu uçağına çarptın', 'vinç': 'Liman vincine çarptın', direk: 'Direğe çarptın', hat: 'Elektrik hattına takıldın', tank: 'Tanka çarptın' };
@@ -153,7 +153,7 @@ class Game {
   // another quality without starting over, if this session has room for it
   regrade(name) { const e = this.engine, can = choose(name, e.gpu, e.touch, navigator.deviceMemory); if (can.top > e.room || this.fixed) return false; e.can = can; e.full = 0; e.resize(); this.perf.plan(e.full, can.now * 1e6, can); return true; }
   // what the tuner found, for the next visit
-  remember() { const e = this.engine, p = this.perf; if (!this.fixed && !p.trial && store.get('quality') === 'auto') store.set('tuned', { gpu: e.gpu, mp: +(p.pixels / 1e6).toFixed(2), d: p.d }); }
+  remember() { const e = this.engine, p = this.perf; if (!this.fixed && !p.trial && store.get('quality') === 'auto') store.set('tuned', { gpu: e.gpu, mp: +(p.pixels / 1e6).toFixed(2), d: p.d, w: WORLD }); }
   restore() { try { const h = window.claude?.hot; if (h?.data?.start) { const s = STARTS.find(q => q.id === h.data.start); if (s) this.menu.pick(s, true); } h?.dispose?.(d => { d.start = this.menu.start.id; }); } catch { /* no hot reload here */ } }
 }
 const g = window.game = new Game(); window.THREE = THREE; window.U = U;
