@@ -193,8 +193,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   was seen, and its cure tested, in software rendering only; the marble and the balloons are many-sided in
   outline, and faint fine lines are left on the Pass's chrome post. Notes from M7-11 (D455, D456), for
   KNOWN_ISSUES: the scraper comes up to 4:28 before the brief's starting value of 40 minutes (TOOL-006,
-  D212); zones 6 to 10 pay less than its starting values (ECO-002, WLD-026); MS-003 is cut; PACE-056 and
-  WORK-019 as LG-11 leaves them (D456); only Chromium was tested (TECH-006); the maker's name in the credits
+  D212); zones 6 to 10 pay less than its starting values (ECO-002, WLD-026); MS-003 is cut; the tight
+  bands of D469; only Chromium was tested (TECH-006); the maker's name in the credits
   is a marked placeholder (`credits.maker`); the casual player is the largest single source only narrowly in
   its worst half hour (48.7% against the ants' 47.0%, PIL-003). For BALANCE: it does not state the
   assumptions about the model player yet, nor its habits. Notes from M7-13 (D462, D463), for KNOWN_ISSUES:
@@ -542,6 +542,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   after it falls more than a fifth), seed 33's share at 4:00 (80.9%, 80.4%), seed 44's payback outliers, and
   the best-payback policy's gap on seed 11 (4:12). Read D449 first: what LG-10 tried, and why cheaper crew
   levels move the share at 4:00. If no table holds every band, say which misses, and leave WORK-019 open.
+  *Ran 2026-12-22 to 2026-12-23, merged* (D469): every gated band met on every seed without the two habits;
+  59 prices in 24 rows changed, WORK-019 and PACE-056 done.
 
 ## Tier 5: very hard
 

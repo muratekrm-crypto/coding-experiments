@@ -203,12 +203,8 @@ const LANE_STEP = 1.5;
 const BLOCK_CHOICES = 12;
 /** A colony, a post or the flag goes to the fullest of this many spots that would do (D188). */
 const CREW_CHOICES = 16;
-/** With the Glazier, a colony or a post stays in the oldest zone's leftovers while the fullest spot there holds this many seconds of its work (LG-4). */
-const CREW_WORTH_SECS = 120;
 /** Fresh tiles tried as the start of a Glazier plan per look for work (a pocket costs one try). */
 const RIDE_TRIES = 40;
-/** Of the Glazier's stretches tried nearest first, the first that clears at least this share of the deck's own rate is taken; else the best of those tried (LG-4). */
-const RIDE_GOOD = 0.5;
 /** The Glazier looks for its next stretch this many tile columns and rows around it first (about 40 m by 35 m). */
 const NEAR_COLS = 15;
 const NEAR_ROWS = 20;
@@ -523,8 +519,6 @@ export class Bot {
   private onFoot = new Set<number>();
   /** The zone the Glazier is working: where the last search found a stretch worth driving. */
   private rideZone = 0;
-  /** The rate (a second, the drive counted) of the last Glazier plan buildLanes made. */
-  private planRate = 0;
   private noWorkUntil = 0;
 
   // tool plans
@@ -1078,9 +1072,7 @@ export class Bot {
 
   /**
    * A stretch for the Glazier near the player (zones up to `maxZone`), nearest
-   * first: the first whose plan clears RIDE_GOOD of the deck's rate, else the
-   * best of the RIDE_TRIES tried (LG-4): the tile it starts from, with the plan
-   * set, or -1.
+   * first: the tile it starts from, with the plan set, or -1.
    */
   private rideNear(maxZone: number): number {
     const sim = this.sim;
@@ -1102,27 +1094,17 @@ export class Bot {
     }
     const idx = cand.map((_, k) => k).sort((a, b) => dist[a] - dist[b] || cand[a] - cand[b]);
     let tries = 0;
-    const good = RIDE_GOOD * this.m.share * this.areaRate(TOOL_RIDE);
-    let best: LanePlan | null = null;
-    let bestT = -1;
-    let bestRate = 0;
     for (const k of idx) {
       if (tries++ >= RIDE_TRIES) break;
       const t = cand[k];
       const plan = this.buildLanes(t, TOOL_RIDE);
       if (plan) {
-        if (this.planRate > bestRate) {
-          best = plan;
-          bestT = t;
-          bestRate = this.planRate;
-        }
-        if (bestRate >= good) break;
-        continue;
+        this.lanes = plan;
+        return t;
       }
       this.onFoot.add(t);
     }
-    if (best) this.lanes = best;
-    return bestT;
+    return -1;
   }
 
   private standPoint(t: number, out: number[]): void {
@@ -1688,7 +1670,6 @@ export class Bot {
       }
       // the model's hands take their share of either tool's rate; the plan's own geometry may limit the deck further
       if (!best || Math.min(bestRate, this.m.share * this.areaRate(TOOL_RIDE)) <= this.m.share * this.areaRate(this.bestTool())) return null;
-      this.planRate = bestRate;
       band = best;
       const H = band.rows * ROW_H;
       const v0 = -V_MAX + band.tj0 * 8 * DV;
@@ -2401,12 +2382,10 @@ export class Bot {
    * circle holds the most glaze (D188). With the Glazier, a colony or a post goes first
    * to the leftovers of the oldest zone with work left (the tiles the deck no
    * longer drives for), anywhere when it is moved on the map: the crew finish
-   * the zone while the player drives on (D184). A spot there must hold two
-   * minutes of the crew's work (CREW_WORTH_SECS); when none does, the fullest
-   * leftovers of any zone, then any work, as a player would not park a colony
-   * on a few crumbs (LG-4). `moving` is the one being
-   * moved (a colony index, a post's inlet index, 0 for the flag; -1 for a new
-   * one, carried out by hand).
+   * the zone while the player drives on (D184). When no spot there would do,
+   * it goes to any zone's leftovers, and when none of those would, to any work.
+   * `moving` is the one being moved (a colony index, a post's inlet index, 0
+   * for the flag; -1 for a new one, carried out by hand).
    */
   private crewSpot(kind: 'colony' | 'post' | 'flag', moving: number): [number, number] | null {
     const sim = this.sim;
@@ -2419,16 +2398,13 @@ export class Bot {
     const order = this.order;
     const zoneOf = sim.world.tileZone;
     const oldest = kind !== 'flag' && this.rideBest() ? this.oldestWork() : 0;
-    // what the crew takes a second there, for a spot's minutes of work
-    const pull = kind === 'colony' ? sim.d.antRate : kind === 'post' ? sim.d.postPull : 0;
-    let kept: [number, number] | null = null;
-    let keptGlaze = -1;
+    // the oldest zone's leftovers, then any zone's, then any work
     for (let pass = oldest > 0 ? 0 : 2; pass < 3; pass++) {
       const leftovers = pass < 2;
       let tried = 0;
       let found = 0;
-      let best: [number, number] | null = kept;
-      let bestGlaze = keptGlaze;
+      let best: [number, number] | null = null;
+      let bestGlaze = -1;
       for (let k = this.ptr; k < order.length && tried < 4000 && found < CREW_CHOICES; k++) {
         const t = order[k];
         if (!this.workable(t)) continue;
@@ -2457,12 +2433,6 @@ export class Bot {
           bestGlaze = g;
           best = [u, v];
         }
-      }
-      // the oldest zone's leftovers while a spot there holds a few minutes' work; else the fullest leftovers anywhere
-      if (pass === 0 && best && pull > 0 && bestGlaze < CREW_WORTH_SECS * pull) {
-        kept = best;
-        keptGlaze = bestGlaze;
-        continue;
       }
       if (best) return best;
     }

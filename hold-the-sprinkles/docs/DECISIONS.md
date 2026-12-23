@@ -3776,15 +3776,16 @@ Numbered, newest last. One or two sentences of reasoning each.
     planner still plans over ground a gust has cleared; `gustFresh` 0.7 is not retuned; CMF-026's
     reduced-flashing frames are not extended to the gust. Whether a gust from the seat is "effortless" is
     the user's to judge in the demo (TOOL-016).
-- **D217. The model's crew go only where a spot holds at least two minutes of their work (M5, job LG-4).**
+- **D217. The model's crew go only where a spot holds at least two minutes of their work (M5, job LG-4).
+  Withdrawn (D456, D469).**
   `CREW_WORTH_SECS` is 120 s of the crew's pull: in the oldest zone's leftovers, else the fullest leftovers
   of any zone, else any work within 45 m. A player does not carry a colony out to a few hundred sprinkles.
   Over 15 runs (five seeds, draws 0 to 2) the removal rate's falls went from 1.87 to 1.27 a run, their depth
   from 9.8% to 6.6%. *Rejected:* dropping D184's rule (the crew no longer finish zones).
-- **D218. The model's Glazier drives a stretch worth driving (LG-4).** Of up to 40 nearest plans, the first
-  that clears half the deck's own rate (`RIDE_GOOD` 0.5), else the best of those tried. Falls 1.47 to 1.27 a
-  run, depth 7.1% to 6.6%. *Rejected:* moving on to the next zone when the nearby stretches are poor (falls
-  1.33, depth 9.4%).
+- **D218. The model's Glazier drives a stretch worth driving (LG-4). Withdrawn (D456, D469).** Of up to 40
+  nearest plans, the first that clears half the deck's own rate (`RIDE_GOOD` 0.5), else the best of those
+  tried. Falls 1.47 to 1.27 a run, depth 7.1% to 6.6%. *Rejected:* moving on to the next zone when the
+  nearby stretches are poor (falls 1.33, depth 9.4%).
 - **D219. The first tweezers level is the smaller, cheaper step (LG-4).** `tweezers.speed` 1 is 3.6 (+26%)
   for $0.15 (was 3.85 for $0.20); level 2 stays 5.0 for $0.20 (+39%). The start median (D198's levels) went
   from 2:03 to 2:10 to 95.6 to 104.3 s on every seed, so `payback.start` is met and gated. Full tweezers
@@ -7416,6 +7417,7 @@ Numbered, newest last. One or two sentences of reasoning each.
     band's figure); calling them the correction of a plain error, which the brief allows (an error would
     cost the player, and without them the player is the faster one); a smaller floor than two minutes (one
     more number chosen the same way).
+  - *Merged* on 2026-12-23: every band holds without them on the new prices (D469).
 - **D457. A steady frame makes no lists, objects or words of its own (M7, job M7-10; TECH-032).**
   - The brief: "No per-frame allocation in the hot paths". What the code made for each frame (lists,
     objects, closures, the words of the display) is reused now, and words are made only when the number
@@ -7527,8 +7529,7 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Last Call.* An absence that crosses its line begins Last Call on the step it comes due, as play does,
     so the crew go on to the leftovers; finds marked and Last Call begun meanwhile are told on return.
     *Rejected:* beginning it at the return, which left idle crew standing for the rest of the absence.
-  - These change the balance a little: `docs/BALANCE.md` still shows the rules before them, and job LG-11
-    fits the late prices on the new ones and writes the report again (D456).
+  - These change the balance a little: `docs/BALANCE.md` is written on the new rules since job LG-11 (D469).
 - **D464. A browser test that starts from the model player's shift stages what it needs (M7; the wide run of
   the browser specs on the tree merged with M7-13).**
   - *Why.* The fixtures ('2h', '4h', 'lastCall', 'last' and the rest) are the reference player's shift,
@@ -7616,7 +7617,7 @@ Numbered, newest last. One or two sentences of reasoning each.
     here).
 - **D468. A graphics pass of five jobs before the final review, judged from fixed viewpoints (M7; the user,
   2026-12-23: "demo looks good but i think you need to improve graphics").**
-  - *Seen* in 36 views staged by coordinates, the title and the cold open, at Low and High. The diner is an
+  - *Seen* in 32 views staged by coordinates, the title and the cold open, at Low and High. The diner is an
     empty beige box: it is worked out by formulas in the shader, for every pixel, so it can only be a box
     with stripes. The glaze's swell bends those stripes into bright contour lines. The customer at Table 7
     is see-through and has no face. Low reflects even less. Everything made has flat faces, knife edges and
@@ -7640,3 +7641,38 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected:* models, textures or pictures from elsewhere (the brief: "Everything is made in code");
     another art style than the brief's; higher budgets; waiting for the user to say what looks weakest
     (asked; the work goes on meanwhile, D320).
+- **D469. The late prices are fitted to the reference player without its two habits (M7, job LG-11; ends
+  D456, withdraws D217 and D218, replaces the late prices of D250 and D255).**
+  - *What.* Both habits are out of `tools/balance/bot.ts`, and nothing took their place. 59 prices in 24
+    rows changed, and the catalog's total goes from $813 M to $814 M. The swarm's six levels are 0.4, 0.5 …
+    0.9 now (0.42, 0.5 … 0.9): its second step was a third smaller than the first, so no price could stop it
+    reading as an outlier. No band, reading, plan or test changed.
+  - *Result.* Every gated band is met on every seed (the matrix exits 0). Over 30 reference games (five
+    seeds, draws 0 to 5), without the habits, old prices against new: the pooled payback medians rise on 3
+    of 6 draws, now on 6; a payback outlier in 13 runs, now in 4; more than 80% gone at 4:00 in 8 runs, now
+    in 1; the best-payback player's longest wait 4:28, now 3:53. The share at 4:00 went from 78.0 to 76.0%
+    on average, the bell from 4:20 to 4:21.
+  - *Tried on games not looked at before* (draws 6 to 8, 15 games): 13 single misses against 23 with the old
+    prices, and the payback medians rise on 3 of 3 draws against 0. Judged by those draws alone two seeds
+    would miss a band, and they miss it with the old prices too, through levels of the first 46 minutes,
+    which this job left alone.
+  - *Why each group moved.* The Glazier and its first levels cost about twice as much: its deck, bought a
+    minute after the unlock, was the commonest outlier. Crew levels of 2:05 to 2:55 are dearer and come up
+    to half an hour later, so that the long paybacks no longer pile up from 3:00. The third post (7 to 4.8
+    million dollars), the posts' last reach and the bots' width are cheaper: the third post alone pushed the
+    median of 3:00 to 3:30 over the limit. The swarm's steps are even. The certificate of zone 9 is cheaper:
+    it came late and left a hole with nothing new. Wages are cheaper where the best-payback player waited
+    and dearer where they paid back in 20 minutes. The fan costs 14 million (35 before) and its levels more,
+    one after another; it still opens at 66% of the donut.
+  - *Can it be told from fitting to the test?* Each group has a reason, but single figures inside a group
+    were set together, by a search on paper judged on whole games; the games not looked at before are the
+    check on that.
+  - *Tight:* seed 11's share at 4:00 (79.93, 79.98 and 78.08%; limit 80), the finds on the house seed (one
+    every 10:55, 11:54 and 12:31; limit 12:00), the best-payback player's wait (3:53; limit 4:00). A change
+    to the rules or the tables looks at these first.
+  - *Rejected:* another habit in their place; a moved band; another number of levels; the late sinks back at
+    their old prices (no effect on the share); a cheaper certificate for zone 8 with a dearer fork (finds
+    missed in 8 of 30 runs).
+  - *Beside it* two browser tests stage what they need (D464): the vein of popping candy that
+    `feedback.spec.ts` lights is one the scraper has work at, and the count of the crew's finished tiles
+    leaves out those that went with the tile beside them.

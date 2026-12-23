@@ -1040,22 +1040,28 @@ the work does not wait for the answer.
 (M6 is done, exit met 2026-12-22, D440; its notes follow M5's below.)
 
 ### Next in M7
-- The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): LG-11 (the late prices
-  without two habits of the model player, D456; running since 2026-12-22 at about 23:57 UTC) in one slot;
-  M7-12 (every budget measured; running since 2026-12-23 at about 00:36 UTC) in the other. As soon as one of
-  them is merged, the graphics pass the user asked for (D468): M7-20 (the diner as a real room, and its
-  light) and after it M7-22 (glaze, candy, shadows, the donut from afar); beside them M7-21 (the tools in
-  the hand and the Pass) and after it M7-23 (machines, crew, the giant's hands); then M7-24 (the title, the
-  cold open, the ending). Then M7-4b; then M7-14, the final independent review, with its findings fixed;
-  last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the demo. Done: M7-1,
-  M7-16, M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into
-  another game, D451), M7-8 (the graphics preset chosen by a benchmark, D452), M7-19 (six faults seen in the
-  gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461) and M7-13 (the
-  known-failure sweep, D462 and D463).
+- The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): M7-12 (every budget
+  measured; running since 2026-12-23 at about 00:36 UTC) and the graphics pass the user asked for (D468):
+  M7-20 (the diner as a real room, and its light; running since about 06:12 UTC, begun while LG-11 had only
+  its last tests to run) and after it M7-22 (glaze, candy, shadows, the donut from afar); as soon as M7-12
+  is merged, M7-21 (the tools in the hand and the Pass) and after it M7-23 (machines, crew, the giant's
+  hands); then M7-24 (the title, the cold open, the ending). Then M7-4b; then M7-14, the final independent
+  review, with its findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final
+  report, and the demo. Done: M7-1, M7-16, M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery,
+  D450), M7-18 (nothing carried into another game, D451), M7-8 (the graphics preset chosen by a benchmark,
+  D452), M7-19 (six faults seen in the gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and
+  hashes, D457 to D461), M7-13 (the known-failure sweep, D462 and D463) and LG-11 (the late prices, D469).
+- Merged 2026-12-23 at about 07:06 UTC: LG-11 (tier 4, the late prices, D469), started the evening before at
+  about 23:57. Two habits of the model player that a band's figure had chosen are gone, and the late prices
+  are fitted without them: every gated band is met on every seed, 157 runs, the matrix exits 0.
+  `docs/BALANCE.md` is written again, on the rules since M7-13. A player notices that the Glazier and its
+  first levels cost about twice as much, though it comes at the same time, and that the fan costs 14 million
+  dollars where it cost 35, still at 66% of the donut. WORK-019 and PACE-056 are done. `npm run check` on
+  the merge: PASS (11/11 steps, 895 s).
 - Recorded 2026-12-23 at about 06:03 UTC: the user on the demo after M7-13, at about 05:43 UTC: "demo looks
   good but i think you need to improve graphics". They were told that a graphics pass comes before the final
   review and that an updated demo follows, and asked what looks weakest to them (the donut and its
-  sprinkles, the diner, the light or the menus) and which setting the title names. The main session took 36
+  sprinkles, the diner, the light or the menus) and which setting the title names. The main session took 32
   fixed views, the title and the cold open at Low and High and judged them; what it saw and the five jobs
   that follow from it are D468.
 - Recorded 2026-12-23 at about 05:52 UTC: two causes of a short freeze in the middle of play are gone, both
@@ -1982,13 +1988,10 @@ the work does not wait for the answer.
     screen closes.
   - The margins against the brief's 20% are wide.
 - No native speaker has read the Turkish jokes made again in M6-12 (D338) yet.
-- The late game's bands (D190) are met, judged two of three (D237, D255), some with little room: seed 33's
-  share at 4:00 (its middle run 79.9% against 80%) and seed 11's purchase gap after 3:00 (118 s against 120
-  s). LG-10 looked for room and found none that costs no other band (D449), so a change to the rules or the
-  tables looks at these edges first.
-- Two habits of the model player (D217, D218) were chosen by a band's figure (WORK-019). Without them the
-  pooled payback median from 3:00 to 3:30 is 45.2 minutes on average (limit 44), and three more readings
-  miss on the judged draws. They come out, and LG-11 fits the late prices without them (D456).
+- The late game's bands (D190) are met, judged two of three (D237, D469), some with little room: seed 11's
+  share at 4:00 (79.93, 79.98 and 78.08% against 80%), the finds on the house seed (one every 10:55, 11:54
+  and 12:31 against 12:00) and the best-payback player's longest wait (3:53 against 4:00). A change to the
+  rules or the tables looks at these edges first.
 - The drip's share of income and the moments' thresholds are judged with the whole arc (M5); at the
   ending (M5) the moments stop with everything else when one sprinkle is left.
 - On seeds 101 to 120, 6 of 20 miss a gated band (D147):

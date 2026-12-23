@@ -1175,8 +1175,26 @@ test('caps at late-game rates, sight and sound together (the 4h fixture: the cre
     page,
     `h.command({ t: 'tool', tool: ${TOOL_TWEEZERS} });
     h.advance(0.2, 10);
-    const pc = h.candyPiece(0, 0, 40);
-    if (!pc) throw new Error('no vein of popping candy 40 long at four hours');
+    // the piece with the most left on its tile and on the one ahead (the way the player will walk), of those near the
+    // places where the open tiles lie thickest: the scraper has work there, wherever the reference left off
+    const all = h.tiles(Array.from({ length: ${TU * TV} }, (_, i) => i));
+    const open = [];
+    for (let i = 0; i < all.length; i++) if (all[i][0] > 0 && all[i][2] === 0 && all[i][4] === 1) open.push([((i & ${TU - 1}) * 8 + 4) * ${DU}, -${V_MAX} + ((i >> ${TU_SHIFT}) * 8 + 4) * ${DV}]);
+    const about = (u, v) => open.reduce((n, [a, b]) => n + (Math.hypot(Math.atan2(Math.sin(a - u), Math.cos(a - u)) * ${R_MAJOR}, (b - v) * ${R_TUBE}) < 12 ? 1 : 0), 0);
+    const spots = open.filter((_, i) => i % 40 === 0).map(([u, v]) => [about(u, v), u, v]).sort((a, b) => b[0] - a[0]);
+    const left = (u, v) => {
+      const i = (Math.floor(u / (8 * ${DU})) & ${TU - 1}) | (Math.floor((v + ${V_MAX}) / (8 * ${DV})) << ${TU_SHIFT});
+      return all[i][2] === 0 && all[i][4] === 1 ? all[i][0] / all[i][1] : 0;
+    };
+    let pc = null;
+    let most = 0;
+    for (const [, u, v] of spots.slice(0, 40)) {
+      const c = h.candyPiece(u, v, 40);
+      if (!c) break;
+      const full = Math.min(left(c.u, c.v), left(c.u - 2 / (${R_MAJOR} + ${R_TUBE} * Math.sin(c.v)), c.v));
+      if (full > most) [pc, most] = [c, full];
+    }
+    if (!pc) throw new Error('no vein of popping candy 40 long in open glaze at four hours');
     h.teleport(pc.u + 1.1 / (${R_MAJOR} + ${R_TUBE} * Math.sin(pc.v)), pc.v);
     h.lookAt(pc.u, pc.v);
     h.advance(0.2, 10);
@@ -1527,7 +1545,8 @@ test("the 4h fixture: the crew finishing 60 tiles a second around the player (wi
     const [left, ...rest] = Object.values(open).sort((a, b) => a.length - b.length);
     if (rest.length === 0) throw new Error('one zone with open tiles, or none, at four hours');
     left.sort((a, b) => all[b][0] - all[a][0]);
-    for (const t of left.slice(3)) h.thinTile(0, t, 'crew');
+    // (a tile may be gone already, with the one beside it: the house rule Spreading sweep)
+    for (const t of left.slice(3)) if (h.tiles([t])[0][2] === 0) h.thinTile(0, t, 'crew');
     fb.zone = all[left[0]][3];
     // and the player where the other zones' open tiles lie thick: where the reference works, unless it is on its way
     const work = rest.flat().map((i) => [((i & ${TU - 1}) * 8 + 4) * ${DU}, -${V_MAX} + ((i >> ${TU_SHIFT}) * 8 + 4) * ${DV}]);
@@ -1576,10 +1595,17 @@ test("the 4h fixture: the crew finishing 60 tiles a second around the player (wi
     const most = { span: 0, sheens: 0, rect: 0, waiting: 0, leaps: 0, confetti: 0 };
     let last = f0;
     let fed = 0;
+    let at = 0;
     let frames = 0;
+    const swept = (t) => h.tiles([t])[0][2] !== 0;
     for (let i = 0; i < 165; i++) {
-      if (i < 45) for (let n = 0; n < 2; n++) h.thinTile(0, near[fed++], 'crew');
-      if (i === 10) for (const t of last3) h.thinTile(0, t, 'crew');
+      if (i < 45) for (let n = 0; n < 2; n++) {
+        while (at < near.length && swept(near[at])) at++;
+        if (at === near.length) throw new Error('no open tile left within 30 m after ' + fed);
+        h.thinTile(0, near[at++], 'crew');
+        fed++;
+      }
+      if (i === 10) for (const t of last3) if (!swept(t)) h.thinTile(0, t, 'crew');
       h.advance(1 / 30, 30);
       frames++;
       const f = h.feedback();
