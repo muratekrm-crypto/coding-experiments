@@ -57,6 +57,8 @@
 | 0.09c | 4 | Look C: painted chunky | todo |
 | 0.10 | 4 | Hands bench: pull, turn, sweep | todo |
 | 0.11 | 3 | One-bolt build | todo |
+| 0.12 | 3 | Baked light | todo |
+| 0.13 | 3 | The sound of hands | todo |
 
 **0.01 Scaffold.** Project that builds, checks and opens. *Owns:* `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.ts`, `tests/boundaries.test.ts`, `tools/wt.sh`, `README.md`. *Needs:* -. *Check:* `npm run check` and `npm run build` pass; the built page opens from a plain file server with no console message; a deliberate forbidden import makes the boundary test fail.
 
@@ -74,9 +76,13 @@
 
 **0.08 Style corner models.** One corner good enough to judge a look by: front of the engine with belt, alternator, pump and fan; Keklik nose, wing and open bonnet; bench, pegboard, tiled wall, half-open shutter; stool with tea; bust of Sabri; a hand with a spanner. *Owns:* `assets-src/corner/`. *Needs:* 0.03. *Check:* three cameras; a fresh agent names every object from the pictures.
 
-**0.09a / b / c Three looks.** The same corner as a puppet film / a printed 1970s poster / painted chunky realism, in the engine, in motion. *Owns:* `src/world/looks/<a|b|c>/`, `assets-src/looks/<a|b|c>/`. *Needs:* 0.05, 0.08. *Check:* same three cameras, two light states, one strip of the bust moving. The lead picks, next to the best games studied, and writes why in `decisions.md`.
+**0.09a / b / c Three looks.** The same corner as a puppet film / a printed 1970s poster / painted chunky realism, in the engine, in motion. *Owns:* `src/world/looks/<a|b|c>/`, `assets-src/looks/<a|b|c>/`. *Needs:* 0.05, 0.08, 0.12. *Check:* same three cameras, two light states, one strip of the bust moving. The lead picks, next to the best games studied, and writes why in `decisions.md`.
 
-**0.10 Hands bench.** Six bolts and a stuck part, three ways: one pull per bolt, turning with the pointer, sweeping a row. Tightening by feel. *Owns:* `src/hands/`. *Needs:* 0.07, 0.08, 0.04. *Check:* scripted input for each way; the screen answers in the next frame; seconds per bolt; strips. The lead picks and writes why.
+**0.10 Hands bench.** Six bolts and a stuck part, three ways: one pull per bolt, turning with the pointer, sweeping a row. Tightening by feel. *Owns:* `src/hands/`. *Needs:* 0.07, 0.08, 0.13. *Check:* scripted input for each way; the screen answers in the next frame; seconds per bolt; strips. The lead picks and writes why.
+
+**0.12 Baked light.** From a set to lightmaps and a light volume. *Owns:* `assets-src/lib/light.py`, `assets-src/light/`, `public/assets/light/`. *Needs:* 0.03, 0.05. *Check:* no leaks, seams or blotches; moving things match the light around them.
+
+**0.13 The sound of hands.** Struck and rubbed things, bolt events. *Owns:* `src/audio/dsp/{hit,rub}*.ts`, `src/audio/foley.ts`. *Needs:* 0.06. *Check:* spectra by size and metal; no two alike; creak climbs with torque.
 
 **0.11 One-bolt build.** *Owns:* `src/app/`, `src/main.ts`. *Needs:* all above. *Check:* from page load with real input: start the engine, hear (measured) and see the squeal, tighten, squeal gone, overtighten possible. Published.
 
@@ -109,7 +115,7 @@
 | 1.19 | 3 | Paper sounds, Scribbler, tea | 0.04 | todo |
 | 1.20 | 4 | Patching by hand | 1.16 | todo |
 | 1.21 | 3 | Twelve noises and the rod | 0.06 | todo |
-| 1.22 | 3 | Sounds of hands and shop | 0.06 | todo |
+| 1.22 | 3 | Sounds of liquids, air and the shop | 0.13 | todo |
 | 1.23 | 4 | Voices and impressions | 0.06 | todo |
 | 1.24 | 4 | Theme and first radio piece | 0.06 | todo |
 | 1.25 | 4 | People logic: memory, questions, verdict, price, word | 0.04 | todo |
@@ -142,7 +148,7 @@
 **1.19** *Owns:* `src/world/fx/paper.ts`, `src/hands/scribbler.ts`, `src/world/fx/tea.ts`. *Check:* rhythm on screen equals rhythm in the signal; ten causes told apart muted by a fresh agent from strips.
 **1.20** Wrap, stuff, tie, smear, tap; neatness; patch models that sag, melt, burst. *Owns:* `src/hands/patch/`, `src/world/car/patches.ts`. *Check:* six materials on four places; failure strips.
 **1.21** *Owns:* `src/audio/dsp/noise*.ts`, `src/audio/rod.ts`. *Check:* spectra and rhythm of all twelve; two bearings differ; loudness table.
-**1.22** *Owns:* `src/audio/dsp/{hit,rub,liquid,air}*.ts`, `src/audio/foley.ts`. *Check:* every hand event has a sound; no two identical in a row; spectra by size and metal.
+**1.22** *Owns:* `src/audio/dsp/{liquid,air}*.ts`, `src/audio/foley.ts`, `src/audio/room.ts`. *Check:* every hand event has a sound; no two identical in a row; spectra by size and metal.
 **1.23** *Owns:* `src/audio/dsp/mumble*.ts`, `src/audio/voice.ts`. *Check:* formants where intended; three voices measurably different; impression rhythm follows the real fault.
 **1.24** Nine-eight theme, one old song, radio sound, music that stops for the rod. *Owns:* `src/audio/dsp/{strings,drums}*.ts`, `src/audio/music/`, `src/content/music/`. *Check:* notes against the score; loudness; no clicks.
 **1.25** *Owns:* `src/sim/people/`, `src/sim/job/`, `tests/people/`. *Check:* tables of outcomes for truth × work × price; no opening offer beats everyone; ten witness lines for one fault differ sensibly.
