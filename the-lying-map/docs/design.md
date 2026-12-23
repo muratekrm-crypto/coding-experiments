@@ -15,7 +15,7 @@ The map is full of lies, and the land believes every word.
 On the left of the screen lies the paper. On the right lives the land it describes. They are never apart and never disagree.
 On every panel of the map stands a red letterbox you cannot reach. Change what the map says until you can.
 **You have ink for one line.** Rub it out and draw it somewhere else. Push the word LAKE through the gap, and the lake goes with it.
-In the middle of the map is a village the mapmaker once hid from an army by writing one word over it: NOWHERE.
+Somewhere on it is a village the mapmaker once hid from an army, by writing one word over it and folding the paper.
 
 **The feeling we are after:** a small, wry kind of omnipotence. You are a god with a very small bottle of ink.
 
@@ -43,8 +43,8 @@ The first area is five sentences. They are never shown as a list; each is met al
 | Hard frost | **COLD turns the water in its place, and along its edge, to ice** |
 | You are here | **HERE is a name too** |
 | Namesakes | **Two places of the same name are the same place** |
-| Long names | *(nothing new; it was always so)* LAKESIDE is no lake. LAKE, on its own, is |
-| Nowhere | *(nothing new)* |
+| Long names | *(nothing new; it was always so)* **The land reads what stands together.** LAKESIDE is no lake |
+| Nore | *(nothing new)* |
 
 ### 2.2 The exact rules (this is what the code implements)
 
@@ -100,11 +100,14 @@ marker; what water stops is feet. So lines stop one half of you and water the ot
 **Namesakes** (chapter 7). Places that share a name are one place. A name in one fills both. HERE and slips can be pushed from one into the other. This is true from the first minute too. Therefore no
 sheet before chapter 7 carries the same name twice, and that is a promise to the player: the first time a word stands on a map twice, it means something.
 
-**Long names.** On many sheets from the first there are village names in small print: HIGHMOOR, COLDWELL, LAKESIDE. They mean nothing, as village names do. Each lies across one edge. Draw a
-line there and it is two names: LAKE | SIDE. The one that says something fills its place. Nobody tells the player until chapter 8. It works from the first minute.
+**Printed names.** On many sheets from the first there are village names in small print: HIGHMOOR, COLDWELL, LAKESIDE. They mean nothing, as village names do. But *the land reads what stands together*: a line parts a name, and what is folded away is not
+read. Draw a line in the right spot and LAKESIDE is LAKE | SIDE, and LAKE fills its place. Fold the S of SLAKE away. Draw your line right through a printed LAKE, and LA | KE is no lake at all. A name of four letters that says something counts
+like a slip; it only cannot be pushed. Nobody tells the player until chapter 8. It works from the first minute.
 
 **There, elsewhere, nowhere.** HERE hides in many words. A village called THERE, with a line between the T and the H, is a place called HERE; you are HERE; and two places of one name are one place. *"You can't get
-there from here."* You can. NOWHERE is printed across the last sheet, one letter to a cell, and it has been standing in the middle of the big folded map since the first evening.
+there from here."* You can.
+
+**The last sheet** carries a name spread wide, one letter to a cell: N O R E. It has a pleat between the O and the R. What is folded away is not there; what is folded away is W H E.
 
 **The Angler.** Every sheet also holds a man sitting on a stool with a rod. If he has water when the letter is delivered (his place is a LAKE, frozen or not, or a running line touches
 his cell) he catches a fish and you get a **stamp**. That is the only optional goal in the game, one sentence long, and it turns most sheets into a second, harder puzzle.
@@ -227,11 +230,11 @@ In the folded map each sheet is one *panel*; panels unfold as letters are delive
 | 5 | **Hard frost** | – | "The river is a road" | snow | 6 |
 | 6 | **You are here** | push yourself | "I am on the map as well" | harbour, islands, evening | 7 |
 | 7 | **Namesakes** | go where your name is | "It says I'm in LAKE. It doesn't say which" | two villages, dusk, lamps | 6 |
-| 8 | **Long names** | write in the middle of a word | "It was printed there all the time", and then: "NOWHERE!" | village streets, first light | 6 |
-| 9 | **Nowhere** | open the last fold | "It says NOW, too" | white paper | 3 + the last sheet |
+| 8 | **Long names** | cut a word, fold a word | "It was printed there all the time" | village streets, first light | 8 |
+| 9 | **Nore** | open the last fold | "Now. Here." | heath, then white paper | 3 + the last sheet |
 | ✉ | **Dead letters** | – | for people who want more | everywhere | about 12, spread |
 
-About 58 sheets on the road, 12 beside it. At four to five minutes each that is four to five hours, plus stamps and dead letters.
+About 60 sheets on the road, 12 beside it. At four to five minutes each that is four to five hours, plus stamps and dead letters.
 Numbers follow the puzzles, not the other way round: a sheet nobody would miss is cut (R6).
 
 ### 4.1 Waterside, step by step (the first area)
@@ -265,11 +268,15 @@ turns out that half of you is ink, and for ink it is the other way round. The la
 **It could be read all along (chapter 8).** Every sheet has carried village names in small print. LAKESIDE stood next to a letterbox in the first ten minutes. In chapter 8 the only thing left on the paper is such a name, and one line. Draw it between the E and the S, and there
 is a lake. Then people go back to the first sheet to try it there, and it works there too. It always did.
 
-**There was one more fold (chapter 9).** The big folded map, which the player has seen after every sheet, never quite fits in the middle: a stream goes into a crease and comes out a little lower down. It is a pleat. The gesture learned in chapter 4 opens it.
+**Nore (chapter 9).** In the middle of the big folded map, which the player sees after every sheet, stands the name of a village nobody has heard of: NORE. Letters to it come back. A stream goes into a crease beside it and comes out a little lower
+down. The last sheet is the only one in the game without a red letterbox. The gesture learned in chapter 4 opens it: between the O and the R lies a strip of white paper nobody has seen for forty years, and three more letters.
 
-**The word (the last sheet).** Near the end of chapter 8 stands a village called THERE. Whoever gets there looks up at the folded map, at the word that has been in the middle of it all along, and knows. That is the moment the game is
-built for, and it comes *before* the game asks. What is missing is the way to the paper it is printed on: the last fold. On the strip that comes out there is white paper and one word: N O W H E R E. No way leads in. One line between the W and the H, and
-you are standing in the village. And it does not only say HERE. It says NOW: the clocks start.
+N O W H E R E.
+
+**The word (the last stroke).** By now the player has been to a village called THERE, with one line between the T and the H. HERE is a name, and it is mine. Two places of one name are one place. One line between the W and the H, and
+you are standing in the village. Four chapters meet in one stroke, and nothing on that sheet has to be explained. And it does not only say HERE. It says NOW: the clocks start.
+
+The word itself is there from the first minute, in the one place nobody looks for a place: on the parcel, as the sender's address. *From: H., Nowhere.*
 
 **The title.** On the title screen the title is written in fresh ink. The Y of LYING is a V standing on a stem. Move the stem one
 place to the left: THE LIVING MAP. It is the one line of the game. It can be done in the first second; the end sends you back to look.
@@ -440,7 +447,7 @@ Everything is synthesised in the browser with Web Audio (R19: nothing is ever to
 | **One line of ink**, never more | R9: Crayon Physics' one solution for everything; measured: each extra line makes good sheets several times rarer. And it is a sentence people can repeat |
 | Names fill places, and are pushed, not placed | R4, R10: one visible rule instead of a description to match; the result can be foreseen by following the lines |
 | One new sentence per chapter, each with something new for the hands; tools return in combination | R5, R6: Maquette and Superliminal, the "underused idea" charge |
-| HERE, LAKESIDE, the last fold, NOW HERE | R7: The Witness and Tunic, knowledge that rewrites what you saw |
+| HERE, LAKESIDE, THERE, NORE, NOW HERE | R7: The Witness and Tunic, knowledge that rewrites what you saw |
 | Postie, envelopes, pencil notes | R17: weak stories were the commonest complaint after length; Portal's voice kept people going |
 | The Angler as the one optional goal | R14: too hard and too easy at once; R16: he makes wrong answers funny |
 | Draw the way home; the whole map as you left it | R18: Portal's best-loved scene; a picture to show |

@@ -62,8 +62,7 @@ interface Sheet {
   pen: number;                                      // fresh strokes in the pen at the start
   springs: number[];                                // points
   slips: { word: Word; cell: number }[];            // cell under the pin
-  longs: { text: string; cut: number; edge: number }[];        // printed name lying across an edge: `cut` letters before it, the rest after
-  spread: { text: string; cells: number[] } | null; // one letter to a cell (last sheet)
+  prints: { text: string; cells: number[] }[];      // printed names; cells[i] is the cell letter i stands in, along one row or one column
   start: number; box: number; angler: number;       // cells; angler -1 if he is not there
   turns: boolean;                                   // one pin in the middle instead of four in the corners
   pleats: { columns: boolean; from: number; to: number }[];    // strip of columns or rows, `to` not included
@@ -89,7 +88,7 @@ interface World {                                   // everything that follows f
   runs: Uint8Array;                                 // by edge: 0 dry or no line, 1 running, 2 running under ice
   ground: Uint8Array;                               // by cell: 0 meadow, 1 water, 2 ice
   level: Uint8Array;                                // by cell: 0 or 1
-  awake: Uint8Array;                                // by long name: bit 1 first half says something, bit 2 second half
+  said: { print: number; from: number; to: number; word: Word; cells: number[] }[];   // stretches of printed names that say something (letters from..to-1)
 }
 ```
 
@@ -116,8 +115,8 @@ One picture per sheet, so that people and agents can read and edit them:
 +---+---+---+---+             L H C the pin half of LAKE, HIGH, COLD, small letter: its other half
 ```
 
-with fields in lines under it: `pen: 1`, `turns`, `pleat: columns 2 to 3` (the strip holds columns 2 and 3, counted from 0), `unsealed`, `long: LAKE|SIDE right of 1,0` (across the right edge of column 1, row 0) or `below 1,0`,
-`spread: NOWHERE from 0,1`. `read(text): Sheet` refuses a sheet that breaks a rule and says why; `write(sheet): text` gives the text back. Actions are written `rub 5`, `draw 5`, `push 0 to 7`, `turn right`, `turn left`, `fold 0`,
+with fields in lines under it: `pen: 1`, `turns`, `pleat: columns 2 to 3` (the strip holds columns 2 and 3, counted from 0), `unsealed`, and printed names with a slash between cells: `print: LAKE/SIDE from 1,0` (LAKE in column 1, row 0,
+SIDE in column 2), `print: N/O/W/H/E/R/E from 0,1`, `print: HI/GH from 0,0 down` (the next cell is the one below). `read(text): Sheet` refuses a sheet that breaks a rule and says why; `write(sheet): text` gives the text back. Actions are written `rub 5`, `draw 5`, `push 0 to 7`, `turn right`, `turn left`, `fold 0`,
 `walk 3`, `slide 3`.
 
 ### 2.5 Laws the tests hold it to
@@ -131,11 +130,13 @@ symmetric. From any state the start can be reached again by reset, and undo lead
 - **Pushing** a slip: from its position, one cell in any of the four directions at a time; each half may not cross a line or enter another slip. A push goes to any position that can be reached so. If its place has other patches
   (namesakes), it can also go to every position in them where it fits.
 - **A fold** needs: no slip with one half inside the strip and one outside (`crease`), and you outside (`you`). **Opening** needs: no slip lying across the closed pleat (`crease`), and every slip that comes out must fit the way the sheet now lies.
-- **A closed pleat**: `near` jumps over the strip, `between` names both creases. The points on the two creases are one point. Points, springs, edges, slips and long names strictly inside the strip are not there. Drawing on the closed pleat puts
+- **A closed pleat**: `near` jumps over the strip, `between` names both creases. The points on the two creases are one point. Points, springs, edges, slips and letters strictly inside the strip are not there. Drawing on the closed pleat puts
   the ink on the first crease (`from`); it is `taken` if either crease has something. Rubbing takes whichever of the two is fresh. A pleat may touch the frame; then its strip simply goes away.
 - **A turn** needs: every visible slip's new second half inside the sheet (`frame`), no line between (`line`), no overlap between any two slips after all have swung (`slip`). Hidden slips do not matter until the pleat opens.
-- **Long names** are print: they turn and fold with the sheet and count whatever way they lie. Only a line on their edge parts them, printed or fresh. The first part names the cell before the edge, the second the cell after it. A part says something if it is one of the four
-  words. A spread name is parted by any line between two of its letters; a part of it that is one of the four words names the place its letters stand in.
+- **Printed names** are print: they turn and fold with the sheet and count whatever way they lie. *The land reads what stands together.* Go along the letters: a letter in a closed pleat is not there and is skipped; the next letter stands together with the
+  last one if both are in the same cell, or in neighbouring cells (`near`, so also across a closed pleat) with no line between, printed or fresh. A hedge does not part them. A longest stretch that reads LAKE, HIGH, COLD or HERE names the
+  patch its letters stand in, exactly like a slip; anything else says nothing. So: LAKESIDE is nothing, LAKE | SIDE is a lake; SLAKE with its S folded away is a lake; a printed LAKE over two cells with a line through it (LA | KE) is no lake any more. Printed names
+  cannot be pushed. Slips may lie on them; then they still count.
 - **HERE** is on the postie's cell. A place in which a printed HERE is awake is the same place as the postie's.
 - **Ice**: a running line is under ice if a cell on either side of it is COLD. Water still passes below it.
 - **Cliffs** need no rule of their own: only a line parts two places, so every cliff stands on a line.

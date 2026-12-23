@@ -54,7 +54,7 @@ The player is never told this. It is laid out in small pieces, each harmless on 
 
 | Where | What can be noticed |
 |---|---|
-| The parcel | "To Joss, by the water", hardly legible under forty years of stamps |
+| The parcel | "To Joss, by the water", hardly legible under forty years of stamps. On the back, small: *From: H., Nowhere* |
 | 1 Waterside | A man fishes on every sheet, barefoot. The notes keep mentioning somebody's boots, his lateness, his fish |
 | 2 High ground | From up here you could see them coming. *"They had drums. Imagine needing drums."* |
 | 3 Which way up | She turned the map to confuse people who follow maps. *"An army is a lot of men looking at one piece of paper."* |
@@ -63,7 +63,7 @@ The player is never told this. It is laid out in small pieces, each harmless on 
 | 6 You are here | HERE is written in her hand: *"I marked where you were. Somebody had to know."* |
 | 7 Namesakes | Two of everything. *"They marched to the wrong one, twice."* |
 | 8 Long names | *"A name is a good place to hide a thing."* An envelope addressed *There* |
-| 9 Nowhere | The notes stop being jokes. *"I put the kettle on."* |
+| 9 Nore | A village nobody knows; letters to it came back. The notes stop being jokes. *"I put the kettle on."* |
 
 The boots stand on a doorstep in the hidden village. They have been polished every week.
 

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lying Map: people and animals</title>
+<style>
+  :root { --paper: #F3EAD3; --shade: #E2D3B0; --ink: #2A2320; --hair: #6E5E4C; --blue: #1B4B8F; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 Georgia, 'Times New Roman', serif; }
+  header { position: sticky; top: 0; z-index: 1; background: var(--paper); border-bottom: 3px double var(--hair); padding: 10px 24px; display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: baseline; }
+  h1 { font-size: 20px; font-weight: normal; letter-spacing: .05em; margin: 0; }
+  label { color: var(--hair); display: inline-flex; gap: 8px; align-items: baseline; }
+  select { font: inherit; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--hair); }
+  input[type=range] { accent-color: var(--blue); }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  output { color: var(--hair); font-variant-numeric: tabular-nums; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>People and animals</h1>
+  <label>show <select id="who"></select></label>
+  <label>pixels to a cell <select id="scale"><option>113</option><option selected>170</option><option>340</option></select></label>
+  <label>on <select id="ground"><option value="meadow" selected>meadow</option><option value="paper">paper</option><option value="frost">snow</option><option value="water">water</option><option value="indigo">night</option></select></label>
+  <label>looking <input type="range" id="heading" min="0" max="360" value="45"></label>
+  <label><input type="checkbox" id="round"> turning</label>
+  <label><input type="checkbox" id="black"> silhouettes</label>
+  <output id="cost"></output>
+</header>
+<main></main>
+<script src="specimen-people.ts"></script>
+</body>
+</html>

@@ -100,7 +100,7 @@ Each designer looks for ten different points and brings the best; a chapter with
 | S.5 | Hard frost (COLD) | `src/sheets/frost.ts`, `docs/puzzles/5-frost.md` | 1.3 | same | 4 | todo |
 | S.6 | You are here (HERE) | `src/sheets/here.ts`, `docs/puzzles/6-here.md` | 1.3 | same | 4 | todo |
 | S.7 | Namesakes | `src/sheets/namesakes.ts`, `docs/puzzles/7-namesakes.md` | S.6 | same | 4 | todo |
-| S.8 | Long names, THERE, Nowhere | `src/sheets/long.ts`, `src/sheets/nowhere.ts`, `docs/puzzles/8-long.md` | S.7 | same; NOWHERE is guessed by a blind player who has done THERE | 4 | todo |
+| S.8 | Long names, THERE, NORE | `src/sheets/long.ts`, `src/sheets/nore.ts`, `docs/puzzles/8-long.md` | S.7 | same; a blind player who has done Creases and THERE opens NORE and draws the last line without help | 4 | todo |
 | S.B | Blind play of each on the bench | `docs/playtests/s-*.md` | each | One fresh player a chapter; then the lead's cut | 3 | todo |
 
 ## Milestone 2: High ground, Which way up, the folded map
@@ -112,7 +112,7 @@ Each designer looks for ten different points and brings the best; a chapter with
 | 2.1 | The land lifts: cliffs from all four sides, waterfalls, lakes on hills, the ride up and down; hedges | `src/view/land/ground/`, `src/view/land/things/` | 1.G, S.2 | Frame strips; height reads in greyscale and from every side | 4 | todo |
 | 2.2 | The land turns: hand on the corner, slips swinging, jam; weathercocks and windmills that answer | `src/view/stage/`, `src/view/paper/`, `src/game/turn.ts` | 1.G, S.3 | A strip of a quarter turn that needs no words; held half-way it stays | 4 | todo |
 | 2.3 | Dress of two chapters: chalk downs in wind; orchards and mills | `src/view/land/dress/` | 2.1 | Nobody mistakes one chapter's picture for another's | 4 | todo |
-| 2.4 | **The folded map**: hub, unfolding, postmarks, choice of letters, NOWHERE in the middle | `src/ui/map/` | 1.16 | A new player always has two letters to choose from after sheet 4 | 4 | todo |
+| 2.4 | **The folded map**: hub, unfolding, postmarks, choice of letters, NORE in the middle | `src/ui/map/` | 1.16 | A new player always has two letters to choose from after sheet 4 | 4 | todo |
 | 2.5 | Sound and instruments: HIGH, wind, mills, turning, the hub | `src/audio/` | 2.1, 2.2 | as 1.11, 1.12 | 3 | todo |
 | 2.6 | Hints, envelopes, notes, stamps of the new sheets | `src/sheets/` | S.2, S.3 | as 1.17 | 3 | todo |
 | 2.G | The gate | | all | | 3, 4 | todo |
@@ -137,7 +137,7 @@ Each designer looks for ten different points and brings the best; a chapter with
 | 4.4 | Sound, hints, text | `src/audio/`, `src/sheets/` | 4.1, 4.2 | as before | 3 | todo |
 | 4.G | The gate | | all | | 3, 4 | todo |
 
-## Milestone 5: Long names, Nowhere, the end
+## Milestone 5: Long names, Nore, the end
 
 *Ends with:* a new player can go from the parcel to the credits.
 
@@ -184,3 +184,4 @@ Each designer looks for ten different points and brings the best; a chapter with
 | 2026-12-23 | Pen strokes, sound effects (47 events), lettering (16 hands) done and accepted. Nobody has listened to the sound yet: the user is asked to |
 | 2026-12-23 | Blind plays of all five sketches. **Decision: sketch B (lines and names), one line of ink.** Turning and folding the sheet, HERE as a name, namesakes and long names measured in a throwaway solver: they move things and make deep sheets; names that switch others off do not. Design version 2, architecture version 2, plan re-cut: every chapter's sheets are found and played blind before its art |
 | 2026-12-23 | Milestone 0 closed: sketches and sounds at the link |
+| 2026-12-23 | Printed names generalised: *the land reads what stands together* (architecture 2.6). Lines and folds make and unmake words. The ending goes through a village called NORE. All running tasks were cut off once by an account error at 18:52 UTC and were taken up again from where they stood |
