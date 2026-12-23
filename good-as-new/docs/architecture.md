@@ -127,7 +127,11 @@ light(state): void; quality(q): void; freeze(on): void;
 look(): { calls, tris, textures, texMB };   // renderer counters
 text(): string;                       // what a player perceives right now, in words
 hit(name): {x, y} | null;             // screen position of a named thing, for real mouse input
+step(dt, n?): void; draw(): void;     // advance by hand (the loop starts in manual mode); draw once
+real(): void; time(): number; waiting(): string[];
 ```
+
+The manual is [`testing.md`](testing.md).
 
 `tools/shot.mjs` takes stills, strips and contact sheets; `tools/play.mjs` runs scripts with real mouse and keyboard events. A lock allows two rendering processes at a time on the machine. Any console error fails the run.
 
