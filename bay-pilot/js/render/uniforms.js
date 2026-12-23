@@ -37,19 +37,20 @@ export const U = {
   uRel: { value: new THREE.Vector4(900, 1 / 2048, 2, 0) },
   tGnd: { value: null }, uGnd: { value: 0 },                // close-up texture of the ground
   tRoad: { value: null }, uRoad: { value: new THREE.Vector4() }, // streets around the camera and how far the two rings reach
-  tFacA: { value: null }, tFacB: { value: null },           // house fronts, tower fronts, roofs
+  uParked: { value: 1e9 }, tFacA: { value: null }, tFacB: { value: null },           // house fronts, tower fronts, roofs
   tAux: { value: null },
   uExposure: { value: 1 },
   uCurve: { value: 1 / (2 * 6371000) },
   tExp: { value: null },
   tGlow: { value: new THREE.DataTexture(new Uint8Array([0]), 1, 1, THREE.RedFormat) }, // street-lamp density
+  tLand: { value: new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1) }, uLand: { value: 0 },   // what the ground is made of
   uThinK: { value: 0.001 },                                 // half a pixel per metre of distance
   // view rays: direction = uRX * ndc.x + uRY * ndc.y + uRZ
   uRX: { value: new THREE.Vector3() }, uRY: { value: new THREE.Vector3() }, uRZ: { value: new THREE.Vector3() },
   uProjZ: { value: new THREE.Vector4() },                   // A, B of the projection's z row, 1 if reversed, cockpit depth split
   uRes: { value: new THREE.Vector4() },                     // render size and its inverse
 };
-U.tGlow.value.needsUpdate = true;
+U.tGlow.value.needsUpdate = U.tLand.value.needsUpdate = true;
 export const pick = (...names) => { const o = {}; for (const n of names) o[n] = U[n]; return o; };
 export const ENV = ['uCam', 'uTime', 'uSunDir', 'uSunCol', 'uSunTrue', 'uMoonDir', 'uSH', 'uNight', 'uHaze', 'uWet', 'uOver', 'tSky', 'tNoise', 'uCurve', 'uWind',
   'tShadow', 'uShadowM', 'uShadowR', 'uShadowTexel', 'uShadowOn', 'uShadowRes', 'tCloudShadow', 'uCloudShadow', 'uFogTop'];

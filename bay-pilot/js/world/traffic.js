@@ -3,41 +3,15 @@ import { U, env } from '../render/uniforms.js';
 import { SURFACE } from '../render/glsl.js';
 import { Builder, V } from './builder.js';
 import { airliner } from '../aircraft/airliner.js';
+import { CarSet, CARC, SORT, sortOf } from './carmodel.js';
 import { clamp, lerp, rng, wrapPi } from '../core/geo.js';
 
 // Living city: cars that follow the real road network and bridge decks, ships
 // and ferries on their usual lanes, sailboats, and airliners in the pattern.
-const CAR_VERT = SURFACE + /* glsl */`
-in vec3 position; in vec3 normal; in vec4 color; in vec4 aPos; in vec4 aTint; uniform mat4 viewMatrix,projectionMatrix; out vec3 vRel,vN; out vec4 vC;
-void main(){ float s=sin(aPos.w),c=cos(aPos.w); vec3 p=position; float d=length(aPos.xyz); float len=aTint.a>1.5?2.3:1.; p.z*=len; p.y*=aTint.a>1.5?1.9:1.; p*=1.+d*.00035; vec3 r=vec3(c*p.x+s*p.z,p.y,-s*p.x+c*p.z)+aPos.xyz; vN=vec3(c*normal.x+s*normal.z,normal.y,-s*normal.x+c*normal.z); vRel=r; vC=vec4(mix(color.rgb,aTint.rgb,step(.5,color.a)),color.a);
-#ifdef SHADOW
-gl_Position=projectionMatrix*viewMatrix*vec4(r,1.);
-#else
-gl_Position=projectionMatrix*viewMatrix*vec4(bend(r),1.);
-#endif
-}`;
-const CAR_FRAG = SURFACE + /* glsl */`in vec3 vRel,vN; in vec4 vC; out vec4 o; void main(){
-#ifdef SHADOW
-o=vec4(1.);
-#else
-vec3 n=normalize(vN),V=-normalize(vRel); float sh=sunShadow(vRel,n)*cloudShade(vRel); vec3 c=vC.rgb*(uSunCol/PI*max(dot(n,uSunDir),0.)*sh+skyIrr(n)); float F=.04+.96*pow(1.-max(dot(n,V),0.),5.); c+=skyMir(reflect(-V,n))*F*.6; vec3 h=normalize(V+uSunDir); c+=uSunCol*sh*pow(max(dot(n,h),0.),180.)*1.6; c+=vC.rgb*vec3(1.,.75,.45)*uNight*.012; o=vec4(aerial(c,vRel),1.);
-#endif
-}`;
-
-function carGeo() {
-  const pos = [], nor = [], col = [];
-  // small hand-made mesh: body, cabin, dark glass band, wheels
-  const quadBox = (x, y, z, w, h, d, t, c, a) => { const W = w / 2, D = d / 2, w2 = W * t, d2 = D * t, P = [[-W, y, -D], [W, y, -D], [W, y, D], [-W, y, D], [-w2, y + h, -d2], [w2, y + h, -d2], [w2, y + h, d2], [-w2, y + h, d2]].map(p => [p[0] + x, p[1], p[2] + z]); for (const [i, j, k, l] of [[3, 2, 6, 7], [1, 0, 4, 5], [2, 1, 5, 6], [0, 3, 7, 4], [7, 6, 5, 4]]) { const A = P[i], B = P[j], C = P[k], E = P[l], u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], v = [E[0] - A[0], E[1] - A[1], E[2] - A[2]]; let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const m = Math.hypot(...n) || 1; n = n.map(q => q / m); for (const q of [A, B, C, A, C, E]) { pos.push(...q); nor.push(...n); col.push(...c, a); } } };
-  quadBox(0, 0.3, 0, 1.84, 0.62, 4.5, 0.97, [1, 1, 1], 1); quadBox(0, 0.92, -0.25, 1.66, 0.5, 2.5, 0.8, [0.02, 0.025, 0.03], 0); quadBox(0, 1.4, -0.25, 1.36, 0.06, 2.02, 0.97, [1, 1, 1], 1); for (const s of [-0.8, 0.8]) for (const z of [-1.4, 1.4]) quadBox(s, 0, z, 0.24, 0.62, 0.64, 1, [0.02, 0.02, 0.02], 0);
-  return { pos: new Float32Array(pos), nor: new Float32Array(nor), col: new Float32Array(col) };
-}
-
 export class Cars {
   constructor(engine, world) {
-    this.e = engine; this.w = world; this.n = 0; this.max = engine.q.cars; const c = carGeo(), g = this.g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(c.pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(c.nor, 3)); g.setAttribute('color', new THREE.BufferAttribute(c.col, 4));
-    this.pos = new THREE.InstancedBufferAttribute(new Float32Array(this.max * 4), 4).setUsage(THREE.DynamicDrawUsage); this.tint = new THREE.InstancedBufferAttribute(new Float32Array(this.max * 4), 4); g.setAttribute('aPos', this.pos); g.setAttribute('aTint', this.tint); g.instanceCount = 0; g.boundingSphere = new THREE.Sphere();
-    const M = s => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: env({}), vertexShader: CAR_VERT, fragmentShader: CAR_FRAG, defines: s ? { SHADOW: 1 } : {}, side: s ? THREE.DoubleSide : THREE.FrontSide }); this.m = new THREE.Mesh(g, M(false)); this.m.frustumCulled = false; this.m.renderOrder = 3; engine.scene.add(this.m); const sm = M(true); this.sm = new THREE.Mesh(g, sm); this.sm.frustumCulled = false; engine.shadows.c[1].scene.add(this.sm);
-    const R = rng(3), P = [[0.72, 0.73, 0.74], [0.05, 0.05, 0.055], [0.3, 0.31, 0.32], [0.82, 0.82, 0.8], [0.12, 0.14, 0.17], [0.35, 0.03, 0.025], [0.04, 0.09, 0.22], [0.45, 0.42, 0.36], [0.06, 0.12, 0.09]]; for (let i = 0; i < this.max; i++) { const p = P[Math.floor(Math.pow(R(), 1.5) * P.length)]; this.tint.array.set([...p, R() < 0.09 ? 2 : 1], i * 4); }
+    this.e = engine; this.w = world; this.max = engine.q.cars; this.set = new CarSet(engine, [Math.min(this.max, 60), this.max], { grow: .00035, casts: engine.touch ? [[1], []] : [[1], [2]] });
+    const R = rng(3), c = i => CARC[i]; this.look = Array.from({ length: this.max }, () => { const t = R(), sort = t < .035 ? SORT.truck : t < .06 ? SORT.bus : sortOf(R()); return [...(sort === SORT.truck ? c(R() < .7 ? 1 : 10) : sort === SORT.bus ? [.55, .55, .53] : c(Math.floor(R() * 16))), sort]; });
     this.R = R; this.cars = []; this.cells = null; this.scan = 0; const L = this.lamp = this.max * 2; this.lp = new Float32Array(L * 3); const lc = new Uint8Array(L * 4), la = new Float32Array(L * 4), ld = this.ld = new Float32Array(L * 4); for (let i = 0; i < L; i++) { const head = !(i & 1); lc.set(head ? [255, 240, 214, 255] : [255, 24, 12, 255], i * 4); la.set([head ? 0.85 : 0.10, 0, 0, 0.18], i * 4); } this.ls = world.lights.raw(this.lp, lc, la, ld); this.ls.m.geometry.attributes.position.setUsage(THREE.DynamicDrawUsage); this.ls.m.geometry.attributes.aDir.setUsage(THREE.DynamicDrawUsage);
   }
   index() { // bin road pieces into 1 km cells
@@ -48,15 +22,20 @@ export class Cars {
   spawn(c, cam, any) {
     const R = this.R, far = this.far, a = R() * 6.283, d = any ? 60 + (far - 60) * Math.sqrt(R()) : far * (0.86 + 0.12 * R()); const cx = Math.floor((cam.x + Math.sin(a) * d) / 1000), cz = Math.floor((cam.z + Math.cos(a) * d) / 1000), l = this.cells.get(cx + ',' + cz); if (!l) return false; let id = l[Math.floor(R() * l.length)]; for (let k = 0; k < 3; k++) { const j = l[Math.floor(R() * l.length)]; if (this.roads[j].cls < this.roads[id].cls) id = j; } const r = this.roads[id]; c.r = id; c.dir = r.f & 8 ? 1 : R() < 0.5 ? 1 : -1; c.s = R() * r.len; c.i = 0; c.k = 0.85 + 0.3 * R(); c.lane = R() < 0.5 ? 0 : 1; this.seek(c); this.place(c); return Math.hypot(c.x - cam.x, c.z - cam.z) < far; }
   seek(c) { const r = this.roads[c.r], p = this.w.paths; let s = c.s, i = 0; for (; i < r.n - 2; i++) { const o = r.o + i * 3, l = Math.hypot(p[o + 3] - p[o], p[o + 5] - p[o + 2]); if (s <= l) break; s -= l; } c.i = i; c.t = s; }
-  place(c) { const r = this.roads[c.r], p = this.w.paths, o = r.o + c.i * 3, x0 = p[o], y0 = p[o + 1], z0 = p[o + 2], x1 = p[o + 3], y1 = p[o + 4], z1 = p[o + 5], l = Math.hypot(x1 - x0, z1 - z0) || 1, f = clamp(c.t / l, 0, 1), ux = (x1 - x0) / l * c.dir, uz = (z1 - z0) / l * c.dir; const off = (r.f & 8 ? (c.lane ? 1.85 : -1.85) * (r.cls < 2 ? 1.6 : 1) : r.cls < 3 && c.lane ? 5.2 : 1.9); c.x = lerp(x0, x1, f) - uz * off; c.z = lerp(z0, z1, f) + ux * off; const h = Math.atan2(ux, uz); c.h = c.h === undefined || Math.abs(wrapPi(h - c.h)) > 1.5 ? h : c.h + wrapPi(h - c.h) * 0.2; const dk = this.w.bridges.deck(c.x, c.z), g = this.w.ground(c.x, c.z); c.y = dk !== null && (dk > g || y0 < 0) ? dk : r.f & 16 ? Math.max(g, 0) + 6 : lerp(y0, y1, f); c.y = Math.max(c.y, g) + 0.05; }
+  place(c) { const r = this.roads[c.r], p = this.w.paths, o = r.o + c.i * 3, x0 = p[o], y0 = p[o + 1], z0 = p[o + 2], x1 = p[o + 3], y1 = p[o + 4], z1 = p[o + 5], l = Math.hypot(x1 - x0, z1 - z0) || 1, f = clamp(c.t / l, 0, 1), ux = (x1 - x0) / l * c.dir, uz = (z1 - z0) / l * c.dir; const off = (r.f & 8 ? (c.lane ? 1.85 : -1.85) * (r.cls < 2 ? 1.6 : 1) : r.cls < 3 && c.lane ? 5.2 : 1.9); c.x = lerp(x0, x1, f) - uz * off; c.z = lerp(z0, z1, f) + ux * off; const h = Math.atan2(ux, uz); c.h = c.h === undefined || Math.abs(wrapPi(h - c.h)) > 1.5 ? h : c.h + wrapPi(h - c.h) * 0.2; const dk = this.w.bridges.deck(c.x, c.z), g = this.w.ground(c.x, c.z); c.y = dk !== null && (dk > g || y0 < 0) ? dk : r.f & 16 ? Math.max(g, 0) + 6 : lerp(y0, y1, f); c.y = Math.max(c.y, g) + 0.05; c.p = dk !== null || y0 < 0 || r.f & 16 ? 0 : Math.atan2(y1 - y0, l) * c.dir; }
   step(c, dt) {
     const r = this.roads[c.r], p = this.w.paths; c.t += r.v * c.k * dt * c.dir; for (let k = 0; k < 4; k++) { const o = r.o + c.i * 3, l = Math.hypot(p[o + 3] - p[o], p[o + 5] - p[o + 2]); if (c.t > l) { if (c.i < r.n - 2) { c.t -= l; c.i++; } else return this.next(c, 1); } else if (c.t < 0) { if (c.i > 0) { c.i--; const q = r.o + c.i * 3; c.t += Math.hypot(p[q + 3] - p[q], p[q + 5] - p[q + 2]); } else return this.next(c, 0); } else break; } this.place(c); return true;
   }
   next(c, end) { const r = this.roads[c.r], p = this.w.paths, e = r.o + (end ? r.n - 1 : 0) * 3, l = (this.ends.get(this.K(p[e], p[e + 2])) || []).filter(q => q[0] !== c.r); if (!l.length) return false; let b = l[0], bs = -9; const ux = Math.sin(c.h), uz = Math.cos(c.h); for (const q of l) { const t = this.roads[q[0]], a = q[1] > 0 ? t.o : t.o + (t.n - 1) * 3, d = q[1] > 0 ? a + 3 : a - 3, vx = p[d] - p[a], vz = p[d + 2] - p[a + 2], m = Math.hypot(vx, vz) || 1, s = (vx * ux + vz * uz) / m - Math.abs(t.cls - r.cls) * 0.12 + this.R() * 0.5; if (s > bs) { bs = s; b = q; } } if (bs < -0.2) return false; const t = this.roads[b[0]]; c.r = b[0]; c.dir = b[1]; c.i = b[1] > 0 ? 0 : t.n - 2; if (b[1] > 0) c.t = 0.1; else { const q = t.o + c.i * 3; c.t = Math.hypot(p[q + 3] - p[q], p[q + 5] - p[q + 2]) - 0.1; } this.place(c); return true; }
   update(dt, cam) {
-    if (!this.w.paths) return; if (!this.cells) this.index(); this.far = 1500 + Math.min(1400, Math.max(0, cam.y - 100) * 1.6); const vis = cam.y < 1500; this.m.visible = this.sm.visible = vis; this.ls.m.visible = vis; if (!vis) return; const want = this.max; let tries = 0; while (this.cars.length < want && tries++ < 60) { const c = {}; if (this.spawn(c, cam, true)) this.cars.push(c); else if (tries > 58) break; }
-    const P = this.pos.array, L = this.lp, D = this.ld, night = U.uNight.value > 0.02; let n = 0; dt = Math.min(dt, 0.1); for (const c of this.cars) { if (!this.step(c, dt) || Math.hypot(c.x - cam.x, c.z - cam.z) > this.far * 1.05) { let ok = false; for (let k = 0; k < 3 && !ok; k++) { c.h = undefined; ok = this.spawn(c, cam, false); } if (!ok) { c.y = -500; } } const o = n * 4; P[o] = c.x - cam.x; P[o + 1] = c.y - cam.y; P[o + 2] = c.z - cam.z; P[o + 3] = c.h; if (night) { const ux = Math.sin(c.h), uz = Math.cos(c.h), q = n * 6; L[q] = c.x + ux * 2.4; L[q + 1] = c.y + 0.75; L[q + 2] = c.z + uz * 2.4; L[q + 3] = c.x - ux * 2.4; L[q + 4] = c.y + 0.9; L[q + 5] = c.z - uz * 2.4; D[n * 8] = ux; D[n * 8 + 1] = 0.02; D[n * 8 + 2] = uz; D[n * 8 + 3] = 0.45; D[n * 8 + 4] = -ux; D[n * 8 + 5] = 0.05; D[n * 8 + 6] = -uz; D[n * 8 + 7] = 0.1; } n++; }
-    this.g.instanceCount = n; this.pos.needsUpdate = true; if (night) { const a = this.ls.m.geometry.attributes; a.position.needsUpdate = true; a.aDir.needsUpdate = true; } this.ls.m.visible = night; this.ls.g.setDrawRange(0, n * 2);
+    if (!this.w.paths) return; if (!this.cells) this.index(); this.far = 1500 + Math.min(1400, Math.max(0, cam.y - 100) * 1.6); const vis = cam.y < 1500; this.ls.m.visible = vis; if (!vis) return this.set.hide(); const want = this.max; let tries = 0; while (this.cars.length < want && tries++ < 60) { const c = {}; if (this.spawn(c, cam, true)) this.cars.push(c); else if (tries > 58) break; }
+    const S = this.set, L = this.lp, D = this.ld, night = U.uNight.value > 0.02, N = this.e.q.carNear; let n = 0; dt = Math.min(dt, 0.1); S.off.value.set(0, 0, 0); S.begin();
+    for (const c of this.cars) {
+      if (!this.step(c, dt) || Math.hypot(c.x - cam.x, c.z - cam.z) > this.far * 1.05) { let ok = false; for (let k = 0; k < 3 && !ok; k++) { c.h = undefined; ok = this.spawn(c, cam, false); } if (!ok) { c.y = -500; } }
+      const x = c.x - cam.x, y = c.y - cam.y, z = c.z - cam.z, l = this.look[n % this.max]; if (c.y > -400) S.put(x * x + y * y + z * z < N * N ? 0 : 1, x, y, z, c.h, l[0], l[1], l[2], l[3] + .5 + clamp(c.p || 0, -.45, .45));
+      if (night) { const ux = Math.sin(c.h), uz = Math.cos(c.h), q = n * 6; L[q] = c.x + ux * 2.4; L[q + 1] = c.y + 0.75; L[q + 2] = c.z + uz * 2.4; L[q + 3] = c.x - ux * 2.4; L[q + 4] = c.y + 0.9; L[q + 5] = c.z - uz * 2.4; D[n * 8] = ux; D[n * 8 + 1] = 0.02; D[n * 8 + 2] = uz; D[n * 8 + 3] = 0.45; D[n * 8 + 4] = -ux; D[n * 8 + 5] = 0.05; D[n * 8 + 6] = -uz; D[n * 8 + 7] = 0.1; } n++;
+    }
+    S.end(); if (night) { const a = this.ls.m.geometry.attributes; a.position.needsUpdate = true; a.aDir.needsUpdate = true; } this.ls.m.visible = night; this.ls.g.setDrawRange(0, n * 2);
   }
 }
 

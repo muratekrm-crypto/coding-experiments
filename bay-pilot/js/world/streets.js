@@ -3,6 +3,7 @@ import { U } from '../render/uniforms.js';
 import { HEAD } from '../render/glsl.js';
 import { SEG, CELL, CN } from './streetdata.js';
 import { abs } from '../core/worker.js';
+import { PARK_GLSL, STALL, AISLE } from './parked.js';
 
 // Streets are not painted into the photo: a small map around the camera holds, for every
 // metre of ground, how far the nearest kerb is, how far along the street one is and how far
@@ -55,8 +56,8 @@ export class Streets {
   }
 }
 
-export const STREET_GLSL = /* glsl */`
-uniform highp usampler2D tRoad; uniform vec4 uRoad;
+export const STREET_GLSL = PARK_GLSL + /* glsl */`
+uniform highp usampler2D tRoad; uniform vec4 uRoad; uniform float uParked;
 struct Road{ float e,d,s,j,hw,sw,id; int k; bool one; };
 uvec4 rtx(ivec2 p,int l){ return texelFetch(tRoad,(p&${N - 1})+ivec2(0,l*${N}),0); }
 // e: metres outside the kerb, d: metres right of the middle, s: along, j: before the corner
@@ -72,10 +73,11 @@ bool roadAt(vec2 w,out Road r){
 float band(float x,float c,float h,float aa){ return clamp((h-abs(x-c))/aa+.5,0.,1.)*min(1.,2.*h/aa); }
 float dash(float s,float len,float per,float aa){ float x=abs(fract(s/per)-.5)*per; return clamp((len*.5-x)/aa+.5,0.,1.); }
 // asphalt, kerb, pavement and paint over the ground colour c; far is the photo averaged over some metres
-vec3 street(vec3 c,vec3 far,vec2 w,vec2 dx,vec2 dy,inout vec3 n,vec3 n0,out float wet){
+vec3 street(vec3 c,vec3 far,vec2 w,vec2 dx,vec2 dy,inout vec3 n,vec3 n0,out float wet,float town,vec4 m){
   Road r; wet=0.; if(uRoad.x<=0.||!roadAt(w,r)) return c; vec2 q=abs(w-uCam.xz); float fade=smoothstep(uRoad.y,uRoad.y*.8,max(q.x,q.y)); if(fade<=0.) return c;
   float fp=max(sqrt(length(dx)*length(dy)),.015),aa=max(fp,.03),L=dot(far,vec3(.3,.59,.11)),in_=clamp(.5-r.e/aa,0.,1.); vec3 o=c;
   float nz=texture(tNoise,w*.011).r-.5,nf=texture(tNoise,w*.093).g-.5; vec4 as=gnd(G_ASPHALT,w/9.,dx/9.,dy/9.),co=gnd(G_CONCRETE,w/6.,dx/6.,dy/6.);
+  if(r.k==7&&(1.-town)*(1.-m.r)*(1.-smoothstep(.3,.6,m.g))>.5) r.k=8; // a path in the hills is a trodden one
   if(r.k<=5){
     // the photo knows new black asphalt from old grey concrete
     float g=clamp(L*.9,r.k==0?.085:.060,r.k==0?.24:.155)*(.90+r.id*.2); vec3 A=vec3(1.,.985,.97)*g*mix(1.,as.r,.75)*(1.+nz*.22+nf*.14); float ad=abs(r.d),y=0.,wh=0.; bool open=r.j>.5;
@@ -91,12 +93,19 @@ vec3 street(vec3 c,vec3 far,vec2 w,vec2 dx,vec2 dy,inout vec3 n,vec3 n0,out floa
     }
     float worn=clamp(.80+nf*1.1+nz*.6,.25,1.); A=mix(A,vec3(.56,.55,.52),wh*worn); A=mix(A,vec3(.50,.36,.07),y*worn);
     A*=1.-.16*smoothstep(1.1,.0,-r.e)*step(1.,float(r.k)); // the gutter is darker
+    if(r.sw>.3&&r.k>2&&town>0.&&fp<.8){ // between pavement and houses: driveways, steps and small gardens, where the photo has nothing but shade
+      float yd=clamp((r.sw+8.-r.e)/max(aa,.5),0.,1.)*town*clamp(1.-m.g*1.3,0.,1.)*smoothstep(.8,.4,fp); if(yd>0.){
+        float lc=dot(c,vec3(.3,.59,.11)),gw=smoothstep(.0,.10,(far.g-max(far.r,far.b))/max(max(far.r,far.g),1e-3)),x=r.s/7.62+r.id*7.,lot=fract(x),hs=fract(sin(floor(x)*12.99+r.id*41.+step(0.,r.d)*7.)*4375.5),dr=clamp((.21-abs(lot-.25))*7.62/aa+.5,0.,1.);
+        vec3 cn=vec3(.27,.26,.245)*(.80+.35*hs)*mix(1.,co.r,.8)*(1.+nf*.2),ga=mix(vec3(.060,.080,.034),vec3(.095,.125,.045),hs)*(1.+nf*.9),Y=mix(mix(cn*.93,ga,max(gw,step(.55,hs))),cn,dr); o=mix(o,Y,yd*mix(.35,1.,smoothstep(.17,.08,lc))); } }
     if(r.sw>.2){ // kerb and pavement
       float wk=clamp((r.sw-r.e)/aa+.5,0.,1.),kb=band(r.e,.09,.09,aa); vec3 P=vec3(.285,.275,.26)*(.86+r.id*.22)*mix(1.,co.r,.8)*(1.+nz*.25+nf*.10); float jt=smoothstep(.35,.08,fp); if(jt>0.){ vec2 z=abs(fract(vec2(r.s,r.e)/1.52)-.5)*1.52; P*=1.-.34*jt*smoothstep(.028+aa*.5,.0,.76-max(z.x,z.y)); }
       o=mix(o,P,wk); o=mix(o,vec3(.36,.35,.33),kb*.8); n=normalize(mix(n,n0,wk)); }
     else if(r.k==0){ float sh=clamp((2.2-r.e)/max(aa,.8),0.,1.); o=mix(o,vec3(.17,.155,.13)*(1.+nf*.4),sh*.7); }
+    if(r.k>1&&length(w-uCam.xz)>uParked){ vec3 pc; float pa=parkedAt(r.k,r.d,r.s,r.j,r.hw,r.sw,r.id,r.one,max(aa,.1),pc); A=mix(A,pc*1.1,pa); }
     o=mix(o,A,in_); vec3 na=normalize(n0+vec3(as.b,0.,as.a)*.25*smoothstep(.5,.05,fp)); n=normalize(mix(n,na,in_)); wet=in_;
-  } else if(r.k==6){ vec3 A=vec3(1.,.985,.965)*clamp(L,.075,.26)*mix(1.,as.r,.8)*(1.+nz*.2+nf*.12); in_=clamp(.5-r.e/max(aa,.2),0.,1.); o=mix(o,A,in_*.88); n=normalize(mix(n,n0,in_*.8)); wet=in_; }
+  } else if(r.k==6){ bool lot=abs(r.hw-${AISLE})<.05; vec3 A=vec3(1.,.985,.965)*clamp(lot?L*.8:L,.075,lot?.17:.26)*mix(1.,as.r,.8)*(1.+nz*.2+nf*.12); in_=clamp(.5-(r.e-(lot?4.95:0.))/max(aa,.2),0.,1.);
+    if(lot){ float ln=abs(fract(r.s/${STALL.toFixed(6)})-.5)*${STALL.toFixed(6)}; A=mix(A,vec3(.52,.51,.48),band(ln,${(STALL / 2).toFixed(6)},.05,aa)*step(.1,r.e)*.8); if(length(w-uCam.xz)>uParked){ vec3 pc; float pa=parkedAt(6,r.d,r.s,r.j,r.hw,0.,r.id,r.one,max(aa,.1),pc); A=mix(A,pc*1.1,pa); } }
+    o=mix(o,A,in_*.88); n=normalize(mix(n,n0,in_*.8)); wet=in_; }
   else if(r.k==7){ in_=clamp(.5-r.e/max(aa,.12),0.,1.); o=mix(o,mix(vec3(.27,.255,.235),far,.35)*co.r*(1.+nf*.2),in_*.85); n=normalize(mix(n,n0,in_*.7)); }
   else if(r.k==8){ in_=clamp(.5-(r.e+nf*.9)/max(aa,.5),0.,1.); vec4 so=gnd(G_SOIL,w/6.,dx/6.,dy/6.); o=mix(o,mix(vec3(.33,.265,.185),far*1.25,.45)*so.r,in_*.8); }
   else { float bl=clamp((.4-r.e+nf*.5)/max(aa,.3)+.5,0.,1.); vec4 so=gnd(G_ROCKY,w/3.,dx/3.,dy/3.); vec3 B=vec3(.17,.155,.14)*so.r; float ad=abs(r.d); B=mix(B,vec3(.12,.10,.085),step(ad,1.3)*dash(r.s,.24,.6,aa)*smoothstep(.5,.1,fp)); B=mix(B,vec3(.30,.27,.25),band(ad,.75,.04,aa)); o=mix(o,B,bl*.9); n=normalize(mix(n,n0,bl*.6)); }

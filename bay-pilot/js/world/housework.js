@@ -6,7 +6,7 @@ import { LAY, SETS, RIM, mix32, pitch, lift, fit } from './plan.js';
 // P: x y z (1/200 m) and number | N: normal and kind | Q: u v (1/2048 of a square) | M: square, paint, height above the street (1/2 m), shade
 export const KIND = { wall: 0, turned: 1, roof: 2, slope: 3, brown: 4 };   // turned: its picture shows it at an angle already
 const WHITE = 20, CREAM = 1, DARK = 24, WOOD = 18, GREY = 29, BRICK = 14, STONE = 26, T = 4, BOARDS = 3;
-// openings of the eight ground floors, metres from the left and from the street, and how deep they are; from tools/facade.py
+// openings of the eight ground floors, metres from the left and from the street, and how deep they are; from tools/bake/facade.py
 const DOORS = [[[.6, 3.5, 0, 2.25, .2], [5, 6.5, .6, 2.85, 1]], [[3.9, 6.9, 0, 2.3, .25], [.8, 2.3, 0, 2.5, 1.5]], [[.4, 4.6, .45, 2.5, .12], [5.2, 6.3, 0, 2.4, .25]], [[.6, 3.3, 0, 2.25, .2], [5, 6.5, .6, 2.85, 1]],
   [[.5, 3, 0, 2.25, .2], [3.4, 5.9, 0, 2.25, .2], [6.3, 7.25, 0, 2.3, .3]], [[.6, 3.5, 0, 2.25, .2], [5, 6.5, .6, 2.85, 1]], [[3.9, 6.9, 0, 2.3, .25], [.8, 2.3, 0, 2.5, 1.5]], [[.6, 2.9, 0, 2.1, .16], [5.4, 6.7, .9, 2.95, .9]]];
 // bay windows of the upper floors: from, to, slanted side, depth

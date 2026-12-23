@@ -12,6 +12,7 @@ import { City } from './world/city.js';
 import { Houses } from './world/houses.js';
 import { Streets } from './world/streets.js';
 import { loadGround } from './world/ground.js';
+import { loadLand } from './world/land.js';
 import { loadFacades } from './world/facades.js';
 import { makeWaves, makeNoise } from './world/water.js';
 import { DataWorker, abs } from './core/worker.js';
@@ -48,6 +49,7 @@ export class Engine {
     this.terrain = new Terrain(this.grids); this.scene.add(this.terrain.init(this.renderer, { useHi: this.q.useHi, r0: this.q.terrainR0 }));
     this.clip = new Clipmap(this.renderer, idx.img.map(([res, x, z]) => ({ res, x, z, f: `data/img/${res}_${x}_${z}.webp` })), abs('./'), { size: this.q.clip, levels: this.q.clip < 2048 ? 10 : 9, aniso: this.q.aniso, cache: this.touch ? 5 : 8, loads: this.touch ? 3 : 4, keep: this.touch ? 32 : 96 });
     this.relief = new Clipmap(this.renderer, idx.rel.map(([res, x, z]) => ({ res, x, z, n: 1024, f: `data/rel/${res}_${x}_${z}.webp` })), abs('./'), { size: this.q.clip < 1536 ? 1536 : 2048, levels: 2, aniso: 1, cache: this.touch ? 6 : 9, loads: 2, keep: 16, fine: 2, grey: true, tex: U.tRel, info: U.uRel });
+    loadLand(this.renderer, abs('data/gnd/'), this.touch || this.maxTex < 4096, this.touch ? 1 : 4).then(() => resetGL(this.renderer), () => { });
     loadGround(this.renderer, abs('data/gnd/ground.webp'), this.touch ? 2 : 6).then(() => resetGL(this.renderer), () => { });
     if (this.maxTex >= 2048) this.streets = this.add(new Streets(this));
     this.city = new City(this.renderer, this.q); this.scene.add(this.city.group); this.houses = this.add(new Houses(this));

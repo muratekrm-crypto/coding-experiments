@@ -27,8 +27,8 @@ export function scatterTrees(u8, fx, fz, ground) {
       const part = list.slice(s, s + B).sort((p, q) => p[4] - q[4]); const bx = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; const ox = X0 + cx * CELL, oz = Z0 + cz * CELL;
       part.forEach((t, i) => {
         const [x, z, y, h, r] = t, wx = ox + x, wz = oz + z; bx[0] = Math.min(bx[0], wx - h * 0.4); bx[1] = Math.min(bx[1], y); bx[2] = Math.min(bx[2], wz - h * 0.4); bx[3] = Math.max(bx[3], wx + h * 0.4); bx[4] = Math.max(bx[4], y + h); bx[5] = Math.max(bx[5], wz + h * 0.4);
-        // tall groves on this coast are eucalyptus and cypress, short street trees are broadleaf
-        const k = hash(Math.floor(wx / 90), Math.floor(wz / 90), 7) * 0.6 + r * 0.4; const kind = h > 19 ? (k < 0.52 ? 3 : k < 0.75 ? 1 : 2) : h > 11 ? (k < 0.35 ? 2 : k < 0.5 ? 1 : k < 0.68 ? 3 : 0) : 0;
+        // tall groves on this coast are eucalyptus, cypress and pine, the canyons of Tamalpais redwood, low trees oak and street trees; kinds as in treeatlas.js
+        const k = hash(Math.floor(wx / 90), Math.floor(wz / 90), 7) * 0.55 + r * 0.45, wet = wx < -8500 && wz < -9000, T = h > 19 ? (wet ? [.7, 1, .82, 3, .92, 7, 1, 5] : [.44, 3, .62, 2, .76, 7, .9, 1, 1, 0]) : h > 11 ? (wet ? [.45, 1, .75, 5, 1, 0] : [.18, 2, .32, 7, .46, 3, .64, 5, .82, 4, .95, 0, 1, 6]) : [.40, 4, .66, 5, .88, 0, .96, 2, 1, h > 7 ? 6 : 4]; let kind = 0; for (let j = 0; j < T.length; j += 2) if (k <= T[j]) { kind = T[j + 1]; break; }
         const o = (b * B + i) * 2; data[o] = (Math.round(x * 16) | Math.round(z * 16) << 16) >>> 0; data[o + 1] = (Math.round((y + 20) * 10) | Math.min(255, Math.round(h * 5)) << 16 | kind << 24 | Math.floor(r * 31.99) << 27) >>> 0;
       });
       blocks.set([ox, oz, part.length, ...bx], b * 9);

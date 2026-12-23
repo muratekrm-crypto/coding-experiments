@@ -55,7 +55,7 @@ export class Terrain {
         { t: { value: t }, k: { value: new THREE.Vector4(g.w, g.h, g.q, g.s) } });
       runPass(renderer, m, target); m.dispose(); return target.texture;
     };
-    const u = this.u = env({ tClip: U.tClip, uClip: U.uClip, tWaves: U.tWaves, uWave: U.uWave, uR0: { value: r0 }, tGlow: U.tGlow, tRel: U.tRel, uRel: U.uRel, tGnd: U.tGnd, uGnd: U.uGnd, tRoad: U.tRoad, uRoad: U.uRoad, uUseHi: { value: useHi ? 1 : 0 }, uLL: { value: [new THREE.Vector4(), new THREE.Vector4()] } });
+    const u = this.u = env({ tClip: U.tClip, uClip: U.uClip, tWaves: U.tWaves, uWave: U.uWave, uR0: { value: r0 }, tGlow: U.tGlow, tLand: U.tLand, tRel: U.tRel, uRel: U.uRel, tGnd: U.tGnd, uGnd: U.uGnd, tRoad: U.tRoad, uRoad: U.uRoad, uUseHi: { value: useHi ? 1 : 0 }, uLL: { value: [new THREE.Vector4(), new THREE.Vector4()] } });
     for (const k of useHi ? ['hi', 'core', 'far'] : ['core', 'far']) { const g = this.g[k], t = tex(g); u['h_' + k] = { value: t }; u['n_' + k] = { value: nrm(g, t) }; u['g_' + k] = { value: new THREE.Vector4(g.x0, g.z0, g.s, g.q) }; }
     renderer.setRenderTarget(null);
     const grid = `
@@ -83,7 +83,7 @@ export class Terrain {
           ,1.);
         }`,
       fragmentShader: SURFACE + CLIP_GLSL + REL_GLSL + GROUND_GLSL + STREET_GLSL + WATER_GLSL + inside + /* glsl */`
-        uniform sampler2D n_core,n_far,tGlow; uniform vec4 g_core,g_far,uLL[2]; ${useHi ? 'uniform sampler2D n_hi; uniform vec4 g_hi;' : ''}
+        uniform sampler2D n_core,n_far,tGlow,tLand; uniform vec4 g_core,g_far,uLL[2]; ${useHi ? 'uniform sampler2D n_hi; uniform vec4 g_hi;' : ''}
         in vec3 vRel; out vec4 o;
         vec2 nn(sampler2D t,vec4 g,vec2 w){ return texture(t,((w-g.xy)/g.z+.5)/vec2(textureSize(t,0))).xy*2.-1.; }
         void main(){
@@ -99,7 +99,7 @@ export class Terrain {
             float grn=clamp((im.g-max(im.r,im.b))*14.+.25,0.,1.); vec3 nd=N; float town=smoothstep(.03,.20,texture(tGlow,(w+24576.)/57344.).r); vec3 wide=photo(clipTex(w,max(abs(dx),vec2(4.,0.)),max(abs(dy),vec2(0.,4.))).rgb);
             if(town>0.&&dist<2600.){ // yards and lots: lift the shadows that other houses threw in the photo
               vec3 av=photo(clipTex(w,vec2(18.,0.),vec2(0.,18.)).rgb); float la=dot(av,vec3(.3,.59,.11)),l=dot(alb,vec3(.3,.59,.11))/max(la,.02); alb=mix(alb,mix(alb,av,.35)*clamp(.62/max(l,.12),1.,3.),town*smoothstep(.75,.45,l)*.8); }
-            alb=ground(alb,w,uCam.y+vRel.y,dx,dy,nd,town); float wetRoad; alb=street(alb,wide,w,dx,dy,nd,N,wetRoad);
+            vec2 lq=(w+24576.)/57344.; vec4 made=max(abs(lq.x-.5),abs(lq.y-.5))<.5?texture(tLand,lq):vec4(0.); alb=ground(alb,w,uCam.y+vRel.y,dx,dy,nd,town,made); float wetRoad; alb=street(alb,wide,w,dx,dy,nd,N,wetRoad,town,made);
             float ndl=max(dot(nd,uSunDir),0.); vec3 lit=alb*(uSunCol/PI*ndl*sh+skyIrr(nd)*mix(1.,.86,grn));
             if(uNight>0.){ vec2 q=(w+24576.)/57344.; float g=texture(tGlow,q).r; float road=smoothstep(.32,.05,abs(lum-.17)/.35)*(1.-grn*.7); lit+=alb*vec3(1.,.70,.40)*g*uNight*mix(.05,.16,road); }
             if(uWet>0.){ float f=(pow(1.-max(V.y,0.),5.)*.45+.03)*smoothstep(.985,.999,N.y)*exp(-dist/1800.); lit=mix(lit*mix(1.,.75,uWet),skyMir(reflect(-V,normalize(mix(N,vec3(0.,1.,0.),.9)))),f*uWet); }

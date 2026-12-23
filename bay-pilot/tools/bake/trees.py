@@ -2,7 +2,7 @@
 import sys; sys.path.insert(0,'bake'); from lib import *
 import random
 kind,size,spp,thr,out=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),int(sys.argv[4]),sys.argv[5]; rows=[int(c) for c in (sys.argv[6] if len(sys.argv)>6 else '0123')]
-ELEV=[math.radians(a) for a in (5,28,52,80)]; HALF=.56; s=fresh(spp,thr); os.makedirs(out,exist_ok=True); R=random.Random(hash(kind)%1000 if False else sum(map(ord,kind)))
+ELEV=[math.radians(a) for a in (5,28,52,80)]; HALF=.74 if kind in ('broad','cypress') else .56; s=fresh(spp,thr); os.makedirs(out,exist_ok=True); R=random.Random(hash(kind)%1000 if False else sum(map(ord,kind)))
 def pick(name,i):
     O=load(name); O.sort(key=lambda o:-o.dimensions.z); o=O[i]
     for q in O:
@@ -70,7 +70,7 @@ def build(v):
         me.from_pydata([tuple(q) for q in V],[],F); o=bpy.data.objects.new('p',me); s.collection.objects.link(o); me.materials.append(bark((.055,.095,.022) if date else (.075,.105,.035))); r=.022 if date else .0085; limb(bend((0,0,0),(0,0,top),0 if date else .02,12),r*1.15,r*.95,bark((.20,.15,.10)))
         if not date: limb([(0,0,top-.12),(0,0,top-.06),(0,0,top-.01)],.012,.03,bark((.22,.16,.09)))
         else: limb([(0,0,top-.05),(0,0,top-.01),(0,0,top+.02)],.03,.045,bark((.16,.11,.06)))
-for v in (0,1):
+for v in [int(c) for c in os.environ.get('VAR','01')]:
     t0=time.time(); build(v) if (v==0 or kind in('pine','fir','euca','cypress','palm')) else None; objs=[o for o in bpy.data.objects if o.type in('MESH','CURVE') and not o.hide_render]; datas={o.data for o in objs}; orig={d:list(d.materials) for d in datas}
     for mode in ('albedo','normal','ao'):
         cache={}
