@@ -36,7 +36,14 @@ const isFree = (slot) => {
 
 it('are never used by more than two of four parallel calls', async () => {
   const diary = join(folder, 'diary');
-  const work = `const write = (word) => require('fs').appendFileSync(${JSON.stringify(diary)}, word); write('+'); setTimeout(write, 200, '-')`;
+  // Nobody leaves before two have been there at once: how busy the machine is makes no difference then.
+  const work = `
+    const { appendFileSync, readFileSync } = require('fs');
+    const diary = ${JSON.stringify(diary)};
+    const latest = Date.now() + 10_000;
+    const leave = () => (readFileSync(diary, 'utf8').includes('++') || Date.now() > latest ? setTimeout(appendFileSync, 200, diary, '-') : setTimeout(leave, 20));
+    appendFileSync(diary, '+');
+    leave();`;
   const results = await Promise.all([1, 2, 3, 4].map(() => start(...script(work)).done));
   expect(results.map(({ code }) => code)).toEqual([0, 0, 0, 0]);
 
