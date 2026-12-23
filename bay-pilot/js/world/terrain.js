@@ -92,9 +92,9 @@ export class Terrain {
           if(land<.999){ float shore=(1.-im.a/.63)*60.; col=shadeWater(vRel,w,V,dist,shore,im.rgb,sh,dx,dy); }
           if(land>.001){
             vec3 alb=im.rgb; float lum=dot(alb,vec3(.3,.59,.11)); alb=mix(vec3(lum),alb,1.16)*vec3(.88,.89,.92)*mix(.56,.80,smoothstep(.04,.6,lum));
-            float near=smoothstep(900.,60.,dist); vec3 n1=texture(tNoise,w*.043).rgb,n2=texture(tNoise,w*.31).rgb;
-            float grn=clamp((im.g-max(im.r,im.b))*14.+.25,0.,1.); alb*=1.+near*((n1.r-.5)*.5+(n2.g-.5)*.7)*mix(.45,1.,grn);
-            vec3 nd=normalize(N+near*mix(.08,.35,grn)*vec3(n2.r-.5,0.,n2.b-.5)*2.);
+            float near=smoothstep(1100.,80.,dist),nr2=smoothstep(230.,20.,dist); vec3 n1=texture(tNoise,w*.0193).rgb,n3=texture(tNoise,mat2(.8,.6,-.6,.8)*w*.071).rgb,n2=nr2>0.?textureLod(tNoise,mat2(.36,.933,-.933,.36)*w*.29,log2(max(dist*.12,1.))).rgb:vec3(.5); // three turned scales, so no tile shows
+            float grn=clamp((im.g-max(im.r,im.b))*14.+.25,0.,1.); alb*=1.+(near*((n1.r-.5)*.36+(n3.g-.5)*.40)+nr2*(n2.g-.5)*.6)*mix(.45,1.,grn);
+            vec3 nd=normalize(N+mix(.08,.35,grn)*(near*vec3(n3.r-.5,0.,n1.g-.5)+nr2*vec3(n2.r-.5,0.,n2.g-.5))*1.6);
             float ndl=max(dot(nd,uSunDir),0.); vec3 lit=alb*(uSunCol/PI*ndl*sh+skyIrr(nd)*mix(1.,.86,grn));
             if(uNight>0.){ vec2 q=(w+24576.)/57344.; float g=texture(tGlow,q).r; float road=smoothstep(.32,.05,abs(lum-.17)/.35)*(1.-grn*.7); lit+=alb*vec3(1.,.70,.40)*g*uNight*mix(.05,.16,road); }
             if(uWet>0.){ float f=(pow(1.-max(V.y,0.),5.)*.45+.03)*smoothstep(.985,.999,N.y)*exp(-dist/1800.); lit=mix(lit*mix(1.,.75,uWet),skyLum(reflect(-V,normalize(mix(N,vec3(0.,1.,0.),.9)))),f*uWet); }

@@ -22,7 +22,7 @@ const DENS = /* glsl */`
 uniform sampler3D tN3; uniform sampler2D tFog; uniform vec4 uCl,uCl2,uFogP,uFogB; uniform vec3 uCw,uFw;
 // uCl: base m, top m, coverage, density /m ; uCl2: cell size m, stratus 0..1, detail, anvil
 float cover(vec2 w){ vec2 q=(w+uCw.xz); float a=texture(tNoise,q/41000.).r,b=texture(tNoise,q/13000.+.31).g; if(uCl2.y>.5) return clamp((a*.68+b*.42-(1.-uCl.z)*.98)*3.2+uCl.z*.35,0.,1.);
-  float c=textureLod(tNoise,q/uCl2.x*.83+.17,1.).r; return clamp((a*.42+b*.30+c*.46-mix(.80,.40,uCl.z))*4.6,0.,1.); } // fair weather: separate heaps, tallest in their middle
+  float c=textureLod(tNoise,q/uCl2.x*.83+.17,1.).r; return clamp((a*.42+b*.30+c*.46-mix(.695,.32,uCl.z))*5.5,0.,1.); } // fair weather: separate heaps, tallest in their middle
 float cloudD(vec3 w,float cv,float lod,bool fine){
   float h=(w.y-uCl.x)/(uCl.y-uCl.x); if(h<=0.||h>=1.) return 0.; h/=mix(.26+.74*smoothstep(.05,.95,cv),1.,uCl2.y); if(h>=1.) return 0.; vec3 q=(w+uCw)/uCl2.x; float n=textureLod(tN3,vec3(q.x,q.y*1.15,q.z),lod).r;
   float prof=mix(smoothstep(0.,.06,h)*smoothstep(1.,.30,h),smoothstep(0.,.12,h)*smoothstep(1.,.75,h),uCl2.y), d=n-(1.-cv*prof)*mix(.80,.62,uCl2.y)+uCl2.y*prof*.17; if(d<=0.) return 0.;
@@ -64,9 +64,10 @@ void main(){
   if(uCl.z>0.&&T>.01){
     float b0=uCl.x,b1=uCl.y,t0,t1; if(y0<b0){ if(rd.y>.004){ t0=(b0-y0)/rd.y; t1=(b1-y0)/rd.y; } else { float A=7.848e-8,k=rd.y; t0=(-k+sqrt(k*k+4.*A*(b0-y0)))/(2.*A); t1=(-k+sqrt(k*k+4.*A*(b1-y0)))/(2.*A); } } else if(y0>b1){ float A=7.848e-8,k=-rd.y,q=k*k-4.*A*(y0-b1); if(rd.y<0.&&q>0.){ t0=(k-sqrt(q))/(2.*A); float q2=k*k-4.*A*(y0-b0); t1=q2>0.?(k-sqrt(q2))/(2.*A):k/A; } else { t0=1e9; t1=0.; } } else { t0=0.; float A=7.848e-8; if(rd.y>0.) t1=(b1-y0)/max(rd.y,.01); else { float k=-rd.y,q=k*k-4.*A*(y0-b0); t1=q>0.?(k-sqrt(q))/(2.*A):30000.; } }
     t1=min(min(t1,far),t0+22000.); float lim=80000.; if(t1>t0&&t0<lim){
-      int N=uSteps; float len=t1-t0; float pw=t0<50.?1.7:1.; float tf=smoothstep(lim,lim*.3,t0); int hit=0;
-      for(int i=0;i<N;i++){ float t=t0+len*pow((float(i)+jit)/float(N),pw),ds=len*(pow((float(i)+1.)/float(N),pw)-pow(float(i)/float(N),pw)); vec3 p=vec3(uCam.x,y0,uCam.z)+rd*t; p.y+=t*t*7.848e-8; float cv=cover(p.xz); if(cv<=.01) continue; float lod=clamp(log2(ds/110.),0.,3.); float d=cloudD(p,cv,lod,t<26000.); if(d<=0.) continue;
-        float h=(p.y-b0)/(b1-b0); vec3 S=shade(tauSun(p,cv,(b1-b0)*.055),c,h,amb0,amb1,d); float e=exp(-d*ds); vec3 at=exp(-tauTo(max(y0,1.)*1e-3,p.y*1e-3,t*1e-3)); S=S*at+skyLum(rd)*(1.-at); float w=T*(1.-e)*tf; L+=S*w; wd+=w*t; ws+=w; T*=1.-(1.-e)*tf; if(T<.01) break; }
+      // long strides through clear air, short ones inside the clouds
+      float len=t1-t0,tf=smoothstep(lim,lim*.3,t0),fine=clamp(len/float(uSteps),28.,190.),t=t0+fine*jit*1.5,grow=1.; int N=uSteps*2;
+      for(int i=0;i<N&&t<t1;i++){ grow*=1.012; vec3 p=vec3(uCam.x,y0,uCam.z)+rd*t; p.y+=t*t*7.848e-8; float cv=cover(p.xz); if(cv<=.01){ t+=fine*grow*2.6; continue; } float ds=fine*grow*(t0<50.?clamp(t/900.,.35,1.):1.),lod=clamp(log2(ds/110.),0.,3.); float d=cloudD(p,cv,lod,t<34000.); if(d<=0.){ t+=ds*1.5; continue; }
+        float tp=t; t+=ds; float h=(p.y-b0)/(b1-b0); vec3 S=shade(tauSun(p,cv,(b1-b0)*.055),c,h,amb0,amb1,d); float e=exp(-d*ds); vec3 at=exp(-tauTo(max(y0,1.)*1e-3,p.y*1e-3,tp*1e-3)); S=S*at+skyLum(rd)*(1.-at); float w=T*(1.-e)*tf; L+=S*w; wd+=w*tp; ws+=w; T*=1.-(1.-e)*tf; if(T<.01) break; }
     }
   }
   float D=ws>1e-3?wd/ws:min(far,40000.); vec4 cur=vec4(L,T);

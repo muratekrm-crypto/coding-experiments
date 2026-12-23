@@ -48,7 +48,7 @@ vec3 shadeWater(vec3 rel,vec2 w,vec3 V,float dist,float shore,vec3 im,float sh,v
   // sun glitter from the unresolved slope distribution
   vec3 Hh=normalize(V+uSunDir); float hn=max(dot(Hh,vec3(0.,1.,0.)),1e-3); vec2 hs=-Hh.xz/Hh.y-s; float v2=max(2.*var,2e-4);
   float D=exp(-dot(hs,hs)/v2)/(PI*v2*hn*hn*hn*hn), Fs=.02+.98*pow(1.-max(dot(V,Hh),0.),5.);
-  vec3 spec=uSunCol*min(D*Fs/(4.*max(V.y,.06)),400.)*sh*smoothstep(0.,.03,uSunDir.y);
+  vec3 spec=uSunCol*min(D*Fs/(4.*max(V.y,.06)),220.)*sh*sh*sh*smoothstep(0.,.03,uSunDir.y); // cubed: a mirror only sees the direct beam
   // light scattered back out of the water
   vec3 deep=vec3(.005,.024,.040), bay=vec3(.027,.052,.055), south=vec3(.056,.068,.052);
   float plume=texture(tNoise,w*.00007+.3).r; vec3 body=mix(mix(mix(bay,south,smoothstep(2000.,26000.,w.y+9000.*(plume-.5))),deep,ocean),vec3(.018,.028,.018),lake)*(.8+.5*plume);
