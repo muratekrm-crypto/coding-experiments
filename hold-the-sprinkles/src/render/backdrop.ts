@@ -13,7 +13,7 @@ import { R_MAJOR, R_TUBE } from '../sim/geom.ts';
 import { linearRgb } from './build.ts';
 import { SEAT } from './customer.ts';
 import { EYE, FAN, KEY_LAMP, LAMP, PAINT, SHELL, STOOLS, toWorld } from './diner.ts';
-import { HEADER, LIGHTING } from './glsl.ts';
+import { HASH, HEADER, LIGHTING } from './glsl.ts';
 
 const c = (hex: string, k = 1): string => {
   const [r, g, b] = linearRgb(hex);
@@ -44,6 +44,7 @@ void main() {
 
 const FRAG = /* glsl */ `
 ${HEADER}
+${HASH}
 ${LIGHTING}
 in vec3 vDir;
 out vec4 fragColor;
@@ -63,6 +64,9 @@ const vec3 POOL = ${v3(toWorld([KEY_LAMP[0], KEY_LAMP[1] - SHELL.top, KEY_LAMP[2
 const vec3 C_COUNTER = ${c('#A6DCC2')};
 const vec3 C_EDGE = ${c('#D6D8D8')};
 const vec3 C_PLATE = ${c('#FAFAF7')};
+const vec3 C_BAND = ${c('#3E9C84')};
+const vec3 C_LINE = ${c('#D9514A')};
+const vec3 C_DOUGH = ${c('#D9A05B')};
 const float TAU = 6.283185307;
 const float STOOLS_R = ${STOOLS.dist.toFixed(1)};
 const float STOOL_STEP = ${((2 * Math.PI) / STOOLS.n).toFixed(6)};
@@ -202,15 +206,37 @@ void main() {
     // the rim rises from the flat part; tilt the normal there
     float rim = smoothstep(PLATE_FLAT, PLATE_R - 14.0, r) * (1.0 - smoothstep(PLATE_R - 10.0, PLATE_R, r));
     vec3 n = normalize(vec3(-rd.x * rim * 0.55, 1.0, -rd.y * rim * 0.55));
-    vec3 plate = C_PLATE * diffuseLight(n) * 0.64;
-    // the donut's own soft shadow, a ring under the tube
-    float under = abs(r - R_MAJOR);
-    plate *= 1.0 - 0.42 * (1.0 - smoothstep(R_TUBE - 30.0, R_TUBE + 34.0, under));
-    // the room in the ceramic's glaze
+    // The donut on it: its shadow, laid away from the lamp and as soft as the lamp is wide; what it leaves open of the room, less the
+    // nearer its foot and never much in the hole; and the warm light its dough throws back.
+    float shaded = abs(length(pp.xz + uKeyDir.xz * (R_TUBE / uKeyDir.y)) - R_MAJOR) - R_TUBE;
+    float lamp = smoothstep(-16.0, 14.0, shaded);
+    float foot = abs(r - R_MAJOR) - R_TUBE;
+    float open = r < R_MAJOR ? 0.42 + 0.4 * smoothstep(-20.0, 100.0, foot) : 1.0 - 0.5 * exp(-max(foot, 0.0) / 40.0);
+    vec3 lit = diffuseShaded(n, lamp) * open;
+    vec3 thrown = C_DOUGH * uKeyCol * (0.3 * exp(-max(foot, 0.0) / 24.0));
+    // a diner's plate, with a band of the house's green round its rim and a line of its red
+    float px = tp * 0.0026 / max(-d.y, 0.02);
+    float band = 1.0 - smoothstep(4.5, 4.5 + px, abs(r - (PLATE_R - 25.0)));
+    float line = 1.0 - smoothstep(0.9, 0.9 + px, abs(r - (PLATE_R - 16.0)));
+    vec3 clay = mix(mix(C_PLATE, C_BAND, band), C_LINE, line * 0.9);
+    vec3 plate = clay * (lit * 0.72 + thrown);
+    plate *= 1.0 - 0.1 * (1.0 - smoothstep(0.0, 3.0, abs(r - PLATE_FLAT)));
+    // crumbs, where the dough has dropped them
+    vec2 g = floor(pp.xz / 4.0);
+    uint h = hash32((uint(int(g.x) + 512) << 10u) + uint(int(g.y) + 512));
+    vec2 off = pp.xz - (g + 0.25 + 0.5 * vec2(float(h & 255u), float((h >> 8u) & 255u)) / 255.0) * 4.0;
+    float size = 0.2 + 0.75 * float((h >> 16u) & 255u) / 255.0;
+    size *= step(float(h >> 24u) / 255.0, 0.4 * exp(-max(foot, 0.0) / 16.0) + 0.02) * (1.0 - smoothstep(PLATE_FLAT - 12.0, PLATE_FLAT, r));
+    float round1 = length(off);
+    float shows = size > 0.0 ? size * size / (size * size + px * px) : 0.0;
+    plate *= 1.0 - 0.45 * lamp * shows * (1.0 - smoothstep(0.5 * size, 2.0 * size + px, length(off + uKeyDir.xz * size)));
+    plate = mix(plate, C_DOUGH * (lit * 0.8 + thrown) * (1.1 - 0.5 * dot(off, -uKeyDir.xz) / max(size, 0.1)), shows * (1.0 - smoothstep(size - 0.5 * px, size + 0.5 * px, round1)));
+    // the room in the ceramic's glaze, where the donut does not stand before it
     vec3 refl = reflect(d, n);
     float fres = 0.04 + 0.96 * pow5(1.0 - max(dot(-d, n), 0.0));
-    plate += envColorFrom(pp, refl, 0.1) * fres * 0.5;
-    plate *= 1.0 - 0.1 * (1.0 - smoothstep(0.0, 3.0, abs(r - PLATE_FLAT)));
+    float up = length(refl.xz) < 1e-3 ? 1e3 : max(foot, 0.0) * refl.y / length(refl.xz);
+    float wall = r < R_MAJOR ? smoothstep(20.0, 95.0, up + 60.0 * refl.y) : 1.0;
+    plate += mix(C_DOUGH * uKeyCol * 0.25, envColorFrom(pp, refl, 0.1), wall) * (fres * 0.8);
     col = mix(col, applyFog(plate, tp), plateEdge);
   }
   // under the spotlight on the last sprinkle the room goes down (render/spotlight.ts)

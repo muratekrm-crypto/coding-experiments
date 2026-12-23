@@ -13,6 +13,7 @@ import { HOUSE_SEED, ZONES } from '../../src/content/zones.ts';
 import { TILES, surfDist, tileCenterU, tileCenterV } from '../../src/sim/geom.ts';
 import { generateWorld } from '../../src/sim/index.ts';
 import { BTN_GUST, BTN_USE } from '../../src/sim/state.ts';
+import { TOOL_RIDE } from '../../src/content/tools.ts';
 import { median, record, shown, type BudgetId, type Measured } from '../../tools/budgets.ts';
 import type { FixtureName, PointName } from '../../tools/balance/fixtures.ts';
 import { aroundPass } from '../rules/helpers.ts';
@@ -125,14 +126,17 @@ interface Dense {
  * Look for the densest view: `looks` views from all over the donut, at the heights a player looks, then from the best three for each
  * count a walk uphill, small steps kept when the count grows. Every seventh view is of a gust on its way, every fifth of the
  * tool in use. The same views every time. `span`: only that far round and across from the Pass (surface u and v), or the
- * places to stand on for the first views.
+ * places to stand on for the first views. `ride`: from behind the Glazier, whose camera sees the pieces on all sides of the player.
  */
-async function densest(page: Page, looks: number, climbs: number, span: Spot | readonly Spot[] = [Math.PI, 1.12]): Promise<Dense> {
+async function densest(page: Page, looks: number, climbs: number, span: Spot | readonly Spot[] = [Math.PI, 1.12], ride = false): Promise<Dense> {
   const stands = typeof span[0] === 'number' ? [] : (span as readonly Spot[]);
   const [spanU, spanV] = typeof span[0] === 'number' ? (span as Spot) : [Math.PI, 1.12];
   return page.evaluate(
-    ([looks, climbs, GUST, USE, spanU, spanV, stands]) => {
+    ([looks, climbs, GUST, USE, spanU, spanV, stands, ride, RIDE]) => {
       const h = window.__hts!;
+      // (the reference player's own tool on foot, and off the Glazier if that is what it was on)
+      if (ride !== (h.state().tool === RIDE)) if (!h.command({ t: 'tool', tool: ride ? RIDE : 0 })) throw new Error('the Glazier was refused');
+      h.advance(2, 10, { noDraw: true });
       const KEYS = ['calls', 'triangles', 'instances'] as const;
       let seed = 20_261_223;
       const rnd = (): number => {
@@ -173,7 +177,7 @@ async function densest(page: Page, looks: number, climbs: number, span: Spot | r
       }
       return { most, views, post: h.render().postPasses };
     },
-    [looks, climbs, BTN_GUST, BTN_USE, spanU, spanV, stands] as const,
+    [looks, climbs, BTN_GUST, BTN_USE, spanU, spanV, stands, ride, TOOL_RIDE] as const,
   );
 }
 
@@ -186,11 +190,14 @@ test('the densest views at High: under 200 draw calls, 1.2 million triangles and
   // every zone as a player first comes to it, all covered: the pieces are what counts most in a picture, and each topping has its own model
   for (const { id, key } of ZONES) {
     const stands = await newZone(page, id);
+    const rides = await page.evaluate(() => ((window.__hts!.state().levels as Record<string, number>)['ride.unlock'] ?? 0) > 0);
     found.push([`zone ${id} (${key}) untouched`, await densest(page, 120, 40, stands)]);
+    if (rides) found.push([`zone ${id} untouched, from the Glazier`, await densest(page, 120, 40, stands, true)]);
   }
   // four hours in: the crew and everything of theirs, and what is still covered by then
   await everythingOut(page, '4h');
   found.push(['four hours, everything out', await densest(page, 260, 40)]);
+  found.push(['four hours, everything out, from the Glazier', await densest(page, 120, 40, undefined, true)]);
   // Last Call: the crew, the beacons on what is left, the lamps down
   await everythingOut(page, 'lastCall');
   const beacons = await page.evaluate(() => {

@@ -34,7 +34,7 @@ test.beforeEach(async ({ page }) => {
     w.__links = [];
     w.__asked = [];
     const gl = WebGL2RenderingContext.prototype;
-    const { attachShader, linkProgram, getActiveUniform } = gl;
+    const { attachShader, linkProgram, getProgramParameter } = gl;
     const inputs = new WeakMap<WebGLProgram, string>();
     gl.attachShader = function (program, shader) {
       const its = (this.getShaderSource(shader) ?? '').match(/^in [^;]+/gm);
@@ -45,11 +45,14 @@ test.beforeEach(async ({ page }) => {
       w.__links.push(inputs.get(program) ?? '');
       linkProgram.call(this, program);
     };
+    // three.js asks how many uniforms a program has before it asks for each: a program without any is asked that too
     const known = new WeakSet<WebGLProgram>();
-    gl.getActiveUniform = function (program, k) {
-      if (!known.has(program)) w.__asked.push(inputs.get(program) ?? '');
-      known.add(program);
-      return getActiveUniform.call(this, program, k);
+    gl.getProgramParameter = function (program, name) {
+      if (name === this.ACTIVE_UNIFORMS && !known.has(program)) {
+        w.__asked.push(inputs.get(program) ?? '');
+        known.add(program);
+      }
+      return getProgramParameter.call(this, program, name) as unknown;
     };
   });
 });

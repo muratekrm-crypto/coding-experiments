@@ -138,10 +138,10 @@ uniform vec3 uFunnelN;    // surface normal there
 uniform vec3 uSuckTo[${SUCK_SLOTS}]; // mouths that pull: the vac's nozzle, then the posts
 uniform vec3 uLeapTo[${LEAP_SLOTS}];  // where a finished tile's stragglers leap to, besides the pouch
 uniform vec2 uSize;
-out vec3 vN;
-out vec3 vWorld;
+centroid out vec3 vN;
+centroid out vec3 vWorld;
 out vec3 vCol;
-out vec3 vLocal;
+centroid out vec3 vLocal;
 out float vPattern;
 out float vGlow;          // the field's straggler glow (field.ts): a piece in flight has left its tile
 out float vGust;          // the field's Fan Remote swath (field.ts): likewise

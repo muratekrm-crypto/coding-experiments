@@ -112,7 +112,7 @@ function shelfView(sim: Sim): { view: FindsView; frame: (n: number, k?: number) 
   const view = new FindsView({}, false);
   views.push(view);
   const at = new Float64Array(3);
-  const f: FindsFrame = { cam: new Vector3(), fwd: new Vector3(1, 0, 0), up: new Vector3(0, 0, 1), reduceFlashing: false, reducedMotion: false };
+  const f: FindsFrame = { cam: new Vector3(), fwd: new Vector3(1, 0, 0), up: new Vector3(0, 0, 1), reduceFlashing: false, reducedMotion: false, casts: { shape() {}, box() {} } };
   const frame = (n: number, k = 0): void => {
     surfacePoint(findU(sim, k), findV(sim, k), 2, at);
     f.cam.set(at[0], at[1], at[2]);

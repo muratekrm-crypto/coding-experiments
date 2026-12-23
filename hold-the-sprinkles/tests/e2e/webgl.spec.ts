@@ -356,6 +356,12 @@ test.describe('a picture lost while playing', () => {
   });
 
   test('the card reads well at the smallest and the widest windows, in English, Turkish and the pseudo-locale; the picture comes back after the window changed', async ({ page }) => {
+    // (The wait for the picture is held: on a busy machine the six looks take longer than its ten seconds, and then the break card comes up
+    // in this card's place, as it should. That is the test above.)
+    await page.addInitScript((wait) => {
+      const set = window.setTimeout.bind(window) as (f: TimerHandler, ms?: number, ...args: unknown[]) => number;
+      window.setTimeout = ((f: TimerHandler, ms?: number, ...args: unknown[]) => set(f, ms === wait ? 1e9 : ms, ...args)) as typeof window.setTimeout;
+    }, PICTURE_WAIT * 1000);
     await atWork(page);
     const was = await page.evaluate(() => window.__hts!.render());
     await loseContext(page);

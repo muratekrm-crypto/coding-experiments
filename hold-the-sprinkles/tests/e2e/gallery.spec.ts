@@ -298,7 +298,7 @@ const DUSK = `
   h.advance(1, 5);
   must(h.render().daylight === ${DAYLIGHT.length - 1}, 'not the closing light: ' + h.render().daylight);`;
 
-/** Last Call, come by the crew's own work: six seconds in, by a strip of gold leaf that is left, a busbot at it. */
+/** Last Call, come by the crew's own work: six seconds in, by a patch of gold leaf that is left, the customer and the neon donut behind it. */
 const LAST_CALL = `
   h.fixture('lastCall');
   h.overlay('none');
@@ -306,8 +306,8 @@ const LAST_CALL = `
   for (let i = 0; i < 300 && h.state().lastCall < 0; i++) h.advance(0.1, 10, { drawEvery: 1000 });
   must(h.state().lastCall >= 0, 'Last Call did not begin');
   must(h.command({ t: 'place', kind: 'flag', u: h.state().player.u, v: h.state().player.v }), 'the flag was refused');
-  h.teleport(${167 * DEG}, ${19.8 * DEG});
-  h.look(${84 * DEG}, 0.05);
+  h.teleport(${164.9 * DEG}, ${-11.2 * DEG});
+  h.look(${66 * DEG}, -0.12);
   h.advance(4.5, 10, { drawEvery: 1000 });
   h.advance(1.4, 5);
   must(h.render().beacons > 100, 'beacons: ' + h.render().beacons);

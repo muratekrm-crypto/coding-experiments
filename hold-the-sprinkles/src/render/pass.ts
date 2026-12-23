@@ -6,9 +6,9 @@
 // Each prop is modelled flat in its own frame (x = the way it faces, z = up) and
 // then bent onto the torus with the same mapping the rules use for positions.
 
-import { Frustum, Matrix4, Mesh, Vector4, type BufferGeometry, type IUniform, type Sphere } from 'three';
-import { PASS_PROPS, type PassProp } from '../content/pass.ts';
-import { DU, DV, GU, R_MAJOR, R_TUBE, V_MAX, ringAt, slotHash, slotU, slotV } from '../sim/geom.ts';
+import { Frustum, Matrix4, Mesh, type BufferGeometry, type IUniform, type Sphere } from 'three';
+import { PASS_PROPS } from '../content/pass.ts';
+import { R_MAJOR, R_TUBE, V_MAX, ringAt, slotHash, slotU, slotV } from '../sim/geom.ts';
 import { TAU } from '../sim/dmath.ts';
 import type { World } from '../sim/worldgen.ts';
 import { t } from '../i18n/index.ts';
@@ -63,16 +63,6 @@ export interface PassModel {
   /** The Supply Locker's bulb, lit and unlit: the renderer shows one or the other. */
   lampOn: BufferGeometry;
   lampOff: BufferGeometry;
-  /** Soft shadows under the props, for the frosting shader: cell x, cell y, radius, strength. */
-  blobs: Vector4[];
-}
-
-const BLOB_RADIUS: Record<PassProp['id'], number> = { chute: 0.4, locker: 0.62, rail: 0.5, bell: 0.3, clock: 0.3, shelf: 0.6, jukebox: 0.62, plaques: 0.55, board: 0.45 };
-
-export function cellCoords(u: number, v: number): [number, number] {
-  let cx = u / DU;
-  cx -= Math.floor(cx / GU) * GU;
-  return [cx, (v + V_MAX) / DV];
 }
 
 export function buildPass(world: World, atlas: SignAtlas, live: PassLive = newPassLive()): PassModel {
@@ -82,7 +72,6 @@ export function buildPass(world: World, atlas: SignAtlas, live: PassLive = newPa
   edgeSigns(list, atlas);
   const lampOn = lockerLamp(true);
   const lampOff = lockerLamp(false);
-  const blobs: Vector4[] = [];
   for (const prop of PASS_PROPS) {
     const b = new MeshBuilder();
     const sg = new MeshBuilder();
@@ -97,9 +86,6 @@ export function buildPass(world: World, atlas: SignAtlas, live: PassLive = newPa
       wrapOnto(lampOn, u0, v0, prop.facing);
       wrapOnto(lampOff, u0, v0, prop.facing);
     }
-    const [cx, cy] = cellCoords(u0, v0);
-    // (the rail is two posts with air between them: only a hint of a shadow in the middle)
-    blobs.push(new Vector4(cx, cy, BLOB_RADIUS[prop.id], prop.id === 'rail' ? 0.12 : 0.4));
   }
 
   // The flag by the last sprinkle: a toothpick and a paper note folded round it, a little waved.
@@ -135,7 +121,7 @@ export function buildPass(world: World, atlas: SignAtlas, live: PassLive = newPa
     solid += p.solid.idx.length;
     signs += p.signs.idx.length;
   }
-  return { solid: MeshBuilder.join(list.map((p) => p.solid)), signs: MeshBuilder.join(list.map((p) => p.signs)), parts, lampOn: lampOn.geometry(), lampOff: lampOff.geometry(), blobs };
+  return { solid: MeshBuilder.join(list.map((p) => p.solid)), signs: MeshBuilder.join(list.map((p) => p.signs)), parts, lampOn: lampOn.geometry(), lampOff: lampOff.geometry() };
 }
 
 /**

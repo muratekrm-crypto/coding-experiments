@@ -7,28 +7,30 @@
 //
 // Decoration driven by the rules: the pieces it takes fly up into it (the
 // renderer's pulls, using `centre`), and how many flies are drawn follows the
-// swarm's size and share; the count is capped. Each fly is a small camera-facing
-// card animated wholly in the vertex shader from a few seeds, so the cost does
-// not depend on what the swarm does. The card shows a fly from above (head and
-// red eyes, thorax, a banded abdomen, two wings swept back and beating), in the
-// housefly's colours, turned to a heading of its own that drifts.
+// swarm's size and share; the count is capped. Each fly is a small model (crewmodel.ts
+// flyModel: a red cap, red eyes, wings in a blur) flown wholly in the vertex
+// shader from a few seeds, so the cost does not depend on what the swarm does.
+// It looks the way it flies. None may hide what the player aims at: the swarm
+// parts round the line of sight, and a fly close to the eye is not there.
 
-import { BufferAttribute, BufferGeometry, DoubleSide, GLSL3, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, RawShaderMaterial, Vector3, type IUniform } from 'three';
+import { DoubleSide, GLSL3, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, RawShaderMaterial, Vector3, type BufferGeometry, type IUniform } from 'three';
 import { wrapPi } from '../sim/dmath.ts';
 import { DU, DV, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfaceStand, tileCenterU, tileCenterV } from '../sim/geom.ts';
 import type { Sim } from '../sim/state.ts';
 import { flagShare, followShare, hasSwarm } from '../sim/swarm.ts';
 import { saw } from '../platform/sights.ts';
-import { linearRgb } from './build.ts';
+import { flyModel } from './crewmodel.ts';
 import { HEADER, LIGHTING } from './glsl.ts';
+import { Making } from './making.ts';
 import { FLAG_TOP } from './placed.ts';
 
 /** Flies drawn at most, both clouds together. */
 export const SWARM_CAP = 48;
-/** A fly's card, metres across: the fly is about a sprinkle long, so the cloud reads at a few metres (the housefly of the small moments is a set piece, larger). */
-const FLY_SIZE = 0.11;
-/** The housefly's colours (render/moments.ts), as GLSL. */
-const glslRgb = (hex: string): string => `vec3(${linearRgb(hex).map((x) => x.toFixed(4)).join(', ')})`;
+/** Nearer the eye than the first a fly is not drawn, metres; from the second on it is all there. */
+export const NEAR_EYE = [0.7, 1.35] as const;
+/** How far from the line of sight the swarm parts round it: this share of the distance (as wide as the reticle and a little), out to so many metres off. */
+export const PART = 0.075;
+const PART_TO = 9;
 /** How long the swarm stays over ground it took from before it drifts back to the player, seconds. */
 const WORK_HOLD = 1.6;
 /** Rate at which a cloud's centre closes on where it is going, per second. */
@@ -41,6 +43,8 @@ const SNAP = 25;
 const VERT = /* glsl */ `
 ${HEADER}
 in vec3 position;
+in vec3 normal;
+in vec4 color;
 in vec4 aFly;               // three seeds, and the fly's place in the swarm
 uniform mat4 projectionMatrix;
 uniform mat4 viewMatrix;
@@ -52,11 +56,19 @@ uniform float uSwarmTime;
 uniform float uCalm;
 uniform vec3 uCamRight;
 uniform vec3 uCamUp;
-out vec2 vP;
+uniform vec3 uCamPos;
 out vec3 vWorld;
-out float vBeat;
+out vec3 vN;
+out vec4 vCol;
+/** A slow loop of its own about the centre, across, along and up. */
+vec3 loop(vec3 s, float t) {
+  return vec3(sin(t * (1.1 + 1.9 * s.x) + 6.2832 * s.y), sin(t * (0.9 + 1.7 * s.y) + 6.2832 * s.z), 0.55 * sin(t * (1.6 + 1.2 * s.z) + 6.2832 * s.x));
+}
 void main() {
   float i = aFly.w;
+  vWorld = vec3(0.0);
+  vN = vec3(0.0, 1.0, 0.0);
+  vCol = color;
   if (i >= uCount[0] + uCount[1]) {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     return;
@@ -67,62 +79,63 @@ void main() {
   vec3 Y = cross(N, X);
   vec3 s = aFly.xyz;
   float t = uSwarmTime * mix(1.0, 0.55, uCalm);
-  // a slow loop of its own about the centre, and a quick dart on top (less with reduced motion)
-  vec3 off = X * sin(t * (1.1 + 1.9 * s.x) + 6.2832 * s.y)
-           + Y * sin(t * (0.9 + 1.7 * s.y) + 6.2832 * s.z)
-           + N * (0.55 * sin(t * (1.6 + 1.2 * s.z) + 6.2832 * s.x));
-  off += (X * sin(t * 12.0 + s.z * 40.0) + Y * cos(t * 10.0 + s.x * 40.0)) * 0.07 * (1.0 - uCalm);
-  vec3 P = uCentre[g] + off * uSpread[g] * (0.4 + 0.6 * s.z);
-  vWorld = P;
-  vP = position.xy;
-  vBeat = fract(uSwarmTime * (7.0 + 3.0 * s.y) + s.x);
-  // a heading of its own, turning slowly
-  float th = 6.2832 * s.x + 0.7 * sin(t * (0.5 + 0.7 * s.y) + 6.2832 * s.z);
-  float c = cos(th);
-  float sn = sin(th);
-  vec2 q = vec2(c * position.x - sn * position.y, sn * position.x + c * position.y);
-  gl_Position = projectionMatrix * viewMatrix * vec4(P + (uCamRight * q.x + uCamUp * q.y) * ${(FLY_SIZE / 2).toFixed(4)}, 1.0);
+  // the loop, and a quick dart on top (less with reduced motion)
+  vec3 at = loop(s, t);
+  vec3 way = loop(s, t + 0.06) - at;
+  at.xy += vec2(sin(t * 12.0 + s.z * 40.0), cos(t * 10.0 + s.x * 40.0)) * 0.07 * (1.0 - uCalm);
+  vec3 P = uCentre[g] + (X * at.x + Y * at.y + N * at.z) * uSpread[g] * (0.4 + 0.6 * s.z);
+  // apart from the line of sight
+  vec3 to = P - uCamPos;
+  vec3 F = cross(uCamUp, uCamRight);
+  float deep = max(dot(to, F), 0.0);
+  vec2 off = vec2(dot(to, uCamRight), dot(to, uCamUp)) + vec2(1e-3, 2e-3);
+  float d = length(off);
+  float r = ${PART.toFixed(3)} * deep * (1.0 - smoothstep(${(PART_TO * 0.7).toFixed(2)}, ${PART_TO.toFixed(2)}, deep));
+  vec2 aside = off * (sqrt(d * d + r * r) / d - 1.0);
+  P += uCamRight * aside.x + uCamUp * aside.y;
+  // none close to the eye
+  float size = smoothstep(${NEAR_EYE[0].toFixed(2)}, ${NEAR_EYE[1].toFixed(2)}, length(P - uCamPos));
+  // it looks the way it flies, its nose a little up, and banks as it turns
+  float th = atan(way.y, way.x + 1e-5);
+  vec3 ahead = X * cos(th) + Y * sin(th);
+  vec3 left = cross(N, ahead);
+  float up = 0.3 + 0.12 * sin(t * 2.3 + s.y * 20.0);
+  vec3 up1 = N * cos(up) - ahead * sin(up);
+  vec3 ah1 = ahead * cos(up) + N * sin(up);
+  float bank = 0.3 * sin(t * 1.7 + s.x * 30.0);
+  vec3 le2 = left * cos(bank) + up1 * sin(bank);
+  vec3 up2 = up1 * cos(bank) - left * sin(bank);
+  // the wings beat
+  vec3 p = position;
+  if (color.a < 0.0) p.z += abs(p.y) * 0.55 * sin(uSwarmTime * (44.0 + 13.0 * s.y) + 6.2832 * s.x);
+  vWorld = P + (ah1 * p.x + le2 * p.y + up2 * p.z) * size;
+  vN = ah1 * normal.x + le2 * normal.y + up2 * normal.z;
+  gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.0);
 }
 `;
 
 const FRAG = /* glsl */ `
 ${HEADER}
 ${LIGHTING}
-in vec2 vP;
 in vec3 vWorld;
-in float vBeat;
+in vec3 vN;
+in vec4 vCol;
 out vec4 fragColor;
-/** Coverage of the ellipse about c with radii r, smoothed over a pixel. */
-float inside(vec2 p, vec2 c, vec2 r) {
-  float e = length((p - c) / r);
-  float aa = fwidth(e) + 1e-4;
-  return 1.0 - smoothstep(1.0 - aa, 1.0 + aa, e);
-}
-vec2 turn(vec2 p, float a) {
-  float c = cos(a);
-  float s = sin(a);
-  return vec2(c * p.x - s * p.y, s * p.x + c * p.y);
-}
 void main() {
-  vec2 p = vP;
-  // the fly from above, head up the card: head and eyes, thorax, abdomen
-  float head = inside(p, vec2(0.0, 0.56), vec2(0.2, 0.17));
-  float eyes = max(inside(p, vec2(-0.12, 0.6), vec2(0.1, 0.12)), inside(p, vec2(0.12, 0.6), vec2(0.1, 0.12)));
-  float thorax = inside(p, vec2(0.0, 0.26), vec2(0.25, 0.26));
-  float abdo = inside(p, vec2(0.0, -0.24), vec2(0.22, 0.4));
-  float body = max(max(head, thorax), max(abdo, eyes));
-  // two wings swept back from the thorax, beating (a blur of a sweep)
-  float sweep = 0.42 + 0.18 * sin(vBeat * 6.2832);
-  vec2 pw = turn(vec2(abs(p.x), p.y) - vec2(0.2, 0.2), -sweep);
-  float wing = inside(pw, vec2(0.0, -0.42), vec2(0.2, 0.46)) * 0.55;
-  float a = max(body, wing);
-  if (a < 0.02) discard;
-  float bands = step(0.5, fract((p.y + 0.64) * 3.2)) * abdo * (1.0 - thorax);
-  vec3 bodyCol = mix(${glslRgb('#3D3C40')}, ${glslRgb('#8C7B5A')}, bands * 0.4);
-  bodyCol = mix(bodyCol, ${glslRgb('#8A1D12')}, eyes);
-  vec3 col = mix(${glslRgb('#D8D3C6')}, bodyCol, body);
-  col = applyFog(col * diffuseLight(vec3(0.0, 1.0, 0.0)) * spotAt(vWorld), length(uCamPos - vWorld));
-  fragColor = vec4(finalize(col).rgb, a);
+  vec3 to = uCamPos - vWorld;
+  float dist = length(to);
+  vec3 V = to / max(dist, 1e-4);
+  vec3 n = vN * inversesqrt(max(dot(vN, vN), 1e-6));
+  if (!gl_FrontFacing) n = -n;
+  vec3 col = vCol.rgb * diffuseLight(n);
+  // the lamp and the sky in what shines: eyes, back, wings
+  float gloss = abs(vCol.a);
+  vec3 H = normalize(uKeyDir + V * 1.01);
+  float at = max(dot(n, H), 0.0);
+  float rim = 1.0 - abs(dot(n, V));
+  col += uKeyCol * (gloss * 0.9 * pow5(pow5(at))) + uSkyCol * (gloss * 0.45 * rim * rim * rim);
+  col = applyFog(col * spotAt(vWorld), dist);
+  fragColor = vec4(finalize(col).rgb, vCol.a < 0.0 ? -vCol.a : 1.0);
 }
 `;
 
@@ -164,13 +177,14 @@ export class SwarmView {
   /** How far the flies have gone off to rest at the end, 0..1. */
   private rest = 0;
 
-  constructor(shared: Record<string, IUniform>, camRight: IUniform, camUp: IUniform, hdr: boolean) {
-    const quad = new BufferGeometry();
-    quad.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
-    quad.setIndex([0, 1, 2, 0, 2, 3]);
-    const geo = new InstancedBufferGeometry();
-    geo.setAttribute('position', quad.getAttribute('position'));
-    geo.setIndex(quad.getIndex());
+  private readonly geo = new InstancedBufferGeometry();
+  private readonly model: BufferGeometry;
+  private readonly making: Making;
+
+  constructor(shared: Record<string, IUniform>, camRight: IUniform, camUp: IUniform, hdr: boolean, making: Making = new Making(true)) {
+    this.making = making;
+    this.model = making.geo(flyModel);
+    const geo = this.geo;
     // seeds from a fixed little generator: the swarm looks the same every time
     const fly = new Float32Array(SWARM_CAP * 4);
     let x = 0x2545f491;
@@ -207,7 +221,6 @@ export class SwarmView {
       },
       defines: hdr ? { HDR_TARGET: 1 } : {},
       transparent: true,
-      depthWrite: false,
       side: DoubleSide,
     });
     this.mesh = new Mesh(geo, mat);
@@ -312,6 +325,15 @@ export class SwarmView {
       }
     }
     this.mesh.visible = n0 + n1 > 0;
+    if (this.mesh.visible && this.geo.index === null) this.dress();
+  }
+
+  /** The flies' model, once it is made (making.ts). */
+  private dress(): void {
+    this.making.need(this.model);
+    if (this.model.index === null) return;
+    for (const name of ['position', 'normal', 'color']) this.geo.setAttribute(name, this.model.getAttribute(name));
+    this.geo.setIndex(this.model.index);
   }
 
   /** For tests: where cloud `i` is (u, v, metres over the glaze), or null while none of it is drawn. */

@@ -18,9 +18,8 @@ import { Group, Matrix3, Matrix4, Mesh, Vector3, type IUniform } from 'three';
 import { ENDING_SHOW, PLATE_HAND, PLATE_LIFT } from '../content/ending.ts';
 import { R_MAJOR } from '../sim/geom.ts';
 import { PLATE_R, PLATE_Y } from './backdrop.ts';
-import { MeshBuilder, ellipsoid, wire } from './build.ts';
-import { WEAR } from './person.ts';
-import { SKIN } from './rig.ts';
+import { plateHand } from './handmodel.ts';
+import { Making } from './making.ts';
 import { makeSolidMaterial } from './solid.ts';
 
 /** How far the plate goes up at the top of the lift, metres (the room's horizon drops PLATE_LIFT.drop with it). */
@@ -63,70 +62,6 @@ export function handAway(t: number): number {
   return k * k;
 }
 
-/**
- * The hand holding the rim, in its own frame: x out from the plate's centre,
- * y up, z along the rim, the origin on the rim at the plate's face. The thumb
- * lies on the plate; the fingers hook under the edge from outside (nothing is
- * under the plate itself, which is drawn behind everything); the wrist, the
- * cuff and the sleeve go up and out to the ceiling.
- */
-export function buildPlateHand(k = PLATE_HAND.scale): MeshBuilder {
-  const b = new MeshBuilder();
-  const at = (pts: number[][]): number[][] => pts.map((q) => q.map((c) => c * k));
-  // skin (a gloss below 0: solid.ts lights it as skin, rig.ts SKIN)
-  b.color(SKIN.albedo, -0.25);
-  // the thumb, along the plate's face
-  const thumb = at([
-    [30, 40, -50],
-    [6, 26, -56],
-    [-40, 21, -50],
-    [-84, 22, -38],
-  ]);
-  wire(b, thumb, 21 * k, 10);
-  b.sphere(-84 * k, 22 * k, -38 * k, 21 * k, 10, 5);
-  // the hand itself, outside the rim
-  ellipsoid(b, 62 * k, 46 * k, 4 * k, 40 * k, 56 * k, 90 * k, 16, 9);
-  // four fingers hooked under the edge
-  const fz = [62, 26, -8, -40];
-  const fr = [19, 19.5, 18.5, 16];
-  for (let i = 0; i < 4; i++) {
-    const z = fz[i];
-    const pts = at([
-      [86, 70, z],
-      [66, 20, z],
-      [36, -22, z],
-      [10, -42, z * 0.96],
-    ]);
-    wire(b, pts, fr[i] * k, 10);
-    b.sphere(10 * k, -42 * k, z * 0.96 * k, fr[i] * k, 10, 5);
-  }
-  // the wrist and the cuff...
-  wire(
-    b,
-    at([
-      [84, 92, 6],
-      [150, 204, 12],
-    ]),
-    56 * k,
-    16,
-  );
-  b.color(WEAR.cuff, 0.3);
-  wire(
-    b,
-    at([
-      [150, 204, 12],
-      [170, 240, 14],
-    ]),
-    72 * k,
-    18,
-  );
-  // ...and the sleeve, off up to the customer: it ends where it does whatever the hand's size,
-  // inside the camera's reach from the Pass (the far rim and the sleeve's end are 1.5 km off)
-  b.color(WEAR.sleeve, 0.2);
-  wire(b, [[170 * k, 240 * k, 14 * k], PLATE_HAND.sleeveEnd], 86 * k, 18);
-  return b;
-}
-
 /** Where a level ray from (x, z) the way (dx, dz) leaves the plate: a point on the rim, [x, z]. */
 export function rimAhead(x: number, z: number, dx: number, dz: number): [number, number] {
   const k = Math.hypot(dx, dz) || 1;
@@ -159,6 +94,8 @@ const _r = new Matrix4();
 const _x = new Vector3();
 const _y = new Vector3(0, 1, 0);
 const _z = new Vector3();
+const _yk = new Vector3();
+const _zk = new Vector3();
 const _o = new Vector3();
 
 export class EndingView {
@@ -167,7 +104,7 @@ export class EndingView {
   /** Where the hand takes hold: the way out from the plate's centre to it (unit, level), once placed. */
   private readonly out = new Vector3(1, 0, 0);
   private placed = false;
-  /** The size the hand is built at (handScale). */
+  /** The size the hand is drawn at (handScale): the sleeve with it, which ends as far up in the view for a rim close by as for one across the hole. */
   private scale = PLATE_HAND.scale;
   /** The room as the plate sees it while it is up (for the backdrop): its turn, how far it has dropped (metres), and its horizon's drop. */
   readonly roomRot = new Matrix3();
@@ -176,10 +113,13 @@ export class EndingView {
   /** For tests: what was drawn in the last frame. */
   readonly seen = { hand: false, away: 1, lift: 0 };
 
-  constructor(shared: Record<string, IUniform>, hdr: boolean) {
+  private readonly making: Making;
+
+  constructor(shared: Record<string, IUniform>, hdr: boolean, making: Making = new Making(true)) {
+    this.making = making;
     const mat = makeSolidMaterial(shared, hdr);
     (mat.uniforms.uFogScale as IUniform<number>).value = HAND_FOG;
-    this.hand = new Mesh(buildPlateHand().geometry(), mat);
+    this.hand = new Mesh(making.geo(() => plateHand(PLATE_HAND.sleeveEnd.map((c) => c / PLATE_HAND.scale))), mat);
     this.hand.matrixAutoUpdate = false;
     this.hand.visible = false;
     this.group.add(this.hand);
@@ -225,7 +165,8 @@ export class EndingView {
       _o.set(out.x * PLATE_R, PLATE_Y, out.z * PLATE_R)
         .addScaledVector(out, away * PLATE_HAND.out)
         .addScaledVector(_y, away * PLATE_HAND.above);
-      _m.makeBasis(_x.copy(out), _y, _z).setPosition(_o);
+      _m.makeBasis(_x.copy(out).multiplyScalar(this.scale), _yk.copy(_y).multiplyScalar(this.scale), _zk.copy(_z).multiplyScalar(this.scale)).setPosition(_o);
+      this.making.need(this.hand.geometry);
       this.hand.matrix.copy(_m);
       this.hand.matrixWorld.copy(_m);
       this.hand.visible = true;
@@ -260,12 +201,7 @@ export class EndingView {
     const q = rimAhead(cam.x, cam.z, dx, dz);
     this.out.set(q[0] / PLATE_R, 0, q[1] / PLATE_R);
     // as big as it is across the hole from the Pass, less for a rim close by (the whole hand would fill the view)
-    const k = handScale(Math.hypot(q[0] - cam.x, q[1] - cam.z));
-    if (k !== this.scale) {
-      this.scale = k;
-      this.hand.geometry.dispose();
-      this.hand.geometry = buildPlateHand(k).geometry();
-    }
+    this.scale = handScale(Math.hypot(q[0] - cam.x, q[1] - cam.z));
   }
 
   dispose(): void {

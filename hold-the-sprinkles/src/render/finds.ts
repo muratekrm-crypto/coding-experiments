@@ -22,6 +22,7 @@ import { R_MAJOR, R_TUBE, surfacePoint } from '../sim/geom.ts';
 import { FIND_OUT, FIND_TAKEN, type Sim } from '../sim/state.ts';
 import { saw } from '../platform/sights.ts';
 import { MeshBuilder, rect } from './build.ts';
+import type { Casts } from './castmap.ts';
 import { buildFind, print, specimenCard } from './findmodels.ts';
 import { HEADER, LIGHTING } from './glsl.ts';
 import { wrapOnto } from './pass.ts';
@@ -179,6 +180,8 @@ export interface FindsFrame {
   up: Vector3;
   reduceFlashing: boolean;
   reducedMotion: boolean;
+  /** Where their shadows on the glaze go. */
+  casts: Casts;
 }
 
 /** Where a picked-up find is shown to the player: this far ahead of the eye, and this far below the middle of the view. */
@@ -279,6 +282,7 @@ export class FindsView {
       // made now if its turn has not come yet
       this.make(k);
       m = new Mesh(this.geos[k]!, this.solid);
+      m.geometry.computeBoundingBox();
       m.matrixAutoUpdate = false;
       m.renderOrder = 0;
       this.meshes[k] = m;
@@ -418,7 +422,12 @@ export class FindsView {
           surfacePoint(u, v, arc, _q);
           mesh.matrix.setPosition(_q[0] + (_v.x - _p[0]) * ease, _q[1] + (_v.y - _p[1]) * ease, _q[2] + (_v.z - _p[2]) * ease);
         }
-      } else drawn++;
+      } else {
+        drawn++;
+        const b = mesh.geometry.boundingBox!;
+        const a = facing(k);
+        f.casts.box(u, v, Math.cos(a), Math.sin(a), (b.min.x + b.max.x) / 2, (b.min.y + b.max.y) / 2, (b.max.x - b.min.x) * 0.42, (b.max.y - b.min.y) * 0.42, 0.04, 0, b.max.z * 0.85, 1);
+      }
       mesh.matrixWorld.copy(mesh.matrix);
       // the glint: within the glint range of the player, as the rules see it (never the Hair)
       if (!out || FINDS[k].hair || glints >= MAX_GLINTS) continue;

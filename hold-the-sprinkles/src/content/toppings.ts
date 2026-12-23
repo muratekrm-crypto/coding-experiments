@@ -22,6 +22,29 @@ export interface VariantDef {
   pattern: number;
 }
 
+/** What a topping is made of, as the light sees it (src/render/glsl.ts, candyParts). */
+export interface FinishDef {
+  /** The lamp's small bright highlight: how bright, and how narrow (an exponent: 20 is waxy, 50 a sugar shell, 200 a crystal's facet). */
+  glint: number;
+  sharp: number;
+  /** The soft sheen round it. */
+  sheen: number;
+  /** How much of the room it shows, looked at head-on (0..1). */
+  room: number;
+  /** How much of the light that falls on it passes through and comes out coloured (0..1). */
+  through: number;
+  /** 1 for metal: what it shows takes its colour, and it has hardly any light of its own. */
+  metal: number;
+  /** A coat of pearl: pink and green toward its edge (0..1). */
+  pearl: number;
+  /** What the tones of its model's faces do (src/render/shapes.ts: a nut's cut side, a crystal's facets): 0 nothing, 1 darker and clearer, 2 roasted browner and paler within. */
+  tones: 0 | 1 | 2;
+  /** How clear it is: what of the glaze under it its deep faces show. */
+  clear: number;
+  /** How much of the light reaches its foot, where it meets the glaze, and the glaze round that: little under what is thick, most under a thin curl. */
+  foot: number;
+}
+
 export interface ToppingDef {
   id: string;
   shape: ToppingShape;
@@ -29,8 +52,7 @@ export interface ToppingDef {
   length: number;
   /** Thickness in metres. */
   thickness: number;
-  /** How shiny the piece is, 0..1 (candy sheen vs. matte nut). */
-  gloss: number;
+  finish: FinishDef;
   variants: VariantDef[];
 }
 
@@ -40,7 +62,7 @@ export const TOPPINGS: ToppingDef[] = [
     shape: 'jimmy',
     length: 0.09,
     thickness: 0.02,
-    gloss: 0.55,
+    finish: { glint: 3.6, sharp: 200, sheen: 0.12, room: 0.004, through: 0.34, metal: 0, pearl: 0, tones: 0, clear: 0, foot: 0.4 },
     variants: [
       { key: 'red', color: '#E8364F', safeColor: '#C30F3C', pattern: 1 },
       { key: 'orange', color: '#FF8A2B', safeColor: '#E1690F', pattern: 3 },
@@ -55,7 +77,7 @@ export const TOPPINGS: ToppingDef[] = [
     shape: 'jimmy',
     length: 0.085,
     thickness: 0.021,
-    gloss: 0.4,
+    finish: { glint: 1.1, sharp: 90, sheen: 0.3, room: 0.008, through: 0.06, metal: 0, pearl: 0, tones: 0, clear: 0, foot: 0.4 },
     variants: [
       { key: 'dark', color: '#3B2218', safeColor: '#3C1E0F', pattern: 0 },
       { key: 'milk', color: '#8A5536', safeColor: '#965A3C', pattern: 2 },
@@ -67,7 +89,7 @@ export const TOPPINGS: ToppingDef[] = [
     shape: 'quin',
     length: 0.07,
     thickness: 0.008,
-    gloss: 0.35,
+    finish: { glint: 3, sharp: 360, sheen: 0.1, room: 0.008, through: 0.4, metal: 0, pearl: 0, tones: 0, clear: 0, foot: 0.4 },
     variants: [
       { key: 'pink', color: '#FF5C9E', safeColor: '#D22D87', pattern: 1 },
       { key: 'yellow', color: '#FFD84A', safeColor: '#F0B41E', pattern: 0 },
@@ -81,7 +103,7 @@ export const TOPPINGS: ToppingDef[] = [
     shape: 'bead',
     length: 0.045,
     thickness: 0.045,
-    gloss: 0.6,
+    finish: { glint: 4.5, sharp: 240, sheen: 0.12, room: 0.01, through: 0.3, metal: 0, pearl: 0, tones: 0, clear: 0, foot: 0.4 },
     variants: [
       { key: 'white', color: '#FFFDF6', safeColor: '#FFFFFF', pattern: 1 },
       { key: 'red', color: '#E3324B', safeColor: '#C30F3C', pattern: 0 },
@@ -95,7 +117,7 @@ export const TOPPINGS: ToppingDef[] = [
     shape: 'star',
     length: 0.085,
     thickness: 0.014,
-    gloss: 0.45,
+    finish: { glint: 0.7, sharp: 60, sheen: 0.12, room: 0.007, through: 0.3, metal: 0, pearl: 0, tones: 0, clear: 0, foot: 0.4 },
     variants: [
       { key: 'yellow', color: '#FFD23F', safeColor: '#FFD23C', pattern: 0 },
       { key: 'pink', color: '#FF6FAE', safeColor: '#E13C87', pattern: 1 },
@@ -108,7 +130,7 @@ export const TOPPINGS: ToppingDef[] = [
     shape: 'pearl',
     length: 0.06,
     thickness: 0.06,
-    gloss: 0.9,
+    finish: { glint: 4.5, sharp: 200, sheen: 0.2, room: 0.03, through: 0.18, metal: 0, pearl: 0.7, tones: 0, clear: 0, foot: 0.4 },
     variants: [
       { key: 'ivory', color: '#FFF4DC', safeColor: '#E1E1A5', pattern: 0 },
       { key: 'blush', color: '#FFB3C7', safeColor: '#FF6496', pattern: 1 },
@@ -120,7 +142,7 @@ export const TOPPINGS: ToppingDef[] = [
     shape: 'nut',
     length: 0.075,
     thickness: 0.04,
-    gloss: 0.12,
+    finish: { glint: 0.12, sharp: 24, sheen: 0.06, room: 0.006, through: 0.18, metal: 0, pearl: 0, tones: 2, clear: 0, foot: 0.4 },
     variants: [
       { key: 'almond', color: '#D9A86A', safeColor: '#8C6432', pattern: 2 }, // toasted: raw almond (#E8C89A) all but vanished on the cream frosting
       { key: 'hazelnut', color: '#9A6238', safeColor: '#4B2D00', pattern: 0 },
@@ -132,7 +154,7 @@ export const TOPPINGS: ToppingDef[] = [
     shape: 'curl',
     length: 0.1,
     thickness: 0.012,
-    gloss: 0.15,
+    finish: { glint: 0.2, sharp: 20, sheen: 0.06, room: 0.008, through: 0.75, metal: 0, pearl: 0, tones: 2, clear: 0, foot: 0.85 },
     variants: [
       { key: 'snow', color: '#FFFCF2', safeColor: '#FFE1F0', pattern: 1 },
       { key: 'golden', color: '#E9B25A', safeColor: '#B4870F', pattern: 3 },
@@ -144,7 +166,7 @@ export const TOPPINGS: ToppingDef[] = [
     shape: 'crystal',
     length: 0.08,
     thickness: 0.05,
-    gloss: 1.0,
+    finish: { glint: 3, sharp: 90, sheen: 0.1, room: 0.02, through: 0.55, metal: 0, pearl: 0, tones: 1, clear: 1, foot: 0.4 },
     variants: [
       { key: 'ice', color: '#E6F7FF', safeColor: '#E1FFF0', pattern: 0 },
       { key: 'amber', color: '#FFB84A', safeColor: '#FFB44B', pattern: 2 },
@@ -157,7 +179,7 @@ export const TOPPINGS: ToppingDef[] = [
     shape: 'leaf',
     length: 0.095,
     thickness: 0.004,
-    gloss: 1.0,
+    finish: { glint: 1.6, sharp: 110, sheen: 0.2, room: 0.7, through: 0, metal: 1, pearl: 0, tones: 1, clear: 0, foot: 0.4 },
     variants: [
       { key: 'gold', color: '#FFCB3D', safeColor: '#F0D22D', pattern: 0 },
       { key: 'rosegold', color: '#F2A07E', safeColor: '#F09678', pattern: 1 },
@@ -178,7 +200,7 @@ export const POPPING_CANDY = {
   /** Across the cluster and its height, metres. */
   length: 0.078,
   thickness: 0.027,
-  gloss: 0.95,
+  finish: { glint: 3, sharp: 200, sheen: 0.12, room: 0.012, through: 0.35, metal: 0, pearl: 0, tones: 0, clear: 0, foot: 0.4 },
   /** One colour per granule, largest granule first, sRGB hex. */
   granules: ['#FF2E88', '#2F86FF', '#FF7AB8', '#FFF3F8'],
 } as const;

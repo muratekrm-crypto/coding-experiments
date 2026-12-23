@@ -1,15 +1,24 @@
 // Sprinkle models: one per topping shape, at three levels of detail. Local
 // frame: x along the piece, y across it, z up out of the glaze, z = 0 on the
 // surface. Sizes come from content/toppings.ts in metres.
+//
+// Since job M7-22 a corner's normal is as long as its face is toned (TONE): 1 is the piece's own colour, less is deeper,
+// more goes toward what is inside it. That is how a chopped nut has its skin and its pale cut side, a flake of coconut
+// its browned edge, a crystal and a scrap of gold leaf a different light in every facet, at no cost but the length of a vector.
+// A ball is the half of one that faces the eye, whichever way that is (facingBall): a rounder outline for a third of the triangles.
 
 import { BufferAttribute, BufferGeometry } from 'three';
-import { POPPING_CANDY, type ToppingDef } from '../content/toppings.ts';
+import { POPPING_CANDY, TOPPINGS, type ToppingDef } from '../content/toppings.ts';
+import { ZONES } from '../content/zones.ts';
 import { hash32, unit } from '../sim/hash.ts';
 import { linearRgb } from './build.ts';
+import { patternAt } from './pattern.ts';
 
 class Tri {
   readonly pos: number[] = [];
   readonly nor: number[] = [];
+  /** The tone of the flat faces added from now on. */
+  tone = 1;
   /** Add a triangle with flat or given normals. */
   add(a: number[], b: number[], c: number[], na?: number[], nb?: number[], nc?: number[]): void {
     this.pos.push(...a, ...b, ...c);
@@ -24,7 +33,7 @@ class Tri {
       let nx = uy * vz - uz * vy;
       let ny = uz * vx - ux * vz;
       let nz = ux * vy - uy * vx;
-      const l = Math.hypot(nx, ny, nz) || 1;
+      const l = (Math.hypot(nx, ny, nz) || 1) / this.tone;
       nx /= l;
       ny /= l;
       nz /= l;
@@ -43,24 +52,65 @@ class Tri {
   }
 }
 
-const norm = (v: number[]): number[] => {
-  const l = Math.hypot(v[0], v[1], v[2]) || 1;
+const norm = (v: number[], tone = 1): number[] => {
+  const l = (Math.hypot(v[0], v[1], v[2]) || 1) / tone;
   return [v[0] / l, v[1] / l, v[2] / l];
 };
+
+/**
+ * A palette colour (linear) as sugar has it. White paint would take all the light there is and leave a lamp nothing to shine on: the
+ * whiter, the more is held back, up to a seventh from white. What has a colour of its own keeps all of it.
+ */
+export function sugared(a: readonly number[]): [number, number, number] {
+  const white = Math.min(a[0], a[1], a[2]);
+  const k = 1 - 0.15 * white * white;
+  return [a[0] * k, a[1] * k, a[2] * k];
+}
+
+/** The colour (linear) of the glaze a topping lies on: its zone's frosting. */
+export function groundOf(tp: ToppingDef): [number, number, number] {
+  return linearRgb((ZONES.find((z) => TOPPINGS[z.topping].id === tp.id) ?? ZONES[0]).frosting);
+}
+
+/**
+ * What a face's tone makes of the piece's colour (linear): less than 1, deeper (browner on what is roasted, fuller of colour in what
+ * is clear or metal, where the light has gone a longer way); more than 1, golden like the inside of what is roasted, or simply lighter. In
+ * the near field's shader, and on average (tonedMean) in the far field's palette.
+ */
+const ROASTED = [0.92, 0.57, 0.19] as const;
+const LIGHTER = 0.7;
+export const TONED_GLSL = /* glsl */ `
+vec3 toned(vec3 a, float t, float kind) {
+  vec3 deep = kind > 1.5 ? a * vec3(t, t * sqrt(t), t * t) : a * t * mix(a / max(max(a.r, max(a.g, a.b)), 1e-3), vec3(1.0), t);
+  vec3 pale = kind > 1.5 ? mix(a, vec3(${ROASTED.map((x) => x.toFixed(3)).join(', ')}), min(t - 1.0, 1.0)) : a * (1.0 + ${LIGHTER.toFixed(3)} * (t - 1.0));
+  return t < 1.0 ? deep : pale;
+}
+`;
+export function toned(a: readonly number[], t: number, kind: number): [number, number, number] {
+  const most = Math.max(a[0], a[1], a[2], 1e-3);
+  const deep = kind > 1.5 ? [t, t * Math.sqrt(t), t * t] : [0, 1, 2].map((c) => t * (a[c] / most + (1 - a[c] / most) * t));
+  const at = (c: number): number => (t < 1 ? a[c] * deep[c] : kind > 1.5 ? a[c] + (ROASTED[c] - a[c]) * Math.min(t - 1, 1) : a[c] * (1 + LIGHTER * (t - 1)));
+  return [at(0), at(1), at(2)];
+}
 
 /** A capsule along x, radius r, total length len, resting on z = 0 and sunk a little into the glaze. */
 function capsule(t: Tri, len: number, r: number, radial: number, capRings: number, sink: number): void {
   const half = len / 2 - r;
   const cz = r - sink;
   // Profile along x: list of (x, radius) from one tip to the other.
+  // (Shaded as if it were a little thicker in the middle: a straight rod would show the lamp as a line from end to end, a
+  // candy one shows it as one short streak.)
   const prof: [number, number, number, number][] = []; // x, radius, normal x, normal radial
+  const lean = 0.3;
   for (let i = 0; i <= capRings; i++) {
     const a = Math.PI / 2 - (i / capRings) * (Math.PI / 2); // 90 deg at the tip down to 0
-    prof.push([-half - Math.sin(a) * r, Math.cos(a) * r, -Math.sin(a), Math.cos(a)]);
+    const n = Math.max(a, lean);
+    prof.push([-half - Math.sin(a) * r, Math.cos(a) * r, -Math.sin(n), Math.cos(n)]);
   }
   for (let i = 0; i <= capRings; i++) {
     const a = (i / capRings) * (Math.PI / 2);
-    prof.push([half + Math.sin(a) * r, Math.cos(a) * r, Math.sin(a), Math.cos(a)]);
+    const n = Math.max(a, lean);
+    prof.push([half + Math.sin(a) * r, Math.cos(a) * r, Math.sin(n), Math.cos(n)]);
   }
   const pt = (i: number, k: number): number[] => {
     const a = (k / radial) * Math.PI * 2;
@@ -153,6 +203,80 @@ function ball(t: Tri, r: number, segments: number, rings: number, sink: number):
 }
 
 /**
+ * The half of a ball of radius 1 that faces the eye, about its middle: x to the right, y up, z toward the eye. The near
+ * field turns it to the eye piece by piece (field.ts, uBall), so its outline is a circle's, in 16 corners, 12 and 6, from
+ * wherever it is seen, with nothing behind it that nobody sees: 32, 24 and 4 triangles, where a ball all round took 90 and 20
+ * and was seen to have ten corners and five. (The corners stand out as far as makes the polygon as big as the circle.)
+ */
+function facingBall(t: Tri, lod: number): void {
+  const outer = [16, 12, 6][lod];
+  const inner = outer / 2;
+  const spread = Math.sqrt((2 * Math.PI) / (outer * Math.sin((2 * Math.PI) / outer)));
+  const at = (k: number, n: number, tilt: number, wide: number): [number[], number[]] => {
+    const a = (k / n) * Math.PI * 2;
+    const s = Math.sin(tilt);
+    return [[Math.cos(a) * s * wide, Math.sin(a) * s * wide, Math.cos(tilt)], [Math.cos(a) * s, Math.sin(a) * s, Math.cos(tilt)]];
+  };
+  if (lod === 2) {
+    // six corners and no middle: shaded from the way to the eye out to 62 degrees off it
+    const rim = Array.from({ length: outer }, (_, k) => {
+      const [p] = at(k, outer, Math.PI / 2, spread);
+      return [p, at(k, outer, 1.08, 1)[1]];
+    });
+    for (let k = 1; k + 1 < outer; k++) t.add(rim[0][0], rim[k][0], rim[k + 1][0], rim[0][1], rim[k][1], rim[k + 1][1]);
+    return;
+  }
+  const mid = (k: number): [number[], number[]] => at(k, inner, 0.75, 1);
+  const rim = (k: number): [number[], number[]] => at(k, outer, Math.PI / 2, spread);
+  for (let k = 0; k < inner; k++) {
+    const [a, na] = mid(k);
+    const [b, nb] = mid(k + 1);
+    const [p, np] = rim(2 * k);
+    const [q, nq] = rim(2 * k + 1);
+    const [r, nr] = rim(2 * k + 2);
+    t.add([0, 0, 1], a, b, [0, 0, 1], na, nb);
+    t.add(a, p, q, na, np, nq);
+    t.add(a, q, b, na, nq, nb);
+    t.add(b, q, r, nb, nq, nr);
+  }
+}
+
+/** Where a ball of a topping stands (field.ts, uBall): its radius and how high its middle is, metres; 0 for what is no ball. */
+export function ballOf(tp: ToppingDef): [number, number] {
+  return tp.shape === 'bead' || tp.shape === 'pearl' ? [tp.length / 2, tp.length / 2 - tp.thickness * SINK] : [0, 0];
+}
+
+/** A pressed tablet (the confetti): flat on top, a rounded rim, an upright side. */
+function tablet(t: Tri, r: number, thick: number, sides: number): void {
+  const wide = r * Math.sqrt((2 * Math.PI) / (sides * Math.sin((2 * Math.PI) / sides)));
+  const at = (k: number, x: number, z: number, out: number, up: number): [number[], number[]] => {
+    const a = (k / sides) * Math.PI * 2;
+    return [[Math.cos(a) * wide * x, Math.sin(a) * wide * x, z], norm([Math.cos(a) * out, Math.sin(a) * out, up])];
+  };
+  const rings = [
+    [0.78, thick, 0.24, 1],
+    [0.96, thick * 0.66, 0.72, 0.7],
+    [1, 0, 1, 0.12],
+  ];
+  const ring = (i: number, k: number): [number[], number[]] => at(k, rings[i][0], rings[i][1], rings[i][2], rings[i][3]);
+  const [p0, n0] = ring(0, 0);
+  for (let k = 1; k + 1 < sides; k++) {
+    const [p1, n1] = ring(0, k);
+    const [p2, n2] = ring(0, k + 1);
+    t.add(p0, p1, p2, n0, n1, n2);
+  }
+  for (let i = 0; i < 2; i++) {
+    for (let k = 0; k < sides; k++) {
+      const [a, na] = ring(i, k);
+      const [b, nb] = ring(i, k + 1);
+      const [c, nc] = ring(i + 1, k);
+      const [d, nd] = ring(i + 1, k + 1);
+      t.quad(c, d, b, a, nc, nd, nb, na);
+    }
+  }
+}
+
+/**
  * A flat disc or polygon with a rim. A square one, the farthest level of the quins and of the gold leaf, has its top in two
  * triangles and not four round a middle: the same shape, and up to a hundred thousand of them are on screen in the two
  * densest views there are (job M7-12: with four, the densest of all was 1.29 million triangles, over the brief's 1.2).
@@ -178,22 +302,101 @@ function disc(t: Tri, r: number, thick: number, sides: number, rim: boolean): vo
   }
 }
 
-/** A five-pointed star, extruded. */
-function star(t: Tri, r: number, thick: number, rim: boolean): void {
-  const inner = r * 0.46;
-  const top = [0, 0, thick * 1.15];
-  const pts: number[][] = [];
-  for (let k = 0; k < 10; k++) {
+/** A star pressed from sugar: raised in the middle, soft toward its edges; `fine`: with a ring more between the two. */
+function star(t: Tri, r: number, thick: number, fine: boolean): void {
+  const at = (k: number, x: number, z: number, out: number, up: number): [number[], number[]] => {
     const a = (k / 10) * Math.PI * 2 + Math.PI / 2;
-    const rr = k % 2 === 0 ? r : inner;
-    pts.push([Math.cos(a) * rr, Math.sin(a) * rr, thick]);
-  }
+    const rr = (k % 2 === 0 ? r : r * 0.5) * x;
+    return [[Math.cos(a) * rr, Math.sin(a) * rr, z], norm([Math.cos(a) * out, Math.sin(a) * out, up])];
+  };
+  // from the middle out: how far, how high, how it is turned
+  const rings = [...(fine ? [[0.6, thick * 1.2, 0.28, 1]] : []), [0.97, thick * 0.66, 0.85, 0.7], [1, 0, 1, 0.1]];
+  const top = [0, 0, thick * 1.36];
   for (let k = 0; k < 10; k++) {
-    const p0 = pts[k];
-    const p1 = pts[(k + 1) % 10];
-    t.add(top, p0, p1);
-    if (rim) t.quad([p0[0], p0[1], 0], [p1[0], p1[1], 0], p1, p0);
+    for (let i = 0; i < rings.length; i++) {
+      const [c, nc] = at(k, rings[i][0], rings[i][1], rings[i][2], rings[i][3]);
+      const [d, nd] = at(k + 1, rings[i][0], rings[i][1], rings[i][2], rings[i][3]);
+      if (i === 0) {
+        t.add(top, c, d, [0, 0, 1], nc, nd);
+        continue;
+      }
+      const [a, na] = at(k, rings[i - 1][0], rings[i - 1][1], rings[i - 1][2], rings[i - 1][3]);
+      const [b, nb] = at(k + 1, rings[i - 1][0], rings[i - 1][1], rings[i - 1][2], rings[i - 1][3]);
+      t.quad(c, d, b, a, nc, nd, nb, na);
+    }
   }
+}
+
+/**
+ * A piece of a chopped nut: a rounded back in its skin, and on top the slanted face where the knife went through, pale.
+ * `sides` corners round it.
+ */
+function choppedNut(t: Tri, len: number, width: number, height: number, sides: number, seed: number): void {
+  const rnd = dice(seed);
+  const rx = len / 2;
+  const ry = width / 2;
+  // the cut: a plane through here, leaning this much along x and y for each metre
+  const cut = { z: height * 0.8, x: 0.5, y: 0.22 };
+  const wob = Array.from({ length: sides }, () => 0.88 + rnd() * 0.24);
+  const at = (k: number, i: number): [number[], number[]] => {
+    const j = k % sides;
+    const a = (j / sides) * Math.PI * 2 + 0.2;
+    const c = Math.cos(a) * wob[j];
+    const s = Math.sin(a) * wob[j];
+    // the foot, the belly, the rim of the cut
+    const x = [0.86, 1, 0.68][i];
+    const px = c * rx * x;
+    const py = s * ry * x;
+    const z = i === 2 ? Math.max(height * 0.45, cut.z + cut.x * px + cut.y * py) : [0, height * 0.42][i];
+    return [[px, py, z], norm([c / rx, s / ry, [-0.1, 0.35, 1.1][i] / (height * 0.7)], [0.8, 0.9, 1][i])];
+  };
+  for (let k = 0; k < sides; k++) {
+    for (let i = 0; i < 2; i++) {
+      const [a, na] = at(k, i);
+      const [b, nb] = at(k + 1, i);
+      const [c, nc] = at(k, i + 1);
+      const [d, nd] = at(k + 1, i + 1);
+      t.quad(a, b, d, c, na, nb, nd, nc);
+    }
+  }
+  t.tone = 1.62;
+  for (let k = 1; k + 1 < sides; k++) t.add(at(0, 2)[0], at(k, 2)[0], at(k + 1, 2)[0]);
+  t.tone = 1;
+}
+
+/** A sugar crystal: upright facets, slanted ones above them, a small table on top, each a tone of its own, as clear things have. */
+function crystal(t: Tri, len: number, width: number, height: number, sides: number, seed: number): void {
+  const rnd = dice(seed);
+  const wob = Array.from({ length: sides }, () => [0.86 + rnd() * 0.28, 0.86 + rnd() * 0.28, rnd()]);
+  const at = (k: number, i: number): number[] => {
+    const j = k % sides;
+    const a = ((j + (i === 2 ? 0.35 : 0)) / sides) * Math.PI * 2 + 0.3;
+    const w = i === 2 ? 0.5 : wob[j][i];
+    const x = (Math.cos(a) * len * w) / 2;
+    const y = (Math.sin(a) * width * w) / 2;
+    return [x, y, i === 0 ? 0 : i === 1 ? height * (0.42 + 0.2 * wob[j][2]) : height * (0.9 + 9 * x + 6 * y)];
+  };
+  const tones = [0.66, 1.3, 0.85, 1.1, 0.72, 1.42, 0.95, 0.6, 1.2, 0.8];
+  for (let k = 0; k < sides; k++) {
+    t.tone = tones[(k * 3) % tones.length];
+    t.quad(at(k, 0), at(k + 1, 0), at(k + 1, 1), at(k, 1));
+    t.tone = tones[(k * 3 + 4) % tones.length];
+    t.add(at(k, 1), at(k + 1, 1), at(k, 2));
+    t.tone = tones[(k * 3 + 7) % tones.length];
+    t.add(at(k + 1, 1), at(k + 1, 2), at(k, 2));
+  }
+  t.tone = 1.36;
+  for (let k = 1; k + 1 < sides; k++) t.add(at(0, 2), at(k, 2), at(k + 1, 2));
+  t.tone = 1;
+}
+
+/** Random numbers 0..1 in order, from a seed. */
+function dice(seed: number): () => number {
+  let s = seed;
+  return () => {
+    s = hash32(s + 0x9e3779b9);
+    return unit(s);
+  };
 }
 
 /** An irregular lump (nuts, crystals): a jittered polyhedron, flat shaded. */
@@ -244,7 +447,7 @@ export function candyFarColour(): [number, number, number] {
   const out: [number, number, number] = [0, 0, 0];
   let total = 0;
   CANDY_GRANULES.forEach(([, , size], k) => {
-    const c = linearRgb(POPPING_CANDY.granules[k]);
+    const c = sugared(linearRgb(POPPING_CANDY.granules[k]));
     const w = size * size;
     out[0] += c[0] * w;
     out[1] += c[1] * w;
@@ -295,34 +498,62 @@ function candyModel(lod: number): BufferGeometry {
   return t.geometry();
 }
 
-/** A thin curved ribbon (coconut curls), bent upward in the middle. Double-sided in the shader. */
-function curl(t: Tri, len: number, width: number, lift: number, segs: number): void {
-  const pt = (i: number, side: number): number[] => {
+/** A shaving of coconut: a thin ribbon, arched along its length and curled across it, browned at its ends and edges. Double-sided in the shader. */
+function curl(t: Tri, len: number, width: number, lift: number, segs: number, across: number): void {
+  const at = (i: number, k: number): [number[], number[]] => {
     const f = i / segs;
+    const side = (k / across) * 2 - 1;
     const x = (f - 0.5) * len;
     const bend = Math.sin(f * Math.PI);
-    return [x, side * (width / 2) + bend * width * 0.9 * (f - 0.5), 0.004 + bend * lift];
+    // narrower at the ends, twisted a little from one to the other (from a few metres off a sliver is a hair if its ends are thin)
+    const ends = across > 1 ? 0.55 : 0.8;
+    const w = (width / 2) * (ends + (1 - ends) * Math.sqrt(Math.max(bend, 0)));
+    const twist = 0.5 * (f - 0.35);
+    const y = side * w * Math.cos(twist) + bend * width * 1.1 * (f - 0.5);
+    const z = 0.004 + bend * lift + side * w * Math.sin(twist) + (1 - side * side) * width * 0.1;
+    const slope = (Math.cos(f * Math.PI) * Math.PI * lift) / len;
+    // the skin of the nut along one edge, and toasted ends (a model with no middle to it would be skin over half its width)
+    const toast = Math.max(side > 0.5 ? (across > 1 ? 0.38 : 0.1) : 0, 0.4 * (1 - bend) ** 2);
+    return [[x, y, z], norm([-slope, side * 0.34 - Math.sin(twist), Math.cos(twist)], 1.12 - toast)];
   };
   for (let i = 0; i < segs; i++) {
-    t.quad(pt(i, -1), pt(i + 1, -1), pt(i + 1, 1), pt(i, 1));
+    for (let k = 0; k < across; k++) {
+      const [a, na] = at(i, k);
+      const [b, nb] = at(i + 1, k);
+      const [c, nc] = at(i + 1, k + 1);
+      const [d, nd] = at(i, k + 1);
+      t.quad(a, b, c, d, na, nb, nc, nd);
+    }
   }
 }
 
-/** A thin irregular flake (gold leaf), slightly crumpled. Double-sided in the shader. */
+/** A scrap of gold leaf: metal foil, crumpled, so each of its facets shows another part of the room. Double-sided in the shader. */
 function flake(t: Tri, r: number, sides: number, seed: number): void {
-  let s = seed;
-  const rnd = (): number => {
-    s = hash32(s + 0x9e3779b9);
-    return unit(s);
-  };
-  const centre = [0, 0, 0.006 + r * 0.12];
-  const pts: number[][] = [];
-  for (let k = 0; k < sides; k++) {
+  const rnd = dice(seed);
+  const inner = Array.from({ length: sides }, (_, k) => {
+    const a = ((k + 0.5) / sides) * Math.PI * 2;
+    const j = 0.42 + rnd() * 0.2;
+    return [Math.cos(a) * r * j, Math.sin(a) * r * j * 0.85, 0.004 + (k % 2 === 0 ? 0.3 : 0.05) * r + rnd() * r * 0.1];
+  });
+  const outer = Array.from({ length: sides }, (_, k) => {
     const a = (k / sides) * Math.PI * 2;
-    const j = 0.65 + rnd() * 0.5;
-    pts.push([Math.cos(a) * r * j, Math.sin(a) * r * j * 0.8, 0.003 + rnd() * r * 0.22]);
+    const j = 0.78 + rnd() * 0.36;
+    return [Math.cos(a) * r * j, Math.sin(a) * r * j * 0.85, 0.003 + rnd() * r * 0.24];
+  });
+  const middle = [0, 0, 0.004 + r * 0.16];
+  const tones = [1.12, 0.8, 1.22, 0.9, 0.74, 1.05];
+  let n = 0;
+  const face = (a: number[], b: number[], c: number[]): void => {
+    t.tone = tones[n++ % tones.length];
+    t.add(a, b, c);
+  };
+  for (let k = 0; k < sides; k++) {
+    const k1 = (k + 1) % sides;
+    if (sides > 5) face(middle, inner[k], inner[k1]);
+    face(outer[k1], sides > 5 ? inner[k1] : middle, sides > 5 ? inner[k] : outer[k]);
+    if (sides > 5) face(outer[k], outer[k1], inner[k]);
   }
-  for (let k = 0; k < sides; k++) t.add(centre, pts[k], pts[(k + 1) % sides]);
+  t.tone = 1;
 }
 
 export const LOD_COUNT = 3;
@@ -337,6 +568,11 @@ export function isThinShape(shape: ToppingDef['shape']): boolean {
  * The sink value pushes pieces a little into the glaze so they sit in it, not on it.
  */
 export function buildSprinkleGeometry(tp: ToppingDef, lod: number): BufferGeometry {
+  if (ballOf(tp)[0] > 0) {
+    const t = new Tri();
+    facingBall(t, lod);
+    return t.geometry();
+  }
   if (lod === 0) return aboveTheGlaze(sprinkleModel(tp, 0));
   return shadeLike(fitOutline(sprinkleModel(tp, lod), outlineOf(tp)), sprinkleModel(tp, 0));
 }
@@ -372,14 +608,14 @@ const farOutlines = new Map<string, Outline>();
 /** A topping's outline seen from above and from the side (silhouette of its closest model), lying flat: what its other models are fitted to. */
 export function outlineOf(tp: ToppingDef): Outline {
   let o = outlines.get(tp.id);
-  if (!o) outlines.set(tp.id, (o = silhouette(sprinkleModel(tp, 0))));
+  if (!o) outlines.set(tp.id, (o = silhouette(sprinkleModel(tp, -1))));
   return o;
 }
 
 /** A topping's outline with the ground it hides seen at each of FAR_ELEVATIONS (Outline.hides): what the far field covers the glaze with. */
 export function farOutlineOf(tp: ToppingDef): Outline {
   let o = farOutlines.get(tp.id);
-  if (!o) farOutlines.set(tp.id, (o = silhouette(sprinkleModel(tp, 0), 64, FAR_ELEVATIONS)));
+  if (!o) farOutlines.set(tp.id, (o = silhouette(sprinkleModel(tp, -1), 64, FAR_ELEVATIONS)));
   return o;
 }
 
@@ -452,7 +688,8 @@ function shadeLike(geo: BufferGeometry, model: BufferGeometry): BufferGeometry {
     let bestDot = -Infinity;
     for (let j = 0; j < q.length; j += 3) {
       if (d[j / 3] > dMin * 1.0001 + 1e-10) continue;
-      const c = m[j] * n[i] + m[j + 1] * n[i + 1] + m[j + 2] * n[i + 2];
+      // (by direction: how long a normal is, is its face's tone)
+      const c = (m[j] * n[i] + m[j + 1] * n[i + 1] + m[j + 2] * n[i + 2]) / (Math.hypot(m[j], m[j + 1], m[j + 2]) || 1);
       if (c > bestDot) {
         bestDot = c;
         best = j;
@@ -466,55 +703,202 @@ function shadeLike(geo: BufferGeometry, model: BufferGeometry): BufferGeometry {
   return geo;
 }
 
-function sprinkleModel(tp: ToppingDef, lod: number): BufferGeometry {
+/** How far a rod or a ball is sunk into the glaze, as a share of its thickness. */
+const SINK = 0.12;
+
+/** A topping's model all round: 0 the closest; -1: finer than any that is drawn, for measuring (a ball's outline is a circle). */
+export function sprinkleModel(tp: ToppingDef, lod: number): BufferGeometry {
   const t = new Tri();
   const L = tp.length;
   const T = tp.thickness;
-  const sink = T * 0.12;
+  const sink = T * SINK;
   switch (tp.shape) {
     case 'jimmy':
-      if (lod === 0) capsule(t, L, T / 2, 8, 3, sink);
+      if (lod <= 0) capsule(t, L, T / 2, 8, 3, sink);
       else if (lod === 1) prism(t, L, T / 2, 4, sink);
       else tent(t, L, T * 1.15, T * 0.95);
       break;
     case 'quin':
-      if (lod === 0) disc(t, L / 2, T, 12, true);
-      else if (lod === 1) disc(t, L / 2, T, 6, true);
+      if (lod <= 0) tablet(t, L / 2, T, 12);
+      else if (lod === 1) disc(t, L / 2, T, 8, true);
       else disc(t, L / 2, T, 4, true);
       break;
     case 'bead':
     case 'pearl':
-      if (lod === 0) ball(t, L / 2, 10, 6, sink);
-      else if (lod === 1) ball(t, L / 2, 5, 3, sink);
-      else pyramid(t, L / 2, L * 0.85);
+      if (lod < 0) ball(t, L / 2, 28, 16, sink);
+      else ball(t, L / 2, 12, 7, sink);
       break;
     case 'star':
-      if (lod === 0) star(t, L / 2, T, true);
-      else if (lod === 1) star(t, L / 2, T, true);
+      if (lod <= 0) star(t, L / 2, T, true);
+      else if (lod === 1) star(t, L / 2, T, false);
       else lump(t, L * 0.9, L * 0.9, T * 1.15, 3, 7, false);
       break;
     case 'nut':
-      if (lod === 0) lump(t, L, L * 0.62, T, 6, 11, false);
-      else if (lod === 1) lump(t, L, L * 0.62, T, 4, 11, false);
+      if (lod <= 0) choppedNut(t, L, L * 0.62, T, 8, 11);
+      else if (lod === 1) choppedNut(t, L, L * 0.62, T, 5, 11);
       else lump(t, L, L * 0.62, T, 3, 11, false);
       break;
     case 'crystal':
-      if (lod === 0) lump(t, L * 0.8, L * 0.62, T * 1.25, 6, 29, true);
-      else if (lod === 1) lump(t, L * 0.8, L * 0.62, T * 1.25, 4, 29, true);
+      if (lod <= 0) crystal(t, L * 0.8, L * 0.62, T * 1.25, 6, 29);
+      else if (lod === 1) crystal(t, L * 0.8, L * 0.62, T * 1.25, 4, 29);
       else lump(t, L * 0.8, L * 0.62, T * 1.25, 3, 29, true);
       break;
     case 'curl':
-      if (lod === 0) curl(t, L, 0.022, 0.028, 6);
-      else if (lod === 1) curl(t, L, 0.022, 0.028, 3);
+      if (lod <= 0) curl(t, L, 0.024, 0.026, 6, 2);
+      else if (lod === 1) curl(t, L, 0.027, 0.026, 4, 1);
       else tent(t, L, 0.03, 0.022);
       break;
     case 'leaf':
-      if (lod === 0) flake(t, L / 2, 7, 5);
+      if (lod <= 0) flake(t, L / 2, 6, 5);
       else if (lod === 1) flake(t, L / 2, 5, 5);
       else disc(t, L * 0.42, 0.008, 4, true);
       break;
   }
   return t.geometry();
+}
+
+/** Shapes that stand in their own sight: a low look at a crumpled leaf takes in the near sides of its folds, and not what lies behind them. */
+function foldsOver(shape: ToppingDef['shape']): boolean {
+  return shape !== 'jimmy' && shape !== 'quin' && shape !== 'bead' && shape !== 'pearl';
+}
+
+/** How much of the triangle at `i` of a model the rest of it leaves in sight, looked at along (dx, dy, dz) from the eye's side: of three points on it, so many thirds. */
+function inSight(p: Float32Array, i: number, dx: number, dy: number, dz: number): number {
+  let free = 3;
+  for (let c = 0; c < 9; c += 3) {
+    const ox = 0.2 * (p[i] + p[i + 3] + p[i + 6]) + 0.4 * p[i + c];
+    const oy = 0.2 * (p[i + 1] + p[i + 4] + p[i + 7]) + 0.4 * p[i + c + 1];
+    const oz = 0.2 * (p[i + 2] + p[i + 5] + p[i + 8]) + 0.4 * p[i + c + 2];
+    for (let j = 0; j < p.length; j += 9) {
+      if (j === i) continue;
+      // (Moeller and Trumbore's test of a ray against a triangle)
+      const ux = p[j + 3] - p[j], uy = p[j + 4] - p[j + 1], uz = p[j + 5] - p[j + 2];
+      const vx = p[j + 6] - p[j], vy = p[j + 7] - p[j + 1], vz = p[j + 8] - p[j + 2];
+      const hx = dy * vz - dz * vy, hy = dz * vx - dx * vz, hz = dx * vy - dy * vx;
+      const a = ux * hx + uy * hy + uz * hz;
+      if (Math.abs(a) < 1e-12) continue;
+      const sx = ox - p[j], sy = oy - p[j + 1], sz = oz - p[j + 2];
+      const b = (sx * hx + sy * hy + sz * hz) / a;
+      if (b < 0 || b > 1) continue;
+      const qx = sy * uz - sz * uy, qy = sz * ux - sx * uz, qz = sx * uy - sy * ux;
+      const g = (dx * qx + dy * qy + dz * qz) / a;
+      if (g < 0 || b + g > 1) continue;
+      if ((vx * qx + vy * qy + vz * qz) / a > 1e-5) {
+        free--;
+        break;
+      }
+    }
+  }
+  return free / 3;
+}
+
+interface Face {
+  /** Its share of what is seen of the piece. */
+  share: number;
+  tone: number;
+  /** Where it begins in the closest model's list of corners. */
+  first: number;
+}
+const faces = new Map<string, Face[]>();
+/**
+ * What the eye sees of a piece from afar, face by face: from five degrees up, every way round, with others in front of it, two and a half
+ * deep (about how the ground lies some fifteen to twenty metres off).
+ */
+function facesSeen(tp: ToppingDef): Face[] {
+  let out = faces.get(tp.id);
+  if (out) return out;
+  out = [];
+  const g = sprinkleModel(tp, 0);
+  const p = g.getAttribute('position').array as Float32Array;
+  const n = g.getAttribute('normal').array as Float32Array;
+  const outline = outlineOf(tp);
+  const thin = isThinShape(tp.shape);
+  const folded = foldsOver(tp.shape);
+  const ce = Math.cos(Math.PI / 36);
+  const se = Math.sin(Math.PI / 36);
+  let all = 0;
+  for (let i = 0; i < p.length; i += 9) {
+    const u = [p[i + 3] - p[i], p[i + 4] - p[i + 1], p[i + 5] - p[i + 2]];
+    const v = [p[i + 6] - p[i], p[i + 7] - p[i + 1], p[i + 8] - p[i + 2]];
+    const nx = u[1] * v[2] - u[2] * v[1];
+    const ny = u[2] * v[0] - u[0] * v[2];
+    const nz = u[0] * v[1] - u[1] * v[0];
+    const z = (p[i + 2] + p[i + 5] + p[i + 8]) / 3;
+    if (z < 0) continue;
+    let w = 0;
+    for (let k = 0; k < 12; k++) {
+      const dx = Math.cos(((k + 0.5) / 12) * Math.PI * 2) * ce;
+      const dy = Math.sin(((k + 0.5) / 12) * Math.PI * 2) * ce;
+      const nd = nx * dx + ny * dy + nz * se;
+      if (nd < 0 && !thin) continue;
+      w += Math.abs(nd) * (folded ? inSight(p, i, dx, dy, se) : 1);
+    }
+    w *= Math.exp(-2.5 * aboveAt(outline, z));
+    const tone = (Math.hypot(n[i], n[i + 1], n[i + 2]) + Math.hypot(n[i + 3], n[i + 4], n[i + 5]) + Math.hypot(n[i + 6], n[i + 7], n[i + 8])) / 3;
+    out.push({ share: w, tone, first: i });
+    all += w;
+  }
+  for (const f of out) f.share /= all;
+  faces.set(tp.id, out);
+  return out;
+}
+
+/** The colour (linear) of a face of a piece: by its tone, and what is clear shows the glaze it lies on (`ground`) in its deep faces, the more the less colour it has of its own. */
+function faceColour(tp: ToppingDef, a: readonly number[], tone: number, ground: readonly number[], out: [number, number, number]): void {
+  const c = toned(a, tone, tp.finish.tones);
+  const g = (tp.finish.clear * Math.max(0, 1 - tone) * Math.min(a[0], a[1], a[2])) / Math.max(a[0], a[1], a[2], 1e-3);
+  for (let k = 0; k < 3; k++) out[k] = c[k] + (ground[k] - c[k]) * g;
+}
+
+/**
+ * The colour (linear) a piece of this colour comes to over all its faces, as they are seen from afar, on glaze of the colour `ground`; and
+ * with a colour-blind pattern's mark on it (pattern.ts), of the colour `mark`, as much of that as covers what is seen: a half is more than
+ * half of a nut from the side, and what lies in the arms of a star is hardly seen.
+ */
+export function tonedMean(tp: ToppingDef, a: readonly number[], ground: readonly number[], mark: readonly number[] = a, pattern = 0): [number, number, number] {
+  if (tp.finish.tones === 0 && pattern === 0) return [a[0], a[1], a[2]];
+  const p = sprinkleModel(tp, 0).getAttribute('position').array as Float32Array;
+  const span = patternSpan(tp);
+  const out: [number, number, number] = [0, 0, 0];
+  const c: [number, number, number] = [0, 0, 0];
+  const cut = 4;   // a face is looked at in this many rows of little triangles
+  const rows = pattern > 0 ? cut : 0;
+  for (const f of facesSeen(tp)) {
+    let on = 0;
+    for (let i = 0; i < rows; i++)
+      for (let j = 0; i + j < cut; j++) {
+        const u = (i + 1 / 3) / cut;
+        const v = (j + 1 / 3) / cut;
+        const o = f.first;
+        const x = p[o] * (1 - u - v) + p[o + 3] * u + p[o + 6] * v;
+        const y = p[o + 1] * (1 - u - v) + p[o + 4] * u + p[o + 7] * v;
+        if (patternAt(pattern, x / span, y / span)) on += 2 / (cut * (cut + 1));
+      }
+    faceColour(tp, a, f.tone, ground, c);
+    for (let k = 0; k < 3; k++) out[k] += f.share * (1 - on) * c[k];
+    if (on === 0) continue;
+    faceColour(tp, mark, f.tone, ground, c);
+    for (let k = 0; k < 3; k++) out[k] += f.share * on * c[k];
+  }
+  return out;
+}
+
+const LUM = [0.2126, 0.7152, 0.0722] as const;
+const lumOf = (c: readonly number[]): number => LUM[0] * c[0] + LUM[1] * c[1] + LUM[2] * c[2];
+
+/** How bright a face of a tone is against the mean of the whole piece (tonedMean), over the topping's colours. */
+export function toneShare(tp: ToppingDef, tone: number): number {
+  const ground = groundOf(tp);
+  const c: [number, number, number] = [0, 0, 0];
+  let face = 0;
+  let piece = 0;
+  for (const v of tp.variants) {
+    const a = sugared(linearRgb(v.color));
+    faceColour(tp, a, tone, ground, c);
+    face += lumOf(c);
+    piece += lumOf(tonedMean(tp, a, ground));
+  }
+  return face / piece;
 }
 
 /**
@@ -541,12 +925,12 @@ export function paintedShape(tp: ToppingDef): { a: number; b: number; h: number 
   const k = 4 - Math.PI;
   const b = p.a === 0 || top >= Math.PI * l * l ? Math.sqrt(top / Math.PI) : (4 * l - Math.sqrt(16 * l * l - 4 * k * top)) / (2 * k);
   // and as tall as makes the pieces it paints in front hide as much of the ground behind as the model does
-  // seen 12 degrees up, about where pieces are painted (donut.ts looks toward the eye for pieces within about
-  // 1.14 b of a point, over h cot E): h (1.27 a + 2.28 b) cot E = hides - top
+  // seen 12 degrees up, about where pieces are painted (donut.ts looks toward the eye for pieces within b of a
+  // point, over h cot E): h (1.27 a + 2 b) cot E = hides - top
   const a = p.a === 0 ? 0 : l - b;
   const e = FAR_ELEVATIONS.indexOf(12);
   const side = Math.max(0, o.hides[e] - o.top) * Math.tan((12 * Math.PI) / 180);
-  return { a, b, h: side / (1.27 * a + 2.28 * b) };
+  return { a, b, h: side / (1.27 * a + 2 * b) };
 }
 
 function paintedBase(tp: ToppingDef): { a: number; b: number; h: number } {
@@ -568,6 +952,73 @@ function paintedBase(tp: ToppingDef): { a: number; b: number; h: number } {
     case 'crystal':
       return { a: tp.length * 0.1, b: tp.length * 0.3, h: tp.thickness * 1.2 };
   }
+}
+
+/**
+ * A piece's shadow on the glaze, as the frosting draws it: the piece's outline from above, `foot` as wide where it stands and `top` less
+ * at its top, laid along the glaze away from the lamp. It is (`least` + `slope` times the lamp's slope) times as long as the piece is high:
+ * longer than the lamp would make it where that stands nearly overhead, shorter where it stands low, as it is what sets a piece down on
+ * the glaze and has to be seen. Its edge is `soft` metres wide at the foot and gets wider by `softer` for every metre up the piece.
+ */
+export const PIECE_SHADOW = { foot: 0.85, top: 0.1, least: 0.35, slope: 0.5, soft: 0.004, softer: 0.16 } as const;
+
+/**
+ * Where a piece touches the glaze it holds off the light from all round, whichever way the lamp stands: `most` of it at its foot, less
+ * and less as far out as `reach` times its height and `least` metres more. That dark line is what sets a piece down on the glaze.
+ */
+export const PIECE_TOUCH = { most: 0.5, reach: 0.75, least: 0.006 } as const;
+export const touchReach = (h: number): number => PIECE_TOUCH.least + PIECE_TOUCH.reach * h;
+/** ... as much as that where its foot is as dark as most pieces' are (FinishDef.foot), less where light gets under it. */
+export const touchMost = (tp: ToppingDef): number => PIECE_TOUCH.most * ((1 - tp.finish.foot) / 0.6);
+
+/**
+ * The glaze a piece's touch darkens, as if it were all dark there, square metres: the mean where pieces are too small to draw is
+ * exp(-n times this), n as many as EVENLY makes of them. (Its fall from the foot is a square; `TOUCH_SEEN` is fitted to pieces strewn as
+ * the grid strews them: tests/rules/shade.test.ts.)
+ */
+const TOUCH_SEEN = 0.98;
+export function touchOf(tp: ToppingDef): number {
+  const { a, b, h } = paintedShape(tp);
+  const w = touchReach(h);
+  return touchMost(tp) * TOUCH_SEEN * (((4 * a + 2 * Math.PI * b) * w) / 3 + (Math.PI * w * w) / 6);
+}
+
+/** How much glaze a piece's shadow darkens beyond what the piece covers, by its shape: per metre the shadow is long, in half lengths and radii of the piece, and besides, square metres. */
+const SHADES: Record<ToppingDef['shape'], readonly [perMetre: number, rim: number]> = {
+  jimmy: [1.24, 1.15e-4],
+  quin: [1.73, -4.9e-4],
+  bead: [1.89, -1.4e-4],
+  star: [1.88, -3.5e-4],
+  pearl: [1.58, -0.4e-4],
+  nut: [1.54, -0.8e-4],
+  curl: [1.2, 0.7e-4],
+  crystal: [1.52, 0.65e-4],
+  leaf: [1.52, -4.8e-4],
+};
+
+/**
+ * What the frosting has to know of a piece's shadow (PIECE_SHADOW): how high the piece is for that, metres; and how much glaze its shadow
+ * darkens beyond what the piece itself covers, square metres: per metre the shadow is long, and besides. That gives the mean where pieces
+ * are too small to draw. (Fitted to pieces strewn as the grid strews them: tests/rules/shade.test.ts.)
+ */
+export function shadeOf(tp: ToppingDef): { high: number; perMetre: number; rim: number } {
+  const { a, b } = paintedShape(tp);
+  const T = tp.thickness;
+  let high: number;
+  switch (tp.shape) {
+    case 'quin':
+    case 'star':
+      high = T + 0.45 * b;
+      break;
+    case 'leaf':
+    case 'curl':
+      high = 0.022;
+      break;
+    default:
+      high = T;
+  }
+  const [perMetre, rim] = SHADES[tp.shape];
+  return { high, perMetre: perMetre * (a + b), rim };
 }
 
 /** A model's outline: square metres from straight above and from the side (silhouette). */
@@ -719,6 +1170,19 @@ export function aboveAt(o: Outline, z: number): number {
   return o.above[k] + (o.above[k + 1] - o.above[k]) * (t - k);
 }
 
+/**
+ * How open a piece lies to the light at a height above the glaze (a share of its thickness): dark underneath, where it
+ * meets the glaze (`foot`: FinishDef.foot). In the near field's shader (field.ts) and in the far field's table (seenTable).
+ */
+const CONTACT_UP = 0.72;
+export const CONTACT_GLSL = /* glsl */ `
+float contactAt(float z, float foot) { return mix(foot, 1.0, smoothstep(0.0, ${CONTACT_UP.toFixed(4)}, z)); }
+`;
+export function contactAt(z: number, foot: number): number {
+  const t = Math.min(1, Math.max(0, z / CONTACT_UP));
+  return foot + (1 - foot) * t * t * (3 - 2 * t);
+}
+
 /** How a model's surface is seen from afar (surfaceOf): two kinds of face, each with its mean normal and contact shading. */
 export interface Seen {
   /** Share of what is seen that is tops (normals more than 45 degrees up). */
@@ -749,13 +1213,14 @@ export interface Seen {
  * The pieces in front: a ray toward the eye from height z on a piece passes the pieces standing within its
  * reach, n cot E times the side outline above z of ground, so it is clear with the chance
  * exp(-depth * share of the side outline above z), where depth = n * side * cot E (the far field's coverage).
+ *
+ * `foot`: how much of the light reaches where it meets the glaze (contactAt). `folded`: the model can hide parts of itself (foldsOver).
+ * `bright`: how bright a face of a tone is against the piece's mean colour, which counts with the contact shading: past many
+ * pieces only what stands highest is seen, and on a chopped nut that is the pale cut.
  */
-export function seenTable(geo: BufferGeometry, thickness: number, thin: boolean, outline: Outline, elevations: number[], depths: number[]): Seen[][] {
+export function seenTable(geo: BufferGeometry, thickness: number, foot: number, thin: boolean, outline: Outline, elevations: number[], depths: number[], folded = false, bright?: (tone: number) => number): Seen[][] {
   const p = geo.getAttribute('position').array as Float32Array;
-  const contact = (z: number): number => {
-    const t = Math.min(1, Math.max(0, z / (thickness * 0.7)));
-    return 0.55 + 0.45 * t * t * (3 - 2 * t);
-  };
+  const m = geo.getAttribute('normal').array as Float32Array;
   const E = elevations.length;
   const D = depths.length;
   // per elevation and depth: tops (weight, out, up, contact), sides (weight, out, across, up, contact)
@@ -780,7 +1245,20 @@ export function seenTable(geo: BufferGeometry, thickness: number, thin: boolean,
     nx /= area2;
     ny /= area2;
     nz /= area2;
-    const cz = contact(z);
+    // (what is seen of a face goes by where it is turned; how it is lit goes by its corners' normals, which are rounder)
+    let sx = 0;
+    let sy = 0;
+    let sz = 0;
+    let tone = 0;
+    for (let k = 0; k < 9; k += 3) {
+      const l = Math.hypot(m[i + k], m[i + k + 1], m[i + k + 2]) || 1;
+      tone += l / 3;
+      sx += m[i + k] / l;
+      sy += m[i + k + 1] / l;
+      sz += m[i + k + 2] / l;
+    }
+    const sl = Math.hypot(sx, sy, sz) || 1;
+    const cz = contactAt(z / thickness, foot) * (bright ? bright(tone) : 1);
     const above = aboveAt(outline, z);
     for (let d = 0; d < D; d++) clear[d] = Math.exp(-depths[d] * above) * area2;
     for (let k = 0; k < turns; k++) {
@@ -788,17 +1266,18 @@ export function seenTable(geo: BufferGeometry, thickness: number, thin: boolean,
       const hx = Math.cos(a);
       const hy = Math.sin(a);
       const out0 = nx * hx + ny * hy;
-      const across0 = Math.abs(-nx * hy + ny * hx);
+      const across0 = Math.abs(-sx * hy + sy * hx) / sl;
       for (let e = 0; e < E; e++) {
-        let out = out0;
-        let up = nz;
-        let nd = out * ce[e] + up * se[e];
+        let out = (sx * hx + sy * hy) / sl;
+        let up = sz / sl;
+        let nd = out0 * ce[e] + nz * se[e];
         if (nd < 0 && thin) {
           out = -out;
           up = -up;
           nd = -nd;
         }
         if (nd <= 0) continue;
+        if (folded) nd *= inSight(p, i, hx * ce[e], hy * ce[e], se[e]);
         const top = up > Math.SQRT1_2;
         for (let d = 0; d < D; d++) {
           const w = nd * clear[d];
@@ -848,6 +1327,13 @@ export function seenTable(geo: BufferGeometry, thickness: number, thin: boolean,
  */
 export const FAR_DEPTHS = [0, 1, 3, 7, 15, 31];
 
+/**
+ * How much more of the ground the pieces of an untouched donut hide than as many thrown down at random, for each of the grid's places
+ * that has one: they stand about evenly, one to a place, and not on each other. (Fitted by strewing them, seen from 2 to 34 degrees up:
+ * tests/rules/farlook.test.ts.)
+ */
+export const EVENLY = 0.42;
+
 /** The elevations, degrees, the far field's look of a piece is kept at (seenTable): closer together low down, where it changes most. */
 export const FAR_ELEVATIONS = [2, 6, 12, 24, 45, 90];
 
@@ -859,5 +1345,5 @@ export const FAR_ELEVATIONS = [2, 6, 12, 24, 45, 90];
 export function farLookOf(tp: ToppingDef): Outline & { seen: Seen[][] } {
   const o = farOutlineOf(tp);
   const elev = FAR_ELEVATIONS.map((e) => (Math.min(e, 89.9) * Math.PI) / 180);
-  return { ...o, seen: seenTable(sprinkleModel(tp, 0), tp.thickness, isThinShape(tp.shape), o, elev, FAR_DEPTHS) };
+  return { ...o, seen: seenTable(sprinkleModel(tp, -1), tp.thickness, tp.finish.foot, isThinShape(tp.shape), o, elev, FAR_DEPTHS, foldsOver(tp.shape), tp.finish.tones > 0 ? (t) => toneShare(tp, t) : undefined) };
 }

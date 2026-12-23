@@ -33,20 +33,22 @@ import {
   RawShaderMaterial,
   Sphere,
   Vector3,
+  Vector4,
   type IUniform,
 } from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { POPPING_CANDY, TOPPINGS } from '../content/toppings.ts';
+import { POPPING_CANDY, TOPPINGS, type FinishDef, type ToppingShape } from '../content/toppings.ts';
 import { WORLD_GEN, ZONES } from '../content/zones.ts';
 import { TAU, wrapPi } from '../sim/dmath.ts';
 import { DU, DV, GU_SHIFT, R_TUBE, TILES, TU, TU_SHIFT, TV, V_MAX, ringAt, surfacePoint, tileOfCell } from '../sim/geom.ts';
 import type { Sim } from '../sim/state.ts';
 import { candySlot, isCandyCell, type World } from '../sim/worldgen.ts';
 import { linearRgb } from './build.ts';
+import { CAST } from './castmap.ts';
 import { MESH_U, MESH_V } from './donut.ts';
 import { FIELD_FADE, GUST, HASH, HEADER, LIGHTING, SHEEN, TORUS } from './glsl.ts';
 import { PATTERN_GLSL } from './pattern.ts';
-import { CANDY_GRANULES, LOD_COUNT, buildCandyGeometry, buildSprinkleGeometry, isThinShape, patternSpan, wholeSprinkle } from './shapes.ts';
+import { CANDY_GRANULES, CONTACT_GLSL, LOD_COUNT, TONED_GLSL, ballOf, buildCandyGeometry, buildSprinkleGeometry, groundOf, isThinShape, patternSpan, sugared, wholeSprinkle } from './shapes.ts';
 import type { WorldTextures } from './worldtex.ts';
 
 export interface FieldQuality {
@@ -91,7 +93,8 @@ struct Placed { vec3 P; vec3 Tu; vec3 Tv; vec3 N; float rot; uint h; uint h2; };
 // The point of the ground mesh (flat facets, two triangles per tile) under a surface coordinate.
 Placed placeAt(float u, float v) {
   Placed pl;
-  float su = sin(u), cu = cos(u), sv = sin(v), cv = cos(v);
+  vec2 atU = cosSin(u), atV = cosSin(v);
+  float su = atU.y, cu = atU.x, sv = atV.y, cv = atV.x;
   pl.N = vec3(sv * cu, cv, sv * su);
   pl.Tu = vec3(-su, 0.0, cu);
   pl.Tv = vec3(cv * cu, -sv, cv * su);
@@ -133,6 +136,7 @@ ${PLACE}
 ${GUST}
 ${SHEEN}
 ${FIELD_FADE}
+${CAST}
 in vec3 position;
 in vec3 normal;
 in uint aSlot;
@@ -143,13 +147,17 @@ uniform float uVarPattern[6];
 uniform float uVarCount;
 uniform float uScale;
 uniform float uLift;
+uniform float uTop;            // the least layer it may have (the piece aimed at lies over all others)
+uniform vec2 uBall;            // a ball's radius and how high its middle is, metres (shapes.ts facingBall), or nothing
+uniform float uVary;           // how much one piece is longer and narrower than another (what is chopped, broken or torn)
+uniform vec3 uCamPos;
 uniform sampler2D uTileData;   // the tile flags (worldtex.ts): bit 2, its stragglers glow
-out vec3 vN;
-out vec3 vWorld;
+centroid out vec3 vN;
+centroid out vec3 vWorld;
 out vec3 vCol;
-out vec3 vLocal;
+centroid out vec3 vLocal;
 out float vPattern;
-out float vGlow;
+out float vGlow;          // above nothing: a straggler that glows; below: in a shadow, by how much of the lamp's light is kept from it
 out float vGust;
 out vec3 vSheen;          // light a colour wave passing over the piece adds (glsl.ts SHEEN), as on the glaze
 #ifdef CANDY
@@ -158,11 +166,14 @@ out float vSeed;
 void main() {
   Placed pl = placeSlot(aSlot);
   uint cell = aSlot >> 4u;
+  vec2 sp = slotPos(aSlot & 15u, pl.h);
+  vec2 at = vec2(float(cell & 4095u) + sp.x, float(cell >> 12u) + sp.y);
+  vec2 off = fieldDelta(at);
+  float far = length(off);
 #ifdef HANDOVER
   // Past its turn in the hand-over band the frosting draws this piece instead: nothing is left of it here.
   // (A sliver of overlap, so that rounding never leaves a piece to neither.)
-  vec2 sp0 = slotPos(aSlot & 15u, pl.h);
-  if (fadeTurn(pl.h2) < fieldFade(vec2(float(cell & 4095u) + sp0.x, float(cell >> 12u) + sp0.y)) - 0.002) {
+  if (fadeTurn(aSlot & 15u, pl.h2) < fadeAt(far) - 0.002) {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     return;
   }
@@ -171,8 +182,7 @@ void main() {
   // (donut.ts): the pieces along its rim and on its chevrons lit up, the rest paled where it is washed in.
   vGust = 0.0;
   if (uGustDir.z > 0.0) {
-    vec2 sp = slotPos(aSlot & 15u, pl.h);
-    vec2 ab = gustFrame(vec2(float(cell & 4095u) + sp.x, float(cell >> 12u) + sp.y));
+    vec2 ab = gustFrame(at);
     float L = uGust.w;
     if (ab.x >= 0.0 && ab.x <= L && abs(ab.y) <= uGust.z && ab.x >= uGustK.x) {
       float rim = min(min(ab.x, L - ab.x), uGust.z - abs(ab.y));
@@ -184,32 +194,52 @@ void main() {
   }
   vec4 td = texelFetch(uTileData, ivec2(int(cell & 4095u) >> 3, int(cell >> 12u) >> 3), 0);
   uint flags = uint(td.g * 255.0 + 0.5);
-  vGlow = (flags & 4u) != 0u ? 1.0 : 0.0;
+  // what stands about it keeps the lamp's light from it, as from the glaze it lies on (castmap.ts)
+  vec2 held = castAt(off, far);
+  vGlow = (flags & 4u) != 0u ? 1.0 : -held.r;
   vSheen = vec3(0.0);
-  if (uSheenN > 0) {
-    vec2 sp1 = slotPos(aSlot & 15u, pl.h);
-    vSheen = sheenAt(vec2(float(cell & 4095u) + sp1.x, float(cell >> 12u) + sp1.y), uint(td.r * 255.0 + 0.5), (flags & 2u) != 0u, true);
-  }
+  if (uSheenN > 0) vSheen = sheenAt(at, uint(td.r * 255.0 + 0.5), (flags & 2u) != 0u, true);
   float size = uScale * (0.9 + 0.2 * float(pl.h2 & 255u) / 255.0);
-  // A small random lean, so the pieces do not all lie perfectly flat.
-  float lean = (float((pl.h2 >> 8u) & 255u) / 255.0 - 0.5) * 0.3;
-  vec3 lp = position * size;
-  lp.z += lp.x * lean;
   float cr = cos(pl.rot), sr = sin(pl.rot);
-  vec2 xy = vec2(cr * lp.x - sr * lp.y, sr * lp.x + cr * lp.y);
-  vec3 world = pl.P + pl.Tu * xy.x + pl.Tv * xy.y + pl.N * (lp.z + uLift);
-  vec3 ln = normalize(vec3(normal.x - normal.z * lean, normal.y, normal.z + normal.x * lean));
-  vec2 nxy = vec2(cr * ln.x - sr * ln.y, sr * ln.x + cr * ln.y);
-  vN = pl.Tu * nxy.x + pl.Tv * nxy.y + pl.N * ln.z;
+  vec3 world;
+  if (uBall.x > 0.0) {
+    // the half of the ball that faces the eye
+    vec3 mid = pl.P + pl.N * (uBall.y * size + uLift);
+    vec3 fwd = normalize(uCamPos - mid);
+    vec3 rgt = normalize(cross(abs(dot(fwd, pl.Tu)) < 0.8 ? pl.Tu : pl.Tv, fwd));
+    vN = rgt * normal.x + cross(fwd, rgt) * normal.y + fwd * normal.z;
+    vec3 out3 = rgt * position.x + cross(fwd, rgt) * position.y + fwd * position.z;
+    world = mid + out3 * (uBall.x * size);
+    // where that is on the piece, for its pattern and how open it lies
+    vec2 xy = vec2(dot(out3, pl.Tu), dot(out3, pl.Tv));
+    vLocal = vec3(vec2(cr * xy.x + sr * xy.y, cr * xy.y - sr * xy.x) * uBall.x, uBall.y + uBall.x * dot(out3, pl.N));
+  } else {
+    // A small random lean, so the pieces do not all lie perfectly flat.
+    float lean = (float((pl.h2 >> 8u) & 255u) / 255.0 - 0.5) * 0.3;
+    float vary = 1.0 + uVary * (float((pl.h2 >> 16u) & 255u) / 127.5 - 1.0);
+    vec3 lp = position * vec3(vary, 1.0 / vary, 1.0) * size;
+    lp.z += lp.x * lean;
+    vec2 xy = vec2(cr * lp.x - sr * lp.y, sr * lp.x + cr * lp.y);
+    world = pl.P + pl.Tu * xy.x + pl.Tv * xy.y + pl.N * (lp.z + uLift);
+    vec3 ln = normalize(vec3((normal.x - normal.z * lean) / vary, normal.y * vary, normal.z + normal.x * lean));
+    vec2 nxy = vec2(cr * ln.x - sr * ln.y, sr * ln.x + cr * ln.y);
+    // (a corner's normal is as long as its face's tone, shapes.ts)
+    vN = (pl.Tu * nxy.x + pl.Tv * nxy.y + pl.N * ln.z) * length(normal);
+    vLocal = position;
+  }
   vWorld = world;
   int variant = int((slotRoll(pl.h) * uint(uVarCount + 0.5)) >> 8u);
-  vCol = uVar[variant];
+  vCol = uVar[variant] * (1.0 - 0.6 * held.g);
   vPattern = uVarPattern[variant];
-  vLocal = position;
 #ifdef CANDY
   vSeed = float(pl.h2 >> 16u) / 65535.0;
 #endif
-  gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
+  // Where two pieces meet, one lies over the other as a whole (glsl.ts, layerOf): its depth is that of a piece as much nearer the eye
+  // as its layer says.
+  vec4 eye = viewMatrix * vec4(world, 1.0);
+  gl_Position = projectionMatrix * eye;
+  float nearer = 1.0 - LAYER * max(layerOf(aSlot & 15u), uTop) / max(length(eye.xyz), 0.25);
+  gl_Position.z = (projectionMatrix * vec4(eye.xyz * nearer, 1.0)).z / nearer;
 }
 `;
 
@@ -244,18 +274,21 @@ vec3 candyFizz(vec3 n, int gi) {
 const FRAG = /* glsl */ `
 ${HEADER}
 ${LIGHTING}
-in vec3 vN;
-in vec3 vWorld;
+centroid in vec3 vN;
+centroid in vec3 vWorld;
 in vec3 vCol;
-in vec3 vLocal;
+centroid in vec3 vLocal;
 in float vPattern;
 in float vGlow;
 in float vGust;
 in vec3 vSheen;
 out vec4 fragColor;
-uniform float uGloss;
+uniform vec4 uFinish;     // what it is made of (toppings.ts): the glint, how narrow, the sheen, the room
+uniform vec4 uFinish2;    // ... light passing through, metal, pearl, tones of its own faces
 uniform vec3 uStraggler;     // the straggler glow on the pieces (x; y and z are the glaze's, donut.ts)
 uniform vec3 uStragglerCol;
+uniform vec4 uGround;     // the glaze it lies on (linear), and how clear it is
+uniform float uFoot;      // how much of the light reaches its foot (toppings.ts FinishDef)
 uniform vec4 uFlat;      // rgb + strength: outline shells are drawn in one flat colour
 uniform float uGlow;
 uniform vec2 uSize;      // length and thickness of the piece, metres
@@ -263,9 +296,16 @@ uniform float uSpan;     // the piece's extent along its length (model x), metre
 ${CANDY_GLSL}
 
 ${PATTERN_GLSL}
+${CONTACT_GLSL}
+${TONED_GLSL}
 
 void main() {
-  vec3 n = normalize(vN);
+  float tone = length(vN);
+  vec3 n = vN / max(tone, 1e-4);
+  // how far the face turns within this pixel (candyParts)
+  vec3 nx = dFdx(n);
+  vec3 ny = dFdy(n);
+  float rho = 1.0 - min(0.045 * (dot(nx, nx) + dot(ny, ny)), 0.4);
   if (!gl_FrontFacing) n = -n;
   vec3 V = normalize(uCamPos - vWorld);
   vec3 albedo = vCol;
@@ -278,9 +318,14 @@ void main() {
   vec2 pp = vLocal.xy / uSpan;
   vec2 pw = fwidth(pp);
   if (vPattern > 0.5) albedo = mix(albedo, patternMark(albedo), patternMask(vPattern, pp.x, pp.y, pw.x, pw.y));
-  // Darker where the piece meets the glaze.
-  float contact = mix(0.55, 1.0, smoothstep(0.0, uSize.y * 0.7, vLocal.z));
-  vec3 col = candyLight(albedo, n, V, uGloss, contact);
+  // (what is clear shows the glaze it lies on in its deep faces, the more the less colour it has of its own)
+  if (uFinish2.w > 0.5) {
+    float pale = min(albedo.r, min(albedo.g, albedo.b)) / max(max(albedo.r, max(albedo.g, albedo.b)), 1e-3);
+    albedo = mix(toned(albedo, tone, uFinish2.w), uGround.rgb, uGround.a * pale * max(1.0 - tone, 0.0));
+  }
+  vec3 kd, kb, ks;
+  candyParts(n, V, uFinish, uFinish2, 1.0 + min(vGlow, 0.0), contactAt(vLocal.z / uSize.y, uFoot), rho, kd, kb, ks);
+  vec3 col = albedo * kd + albedo * albedo * kb + ks;
   col += albedo * uGlow;
 #ifdef CANDY
   col += candyFizz(n, gi);
@@ -289,7 +334,7 @@ void main() {
   // a colour wave passing over (glsl.ts SHEEN): the same light as on the glaze about it
   col += vSheen;
   // a straggler lit from within: not shaded, as it gives light, and a little warmer
-  col = mix(col, albedo * 1.1 + uStragglerCol * 0.3, vGlow * uStraggler.x);
+  col = mix(col, albedo * 1.1 + uStragglerCol * 0.3, max(vGlow, 0.0) * uStraggler.x);
   // in the Fan Remote's swath: lit toward white, as the glaze under it is (donut.ts)
   col = mix(col, vec3(1.0), vGust * 0.85);
   col = applyFog(col, length(uCamPos - vWorld));
@@ -356,11 +401,15 @@ export function makeToppingAssets(shared: Record<string, IUniform>, hdr: boolean
       uVarCount: { value: tp.variants.length },
       uScale: { value: 1 },
       uLift: { value: 0 },
-      uGloss: { value: tp.gloss },
+      uTop: { value: 0 },
+      ...finishOf(tp.finish),
+      uGround: { value: [...groundOf(tp), tp.finish.clear] },
       uFlat: { value: [0, 0, 0, 0] },
       uGlow: { value: 0 },
       uSize: { value: [tp.length, tp.thickness] },
       uSpan: { value: patternSpan(tp) },
+      uBall: { value: ballOf(tp) },
+      uVary: { value: VARY[tp.shape] ?? 0 },
     };
     const material = new RawShaderMaterial({
       glslVersion: GLSL3,
@@ -376,6 +425,14 @@ export function makeToppingAssets(shared: Record<string, IUniform>, hdr: boolean
   return assets;
 }
 
+/** How much one piece is longer and narrower than another, by what they are: chopped, broken and torn things are no two alike. */
+const VARY: Partial<Record<ToppingShape, number>> = { nut: 0.16, crystal: 0.16, curl: 0.2, leaf: 0.18 };
+
+/** A finish as the shaders take it (glsl.ts, candyParts). */
+export function finishOf(f: FinishDef): { uFinish: { value: Vector4 }; uFinish2: { value: Vector4 }; uFoot: { value: number } } {
+  return { uFinish: { value: new Vector4(f.glint, f.sharp, f.sheen, f.room) }, uFinish2: { value: new Vector4(f.through, f.metal, f.pearl, f.tones) }, uFoot: { value: f.foot } };
+}
+
 function makeCandyAsset(shared: Record<string, IUniform>, hdr: boolean): ToppingAssets {
   const lods: BufferGeometry[] = [];
   for (let l = 0; l < LOD_COUNT; l++) lods.push(mergeVertices(buildCandyGeometry(l), 1e-5));
@@ -386,12 +443,16 @@ function makeCandyAsset(shared: Record<string, IUniform>, hdr: boolean): Topping
     uVarCount: { value: 1 },
     uScale: { value: 1 },
     uLift: { value: 0 },
-    uGloss: { value: POPPING_CANDY.gloss },
+    uTop: { value: 0 },
+    ...finishOf(POPPING_CANDY.finish),
+    uGround: { value: [0, 0, 0, 0] },
     uFlat: { value: [0, 0, 0, 0] },
     uGlow: { value: 0 },
     uSize: { value: [POPPING_CANDY.length, POPPING_CANDY.thickness] },
     uSpan: { value: POPPING_CANDY.length },
-    uCandy: { value: POPPING_CANDY.granules.map((h) => new Vector3(...linearRgb(h))) },
+    uBall: { value: [0, 0] },
+    uVary: { value: 0 },
+    uCandy: { value: POPPING_CANDY.granules.map((h) => new Vector3(...sugared(linearRgb(h)))) },
     uFizz: { value: 1 },
   };
   const material = new RawShaderMaterial({
@@ -420,7 +481,7 @@ export function setToppingColours(assets: ToppingAssets[], colourBlind: boolean,
     const vars = assets[i].uniforms.uVar.value as Vector3[];
     const pats = assets[i].uniforms.uVarPattern.value as number[];
     tp.variants.forEach((v, k) => {
-      const c = linearRgb(colourBlind ? v.safeColor : v.color);
+      const c = sugared(linearRgb(colourBlind ? v.safeColor : v.color));
       vars[k].set(c[0], c[1], c[2]);
       pats[k] = patterns ? v.pattern : 0;
     });
@@ -452,6 +513,10 @@ export class SprinkleField {
   private readonly pool: Record<(typeof GROUP)[number], Draw[]> = { 1: [], 2: [] };
   private lastU = 1e9;
   private lastV = 1e9;
+  /** Where the eye was when the levels of detail were last given out. */
+  private lastEye = 1e9;
+  private lastEyeV = 1e9;
+  private lastOver = 0;
   private readonly tmp = new Float64Array(3);
 
   constructor(assets: ToppingAssets[], tex: WorldTextures, quality: FieldQuality) {
@@ -488,7 +553,7 @@ export class SprinkleField {
     this.draws = 0;
   }
 
-  /** Level of detail by the distance to a tile's centre. */
+  /** Level of detail by the distance to a tile's centre (tileDist). */
   private lodFor(d: number): number {
     const q = this.q;
     return d < q.lod0 ? 0 : d < q.lod1 ? 1 : 2;
@@ -521,8 +586,11 @@ export class SprinkleField {
   /**
    * Bring the field up to date: tiles change level as the camera moves, and
    * tiles the simulation changed are rebuilt. Call before WorldTextures.sync.
+   * `camU`, `camV` is the field's middle, where the player stands. The eye is
+   * over it but behind the Glazier: `eyeU`, `eyeV` is where, and `over` the
+   * square of its height less the square of a standing player's, m^2.
    */
-  update(sim: Sim, camU: number, camV: number): void {
+  update(sim: Sim, camU: number, camV: number, eyeU: number, eyeV: number, over: number): void {
     const q = this.q;
     const tileLod = this.tileLod;
     this.atU = camU;
@@ -530,9 +598,13 @@ export class SprinkleField {
     const reach = q.radius + REACH_SPARE;
     const du0 = wrapPi(camU - this.lastU);
     const moved = Math.abs(du0) * ringAt(camV) + Math.abs(camV - this.lastV) * R_TUBE;
-    if (moved > 0.2) {
+    const turned = Math.abs(wrapPi(eyeU - this.lastEye)) * ringAt(eyeV) + Math.abs(eyeV - this.lastEyeV) * R_TUBE;
+    if (moved > 0.2 || turned > 0.2 || Math.abs(over - this.lastOver) > 0.5) {
       this.lastU = camU;
       this.lastV = camV;
+      this.lastEye = eyeU;
+      this.lastEyeV = eyeV;
+      this.lastOver = over;
       // 1. tiles already drawn: change level, or leave once wholly out of reach
       let n = 0;
       for (let i = 0; i < this.nActive; i++) {
@@ -541,7 +613,7 @@ export class SprinkleField {
           this.setLod(t, -1);
           continue;
         }
-        const d = this.tileDist(t, camU, camV);
+        const d = this.tileDist(t, eyeU, eyeV, over);
         const cur = tileLod[t];
         if (!(this.lodFor(d - HYST) <= cur && cur <= this.lodFor(d + HYST))) this.setLod(t, this.lodFor(d));
         this.active[n++] = t;
@@ -561,7 +633,7 @@ export class SprinkleField {
           const t = (j << TU_SHIFT) | i;
           if (tileLod[t] >= 0) continue;
           if (this.tileNear(t, camU, camV) >= reach || this.nActive >= this.active.length) continue;
-          this.setLod(t, this.lodFor(this.tileDist(t, camU, camV) + HYST));
+          this.setLod(t, this.lodFor(this.tileDist(t, eyeU, eyeV, over) + HYST));
           this.active[this.nActive++] = t;
         }
       }
@@ -581,12 +653,13 @@ export class SprinkleField {
     this.nDirty = 0;
   }
 
-  private tileDist(tile: number, camU: number, camV: number): number {
+  /** Metres from where a player would stand whose eye is as far from the tile's centre as this one. */
+  private tileDist(tile: number, eyeU: number, eyeV: number, over: number): number {
     const v = -V_MAX + ((tile >>> TU_SHIFT) * 8 + 4) * DV;
     const u = ((tile & (TU - 1)) * 8 + 4) * DU;
-    const dx = wrapPi(u - camU) * ringAt(0.5 * (v + camV));
-    const dy = (v - camV) * R_TUBE;
-    return Math.sqrt(dx * dx + dy * dy);
+    const dx = wrapPi(u - eyeU) * ringAt(0.5 * (v + eyeV));
+    const dy = (v - eyeV) * R_TUBE;
+    return Math.sqrt(Math.max(0, dx * dx + dy * dy + over));
   }
 
   /** Metres to the nearest point of a tile, measured as the shaders measure (FIELD_FADE). */
@@ -768,7 +841,8 @@ export class Highlight {
       geo.setIndex(a.whole.getIndex());
       geo.instanceCount = 0;
       const mk = (over: Record<string, IUniform>, side: typeof BackSide | typeof FrontSide | typeof DoubleSide): { mesh: Mesh; uniforms: Record<string, IUniform> } => {
-        const uniforms = { ...a.uniforms, ...over };
+        // (the model all round, not a ball's near half)
+        const uniforms = { ...a.uniforms, uBall: { value: [0, 0] }, uTop: { value: 4 }, ...over };
         const mat = new RawShaderMaterial({
           glslVersion: GLSL3,
           vertexShader: VERT,

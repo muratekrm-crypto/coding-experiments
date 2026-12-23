@@ -110,6 +110,7 @@ out vec4 fragColor;
 uniform sampler2D uSrc;
 uniform int uTaps;
 uniform vec2 uRadius;
+const float MOST = 0.9;   // no light on the figure is stronger than this (packed: four times white)
 void main() {
   vec2 st = vAt * 0.5 + 0.5;
   vec4 sum = vec4(0.0);
@@ -121,7 +122,10 @@ void main() {
     float a = float(i) * 2.39996323;
     vec4 c = textureLod(uSrc, st + vec2(cos(a), sin(a)) * sqrt(k) * uRadius, lod);
     float w = 0.9 + 0.2 * k;
-    sum += vec4(unpacked(c.rgb / max(c.a, 1e-3)) * c.a, c.a) * w;
+    // (Where hardly anything covers a texel, its colour is a step or two of the eight bits over another step or two: how
+    // those are rounded is the browser's own and the graphics chip's, and a colour rounded up to white and past it came
+    // out hundreds of times as bright as the figure, a rim of sparks round the head.)
+    sum += vec4(unpacked(min(c.rgb / max(c.a, 1e-3), MOST)) * c.a, c.a) * w;
     wsum += w;
   }
   fragColor = vec4(packed(sum.rgb / max(sum.a, 1e-4)), sum.a / wsum);

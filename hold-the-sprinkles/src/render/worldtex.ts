@@ -18,9 +18,11 @@
 //             its stragglers glow).
 //   zoneField 2048 x 512, R8 with mipmaps: the zones blended across their boundaries, a zone coordinate per
 //             quarter tile (zoneblend.ts), made once per world. The frosting's colour is read from it.
-//   palette   8 x 16, sRGB: row = zone id, column = variant colour, and in alpha
+//   palette   17 x 16, sRGB: row = zone id, column = variant colour, and in alpha
 //             the colour-blind pattern times PATTERN_STEP (pattern.ts; 0 when the
-//             option is off); column 7 is the variants' mean colour.
+//             option is off); columns 7 to 9 are two colours and their shares that
+//             stand for all of them (twoFor), 10 their mean, 11 to 16 the variants
+//             again, all four with the patterns' marks mixed in.
 //   candy     4096 x 1024, R8UI: 1 + the slot of each cell's piece of popping
 //             candy, 0 where there is none. Fixed for a world: sent once.
 
@@ -38,7 +40,7 @@ import {
   UnsignedByteType,
   type WebGLRenderer,
 } from 'three';
-import { TOPPINGS } from '../content/toppings.ts';
+import { TOPPINGS, type ToppingDef } from '../content/toppings.ts';
 import { WORLD_GEN, ZONES } from '../content/zones.ts';
 import { popcount16 } from '../sim/hash.ts';
 import { GU, GU_SHIFT, GV, TILES, TU, TU_SHIFT, TV, slotHash, slotRoll, variantOfRoll } from '../sim/geom.ts';
@@ -46,13 +48,48 @@ import type { Sim } from '../sim/state.ts';
 import { candySlot, isCandyCell, type World } from '../sim/worldgen.ts';
 import { saw } from '../platform/sights.ts';
 import { linearRgb } from './build.ts';
-import { PATTERN_STEP, patternCover, patternMark } from './pattern.ts';
-import { candyFarColour } from './shapes.ts';
+import { PATTERN_STEP, patternMark } from './pattern.ts';
+import { candyFarColour, groundOf, sugared, tonedMean } from './shapes.ts';
 import { FIELD_H, FIELD_W, zoneFieldBytes } from './zoneblend.ts';
 
 export const TILE_FLAG_INSTANCED = 1;
 export const TILE_FLAG_DONE = 2;
 export const TILE_FLAG_GLOW = 4;
+
+/** Columns of the palette texture, and where in it the two colours that stand for all are, the mean, and each variant's with its pattern's mark mixed in. */
+export const PALETTE_W = 17;
+export const PALETTE_TWO = 7;
+export const PALETTE_ALL = 10;
+export const PALETTE_OWN = 11;
+
+/**
+ * Two values and the share of the second that have the mean, the spread and the lean (the first three moments) of these
+ * values with these shares. What the screen makes of a mix of colours is not what it makes of their mean, and a far pixel
+ * on Low has to show the first (donut.ts, screenMix): worked out on these two, for red, green and blue each, it comes
+ * within a level or so of going through every colour a zone has.
+ */
+export function twoFor(x: readonly number[], share: readonly number[]): [number, number, number] {
+  let mean = 0;
+  for (let i = 0; i < x.length; i++) mean += x[i] * share[i];
+  let v = 0;
+  let c = 0;
+  for (let i = 0; i < x.length; i++) {
+    const d = x[i] - mean;
+    v += d * d * share[i];
+    c += d * d * d * share[i];
+  }
+  if (v < 1e-9) return [mean, mean, 0.5];
+  const s = Math.sqrt(v);
+  const a = c / (2 * v * s);
+  const b = Math.sqrt(1 + a * a);
+  return [mean + s * (a - b), mean + s * (a + b), 0.5 * (1 - a / b)];
+}
+
+/**
+ * How far apart a mark and the rest of its piece still are on the screen where the frosting stops drawing pieces one by one: a piece is a
+ * pixel or two there, and most of those show something of both (about half the spread is left on nuts and jimmies twenty metres off).
+ */
+const MARK_APART = 0.67;
 
 /**
  * Whether tile t's stragglers glow when every tile with `share` or less of its
@@ -94,9 +131,18 @@ const SRGB_LUT = (() => {
 })();
 
 /**
+ * A variant's colour (linear) as a piece of it comes to over all its faces (shapes.ts tonedMean): what the far field paints it in. With
+ * `marked` its pattern's mark is on it: far off a piece is a pixel or two.
+ */
+function farColour(tp: ToppingDef, i: number, colourBlind: boolean, marked: boolean): [number, number, number] {
+  const v = tp.variants[i];
+  const c = sugared(linearRgb(colourBlind ? v.safeColor : v.color));
+  return tonedMean(tp, c, groundOf(tp), patternMark(c), marked ? v.pattern : 0);
+}
+
+/**
  * The colours a piece is drawn in far off, linear: per zone (row) and variant (6 per row), as the near
- * field draws it, and in colour-blind mode with its pattern's mark counted in the share of its top it
- * covers.
+ * field draws it, and in colour-blind mode with its pattern's mark on it.
  */
 export function pieceColours(colourBlind: boolean, patterns: boolean): { cols: Float32Array; n: Uint8Array } {
   const cols = new Float32Array((ZONES.length + 1) * 18);
@@ -104,12 +150,7 @@ export function pieceColours(colourBlind: boolean, patterns: boolean): { cols: F
   for (let z = 1; z <= ZONES.length; z++) {
     const tp = TOPPINGS[ZONES[z - 1].topping];
     n[z] = tp.variants.length;
-    tp.variants.forEach((v, i) => {
-      const lin = linearRgb(colourBlind ? v.safeColor : v.color);
-      const mark = patternMark(lin);
-      const k = patternCover(patterns ? v.pattern : 0);
-      for (let c = 0; c < 3; c++) cols[z * 18 + i * 3 + c] = lin[c] * (1 - k) + mark[c] * k;
-    });
+    for (let i = 0; i < n[z]; i++) cols.set(farColour(tp, i, colourBlind, patterns), z * 18 + i * 3);
   }
   return { cols, n };
 }
@@ -190,7 +231,7 @@ export class WorldTextures {
   private piecesSim: Sim | null = null;
   private readonly piecesRem = new Uint16Array(GU * GV);
   private readonly dataBytes = new Uint8Array(TILES * 4);
-  private readonly paletteBytes = new Uint8Array(8 * 16 * 4);
+  private readonly paletteBytes = new Uint8Array(PALETTE_W * 16 * 4);
   private readonly sortBuf = new Int32Array(TILES);
   private linDirty = false;
   private dataDirty = false;
@@ -218,7 +259,7 @@ export class WorldTextures {
     this.tileData.magFilter = NearestFilter;
     this.tileData.minFilter = NearestFilter;
     this.tileData.wrapS = RepeatWrapping;
-    this.palette = new DataTexture(this.paletteBytes, 8, 16, RGBAFormat, UnsignedByteType);
+    this.palette = new DataTexture(this.paletteBytes, PALETTE_W, 16, RGBAFormat, UnsignedByteType);
     this.palette.colorSpace = SRGBColorSpace;
     this.palette.magFilter = NearestFilter;
     this.palette.minFilter = NearestFilter;
@@ -309,22 +350,32 @@ export class WorldTextures {
     b.fill(0);
     for (let z = 1; z <= ZONES.length; z++) {
       const tp = TOPPINGS[ZONES[z - 1].topping];
-      const mean = [0, 0, 0];
-      for (let i = 0; i < tp.variants.length; i++) {
-        const hex = colourBlind ? tp.variants[i].safeColor : tp.variants[i].color;
-        const [r, g, bl] = hexBytes(hex);
-        const o = (z * 8 + i) * 4;
-        b[o] = r;
-        b[o + 1] = g;
-        b[o + 2] = bl;
+      const put = (at: number, x: number, c: number): void => {
+        b[at + c] = SRGB_LUT[Math.round(Math.min(1, Math.max(0, x)) * SRGB_STEPS)];
+      };
+      const n = tp.variants.length;
+      const lins = tp.variants.map((_, i) => farColour(tp, i, colourBlind, false));
+      lins.forEach((lin, i) => {
+        const o = (z * PALETTE_W + i) * 4;
+        lin.forEach((x, c) => put(o, x, c));
         b[o + 3] = (patterns ? tp.variants[i].pattern : 0) * PATTERN_STEP;
-        linearRgb(hex).forEach((x, c) => (mean[c] += x / tp.variants.length));
+      });
+      // the variants again with their marks mixed in, their mean, and the two that stand for all of them
+      // (a mark and the rest of its piece count as two)
+      const cols = tp.variants.map((_, i) => farColour(tp, i, colourBlind, patterns));
+      const marks = tp.variants.map((v) => tonedMean(tp, patternMark(sugared(linearRgb(colourBlind ? v.safeColor : v.color))), groundOf(tp)));
+      for (let c = 0; c < 3; c++) {
+        const x: number[] = [];
+        const share: number[] = [];
+        cols.forEach((col, i) => {
+          put((z * PALETTE_W + PALETTE_OWN + i) * 4, col[c], c);
+          const k = patterns && tp.variants[i].pattern > 0 ? Math.min(1, Math.max(0, (lins[i][c] - col[c]) / (lins[i][c] - marks[i][c] || 1))) : 0;
+          x.push(col[c] + (lins[i][c] - col[c]) * MARK_APART, col[c] + (marks[i][c] - col[c]) * MARK_APART);
+          share.push((1 - k) / n, k / n);
+        });
+        put((z * PALETTE_W + PALETTE_ALL) * 4, cols.reduce((t, col) => t + col[c] / n, 0), c);
+        twoFor(x, share).forEach((y, i) => put((z * PALETTE_W + PALETTE_TWO + i) * 4, y, c));
       }
-      // column 7: the variants' mean colour (linear light, without the patterns), what a piece's colour
-      // stands out from in the far field's grain (donut.ts)
-      const o = (z * 8 + 7) * 4;
-      for (let c = 0; c < 3; c++) b[o + c] = SRGB_LUT[Math.round(Math.min(1, mean[c]) * SRGB_STEPS)];
-      b[o + 3] = 255;
     }
     this.palette.needsUpdate = true;
     const next = pieceColours(colourBlind, patterns);
@@ -338,7 +389,7 @@ export class WorldTextures {
   /** For tests: the variants whose palette entry carries a pattern. */
   patternsInPalette(): number {
     let n = 0;
-    for (let z = 1; z <= ZONES.length; z++) for (let i = 0; i < 7; i++) if (this.paletteBytes[(z * 8 + i) * 4 + 3] > 0) n++;
+    for (let z = 1; z <= ZONES.length; z++) for (let i = 0; i < 7; i++) if (this.paletteBytes[(z * PALETTE_W + i) * 4 + 3] > 0) n++;
     return n;
   }
 

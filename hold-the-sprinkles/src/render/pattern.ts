@@ -65,6 +65,12 @@ const f = (x: number): string => {
 /** A band's edge at an end of the piece is carried past it, so that nothing of the end is left unmarked. */
 const edge = (x: number): number => (x <= -0.5 ? -1 : x >= 0.5 ? 1 : x);
 
+/** Whether a pattern marks this point of a piece: x along it, -0.5 to 0.5 from end to end, s across it (patternMask, seen from no distance). */
+export function patternAt(id: number, x: number, s: number): boolean {
+  const p = PATTERNS[id];
+  return (p.along && s >= 0) || p.across.some(([a, b]) => x >= edge(a) && x < edge(b));
+}
+
 /**
  * GLSL (ES 3.00): `float patternMask(float id, float x, float s, float wx, float ws)`, how much of a pixel the
  * mark covers, filtered over the pixel's footprint (wx along x, ws along s: what fwidth gives, or the painted

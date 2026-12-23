@@ -47,18 +47,32 @@ const float CELL_H = ${f(R_TUBE * DV)};
 const float PI = 3.141592653589793;
 const float TAU = 6.283185307179586;
 
+// An angle's cosine and sine, to four ten-millionths. The graphics chip's own may be off by 5 in 10,000 as its standard has it, and are by 2 in
+// 10,000 where this was measured: on a ring of 170 m that draws a sprinkle 3 cm from where the rules have it and the reticle looks for it.
+vec2 cosSin(float a) {
+  float q = floor(a * 0.63661977 + 0.5);   // the nearest quarter turn; r, what the angle is past it
+  float r = a - q * 1.57079633;
+  float rr = r * r;
+  float s = r + r * rr * (-1.6666654611e-1 + rr * (8.3321608736e-3 - 1.9515295891e-4 * rr));
+  float c = 1.0 - 0.5 * rr + rr * rr * (4.1666645683e-2 + rr * (-1.3887316255e-3 + 2.4433157118e-5 * rr));
+  int turn = int(q) & 3;
+  vec2 at = (turn & 1) == 1 ? vec2(-s, c) : vec2(c, s);
+  return (turn & 2) == 2 ? -at : at;
+}
 vec3 torusPos(float u, float v, float h) {
-  float sv = sin(v);
-  float ring = R_MAJOR + (R_TUBE + h) * sv;
-  return vec3(ring * cos(u), (R_TUBE + h) * cos(v), ring * sin(u));
+  vec2 cu = cosSin(u);
+  vec2 cv = cosSin(v);
+  float ring = R_MAJOR + (R_TUBE + h) * cv.y;
+  return vec3(ring * cu.x, (R_TUBE + h) * cv.x, ring * cu.y);
 }
 vec3 torusNormal(float u, float v) {
-  float sv = sin(v);
-  return vec3(sv * cos(u), cos(v), sv * sin(u));
+  vec2 cu = cosSin(u);
+  vec2 cv = cosSin(v);
+  return vec3(cv.y * cu.x, cv.x, cv.y * cu.y);
 }
 // Tangent along +u, tangent along +v.
-vec3 torusTu(float u) { return vec3(-sin(u), 0.0, cos(u)); }
-vec3 torusTv(float u, float v) { float cv = cos(v); return vec3(cv * cos(u), -sin(v), cv * sin(u)); }
+vec3 torusTu(float u) { vec2 cu = cosSin(u); return vec3(-cu.y, 0.0, cu.x); }
+vec3 torusTv(float u, float v) { vec2 cu = cosSin(u); vec2 cv = cosSin(v); return vec3(cv.x * cu.x, -cv.y, cv.x * cu.y); }
 `;
 
 export const HASH = /* glsl */ `
@@ -110,20 +124,26 @@ float vnoise(vec2 p) {
 export const FIELD_FADE = /* glsl */ `
 uniform vec4 uFieldAt;   // the field's centre (cell x, cell y), where the band starts and where it ends (metres)
 
-// Metres from the field's centre to a point (cell coordinates), round the ring at the ring's radius midway.
-float fieldDist(vec2 c) {
+// From the field's centre to a point (cell coordinates), metres along u and v, round the ring at the ring's radius midway.
+vec2 fieldDelta(vec2 c) {
   float du = c.x - uFieldAt.x;
   du -= GU * round(du / GU);
   float vm = -V_MAX + 0.5 * (c.y + uFieldAt.y) * DV;
-  return length(vec2(du * (R_MAJOR + R_TUBE * sin(vm)) * DU, (c.y - uFieldAt.y) * CELL_H));
+  return vec2(du * (R_MAJOR + R_TUBE * sin(vm)) * DU, (c.y - uFieldAt.y) * CELL_H);
 }
+float fieldDist(vec2 c) { return length(fieldDelta(c)); }
 // 0 before the band, 1 past it, and between: the share of the pieces there that the frosting draws.
-float fieldFade(vec2 c) {
-  return clamp((fieldDist(c) - uFieldAt.z) / max(uFieldAt.w - uFieldAt.z, 1e-3), 0.0, 1.0);
-}
-// A piece's turn in the band, 0..1, from its second hash (h2 = hash32(h ^ 0x68bc21eb), field.ts): it is
-// geometry while the fade is below its turn, and the frosting's from there on.
-float fadeTurn(uint h2) { return float(h2 >> 16u) * (1.0 / 65536.0); }
+float fadeAt(float far) { return clamp((far - uFieldAt.z) / max(uFieldAt.w - uFieldAt.z, 1e-3), 0.0, 1.0); }
+float fieldFade(vec2 c) { return fadeAt(fieldDist(c)); }
+// Where pieces overlap one lies over the other as a whole: 0 lowest, 3 highest, by the place in the lattice, so that no two side
+// by side are alike. (Those of one height would cut through each other in ragged lines.) A layer counts as LAYER metres nearer the
+// eye, and only for what hides what: every piece is drawn where it lies.
+const float LAYER = 0.012;
+float layerOf(uint slot) { return float((slot & 1u) | ((slot >> 1u) & 2u)); }
+// A piece's turn in the band, 0..1, from its layer and its second hash (h2 = hash32(h ^ 0x68bc21eb), field.ts): it is
+// geometry while the fade is below its turn, and the frosting's from there on. The lowest layer goes over first: what is
+// still geometry lies over all the frosting draws, as it should.
+float fadeTurn(uint slot, uint h2) { return (layerOf(slot) + float(h2 >> 16u) * (1.0 / 65536.0)) * 0.25; }
 `;
 
 /**
@@ -411,16 +431,18 @@ vec3 envColorFrom(vec3 p, vec3 d, float rough) {
 vec3 envColor(vec3 d, float rough) { return envColorFrom(uCamPos, d, rough); }
 vec3 envColor(vec3 d) { return envColor(d, 0.0); }
 
-// The light falling on a surface facing n (world normal), without its shadows. Weights in rig.ts.
-vec3 diffuseLight(vec3 n) {
+// The light falling on a surface facing n (world normal), with this share of the lamp's light reaching it. Weights in rig.ts.
+vec3 diffuseShaded(vec3 n, float lamp) {
   float kl = dot(n, uKeyDir);
   float kw = clamp(kl * 0.5 + 0.5, 0.0, 1.0);
-  float key = mix(max(kl, 0.0), kw * kw, KEY_WRAP);
+  float key = mix(max(kl, 0.0), kw * kw, KEY_WRAP) * lamp;
   float fd = dot(n, uFillDir);
   float fl = max(fd * (1.0 - FILL_BASE) + FILL_BASE, 0.0);
   vec3 around = uRoomLight[0] + uRoomLight[1] * n.y + uRoomLight[2] * n.z + uRoomLight[3] * n.x;
   return uKeyCol * key + uFillCol * (fl * FILL_W) + around * AMBIENT_W + uNeon * (max(fd, 0.0) * NEON_W);
 }
+// ... with nothing in the lamp's way.
+vec3 diffuseLight(vec3 n) { return diffuseShaded(n, 1.0); }
 
 // A normalised Blinn-Phong lobe: shininess from about 8 (a broad sheen) to a few hundred (a glint).
 float specTerm(vec3 n, vec3 v, vec3 l, float shininess) {
@@ -433,35 +455,43 @@ float fresnel(float f0, float ndv) {
   return f0 + (1.0 - f0) * pow5(1.0 - ndv);
 }
 
-// Candy: a sugar shell over a coloured body. Saturated colour that keeps itself on the shaded side,
-// a broad soft sheen from the lamps and a small glint, and the room in its shell at a grazing look.
-// The pieces in the near field (field.ts) and the pieces painted on the glaze (donut.ts) are both lit
-// here, so nothing changes where one hands over to the other. The far field lights many faces at once with
-// their mean normal: rho is how closely they keep to it (the length of their mean, 1 for one face), and the
-// glints widen as they spread (Toksvig), keeping their light: a round piece glints somewhere whatever its turn.
+// Candy (finish.ts says what each topping is made of): a coloured body that light goes into and comes out of further on,
+// under a clear skin that shows the lamp, small and bright, and a thin rim of the room at a grazing look. White stays in those two: the
+// soft sheen round the glint is light that has been in the candy, in the candy's own colour, or it would lie on it as a veil. The pieces
+// of the near field (field.ts) and those the frosting draws (donut.ts) are both lit here, so nothing changes where one hands
+// over to the other. The far field lights many faces at once with their mean normal: rho is how closely they keep to it (the
+// length of their mean, 1 for one face), and the lamp's glint widens and dims as they spread (Toksvig), keeping its light: a
+// round piece glints somewhere whatever its turn. A near piece does the same for how far its face turns within a pixel, or
+// its glint would be a row of dots.
+//   k: how bright the glint is, how narrow (an exponent), the sheen round it, how much of the room it shows head-on
+//   g: how much light passes through; 1 for metal (what it reflects takes its colour); a coat of pearl; (field.ts) face tones
+//   lamp: the share of the lamp's light that reaches it; contact: how open it lies to all light
+const vec3 PEARL_FACE = vec3(1.06, 1.02, 0.96);
+const vec3 PEARL_EDGE = vec3(0.92, 0.55, 0.66);
+const vec3 METAL_DEEP = vec3(0.5, 0.365, 0.235);
+const vec3 METAL_LIT = vec3(1.55, 1.5, 1.4);
 float spreadShine(float s, float rho) { return s * rho / (rho + s * (1.0 - rho)); }
 // The light in parts, for an albedo a: a * kd + a * a * kb + ks (so one set of faces can light many colours).
-void candyParts(vec3 n, vec3 V, float gloss, float contact, float rho, out vec3 kd, out vec3 kb, out vec3 ks) {
-  kd = diffuseLight(n) * contact;
-  // light that went into the candy and came out coloured: the shaded side keeps its colour
-  float back = 1.0 - max(dot(n, uKeyDir), 0.0);
-  kb = uKeyCol * (0.2 * back) * contact;
+void candyParts(vec3 n, vec3 V, vec4 k, vec4 g, float lamp, float contact, float rho, out vec3 kd, out vec3 kb, out vec3 ks) {
+  kb = uKeyCol * (g.x * lamp * contact * (1.0 - max(dot(n, uKeyDir), 0.0)));
   float ndv = max(dot(n, V), 0.0);
-  float fr = fresnel(0.04, ndv);
-  // a sheen close round where the lamp is, and the lamp itself, small and bright: the rest of the piece keeps its colour
-  ks = uKeyCol * specTerm(n, V, uKeyDir, spreadShine(mix(60.0, 160.0, gloss), rho)) * (0.02 + 0.06 * gloss) * contact;
-  ks += uKeyCol * specTerm(n, V, uKeyDir, spreadShine(420.0, rho)) * gloss * 0.45 * contact;
-  ks += uFillCol * specTerm(n, V, uFillDir, spreadShine(mix(40.0, 120.0, gloss), rho)) * gloss * 0.04;
-  // a piece is a few pixels across: the room's outline, the window and the lamp overhead are all it shows
-  ks += envLite(reflect(-V, n), 1.0 - gloss * 0.7) * fr * (0.07 + 0.18 * gloss) * contact;
-}
-vec3 candyLightSpread(vec3 albedo, vec3 n, vec3 V, float gloss, float contact, float rho) {
-  vec3 kd, kb, ks;
-  candyParts(n, V, gloss, contact, rho, kd, kb, ks);
-  return albedo * kd + albedo * albedo * kb + ks;
-}
-vec3 candyLight(vec3 albedo, vec3 n, vec3 V, float gloss, float contact) {
-  return candyLightSpread(albedo, n, V, gloss, contact, 1.0);
+  float nh = max(dot(n, normalize(uKeyDir + V)), 0.0);
+  float s = spreadShine(k.y, rho);
+  float nh2 = nh * nh;
+  float nh4 = nh2 * nh2;
+  vec3 r = reflect(-V, n);
+  // (a piece is a few pixels across: the room's outline and the lamp are all it shows, the wider the more ways its faces are turned)
+  vec3 coat = envLite(r, min(0.6 + 1.5 * (1.0 - rho), 1.5)) * (k.w + 0.12 * pow5(1.0 - ndv));
+  // metal shows the bright half of the room and the dark one, and little between (faces turned many ways: some of each). What is dark in
+  // it is seen in its own folds, twice over, and comes out warmer, not greyer
+  float mixed = 3.0 * (1.0 - rho);
+  float bright = smoothstep(-0.3 - mixed, 1.0 + mixed, dot(r, uKeyDir));
+  coat *= mix(vec3(1.0), mix(METAL_DEEP, METAL_LIT, bright * bright), g.y);
+  coat = (coat + uKeyCol * (k.x * power(nh, s) * (s / k.y) * lamp)) * contact;
+  // pearl: its own colour where it faces the eye, a deep rose toward its edge
+  vec3 body = diffuseShaded(n, lamp) * mix(vec3(1.0), mix(PEARL_EDGE, PEARL_FACE, sqrt(ndv)), g.z);
+  kd = (body * (1.0 - 0.8 * g.y) + uKeyCol * (k.z * nh4 * nh4 * lamp)) * contact + coat * g.y;
+  ks = coat * (1.0 - g.y);
 }
 
 vec3 applyFog(vec3 col, float dist) {

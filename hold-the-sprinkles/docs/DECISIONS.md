@@ -8101,3 +8101,197 @@ Numbered, newest last. One or two sentences of reasoning each.
     keeps its place, so nothing jumps (`tests/e2e/hudlayout.spec.ts`).
   - *Rejected:* a scale of degrees or points of the compass to fill it: the donut has neither, and neither
     would tell a player anything.
+- **D494. Every thing's shadow has the thing's shape, and a test holds it (main session, at the merge of
+  M7-22 and M7-23; ART-011).**
+  - *Why.* The shadows of what stands on the glaze are drawn as a few rounded boxes each
+    (`src/render/castmap.ts`). The new models of the same things were made beside that, so the boxes still
+    belonged to the old ones: laid over the models' true shadows from four sides, up to 16% of either lay
+    more than 8 cm outside the other (the busbot, the pail at the Pass).
+  - *What.* The boxes were fitted to the new models (a search over their numbers against the models' own
+    triangles) and rounded by hand: every thing is within 5% now, most within 2%. The Glazier's two exhaust
+    pipes, the thin lower bar of the ticket rail and each check that hangs on it cast theirs too.
+  - *Held by* `tests/rules/castmap.test.ts`: each model against its boxes, so that a model changed without
+    its shadow fails, and the boxes of the fullest donut the rules allow (183; the list holds 192).
+    `HTS_AGREE=1` prints the figures.
+- **D495. The shader test counts a program at the first question three.js asks of it (main session;
+  TECH-049's neighbour, `tests/e2e/shaders.spec.ts`).**
+  - *Why.* It counted a program as ready once its uniforms had been asked for one by one. The shadows'
+    picture is drawn by a program that has none, so nothing was asked, and the test called it one that was
+    still to be made in play (39 linked, 38 asked), though it had been linked and used behind the title.
+  - *What.* It counts the question every program gets, how many uniforms it has (`ACTIVE_UNIFORMS`). The
+    check is as strict as before: a program first used in play still fails it.
+- **D496. The wear on painted edges never repeats (main session, at the same merge).**
+  - *Why.* The detail of painted metal and of wood repeats every hand's breadth (`src/render/surface.ts`),
+    and where paint is worn through on an edge the same chip stood there again and again: three alike side
+    by side on the hood of the Glazier, rows of teeth on a busbot's shoulder.
+  - *What.* How far the wear has gone comes and goes along the edge, never in step with the detail (`gone`
+    in `src/render/solid.ts`): two sines a pixel, no second read of the texture.
+- **D497. No light on the figure at Table 7 counts as stronger than four times white (main session, at the
+  same merge).**
+  - *Why.* In Firefox and in Safari's engine the customer's head and shoulders had a rim of bright specks at
+    High. The blur of the figure's picture divides a texel's colour by how much of it is covered; where
+    hardly anything is, both are a step or two of eight bits, and how the smaller copies of a picture round
+    those is up to the browser and the graphics chip. A colour rounded up to white and past it is read back
+    as hundreds of times as bright. Chrome's software rendering here happens to round the other way; a real
+    graphics chip could have shown the specks in Chrome too.
+  - *What.* A cap on what one tap of the blur may bring (`MOST` in `src/render/seven.ts`). Looked at in all
+    three engines: the specks are gone, and Chrome's picture of the figure is the same to the last pixel.
+- **D498. Where sprinkles overlap, one lies whole over the other (main session, at the same merge;
+  ART-011).**
+  - *Why.* All pieces lay at one height, and where two met they cut through each other along a ragged line:
+    round confetti with bites out of it, jimmies with specks where they cross. It had always been so; on the
+    wet new candy it was the one thing that still looked cheap from close by.
+  - *What.* Every piece has one of four layers, by its place in the lattice, so that no two side by side
+    share one (`layerOf` in `src/render/glsl.ts`). A layer counts as 1.2 cm nearer the eye (`LAYER`), and
+    only for what hides what: nothing floats, nothing moves, and the outline of the one on top is whole. The
+    frosting paints the pieces that are not modelled by the same layers, their sides included (`leaves` and
+    `topAt` in `src/render/donut.ts`), and in the band where one picture hands over to the other the lowest
+    layer goes first, so no piece changes places with its neighbour there. The piece aimed at lies over all
+    others.
+  - *Held by* the test of the next decision.
+- **D499. Things are placed on the donut with the game's own sine and cosine, not the graphics chip's (main
+  session, at the same merge; ART-011, TOOL-003).**
+  - *Why.* The test of the overlaps would not agree with the picture, and the reason was a fault nobody had
+    seen: the sprinkles were drawn up to 3.7 cm, half a sprinkle, from where the rules and the crosshair
+    have them. A graphics chip's `sin` and `cos` are only roughly right (the WebGL standard allows it; the
+    driver here is off by 2 parts in 10,000, which is 3 cm at 170 m), and everything the shaders placed on
+    the donut was placed with them.
+  - *What.* `cosSin` in `src/render/glsl.ts` works both out with polynomials, right to 4 parts in 10,000,000
+    on every chip, and `torusPos`, `torusNormal`, `torusTu`, `torusTv` and the pieces' own placing use it.
+    The sines a pixel asks for a direction only are still the chip's.
+  - *Held by* a test in `tests/e2e/glaze.spec.ts`, 'sprinkles are drawn where the rules have them, and where
+    two overlap one lies whole over the other, near and painted alike': pixels inside the outlines the rules
+    give, two toppings, modelled and painted. Where one round confetto lies, its colour is seen in 92.9% of
+    its pixels near and 99.8% painted (43 and 44% before); where two overlap, the higher one in 96.0 and
+    98.3%, the same one near and painted in 96.2%. For the small jimmies 98.6, 99.5, 95.2, 89.7 and 91.6%.
+- **D500. A colour at the rim of a sliver stops at nothing (main session, at the same merge; D481).**
+  - *Why.* `tests/e2e/numbers.spec.ts` found one pixel of the party with less light than none. At the rim of
+    a very thin triangle a pixel's middle can lie outside it, and what is worked out between the corners
+    runs on past them: a dark corner beside a light one gives a colour below nothing.
+  - *What.* The solid models' colour is held at nothing there, as how open they lie already was
+    (`src/render/solid.ts`).
+- **D501. A piece's level of detail goes by how far the eye is from it, on the Glazier too (main session, at
+  the same merge; TECH-047).**
+  - *Why.* Job M7-23 looked for the densest view from behind the Glazier, which the budget test never had,
+    and found up to 1.54 million triangles of the 1.2 allowed; it had been so since the Glazier was made.
+    The three levels of detail of the sprinkles were given out by the distance from the player, but behind
+    the Glazier the camera stands some seven metres off: it saw every finely modelled piece at once, from
+    too far to tell, and the pieces right under the camera were the coarse ones.
+  - *What.* The level goes by how far the eye is (`tileDist` in `src/render/field.ts`); where the near field
+    lies still goes by the player. On foot nothing changes, to the last triangle. In a search of 220 looks
+    and 90 climbs from behind the Glazier the densest view went from 1,390,307 triangles to 933,517; on foot
+    each of the ten densest stayed as it was.
+  - *Held by* `tests/e2e/budgets.spec.ts`, which now looks from behind the Glazier as well: in every zone
+    the reference player comes to with it, and four hours in with everything out: at most 968,231 triangles
+    there, 1,014,670 in all (budget 1.2 million), with 134 draw calls and 127,001 pieces.
+- **D502. The lip along the edge of work runs round every corner, and the light on it is one line (main
+  session, at the same merge; ART-011).**
+  - *Why.* The gallery's picture of Last Call, looked at in full size, had three small faults. The lip was
+    bitten off square at two of the four corners of whatever is left: whether an edge is near was asked at
+    two points, both on one diagonal. Eight to ten metres off, the light mirrored along the lip's foot broke
+    into a row of dots: the lip leans right over under a single pixel there, and only what its middle
+    mirrors was taken. And the knurled grip of the tweezers sparkled, its grid being finer than three
+    pixels.
+  - *What.* In `src/render/donut.ts` four points are asked, one toward each corner; the strip of the lip
+    that a pixel sees is taken in four parts, each mirrors the room as it leans (`lipLean`), and the lamp's
+    highlight on it is as much wider. The grip's detail is read one step softer (`soft` in `WAYS`,
+    `src/render/solid.ts`).
+  - *Held by* a test in `tests/e2e/glaze.spec.ts`, 'the lip along the edge of work runs round every corner
+    of what is left': four tiles left alone, seen from each corner with and without them. The lip reaches
+    27, 27, 25 and 27 cm out from the four corners; before it was 27, 0, 0 and 27.
+- **D503. Candy is lit as what it is made of, by one piece of shader near and far (M7, job M7-22,
+  2026-12-23; ART-001, ART-011; amends D274, builds on D364).**
+  - *Why.* The user asked for better graphics (D468), and all ten toppings looked like clay.
+  - *What.* Each topping has a finish (`FinishDef` in `src/content/toppings.ts`): the lamp's glint, the
+    sheen round it, how much of the room it shows, light passing through, metal, pearl, clearness.
+    `candyParts` in `src/render/glsl.ts` lights modelled, painted and far pieces with it. White stays in the
+    glint and a thin rim; the sheen has the candy's own colour. The palette's strength on High is within 1%
+    of the build before, and 10% and 4% more in zones 8 and 9.
+  - *Models.* Tablets with rounded rims, nuts with a cut face, faceted crystals, crumpled leaf
+    (`src/render/shapes.ts`). A ball is the half that faces the eye: 32, 24 and 4 triangles, rounder than
+    the 90 and 20 before.
+  - *Tried and dropped.* A white sheen (it lay on the candy as a veil); jimmies that show 0.7% of the room
+    (their orange fell to 89.8% of its colour, and 90 is the least allowed; now 0.4%).
+- **D504. Every piece has a shadow away from the lamp and a dark line where it touches the glaze (M7, job
+  M7-22; ART-001, ART-002; keeps D363).**
+  - *Why.* A dark blur lay all round each piece, so nothing showed where the lamp hangs.
+  - *What.* The frosting lays the piece's outline away from the lamp (`PIECE_SHADOW`) and darkens the glaze
+    at its foot (`PIECE_TOUCH`). Where pieces are too small to draw, formulas put both into the mean.
+  - *Not true to the lamp.* The shadow is longer than a real one where the lamp hangs overhead and shorter
+    where it stands low, because its job is to set the piece down.
+  - *Held by* `tests/rules/shade.test.ts`, three tests.
+- **D505. What stands on the glaze casts its shadow through one small picture (M7, job M7-22; ART-002).**
+  - *Why.* Things stood on round smudges or on nothing, and seemed to float.
+  - *What.* In `src/render/castmap.ts` a thing is a few upright boxes with rounded corners. One draw call
+    puts them into a 384 x 384 picture of the glaze from above, only when something has moved. It is 2 cm a
+    texel at the feet and 1 m at twenty metres. Frosting and pieces look it up once each. No box beyond 90 m
+    is drawn.
+  - *Rejected.* Shadow maps, which draw the scene again.
+  - *What it costs.* Nothing measurable (Low, covered ground: 566 ms a frame with it, 575 without, in
+    software).
+- **D506. The edge of work is a smooth lip, worked out from the pieces left about it (M7, job M7-22;
+  ART-004; amends D274's edge).**
+  - *Why.* It was a flat pale strip in half-metre steps, the tiles' own.
+  - *What.* `edgeOfWork` in `src/render/donut.ts` smooths the count of pieces left over 4 x 4 texels, once
+    over single cells and once over blocks of two, and joins the two lines. The glaze rises to the line in a
+    rounded bank 11 cm wide.
+  - *Tried and dropped.* The graphics chip's own smoothing (it keeps only eight bits between texels, and the
+    highlight ran in steps); a line drawn only where fewer pieces are left (`WORK_NONE` 0.75 instead of
+    0.92: 3 to 4% cheaper on Low and the same in 14 views, but small first strokes might lose their lip; not
+    proved, so not taken).
+  - *Held by* `tests/e2e/glaze.spec.ts` 'the edge of work is a smooth line, no staircase of tiles'.
+- **D507. Clean glaze shows the room in its own colour, and old beds only as a hint (M7, job M7-22; ART-004,
+  ART-010; amends D485).**
+  - *Why.* Cream walls lay over violet glaze like milk.
+  - *What.* A wall makes the glaze a little lighter, mostly in the glaze's own colour. Only lights (lamps,
+    neon, window panes) lie on it in the room's colour. How far cleaned glaze is from its own colour: zone 1
+    3.9 dE; zone 8 at most 4.6 (9.6 by day before); zone 10 at most 13.7 (34.0 before).
+  - *Beds.* One place in eight that has lost its piece shows a bed, nearly closed. Deeper beds were tried:
+    the glaze looked dented and cracked.
+- **D508. Drips and dough are made once, at the start (M7, job M7-22; WLD-003).**
+  - *What.* `src/render/crust.ts` makes the drip line, with round-ended fingers, and a sponge tile with
+    pores and crumbs, in about 53 ms. The shader worked out nine noises a pixel for them before. The plate
+    has the donut's shadow, a green band, a red line and crumbs.
+  - *Tried and dropped.* A tile with lighter and darker patches: seen across the hole it repeated and looked
+    woven.
+- **D509. From afar the donut has form, not grain (M7, job M7-22; ART-011, WLD-021, WLD-030; builds on D341,
+  D362, D364, D367).**
+  - *Why.* From above it was coloured static with stair-stepped zones and no light and shade.
+  - *What.* From 24 to 44 m pieces and tiles stop being told apart. The count still comes from the grid,
+    over nine pieces' ground at least, and the zones flow into each other. From 55 to 190 m the lamp lights
+    the Pass's side and the hole lies in shade. Modelled pieces give way to painted ones as the camera rises
+    from 8 to 18 m.
+  - *How far candy is reckoned.* Checked against strewn pieces, which lie more evenly than chance would have
+    them (`EVENLY` in `src/render/shapes.ts`): `tests/rules/farlook.test.ts`. On Low two colours stand in
+    for a zone's mix (`twoFor`).
+  - *Held by* `tests/e2e/glaze.spec.ts` 'the whole donut from above is no static', on Low and on High.
+- **D510. The frosting works out only what shows (M7, job M7-22).**
+  - *Why.* On the test preset the new look first cost 20 to 29% more on covered ground, long views and clean
+    glaze, and 7% more at the edge.
+  - *What.* Shadows, looks, dough and drips are worked out behind branches. A processor that draws skips a
+    branch only when no pixel of a group of four takes it. No picture changed: 35 views against the build
+    before, on Low and High.
+  - *Tried and dropped.* A shorter strip loop, and leaving out the edge's middle level: no measurable gain.
+- **D511. The machines, the crew and the giant's hands are modelled things, made by turns behind the title
+  (M7, job M7-23, 2026-12-23; TOOL-009, CREW-001 to CREW-004, ART-007, END-006).**
+  - *What.* The Glazier is a round diner cart with a glass hopper, lamps and a grille; its driver has a
+    face, an apron and a paper hat. A busbot is a waiter with a screen for a face and a tray. Inlets and
+    posts show candy behind glass. Each of the giant's hands is one skin, netted from a blended distance
+    field, with furrows and nails laid on. The party's cake, balloons and plaques, the mug and the housefly
+    are made anew too. Positions, sizes and reach in the rules are unchanged.
+  - *The figure.* The driver and the steering wheel are one mesh, bent in the vertex shader: separate limbs
+    would show their joints and cost a draw each. From the seat the wheel is drawn by itself, rounder. The
+    figure gives way to 0.08 where it stands before the aim, not 0.12, because a rounder figure hides more.
+  - *Glass.* Clear glass uses the program of what gives way before the eye, so there is no new shader to
+    compile.
+  - *Near and far.* The nearest unit of a kind is drawn in full and the others as one merged, simpler mesh.
+    Ants are models to 14 m, at most 348 of them; beyond that they are painted, and drawn stouter with
+    distance, so that a lane still reads at ten metres.
+  - *Making.* The models are made behind the title, one a frame, the great ones in pieces of a few
+    milliseconds; what play needs sooner is made at once (`src/render/making.ts`). The plaques' plates are
+    made once and shown by index, not rebuilt.
+  - *Comfort.* Reduced motion stills the sway. The deck's lamps blink in two halves every 0.45 s, and stand
+    steady with reduced flashing. Trained flies part round the line of sight and vanish close to the eye.
+  - *Rules for models, held by* `tests/rules/crewmodels.test.ts`: no triangle's corners look opposite ways,
+    and no part is drawn in further than its corners are round. Both showed as faults here first.
+  - *Rejected.* Rebuilding the plate's hand for each size (a matrix does it); drawing every ant as a model.

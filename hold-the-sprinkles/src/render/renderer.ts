@@ -6,6 +6,7 @@ import { Color, Group, Matrix4, Mesh, PerspectiveCamera, Scene, Texture, Vector2
 import { coldTimeline } from '../content/coldopen.ts';
 import { DAYLIGHT } from '../content/daylight.ts';
 import { FEEDBACK } from '../content/feedback.ts';
+import { PASS_PROPS } from '../content/pass.ts';
 import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_VAC } from '../content/tools.ts';
 import { TOPPINGS } from '../content/toppings.ts';
 import { ZONES } from '../content/zones.ts';
@@ -13,7 +14,7 @@ import type { Settings } from '../platform/settings.ts';
 import { saw } from '../platform/sights.ts';
 import { wrapPi } from '../sim/dmath.ts';
 import type { GustPlan } from '../sim/fan.ts';
-import { DU, DV, GU, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint, tileAt, tileOfCell, uvOfPoint } from '../sim/geom.ts';
+import { DU, DV, EYE_HEIGHT, GU, GU_MASK, GU_SHIFT, R_MAJOR, R_TUBE, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint, tileAt, tileOfCell, uvOfPoint } from '../sim/geom.ts';
 import type { PlaceKind } from '../sim/place.ts';
 import { starsFree } from '../sim/stars.ts';
 import { BTN_USE, SRC_FAN, SRC_FLIES, SRC_FLIES_PARKED, SRC_POSTS, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
@@ -22,6 +23,7 @@ import { candySlot } from '../sim/worldgen.ts';
 import { makeBackdrop, type Backdrop } from './backdrop.ts';
 import { CustomerClock } from './customer.ts';
 import { Beacons } from './beacons.ts';
+import { CAST_DECK, CAST_DRIVER, CAST_GLAZIER, CAST_PLAYER, CAST_PROPS, CastMap } from './castmap.ts';
 import { linearRgb } from './build.ts';
 import { DaylightClock, lightShare } from './daylight.ts';
 import { PostFx, type PostQuality } from './post.ts';
@@ -32,7 +34,7 @@ import { nightOf } from './diner.ts';
 import { Room, STEPS, type RoomQuality } from './room.ts';
 import { TableSeven, type SevenQuality } from './seven.ts';
 import { SPOT, SpotlightClock } from './spotlight.ts';
-import { BLOB_SLOTS, makeDonut, type DonutUniforms } from './donut.ts';
+import { makeDonut, type DonutUniforms } from './donut.ts';
 import { Highlight, SprinkleField, makeToppingAssets, pieceAsset, setCandyFizz, setToppingColours, type FieldQuality, type ToppingAssets } from './field.ts';
 import { Effects, FLAG_MOUTH, POST_FLIGHT, POST_MOUTHS, POUR_PIECES_PER_FRAME, SWARM_FLIGHT, SWARM_MOUTH, VAC_FLIGHT, WIND_ALPHA, WIND_ALPHA_CALM, pourWidth } from './fx.ts';
 import { BLAST_RATE, BURST_RATE, BURST_SIZE, POP_FX_RANGE, Rate, RateCap, SPARKS_PER_POP, SPARK_RATE, SPARK_WIDTH, blastAzimuth, inBlast, type Planned } from './pops.ts';
@@ -42,9 +44,10 @@ import { Juice } from './juice.ts';
 import { Sheens } from './sheen.ts';
 import { GlossTrail } from './trail.ts';
 import { LaneGuide } from './lanes.ts';
-import { CHUTE_MOUTH, PLACED_INLET_MOUTH, buildPass, makePassMeshes, newPassLive } from './pass.ts';
-import { PLACED_BLOBS, POST_MOUTH, Placed, standAt } from './placed.ts';
+import { CHUTE_MOUTH, PLACED_INLET_MOUTH, RAIL_CHECK, buildPass, makePassMeshes, newPassLive, railPlace } from './pass.ts';
+import { POST_MOUTH, Placed, standAt } from './placed.ts';
 import { FindsView, type FindsFrame } from './finds.ts';
+import { Making } from './making.ts';
 import { MomentsView, type DripView, type FlyPose, type MomentsFrame } from './moments.ts';
 import { EndingView } from './ending.ts';
 import { ColdOpenView, coldCamera, newColdPose, type ColdView } from './coldopen.ts';
@@ -333,6 +336,8 @@ const GUST_REACH_RING = 0.4;
 const FAN_IDLE = 0.5;
 const FAN_GUST = 14;
 const FAN_DECAY = 0.45;
+/** How high the camera is over the glaze when the modelled pieces begin to give way to painted ones, and when the last has, metres. */
+const FIELD_HEIGHT = [8, 18];
 const FAN_BLUR = [2.2, 4.4];
 const FAN_BLUR_CALM = [1.0, 2.2];
 /** Sparks are this bright with reduced flashing (1 without), and a little narrower; there are no bursts. */
@@ -369,6 +374,8 @@ export class GameRenderer {
   readonly moments: MomentsView;
   /** The ending: the giant hand that takes the plate, and the room while the plate is up. */
   readonly ending: EndingView;
+  /** The machines', the crew's and the giant's models that wait for their turn to be made (making.ts). */
+  private readonly making = new Making();
   /** The plaques earned on the board at the Pass, and the Staff Party's decorations. */
   readonly party: PartyView;
   /** A new shift's cold open: the order printing on the rail and its stamp. */
@@ -408,6 +415,8 @@ export class GameRenderer {
   readonly atlas = new SignAtlas();
   /** What the checks hanging on the Pass rail show; redrawn when the rules' rail changes. */
   private readonly passLive = newPassLive();
+  /** How far along the rail each of its checks hangs (for their shadows). */
+  private readonly railAt = Array.from({ length: this.passLive.rail.length + 1 }, (_, i) => railPlace(i, this.passLive.rail.length + 1).y);
   readonly stats: RenderStats = { calls: 0, triangles: 0, instances: 0, fieldDraws: 0, rebuilds: 0, uploads: 0, texels: 0, cpuMs: 0, postPasses: 0, postFrames: 0, postBytes: 0, postTilt: 0 };
   /** Bloom, the tilt-shift and the tone curve after the frame is drawn (not on Low or the test preset). */
   readonly post: PostFx;
@@ -417,6 +426,8 @@ export class GameRenderer {
   outlined = 0;
   /** The Supply Locker's lamp is lit this frame. */
   lampLit = false;
+  /** The eye behind the Glazier (view.third above 0): over which spot, and the square of its height less the square of a standing player's. */
+  private readonly eyeBack = { u: 0, v: 0, over: 0 };
   /** For tests: how far the camera sits from the eye this frame, metres (0 in the seat, several behind the Glazier). */
   camAway = 0;
   /** Where the fan's gust would land on screen this frame (fanPointOnScreen). */
@@ -487,13 +498,12 @@ export class GameRenderer {
   /** Per entry of the frame's removals (sim.fx): 1 + the near pop whose blast took it, 255 for a pop too far to draw, 0 for none. */
   private readonly blastOf = new Uint8Array(4096);
   private lost = false;
-  /** Shadow slots the Pass props use; placed things take the rest. */
-  private passBlobs = 0;
-  private readonly blobTmp = new Float64Array(PLACED_BLOBS * 3);
+  /** The shadows of what stands on the glaze (castmap.ts). */
+  private readonly casts = new CastMap();
   private readonly feet = new Matrix4();
   /** What the frame hands to its parts, made once and filled again every frame (nothing is made per frame here: job M7-10). */
-  private readonly glazierPose: GlazierPose = { u: 0, v: 0, yaw: 0, deckWidth: 0, fill: 0, driver: false, speed: 0, calm: 0, shake: 0, time: 0, see: null };
-  private readonly findsFrame: FindsFrame = { cam: this.camAt, fwd: this.fwd, up: this.up, reduceFlashing: false, reducedMotion: false };
+  private readonly glazierPose: GlazierPose = { u: 0, v: 0, yaw: 0, deckWidth: 0, fill: 0, driver: false, speed: 0, calm: 0, shake: 0, steady: false, time: 0, see: null };
+  private readonly findsFrame: FindsFrame = { cam: this.camAt, fwd: this.fwd, up: this.up, reduceFlashing: false, reducedMotion: false, casts: this.casts };
   private readonly momentsFrame: MomentsFrame = { playerU: 0, playerV: 0, time: 0 };
   private readonly handMotion: HandMotion = {
     speed: 0,
@@ -550,7 +560,7 @@ export class GameRenderer {
     this.shared = lightRig();
     this.room = new Room(this.gl);
     this.seven = new TableSeven(this.gl);
-    Object.assign(this.shared, this.room.uniforms, this.seven.uniforms);
+    Object.assign(this.shared, this.room.uniforms, this.seven.uniforms, this.casts.uniforms);
     this.harmonics = { reflect: this.shared.uRoomShine.value as Float32Array, light: this.shared.uRoomLight.value as Float32Array };
     this.post = new PostFx(this.gl, this.shared, opts.antialias);
     this.tex = new WorldTextures(this.gl);
@@ -579,17 +589,17 @@ export class GameRenderer {
     this.fx = new Effects(this.assets, this.shared, false);
     this.juice = new Juice(this.fx, sheens, trail, this.shared, false);
     this.hand = new Hand(this.shared, false);
-    this.placed = new Placed(this.shared, false);
+    this.placed = new Placed(this.shared, false, this.making);
     this.finds = new FindsView(this.shared, false);
-    this.moments = new MomentsView(this.shared, this.donut, false);
-    this.ending = new EndingView(this.shared, false);
-    this.party = new PartyView(this.shared, false);
+    this.moments = new MomentsView(this.shared, this.donut, false, this.making);
+    this.ending = new EndingView(this.shared, false, this.making);
+    this.party = new PartyView(this.shared, false, this.making);
     this.coldOpen = new ColdOpenView(this.shared);
     this.tunnel = new TunnelView(this.shared);
     this.keyBase = (this.shared.uKeyCol.value as Vector3).clone();
-    this.glazier = new GlazierView(this.shared, false);
-    this.crew = new CrewView(this.shared, false);
-    this.swarm = new SwarmView(this.shared, this.fx.uCamRight, this.fx.uCamUp, false);
+    this.glazier = new GlazierView(this.shared, false, this.making);
+    this.crew = new CrewView(this.shared, false, this.making);
+    this.swarm = new SwarmView(this.shared, this.fx.uCamRight, this.fx.uCamUp, false, this.making);
     this.backdrop = makeBackdrop(this.shared, false);
     this.beacons = new Beacons(this.shared, linearRgb(STRAGGLER_GLOW), false);
 
@@ -623,6 +633,7 @@ export class GameRenderer {
       this.post.dispose();
       this.room.letGo();
       this.seven.letGo();
+      this.casts.letGo();
     });
   }
 
@@ -665,13 +676,6 @@ export class GameRenderer {
       m.renderOrder = 0;
       this.scene.add(m);
     }
-    const blobs = this.donut.uBlob.value as Vector4[];
-    this.passBlobs = Math.min(BLOB_SLOTS, model.blobs.length);
-    for (let i = 0; i < blobs.length; i++) {
-      if (i < this.passBlobs) blobs[i].copy(model.blobs[i]);
-      else blobs[i].set(0, 0, 1, 0);
-    }
-    this.donut.uBlobCount.value = this.passBlobs;
     this.lanes.reset();
     this.atlas.redraw();
     this.settle(sim);
@@ -769,6 +773,7 @@ export class GameRenderer {
     for (const a of this.assets) kinds.set(a.material, [new Mesh(a.lods[0], a.material), this.camera, this.scene]);
     // (the diner's picture is drawn outside the frame: with the first one here, and again whenever its light changes)
     for (const m of [...this.room.drawsWith(), ...this.seven.drawsWith()]) kinds.set(m.material as Material, [m, this.camera, this.scene]);
+    kinds.set(this.casts.mesh.material as Material, [this.casts.mesh, this.casts.camera, this.casts.scene]);
     for (const [scene, camera] of [[this.scene, this.camera], [this.hand.scene, this.hand.camera], [this.tunnel.scene, this.camera]] as const) {
       scene.traverse((o) => {
         const m = o as Mesh;
@@ -794,6 +799,7 @@ export class GameRenderer {
   /** The title is gone: the detail of the surfaces, still being made if the title was up for a few frames only, is finished now. */
   begin(): void {
     finishGrain();
+    this.making.begin();
   }
 
   /** Redraw the text on signs (fonts arrived, or the language changed). */
@@ -1599,6 +1605,11 @@ export class GameRenderer {
       }
       const k = view.third * view.third * (3 - 2 * view.third);
       at.set(_p[0] + (x - _p[0]) * k, _p[1] + (y - _p[1]) * k, _p[2] + (z - _p[2]) * k);
+      uvOfPoint(at.x, at.y, at.z, _uv);
+      surfacePoint(_uv[0], _uv[1], 0, _s);
+      this.eyeBack.u = _uv[0];
+      this.eyeBack.v = _uv[1];
+      this.eyeBack.over = (at.x - _s[0]) ** 2 + (at.y - _s[1]) ** 2 + (at.z - _s[2]) ** 2 - EYE_HEIGHT * EYE_HEIGHT;
     }
     this.camAway = Math.hypot(at.x - _p[0], at.y - _p[1], at.z - _p[2]);
     if (view.trip === 2) this.zipCamera(view);
@@ -1765,8 +1776,18 @@ export class GameRenderer {
     // past the middle of the hole, the zipline's rider has the pieces round the far anchor made ready
     const over = view.trip === 2 && view.tripT > 0.5;
     const held = this.fieldHeld?.at;
-    this.field.update(sim, held ? held[0] : over ? view.tripU : view.u, held ? held[1] : over ? view.tripV : view.v);
-    (this.shared.uFieldAt.value as Vector4).set(this.field.atU / DU, (this.field.atV + V_MAX) / DV, this.field.bandFrom, this.field.bandTo);
+    const midU = held ? held[0] : over ? view.tripU : view.u;
+    const midV = held ? held[1] : over ? view.tripV : view.v;
+    // (the levels of detail go by how far the eye is, the field itself by where the player is)
+    const back = !held && !over && view.third > 0 && view.cold === null ? this.eyeBack : null;
+    this.field.update(sim, midU, midV, back ? back.u : midU, back ? back.v : midV, back ? back.over : 0);
+    // (from high over the glaze, in the opening flight, a modelled piece is less than a pixel and only glitters: they go over into the
+    // painted ones as the camera rises, the farthest first)
+    const eye = this.shared.uCamPos.value as Vector3;
+    const out = Math.sqrt(eye.x * eye.x + eye.z * eye.z) - R_MAJOR;
+    const near = held ? 1 : Math.min(1, Math.max(0, (FIELD_HEIGHT[1] - (Math.sqrt(out * out + eye.y * eye.y) - R_TUBE)) / (FIELD_HEIGHT[1] - FIELD_HEIGHT[0])));
+    this.field.group.visible = near > 0;
+    (this.shared.uFieldAt.value as Vector4).set(this.field.atU / DU, (this.field.atV + V_MAX) / DV, this.field.bandFrom * near, this.field.bandTo * near);
     // the world's textures are sent again whole when the context comes back (restore)
     if (!this.lost) this.tex.sync(sim);
     // stragglers glow where the tile flags say, swelling slowly
@@ -1858,6 +1879,7 @@ export class GameRenderer {
       g.speed = Math.abs(p.rideV);
       g.calm = this.reducedMotion ? 1 : 0;
       g.shake = this.shake.factor;
+      g.steady = this.reduceFlashing;
       g.time = this.time;
       g.see = this.fanPointOnScreen(view);
       this.glazier.update(g);
@@ -1873,13 +1895,18 @@ export class GameRenderer {
       guideS.x = 0;
     }
 
-    // What the player placed, the ant trails, the busbots, and soft shadows under the nearest of them.
+    // What the player placed, the ant trails, the finds, the busbots, and the shadows of all that stands on the glaze
+    // (their picture has its middle where the near field has its own: the shaders look both up from there).
+    const casts = this.casts;
+    casts.begin(midU, midV);
+    this.castStill(sim, view, riding);
+    this.placed.calm = this.reducedMotion;
     this.placed.update(sim, dt);
+    this.placed.casts(sim, casts);
     this.findsFrame.reduceFlashing = this.reduceFlashing;
     this.findsFrame.reducedMotion = this.reducedMotion;
     this.finds.update(sim, dt, this.findsFrame);
-    this.crew.update(sim, dt, this.placed.extraBlobs);
-    if (riding) this.placed.extraBlobs.add(view.u, view.v, 0.9);
+    this.crew.update(sim, dt, casts, view.u, view.v, this.reducedMotion, this.placed.fed);
     // the small moments: the mug and its drip, the housefly and its shadow; the light dims while the mug is overhead
     const mf = this.momentsFrame;
     mf.playerU = view.u;
@@ -1887,7 +1914,7 @@ export class GameRenderer {
     mf.time = this.time;
     this.moments.update(view.drip, view.fly, dt, mf);
     const flyShadow = this.moments.flyShadow(view.fly);
-    if (flyShadow > 0) this.placed.extraBlobs.add(view.fly.u, view.fly.v, flyShadow);
+    if (flyShadow > 0) casts.box(view.fly.u, view.fly.v, 1, 0, 0, 0, flyShadow, flyShadow, flyShadow, view.fly.h, view.fly.h + 0.05, 0.9);
     const spotFrom = this.spot.k;
     const spotMoved = this.spot.update(sim, view.u, view.v, dt);
     if (spotFrom === 0 && this.spot.k > 0) saw('spotlight');
@@ -1896,14 +1923,6 @@ export class GameRenderer {
     this.under.update(sim.world, view.u, view.v);
     this.beacons.update(sim, dt, this.reduceFlashing);
     (this.shared.uKeyCol.value as Vector3).copy(this.keyBase).multiplyScalar(1 - this.moments.dim);
-    const nb = this.placed.nearest(sim, view.u, view.v, this.blobTmp);
-    const blobs = this.donut.uBlob.value as Vector4[];
-    const room = Math.min(nb, BLOB_SLOTS - this.passBlobs);
-    for (let i = 0; i < room; i++) {
-      const b = this.blobTmp;
-      blobs[this.passBlobs + i].set(cellX(b[i * 3]), cellY(b[i * 3 + 1]), b[i * 3 + 2], 0.38);
-    }
-    this.donut.uBlobCount.value = this.passBlobs + room;
 
     // Effects: the pouch sits at the hip, a little to the right.
     surfaceFrame(view.u, view.v, _f);
@@ -1967,6 +1986,7 @@ export class GameRenderer {
     // with the needle, the fork leans toward what it feels
     hm.forkLean = sim.d.forkNeedle >= 1 && (sim.fork.target >= 0 || sim.fork.candy >= 0) ? sim.fork.bearing : 0;
     this.hand.update(dt, this.camMatrix, hm);
+    this.making.step();
     if (tool === TOOL_VAC) {
       // The vac's mouth is drawn by the hand camera, whose field of view is fixed:
       // pulled pieces fly to the point on the main camera's ray through the same spot on screen.
@@ -1986,6 +2006,7 @@ export class GameRenderer {
     gl.info.reset();
     this.room.ready(Math.ceil(dt * ROOM_STEPS_PER_S));
     this.readySeven();
+    this.casts.draw(gl);
     // The tool in the hand, over the finished frame and tone-mapped in its own shaders (as on Low): the
     // tilt-shift never softens it, and its colours do not bleed into the softened margins. Not while riding
     // (the hand tools are put away; the fork is held out from the seat in first person) or on the zipline.
@@ -2020,6 +2041,29 @@ export class GameRenderer {
     this.post.end(gl);
   }
 
+  /** The shadows of the Pass, of the machine the player rides and of the player (castmap.ts): first, as they are what is nearest. */
+  private castStill(sim: Sim, view: View, riding: boolean): void {
+    const casts = this.casts;
+    if (riding) {
+      const c = Math.cos(view.rideYaw);
+      const s = Math.sin(view.rideYaw);
+      casts.shape(view.u, view.v, view.rideYaw, CAST_GLAZIER);
+      casts.box(view.u, view.v, c, s, CAST_DECK.x, 0, CAST_DECK.hl, sim.d.deckWidth / 2, CAST_DECK.r, CAST_DECK.z0, CAST_DECK.z1, 1);
+      casts.shape(view.u, view.v, view.rideYaw, CAST_DRIVER);
+    } else if (view.trip === 0 && !view.cold) casts.shape(view.u, view.v, view.yaw, CAST_PLAYER, 1, 0.75);
+    for (let i = 0; i < PASS_PROPS.length; i++) {
+      const p = PASS_PROPS[i];
+      casts.shape(p.x / R_MAJOR, p.y / R_TUBE, p.facing, CAST_PROPS[p.id]);
+      if (p.id !== 'rail') continue;
+      // the checks that hang there now: the order that started it all, and a ticket in each place that has one
+      const live = this.passLive;
+      for (let k = 0; k <= live.rail.length; k++) {
+        if (k === 0 ? live.orderHidden && !live.last : live.rail[k - 1] === null) continue;
+        casts.box(p.x / R_MAJOR, p.y / R_TUBE, Math.cos(p.facing), Math.sin(p.facing), RAIL_CHECK.x, this.railAt[k], 0.01, RAIL_CHECK.w / 2, 0.01, RAIL_CHECK.z - RAIL_CHECK.h / 2, RAIL_CHECK.z + RAIL_CHECK.h / 2, 0.9);
+      }
+    }
+  }
+
   /** Draw the scene as it is set up now, and the tool in the hand over it (handDrawn). */
   private drawPicture(): void {
     const gl = this.gl;
@@ -2034,6 +2078,7 @@ export class GameRenderer {
     this.post.dispose();
     this.room.letGo();
     this.seven.letGo();
+    this.casts.letGo();
     this.placed.dispose();
     this.finds.dispose();
     this.moments.dispose();

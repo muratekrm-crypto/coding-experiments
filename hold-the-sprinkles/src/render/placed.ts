@@ -22,29 +22,18 @@ import { DU, DV, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceStan
 import type { PlaceKind } from '../sim/place.ts';
 import type { Sim, SimEvent } from '../sim/state.ts';
 import { saw } from '../platform/sights.ts';
-import { MeshBuilder, linearRgb } from './build.ts';
-import { HEADER, LIGHTING, TORUS } from './glsl.ts';
-import { makeSolidMaterial } from './solid.ts';
+import { AntFiles, TRAIL_HALF, TRAIL_START, makeTrailMaterial } from './ants.ts';
+import { CAST_COLONY, CAST_FLAG, CAST_INLET, CAST_POST, type Casts } from './castmap.ts';
+import { FLAG_TOP, POST_MOUTH, colonyModel, domeGlass, flagModel, inletModel, postModel, streamModel, tubeGlass, whirlModel } from './crewmodel.ts';
+import { HEADER, LIGHTING } from './glsl.ts';
+import { Making } from './making.ts';
+import { makeGlassMaterial, makeSolidMaterial } from './solid.ts';
 
-const TEAL = '#1F7A78';
-const AQUA = '#7ED8CF';
-const CHROME = '#C9CED6';
-const KRAFT = '#C9A27A';
-const KRAFT_DARK = '#A97F57';
-const CHOC = '#3B2218';
-const CHERRY = '#D7263D';
-const BUTTER = '#FFD25A';
-const PICK = '#E8C89A';
-const SUGAR = '#FAFAF7';
-/** The flag's pennant flies this high, metres (the swarm hovers about it when it has nothing to do). */
-export const FLAG_TOP = 1.75;
+export { FLAG_TOP, POST_MOUTH };
 
-/** Ant trail: half width (two lanes side by side), height above the glaze, sample spacing, metres. */
-const TRAIL_HALF = 0.036;
+/** Ant trail: height above the glaze, sample spacing, metres. */
 const TRAIL_LIFT = 0.006;
 const TRAIL_STEP = 0.4;
-/** Where a trail leaves the box: this far from the colony's centre. */
-const TRAIL_START = 0.26;
 /** Ant walking speed at low rates, metres per second, and the closest spacing (the cap on visible ants). */
 export const ANT_SPEED = 0.22;
 export const ANT_MIN_GAP = 0.045;
@@ -53,8 +42,6 @@ const TRAIL_BUDGET_M = 400;
 /** At most this many colonies' trails are drawn (more than the catalog sells), and the corners that needs with the budget above. */
 const TRAILS_DRAWN = 16;
 const TRAIL_VERTS = 2 * (Math.ceil(TRAIL_BUDGET_M / TRAIL_STEP) + 2 * TRAILS_DRAWN);
-/** Soft shadows on the glaze for at most this many placed things, nearest first. */
-export const PLACED_BLOBS = 6;
 /** A colony on the move: seconds a metre carried, and the fewest and most seconds a carry takes. */
 const CARRY_PACE = 0.5;
 export const CARRY_MIN = 2;
@@ -74,173 +61,6 @@ export function antMarch(rate: number): { gap: number; speed: number } {
   if (rate <= 0) return { gap: 1, speed: 0 };
   const gap = Math.max(ANT_MIN_GAP, ANT_SPEED / rate);
   return { gap, speed: Math.min(2.5, rate * gap) };
-}
-
-/** A tube inlet: a teal pipe out of the glaze with an aqua funnel; the pour aims at 0.8 m, just inside. */
-function inletModel(): MeshBuilder {
-  const b = new MeshBuilder();
-  b.color(CHROME, 0.9).lathe(
-    [
-      [0.17, -0.05],
-      [0.17, 0.03],
-      [0.11, 0.06],
-    ],
-    16,
-    false,
-  );
-  b.color(TEAL, 0.55).cyl(0, 0, -0.05, 0.62, 0.085, 16);
-  b.color(CHROME, 0.9).cyl(0, 0, 0.5, 0.55, 0.095, 16);
-  b.color(AQUA, 0.6).lathe(
-    [
-      [0.085, 0.6],
-      [0.11, 0.64],
-      [0.33, 0.83],
-      [0.35, 0.83],
-      [0.35, 0.87],
-    ],
-    20,
-    false,
-  );
-  b.color(CHROME, 0.92).lathe(
-    [
-      [0.35, 0.87],
-      [0.365, 0.885],
-      [0.33, 0.885],
-    ],
-    20,
-    false,
-  );
-  // the inside, darker, seen from above
-  b.color('#13504E', 0.3).lathe(
-    [
-      [0.33, 0.885],
-      [0.1, 0.66],
-      [0.0, 0.64],
-    ],
-    20,
-    false,
-  );
-  return b;
-}
-
-/** Where a suction post's mouth is: the pour aims there, and what it pulls in flies there. */
-export const POST_MOUTH = 0.92;
-
-/**
- * A suction post: a cherry skirt flat on the glaze with a dark intake ring, a
- * chrome column, and the same funnel as a tube inlet on top (it is one), in cherry.
- */
-function postModel(): MeshBuilder {
-  const b = new MeshBuilder();
-  b.color(CHERRY, 0.5).lathe(
-    [
-      [0.44, -0.04],
-      [0.44, 0.02],
-      [0.36, 0.06],
-      [0.16, 0.12],
-      [0.1, 0.13],
-    ],
-    20,
-    false,
-  );
-  // the intake: a dark ring all the way round, just above the glaze
-  b.color(CHOC, 0.15).lathe(
-    [
-      [0.445, 0.0],
-      [0.445, 0.018],
-    ],
-    20,
-    false,
-  );
-  b.color(CHROME, 0.92).cyl(0, 0, 0.1, 0.72, 0.065, 14);
-  b.color(CHROME, 0.92).cyl(0, 0, 0.34, 0.38, 0.08, 14);
-  b.color(CHERRY, 0.55).lathe(
-    [
-      [0.065, 0.7],
-      [0.09, 0.74],
-      [0.3, 0.9],
-      [0.32, 0.9],
-      [0.32, 0.94],
-    ],
-    20,
-    false,
-  );
-  b.color(CHROME, 0.92).lathe(
-    [
-      [0.32, 0.94],
-      [0.335, 0.955],
-      [0.3, 0.955],
-    ],
-    20,
-    false,
-  );
-  b.color('#5A1019', 0.3).lathe(
-    [
-      [0.3, 0.955],
-      [0.08, 0.76],
-      [0.0, 0.74],
-    ],
-    20,
-    false,
-  );
-  // a butter-yellow band on the column, so that it reads apart from an inlet from afar
-  b.color(BUTTER, 0.45).cyl(0, 0, 0.5, 0.56, 0.07, 14);
-  return b;
-}
-
-/** An ant colony: a kraft takeaway box with a door on each side and a little cherry pennant. */
-function colonyModel(): MeshBuilder {
-  const b = new MeshBuilder();
-  const w = 0.42;
-  const h = 0.3;
-  b.color(KRAFT, 0.15).box(0, 0, h / 2, w, w, h);
-  b.color(KRAFT_DARK, 0.15).box(0, 0, h + 0.02, w + 0.03, w + 0.03, 0.04);
-  // fold lines on the lid
-  b.color(KRAFT, 0.15).box(0, 0, h + 0.041, w * 0.7, 0.012, 0.004);
-  // a door at the foot of each side
-  for (let k = 0; k < 4; k++) {
-    b.push().rotate(2, (k * Math.PI) / 2);
-    b.color(CHOC, 0.1).box(w / 2 + 0.001, 0, 0.036, 0.004, 0.075, 0.072);
-    b.pop();
-  }
-  // a toothpick with a pennant at one corner of the lid
-  b.color('#E8C89A', 0.25).cyl(w * 0.32, w * 0.32, h + 0.04, h + 0.36, 0.006, 6);
-  b.color(CHERRY, 0.35);
-  const x = w * 0.32;
-  const y = w * 0.32;
-  const z0 = h + 0.24;
-  const z1 = h + 0.35;
-  b.tri(x, y, z0, x, y - 0.16, (z0 + z1) / 2, x, y, z1);
-  b.tri(x, y, z1, x, y - 0.16, (z0 + z1) / 2, x, y, z0);
-  return b;
-}
-
-/**
- * The flies' flag: a tall cocktail pick standing in a sugar cube, with an aqua
- * pennant and a cherry band, tall enough to be seen over the glaze from afar.
- */
-function flagModel(): MeshBuilder {
-  const b = new MeshBuilder();
-  const cube = 0.24;
-  b.color(SUGAR, 0.2).box(0, 0, cube / 2, cube, cube, cube);
-  b.color(PICK, 0.25).cyl(0, 0, cube - 0.02, FLAG_TOP + 0.12, 0.016, 8);
-  b.color(CHERRY, 0.5).sphere(0, 0, FLAG_TOP + 0.13, 0.04, 10, 6);
-  // the pennant, both faces, and a cherry band across it
-  const z0 = FLAG_TOP - 0.42;
-  const z1 = FLAG_TOP + 0.06;
-  const zm = (z0 + z1) / 2;
-  const len = 0.62;
-  b.color(AQUA, 0.35);
-  b.tri(0, 0, z0, len, 0, zm, 0, 0, z1);
-  b.tri(0, 0, z1, len, 0, zm, 0, 0, z0);
-  b.color(CHERRY, 0.4);
-  const f = 0.42;
-  const zb0 = z0 + (zm - z0) * f;
-  const zb1 = z1 - (z1 - zm) * f;
-  // each band just off its face of the pennant, wound to face away from it
-  b.quad([len * f - 0.06, -0.002, zb0 + 0.02], [len * f + 0.06, -0.002, zb0 + 0.055], [len * f + 0.06, -0.002, zb1 - 0.055], [len * f - 0.06, -0.002, zb1 - 0.02]);
-  b.quad([len * f - 0.06, 0.002, zb1 - 0.02], [len * f + 0.06, 0.002, zb1 - 0.055], [len * f + 0.06, 0.002, zb0 + 0.055], [len * f - 0.06, 0.002, zb0 + 0.02]);
-  return b;
 }
 
 const GHOST_VERT = /* glsl */ `
@@ -285,79 +105,10 @@ void main() {
 }
 `;
 
-const TRAIL_VERT = /* glsl */ `
-${HEADER}
-in vec3 position;
-in vec4 aTrail;     // metres from the box along the trail, across (-1..1), gap between ants, speed
-uniform mat4 projectionMatrix;
-uniform mat4 viewMatrix;
-out vec4 vTrail;
-out vec3 vWorld;
-void main() {
-  vTrail = aTrail;
-  vWorld = position;
-  gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0);
-}
-`;
-
-const TRAIL_FRAG = /* glsl */ `
-${HEADER}
-${TORUS}
-${LIGHTING}
-in vec4 vTrail;
-in vec3 vWorld;
-uniform vec3 uAntCol;
-uniform vec3 uCrumbs[4];
-out vec4 fragColor;
-
-float h11(float x) { return fract(sin(x * 12.9898) * 43758.5453); }
-
-// signed distance to an ellipse-ish blob with half axes r (approximate, fine at this size)
-float blob(vec2 p, vec2 r) { return (length(p / r) - 1.0) * min(r.x, r.y); }
-
-void main() {
-  float s = vTrail.x;
-  float w = vTrail.y;
-  float gap = vTrail.z;
-  float speed = vTrail.w;
-  // lane 1 (w < 0) walks out to the tile, lane 2 (w > 0) comes home carrying a crumb
-  bool home = w > 0.0;
-  float lw = (abs(w) - 0.5) * ${TRAIL_HALF.toFixed(4)};   // metres from the lane's middle
-  float q = home ? s + uTime * speed : s - uTime * speed;
-  float k = floor(q / gap);
-  float jit = h11(k + (home ? 71.0 : 13.0));
-  float x = (fract(q / gap) - 0.5) * gap - (jit - 0.5) * gap * 0.3;
-  float y = lw - (h11(k * 1.7 + 5.0) - 0.5) * 0.012;
-  // forward is the way the ant walks
-  float xf = home ? -x : x;
-  float d = blob(vec2(xf + 0.0075, y), vec2(0.0062, 0.0042));            // abdomen
-  d = min(d, blob(vec2(xf, y), vec2(0.0036, 0.0026)));                   // thorax
-  d = min(d, blob(vec2(xf - 0.0062, y), vec2(0.0032, 0.003)));           // head
-  float crumb = home ? blob(vec2(xf - 0.0118, y), vec2(0.0042, 0.0042)) : 1.0;
-  float px = max(fwidth(s), 1e-5);
-  float a = 1.0 - smoothstep(-px * 0.5, px * 0.5, min(d, crumb));
-  vec3 col = crumb < d ? uCrumbs[int(h11(k * 3.1) * 3.99)] : uAntCol;
-  // far away the single ants are smaller than a pixel: a faint dotted line instead of shimmer
-  float far = smoothstep(0.004, 0.014, px);
-  float mean = 0.016 / gap;
-  a = mix(a, clamp(mean, 0.05, 0.55), far);
-  col = mix(col, uAntCol, far);
-  if (a < 0.01) discard;
-  // the surface normal: from the centre line of the tube through this point
-  vec2 rxz = normalize(vWorld.xz);
-  vec3 N = normalize(vWorld - vec3(rxz.x, 0.0, rxz.y) * R_MAJOR);
-  vec3 lit = col * diffuseLight(N) * spotAt(vWorld);
-  vec4 o = finalize(applyFog(lit, length(uCamPos - vWorld)));
-  o.a = a;
-  fragColor = o;
-}
-`;
-
 const _p = new Float64Array(3);
 const _f = new Float64Array(9);
 const _m = new Matrix4();
 
-/** World matrix for a model standing at (u, v) (or `lift` metres off the glaze), its x axis turned `facing` from +u toward +v. */
 /**
  * The facing (standAt's) that turns the flag's pennant, which flies along the
  * model's x, square to the line from the player at (pu, pv), to their right as
@@ -369,6 +120,7 @@ function facePennant(u: number, v: number, pu: number, pv: number, last: number)
   return du * du + dv * dv < 0.25 ? last : Math.atan2(dv, du) + Math.PI / 2;
 }
 
+/** World matrix for a model standing at (u, v) (or `lift` metres off the glaze), its x axis turned `facing` from +u toward +v. */
 export function standAt(u: number, v: number, facing: number, out: Matrix4, lift = 0): Matrix4 {
   surfaceStand(u, v, lift, _p, _f);
   const c = Math.cos(facing);
@@ -380,6 +132,182 @@ export function standAt(u: number, v: number, facing: number, out: Matrix4, lift
   const yy = -s * _f[1] + c * _f[4];
   const yz = -s * _f[2] + c * _f[5];
   return out.set(xx, yx, _f[6], _p[0], xy, yy, _f[7], _p[1], xz, yz, _f[8], _p[2], 0, 0, 0, 1);
+}
+
+/** How near the nearest inlet, post or box is shown in all its detail, metres along the glaze. */
+const FULL_TO = 16;
+const BOX_FULL_TO = 14;
+/** How fast candy goes round: down a tube's spiral, and in a post's dome, radians a second. */
+const RUN = 13;
+const WHIRL = 5.5;
+
+/**
+ * `n` numbers of a buffer from `start` on are written anew: only those go to the graphics card. What was written and has
+ * not gone there yet (nothing was drawn meanwhile) becomes one stretch with it, so that the list never grows.
+ */
+function rewritten(a: BufferAttribute, start: number, n: number): void {
+  const last = a.updateRanges[0];
+  if (last === undefined) a.addUpdateRange(start, n);
+  else {
+    const end = Math.max(last.start + last.count, start + n);
+    last.start = Math.min(last.start, start);
+    last.count = end - last.start;
+  }
+  a.needsUpdate = true;
+}
+
+/** Copies of one plain model, all in one mesh: what stands about, each copy written once as it is put down. */
+class Copies {
+  readonly mesh: Mesh;
+  private room = 0;
+  private n = 0;
+  private corners = 0;
+  private links = 0;
+  /** Where each stands (u, v) and whether it is shown (drawn another way: 0). */
+  private at = new Float64Array(0);
+  private shown = new Uint8Array(0);
+
+  private readonly model: BufferGeometry;
+  private readonly making: Making;
+
+  constructor(model: BufferGeometry, material: RawShaderMaterial, making: Making) {
+    this.model = model;
+    this.making = making;
+    this.mesh = new Mesh(new BufferGeometry(), material);
+    this.mesh.matrixAutoUpdate = false;
+    this.mesh.frustumCulled = false;
+    this.mesh.visible = false;
+  }
+
+  begin(): void {
+    this.n = 0;
+  }
+
+  /** The next one stands at (u, v); `show`: as a copy of the plain model. */
+  stand(u: number, v: number, show: boolean): void {
+    const i = this.n++;
+    if (this.model.index === null) {
+      this.making.need(this.model);
+      if (this.model.index === null) return;
+    }
+    if (i >= this.room) this.grow(i + 1);
+    if (this.at[i * 2] !== u || this.at[i * 2 + 1] !== v) this.put(i, u, v);
+    if (this.shown[i] !== (show ? 1 : 0)) this.show(i, show);
+  }
+
+  end(): void {
+    const had = Math.min(this.n, this.room);
+    this.mesh.visible = had > 0;
+    if (had > 0) this.mesh.geometry.setDrawRange(0, had * this.links);
+  }
+
+  /** Room for `n`: everything is written again. */
+  private grow(n: number): void {
+    this.room = Math.max(4, this.room);
+    while (this.room < n) this.room *= 2;
+    const m = this.model;
+    const index = m.index!;
+    this.corners = m.getAttribute('position').count;
+    this.links = index.count;
+    const g = new BufferGeometry();
+    for (const name in m.attributes) {
+      const from = m.attributes[name] as BufferAttribute;
+      const all = new Float32Array(from.array.length * this.room);
+      for (let i = 0; i < this.room; i++) all.set(from.array, i * from.array.length);
+      g.setAttribute(name, new BufferAttribute(all, from.itemSize).setUsage(DynamicDrawUsage));
+    }
+    g.setIndex(new BufferAttribute(new Uint32Array(this.links * this.room), 1).setUsage(DynamicDrawUsage));
+    this.mesh.geometry.dispose();
+    this.mesh.geometry = g;
+    this.at = new Float64Array(this.room * 2).fill(NaN);
+    this.shown = new Uint8Array(this.room);
+  }
+
+  /** Copy `i` moves to (u, v): its corners, the way they face and their grain are turned to stand there. */
+  private put(i: number, u: number, v: number): void {
+    this.at[i * 2] = u;
+    this.at[i * 2 + 1] = v;
+    const e = standAt(u, v, 0, _m).elements;
+    for (const name of ['position', 'normal', 'tan']) {
+      const from = this.model.attributes[name] as BufferAttribute | undefined;
+      if (!from) continue;
+      const to = this.mesh.geometry.attributes[name] as BufferAttribute;
+      const size = from.itemSize;
+      const [a, b] = [from.array, to.array];
+      const start = i * this.corners * size;
+      const w = name === 'position' ? 1 : 0;
+      for (let k = 0; k < a.length; k += size) {
+        const [x, y, z] = [a[k], a[k + 1], a[k + 2]];
+        for (let c = 0; c < 3; c++) b[start + k + c] = e[c] * x + e[4 + c] * y + e[8 + c] * z + e[12 + c] * w;
+      }
+      rewritten(to, start, this.corners * size);
+    }
+  }
+
+  private show(i: number, on: boolean): void {
+    this.shown[i] = on ? 1 : 0;
+    const to = this.mesh.geometry.index!;
+    const from = this.model.index!.array;
+    const start = i * this.links;
+    for (let k = 0; k < this.links; k++) to.array[start + k] = on ? from[k] + i * this.corners : 0;
+    rewritten(to, start, this.links);
+  }
+
+  dispose(): void {
+    this.mesh.geometry.dispose();
+    this.model.dispose();
+  }
+}
+
+/** The one of its kind nearest the player: the thing itself, the candy that goes round in it, and the glass. */
+class Showpiece {
+  readonly meshes: readonly Mesh[];
+  /** How far the candy has gone round, and how fast it goes now. */
+  private turn = 0;
+  private pace = 0;
+
+  private readonly geos: readonly BufferGeometry[];
+  private readonly making: Making;
+
+  constructor(geos: readonly BufferGeometry[], solid: RawShaderMaterial, glass: RawShaderMaterial, making: Making) {
+    this.geos = geos;
+    this.making = making;
+    this.meshes = geos.map((g, i) => {
+      const m = new Mesh(g, i === 2 ? glass : solid);
+      m.matrixAutoUpdate = false;
+      m.frustumCulled = false;
+      m.visible = false;
+      if (i === 2) m.renderOrder = 1;
+      return m;
+    });
+  }
+
+  /** Another game: nothing goes round in it. */
+  rest(): void {
+    this.turn = 0;
+    this.pace = 0;
+  }
+
+  update(at: { u: number; v: number } | null, dt: number, pace: number): void {
+    const body = this.meshes[0];
+    const candy = this.meshes[1];
+    const glass = this.meshes[2];
+    body.visible = candy.visible = glass.visible = at !== null;
+    if (at === null) return;
+    for (let i = 0; i < 3; i++) this.making.need(this.geos[i]);
+    this.pace += (pace - this.pace) * Math.min(1, dt * 5);
+    this.turn = (this.turn + this.pace * dt) % (Math.PI * 2);
+    standAt(at.u, at.v, 0, body.matrix);
+    body.matrixWorld.copy(body.matrix);
+    glass.matrix.copy(body.matrix);
+    glass.matrixWorld.copy(body.matrix);
+    standAt(at.u, at.v, this.turn, candy.matrix);
+    candy.matrixWorld.copy(candy.matrix);
+  }
+
+  dispose(): void {
+    for (const g of this.geos) g.dispose();
+  }
 }
 
 interface TrailKey {
@@ -399,37 +327,28 @@ interface TrailKey {
   use: number;
 }
 
-/** Things standing on the glaze that cast a soft shadow: u, v and radius (metres) of each; filled anew every frame, in place. */
-export class BlobList {
-  n = 0;
-  readonly at = new Float64Array(3 * 24);
-
-  add(u: number, v: number, r: number): void {
-    const i = this.n * 3;
-    if (i >= this.at.length) return;
-    this.at[i] = u;
-    this.at[i + 1] = v;
-    this.at[i + 2] = r;
-    this.n++;
-  }
-}
-
 export class Placed {
   readonly group = new Group();
   /** For tests: trails drawn and ant-trail metres in the last rebuild. */
   trails = 0;
   trailMetres = 0;
 
-  private readonly inletGeo: BufferGeometry;
-  private readonly postGeo: BufferGeometry;
+  /** Everything that stands far enough off to be plain: a mesh a kind. */
+  private readonly inlets: Copies;
+  private readonly posts: Copies;
+  private readonly boxes: Copies;
+  /** The nearest inlet and the nearest post in all their detail, with what goes round in them and the glass over it. */
+  private readonly inlet: Showpiece;
+  private readonly post: Showpiece;
+  /** The boxes drawn one by one: the nearest, and those being carried. */
+  private readonly colonies: Mesh[] = [];
   private readonly colonyGeo: BufferGeometry;
+  private readonly plainBox: BufferGeometry;
   private readonly flagGeo: BufferGeometry;
+  private readonly ants: AntFiles;
   private readonly flag: Mesh;
   private readonly ghostFlag: Mesh;
   private readonly solid: RawShaderMaterial;
-  private readonly inlets: Mesh[] = [];
-  private readonly posts: Mesh[] = [];
-  private readonly colonies: Mesh[] = [];
   private readonly ghostMat: RawShaderMaterial;
   private readonly ghostInlet: Mesh;
   private readonly ghostPost: Mesh;
@@ -448,12 +367,6 @@ export class Placed {
   private speed = 0;
   private marchRate = -1;
   private rebuildIn = 0;
-  /** nearest()'s own: u, v, radius and squared distance of the nearest so far, nearest first. */
-  private readonly best = new Float64Array(PLACED_BLOBS * 4);
-  private nBest = 0;
-  private bestU = 0;
-  private bestV = 0;
-  private bestRing = 0;
   /** Where each colony's box was drawn last (u, v), by its place in the rules' list (closed up with it: colonyGone), and the game they belong to. */
   private readonly drawnU: number[] = [];
   private readonly drawnV: number[] = [];
@@ -475,12 +388,27 @@ export class Placed {
   private eyeV = 0;
   private flagFacing = 0;
 
-  constructor(shared: Record<string, IUniform>, hdr: boolean) {
+  /** Reduced motion: what whirls in a post goes round slowly. */
+  calm = false;
+  /** The inlets busbots are unloading into (crewview.ts), by their places in the rules' list. */
+  readonly fed = new Uint8Array(32);
+
+  private readonly making: Making;
+
+  constructor(shared: Record<string, IUniform>, hdr: boolean, making: Making = new Making(true)) {
+    this.making = making;
     this.solid = makeSolidMaterial(shared, hdr);
-    this.inletGeo = inletModel().geometry();
-    this.postGeo = postModel().geometry();
-    this.colonyGeo = colonyModel().geometry();
-    this.flagGeo = flagModel().geometry();
+    const glass = makeGlassMaterial(shared, hdr);
+    const plain = [making.geo(() => inletModel(false)), making.geo(() => postModel(false)), making.geo(() => colonyModel(false))];
+    this.plainBox = plain[2];
+    this.inlets = new Copies(plain[0], this.solid, making);
+    this.posts = new Copies(plain[1], this.solid, making);
+    this.boxes = new Copies(plain[2], this.solid, making);
+    this.inlet = new Showpiece([making.geo(inletModel), making.geo(streamModel), making.geo(tubeGlass)], this.solid, glass, making);
+    this.post = new Showpiece([making.geo(postModel), making.geo(whirlModel), making.geo(domeGlass)], this.solid, glass, making);
+    this.colonyGeo = making.geo(colonyModel);
+    this.flagGeo = making.geo(flagModel);
+    this.ants = new AntFiles(shared, making, hdr);
     const defines = hdr ? { HDR_TARGET: 1 } : {};
     this.ghostMat = new RawShaderMaterial({
       glslVersion: GLSL3,
@@ -492,9 +420,9 @@ export class Placed {
       depthWrite: false,
       side: DoubleSide,
     });
-    this.ghostInlet = this.fixed(new Mesh(this.inletGeo, this.ghostMat));
-    this.ghostPost = this.fixed(new Mesh(this.postGeo, this.ghostMat));
-    this.ghostColony = this.fixed(new Mesh(this.colonyGeo, this.ghostMat));
+    this.ghostInlet = this.fixed(new Mesh(plain[0], this.ghostMat));
+    this.ghostPost = this.fixed(new Mesh(plain[1], this.ghostMat));
+    this.ghostColony = this.fixed(new Mesh(plain[2], this.ghostMat));
     this.ghostFlag = this.fixed(new Mesh(this.flagGeo, this.ghostMat));
     this.flag = this.fixed(new Mesh(this.flagGeo, this.solid));
     this.flag.visible = false;
@@ -502,21 +430,7 @@ export class Placed {
       g.visible = false;
       g.renderOrder = 6;
     }
-    const ant = linearRgb('#2A1712');
-    const crumbs = ['#FF4FA3', '#FFD25A', '#3FE0D0', '#FAFAF7'].map((h) => {
-      const c = linearRgb(h);
-      return new Vector3(c[0], c[1], c[2]);
-    });
-    this.trailMat = new RawShaderMaterial({
-      glslVersion: GLSL3,
-      vertexShader: TRAIL_VERT,
-      fragmentShader: TRAIL_FRAG,
-      uniforms: { ...shared, uAntCol: { value: new Vector3(ant[0], ant[1], ant[2]) }, uCrumbs: { value: crumbs } },
-      defines,
-      transparent: true,
-      depthWrite: false,
-      side: DoubleSide,
-    });
+    this.trailMat = makeTrailMaterial(shared, this.ants.near, hdr);
     const tg = new BufferGeometry();
     tg.setAttribute('position', new BufferAttribute(this.trailPos, 3).setUsage(DynamicDrawUsage));
     tg.setAttribute('aTrail', new BufferAttribute(this.trailAt, 4).setUsage(DynamicDrawUsage));
@@ -542,7 +456,7 @@ export class Placed {
     this.carryMesh = this.fixed(new Mesh(cg, this.trailMat));
     this.carryMesh.renderOrder = 5;
     this.carryMesh.visible = false;
-    this.group.add(this.ghostInlet, this.ghostPost, this.ghostColony, this.ghostFlag, this.flag, this.trailMesh, this.carryMesh);
+    this.group.add(this.ghostInlet, this.ghostPost, this.ghostColony, this.ghostFlag, this.flag, this.trailMesh, this.carryMesh, this.inlets.mesh, this.posts.mesh, this.boxes.mesh, ...this.inlet.meshes, ...this.post.meshes, ...this.ants.meshes);
     this.group.matrixAutoUpdate = false;
   }
 
@@ -552,50 +466,53 @@ export class Placed {
     return m;
   }
 
-  private pool(list: Mesh[], geo: BufferGeometry, n: number): void {
-    while (list.length < n) {
-      const m = this.fixed(new Mesh(geo, this.solid));
-      m.renderOrder = 0;
-      list.push(m);
-      this.group.add(m);
-    }
-    for (let i = 0; i < list.length; i++) list[i].visible = i < n;
-  }
-
   /** Follow the simulation's lists. Cheap when nothing moved. */
   update(sim: Sim, dt: number): void {
     const s = sim.s;
-    let n = 0;
-    let np = 0;
-    for (let i = 0; i < s.inlets.length; i++) {
-      if (s.inlets[i].kind === 1) n++;
-      else if (s.inlets[i].kind === 2) np++;
-    }
-    this.pool(this.inlets, this.inletGeo, n);
-    this.pool(this.posts, this.postGeo, np);
-    let k = 0;
-    let kp = 0;
-    for (let i = 0; i < s.inlets.length; i++) {
-      const inl = s.inlets[i];
-      if (inl.kind !== 1 && inl.kind !== 2) continue;
-      const m = inl.kind === 1 ? this.inlets[k++] : this.posts[kp++];
-      // most stand where they stood
-      if (m.userData.u === inl.u && m.userData.v === inl.v) continue;
-      m.userData.u = inl.u;
-      m.userData.v = inl.v;
-      standAt(inl.u, inl.v, 0, m.matrix);
-      m.matrixWorld.copy(m.matrix);
-    }
-    // the flies' flag turns on its pick to show the player the face of its pennant (edge-on it would vanish)
     this.eyeU = s.p.u;
     this.eyeV = s.p.v;
+    this.inlets.begin();
+    this.posts.begin();
+    this.boxes.begin();
+    // the nearest of each kind close by is the one shown in full
+    let inlet = -1;
+    if (sim !== this.seenSim) {
+      this.inlet.rest();
+      this.post.rest();
+    }
+    let inletD = FULL_TO;
+    let post = -1;
+    let postD = FULL_TO;
+    for (let i = 1; i < s.inlets.length; i++) {
+      const it = s.inlets[i];
+      const d = surfDist(this.eyeU, this.eyeV, it.u, it.v);
+      if (it.kind === 1 && d < inletD) {
+        inlet = i;
+        inletD = d;
+      } else if (it.kind === 2 && d < postD) {
+        post = i;
+        postD = d;
+      }
+    }
+    for (let i = 1; i < s.inlets.length; i++) {
+      const it = s.inlets[i];
+      if (it.kind === 1) this.inlets.stand(it.u, it.v, i !== inlet);
+      else if (it.kind === 2) this.posts.stand(it.u, it.v, i !== post);
+    }
+    this.inlets.end();
+    this.posts.end();
+    // candy runs down a tube while something is put in at its top, and whirls in a post while that has something to take
+    const down = inlet >= 0 && (s.pourInlet === inlet || s.unloadInlet === inlet || this.fed[inlet] === 1);
+    this.inlet.update(inlet < 0 ? null : s.inlets[inlet], dt, down ? RUN : 0);
+    this.post.update(post < 0 ? null : s.inlets[post], dt, post >= 0 && (sim.inletTarget[post] ?? -1) >= 0 ? (this.calm ? WHIRL / 5 : WHIRL) : 0);
+    // the flies' flag turns on its pick to show the player the face of its pennant (edge-on it would vanish)
     this.flag.visible = s.flag !== null;
     if (s.flag !== null) {
+      this.making.need(this.flagGeo);
       this.flagFacing = facePennant(s.flag.u, s.flag.v, s.p.u, s.p.v, this.flagFacing);
       standAt(s.flag.u, s.flag.v, this.flagFacing, this.flag.matrix);
       this.flag.matrixWorld.copy(this.flag.matrix);
     }
-    this.pool(this.colonies, this.colonyGeo, s.colonies.length);
     // another game: every box stands where it is (a colony picked up closes up the places after it: colonyGone)
     if (sim !== this.seenSim) {
       this.carries.length = 0;
@@ -607,9 +524,18 @@ export class Placed {
     this.seenSim = sim;
     this.carried = 0;
     let files = 0;
+    let near = -1;
+    let nearD = BOX_FULL_TO;
+    for (let i = 0; i < s.colonies.length; i++) {
+      const d = surfDist(this.eyeU, this.eyeV, s.colonies[i].u, s.colonies[i].v);
+      if (d < nearD) {
+        near = i;
+        nearD = d;
+      }
+    }
+    let alone = 0;
     for (let i = 0; i < s.colonies.length; i++) {
       const c = s.colonies[i];
-      const m = this.colonies[i];
       let u = c.u;
       let v = c.v;
       let lift = 0;
@@ -637,11 +563,21 @@ export class Placed {
           if (files < CARRY_DRAWN) this.carryFile(files++, k, du, dv, e, f);
         }
       }
-      standAt(u, v, facing, m.matrix, lift);
-      m.matrixWorld.copy(m.matrix);
+      // one that is carried moves in every frame, so it goes by itself; the nearest in all its detail
+      const byItself = i === near || lift > 0;
+      this.boxes.stand(c.u, c.v, !byItself);
+      if (byItself) {
+        const m = this.box(alone++);
+        m.geometry = i === near ? this.colonyGeo : this.plainBox;
+        this.making.need(m.geometry);
+        standAt(u, v, facing, m.matrix, lift);
+        m.matrixWorld.copy(m.matrix);
+      }
       this.drawnU[i] = u;
       this.drawnV[i] = v;
     }
+    for (let i = alone; i < this.colonies.length; i++) this.colonies[i].visible = false;
+    this.boxes.end();
     this.carryMesh.visible = files > 0;
     if (files > 0) {
       const g = this.carryMesh.geometry;
@@ -651,6 +587,43 @@ export class Placed {
     }
     this.rebuildIn -= dt;
     if (this.trailsChanged(sim) || this.rebuildIn <= 0) this.buildTrails(sim, this.rebuildIn <= 0);
+    this.walk(files);
+  }
+
+  /** The ants near the eye, on their trails and behind the boxes being carried (`files` of those). */
+  private walk(files: number): void {
+    const ants = this.ants;
+    ants.begin();
+    for (let pass = 0; pass < 2; pass++) {
+      for (let i = 0; i < this.nKeys; i++) {
+        const k = this.keys[i];
+        if (k.from < 0) continue;
+        if (pass === 0) ants.tally(this.trailPos, this.trailAt, k.from, k.segs);
+        else ants.walk(this.trailPos, this.trailAt, k.from, k.segs);
+      }
+      for (let i = 0; i < files; i++) {
+        if (pass === 0) ants.tally(this.carryPos, this.carryTrail, i * (CARRY_SEGS + 1) * 2, CARRY_SEGS);
+        else ants.walk(this.carryPos, this.carryTrail, i * (CARRY_SEGS + 1) * 2, CARRY_SEGS);
+      }
+      if (pass === 0) ants.settle();
+    }
+    ants.end(this.making);
+  }
+
+  /** For tests: how many ants are models now, the finest and the others. */
+  get antsDrawn(): readonly [number, number] {
+    return this.ants.drawn;
+  }
+
+  /** The `i`th of the boxes drawn one by one. */
+  private box(i: number): Mesh {
+    if (i >= this.colonies.length) {
+      const m = this.fixed(new Mesh(this.colonyGeo, this.solid));
+      this.colonies.push(m);
+      this.group.add(m);
+    }
+    this.colonies[i].visible = true;
+    return this.colonies[i];
   }
 
   /** An event of the rules (renderer.onEvent): a colony moved itself, or a colony was picked up. */
@@ -875,6 +848,7 @@ export class Placed {
     this.ghostFlag.visible = kind === 'flag';
     if (!kind) return;
     const m = kind === 'inlet' ? this.ghostInlet : kind === 'post' ? this.ghostPost : kind === 'flag' ? this.ghostFlag : this.ghostColony;
+    this.making.need(m.geometry);
     standAt(u, v, kind === 'flag' ? facePennant(u, v, this.eyeU, this.eyeV, 0) : 0, _m);
     m.matrix.copy(_m);
     m.matrixWorld.copy(_m);
@@ -884,58 +858,23 @@ export class Placed {
     this.ghostMat.uniforms.uGhostA.value = ok ? 0.62 : 0.5;
   }
 
-  /** Other things standing on the glaze that cast a soft shadow (busbots, the Glazier, the housefly), filled anew every frame. */
-  readonly extraBlobs = new BlobList();
-
-  /** Placed things nearest to (u, v), for soft shadows on the glaze: u, v, radius in metres per entry, written into `out`. */
-  nearest(sim: Sim, u: number, v: number, out: { [i: number]: number }): number {
+  /** What the player has placed, for its shadows on the glaze (castmap.ts); a box being carried casts one where it is drawn. */
+  casts(sim: Sim, to: Casts): void {
     const s = sim.s;
-    this.nBest = 0;
-    this.bestU = u;
-    this.bestV = v;
-    this.bestRing = ringAt(v);
     for (let i = 0; i < s.inlets.length; i++) {
       const inl = s.inlets[i];
-      if (inl.kind === 1) this.consider(inl.u, inl.v, 0.28);
-      else if (inl.kind === 2) this.consider(inl.u, inl.v, 0.5);
+      if (inl.kind === 1) to.shape(inl.u, inl.v, 0, CAST_INLET);
+      else if (inl.kind === 2) to.shape(inl.u, inl.v, 0, CAST_POST);
     }
-    // a box being carried casts its shadow where it is drawn
     for (let i = 0; i < s.colonies.length; i++) {
-      if (i < this.drawnU.length) this.consider(this.drawnU[i], this.drawnV[i], 0.42);
-      else this.consider(s.colonies[i].u, s.colonies[i].v, 0.42);
+      if (i < this.drawnU.length) to.shape(this.drawnU[i], this.drawnV[i], 0, CAST_COLONY);
+      else to.shape(s.colonies[i].u, s.colonies[i].v, 0, CAST_COLONY);
     }
-    if (s.flag !== null) this.consider(s.flag.u, s.flag.v, 0.22);
-    const more = this.extraBlobs;
-    for (let i = 0; i < more.n; i++) this.consider(more.at[i * 3], more.at[i * 3 + 1], more.at[i * 3 + 2]);
-    const best = this.best;
-    for (let i = 0; i < this.nBest; i++) {
-      out[i * 3] = best[i * 4];
-      out[i * 3 + 1] = best[i * 4 + 1];
-      out[i * 3 + 2] = best[i * 4 + 2];
-    }
-    return this.nBest;
-  }
-
-  /** One of them, at (cu, cv): kept among the PLACED_BLOBS nearest, in order, if it is one. */
-  private consider(cu: number, cv: number, r: number): void {
-    const best = this.best;
-    const dx = wrapPi(cu - this.bestU) * this.bestRing;
-    const dy = (cv - this.bestV) * R_TUBE;
-    const d = dx * dx + dy * dy;
-    let at = this.nBest;
-    while (at > 0 && best[(at - 1) * 4 + 3] > d) at--;
-    if (at >= PLACED_BLOBS) return;
-    if (this.nBest < PLACED_BLOBS) this.nBest++;
-    for (let k = this.nBest * 4 - 1; k >= at * 4 + 4; k--) best[k] = best[k - 4];
-    best[at * 4] = cu;
-    best[at * 4 + 1] = cv;
-    best[at * 4 + 2] = r;
-    best[at * 4 + 3] = d;
+    if (s.flag !== null) to.shape(s.flag.u, s.flag.v, this.flagFacing, CAST_FLAG);
   }
 
   dispose(): void {
-    this.inletGeo.dispose();
-    this.postGeo.dispose();
+    for (const it of [this.inlets, this.posts, this.boxes, this.inlet, this.post, this.ants]) it.dispose();
     this.colonyGeo.dispose();
     this.flagGeo.dispose();
     this.trailMesh.geometry.dispose();

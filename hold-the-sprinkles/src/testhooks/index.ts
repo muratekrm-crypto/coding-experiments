@@ -269,7 +269,7 @@ export interface TestHooks {
   /** Start placing a free inlet or colony (the ghost follows the aim). */
   startPlacing(kind: 'inlet' | 'colony' | 'post'): void;
   /** What the renderer shows of placed things: trails drawn and their length. */
-  placed(): { trails: number; metres: number; ghost: boolean; lane: number; carried: number; carryLift: number };
+  placed(): { trails: number; metres: number; ants: number; ghost: boolean; lane: number; carried: number; carryLift: number };
   /** The busbots as the rules have them, where each is drawn, and how many are out on a trip to an inlet. */
   crew(): { bots: { block: number; k: number; fill: number; trip: number; tripLen: number; at: { u: number; v: number } | null }[]; drawn: number; onTrip: number };
   /** Point the camera (and the aim) at a heading and pitch, or at a surface point (`lift` radians above it). */
@@ -1156,7 +1156,8 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const pl = gm.parts.renderer.placed;
       // lane: length in metres of the last scraper run the lane guide remembers (0: none)
       // carried: colony boxes on the move (the colonyMove house rule); carryLift: how high the first rides, metres
-      return { trails: pl.trails, metres: pl.trailMetres, ghost: gm.interact.ghost.on, lane: gm.parts.renderer.lanes.prev?.len ?? 0, carried: pl.carried, carryLift: pl.carryLift };
+      // ants: how many of them are near enough to be models (the others are painted on the trail)
+      return { trails: pl.trails, metres: pl.trailMetres, ants: pl.antsDrawn[0] + pl.antsDrawn[1], ghost: gm.interact.ghost.on, lane: gm.parts.renderer.lanes.prev?.len ?? 0, carried: pl.carried, carryLift: pl.carryLift };
     },
     crew() {
       const gm = need();

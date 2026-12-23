@@ -275,13 +275,18 @@ describe("a colony's box being carried", () => {
     return { sim, placed, hand, second, from };
   }
 
-  /** Whether a box is drawn within 1 cm of (u, v), by the soft shadows under what is placed (only colonies are, here). */
-  function boxAt(sim: Sim, placed: Placed, u: number, v: number): boolean {
-    const out: number[] = [];
-    const n = placed.nearest(sim, u, v, out);
-    for (let i = 0; i < n; i++) if (surfDist(out[i * 3], out[i * 3 + 1], u, v) < 0.01) return true;
-    return false;
+  /** Where the boxes are drawn, by the shadows of what is placed (only colonies are, here): how far off (u, v) the nearest is. */
+  function nearestBox(sim: Sim, placed: Placed, u: number, v: number): number {
+    let best = Infinity;
+    const at = (bu: number, bv: number): void => {
+      best = Math.min(best, surfDist(bu, bv, u, v));
+    };
+    placed.casts(sim, { shape: at, box: at });
+    return best;
   }
+
+  /** Whether a box is drawn within 1 cm of (u, v). */
+  const boxAt = (sim: Sim, placed: Placed, u: number, v: number): boolean => nearestBox(sim, placed, u, v) < 0.01;
 
   it('is carried on when a colony before it in the list is picked up, and set down where the rules put it', () => {
     const { sim, placed, hand, second, from } = carrying();
@@ -292,9 +297,7 @@ describe("a colony's box being carried", () => {
     placed.update(sim, 1 / 60);
     expect(placed.carried, 'still carried').toBe(1);
     expect(boxAt(sim, placed, second.u, second.v), 'not at its new place yet').toBe(false);
-    const out: number[] = [];
-    placed.nearest(sim, from.u, from.v, out);
-    expect(surfDist(out[0], out[1], from.u, from.v), 'near where it was').toBeLessThan(0.5);
+    expect(nearestBox(sim, placed, from.u, from.v), 'near where it was').toBeLessThan(0.5);
     // the carry takes 0.5 s a metre: set down in about 4 s
     for (let k = 0; k < 4.2 * 60; k++) placed.update(sim, 1 / 60);
     expect(placed.carried).toBe(0);

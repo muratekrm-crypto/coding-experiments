@@ -15,23 +15,24 @@
 // A removed sprinkle disappears from all three at once. A piece of popping
 // candy is painted in its own colour (the candy texture says which slot it is).
 
-import { BufferAttribute, BufferGeometry, DataTexture, DataUtils, GLSL3, Group, HalfFloatType, LinearFilter, Mesh, RGBAFormat, RawShaderMaterial, Sphere, Vector2, Vector3, Vector4, type IUniform } from 'three';
+import { BufferAttribute, BufferGeometry, Data3DTexture, DataUtils, GLSL3, Group, HalfFloatType, LinearFilter, Mesh, RGBAFormat, RawShaderMaterial, Sphere, Vector2, Vector3, Vector4, type IUniform } from 'three';
 import { TOPPINGS } from '../content/toppings.ts';
 import { ZONES } from '../content/zones.ts';
 import { TAU } from '../sim/dmath.ts';
 import { DENSITY, DV, GU, GV, R_MAJOR, R_TUBE, V_MAX } from '../sim/geom.ts';
 import { linearRgb } from './build.ts';
+import { CAST } from './castmap.ts';
+import { CRUMB_CELLS, DOUGH_LOOK, crumbTexture, dripTexture } from './crust.ts';
+import { KEY_DIR, LAMP } from './diner.ts';
 import { FEEDBACK_CAPS } from '../content/feedback.ts';
 import { FIELD_FADE, GUST, HASH, HEADER, LIGHTING, SHEEN, TORUS } from './glsl.ts';
-import { PATTERNS, PATTERN_GLSL, PATTERN_STEP, patternCover } from './pattern.ts';
+import { PATTERN_GLSL, PATTERN_STEP } from './pattern.ts';
 import { TONE } from './tone.ts';
 import { RING_NOISE, RING_NOISE_GLSL } from './ringnoise.ts';
-import { FAR_DEPTHS, FAR_ELEVATIONS, candyFarColour, farLookOf, paintedShape } from './shapes.ts';
+import { EVENLY, FAR_DEPTHS, FAR_ELEVATIONS, PIECE_SHADOW, PIECE_TOUCH, candyFarColour, farLookOf, paintedShape, shadeOf, touchMost, touchOf } from './shapes.ts';
 import { ZONE_BLEND_GLSL, srgbOf } from './zoneblend.ts';
 
-/** Soft shadows on the glaze: the Pass props first, then the nearest placed things. */
-export const BLOB_SLOTS = 14;
-import type { WorldTextures } from './worldtex.ts';
+import { PALETTE_ALL, PALETTE_OWN, PALETTE_TWO, type WorldTextures } from './worldtex.ts';
 
 /** Mesh resolution over the frosting: one quad per tile. The instance shader needs these to sit exactly on the facets. */
 export const MESH_U = 512;
@@ -155,6 +156,10 @@ void main() {
 }
 `;
 
+/** The lamp over the donut (diner.ts), metres from the donut's middle, and the square of its distance to the Pass. */
+const LAMP_AT = KEY_DIR.map((x) => (x * LAMP.y) / KEY_DIR[1]);
+const LAMP_NEAR2 = (LAMP_AT[0] - R_MAJOR) ** 2 + (LAMP_AT[1] - R_TUBE) ** 2 + LAMP_AT[2] ** 2;
+
 const FRAG = /* glsl */ `
 ${HEADER}
 ${TORUS}
@@ -163,6 +168,7 @@ ${LIGHTING}
 ${GUST}
 ${SHEEN}
 ${FIELD_FADE}
+${CAST}
 in vec2 vCell;
 in vec3 vWorld;
 out vec4 fragColor;
@@ -175,12 +181,15 @@ uniform sampler2D uPieces;     // per cell: the colour sum of its pieces over 16
 uniform sampler2D uTileData;
 uniform sampler2D uPalette;
 uniform sampler2D uZoneField;  // the zones blended across their boundaries (zoneblend.ts)
-uniform vec4 uZoneShape[11];   // painted piece: half-length, radius, height (metres), gloss
-uniform vec4 uZoneFar[11];     // far pieces: outline from above (m^2)
-uniform sampler2D uSeen;       // far pieces seen at FAR_ELEVATIONS past FAR_DEPTHS of pieces (shapes.ts seenTable): a block of rows
-                               // a zone, a row an elevation, a texel a depth, in three parts: share of tops, the tops' normal (toward
+uniform vec4 uZoneShape[11];   // painted piece: half-length, radius, height (metres); the glaze its touch darkens (square metres)
+uniform vec4 uZoneFar[11];     // far pieces: outline from above (m^2); how high it is for its shadow (m), and the glaze that shades: per metre the
+                               // shadow is long, and besides (shapes.ts shadeOf)
+uniform vec4 uZoneMade[11];    // what a piece is made of (toppings.ts FinishDef; glsl.ts candyParts): glint, how narrow, sheen, room
+uniform vec4 uZoneMade2[11];   // ... light passing through, metal, pearl; how dark its touch is on the glaze (shapes.ts touchMost)
+uniform highp sampler3D uSeen; // far pieces seen at FAR_ELEVATIONS past FAR_DEPTHS of pieces (shapes.ts seenTable): a layer a zone (so
+                               // that from afar one can go over into the next), a row an elevation, a texel a depth, in three parts: share of tops, the tops' normal (toward
                                // the eye, up), the sides' (toward the eye; across, up), contact shading (tops, sides); the spread of
-                               // the tops' and the sides' normals, and the ground a piece hides (m^2, the same at every depth)
+                               // the tops' and the sides' normals, and how large a piece looks (m^2 across the line of sight, the same at every depth)
 uniform vec4 uZoneTint[11];    // colour of the cleaned glaze's sheen (sRGB values), variant count in w
 uniform vec3 uZoneFrost[11];   // the frosting (sRGB values)
 uniform vec2 uZoneCap[11];     // how far an unfinished tile's frosting may blend toward the zone before and after
@@ -198,8 +207,8 @@ uniform vec4 uConeDir;         // its heading (cos, sin in metres along u, v), h
 uniform vec4 uGustReach;       // the fan's reach, round the feet: cell x, cell y, radius in metres, strength
 uniform vec4 uGuide;           // edge of the previous lane: a point on it (cell x, y) and its heading (cos, sin)
 uniform vec4 uGuideS;          // strength, unused, and the player (cell x, cell y) it fades around
-uniform vec4 uBlob[${BLOB_SLOTS}];        // soft shadows under props: cell x, cell y, radius in metres, strength
-uniform int uBlobCount;
+uniform sampler2D uDrip;       // the drip line (crust.ts): cell rows of glaze past the last on the rim's side and on the hole's, and how these change
+uniform sampler2D uCrumb;      // the sponge (crust.ts): its slope both ways, how pale, how open
 uniform vec4 uTrail[${FEEDBACK_CAPS.trailPoints}];   // the glossy trail (trail.ts): per point its centre (cell x, y), radius (metres) and when it was laid
 uniform vec4 uTrailK;          // the trail's clock now, how long a point stays wet, how many points, how strong
 uniform vec4 uTrailB;          // a circle round all of them: centre (cell x, y), radius (metres)
@@ -260,7 +269,19 @@ vec2 surfDelta(vec2 a, vec2 b) {
 ${RING_NOISE_GLSL}
 ${PATTERN_GLSL}
 ${ZONE_BLEND_GLSL}
-const float PATTERN_COVER[${PATTERNS.length}] = float[${PATTERNS.length}](${PATTERNS.map((_, i) => patternCover(i).toFixed(4)).join(', ')});
+
+// How far along t (unit) from d (metres from the middle of a piece that lies along ax, half-length a, radius b) the piece ends.
+float leaves(vec2 d, vec2 ax, float a, float b, vec2 t) {
+  vec2 p = vec2(dot(d, ax), ax.x * d.y - ax.y * d.x);   // along the piece and across it
+  vec2 w = vec2(dot(t, ax), ax.x * t.y - ax.y * t.x);
+  // over its long side, or round the end it is nearer then
+  float side = abs(w.y) > 1e-5 ? ((w.y > 0.0 ? b : -b) - p.y) / w.y : 1e3;
+  float x = p.x + w.x * side;
+  if (abs(x) <= a) return side;
+  p.x -= x > 0.0 ? a : -a;
+  float k = dot(p, w);
+  return sqrt(max(k * k - dot(p, p) + b * b, 0.0)) - k;
+}
 
 // How near a piece lying at c (metres from a pixel's ground point), along ax with half-length a, comes to the
 // strip toward the eye from that point, t (unit) times [0, L]: x the distance, y how far along the strip it
@@ -313,9 +334,66 @@ vec3 variantColor(uint zone, uint roll, vec2 d, vec2 ax, float span, float w) {
   return mix(p.rgb, patternMark(p.rgb), mask);
 }
 
+// The edge of work (edgeOfWork): where its line runs, a cell's breadth off ground full to its edge, in what is left smoothed over the cells
+// and over blocks of two (the cube root of six times that) and of four of them (as it is); how softly the two lines it is made of join
+// (metres); how wide its bank is; how wide the glaze's rounded end over the dough (metres); how much of the lamp's light a piece's
+// shadow keeps from the glaze.
+const vec3 WORK_AT = vec3(0.468, 0.986, 0.312);
+const float WORK_JOIN = 0.1;
+// ... and with how much of an untouched donut's pieces left some way about there is no edge of work to look for.
+const float WORK_NONE = 0.92;
+const float LIP_W = 0.11;
+// How the lip leans toward the cleaned side, x lips' widths past the line: a rounded bank, and a slight swell at its foot.
+float lipLean(float x) {
+  float b = clamp(1.0 - abs(x + 0.1) / 0.75, 0.0, 1.0);
+  float s = clamp(1.0 - abs(x + 1.25) / 0.8, 0.0, 1.0);
+  return b * b * (3.0 - 2.0 * b) * 1.15 - s * s * 0.3;
+}
+const float DRIP_ROUND = 0.42;
+const float SHADE_K = 0.8;
+// ... and how much of the light from all round a crowd of them keeps from the glaze between, standing about it on every side.
+const float CROWD = 0.12;
+// Where the lamp hangs over the donut (diner.ts), and how far it is from the Pass, squared.
+const vec3 LAMP_AT = vec3(${LAMP_AT.map((x) => x.toFixed(1)).join(', ')});
+const float LAMP_NEAR2 = ${LAMP_NEAR2.toFixed(1)};
+const vec3 LUMA = vec3(0.2126, 0.7152, 0.0722);
+// How far the glaze climbs up to a piece set in it (metres), and how steeply at the piece.
+const float BANK_W = 0.016;
+const float BANK_K = 0.55;
+// How pale the dough is at the least, by its tone, and how dark a pore in it (crust.ts DOUGH_LOOK).
+const float DOUGH_LEAST = ${DOUGH_LOOK.least.toFixed(3)};
+const float DOUGH_TONE = ${DOUGH_LOOK.tone.toFixed(3)};
+const float DOUGH_PORE = ${DOUGH_LOOK.pore.toFixed(3)};
+// What clean glaze mirrors. From how bright on a part of the room begins to count as a light and no longer as a wall, and from where on it is
+// one altogether; how bright a light on the glaze is at the most. How much lighter a wall makes the glaze at the most, times the glaze's own
+// light, and how fast that lessens for a pale one, which has less room up to white; and what is darker than this counts for ever less.
+const vec2 IS_LIGHT = vec2(0.7, 4.0);
+const float LIGHT_MOST = 0.5;
+const float WALL_MOST = 1.2;
+const float WALL_LESS = 5.0;
+const float WALL_DIM = 0.7;
+// How unevenly the glaze is poured.
+const float CUSHION = 0.09;
+// The bed a piece leaves in the glaze: how far from the piece's middle line its rim lies (so many of its radii, and metres more), and how
+// steep it is at the most. It has nearly closed again: a hint for who looks down, that bends the edge of a reflection by less than that is soft.
+const vec2 BED_W = vec2(2.0, 0.012);
+const float BED_K = 0.0125;
+
 // How worked the glaze looks with this share of an untouched donut's sprinkles left on it (VER-067).
 const float WORKED_K = 46.0;
 float worked(float share) { return 1.0 - exp(-WORKED_K * share); }
+
+// How far candy in full light is from white (times the lamp's light): where the screen averages, more than that of a glint is lost.
+const float GLINT_ROOM = 0.4;
+// How much darker metal's faces, each with its own light or dark part of the room, come out together than one face turned their mean way.
+const float METAL_DARK = 0.16;
+// How much what a modelled piece shows on the screen, some metres off, is spread round its mean (its square, against the mean's).
+const float PAINTED_SPREAD = 0.034;
+
+// A colour with k times its colourfulness.
+const float FAR_VIVID = 0.9;
+const float ZONE_SOFT = 4.0;   // metres
+vec3 vivid(vec3 c, float k) { return max(mix(vec3(dot(c, LUMA)), c, k), vec3(0.0)); }
 
 // Pieces laid over the glaze. Drawn straight to the screen (Low; no post pass), the near field's pieces are
 // smoothed into the glaze by the multisampling, which averages what goes on the screen and not light: a
@@ -351,19 +429,75 @@ vec3 decodeS(vec3 e) {
   }
   return c / max(uExposure, 1e-3);
 }
-// Pieces of albedo c as they go on the screen, part by part (shares s: top, side A, side B), averaged.
-vec3 litEnc(vec3 c, vec3 s, vec3 kdT, vec3 kbT, vec3 ksT, vec3 kdA, vec3 kbA, vec3 ksA, vec3 kdB, vec3 kbB, vec3 ksB) {
-  return encodeS(c * kdT + c * c * kbT + ksT) * s.x + encodeS(c * kdA + c * c * kbA + ksA) * s.y + encodeS(c * kdB + c * c * kbB + ksB) * s.z;
+// Pieces of albedo c as they go on the screen, part by part (shares s: top, side A, side B), averaged; and their mean square.
+vec3 litEnc(vec3 c, vec3 s, vec3 kdT, vec3 kbT, vec3 ksT, vec3 kdA, vec3 kbA, vec3 ksA, vec3 kdB, vec3 kbB, vec3 ksB, out vec3 sq) {
+  vec3 a = encodeS(c * kdT + c * c * kbT + ksT);
+  vec3 b = encodeS(c * kdA + c * c * kbA + ksA);
+  vec3 d = encodeS(c * kdB + c * c * kbB + ksB);
+  sq = a * a * s.x + b * b * s.y + d * d * s.z;
+  return a * s.x + b * s.y + d * s.z;
 }
-// (sprEnc: the pieces as they go on the screen, encodeS'd part by part and averaged, when screenMix)
-// (single: the share of the cover made of pieces smaller than the pixel, each of the four samples a pixel
-// falling on its own piece or on glaze; what the screen then shows, averaged in light over many pixels, lies
-// a quarter of the way from the samples' screen mean back toward their mean in light. A painted piece wider
-// than the pixel covers its samples together: only its edge is mixed on the screen.)
-vec3 overGlaze(vec3 glaze, vec3 spr, vec3 sprEnc, float cover, float single) {
-  vec3 lin = mix(glaze, spr, cover);
-  if (screenMix()) return mix(decodeS(mix(encodeS(glaze), sprEnc, cover)), lin, 0.25 * single);
-  return lin;
+// (sprEnc, sprSq: the pieces as they go on the screen, averaged, and their mean square, when screenMix; more: how much of the spread
+// round that mean shows up again in light, less what the pixels show of it already)
+// What the screen shows is averaged over many pixels, by the eye or a lens, as light, and light spread unevenly over them is more than
+// their mean shows: for a spread v of what goes on the screen round its mean e, about 0.6 v / e more.
+vec3 overGlaze(vec3 glaze, vec3 spr, vec3 sprEnc, vec3 sprSq, float cover, vec4 more) {
+  if (screenMix()) {
+    vec3 g = encodeS(glaze);
+    vec3 e = mix(g, sprEnc, cover);
+    vec3 v = max(mix(g * g, sprSq, cover) - e * e, vec3(0.0)) * more.w - more.xyz;
+    return decodeS(clamp(e + 0.6 * v / max(e, vec3(0.05)), vec3(0.0), vec3(1.0)));
+  }
+  return mix(glaze, spr, cover);
+}
+
+// The pieces left about cc (cells), as a share of an untouched donut's times 16, smoothed by a cubic B-spline over the cells or
+// over blocks of 2^l of them (x), and how that changes along the glaze, per cell (yz). The sixteen counts are weighed here and
+// not by the texture unit, which keeps no more than a 256th of a texel of where it is read: close by that is more than a pixel, and
+// a slope taken from one pixel to the next came out in steps.
+vec3 leftAbout(vec2 cc, int l) {
+  float size = float(1 << l);
+  ivec2 n = ivec2(${GU}, ${GV}) >> l;
+  vec2 p = cc / size - 0.5;
+  vec2 i = floor(p);
+  vec2 f = p - i;
+  vec2 o = 1.0 - f;
+  vec2 w1 = 2.0 / 3.0 - 0.5 * f * f * (2.0 - f), w2 = 2.0 / 3.0 - 0.5 * o * o * (2.0 - o);
+  vec2 d1 = f * (1.5 * f - 2.0), d2 = o * (2.0 - 1.5 * o);
+  vec2 w0 = o * o * o / 6.0, w3 = f * f * f / 6.0;
+  vec2 d0 = -0.5 * o * o, d3 = 0.5 * f * f;
+  vec4 wx = vec4(w0.x, w1.x, w2.x, w3.x), dx = vec4(d0.x, d1.x, d2.x, d3.x);
+  vec4 wy = vec4(w0.y, w1.y, w2.y, w3.y), dy = vec4(d0.y, d1.y, d2.y, d3.y);
+  ivec4 xs = (ivec4(int(i.x)) + ivec4(-1, 0, 1, 2)) & (n.x - 1);
+  vec3 sum = vec3(0.0);
+  for (int j = 0; j < 4; j++) {
+    int y = clamp(int(i.y) + j - 1, 0, n.y - 1);
+    vec4 row = vec4(texelFetch(uPieces, ivec2(xs.x, y), l).a, texelFetch(uPieces, ivec2(xs.y, y), l).a,
+                    texelFetch(uPieces, ivec2(xs.z, y), l).a, texelFetch(uPieces, ivec2(xs.w, y), l).a);
+    sum += vec3(dot(row, wx) * wy[j], dot(row, dx) * wy[j], dot(row, wx) * dy[j]);
+  }
+  return vec3(sum.x, sum.yz / size);
+}
+// How far cc lies past the line where cleaned glaze begins (x, metres) by the pieces left over blocks of 2^l cells, the way to
+// the covered side (yz), and nothing where too few are left for a lip (w). kf: from leftAbout to a share; m: metres per cell.
+// Off a straight edge the smoothed count goes out as the cube of how far off its last trace is: the cube root of it is that
+// distance, in blocks. Toward its end, past which there is no slope to go by, one that is as good for any edge takes over, and its
+// way counts for less and less.
+vec4 edgeOfWork(vec2 cc, int l, float kf, vec2 m) {
+  vec3 left = leftAbout(cc, l) * kf;
+  left.yz /= m;
+  float at = WORK_AT[l];
+  if (l == 2) {
+    float steep = length(left.yz);
+    return vec4(clamp((at - left.x) / clamp(steep, 0.35, 1.6), -2.0, 1.0), left.yz / max(steep, 1e-4), smoothstep(0.02, 0.12, left.x));
+  }
+  float q = power(6.0 * left.x, 1.0 / 3.0);
+  left.yz *= 2.0 / max(q * q, 1e-6);
+  float steep = length(left.yz);
+  float even = inversesqrt(m.x * m.y) / float(1 << l);
+  float trust = smoothstep(0.0, at, q);
+  float by = mix(even, clamp(steep, 0.5 * even, 1.6 * even), trust);
+  return vec4(clamp((at - q) / by, -2.0, 1.0), left.yz * (trust / max(steep, 1e-4)), smoothstep(0.0, 0.46 * at, q));
 }
 
 void main() {
@@ -385,37 +519,25 @@ void main() {
   vec3 V = toCam / dist;
   float ringR = R_MAJOR + R_TUBE * sv;
   vec2 m = vec2(ringR * DU, CELL_H);   // metres per cell along u and v
+  // the lamp over this place: how far along the glaze (u, v) the way to it goes for each metre up
+  vec2 toLamp = vec2(dot(uKeyDir, Tu), dot(uKeyDir, Tv)) / max(dot(uKeyDir, N), 0.25);
+  toLamp *= min(1.0, 1.4 / max(length(toLamp), 1e-3));
 
-  // ---- where the glaze ends: a wavy drip line under the last row of sprinkles ----
-  // (this and every other noise here that runs round the ring closes where the ring does: ringnoise.ts)
-  float dripA = ringNoise(cx, RN_DRIP, 3.7) * 0.6 + ringNoise(cx, RN_RIPPLE, 9.1) * 0.4;
-  float tongueA = max(0.0, ringNoise(cx, RN_TONGUE, 17.0) - 0.52) / 0.48;
-  float dripB = ringNoise(cx, RN_DRIP, 43.7) * 0.6 + ringNoise(cx, RN_RIPPLE, 59.1) * 0.4;
-  float tongueB = max(0.0, ringNoise(cx, RN_TONGUE, 77.0) - 0.52) / 0.48;
-  float edgeA = 7.0 + dripA * 12.0 + tongueA * tongueA * 46.0;   // in cell heights past the +v edge
-  float edgeB = 7.0 + dripB * 12.0 + tongueB * tongueB * 46.0;   // past the -v edge
+  // ---- where the glaze ends: the drip line under the last row of sprinkles (crust.ts) ----
+  bool onGrid = cy < GV;
   float pastA = cy - GV;
   float pastB = uCyWrap - cy;
-  bool onGrid = cy < GV;
   bool sideA = pastA < pastB;                                     // which edge of the frosting is nearer
-  // > 0: still glaze, measured in cell heights from its lip
-  float lip = onGrid ? 1e3 : max(edgeA - pastA, edgeB - pastB);
-
-  if (lip < 0.0) {
-    // ---- bare dough: warm matte sponge, darker right under the glaze ----
-    float grain = ringNoise(cx, RN_GRAIN, cy * 1.5) * 0.6 + ringNoise(cx, RN_CRUMB, cy * 5.1) * 0.4;
-    // the crumb: open pores, darker inside, and a faint sheen of fried crust between them
-    float pore = smoothstep(0.62, 0.8, ringNoise(cx, RN_PORE, cy * 11.0)) * uDetail;
-    vec3 base = mix(uDoughShadow, uDough, 0.35 + 0.65 * grain) * (1.0 - 0.35 * pore);
-    float under = exp(lip * 0.35);                                // shadow of the glaze lip
-    base *= 1.0 - 0.42 * under;
-    vec3 dl = diffuseLight(N);
-    // light scattered in the sponge comes out warm, so its shade is a deeper orange, not grey
-    vec3 col = base * dl + base * base * uKeyCol * 0.08;
-    col += envLite(reflect(-V, N), 0.9) * fresnel(0.02, max(dot(N, V), 0.0)) * 0.3 * (1.0 - pore);
-    col = applyFog(col, dist);
-    fragColor = finalize(col);
-    return;
+  float steep = 0.0;
+  float lip = 1e3;      // metres to where it ends: more than nothing on the glaze, less on the bare dough
+  float iced = 1.0;
+  if (!onGrid) {
+    vec4 drip = textureLod(uDrip, vec2(cx / GU, 0.5), 0.0);
+    vec2 line = sideA ? drip.xz : drip.yw;
+    steep = line.y * CELL_H / m.x;
+    lip = (line.x - min(pastA, pastB)) * CELL_H * inversesqrt(1.0 + steep * steep);
+    float fpLip = 0.5 * (length(dcx * m) + length(dcy * m));
+    iced = smoothstep(-0.6 * fpLip, 0.6 * fpLip, lip);
   }
 
   vec2 cc = vec2(cx, onGrid ? cy : (sideA ? GV - 0.001 : 0.0));
@@ -423,9 +545,36 @@ void main() {
   vec2 gy = dcy;
   if (!onGrid) { gx.y = 0.0; gy.y = 0.0; }
   vec2 inv = 1.0 / vec2(GU, GV);
+
+  // ---- the pixel's footprint on the surface, metres along (u, v) ----
+  vec2 ex = gx * m;
+  vec2 ey = gy * m;
+  float lx = length(ex);
+  float ly = length(ey);
+  float pxMaj = max(max(lx, ly), 1e-6);
+  float det = ex.x * ey.y - ex.y * ey.x;
+  float over = abs(det) > 1e-9 ? 1.0 / det : 0.0;      // from metres to pixels
+  float pxMin = clamp(abs(det) / pxMaj, 1e-6, pxMaj);
+
+  // From afar the picture is no longer of pieces but of sugar, and single pieces and whole tiles look like static and stairs
+  // from there. How much there is under each pixel is still counted from the grid, over nine pieces' ground at least (calm:
+  // from so far off that they are no longer told apart, whatever way the glaze is turned). Its colour comes to be that of its
+  // zone's candy all together where many lie under a pixel, and the zones run into each other as their frostings do, along
+  // the warped line of zoneZeta. And from farther still it is the donut that is seen (whole): the lamp hanging over the
+  // Pass's side of the ring, the hole in its own shade.
+  float under9 = uDensity * pxMaj * pxMin;      // pieces under this pixel on untouched ground
+  float calm = smoothstep(24.0, 44.0, dist);
+  float far = max(calm, smoothstep(2.0, 9.0, under9));
+  float whole = smoothstep(55.0, 190.0, dist);
+  float wide = mix(1.0, clamp(3.0 * inversesqrt(max(under9, 1e-3)), 1.0, 2.5), calm);
+
   // The pieces under this pixel, where they are too far off to draw one by one: the hardware averages the
-  // cells over exactly this pixel's footprint, so this is how many there are per cell and their mean colour.
-  vec4 pcs = textureGrad(uPieces, cc * inv, gx * inv, gy * inv);
+  // cells over this pixel's footprint, so this is how many there are per cell and their mean colour.
+  // (From afar they are read through the warp the zones run together by, zoneblend.ts: the edge of work is no staircase of tiles
+  // there either.)
+  vec2 warp = zoneWarp(cc) / m;
+  vec2 cw = cc + warp * calm;
+  vec4 pcs = textureGrad(uPieces, cw * inv, gx * inv * wide, gy * inv * wide);
   float dens = pcs.a * 16.0;
   vec3 colM = pcs.rgb / max(pcs.a, 1e-4);
 
@@ -434,15 +583,6 @@ void main() {
   uint zone = uint(td.r * 255.0 + 0.5);
   uint flags = uint(td.g * 255.0 + 0.5);
 
-  // The frosting: the zones blended across their boundaries, read through a noise warp, so that the colour
-  // changes along a line free of the tiles' staircase (zoneblend.ts). Under an unfinished tile, which may hold
-  // pieces, the blend reaches toward a neighbour only as far as the zone's pieces still stand out from it.
-  float zb = zoneZeta(cc, m, gx, gy) - float(zone);
-  if ((flags & 2u) == 0u) zb = clamp(zb, -uZoneCap[zone].x, uZoneCap[zone].y);
-  zb = clamp(float(zone) + zb, 1.0, ${ZONES.length}.0);
-  vec3 frost;
-  vec3 tint;
-  zoneBlend(zb, frost, tint);
   bool glows = (flags & 4u) != 0u && onGrid;
   vec4 shp = uZoneShape[zone];
   float aLen = shp.x;
@@ -450,13 +590,6 @@ void main() {
   float hgt = shp.z;
   float span = 2.0 * (aLen + bRad);   // a painted piece's length, end to end (the patterns are laid out on it)
 
-  // ---- the pixel's footprint on the surface, metres along (u, v) ----
-  vec2 ex = gx * m;
-  vec2 ey = gy * m;
-  float lx = length(ex);
-  float ly = length(ey);
-  float pxMaj = max(max(lx, ly), 1e-6);
-  float pxMin = clamp(abs(ex.x * ey.y - ex.y * ey.x) / pxMaj, 1e-6, pxMaj);
   vec2 major = (lx > ly ? ex : ey) / pxMaj;
   float sinE = clamp(dot(V, N), 0.02, 1.0);
   float cotE = sqrt(1.0 - sinE * sinE) / sinE;
@@ -464,6 +597,69 @@ void main() {
   toCam2 /= max(length(toCam2), 1e-4);
   vec3 eyeH = Tu * toCam2.x + Tv * toCam2.y;   // along the glaze toward the eye, and across that
   vec3 acrossH = cross(N, eyeH);
+  float fpc = max(length(gx), length(gy));     // cells under this pixel, the long way
+
+  // The frosting: the zones blended across their boundaries, read through a noise warp, so that the colour
+  // changes along a line free of the tiles' staircase (zoneblend.ts). Under an unfinished tile, which may hold
+  // pieces, the blend reaches toward a neighbour only as far as the zone's pieces still stand out from it.
+  // (Close by the change takes a metre or two; from afar, where that would be a cut, several.)
+  vec2 zx = gx * (1.0 + 2.0 * far);
+  vec2 zy = gy * (1.0 + 2.0 * far);
+  vec2 soft = ZONE_SOFT * whole / m;
+  zx.x += zx.x < 0.0 ? -soft.x : soft.x;
+  zy.y += zy.y < 0.0 ? -soft.y : soft.y;
+  float zFree = zoneZeta(cc + warp, zx, zy) - float(zone);
+  float zb = zFree;
+  if ((flags & 2u) == 0u) zb = mix(clamp(zb, -uZoneCap[zone].x, uZoneCap[zone].y), zb, far);
+  zb = clamp(float(zone) + zb, 1.0, ${ZONES.length}.0);
+  vec3 frost;
+  vec3 tint;
+  zoneBlend(zb, frost, tint);
+  frost = vivid(frost, 1.0 + 0.25 * whole);
+  // whose candy lies here, as far as its look goes: its tile's own zone, and from afar somewhere between two
+  float zoneC = clamp(float(zone) + zFree * far, 1.0, ${ZONES.length}.0);
+  int zone0 = int(min(zoneC, ${ZONES.length - 1}.0));
+  float zoneK = zoneC - float(zone0);
+
+  // ---- the edge of work: how far this point lies past the line where cleaned glaze begins, metres ----
+  // The pieces left are smoothed over the cells round about (leftAbout); that goes out a cell and a half off the last of them, and
+  // the line is where it is WORK_AT, about a hand's breadth on the cleaned side of every piece. How far off it a point lies is the
+  // difference over the slope (edgeOfWork), and where nothing is left there is no lip (atLip).
+  // Whole tiles are finished at once (Clean Sweep), and that line would go round every one of their corners. Smoothed over
+  // blocks of four cells it cuts across them in a curve, and along a straight edge runs where the other does: the one farther
+  // out is taken, so nothing stands on its wrong side.
+  // (Where all the pieces are left about here, or none, there is no such line: four reads of blocks of four cells tell, one toward each
+  // corner, as the line may turn one anywhere.)
+  float kf = 16.0 / (m.x * m.y * uDensity);   // density texel -> share of an untouched donut's sprinkles
+  vec4 about = vec4(textureLod(uPieces, (cw + 2.0) * inv, 2.0).a, textureLod(uPieces, (cw - 2.0) * inv, 2.0).a,
+                    textureLod(uPieces, (cw + vec2(2.0, -2.0)) * inv, 2.0).a, textureLod(uPieces, (cw + vec2(-2.0, 2.0)) * inv, 2.0).a);
+  float aboutMost = max(max(about.x, about.y), max(about.z, about.w));
+  float aboutLeast = min(min(about.x, about.y), min(about.z, about.w));
+  bool some = onGrid && aboutMost > 0.0;
+  float past = some ? -2.0 : 1.0;
+  float atLip = 0.0;
+  vec2 clearDir = vec2(0.0);   // the way to the cleaned side
+  if (some && aboutLeast * kf < WORK_NONE) {
+    float lodW = clamp(log2(fpc * 1.4), 0.0, 2.0);
+    vec4 wideE = edgeOfWork(cw, 2, kf, m);
+    vec4 nearE = wideE;
+    if (lodW < 1.0) nearE = edgeOfWork(cw, 0, kf, m);
+    if (lodW > 0.0 && lodW < 2.0) {
+      vec4 midE = edgeOfWork(cw, 1, kf, m);
+      nearE = lodW < 1.0 ? mix(nearE, midE, lodW) : mix(midE, wideE, lodW - 1.0);
+    }
+    float joinW = clamp(0.5 + 0.5 * (nearE.x - wideE.x) / WORK_JOIN, 0.0, 1.0);
+    past = mix(nearE.x, wideE.x, joinW) - WORK_JOIN * joinW * (1.0 - joinW);
+    atLip = mix(nearE.w, wideE.w, joinW);
+    clearDir = -mix(nearE.yz, wideE.yz, joinW);
+    clearDir /= max(length(clearDir), 1e-4);
+  }
+  // how wide a pixel is across the line, and so how wide the lip has to be to be seen: no less than a pixel or so, up to a point
+  float acrossW = max(abs(dot(clearDir, ex)) + abs(dot(clearDir, ey)), 1e-4);
+  float lipW = clamp(1.1 * acrossW, LIP_W, 0.3);
+  float bare = smoothstep(-0.7 * lipW, 0.3 * lipW, past);
+  // (where a pixel is wider than the lip, by how many pieces lie under it)
+  bare = mix(bare, 1.0 - smoothstep(0.0, 0.4, dens / (m.x * m.y * uDensity)), calm * smoothstep(0.3, 0.8, acrossW));
 
   // Pieces are drawn one by one only while the footprint, cut into up to uAniso
   // samples along its long side, stays under about a piece's width. Past that the
@@ -476,68 +672,110 @@ void main() {
   float coverA = 0.0;
   vec3 colA = vec3(0.0);
   vec3 seenA = vec3(0.0);   // of what the painted pieces show here: their tops, and their sides to either hand
-  float glossA = shp.w;
-  float ao = 0.0;
-  float near9 = 0.0;
+  float shadeA = 0.0;       // how much of the lamp's light the pieces round about keep from the glaze here
+  float touchA = 1.0;       // how much of the light from all round they leave it (shapes.ts PIECE_TOUCH)
+  float openA = 1.0;        // nothing within a finger's breadth of a piece
 
   // The hand-over (FIELD_FADE): well inside the band every piece about this pixel is the near field's, well
   // past it every one is ours, and between each piece is checked by its turn. (The margins cover the
   // sub-cells searched and the look toward the camera for pieces standing up in front.)
-  float dPix = fieldDist(cc);
+  vec2 fromMid = fieldDelta(cc);
+  float dPix = length(fromMid);
   bool allNear = dPix < uFieldAt.z - 0.3;
   bool handing = !allNear && dPix < uFieldAt.w + 0.5;
   // the share of the pieces round this pixel that the frosting draws, for the mean
-  float tPix = fieldFade(cc);
+  float tPix = fadeAt(dPix);
+  // what stands on the glaze about here holds light off (castmap.ts)
+  vec2 held = castAt(fromMid, dPix);
+
+  // A piece's shadow (shapes.ts PIECE_SHADOW): the piece laid along the glaze away from the lamp, softer the farther it falls.
+  float slant = ${PIECE_SHADOW.least.toFixed(3)} + ${PIECE_SHADOW.slope.toFixed(3)} * length(toLamp);
+  vec2 lean = toLamp * (uZoneFar[zone].y * slant / max(length(toLamp), 1e-3));
+  float lean2 = max(dot(lean, lean), 1e-8);
+  float softS = ${PIECE_SHADOW.soft.toFixed(4)} + 0.4 * pxEff;
+  float touchW = ${PIECE_TOUCH.least.toFixed(4)} + ${PIECE_TOUCH.reach.toFixed(3)} * hgt;
+  float touchK = uZoneMade2[zone].w;
+  // how far from a piece's side any of that can be: past it, it does nothing to the glaze here
+  float reachS = max(max(BANK_W, touchW), sqrt(lean2) + softS + ${PIECE_SHADOW.softer.toFixed(3)} * hgt + ${Math.max(PIECE_SHADOW.foot - 1, 0).toFixed(3)} * bRad);
+  vec2 bankA = vec2(0.0);   // the glaze climbs a little up every piece set in it: which way it is turned there
+  vec2 dentA = vec2(0.0);   // ... and falls toward where one was
 
   if (wA > 0.0) {
     int ns = int(nS);
     vec3 colSum = vec3(0.0);
+    openA = 0.0;
+    touchA = 0.0;
     for (int k = 0; k < 4; k++) {
       if (k >= ns) break;
       vec2 pc = cc + major * (pxMaj * ((float(k) + 0.5) / nS - 0.5)) / m;
-      // The nine sub-cells around the sample: contact shadow, and the piece lying here if any.
+      // The nine sub-cells around the sample: the shadows on it, and the piece lying here if any.
+      // (What a piece does to the glaze about it fades toward the edge of what is searched, or it would end there in a straight cut.)
       ivec2 sbase = ivec2(floor(pc * 4.0));
+      vec2 inS = fract(pc * 4.0);
+      vec3 seenU = vec3(smoothstep(0.0, 0.5, 1.0 - inS.x), 1.0, smoothstep(0.0, 0.5, inS.x));
+      vec3 seenV = vec3(smoothstep(0.0, 0.5, 1.0 - inS.y), 1.0, smoothstep(0.0, 0.5, inS.y));
       float best = 1e3;
-      float shadow = 1e3;
+      float bestKey = 1e3;
+      float shadow = 0.0;
+      float touch = 1.0;
+      float nearest = 1e3;
       uint bestH = 0u;
-      vec2 bestQ = vec2(0.0);
-      vec2 bestD = vec2(0.0);     // the nearest piece: from its middle, and its heading
+      vec2 bestD = vec2(0.0);     // the piece on top here: from its middle, and its heading
       vec2 bestAx = vec2(1.0, 0.0);
-      ivec3 bestCS = ivec3(0);   // the nearest piece's cell and slot
-      float found = 0.0;
-      // Tent weights over the nine sub-cells: the local share of occupied slots, without steps.
-      float wAll = 0.0;
-      float wOcc = 0.0;
-      vec2 s4 = pc * 4.0;
+      ivec3 bestCS = ivec3(0);   // its cell and slot
       for (int j = -1; j <= 1; j++) {
         for (int i = -1; i <= 1; i++) {
           ivec2 sc = sbase + ivec2(i, j);
           int cyi = sc.y >> 2;
           if (cyi < 0 || cyi >= 1024) continue;
-          vec2 off = abs(s4 - (vec2(sc) + 0.5)) / 1.5;
-          float tw = max(0.0, 1.0 - off.x) * max(0.0, 1.0 - off.y);
-          wAll += tw;
           int cxi = sc.x >> 2;
           uint slot = uint((sc.y & 3) * 4 + (sc.x & 3));
-          if (((maskAt(cxi, cyi) >> slot) & 1u) == 0u) continue;
-          found += 1.0;
-          wOcc += tw;
           uint cell = (uint(cyi) << 12u) | uint(cxi & 4095);
           uint h = slotHash(cell, slot);
+          // A piece that is gone may have left its bed: one place in eight shows one (which of them had a piece at first the picture does
+          // not know).
+          bool gone = ((maskAt(cxi, cyi) >> slot) & 1u) == 0u;
+          if (gone && (h & 0x00010101u) != 0u) continue;
           vec2 at = vec2(float(cxi), float(cyi)) + slotPos(slot, h);
           vec2 d = (pc - at) * m;
           float rot = slotRot(h);
           vec2 ax = vec2(cos(rot), sin(rot));
           vec2 q = d - ax * clamp(dot(d, ax), -aLen, aLen);
           float dd = length(q) - bRad;
-          shadow = min(shadow, dd);
-          if (handing && fadeTurn(hash32(h ^ 0x68bc21ebu)) >= fieldFade(at) + 0.002) continue;   // the near field draws it
-          if (dd < best) { best = dd; bestH = h; bestQ = q; bestD = d; bestAx = ax; bestCS = ivec3(cxi, cyi, int(slot)); }
+          float seen2 = seenU[i + 1] * seenV[j + 1];
+          if (gone) {
+            // (it falls smoothly from its rim to its middle line; every bed about here counts, as far as it is searched for, so the glaze
+            // runs from one into the next without a crease)
+            vec2 b = q / (BED_W.x * bRad + BED_W.y);
+            float rim = max(1.0 - dot(b, b), 0.0);
+            dentA -= b * (rim * rim * seen2);
+            continue;
+          }
+          nearest = min(nearest, dd);
+          if (dd < reachS) {
+            // (between two pieces close together the glaze that climbs up both is a valley with a round floor)
+            float climb = 1.0 - clamp(dd / BANK_W, 0.0, 1.0);
+            bankA += q * (climb * climb * seen2 / max(dd + bRad, 1e-4));
+            float near = 1.0 - clamp(dd / touchW, 0.0, 1.0);
+            touch *= 1.0 - touchK * near * near * seen2;
+            // the part of it the way to the lamp comes nearest to: from its foot (0) to its top (1)
+            float up = clamp(-dot(q, lean) / lean2, 0.0, 1.0);
+            vec2 e = d + lean * up;
+            float soft = softS + ${PIECE_SHADOW.softer.toFixed(3)} * hgt * up;
+            float off = length(e - ax * clamp(dot(e, ax), -aLen, aLen)) - bRad * (${PIECE_SHADOW.foot.toFixed(3)} - ${PIECE_SHADOW.top.toFixed(3)} * up);
+            shadow = max(shadow, (1.0 - smoothstep(-0.6 * soft, soft, off)) * seen2);
+          }
+          if (handing && fadeTurn(slot, hash32(h ^ 0x68bc21ebu)) >= fieldFade(at) + 0.002) continue;   // the near field draws it
+          // Where pieces overlap, the one of the higher layer lies on top, as in the near field (field.ts). Along an outline, a
+          // pixel wide, it is the one that fills more of the pixel: else the glaze under both would show in a line between them.
+          float key = dd < -0.5 * pxEff ? -1.0 - layerOf(slot) : dd;
+          if (key < bestKey) { bestKey = key; best = dd; bestH = h; bestD = d; bestAx = ax; bestCS = ivec3(cxi, cyi, int(slot)); }
         }
       }
-      near9 += 9.0 * wOcc / max(wAll, 1e-4);
-      // (the contact shadow is the nearest piece's, whoever draws it: the near field's pieces cast none on the glaze)
-      ao += found > 0.0 ? 1.0 - smoothstep(-0.004, 0.03, shadow) : 0.0;
+      // (the shadow is cast by every piece, whoever draws it: the near field's cast none on the glaze)
+      shadeA += shadow;
+      touchA += touch;
+      openA += smoothstep(0.01, 0.05, nearest);
       if (allNear) continue;
       float cov = 0.0;
       vec3 col = vec3(0.0);
@@ -560,6 +798,9 @@ void main() {
         ivec2 lastA = ivec2(-99999);
         ivec2 lastB = ivec2(-99999);
         bool hit = false;
+        // how far toward the eye the piece on top here reaches, its layer counted (glsl.ts, layerOf)
+        float perLayer = LAYER * sinE * cotE;
+        float topAt = best < 0.0 ? min(leaves(bestD, bestAx, aLen, bRad, toCam2), sweep) + perLayer * layerOf(uint(bestCS.z)) : 0.0;
         for (int kk = 6; kk >= 0; kk--) {
           if (kk > K || hit) continue;
           vec2 qc = pc + toCam2 * (sweep * float(kk) / float(K)) / m;
@@ -575,20 +816,23 @@ void main() {
             int cxi = sc.x >> 2;
             uint slot = uint((sc.y & 3) * 4 + (sc.x & 3));
             if (((maskAt(cxi, cyi) >> slot) & 1u) == 0u) continue;
-            if (cov > 0.0 && ivec3(cxi, cyi, int(slot)) == bestCS) continue;   // the piece lying here shows its top
+            // (the piece whose foot is here shows its top there, and past its foot, away from the eye, what stands up of it)
+            bool foot = cov > 0.0 && ivec3(cxi, cyi, int(slot)) == bestCS;
             uint cell = (uint(cyi) << 12u) | uint(cxi & 4095);
             uint h = slotHash(cell, slot);
             vec2 at = vec2(float(cxi), float(cyi)) + slotPos(slot, h);
-            if (handing && fadeTurn(hash32(h ^ 0x68bc21ebu)) >= fieldFade(at) + 0.002) continue;
+            if (handing && fadeTurn(slot, hash32(h ^ 0x68bc21ebu)) >= fieldFade(at) + 0.002) continue;
             float rot = slotRot(h);
             vec2 ax = vec2(cos(rot), sin(rot));
             vec4 sh = stripHit((at - pc) * m, ax, aLen, toCam2, sweep);
-            float rz = bRad * (0.55 + 0.75 * sqrt(max(0.0, 1.0 - (2.0 * sh.y - 1.0) * (2.0 * sh.y - 1.0))));
-            if (sh.x < rz) {
+            if (sh.x < bRad && (!foot || sh.y > 0.0)) {
+              // (one that reaches less far toward the eye than the piece on top here lies under that, and does not stand in front of it)
+              if (!foot && topAt > 0.0 && min(leaves((pc - at) * m, ax, aLen, bRad, toCam2), sweep) + perLayer * layerOf(slot) < topAt) continue;
+              float top = foot ? cov : 0.0;
               cov = 1.0;
               col = isCandy(cxi, cyi, slot) ? uCandyFar : variantColor(zone, slotRoll(h), sh.zw, ax, span, pxEff);
               vec2 q = sh.zw - ax * clamp(dot(sh.zw, ax), -aLen, aLen);
-              part = dot(Tu * q.x + Tv * q.y, acrossH) > 0.0 ? vec3(0.0, 1.0, 0.0) : vec3(0.0, 0.0, 1.0);
+              part = dot(Tu * q.x + Tv * q.y, acrossH) > 0.0 ? vec3(top, 1.0 - top, 0.0) : vec3(top, 0.0, 1.0 - top);
               hit = true;
               break;
             }
@@ -604,8 +848,11 @@ void main() {
     colA = coverA > 1e-4 ? colSum / coverA : vec3(0.0);
     seenA /= max(coverA, 1e-4);
     coverA /= nS;
-    near9 /= nS;
-    ao /= nS;
+    shadeA /= nS;
+    openA /= nS;
+    touchA /= nS;
+    bankA /= nS;
+    dentA /= nS;
   }
 
   // ---- the pieces too small to draw one by one: how much of the pixel they cover, and how they look ----
@@ -619,35 +866,65 @@ void main() {
   // and contact shading, as seen at this angle past the pieces in front, all of them, whoever draws them
   // (what is low on a piece is hidden behind them: the more of them, the more of what is seen is tops, in the
   // light). Three normals, as the light on a piece's faces is not the light on their mean normal.
-  vec4 fl = uZoneFar[zone];
-  float elev = degrees(asin(sinE));
-  float ek = ${FAR_ELEVATIONS.slice(1).map((e, i) => `clamp((elev - ${FAR_ELEVATIONS[i]}.0) / ${e - FAR_ELEVATIONS[i]}.0, 0.0, 1.0)`).join(' + ')};
-  float sy = (float(zone * ${FAR_ELEVATIONS.length}u) + ek + 0.5) / ${(ZONES.length + 1) * FAR_ELEVATIONS.length}.0;
-  float hides = texture(uSeen, vec2(${FAR_DEPTHS.length * 2}.5 / ${FAR_DEPTHS.length * 3}.0, sy)).z;   // the ground a piece hides at this angle
-  float ak = clamp(log2(1.0 + nPerM2 * max(hides - fl.x, 0.0)), 0.0, ${FAR_DEPTHS.length - 1}.0);
-  vec4 sn = texture(uSeen, vec2((ak + 0.5) / ${FAR_DEPTHS.length * 3}.0, sy));
-  vec4 sn2 = texture(uSeen, vec2((ak + ${FAR_DEPTHS.length}.5) / ${FAR_DEPTHS.length * 3}.0, sy));
-  vec2 rho = texture(uSeen, vec2((ak + ${FAR_DEPTHS.length * 2}.5) / ${FAR_DEPTHS.length * 3}.0, sy)).xy;
-  vec3 nTop = normalize(eyeH * sn.y + N * sn.z);
-  vec3 nSideA = normalize(eyeH * sn.w + acrossH * sn2.x + N * sn2.y);
-  vec3 nSideB = normalize(eyeH * sn.w - acrossH * sn2.x + N * sn2.y);
-  float wTop = sn.x;
-  float cTop = sn2.z;
-  float cSide = sn2.w;
+  // (Where no piece shows, on cleaned glaze and on what is seen of the glaze between painted ones, none of this is worked out.)
+  bool small = onGrid && wA < 1.0 && tPix > 0.0 && dens > 0.0;    // some are too small to draw one by one
+  vec4 fl = mix(uZoneFar[zone0], uZoneFar[zone0 + 1], zoneK);
+  float evenly = 1.0 + ${EVENLY.toFixed(3)} * pcs.a;       // (pcs.a: the share of the grid's places that have a piece)
+  float hides = 1.0;        // the ground a piece hides at this angle
+  float wTop = 1.0;
+  // The donut's own form, from afar. The lamp hangs over the Pass's side of the ring: the far side has two thirds of its light. The inside
+  // of the hole sees the ring across from it and not the room.
+  vec3 fromLamp = LAMP_AT - vWorld;
+  float farLamp = mix(1.0, min(LAMP_NEAR2 / dot(fromLamp, fromLamp), 1.1) * min(LAMP_NEAR2 / dot(fromLamp, fromLamp), 1.1), whole);
+  float farOpen = 1.0 - whole * (0.3 * smoothstep(0.35, 1.75, -v) + 0.25 * smoothstep(1.15, 1.9, v));
   // the light on each, in parts (glsl.ts candyParts), for every colour lit here
   vec3 kdT = vec3(0.0), kbT = vec3(0.0), ksT = vec3(0.0), kdA = vec3(0.0), kbA = vec3(0.0), ksA = vec3(0.0), kdB = vec3(0.0), kbB = vec3(0.0), ksB = vec3(0.0);
-  if (onGrid && (wA > 0.0 || tPix > 0.0)) {
-    candyParts(nTop, V, glossA, cTop, rho.x, kdT, kbT, ksT);
-    candyParts(nSideA, V, glossA, cSide, rho.y, kdA, kbA, ksA);
-    candyParts(nSideB, V, glossA, cSide, rho.y, kdB, kbB, ksB);
+  vec4 made2 = mix(uZoneMade2[zone0], uZoneMade2[zone0 + 1], zoneK);
+  if (small || (onGrid && coverA > 0.0)) {
+    float elev = degrees(asin(sinE));
+    float ek = ${FAR_ELEVATIONS.slice(1).map((e, i) => `clamp((elev - ${FAR_ELEVATIONS[i]}.0) / ${e - FAR_ELEVATIONS[i]}.0, 0.0, 1.0)`).join(' + ')};
+    vec3 at3 = vec3(1.0 / ${FAR_DEPTHS.length * 3}.0, (ek + 0.5) / ${FAR_ELEVATIONS.length}.0, (zoneC + 0.5) / ${ZONES.length + 1}.0);
+    hides = textureLod(uSeen, vec3(${FAR_DEPTHS.length * 2}.5 * at3.x, at3.yz), 0.0).z / sinE;
+    float ak = clamp(log2(1.0 + nPerM2 * evenly * max(hides - fl.x, 0.0)), 0.0, ${FAR_DEPTHS.length - 1}.0);
+    vec4 sn = textureLod(uSeen, vec3((ak + 0.5) * at3.x, at3.yz), 0.0);
+    vec4 sn2 = textureLod(uSeen, vec3((ak + ${FAR_DEPTHS.length}.5) * at3.x, at3.yz), 0.0);
+    vec2 rho = textureLod(uSeen, vec3((ak + ${FAR_DEPTHS.length * 2}.5) * at3.x, at3.yz), 0.0).xy;
+    vec3 nTop = normalize(eyeH * sn.y + N * sn.z);
+    vec3 nSideA = normalize(eyeH * sn.w + acrossH * sn2.x + N * sn2.y);
+    vec3 nSideB = normalize(eyeH * sn.w - acrossH * sn2.x + N * sn2.y);
+    wTop = sn.x;
+    if (wA > 0.0) {
+      // (as much of what the painted pieces show is tops as of the modelled ones from here: painted, a piece has its foot for a top)
+      float foot = clamp(fl.x / hides, 0.05, 0.95);
+      float toTop = clamp((wTop - foot) / (1.0 - foot), 0.0, 1.0);
+      float toSide = clamp(1.0 - wTop / foot, 0.0, 1.0);
+      seenA = vec3(seenA.x * (1.0 - toSide) + (seenA.y + seenA.z) * toTop, seenA.yz * (1.0 - toTop) + 0.5 * seenA.x * toSide);
+    }
+    vec4 made = mix(uZoneMade[zone0], uZoneMade[zone0 + 1], zoneK);
+    // (a glint, small and many times as bright as white, is held at white on the screen before it is averaged with what is round it; here it is
+    // spread over a whole face, and what is left of it is this)
+    if (screenMix()) made.x = min(made.x, GLINT_ROOM * (1.0 + log(max(made.x, GLINT_ROOM) / GLINT_ROOM)));
+    float lampP = (1.0 - held.r) * farLamp;
+    float openP = (1.0 - 0.6 * held.g) * farOpen;
+    candyParts(nTop, V, made, made2, lampP, sn2.z * openP, rho.x, kdT, kbT, ksT);
+    candyParts(nSideA, V, made, made2, lampP, sn2.w * openP, rho.y, kdA, kbA, ksA);
+    candyParts(nSideB, V, made, made2, lampP, sn2.w * openP, rho.y, kdB, kbB, ksB);
+    float even = 1.0 - METAL_DARK * made2.y * made2.y;
+    kdT *= even;
+    kdA *= even;
+    kdB *= even;
   }
   vec3 sM = vec3(1.0, 0.0, 0.0);
-  if (wA < 1.0 && onGrid && tPix > 0.0) {
+  vec3 colB = colM;     // the pieces' mean colour about here ...
+  vec3 own = colM;      // ... and the colour of the one piece this pixel shows most of
+  float ownK = 0.0;     // by how much
+  if (small) {
     // Each piece hides the ground its closest model casts along the line of sight (shapes.ts silhouette: from
     // above its outline, at a low angle that and what stands up of it, laid along the ground toward the eye);
-    // they lie about at random, so 1 - exp(-n a) of the ground is hidden. In the hand-over band, only the share
-    // of the pieces that the near field no longer draws.
-    coverM = 1.0 - exp(-nPerM2 * tPix * hides);
+    // lying about at random they would hide 1 - exp(-n a) of the ground, and they lie more evenly than that. In the
+    // hand-over band, only the share of the pieces that the near field no longer draws.
+    coverM = 1.0 - exp(-nPerM2 * tPix * evenly * hides);
+    vec3 all = mix(texelFetch(uPalette, ivec2(${PALETTE_ALL}, zone0), 0).rgb, texelFetch(uPalette, ivec2(${PALETTE_ALL}, zone0 + 1), 0).rgb, zoneK);
     // The grain of single pieces: the piece nearest this pixel's middle among its cell's (one read of the
     // grid), its colour standing out from the mean as much as one piece among those under the pixel does.
     // Which piece it is is a fact of the grid; the mean over many pixels stays the pieces' mean.
@@ -666,164 +943,206 @@ void main() {
       uint cell = (uint(ci.y) << 12u) | uint(ci.x & 4095);
       uint h = slotHash(cell, slot);
       uint nv = uint(uZoneTint[zone].w + 0.5);
-      vec3 pc = isCandy(ci.x, ci.y, slot) ? uCandyFar : texelFetch(uPalette, ivec2(int((slotRoll(h) * nv) >> 8u), int(zone)), 0).rgb;
-      vec3 mean = texelFetch(uPalette, ivec2(7, int(zone)), 0).rgb;
+      own = isCandy(ci.x, ci.y, slot) ? uCandyFar : texelFetch(uPalette, ivec2(${PALETTE_OWN} + int((slotRoll(h) * nv) >> 8u), int(zone)), 0).rgb;
       float nFp = nPerM2 * tPix * pxMaj * pxMin;   // pieces whose foot lies under this pixel
-      colG = max(colM + (pc - mean) * inversesqrt(1.0 + nFp), vec3(0.0));
+      ownK = inversesqrt(1.0 + nFp) * (1.0 - far);
     }
+    // (it stands out from that by what the pieces about it happen to be, which keeps a grain in the sugar: as soft as the ground it is
+    // counted over is wide, and as strong from far off, where thousands lie under it and their chances even out, as from nearer by)
+    float grain = clamp(0.28 * wide * sqrt(under9), 0.9, 3.2) * (1.0 - smoothstep(0.02, 0.14, abs(zFree)));
+    // (mixed as light, all the colours of a zone's candy come to grey; the eye that made out the pieces a moment ago keeps their colour)
+    colB = mix(colM, max(vivid(all, 1.0 + 0.55 * whole) + (colM - all) * grain, vec3(0.0)), far);
+    colG = max(colB + (own - all) * ownK, vec3(0.0));
     sM = vec3(wTop, 0.5 - 0.5 * wTop, 0.5 - 0.5 * wTop);
     litM = colG * (kdT * sM.x + kdA * sM.y + kdB * sM.z) + colG * colG * (kbT * sM.x + kbA * sM.y + kbB * sM.z) + ksT * sM.x + ksA * sM.y + ksB * sM.z;
   }
 
   float cover = mix(coverM, coverA, wA);
-  vec3 sprAlbedo = cover > 1e-4 ? (colG * coverM * (1.0 - wA) + colA * coverA * wA) / cover : colM;
-  // (painted pieces are lit the same way, by what they show here: tops, or sides to either hand)
-  vec3 litA = colA * (kdT * seenA.x + kdA * seenA.y + kdB * seenA.z) + colA * colA * (kbT * seenA.x + kbA * seenA.y + kbB * seenA.z) + ksT * seenA.x + ksA * seenA.y + ksB * seenA.z;
-  vec3 sprLit = cover > 1e-4 ? (litM * coverM * (1.0 - wA) + litA * coverA * wA) / cover : vec3(0.0);
+  vec3 sprAlbedo = colM;
+  vec3 sprLit = vec3(0.0);
+  if (cover > 1e-4) {
+    sprAlbedo = (colG * coverM * (1.0 - wA) + colA * coverA * wA) / cover;
+    // (painted pieces are lit the same way, by what they show here: tops, or sides to either hand)
+    vec3 litA = colA * (kdT * seenA.x + kdA * seenA.y + kdB * seenA.z) + colA * colA * (kbT * seenA.x + kbA * seenA.y + kbB * seenA.z) + ksT * seenA.x + ksA * seenA.y + ksB * seenA.z;
+    sprLit = (litM * coverM * (1.0 - wA) + litA * coverA * wA) / cover;
+  }
   vec3 sprEnc = vec3(0.0);
+  vec3 sprSq = vec3(0.0);
+  vec4 more = vec4(0.0);
   if (cover > 1e-4 && screenMix()) {
-    vec3 eM = vec3(0.0);
-    if (coverM > 0.0 && wA < 1.0) {
-      // under a far pixel the samples fall on pieces of every colour the zone has: on the screen their mean
-      // is the mean of each colour as it goes on the screen, a shade darker than the mean colour's (and in
-      // colour-blind mode the marks on them, each on its share of its piece). That much is taken off the
-      // grain's colour, part by part.
-      eM = litEnc(colG, sM, kdT, kbT, ksT, kdA, kbA, ksA, kdB, kbB, ksB);
-      int nv = int(uZoneTint[zone].w + 0.5);
-      vec3 eV = vec3(0.0);
-      vec3 mV = vec3(0.0);
-      for (int v = 0; v < 7; v++) {
-        if (v >= nv) break;
-        vec4 p = texelFetch(uPalette, ivec2(v, int(zone)), 0);
-        float k = PATTERN_COVER[int(p.a * 255.0 / ${PATTERN_STEP}.0 + 0.5)];
-        vec3 mk = patternMark(p.rgb);
-        eV += litEnc(p.rgb, sM, kdT, kbT, ksT, kdA, kbA, ksA, kdB, kbB, ksB) * (1.0 - k);
-        if (k > 0.0) eV += litEnc(mk, sM, kdT, kbT, ksT, kdA, kbA, ksA, kdB, kbB, ksB) * k;
-        mV += mix(p.rgb, mk, k);
-      }
-      if (nv > 0) eM = max(eM + eV / float(nv) - litEnc(mV / float(nv), sM, kdT, kbT, ksT, kdA, kbA, ksA, kdB, kbB, ksB), vec3(0.0));
+    float farK = coverM * (1.0 - wA) / cover;
+    // the piece this pixel shows most of, or the painted piece here
+    vec3 e3 = litEnc(mix(own, colA, wA), mix(sM, seenA, wA), kdT, kbT, ksT, kdA, kbA, ksA, kdB, kbB, ksB, sprSq);
+    sprEnc = e3;
+    if (farK > 0.0) {
+      // Under a far pixel the samples fall on pieces of every colour the zone has: on the screen their mean is the mean of each
+      // colour as it goes on the screen, a shade darker than the mean colour's. Two colours stand for all of them (worldtex.ts
+      // twoFor), moved by as much as the pieces about here differ from the zone's, and more of the pixel is the one piece's the fewer lie
+      // under it.
+      vec3 one = texelFetch(uPalette, ivec2(${PALETTE_TWO}, int(zoneC + 0.5)), 0).rgb;
+      vec3 two = texelFetch(uPalette, ivec2(${PALETTE_TWO + 1}, int(zoneC + 0.5)), 0).rgb;
+      vec3 share = texelFetch(uPalette, ivec2(${PALETTE_TWO + 2}, int(zoneC + 0.5)), 0).rgb;
+      vec3 moved = colB - mix(one, two, share);
+      vec3 q1 = vec3(0.0), q2 = vec3(0.0);
+      vec3 e1 = litEnc(max(one + moved, vec3(0.0)), sM, kdT, kbT, ksT, kdA, kbA, ksA, kdB, kbB, ksB, q1);
+      vec3 e2 = litEnc(max(two + moved, vec3(0.0)), sM, kdT, kbT, ksT, kdA, kbA, ksA, kdB, kbB, ksB, q2);
+      float oneK = mix(1.0, ownK, farK);
+      sprEnc = mix(mix(e1, e2, share), e3, oneK);
+      sprSq = mix(mix(q1, q2, share), sprSq, oneK);
+      // A pixel's four samples are averaged on the screen: a quarter of what tells them apart is left from pixel to pixel where each falls
+      // on another piece, all of it where pieces are many pixels wide (fitted by strewing pieces: tests/rules/farlook.test.ts). A painted
+      // piece's pixels differ as the near field's do. (From afar there is no near field to go on from: all is averaged in light.)
+      float px = 58.0 * pxMin;
+      float apart = mix(0.25 + 0.75 * exp(-px * sqrt(px)), 1.0, calm);
+      vec3 differ = (e2 - e1) * (cover * ownK);
+      more = vec4(differ * differ * share * (1.0 - share) * (1.0 - apart), apart) * farK;
     }
-    vec3 eA = wA > 0.0 ? litEnc(colA, seenA, kdT, kbT, ksT, kdA, kbA, ksA, kdB, kbB, ksB) : vec3(0.0);
-    sprEnc = (eM * coverM * (1.0 - wA) + eA * coverA * wA) / cover;
+    // (a modelled piece has a glint on it, and its faces are lit unevenly, where a painted one is of one shade)
+    more.xyz -= e3 * e3 * (PAINTED_SPREAD * cover * (1.0 - farK));
   }
 
-  // ---- the glaze ----
-  float fill = mix(fillM, clamp(near9 / 4.2, 0.0, 1.0), wA);
-  // Sparse ground (VER-067): a few stragglers cover too little of the glaze to show from afar, and the glaze
-  // between them would read as cleaned. So the glaze takes its cleaned look (lighter, smooth, the room in it)
-  // only where nothing is left: it is worked glaze, dull and scuffed, as long as any sprinkles are left round
-  // it, more of it the more are (worked(): a tile at the Clean Sweep's 3% looks three-quarters worked). It is
-  // read from the grid over two cells (half a metre) or the pixel, whichever is more, so it looks the same
-  // from any distance, and close up the glaze clears a little way off the last pieces.
-  float kf = 16.0 / (m.x * m.y * uDensity);   // density texel -> share of an untouched donut's sprinkles
-  // (one plain mip-mapped read: the look is soft, and a filtered read along the footprint costs a fifth of
-  // the frosting in software)
-  float workedW = onGrid ? worked(textureLod(uPieces, cc * inv, log2(max(2.0, max(length(gx), length(gy))))).a * kf) : 0.0;
-  float clean = onGrid ? 1.0 - max(fill, workedW) : 1.0;
+  // ---- the glaze, and the dough where it ends ----
+  // Sparse ground (VER-067): a few stragglers cover too little of the glaze to show from afar, and the glaze between them
+  // would read as cleaned. Close by the edge of work says what is cleaned; from farther off, where the pieces are told apart no
+  // more, glaze is worked glaze, dull and scuffed, as long as any are left round it, more of it the more are (worked(): a
+  // tile at the Clean Sweep's 3% looks three-quarters worked), read from the grid over two cells or the pixel, whichever is
+  // more.
+  float farOff = smoothstep(0.12, 0.6, fpc);
+  float workedW = 0.0;
+  if (onGrid && farOff > 0.0) workedW = worked(textureLod(uPieces, cw * inv, log2(max(2.0, fpc))).a * kf);
+  float clean = bare * (1.0 - max(workedW, fillM) * farOff);
 
-  // The edge where work stopped: a bead of glaze along the line between cleaned and covered ground, as a
-  // scraper or a brush leaves it, catching the light on the clean side. It is read from the density on
-  // either side of the pixel, a cell apart close up and a pixel or two apart far off, so the line stays
-  // a line at every distance (the brief: the edge of the last pass is visible from a distance).
-  float bead = 0.0;
-  vec2 beadDir = vec2(0.0);
-  // (only where this pixel is mostly clean: the bead lies on the cleaned side, and under the sprinkles the
-  // four extra taps would buy nothing; and only where something is left within the taps' reach. One tap of
-  // the tiles' share still there, at the mip level whose texels cover that reach, tells it: on cleaned
-  // ground, most of the donut by the end, the four filtered taps are skipped. Far off, a remnant too small
-  // to survive the averaging of that level is too small to raise a bead the pixel could show.)
-  vec2 fpv = vec2(length(vec2(gx.x, gy.x)), length(vec2(gx.y, gy.y)));   // this pixel's footprint, cells
-  vec2 o = max(vec2(0.5), 1.25 * fpv);
-  bool beadNear = onGrid && fillM < 0.55;
-  if (beadNear) {
-    // the taps' centres, their footprints and a cell of filtering to spare, in tiles of eight cells; a
-    // bilinear tap at level L reaches at least half a texel, 2^(L-1) tiles, every way
-    vec2 reach = (o + fpv + 1.0) * 0.125;
-    float lod = max(0.0, ceil(log2(2.0 * max(reach.x, reach.y))));
-    beadNear = textureLod(uTileLin, cc * inv, lod).a > 0.0;
-  }
-  if (beadNear) {
-    vec2 gu = gx * inv;
-    vec2 gvv = gy * inv;
-    // (in worked glaze, so the line between a few stragglers and cleaned glaze raises it as covered glaze does)
-    float fu = worked(textureGrad(uPieces, (cc + vec2(o.x, 0.0)) * inv, gu, gvv).a * kf) - worked(textureGrad(uPieces, (cc - vec2(o.x, 0.0)) * inv, gu, gvv).a * kf);
-    float fv = worked(textureGrad(uPieces, (cc + vec2(0.0, o.y)) * inv, gu, gvv).a * kf) - worked(textureGrad(uPieces, (cc - vec2(0.0, o.y)) * inv, gu, gvv).a * kf);
-    vec2 dlt = vec2(fu, fv);
-    float jump = length(dlt);
-    bead = smoothstep(0.3, 0.7, jump) * (1.0 - smoothstep(0.2, 0.55, worked(fillM)));
-    beadDir = jump > 1e-4 ? dlt / jump : vec2(0.0);
-  }
+  // A slow swell on the surface, so that reflections move. Seen from far off a pixel covers many swells: they average out to
+  // a flat surface a little rougher, instead of breaking the reflection into blotches.
+  float still = 1.0 - smoothstep(0.1, 0.8, fpc);
+  float row = onGrid || sideA ? cy : cy - uCyWrap;    // (it goes on over the drips and the dough on either side)
+  vec3 sw = ringNoiseD(cc.x, RN_SWELL, row * ${RING_NOISE.swell}, vec2(0.0));
+  vec2 tilt = sw.yz * (0.022 * still);
+  // (under the skin that mirrors the room the glaze is poured more unevenly than that: its body takes the light in soft cushions)
+  vec2 poured = sw.yz * (CUSHION * (1.0 - smoothstep(0.8, 3.0, fpc)));
+  // pieces that are gone have left their beds in it, so shallow that only what the glaze mirrors shows them
+  tilt += dentA * (BED_K * bare * (1.0 - smoothstep(0.15, 0.6, pxEff / BANK_W)));
+  tilt += bankA * (BANK_K * (1.0 - smoothstep(0.35, 0.9, pxEff / BANK_W)));
+  // The lip along the edge of work: covered glaze ends in a rounded bank, a finger high, that falls to the cleaned glaze.
+  // Off to where a pixel is as wide as it, it is a line of light on the lamp's side and of shade on the other.
+  float x = past / lipW;
+  float bank = clamp(1.0 - abs(x + 0.1) / 0.75, 0.0, 1.0);
+  bank = bank * bank * (3.0 - 2.0 * bank);
+  float edgeK = onGrid ? LIP_W / lipW * (1.0 - smoothstep(0.35, 1.0, acrossW)) * atLip : 0.0;
+  // (A pixel sees a strip of it, and from farther off the lip leans a good way over under one pixel. A light mirrored in it is a line thinner than
+  // that and would break into dots: the strip is taken in four parts, below.)
+  vec2 level = tilt;
+  vec3 leanTo = Tu * clearDir.x + Tv * clearDir.y;
+  float strip = acrossW / lipW;
+  vec4 leans = edgeK * vec4(lipLean(x - 0.375 * strip), lipLean(x - 0.125 * strip), lipLean(x + 0.125 * strip), lipLean(x + 0.375 * strip));
+  float turns = max(max(leans.x, leans.y), max(leans.z, leans.w)) - min(min(leans.x, leans.y), min(leans.z, leans.w));
+  tilt += clearDir * dot(leans, vec4(0.25));
+  // ... and lies in the light, or in its own shade where the lamp is behind it
+  float behind = max(-dot(clearDir, toLamp), 0.0);
+  float lipShade = smoothstep(-0.4, 0.2, x) * (1.0 - smoothstep(0.4, 1.7, x)) * behind * edgeK;
 
-  // A slow swell on the surface so reflections move; covered glaze is scuffed and dimpled where the pieces
-  // sit in it, cleaned glaze is left smooth.
-  // Seen from far off a pixel covers many swells: they average out to a flat surface a little rougher,
-  // instead of breaking the reflection into blotches (fpc: cells under one pixel).
-  float fpc = max(length(gx), length(gy));
-  float calm = 1.0 - smoothstep(0.1, 0.8, fpc);
-  vec2 wv = (ringNoiseD(cc.x, RN_SWELL, cc.y * ${RING_NOISE.swell}, vec2(0.0)).yz * 0.022 + ringNoiseD(cc.x, RN_DIMPLE, cc.y * 1.7, vec2(31.0)).yz * 0.05 * (1.0 - clean) * uDetail) * calm;
-  float lipRound = onGrid ? 0.0 : exp(-lip * 0.5);                 // the glaze rolls over at its lip
-  // the bead's side faces away from the covered ground
-  vec2 tilt = wv - beadDir * bead * 0.55;
-  vec3 Ng = normalize(N + Tu * tilt.x + Tv * (tilt.y + lipRound * 0.5 * (sideA ? 1.0 : -1.0)));
-  // cleaned glaze is a shade lighter and clearer; near its lip the glaze thins and the dough shows through
-  vec3 base = mix(frost, tint, 0.12 * clean);
+  // the glaze rolls over where it ends
+  float roll = onGrid ? 0.0 : 1.0 - clamp(lip / DRIP_ROUND, 0.0, 1.0);
+  vec2 outward = normalize(vec2(-steep, sideA ? 1.0 : -1.0));
+  tilt += outward * (roll * roll * 1.9);
+
+  // cleaned glaze is wet through: its colour is deeper and clearer than under the dust of sugar that lies between the pieces
+  vec3 base = mix(mix(frost, tint, 0.1), frost * mix(vec3(1.0), frost, 0.3), clean);
   // worked glaze with only a few pieces left on it is smeared, a shade darker (sugar dust): read from afar
   // as not yet clean, where the pieces themselves are too small to see
-  base *= 1.0 - 0.18 * workedW * (1.0 - fill);
-  base *= mix(vec3(1.0), uDough * 1.6, lipRound * 0.35);
-  vec3 dl = diffuseLight(Ng);
+  base *= 1.0 - 0.18 * workedW * (1.0 - fillM) * farOff;
+
+  // The dough: a fried skin, paler toward the glaze, with its bumps, crumbs and pores (crust.ts), a little darker and lighter in soft
+  // patches a metre or two wide that calm down from afar.
+  float below = max(-lip, 0.0);
+  float pore = 0.0;
+  if (iced < 1.0) {
+    vec2 crumbAt = 1.0 / vec2(${CRUMB_CELLS}.0);
+    vec4 crumb = textureGrad(uCrumb, vec2(cx, cy) * crumbAt, dcx * crumbAt, dcy * crumbAt);
+    pore = crumb.a;
+    float baked = DOUGH_LEAST + DOUGH_TONE * crumb.b + 0.3 * (sw.x - 0.5) * (1.0 - smoothstep(0.8, 2.5, fpc));
+    vec3 dough = mix(uDoughShadow, uDough, clamp(baked, 0.0, 1.0));
+    dough = mix(dough, uDough * vec3(1.12, 1.2, 1.3), 0.5 * exp(-below * 0.9));
+    dough *= 1.0 - DOUGH_PORE * pore;
+    base = mix(dough, base, iced);
+    tilt = mix((crumb.rg - 0.502) * 1.3, tilt, iced);
+  }
+  float dry = 1.0 - iced;
+
+  // How much of the lamp's light reaches this place, and of the light from all round.
+  float shadeM = 1.0 - exp(-nPerM2 * max(fl.y * slant * fl.z + fl.w, 0.0));
+  float shade = onGrid ? mix(shadeM, shadeA, wA) * SHADE_K : 0.0;
+  float under = dry * exp(-below * 2.2);          // the dough under the glaze's edge
+  float lamp = (1.0 - shade) * (1.0 - held.r) * (1.0 - 0.6 * lipShade) * (1.0 - 0.75 * under) * farLamp;
+  float touched = onGrid ? mix(exp(-nPerM2 * evenly * mix(uZoneShape[zone0].w, uZoneShape[zone0 + 1].w, zoneK)), touchA, wA) * (1.0 - CROWD * fillM) : 1.0;
+  float open = touched * (1.0 - 0.6 * held.g) * (1.0 - 0.25 * lipShade) * (1.0 - 0.35 * under) * farOpen;
+
+  vec3 Ng = normalize(N + Tu * tilt.x + Tv * tilt.y);
+  vec3 Nb = normalize(N + Tu * (tilt.x + poured.x) + Tv * (tilt.y + poured.y));     // its body's
   float ndv = max(dot(Ng, V), 0.0);
   // reflectance of sugar glaze head-on is a few percent (a wet coat over it when clean); at a grazing look it is held to 0.4 so far
   // glaze keeps its zone's colour
   float fr = min(fresnel(mix(0.045, 0.1, clean), ndv), 0.4);
   // ... and covered glaze has little of the room in it, scuffed as it is and with pieces lying all over it. On a pale
   // frosting that hardly shows; over a deep one the full few percent of a bright room would lie as a grey light.
-  fr *= mix(mix(0.3, 1.0, smoothstep(0.1, 0.45, dot(frost, vec3(0.2126, 0.7152, 0.0722)))), 1.0, clean);
-  // A hint of translucency: light that went into the glaze comes back out coloured, so the glaze keeps
-  // its colour in the shade instead of going grey.
-  float kw = clamp(dot(Ng, uKeyDir) * 0.5 + 0.5, 0.0, 1.0);
-  vec3 sss = base * mix(vec3(1.0), base, 0.6) * (uKeyCol * kw + uFillCol * 0.5) * 0.16;
-  vec3 glaze = (base * dl + sss) * (1.0 - fr);
-  float occl = ao * 0.55 * (0.4 + 0.6 * uDetail);
-  glaze *= 1.0 - occl;
-
-  // Soft shadows under the furniture of the Pass.
-  float blob = 0.0;
-  for (int i = 0; i < uBlobCount; i++) {
-    vec2 bd = (cc - uBlob[i].xy) * m;
-    bd.x -= GU * m.x * round(bd.x / (GU * m.x));
-    float r = uBlob[i].z;
-    blob = max(blob, uBlob[i].w * (1.0 - smoothstep(r * 0.55, r * 1.35, length(bd))));
-  }
-  glaze *= 1.0 - blob;
+  fr *= mix(mix(0.3, 1.0, smoothstep(0.1, 0.45, dot(frost, LUMA))), 1.0, clean);
+  fr = mix(0.3 * (1.0 - pore) * fresnel(0.02, ndv), fr, iced);
+  // Light goes into the glaze and comes back out coloured, farther on: it keeps its colour in the shade instead of going
+  // grey, and where it is thin, at a lip, it glows.
+  float kw = clamp(dot(Nb, uKeyDir) * 0.5 + 0.5, 0.0, 1.0);
+  float thin = max(bank * edgeK, roll * iced);
+  vec3 sss = base * mix(vec3(1.0), base, 0.6) * (uKeyCol * (kw * (1.0 - 0.6 * held.r)) + uFillCol * 0.5) * (0.16 + 0.16 * thin) * open;
+  // (in the shade it is what comes through the glaze that is seen: a deeper colour, not a greyer one)
+  vec3 pure = base / max(max(base.r, max(base.g, base.b)), 1e-3);
+  vec3 glaze = (base * mix(vec3(1.0), pure, 0.6 * (1.0 - lamp * touched)) * diffuseShaded(Nb, lamp) * open + sss) * (1.0 - fr);
 
   // Gloss: cleaned glaze is thick wet sugar with the room in it (the lamps soft discs, the window its shape),
   // covered glaze a dull scuffed sheen. That contrast is the reward. (What the glaze shows is softer than its
   // swell bends it, so a lamp is one glow in it and never a row of streaks; where the swells are too far off to be seen
   // one by one, they blur what the glaze shows instead.)
-  float rough = mix(0.55, mix(0.34, 0.2, calm), clean * clean);
-  float spec = (1.0 - occl) * (1.0 - blob * 0.7);
+  float rough = mix(0.9, mix(0.55, mix(0.34, 0.17, still), clean * clean), iced);
+  float spec = open * (1.0 - 0.75 * max(held.r, shade));
   // covered glaze is rough and mostly hidden: the room's outline is all it shows; the whole room comes in
   // as the glaze is cleaned
   vec3 rdir = reflect(-V, Ng);
-  reflW = turning(rdir);   // (the dough beside the lip has returned by now)
-  vec3 envR = envLite(rdir, rough);
-  float roomIn = smoothstep(0.35, 0.65, clean);
-  if (roomIn > 0.0) envR = mix(envR, envColorFrom(vWorld, rdir, rough), roomIn);
-  glaze += envR * fr * spec;
-  // the lamp overhead in what does not show the room (in cleaned glaze it is there, in the room's own picture)
-  glaze += uKeyCol * specTerm(Ng, V, uKeyDir, mix(16.0, 60.0, clean)) * (0.06 * (1.0 - roomIn)) * spec;
-  glaze += uKeyCol * specTerm(Ng, V, uKeyDir, 40.0) * 0.06 * clean * spec;
-  // the bead's crest: a thin bright line of light along the edge
-  glaze += (uKeyCol * 0.35 + envR * 0.3) * bead * spec * (0.5 + 0.5 * fr);
+  reflW = turning(edgeK > 0.0 ? reflect(-V, normalize(N + Tu * level.x + Tv * level.y)) : rdir);
+  vec3 mirrored = envLite(rdir, rough) * (fr * spec);
+  float roomIn = smoothstep(0.35, 0.65, clean) * iced;
+  if (roomIn > 0.0) {
+    // The zone's own colour wins, at every time of day. Head-on a tenth of the room lies on the glaze and at a low angle four tenths, and
+    // the room is ten times as bright as a deep glaze: left as it is, cream walls lay over violet like milk. So a wall only makes the glaze a
+    // little lighter, mostly in its own colour; the brighter a part of the room is, the more of it there is, and what is a light (the lamps,
+    // the neon, the panes of the window) lies on the glaze in the room's colour, with a clear edge, held back as film holds it.
+    vec3 room;
+    if (turns > 0.01) {
+      vec3 flat0 = N + Tu * level.x + Tv * level.y;
+      reflW += 0.5 * turns * abs(Ng * dot(V, leanTo) + leanTo * ndv);
+      room = 0.25 * (envColorFrom(vWorld, reflect(-V, normalize(flat0 + leanTo * leans.x)), rough) + envColorFrom(vWorld, reflect(-V, normalize(flat0 + leanTo * leans.y)), rough)
+                   + envColorFrom(vWorld, reflect(-V, normalize(flat0 + leanTo * leans.z)), rough) + envColorFrom(vWorld, reflect(-V, normalize(flat0 + leanTo * leans.w)), rough));
+    } else {
+      room = envColorFrom(vWorld, rdir, rough);
+    }
+    float lum = max(dot(room, LUMA), 1e-3);
+    float own = max(dot(glaze, LUMA), 1e-3);
+    float isLight = smoothstep(IS_LIGHT.x, IS_LIGHT.y, lum);
+    float most = own * WALL_MOST / (1.0 + WALL_LESS * own) + LIGHT_MOST * isLight;
+    float y = fr * spec * lum * lum / (lum + WALL_DIM);
+    mirrored = mix(mirrored, mix(glaze / own, room / lum, mix(0.2, 0.85, isLight)) * (y / (1.0 + y / most)), roomIn);
+  }
+  glaze += mirrored;
+  // the lamp overhead, small and soft in what does not show the room, and on every rounded edge
+  float sharp = mix(16.0, 48.0, max(clean, thin));
+  float hot = specTerm(Ng, V, uKeyDir, sharp / (1.0 + 0.25 * sharp * turns * turns));
+  glaze += uKeyCol * (hot * spec * (mix(0.06 * (1.0 - roomIn), 0.06, clean) * iced + 0.09 * thin));
+
   // The glossy trail an area tool leaves (trail.ts): the glaze it just cleaned is wet, its reflections
   // sharper and brighter, drying from each patch's edge inward. Only as far as the glaze about this pixel is
-  // clean: close by, the pieces within a sub-cell of it (fill, read from the masks), so the disc a brush just
-  // emptied shines while the ground round it, and the glaze by any piece left, does not; further off, where
-  // the pieces are no longer told apart, its cell's own pieces (pcs). Not the half-metre read of the worked
+  // clean: close by, wherever no piece is left within a finger's breadth, so the disc a brush just emptied
+  // shines while the ground round it, and the glaze by any piece left, does not; further off, where the pieces are no
+  // longer told apart, its cell's own pieces (pcs). Not the half-metre read of the worked
   // look: that would keep a cleaned strip dry for its uncleaned neighbours. It never makes ground with
   // pieces on it read as clean (D368).
-  float wetClean = onGrid ? 1.0 - mix(max(fill, worked(pcs.a * kf)), fill, wA) : 0.0;
+  float wetClean = onGrid ? mix(1.0 - max(fillM, worked(pcs.a * kf)), openA * (1.0 - fillM), wA) : 0.0;
   if (uTrailK.z > 0.5 && wetClean > 0.05 && length(surfDelta(cc, uTrailB.xy)) < uTrailB.z) {
     float wet = 0.0;
     for (int i = 0; i < ${FEEDBACK_CAPS.trailPoints}; i++) {
@@ -841,7 +1160,34 @@ void main() {
 
   // ---- sprinkles painted on top ----
   vec3 col = glaze;
-  if (cover > 1e-3) col = overGlaze(glaze, sprLit, sprEnc, cover, coverM * (1.0 - wA) / cover);
+  if (cover > 1e-3) col = overGlaze(glaze, sprLit, sprEnc, sprSq, cover, more);
+  // (so many colours under one pixel come to a dull one: the duller, the more its own colour is brought out)
+  float most = max(max(col.r, max(col.g, col.b)), 1e-3);
+  col = vivid(col, 1.0 + (0.15 + FAR_VIVID * min(col.r, min(col.g, col.b)) / most) * whole * cover);
+  if (calm > 0.0 && onGrid) {
+    // Sugar as a whole has a sheen, broad and soft, where the round of the ring turns the lamp to the eye ...
+    float nh = max(dot(N, normalize(uKeyDir + V)), 0.0);
+    float nh2 = nh * nh;
+    float nh4 = nh2 * nh2;
+    float metal = made2.y;
+    col += uKeyCol * mix(vec3(0.1 * nh4 * nh4 * nh2), sprAlbedo * (0.5 * nh4 * nh2), metal) * (whole * cover * farLamp);
+    // ... and here and there a grain of it catches the light: one in each patch some sixteen pixels wide, that lights up and goes
+    // out again slowly as the eye moves on. (Patches of two sizes, one going over into the other as the eye goes away.)
+    float patchL = max(log2(sqrt(pxMaj * pxMin) * 16.0), 0.0);
+    float patchF = floor(patchL);
+    for (int i = 0; i < 2; i++) {
+      vec2 size = exp2(patchF + float(i)) / (m.y * vec2(1.6, 1.0));    // of a patch, cells
+      vec2 g = cc / size;
+      vec2 gi = floor(g);
+      uint hg = hash32((uint(int(gi.x) + 65536) << 12u) ^ uint(int(gi.y) + int(patchF + float(i)) * 1031));
+      vec2 d = (g - gi - 0.2 - 0.6 * vec2(float(hg & 255u), float((hg >> 8u) & 255u)) / 255.0) * size * m;
+      vec2 dp = vec2(d.x * ey.y - d.y * ey.x, d.y * ex.x - d.x * ex.y) * over;    // pixels off it
+      vec3 turned = vec3(float((hg >> 16u) & 255u) / 127.5 - 1.0, 0.4, float((hg >> 4u) & 255u) / 127.5 - 1.0);
+      float turn = 0.5 + 0.5 * cos(6.2832 * float(hg >> 24u) / 255.0 + 40.0 * dot(V, turned));
+      turn *= turn;
+      col += (uKeyCol + sprAlbedo * metal) * ((i == 0 ? 1.0 - (patchL - patchF) : patchL - patchF) * (0.5 + 0.4 * metal) * turn * turn * turn * exp(-1.6 * dot(dp, dp)) * calm * cover * farLamp);
+    }
+  }
 
   // Coffee from the mug's drip: one splashed puddle over the tiles it took, wet and glossy, drying to
   // the darker ring a drop leaves at its edge, which fades after it.
@@ -887,7 +1233,7 @@ void main() {
     float halo = wH > 0.0 ? stragglerHalo(cc, m) : 0.0;
     vec3 gold = uStragglerCol * 1.25;
     col = mix(col, gold, halo * wH * (1.0 - cover) * uStraggler.y);
-    col = mix(col, gold, sqrt(clamp(fill * 10.0, 0.0, 1.0)) * (1.0 - wH) * uStraggler.z);
+    col = mix(col, gold, sqrt(clamp(fillM * 10.0, 0.0, 1.0)) * (1.0 - wH) * uStraggler.z);
     col = mix(col, sprAlbedo * 1.1 + uStragglerCol * 0.3, cover * uStraggler.x);
   }
 
@@ -1016,7 +1362,9 @@ export interface DonutUniforms {
 export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, hdr: boolean): { group: Group; uniforms: DonutUniforms } {
   const zoneShape: Vector4[] = [new Vector4(0.03, 0.01, 0.02, 0.5)];
   const zoneFar: Vector4[] = [new Vector4(0.002, 0, 0, 0)];
-  // the far pieces' look (shapes.ts seenTable): a block of rows a zone, a row an elevation, a texel a depth,
+  const zoneMade: Vector4[] = [new Vector4(0, 20, 0, 0)];
+  const zoneMade2: Vector4[] = [new Vector4(0, 0, 0, 0)];
+  // the far pieces' look (shapes.ts seenTable): a layer a zone, a row an elevation, a texel a depth,
   // in three parts (ten numbers); zone 0 is no zone
   const D = FAR_DEPTHS.length;
   const E = FAR_ELEVATIONS.length;
@@ -1032,12 +1380,16 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
   for (const z of ZONES) {
     const tp = TOPPINGS[z.topping];
     const p = paintedShape(tp);
-    zoneShape.push(new Vector4(p.a, p.b, p.h, tp.gloss));
+    zoneShape.push(new Vector4(p.a, p.b, p.h, touchOf(tp)));
+    const f = tp.finish;
+    zoneMade.push(new Vector4(f.glint, f.sharp, f.sheen, f.room));
+    zoneMade2.push(new Vector4(f.through, f.metal, f.pearl, touchMost(tp)));
     const far = farLookOf(tp);
-    zoneFar.push(new Vector4(far.top, 0, 0, 0));
+    const shade = shadeOf(tp);
+    zoneFar.push(new Vector4(far.top, shade.high, shade.perMetre, shade.rim));
     far.seen.forEach((row, e) =>
       row.forEach((l, d) =>
-        put(zoneFar.length - 1, e, d, [l.top, l.topOut, l.topUp, l.sideOut, l.sideAcross, l.sideUp, l.topContact, l.sideContact, l.topRho, l.sideRho, far.hides[e]]),
+        put(zoneFar.length - 1, e, d, [l.top, l.topOut, l.topUp, l.sideOut, l.sideAcross, l.sideUp, l.topContact, l.sideContact, l.topRho, l.sideRho, far.hides[e] * Math.sin((FAR_ELEVATIONS[e] * Math.PI) / 180)]),
       ),
     );
     // the frosting and the tint go to the shader as sRGB values: it mixes them so, then decodes (zoneblend.ts)
@@ -1046,12 +1398,12 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     zoneFrost.push(new Vector3(...srgbOf(z.frosting)));
     zoneCap.push(new Vector2(z.blendCap[0], z.blendCap[1]));
   }
-  const seenTex = new DataTexture(seen, 3 * D, (ZONES.length + 1) * E, RGBAFormat, HalfFloatType);
+  const seenTex = new Data3DTexture(seen, 3 * D, E, ZONES.length + 1);
+  seenTex.format = RGBAFormat;
+  seenTex.type = HalfFloatType;
   seenTex.minFilter = LinearFilter;
   seenTex.magFilter = LinearFilter;
   seenTex.needsUpdate = true;
-  const blobs: Vector4[] = [];
-  for (let i = 0; i < BLOB_SLOTS; i++) blobs.push(new Vector4(0, 0, 1, 0));
   const dough = linearRgb('#D9A05B');
   const doughShadow = linearRgb('#B5793A');
   const uniforms: DonutUniforms = {
@@ -1065,6 +1417,8 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     uPalette: { value: tex.palette },
     uZoneShape: { value: zoneShape },
     uZoneFar: { value: zoneFar },
+    uZoneMade: { value: zoneMade },
+    uZoneMade2: { value: zoneMade2 },
     uSeen: { value: seenTex },
     uZoneTint: { value: zoneTint },
     uZoneFrost: { value: zoneFrost },
@@ -1084,8 +1438,8 @@ export function makeDonut(shared: Record<string, IUniform>, tex: WorldTextures, 
     uCone: { value: new Vector4(0, 0, 1, 0) },
     uConeDir: { value: new Vector4(1, 0, 0.3, 0) },
     uGustReach: { value: new Vector4(0, 0, 20, 0) },
-    uBlob: { value: blobs },
-    uBlobCount: { value: 0 },
+    uDrip: { value: dripTexture() },
+    uCrumb: { value: crumbTexture() },
     uSpill: { value: [0, 1, 2, 3].map(() => new Vector4(0, 0, 1, 1)) },
     uSpillK: { value: new Vector4(0, 0, 0, 0) },
     uDetail: { value: 1 },

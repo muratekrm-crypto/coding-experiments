@@ -532,7 +532,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   of the Pass from every side, the signs and the 25 finds. *Ran 2026-12-23, merged* (D486 to D489).
 - **M7-23** The machines, the crew and the giant's hands (D468; after M7-21, with its builder and its
   surfaces): the Glazier and its driver with a face, the busbots, the ants and their boxes, the inlets, the
-  posts and tubes, the flies, the housefly, the party, the hand at the drip and at the ending.
+  posts and tubes, the flies, the housefly, the party, the hand at the drip and at the ending. *Ran
+  2026-12-23, merged* (D511).
 - **S-4** (stretch) The second order: "one everything bagel, hold everything".
 - **LG-9** The last late-game band, and room (D249): the best-payback policy's longest gap on seed 22
   under 4 minutes (4:10 now) with every other band still met under D237; room on the tightest edges
@@ -608,7 +609,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M7-22** The glaze, the candy, shadows, and the donut from afar (D468; after M7-20): thick wet glaze with
   depth, the edge where work stopped as a lip of glaze and not a stepped strip, a highlight and a shadow
   with a direction on every piece, soft shadows of the tools, the machines and the crew, zone borders
-  without steps, and a donut that looks good to eat from the far side and from above.
+  without steps, and a donut that looks good to eat from the far side and from above. *Ran 2026-12-23,
+  merged* (D503 to D510).
 - **M7-14** The final independent review against the brief, with screenshots, and its findings fixed. Note
   from M6-16: since the gust's pieces fly in a pool of their own, a gust starts fewer of them (789 in 3 s
   against 1,703, as many in the air at once; D426): look at its spray, and make the gust's pool larger if it

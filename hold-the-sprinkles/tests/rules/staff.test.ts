@@ -33,6 +33,16 @@ interface Aim {
   fov: number;
 }
 
+/** The figure as it is drawn from behind, the steering wheel in its hands: its corners, and its triangles in the order they are drawn. */
+const figure = ((): (() => { pos: BufferGeometry['attributes'][string]; idx: ArrayLike<number> }) => {
+  let made: { pos: BufferGeometry['attributes'][string]; idx: ArrayLike<number> } | null = null;
+  return () => {
+    if (made) return made;
+    const g = driverModel(true).geometry();
+    return (made = { pos: g.getAttribute('position'), idx: g.index!.array });
+  };
+})();
+
 /** The figure's triangles in screen pixels, front faces only, and the landing point on screen. */
 function project(aim: Aim): { tris: number[][]; lx: number; ly: number } {
   const eye = TOOL_TUNING.seatEye;
@@ -51,11 +61,12 @@ function project(aim: Aim): { tris: number[][]; lx: number; ly: number } {
     return [(v.x * 0.5 + 0.5) * W, (0.5 - v.y * 0.5) * H, v.z];
   };
   const [lx, ly] = toPx(land);
-  const pos = (driverModel().geometry() as BufferGeometry).getAttribute('position');
+  const { pos, idx } = figure();
   const tris: number[][] = [];
   const a = new Vector3();
-  for (let t = 0; t + 2 < pos.count; t += 3) {
-    const pts = [0, 1, 2].map((k) => toPx(a.set(pos.getX(t + k), pos.getY(t + k), pos.getZ(t + k))));
+  const at = Array.from({ length: pos.count }, (_, i) => toPx(a.set(pos.getX(i), pos.getY(i), pos.getZ(i))));
+  for (let t = 0; t + 2 < idx.length; t += 3) {
+    const pts = [0, 1, 2].map((k) => at[idx[t + k]]);
     // front faces turn anticlockwise on screen (y up), as the material sees them
     const area = (pts[1][0] - pts[0][0]) * (pts[2][1] - pts[0][1]) - (pts[1][1] - pts[0][1]) * (pts[2][0] - pts[0][0]);
     if (area >= 0) continue;
@@ -207,15 +218,19 @@ describe('the staff figure on the Glazier', () => {
     view.group.traverse((o) => {
       if (o instanceof Mesh) meshes.push(o);
     });
-    // five draws, as before the figure was redone: the machine, the figure, the deck and the hopper's fill and top
-    expect(meshes.length).toBe(5);
+    // eight draws at most (M7-23): the machine, the figure with the wheel in its hands, the deck, its brush and its lamps,
+    // the hopper's candy and the heap on it, the glass; the ninth mesh is the wheel by itself, for the seat's view
+    expect(meshes.length).toBe(9);
+    const drawn = (): number => meshes.filter((m) => m.visible).length;
     const pose = { u: 0.3, v: 0.2, yaw: 0.4, deckWidth: 3.3, fill: 0.5, driver: true, speed: 2, calm: 0, shake: 1, time: 1, see: { x: 0.01, y: -0.02, aspect: 1.6 } };
     view.update(pose);
     expect(view.seeing).toBe(true);
+    expect(drawn()).toBeLessThanOrEqual(8);
     view.update({ ...pose, time: 1.02, see: null });
     expect(view.seeing).toBe(false);
     view.update({ ...pose, time: 1.04, driver: false });
     expect(view.seeing).toBe(false);
+    expect(drawn()).toBeLessThanOrEqual(8);
     view.dispose();
   });
 

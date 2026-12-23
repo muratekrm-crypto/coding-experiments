@@ -152,8 +152,9 @@ export const WARP_OCTAVES = ZONE_BLEND.warp.map((o) => ({ cells: GU / o.count, p
 const f = (x: number): string => (Number.isInteger(x) ? x.toFixed(1) : String(x));
 
 /**
- * GLSL (ES 3.00), after HASH: `float zoneZeta(vec2 cc, vec2 m, vec2 gx, vec2 gy)` reads the field (`uZoneField`)
- * through the warp at cell coordinates cc (m: metres a cell, gx and gy: the pixel's footprint in cells), and
+ * GLSL (ES 3.00), after HASH: `vec2 zoneWarp(vec2 cc)` is the warp at cell coordinates cc, metres;
+ * `float zoneZeta(vec2 at, vec2 gx, vec2 gy)` reads the field (`uZoneField`) at the warped place, cells (gx and gy: the
+ * pixel's footprint in cells), and
  * `zoneBlend(float zb, out vec3 frost, out vec3 tint)` turns a zone coordinate into the frosting and the tint
  * (uZoneFrost, uZoneTint: sRGB values by zone).
  */
@@ -179,11 +180,14 @@ vec2 pnoise2(vec2 p, float period) {
   return mix(mix(a, b, t.x), mix(c, d, t.x), t.y) / 65535.0;
 }
 
-float zoneZeta(vec2 cc, vec2 m, vec2 gx, vec2 gy) {
-  vec2 w = (pnoise2(cc / ${f(WARP_OCTAVES[0].cells)}, ${f(WARP_OCTAVES[0].period)}) - 0.5) * ${f(2 * WARP_OCTAVES[0].metres)}
+vec2 zoneWarp(vec2 cc) {
+  return (pnoise2(cc / ${f(WARP_OCTAVES[0].cells)}, ${f(WARP_OCTAVES[0].period)}) - 0.5) * ${f(2 * WARP_OCTAVES[0].metres)}
          + (pnoise2(cc / ${f(WARP_OCTAVES[1].cells)} + vec2(0.0, 31.0), ${f(WARP_OCTAVES[1].period)}) - 0.5) * ${f(2 * WARP_OCTAVES[1].metres)};
+}
+
+float zoneZeta(vec2 at, vec2 gx, vec2 gy) {
   vec2 inv = 1.0 / vec2(GU, GV);
-  return 1.0 + textureGrad(uZoneField, (cc + w / m) * inv, gx * inv, gy * inv).r * ${f(255 / ZONE_BLEND.levels)};
+  return 1.0 + textureGrad(uZoneField, at * inv, gx * inv, gy * inv).r * ${f(255 / ZONE_BLEND.levels)};
 }
 
 vec3 srgbDecode(vec3 c) {

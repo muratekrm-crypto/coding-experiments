@@ -1041,18 +1041,39 @@ the work does not wait for the answer.
 
 ### Next in M7
 - The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): the graphics pass the
-  user asked for (D468). Its first two jobs are merged (M7-20, the diner as a real room and its light;
-  M7-21, the tools in the hand and the Pass). Now M7-22 (glaze, candy, shadows, the donut from afar) and
-  M7-23 (machines, crew, the giant's hands), side by side; then M7-27 (the effects and the aim marks) and
-  M7-24 (the title, the cold open, the ending). Beside them, in the main session, M7-28 (the ride down a
-  tube) is done. Then M7-4b; then M7-14, the final independent review, with its findings fixed; last M7-6,
-  `npm ci && npm run verify` from a clean clone and the final report, and the demo. Done: M7-1, M7-16,
-  M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into another
-  game, D451), M7-8 (the graphics preset chosen by a benchmark, D452), M7-19 (six faults seen in the
-  gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461), M7-13 (the
-  known-failure sweep, D462 and D463), LG-11 (the late prices, D469), M7-25 (a stutter, D470), M7-12 (every
-  budget measured, D471 to D473), M7-26 (the pointer after a quick key or Escape, the drawing order, D474
-  and D475), M7-20 (D483 to D485), M7-21 (D486 to D489) and M7-28 (D491 and D492).
+  user asked for (D468). Merged: M7-20 (the diner as a real room and its light), M7-21 (the tools in the
+  hand and the Pass), M7-28 (the ride down a tube), M7-22 (glaze, candy, shadows, the donut from afar) and
+  M7-23 (machines, crew, the giant's hands). Now M7-27 (the effects and the aim marks) and M7-24 (the title,
+  the cold open, the ending), side by side. Then M7-4b; then M7-14, the final independent review, with its
+  findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the
+  demo. Done: M7-1, M7-16, M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18
+  (nothing carried into another game, D451), M7-8 (the graphics preset chosen by a benchmark, D452), M7-19
+  (six faults seen in the gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to
+  D461), M7-13 (the known-failure sweep, D462 and D463), LG-11 (the late prices, D469), M7-25 (a stutter,
+  D470), M7-12 (every budget measured, D471 to D473), M7-26 (the pointer after a quick key or Escape, the
+  drawing order, D474 and D475), M7-20 (D483 to D485), M7-21 (D486 to D489), M7-28 (D491 and D492), M7-22
+  (D503 to D510) and M7-23 (D511).
+- Merged 2026-12-23 at about 21:05 UTC: M7-22 and M7-23 (tiers 5 and 4, D494 to D511), the second two jobs
+  of the graphics pass the user asked for. The glaze is thick and wet, with a lip of its own where work
+  stopped in place of a stepped band; every kind of candy has a shape with a lit and a shaded side and the
+  colours of its palette, near and far; what stands on the glaze casts a shadow of its own shape; from afar
+  the donut is clean fields of frosting. The Glazier is a small machine with lamps, a grille and a driver
+  with a face; a busbot is a waiter with a screen for a face and a tray; the ants, the flies, the inlets and
+  posts, the party and the giant's hands are modelled anew. Beside them, in the main session: every shadow
+  fitted to the new models with a test that holds it, the shader test's count put right, the wear on painted
+  edges that no longer repeats, no more specks round the customer's head in Firefox and in Safari's engine,
+  sprinkles that lie on one another instead of cutting through each other, every sprinkle drawn exactly
+  where the rules and the crosshair have it (they were up to half a sprinkle off, by the graphics driver's
+  rough sine), and the view from behind the Glazier brought within the triangles budget, which nothing had
+  looked at before. The pieces near the player hand over to their far picture within its limit at High too;
+  ART-011 stays open for one thing found on the way: between 8 and 15 m the simplest models of the nuts, the
+  rock candy and the gold leaf come out 3 to 7 L* darker than the closest ones, a step the tests had not
+  looked for. It is being mended next. The densest views come to 134 draw calls, 1,014,670 triangles and
+  127,001 pieces (budget 200, 1.2 million and 150,000). Drawn in software a frame costs what it did: in
+  M7-22's six views 0.92 to 1.08 of the build before on Low and 0.93 to 1.04 on High; covered ground on Low
+  is the one dearer by more than a hair. On the merged tree `npm run check` passed 11 of 11 (1,008 s), and
+  the browser tests run on it so far passed (60 on this very code, 298 on the join before the last mends,
+  its three failures mended since); the whole browser step runs once M7-27 and M7-24 are in.
 - Done 2026-12-23 at about 17:09 UTC, in the main session: the compass strip under the counter shows only
   while something is on it (D493). At the Pass, and whenever all it marks lies behind the player, it was an
   empty dark bar. It fades out and in within the interface's 150 ms and nothing else moves. `npm run check`
