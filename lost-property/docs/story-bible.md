@@ -228,7 +228,7 @@ anything. · **Never says** "I". The first time he does is the last Friday. · *
 ### The people of the small cases
 
 - **Sidney Sims**, 32, butcher's son: all teeth, stripes, a pencil in his hat. **Voice:** sells. "Good morning, good morning. You've got my teeth." **Silas Sims**, 64: scarf to the nose, pipe in the breast pocket. A voice that crosses a river, and it needs its S.
-- **Tom Gadd**, 26, bill-sticker out of work: thin jacket, paste on the cuffs, lovely manners. **Voice:** apologises with a grin before he has done it. "Nobody pastes in the wet." Never says he sleeps on the first tram.
+- **Tom Gadd**, 26, bill-sticker out of work: thin jacket, paste on the cuffs, lovely manners. **Voice:** apologises with half a smile before he has done it. "Nobody pastes in the wet." Never says he sleeps on the first tram.
 - **Violet Strand**, 31, desk of the Terminus Hotel since August: excellent hat, gloves she does not take off. **Voice:** quick, rehearsed, correct. Never says she sold her ring. "I sold it for the hat. You can't ask for a post at the Terminus bareheaded. I got the post."
 - **Ned Cope**, 15, says eighteen: turned-up sleeves, hair flattened with water. **Voice:** grown-up words, one size too big. Never says his father is dead.
 - **Cyril Stott**, 55, house steward of the Corporation: waxed moustache, chain of keys. **Voice:** an inventory. "I shall require the name." Never says he lost a set himself in 'nineteen.
