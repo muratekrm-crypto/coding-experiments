@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Bench: the sound of hands</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --ground: #14110f;
+        --cream: #ede0c2;
+        --dim: #9c9078;
+        --line: #423a31;
+        --mustard: #d8a02a;
+        --tomato: #d4553f;
+        --blue: #6fb1ae;
+        color-scheme: dark;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: var(--ground);
+        color: var(--cream);
+        font: 15px/1.35 "Avenir Next", "Gill Sans", "Trebuchet MS", "Noto Sans", sans-serif;
+        display: flex;
+        justify-content: center;
+      }
+      main { width: min(1240px, 100vw - 40px); padding: 16px 0 20px; display: grid; gap: 14px; align-content: start; }
+      header { display: flex; align-items: baseline; gap: 28px; flex-wrap: wrap; }
+      h1 { font-size: 24px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+      h2 { font-size: 15px; font-weight: 600; margin: 0 0 9px; color: var(--mustard); }
+      fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+      canvas { display: block; width: 100%; height: clamp(84px, 15vh, 170px); background: #e9dfc6; }
+      .hint { color: var(--dim); font-size: 13.5px; margin: 0; }
+
+      button, .pick span {
+        font: inherit;
+        color: var(--cream);
+        background: none;
+        border: 1px solid var(--dim);
+        padding: 5px 11px;
+        cursor: pointer;
+        text-align: left;
+        touch-action: manipulation;
+      }
+      button:hover, .pick span:hover { border-color: var(--cream); }
+      button:active, button.held { background: #3a2f1c; border-color: var(--mustard); }
+      button.hold::after { content: "hold"; color: var(--dim); font-size: 12px; margin-left: 8px; }
+      :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+      .pick { display: flex; }
+      .pick label { display: block; }
+      .pick input { position: absolute; opacity: 0; pointer-events: none; }
+      .pick label + label span { border-left: 0; }
+      .pick span { display: block; }
+      .pick input:checked + span { background: var(--cream); color: #1d1b1a; border-color: var(--cream); }
+      .pick input:focus-visible + span { outline: 2px solid var(--blue); outline-offset: 2px; }
+      select { font: inherit; color: var(--cream); background: var(--ground); border: 1px solid var(--dim); padding: 4px 6px; }
+
+      input[type="range"] { appearance: none; width: 100%; height: 22px; margin: 0; background: none; cursor: pointer; }
+      input[type="range"]::-webkit-slider-runnable-track {
+        height: 3px;
+        background: linear-gradient(to right, var(--mustard) var(--fill, 0%), var(--line) var(--fill, 0%));
+      }
+      input[type="range"]::-moz-range-track { height: 3px; background: var(--line); }
+      input[type="range"]::-moz-range-progress { height: 3px; background: var(--mustard); }
+      input[type="range"]::-webkit-slider-thumb { appearance: none; width: 9px; height: 19px; margin-top: -8px; background: var(--cream); }
+      input[type="range"]::-moz-range-thumb { width: 9px; height: 19px; border: 0; border-radius: 0; background: var(--cream); }
+
+      .bench { display: grid; grid-template-columns: 1.25fr 1fr; gap: 26px; border-top: 1px solid var(--line); padding-top: 12px; }
+      .choice { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+      .stories { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+      #pull { height: 44px; }
+      #pull::-webkit-slider-runnable-track {
+        height: 12px;
+        background: linear-gradient(to right, var(--line) 0 25%, #6b5426 71.4%, var(--mustard) 71.4% 74%, #8f4a2c 78%, var(--tomato) 100%);
+      }
+      #pull::-moz-range-track { height: 12px; background: linear-gradient(to right, var(--line) 0 25%, #6b5426 71.4%, var(--mustard) 71.4% 74%, #8f4a2c 78%, var(--tomato) 100%); }
+      #pull::-moz-range-progress { background: none; }
+      #pull::-webkit-slider-thumb { width: 14px; height: 40px; margin-top: -14px; }
+      #pull::-moz-range-thumb { width: 14px; height: 40px; }
+      .marks { position: relative; height: 20px; color: var(--dim); font-size: 13px; }
+      .marks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+
+      #pad {
+        height: 104px;
+        border: 1px solid var(--dim);
+        display: grid;
+        place-items: center;
+        color: var(--dim);
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+        background: repeating-linear-gradient(118deg, #1b1714 0 9px, #181411 9px 21px);
+      }
+      #pad.held { cursor: grabbing; border-color: var(--mustard); color: var(--cream); }
+
+      .board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 34px; border-top: 1px solid var(--line); padding-top: 12px; }
+      .row { display: grid; grid-template-columns: 168px 1fr 62px; gap: 12px; align-items: center; margin-bottom: 6px; }
+      .row output { color: var(--dim); font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+      @media (max-width: 1100px) { .board { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 760px) { .board, .bench { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>The sound of hands</h1>
+        <p class="hint">Every press sounds a little different, as it would.</p>
+        <label class="hint" style="margin-left: auto; width: 170px">Volume
+          <input type="range" id="volume" min="0" max="1" step="0.01" value="0.9" /></label>
+      </header>
+
+      <canvas id="strip" role="img" aria-label="The last seconds of sound, low pitches at the bottom"></canvas>
+
+      <div class="bench">
+        <section>
+          <h2>One bolt</h2>
+          <div class="choice">Spanner <fieldset class="pick" id="sizes" aria-label="Spanner size in millimetres"></fieldset></div>
+          <input type="range" id="pull" min="0" max="1.4" step="0.005" value="0" aria-label="Pull on the spanner" />
+          <div class="marks"><span style="left: 0; transform: none">Pull</span><span style="left: 71.4%">tight</span><span style="left: 100%; transform: translateX(-100%)">the thread goes</span></div>
+          <div class="stories" id="stories"></div>
+        </section>
+        <section>
+          <h2>Rub</h2>
+          <div class="choice"><label for="kind">With your hand:</label> <select id="kind"></select></div>
+          <div id="pad">Press here and move</div>
+        </section>
+      </div>
+
+      <div class="board" id="board"></div>
+    </main>
+    <script type="module" src="../src/bench/foley.ts"></script>
+  </body>
+</html>

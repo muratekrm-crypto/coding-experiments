@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | 0.05 renderer, 0.06 engine sound (second round: a dead cylinder must be heard at the bonnet), 0.08a-d the corner's models, 1.25 people logic. 0.13 hand sounds passed and waits for 0.06, whose code it uses. Next: 0.12, the three looks, the hands bench |
+| **Doing** | 0.05 renderer, 0.08a-d the corner's models, 1.25 people logic. Next: 0.12, the three looks, the hands bench; in the gaps 1.21-1.24 (sound), 1.27, 1.28 |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief |
 | **Published build** | none yet |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -62,7 +62,7 @@
 | 0.10 | 4 | Hands bench: pull, turn, sweep | todo |
 | 0.11 | 3 | One-bolt build | todo |
 | 0.12 | 3 | Baked light | todo |
-| 0.13 | 3 | The sound of hands | check |
+| 0.13 | 3 | The sound of hands | done |
 
 **0.01 Scaffold.** Project that builds, checks and opens. *Owns:* `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.ts`, `tests/boundaries.test.ts`, `tools/wt.sh`, `README.md`. *Needs:* -. *Check:* `npm run check` and `npm run build` pass; the built page opens from a plain file server with no console message; a deliberate forbidden import makes the boundary test fail.
 

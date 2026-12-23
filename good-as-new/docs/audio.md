@@ -81,6 +81,16 @@ An idling engine at the open bonnet is the yardstick: **-24 to -20 LUFS**. Floor
 - **Metal:** rocker cover and block are castings (`engine-casting.ts`). Each cylinder strikes them at its own place and so in its own mixture of tones; cylinder 4 is duller, against the bulkhead. Tones get flatter with heat and wander a little.
 - **Known gaps against a real one:** the metal rings in twenty-five tones where iron has hundreds. From 1,500 on, the limp lives below 1,000 Hz; above that, valves and chain cover it. `american` limps less sharply at the bonnet than the others.
 
+## Hands
+
+`foley.ts` has one function for everything hands can be heard doing. Call it in the same frame as the movement; what goes on for a while is told every frame and stops by itself.
+
+- **Blows** (`crack`, `seat`, `tray`, `fit`, `pop`, `set`, `knock`, `drop` ...) are phrases of short knocks on bodies of a size and a material: `dsp/hit-events.ts` writes the phrase, `hit-bodies.ts` knows the materials, `hit.ts` lets them ring. Never the same twice.
+- **Rubbing** (`creak`, `spin`, `wipe`, `tape`, `scrape`, `belt`, `cardboard`, `hose`) is one voice with a recipe for each, in `dsp/rub-recipes.ts`.
+- **The creak is the gauge.** It rises steadily to torque 1, where it is cleanest, begins to shake at 1.1 and is torn at 1.4. An ear needs a third of a second between the two to understand the warning, so let the torque climb slowly there.
+- `new Foley(sound, { heard })` tells every event, also without sound on the machine: paper sounds and tests use that.
+- `bolt.crack` cracks `crackLead(tight)` seconds after its first tick (16 to 41 ms): let the bolt jump then, not before.
+
 ## Loading
 
 `graph.ts` fetches the built worklet as text and starts it from a blob, so it works from any folder and inside a published page. The development server hands it over directly.

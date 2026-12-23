@@ -27,8 +27,11 @@ const GLIDE = 0.03;
 export interface VoiceHandle<K extends VoiceKind> {
   /** Any part of the parameters. Cheap: calls are collected and sent sixty times a second. */
   set(params: Partial<VoiceParams[K]>): void;
-  /** Where in the world an output sounds from. Outputs without a place sit in the listener's head. */
-  move(output: string, spot: Spot): void;
+  /**
+   * Where in the world an output sounds from. Outputs without a place sit in the listener's head.
+   * It gets there in a few hundredths of a second, or at once with `glide` 0, for a voice that is silent.
+   */
+  move(output: string, spot: Spot, glide?: number): void;
   /** Loudness of the whole voice, 1 as it was made. */
   level(gain: number): void;
   /** Ends the voice for good. */
@@ -203,14 +206,14 @@ export class AudioGraph {
         if (wait <= 0) post();
         else timer = setTimeout(post, wait);
       },
-      move: (name, spot) => {
+      move: (name, spot, glide) => {
         const i = names.indexOf(name);
         const output = outputs[i];
         if (!output) return;
         const placed = output.spot !== null;
         output.spot = spot;
         if (!node) return;
-        if (placed) this.#carry(output);
+        if (placed) this.#carry(output, glide);
         else {
           gains[i]!.disconnect(this.#buses.get(bus)!);
           this.#connect(output, gains[i]!, this.#buses.get(bus)!);
