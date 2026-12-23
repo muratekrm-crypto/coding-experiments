@@ -62,7 +62,7 @@ const contra: CustomerDef = {
     text: 'He starts on tile 1. With every move he changes direction: steps closer take him back, and steps back bring him closer. With the next move it is the other way round again. This goes for the steps of tricks, goods and regulars, also in a handshake; not for his own pull, and not for tricks that name a tile.',
   },
   moves: (h) => ({
-    sign: 'return', say: h.mem.turned ? 'Fine. Closer is closer.' : 'Closer? Then I go back.',
+    sign: 'return', say: h.mem.turned ? 'After this, closer is closer again.' : 'After this, closer means back.',
     do(own) { own.mem.turned = !own.mem.turned },
   }),
   rule: { steps(h, s) { if (h.mem.turned && (s.why === 'trick' || s.why === 'rule')) s.dir = s.dir === 1 ? -1 : 1 } },

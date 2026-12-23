@@ -129,9 +129,9 @@ describe('Mr. Half-Price', () => {
 describe('The Contrarian', () => {
   it('turns with every move, and says so', () => {
     const t = table({ cust: 'contra', hand: ['nod', 'closer1', 'nod', 'closer1'], strings: [1, 1, 1], tile: 2 })
-    expect(bubble(t)).toMatchObject({ say: 'Closer? Then I go back.', to: 2 })
+    expect(bubble(t)).toMatchObject({ say: 'After this, closer means back.', to: 2 })
     expect(t.play('nod').play('closer1').tile).toBe(3)
-    expect(bubble(t).say).toBe('Fine. Closer is closer.')
+    expect(bubble(t).say).toBe('After this, closer is closer again.')
     expect(t.play('nod').play('closer1').tile).toBe(2)
   })
   it('a skipped move does not turn him', () => expect(atEnd('contra', { marks: { skip: true }, hand: ['nod', 'back1'] }).play('nod').play('back1').tile).toBe(2))
