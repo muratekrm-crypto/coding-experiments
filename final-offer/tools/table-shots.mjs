@@ -106,6 +106,7 @@ const parts = {
     await whole('small', 'mon', { width: 720, height: 405 })
     await whole('large', 'mon', { width: 2560, height: 1440 })
   },
+  hurried: () => strip('hurried', 'window.playing = table.play(); setTimeout(() => window.playing.hurry())', { clip: stage, every: 400, count: 4, columns: 2 }),
   settled,
 }
 try {
@@ -132,7 +133,7 @@ async function open({ width = 1280, height = 720, day = 'mon' } = {}) {
   const broken = await page.evaluate(() => table.engine.errors.list().map((problem) => JSON.stringify(problem)))
   if (broken.length) throw new Error(broken.join('\n'))
   const step = (ms, tick = 20) => page.evaluate(async ([left, by]) => { for (; left > 0; left -= by) await table.engine.clock.step(Math.min(by, left)) }, [ms, tick])
-  const run = (code) => page.evaluate(`{ const { parts, engine, usual, guests, still, sale, picture } = table; void (${code}) }`)
+  const run = (code) => page.evaluate(`{ const { parts, engine, usual, guests, still, sale, picture } = table; ${code}; undefined }`)
   await step(300)
   return { page, step, run }
 }
@@ -144,7 +145,7 @@ async function days() {
 
 async function whole(name, day, size) {
   const { page, step, run } = await open({ day, ...size })
-  await run(`(() => { ${moments[day]} })()`)
+  await run(moments[day])
   await step(1500, 50)
   writeFileSync(join(out, `${name}.png`), await page.screenshot())
   await page.close()
@@ -260,7 +261,7 @@ async function states(name, clip, columns, all) {
   const { page, step, run } = await open()
   const frames = []
   for (const [label, code] of Object.entries(all)) {
-    await run(`(() => { ${code} })()`)
+    await run(code)
     await step(700)
     frames.push({ label, png: (await page.screenshot({ clip })).toString('base64') })
   }

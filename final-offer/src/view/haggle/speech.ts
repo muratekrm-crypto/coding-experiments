@@ -24,8 +24,6 @@ export interface Speech {
   follow(who: string, face: Face): void
   /** Takes a strip away before its time, or all of them. */
   hush(who?: string): void
-  /** How long a line stays, in milliseconds. */
-  readonly time: typeof readingTime
 }
 
 /** The longest a line may get before it is broken in two. */
@@ -54,7 +52,7 @@ function written(line: string): Label {
   return at(breakLine(line))
 }
 
-/** 1.6 to 2.6 seconds, by the number of words. */
+/** How long a line stays: 1.6 to 2.6 seconds, by the number of words. */
 export function readingTime(line: string): number {
   return Math.min(2600, Math.max(1600, 900 + line.trim().split(/\s+/).length * 210))
 }
@@ -134,6 +132,5 @@ export function createSpeech({ motion, random }: Kit, { avoid = () => [], people
     hush(who) {
       for (const name of who === undefined ? [...strips.keys()] : [who]) away(name)
     },
-    time: readingTime,
   }
 }

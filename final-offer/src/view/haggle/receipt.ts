@@ -22,7 +22,7 @@ export interface ReceiptLine {
 export interface Stamp { word: string; lost?: boolean }
 
 export interface Receipt {
-  /** 0, 0 is the middle of the stick on which the paper is wound; the slot is `drop` below it. */
+  /** 0, 0 is the middle of the stick on which the paper is wound; the slot is 176 below it. */
   readonly view: Container
   readonly lines: readonly ReceiptLine[]
   /** It is so now, on fresh paper. */
@@ -35,7 +35,7 @@ export interface Receipt {
 }
 
 const { width, row } = receiptSize
-export const drop = 176
+const drop = 176
 const end = 20
 /** The stamp goes across the last entries, but the last price stays readable below it. */
 const stampAt = row * 1.45

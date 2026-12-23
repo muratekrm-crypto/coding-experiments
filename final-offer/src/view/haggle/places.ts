@@ -47,7 +47,7 @@ type Size = Pick<Rect, 'width' | 'height'>
 const gap = 14
 const stage: Rect = { x: 6, y: 4, width: 1268, height: 436 }
 
-export function boxAt({ box, body, mouth, facing }: Face, { width, height }: Size, place: Place, shift = 0): Rect {
+function boxAt({ box, body, mouth, facing }: Face, { width, height }: Size, place: Place, shift = 0): Rect {
   const middle = box.x + box.width / 2
   /** The middle of the thing if it starts right in front of the face (1) or right behind it (−1). */
   const beside = (side: 1 | -1): number => middle + facing * side * (box.width / 2 + gap + width / 2)
