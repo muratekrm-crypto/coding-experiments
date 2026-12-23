@@ -186,8 +186,8 @@ const rifat: FigureDef = {
   ],
   moods: {
     curious: { turn: { whiskF: -8, whiskB: -4, armA: -22, foreA: -78, handA: 4, armB: -46, foreB: -54 }, show: { handB: 'open' } },
-    tempted: { turn: { stand: 3, body: 8, whiskF: -24, whiskB: 10, armA: -10, foreA: -112, handA: -14, armB: -40, foreB: -98, handB: -4 }, show: { handA: 'rub', handB: 'rub', jaw: 'grin' } },
-    offended: { turn: { whiskF: 24, whiskB: -20, armA: 46, foreA: -138, handA: -22, armB: -34, foreB: -66, handB: 6 }, show: { handA: 'heart', handB: 'stop', jaw: 'flat' } },
+    tempted: { turn: { stand: 3, body: 8, whiskF: -24, whiskB: 10, armA: 2, foreA: -98, handA: -8, armB: -14, foreB: -92, handB: -16 }, show: { handA: 'rub', handB: 'rub', jaw: 'grin' } },
+    offended: { turn: { whiskF: 24, whiskB: -20, armA: 34, foreA: -112, handA: -44, armB: -34, foreB: -66, handB: 6 }, show: { handA: 'heart', handB: 'stop', jaw: 'flat' } },
     shocked: { turn: { whiskF: -20, whiskB: 16, armA: -8, foreA: -98, handA: -14, armB: -142, foreB: -22 } },
     leaving: { turn: { whiskF: 12, whiskB: -10, armA: 18, foreA: -26, armB: -74, foreB: -60 }, show: { handB: 'away' } },
     delighted: { turn: { whiskF: -28, whiskB: 13, jaw: 14, armA: -54, foreA: -40, handA: -10, armB: -138, foreB: -14 }, move: { whiskF: [0, -5], whiskB: [0, -5] }, show: { handA: 'open', handB: 'spread' } },

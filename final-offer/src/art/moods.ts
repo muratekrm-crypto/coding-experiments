@@ -10,7 +10,7 @@ export const usualMoods: Record<MoodId, Pose> = {
     lid: 0.12, under: 0, pupil: 1.05, look: [0.75, 0.05],
   },
   tempted: {
-    turn: { stand: 2, body: 7, head: 6, brow: -9, jaw: 2, armA: -38, foreA: -104, armB: -34, foreB: -98 },
+    turn: { stand: 2, body: 7, head: 6, brow: -9, jaw: 2, armA: -8, foreA: -104, handA: 18, armB: -52, foreB: -34 },
     move: { brow: [2, -7] },
     show: { jaw: 'smile', handA: 'open', handB: 'open' },
     lid: 0.26, under: 0.16, pupil: 1.35, look: [0.95, 0.5],
@@ -22,7 +22,7 @@ export const usualMoods: Record<MoodId, Pose> = {
     lid: 0.42, under: 0.22, pupil: 0.78, look: [0.55, 0.25],
   },
   shocked: {
-    turn: { stand: -4, body: -7, head: -9, brow: -13, jaw: 16, armA: -76, foreA: -62, armB: -112, foreB: -34 },
+    turn: { stand: -4, body: -7, head: -9, brow: -13, jaw: 16, armA: -34, foreA: -72, armB: -146, foreB: -18 },
     move: { brow: [-1, -13] },
     show: { jaw: 'open', handA: 'spread', handB: 'spread' },
     lid: 0, under: 0, pupil: 0.52, look: [0.35, 0],
@@ -34,9 +34,9 @@ export const usualMoods: Record<MoodId, Pose> = {
     lid: 0.5, under: 0, pupil: 0.95, look: [0.85, 0.3],
   },
   delighted: {
-    turn: { stand: 0, body: -3, head: -9, brow: -8, jaw: 9, armA: -66, foreA: -92, armB: -58, foreB: -98 },
+    turn: { stand: 0, body: -3, head: -9, brow: -8, jaw: 9, armA: -48, foreA: -30, handA: -16, armB: -138, foreB: -26 },
     move: { brow: [0, -9] },
-    show: { jaw: 'grin', handA: 'open', handB: 'open' },
+    show: { jaw: 'grin', handA: 'open', handB: 'spread' },
     lid: 0.08, under: 0.46, pupil: 1.2, look: [0.6, -0.15],
   },
 }
@@ -126,8 +126,8 @@ export const usualActs: Record<string, Act> = {
   stagger: {
     length: 1.1,
     beats: [
-      { at: 0, hop: 9, pose: { turn: { stand: -11, body: -8, head: 9, armA: -92, armB: -100 }, lid: 0.1, pupil: 0.6 }, push: { hat: 300 } },
-      { at: 0.32, hop: 6, pose: { turn: { stand: 7, body: 8, head: -8, armA: -34, armB: 40 }, lid: 0.3, pupil: 0.7 } },
+      { at: 0, hop: 9, pose: { turn: { stand: -11, body: -8, head: 9, armA: -64, foreA: -24, armB: -118, foreB: -20 }, lid: 0.1, pupil: 0.6 }, push: { hat: 300 } },
+      { at: 0.32, hop: 6, pose: { turn: { stand: 7, body: 8, head: -8, armA: -34, foreA: -40, armB: 40, foreB: -30 }, lid: 0.3, pupil: 0.7 } },
       { at: 0.62, pose: { turn: { stand: -4, body: -3, head: 4 }, lid: 0.5 } },
     ],
   },

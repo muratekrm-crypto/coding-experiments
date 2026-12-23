@@ -54,8 +54,8 @@ const kinds: Record<string, (r: Request, look: Look) => { cells: Cell[]; across:
   figures(r, look) {
     const defs = pick<FigureDef>('figures', r.names)
     const cells = defs.flatMap((def) => (r.mood ? [r.mood] : moods).map((mood): Cell => ({
-      w: 380, h: 480, label: `${def.name}: ${mood}`,
-      draw(ctx, scale) { stand(ctx, r.flip ? 200 : 180, 442, r.flip); drawFigure(ctx, createRig(def, mood), scale, { dark: look.dark || def.unlit }) },
+      w: 410, h: 480, label: `${def.name}: ${mood}`,
+      draw(ctx, scale) { stand(ctx, r.flip ? 225 : 185, 442, r.flip); drawFigure(ctx, createRig(def, mood), scale, { dark: look.dark || def.unlit }) },
     })))
     return { cells, across: r.mood ? Math.min(6, defs.length) : defs.length === 1 ? 3 : 6 }
   },
