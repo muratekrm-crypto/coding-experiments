@@ -148,6 +148,8 @@ export class Clipmap {
     }
     resetGL(this.r); return n;
   }
+  // true until the coarsest level is in, which everything finer falls back on
+  get bare() { return this.slots[this.levels - 1].some(s => s && s.src && !s.own && !s.retry && !s.src.retry); }
   get pendingCount() { let n = this.ready.length; for (const s of this.queue) if (!s.own && !s.retry && !s.src.retry) n++; return n; }
   dispose() { this.queue = []; this.gl.deleteTexture(this.tex); this.gl.deleteFramebuffer(this.fr); this.gl.deleteFramebuffer(this.fd); for (const e of this.cache.values()) e.bmp?.close(); }
 }
