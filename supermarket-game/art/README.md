@@ -4,6 +4,7 @@ Every solid thing in the game is made here by a short Python script: furniture, 
 
     python art/build.py                      build what changed, check it, write public/packs/<group>.wasm
     python art/build.py stool --previews     the same for one piece, and a sheet of pictures in .shots/art/stool.png
+    python art/build.py letters              the alphabets the game writes with (letters.py)
     python art/build.py --shelf              Dot's shelves filled with the packages, seen by a customer
     python art/build.py tin --shelf          the shelves filled with your package: is it still good forty times?
     python tests/art/gallery.py g.png        every building block on one table

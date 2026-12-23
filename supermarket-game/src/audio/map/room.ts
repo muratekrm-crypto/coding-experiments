@@ -8,8 +8,9 @@ import type { Spot } from '../space';
 import { clockSpot } from './day';
 import { stirring } from './people';
 
-/** Under the window, on the left as one comes in. */
-export const RADIATOR: Spot = { x: 0.45, y: 0.4, z: -0.4 };
+/** In its niche under the window, and the pipe that feeds it, along the wall under the picture rail: src/render/building/niches.ts and pipe.ts. */
+export const RADIATOR: Spot = { x: 1.81, y: 0.3, z: 0 };
+const PIPE: Spot = { x: 0.06, y: 2.87, z: -3.4 };
 /** So much life in the shop, and nobody hears a clock any more. */
 const BUSY = 7;
 /** The nearest ones, and metres within which a bulb is heard to sing. */
@@ -30,7 +31,7 @@ const chances: Chance[] = [
     },
     /** The iron stretches: one tick, or three that become slower. Further away the pipe answers. */
     play(_, random) {
-      if (random() < 0.2) return { sound: 'pipe_knock', at: { x: 0.3, y: 0.2, z: -3.4 }, db: 4 };
+      if (random() < 0.2) return { sound: 'pipe_knock', at: PIPE, db: 4 };
       const ticks = 1 + Math.floor(random() * 3.4);
       let delay = 0;
       return Array.from({ length: ticks }, (__, i): Hit => {

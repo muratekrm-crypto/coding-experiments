@@ -7,7 +7,7 @@ import { STORAGE } from '../types';
 export function checkGoods(content: Content, report: Report): void {
   const ids = (list: { id: string }[]) => list.map(({ id }) => id);
   const named = { name: text(28) };
-  rows(named)(content.departments, 'departments', report);
+  rows({ ...named, sign: text(14) })(content.departments, 'departments', report);
   rows(named)(content.groups, 'groups', report);
   rows(named)(content.brands, 'brands', report);
   rows({

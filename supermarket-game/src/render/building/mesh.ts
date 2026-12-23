@@ -11,9 +11,18 @@ export interface Paint {
   material: MaterialName;
   ink?: Ink;
   second?: Ink;
+  /** So much of the second ink is stirred into it, everywhere: 0 none, 1 nothing else. */
+  mix?: number;
   /** Shines when its mesh is told to: windows somebody sits behind. */
   isLit?: boolean;
+  /** Its varnish has gone and its second ink shows where it is worn: see Wear. */
+  isWorn?: boolean;
+  /** A lamp of the building shines on it when it is dark: its light is painted here, as strong as `wear` says. */
+  isLamplit?: boolean;
 }
+
+/** For paint that is worn: 0 as it was, 1 down to the second ink. For paint that is lamplit: how much light arrives. */
+export type Wear = (x: number, y: number, z: number) => number;
 
 /** How open a point is: 1 in the open, 0 in a corner that no light reaches. */
 export type Shade = (x: number, y: number, z: number) => number;
@@ -33,10 +42,11 @@ export interface Panel {
   /** Further places along u and v at which the shade is worked out. */
   cuts?: readonly [alongU: readonly number[], alongV: readonly number[]];
   shade?: Shade;
+  wear?: Wear;
 }
 
 export type Axis = 0 | 1 | 2;
-type Range = readonly [from: number, to: number];
+export type Range = readonly [from: number, to: number];
 
 /** A flat rectangle that looks along x, y or z. */
 export interface Face {
@@ -58,6 +68,7 @@ export interface Face {
   /** Further places along x, y and z where it is worked out. */
   cuts?: { x?: readonly number[]; y?: readonly number[]; z?: readonly number[] };
   shade?: Shade;
+  wear?: Wear;
 }
 
 export interface Bar {
@@ -70,10 +81,15 @@ export interface Bar {
   /** Direction of the grain; the longest side unless given. */
   along?: Axis;
   shade?: Shade;
+  wear?: Wear;
 }
 
 /** Vertices as numbers: position 3, normal and openness 4, uv 2, material 4, inks 4. */
 const PER_VERTEX = 17;
+/** Flags of a point, as the vertex shader reads them. */
+const LAMP = 2;
+const WORN = 16;
+const LAMPLIT = 32;
 
 export class MeshBuilder {
   private points = new Float32Array(1024 * PER_VERTEX);
@@ -91,7 +107,7 @@ export class MeshBuilder {
     return this.corners.length / 3;
   }
 
-  vertex(at: Vec3, normal: Vec3, open: number, uv: readonly [number, number], paint: Paint): number {
+  vertex(at: Vec3, normal: Vec3, open: number, uv: readonly [number, number], paint: Paint, wear = 0): number {
     const start = this.count * PER_VERTEX;
     if (start === this.points.length) {
       const more = new Float32Array(start * 2);
@@ -108,14 +124,15 @@ export class MeshBuilder {
     points[start + 7] = uv[0];
     points[start + 8] = uv[1];
     points.set(this.row, start + 9);
+    if (wear > 0) points[start + 11] = Math.min(1, wear) * 255;
     return this.count++;
   }
 
   private mix(paint: Paint): void {
-    const { material, ink, second, isLit } = paint;
+    const { material, ink, second, mix = 0, isLit, isWorn = mix > 0, isLamplit } = paint;
     this.paint = paint;
     this.row.set([
-      materials.get(material).number, ink ? 1 : 0, 0, isLit ? 2 : 0,
+      materials.get(material).number, ink ? 1 : 0, mix * 255, (isLit ? LAMP : 0) + (isWorn ? WORN : 0) + (isLamplit ? LAMPLIT : 0),
       ink ? inkNumber(ink) : NO_INK, second ? inkNumber(second) : NO_INK, NO_INK, 0,
     ]);
   }
@@ -129,7 +146,7 @@ export class MeshBuilder {
     this.corners.push(a, b, c, a, c, d);
   }
 
-  face({ axis, sign, at, grain, holes = [], paint, rings, cuts = {}, shade, ...extent }: Face): void {
+  face({ axis, sign, at, grain, holes = [], paint, rings, cuts = {}, shade, wear, ...extent }: Face): void {
     const others = ([0, 1, 2] as const).filter((i) => i !== axis) as [Axis, Axis];
     const g = grain ?? others[0];
     const h = others[0] === g ? others[1] : others[0];
@@ -153,7 +170,7 @@ export class MeshBuilder {
         cutsAlong(g).map((place) => place - alongG[0]),
         cutsAlong(h).map((place) => (isForward ? place - alongH[0] : alongH[1] - place)),
       ],
-      at: corner, u: unit(g, 1), v: unit(h, isForward ? 1 : -1), size: [alongG[1] - alongG[0], alongH[1] - alongH[0]], paint, rings, shade,
+      at: corner, u: unit(g, 1), v: unit(h, isForward ? 1 : -1), size: [alongG[1] - alongG[0], alongH[1] - alongH[0]], paint, rings, shade, wear,
       holes: holes.map((hole) => {
         const [a, b] = [rangeOf(hole, g), rangeOf(hole, h)];
         const [from, to] = isForward ? [b[0] - alongH[0], b[1] - alongH[0]] : [alongH[1] - b[1], alongH[1] - b[0]];
@@ -162,7 +179,7 @@ export class MeshBuilder {
     });
   }
 
-  panel({ at, u, v, size, paint, holes = [], rings = [], cuts: extra, shade }: Panel): void {
+  panel({ at, u, v, size, paint, holes = [], rings = [], cuts: extra, shade, wear }: Panel): void {
     const normal = cross(u, v);
     const cuts = (length: number, from: 0 | 2) =>
       sorted([
@@ -180,7 +197,7 @@ export class MeshBuilder {
       const [a, b] = [along[i] as number, up[j] as number];
       const place: Vec3 = [at[0] + u[0] * a + v[0] * b, at[1] + u[1] * a + v[1] * b, at[2] + u[2] * a + v[2] * b];
       const uv = [dot(place, u), dot(place, v)] as const;
-      return (numbers[key] = this.vertex(place, normal, shade?.(...place) ?? 1, uv, paint));
+      return (numbers[key] = this.vertex(place, normal, shade?.(...place) ?? 1, uv, paint, wear?.(...place)));
     };
     for (let j = 0; j < up.length - 1; j++) {
       for (let i = 0; i < along.length - 1; i++) {
@@ -193,7 +210,7 @@ export class MeshBuilder {
   }
 
   /** A box whose edges are drawn in, with normals that go round them: 44 triangles that look sanded. */
-  bar({ x, y, z, paint, bevel = 0.008, along, shade }: Bar): void {
+  bar({ x, y, z, paint, bevel = 0.008, along, shade, wear }: Bar): void {
     const spans = [x, y, z] as const;
     const lengths = spans.map(([from, to]) => to - from) as [number, number, number];
     const grain = along ?? (lengths.indexOf(Math.max(...lengths)) as Axis);
@@ -212,7 +229,7 @@ export class MeshBuilder {
         normal[axis] = ((corner >> axis) & 1) === 1 ? 1 : -1;
         const across = ([0, 1, 2] as const).find((i) => i !== grain && i !== axis) ?? ((grain + 1) % 3);
         const uv = [place[grain] as number, place[across] as number] as const;
-        row.push(this.vertex(place, normal, shade?.(...place) ?? 1, uv, paint));
+        row.push(this.vertex(place, normal, shade?.(...place) ?? 1, uv, paint, wear?.(...place)));
       }
       numbers.push(row);
     }
@@ -257,7 +274,7 @@ export class MeshBuilder {
       for (let k = 0; k < 3; k++) position[i * 3 + k] = value(k);
       for (let k = 0; k < 4; k++) normal[i * 4 + k] = Math.round(value(3 + k) * 32767);
       for (let k = 0; k < 2; k++) uv[i * 2 + k] = value(7 + k);
-      for (let k = 0; k < 4; k++) mat[i * 4 + k] = value(9 + k);
+      for (let k = 0; k < 4; k++) mat[i * 4 + k] = Math.round(value(9 + k));
       for (let k = 0; k < 4; k++) inks[i * 4 + k] = value(13 + k);
     }
     const geometry = new BufferGeometry();
@@ -271,11 +288,11 @@ export class MeshBuilder {
   }
 }
 
-function cross(a: Vec3, b: Vec3): Vec3 {
+export function cross(a: Vec3, b: Vec3): Vec3 {
   return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 }
 
-function dot(a: Vec3, b: Vec3): number {
+export function dot(a: Vec3, b: Vec3): number {
   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
 

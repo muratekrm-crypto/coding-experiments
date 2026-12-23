@@ -25,6 +25,14 @@ export interface SolidOptions {
   shadow?: boolean;
 }
 
+/** Something fixed to a solid, like the words on a sign: it goes where that goes, and is outlined with it. */
+export interface Carried {
+  moveTo(place: Matrix4): void;
+  highlight(isOn: boolean): void;
+  show(isShown: boolean): void;
+  remove(): void;
+}
+
 export interface Solid {
   readonly shape: Shape;
   /** Reading only. */
@@ -47,6 +55,8 @@ export interface Solid {
   show(isShown: boolean): void;
   /** Where a named point of the shape is now. False if it has none of this name. */
   socket(name: string, target: Matrix4): boolean;
+  /** From now on it takes this along, until it is removed itself. Returns how to take it off again. */
+  carry(thing: Carried): () => void;
   remove(): void;
 }
 
@@ -112,27 +122,29 @@ function createSolid(batch: Batch, shape: Shape, start: Place | Matrix4, inks: r
   const matrix = new Matrix4();
   const colours: [number, number, number, number] = [NO_INK, NO_INK, NO_INK, 0];
   const look = { highlight: 0, glow: 1, openness: 1, layer: 0 };
+  const carried = new Set<Carried>();
   let isShown = true;
   let isGone = false;
 
   /** Parents stand in the list before their children. */
   function placePart(now: PartNow): void {
-    const { part: { kind, pivot, axis, parent }, value, carried, id } = now;
+    const { part: { kind, pivot, axis, parent }, value, carried: movement, id } = now;
     // Around the pivot: there, turn or slide, and back.
     if (kind === 'turn') step.compose(pivot, turn.setFromAxisAngle(axis, value), scale.setScalar(1));
     else step.makeTranslation(shift.copy(pivot).addScaledVector(axis, value));
     const above = parent ? (parts.find(({ part }) => part === parent) as PartNow).carried : null;
-    if (above) carried.multiplyMatrices(above, step);
-    else carried.copy(step);
-    step.multiplyMatrices(matrix, carried);
+    if (above) movement.multiplyMatrices(above, step);
+    else movement.copy(step);
+    step.multiplyMatrices(matrix, movement);
     batch.setPlace(id, step);
     // Children are measured in the space of this part at rest, so its pivot is taken out again.
-    carried.multiply(step.makeTranslation(shift.copy(pivot).negate()));
+    movement.multiply(step.makeTranslation(shift.copy(pivot).negate()));
   }
 
   function place(): void {
     batch.setPlace(body, matrix);
     parts.forEach(placePart);
+    for (const thing of carried) thing.moveTo(matrix);
     if (shadow && isShown) changed(matrix.elements[14] as number, shape.radius);
   }
 
@@ -175,6 +187,7 @@ function createSolid(batch: Batch, shape: Shape, start: Place | Matrix4, inks: r
       if (look.highlight === (isOn ? 1 : 0)) return;
       look.highlight = isOn ? 1 : 0;
       setLook();
+      for (const thing of carried) thing.highlight(isOn);
     },
     glow(strength) {
       if (look.glow === strength) return;
@@ -195,6 +208,7 @@ function createSolid(batch: Batch, shape: Shape, start: Place | Matrix4, inks: r
       if (isShown === next) return;
       isShown = next;
       for (const id of ids) batch.show(id, next);
+      for (const thing of carried) thing.show(next);
       if (shadow) changed(matrix.elements[14] as number, shape.radius);
     },
     socket(name, target) {
@@ -205,9 +219,17 @@ function createSolid(batch: Batch, shape: Shape, start: Place | Matrix4, inks: r
       target.premultiply(matrix);
       return true;
     },
+    carry(thing) {
+      carried.add(thing);
+      thing.moveTo(matrix);
+      thing.show(isShown);
+      thing.highlight(look.highlight === 1);
+      return () => void carried.delete(thing);
+    },
     remove() {
       if (isGone) return;
       isGone = true;
+      for (const thing of carried) thing.remove();
       for (const id of ids) batch.remove(id);
       if (shadow && isShown) changed(matrix.elements[14] as number, shape.radius);
       gone();

@@ -45,7 +45,8 @@ export function checkLook(content: Content, report: Report): void {
   }
 
   const surface = { name: text(30), material: oneOf(Object.keys(content.materials), 'material'), ink };
-  rows(surface)(content.floors, 'floors', report);
-  rows(surface)(content.finishes, 'finishes', report);
+  const tint = optional(object({ ink, share }));
+  rows({ ...surface, second: optional(ink) })(content.floors, 'floors', report);
+  rows({ ...surface, tint, low: optional(ink), lowTint: tint })(content.finishes, 'finishes', report);
   rows(surface)(content.fronts, 'fronts', report);
 }

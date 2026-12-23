@@ -154,11 +154,19 @@ describe('lamps', () => {
 describe('the building', () => {
   /** Nine numbers per triangle of everything that one can see, those of glass at the end. */
   function trianglesOf(world: Scene): { corners: Float64Array; glassFrom: number } {
-    const lists = (world.children as Mesh[]).toSorted((a, b) => Number(a.name === 'building glass') - Number(b.name === 'building glass')).map(({ geometry }) => {
+    const parts = (world.children as Mesh[]).toSorted((a, b) => Number(a.name === 'building glass') - Number(b.name === 'building glass'));
+    const counts = parts.map(({ geometry }) => geometry.getIndex()!.count * 3);
+    const total = counts.reduce((sum, count) => sum + count, 0);
+    // Hundreds of thousands of them, so they go straight into their place.
+    const corners = new Float64Array(total);
+    let at = 0;
+    for (const { geometry } of parts) {
       const [index, { array }] = [geometry.getIndex()!, geometry.getAttribute('position')];
-      return Array.from(index.array, (i) => [array[i * 3]!, array[i * 3 + 1]!, array[i * 3 + 2]!]).flat();
-    });
-    return { corners: new Float64Array(lists.flat()), glassFrom: lists.slice(0, -1).flat().length };
+      for (const i of index.array) {
+        for (let k = 0; k < 3; k++) corners[at++] = array[i * 3 + k]!;
+      }
+    }
+    return { corners, glassFrom: total - counts.at(-1)! };
   }
 
   /** The first thing one meets from here: whether one sees its right side, or that there is nothing. */
@@ -166,14 +174,16 @@ describe('the building', () => {
     let nearest = Infinity;
     let isRight = false;
     for (let i = 0; i < c.length; i += 9) {
-      const [ax, ay, az] = [c[i]!, c[i + 1]!, c[i + 2]!];
-      const [ux, uy, uz, vx, vy, vz] = [c[i + 3]! - ax, c[i + 4]! - ay, c[i + 5]! - az, c[i + 6]! - ax, c[i + 7]! - ay, c[i + 8]! - az];
-      const [px, py, pz] = [dy * vz - dz * vy, dz * vx - dx * vz, dx * vy - dy * vx];
+      // Without lists: this runs some fifty million times.
+      const ax = c[i]!, ay = c[i + 1]!, az = c[i + 2]!;
+      const ux = c[i + 3]! - ax, uy = c[i + 4]! - ay, uz = c[i + 5]! - az;
+      const vx = c[i + 6]! - ax, vy = c[i + 7]! - ay, vz = c[i + 8]! - az;
+      const px = dy * vz - dz * vy, py = dz * vx - dx * vz, pz = dx * vy - dy * vx;
       const det = ux * px + uy * py + uz * pz;
-      const [tx, ty, tz] = [ox - ax, oy - ay, oz - az];
+      const tx = ox - ax, ty = oy - ay, tz = oz - az;
       const u = (tx * px + ty * py + tz * pz) / det;
       if (!(u >= -1e-9 && u <= 1 + 1e-9)) continue;
-      const [qx, qy, qz] = [ty * uz - tz * uy, tz * ux - tx * uz, tx * uy - ty * ux];
+      const qx = ty * uz - tz * uy, qy = tz * ux - tx * uz, qz = tx * uy - ty * ux;
       const v = (dx * qx + dy * qy + dz * qz) / det;
       const far = (vx * qx + vy * qy + vz * qz) / det;
       if (v < -1e-9 || u + v > 1 + 1e-9 || far < 1e-6 || far > nearest) continue;

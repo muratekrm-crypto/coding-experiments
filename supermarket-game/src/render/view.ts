@@ -8,6 +8,7 @@ import type { Ctx, Module } from '../app';
 import { HOUR } from '../shared/calendar';
 import { createBuilding, waysIn, type Building } from './building/building';
 import { createDoors, type Doors } from './building/doors';
+import { createFittings, type Fittings } from './building/furnish';
 import type { House } from './building/house';
 import { createCameraSocket, type CameraSocket } from './camera';
 import { createDaylight, type Daylight } from './daylight';
@@ -21,15 +22,18 @@ import { createLight, type Light } from './light/light';
 import { looks } from './look/list';
 import type { Look } from './look/look';
 import type { Materials } from './material/materials';
-import { loadPack } from './pack';
+import { loadPack, type Pack } from './pack';
 import type { PassHook } from './passes';
 import { LEVELS, type Level, type Quality } from './quality';
 import { solidPacks } from './solids/packs';
 import { takeSnapshot } from './snapshot';
 import { createShapes, type SolidsMeta } from './solids/shapes';
+import { createSigns, type Signs } from './signs';
 import { createSolids, type Solids } from './solids/solids';
 import { addTestFunctions } from './testing';
 import type { VolumeSocket } from './volume';
+import { createAlphabet, type Alphabet, type LettersMeta } from './writing/alphabet';
+import { createLines, type Lines } from './writing/lines';
 
 export interface View {
   readonly renderer: WebGLRenderer;
@@ -51,6 +55,8 @@ export interface View {
   readonly feet: Feet;
   /** Rooms, walls and openings as they are drawn. Another object after every change. */
   readonly house: House;
+  /** Letters as shapes: words on signs and boards, and into meshes built in code. */
+  readonly writing: Lines & { readonly alphabet: Alphabet };
   /** How bright it is anywhere in the rooms. */
   readonly volume: VolumeSocket;
   readonly lamps: Lamps;
@@ -83,6 +89,8 @@ interface Parts {
   building: Building;
   doors: Doors;
   furniture: Furniture;
+  signs: Signs;
+  fittings: Fittings;
   lamps: Lamps;
   camera: CameraSocket;
   daylight: Daylight;
@@ -112,15 +120,19 @@ export const view: Module = {
     feet.setShapes(look.silhouettes ?? false);
     const furniture = createFurniture(solids, feet, () => ctx.settings.get('lessMotion'));
     const doors = createDoors(solids);
-    const building = createBuilding({ materials, world, casters, doors: doors.models });
+    const alphabet = createAlphabet(packs.find(({ name }) => name === 'letters') as Pack<LettersMeta>);
+    const building = createBuilding({ materials, world, casters, doors: doors.models, alphabet });
+    const writing = { ...createLines(solids, alphabet), alphabet };
+    const signs = createSigns(writing, furniture);
+    const fittings = createFittings(solids, writing, doors);
     const lamps = createLamps();
     const camera = createCameraSocket(eye);
     const light = createLight({ renderer, uniforms: materials.uniforms, hourAt: (hour, target) => daylight.at(hour, target), onError: (error) => ctx.log.error('view.light', error) });
     const daylight = createDaylight(engine, light, look);
-    parts = { engine, building, doors, furniture, lamps, camera, daylight, light };
+    parts = { engine, building, doors, furniture, signs, fittings, lamps, camera, daylight, light };
 
     ctx.view = {
-      renderer, world, casters, eye, camera, materials, solids, furniture, doors, feet, volume: light, lamps, passes, marks,
+      renderer, world, casters, eye, camera, materials, solids, furniture, doors, feet, writing, volume: light, lamps, passes, marks,
       hour: daylight.now, hourAt: daylight.at,
       get house() {
         return building.house;
@@ -160,6 +172,8 @@ export const view: Module = {
 
   reset() {
     parts?.furniture.reset();
+    parts?.signs.reset();
+    parts?.fittings.reset();
     parts?.lamps.reset();
     parts?.daylight.reset();
     parts?.light.reset();
@@ -168,7 +182,7 @@ export const view: Module = {
   frame(ctx, dt, alpha) {
     if (!parts) return;
     began = performance.now();
-    const { engine, building, doors, furniture, lamps, camera, daylight, light } = parts;
+    const { engine, building, doors, furniture, signs, fittings, lamps, camera, daylight, light } = parts;
     const { state: { shop, clock }, derived } = ctx.sim;
     camera.place(ctx, dt, alpha);
     engine.materials.uniforms.uTime.value += dt;
@@ -180,11 +194,13 @@ export const view: Module = {
     }
     doors.follow(clock.phase === 'open', dt);
     furniture.follow(ctx.sim.state, derived.layout, dt);
+    signs.follow(shop, derived.layout, dt);
     lamps.follow(shop, derived.layout);
     const hour = clock.time / HOUR;
     const isOther = light.follow({ shop, house: building.house, layout: derived.layout, lamps: lamps.on, hour, dt });
     daylight.follow(hour, isOther, dt);
     building.setLamps(daylight.now.lamps * 0.8);
+    fittings.follow(building.house, shop, derived.layout, clock, daylight.now.lamps);
   },
 };
 

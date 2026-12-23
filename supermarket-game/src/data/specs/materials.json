@@ -105,6 +105,19 @@
     "slate":          { "number": 161, "ink": "soot",     "roughness": 0.92, "metal": 0, "coat": 0,    "grain": "stone",      "grainSize": 0.5,  "grainStrength": 0.25 },
     "chalk":          { "number": 162, "ink": "milk",     "roughness": 0.98, "metal": 0, "coat": 0,    "grain": "plaster",    "grainSize": 0.12, "grainStrength": 0.8 },
     "leaf_dark":      { "number": 163, "ink": "moss",     "roughness": 0.4,  "metal": 0, "coat": 0.35, "grain": "leather",    "grainSize": 0.5,  "grainStrength": 0.3 },
-    "soil":           { "number": 164, "ink": "walnut",   "roughness": 0.98, "metal": 0, "coat": 0,    "grain": "stone",      "grainSize": 0.1,  "grainStrength": 0.9 }
+    "soil":           { "number": 164, "ink": "walnut",   "roughness": 0.98, "metal": 0, "coat": 0,    "grain": "stone",      "grainSize": 0.1,  "grainStrength": 0.9 },
+
+    "wood_boards":    { "number": 165, "ink": "clay",     "roughness": 0.52, "metal": 0, "coat": 0.16, "grain": "wood", "grainSize": 0.9, "grainStrength": 0.8, "grainReach": 8 },
+    "wood_beam":      { "number": 166, "ink": "walnut",   "roughness": 0.72, "metal": 0, "coat": 0,    "grain": "wood",       "grainSize": 1.1,  "grainStrength": 0.9, "grainReach": 9 },
+    "plaster_smooth": { "number": 167, "ink": "milk",     "roughness": 0.94, "metal": 0, "coat": 0,    "grain": "roller",     "grainSize": 1.4,  "grainStrength": 0.45, "grainReach": 6 },
+    "iron_old":       { "number": 168, "ink": "soot",     "roughness": 0.55, "metal": 0.5, "coat": 0,  "grain": "hammered",   "grainSize": 0.1,  "grainStrength": 0.6 },
+    "wallpaper_old":  { "number": 169, "ink": "oat",      "roughness": 0.88, "metal": 0, "coat": 0,    "grain": "paper",      "grainSize": 0.3,  "grainStrength": 0.8 },
+    "paint_sign":     { "number": 170, "ink": "ink",      "roughness": 0.55, "metal": 0, "coat": 0.05, "grain": "brushwork",  "grainSize": 0.4,  "grainStrength": 0.5 },
+    "wood_sill":      { "number": 171, "ink": "oak",      "roughness": 0.45, "metal": 0, "coat": 0.25, "grain": "wood", "grainSize": 0.9, "grainStrength": 0.8, "grainReach": 6 },
+    "glass_pressed":  { "number": 172, "ink": "mint",     "roughness": 0.3,  "metal": 0, "coat": 1,    "grain": "hammered",   "grainSize": 0.16, "grainStrength": 0.8, "opacity": 0.42 },
+    "cloth_blind":    { "number": 173, "ink": "paper",    "second": "teal", "roughness": 0.9, "metal": 0, "coat": 0, "grain": "stripe", "grainSize": 0.42, "grainStrength": 0.7 },
+    "enamel_sign":    { "number": 174, "ink": "navy",     "roughness": 0.28, "metal": 0, "coat": 0.7,  "grain": "enamel",     "grainSize": 0.5,  "grainStrength": 0.35 },
+    "glass_frost":    { "number": 175, "ink": "ice",      "roughness": 0.35, "metal": 0, "coat": 1,    "grain": "hammered",   "grainSize": 0.12, "grainStrength": 0.9, "opacity": 0.55 },
+    "mirror":         { "number": 176, "ink": "ice",      "roughness": 0.06, "metal": 1, "coat": 0,    "grain": "smooth",     "grainSize": 1,    "grainStrength": 0 }
   }
 }

@@ -1,17 +1,20 @@
 /** The building: made from rooms.json and the state of the shop, and made again whenever a room or a surface changes. */
 import { Mesh, type BufferGeometry, type Scene } from 'three';
-import { finishes, floors, fronts, rooms, CEILING } from '../../data/index';
+import { finishes, floors, fronts, rooms, walls, CEILING } from '../../data/index';
 import { wallBlocks } from '../../data/plot';
 import type { Outside, RoomId } from '../../data/types';
-import type { Span } from '../../shared/grid';
+import { runsAlongX, type Span } from '../../shared/grid';
 import type { ShopState } from '../../sim/state/shop';
 import type { Materials } from '../material/materials';
 import type { WayIn, WaysIn } from '../sun';
-import { buildDoor, buildFronts, buildWindow, type Shell } from './front';
+import type { Alphabet } from '../writing/alphabet';
+import { buildDoor, buildFronts, type Shell } from './front';
 import { blockAt, gapsOf, isOutside, sidesOf, type House, type OurRoom } from './house';
 import { MeshBuilder } from './mesh';
 import { buildOutside, coverRoofs } from './outside';
 import { buildPassage, buildRoom } from './rooms';
+import { RECESS } from './shopfront';
+import { buildWindow } from './window';
 
 export interface Building {
   /** Builds again if a room was bought or a surface changed, and says so. Cheap when nothing has. */
@@ -29,13 +32,17 @@ export interface BuildingOptions {
   casters: Scene;
   /** Openings whose door comes as a model, so that no plain one is built. */
   doors?: ReadonlySet<string>;
+  /** What the names over the shop and on its window are written with. */
+  alphabet?: Alphabet | null;
 }
 
-export function createBuilding({ materials, world, casters, doors = new Set() }: BuildingOptions): Building {
+export function createBuilding({ materials, world, casters, doors = new Set(), alphabet = null }: BuildingOptions): Building {
   const lamps = { value: [0, 0, 1, 0] };
   const lit = materials.get({}, { uLook: lamps });
+  // Light that is painted on the house shines with the lamps.
+  const painted = materials.get({}, { uLook: lamps });
   const parts = {
-    house: new Mesh<BufferGeometry>(undefined, materials.get({})),
+    house: new Mesh<BufferGeometry>(undefined, painted),
     glass: new Mesh<BufferGeometry>(undefined, materials.get({ glass: true })),
     street: new Mesh<BufferGeometry>(undefined, materials.get({})),
     lit: new Mesh<BufferGeometry>(undefined, lit),
@@ -77,7 +84,7 @@ export function createBuilding({ materials, world, casters, doors = new Set() }:
     const here = new Set(ids.filter((id) => shop.rooms[id] !== undefined));
     const owned = (id: RoomId) => here.has(id);
     house = { rooms: ids.filter(owned).map((id) => describe(id, shop)), owned, front: fronts.get(shop.front), doors };
-    const shell: Shell = { solid: new MeshBuilder(), glass: new MeshBuilder(), casters: new MeshBuilder() };
+    const shell: Shell = { solid: new MeshBuilder(), glass: new MeshBuilder(), casters: new MeshBuilder(), alphabet };
     buildHouse(shell, house);
     for (const [mesh, builder] of [[parts.house, shell.solid], [parts.glass, shell.glass], [parts.shadow, shell.casters]] as const) {
       mesh.geometry.dispose();
@@ -104,6 +111,7 @@ export function createBuilding({ materials, world, casters, doors = new Set() }:
         mesh.geometry.dispose();
       }
       lit.dispose();
+      painted.dispose();
     },
   };
 }
@@ -139,11 +147,20 @@ export function buildHouse(shell: Shell, house: House): void {
   buildShadows(shell, house);
 }
 
+const THIN = 0.045;
+/** Shopfronts stand in a recess of this side. */
+const STREET_SIDE = 0.5;
+
 /** Walls and roofs as the sun meets them. */
 function buildShadows(shell: Shell, house: House): void {
   const { casters } = shell;
   const paint = { material: 'plaster' } as const;
-  for (const { x, y: [bottom, top], z } of wallBlocks(house.owned)) {
+  // A little thinner than the walls: plaster and boards lie behind the plane of the wall and still get their sun.
+  const alongX = walls.all.filter(runsAlongX);
+  const thinner = ([from, to]: Span): Span => [from + THIN, to - (to === STREET_SIDE ? RECESS + 0.02 : THIN)];
+  for (const { x: wide, y: [bottom, top], z: deep } of wallBlocks(house.owned)) {
+    const runs = alongX.some((wall) => wall.z[0] === deep[0] && wall.z[1] === deep[1] && wide[0] >= wall.x[0] && wide[1] <= wall.x[1]);
+    const [x, z] = runs ? [wide, thinner(deep)] : [thinner(wide), deep];
     // They go on above the ceiling, or a low sun would look over them.
     const y: Span = [bottom, top === CEILING ? CEILING + 0.4 : top];
     casters.face({ axis: 2, sign: 1, at: z[1], x, y, paint });

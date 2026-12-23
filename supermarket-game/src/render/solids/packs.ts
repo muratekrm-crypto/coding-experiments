@@ -6,4 +6,5 @@ export const solidPacks = [
   'building',
   'shelving',
   'furniture',
+  'letters',
 ];

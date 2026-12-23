@@ -193,6 +193,16 @@ void main() {
 #endif
 
   vSurface = vec4(first.zw, second.x, third.z);
+  // Worn: here the edge says how far the second ink shows through, polished by hands and feet.
+  float edge = mat.z / 255.0;
+  if ((flags & 16) != 0) {
+    vInk = mix(vInk, vSecond, edge);
+#ifdef SHADES
+    vShade = mix(vShade, vSecondShade, edge);
+#endif
+    vSurface.x *= 1.0 - 0.3 * edge;
+    edge = 0.0;
+  }
   // Skin keeps its coordinates: u is not a place but how warm it is.
   vUv = second.w > 1.5 ? uv : uv * third.x;
   // A mouth has sixteen fields to choose from, four in a row. The number of the third ink says which.
@@ -213,7 +223,12 @@ void main() {
 #endif
   float glow = second.y * piece.look.y;
   if ((flags & 2) != 0) glow = max(glow, piece.look.y);
-  vTone = vec4(normal.w * piece.look.z, mat.z / 255.0, glow, piece.look.x);
+  // Painted light: lit by a lamp nearby while that is on, as strongly as the edge says.
+  if ((flags & 32) != 0) {
+    glow = piece.look.y * edge;
+    edge = 0.0;
+  }
+  vTone = vec4(normal.w * piece.look.z, edge, glow, piece.look.x);
 #endif
 }
 `;

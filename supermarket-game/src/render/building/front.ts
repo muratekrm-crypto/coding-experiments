@@ -4,22 +4,26 @@ import type { Ink, RoomId } from '../../data/types';
 import type { Span } from '../../shared/grid';
 import { blockAt, fromOutside, isOutside, outwards, type Gap, type House } from './house';
 import type { Bar, MeshBuilder, Paint } from './mesh';
+import { buildThreshold } from './doorstep';
+import { boardUp, buildShopfront, RECESS, recessOf } from './shopfront';
+import type { Alphabet } from '../writing/alphabet';
+import { buildGroove, buildUpstairs, grooveOf, holesOf, weatherOf, type Flat } from './upstairs';
 import { besides, buildFrame, buildReveal, wider } from './rooms';
+import { TRIM } from './measures';
 
 export interface Shell {
   solid: MeshBuilder;
   glass: MeshBuilder;
   /** Only what stops the sun. */
   casters: MeshBuilder;
+  /** What is written on the house. Without it the boards stay empty. */
+  alphabet?: Alphabet | null;
 }
 
-const TRIM: Paint = { material: 'wood_paint_milk' };
 const GLASS: Paint = { material: 'glass_clear' };
-/** Depths from the outer face of the wall: the frame sits in the outer half, so that one can lean on the sill inside. */
-const FRAME: Span = [0.17, 0.25];
 /** Its edges are round, so what lies around it goes on behind them. */
 const ROUND = 0.01;
-const PANE = 0.21;
+const PANE = 0.14;
 /** A thin strip covers the edge of every hole towards the street. The wall ends under it. */
 const BEAD: Span = [-0.007, 0.01];
 const UNDER = 0.004;
@@ -44,46 +48,6 @@ function holeOf({ span, opening: { sill, top } }: Gap): { along: Span; y: Span }
   return { along: wider(span, UNDER), y: [sill, top + UNDER] };
 }
 
-/** A window with its frame, bars and panes. Behind a room that is not ours hangs a blind. */
-export function buildWindow(shell: Shell, gap: Gap, paint: Paint, isOurs: boolean): void {
-  const { solid, glass } = shell;
-  const { span: [from, to], opening: { sill, top }, through } = gap;
-  const depth = fromOutside(gap, ...FRAME);
-  const inner = fromOutside(gap, FRAME[1] - ROUND, gap.wall[1] - gap.wall[0]);
-  buildReveal(solid, gap, fromOutside(gap, 0, FRAME[0] + ROUND), paint, paint);
-  buildBead(solid, gap, paint);
-  const post = 0.065;
-  const rail = (along: Span, y: Span) => beam(shell, { ...blockAt(gap, along, y, depth), paint, bevel: ROUND });
-
-  const lights = Math.max(1, Math.round((to - from) / 1.4));
-  const wide = (to - from - post) / lights;
-  for (let i = 0; i <= lights; i++) rail([from + i * wide, from + i * wide + post], [sill, top]);
-  const transom = top - 0.52;
-  rail([from, to], [sill, sill + 0.09]);
-  rail([from, to], [top - post, top]);
-  rail([from, to], [transom, transom + post]);
-  // Two small lights above every large one.
-  const thin = 0.035;
-  for (let i = 0; i < lights; i++) {
-    const middle = from + (i + 0.5) * wide + post / 2;
-    rail([middle - thin / 2, middle + thin / 2], [transom + post, top - post]);
-  }
-  const { axis, sign } = outwards(gap);
-  const pane = fromOutside(gap, PANE, PANE)[0];
-  glass.face({ axis, sign, at: pane, ...blockAt(gap, [from, to], [sill, top], [0, 0]), paint: GLASS });
-
-  if (!isOurs) {
-    const behind = fromOutside(gap, 0.3, 0.3)[0];
-    solid.face({ axis, sign, at: behind, ...blockAt(gap, [from, to], [sill, top], [0, 0]), paint: { material: 'card', ink: 'oat' }, shade: () => 0.45 });
-    return;
-  }
-  buildReveal(solid, gap, inner, TRIM, TRIM);
-  buildFrame(solid, gap, isOutside(gap.sides[1]) ? 0 : 1);
-  // The inner sill: a thick board that looks out of the wall.
-  const nose: Span = sign === 1 ? [gap.wall[0] - 0.05, gap.wall[1] - FRAME[1]] : [gap.wall[0] + FRAME[1], gap.wall[1] + 0.05];
-  solid.bar({ ...blockAt(gap, [from - 0.06, to + 0.06], [sill - 0.02, sill + 0.022], nose), paint: { material: 'wood_oak' }, bevel: 0.012, along: through === 2 ? 0 : 2 });
-}
-
 /** A plain door that stays shut: glazed towards the street, boarded elsewhere. */
 export function buildDoor(shell: Shell, gap: Gap, paint: Paint, isOurs: boolean, hasLeaf: boolean): void {
   const { solid } = shell;
@@ -91,8 +55,17 @@ export function buildDoor(shell: Shell, gap: Gap, paint: Paint, isOurs: boolean,
   const isGlazed = gap.sides.some((side) => side === 'street' || side === 'side_street');
   const isOuter = gap.sides.some(isOutside);
   const lining = isOurs ? TRIM : paint;
-  buildReveal(solid, gap, gap.wall, lining, { material: 'stone', ink: 'sand' });
-  if (isOuter) buildBead(solid, gap, lining);
+  // Behind a shopfront the wall is thinner.
+  const inFront = gap.sides.includes('street');
+  const deep: Span = inFront ? fromOutside(gap, RECESS, gap.wall[1] - gap.wall[0]) : gap.wall;
+  buildReveal(solid, gap, deep, inFront ? paint : lining, { material: 'stone', ink: 'sand' });
+  if (!isOuter) buildThreshold(solid, gap);
+  // Nobody has been asked up yet. What shines through the gaps of the door is the lamp on the landing.
+  if (gap.sides.includes('flat')) {
+    const { axis, sign } = outwards(gap);
+    solid.face({ axis, sign: sign === 1 ? -1 : 1, at: fromOutside(gap, 0.03, 0.03)[0], ...blockAt(gap, wider([from, to]), [0, gap.opening.top], [0, 0]), paint: { material: 'wall_paint', ink: 'apricot', isLit: true }, shade: () => 0.12 });
+  }
+  if (isOuter && !inFront) buildBead(solid, gap, lining);
   if (isOurs) for (const face of [0, 1] as const) if (!isOutside(gap.sides[face])) buildFrame(solid, gap, face);
   if (!hasLeaf) return;
 
@@ -132,6 +105,8 @@ const FRONTS: { x: Span; top: number; ink: Ink; room?: RoomId; windows: number[]
   { x: [14.75, 21.5], top: 7.3, ink: 'butter', room: 'corner', windows: [16.4, 18.1, 19.8] },
 ];
 const STREET_SIDE = 0.5;
+/** What is written over the shops. As the shop grows, the name goes on along the street. */
+const NAMES: Partial<Record<RoomId, string>> = { shop: 'DOROTHEA QUILL · PROVISIONS', tailor: '& NEXT DOOR', corner: '& ROUND THE CORNER' };
 
 export function buildFronts(shell: Shell, house: House, gaps: readonly Gap[]): void {
   const { solid } = shell;
@@ -141,16 +116,28 @@ export function buildFronts(shell: Shell, house: House, gaps: readonly Gap[]): v
   for (const { x, top, ink, room, windows } of FRONTS) {
     const wall: Paint = { material: 'plaster', ink };
     const inFront = gaps.filter((gap) => gap.through === 2 && gap.wall[1] === STREET_SIDE && gap.span[0] >= x[0] && gap.span[1] <= x[1]);
-    const upper = windows.map((middle) => ({ x: [middle - 0.48, middle + 0.48] as Span, y: [4.35, 5.85] as Span }));
+    const recess = recessOf(inFront);
+    // Ours is worth a closer look: somebody lives above the shop.
+    const flat: Flat | null = room === 'shop' ? { x, top, windows, sill: 4.35, high: 1.5 } : null;
+    const upper = flat ? [...holesOf(flat), grooveOf(flat)] : windows.map((middle) => ({ x: [middle - 0.48, middle + 0.48] as Span, y: [4.35, 5.85] as Span }));
+    const weather = flat && weatherOf(flat);
     solid.face({
-      axis: 2, sign: 1, at: STREET_SIDE, x, y: [0, top], paint: wall, cuts: { y: [0.1, 0.3, 0.7, 1.5, CEILING] }, shade: (_x, y) => near(y) * (0.6 + 0.4 * besides(top - y)),
-      holes: [...upper, ...inFront.map(holeOf).map(({ along, y }) => ({ x: along, y }))],
+      axis: 2, sign: 1, at: STREET_SIDE, x, y: [0, top], paint: weather ? { ...wall, second: 'clay', isWorn: true } : wall, cuts: weather?.cuts ?? { y: [0.1, 0.3, 0.7, 1.5, CEILING] },
+      wear: weather?.wear, shade: (_x, y) => near(y) * (0.6 + 0.4 * besides(top - y)),
+      holes: recess ? [...upper, recess] : upper,
     });
-    for (const hole of upper) buildUpperWindow(solid, hole.x, hole.y);
-    // Cornice, gutter and the roof above.
-    solid.bar({ x, y: [top - 0.02, top + 0.2], z: [0.4, 0.74], paint: { material: 'plaster', ink: 'milk' }, bevel: 0.05 });
-    solid.panel({ at: [x[0], top + 0.2, 0.66], u: [1, 0, 0], v: [0, 0.46, -0.888], size: [x[1] - x[0], 5], paint: { material: 'roof_tile' } });
-    if (room) buildShopfront(shell, inFront, room === 'shop' || house.owned(room) ? ours : theirs);
+    solid.panel({ at: [x[0], top + (flat ? 0.02 : 0.2), 0.66], u: [1, 0, 0], v: [0, 0.46, -0.888], size: [x[1] - x[0], 5], paint: { material: 'roof_tile' } });
+    if (flat) {
+      buildUpstairs(solid, shell.glass, flat);
+      buildGroove(solid, flat, wall);
+    } else {
+      for (const hole of upper) buildUpperWindow(solid, hole.x, hole.y);
+      solid.bar({ x, y: [top - 0.02, top + 0.2], z: [0.4, 0.74], paint: { material: 'plaster', ink: 'milk' }, bevel: 0.05 });
+    }
+    if (!room) continue;
+    const isOurs = room === 'shop' || house.owned(room);
+    buildShopfront(shell, inFront, { isOurs, wall: ink, paint: isOurs ? ours : theirs, name: isOurs ? (NAMES[room] ?? null) : null, number: '17' });
+    if (!isOurs) for (const gap of inFront) if (gap.opening.kind === 'window') boardUp(solid, gap);
   }
   // The side towards the side street, and what stops the sun above our ceilings.
   const corner = gaps.filter((gap) => gap.through === 0 && gap.wall[1] === 21.5);
@@ -174,38 +161,4 @@ function buildUpperWindow(solid: MeshBuilder, x: Span, y: Span): void {
   frame([x[1] - 0.06, x[1]], y);
   for (const at of [y[0], (y[0] + y[1]) / 2, y[1] - 0.06]) frame(x, [at, at + 0.06]);
   solid.bar({ x: [x[0] - 0.07, x[1] + 0.07], y: [y[0] - 0.08, y[0]], z: [back, STREET_SIDE + 0.08], paint: { material: 'stone', ink: 'oat' }, bevel: 0.012 });
-}
-
-/** Painted woodwork around the windows and doors of a shop: posts, a board for the name, a base under the window. */
-function buildShopfront(shell: Shell, gaps: readonly Gap[], paint: Paint): void {
-  if (gaps.length === 0) return;
-  const { solid } = shell;
-  const from = Math.min(...gaps.map(({ span }) => span[0]));
-  const to = Math.max(...gaps.map(({ span }) => span[1]));
-  const z = (proud: number): Span => [STREET_SIDE - 0.01, STREET_SIDE + proud];
-  const bar = (x: Span, y: Span, proud: number, bevel = 0.012) => solid.bar({ x, y, z: z(proud), paint, bevel, shade: (_x, up) => 0.5 + 0.5 * Math.min(1, up / 0.6) });
-
-  for (const side of [from - 0.42, to + 0.12]) {
-    bar([side, side + 0.3], [0, 2.74], 0.09, 0.02);
-    bar([side - 0.03, side + 0.33], [0, 0.24], 0.13, 0.02);
-    bar([side - 0.03, side + 0.33], [2.62, 2.74], 0.14, 0.02);
-  }
-  bar([from - 0.42, to + 0.42], [2.74, 3.2], 0.11, 0.012);
-  bar([from - 0.5, to + 0.5], [3.2, 3.29], 0.26, 0.03);
-  bar([from - 0.42, to + 0.42], [2.71, 2.75], 0.15, 0.012);
-  for (const { span, opening } of gaps) {
-    if (opening.top < 2.6) bar([span[0], span[1]], [opening.top, 2.72], 0.05);
-    if (opening.sill === 0) continue;
-    bar([span[0] - 0.12, span[1] + 0.12], [0, 0.14], 0.08, 0.015);
-    // The sill is one board from the frame to the street, a little higher than the edge of the wall under it.
-    solid.bar({
-      x: [span[0] - 0.12, span[1] + 0.12], y: [opening.sill - 0.07, opening.sill + 0.014], z: [STREET_SIDE - FRAME[0] - 0.01, STREET_SIDE + 0.1], paint, bevel: 0.018,
-    });
-    const panels = Math.round((span[1] - span[0]) / 1.4);
-    const wide = (span[1] - span[0]) / panels;
-    for (let i = 0; i < panels; i++) bar([span[0] + i * wide + 0.06, span[0] + (i + 1) * wide - 0.06], [0.19, opening.sill - 0.11], 0.035);
-  }
-  // Between window and door, if the shop has both.
-  const [first, second] = gaps.toSorted((a, b) => a.span[0] - b.span[0]);
-  if (first && second) bar([first.span[1] + 0.12, second.span[0] - 0.12], [0, 2.74], 0.06, 0.015);
 }

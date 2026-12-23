@@ -4,6 +4,7 @@
     python art/build.py goods                one group
     python art/build.py wall_shelf tin       single pieces, by name of the piece or of its file
     python art/build.py tin --previews       also a sheet of pictures per piece, into .shots/art
+    python art/build.py letters              the alphabets the game writes with (art/letters.py)
     python art/build.py --shelf              Dot's shelves filled with the packages, as one picture
     python art/build.py tin small_jar --shelf    the same with these packages in every slot
     python art/build.py --list               what there is
@@ -248,6 +249,15 @@ def main():
             for n, g in f.pieces:
                 print(f"{g:12} {n:24} art/{f.id}.py")
         return 0
+    letters = ART / "letters.py"
+    if letters.is_file() and not o.pictures_only and (not o.names or "letters" in o.names):
+        CACHE.mkdir(parents=True, exist_ok=True)
+        PACKS.mkdir(parents=True, exist_ok=True)
+        sys.path.insert(0, str(ART))
+        print(_module(letters, "art_letters").build(PACKS, CACHE, o.force))
+        o.names = [n for n in o.names if n != "letters"] if o.names else o.names
+        if not o.names and "letters" in sys.argv:
+            return 0
     known = {x for f in files for x in ({f.path.stem} | f.groups | {n for n, _ in f.pieces})}
     for n in o.names:
         if n not in known:

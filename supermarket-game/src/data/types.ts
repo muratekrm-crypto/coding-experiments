@@ -139,8 +139,11 @@ export interface SurfaceSpec {
   ink: Ink;
   /** What shows where a floor is worn. */
   second?: Ink;
+  /** A second ink stirred into the paint of a wall, and how much of it: 0 none, 1 nothing else. */
+  tint?: { ink: Ink; share: number };
   /** The boards on the lower part of a wall. */
   low?: Ink;
+  lowTint?: { ink: Ink; share: number };
 }
 
 /* ------------------------------------------------------------------ furniture */
@@ -242,6 +245,8 @@ export interface Lamp {
 export interface Department {
   id: DepartmentId;
   name: string;
+  /** On the sign over its shelves, where one reads it from the door. */
+  sign: string;
 }
 
 /** Goods that can stand in for each other. Pairings join groups. */

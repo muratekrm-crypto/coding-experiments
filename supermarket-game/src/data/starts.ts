@@ -99,6 +99,7 @@ export const slice: ShopStart = {
     { kind: 'pendant_lamp', x: 4.25, z: -7.75, on: false },
     { kind: 'cardboard_cage', x: 6.5, z: -9.25 },
     { kind: 'wall_clock', x: 5.75, z: -5.75 },
+    { kind: 'department_sign', x: 3.5, z: -3.25 },
   ]),
   cartons: [
     { product: 'osk_garden_peas', x: 3.1, z: -2.6, open: true, count: 7 },

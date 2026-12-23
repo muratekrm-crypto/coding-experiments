@@ -2,7 +2,7 @@
 
 Everything that has to be done, in order, with proof for each step. A new session can carry on from this file alone: read `brief.md`, then this file from the top, then continue with the first open task whose dependencies are done.
 
-**Now:** milestone 1, foundation. A01, A02, A03, A05, A08, A09, A10, A11, A13, A14, A15, A16, B02, B13 and the first part of B12 are done; the first state of A06 is merged too (skeleton, 33 clips, Greet and Fenwick; wardrobe and other bodies follow). Running since 23 December 2026: A04, A06, A07, A12, B03, B04, B06, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, B01 to B19, C01 to C19, D01 to D19, E01 to E18, F01 to F12, G01 to G14, H01 to H19, I01 to I15 and J01 to J17 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, E01 to E03 `E01-03.md`, E15 to E17 `E15-17.md`, F09 and F10 `F09-10.md`, G07 and G08 `G07-08.md`, G11 to G13 `G11-13.md`, H06 and H07 `H06-07.md`, H11 to I14 in pairs and threes, all of J in `J.md`, all reviews use `critic.md`). Those of milestones 2 to 9 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
+**Now:** milestone 1, foundation. A01, A02, A03, A05, A08, A09, A10, A11, A13, A14, A15, A16, B02, B03, B13 and the first part of B12 are done; merged in a state others can build on: A06 (skeleton, 33 clips, Greet and Fenwick; wardrobe and other bodies follow) and A07 (people walk, reach, take, pay; a last look with real goods follows). Running since 23 December 2026: A04, A06, A07, A12, B03 (second round), B04, B06, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, B01 to B19, C01 to C19, D01 to D19, E01 to E18, F01 to F12, G01 to G14, H01 to H19, I01 to I15 and J01 to J17 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, E01 to E03 `E01-03.md`, E15 to E17 `E15-17.md`, F09 and F10 `F09-10.md`, G07 and G08 `G07-08.md`, G11 to G13 `G11-13.md`, H06 and H07 `H06-07.md`, H11 to I14 in pairs and threes, all of J in `J.md`, all reviews use `critic.md`). Those of milestones 2 to 9 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
 **Decided while building:** prices belong to products, not to slots (A01). Boxes show front and right side on their label picture and repeat them behind (`LabelArea` in `src/data/types.ts`). Whatever is ordered before going to bed arrives next morning, every day of the week (A10). A product id is brand + name.
 **Published build:** none yet. *(Artifact link, slug and version go here.)*
 
@@ -63,6 +63,10 @@ Level 4 · after: A02 · **done** (1,021 tests and the renderer test pass; an ho
 **Goal.** Light that explains the room: sky and sun through the real windows, bounced from floor and walls, stopped by walls and furniture; lamps with reach; computed in a worker when layout or hour changes and blended over; contact shade under and inside furniture.
 **Files.** `src/render/light/**`, `tests/light/**`.
 **Check.** A closed room without lamps is almost dark; a window lights the floor near it first; a moved shelf moves its shade; no light through walls in four test pictures; an update takes under 1.5 s here and never blocks a frame.
+
+#### A03b Light in the opening of the window
+Level 3 · after: B03 · **todo** (found by B03 on 23 December 2026)
+**Goal.** Bars, frame and reveal of the shop window look as bright as what is around them, from the street and from inside. Today daylight counts seven times more inside the house, and the opening of the window counts as inside: 2.2 there, 0.53 on the pavement in front of it. **Files.** `src/render/light/**`, `src/render/material/shaders/light.ts`. **Check.** Pictures of window and door from the kerb and from the counter at 8, 12, 16 and 21 o'clock; no jump at the glass; no more texture fetches; `browser.mjs`.
 
 #### A04 Goods on shelves
 Level 4 · after: A02, A10 · **doing**
@@ -163,7 +167,7 @@ Level 4 · after: A05 · **done** (969 tests; every piece seen in the game; Dot'
 **Check.** Preview sheet and pictures in the game. All moving parts move about the right point. Budgets.
 
 #### B03 The room and the shopfront
-Level 4 · after: A03, A05 · **doing**
+Level 4 · after: A03, A05 · **done** (rooms under 45,000 and front under 30,000 triangles, 8 draw calls from the door, no seams; lettering at run time as `ctx.view.writing`, department signs. A short second round follows: marks on the wall, wallpaper, light in the back room by day. Window bars glow when seen from the street: A03b)
 **Goal.** The shop as a place with a past: floor, walls, ceiling, skirting, beams, door with bell and sign, window with lettering and reveal, back room, wires, radiator, hooks, marks where shelves once stood.
 **Files.** `art/building/**`, `src/render/building/**`.
 **Check.** Pictures from the door, the counter and the back room at four hours. An empty room must already look inviting.

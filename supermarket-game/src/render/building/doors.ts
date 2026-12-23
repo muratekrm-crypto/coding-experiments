@@ -1,8 +1,9 @@
 /** Doors that come as models: whoever builds one called like its opening in rooms.json sees it hang there. */
 import { walls } from '../../data/index';
+import type { Ink } from '../../data/types';
 import { headingOfTurn } from '../../shared/heading';
 import type { Solid, Solids } from '../solids/solids';
-import { fromOutside, gapsOf, isOutside, outwards, type Gap, type House } from './house';
+import { fromOutside, gapsOf, outwards, type Gap, type House } from './house';
 
 export interface Doors {
   /** Openings that have a model, so that the building leaves them free. */
@@ -17,6 +18,7 @@ export interface Doors {
 
 /** Metres from the outer face of the wall to the middle of the frame. */
 const DEPTH = 0.23;
+const INKS: Record<string, readonly Ink[]> = { back_door: ['bottle'], stairs_door: ['milk'] };
 /** Half turns per second of the sign. */
 const TURNING = 2.4;
 
@@ -36,7 +38,8 @@ export function createDoors(solids: Solids): Doors {
         shown.delete(id);
       }
       for (const gap of gaps) {
-        const inks = gap.sides.some(isOutside) ? [house.front.ink] : [];
+        // Towards the street a door wears the colour of the front, elsewhere its own.
+        const inks = gap.sides.some((side) => side === 'street' || side === 'side_street') ? [house.front.ink] : (INKS[gap.opening.id] ?? []);
         const there = shown.get(gap.opening.id);
         if (there) there.paint(inks);
         else shown.set(gap.opening.id, solids.add(gap.opening.id, placeOf(gap), { inks }));
