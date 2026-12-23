@@ -51,6 +51,12 @@ export const cardHeight = cardSize.h * handUnit
 
 export type CardContext = Pick<SceneContext, 'motion' | 'stage' | 'random' | 'settings'>
 
+/** Calls `then` when a motion is over, however it ended: run, hurried or cancelled. Gives the motion back. */
+export function inTheEnd(motion: SceneContext['motion'], way: Motion, then: () => void): Motion {
+  motion.sequence(() => way, then)
+  return way
+}
+
 const workshops = new WeakMap<Stage, Workshop>()
 
 function workshopOf(stage: Stage): Workshop {
@@ -128,7 +134,6 @@ export class Card extends Container {
   readonly #flags: Flag[] = []
   #tied: { thing: Dangle; x: number; y: number }[] = []
   #face: CardFace
-  /** The line as it stands now, in the middle of a roll too. */
   #shown = ''
   #painted = ''
   /** The line as it stands when nothing rolls. */
@@ -187,6 +192,8 @@ export class Card extends Container {
   }
 
   get face(): CardFace { return this.#face }
+  /** The line as it stands at this moment, in the middle of a roll too. */
+  get shown(): string { return this.#shown }
   get marks(): Readonly<CardMarks> { return this.#marks }
 
   /** It is so now. */
@@ -219,14 +226,18 @@ export class Card extends Container {
       this.#spark()
     }
     const whole = ms * (grows ? 2 : 1)
-    this.#roll = motion.tween(whole, (t) => {
+    const rolling = motion.tween(whole, (t) => {
       const rolled = Math.min(1, (t * whole) / ms)
       this.#heat = roll ? (grows ? 1 : -1) * Math.min(1, 1.55 * (1 - t)) ** 1.4 : 0
       this.#puff.alpha = Math.max(0, this.#heat)
       this.#gleam = this.#puff.alpha * 0.5
       this.#write(roll?.at(1 - (1 - rolled) ** 2.4) ?? face.line, rolled < 1)
     }, 'linear')
-    return this.#roll
+    this.#roll = rolling
+    // Stopped half way, it would tell a wrong number.
+    return inTheEnd(motion, rolling, () => {
+      if (this.#roll === rolling && !this.destroyed) this.face = this.#face
+    })
   }
 
   /** Splinters of light jump off the numbers. */
@@ -279,16 +290,14 @@ export class Card extends Container {
   tie(face: CardFace): Motion {
     const { motion } = this.#context
     this.face = face
-    return motion.sequence(
-      () => motion.tween(300, (t) => { this.#untied = 1 - t }, 'in'),
-      () => {
-        this.#untied = 0
-        this.jump(-150)
-        this.#springs.twist.kick(1.1)
-        for (const { thing } of this.#tied) thing.push(7)
-        motion.tween(420, (t) => { this.#gleam = 1 - t })
-      },
-    )
+    return inTheEnd(motion, motion.tween(300, (t) => { this.#untied = 1 - t }, 'in'), () => {
+      if (this.destroyed) return
+      this.#untied = 0
+      this.jump(-150)
+      this.#springs.twist.kick(1.1)
+      for (const { thing } of this.#tied) thing.push(7)
+      motion.tween(420, (t) => { this.#gleam = 1 - t })
+    })
   }
 
   /** Answers a touch at once: leather that is snatched up. Pixels a second, upwards. */

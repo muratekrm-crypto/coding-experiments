@@ -2,7 +2,7 @@ import { Container, Graphics, GraphicsPath, Rectangle } from 'pixi.js'
 import { moved } from '../../art/path.ts'
 import { slideWindow } from '../../art/slide.ts'
 import { audio } from '../../audio/index.ts'
-import { Card, cardHeight, cardWidth, type CardFace, type CardMarks } from '../card.ts'
+import { Card, cardHeight, cardWidth, inTheEnd, type CardFace, type CardMarks } from '../card.ts'
 import { colours, type Area, type Command, type Drag, type Motion, type SceneContext, type Spring, type Thing } from '../engine/index.ts'
 import {
   awayJourney, bow, draughtJourney, lengths, playJourney, pocketJourney, swallowJourney, tearJourney, type Point,
@@ -73,6 +73,8 @@ export interface Hand {
   readonly view: Container
   /** What is held, from left to right. */
   readonly uids: number[]
+  /** The card itself, to let things fall on it or out of it. It moves by itself. */
+  card(uid: number): Card | undefined
   /** It is so now: these cards, no others. Cards that stay keep their places. */
   show(faces: readonly CardFace[]): void
   /** One card from the pile into the first gap, or to the end. */
@@ -233,7 +235,6 @@ export function createHand(context: HandContext, options: HandOptions): Hand {
     things.get(uid)?.view.destroy()
     things.delete(uid)
     for (const spring of [one.x, one.y, one.turn, one.size]) spring.remove()
-    one.card.zIndex = 200
     aimAll()
     return one.card
   }
@@ -269,21 +270,27 @@ export function createHand(context: HandContext, options: HandOptions): Hand {
     return fly(one, flight, ms)
   }
 
-  /** From where it starts to wherever its place is by then. */
+  /** From where it starts to wherever its place is by then. Stopped on its way, it still finds home. */
   function fly(one: Held, flight: Flight, ms: number): Motion {
     one.flight = flight
     carry(one)
-    return motion.sequence(
-      () => motion.tween(ms, (t) => { flight.t = 1 - (1 - t) ** 2.2 }, 'linear'),
-      () => {
-        if (one.flight === flight) one.flight = undefined
-      },
-    )
+    return inTheEnd(motion, motion.tween(ms, (t) => { flight.t = 1 - (1 - t) ** 2.2 }, 'linear'), () => {
+      if (one.flight !== flight) return
+      one.flight = undefined
+      if (flight.t < 1) fly(one, from(one, 0), 160)
+    })
   }
 
+  /** A flight that begins where the card is now. */
+  const from = ({ card }: Held, up: number): Flight =>
+    ({ from: { x: card.x, y: card.y, rotation: card.rotation, size: card.scale.x }, t: 0, up, spin: 0, tip: 0 })
+
+  /** On a layer of its own: whatever a journey brings to the stage is gone when it is over. */
   function leave(uid: number, journey: (card: Card) => Motion): Motion {
     const card = release(uid)
-    return card ? journey(card) : motion.wait(0)
+    if (!card) return motion.wait(0)
+    const layer = view.addChild(new Container({ children: [card], zIndex: 200 }))
+    return inTheEnd(motion, journey(card), () => layer.destroy({ children: true }))
   }
 
   // ---- the player
@@ -356,6 +363,7 @@ export function createHand(context: HandContext, options: HandOptions): Hand {
   const hand: Hand = {
     view,
     get uids() { return row.filter((uid) => uid !== undefined) },
+    card: (uid) => held.get(uid)?.card,
     show(faces) {
       const wanted = new Map(faces.map((face) => [face.uid, face]))
       for (const uid of [...held.keys()]) if (!wanted.has(uid)) release(uid)?.destroy({ children: true })
@@ -375,9 +383,9 @@ export function createHand(context: HandContext, options: HandOptions): Hand {
       replace()
       for (const one of held.values()) settle(one)
     },
-    deal: (face, from = places.pile) => arrive(face, gapFor(face.uid), { from: { ...from, rotation: 0.12, size: 0.72 }, t: 0, up: 34, spin: Math.PI, tip: 0 }, lengths.deal),
-    dealAll: (faces, from) => motion.parallel(...faces.map((face, i) => motion.sequence(() => motion.wait(i * 75), () => hand.deal(face, from)))),
-    back: (face, from = places.lantern) => arrive(face, gapFor(face.uid), { from: { ...from, rotation: 0, size: 0.5 }, t: 0, up: 60, spin: 0, tip: 2 * Math.PI }, lengths.back),
+    deal: (face, pile = places.pile) => arrive(face, gapFor(face.uid), { from: { ...pile, rotation: 0.12, size: 0.72 }, t: 0, up: 34, spin: Math.PI, tip: 0 }, lengths.deal),
+    dealAll: (faces, pile) => motion.parallel(...faces.map((face, i) => motion.sequence(() => motion.wait(i * 75), () => hand.deal(face, pile)))),
+    back: (face, cloth = places.lantern) => arrive(face, gapFor(face.uid), { from: { ...cloth, rotation: 0, size: 0.5 }, t: 0, up: 60, spin: 0, tip: 2 * Math.PI }, lengths.back),
     copy(uid, face) {
       const one = held.get(uid)
       if (!one) return hand.deal(face)
@@ -386,8 +394,7 @@ export function createHand(context: HandContext, options: HandOptions): Hand {
       row[place] = face.uid
       replace()
       one.card.jump()
-      const { x, y, rotation, scale } = one.card
-      return arrive(face, place, { from: { x, y, rotation, size: scale.x }, t: 0, up: 96, spin: 0, tip: 0 }, lengths.copy)
+      return arrive(face, place, from(one, 96), lengths.copy)
     },
     swap(first, second) {
       const [a, b] = [held.get(first), held.get(second)]
@@ -395,8 +402,7 @@ export function createHand(context: HandContext, options: HandOptions): Hand {
       ;[a.place, b.place] = [b.place, a.place]
       row[a.place] = a.uid
       row[b.place] = b.uid
-      const start = ({ card }: Held, up: number): Flight => ({ from: { x: card.x, y: card.y, rotation: card.rotation, size: card.scale.x }, t: 0, up, spin: 0, tip: 0 })
-      const flights = [fly(a, start(a, 74), lengths.swap), fly(b, start(b, -30), lengths.swap)]
+      const flights = [fly(a, from(a, 74), lengths.swap), fly(b, from(b, -30), lengths.swap)]
       aimAll()
       return motion.parallel(...flights)
     },
@@ -414,14 +420,13 @@ export function createHand(context: HandContext, options: HandOptions): Hand {
         if (one) one.coming = face
         return one ?? []
       }).sort((a, b) => a.place - b.place)
-      return motion.parallel(...changed.map((one, i) => motion.sequence(
-        () => motion.wait(i * 34),
-        () => {
-          const { coming, card } = one
-          one.coming = undefined
-          return coming && !card.destroyed ? card.change(coming) : undefined
-        },
-      )))
+      const roll = (one: Held): Motion | undefined => {
+        const { coming, card } = one
+        one.coming = undefined
+        return coming && !card.destroyed ? card.change(coming) : undefined
+      }
+      const wave = motion.parallel(...changed.map((one, i) => motion.sequence(() => motion.wait(i * 34), () => roll(one))))
+      return inTheEnd(motion, wave, () => { for (const one of changed) roll(one) })
     },
     get resting() { return resting },
     set resting(value) {
