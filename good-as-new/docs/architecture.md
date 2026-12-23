@@ -90,7 +90,7 @@ Every way of testing is a pure function `observe(run, test) → Observation` (ty
 
 ## 4. Assets
 
-- Models are built by Python scripts with Blender as a library (`assets-src/lib`). `python -m assets_src.build <name>` writes a pack.
+- Models are built by Python scripts with Blender as a library (`assets-src/lib`). `python assets-src/build.py <name>` writes a pack, `python assets-src/preview.py <name>` shows it. Manual: [`assets.md`](assets.md).
 - **Pack:** one file per group, extension `.wasm`: a valid empty WebAssembly module with a custom section `gan` that holds gzip'd data: a JSON header and typed buffers. Reason: the publishing platform serves only a fixed list of file types.
 - **Mesh naming is the contract** between models, simulation and hands: `slot:<SlotId>`, `bolt:<BoltId>`, `dock:<DockId>` (camera and target), `node:<NodeId>` (where sound comes out), `grip:<SlotId>` (how a hand holds it), `patch:<SlotId>` (tube axis, hole or two anchor points), `door:<id>` (hinge).
 - Units are metres, Y up, car nose towards −Z, origin on the ground between the axles.

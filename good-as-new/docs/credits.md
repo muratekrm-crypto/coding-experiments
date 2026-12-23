@@ -7,6 +7,12 @@ Everything in the game that did not come from this repository's own code is list
 | What | Source | Licence |
 |---|---|---|
 | three.js (rendering library) | https://github.com/mrdoob/three.js | MIT |
+| Barlow Condensed Bold (letters on number plates and parts) | https://github.com/google/fonts/tree/main/ofl/barlowcondensed | SIL Open Font License 1.1 |
+| Alfa Slab One (signs) | https://github.com/google/fonts/tree/main/ofl/alfaslabone | SIL Open Font License 1.1 |
+| Caveat Brush (hand-painted words) | https://github.com/google/fonts/tree/main/ofl/caveatbrush | SIL Open Font License 1.1 |
+| Racing Sans One (badges) | https://github.com/google/fonts/tree/main/ofl/racingsansone | SIL Open Font License 1.1 |
+
+Letters from these fonts are part of the models as geometry; the font files and their licences are in `assets-src/lib/fonts/`.
 
 ## Used to make it, not shipped
 
