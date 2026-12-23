@@ -2,7 +2,7 @@
 
 Everything that has to be done, in order, with proof for each step. A new session can carry on from this file alone: read `brief.md`, then this file from the top, then continue with the first open task whose dependencies are done.
 
-**Now:** milestone 1, foundation.
+**Now:** milestone 1, foundation. Running since 23 December 2026: A01, A05, A06, B13, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17 and B01 to B13.
 **Published build:** none yet. *(Artifact link, slug and version go here.)*
 
 ## How to run it
@@ -46,7 +46,7 @@ Run up to five tasks at a time as long as their files do not overlap. The two re
 ## A. Foundation
 
 #### A01 Core
-Level 5 · after: none · **todo**
+Level 5 · after: none · **doing**
 **Goal.** The project and the kernel every feature plugs into: Vite, strict TypeScript, Vitest, lint; shared helpers (random streams, money, grid, packing, text); `WorldState`, commands, events, systems, clock; types and validation for all content; first specs for rooms, furniture, packages, materials; module list, main loop with fixed ticks and interpolation; test API; pack container in Python and TypeScript; `tools/slot`, `tools/setup.sh`, `tools/shot`.
 **Files.** Root configuration, `index.html`, `src/main.ts`, `src/modules.ts`, `src/shared/**`, `src/sim/{types,kernel,registry}.ts`, `src/sim/systems/{index,clock}.ts`, `src/data/**`, `src/test/**`, `src/render/pack.ts`, `art/kit/pack.py`, `tools/{slot,shot}.mjs`, `tools/setup.sh`, `tools/lib/**`, `tests/core/**`.
 **Check.** `npm run check` under a minute, `npm run build` clean. Same seed and commands give the same state hash after a day, another seed does not. `pack()` keeps every package on every shelf inside its slot, without overlap, ordered front to back (property test). A pack written in Python reads back the same in TypeScript. Four `shot` calls at once never run more than two browsers.
@@ -70,13 +70,13 @@ Level 4 · after: A02, A10 · **todo**
 **Check.** 7,000 visible units in at most 80 draw calls and 500,000 triangles. Every unit stands where `pack()` says. Strips of a pour, a take and a face-up show no popping. Half a day of trade leaves no leak.
 
 #### A05 Art kit
-Level 4 · after: A01 · **todo**
+Level 4 · after: A01 · **doing** (started early; connects to A01's specs and packs once they are merged)
 **Goal.** The workshop for all solid art: a Python library over Blender with chunky bevelled building blocks, materials by name, baked openness and edges, light versions, sockets and moving parts, a checker for budgets and mistakes, preview sheets. Proven on final-quality pieces: wall shelf, low aisle shelf, carton, shop door, tin, jar, box, pillow bag, bottle.
-**Files.** `art/kit/**` (except `pack.py`), `art/build.py`, `art/furniture/shelving/{wall_shelf,low_aisle}.py`, `art/building/door.py`, `art/goods/{tin,jar_small,box_medium,pillow_bag,bottle_glass,carton}.py`, `public/packs/**`.
+**Files.** `art/kit/**` (except `pack.py`), `art/build.py`, `art/furniture/shelving/{wall_shelf,low_aisle_shelf}.py`, `art/building/shop_door.py`, `art/goods/{tin,small_jar,medium_box,pillow_bag,glass_bottle,carton}.py`, `public/packs/**`.
 **Check.** A full build in under a minute. Sizes match the specs to 5 mm. The checker finds planted mistakes. The preview sheet passes `style.md` 5.
 
 #### A06 People: body, skeleton, clips
-Level 5 · after: A05 · **todo**
+Level 5 · after: A05 · **doing** (started early with its own previews; packs once A01 is merged)
 **Goal.** The pipeline that makes every person: one skeleton; bodies in several builds and ages; heads with real features; garments with thickness that follow the body; hair; weights; clips from the two CC0 libraries retargeted and edited, plus our own (reach high, middle, low, basket, pay, look around, carry); recipes that assemble a person. Two finished people as proof.
 **Files.** `art/people/**`, `art/sources.json`, `tools/fetch-sources.mjs`, `public/packs/people*`, `src/data/specs/people/**`.
 **Check.** Turntables and strips of walk, reach low and high, carry, pay and talk for both people: no broken joints, no cloth through skin, planted feet, a face one would remember. Within the triangle budget.
@@ -222,7 +222,7 @@ Level 3 · after: A14 · **todo**
 **Check.** No audible event without a sound; spectrograms and loudness; no variant repeats twice in a row.
 
 #### B13 Music workshop and three pieces
-Level 4 · after: A14 · **todo**
+Level 4 · after: A14 · **doing** (started early, Python part only; `src/audio` follows after A14)
 **Goal.** Instruments, players and a room in Python: plucked, struck, blown and electric sounds that hold up alone, timing and dynamics of people, mixing. *Small Change*, *Low Tide Bossa*, *Cash Up*, with chord tracks.
 **Files.** `art/music/**`, `public/audio/music/**`, `src/audio/{music,radio}.ts`.
 **Check.** Seamless loops, loudness, spectra next to real recordings' typical balance, no masking of the till; score review by an agent that reads the notes; the till's notes fit the chords.
