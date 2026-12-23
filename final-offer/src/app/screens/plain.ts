@@ -74,7 +74,6 @@ export const plainScene = (game: Game): SceneMaker => ({ root, ui, input, motion
     shownCards.clear()
     front.destroy({ children: true })
     front = root.addChild(new Container())
-    ui.tag({ name: 'menu', label: '[menu]', command: 'menu', dye: 'indigo', x: 60, y: -14, parent: front, press: () => void open('settings') })
     put(new Label(`[day] ${['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'][run.day]}`, 'strong'), 110, 24)
     if (run.haggle) drawTable(run)
     drawPurse(run)
@@ -119,7 +118,9 @@ export const plainScene = (game: Game): SceneMaker => ({ root, ui, input, motion
   function drawCards(run: RunState, uids: readonly number[], y: number, looking: boolean): void {
     const step = Math.min(146, (hand.right - hand.left - hand.width) / Math.max(1, uids.length - 1))
     uids.forEach((uid, i) => {
-      const card = run.haggle!.cards[uid]!
+      // A gap: while they look at the pile, the next trick has not come yet.
+      const card = run.haggle!.cards[uid]
+      if (!card) return
       const { name, type, text } = trickDef(card.id)
       const place = put(new Container(), hand.left + i * step, y)
       const inside = place.addChild(new Container())
@@ -133,7 +134,7 @@ export const plainScene = (game: Game): SceneMaker => ({ root, ui, input, motion
       )
       if (!looking) shownCards.set(uid, place)
       const slot = (i + 1) as 1 | 2 | 3 | 4 | 5
-      const keyed = i < 5 && (looking || run.haggle!.phase !== 'look')
+      const keyed = i < 5 && choosing?.kind !== 'option' && (looking || run.haggle!.phase !== 'look')
       controls.push(input.add(place, {
         name: `card:${uid}`, area: new Rectangle(0, 0, Math.min(hand.width, uids.length > 5 ? step : hand.width), hand.height),
         ...(keyed && { command: `play${slot}` as Command }),
@@ -263,6 +264,7 @@ export const plainScene = (game: Game): SceneMaker => ({ root, ui, input, motion
       price.position.set(640, 68)
       person.addChild(new Graphics().ellipse(0, -52, 30, 54).circle(0, -124, 24).fill(colours.ink), new Graphics().ellipse(0, -52, 18, 40).fill(colours.turquoise))
       person.y = runner.top + 14
+      ui.tag({ name: 'menu', label: '[menu]', command: 'menu', dye: 'indigo', x: 60, y: -14, press: () => void open('settings') })
       detach = game.attach(hud)
     },
     leave: () => detach(),

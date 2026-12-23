@@ -1,9 +1,10 @@
 import { Container, Graphics, Rectangle } from 'pixi.js'
 import type { InputGroup, NoteText, Thing, ThingOptions, ThingState } from './input.ts'
 import type { Command } from './keys.ts'
-import type { Motions } from './motion.ts'
+import type { Motions, Spring } from './motion.ts'
 import type { Random } from './random.ts'
 import type { Settings } from './settings.ts'
+import type { SpringOptions } from './spring.ts'
 import { bead, colours, lantern, string, tag, tagMiddle, type Dye } from './skin.ts'
 import { Label } from './text.ts'
 
@@ -85,15 +86,22 @@ export function createControls({ parent: root, input, motions, settings, random 
   const seed = (): number => Math.floor(random() * 1e6)
   const side = (): number => (random() < 0.5 ? -1 : 1)
 
+  /** A spring that dies with its thing: a control may be removed while it still swings. */
+  function springOf(thing: Container, options: SpringOptions): Spring {
+    const spring = motions.spring(options)
+    thing.once('destroyed', spring.remove)
+    return spring
+  }
+
   /** Something that hangs from 0, 0 and swings. */
   function pendulum(body: Container, stiffness: number): (push: number) => void {
-    const spring = motions.spring({ stiffness, damping: 4.6, precision: 0.0006, apply: (angle) => { body.rotation = angle } })
+    const spring = springOf(body, { stiffness, damping: 4.6, precision: 0.0006, apply: (angle) => { body.rotation = angle } })
     return (push) => spring.kick(push * (settings.calm ? 0.35 : 1))
   }
 
   /** Fades the lamplight behind a thing in and out. */
   function lamp(lit: Container): (on: boolean) => void {
-    const spring = motions.spring({ stiffness: 420, damping: 41, precision: 0.004, apply: (value) => { lit.alpha = Math.max(0, Math.min(1, value)) } })
+    const spring = springOf(lit, { stiffness: 420, damping: 41, precision: 0.004, apply: (value) => { lit.alpha = Math.max(0, Math.min(1, value)) } })
     return (on) => { spring.target = on ? 1 : 0 }
   }
 
@@ -123,7 +131,7 @@ export function createControls({ parent: root, input, motions, settings, random 
       const lit = new Container()
       const push = pendulum(body, 95)
       const shine = lamp(lit)
-      const dip = motions.spring({ stiffness: 700, damping: 30, precision: 0.02, apply: (value) => { body.y = value } })
+      const dip = springOf(body, { stiffness: 700, damping: 30, precision: 0.02, apply: (value) => { body.y = value } })
       let enabled = options.enabled ?? true
 
       function draw(): Rectangle {
@@ -190,9 +198,10 @@ export function createControls({ parent: root, input, motions, settings, random 
         string(line, width, travel.value * width, sag, isLit)
         ball.position.set(travel.value * width, sag)
       }
-      const bounce = motions.spring({ stiffness: 520, damping: 9, precision: 0.05 })
-      const travel = motions.spring({ value, stiffness: 900, damping: 48, precision: 0.0005 })
-      motions.each(() => { if (bounce.velocity || travel.velocity) draw() })
+      const bounce = springOf(view, { stiffness: 520, damping: 9, precision: 0.05 })
+      const travel = springOf(view, { value, stiffness: 900, damping: 48, precision: 0.0005 })
+      const still = motions.each(() => { if (bounce.velocity || travel.velocity) draw() })
+      view.once('destroyed', still)
 
       function show(next: number, push: number): void {
         value = next
