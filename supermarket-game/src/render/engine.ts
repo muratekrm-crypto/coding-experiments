@@ -91,7 +91,7 @@ export function createEngine({ root, look: firstLook, quality: firstQuality, log
   // Whoever adds something sets its matrix; walking through everything per picture is for nothing.
   world.matrixWorldAutoUpdate = false;
   casters.matrixWorldAutoUpdate = false;
-  const eye = new PerspectiveCamera(58, 16 / 9, 0.05, 160);
+  const eye = new PerspectiveCamera(58, 16 / 9, 0.05, 460);
   const sun = createSun(uniforms, quality.sunMap);
   const sky = createSky(uniforms, look);
   world.add(sky.mesh);

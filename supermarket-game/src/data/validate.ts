@@ -4,6 +4,7 @@ import { checkGoods } from './checks/goods';
 import { checkHouse } from './checks/house';
 import { checkLook } from './checks/look';
 import { checkStarts } from './checks/starts';
+import { checkStreet } from './checks/street';
 import type { Content } from './content';
 import type { Report } from './rules';
 
@@ -11,6 +12,7 @@ import type { Report } from './rules';
 const CHECKS: ((content: Content, report: Report) => void)[] = [
   checkLook,
   checkHouse,
+  checkStreet,
   checkFurniture,
   checkGoods,
   checkStarts,

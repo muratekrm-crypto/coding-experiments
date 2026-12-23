@@ -3,17 +3,20 @@
  * shop, the street in front, the side street and the lane, and is made from rooms, openings and furniture. An aisle
  * of one metre has a row of points exactly in its middle, so a pram fits.
  */
-import { furniture, rooms, street, walls } from '../../data/index';
+import { furniture, rooms, street, town, walls } from '../../data/index';
 import { isThere, openingArea } from '../../data/plot';
-import type { Opening, RoomId } from '../../data/types';
+import type { Lane, Opening, RoomId } from '../../data/types';
 import { footprint, isInside, runsAlongX, type Point, type Rect } from '../../shared/grid';
 import { hashText } from '../../shared/hash';
 import type { Derived, WorldState } from '../types';
 
 /** Metres between two points. */
 export const STEP = 0.25;
-/** The part of the town people walk in. Nobody at its ends can be seen from the shop. */
-export const TOWN: Rect = { x: [-16, 36], z: [-24, street.farFronts] };
+const { lanes } = street;
+/** Half the width of a lamp post at its foot. */
+const LAMP_FOOT = [0.17, 0.17] as const;
+/** The part of the town people walk in, with the ends of the lanes. */
+export const TOWN: Rect = { x: [lanes.left.x[0], lanes.right.way.x[1]], z: [street.backLane[0], lanes.far_left.way.z[1]] };
 export const COLUMNS = Math.round((TOWN.x[1] - TOWN.x[0]) / STEP) + 1;
 export const ROWS = Math.round((TOWN.z[1] - TOWN.z[0]) / STEP) + 1;
 export const POINTS = COLUMNS * ROWS;
@@ -117,7 +120,8 @@ export function buildGrid(state: WorldState, derived: Derived): WalkGrid {
   solids.push(...neighbours());
 
   const ground = new Uint8Array(POINTS);
-  pave(ground, { x: TOWN.x, z: [street.pavement[0], TOWN.z[1]] }, GROUND.road);
+  pave(ground, { x: TOWN.x, z: [street.pavement[0], street.farFronts] }, GROUND.road);
+  for (const lane of Object.values(lanes)) for (const part of partsOf(lane)) pave(ground, part, GROUND.pavement);
   pave(ground, { x: TOWN.x, z: street.pavement }, GROUND.pavement);
   pave(ground, { x: TOWN.x, z: street.farPavement }, GROUND.pavement);
   const [corner, opposite] = street.sideStreet;
@@ -169,15 +173,46 @@ function neighbours(): Rect[] {
   const [west, east] = TOWN.x;
   const [north, south] = TOWN.z;
   const [corner, opposite] = street.sideStreet;
-  const front = street.pavement[0];
+  const [front, across] = [street.pavement[0], street.farFronts];
   return [
-    { x: [west - 1, -0.5], z: [north, front] },
-    { x: [opposite, east + 1], z: [north, front] },
+    ...without({ x: [west - 1, -0.5], z: [north, front] }, partsOf(lanes.left)),
+    ...without({ x: [opposite, east + 1], z: [north, front] }, partsOf(lanes.right)),
+    ...without({ x: [west - 1, east + 1], z: [across, south + 1] }, [...partsOf(lanes.far_left), ...partsOf(lanes.far_right)]),
     { x: [8, 15], z: [-22, -21.5] },
     { x: [15, corner], z: [-22, -17.5] },
-    { x: [west, east], z: [south, south + 1] },
-    { x: [west, east], z: [north - 1, north] },
+    { x: [west - 1, east + 1], z: [north - 1, north] },
+    // Where the street goes on there are bollards with a chain.
+    { x: [west - 1, west], z: [front, across] },
+    { x: [lanes.right.x[1], east + 1], z: [front, across] },
+    ...inTheWay(),
   ];
+}
+
+/** Lamp posts, benches and letter boxes. */
+function inTheWay(): Rect[] {
+  const around = (x: number, z: number, [w, d]: readonly [number, number]): Rect => ({ x: [x - w, x + w], z: [z - d, z + d] });
+  const isNear = ({ x }: { x: number }) => x > lanes.left.x[0] && x < lanes.right.x[1];
+  return [
+    ...town.lamps.filter(isNear).map(({ x, z }) => around(x, z, LAMP_FOOT)),
+    ...town.things.filter(isNear).flatMap(({ x, z, solid }) => (solid ? [around(x, z, solid)] : [])),
+  ];
+}
+
+/** What one walks on in a lane: up to its end, through the arch, and under the roof behind it. */
+function partsOf(lane: Lane): Rect[] {
+  const [behind, before] = [lane.way.z, lane.z];
+  return [lane, { x: lane.arch, z: behind[1] < before[0] ? [behind[1], before[0]] : [before[1], behind[0]] }, lane.way];
+}
+
+/** A block of houses with these places cut out: strips along the street, from the back to the front. */
+function without({ x, z }: Rect, free: readonly Rect[]): Rect[] {
+  const edges = [...new Set([...z, ...free.flatMap((place) => place.z)])].filter((edge) => edge >= z[0] && edge <= z[1]).toSorted((a, b) => a - b);
+  return edges.slice(1).flatMap((far, i): Rect[] => {
+    const near = edges[i] as number;
+    const gaps = free.filter((place) => place.z[0] <= near && place.z[1] >= far).toSorted((a, b) => a.x[0] - b.x[0]);
+    const ends = [x[0], ...gaps.flatMap((gap) => gap.x), x[1]];
+    return Array.from({ length: gaps.length + 1 }, (_, k): Rect => ({ x: [ends[2 * k] as number, ends[2 * k + 1] as number], z: [near, far] }));
+  });
 }
 
 function pave(ground: Uint8Array, { x, z }: Rect, kind: number): void {

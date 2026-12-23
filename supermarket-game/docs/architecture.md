@@ -188,9 +188,9 @@ In the body, new at every tick and to be interpolated between two: `x, z`; `head
 | `walkingTime(world, id, goal, from?)`, `canGetTo()` in `nav/ask.ts` | seconds without other people, Infinity if no way leads there; up to 0.4 ms each in a full shop, so not for everybody at every tick |
 | `standsAt(world, till, 0 or 1)`, `lineOf(world, till)`, `hasArrived(world, id)` | who is at the till, who waits, whether somebody is where they were sent |
 | `addBody()`, `removeBody(c, id, why)` in `systems/bodies.ts` | removing somebody leaves cartons behind and books what they have not paid for as lost |
-| `exitPoint(way)` in `nav/places.ts` | where people come from |
+| `exitPoint(way)` in `nav/places.ts` | where people come from: round the corner at the end of a lane (7.15) |
 
-**The floor.** `derived.walkGrid` is made of rooms, walls and furniture: points 0.25 m apart with the free room around each; it is kept when only cartons move. `derived.walkFloor` adds the cartons on the floor. Between furniture people need a metre, prams and wheelchairs too; half a metre is closed to everybody, and `furniture.buy` refuses what would only leave that. Beside a carton 0.5 m are enough on foot. Only staff enter storage rooms. What depends on one floor alone is kept with `keep(floor, name, make)`, never in `derived`.
+**The floor.** `derived.walkGrid` is made of rooms, walls and furniture: points 0.25 m apart with the free room around each; it is kept when only cartons move. `derived.walkFloor` adds the cartons on the floor. Between furniture people need a metre, prams and wheelchairs too; half a metre is closed to everybody, and `furniture.buy` refuses what would only leave that. Beside a carton 0.5 m are enough on foot. Where a way is wider than 2.4 m (`ROOMY` in `nav/route.ts`) nobody is drawn towards somebody who stands there. Only staff enter storage rooms. What depends on one floor alone is kept with `keep(floor, name, make)`, never in `derived`.
 
 On the plan: `?plan=grid,routes,queues,feet`, and `near:x:z:metres` to look closely. `node tools/lab-walking.mjs` plays whole days with a crowd without minds and reports jams, touches and speed.
 
@@ -461,7 +461,7 @@ ctx.view.volume.brightnessAt(x, y, z);                 // [red, green, blue] of 
 - **When it is solved again.** At once after something was built, moved or switched, first roughly, then finely; goods and cartons are looked at every half a second and followed every six, and only if a slot went from empty to a few, half or full. A single carton on the floor changes nothing. The worker needs about 0.2 s for an hour of the first shop and 0.9 s for the whole plot.
 - **Form.** Three textures, one per colour, four half floats per cell; x runs fastest, then z, then y, so that heights are layers. The four numbers c say what a **white, matt surface** facing n sends back: `c0 * n.x + c1 * n.y + c2 * n.z + c3`. Sun that arrives directly is not in it, the shader adds that; what it throws back is.
 - **Sampling.** The shader asks half a cell in front of the surface. Walls are two cells thick: each half holds the light in front of it, so nothing leaks and no corner goes dark. Beyond the box the light fades within half a metre to that of the street, `outsideLight()` in `light/sky.ts`; when a lamp shines out of the window, the pavement gets it from the volume.
-- **From the specs.** Boards, sides and backs stop light, a rack of wire stops a fifth, and things without boards are blocks up to their `sight`. A lamp much longer than wide is a line of light. `lamp.shines: 'around'` is for lamps without a shade; all others throw most of it down. A new piece needs nothing else. The lamps of the street are assumed 4.2 m high at x = −1.4, 10.6 and 22.6, z = 3.4 (`solver.ts`): whoever builds lamp posts puts them there, or moves the numbers.
+- **From the specs.** Boards, sides and backs stop light, a rack of wire stops a fifth, and things without boards are blocks up to their `sight`. A lamp much longer than wide is a line of light. `lamp.shines: 'around'` is for lamps without a shade; all others throw most of it down. A new piece needs nothing else. Our lamp in the street stands in `STREET_LAMPS` (`solver.ts`) and in `town.lamps`: whoever moves one moves both.
 - **Not honest on purpose.** Daylight counts for seven times more indoors, so that shop and street are both well lit in one picture. Lamps count for an eighth of their light by day, but in full where the day does not get to (`GLOOM` in `mixer.ts`): a room without windows needs its lamp at noon too. Surfaces send back less colour than they have, and less of the light of lamps, which keeps islands islands. Green and blue inks take warm light without most of its colour (`forInk()` in `material/shaders/light.ts`), so mint does not turn khaki.
 - **Where the street ends.** Bars, woodwork and glass in the outer quarter metre of an opening have the light of the street, like the front beside them; the inner quarter metre lies half way to the light of the room. `scene.ts` lists these cells as `mouths`, for every pane there is: a new window needs nothing. Only what is written into the volume is changed (`harmonics.ts`), never the light that goes through, so a room stays as bright as it was.
 - **Around a shade** (`lamp.shines` not `'around'`) half a metre of air has only light that has met a wall or the ceiling before (`solver.ts`), or the enamel would mirror the bulb that it hides.
@@ -598,6 +598,8 @@ A look is a folder in `src/render/look` and a line in `look/list.ts`; `?look=<id
 ### 7.11 What it costs
 
 Budget: 250 draw calls, 900,000 triangles, 260 MB of textures, 6 ms of script, eight texture fetches per opaque pixel. `node tests/render/browser.mjs` measures all of it.
+
+Within that, two limits of their own, counted apart in the same picture: 300 solids with the house around them take at most 25 draw calls (17 now, 11 at low), and the street behind them at most 20 at high and medium and 10 at low for all passes together, of which at most 12 for the eye (15, 10 and 8 now). A picture for which the sun has moved draws all its maps again: then the street takes up to 18 at high and medium and 12 at low, two more than its limit, and the test does not see that.
 
 Fetches of an opaque pixel indoors: 3 volume, 1 grain or label, 1 mirror, 1 front of the house, 2 shadow map, so never more than 8. In the street the front falls away, in the shade of a wall all of the sun does. Counted in pictures, at most and on average:
 
@@ -778,7 +780,7 @@ Take, put, open, pour and the like without a carton in the hands move nothing, b
 - `marks.ts` lists what earlier years left on the walls, `floor.ts` where feet have worn the boards. `ghost.ts` draws the place of a picture, `wallpaper.ts` the last of the old paper: both lie half a millimetre over the plaster, with tones that change from point to point (the `wear` of `MeshBuilder.vertex`). A surface that covers old paint covers the marks too.
 - **Fittings** (`fittings.ts`) are pieces of the pack `building` with a rule each: switch, cables, hooks, hatch, ladder, notice board, Dot's photograph on a nail that is left, lamps over the name. A fitting names places in the order of its liking and takes the first that no furniture covers. If all are covered it is gone until there is room again: furniture always wins. `fittingsOf(house, pieces)` is a pure function; `furnish.ts` shows its result.
 - **Switches** work: `src/game/switches.ts` has thing and verb, `switchOf(room, pieces)` says where, `lampsIn(room, pieces)` for which lamps. While one of them burns, a press puts all out. The lever follows the lamps, whoever switched them.
-- Our own front is `shopfront.ts`, `window.ts`, `enamel.ts`, and `upstairs.ts` for the flat. The neighbours are plain, `outside.ts` holds the street.
+- Our own front is `shopfront.ts`, `window.ts`, `enamel.ts`, and `upstairs.ts` for the flat. `outside.ts` holds the two neighbours on our side of the corner and the roofs over us; everything else out there is the street (7.15).
 
 **Writing.** `ctx.view.writing` sets words in the typefaces of the pack `letters` (caprasimo, grotesk, hand, courier; `art/letters.py`). Every letter is a shape: sharp at any distance, no texture, no draw call of its own.
 
@@ -789,6 +791,28 @@ written.paint('tomato');  written.remove();
 ```
 
 `write` puts a line on its own into the world, `write(mesh, alphabet, surface, …)` in `writing/onsurface.ts` paints it on something built in code, with a painted shadow if wanted. Letters that a typeface lacks lose their accent. `Solid.carry` makes anything travel with a solid. `src/render/signs.ts` is an example: the signs over the aisles say the department of the shelves around them.
+
+### 7.15 The street
+
+`src/data/specs/street.json` (`town` in `src/data`) is Lantern Street as a table, `src/render/street` builds it from that at the start, in about 11 meshes of the material of the world, and again when a place wakes up. To change a house one changes its record; `data/checks/street.ts` finds holes that overlap, houses that look alike, and things that leave less than 1.5 m of a pavement.
+
+| In the table | Is |
+|---|---|
+| `houses` | one record each: `row`, `x` (along its row), wall, ink, dirt, windows, doors, shop front, roof, chimneys. `place` names one that can wake up |
+| `lamps` | ten posts. The one of `shop` always burns, the others when their place is awake; `broken` ones are mended then |
+| `things` | shapes of the pack `street` that stand about. `solid` (half width, half depth) puts one into the walk grid as well |
+| `wires`, `weeds`, `litter`, `cat`, `paints` | cables with bulbs or washing; where the cat sits from which hour; inks of the shapes |
+
+- **Rows** (`lie.ts`): `far` opposite, `near` on our side, `hill_*` up to the school, `side`, `lane`, `backs` and `lane_end` around the lane behind us, `end` with the cinema. `lie.ts` also knows how the ground lies: flat wherever people walk (x −16 to 44), then down to the quay; up to the school from z = 12 on.
+- **Asleep and awake.** `ctx.view.street.wake(places)` with a set of `PlaceId`: boards and paper come down, dirt fades to a quarter, patches are mended, the lamp burns. It builds the street anew, so call it when something has changed, not per picture.
+- **Where people come from.** `street.lanes` in `rooms.json`: each lane ends at a wall with an arch (`arch`), behind which a dark way (`way`) turns aside (`ways.ts`, `partsOf` in `nav/grid.ts`). The exits lie round that corner. `tests/sim/nav-exits.test.ts` makes sure that nobody in Lantern Street or the side street sees one.
+- **Light of lamps** (`outdoorLamps()` in `shaders/light.ts`) is arithmetic, no texture: `uLamps` holds up to 16 lamps of eight numbers, and a loop over `uLampCount` adds them. Three are in it at the start: our street lamp, our lit window, the lamps over the name. Only surfaces out of doors ask. In daylight the count is 0. The street's own pictures are two grains, 2.8 MB.
+- **Weather.** `uWet` 0 to 1 darkens and polishes everything out of doors and draws streaks of light below lamps; now it is only the dew of the evening (`dewAt` in `street.ts`), rain may set it higher. `uWind` moves what is written with `blown`. `uAir` is the haze per metre.
+- **Written into a vertex** by `Writer`: `worn` (a second ink comes through in flakes, by the grain `wear`), `faded` (the two inks mixed evenly), `blown` (how far the wind takes it), `isLit`. `isCoarse` leaves out soft edges, for houses beyond the chains.
+- **Sun of its own.** The fronts opposite look north. So that they are not grey all day, meshes with `across` get a second sun which comes from our side, with a shadow map of its own that is drawn anew only when the hour has moved on (`sun.ts`).
+- **The sea** is drawn by the sky (`sky/sea.ts`), not by a mesh: nothing ends at the horizon.
+- **Costs.** 60,000 triangles and 12 draw calls at most for the eye (`tests/render/street.test.mjs` counts five views); 7.11 has the limits for all passes. The sun gets one mesh of bare points for each side of the street, and reflections leave out what is far off (`isTooFarToMirror`). It is close to that: whoever adds something takes something away. `isHidden(part, eye)` leaves out what the house covers anyway.
+- **Heard** in `audio/map/street.ts`: harbour, ship and school from their directions, our lamp when one stands under it.
 
 ## 8. Files the page may use
 

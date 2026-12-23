@@ -97,9 +97,8 @@ function buildLeaf(shell: Shell, gap: Gap, [from, to]: Span, paint: Paint, isGla
   shell.glass.face({ axis, sign, at: fromOutside(gap, PANE, PANE)[0], ...blockAt(gap, inner, [0.88, top - 0.12], [0, 0]), paint: GLASS });
 }
 
-/** The row of houses on our side of Lantern Street, from left to right. */
+/** Our block on Lantern Street, from left to right. Its neighbours belong to street/. */
 const FRONTS: { x: Span; top: number; ink: Ink; room?: RoomId; windows: number[] }[] = [
-  { x: [-8, -0.5], top: 6.5, ink: 'sand', windows: [-6.4, -4.2, -2] },
   { x: [-0.5, 8.25], top: 6.9, ink: 'paper', room: 'shop', windows: [1.3, 3.9, 6.5] },
   { x: [8.25, 14.75], top: 6.4, ink: 'blush', room: 'tailor', windows: [9.9, 13.1] },
   { x: [14.75, 21.5], top: 7.3, ink: 'butter', room: 'corner', windows: [16.4, 18.1, 19.8] },

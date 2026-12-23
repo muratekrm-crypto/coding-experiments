@@ -126,6 +126,16 @@ export interface Opening {
   joins: [RoomId, RoomId | Outside];
 }
 
+/** The ends of Lantern Street, on our side and on the other: lanes between two houses. */
+export type LaneId = 'left' | 'right' | 'far_left' | 'far_right';
+
+/** A lane ends at a wall with an arch. Behind it a covered way turns to the right side of the plan, so nobody sees where people come from. */
+export interface Lane extends Rect {
+  /** The opening in the wall, along x. */
+  arch: Span;
+  way: Rect;
+}
+
 /** Lantern Street in front of the shop: z ranges, except the side street, which is a range of x. */
 export interface StreetSpec {
   pavement: Span;
@@ -133,6 +143,189 @@ export interface StreetSpec {
   farPavement: Span;
   farFronts: number;
   sideStreet: Span;
+  /** Behind our block, off the side street. */
+  backLane: Span;
+  /** The first and the last house of each side have a lane beside them. People come out of these and go into them, so nobody sees them appear. */
+  lanes: Record<LaneId, Lane>;
+}
+
+/* ------------------------------------------------------------------ the town */
+
+/** The other places of the town. Each sleeps until the player wakes it, and has a lamp that burns from then on. */
+export const PLACES = ['kettle', 'bus_stop', 'post_office', 'school', 'boatyard', 'meridian', 'seaview', 'ferry', 'lighthouse'] as const;
+export type PlaceId = (typeof PLACES)[number];
+
+/**
+ * The fronts of the town stand in rows. 'far' is the one across the street, 'near' ours. 'hill_left' and 'hill_right' are the
+ * walls of the side street where it climbs behind the far row, 'hill_end' closes it. 'side' is the wall of the side street
+ * opposite our corner. The lane behind our block has 'lane' on its far side, 'backs' on ours, and 'lane_end' where it stops.
+ * 'end' closes Lantern Street on the right.
+ */
+export type RowId = 'far' | 'near' | 'hill_left' | 'hill_right' | 'hill_end' | 'side' | 'lane' | 'backs' | 'lane_end' | 'end';
+
+export interface TownWindow {
+  /** Middle along its row, in the coordinates of the world, and lower edge above the ground of the house. */
+  at: number;
+  y: number;
+  w: number;
+  h: number;
+  /** Panes of a sash, of a casement, of a cottage, or one round one. */
+  style?: 'sash' | 'casement' | 'cottage' | 'round';
+  /** The upper edge of the opening. */
+  head?: 'flat' | 'lintel' | 'arch' | 'hood';
+  behind: 'dark' | 'open' | 'drawn' | 'half' | 'net' | 'blind' | 'cafe' | 'boards' | 'bricked';
+  /** Of what hangs behind it. */
+  ink?: Ink;
+  shutters?: Ink;
+  /** One shutter hangs askew. */
+  isLoose?: boolean;
+  /** A box with plants. */
+  box?: boolean;
+  /** The hours at which somebody is at home and has the light on. */
+  lit?: Span;
+}
+
+export interface TownDoor {
+  at: number;
+  w: number;
+  h: number;
+  ink: Ink;
+  style?: 'panels' | 'planks' | 'gate';
+  /** A light above it. */
+  fanlight?: boolean;
+  hood?: boolean;
+}
+
+/** The front of a shop, a post office or a cinema on the ground floor. */
+export interface TownShop {
+  x: Span;
+  /** Upper edge of the window, and height of the board above it. */
+  top: number;
+  fascia: number;
+  /** Lower edge of the window. */
+  riser: number;
+  /** Middle of the door, and its width. */
+  door: number;
+  doorWidth: number;
+  /** Lights between the pillars, without the door. */
+  lights: number;
+  ink: Ink;
+  /** Of the board, and of the letters on it. */
+  board: Ink;
+  /** A shape of the pack `street`: the faded name, and how large it is written. */
+  sign?: string;
+  signSize?: number;
+  /** What keeps it shut while it sleeps. */
+  shut: 'boards' | 'paper' | 'shutter';
+  tiles?: Ink;
+  awning?: Ink;
+}
+
+export interface TownRoof {
+  style: 'eaves' | 'gable' | 'steps' | 'mansard' | 'flat';
+  /** From the eaves to the ridge. */
+  rise: number;
+  material: 'roof_tile' | 'roof_slate';
+  ink: Ink;
+  dormers?: { at: number; behind: TownWindow['behind']; ink?: Ink; lit?: Span }[];
+  /** Pots on each. `back` is how far the stack stands behind the front. */
+  chimneys?: { at: number; back: number; pots: number; aerial?: boolean }[];
+}
+
+/** One house. What it looks like when its place is awake follows from the same record: no boards, no paper, clean and lit. */
+export interface TownHouse {
+  id: string;
+  row: RowId;
+  place?: PlaceId;
+  /** Along its row, in the coordinates of the world. */
+  x: Span;
+  /** Metres its front stands before the line of the row, and height of its ground. */
+  before?: number;
+  ground?: number;
+  wall: MaterialName;
+  ink: Ink;
+  /** What years of rain have left on it, 0 to 1. */
+  dirt: number;
+  trim: Ink;
+  /** Height and ink of the base. */
+  base: { h: number; ink: Ink };
+  /** Height of the eaves above its ground. */
+  top: number;
+  /** Height from which its side walls are its own, at both ends: below it another front takes their place, round the corner. */
+  sides?: [number, number];
+  depth?: number;
+  edge: 'cornice' | 'gutter' | 'parapet' | 'plain';
+  bands?: number[];
+  corners?: Ink;
+  pipes?: number[];
+  /** Holes in the plaster that show the bricks: middle along the row, height, size. */
+  patches?: [at: number, y: number, size: number][];
+  windows: TownWindow[];
+  doors?: TownDoor[];
+  /** Openings in which a door of our own house stands: middle, width, height. */
+  gaps?: [at: number, w: number, h: number][];
+  shop?: TownShop;
+  /** Shapes of the pack `street` on its wall: names, brackets, lamps, washing. `out` is their distance from it. */
+  fixed?: { shape: string; at: number; y: number; out?: number; turn?: number; size?: number; inks?: (Ink | null)[] }[];
+  roof: TownRoof;
+}
+
+/** A lamp post, or whatever carries the lamp of a place. */
+export interface TownLamp {
+  id: string;
+  /** Burns as soon as this one is awake: our own from the first evening. */
+  place: PlaceId | 'shop';
+  x: number;
+  z: number;
+  y?: number;
+  heading?: number;
+  /** One pane has gone. It is mended when its place wakes up. */
+  broken?: boolean;
+}
+
+/** A thing that stands in the street: a shape of the pack `street`. */
+export interface TownThing {
+  shape: string;
+  x: number;
+  z: number;
+  /** Above the ground there, or above the sea for what floats. */
+  y?: number;
+  /** Degrees, 0 looks to the far side of the street, 180 to our house. */
+  heading?: number;
+  size?: number;
+  inks?: (Ink | null)[];
+  /** Moves up and down with the water. */
+  floats?: boolean;
+  /** People have to walk around it: half its width along the street, and half its depth. */
+  solid?: [number, number];
+}
+
+/** A cable from house to house. Its ends hang at these places. */
+export interface TownWire {
+  from: [x: number, y: number, z: number];
+  to: [x: number, y: number, z: number];
+  /** How far its middle hangs below a straight line. */
+  sag: number;
+  /** Lamps along it, and the numbers of those that somebody has taken home. */
+  bulbs?: number;
+  missing?: number[];
+  /** Washing: where along the line, 0 to 1, width, height. */
+  washing?: { at: number; w: number; h: number; ink: Ink; kind?: 'sheet' | 'shirt' }[];
+}
+
+export interface TownSpec {
+  houses: TownHouse[];
+  lamps: TownLamp[];
+  things: TownThing[];
+  wires: TownWire[];
+  /** What grows where nobody walks: place and height. */
+  weeds: [x: number, z: number, size: number][];
+  /** Where the wind has swept leaves and paper together: place and reach. */
+  litter: [x: number, z: number, reach: number][];
+  /** What each shape of the pack `street` is painted with, slot by slot, unless its own record says something else. */
+  paints: Record<string, Ink[]>;
+  /** Where the cat sits, from which hour on. It changes its place when nobody looks. */
+  cat: { from: number; x: number; y: number; z: number; heading: number }[];
 }
 
 /** A floor, a wall finish or a shopfront one can choose. */

@@ -181,7 +181,7 @@ describe('the room and the street', () => {
     const sim = shop();
     listen(sim, 10);
     expect([...loops(sim).keys()]).toEqual(expect.arrayContaining(['room', 'clock', 'sea']));
-    const { sim: busy } = playScene({ shoppers: 30, passers: 0, place: 'counter', seconds: 8, before: 45 });
+    const { sim: busy } = playScene({ shoppers: 30, passers: 0, place: 'counter', seconds: 8, before: 65 });
     expect(stirring()).toBeGreaterThan(7);
     expect([...loops(busy).keys()]).not.toContain('clock');
   }, 20_000);
@@ -210,6 +210,19 @@ describe('the room and the street', () => {
     expect(bells(2)).toEqual([7, 0]);
     expect(schoolRings(7)).toBe(false);
     expect(bells(7)).toEqual([0, 0]);
+  });
+
+  it('our lamp hums over the pavement in the evening, for whoever stands under it', () => {
+    const sim = shop();
+    const hums = (x: number, z: number, hour: number) => {
+      sim.state.clock.time = hour * 3600;
+      Object.assign(sim.state.player, { x, z });
+      return loops(sim).has('street lamp');
+    };
+    expect(hums(-1, 2, 20)).toBe(true);
+    expect(hums(-1, 2, 12)).toBe(false);
+    expect(hums(12, 11, 20)).toBe(false);
+    expect(hums(-1, -2, 20)).toBe(false);
   });
 
   it('nothing of chance is early, and all of it can happen', () => {

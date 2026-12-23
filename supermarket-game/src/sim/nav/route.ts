@@ -11,6 +11,8 @@ import { priceOfLine, priceOfPeople, type Way } from './search';
 const OPEN = 4;
 /** Metres to the right that one goes in any case: in a narrow aisle those one meets matter more. */
 const ALWAYS = 0.25;
+/** Where there is this much room, one goes round whoever stands there and comes no nearer for the sake of the right-hand side. */
+const ROOMY = 2.4;
 /** Metres further to the side per point of the line, where it comes back from round somebody. */
 const LEANS = 0.12;
 /** Metres before and behind a door in which one stays on one's side. */
@@ -75,7 +77,7 @@ function keepRight(floor: Floor, points: Point[], radius: number): void {
   for (let round = 0; round < 3; round++) {
     shifts = shifts.map((shift, k) => (k === 0 || k === last ? 0 : (shift * 2 + (shifts[k - 1] as number) + (shifts[k + 1] as number)) / 4));
   }
-  keepOffPeople(points, rights, shifts);
+  keepOffPeople(floor, points, rights, shifts);
   for (const door of floor.grid.doors) stayInLane(points, rights, shifts, door, radius);
   for (let k = 1; k < last; k++) {
     // One begins where one stands and ends where one wants to be.
@@ -87,11 +89,13 @@ function keepRight(floor: Floor, points: Point[], radius: number): void {
 }
 
 /** The way leads round those who stand about already, so nobody is moved to the right into them. */
-function keepOffPeople(points: Point[], rights: Point[], shifts: Float64Array): void {
+function keepOffPeople(floor: Floor, points: Point[], rights: Point[], shifts: Float64Array): void {
   const most = shifts.map((shift, k) => {
     const [{ x, z }, right] = [points[k] as Point, rights[k] as Point];
     const here = priceOfPeople(x, z);
-    for (let far = ALWAYS + STEP / 2; far < Math.abs(shift) + STEP / 2; far += STEP / 2) {
+    const isRoomy = priceOfPeople(x + right.x * ALWAYS * Math.sign(shift), z + right.z * ALWAYS * Math.sign(shift)) > here
+      && freeTowards(floor, { x, z }, right, 1) + freeTowards(floor, { x, z }, right, -1) > ROOMY;
+    for (let far = (isRoomy ? 0 : ALWAYS) + STEP / 2; far < Math.abs(shift) + STEP / 2; far += STEP / 2) {
       const on = Math.min(far, Math.abs(shift)) * Math.sign(shift);
       if (priceOfPeople(x + right.x * on, z + right.z * on) > here) return far - STEP / 2;
     }

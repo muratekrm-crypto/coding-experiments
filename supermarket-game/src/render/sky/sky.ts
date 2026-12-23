@@ -1,13 +1,14 @@
-/** The sky behind everything. It is drawn where nothing else was, so it costs only the pixels one sees of it. */
+/** The sky behind everything, and the sea under it. They are drawn where nothing else was, so they cost only the pixels one sees of them. */
 import type { BufferGeometry, IUniform, Mesh, RawShaderMaterial } from 'three';
 import type { Look } from '../look/look';
 import { swapLook } from '../look/swap';
 import type { WorldUniforms } from '../material/materials';
 import { createScreen } from '../screen';
+import { SEA, sea } from './sea';
 
 /**
  * What `vec3 sky(vec3 direction)` of a look can use: uSun (direction towards the sun), uSunColour, uZenith, uHorizon,
- * uStars (0 to 1) and uTime in seconds.
+ * uStars (0 to 1), uEye, and uTime in seconds. It is also asked for what the water mirrors.
  */
 const fragmentShader = (look: string) => /* glsl */ `
 precision highp float;
@@ -23,11 +24,19 @@ uniform vec3 uZenith;
 uniform vec3 uHorizon;
 uniform float uStars;
 uniform float uTime;
+uniform vec3 uEye;
+uniform float uAir;
+uniform float uWind;
+uniform float uSea;
 
 ${look}
 
+${sea}
+
 void main() {
-  oLight = vec4(min(sky(normalize(vDirection)), vec3(12.0)), 0.0);
+  vec3 direction = normalize(vDirection);
+  float down = uEye.y > uSea ? -direction.y : 0.0;
+  oLight = vec4(min(down > 0.0 ? sea(direction) : sky(direction), vec3(12.0)), 0.0);
 #ifdef SHAPES
   oShape = vec4(0.5, 0.5, 0.5, 1e4);
 #endif
@@ -57,8 +66,8 @@ export interface Sky {
 
 export function createSky(world: WorldUniforms, first: Look): Sky {
   const stars: IUniform<number> = { value: 0 };
-  const { uSun, uSunColour, uZenith, uHorizon, uTime } = world;
-  const mesh = createScreen('sky', { uSun, uSunColour, uZenith, uHorizon, uTime, uStars: stars });
+  const { uSun, uSunColour, uZenith, uHorizon, uTime, uEye, uAir, uWind } = world;
+  const mesh = createScreen('sky', { uSun, uSunColour, uZenith, uHorizon, uTime, uEye, uAir, uWind, uStars: stars, uSea: { value: SEA } });
   const { material, geometry } = mesh;
   material.vertexShader = vertexShader;
   material.depthTest = true;

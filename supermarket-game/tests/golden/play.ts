@@ -46,8 +46,8 @@ export function playGoldenShop(): Sim {
   const needs = (['tea', 'biscuits', 'spreads', 'tinned_vegetables', 'soups', 'pasta', 'sauces'] as const).map((group) => ({ group, units: 1 }));
   for (const [i, kind] of kinds.entries()) must({ type: 'shopper.send', kind, luck: 40 + i, needs: [...needs.slice(i), ...needs.slice(0, i)], money: 9000 });
   for (let i = 0; i < 900 && !haveMuchInMind(sim); i++) sim.tick();
-  must({ type: 'order.express', product: 'bramble_end_honey' });
   serveHalf(sim);
+  must({ type: 'order.express', product: 'bramble_end_honey' });
   return sim;
 }
 

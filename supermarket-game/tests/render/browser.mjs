@@ -15,6 +15,9 @@ import { openGame } from '../../tools/lib/browser.mjs';
 const { values, positionals } = parseArgs({ allowPositionals: true, options: { rounds: { type: 'string', default: '60' } } });
 const PARTS = { variants, rounds, costs };
 const BUDGET = { calls: 250, triangles: 900_000, textureMB: 260 };
+/** Draw calls of 300 solids with the house around them, and of the street behind them: all passes of one picture, and the eye's alone. */
+const SOLIDS = 25;
+const STREET = { high: 20, medium: 20, low: 10, eye: 12 };
 let failures = 0;
 
 function check(isFine, what) {
@@ -48,18 +51,33 @@ async function variants() {
           await __sc.look(id);
           await __sc.quality(quality);
           const all = {};
+          const { world, casters, eye } = __sc.view;
+          // Whatever is drawn says so itself. A mesh of the street without its name would count among the solids.
+          const street = { all: 0, eye: 0 };
+          const count = (_renderer, _scene, camera) => {
+            street.all++;
+            if (camera === eye) street.eye++;
+          };
+          for (const scene of [world, casters]) scene.traverse((thing) => void (thing.name.startsWith('street ') && (thing.onBeforeRender = count)));
           for (const what of ['crowd', 'labels', 'materials', 'variants', 'shop']) {
             await __sc.furniture.show(what);
             // The first picture also makes programs and takes in the whole room for reflections.
-            await __sc.advance(0.4, { fps: 5 });
-            all[what] = __sc.perf();
+            await __sc.advance(0.2, { fps: 5 });
+            Object.assign(street, { all: 0, eye: 0 });
+            await __sc.advance(0.2, { fps: 5 });
+            all[what] = { ...__sc.perf(), street: street.all, streetForEye: street.eye };
           }
           return all;
         }, [look, level]);
         const most = (key) => Math.max(...Object.values(seen).map((perf) => perf[key]));
+        const solids = seen.crowd.calls - seen.crowd.street;
         check(
-          Object.entries(BUDGET).every(([key, limit]) => most(key) <= limit) && seen.crowd.calls <= 25 && seen.crowd.level === level,
-          `${look}, ${level}: 300 solids in ${seen.crowd.calls} calls; at most ${most('calls')} calls, ${most('triangles')} triangles, ${most('textureMB')} MB, ${most('programs')} programs, ${most('script')} ms of script`,
+          Object.entries(BUDGET).every(([key, limit]) => most(key) <= limit) && solids <= SOLIDS && seen.crowd.level === level,
+          `${look}, ${level}: 300 solids in ${solids} calls without the street; at most ${most('calls')} calls, ${most('triangles')} triangles, ${most('textureMB')} MB, ${most('programs')} programs, ${most('script')} ms of script`,
+        );
+        check(
+          most('streetForEye') > 0 && most('street') <= STREET[level] && most('streetForEye') <= STREET.eye,
+          `${look}, ${level}: the street in at most ${most('street')} calls, ${most('streetForEye')} of them for the eye`,
         );
       }
     }

@@ -4,7 +4,7 @@
     "paper", "card", "weave", "knit", "denim", "leather", "rubber", "skin", "hair", "roller", "plywood",
     "cork", "straw", "lino", "tiles", "checker", "bricks", "cobble", "slabs", "asphalt", "roof", "tin",
     "felt", "rib", "cord", "stripe", "band", "pin", "awning", "check", "dot", "window", "tartan",
-    "flower", "wallpaper", "mouth"
+    "flower", "wallpaper", "mouth", "wear", "print"
   ],
   "materials": {
     "enamel_milk":     { "number": 1,  "ink": "milk",   "roughness": 0.3, "metal": 0, "coat": 0.6, "grain": "enamel",   "grainSize": 0.5,  "grainStrength": 0.3 },
@@ -119,6 +119,17 @@
     "enamel_sign":    { "number": 174, "ink": "navy",     "roughness": 0.28, "metal": 0, "coat": 0.7,  "grain": "enamel",     "grainSize": 0.5,  "grainStrength": 0.35 },
     "glass_frost":    { "number": 175, "ink": "ice",      "roughness": 0.35, "metal": 0, "coat": 1,    "grain": "hammered",   "grainSize": 0.12, "grainStrength": 0.9, "opacity": 0.55 },
     "mirror":         { "number": 176, "ink": "ice",      "roughness": 0.06, "metal": 1, "coat": 0,    "grain": "smooth",     "grainSize": 1,    "grainStrength": 0 },
+
+    "pane":           { "number": 180, "ink": "navy",   "roughness": 0.1,  "metal": 0, "coat": 1,    "grain": "smooth",   "grainSize": 1,    "grainStrength": 0 },
+    "pane_curtain":   { "number": 181, "ink": "milk",   "roughness": 0.8,  "metal": 0, "coat": 0.9,  "grain": "weave",    "grainSize": 0.144, "grainStrength": 0.4 },
+    "newsprint":      { "number": 182, "ink": "oat",    "second": "soot", "roughness": 0.85, "metal": 0, "coat": 0.7, "grain": "print", "grainSize": 0.8, "grainStrength": 0.8, "grainReach": 14 },
+    "asphalt":        { "number": 183, "ink": "steel",  "roughness": 0.9,  "metal": 0, "coat": 0,    "grain": "asphalt",  "grainSize": 0.8,  "grainStrength": 0.8, "grainReach": 14 },
+    "clapboard":      { "number": 184, "ink": "soot",   "roughness": 0.72, "metal": 0, "coat": 0,    "grain": "boards",   "grainSize": 1.6,  "grainStrength": 1,   "grainReach": 45 },
+    "roof_slate":     { "number": 185, "ink": "steel",  "roughness": 0.6,  "metal": 0, "coat": 0,    "grain": "slabs",    "grainSize": 0.64, "grainStrength": 1,   "grainReach": 60 },
+    "ashlar":         { "number": 186, "ink": "steel",  "roughness": 0.86, "metal": 0, "coat": 0,    "grain": "bricks",   "grainSize": 3.4,  "grainStrength": 0.7, "grainReach": 90 },
+    "rust":           { "number": 187, "ink": "clay",   "roughness": 0.86, "metal": 0, "coat": 0,    "grain": "hammered", "grainSize": 0.4,  "grainStrength": 0.8 },
+    "canvas":         { "number": 188, "ink": "oat",    "roughness": 0.92, "metal": 0, "coat": 0,    "grain": "weave",    "grainSize": 0.2,  "grainStrength": 0.6 },
+    "grass":          { "number": 189, "ink": "moss",   "roughness": 0.95, "metal": 0, "coat": 0,    "grain": "plaster",  "grainSize": 2.4,  "grainStrength": 1,   "grainReach": 60 },
 
     "kraft":          { "number": 190, "ink": "sand",     "roughness": 0.8,  "metal": 0, "coat": 0.04, "grain": "paper",      "grainSize": 0.3,  "grainStrength": 1 },
     "label_varnish":  { "number": 191, "ink": "milk",     "roughness": 0.3, "metal": 0.14, "coat": 0, "sheen": 0.6,  "grain": "paper",      "grainSize": 0.2,  "grainStrength": 0.2 },

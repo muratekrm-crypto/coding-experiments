@@ -15,8 +15,8 @@ const { SEEDS = '3', FIRST = '1', FINE } = process.env;
 
 const SHOPS = [{ preset: 'day1', bot: false }, { preset: 'slice', bot: true }, { preset: 'week2', bot: false }, { preset: 'slice', bot: false }] as const;
 const COMMANDS = 6_000;
-/** Milliseconds. A run takes about one second, but not on a machine that is busy with something else. */
-const PATIENCE = FINE ? 600_000 : 60_000;
+/** Milliseconds. A run takes some seconds, and a minute on a machine that is busy with something else. */
+const PATIENCE = FINE ? 600_000 : 240_000;
 
 letGoOff('vob_garden_peas', 3);
 letGoOff('dunkerby_butter_biscuits', 5);

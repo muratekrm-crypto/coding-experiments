@@ -151,6 +151,28 @@ vec3 drawnOn(vec3 skin, vec3 warm, vec3 teeth, vec3 drawing) {
   return mix(mix(lips, inside, drawing.r), teeth, drawing.g);
 }
 
+#ifndef LABELS
+/**
+ * Where paint has come off, moss grows and rust runs down, if \`share\` of the surface is gone. The picture lies over the world,
+ * not over the piece, so it runs on from one to the next; its greys are equally frequent, so a share is an area.
+ */
+float weathered(float share, vec3 face, vec3 dx, vec3 dy, float distance) {
+  if (share < 0.004) return 0.0;
+  bool isFloor = abs(face.y) > 0.7;
+  bool isFront = abs(face.z) > abs(face.x);
+  vec2 at = isFloor ? vPosition.xz : isFront ? vPosition.xy : vPosition.zy;
+  vec2 atX = isFloor ? dx.xz : isFront ? dx.xy : dx.zy;
+  vec2 atY = isFloor ? dy.xz : isFront ? dy.xy : dy.zy;
+  vec3 wear = textureGrad(uGrain, vec3(at / 1.6, float(WEAR)), atX / 1.6, atY / 1.6).rgb;
+  // Paint comes off in chips, and only paint has a thin coat. Dirt on floors and walls has softer borders.
+  bool isPaint = vSurface.z > 0.05 && vSurface.z < 0.5;
+  float first = isPaint ? wear.b : isFloor ? wear.r : wear.g;
+  float away = mix(1.1, -0.1, share);
+  float sharp = (isPaint ? 0.9 : isFloor ? 0.5 : 0.33) * (1.0 - smoothstep(7.0, 30.0, distance));
+  return mix(share, smoothstep(away - 0.1, away + 0.1, first), sharp);
+}
+#endif
+
 void main() {
   Surface s;
   s.position = vPosition;
@@ -204,6 +226,9 @@ void main() {
   // Under a drawing lies skin. There the coordinates are taken, so what is an edge elsewhere says how warm it is.
   float warmth = isDrawing ? vTone.y : vUv.x;
   float blend = isPattern * mix(grain.r, clamp(warmth, 0.0, 1.0) * vGrain.y, isWarmth);
+  bool isWeathered = vGrain.z < -0.5;
+  float gone = isWeathered ? weathered(clamp(vTone.y, 0.0, 1.0), s.face, dFdx(vPosition), dFdy(vPosition), distance) : 0.0;
+  blend += gone;
   float tone = 1.0 + (mix(grain.r, grain.g, isPattern) - 0.5) * 2.0 * mix(fine, vGrain.y * (1.0 - isWarmth), isPattern);
   s.skin = isWarmth;
   s.ink = mix(s.ink, vSecond, blend) * tone;
@@ -218,6 +243,7 @@ void main() {
     s.skin -= max(grain.r, grain.g);
   }
   s.roughness += (grain.g - 0.5) * fine;
+  s.roughness = mix(s.roughness, max(s.roughness, 0.8), gone);
   s.normal = relief(s.face, (grain.ba - 0.5) * fine * 1.6);
 #endif
 
@@ -229,14 +255,22 @@ void main() {
   s.bend = min(0.5 * (dot(bendX, bendX) + dot(bendY, bendY)), 0.25);
   s.roughness = calm(s.roughness, s);
   s.metal = vSurface.y;
+#ifdef LABELS
   s.coat = vSurface.z;
+#else
+  s.coat = vSurface.z * (1.0 - gone);
+#endif
   s.opacity = vSurface.w;
+#if defined(GLASS) && !defined(SHELVED)
+  // All the light of the street falls on the dust of our panes. Whoever stands out there is to see the room and not the dust.
+  if (s.position.z > 0.0 && s.view.z > 0.0 && s.opacity < 0.2) s.opacity *= 0.2;
+#endif
   // The middle of a pixel may lie beside a thin triangle: then what its corners say is carried too far.
   s.openness = clamp(vTone.x, 0.0, 1.0);
 #ifdef LABELS
   s.edge = clamp(vTone.y, 0.0, 1.0);
 #else
-  s.edge = isDrawing ? 0.0 : clamp(vTone.y, 0.0, 1.0);
+  s.edge = isDrawing || isWeathered ? 0.0 : clamp(vTone.y, 0.0, 1.0);
 #endif
   s.glow = max(vTone.z, 0.0);
 #ifdef SHELVED
@@ -244,17 +278,34 @@ void main() {
   s.openness *= shelf;
 #endif
 
-  Light l;
-  l.sunward = uSun;
-  l.sun = uSunColour;
-  l.sunny = dot(s.face, uSun) > 0.0 ? sunAt(s.position, s.face) : 0.0;
   mat3x4 volume = volumeAt(s.position, s.face);
+  // Wet stone is darker and shines.
+  float soaked = uWet * outdoors * smoothstep(0.5, 0.9, s.face.y);
+  s.ink *= 1.0 - 0.42 * soaked;
+  s.roughness = mix(s.roughness, min(s.roughness, 0.3), soaked);
+  s.coat = max(s.coat, 0.8 * soaked);
+
+  Light l;
+  l.sunward = SUNWARD;
+  l.sun = uSunColour;
+  l.sunny = dot(s.face, l.sunward) > 0.0 ? sunAt(s.position, s.face) : 0.0;
   vec3 mirrored = reflect(-s.view, s.normal);
   // A little light goes round through skin: a face with the window behind it is dim, but not dead.
   vec3 around = mix(lightFrom(volume, s.normal), vec3(volume[0].w, volume[1].w, volume[2].w), 0.35 * s.skin);
   l.ambient = forInk(around, s.ink);
   l.soft = lightFrom(volume, mirrored);
   l.mirror = mirrorAt(s.position, mirrored, s.coat > 0.01 ? calm(0.12, s) : s.roughness, l.soft);
+  if (uLampCount > 0 && outdoors > 0.0) {
+    vec3 diffuse;
+    vec3 gloss;
+    outdoorLamps(s.position, s.normal, mirrored, s.roughness, diffuse, gloss);
+    // On wet stones lamps draw long streaks.
+    gloss *= 1.0 + 5.0 * soaked;
+    // Under a single lamp in the dark, grey stone does look golden: only half of what holds indoors.
+    l.ambient += outdoors * mix(diffuse, forInk(diffuse, s.ink), 0.45);
+    l.soft += outdoors * gloss;
+    l.mirror += outdoors * gloss;
+  }
 #ifdef SHELVED
   // The map of the sun knows the shelf and not the goods, which stand in each other's way.
   l.sunny *= smoothstep(0.04, 0.4, shelf);
@@ -273,7 +324,7 @@ void main() {
 #endif
 #else
   // Alpha marks what the outline goes around.
-  oLight = vec4(clamp(shade(s, l), 0.0, 12.0), vTone.w);
+  oLight = vec4(throughAir(clamp(shade(s, l), 0.0, 12.0), s.view, distance), vTone.w);
 #ifdef SHAPES
   oShape = shape(s, distance);
 #endif

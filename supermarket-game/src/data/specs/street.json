@@ -1,0 +1,517 @@
+{
+  "houses": [
+    {
+      "id": "post_office", "row": "far", "place": "post_office", "x": [-13.5, -7.3], "before": 0.05,
+      "wall": "brick", "ink": "clay", "dirt": 0.6, "trim": "oat", "base": { "h": 0.7, "ink": "sand" }, "top": 7.1, "edge": "parapet", "bands": [3.55], "corners": "oat", "pipes": [-7.55],
+      "windows": [
+        { "at": -12.35, "y": 1.05, "w": 1.2, "h": 1.95, "head": "arch", "behind": "boards" },
+        { "at": -8.45, "y": 1.05, "w": 1.2, "h": 1.95, "head": "arch", "behind": "boards" },
+        { "at": -12.35, "y": 4.45, "w": 0.95, "h": 1.65, "head": "lintel", "behind": "blind", "ink": "oat" },
+        { "at": -10.4, "y": 4.45, "w": 0.95, "h": 1.65, "head": "lintel", "behind": "dark" },
+        { "at": -8.45, "y": 4.45, "w": 0.95, "h": 1.65, "head": "lintel", "behind": "half", "ink": "sand" }
+      ],
+      "doors": [{ "at": -10.4, "w": 1.35, "h": 2.35, "ink": "tomato", "style": "panels", "fanlight": true, "hood": true }],
+      "fixed": [
+        { "shape": "sign_post", "at": -10.4, "y": 3.2, "out": 0.002 },
+        { "shape": "sign_tea", "at": -7.29, "y": 5.75, "out": -2.6, "turn": -90, "size": 0.62 }
+      ],
+      "roof": { "style": "eaves", "rise": 2.3, "material": "roof_slate", "ink": "steel", "chimneys": [{ "at": -12.9, "back": 3.2, "pots": 3 }] }
+    },
+    {
+      "id": "fishmonger", "row": "far", "x": [-7.3, -2.6], "before": -0.1,
+      "wall": "plaster", "ink": "ice", "dirt": 0.85, "trim": "sea", "base": { "h": 0.25, "ink": "steel" }, "top": 3.55, "depth": 6.5, "edge": "gutter", "pipes": [-2.85],
+      "windows": [],
+      "shop": { "x": [-7.05, -3.1], "top": 2.45, "fascia": 0.62, "riser": 0.75, "door": -3.75, "doorWidth": 0.95, "lights": 1, "ink": "sea", "board": "milk", "shut": "shutter", "tiles": "milk", "awning": "sea", "sign": "sign_fish" },
+      "roof": { "style": "eaves", "rise": 2.05, "material": "roof_tile", "ink": "clay" }
+    },
+    {
+      "id": "kettle", "row": "far", "place": "kettle", "x": [-2.6, 3.6], "before": 0.08,
+      "wall": "plaster", "ink": "blush", "dirt": 0.7, "trim": "milk", "base": { "h": 0.5, "ink": "cocoa" }, "top": 4.55, "edge": "gutter", "pipes": [3.35], "patches": [[3.12, 3.2, 0.32]],
+      "windows": [
+        { "at": -1.75, "y": 3.35, "w": 0.75, "h": 0.8, "style": "cottage", "behind": "cafe", "ink": "tomato" },
+        { "at": 0.45, "y": 3.35, "w": 0.75, "h": 0.8, "style": "cottage", "behind": "drawn", "ink": "butter", "box": true },
+        { "at": 2.3, "y": 3.35, "w": 0.75, "h": 0.8, "style": "cottage", "behind": "dark" }
+      ],
+      "shop": { "x": [-2.2, 2.75], "top": 2.2, "fascia": 0.5, "riser": 0.6, "door": 2.05, "doorWidth": 0.9, "lights": 3, "ink": "bottle", "board": "bottle", "shut": "paper", "sign": "sign_kettle" },
+      "fixed": [
+        { "shape": "kettle_sign", "at": -2.38, "y": 2.75 }
+      ],
+      "roof": { "style": "eaves", "rise": 3.4, "material": "roof_tile", "ink": "clay", "dormers": [{ "at": -1.1, "behind": "net", "lit": [18.8, 20.2] }, { "at": 1.9, "behind": "open", "ink": "sky" }], "chimneys": [{ "at": -2.2, "back": 3.6, "pots": 2, "aerial": true }] }
+    },
+    {
+      "id": "chandler", "row": "far", "x": [5.2, 9.4], "before": 0,
+      "wall": "plaster", "ink": "sky", "dirt": 0.3, "trim": "milk", "base": { "h": 0.6, "ink": "steel" }, "top": 8.1, "edge": "plain", "bands": [3.25], "patches": [[7.44, 1.95, 0.29], [5.58, 6.75, 0.28]],
+      "windows": [
+        { "at": 6.45, "y": 1.0, "w": 1.25, "h": 1.5, "style": "casement", "head": "arch", "behind": "boards" },
+        { "at": 6.35, "y": 3.85, "w": 0.85, "h": 1.45, "behind": "open", "ink": "apricot", "lit": [18.4, 22.6], "box": true },
+        { "at": 8.2, "y": 3.85, "w": 0.85, "h": 1.45, "behind": "half", "ink": "apricot" },
+        { "at": 6.35, "y": 6.05, "w": 0.85, "h": 1.25, "behind": "dark" },
+        { "at": 8.2, "y": 6.05, "w": 0.85, "h": 1.25, "behind": "net" },
+        { "at": 7.3, "y": 8.45, "w": 0.8, "h": 0.8, "style": "round", "behind": "dark" }
+      ],
+      "doors": [{ "at": 8.3, "w": 1.0, "h": 2.15, "ink": "navy", "style": "panels", "fanlight": true }],
+      "roof": { "style": "steps", "rise": 3.2, "material": "roof_tile", "ink": "clay" }
+    },
+    {
+      "id": "stop_house", "row": "far", "place": "bus_stop", "x": [9.4, 15.4], "before": 0.1,
+      "wall": "plaster", "ink": "butter", "dirt": 0.75, "trim": "milk", "base": { "h": 0.55, "ink": "sand" }, "top": 6.3, "edge": "gutter", "patches": [[11.85, 3.05, 0.42]], "pipes": [9.7],
+      "windows": [
+        { "at": 10.65, "y": 1.0, "w": 1.0, "h": 1.45, "style": "casement", "behind": "drawn", "ink": "steel" },
+        { "at": 10.65, "y": 3.95, "w": 1.0, "h": 1.5, "style": "casement", "behind": "open", "ink": "milk", "shutters": "bottle" },
+        { "at": 12.45, "y": 3.95, "w": 1.0, "h": 1.5, "style": "casement", "behind": "drawn", "ink": "berry", "shutters": "bottle", "isLoose": true, "lit": [18.0, 19.8] },
+        { "at": 14.25, "y": 3.95, "w": 1.0, "h": 1.5, "style": "casement", "behind": "dark", "shutters": "bottle" }
+      ],
+      "doors": [{ "at": 13.55, "w": 2.3, "h": 2.5, "ink": "bottle", "style": "gate" }],
+      "roof": { "style": "eaves", "rise": 2.7, "material": "roof_tile", "ink": "sand", "dormers": [{ "at": 12.4, "behind": "blind", "ink": "oat" }], "chimneys": [{ "at": 14.6, "back": 3.4, "pots": 2 }, { "at": 9.9, "back": 3.0, "pots": 1 }] }
+    },
+    {
+      "id": "corner_shop", "row": "far", "x": [15.4, 21.5], "before": 0,
+      "wall": "brick", "ink": "oat", "dirt": 0.8, "trim": "milk", "base": { "h": 0.4, "ink": "steel" }, "top": 6.9, "sides": [0, 6.7], "edge": "cornice", "bands": [3.6], "corners": "milk", "pipes": [15.65],
+      "windows": [
+        { "at": 16.75, "y": 4.15, "w": 1.0, "h": 1.75, "head": "hood", "behind": "drawn", "ink": "mint" },
+        { "at": 18.45, "y": 4.15, "w": 1.0, "h": 1.75, "head": "hood", "behind": "dark" },
+        { "at": 20.15, "y": 4.15, "w": 1.0, "h": 1.75, "head": "hood", "behind": "bricked" }
+      ],
+      "shop": { "x": [15.9, 21.1], "top": 2.6, "fascia": 0.62, "riser": 0.55, "door": 18.5, "doorWidth": 1.1, "lights": 2, "ink": "cocoa", "board": "berry", "shut": "boards", "sign": "sign_bazaar", "signSize": 0.76 },
+      "roof": { "style": "mansard", "rise": 2.6, "material": "roof_slate", "ink": "steel", "dormers": [{ "at": 17.2, "behind": "dark" }, { "at": 19.7, "behind": "half", "ink": "sand" }], "chimneys": [{ "at": 21.0, "back": 3.2, "pots": 3, "aerial": true }] }
+    },
+    {
+      "id": "barber", "row": "far", "x": [26, 30.5], "before": 0.04,
+      "wall": "plaster", "ink": "lilac", "dirt": 0.8, "trim": "milk", "base": { "h": 0.5, "ink": "clay" }, "top": 5.6, "sides": [5.4, 0], "edge": "cornice", "pipes": [30.25], "patches": [[28.25, 4.35, 0.34]],
+      "windows": [
+        { "at": 27.25, "y": 3.55, "w": 0.95, "h": 1.4, "behind": "net" },
+        { "at": 29.2, "y": 3.55, "w": 0.95, "h": 1.4, "behind": "open", "ink": "teal", "lit": [19.0, 22.3] }
+      ],
+      "shop": { "x": [26.4, 30.0], "top": 2.35, "fascia": 0.48, "riser": 0.7, "door": 29.35, "doorWidth": 0.9, "lights": 2, "ink": "navy", "board": "navy", "shut": "paper", "sign": "sign_barber", "signSize": 1.1 },
+      "fixed": [
+        { "shape": "barber_pole", "at": 26.2, "y": 1.35 }
+      ],
+      "roof": { "style": "eaves", "rise": 2.6, "material": "roof_tile", "ink": "clay", "chimneys": [{ "at": 26.5, "back": 3.0, "pots": 2 }] }
+    },
+    {
+      "id": "seamen", "row": "far", "x": [33, 38.5], "before": 0,
+      "wall": "plaster", "ink": "paper", "dirt": 0.85, "trim": "teal", "base": { "h": 0.6, "ink": "steel" }, "top": 7.0, "edge": "gutter", "patches": [[36.6, 3.25, 0.4]], "pipes": [38.2],
+      "windows": [
+        { "at": 34.2, "y": 1.0, "w": 1.0, "h": 1.5, "behind": "boards" },
+        { "at": 37.4, "y": 1.0, "w": 1.0, "h": 1.5, "behind": "boards" },
+        { "at": 34.2, "y": 4.2, "w": 1.0, "h": 1.5, "behind": "drawn", "ink": "sky" },
+        { "at": 35.8, "y": 4.2, "w": 1.0, "h": 1.5, "behind": "dark" },
+        { "at": 37.4, "y": 4.2, "w": 1.0, "h": 1.5, "behind": "half", "ink": "sky" }
+      ],
+      "doors": [{ "at": 35.8, "w": 1.05, "h": 2.2, "ink": "teal", "style": "panels", "hood": true }],
+      "roof": { "style": "eaves", "rise": 2.4, "material": "roof_slate", "ink": "steel", "chimneys": [{ "at": 33.6, "back": 3.0, "pots": 2 }] }
+    },
+    {
+      "id": "cinema_yard", "row": "far", "x": [38.5, 44], "before": -0.75,
+      "wall": "brick", "ink": "clay", "dirt": 0.8, "trim": "oat", "base": { "h": 0.4, "ink": "steel" }, "top": 2.9, "depth": 0.3, "edge": "plain",
+      "windows": [],
+      "doors": [{ "at": 41.4, "w": 2.2, "h": 2.3, "ink": "moss", "style": "gate" }],
+      "roof": { "style": "flat", "rise": 0, "material": "roof_slate", "ink": "steel" }
+    },
+    {
+      "id": "seaview", "row": "far", "place": "seaview", "x": [-24.5, -16], "before": 0,
+      "wall": "plaster", "ink": "mint", "dirt": 0.6, "trim": "milk", "base": { "h": 0.9, "ink": "steel" }, "top": 7.6, "edge": "cornice", "bands": [3.75], "corners": "milk", "pipes": [-24.2],
+      "windows": [
+        { "at": -23.1, "y": 1.35, "w": 1.05, "h": 1.65, "behind": "boards" },
+        { "at": -21.2, "y": 1.35, "w": 1.05, "h": 1.65, "behind": "boards" },
+        { "at": -17.4, "y": 1.35, "w": 1.05, "h": 1.65, "behind": "boards" },
+        { "at": -23.1, "y": 4.55, "w": 1.05, "h": 1.75, "head": "hood", "behind": "drawn", "ink": "oat" },
+        { "at": -21.2, "y": 4.55, "w": 1.05, "h": 1.75, "head": "hood", "behind": "drawn", "ink": "oat" },
+        { "at": -19.3, "y": 4.55, "w": 1.05, "h": 1.75, "head": "hood", "behind": "half", "ink": "oat" },
+        { "at": -17.4, "y": 4.55, "w": 1.05, "h": 1.75, "head": "hood", "behind": "dark" }
+      ],
+      "doors": [{ "at": -19.3, "w": 1.2, "h": 2.45, "ink": "sea", "style": "panels", "fanlight": true, "hood": true }],
+      "fixed": [
+        { "shape": "sign_seaview", "at": -20.25, "y": 3.33, "out": 0.002 }
+      ],
+      "roof": { "style": "mansard", "rise": 2.8, "material": "roof_slate", "ink": "steel", "dormers": [{ "at": -22.2, "behind": "dark" }, { "at": -20.2, "behind": "net", "lit": [19.5, 23.6] }, { "at": -18.2, "behind": "blind", "ink": "oat" }], "chimneys": [{ "at": -16.6, "back": 3.0, "pots": 3 }] }
+    },
+    {
+      "id": "sailmaker", "row": "far", "x": [-30, -24.5], "before": 0.1,
+      "wall": "plaster", "ink": "milk", "dirt": 0.65, "trim": "milk", "base": { "h": 0.8, "ink": "steel" }, "top": 5.2, "edge": "gutter", "patches": [[-27.15, 3.05, 0.42]],
+      "windows": [
+        { "at": -28.8, "y": 1.3, "w": 0.9, "h": 1.2, "style": "cottage", "behind": "dark" },
+        { "at": -28.8, "y": 3.6, "w": 0.9, "h": 1.1, "style": "cottage", "behind": "net" },
+        { "at": -25.7, "y": 3.6, "w": 0.9, "h": 1.1, "style": "cottage", "behind": "open", "ink": "milk", "lit": [18.6, 20.4] }
+      ],
+      "doors": [{ "at": -26.4, "w": 1.0, "h": 2.05, "ink": "teal", "style": "planks" }],
+      "roof": { "style": "eaves", "rise": 2.9, "material": "roof_tile", "ink": "clay", "chimneys": [{ "at": -29.4, "back": 3.2, "pots": 1 }] }
+    },
+    {
+      "id": "net_loft", "row": "far", "x": [-36.5, -30], "before": 0,
+      "wall": "clapboard", "ink": "soot", "dirt": 0.3, "trim": "milk", "base": { "h": 0.8, "ink": "steel" }, "top": 5.4, "edge": "plain",
+      "windows": [
+        { "at": -35.2, "y": 1.5, "w": 0.9, "h": 1.0, "style": "cottage", "behind": "dark" },
+        { "at": -31.4, "y": 1.5, "w": 0.9, "h": 1.0, "style": "cottage", "behind": "dark" },
+        { "at": -33.25, "y": 5.6, "w": 0.9, "h": 1.0, "style": "cottage", "behind": "dark" }
+      ],
+      "doors": [{ "at": -33.25, "w": 2.2, "h": 2.4, "ink": "teal", "style": "gate" }],
+      "fixed": [
+        { "shape": "sign_net_loft", "at": -33.25, "y": 2.72, "out": 0.004 }
+      ],
+      "roof": { "style": "gable", "rise": 2.9, "material": "roof_tile", "ink": "clay" }
+    },
+    {
+      "id": "neighbour", "row": "near", "x": [-7.1, -0.5], "before": 0,
+      "wall": "plaster", "ink": "sand", "dirt": 0.25, "trim": "milk", "base": { "h": 0.55, "ink": "cocoa" }, "top": 5.9, "edge": "gutter", "pipes": [-6.8], "bands": [3.3],
+      "windows": [
+        { "at": -5.75, "y": 1.0, "w": 1.05, "h": 1.5, "behind": "boards" },
+        { "at": -2.0, "y": 1.0, "w": 1.05, "h": 1.5, "behind": "drawn", "ink": "sand" },
+        { "at": -5.75, "y": 3.85, "w": 1.0, "h": 1.45, "behind": "net", "box": true, "lit": [18.2, 20.7] },
+        { "at": -3.85, "y": 3.85, "w": 1.0, "h": 1.45, "behind": "open", "ink": "berry" },
+        { "at": -2.0, "y": 3.85, "w": 1.0, "h": 1.45, "behind": "dark" }
+      ],
+      "doors": [{ "at": -3.85, "w": 1.05, "h": 2.2, "ink": "berry", "style": "panels", "fanlight": true }],
+      "roof": { "style": "eaves", "rise": 2.6, "material": "roof_tile", "ink": "clay", "chimneys": [{ "at": -6.6, "back": 3.0, "pots": 2, "aerial": true }] }
+    },
+    {
+      "id": "cooper", "row": "near", "x": [-13.5, -7.1], "before": 0.05,
+      "wall": "brick", "ink": "clay", "dirt": 0.55, "trim": "milk", "base": { "h": 0.45, "ink": "steel" }, "top": 4.6, "edge": "gutter", "pipes": [-7.4],
+      "windows": [
+        { "at": -8.4, "y": 1.1, "w": 1.1, "h": 1.2, "style": "casement", "head": "arch", "behind": "dark" },
+        { "at": -8.4, "y": 3.2, "w": 0.9, "h": 0.95, "style": "cottage", "behind": "half", "ink": "oat" }
+      ],
+      "doors": [{ "at": -11.35, "w": 2.7, "h": 2.6, "ink": "teal", "style": "gate" }],
+      "roof": { "style": "eaves", "rise": 3.1, "material": "roof_tile", "ink": "clay", "dormers": [{ "at": -10.6, "behind": "dark" }] }
+    },
+    {
+      "id": "pilot", "row": "near", "x": [-22.4, -16], "before": 0,
+      "wall": "plaster", "ink": "paper", "dirt": 0.25, "trim": "sea", "base": { "h": 0.8, "ink": "sea" }, "top": 5.1, "edge": "gutter", "pipes": [-16.3],
+      "windows": [
+        { "at": -21.2, "y": 1.3, "w": 0.95, "h": 1.3, "behind": "drawn", "ink": "sky" },
+        { "at": -17.3, "y": 1.3, "w": 0.95, "h": 1.3, "behind": "dark" },
+        { "at": -21.2, "y": 3.6, "w": 0.95, "h": 1.1, "behind": "dark" },
+        { "at": -17.3, "y": 3.6, "w": 0.95, "h": 1.1, "behind": "open", "ink": "sky", "lit": [19.2, 20.3] }
+      ],
+      "doors": [{ "at": -19.2, "w": 1.0, "h": 2.1, "ink": "sea", "style": "panels" }],
+      "roof": { "style": "eaves", "rise": 2.7, "material": "roof_tile", "ink": "clay", "chimneys": [{ "at": -21.8, "back": 3.0, "pots": 2 }] }
+    },
+    {
+      "id": "smokehouse", "row": "near", "x": [-31, -22.4], "before": 0.1,
+      "wall": "brick", "ink": "walnut", "dirt": 0.6, "trim": "oat", "base": { "h": 0.8, "ink": "steel" }, "top": 4.2, "edge": "gutter",
+      "windows": [
+        { "at": -29.4, "y": 1.6, "w": 1.0, "h": 1.0, "style": "casement", "head": "arch", "behind": "bricked" },
+        { "at": -24.0, "y": 1.6, "w": 1.0, "h": 1.0, "style": "casement", "head": "arch", "behind": "dark" }
+      ],
+      "doors": [{ "at": -26.6, "w": 1.8, "h": 2.3, "ink": "soot", "style": "gate" }],
+      "roof": { "style": "eaves", "rise": 3.0, "material": "roof_slate", "ink": "steel", "chimneys": [{ "at": -29.8, "back": 3.2, "pots": 1 }, { "at": -23.2, "back": 3.2, "pots": 1 }] }
+    },
+    {
+      "id": "customs", "row": "near", "x": [26, 33.5], "before": 0,
+      "wall": "plaster", "ink": "blush", "dirt": 0.45, "trim": "milk", "base": { "h": 0.7, "ink": "steel" }, "top": 6.7, "sides": [6.7, 0], "edge": "cornice", "bands": [3.45], "corners": "milk", "pipes": [33.2],
+      "windows": [
+        { "at": 27.4, "y": 1.1, "w": 1.05, "h": 1.55, "behind": "boards" },
+        { "at": 32.0, "y": 1.1, "w": 1.05, "h": 1.55, "behind": "drawn", "ink": "steel" },
+        { "at": 27.4, "y": 4.1, "w": 1.0, "h": 1.6, "head": "lintel", "behind": "dark" },
+        { "at": 29.7, "y": 4.1, "w": 1.0, "h": 1.6, "head": "lintel", "behind": "blind", "ink": "oat" },
+        { "at": 32.0, "y": 4.1, "w": 1.0, "h": 1.6, "head": "lintel", "behind": "open", "ink": "oat", "lit": [19.0, 20.4] }
+      ],
+      "doors": [{ "at": 29.7, "w": 1.15, "h": 2.35, "ink": "navy", "style": "panels", "fanlight": true, "hood": true }],
+      "roof": { "style": "eaves", "rise": 2.5, "material": "roof_slate", "ink": "steel", "chimneys": [{ "at": 33.0, "back": 3.0, "pots": 2 }] }
+    },
+    {
+      "id": "stables", "row": "near", "x": [36, 44], "before": 0.05,
+      "wall": "brick", "ink": "sand", "dirt": 0.5, "trim": "oat", "base": { "h": 0.5, "ink": "steel" }, "top": 4.8, "edge": "gutter",
+      "windows": [
+        { "at": 41.5, "y": 1.3, "w": 1.1, "h": 1.3, "style": "casement", "head": "arch", "behind": "boards" },
+        { "at": 38.3, "y": 3.3, "w": 0.9, "h": 0.95, "style": "cottage", "behind": "dark" }
+      ],
+      "doors": [{ "at": 38.3, "w": 2.4, "h": 2.5, "ink": "berry", "style": "gate" }],
+      "roof": { "style": "eaves", "rise": 2.6, "material": "roof_tile", "ink": "clay" }
+    },
+    {
+      "id": "meridian", "row": "end", "place": "meridian", "x": [0.5, 15.5], "before": 0,
+      "wall": "plaster", "ink": "oat", "dirt": 0.8, "trim": "teal", "base": { "h": 0.9, "ink": "steel" }, "top": 9.2, "edge": "parapet", "bands": [8.2, 7.8, 7.4],
+      "windows": [
+        { "at": 4.2, "y": 4.7, "w": 0.7, "h": 2.3, "style": "casement", "behind": "dark" },
+        { "at": 5.4, "y": 4.7, "w": 0.7, "h": 2.3, "style": "casement", "behind": "dark" },
+        { "at": 10.6, "y": 4.7, "w": 0.7, "h": 2.3, "style": "casement", "behind": "dark" },
+        { "at": 11.8, "y": 4.7, "w": 0.7, "h": 2.3, "style": "casement", "behind": "dark" }
+      ],
+      "shop": { "x": [3.4, 12.6], "top": 2.6, "fascia": 0.8, "riser": 0.2, "door": 8.0, "doorWidth": 2.0, "lights": 4, "ink": "teal", "board": "milk", "shut": "boards", "sign": "sign_coming" },
+      "fixed": [
+        { "shape": "sign_meridian", "at": 8.0, "y": 3.95, "out": 0.16, "turn": 90 }
+      ],
+      "roof": { "style": "flat", "rise": 0, "material": "roof_slate", "ink": "steel" }
+    },
+    {
+      "id": "hill_a", "row": "hill_left", "x": [12, 20], "before": 0.02, "ground": 0.2,
+      "wall": "brick", "ink": "oat", "dirt": 0.5, "trim": "milk", "base": { "h": 0.4, "ink": "steel" }, "top": 6.7, "sides": [20, 0], "edge": "plain",
+      "windows": [
+        { "at": 14.4, "y": 4.15, "w": 0.95, "h": 1.6, "behind": "dark" },
+        { "at": 17.6, "y": 4.15, "w": 0.95, "h": 1.6, "behind": "drawn", "ink": "mint" }
+      ],
+      "roof": { "style": "flat", "rise": 0, "material": "roof_slate", "ink": "steel" }
+    },
+    {
+      "id": "hill_b", "row": "hill_left", "x": [20, 27], "before": 0.1, "ground": 1.0,
+      "wall": "plaster", "ink": "ice", "dirt": 0.35, "trim": "milk", "base": { "h": 0.6, "ink": "steel" }, "top": 5.0, "edge": "gutter",
+      "windows": [
+        { "at": 21.6, "y": 1.2, "w": 0.95, "h": 1.3, "behind": "drawn", "ink": "sky" },
+        { "at": 21.6, "y": 3.5, "w": 0.95, "h": 1.1, "behind": "dark" },
+        { "at": 25.2, "y": 3.5, "w": 0.95, "h": 1.1, "behind": "net", "lit": [18.4, 20.1] }
+      ],
+      "doors": [{ "at": 24.6, "w": 1.0, "h": 2.05, "ink": "bottle", "style": "planks" }],
+      "roof": { "style": "eaves", "rise": 2.6, "material": "roof_slate", "ink": "steel" }
+    },
+    {
+      "id": "hill_c", "row": "hill_right", "x": [12, 19], "before": 0.02, "ground": 0.2,
+      "wall": "plaster", "ink": "oat", "dirt": 0.65, "trim": "milk", "base": { "h": 0.4, "ink": "clay" }, "top": 5.4, "sides": [20, 0], "edge": "plain", "patches": [[13.15, 2.2, 0.5]],
+      "windows": [
+        { "at": 14.6, "y": 3.35, "w": 0.95, "h": 1.4, "behind": "dark" },
+        { "at": 17.2, "y": 3.35, "w": 0.95, "h": 1.4, "behind": "blind", "ink": "oat" }
+      ],
+      "doors": [{ "at": 16.2, "w": 0.95, "h": 2.05, "ink": "navy", "style": "planks" }],
+      "roof": { "style": "eaves", "rise": 2.4, "material": "roof_tile", "ink": "clay" }
+    },
+    {
+      "id": "hill_d", "row": "hill_right", "x": [19, 27], "before": 0.12, "ground": 0.9,
+      "wall": "plaster", "ink": "butter", "dirt": 0.3, "trim": "teal", "base": { "h": 0.6, "ink": "steel" }, "top": 4.4, "edge": "gutter",
+      "windows": [
+        { "at": 20.6, "y": 1.3, "w": 0.95, "h": 1.2, "behind": "open", "ink": "teal", "box": true },
+        { "at": 25.0, "y": 1.3, "w": 0.95, "h": 1.2, "behind": "drawn", "ink": "teal" }
+      ],
+      "doors": [{ "at": 22.8, "w": 1.0, "h": 2.05, "ink": "teal", "style": "planks" }],
+      "roof": { "style": "eaves", "rise": 2.6, "material": "roof_slate", "ink": "steel", "dormers": [{ "at": 22.8, "behind": "net", "lit": [19.2, 21.5] }] }
+    },
+    {
+      "id": "school", "row": "hill_end", "place": "school", "x": [17.5, 30], "before": 0, "ground": 2.0,
+      "wall": "brick", "ink": "clay", "dirt": 0.4, "trim": "milk", "base": { "h": 0.8, "ink": "steel" }, "top": 5.2, "edge": "plain", "bands": [4.6], "corners": "oat",
+      "windows": [
+        { "at": 21.6, "y": 1.5, "w": 1.0, "h": 2.4, "head": "arch", "behind": "dark" },
+        { "at": 25.9, "y": 1.5, "w": 1.0, "h": 2.4, "head": "arch", "behind": "dark" },
+        { "at": 23.75, "y": 5.4, "w": 1.1, "h": 1.1, "style": "round", "behind": "dark" }
+      ],
+      "doors": [{ "at": 23.75, "w": 1.6, "h": 2.4, "ink": "bottle", "style": "gate", "fanlight": true }],
+      "roof": { "style": "gable", "rise": 4.4, "material": "roof_slate", "ink": "steel" }
+    },
+    {
+      "id": "warehouse", "row": "side", "x": [-11, 0.5], "before": 0.02,
+      "wall": "brick", "ink": "cocoa", "dirt": 0.5, "trim": "oat", "base": { "h": 0.6, "ink": "steel" }, "top": 6.7, "sides": [0, 20], "edge": "gutter", "bands": [3.45], "corners": "oat",
+      "windows": [
+        { "at": -1.6, "y": 1.2, "w": 1.05, "h": 1.5, "head": "arch", "behind": "boards" },
+        { "at": -1.6, "y": 4.1, "w": 1.0, "h": 1.5, "head": "arch", "behind": "dark" },
+        { "at": -4.4, "y": 4.1, "w": 1.0, "h": 1.5, "head": "arch", "behind": "drawn", "ink": "sand" },
+        { "at": -8.4, "y": 1.2, "w": 1.05, "h": 1.5, "head": "arch", "behind": "bricked" },
+        { "at": -8.4, "y": 4.1, "w": 1.0, "h": 1.5, "head": "arch", "behind": "net", "lit": [18.7, 21.9] }
+      ],
+      "doors": [{ "at": -4.4, "w": 2.2, "h": 2.5, "ink": "bottle", "style": "gate" }],
+      "roof": { "style": "eaves", "rise": 2.4, "material": "roof_slate", "ink": "steel" }
+    },
+    {
+      "id": "carter", "row": "side", "x": [-18, -11], "before": 0.1,
+      "wall": "plaster", "ink": "steel", "dirt": 0.7, "trim": "milk", "base": { "h": 0.5, "ink": "cocoa" }, "top": 4.4, "edge": "gutter", "patches": [[-17.46, 2.9, 0.42]],
+      "windows": [
+        { "at": -16.4, "y": 1.1, "w": 1.0, "h": 1.3, "behind": "drawn", "ink": "sky" },
+        { "at": -12.6, "y": 1.1, "w": 1.0, "h": 1.3, "behind": "open", "ink": "sky", "box": true, "lit": [18.1, 20.0] }
+      ],
+      "doors": [{ "at": -14.5, "w": 1.0, "h": 2.1, "ink": "sea", "style": "panels" }],
+      "roof": { "style": "eaves", "rise": 2.8, "material": "roof_tile", "ink": "clay", "chimneys": [{ "at": -17.4, "back": 3.0, "pots": 2 }] }
+    },
+    {
+      "id": "brewer", "row": "side", "x": [-24.5, -18], "before": 0,
+      "wall": "plaster", "ink": "mint", "dirt": 0.7, "trim": "milk", "base": { "h": 0.6, "ink": "steel" }, "top": 5.6, "edge": "gutter", "patches": [[-21.2, 2.95, 0.5]],
+      "windows": [
+        { "at": -22.8, "y": 1.1, "w": 1.0, "h": 1.4, "behind": "boards" },
+        { "at": -22.8, "y": 3.7, "w": 1.0, "h": 1.3, "behind": "dark" },
+        { "at": -19.4, "y": 3.7, "w": 1.0, "h": 1.3, "behind": "half", "ink": "oat" }
+      ],
+      "doors": [{ "at": -19.8, "w": 1.0, "h": 2.1, "ink": "clay", "style": "panels" }],
+      "roof": { "style": "eaves", "rise": 2.4, "material": "roof_tile", "ink": "clay" }
+    },
+    {
+      "id": "yard_wall_right", "row": "lane", "x": [13, 26], "before": 0,
+      "wall": "brick", "ink": "oat", "dirt": 0.6, "trim": "oat", "base": { "h": 0.4, "ink": "steel" }, "top": 5.2, "edge": "gutter",
+      "windows": [
+        { "at": 23.75, "y": 1.2, "w": 1.1, "h": 1.3, "head": "arch", "behind": "bricked" },
+        { "at": 20.4, "y": 3.4, "w": 0.95, "h": 1.2, "head": "arch", "behind": "dark" },
+        { "at": 16.0, "y": 3.4, "w": 0.95, "h": 1.2, "head": "arch", "behind": "net" }
+      ],
+      "doors": [{ "at": 20.4, "w": 1.0, "h": 2.05, "ink": "bottle", "style": "planks" }],
+      "roof": { "style": "eaves", "rise": 2.6, "material": "roof_tile", "ink": "clay", "chimneys": [{ "at": 14.2, "back": 3.0, "pots": 2 }] }
+    },
+    {
+      "id": "yard_wall_left", "row": "lane", "x": [-17, 13], "before": 0.05,
+      "wall": "plaster", "ink": "sand", "dirt": 0.8, "trim": "oat", "base": { "h": 0.4, "ink": "steel" }, "top": 2.7, "edge": "plain", "patches": [[5.6, 1.55, 0.6], [-4.2, 1.45, 0.5]],
+      "windows": [],
+      "doors": [{ "at": 9.5, "w": 0.95, "h": 2.0, "ink": "teal", "style": "planks" }, { "at": 1.5, "w": 0.95, "h": 2.0, "ink": "clay", "style": "planks" }],
+      "roof": { "style": "flat", "rise": 0, "material": "roof_slate", "ink": "steel" }
+    },
+    {
+      "id": "loading_bay", "row": "backs", "x": [-0.5, 8], "before": 0.02,
+      "wall": "brick", "ink": "cocoa", "dirt": 0.7, "trim": "oat", "base": { "h": 0.5, "ink": "steel" }, "top": 4.4, "depth": 4.5, "edge": "gutter", "pipes": [7.6], "gaps": [[4, 3, 2.7]],
+      "windows": [
+        { "at": 1.0, "y": 1.4, "w": 1.0, "h": 1.2, "head": "arch", "behind": "bricked" },
+        { "at": 6.6, "y": 1.5, "w": 0.9, "h": 1.1, "head": "arch", "behind": "boards" }
+      ],
+      "roof": { "style": "eaves", "rise": 1.5, "material": "roof_tile", "ink": "clay" }
+    },
+    {
+      "id": "cold_store", "row": "backs", "x": [8, 15], "before": 2,
+      "wall": "plaster", "ink": "paper", "dirt": 0.8, "trim": "oat", "base": { "h": 0.7, "ink": "walnut" }, "top": 3.7, "depth": 4.5, "edge": "parapet", "patches": [[9.6, 2.3, 0.55], [13.2, 1.35, 0.45]], "pipes": [14.7],
+      "windows": [
+        { "at": 11.6, "y": 2.3, "w": 1.3, "h": 0.6, "behind": "dark" }
+      ],
+      "roof": { "style": "flat", "rise": 0, "material": "roof_slate", "ink": "soot" }
+    },
+    {
+      "id": "cooper_shed", "row": "backs", "x": [15, 21.5], "before": 2,
+      "wall": "brick", "ink": "walnut", "dirt": 0.7, "trim": "oat", "base": { "h": 0.5, "ink": "steel" }, "top": 7.3, "sides": [0, 20], "depth": 5, "edge": "plain", "bands": [3.6],
+      "windows": [
+        { "at": 16.4, "y": 1.3, "w": 1.0, "h": 1.3, "head": "arch", "behind": "boards" },
+        { "at": 16.4, "y": 4.4, "w": 1.0, "h": 1.4, "head": "arch", "behind": "dark" },
+        { "at": 18.4, "y": 4.4, "w": 1.0, "h": 1.4, "head": "arch", "behind": "half", "ink": "oat" },
+        { "at": 20.3, "y": 4.4, "w": 1.0, "h": 1.4, "head": "arch", "behind": "dark" }
+      ],
+      "doors": [{ "at": 19.2, "w": 1.9, "h": 2.5, "ink": "teal", "style": "gate" }],
+      "roof": { "style": "eaves", "rise": 2.0, "material": "roof_tile", "ink": "soot", "chimneys": [{ "at": 16.1, "back": 2.6, "pots": 1 }] }
+    },
+    {
+      "id": "lane_gate_wall", "row": "lane_end", "x": [-24, -20], "before": 0,
+      "wall": "ashlar", "ink": "steel", "dirt": 0.7, "trim": "oat", "base": { "h": 0.3, "ink": "steel" }, "top": 3.3, "depth": 0.5, "edge": "plain",
+      "windows": [],
+      "doors": [{ "at": -22.1, "w": 2.4, "h": 2.6, "ink": "moss", "style": "gate" }],
+      "roof": { "style": "flat", "rise": 0, "material": "roof_slate", "ink": "steel" }
+    }
+  ],
+  "lamps": [
+    { "id": "ours", "place": "shop", "x": -1.4, "z": 3.3 },
+    { "id": "kettle", "place": "kettle", "x": 4.4, "z": 9.72 },
+    { "id": "bus_stop", "place": "bus_stop", "x": 14.6, "z": 9.72 },
+    { "id": "post_office", "place": "post_office", "x": -10.4, "z": 9.72, "broken": true },
+    { "id": "seaview", "place": "seaview", "x": -20.6, "z": 9.72 },
+    { "id": "boatyard", "place": "boatyard", "x": -37.6, "z": 3.2 },
+    { "id": "ferry", "place": "ferry", "x": -56.6, "z": 15.6, "heading": 90 },
+    { "id": "cinema_walk", "place": "meridian", "x": 29.8, "z": 3.3 },
+    { "id": "meridian", "place": "meridian", "x": 35.4, "z": 9.72 },
+    { "id": "school", "place": "school", "x": 25.6, "z": 20.5, "heading": 90 }
+  ],
+  "things": [
+    { "shape": "hydrant", "x": 9.1, "z": 3.28, "solid": [0.15, 0.14] },
+    { "shape": "drain", "x": 2.6, "z": 3.74 },
+    { "shape": "drain", "x": -9.5, "z": 3.74 },
+    { "shape": "drain", "x": 16.4, "z": 3.74 },
+    { "shape": "drain", "x": -3.4, "z": 9.27 },
+    { "shape": "drain", "x": 12.2, "z": 9.27 },
+    { "shape": "cover", "x": 5.2, "z": 6.9 },
+    { "shape": "cover", "x": -6.6, "z": 5.8 },
+    { "shape": "cover", "x": 24.2, "z": -3.0 },
+    { "shape": "letter_box", "x": -12.75, "z": 9.86, "heading": 180, "solid": [0.24, 0.24] },
+    { "shape": "street_bench", "x": 0.15, "z": 11.58, "heading": 180, "solid": [0.8, 0.3] },
+    { "shape": "bicycle", "x": 6.5, "z": 11.72, "heading": 180, "solid": [0.64, 0.26] },
+    { "shape": "dustbin", "x": 4.02, "z": 12.55, "heading": 20 },
+    { "shape": "dustbin", "x": 4.72, "z": 12.95, "heading": -50 },
+    { "shape": "stop_sign", "x": 12.9, "z": 9.8, "heading": 180, "solid": [0.1, 0.1] },
+    { "shape": "bus_shelter", "x": 10.75, "z": 11.47, "heading": 180, "solid": [1.2, 0.46] },
+    { "shape": "barrel", "x": 15.08, "z": 11.62, "solid": [0.3, 0.3] },
+    { "shape": "gull", "x": -9.72, "z": 11.0, "y": 0, "heading": 130 },
+    { "shape": "bollard", "x": -16.55, "z": 1.35 },
+    { "shape": "bollard", "x": -16.55, "z": 3.33 },
+    { "shape": "bollard", "x": -16.55, "z": 5.3 },
+    { "shape": "bollard", "x": -16.55, "z": 7.27 },
+    { "shape": "bollard", "x": -16.55, "z": 9.24 },
+    { "shape": "bollard", "x": -16.55, "z": 11.2 },
+    { "shape": "chain", "x": -16.55, "z": 2.34, "y": 0.335, "heading": 90 },
+    { "shape": "chain", "x": -16.55, "z": 4.315, "y": 0.395, "heading": 90 },
+    { "shape": "chain", "x": -16.55, "z": 6.285, "y": 0.335, "heading": 90 },
+    { "shape": "chain", "x": -16.55, "z": 10.22, "y": 0.395, "heading": 90 },
+    { "shape": "bollard", "x": 36.55, "z": 1.35 },
+    { "shape": "bollard", "x": 36.55, "z": 3.33 },
+    { "shape": "bollard", "x": 36.55, "z": 5.3 },
+    { "shape": "bollard", "x": 36.55, "z": 7.27 },
+    { "shape": "bollard", "x": 36.55, "z": 9.24 },
+    { "shape": "bollard", "x": 36.55, "z": 11.2 },
+    { "shape": "chain", "x": 36.55, "z": 2.34, "y": 0.335, "heading": 90 },
+    { "shape": "chain", "x": 36.55, "z": 4.315, "y": 0.395, "heading": 90 },
+    { "shape": "chain", "x": 36.55, "z": 8.255, "y": 0.335, "heading": 90 },
+    { "shape": "bollard", "x": 21.9, "z": 12.35 },
+    { "shape": "bollard", "x": 23.75, "z": 12.35 },
+    { "shape": "bollard", "x": 25.6, "z": 12.35 },
+    { "shape": "chain", "x": 22.82, "z": 12.35, "y": 0.34 },
+    { "shape": "chain", "x": 24.68, "z": 12.35, "y": 0.34 },
+    { "shape": "harbour_crane", "x": -53.8, "z": 1.235, "heading": 90 },
+    { "shape": "cutter", "x": -60.2, "z": 5.4, "y": -0.55, "heading": 88, "floats": true },
+    { "shape": "sloop", "x": -60.6, "z": 14.4, "y": -0.5, "heading": 94, "floats": true, "inks": ["milk"] },
+    { "shape": "sloop", "x": -79, "z": 2.2, "y": -0.5, "heading": 38, "floats": true, "inks": ["navy"] },
+    { "shape": "cutter", "x": -96, "z": 9.5, "y": -0.55, "heading": 152, "floats": true, "inks": ["tomato", "oat"] },
+    { "shape": "tender", "x": -49.5, "z": 12.6, "heading": 28 },
+    { "shape": "crab_pots", "x": -38.3, "z": 10.9, "heading": 165 },
+    { "shape": "crab_pots", "x": -46.4, "z": 14.6, "heading": 70, "inks": ["tomato", "lamp"] },
+    { "shape": "barrel", "x": -30.6, "z": 3.0 },
+    { "shape": "barrel", "x": -31.2, "z": 2.75 },
+    { "shape": "barrel", "x": -37.9, "z": 11.4 },
+    { "shape": "gull", "x": -16.55, "z": 5.3, "y": 0.92, "heading": -70 },
+    { "shape": "gull", "x": -56.9, "z": 9.0, "y": 0.06, "heading": 200 },
+    { "shape": "bollard", "x": -57.2, "z": 2.2 },
+    { "shape": "bollard", "x": -57.2, "z": 8.6 },
+    { "shape": "bollard", "x": -57.2, "z": 11.0 },
+    { "shape": "bollard", "x": -57.2, "z": 17.0 },
+    { "shape": "dustbin", "x": 25.55, "z": 14.2, "heading": 80 },
+    { "shape": "barrel", "x": 12.2, "z": -22.45 },
+    { "shape": "dustbin", "x": 18.9, "z": -23.5, "heading": 0 }
+  ],
+  "wires": [
+    { "from": [-6.4, 5.35, 0.52], "to": [-8.1, 6.3, 11.92], "sag": 0.75, "bulbs": 13, "missing": [1, 4, 5, 9] },
+    { "from": [16.0, 6.35, 0.52], "to": [17.6, 6.35, 11.98], "sag": 0.7, "bulbs": 13, "missing": [2, 6, 7, 11] },
+    { "from": [-17.0, 4.7, 0.52], "to": [-18.35, 5.4, 11.98], "sag": 0.6 },
+    { "from": [21.45, 6.3, 12.05], "to": [26.05, 5.1, 12.05], "sag": 0.25 },
+    { "from": [21.45, 5.95, 12.12], "to": [26.05, 4.8, 12.12], "sag": 0.32 },
+    { "from": [28.6, 5.9, 0.52], "to": [29.4, 5.0, 11.94], "sag": 0.6, "bulbs": 12, "missing": [0, 3, 8] },
+    { "from": [3.62, 4.05, 13.5], "to": [5.18, 4.2, 13.5], "sag": 0.1, "washing": [{ "at": 0.27, "w": 0.52, "h": 0.66, "ink": "milk", "kind": "shirt" }, { "at": 0.7, "w": 0.56, "h": 0.78, "ink": "tomato" }] },
+    { "from": [21.6, 5.6, 16.4], "to": [25.9, 5.5, 16.6], "sag": 0.35, "washing": [{ "at": 0.16, "w": 0.7, "h": 0.9, "ink": "milk" }, { "at": 0.35, "w": 0.6, "h": 0.7, "ink": "sky", "kind": "shirt" }, { "at": 0.52, "w": 0.6, "h": 0.68, "ink": "butter", "kind": "shirt" }, { "at": 0.74, "w": 1.1, "h": 1.1, "ink": "milk" }] }
+  ],
+  "weeds": [
+    [-13.88, 0.58, 0.18], [-9.32, 0.63, 0.23], [-5.87, 0.58, 0.2], [-2.71, 0.58, 0.15], [-12.47, 11.9, 0.26], [-7.26, 11.89, 0.26], [-0.78, 11.89, 0.21], [0.39, 11.88, 0.15],
+    [3.72, 11.9, 0.22], [5.24, 11.9, 0.22], [11.5, 11.88, 0.2], [15.77, 11.86, 0.18], [19.54, 11.85, 0.23], [-11.08, 9.56, 0.12], [-4.81, 9.54, 0.12], [-2.58, 9.57, 0.11],
+    [0.42, 9.57, 0.12], [4.46, 9.58, 0.09], [5.96, 9.54, 0.16], [10.29, 9.54, 0.12], [12.39, 9.56, 0.09], [17.13, 9.58, 0.18], [-7.48, 3.41, 0.1], [0.07, 3.46, 0.11],
+    [7.49, 3.45, 0.14], [10.8, 3.42, 0.11], [13.13, 3.43, 0.15], [16.69, 3.41, 0.08], [19.23, 3.46, 0.1], [27.29, 11.93, 0.18], [28.75, 11.87, 0.13], [30.07, 11.91, 0.14],
+    [30.98, 11.9, 0.15], [33.1, 0.59, 0.26], [-41.72, 0.59, 0.15], [-38.58, 0.58, 0.29], [-33.47, 0.6, 0.15], [-31.13, 0.58, 0.18], [-28.9, 0.62, 0.17], [-27.53, 0.63, 0.24],
+    [-21.66, 0.59, 0.3], [-17.4, 0.62, 0.27], [-42.34, 11.86, 0.29], [-36.56, 11.91, 0.2], [-32.02, 11.9, 0.25], [-26.67, 11.88, 0.25], [-21.98, 11.87, 0.3], [-54.98, 8.03, 0.25],
+    [-52.01, 7.97, 0.25], [-50.82, 8.03, 0.21], [-49.85, 7.98, 0.21], [-47.2, 8.01, 0.25], [-56.11, 0.03, 0.16], [-51.95, -0.02, 0.3], [-48.14, 0.02, 0.26], [4.01, 12.3, 0.2],
+    [4.62, 13.2, 0.2], [4.18, 14.1, 0.2], [4.91, 15.0, 0.2], [4.76, 15.9, 0.2], [4.36, 16.8, 0.2], [4.43, 17.7, 0.2], [21.62, 13.4, 0.24], [21.62, 16.1, 0.24],
+    [21.62, 19, 0.24], [21.62, 22.3, 0.24], [21.62, 25, 0.24], [25.85, -2, 0.26], [25.85, -6.4, 0.26], [25.85, -9, 0.26], [25.85, -13.2, 0.26], [25.85, -16, 0.26],
+    [25.85, -20, 0.26]
+  ],
+  "litter": [
+    [3.2, 11.75, 0.5], [5.45, 12.2, 0.45], [-2.9, 11.75, 0.35], [-6.7, 11.7, 0.4], [9.2, 11.8, 0.4], [15.2, 11.75, 0.5], [18.9, 11.8, 0.55], [-0.9, 9.2, 0.5],
+    [8.6, 9.25, 0.6], [13.6, 9.2, 0.45], [-7.7, 9.2, 0.5], [2.4, 3.8, 0.35], [-3.6, 3.85, 0.4], [17.2, 3.8, 0.5], [-6.6, 0.8, 0.35], [-14.0, 0.9, 0.5],
+    [-14.2, 12.4, 0.6], [26.6, 11.7, 0.5], [33.4, 11.8, 0.5], [31.2, 12.5, 0.5], [22.1, 3.8, 0.5], [25.7, 0.2, 0.5], [4.7, 12.7, 0.35]
+  ],
+  "cat": [
+    { "from": 0, "x": 4.72, "y": 0.69, "z": 12.95, "heading": 200 },
+    { "from": 6, "x": 0.42, "y": 0.49, "z": 11.58, "heading": 172 },
+    { "from": 11.5, "x": -2.3, "y": 0.0, "z": 2.95, "heading": -60 },
+    { "from": 16, "x": -0.2, "y": 0.49, "z": 11.58, "heading": 190 },
+    { "from": 20, "x": -1.95, "y": 0.0, "z": 3.05, "heading": 30 }
+  ],
+  "paints": {
+    "street_lamp": ["bottle"],
+    "street_lamp_broken": ["bottle"],
+    "hydrant": ["tomato"],
+    "letter_box": ["tomato"],
+    "bollard": ["ink"],
+    "street_bench": ["bottle"],
+    "bicycle": ["teal"],
+    "cat": ["soot", "milk"],
+    "paper_bag": ["sand"],
+    "gull": ["steel"],
+    "crab_pots": ["teal", "apricot"],
+    "barrel": ["sand", "walnut"],
+    "cutter": ["sea", "milk"],
+    "sloop": ["milk"],
+    "tender": ["teal", "oat"],
+    "harbour_crane": ["teal"],
+    "sign_kettle": ["oat", "bottle", "ink"],
+    "sign_fish": ["sea", "milk"],
+    "sign_bazaar": ["brass", "berry", "ink"],
+    "sign_barber": ["oat", "navy", "ink"],
+    "sign_post": ["oat", "clay", "cocoa"],
+    "sign_seaview": ["sea", "mint", "steel"],
+    "sign_net_loft": ["oat", "soot"],
+    "sign_tea": ["oat", "clay"],
+    "sign_meridian": ["teal", "butter"],
+    "sign_coming": ["ink"],
+    "stop_sign": ["bottle", "tomato"],
+    "bus_shelter": ["bottle", "tomato"]
+  }
+}

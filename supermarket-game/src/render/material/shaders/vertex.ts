@@ -149,6 +149,17 @@ flat out vec4 vBeside;             // what stands left, right and on top; free c
 flat out vec2 vFront;              // where its front looks, along x and z of the world
 #endif
 
+uniform float uTime;
+uniform float uWind;               // 0 a still day, 1 a gale
+
+/** How far the wind moves a thing here that hangs loosely: washing, wires, weeds. */
+vec3 blown(vec3 at) {
+  float gust = 0.55 + 0.45 * sin(uTime * 0.37 + at.x * 0.12) * sin(uTime * 0.23 + 1.7 + at.z * 0.1);
+  float wave = sin(uTime * 2.3 + at.x * 2.1 + at.z * 1.3 + at.y * 1.1);
+  float slow = sin(uTime * 1.1 + at.x * 0.7 + at.z * 0.9);
+  return uWind * gust * vec3(0.25 * wave - 0.2, 0.08 * slow, 0.45 * slow + 0.3 * wave);
+}
+
 vec3 inkOf(float number) {
   return uInks[int(number + 0.5)];
 }
@@ -165,6 +176,9 @@ void main() {
   away = mat3(bent) * away;
 #endif
   vec3 world = piece.place * vec4(point, 1.0);
+#ifndef DEPTH
+  if ((int(mat.w + 0.5) & 64) != 0) world += blown(world) * mat.z / 255.0;
+#endif
   gl_Position = projectionMatrix * (viewMatrix * vec4(world, 1.0));
 #ifdef DEPTH
   // Roofs and upper floors stop the sun too, although the map measures only the heights below them.
@@ -218,12 +232,15 @@ void main() {
     vSurface.x *= 1.0 - 0.3 * edge;
     edge = 0.0;
   }
+  if ((flags & 64) != 0) edge = 0.0;
+  // Weathered: the edge says how much of the second ink shows, and the grain \`wear\` where.
+  bool isWeathered = (flags & 128) != 0;
   // Skin keeps its coordinates: u is not a place but how warm it is.
   vUv = second.w > 1.5 ? uv : uv * third.x;
   // A mouth has sixteen fields to choose from, four in a row. The number of the third ink says which.
   float field = max(piece.inks.z, 0.0);
   if (second.w > 2.5) vUv = (uv + vec2(mod(field, 4.0), floor(field / 4.0))) * 0.25;
-  vGrain = vec4(second.z, third.y, second.w, third.w);
+  vGrain = vec4(second.z, third.y, isWeathered ? -1.0 : second.w, third.w);
 #if defined(BATCHED) && !defined(SKINNED)
   // Steps of a quarter: grains that are built of boards or tiles still fit. Clothes must meet at their seams, so not there.
   vUv += floor(4.0 * vec2(vPiece, dice(piece.number + 0.5))) * 0.25;

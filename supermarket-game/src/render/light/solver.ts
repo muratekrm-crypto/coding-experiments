@@ -42,7 +42,7 @@ const OF_LAMPS = 0.42;
 const AROUND = 0.5;
 const SHADE = 2;
 /** Lamps of the street, above the kerb. Their light comes in through the windows. */
-const STREET_LAMPS: readonly Triple[] = [[-1.4, 4.2, 3.4], [10.6, 4.2, 3.4], [22.6, 4.2, 3.4]];
+const STREET_LAMPS: readonly Triple[] = [[-1.4, 3.75, 3.3]];
 const STREET_LAMP = { colour: [2.6, 1.75, 0.9], reach: 16, above: 0.7 } as const;
 
 export function createSolver(): Solver & { readonly scene: Scene | null } {

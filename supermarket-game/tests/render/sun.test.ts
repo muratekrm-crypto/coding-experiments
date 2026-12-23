@@ -43,7 +43,9 @@ function createSky(ways: typeof small) {
   return { sun, uniforms, draw };
 }
 
-const MAPS = ['street', 'front', 'above', 'beside'];
+const MAPS = ['street', 'front', 'above', 'beside', 'across'];
+/** The fronts across the street are lit from our side: at the same height, as far to the left or right. */
+const mirrored = (sunward: Vector3) => sunward.multiply(new Vector3(1, 1, -1));
 
 describe('the maps of the sun', () => {
   it('know the ways in: only the front at first, later the roof of the yard and the side street', () => {
@@ -56,8 +58,10 @@ describe('the maps of the sun', () => {
     for (const hour of [8, 10, 13, 16.5, 18.5]) {
       draw(hour);
       uniforms.uSunMaps.value.forEach((map: Matrix4, i: number) => {
-        const from = i === 0 ? new Vector3(9, 0, 4) : new Vector3(3, 0.4, -4);
-        const [low, high] = [from.clone().applyMatrix4(map), from.clone().addScaledVector(sunAt(hour), 1.5).applyMatrix4(map)];
+        const isAcross = MAPS[i] === 'across';
+        const from = isAcross ? new Vector3(3, 2, 12) : i === 0 ? new Vector3(9, 0, 4) : new Vector3(3, 0.4, -4);
+        const sunward = isAcross ? mirrored(sunAt(hour)) : sunAt(hour);
+        const [low, high] = [from.clone().applyMatrix4(map), from.clone().addScaledVector(sunward, 1.5).applyMatrix4(map)];
         expect(high.x, `${MAPS[i]} at ${hour}`).toBeCloseTo(low.x, 6);
         expect(high.y, `${MAPS[i]} at ${hour}`).toBeCloseTo(low.y, 6);
         expect(high.z).toBeLessThan(low.z);
@@ -97,19 +101,22 @@ describe('the maps of the sun', () => {
 
   it('are drawn again only where something has changed', () => {
     const { sun, draw } = createSky(small);
-    expect(draw(9)).toEqual(['front', 'outside', 'inside']);
+    expect(draw(9)).toEqual(['front', 'outside', 'inside', 'across']);
     expect(draw(9)).toEqual([]);
     sun.touch(-3, 0.5);
     expect(draw(9)).toEqual(['inside']);
     sun.touch(4, 0.5);
     expect(draw(9)).toEqual(['front', 'outside']);
+    // People at the foot of the fronts across the street are not worth another picture of them.
+    sun.touch(11.6, 0.5);
+    expect(draw(9)).toEqual(['front', 'outside']);
     sun.touch();
-    expect(draw(9)).toEqual(['front', 'outside', 'inside']);
+    expect(draw(9)).toEqual(['front', 'outside', 'inside', 'across']);
     // The sun creeps on. A game minute lasts about a second.
     expect(draw(9 + 1 / 3600)).toEqual([]);
-    expect(draw(9.2)).toHaveLength(3);
+    expect(draw(9.2)).toHaveLength(4);
     sun.cover(large);
-    expect(draw(9.2)).toEqual(['front', 'outside', 'inside', 'inside', 'inside']);
+    expect(draw(9.2)).toEqual(['front', 'outside', 'inside', 'inside', 'inside', 'across']);
     expect(draw(21)).toEqual([]);
   });
 });

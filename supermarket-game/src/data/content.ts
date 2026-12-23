@@ -10,11 +10,12 @@ import materials from './specs/materials.json';
 import packages from './specs/packages.json';
 import palette from './specs/palette.json';
 import rooms from './specs/rooms.json';
+import town from './specs/street.json';
 import { day1, slice, week2 } from './starts';
 import { finishes, floors, fronts } from './surfaces';
 import type {
   Brand, Department, FurnitureSpec, Group, Line, MaterialSpec, PackageSpec, Product, RoomSpec, ShopStart, StreetSpec,
-  SurfaceSpec, WallSpec,
+  SurfaceSpec, TownSpec, WallSpec,
 } from './types';
 
 /** Tables written as JSON are keyed by id; the rows carry it once they are looked up. */
@@ -28,6 +29,7 @@ export interface Content {
   packages: Keyed<PackageSpec>;
   ceiling: number;
   street: StreetSpec;
+  town: TownSpec;
   rooms: Keyed<RoomSpec>;
   walls: Keyed<WallSpec>;
   furniture: Record<string, Record<string, Omit<FurnitureSpec, 'id' | 'group'>>>;
@@ -52,6 +54,7 @@ export const content: Content = {
   packages: spec(packages),
   ceiling: rooms.ceiling,
   street: spec(rooms.street),
+  town: spec(town),
   rooms: spec(rooms.rooms),
   walls: spec(rooms.walls),
   furniture: spec(furnitureGroups),

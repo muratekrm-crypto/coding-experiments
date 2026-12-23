@@ -3,6 +3,7 @@
  * open there is more of it. How much goes on at which hour is written in town.ts.
  */
 import type { Ctx } from '../../app';
+import { town as records } from '../../data/index';
 import { HOUR } from '../../shared/calendar';
 import { isBehindGlass, isInside } from '../places';
 import type { Chance, Hit, SoundMap } from '../rules';
@@ -55,7 +56,16 @@ function outside({ sim }: Ctx, right: number, ahead: number): Spot {
 /** From so many a minute to seconds between two of them. */
 const often = (perMinute: number): readonly [number, number] | null => (perMinute < 0.03 ? null : [24 / perMinute, 96 / perMinute]);
 
-const gull = (random: () => number): Spot => ({ x: -6 + random() * 34, y: 8, z: 6 + random() * 6 });
+/** Over the roofs, and more often where the harbour is. */
+const gull = (random: () => number): Spot => ({ x: 20 - random() * 36, y: 8, z: 6 + random() * 6 });
+
+/** The boats lie beyond the end of the street, the school at the head of the side street: heard from there, but not from as far as that. */
+const HARBOUR = { x: -31, z: 8 };
+const SCHOOL = { x: 23.75, y: 8, z: 21 };
+
+/** The lamp before our house, the only one that burns. One hears it hum when one stands under it in the evening. */
+const LAMP = { hours: [18.5, 23.6], near: 7, y: 3.6, db: -9 } as const;
+const ourLamp = records.lamps.find(({ place }) => place === 'shop');
 
 const TREADS = ['tread_leather_pavement', 'tread_rubber_pavement', 'tread_boot_pavement', 'tread_clog_pavement', 'tread_sneaker_pavement'] as const;
 
@@ -84,7 +94,7 @@ const chances: Chance[] = [
     name: 'halyard',
     // The rope at the mast has nothing to do on a still day.
     every: (ctx) => often(0.2 + 2.6 * now(ctx).wind ** 1.5),
-    play: (ctx, random) => ({ sound: 'halyard', at: { x: 24, y: 6, z: 12 }, db: far(ctx, 22, 16) + 4 * now(ctx).wind + random() }),
+    play: (ctx, random) => ({ sound: 'halyard', at: { ...HARBOUR, y: 6 }, db: far(ctx, 30, 25) + 4 * now(ctx).wind + random() }),
   },
   {
     name: 'pane',
@@ -94,7 +104,7 @@ const chances: Chance[] = [
   {
     name: 'ship',
     every: (ctx) => often(now(ctx).town.ships),
-    play: (ctx) => ({ sound: 'ship', at: { x: 25, y: 4, z: 13 }, db: far(ctx, 30, 19), caption: 'A ship, far out', weight: 0 }),
+    play: (ctx) => ({ sound: 'ship', at: { ...HARBOUR, y: 4 }, db: far(ctx, 37, 27), caption: 'A ship, far out', weight: 0 }),
   },
   {
     name: 'somebody passes',
@@ -116,10 +126,10 @@ const chances: Chance[] = [
   {
     name: 'bicycle',
     every: (ctx) => (areWeInside(ctx) ? often(now(ctx).town.bicycles) : null),
-    /** Along the street if nobody looks, down the side street if somebody does. */
+    /** Along the street if nobody looks, down the side street if somebody does: up the hill hangs a chain. */
     play(ctx, random) {
       const comes = random() < 0.5;
-      const ends: [Spot, Spot] = looksOut(ctx) ? [{ x: 22, y: 0.6, z: 13 }, { x: 22, y: 0.6, z: 0.5 }] : [{ x: -7, y: 0.6, z: 5 }, { x: 17, y: 0.6, z: 5 }];
+      const ends: [Spot, Spot] = looksOut(ctx) ? [{ x: 23.5, y: 0.6, z: -14 }, { x: 23.5, y: 0.6, z: 1 }] : [{ x: -7, y: 0.6, z: 5 }, { x: 17, y: 0.6, z: 5 }];
       const [at, to] = comes ? ends : ends.toReversed() as [Spot, Spot];
       const db = looksOut(ctx) ? 20 : 15;
       const middle = { x: (at.x + to.x) / 2, y: 1, z: (at.z + to.z) / 2 };
@@ -143,12 +153,16 @@ export const street: SoundMap = {
     const at = now(ctx);
     const inside = areWeInside(ctx);
     const isOpen = !isBehindGlass(ctx.sim.state);
+    const { player } = ctx.sim.state;
+    const hour = hourOutside(ctx);
+    const hums = !inside && ourLamp && hour > LAMP.hours[0] && hour < LAMP.hours[1] && Math.hypot(ourLamp.x - player.x, ourLamp.z - player.z) < LAMP.near;
     const more = (what: keyof typeof INDOORS) => (inside ? INDOORS[what] - (isOpen ? OPEN_DOOR : 0) : 0);
     return [
       { key: 'street', sound: 'street', at: outside(ctx, 0, 0.5), db: more('street') + at.town.street },
       { key: 'wind', sound: 'wind', at: outside(ctx, -2, 1), db: more('wind') - 5 + 11 * at.wind },
-      // Down the side street, where the road ends.
-      { key: 'sea', sound: 'sea', at: outside(ctx, 5, 2), db: (inside ? 0 : 9) + more('sea') + at.town.sea + 2 * at.wind - 1 },
+      // Down the street, where it ends at the quay.
+      { key: 'sea', sound: 'sea', at: outside(ctx, -5, 2), db: (inside ? 0 : 9) + more('sea') + at.town.sea + 2 * at.wind - 1 },
+      ...(hums ? [{ key: 'street lamp', sound: 'lamp_hum' as const, at: { x: ourLamp.x, y: LAMP.y, z: ourLamp.z }, db: LAMP.db }] : []),
     ];
   },
 
@@ -158,6 +172,6 @@ export const street: SoundMap = {
     const { time, day, phase } = ctx.sim.state.clock;
     if (phase !== 'open' || rang === day || time < 8.03 * HOUR || time > 8.3 * HOUR || !schoolRings(day)) return [];
     rang = day;
-    return Array.from({ length: 7 }, (_, i): Hit => ({ sound: 'school_bell', at: { x: 23, y: 7, z: 9 }, delay: i * 1.45, gap: 0, db: far(ctx, 22, 14) - (i === 0 ? 2 : 0), line: 'school', most: 3, weight: 0, ...(i === 0 && { caption: 'The school bell, for nobody' }) }));
+    return Array.from({ length: 7 }, (_, i): Hit => ({ sound: 'school_bell', at: SCHOOL, delay: i * 1.45, gap: 0, db: far(ctx, 27, 18) - (i === 0 ? 2 : 0), line: 'school', most: 3, weight: 0, ...(i === 0 && { caption: 'The school bell, for nobody' }) }));
   },
 };

@@ -30,6 +30,8 @@ import { takeSnapshot } from './snapshot';
 import { createShapes, type SolidsMeta } from './solids/shapes';
 import { createSigns, type Signs } from './signs';
 import { createSolids, type Solids } from './solids/solids';
+import { createStreet, type Street } from './street/street';
+import { litWindows, signLamps, type WideLight } from './street/windows';
 import { addTestFunctions } from './testing';
 import type { VolumeSocket } from './volume';
 import { createAlphabet, type Alphabet, type LettersMeta } from './writing/alphabet';
@@ -55,6 +57,8 @@ export interface View {
   readonly feet: Feet;
   /** Rooms, walls and openings as they are drawn. Another object after every change. */
   readonly house: House;
+  /** Lantern Street and the harbour. */
+  readonly street: Street;
   /** Letters as shapes: words on signs and boards, and into meshes built in code. */
   readonly writing: Lines & { readonly alphabet: Alphabet };
   /** How bright it is anywhere in the rooms. */
@@ -89,6 +93,7 @@ declare module '../app' {
 interface Parts {
   engine: Engine;
   building: Building;
+  street: Street;
   doors: Doors;
   furniture: Furniture;
   signs: Signs;
@@ -124,6 +129,7 @@ export const view: Module = {
     const doors = createDoors(solids);
     const alphabet = createAlphabet(packs.find(({ name }) => name === 'letters') as Pack<LettersMeta>);
     const building = createBuilding({ materials, world, casters, doors: doors.models, alphabet });
+    const street = createStreet({ materials, world, casters, passes, solids, feet });
     const writing = { ...createLines(solids, alphabet), alphabet };
     const signs = createSigns(writing, furniture);
     const fittings = createFittings(solids, writing, doors);
@@ -131,10 +137,10 @@ export const view: Module = {
     const camera = createCameraSocket(eye);
     const light = createLight({ renderer, uniforms: materials.uniforms, hourAt: (hour, target) => daylight.at(hour, target), onError: (error) => ctx.log.error('view.light', error) });
     const daylight = createDaylight(engine, light, look);
-    parts = { engine, building, doors, furniture, signs, fittings, lamps, camera, daylight, light };
+    parts = { engine, building, street, doors, furniture, signs, fittings, lamps, camera, daylight, light };
 
     ctx.view = {
-      renderer, world, casters, eye, camera, materials, solids, furniture, doors, feet, writing, fittings, volume: light, lamps, passes, marks,
+      renderer, world, casters, eye, camera, materials, solids, furniture, doors, feet, street, writing, fittings, volume: light, lamps, passes, marks,
       hour: daylight.now, hourAt: daylight.at,
       get house() {
         return building.house;
@@ -159,6 +165,7 @@ export const view: Module = {
         shapes.dispose();
         feet.dispose();
         building.dispose();
+        street.dispose();
         light.dispose();
         engine.dispose();
         parts = null;
@@ -184,7 +191,7 @@ export const view: Module = {
   frame(ctx, dt, alpha) {
     if (!parts) return;
     began = performance.now();
-    const { engine, building, doors, furniture, signs, fittings, lamps, camera, daylight, light } = parts;
+    const { engine, building, street, doors, furniture, signs, fittings, lamps, camera, daylight, light } = parts;
     const { state: { shop, clock }, derived } = ctx.sim;
     camera.place(ctx, dt, alpha);
     engine.materials.uniforms.uTime.value += dt;
@@ -203,8 +210,16 @@ export const view: Module = {
     daylight.follow(hour, isOther, dt);
     building.setLamps(daylight.now.lamps * 0.8);
     fittings.follow(building.house, shop, derived.layout, clock, daylight.now.lamps);
+    street.follow({ hour, strength: daylight.now.lamps, time: ctx.settings.get('lessMotion') ? 0 : engine.materials.uniforms.uTime.value, eye: engine.eye, ...ourLights(building.house, lamps.on) });
   },
 };
+
+let known: { house: House; on: Lamps['on']; windows: WideLight[]; signs: WideLight[] } | null = null;
+/** Worked out again only after a room was bought or a lamp was switched. */
+function ourLights(house: House, on: Lamps['on']): { windows: WideLight[]; signs: WideLight[] } {
+  if (known?.house !== house || known.on !== on) known = { house, on, windows: litWindows(house, on), signs: signLamps(house) };
+  return known;
+}
 
 /** A full hour has struck since the last picture. */
 let isNewHour = false;

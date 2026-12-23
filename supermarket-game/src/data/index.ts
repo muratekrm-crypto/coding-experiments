@@ -16,6 +16,8 @@ export const packages = createTable('package', rows<PackageSpec>(content.package
 /** Height of every room, in metres. */
 export const CEILING = content.ceiling;
 export const street = content.street;
+/** The houses, lamps and things of Lantern Street. */
+export const town = content.town;
 export const rooms = createTable('room', rows<RoomSpec>(content.rooms));
 export const walls = createTable('wall', rows<WallSpec>(content.walls));
 

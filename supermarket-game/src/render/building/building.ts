@@ -11,7 +11,7 @@ import type { Alphabet } from '../writing/alphabet';
 import { buildDoor, buildFronts, type Shell } from './front';
 import { blockAt, gapsOf, isOutside, sidesOf, type House, type OurRoom } from './house';
 import { MeshBuilder } from './mesh';
-import { buildOutside, coverRoofs } from './outside';
+import { coverRoofs } from './outside';
 import { buildPassage, buildRoom } from './rooms';
 import { RECESS } from './shopfront';
 import { buildWindow } from './window';
@@ -19,7 +19,7 @@ import { buildWindow } from './window';
 export interface Building {
   /** Builds again if a room was bought or a surface changed, and says so. Cheap when nothing has. */
   follow(shop: ShopState): boolean;
-  /** How brightly the windows across the street shine; 0 puts them out. */
+  /** How strongly the lamps of the house shine on its front, 0 to 1. */
   setLamps(brightness: number): void;
   /** As it was last built. */
   readonly house: House;
@@ -38,14 +38,11 @@ export interface BuildingOptions {
 
 export function createBuilding({ materials, world, casters, doors = new Set(), alphabet = null }: BuildingOptions): Building {
   const lamps = { value: [0, 0, 1, 0] };
-  const lit = materials.get({}, { uLook: lamps });
   // Light that is painted on the house shines with the lamps.
   const painted = materials.get({}, { uLook: lamps });
   const parts = {
     house: new Mesh<BufferGeometry>(undefined, painted),
     glass: new Mesh<BufferGeometry>(undefined, materials.get({ glass: true })),
-    street: new Mesh<BufferGeometry>(undefined, materials.get({})),
-    lit: new Mesh<BufferGeometry>(undefined, lit),
     shadow: new Mesh<BufferGeometry>(undefined, materials.get({ depth: true })),
   };
   for (const [name, mesh] of Object.entries(parts)) {
@@ -55,10 +52,6 @@ export function createBuilding({ materials, world, casters, doors = new Set(), a
     mesh.frustumCulled = false;
     (name === 'shadow' ? casters : world).add(mesh);
   }
-  const outside = { solid: new MeshBuilder(), lit: new MeshBuilder() };
-  buildOutside(outside);
-  parts.street.geometry = outside.solid.build();
-  parts.lit.geometry = outside.lit.build();
 
   /** What the house was built from, one entry per room and one for the front. */
   const known = new Map<string, string | null | undefined>();
@@ -98,19 +91,17 @@ export function createBuilding({ materials, world, casters, doors = new Set(), a
       build(shop);
       return true;
     },
-    get house() {
-      return house;
-    },
     setLamps(brightness) {
       lamps.value[1] = brightness;
-      parts.lit.visible = brightness > 0.01;
+    },
+    get house() {
+      return house;
     },
     dispose() {
       for (const mesh of Object.values(parts)) {
         mesh.removeFromParent();
         mesh.geometry.dispose();
       }
-      lit.dispose();
       painted.dispose();
     },
   };

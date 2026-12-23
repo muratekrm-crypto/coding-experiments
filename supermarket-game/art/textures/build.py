@@ -22,6 +22,7 @@ import cloth  # noqa: E402, F401
 import drawings  # noqa: E402, F401
 import metal  # noqa: E402, F401
 import stone  # noqa: E402, F401
+import street  # noqa: E402, F401
 import wood  # noqa: E402, F401
 from field import N  # noqa: E402
 from layers import LAYERS, SIZES, STEEPEST, pack  # noqa: E402

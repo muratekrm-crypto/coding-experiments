@@ -1,12 +1,13 @@
 /** Where exactly one stands to look at a shelf, to pay, to wait at a door, to leave. */
-import { furniture } from '../../data/index';
+import { furniture, street, walls } from '../../data/index';
+import type { LaneId } from '../../data/types';
 import { toLocal, toTurn, toWorld, type Placed, type Point, type Turn } from '../../shared/grid';
 import { forward, headingOfTurn, headingTo, mixHeading } from '../../shared/heading';
 import { findSlot, frontOf } from '../state/shop';
 import type { Exit, Goal, Post } from '../state/walking';
 import type { WorldState } from '../types';
 import { isWide, needOf, roomAt, waysFor, type Floor, type Walker } from './floor';
-import { TOWN, type Door } from './grid';
+import type { Door } from './grid';
 import { freeTowards } from './route';
 import { stepOn } from './search';
 
@@ -34,14 +35,21 @@ const WAITS_IN_THE_WAY = 4;
 const WAITING = [1.2, 1.5, 1.8, 2.4, 3];
 const BEHIND = 0.65;
 
-/** The ends of the street as places to walk to: where, and the lane for those who keep right. */
+/** The ends of the street as places to walk to, all of them round a corner: nobody in the street sees who appears there. */
 const EXITS: Record<Exit, Point> = {
-  left: { x: TOWN.x[0] + 0.75, z: 1.4 },
-  right: { x: TOWN.x[1] - 0.75, z: 2.6 },
-  far_left: { x: TOWN.x[0] + 0.75, z: 10.2 },
-  far_right: { x: TOWN.x[1] - 0.75, z: 11.2 },
-  side: { x: 22.5, z: TOWN.z[0] + 0.75 },
+  left: endOf('left'),
+  right: endOf('right'),
+  far_left: endOf('far_left'),
+  far_right: endOf('far_right'),
+  // Down the side street and along the lane behind our block, to where the loading bay stands back behind the cold store.
+  side: { x: walls.get('lane').x[1] - 0.9, z: walls.get('lane').z[0] - 0.9 },
 };
+
+/** Round the corner at the end of a lane, under the roof. */
+function endOf(lane: LaneId): Point {
+  const { x, z } = street.lanes[lane].way;
+  return { x: x[1] - 1, z: (z[0] + z[1]) / 2 };
+}
 
 /** Where somebody should come out who comes from there. */
 export function exitPoint(exit: Exit): Point {

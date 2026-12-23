@@ -10,7 +10,19 @@ export function checkHouse(content: Content, report: Report): void {
   const span = list(steps(CELL, -30, 30), 2, 2);
   const roomIds = Object.keys(content.rooms);
   number(2.4, 5)(content.ceiling, 'ceiling', report);
-  object({ pavement: span, cobbles: span, farPavement: span, farFronts: number(5, 40), sideStreet: span })(content.street, 'street', report);
+  const metres = list(number(-40, 60), 2, 2);
+  const lane = object({ x: list(steps(CELL, -40, 60), 2, 2), z: span, arch: metres, way: object({ x: metres, z: metres }) });
+  object({
+    pavement: span, cobbles: span, farPavement: span, farFronts: number(5, 40), sideStreet: span, backLane: span,
+    lanes: object({ left: lane, right: lane, far_left: lane, far_right: lane }),
+  })(content.street, 'street', report);
+  for (const [id, { x, z, arch, way }] of Object.entries(content.street.lanes)) {
+    const at = `street.lanes.${id}`;
+    if (arch[0] < x[0] || arch[1] > x[1] || arch[1] - arch[0] < 1) report(`${at}.arch`, 'should be an opening of a metre or more in the wall at the end of the lane');
+    const wall = way.z[1] <= z[0] ? z[0] - way.z[1] : way.z[0] - z[1];
+    if (wall < 0.1 || wall > 0.5) report(`${at}.way`, 'does not begin behind the wall with the arch');
+    if (way.x[1] < x[1] + 2) report(`${at}.way`, 'does not turn far enough to hide anybody');
+  }
   keyed(
     object({
       name: text(24), x: span, z: span, use: oneOf(['sales', 'storage', 'either', 'outside']),

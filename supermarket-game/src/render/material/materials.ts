@@ -3,6 +3,7 @@ import {
   CustomBlending, DataArrayTexture, DoubleSide, GLSL3, Matrix4, OneFactor, OneMinusSrcAlphaFactor, RawShaderMaterial,
   Vector2, Vector3, Vector4, ZeroFactor, type CubeTexture, type Data3DTexture, type DepthTexture, type IUniform, type Texture,
 } from 'three';
+import { grains, street } from '../../data/index';
 import { CELL, UP } from '../light/scene';
 import type { Look } from '../look/look';
 import { swapLook } from '../look/swap';
@@ -26,6 +27,8 @@ export interface Variant {
   glass?: boolean;
   /** Seen from both sides, like leaves or a sheet of paper. */
   twoSided?: boolean;
+  /** The fronts across the street. The sun shines on them from our side, and they have a map of their own. */
+  across?: boolean;
   /** For the pictures of the sun: nothing but where it is. */
   depth?: boolean;
   /** Writes only the mark for the outline. For marked things of glass, which cannot do that themselves. */
@@ -51,7 +54,7 @@ export interface WorldUniforms {
   uSunMap: IUniform<DepthTexture | null>;
   uSunMaps: IUniform<Matrix4[]>;
   uSunTiles: IUniform<Vector4[]>;
-  uSunKeep: IUniform<Vector4>;
+  uSunKeep: IUniform<Float32Array>;
   uSunTexel: IUniform<Vector2>;
   /** What comes in through the front of the house, and where on it. */
   uSunFront: IUniform<Texture | null>;
@@ -73,7 +76,20 @@ export interface WorldUniforms {
   uEnvironmentMax: IUniform<Vector3>;
   uZenith: IUniform<Vector3>;
   uHorizon: IUniform<Vector3>;
+
+  /** Share of the light that a metre of air takes. */
+  uAir: IUniform<number>;
+  /** Of pavement and road: 0 dry, 1 after rain. */
+  uWet: IUniform<number>;
+  /** 0 a still day, 1 a gale. Moves what hangs loosely in the street. */
+  uWind: IUniform<number>;
+  /** Lamps and lit windows of the street, two rows each: see outdoorLamps() in shaders/light.ts. */
+  uLampCount: IUniform<number>;
+  uLamps: IUniform<Float32Array>;
 }
+
+/** So many lamps and lit windows can shine in the street at the same time. */
+export const LAMPS = 16;
 
 /** What a quality level decides about shaders. */
 export interface ShaderDetail {
@@ -114,9 +130,9 @@ export function createMaterials({ hasMultiDraw, first, detail: startDetail }: { 
     uSun: { value: new Vector3(0, 1, 0) },
     uSunColour: { value: new Vector3() },
     uSunMap: { value: null },
-    uSunMaps: { value: Array.from({ length: 4 }, () => new Matrix4()) },
-    uSunTiles: { value: Array.from({ length: 4 }, () => new Vector4()) },
-    uSunKeep: { value: new Vector4() },
+    uSunMaps: { value: Array.from({ length: 5 }, () => new Matrix4()) },
+    uSunTiles: { value: Array.from({ length: 5 }, () => new Vector4()) },
+    uSunKeep: { value: new Float32Array(5) },
     uSunTexel: { value: new Vector2() },
     uSunFront: { value: null },
     uSunFrontAt: { value: new Vector4() },
@@ -134,16 +150,21 @@ export function createMaterials({ hasMultiDraw, first, detail: startDetail }: { 
     uEnvironmentMax: { value: new Vector3(1, 1, 1) },
     uZenith: { value: new Vector3() },
     uHorizon: { value: new Vector3() },
+    uAir: { value: 0.0022 },
+    uWet: { value: 0 },
+    uWind: { value: 0.35 },
+    uLampCount: { value: 0 },
+    uLamps: { value: new Float32Array(LAMPS * 8) },
   };
 
   function write(material: RawShaderMaterial, variant: Variant): void {
-    const { batched, instanced, skinned, labels, glass, twoSided, depth, mark } = variant;
+    const { batched, instanced, skinned, labels, glass, twoSided, across, depth, mark } = variant;
     const flags: Record<string, boolean | undefined> = {
       BATCHED: batched, MULTI_DRAW: batched && hasMultiDraw, INSTANCED: instanced, SKINNED: skinned, LABELS: labels,
       GLASS: glass, TWO_SIDED: twoSided || glass, DEPTH: depth, MARK: mark, GLOSS: detail.gloss, SHAPES: look.silhouettes,
-      SHADES: look.shades !== undefined, SHELVED: instanced && labels && !depth && !mark,
+      SHADES: look.shades !== undefined, ACROSS: across, SHELVED: instanced && labels && !depth && !mark,
     };
-    material.defines = { INKS, SUN_TAPS: detail.sunTaps, SPLIT: SPLIT.toFixed(3) };
+    material.defines = { INKS, LAMPS, WEAR: grains.indexOf('wear'), FRONT: street.pavement[0].toFixed(2), CORNER: street.sideStreet[0].toFixed(2), SUN_TAPS: detail.sunTaps, SPLIT: SPLIT.toFixed(3) };
     for (const [name, isOn] of Object.entries(flags)) if (isOn) material.defines[name] = 1;
     material.vertexShader = vertexShader;
     material.fragmentShader = depth ? depthShader : mark ? markShader : fragmentShader(look.shade, look.shape);
