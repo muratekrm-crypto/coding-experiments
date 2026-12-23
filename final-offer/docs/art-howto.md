@@ -36,6 +36,7 @@ Everything is made of `Sheet`s (`types.ts`). One unit is one stage pixel, y poin
 | `cuts` | windows through which you see what is behind |
 | `melt` | `[x, y, r]`: here the sheet fades into the one below, ink and all |
 | `ink`, `edge` | weight of the contour (4), darkness toward the edge (1); `edge: 0` is flat paint |
+| `seed` | a number of your own, if one thing comes in several sizes and all must have the same skin |
 
 Several sheets in a list are glued together, back to front. The kit adds the wobble of the knife, veins, mottling, glow and shadow. Do not draw those.
 
