@@ -5,7 +5,7 @@ import { rng } from '../core/geo.js';
 // repeats without seams. rg = slope, b = height, a = spare noise.
 export function makeWaves(size = 256) {
   const R = rng(11), waves = [];
-  for (let i = 0; i < 72; i++) { const k = 1.5 + 34 * R() ** 1.7, th = (R() - 0.5) * 2.3 + (R() - 0.5) * 0.9, kx = Math.round(k * Math.cos(th)), ky = Math.round(k * Math.sin(th)), m = Math.hypot(kx, ky); if (!m) continue; waves.push([kx, ky, R() * 6.283, m ** -1.32 * Math.exp(-m * m / 1500) * Math.exp(-2.2 / (m * m)) * (0.6 + 0.8 * R())]); }
+  for (let i = 0; i < 72; i++) { const k = 1.5 + 34 * R() ** 1.7, th = (R() - 0.5) * (2.2 + 0.075 * k) + (R() - 0.5) * 0.9, kx = Math.round(k * Math.cos(th)), ky = Math.round(k * Math.sin(th)), m = Math.hypot(kx, ky); if (!m) continue; waves.push([kx, ky, R() * 6.283, m ** -1.32 * Math.exp(-m * m / 1500) * Math.exp(-2.2 / (m * m)) * (0.6 + 0.8 * R())]); }
   const n = size * size, sx = new Float32Array(n), sy = new Float32Array(n), h = new Float32Array(n), w = 2 * Math.PI / size;
   for (const [kx, ky, p, a] of waves) for (let y = 0, i = 0; y < size; y++) { const q = ky * y * w + p; for (let x = 0; x < size; x++, i++) { const t = q + kx * x * w, s = Math.sin(t), c = Math.cos(t); h[i] += a * s; sx[i] += a * kx * c; sy[i] += a * ky * c; } }
   let v = 0, hv = 0; for (let i = 0; i < n; i++) { v += sx[i] ** 2 + sy[i] ** 2; hv += h[i] ** 2; } v = Math.sqrt(v / n / 2); hv = Math.sqrt(hv / n);
@@ -44,7 +44,7 @@ vec3 shadeWater(vec3 rel,vec2 w,vec3 V,float dist,float shore,vec3 im,float sh,v
   if(ocean>0.) s+=wv(w,2300.,vec2(.93,.36),13.,.034*ocean,foot,var);
   vec3 N=normalize(vec3(-s.x,1.,-s.y)); float nv=max(dot(N,V),.012), sg=sqrt(var);
   float F=.02+.98*pow(1.-nv,5.*exp(-2.69*sg))/(1.+22.7*pow(sg,1.5));
-  vec3 R=reflect(-V,N); R.y=abs(R.y)+sg*.55*(1.-nv); R=normalize(R); vec3 refl=skyLum(R);
+  vec3 R=reflect(-V,N); R.y=abs(R.y)+sg*.55*(1.-nv); R=normalize(R); vec3 refl=skyMir(R);
   // sun glitter from the unresolved slope distribution
   vec3 Hh=normalize(V+uSunDir); float hn=max(dot(Hh,vec3(0.,1.,0.)),1e-3); vec2 hs=-Hh.xz/Hh.y-s; float v2=max(2.*var,2e-4);
   float D=exp(-dot(hs,hs)/v2)/(PI*v2*hn*hn*hn*hn), Fs=.02+.98*pow(1.-max(dot(V,Hh),0.),5.);

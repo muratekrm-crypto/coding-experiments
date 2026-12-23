@@ -16,7 +16,7 @@ export const windVec = (dir, kt) => [-Math.sin(dir * DEG) * kt * KT, Math.cos(di
 export class Air {
   constructor(engine) { this.e = engine; this.key = ''; this.w = WEATHER.acik; this.base = [0, 0]; this.t = 0; this.g = 0; this.lift = 0; this.lt = 0; this.dirS = 0; }
   set(key, over = {}) {
-    const w = this.w = { ...WEATHER[key], ...over }, e = this.e; this.key = key; this.base = windVec(...w.wind); e.atmo.setHaze(...w.haze); e.clouds.set({ cover: 0, fogTop: 0, ...w.cloud }); U.uWind.value.set(this.base[0], this.base[1]); U.uWave.value = w.wave; U.uWet.value = w.wet; e.atmo.overcast = w.over; e.atmo.dirty = true; if (e.sky.mat.uniforms.uCirrus) e.sky.mat.uniforms.uCirrus.value = w.cirrus;
+    const w = this.w = { ...WEATHER[key], ...over }, e = this.e; this.key = key; this.base = windVec(...w.wind); e.atmo.setHaze(...w.haze); e.clouds.set({ cover: 0, fogTop: 0, ...w.cloud }); U.uWind.value.set(this.base[0], this.base[1]); U.uWave.value = w.wave; U.uWet.value = w.wet; U.uOver.value = w.over; e.atmo.overcast = w.over; e.atmo.dirty = true; if (e.sky.mat.uniforms.uCirrus) e.sky.mat.uniforms.uCirrus.value = w.cirrus;
   }
   update(dt, f) { // slow parts once per frame
     this.t += dt; const t = this.t, w = this.w; this.g = (Math.sin(t * 0.61) + Math.sin(t * 0.37 + 1.3) + Math.sin(t * 1.13 + 4) * 0.6) / 2.6 * w.gust * KT; this.dirS = Math.sin(t * 0.21) * 0.06 * (1 + w.gust * 0.12); f.turb = w.turb * (0.8 + 0.35 * Math.sin(t * 0.13)); const [x, y, z] = f.pos, G = this.e.world.ground, d = 90, gx = (G(x + d, z) - G(x - d, z)) / (2 * d), gz = (G(x, z + d) - G(x, z - d)) / (2 * d), agl = Math.max(0, y - G(x, z)); this.lift = clamp((this.base[0] * gx + this.base[1] * gz) * Math.exp(-agl / 260) * 0.8, -5, 5); this.agl = agl;

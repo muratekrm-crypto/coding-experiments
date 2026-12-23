@@ -51,7 +51,7 @@ void main(){
 
 export class Trees {
   constructor(engine) {
-    this.e = engine; const q = engine.q, r = engine.renderer; this.st = new BlockStore(r, q.treeRows, 2, 9); this.pend = new Set(); this.failed = new Map(); this.far = q.treeDist;
+    this.e = engine; const q = engine.q, r = engine.renderer; this.st = new BlockStore(r, q.treeRows, 2, 9); this.pend = new Set(); this.failed = new Map();
     const mips = treeAtlas(), t = this.tex = new THREE.DataTexture(mips[0].data, mips[0].width, mips[0].height, THREE.RGBAFormat); t.mipmaps = mips; t.generateMipmaps = false; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true;
     const uni = env({ tData: this.st.uniform, tAtlas: { value: t }, tClip: U.tClip, uClip: U.uClip, uFar: this.uFar = { value: q.treeDist } }), a2c = q.samples > 0;
     const M = sh => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: uni, vertexShader: VERT, fragmentShader: FRAG, defines: sh ? { SHADOW: 1 } : a2c ? { A2C: 1 } : {}, side: THREE.DoubleSide, alphaToCoverage: !sh && a2c });
@@ -60,6 +60,7 @@ export class Trees {
     this.mesh = this.st.view(g, M(false), max); this.mesh.renderOrder = 4; this.mesh.name = 'trees'; engine.scene.add(this.mesh); this.sh = []; const sm = M(true);
     for (const c of engine.shadows.c) if (c.i === 1 || (c.i === 2 && q.samples > 0)) { const m = this.sh[c.i] = this.st.view(g, sm, max); c.scene.add(m); }
   }
+  get far() { return this.e.q.treeDist; }
   get pendingCount() { return this.pend.size; }
   stream(pos) {
     if (this.pend.size) return; const { x, z } = pos; let best = null, bd = this.far + 400; const D = (fx, fz) => Math.hypot(Math.max(fx * 8192 - x, 0, x - fx * 8192 - 8192), Math.max(fz * 8192 - z, 0, z - fz * 8192 - 8192));

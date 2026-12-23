@@ -16,14 +16,14 @@ import { store } from './store.js';
 import { clamp, wrapPi, DEG, FT, KT, damp } from '../core/geo.js';
 import { abs } from '../core/worker.js';
 import { load } from '../core/net.js';
-import { Tuner } from '../core/quality.js';
+import { Tuner, choose } from '../core/quality.js';
 
 const $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms)), nextFrame = () => new Promise(requestAnimationFrame);
 const HITS = [[0, 0, -2.3], [0, 0.6, 5], [-5.3, 0.95, 0], [5.3, 0.95, 0], [0, 0.9, 0]], CRASH = { bina: 'Binaya çarptın', 'köprü': 'Köprüye çarptın', gemi: 'Gemiye çarptın', 'yolcu uçağı': 'Yolcu uçağına çarptın' };
 const nf = new Intl.NumberFormat('tr-TR'), Q1 = new THREE.Quaternion();
 
 class Game {
-  constructor() { this.state = 'boot'; this.sound = new Sound(); this.hour = 10.2; this.weather = 'acik'; this.over = null; this.time = 0; this.mission = null; this.run = null; this.target = null; this.markerNow = null; this.trail = []; this.vit = { on: false, a: 0 }; this.perf = new Tuner(k => { this.engine.dyn = k; }, ms => this.ease(ms)); }
+  constructor() { this.state = 'boot'; this.sound = new Sound(); this.hour = 10.2; this.weather = 'acik'; this.over = null; this.time = 0; this.mission = null; this.run = null; this.target = null; this.markerNow = null; this.trail = []; this.vit = { on: false, a: 0 }; this.perf = new Tuner((k, d) => { const e = this.engine; e.dyn = k; if (e.d !== d) e.detail(d); }); }
   get flying() { return this.state === 'fly'; }
   get live() { return this.state === 'fly'; }
   get metric() { return store.get('units') === 'metrik'; }
@@ -33,8 +33,8 @@ class Game {
     const bar = $('load-b'), txt = $('load-t'); let shown = 0; const chart = await this.loadImage('data/chart.webp').catch(() => null); this.chartImg = chart; const lc = new Chart($('load-c'), chart), path = [[3300, 17900], [5600, 15200], [7600, 10600], [6500, 4300], [4100, -1500], [900, -4350], [-2800, -4750], [-5159, -4412]], len = [0]; for (let i = 1; i < path.length; i++) len.push(len[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
     const at = k => { const s = k * len[len.length - 1]; let i = 1; while (i < len.length - 1 && len[i] < s) i++; const f = (s - len[i - 1]) / (len[i] - len[i - 1]), a = path[i - 1], b = path[i]; return { x: a[0] + (b[0] - a[0]) * f, z: a[1] + (b[1] - a[1]) * f, hdg: Math.atan2(b[0] - a[0], -(b[1] - a[1])), i }; };
     const paint = k => { const p = at(k); lc.cx = 1200; lc.cz = 6000; lc.span = 34000; if (lc.size()) lc.limit(); lc.plane = p; lc.trail = [...path.slice(0, p.i).flat(), p.x, p.z]; lc.draw(); }; const step = (k, label) => { shown = Math.max(shown, k); bar.style.transform = `scaleX(${shown})`; if (label) txt.textContent = label; paint(shown); }; this.loadStep = step; document.fonts?.ready.then(() => { if (this.state === 'boot') paint(shown); }); step(0.03, 'Arazi yükleniyor');
-    let q = store.get('quality'); const url = new URLSearchParams(location.search); if (url.get('q')) q = url.get('q'); if (q === 'auto' && store.get('autoQ')) q = store.get('autoQ');
-    const e = this.engine = new Engine($('view'), q); if (url.get('scale')) { e.q.scale = +url.get('scale'); this.fixed = true; } this.autoQuality = store.get('quality') === 'auto'; $('view').addEventListener('webglcontextlost', ev => { ev.preventDefault(); this.fatal('Ekran kartı bağlantısı koptu. Sayfayı yenileyince oyun yeniden açılır.'); }); this.pace(24);
+    const url = new URLSearchParams(location.search), q = url.get('q') || store.get('quality');
+    const e = this.engine = new Engine($('view'), q, store.get('tuned'), this.alive()); if (url.get('scale')) { e.q.scale = +url.get('scale'); this.fixed = true; } else { e.resize(); this.perf.plan(e.full, e.can.now * 1e6, e.can); this.perf.stuck = () => this.pace(); e.onsize = () => this.perf.fit(e.full); } $('view').addEventListener('webglcontextlost', ev => { ev.preventDefault(); if (!document.hidden && performance.now() - this.since > 10000) this.weaker(); this.fatal('Ekran kartı bağlantısı koptu. Sayfayı yenileyince oyun yeniden açılır.'); }); this.pace(24);
     const names = { Arazi: 'Arazi yükleniyor', 'Şehir': 'Şehir kuruluyor' }; await e.load((k, l) => step(0.03 + 0.42 * k, names[l] || l)); await nextFrame(); let n = 0; const W = { 'Köprüler': 'Köprüler geriliyor', 'Simge yapılar': 'Kuleler dikiliyor', 'Havaalanları': 'Pist çizgileri boyanıyor', Trafik: 'Trafik salınıyor', Yollar: 'Sokak lambaları takılıyor' }; await buildWorld(e, l => step(0.45 + 0.04 * ++n, W[l])); this.world = e.world; await nextFrame();
     const w = this.world; this.air = new Air(e); const f = this.f = new Flight({ ground: w.surface, water: (x, z, y) => w.surface(x, z, y) < 0.4 && w.ground(x, z) < 0.4, wind: (x, y, z, o) => this.air.wind(x, y, z, o), soft: (x, z) => !this.paved(x, z) }); try { await Promise.race([Promise.all(['600 20px "Barlow Semi Condensed"', '700 20px "Barlow Condensed"'].map(f => document.fonts.load(f, 'ABÇĞİ 0123'))), wait(1500)]); } catch { } // the gauges are painted with these
     this.model = e.add(new PlaneModel(e, w)); this.rig = new Rig(e, this.model); this.puffs = new Puffs(e); this.rain = new Rain(e); w.jets.player = f;
@@ -44,7 +44,15 @@ class Game {
     while (performance.now() - t0 < 25000) { await wait(120); const b = e.busy(); most = Math.max(most, b); step(0.72 + 0.27 * (1 - b / most), 'Körfez beliriyor'); if (!b && performance.now() - t0 > 900) break; } step(1, 'Hazır'); await wait(150); e.warm = false; this.state = 'menu'; this.menu.open('serbest'); this.frameMenu(); $('load').classList.add('gone'); setTimeout(() => $('load').remove(), 900); this.perf.n = 0; this.restore();
   }
   loadImage(u) { return load(abs(u), 3).then(r => r.blob()).then(b => createImageBitmap(b)); }
-  fatal(msg) { this.state = 'dead'; let l = $('load'); if (!l) { l = document.createElement('div'); l.id = 'load'; l.className = 'load'; document.body.append(l); } l.classList.remove('gone'); l.innerHTML = '<div class="load-box"><h1>Körfez Pilotu</h1><p></p><button type="button" class="btn main">Yenile</button></div>'; l.querySelector('p').textContent = msg; l.querySelector('button').onclick = () => location.reload(); }
+  // A page that ends without a goodbye and is opened again at once was most likely stopped for its memory. While the game is in
+  // view it leaves a mark every few seconds; a fresh one at the start means just that, and the game then asks for less for three days.
+  alive() {
+    if (Date.now() - (store.get('alive') || 0) < 20000) this.weaker(); const mark = () => { if (!document.hidden && this.state !== 'dead') store.set('alive', Date.now()); }, bye = () => store.set('alive', 0); this.since = performance.now(); mark(); setInterval(mark, 4000);
+    addEventListener('pagehide', bye); addEventListener('pageshow', mark); document.addEventListener('visibilitychange', () => { this.since = performance.now(); if (document.hidden) bye(); else mark(); }); return this.fragile;
+  }
+  get fragile() { const f = store.get('fragile'); return f && Date.now() - f.t < 2592e5 ? f.n : 0; }
+  weaker() { store.set('fragile', { t: Date.now(), n: this.fragile + 1 }); }
+  fatal(msg) { this.state = 'dead'; store.set('alive', 0); let l = $('load'); if (!l) { l = document.createElement('div'); l.id = 'load'; l.className = 'load'; document.body.append(l); } l.classList.remove('gone'); l.innerHTML = '<div class="load-box"><h1>Körfez Pilotu</h1><p></p><button type="button" class="btn main">Yenile</button></div>'; l.querySelector('p').textContent = msg; l.querySelector('button').onclick = () => location.reload(); }
   paved(x, z) { for (const r of this.world.airports.runways) { const [s, t] = onRunway(r, x, z); if (s > -120 && s < r.len + 120 && Math.abs(t) < r.w / 2 + 6) return true; if (Math.abs(s - r.len / 2) < r.len / 2 + 900 && Math.abs(t) < 1400) return true; } return false; }
 
   bind() {
@@ -132,7 +140,7 @@ class Game {
 
   loop(now) {
     if (this.state === 'dead') return; requestAnimationFrame(t => this.loop(t)); const raw = (now - this.last) / 1000; if (document.hidden || this.idle) { this.last = now; return; } const still = this.state === 'pause' || this.state === 'map' || this.state === 'result'; if (still && raw < 0.07 && this.state !== 'result') return; this.last = now; const dt = clamp(raw, 0, 0.1), e = this.engine, f = this.f, S = this.state, fly = S === 'fly'; if ((fly || S === 'menu') && !this.fixed) this.perf.frame(raw);
-    this.input.update(fly ? dt : 0); if (fly) { this.time += dt; this.air.update(dt, f); const g = this.guide(); if (f.ap.on && g && !this.back) { f.ap.hdg = Math.atan2(g.x - f.pos[0], -(g.z - f.pos[2])); if (g.y && this.run) f.ap.alt = damp(f.ap.alt, Math.max(g.y + 120, 260), 0.2, dt); } f.update(dt); this.collide(); this.events(); if (this.state === 'fly') { this.run?.update(dt); this.edge(dt); } this.nav(); if ((this.trT = (this.trT || 0) - dt) < 0) { this.trT = 1.2; this.trail.push(f.pos[0], f.pos[2]); if (this.trail.length > 4000) this.trail.splice(0, 400); } }
+    this.input.update(fly ? dt : 0); if (fly) { this.time += dt; this.air.update(dt, f); const g = this.guide(); if (f.ap.on && g && !this.back) { f.ap.hdg = Math.atan2(g.x - f.pos[0], -(g.z - f.pos[2])); if (g.y && this.run) f.ap.alt = damp(f.ap.alt, Math.max(g.y + 120, 260), 0.2, dt); } f.update(dt); this.collide(); this.events(); if (this.state === 'fly') { this.run?.update(dt); this.edge(dt); } this.nav(); if ((this.trT = (this.trT || 0) - dt) < 0) { this.trT = 1.2; this.trail.push(f.pos[0], f.pos[2]); if (this.trail.length > 4000) this.trail.splice(0, 400); if (this.trail.length % 24 === 0) this.remember(); } }
     else if (S === 'result' && this.run && !f.crashed) { f.ctl.thr = this.landing ? 0 : f.ctl.thr; f.ctl.brake = this.landing ? 1 : 0; f.ctl.ail = f.ctl.ele = f.ctl.rud = 0; if (!f.onGround && !f.ap.on && !f.failed) { f.ap.on = true; f.ap.alt = Math.max(f.pos[1], 200); f.ap.hdg = f.hdg; } this.air.update(dt, f); f.update(dt); f.events.length = 0; if (f.crashed) f.crashed = null; }
     else if (S === 'result' && this.wreck) this.drift(dt); else if (S === 'crash') { const w = this.wreck; w.t += dt; this.drift(dt); if (w.t > 2.6) { this.state = 'result'; if (w.soft && this.mission?.id === 'motor') { const rec = store.record('motor', 40, 'bronz'); this.menu.result({ title: 'Suya indin', text: 'Uçak battı ama yumuşak indin, herkes botta. Bu da sayılır.', medal: 'bronz', rows: [], record: rec }); } else this.menu.result({ title: w.why, text: this.mission ? 'Görev burada bitti.' : 'Uçuş burada bitti.', fail: true, rows: [['Süre', Math.floor(this.time / 60) + ' dk ' + Math.floor(this.time % 60) + ' sn']] }); this.frameMenu('.sheet .box'); } }
     if (this.vit.on) this.vitrin(S === 'menu' || S === 'warm' || S === 'wait' ? dt : 0); this.markerNow = fly ? this.run?.marker || this.target && { ...this.target, y: this.world.ground(this.target.x, this.target.z) + 30 } || null : null;
@@ -142,9 +150,10 @@ class Game {
   }
   // the screen's own pace, from a few frames in which nothing is drawn
   async pace(n = 9) { const a = []; this.idle = true; let t0 = await nextFrame(); while (a.length < n) { const t = await nextFrame(); a.push(t - t0); t0 = t; } this.idle = false; this.last = t0; if (!this.fixed) this.perf.pace(a.sort((x, y) => x - y)[n >> 2]); }
-  // less detail, once; a really slow machine also starts one preset lower next time
-  ease(ms) { const o = ['low', 'medium', 'high', 'ultra'], k = o.indexOf(this.engine.qname); if (!this.autoQuality || this.eased) return; this.eased = true; this.lighten(); if (ms > 36 && k > 0) store.set('autoQ', o[k - 1]); }
-  lighten() { const q = this.engine.q; q.treeDist *= 0.6; q.nearCity *= 0.65; q.farCity *= 0.7; q.nearShadow *= 0.5; q.lights *= 0.7; this.engine.shadows.every = [1, 3, 6, 18]; }
+  // another quality without starting over, if this session has room for it
+  regrade(name) { const e = this.engine, can = choose(name, e.gpu, e.touch, navigator.deviceMemory); if (can.top > e.room || this.fixed) return false; e.can = can; e.full = 0; e.resize(); this.perf.plan(e.full, can.now * 1e6, can); return true; }
+  // what the tuner found, for the next visit
+  remember() { const e = this.engine, p = this.perf; if (!this.fixed && !p.trial && store.get('quality') === 'auto') store.set('tuned', { gpu: e.gpu, mp: +(p.pixels / 1e6).toFixed(2), d: p.d }); }
   restore() { try { const h = window.claude?.hot; if (h?.data?.start) { const s = STARTS.find(q => q.id === h.data.start); if (s) this.menu.pick(s, true); } h?.dispose?.(d => { d.start = this.menu.start.id; }); } catch { /* no hot reload here */ } }
 }
 const g = window.game = new Game(); window.THREE = THREE; window.U = U;

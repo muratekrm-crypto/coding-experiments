@@ -44,7 +44,7 @@ export class PlaneModel {
     e.focus = this.pos; this.disc.renderOrder = v.subVectors(cam, this.pos).applyQuaternion(t3.copy(this.quat).invert()).z > -2.4 ? 29 : 31;
     this.blob.visible = agl < 9; if (this.blob.visible) { const gy = f.env.ground(this.pos.x, this.pos.z, this.pos.y); this.blob.position.set(this.pos.x - cam.x, gy - cam.y, this.pos.z - cam.z); this.blob.rotation.y = -f.hdg; }
     // lamps
-    const A = this.lamps.g.attributes, p = A.position.array, a = A.aPar.array, d = A.aDir.array; this.lampAt.forEach((q, i) => { this.toWorld(q, v); v.toArray(p, i * 3); const on = i < 3 ? this.lights.nav : i === 3 ? this.lights.strobe : i < 6 ? flash : this.lights.land; a[i * 4] = on ? [0.05, 0.05, 0.04, 0.5, 9, 9, 24][i] : 0; });
+    const A = this.lamps.g.attributes, p = A.position.array, a = A.aPar.array, d = A.aDir.array; this.lampAt.forEach((q, i) => { this.toWorld(q, v); v.toArray(p, i * 3); const on = i < 3 ? this.lights.nav : i === 3 ? this.lights.strobe : i < 6 ? flash : this.lights.land; a[i * 4] = on ? [0.005, 0.005, 0.004, 0.025, 1.6, 1.6, 24][i] * (i === 6 ? 1 : 0.12 + 0.88 * night) : 0; }); // by day the lamps only just show
     const L = e.terrain.u.uLL.value; v.set(0.10, -0.085, -1).normalize().applyQuaternion(this.quat); d[24] = v.x; d[25] = v.y; d[26] = v.z; L[1].set(v.x, v.y, v.z, 0); this.toWorld([-3, 0.93, -0.5], v); L[0].set(v.x, v.y, v.z, this.lights.land && agl < 400 ? 42 : 0); A.position.needsUpdate = A.aPar.needsUpdate = A.aDir.needsUpdate = true;
     if (this.cockpit) for (const i of [0, 1, 2, 4, 5, 6]) a[i * 4] *= i > 3 && i < 6 ? 0.0 : 0; this.gauges.update(dt, f, this, night);
   }

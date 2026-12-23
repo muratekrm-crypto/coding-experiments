@@ -20,7 +20,7 @@ const CAR_FRAG = SURFACE + /* glsl */`in vec3 vRel,vN; in vec4 vC; out vec4 o; v
 #ifdef SHADOW
 o=vec4(1.);
 #else
-vec3 n=normalize(vN),V=-normalize(vRel); float sh=sunShadow(vRel,n)*cloudShade(vRel); vec3 c=vC.rgb*(uSunCol/PI*max(dot(n,uSunDir),0.)*sh+skyIrr(n)); float F=.04+.96*pow(1.-max(dot(n,V),0.),5.); c+=skyLum(reflect(-V,n))*F*.6; vec3 h=normalize(V+uSunDir); c+=uSunCol*sh*pow(max(dot(n,h),0.),180.)*1.6; c+=vC.rgb*vec3(1.,.75,.45)*uNight*.012; o=vec4(aerial(c,vRel),1.);
+vec3 n=normalize(vN),V=-normalize(vRel); float sh=sunShadow(vRel,n)*cloudShade(vRel); vec3 c=vC.rgb*(uSunCol/PI*max(dot(n,uSunDir),0.)*sh+skyIrr(n)); float F=.04+.96*pow(1.-max(dot(n,V),0.),5.); c+=skyMir(reflect(-V,n))*F*.6; vec3 h=normalize(V+uSunDir); c+=uSunCol*sh*pow(max(dot(n,h),0.),180.)*1.6; c+=vC.rgb*vec3(1.,.75,.45)*uNight*.012; o=vec4(aerial(c,vRel),1.);
 #endif
 }`;
 

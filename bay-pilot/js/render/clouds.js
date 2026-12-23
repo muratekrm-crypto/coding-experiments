@@ -2,6 +2,7 @@ import * as THREE from '../../vendor/three.min.js';
 import { U, env } from './uniforms.js';
 import { SURFACE } from './glsl.js';
 import { fsMaterial, runPass, rt } from './pass.js';
+import { AO_GLSL } from './ao.js';
 import { clamp, smooth, lerp } from '../core/geo.js';
 
 // Volumetric weather: a slab of cumulus or stratus, and the marine fog that
@@ -73,16 +74,34 @@ void main(){
   float D=ws>1e-3?wd/ws:min(far,40000.); vec4 cur=vec4(L,T);
   // reproject last frame at the clouds' own distance
   vec3 rp=rd*D+uPc; vec4 cp=uPrev*vec4(rp,1.); vec2 pv=cp.xy/cp.w*.5+.5; float w=.90; if(uReset>.5||cp.w<=0.||any(lessThan(pv,vec2(0.)))||any(greaterThan(pv,vec2(1.)))) w=0.;
-  if(w>0.){ vec4 h=textureLod(tHist,pv,0.); float hd=textureLod(tHistD,pv,0.).r,fd=min(far,6e4)/6e4; w*=smoothstep(.35,.05,abs(hd-fd)/max(fd,.004)); vec4 dv=abs(h-cur); h=mix(h,clamp(h,cur-vec4(vec3(max(cur.r,.02)*1.6),.5),cur+vec4(vec3(max(cur.r,.02)*1.6),.5)),.6); cur=mix(cur,h,w); }
-  o=cur; o1=vec4(min(far,6e4)/6e4,0.,0.,1.);
+  if(w>0.){ vec4 h=textureLod(tHist,pv,0.); float hd=textureLod(tHistD,pv,0.).r,fd=min(far,6e4)/6e4; w*=smoothstep(.35,.05,abs(hd-fd)/max(fd,.004)); cur=mix(cur,h,w); }
+  o=cur; o1=vec4(min(far,6e4)/6e4,min(D,6e4)/6e4,0.,1.);
 }`;
-const COMP = /* glsl */`
-in vec2 vUv; out vec4 o; uniform sampler2D tMain,tCl,tClD,tDepth; uniform vec4 uProjZ; uniform vec2 uLo;
+// evens out the grain of the marching over the nearest neighbours
+const SOFT = /* glsl */`in vec2 vUv; out vec4 o; uniform sampler2D tCl,tClD; void main(){
+  ivec2 p=ivec2(gl_FragCoord.xy),m=textureSize(tCl,0)-1; float d=texelFetch(tClD,p,0).r,ws=0.; vec4 s=vec4(0.);
+  for(int j=-1;j<=1;j++) for(int i=-1;i<=1;i++){ ivec2 q=clamp(p+ivec2(i,j),ivec2(0),m); float w=float((2-abs(i))*(2-abs(j)))/(1.+30.*abs(texelFetch(tClD,q,0).r-d)/max(d,.002)); s+=texelFetch(tCl,q,0)*w; ws+=w; }
+  o=s/ws; }`;
+const COMP = AO_GLSL + /* glsl */`
+in vec2 vUv; out vec4 o; uniform sampler2D tMain,tCl,tClD,tDepth; uniform vec4 uProjZ; uniform vec2 uLo,uPx;
+// distance along the view: -1 for the cockpit, 6e4 for the sky
+float away(vec2 u){ float zb=textureLod(tDepth,u,0.).r; bool rev=uProjZ.z>.5; if(rev?zb>uProjZ.w:zb<uProjZ.w) return -1.; if(rev?zb<=1e-7:zb>=.9999999) return 6e4; float z=uProjZ.y/((rev?zb:zb*2.-1.)+uProjZ.x); return z<0.?6e4:min(z,6e4); }
+vec3 seen(vec2 u){ return min(max(textureLod(tMain,u,0.).rgb,vec3(0.)),vec3(6e4)); }
+// cloud and fog between the eye and a surface at z, from the four nearest points of the small picture
+vec4 air(vec2 u,float z){
+  float fd=z/6e4,ws=0.; vec2 g=u*uLo-.5,i=floor(g),f=g-i; vec4 s=vec4(0.);
+  for(int k=0;k<4;k++){ vec2 e=vec2(k&1,k>>1); ivec2 q=clamp(ivec2(i+e),ivec2(0),ivec2(uLo)-1); vec2 d=texelFetch(tClD,q,0).rg; float w=((k&1)==1?f.x:1.-f.x)*(k>1?f.y:1.-f.y)+1e-3; w/=1e-3+abs(d.r-fd)/max(fd,.002); vec4 a=texelFetch(tCl,q,0);
+    if(d.r>fd*1.15) a=mix(vec4(0.,0.,0.,1.),a,smoothstep(.4,1.,fd/max(d.g,1e-6))); // that ray went on behind this surface: only what lies in front counts
+    s+=a*w; ws+=w; }
+  return s/ws;
+}
 void main(){
-  vec3 c=textureLod(tMain,vUv,0.).rgb; float zb=textureLod(tDepth,vUv,0.).r; bool pit=uProjZ.z>.5?zb>uProjZ.w:zb<uProjZ.w; if(pit){ o=vec4(c,1.); return; }
-  float ndc=uProjZ.z>.5?zb:zb*2.-1.,far=uProjZ.y/(ndc+uProjZ.x); bool sky=uProjZ.z>.5?zb<=1e-7:zb>=.9999999; float fd=(sky||far<0.)?1.:min(far,6e4)/6e4;
-  vec2 g=vUv*uLo-.5,i=floor(g),f=g-i; vec4 s=vec4(0.); float ws=0.; for(int k=0;k<4;k++){ vec2 e=vec2(k&1,k>>1); ivec2 q=clamp(ivec2(i+e),ivec2(0),ivec2(uLo)-1); float w=(k%2==1?f.x:1.-f.x)*(k>1?f.y:1.-f.y)+1e-3; float d=texelFetch(tClD,q,0).r; w*=1./(1e-3+abs(d-fd)/max(fd,.002)); s+=texelFetch(tCl,q,0)*w; ws+=w; } s/=ws;
-  o=vec4(c*s.a+s.rgb,1.);
+  vec3 c=seen(vUv); float z=away(vUv); if(z<0.){ o=vec4(c,1.); return; } if(uAO.z>0.&&z<6e4) c=corner(c,vUv,z);
+  vec4 a=air(vUv,z); c=c*a.a+a.rgb;
+  // outlines were smoothed before the fog came in, so those that stand against it need it once more
+  float n[4],lo=z,hi=z; vec2 e[4]=vec2[4](vec2(uPx.x,0.),vec2(-uPx.x,0.),vec2(0.,uPx.y),vec2(0.,-uPx.y)); for(int k=0;k<4;k++){ n[k]=away(vUv+e[k]); if(n[k]<0.) n[k]=z; lo=min(lo,n[k]); hi=max(hi,n[k]); }
+  if(hi>lo*1.12){ vec3 s=vec3(0.); float m=0.; for(int k=0;k<4;k++){ vec4 b=air(vUv+e[k],n[k]); s+=seen(vUv+e[k])*b.a+b.rgb; m=max(m,abs(b.a-a.a)); } c=mix(c,s*.25,.56*smoothstep(.06,.3,m)); }
+  o=vec4(c,1.);
 }`;
 // r: light through the clouds, g: light through the fog (only for things inside it)
 const SHADE = SURFACE + DENS + /* glsl */`in vec2 vUv; out vec4 o; uniform vec4 uC; void main(){
@@ -97,7 +116,8 @@ export class Clouds {
     this.fogTex = new THREE.DataTexture(new Uint8Array(4), 1, 1); this.fogTex.needsUpdate = true; const V = () => ({ value: new THREE.Vector4() }), V3 = () => ({ value: new THREE.Vector3() });
     const d = this.d = { tN3: { value: x }, tFog: { value: this.fogTex }, uCl: V(), uCl2: V(), uFogP: V(), uFogB: V(), uCw: V3(), uFw: V3() };
     this.mM = fsMaterial('', {}); this.mM = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: this.mM.vertexShader, fragmentShader: MARCH, depthTest: false, depthWrite: false, uniforms: env({ ...d, uFarZ: { value: 0 }, tDepth: { value: null }, tHist: { value: null }, tHistD: { value: null }, uRX: U.uRX, uRY: U.uRY, uRZ: U.uRZ, uPc: V3(), uProjZ: U.uProjZ, uMR: V(), uPrev: { value: new THREE.Matrix4() }, uSteps: { value: q.cloudSteps }, uFrame: { value: 0 }, uReset: { value: 1 } }) });
-    this.mC = fsMaterial(COMP, { tMain: { value: null }, tCl: { value: null }, tClD: { value: null }, tDepth: { value: null }, uProjZ: U.uProjZ, uLo: { value: new THREE.Vector2() } });
+    this.mC = fsMaterial(COMP, { tMain: { value: null }, tCl: { value: null }, tClD: { value: null }, tDepth: { value: null }, uProjZ: U.uProjZ, uLo: { value: new THREE.Vector2() }, uPx: { value: new THREE.Vector2() }, ...engine.corners.out });
+    this.mF = fsMaterial(SOFT, { tCl: { value: null }, tClD: { value: null } });
     this.mS = new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: this.mC.vertexShader, fragmentShader: SHADE, depthTest: false, depthWrite: false, uniforms: env({ ...d, uFarZ: { value: 0 }, uC: V() }) });
     this.sh = rt(256, 256, { type: THREE.UnsignedByteType }); this.blank = engine.white; this.f = 0; this.prev = new THREE.Matrix4(); this.pp = new THREE.Vector3(); this.reset = 3; this.shN = 0; this.on = false;
   }
@@ -120,11 +140,11 @@ export class Clouds {
   render(e, dt) {
     const r = e.renderer, p = this.p, pipe = e.pipe, d = this.d, w = U.uWind.value; if (!this.active) { e.mComp.uniforms.t.value = pipe.main.texture; runPass(r, e.mComp, pipe.comp); U.uCloudShadow.value.w = 0; if (e.world?.lights) e.world.lights.cloud.value = e.white; this.reset = 3; return; }
     this.noise(); d.uCw.value.x -= w.x * dt * 1.6; d.uCw.value.z -= w.y * dt * 1.6; d.uCw.value.y -= dt * 0.7; d.uFw.value.x -= dt * 5.5; d.uFw.value.z -= dt * 0.8; d.uFw.value.y -= dt * 0.9; d.uCl.value.set(p.base, p.top, p.cover, p.dens); d.uCl2.value.set(p.cell, p.stratus, p.detail, 0); d.uFogP.value.set(p.fogTop, p.fogDens, p.billow, p.fogTop > 0 ? 1 : 0); if (this.fogB) d.uFogB.value.set(this.fogB[0], this.fogB[1], 1 / this.fogB[2], 0);
-    const lw = Math.max(8, Math.round(pipe.w / e.q.cloudDiv)), lh = Math.max(8, Math.round(pipe.h / e.q.cloudDiv)); if (!this.hist || this.hist[0].width !== lw || this.hist[0].height !== lh) { this.hist?.forEach(t => t.dispose()); this.hist = [0, 1].map(() => { const t = new THREE.WebGLRenderTarget(lw, lh, { count: 2, type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }); return t; }); this.reset = 3; }
+    const lw = Math.max(8, Math.round(pipe.w / e.q.cloudDiv)), lh = Math.max(8, Math.round(pipe.h / e.q.cloudDiv)); if (!this.hist || this.hist[0].width !== lw || this.hist[0].height !== lh) { this.hist?.forEach(t => t.dispose()); this.hist = [0, 1].map(() => { const t = new THREE.WebGLRenderTarget(lw, lh, { count: 2, type: THREE.HalfFloatType, format: THREE.RGBAFormat, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }); return t; }); this.soft?.dispose(); this.soft = rt(lw, lh); this.reset = 3; }
     const a = this.hist[this.f & 1], b = this.hist[(this.f + 1) & 1], u = this.mM.uniforms; this.f++; const cam = e.pos;
     u.tDepth.value = pipe.depth; u.tHist.value = a.textures[0]; u.tHistD.value = a.textures[1]; u.uPc.value.subVectors(cam, this.pp); if (u.uPc.value.length() > 400) this.reset = 2; u.uPrev.value.copy(this.prev); u.uFrame.value = this.f % 64; u.uReset.value = this.reset > 0 ? 1 : 0; u.uSteps.value = e.q.cloudSteps; if (this.reset > 0) this.reset--;
-    runPass(r, this.mM, b); this.prev.multiplyMatrices(e.cam.projectionMatrix, e.cam.matrixWorldInverse); this.pp.copy(cam);
-    const c = this.mC.uniforms; c.tMain.value = pipe.main.texture; c.tCl.value = b.textures[0]; c.tClD.value = b.textures[1]; c.tDepth.value = pipe.depth; c.uLo.value.set(lw, lh); runPass(r, this.mC, pipe.comp); if (e.world?.lights) e.world.lights.cloud.value = b.textures[0];
+    runPass(r, this.mM, b); this.mF.uniforms.tCl.value = b.textures[0]; this.mF.uniforms.tClD.value = b.textures[1]; runPass(r, this.mF, this.soft); this.prev.multiplyMatrices(e.cam.projectionMatrix, e.cam.matrixWorldInverse); this.pp.copy(cam);
+    const c = this.mC.uniforms; c.tMain.value = pipe.main.texture; c.tCl.value = this.soft.texture; c.tClD.value = b.textures[1]; c.tDepth.value = pipe.depth; c.uLo.value.set(lw, lh); c.uPx.value.set(1 / pipe.w, 1 / pipe.h); runPass(r, this.mC, pipe.comp); if (e.world?.lights) e.world.lights.cloud.value = this.soft.texture;
     if (this.shN-- <= 0) { this.shN = 5; const S = 46000, q = 2 * S / 256, sx = Math.round(cam.x / q) * q, sz = Math.round(cam.z / q) * q; this.mS.uniforms.uC.value.set(sx, sz, 2 * S * 0.5, 0); runPass(r, this.mS, this.sh); U.tCloudShadow.value = this.sh.texture; U.uCloudShadow.value.set(sx, sz, 1 / S, U.uSunDir.value.y > 0.03 ? 1 : 0); U.uFogTop.value = p.fogTop > 0 ? p.fogTop : -1; }
     r.setRenderTarget(null);
   }

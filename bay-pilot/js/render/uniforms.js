@@ -14,6 +14,7 @@ export const U = {
   uWave: { value: 0.35 },                                   // sea state 0..1
   uHaze: { value: new THREE.Vector4(1, 0, 0.3, 0) },        // mie scale, marine haze per km, its scale height km
   uWet: { value: 0 },
+  uOver: { value: 0 },                                      // how much of the sky a closed cloud ceiling hides
   tSky: { value: null },
   tTrans: { value: null },
   tNoise: { value: null },                                  // tiling RGBA value noise
@@ -45,6 +46,6 @@ export const U = {
 };
 U.tGlow.value.needsUpdate = true;
 export const pick = (...names) => { const o = {}; for (const n of names) o[n] = U[n]; return o; };
-export const ENV = ['uCam', 'uTime', 'uSunDir', 'uSunCol', 'uSunTrue', 'uMoonDir', 'uSH', 'uNight', 'uHaze', 'uWet', 'tSky', 'tNoise', 'uCurve', 'uWind',
+export const ENV = ['uCam', 'uTime', 'uSunDir', 'uSunCol', 'uSunTrue', 'uMoonDir', 'uSH', 'uNight', 'uHaze', 'uWet', 'uOver', 'tSky', 'tNoise', 'uCurve', 'uWind',
   'tShadow', 'uShadowM', 'uShadowR', 'uShadowTexel', 'uShadowOn', 'uShadowRes', 'tCloudShadow', 'uCloudShadow', 'uFogTop'];
 export const env = extra => Object.assign(pick(...ENV), extra);

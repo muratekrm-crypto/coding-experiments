@@ -3,7 +3,7 @@ import { MISSIONS, MEDAL } from './missions.js';
 import { WEATHER } from './weather.js';
 import { Chart } from './chart.js';
 import { store } from './store.js';
-import { PRESETS, software } from '../core/quality.js';
+import { PRESETS, software, gpuLabel } from '../core/quality.js';
 import { DEG } from '../core/geo.js';
 
 // The front page, pause sheet and result sheet.
@@ -37,12 +37,16 @@ export class Menu {
     this.el.append(h('div', { class: 'panel' }, h('header', {}, h('h1', {}, 'Körfez Pilotu'), h('p', {}, 'San Francisco Körfezi, gerçek arazi ve şehir verisiyle')), h('nav', { role: 'tablist' }, this.tabs), this.scroll, this.foot = h('footer', {}, h('div', { class: 'foot' }, h('div', { class: 'seg', role: 'radiogroup', 'aria-label': 'Zorluk' }, seg), this.go), this.segNote, software(g.engine.gl) ? h('p', { class: 'note alert' }, 'Tarayıcın ekran kartını kullanmıyor, oyun çok yavaş akar. Tarayıcı ayarlarından donanım hızlandırmayı aç.') : null)));
   }
   settings(root) {
-    const g = this.g, T = g.input.touch, q = h('select', { id: 'set-q' }, h('option', { value: 'auto' }, `Otomatik (${PRESETS[g.engine.qname].name.toLowerCase()})`), Object.entries(PRESETS).map(([k, p]) => h('option', { value: k }, p.name))); q.value = store.get('quality'); const re = h('button', { type: 'button', class: 'btn', hidden: true, onclick: () => g.reload() }, 'Uygula ve yeniden yükle'); q.addEventListener('change', () => { store.set('quality', q.value); store.set('autoQ', null); re.hidden = (q.value === 'auto' ? g.engine.qname : q.value) === g.engine.qname; });
+    const g = this.g, T = g.input.touch, q = h('select', { id: 'set-q' }, h('option', { value: 'auto' }, 'Otomatik'), Object.entries(PRESETS).map(([k, p]) => h('option', { value: k }, p.name))); q.value = store.get('quality'); const re = h('button', { type: 'button', class: 'btn', hidden: true, onclick: () => g.reload() }, 'Uygula ve yeniden yükle'); q.addEventListener('change', () => { store.set('quality', q.value); store.set('tuned', null); store.set('fragile', null); re.hidden = g.regrade(q.value); setTimeout(() => this.info(), 250); });
+    this.now = h('p', { class: 'note now' }); setInterval(() => { if (!this.el.hidden && this.tab === 'ayar') this.info(); }, 1000);
     const units = h('select', { id: 'set-u' }, h('option', { value: 'havacilik' }, 'Havacılık (knot, feet)'), h('option', { value: 'metrik' }, 'Metrik (km/sa, metre)')); units.value = store.get('units'); units.addEventListener('change', () => { store.set('units', units.value); g.applySettings(); });
     const range = (id, label, key, min, max, step) => { const r = h('input', { type: 'range', id, min: String(min), max: String(max), step: String(step) }), p = () => r.style.setProperty('--p', (r.value - min) / (max - min)); r.value = store.get(key); p(); r.addEventListener('input', () => { store.set(key, +r.value); p(); g.applySettings(); }); return h('div', { class: 'field' }, h('label', { for: id }, label), r); };
-    root.append(h('div', { class: 'field' }, h('label', { for: 'set-q' }, 'Görüntü kalitesi'), q), re, h('div', { class: 'field' }, h('label', { for: 'set-u' }, 'Birimler'), units), range('set-v', 'Ses', 'volume', 0, 1, 0.05), range('set-s', 'Kumanda hassasiyeti', 'sens', 0.5, 1.5, 0.05),
+    root.append(h('div', { class: 'field' }, h('label', { for: 'set-q' }, 'Görüntü kalitesi'), q), this.now, re, h('div', { class: 'field' }, h('label', { for: 'set-u' }, 'Birimler'), units), range('set-v', 'Ses', 'volume', 0, 1, 0.05), range('set-s', 'Kumanda hassasiyeti', 'sens', 0.5, 1.5, 0.05),
       toggle(T ? 'Çubuk yukarıdayken burun kalksın' : 'Yukarı tuşu burnu kaldırsın', 'Kapalıyken gerçek levye gibi: yukarı iter, burun iner', () => store.get('invert'), v => store.set('invert', v)), T ? '' : toggle('Fareyle uç', 'İmlecin ekrandaki yeri levye olur (Y tuşu)', () => store.get('mouse'), v => { store.set('mouse', v); g.applySettings(); }), toggle('Yer adlarını göster', '', () => store.get('labels'), v => { store.set('labels', v); g.applySettings(); }),
       T ? '' : table('Klavye', KEYS), table('Oyun kolu', PADS), h('div', { class: 'credits' }, h('h3', {}, 'Kaynaklar'), h('p', {}, 'Hava görüntüsü: USDA NAIP 2022 ve 2024. Arazi: USGS 3DEP. Binalar, yollar ve kıyılar: Overture Maps Foundation, © OpenStreetMap katkıcıları (ODbL). Ağaç yükseklikleri: Meta ve World Resources Institute (CC BY 4.0). Çizim: three.js (MIT). Gerçek seyrüsefer için kullanılmaz.')));
+  }
+  info() { // what is drawn right now
+    const g = this.g, e = g.engine, p = e.pipe, c = e.canvas, k = Math.round(p.w * p.h / (c.width * c.height) * 100); this.now.textContent = `Şu an ${PRESETS[e.qname].name.toLocaleLowerCase('tr')} ayrıntı, ${p.w} × ${p.h} nokta, ${k > 97 ? 'ekranın tam keskinliği' : `ekran keskinliğinin yüzde ${k} kadarı`}, saniyede ${Math.round(1000 / g.perf.ema)} kare. Ekran kartı: ${software(e.gl) ? 'kullanılmıyor' : gpuLabel(e.gpu) || 'bilinmiyor'}.${g.fragile && store.get('quality') === 'auto' ? ' Tarayıcı son seferde kendiliğinden kapandı, büyük olasılıkla belleği yetmedi. Görüntü bu yüzden üç gün hafif tutuluyor; başka bir kalite seçip Otomatik ayara dönersen eski haline gelir.' : ''}`;
   }
   chartReady(img) {
     const c = this.chart = new Chart(this.canvas, img, { interactive: true, pick: (x, z) => { if (this.tab !== 'serbest') return; let b = null, d = 1e9; for (const p of c.pins) { const q = Math.hypot(p.x - x, p.z - z); if (q < d) { d = q; b = p; } } if (b && d * c.k < 34) this.pick(STARTS.find(s => s.id === b.id)); } }); c.runways = this.g.world.airports.runways;

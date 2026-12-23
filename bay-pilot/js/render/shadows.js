@@ -9,18 +9,20 @@ const BIASR = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 1, 0
 export const DEPTH_FRAG = HEAD + 'out vec4 o; void main(){ o=vec4(1.); }';
 
 export class Shadows {
-  constructor(renderer, { res = 2048, radii = [9, 130, 1000, 7500], every = [1, 1, 3, 9] } = {}) {
-    this.r = renderer; this.res = res; this.radii = radii; this.every = every; this.rev = renderer.reversed; this.n = 0;
-    const d = new THREE.DepthTexture(res * 2, res * 2, renderer.reversed ? THREE.FloatType : THREE.UnsignedIntType);
-    d.minFilter = d.magFilter = THREE.LinearFilter; d.compareFunction = this.rev ? THREE.GreaterEqualCompare : THREE.LessEqualCompare;
-    this.target = new THREE.WebGLRenderTarget(res * 2, res * 2, { format: THREE.RedFormat, type: THREE.UnsignedByteType, depthTexture: d, depthBuffer: true, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
-    U.tShadow.value = d; U.uShadowRes.value = res * 2; U.uShadowR.value.fromArray(radii); U.uShadowTexel.value.fromArray(radii.map(r => 2 * r / res));
+  constructor(renderer, { res = 2048, radii = [9, 130, 850, 5200], every = [1, 1, 3, 9] } = {}) {
+    this.r = renderer; this.radii = radii; this.rev = renderer.reversed; this.n = 0; U.uShadowR.value.fromArray(radii); this.resize(res, every);
     this.c = radii.map((R, i) => {
       const cam = new THREE.OrthographicCamera(-R, R, R, -R, 0.1, 1); cam.matrixAutoUpdate = false; cam.matrixWorldAutoUpdate = false; if (this.rev) cam._reversedDepth = true;
       return { i, R, cam, scene: new THREE.Scene(), base: new THREE.Matrix4(), at: new THREE.Vector3(1e9, 0, 0), sun: new THREE.Vector3(), depth: [40, 600, 2600, 9000][i], frustum: new THREE.Frustum(), on: true, users: [] };
     });
     for (const c of this.c) c.scene.matrixWorldAutoUpdate = true;
     this.x = new THREE.Vector3(); this.y = new THREE.Vector3(); this.z = new THREE.Vector3(); this.p = new THREE.Vector3(); this.m = new THREE.Matrix4(); this.t = new THREE.Matrix4();
+  }
+  resize(res, every = this.every) {
+    this.every = every; if (res === this.res) return; this.res = res; this.n = 0; if (this.target) { this.target.depthTexture.dispose(); this.target.dispose(); }
+    const d = new THREE.DepthTexture(res * 2, res * 2, this.rev ? THREE.FloatType : THREE.UnsignedIntType); d.minFilter = d.magFilter = THREE.LinearFilter; d.compareFunction = this.rev ? THREE.GreaterEqualCompare : THREE.LessEqualCompare;
+    this.target = new THREE.WebGLRenderTarget(res * 2, res * 2, { format: THREE.RedFormat, type: THREE.UnsignedByteType, depthTexture: d, depthBuffer: true, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+    U.tShadow.value = d; U.uShadowRes.value = res * 2; U.uShadowTexel.value.fromArray(this.radii.map(r => 2 * r / res));
   }
   // prepare(view) lets each world system choose what it draws into a cascade
   update(cam, fwd, prepare, focus) {

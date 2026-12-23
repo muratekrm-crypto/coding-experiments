@@ -56,7 +56,7 @@ function sheet(b, G, flip = false) {
   for (let i = 0; i < n - 1; i++) for (let k = 0; k < m - 1; k++) { const a = G[i][k], c = G[i][k + 1], d = G[i + 1][k + 1], e = G[i + 1][k], A = N[i][k], C = N[i][k + 1], D = N[i + 1][k + 1], E = N[i + 1][k]; if (flip) b.tri(a, d, c, A, D, C).tri(a, e, d, A, E, D); else b.tri(a, c, d, A, C, D).tri(a, d, e, A, D, E); } return b;
 }
 
-const WHITE = 0xf1f1ee, UP = V(0, 1, 0);
+const WHITE = 0xe9e9e6, UP = V(0, 1, 0);
 export const HINGE = {}; // hinge origin and axis per part, filled while building
 
 function wings(b) {

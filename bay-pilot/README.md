@@ -62,12 +62,12 @@ için boş bir yere basıp sürükle.
 ```
 index.html, css/     sayfa ve arayüz
 js/engine.js         görüntü motorunun ana döngüsü
-js/render/           atmosfer, bulut, gölge, ışık ve renk işleme
+js/render/           atmosfer, bulut, gölge, köşe gölgesi, ışık ve renk işleme
 js/world/            arazi, deniz, binalar, köprüler, havaalanları, ağaçlar, trafik
 js/aircraft/         uçağın modeli, kokpit ve göstergeler
 js/sim/flight.js     uçuş fiziği
 js/game/             menü, görevler, ekran göstergeleri, kumanda, ses, kamera
-data/                hazır harita verisi (77 MB, uçarken parça parça yüklenir)
+data/                hazır harita verisi (135 MB, uçarken parça parça yüklenir)
 tools/               bu veriyi kaynaklardan yeniden üreten betikler
 tests/               uçuş fiziği ve görüntü kalitesi ayarı testleri
 dev.html             motoru menüsüz açan deneme sayfası (?x=&y=&z=&yaw=&hour=)
@@ -91,15 +91,24 @@ node tests/flight.test.mjs
 | Motorsuz süzülme | 9,0 : 1 | yaklaşık 9 : 1 |
 | Kalkış koşusu | 844 ft | 960 ft |
 
-## Görüntü kalitesi testi
+## Görüntü kalitesi
+
+Yer dokusu gerçek hava fotoğrafıdır: San Francisco'nun merkezi ve kuzeyi, Golden Gate çevresi,
+körfezdeki adalar ve SFO 0,5 m, şehrin geri kalanı 1 m, körfezin kalanı 2–4 m ayrıntıyla.
+
+**Otomatik** ayar iki şeyi birlikte yönetir: ekranın kaç noktasının çizileceğini ve dünyada ne kadar
+ayrıntı olacağını (düşük, orta, yüksek, çok yüksek). Cihaza göre temkinli bir yerden başlar, kareler
+yetiştikçe birkaç saniyede bir yükseltir, yetişmezse geri iner ve bulduğu yeri bir sonraki uçuş için
+hatırlar. O an ne çizildiği Ayarlar sayfasında yazar. Tarayıcı bellek yetmediği için kapanırsa oyun üç
+gün daha hafif başlar.
 
 ```bash
 node tests/quality.test.mjs
 ```
 
-Otomatik kalite ayarını 28 farklı hayali makinede dener: hızlı ve yavaş ekran kartları,
-30–120 Hz ekranlar, pil tasarrufu, ara sıra takılmalar. Görüntü akıcı kalmalı, gereksiz yere
-bulanıklaşmamalı.
+Otomatik ayarı 30 hayali makinede dener: hızlı ve yavaş ekran kartları, 30–120 Hz ekranlar, pil
+tasarrufu, ısınan telefon, ara sıra takılmalar. Gücü yeten makine tam keskinliğe çıkmalı, yetmeyen
+akıcı kalmalı ve gereksiz yere bulanıklaşmamalı.
 
 ## Bilinen sınırlar
 

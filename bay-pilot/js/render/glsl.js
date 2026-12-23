@@ -59,10 +59,12 @@ vec3 aerial(vec3 col,vec3 rel){
 `;
 
 export const LIGHT = /* glsl */`
-uniform vec3 uSunDir,uSunCol,uSH[9]; uniform float uNight,uTime,uWet; uniform sampler2D tNoise; uniform vec2 uWind;
+uniform vec3 uSunDir,uSunCol,uSH[9]; uniform float uNight,uTime,uWet,uOver; uniform sampler2D tNoise; uniform vec2 uWind;
 uniform sampler2DShadow tShadow; uniform mat4 uShadowM[4]; uniform vec4 uShadowR,uShadowTexel; uniform float uShadowOn,uShadowRes;
 uniform sampler2D tCloudShadow; uniform vec4 uCloudShadow; uniform float uFogTop;
 vec3 skyIrr(vec3 n){ return max(uSH[0]+uSH[1]*n.y+uSH[2]*n.z+uSH[3]*n.x+uSH[4]*(n.x*n.y)+uSH[5]*(n.y*n.z)+uSH[6]*(3.*n.z*n.z-1.)+uSH[7]*(n.x*n.z)+uSH[8]*(n.x*n.x-n.y*n.y),vec3(0.)); }
+// the sky as water, glass and wet asphalt mirror it: under a closed ceiling that is the grey of the clouds
+vec3 skyMir(vec3 r){ vec3 s=skyLum(r); return uOver>0.?mix(s,skyIrr(vec3(0.,1.,0.))*mix(.62,.80,clamp(r.y*2.,0.,1.)),uOver):s; }
 float cloudShade(vec3 rel){
   vec3 w=uCam+rel; vec2 p=w.xz+uSunDir.xz/max(uSunDir.y,.08)*(1200.-w.y);
   vec2 q=(p-uCloudShadow.xy)*uCloudShadow.z; vec2 e=smoothstep(vec2(.5),vec2(.4),abs(q));

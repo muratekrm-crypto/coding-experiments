@@ -4,14 +4,14 @@ import { resetGL } from '../render/pass.js';
 import { load } from '../core/net.js';
 
 // Aerial imagery as a clipmap: a texture array where layer L holds a window of
-// imagery at 2^L metres per texel, centred on the camera and addressed
+// imagery at 2^L / 2 metres per texel, centred on the camera and addressed
 // toroidally, so memory stays constant however far you fly.
 // Alpha is the land mask: 1 on land, a 0..0.63 ramp over the last 60 m of
 // water towards the shore, 0 in open water.
-const T = 256;
+const T = 256, FINE = 0.5, res = l => FINE * 2 ** l;
 
 export class Clipmap {
-  constructor(renderer, sources, base, { size = 2048, levels = 8, aniso = 8, cache = 8 } = {}) {
+  constructor(renderer, sources, base, { size = 2048, levels = 8, aniso = 8, cache = 8, loads = 3 } = {}) {
     this.r = renderer; const gl = this.gl = renderer.getContext();
     this.N = size; this.nT = size / T; this.levels = levels; this.base = base; this.mips = 6;
     this.tex = gl.createTexture();
@@ -19,11 +19,11 @@ export class Clipmap {
     gl.texStorage3D(gl.TEXTURE_2D_ARRAY, this.mips, gl.SRGB8_ALPHA8, size, size, levels);
     const P = (k, v) => gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, v);
     P(gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); P(gl.TEXTURE_MAG_FILTER, gl.LINEAR); P(gl.TEXTURE_WRAP_S, gl.REPEAT); P(gl.TEXTURE_WRAP_T, gl.REPEAT); P(gl.TEXTURE_MAX_LEVEL, this.mips - 1);
-    const ax = gl.getExtension('EXT_texture_filter_anisotropic'); if (ax) gl.texParameterf(gl.TEXTURE_2D_ARRAY, ax.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(aniso, gl.getParameter(ax.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    this.setAniso(aniso, true);
     this.fr = gl.createFramebuffer(); this.fd = gl.createFramebuffer();
     resetGL(renderer);
     U.tClip.value = new THREE.ExternalTexture(this.tex);
-    U.uClip.value.set((this.nT / 2 - 0.5) * T * 0.965, 1 / size, levels, size);
+    U.uClip.value.set((this.nT / 2 - 0.5) * T * 0.965 * FINE, 1 / (size * FINE), levels, size);
     this.slots = Array.from({ length: levels }, () => Array.from({ length: this.nT * this.nT }, () => null));
     this.src = new Map();   // resolution -> grid cell -> source image
     for (const s of sources) {
@@ -31,22 +31,26 @@ export class Clipmap {
       s.span = s.res * 2048; const gx = Math.floor(s.x / s.span + 1e-6), gz = Math.floor(s.z / s.span + 1e-6);
       s.ox = s.x - gx * s.span; s.oz = s.z - gz * s.span; m.set(`${gx},${gz}`, s);
     }
-    this.cache = new Map(); this.cacheMax = cache; this.queue = []; this.ready = []; this.active = 0; this.loading = 0; this.maxLoads = 3; this.failed = 0;
+    this.cache = new Map(); this.cacheMax = cache; this.queue = []; this.ready = []; this.active = 0; this.loading = 0; this.maxLoads = loads; this.failed = 0;
   }
-  findSource(res, wx, wz) {
-    const m = this.src.get(res); if (!m) return null;
+  setAniso(n, bound) {
+    const gl = this.gl, ax = gl.getExtension('EXT_texture_filter_anisotropic'); if (!ax) return; if (!bound) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.tex); }
+    gl.texParameterf(gl.TEXTURE_2D_ARRAY, ax.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(n, gl.getParameter(ax.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); if (!bound) resetGL(this.r);
+  }
+  findSource(r, wx, wz) {
+    const m = this.src.get(r); if (!m) return null;
     const s0 = m.values().next().value;
     return m.get(`${Math.floor((wx - s0.ox) / s0.span)},${Math.floor((wz - s0.oz) / s0.span)}`) || null;
   }
   plan(l, tx, tz) {   // finest source that matches this level 1:1 or 2:1, 4:1 only for the outermost
-    const res = 1 << l, w = T * res, x = (tx + 0.5) * w, z = (tz + 0.5) * w;
-    const a = this.findSource(res, x, z), b = this.findSource(res / 2, x, z);
-    return (l === 1 ? b || a : a || b) || (l > 7 ? this.findSource(res / 4, x, z) : null);
+    const r = res(l), w = T * r, x = (tx + 0.5) * w, z = (tz + 0.5) * w;
+    const a = this.findSource(r, x, z), b = this.findSource(r / 2, x, z);
+    return (r === 2 ? b || a : a || b) || (r > 128 ? this.findSource(r / 4, x, z) : null);
   }
   update(cx, cz) {
     let changed = false;
     for (let l = this.levels - 1; l >= 0; l--) {
-      const w = T * (1 << l), x0 = Math.round(cx / w) - this.nT / 2, z0 = Math.round(cz / w) - this.nT / 2;
+      const w = T * res(l), x0 = Math.round(cx / w) - this.nT / 2, z0 = Math.round(cz / w) - this.nT / 2;
       for (let j = 0; j < this.nT; j++) for (let i = 0; i < this.nT; i++) {
         const tx = x0 + i, tz = z0 + j, si = ((tx % this.nT) + this.nT) % this.nT, sj = ((tz % this.nT) + this.nT) % this.nT, k = sj * this.nT + si, s = this.slots[l][k];
         if (s && s.tx === tx && s.tz === tz) continue;
@@ -58,7 +62,7 @@ export class Clipmap {
     if (changed) resetGL(this.r);
     if (this.queue.length) {
       this.queue = this.queue.filter(s => this.slots[s.l][s.sj * this.nT + s.si] === s && !s.own);
-      const pr = s => { const w = T * (1 << s.l); return Math.max(Math.abs((s.tx + 0.5) * w - cx), Math.abs((s.tz + 0.5) * w - cz)) / w - s.l * 1.2; };
+      const pr = s => { const w = T * res(s.l); return Math.max(Math.abs((s.tx + 0.5) * w - cx), Math.abs((s.tz + 0.5) * w - cz)) / w - s.l * 1.2; };
       this.queue.sort((a, b) => pr(a) - pr(b));
     }
     this.pump();
@@ -105,7 +109,7 @@ export class Clipmap {
       const s = this.queue[q]; if (s.busy || s.own || s.retry > now) continue;
       if (!this.cache.has(s.src.f) && this.loading >= this.maxLoads) continue;
       s.busy = true; this.active++;
-      const src = s.src, w = T * (1 << s.l), px = w / src.res, sx = (s.tx * w - src.x) / src.res, sy = (s.tz * w - src.z) / src.res, e = this.bitmap(src); e.refs++;
+      const src = s.src, w = T * res(s.l), px = w / src.res, sx = (s.tx * w - src.x) / src.res, sy = (s.tz * w - src.z) / src.res, e = this.bitmap(src); e.refs++;
       e.p.then(b => createImageBitmap(b, sx, sy, px, px, { premultiplyAlpha: 'none', colorSpaceConversion: 'none', ...(px !== T ? { resizeWidth: T, resizeHeight: T, resizeQuality: 'medium' } : {}) }))
         .then(b => { this.ready.push([s, b]); }, err => { this.lastError = String(err); s.retry = performance.now() + 4000; s.busy = false; })
         .finally(() => { this.active--; e.refs--; });
@@ -135,7 +139,10 @@ export class Clipmap {
 // Imagery lookup with explicit gradients, blending to the next level near the window edge
 export const CLIP_GLSL = /* glsl */`
 uniform sampler2DArray tClip; uniform vec4 uClip;
+// the photo as surface colour: takes the bright veil of a printed photo out, so that asphalt is dark and concrete light
+vec3 photo(vec3 c){ float l=dot(c,vec3(.3,.59,.11)); return mix(vec3(l),c,1.2)*vec3(.90,.89,.91)*mix(.46,.78,smoothstep(.05,.62,l)); }
 vec4 clipTex(vec2 w,vec2 dx,vec2 dy){
+  dx*=.8; dy*=.8; // a little finer than the rule book, the picture is sharpened anyway
   vec2 q=abs(w-uCam.xz); float m=max(q.x,q.y)/uClip.x, l=ceil(max(0.,log2(max(m,1e-4)))), s=uClip.y*exp2(-l);
   l=min(l,uClip.z-1.); vec4 c=textureGrad(tClip,vec3(w*s,l),dx*s,dy*s); float t=smoothstep(.8,1.,m*exp2(-l));
   if(t>0.&&l<uClip.z-1.) c=mix(c,textureGrad(tClip,vec3(w*s*.5,l+1.),dx*s*.5,dy*s*.5),t);

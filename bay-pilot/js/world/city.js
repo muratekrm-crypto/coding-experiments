@@ -51,7 +51,7 @@ Wall facade(int st,float sd,vec2 q,float W,float H,int face,vec2 fw,vec3 idn){
     float fin=step(.72,h1)*pulse(u/6.2,.0,.07,fw.x/6.2); o.glass=(1.-mu*.8)*(1.-fl*.8)*(1.-fin); o.tint=mix(o.tint,o.tint*1.5+.03,sp); float cr=span(v,H-4.5,H+1.,fw.y); o.glass*=1.-cr*.55; prob=.40; o.rough=.25;
   }
   // which rooms are lit: whole office floors tend to switch together
-  vec2 id=vec2(floor(u/px),floor(v/py)); float fl=hash12(vec2(id.y,sd*53.+h1*19.)), r=hash12(id+vec2(h1*117.,h2*231.)), p=st>=5?mix(prob*.35,min(prob*1.9,1.),step(.62,fl)):prob; float near=smoothstep(1.1,.35,max(fw.x/px,fw.y/py)); o.lit=mix(p,step(r,p),near); return o;
+  vec2 id=vec2(floor(u/px),floor(v/py)); float fl=hash12(vec2(id.y,sd*53.+h1*19.)), r=hash12(id+vec2(h1*117.,h2*231.)), p=st>=5?mix(prob*.28,min(prob*1.5,1.),step(.66,fl)):prob; float near=smoothstep(1.1,.35,max(fw.x/px,fw.y/py)); o.lit=mix(p,step(r,p),near); return o;
 }
 `;
 const FRAG = SURFACE + CLIP_GLSL + FACADE + /* glsl */`
@@ -59,7 +59,7 @@ in vec3 vRel; in vec4 vQ; flat in vec4 vP; flat in vec3 vN; flat in vec3 vI; out
 void main(){
   int st=int(vP.x), face=int(vI.z+.5); float W=vP.z,H=vP.w,dist=length(vRel); vec3 V=-vRel/dist,N=normalize(vN),w=uCam+vRel; vec2 dx=dFdx(vRel.xz),dy=dFdy(vRel.xz); vec2 fw=max(abs(dFdx(vQ.xy)),abs(dFdy(vQ.xy))); vec3 col; float sh=dot(N,uSunDir)>-.05?sunShadow(vRel,N)*cloudShade(vRel):0.;
   if(face>=3){
-    vec3 alb; float lift=1.; if(H<34.&&st!=5&&st!=6){ vec4 im=clipTex(w.xz,dx,dy); alb=im.rgb; float l=dot(alb,vec3(.3,.59,.11)); alb=mix(vec3(l),alb,1.14)*vec3(.87,.88,.91)*mix(.6,.84,smoothstep(.04,.6,l)); alb=mix(alb,vec3(.30,.29,.27),smoothstep(.02,.004,l)); if(im.a<.7) alb=vec3(.34,.33,.31); }
+    vec3 alb; float lift=1.; if(H<34.&&st!=5&&st!=6){ vec4 im=clipTex(w.xz,dx,dy); float l=dot(im.rgb,vec3(.3,.59,.11)); alb=photo(im.rgb); alb=mix(alb,vec3(.30,.29,.27),smoothstep(.02,.004,l)); if(im.a<.7) alb=vec3(.34,.33,.31); }
     else { float n=texture(tNoise,w.xz*.021).r,m=texture(tNoise,w.xz*.17).g; float k=hash11(vP.y*51.+vI.x); alb=mix(vec3(.24,.24,.235),vec3(.50,.49,.46),k)*(.75+.35*n+.2*m); }
     if(face==4){ float r=texture(tNoise,w.xz*.35).g; alb*=.9+.2*r; }
     else if(dist<2500.){ float e=min(min(vQ.x,vQ.y),min(vQ.z,vQ.w)); float f=max(length(dx),length(dy)); alb=mix(alb,vec3(.62,.61,.58),span(e,0.,.35,f)*.45*step(.01,vQ.z)); alb*=1.-.28*span(e,.35,1.1,f)*step(.01,vQ.z); }
@@ -69,9 +69,9 @@ void main(){
     vec3 dif=uSunCol/PI*ndl*sh+sky; float dirt=texture(tNoise,vec2(vQ.x*.03+vP.y*9.,v*.011)).r; vec3 wall=f.alb*(.76+.24*dirt)*dif;
     if(f.glass>.001){
       vec3 id=vec3(floor(vQ.x/1.55),floor(v/3.9),vP.y*32.); vec2 j=(hash22(id.xy+id.z)-.5)*(st==6?.022:.05); vec3 T=normalize(vec3(-N.z,0.,N.x)); vec3 n2=normalize(N+T*j.x+vec3(0.,j.y,0.)); vec3 R=reflect(-V,n2); float nv=max(dot(n2,V),0.), F=(st==6?.085:.045)+.92*pow(1.-nv,5.);
-      float city=smoothstep(.10,-.05,R.y+.12*(texture(tNoise,vec2(atan(R.z,R.x)*.7,vP.y)).r-.5)-max(0.,30.-v)*.004); vec3 env=mix(skyLum(vec3(R.x,max(R.y,.01),R.z)),skyIrr(vec3(R.x,.2,R.z))*vec3(.30,.30,.29),city);
+      float city=smoothstep(.10,-.05,R.y+.12*(texture(tNoise,vec2(atan(R.z,R.x)*.7,vP.y)).r-.5)-max(0.,30.-v)*.004); vec3 env=mix(skyMir(vec3(R.x,max(R.y,.01),R.z)),skyIrr(vec3(R.x,.2,R.z))*vec3(.30,.30,.29),city);
       float s=max(dot(R,uSunDir),0.); vec3 sun=uSunCol*(pow(s,900.)*60.+pow(s,90.)*1.6)*sh; float bl=step(hash12(id.xy*1.7+id.z),.35)*smoothstep(900.,200.,dist)*(st>=5?.5:1.); vec3 inn=mix(f.tint,vec3(.42,.40,.36),bl*.45)*dif*.8; vec3 g=inn*(1.-F)+(env+sun)*F*(st==6?1.35:1.);
-      if(uNight>0.){ vec3 lc=mix(vec3(1.,.72,.42),vec3(.86,.93,1.),step(.62,hash11(id.z*3.1+floor(v/3.9)*(st>=5?.77:.1)))*(st>=2?1.:.25)); g+=lc*f.lit*uNight*(st>=5?.20:.26)*(.55+.9*hash12(id.xy+3.)); }
+      if(uNight>0.){ vec3 lc=mix(vec3(1.,.72,.42),vec3(.86,.93,1.),step(.62,hash11(id.z*3.1+floor(v/3.9)*(st>=5?.77:.1)))*(st>=2?1.:.25)); g+=lc*f.lit*uNight*(st>=5?.13:.18)*(.35+1.2*hash12(id.xy+3.)); }
       wall=mix(wall,g,f.glass);
     }
     col=wall; if(uNight>0.) col+=f.alb*vec3(1.,.66,.36)*uNight*.035*exp(-max(v,0.)/7.);

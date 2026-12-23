@@ -4,6 +4,7 @@ import { Atmosphere, sunDirection } from './render/atmosphere.js';
 import { Pipeline } from './render/pipeline.js';
 import { SkyDome } from './render/sky.js';
 import { Shadows } from './render/shadows.js';
+import { Corners, DEPTH, AO_GLSL } from './render/ao.js';
 import { fsMaterial, runPass, resetGL } from './render/pass.js';
 import { Terrain } from './world/terrain.js';
 import { Clipmap } from './world/clipmap.js';
@@ -11,19 +12,19 @@ import { City } from './world/city.js';
 import { makeWaves, makeNoise } from './world/water.js';
 import { DataWorker, abs } from './core/worker.js';
 import { load } from './core/net.js';
-import { PRESETS, detect } from './core/quality.js';
+import { PRESETS, NAMES, LIVE, choose, gpuName, handheld } from './core/quality.js';
 import { clamp, smooth } from './core/geo.js';
 
 export { U, THREE };
 
 // Owns the renderer, the loaded world and the order in which a frame is drawn.
 export class Engine {
-  constructor(canvas, quality = 'auto') {
+  constructor(canvas, quality = 'auto', seen = null, fragile = 0) {
     this.canvas = canvas;
     const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance', reversedDepthBuffer: true });
     r.reversed = r.capabilities.reversedDepthBuffer; r.autoClear = true; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.sortObjects = true; r.info.autoReset = false; r.setPixelRatio(1);
-    this.gl = r.getContext(); this.qname = quality === 'auto' ? detect(this.gl) : quality; this.q = { ...PRESETS[this.qname] }; const max = r.capabilities.maxTextureSize;
-    if (max < 4096) this.q.useHi = false; this.q.shadowRes = Math.min(this.q.shadowRes, max / 2);
+    this.gl = r.getContext(); this.gpu = gpuName(this.gl); this.touch = handheld(); const max = this.maxTex = r.capabilities.maxTextureSize;
+    const can = this.can = choose(quality, this.gpu, this.touch, navigator.deviceMemory, seen, fragile); this.q = { ...PRESETS[NAMES[can.top]], clip: can.clip, scale: 1 }; this.room = can.top; if (max < 4096) this.q.useHi = false; this.detail(can.d);
     this.cam = new THREE.PerspectiveCamera(60, 1, 0.8, 300000); this.cam.matrixAutoUpdate = false; this.cam.matrixWorldAutoUpdate = false; if (r.reversed) this.cam._reversedDepth = true;
     this.pos = new THREE.Vector3(0, 400, 0); this.quat = new THREE.Quaternion(); this.fov = 60; this.near = 0.8;
     this.scene = new THREE.Scene(); this.scene.matrixWorldAutoUpdate = true; this.over = new THREE.Scene(); // over: see-through things drawn after clouds
@@ -32,7 +33,7 @@ export class Engine {
     this.atmo = new Atmosphere(r); this.atmo.setHaze(1.2, 0, 0.3); this.pipe = new Pipeline(r, this.q); this.sky = new SkyDome(r.reversed); this.scene.add(this.sky.mesh);
     this.shadows = new Shadows(r, { res: this.q.shadowRes, every: this.q.shadowEvery });
     this.frustum = new THREE.Frustum(); this.m = new THREE.Matrix4(); this.m2 = new THREE.Matrix4(); this.f = new THREE.Vector3(); this.time = 0; this.hour = 10; this.day = 172;
-    this.mComp = fsMaterial('in vec2 vUv; out vec4 o; uniform sampler2D t; void main(){ o=textureLod(t,vUv,0.); }', { t: { value: null } });
+    this.corners = new Corners(r); this.mComp = fsMaterial(DEPTH + AO_GLSL + 'in vec2 vUv; out vec4 o; uniform sampler2D t; void main(){ vec3 c=min(max(textureLod(t,vUv,0.).rgb,vec3(0.)),vec3(6e4)); if(uAO.z>0.) c=corner(c,vUv,dist(vUv)); o=vec4(c,1.); }', { t: { value: null }, tDepth: this.corners.u.tDepth, uProjZ: U.uProjZ, ...this.corners.out });
     this.systems = []; this.dyn = 1; this.ms = 16; this.pending = new Set(); this.failed = new Map(); this.focus = null;
   }
   setTime(hour, day = this.day) { this.hour = hour; this.day = day; sunDirection(hour, day, U.uSunTrue.value); const s = U.uSunTrue.value; const a = Math.atan2(-s.x, -s.z) + 0.6, e = clamp(0.75 - s.y * 0.5, 0.35, 1.1); U.uMoonDir.value.set(Math.sin(a) * Math.cos(e), Math.sin(e), Math.cos(a) * Math.cos(e)); U.uNight.value = smooth(0.04, -0.09, s.y); }
@@ -41,7 +42,7 @@ export class Engine {
     const idx = this.index = await (await load(abs('data/index.json'))).json(); const w = this.worker = new DataWorker(); let done = 0; const total = 5; const step = (label) => progress(++done / total, label); this.grids = {};
     const names = ['hi', 'core', 'far']; await Promise.all(names.map(async n => { const g = idx.dem[n], r = await w.run('dem', { url: abs(`data/dem/${n}.png`), g, name: n }); this.grids[n] = { ...g, data: r.data }; step('Arazi'); }));
     this.terrain = new Terrain(this.grids); this.scene.add(this.terrain.init(this.renderer, { useHi: this.q.useHi, r0: this.q.terrainR0 }));
-    this.clip = new Clipmap(this.renderer, idx.img.map(([res, x, z]) => ({ res, x, z, f: `data/img/${res}_${x}_${z}.webp` })), abs('./'), { size: this.q.clip, levels: this.q.clip < 2048 ? 9 : 8, aniso: this.q.aniso });
+    this.clip = new Clipmap(this.renderer, idx.img.map(([res, x, z]) => ({ res, x, z, f: `data/img/${res}_${x}_${z}.webp` })), abs('./'), { size: this.q.clip, levels: this.q.clip < 2048 ? 10 : 9, aniso: this.q.aniso, cache: this.touch ? 5 : 8, loads: this.touch ? 3 : 4 });
     this.city = new City(this.renderer, this.q); this.scene.add(this.city.group);
     for (const c of this.shadows.c) { c.city = this.city.shadowView(); c.scene.add(c.city); if (c.i > 0) { c.terrain = this.terrain.shadowView(); c.scene.add(c.terrain); } }
     this.ready = true; step('Şehir'); return this;
@@ -57,9 +58,20 @@ export class Engine {
       while (!this.city.add(key, d)) { let w = null, wd = -1; for (const k of this.city.files.keys()) { const [a, b] = k.split(',').map(Number), q = Math.hypot(a * 8192 + 4096 - this.pos.x, b * 8192 + 4096 - this.pos.z); if (q > wd) { wd = q; w = k; } } if (!w || wd < Math.hypot(fx * 8192 + 4096 - this.pos.x, fz * 8192 + 4096 - this.pos.z)) { this.failed.set(key, performance.now() + 60000); break; } this.city.remove(w); }
     }, () => this.failed.set(key, performance.now() + 8000)).finally(() => this.pending.delete('c' + key));
   }
+  // d, 0 to 3: how much stands in the world and how finely it is lit; may change in flight. Handhelds smooth
+  // their edges with two samples, because their pixels are small and their memory is short.
+  detail(d) {
+    this.d = d; const q = this.q, p = PRESETS[this.qname = NAMES[d]]; for (const k of LIVE) q[k] = p[k]; q.shadowRes = Math.min(q.shadowRes, this.maxTex / 2); if (this.touch) q.samples = Math.min(q.samples, 2); this.shadows?.resize(q.shadowRes, q.shadowEvery);
+    if (this.ready) { this.terrain.r0 = this.terrain.u.uR0.value = q.terrainR0; this.clip.setAniso(q.aniso); this.city.lim.value.set(q.nearCity, q.farCity, 0, 0); }
+  }
   busy() { return this.clip.pendingCount + this.pending.size + this.systems.reduce((a, s) => a + (s.pendingCount || 0), 0); }
 
-  resize() { const c = this.canvas, dpr = Math.min(window.devicePixelRatio || 1, 2), w = Math.max(2, Math.round(c.clientWidth * dpr)), h = Math.max(2, Math.round(c.clientHeight * dpr)); if (c.width !== w || c.height !== h) this.renderer.setSize(w, h, false); const pix = w * h, k = Math.min(1, Math.sqrt(this.q.maxPix / pix)) * this.q.scale * this.dyn; this.pipe.resize(w * k, h * k); }
+  // The canvas follows the screen; the 3D picture has this.full pixels at most and the tuner's share of them.
+  resize() {
+    const c = this.canvas, cw = Math.max(1, c.clientWidth), ch = Math.max(1, c.clientHeight), most = this.can.most * 1e6, dpr = Math.min(window.devicePixelRatio || 1, this.touch ? 3 : 2, Math.max(1, Math.sqrt(most * 1.6 / (cw * ch)))), w = Math.max(2, Math.round(cw * dpr)), h = Math.max(2, Math.round(ch * dpr));
+    if (c.width !== w || c.height !== h) this.renderer.setSize(w, h, false); const full = Math.min(w * h, most); if (Math.abs(full - this.full) > full * 0.02 || !this.full) { this.full = full; this.onsize?.(); }
+    const k = Math.sqrt(full / (w * h)) * this.q.scale * this.dyn; this.pipe.resize(w * k, h * k, h);
+  }
 
   camera() {
     const c = this.cam, p = this.pipe; c.fov = this.fov; c.aspect = p.w / p.h; c.near = this.near; c.updateProjectionMatrix(); const e = c.projectionMatrix.elements, rev = this.renderer.reversed;
@@ -79,12 +91,13 @@ export class Engine {
 
   frame(dt) {
     const r = this.renderer; r.info.reset(); this.time += dt; U.uTime.value = this.time; this.resize(); this.camera(); const cam = this.pos;
-    this.atmo.update(dt); this.pipe.mA.uniforms.uQ.value.x = Math.min(this.pipe.maxE, 0.33 * Math.pow(14 / Math.max(this.atmo.illum, 1e-4), 0.75)); this.sky.mat.uniforms.uSunE.value.copy(this.atmo.sunE);
+    this.atmo.update(dt); const S = U.uSunCol.value, k = this.atmo.skyUp || [2, 2, 2]; // white walls facing the sun must not burn out, however dark the rest is
+    this.pipe.maxE = Math.min(7, 6 / Math.max(S.x * 0.21 + S.y * 0.72 + S.z * 0.07 + k[0] * 0.21 + k[1] * 0.72 + k[2] * 0.07, 1e-3)); this.pipe.mA.uniforms.uQ.value.x = Math.min(this.pipe.maxE, 0.33 * Math.pow(14 / Math.max(this.atmo.illum, 1e-4), 0.75)); this.sky.mat.uniforms.uSunE.value.copy(this.atmo.sunE);
     this.clip.update(cam.x, cam.z); this.clip.flush(this.warm ? 40 : 5); this.streamCity(); for (const s of this.systems) s.update?.(dt, cam, this);
     this.shadows.update(cam, this.f, (c, fr) => { if (c.terrain) this.terrain.select(c.terrain, fr, cam, 0); this.city.selectShadow(c.city, fr, cam, c.i); for (const s of this.systems) s.shadow?.(c, fr, cam, this); }, this.focus);
     this.stats = { patches: this.terrain.select(this.terrain.mesh, this.frustum, cam), blocks: this.city.select(this.frustum, cam) }; for (const s of this.systems) s.view?.(this.frustum, cam, this);
     r.setRenderTarget(this.pipe.main); r.setClearColor(0, 1); r.render(this.scene, this.cam);
-    if (this.clouds) this.clouds.render(this, dt); else { this.mComp.uniforms.t.value = this.pipe.main.texture; runPass(r, this.mComp, this.pipe.comp); }
+    this.corners.render(this.pipe, this.cam, this.q.ao); if (this.clouds) this.clouds.render(this, dt); else { this.mComp.uniforms.t.value = this.pipe.main.texture; runPass(r, this.mComp, this.pipe.comp); }
     if (this.over.children.length) { r.autoClear = false; r.setRenderTarget(this.pipe.comp); r.render(this.over, this.cam); r.autoClear = true; }
     this.glare(); this.pipe.finish(dt);
   }

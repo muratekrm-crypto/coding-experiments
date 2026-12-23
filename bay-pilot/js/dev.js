@@ -3,7 +3,7 @@ import { Engine, THREE, U } from './engine.js';
 const p = new URLSearchParams(location.search), n = (k, d) => p.has(k) ? +p.get(k) : d;
 window.addEventListener('error', e => { console.error('ERR', e.message, e.filename, e.lineno); }); window.addEventListener('unhandledrejection', e => { console.error('REJ', e.reason?.stack || e.reason); });
 const e = new Engine(document.getElementById('view'), p.get('q') || 'low'); window.E = e; window.U = U; window.THREE = THREE;
-if (p.has('scale')) { e.q.scale = n('scale', 1); e.q.maxPix = 1e9; }
+if (p.has('scale')) { e.q.scale = n('scale', 1); e.can.most = 1000; }
 await e.load((f, l) => console.log('load', f.toFixed(2), l));
 if (!p.has('bare')) { const { buildWorld } = await import('./world/world.js'); await buildWorld(e, l => console.log('world', l)); }
 window.view = (x, y, z, yaw, pitch, fov = 60, hour = 10, day = 172) => { e.pos.set(x, y, z); e.quat.setFromEuler(new THREE.Euler(pitch * Math.PI / 180, -yaw * Math.PI / 180, 0, 'YXZ')); e.fov = fov; e.setTime(hour, day); e.pipe.snap = 3; };

@@ -34,7 +34,7 @@ void main(){
   float n=texture(tNoise,p*vec2(.006,.021)).r,n2=texture(tNoise,p*.09).g,n3=texture(tNoise,p*.9).a; vec3 a=uTone*(.78+.34*n+.16*(n2-.5))*(1.+.2*(n3-.5)*smoothstep(120.,10.,dist)); a*=1.-.10*step(.93,fract(t/7.6))*smoothstep(500.,60.,dist);
   float g=0.; if(uKind.x>.5){ float d=min(s,L-s); g=smoothstep(110.,330.,d)*smoothstep(1050.,520.,d)*exp(-pow(abs(abs(t)-4.2)/4.2,2.))*(.6+.6*texture(tNoise,vec2(s*.004,t*.6)).r); } a=mix(a,vec3(.028),clamp(g,0.,.8));
   float m=ends(s,t,uA,w)+ends(L-s,-t,uB,w); m=max(m,sp(abs(abs(t)-W*.5+.6),-.1,W>40.?.45:.25,w.x)); float in0=uA.z>=0.?115.:92.; m=max(m,sp(abs(t),-.1,W>40.?.45:.3,w.x)*step(in0,s)*step(in0,L-s)*pl(s-in0,61.,36.6,w.y));
-  a=mix(a,vec3(.72,.72,.69)*(.75+.35*n2),clamp(m,0.,1.)*(1.-.55*g)); vec3 N=vec3(0.,1.,0.),V=-vRel/dist; float sh=sunShadow(vRel,N)*cloudShade(vRel); vec3 c=a*(uSunCol/PI*max(uSunDir.y,0.)*sh+skyIrr(N)); float F=pow(1.-max(V.y,0.),5.); c+=skyLum(reflect(-V,N))*F*(.10+uWet*.6);
+  a=mix(a,vec3(.72,.72,.69)*(.75+.35*n2),clamp(m,0.,1.)*(1.-.55*g)); vec3 N=vec3(0.,1.,0.),V=-vRel/dist; float sh=sunShadow(vRel,N)*cloudShade(vRel); vec3 c=a*(uSunCol/PI*max(uSunDir.y,0.)*sh+skyIrr(N)); float F=pow(1.-max(V.y,0.),5.); c+=skyMir(reflect(-V,N))*F*(.10+uWet*.6);
   if(uKind.y>0.){ vec3 l=uSunCol*0.; } vec3 ll=vec3(0.); if(uLL[0].w>0.){ vec3 q=uLL[0].xyz-(uCam+vRel); float d=length(q); q/=d; ll=vec3(1.,.93,.8)*uLL[0].w*smoothstep(.93,.985,dot(-q,uLL[1].xyz))*max(q.y,0.)/(d*d); } c+=a*(ll+vec3(1.,.8,.55)*uNight*.012);
   o=vec4(aerial(c,vRel),1.);
 }`;

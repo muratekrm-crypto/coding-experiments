@@ -91,13 +91,16 @@ export class Terrain {
           float sh=1.; if(land>0.||dist<9000.) sh=sunShadow(vRel,N); sh*=cloudShade(vRel);
           if(land<.999){ float shore=(1.-im.a/.63)*60.; col=shadeWater(vRel,w,V,dist,shore,im.rgb,sh,dx,dy); }
           if(land>.001){
-            vec3 alb=im.rgb; float lum=dot(alb,vec3(.3,.59,.11)); alb=mix(vec3(lum),alb,1.16)*vec3(.88,.89,.92)*mix(.56,.80,smoothstep(.04,.6,lum));
-            float near=smoothstep(1100.,80.,dist),nr2=smoothstep(230.,20.,dist); vec3 n1=texture(tNoise,w*.0193).rgb,n3=texture(tNoise,mat2(.8,.6,-.6,.8)*w*.071).rgb,n2=nr2>0.?textureLod(tNoise,mat2(.36,.933,-.933,.36)*w*.29,log2(max(dist*.12,1.))).rgb:vec3(.5); // three turned scales, so no tile shows
-            float grn=clamp((im.g-max(im.r,im.b))*14.+.25,0.,1.); alb*=1.+(near*((n1.r-.5)*.36+(n3.g-.5)*.40)+nr2*(n2.g-.5)*.6)*mix(.45,1.,grn);
-            vec3 nd=normalize(N+mix(.08,.35,grn)*(near*vec3(n3.r-.5,0.,n1.g-.5)+nr2*vec3(n2.r-.5,0.,n2.g-.5))*1.6);
+            vec3 alb=photo(im.rgb); float lum=dot(im.rgb,vec3(.3,.59,.11));
+            // what the photo cannot show: grain close by, and scrub and rock on slopes, where a picture taken from above is stretched
+            float near=smoothstep(1100.,80.,dist),nr2=smoothstep(230.,20.,dist),steep=smoothstep(.93,.74,N.y)*smoothstep(3600.,500.,dist); vec4 n1=texture(tNoise,w*.0193); vec3 n3=texture(tNoise,mat2(.8,.6,-.6,.8)*w*.071).rgb,n2=nr2>0.?textureLod(tNoise,mat2(.36,.933,-.933,.36)*w*.29,log2(max(dist*.12,1.))).rgb:vec3(.5); // three turned scales, so no tile shows
+            float mx=max(im.r,max(im.g,im.b)),grn=clamp((im.g-max(im.r,im.b))*14.+.25,0.,1.),wild=smoothstep(.10,.34,1.-min(im.r,min(im.g,im.b))/max(mx,1e-3)); steep*=max(wild,smoothstep(.10,.03,mx)); float g1=mix(.22,.36,steep);
+            if(steep>0.){ float y=uCam.y+vRel.y; vec2 q=N.xz*N.xz+1e-4; q/=q.x+q.y; vec4 s1=texture(tNoise,vec2(w.y,y*1.1)*.021)*q.x+texture(tNoise,vec2(w.x,y*1.1)*.021)*q.y,s2=texture(tNoise,vec2(w.y,y)*.0047)*q.x+texture(tNoise,vec2(w.x,y)*.0047)*q.y; n1=mix(n1,s1,steep); alb*=1.+steep*((s1.b-.46)*.75+(s2.b-.46)*.40+(s2.g-.5)*.35); }
+            alb*=1.+(near*((n1.r-.5)*g1+(n3.g-.5)*.26)+nr2*(n2.g-.5)*.6)*mix(.45,1.,grn);
+            vec3 nd=normalize(N+mix(.08,.35,max(grn,steep))*(near*vec3(n3.r-.5,0.,n1.g-.5)+nr2*vec3(n2.r-.5,0.,n2.g-.5)+steep*vec3(n1.r-.5,(n1.b-.5)*.6,n1.g-.5))*1.6);
             float ndl=max(dot(nd,uSunDir),0.); vec3 lit=alb*(uSunCol/PI*ndl*sh+skyIrr(nd)*mix(1.,.86,grn));
             if(uNight>0.){ vec2 q=(w+24576.)/57344.; float g=texture(tGlow,q).r; float road=smoothstep(.32,.05,abs(lum-.17)/.35)*(1.-grn*.7); lit+=alb*vec3(1.,.70,.40)*g*uNight*mix(.05,.16,road); }
-            if(uWet>0.){ float f=(pow(1.-max(V.y,0.),5.)*.45+.03)*smoothstep(.985,.999,N.y)*exp(-dist/1800.); lit=mix(lit*mix(1.,.75,uWet),skyLum(reflect(-V,normalize(mix(N,vec3(0.,1.,0.),.9)))),f*uWet); }
+            if(uWet>0.){ float f=(pow(1.-max(V.y,0.),5.)*.45+.03)*smoothstep(.985,.999,N.y)*exp(-dist/1800.); lit=mix(lit*mix(1.,.75,uWet),skyMir(reflect(-V,normalize(mix(N,vec3(0.,1.,0.),.9)))),f*uWet); }
             if(uLL[0].w>0.){ vec3 L=uLL[0].xyz-(uCam+vRel); float q=length(L); L/=q; float cone=smoothstep(.93,.985,dot(-L,uLL[1].xyz)); lit+=alb*vec3(1.,.93,.8)*uLL[0].w*cone*max(dot(nd,L),0.)/(q*q); }
             col=mix(col,lit,land);
           }

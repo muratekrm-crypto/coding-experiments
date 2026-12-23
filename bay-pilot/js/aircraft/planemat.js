@@ -40,7 +40,7 @@ void main(){
 const SHADOWF = SURFACE + WIN + `in vec3 vRel,vN,vL,vAmb; in vec4 vC; flat in float vM; out vec4 o; void main(){ if(vM>=8.&&win(vL.zy)<0.) discard; o=vec4(1.); }`;
 const FRAG = SURFACE + WIN + /* glsl */`
 in vec3 vRel,vN,vL,vAmb; in vec4 vC; flat in float vM; out vec4 o; uniform vec4 uState; uniform vec3 uDome; uniform sampler2D tDecal; // uState: height over ground, landing light, nav lights, strobe
-vec3 envL(vec3 R){ return mix(skyIrr(vec3(R.x*.4,-.92,R.z*.4)),skyLum(vec3(R.x,max(R.y,.004),R.z)),smoothstep(-.05,.02,R.y)); }
+vec3 envL(vec3 R){ return mix(skyIrr(vec3(R.x*.4,-.92,R.z*.4)),skyMir(vec3(R.x,max(R.y,.004),R.z)),smoothstep(-.05,.02,R.y)); }
 float ln(float x,float w,float fw){ return smoothstep(w+fw,w-fw*.5,abs(x)); }
 // livery: white, International Orange sweep, graphite pinstripe
 vec3 livery(vec3 a,vec3 p,vec3 n,float fw){
@@ -54,7 +54,7 @@ vec3 livery(vec3 a,vec3 p,vec3 n,float fw){
   return a;
 }
 void main(){
-  float fl=floor(vM/8.); int m=int(vM-fl*8.+.5); vec3 p=vL; float dist=length(vRel),fw=dist*.0011+.0006,al=1.; vec3 V=-vRel/dist,N=normalize(vN); if(!gl_FrontFacing) N=-N; vec3 a=pow(vC.rgb,vec3(2.2)); float rim=0.;
+  float fl=floor(vM/8.); int m=int(vM-fl*8.+.5); vec3 p=vL; float dist=length(vRel),fw=dist*.0011+.0006,al=1.; vec3 V=-vRel/dist,N=normalize(vN); if(!gl_FrontFacing) N=-N; vec3 a=pow(max(vC.rgb,vec3(0.)),vec3(2.2)); float rim=0.;
 #ifdef INNER
   if(fl>0.){ float f=fwidth(p.y)*.7+.0008; a=mix(vec3(.062,.060,.064),vec3(.275,.258,.229),smoothstep(-f,f,p.y+.30)); a=mix(a,vec3(.505,.482,.432),smoothstep(-f,f,p.y-.128)); a=mix(a,vec3(.625,.605,.555),smoothstep(-f,f,p.y-.735)); a*=1.-.65*(smoothstep(.0035+f,.0035-f*.5,abs(p.y-.128))+smoothstep(.0025+f,.0025-f*.5,abs(p.y-.735))); }
 #endif
@@ -84,7 +84,7 @@ in vec3 vRel,vN,vL,vAmb; in vec4 vC; flat in float vM; out vec4 o; uniform sampl
 void main(){
   float s=win(vL.zy); if(s>.003) discard; float zb=texelFetch(tDepth,ivec2(gl_FragCoord.xy),0).r,zf=gl_FragCoord.z; if(uProjZ.z>.5?zb>zf+1e-5*uPit.x+1e-7:zb<zf-1e-7) discard;
   float d=length(vRel); vec3 V=-vRel/d,N=normalize(vN); bool in0=dot(N,V)<0.; if(in0) N=-N; float F=.045+.955*pow(1.-max(dot(N,V),0.),5.); vec3 R=reflect(-V,N); vec3 e; float sh=cloudShade(vRel);
-  if(in0){ e=skyIrr(vec3(0.,1.,0.))*.05; } else e=mix(skyIrr(vec3(R.x*.4,-.9,R.z*.4)),skyLum(vec3(R.x,max(R.y,.004),R.z)),smoothstep(-.05,.02,R.y))+uSunCol*sh*pow(max(dot(R,uSunDir),0.),1400.)*60.;
+  if(in0){ e=skyIrr(vec3(0.,1.,0.))*.05; } else e=mix(skyIrr(vec3(R.x*.4,-.9,R.z*.4)),skyMir(vec3(R.x,max(R.y,.004),R.z)),smoothstep(-.05,.02,R.y))+uSunCol*sh*pow(max(dot(R,uSunDir),0.),1400.)*60.;
   vec2 q=vL.zy+vec2(0.,vL.x*.7); float g=texture(tNoise,q*2.3).r*.6+texture(tNoise,q*11.).g*.4,k=max(dot(-V,uSunDir),0.); vec3 dust=uSunCol*sh*(pow(k,6.)*.0035+pow(k,60.)*.02)*(.35+1.3*smoothstep(.35,.8,g)); // dust and fine scratches light up towards the sun
   float A=clamp(F*.85+.035,0.,1.); o=vec4(e*F+dust,in0?.03+F*.35:A);
 }`;
