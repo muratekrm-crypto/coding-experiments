@@ -4,6 +4,8 @@ import { slotPacking } from '../../data/fitting';
 import { products } from '../../data/index';
 import { arms, choice, lists, name, seconds } from '../../data/minds';
 import type { GroupId, ProductId } from '../../data/types';
+import type { Point } from '../../shared/grid';
+import { headingTo, turnBetween } from '../../shared/heading';
 import { shelvesOf, type Shelf } from '../look/shelves';
 import type { Body, GestureKind } from '../state/people';
 import { departmentOf, faceOf as tagFace, priceOf } from '../state/prices';
@@ -11,7 +13,7 @@ import { findSlot, frontOf, unitAt } from '../state/shop';
 import { spentBy, type Aim, type Need, type Shopper } from '../state/shoppers';
 import { slotAt } from '../state/displays';
 import { count } from '../systems/stats';
-import { walkTo } from '../systems/movement';
+import { stopWalking, turnTo, walkTo } from '../systems/movement';
 import type { SimContext } from '../types';
 import { offersNear, type Offer } from './choose';
 import { luckOf } from './luck';
@@ -22,6 +24,12 @@ export const ticks = (time: number) => Math.max(1, Math.round(time * 10));
 
 /** Metres before and beside a slot from which one gets at it without a step. */
 const NEAR = { closest: 0.15, furthest: 0.7, aside: 0.7 };
+
+/**
+ * An arm goes out to what is at most so many radians beside the nose, of somebody no faster than so many metres a second.
+ * Otherwise they stop and turn first: seconds until the feet stand, seconds until a turn has begun, and radians a second.
+ */
+const TURN = { beside: 0.8, walks: 0.25, stops: 0.3, begins: 0.2, speed: 2.6 };
 
 /** `target` may be anything with a place. Only the place goes into the state. */
 export function gesture(c: SimContext, body: Body, kind: GestureKind, time: number, target: { x: number; y: number; z: number } | null): void {
@@ -52,12 +60,26 @@ export function goFor(c: SimContext, shopper: Shopper, body: Body, { slot, produ
   walkTo(c, shopper.id, { to: 'slot', slot });
 }
 
+/**
+ * Stands still with the chest towards it: nobody reaches behind their own back, or in passing. Seconds until they stand
+ * like that, 0 if they do.
+ */
+function face(c: SimContext, { id }: Shopper, body: Body, at: Point): number {
+  if (c.state.walking.walks[id]?.there === false) stopWalking(c, id);
+  const heading = headingTo(body, at);
+  const beside = Math.abs(turnBetween(body.heading, heading));
+  if (beside > TURN.beside) turnTo(c, id, heading);
+  return Math.max(beside > TURN.beside ? TURN.begins + beside / TURN.speed : 0, body.speed > TURN.walks ? TURN.stops : 0);
+}
+
 /** Stands in front of it now. */
 export function compareSoon(c: SimContext, shopper: Shopper, body: Body): void {
   const shelf = shopper.aim && shelvesOf(c).byId.get(shopper.aim.slot);
   if (!shelf) return turnToDoing(c, shopper, 'thinks', 0.1);
-  gesture(c, body, 'look', seconds.compare, shelf);
-  turnToDoing(c, shopper, 'compares', seconds.compare);
+  // One looks while one turns.
+  const time = Math.max(seconds.compare, face(c, shopper, body, shelf));
+  gesture(c, body, 'look', time, shelf);
+  turnToDoing(c, shopper, 'compares', time);
 }
 
 /** Has had a look: which one, and at this price? */
@@ -150,6 +172,13 @@ function reach(c: SimContext, shopper: Shopper, body: Body, doing: 'reaches' | '
   const front = frontOf(piece, level, index);
   const place = packing.places[Math.min(slot.pulled, packing.places.length - 1)];
   const target = place ? unitAt(front, place) : front;
+  // Once: whoever finds no room to turn, with a pram for instance, reaches as they stand.
+  const turn = shopper.doing === doing ? 0 : face(c, shopper, body, target);
+  if (turn > 0) {
+    // `take` or `weigh` sends them here again.
+    gesture(c, body, 'look', turn, target);
+    return turnToDoing(c, shopper, doing, turn);
+  }
   const time = timeToReach(target.y);
   gesture(c, body, 'reach', time, target);
   turnToDoing(c, shopper, doing, time);
@@ -159,6 +188,8 @@ function reach(c: SimContext, shopper: Shopper, body: Body, doing: 'reaches' | '
 export function take(c: SimContext, shopper: Shopper, body: Body): void {
   const { aim, id } = shopper;
   if (!aim) return turnToDoing(c, shopper, 'thinks', 0.1);
+  // Has only turned round to it until now.
+  if (body.gesture?.kind !== 'reach') return reach(c, shopper, body, 'reaches');
   const { hands } = body;
   // The first thing stays in the hand if there is no basket. For the second one there is a net in every coat pocket.
   if (hands.left === null && hands.right?.kind === 'product') {
@@ -230,6 +261,7 @@ export function weigh(c: SimContext, shopper: Shopper, body: Body): void {
   const { aim, id } = shopper;
   if (!aim) return turnToDoing(c, shopper, 'thinks', 0.1);
   if (body.hands.right === null) {
+    if (body.gesture?.kind !== 'reach') return reach(c, shopper, body, 'weighs');
     notice(c, shopper, aim.slot, aim.product, aim.need >= 0);
     const taken = c.do({ type: 'slot.take', slot: aim.slot, into: 'hand', by: id });
     if (!taken.ok) return turnToDoing(c, shopper, 'compares', 0.3);
