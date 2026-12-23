@@ -181,8 +181,8 @@ export interface Rule extends WeekRule {
   home?(h: Hand, tile: number, types: readonly TrickType[]): void
   /** The price has changed. */
   price?(h: Hand, from: number, to: number): void
-  /** An effect has lowered the price. */
-  fell?(h: Hand, from: number, to: number): void
+  /** An effect of `by` has lowered the price. */
+  fell?(h: Hand, from: number, to: number, by: By): void
   /** A bead has fallen: the `n`th of this customer, from 1. */
   bead?(h: Hand, n: number): void
   /** The bead passes in silence; `bead` follows. */

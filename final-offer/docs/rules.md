@@ -44,6 +44,7 @@ Numbers in `CAPS` live in one table, `src/core/tune.ts`.
 - **The price falls** whenever an effect lowers it. Each such effect counts once. In a handshake the price never falls: the lowering part of a trick does nothing.
 - "Halved" effects (Mr. Half-Price): coins × 0.5, a multiplier ×1.4 becomes ×1.2, steps are halved and rounded up, and so is everything that is counted (glasses, tricks, beads). "Every number doubled" (Loose Thread) is the same the other way: coins × 2, ×1.4 becomes ×1.8, steps and counted things × 2.
 - A price that is *set* (turned around, rounded, capped) is reached by changing `coins`; `mult` stays.
+- **A ceiling** (Madam Carat, the Kid's one coin) holds everywhere: homecomings, shakes, and what they pay when they are called back. The odds show what is left under it.
 
 ## 4. Walking
 

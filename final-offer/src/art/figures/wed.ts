@@ -550,7 +550,7 @@ const couple = ((): FigureDef => {
       { id: 'hat', on: 'head', at: [0, -88], turn: 3, art: hat, loose: 0.3 },
       { id: 'umbrella', role: 'prop', on: 'handA', at: [0, 16], art: umbrella, hang: true, loose: 0.36 },
       ...armParts({ side: 'A', at: [-14, -142], upper, fore, elbow: 54, wrist: 52, skin, hand: 0.46 }),
-      { id: 'scarf', on: 'body', at: [-10, -148], art: scarfEnd(104), hang: true, loose: 0.8, turn: 8 },
+      { id: 'scarf', on: 'body', at: [-10, -148], art: { end: scarfEnd(104) }, hang: true, loose: 0.8, turn: 8 },
       { id: 'knot', on: 'body', at: [-10, -148], art: scarfKnot, loose: 0.2 },
     ],
     moods: {
@@ -675,7 +675,7 @@ const couple2 = ((): FigureDef => {
       { id: 'boater', role: 'hat', on: 'head', at: [-4, -78], turn: -9, art: boater, loose: 0.5 },
       { id: 'shades', on: 'head', at: [24, -88], turn: -9, art: shades, loose: 0.2 },
       ...armParts({ side: 'A', at: [-44, -84], upper, fore, elbow: 34, wrist: 34, skin, hand: 0.48 }),
-      { id: 'scarf', on: 'body', at: [-22, -108], art: scarfEnd(74), hang: true, loose: 0.8, turn: 6 },
+      { id: 'scarf', on: 'body', at: [-22, -108], art: { end: scarfEnd(74) }, hang: true, loose: 0.8, turn: 6 },
       { id: 'knot', on: 'body', at: [-22, -108], art: scarfKnot, loose: 0.2 },
     ],
     moods: {

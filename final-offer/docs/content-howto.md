@@ -79,7 +79,9 @@ Some things are not said at a table. The same `rule` has hooks for them, and the
 | cannot walk out; comes home through the wall | `leave`: `true` stays, a tile number puts them there, `false` lets them go |
 | a homecoming counts farther, twice, pays 0.5 more, nothing | `bring` |
 | when they come home | `home` (with the types of the trick that did it) |
-| when the price passes something; falls | `price`; `fell` |
+| when the price passes something; falls | `price`; `fell` (its last argument says whose doing it was: `trick:loss`) |
+| what the tricks in the pile or the hand count as | `h.typesOf(uid)`, with `h.s.pile`, `h.s.hand` |
+| the price cannot pass this | `h.cap(…)` in `setup` or `start`; it also holds in handshakes, in their odds and at the door |
 | on bead 6; a silent bead | `bead` (counts through the haggle); `silent` |
 | sleeps through a move; after a move; one more string | `move`: `true` strikes it down; `moved`; `stringEnd` with `h.string(2)` |
 | what you draw; what is gone | `drawn`; `gone` |
