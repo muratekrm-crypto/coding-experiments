@@ -140,6 +140,9 @@ export class Card extends Container {
   #untilTug = 0
   #second = false
   #posed = ''
+  /** 1: the ribbon is still in the air. */
+  #untied = 0
+  #gleam = 0
 
   constructor(context: CardContext, face: CardFace, print: Print = 'hand') {
     super()
@@ -239,6 +242,22 @@ export class Card extends Container {
     }
     stands?.leave()
     if (omen) this.#flags.push(this.#inner.addChild(new Flag(this.#context.motion, this.#sharpness, omen)))
+  }
+
+  /** A ribbon comes down from above and is pulled tight. */
+  tie(face: CardFace): Motion {
+    const { motion } = this.#context
+    this.face = face
+    return motion.sequence(
+      () => motion.tween(300, (t) => { this.#untied = 1 - t }, 'in'),
+      () => {
+        this.#untied = 0
+        this.jump(-150)
+        this.#springs.twist.kick(1.1)
+        for (const { thing } of this.#tied) thing.push(7)
+        motion.tween(420, (t) => { this.#gleam = 1 - t })
+      },
+    )
   }
 
   /** Answers a touch at once: leather that is snatched up. */
@@ -363,7 +382,7 @@ export class Card extends Container {
     const { bend, lift, glow, dark } = this
     const total = this.#total
     for (const key of bendKeys) total[key] = bend[key] + this.#sway[key]
-    const glowing = Math.max(glow, this.#marks.rescue ? this.#pulse() : 0, this.#lamp.alpha * 3.4)
+    const glowing = Math.max(glow, this.#marks.rescue ? this.#pulse() : 0, this.#lamp.alpha * 3.4, this.#gleam)
     this.#halo.tint = this.#marks.home ? '#ffc04a' : colours.lamp
     const posed = `${bendKeys.map((key) => total[key].toFixed(4)).join()} ${lift.toFixed(3)} ${glowing.toFixed(3)} ${dark.toFixed(3)} ${this.#inner.y.toFixed(2)} ${this.#marks.rescue}`
     if (posed === this.#posed && !this.#tied.length && !this.#flags.length) return
@@ -384,7 +403,10 @@ export class Card extends Container {
     this.#body.tint = this.#line.tint = mix('#2b1a33', '#ffffff', within(light, 1))
     for (const { thing, x, y } of this.#tied) {
       const [px, py] = bent(total, x, y)
-      thing.position.set(px, py)
+      const far = x < 0 ? this.#untied : 0
+      thing.position.set(px + 10 * far, py - 90 * far)
+      thing.scale.set(1 + 1.3 * far)
+      thing.alpha = Math.min(1, 2.5 * (1 - far))
       thing.visible = !back
       thing.tint = this.#body.tint
     }
@@ -451,6 +473,8 @@ class Dangle extends Container {
     if (Math.abs(push) > 0.01) this.#swing.kick(push)
     this.#swing.target = within(speed * 0.0006 * Math.min(1, seconds * 60), 0.7)
   }
+
+  push(speed: number): void { this.#swing.kick(speed) }
 
   settle(): void {
     this.#speed = 0
