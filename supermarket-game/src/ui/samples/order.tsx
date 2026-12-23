@@ -48,12 +48,12 @@ const row = (line: string, name: string, brand: string, size: string, [shelf, ro
 });
 
 const LINES: Line[] = [
-  row('Garden tins', 'Garden Peas', 'Osk', '400 g', [31, 40, 12, 9], 12, 660, 0),
-  row('Garden tins', 'Sweetcorn', 'Osk', '340 g', [14, 40, 0, 6], 12, 720, 1),
-  row('Garden tins', 'Chopped Tomatoes', 'Osk', '400 g', [22, 40, 24, 8], 12, 600, 0, 'Rain: more soup'),
-  row('Garden tins', 'Butter Beans', 'Osk', '400 g', [36, 40, 0, 3], 12, 720, 0),
+  row('Garden tins', 'Garden Peas', 'Vob', '400 g', [31, 40, 12, 9], 12, 660, 0),
+  row('Garden tins', 'Sweetcorn', 'Vob', '340 g', [14, 40, 0, 6], 12, 720, 1),
+  row('Garden tins', 'Chopped Tomatoes', 'Vob', '400 g', [22, 40, 24, 8], 12, 600, 0, 'Rain: more soup'),
+  row('Garden tins', 'Butter Beans', 'Vob', '400 g', [36, 40, 0, 3], 12, 720, 0),
   row('The cupboard', 'Breakfast Tea', 'Fennimore', '80 bags', [4, 30, 0, 14], 12, 1320, 2, 'Rain: more tea'),
-  row('The cupboard', 'Butter Biscuits', 'Kettleby', '250 g', [7, 15, 0, 11], 12, 900, 1, 'Goes with tea'),
+  row('The cupboard', 'Butter Biscuits', 'Dunkerby', '250 g', [7, 15, 0, 11], 12, 900, 1, 'Goes with tea'),
   row('The cupboard', 'Sugar', 'Millrace', '1 kg', [12, 16, 8, 4], 8, 520, 0),
   row('The cupboard', 'Plum Jam', 'Bramble End', '450 g', [0, 40, 0, 5], 12, 960, 1),
   row('Baking', 'Plain Flour', 'Millrace', '1 kg', [9, 16, 0, 2], 8, 440, 0),

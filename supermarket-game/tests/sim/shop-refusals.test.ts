@@ -8,7 +8,7 @@ import { HOUR } from '../../src/shared/calendar';
 import { roomInSlot } from '../../src/sim/systems/slots';
 import { cartonOf, goTo, must, pieceOf, refused, withOutside } from './shop-helpers';
 
-const PEAS = 'osk_garden_peas';
+const PEAS = 'vob_garden_peas';
 const TEA = 'fennimore_breakfast_tea';
 
 /** Dot's counter and what the test needs. The player plays without walking unless told otherwise. */
@@ -255,7 +255,7 @@ const cases = {
     expect(base?.at).toMatchObject({ y: 0 });
   },
   no_support() {
-    const sim = shopWith({ cartons: [carton(PEAS, 3, -3), carton(TEA, 4, -3), carton('osk_sweetcorn', 2, 2)] });
+    const sim = shopWith({ cartons: [carton(PEAS, 3, -3), carton(TEA, 4, -3), carton('vob_sweetcorn', 2, 2)] });
     must(sim, { type: 'carton.take', carton: cartonOf(sim, TEA).id });
     // Over the edge, then on an open one, then on one that the rain has got at.
     refused(sim, { type: 'carton.put', x: 3.16, z: -3, heading: 0 }, 'no_support');

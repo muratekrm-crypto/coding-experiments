@@ -63,7 +63,7 @@ describe('the plan', () => {
     const shelf = piece('wall_shelf', 4, -5.75);
     const slot = shelf.slots[0]![0]!;
     const seen = [0, 3, 20, 40].map((count) => {
-      Object.assign(slot, { product: 'osk_garden_peas', count });
+      Object.assign(slot, { product: 'vob_garden_peas', count });
       return fullness(shelf, 0, 0);
     });
     expect(seen[0]).toBe(0);

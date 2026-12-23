@@ -43,7 +43,7 @@ interface Scene {
   lasts: number;
 }
 
-const TINS: ProductId = 'osk_garden_peas';
+const TINS: ProductId = 'vob_garden_peas';
 const SLOW = 0.2;
 let speed = 1;
 let isSlowed: 'in turns' | 'no' | 'always' = 'in turns';
@@ -200,7 +200,7 @@ const makers: Record<SceneName, (ctx: Ctx) => Scene> = {
 
   scan(ctx) {
     const { spot, look, piece } = atCounter(ctx, 'scanner');
-    const three: ProductId[] = [TINS, 'kettleby_butter_biscuits', 'fennimore_breakfast_tea'];
+    const three: ProductId[] = [TINS, 'dunkerby_butter_biscuits', 'fennimore_breakfast_tea'];
     const belt = (i: number): Place => {
       const { x, y, z } = spot('scanner');
       const [sin, cos] = [Math.sin(headingOfTurn(piece.rot)), Math.cos(headingOfTurn(piece.rot))];

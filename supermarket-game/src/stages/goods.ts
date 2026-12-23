@@ -40,10 +40,10 @@ const rooms: ShopStart['rooms'] = {
 
 /** What goes on the boards, from the upper one down. Neighbours with other colours, as somebody with taste would do it. */
 const PLAN: ProductId[] = [
-  'fennimore_breakfast_tea', 'bramble_end_plum_jam', 'kettleby_butter_biscuits', 'millrace_sugar', 'osk_garden_peas', 'osk_chopped_tomatoes',
+  'fennimore_breakfast_tea', 'bramble_end_plum_jam', 'dunkerby_butter_biscuits', 'millrace_sugar', 'vob_garden_peas', 'vob_chopped_tomatoes',
   'tidewell_sardines_in_oil', 'tidewell_mackerel_in_tomato', 'perlman_milk_chocolate', 'perlman_nut_bar',
-  'osk_sweetcorn', 'osk_butter_beans', 'perlman_dark_chocolate', 'perlman_wafer_bar', 'tidewell_tuna_chunks', 'perlman_caramel_chews',
-  'nonna_pia_spaghetti', 'olio_vesta_olive_oil', 'bramble_end_honey', 'ladle_and_co_tomato_soup', 'nonna_pia_tomato_sauce', 'crackle_and_daughters_salted_crisps',
+  'vob_sweetcorn', 'vob_butter_beans', 'perlman_dark_chocolate', 'perlman_wafer_bar', 'tidewell_tuna_chunks', 'perlman_caramel_chews',
+  'ridolina_spaghetti', 'olio_fronda_olive_oil', 'bramble_end_honey', 'ladle_and_co_tomato_soup', 'ridolina_tomato_sauce', 'crackle_and_daughters_salted_crisps',
 ];
 const planned = [...PLAN.filter((id) => products.has(id)), ...products.all.map(({ id }) => id).filter((id) => !PLAN.includes(id))];
 /** Everything that has a label of its own stands at the head of the plan. */
@@ -133,7 +133,7 @@ const makers: Record<Part, (ctx: Ctx) => Exhibit> = {
   },
 
   cartons(ctx) {
-    const [tins, tea, jam, sugar] = ['osk_garden_peas', 'fennimore_breakfast_tea', 'bramble_end_plum_jam', 'millrace_sugar'] as [ProductId, ProductId, ProductId, ProductId];
+    const [tins, tea, jam, sugar] = ['vob_garden_peas', 'fennimore_breakfast_tea', 'bramble_end_plum_jam', 'millrace_sugar'] as [ProductId, ProductId, ProductId, ProductId];
     newShop(ctx, shopOf([{ kind: 'storage_rack', x: 5.5, z: -5.75, rot: 0 }, { kind: 'cardboard_cage', x: 6.75, z: -5.7, rot: 0 }], [
       { product: tins, x: 3, z: -4.3, heading: 0.15 },
       { product: tins, x: 3.02, z: -4.32, y: 0.282, heading: 0.3 },

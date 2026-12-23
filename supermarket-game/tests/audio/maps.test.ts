@@ -42,7 +42,7 @@ describe('the maps', () => {
     const sim = startPreset('day1');
     const { shop } = sim.state;
     const [slot] = Object.values(shop.furniture).flatMap((piece) => (piece.kind === 'wall_shelf' ? piece.slots.flatMap((row, level) => row.map((_, i) => `${piece.id}:${level}:${i}`)) : []));
-    const top = Object.values(shop.cartons).find((carton) => carton.product === 'osk_chopped_tomatoes' && carton.at.where === 'pavement');
+    const top = Object.values(shop.cartons).find((carton) => carton.product === 'vob_chopped_tomatoes' && carton.at.where === 'pavement');
     if (!top || !slot) throw new Error('The first day has changed');
     const place = (x: number, z: number) => sim.do({ type: 'player.pose', x, z, heading: Math.PI, pitch: 0, crouched: false });
 
@@ -54,8 +54,8 @@ describe('the maps', () => {
   it('pour a stream of tuned ticks, one for each unit', () => {
     const sim = startPreset('slice');
     const { shop } = sim.state;
-    const piece = Object.values(shop.furniture).find((each) => each.slots.some((row) => row.some((slot) => slot.product === 'osk_garden_peas')));
-    const event = { type: 'slot.poured', tick: 0, slot: `${piece?.id ?? 3}:0:0`, product: 'osk_garden_peas', count: 9, places: [], from: [], carton: 1, total: 9, by: 0 } as unknown as SimEvent;
+    const piece = Object.values(shop.furniture).find((each) => each.slots.some((row) => row.some((slot) => slot.product === 'vob_garden_peas')));
+    const event = { type: 'slot.poured', tick: 0, slot: `${piece?.id ?? 3}:0:0`, product: 'vob_garden_peas', count: 9, places: [], from: [], carton: 1, total: 9, by: 0 } as unknown as SimEvent;
     const ticks = hear(sim, [event]).filter(({ sound }) => sound === 'pour_tin');
     expect(ticks).toHaveLength(9);
     const [notes, delays] = [ticks.map(({ note }) => note ?? 0), ticks.map(({ delay }) => delay ?? 0)];
@@ -68,7 +68,7 @@ describe('the maps', () => {
 
   it('click up for dearer and down for cheaper', () => {
     const sim = startPreset('slice');
-    const change = (from: number, to: number) => ({ type: 'price.changed', tick: 0, product: 'osk_garden_peas', from, to, cause: 'hand', slot: '3:0:0', by: 0 }) as unknown as SimEvent;
+    const change = (from: number, to: number) => ({ type: 'price.changed', tick: 0, product: 'vob_garden_peas', from, to, cause: 'hand', slot: '3:0:0', by: 0 }) as unknown as SimEvent;
     expect(new Set(names(hear(sim, [change(100, 110)])))).toEqual(new Set(['tag_up']));
     expect(names(hear(sim, [change(100, 95)]))).toEqual(['tag_down']);
   });

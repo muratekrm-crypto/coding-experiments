@@ -1,5 +1,5 @@
 {
-  "stamp": "bf2421d006fb",
+  "stamp": "d224412d8a8c",
   "size": 2048,
   "cell": [512, 256],
   "labels": {
@@ -7,12 +7,12 @@
       "labels-0.webp"
     ],
     "places": {
-      "osk_garden_peas": [0, 0],
-      "osk_sweetcorn": [0, 1],
-      "osk_chopped_tomatoes": [0, 2],
-      "osk_butter_beans": [0, 3],
+      "vob_garden_peas": [0, 0],
+      "vob_sweetcorn": [0, 1],
+      "vob_chopped_tomatoes": [0, 2],
+      "vob_butter_beans": [0, 3],
       "fennimore_breakfast_tea": [0, 4],
-      "kettleby_butter_biscuits": [0, 5],
+      "dunkerby_butter_biscuits": [0, 5],
       "millrace_sugar": [0, 6],
       "bramble_end_plum_jam": [0, 7],
       "tidewell_sardines_in_oil": [0, 8],
@@ -32,12 +32,12 @@
       "cartons-0.webp"
     ],
     "places": {
-      "osk_garden_peas": [0, 0],
-      "osk_sweetcorn": [0, 1],
-      "osk_chopped_tomatoes": [0, 2],
-      "osk_butter_beans": [0, 3],
+      "vob_garden_peas": [0, 0],
+      "vob_sweetcorn": [0, 1],
+      "vob_chopped_tomatoes": [0, 2],
+      "vob_butter_beans": [0, 3],
       "fennimore_breakfast_tea": [0, 4],
-      "kettleby_butter_biscuits": [0, 5],
+      "dunkerby_butter_biscuits": [0, 5],
       "millrace_sugar": [0, 6],
       "bramble_end_plum_jam": [0, 7],
       "tidewell_sardines_in_oil": [0, 8],

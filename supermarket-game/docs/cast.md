@@ -148,7 +148,7 @@ Their place opens with its lamp (`content.md` H). Their own fifth stamp brings a
 *1* She slices ham you can read through. She carries a page of the Gull to prove it. *3* Eleven generations of fishermen, and her. *5* (thread 12) It was always a ham knife. "He knew. He never said." *After* the roll has one more pocket.
 *Asks* ham, bread and mustard within three steps.
 
-**`blom` Hattie Blom, 35, she.** Leaf and blush. Smock with pockets full of labels, a twig in the hair, gumboots, a pot under the arm. *Moves* from window to window and turns things to the light. *Voice* soft; the plants first. *Pays* with damp notes. *Comes* Wednesday 14:00. *Buys* string, water, biscuits. **Joy** `plant` in good light. **Grudge** a plant in a dark corner.
+**`mayblow` Hattie Mayblow, 35, she.** Leaf and blush. Smock with pockets full of labels, a twig in the hair, gumboots, a pot under the arm. *Moves* from window to window and turns things to the light. *Voice* soft; the plants first. *Pays* with damp notes. *Comes* Wednesday 14:00. *Buys* string, water, biscuits. **Joy** `plant` in good light. **Grudge** a plant in a dark corner.
 *1* She talks to the fern. The fern is told to say hello to you. *3* People leave. Plants only drop leaves. *5* She asks you a question, and waits for the answer. *After* she looks up when the bell rings.
 *Asks* a plant where the morning sun falls.
 
@@ -178,7 +178,7 @@ Their place opens with its lamp (`content.md` H). Their own fifth stamp brings a
 *1* She asks three questions and answers two. *3* The Gull printed what Bulkhead pays its farmers. Since then it has no advertisements and she delivers it herself. *5* "Tomorrow isn't difficult. I know everybody." Page one is about the street. *After* the bag has a new strap: advertisements.
 *Asks* one honest answer. Both possible answers are printed.
 
-**`holloway` Agnes Holloway, 45, she.** Moss and clay. Weathered, a long plait, waxed jacket, mud, an egg in each pocket. *Moves* in long strides; sleeps standing. *Voice* warm, slow. *Pays* with muddy notes. *Comes* 08:05 with the truck, or Friday. *Buys* tea, oats, batteries. **Joy** produce lit and watered. **Grudge** `waste`.
+**`pecklow` Agnes Pecklow, 45, she.** Moss and clay. Weathered, a long plait, waxed jacket, mud, an egg in each pocket. *Moves* in long strides; sleeps standing. *Voice* warm, slow. *Pays* with muddy notes. *Comes* 08:05 with the truck, or Friday. *Buys* tea, oats, batteries. **Joy** produce lit and watered. **Grudge** `waste`.
 *1* Up since four. She has a nap beside the tins, upright. *3* Bulkhead takes only straight carrots. She has a barn of interesting ones. *5* The interesting ones sell out. One of them is named after you. *After* she is awake.
 *Asks* a week in which nothing fresh is thrown away.
 
@@ -206,7 +206,7 @@ Their place opens with its lamp (`content.md` H). Their own fifth stamp brings a
 *1* She tastes everything twice: once for what it is, once for what it was. *3* (thread 7) Her father made a blend for one shop, inland. The note only says "two steps down". *5* Somebody in a grey-blue suit drinks it and says nothing for a long time. *After* it is on your shelf: Two Steps Down.
 *Asks* tea three metres from the soap.
 
-**`tolly` Ruben Tolly, 62, he.** Oat and butter. Long, pale, knitted cap, a cheese iron in the breast pocket. *Moves* as if something were asleep. *Voice* whispers. *Pays* exactly. *Comes* 14:20. *Buys* salt, crackers, radishes. **Joy** `radio(quiet)`. **Grudge** noise.
+**`tolvey` Ruben Tolvey, 62, he.** Oat and butter. Long, pale, knitted cap, a cheese iron in the breast pocket. *Moves* as if something were asleep. *Voice* whispers. *Pays* exactly. *Comes* 14:20. *Buys* salt, crackers, radishes. **Joy** `radio(quiet)`. **Grudge** noise.
 *1* He whispers to the wheels. They have heard worse. *3* One wheel is fourteen years old. He will cut it when his daughter comes home. *5* She will not come. So he puts it on the first ferry and goes himself (lamp 9 or later). *After* a postcard, and a smaller wheel, for next time.
 *Asks* one quiet hour.
 

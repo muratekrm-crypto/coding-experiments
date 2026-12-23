@@ -87,7 +87,7 @@ describe('daylight', () => {
     };
     const shelf = piece('low_aisle_shelf', 2.5, -1);
     const full = structuredClone(shelf);
-    for (const level of full.slots) for (const slot of level) Object.assign(slot, { product: 'osk_garden_peas', count: 40 });
+    for (const level of full.slots) for (const slot of level) Object.assign(slot, { product: 'vob_garden_peas', count: 40 });
     const [open, half, closed] = [behind({}), behind({ 1: shelf }), behind({ 1: full })];
     expect(half).toBeLessThan(0.8 * open);
     expect(closed).toBeLessThan(half);
@@ -95,7 +95,7 @@ describe('daylight', () => {
 
   it('gets weaker from the top of a full shelf to its bottom, and from its front to its back', () => {
     const shelf = piece('wall_shelf', 4, -5.75);
-    for (const level of shelf.slots) for (const slot of level) Object.assign(slot, { product: 'osk_garden_peas', count: 40 });
+    for (const level of shelf.slots) for (const slot of level) Object.assign(slot, { product: 'vob_garden_peas', count: 40 });
     const plan = planFor({ ...empty(), furniture: { 1: shelf } });
     solver.enter(plan);
     for (const light of [solver.day(skyAt(12), 'fine'), solver.lamps([ball(4, 2.35, -4.5)], 'fine')]) {

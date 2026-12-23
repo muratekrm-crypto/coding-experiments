@@ -25,7 +25,7 @@ function measure(turn: (i: number) => void, turns = 100, rounds = 12): number {
 }
 
 const sim = startPreset('full_shop', { bot: true });
-const PEAS = 'osk_garden_peas';
+const PEAS = 'vob_garden_peas';
 const shelves = Object.values(sim.state.shop.furniture).flatMap((piece) =>
   piece.slots.flatMap((level, l) => (level[0]?.product === PEAS ? [[slotId(piece.id, l, 0), slotId(piece.id, l, 1)]] : [])),
 );

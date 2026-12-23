@@ -11,7 +11,7 @@ import { headerFor } from './helpers';
 
 /** What the player does, by tick of the day. An hour has 400 ticks, a day from eight to seven 4,400. */
 const program: [tick: number, command: Command | ((sim: Sim) => Command)][] = [
-  [0, { type: 'price.set', product: 'osk_garden_peas', price: 65 }],
+  [0, { type: 'price.set', product: 'vob_garden_peas', price: 65 }],
   [1, { type: 'order.express', product: 'bramble_end_honey' }],
   [2, { type: 'shop.open' }],
   [40, (sim) => ({ type: 'carton.take', carton: Object.values(sim.state.shop.cartons).find(({ count }) => count > 0)!.id })],
@@ -19,7 +19,7 @@ const program: [tick: number, command: Command | ((sim: Sim) => Command)][] = [
   [90, { type: 'body.place', body: { x: 4, z: -2, hands: { left: { kind: 'basket', goods: [] }, right: null } } }],
   [100, (sim) => ({ type: 'slot.take', slot: fullSlot(sim), into: 'basket', by: shopper(sim) })],
   [130, (sim) => ({ type: 'carton.put', x: 4, z: 1.6, heading: 0.3, carton: Object.values(sim.state.shop.cartons)[0]!.id }) as Command],
-  [2000, { type: 'order.write', product: 'osk_garden_peas', cartons: 2 }],
+  [2000, { type: 'order.write', product: 'vob_garden_peas', cartons: 2 }],
   [2010, { type: 'order.send' }],
   [4300, (sim) => ({ type: 'body.remove', id: shopper(sim) })],
   [4600, { type: 'day.end' }],

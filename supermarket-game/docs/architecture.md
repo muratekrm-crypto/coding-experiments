@@ -50,7 +50,7 @@ supermarket-game/
 - In Blender the front faces −Y and Z is up; the exporter converts.
 - Money is a whole number of cents. Prices are multiples of 5.
 - Game time is seconds since midnight. One tick is **0.1 s of real time** and, at normal pace, 9 s of game time (40 s per hour).
-- Ids are lower snake case and never change once saved: `osk_garden_peas`, `wall_shelf`, `halloran`. Things created in play get numbers from one counter in the state.
+- Ids are lower snake case and never change once saved: `vob_garden_peas`, `wall_shelf`, `halloran`. Things created in play get numbers from one counter in the state.
 - Angles of view: eye height 1.62 m, crouched 1.05 m, vertical field of view 58 degrees by default.
 - Code: small files, named exports, no default exports, no barrel files, comments only where the reason is not visible. No `any` in shared interfaces.
 

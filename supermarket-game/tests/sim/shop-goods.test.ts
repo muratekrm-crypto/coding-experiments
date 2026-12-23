@@ -15,10 +15,10 @@ import { bareShop } from '../../src/test/fullshop';
 import { startPreset } from '../../src/test/presets';
 import { cartonOf, eventsOf, letGoOff, must, pieceOf, withOutside } from './shop-helpers';
 
-const PEAS = 'osk_garden_peas';
-const CORN = 'osk_sweetcorn';
+const PEAS = 'vob_garden_peas';
+const CORN = 'vob_sweetcorn';
 const TEA = 'fennimore_breakfast_tea';
-const BISCUITS = 'kettleby_butter_biscuits';
+const BISCUITS = 'dunkerby_butter_biscuits';
 letGoOff(BISCUITS, 5);
 
 function shopWith({ furniture = [], cartons = [], rooms = bareShop.rooms, ...game }: Partial<ShopStart> & Omit<Partial<NewGame>, 'shop'> = {}): Sim {
@@ -131,7 +131,7 @@ describe('sweeping', () => {
 
   it('fills a whole slot into one tray, whatever stands on it', () => {
     const sim = shopWith({ furniture: [shelf()] });
-    for (const product of ['millrace_sugar', TEA, 'hoppers_corn_crunch', 'perlman_milk_chocolate', 'kettleby_shortbread_tin']) {
+    for (const product of ['millrace_sugar', TEA, 'lollops_corn_crunch', 'perlman_milk_chocolate', 'dunkerby_shortbread_tin']) {
       const { capacity } = slotPacking('wall_shelf', 0, product);
       must(sim, { type: 'slot.fill', slot: '3:0:0', product, count: capacity });
       expect(must(sim, { type: 'slot.sweep', slot: '3:0:0' }).count).toBe(capacity);

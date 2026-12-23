@@ -181,11 +181,11 @@ describe('signs over the aisles', () => {
 
   it('name the department most of the goods around them belong to, the near ones first', () => {
     expect(departmentAround({ x: 3, z: -3 }, [])).toBeNull();
-    expect(departmentAround({ x: 3, z: -3 }, [shelf(3, []), shelf(12, ['osk_garden_peas'])])).toBeNull();
+    expect(departmentAround({ x: 3, z: -3 }, [shelf(3, []), shelf(12, ['vob_garden_peas'])])).toBeNull();
     const departmentOf = (id) => supply.get(products.get(id).line).department;
-    const other = products.all.find(({ id }) => departmentOf(id) !== departmentOf('osk_garden_peas')).id;
-    const pieces = [shelf(1, ['osk_garden_peas', 'osk_garden_peas']), shelf(6, [other, other])];
-    expect([1.5, 5.5].map((x) => departmentAround({ x, z: -3 }, pieces))).toEqual([departmentOf('osk_garden_peas'), departmentOf(other)]);
+    const other = products.all.find(({ id }) => departmentOf(id) !== departmentOf('vob_garden_peas')).id;
+    const pieces = [shelf(1, ['vob_garden_peas', 'vob_garden_peas']), shelf(6, [other, other])];
+    expect([1.5, 5.5].map((x) => departmentAround({ x, z: -3 }, pieces))).toEqual([departmentOf('vob_garden_peas'), departmentOf(other)]);
   });
 
   it('have words short enough to be read', () => {

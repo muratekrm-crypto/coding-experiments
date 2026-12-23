@@ -56,9 +56,9 @@ export const fullShop: ShopStart = {
     { kind: 'pendant_lamp', x: 3.25, z: -1.75 },
   ],
   cartons: [
-    { product: 'osk_garden_peas', x: 9.4, z: -2.6, open: true, count: 7 },
-    { product: 'osk_sweetcorn', x: 1.4, z: -12.2 },
-    { product: 'osk_sweetcorn', x: 5.6, z: -12.6, heading: 0.4 },
+    { product: 'vob_garden_peas', x: 9.4, z: -2.6, open: true, count: 7 },
+    { product: 'vob_sweetcorn', x: 1.4, z: -12.2 },
+    { product: 'vob_sweetcorn', x: 5.6, z: -12.6, heading: 0.4 },
     { product: 'millrace_sugar', x: 4.6, z: 1.1 },
   ],
 };

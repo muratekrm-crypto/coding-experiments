@@ -1,5 +1,5 @@
 /**
- * Kettleby, biscuits. The cloth of a tea table, woven from two bands, and on it one biscuit so large that it hangs over
+ * Dunkerby, biscuits. The cloth of a tea table, woven from two bands, and on it one biscuit so large that it hangs over
  * the corner of the box. The name is baked into it. The maker is sewn on as a tab.
  * Inks: the check, the crust, the dark of the oven.
  */
@@ -16,7 +16,7 @@ import type { Label, LabelBrand } from '../types';
 const FAT = face('Caprasimo', caprasimo);
 const PLAIN = face('Barlow Condensed', condensed);
 
-export interface KettlebyLabel extends Label {
+export interface DunkerbyLabel extends Label {
   inks: readonly [check: Ink, crust: Ink, oven: Ink];
   lines: readonly [string, string];
 }
@@ -27,8 +27,8 @@ const BISCUIT = { x: 75, y: 87, r: 58 };
 /** Below it the cloth is folded over, dark, and carries the name. */
 const FOLD = 142;
 
-export const brand: LabelBrand<KettlebyLabel> = {
-  id: 'kettleby',
+export const brand: LabelBrand<DunkerbyLabel> = {
+  id: 'dunkerby',
   faces: [FAT, PLAIN],
   draw(press, { product, label, maker }) {
     const { area, paper } = press;
@@ -98,7 +98,7 @@ function wavy(x: number, y: number, r: number): Path2D {
 }
 
 /** The biscuit: brown at its rim, where the oven is hottest, pale in the middle, with a raised ring. */
-function baked(press: Press, [check, crust, oven]: KettlebyLabel['inks'], paper: Ink): void {
+function baked(press: Press, [check, crust, oven]: DunkerbyLabel['inks'], paper: Ink): void {
   const { x, y, r } = BISCUIT;
   const edge = wavy(x, y, r);
   const over = { x: x - r, y: y - r, w: r * 2, h: r * 2 };

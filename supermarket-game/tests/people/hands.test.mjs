@@ -132,7 +132,7 @@ describe.each(['fenwick', 'halloran'])('%s at a counter', (look) => {
     const sim = startPreset('slice', { bot: true });
     const { bodies } = sim.state;
     for (const id of Object.keys(bodies)) delete bodies[id];
-    const goods = Array.from({ length: 6 }, () => ({ product: 'osk_garden_peas', best: null }));
+    const goods = Array.from({ length: 6 }, () => ({ product: 'vob_garden_peas', best: null }));
     const [x, z] = [3, 1.5];
     const { id } = sim.do({ type: 'body.place', body: { look, x, z, heading: Math.PI, hands: { left: { kind: 'basket', goods }, right: null } } });
     const play = follow(sim);
@@ -192,7 +192,7 @@ describe.each(['fenwick', 'halloran'].flatMap((look) => ['customer', 'queue'].ma
       const post = standAt(counter, at);
       return sim.do({ type: 'body.place', body: { look, x: post.x, z: post.z, heading: Math.PI, hands: { left: { kind: 'basket', goods }, right: null } } }).id;
     };
-    const goods = (count) => Array.from({ length: count }, () => ({ product: 'osk_garden_peas', best: null }));
+    const goods = (count) => Array.from({ length: count }, () => ({ product: 'vob_garden_peas', best: null }));
     const first = point === 'queue' ? come('customer', goods(1)) : null;
     const id = come(point, goods(8));
     const play = follow(sim);

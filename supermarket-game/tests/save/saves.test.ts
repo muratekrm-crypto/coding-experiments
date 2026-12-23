@@ -37,7 +37,7 @@ describe('a shop', () => {
     const before = JSON.stringify(desk.app.ctx.sim.state);
     const saved = desk.saves.now();
     for (let i = 0; i < 50; i++) desk.app.tick();
-    desk.app.ctx.do({ type: 'price.set', product: 'osk_garden_peas', price: 90 });
+    desk.app.ctx.do({ type: 'price.set', product: 'vob_garden_peas', price: 90 });
     expect(await saved).toBe(true);
     const [name = ''] = copyNames(records);
     expect(JSON.stringify((await decode(records.get(name)!)).state)).toBe(before);

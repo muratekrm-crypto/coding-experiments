@@ -5,7 +5,7 @@ import { bareShop } from '../../src/test/fullshop';
 import { startPreset } from '../../src/test/presets';
 import { openGoods, posesOf } from './workshop';
 
-const TINS: ProductId = 'osk_garden_peas';
+const TINS: ProductId = 'vob_garden_peas';
 
 function shelf() {
   const sim = startPreset('slice', { bot: true, shop: { ...bareShop, furniture: [{ kind: 'wall_shelf', x: 3, z: -5.75, rot: 0, goods: { '1:0': [TINS, 12], '2:1': [TINS, 7] } }] } });

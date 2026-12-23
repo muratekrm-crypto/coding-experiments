@@ -42,7 +42,7 @@ function something({ sim }: GoodsShop, dice: ReturnType<typeof createRng>): Comm
     () => ({ type: 'carton.take', carton: pick(dice, cartons)?.id ?? 0 }),
     () => ({ type: 'carton.put', ...spot, heading: range(dice, 0, 6) }),
     () => ({ type: 'carton.store', place: slotId(pick(dice, pieces).id, int(dice, 0, 3), int(dice, 0, 1)) }),
-    () => ({ type: 'price.set', product: pick(dice, ['osk_garden_peas', 'millrace_sugar'] as ProductId[]), price: int(dice, 10, 50) * 5 }),
+    () => ({ type: 'price.set', product: pick(dice, ['vob_garden_peas', 'millrace_sugar'] as ProductId[]), price: int(dice, 10, 50) * 5 }),
     () => ({ type: 'body.place', body: { role: 'staff', ...spot, hands: { left: { kind: 'basket', goods: [] }, right: null } } }),
     () => ({ type: 'furniture.move', piece: pick(dice, shelves).id, ...spot, rot: 0 }),
   ];

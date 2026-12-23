@@ -69,23 +69,23 @@ export const sweets: Product[] = [
 
   // S4 The biscuit tin
   {
-    id: 'kettleby_ginger_snaps', name: 'Ginger Snaps', brand: 'kettleby', line: 'biscuit_tin', group: 'biscuits', tier: 'standard',
+    id: 'dunkerby_ginger_snaps', name: 'Ginger Snaps', brand: 'dunkerby', line: 'biscuit_tin', group: 'biscuits', tier: 'standard',
     package: 'medium_box', size: '250 g', storage: 'shelf', carton: 12, cost: 75, price: 110, keeps: null,
   },
   {
-    id: 'kettleby_jam_rings', name: 'Jam Rings', brand: 'kettleby', line: 'biscuit_tin', group: 'biscuits', tier: 'standard',
+    id: 'dunkerby_jam_rings', name: 'Jam Rings', brand: 'dunkerby', line: 'biscuit_tin', group: 'biscuits', tier: 'standard',
     package: 'medium_box', size: '225 g', storage: 'shelf', carton: 12, cost: 85, price: 125, keeps: null,
   },
   {
-    id: 'kettleby_chocolate_fingers', name: 'Chocolate Fingers', brand: 'kettleby', line: 'biscuit_tin', group: 'biscuits', tier: 'standard',
+    id: 'dunkerby_chocolate_fingers', name: 'Chocolate Fingers', brand: 'dunkerby', line: 'biscuit_tin', group: 'biscuits', tier: 'standard',
     package: 'medium_box', size: '200 g', storage: 'shelf', carton: 12, cost: 95, price: 140, keeps: null,
   },
   {
-    id: 'kettleby_cream_wafers', name: 'Cream Wafers', brand: 'kettleby', line: 'biscuit_tin', group: 'biscuits', tier: 'standard',
+    id: 'dunkerby_cream_wafers', name: 'Cream Wafers', brand: 'dunkerby', line: 'biscuit_tin', group: 'biscuits', tier: 'standard',
     package: 'small_box', size: '175 g', storage: 'shelf', carton: 12, cost: 70, price: 100, keeps: null,
   },
   {
-    id: 'kettleby_shortbread_tin', name: 'Shortbread Tin', brand: 'kettleby', line: 'biscuit_tin', group: 'biscuits', tier: 'fine',
+    id: 'dunkerby_shortbread_tin', name: 'Shortbread Tin', brand: 'dunkerby', line: 'biscuit_tin', group: 'biscuits', tier: 'fine',
     package: 'lidded_tin_box', size: '400 g', storage: 'shelf', carton: 6, cost: 265, price: 380, keeps: null,
   },
 ];

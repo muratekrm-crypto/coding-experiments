@@ -30,7 +30,7 @@ const PACK = {
     index: new Uint32Array([4294967295, 0, 1]),
     nothing: new Uint16Array(0),
   },
-  meta: { meshes: { shelf: { v: [0, 24], bounds: [-0.5, 1.25] } }, words: 'Hopper’s ƒ1 “tea”', none: null, yes: true },
+  meta: { meshes: { shelf: { v: [0, 24], bounds: [-0.5, 1.25] } }, words: 'Lollop’s ƒ1 “tea”', none: null, yes: true },
 };
 
 /** Everything in it, bytes and types included, as something that can be compared. */

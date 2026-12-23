@@ -1,5 +1,5 @@
 /**
- * Osk, tins. One huge vegetable on one flat colour, sinking into the dark green ground that carries its name.
+ * Vob, tins. One huge vegetable on one flat colour, sinking into the dark green ground that carries its name.
  * Heavy small letters, set solid, from one left edge; the block they make stands in the middle, where a tin does not turn away yet.
  * Inks: the flat colour, the dark one, the vegetable.
  */
@@ -22,7 +22,7 @@ const NAME = { face: HEAVY, size: 23.4, track: -0.042 };
 /** The name stands on ground from here down. */
 const GROUND = 77;
 
-export interface OskLabel extends Label {
+export interface VobLabel extends Label {
   inks: readonly [flat: Ink, dark: Ink, vegetable: Ink];
   picture: keyof typeof pictures;
   /** The name as it is stacked. */
@@ -34,11 +34,11 @@ export interface OskLabel extends Label {
  * whatever is dark from GROUND down carries the name.
  */
 const pictures = {
-  peas(press: Press, [, dark, main]: OskLabel['inks']) {
+  peas(press: Press, [, dark, main]: VobLabel['inks']) {
     const { w, h } = press.area;
     endlessPod(press, { main, dark, light: 'paper', shell: dark, rim: main, screen: DOTS }, { from: -w / 2, to: w / 2, y: 60.4, r: 22.6, pitch: w / 5, floor: h });
   },
-  corn(press: Press, [flat, dark, main]: OskLabel['inks']) {
+  corn(press: Press, [flat, dark, main]: VobLabel['inks']) {
     const { w, h } = press.area;
     press.fill(main, svg('M20 100 C44 86 60 60 61 20 C77 50 77 84 62 110 Z'));
     press.move({ x: 22, y: 62, scale: 0.95, turn: 0.15 }, () => cob(press, { main: flat, dark, light: 'paper', screen: DOTS }));
@@ -47,7 +47,7 @@ const pictures = {
     press.fill(dark, svg(`M${-w / 2} 80 C-90 74 -72 78 -54 75 C-30 78 -10 75 8 78 C28 80 46 70 54 48 C64 64 74 78 90 81 C110 77 130 78 ${w / 2} 80 V${h} H${-w / 2} Z`));
     press.stroke(main, svg('M50 65 C46 82 38 96 24 110 M56 65 C58 84 55 100 48 113'), 1.1);
   },
-  tomato(press: Press, [flat, dark, main]: OskLabel['inks']) {
+  tomato(press: Press, [flat, dark, main]: VobLabel['inks']) {
     const { w, h } = press.area;
     // Chopped: two slices are off already.
     const cuts = [-80, 23, 40, 80];
@@ -64,7 +64,7 @@ const pictures = {
     }
     press.fill(dark, box(-w / 2, GROUND, w, h - GROUND));
   },
-  beans(press: Press, [, dark, main]: OskLabel['inks']) {
+  beans(press: Press, [, dark, main]: VobLabel['inks']) {
     const { w, h } = press.area;
     press.move({ x: 11, y: 68, scale: 1.12, turn: -0.62 }, () => bean(press, { main, dark, light: 'paper', screen: DOTS }));
     press.fill(dark, between(-w / 2, w / 2, (x) => GROUND + 1 - 2 * Math.cos((x / w) * Math.PI * 2), () => h));
@@ -73,8 +73,8 @@ const pictures = {
 
 const stamps = { peas: 'pod', corn: 'cob', tomato: 'tomato', beans: 'bean' } as const;
 
-export const brand: LabelBrand<OskLabel> = {
-  id: 'osk',
+export const brand: LabelBrand<VobLabel> = {
+  id: 'vob',
   faces: [HEAVY, PLAIN],
   draw(press, goods) {
     const { inks, picture, lines } = goods.label;
@@ -101,7 +101,7 @@ export const brand: LabelBrand<OskLabel> = {
 };
 
 /** Weight and what is in it on the right, the voice of the house and its marks on the left. */
-function sides(press: Press, { product, label, maker }: Goods<OskLabel>): void {
+function sides(press: Press, { product, label, maker }: Goods<VobLabel>): void {
   const [, dark] = label.inks;
   const [before, after] = press.area.quiet;
   if (!before || !after) return;

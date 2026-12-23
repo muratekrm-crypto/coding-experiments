@@ -33,7 +33,7 @@ export const presets = {
 
 function priceWeek2(sim: Sim): void {
   sim.do({ type: 'price.rule', department: 'sweets', rule: { percent: 5, rounding: 5 } });
-  sim.do({ type: 'price.set', product: 'osk_garden_peas', price: 60 });
+  sim.do({ type: 'price.set', product: 'vob_garden_peas', price: 60 });
   sim.do({ type: 'price.set', product: 'bramble_end_honey', price: 275 });
 }
 

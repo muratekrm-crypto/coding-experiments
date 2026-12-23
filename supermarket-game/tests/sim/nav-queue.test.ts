@@ -62,7 +62,7 @@ describe('a line at the till', () => {
   it('lets the next one finish unpacking before they step up', () => {
     const { sim, ids } = lineUp(2);
     const [first, second] = ids as [number, number];
-    const goods = (count: number) => ({ kind: 'basket' as const, goods: Array.from({ length: count }, () => ({ product: 'osk_garden_peas', best: null, sticker: null, slot: null })) });
+    const goods = (count: number) => ({ kind: 'basket' as const, goods: Array.from({ length: count }, () => ({ product: 'vob_garden_peas', best: null, sticker: null, slot: null })) });
     sim.state.bodies[first]!.hands.left = goods(1);
     sim.state.bodies[second]!.hands.left = goods(6);
     for (const by of ids) must(sim, { type: 'till.join', till: TILL, by });

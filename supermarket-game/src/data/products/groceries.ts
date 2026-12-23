@@ -3,19 +3,19 @@ import type { Product } from '../types';
 export const groceries: Product[] = [
   // G1 Garden tins
   {
-    id: 'osk_garden_peas', name: 'Garden Peas', brand: 'osk', line: 'garden_tins', group: 'tinned_vegetables', tier: 'standard',
+    id: 'vob_garden_peas', name: 'Garden Peas', brand: 'vob', line: 'garden_tins', group: 'tinned_vegetables', tier: 'standard',
     package: 'tin', size: '400 g', storage: 'shelf', carton: 12, cost: 55, price: 80, keeps: null,
   },
   {
-    id: 'osk_sweetcorn', name: 'Sweetcorn', brand: 'osk', line: 'garden_tins', group: 'tinned_vegetables', tier: 'standard',
+    id: 'vob_sweetcorn', name: 'Sweetcorn', brand: 'vob', line: 'garden_tins', group: 'tinned_vegetables', tier: 'standard',
     package: 'tin', size: '340 g', storage: 'shelf', carton: 12, cost: 60, price: 85, keeps: null,
   },
   {
-    id: 'osk_chopped_tomatoes', name: 'Chopped Tomatoes', brand: 'osk', line: 'garden_tins', group: 'tinned_vegetables', tier: 'basic',
+    id: 'vob_chopped_tomatoes', name: 'Chopped Tomatoes', brand: 'vob', line: 'garden_tins', group: 'tinned_vegetables', tier: 'basic',
     package: 'tin', size: '400 g', storage: 'shelf', carton: 12, cost: 50, price: 75, keeps: null,
   },
   {
-    id: 'osk_butter_beans', name: 'Butter Beans', brand: 'osk', line: 'garden_tins', group: 'tinned_vegetables', tier: 'standard',
+    id: 'vob_butter_beans', name: 'Butter Beans', brand: 'vob', line: 'garden_tins', group: 'tinned_vegetables', tier: 'standard',
     package: 'tin', size: '400 g', storage: 'shelf', carton: 12, cost: 60, price: 90, keeps: null,
   },
 
@@ -25,7 +25,7 @@ export const groceries: Product[] = [
     package: 'small_box', size: '80 bags', storage: 'shelf', carton: 12, cost: 110, price: 160, keeps: null,
   },
   {
-    id: 'kettleby_butter_biscuits', name: 'Butter Biscuits', brand: 'kettleby', line: 'cupboard', group: 'biscuits', tier: 'standard',
+    id: 'dunkerby_butter_biscuits', name: 'Butter Biscuits', brand: 'dunkerby', line: 'cupboard', group: 'biscuits', tier: 'standard',
     package: 'medium_box', size: '250 g', storage: 'shelf', carton: 12, cost: 75, price: 110, keeps: null,
   },
   {
@@ -57,19 +57,19 @@ export const groceries: Product[] = [
 
   // G4 Pia's kitchen
   {
-    id: 'nonna_pia_spaghetti', name: 'Spaghetti', brand: 'nonna_pia', line: 'pias_kitchen', group: 'pasta', tier: 'standard',
+    id: 'ridolina_spaghetti', name: 'Spaghetti', brand: 'ridolina', line: 'pias_kitchen', group: 'pasta', tier: 'standard',
     package: 'medium_box', size: '500 g', storage: 'shelf', carton: 12, cost: 55, price: 80, keeps: null,
   },
   {
-    id: 'nonna_pia_macaroni', name: 'Macaroni', brand: 'nonna_pia', line: 'pias_kitchen', group: 'pasta', tier: 'standard',
+    id: 'ridolina_macaroni', name: 'Macaroni', brand: 'ridolina', line: 'pias_kitchen', group: 'pasta', tier: 'standard',
     package: 'pillow_bag', size: '500 g', storage: 'shelf', carton: 8, cost: 55, price: 80, keeps: null,
   },
   {
-    id: 'nonna_pia_tomato_sauce', name: 'Tomato Sauce', brand: 'nonna_pia', line: 'pias_kitchen', group: 'sauces', tier: 'standard',
+    id: 'ridolina_tomato_sauce', name: 'Tomato Sauce', brand: 'ridolina', line: 'pias_kitchen', group: 'sauces', tier: 'standard',
     package: 'large_jar', size: '420 g', storage: 'shelf', carton: 12, cost: 90, price: 130, keeps: null,
   },
   {
-    id: 'nonna_pia_herb_sauce', name: 'Herb Sauce', brand: 'nonna_pia', line: 'pias_kitchen', group: 'sauces', tier: 'standard',
+    id: 'ridolina_herb_sauce', name: 'Herb Sauce', brand: 'ridolina', line: 'pias_kitchen', group: 'sauces', tier: 'standard',
     package: 'large_jar', size: '400 g', storage: 'shelf', carton: 12, cost: 100, price: 145, keeps: null,
   },
 
@@ -107,11 +107,11 @@ export const groceries: Product[] = [
 
   // G7 Breakfast
   {
-    id: 'hoppers_corn_crunch', name: 'Corn Crunch', brand: 'hoppers', line: 'breakfast', group: 'cereal', tier: 'standard',
+    id: 'lollops_corn_crunch', name: 'Corn Crunch', brand: 'lollops', line: 'breakfast', group: 'cereal', tier: 'standard',
     package: 'tall_box', size: '375 g', storage: 'shelf', carton: 6, cost: 100, price: 145, keeps: null,
   },
   {
-    id: 'hoppers_puffed_wheat', name: 'Puffed Wheat', brand: 'hoppers', line: 'breakfast', group: 'cereal', tier: 'standard',
+    id: 'lollops_puffed_wheat', name: 'Puffed Wheat', brand: 'lollops', line: 'breakfast', group: 'cereal', tier: 'standard',
     package: 'tall_box', size: '250 g', storage: 'shelf', carton: 6, cost: 90, price: 130, keeps: null,
   },
   {
@@ -133,11 +133,11 @@ export const groceries: Product[] = [
 
   // G8 Fine pantry
   {
-    id: 'olio_vesta_olive_oil', name: 'Olive Oil', brand: 'olio_vesta', line: 'fine_pantry', group: 'oil_and_vinegar', tier: 'fine',
+    id: 'olio_fronda_olive_oil', name: 'Olive Oil', brand: 'olio_fronda', line: 'fine_pantry', group: 'oil_and_vinegar', tier: 'fine',
     package: 'glass_bottle', size: '500 ml', storage: 'shelf', carton: 12, cost: 260, price: 380, keeps: null,
   },
   {
-    id: 'olio_vesta_wine_vinegar', name: 'Wine Vinegar', brand: 'olio_vesta', line: 'fine_pantry', group: 'oil_and_vinegar', tier: 'standard',
+    id: 'olio_fronda_wine_vinegar', name: 'Wine Vinegar', brand: 'olio_fronda', line: 'fine_pantry', group: 'oil_and_vinegar', tier: 'standard',
     package: 'glass_bottle', size: '500 ml', storage: 'shelf', carton: 12, cost: 110, price: 160, keeps: null,
   },
   {

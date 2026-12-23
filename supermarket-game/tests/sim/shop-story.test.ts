@@ -19,7 +19,7 @@ it('goes well', () => {
 
   // Eight in the morning. ƒ400 in the till, and a stack of cartons on the pavement.
   expect(money.cash).toBe(40_000);
-  const [tomatoes, peas] = [cartonOf(sim, 'osk_chopped_tomatoes').id, cartonOf(sim, 'osk_garden_peas').id];
+  const [tomatoes, peas] = [cartonOf(sim, 'vob_chopped_tomatoes').id, cartonOf(sim, 'vob_garden_peas').id];
   must(sim, { type: 'player.pose', x: 5.2, z: 1.9, heading: Math.PI, pitch: -0.6, crouched: false });
   refused(sim, { type: 'carton.take', carton: peas }, 'something_on_top');
   must(sim, { type: 'carton.take', carton: tomatoes });
@@ -50,8 +50,8 @@ it('goes well', () => {
   // The peas are dear today, by hand. The tag shows it.
   const tag = slotId(shelf.id, 3, 0);
   goTo(sim, tag);
-  expect([priceOf(sim.state, 'osk_garden_peas'), faceOf(sim.state, 'osk_garden_peas')]).toEqual([80, 'fair']);
-  must(sim, { type: 'price.set', product: 'osk_garden_peas', price: 90, slot: tag });
+  expect([priceOf(sim.state, 'vob_garden_peas'), faceOf(sim.state, 'vob_garden_peas')]).toEqual([80, 'fair']);
+  must(sim, { type: 'price.set', product: 'vob_garden_peas', price: 90, slot: tag });
   expect(eventsOf(sim, 'price.changed')).toMatchObject([{ from: 80, to: 90, faceBefore: 'fair', face: 'dear', slot: tag, by: 0 }]);
 
   // The door opens. A customer wants two tins of peas and one of tomatoes, a second one thinks better of it.
@@ -83,7 +83,7 @@ it('goes well', () => {
 
   // In the afternoon the order for tomorrow. It is a small one, so the van costs ƒ1.50.
   untilHour(15);
-  must(sim, { type: 'order.write', product: 'osk_garden_peas', cartons: 1 });
+  must(sim, { type: 'order.write', product: 'vob_garden_peas', cartons: 1 });
   must(sim, { type: 'order.write', product: 'fennimore_breakfast_tea', cartons: 1 });
   expect(previewOrder(sim.state)).toMatchObject({ cartons: 2, cost: 12 * 55 + 12 * 110, fee: 0 });
   must(sim, { type: 'order.write', product: 'fennimore_breakfast_tea', cartons: 0 });
@@ -101,8 +101,8 @@ it('goes well', () => {
     visitors: 2,
     buyers: 1,
     sold: [
-      { product: 'osk_garden_peas', units: 2, takings: 180, profit: 70, looks: 0 },
-      { product: 'osk_chopped_tomatoes', units: 1, takings: 75, profit: 25, looks: 0 },
+      { product: 'vob_garden_peas', units: 2, takings: 180, profit: 70, looks: 0 },
+      { product: 'vob_chopped_tomatoes', units: 1, takings: 75, profit: 25, looks: 0 },
     ],
     takings: 255,
     otherIncome: [],
@@ -113,7 +113,7 @@ it('goes well', () => {
     profit: 255 - 160 - 440,
     cashBefore: 40_000,
     cashAfter: 38_635,
-    best: 'osk_garden_peas',
+    best: 'vob_garden_peas',
     worst: 'bramble_end_plum_jam',
   });
   refused(sim, { type: 'order.express', product: 'millrace_sugar' }, 'wrong_phase');
@@ -123,7 +123,7 @@ it('goes well', () => {
   expect(clock).toMatchObject({ day: 2, phase: 'morning' });
   const [arrived] = eventsOf(sim, 'order.arrived');
   expect(arrived?.cartons).toHaveLength(1);
-  expect(shop.cartons[arrived?.cartons[0] ?? 0]).toMatchObject({ product: 'osk_garden_peas', count: 12, open: false, at: { where: 'pavement' } });
-  expect(stockFigures(sim.state).osk_garden_peas).toEqual({ onShelves: 7, inCartons: 24, inHands: 0, ordered: 0, soldToday: 0, soldYesterday: 2, soldInWeek: 2 });
+  expect(shop.cartons[arrived?.cartons[0] ?? 0]).toMatchObject({ product: 'vob_garden_peas', count: 12, open: false, at: { where: 'pavement' } });
+  expect(stockFigures(sim.state).vob_garden_peas).toEqual({ onShelves: 7, inCartons: 24, inHands: 0, ordered: 0, soldToday: 0, soldYesterday: 2, soldInWeek: 2 });
   expect(audit(sim)).toEqual([]);
 });

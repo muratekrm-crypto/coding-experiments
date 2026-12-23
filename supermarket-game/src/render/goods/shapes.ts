@@ -21,12 +21,12 @@ const LOOKS: Readonly<Record<ProductId, { shape?: string; inks?: readonly [Ink, 
   bramble_end_plum_jam: { inks: ['plum', 'berry'] },
   bramble_end_marmalade: { inks: ['apricot', 'bottle'] },
   bramble_end_honey: { inks: ['lamp', 'milk'] },
-  nonna_pia_tomato_sauce: { shape: 'large_jar_lid', inks: ['tomato', 'bottle'] },
-  nonna_pia_herb_sauce: { shape: 'large_jar_lid', inks: ['tomato', 'moss'] },
+  ridolina_tomato_sauce: { shape: 'large_jar_lid', inks: ['tomato', 'bottle'] },
+  ridolina_herb_sauce: { shape: 'large_jar_lid', inks: ['tomato', 'moss'] },
   ladle_and_co_brown_sauce: { inks: ['cocoa', 'coral'] },
   ladle_and_co_mustard: { inks: ['mustard', 'coral'] },
-  olio_vesta_olive_oil: { inks: ['moss', 'ink'] },
-  olio_vesta_wine_vinegar: { inks: ['plum', 'ink'] },
+  olio_fronda_olive_oil: { inks: ['moss', 'ink'] },
+  olio_fronda_wine_vinegar: { inks: ['plum', 'ink'] },
 };
 
 export const named = (): ProductId[] => Object.keys(LOOKS);

@@ -51,7 +51,7 @@ describe('the width of a way', () => {
   });
 
   it('shrinks where a carton stands, and people walk round it', () => {
-    const sim = shopWith(aisle(1), [{ product: 'osk_garden_peas', x: 1.25, z: -3 }]);
+    const sim = shopWith(aisle(1), [{ product: 'vob_garden_peas', x: 1.25, z: -3 }]);
     const beyond = { to: 'point', x: 1.5, z: -4 } as const;
     const [onFoot, pram] = [put(sim, 1.5, -1.8), put(sim, 1.5, -1, { radius: 0.5 })];
     const { grid } = sim.derived.walkFloor;
@@ -59,7 +59,7 @@ describe('the width of a way', () => {
     expect(walkingTime(sim, pram, beyond)).toBeGreaterThan(walkingTime(sim, onFoot, beyond) + 2);
 
     sim.do({ type: 'body.remove', id: onFoot });
-    const { id } = cartonOf(sim, 'osk_garden_peas');
+    const { id } = cartonOf(sim, 'vob_garden_peas');
     sim.do({ type: 'player.pose', x: 1.6, z: -2.6, heading: 0, pitch: 0, crouched: false });
     expect(sim.do({ type: 'carton.take', carton: id })).toMatchObject({ ok: true });
     // Carrying a carton away does not measure the whole shop again.

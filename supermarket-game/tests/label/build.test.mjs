@@ -35,7 +35,7 @@ describe.skipIf(!hasBrowser())('the page', () => {
   it('prints labels one can read, and the same ones twice', { timeout: 60_000 }, async () => {
     const game = await openGame({ query: { test: 1, stage: 'labels' }, width: 96, height: 84 });
     try {
-      const wanted = ['osk_chopped_tomatoes', 'fennimore_smoked_tea', 'perlman_dark_chocolate'];
+      const wanted = ['vob_chopped_tomatoes', 'fennimore_smoked_tea', 'perlman_dark_chocolate'];
       expect(await game.page.evaluate((ids) => window.__sc.labels.problems(ids), wanted)).toEqual([]);
       const picture = async () => {
         await game.page.evaluate((id) => window.__sc.labels.show('crop', id, 2), wanted[0]);

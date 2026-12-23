@@ -150,7 +150,7 @@ Steps can be bought in any order that keeps rooms connected. The table shows the
 | `tamm` | Iris Tamm, 21 | student, cannot pass a crooked tin | 5 | stocker |
 | `pell` | Gus Pell, 60 | ex-docker, slow, tireless | 6 | stocker, hand truck |
 | `faro` | Mina Faro, 42 | slices ham you can read through | 6 | counter hand, deli and fish |
-| `blom` | Hattie Blom, 35 | florist, talks to plants, not always to people | 7 | counter hand, flowers |
+| `mayblow` | Hattie Mayblow, 35 | florist, talks to plants, not always to people | 7 | counter hand, flowers |
 | `lysak` | Viktor Lysak, 50 | former night watchman, sees everything | 7 | cleaner and watch |
 | `vane` | Cordelia Vane, 49 | regional director of Bulkhead | 8 | manager, the last unlock |
 
@@ -162,14 +162,14 @@ Steps can be bought in any order that keeps rooms connected. The table shows the
 | `tibbet` | Hanne Tibbet, 72 | baker's widow | 1 | oven and sourdough |
 | `perlman` | Otto Perlman, 64 | sweet maker, sugar on the waistcoat | 2 | sweets; jar sweets line |
 | `grieve` | Ida Grieve, 54 | edits, prints and delivers the Ternsea Gull | 2 | kiosk; free advert once a week |
-| `holloway` | Agnes Holloway, 45 | farmer, up since four | 2 | produce; first pick of the harvest |
+| `pecklow` | Agnes Pecklow, 45 | farmer, up since four | 2 | produce; first pick of the harvest |
 | `moreau` | Fizz Moreau, 36 | makes soda in a garage | 3 | drinks; a flavour named by the player |
 | `ferrante` | Pia Ferrante, 76 | everybody's grandmother | 4 | her sauces |
 | `lund` | Tove Lund, 51 | runs the soap works | 5 | household goods |
 | `aune` | Nils Aune, 59 | skipper, smells of it | 6 | today's catch |
 | `demir` | Dr Yusuf Demir, 48 | pharmacist, listens longer than he should | 6 | health and beauty |
 | `rao` | Devika Rao, 40 | tea merchant, tastes everything twice | 6 | fine teas |
-| `tolly` | Ruben Tolly, 62 | cheesemaker, whispers to wheels | 7 | cheeses |
+| `tolvey` | Ruben Tolvey, 62 | cheesemaker, whispers to wheels | 7 | cheeses |
 | `sorel` | Brother Sorel, 67 | keeps bees and silence, badly | 8 | honey |
 
 **People who give tools, looks and perks (12)**
@@ -189,7 +189,7 @@ Steps can be bought in any order that keeps rooms connected. The table shows the
 | `finch` | Calla Finch, 31 | sign painter | 7 | shopfronts and hand-painted signs |
 | `sato` | Emil Sato, 43 | photographer | 7 | posters of your own photos |
 
-**Households (30):** 1 Greet and Pip Halloran. 2 Tobias Wren, Jonas Reed (lodger). 3 Philippa Quist. 4 Anselm Okoro and Grace Adeyemi. 5 Ragna Voss and Nela Novak. 6 Lucien Marsh. 7 Ottoline Pryce, Commodore Thrupp (her only permanent guest). 8 Halvard Moen and Tove Lund. 9 Edda Lind. 10 Edgar Fenwick. 11 Samir Haddad and Devika Rao. 12 Casimir Ruzic, Viktor Lysak. 13 Iris Tamm, Calla Finch. 14 Gus Pell. 15 Mina Faro, Nils Aune (siblings). 16 Teo Marr. 17 Hattie Blom, Linh Tran. 18 Cordelia Vane. 19 Ivo Brandt. 20 Otto Perlman. 21 Agnes Holloway. 22 Fizz Moreau and Nadia Bell. 23 Hanne Tibbet. 24 Ida Grieve with Kit and Kat Barlow (her sister's twins). 25 Yusuf Demir and Percival Thorne. 26 Ruben Tolly. 27 Pia Ferrante, Bo Strand (grandchild). 28 Brother Sorel. 29 Rolf Eide and Aino Kask. 30 Perpetua Dray, Emil Sato (lodger).
+**Households (30):** 1 Greet and Pip Halloran. 2 Tobias Wren, Jonas Reed (lodger). 3 Philippa Quist. 4 Anselm Okoro and Grace Adeyemi. 5 Ragna Voss and Nela Novak. 6 Lucien Marsh. 7 Ottoline Pryce, Commodore Thrupp (her only permanent guest). 8 Halvard Moen and Tove Lund. 9 Edda Lind. 10 Edgar Fenwick. 11 Samir Haddad and Devika Rao. 12 Casimir Ruzic, Viktor Lysak. 13 Iris Tamm, Calla Finch. 14 Gus Pell. 15 Mina Faro, Nils Aune (siblings). 16 Teo Marr. 17 Hattie Mayblow, Linh Tran. 18 Cordelia Vane. 19 Ivo Brandt. 20 Otto Perlman. 21 Agnes Pecklow. 22 Fizz Moreau and Nadia Bell. 23 Hanne Tibbet. 24 Ida Grieve with Kit and Kat Barlow (her sister's twins). 25 Yusuf Demir and Percival Thorne. 26 Ruben Tolvey. 27 Pia Ferrante, Bo Strand (grandchild). 28 Brother Sorel. 29 Rolf Eide and Aino Kask. 30 Perpetua Dray, Emil Sato (lodger).
 
 **Threads between them** that writers must keep: Edda Lind has not spoken to Captain Moen since the lighthouse went dark. Lucien Marsh will not open the cinema until Ottoline Pryce buys a ticket. Teo steals from the shop before he works in it. Bo Strand is the one Bulkhead tries to hire. Commodore Thrupp writes a complaint every week and the last one is a thank-you. Vane grew up above a shop like this.
 
@@ -219,35 +219,35 @@ Fifty product groups: tinned vegetables, tinned fish, soups, pasta, rice and gra
 | Line | Products (brand) | n |
 |---|---|---|
 | **Groceries** | | **34** |
-| G1 Garden tins, *start* | garden peas, sweetcorn, chopped tomatoes, butter beans (Osk) | 4 |
-| G2 The cupboard, *start* | breakfast tea (Fennimore), butter biscuits (Kettleby), sugar (Millrace), plum jam (Bramble End) | 4 |
+| G1 Garden tins, *start* | garden peas, sweetcorn, chopped tomatoes, butter beans (Vob) | 4 |
+| G2 The cupboard, *start* | breakfast tea (Fennimore), butter biscuits (Dunkerby), sugar (Millrace), plum jam (Bramble End) | 4 |
 | G3 Baking | plain flour, rolled oats, baking powder, sea salt (Millrace) | 4 |
-| G4 Pia's kitchen | spaghetti, macaroni, tomato sauce, herb sauce (Nonna Pia) | 4 |
+| G4 Pia's kitchen | spaghetti, macaroni, tomato sauce, herb sauce (Ridolina) | 4 |
 | G5 From the sea | sardines in oil, mackerel in tomato, tuna chunks (Tidewell) | 3 |
 | G6 Soups and sauces | tomato soup, pea soup, brown sauce, mustard (Ladle & Co) | 4 |
-| G7 Breakfast | corn crunch, puffed wheat (Hopper's), honey, marmalade (Bramble End), ground coffee, drinking cocoa (Brasko) | 6 |
-| G8 Fine pantry | olive oil, wine vinegar (Olio Vesta), long-grain rice (Millrace), smoked tea, green tea (Fennimore) | 5 |
+| G7 Breakfast | corn crunch, puffed wheat (Lollop's), honey, marmalade (Bramble End), ground coffee, drinking cocoa (Brasko) | 6 |
+| G8 Fine pantry | olive oil, wine vinegar (Olio Fronda), long-grain rice (Millrace), smoked tea, green tea (Fennimore) | 5 |
 | **Dairy** | | **16** |
-| D1 Every morning | whole milk, skimmed milk, salted butter, cream (Dunmere), eggs (Holloway Farm) | 5 |
+| D1 Every morning | whole milk, skimmed milk, salted butter, cream (Dunmere), eggs (Pecklow Farm) | 5 |
 | D2 Pots | plain yoghurt, strawberry yoghurt, vanilla custard, chocolate pudding, cottage cheese (Dunmere) | 5 |
-| D3 Cheeses | mild block, mature block, slices, soft herb cheese, blue wedge, smoked round (Tolly) | 6 |
+| D3 Cheeses | mild block, mature block, slices, soft herb cheese, blue wedge, smoked round (Tolvey) | 6 |
 | **Sweets and snacks** | | **20** |
 | S1 Bars | milk chocolate, dark chocolate, nut bar, wafer bar, caramel chews (Perlman) | 5 |
 | S2 Jar sweets | mint pillows, fruit drops, liquorice wheels, jelly fish, lollipops (Perlman) | 5 |
 | S3 Crunch | salted crisps, vinegar crisps, paprika twists, roasted peanuts, popcorn (Crackle & Daughters) | 5 |
-| S4 The biscuit tin | ginger snaps, jam rings, chocolate fingers, cream wafers, shortbread tin (Kettleby) | 5 |
+| S4 The biscuit tin | ginger snaps, jam rings, chocolate fingers, cream wafers, shortbread tin (Dunkerby) | 5 |
 | **Produce** | | **16** |
 | P1 From the ground | potatoes, onions, carrots, leeks, cabbage | 5 |
 | P2 From the tree | apples, pears, oranges, lemons, bananas, strawberries | 6 |
 | P3 Salad | tomatoes, lettuce, cucumbers, mushrooms, radishes | 5 |
 | **Drinks** | | **14** |
-| R1 Soda | orange, lemon, cherry, ginger, soda water (Plim) | 5 |
+| R1 Soda | orange, lemon, cherry, ginger, soda water (Plosh) | 5 |
 | R2 Juice | apple juice, orange juice, tomato juice, blackcurrant syrup (Orchard & Ash) | 4 |
-| R3 Cool things | still water, sparkling water, iced tea, malt drink, elderflower (Plim) | 5 |
+| R3 Cool things | still water, sparkling water, iced tea, malt drink, elderflower (Plosh) | 5 |
 | **Frozen** | | **12** |
-| F1 Frozen garden | peas, spinach, chips, berries (Floe) | 4 |
-| F2 Frozen suppers | fish fingers, vegetable pie, pizza, dumplings (Floe) | 4 |
-| F3 Ices | vanilla tub, chocolate tub, ice lollies, ice-cream sandwiches (Floe) | 4 |
+| F1 Frozen garden | peas, spinach, chips, berries (Nilas) | 4 |
+| F2 Frozen suppers | fish fingers, vegetable pie, pizza, dumplings (Nilas) | 4 |
+| F3 Ices | vanilla tub, chocolate tub, ice lollies, ice-cream sandwiches (Nilas) | 4 |
 | **Kiosk** | | **8** |
 | K1 Papers | The Ternsea Gull, Weekend magazine, puzzle book, comic | 4 |
 | K2 Post and travel | postcards, stamps, town map, writing paper | 4 |
@@ -256,7 +256,7 @@ Fifty product groups: tinned vegetables, tinned fish, soups, pasta, rice and gra
 | B2 Sweet bakes | croissants, cinnamon buns, doughnuts, apple cake, cream slices (Tibbet's) | 5 |
 | **Household** | | **16** |
 | H1 Suds | washing powder, washing-up liquid, scouring powder, window spray (Sudswell) | 4 |
-| H2 Paper | toilet paper, kitchen roll, napkins, tissues (Plume) | 4 |
+| H2 Paper | toilet paper, kitchen roll, napkins, tissues (Barbule) | 4 |
 | H3 Light and power | matches, candles, batteries, light bulbs (Gull & Co) | 4 |
 | H4 Home and pets | cat food, dog biscuits (Whiskerby), sponges, bin bags (Sudswell) | 4 |
 | **Deli and fish** | | **10** |
@@ -264,13 +264,13 @@ Fifty product groups: tinned vegetables, tinned fish, soups, pasta, rice and gra
 | X2 Counter bowls | wheel cheese, olives, potato salad (counter) | 3 |
 | X3 Today's catch | herring, cod, mussels, smoked salmon (counter) | 4 |
 | **Health and beauty** | | **8** |
-| C1 Bathroom | toothpaste, toothbrush, soap, shampoo (Olivane) | 4 |
+| C1 Bathroom | toothpaste, toothbrush, soap, shampoo (Selvane) | 4 |
 | C2 The doctor's shelf | plasters, cough drops, hand cream, sun cream (Dr Demir) | 4 |
 | **Flowers and seasonal** | | **10** |
-| L1 Buckets | tulips, daisies, roses, potted herbs (Blom) | 4 |
+| L1 Buckets | tulips, daisies, roses, potted herbs (Mayblow) | 4 |
 | L2 Season table | paper lantern, pumpkin, wreath, gift box, sparklers, winter tea tin | 6 |
 | **Imports** | | **6** |
-| I1 From the hold | saffron, dates, dark roast coffee, sesame brittle, candied orange, mountain honey (Moen) | 6 |
+| I1 From the hold | saffron, dates, dark roast coffee, sesame brittle, candied orange, mountain honey (Hold Nine) | 6 |
 
 **Package shapes (26):** tin, flat tin, tall tin, small jar, large jar, glass bottle, soda bottle, milk carton, small box, medium box, tall box, bar, lidded tin box, paper bag, pillow bag, sweet jar bag, pot, tub, wrapped block, cheese wedge, egg box, tube, squeeze bottle, canister, roll pack, card pack. Produce, bakery, counter goods, flowers and some seasonal goods are modelled one by one (about 50 models).
 
@@ -278,34 +278,34 @@ Fifty product groups: tinned vegetables, tinned fish, soups, pasta, rice and gra
 
 | Brand | Goods | Idea |
 |---|---|---|
-| Osk | tins | one huge vegetable, one flat colour, heavy lowercase name |
+| Vob | tins | one huge vegetable, one flat colour, heavy lowercase name |
 | Fennimore | tea | vertical stripes, framed italic name, teal and gold |
-| Kettleby | biscuits | woven checks, biscuit as a medallion |
+| Dunkerby | biscuits | woven checks, biscuit as a medallion |
 | Millrace | flour, sugar, grain | turning mill wheel from arcs, cream with one colour per kind |
 | Bramble End | jam, honey | repeating fruit pattern like wallpaper |
-| Nonna Pia | pasta, sauces | a laughing face in five shapes, tomato red |
+| Ridolina | pasta, sauces | a laughing face in five shapes, tomato red |
 | Tidewell | tinned fish | stacked waves, one fish crossing them |
 | Ladle & Co | soups, sauces | a bowl seen from above, steam as type |
-| Hopper's | cereal | a leaping hare, loud morning colours |
+| Lollop's | cereal | a leaping hare, loud morning colours |
 | Brasko | coffee, cocoa | concentric rings, brown to orange |
-| Olio Vesta | oil, vinegar | tall slim label, single olive branch |
+| Olio Fronda | oil, vinegar | tall slim label, single olive branch |
 | Dunmere | milk products | cow patches that turn into clouds |
-| Holloway Farm | eggs | hen from one line, brown card |
-| Tolly | cheese | wedge geometry, yellow and black |
+| Pecklow Farm | eggs | hen from one line, brown card |
+| Tolvey | cheese | wedge geometry, yellow and black |
 | Perlman | chocolate, sweets | gold sunburst on deep colours, script name |
 | Crackle & Daughters | snacks | jagged burst, three daughters in profile |
-| Plim | soda, water | rising circles, two colours per flavour |
+| Plosh | soda, water | rising circles, two colours per flavour |
 | Orchard & Ash | juice | cut fruit as sun over a hill |
-| Floe | frozen | ice blocks in blues, sharp white type |
+| Nilas | frozen | ice blocks in blues, sharp white type |
 | Tibbet's | bakery | brown paper, one stamp |
 | Sudswell | cleaning | bubbles and a shouting diagonal |
-| Plume | paper goods | feather curves, pale colours |
+| Barbule | paper goods | feather curves, pale colours |
 | Gull & Co | matches, candles, bulbs | black gull on red |
 | Whiskerby | pets | cat and dog who share one tail |
-| Olivane | soap, shampoo | olive leaf ribbon, sage and blush |
+| Selvane | soap, shampoo | olive leaf ribbon, sage and blush |
 | Dr Demir | first aid | green leaf and mortar, ruled like a prescription |
-| Blom | flowers | paper wrap with a single petal |
-| Moen | imports | ship's manifest, stencil and stamps |
+| Mayblow | flowers | paper wrap with a single petal |
+| Hold Nine | imports | ship's manifest, stencil and stamps |
 
 Bulkhead's own goods (seen in flyers and other people's bags): grey-blue and yellow, Captain Bulk on everything.
 
@@ -329,7 +329,7 @@ Bulkhead's own goods (seen in flyers and other people's bags): grey-blue and yel
 | Pancakes, tall | Kit and Kat | flour, milk, eggs, honey |
 | Storm soup | Nils Aune | tinned tomatoes, butter beans, onions, bread |
 | Cinema bag | Lucien Marsh | popcorn, soda, chocolate |
-| Winter breakfast | Agnes Holloway | oats, milk, honey, apples |
+| Winter breakfast | Agnes Pecklow | oats, milk, honey, apples |
 | Midwinter plate | Halvard Moen | smoked salmon, dark rye, butter, dates |
 
 ## G. Furniture (64), surfaces, upgrades (24)

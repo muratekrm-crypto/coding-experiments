@@ -10,11 +10,11 @@ import type { Sim, SimEvent } from '../../src/sim/types';
 import { startPreset } from '../../src/test/presets';
 import { must, pieceOf } from './shop-helpers';
 
-export const PEAS = 'osk_garden_peas';
-export const TOMATOES = 'osk_chopped_tomatoes';
+export const PEAS = 'vob_garden_peas';
+export const TOMATOES = 'vob_chopped_tomatoes';
 export const JAM = 'bramble_end_plum_jam';
 export const TEA = 'fennimore_breakfast_tea';
-export const BISCUITS = 'kettleby_butter_biscuits';
+export const BISCUITS = 'dunkerby_butter_biscuits';
 export const SUGAR = 'millrace_sugar';
 
 /** How rare torn bars, second thoughts and tips are. For this test file. */

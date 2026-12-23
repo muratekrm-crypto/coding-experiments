@@ -18,8 +18,8 @@ const COMMANDS = 6_000;
 /** Milliseconds. A run takes about one second, but not on a machine that is busy with something else. */
 const PATIENCE = FINE ? 600_000 : 60_000;
 
-letGoOff('osk_garden_peas', 3);
-letGoOff('kettleby_butter_biscuits', 5);
+letGoOff('vob_garden_peas', 3);
+letGoOff('dunkerby_butter_biscuits', 5);
 letGoOff('bramble_end_plum_jam', 9);
 letGoOff('millrace_sugar', 6);
 sellLoose('millrace_sugar', 'bramble_end_plum_jam');

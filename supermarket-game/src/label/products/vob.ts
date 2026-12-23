@@ -1,7 +1,7 @@
-import type { OskLabel } from '../brands/osk';
+import type { VobLabel } from '../brands/vob';
 
-export const labels: Record<string, OskLabel> = {
-  osk_garden_peas: {
+export const labels: Record<string, VobLabel> = {
+  vob_garden_peas: {
     inks: ['mint', 'bottle', 'leaf'],
     picture: 'peas',
     lines: ['garden', 'peas'],
@@ -10,7 +10,7 @@ export const labels: Record<string, OskLabel> = {
     aside: 'About 540 peas. We stopped counting in 1962.',
     number: 'No. 1',
   },
-  osk_sweetcorn: {
+  vob_sweetcorn: {
     inks: ['lamp', 'bottle', 'leaf'],
     picture: 'corn',
     lines: ['sweet', 'corn'],
@@ -19,7 +19,7 @@ export const labels: Record<string, OskLabel> = {
     aside: 'Two cobs gave everything for this tin.',
     number: 'No. 2',
   },
-  osk_chopped_tomatoes: {
+  vob_chopped_tomatoes: {
     inks: ['blush', 'bottle', 'tomato'],
     picture: 'tomato',
     lines: ['chopped', 'tomatoes'],
@@ -28,7 +28,7 @@ export const labels: Record<string, OskLabel> = {
     aside: 'We chop them so that you can do something else.',
     number: 'No. 3',
   },
-  osk_butter_beans: {
+  vob_butter_beans: {
     inks: ['sky', 'bottle', 'butter'],
     picture: 'beans',
     lines: ['butter', 'beans'],

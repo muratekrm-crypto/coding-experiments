@@ -19,7 +19,7 @@ export function playGoldenShop(): Sim {
     const result = sim.do(command);
     if (!result.ok) throw new Error(`${JSON.stringify(command)} was refused: ${result.reason}`);
   };
-  must({ type: 'order.write', product: 'osk_garden_peas', cartons: 2 });
+  must({ type: 'order.write', product: 'vob_garden_peas', cartons: 2 });
   must({ type: 'order.send' });
   playDay(sim);
 
@@ -29,7 +29,7 @@ export function playGoldenShop(): Sim {
   const carton = Object.values(shop.cartons).find(({ count, at }) => count > 0 && at.where !== 'rack');
   if (!shelf || !carton) throw new Error('The golden shop is empty');
   const slot = slotId(shelf.id, 0, index);
-  must({ type: 'order.write', product: 'osk_garden_peas', cartons: 1 });
+  must({ type: 'order.write', product: 'vob_garden_peas', cartons: 1 });
   must({ type: 'shop.open' });
   const { x, z } = frontOf(shelf, 0, index);
   const by = sim.state.nextId;

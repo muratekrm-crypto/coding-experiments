@@ -39,7 +39,7 @@ async function play() {
     },
   };
   const lab = await startLab('slice', [goods]);
-  const carton = Object.values(lab.state.shop.cartons).find(({ product, at }) => product === 'osk_garden_peas' && at.where === 'floor')!;
+  const carton = Object.values(lab.state.shop.cartons).find(({ product, at }) => product === 'vob_garden_peas' && at.where === 'floor')!;
   Object.assign(carton, { count: 40, batches: [] });
   const middle = middleOf(lab.state.shop, carton)!;
   lab.place(middle.x + 0.9, middle.z, middle);

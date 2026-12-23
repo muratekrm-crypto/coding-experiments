@@ -2,7 +2,7 @@
  * Labels for review: `?stage=labels`. Arrow keys go from product to product, and one key shows each view:
  * L one label with its package and its rows, S all products on shelves, D the drawings, C the cartons, P the plain labels
  * of those that nobody has drawn yet.
- * Scripts: `__sc.labels.show('label', 'osk_garden_peas')`.
+ * Scripts: `__sc.labels.show('label', 'vob_garden_peas')`.
  */
 import type { Stage } from '../app';
 import { packages, palette, products } from '../data';

@@ -136,7 +136,7 @@ describe('many people', () => {
 });
 
 describe('hands', () => {
-  const PEAS = 'osk_garden_peas';
+  const PEAS = 'vob_garden_peas';
   function atPeas(goods: string[]) {
     const sim = shop();
     const found = Object.values(sim.state.shop.furniture).flatMap((piece) => piece.slots.flatMap((row, level) => row.flatMap((slot, index) => (slot.product === PEAS ? [{ piece, level, index }] : []))))[0]!;

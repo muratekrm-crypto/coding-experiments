@@ -3,7 +3,7 @@
  * instead of stopping at the first mistake.
  */
 
-/** `at` is the place as a path: "products.osk_garden_peas.price". */
+/** `at` is the place as a path: "products.vob_garden_peas.price". */
 export type Report = (at: string, problem: string) => void;
 export type Rule = (value: unknown, at: string, report: Report) => void;
 

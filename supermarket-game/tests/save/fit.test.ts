@@ -10,7 +10,7 @@ import { retired } from '../../src/save/retired';
 import { audit } from '../../src/test/audit';
 import { presets, startPreset, type PresetName } from '../../src/test/presets';
 
-const PEAS = 'osk_garden_peas';
+const PEAS = 'vob_garden_peas';
 const none = { products: {}, furniture: {}, others: {} };
 
 const copy = (state: WorldState): WorldState => JSON.parse(JSON.stringify(state));
@@ -70,8 +70,8 @@ describe('an old shop', () => {
 
   it('gets the successor of goods that are gone', () => {
     const { state } = busyShop();
-    const old = renamed(state, PEAS, 'osk_marrowfat_peas');
-    expect(fit(old, { ...none, products: { osk_marrowfat_peas: 'osk_split_peas', osk_split_peas: PEAS } })).toBeNull();
+    const old = renamed(state, PEAS, 'vob_marrowfat_peas');
+    expect(fit(old, { ...none, products: { vob_marrowfat_peas: 'vob_split_peas', vob_split_peas: PEAS } })).toBeNull();
     expect(hashState(old)).toBe(hashState(state));
     livesOn(old);
   });
@@ -93,9 +93,9 @@ describe('an old shop', () => {
     const cost = state.prices.market[PEAS]!.cost;
     const { arrived, sold, lost } = state.stats.ever[PEAS]!;
     const underway = state.orders.underway.flatMap(({ lines }) => lines).filter(({ product }) => product === PEAS);
-    const old = renamed(state, PEAS, 'osk_marrowfat_peas');
+    const old = renamed(state, PEAS, 'vob_marrowfat_peas');
     const { cash } = old.money;
-    const returned = fit(old, { ...none, products: { osk_marrowfat_peas: null } });
+    const returned = fit(old, { ...none, products: { vob_marrowfat_peas: null } });
     const there = arrived - sold - lost;
     expect(underway.length).toBeGreaterThan(0);
     expect(returned).toEqual({

@@ -68,7 +68,7 @@ describe('slots', () => {
   const lowShelf = Object.values(shop.furniture).find(({ kind }) => kind === 'low_aisle_shelf')!;
 
   it('are found by name', () => {
-    expect(findSlot(shop, slotId(lowShelf.id, 1, 0))).toMatchObject({ level: 1, index: 0, slot: { product: 'osk_sweetcorn', count: 36 } });
+    expect(findSlot(shop, slotId(lowShelf.id, 1, 0))).toMatchObject({ level: 1, index: 0, slot: { product: 'vob_sweetcorn', count: 36 } });
     for (const name of ['', '999:0:0', `${lowShelf.id}:9:0`, `${lowShelf.id}:0:2`, `${lowShelf.id}`, 'shelf:0:0']) expect(findSlot(shop, name)).toBeNull();
   });
 
@@ -101,10 +101,10 @@ describe('a new shop', () => {
 
   it('does not begin with goods that have no place', () => {
     const shelf = (goods: StartPiece['goods']) => () => open({ furniture: [{ kind: 'wall_shelf', x: 1.5, z: -5.75, goods }] });
-    expect(shelf({ '0:0': ['osk_garden_peas', 38, 2] })).not.toThrow();
-    expect(shelf({ '0:0': ['osk_garden_peas', 38, 3] })).toThrow('38 osk_garden_peas do not fit into slot 0:0 of wall_shelf');
-    expect(shelf({ '0:2': ['osk_garden_peas', 1] })).toThrow('do not fit into slot 0:2');
-    expect(() => open({ cartons: [{ product: 'osk_garden_peas', rack: 0, level: 0, index: 0 }] })).toThrow('a rack that does not exist');
+    expect(shelf({ '0:0': ['vob_garden_peas', 38, 2] })).not.toThrow();
+    expect(shelf({ '0:0': ['vob_garden_peas', 38, 3] })).toThrow('38 vob_garden_peas do not fit into slot 0:0 of wall_shelf');
+    expect(shelf({ '0:2': ['vob_garden_peas', 1] })).toThrow('do not fit into slot 0:2');
+    expect(() => open({ cartons: [{ product: 'vob_garden_peas', rack: 0, level: 0, index: 0 }] })).toThrow('a rack that does not exist');
   });
 });
 

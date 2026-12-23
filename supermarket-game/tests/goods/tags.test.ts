@@ -7,7 +7,7 @@ import { bareShop } from '../../src/test/fullshop';
 import { startPreset } from '../../src/test/presets';
 import { openGoods } from './workshop';
 
-const TINS: ProductId = 'osk_garden_peas';
+const TINS: ProductId = 'vob_garden_peas';
 const JAM: ProductId = 'bramble_end_plum_jam';
 
 function shelfWith(goods: ShopStart['furniture'][number]['goods']) {

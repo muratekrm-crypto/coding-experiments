@@ -1,7 +1,7 @@
-import type { KettlebyLabel } from '../brands/kettleby';
+import type { DunkerbyLabel } from '../brands/dunkerby';
 
-export const labels: Record<string, KettlebyLabel> = {
-  kettleby_butter_biscuits: {
+export const labels: Record<string, DunkerbyLabel> = {
+  dunkerby_butter_biscuits: {
     inks: ['tomato', 'butter', 'cocoa'],
     lines: ['Butter', 'Biscuits'],
     contents: 'Wheat flour, butter, sugar, salt. Butter comes second and it knows it.',

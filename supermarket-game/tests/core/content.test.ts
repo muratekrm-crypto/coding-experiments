@@ -34,10 +34,10 @@ const MISTAKES: [what: string, plant: (c: Content) => unknown, expected: string]
   ['a plant in the ceiling', (c) => (c.furniture.comfort!.big_plant!.bottom = 2), 'comfort.big_plant reaches above the ceiling'],
   ['a light outside its lamp', (c) => (c.furniture.light!.globe_lamp!.h = 0.5), 'light.globe_lamp.lamp.y lies outside the lamp'],
 
-  ['an unknown brand', (c) => (c.products[0]!.brand = 'pesk'), 'products.osk_garden_peas.brand names the brand "pesk"'],
-  ['a price of 82 cents', (c) => (c.products[0]!.price = 82), 'products.osk_garden_peas.price is 82, which is not a multiple of 5'],
-  ['a gift', (c) => (c.products[1]!.cost = 84), 'products.osk_sweetcorn.cost leaves a margin of 1 %'],
-  ['a product written down twice', (c) => c.products.push({ ...c.products[2]! }), 'products.osk_chopped_tomatoes exists twice'],
+  ['an unknown brand', (c) => (c.products[0]!.brand = 'pesk'), 'products.vob_garden_peas.brand names the brand "pesk"'],
+  ['a price of 82 cents', (c) => (c.products[0]!.price = 82), 'products.vob_garden_peas.price is 82, which is not a multiple of 5'],
+  ['a gift', (c) => (c.products[1]!.cost = 84), 'products.vob_sweetcorn.cost leaves a margin of 1 %'],
+  ['a product written down twice', (c) => c.products.push({ ...c.products[2]! }), 'products.vob_chopped_tomatoes exists twice'],
   ['a carton too big for every rack', (c) => (c.products[6]!.carton = 30), 'products.millrace_sugar.carton makes a carton of'],
   ['a line without products', (c) => c.lines.push({ id: 'tea_trolley', name: 'Tea trolley', department: 'groceries', fee: 0, from: 1 }), 'lines.tea_trolley has no products'],
 
@@ -83,7 +83,7 @@ describe('the validator', () => {
 
 describe('look-ups', () => {
   it('give rows with their id', () => {
-    expect(products.get('osk_garden_peas')).toMatchObject({ id: 'osk_garden_peas', name: 'Garden Peas', package: 'tin' });
+    expect(products.get('vob_garden_peas')).toMatchObject({ id: 'vob_garden_peas', name: 'Garden Peas', package: 'tin' });
     expect(furniture.get('wall_shelf')).toMatchObject({ id: 'wall_shelf', group: 'shelving', w: 1 });
   });
 

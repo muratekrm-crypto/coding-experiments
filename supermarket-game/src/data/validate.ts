@@ -16,7 +16,7 @@ const CHECKS: ((content: Content, report: Report) => void)[] = [
   checkStarts,
 ];
 
-/** One line of text per problem, starting with its place: "products.osk_garden_peas.price is 82, …". */
+/** One line of text per problem, starting with its place: "products.vob_garden_peas.price is 82, …". */
 export function validate(content: Content): string[] {
   const problems: string[] = [];
   for (const check of CHECKS) {

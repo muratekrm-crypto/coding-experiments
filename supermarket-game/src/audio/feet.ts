@@ -52,7 +52,7 @@ const REGULARS: Readonly<Record<string, Row>> = {
   pell: { shoe: 'boot', weight: 1.35, stride: 0.9 },
   // "Moves on quick heels."
   faro: { shoe: 'leather', weight: 0.85, tread: 2, stride: 0.85 },
-  blom: { shoe: 'boot', weight: 0.9 },
+  mayblow: { shoe: 'boot', weight: 0.9 },
   // "Nobody hears him come."
   lysak: { shoe: 'slipper', weight: 0.85, tread: -9 },
   vane: { shoe: 'leather', weight: 0.9, tread: 2 },
@@ -61,14 +61,14 @@ const REGULARS: Readonly<Record<string, Row>> = {
   // On tiptoe.
   perlman: { shoe: 'leather', weight: 0.9, tread: -5, stride: 0.75 },
   grieve: { shoe: 'rubber', weight: 0.9 },
-  holloway: { shoe: 'boot', weight: 1, stride: 1.15 },
+  pecklow: { shoe: 'boot', weight: 1, stride: 1.15 },
   moreau: { shoe: 'rubber', along: { sound: 'bottles', every: 2, db: 1 } },
   ferrante: { shoe: 'slipper', weight: 0.7, stride: 0.65 },
   lund: { shoe: 'clog', stride: 0.95 },
   aune: { shoe: 'boot', weight: 1.2, uneven: 0.04 },
   demir: { shoe: 'leather', tread: -2 },
   rao: { shoe: 'leather', weight: 0.85, tread: -3 },
-  tolly: { shoe: 'rubber', weight: 0.95, tread: -4 },
+  tolvey: { shoe: 'rubber', weight: 0.95, tread: -4 },
   sorel: { shoe: 'slipper', weight: 0.95, tread: 1 },
   thrupp: { shoe: 'leather', uneven: 0.05, along: { sound: 'cane', every: 2, db: 1 } },
   kit: { shoe: 'sneaker', weight: 0.5, tread: 3 },

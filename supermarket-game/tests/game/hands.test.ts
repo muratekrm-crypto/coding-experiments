@@ -26,7 +26,7 @@ function before(lab: Lab, id: string, far = 1): void {
 
 /** Takes the only open carton on the floor of the shop: 0.8 m before it. */
 function takePeas(lab: Lab): number {
-  const carton = Object.values(lab.state.shop.cartons).find(({ product, at }) => product === 'osk_garden_peas' && at.where === 'floor');
+  const carton = Object.values(lab.state.shop.cartons).find(({ product, at }) => product === 'vob_garden_peas' && at.where === 'floor');
   const middle = carton && middleOf(lab.state.shop, carton);
   if (!carton || !middle) throw new Error('No peas');
   Object.assign(carton, { count: 40, batches: [] });
@@ -221,7 +221,7 @@ describe('stocking', () => {
     before(lab, free.id);
     expect(verbsOf(lab)).toContain('Keep for Garden Peas');
     lab.tap('KeyE');
-    expect(slotOf(lab, free.id).product).toBe('osk_garden_peas');
+    expect(slotOf(lab, free.id).product).toBe('vob_garden_peas');
   });
 });
 

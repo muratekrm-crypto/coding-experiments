@@ -19,7 +19,7 @@ import { openGoods, posesOf } from './workshop';
 
 const FRAME = 1 / 30;
 const LEVEL = 1;
-const TINS: ProductId = 'osk_garden_peas';
+const TINS: ProductId = 'vob_garden_peas';
 const JARS: ProductId = 'bramble_end_plum_jam';
 const BOXES: ProductId = 'millrace_sugar';
 

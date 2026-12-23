@@ -14,7 +14,7 @@ import { audit } from '../../src/test/audit';
 import { startPreset } from '../../src/test/presets';
 import { eventsOf, must, refused, slotId, withOutside } from './shop-helpers';
 
-const PEAS = 'osk_garden_peas';
+const PEAS = 'vob_garden_peas';
 const TEA = 'fennimore_breakfast_tea';
 const slice = (game: Partial<NewGame> = {}) => startPreset('slice', { bot: true, ...game }, { systems: withOutside });
 const nextMorning = (sim: Sim) => {

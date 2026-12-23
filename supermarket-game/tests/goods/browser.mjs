@@ -179,7 +179,7 @@ async function life() {
         const command = [
           { type: 'slot.sweep', slot }, { type: 'slot.pour', slot: fits?.id ?? slot }, { type: 'slot.face', slot }, { type: 'carton.open' }, { type: 'carton.flatten' },
           { type: 'carton.take', carton: Number(Object.keys(state.shop.cartons)[random(8)] ?? 0) }, { type: 'carton.put', x: 1 + random(5), z: -1 - random(4), heading: random(6) },
-          { type: 'goods.discard', what: 'all', slot }, { type: 'slot.swap', a: slot, b: slots[random(slots.length)].id }, { type: 'price.set', product: 'osk_garden_peas', price: 50 + 5 * random(20) }, { type: 'cards.drop' },
+          { type: 'goods.discard', what: 'all', slot }, { type: 'slot.swap', a: slot, b: slots[random(slots.length)].id }, { type: 'price.set', product: 'vob_garden_peas', price: 50 + 5 * random(20) }, { type: 'cards.drop' },
         ][random(11)];
         if (__sc.do(command).ok) done[command.type] = (done[command.type] ?? 0) + 1;
         await __sc.advance(random(4) / 10, { fps: 10 });
