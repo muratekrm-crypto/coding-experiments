@@ -81,6 +81,8 @@ export class Amount extends Container {
   #unit: Container | undefined
   #unitId = ''
   #steady = false
+  #full = 0
+  #rolling: object | undefined
 
   constructor({ look = 'price', size = 60, fill = colours.bone, outline = 0, edge, value = 0, room = Infinity, anchor = 0.5 }: AmountOptions = {}) {
     super()
@@ -102,9 +104,9 @@ export class Amount extends Container {
 
   /** On the stage, unit included. */
   get textWidth(): number { return this.#full * this.scale.x }
-  #full = 0
 
-  roll(motions: Motions, value: number, ms = 450): Motion {
+  /** `each` hears every amount on the way, the last one included. */
+  roll(motions: Motions, value: number, ms = 450, each?: (shown: number) => void): Motion {
     this.#steady = true
     const rolling = this.#counter.roll(motions, value, ms)
     const own = {}
@@ -113,9 +115,9 @@ export class Amount extends Container {
       if (this.#rolling !== own) return
       if (t === 1) this.value = value
       else this.#arrange(this.#counter.shown)
+      each?.(this.#counter.shown)
     }))
   }
-  #rolling: object | undefined
 
   #arrange(shown: number): void {
     const { size, fill, outline, room, anchor } = this.#options

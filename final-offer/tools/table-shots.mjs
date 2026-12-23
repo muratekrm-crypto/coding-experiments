@@ -1,0 +1,106 @@
+// Pictures of the things on the table: node tools/table-shots.mjs <folder> [--back <folder with day-mon.png …>] [part …]
+// With --back, stills of the real theatre stand behind them. Parts are listed below; default: all.
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { join, resolve } from 'node:path'
+import { createServer } from 'vite'
+
+const { chromium } = createRequire(import.meta.url)('playwright') // installed globally
+const args = process.argv.slice(2)
+const at = args.indexOf('--back')
+const back = at < 0 ? undefined : resolve(args.splice(at, 2)[1])
+const [folder, ...chosen] = args
+if (!folder) throw new Error('usage: node tools/table-shots.mjs <folder> [--back <folder>] [part …]')
+const out = resolve(folder)
+mkdirSync(out, { recursive: true })
+
+const root = resolve(import.meta.dirname, '..')
+const server = await createServer({ root, logLevel: 'error', server: { port: 5311, hmr: false, watch: null, fs: { allow: [root, ...(back ? [back] : [])] } } })
+await server.listen()
+const browser = await chromium.launch()
+const problems = []
+
+const top = { x: 400, y: 0, width: 480, height: 220 }
+const parts = {
+  up: () => strip('up', 'parts.tag.to(118)', { clip: top }),
+  leap: () => strip('leap', 'parts.tag.to(360)', { clip: top }),
+  rent: () => strip('rent', 'parts.tag.to(1030)', { before: 'parts.tag.set({ price: 780, worth: 90, rent: 900 })', clip: top }),
+  jump: () => strip('jump', 'parts.tag.to(7600)', { before: 'parts.tag.set({ price: 780, worth: 90, rent: 900 })', clip: top, every: 50 }),
+  down: () => strip('down', 'parts.tag.to(700)', { before: 'parts.tag.set({ price: 1100, worth: 90, rent: 900 })', clip: top }),
+  prices,
+}
+try {
+  for (const name of chosen.length ? chosen : Object.keys(parts)) {
+    await parts[name]()
+    console.log(`done ${name}`)
+  }
+} finally {
+  await browser.close()
+  await server.close()
+}
+if (problems.length) {
+  console.error(problems.map((problem) => `table-shots: ${problem}`).join('\n'))
+  process.exit(1)
+}
+
+async function open({ width = 1280, height = 720, day = 'mon' } = {}) {
+  const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 })
+  page.on('pageerror', (error) => problems.push(error.message))
+  page.on('console', (message) => { if (['error', 'warning'].includes(message.type()) && !/GPU stall/.test(message.text())) problems.push(message.text().slice(0, 300)) })
+  const picture = back ? `&back=/@fs${back}/day-${day}.png` : ''
+  await page.goto(`http://localhost:5311/tools/table-demo.html?manual&day=${day}${picture}`)
+  await page.waitForFunction(() => window.table, null, { timeout: 40000 })
+  const step = (ms, tick = 20) => page.evaluate(async ([left, by]) => { for (; left > 0; left -= by) await table.engine.clock.step(Math.min(by, left)) }, [ms, tick])
+  const run = (code) => page.evaluate(`{ const { parts, engine } = table; void (${code}) }`)
+  await step(300)
+  return { page, step, run }
+}
+
+/** Pictures one after the other on one sheet, with the time below each. */
+async function strip(name, code, { before, clip, every = 40, count = 12, columns = 4, day } = {}) {
+  const { page, step, run } = await open({ day })
+  if (before) await run(before)
+  await step(100)
+  await run(code)
+  const frames = []
+  for (let i = 0; i < count; i++) {
+    await step(every, every)
+    frames.push({ label: `${(i + 1) * every} ms`, png: (await page.screenshot({ clip })).toString('base64') })
+  }
+  await sheet(page, name, frames, columns, clip.width)
+}
+
+async function sheet(page, name, frames, columns, width) {
+  const size = Math.min(width, Math.floor(1900 / columns))
+  await page.setViewportSize({ width: columns * size, height: 400 })
+  await page.setContent(`<style>body{margin:0;background:#150a18;display:grid;grid-template-columns:repeat(${columns},${size}px);color:#fff0cf;font:14px sans-serif}img{width:100%;display:block}</style>
+    ${frames.map(({ label, png }) => `<div><img src="data:image/png;base64,${png}">${label}</div>`).join('')}`)
+  writeFileSync(join(out, `${name}.png`), await page.screenshot({ fullPage: true }))
+  await page.close()
+}
+
+/** The tag in every state it can be in. */
+async function prices() {
+  const { page, step, run } = await open()
+  const states = {
+    'at the start': 'parts.tag.set({ price: 90, worth: 90, rent: 900 })',
+    'a trick is asked for': 'parts.tag.set({ price: 684, worth: 90, rent: 900 }); parts.tag.forecast({ price: 744 })',
+    'it would pay the rent': 'parts.tag.set({ price: 684, worth: 90, rent: 900 }); parts.tag.forecast({ price: 1026, home: true })',
+    'rent paid': 'parts.tag.set({ price: 1376, worth: 90, rent: 900 })',
+    'two hooks away': 'parts.tag.set({ price: 1376, worth: 90, rent: 900 }); parts.tag.forecast({ price: 4100, home: true })',
+    'it would fall': 'parts.tag.set({ price: 1900, worth: 90, rent: 900 }); parts.tag.forecast({ price: 688 })',
+    'four beads': 'parts.tag.set({ price: 13900, worth: 90, rent: 900 })',
+    'many beads': 'parts.tag.set({ price: 739200, worth: 90, rent: 900 }); parts.tag.forecast({ price: 2500000 })',
+    'sacks': 'parts.tag.set({ price: 90.13e6, worth: 90, rent: 900 }); parts.tag.forecast({ price: 93.4e6 })',
+    'carts': 'parts.tag.set({ price: 734.2e9, worth: 90, rent: 900 })',
+    'everything': 'parts.tag.set({ price: 1e30, worth: 90, rent: 900 })',
+    'no rent': 'parts.tag.set({ price: 1, worth: 1, rent: 0 })',
+  }
+  const frames = []
+  for (const [label, code] of Object.entries(states)) {
+    await run(`(() => { ${code} })()`)
+    await step(200)
+    frames.push({ label, png: (await page.screenshot({ clip: top })).toString('base64') })
+  }
+  await sheet(page, 'prices', frames, 3, 480)
+}
