@@ -71,7 +71,8 @@ describe('over a run of twelve haggles', () => {
 
   it('at most two lines answer an action, from two people, each at its own event', () => {
     for (const seed of [7, 8, 9]) {
-      playRun(seed, 12, (said, events) => {
+      playRun(seed, 12, (all, events) => {
+        const said = all.filter((one) => one.speaker !== 'shout')
         expect(said.length).toBeLessThanOrEqual(2)
         const [a, b] = said
         if (a && b) {
@@ -192,6 +193,48 @@ describe('what matters is said', () => {
     const events = [price(100, 120, 'trick:x'), step(1, 2, 'trick:x', 'trick')]
     const heard = Array.from({ length: 20 }, (_, i) => about('looker', events, { ...voice, chance: i }))
     expect(heard.flat()).toEqual([])
+  })
+})
+
+describe('the last call', () => {
+  /** They walk out; then every shout, with the trick that turns for it. */
+  const lastCall = (way: 'door' | 'grip', shouts: ('half' | 'nod' | 'silly' | 'come')[]): { said: Said[]; events: GameEvent[] }[] => {
+    let voice = newVoice(4)
+    const t = way === 'door'
+      ? table({ cust: 'looker', tile: 5, rent: 9999, favours: 9, hand: ['silly', 'come', 'nod', 'nod', 'silly'] }).play('silly')
+      : table({ cust: 'looker', tile: 0, rent: 9999, favours: 9, played: 1, pile: ['silly', 'silly', 'come', 'nod'] }).takeHand().stack('silly').shake()
+    return shouts.map((next, i) => {
+      if (next !== 'half') t.stack(next)
+      const { events } = t.act(i ? { a: 'again' } : { a: 'call', for: next === 'half' ? 'half' : 'full' })
+      const heard = listen(events, t.run, voice)
+      voice = heard.memory
+      return { said: heard.said, events }
+    })
+  }
+
+  it.each(['door', 'grip'] as const)('every shout has words, and so has what comes of it (%s)', (way) => {
+    const heard = lastCall(way, ['nod', 'silly', 'come'])
+    expect(heard.map(({ said }) => occasions(said).filter((occasion) => occasion !== 'soft'))).toEqual([['full', 'scheme'], ['again', 'price'], ['again', 'charm', 'sold']])
+    for (const { said, events } of heard) {
+      expect(said[0]!.who).toBe('keeper')
+      expect(events[said[0]!.at]).toMatchObject({ e: 'shout' })
+      expect(events[said[1]!.at]).toMatchObject({ e: 'flip' })
+      expect(said[1]!.who).toBe('keeper')
+    }
+  })
+
+  it('half the price is one shout, and then they pay', () => {
+    const [heard] = lastCall('door', ['half'])
+    expect(occasions(heard!.said).filter((occasion) => occasion !== 'soft')).toEqual(['half', 'sold'])
+  })
+
+  it('leaves nobody without words, however often it happens', () => {
+    for (const seed of [15, 16, 17]) {
+      playRun(seed, 12, (said, events) => {
+        const shouted = events.filter((event) => event.e === 'shout' || (event.e === 'flip' && event.good !== undefined))
+        expect(said.filter((one) => one.speaker === 'shout')).toHaveLength(shouted.length)
+      })
+    }
   })
 })
 
