@@ -15,7 +15,7 @@ How to read an effect line:
 | **on this string** | until the customer's next move is over |
 | **with this customer** | for the rest of the haggle |
 | **one more time** | the trick happens again, everything it does; several add up |
-| **Grows** | gets stronger whenever the customer moves while you hold it; back to its first value once played |
+| **Grows** | gets stronger at the end of every string you hold it; back to its first value once played |
 | **Flipped** | what happens instead when the trick is flipped in a handshake |
 | **glass, onlooker, Doubt, extra** | the four things that pile up around a haggle; see the theme that uses them |
 
@@ -183,7 +183,7 @@ Starting deck (12): Special Price ×4, Silly Price ×2, Pour Tea ×3, Sit, Sit! 
 | eye | Look Them in the Eye | PRICE | C | +30. 1 back. Flipped: ×1.25, no steps. |
 | more | One More Shake | SCHEME | C | 1 closer. Flipped: this shake pays twice as much. |
 | arms | Long Arms | SCHEME | U | Quick. Once. You can reach one tile farther with this customer. |
-| both | With Both Hands | PRICE | U | +40. 1 back. Flipped: +40, no steps, and another trick is flipped in the same shake. |
+| both | With Both Hands | PRICE | U | +40. 1 back. Flipped: +40, no steps, and every later shake of this handshake pays 10% more. |
 | shakeon | Shake on It! | SCHEME | U | They come to tile 2, from wherever they are, and you take their hand. |
 | congrats | Congratulations on Your Purchase | PRICE | U | +20. Flipped: ×1.1 for each shake so far, no steps. |
 | neverlet | Never Let Go | SCHEME | R | Once. In this handshake every shake that holds pays on the whole price, not on the price you shook on. |
@@ -252,7 +252,7 @@ Every customer has a **habit** (always visible, acts at the end of a string unle
 | 20 | hurry | **The Man in a Hurry** | Tue | Six strings of 2. Every move: 1 back. | Have him at the counter when the last string starts. | The first string has 2 more beads. |
 | 21 | painter | **The Painter** | Wed | The first time he stands on a tile: ×1.12 ("Hold that light!"). Every move: 1 back. | Stand him on all six tiles. | The first time each customer stands on tile 3, and on tile 4: ×1.1. |
 | 22 | general | **The General** | Wed | Shows his whole battle plan: 2 back, 3 closer, 3 back, 4 back. | Bring him home on a string that was planned as a retreat. | The first move that would push a customer back brings them closer instead. |
-| 23 | couple | **The Couple Who Disagree** | Wed | Two people, two places. Your tricks move her and him in turn. They come home when both are at the counter; if one walks out, both do. | Have them on the same tile (not the counter) when a string ends. | CHARM tricks bring customers 1 step closer still. |
+| 23 | couple | **The Couple Who Disagree** | Wed | Two people, two places. Your tricks move her and him in turn. They come home when both are at the counter; you need both within reach; if one walks out, both do. Every move: the one who is farther away takes 1 back. | Have them on the same tile (not the counter) when a string ends. | CHARM tricks bring customers 1 step closer still. |
 | 24 | parents | **The Parents With the Sleeping Baby** | Wed | If one PRICE trick raises the price by half or more, the baby wakes: 3 back. | Reach ten times the worth without waking the baby. | The first PRICE trick of every string pushes nobody back. |
 | 25 | story | **The Storyteller** | Wed | Two strings of 6, and you hold 7 tricks. At the end of each: 4 back. | 5 different tricks on one string. | You hold 1 more trick. |
 | 26 | waiting | **The Man Waiting for His Wife** | Wed | Nobody knows when she comes: after 3, 4, 5 or 6 strings, odds shown. His move: he looks at the clock. | Still be haggling when she walks in. | When the last bead falls, there is one more string of 2. |
@@ -269,7 +269,7 @@ Every customer has a **habit** (always visible, acts at the end of a string unle
 | 32 | envoy | **The Ambassador and the Interpreter** | Your tricks have to be translated: each one works when you play the next. The last one of a string works on the move. | Bring them home 2 times. | The last trick of every string happens again at half strength. |
 | 33 | matriarch | **The Matriarch** | Every CHARM trick you play, she answers: Another Plate goes into your pile. Every move: 2 back unless you ate on that string. | Eat 3 plates. | Every customer starts with 2 extras, "for the road". |
 | 34 | round | **The Man of Round Numbers** | Every move he rounds the price to its first digit (1,376 becomes 1,000; 1,600 becomes 2,000). | Have him round up 2 times. | Every sale is rounded up to its first digit. |
-| 35 | duchess | **The Duchess and the Small Dog** | The dog goes where your tricks send it; the Duchess follows, one step behind. Every move the dog changes its mind: 2 back or 2 closer, shown. | The dog at the counter while she is on tile 2 or farther. | Steps back of 3 or more are 1 shorter. |
+| 35 | duchess | **The Duchess and the Small Dog** | Your tricks move the dog. The leash is two tiles long: only when it is tight does she follow. The dog comes home and the dog runs out; the hand you shake is hers. Every move the dog changes its mind: 2 back or 2 closer, shown. | The dog at the counter while she is on tile 2. | Steps back of 3 or more are 1 shorter. |
 | 36 | admiral | **The Retired Admiral** | The floor rolls. Every move the numbers on the carpet shift one tile, and he staggers: 1 back, 2 closer, 1 back, 2 closer. | Bring him home from a ×3 that is not the doorstep. | Tiles 1 and 2 pay ×1.2 and ×1.5. |
 | 37 | philosopher | **The Philosopher** | Every move he asks whether far is not also near, and the numbers on the carpet are shuffled. | A whole string in silence. | Every silent bead: +10%. |
 | 38 | landlord | **The Landlord, Shopping** | He reminds you of the rent: PRICE tricks work at half until tonight's rent is covered, at one and a half after. Every move: 1 back. | Sell to him for more than the rent. | Rent is 10% lower. |

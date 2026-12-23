@@ -55,6 +55,8 @@ moveInfo(run): MoveInfo[]           // the announced move for this string and, i
 
 ### 3.2 The haggle
 
+The exact rules, with order and corner cases, are in `rules.md`. Every number that can be tuned lives in `src/core/tune.ts` or in the content files.
+
 ```ts
 interface Haggle {
   cust: string; goods: string; worth: number;
@@ -62,6 +64,7 @@ interface Haggle {
   tiles: number[];                        // multiplier of each tile, tile 0 = counter
   tile: number; slipper: number;          // where they stand; farthest tile since last home
   reach: number;                          // take their hand on tile <= reach
+  other?: { tile: number };               // second place of customers made of two
   strings: number[]; string: number; bead: number;
   phase: 'talk' | 'choose' | 'shake' | 'last' | 'done';
   pile: number[]; hand: number[]; discard: number[]; gone: number[];   // card uids

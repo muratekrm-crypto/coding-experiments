@@ -2,7 +2,7 @@
 
 > **Push the price until the customer heads for the door, then call them back.**
 
-R1 to R20 are the design rules in `research.md`, part 6. Exact cards, customers and goods are in `content.md`. Where this file says "we tested", the numbers come from our own text prototypes, bots and blind play sessions (section 2).
+R1 to R20 are the design rules in `research.md`, part 6. The exact order of play and the corner cases are in `rules.md`; exact cards, customers and goods are in `content.md`. Where this file says "we tested", the numbers come from our own text prototypes, bots and blind play sessions (section 2).
 
 ---
 
