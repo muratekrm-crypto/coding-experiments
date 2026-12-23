@@ -1,11 +1,13 @@
-import { Assets, Container, Sprite, Texture } from 'pixi.js'
+import { Assets, Container, Graphics, Sprite, Texture } from 'pixi.js'
 import { makeCanvas } from '../../../src/art/canvas.ts'
 import { paintCloth, press } from '../../../src/art/cloth.ts'
 import { drawFigure } from '../../../src/art/figure.ts'
 import { figures } from '../../../src/art/index.ts'
 import type { Lamp } from '../../../src/art/palette.ts'
 import { createRig, type Rig } from '../../../src/art/rig.ts'
+import { cordPlate } from '../../../src/art/sets/table.ts'
 import type { MoodId } from '../../../src/art/types.ts'
+import { hide, Label } from '../../../src/view/engine/index.ts'
 import { faceOf, type Face, type Figure } from '../../../src/view/haggle/places.ts'
 
 /** Where the theatre puts people. */
@@ -17,16 +19,21 @@ export interface Still {
   readonly view: Container
   readonly keeper: Face
   readonly guest: Face
+  /** The left edge of the number in the customer's hand. */
+  readonly number: { x: number; y: number }
   stand(guest: string, tile: number, mood?: MoodId): void
+  /** The number they carry, as the theatre hangs it into their hand; null for none. */
+  carry(value: number | null): void
 }
 
 export function createStill(day: Lamp, photograph?: Texture): Still {
   const view = new Container()
+  const number = new Container()
   let keeper: Figure = person('rifat', 'tempted', 92, 447, 1)
   let guest: Figure = person('looker', 'curious', tileAt(3), 409, -1)
 
   function paint(): void {
-    for (const old of view.removeChildren()) old.destroy({ children: true, texture: !photograph })
+    for (const old of view.removeChildren()) if (old !== number) old.destroy({ children: true, texture: !photograph })
     if (photograph) {
       const picture = new Sprite(photograph)
       picture.setSize(1280, 720)
@@ -49,14 +56,33 @@ export function createStill(day: Lamp, photograph?: Texture): Still {
     view.addChild(new Sprite(Texture.from({ resource: canvas }, true)))
   }
 
+  let carried: number | null = null
+
+  function hang(): void {
+    for (const old of number.removeChildren()) old.destroy({ children: true })
+    view.addChild(number)
+    if (carried === null) return
+    const hand = guest.rig.shown.find(({ part }) => part.id === 'handA') ?? guest.rig.shown[0]!
+    number.position.set(guest.x + guest.facing * guest.size * hand.m[4], Math.max(320, guest.y + guest.size * hand.m[5] + 44))
+    const cloth = hide(cordPlate(70, ['#fff3d8', '#f0cd97'], 38))
+    const strings = new Graphics().moveTo(-19, -16).lineTo(0, -46).lineTo(19, -16).stroke({ width: 4.6, color: '#1a0b12' }).moveTo(-19, -16).lineTo(0, -46).lineTo(19, -16).stroke({ width: 2, color: '#ffcf7a' })
+    number.addChild(strings, cloth, new Label(`×${carried}`, 'name', { size: 33, fill: '#6d0f2c', outline: 0, anchor: [0.5, 0.5] }))
+  }
+
   paint()
   return {
     view,
     get keeper() { return faceOf(keeper) },
     get guest() { return faceOf(guest) },
+    get number() { return { x: number.x - 35, y: number.y } },
     stand(id, tile, mood = 'curious') {
       guest = person(id, mood, tileAt(tile), 409, -1)
       paint()
+      hang()
+    },
+    carry(value) {
+      carried = value
+      hang()
     },
   }
 }

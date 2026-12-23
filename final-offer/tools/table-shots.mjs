@@ -72,6 +72,13 @@ const parts = {
     'nothing': "parts.shelf.set({ pile: { price: 0, charm: 0, scheme: 0 }, free: false, favours: 0, newHand: null, hands: false })",
   }),
   taking: () => strip('taking', "parts.shelf.to({ pile: { price: 5, charm: 4, scheme: 3 }, free: false, favours: 4, newHand: 1, hands: true })", { before: "parts.shelf.set({ pile: { price: 6, charm: 4, scheme: 3 }, free: true, favours: 3, newHand: 1, hands: false })", clip: { x: 1000, y: 470, width: 280, height: 250 }, columns: 6 }),
+  homes: () => states('homes', { x: 200, y: 120, width: 960, height: 360 }, 2, {
+    'three figures': 'parts.home.set(153)',
+    'four, at the first tile': "still.stand('looker', 1); still.carry(1.2); parts.home.set(1230)",
+    'large, with a kid': "still.stand('kid', 4); still.carry(2.5); parts.home.set(739200)",
+    'sacks, with a wide one': "still.stand('auntie', 5); still.carry(4); parts.home.set(93.4e6)",
+  }),
+  homing: () => strip('homing', 'parts.home.to(2940)', { before: 'parts.home.set(1230)', clip: { x: 480, y: 260, width: 300, height: 150 }, every: 50 }),
   wall: () => states('wall', stage, 2, {
     'finished': "still.view.parent.addChild(picture(sale, { word: 'SOLD' })).position.set(300, 100); still.view.parent.addChild(picture([...sale, ...sale, ...sale], { word: 'GONE', lost: true }, 9)).position.set(600, 100)",
     'wound back': "parts.receipt.set([...sale, ...sale]); engine.input.pointer.move(1200, 600)",
@@ -102,6 +109,8 @@ async function open({ width = 1280, height = 720, day = 'mon' } = {}) {
   const picture = back ? `&back=/@fs${back}/day-${day}.png` : ''
   await page.goto(`http://localhost:5311/tools/table-demo.html?manual&day=${day}${picture}`)
   await page.waitForFunction(() => window.table, null, { timeout: 40000 })
+  const broken = await page.evaluate(() => table.engine.errors.list().map((problem) => JSON.stringify(problem)))
+  if (broken.length) throw new Error(broken.join('\n'))
   const step = (ms, tick = 20) => page.evaluate(async ([left, by]) => { for (; left > 0; left -= by) await table.engine.clock.step(Math.min(by, left)) }, [ms, tick])
   const run = (code) => page.evaluate(`{ const { parts, engine, usual, guests, still, sale, picture } = table; void (${code}) }`)
   await step(300)

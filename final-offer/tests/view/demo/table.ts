@@ -5,6 +5,7 @@ import type { Lamp } from '../../../src/art/palette.ts'
 import { createEngine, type Engine, type SceneMaker } from '../../../src/view/engine/index.ts'
 import { createBeads, type Beads, type Haggle } from '../../../src/view/haggle/beads.ts'
 import { createBubble, type Bubble } from '../../../src/view/haggle/bubble.ts'
+import { createHomeLabel, type HomeLabel } from '../../../src/view/haggle/home.ts'
 import { createNamePlate, type NamePlate, type Who } from '../../../src/view/haggle/plate.ts'
 import type { Rect } from '../../../src/view/haggle/places.ts'
 import { createReceipt, receiptPicture, type Receipt, type ReceiptLine } from '../../../src/view/haggle/receipt.ts'
@@ -17,7 +18,7 @@ declare global {
   interface Window { table?: Demo }
 }
 
-interface Parts { tag: PriceTag; beads: Beads; plate: NamePlate; bubble: Bubble; speech: Speech; receipt: Receipt; shelf: Shelf }
+interface Parts { tag: PriceTag; beads: Beads; plate: NamePlate; bubble: Bubble; speech: Speech; receipt: Receipt; shelf: Shelf; home: HomeLabel }
 const tagBox: Rect = { x: 482, y: 0, width: 316, height: 146 }
 const plateBox: Rect = { x: 858, y: 0, width: 260, height: 150 }
 
@@ -94,6 +95,11 @@ const tableScene: SceneMaker = (context) => {
       plate.set(guests.looker!, { have: 0, need: 2 })
       front.addChild(plate.view)
 
+      const home = createHomeLabel(context)
+      people.carry(1.7)
+      home.set(153)
+      front.addChild(home.view)
+
       const bubble = createBubble(context, {
         avoid: () => [tagBox, plateBox, people.keeper.box],
         yield: () => parts?.speech.boxes ?? [],
@@ -119,9 +125,10 @@ const tableScene: SceneMaker = (context) => {
       shelf.set({ pile: { price: 6, charm: 4, scheme: 3 }, free: true, favours: 3, newHand: 1, hands: true })
       front.addChild(shelf.view)
 
-      parts = { tag, beads, plate, bubble, speech, receipt, shelf }
+      parts = { tag, beads, plate, bubble, speech, receipt, shelf, home }
     },
     update() {
+      parts.home.hang(people.number)
       parts.bubble.follow(people.guest)
       parts.speech.follow('guest', people.guest)
       parts.speech.follow('keeper', people.keeper)

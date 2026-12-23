@@ -99,6 +99,21 @@ export function cloud(width: number, height: number, dye: Dye): Art {
   return { d: `${d}Z`, dye, ink: 3.4, edge: 0.45 }
 }
 
+// ---- what the price would be at home
+
+/** A flag of leather that points to the counter. 0, 0 is the ring at its right end, where it is tied to the number they carry. */
+export function homeFlag(width: number, height: number): Sheet[] {
+  const y = height / 2
+  const outline = (inset: number): string => {
+    const [right, top, left] = [2 - inset, y - inset, -width + inset * 1.5]
+    return loop(`${right},${-top + 5}! ${right - 1},${-top + 1} ${right - 6},${-top}! ${left / 2},${-top - 1} ${left + 17},${-top}! ${left + 11},${-top * 0.6} ${left},0! ${left + 11},${top * 0.6} ${left + 17},${top}! ${left / 2},${top + 1} ${right - 6},${top}! ${right - 1},${top - 1} ${right},${top - 5}! ${right + 0.8},0`)
+  }
+  return [
+    { d: outline(0), dye: ['#9a5a26', '#5a2a18'], ink: 3.6, edge: 0.6 },
+    { d: outline(3.6), dye: ['#ffdc66', '#ff9d1e'], ink: 1.8, edge: 0.35 },
+  ]
+}
+
 // ---- the receipt
 
 /** Everything of the receipt is this wide; one entry is this high. */
