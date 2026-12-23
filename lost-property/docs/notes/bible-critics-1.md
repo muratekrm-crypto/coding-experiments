@@ -368,3 +368,74 @@ L = line in story-bible.md, D = line in design.md. I ran the calendar dates, day
 - D246 "eighth day": the red reel comes on day 7.
 - RESERVED in view from day 1 gives SERVED away on day 2. Hang it inside a closed door.
 - Car lights under water have no power. Use lanterns aboard.
+
+
+---
+
+# Prosecutor of the logic
+
+**Verdict.** Do not build yet. Most small cases need one changed line. The finale needs repair: its sum works without the twelve owners, its key proof contradicts its own timeline, and the last reveal can be read on day 6. Strongest cases, change only what is named here: 14, 5, 13.
+
+(Bible and design are unchanged since commit c8985e4. I did not read `docs/notes`.)
+
+## A. Breaks fairness or logic
+
+1. **Finale, the forty.** The twelve finds on our shelf already wear our string, and rule 6 sends unclaimed articles: 28 + 12 = 40, nobody asked. Untied hymn books, chessmen or the ninety-day shelf work too. **Fix:** print on the form "List closed. Additions by Form 9 only. Tied or boxed counts as one." Offered a find, Alfie says: "That one's *been*. This one's still got to go." At thirty-nine, accept anything surrendered.
+2. **Finale, why send the car?** Told only at step 5, after twelve people gave up their treasures. Until then the obvious plan is to leave her chocked. **Fix:** Dot, before the first Form 9: "If I don't take her, Perce does. If nobody does, it's the six-ten tomorrow, full by the Harbour."
+3. **Finale, the plate.** The 11.34 photograph shows RE, but section 10 hangs the plate after the photograph. It is the only hard proof that nobody rode. **Fix:** Dot hangs it at forty with the cat counted; then the picture; then the cat is found; then the glove saves the count.
+4. **Last reveal.** In case 14 the player handles the handbag and its washed-out form, and day 3 taught that the low lamp raises such writing: Edith's claim is read a week early. **Fix:** Askew took the form out in 1901 and carries it. The register lists it, the bag lacks it ("Not on the telephone"), and on Saturday she lays it down.
+5. **Field book, Thu 11.** "Will not carry another loaded car" is false and feeds the misreading: Line 9 carries passengers across until Friday night. **Fix:** "Old rust two thirds through. Not another week." To players who shout "stop the trams now", Vaughan: "That book has me writing at ten past nine on Friday. So she stands till then."
+6. **Permitted mistakes that break the end.**
+   - Frith's box and Flood's brick (lines 7 and 8) are missing if cases 17 or 6 went wrong, so the sum fails: print substitutes.
+   - Case 7 wrong: Lil is dismissed, yet brings the blotter on the 10th: let Stott bring it.
+   - Case 21 has no wrong outcome, so a third stamp gives Pym every find: at the door he sees the pin and puts it all back.
+7. **Registry.** One wrong stamp buys the solution (R1, R15): "THEN HOW DID MRS TRUSS SIGN UNDER IT?" (14), "THEN WHO NEEDS PAPER?" (5), "IT WAS WHOLE THIS MORNING" (13); also 3, 10, 20. The third stamp passes with rubbish grounds and plays the whole truth, so three clicks beat reasoning. **Fix:** the first query names only the failing frame, never the verdict; the witty line comes second. After a forced stamp the true story waits for two good grounds.
+8. **Leaks in 3, 7, 8.** Every listed ground is something said, so showing the thing first destroys them all. Nothing says which lines are written beforehand or who is on the bench. **Fix:** the written slip is complete first and always counts; showing spoils only what is in the picture. Add one untellable ground each: a frayed ribbon end on the ring and round Nora's neck; the brown wool unravelling from Lil's cuff; the envelope's writing + Vaughan's slip.
+9. **"Lost by".** If a player writes the owner there on day 1 and it is FILED, the game has stated a falsehood. The knot is on the wall from day 1, but the truth can only be filed from Monday. **Fix:** owner: "LEFT OPEN." (the misreading, in the player's own hand). This office before Monday: "OUR STRING IS WHITE." Compulsory on Thursday, like the toy's date.
+10. **"We put the things there"** has one road, the knot. The hand on the crate and the boots only place the clerk at the stand. **Fix:** in the photograph a brass handle with our tag and knot sticks out of that crate.
+11. **Case 2.** A letter to Tom, in another hand, in Tom's pocket is normal: both accepted refusals are his own argument. Only "unfinished" decides, and "and I" may be the foot of page one. **Fix:** the writing stops a third of the way down, the rest is blank. Accept blank + "I'm Tom", query "Dear Tom" + "I'm Tom". Give Tom a Where ("Inside, by the stairs") that "Front platform" refutes.
+12. **Case 10.** Harry can be defended: all three lines can mean him, he lost it on Sunday, rule 1 names the hand that lost it, and Maud only lent it. "It was Jack's" + a line without Jack proves nothing. **Fix:** lowest line "Jack, from his own M. 1911"; Maud: "I lost it in June. I thought I'd lent it." Also accept her name + M, the M line + the R or E line, and refusals of Rose, Enid and Harry (none are listed).
+13. **Case 12.** Bird's line + shut door is accepted for refusing him and, minutes later, for releasing to him. It proves the bird is his employer's, and case 6 taught that other lies do not matter. **Fix:** accept RELEASED at once ("FILED. UNDER P."); drop the line + "Halloway" pair, which proves nothing; the bird speaks unasked while he talks.
+14. **Rivals.** Proof that it is A's does not refuse B. In case 1 the hole and the pipe refute Sidney before he is stamped. **Fix:** in every case, any ground for the owner also refuses the rivals.
+
+## B. Weak or likely to annoy
+
+- **1–3:** Everybody will drag teeth and coat on to people, but *Try* starts on day 2 (though case 3 uses it). Allow it from the start; Silas: "Not in front of people." Violet cannot try a ring in gloves.
+- **3:** A 5 *under* the 4 means the 5 came first, against Nora's story and case 10: draw a shallow 5 over a deep 4. Shown the 14, she explains everything: keep "It would.", move the jeweller to After.
+- **4:** "Friday week" is obscure: "The twelfth." Copying the only date on the thing is FILED on day 1, a lucky hit: answer "HELD OVER", file it with the toy.
+- **5:** Ned explains the paper himself; use "One likes to keep up with the news." J.C. + "Cope" cuts both ways (E. Cope): query it. Accept "It has J.C. in it" + the letters.
+- **6:** "Wants" for "lacks" is archaic: "no mouthpiece". "Brown" + "Flood" is a good reason to refuse; Flood: "Everybody's Brown at Prosser's." He should name the thing in his fingers.
+- **7:** Stott falls over an honest slip (R12): accept "the person who comes in asking" + rule 1. Let Lil enter while he talks, or her umbrella makes no sense. Define what a correct stamp does in his presence. Asking her Name must stay safe.
+- **8:** Missing at ten o'clock: "Issued: Bridges" + the field book's label; envelope writing + field book.
+- **9:** Missing: where-line + tag (accepted in case 2), "B.P." + Basil Penny. No answer to refusing him on "It isn't mine".
+- **11:** Dot gives the solution on arrival: keep "on when I start" until she is shown the holes. Add "Bowler, clean cuffs", or the "aloud" pair never points to Norman.
+- **13:** Whoever read "The boy's tram broke" will not touch it: then Alfie turns it over. His break comes out of the river brown, the pin's fresh one bright: let his own tram be brown when he next comes in ("I had it in the bath").
+- **16:** Enid's school, Dora's collars and "She's a chewer" are in no case text. Add one line each to 10, 11, 12.
+- **17:** Why not walk out with the box on Friday at midnight? Shown the Courier: "With four hundred people? He was shy."
+- **18:** REFUSED is filed though the writing proves it his, which case 11 rejects: "HIS. REFUSED ALL THE SAME."
+- **19:** "Mate" + 614 says the whistle is *not* his: use "Where lost: Patience" + 614. List grounds against the parrot claim. Nothing signals a case: let the player file that slip under R, beside the plain 1902 one.
+- **20:** The book gives the verdict that morning and no wrong one is possible: let "They would not have it from me" come unstuck only at closing.
+- **21:** Rule 1 + "to bearer" is valid, and rules count in 17 and on Friday. "BUT NEARLY" rejects a right player: accept.
+- **Forms 9:** The river find persuades Nora, Alfie, Pruett and Rook, not Tarrant, Dot, Zofia or Flood: accept find or photograph for everybody. Forms signed early should count. Clicking the third window before the flash breaks the photograph: Pym gets in while all look at Zofia.
+- **Section 13:** Zofia's "If you go with a car, you look at it" states the second reading: cut it. An unpunched ticket may mean "not yet": Dot, "I punch on the step."
+- **Day 6:** "The day we found you" and register line 612 arrive together: cut those words and the "week later" sentence.
+- **1901:** The couple answer on Friday 8 a notice printed on Saturday 9: print "second notice".
+- **2, 3, 5, 8, 10, 12:** No outcome if everybody is refused or a slip stays unstamped.
+
+## Shouts still without an answer
+
+- "Keep the crowd off, Finch runs the evening!" Dot's line in A2 covers it.
+- "The inspector just condemned it in writing!" Vaughan: "It wants a second signature. His."
+- "Pym can do that signature!" Pym: "I have given that up."
+- "Askew knew since October!" Askew: "I told them once. They were very kind about it."
+
+## C. Polish
+
+- Frith's tag says Sunday, his pattern is Fridays.
+- "The rules say the clerk does": the card does not.
+- Basil's "It's raining" falls on a clear day.
+- The telephone also rings by itself on days 1, 6 and 9.
+- "Mate of same", "bosun's whistle" (Rook is mate), "front platform", "Anchor's Perce", "sail stitches": use plain words.
+- Photograph + handle proves the car, not the bridge.
+- After-lines quote grounds the player may not have used.
+- Gloves, palm and lips must stay available on the People cards.

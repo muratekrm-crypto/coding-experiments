@@ -9,7 +9,7 @@
     "dev": "node tools/serve.mjs",
     "types": "tsc --noEmit",
     "lint": "node tools/lint.mjs",
-    "test": "node --test tests/",
+    "test": "node --test \"tests/**/*.test.*\"",
     "check": "npm run types && npm run lint && npm test && npm run build"
   },
   "dependencies": {

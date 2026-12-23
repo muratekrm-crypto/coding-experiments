@@ -26,16 +26,16 @@ spoiler-free pictures and lines to the user.
 
 | ID | Lv | Goal | Owns | Needs | Check | Status |
 |---|---|---|---|---|---|---|
-| 0.0 | – | Scaffold and contracts (lead) | `package.json`, `tsconfig.json`, `src/types.ts`, `docs/engine.md` | – | `npm run build` | todo |
-| 0.1 | 5 | Render core: stage, one camera, layers, lamp-cut shader, plate kit in workers, geometry for thin real objects (relief, slab, shell, ring, lathe, sheet), holding: turn, settle, open, light; regions and picking; snapshots for notes; stepped clock | `src/core/clock.ts`, `src/core/input.ts`, `src/render/**`, `src/desk/hold.ts`, `src/desk/lamp.ts`, `demo/render*` | 0.0 | `npm run demo:render`: six views as pictures, turning/opening/lighting with a real mouse, region under every pixel, no console errors, CPU time per frame < 4 ms | todo |
-| 0.2 | 4 | Story engine: day scripts, asks, shows, tries, gifts, notes → facts, grounds, leaks, traps, Registry answers, register lines, Form 9, hints, saves with migration | `src/story/**`, `src/core/state.ts`, `src/core/strings.ts`, `tests/story/**` | 0.0 | `npm run test:story`: a sample case solved, failed, leaked; saved and loaded after every single step gives the same end | todo |
-| 0.3 | 3 | Paper kit: documents drawn from the strings: stocks, type, handwriting, folds, stamps, pressed writing, wear; region per run of text; transcript | `src/paper/**`, `assets/fonts/**`, `demo/paper*`, fonts part of `credits.md` | 0.0 | `npm run demo:paper`: ten sample papers as pictures, transcript equals strings, every run of text can be hit | todo |
-| 0.4 | 3 | Sound engine and first set: 6 materials × 3 surfaces, hero sounds, room, rain, tram | `src/audio/**`, `assets/audio/**`, `demo/audio*`, sound part of `credits.md` | 0.0 | `npm run check:audio`: every id decodes, starts within 2 ms, loudness in range, nothing clips; sources and licences listed | todo |
-| 0.5 | 3 | Tools: build, play-by-command-line in a real browser, contact sheets, content lint, artifact bundle | `tools/**`, `index.html` | 0.0 | `npm run check` | todo |
+| 0.0 | – | Scaffold and contracts (lead) | `package.json`, `tsconfig.json`, `src/render/kit.ts`, first `types.ts` files, `tools/demo.mjs`, `docs/engine.md` | – | `node tools/demo.mjs kit` | done |
+| 0.1 | 5 | Render core: stage, one camera, layers, lamp-cut shader, plate kit in workers, geometry for thin real objects (relief, slab, shell, ring, lathe, sheet), holding: turn, settle, open, light; regions and picking; snapshots for notes; stepped clock | `src/core/clock.ts`, `src/core/input.ts`, `src/render/**`, `src/desk/hold.ts`, `src/desk/lamp.ts`, `demo/render*` | 0.0 | `npm run demo:render`: six views as pictures, turning/opening/lighting with a real mouse, region under every pixel, no console errors, CPU time per frame < 4 ms | doing |
+| 0.2 | 4 | Story engine: day scripts, asks, shows, tries, gifts, notes → facts, grounds, leaks, traps, Registry answers, register lines, Form 9, hints, saves with migration | `src/story/**`, `src/core/state.ts`, `src/core/strings.ts`, `tests/story/**` | 0.0 | `npm run test:story`: a sample case solved, failed, leaked; saved and loaded after every single step gives the same end | doing |
+| 0.3 | 3 | Paper kit: documents drawn from the strings: stocks, type, handwriting, folds, stamps, pressed writing, wear; region per run of text; transcript | `src/paper/**`, `assets/fonts/**`, `demo/paper*`, fonts part of `credits.md` | 0.0 | `npm run demo:paper`: ten sample papers as pictures, transcript equals strings, every run of text can be hit | doing |
+| 0.4 | 3 | Sound engine and first set: 6 materials × 3 surfaces, hero sounds, room, rain, tram | `src/audio/**`, `assets/audio/**`, `demo/audio*`, sound part of `credits.md` | 0.0 | `npm run check:audio`: every id decodes, starts within 2 ms, loudness in range, nothing clips; sources and licences listed | doing |
+| 0.5 | 3 | Tools: build, play-by-command-line in a real browser, contact sheets, content lint, artifact bundle | `tools/**`, `index.html` | 0.0 | `npm run check` | done |
 | 0.6 | 4 | Experiment: the same case with three ways to decide (design 12), throwaway | `prototypes/decide/**` | – | all three playable from start to end | todo |
 | 0.7 | 3 | Three blind testers play 0.6 | report only | 0.6 | result written to design 15 | todo |
-| 0.8 | 4 | Portrait kit and two finished people as anchors | `src/people/kit.ts`, `src/people/sidney.ts`, `src/people/nora.ts`, `docs/art-kit.md` | 0.1 | pictures at 1080p in three moods, high and low lamp; lead compares with the prototypes | todo |
-| 0.9 | 4 | The office: hall, hatch, bench, desk, shelves behind, day and evening | `src/rooms/office/**` | 0.1 | pictures of both views; every object of the bible's room list can be hit | todo |
+| 0.8 | 4 | Portrait kit and two finished people as anchors | `src/people/kit.ts`, `src/people/sidney.ts`, `src/people/nora.ts`, `docs/art-kit.md` | 0.1 | pictures at 1080p in three moods, high and low lamp; lead compares with the prototypes | doing |
+| 0.9 | 4 | The office: hall, hatch, bench, desk, shelves behind, day and evening | `src/rooms/office/**` | 0.1 | pictures of both views; every object of the bible's room list can be hit | doing |
 | 0.10 | 4 | The desk: slip, notes, book, speech strip, stamps, tube, telephone, hands, bench, handing over | `src/desk/**` except hold and lamp | 0.1 0.2 0.3 | sample case played from bell to handover with real mouse and with keys only | todo |
 
 ## M1 · Monday — first working day at final quality
@@ -44,12 +44,12 @@ spoiler-free pictures and lines to the user.
 |---|---|---|---|---|---|---|
 | 1.1 | 4 | People: Silas, Tom, Pruett | `src/people/{silas,tom,pruett}.ts` | 0.8 | pictures in all moods, side by side with the anchors | todo |
 | 1.2 | 4 | People: Violet, Tilda, Tarrant | `src/people/{violet,tilda,tarrant}.ts` | 0.8 | same | todo |
-| 1.3 | 4 | Things: teeth, cigarette cases (find and twin) | `src/cases/{c01,c04}/{things,plates}.ts` | 0.1 | turntable sheets high/low; every clue legible at 1080p and 720p | todo |
-| 1.4 | 4 | Things: overcoat with pockets, ring, spectacles | `src/cases/{c02,c03}/{things,plates}.ts` | 0.1 | same | todo |
-| 1.5 | 3 | Papers of day 1 and of the room | `src/cases/{c01,c02,c03,c04}/papers.ts`, `src/rooms/office/papers.ts` | 0.3 | picture sheet; texts equal the bible | todo |
-| 1.6 | 4 | Cases 1 to 4: data, lines, hints, consequences | `src/cases/{c01..c04}/case.ts`, `strings/en/{c01..c04}.json` | 0.2 | `npm run lint`; text player: right, wrong, leaked, gift | todo |
+| 1.3 | 4 | Things: teeth, cigarette cases (find and twin) | `src/cases/{c01,c04}/{things,plates}.ts` | 0.1 | turntable sheets high/low; every clue legible at 1080p and 720p | doing |
+| 1.4 | 4 | Things: overcoat with pockets, ring, spectacles | `src/cases/{c02,c03}/{things,plates}.ts` | 0.1 | same | doing |
+| 1.5 | 3 | Papers of day 1 and of the room | `src/cases/{c01,c02,c03,c04}/papers.ts`, `src/rooms/office/papers.ts` | 0.3 | picture sheet; texts equal the bible | doing |
+| 1.6 | 4 | Cases 1 to 4: data, lines, hints, consequences | `src/cases/{c01..c04}/case.ts`, `strings/en/{c01..c04}.json` | 0.2 | `npm run lint`; text player: right, wrong, leaked, gift | doing |
 | 1.7 | 4 | The day: opening, side window, telephone, closing; title screen, menu, settings, transcript, credits | `src/days/d01.ts`, `src/ui/**`, `strings/en/{d01,ui}.json` | 0.10 | full day with real input, new save to lamp off | todo |
-| 1.8 | 4 | Music: the piece that everything comes from, its phrases, morning/day/evening | `src/audio/music/**`, `assets/audio/music/**` | 0.4 | stems render, fit together, no loop seam, 10-minute render checked for repeats | todo |
+| 1.8 | 4 | Music: the piece that everything comes from, its phrases, morning/day/evening | `src/audio/music/**`, `assets/audio/music/**` | 0.4 | stems render, fit together, no loop seam, 10-minute render checked for repeats | doing |
 | 1.9 | 3 | Sound pass over the day | `src/audio/map/d01.ts` | 1.7 | every touch has a sound; list with none is empty | todo |
 | 1.10 | 3 | Blind solving, 3 solvers | report | all | every case solved by reasoning; every defended answer accepted or fixed | todo |
 | 1.11 | 2 | Fact check | report | all | only planted contradictions | todo |
