@@ -1044,15 +1044,26 @@ the work does not wait for the answer.
   user asked for (D468). Its first two jobs are merged (M7-20, the diner as a real room and its light;
   M7-21, the tools in the hand and the Pass). Now M7-22 (glaze, candy, shadows, the donut from afar) and
   M7-23 (machines, crew, the giant's hands), side by side; then M7-27 (the effects and the aim marks) and
-  M7-24 (the title, the cold open, the ending). Beside them, in the main session, the whole browser step on
-  main. Then M7-4b; then M7-14, the final independent review, with its findings fixed; last M7-6, `npm ci &&
-  npm run verify` from a clean clone and the final report, and the demo. Done: M7-1, M7-16, M7-15, M7-17,
-  LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into another game, D451),
-  M7-8 (the graphics preset chosen by a benchmark, D452), M7-19 (six faults seen in the gallery, D453),
-  M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461), M7-13 (the known-failure sweep, D462
-  and D463), LG-11 (the late prices, D469), M7-25 (a stutter, D470), M7-12 (every budget measured, D471 to
-  D473), M7-26 (the pointer after a quick key or Escape, the drawing order, D474 and D475), M7-20 (D483 to
-  D485) and M7-21 (D486 to D489).
+  M7-24 (the title, the cold open, the ending). Beside them, in the main session, M7-28 (the ride down a
+  tube) is done. Then M7-4b; then M7-14, the final independent review, with its findings fixed; last M7-6,
+  `npm ci && npm run verify` from a clean clone and the final report, and the demo. Done: M7-1, M7-16,
+  M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into another
+  game, D451), M7-8 (the graphics preset chosen by a benchmark, D452), M7-19 (six faults seen in the
+  gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461), M7-13 (the
+  known-failure sweep, D462 and D463), LG-11 (the late prices, D469), M7-25 (a stutter, D470), M7-12 (every
+  budget measured, D471 to D473), M7-26 (the pointer after a quick key or Escape, the drawing order, D474
+  and D475), M7-20 (D483 to D485), M7-21 (D486 to D489) and M7-28 (D491 and D492).
+- Merged 2026-12-23 at about 16:50 UTC: the ride down a tube (M7-28, in the main session, D491 and D492). It
+  was two seconds of a teal page that a player sees all shift long; now one goes through a clear pipe in the
+  donut, crumb behind it and candy alongside, whose far mouth opens on the place the trip goes to. Two
+  faults of every trip went with it: the picture came up on the place left behind, and then swept across the
+  donut to the right one. No test had looked at the frames of a trip; `tests/rules/rideview.test.ts` does
+  now. With "Reduce flashing" on, the ride holds to the brief's limit (1.5 flashes a second where 3 are
+  allowed; the first version had 13), from the palest frosting to the darkest, and without it the view as a
+  whole never flashes. A frame of it costs a quarter to three quarters of the view it sets off from. It
+  fills a window of 3440 x 1440 as well as one of 1024 x 600, and Firefox and Safari's engine draw it as
+  Chrome does. The 61 tests of the seven specs that a trip touches passed on it, and so did the strict check
+  of every shader; `npm run check` passed 11/11 (991 s, beside M7-22 and M7-23).
 - Recorded 2026-12-23 at about 15:35 UTC: the whole browser step has run on the merged tree (19e05c40),
   beside M7-22 and M7-23: 526 tests passed and 3 failed (17 more only make pictures, when asked). One of the
   three is the hand-over at High that M7-22 mends (ART-011). One found a fault of the game: 48 corners of

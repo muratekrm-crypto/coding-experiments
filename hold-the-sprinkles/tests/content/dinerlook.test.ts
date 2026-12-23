@@ -214,7 +214,7 @@ describe('motion: every transition and animation in the stylesheets (UI-013)', (
     expect([...defined].sort()).toEqual(Object.keys(MOTION).sort());
     const loops = Object.entries(MOTION).filter(([, m]) => m.runs === Infinity);
     expect(loops.map(([n]) => n)).toEqual(['tab-blink']);
-    console.log(`motion: ${Object.keys(MOTION).length} animations (${Object.values(MOTION).filter((m) => m.kind === 'interface').length} interface, ${Object.values(MOTION).filter((m) => m.kind === 'named').length} named, ${Object.values(MOTION).filter((m) => m.kind === 'ride').length} ride, ${loops.length} loop)`);
+    console.log(`motion: ${Object.keys(MOTION).length} animations (${Object.values(MOTION).filter((m) => m.kind === 'interface').length} interface, ${Object.values(MOTION).filter((m) => m.kind === 'named').length} named, ${loops.length} loop)`);
   });
 
   it('leaves motion to the stylesheets: no interface code sets a transition or an animation, or animates through the Web Animations API', () => {

@@ -15,7 +15,7 @@ overlapping or off-screen; D61). The two-hour moments start from the reference p
 | `busbots-1280x800.jpg` | A busbot sweeping its block | The grey box with its yellow roller on a lane, the compass with "Pass 28 m", the wages a minute |
 | `zipline-1280x800.jpg` | The zipline tower at the rim of the hole | The tower with its red pulley, the cable across the hole, "Zipline: New" |
 | `zip-ride-1280x800.jpg` | Half way across the hole | The far wall and the cable ahead |
-| `tube-ride-1280x800.jpg` | Half way down a tube | Teal rings rushing past and "DOWN THE TUBE..." |
+| `tube-ride-1280x800.jpg` | Half way down a tube | Teal rings rushing past and "DOWN THE TUBE..." (drawn anew in M7: `../m7/ride/`) |
 | `map-1280x800.jpg` | The map two hours in | The placemat ("Printed on a placemat. Please do not wipe."), the frosting as a ring with zone numbers, the hole and the zipline's dashed line across it, the cleared patch with inlets, posts, colonies and five numbered busbots; busbot 1 selected (block done, 89 m away), the busbot list with Give a block, the key, every key in the footer |
 | `map-assign-1280x800.jpg` | Giving busbot 1 a block, zoomed in | The cleared rings in their zones' colours, the blocks as rectangles, reach circles dashed; "Busbot 1: pick a block for it to sweep." with the tile's figures (0% clear, about 54.5 a second, 20 s to unload, 97 m) and its two actions; Cancel in the footer |
 | `map-assign-tr-1280x800-tr.jpg` | The same in Turkish | HARİTA ("Amerikan servise basılmıştır"), Robot komi, İNCİ SEMTİ, Blok ver, numbers in Turkish form (54,5; %7,4), the footer in Turkish |

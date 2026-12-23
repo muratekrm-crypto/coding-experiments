@@ -392,6 +392,8 @@ export class Game {
       hud.event(ev, sim);
       if (extra) for (const fn of extra) fn(ev, sim);
       if (ev.t === 'milestone') this.ceremony(ev.index);
+      // out of a tube or off the zipline: the view is there at once, not on its way there from where the trip began
+      if (ev.t === 'travelEnd') this.syncPrev();
       // a find picked up: time slows for a moment while it rises (not with reduced motion)
       if (ev.t === 'find' && !this.parts.settings.s.reducedMotion) this.slowFor = FIND_SLOW_SECONDS;
       // milestones (and certificates and finished zones) are saved soon after, like purchases; so is a perk
@@ -523,6 +525,13 @@ export class Game {
       v.tripT = Math.min(1, Math.max(0, 1 - (p.travelT - a) / total));
       v.tripU = p.travelU;
       v.tripV = p.travelV;
+      // Half way through a tube, or a plain fade, nothing of the world can be seen: from there on the view is at the
+      // far end, so the picture that comes up is of the place the trip goes to. (The zipline's camera crosses the
+      // hole itself, from the view's place: renderer.ts, zipCamera.)
+      if (v.trip !== 2 && v.tripT >= 0.5) {
+        v.u = v.tripU;
+        v.v = v.tripV;
+      }
     } else {
       v.trip = 0;
       v.tripT = 0;

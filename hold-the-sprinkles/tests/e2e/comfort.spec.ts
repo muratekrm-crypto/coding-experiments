@@ -18,8 +18,11 @@ import { CONFETTI_START } from '../../src/render/party.ts';
 import { verticalFov } from '../../src/render/renderer.ts';
 import { EYE_HEIGHT, R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 import { BTN_USE } from '../../src/sim/state.ts';
+import { FLASHES_PER_SECOND, FlashMeter, FullScreenMeter } from '../../tools/flash.ts';
+import { decodePng } from '../../tools/png.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
 import { padSet, plugInPad } from './pad.ts';
+import { painting } from './paint.ts';
 import { ALL_CERTS, LAST_ONE, PLUCK, own } from './stage.ts';
 
 // The world is painted only when a picture is taken (paint.ts): it reads the camera, the state and the page.
@@ -1175,25 +1178,25 @@ test('the tube fade: off, the ride down the tube; on, a plain fade in its place;
     h.look(Math.PI, 0.3);
     h.advance(0.3, 10);`);
   const travel = page.locator('.hud-travel');
-  /** Ride to the other placed inlet and back: the two trips' looks, a quarter of the way and half way down. */
-  const ride = async (shot = ''): Promise<{ fade: boolean[]; rings: number[]; tunnel: boolean[]; opacity: number[] }> => {
-    const out = { fade: [] as boolean[], rings: [] as number[], tunnel: [] as boolean[], opacity: [] as number[] };
+  /** Ride to the other placed inlet and back: how the first trip looks just after its start and deep in the pipe (before half way, when the place it goes to is drawn). */
+  const ride = async (shot = ''): Promise<{ fade: boolean[]; pipe: boolean[]; world: boolean[]; opacity: number[] }> => {
+    const out = { fade: [] as boolean[], pipe: [] as boolean[], world: [] as boolean[], opacity: [] as number[] };
     const n = await page.evaluate(() => (window as unknown as { __inlets: number }).__inlets);
     const at = (await page.evaluate(() => window.__hts!.state().player)) as { u: number };
     const ok = await page.evaluate((to) => window.__hts!.command({ t: 'tube', to }), n - 1);
     expect(ok, 'the tube ride was refused').toBe(true);
-    for (const secs of [0.1, 0.9]) {
+    for (const secs of [0.1, 0.7]) {
       await tick(page, secs, 30);
-      const look = await travel.evaluate((el) => ({
-        fade: el.classList.contains('fade'),
-        tunnel: getComputedStyle(el.querySelector('.travel-tunnel')!).display !== 'none',
-        rings: el.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length,
-        opacity: Number.parseFloat((el as HTMLElement).style.opacity),
-      }));
+      const look = await travel.evaluate((el) => {
+        const r = window.__hts!.rideView();
+        // (nothing of it in the page moves by itself, ride or fade)
+        if (el.getAnimations({ subtree: true }).length > 0) throw new Error('something of the trip is animated');
+        return { fade: el.classList.contains('fade'), pipe: r.shown, world: !r.whole, opacity: Number.parseFloat((el as HTMLElement).style.opacity) };
+      });
       await expect(travel).toBeVisible();
       out.fade.push(look.fade);
-      out.tunnel.push(look.tunnel);
-      out.rings.push(look.rings);
+      out.pipe.push(look.pipe);
+      out.world.push(look.world);
       out.opacity.push(look.opacity);
       if (shot && secs > 0.5) await setShot(page, shot);
     }
@@ -1207,11 +1210,11 @@ test('the tube fade: off, the ride down the tube; on, a plain fade in its place;
     await tick(page, TRAVEL.tubeTicks / 60 + 0.5, 10);
     return out;
   };
-  // off (the default): the ride, its rings rushing past
+  // off (the default): the ride down the pipe, its mouth coming up over the place it starts from, then nothing but it
   const plain = await ride('tube-ride-1280x800');
   expect(plain.fade).toEqual([false, false]);
-  expect(plain.tunnel).toEqual([true, true]);
-  for (const r of plain.rings) expect(r).toBeGreaterThan(0);
+  expect(plain.pipe).toEqual([true, true]);
+  expect(plain.world).toEqual([true, false]);
   // on, from its row: a plain fade, nothing moving, in over the first quarter and out over the last
   await openSettingsFromBreak(page);
   await expect(page.locator('#set-tubeFade')).toHaveAttribute('aria-checked', 'false');
@@ -1219,8 +1222,7 @@ test('the tube fade: off, the ride down the tube; on, a plain fade in its place;
   await backToWork(page);
   const faded = await ride('tube-fade-1280x800');
   expect(faded.fade).toEqual([true, true]);
-  expect(faded.tunnel).toEqual([false, false]);
-  expect(faded.rings).toEqual([0, 0]);
+  expect(faded.pipe).toEqual([false, false]);
   expect(faded.opacity[0]).toBeGreaterThan(0);
   expect(faded.opacity[0]).toBeLessThan(1);
   expect(faded.opacity[1]).toBe(1);
@@ -1228,7 +1230,7 @@ test('the tube fade: off, the ride down the tube; on, a plain fade in its place;
   await set(page, { tubeFade: false, reducedMotion: true });
   const calm = await ride();
   expect(calm.fade).toEqual([true, true]);
-  expect(calm.rings).toEqual([0, 0]);
+  expect(calm.pipe).toEqual([false, false]);
   // the zipline with reduced motion: a fade, and the camera does not fly along the cable
   const a = TRAVEL.zipAnchors[0];
   const zv = (a.vDeg * Math.PI) / 180;
@@ -1247,6 +1249,51 @@ test('the tube fade: off, the ride down the tube; on, a plain fade in its place;
   expect(Math.hypot(c1.camX - c0.camX, c1.camY - c0.camY, c1.camZ - c0.camZ)).toBeLessThan(0.01);
   await tick(page, TRAVEL.zipTicks / 60, 10);
   await expect(travel).toBeHidden();
+});
+
+test('reduce flashing: a ride down the tube holds to three flashes a second, from pale frosting to the darkest; without it, the whole view does not flash', async ({ page }) => {
+  test.setTimeout(600_000);
+  // the brief's reference view: a 10-degree field is about 341 x 256 px of it
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await page.goto('./?test=1&fresh&preset=test');
+  await page.waitForFunction(() => window.__hts?.ready === true);
+  for (const calm of [true, false]) {
+    // the fourth hour: from the inlet in zone 8 (coconut, on pale green) to the one in zone 10 (gilded, the darkest)
+    await page.evaluate((calm) => {
+      const h = window.__hts!;
+      h.freeze(true);
+      h.overlay('none');
+      h.settings({ reduceFlashing: calm });
+      h.fixture('4h');
+      const at = h.inletsAt()[7];
+      h.teleport(at[0], at[1] + 0.02);
+      h.look(2.2, -0.15);
+      h.advance(1, 10);
+    }, calm);
+    const fields = new FlashMeter(1024, 768, 60);
+    const whole = new FullScreenMeter(1024, 768, 60);
+    const zones = [0, 0];
+    await painting(page, true);
+    for (let i = 0; i < 132; i++) {
+      await page.evaluate((i) => {
+        const h = window.__hts!;
+        if (i === 6 && !h.command({ t: 'tube', to: 3 })) throw new Error('the ride was refused');
+        h.advance(1 / 60, 60);
+      }, i);
+      if (i === 60) zones.splice(0, 2, ...(await page.evaluate(() => window.__hts!.rideView().zones)));
+      const { rgba } = decodePng(await page.screenshot());
+      if (calm) fields.push(rgba);
+      whole.push(rgba);
+    }
+    await painting(page, false);
+    const f = fields.report();
+    const w = whole.report();
+    console.log(`[the tube] reduce flashing ${calm ? 'on' : 'off'}, zone ${zones.join(' to ')}: ${calm ? `flashes a second ${f.flashesPerSecond}, ` : ''}the whole view: swings in a second ${w.maxSwings}, largest share together ${(100 * w.maxShare).toFixed(1)}%`);
+    expect(zones).toEqual([8, 10]);
+    if (calm) expect(f.flashesPerSecond).toBeLessThanOrEqual(FLASHES_PER_SECOND);
+    // a flash of the whole view is a pair of opposite swings
+    expect(w.maxSwings).toBeLessThan(2);
+  }
 });
 
 test('reduced motion: the confetti is already down and the mirror ball still; the game has no camera moves in menus to remove', async ({ page }) => {

@@ -574,8 +574,6 @@ export class Hud {
 
     // Tube rides: a short ride down the tube, or a plain fade.
     this.travel = el('div', 'hud-travel hidden', this.root);
-    const tunnel = el('div', 'travel-tunnel', this.travel);
-    for (let i = 0; i < 6; i++) el('div', 'travel-ring', tunnel).style.setProperty('--k', String(i));
     this.travelText = el('div', 'travel-text', this.travel);
 
     // The centre dot (a comfort option): over the tube ride too, which is when a still point helps most.
@@ -1546,7 +1544,7 @@ export class Hud {
     }
   }
 
-  /** A tube ride (or a plain fade): the view goes dark into the tube and comes up at the other end. */
+  /** A tube ride: its words over the picture of the pipe (render/tunnel.ts); or a plain fade, over the whole view. */
   private updateTravel(f: HudFrame): void {
     const covered = f.trip === 1 || f.trip === 3;
     this.travel.classList.toggle('hidden', !covered);

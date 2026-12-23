@@ -10,7 +10,7 @@ export const OUT = 'cubic-bezier(0.22, 1, 0.36, 1)';
 /** The brief's interface transitions: 120 to 180 ms, ease-out. */
 export const UI_MS: [number, number] = [120, 180];
 
-export type MotionKind = 'interface' | 'named' | 'loop' | 'ride';
+export type MotionKind = 'interface' | 'named' | 'loop';
 export interface Motion {
   kind: MotionKind;
   /** What it is, in the brief's words where it has them. */
@@ -23,8 +23,7 @@ export interface Motion {
 
 /**
  * Every animation in the stylesheets, sorted (job M6-20): an interface transition (120 to 180 ms, ease-out), a
- * timing the brief's feedback table or its Motion paragraph names, the ride's tunnel (shown only for the 2 s ride),
- * or one of the two loops the brief allows.
+ * timing the brief's feedback table or its Motion paragraph names, or one of the two loops the brief allows.
  */
 export const MOTION: Record<string, Motion> = {
   'check-print': { kind: 'named', why: 'Ticket printing 250 ms in six steps', timings: [{ ms: 250, ease: 'steps(6, end)' }] },
@@ -58,6 +57,5 @@ export const MOTION: Record<string, Motion> = {
   'pouch-bounce': { kind: 'named', why: 'Pouch full: "the pouch icon swells, then bounces"', timings: [{ ms: 360, ease: OUT }] },
   'reticle-pulse': { kind: 'named', why: 'Pluck one sprinkle: "the reticle pulses" (inside the pluck\'s 180 ms)', timings: [{ ms: 170, ease: OUT }] },
   'cold-skip-in': { kind: 'interface', why: 'the cold open\'s skip mark fades in after its first beat (D302)', timings: [{ ms: 150, ease: OUT }] },
-  'travel-ring': { kind: 'ride', why: 'the tube ride\'s tunnel rings: four passes outlast the 2 s ride, and the tunnel is drawn only during one', timings: [{ ms: 900, ease: 'linear' }], runs: 4 },
   'tab-blink': { kind: 'loop', why: 'one of "the two blink until visited hints": a newly opened branch\'s tab (the other is the Supply Locker\'s lamp, D90)', timings: [{ ms: 1200, ease: 'steps(2, jump-none)' }], runs: Infinity },
 };

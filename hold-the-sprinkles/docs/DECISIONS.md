@@ -8058,3 +8058,39 @@ Numbered, newest last. One or two sentences of reasoning each.
     the Pass were looked at in the same light and need nothing.
   - *Rejected:* a dark band in all that chrome shows, as photographers hold a black card to it (one more
     number a kind in `WAYS`): side by side it could hardly be told from the chrome as it is.
+- **D491. The view of a trip is at the one end until half way, and at the other from there on (M7;
+  CMF-018).**
+  - *Fault.* The rules set the player down on the last tick of a trip. Until then the picture behind a ride
+    or a fade was of the place left behind, so a fade came up on the wrong place, and in the frames before
+    that last tick the view swept across the donut to the right one. No test looked: they read the state.
+  - *What.* Half way through a tube or a plain fade, while nothing of the world can be seen, the view goes
+    to the far end (`src/app/game.ts`), and the last tick is not eased into. The zipline's camera crosses
+    the hole itself; past the middle the candy round the far tower is made ready.
+    `tests/rules/rideview.test.ts` looks at every frame of all five kinds of trip at 144 Hz; each of its
+    cases failed before.
+  - The tool stays in the hand through a tube, and the Glazier stands there until the pipe hides it.
+- **D492. A tube ride goes through a clear pipe in the donut, and holds to the flash limit (M7; CMF-018,
+  CMF-023, D468).**
+  - *Why.* The ride was a teal page with rings growing over it (M3), the one flat picture in a game drawn in
+    depth. The user asked for better graphics on 2026-12-23.
+  - *What.* `src/render/tunnel.ts`: a brass mouth comes up and takes the view in; crumb goes by behind clear
+    pipe in brass bands; candy travels alongside; the pipe bends down, round to the side the trip goes, and
+    up; its far mouth opens on the real place, in that zone's frosting. The pipe lies the way the player
+    faced, and one can look round in it. `pipePose` gives the whole ride from the time alone.
+  - *How it is drawn.* One triangle over the whole view, whose shader follows each ray to the wall of the
+    bent pipe, and one instanced draw of 130 sprinkles. It is drawn before the world and written into depth
+    nearer than all of it, so what the pipe hides is never lit; from the first mouth to half way the world
+    is not drawn at all. At half way the bend hides the far mouth (`tests/rules/tunnel.test.ts`), so the
+    near field round the far end is made then, unseen. A frame costs 0.24 to 0.58 of the view before the
+    ride on Low and 0.35 to 0.75 on High (software drawing).
+  - *Flashing.* The first version read 13 flashes a second in the brief's window (`tools/flash.ts`). What
+    brought it down: brass that goes by at speed is one tone, as light as the wall beside it; streaks many
+    metres long; a pattern that evens out with distance, where the bends draw it together; the frosting
+    round a mouth never darker than 0.22, for a dark ring between the bright pipe and the bright room is a
+    flash of the whole view. Now 5.5 as it comes, and the view as a whole never swings back; with "Reduce
+    flashing" on, which also takes the crumb's pattern and the brass's shine away, 1.5, limit 3
+    (`tests/e2e/comfort.spec.ts`, from the pale frosting of zone 8 to the darkest, zone 10; the same from
+    zone 1 to zone 8).
+  - *Rejected:* a pipe in the open air above the glaze, for the inlets' tubes go into the donut; a slower or
+    longer ride, for the brief says two seconds; the calm look for everyone, for at speed the plain one is
+    what shows that one is moving.

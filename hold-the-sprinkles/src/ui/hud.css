@@ -2081,7 +2081,7 @@ button:focus-visible,
   border-radius: 1px;
 }
 
-/* --- a tube ride ---------------------------------------------------------------- */
+/* --- a tube ride: its words, over the pipe the renderer draws (render/tunnel.ts), or a plain fade ----------------- */
 
 .hud-travel {
   position: absolute;
@@ -2089,7 +2089,6 @@ button:focus-visible,
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  background: radial-gradient(circle at 50% 50%, #0b2f2e 0%, #13504e 45%, var(--teal) 100%);
   pointer-events: none;
 }
 .hud-travel.hidden {
@@ -2098,33 +2097,12 @@ button:focus-visible,
 .hud-travel.fade {
   background: #ead4b6;
 }
-.travel-tunnel {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-.hud-travel.fade .travel-tunnel {
-  display: none;
-}
-.travel-ring {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 40vmin;
-  height: 40vmin;
-  margin: -20vmin 0 0 -20vmin;
-  border: 1.2vmin solid var(--aqua);
-  border-radius: 50%;
-  opacity: 0;
-  /* not a loop: four passes, the last ring's ending 2.85 s in, outlast the two-second ride (TRAVEL.tubeTicks), and the
-     tunnel is drawn only during a ride (job M6-20: nothing in the interface loops forever but the two blink hints) */
-  animation: travel-ring 0.9s linear 4;
-  animation-delay: calc(var(--k) * -0.15s);
-}
 .travel-text {
   position: relative;
   margin-bottom: 18vh;
   padding: 0.3rem 0.9rem;
+  border-radius: 0.5rem;
+  background: rgb(59 34 24 / 0.78);
   font-family: var(--font-display);
   font-weight: 800;
   font-size: 1.4rem;
@@ -2133,23 +2111,8 @@ button:focus-visible,
   color: var(--receipt);
 }
 .hud-travel.fade .travel-text {
+  background: none;
   color: var(--choc);
-}
-@keyframes travel-ring {
-  0% {
-    transform: scale(0.15);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.9;
-  }
-  100% {
-    transform: scale(3.2);
-    opacity: 0;
-  }
-}
-.reduced-motion .travel-ring {
-  animation: none;
 }
 
 /* --- the ticket rail ---------------------------------------------------------- */

@@ -8,7 +8,7 @@ it.
 
 | File | Moment | Looked for |
 | --- | --- | --- |
-| `tube-ride-1280x800.jpg` | Half a second into a ride down the tube from inlet A to inlet B, Tube fade off (the default) | The tunnel: teal rings running toward a dark centre, "DOWN THE TUBE..." under them, the counter and a commendation still on top |
+| `tube-ride-1280x800.jpg` | Half a second into a ride down the tube from inlet A to inlet B, Tube fade off (the default) | The tunnel: teal rings running toward a dark centre, "DOWN THE TUBE..." under them, the counter and a commendation still on top. (Since D492 the ride is a clear pipe through the donut: `docs/screenshots/m7/ride/`) |
 | `tube-fade-1280x800.jpg` | The same moment with Tube fade on | No tunnel and nothing moving: a plain cream fade with the same words, the counter on top. With reduced motion on, the tube and the zipline are always this fade |
 
 The rest of the job's evidence is measured, not pictured: the gust's flashes on captured frames

@@ -13,7 +13,7 @@ import type { Settings } from '../platform/settings.ts';
 import { saw } from '../platform/sights.ts';
 import { wrapPi } from '../sim/dmath.ts';
 import type { GustPlan } from '../sim/fan.ts';
-import { DU, DV, GU, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint, tileOfCell, uvOfPoint } from '../sim/geom.ts';
+import { DU, DV, GU, GU_MASK, GU_SHIFT, R_TUBE, V_MAX, ringAt, surfDist, surfaceFrame, surfacePoint, tileAt, tileOfCell, uvOfPoint } from '../sim/geom.ts';
 import type { PlaceKind } from '../sim/place.ts';
 import { starsFree } from '../sim/stars.ts';
 import { BTN_USE, SRC_FAN, SRC_FLIES, SRC_FLIES_PARKED, SRC_POSTS, SRC_VAC, type Sim, type SimEvent } from '../sim/state.ts';
@@ -55,6 +55,7 @@ import { finishGrain } from './surface.ts';
 import { stragglerPhase, stragglerSwell } from './straggler.ts';
 import { GlazierView, type GlazierPose } from './vehicles.ts';
 import { SwarmView } from './swarm.ts';
+import { TunnelView, type RideFrame } from './tunnel.ts';
 import { WorldTextures } from './worldtex.ts';
 
 export type PresetId = 'low' | 'medium' | 'high' | 'test';
@@ -372,6 +373,9 @@ export class GameRenderer {
   readonly party: PartyView;
   /** A new shift's cold open: the order printing on the rail and its stamp. */
   readonly coldOpen: ColdOpenView;
+  /** The ride down a tube: the pipe the rider is in. */
+  readonly tunnel: TunnelView;
+  private readonly rideFrame: RideFrame = { t: 0, yaw: 0, pitch: 0, du: 0, dv: 0, from: 1, to: 1, calm: false };
   private readonly coldPose = newColdPose();
   /** The tool in the hand was drawn in the last frame (for tests). */
   handDrawn = false;
@@ -581,6 +585,7 @@ export class GameRenderer {
     this.ending = new EndingView(this.shared, false);
     this.party = new PartyView(this.shared, false);
     this.coldOpen = new ColdOpenView(this.shared);
+    this.tunnel = new TunnelView(this.shared);
     this.keyBase = (this.shared.uKeyCol.value as Vector3).clone();
     this.glazier = new GlazierView(this.shared, false);
     this.crew = new CrewView(this.shared, false);
@@ -614,6 +619,7 @@ export class GameRenderer {
       const seen = new Set<object>();
       letGo(this.scene, seen);
       letGo(this.hand.scene, seen);
+      letGo(this.tunnel.scene, seen);
       this.post.dispose();
       this.room.letGo();
       this.seven.letGo();
@@ -686,6 +692,7 @@ export class GameRenderer {
     this.setGhost(null, 0, 0, false, 0);
     this.crew.reset();
     this.glazier.hide();
+    this.tunnel.end();
     // the flies are at their places before the first frame: what they finish in its first tick leaps to them there
     this.swarm.update(sim, s.p.u, s.p.v, s.p.aimYaw, 0, this.reducedMotion);
     this.pulse = 0;
@@ -762,7 +769,7 @@ export class GameRenderer {
     for (const a of this.assets) kinds.set(a.material, [new Mesh(a.lods[0], a.material), this.camera, this.scene]);
     // (the diner's picture is drawn outside the frame: with the first one here, and again whenever its light changes)
     for (const m of [...this.room.drawsWith(), ...this.seven.drawsWith()]) kinds.set(m.material as Material, [m, this.camera, this.scene]);
-    for (const [scene, camera] of [[this.scene, this.camera], [this.hand.scene, this.hand.camera]] as const) {
+    for (const [scene, camera] of [[this.scene, this.camera], [this.hand.scene, this.hand.camera], [this.tunnel.scene, this.camera]] as const) {
       scene.traverse((o) => {
         const m = o as Mesh;
         if (m.isMesh) kinds.set(m.material as Material, [m, camera, scene]);
@@ -997,10 +1004,7 @@ export class GameRenderer {
       const ms: number[] = [];
       for (let i = 0; i < n; i++) {
         const t0 = performance.now();
-        this.post.begin(gl);
-        gl.clear(true, true, false);
-        gl.render(this.scene, this.camera);
-        this.post.end(gl);
+        this.drawWorld(gl);
         ctx.readPixels(0, 0, 1, 1, ctx.RGBA, ctx.UNSIGNED_BYTE, px);
         ms.push(performance.now() - t0);
       }
@@ -1718,6 +1722,26 @@ export class GameRenderer {
     this.viewTrip = view.trip;
   }
 
+  /** The pipe round the rider, from the first frame of a ride down a tube to its last (tunnel.ts). The rules leave the player where the ride began until it is over. */
+  private rideDown(sim: Sim, view: View): void {
+    if (view.trip !== 1) {
+      this.tunnel.end();
+      return;
+    }
+    const p = sim.s.p;
+    const zone = sim.world.tileZone;
+    const f = this.rideFrame;
+    f.t = view.tripT;
+    f.yaw = view.yaw;
+    f.pitch = view.pitch;
+    f.du = wrapPi(view.tripU - p.u) * ringAt(p.v);
+    f.dv = (view.tripV - p.v) * R_TUBE;
+    f.from = zone[tileAt(p.u, p.v)];
+    f.to = zone[tileAt(view.tripU, view.tripV)];
+    f.calm = this.reduceFlashing;
+    this.tunnel.ride(f, this.camera, this.canvas.height);
+  }
+
   /**
    * Draw one frame. dt is the display frame time in seconds. While the context is lost everything but the drawing
    * goes on (the effects age, the queues drain), so the picture that comes back is the world's as it is then.
@@ -1729,6 +1753,7 @@ export class GameRenderer {
     this.shake.update(dt, this.shakeAt);
     this.placeCamera(view);
     this.viewSights(sim, view);
+    this.rideDown(sim, view);
 
     if (this.lamp) {
       const lit = this.lockerCall && (this.reduceFlashing || this.time % LAMP_PERIOD < LAMP_LIT);
@@ -1737,8 +1762,10 @@ export class GameRenderer {
       this.lampLit = lit;
     }
 
+    // past the middle of the hole, the zipline's rider has the pieces round the far anchor made ready
+    const over = view.trip === 2 && view.tripT > 0.5;
     const held = this.fieldHeld?.at;
-    this.field.update(sim, held ? held[0] : view.u, held ? held[1] : view.v);
+    this.field.update(sim, held ? held[0] : over ? view.tripU : view.u, held ? held[1] : over ? view.tripV : view.v);
     (this.shared.uFieldAt.value as Vector4).set(this.field.atU / DU, (this.field.atV + V_MAX) / DV, this.field.bandFrom, this.field.bandTo);
     // the world's textures are sent again whole when the context comes back (restore)
     if (!this.lost) this.tex.sync(sim);
@@ -1787,7 +1814,8 @@ export class GameRenderer {
     const guide = this.donut.uGuide.value as Vector4;
     const guideS = this.donut.uGuideS.value as Vector4;
     const scraping = tool === TOOL_SCRAPER;
-    const riding = tool === TOOL_RIDE && view.trip === 0;
+    // (a tube takes the Glazier along: there it stands until the pipe hides it, and again as soon as the pipe opens)
+    const riding = tool === TOOL_RIDE && view.trip !== 2;
     if (scraping) {
       const c = Math.cos(p.yaw);
       const sn = Math.sin(p.yaw);
@@ -1960,8 +1988,8 @@ export class GameRenderer {
     this.readySeven();
     // The tool in the hand, over the finished frame and tone-mapped in its own shaders (as on Low): the
     // tilt-shift never softens it, and its colours do not bleed into the softened margins. Not while riding
-    // (the hand tools are put away; the fork is held out from the seat in first person) or travelling.
-    this.handDrawn = view.trip === 0 && (tool !== TOOL_RIDE || (view.fork > 0 && view.third === 0)) && (!view.cold || view.cold.hand > 0);
+    // (the hand tools are put away; the fork is held out from the seat in first person) or on the zipline.
+    this.handDrawn = view.trip !== 2 && (tool !== TOOL_RIDE || (view.fork > 0 && view.third === 0)) && (!view.cold || view.cold.hand > 0);
     this.drawPicture();
 
     const st = this.stats;
@@ -1979,14 +2007,23 @@ export class GameRenderer {
     st.cpuMs = performance.now() - t0;
   }
 
+  /**
+   * The world as it is set up now, into the post pass's target in linear light, or straight to the screen on Low
+   * (post.ts). The pipe of a ride comes first, nearer than all the world; while it hides everything there is no more to
+   * draw.
+   */
+  private drawWorld(gl: WebGLRenderer): void {
+    this.post.begin(gl);
+    gl.clear(true, true, false);
+    if (this.tunnel.shown) gl.render(this.tunnel.scene, this.camera);
+    if (!this.tunnel.whole) gl.render(this.scene, this.camera);
+    this.post.end(gl);
+  }
+
   /** Draw the scene as it is set up now, and the tool in the hand over it (handDrawn). */
   private drawPicture(): void {
     const gl = this.gl;
-    // into the post pass's target in linear light, or straight to the screen on Low (post.ts)
-    this.post.begin(gl);
-    gl.clear(true, true, false);
-    gl.render(this.scene, this.camera);
-    this.post.end(gl);
+    this.drawWorld(gl);
     if (this.handDrawn) {
       gl.clearDepth();
       gl.render(this.hand.scene, this.hand.camera);
@@ -2002,6 +2039,7 @@ export class GameRenderer {
     this.moments.dispose();
     this.ending.dispose();
     this.coldOpen.dispose();
+    this.tunnel.dispose();
     this.party.dispose();
     this.glazier.dispose();
     this.crew.dispose();

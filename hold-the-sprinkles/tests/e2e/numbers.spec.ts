@@ -54,6 +54,10 @@ const SCENES: readonly (readonly [string, string])[] = [
   ['the housefly on its way in', `h.momentNow('housefly'); h.advance(0.25, 60); const f = h.momentsView().fly; h.lookAt(f.u, f.v); h.look(h.state().camera.yaw, 0); h.advance(1 / 60, 60);`],
   ['popping candy set off, with the patterns on', `from('2h'); h.settings({ colourblind: true, patterns: true }); tool(0); const c = h.candyPiece(0, 0, 30); h.teleport(c.u + 1.3 / R, c.v); h.lookAt(c.u, c.v); h.advance(0.5, 10); hold(8, USE); hold(6, 0);`],
   ['an inlet in the hand', `h.settings({ colourblind: false, patterns: false }); h.teleport(7 / R, 1.5 / r); h.look(0, -0.55); h.startPlacing('inlet'); h.advance(0.3, 6);`],
+  // (the pipe's mouth coming up over the glaze, then nothing but pipe, then its far mouth open on where the ride goes)
+  ['setting off down a tube', `from('2h'); const at = h.inletsAt(); h.teleport(at[0][0] + 1.3 / R, at[0][1] + 0.4 / r); h.look(0.4, -0.2); h.advance(0.5, 10); if (!h.command({ t: 'tube', to: at.length - 1 })) throw new Error('the ride was refused'); h.advance(0.2, 60); const v = h.rideView(); if (!v.shown || v.whole) throw new Error('not at the mouth: ' + JSON.stringify(v));`],
+  ['in the pipe', `h.look(0.5, -0.1); h.advance(0.5, 60); if (!h.rideView().whole) throw new Error('not in the pipe');`],
+  ['the far mouth open', `h.advance(0.75, 60); const v = h.rideView(); if (!v.shown || v.whole) throw new Error('not at the far mouth: ' + JSON.stringify(v));`],
   ['the vac at work', `from('2h'); tool(3); h.look(0.4, -0.45); hold(30, USE, 0.5);`],
   ['on the Glazier, seen from behind', `from('3h'); tool(4); h.advance(1, 10); hold(20, USE, 1);`],
   ['a zone finished', `for (let i = 0; i < 1200 && h.feedback().confettiAlive === 0; i++) h.drive(1, { fps: 2 }); if (!h.feedback().confettiAlive) throw new Error('no zone finished in twenty minutes');`],

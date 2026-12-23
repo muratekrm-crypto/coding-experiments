@@ -162,13 +162,17 @@ test('clocked out in the middle of a pour, and a new shift begun from the title:
   expect(back.map((x) => x.rattle)).toEqual([1, 1, 1, 1, 1, 1]);
 });
 
-test("a shift left in the middle of a tube ride, for one in the middle of its own: the tunnel's rings start with that one's", async ({ page }) => {
+test("a shift left in the middle of a tube ride, for one that sets off down a tube at once: the pipe lies the way that one's rider faces", async ({ page }) => {
   test.setTimeout(300_000);
   await page.goto('./?test=1&fresh&preset=test');
   await page.waitForFunction(() => window.__hts?.ready === true);
   const chute = passProp('chute');
-  /** A new shift, and down the chute in its first frame: how long the tunnel's rings have been going, ms (-1: not at all). */
-  const ride = `h.freeze(true);
+  type Ride = ReturnType<NonNullable<Window['__hts']>['rideView']>;
+  /** A new shift, and down the chute in its first frame, facing this way; then the ride after so many frames more. */
+  const ride = (yaw: number, frames: number): Promise<[Ride, Ride]> =>
+    inPage(
+      page,
+      `h.freeze(true);
   h.overlay('none');
   h.newGame(7);
   ${own([['legs.tubePass', 1]], { tutorial: false })}
@@ -176,13 +180,21 @@ test("a shift left in the middle of a tube ride, for one in the middle of its ow
   const set = [8, 10, 12].some((m) => [0, 1, 2, 3, 4, 5].some((a) => h.command({ t: 'place', kind: 'inlet', u: at.u + (m * Math.cos(a)) / ${R_MAJOR}, v: at.v + (m * Math.sin(a)) / ${R_TUBE} })));
   if (!set) throw new Error('no room for an inlet');
   h.teleport(${(chute.x + 1.05) / R_MAJOR}, ${(chute.y + 0.75) / R_TUBE});
+  h.look(${yaw}, -0.1);
   if (!h.command({ t: 'tube', to: 1 })) throw new Error('the ride was refused');
   h.advance(1 / 60, 60);
-  return [...document.querySelectorAll('.travel-ring')].map((e) => Number(e.getAnimations()[0]?.currentTime ?? -1));`;
-  expect(await inPage<number[]>(page, ride)).toHaveLength(6);
-  await page.waitForFunction(() => Number(document.querySelector('.travel-ring')!.getAnimations()[0]?.currentTime) > 1000);
-  for (const ms of await inPage<number[]>(page, ride)) {
-    expect(ms).toBeGreaterThanOrEqual(0);
-    expect(ms).toBeLessThan(500);
-  }
+  const first = h.rideView();
+  h.advance(${frames} / 60, 60);
+  return [first, h.rideView()];`,
+    );
+  // the first shift is left with its rider in the pipe, the world out of sight
+  const [a0, a1] = await ride(0.3, 40);
+  expect(a0).toMatchObject({ shown: true, whole: false });
+  expect(a0.ahead).toBeCloseTo(1, 6);
+  expect(a1).toMatchObject({ shown: true, whole: true });
+  expect(a1.ahead).toBeCloseTo(1, 6);
+  // the next one's rider faces the other way, and sets off at the first mouth of a pipe that lies ahead
+  const [b0, b1] = await ride(2.9, 40);
+  expect(b0).toEqual(a0);
+  expect(b1).toEqual(a1);
 });

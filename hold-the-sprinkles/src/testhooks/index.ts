@@ -44,6 +44,7 @@ import { moodFor } from '../content/music.ts';
 import { settleTick } from '../../tools/balance/sim-run.ts';
 import { InstanceCount } from '../render/instances.ts';
 import type { FieldHold, PresetId } from '../render/renderer.ts';
+import { PIPE_LENGTH } from '../render/tunnel.ts';
 import { fmtInt, fmtMoney, getLocale, setLocale, t, toolNameKey, type Locale } from '../i18n/index.ts';
 import { Game } from '../app/game.ts';
 import type { ShiftManager } from '../app/shift.ts';
@@ -223,6 +224,12 @@ export interface TestHooks {
    * this shift.
    */
   dinerView(): { lift: number; mug: number; out: number; figure: number; sips: number };
+  /**
+   * A ride down a tube as drawn (render/tunnel.ts): whether some of the pipe is seen, and nothing of the world; how far
+   * in the rider is and the pipe's length, metres; how nearly the rider looks straight down it (1: just so); and the
+   * zones whose frosting lies round its two mouths.
+   */
+  rideView(): { shown: boolean; whole: boolean; at: number; length: number; ahead: number; zones: [from: number, to: number] };
   /** Staging only: the customer at Table 7 begins to lift the mug now (unless a lift is under way). */
   sip(): void;
   /** Staging only: how much of the customer and of the mug is at the table for the next frame drawn (0..1: as they fade out and in; they ease back by themselves). */
@@ -1067,6 +1074,10 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
     dinerView() {
       const c = need().parts.renderer.customer;
       return { lift: c.lift, mug: c.mug, out: c.out, figure: c.figure, sips: c.sips };
+    },
+    rideView() {
+      const t = need().parts.renderer.tunnel;
+      return { shown: t.shown, whole: t.whole, at: t.pose.at, length: PIPE_LENGTH, ahead: t.ahead, zones: [t.zones[0], t.zones[1]] };
     },
     sip() {
       need().parts.renderer.customer.sipNow();
