@@ -1044,14 +1044,20 @@ the work does not wait for the answer.
   user asked for (D468): M7-20 (the diner as a real room, and its light; running since 2026-12-23 at about
   06:12 UTC) and after it M7-22 (glaze, candy, shadows, the donut from afar); M7-21 (the tools in the hand
   and the Pass; running since about 07:37 UTC) and after it M7-23 (machines, crew, the giant's hands); then
-  M7-24 (the title, the cold open, the ending). Beside them, in the main session, M7-26 (two leads of M7-12)
-  and then the whole browser step on main. Then M7-4b; then M7-14, the final independent review, with its
-  findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the
-  demo. Done: M7-1, M7-16, M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18
-  (nothing carried into another game, D451), M7-8 (the graphics preset chosen by a benchmark, D452), M7-19
-  (six faults seen in the gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to
-  D461), M7-13 (the known-failure sweep, D462 and D463), LG-11 (the late prices, D469), M7-25 (a stutter,
-  D470) and M7-12 (every budget measured, D471 to D473).
+  M7-24 (the title, the cold open, the ending). Beside them, in the main session, the whole browser step on
+  main. Then M7-4b; then M7-14, the final independent review, with its findings fixed; last M7-6, `npm ci &&
+  npm run verify` from a clean clone and the final report, and the demo. Done: M7-1, M7-16, M7-15, M7-17,
+  LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into another game, D451),
+  M7-8 (the graphics preset chosen by a benchmark, D452), M7-19 (six faults seen in the gallery, D453),
+  M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461), M7-13 (the known-failure sweep, D462
+  and D463), LG-11 (the late prices, D469), M7-25 (a stutter, D470), M7-12 (every budget measured, D471 to
+  D473) and M7-26 (the pointer after a quick key or Escape, the drawing order, D474 and D475).
+- Merged 2026-12-23 at about 08:49 UTC: M7-26 (in the main session, D474 and D475). A quick Tab, Tab goes
+  straight back to work, and so does a click right after Escape, which in Chrome had left the player looking
+  around by dragging until the next break: a fault a player meets in the first hour, found by pressing a
+  real key in a real window. The glaze is drawn after the candy that hides it (4 to 9% of a frame, up to a
+  third over covered ground, in software drawing). `npm run check` passed 11/11 (1,285 s, beside two other
+  jobs); the drawing specs and all others follow in the whole browser step.
 - Merged 2026-12-23 at about 08:07 UTC: M7-12 (tier 4, D471 to D473), started at about 00:36. Every row of
   the brief's budget table has a check in `npm run verify`, which now ends with the table. All are met, most
   by a wide margin: a tick 0.026 ms of 1.5, a playthrough 12 s of 180, a half hour away 55 ms of 250, script
@@ -1063,7 +1069,7 @@ the work does not wait for the answer.
 - Still open from it: the figures were taken before LG-11's prices, so the last verify's table is the one
   that counts; no whole browser run has finished on the merged tree yet (the last one, on the job's own
   tree, had 492 passed and 15 failed: 11 were repaired on main already, and of the other four, two were the
-  test's staging, one is a timing that a busy machine passes, and one is a gap in the game, M7-26); nobody
+  test's staging, one is a timing that a busy machine passes, and one was a gap in the game, M7-26); nobody
   has run the suite with `HTS_PAINT=always`.
 - Recorded 2026-12-23 at about 07:44 UTC: the demo updated from 2097c2f8 (LG-11, M7-25 and the shaders
   compiled ahead; nothing new to see), checked first: it opens with no error in English and Turkish, and a

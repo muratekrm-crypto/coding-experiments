@@ -350,7 +350,8 @@ test('what the band costs: the kit made in a worker, bytes that do not grow, a l
   console.log(`${others.join('; ')}; JS heap objects ${(heap2.used / 1e6).toFixed(1)} MB after both (+${((heap2.used - heap1.used) / 1e6).toFixed(1)} MB over the first mood playing)`);
 });
 
-test('without workers, the page builds the kit itself, a few samples a task, and the band plays', async ({ page }) => {
+// (timed: the longest task is held to 50 ms, which a busy machine alone can pass: 8 to 16 ms at rest, so verify runs it by itself)
+test('without workers, the page builds the kit itself, a few samples a task, and the band plays @budget', async ({ page }) => {
   test.setTimeout(240_000);
   await page.addInitScript(() => {
     delete (window as { Worker?: unknown }).Worker;

@@ -397,9 +397,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M7-25** The stutter when an order ticket is dealt late in a shift: found by a profile of the whole
   shift, in processor time (the main session, 2026-12-23). *Ran 2026-12-23 in the main session, merged*
   (D470).
-- **M7-26** Two leads of M7-12 (the main session): a screen opened and closed again before the browser has
-  said that it has the pointer back leaves a card to click; and the glaze is drawn before the candy that
-  hides it, against the renderer's own comment, so its costly shader works for nothing there.
+- **M7-26** Two leads of M7-12 (the main session, 2026-12-23): a screen opened and closed again before the
+  browser has said that it has the pointer back left a card to click, and beside it a click straight after
+  Escape left the player without the pointer; and the glaze was drawn before the candy that hides it. *Ran
+  2026-12-23 in the main session, merged* (D474, D475).
 - **S-1** (stretch) A demo build that ends after zone 3 and carries its save into the full game.
 - **S-2** (stretch) A desktop wrapper smoke test.
 - **S-3** (stretch) A photo mode.

@@ -7774,3 +7774,38 @@ Numbered, newest last. One or two sentences of reasoning each.
     them, and 1.17 million triangles of 1.2.
   - *Rejected:* a higher limit; plainer models or a shorter reach of the near pieces (both can be seen);
     single tiles for the farther levels too (more draw calls).
+- **D474. The browser is asked for the pointer one thing at a time, and once more after Escape (M7, job
+  M7-26, in the main session).**
+  - *Seen.* Two faults. A screen opened and closed again within a few milliseconds (as long as a frame, on a
+    slow machine) left a card to click: the game still thought it held the pointer, so it did not ask (found
+    by M7-12's run). And a click on the break card within a second and a quarter of Escape put the game into
+    looking by dragging until the next break: Chromium refuses the pointer for that long after the player's
+    own Escape, and the refusal was read as a browser with no pointer to give. The second was found in a
+    real window (Chromium under Xvfb, the key and the click sent by the X server), which no test here had
+    ever opened: "Pointer lock cannot be acquired immediately after the user has exited the lock."
+  - *What.* `src/platform/input.ts` notes what the game wants, and asks the browser for one thing at a time:
+    while a request or the giving back has no answer yet it sends nothing more, and when the answer comes
+    (the change event, or the refusal) it looks at what is wanted by then. A refusal within two seconds of
+    losing the pointer is asked again 1.3 s after the loss: the click still counts, and the card stays up
+    until then.
+  - *Checked.* `tests/rules/pointer.test.ts` puts it on made-up browsers of every known kind (the element
+    let go at once or with the answer; promises or events only; unaccelerated movement or not; no pointer
+    after Escape) with a model of the cards and screens over it: 2,000 shifts of keys, clicks, Escapes and
+    refusals at any moment end at work with the pointer, on a screen or at a card, never waiting. In real
+    Chromium: `locks.lock.spec.ts` (two, four, three and one press in one stretch; fails on the old code)
+    and `pause.lock.spec.ts` (the refusal staged with Chromium's words); and the real key in the real
+    window, 0.3, 0.9 and 1.6 s before the click.
+  - *Rejected:* asking at once and trusting the browser's order (four presses in a row left neither pointer
+    nor card); waiting for a second click after Escape (the brief asks for a fresh click, and the player has
+    made it); reading the error's name (only one browser gives it).
+- **D475. The glaze is drawn after the candy, and the room last (M7, job M7-26, in the main session).**
+  - *Why.* The renderer meant to draw near things first, "so the costly frosting shader is skipped where it
+    is hidden", and did not: three.js sorts by the order of the group a mesh is in before the mesh's own,
+    and what is in no group comes first. So the glaze and the room behind it were drawn before the candy and
+    painted over.
+  - *What.* The donut's group has order 3 (candy 1, the aimed piece 2, effects 4), and the room stands in a
+    group of its own, 5.
+  - *Result* in software drawing, medians of five and three: 4 to 9% less for a whole frame on open ground,
+    32% (Low) and 22% (High) looking down at zone 6, nothing where the room fills the view. The pictures are
+    the same but for some dozens of stray pixels where two surfaces are at one depth. On a graphics card the
+    gain is not known; a card that sorts what it hides itself has less of one.

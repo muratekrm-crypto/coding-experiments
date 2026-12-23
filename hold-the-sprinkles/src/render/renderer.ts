@@ -2,7 +2,7 @@
 // sprinkles, the Pass, the diner backdrop, effects, and the tool in the hand.
 // It reads the simulation and the camera view each frame and decides nothing.
 
-import { Color, Matrix4, Mesh, PerspectiveCamera, Scene, Texture, Vector2, Vector3, Vector4, WebGLRenderer, type Camera, type Group, type IUniform, type InstancedMesh, type Material, type Object3D, type ShaderMaterial } from 'three';
+import { Color, Group, Matrix4, Mesh, PerspectiveCamera, Scene, Texture, Vector2, Vector3, Vector4, WebGLRenderer, type Camera, type IUniform, type InstancedMesh, type Material, type Object3D, type ShaderMaterial } from 'three';
 import { coldTimeline } from '../content/coldopen.ts';
 import { DAYLIGHT } from '../content/daylight.ts';
 import { FEEDBACK } from '../content/feedback.ts';
@@ -574,11 +574,17 @@ export class GameRenderer {
     this.backdrop = makeBackdrop(this.shared, false);
     this.beacons = new Beacons(this.shared, linearRgb(STRAGGLER_GLOW), false);
 
-    // Draw order: near things first so the costly frosting shader is skipped where it is hidden.
+    // Draw order: near things first so the costly frosting shader is skipped where it is hidden, and the room behind
+    // everything last. three.js sorts by the order of the group a mesh is in before the mesh's own, and what is in
+    // none comes first of all: so the donut and the room are in groups too (until job M7-26 they were drawn first).
     this.field.group.renderOrder = 1;
     this.highlight.group.renderOrder = 2;
+    donut.group.renderOrder = 3;
     this.fx.group.renderOrder = 4;
-    this.scene.add(donut.group, this.field.group, this.highlight.group, this.fx.group, this.juice.counters.mesh, this.backdrop.mesh, this.placed.group, this.finds.group, this.moments.group, this.ending.group, this.party.group, this.coldOpen.group, this.glazier.group, this.crew.group, this.swarm.mesh, this.beacons.mesh);
+    const behind = new Group();
+    behind.renderOrder = 5;
+    behind.add(this.backdrop.mesh);
+    this.scene.add(donut.group, this.field.group, this.highlight.group, this.fx.group, this.juice.counters.mesh, behind, this.placed.group, this.finds.group, this.moments.group, this.ending.group, this.party.group, this.coldOpen.group, this.glazier.group, this.crew.group, this.swarm.mesh, this.beacons.mesh);
     this.scene.matrixAutoUpdate = false;
     this.scene.matrixWorldAutoUpdate = false;
     this.camera.matrixAutoUpdate = false;

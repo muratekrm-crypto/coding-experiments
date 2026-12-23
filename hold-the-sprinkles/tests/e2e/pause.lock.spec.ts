@@ -149,3 +149,45 @@ test('the browser taking the pointer is a break; Escape on the break card leaves
   expect(await state(page)).toMatchObject({ running: true, onBreak: false, locked: false });
   await moving(page);
 });
+
+test('a click on the break card straight after Escape, while the browser still refuses the pointer: back at work with it, not dragging to look', async ({ page }) => {
+  // What Chromium does after the player's own Escape, as seen in a real window with a real key (job M7-26): for a second and a
+  // quarter every request is refused with these words. The test's Escape is no key, so the refusal is staged with it.
+  await page.addInitScript(() => {
+    const ask = Element.prototype.requestPointerLock;
+    const w = window as unknown as { __escaped: number; __refused: number };
+    w.__escaped = -Infinity;
+    w.__refused = 0;
+    Element.prototype.requestPointerLock = function (this: Element, o?: PointerLockOptions): Promise<void> {
+      if (performance.now() - w.__escaped >= 1250) return ask.call(this, o) as unknown as Promise<void>;
+      w.__refused++;
+      return Promise.reject(new DOMException('Pointer lock cannot be acquired immediately after the user has exited the lock.', 'SecurityError'));
+    } as typeof Element.prototype.requestPointerLock;
+  });
+  await page.goto('./?test=1&fresh&preset=test');
+  await page.waitForFunction(() => window.__hts?.ready === true);
+  await page.getByRole('button', { name: /clock in/i }).click();
+  await lockHeld(page);
+  await expect.poll(async () => (await state(page)).locked).toBe(true);
+  // the page's clock says when: the click comes in the same task as the card, far within the second and a quarter
+  await page.evaluate(() => {
+    const w = window as unknown as { __escaped: number; __took: number };
+    document.addEventListener('pointerlockchange', () => {
+      if (document.pointerLockElement !== null) w.__took = performance.now() - w.__escaped;
+      else (document.querySelector('.overlay .btn') as HTMLElement).click();
+    });
+    w.__escaped = performance.now();
+    document.exitPointerLock();
+  });
+  await lockHeld(page);
+  await expect.poll(() => overlay(page)).toBe('none');
+  const s = (await page.evaluate(() => window.__hts!.state())) as unknown as { dragLook: boolean; locked: boolean; context: string };
+  expect(s).toMatchObject({ dragLook: false, locked: true, context: 'play' });
+  const { refused, took } = await page.evaluate(() => {
+    const w = window as unknown as { __refused: number; __took: number };
+    return { refused: w.__refused, took: w.__took };
+  });
+  expect(refused, 'refused at first').toBeGreaterThan(0);
+  expect(took).toBeGreaterThanOrEqual(1250);
+  await moving(page);
+});

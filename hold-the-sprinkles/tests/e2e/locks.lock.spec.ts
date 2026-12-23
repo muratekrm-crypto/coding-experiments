@@ -212,3 +212,37 @@ test('the pointer asked for and no longer wanted: a menu opened, or the shift le
   await tick(page);
   expect((await state(page)).screen).toBeNull();
 });
+
+test('a screen opened and closed again before the browser has said that it has the pointer back: straight back to work, with no card to click', async ({ page }) => {
+  await begin(page);
+  const notes = (): Promise<string[]> => page.evaluate(() => (window as unknown as { __notes: string[] }).__notes);
+  // every card and prompt that comes up over the shift from here on
+  await page.evaluate(() => {
+    const seen: string[] = ((window as unknown as { __notes: string[] }).__notes = []);
+    const now = (): string => (window.__hts!.state() as unknown as { overlay: string }).overlay;
+    new MutationObserver(() => {
+      if (now() !== 'none') seen.push(now());
+    }).observe(document.getElementById('ui')!, { subtree: true, childList: true, attributes: true });
+  });
+  for (const presses of [2, 4, 3, 1] as const) {
+    // the presses one after another in one stretch of the page's work: the browser's answer cannot come in between
+    await page.evaluate((n) => {
+      for (let i = 0; i < n; i++) for (const type of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(type, { code: 'KeyM', key: 'm', bubbles: true, cancelable: true }));
+    }, presses);
+    if (presses % 2 === 0) {
+      await lock(page, true);
+      expect(await state(page), `${presses} presses`).toMatchObject({ screen: null, context: 'play', overlay: 'none', running: true });
+      // it is the real pointer: the mouse turns the view
+      const { yaw } = (await state(page)).camera;
+      await page.mouse.move(presses * 100 + 300, 400, { steps: 4 });
+      await tick(page);
+      expect((await state(page)).camera.yaw, `${presses} presses`).not.toBe(yaw);
+      expect(await notes(), `${presses} presses`).toEqual([]);
+    } else {
+      // left open (three presses), then closed by one more: a cursor over the map, and the pointer again after it
+      await lock(page, presses === 1);
+      expect(await state(page), `${presses} presses`).toMatchObject({ screen: presses === 1 ? null : 'map', context: presses === 1 ? 'play' : 'menu', overlay: 'none' });
+    }
+  }
+  expect(await notes()).toEqual([]);
+});

@@ -196,6 +196,9 @@ export function capLabel(ch: string, turkish: boolean): string {
 /** Which kind of press a listening slot takes: keys, mouse buttons and the wheel, or gamepad buttons and stick directions. */
 export type CaptureKind = 'kbm' | 'pad';
 
+/** How long after the player's Escape took the pointer it is asked for again, when the browser refuses it before, ms (Chromium: 1,250). */
+const LOCK_AGAIN_MS = 1300;
+
 export class Input {
   /** Which device the player touched last: decides the glyphs in prompts. */
   device: Device = 'kbm';
@@ -249,10 +252,18 @@ export class Input {
   private labelsFor = '';
   /** The layout map arrived or changed (labels on screen may want redrawing). */
   onLayout: (() => void) | null = null;
+  /** What the game wants, whatever the browser is about: the pointer, or not. */
   private wantLock = false;
-  /** Numbers each request for the pointer; a request that is no longer the latest one is ignored. */
+  /** The browser has been asked for the pointer and has not answered yet. */
+  private asking = false;
+  /** The pointer is on its way out, given back or taken by the browser, and the event that says so is still to come. */
+  private going: 'no' | 'given' | 'taken' = 'no';
+  /** When the pointer was last lost, given back or taken (performance.now()). */
+  private lostAt = -Infinity;
+  private askLater: ReturnType<typeof setTimeout> | undefined;
+  /** Numbers each request for the pointer; the refusal of one that is no longer the latest is ignored. */
   private lockSeq = 0;
-  /** The latest request's failure comes back through its promise, so the error event (which names no request) is not needed. */
+  /** The latest request's refusal comes back through its promise, so the error event (which names no request) is not needed. */
   private lockByPromise = false;
   private softLock = false;
   private readonly dispose: (() => void)[] = [];
@@ -276,7 +287,7 @@ export class Input {
     on(window, 'blur', () => this.releaseAll());
     on(document, 'pointerlockchange', () => this.onLockChange());
     on(document, 'pointerlockerror', () => {
-      if (!this.lockByPromise) this.lockFailed(this.lockSeq);
+      if (!this.lockByPromise && this.asking) this.lockRefused(true);
     });
     // A listening slot takes the next mouse button or wheel turn anywhere on the page (the settings
     // screen is over the canvas), before anything else hears it; the click that follows is swallowed.
@@ -319,6 +330,7 @@ export class Input {
   }
 
   destroy(): void {
+    clearTimeout(this.askLater);
     for (const d of this.dispose) d();
     this.dispose.length = 0;
   }
@@ -523,78 +535,126 @@ export class Input {
    * Ask for the pointer. Must be called from a click or key handler. A soft
    * request (taking the pointer back after a screen closes) that the browser
    * refuses does not switch to drag-to-look: the player clicks to resume.
+   *
+   * The browser is asked one thing at a time, for the pointer or to take it back: while it still has
+   * an answer to give, a request is refused, or granted and lost again. So only what is wanted is noted
+   * then, however often a screen is opened and closed meanwhile, and looked at when the answer is here:
+   * the event that says that the pointer has changed hands (onLockChange), or the refusal (lockRefused).
    */
   requestLock(soft = false): void {
-    if (this.locked) return;
+    if (this.locked && this.going === 'no') return;
     this.wantLock = true;
     this.softLock = soft;
-    const seq = ++this.lockSeq;
-    const el = this.el as HTMLElement & { requestPointerLock: (o?: { unadjustedMovement?: boolean }) => Promise<void> | void };
+    if (!this.asking && this.going !== 'given') this.ask();
+  }
+
+  private ask(plain = false): void {
+    const el = this.el as HTMLElement & { requestPointerLock: (o?: { unadjustedMovement?: boolean }) => Promise<void> | undefined };
     if (typeof el.requestPointerLock !== 'function') {
       this.dragLook = true;
       return;
     }
-    const plain = (): void => {
-      // given back (or asked for again) while the first request was pending: do not ask
-      if (seq !== this.lockSeq || !this.wantLock) return;
-      try {
-        const p = el.requestPointerLock();
-        this.lockByPromise = !!p && typeof p.catch === 'function';
-        if (p && typeof p.catch === 'function') p.catch(() => this.lockFailed(seq));
-      } catch {
-        this.lockFailed(seq);
-      }
-    };
+    const seq = ++this.lockSeq;
+    this.asking = true;
     try {
-      // Unaccelerated movement can be refused; fall back to the plain request.
-      const p = el.requestPointerLock({ unadjustedMovement: true });
+      const p = plain ? el.requestPointerLock() : el.requestPointerLock({ unadjustedMovement: true });
       this.lockByPromise = !!p && typeof p.catch === 'function';
-      if (p && typeof p.catch === 'function') p.catch(() => plain());
+      if (p && this.lockByPromise)
+        p.catch(() => {
+          if (seq === this.lockSeq) this.lockRefused(plain);
+        });
     } catch {
-      plain();
+      this.lockRefused(plain);
     }
   }
 
-  /** The request numbered `seq` failed; a failure of an older request changes nothing. */
-  private lockFailed(seq: number): void {
-    if (seq !== this.lockSeq) return;
+  /** The browser refused the latest request. */
+  private lockRefused(plain: boolean): void {
+    this.asking = false;
+    if (!this.wantLock) return;
+    if (!plain) {
+      // unaccelerated movement can be refused where the plain request is not
+      this.ask(true);
+      return;
+    }
+    // Straight after the player's Escape no browser gives the pointer again: Chromium for a second and a
+    // quarter. The click that asks for it so soon is the player's all the same, and counts for some
+    // seconds: it is asked once more when that time is over, not taken for a browser without a pointer.
+    const since = performance.now() - this.lostAt;
+    if (since < LOCK_AGAIN_MS + 700) {
+      this.asking = true;
+      this.askLater = setTimeout(() => {
+        this.asking = false;
+        if (this.wantLock) this.ask();
+      }, Math.max(100, LOCK_AGAIN_MS - since));
+      return;
+    }
     this.wantLock = false;
-    if (!this.locked) {
-      if (!this.softLock) this.dragLook = true;
-      for (const fn of this.lockListeners) fn(false, false);
-    }
+    if (!this.softLock) this.dragLook = true;
+    this.tellLock(false, false);
   }
 
-  /** The pointer has been asked for and the browser has not answered yet. */
+  /** The pointer is wanted and the browser has not answered yet. */
   get lockPending(): boolean {
-    return this.wantLock && !this.locked;
+    return this.wantLock && (!this.locked || this.going !== 'no');
   }
 
   /** Give the pointer back (menus do this themselves, so no fresh click is needed to take it again). */
   releaseLock(): void {
-    // a request still pending is dropped: if the browser grants it after all, it goes straight back
-    this.lockSeq++;
     this.wantLock = false;
-    if (document.pointerLockElement === this.el) document.exitPointerLock();
+    // (a request still on its way: if the browser grants it after all, the pointer goes straight back)
+    if (this.asking || this.going !== 'no') return;
+    const held = document.pointerLockElement === this.el;
+    if (!held && !this.locked) return;
+    this.going = held ? 'given' : 'taken';
+    if (held) document.exitPointerLock();
   }
 
   private onLockChange(): void {
-    const now = document.pointerLockElement === this.el;
-    if (now && !this.wantLock && !this.locked) {
-      // Granted when nobody wants it any more (a dialog came up while the
-      // browser was still deciding): return it at once, so the cursor stays
-      // over the dialog.
-      document.exitPointerLock();
+    if (document.pointerLockElement === this.el) {
+      if (this.going === 'given' || (this.locked && this.going === 'no')) return;
+      this.asking = false;
+      this.going = 'no';
+      if (!this.wantLock) {
+        // Granted when nobody wants it any more (a dialog came up while the
+        // browser was still deciding): return it at once, so the cursor stays
+        // over the dialog.
+        this.releaseLock();
+        return;
+      }
+      this.locked = true;
+      this.dragLook = false;
+      this.tellLock(true, false);
       return;
     }
-    if (now === this.locked) return;
-    this.locked = now;
-    if (now) this.dragLook = false;
+    this.lostAt = performance.now();
+    if (this.asking && this.going === 'no') {
+      // granted, and taken again before the page heard of it: the event that says so is still to come
+      this.asking = false;
+      this.going = 'taken';
+      return;
+    }
+    const given = this.going === 'given';
+    const had = this.locked;
+    this.going = 'no';
+    this.locked = false;
+    // (taken, and asked for again since: the answer to that is still to come)
+    if (this.asking) return;
+    if (given && this.wantLock) {
+      // wanted again meanwhile: for the game it was never away
+      this.ask();
+      return;
+    }
+    if (!had && !this.wantLock) return;
     // Lost while we still wanted it and the window has focus: that was the Escape key,
     // which the browser swallows. Treat it as the pause key.
-    const byEscape = !now && this.wantLock && document.hasFocus();
-    if (!now) this.wantLock = false;
-    for (const fn of this.lockListeners) fn(now, byEscape);
+    const byEscape = this.wantLock && document.hasFocus();
+    this.wantLock = false;
+    this.tellLock(false, byEscape);
+  }
+
+  private tellLock(locked: boolean, byEscape: boolean): void {
+    for (const fn of this.lockListeners) fn(locked, byEscape);
   }
 
   // --- devices ---------------------------------------------------------------------
