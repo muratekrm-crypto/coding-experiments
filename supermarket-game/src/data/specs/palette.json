@@ -1,0 +1,42 @@
+{
+  "ink": "#25211D",
+  "soot": "#3B342E",
+  "cocoa": "#5A3F30",
+  "clay": "#8C6A50",
+  "sand": "#C9AE86",
+  "oat": "#E3D2B0",
+  "paper": "#F3E9D6",
+  "milk": "#FBF6EA",
+
+  "tomato": "#D8432E",
+  "coral": "#EE7A5B",
+  "apricot": "#F2A65E",
+  "lamp": "#F6B73C",
+  "mustard": "#DDA02B",
+  "butter": "#F5D77A",
+
+  "moss": "#5F7A3C",
+  "leaf": "#7FA650",
+  "mint": "#A7CDB4",
+  "bottle": "#1F5246",
+
+  "teal": "#1F7A78",
+  "sea": "#2D6C9F",
+  "sky": "#BBD9E2",
+  "navy": "#223A57",
+  "ice": "#DCEBEE",
+
+  "plum": "#6D3350",
+  "berry": "#A63A5B",
+  "blush": "#EDB9A4",
+  "lilac": "#B9A3C9",
+
+  "steel": "#9AA3A6",
+  "brass": "#C79A4B",
+  "oak": "#B98550",
+  "walnut": "#6E4A33",
+  "pine": "#DDB57C",
+
+  "bulk_blue": "#5D7C99",
+  "hazard": "#F2D22E"
+}

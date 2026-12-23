@@ -1,0 +1,13 @@
+{
+  "basket_stack": {
+    "name": "Basket stack",
+    "price": 2500,
+    "w": 0.5, "d": 0.5, "h": 0.7,
+    "stands": "floor",
+    "sight": 0.7,
+    "access": [0, 1, 3],
+    "colours": [
+      { "part": "baskets", "inks": ["tomato", "teal", "mustard", "bottle"] }
+    ]
+  }
+}

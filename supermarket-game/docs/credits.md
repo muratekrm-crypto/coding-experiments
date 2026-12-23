@@ -12,7 +12,9 @@ No paid or outside generation service was used. Raw downloads are not in the rep
 | Preact, @preact/signals | MIT | interface |
 | Rapier (`@dimforge/rapier3d-compat`) | Apache-2.0 | thrown and tumbling cartons |
 
-Tools that are not shipped with the game: Vite, TypeScript, Vitest, Playwright, esbuild, Blender (`bpy`), NumPy, SciPy, Pillow, FFmpeg.
+Two small algorithms in the public domain are written into our own code: sfc32 by Chris Doty-Humphrey (random numbers) and cyrb53 by bryc (hashes).
+
+Tools that are not shipped with the game: Vite, TypeScript, Vitest, Playwright, esbuild, oxlint, Blender (`bpy`), NumPy, SciPy, Pillow, FFmpeg.
 
 ## Typefaces
 

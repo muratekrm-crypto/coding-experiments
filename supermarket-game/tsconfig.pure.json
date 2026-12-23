@@ -1,0 +1,9 @@
+{
+  // The simulation, its data and the shared helpers must not know the browser: here they are checked without its types.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": ["src/shared", "src/data", "src/sim"]
+}

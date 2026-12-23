@@ -1,0 +1,61 @@
+{
+  "wall_shelf": {
+    "name": "Wall shelf",
+    "price": 4500,
+    "w": 1, "d": 0.5, "h": 2.1,
+    "stands": "wall",
+    "sight": 2.1,
+    "access": [0],
+    "storage": "shelf",
+    "levels": [
+      { "side": 0, "y": 0.14, "h": 0.34, "w": 0.94, "d": 0.43, "front": 0.235, "slots": 2 },
+      { "side": 0, "y": 0.52, "h": 0.34, "w": 0.94, "d": 0.43, "front": 0.235, "slots": 2 },
+      { "side": 0, "y": 0.9,  "h": 0.34, "w": 0.94, "d": 0.43, "front": 0.235, "slots": 2 },
+      { "side": 0, "y": 1.28, "h": 0.34, "w": 0.94, "d": 0.43, "front": 0.235, "slots": 2 },
+      { "side": 0, "y": 1.66, "h": 0.34, "w": 0.94, "d": 0.43, "front": 0.235, "slots": 2 }
+    ],
+    "colours": [
+      { "part": "frame", "inks": ["milk", "mint", "sky", "butter", "teal", "ink"] },
+      { "part": "boards", "inks": ["paper", "oat", "pine", "oak", "walnut"] }
+    ]
+  },
+  "low_aisle_shelf": {
+    "name": "Low aisle shelf",
+    "price": 6500,
+    "w": 1, "d": 1, "h": 1.3,
+    "stands": "floor",
+    "sight": 1.3,
+    "access": [0, 2],
+    "storage": "shelf",
+    "levels": [
+      { "side": 0, "y": 0.14, "h": 0.34, "w": 0.94, "d": 0.43, "front": 0.485, "slots": 2 },
+      { "side": 0, "y": 0.52, "h": 0.34, "w": 0.94, "d": 0.43, "front": 0.485, "slots": 2 },
+      { "side": 0, "y": 0.9,  "h": 0.34, "w": 0.94, "d": 0.43, "front": 0.485, "slots": 2 },
+      { "side": 2, "y": 0.14, "h": 0.34, "w": 0.94, "d": 0.43, "front": 0.485, "slots": 2 },
+      { "side": 2, "y": 0.52, "h": 0.34, "w": 0.94, "d": 0.43, "front": 0.485, "slots": 2 },
+      { "side": 2, "y": 0.9,  "h": 0.34, "w": 0.94, "d": 0.43, "front": 0.485, "slots": 2 }
+    ],
+    "colours": [
+      { "part": "frame", "inks": ["milk", "mint", "sky", "butter", "teal", "ink"] },
+      { "part": "boards", "inks": ["paper", "oat", "pine", "oak", "walnut"] }
+    ]
+  },
+  "aisle_end": {
+    "name": "Aisle end",
+    "price": 4000,
+    "w": 1, "d": 0.5, "h": 1.3,
+    "stands": "floor",
+    "sight": 1.3,
+    "access": [0],
+    "storage": "shelf",
+    "levels": [
+      { "side": 0, "y": 0.14, "h": 0.34, "w": 0.94, "d": 0.43, "front": 0.235, "slots": 2 },
+      { "side": 0, "y": 0.52, "h": 0.34, "w": 0.94, "d": 0.43, "front": 0.235, "slots": 2 },
+      { "side": 0, "y": 0.9,  "h": 0.34, "w": 0.94, "d": 0.43, "front": 0.235, "slots": 2 }
+    ],
+    "colours": [
+      { "part": "frame", "inks": ["milk", "mint", "sky", "butter", "teal", "ink"] },
+      { "part": "boards", "inks": ["paper", "oat", "pine", "oak", "walnut"] }
+    ]
+  }
+}

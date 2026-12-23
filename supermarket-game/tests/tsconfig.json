@@ -1,0 +1,5 @@
+{
+  // Tests may add systems, commands and events of their own. Checked apart, so that the game never sees those types.
+  "extends": "../tsconfig.json",
+  "include": ["."]
+}

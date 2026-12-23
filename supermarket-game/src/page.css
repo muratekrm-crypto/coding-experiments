@@ -1,0 +1,10 @@
+/* Paper everywhere, and nothing that scrolls. The look of the interface lives in src/ui. */
+html,
+body,
+#game {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #f3e9d6;
+  color: #25211d;
+}

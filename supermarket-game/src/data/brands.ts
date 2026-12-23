@@ -1,0 +1,33 @@
+import type { Brand } from './types';
+
+/** The 28 brands. What each of them looks like is in content.md E and in src/label. */
+export const brands: Brand[] = [
+  { id: 'osk', name: 'Osk' },
+  { id: 'fennimore', name: 'Fennimore' },
+  { id: 'kettleby', name: 'Kettleby' },
+  { id: 'millrace', name: 'Millrace' },
+  { id: 'bramble_end', name: 'Bramble End' },
+  { id: 'nonna_pia', name: 'Nonna Pia' },
+  { id: 'tidewell', name: 'Tidewell' },
+  { id: 'ladle_and_co', name: 'Ladle & Co' },
+  { id: 'hoppers', name: "Hopper's" },
+  { id: 'brasko', name: 'Brasko' },
+  { id: 'olio_vesta', name: 'Olio Vesta' },
+  { id: 'dunmere', name: 'Dunmere' },
+  { id: 'holloway_farm', name: 'Holloway Farm' },
+  { id: 'tolly', name: 'Tolly' },
+  { id: 'perlman', name: 'Perlman' },
+  { id: 'crackle_and_daughters', name: 'Crackle & Daughters' },
+  { id: 'plim', name: 'Plim' },
+  { id: 'orchard_and_ash', name: 'Orchard & Ash' },
+  { id: 'floe', name: 'Floe' },
+  { id: 'tibbets', name: "Tibbet's" },
+  { id: 'sudswell', name: 'Sudswell' },
+  { id: 'plume', name: 'Plume' },
+  { id: 'gull_and_co', name: 'Gull & Co' },
+  { id: 'whiskerby', name: 'Whiskerby' },
+  { id: 'olivane', name: 'Olivane' },
+  { id: 'dr_demir', name: 'Dr Demir' },
+  { id: 'blom', name: 'Blom' },
+  { id: 'moen', name: 'Moen' },
+];

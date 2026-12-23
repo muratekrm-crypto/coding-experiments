@@ -1,0 +1,16 @@
+/**
+ * Everything that shows, sounds and steers the game, one line each. All hooks run in this order:
+ * input first, then what moves, then what is drawn, then sound and interface.
+ */
+import type { Module } from './app';
+
+export const modules: Module[] = [
+  // Input and first person: src/game
+
+  // Pictures: src/render
+
+  // Sound: src/audio
+
+  // Interface: src/ui
+
+];

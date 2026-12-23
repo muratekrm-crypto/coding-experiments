@@ -1,0 +1,60 @@
+/** Everybody one can see: shoppers, staff, people passing by. Minds decide, movement moves, the renderer draws what it reads here. */
+import type { Point } from '../../shared/grid';
+import type { ProductId } from '../../data/types';
+
+export interface Body extends Point {
+  id: number;
+  role: 'shopper' | 'staff' | 'pedestrian';
+  /** Which regular this is (`halloran`), or null for a stranger. */
+  person: string | null;
+  /** The recipe of body, face, hair and clothes. */
+  look: string;
+  /** Where the feet point, in radians: 0 towards the street, growing counter-clockwise seen from above. */
+  heading: number;
+  /** Metres per second at this moment. */
+  speed: number;
+  /** Half the width it needs to pass, pram or wheelchair included. */
+  radius: number;
+  height: number;
+  eye: number;
+  gesture: Gesture | null;
+  hands: { left: Held | null; right: Held | null };
+  /** −1 has had enough, 0 calm, 1 delighted. */
+  mood: number;
+}
+
+/** What a body does besides standing or walking. */
+export interface Gesture {
+  kind: GestureKind;
+  /** Tick at which it began. */
+  start: number;
+  /** Ticks it takes, or null if it goes on until something else begins. */
+  duration: number | null;
+  /** The point it is about: what is looked at, reached for, talked to. */
+  target: { x: number; y: number; z: number } | null;
+}
+
+export type GestureKind =
+  | 'look'
+  | 'reach'
+  | 'put'
+  | 'queue'
+  | 'pay'
+  | 'talk'
+  | 'wave'
+  | 'sigh'
+  | 'kneel'
+  | 'sweep';
+
+/** Something in a hand. What needs both hands is in the right one, and the left one is empty. */
+export type Held =
+  | { kind: 'product'; product: ProductId }
+  /** Goods in the order in which they were put in. */
+  | { kind: 'basket' | 'bag'; goods: ProductId[] }
+  | { kind: 'carton'; carton: number }
+  | { kind: 'tool'; tool: string };
+
+/** How far a gesture is: 0 at its start, 1 at its end, always 0 if it has none. `tick` may lie between two ticks. */
+export function progressOf({ start, duration }: Gesture, tick: number): number {
+  return duration === null ? 0 : Math.min(1, Math.max(0, (tick - start) / Math.max(1, duration)));
+}

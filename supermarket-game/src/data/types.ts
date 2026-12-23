@@ -1,0 +1,266 @@
+/**
+ * What the tables of the game contain. The files in specs/ are the single source for Blender, simulation
+ * and renderer: sizes in metres at rotation 0, front towards +z, y up.
+ * Ids are lower snake case and never change once a game was saved with them.
+ */
+import type { Point, Rect, Span, Turn } from '../shared/grid';
+import type { Packable } from '../shared/packing';
+import type { FurnitureGroups } from './furniture';
+import type materialsJson from './specs/materials.json';
+import type packagesJson from './specs/packages.json';
+import type paletteJson from './specs/palette.json';
+import type roomsJson from './specs/rooms.json';
+
+// Ids that come from the specs are checked by the compiler.
+export type Ink = keyof typeof paletteJson;
+export type MaterialName = keyof (typeof materialsJson)['materials'];
+export type PackageId = keyof typeof packagesJson;
+export type RoomId = keyof (typeof roomsJson)['rooms'];
+export type WallId = keyof (typeof roomsJson)['walls'];
+export type FurnitureKind = { [G in keyof FurnitureGroups]: keyof FurnitureGroups[G] }[keyof FurnitureGroups];
+
+// Ids that come from tables, or are made by the player later on, are checked by the look-ups in index.ts.
+export type ProductId = string;
+export type BrandId = string;
+export type GroupId = string;
+export type DepartmentId = string;
+export type LineId = string;
+export type FloorId = string;
+export type FinishId = string;
+export type FrontId = string;
+
+/* ------------------------------------------------------------------ look */
+
+export interface MaterialSpec {
+  id: MaterialName;
+  /** 1 to 255, stored in every vertex. 0 is never used, so that a forgotten material is noticed. */
+  number: number;
+  ink: Ink;
+  /** 0 mirror to 1 chalk. */
+  roughness: number;
+  /** 0 or 1. */
+  metal: number;
+  /** 0 to 1: strength of a clear coat on top. */
+  coat: number;
+  /** Layer of the detail texture array. */
+  grain: string;
+  /** Metres one tile of the grain covers. */
+  grainSize: number;
+  /** 0 to 1. */
+  grainStrength: number;
+}
+
+/** One of the 26 package shapes: size, stacking and printed area. Origin at the bottom centre. */
+export interface PackageSpec extends Packable {
+  id: PackageId;
+  name: string;
+  /** Round in plan, seen from above. */
+  round: boolean;
+  /**
+   * The printed area that the 2 : 1 label picture is stretched over: `around` is its width laid flat, with the
+   * middle in front; `from` and `to` are heights. A label drawn for around × (to - from) metres is not distorted.
+   */
+  label: { around: number; from: number; to: number };
+}
+
+/* ------------------------------------------------------------------ building */
+
+export interface RoomSpec extends Rect {
+  id: RoomId;
+  name: string;
+  /** What the room is for. 'either': the player decides. */
+  use: 'sales' | 'storage' | 'either' | 'outside';
+  roof: 'ceiling' | 'glass' | 'beams' | 'vault' | 'sky';
+  /** The order in which an average player adds it; 0 belongs to the shop from the start. */
+  step: number;
+}
+
+/** What a room can open to besides another room. */
+export type Outside = 'street' | 'side_street' | 'lane' | 'flat';
+
+/** A straight wall, half a metre thick, filling whole cells. All walls together close every gap between the rooms. */
+export interface WallSpec extends Rect {
+  id: WallId;
+  openings: Opening[];
+}
+
+export interface Opening {
+  id: string;
+  /** Windows and doors are part of the house. A passage exists as soon as both rooms belong to the player. */
+  kind: 'window' | 'door' | 'passage';
+  /** Along the wall, in world coordinates: x or z, whichever way the wall runs. */
+  from: number;
+  to: number;
+  /** Heights above the floor: lower edge (0 for everything one walks through) and upper edge. */
+  sill: number;
+  top: number;
+  joins: [RoomId, RoomId | Outside];
+}
+
+/** Lantern Street in front of the shop: z ranges, except the side street, which is a range of x. */
+export interface StreetSpec {
+  pavement: Span;
+  cobbles: Span;
+  farPavement: Span;
+  farFronts: number;
+  sideStreet: Span;
+}
+
+/** A floor, a wall finish or a shopfront one can choose. */
+export interface SurfaceSpec {
+  id: string;
+  name: string;
+  material: MaterialName;
+  ink: Ink;
+}
+
+/* ------------------------------------------------------------------ furniture */
+
+/** What goods need and a piece of furniture offers. A slot takes every product with the same storage. */
+export const STORAGE = ['shelf', 'cold', 'frozen', 'crate', 'bread', 'counter', 'paper', 'bucket', 'carton'] as const;
+export type Storage = (typeof STORAGE)[number];
+
+export interface FurnitureSpec {
+  id: FurnitureKind;
+  /** Page of the catalogue, and name of the file in specs/furniture. */
+  group: keyof FurnitureGroups;
+  name: string;
+  /** Cents, or null if it cannot be bought. */
+  price: number | null;
+  /** Footprint, multiples of 0.5, and height. The origin is the middle of the footprint on the floor. */
+  w: number;
+  d: number;
+  h: number;
+  /** 'wall': on the floor, back to a wall. 'ceiling': hangs, the floor below stays free. */
+  stands: 'floor' | 'wall' | 'ceiling';
+  /** Up to this height it hides what is behind it. */
+  sight: number;
+  /** Sides from which people use it, as directions at rotation 0: 0 front, 1 its +x side, 2 back, 3 its −x side. */
+  access: Turn[];
+  /** What the levels hold. */
+  storage?: Storage;
+  levels?: Level[];
+  /** Named places people stand at. */
+  points?: Record<string, StandingPoint>;
+  /** Up to three parts whose colour can be chosen; the first ink is the usual one. */
+  colours?: { part: string; inks: Ink[] }[];
+  lamp?: Lamp;
+  /** Power it takes while it is on. */
+  watts?: number;
+}
+
+/**
+ * One board, seen by a person in front of its side: x to the right, y up, z towards that person,
+ * origin on the floor below the middle of the piece.
+ */
+export interface Level {
+  /** The side it faces, like `access`. */
+  side: Turn;
+  /** Height of the board's upper face. */
+  y: number;
+  /** Free height above it. */
+  h: number;
+  /** Usable width, centred, and depth, measured back from the front edge. */
+  w: number;
+  d: number;
+  /** z of the front edge. */
+  front: number;
+  /** Equal stretches side by side, counted from the left: for goods, or for one carton each. */
+  slots?: number;
+  cartons?: number;
+}
+
+/** Where a person stands, relative to the piece, and which way they look. */
+export interface StandingPoint extends Point {
+  rot: Turn;
+}
+
+export interface Lamp {
+  /** Height of the light above the floor. */
+  y: number;
+  /** Metres until it is no longer of use. */
+  reach: number;
+  /** 1 for an ordinary lamp. */
+  strength: number;
+}
+
+/* ------------------------------------------------------------------ goods */
+
+/** Dairy, Drinks, …: what one sees as a corner of the shop. */
+export interface Department {
+  id: DepartmentId;
+  name: string;
+}
+
+/** Goods that can stand in for each other. Pairings join groups. */
+export interface Group {
+  id: GroupId;
+  name: string;
+}
+
+export interface Brand {
+  id: BrandId;
+  name: string;
+}
+
+/** What a supplier sells as one: the player takes it on as a whole. */
+export interface Line {
+  id: LineId;
+  name: string;
+  department: DepartmentId;
+}
+
+export interface Product {
+  id: ProductId;
+  /** As on the package: "Garden Peas". */
+  name: string;
+  brand: BrandId;
+  line: LineId;
+  group: GroupId;
+  tier: 'basic' | 'standard' | 'fine';
+  package: PackageId;
+  /** As printed: "400 g". */
+  size: string;
+  storage: Storage;
+  /** Units in a full carton. */
+  carton: number;
+  /** Cents we pay for one. */
+  cost: number;
+  /** Fair price in cents: what people expect to pay. A multiple of 5. */
+  price: number;
+  /** Days it stays fresh after delivery, or null if it keeps. */
+  keeps: number | null;
+}
+
+/* ------------------------------------------------------------------ beginnings */
+
+/** A shop as one finds it: the start of the game, or a situation for tests. */
+export interface ShopStart {
+  rooms: Partial<Record<RoomId, StartRoom>>;
+  front: FrontId;
+  furniture: StartPiece[];
+  cartons: StartCarton[];
+}
+
+export interface StartRoom {
+  use: 'sales' | 'storage';
+  /** null outdoors. */
+  floor: FloorId | null;
+  wall: FinishId | null;
+}
+
+export interface StartPiece extends Point {
+  kind: FurnitureKind;
+  rot?: Turn;
+  colours?: Ink[];
+  /** Lamps and machines are on unless this is false. */
+  on?: boolean;
+  /** By "level:index", counted from 0: product, units, and units already gone from the front. */
+  goods?: Record<string, [ProductId, number, number?]>;
+}
+
+/** A carton on the floor or pavement, or in a rack (`rack` counts in the list of furniture above). */
+export type StartCarton = { product: ProductId; count?: number; open?: boolean } & (
+  | { x: number; z: number; y?: number; heading?: number }
+  | { rack: number; level: number; index: number }
+);

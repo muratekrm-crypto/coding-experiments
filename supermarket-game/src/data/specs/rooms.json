@@ -1,0 +1,141 @@
+{
+  "ceiling": 3.2,
+  "street": {
+    "pavement": [0.5, 3.5],
+    "cobbles": [3.5, 9.5],
+    "farPavement": [9.5, 12],
+    "farFronts": 12,
+    "sideStreet": [21.5, 26]
+  },
+  "rooms": {
+    "shop":       { "name": "Shop",                "x": [0, 8],      "z": [-6, 0],        "use": "sales",   "roof": "ceiling", "step": 0 },
+    "back":       { "name": "Back room",           "x": [0, 8],      "z": [-9.5, -6.5],   "use": "storage", "roof": "ceiling", "step": 0 },
+    "tailor":     { "name": "Tailor's shop",       "x": [8.5, 14.5], "z": [-6, 0],        "use": "sales",   "roof": "ceiling", "step": 1 },
+    "workroom":   { "name": "Tailor's workroom",   "x": [8.5, 14.5], "z": [-11.5, -6.5],  "use": "either",  "roof": "ceiling", "step": 2 },
+    "yard":       { "name": "Yard",                "x": [0, 8],      "z": [-15, -10],     "use": "sales",   "roof": "glass",   "step": 3 },
+    "terrace":    { "name": "Pavement permit",     "x": [0, 14.5],   "z": [0.5, 2.5],     "use": "outside", "roof": "sky",     "step": 4 },
+    "corner":     { "name": "Corner house, front", "x": [15, 21],    "z": [-6, 0],        "use": "sales",   "roof": "ceiling", "step": 5 },
+    "cornerback": { "name": "Corner house, back",  "x": [15, 21],    "z": [-11.5, -6.5],  "use": "either",  "roof": "ceiling", "step": 6 },
+    "loft":       { "name": "Net loft",            "x": [8.5, 14.5], "z": [-17, -12],     "use": "either",  "roof": "beams",   "step": 7 },
+    "bay":        { "name": "Loading bay",         "x": [0, 8],      "z": [-19.5, -15.5], "use": "storage", "roof": "beams",   "step": 8 },
+    "shed":       { "name": "Cooper's shed",       "x": [15, 21],    "z": [-17, -12],     "use": "either",  "roof": "vault",   "step": 9 },
+    "cold":       { "name": "Cold store",          "x": [8.5, 14.5], "z": [-21.5, -17.5], "use": "storage", "roof": "ceiling", "step": 10 }
+  },
+  "walls": {
+    "front": {
+      "x": [-0.5, 21.5], "z": [0, 0.5],
+      "openings": [
+        { "id": "shop_window",   "kind": "window", "from": 0.8,  "to": 5,    "sill": 0.5, "top": 2.6, "joins": ["shop", "street"] },
+        { "id": "shop_door",     "kind": "door",   "from": 5.9,  "to": 7.1,  "sill": 0,   "top": 2.3, "joins": ["shop", "street"] },
+        { "id": "tailor_window", "kind": "window", "from": 9.4,  "to": 13.6, "sill": 0.5, "top": 2.6, "joins": ["tailor", "street"] },
+        { "id": "corner_window", "kind": "window", "from": 15.9, "to": 20.1, "sill": 0.5, "top": 2.6, "joins": ["corner", "street"] }
+      ]
+    },
+    "middle": {
+      "x": [-0.5, 21.5], "z": [-6.5, -6],
+      "openings": [
+        { "id": "shop_back",         "kind": "door",    "from": 6.5,  "to": 7.5,  "sill": 0, "top": 2.1, "joins": ["shop", "back"] },
+        { "id": "tailor_workroom",   "kind": "passage", "from": 10,   "to": 13,   "sill": 0, "top": 2.4, "joins": ["tailor", "workroom"] },
+        { "id": "corner_cornerback", "kind": "passage", "from": 16.5, "to": 19.5, "sill": 0, "top": 2.4, "joins": ["corner", "cornerback"] }
+      ]
+    },
+    "yard_front": {
+      "x": [-0.5, 8], "z": [-10, -9.5],
+      "openings": [
+        { "id": "back_door", "kind": "door",    "from": 0.5, "to": 1.5, "sill": 0, "top": 2.1, "joins": ["back", "yard"] },
+        { "id": "back_yard", "kind": "passage", "from": 3,   "to": 5.5, "sill": 0, "top": 2.4, "joins": ["back", "yard"] }
+      ]
+    },
+    "rear": {
+      "x": [8, 21.5], "z": [-12, -11.5],
+      "openings": [
+        { "id": "workroom_loft",   "kind": "passage", "from": 10,   "to": 13,   "sill": 0, "top": 2.4, "joins": ["workroom", "loft"] },
+        { "id": "cornerback_shed", "kind": "passage", "from": 16.5, "to": 19.5, "sill": 0, "top": 2.4, "joins": ["cornerback", "shed"] }
+      ]
+    },
+    "yard_rear": {
+      "x": [-0.5, 8], "z": [-15.5, -15],
+      "openings": [
+        { "id": "yard_bay", "kind": "passage", "from": 2.5, "to": 5.5, "sill": 0, "top": 2.4, "joins": ["yard", "bay"] }
+      ]
+    },
+    "cold_front": {
+      "x": [8, 21.5], "z": [-17.5, -17],
+      "openings": [
+        { "id": "loft_cold", "kind": "passage", "from": 10.5, "to": 12.5, "sill": 0, "top": 2.4, "joins": ["loft", "cold"] }
+      ]
+    },
+    "lane": {
+      "x": [-0.5, 8], "z": [-20, -19.5],
+      "openings": [
+        { "id": "lane_gate", "kind": "door", "from": 2.5, "to": 5.5, "sill": 0, "top": 2.7, "joins": ["bay", "lane"] }
+      ]
+    },
+    "cold_rear": { "x": [8, 15], "z": [-22, -21.5], "openings": [] },
+
+    "shop_left": { "x": [-0.5, 0], "z": [-6, 0], "openings": [] },
+    "back_left": {
+      "x": [-0.5, 0], "z": [-9.5, -6.5],
+      "openings": [
+        { "id": "stairs_door", "kind": "door", "from": -8.5, "to": -7.5, "sill": 0, "top": 2.1, "joins": ["back", "flat"] }
+      ]
+    },
+    "yard_left": { "x": [-0.5, 0], "z": [-15, -10], "openings": [] },
+    "bay_left": { "x": [-0.5, 0], "z": [-19.5, -15.5], "openings": [] },
+
+    "shop_right": {
+      "x": [8, 8.5], "z": [-6, 0],
+      "openings": [
+        { "id": "shop_tailor", "kind": "passage", "from": -4.5, "to": -1.5, "sill": 0, "top": 2.4, "joins": ["shop", "tailor"] }
+      ]
+    },
+    "back_right": {
+      "x": [8, 8.5], "z": [-11.5, -6.5],
+      "openings": [
+        { "id": "back_workroom", "kind": "passage", "from": -9, "to": -7, "sill": 0, "top": 2.4, "joins": ["back", "workroom"] }
+      ]
+    },
+    "yard_right": {
+      "x": [8, 8.5], "z": [-17, -12],
+      "openings": [
+        { "id": "yard_loft", "kind": "passage", "from": -14.5, "to": -12.5, "sill": 0, "top": 2.4, "joins": ["yard", "loft"] }
+      ]
+    },
+    "bay_right": {
+      "x": [8, 8.5], "z": [-21.5, -17.5],
+      "openings": [
+        { "id": "bay_cold", "kind": "passage", "from": -19.5, "to": -17.5, "sill": 0, "top": 2.4, "joins": ["bay", "cold"] }
+      ]
+    },
+
+    "tailor_right": {
+      "x": [14.5, 15], "z": [-6, 0],
+      "openings": [
+        { "id": "tailor_corner", "kind": "passage", "from": -4.5, "to": -1.5, "sill": 0, "top": 2.4, "joins": ["tailor", "corner"] }
+      ]
+    },
+    "workroom_right": {
+      "x": [14.5, 15], "z": [-11.5, -6.5],
+      "openings": [
+        { "id": "workroom_cornerback", "kind": "passage", "from": -10.5, "to": -7.5, "sill": 0, "top": 2.4, "joins": ["workroom", "cornerback"] }
+      ]
+    },
+    "loft_right": {
+      "x": [14.5, 15], "z": [-17, -12],
+      "openings": [
+        { "id": "loft_shed", "kind": "passage", "from": -16, "to": -13, "sill": 0, "top": 2.4, "joins": ["loft", "shed"] }
+      ]
+    },
+    "cold_right": { "x": [14.5, 15], "z": [-21.5, -17.5], "openings": [] },
+
+    "corner_side": {
+      "x": [21, 21.5], "z": [-6, 0],
+      "openings": [
+        { "id": "corner_side_door",   "kind": "door",   "from": -5.2, "to": -4,   "sill": 0,   "top": 2.3, "joins": ["corner", "side_street"] },
+        { "id": "corner_side_window", "kind": "window", "from": -3.2, "to": -0.8, "sill": 0.5, "top": 2.6, "joins": ["corner", "side_street"] }
+      ]
+    },
+    "cornerback_side": { "x": [21, 21.5], "z": [-11.5, -6.5], "openings": [] },
+    "shed_side": { "x": [21, 21.5], "z": [-17, -12], "openings": [] }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "pendant_lamp": {
+    "name": "Pendant lamp",
+    "price": 1800,
+    "w": 0.5, "d": 0.5, "h": 0.4,
+    "stands": "ceiling",
+    "sight": 0,
+    "access": [],
+    "lamp": { "y": 2.35, "reach": 3.5, "strength": 1 },
+    "watts": 60,
+    "colours": [
+      { "part": "shade", "inks": ["tomato", "milk", "mustard", "teal", "bottle", "coral"] }
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+/** The two render slots, wanted by real processes at the same time. */
+import { spawn } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, expect, it, vi } from 'vitest';
+import { tryLock } from '../../tools/lib/lock.mjs';
+import { ROOT } from '../../tools/lib/paths.mjs';
+
+const folder = mkdtempSync(join(tmpdir(), 'slots-'));
+afterAll(() => rmSync(folder, { recursive: true }));
+
+// Slots of our own, also when these tests run inside a real one.
+const env = { ...process.env, SC_SLOT: '', SC_SLOT_FOLDER: folder };
+const SLOT = [process.execPath, join(ROOT, 'tools/slot.mjs'), '--'];
+
+/** Starts a command inside a slot. `done` gives its exit code and what it wrote. */
+function start(...command) {
+  const [node, ...args] = [...SLOT, ...command];
+  const tool = spawn(node, args, { env, stdio: ['ignore', 'pipe', 'pipe'] });
+  let output = '';
+  tool.stdout.on('data', (data) => (output += data));
+  tool.stderr.on('data', (data) => (output += data));
+  return { tool, output: () => output, done: new Promise((resolve) => tool.on('close', (code) => resolve({ code, output }))) };
+}
+
+const script = (code) => [process.execPath, '-e', code];
+const isFree = (slot) => {
+  const lock = tryLock(join(folder, `slot-${slot}`));
+  lock?.release();
+  return lock !== null;
+};
+
+it('are never used by more than two of four parallel calls', async () => {
+  const diary = join(folder, 'diary');
+  const work = `const write = (word) => require('fs').appendFileSync(${JSON.stringify(diary)}, word); write('+'); setTimeout(write, 200, '-')`;
+  const results = await Promise.all([1, 2, 3, 4].map(() => start(...script(work)).done));
+  expect(results.map(({ code }) => code)).toEqual([0, 0, 0, 0]);
+
+  let now = 0;
+  const atOnce = [...readFileSync(diary, 'utf8')].map((sign) => (now += sign === '+' ? 1 : -1));
+  expect(atOnce).toHaveLength(8);
+  expect(Math.max(...atOnce)).toBe(2);
+  expect([isFree(1), isFree(2)]).toEqual([true, true]);
+});
+
+it('pass on how the command ended', async () => {
+  expect(await start(...script('console.log("drawn"); process.exit(7)')).done).toEqual({ code: 7, output: 'drawn\n' });
+  expect((await start('no-such-command').done).code).toBe(127);
+  const { tool, output, done } = start(...script('console.log("begins"); setTimeout(() => {}, 60000)'));
+  await vi.waitFor(() => expect(output()).toBe('begins\n'), 4000);
+  tool.kill('SIGTERM');
+  expect((await done).code).toBe(143);
+});
+
+it('are not needed twice by a tool that runs inside one', async () => {
+  expect((await start(...SLOT, ...SLOT, ...script('process.exit(3)')).done).code).toBe(3);
+});
+
+it('stay taken as long as something draws, and are free again however it ends', async () => {
+  const { tool, output, done } = start(...script('console.log(process.pid); setTimeout(() => {}, 60000)'));
+  await vi.waitFor(() => expect(output()).toMatch(/\d\n/), 4000);
+  tool.kill('SIGKILL');
+  await new Promise((resolve) => tool.on('exit', resolve));
+  expect(isFree(1)).toBe(false);
+  process.kill(Number(output()), 'SIGKILL');
+  await done;
+  expect(isFree(1)).toBe(true);
+});

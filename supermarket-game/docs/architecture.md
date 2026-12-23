@@ -22,10 +22,11 @@ supermarket-game/
   index.html  package.json  vite.config.ts  tsconfig.json
   public/              finished files served as they are: packs/ (models), labels/, tex/, audio/, fonts/
   src/
-    main.ts            boot, module list, main loop
-    shared/            pure helpers: rng, math, money, packing, grid, text formatting
-    data/              content tables and their types; specs/*.json are also read by Blender
-    sim/               WorldState, kernel, systems/, commands, events
+    main.ts            reads the address, starts the app
+    app.ts             main loop, Ctx, Module, Stage; modules.ts lists the modules, log.ts and settings.ts belong to it
+    shared/            pure helpers: rng, hash, money, packing, grid, headings, calendar, text
+    data/              content tables and their types; specs/*.json are also read by Blender; checks/ validates all of it
+    sim/               types.ts (the contract), kernel.ts, state/ (what the state looks like), systems/ (the rules)
     save/              codec, migrations, slots, backups
     game/              first person: input, camera, interaction, carrying, tools, physics of loose things
     render/            engine, look/, materials, lighting, shop, goods, people, street, fx, hands, overlay
@@ -33,9 +34,9 @@ supermarket-game/
     ui/                Preact: tokens, components, hud, screens, icons
     audio/             engine, sound map, music, radio, voices
     stages/            review stages: goods, furniture, people, street, hands, interface
-    test/              the test API behind window.__sc
+    test/              the test API behind window.__sc, presets, the plan view
   art/                 Blender scripts, label build, sound and music synthesis, sources.json
-  tools/               Node scripts: shots, strips, day player, bots, loudness, pack, publish check
+  tools/               Node scripts: shots, slots, day player, bots, loudness, publish check; lib/ is what they share
   tests/               Vitest specs, browser specs, golden saves
   docs/
 ```
@@ -44,6 +45,7 @@ supermarket-game/
 
 - Metres, seconds, radians. Y is up. The street is z > 0.5, the shop z < 0, x to the right when looking at the shop from the street. Walls are 0.5 m thick and fill whole cells of the furniture grid (`content.md`, A).
 - A piece of furniture has its origin in the middle of its footprint on the floor and faces +z at rotation 0. `rot` counts quarter turns counter-clockwise seen from above.
+- Headings of people and cameras turn the same way, in radians: 0 looks to +z (the street), π/2 to +x. They equal `rotation.y` in three.js; only a camera looks the other way and needs `heading + π`.
 - A package has its origin at the bottom centre; the middle of its label faces +z.
 - In Blender the front faces −Y and Z is up; the exporter converts.
 - Money is a whole number of cents. Prices are multiples of 5.
@@ -57,18 +59,21 @@ supermarket-game/
 ```ts
 interface Sim {
   readonly state: WorldState;                  // read only outside src/sim
-  readonly derived: Derived;                   // rebuilt, never saved: walk grid, slot index, sight blockers
+  readonly derived: Derived;                   // never saved: walk grid, slot index, sight blockers
   tick(): void;                                // exactly 0.1 s
-  do(cmd: Command): CommandResult;             // { ok: true, ... } | { ok: false, reason: ReasonCode }
+  do(command: Command): CommandResult;         // at once: { ok: true, ... } | { ok: false, reason: ReasonCode }
   drain(): SimEvent[];                         // events since the last call, in order
 }
 interface SimSystem {
-  id: string;
-  init?(s: WorldState): void;                  // adds its own branch of the state
-  load?(s: WorldState, d: Derived): void;      // after loading a save
+  id: string;                                  // also names its random stream
+  part: TickPart;                              // its place in a tick
+  init?(c: SimContext, game: NewGame): void;   // adds its own branch of the state
   tick?(c: SimContext): void;
-  commands?: { [type: string]: (c: SimContext, cmd: any) => CommandResult };
+  commands?: { [type: string]: (c: SimContext, command) => CommandResult };
+  on?: { [type: string]: (c: SimContext, event) => void };        // hears events of every system
+  derive?: { [name: string]: (state, derived) => unknown };       // makes entries of derived
 }
+interface SimContext { state; derived; rng(name?); emit(type, fields); do(command); newId(); layoutChanged() }
 ```
 
 - Each system owns one branch of `WorldState` and is the only one that writes there; others ask through helper functions it exports or through events.
@@ -83,26 +88,29 @@ declare module '../types' {
 }
 ```
 
-- Order of a tick: clock, weather, street, arrivals, minds, movement, attention, tills, staff, goods, money, story, statistics. The list is `src/sim/systems/index.ts`, one line per system.
-- `rng(stream)` gives every system its own random stream, saved with the state, so that a new feature does not change old days.
-- The player is part of the state: once per tick the game sends `player.pose`. Distance rules are checked there (reach 2.6 m) except for bots.
+- Order of a tick: clock, weather, street, arrivals, minds, movement, attention, tills, staff, goods, money, story, statistics: the `part` of a system. The list `src/sim/systems/index.ts`, one line per system, is the order in which they are set up; new ones go to the end. A system that is new to an old save is set up when it is loaded.
+- Events are heard by other systems as soon as the command, or the turn of the system in a tick, that caused them is over. After an error a system only misses its turn; `ctx.log` has the details.
+- An entry of `derived` is made when it is first read and thrown away by `layoutChanged()`. It may depend on nothing but the state.
+- `rng()` gives every system its own random stream, saved with the state, so that a new feature does not change old days.
+- The player is part of the state: once per tick the game sends `player.pose`. Distance rules use `canReach()` (reach 2.6 m); bots reach everything. Commands of staff carry `by`, the number of their body.
+- `replay()` lives through a recorded game again, `hashState()` compares two worlds.
 - Speed target: a full day with 150 customers in under 2 s in Node on this machine.
 
-**Main branches of the state:** `clock, rng, money, shop (rooms, furniture, slots, cartons, surfaces, dirt, lamps), range (lines, prices, rules), orders, shoppers, regulars, households, staff, tills, street, weather, rival, story (headlines, chapters, goals, notes), notebook (pairings, recipes, pins), stats, player`.
+**Main branches of the state:** `clock, rng, money, shop (rooms, front, furniture with its slots, cartons), dirt, bodies, range (lines, prices, rules), orders, shoppers, regulars, households, staff, tills, street, weather, rival, story (headlines, chapters, goals, notes), notebook (pairings, recipes, pins), stats, player`.
 
 **Naming.** Commands: `noun.verb` (`slot.pour`, `price.set`, `till.scan`, `door.sign`). Events: `noun.past` (`slot.poured`, `shopper.noticed`, `till.paid`, `lamp.lit`).
 
 ### 5.1 Shelves, slots, packing
 
-`src/data/specs/furniture/<group>.json` holds the measurements that model, simulation and pointer share: size, levels (height, depth, width, clearance, side), slots per level, access sides, sight height, storage type. `src/data/specs/packages.json` holds size, stacking and label area of the 26 package shapes.
+`src/data/specs/furniture/<group>.json` holds the measurements that model, simulation and pointer share: size, levels (height, depth, width, clearance, side), slots per level, access sides, sight height, storage type. `src/data/specs/packages.json` holds size, stacking and label area of the 26 package shapes: how many `stack`, how many degrees bags `lean`, how far flat things in a tray stand `apart`.
 
-- A **slot** is one stretch of one level for one product: `furnitureId:level:index`. It stores `product, count, pulled, price tag state, batches`.
-- `pack(slotSize, package)` in `src/shared/packing.ts` returns columns, rows, stacking, capacity and the position of every unit, ordered from the front and top. Units occupy positions `pulled` to `pulled + count − 1`. Customers take the first ones, so gaps open at the front; facing up sets `pulled` to 0. Simulation, renderer and hands use the same function.
+- A **slot** is one stretch of one level for one product: `furnitureId:level:index`, counted from below and from the left. It stores `product, count, pulled, batches`; prices belong to products.
+- `pack(slotSize, package)` in `src/shared/packing.ts` returns columns, rows, layers, capacity and the position of every unit: front row first, each row from the left, each stack from the top. Units occupy positions `pulled` to `pulled + count − 1`, except that an incomplete last stack stands on the board (`takenPlaces()`). Customers take the first ones, so gaps open at the front; facing up sets `pulled` to 0. `packCarton()` does the same for cartons. Simulation, renderer and hands use the same functions, by product through `src/data/fitting.ts`; `frontOf()` and `unitAt()` in `src/sim/state/shop.ts` turn positions into places in the world.
 - Neighbouring slots with the same product count as one display.
 
 ### 5.2 People
 
-Shoppers, staff, pedestrians and regulars share one body type in the state: position, heading, speed, gesture (`walk, look, reach, carry, queue, pay, talk, kneel, sweep …` with target and progress). Minds decide, movement executes, the renderer animates what it reads. Paths run on a 0.25 m grid with clearance; people keep to the right, wait, and squeeze past.
+Shoppers, staff, pedestrians and regulars share one body type in the state (`src/sim/state/people.ts`): position, heading, speed, what both hands hold, mood, and a gesture (`look, reach, put, queue, pay, talk, wave, sigh, kneel, sweep …`) with start, duration and target; `progressOf()` says how far it is. Minds decide, movement executes, the renderer animates what it reads. Paths run on a 0.25 m grid with clearance; people keep to the right, wait, and squeeze past.
 
 ### 5.3 Attention
 
@@ -111,19 +119,23 @@ Formula and factors as in `design.md` 2.1, all numbers in one table `src/data/at
 ## 6. Presentation
 
 ```ts
-interface Ctx { sim; assets; view; audio; ui; input; settings; store; test }
+interface Ctx { sim; do(command); newGame(game); load(state); pause(reason); resume(reason); settings; log; root; test }
 interface Module {
   id: string;
-  init?(ctx: Ctx): void | Promise<void>;
-  tick?(ctx: Ctx): void;                       // after every simulation tick
+  init?(ctx: Ctx): void | Promise<void>;       // one module after the other
+  reset?(ctx: Ctx): void;                      // another world: after init, a new game, a load
+  event?(ctx: Ctx, event: SimEvent): void;
+  tick?(ctx: Ctx): void;                       // after every tick, once its events are delivered
   frame?(ctx: Ctx, dt: number, alpha: number): void;   // alpha: position between two ticks
-  event?(ctx: Ctx, e: SimEvent): void;
+  pause?(ctx: Ctx, paused: boolean): void;
 }
 ```
 
-Modules are listed in `src/modules.ts`, one line each. A module may offer an interface on `ctx` (`ctx.view.goods.flash(slot)`), declared in its own file.
+Modules are listed in `src/modules.ts`, one line each. A module may offer an interface on `ctx` (`ctx.view.goods.flash(slot)`), declared in its own file and set in `init`. Give commands through `ctx.do`: their events reach all modules before it returns, so that sound and movement begin in the same frame. Always read `ctx.sim` anew; a load puts another one in its place. An error in one module is logged and does not stop the others.
 
-**Main loop.** Real time is collected into ticks; frames interpolate between the last two ticks. First-person movement, hands and pointer run at frame rate. When the page is hidden the game pauses.
+**Main loop** (`src/app.ts`). Real time is collected into ticks; frames interpolate between the last two ticks. First-person movement, hands and pointer run at frame rate. When the page is hidden the game pauses. After a frame longer than half a second the game goes on where it was.
+
+**Address.** `?stage=goods` opens a review page (`src/stages/goods.ts` exports `stage: Stage`, with modules and a preset of its own), `?plan=1` the plan view, `?test=1` the test mode; `&preset=slice&seed=7` choose the situation.
 
 **Interaction.** Each frame `game/interact` casts a ray (or uses the free cursor) against simple boxes taken from the state, not against meshes, and finds one `Target`. Actions register for a kind of target and provide prompt, `primary, secondary, use, wheel` with `down, hold, up`. The nearest useful action wins. Highlight and prompt are drawn by one place.
 
@@ -176,7 +188,7 @@ Sheets of 2048 × 2048 with 32 labels of 512 × 256, cut into the layers of the 
 Tested against the real viewer's own copy in December 2026:
 
 - Served: `html js mjs css json txt csv svg xml wasm png jpg webp avif mp3 ogg wav webm mp4 woff2 woff ttf otf pdf`. **Not served (415): `glb gltf bin ktx2 dat zip gz hdr exr m4a`.**
-- Binary data therefore travels in `.wasm` files: a valid, empty WebAssembly module with the data in a custom section named `sc`. `tools/pack` writes them, `src/render/pack.ts` reads them.
+- Binary data therefore travels in `.wasm` files: a valid, empty WebAssembly module with the data in a custom section named `sc`. `art/kit/pack.py` and `tools/lib/pack.mjs` write them, `src/render/pack.ts` reads them.
 - Works: WebAssembly, module workers and blob workers, `eval`, IndexedDB, localStorage (both may still throw), Web Audio after a click, full screen, `requestPointerLock()` **without options** (with `unadjustedMovement` it can fail, so try that first and fall back). Clipboard and pointer lock may be refused: always catch, always have another way.
 - Blocked: other hosts, `alert`, `confirm`, `prompt`, `window.open`, downloads started by the page, service workers.
 - All paths relative. Music streams through an audio element (a decoded two-minute piece costs 40 MB); short sounds are decoded once from packs.
@@ -188,12 +200,12 @@ Tested against the real viewer's own copy in December 2026:
 ```ts
 interface TestApi {
   ready: Promise<void>;
-  newGame(o?: { seed?: number; day?: number; preset?: string }): void;
+  newGame(o?: { preset?: string; seed?: number; day?: number; bot?: boolean; … }): void;
   load(json: string): void;  save(): string;
-  advance(seconds: number, o?: { fps?: number }): Promise<void>;   // simulation and presentation in fixed steps
+  advance(seconds: number, o?: { fps?: number }): Promise<void>;   // simulation and presentation in fixed steps; fps 0 draws only the last
   live(on: boolean): void;                                         // real time on or off
-  do(cmd: Command): CommandResult;  state(): WorldState;  events(): SimEvent[];
-  player: { place(x, z, yaw, pitch?); lookAt(x, y, z); aim(): TargetInfo };
+  do(command: Command): CommandResult;  state(): WorldState;  events(fromTick?: number): SimEvent[];
+  player: { place(x, z, heading, pitch?); lookAt(x, y, z); aim(): TargetInfo };
   camera(p: { pos; look; fov? } | null): void;                     // free camera for pictures
   look(name: string): void;  hour(h: number): void;  weather(w: string): void;
   perf(): { calls; triangles; textures; textureMB; geometries; programs };
@@ -202,10 +214,13 @@ interface TestApi {
 }
 ```
 
-- Presets are named situations built through commands or data (`day1`, `slice`, `week2_rush`, `full_shop`, `night`), usable by every test.
-- `tools/shot` takes pictures (stage or preset, camera, hour, size), `tools/strip` makes strips of consecutive frames, `tools/day` plays whole days through the API or with real mouse and keyboard only, `tools/bots` runs weeks without graphics and prints money, unlocks and problems, `tools/loudness` measures every sound, `tools/perf` checks budgets.
+- `src/test/api.ts` holds what works without pictures and sound. Modules bring the rest (`camera, look, weather, perf, sounds, aim`): declared in their own file, set on `ctx.test` in `init`.
+- Presets are named situations built through commands or data (`day1`, `slice`, `week2_rush`, `full_shop`, `night`), usable by every test, in Node through `startPreset()`.
+- `?plan=1` draws the shop from above with stock, people and what they see, without any 3D. Systems show their work as further layers (`src/test/plan/layers.ts`): `?plan=routes,dirt`. `?plan=plot` shows all rooms.
+- `tools/shot` takes pictures (stage or preset, camera, hour, size) and, with `--strip`, sheets of consecutive frames; it fails if the page complained. `tools/day` plays whole days through the API or with real mouse and keyboard only, `tools/bots` runs weeks without graphics and prints money, unlocks and problems, `tools/loudness` measures every sound, `tools/perf` checks budgets.
 - Rendering here is done in software: about a quarter of a second per picture at 1280 × 720. Tests must step time, never wait for it, and use small pictures unless a person will look at them.
-- **Two render slots.** Everything that draws 3D (browser or Blender with Cycles) starts through `node tools/slot.mjs -- <command>`, which waits for one of two locks kept in the shared `.git` folder, so all worktrees together never draw more than two pictures at once. The tools above do this by themselves.
+- **Two render slots.** Everything that draws 3D (browser or Blender with Cycles) starts through `node tools/slot.mjs -- <command>`, which waits for one of two locks kept in the shared `.git` folder, so all worktrees together never draw more than two pictures at once. The tools above do this by themselves: a page gets its slot when it first asks for WebGL, so that the plan and other flat pages never wait.
+- `tools/lib/sim.mjs` runs the simulation in Node, `tools/lib/browser.mjs` opens the game in a browser: every new tool starts from these two.
 
 ## 10. Saves
 

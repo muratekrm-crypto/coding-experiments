@@ -1,0 +1,60 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "typescript", "import", "oxc", "unicorn"],
+  "categories": { "correctness": "error", "suspicious": "error", "perf": "error" },
+  "env": { "browser": true, "es2024": true },
+  "ignorePatterns": ["dist", ".cache", ".shots", "public", "docs"],
+  "rules": {
+    "eqeqeq": "error",
+    "no-var": "error",
+    "prefer-const": "error",
+    "no-console": "error",
+    "no-shadow": "error",
+    "no-underscore-dangle": ["error", { "allow": ["__sc"] }],
+    "import/no-unassigned-import": ["error", { "allow": ["**/*.css"] }],
+    "import/no-cycle": "error",
+    "import/no-default-export": "error",
+    "oxc/no-barrel-file": "error",
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/consistent-type-imports": "error",
+    // Types may be empty here: they grow by declaration merging.
+    "typescript/no-empty-object-type": "off",
+    "typescript/no-empty-interface": "off",
+    // Loading one thing after the other is often what we want.
+    "no-await-in-loop": "off",
+    // Small helpers may stand where they are used, and data may be copied where that is clearer.
+    "unicorn/consistent-function-scoping": "off",
+    "oxc/no-map-spread": "off"
+  },
+  "overrides": [
+    {
+      // The simulation knows neither the browser nor chance: same seed, same day.
+      "files": ["src/shared/**", "src/data/**", "src/sim/**"],
+      "rules": {
+        "no-restricted-globals": ["error", "Date", "performance", "crypto", "setTimeout", "setInterval", "window", "document", "navigator"],
+        "no-restricted-properties": ["error", { "object": "Math", "property": "random", "message": "Use a stream from src/shared/rng.ts." }],
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["three", "three/*", "preact", "preact/*", "@preact/*", "@dimforge/*", "**/render/**", "**/game/**", "**/ui/**", "**/audio/**", "**/label/**", "**/save/**", "**/test/**", "**/app"],
+                "message": "The simulation must run without a screen."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["tools/**", "tests/**"],
+      "env": { "node": true },
+      "rules": { "no-console": "off", "typescript/no-non-null-assertion": "off" }
+    },
+    {
+      "files": ["vite.config.ts"],
+      "rules": { "import/no-default-export": "off" }
+    }
+  ]
+}
