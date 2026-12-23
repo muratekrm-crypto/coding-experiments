@@ -184,7 +184,8 @@ export function createHand(context: HandContext, options: HandOptions): Hand {
     const height = Math.max(0, Math.min(1, (card.scale.x - 1) * 4))
     card.lift = one.drag ? 1 : flight ? Math.max(height, 1 - flight.t) : height
     card.glow = one.drag ? (one.drag.zone === 'play' ? 1 : 0.35) : one.lit ? height : height * 0.6
-    const away = Math.hypot(x - one.x.target, y - one.y.target) > 24
+    // On its way back from a drag, not only making room.
+    const away = Math.hypot(x - one.x.target, y - one.y.target) > 60
     card.zIndex = one.place + (one.drag ? 150 : one === raised ? 100 : flight ? (flight.up < 0 ? -50 : 60) : away || height > 0.45 ? 40 : 0)
   }
 
@@ -215,7 +216,8 @@ export function createHand(context: HandContext, options: HandOptions): Hand {
       name: `card:${face.uid}`,
       area,
       get command() { return `play${one.place + 1}` as Command },
-      get order() { return one.place },
+      // Before everything else on the table: the first Tab finds the first card.
+      get order() { return one.place - 10 },
       press: () => press(one),
       drag: (drag) => follow(one, drag),
       look: ({ lit, down }) => look(one, lit, down),
@@ -386,7 +388,13 @@ export function createHand(context: HandContext, options: HandOptions): Hand {
       for (const one of held.values()) settle(one)
     },
     deal: (face, pile = places.pile) => arrive(face, gapFor(face.uid), { from: { ...pile, rotation: 0.12, size: 0.72 }, t: 0, up: 34, spin: Math.PI, tip: 0 }, lengths.deal),
-    dealAll: (faces, pile) => motion.parallel(...faces.map((face, i) => motion.sequence(() => motion.wait(i * 75), () => hand.deal(face, pile)))),
+    dealAll(faces, pile) {
+      // Room for all of them first, so that every card flies to its last place.
+      const gaps = row.length - hand.uids.length
+      row.push(...faces.slice(gaps).map(() => undefined))
+      aimAll()
+      return motion.parallel(...faces.map((face, i) => motion.sequence(() => motion.wait(i * 75), () => hand.deal(face, pile))))
+    },
     back: (face, cloth = places.lantern) => arrive(face, gapFor(face.uid), { from: { ...cloth, rotation: 0, size: 0.5 }, t: 0, up: 60, spin: 0, tip: 2 * Math.PI }, lengths.back),
     copy(uid, face) {
       const one = held.get(uid)

@@ -70,6 +70,17 @@ describe('places in the hand', () => {
   })
 })
 
+it('hides no card of ten behind a raised one', () => {
+  for (const raised of places(10)) for (const place of places(9)) {
+    if (place === raised) continue
+    const leftOf = (index: number): number => spotAt(index, 10).x + nudge(index, raised, 10) - 66
+    const { x } = raisedAt(raised, 10)
+    const from = place > raised ? Math.max(leftOf(place), x + 66 * raisedSize) : leftOf(place)
+    const to = place < raised ? Math.min(leftOf(place + 1), x - 66 * raisedSize) : leftOf(place + 1)
+    expect(to - from, `${place} beside ${raised}`).toBeGreaterThan(16)
+  }
+})
+
 describe('the hand', () => {
   it('leaves a gap and deals the next card into it', async () => {
     const { hand, pass, cards } = table()
@@ -101,6 +112,16 @@ describe('the hand', () => {
     hand.gather()
     await pass(1500)
     expect(cards().map(({ x }) => x)).toEqual(places(4).map((place) => Math.round(spotAt(place, 4).x * 10) / 10))
+  })
+
+  it('makes room for all before the first of many is dealt', async () => {
+    const { hand, pass, cards } = table()
+    hand.dealAll(faces(5))
+    await pass(260)
+    const [first] = cards()
+    await pass(1500)
+    expect(Math.abs(first!.x - cards()[0]!.x)).toBeLessThan(4)
+    expect(cards().map(({ x }) => x)).toEqual(places(5).map((place) => Math.round(spotAt(place, 5).x * 10) / 10))
   })
 
   it('puts a copy beside its card, and into a gap if there is one', () => {

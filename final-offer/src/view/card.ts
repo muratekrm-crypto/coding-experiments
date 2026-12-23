@@ -472,7 +472,7 @@ export class Card extends Container {
     return 0.72 + 0.28 * Math.sin(this.#untilTug / 190)
   }
 
-  /** From the hole at its upper edge to somewhere behind the edge of the stage. */
+  /** From the hole at its upper edge to a nail in the edge of the stage. */
   #drawCord(total: Bend): void {
     this.#cord.clear()
     if (!this.#marks.rescue) return
@@ -482,6 +482,7 @@ export class Card extends Container {
     for (const [width, colour] of [[5, colours.ink], [2.2, '#ffd977']] as const) {
       this.#cord.moveTo(x, y).quadraticCurveTo(x + slack, (y + up) / 2, x * 0.4, up).stroke({ width, color: colour, cap: 'round' })
     }
+    this.#cord.circle(x * 0.4, up, 5).fill(colours.ink).circle(x * 0.4 - 0.8, up - 0.8, 2.6).fill('#c98f3a')
   }
 }
 

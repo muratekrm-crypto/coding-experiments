@@ -143,6 +143,37 @@ A rule that acts calls `h.acts(this)` first, so that its owner hops on the stool
 - **Clock:** the only source of time and of cosmetic random numbers. Live, or by hand: `clock.manual(seed)`, `clock.step(ms)` is one frame and one picture. Controls run in real time, scenes in game time (speed, hit stop).
 - **Input:** pointer and keyboard go through one map of commands; everything reachable by keyboard shows its key when hovered or when Tab is pressed.
 
+### Cards and the hand
+
+`card.ts` is one card, `haggle/hand.ts` the hand, `haggle/inspect.ts` the close up, `haggle/pile.ts` the pile laid out. See and play them on `/tools/hand-demo.html` (`?cards=10`, `?pile=60`, `?scene=wall`, `?scene=states`). None of them knows the rules: the scene turns the state of the game into `CardFace`s and says what happens.
+
+```ts
+interface CardFace { uid; id /* names the slide */; name; type; types?; rarity; junk?; line; sentence; words: { sign?, title, text }[]; ribbon?; badge? }
+await prepareCards(stage, faces)      // before a scene enters: every trick that may turn up in it, junk too
+new Card(context, face, print?)       // a Container, middle at 0, 0; scale 1 is 132 × 184. 'close' prints it for ×2.2
+card.face = face                      // it is so now
+card.change(face): Motion             // numbers roll; when they grow they flare
+card.mark({ home: '2,940', out, rescue, asleep, struck })   // home: undefined takes the flag down
+
+const hand = createHand(context, { places: { pile, lantern, mouth, door, glass }, play(uid), swallow(uid), focus?(uid), over?(zone, uid), inspect?(face, from) })
+root.addChild(hand.view)              // and ask hand.command(cmd) from the scene's command(): Shift + number swallows
+hand.show(faces)                      // it is so now; cards that stay keep their places
+hand.deal(face), dealAll(faces), back(face), copy(uid, face), swap(a, b), tie(face)          // in the hand
+hand.play(uid), swallow(uid), throwAway(uid), pocket(uid), draught(uid), tear(uid)           // out of it
+hand.gather(); hand.mark(uid, marks); hand.change(faces); hand.resting = true; hand.card(uid)
+
+scenes.add('closeup', closeUpScene); closeUp(open, face, from?)      // from anywhere: offers, market, album
+scenes.add('pile', pileScene);       lookThrough(open, faces, title?)
+```
+
+- **`line`** is written in groups with two spaces between them, `+60  [back] 2`; a line breaks only there. The numbers in it are what the trick would do now, and only lines that differ in nothing but numbers can roll.
+- **The player's touch is answered by the hand** (jump, `hover`, `pick`); `play(uid)` and `swallow(uid)` only say what the player wants. The scene asks the rules and calls `hand.play(uid)`. If the rules say no, it does nothing and the card swings back.
+- **Every method returns a `Motion`.** The row changes at once, the pictures follow, so nobody has to wait: the next card can be played while the last one is in the air. In a script write `m.parallel(hand.play(uid))`, so that hurrying the script hurries the card. `journeys.ts` has the `lengths`; a played card reaches the cloth after `lengths.play` ms, and there the act begins.
+- **A gap stays** until the next card flies into it. When none will come, `gather()`.
+- **Sounds:** `hover` and `pick` belong to the hand; `play`, `draw`, `swallow`, `tear` to whoever tells the event.
+- The mouse cannot touch a card before it has nearly landed, so a double click never plays the follower. Keys can.
+- `Card` moves like any container and bends by itself, from its own speed. What only turns or curls it is in `card.bend`.
+
 ## 6. Art
 
 `src/art/hide.ts` paints a *part*: outline path, dyes, inner fills, ink lines, rows of holes, cut-outs. Parts are combined into **figures** (joints, moods), **slides** (card scenes), **goods**, **props** and **sets**. All coordinates are in stage pixels at scale 1; textures are drawn at device scale, lazily, and cached. `art.md` has the rules of style, `art-howto.md` explains with examples how to draw each kind, `npm run sheet` renders contact sheets of any group for review.

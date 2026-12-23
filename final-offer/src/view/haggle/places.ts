@@ -33,12 +33,19 @@ export function raisedAt(place: number, count: number): Spot {
   return { x: Math.min(handRoom.right - half + 8, Math.max(handRoom.left + half - 8, x)), y: raisedY, rotation: 0 }
 }
 
+/** So much of every card on the right of a raised one can still be seen, though each lies under the next. */
+const sliver = 28
+
 /** Neighbours of a raised card make a little room if they lie on one another; everything else stays. */
 export function nudge(place: number, raised: number | undefined, count: number): number {
   const overlap = cardWidth - stepOf(count)
   if (raised === undefined || overlap <= 0 || place === raised) return 0
   const way = place - raised
-  return (Math.sign(way) * Math.min(20, overlap * 0.42)) / Math.abs(way) ** 1.3
+  const aside = (Math.sign(way) * Math.min(20, overlap * 0.42)) / Math.abs(way) ** 1.3
+  if (way < 2) return aside
+  const covered = raisedAt(raised, count).x + (cardWidth * raisedSize) / 2
+  const { x } = spotAt(place, count)
+  return Math.min(34, Math.max(aside, covered + sliver * (way - 1) + cardWidth / 2 - x))
 }
 
 /** The strip in which a place is meant: what can be seen of the card, and half of the gap to its neighbour. */
