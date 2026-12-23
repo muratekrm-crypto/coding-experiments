@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sketch E</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #d9d2c3; overflow: hidden; }
+  canvas { display: block; margin: 0 auto; outline: none; }
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0"></canvas>
+<script src="rules.js"></script>
+<script src="puzzles.js"></script>
+<script>
+(function () {
+'use strict';
+var cv = document.getElementById('c'), g = cv.getContext('2d');
+var VW = 1280, VH = 720, scale = 1, dpr = 1;
+var RED = '#c8281e', INK = '#2b2622';
+var PAPER = { x: 14, y: 14, w: 586, h: 692 }, LAND = { x: 624, y: 62, w: 640, c: 78 };
+var KEYX = 62, ROWH = 38, SLIPW = 152;
+
+var n = 0, L, s, hist, done, sheet;           // the sheet being played
+var queue = [], stepAt = 0, seen = null;      // walking: squares still ahead, time of last step, where the figure is drawn
+var wave = null, slide = null, hop = null;    // the change travelling over both sides, the slips in the key, the walker's jump
+var sel = -1, armed = false, hoverCell = -1, shake = null, mouse = { x: -1, y: -1 }, no = null, stampAt = 0;
+
+// ---------- playing ----------
+function load(i) {
+  n = (i + SHEETS.length) % SHEETS.length; sheet = SHEETS[n]; L = Rules.compile(sheet);
+  reset(true);
+}
+function reset(fresh) {
+  s = Rules.start(L); if (fresh) hist = [];
+  queue = []; wave = slide = hop = no = null; sel = -1; armed = false; done = false; seen = xy(Rules.here(s));
+}
+function xy(c) { return { x: c % L.W, y: (c / L.W) | 0 }; }
+function save(kind) {
+  var last = hist[hist.length - 1];
+  if (kind === 'walk' && last && last.kind === 'walk' && last.after === key()) return; // one walk is one step back
+  hist.push({ s: s, done: done, kind: kind });
+}
+function key() { return s.means.join() + s.at.filter(function (_, r) { return r !== Rules.youRow(s); }).join(); }
+function closeWalk() { var last = hist[hist.length - 1]; if (last && last.kind === 'walk') last.after = key(); }
+function undo() {
+  if (!hist.length) return;
+  var h = hist.pop(); s = h.s; done = h.done; queue = []; wave = slide = hop = null; sel = -1; armed = false; seen = xy(Rules.here(s));
+}
+function check() { if (!done && Rules.solved(L, s)) { done = true; stampAt = now(); queue = []; } }
+function stepTo(c) {
+  var t = Rules.walk(L, s, c); if (!t) return false;
+  save('walk'); s = t; closeWalk(); check(); return true;
+}
+function goTo(c) {
+  var r = Rules.reach(L, s); if (c < 0 || r.from[c] === -2) { no = { c: c, t: now() }; return; }
+  var p = []; for (var k = c; k !== Rules.here(s); k = r.from[k]) p.unshift(k);
+  queue = p; stepAt = 0;
+}
+function pull(r) {
+  queue = [];
+  var t = Rules.pull(L, s, r);
+  if (!t) { shake = { r: r, t: now() }; return false; }
+  save('pull');
+  var a = look(s), b = look(t), h0 = Rules.here(s), h1 = Rules.here(t);
+  wave = { t: now(), a: a, b: b, from: h0 }; slide = { t: now(), r: r };
+  if (h0 !== h1) { hop = { t: now(), a: xy(h0), b: xy(h1) }; }
+  s = t; seen = xy(h1); armed = false; check();
+  return true;
+}
+
+// ---------- what each square looks like ----------
+function look(st) {
+  var ld = Rules.land(L, st), out = [];
+  for (var c = 0; c < L.N; c++) {
+    if (L.ground[c] < 0) { out.push(null); continue; }
+    var top = Rules.topRow(L, st, c), g0 = st.means[L.ground[c]];
+    var o = { ground: top === L.ground[c] ? ld[c] : g0, top: top === L.ground[c] ? '' : ld[c] };
+    if (o.top && g0 === 'FIRE' && L.near[c].some(function (d) { return ld[d] === 'WATER'; })) o.ground = 'ASH';
+    if (o.top === 'WATER' && g0 === 'FIRE') o.ground = 'ASH';
+    out.push(o);
+  }
+  return out;
+}
+function same(a, b) { return a.ground === b.ground && a.top === b.top; }
+
+// ---------- drawing: land ----------
+function now() { return performance.now(); }
+function noise(i, k) { var v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); }
+var FILL = { MEADOW: '#a9c77f', ROAD: '#d8bd8a', WATER: '#5b9bc7', FIRE: '#e4622b', ASH: '#6f665f', LETTERBOX: '#e9dfc6' };
+function stuff(m, x, y, w, c, t, small) { // one square of land, top left at x, y
+  g.fillStyle = FILL[m]; g.fillRect(x, y, w + 0.6, w + 0.6);
+  var i;
+  if (m === 'MEADOW') {
+    g.strokeStyle = '#7fa257'; g.lineWidth = Math.max(1, w / 45);
+    for (i = 0; i < 4; i++) { var tx = x + w * (0.14 + 0.72 * noise(c, i)), ty = y + w * (0.2 + 0.68 * noise(c, i + 9)); line([[tx - w * .04, ty - w * .07], [tx, ty], [tx + w * .04, ty - w * .07]]); }
+  } else if (m === 'ROAD') {
+    g.fillStyle = '#b99a63'; for (i = 0; i < 5; i++) dot(x + w * (0.1 + 0.8 * noise(c, i + 20)), y + w * (0.1 + 0.8 * noise(c, i + 30)), w * 0.028);
+  } else if (m === 'WATER') {
+    g.strokeStyle = '#cfe6f3'; g.lineWidth = Math.max(1, w / 34);
+    for (i = 0; i < 3; i++) {
+      var wy = y + w * (0.22 + 0.28 * i), sh = Math.sin(t / 700 + c + i) * w * 0.06, p = [];
+      for (var k = 0; k <= 6; k++) p.push([x + w * (0.2 + 0.1 * k) + sh, wy + (k % 2 ? -1 : 1) * w * 0.025]);
+      line(p);
+    }
+  } else if (m === 'FIRE') {
+    for (i = 0; i < 3; i++) {
+      var fx = x + w * (0.22 + 0.28 * i), fh = w * (0.5 + 0.16 * Math.sin(t / 90 + c * 3 + i * 2.1)), by = y + w * (0.88 - (i === 1 ? 0.1 : 0));
+      poly([[fx - w * .15, by], [fx - w * .03, by - fh], [fx + w * .05, by - fh * .6], [fx + w * .15, by]], '#ffc23d');
+      poly([[fx - w * .07, by], [fx, by - fh * .5], [fx + w * .08, by]], '#fff0a8');
+    }
+  } else if (m === 'ASH') {
+    g.fillStyle = '#8f857c'; for (i = 0; i < 5; i++) dot(x + w * (0.15 + 0.7 * noise(c, i + 40)), y + w * (0.15 + 0.7 * noise(c, i + 50)), w * 0.045);
+    g.strokeStyle = '#3f3833'; g.lineWidth = Math.max(1, w / 26); line([[x + w * .28, y + w * .7], [x + w * .72, y + w * .56]]); line([[x + w * .32, y + w * .52], [x + w * .66, y + w * .76]]);
+  } else if (m === 'LETTERBOX') box(x + w / 2, y + w / 2, w * (small ? 0.9 : 0.8));
+}
+function box(x, y, w) {
+  g.fillStyle = '#5b4a3a'; g.fillRect(x - w * .05, y, w * .1, w * .42);
+  g.fillStyle = RED; g.beginPath(); g.moveTo(x - w * .24, y + w * .14); g.lineTo(x - w * .24, y - w * .16); g.arc(x, y - w * .16, w * .24, Math.PI, 0); g.lineTo(x + w * .24, y + w * .14); g.closePath(); g.fill();
+  g.fillStyle = '#fff4e2'; g.fillRect(x - w * .14, y - w * .14, w * .28, w * .06);
+}
+function square(o, x, y, w, c, t) {
+  if (!o) return;
+  stuff(o.ground, x, y, w, c, t);
+  if (o.top) {
+    g.save(); g.beginPath(); g.arc(x + w / 2, y + w / 2, w * .42, 0, 7); g.closePath();
+    g.lineWidth = w * .045; g.strokeStyle = '#fbf6e8'; g.stroke(); g.clip();
+    stuff(o.top, x, y, w, c, t); g.restore();
+  }
+}
+function figure(x, y, w, ghost) {
+  g.save(); if (ghost) g.globalAlpha = 0.6;
+  g.fillStyle = 'rgba(0,0,0,.25)'; ell(x, y + w * .3, w * .2, w * .07);
+  g.fillStyle = '#26364f'; rr(x - w * .13, y - w * .1, w * .26, w * .4, w * .08); g.fill();
+  g.fillStyle = '#c99b52'; rr(x + w * .03, y + w * .04, w * .16, w * .14, w * .03); g.fill();
+  g.fillStyle = '#f1cfae'; dot(x, y - w * .19, w * .12);
+  g.fillStyle = RED; g.beginPath(); g.arc(x, y - w * .22, w * .13, Math.PI, 0); g.closePath(); g.fill(); g.fillRect(x - w * .13, y - w * .24, w * .32, w * .045);
+  g.strokeStyle = '#fff'; g.lineWidth = w * .03; g.restore();
+}
+function landPos(p) { return { x: landX() + (p.x + .5) * LAND.c, y: landY() + (p.y + .5) * LAND.c }; }
+function landX() { return LAND.x + (LAND.w - L.W * LAND.c) / 2; }
+function landY() { return LAND.y + (6 - L.H) * LAND.c / 2; }
+
+// ---------- drawing: paper ----------
+function mapC() { return 52; }
+function mapX() { return PAPER.x + (PAPER.w - L.W * mapC()) / 2; }
+function mapY() { return 58; }
+function keyY() { return mapY() + L.H * mapC() + 24; }
+function isLine(ch) { return 'brz'.indexOf(ch) >= 0; }
+function sign(ch, cells, x0, y0, w) { // draws every square of one sign. cells: [[x, y], ...] in units of w
+  var has = {}; cells.forEach(function (c) { has[c[0] + ',' + c[1]] = 1; });
+  g.save(); g.lineCap = g.lineJoin = 'round';
+  if (ch === 's' || ch === 'w') {
+    cells.forEach(function (c) {
+      var x = x0 + c[0] * w, y = y0 + c[1] * w, i, j;
+      if (ch === 's') { g.strokeStyle = '#7d9fbd'; g.lineWidth = 1.4; for (i = 0; i < 5; i++) line([[x, y + w * (i + .5) / 5], [x + w, y + w * (i + .5) / 5]]); }
+      else { g.fillStyle = '#6d7f52'; for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) dot(x + w * (i + .5) / 3 + (j % 2 ? 3 : -3), y + w * (j + .5) / 3, 2.6); }
+      g.strokeStyle = ch === 's' ? '#4c7191' : '#55663d'; g.lineWidth = 1.6;
+      [[0, -1, 0, 0, 1, 0], [1, 0, 1, 0, 1, 1], [0, 1, 0, 1, 1, 1], [-1, 0, 0, 0, 0, 1]].forEach(function (d) {
+        var ex = c[0] + d[0], ey = c[1] + d[1];
+        if (!has[ex + ',' + ey] && !(ex < 0 || ey < 0 || (w === mapC() && (ex >= L.W || ey >= L.H)))) line([[x + d[2] * w, y + d[3] * w], [x + d[4] * w, y + d[5] * w]]);
+      });
+    });
+  } else {
+    var seg = [];
+    cells.forEach(function (c) {
+      var x = x0 + (c[0] + .5) * w, y = y0 + (c[1] + .5) * w, deg = 0, near = {};
+      [[1, 0], [0, 1], [-1, 0], [0, -1]].forEach(function (d) {
+        if (has[(c[0] + d[0]) + ',' + (c[1] + d[1])]) { deg++; near[d] = 1; if (d[0] > 0 || d[1] > 0) seg.push([x, y, x + d[0] * w, y + d[1] * w]); }
+      });
+      // a line that ends at the frame runs right up to it
+      [[1, 0, c[0] === L.W - 1], [0, 1, c[1] === L.H - 1], [-1, 0, c[0] === 0], [0, -1, c[1] === 0]].forEach(function (d) {
+        if (d[2] && (near[[-d[0], -d[1]]] || deg === 0) && w === mapC()) seg.push([x, y, x + d[0] * w / 2, y + d[1] * w / 2]);
+      });
+      if (deg === 0) seg.push([x - w * .4, y, x + w * .4, y]);
+    });
+    seg.forEach(function (q) { strokeSign(ch, q); });
+  }
+  g.restore();
+}
+function strokeSign(ch, q) {
+  var len = Math.hypot(q[2] - q[0], q[3] - q[1]), ux = (q[2] - q[0]) / len, uy = (q[3] - q[1]) / len, i, p;
+  if (ch === 'b') { g.strokeStyle = '#2c5f9e'; g.lineWidth = 8; line([[q[0], q[1]], [q[2], q[3]]]); }
+  if (ch === 'r') {
+    g.strokeStyle = '#7a5230'; g.lineWidth = 2.4;
+    [-4, 4].forEach(function (o) { line([[q[0] - uy * o, q[1] + ux * o], [q[2] - uy * o, q[3] + ux * o]]); });
+    for (i = 3; i < len; i += 9) line([[q[0] + ux * i - uy * 4, q[1] + uy * i + ux * 4], [q[0] + ux * i + uy * 4, q[1] + uy * i - ux * 4]]);
+  }
+  if (ch === 'z') {
+    g.strokeStyle = INK; g.lineWidth = 3; p = [[q[0], q[1]]]; var k = Math.max(2, Math.round(len / 13)) * 2;
+    for (i = 1; i < k; i++) { var o = i % 2 ? (i % 4 === 1 ? 7 : -7) : 0; p.push([q[0] + ux * len * i / k - uy * o, q[1] + uy * len * i / k + ux * o]); }
+    p.push([q[2], q[3]]); line(p);
+  }
+}
+function pointSign(ch, x, y, r) {
+  g.save(); g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#f6eed9'; g.fillStyle = INK; g.beginPath();
+  if (ch === 'A') g.arc(x, y, r * .8, 0, 7);
+  if (ch === 'T') { g.moveTo(x, y - r); g.lineTo(x + r, y + r * .8); g.lineTo(x - r, y + r * .8); g.closePath(); }
+  if (ch === 'D') { g.moveTo(x, y - r * 1.1); g.lineTo(x + r * .9, y); g.lineTo(x, y + r * 1.1); g.lineTo(x - r * .9, y); g.closePath(); }
+  if (ch === 'L') g.rect(x - r * .75, y - r * .75, r * 1.5, r * 1.5);
+  g.stroke(); g.fill(); g.restore();
+}
+function boots(x, y, k) { g.fillStyle = RED; [-1, 1].forEach(function (d) { ell(x + d * 5 * k, y - 3 * k + d * 2 * k, 3.4 * k, 5.4 * k); ell(x + d * 5 * k, y + 6 * k + d * 2 * k, 2.6 * k, 2.8 * k); }); }
+
+function rowMid(r) { return keyY() + ROWH * (r + .5); }
+function loopPos(r) { return { x: PAPER.x + KEYX + 292, y: keyY() + ROWH * (r + 1) }; }
+function slip(m, x, y, alpha) {
+  g.save(); g.globalAlpha = alpha === undefined ? 1 : alpha;
+  g.fillStyle = '#fffaf0'; g.strokeStyle = '#a08c6b'; g.lineWidth = 1.2; rr(x, y - 14, SLIPW, 28, 3); g.fill(); g.stroke();
+  g.save(); rr(x + 5, y - 10, 20, 20, 2); g.clip();
+  if (m === 'YOU') { g.fillStyle = '#e9dfc6'; g.fillRect(x + 5, y - 10, 20, 20); figure(x + 15, y + 1, 32); } else stuff(m, x + 5, y - 10, 20, 7, 0, true);
+  g.restore();
+  g.fillStyle = m === 'YOU' || m === 'LETTERBOX' ? RED : INK; g.font = '600 17px Georgia, serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(m, x + 34, y + 1);
+  g.restore();
+}
+
+// ---------- one frame ----------
+function frame() {
+  var t = now(), c, i;
+  if (queue.length && t - stepAt > 105) { stepAt = t; if (!stepTo(queue.shift())) queue = []; }
+  var h = xy(Rules.here(s)); if (!hop) { seen.x += (h.x - seen.x) * .35; seen.y += (h.y - seen.y) * .35; }
+
+  g.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+  g.fillStyle = '#d9d2c3'; g.fillRect(0, 0, VW, VH);
+
+  // the land
+  var cur = look(s), C = LAND.c, lx = landX(), ly = landY(), D = 60;
+  if (wave && t - wave.t > 1000) wave = null;
+  for (c = 0; c < L.N; c++) {
+    if (!cur[c]) continue;
+    var p = xy(c), x = lx + p.x * C, y = ly + p.y * C;
+    if (wave && !same(wave.a[c], cur[c])) {
+      var f = xy(wave.from), q = (t - wave.t - D * Math.hypot(p.x - f.x, p.y - f.y)) / 190;
+      if (q < 1) square(wave.a[c], x, y, C, c, t);
+      if (q > 0 && q < 1) { g.save(); g.beginPath(); g.arc(x + C / 2, y + C / 2, C * .72 * q, 0, 7); g.clip(); square(cur[c], x, y, C, c, t); g.restore(); }
+      if (q >= 1) square(cur[c], x, y, C, c, t);
+    } else square(cur[c], x, y, C, c, t);
+  }
+  g.strokeStyle = 'rgba(50,40,25,.16)'; g.lineWidth = 1;
+  for (c = 0; c < L.N; c++) if (cur[c]) g.strokeRect(lx + xy(c).x * C, ly + xy(c).y * C, C, C);
+  g.strokeStyle = '#5c5142'; g.lineWidth = 2.5; outline(lx, ly, C);
+
+  // the paper
+  var P = PAPER, mc = mapC(), mx = mapX(), my = mapY();
+  g.fillStyle = 'rgba(60,45,20,.25)'; g.fillRect(P.x + 4, P.y + 5, P.w, P.h);
+  g.fillStyle = '#f3ead3'; g.fillRect(P.x, P.y, P.w, P.h);
+  g.fillStyle = INK; g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '600 20px Georgia, serif'; g.fillText(n + '   ' + sheet.title, mx, P.y + 24);
+  for (c = 0; c < L.N; c++) if (cur[c]) { g.fillStyle = '#fbf6e8'; g.fillRect(mx + xy(c).x * mc, my + xy(c).y * mc, mc + .5, mc + .5); }
+  if (wave) for (c = 0; c < L.N; c++) if (cur[c] && !same(wave.a[c], cur[c])) {
+    var pf = xy(wave.from), pp = xy(c), pq = (t - wave.t - D * Math.hypot(pp.x - pf.x, pp.y - pf.y)) / 380;
+    if (pq > 0 && pq < 1) { g.globalAlpha = 1 - pq; g.fillStyle = '#ffd05a'; g.fillRect(mx + pp.x * mc, my + pp.y * mc, mc, mc); g.globalAlpha = 1; }
+  }
+  g.fillStyle = 'rgba(60,45,20,.28)';
+  for (c = 0; c < L.N; c++) if (cur[c]) { x = mx + xy(c).x * mc; y = my + xy(c).y * mc; dot(x, y, 1.2); dot(x + mc, y, 1.2); dot(x, y + mc, 1.2); dot(x + mc, y + mc, 1.2); }
+  var by = {}; for (c = 0; c < L.N; c++) if (cur[c]) { var ch = L.signs[L.ground[c]]; (by[ch] = by[ch] || []).push([xy(c).x, xy(c).y]); }
+  'swrzb'.split('').forEach(function (k) { if (by[k]) sign(k, by[k], mx, my, mc); });
+  g.strokeStyle = INK; g.lineWidth = 2; outline(mx, my, mc);
+
+  var you = Rules.youRow(s), heldRow = Rules.held(L, s), counts = {};
+  s.laid.filter(function (r) { return r !== you; }).concat(you).forEach(function (r) { // you last: you stand on top of what is there
+    var a = xy(s.at[r]), k = s.at[r], o = counts[k] || 0; counts[k] = o + 1;
+    var q0 = r === you && !hop ? seen : a;
+    x = mx + (q0.x + .5) * mc + o * 7; y = my + (q0.y + .5) * mc - o * 7;
+    if (r === you) { g.strokeStyle = RED; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 20 + Math.sin(t / 300) * 1.2, 0, 7); g.stroke(); }
+    pointSign(L.signs[r], x, y, 11);
+  });
+
+  // what a pull would do, before it is done
+  var pre = null;
+  if (sel >= 0 && armed && !queue.length) pre = Rules.pull(L, s, sel);
+  if (pre) {
+    var nx = look(pre);
+    for (c = 0; c < L.N; c++) if (cur[c] && !same(cur[c], nx[c])) {
+      p = xy(c); inset(nx[c], cur[c], lx + p.x * C, ly + p.y * C, C, c, t); inset(nx[c], cur[c], mx + p.x * mc, my + p.y * mc, mc, c, t, true);
+    }
+  }
+
+  // hovered square on both sides, and the way there
+  if (hoverCell >= 0) {
+    p = xy(hoverCell); g.strokeStyle = 'rgba(30,25,20,.75)'; g.lineWidth = 2; g.strokeRect(lx + p.x * C + 2, ly + p.y * C + 2, C - 4, C - 4); g.strokeRect(mx + p.x * mc + 2, my + p.y * mc + 2, mc - 4, mc - 4);
+    if (!queue.length) { var rc = Rules.reach(L, s); if (rc.from[hoverCell] >= 0) { g.fillStyle = 'rgba(200,40,30,.8)'; for (c = hoverCell; c !== Rules.here(s); c = rc.from[c]) { p = landPos(xy(c)); dot(p.x, p.y, 4); } } }
+  }
+  if (no && t - no.t < 350 && no.c >= 0) { p = landPos(xy(no.c)); g.strokeStyle = RED; g.lineWidth = 5; line([[p.x - 11, p.y - 11], [p.x + 11, p.y + 11]]); line([[p.x + 11, p.y - 11], [p.x - 11, p.y + 11]]); }
+
+  // the walker
+  var ld = Rules.land(L, s), hc = Rules.here(s), wp;
+  if (hop && t - hop.t > 420) { hop = null; seen = xy(hc); }
+  if (hop) {
+    var u = (t - hop.t) / 420, A = landPos(hop.a), B = landPos(hop.b), mxp = (A.x + B.x) / 2, myp = Math.min(A.y, B.y) - 90;
+    g.strokeStyle = RED; g.lineWidth = 3; g.setLineDash([3, 8]); g.beginPath(); g.moveTo(A.x, A.y); g.quadraticCurveTo(mxp, myp, B.x, B.y); g.stroke(); g.setLineDash([]);
+    var e = u * u * (3 - 2 * u); wp = { x: (1 - e) * (1 - e) * A.x + 2 * e * (1 - e) * mxp + e * e * B.x, y: (1 - e) * (1 - e) * A.y + 2 * e * (1 - e) * myp + e * e * B.y };
+  } else {
+    wp = landPos(seen);
+    if (Rules.STOPS[ld[hc]]) { g.fillStyle = '#efe2bf'; g.strokeStyle = '#a08c6b'; g.lineWidth = 2; g.beginPath(); g.ellipse(wp.x, wp.y + 22, 25, 11, 0, 0, 7); g.fill(); g.stroke(); }
+  }
+  figure(wp.x, wp.y, 76);
+  if (pre && Rules.here(pre) !== hc) {
+    B = landPos(xy(Rules.here(pre))); A = landPos(xy(hc)); g.strokeStyle = RED; g.lineWidth = 2.5; g.setLineDash([5, 6]); g.beginPath(); g.moveTo(A.x, A.y); g.quadraticCurveTo((A.x + B.x) / 2, Math.min(A.y, B.y) - 90, B.x, B.y); g.stroke();
+    g.beginPath(); g.arc(B.x, B.y, 34, 0, 7); g.stroke(); g.setLineDash([]); figure(B.x, B.y, 76, true);
+  }
+
+  // the key
+  var ky = keyY(), kx = P.x + KEYX;
+  for (i = 0; i < L.rows; i++) {
+    var ry = rowMid(i), jig = shake && t - shake.t < 320 && (i === heldRow) ? Math.sin((t - shake.t) / 22) * 4 : 0;
+    g.fillStyle = '#fbf6e8'; g.fillRect(kx, ry - 15, 76, 30);
+    g.save(); g.beginPath(); g.rect(kx, ry - 15, 76, 30); g.clip();
+    var sg = L.signs[i];
+    if (isLine(sg)) { g.lineCap = g.lineJoin = 'round'; strokeSign(sg, [kx - 3, ry, kx + 79, ry]); }
+    else if (sg === 's' || sg === 'w') sign(sg, [[0, 0], [1, 0], [2, 0]], kx, ry - 15, 30);
+    else if (sg !== '.') pointSign(sg, kx + 38, ry, 9);
+    g.restore(); g.strokeStyle = '#8d7c60'; g.lineWidth = 1.2; g.strokeRect(kx, ry - 15, 76, 30);
+    if (i === heldRow) { g.fillStyle = 'rgba(200,40,30,.10)'; g.fillRect(kx - 36, ry - 17, 116, 34); boots(kx - 19 + jig, ry, 1); }
+    var sy = ry, sx = kx + 96 + jig;
+    if (slide && (i === slide.r || i === slide.r + 1)) {
+      var v = Math.min(1, (t - slide.t) / 260); v = v * v * (3 - 2 * v); var o2 = i === slide.r ? 1 : -1;
+      sy = ry + o2 * ROWH * (1 - v); sx += o2 * Math.sin(v * Math.PI) * 26; if (t - slide.t > 260) slide = null;
+    }
+    var to = pre && (i === sel || i === sel + 1);
+    slip(s.means[i], sx, sy);
+    if (to) { g.fillStyle = 'rgba(243,234,211,.25)'; slip(pre.means[i], kx + 350, ry, .92); g.strokeStyle = INK; g.lineWidth = 2; line([[kx + 326, ry], [kx + 342, ry]]); line([[kx + 336, ry - 5], [kx + 342, ry], [kx + 336, ry + 5]]); }
+  }
+  L.loops.forEach(function (r, k) {
+    var q = loopPos(r), stuck = !Rules.canPull(L, s, r), on = sel === r && armed, sx = kx + 250, w = stuck && shake && shake.r === r && t - shake.t < 320 ? Math.sin((t - shake.t) / 22) * 4 : 0;
+    g.strokeStyle = stuck ? '#b9ad94' : on ? RED : '#6b5a41'; g.lineWidth = on ? 4 : 3; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(sx, rowMid(r) + 3); g.bezierCurveTo(sx + 22, rowMid(r) + 3, sx + 30 + w, q.y - 4, q.x - 12 + w, q.y); g.bezierCurveTo(sx + 30 + w, q.y + 4, sx + 22, rowMid(r + 1) - 3, sx, rowMid(r + 1) - 3); g.stroke();
+    g.beginPath(); g.arc(q.x + w, q.y, 12.5, 0, 7); g.fillStyle = stuck ? '#e6dcc4' : on ? '#ffe9b8' : '#fffaf0'; g.fill(); g.stroke();
+    g.fillStyle = stuck ? '#b9ad94' : INK; g.font = '600 14px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(k + 1), q.x + w, q.y + 1);
+  });
+
+  // delivered
+  if (done) {
+    var z = Math.min(1, (t - stampAt) / 260), k2 = 1 + (1 - z) * 1.2; g.save(); g.globalAlpha = z * .85; g.translate(P.x + P.w - 74, P.y + P.h - 74); g.rotate(-.25); g.scale(k2, k2);
+    g.strokeStyle = RED; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 40, 0, 7); g.stroke(); g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 32, 0, 7); g.stroke();
+    g.fillStyle = RED; g.font = '700 26px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(n), 0, 1); g.lineWidth = 3;
+    for (i = -1; i < 2; i++) line([[-92, i * 11], [-80, i * 11 - 4], [-68, i * 11 + 4], [-56, i * 11 - 4], [-46, i * 11]]); g.restore();
+  }
+  BUTTONS.forEach(function (b) {
+    var hot = Math.hypot(mouse.x - b.x, mouse.y - b.y) < 20, glow = b.k === 'n' && done;
+    g.fillStyle = glow ? RED : hot ? '#fffaf0' : '#ebe3d0'; g.strokeStyle = glow ? RED : '#8d7c60'; g.lineWidth = 1.5; rr(b.x - 17, b.y - 17, 34, 34, 5); g.fill(); g.stroke();
+    g.fillStyle = glow ? '#fff' : INK; g.font = '600 16px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(b.k.toUpperCase(), b.x, b.y + 1);
+    g.strokeStyle = '#6b5a41'; g.lineWidth = 2.5; g.lineCap = 'round'; b.icon(b.x + 34, b.y);
+  });
+  requestAnimationFrame(frame);
+}
+function inset(o, old, x, y, w, c, t, paper) { // a small window into what this square will be
+  // in the corner where a sign must stay visible, in the middle everywhere else
+  var under = o.top && o.top === old.top, corner = paper || under, k = paper ? .3 : under ? .26 : .5;
+  var a = x + w * (corner ? .95 - k : (1 - k) / 2), b = y + w * (corner ? .95 - k : (1 - k) / 2);
+  var m = under ? o.ground : o.top || o.ground, round = !under && !!(o.top || old.top);
+  g.save(); g.beginPath(); if (round) g.arc(a + w * k / 2, b + w * k / 2, w * k / 2, 0, 7); else g.rect(a, b, w * k, w * k);
+  g.strokeStyle = '#fffdf5'; g.lineWidth = corner ? 3 : 5; g.stroke(); g.save(); g.clip(); stuff(m, a, b, w * k, c, t, true); g.restore();
+  g.beginPath(); if (round) g.arc(a + w * k / 2, b + w * k / 2, w * k / 2, 0, 7); else g.rect(a, b, w * k, w * k);
+  g.strokeStyle = 'rgba(40,30,20,.6)'; g.lineWidth = 1; g.stroke(); g.restore();
+}
+function outline(x0, y0, w) {
+  for (var c = 0; c < L.N; c++) if (L.ground[c] >= 0) {
+    var p = xy(c), x = x0 + p.x * w, y = y0 + p.y * w, out = function (dx, dy) { var a = p.x + dx, b = p.y + dy; return a < 0 || b < 0 || a >= L.W || b >= L.H || L.ground[b * L.W + a] < 0; };
+    if (out(0, -1)) line([[x, y], [x + w, y]]); if (out(0, 1)) line([[x, y + w], [x + w, y + w]]); if (out(-1, 0)) line([[x, y], [x, y + w]]); if (out(1, 0)) line([[x + w, y], [x + w, y + w]]);
+  }
+}
+function line(p) { g.beginPath(); p.forEach(function (q, i) { if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.stroke(); }
+function poly(p, f) { g.fillStyle = f; g.beginPath(); p.forEach(function (q, i) { if (i) g.lineTo(q[0], q[1]); else g.moveTo(q[0], q[1]); }); g.closePath(); g.fill(); }
+function dot(x, y, r) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+function ell(x, y, a, b) { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); }
+function rr(x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+
+// ---------- hands ----------
+var arrow = function (d) { return function (x, y) { line([[x - 8, y], [x + 8, y]]); line([[x + d * 3, y - 5], [x + d * 8, y], [x + d * 3, y + 5]]); }; };
+var BUTTONS = [
+  { k: 'z', x: 700, y: 640, icon: function (x, y) { g.beginPath(); g.arc(x, y + 2, 7, Math.PI, Math.PI * 2.4); g.stroke(); line([[x - 11, y - 2], [x - 7, y + 3], [x - 2, y - 1]]); }, f: undo },
+  { k: 'r', x: 800, y: 640, icon: function (x, y) { g.beginPath(); g.arc(x, y, 7, -.6, Math.PI * 1.6); g.stroke(); line([[x - 1, y - 11], [x + 4, y - 7], [x - 1, y - 3]]); }, f: function () { save('pull'); reset(); } },
+  { k: 'p', x: 1080, y: 640, icon: arrow(-1), f: function () { load(n - 1); } },
+  { k: 'n', x: 1180, y: 640, icon: arrow(1), f: function () { load(n + 1); } }
+];
+function cellAt(x, y, x0, y0, w) { var a = Math.floor((x - x0) / w), b = Math.floor((y - y0) / w); return a >= 0 && b >= 0 && a < L.W && b < L.H && L.ground[b * L.W + a] >= 0 ? b * L.W + a : -1; }
+function find(x, y) {
+  var c = cellAt(x, y, landX(), landY(), LAND.c); if (c < 0) c = cellAt(x, y, mapX(), mapY(), mapC());
+  var r = -1; L.loops.forEach(function (k) { var q = loopPos(k); if (x > PAPER.x + KEYX + 246 && x < q.x + 26 && Math.abs(y - q.y) < ROWH / 2) r = k; });
+  return { c: c, r: r };
+}
+function at(e) { var b = cv.getBoundingClientRect(); return { x: (e.clientX - b.left) / scale, y: (e.clientY - b.top) / scale }; }
+cv.addEventListener('pointermove', function (e) {
+  var q = at(e), moved = Math.hypot(q.x - mouse.x, q.y - mouse.y) > 1.5; mouse = q; if (!moved) return;
+  var f = find(q.x, q.y); hoverCell = f.c; if (f.r >= 0) { sel = f.r; armed = true; } else { sel = -1; armed = false; }
+  cv.style.cursor = f.r >= 0 || f.c >= 0 || BUTTONS.some(function (b) { return Math.hypot(q.x - b.x, q.y - b.y) < 20; }) ? 'pointer' : 'default';
+});
+cv.addEventListener('pointerdown', function (e) {
+  mouse = at(e); var f = find(mouse.x, mouse.y);
+  if (f.r >= 0) { if (sel === f.r && armed || !Rules.canPull(L, s, f.r)) pull(f.r); else { sel = f.r; armed = true; } return; } // never pulls what was not shown
+  if (f.c >= 0) { goTo(f.c); return; }
+  BUTTONS.forEach(function (b) { if (Math.hypot(mouse.x - b.x, mouse.y - b.y) < 20) b.f(); });
+});
+var DIR = { arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1], arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0] };
+addEventListener('keydown', function (e) {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  var k = e.key.toLowerCase(), d = DIR[k];
+  if (d) {
+    e.preventDefault(); if (e.repeat && now() - stepAt < 105) return;
+    queue = []; stepAt = now(); sel = -1; armed = false; hoverCell = -1;
+    var h = xy(Rules.here(s)), x = h.x + d[0], y = h.y + d[1], c = y * L.W + x;
+    if (x < 0 || y < 0 || x >= L.W || y >= L.H || L.ground[c] < 0) return;
+    if (Rules.STOPS[Rules.land(L, s)[c]]) { no = { c: c, t: now() }; return; }
+    stepTo(c); return;
+  }
+  if (/^[1-9]$/.test(k) && L.loops[k - 1] !== undefined) { // once to see, again to pull
+    var r = L.loops[k - 1]; if (!Rules.canPull(L, s, r) || (sel === r && armed)) pull(r); else { sel = r; armed = true; } return;
+  }
+  if ((k === ' ' || k === 'enter') && sel >= 0) { e.preventDefault(); if (armed) pull(sel); else armed = true; return; }
+  BUTTONS.forEach(function (b) { if (b.k === k) b.f(); });
+});
+function fit() {
+  scale = Math.min(innerWidth / VW, innerHeight / VH); dpr = window.devicePixelRatio || 1;
+  cv.width = VW * scale * dpr; cv.height = VH * scale * dpr; cv.style.width = VW * scale + 'px'; cv.style.height = VH * scale + 'px';
+}
+addEventListener('resize', fit); fit(); load(+(location.hash.slice(1)) || 0); requestAnimationFrame(frame);
+
+// ---------- for scripts ----------
+window.sketch = {
+  count: SHEETS.length,
+  load: load,
+  state: function () {
+    var h = xy(Rules.here(s)), k = {}; L.signs.forEach(function (g0, r) { k[g0] = s.means[r]; });
+    return { sheet: n, title: sheet.title, key: k, walker: [h.x, h.y], held: L.signs[Rules.held(L, s)], land: Rules.land(L, s), width: L.W, solved: done };
+  },
+  actions: function () {
+    var out = Rules.reach(L, s).list.map(function (c) { return { walk: [c % L.W, (c / L.W) | 0] }; });
+    L.loops.forEach(function (r) { if (Rules.canPull(L, s, r)) out.push({ pull: r }); }); return out;
+  },
+  act: function (a) { queue = []; if (a.walk) { var ok = stepTo(a.walk[1] * L.W + a.walk[0]); if (ok) seen = xy(Rules.here(s)); return ok; } return pull(a.pull); },
+  solved: function () { return done; },
+  solution: function (i) { return SHEETS[i].solution; },
+  where: function (a) { // the middle of a square of land, or of a loop, in page pixels
+    var b = cv.getBoundingClientRect(), q = a.walk ? landPos({ x: a.walk[0], y: a.walk[1] }) : loopPos(a.pull); return [b.left + q.x * scale, b.top + q.y * scale];
+  }
+};
+})();
+</script>
+</body>
+</html>

@@ -53,7 +53,7 @@ Each milestone from 1 on ends with these five tasks. They are repeated until the
 | 0.3 | **Sketch B, lines and names.** Names fill places up to the lines | `sketches/b-lines-names/` | – | same | 4 | running |
 | 0.4 | **Sketch C, contours.** Closed loops lift the land; water finds the hollows | `sketches/c-contours/` | – | same | 4 | running |
 | 0.5 | **Sketch D, loose ink.** Freehand watercolour with a fixed volume | `sketches/d-loose-ink/` | – | same (solutions replayed; search by sampling) | 4 | running |
-| 0.6 | **Sketch E, the key.** Only the legend changes | `sketches/e-key/` | – | same | 4 | running |
+| 0.6 | **Sketch E, the key.** Only the legend changes | `sketches/e-key/` | – | same | 4 | done |
 | 0.7 | **Blind play of the sketches.** One fresh player per sketch: explain the rules after two sheets, then solve on | `docs/playtests/m0-*.md` | 0.1 to 0.6 | Five records, each with rules in the player's own words, and every misreading | 3 | todo |
 | 0.8 | *Lead:* choose, write the result into `design.md`, re-cut milestone 1, write `architecture.md`, publish the sketches | docs | 0.7 | The choice follows from the records | – | todo |
 
@@ -75,7 +75,7 @@ Each milestone from 1 on ends with these five tasks. They are repeated until the
 | 1.8 | **The ground and the water.** Banks, beds, meadow, lake, river draining and flooding, ice | `src/view/land/ground/` | 1.4, 1.5 | Frame strips of drain, burst, cut, freeze that the lead would post in public | 4 | todo |
 | 1.9 | **Things and people.** Trees, cottages, sheep, letterbox, spring, birds, the Angler; the postie with walk, wait, islet, delivery | `src/view/land/things/` | 1.4, 1.5 | Everything moves a little; the postie reads at 720p; no two trees alike | 4 | todo |
 | 1.10 | **The pen, both of them.** Dots, ghost stroke, commit, drag, un-draw, names; the giant nib in the land | `src/game/pen.ts`, `src/view/pen/` | 1.4 | A script with a shaky mouse draws 200 random strokes: what the ghost showed is what was drawn, every time | 4 | todo |
-| 1.11 | **Sound engine and effects.** Hand, land, post | `src/audio/engine/`, `src/audio/effects/` | 1.4 | Offline renders: no clipping, no click, no silence; every event in the list has a sound; levels balanced | 4 | todo |
+| 1.11 | **Sound engine and effects.** Hand, land, post | `src/audio/engine/`, `src/audio/effects/` | 1.4 | Offline renders: no clipping, no click, no silence; every event in the list has a sound; levels balanced | 4 | running |
 | 1.12 | **Music that is the map.** One theme, one instrument per name | `src/audio/music/` | 1.11 | Offline render of ten minutes; analysis of loudness, key and repetition; layers follow the names | 4 | todo |
 | 1.13 | **The eight sheets of Waterside**, found with the solver, each with its own point, an Angler goal, envelope and note | `src/sheets/waterside.ts`, `docs/puzzles.md` (its part) | 1.3 | Solver proves each point is needed; no universal trick works except where it is the point | 4 | todo |
 | 1.14 | **The way through the game.** Title (with its secret), first river, envelope, delivery and postmark, next letter, saves, settings | `src/game/flow/`, `src/ui/` | 1.7 | From opening the page to the first drained river in under ten seconds and one press | 3 | todo |
