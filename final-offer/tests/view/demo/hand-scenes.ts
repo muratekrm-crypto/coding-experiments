@@ -3,6 +3,7 @@ import { audio } from '../../../src/audio/index.ts'
 import { Card, prepareCards, type CardFace, type CardMarks } from '../../../src/view/card.ts'
 import { createHand } from '../../../src/view/haggle/hand.ts'
 import { closeUp } from '../../../src/view/haggle/inspect.ts'
+import { lookThrough } from '../../../src/view/haggle/pile.ts'
 import { lengths } from '../../../src/view/haggle/journeys.ts'
 import { colours, type SceneContext, type SceneMaker } from '../../../src/view/engine/index.ts'
 import { allTricks, faceOf } from './hand-faces.ts'
@@ -42,6 +43,7 @@ export const tableScene = (log: string[]): SceneMaker => (context) => {
   let uid = 0
   let worth = 1
   let cards = 5
+  let pile = 23
   const faceNow = (which: number): CardFace => faceOf(ids.get(which) ?? '', which, worth)
   const next = (id = deck[uid % deck.length] ?? 'tea'): CardFace => {
     ids.set(++uid, id)
@@ -111,13 +113,18 @@ export const tableScene = (log: string[]): SceneMaker => (context) => {
   return {
     async enter(params) {
       cards = Number(params.cards ?? 5)
+      pile = Number(params.pile ?? 23)
       root.addChild(theatre(context))
       Object.entries(tricks).forEach(([name, press], i) => ui.tag({ name, label: name, dye: 'walnut', x: 60 + (i % 14) * 88, y: 4, press }))
       root.addChild(new Graphics().rect(1160, 540, 90, 120).fill({ color: colours.turquoise, alpha: 0.3 }), hand.view)
       await prepareCards(stage, deck.map((id, i) => faceOf(id, i)))
       hand.show(Array.from({ length: cards }, () => next()))
     },
-    command: (command) => hand.command(command),
+    command(command) {
+      if (command !== 'pile') return hand.command(command)
+      void lookThrough(open, Array.from({ length: pile }, (_, i) => faceOf(allTricks[(i * 8) % allTricks.length] ?? 'tea', 1000 + i, worth)))
+      return true
+    },
   }
 }
 

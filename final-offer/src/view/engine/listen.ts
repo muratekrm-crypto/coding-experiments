@@ -42,6 +42,12 @@ export function listen(input: Input, stage: Stage): void {
     input.pointer.inspect(event.clientX - x, event.clientY - y)
   })
 
+  canvas.addEventListener('wheel', (event) => {
+    // Firefox counts in lines, some mice in pages.
+    const unit = [1, 36, 500][event.deltaMode] ?? 1
+    if (input.scroll(event.deltaY * unit)) event.preventDefault()
+  }, { passive: false })
+
   window.addEventListener('blur', () => {
     finger = undefined
     input.pointer.cancel()

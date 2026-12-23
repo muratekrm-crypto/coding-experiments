@@ -41,6 +41,8 @@ export interface ThingOptions {
   drag?(drag: Drag): void
   /** Drags from the first touch, without waiting whether the finger really moves. */
   grab?: boolean
+  /** A ground to push or to click on: Tab and the arrows pass over it. */
+  pointerOnly?: boolean
   /** Left and right arrow while it is lit, for sliders. */
   adjust?(direction: -1 | 1): void
   /** What the paper note says when somebody looks closer. */
@@ -74,12 +76,16 @@ export interface InputGroup {
   add(view: Container, options: ThingOptions): Thing
   /** Asleep, a group gets nothing and shows up nowhere. */
   awake: boolean
+  /** The player is using the keyboard right now. */
+  readonly byKey: boolean
   remove(): void
 }
 
 export interface GroupOptions {
   /** Return true if the command was of use; otherwise the next one gets it. */
   command?(command: Command): boolean
+  /** The wheel, in stage pixels; down is positive. */
+  scroll?(pixels: number): void
   /** Hides everything below it from mouse and keyboard. */
   modal?: boolean
 }
@@ -111,6 +117,8 @@ export interface Input {
   /** Real milliseconds: counts the long press and notices what slides under a resting mouse. */
   tick(ms: number): void
   key(press: KeyPress & { repeat?: boolean }): boolean
+  /** The wheel, in canvas pixels. The topmost group that can scroll gets it. */
+  scroll(pixels: number): boolean
   pointer: {
     move(x: number, y: number, touch?: boolean): void
     down(x: number, y: number, touch?: boolean): void
@@ -277,7 +285,7 @@ export function createInput({ root, toStage, screen, setCursor, report }: InputO
   }
 
   function go(move: Move): void {
-    const all = things()
+    const all = things().filter(({ options }) => !options.pointerOnly)
     if (!all.length) return
     const place = current ? all.indexOf(current) : -1
     byKey = true
@@ -355,6 +363,7 @@ export function createInput({ root, toStage, screen, setCursor, report }: InputO
       let awake = true
       const group: Group = {
         options,
+        get byKey() { return byKey },
         get awake() { return awake },
         set awake(value) {
           awake = value
@@ -425,6 +434,13 @@ export function createInput({ root, toStage, screen, setCursor, report }: InputO
       }
       if (press.key === ' ' && chosen) chosen.press()
       return commands.length > 0
+    },
+    scroll(pixels) {
+      const group = awakeGroups().find(({ options }) => options.scroll)
+      if (!group) return false
+      byKey = false
+      guard(() => group.options.scroll?.(toStage(0, pixels).y - toStage(0, 0).y))
+      return true
     },
     pointer: {
       move(x, y, touch = false) {

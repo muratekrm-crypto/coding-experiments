@@ -25,7 +25,7 @@ export const closeUpScene: SceneMaker = (context) => {
     const { x, y, width, height } = stage.view.visible
     const veil = root.addChild(new Graphics().rect(x - 40, y - 40, width + 80, height + 80).fill({ color: '#12070f', alpha: 0.78 }))
     // Any click, on the card or beside it, puts it back.
-    input.add(veil, { name: 'closeup', area: new Rectangle(x, y, width, height), press: close, inspect: close })
+    input.add(veil, { name: 'closeup', pointerOnly: true, area: new Rectangle(x, y, width, height), press: close, inspect: close })
 
     const slip = root.addChild(drawSlip(face))
     const card = root.addChild(new Card(context, face, 'close'))
