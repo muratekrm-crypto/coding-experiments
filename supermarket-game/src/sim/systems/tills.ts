@@ -200,7 +200,7 @@ interface ChangeInHand {
 
 /* ------------------------------------------------------------------ tills come and go with their counters */
 
-function createTill(id: number): TillState {
+export function createTill(id: number): TillState {
   return {
     id, operator: null, clerk: null, belt: [], divider: null, run: 0, visits: [], streak: { count: 0, tick: 0 }, served: -1000, returns: [],
   };

@@ -4,6 +4,7 @@
  */
 import type { Module } from './app';
 import { createSound } from './audio/module';
+import { createSaving } from './save/module';
 import { createInterface } from './ui/module';
 
 export const modules: Module[] = [
@@ -16,4 +17,7 @@ export const modules: Module[] = [
 
   // Interface: src/ui
   createInterface(),
+
+  // Saved shops: src/save. Last, so that everybody else has heard of the evening before it is written down.
+  createSaving(),
 ];

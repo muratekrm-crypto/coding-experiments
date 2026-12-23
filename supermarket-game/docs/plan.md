@@ -2,7 +2,7 @@
 
 Everything that has to be done, in order, with proof for each step. A new session can carry on from this file alone: read `brief.md`, then this file from the top, then continue with the first open task whose dependencies are done.
 
-**Now:** milestone 1, foundation. A01, A05, A09, A10, A13, A14 and A15 are done; A11 is merged and has a second round (people who wait too long, a sideways jump with prams). Running since 23 December 2026: A02, A06, A11, A12, A16 (till in old shops), B02, B13 (radio and music in the game), each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, B01 to B19, C01 to C19, D01 to D19, E01 to E18, F01 to F11, G01 to G14, H01 to H19, I01 to I15 and J01 to J17 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, E01 to E03 `E01-03.md`, E15 to E17 `E15-17.md`, F09 and F10 `F09-10.md`, G07 and G08 `G07-08.md`, G11 to G13 `G11-13.md`, H06 and H07 `H06-07.md`, H11 to I14 in pairs and threes, all of J in `J.md`, all reviews use `critic.md`). Those of milestones 2 to 9 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
+**Now:** milestone 1, foundation. A01, A05, A09, A10, A13, A14, A15 and A16 are done; A11 is merged and has a second round (people who wait too long, a sideways jump with prams). Running since 23 December 2026: A02, A06, A11, A12, B02, B13 (radio and music in the game), each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, B01 to B19, C01 to C19, D01 to D19, E01 to E18, F01 to F11, G01 to G14, H01 to H19, I01 to I15 and J01 to J17 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, E01 to E03 `E01-03.md`, E15 to E17 `E15-17.md`, F09 and F10 `F09-10.md`, G07 and G08 `G07-08.md`, G11 to G13 `G11-13.md`, H06 and H07 `H06-07.md`, H11 to I14 in pairs and threes, all of J in `J.md`, all reviews use `critic.md`). Those of milestones 2 to 9 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
 **Decided while building:** prices belong to products, not to slots (A01). Boxes show front and right side on their label picture and repeat them behind (`LabelArea` in `src/data/types.ts`). Whatever is ordered before going to bed arrives next morning, every day of the week (A10). A product id is brand + name.
 **Published build:** none yet. *(Artifact link, slug and version go here.)*
 
@@ -137,7 +137,7 @@ Level 4 · after: A01 · **done**
 **Check.** Each label is read correctly by an agent that sees it at the size it has at 2 m. Four brands side by side look like four companies. Sheets rebuild identically.
 
 #### A16 Saves
-Level 3 · after: A10 · **doing**
+Level 3 · after: A10 · **done**
 **Goal.** A shop that survives: codec, slots, header with picture, rolling backups, migrations, blocked storage, hot reload, golden saves.
 **Files.** `src/save/**`, `tests/save/**`, `tests/golden/**`.
 **Check.** Save, load, continue equals never having saved (state hash after a further day). A cut-off or damaged save falls back to the last good one and says so. Works with storage blocked.

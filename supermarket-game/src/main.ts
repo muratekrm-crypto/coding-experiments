@@ -4,10 +4,12 @@
  *   ?plan=1            the plan view for developers, see src/test/planview.ts
  *   ?test=1            no real time; a script plays through window.__sc
  *   &preset=slice      the situation to begin with, &seed=7 its seed
+ *   &keep=1            with test: a script that wants the saved shops of this browser, like a player
  */
 import './page.css';
 import { createApp, type Module, type Stage } from './app';
 import { modules as modulesOfTheGame } from './modules';
+import { beginPage } from './save/hot';
 import { browserStorage, createSettings } from './settings';
 import type { NewGame, Sim } from './sim/types';
 
@@ -56,11 +58,16 @@ async function start(): Promise<void> {
     ctx.test = createTestApi(app);
     window.__sc = ctx.test;
   }
-  const started = app.start().then(() => app.frame(0));
+  // Everything else is a situation to look at, and leaves the player's shops alone.
+  const isTheGame = !stage && !preset && !query.has('plan') && (!isTest || query.has('keep'));
+  const started = app
+    .start()
+    .then(() => (isTheGame ? ctx.save.goOn() : undefined))
+    .then(() => app.frame(0));
   if (ctx.test) ctx.test.ready = started;
   await started;
   if (!isTest) app.live(true);
 }
 
 // Not awaited: the parts loaded in start() may need code from this file, and would wait for its end for ever.
-void start();
+beginPage(() => void start());

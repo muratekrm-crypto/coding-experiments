@@ -27,7 +27,7 @@ supermarket-game/
     shared/            pure helpers: rng, hash, money, packing, grid, headings, calendar, text
     data/              content tables and their types; specs/*.json are also read by Blender; checks/ validates all of it
     sim/               types.ts (the contract), kernel.ts, state/ (what the state looks like), systems/ (the rules)
-    save/              codec, migrations, slots, backups
+    save/              ctx.save: codec, places, library of copies, migrations, fitting to new content
     game/              first person: input, camera, interaction, carrying, tools, physics of loose things
     render/            engine, look/, materials, lighting, shop, goods, people, street, fx, hands, overlay
     label/             label engine (Canvas 2D), used by the build and by the own-label studio
@@ -236,7 +236,7 @@ A visit goes through the stages `goods` (basket → belt → bag), `purse` (look
 ## 6. Presentation
 
 ```ts
-interface Ctx { sim; do(command); newGame(game); load(state); pause(reason); resume(reason); settings; log; root; test }
+interface Ctx { sim; do(command); newGame(game); load(state); pause(reason); resume(reason); settings; log; root; test }   // and ui, save, …
 interface Module {
   id: string;
   init?(ctx: Ctx): void | Promise<void>;       // one module after the other
@@ -312,7 +312,7 @@ Tested against the real viewer's own copy in December 2026:
 - Binary data therefore travels in `.wasm` files: a valid, empty WebAssembly module with the data in a custom section named `sc`. `art/kit/pack.py` and `tools/lib/pack.mjs` write them, `src/render/pack.ts` reads them.
 - Works: WebAssembly, module workers and blob workers, `eval`, IndexedDB, localStorage (both may still throw), Web Audio after a click, full screen, `requestPointerLock()` **without options** (with `unadjustedMovement` it can fail, so try that first and fall back). Clipboard and pointer lock may be refused: always catch, always have another way.
 - Blocked: other hosts, `alert`, `confirm`, `prompt`, `window.open`, downloads started by the page, service workers.
-- **A new build while the page is open:** the host loads the page again. What must not be lost goes through `window.claude?.hot?.snapshot(() => state)` (plain JSON, called just before), and the page starts with `window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {})`; `start` gets what the snapshot returned, or an empty object. IndexedDB and localStorage survive a new build in the same browser, but the host promises nothing: they may be missing, throw or be cleared.
+- **A new build while the page is open:** the host loads the page again. What must not be lost goes through `window.claude?.hot?.snapshot(() => state)` (plain JSON, called just before), and the page starts with `window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {})`; `start` gets what the snapshot returned, or an empty object. IndexedDB and localStorage survive a new build in the same browser, but the host promises nothing: they may be missing, throw or be cleared. `src/save/hot.ts` does this for the open shop.
 - All paths relative. Music streams through an audio element (a decoded two-minute piece costs 40 MB); short sounds are decoded once from packs.
 
 ## 9. Test mode
@@ -337,6 +337,7 @@ interface TestApi {
 ```
 
 - `src/test/api.ts` holds what works without pictures and sound. Modules bring the rest (`camera, look, weather, perf, sounds, aim`): declared in their own file, set on `ctx.test` in `init`.
+- `&keep=1` lets a script use the saved shops of the browser like a player: the page goes on with the last shop. Without it, shops are kept in memory only. `__sc.saves` is `ctx.save`.
 - Presets are named situations built through commands or data (`day1`, `slice`, `week2`, `full_shop`, later `week2_rush`, `night`), usable by every test, in Node through `startPreset()`.
 - `?plan=1` draws the shop from above with stock, people and what they see, without any 3D. Systems show their work as further layers (`src/test/plan/layers.ts`): `?plan=stock,money`. `?plan=plot` shows all rooms.
 - `tools/shot` takes pictures (stage or preset, camera, hour, size) and, with `--strip`, sheets of consecutive frames; it fails if the page complained. `tools/day` plays whole days through the API or with real mouse and keyboard only, `tools/bots` runs weeks without graphics and prints money, unlocks and problems, `tools/loudness` measures every sound, `tools/perf` checks budgets.
@@ -365,7 +366,34 @@ interface PointerDeal {
 
 ## 10. Saves
 
-One string per shop: a header (version, day, money, picture) and the compressed state. IndexedDB with localStorage as fallback, three rolling backups per slot, written in the evening, at every open hour and when the page is hidden. `migrations[n]` lifts version n to n + 1. For every published build one golden save stays in `tests/golden/`; a test loads each of them and plays a day. Never change the meaning of a stored field without a migration.
+One line of text per copy (`src/save/codec.ts`): checksum, a header that can be read alone (name, day, season, money, played time, picture, …) and the packed state. A copy is written whole, then the list of the shop names it, so an interruption leaves the old list and complete copies. Each of the five shops keeps its latest copy and three backups, one of them from the last evening. Written in the evening, at every open hour, after three quiet minutes, and when the page is hidden or closed.
+
+- **For others** there is `ctx.save` (`Saves` in `src/save/saves.ts`): `shops`, `current`, `last`, `repaired` to watch; `begin, load, now, rename, remove, exportText, importText` to do. None of them throws; those that can fail say `{ ok: false, reason }`, and `REASONS` in `words.ts` has the sentences. As long as there is no start screen, `main.ts` calls `goOn()`; a start screen calls `comeBack()` first and shows itself only if that is false. The renderer hands its small picture to `setPicture()`.
+- **A world that did not come from `begin` or `load`** (presets, stages, `ctx.newGame`) belongs to no shop and is never saved.
+- **Speed.** Only `JSON.stringify` sees the state, in one go between two ticks. Packing works on that text in portions and lets the page draw in between. The state must stay small enough for that one step: `tests/save/year.test.ts` holds it to 4 ms.
+- **The last moment.** On `visibilitychange` and `pagehide` the state goes, unpacked, into localStorage, which is done before the call returns. Without it, IndexedDB is asked with an explicit `commit()`; without that the browser drops the transaction of a page that goes away.
+- **Places** (`src/save/places`): IndexedDB, localStorage, memory. All are read, the first that works is written. A place with `role: 'copy'` gets everything besides, in records as small as it wants (`most`), and nobody waits for it.
+- **Damage.** A copy with a wrong checksum, or one this build cannot live with, is skipped for the next older one, and the player is told once. A shop of a newer build is left alone.
+- **Two pages with the same shop.** Before a copy is written, the list is read again. If another page has written more than its last moment there since we opened the shop, ours becomes a shop of its own ("Corner shop 2") and the player is told; that may make six. A page on which somebody only had a look gives way: what it wrote on leaving never passes for the latest copy.
+- `−0` is saved as `0`, and `undefined` not at all: a rule must not depend on either.
+
+### 10.1 How to change the state
+
+Until the first golden save is in `tests/golden/`, nothing: change what you like. From then on:
+
+| You | Then |
+| --- | --- |
+| add a system with a branch of its own | nothing. An old shop has it set up when it is loaded; its `init` must cope with a shop in the middle of its life |
+| add a field to something that exists, rename one, change its type, unit or meaning | raise `STATE_VERSION` in `src/sim/kernel.ts` and add the step to `src/save/migrations.ts`, once for each published build, not for each change: as long as no golden save has the new version, extend the last step |
+| take a product, a piece or a finish out of `src/data` | name what takes its place in `src/save/retired.ts`. The id is never used again |
+| change a till, or take the till from a counter | nothing. Goods that are gone leave belt, bag and basket, the money on the tray goes back into the purse and the sum is asked for again; a counter without a till sends its customers away (`fitTills`) |
+| make a board lower, a carton smaller, let goods go off | nothing. `src/save/fit.ts` sends back what no longer fits, at cost. A piece never gets another footprint: that is a new piece |
+| keep ids of products or furniture in a branch of your own | add a function to `parts` in `fit.ts` that copes with an id that is gone |
+| add something to the state that the golden shop does not have | let it happen in `tests/golden/play.ts` |
+
+`tests/golden/golden.test.ts` opens every golden save, compares its fields with those of a shop from today, names each one that is missing or of another type, and plays a day, after which nobody may stand at a till any more. It cannot see a field that only changed its *meaning*: that one is up to you.
+
+**On publishing,** run `node tests/golden/make.mjs` and commit the file. A golden save and a published migration are never changed again.
 
 ## 11. Checks everybody runs
 
