@@ -28,19 +28,38 @@ export function dice(k: number): number {
   return (x ^ (x >>> 16)) >>> 0;
 }
 
-/** Nobody stands exactly in line: how far they are off their place (in cells), and how much room they take. */
-export const JITTER = 0.23;
-export const GIRTH = 0.09;
+/** Nobody stands exactly in line: how far they are off their place (in cells), and how much room they take. Never so far that two meet. */
+export const JITTER = 0.27;
+export const GIRTH = 0.08;
 /** Heads are round on top and bend over the chins of those behind: how much. */
 export const DOME = 0.3;
 /** People keep off the wall: at the wall by `HOLD` cells, fading over `FADE`. */
 export const HOLD = 0.42;
 export const FADE = 0.62;
 
-export const jitterX = (d: number): number => ((d & 1023) / 511.5 - 1) * JITTER;
-export const jitterY = (d: number): number => (((d >>> 10) & 1023) / 511.5 - 1) * JITTER;
+const cap = (d: number): number => JITTER * (1 - 0.25 * (((d & 1023) / 511.5 - 1) ** 2 + (((d >>> 10) & 1023) / 511.5 - 1) ** 2));
+export const jitterX = (d: number): number => ((d & 1023) / 511.5 - 1) * cap(d);
+export const jitterY = (d: number): number => (((d >>> 10) & 1023) / 511.5 - 1) * cap(d);
 /** Added to the square of the radius, in cells². */
 export const girthOf = (d: number): number => (((d >>> 20) & 255) / 127.5 - 1) * GIRTH;
+
+/**
+ * And the lines themselves are bent, or one would see them as ruled diagonals through the bus: everybody is moved by a slow wave
+ * over their neighbourhood, which also gives some more room than others. `c` and `r` count cells from the cab and from the roof;
+ * `[c, r, phase, how far]`, two waves for each direction. Together they stay flat enough that nobody overtakes anybody.
+ */
+export const WAVES = [[1.13, 0.71, 0.4, 0.16], [-1.05, 2.55, 2.1, 0.115], [0.83, -1.21, 1.7, 0.16], [2.6, 0.9, 4.4, 0.115]] as const;
+/** Along the walls people stand in line: the waves begin so many cells from them. */
+export const CALM = 1.8;
+const off = (d: number): number => (d <= 0 ? 0 : d >= CALM ? 1 : d / CALM);
+
+/** How far the wave carries whoever belongs at (c, r), in a bus of `cs` × `rs` cells. In cells. */
+export function sway(c: number, r: number, cs: number, rs: number, o: { x: number; y: number }): void {
+  const [a, b, d, e] = WAVES;
+  const u = off(Math.min(c, cs - c)) * off(Math.min(r, rs - r));
+  o.x = u * (a[3] * Math.sin(a[0] * c + a[1] * r + a[2]) + b[3] * Math.sin(b[0] * c + b[1] * r + b[2]));
+  o.y = u * (d[3] * Math.sin(d[0] * c + d[1] * r + d[2]) + e[3] * Math.sin(e[0] * c + e[1] * r + e[2]));
+}
 
 const FIB: number[] = [0, 1];
 while (FIB.length < 34) FIB.push(FIB[FIB.length - 1]! + FIB[FIB.length - 2]!);

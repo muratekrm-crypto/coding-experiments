@@ -6,11 +6,20 @@ import { BUTTER, DEEP, INK, MINT, mix, PAPER, PINK, ROW_INK, SUNFLOWER, TOMATO, 
 export const COAT = mix(INK, PINK, 0.2);
 const BIRD = mix(TURQUOISE, mix(INK, PAPER, 0.4), 0.55);
 
+type Box = readonly [number, number, number, number];
+const adder = (at: PicAtlas<string>) => (name: string, box: Box, draw: (o: Hand) => void, scale = 1.5): void => at.add(name, box, (p) => draw(new Hand(p, INK, 5, 0.6)), scale);
+
 /** Animals, washing and steam. Joints are where `life.ts` expects them. Everybody looks to the right. */
 export function paintAnimals(at: PicAtlas<string>): void {
-  const S = 1.5;
-  const W = 5;
-  const add = (name: string, box: readonly [number, number, number, number], draw: (o: Hand) => void, scale = S): void => at.add(name, box, (p) => draw(new Hand(p, INK, W, 0.6)), scale);
+  paintCat(at);
+  paintPigeons(at);
+  paintWash(at);
+  paintPuffs(at, ROW_INK);
+}
+
+/** The cat is the same in every act: nobody knows how it gets there first. */
+export function paintCat(at: PicAtlas<string>): void {
+  const add = adder(at);
   const shine = mix(COAT, PINK, 0.4);
 
   // Sitting. Origin: between the paws on the ground. The head sits at (8, -84).
@@ -49,7 +58,10 @@ export function paintAnimals(at: PicAtlas<string>): void {
   });
   add('cat_shut', [-22, -8, 22, 8], (o) => { for (const s of [-1, 1]) o.line([s * 13 - 8, -2, s * 13, 3, s * 13 + 8, -2], 3.4, [0.5, 0.5], PAPER); });
   add('cat_tongue', [-8, -4, 8, 12], (o) => void o.block([-5, 0, 5, 0, 4, 8, -4, 8], PINK, { w: 2.6, shade: 0 }));
+}
 
+function paintPigeons(at: PicAtlas<string>): void {
+  const add = adder(at);
   // A pigeon, 50 long, feet at the origin; and its body in the air.
   const bird = (o: Hand, head: readonly [number, number], dy: number): void => {
     o.block([-38, -17 + dy, -22, -24 + dy, -8, -33 + dy, 8, -34 + dy, 19, -24 + dy, 16, -11 + dy, 2, -5 + dy, -14, -8 + dy, -38, -10 + dy], BIRD, { w: 4.4, shade: 0.5 });
@@ -75,9 +87,11 @@ export function paintAnimals(at: PicAtlas<string>): void {
     o.block([10, 2, 14, -18, 4, -46, -4, -48, -10, -38, -16, -36, -18, -24, -24, -20, -20, -8, -10, 4], mix(BIRD, PAPER, 0.35), { w: 4.2, shade: 0.35 }).line([-6, -34, 0, -10], 2.6, [0.4, 0.6]).line([-14, -22, -4, -4], 2.6, [0.4, 0.6]);
   });
   add('feather', [-12, -18, 12, 18], (o) => void o.block([0, -14, 7, -4, 3, 10, 0, 15, -6, 4, -6, -6], mix(BIRD, PAPER, 0.5), { w: 2.8, shade: 0 }).line([0, -10, 0, 14], 1.8));
+}
 
-  // Washing, hung from y = 0. In the lighter ink of the houses.
-  const wash = (name: string, box: readonly [number, number, number, number], draw: (o: Hand) => void): void => at.add(name, box, (p) => draw(new Hand(p, ROW_INK, 4, 0.6)), 1.2);
+/** Washing, hung from y = 0. In the lighter ink of the houses. */
+function paintWash(at: PicAtlas<string>): void {
+  const wash = (name: string, box: Box, draw: (o: Hand) => void): void => at.add(name, box, (p) => draw(new Hand(p, ROW_INK, 4, 0.6)), 1.2);
   const pegs = (o: Hand, ...xs: number[]): void => xs.forEach((x) => void o.box(x - 2.5, -5, 5, 12, SUNFLOWER, { w: 2, shade: 0, slip: 0 }));
   wash('w_shirt', [-36, -8, 36, 66], (o) => {
     o.block([-14, 1, -32, 12, -32, 12, -27, 29, -27, 29, -17, 24, -17, 24, -18, 58, -18, 58, 18, 58, 18, 58, 17, 24, 17, 24, 27, 29, 27, 29, 32, 12, 32, 12, 14, 1, 0, 7], PAPER, { shade: 0.35 }).line([0, 8, 0, 56], 2).line([-7, 34, -7, 42], 2).flat(ell(0, 22, 1.8), ROW_INK).flat(ell(0, 38, 1.8), ROW_INK);
@@ -102,9 +116,13 @@ export function paintAnimals(at: PicAtlas<string>): void {
     for (let i = 0; i < 6; i++) o.flat(ell(-16 + (i % 3) * 16, 10 + Math.floor(i / 3) * 11, 3), TOMATO);
     pegs(o, -20, 20);
   });
+}
+
+/** Steam and smoke, in the ink of the layer it rises in. */
+export function paintPuffs(at: PicAtlas<string>, ink: number): void {
   for (const [i, seed] of [4, 9].entries()) {
     at.add(`puff${i}`, [-34, -30, 34, 30], (p) => {
-      const o = new Hand(p, ROW_INK, 4, 0.4);
+      const o = new Hand(p, ink, 4, 0.4);
       const s = lumps(0, 0, 26, 21, 7, seed, 0.16);
       o.block(s, PAPER, { shade: 0.35 }).line([-12, -4, -4, -11, 4, -5], 2.4, [0.4, 0.3]);
     }, 1.1);

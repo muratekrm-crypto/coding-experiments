@@ -7,10 +7,11 @@ import type { Look, Piece } from '../people/look.ts';
 import { COLS, NC, NODES, NR, ROWS } from './floor.ts';
 import { Flesh, type Knead } from './flesh.ts';
 import { BEAN, BUBBLE, digHole, HOLE, MAX_HOLES } from './holes.ts';
-import { lookOf, LOOKS, looks } from './looks.ts';
+import { LOOKS, looks, rowOf } from './looks.ts';
 import { Net, STRIDE, type Hit } from './net.ts';
 import { heightBits, heightOf } from './order.ts';
-import { teams, TEAMS_H, TEAMS_W } from './teams.ts';
+import { paintGiants, PICTURES, SHAPE, SHEET, type Drawings } from './giants.ts';
+import { showFor, shownBy, type Show } from './show.ts';
 import { EXTRAS, fragment, MOUTHS, TEXELS, VERTEX } from './shader.ts';
 
 export interface Bubble {
@@ -49,7 +50,7 @@ export interface CrowdFrame {
 export interface CrowdOpts {
   /** 2 = everything (default); 1 and 0 draw noses, mouths and halftone only on larger faces, and tiny people more simply. */
   quality?: number;
-  /** Shade of the whole crowd towards the floor, 0..1. Default 0.5. */
+  /** Shade of the whole crowd towards the floor, 0..1. Default 0.35. */
   form?: number;
 }
 
@@ -63,7 +64,6 @@ const smooth = (a: number, b: number, x: number): number => {
 
 interface Table {
   source: BufferImageSource;
-  teams: BufferImageSource;
   cells: Float32Array;
   unit: [number, number];
 }
@@ -160,12 +160,37 @@ function table(): Table {
     source: new BufferImageSource({
       resource: data, width: TEXELS, height: LOOKS, format: 'rgba32float', alphaMode: 'no-premultiply-alpha', scaleMode: 'nearest', autoGenerateMipmaps: false,
     }),
-    teams: new BufferImageSource({
-      resource: teams(), width: TEAMS_W, height: TEAMS_H, format: 'rgba8unorm', alphaMode: 'no-premultiply-alpha', scaleMode: 'nearest', autoGenerateMipmaps: false,
-    }),
   };
   return shared;
 }
+
+/** The pictures of giants for buses of one shape: 0 = `SHAPE`, each step up is half as wide again. */
+interface Sheet {
+  px: Uint8Array;
+  source: BufferImageSource;
+  /** What is left to paint; null = it is ready. */
+  work: Iterator<void> | null;
+}
+const sheets = new Map<number, Sheet>();
+const STEP = Math.log(1.35);
+function sheetFor(step: number): Sheet {
+  let s = sheets.get(step);
+  if (!s) {
+    const { atlas, source } = peopleAtlas();
+    const drawings: Drawings = { px: source.resource as Uint8Array, width: source.width, height: source.height, cell: (n) => atlas.get(n) };
+    const px = new Uint8Array(SHEET * SHEET * 4);
+    s = {
+      px, work: paintGiants(px, drawings, SHAPE * Math.exp(step * STEP)),
+      source: new BufferImageSource({
+        resource: px, width: SHEET, height: SHEET, format: 'rgba8unorm', alphaMode: 'no-premultiply-alpha', scaleMode: 'linear', addressMode: 'clamp-to-edge', autoGenerateMipmaps: true,
+      }),
+    };
+    sheets.set(step, s);
+  }
+  return s;
+}
+/** Milliseconds per frame for painting them, while nobody needs them yet. */
+const PAINT = 1.5;
 
 /**
  * Any number of people in one bus, from 1 to a million, in one draw call: every person is one cell with a cap, a face and a
@@ -186,6 +211,8 @@ export class CrowdView {
   bubbles: Bubble[] = [];
   quality: number;
   form: number;
+  /** Pixels of the screen per design unit: how large people look, not how finely they are drawn. */
+  density = 1;
   /** Colours every person by their number instead (id + 1 as red + 256 green + 65536 blue): for counting in the picture. */
   debug: false | 'number' | 'scramble' = false;
 
@@ -202,17 +229,31 @@ export class CrowdView {
   private readonly uniforms: UniformGroup;
   private readonly unit: number;
   private readonly last: number[] = [];
+  private readonly grid = new Float32Array(4);
+  private readonly shown = new Float32Array(4);
+  private readonly show: Show = { which: 0, next: 0, share: 0 };
+  private step = 0;
+  /** The sheet on view, and the next one while it is being painted. */
+  private sheet: Sheet | null = null;
+  private coming: Sheet | null = null;
+  /** How many of those who hold a picture up still do, while it is changed for one that fits a new shape of the bus. */
+  private lift = 1;
+  private door: 'left' | 'right' = 'left';
   private laidFor = 0;
   private aboard = -1;
   private time = 0;
   private lean = 0;
+  /** Where the last shove came from, and how much it still matters. */
+  private shoveX = 0;
+  private shoveY = 0;
+  private startled = 0;
   private lookX = 0;
   private lookY = 0;
 
   constructor(opts: CrowdOpts = {}) {
     this.quality = opts.quality ?? 2;
-    this.form = opts.form ?? 0.5;
-    const { source, teams: map, cells, unit } = table();
+    this.form = opts.form ?? 0.35;
+    const { source, cells, unit } = table();
     const atlas = peopleAtlas().source;
     this.unit = unit[0] * atlas.width;
     this.feelSource = new BufferImageSource({
@@ -240,10 +281,13 @@ export class CrowdView {
       uLook: { value: this.look, type: 'vec4<f32>' },
       uUnit: { value: new Float32Array(unit), type: 'vec2<f32>' },
       uForm: { value: this.shade, type: 'vec4<f32>' },
+      uGrid: { value: this.grid, type: 'vec4<f32>' },
+      uPics: { value: new Float32Array(PICTURES.flatMap(({ at }) => at.map((v) => v / SHEET))), type: 'vec4<f32>', size: PICTURES.length },
+      uShow: { value: this.shown, type: 'vec4<f32>' },
     });
     const shader = Shader.from({
       gl: { vertex: VERTEX, fragment: fragment(cells.length / 4), name: 'crowd' },
-      resources: { uAtlas: atlas, uNoise: noiseTexture(), uLooks: source, uFeel: this.feelSource, uTeams: map, crowdUniforms: this.uniforms },
+      resources: { uAtlas: atlas, uNoise: noiseTexture(), uLooks: source, uFeel: this.feelSource, uGiants: noiseTexture(), crowdUniforms: this.uniforms },
     });
     this.view = new PrintMesh({ geometry, shader, label: 'crowd' });
   }
@@ -259,6 +303,10 @@ export class CrowdView {
   /** A shove at (x, y): speed in units/s for whoever stands there, fading over `r`. */
   impulse(x: number, y: number, fx: number, fy: number, r = 70): void {
     this.flesh.impulse(x, y, fx, fy, r);
+    // Everybody turns round to see who that was.
+    this.shoveX = x;
+    this.shoveY = y;
+    this.startled = Math.max(this.startled, Math.min(1, Math.hypot(fx, fy) / 1200));
   }
 
   /** Real beans in front of the crowd. The cells give way around them. Call it before `update`; they stay until the next call. */
@@ -302,7 +350,8 @@ export class CrowdView {
     const cell = Math.sqrt(floor.area / n);
     net.lay(Math.min(1.3, cell * 0.06) * smooth(0.6, 1, strain), this.time, f.wave ?? null);
     this.dig();
-    this.sense(strain, breath, f);
+    this.sense(strain, breath, f, dt);
+    this.hang(n, f.door ?? 'left', dt);
     const total = Math.ceil(n - 1e-9);
     net.ref = f.focus ? Math.max(0, this.at(f.focus.x, f.focus.y).id) : total >> 1;
     net.write(this.feel);
@@ -322,15 +371,20 @@ export class CrowdView {
     this.air[1] = strain;
     this.air[2] = this.time;
     this.air[3] = this.unit;
+    this.grid[0] = net.cols;
+    this.grid[1] = net.rows;
+    this.grid[2] = this.density;
     const k = 1 - Math.pow(2, -dt / 0.07);
-    if (f.lookAt) {
+    this.startled = Math.max(0, this.startled - dt / 1.1);
+    const to = f.lookAt ?? (this.startled > 0 ? { x: this.shoveX, y: this.shoveY } : null);
+    if (to) {
       const jump = this.look[2]! < 0.05 ? 1 : k;
-      this.lookX += (f.lookAt.x - this.lookX) * jump;
-      this.lookY += (f.lookAt.y - this.lookY) * jump;
+      this.lookX += (to.x - this.lookX) * jump;
+      this.lookY += (to.y - this.lookY) * jump;
     }
     this.look[0] = this.lookX;
     this.look[1] = this.lookY;
-    this.look[2]! += ((f.lookAt ? (f.look ?? 1) : 0) - this.look[2]!) * k;
+    this.look[2]! += ((f.lookAt ? (f.look ?? 1) : Math.min(0.85, this.startled * 1.5)) - this.look[2]!) * k;
     this.look[3] = this.quality;
     this.lean += (Math.max(-0.35, Math.min(0.35, -(f.ax ?? 0) / 5000)) - this.lean) * k;
     this.shade[0] = (floor.hi - floor.lo) * 0.075;
@@ -339,6 +393,40 @@ export class CrowdView {
     this.uniforms.update();
     const { x0, y0, x1, y1 } = floor.box;
     this.view.area.set(x0, y0, x1, y1);
+  }
+
+  /** The picture of giants: which one, how far the next one has come. Painted a little in every frame, or at once if it is wanted now. */
+  private hang(n: number, door: 'left' | 'right', dt: number): void {
+    const { floor } = this.net;
+    const { show, shown } = this;
+    this.door = door;
+    showFor(n, show);
+    const wide = Math.log((floor.hi - floor.lo) ** 2 / floor.area / SHAPE) / STEP;
+    if (!this.sheet || Math.abs(wide - this.step) > 0.65) {
+      this.step = Math.round(wide);
+      this.coming = sheetFor(this.step);
+    }
+    const { coming } = this;
+    if (coming) {
+      const till = this.sheet || show.share <= 0 ? performance.now() + PAINT : Infinity;
+      while (coming.work && performance.now() < till) if (coming.work.next().done) coming.work = null;
+      // Another picture under their very noses would be a jump: they lower the old one first, one after the other.
+      if (!coming.work && (this.sheet === coming || show.share * this.lift <= 0 || !this.sheet)) {
+        if (this.sheet !== coming) {
+          coming.source.update();
+          this.view.shader!.resources.uGiants = coming.source;
+        }
+        this.sheet = coming;
+        this.coming = null;
+      }
+    }
+    const down = this.coming && !this.coming.work;
+    this.lift = Math.max(0, Math.min(1, this.lift + (down ? -dt : dt) / 0.7));
+    show.share *= this.lift;
+    shown[0] = show.which;
+    shown[1] = show.next;
+    shown[2] = this.sheet ? show.share : 0;
+    shown[3] = door === 'left' ? 1 : 0;
   }
 
   private changed(outline: ArrayLike<number>): boolean {
@@ -374,12 +462,14 @@ export class CrowdView {
   }
 
   /** What is felt where: pressure, relief beside a bubble, and the wave of the stadium. By node, and as a map for the faces. */
-  private sense(strain: number, breath: number, f: CrowdFrame): void {
+  private sense(strain: number, breath: number, f: CrowdFrame, dt: number): void {
     const { feel, feelMap, net } = this;
     const { floor, px, py } = net;
     const { rx, ry, s } = floor;
-    const base = this.shade[3] = 0.14 + 0.66 * strain + 0.06 * breath * (0.4 + strain);
+    const base = 0.14 + 0.66 * strain + 0.06 * breath * (0.4 + strain);
     const wide = floor.hi - floor.lo;
+    // It hits them at once, and they need a moment to get over it.
+    const relax = 1 - Math.pow(2, -dt / 0.17);
     const wave = f.wave && f.wave.high > 0 ? f.wave : null;
     for (let j = 0; j < NR; j++) {
       for (let i = 1; i < COLS; i++) {
@@ -391,7 +481,8 @@ export class CrowdView {
         const ex = (px[o + r]! - px[o - l]!) / (rx[o + r]! - rx[o - l]!) - 1;
         const ey = (py[o + d]! - py[o - u]!) / (ry[o + d]! - ry[o - u]!) - 1;
         const q = o * 4;
-        feel[q] = Math.max(0, Math.min(1, base - 2.2 * (ex + ey)));
+        const press = Math.max(0, Math.min(1, base - 2.4 * (ex + ey)));
+        feel[q] = press > feel[q]! || dt <= 0 ? press : feel[q]! + (press - feel[q]!) * relax;
         feel[q + 1] = 0;
         feel[q + 2] = wave ? wave.high * smooth(0.075, 0.02, Math.abs((px[o]! - floor.lo) / wide - wave.at)) : 0;
       }
@@ -425,6 +516,11 @@ export class CrowdView {
 
   // ----------------------------------------------------------------------------------------------------------------- questions
 
+  /** The sheet of giants as it is painted now, RGBA: for the lab. */
+  picture(): Uint8Array {
+    return this.sheet?.px ?? new Uint8Array(4);
+  }
+
   /** People in the picture now, whoever is just squeezing in included. A cell for each number below this, and no others: see `Net.census`. */
   countDrawn(): number {
     return this.aboard > 0 ? Math.ceil(this.aboard - 1e-9) : 0;
@@ -442,9 +538,18 @@ export class CrowdView {
     return this.net.place(id, { x: 0, y: 0, size: 0 });
   }
 
-  /** How they look: the same person as a bean. */
+  /** How they look: the same person as a bean, in the hat they hold up now. */
   lookOf(id: number): Look {
-    return lookOf(id);
+    const look = looks()[rowOf(id)]!;
+    const c = this.sheet && look.hat && this.shown[2]! > 0 ? shownBy(this.sheet.px, id, this.net.n, this.door, this.show) : -1;
+    return c < 0 ? look : { ...look, hat: { cell: look.hat!.cell, a: c, b: mix(c, PAPER, 0.4) } };
+  }
+
+  /** The pressure that a person at (s, t) feels, 0..1. */
+  private pressAt(s: number, t: number): number {
+    const i = Math.min(FX - 1, Math.floor(s * FX));
+    const j = Math.min(FY - 1, Math.floor(t * FY));
+    return this.feelMap[(j * FX + i) * 4]! / 255;
   }
 
   /** Person `id` as a pose for `PeopleView`: a bean of exactly this shape can take over from the cell, or the cell from it. */
@@ -455,13 +560,15 @@ export class CrowdView {
     out.x = p.x;
     out.y = p.y;
     out.rest = p.size * 0.545;
+    const press = this.pressAt(near.s, near.t);
+    const line = p.size * 0.018;
     for (let i = 0; i < RAYS; i++) {
       const a = (i / RAYS) * Math.PI * 2;
       const [c, s] = [Math.cos(a), Math.sin(a)];
       let r = p.size * 0.1;
       // Walk outwards by as much as is certainly still theirs.
       for (let k = 0; k < 7; k++) {
-        const h = net.at(p.x + c * r, p.y + s * r, hit, near);
+        const h = net.at(p.x + c * r, p.y + s * r, hit, near, press);
         if (h.id !== id) {
           r *= 0.9;
           break;
@@ -470,7 +577,7 @@ export class CrowdView {
         r += go;
         if (go < p.size * 0.015) break;
       }
-      out.ray[i] = Math.min(r, p.size * 0.95);
+      out.ray[i] = Math.min(r, p.size * 0.95) - line;
     }
     return out;
   }

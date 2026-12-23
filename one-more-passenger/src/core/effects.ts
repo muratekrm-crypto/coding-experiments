@@ -84,7 +84,7 @@ export interface Rule<E> {
   who?(e: E): string;
   /** This one is not taken along unless the player asks for them. */
   stays?(e: E, party: Party): boolean;
-  /** So many more go in with a shove, after pressing for so long. */
+  /** So many more hang on to whoever is shoved, after pressing for so long. */
   along?(e: E, own: Own, w: World, bus: Bus, held: number): number;
   /** What one sees of it. */
   tell?(e: E, own: Own, w: World, bus: Bus): Partial<Glance>;

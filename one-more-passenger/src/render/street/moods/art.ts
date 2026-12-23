@@ -242,9 +242,12 @@ function people(add: Add): void {
     }
   });
   // What the bet is: so many more, and it doubles.
-  add('bet', [-96, -150, 96, 10], (o) => {
+  for (const twice of [false, true]) add(twice ? 'bet_twice' : 'bet', [-106, -218, 106, 10], (o) => {
     o.line([0, 6, 0, -40], 12, [1, 1]).line([0, 6, 0, -40], 5.4, [1, 1], WOOD);
-    o.board(-86, -142, 172, 108, PLUM, { r: 12, w: 6 }).p.line(plate(-76, -132, 152, 88, 8), 3, { closed: true, color: SUNFLOWER });
+    o.board(-96, -210, 192, 176, PLUM, { r: 12, w: 6 }).flat(plate(-86, -116, 172, 72, 8), SUNFLOWER).p.line(plate(-86, -200, 172, 156, 8), 3, { closed: true, color: SUNFLOWER });
+    // What it brings: some coins at first, then twice as much each time.
+    if (twice) o.text('×2', 0, -58, 74, 150, TOMATO, { shadow: 4 });
+    else for (const [x, y] of [[-34, -66], [0, -66], [34, -66], [-17, -84], [17, -84], [0, -101]] as const) o.block(ell(x, y, 21, 12), GOLD, { w: 4, shade: 0.4 }).p.line(ell(x, y - 1, 12, 6), 2, { closed: true, color: mix(TOMATO, INK, 0.2) });
   });
   add('gold_tooth', [-12, -10, 12, 14], (o) => void o.block(quad(-7, -5, 14, 14), GOLD, { w: 3.6, shade: 0.3 }));
   add('glint', [-34, -34, 34, 34], (o) => void o.block([0, -30, 0, -30, 5, -5, 30, 0, 30, 0, 5, 5, 0, 30, 0, 30, -5, 5, -30, 0, -30, 0, -5, -5], PAPER, { w: 3.6, shade: 0 }));
@@ -288,7 +291,9 @@ export const FIGURES = '0123456789.,KMB×+';
 export const FIGURE_WIDTH: Readonly<Record<string, number>> = { '1': 33, '.': 21, ',': 21, M: 66, K: 54, '×': 44, '+': 44 };
 
 function signs(add: Add): void {
-  for (const c of FIGURES) add(`d${c}`, [-6, -84, 72, 22], (o) => void o.p.text(c, 32, 0, 92, PAPER, { outline: 13, slip: 0 }));
+  // The edges are pictures of their own: they lie under all figures of a number.
+  for (const c of FIGURES) add(`d${c}`, [-6, -84, 72, 22], (o) => void o.p.text(c, 32, 0, 92, PAPER, { slip: 0 }));
+  for (const c of FIGURES) add(`e${c}`, [-14, -92, 80, 30], (o) => void o.p.text(c, 32, 0, 92, INK, { outline: 13, slip: 0 }));
   // Honks, as they are written here.
   for (const [name, text, color] of [['dut', 'DÜÜT!', TOMATO], ['daat', 'DAAAT!', DEEP], ['bip', 'Bİ-BİP!', PLUM]] as const) {
     add(name, [-150, -78, 150, 78], (o) => {
@@ -307,20 +312,25 @@ function signs(add: Add): void {
     o.block(poly(-30, 16, 2, 16, -34, 44), PAPER, { w: 4.4, shade: 0 }).flat(s, PAPER).edge(s, 4.4).flat(poly(-26, 10, -2, 10, -26, 28), PAPER);
     o.text(MY_STOP, 0, 6, 34, 170, INK, { font: 'Tabela Text' });
   });
-  // The names, on a painted board that swings in.
+  // The names, on a painted board that swings in; and on a plank below it what to do there.
   const FIELD = [TOMATO, TURQUOISE, PINK, SUNFLOWER, TURQUOISE, SUNFLOWER, PLUM, PAPER, PINK] as const;
   MOODS.filter((m) => m.name !== '').forEach((m, i) => {
     const color = FIELD[i % FIELD.length]!;
     const dark = color === TOMATO || color === TURQUOISE || color === PLUM;
-    const wide = Math.min(620, 90 + m.name.length * 40);
-    add(`name_${m.id}`, [-wide / 2 - 14, -92, wide / 2 + 14, 74], (o) => {
-      for (const s of [-1, 1]) o.line([s * wide * 0.36, -90, s * wide * 0.36, -50], 5, [1, 1]);
+    const wide = nameWidth(m);
+    const plank = Math.min(wide - 30, 60 + m.about.length * 21);
+    add(`name_${m.id}`, [-wide / 2 - 14, -92, wide / 2 + 14, 142], (o) => {
+      for (const s of [-1, 1]) o.line([s * wide * 0.36, -90, s * wide * 0.36, -50], 5, [1, 1]).line([s * plank * 0.4, 56, s * plank * 0.4, 82], 5, [1, 1]);
+      o.board(-plank / 2, 78, plank, 56, PAPER, { r: 10, w: 5.4, shade: 0.25 }).text(m.about, 0, 118, 38, plank - 34, INK, { font: 'Tabela Text' });
       o.board(-wide / 2, -54, wide, 116, color, { r: 18, w: 7, shade: 0.35 });
       o.p.line(plate(-wide / 2 + 12, -42, wide - 24, 92, 12), 3, { closed: true, color: dark ? SUNFLOWER : TOMATO });
       o.text(m.name, 0, 30, 82, wide - 56, dark ? PAPER : TOMATO, { shadow: 5 });
     }, 0.95);
   });
 }
+
+/** Of the board with the name of a stop. */
+export const nameWidth = (m: { name: string; about: string }): number => Math.min(660, Math.max(90 + m.name.length * 40, 90 + m.about.length * 21));
 
 type Box = readonly [number, number, number, number];
 type Add = (name: string, box: Box, draw: (o: Hand) => void, scale?: number) => void;

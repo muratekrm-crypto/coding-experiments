@@ -74,6 +74,7 @@ export default async (page, h) => {
   console.log(`${BOT} ${SEED}: ${s.game.best} aboard after ${((s.game.time - start) / 60).toFixed(1)} min of game in ${((performance.now() - from) / 1000).toFixed(0)} s; ${s.game.trips} trips, ${s.game.bursts} bursts, ${s.game.perfect}/${s.game.good}/${s.game.dull}`);
   console.log(`${pilot.commands} commands, ${pilot.refused} refused: ${pilot.log.join(' | ')}`);
   expect(pilot.refused < pilot.commands * 0.03, 'the view does what the hand wants');
-  const [a, b] = [rows[Math.min(2, rows.length - 1)], rows.at(-1)];
+  // About seven nodes belong to each sound that is heard in this very moment.
+  const [a, b] = [rows[Math.min(2, rows.length - 1)], rows.at(-1)].map((r) => ({ ...r, nodes: Math.max(0, r.nodes - 7 * r.voices) }));
   for (const [k, most] of [['things', 1.5], ['textures', 1.3], ['nodes', 2.5], ['heap', 1.6]]) expect(b[k] <= Math.max(a[k] * most, 60), `no more and more ${k}: ${a[k]} -> ${b[k]}`);
 };

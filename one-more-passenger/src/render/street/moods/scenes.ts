@@ -212,7 +212,13 @@ class Photo implements Scene {
   private n = 0;
 
   pot(f: MoodFrame): Point {
-    return { x: f.left + 480 * f.u + f.slide, y: f.ground - 520 * f.u };
+    // Beside the number, on the side where there is room.
+    const { x } = this.board(f);
+    return { x: x + (x + 270 * f.u < f.door.x + f.slide ? 198 : -190) * f.u, y: f.ground - 600 * f.u };
+  }
+  /** Above the words of praise at the door, and beside the bus however long it is. */
+  board(f: MoodFrame): Point {
+    return { x: Math.min(f.left + 412 * f.u, f.door.x - 140 * f.u) + f.slide, y: f.ground - 640 * f.u };
   }
   draw(f: MoodFrame, b: Brushes): void {
     const { u } = f;
@@ -231,9 +237,9 @@ class Photo implements Scene {
     const wobble = 0.012 * Math.sin(b.time * 1.7) + (near ? 0.012 * Math.sin(b.time * 9) : 0);
     b.under.pic(b.pic['ladder']!, { x, y, rot: wobble, sx: u });
     // The number hangs from a stick that is tied to the ladder.
-    const [sx, sy] = [x + 262 * u, y - 452 * u];
-    b.under.ribbon([x - 18 * u, y - 250 * u, x + 110 * u, y - 440 * u, sx + 6 * u, sy - 30 * u], 5.5 * u, 0x2b1638);
-    b.under.ribbon([x - 18 * u, y - 250 * u, x + 110 * u, y - 440 * u, sx + 6 * u, sy - 30 * u], 2.4 * u, mix(SUNFLOWER, PAPER, 0.3));
+    const { x: sx, y: sy } = this.board(f);
+    b.under.ribbon([x - 18 * u, y - 250 * u, x + 90 * u, y - 590 * u, sx + 6 * u, sy - 30 * u], 5.5 * u, 0x2b1638);
+    b.under.ribbon([x - 18 * u, y - 250 * u, x + 90 * u, y - 590 * u, sx + 6 * u, sy - 30 * u], 2.4 * u, mix(SUNFLOWER, PAPER, 0.3));
     const missed = f.stage === 'here' && missing < -(g?.slack ?? 0);
     b.first.push(this.man.at(x + wobble * 260 * u, y - 236 * u, { mood: missed ? 'annoyed' : near || lit ? 'shocked' : 'calm', arms: 'reach', lookAt: f.door, tilt: lean + wobble }));
     const head = this.man;
@@ -352,6 +358,9 @@ class Rival implements Scene {
   pot(f: MoodFrame): Point {
     return { x: this.nose(f) - 160 * f.u, y: f.bottom - 288 * f.u };
   }
+  board(f: MoodFrame): Point {
+    return { x: this.nose(f) - 396 * f.u, y: f.bottom - 288 * f.u };
+  }
   private nose(f: MoodFrame): number {
     return f.left + (650 - 900 * (1 - out(this.here)) + 2300 * this.away * this.away) * f.u;
   }
@@ -437,6 +446,9 @@ class Uncle implements Scene {
   pot(f: MoodFrame): Point {
     return { x: f.left + 318 * f.u + f.slide, y: f.ground - (250 + 14 * (f.glance?.done ?? 0)) * f.u };
   }
+  board(f: MoodFrame): Point {
+    return { x: f.left + 232 * f.u + f.slide, y: f.ground - 400 * f.u };
+  }
   draw(f: MoodFrame, b: Brushes): void {
     const { u } = f;
     const { glance: g } = f;
@@ -453,12 +465,12 @@ class Uncle implements Scene {
     const shake = this.laugh > 0 ? 6 * Math.abs(Math.sin(b.time * 14)) : 0;
     b.first.push(this.man.at(x + 26 * near * u, y - (244 + shake) * u, { mood, arms: this.laugh > 0 ? 'hips' : 'reach', lookAt: this.laugh > 0 ? null : f.door, tilt: 0.16 * near + 0.03 * Math.sin(b.time * 1.6) }));
     // The offer: so many more, and it doubles.
-    if (more !== undefined && f.stage === 'here') {
+    if (more !== undefined && f.stage === 'here' && f.since > 1.15) {
       const swing = 0.04 * Math.sin(b.time * 2.1) + (near > 0.9 ? 0.05 * Math.sin(b.time * 15) : 0);
       const [bx, by] = [this.man.x + 104 * u, this.man.y - 6 * u];
       const k = (1.08 + 0.05 * this.pile.value) * u;
-      b.top.pic(b.pic['bet']!, { x: bx, y: by, rot: swing, sx: k });
-      figures(b.top, b.pic, `+${more}`, bx + 88 * swing * k, by - 66 * k, 66 * k, swing);
+      b.top.pic(b.pic[g?.done ? 'bet_twice' : 'bet']!, { x: bx, y: by, rot: swing, sx: k });
+      figures(b.top, b.pic, `+${more}`, bx + 160 * swing * k, by - 134 * k, 60 * k, swing);
     }
     const n = g?.lost ? 0 : (g?.done ?? 0);
     if (n > 0 && !gone) {

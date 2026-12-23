@@ -42,7 +42,7 @@ Waves run in parallel; a wave starts when the one before it is done.
 | T19 | 2 | Pause, settings, save export and import | `src/ui/menu/` | T15 | Real input toggles all; bad import is refused | done |
 | T20 | – | Milestone review: play, look, balance, critic | – | T17–T19 | Critic finds nothing serious | done |
 | T21 | 3 | Critic's list for Act I: flat middle, wall over the late bus, cut stamp, sliced tags, unexplained haggling, small things | `src/ui/`, `src/render/fx/`, `src/core/{shop,data/act1}.ts` | T20 | Each point re-shot; bots in range | done |
-| T22 | 4 | Stops with a mood: something different to play for at every few stops, so that 45 trips are not one gesture; dead presses inside the bus | `src/core/stops.ts`, `src/game/`, `src/render/street/` | T20 | Core tests, bots, real input at each mood | doing |
+| T22 | 4 | Stops with a mood: something different to play for at every few stops, so that 45 trips are not one gesture; dead presses inside the bus | `src/core/stops.ts`, `src/game/`, `src/render/street/` | T20 | Core tests, bots, real input at each mood | done |
 
 Review 1 (2026-12-23, Act I): 7.5/10, recommended, nothing serious; its seven medium points became T21 and T22.
 
@@ -50,11 +50,11 @@ Review 1 (2026-12-23, Act I): 7.5/10, recommended, nothing serious; its seven me
 
 | ID | Lv | Goal | Owns | Needs | Check | Status |
 |---|---|---|---|---|---|---|
-| T30 | 4 | Crowd shader and soft grid; hand-over from beans | `src/render/crowd/` | T20 | Count drawn = count aboard at 150, 1K, 1M; strips ripple | doing |
-| T31 | 4 | Belly: rubber body, bulge, seams, patches | `src/render/belly.ts` | T30 | Strips at strain 0 to 1 | todo |
-| T32 | 4 | Rules: air, kneading, vents, conductors, groups | `src/core/acts/dough.ts` + data | T20 | Core tests; bots | todo |
-| T33 | 2 | Act II data and text | `src/core/data/act2.ts` | T32 | Data test | todo |
-| T34 | 3 | Seaside scene and act change | `src/render/street/` | T20 | Strips | todo |
+| T30 | 4 | Crowd shader and soft grid; hand-over from beans | `src/render/crowd/` | T20 | Count drawn = count aboard at 150, 1K, 1M; strips ripple | done |
+| T31 | 4 | Belly: rubber body, bulge, seams, patches | `src/render/belly.ts` | T30 | Strips at strain 0 to 1 | doing |
+| T32 | 4 | Rules: air, kneading, vents, conductors, groups | `src/core/acts/dough.ts` + data | T20 | Core tests; bots | doing |
+| T33 | 2 | Act II data and text | `src/core/data/act2.ts` | T32 | Data test | doing |
+| T34 | 3 | Seaside scene and act change | `src/render/street/` | T20 | Strips | done |
 | T35 | 3 | Act II sounds and music (done early) | `src/audio/` | T20 | WAV checks | done |
 | T36 | 4 | Integrate; teach kneading without text | `src/game/`, `src/ui/` | T30–T35 | Real input through the act | todo |
 | T37 | – | Milestone review | – | T36 | Critic | todo |

@@ -21,14 +21,17 @@ export function garageAt(x: number, y: number): GarageSpec {
   };
 }
 
+export const thingOf = (at: PicAtlas<string>) => (name: string, box: readonly [number, number, number, number], draw: (o: Hand) => void, scale = 1): void =>
+  at.add(name, box, (p) => {
+    draw(new Hand(p, INK, LINE));
+    p.flecks(box[0], box[1], box[2] - box[0], box[3] - box[1], 0.5);
+  }, scale);
+/** A pipe: two lines with colour between them. */
+export const tube = (o: Hand, pts: number[], w: number, color: number): void => void o.line(pts, w + LINE, [1, 1]).line(pts, w - LINE * 0.35, [1, 1], color);
+
 /** What stands on the pavement, in full ink. Origin: middle of the foot. */
 export function paintThings(at: PicAtlas<string>): void {
-  const thing = (name: string, box: readonly [number, number, number, number], draw: (o: Hand) => void, scale = 1): void =>
-    at.add(name, box, (p) => {
-      draw(new Hand(p, INK, LINE));
-      p.flecks(box[0], box[1], box[2] - box[0], box[3] - box[1], 0.5);
-    }, scale);
-  const tube = (o: Hand, pts: number[], w: number, color: number): void => void o.line(pts, w + LINE, [1, 1]).line(pts, w - LINE * 0.35, [1, 1], color);
+  const thing = thingOf(at);
 
   thing('pole', [-62, -452, 62, 10], (o) => {
     tube(o, [0, 0, 1, -200, 0, -372], 13, PAPER);
@@ -190,17 +193,21 @@ export function paintThings(at: PicAtlas<string>): void {
     for (const y of [-26, -12]) o.line([72, y - 2, -10, y], 24, [1, 1]).line([72, y - 2, -10, y], 13, [1, 1], TURQUOISE);
     o.block([-18, 0, -30, -8, -32, -44, -22, -52, -10, -46, -12, -26, 4, -22, 4, 0], WOOD, { w: 5.5, shade: 0.4 });
   });
+  paintGarage(at, { wall: mix(APRICOT, SUNFLOWER, 0.2), lip: TURQUOISE, board: TOMATO, sub: 'OLMAZSA OLDURURUZ' });
+  paintPassing(at);
+}
 
-  // ------------------------------------------------------------------------------------------------------------- garage
+/** Usta Cıvata has a branch wherever a bus may break down. */
+export function paintGarage(at: PicAtlas<string>, dress: { wall: number; lip: number; board: number; sub: string }): void {
   at.add('garage', [-G.w / 2 - 14, -G.h - 60, G.w / 2 + 14, 10], (raw) => {
     const o = new Hand(raw, INK, LINE + 1);
     const { p } = o;
     const [x0, x1, top] = [-G.w / 2, G.w / 2, -G.h + 96];
-    const c = mix(APRICOT, SUNFLOWER, 0.2);
+    const c = dress.wall;
     o.block(quad(x0 + 10, top, x1 - x0 - 20, -top), c, { tone: (_x, y) => 0.5 * Math.max(0, (y + 260) / 260) });
     o.wear(x0 + 20, top + 20, 300, 400, 61, mix(c, TOMATO, 0.4));
     // Corrugated lip along the roof.
-    o.block(quad(x0, top - 26, x1 - x0, 34), TURQUOISE, { shade: 0.4 });
+    o.block(quad(x0, top - 26, x1 - x0, 34), dress.lip, { shade: 0.4 });
     for (let x = x0 + 18; x < x1; x += 26) o.line([x, top - 24, x, top + 6], 3.4, [1, 1]);
     // The way in: a shutter half up, dark behind.
     const door = quad(x0 + 44, -400, 276, 400);
@@ -231,9 +238,9 @@ export function paintThings(at: PicAtlas<string>): void {
     // Name board over the whole width.
     const b = plate(x0 + 60, -G.h - 46, 700, 116, 12);
     for (const x of [x0 + 130, x0 + 690]) o.line([x, -G.h + 60, x, top - 20], 10, [1, 1]);
-    p.fill(b, TOMATO).tone(b, toned(TOMATO), away(b, 0.5)).line(b, LINE + 1, { closed: true }).line(plate(x0 + 73, -G.h - 33, 674, 90, 7), 3.4, { closed: true, press: 0, color: SUNFLOWER });
+    p.fill(b, dress.board).tone(b, toned(dress.board), away(b, 0.5)).line(b, LINE + 1, { closed: true }).line(plate(x0 + 73, -G.h - 33, 674, 90, 7), 3.4, { closed: true, press: 0, color: SUNFLOWER });
     p.text('USTA CIVATA', x0 + 408, -G.h + 24, 68, SUNFLOWER, { shadow: 6, outline: 3 });
-    p.text('OLMAZSA OLDURURUZ', x0 + 410, -G.h + 49, 19, PAPER, { font: 'Tabela Text' });
+    p.text(dress.sub, x0 + 410, -G.h + 49, 19, PAPER, { font: 'Tabela Text' });
     for (const k of [-1, 1]) p.line([x0 + 410 + k * 136, -G.h + 43, x0 + 410 + k * 318, -G.h + 43], 3, { color: SUNFLOWER, ends: [0.4, 1] });
     // A nut the size of a wheel, for those who cannot read.
     const nut = ell(x0 + 870, -G.h + 16, 60, 60, 0.2, 6).flatMap((v, i, a) => (i % 2 ? [] : [v, a[i + 1]!, v, a[i + 1]!]));
@@ -247,8 +254,11 @@ export function paintThings(at: PicAtlas<string>): void {
     p.line(ell(x0 + 870, -G.h + 16, 25), LINE, { closed: true });
     p.flecks(x0, -G.h - 60, G.w, G.h + 60, 0.6);
   });
+}
 
-  // ----------------------------------------------------------------------------------------- passing by, very near, dark
+/** Passing by, very near, dark. */
+export function paintPassing(at: PicAtlas<string>): void {
+  const thing = thingOf(at);
   const near = mix(INK, TOMATO, 0.1);
   thing('postNear', [-60, -1200, 60, 60], (o) => {
     o.p.fill(quad(-17, -1190, 34, 1240), near, { slip: 0 });

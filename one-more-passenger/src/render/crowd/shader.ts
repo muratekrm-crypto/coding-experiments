@@ -2,11 +2,13 @@ import { DOT_ANGLE, GLSL_PRINT, LIGHT } from '../ink.ts';
 import { INK, mix, PAPER, PINK, rgb, SUNFLOWER, TOMATO, TURQUOISE } from '../palette.ts';
 import { SKIN } from '../people/look.ts';
 import { GAP, HOLE, MAX_HOLES } from './holes.ts';
-import { CAPS, FIRST, MANY } from './looks.ts';
-import { DOME, FADE, GIRTH, GOLDEN, HOLD, JITTER, START } from './order.ts';
-import { COLORS, DARK, LOOSE, TEAMS_H, TEAMS_W } from './teams.ts';
+import { SHEET } from './giants.ts';
+import { LOOKS } from './looks.ts';
+import { CALM, DOME, FADE, GIRTH, GOLDEN, HOLD, JITTER, START, WAVES } from './order.ts';
+import { RIM } from './show.ts';
 
 const f = (n: number): string => (Number.isInteger(n) ? `${n}.0` : String(n));
+const v4 = (c: number[]): string => `vec4(${c.map(f).join(', ')})`;
 const v3 = (c: number): string => `vec3(${rgb(c).map((v) => v.toFixed(4)).join(', ')})`;
 
 /** The drawings a face may need, by number. The others (hats, noses, …) come with the look. */
@@ -59,7 +61,7 @@ uniform sampler2D uAtlas;
 uniform sampler2D uNoise;
 uniform sampler2D uLooks;
 uniform sampler2D uFeel;
-uniform sampler2D uTeams;
+uniform sampler2D uGiants;
 uniform vec4 uCells[${cells}];   // middle in the atlas; middle and half size of the box, two numbers in one
 uniform vec4 uHoles[${(MAX_HOLES * HOLE) / 4}];
 uniform ivec4 uCount;   // reference person, bits of their height, people aboard, holes
@@ -68,6 +70,9 @@ uniform vec4 uBreath;   // breath -1 out .. 1 in, strain, time, atlas pixels per
 uniform vec4 uLook;     // what they look at, how much; quality
 uniform vec2 uUnit;     // atlas per unit of a drawing
 uniform vec4 uForm;     // shade of the whole mass: width of the shaded rim, strength; lean, pressure at rest
+uniform vec4 uGrid;     // the bus in cells: across, down; pixels per unit of the screen
+uniform vec4 uPics[3];  // where the pictures of giants lie on their sheet
+uniform vec4 uShow;     // which one is held up, how far the next one has come, how many join in; 1 = doors on the left
 out vec4 finalColor;
 ${GLSL_PRINT}
 ${id(MOUTHS, 0)}
@@ -77,12 +82,9 @@ const vec3 cSun = ${v3(SUNFLOWER)};
 const vec3 cTurq = ${v3(TURQUOISE)};
 const vec3 cPink = ${v3(PINK)};
 const vec2 toLight = vec2(${f(LIGHT.x)}, ${f(LIGHT.y)});
-const vec3 CAPS[${COLORS}] = vec3[${COLORS}](${CAPS.map(v3).join(', ')});
-const vec3 HEADS[8] = vec3[8](${[mix(INK, TURQUOISE, 0.24), mix(INK, TOMATO, 0.42), SUNFLOWER, TOMATO, TURQUOISE, mix(TURQUOISE, PAPER, 0.55), PINK, mix(SUNFLOWER, TOMATO, 0.5)].map(v3).join(', ')});
-const vec3 cHair = ${v3(mix(INK, TOMATO, 0.1))};
 const vec3 cHeads = ${v3(mix(mix(TOMATO, SUNFLOWER, 0.45), mix(TURQUOISE, INK, 0.3), 0.4))};
 const vec3 cSkin = ${v3(mix(mix(SKIN.peach, SKIN.olive, 0.4), PAPER, 0.13))};
-const vec3 SKINS[8] = vec3[8](${[SKIN.rose, SKIN.rose, SKIN.peach, SKIN.peach, SKIN.olive, SKIN.olive, SKIN.tan, SKIN.brown].map((c) => v3(mix(c, PAPER, 0.13))).join(', ')});
+const vec3 cBack = ${v3(mix(INK, TURQUOISE, 0.3))};
 
 // ------------------------------------------------------------------------------------------------ order (the same as order.ts)
 uint dice(uint k) {
@@ -99,44 +101,35 @@ float heightAt(int k) {
   return all < 0.0 ? t + 1.0 : all >= 1.0 ? t - 1.0 : t;
 }
 
-// ------------------------------------------------------------------------------------------------ teams (the same as teams.ts)
-struct Team { int a; int b; int sure; int second; int dark; int gloss; };
-Team teamOf(int k, uint d) {
-  int age = int(floatBitsToUint(float(k + 64)) >> 15) - 127 * 256;
-  ivec4 at = ivec4(texelFetch(uTeams, ivec2((age + int((d >> 8) & 1u)) & ${TEAMS_W - 1}, min(int(heightBits(k) >> 24) + int((d >> 10) & 1u), ${TEAMS_H - 1})), 0) * 255.0 + 0.5);
-  int x = at.z - 128, y = at.w - 128, edge = at.y;
-  uint g = dice(uint(at.x + 977));
-  int level = clamp((age >> 8) - 8, 0, 6), style = int(g >> 8) & 7;
-  Team t;
-  t.a = at.x % ${COLORS};
-  t.b = (t.a + 1 + (int(g >> 4) & 3)) % ${COLORS};
-  t.sure = 186 + level * 10;
-  t.second = style == 7 ? (((y + 128) >> 4) & 1) * 256 : style == 4 ? (((x + y + 256) >> 4) & 1) * 256 : style == 5 ? ((edge >> 5) & 1) * 256 : style == 6 ? 110 : 12;
-  t.dark = max(edge < 9 ? 244 : edge < 14 ? 90 : 0, clamp(((x * 2 + y * 3) >> 1) - 66, 0, 120)) * level * level / 36;
-  t.gloss = (x + 36) * (x + 36) + (y + 40) * (y + 40) * 2 < 200 && level > 3 ? 190 : 0;
-  if (style < 3 && level > 4) {
-    int ex = abs(x) - 29, yy = (y + 4) * (y + 4), e = ex * ex + yy;
-    int px = x - (x < 0 ? -29 : 29) - (int(g >> 12) & 15) + 7, m = x * x + (y - 16) * (y - 16);
-    int brim = y + 34 - x * x / 160;
-    if (t.a == 4) t.a = t.b == 3 ? 1 : 3;
-    t.second = brim < 0 ? 256 : 0;
-    t.gloss = e < 480 ? 250 : 0;
-    if (px * px + yy < 130 || (e >= 480 && e < 700) || (m > 900 && m < 1500 && y > 30) || (brim >= 0 && brim < 5 && e >= 480)) t.dark = 250;
-    else if (e < 480) t.dark = 0;
-  }
-  return t;
+// How far the slow wave carries whoever belongs at (c, r), in cells.
+vec2 sway(vec2 p) {
+  vec2 q = clamp(min(p, uGrid.xy - p) * ${f(1 / CALM)}, 0.0, 1.0);
+  vec4 w = ${v4(WAVES.map((w) => w[0]))} * p.x + ${v4(WAVES.map((w) => w[1]))} * p.y + ${v4(WAVES.map((w) => w[2]))};
+  w = sin(w) * ${v4(WAVES.map((w) => w[3]))};
+  return q.x * q.y * (w.xz + w.yw);
 }
+
+// --------------------------------------------------------------------------------- the picture they hold up (as in show.ts)
 uint wearDice(int k) { return dice(uint(k) + 0x51ed27u); }
-int classOf(Team t, uint d) {
-  int r = int(d & 255u);
-  return r < t.dark ? ${DARK} : r < t.dark + t.gloss ? 4 : int(d >> 24) >= t.sure ? ${LOOSE} : int((d >> 12) & 255u) < t.second ? t.b : t.a;
+int rowOf(uint d) { return int(d >> 12) % ${LOOKS}; }
+vec3 hung(int which, vec2 at, float S) {
+  vec4 r = uPics[which];
+  // As sharp as people can show it, and as pixels can.
+  float grain_ = r.z * ${f(SHEET)} / uGrid.x;
+  return textureLod(uGiants, r.xy + at * r.zw, max(0.0, log2(grain_ * max(0.45, 1.0 / S)))).rgb;
 }
-const int FIRST[7] = int[7](${FIRST.join(', ')});
-const int MANY[7] = int[7](${MANY.join(', ')});
-int rowOf(int k) {
-  uint d = wearDice(k);
-  int c = classOf(teamOf(k, d), d);
-  return FIRST[c] + int(d >> 12) % MANY[c];
+// The colour person k holds up, and whether they do.
+vec4 shownBy(int k, uint d, float S) {
+  if (uShow.z <= 0.0) return vec4(0.0);
+  float s = (float(k) + 0.5) / uMore.y;
+  vec2 at = vec2(uShow.w > 0.5 ? 1.0 - s : s, heightAt(k) + uMore.x);
+  at += ${f(RIM)} * sin(6.2831853 * at);
+  float turn = mix(1.0 - s, float((d >> 4) & 255u) / 255.0, 0.2), next = smoothstep(turn - 0.03, turn + 0.03, uShow.y * 1.06 - 0.03);
+  int which = int(uShow.x);
+  vec3 c = next < 1.0 ? hung(which, at, S) : vec3(0.0);
+  if (next > 0.0) c = mix(c, hung(which + 1, at, S), next);
+  float will = float(d & 255u) / 255.0;
+  return vec4(c, smoothstep(will - 0.05, will + 0.05, uShow.z * 1.1 - 0.05));
 }
 vec3 unpack(float c) { return vec3(floor(c / 65536.0), mod(floor(c / 256.0), 256.0), mod(c, 256.0)) / 255.0; }
 
@@ -176,6 +169,10 @@ float stepBack(int h, inout vec2 p) {
   }
   return l - e.x;
 }
+
+vec2 jitter(uint r) { vec2 v = vec2(float(r & 1023u), float((r >> 10) & 1023u)) / 511.5 - 1.0; return v * ${f(JITTER)} * (1.0 - 0.25 * dot(v, v)); }
+// Their place, in cells from the cab and from the roof.
+vec2 cellOf(int k) { return vec2((float(k) + 0.5) / uGrid.y, (heightAt(k) + uMore.x) * uGrid.y); }
 
 // ------------------------------------------------------------------------------------------------------------------- printing
 float gPx;       // units per pixel
@@ -220,28 +217,41 @@ vec2 turned(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(c * p.x
 // ------------------------------------------------------------------------------------------------------------------ one person
 // u: place on the face, 1 = radius of the body. bent: the same, but 1.4 lies on the edge of the cell all round. low: 1.1 there.
 vec3 person(int k, uint d, vec2 e, vec2 bent, vec2 low, float R, float S, vec2 here, vec4 feel) {
-  int row = rowOf(k);
+  uint worn = wearDice(k);
+  int row = rowOf(worn);
+  vec4 pic = shownBy(k, worn, 4.0);
   vec4 t0 = texelFetch(uLooks, ivec2(0, row), 0);
   vec4 shape = texelFetch(uLooks, ivec2(11, row), 0);
   vec3 skin = unpack(t0.x), cap = unpack(t0.y), cloth = unpack(t0.z);
   float aa = gPx / R;
   float seed = float(d >> 24) / 255.0;
   float seed2 = float((d >> 8) & 255u) / 255.0;
+  // How large they look, on a fine screen as on a coarse one.
+  float F = S / uGrid.z;
 
   // -- what is felt here
   float strain = uBreath.y;
   float press = clamp(feel.x + (seed - 0.5) * 0.26, 0.0, 1.0);
   float ease = feel.y;
   float cheer = feel.z;
-  float flush = 0.2 * max(0.0, press - 0.35);
+  float flush = 0.09 * max(0.0, press - 0.4);
   // The smaller they are, the more they are their caps, and the lighter their faces: or many colours make one brown.
-  float small = 1.0 - smoothstep(12.0, 52.0, S);
-  skin = mix(mix(skin, mix(cPink, cPaper, 0.55), 0.46 * small), cTomato, flush);
+  float small = 1.0 - smoothstep(14.0, 64.0, F);
+  skin = mix(mix(skin, mix(cPink, cPaper, 0.55), 0.6 * small), cTomato, flush);
+  // Who holds up a picture does it with all they have, the more the smaller they are.
+  float far = 1.0 - smoothstep(10.0, 34.0, F);
+  bool hatted = texelFetch(uLooks, ivec2(1, row), 0).x >= 0.0;
+  cap = mix(cap, pic.rgb, pic.a * (hatted ? 1.0 : far));
+  // Faces in a dark patch stay faces.
+  float tint = pic.a * mix(0.28, 0.72, smoothstep(0.2, 0.5, dot(pic.rgb, vec3(0.333))));
+  float coat = 1.18 * tint * far;
+  cloth = mix(cloth, pic.rgb, coat);
+  skin = mix(skin, pic.rgb, tint * far);
   vec3 col = skin;
 
   // -- small: a cap, a face, two dots
   float big = smoothstep(10.0, 17.0, S);
-  float pull = 0.3 * small * small + 0.06 * small + 0.4 * (1.0 - smoothstep(4.0, 22.0, S));
+  float pull = 0.05 + 0.44 * small + 0.22 * (1.0 - smoothstep(4.0, 22.0, F));
   float brim = pull + shape.x + (shape.y - shape.x) * min(1.0, bent.x * bent.x * 3.3) + (shape.z - shape.y) * smoothstep(0.62, 0.95, abs(bent.x));
   if (big < 1.0) {
     float a2 = aa * (1.0 + 1.6 * dot(bent, bent));
@@ -288,14 +298,14 @@ vec3 person(int k, uint d, vec2 e, vec2 bent, vec2 low, float R, float S, vec2 h
     // Clothes at the bottom, following the cell.
     if (low.y > 0.0) {
       vec4 t4 = texelFetch(uLooks, ivec2(4, row), 0);
-      vec4 t = plates(int(t4.x), low + vec2(0.0, t4.w));
-      lay(col, t, unpack(t4.y), unpack(t4.z), print);
+      vec4 t = plates(int(t4.x), vec2(low.x, 1.1 - (1.1 - low.y) * (1.0 - 0.36 * small) + t4.w));
+      lay(col, t, mix(unpack(t4.y), pic.rgb, coat), mix(unpack(t4.z), pic.rgb, coat), print);
     }
     // Round: shade on the side away from the light, blush on the cheeks.
     float dark = -dot(low, toLight);
-    float tone = 0.62 * smoothstep(0.34, 1.05, dark * 0.72 + dot(low, low) * 0.42);
+    float tone = (0.62 - 0.5 * small) * smoothstep(0.34, 1.05, dark * 0.72 + dot(low, low) * 0.42);
     vec2 cheek = vec2(abs(u.x - 0.08 * turn) - 0.55, u.y - 0.2);
-    tone = max(tone, (0.34 + 0.4 * a1) * smoothstep(0.32, 0.05, length(cheek)));
+    tone = max(tone, (0.34 + 0.3 * a1) * smoothstep(0.32, 0.05, length(cheek)));
     col = mix(col, overprint(col, 0.72), dots(tone * smoothstep(12.0, 38.0, S)));
 
     vec4 t5 = texelFetch(uLooks, ivec2(5, row), 0);
@@ -312,14 +322,17 @@ vec3 person(int k, uint d, vec2 e, vec2 bent, vec2 low, float R, float S, vec2 h
     // Drawn down over the forehead, not moved: its top stays at the edge.
     up.y = (up.y + 1.4) / (1.0 + pull / 1.1) - 1.4;
     vec4 t2 = texelFetch(uLooks, ivec2(2, row), 0);
-    if (t2.x >= 0.0) lay(col, plates(int(t2.x), up), unpack(t2.y), unpack(t2.z), print);
+    if (t2.x >= 0.0) lay(col, plates(int(t2.x), up), hatted ? unpack(t2.y) : cap, unpack(t2.z), print);
     vec4 t1 = texelFetch(uLooks, ivec2(1, row), 0);
     if (t1.x >= 0.0) {
       // Hats sit askew, the more the tighter it is.
       float tip = (seed - 0.5) * (0.16 + 0.3 * a1) * t1.w;
-      vec2 at = turned(up, tip);
+      // Hats stick out of the crowd and are cut; scarves follow the edge all round.
+      vec2 round_ = low * 1.06;
+      round_.y = (round_.y + 1.17) / (1.0 + pull / 1.1) - 1.17;
+      vec2 at = turned(t1.w > 0.5 ? up : round_, tip);
       at.x *= t1.w > 0.5 ? side : 1.0;
-      lay(col, plates(int(t1.x), at), unpack(t1.y), unpack(t1.z), print);
+      lay(col, plates(int(t1.x), at), cap, mix(unpack(t1.z), mix(pic.rgb, cPaper, 0.4), pic.a), print);
     }
     col = mix(was, col, big);
 
@@ -355,7 +368,7 @@ vec3 person(int k, uint d, vec2 e, vec2 bent, vec2 low, float R, float S, vec2 h
   if (S > 5.5) {
     bool shades = (flags & 8) != 0;
     int strainKind = int(texelFetch(uLooks, ivec2(10, row), 0).z);
-    float eyeSize = t8.x * (1.0 + 0.08 * a1 + 0.2 * a3) * mix(1.42, 1.0, smoothstep(9.0, 46.0, S));
+    float eyeSize = t8.x * (1.0 + 0.08 * a1 + 0.2 * a3) * mix(1.42, 1.1, smoothstep(9.0, 46.0, S));
     float gap = max(t8.y * (1.0 + 0.05 * a3), 0.232 * eyeSize);
     vec2 mid = vec2(s * gap + 0.15 * turn, (cat ? -0.16 : -0.2) + 0.05 * gaze.y + pull * 0.75);
     float far = 1.0 - 0.18 * turn * s;
@@ -369,8 +382,9 @@ vec3 person(int k, uint d, vec2 e, vec2 bent, vec2 low, float R, float S, vec2 h
     float paaren = aa / rad.y;
     float seen = smoothstep(5.5, 9.0, S);
     if (shades && a3 < 0.5) {
-      // Dark glasses come with the glasses; when small they are two dark spots.
-      col = mix(col, cInk, cover(length(q) - 0.8, paaren) * (1.0 - smoothstep(21.0, 34.0, S)) * seen);
+      // Dark glasses come with the glasses; when small they are one dark bar.
+      vec2 bar = abs(u - vec2(0.15 * turn, mid.y)) - vec2(gap + 0.2, 0.15);
+      col = mix(col, cInk, cover(max(bar.x, bar.y + 0.12 * step(bar.x, -gap)), aa) * (1.0 - smoothstep(21.0, 34.0, S)) * seen);
     } else if ((tight || blow || happy || (flags & 64) != 0) && !cat) {
       vec4 t = plates(tight ? E_TIGHT : happy ? E_JOY : E_SLEEP, (u - mid) * vec2(s, 1.0) / (eyeSize * 1.02));
       float line = max(plate(t.r, gK, gRough), cover(abs(q.y) - 0.2, paaren) * cover(abs(q.x) - 0.8, paaren) * (1.0 - smoothstep(12.0, 20.0, S)));
@@ -437,11 +451,12 @@ vec3 person(int k, uint d, vec2 e, vec2 bent, vec2 low, float R, float S, vec2 h
       vec4 t = plates(X_SWEAT, (u - vec2(-side * 0.62, -0.36 + 0.3 * fract(time * 0.5 + seed2))) / 0.9);
       show(col, t, mix(cTurq, cPaper, 0.55), cPaper, fine);
     }
-    // A few hands against the glass.
-    if (fine > 0.0 && !cat && float((d >> 4) & 255u) < 255.0 * (0.08 + 0.12 * a1 + 0.5 * cheer)) {
-      float hs = (d & 8u) != 0u ? 1.0 : -1.0;
-      vec2 at = turned(u - vec2(hs * 0.62, 0.72 - 0.9 * cheer), 3.14159 + hs * 0.35) / 0.86;
-      show(col, plates(K_OPEN, at), skin, skin, fine);
+    // A few hands against the glass, and all of them up in the air when the wave comes by.
+    if (fine > 0.0 && !cat && float((d >> 4) & 255u) < 255.0 * (0.08 + 0.12 * a1 + 0.86 * cheer)) {
+      float hs = cheer > 0.3 ? (u.x < 0.0 ? -1.0 : 1.0) : (d & 8u) != 0u ? 1.0 : -1.0;
+      vec2 at = turned(u - vec2(hs * (0.62 + 0.06 * cheer), 0.72 - 1.05 * cheer), 3.14159 + hs * 0.35) / (0.86 + 0.24 * cheer);
+      vec3 palm = mix(skin, cPaper, 0.8 * cheer);
+      show(col, plates(K_OPEN, at), palm, palm, fine);
     }
   }
   return col;
@@ -450,21 +465,16 @@ vec3 person(int k, uint d, vec2 e, vec2 bent, vec2 low, float R, float S, vec2 h
 // ------------------------------------------------------------------------------------------------------- the crowd from afar
 vec3 dot_(int k, vec2 e, float size, float S, float cheer) {
   uint d = wearDice(k);
-  Team t = teamOf(k, d);
-  int c = classOf(t, d);
-  vec3 cap = c < ${COLORS} ? CAPS[c] : c == ${DARK} ? cHair : HEADS[int(d >> 21) & 7];
+  vec4 t0 = texelFetch(uLooks, ivec2(0, rowOf(d)), 0);
+  vec4 pic = shownBy(k, d, S);
+  vec3 cap = mix(unpack(t0.y), pic.rgb, pic.a);
   // Seen from far enough, people are their caps.
-  float share = mix(0.8, cover((e.y / size - 0.14) * S, 1.6), smoothstep(1.4, 3.6, S));
-  if (c == ${DARK}) share = mix(1.0, share, smoothstep(1.4, 3.6, S));
-  vec3 col = mix(SKINS[int(d >> 17) & 7], cap, share);
+  float share = mix(0.86, cover((e.y / size - 0.14) * S, 1.6), smoothstep(1.4, 3.6, S));
+  vec3 skin = mix(mix(unpack(t0.x), mix(cPink, cPaper, 0.55), 0.5), pic.rgb, 0.72 * pic.a);
+  vec3 col = mix(skin, cap, share);
   // And from further away than that, one sees what a few of them make together.
   float one = smoothstep(0.35, 1.3, S);
-  if (one < 1.0) {
-    vec3 all = mix(cHeads, mix(CAPS[t.a], CAPS[t.b], float(t.second) / 256.0), float(t.sure) / 256.0);
-    all = mix(all, CAPS[4], float(t.gloss) / 256.0);
-    all = mix(mix(cSkin, all, 0.84), cHair, float(t.dark) / 256.0);
-    col = mix(all, col, one);
-  }
+  if (one < 1.0) col = mix(mix(mix(cSkin, cHeads, 0.84), mix(pic.rgb, cHeads, 0.04), uShow.z), col, one);
   // Arms up.
   return mix(col, cPaper, cheer * 0.8 * float((d >> 6) & 1u));
 }
@@ -525,6 +535,13 @@ void main() {
   vec2 q0 = Q - ref;
   float kPix = vPlace.x + (q0.x * tv.y - q0.y * tv.x) / det0;
   float tPix = vPlace.y + (q0.y * sv.x - q0.x * sv.y) / det0;
+  // Whoever is seen here was carried here by the wave: look where they belong.
+  float loose = size * vFeel.w;
+  for (int i = 0; i < 3; i++) {
+    vec2 q = q0 - loose * sway(vec2((float(uCount.x) + kPix + 0.5) / uGrid.y, (tPix + uMore.x) * uGrid.y));
+    kPix = vPlace.x + (q.x * tv.y - q.y * tv.x) / det0;
+    tPix = vPlace.y + (q.y * sv.x - q.x * sv.y) / det0;
+  }
   float k0 = floor(kPix);
   float dt = tPix - float(int(heightBits(uCount.x + int(k0)) - uint(uCount.y))) * ${f(2 ** -32)};
   dt -= floor(dt + 0.5);
@@ -537,7 +554,6 @@ void main() {
   float det = ka * tb - kb * ta;
   vec2 ab = vec2((kPix - k0) * tb - dt * kb, ka * dt - ta * (kPix - k0)) / det;
   int K0 = uCount.x + int(k0), iA = int(ka), iB = int(kb), N = uCount.z;
-  float loose = size * vFeel.w;
   float cross_ = vWall.w - vWall.z;
 
   // -- print
@@ -561,7 +577,7 @@ void main() {
       if (k < 0 || k >= N) { d[i] = 1e9; c[i] = cInk; continue; }
       uint r = dice(uint(k));
       float dk = float(k - uCount.x) - vPlace.x, dh = heightAt(k) - vPlace.y;
-      vec2 at = sv * dk + tv * dh + vec2(0.0, cross_ * sv.x * dk * dh) + (vec2(float(r & 1023u), float((r >> 10) & 1023u)) / 511.5 - 1.0) * ${f(JITTER)} * loose;
+      vec2 at = sv * dk + tv * dh + vec2(0.0, cross_ * sv.x * dk * dh) + (jitter(r) + sway(cellOf(k))) * loose;
       vec2 e = q0 - at;
       d[i] = dot(e, e);
       least = min(least, d[i]);
@@ -581,6 +597,7 @@ void main() {
 
   vec3 close = vec3(0.0);
   float closeInk = 0.0;
+  vec3 behind = cInk;
   if (nearOn > 0.0) {
     ivec2 c0 = ivec2(floor(ab + 0.5));
     vec2 c[9];
@@ -597,7 +614,7 @@ void main() {
       if (k < 0 || k >= N) continue;
       uint r = dice(uint(k));
       float dk = float(k - uCount.x) - vPlace.x, dh = heightAt(k) - vPlace.y;
-      vec2 at = sv * dk + tv * dh + vec2(0.0, cross_ * sv.x * dk * dh) + (vec2(float(r & 1023u), float((r >> 10) & 1023u)) / 511.5 - 1.0) * ${f(JITTER)} * loose;
+      vec2 at = sv * dk + tv * dh + vec2(0.0, cross_ * sv.x * dk * dh) + (jitter(r) + sway(cellOf(k))) * loose;
       if (nearWall) {
         vec4 w = vec4(vWall.x + (at.y - at.x * vWall.z) * cT, vWall.y - (at.y - at.x * vWall.w) * cB, vSide.y - vSide.x + at.x, vSide.z + vSide.x - at.x);
         w = exp(max(w, 0.0) * (${f(-1 / FADE)} / size)) * ${f(HOLD)} * size;
@@ -620,7 +637,7 @@ void main() {
 
     // -- its edge: the lines to the neighbours, with round corners
     vec2 mine = c[me], e = P - ref - mine;
-    float edge = 1e9, sum = 0.0, soft = 0.16 * size;
+    float edge = 1e9, sum = 0.0, sum4 = 0.0, soft = 0.16 * size;
     for (int i = 0; i < 9; i++) {
       if (i == me || fs[i] > 1e17) continue;
       float l = length(c[i] - mine) + 1e-9;
@@ -628,14 +645,14 @@ void main() {
       float h = max(soft - abs(edge - dd), 0.0) / soft;
       edge = min(edge, dd) - h * h * soft * 0.25;
       float t = max(0.0, 1.0 - 2.0 * dd / l);
-      t *= t; t *= t; sum += t * t;
+      t *= t; t *= t; sum4 += t; sum += t * t;
     }
     if (nearWall) {
       vec4 here = vec4(vWall.xy, vSide.yz);
       vec4 there = vec4(vWall.x + (mine.y - mine.x * vWall.z) * cT, vWall.y - (mine.y - mine.x * vWall.w) * cB, vSide.y - vSide.x + mine.x, vSide.z + vSide.x - mine.x);
       vec4 t = clamp(1.0 - here / max(there, vec4(1e-6)), 0.0, 1.3);
-      t *= t; t *= t; t *= t;
-      sum += t.x + t.y + t.z + t.w;
+      t *= t; t *= t; sum4 += t.x + t.y + t.z + t.w;
+      t *= t; sum += t.x + t.y + t.z + t.w;
       float dd = min(min(here.x, here.y), min(here.z, here.w));
       float h = max(soft - abs(edge - dd), 0.0) / soft;
       edge = min(edge, dd) - h * h * soft * 0.25;
@@ -644,12 +661,14 @@ void main() {
       vec2 p = ref + mine;
       float there = stepBack(hole, p);
       float t = clamp(1.0 - air / max(there, 1e-6), 0.0, 1.3);
-      t *= t; t *= t; sum += t * t;
+      t *= t; t *= t; sum4 += t; sum += t * t;
       float h = max(soft - abs(edge - air), 0.0) / soft;
       edge = min(edge, air) - h * h * soft * 0.25;
     }
-    float rho = min(1.15, pow(sum, 0.125));
     vec4 feel = textureLod(uFeel, vec2((float(own) + 0.5) / uMore.y, heightAt(own) + uMore.x), 0.0);
+    // Flesh is round where nobody presses, and fills the corners as it gets tight.
+    float rho = min(1.15, mix(sqrt(sqrt(sum4)), sqrt(sqrt(sqrt(sum))), 0.45 + 0.45 * smoothstep(0.2, 0.9, feel.x)));
+    edge = min(edge, length(e) * (1.0 / max(rho, 1e-3) - 1.0) * 0.94);
 
     // -- the body in it
     float R = size * (0.545 + 0.03 * sin(float(dMe & 63u)));
@@ -662,27 +681,24 @@ void main() {
     screen(e / gPx, clamp(S * 0.13, 4.0, 7.0));
     vec2 dir = e / max(length(e), 1e-9);
     float r2 = rho * rho;
-    close = person(own, dMe, e, dir * rho * (1.0 + 0.42 * r2 * rho), dir * rho * 1.1, R, S * (0.5 + 0.25 * uLook.w), e / gPx, feel);
+    close = person(own, dMe, e, dir * rho * (1.0 + 0.28 * r2 * rho), dir * rho * 1.1, R, S * (0.5 + 0.25 * uLook.w), e / gPx, feel);
     close = grain(close, gGrain);
 
     // -- the ink between them. Out of breath they are thinner, and more of the dark is seen.
     float a = float((dMe >> 3) & 255u);
     float uneven = 1.0 + 0.22 * sin(atan(e.y, e.x) * 3.0 + a) - 0.34 * dot(dir, toLight);
-    float wide = size * (0.027 - 0.010 * uBreath.x) * uneven;
+    float wide = size * (0.036 - 0.012 * uBreath.x) * uneven;
     wide = max(wide, 0.42 * gPx * smoothstep(5.0, 11.0, S));
-    closeInk = cover(edge - wide + gRough * gPx, gPx * 1.1) * smoothstep(2.6, 7.0, S);
+    closeInk = cover(edge - wide + gRough * gPx, gPx * 1.1) * smoothstep(2.6, 7.0, S) * mix(0.55, 1.0, smoothstep(6.0, 14.0, S));
+    behind = mix(cInk, cBack, cover(edge + size * 0.035, gPx * 1.1) * smoothstep(22.0, 40.0, S));
   }
-  col = mix(mix(col, cInk, ink), mix(close, cInk, closeInk), nearOn);
+  col = mix(mix(col, cInk, ink), mix(close, behind, closeInk), nearOn);
 
   // -- the crowd as one round mass: shaded towards floor and front, by overprinting
   if (uForm.y > 0.0) {
     float rim = uForm.x;
     float shade = max(exp(-vWall.y / rim), 0.75 * exp(-vSide.z / rim));
     shade = max(shade, 0.5 * exp(-vWall.x / (rim * 0.6)));
-    // A shove goes through the crowd as a dark crest with a light one behind it.
-    float push = vFeel.x - uForm.w;
-    shade = max(shade, clamp(push * 1.5 - 0.06, 0.0, 0.85) / uForm.y);
-    col = mix(col, cPaper, clamp(-push * 0.45 - 0.04, 0.0, 0.1));
     screen(P / gPx, 7.5);
     col = mix(col, overprint(col, 0.9), dots(shade * uForm.y) * (1.0 - closeInk));
   }

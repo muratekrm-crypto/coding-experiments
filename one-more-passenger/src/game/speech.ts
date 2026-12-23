@@ -193,8 +193,12 @@ export class Speech {
         if (e.phase === 'board') {
           this.level = 'easy';
           this.after(0.9, () => this.sell());
-          if (here?.driver.length) this.after(0.35, () => this.driver(this.deck(bus.trip.mood!, here.driver), { hold: 1.9 }));
+          if (here && this.game.mood?.id !== 'wrong-bus') this.after(0.35, () => this.driver(this.deck(bus.trip.mood!, here.driver), { hold: 1.9 }));
         }
+        break;
+      case 'antic':
+        // There the stop looks like any other until somebody speaks up.
+        if (e.what === 'asks' && here) this.after(0.8, () => this.driver(this.deck(bus.trip.mood!, here.driver), { hold: 2.2 }));
         break;
       default:
     }

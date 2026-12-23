@@ -109,11 +109,12 @@ function pushOf(w: World, bus: Bus): Push {
   const { party, opening, held } = bus.hand!;
   const { phase } = w.state.breath;
   const { effects, sheet } = w.live(bus);
-  let { hands } = sheet;
-  for (const x of effects) hands += x.rule.along?.(x.effect, x, w, bus, held) ?? 0;
+  let chain = 0;
+  for (const x of effects) chain += x.rule.along?.(x.effect, x, w, bus, held) ?? 0;
   const moment = judge(phase, sheet.window * w.state.options.window);
-  // With more hands the next in line go in along with them. Into full lungs only the first gets through, and the others bounce back.
-  const along = bus.queue.filter((p) => !stays(w, bus, p)).slice(0, Math.round((hands - 1) * moment.quality)).filter((p) => !heldBack(w, bus, p));
+  // With more hands the next in line go in along with them. Into full lungs only the first gets through, and the others bounce back;
+  // but whoever hangs on to somebody comes in with them, whatever it costs.
+  const along = bus.queue.filter((p) => !stays(w, bus, p)).slice(0, chain + Math.round((sheet.hands - 1) * moment.quality)).filter((p) => !heldBack(w, bus, p));
   return { by: 'you', parties: [party, ...along], opening: opening!, phase, charge: chargeOf(w, bus), held, rough: 1, ...moment };
 }
 

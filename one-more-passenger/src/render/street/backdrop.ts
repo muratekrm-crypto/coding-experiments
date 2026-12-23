@@ -1,6 +1,6 @@
 import { Buffer, BufferUsage, Geometry, Shader } from 'pixi.js';
 import { DOT_ANGLE, DOT_PITCH, GLSL_PRINT, noiseTexture, PrintMesh } from '../ink.ts';
-import { INK, mix, PAPER, rgb, TURQUOISE } from '../palette.ts';
+import { INK, mix, PAPER, rgb, SUNFLOWER, TURQUOISE } from '../palette.ts';
 import type { GroundStyle, Rect, SkyStyle } from './types.ts';
 
 const VERTEX = /* glsl */ `#version 300 es
@@ -77,12 +77,12 @@ in vec2 vP;
 uniform sampler2D uNoise;
 uniform vec4 uSky;   // turn, width of the rays 0..1, heat 0..1, flash 0..1
 uniform vec4 uBox;   // the window: x, y, width, height
-uniform vec4 uAir;   // rain clouds 0..1
+uniform vec4 uAir;   // rain clouds 0..1, how far the sky has opened 0..1, how far the sun is below its place
 out vec4 finalColor;
 ${GLSL_PRINT}
 void main() {
   vec4 n = texture(uNoise, grainAt(vP));
-  vec2 d = vP - vec2(${s.center[0].toFixed(1)}, ${s.center[1].toFixed(1)});
+  vec2 d = vP - vec2(${s.center[0].toFixed(1)}, ${s.center[1].toFixed(1)} + uAir.z);
   float r = length(d);
   float turn = ${(s.rays / (Math.PI * 2)).toFixed(5)};
   float a = atan(d.y, d.x) * turn + uSky.x;
@@ -96,14 +96,35 @@ void main() {
   col = mix(col, mix(${v3(DULL[0])}, ${v3(DULL[1])}, ray), uAir.x * (1.0 - 0.75 * uSky.z));
   // Paper glows through in the middle.
   float glow = max(0.0, 1.0 - r / (820.0 + 160.0 * uSky.w));
-  col = mix(col, cPaper, halftone(vP, 0.34 * glow * glow * (1.0 - 0.6 * uAir.x) + 0.4 * uSky.w * glow) * 0.8);
+  float light = 0.34 * glow * glow * (1.0 - 0.6 * uAir.x) + 0.4 * uSky.w * glow;
+  col = mix(col, cPaper, halftone(vP, light) * 0.8 * smoothstep(0.03, 0.1, light));
   // Heat comes in from the edges as dots.
   vec2 m = min(vP - uBox.xy, uBox.xy + uBox.zw - vP) / vec2(560.0, 420.0);
   float edge = 1.0 - clamp(min(m.x, m.y), 0.0, 1.0);
-  col = mix(col, col * ${v3(s.heat)} * 1.02, halftone(vP, uSky.z * edge * edge * 0.62));
-  n.a *= 0.55; // The sky is large: fewer flecks than on small things.
-  finalColor = vec4(grain(col, n), 1.0);
+  col = mix(col, ${s.covers ? v3(s.heat) : `col * ${v3(s.heat)} * 1.02`}, halftone(vP, uSky.z * edge * edge * 0.62));
+${s.sun ? sunFragment(s.sun) : ''}  n.a *= 0.55; // The sky is large: fewer flecks than on small things.
+  col = grain(col, n);
+  // A new sky opens like a fan: along every ray at once, from the sun outwards, with an edge of bare paper.
+  float cover = 1.0;
+  if (uAir.y < 1.0) {
+    float open = clamp(uAir.y * 1.9 - r / 2600.0 * 0.9, 0.0, 1.0);
+    float side = (abs(fract(a) - 0.5) - 0.5 * open) / turn * r;
+    cover = open >= 1.0 ? 1.0 : smoothstep(aa, -aa, side) * step(0.001, open);
+    col = mix(col, cPaper, smoothstep(-16.0 - aa, -16.0 + aa, side) * step(open, 0.999));
+  }
+  finalColor = vec4(col, 1.0) * cover;
 }
+`;
+
+/** Bare paper with a loose ring round it. It dims in the rain, blushes under strain and jumps with a bang. */
+const sunFragment = (r: number): string => /* glsl */ `
+  float q = r - ${r.toFixed(1)} * (1.0 + 0.10 * uSky.w + 0.02 * (uSky.y - 0.5)) + (texture(uNoise, vP / 700.0).g - 0.5) * 9.0;
+  float edgeW = max(fwidth(vP.x), 0.5) * 0.7;
+  float under = 0.5 * smoothstep(-0.25, 1.1, dot(d, vec2(0.5, 0.866)) / ${r.toFixed(1)});
+  vec3 disc_ = mix(cPaper, ${v3(mix(SUNFLOWER, PAPER, 0.25))}, halftone(vP, under) * smoothstep(0.03, 0.14, under));
+  disc_ = mix(disc_, col, uAir.x * 0.6);
+  col = mix(col, disc_, smoothstep(edgeW, -edgeW, q));
+  col = mix(col, disc_, smoothstep(2.6 + edgeW, 2.6 - edgeW, abs(q - 17.0) + (n.r - 0.5) * 2.0) * 0.9);
 `;
 
 export class SkyPlane extends Plane {
@@ -111,9 +132,10 @@ export class SkyPlane extends Plane {
     super('sky', skyFragment(s), { uSky: 1, uBox: 1, uAir: 1 });
   }
   /** `breath` 0..1 = how full the lungs are. */
-  update(box: Rect, time: number, breath: number, strain: number, flash: number, gloom = 0): void {
+  update(box: Rect, time: number, breath: number, strain: number, flash: number, gloom = 0, open = 1, sunk = 0): void {
     const v = this.values.uSky!;
-    this.values.uAir![0] = gloom;
+    this.values.uAir!.set([gloom, open, sunk, 0]);
+    this.view.visible = open > 0;
     v[0] = (time * 0.012) % 1;
     v[1] = 0.5 + 0.035 * breath + 0.05 * strain * Math.sin(time * 9) * Math.max(0, strain - 0.7);
     v[2] = Math.max(0, (strain - 0.45) / 0.55);
@@ -219,8 +241,10 @@ export class GroundPlane extends Plane {
     super('ground', groundFragment(s), { uMove: 1, uGrain: 1, uShade: MAX_SHADOWS });
   }
 
-  /** `run` = lane units travelled since the start of the game. Everything is wrapped here, in doubles. */
+  /** `run` = lane units travelled since the start of the game. Everything is wrapped here, in doubles. No width: nothing to see. */
   update(box: Rect, run: number, speed: number, shadows: readonly { x: number; y: number; rx: number; ry: number }[]): void {
+    this.view.visible = box.width > 0;
+    if (!this.view.visible) return;
     const m = this.values.uMove!;
     m[0] = wrap(run, TILE * 3);
     m[1] = speed;

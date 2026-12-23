@@ -41,6 +41,8 @@ export function faults(w: World): string[] {
     need(bus.phase !== 'burst' || bus.riders.length === 0, `${on}people in a bus that has burst`);
     need(bus.patches <= FEEL.patch.most, `${on}the patches`);
   };
+  // Records are counted on level 0: with another number the game would go on and never notice one again.
+  need(state.bus.level === 0, 'the level of the bus in the street');
   w.eachBus(check);
   need(state.best >= w.live(state.bus).people, 'the record');
   return found;

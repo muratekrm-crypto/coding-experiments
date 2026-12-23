@@ -27,8 +27,8 @@ export type MoodEffect =
    * is slow at first and hurries in the end. Whoever leaves before it, and fuller, gets its fares.
    */
   | { type: 'rival'; from: number; to: number; bars: number; pace: number; fares: number }
-  /** Only this kind is waiting. After `first` seconds of pressing one more hangs on, and another one after `each`. */
-  | { type: 'chain'; kind: string; first: number; each: number; most: number; shock: number; share: number }
+  /** Only this kind is waiting, behind their teacher if that kind is known. After `first` seconds of pressing one more hangs on, and another one after `each`. */
+  | { type: 'chain'; kind: string; teacher: string; first: number; each: number; most: number; shock: number; share: number }
   /** A bet that doubles at each of these fills. A scream, and it is lost. */
   | { type: 'double'; marks: readonly number[]; share: number }
   /**
@@ -121,8 +121,10 @@ export const MOOD_RULES: Rules<MoodEffect> = {
     // Fixed when the door opens. At least a few shoves away, so that nobody has it for nothing.
     ready(e, own, w, bus) {
       const { hands, bundle } = w.live(bus).sheet;
+      const [have, unit] = [seated(w, bus), hands * bundle];
       const n = Math.round(filled(w, bus, e.from + (e.to - e.from) * lot(w, bus, own.key)));
-      set(bus, own, '', Math.max(n, seated(w, bus) + 3 * hands * bundle));
+      // It can be had by whole shoves: whoever has two hands need not know how to let in just one.
+      set(bus, own, '', have + unit * Math.max(3, Math.round((n - have) / unit)));
     },
     pay(e, own, w, bus, bill) {
       if (Math.abs(bill.people - get(bus, own)) <= slack(w, bus)) bill.tips += e.share * stake(w, bus);
@@ -172,14 +174,15 @@ export const MOOD_RULES: Rules<MoodEffect> = {
   },
 
   chain: {
+    comes: (e, _own, w, bus) => void (w.state.met.includes(e.teacher) && brings(w, bus, e.teacher)),
     who: (e) => e.kind,
-    along: (e, _own, _w, _bus, held) => links(e, held),
+    along: (e, _own, w, bus, held) => links(e, w, bus, held),
     judge(e, _own, w, bus, push) {
       const more = push.parties.length - w.live(bus).sheet.hands;
       if (push.by === 'you' && more > 0) push.rough *= 1 + e.shock * more;
     },
     step(e, own, w, bus) {
-      const n = bus.hand ? Math.min(bus.queue.length, links(e, bus.hand.held)) : 0;
+      const n = bus.hand ? Math.min(bus.queue.length, links(e, w, bus, bus.hand.held)) : 0;
       if (n > get(bus, own, '.now')) antic(w, bus, own, 'chain', n, bus.hand!.party);
       set(bus, own, '.now', n);
     },
@@ -211,7 +214,8 @@ export const MOOD_RULES: Rules<MoodEffect> = {
       // Those who wait are counted as they are, the others behind them as one seat each.
       let [need, more] = [(mark ?? 0) * sheet.room - load - 1e-6, 0];
       for (const p of bus.queue) if (need > 0) [need, more] = [need - p.load, more + p.people];
-      return { done, lost: get(bus, own, '.lost') > 0, ...(mark !== undefined && { more: more + Math.max(0, Math.ceil(need)) }) };
+      const first = done === 0 ? { prize: e.share * stake(w, bus) * 2 ** (1 - e.marks.length) } : {};
+      return { done, lost: get(bus, own, '.lost') > 0, ...first, ...(mark !== undefined && { more: more + Math.max(0, Math.ceil(need)) }) };
     },
   },
 
@@ -236,16 +240,7 @@ export const MOOD_RULES: Rules<MoodEffect> = {
   },
 
   bride: {
-    comes(e, _own, w, bus) {
-      const kind = w.book.kinds.get(e.kind)!;
-      const { bundle } = w.live(bus).sheet;
-      // Where every head counts she is one of those who are there.
-      const theirs = fromActs(w, bus, bundle, false);
-      if (theirs === null) return;
-      const party = theirs ? { ...theirs, kind: kind.id } : makeParty(w, kind, bundle);
-      bus.queue.push(party);
-      w.emit({ type: 'joined', level: bus.level, party });
-    },
+    comes: (e, _own, w, bus) => brings(w, bus, e.kind),
     stays: (e, party) => party.kind === e.kind,
     shoved(e, own, w, bus, shove) {
       const her = shove.parties.find((p) => p.kind === e.kind);
@@ -284,12 +279,24 @@ export const MOOD_RULES: Rules<MoodEffect> = {
     },
     shoved: (_e, own, _w, bus) => void set(bus, own, '.quiet', 0),
     pay: (e, own, w, bus, bill) => void (bill.tips += e.share * stake(w, bus) * get(bus, own)),
-    tell(e, own, _w, bus) {
+    tell(e, own, w, bus) {
       const who = get(bus, own, '.who');
-      return who && !get(bus, own) && get(bus, own, '.bars') <= e.bars ? { asks: who, left: e.bars + 1 - get(bus, own, '.bars') } : {};
+      return who && !get(bus, own) && get(bus, own, '.bars') <= e.bars ? { asks: who, left: e.bars + 1 - get(bus, own, '.bars'), prize: e.share * stake(w, bus) } : {};
     },
   },
 };
+
+/** One of this kind is already waiting as the stop comes into sight. */
+function brings(w: World, bus: Bus, id: string): void {
+  const kind = w.book.kinds.get(id)!;
+  const { bundle } = w.live(bus).sheet;
+  // Where every head counts it is one of those who are there.
+  const theirs = fromActs(w, bus, bundle, false);
+  if (theirs === null) return;
+  const party = theirs ? { ...theirs, kind: kind.id } : makeParty(w, kind, bundle);
+  bus.queue.push(party);
+  w.emit({ type: 'joined', level: bus.level, party });
+}
 
 /** Who is in before the first shove. */
 const seated = (w: World, bus: Bus): number => w.live(bus).people + bus.trip.walkOns;
@@ -299,8 +306,12 @@ const filled = (w: World, bus: Bus, share: number): number => seated(w, bus) + s
 /** So many more or less still look right when they come by the bundle. */
 const slack = (w: World, bus: Bus): number => Math.floor((w.live(bus).sheet.bundle - 1) / 2);
 
-const links = (e: Extract<MoodEffect, { type: 'chain' }>, held: number): number =>
-  held < e.first ? 0 : Math.min(e.most, 1 + Math.floor((held - e.first) / e.each));
+/** How many hang on. Where there is no room left they let go of each other: nobody bursts because they did not know. */
+function links(e: Extract<MoodEffect, { type: 'chain' }>, w: World, bus: Bus, held: number): number {
+  const { load, sheet } = w.live(bus);
+  const fit = Math.floor((0.72 * sheet.room - load) / sheet.bundle) - sheet.hands;
+  return held < e.first ? 0 : Math.max(0, Math.min(e.most, fit, 1 + Math.floor((held - e.first) / e.each)));
+}
 
 // When
 

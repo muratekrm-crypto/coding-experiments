@@ -113,20 +113,24 @@ export interface Scene {
   draw(f: MoodFrame, b: Brushes): void;
   /** Where the pot of gold hangs, in lane units. */
   pot(f: MoodFrame): Point;
+  /** The middle of a board with a number, if there is one: nothing may be said across it. */
+  board?(f: MoodFrame): Point;
 }
 
 /** Writes a number with the figures of this sheet, its middle at x. */
 export function figures(b: InkBatch, pic: Readonly<Record<string, Pic>>, text: string, x: number, y: number, size: number, rot = 0): void {
   const k = size / 72;
   const wide = [...text].reduce((n, c) => n + (FIGURE_WIDTH[c] ?? 50), 0) * k;
-  let at = -wide / 2;
-  for (const c of text) {
-    const p = pic[`d${c}`];
-    const w = (FIGURE_WIDTH[c] ?? 50) * k;
-    // Every figure stands in the middle of its place.
-    const dx = at + w / 2 - 32 * k;
-    if (p) b.pic(p, { x: x + Math.cos(rot) * dx, y: y + Math.sin(rot) * dx, rot, sx: k });
-    at += w;
+  for (const layer of ['e', 'd']) {
+    let at = -wide / 2;
+    for (const c of text) {
+      const p = pic[layer + c];
+      const w = (FIGURE_WIDTH[c] ?? 50) * k;
+      // Every figure stands in the middle of its place.
+      const dx = at + w / 2 - 32 * k;
+      if (p) b.pic(p, { x: x + Math.cos(rot) * dx, y: y + Math.sin(rot) * dx, rot, sx: k });
+      at += w;
+    }
   }
 }
 
@@ -173,7 +177,13 @@ export class MoodView {
     this.open(f.id).note?.(what, n, who, f);
   }
   pot(f: MoodFrame): Point {
-    return this.open(f.id).pot(f);
+    const act = this.open(f.id);
+    const p = act.pot(f);
+    // Beside the bus, however long it is.
+    return act.plane === 'back' ? { x: Math.min(p.x, f.door.x - 132 * f.u), y: p.y } : p;
+  }
+  board(f: MoodFrame): Point | null {
+    return this.open(f.id).board?.(f) ?? null;
   }
   /** 0..1: rain clouds. */
   get gloom(): number {

@@ -203,7 +203,7 @@ export class Human implements Player {
   /** The megaphone: when it is tight and they are still breathing in. */
   private shout(see: Sight): Command | null {
     const { bus, breath, live } = see as Sight & { live: Sight['live'] };
-    if (this.habits.ear === 'none' || this.megaphone === this.trip || live.call(see).crowd < 0.45) return null;
+    if (this.habits.ear === 'none' || this.hint.single || this.megaphone === this.trip || live.call(see).crowd < 0.45) return null;
     if (bus.hand!.held < 0.25 || breath.phase > 0.45 || breath.phase < 0.05) return null;
     const tool = live.call(see).effects.find((x) => x.effect.type === 'shout');
     if (!tool) return null;

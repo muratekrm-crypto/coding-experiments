@@ -45,13 +45,13 @@ export default async (page, h) => {
     sameBus(after, `after loading ${name}`);
     expect(!after.lessons.title, 'no title for somebody who has played');
     if (name === 'riding') await h.shot('t17/play/keep-riding.jpg');
-    // And it goes on.
-    await h.until("(s) => s.game.phase === 'board' && s.game.next < 0.02 && s.game.queue > 0", { max: 12000 });
+    // And it goes on: a scream too, to its end.
+    await h.until("(s) => s.game.phase === 'board' && s.game.scream === null && s.game.next < 0.02 && s.game.queue > 0", { max: 12000 });
     const s = await shove(h, { by: 'key' });
     const shoves = (g) => g.perfect + g.good + g.dull;
     expect(shoves(s.game) > shoves(after.game) || s.game.phase !== 'board', `one can go on after loading ${name}`);
     sameBus(s, `a shove after loading ${name}`);
-    console.log(`${name.padEnd(16)} ${before.game.phase} -> ${after.game.phase}, ${before.game.people} -> ${after.game.people} aboard`);
+    console.log(`${name.padEnd(16)} ${before.game.phase} -> ${after.game.phase}, ${before.game.people} -> ${after.game.people} aboard${after.game.scream === null ? '' : `, still screaming; then ${s.game.bursts - after.game.bursts} burst`}`);
   }
 
   // Nobody can read this. There is a new bus, and the old paper is kept.

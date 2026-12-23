@@ -427,9 +427,11 @@ export class Crowd {
         if (this.world.beans.length >= MOST_BODIES + 6) return;
         const last = this.body.rear - LINE.front - i * LINE.step;
         // At the next stop they have been standing for a while; at this one they come running.
-        const x = riding || this.mark < 2 ? last : Math.min(this.body.rear - 620, last - 220);
+        const runs = !riding && this.mark >= 2;
+        const x = runs ? Math.min(this.body.rear - 620, last - 220, this.tail() - 90) : last;
         who = this.make(p, x, -90, OUTSIDE, 'queue');
-        if (riding) who.bean.y = -who.bean.legs - who.bean.a;
+        // On their feet: whoever begins with them in the road is thrown over the roofs.
+        who.bean.y = -who.bean.legs - who.bean.a;
       } else if (who.role === 'hand') this.letGo(who);
       who.mark = this.mark;
     });
@@ -442,6 +444,13 @@ export class Crowd {
     for (const who of this.people.values()) if (who.mark !== this.mark && who.role !== 'loose' && who.role !== 'leaving') gone.push(who);
     if (gone.length > 0) this.gone(gone, bus.phase);
     this.line();
+  }
+
+  /** Where the queue ends. Whoever comes running starts behind it. */
+  private tail(): number {
+    let x = this.body.rear;
+    for (const p of this.people.values()) if (p.role === 'queue') x = Math.min(x, p.bean.x - p.bean.a);
+    return x;
   }
 
   /** Routine people were sitting on the floor all the time, one might think: they pop up between the others. */
@@ -582,6 +591,7 @@ export class Crowd {
     this.guest = who;
     who.role = 'hand';
     who.since = 0;
+    who.bean.ghost = false;
   }
 
   /** Back into the queue. */
@@ -598,16 +608,35 @@ export class Crowd {
     this.line();
   }
 
-  /** They stand in line; the first one is at the door. */
+  /** They stand in line; the first one is at the door. Whoever waits to be asked has a place of their own, second in line, and lets the others by. */
   private line(): void {
+    const waits = this.game.mood?.guest;
     let i = 0;
     for (const p of this.game.bus.queue) {
       const who = this.people.get(p.id);
       if (!who || who.role !== 'queue') continue;
       if (who === this.guest) continue;
-      who.place = this.body.rear - LINE.front - i * LINE.step;
+      if (waits !== undefined && i === 1) i++;
+      who.place = this.body.rear - LINE.front - (p.id === waits ? 1 : i++) * LINE.step;
       if (who !== this.star?.who) this.world.walk(who.bean.id, who.place, LINE.pace);
-      i++;
+    }
+  }
+
+  /** Whoever comes back from the door, and whoever has to get past others who are behind them in the line, slips through between them. */
+  private stepLine(): void {
+    const { queue } = this.game.bus;
+    const waits = this.game.mood?.guest;
+    let ahead = -Infinity;
+    for (let i = queue.length - 1; i >= 0; i--) {
+      const who = this.people.get(queue[i]!.id);
+      if (!who || who.role !== 'queue') continue;
+      const { bean } = who;
+      if (who.id === waits) {
+        bean.ghost = true;
+        continue;
+      }
+      if (who !== this.guest && who !== this.star?.who) bean.ghost = who.since < 0.3 || bean.x < ahead + (bean.ghost ? 40 : 0);
+      ahead = Math.max(ahead, bean.x);
     }
   }
 
@@ -624,10 +653,13 @@ export class Crowd {
       if (this.guest && this.guest.role === 'queue') this.letGo(this.guest);
       return;
     }
-    const first = bus.queue[0] && this.people.get(bus.queue[0].id);
+    const waits = this.game.mood?.guest;
+    const next = bus.queue.find((p) => p.id !== waits);
+    const first = next && this.people.get(next.id);
     if (this.guest && this.guest !== first && this.guest.role === 'queue') this.letGo(this.guest);
     if (!this.guest && first && first.role === 'queue' && first !== this.star?.who && !this.busy('door') && first.bean.x > this.body.rear - LINE.front - 90) {
       this.guest = first;
+      first.bean.ghost = false;
       this.hung = 0;
       this.world.kick(first.bean.id, 60, -460, -1);
       this.line();
@@ -713,6 +745,7 @@ export class Crowd {
     if (this.dirty || --this.look <= 0) this.sync();
     for (const p of this.people.values()) p.since += dt;
     this.stepEntries(dt);
+    this.stepLine();
     this.stepGuest();
     this.stepLeaving(dt);
     this.stepPerches(dt);

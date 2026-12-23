@@ -1,4 +1,4 @@
-import type { Game } from '../core/index.ts';
+import type { Game, Glance } from '../core/index.ts';
 
 /** A part on a hook, as the wall shows it. */
 export interface OfferView {
@@ -61,6 +61,14 @@ export function emptyModel(): HudModel {
   return { count: 0, strain: 0, scream: false, air: 0, money: 0, boarding: true, worth: 0, cram: 1, mayPullAway: false, invite: 0, goal: null, offers: [], next: null };
 }
 
+/** Where something is going on at the stop, there is a moment to go: the cord knows it. */
+function calls(g: Glance | null): number {
+  if (!g || g.pot <= 0) return 0;
+  if (g.exactly !== undefined) return 1;
+  if (g.above !== undefined) return (g.left ?? 0) < 2.5 ? 1 : 0.65;
+  return g.melts && g.shoo === undefined ? 0.5 + 0.5 * (g.rest ?? 0) : 0;
+}
+
 /** ATTACH (T17): `hud.update(dt, modelOf(game))`, once a frame. */
 export function modelOf(game: Game): HudModel {
   const { bus, worth, goal, wall } = game;
@@ -75,7 +83,7 @@ export function modelOf(game: Game): HudModel {
     worth: worth.total,
     cram: worth.cram,
     mayPullAway: game.mayPullAway,
-    invite: game.mayPullAway ? Math.min(1, Math.max(0, (worth.cram - 1.15) / 1.1)) : 0,
+    invite: game.mayPullAway ? Math.min(1, Math.max(calls(game.mood), (worth.cram - 1.15) / 1.1)) : 0,
     goal: goal && { id: goal.milestone.id, at: goal.milestone.at, name: goal.milestone.name, best: goal.best, share: goal.share, kinds: goal.kinds, parts: goal.parts },
     offers: wall.offers.map((o) => ({ id: o.part.id, name: o.part.name, about: o.part.about, hook: o.hook, price: o.price, full: o.full, affordable: o.affordable, trips: o.trips, owned: o.owned })),
     next: wall.next?.id ?? null,

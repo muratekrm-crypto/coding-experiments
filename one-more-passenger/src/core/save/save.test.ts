@@ -90,7 +90,7 @@ test('impossible states are refused', () => {
     (s) => (s.breath.phase = 1), (s) => (s.breath.rate = 0), (s) => (s.parts = { benches: 2 }), (s) => (s.parts = { weld: 0.5 }), (s) => (s.met = []),
     (s) => (s.hooks = ['weld', 'weld', null, null]), (s) => (s.best = 0), (s) => (s.nextId = 1), (s) => s.bus.riders.push(...s.bus.riders, { ...s.bus.queue[0] }),
     (s) => (s.bus.scream = 0.1), (s) => (s.bus.hand = { party: { ...s.bus.queue[0], id: s.nextId++ }, opening: 'chimney', reach: 0, held: 0, down: true }),
-    (s) => (s.layers = {}), (s) => (s.options.window = 50),
+    (s) => (s.layers = {}), (s) => (s.options.window = 50), (s) => (s.bus.level = 1),
   ];
   for (const [i, change] of bad.entries()) assert.equal(whyNot(edited(change)), 'invalid', `number ${i}: ${change}`);
 });

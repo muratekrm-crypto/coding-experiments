@@ -70,6 +70,7 @@ export interface MoodDef {
   id: string;
   /** Painted on the picture as it comes into sight. Empty = it comes unannounced. */
   name: string;
+  /** Under the name: what to do. */
   about: string;
   /** After so many trips at the earliest, and when this is met. */
   after?: number;

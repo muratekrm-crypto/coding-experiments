@@ -39,6 +39,7 @@ export function respond(see: Sight): Hint {
   if (mood.tap !== undefined) return { most: mood.tap - 0.12 };
   if (mood.hold !== undefined) return fill < 0.85 ? { least: mood.hold } : {};
   if (mood.watched !== undefined) return { hold: mood.watched };
+  if (mood.done !== undefined && mood.done > 0 && !mood.lost) return { leave: mood.more === undefined || (see.live().crowd > 0.82 && mood.more > unit) };
   if (mood.asks !== undefined) return { off: true };
   if (mood.guest !== undefined) return fill > 0.78 || mood.rest! >= 1 ? { person: mood.guest } : { not: mood.guest };
   return {};

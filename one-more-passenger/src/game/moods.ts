@@ -1,6 +1,7 @@
 import type { Command, Game, GameEvent, MoodId, Refusal } from '../core/index.ts';
 import type { InkBatch } from '../render/ink.ts';
 import { LANE } from '../render/scene.ts';
+import { nameWidth } from '../render/street/moods/art.ts';
 import { figures, MoodView, type Body, type MoodFrame } from '../render/street/moods/view.ts';
 import { coins } from '../render/street/moods/scenes.ts';
 import type { Hud } from '../ui/index.ts';
@@ -29,7 +30,8 @@ export class Moods {
   readonly view: MoodView;
   private act: Act | null = null;
   private next: Act | null = null;
-  private name: { id: MoodId; t: number } | null = null;
+  /** The board with the name: who has never been here has longer to read it. */
+  private name: { id: MoodId; t: number; hold: number; wide: number } | null = null;
   /** What the pot shows, how it hops, and where it was last. */
   private readonly pot = { n: 0, shown: 0, hop: 9, there: 0, lit: false, at: { x: 0, y: 0 } as Spot };
   private flight: { t: number; from: Spot; n: number } | null = null;
@@ -90,7 +92,8 @@ export class Moods {
     this.act.stage = 'here';
     this.act.since = 0;
     const { id } = this.act;
-    if (this.game.book.moods.get(id)?.name) this.name = { id, t: 0 };
+    const def = this.game.book.moods.get(id);
+    if (def?.name) this.name = { id, t: 0, hold: (this.game.state.moods.seen[id] ?? 0) < 3 ? 3.1 : 1.9, wide: nameWidth(def) };
     if (id === 'school') this.sound.play('bell', { x: 180, delay: 0.2 });
     else if (id === 'pigeons') this.sound.play('flap', { count: 4, x: 260, delay: 0.3 });
     else if (id === 'rival') this.sound.play('horn', { mood: 'proud', x: 200, delay: 0.25 });
@@ -272,11 +275,17 @@ export class Moods {
     const t = (name.t += dt);
     const s = hud.scale;
     const v = stage.app.visible;
-    const y = v.y + (150 - 300 * (1 - outBack(t / 0.32, 1.2)) - 330 * ramp(t, 1.75, 2.1)) * s;
-    const x = v.x + v.width * 0.46;
+    const y = v.y + (120 - 320 * (1 - outBack(t / 0.32, 1.2)) - 330 * ramp(t, name.hold, name.hold + 0.35)) * s;
+    // Beside the cord: that is what it often is about.
+    const { cord, sign } = hud;
+    const from = cord.at.x + 66 * s;
+    const room = sign.at.x - 166 * s - from;
+    const k = s * Math.min(1, room / (name.wide * s));
+    const x = from + Math.min(14 * s + (name.wide * s) / 2, room - (name.wide * k) / 2);
     const swing = 0.09 * Math.exp(-t * 2.4) * Math.sin(t * 11);
-    this.view.over.pic(this.view.pic[`name_${name.id}`]!, { x, y, rot: swing, sx: s });
-    if (t > 2.2) this.name = null;
+    this.view.over.pic(this.view.pic[`name_${name.id}`]!, { x, y, rot: swing, sx: k });
+    if (t < name.hold) hud.keepOff.push({ x: x - (name.wide / 2 + 14) * k, y: v.y, width: (name.wide + 28) * k, height: 262 * s });
+    if (t > name.hold + 0.45) this.name = null;
   }
 
   /** What there is to win. Grey as long as it would not be paid. */
@@ -293,6 +302,13 @@ export class Moods {
       p.lit = lit;
       p.n = n;
       p.at = stage.toScreen(view.pot(f!).x, view.pot(f!).y);
+    }
+    // What it is about must stay readable.
+    if (here && n > 0) hud.keepOff.push({ x: p.at.x - 75 * s, y: p.at.y - 85 * s, width: 150 * s, height: 160 * s });
+    const board = f && this.game.bus.phase === 'board' && view.board(f);
+    if (board) {
+      const c = stage.toScreen(board.x, board.y);
+      hud.keepOff.push({ x: c.x - 115 * s, y: c.y - 75 * s, width: 230 * s, height: 190 * s });
     }
     p.hop += dt;
     p.shown = Math.abs(p.shown - p.n) < 1 ? p.n : lerp(p.shown, p.n, 1 - Math.pow(2, -dt / 0.05));

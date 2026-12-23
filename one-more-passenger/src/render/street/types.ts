@@ -1,8 +1,9 @@
-import type { PicAtlas } from '../ink.ts';
-import type { Look } from '../people.ts';
+import type { Rng } from '../../engine/rng.ts';
+import type { InkBatch, Pic, PicAtlas } from '../ink.ts';
+import type { Look, PersonDraw } from '../people.ts';
 
 /**
- * A setting = data + painters. Act I is `noon/`; the seaside or the dusk city are more of these, and SceneView runs them all.
+ * A setting = data + painters, and `extra` for what only lives there. Act I is `noon/`, Act II `seaside/`; `World` runs them all.
  *
  * Coordinates are design units at rest with the camera at home: x = 960 is the middle of the window, y grows down. Every layer
  * writes the places it has on the screen at rest; its `depth` only says how fast it goes by.
@@ -26,6 +27,62 @@ export interface Setting {
   /** At every stop, at the same place: the parts are always near. */
   garage: GarageSpec;
   stops: readonly Stop[];
+  /** Lane units from one stop to the next. A long bus needs a long way, or two stops are in the picture at once. Default LEG. */
+  leg?: number;
+  /** Where each stretch of the row begins, in the row's units at its own stop. Default -1200. */
+  rowStart?: number;
+  /** Most people of the place at once. Default 3. */
+  folk?: number;
+  /** The last house of the row, when the road leaves this setting for the next: picture and half its width. */
+  corner?: { pic: string; half: number };
+  /** Everything alive that only this setting has. */
+  extra?: (rng: Rng) => Extra;
+}
+
+/** What an `Extra` may know, in each frame. */
+export interface Surroundings {
+  time: number;
+  /** -1 .. 2: gusts from the street, less the wind of the ride. */
+  wind: number;
+  /** 0 .. 1 of top speed. */
+  speed: number;
+  /** Lane units driven. */
+  run: number;
+  strain: number;
+  /** What everybody looks at, in lane units. */
+  eye: { x: number; y: number };
+  pics: Record<string, Pic>;
+  /** What the window shows, in units of the layer that is being drawn. */
+  seen: Rect;
+  /** Screen x to the x of this layer. */
+  fromScreen: (x: number) => number;
+  /** All stops that may be in sight of this layer: where each begins, and which it is. */
+  near: readonly { stop: Stop; place: number; x: number }[];
+}
+
+/** Hooks of a setting's own life. Each draws into a batch that is there anyway: no draw calls of its own. */
+export interface Extra {
+  burst(x: number): void;
+  pop(): void;
+  honk(): void;
+  pay(): void;
+  /** The bus is at this stop now, or nearly. `tail`: how far things that wait there stand further left. */
+  settle(stop: Stop, tail: number): void;
+  update(dt: number, s: Surroundings): void;
+  /** On top of the hills. */
+  far(b: InkBatch, s: Surroundings): void;
+  /** On top of the row, behind its people. */
+  row(b: InkBatch, s: Surroundings): void;
+  /** More people of the place. */
+  folk(out: PersonDraw[], s: Surroundings): void;
+  /** Over the row and its people, but behind the items that are `over` them: a breath of air. */
+  veil?(b: InkBatch, s: Surroundings): void;
+  /** Before the people of the place. */
+  over(b: InkBatch, s: Surroundings): void;
+  /** On the lane, before everything. `x` = where the stop is that the bus is at. */
+  front(b: InkBatch, s: Surroundings, x: number): void;
+  /** Arriving from another act, 0 .. 1. */
+  welcome?(t: number): void;
 }
 
 export interface AtlasPlan {
@@ -48,6 +105,12 @@ export interface Item {
   shade?: number;
   /** Rocks about its origin, as signs and trees do; the number is how much. */
   sway?: number;
+  /** Floats: goes up and down by so many units. */
+  bob?: number;
+  /** Drawn over the people of the place. Row only. */
+  over?: boolean;
+  /** Stands where people wait, and so moves back when the bus grows. Lane only. */
+  waits?: boolean;
 }
 
 export interface Belt {
@@ -65,6 +128,10 @@ export interface SkyStyle {
   heat: number;
   rays: number;
   center: readonly [number, number];
+  /** A paper sun of this radius in the middle of the rays. */
+  sun?: number;
+  /** `heat` covers the field; otherwise it is printed over it. */
+  covers?: boolean;
 }
 
 export interface GroundStyle {
@@ -117,4 +184,19 @@ export interface Stop {
   cat: { x: number; y: number };
   pigeons: { x: number; y: number; w: number };
   keeper?: Keeper;
+  /** People of the place that `extra` moves. In the row of houses. */
+  folk?: readonly Folk[];
+  /** Pictures of `extra` that have their place at the stop, by name. In lane units. */
+  spots?: Readonly<Record<string, { x: number; y: number }>>;
+}
+
+export interface Folk {
+  x: number;
+  /** Where the feet stand, or the seat. */
+  y: number;
+  size: number;
+  look: Look;
+  does: 'fish' | 'sit' | 'mind';
+  /** Goes up and down with the floating item that stands at this x. */
+  floats?: number;
 }

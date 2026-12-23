@@ -46,6 +46,7 @@ Save on the `save` event. `tamper()` is for tests and the test hook. `KindId`, `
 | `boarding.ts`, `trip.ts`, `queue.ts`, `fares.ts` | Around it: walk-ons, phases, who comes, money |
 | `effects.ts`, `sheet.ts`, `live.ts` | What parts and kinds do |
 | `shop.ts`, `goals.ts` | The wall, milestones, the log of new things |
+| `stops.ts`, `data/stops.ts` | Stops with a mood: when one comes, its rules, what one sees of it (`game.mood`), and the ten of them |
 | `acts/` | `act.ts` the interface, `stop.ts` Act I, `change.ts` from act to act, `sketch.test.ts` toys of Acts II to IV |
 | `data/` | `feel.ts` how the toy behaves, `act1.ts` kinds, parts, milestones, `text.ts` |
 | `save/` | Text with checksum and version; `state-shape.ts` reads it, `faults.ts` refuses what cannot be |
@@ -63,6 +64,12 @@ effects. They are in force while one is aboard. It gets its first stop to itself
 one of the kind comes in, or `on: 'start' | { every: 5 } | { streak: 3 }`. Then `opening`, `charm`, `shout`, `hiccup`, `conductor`. For a
 new one add a type to `Effect` and one object to `RULES`; its hooks are listed in `Rule`. No other file learns about it. Ids of parts and
 kinds appear in data only.
+
+**A stop with a mood.** An entry in `MOODS` (`data/stops.ts`): name, what to do in a few words (`about`, painted under the name), effects, and
+its lines in `SAID`. Its rule is one object in `MOOD_RULES` (`stops.ts`), with the hooks of any effect and `tell`, which says what a glance
+shows: the pot now, the `prize` that is not won yet, and what it hangs on. Bots play by the same glance: add how a sensible person answers it
+in `play/moods.ts`. On the picture it is a `Scene` in `render/street/moods/scenes.ts`. It may only ever pay more: check with
+`node tools/bots/report.mjs --moods all`, and play it in `tools/play/moods.mjs`.
 
 **An act.** One object of type `Act` in `acts/`, listed in `ACTS`, its own commands, events and effects in the unions beside it. It brings data,
 state of its own and the `shape` that reads it, and hooks where it differs. Acts are layers: an earlier one stays in force.
@@ -88,6 +95,7 @@ or loaded game, without a word about how it came to be), `note(event)`, `frame(d
 | `hand.ts`, `pilot.ts` | The player's hand, and a bot at the same handles |
 | `show.ts`, `sound.ts` | What happens, for eye and ear. `show.air` finds a place for words that covers nothing |
 | `gadgets.ts`, `habits.ts`, `debut.ts` | Parts at work; what special people do all the time; the entrance of each kind |
+| `moods.ts`, `ride.ts`, `letgo.ts` | What goes on at a stop, its name and its pot; what comes up on the way; people let go where there is no way in |
 | `speech.ts`, `lessons.ts`, `title.ts` | Bubbles, the five lines of chalk, and when each sign comes in |
 | `finale.ts`, `cloth.ts` | The hundredth, and the open road after it |
 | `pause.ts`, `settings.ts`, `store.ts`, `placard.ts` | The menu's place, the knobs, the drawer, the loading picture |

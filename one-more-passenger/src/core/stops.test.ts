@@ -246,14 +246,23 @@ test('one shove a breath keeps ahead of the rival for a while, two of them until
   assert.ok(ahead([BEAT, 8.1 / 9]) >= start + 12, `${ahead([BEAT, 8.1 / 9])} from ${start}`);
 });
 
-test("school's out: the longer the press, the more of them hang on, but only while they breathe out", () => {
+test("school's out: the longer the press, the more of them hang on, and nobody lets go", () => {
   const game = at('school');
   assert.ok(game.bus.queue.every((p) => p.kind === 'pupil'));
   const count = (s: Shove): number => s.parties.length;
   assert.equal(count(shove(game, GOOD, { hold: 0.3 })), 1);
   assert.equal(count(shove(game, GOOD, { hold: 0.9 })), 3);
   assert.equal(count(shove(game, GOOD, { hold: 1.9 })), 1 + effect('chain').most);
-  assert.equal(count(shove(game, FULL, { hold: 1.9 })), 1);
+  assert.equal(count(shove(game, FULL, { hold: 0.9 })), 3);
+});
+
+test("school's out: where it gets tight fewer of them hang on, so that nobody bursts for not knowing", () => {
+  const game = at('school', { room: 24, walkOns: 0 });
+  while (game.live().fill < 0.95 && game.bus.phase === 'board' && game.bus.scream === null) {
+    const before = game.live().fill;
+    const s = shove(game, GOOD, { hold: 1.9 });
+    if (s.parties.length > 1) assert.ok(game.live().fill < 0.8, `${s.parties.length} from ${before} to ${game.live().fill}`);
+  }
 });
 
 test('double or nothing: a scream, and it is nothing', () => {

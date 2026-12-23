@@ -4,6 +4,7 @@ import { availableParallelism } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { moodTable } from './moods.ts';
 import { BOTS } from './roster.ts';
 import { run, type Run } from './run.ts';
 import { asText, summarise } from './summary.ts';
@@ -18,7 +19,8 @@ interface Job {
 }
 
 const HELP = `node tools/bots/report.mjs [--act 1] [--seeds 8] [--bots average,expert] [--hours 3] [--json shots/bots.json] [--strict]
-  --strict   exit code 1 if anything is outside the targets`;
+  --strict   exit code 1 if anything is outside the targets
+  --moods all | rain,photo    instead: what a stop with a mood pays, minded and ignored, against a plain one`;
 
 function work(): void {
   process.on('message', ({ bot, seed, act, most }: Job) => process.send!(run(bot, seed, act, most)));
@@ -46,10 +48,11 @@ async function main(): Promise<void> {
   const { values: v } = parseArgs({
     options: {
       act: { type: 'string', default: '1' }, seeds: { type: 'string', default: '8' }, bots: { type: 'string' }, hours: { type: 'string', default: '3' },
-      json: { type: 'string', default: 'shots/bots.json' }, strict: { type: 'boolean' }, help: { type: 'boolean' },
+      json: { type: 'string', default: 'shots/bots.json' }, strict: { type: 'boolean' }, moods: { type: 'string' }, help: { type: 'boolean' },
     },
   });
   if (v.help) return console.log(HELP);
+  if (v.moods) return console.log(moodTable(Number(v.seeds) * 10, v.moods === 'all' ? undefined : v.moods.split(',')));
   const [act, seeds, most] = [Number(v.act), Number(v.seeds), Number(v.hours) * 3600];
   const bots = v.bots?.split(',') ?? Object.keys(BOTS);
   const wrong = bots.filter((b) => !(b in BOTS));

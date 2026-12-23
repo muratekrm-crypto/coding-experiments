@@ -4,7 +4,7 @@
  */
 import { COLS, Floor, NC, NODES, NR, ROWS } from './floor.ts';
 import { HOLE, MAX_HOLES, stepAside, stepBack } from './holes.ts';
-import { dice, DOME, FADE, girthOf, heightBits, heightOf, firstSteps, HOLD, jitterX, jitterY, shorten, type Steps } from './order.ts';
+import { dice, DOME, FADE, girthOf, heightBits, heightOf, firstSteps, HOLD, jitterX, jitterY, shorten, sway, type Steps } from './order.ts';
 
 /** Numbers per node: see `write`. */
 export const STRIDE = 24;
@@ -33,12 +33,18 @@ export interface Hit {
   /** From the middle of their cell. */
   dx: number;
   dy: number;
-  /** To the line between neighbours, 0 = on it. In units. */
+  /** To the line between neighbours, 0 = on it; or, if asked for, to the edge of their round flesh. In units. */
   edge: number;
   /** Size of a cell here: the root of its area. */
   size: number;
 }
 
+/** From the sums of the fourth and eighth powers of the ways to all neighbours: how near the edge of the flesh, 1 = there. */
+const roundness = (sum4: number, sum8: number, press: number): number => {
+  const t = Math.max(0, Math.min(1, (press - 0.2) / 0.7));
+  const k = 0.45 + 0.45 * t * t * (3 - 2 * t);
+  return Math.min(1.15, Math.sqrt(Math.sqrt(sum4)) * (1 - k) + Math.sqrt(Math.sqrt(Math.sqrt(sum8))) * k);
+};
 /** A soft push off the wall: d = distance in cells. */
 const hold = (d: number): number => HOLD * Math.exp(-Math.max(0, d) / FADE);
 
@@ -83,7 +89,17 @@ export class Net {
   n = 1;
   /** All numbers in `out` are relative to this person, so that the millionth is drawn as sharply as the first. */
   ref = 0;
+  /** The bus in cells: across, and from roof to floor. */
+  cols = 1;
+  rows = 1;
   private readonly steps: Steps = { ka: 1, kb: 1, ta: 0, tb: 0 };
+
+  /** After `n` or the floor has changed. */
+  measure(): void {
+    const { area, lo, hi } = this.floor;
+    this.rows = Math.max(1, Math.sqrt((this.n * area) / ((hi - lo) * (hi - lo))));
+    this.cols = this.n / this.rows;
+  }
 
   /**
    * From resting places and `u` to this frame's net. `shiver` = how far everybody trembles, at a moment `time`;
@@ -186,6 +202,7 @@ export class Net {
   /** Fill `out`. `feel` = pressure, relief, cheer, - for every node. */
   write(feel: ArrayLike<number>): void {
     const { floor, px, py, qx, out, n, holes, holeCount, steps } = this;
+    this.measure();
     const { x, s, slopeT, slopeB, top, bot } = floor;
     const t0 = heightOf(this.ref);
     const k0 = this.ref + 0.5;
@@ -330,6 +347,7 @@ export class Net {
     return spot;
   }
 
+  private readonly wave = { x: 0, y: 0 };
   /** The middle of person k's cell, seen from a place `p` nearby whose `spot` is given. */
   private middle(k: number, p: Spot, s: number, t: number, o: { x: number; y: number }): void {
     const d = dice(k);
@@ -337,8 +355,9 @@ export class Net {
     const dt = heightOf(k) - t;
     const along = p.sx * dk;
     const loose = p.size * p.free;
-    let x = along + p.tx * dt + jitterX(d) * loose;
-    let y = p.sy * dk + p.ty * dt + (p.slopeB - p.slopeT) * along * dt + jitterY(d) * loose;
+    sway((k + 0.5) / this.rows, heightOf(k) * this.rows, this.cols, this.rows, this.wave);
+    let x = along + p.tx * dt + (jitterX(d) + this.wave.x) * loose;
+    let y = p.sy * dk + p.ty * dt + (p.slopeB - p.slopeT) * along * dt + (jitterY(d) + this.wave.y) * loose;
     const { size } = p;
     const cT = 1 / Math.sqrt(1 + p.slopeT * p.slopeT);
     const cB = 1 / Math.sqrt(1 + p.slopeB * p.slopeB);
@@ -380,8 +399,11 @@ export class Net {
   }
 
   private readonly st = { s: 0, t: 0 };
-  /** Who is seen at this point? The same search as in the shader: nine candidates round the nearest place. `near` helps to start. */
-  at(x: number, y: number, hit: Hit, near?: { s: number; t: number }): Hit {
+  /**
+   * Who is seen at this point? The same search as in the shader: nine candidates round the nearest place. `near` helps to start.
+   * `press` = how tight it is there, 0..1: then `edge` is that of their flesh, which is rounder the less they are pressed.
+   */
+  at(x: number, y: number, hit: Hit, near?: { s: number; t: number }, press = -1): Hit {
     const { floor, st, back } = this;
     hit.id = -1;
     const flat = floor.unbend(x, y);
@@ -411,10 +433,18 @@ export class Net {
     back.y = y;
     for (let h = this.holeCount - 1; h >= 0; h--) if (stepBack(this.holes, h * HOLE, back) < 0) return hit;
     const det0 = p.sx * p.ty - p.sy * p.tx;
-    const bx = back.x - seam;
-    const by = back.y - y;
-    const kPix = s * this.n - 0.5 + (bx * p.ty - by * p.tx) / det0;
-    const tPix = t + (by * p.sx - bx * p.sy) / det0;
+    let bx = back.x - seam;
+    let by = back.y - y;
+    let kPix = s * this.n - 0.5 + (bx * p.ty - by * p.tx) / det0;
+    let tPix = t + (by * p.sx - bx * p.sy) / det0;
+    // Whoever is seen here was carried here by the wave: look where they belong.
+    for (let i = 0; i < 3; i++) {
+      sway((kPix + 0.5) / this.rows, tPix * this.rows, this.cols, this.rows, this.wave);
+      bx = back.x - seam - this.wave.x * p.size * p.free;
+      by = back.y - y - this.wave.y * p.size * p.free;
+      kPix = s * this.n - 0.5 + (bx * p.ty - by * p.tx) / det0;
+      tPix = t + (by * p.sx - bx * p.sy) / det0;
+    }
     const k0 = Math.floor(kPix);
     let dt = tPix - heightBits(k0) / U32;
     dt -= Math.round(dt);
@@ -448,7 +478,29 @@ export class Net {
     hit.dy = y - oy;
     hit.size = p.size;
     let edge = Infinity;
-    for (const [f, qx, qy] of list) if (qx !== ox || qy !== oy) edge = Math.min(edge, (f - best) / (2 * Math.hypot(qx - ox, qy - oy)));
+    let [sum4, sum8] = [0, 0];
+    const near4 = (t: number): void => {
+      const u = Math.max(0, t) ** 4;
+      sum4 += u;
+      sum8 += u * u;
+    };
+    for (const [f, qx, qy] of list) if (qx !== ox || qy !== oy) {
+      const l = Math.hypot(qx - ox, qy - oy);
+      const d = (f - best) / (2 * l);
+      edge = Math.min(edge, d);
+      near4(1 - (2 * d) / l);
+    }
+    if (press >= 0) {
+      const [cT, cB] = [1 / Math.sqrt(1 + p.slopeT ** 2), 1 / Math.sqrt(1 + p.slopeB ** 2)];
+      const [mx, my] = [ox - p.x, oy - p.y];
+      const walls = [[p.dTop, p.dTop + (my - mx * p.slopeT) * cT], [p.dBot, p.dBot - (my - mx * p.slopeB) * cB], [p.dLeft, p.dLeft + mx], [p.dRight, p.dRight - mx]] as const;
+      for (const [here, there] of walls) {
+        edge = Math.min(edge, here);
+        near4(Math.min(1.3, 1 - here / Math.max(there, 1e-6)));
+      }
+      const rho = roundness(sum4, sum8, press);
+      edge = Math.min(edge, Math.hypot(hit.dx, hit.dy) * (1 / Math.max(rho, 1e-3) - 1) * 0.94);
+    }
     hit.edge = edge;
     return hit;
   }

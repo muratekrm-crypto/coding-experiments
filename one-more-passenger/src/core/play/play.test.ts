@@ -41,12 +41,13 @@ test('timing and nerve pay, on a small bus and on a large one', () => {
       return null;
     }
   }
-  const income = (habits: Partial<Habits>, parts: Record<string, number>): number => {
-    const game = Game.start(6);
+  // Three evenings: what goes on at the stops is worth more on one than on another.
+  const income = (habits: Partial<Habits>, parts: Record<string, number>): number => [5, 6, 7].reduce((sum, seed) => {
+    const game = Game.start(seed);
     game.tamper((s) => ([s.parts, s.best] = [parts, 200]));
-    play(game, new NoShopping(6, habits), { most: 1500 });
-    return game.state.stats.earned;
-  };
+    play(game, new NoShopping(seed, habits), { most: 1500 });
+    return sum + game.state.stats.earned;
+  }, 0);
   const buses: Record<string, number>[] = [
     {}, { weld: 4, benches: 1, 'second-hand': 1 }, { weld: 9, benches: 1, 'second-hand': 1, 'wide-door': 1, plunger: 1, accordion: 1 },
   ];

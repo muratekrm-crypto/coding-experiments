@@ -3,9 +3,11 @@ import { test } from 'node:test';
 import { Flesh } from './flesh.ts';
 import { COLS, Floor, NC, NODES, NR, ROWS } from './floor.ts';
 import { digHole, HOLE, stepAside, stepBack } from './holes.ts';
-import { FIRST, lookOf, LOOKS, looks, MANY, rowOf } from './looks.ts';
+import { paintGiants, PICTURES, SHEET } from './giants.ts';
+import { LOOKS, looks, rowOf } from './looks.ts';
 import { Net, STRIDE } from './net.ts';
-import { heightOf } from './order.ts';
+import { heightOf, sway } from './order.ts';
+import { showFor, shownBy } from './show.ts';
 
 /** The inside of a bus with round corners of radius r, whose roof and rear wall bulge. The corner beside the cab is the hard part. */
 function bus(w: number, h: number, bulge = 0, r = 60): number[] {
@@ -166,7 +168,6 @@ test('a shove walks through the bus, and dies away', () => {
 
 test('everybody has a look, the same one every time', () => {
   assert.equal(looks().length, LOOKS);
-  assert.equal(FIRST[6]! + MANY[6]!, LOOKS);
   const used = new Set<number>();
   for (let k = 0; k < 1_000_000; k += 7) {
     const r = rowOf(k);
@@ -174,11 +175,66 @@ test('everybody has a look, the same one every time', () => {
     used.add(r);
   }
   assert.ok(used.size > LOOKS * 0.98, `only ${used.size} looks are used`);
-  assert.equal(lookOf(123_456), lookOf(123_456));
+  // A crowd in many colours: no colour of hat is worn by more than a quarter, and few have none.
+  const hats = new Map<number, number>();
+  for (const l of looks()) hats.set(l.hat?.a ?? -1, (hats.get(l.hat?.a ?? -1) ?? 0) + 1);
+  assert.ok(Math.max(...hats.values()) < LOOKS / 4, JSON.stringify([...hats]));
+});
+
+test('the wave that bends the rows carries nobody past a neighbour, and nobody through a wall', () => {
+  const [a, b, c] = [{ x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 0 }];
+  for (let x = 0; x < 40; x += 0.37) for (let y = 0; y < 25; y += 0.31) {
+    sway(x, y, 40, 25, a), sway(x + 0.01, y, 40, 25, b), sway(x, y + 0.01, 40, 25, c);
+    const det = (1 + (b.x - a.x) * 100) * (1 + (c.y - a.y) * 100) - (b.y - a.y) * (c.x - a.x) * 1e4;
+    assert.ok(det > 0.15, `${x}, ${y}: ${det}`);
+    if (y === 0 || x === 0) assert.ok(a.x === 0 && a.y === 0);
+  }
+});
+
+test('the giants are as large by the cab as at the door, and there are more of them the more people there are', () => {
+  const sheet = new Uint8Array(SHEET * SHEET * 4);
+  for (const _ of paintGiants(sheet, null)) void _;
+  const lone = { which: 0, next: 0, share: 0 };
+  assert.equal(showFor(150, lone).share, 0, 'a hundred and fifty people hold up nothing');
+  let before = 0;
+  for (let n = 300; n < 1e6; n *= 1.1) {
+    const { share } = showFor(n, lone);
+    assert.ok(share >= before && share < before + 0.15, `it grows step by step: ${share} at ${n}`);
+    before = share;
+  }
+  // Dark lines between giants, counted along a row through the bus: as many in the front half as in the rear half.
+  const [x0, y0, W, H] = PICTURES[2].at;
+  const halves = [0, 0];
+  for (const v of [0.2, 0.35, 0.5, 0.65, 0.8]) for (let x = 1; x < W; x++) {
+    const dark = (i: number): boolean => sheet[((y0 + Math.floor(v * H)) * SHEET + x0 + i) * 4]! < 60;
+    if (dark(x) && !dark(x - 1)) halves[x < W / 2 ? 0 : 1]!++;
+  }
+  assert.ok(Math.abs(halves[0]! / halves[1]! - 1) < 0.35, `${halves}`);
+  // One more passenger changes the colour of hardly anybody.
+  showFor(20_000, lone);
+  let changed = 0;
+  for (let k = 0; k < 20_000; k++) if (shownBy(sheet, k, 20_000, 'left', lone) !== shownBy(sheet, k, 20_001, 'left', lone)) changed++;
+  assert.ok(changed < 60, `${changed} of 20,000 change their hats for one passenger`);
 });
 
 test('a floor knows its own size', () => {
   const f = new Floor();
   f.set(bus(1000, 600, 0, 40), 500);
   assert.ok(Math.abs(f.area / (1000 * 600 - (4 - Math.PI) * 1600) - 1) < 0.01, String(f.area));
+});
+
+test('the pictures are painted all over for buses of any shape', () => {
+  for (const shape of [0.9, 1.63, 4]) {
+    const sheet = new Uint8Array(SHEET * SHEET * 4);
+    for (const _ of paintGiants(sheet, null, shape)) void _;
+    for (const { at: [x0, y0, W, H] } of PICTURES) for (let part = 0; part < 8; part++) {
+      let bright = 0;
+      let all = 0;
+      for (let y = 0; y < H; y += 3) for (let x = Math.floor((part * W) / 8); x < ((part + 1) * W) / 8; x += 3, all++) {
+        const o = ((y0 + y) * SHEET + x0 + x) * 4;
+        if (Math.max(sheet[o]!, sheet[o + 1]!, sheet[o + 2]!) > 100) bright++;
+      }
+      assert.ok(bright / all > 0.45, `shape ${shape}, part ${part}: ${(bright / all).toFixed(2)}`);
+    }
+  }
 });

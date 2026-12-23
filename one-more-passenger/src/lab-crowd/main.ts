@@ -27,7 +27,7 @@ async function main(): Promise<void> {
   const num = (k: string, d: number): number => Number(q.get(k) ?? d);
   const set = {
     n: num('n', 500), strain: num('strain', 0.35), breath: num('breath', 0), w: num('w', 980), h: num('h', 600), z: num('z', 1), x: num('x', 960), y: num('y', 540),
-    bubbles: num('bubbles', 0), wave: num('wave', -1), ax: 0, look: 0, lx: 0, ly: 0, live: num('live', 0), form: num('form', 0.5), quality: num('quality', 2),
+    bubbles: num('bubbles', 0), wave: num('wave', -1), ax: 0, look: 0, lx: 0, ly: 0, live: num('live', 0), form: num('form', 0.35), quality: num('quality', 2), door: num('door', 0),
   };
   const showBus = num('bus', 1) === 1;
   const back = new Graphics();
@@ -94,7 +94,8 @@ async function main(): Promise<void> {
     crowd.bubbles = pockets;
     crowd.form = set.form;
     crowd.quality = set.quality;
-    Object.assign(frame, { count: set.n, strain: set.strain, breath, ax: set.ax, knead, wave: set.wave >= 0 ? { at: set.wave, high: 1 } : null, lookAt: set.look > 0 ? { x: set.lx, y: set.ly } : null, look: set.look, focus: set.z > 4 ? local(960, 540) : null });
+    crowd.density = app.renderer.height / 1080;
+    Object.assign(frame, { count: set.n, door: set.door ? 'right' : 'left', strain: set.strain, breath, ax: set.ax, knead, wave: set.wave >= 0 ? { at: set.wave, high: 1 } : null, lookAt: set.look > 0 ? { x: set.lx, y: set.ly } : null, look: set.look, focus: set.z > 4 ? local(960, 540) : null });
     camera.scale.set(set.z);
     camera.position.set(960 - set.x * set.z, 540 - set.y * set.z);
     if (room) crowd.hole(taken.map((b) => ({ x: b.x * (1 + apart) - apart * taken[0]!.x, y: b.y * (1 + apart) - apart * taken[0]!.y, r: b.pose.rest * 1.02 })));
@@ -164,10 +165,20 @@ async function main(): Promise<void> {
     for (const { id } of all.slice(0, m)) taken.push({ id, x: 0, y: 0, pose: { id, x: 0, y: 0, vx: 0, vy: 0, tilt: 0, rest: 1, ray: new Float32Array(RAYS), squeeze: 0.3, wall: 0 } });
     return taken.map((b) => b.id);
   });
+  /** The sheet with the pictures of giants, as a PNG. */
+  hook.action('sheet', () => {
+    const px = crowd.picture();
+    const c = document.createElement('canvas');
+    c.width = c.height = Math.sqrt(px.length / 4);
+    c.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(px), c.width), 0, 0);
+    return c.toDataURL();
+  });
   hook.action('knead', (k: CrowdFrame['knead']) => void (knead = k));
   hook.action('debug', (on: CrowdView['debug']) => void (crowd.debug = on));
   hook.action('count', () => crowd.countDrawn());
   hook.action('peek', (o: number) => Array.from(crowd.net.out.subarray(o * 24, o * 24 + 24)));
+  /** Start measuring anew: `state().crowd.msPerUpdate` is the mean since then. */
+  hook.action('measure', () => void (ms = frames = 0));
   hook.action('census', () => crowd.net.census());
   hook.action('place', (id: number) => ({ ...crowd.place(id), ox: box.x, oy: box.y }));
   hook.register('crowd', () => ({ drawn: crowd.countDrawn(), msPerUpdate: ms / Math.max(1, frames), frames, madeMs, box: { x: box.x, y: box.y }, area: crowd.net.floor.area }));

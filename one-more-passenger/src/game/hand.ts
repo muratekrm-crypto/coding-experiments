@@ -134,7 +134,8 @@ export class Hand {
     if (byKey) opening = this.hole;
     else {
       const at = this.seek(p, 1);
-      const who = stage.crowd.pick(p.x, p.y, 26, game.mood?.guest);
+      // Whoever waits to be asked is easy to take, but never by a press at the door.
+      const who = stage.crowd.pick(p.x, p.y, 26, at ? undefined : game.mood?.guest);
       if (who && who !== stage.crowd.guest && who.role === 'queue') person = who.id;
       else if (at) opening = at;
       else if (p.x > NOSE) return false;

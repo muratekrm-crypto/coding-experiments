@@ -52,6 +52,7 @@ Pictures go to `shots/t17/play/`.
 | `start` | opens the page in real time; then without WebGL, and with a failure on the way | nothing painted at once, a long freeze, no message |
 | `newcomer` | reads nothing, has no ear, pokes about (SEED, SECONDS) | no pop in 15 s, no fares in 2 min, more than 8 lines of chalk |
 | `evening` | shoves on the beat, buys by mouse (SEED, TRIPS, BEST) | a long wait between trips; a click on a tag buys nothing |
+| `moods` | goes to every stop with a mood and plays it the way it wants to be played (IDS, SIZE aboard before, SEED, TAG; STRIPS=1 films it) | it does not come, cannot be won, or the pot does not reach the purse |
 | `bursts` | overdoes it, at four sizes; saves the bus in the scream (SIZES) | the door stays shut; no reason given; somebody stays lying there |
 | `keep` | loads the page again in every phase; broken saves; no storage; hand-over | something is lost, or it does not go on |
 | `rough` | new window sizes mid-shove, lost focus, let go outside, hidden tab | a hand is stuck; something is outside of the picture |
@@ -62,10 +63,16 @@ Two more only measure, and are not in `npm run play`: `cost` (ms of a frame by s
 (the real game's sound, rendered in step with the clock into a WAV and a picture, with the loudness of every part of a trip; MIX, KNOBS).
 
 `lib.mjs` has the hands (`shove`, `mash`, `pull`, `buy`) and `sameBus`; `bots.mjs` brings any bot into the page.
-The game adds to `state()`: `game crowd hand sound hud lessons scene gadgets debut finale menu settings cost pilot`; to `do()`:
-`give(money)`, `reach(most aboard, seed)` (played by the rules alone, then shown), `part(id, levels)`, `forget(kind)` (they make their
+The game adds to `state()`: `game crowd hand sound hud lessons scene gadgets debut finale menu settings cost pilot mood ride`; to `do()`:
+`mood(id)` (that is what goes on at the next stop), `give(money)`, `reach(most aboard, seed)` (played by the rules alone, then shown), `part(id, levels)`, `forget(kind)` (they make their
 entrance again), `save()`, `load(text)`, `play(bot)`, `measure(true)` (ms by section in `state().cost`), `census()`, `hear([names])` (only
 these sounds from now on).
+
+## Bots: `tools/bots`
+
+`node tools/bots/report.mjs --seeds 12` plays whole acts without a picture and prints a table: how long, how many trips, what they lived on
+(`--help` for the rest). `--moods all` or `--moods rain,photo` tells instead what such a stop pays against a plain one, at three sizes, to
+those who mind it and to those who do not. Change a price or a mood, and run both.
 
 ## Sound: `tools/audio`
 

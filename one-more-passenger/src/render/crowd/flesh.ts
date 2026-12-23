@@ -15,7 +15,7 @@ const RUB = 15;
 /** The springs are stiff: never longer steps than this. */
 const STEP = 1 / 120;
 /** Two nodes come no closer than this part of their distance at rest, and go no further apart. */
-const NEAREST = 0.42;
+const NEAREST = 0.52;
 const FAREST = 1.75;
 
 export interface Knead {
