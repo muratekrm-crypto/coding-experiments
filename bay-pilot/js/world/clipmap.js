@@ -37,10 +37,10 @@ export class Clipmap {
     const s0 = m.values().next().value;
     return m.get(`${Math.floor((wx - s0.ox) / s0.span)},${Math.floor((wz - s0.oz) / s0.span)}`) || null;
   }
-  plan(l, tx, tz) {   // finest source that matches this level 1:1 or 2:1
+  plan(l, tx, tz) {   // finest source that matches this level 1:1 or 2:1, 4:1 only for the outermost
     const res = 1 << l, w = T * res, x = (tx + 0.5) * w, z = (tz + 0.5) * w;
     const a = this.findSource(res, x, z), b = this.findSource(res / 2, x, z);
-    return l === 1 ? b || a : a || b;
+    return (l === 1 ? b || a : a || b) || (l > 7 ? this.findSource(res / 4, x, z) : null);
   }
   update(cx, cz) {
     let changed = false;

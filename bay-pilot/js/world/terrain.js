@@ -97,7 +97,7 @@ export class Terrain {
             vec3 nd=normalize(N+near*mix(.08,.35,grn)*vec3(n2.r-.5,0.,n2.b-.5)*2.);
             float ndl=max(dot(nd,uSunDir),0.); vec3 lit=alb*(uSunCol/PI*ndl*sh+skyIrr(nd)*mix(1.,.86,grn));
             if(uNight>0.){ vec2 q=(w+24576.)/57344.; float g=texture(tGlow,q).r; float road=smoothstep(.32,.05,abs(lum-.17)/.35)*(1.-grn*.7); lit+=alb*vec3(1.,.70,.40)*g*uNight*mix(.05,.16,road); }
-            if(uWet>0.){ float f=pow(1.-max(V.y,0.),5.)*.6+.03; lit=mix(lit*.75,skyLum(reflect(-V,normalize(mix(N,vec3(0.,1.,0.),.9)))),f*uWet*step(.9,N.y)); }
+            if(uWet>0.){ float f=(pow(1.-max(V.y,0.),5.)*.45+.03)*smoothstep(.985,.999,N.y)*exp(-dist/1800.); lit=mix(lit*mix(1.,.75,uWet),skyLum(reflect(-V,normalize(mix(N,vec3(0.,1.,0.),.9)))),f*uWet); }
             if(uLL[0].w>0.){ vec3 L=uLL[0].xyz-(uCam+vRel); float q=length(L); L/=q; float cone=smoothstep(.93,.985,dot(-L,uLL[1].xyz)); lit+=alb*vec3(1.,.93,.8)*uLL[0].w*cone*max(dot(nd,L),0.)/(q*q); }
             col=mix(col,lit,land);
           }

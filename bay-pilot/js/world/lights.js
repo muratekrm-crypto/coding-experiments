@@ -14,7 +14,7 @@ void main(){
   vec3 col=pow(color.rgb,vec3(1.6)); vec3 v=rel/d;
   if(aDir.w>1.){ // PAPI: white above the set angle, red below
     float a=degrees(asin(clamp(-rel.y/d,-1.,1.))), t=aDir.w-2.; col=mix(vec3(1.,.03,.02),vec3(1.,.95,.86),smoothstep(t-.05,t+.05,a)); I*=smoothstep(.2,.45,dot(-v,aDir.xyz)); }
-  else if(aDir.w>-1.){ float c=dot(-v,aDir.xyz); I*=smoothstep(aDir.w-.12,aDir.w+.10,c)+.015; }
+  else if(aDir.w>-1.){ float c=dot(-v,aDir.xyz); I*=smoothstep(aDir.w-.12,aDir.w+.10,c)+(aDir.w>.85?0.:.015); }
   if(I<=0.) return; vec4 clip=projectionMatrix*viewMatrix*vec4(bend(rel),1.); if(clip.w<=.1) return; vec2 ndc=clip.xy/clip.w; if(any(greaterThan(abs(ndc),vec2(1.04)))) return;
   float zb=texelFetch(tDepth,clamp(ivec2((ndc*.5+.5)*uRes.xy),ivec2(0),ivec2(uRes.xy)-1),0).r; if(uProjZ.z>.5){ if(zb>uProjZ.w) return; } else { if(zb<uProjZ.w) return; zb=zb*2.-1.; }
   float sd=uProjZ.y/(zb+uProjZ.x); if(sd<clip.w*.985-2.5&&sd>0.) return;

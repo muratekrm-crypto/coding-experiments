@@ -1,5 +1,92 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8"><title>Körfez Pilotu</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<style>html,body{margin:0;height:100%;background:#0b1014;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style></head>
-<body><canvas id="view"></canvas><script type="module" src="js/dev.js"></script></body></html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Körfez Pilotu</title>
+<meta name="claude:search" content="San Francisco Körfezi üzerinde geçen gerçekçi uçuş oyunu. Gerçek uydu görüntüsü, arazi ve bina verisiyle kurulmuş dünyada tek motorlu bir uçak uçurulur. Serbest uçuş, şehir turu, köprü altı hava yarışı, iniş ve sis görevleri vardır. Klavye, oyun kolu ve dokunmatik ekranla oynanır.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#a9cfe6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:ital,wght@0,500;0,600;0,700;1,500&family=Barlow+Condensed:wght@600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><path d="M3.5 6.500l5.5-2 6 2 5.5-2v13l-5.5 2-6-2-5.5 2zM9 4.500v13M15 6.500v13"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M3 8h9M12 8l8 8"/><circle cx="12" cy="8" r="1.6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M3 12h18"/><circle cx="12" cy="12" r="1.6"/></symbol>
+  <symbol id="i-lamp" viewBox="0 0 24 24"><path d="M10 6a6 6 0 0 0 0 12h1V6zM15 8l6-2M15 12h6M15 16l6 2"/></symbol>
+</svg>
+
+<canvas id="view" aria-label="Uçuş görüntüsü"></canvas>
+
+<div id="hud" hidden>
+  <div id="marks" aria-hidden="true"></div>
+  <div id="arrow" hidden aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></div>
+  <div id="mark" hidden aria-hidden="true"><span class="dia"></span><b></b><i></i></div>
+
+  <div class="top">
+    <canvas id="tape" aria-hidden="true"></canvas>
+    <div id="hdg" aria-label="Pusula yönü">360°</div>
+    <div id="msg" class="msg" hidden role="status"></div>
+    <div id="warn" class="msg tehlike" hidden role="alert"></div>
+  </div>
+
+  <section id="card" class="card" hidden aria-live="polite">
+    <div class="c-main"><h2 id="c-title"></h2><p id="c-text"></p><div id="c-sub"></div><div id="c-bar" class="bar" hidden><i></i></div></div>
+    <div id="c-needles" class="needles" hidden aria-hidden="true"><i class="v"></i><i class="h"></i></div>
+  </section>
+
+  <dl id="read" class="read">
+    <div class="wide"><dt>Hız</dt><dd><b id="r-ias">0</b> <span id="u-ias">knot</span></dd></div>
+    <div class="wide"><dt>İrtifa</dt><dd><b id="r-alt">0</b> <span id="u-alt">feet</span></dd></div>
+    <div><dt>Tırmanma</dt><dd><b id="r-vs">0</b> <span id="u-vs">ft/dk</span></dd></div>
+    <div class="nt"><dt>Gaz</dt><dd><b id="r-thr">%0</b></dd></div>
+    <div><dt>Flap</dt><dd><b id="r-flap">kapalı</b></dd></div>
+    <div id="ap-on" hidden><dt>Oto pilot</dt><dd><b>açık</b></dd></div>
+  </dl>
+
+  <button id="mini" class="mini" type="button" aria-label="Haritayı büyüt"><canvas id="mini-c"></canvas></button>
+
+  <div class="tools">
+    <button type="button" data-cmd="pause" aria-label="Duraklat" title="Duraklat (P)"><svg><use href="#i-pause"/></svg></button>
+    <button type="button" data-cmd="view" aria-label="Görünümü değiştir" title="Görünüm (C)"><svg><use href="#i-eye"/></svg></button>
+    <button type="button" data-cmd="map" aria-label="Harita" title="Harita (M)"><svg><use href="#i-map"/></svg></button>
+    <button type="button" id="ap" data-cmd="ap" aria-label="Otomatik pilot" title="Otomatik pilot (O)">OP</button>
+  </div>
+
+  <div class="touch">
+    <div id="stick" aria-label="Kumanda çubuğu"><span></span><i></i></div>
+    <div class="right">
+      <div class="col">
+        <button type="button" data-cmd="flapUp" aria-label="Flapları kaldır"><svg><use href="#i-up"/></svg></button>
+        <button type="button" data-cmd="flapDn" aria-label="Flapları indir"><svg><use href="#i-down"/></svg></button>
+        <button type="button" id="fren" hidden>Fren</button>
+      </div>
+      <div id="gaz" role="slider" aria-label="Gaz" aria-valuemin="0" aria-valuemax="100"><i id="gaz-f"></i><span>Gaz</span></div>
+    </div>
+  </div>
+  <div id="keys" class="keys" hidden></div>
+</div>
+
+<div id="big" class="big" hidden>
+  <canvas id="big-c" aria-label="Harita"></canvas>
+  <div class="big-bar"><p id="big-t">Haritada bir yere dokun, hedef olsun.</p><button type="button" id="big-clear" class="btn" hidden>Hedefi kaldır</button><button type="button" id="big-x" class="btn main">Uçuşa dön</button></div>
+</div>
+
+<main id="menu" class="menu" hidden></main>
+<div id="sheet" class="sheet" hidden role="dialog" aria-modal="true"></div>
+
+<div id="load" class="load">
+  <canvas id="load-c" aria-hidden="true"></canvas>
+  <div class="load-box"><h1>Körfez Pilotu</h1><p id="load-t" role="status">Harita açılıyor</p><div class="bar"><i id="load-b"></i></div></div>
+</div>
+<div id="fade" aria-hidden="true"></div>
+<noscript>Bu oyun JavaScript ile çalışır.</noscript>
+<script type="module" src="js/game/main.js"></script>
+</body>
+</html>

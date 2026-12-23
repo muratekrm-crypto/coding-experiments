@@ -22,8 +22,12 @@ const UP = /* glsl */`
 in vec2 vUv; out vec4 o; uniform sampler2D t; uniform vec4 uP;
 void main(){ vec3 s=vec3(0.); s+=textureLod(t,vUv+uP.xy*vec2(-1.,0.),0.).rgb*2.; s+=textureLod(t,vUv+uP.xy*vec2(1.,0.),0.).rgb*2.; s+=textureLod(t,vUv+uP.xy*vec2(0.,1.),0.).rgb*2.; s+=textureLod(t,vUv+uP.xy*vec2(0.,-1.),0.).rgb*2.;
   s+=textureLod(t,vUv+uP.xy*vec2(-1.,-1.),0.).rgb+textureLod(t,vUv+uP.xy*vec2(1.,-1.),0.).rgb+textureLod(t,vUv+uP.xy*vec2(-1.,1.),0.).rgb+textureLod(t,vUv+uP.xy*vec2(1.,1.),0.).rgb; s+=textureLod(t,vUv,0.).rgb*4.; o=vec4(s/16.*uP.z,1.); }`;
+const GLARE_V = /* glsl */`precision highp float; precision highp sampler2D;
+in vec3 position; out vec2 vUv; out vec3 vSun; uniform sampler2D t; uniform vec4 uSun; uniform vec3 uSunL;
+void main(){ vUv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); vSun=vec3(0.); // how much of the disc is in sight, from the picture itself
+  if(uSun.z>0.){ float s=0.,n=max(dot(uSunL,vec3(.3,.5,.2))*85.,1e-3); for(int i=0;i<9;i++){ float a=float(i)*.785; vec2 d=i==8?vec2(0.):vec2(cos(a)*uSun.w,sin(a))*uSun.z*.62; vec2 p=uSun.xy+d; if(p.x>0.&&p.y>0.&&p.x<1.&&p.y<1.) s+=min(dot(textureLod(t,p,0.).rgb,vec3(.3,.5,.2))/n,1.); } vec2 e=max(abs(uSun.xy-.5)-.5,0.); vSun=uSunL*s/9.; } }`;
 const FINAL = /* glsl */`
-in vec2 vUv; out vec4 o; uniform sampler2D t,tBloom,tExp; uniform vec4 uP,uG; uniform vec2 uPx; uniform float uTime,uFade,uGrain;
+in vec2 vUv; in vec3 vSun; uniform vec4 uSun; uniform float uTan; out vec4 o; uniform sampler2D t,tBloom,tExp; uniform vec4 uP,uG; uniform vec2 uPx; uniform float uTime,uFade,uGrain;
 // AgX tone curve (Troy Sobotka), polynomial fit
 vec3 agx(vec3 c){
   c=mat3(.842479062253094,.0423282422610123,.0423756549057051,.0784335999999992,.878468636469772,.0784336,.0792237451477643,.0791661274605434,.879142973793104)*max(c,vec3(1e-6));
@@ -46,7 +50,8 @@ void main(){
   } else if(uP.y>0.){ // light sharpening, also recovers detail lost when upscaling
     vec3 s=(textureLod(t,vUv+vec2(uPx.x,0.),0.).rgb+textureLod(t,vUv-vec2(uPx.x,0.),0.).rgb+textureLod(t,vUv+vec2(0.,uPx.y),0.).rgb+textureLod(t,vUv-vec2(0.,uPx.y),0.).rgb)*.25*ex; float k=uP.y/(1.+L(abs(c-s))*2.); c=max(c+(c-s)*k,min(c,s)*.5);
   }
-  c=mix(c,bl*uG.z,uP.z); vec2 q=vUv-.5; c*=1.-dot(q,q)*uP.w;
+  c=mix(c,bl*uG.z,uP.z); vec2 q=vUv-.5;
+  if(vSun.r>0.){ vec2 d=(vUv-uSun.xy)*2.*uTan; d.x/=uSun.w; float r=length(d); c+=vSun*ex*(1.3*exp(-r*95.)+.2*exp(-r*24.)+.034*exp(-r*5.)); } c*=1.-dot(q,q)*uP.w;
   c=gam(tone(c)); float n=fract(52.9829189*fract(dot(gl_FragCoord.xy+fract(uTime)*61.,vec2(.06711056,.00583715))))-.5; c+=n*(1.+uGrain)/255.; o=vec4(c*uFade,1.);
 }`;
 
@@ -60,7 +65,7 @@ export class Pipeline {
     this.mA = fsMaterial(ADAPT, { tLum: T(this.lum.texture), tPrev: T(null), uP: V4(0.05, 0.05, 60, 1), uQ: V4(0.28, 0.65, 0, 0) });
     this.mD = fsMaterial(DOWN, { t: T(null), uP: V4(0, 0, 0, 0), tExp: T(null) });
     this.mU = fsMaterial(UP, { t: T(null), uP: V4(0, 0, 1, 0) }, { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor, transparent: true });
-    this.mF = fsMaterial(FINAL, { t: T(null), tBloom: T(null), tExp: T(null), uP: V4(0, 0.25, 0.045, 0.32), uG: V4(1.1, 1.2, 0, 0), uPx: { value: new THREE.Vector2() }, uTime: U.uTime, uFade: T(1), uGrain: T(1.2) });
+    this.mF = fsMaterial(FINAL, { uSun: V4(0, 0, 0, 1), uSunL: { value: new THREE.Vector3() }, uTan: T(1), t: T(null), tBloom: T(null), tExp: T(null), uP: V4(0, 0.25, 0.045, 0.32), uG: V4(1.1, 1.2, 0, 0), uPx: { value: new THREE.Vector2() }, uTime: U.uTime, uFade: T(1), uGrain: T(1.2) }, { vertexShader: GLARE_V });
     this.expMul = 1; this.minE = 0.05; this.maxE = 7;
   }
   resize(w, h) {

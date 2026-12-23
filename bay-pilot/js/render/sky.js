@@ -16,8 +16,9 @@ export class SkyDome {
           vec3 d=normalize(uRX*p.x+uRY*p.y+uRZ), c=skyLum(d); float up=smoothstep(-.02,.06,d.y);
           if(uNight>.02&&d.y>-.02){
             vec3 q=d*160.; vec3 a=abs(d); vec2 uv=a.x>a.y&&a.x>a.z?d.yz/a.x:(a.y>a.z?d.xz/a.y:d.xy/a.z); uv=uv*110.+vec2(a.x>a.y&&a.x>a.z?0.:(a.y>a.z?300.:700.),dot(sign(d),vec3(11.,23.,51.))); vec2 id=floor(uv); vec3 h=hash32(id+3.7);
-            vec2 f=fract(uv)-.5-(h.xy-.5)*.7; float m=pow(h.z,22.)*1.1+step(.86,h.z)*.02; c+=mix(vec3(1.,.82,.62),vec3(.72,.85,1.),h.x)*m*exp(-dot(f,f)*190.)*uNight*up*.35;
-            float mw=pow(max(0.,1.-abs(dot(d,normalize(vec3(.42,.35,.83))))*3.2),2.); c+=vec3(.55,.6,.8)*mw*(texture(tNoise,d.xz*1.7).r*.8+.2)*.0016*uNight*up;
+            vec2 f=fract(uv)-.5-(h.xy-.5)*.7; float m=pow(h.z,95.)*1.2+step(.965,h.z)*.018, hi=smoothstep(.03,.42,d.y); c+=mix(vec3(1.,.82,.62),vec3(.72,.85,1.),h.x)*m*exp(-dot(f,f)*190.)*uNight*hi*.3;
+            c+=vec3(1.,.63,.36)*uNight*(.0052*exp(-max(d.y,0.)*7.)+.0007);
+            float mw=pow(max(0.,1.-abs(dot(d,normalize(vec3(.42,.35,.83))))*3.2),2.); c+=vec3(.55,.6,.8)*mw*(texture(tNoise,d.xz*1.7).r*.8+.2)*.0009*uNight*up;
           }
           if(uCirrus>0.&&d.y>.015){
             vec2 w=(uCam.xz+d.xz/max(d.y+.03,.02)*8500.+uWind*uTime*4.)*1e-5; float n=texture(tNoise,vec2(w.x*.9+w.y*.35,w.y*3.1-w.x*.9)).r*.55+texture(tNoise,w*vec2(3.7,7.3)+.4).g*.3+texture(tNoise,w*vec2(11.,23.)).r*.15;

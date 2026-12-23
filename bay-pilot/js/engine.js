@@ -40,7 +40,7 @@ export class Engine {
     const idx = this.index = await (await fetch(abs('data/index.json'))).json(); const w = this.worker = new DataWorker(); let done = 0; const total = 5; const step = (label) => progress(++done / total, label); this.grids = {};
     const names = ['hi', 'core', 'far']; await Promise.all(names.map(async n => { const g = idx.dem[n], r = await w.run('dem', { url: abs(`data/dem/${n}.png`), g, name: n }); this.grids[n] = { ...g, data: r.data }; step('Arazi'); }));
     this.terrain = new Terrain(this.grids); this.scene.add(this.terrain.init(this.renderer, { useHi: this.q.useHi, r0: this.q.terrainR0 }));
-    this.clip = new Clipmap(this.renderer, idx.img.map(([res, x, z]) => ({ res, x, z, f: `data/img/${res}_${x}_${z}.webp` })), abs('./'), { size: this.q.clip, levels: 8, aniso: this.q.aniso });
+    this.clip = new Clipmap(this.renderer, idx.img.map(([res, x, z]) => ({ res, x, z, f: `data/img/${res}_${x}_${z}.webp` })), abs('./'), { size: this.q.clip, levels: this.q.clip < 2048 ? 9 : 8, aniso: this.q.aniso });
     this.city = new City(this.renderer, this.q); this.scene.add(this.city.group);
     for (const c of this.shadows.c) { c.city = this.city.shadowView(); c.scene.add(c.city); if (c.i > 0) { c.terrain = this.terrain.shadowView(); c.scene.add(c.terrain); } }
     this.ready = true; step('Şehir'); return this;
@@ -70,6 +70,12 @@ export class Engine {
     this.m.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse); this.frustum.setFromProjectionMatrix(this.m, THREE.WebGLCoordinateSystem, rev); this.f.set(-q[8], -q[9], -q[10]);
   }
 
+  // where the sun stands in the picture, for the veil of light around it
+  glare() {
+    const F = this.pipe.mF.uniforms, s = U.uSunTrue.value, z = s.dot(U.uRZ.value), a = U.uRX.value, b = U.uRY.value, ty = b.length(), tx = a.length(), o = F.uSun.value; F.uTan.value = ty; F.uSunL.value.copy(this.atmo.sunE); if (z < 0.1) { o.set(0, 0, 0, 1); return; }
+    o.set(s.dot(a) / (tx * tx) / z * 0.5 + 0.5, s.dot(b) / (ty * ty) / z * 0.5 + 0.5, 0.00466 / (2 * ty), ty / tx); if (Math.abs(o.x - 0.5) > 0.52 || Math.abs(o.y - 0.5) > 0.52) o.z = 0;
+  }
+
   frame(dt) {
     const r = this.renderer; r.info.reset(); this.time += dt; U.uTime.value = this.time; this.resize(); this.camera(); const cam = this.pos;
     this.atmo.update(dt); this.pipe.mA.uniforms.uQ.value.x = Math.min(this.pipe.maxE, 0.33 * Math.pow(14 / Math.max(this.atmo.illum, 1e-4), 0.75)); this.sky.mat.uniforms.uSunE.value.copy(this.atmo.sunE);
@@ -79,6 +85,6 @@ export class Engine {
     r.setRenderTarget(this.pipe.main); r.setClearColor(0, 1); r.render(this.scene, this.cam);
     if (this.clouds) this.clouds.render(this, dt); else { this.mComp.uniforms.t.value = this.pipe.main.texture; runPass(r, this.mComp, this.pipe.comp); }
     if (this.over.children.length) { r.autoClear = false; r.setRenderTarget(this.pipe.comp); r.render(this.over, this.cam); r.autoClear = true; }
-    this.pipe.finish(dt);
+    this.glare(); this.pipe.finish(dt);
   }
 }

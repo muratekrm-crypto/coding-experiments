@@ -7,7 +7,7 @@ export const PART = { body: 0, flapL: 1, flapR: 2, ailL: 3, ailR: 4, elev: 5, ru
 export const PARTS = 22;
 // surface kinds understood by the aircraft shader
 export const SKIN = { cabin: 0, paint: 1, rubber: 2, metal: 3, plain: 4, fabric: 5, lens: 6, gloss: 7 };
-export const EYE = [-0.25, 0.462, 0.0];
+export const EYE = [-0.25, 0.468, 0.065];
 export const PANEL_Z = -0.70;
 export const REG = 'N415KP';
 // instrument centres and radii on the panel
@@ -123,10 +123,10 @@ function cabin(b) {
   // window reveals between the two skins
   for (const w of [0, 1, 2]) { const o = outline(WINDOWS[w], WINR[w]), P = o.filter(([z, y]) => w || (z > -0.86)); b.color(w ? 0x8d897f : 0x9a968c, SKIN.cabin); for (const s of [-1, 1]) for (let i = 0; i < P.length - (w ? 0 : 1); i++) { const [z0, y0] = P[i], [z1, y1] = P[(i + 1) % P.length]; if (!w && Math.hypot(z1 - z0, y1 - y0) > 0.6) continue; const a = V(s * sideX(z0, y0), y0, z0), c = V(s * sideX(z1, y1), y1, z1), d = V(s * sideX(z1, y1, T), y1, z1), e = V(s * sideX(z0, y0, T), y0, z0); b.quad(a, c, d, e); b.quad(e, d, c, a); } }
   // glareshield
-  b.color(0x343438, SKIN.cabin); const prof = [[-0.99, 0.236], [-0.88, 0.254], [-0.76, 0.260], [-0.67, 0.256], [-0.622, 0.246], [-0.606, 0.232], [-0.612, 0.216], [-0.64, 0.209], [-0.70, 0.207]], xs = Array.from({ length: 29 }, (_, i) => -0.515 + 1.03 * i / 28); sheet(b, prof.map(([z, y], i) => xs.map(x => V(x, y - 0.045 * pw(ab(x) / 0.515, 3), z - (i > 2 && i < 8 ? 0.05 * pw(ab(x) / 0.515, 4) : 0)))));
+  b.color(0x4a4a4c, SKIN.cabin); const prof = [[-1.0, 0.214], [-0.95, 0.238], [-0.88, 0.250], [-0.76, 0.257], [-0.67, 0.256], [-0.625, 0.251], [-0.608, 0.243], [-0.606, 0.234], [-0.614, 0.226], [-0.64, 0.222], [-0.70, 0.221]], xs = Array.from({ length: 33 }, (_, i) => -0.53 + 1.06 * i / 32), bend = x => pw(ab(x) / 0.53, 3.2); sheet(b, prof.map(([z, y], i) => { const W = Math.min(1, (sideX(z, y - 0.042, T) + 0.004) / 0.53); return xs.map(x => V(x * W, y - 0.042 * bend(x), z - (i > 3 && i < 10 ? 0.055 * bend(x) : 0))); }), true);
   // instrument board and the lower switch strip
-  b.color(0x55575b, SKIN.cabin); b.quad(V(-0.52, -0.235, PANEL_Z), V(0.52, -0.235, PANEL_Z), V(0.52, 0.235, PANEL_Z), V(-0.52, 0.235, PANEL_Z)); b.color(0x46484c, SKIN.cabin); b.quad(V(-0.52, -0.235, PANEL_Z), V(-0.52, -0.262, PANEL_Z - 0.02), V(0.52, -0.262, PANEL_Z - 0.02), V(0.52, -0.235, PANEL_Z)); b.quad(V(-0.52, -0.262, PANEL_Z - 0.02), V(-0.52, -0.262, -0.96), V(0.52, -0.262, -0.96), V(0.52, -0.262, PANEL_Z - 0.02));
-  b.color(0x4c4e52, SKIN.cabin); b.hexa([V(-0.085, -0.58, -0.50), V(0.135, -0.58, -0.50), V(0.135, -0.58, -0.78), V(-0.085, -0.58, -0.78)], [V(-0.085, -0.236, -0.672), V(0.135, -0.236, -0.672), V(0.135, -0.236, -0.78), V(-0.085, -0.236, -0.78)]);
+  b.color(0x74767a, SKIN.cabin); { const e = Array.from({ length: 25 }, (_, i) => { const x = -0.52 + 1.04 * i / 24; return [V(x, -0.235, PANEL_Z), V(x, 0.236 - 0.042 * bend(x), PANEL_Z)]; }); for (let i = 0; i < 24; i++) b.quad(e[i][0], e[i + 1][0], e[i + 1][1], e[i][1]); } b.color(0x66686c, SKIN.cabin); b.quad(V(-0.52, -0.235, PANEL_Z), V(-0.52, -0.262, PANEL_Z - 0.02), V(0.52, -0.262, PANEL_Z - 0.02), V(0.52, -0.235, PANEL_Z)); b.quad(V(-0.52, -0.262, PANEL_Z - 0.02), V(-0.52, -0.262, -0.96), V(0.52, -0.262, -0.96), V(0.52, -0.262, PANEL_Z - 0.02));
+  b.color(0x6a6c70, SKIN.cabin); b.hexa([V(-0.085, -0.58, -0.50), V(0.135, -0.58, -0.50), V(0.135, -0.58, -0.78), V(-0.085, -0.58, -0.78)], [V(-0.085, -0.236, -0.672), V(0.135, -0.236, -0.672), V(0.135, -0.236, -0.78), V(-0.085, -0.236, -0.78)]);
   // instrument bezels and the frame of the moving map
   b.color(0x111214, SKIN.gloss); for (const [x, y, r] of Object.values(DIAL)) b.loft([[1.115, 0], [1.10, 0.0045], [1.03, 0.0065], [0.985, 0.0045], [0.98, 0.001]].map(([k, h]) => circle(x, y, PANEL_Z + h, r * k, 36)), false);
   { const q = (x0, y0, x1, y1, h) => [V(x0, y0, h), V(x1, y0, h), V(x1, y1, h), V(x0, y1, h)], A = [q(0.012, 0.044, 0.192, 0.176, PANEL_Z), q(0.013, 0.045, 0.191, 0.175, PANEL_Z + 0.007), q(0.020, 0.054, 0.184, 0.166, PANEL_Z + 0.007), q(0.020, 0.054, 0.184, 0.166, PANEL_Z)]; for (let k = 0; k < 3; k++) for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; b.quad(A[k][i], A[k][j], A[k + 1][j], A[k + 1][i]); } }

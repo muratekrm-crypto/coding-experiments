@@ -42,18 +42,19 @@ vec3 tauTo(float h0,float h1,float d){
   float dh=h1-h0;
   return (BR*odens(h0,dh,8.,d)+vec3(BM_E*uHaze.x*odens(h0,dh,1.2,d)))*uHaze.w+vec3(uHaze.y*odens(h0,dh,uHaze.z,d));
 }
+// all the way to the ground, or out to space when the ray clears the horizon,
+// which dips below level as you climb; the sky table changes over at the same angle
 vec3 tauFull(float h0,vec3 v){
-  if(v.y<-.004) return tauTo(h0,0.,h0/-v.y);
-  float y=max(v.y,0.), z=degrees(acos(y)), m=1./(y+.50572*pow(max(96.07995-z,.1),-1.6364));
+  float s=-v.y, q=s*s-2.*h0/RG; if(s>0.&&q>0.) return tauTo(h0,0.,RG*(s-sqrt(q)));
+  float z=degrees(acos(clamp(v.y,-1.,1.))), m=1./(v.y+.50572*pow(max(96.07995-z,.1),-1.6364));
   return (BR*8.*exp(-h0/8.)+vec3(BM_E*uHaze.x*1.2*exp(-h0/1.2)+uHaze.y*uHaze.z*exp(-h0/uHaze.z)))*m;
 }
 // rel: camera-relative position (metres, before curvature)
 vec3 aerial(vec3 col,vec3 rel){
-  float d=length(rel); vec3 v=rel/max(d,1e-3);
-  float h0=max(uCam.y,1.)*1e-3, h1=max(uCam.y+rel.y,0.)*1e-3;
+  float d=length(rel); vec3 v=normalize(bend(rel));
+  float h0=max(uCam.y,2.)*1e-3, h1=max(uCam.y+rel.y,0.)*1e-3;
   vec3 T=exp(-tauTo(h0,h1,d*1e-3)), F=exp(-tauFull(h0,v));
-  vec3 dir=normalize(vec3(v.x,v.y,v.z));
-  return col*T+skyLum(dir)*clamp((1.-T)/max(1.-F,vec3(1e-4)),0.,1.);
+  return col*T+skyLum(v)*clamp((1.-T)/max(1.-F,vec3(1e-4)),0.,1.);
 }
 `;
 
@@ -91,7 +92,7 @@ vec3 bend(vec3 rel){ rel.y-=dot(rel.xz,rel.xz)*uCurve; return rel; }
 vec3 unbend(vec3 rel){ rel.y+=dot(rel.xz,rel.xz)*uCurve; return rel; }
 `;
 
-export const SURFACE = HEAD + NOISE + MEDIUM + SKY + AERIAL + LIGHT + CURVE;
+export const SURFACE = HEAD + NOISE + MEDIUM + SKY + CURVE + AERIAL + LIGHT;
 export const FS_VERT = /* glsl */`
 in vec3 position; out vec2 vUv; uniform float uFarZ;
 void main(){ vUv=position.xy*.5+.5; gl_Position=vec4(position.xy,uFarZ,1.); }
