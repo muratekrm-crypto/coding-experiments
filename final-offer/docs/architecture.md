@@ -64,7 +64,7 @@ interface Haggle {
   cust: string; goods: string; worth: number;
   coins: number; mult: number;            // price = max(1, round(coins * mult))
   tiles: number[];                        // multiplier of each tile, tile 0 = counter
-  tile: number; slipper: number;          // where they stand; best number passed since last home
+  tile: number; carried: number;          // where they stand; tile of the best number passed since last home
   reach: number;                          // take their hand on tile <= reach
   other?: { tile: number };               // second place of customers made of two
   strings: number[]; string: number; bead: number;
@@ -101,7 +101,7 @@ The core narrates what it does; view, audio and spoken lines live from it. Every
 |---|---|
 | run | `day`, `inflation`, `rent`, `landlord`, `letter`, `favours`, `deck` (learned, forgotten, ribbon), `seat`, `stand`, `end` |
 | start | `enter`, `draw`, `shuffle` |
-| talk | `play`, `repeat`, `swallow`, `price` (from, to, kind add/mul/set, x), `walk` (from, to), `blocked`, `slipper`, `home` (tile, x, from, to), `bead`, `move`, `moveSkipped`, `status` (glasses, onlookers, extras, marks), `card` (copied, thrown, gone, grown, junk), `rule` (somebody's rule acts), `soft` |
+| talk | `play`, `repeat`, `swallow`, `price` (from, to, kind add/mul/set, x), `walk` (from, to), `blocked`, `carried`, `home` (tile, x, from, to), `bead`, `move`, `moveSkipped`, `status` (glasses, onlookers, extras, marks), `card` (copied, thrown, gone, grown, junk), `rule` (somebody's rule acts), `soft` |
 | end | `reach` (hands meet), `flip`, `hold` (x), `break`, `leave`, `shout`, `turn` (they come back), `lost`, `sold` (price, times worth, rungs), `dizzy` |
 
 Events are facts in order; they carry before and after values, so a listener never has to read the state.
@@ -153,6 +153,7 @@ A rule that acts calls `h.acts(this)` first, so that its owner hops on the stool
 | `rig.ts` | `createRig(def)`: moods, acts, springs, `shown` (part, piece, matrix); no canvas |
 | `hide.ts` | `painted(art, scale, { dark }, pin)`: canvas, and where its pivot is |
 | `slide.ts`, `frame.ts` | `drawSlide`, `drawCard`, `cardSize`, `cardLayout` (where name, effect and ribbon go) |
+| `sign.ts` | `drawSign(def, size, { fill, outline, scale })`: a cut sign in one colour. Scenes write `[back]` in a `Label` or call `sign()` of the engine; `view-howto.md` lists all of them |
 | `palette.ts` | dyes, lamps, type colours |
 
 Slides need the cast, so the figure table lives in `cast.ts` and `index.ts` passes it on. Hide is put on the cloth with *multiply*; holes are near white and therefore shine.

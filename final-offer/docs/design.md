@@ -70,7 +70,7 @@ What the blind players told us, and what we changed because of it:
 - **The price.** One number, on a big tag. It starts at what the goods are worth.
 - **The rent.** The number the landlord wants from this customer. It hangs on the same tag, and he sits there holding out his hand.
 - **The carpet.** Tiles 0 (counter) to 5 (doorstep). On five of them lies a number: ×1.2, ×1.4, ×1.7, ×2, ×2.5. Past the doorstep is the street.
-- **The slipper.** The customer has lost a slipper on the best number they have passed since they were last at the counter. That is the number they would bring home now, and the price they would make with it is always written beside it.
+- **The number they carry.** Whatever number they step on or over, they pick up, and they keep the best. It dangles from their hand until they are back at the counter, and the price they would make with it now is always written beside it.
 - **The beads.** Usually four strings of three. Every trick flicks one bead. When a string is finished the customer makes their **announced move**, which has been hanging in their thought bubble all along.
 - **Your hand:** five tricks. Whatever leaves it is replaced at once from your **pile**.
 
@@ -127,7 +127,7 @@ It is allowed to (R7). We cap **time, never power** (R8):
 
 - chains speed up with every step and can be skipped;
 - after 99 steps in a single play the customer gets dizzy, sits down on the carpet and buys at once. This is the in-world ending of every endless loop;
-- prices are written in coins up to 999,999, then in **sacks** (a million), **camels** (a thousand sacks), **ships**, **palaces**, **bazaars**, **moons**, and finally **everything**, which is the highest price there is.
+- prices are written in coins up to 999,999, then in **sacks** (a million), **carts** (a thousand sacks), **ships**, **palaces**, **bazaars**, **moons**, and finally **everything**, which is the highest price there is.
 
 ---
 
