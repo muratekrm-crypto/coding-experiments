@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | 0.09a, b, c the three looks, 0.10 hands bench, 1.15 car view, 1.23 voices, 1.27 paper interface, 1.29b words (second pen after two blind readings), 2.15 days and 2.19 road (both rules only, pulled forward). Next: pick look and hands, then the one-bolt build (0.11) and the listening room (0.14); after 2.15 the shelf (2.16) and Zeyno's rules (2.17); in the gaps 1.19, 2.23. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
+| **Doing** | 0.09a, b, c the three looks, 0.10 hands bench, 1.15 car view, 1.23 voices, 1.27 paper interface, 1.29c words (third pen after a third blind reading), 1.31a the shop in words, 2.15 days and 2.19 road (both rules only, pulled forward). Next: pick look and hands, then the one-bolt build (0.11) and the listening room (0.14); after 2.15 the shelf (2.16) and Zeyno's rules (2.17); in the gaps 1.19, 2.23. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief |
 | **Published build** | none yet |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -130,6 +130,7 @@
 | 1.28 | 2 | Saving | 0.04 | done |
 | 1.29 | 3 | Words for the slice | 1.25 | done |
 | 1.29b | 4 | The second pen: the same words, less polished | 1.29 | done |
+| 1.29c | 4 | Third pen: what a third stranger still saw: reused sentences, Sabri's two beats, Fikret's commas | 1.29b | doing |
 | 1.30 | 5 | The slice from first light to tow truck | all | todo |
 | 1.31a | 3 | The shop in words: the whole loop in a terminal, for blind diagnosis from now on | 1.25, 1.29 | doing |
 | 1.31 | 3 | Blind diagnosis, round 1 (ten causes) | 1.30 | todo |
@@ -164,6 +165,7 @@
 **1.28** *Owns:* `src/app/save*.ts`. *Check:* save in the middle of a bolt, reload, same state; blocked storage handled.
 **1.29** *Owns:* `src/content/words/`. *Check:* read aloud test by the lead; 14 words a bubble.
 **1.29b** A new, stronger writer goes over the same words after two blind readings. *Owns:* `src/content/words/`. *Check:* a third stranger reads ten visits and finds at most mild signs of a machine; the budget of wit is tested.
+**1.29c** The same writer goes after what the third stranger still saw: single lines were a person's, their repetition a machine's. *Owns:* `src/content/words/`, `tools/words.ts`, `tests/words/`. *Check:* the list of reused sentences is empty but for running gags; a fourth stranger.
 **1.31a** A text version of the loop, so that finding a fault can be tried before every picture exists. *Owns:* `tools/shop/`, `tests/shop/`. *Check:* the ten causes played to the end through it; a first blind round with fresh agents.
 **1.30** Opening, Hayri, siftah, Fikret, evening, rain, tow truck, second word. *Owns:* `src/app/`, `src/world/scenes/`. *Check:* scripted real-input playthroughs (honest, patched, wrong) from a new save with a reload in the middle, no console message.
 
