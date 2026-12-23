@@ -1,0 +1,282 @@
+# Plan
+
+**This file is enough to carry on from.** Read in this order: [`brief.md`](brief.md) (again at every milestone), this file, [`design.md`](design.md), [`architecture.md`](architecture.md), then `style.md`, `sim.md` and [`decisions.md`](decisions.md) as needed.
+
+## State now
+
+| | |
+|---|---|
+| **Milestone** | M0 "One bolt" |
+| **Doing** | see the statuses below |
+| **Published build** | none yet |
+| **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
+
+## How to work
+
+**Lead** (the main session): research, design, planning, briefs, checks, merging, publishing, final say. **Every task** below runs in its own subagent.
+
+| Level | Agent settings | |
+|---|---|---|
+| 5 | `model: opus`, `effort: max` | core, or several systems that must work together. Rare |
+| 4 | `model: opus`, `effort: xhigh` | one tricky system, or art the game is judged by |
+| 3 | `model: opus`, `effort: high` | clear feature with design choices |
+| 2 | `model: opus`, `effort: medium` | follows a pattern |
+| 1 | `model: sonnet`, `effort: max` | data, text, batches of small fixes |
+
+**Life of a task**
+1. The lead writes `docs/tasks/<id>.md` (goal, context, files owned, contracts, check) and commits it.
+2. `tools/wt.sh new <id>` makes a worktree on a local branch `gan/<id>`. The agent works and commits only there, only in its own files, never pushes, and ends with a short report.
+3. The lead runs the check personally, looks at the pictures, reads the diff.
+4. Pass: squash-merge into the branch, status `done`, commit, push. Fail: back with notes. Fails twice: one level up, new agent.
+5. Independent tasks run in parallel. Never two agents on the same files. At most two processes render at a time (`tools/lib/lock.mjs` enforces it).
+
+**Statuses:** `todo` · `doing` · `check` · `done` · `cut`. **Needs** lists task ids.
+
+**At the end of every milestone** (brief section 6): real-input playthrough from a new save including save/load · screenshots and strips next to the best games · blind diagnosis · balance bots · a fresh strict critic · fix until nothing serious · publish to the same link · screenshots and a few lines in Turkish to the user · `State now` updated · carry on.
+
+**Machine facts.** 4 cores, no GPU, software WebGL (about 0.4 s for a plain 1280×720 frame of 1.8M triangles). Node 22 runs `.ts` directly. Playwright and Chromium are preinstalled: never install browsers. Blender runs as a Python module: `tools/setup-blender.sh` creates the environment. Never quote frame rates measured here. Never use paid services. No sound can be heard: check audio with rendered WAV files and spectra.
+
+---
+
+## M0 "One bolt"
+
+*Playable end: a corner of the shop, a running engine that squeals, one bolt you tighten by hand, silence. Proves look, feel, engine sound and simulation before anything is widened.*
+
+| id | L | Task | Status |
+|---|:-:|---|---|
+| 0.01 | 2 | Scaffold | todo |
+| 0.02 | 3 | Test harness | todo |
+| 0.03 | 4 | Asset pipeline | todo |
+| 0.04 | 5 | Simulation core | todo |
+| 0.05 | 4 | Renderer core | todo |
+| 0.06 | 4 | Engine sound | todo |
+| 0.07 | 3 | Walk, look, lean in | todo |
+| 0.08 | 4 | Style corner models | todo |
+| 0.09a | 4 | Look A: puppet film | todo |
+| 0.09b | 4 | Look B: printed poster | todo |
+| 0.09c | 4 | Look C: painted chunky | todo |
+| 0.10 | 4 | Hands bench: pull, turn, sweep | todo |
+| 0.11 | 3 | One-bolt build | todo |
+
+**0.01 Scaffold.** Project that builds, checks and opens. *Owns:* `package.json`, `tsconfig.json`, `vite.config.ts`, `index.html`, `src/main.ts`, `tests/boundaries.test.ts`, `tools/wt.sh`, `README.md`. *Needs:* -. *Check:* `npm run check` and `npm run build` pass; the built page opens from a plain file server with no console message; a deliberate forbidden import makes the boundary test fail.
+
+**0.02 Test harness.** Stills, strips, contact sheets, scripted play, budgets. *Owns:* `tools/*.mjs`, `tools/lib/`, `src/test/`. *Needs:* 0.01. *Check:* still, 12-frame strip and contact sheet of the scaffold scene; scripted real mouse and keyboard input; a third render waits for the lock; a console error fails the run.
+
+**0.03 Asset pipeline.** From a Python script to a lit mesh in the browser: modelling helpers for hand-made shapes, vertex layout, occlusion and edge baking, pack writer and reader. *Owns:* `assets-src/lib/`, `assets-src/build.py`, `tools/setup-blender.sh`, `src/world/render/pack.ts`. *Needs:* 0.01. *Check:* a sample tray (cast bracket, bolt, hose on a curve, belt, folded cloth, enamel panel, lettering) looks the same in Blender and in the page; pack under budget; rebuild is identical byte for byte.
+
+**0.04 Simulation core.** `GameState`, commands, events, `CarSpec` and `CarRun` for the Keklik, ten causes of the slice, patches, tests, text, ageing. *Owns:* `src/sim/`, `src/content/cars/`, `tests/sim/`, `docs/sim.md`. *Needs:* 0.01. *Check:* a healthy car starts, idles, revs, warms and cools believably; each of the ten causes shows the signs in `design/faults.md`; fairness table passes for the ten; chains 1, 2 and 6 happen; same seed gives same life; save and load in mid-run changes nothing; a day for thirteen cars costs under 50 ms.
+
+**0.05 Renderer core.** Set material, texture arrays, palette, baked light components, sun and lamp shadows, reflections, post, quality levels. *Owns:* `src/world/render/` except `pack.ts`. *Needs:* 0.01, 0.03. *Check:* test room at three light states; same scene on low and high; draw calls and memory reported; no console message.
+
+**0.06 Engine sound.** Physical four-cylinder built from pulses, pipes and boxes, driven by `Signals`; worklet and Node renderer. *Owns:* `src/audio/dsp/engine*.ts`, `src/audio/worklet/`, `src/audio/graph.ts`, `tools/audio/`. *Needs:* 0.01. *Check:* WAVs of start, idle, rev, load, overrun, dead cylinder, late spark, stop; spectra show firing frequency within 2 % and half-order lines for a dead cylinder; loudness even; processor cost reported.
+
+**0.07 Walk, look, lean in.** Bindings, mouse look with and without pointer lock, free cursor, docked cameras, gestures. *Owns:* `src/input/`, `src/world/camera/`. *Needs:* 0.01, 0.02. *Check:* scripted real input walks a test room, leans in at three docks, pulls, sweeps and rubs; same with pointer lock refused.
+
+**0.08 Style corner models.** One corner good enough to judge a look by: front of the engine with belt, alternator, pump and fan; Keklik nose, wing and open bonnet; bench, pegboard, tiled wall, half-open shutter; stool with tea; bust of Sabri; a hand with a spanner. *Owns:* `assets-src/corner/`. *Needs:* 0.03. *Check:* three cameras; a fresh agent names every object from the pictures.
+
+**0.09a / b / c Three looks.** The same corner as a puppet film / a printed 1970s poster / painted chunky realism, in the engine, in motion. *Owns:* `src/world/looks/<a|b|c>/`, `assets-src/looks/<a|b|c>/`. *Needs:* 0.05, 0.08. *Check:* same three cameras, two light states, one strip of the bust moving. The lead picks, next to the best games studied, and writes why in `decisions.md`.
+
+**0.10 Hands bench.** Six bolts and a stuck part, three ways: one pull per bolt, turning with the pointer, sweeping a row. Tightening by feel. *Owns:* `src/hands/`. *Needs:* 0.07, 0.08, 0.04. *Check:* scripted input for each way; the screen answers in the next frame; seconds per bolt; strips. The lead picks and writes why.
+
+**0.11 One-bolt build.** *Owns:* `src/app/`, `src/main.ts`. *Needs:* all above. *Check:* from page load with real input: start the engine, hear (measured) and see the squeal, tighten, squeal gone, overtighten possible. Published.
+
+---
+
+## M1 "It makes a sound"
+
+*Playable end: the vertical slice at final quality. The shop, one Keklik, ten causes, Hayri Bey and Fikret, Sabri Usta, and a taped lead that comes back in the rain on a tow truck.*
+
+| id | L | Task | Needs | Status |
+|---|:-:|---|---|---|
+| 1.01 | 4 | Final materials and palette | 0.09 | todo |
+| 1.02 | 4 | The shop building | 1.01 | todo |
+| 1.03 | 3 | Shop furniture and clutter | 1.01 | todo |
+| 1.04 | 4 | Keklik body | 1.01 | todo |
+| 1.05 | 3 | Keklik cabin, glass, lamps | 1.04 | todo |
+| 1.06 | 3 | Keklik underside and wheels | 1.04 | todo |
+| 1.07 | 4 | Engine and engine bay, every part removable | 1.01, 0.04 | todo |
+| 1.08 | 4 | Your hands | 1.01, 0.10 | todo |
+| 1.09 | 3 | Tools | 1.01 | todo |
+| 1.10 | 4 | Puppet kit: body, face, cloth, stepped motion | 1.01 | todo |
+| 1.11 | 4 | Sabri, Hayri Bey, Fikret | 1.10 | todo |
+| 1.12 | 4 | How they move | 1.10 | todo |
+| 1.13 | 3 | Baked light for the shop | 1.02, 1.03 | todo |
+| 1.14 | 3 | Forecourt and the view across the street | 1.01 | todo |
+| 1.15 | 4 | Car view: simulation to meshes | 1.07, 1.04 | todo |
+| 1.16 | 4 | Verbs on the real car | 1.08, 1.15 | todo |
+| 1.17 | 3 | Wiping, wetness, dirt | 1.15 | todo |
+| 1.18 | 3 | Steam, smoke, sparks, drips, dust, rain | 1.01 | todo |
+| 1.19 | 3 | Paper sounds, Scribbler, tea | 0.04 | todo |
+| 1.20 | 4 | Patching by hand | 1.16 | todo |
+| 1.21 | 3 | Twelve noises and the rod | 0.06 | todo |
+| 1.22 | 3 | Sounds of hands and shop | 0.06 | todo |
+| 1.23 | 4 | Voices and impressions | 0.06 | todo |
+| 1.24 | 4 | Theme and first radio piece | 0.06 | todo |
+| 1.25 | 4 | People logic: memory, questions, verdict, price, word | 0.04 | todo |
+| 1.26 | 4 | The handshake | 1.25, 1.08, 1.11 | todo |
+| 1.27 | 3 | Paper interface, fonts, menus, settings | 0.07 | todo |
+| 1.28 | 2 | Saving | 0.04 | todo |
+| 1.29 | 3 | Words for the slice | 1.25 | todo |
+| 1.30 | 5 | The slice from first light to tow truck | all | todo |
+| 1.31 | 3 | Blind diagnosis, round 1 (ten causes) | 1.30 | todo |
+| 1.32 | 3 | Strict critic, rounds until clean | 1.30 | todo |
+
+**1.01** Texture array, palette, brush and thread scale, shine, final style sheet. *Owns:* `assets-src/textures/`, `public/assets/tex/`, `src/world/render/materials/`. *Check:* material chart under three lights; `docs/style.md` followed; 45 MB or less.
+**1.02** Walls, floor, pit, loft, shutter with title, folding door, wiring, fittings. *Owns:* `assets-src/shop/building.py`. *Check:* six cameras; reads worn, not empty; under 90k triangles.
+**1.03** Bench, vice, pegboard, shelves, crates, stove, Sabri's chair, radio, calendar, sink, box of broken parts, at least 60 distinct things. *Owns:* `assets-src/shop/props.py`. *Check:* no plain boxes; contact sheet; naming test by a fresh agent.
+**1.04** Shell, doors, bonnet, boot, chrome, badges, plates, panel gaps, colour variants. *Owns:* `assets-src/cars/keklik/body.py`. *Check:* turntable of eight; highlights flow without dents; under 60k triangles.
+**1.05** Seats, dashboard with live needles, wheel, pedals, glass, lamps, junk. *Owns:* `assets-src/cars/keklik/cabin.py`. *Check:* driver's view, passenger's view; needles readable.
+**1.06** Floor, axles, springs, exhaust, tank, propshaft, hubs, brakes, tyres. *Owns:* `assets-src/cars/keklik/under.py`. *Check:* three views from the pit; every slot named.
+**1.07** About 45 separate parts with bolts, worn and broken states, all anchors. *Owns:* `assets-src/engines/e1.py`, `assets-src/cars/keklik/bay.py`. *Check:* every slot, bolt and dock in the spec exists; exploded view; believable next to photographs of real bays; under 160k triangles.
+**1.08** Two rigged hands with sleeves, fourteen grips, dirt that builds up. *Owns:* `assets-src/hands/`, `src/hands/model.ts`, `src/hands/grips.ts`. *Check:* sheet of grips on real tools; no fingers through metal.
+**1.09** Spanner roll, ratchet, screwdrivers, rod, lamp, rag, bottle, tea glass, Scribbler, jack, stands, tray, pliers, hammer, tape and the other patch materials. *Owns:* `assets-src/tools/`. *Check:* contact sheet, naming test.
+**1.10** Parametric puppets: head with movable brows, lids, eyes and ten mouths; hair, hats, clothes, shoes; skeleton; poses on twos with surface boil. *Owns:* `assets-src/people/kit/`, `src/world/people/puppet*.ts`. *Check:* six random strangers that could not be confused; expression sheet; strip of a walk.
+**1.11** *Owns:* `assets-src/people/{sabri,hayri,fikret}.py`. *Check:* portraits; recognisable as silhouettes.
+**1.12** Idles with habits, walks, sitting, talking, listening, impressions, pointing, tea, paying, getting in and out, shaking hands. *Owns:* `src/world/people/clips/`, `src/world/people/act.ts`. *Check:* strips; no sliding feet; each habit readable without sound.
+**1.13** *Owns:* `assets-src/light/shop.py`, `public/assets/light/`. *Check:* morning, noon, rain, evening; no leaks or blotches.
+**1.14** Street front, two facades opposite, arch in the distance, sky. *Owns:* `assets-src/street/front.py`. *Check:* view through the shutter at three times of day.
+**1.15** Parts on and off, bolts, belts that run, shaking, hoses, needles, lamps, damage, leaks. *Owns:* `src/world/car/`. *Check:* every sign of the ten causes visible; state restored after loading.
+**1.16** Look, touch, listen, turn, pull/fit, spray, pour, tune, start and rev. Automatic spanner, blocked parts knock, cloth and tray, sweep after two. *Owns:* `src/hands/verbs/`, `src/hands/tools.ts`. *Check:* scripted input takes the whole engine front apart and back together; every action answers in the next frame.
+**1.17** *Owns:* `src/world/car/grime.ts`. *Check:* wipe, run, first wet place visible; survives saving.
+**1.18** *Owns:* `src/world/fx/`, `src/world/weather/`. *Check:* strips; within budget; stepped where the style says so.
+**1.19** *Owns:* `src/world/fx/paper.ts`, `src/hands/scribbler.ts`, `src/world/fx/tea.ts`. *Check:* rhythm on screen equals rhythm in the signal; ten causes told apart muted by a fresh agent from strips.
+**1.20** Wrap, stuff, tie, smear, tap; neatness; patch models that sag, melt, burst. *Owns:* `src/hands/patch/`, `src/world/car/patches.ts`. *Check:* six materials on four places; failure strips.
+**1.21** *Owns:* `src/audio/dsp/noise*.ts`, `src/audio/rod.ts`. *Check:* spectra and rhythm of all twelve; two bearings differ; loudness table.
+**1.22** *Owns:* `src/audio/dsp/{hit,rub,liquid,air}*.ts`, `src/audio/foley.ts`. *Check:* every hand event has a sound; no two identical in a row; spectra by size and metal.
+**1.23** *Owns:* `src/audio/dsp/mumble*.ts`, `src/audio/voice.ts`. *Check:* formants where intended; three voices measurably different; impression rhythm follows the real fault.
+**1.24** Nine-eight theme, one old song, radio sound, music that stops for the rod. *Owns:* `src/audio/dsp/{strings,drums}*.ts`, `src/audio/music/`, `src/content/music/`. *Check:* notes against the score; loudness; no clicks.
+**1.25** *Owns:* `src/sim/people/`, `src/sim/job/`, `tests/people/`. *Check:* tables of outcomes for truth × work × price; no opening offer beats everyone; ten witness lines for one fault differ sensibly.
+**1.26** *Owns:* `src/world/scenes/handshake.ts`, `src/hands/shake.ts`. *Check:* played with real input: hold, give, show, clap, walk away; tells readable in strips.
+**1.27** Fonts, job card, questions, verdict pointing, sentence at handover, subtitles, title, pause, settings with rebinding and comfort. *Owns:* `src/ui/`. *Check:* screens at 1280×720 and 1920×1080; Turkish letters; keyboard only; no rounded cards.
+**1.28** *Owns:* `src/app/save*.ts`. *Check:* save in the middle of a bolt, reload, same state; blocked storage handled.
+**1.29** *Owns:* `src/content/words/slice.ts`. *Check:* read aloud test by the lead; 14 words a bubble.
+**1.30** Opening, Hayri, siftah, Fikret, evening, rain, tow truck, second word. *Owns:* `src/app/`, `src/world/scenes/`. *Check:* scripted real-input playthroughs (honest, patched, wrong) from a new save with a reload in the middle, no console message.
+
+---
+
+## M2 "Seventh Street"
+
+*Playable end: week 1 complete, with the whole street, Zeyno, days, money, the test drive and the first interlude.*
+
+| id | L | Task | Needs | Status |
+|---|:-:|---|---|---|
+| 2.01 | 4 | Street buildings and ground | M1 | todo |
+| 2.02 | 3 | Street things: stools, tyres, cables, plants, carts | 2.01 | todo |
+| 2.03 | 2 | Signs, plates, stickers, lettering | 2.01 | todo |
+| 2.04 | 3 | Neighbours inside: tea house, parts, scrap, lathe, Doktor | 2.01 | todo |
+| 2.05 | 4 | Zeyno | M1 | todo |
+| 2.06 | 4 | Melek, Şeref, Nurten, Rıza, Vahit, Cengiz | M1 | todo |
+| 2.07 | 3 | Bayram, Perihan, Rüştü | M1 | todo |
+| 2.08 | 3 | Keklik pickup, taxi, de luxe, official | M1 | todo |
+| 2.09 | 4 | Street life: paths, habits, reactions, cat, dogs | 2.01, 2.06 | todo |
+| 2.10 | 3 | Movements for the street people | 2.05, 2.06 | todo |
+| 2.11 | 3 | Baked light for the street, four times of day | 2.01-2.04 | todo |
+| 2.12 | 4 | The test loop: road, town edge, quince, backdrop | M1 | todo |
+| 2.13 | 4 | Driving and what you learn from it | 2.12 | todo |
+| 2.14 | 3 | Arrivals, parking, traffic, tow truck | 2.01 | todo |
+| 2.15 | 4 | Days: clock, visits, rent, siftah, return of cars, gossip | M1 | todo |
+| 2.16 | 3 | Buying, selling, credit, lathe jobs, judging used parts | 2.15 | todo |
+| 2.17 | 4 | Zeyno watches, learns, does chores | 2.15 | todo |
+| 2.18 | 3 | The notebook: findings, rules, drawings | 2.17 | todo |
+| 2.19 | 3 | Rest of the week-1 causes | M1 | todo |
+| 2.20 | 3 | Parts and hand moments for them | 2.19 | todo |
+| 2.21 | 4 | Test mechanics (honest, crooked, careless) and balance report | 2.15-2.17 | todo |
+| 2.22 | 3 | Words, week 1 | 2.15 | todo |
+| 2.23 | 3 | Radio stations, band piece | M1 | todo |
+| 2.24 | 3 | Saturday: rent and the band | 2.09, 2.23 | todo |
+| 2.25 | 3 | Interlude map | 2.15 | todo |
+| 2.26 | 2 | Shop improvements and gifts | 2.15 | todo |
+| 2.27 | 4 | Week 1 in one piece | all | todo |
+| 2.28 | 3 | Blind diagnosis, round 2 | 2.27 | todo |
+| 2.29 | 3 | Strict critic | 2.27 | todo |
+
+*Owns / checks:* models in `assets-src/street/`, `assets-src/people/`, `assets-src/loop/` (naming test, triangles, portraits and silhouettes); logic in `src/sim/day/`, `src/sim/shop/`, `src/sim/zeyno/`, `src/sim/bots/` (Node tests; three mechanics finish week 1 with different, never hopeless books); views in `src/world/street/`, `src/world/drive/`, `src/ui/notebook/` (real-input scripts, strips). Exact files go into each brief.
+
+## M3 "Rain"
+
+*Playable end: weeks 1 and 2, inspection day, the tarp comes off the Turna.*
+
+| id | L | Task | Needs | Status |
+|---|:-:|---|---|---|
+| 3.01 | 4 | Fındık: body, cabin, underside | M2 | todo |
+| 3.02 | 4 | Sideways engine and its bay | M2 | todo |
+| 3.03 | 4 | Simulation of wheels, brakes, joints, dampers, wet electrics | M2 | todo |
+| 3.04 | 4 | Wheel, brake and joint work by hand; the bleeding duet | 3.03 | todo |
+| 3.05 | 3 | Rain on everything | M2 | todo |
+| 3.06 | 3 | Gülizar, Madam Anahit, Onur | M2 | todo |
+| 3.07 | 3 | Doktor Cengiz as a mechanic, and his printouts | 2.21 | todo |
+| 3.08 | 3 | Week-2 causes and parts | 3.03 | todo |
+| 3.09 | 4 | Turna: body, tarp, museum of repairs | M2 | todo |
+| 3.10 | 4 | Inspection day | 2.09 | todo |
+| 3.11 | 2 | Gauges, timing light, test lamp | M2 | todo |
+| 3.12 | 2 | Shoe on the roof, coin by the lock, waiting stools | 2.15 | todo |
+| 3.13 | 3 | Words, week 2 | 3.08 | todo |
+| 3.14 | 3 | Radio pieces 3-5 | 2.23 | todo |
+| 3.15 | 4 | Week 2 in one piece | all | todo |
+| 3.16 | 3 | Blind diagnosis, round 3 · balance · strict critic | 3.15 | todo |
+
+## M4 "Cold"
+
+*Playable end: weeks 1 to 3, Zeyno's morning, the baby.*
+
+| id | L | Task | Needs | Status |
+|---|:-:|---|---|---|
+| 4.01 | 4 | Kervan: body, cabin, underside, minibus and van | M3 | todo |
+| 4.02 | 3 | Kervan engine bay | M3 | todo |
+| 4.03 | 3 | Frost, fog, stove, early dark | M3 | todo |
+| 4.04 | 4 | Starting, charging, fuel and clutch causes | M3 | todo |
+| 4.05 | 4 | Gearbox off, starter, carburettor on the cloth | 4.04 | todo |
+| 4.06 | 3 | Adem, Nevzat, Salih | M3 | todo |
+| 4.07 | 4 | Zeyno's morning: your numbers, her hands | 2.17, 2.21 | todo |
+| 4.08 | 3 | The baby, both ways | 4.01 | todo |
+| 4.09 | 2 | Ledgers in the loft | M3 | todo |
+| 4.10 | 3 | The minibus and the quince | 4.01 | todo |
+| 4.11 | 3 | Words, week 3 | 4.04 | todo |
+| 4.12 | 3 | Radio pieces 6-8 | 2.23 | todo |
+| 4.13 | 4 | Week 3 in one piece | all | todo |
+| 4.14 | 3 | Blind diagnosis, round 4 · balance · strict critic | 4.13 | todo |
+
+## M5 "Snow"
+
+*Playable end: the whole game to every ending.*
+
+| id | L | Task | Needs | Status |
+|---|:-:|---|---|---|
+| 5.01 | 4 | Tayyare | M4 | todo |
+| 5.02 | 3 | Turna underneath: sill, floor, dated parts | M4 | todo |
+| 5.03 | 3 | Snow | M4 | todo |
+| 5.04 | 4 | Engine internals: causes, head off, valves, shells | M4 | todo |
+| 5.05 | 3 | Zeki; Cengiz's GT; dusk visit | M4 | todo |
+| 5.06 | 4 | The sound nobody found | 5.02 | todo |
+| 5.07 | 4 | The convoy | 5.01 | todo |
+| 5.08 | 3 | The sash, the last drive | 5.06 | todo |
+| 5.09 | 4 | Twenty-seven years later: street, shop, faces | M4 | todo |
+| 5.10 | 4 | Doing the noise yourself | 1.23 | todo |
+| 5.11 | 5 | Epilogue: she repairs your car from the recording | 4.07, 5.09, 5.10 | todo |
+| 5.12 | 4 | Words, week 4 and endings | 5.06 | todo |
+| 5.13 | 3 | Music for the end | 2.23 | todo |
+| 5.14 | 1 | Credits | all | todo |
+| 5.15 | 4 | Week 4 to the endings in one piece | all | todo |
+| 5.16 | 3 | Blind diagnosis, round 5 · balance to the ending · strict critic | 5.15 | todo |
+
+## M6 "Good as new"
+
+*Playable end: the finished game.*
+
+| id | L | Task | Needs | Status |
+|---|:-:|---|---|---|
+| 6.01 | 3 | Open-ended street | M5 | todo |
+| 6.02 | 4 | Performance | M5 | todo |
+| 6.03 | 3 | Light and picture polish | M5 | todo |
+| 6.04 | 3 | Movement polish | M5 | todo |
+| 6.05 | 3 | Sound mix | M5 | todo |
+| 6.06 | 2 | Settings, comfort, accessibility | M5 | todo |
+| 6.07 | 1 | Every line proofread | M5 | todo |
+| 6.08 | 3 | Balance to the final numbers | M5 | todo |
+| 6.09 | 3 | Fifty causes, blind, one last time | M5 | todo |
+| 6.10 | 3 | Three full playthroughs with real input | M5 | todo |
+| 6.11 | 2 | Long runs, broken saves, odd windows | M5 | todo |
+| 6.12 | 2 | Desktop package proof | M5 | todo |
+| 6.13 | 4 | Final strict critic, rounds until clean | all | todo |
+
+Later milestones get their exact files, contracts and checks in `docs/tasks/<id>.md` before they start; tasks may be split there but the numbers in design section 15 stay.

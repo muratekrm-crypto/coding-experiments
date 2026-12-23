@@ -1,0 +1,22 @@
+# Credits and licences
+
+Everything in the game that did not come from this repository's own code is listed here with source and licence. Nothing paid, nothing unlicensed.
+
+## In the game
+
+| What | Source | Licence |
+|---|---|---|
+| three.js (rendering library) | https://github.com/mrdoob/three.js | MIT |
+
+## Used to make it, not shipped
+
+| What | Source | Licence |
+|---|---|---|
+| Blender (as the Python module `bpy`) | https://www.blender.org | GPL; its output belongs to its user |
+| NumPy, Pillow | https://numpy.org, https://python-pillow.org | BSD-3-Clause, MIT-CMU |
+| Vite, TypeScript | https://vite.dev, https://www.typescriptlang.org | MIT, Apache-2.0 |
+| Playwright, Chromium (testing) | https://playwright.dev | Apache-2.0, BSD |
+
+## How it was made
+
+Design, code, models, textures, sounds, music and words were made by an AI model (Claude) directed by a person, as program code in this repository. No image, voice or music generators were used.
