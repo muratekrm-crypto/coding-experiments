@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | 0.09a, b, c the three looks, 0.10 hands bench, 1.23 voices, 1.29b words (second pen after two blind readings), 1.27 paper interface, 2.15 days (pulled forward). Next: pick look and hands, then the one-bolt build (0.11) and the listening room (0.14); in the gaps 1.19, 1.15. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
+| **Doing** | 0.09a, b, c the three looks, 0.10 hands bench, 1.15 car view, 1.23 voices, 1.27 paper interface, 1.29b words (second pen after two blind readings), 2.15 days and 2.19 road (both rules only, pulled forward). Next: pick look and hands, then the one-bolt build (0.11) and the listening room (0.14); after 2.15 the shelf (2.16) and Zeyno's rules (2.17); in the gaps 1.19, 2.23. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief |
 | **Published build** | none yet |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -191,7 +191,7 @@
 | 2.16 | 4 | Parts, tools and favours: Nurten, Rıza, Vahit, the shelf (pulled forward: the slice needs it) | 2.15 | todo |
 | 2.17 | 5 | Zeyno watches, learns, does chores | 2.15 | todo |
 | 2.18 | 4 | The notebook: findings, rules, drawings | 2.17, 1.27 | todo |
-| 2.19 | 4 | The road as rules, and the last six causes of week 1 (sim only, may run beside M1) | 0.04 | todo |
+| 2.19 | 4 | The road as rules, and the last six causes of week 1 (sim only, may run beside M1) | 0.04 | doing |
 | 2.20 | 3 | Parts and hand moments for them | 2.19 | todo |
 | 2.21 | 4 | Test mechanics (honest, crooked, careless) and balance report | 2.15-2.17 | todo |
 | 2.22 | 3 | Words, week 1 | 2.15 | todo |
