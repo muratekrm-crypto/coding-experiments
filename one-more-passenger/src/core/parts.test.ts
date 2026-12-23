@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import type { PartDef } from './content.ts';
 import { ACT1 } from './data/act1.ts';
 import type { Effect } from './effects.ts';
+import { EXHALE } from './breath.ts';
+import { FEEL } from './data/feel.ts';
 import { BOOK, type Game } from './game.ts';
 import { HOOKS, levelsOf, priceOf } from './shop.ts';
 import { BEAT, bookWith, DT, FULL, GOOD, only, record, scene, shove, stepUntil } from './testing.ts';
@@ -22,9 +24,10 @@ const hooks = (game: Game): (string | null)[] => [...game.state.hooks];
 // Behaviour
 
 test('every part of Act I does something', () => {
-  const plain = scene({ aboard: { regular: 5 }, line });
+  const aboard = { regular: 5, musician: 1 };
+  const plain = scene({ aboard, line });
   for (const { id, effects } of ACT1.parts) {
-    const game = scene({ aboard: { regular: 5 }, parts: { [id]: 1 }, line });
+    const game = scene({ aboard, parts: { [id]: 1 }, line });
     const changed = JSON.stringify([game.live().sheet, game.live().openings]) !== JSON.stringify([plain.live().sheet, plain.live().openings]);
     const acts = game.live().effects.some((x) => x.from === id && Object.keys(x.rule).some((hook) => hook !== 'numbers'));
     assert.ok(changed || acts, id);
@@ -85,6 +88,7 @@ test('what is set off: as the door opens, by every so many shoves, by perfect on
   });
   const game = scene({ book, line, parts: { oil: 1, goat: 1, jar: 1, yoga: 1 } });
   const events = record(game);
+  const jar = (): number => game.worth.tips - game.worth.applause;
   nextStop(game);
   events.length = 0;
   const shoves = [1, 2, 3, 4].map(() => shove(game, BEAT));
@@ -92,12 +96,14 @@ test('what is set off: as the door opens, by every so many shoves, by perfect on
   assert.ok(shoves[1]!.shock < shoves[2]!.shock * 0.3, 'the first two slid in');
   const cues = only(events, 'cue').map((e) => `${e.from} ${e.cue}`);
   assert.deepEqual(cues, ['jar tip', 'goat soothe', 'jar tip', 'yoga sigh']);
-  assert.equal(game.worth.tips, 2 * 4 * 5);
+  assert.equal(jar(), 2 * 4 * 5);
   assert.ok(game.state.breath.sigh === 2 || game.breath.period > 4);
-  // Not in a row any more.
+  // A good one keeps the streak and sets nothing off again; after a dull one it is not in a row any more.
+  shove(game, EXHALE + 0.16);
+  assert.equal(jar(), 2 * 4 * 5);
   shove(game, FULL);
   shove(game, BEAT);
-  assert.equal(game.worth.tips, 2 * 4 * 5);
+  assert.equal(jar(), 2 * 4 * 5);
 });
 
 test('a conductor shoves unasked, on the exhale, up to a level, and leaves your streak alone', () => {
@@ -193,6 +199,31 @@ test('the wall: at most four, the cheapest first, what hangs keeps its hook, the
   assert.deepEqual([hooks(pair)[0], pair.wall.next], ['f', null]);
 });
 
+test('haggling: after many shoves without a purchase every price comes down, step by step, and a purchase ends it', () => {
+  const { after, each, off, least } = FEEL.haggle;
+  const game = scene({ line });
+  const told: number[] = [];
+  game.events.on('haggled', (e) => told.push(e.share));
+  const tag = (): number => game.wall.offers[0]!.price;
+  const { full } = game.wall.offers[0]!;
+  game.tamper((s) => (s.waited = after - 1));
+  shove(game);
+  assert.deepEqual([tag(), told], [full, []]);
+  shove(game);
+  assert.deepEqual([tag(), game.wall.offers[0]!.full, told], [Math.round(full * (1 - off)), full, [1 - off]]);
+  for (let i = 0; i < each; i++) {
+    game.tamper((s) => (s.bus.riders = []));
+    shove(game);
+  }
+  assert.equal(told.length, 2);
+  game.tamper((s) => (s.waited = 1e6));
+  assert.equal(tag(), Math.round(full * least));
+  rich(game, tag());
+  assert.equal(game.do({ type: 'buy', part: game.wall.offers[0]!.part.id }), null);
+  assert.equal(game.state.money, 0);
+  assert.ok(game.wall.offers.every((o) => o.price === o.full));
+});
+
 test('the tag says how many trips away it is, by what the last trips brought', () => {
   const game = scene({ line });
   assert.equal(game.wall.offers[0]!.trips, null);
@@ -205,8 +236,9 @@ test('the tag says how many trips away it is, by what the last trips brought', (
 });
 
 test('there is always something to buy, whatever has been bought already', () => {
-  const game = rich(scene({ line }), 1e15);
-  for (let i = 0; i < 80; i++) {
+  const game = scene({ line });
+  for (let i = 0; i < 70; i++) {
+    rich(game, 1e15);
     const { offers } = game.wall;
     assert.ok(offers.length > 0 && offers.length <= HOOKS, `after ${i} purchases`);
     assert.equal(game.do({ type: 'buy', part: offers[(i * 7) % offers.length]!.part.id }), null);

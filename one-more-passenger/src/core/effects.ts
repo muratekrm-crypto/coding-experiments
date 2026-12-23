@@ -15,7 +15,7 @@ export type Trigger =
   | 'start'
   /** Every so many of your shoves. */
   | { every: number }
-  /** Every so many perfect ones in a row. */
+  /** Every so many perfect ones without a dull one between them. */
   | { streak: number };
 
 /**
@@ -33,7 +33,7 @@ export type Effect =
   | { type: 'sigh'; longer: number; on?: Trigger }
   /** Your next few shoves slide in with only this share of their shock. */
   | { type: 'slick'; shoves: number; shock: number; on?: Trigger }
-  /** Somebody throws in a coin: so many fares. */
+  /** Somebody throws in a coin: so many fares for each one that a shove takes in, so that it still counts when hands are many. */
   | { type: 'tip'; fares: number; on?: Trigger }
   /** A jolt on this eighth of every so many bars, so that one can wait for it. */
   | { type: 'hiccup'; bars: number; beat: number; shock: number }
@@ -128,7 +128,10 @@ export const RULES: Rules<Exclude<Effect, ActEffect>> = {
       use(bus, own, own.n);
       cue(w, bus, 'tip', own, party);
     },
-    pay: (e, own, _w, bus, bill) => void (bill.tips += used(bus, own) * e.fares),
+    pay(e, own, w, bus, bill) {
+      const { hands, bundle } = w.live(bus).sheet;
+      bill.tips += used(bus, own) * e.fares * hands * bundle;
+    },
   },
 
   hiccup: {
@@ -188,7 +191,7 @@ export function setOff(w: World, bus: Bus, shove: Shove): void {
     if (on === undefined) {
       for (const party of shove.parties) if (party.kind === x.from) x.rule.happen?.(x.effect, x, w, bus, party);
     } else if (on !== 'start' && shove.by === 'you') {
-      const due = 'every' in on ? bus.trip.shoves % on.every === 0 : shove.streak > 0 && shove.streak % on.streak === 0;
+      const due = 'every' in on ? bus.trip.shoves % on.every === 0 : shove.grade === 'perfect' && shove.streak % on.streak === 0;
       if (due) x.rule.happen?.(x.effect, x, w, bus);
     }
   }

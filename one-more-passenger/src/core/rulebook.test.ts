@@ -23,7 +23,7 @@ test('data that could break a game later is refused at once', () => {
   const refused: [Parameters<typeof bookWith>[0], RegExp][] = [
     [{ kinds: [kind(), kind()] }, /'regular' is used twice/],
     [{ parts: [part({ id: 'cat' })] }, /'cat' is used twice/],
-    [{ kinds: [] }, /kind 'regular'/],
+    [{ kinds: [], parts: [part()] }, /kind 'regular'/],
     [{ parts: [part({ needs: ['q'] }), part({ id: 'q' })] }, /needs 'q', which does not come before/],
     [{ parts: [part({ price: [] })] }, /prices of 'p'/],
     [{ parts: [part({ price: [10, 10] })] }, /prices of 'p'/],

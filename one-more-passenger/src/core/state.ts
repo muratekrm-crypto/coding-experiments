@@ -24,6 +24,8 @@ export interface GameState {
   parts: Record<string, number>;
   /** What hangs on the hooks of the garage wall. */
   hooks: (string | null)[];
+  /** Your shoves since the last purchase. After many of them the prices come down. */
+  waited: number;
   /** Kinds of people seen so far, in order. */
   met: string[];
   /** Most people at once. Every goal hangs on it, so nothing that was reached is ever lost. */
@@ -123,8 +125,12 @@ export interface Trip {
   /** Share of the room that is comfortable. Fares rise from here. */
   comfort: number;
   shoves: number;
-  /** Perfect shoves in a row. */
+  /** Perfect shoves since the last dull one, and the most of them on this trip. */
   streak: number;
+  longest: number;
+  /** All perfect shoves of this trip, and the coins that they were applauded with. */
+  perfect: number;
+  applause: number;
   /** A kind that is here for the first time, and has the stop to itself. */
   debut: string | null;
   last: Shove | null;
@@ -152,7 +158,10 @@ export interface Shove {
   /** The shock it made, and what was left of earlier ones. */
   shock: number;
   before: number;
+  /** Perfect ones since the last dull one, this one included. */
   streak: number;
+  /** Coins thrown for it. They are paid with the fares. */
+  applause: number;
 }
 
 export const REASONS = ['full', 'inhale', 'hurry', 'lean', 'jolt'] as const;
@@ -197,6 +206,8 @@ export interface News {
 export interface Stats {
   trips: number;
   bursts: number;
+  /** Bursts since the last trip that ended well. */
+  unlucky: number;
   /** Pulled away in the middle of the scream. */
   saves: number;
   /** Your shoves by grade. */

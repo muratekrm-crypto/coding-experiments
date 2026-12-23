@@ -3,8 +3,10 @@ import type { Refusal } from './commands.ts';
 import { join, room } from './crowd.ts';
 import { FEEL } from './data/feel.ts';
 import { setOff } from './effects.ts';
+import { applauseFor } from './fares.ts';
 import { countHeads, news } from './goals.ts';
 import { refill } from './queue.ts';
+import { haggle } from './shop.ts';
 import type { Bus, Grade, Party, Shove } from './state.ts';
 import { bump, chargeOf, leanOf, pressure, shockOf, strainOf } from './strain.ts';
 import type { World } from './world.ts';
@@ -112,8 +114,8 @@ function release(w: World, bus: Bus): void {
   const push = pushOf(w, bus);
   bus.hand = null;
   bus.queue = bus.queue.filter((p) => !push.parties.includes(p));
-  bus.next = (H.step + H.stuck * (1 - push.quality) * fill) / sheet.pace;
-  goIn(w, bus, push);
+  const grade = goIn(w, bus, push);
+  bus.next = ((grade === 'perfect' ? H.flow : H.step) + H.stuck * (1 - push.quality) * (0.2 + 0.8 * fill)) / sheet.pace;
   refill(w, bus);
 }
 
@@ -162,7 +164,7 @@ function tryOut(w: World, bus: Bus, plan: Push): Push & { grade: Grade; shock: n
   return { ...push, grade, shock: (S.shove + S.shoveFull * fill) * moment * hold * place * kinds * push.rough * sheet.shock };
 }
 
-function goIn(w: World, bus: Bus, push: Push): void {
+function goIn(w: World, bus: Bus, push: Push): Grade {
   const { state } = w;
   const { trip } = bus;
   const { by, parties, opening, phase, charge, quality, grade, shock } = tryOut(w, bus, push);
@@ -170,9 +172,18 @@ function goIn(w: World, bus: Bus, push: Push): void {
   bump(w, bus, 'shove', shock);
   bus.sore[opening] = (bus.sore[opening] ?? 0) + FEEL.opening.sore * w.live(bus).sheet.sore;
 
+  let applause = 0;
   if (by === 'you') {
     trip.shoves++;
-    trip.streak = grade === 'perfect' ? trip.streak + 1 : 0;
+    if (grade === 'dull') trip.streak = 0;
+    if (grade === 'perfect') {
+      trip.perfect++;
+      trip.streak++;
+      trip.longest = Math.max(trip.longest, trip.streak);
+      applause = applauseFor(w, bus, parties);
+      trip.applause += applause;
+    }
+    haggle(w);
     state.stats[grade]++;
     state.stats.longestStreak = Math.max(state.stats.longestStreak, trip.streak);
     for (const p of parties) state.stats.shoved[p.kind] = (state.stats.shoved[p.kind] ?? 0) + 1;
@@ -180,11 +191,12 @@ function goIn(w: World, bus: Bus, push: Push): void {
   }
   for (const p of parties) join(bus.riders, p);
   w.touch(bus);
-  const shove: Shove = { by, parties, opening, grade, quality, phase, charge, shock, before, streak: by === 'you' ? trip.streak : 0 };
+  const shove: Shove = { by, parties, opening, grade, quality, phase, charge, shock, before, streak: by === 'you' ? trip.streak : 0, applause };
   trip.last = shove;
   w.emit({ type: 'shoved', level: bus.level, shove });
 
   setOff(w, bus, shove);
   for (const act of w.acts) act.shoved?.(w, w.layer(act), bus, shove);
   countHeads(w, bus);
+  return grade;
 }

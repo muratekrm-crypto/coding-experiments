@@ -1,0 +1,93 @@
+import type { Game } from '../core/index.ts';
+
+/** A part on a hook, as the wall shows it. */
+export interface OfferView {
+  id: string;
+  name: string;
+  /** One line: what it does. */
+  about: string;
+  /** 0..3: also the number key, less one. */
+  hook: number;
+  price: number;
+  /** What it cost before haggling. Struck through if it is more than the price. */
+  full: number;
+  affordable: boolean;
+  /** Trips until it can be bought: 0 = now, null = nobody knows yet. */
+  trips: number | null;
+  /** Levels bought so far. */
+  owned: number;
+}
+
+export interface GoalView {
+  id: string;
+  /** So many people at once. */
+  at: number;
+  name: string;
+  /** The most so far, and how far that is on the way from the last goal, 0..1. */
+  best: number;
+  share: number;
+  /** Who and what waits there, by id. */
+  kinds: readonly string[];
+  parts: readonly string[];
+}
+
+/** All that the interface knows about the game, once a frame. Plain data; `modelOf` fills it from the getters. */
+export interface HudModel {
+  /** People aboard. */
+  count: number;
+  /** 0 = at ease, 1 = it screams. */
+  strain: number;
+  scream: boolean;
+  /** Air in the lungs of the crowd: -1 empty .. 1 full. */
+  air: number;
+  money: number;
+  /** The door is open and people get in: the trip can still grow. Otherwise the dream and the cord rest. */
+  boarding: boolean;
+  /** What pulling away now would bring, and how many times the plain fare that is, 1..3. */
+  worth: number;
+  cram: number;
+  mayPullAway: boolean;
+  /** How much the cord invites, 0..1. */
+  invite: number;
+  goal: GoalView | null;
+  offers: readonly OfferView[];
+  /** What follows: only its outline is shown. */
+  next: string | null;
+}
+
+export function emptyModel(): HudModel {
+  return { count: 0, strain: 0, scream: false, air: 0, money: 0, boarding: true, worth: 0, cram: 1, mayPullAway: false, invite: 0, goal: null, offers: [], next: null };
+}
+
+/** ATTACH (T17): `hud.update(dt, modelOf(game))`, once a frame. */
+export function modelOf(game: Game): HudModel {
+  const { bus, worth, goal, wall } = game;
+  const boarding = bus.phase === 'board';
+  return {
+    count: game.live(game.state.bus).people,
+    strain: Math.min(1, game.strain()),
+    scream: bus.scream !== null,
+    air: game.breath.air,
+    money: game.state.money,
+    boarding,
+    worth: worth.total,
+    cram: worth.cram,
+    mayPullAway: game.mayPullAway,
+    invite: game.mayPullAway ? Math.min(1, Math.max(0, (worth.cram - 1.15) / 1.1)) : 0,
+    goal: goal && { id: goal.milestone.id, at: goal.milestone.at, name: goal.milestone.name, best: goal.best, share: goal.share, kinds: goal.kinds, parts: goal.parts },
+    offers: wall.offers.map((o) => ({ id: o.part.id, name: o.part.name, about: o.part.about, hook: o.hook, price: o.price, full: o.full, affordable: o.affordable, trips: o.trips, owned: o.owned })),
+    next: wall.next?.id ?? null,
+  };
+}
+
+/** 1234567 → '1,234,567'. */
+export const commas = (n: number): string => Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, ',');
+
+/** As long as it is short it is exact; from a million on three figures are enough: '1.23M'. */
+export function short(n: number): string {
+  if (n < 1e6) return commas(n);
+  const i = Math.min(3, Math.floor(Math.log10(n) / 3) - 1);
+  const x = n / Math.pow(10, (i + 1) * 3);
+  const cut = (d: number): string => (Math.floor(x * 10 ** d) / 10 ** d).toFixed(d);
+  return cut(x < 10 ? 2 : x < 100 ? 1 : 0) + 'KMBT'[i]!;
+}

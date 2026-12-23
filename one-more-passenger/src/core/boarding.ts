@@ -9,7 +9,7 @@ import type { World } from './world.ts';
 
 // A stop, until its door opens: who waits there, and who walks on without being shoved.
 
-const newTrip = (): Trip => ({ walkOns: 0, walked: 0, comfort: 0, shoves: 0, streak: 0, debut: null, last: null, cause: null, used: {} });
+const newTrip = (): Trip => ({ walkOns: 0, walked: 0, comfort: 0, shoves: 0, streak: 0, longest: 0, perfect: 0, applause: 0, debut: null, last: null, cause: null, used: {} });
 
 export const emptyBus = (level: number): Bus => ({
   level, phase: 'arrive', since: 0, place: 0, patches: 0, riders: [], queue: [], hand: null, next: 0, shock: {}, hit: null, scream: null, sore: {},

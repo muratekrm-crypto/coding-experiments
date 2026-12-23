@@ -1,0 +1,109 @@
+import { approach, Spring } from '../engine/spring.ts';
+import { clamp01, drawNumber, lerp, numberWidth, ramp, type Desk, type Rect } from './kit.ts';
+import { short, type HudModel } from './model.ts';
+
+/**
+ * What the driver dreams of: a cloud over the cab with what pulling away now would bring, and on it a star with how many times the
+ * plain fare that is. Every passenger makes it bigger; from the middle on it swells fast. A burst pops it.
+ */
+export class Dream {
+  /** The head that dreams. Move it with the bus. */
+  readonly head = { x: 1545, y: 318 };
+  /** Middle of the cloud, without its swelling. */
+  readonly at = { x: 1478, y: 100, scale: 1 };
+  readonly rect: Rect = { x: 0, y: 0, width: 0, height: 0 };
+  private readonly size = new Spring(0, { freq: 2.6, damping: 0.42 });
+  private readonly star = new Spring(0, { freq: 3.4, damping: 0.3 });
+  private worth = 0;
+  private shown = 0;
+  private cram = 1;
+  private greed = 0;
+  private there = 0;
+  private strain = 0;
+  private gone = 9;
+
+  update(dt: number, m: HudModel): void {
+    const on = m.boarding && m.worth > 0;
+    if (on) {
+      if (m.worth > this.worth) this.size.kick(1.1 + 1.3 * this.greed);
+      if (m.cram > this.cram + 0.04) this.star.kick(3);
+      this.worth = m.worth;
+      this.cram = m.cram;
+    } else this.worth = Math.min(this.worth, m.worth);
+    this.greed = approach(this.greed, clamp01((m.cram - 1) / 2), 0.1, dt);
+    this.there = approach(this.there, on ? 1 : 0, on ? 0.12 : 0.05, dt);
+    this.size.target = on ? 0.7 + 0.38 * this.greed : this.size.target;
+    this.star.target = on ? ramp(m.cram, 1.02, 1.1) * (0.76 + 0.44 * this.greed) : 0;
+    this.shown = approach(this.shown, this.worth, 0.05, dt);
+    if (Math.abs(this.shown - this.worth) < 0.6) this.shown = this.worth;
+    this.strain = m.strain;
+    this.gone += dt;
+    this.size.step(dt);
+    this.star.step(dt);
+  }
+
+  /** The bus has burst. */
+  pop(): void {
+    this.gone = 0;
+    this.there = 0;
+  }
+
+  draw(desk: Desk): void {
+    const { back: b, art, time: t } = desk;
+    const s = this.at.scale;
+    const greed = this.greed;
+    if (this.gone < 0.28) {
+      const u = this.gone / 0.28;
+      for (let i = 0; i < 7; i++) {
+        const a = i * 0.9 + 0.3;
+        b.pic(art.pic.blob!, { x: this.at.x + Math.cos(a) * (70 + 90 * u) * s, y: this.at.y + Math.sin(a) * (30 + 60 * u) * s, rot: i, sx: s * 1.1 * (1 - u) });
+      }
+    }
+    const k = this.size.value * s * this.there;
+    if (this.there < 0.04) {
+      this.rect.width = 0;
+      return;
+    }
+    const nerve = ramp(this.strain, 0.8, 1);
+    const x = this.at.x + 5 * Math.sin(t * 0.9) * s + nerve * 3 * Math.sin(t * 57);
+    const y = this.at.y + 4 * Math.sin(t * 1.3) * s + nerve * 2.4 * Math.sin(t * 66);
+    // From the head up to the cloud.
+    const foot = { x: x + 104 * k, y: y + 66 * k };
+    for (let i = 0; i < 3; i++) {
+      const u = (i + 0.35) / 3;
+      b.pic(art.pic.blob!, { x: lerp(this.head.x, foot.x, u) + 9 * Math.sin(u * 5 + t), y: lerp(this.head.y, foot.y, u), rot: 0.2 * Math.sin(t + i), sx: (0.26 + 0.24 * u) * s * this.there });
+    }
+    b.pic(art.pic.cloud!, { x, y, rot: 0.015 * Math.sin(t * 0.7), sx: k * (1 + 0.012 * Math.sin(t * 1.7)), sy: k });
+    this.rect.x = x - 170 * k;
+    this.rect.y = y - 100 * k;
+    this.rect.width = 340 * k;
+    this.rect.height = 200 * k;
+
+    // Stacks of coins grow in it, left of the number.
+    const text = short(Math.round(this.shown));
+    const size = Math.min(76, (76 * 176) / Math.max(1, numberWidth(art, text, 76))) * k;
+    const wide = numberWidth(art, text, size);
+    const coins = Math.min(15, Math.round(2.6 * Math.log2(1 + this.shown / 14)));
+    const pile = 62 * k;
+    const x0 = x - (wide + pile) / 2 - 14 * k;
+    const base = y + 46 * k;
+    for (let i = 0; i < coins; i++) {
+      const col = i % 3;
+      const row = Math.floor(i / 3);
+      const cx = x0 + (14 + [0, 30, 15][col]!) * k;
+      const cy = base - ([4, 4, -5][col]! + row * 12.5) * k;
+      b.pic(art.pic.coin!, { x: cx + 2 * Math.sin(i * 3) * k, y: cy, sx: 0.62 * k, sy: 0.32 * k });
+    }
+    drawNumber(b, art, 'i', text, x0 + pile, y + 41 * k, size);
+
+    const big = this.star.value * s * this.there * (1 + 0.05 * greed * Math.sin(t * (4 + 7 * greed)));
+    if (big > 0.05) {
+      const [sx, sy] = [x + 122 * k, y - 54 * k];
+      const rot = -0.12 + 0.06 * Math.sin(t * 2.2) + nerve * 0.06 * Math.sin(t * 41);
+      b.pic(art.pic.star!, { x: sx, y: sy, rot: rot + 0.1 * Math.sin(t * 0.8), sx: big });
+      const times = `×${this.cram.toFixed(1)}`;
+      const w = numberWidth(art, times, 37 * big);
+      drawNumber(b, art, 'n', times, sx - (w / 2) * Math.cos(rot) - 9 * big * Math.sin(-rot), sy - (w / 2) * Math.sin(rot) + 13 * big, 37 * big, { rot });
+    }
+  }
+}

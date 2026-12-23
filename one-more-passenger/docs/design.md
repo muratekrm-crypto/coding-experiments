@@ -136,7 +136,7 @@ Groups come later as single soft bundles: a family, a football team, a wedding p
 One currency, **fares**, drawn as a coin. `trip = Σ fares × cram bonus × act multiplier`. The cram bonus runs from ×1 when
 comfortably full to ×3 at the edge, so nerve is worth more than grinding, though never required.
 
-A burst returns 25% as dropped coins and leaves a **patch** on the bus: +3% room, up to five per body. Careless play is its
+A burst returns 30% of the plain fares as dropped coins and leaves a **patch** on the bus: +3% room, up to five per body. Careless play is its
 own catch-up.
 
 **The parts wall.** Upgrades hang as real parts on hooks at the roadside garage, with painted price tags. Buying one bolts it on

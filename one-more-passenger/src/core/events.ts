@@ -29,6 +29,8 @@ export type BaseEvent =
   | { type: 'stop'; level: number; place: number }
   // The garage
   | { type: 'hung'; part: string; hook: number }
+  /** So many shoves without a purchase: the mechanic paints a lower price on every tag. `share` of the full one is left. */
+  | { type: 'haggled'; share: number }
   | { type: 'bought'; part: string; /** Its level now. */ owned: number; price: number }
   // Goals
   | { type: 'record'; people: number }

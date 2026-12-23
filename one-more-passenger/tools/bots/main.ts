@@ -1,0 +1,73 @@
+import { fork } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
+import { BOTS } from './roster.ts';
+import { run, type Run } from './run.ts';
+import { asText, summarise } from './summary.ts';
+
+// Bundled and started by report.mjs. The same file plays the games in other processes: one job a message.
+
+interface Job {
+  bot: string;
+  seed: number;
+  act: number;
+  most: number;
+}
+
+const HELP = `node tools/bots/report.mjs [--act 1] [--seeds 8] [--bots average,expert] [--hours 3] [--json shots/bots.json] [--strict]
+  --strict   exit code 1 if anything is outside the targets`;
+
+function work(): void {
+  process.on('message', ({ bot, seed, act, most }: Job) => process.send!(run(bot, seed, act, most)));
+}
+
+function playAll(jobs: Job[]): Promise<Run[]> {
+  const runs: Run[] = [];
+  const todo = [...jobs].reverse();
+  const worker = (): Promise<void> =>
+    new Promise((done, failed) => {
+      const child = fork(fileURLToPath(import.meta.url), ['--work'], { execArgv: ['--enable-source-maps'] });
+      const next = (): void => {
+        const job = todo.pop();
+        if (job) child.send(job);
+        else child.disconnect();
+      };
+      child.on('message', (r: Run) => (runs.push(r), next()));
+      child.on('exit', (code) => (code === 0 ? done() : failed(new Error(`A player gave up with code ${code}`))));
+      next();
+    });
+  return Promise.all(Array.from({ length: Math.min(jobs.length, availableParallelism()) }, worker)).then(() => runs);
+}
+
+async function main(): Promise<void> {
+  const { values: v } = parseArgs({
+    options: {
+      act: { type: 'string', default: '1' }, seeds: { type: 'string', default: '8' }, bots: { type: 'string' }, hours: { type: 'string', default: '3' },
+      json: { type: 'string', default: 'shots/bots.json' }, strict: { type: 'boolean' }, help: { type: 'boolean' },
+    },
+  });
+  if (v.help) return console.log(HELP);
+  const [act, seeds, most] = [Number(v.act), Number(v.seeds), Number(v.hours) * 3600];
+  const bots = v.bots?.split(',') ?? Object.keys(BOTS);
+  const wrong = bots.filter((b) => !(b in BOTS));
+  if (wrong.length > 0 || !(act >= 1) || !(seeds >= 1) || !(most > 0)) throw new Error(`${HELP}\n  bots: ${Object.keys(BOTS).join(', ')}`);
+  const began = performance.now();
+  const runs = await playAll(bots.flatMap((bot) => Array.from({ length: seeds }, (_, i) => ({ bot, seed: i + 1, act, most }))));
+  const list = bots.map((bot) => summarise(bot, runs.filter((r) => r.bot === bot).sort((a, b) => a.seed - b.seed), act));
+  const out = resolve(v.json);
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, JSON.stringify({ act, seeds, summaries: list, runs }, null, 1));
+  console.log(`Act ${act}, ${seeds} games each, medians. ${((performance.now() - began) / 1000).toFixed(0)} s. All numbers: ${v.json}\n\n${asText(list)}`);
+  if (v.strict && list.some((s) => s.warnings.length > 0)) process.exitCode = 1;
+}
+
+if (process.argv.includes('--work')) work();
+else {
+  main().catch((e: Error) => {
+    console.error(e.message);
+    process.exitCode = 1;
+  });
+}

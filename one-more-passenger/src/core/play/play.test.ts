@@ -11,9 +11,8 @@ const EXPERT: Partial<Habits> = { late: 0.03, uneven: 0.035, rest: 0.12, startle
 const MASHER: Partial<Habits> = { late: 0, uneven: 9, rest: 0.1, startled: 0.4, easy: 99, nerve: 0.8 };
 /** Shoves until it bursts, every time. */
 const BLIND: Partial<Habits> = { ...MASHER, rest: 0.4, startled: 9, nerve: 9 };
-/** Leaves with a fifth of the room still free. */
-const TIMID: Partial<Habits> = { nerve: 0.6, rest: 0.4 };
 
+// How long all sorts of players need is for the bots to say: tools/bots.
 test('the example player gets from 10 to 100 people in about the time that the design gives', () => {
   for (const seed of [1, 2, 3]) {
     const game = Game.start(seed);
@@ -33,14 +32,6 @@ test('the example player gets from 10 to 100 people in about the time that the d
     const at = [0, ...game.state.news.filter((x) => x.what !== 'first').map((x) => x.at)];
     const gap = Math.max(...at.map((t, i) => t - (at[i - 1] ?? 0)));
     assert.ok(gap < 8 * 60, `nothing new for ${gap / 60} min`);
-  }
-});
-
-test('nobody gets stuck: also whoever never listens to the breath, always bursts or leaves early gets there', () => {
-  for (const habits of [MASHER, BLIND, TIMID]) {
-    // Slowly is fine: whoever bursts on every single trip needs close to four hours with the first set of prices.
-    const played = play(Game.start(4), new SteadyHand(4, habits), { ...HUNDRED, most: 10 * 3600 });
-    assert.ok(played.done, JSON.stringify(habits));
   }
 });
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { air, EXHALE, judge } from './breath.ts';
+import { air, EIGHTHS, EXHALE, judge } from './breath.ts';
 import { FEEL } from './data/feel.ts';
 import type { Rule } from './effects.ts';
 import { Game } from './game.ts';
@@ -16,15 +16,17 @@ test('lungs: fill up, hold, let go on the long beat', () => {
   for (let p = EXHALE + 0.01; p < 1; p += 0.01) assert.ok(air(p) <= air(p - 0.01));
 });
 
-test('the moment: best on the beat, good for the first third of a bar after it, dull before it', () => {
+test('the moment: best on the two beats of the exhale, good until they breathe in again, dull before it', () => {
   for (const late of [-0.02, 0, 0.05, 0.12]) assert.deepEqual(judge(EXHALE + late), { quality: 1, best: true });
-  assert.deepEqual(judge(EXHALE + 0.2), { quality: 1, best: false });
-  assert.equal(judge(EXHALE + 0.28).quality, 1);
-  assert.equal(judge(0.05).quality, 0);
-  for (let p = 0.05; p < EXHALE - 0.07; p += 0.01) assert.equal(judge(p).quality, 0);
+  assert.deepEqual(judge(EXHALE + 0.155), { quality: 1, best: false });
+  for (const late of [-0.03, 0, 0.03]) assert.deepEqual(judge(8 / EIGHTHS + late), { quality: 1, best: true });
+  assert.deepEqual(judge(EXHALE + 0.3), { quality: 1, best: false });
+  assert.equal(judge(0.04).quality, 1);
+  assert.equal(judge(0.11).quality, 0);
+  for (let p = 0.11; p < EXHALE - 0.07; p += 0.01) assert.equal(judge(p).quality, 0);
   // More time for whoever wants it, on both sides, also past the bar line.
-  assert.equal(judge(0.02).quality < 0.5, true);
-  assert.equal(judge(0.02, 1.5).quality, 1);
+  assert.equal(judge(0.09).quality < 0.5, true);
+  assert.equal(judge(0.09, 1.5).quality, 1);
   assert.equal(judge(EXHALE - 0.07, 1.5).quality, 1);
 });
 

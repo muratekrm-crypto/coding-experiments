@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import type { KindDef, PartDef } from '../content.ts';
+import { REASONS } from '../state.ts';
+import { ACT1 } from './act1.ts';
+import { FEEL } from './feel.ts';
+import * as text from './text.ts';
+
+const kinds: readonly KindDef[] = ACT1.kinds;
+const parts: readonly PartDef[] = ACT1.parts;
+
+/** The longest line of each export, by where it goes: bubble 28, button 14, note 60, paint on the picture less. */
+const LONGEST: Readonly<Record<keyof typeof text, number>> = {
+  WHY: 60, WHY_TIP: 60, NO: 28, BARKS: 28, KIND_BARKS: 28, DRIVER: 28, CRAM: 12, STREAK: 12, TITLE: 28, BUTTON: 14, SETTING: 14, MENU: 60,
+  ERROR: 60, PROMPT: 60, SIGNS: 24, BAND: 24, ROAD: 28,
+};
+
+/** Every string under `x`, with where it is. */
+const strings = (x: unknown, at: string): [string, string][] =>
+  typeof x === 'string' ? [[at, x]] : Object.entries(x as object).flatMap(([k, v]) => strings(v, `${at}.${k}`));
+
+/** Only the driver's silences may be empty. */
+const said = strings(text, 'text').filter(([at, s]) => !(at.startsWith('text.NO.') && s === ''));
+
+/** What the README of the fonts says they can draw. */
+function alphabet(): Set<string> {
+  const listed = /\*\*Characters:\*\*[\s\S]*?\n\n/.exec(readFileSync('assets/font/README.md', 'utf8'))![0];
+  const marks = /`([^`]+)`/.exec(listed)![1]!.split(' ');
+  const turkish = listed.match(/[ÇĞİıÖŞÜ]/g)!;
+  const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  return new Set([...latin, ...latin.toLowerCase(), ...'0123456789', ...turkish, ...turkish.map((c) => c.toLocaleLowerCase('tr')), ' ', '\u00a0', '\u20af', ...marks]);
+}
+
+test('every line is there, and short enough for where it goes', () => {
+  for (const [at, s] of said) {
+    const most = LONGEST[at.split('.')[1] as keyof typeof text];
+    assert.ok(s !== '' && s === s.trim() && !s.includes('  '), `${at}: '${s}' is empty or untidy`);
+    assert.ok([...s].length <= most, `${at}: '${s}' is ${[...s].length} long, ${most} fit`);
+  }
+});
+
+test('no emoji, and nothing that our alphabet cannot draw', () => {
+  const can = alphabet();
+  assert.ok(can.has('ş') && can.has('İ') && can.has('…') && !can.has('é'), 'the list of the README was not understood');
+  for (const [at, s] of said) {
+    assert.doesNotMatch(s, /\p{Extended_Pictographic}|\p{Regional_Indicator}|\uFE0F|\u20E3/u, at);
+    for (const c of s) assert.ok(can.has(c), `${at}: no glyph for '${c}' in '${s}'`);
+  }
+});
+
+test('nothing is said twice', () => {
+  const seen = new Map<string, string>();
+  for (const [at, s] of said) {
+    const key = s.toLowerCase();
+    assert.equal(seen.get(key), undefined, `${at} and ${seen.get(key)} both say '${s}'`);
+    seen.set(key, at);
+  }
+});
+
+test('every cause the core can report has a line that names it', () => {
+  for (const reason of REASONS) assert.ok(text.WHY[reason], reason);
+  // What `tip` can be in Act I besides 'shove' and 'lean', which the reason tells: the crowd itself, and whoever jolts the bus.
+  const jolts = [...kinds, ...parts].filter((x) => x.effects?.some((e) => e.type === 'hiccup')).map((x) => x.id);
+  assert.ok(jolts.length > 0);
+  assert.deepEqual(Object.keys(text.WHY_TIP).sort(), ['breath', ...jolts].sort());
+});
+
+test('every kind has three to five lines of its own, and the cat only stares', () => {
+  assert.deepEqual(Object.keys(text.KIND_BARKS).sort(), kinds.map((k) => k.id).sort());
+  for (const [id, lines] of Object.entries(text.KIND_BARKS)) assert.ok(lines.length >= 3 && lines.length <= 5, `${id}: ${lines.length}`);
+  for (const line of text.KIND_BARKS.cat) assert.match(line, /^[.…?!]+$/);
+});
+
+test('what is heard all the time has a dozen lines or more', () => {
+  for (const [when, lines] of [...Object.entries(text.BARKS), ...Object.entries(text.DRIVER)]) assert.ok(lines.length >= 12, `${when}: ${lines.length}`);
+});
+
+test('stamps, prompts, signs and sayings come in the numbers asked for', () => {
+  assert.equal(Object.keys(text.CRAM).length, FEEL.fare.grades.length);
+  const cram = Object.values(text.CRAM);
+  assert.ok(cram.every((words) => words.length > 0));
+  assert.ok(cram.flat().length >= 5 && cram.flat().length <= 6);
+  assert.ok(text.STREAK.length > 0);
+  const prompts = Object.values(text.PROMPT);
+  assert.ok(prompts.length <= 5);
+  for (const p of prompts) assert.ok(p.split(' ').length <= 4, `'${p}' is more than four words`);
+  assert.equal(text.SIGNS.shop.length + text.SIGNS.stop.length, 24);
+  assert.equal(text.BAND.length, 12);
+});
+
+test('the road sign can promise whatever waits', () => {
+  const promised: Readonly<Partial<Record<string, string>>> = text.ROAD.kind;
+  assert.deepEqual(Object.keys(promised).sort(), kinds.filter((k) => k.meet).map((k) => k.id).sort());
+  for (const [i, { id, at }] of ACT1.milestones.entries()) {
+    const something = kinds.some((k) => k.meet?.best === at) || parts.some((p) => p.shown?.best === at) || i === ACT1.milestones.length - 1;
+    assert.ok(something, `nothing to promise at '${id}'`);
+  }
+});

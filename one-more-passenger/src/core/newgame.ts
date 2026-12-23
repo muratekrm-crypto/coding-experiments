@@ -14,9 +14,9 @@ export function newState(seed: number, book: Rulebook): GameState {
     seed, rng: new Rng(seed).state, time: 0, nextId: 1, act: first.id, layers: {},
     breath: { bar: 0, phase: 0, rate: 1 / FEEL.breath.bar, sigh: 1 },
     bus: { ...emptyBus(0), phase: 'board' },
-    money: 0, parts: {}, hooks: Array.from({ length: HOOKS }, () => null), met: [REGULAR], best: 0, news: [],
+    money: 0, parts: {}, hooks: Array.from({ length: HOOKS }, () => null), waited: 0, met: [REGULAR], best: 0, news: [],
     stats: {
-      trips: 0, bursts: 0, saves: 0, perfect: 0, good: 0, dull: 0, longestStreak: 0, carried: 0, earned: 0, bestCram: 0, bestTrip: 0, shoved: {}, incomes: [],
+      trips: 0, bursts: 0, unlucky: 0, saves: 0, perfect: 0, good: 0, dull: 0, longestStreak: 0, carried: 0, earned: 0, bestCram: 0, bestTrip: 0, shoved: {}, incomes: [],
     },
     options: { window: 1 },
   };

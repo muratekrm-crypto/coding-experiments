@@ -4,7 +4,7 @@ import { lookAhead, makeReady, tellGone, walkOn } from './boarding.ts';
 import type { Refusal } from './commands.ts';
 import { FEEL } from './data/feel.ts';
 import { doorOpens } from './effects.ts';
-import { earn, hangingOut, receiptOf, type Receipt } from './fares.ts';
+import { coinsLeft, earn, hangingOut, receiptOf, type Receipt } from './fares.ts';
 import { news } from './goals.ts';
 import { introduce } from './queue.ts';
 import { restock } from './shop.ts';
@@ -77,6 +77,7 @@ export function pullAway(w: World, bus: Bus): Refusal | null {
   if (!settledByAct(w, bus, receipt, 'away')) {
     earn(w, receipt.total);
     stats.trips++;
+    stats.unlucky = 0;
     if (receipt.saved) stats.saves++;
     stats.carried += receipt.people;
     stats.bestCram = Math.max(stats.bestCram, receipt.cram);
@@ -113,7 +114,7 @@ function stepScream(w: World, bus: Bus, dt: number): void {
 
 function burst(w: World, bus: Bus): void {
   const { stats } = w.state;
-  const { sheet, people } = w.live(bus);
+  const { people } = w.live(bus);
   const cause = bus.trip.cause!;
   const receipt = receiptOf(w, bus);
   shut(w, bus);
@@ -121,9 +122,10 @@ function burst(w: World, bus: Bus): void {
   if (patched) bus.patches++;
   let coins = 0;
   if (!settledByAct(w, bus, receipt, 'burst')) {
-    coins = Math.max(1, Math.floor(receipt.total * sheet.salvage));
+    coins = coinsLeft(w, bus, receipt);
     earn(w, coins);
     stats.bursts++;
+    stats.unlucky++;
     remember(stats.incomes, coins);
   }
   w.emit({ type: 'burst', level: bus.level, people, coins, cause, patched });

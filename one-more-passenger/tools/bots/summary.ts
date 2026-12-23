@@ -1,0 +1,195 @@
+import type { Run } from './run.ts';
+
+type Range = readonly [least: number, most: number];
+
+/** Design §7 and the task of the bots. Minutes, seconds, shares; per kind of player. */
+interface Target {
+  minutes?: Range;
+  first?: Range;
+  trip?: Range;
+  shoves?: Range;
+  bursts?: Range;
+  /** The longest stretch in minutes without a purchase, and without a new kind of passenger or behaviour. */
+  dry?: Range;
+  stale?: Range;
+  choice?: Range;
+}
+const people: Target = { first: [0, 2], trip: [25, 60], shoves: [12, 25], stale: [0, 4], choice: [2, 4] };
+export const TARGETS: Readonly<Record<number, Readonly<Record<string, Target>>>> = {
+  1: {
+    careless: { ...people, choice: [1, 4], minutes: [38, 50], stale: [0, 6] },
+    average: { ...people, minutes: [27, 33], bursts: [0.1, 0.2], dry: [0, 3] },
+    expert: { ...people, minutes: [20, 27], dry: [0, 3] },
+    gentle: { minutes: [30, 45] },
+    deaf: { minutes: [25, 45] },
+    // Whoever keeps buying gets there, however they play.
+    masher: { minutes: [32, 65] },
+    timid: { minutes: [33, 65] },
+    burster: { minutes: [45, 65] },
+    haggler: { minutes: [30, 180] },
+  },
+};
+
+export interface Summary {
+  bot: string;
+  runs: number;
+  done: number;
+  best: number;
+  /** Medians over the runs, unless it says otherwise. */
+  minutes: number;
+  spread: Range;
+  /** Minutes until the first part. The slowest of all runs. */
+  first: number;
+  trips: number;
+  /** Seconds from one open door to the next, and of that at the door. */
+  trip: number;
+  atDoor: number;
+  shoves: number;
+  pace: number;
+  perfect: number;
+  dull: number;
+  streak: number;
+  cram: number;
+  bursts: number;
+  saves: number;
+  purchases: number;
+  /** Minutes between purchases: usual, and the longest of a run. The same between new things. */
+  gap: number;
+  dry: number;
+  dryMost: number;
+  tripsPerPart: number;
+  news: number;
+  stale: number;
+  staleMost: number;
+  staleAt: number;
+  choice: number;
+  /** Share of purchases at a lower price than the full one. */
+  haggled: number;
+  /** Coins a minute in the last third, against the average player. */
+  income: { plain: number; squeeze: number; applause: number; tips: number; salvage: number };
+  milestones: { id: string; minutes: number }[];
+  order: { id: string; minutes: number; bought: number }[];
+  warnings: string[];
+}
+
+export const median = (list: readonly number[]): number => {
+  if (list.length === 0) return Number.NaN;
+  const s = [...list].sort((a, b) => a - b);
+  return (s[(s.length - 1) >> 1]! + s[s.length >> 1]!) / 2;
+};
+const mean = (list: readonly number[]): number => list.reduce((a, b) => a + b, 0) / Math.max(1, list.length);
+const gaps = (times: readonly number[], end: number): { long: number; at: number }[] => [...times, end].map((t, i) => ({ long: (t - (times[i - 1] ?? 0)) / 60, at: (times[i - 1] ?? 0) / 60 }));
+
+export function summarise(bot: string, runs: readonly Run[], act: number): Summary {
+  const each = (f: (r: Run) => number): number => median(runs.map(f));
+  const share = (f: (r: Run) => number, of: (r: Run) => number): number => each((r) => f(r) / Math.max(1, of(r)));
+  const sum = (r: Run, f: (t: Run['trips'][number]) => number): number => r.trips.reduce((n, t) => n + f(t), 0);
+  const longest = (r: Run, times: number[]) => gaps(times, r.seconds).reduce((a, b) => (b.long > a.long ? b : a));
+  const dry = runs.map((r) => longest(r, r.bought.map((b) => b.at)).long);
+  const stale = runs.map((r) => longest(r, r.news.filter((n) => n.what !== 'milestone').map((n) => n.at)));
+  const all = (f: (t: Run['trips'][number]) => number): number => mean(runs.map((r) => sum(r, f)));
+  const earned = all((t) => t.plain + t.squeeze + t.applause + t.tips + t.salvage) || 1;
+  const cycle = (r: Run): number[] => r.trips.slice(1).map((t, i) => t.from - r.trips[i]!.from);
+  const worst = stale.reduce((a, b) => (b.long > a.long ? b : a));
+
+  const s: Summary = {
+    bot, runs: runs.length, done: runs.filter((r) => r.done).length, best: each((r) => r.best),
+    minutes: each((r) => r.seconds / 60), spread: [Math.min(...runs.map((r) => r.seconds)) / 60, Math.max(...runs.map((r) => r.seconds)) / 60],
+    first: Math.max(...runs.map((r) => (r.bought[0]?.at ?? r.seconds) / 60)),
+    trips: each((r) => r.trips.length), trip: median(runs.flatMap(cycle)), atDoor: median(runs.flatMap((r) => r.trips.map((t) => t.to - t.from))),
+    shoves: median(runs.flatMap((r) => r.trips.map((t) => t.shoves))),
+    pace: each((r) => sum(r, (t) => t.shoves) / (sum(r, (t) => t.to - t.from) / 60)),
+    perfect: share((r) => sum(r, (t) => t.perfect), (r) => sum(r, (t) => t.shoves)), dull: share((r) => sum(r, (t) => t.dull), (r) => sum(r, (t) => t.shoves)),
+    streak: median(runs.flatMap((r) => r.trips.map((t) => t.streak))), cram: median(runs.flatMap((r) => r.trips.filter((t) => !t.burst).map((t) => t.cram))),
+    bursts: share((r) => sum(r, (t) => +t.burst), (r) => r.trips.length), saves: share((r) => sum(r, (t) => +t.saved), (r) => r.trips.length),
+    purchases: each((r) => r.bought.length), gap: median(runs.flatMap((r) => r.bought.slice(1).map((b, i) => (b.at - r.bought[i]!.at) / 60))),
+    dry: median(dry), dryMost: Math.max(...dry), tripsPerPart: share((r) => r.trips.length, (r) => r.bought.length),
+    news: each((r) => r.news.length), stale: median(stale.map((x) => x.long)), staleMost: worst.long, staleAt: worst.at,
+    choice: median(runs.flatMap((r) => r.trips.slice(1).map((t) => t.choice))),
+    haggled: share((r) => r.bought.filter((b) => b.share < 1).length, (r) => r.bought.length),
+    income: {
+      plain: all((t) => t.plain) / earned, squeeze: all((t) => t.squeeze) / earned, applause: all((t) => t.applause) / earned, tips: all((t) => t.tips) / earned,
+      salvage: all((t) => t.salvage) / earned,
+    },
+    milestones: [], order: [], warnings: [],
+  };
+  for (const { id } of runs[0]!.milestones) {
+    s.milestones.push({ id, minutes: median(runs.map((r) => (r.milestones.find((m) => m.id === id)?.at ?? Number.NaN) / 60).filter((x) => !Number.isNaN(x))) });
+  }
+  for (const id of new Set(runs.flatMap((r) => r.bought.map((b) => b.id)))) {
+    const firsts = runs.map((r) => r.bought.find((b) => b.id === id)?.at).filter((t) => t !== undefined);
+    s.order.push({ id, minutes: median(firsts) / 60, bought: mean(runs.map((r) => r.bought.filter((b) => b.id === id).length)) });
+  }
+  s.order.sort((a, b) => a.minutes - b.minutes);
+
+  const target = TARGETS[act]?.[bot];
+  if (target && s.done < s.runs) s.warnings.push(`only ${s.done} of ${s.runs} runs got to the end of the act`);
+  for (const [what, [least, most]] of Object.entries(target ?? {}) as [keyof Target, Range][]) {
+    const x = s[what];
+    if (!(x >= least && x <= most)) s.warnings.push(`${what} is ${x.toFixed(2)}, should be ${least} to ${most}`);
+  }
+  if (runs.some((r) => r.refused > r.trips.length)) s.warnings.push('many commands were refused: the bot does not understand the game');
+  return s;
+}
+
+// As text
+
+const clock = (minutes: number): string => (Number.isFinite(minutes) ? `${Math.floor(minutes)}:${String(Math.floor((minutes % 1) * 60)).padStart(2, '0')}` : '-');
+const percent = (x: number): string => `${Math.round(x * 100)}%`;
+const n1 = (x: number): string => x.toFixed(1);
+
+const ROWS: [string, (s: Summary) => string][] = [
+  ['got there', (s) => (s.done === s.runs ? 'all' : `${s.done}/${s.runs}, ${Math.round(s.best)}`)],
+  ['time to the end', (s) => clock(s.minutes)],
+  ['  fastest, slowest', (s) => `${clock(s.spread[0])}-${clock(s.spread[1])}`],
+  ['first part (slowest)', (s) => clock(s.first)],
+  ['trips', (s) => String(Math.round(s.trips))],
+  ['seconds a trip', (s) => String(Math.round(s.trip))],
+  ['  at the door', (s) => String(Math.round(s.atDoor))],
+  ['shoves a trip', (s) => String(s.shoves)],
+  ['shoves a minute', (s) => String(Math.round(s.pace))],
+  ['  perfect / dull', (s) => `${percent(s.perfect)} / ${percent(s.dull)}`],
+  ['longest streak', (s) => String(s.streak)],
+  ['cram bonus', (s) => n1(s.cram)],
+  ['bursts', (s) => percent(s.bursts)],
+  ['saved in the scream', (s) => percent(s.saves)],
+  ['purchases', (s) => String(Math.round(s.purchases))],
+  ['  trips for each', (s) => n1(s.tripsPerPart)],
+  ['  usual gap', (s) => clock(s.gap)],
+  ['  longest gap, worst', (s) => `${clock(s.dry)}, ${clock(s.dryMost)}`],
+  ['  after haggling', (s) => percent(s.haggled)],
+  ['  on offer in 3 min', (s) => n1(s.choice)],
+  ['nothing new for', (s) => clock(s.stale)],
+  ['  worst, when', (s) => `${clock(s.staleMost)} at ${Math.floor(s.staleAt)}`],
+  ['income: fares', (s) => percent(s.income.plain)],
+  ['  squeeze', (s) => percent(s.income.squeeze)],
+  ['  applause', (s) => percent(s.income.applause)],
+  ['  tips', (s) => percent(s.income.tips)],
+  ['  after bursts', (s) => percent(s.income.salvage)],
+];
+
+function table(rows: readonly (readonly string[])[]): string {
+  const wide = rows[0]!.map((_, i) => Math.max(...rows.map((r) => (r[i] ?? '').length)));
+  return rows.map((r) => r.map((x, i) => (i === 0 ? x.padEnd(wide[i]!) : x.padStart(wide[i]!))).join('  ').trimEnd()).join('\n');
+}
+
+export function asText(list: readonly Summary[]): string {
+  const head = (first: string): string[] => [first, ...list.map((s) => s.bot)];
+  const ids = (of: (s: Summary) => { id: string }[]): string[] => {
+    const longest = [...list].sort((a, b) => of(b).length - of(a).length)[0];
+    return longest ? of(longest).map((x) => x.id) : [];
+  };
+  const find = <T extends { id: string }>(l: T[], id: string, show: (x: T) => string): string => {
+    const x = l.find((y) => y.id === id);
+    return x ? show(x) : '-';
+  };
+  const human = list.find((s) => s.bot === 'average') ?? list[0]!;
+  const parts = [...human.order.map((x) => x.id), ...ids((s) => s.order).filter((id) => !human.order.some((x) => x.id === id))];
+  const warnings = list.flatMap((s) => s.warnings.map((w) => `! ${s.bot}: ${w}`));
+  return [
+    table([head(''), ...ROWS.map(([name, f]) => [name, ...list.map(f)])]),
+    table([head('Minutes until'), ...ids((s) => s.milestones).map((id) => [id, ...list.map((s) => find(s.milestones, id, (x) => clock(x.minutes)))])]),
+    table([head('Part: first bought, how many'), ...parts.map((id) => [id, ...list.map((s) => find(s.order, id, (x) => `${clock(x.minutes)} x${n1(x.bought)}`))])]),
+    warnings.length > 0 ? warnings.join('\n') : 'Everything is within the targets.',
+  ].join('\n\n');
+}

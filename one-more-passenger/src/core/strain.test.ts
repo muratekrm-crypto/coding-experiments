@@ -63,7 +63,7 @@ test('at full strain it screams for a moment; pulling away saves it, but the las
   assert.equal(game.state.stats.saves, 1);
   assert.equal(only(events, 'burst').length, 0);
 });
-test('otherwise it bursts: everybody is out, a quarter of the fares is left, and a patch that gives more room', () => {
+test('otherwise it bursts: everybody is out, a share of the plain fares is left, and a patch that gives more room', () => {
   const game = scene({ aboard: { regular: 16 }, line });
   const events = record(game);
   const { room } = game.live().sheet;
@@ -71,12 +71,11 @@ test('otherwise it bursts: everybody is out, a quarter of the fares is left, and
   screaming(game);
   const full = game.live();
   const t = game.state.time;
-  const worth = Math.round(5 * 3 * full.people);
   stepUntil(game, () => game.bus.phase === 'burst');
   assert.ok(Math.abs(game.state.time - t - SCREAM) < 2 * DT);
   const [burst] = only(events, 'burst');
   assert.equal(burst!.people, full.people);
-  assert.equal(burst!.coins, Math.floor(worth * 0.25));
+  assert.equal(burst!.coins, Math.floor(5 * full.people * BASE.salvage), 'nobody pays for the squeeze');
   assert.equal(game.state.money, burst!.coins);
   assert.equal(game.bus.riders.length, 0);
   assert.equal(game.bus.hand, null);
@@ -95,6 +94,33 @@ test('a burst always leaves a coin, and there are new people to meet at the same
   stepUntil(game, () => game.bus.phase === 'recover');
   assert.equal(game.bus.trip.debut, 'student');
   assert.ok(game.state.met.includes('student'));
+});
+
+test('whoever bursts again and again is helped by the neighbours, and it still brings far less than a trip', () => {
+  const game = scene({ line });
+  const coins: number[] = [];
+  game.events.on('burst', (e) => coins.push(e.coins));
+  /** So full, whatever the patches add. */
+  const fill = (share: number): number => {
+    stepUntil(game, () => game.bus.phase === 'board');
+    game.tamper((s, w) => {
+      s.bus.riders = Array.from({ length: Math.round(share * w.live(s.bus).sheet.room) }, () => ({ id: s.nextId++, kind: 'regular', people: 1, load: 1, fare: 1, season: false }));
+      w.touch();
+    });
+    return game.worth.total;
+  };
+  for (let i = 0; i < 8; i++) {
+    fill(1.13);
+    stepUntil(game, () => game.bus.phase === 'burst');
+  }
+  assert.ok(coins.every((c, i) => c >= (coins[i - 1] ?? 0)) && coins[4]! > 2 * coins[0]!);
+  const good = fill(0.97);
+  assert.ok(good > 2 * coins.at(-1)!, `${coins.join()} against ${good}`);
+  shove(game);
+  assert.equal(game.do({ type: 'pullAway' }), null);
+  fill(1.13);
+  stepUntil(game, () => game.bus.phase === 'burst');
+  assert.ok(coins.at(-1)! < 1.3 * coins[0]!, 'after a good trip they go home');
 });
 
 test('at most five patches fit on one body', () => {

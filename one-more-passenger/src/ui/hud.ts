@@ -1,0 +1,283 @@
+import { Container } from 'pixi.js';
+import type { GameApp } from '../engine/app.ts';
+import { InkBatch } from '../render/ink.ts';
+import { paintUi, WALL, type UiArt } from './art.ts';
+import { Bubbles, type SayOpts } from './bubbles.ts';
+import { Chalk } from './chalk.ts';
+import { Cord } from './cord.ts';
+import { Count } from './count.ts';
+import { Dream } from './dream.ts';
+import { inRect, type Desk, type Rect } from './kit.ts';
+import type { HudModel } from './model.ts';
+import { PartsOnBus } from './parts/index.ts';
+import { Prints } from './prints.ts';
+import { Purse } from './purse.ts';
+import { Shelf } from './shelf.ts';
+import { Sign } from './sign.ts';
+
+/** What the player wants. The Hud decides nothing: it asks, and shows the answer. */
+export interface HudCalls {
+  /** Pull away. Return false if the bus stays: the cord then only twitches. */
+  pullAway?: () => boolean | void;
+  /** Buy this part. Return false if it was not sold: the part shakes its head. */
+  buy?: (id: string) => boolean | void;
+  pause?: () => void;
+}
+
+/** What is where in the scene, in design units, while the bus stands at its stop. For the layout and the bubbles. */
+export interface HudPlaces {
+  /** The opening where people are pressed in, with room for the hand. */
+  door: Rect;
+  /** Between these two the board with the parts has room: the wheels. */
+  wheels: { rear: number; front: number };
+  /** Head of the driver. Follow the bus with it. */
+  driver: { x: number; y: number };
+}
+
+export type HudSpot = 'cord' | 'part' | 'pause';
+
+/**
+ * The interface of the game, all of it things of this street (T15).
+ *
+ *   const hud = new Hud(app, { pullAway: () => game.do({ type: 'pullAway' }) === null, buy: (part) => game.do({ type: 'buy', part }) === null });
+ *   app.hud.addChild(hud.view);                      // fonts must be loaded before `new Hud`
+ *   clock.onFrame((dt) => hud.update(dt, modelOf(game)));
+ *
+ * Input: ask the Hud first. `down` returns true if it took the press; then the hand must not shove.
+ *
+ *   input.on('move', (p) => hud.move(p.x, p.y));       input.on('up', () => hud.up());
+ *   input.on('down', (p) => hud.down(p.x, p.y) || hand.down(p));    input.on('keydown', (k) => hud.key(k.code) || …);
+ *
+ * Events of the game (ATTACH, T17):
+ *   paid    hud.purse.expect(receipt.total); fx.pay({ to: hud.purse.mouth, onArrive: (n) => hud.purse.land(n), onDone: () => hud.purse.settle() })
+ *   bought  hud.purchase(part, () => hud.bolted.spot(bus, part, slot) on the screen, () => { hud.bolted.bolt(bus, part, slot); sound of metal })
+ *   shoved  hud.shake(0.3 … 1)          burst  hud.burst()          barks, NO and WHY  hud.say(text, x, y, { who })
+ */
+export class Hud {
+  /** For `app.hud`. Children from back to front; the hand of the player may go on top. */
+  readonly view = new Container({ label: 'hud', eventMode: 'none' });
+  readonly count = new Count();
+  readonly sign = new Sign();
+  readonly purse = new Purse();
+  readonly dream = new Dream();
+  readonly cord = new Cord();
+  readonly shelf = new Shelf();
+  readonly bubbles = new Bubbles();
+  readonly chalk: Chalk;
+  readonly bolted: PartsOnBus;
+  readonly art: UiArt;
+  readonly places: HudPlaces = {
+    door: { x: 400, y: 400, width: 200, height: 340 },
+    wheels: { rear: 740, front: 1462 },
+    driver: { x: 1545, y: 318 },
+  };
+  /** Size of everything against 1080p: grows in small windows, where letters would get too small. */
+  scale = 1;
+
+  private readonly prints = new Prints();
+  private readonly desk: Desk;
+  private readonly off: () => void;
+
+  constructor(
+    private readonly app: GameApp,
+    private readonly calls: HudCalls = {},
+  ) {
+    this.art = paintUi();
+    const { source } = this.art;
+    const desk: Desk = (this.desk = {
+      art: this.art, prints: this.prints, time: 0,
+      back: new InkBatch(source, 'hud'), backPrint: new InkBatch(this.prints.source, 'hud prints'), front: new InkBatch(source, 'hud front'), frontPrint: new InkBatch(this.prints.source, 'hud front prints'),
+    });
+    desk.back.boil = desk.front.boil = 0.35;
+    desk.backPrint.boil = desk.frontPrint.boil = 0;
+    this.chalk = new Chalk(this.prints);
+    this.bolted = new PartsOnBus(this.art);
+    this.view.addChild(this.chalk.view, this.sign.people.view, desk.back.view, desk.backPrint.view, desk.front.view, desk.frontPrint.view);
+    this.cord.onPull = () => this.calls.pullAway?.();
+    this.shelf.onBuy = (id) => this.calls.buy?.(id);
+    this.shelf.onShort = () => this.purse.short();
+    this.off = app.events.on('resize', () => this.layout());
+    this.layout();
+  }
+
+  destroy(): void {
+    this.off();
+    for (const b of [this.desk.back, this.desk.backPrint, this.desk.front, this.desk.frontPrint]) b.destroy();
+    this.chalk.destroy();
+    this.sign.people.destroy();
+    this.prints.destroy();
+    this.art.texture.destroy(true);
+    this.view.destroy();
+  }
+
+  // ------------------------------------------------------------------------------------------------------------- places
+
+  /** Everything finds its place in the window. Call it when `places` has changed for good. */
+  layout(): void {
+    const v = this.app.visible;
+    const { scale, renderer } = this.app;
+    const [left, right, top, foot] = [v.x, v.x + v.width, v.y, v.y + v.height];
+    // 24 units are 16 px at 1280 × 720. Below that size things grow, and windows that are taller have the room for it.
+    const s = (this.scale = Math.max(1, Math.min(1.36, 2 / 3 / scale)));
+    const { count, cord, sign, purse, dream, shelf, places } = this;
+
+    // Over the door: how many, and the cord, both near the hand.
+    cord.at.scale = s;
+    cord.at.x = places.door.x + 108;
+    cord.at.y = top - 4;
+    const spare = Math.max(0, -top);
+    cord.at.length = 92 + (spare / s) * 0.75;
+    cord.place();
+    count.at.scale = s;
+    count.at.width = Math.min(620, cord.at.x - 62 * s - Math.max(left, cord.at.x - 62 * s - 560) - 26);
+    count.at.x = cord.at.x - 62 * s - count.at.width / 2;
+    count.at.y = top + 208 * s;
+
+    sign.at.scale = s;
+    sign.at.x = right - 164 * s;
+    sign.at.y = top + 198 * s;
+    sign.at.top = top;
+    dream.at.scale = s;
+    dream.at.x = Math.min(places.driver.x - 66, sign.at.x - 298 * s);
+    dream.at.y = top + 112 * s + spare * 0.42;
+
+    // At the foot: the parts between the wheels, the purse in front of the bus.
+    const room = places.wheels.front - places.wheels.rear;
+    const low = Math.max(0, foot - 1080);
+    shelf.at.x = (places.wheels.rear + places.wheels.front) / 2;
+    shelf.at.scale = Math.min(Math.max(s, 1), 1.36) * Math.min(1, (room + low * 3) / 722);
+    shelf.at.y = foot - (low > 20 ? 8 * s : 1);
+    purse.at.scale = s;
+    purse.at.x = Math.min(right - 316 * s, places.wheels.front + 154 * s + Math.max(0, right - 1920) * 0.5);
+    purse.at.y = foot - 14 * s;
+    // Where the window is narrow for its height, the two would touch.
+    shelf.at.x = Math.min(shelf.at.x, purse.at.x - 80 * s - (WALL.w / 2 + 12) * shelf.at.scale);
+    this.prints.sharpen(scale * renderer.resolution * s);
+    this.bubbles.scale = s;
+    this.chalk.visible = v;
+  }
+
+  // -------------------------------------------------------------------------------------------------------------- input
+
+  /** What is under this place, if it belongs to the interface: for the shape of the hand. */
+  over(x: number, y: number): HudSpot | null {
+    if (this.sign.hitPause(x, y)) return 'pause';
+    if (this.cord.hit(x, y)) return 'cord';
+    return this.shelf.hit(x, y) >= 0 ? 'part' : null;
+  }
+  move(x: number, y: number): HudSpot | null {
+    const spot = this.over(x, y);
+    this.sign.pauseHot = spot === 'pause';
+    this.cord.hot = spot === 'cord';
+    this.shelf.hover = spot === 'part' ? this.shelf.hit(x, y) : -1;
+    this.cord.drag(x, y);
+    return spot;
+  }
+  /** Returns true if the press was for the interface. */
+  down(x: number, y: number): boolean {
+    const spot = this.move(x, y);
+    if (spot === 'cord') this.cord.grab(x, y);
+    else if (spot === 'part') this.shelf.press(this.shelf.hover);
+    else if (spot === 'pause') this.calls.pause?.();
+    // The board is a thing: nobody reaches through it.
+    return spot !== null || inRect(this.shelf.rect, x, y);
+  }
+  up(): void {
+    this.cord.release();
+  }
+  /** The mouse has left the window. */
+  leave(): void {
+    this.move(-1e5, -1e5);
+  }
+  /** KeyboardEvent.code. Enter pulls the cord, 1 to 4 buy. Returns true if it was one of these. */
+  key(code: string): boolean {
+    if (code === 'Enter' || code === 'NumpadEnter') {
+      this.cord.pull();
+      return true;
+    }
+    const n = /^(?:Digit|Numpad)([1-4])$/.exec(code);
+    if (!n) return false;
+    this.shelf.press(Number(n[1]) - 1, true);
+    return true;
+  }
+
+  // ------------------------------------------------------------------------------------------------------- what happened
+
+  /** Somebody speaks. `x, y` = the mouth, in design units. At most three at once. */
+  say(text: string, x: number, y: number, o?: SayOpts): void {
+    this.fence();
+    this.bubbles.say(text, x, y, o);
+  }
+  /** The part flies from its hook to `to` (the anchor, in design units; `scale` = that of the bus), then `clank` runs. */
+  purchase(id: string, to: () => { x: number; y: number; scale?: number }, clank: () => void = () => {}): void {
+    const tag = this.shelf.tagOf(id);
+    this.purse.spend(tag.x, tag.y);
+    this.shelf.fly(id, to, () => {
+      this.shelf.shake(0.8);
+      clank();
+    });
+  }
+  /** The street shakes, 0..1: everything that hangs swings. */
+  shake(k: number): void {
+    this.shelf.shake(k * 1.6);
+    this.cord.shake(k);
+    this.sign.shake(k * 1.4);
+  }
+  burst(): void {
+    this.shake(1.8);
+    this.dream.pop();
+    this.bubbles.hush();
+  }
+
+  /** Where bubbles must not go. */
+  private fence(): void {
+    const { cord } = this;
+    const s = this.scale;
+    this.bubbles.visible = this.app.visible;
+    this.bubbles.clear.splice(0, Infinity, this.places.door, this.count.rect, this.dream.rect, this.shelf.rect, { x: cord.grip.x - 60 * s, y: cord.grip.y - 200 * s, width: 120 * s, height: 270 * s }, { x: this.sign.at.x - 160 * s, y: this.sign.at.y - 200 * s, width: 320 * s, height: 370 * s });
+  }
+
+  // ------------------------------------------------------------------------------------------------------------- update
+
+  /** Once a frame, after the bus: the model is read, nothing else is asked. */
+  update(dt: number, m: HudModel): void {
+    const { desk } = this;
+    desk.time += dt;
+    this.dream.head.x = this.places.driver.x;
+    this.dream.head.y = this.places.driver.y;
+    this.count.update(dt, m);
+    this.cord.update(dt, m);
+    this.sign.update(dt, m, { x: this.places.door.x + 120, y: this.places.door.y + 200 });
+    this.purse.update(dt, m);
+    this.dream.update(dt, m);
+    this.shelf.update(dt, m);
+    this.bubbles.update(dt);
+    this.chalk.update(dt);
+    this.bolted.update(dt);
+    this.prints.draw(() => {
+      const t = desk.time;
+      for (const b of [desk.back, desk.backPrint, desk.front, desk.frontPrint]) b.begin();
+      this.shelf.draw(desk);
+      this.purse.draw(desk);
+      this.sign.draw(desk);
+      this.dream.draw(desk);
+      this.cord.draw(desk);
+      this.count.draw(desk);
+      this.bubbles.draw(desk);
+      for (const b of [desk.back, desk.backPrint, desk.front, desk.frontPrint]) b.end(t);
+      this.chalk.draw(t);
+    });
+  }
+
+  /** For the test hook. */
+  state(): Record<string, unknown> {
+    const { desk } = this;
+    const views = [this.chalk.view, this.sign.people.view, desk.back.view, desk.backPrint.view, desk.front.view, desk.frontPrint.view];
+    const at = (p: { x: number; y: number }): { x: number; y: number } => ({ x: Math.round(p.x), y: Math.round(p.y) });
+    return {
+      draws: views.filter((v) => v.visible).length, uploads: this.prints.uploads, wipes: this.prints.wipes, scale: this.scale, atlas: `${this.art.source.width}x${this.art.source.height}`,
+      cord: at(this.cord.grip), purse: at(this.purse.mouth), pause: at(this.sign.pauseAt), tags: [0, 1, 2, 3].map((i) => at({ x: this.shelf.at.x + (i - 2) * 117 * this.shelf.at.scale, y: this.shelf.at.y - 100 * this.shelf.at.scale })),
+      hover: this.shelf.hover, focus: this.shelf.focus,
+    };
+  }
+}

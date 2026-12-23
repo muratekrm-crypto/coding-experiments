@@ -7,7 +7,7 @@ export const LONG_BEAT = 6;
 /** Where in the bar the exhale begins. */
 export const EXHALE = LONG_BEAT / EIGHTHS;
 
-const { full, letGo, good, best, soft, bar, shout } = FEEL.breath;
+const { full, letGo, good, best, again, soft, bar, shout } = FEEL.breath;
 
 export function ease(t: number): number {
   const k = t < 0 ? 0 : t > 1 ? 1 : t;
@@ -24,7 +24,7 @@ export function air(phase: number): number {
 export interface Moment {
   /** 1 = everybody is thin, 0 = everybody is full of air. */
   quality: number;
-  /** On the beat. */
+  /** On one of the two beats of the exhale: the long one, or the quick one after it. */
   best: boolean;
 }
 
@@ -35,7 +35,8 @@ export function judge(phase: number, window = 1): Moment {
   const u = p < -0.5 ? p + 1 : p;
   const wider = ((good[1] - good[0]) * (window - 1)) / 2;
   const wide = ((best[1] - best[0]) * (window - 1)) / 2;
-  if (u >= best[0] - wide && u <= best[1] + wide) return { quality: 1, best: true };
+  const on = (beat: readonly [number, number]): boolean => u >= beat[0] - wide && u <= beat[1] + wide;
+  if (on(best) || on(again)) return { quality: 1, best: true };
   return { quality: ease((u - good[0] + wider + soft) / soft) * (1 - ease((u - good[1] - wider) / soft)), best: false };
 }
 

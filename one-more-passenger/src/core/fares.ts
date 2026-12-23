@@ -21,6 +21,12 @@ export interface Receipt {
   /** Pulled away in the middle of the scream. Those who fell out are not in here. */
   saved: boolean;
   tips: number;
+  /** The part of the tips that was thrown for perfect shoves, how many there were, and the longest streak. */
+  applause: number;
+  perfect: number;
+  streak: number;
+  /** What the same people would pay on a comfortable ride. The rest of the fares is the squeeze. */
+  plain: number;
   /** All coins: the fares below and the tips. */
   total: number;
   /** Who pays what, those at the front of the bus first. */
@@ -46,24 +52,47 @@ export function hangingOut(bus: Bus): Party[] {
 
 /** What these riders pay with the bus as full as it is now. */
 export function receiptOf(w: World, bus: Bus, riders: readonly Party[] = bus.riders): Receipt {
-  const { sheet, fill, effects } = w.live(bus);
-  const cram = cramOf(fill, bus.trip.comfort);
+  const { sheet, load, effects } = w.live(bus);
+  // Whoever fell out at the back does not squeeze anybody: a trip saved in the scream is a relief, not a feat.
+  const cram = cramOf((load - room(bus.riders) + room(riders)) / sheet.room, bus.trip.comfort);
   const bill: Bill = { tips: 0 };
   for (const x of effects) x.rule.pay?.(x.effect, x, w, bus, bill);
   // Rounded as a running sum, so that the coins of all fares together are the sum of the fares to the coin.
   let sum = 0;
   let given = 0;
+  let plain = 0;
   const fares: Receipt['fares'] = [];
   for (const p of riders) {
     // Season tickets are for the comfortable ride. If they paid like the others, the best trip would be one without a shove.
     sum += p.fare * sheet.fare * (p.season ? cram - 1 : cram);
+    if (!p.season) plain += p.fare * sheet.fare;
     const coins = Math.round(sum) - given;
     given += coins;
     if (coins > 0) fares.push({ id: p.id, kind: p.kind, people: p.people, coins });
   }
-  const tips = Math.round(bill.tips * sheet.fare);
+  const { applause, perfect, longest } = bus.trip;
+  const tips = Math.round(bill.tips * sheet.fare) + applause;
   const grade = FEEL.fare.grades.filter((g) => cram >= g).length as Receipt['grade'];
-  return { people: heads(riders), cram, grade, saved: bus.scream !== null, tips, total: given + tips, fares };
+  return {
+    people: heads(riders), cram, grade, saved: bus.scream !== null, tips, applause, perfect, streak: longest, plain: Math.round(plain), total: given + tips, fares,
+  };
+}
+
+/** Coins for a perfect shove that has just made the streak longer. At least one: it must be seen. */
+export function applauseFor(w: World, bus: Bus, parties: readonly Party[]): number {
+  const { sheet } = w.live(bus);
+  const fares = parties.reduce((sum, p) => sum + p.fare, 0) * sheet.fare;
+  return Math.max(1, Math.round(fares * FEEL.applause * Math.min(sheet.cheer, bus.trip.streak)));
+}
+
+/**
+ * What is left of the fares in the street after a burst: a share of the plain ones, since nobody pays for a squeeze that let go.
+ * Whoever bursts again and again finds more of them. It never comes near what a trip brings.
+ */
+export function coinsLeft(w: World, bus: Bus, receipt: Receipt): number {
+  const { more, most } = FEEL.neighbours;
+  const helped = 1 + more * Math.min(most, w.state.stats.unlucky);
+  return Math.max(1, Math.floor(receipt.plain * Math.min(1, w.live(bus).sheet.salvage * helped)));
 }
 
 export function earn(w: World, coins: number): void {

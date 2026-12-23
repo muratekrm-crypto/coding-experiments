@@ -1,7 +1,7 @@
 import type { Content } from '../content.ts';
 
 /**
- * Act I, The Stop: 10 → 100 people. A first set that works; prices, order and texts are for T11 and the balance bots.
+ * Act I, The Stop: 10 → 100 people in about half an hour.
  * One kind every few minutes, each at a round number that the road sign shows.
  */
 export const ACT1 = {
@@ -45,59 +45,75 @@ export const ACT1 = {
     },
   ],
 
+  // Prices are set by the bots: `node tools/bots/report.mjs`. Everything here can be seen or heard at work; a part that only adds room makes the bus longer.
   parts: [
-    { id: 'benches', name: 'No more benches', about: 'Out with them. Everybody stands.', price: [90], slot: 'belly.mid', effects: [{ type: 'mod', stat: 'room', times: 1.2 }] },
+    { id: 'benches', name: 'No more benches', about: 'Out with them. Everybody stands.', price: [60], slot: 'belly.mid', effects: [{ type: 'mod', stat: 'room', times: 1.2 }] },
     {
-      id: 'sill', name: 'Greased sill', about: 'Olive oil on the doorstep. The first four of every trip slide in.', price: [150], slot: 'door.bottom',
+      id: 'sill', name: 'Greased sill', about: 'Olive oil on the doorstep. The first four of every trip slide in.', price: [190], slot: 'door.bottom',
       effects: [{ type: 'slick', on: 'start', shoves: 4, shock: 0.4 }],
     },
     {
-      id: 'weld', name: "Another hand's width", about: 'The welder makes the bus a little longer. Again.', price: [170], more: 1.27, slot: 'body',
-      effects: [{ type: 'mod', stat: 'room', add: 2 }],
+      id: 'weld', name: "Another hand's width", about: 'The welder makes the bus a little longer. Again.', price: [300], more: 1.6, slot: 'body',
+      effects: [{ type: 'mod', stat: 'room', add: 3 }],
     },
-    { id: 'roof-rack', name: 'Roof rack', about: 'Luggage first, then cousins.', price: [300], slot: 'roof.mid', effects: [{ type: 'mod', stat: 'room', add: 4 }] },
+    { id: 'roof-rack', name: 'Roof rack', about: 'Luggage first, then cousins.', price: [420], slot: 'roof.mid', effects: [{ type: 'mod', stat: 'room', add: 5 }] },
     {
-      id: 'evil-eye', name: 'Evil-eye charm', about: 'Once a trip, when the bus should burst, it does not.', price: [380], shown: { bursts: 1 }, slot: 'cab.mirror',
+      id: 'evil-eye', name: 'Evil-eye charm', about: 'Once a trip, when the bus should burst, it does not.', price: [560], shown: { bursts: 1 }, slot: 'cab.mirror',
       effects: [{ type: 'charm', saves: 1, room: 0.08 }],
     },
-    { id: 'mint-gum', name: 'Mint gum', about: 'It is a pleasure to breathe out. They take their time.', price: [450], slot: 'cab.window', effects: [{ type: 'mod', stat: 'exhale', times: 1.25 }] },
     {
-      id: 'second-hand', name: 'Second hand', about: 'Two at a time.', price: [650], shown: { best: 21 }, slot: 'hand', effects: [{ type: 'mod', stat: 'hands', add: 1 }],
+      id: 'change-tray', name: 'Change tray', about: 'Every fourth shove, somebody finds the right change after all.', price: [680], slot: 'cab.hood',
+      effects: [{ type: 'tip', on: { every: 4 }, fares: 2 }],
+    },
+    { id: 'mint-gum', name: 'Mint gum', about: 'It is a pleasure to breathe out. They take their time.', price: [920], slot: 'cab.window', effects: [{ type: 'mod', stat: 'exhale', times: 1.25 }] },
+    {
+      id: 'second-hand', name: 'Second hand', about: 'Two at a time.', price: [1250], shown: { best: 21 }, slot: 'hand', effects: [{ type: 'mod', stat: 'hands', add: 1 }],
     },
     {
-      id: 'hatch', name: 'Roof hatch', about: 'One more way in, from above.', price: [850], needs: ['roof-rack'], slot: 'roof.rear',
-      effects: [{ type: 'opening', opening: 'hatch' }, { type: 'mod', stat: 'room', add: 2 }],
-    },
-    { id: 'change-tray', name: 'Change tray', about: 'Nobody says "keep it" any more. A quarter more in fares.', price: [1050], slot: 'cab.hood', effects: [{ type: 'mod', stat: 'fare', times: 1.25 }] },
-    {
-      id: 'running-board', name: 'Running board', about: 'Some prefer to hang on outside.', price: [1300], shown: { best: 27 }, slot: 'skirt.mid',
-      effects: [{ type: 'mod', stat: 'room', add: 6 }],
+      id: 'hatch', name: 'Roof hatch', about: 'One more way in, from above.', price: [1650], needs: ['roof-rack'], slot: 'roof.rear',
+      effects: [{ type: 'opening', opening: 'hatch' }, { type: 'mod', stat: 'room', add: 3 }],
     },
     {
-      id: 'tip-jar', name: 'Tip jar', about: 'Every third perfect shove in a row, they clap with coins.', price: [1600], shown: { streak: 3 }, slot: 'bumper',
-      effects: [{ type: 'tip', on: { streak: 3 }, fares: 5 }],
+      id: 'tip-jar', name: 'Tip jar', about: 'Every third perfect shove in a row, they clap with coins.', price: [2100], shown: { streak: 3 }, slot: 'bumper',
+      effects: [{ type: 'tip', on: { streak: 3 }, fares: 4 }],
     },
     {
-      id: 'wide-door', name: 'Wider door', about: 'They get through quicker and stand on fewer feet.', price: [1900], shown: { best: 34 }, slot: 'door.top',
+      id: 'running-board', name: 'Running board', about: 'Some prefer to hang on outside. They sway.', price: [2550], shown: { best: 27 }, slot: 'skirt.mid',
+      effects: [{ type: 'mod', stat: 'room', add: 9 }, { type: 'mod', stat: 'swing', times: 1.4 }],
+    },
+    {
+      id: 'cologne', name: 'Lemon cologne', about: 'A splash for everybody after every fifth perfect shove. Aaah: a long breath out.', price: [3200], shown: { streak: 5 }, slot: 'exhaust',
+      effects: [{ type: 'sigh', on: { streak: 5 }, longer: 2 }],
+    },
+    {
+      id: 'wide-door', name: 'Wider door', about: 'They get through quicker and stand on fewer feet.', price: [3800], shown: { best: 34 }, slot: 'door.top',
       effects: [{ type: 'mod', stat: 'sore', times: 0.5 }, { type: 'mod', stat: 'pace', times: 1.5 }],
     },
     {
-      id: 'accordion', name: 'Accordion joint', about: 'The bus gets a waist, and the waist gives.', price: [2400], shown: { best: 34 }, slot: 'skirt.front',
-      effects: [{ type: 'mod', stat: 'room', times: 1.2 }],
+      id: 'accordion', name: 'Accordion joint', about: 'The bus gets a waist, and the waist gives.', price: [4600], shown: { best: 34 }, slot: 'skirt.front',
+      effects: [{ type: 'mod', stat: 'room', times: 1.2 }, { type: 'mod', stat: 'settle', times: 1.2 }],
     },
     {
-      id: 'megaphone', name: 'Megaphone', about: 'Once a trip: "Everybody breathe out!"', price: [2900], shown: { best: 43 }, slot: 'cab.roof', effects: [{ type: 'shout', times: 1 }],
+      id: 'horn', name: 'Musical horn', about: 'With a musician aboard it plays along, everybody sings, and everybody pays half as much again.', price: [5300], shown: { best: 43 }, slot: 'whistle',
+      effects: [{ type: 'mod', stat: 'fare', times: 1.5, with: 'musician' }],
     },
     {
-      id: 'tea', name: 'Tea service', about: 'After every fifth shove there is tea, and everybody calms down.', price: [3400], shown: { best: 43 }, slot: 'cab.nose',
+      id: 'megaphone', name: 'Megaphone', about: 'Once a trip: "Everybody breathe out!"', price: [6100], shown: { best: 43 }, slot: 'cab.roof', effects: [{ type: 'shout', times: 1 }],
+    },
+    {
+      id: 'tea', name: 'Tea service', about: 'After every fifth shove there is tea, and everybody calms down.', price: [7000], shown: { best: 43 }, slot: 'cab.nose',
       effects: [{ type: 'soothe', on: { every: 5 }, share: 0.7 }],
     },
     {
-      id: 'plunger', name: 'Plunger door', about: 'The door itself does the pushing. One more goes in with each shove.', price: [4000], needs: ['second-hand', 'wide-door'], slot: 'rear.top',
+      id: 'plunger', name: 'Plunger door', about: 'The door itself does the pushing. One more goes in with each shove.', price: [8000], needs: ['second-hand', 'wide-door'], slot: 'rear.top',
       effects: [{ type: 'mod', stat: 'hands', add: 1 }],
     },
     {
-      id: 'suspenders', name: 'Suspenders', about: 'Hold the belly in. It swings only half as much with the breath.', price: [4800], shown: { best: 54 }, slot: 'skirt.rear',
+      id: 'disco-ball', name: 'Disco ball', about: 'It turns with your streak. The applause goes on growing up to twenty.', price: [9200], shown: { best: 54, streak: 8 }, slot: 'roof.front',
+      effects: [{ type: 'mod', stat: 'cheer', times: 2 }],
+    },
+    {
+      id: 'suspenders', name: 'Suspenders', about: 'Hold the belly in. It swings only half as much with the breath.', price: [10500], shown: { best: 54 }, slot: 'skirt.rear',
       effects: [{ type: 'mod', stat: 'swing', times: 0.5 }, { type: 'mod', stat: 'room', times: 1.12 }],
     },
   ],

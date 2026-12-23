@@ -1,5 +1,6 @@
 import type { Refusal } from './commands.ts';
 import { meets, type PartDef } from './content.ts';
+import { FEEL } from './data/feel.ts';
 import { news } from './goals.ts';
 import type { World } from './world.ts';
 
@@ -14,6 +15,8 @@ export interface Offer {
   owned: number;
   levels: number | null;
   price: number;
+  /** What was on the tag before you began to haggle. Struck through if it is more than the price. */
+  full: number;
   affordable: boolean;
   /** About how many trips until it can be bought. 0 = now, null = no trip yet to go by. */
   trips: number | null;
@@ -35,6 +38,22 @@ export function priceOf(part: PartDef, owned: number): number {
   const unit = Math.pow(10, Math.max(0, Math.floor(Math.log10(x)) - 1));
   return Math.round(x / unit) * unit;
 }
+
+/** Share of the price that is left after so many shoves without a purchase: 1, 0.9, 0.8 … */
+export function haggled(waited: number): number {
+  const { after, each, off, least } = FEEL.haggle;
+  return Math.max(least, 1 - off * Math.max(0, Math.ceil((waited - after) / each)));
+}
+
+/** One more shove without a new part. */
+export function haggle(w: World): void {
+  const before = haggled(w.state.waited);
+  const share = haggled(++w.state.waited);
+  if (share < before) w.emit({ type: 'haggled', share });
+}
+
+/** What the next level costs today. */
+const tagOf = (w: World, part: PartDef): number => Math.max(1, Math.round(priceOf(part, ownedOf(w, part)) * haggled(w.state.waited)));
 
 const ownedOf = (w: World, part: PartDef): number => w.state.parts[part.id] ?? 0;
 
@@ -70,9 +89,10 @@ export function buy(w: World, id: string): Refusal | null {
   const part = w.book.parts.get(id);
   const hook = state.hooks.indexOf(id);
   if (!part || hook < 0) return 'not-on-sale';
-  const price = priceOf(part, ownedOf(w, part));
+  const price = tagOf(w, part);
   if (state.money < price) return 'too-dear';
   state.money -= price;
+  state.waited = 0;
   const owned = ownedOf(w, part) + 1;
   state.parts[id] = owned;
   w.touch();
@@ -93,10 +113,10 @@ export function wallOf(w: World): Wall {
     const part = id === null ? undefined : w.book.parts.get(id);
     if (!part) return;
     const owned = ownedOf(w, part);
-    const price = priceOf(part, owned);
+    const price = tagOf(w, part);
     const short = price - state.money;
     const trips = short <= 0 ? 0 : incomes.length === 0 ? null : Math.ceil(short / income);
-    offers.push({ part, hook, owned, levels: part.more ? null : part.price.length, price, affordable: short <= 0, trips });
+    offers.push({ part, hook, owned, levels: part.more ? null : part.price.length, price, full: priceOf(part, owned), affordable: short <= 0, trips });
   });
   const next = w.acts.flatMap((act) => act.content.parts).find((p) => ownedOf(w, p) === 0 && !state.hooks.includes(p.id));
   return { offers, next: next ?? null };

@@ -12,10 +12,12 @@ export const FEEL = {
     full: 4.4 / 9,
     letGo: 0.13,
     /** The good moment for a shove, counted from the long beat, and its soft edges. */
-    good: [-0.012, 0.298],
+    good: [-0.012, 0.38],
     soft: 0.05,
     /** The best of it: on the beat, or as soon after as a person can answer to it. */
     best: [-0.03, 0.13],
+    /** The same bar has a second beat for a quick hand: its last eighth. da-DUM, two people in one exhale. */
+    again: [0.18, 0.268],
     /** Somebody shouts "breathe out!": this many seconds until they do. */
     shout: 0.2,
   },
@@ -38,16 +40,18 @@ export const FEEL = {
 
   hand: {
     /** A hold has pressed them two thirds flat after this long. */
-    charge: 0.3,
+    charge: 0.24,
     least: 0.09,
     /** From rough (a tap) to smooth (a long hold). */
-    rough: 1.3,
-    smooth: 0.95,
+    rough: 2,
+    smooth: 0.8,
     /** This flat at least, or it was not perfect. */
     perfect: 0.45,
     /** Until the next one stands at the door; longer after a shove into full lungs and a full bus, where they get stuck for a while. */
     step: 0.42,
-    stuck: 0.8,
+    /** After a perfect one: just in time for the second beat. */
+    flow: 0.3,
+    stuck: 1.3,
     /** To fetch somebody from further back, for each place, and to another opening. */
     fetch: 0.1,
     carry: 0.16,
@@ -63,7 +67,7 @@ export const FEEL = {
     /** Walk-ons fill at least and at most this share of the room. */
     walkOns: [0.15, 0.7],
     /** Pulling away in the scream saves the bus, but this share of the crowd, the last ones in, falls out at the back. */
-    spill: 0.2,
+    spill: 0.25,
   },
 
   fare: {
@@ -71,9 +75,21 @@ export const FEEL = {
     cram: 3,
     from: 0.4,
     edge: 1.02,
-    power: 1.6,
+    power: 1.4,
     grades: [1.6, 2.2, 2.75],
   },
+
+  /**
+   * They applaud a perfect shove with coins: this share of what the ones who went in pay, times the streak. A perfect shove makes the
+   * streak longer, a good one keeps it, a dull one ends it. How high it counts is the stat `cheer`.
+   */
+  applause: 0.25,
+
+  /** After each burst in a row the neighbours find this much more of the coins that rolled away, and at most so many times. */
+  neighbours: { more: 0.6, most: 5 },
+
+  /** Whoever has shoved this often since the last purchase may haggle: `off` for every `each` shoves more, down to `least` of the price. */
+  haggle: { after: 36, each: 6, off: 0.1, least: 0.2 },
 
   /** Room that a patch adds, and how many fit on one body. */
   patch: { room: 0.03, most: 5 },
@@ -85,5 +101,5 @@ export const FEEL = {
 /** The numbers of a bus with nothing bolted on. Acts replace some of them. */
 export const BASE: Sheet = {
   room: 15, hands: 1, bundle: 1, reach: 3, fare: 5, tempo: 1, exhale: 1, window: 1, shock: 1, settle: 1, swing: 1, sore: 1, press: 1, pace: 1, scream: 0.6,
-  salvage: 0.25,
+  salvage: 0.3, cheer: 10,
 };

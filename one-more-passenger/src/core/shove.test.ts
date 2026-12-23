@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import type { Act } from './acts/act.ts';
 import { stop } from './acts/stop.ts';
 import type { PartDef } from './content.ts';
+import { EXHALE } from './breath.ts';
 import { FEEL } from './data/feel.ts';
 import { makeRulebook } from './rulebook.ts';
 import { BEAT, DT, FULL, GOOD, only, record, scene, shove, stepUntil, streetBus } from './testing.ts';
@@ -18,6 +19,39 @@ test('timing: on the beat is perfect, in the exhale good, on full lungs dull, an
   const tap = at(BEAT, 0.1);
   assert.equal(tap.grade, 'good');
   assert.ok(tap.shock > good.shock && tap.charge < perfect.charge);
+});
+
+test('two people fit into one exhale, both on a beat, one after the other by hand', () => {
+  const game = scene({ aboard: { regular: 6 }, line });
+  const first = shove(game, BEAT);
+  const { bar } = game.breath;
+  const second = shove(game, 8 / 9, { hold: 0.22 });
+  assert.equal(game.breath.bar, bar);
+  assert.deepEqual([first.grade, second.grade, second.streak], ['perfect', 'perfect', 2]);
+});
+
+test('applause: every perfect shove brings coins at once, the more the longer the streak; a good one keeps it, a dull one ends it', () => {
+  const game = scene({ line: ['regular', 'regular', 'auntie', ...line] });
+  const coins = [1, 2, 3].map(() => shove(game, BEAT).applause);
+  assert.ok(coins[0]! >= 1 && coins[1]! > coins[0]! && coins[2]! > 2 * coins[1]!, 'more from whoever pays more');
+  const good = shove(game, EXHALE + 0.16);
+  assert.deepEqual([good.grade, good.applause, good.streak], ['good', 0, 3]);
+  assert.equal(shove(game, BEAT).streak, 4);
+  const sum = game.bus.trip.applause;
+  const dull = shove(game, FULL);
+  assert.deepEqual([dull.applause, dull.streak], [0, 0]);
+  assert.equal(shove(game, BEAT).streak, 1);
+  const { worth } = game;
+  assert.ok(sum > 0 && worth.applause > sum);
+  assert.deepEqual([worth.tips, worth.perfect, worth.streak], [worth.applause, 5, 4]);
+  // There is an end to it.
+  const long = (streak: number): number => {
+    const other = scene({ line });
+    other.tamper((s) => (s.bus.trip.streak = streak));
+    return shove(other, BEAT).applause;
+  };
+  assert.ok(long(5) < long(9));
+  assert.equal(long(40), long(20));
 });
 
 test('the fuller the bus, the greater the shock', () => {

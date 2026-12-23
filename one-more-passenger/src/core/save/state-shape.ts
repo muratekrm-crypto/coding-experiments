@@ -29,10 +29,11 @@ export function busShape(book: Rulebook): Shape<Bus> {
   const strains = object<StrainParts>({ crowd: strain, breath: swing, lean: strain, shock: table(strain, any), acts: table(swing, any) });
   const shove = object<Shove>({
     by: text(), parties, opening: text(), grade: oneOf(GRADES), quality: share, phase: share, charge: share, shock: strain, before: strain, streak: count,
+    applause: count,
   });
   const cause = object<Cause>({ reason: oneOf(REASONS), tip: text(), people: heads, fill: strain, strain: strains, shove: maybe(shove) });
   const trip = object<Trip>({
-    walkOns: heads, walked: heads, comfort: strain, shoves: count, streak: count, debut: maybe(kind), last: maybe(shove), cause: maybe(cause),
+    walkOns: heads, walked: heads, comfort: strain, shoves: count, streak: count, longest: count, perfect: count, applause: count, debut: maybe(kind), last: maybe(shove), cause: maybe(cause),
     used: table(num(0, 1e9), any),
   });
   return object<Bus>({
@@ -56,10 +57,10 @@ export function stateShape(book: Rulebook): Shape<GameState> {
     seed: num(-Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER), rng, time, nextId: int(1, Number.MAX_SAFE_INTEGER), act: oneOf(acts),
     layers: (x, at) => table<object>((y) => y as object, (id) => acts.includes(id))(x, at),
     breath: object<Breath>({ bar: count, phase: num(0, 1 - Number.EPSILON / 2), rate: num(1e-4, 100), sigh: num(1, 20) }),
-    bus: busShape(book), money: int(0, MOST_MONEY), parts: table(int(1, 1e6), part), hooks: list(maybe(text()), HOOKS), met: list(text(), 500), best: heads,
+    bus: busShape(book), money: int(0, MOST_MONEY), parts: table(int(1, 1e6), part), hooks: list(maybe(text()), HOOKS), waited: count, met: list(text(), 500), best: heads,
     news: list(object<News>({ at: time, what: text(), id: text() }), 2000),
     stats: object<Stats>({
-      trips: count, bursts: count, saves: count, perfect: count, good: count, dull: count, longestStreak: count, carried: count, earned: int(0, MOST_MONEY),
+      trips: count, bursts: count, unlucky: count, saves: count, perfect: count, good: count, dull: count, longestStreak: count, carried: count, earned: int(0, MOST_MONEY),
       bestCram: num(0, 1e3), bestTrip: int(0, MOST_MONEY), shoved: table(count, kind), incomes: list(int(0, MOST_MONEY), 3),
     }),
     options: object<Options>({ window: num(1, 2) }),
