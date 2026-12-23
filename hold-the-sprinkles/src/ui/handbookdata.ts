@@ -18,6 +18,40 @@ import { FIND_BURIED, type Sim } from '../sim/state.ts';
 import { codeMark, keyMark } from './dom.ts';
 import { fmtStat } from './values.ts';
 
+/** The photograph beside each page (render/photoshots.ts has them by these ids); the controls page has its table instead. */
+export const PAGE_PHOTO: Readonly<Record<string, string>> = {
+  job: 'tweezers.snap',
+  contract: 'paper.raise',
+  locker: 'page.locker',
+  tickets: 'page.tickets',
+  tiles: 'paper.tileBonus',
+  zones: 'paper.cert',
+  map: 'crew.planner',
+  clock: 'page.clock',
+  stars: 'page.stars',
+  brush: 'brush.unlock',
+  fly: 'page.fly',
+  inlets: 'legs.permits',
+  finds: 'page.finds',
+  ants: 'crew.ants',
+  away: 'page.away',
+  mug: 'page.mug',
+  scraper: 'scraper.unlock',
+  pager: 'legs.pager',
+  fork: 'fork.unlock',
+  tubes: 'legs.tubePass',
+  rush: 'page.rush',
+  candy: 'page.candy',
+  hookup: 'carry.hookup',
+  vac: 'vac.unlock',
+  bots: 'crew.bots',
+  zipline: 'legs.zipline',
+  posts: 'crew.posts',
+  glazier: 'ride.unlock',
+  flies: 'crew.flies',
+  fan: 'fan.unlock',
+};
+
 const MOMENT_INDEX = new Map(MOMENTS.map((m, i) => [m.id, i]));
 const FLY_TIP_SECS = MOMENTS[MOMENT_INDEX.get('housefly')!].params.tipSecs;
 

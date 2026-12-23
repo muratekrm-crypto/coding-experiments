@@ -62,7 +62,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  width: min(58rem, 100%);
+  width: min(62rem, 100%);
   max-height: 100%;
   box-sizing: border-box;
   background:
@@ -185,7 +185,7 @@
 .cat-row {
   position: relative;
   display: grid;
-  grid-template-columns: 3.2rem minmax(0, 1fr) 12.5rem 8.2rem;
+  grid-template-columns: 5rem minmax(0, 1fr) 12.5rem 8.2rem;
   grid-template-areas:
     'pic main side buy'
     'pic needs needs buy';
@@ -202,14 +202,36 @@
   box-shadow: 0 0 0 3px var(--choc);
 }
 
+/* the thing itself, photographed (photos.ts); its drawn icon stands in for it until the picture has been taken */
 .cat-pic {
   grid-area: pic;
-  align-self: start;
+  align-self: center;
+  display: grid;
+  place-items: center;
+  height: 5rem;
+  margin: -0.4rem 0;
 }
 
 .cat-pic .icon {
   width: 3rem;
   height: 3rem;
+}
+
+.photo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.photo.comes {
+  animation: photo-comes var(--t-ui) var(--ease-out);
+}
+
+@keyframes photo-comes {
+  from {
+    opacity: 0;
+  }
 }
 
 .cat-main {
@@ -557,7 +579,7 @@
 /* Narrow windows (or a large text size: 62.5rem is 1000 px at 100%): the row stacks instead of shrinking the text. */
 @container screen (max-width: 62.5rem) {
   .cat-row {
-    grid-template-columns: 3.2rem minmax(0, 1fr) 8.2rem;
+    grid-template-columns: 5rem minmax(0, 1fr) 8.2rem;
     grid-template-areas:
       'pic main buy'
       'pic side buy'
@@ -1559,7 +1581,7 @@
 
 .lf-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(24rem, 100%), 1fr));
   gap: 0.7rem;
   align-items: stretch;
 }
@@ -1569,8 +1591,8 @@
   position: relative;
   box-sizing: border-box;
   display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  align-items: stretch;
+  gap: 0.8rem;
   min-height: 5.6rem;
   padding: 0.5rem 0.85rem 0.6rem 2.2rem;
   background: #ecd2a6;
@@ -1603,6 +1625,23 @@
 .pad-nav .lf-tag:focus {
   outline: none;
   box-shadow: inset 0 0 0 3px var(--choc);
+}
+
+/* the find itself, photographed: its drawn stand-in until then is an empty place */
+.lf-pic {
+  flex: none;
+  align-self: center;
+  width: 5.4rem;
+  height: 5.4rem;
+  margin: -0.2rem 0;
+}
+
+.lf-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 .lf-head {
@@ -1919,6 +1958,21 @@
   text-transform: uppercase;
 }
 
+/* what the page is about, as a photograph pasted into it (photos.ts); a blank print until it has been taken */
+.hb-pic {
+  float: right;
+  box-sizing: border-box;
+  width: 10.4rem;
+  height: 10.4rem;
+  margin: 0.3rem 0.3rem 0.7rem 1.3rem;
+  padding: 0.3rem;
+  background: #fffdf6;
+  border: 2px solid var(--choc);
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 rgb(59 34 24 / 22%);
+  transform: rotate(1.6deg);
+}
+
 .hb-line {
   margin: 0 0 0.55rem;
   font-size: 1.05rem;
@@ -1935,6 +1989,8 @@
   background: var(--check);
   border-left: 5px solid var(--cherry);
   border-radius: 0 6px 6px 0;
+  /* (beside the photograph, not under it) */
+  display: flow-root;
 }
 
 .hb-controls {
@@ -1975,5 +2031,11 @@
 @container screen (max-width: 62.5rem) {
   .hb-index {
     flex-basis: 12rem;
+  }
+
+  .hb-pic {
+    width: 7rem;
+    height: 7rem;
+    margin-left: 0.9rem;
   }
 }

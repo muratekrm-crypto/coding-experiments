@@ -56,6 +56,7 @@ export const MOTION: Record<string, Motion> = {
   'wheel-glow': { kind: 'named', why: 'Milestone: the counter\'s flip, with reduced motion a glow on still wheels (D139)', timings: [{ ms: 900, ease: 'ease-out' }] },
   'pouch-bounce': { kind: 'named', why: 'Pouch full: "the pouch icon swells, then bounces"', timings: [{ ms: 360, ease: OUT }] },
   'reticle-pulse': { kind: 'named', why: 'Pluck one sprinkle: "the reticle pulses" (inside the pluck\'s 180 ms)', timings: [{ ms: 170, ease: OUT }] },
+  'photo-comes': { kind: 'interface', why: 'a photograph fades in where the drawn icon stood until then (D515)', timings: [{ ms: 150, ease: OUT }] },
   'cold-skip-in': { kind: 'interface', why: 'the cold open\'s skip mark fades in after its first beat (D302)', timings: [{ ms: 150, ease: OUT }] },
   'tab-blink': { kind: 'loop', why: 'one of "the two blink until visited hints": a newly opened branch\'s tab (the other is the Supply Locker\'s lamp, D90)', timings: [{ ms: 1200, ease: 'steps(2, jump-none)' }], runs: Infinity },
 };

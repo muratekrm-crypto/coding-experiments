@@ -45,6 +45,7 @@ import { Sheens } from './sheen.ts';
 import { GlossTrail } from './trail.ts';
 import { LaneGuide } from './lanes.ts';
 import { CHUTE_MOUTH, PLACED_INLET_MOUTH, RAIL_CHECK, buildPass, makePassMeshes, newPassLive, railPlace } from './pass.ts';
+import { PhotoBooth, type BoothOrders, type Photo } from './photos.ts';
 import { POST_MOUTH, Placed, standAt } from './placed.ts';
 import { FindsView, type FindsFrame } from './finds.ts';
 import { Making } from './making.ts';
@@ -376,6 +377,8 @@ export class GameRenderer {
   readonly ending: EndingView;
   /** The machines', the crew's and the giant's models that wait for their turn to be made (making.ts). */
   private readonly making = new Making();
+  /** The photo booth, while the menus' pictures are being taken (photos.ts). */
+  private booth: PhotoBooth | null = null;
   /** The plaques earned on the board at the Pass, and the Staff Party's decorations. */
   readonly party: PartyView;
   /** A new shift's cold open: the order printing on the rail and its stamp. */
@@ -634,6 +637,7 @@ export class GameRenderer {
       this.room.letGo();
       this.seven.letGo();
       this.casts.letGo();
+      this.booth?.letGo();
     });
   }
 
@@ -754,6 +758,17 @@ export class GameRenderer {
 
   /** For tests: every shader is compiled (compileAhead). */
   compiled = false;
+
+  /** Pictures the booth still has to take. */
+  get photosLeft(): number {
+    return this.booth?.left ?? 0;
+  }
+
+  /** Photograph these for the menus (photos.ts), in place of what the booth still had to do. */
+  photograph(photos: Iterable<[string, Photo]>, orders: BoothOrders): void {
+    this.booth?.close();
+    this.booth = new PhotoBooth(this.gl, this.shared, photos, orders);
+  }
 
   /**
    * Compile the shaders of everything that has not come on screen yet, one after another. Left to its first showing,
@@ -1999,6 +2014,13 @@ export class GameRenderer {
     if (this.lost) {
       this.handDrawn = false;
       return;
+    }
+    if (this.booth) {
+      this.booth.step();
+      if (this.booth.done) {
+        this.booth.close();
+        this.booth = null;
+      }
     }
     const gl = this.gl;
     // The diner's picture, while its light changes, and Table 7's, when the player has walked a step or the customer

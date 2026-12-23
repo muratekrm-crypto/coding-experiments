@@ -317,6 +317,11 @@ void main() {
 }
 `;
 
+/** The kinds' ways for a picture that has to be the same at any time of day (photos.ts): what is a mirror shows the room's outline, not its picture. */
+export function calmWays(): IUniform<Float32Array> {
+  return { value: WAY_TABLE.map((x, i) => (i % 16 === 8 ? 0 : x)) };
+}
+
 export function makeSolidMaterial(
   shared: Record<string, IUniform>,
   hdr: boolean,

@@ -338,5 +338,12 @@ export const CAST_GLAZIER: readonly number[] = [-0.14, 0, 1.05, 0.57, 0.21, 0.04
 /** Its deck, but for the width: x out of the front, half length, corner radius, from and to what height. */
 export const CAST_DECK = { x: TOOL_TUNING.deckAhead, hl: 0.25, r: 0.05, z0: 0.02, z1: 0.2 } as const;
 export const CAST_DRIVER: readonly number[] = [-0.16, 0, 0.19, 0.19, 0.18, 0.75, 1.42, 1, -0.21, 0, 0.16, 0.09, 0.06, 1.36, 1.72, 1];
-/** The player, who is seen by nobody but casts a shadow like anybody. */
-export const CAST_PLAYER: readonly number[] = [0, 0, 0.13, 0.24, 0.12, 0, 1.38, 1, 0, 0, 0.11, 0.11, 0.11, 1.38, 1.7, 1];
+/**
+ * The player, who is seen by nobody but casts a shadow like anybody: the figure at the Glazier's wheel got up, with its big head and
+ * its paper hat; two legs, the shirt, the arm that hangs, the one that holds the tool. Its feet are left out: with no body over them, what is
+ * dark round a foot looks like a mark on the glaze.
+ */
+export const CAST_PLAYER: readonly number[] = [
+  0, 0.095, 0.07, 0.07, 0.07, 0.3, 0.74, 1, 0, -0.095, 0.07, 0.07, 0.07, 0.3, 0.74, 1, 0, 0, 0.13, 0.19, 0.12, 0.7, 1.32, 1,
+  0, 0.27, 0.05, 0.05, 0.05, 0.72, 1.26, 1, 0.2, -0.24, 0.22, 0.05, 0.05, 1.05, 1.2, 1, 0, 0, 0.17, 0.17, 0.17, 1.46, 1.84, 1, 0, 0, 0.17, 0.08, 0.05, 1.82, 1.98, 1,
+];

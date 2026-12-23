@@ -8324,3 +8324,61 @@ Numbered, newest last. One or two sentences of reasoning each.
     same ground drawn by all three, looking either way, at High': within 1.6 L* of the closest in the first
     nine zones from 4 to 13 m, and the gold leaf within 1.7 L* where its simplest model serves (from 8 m on;
     2.4 nearer than that). The limits are 2.5 L* and 3.5 in colour.
+- **D513. The player's shadow is a person's (main session; the graphics pass, D468).**
+  - *Why.* Nobody sees the player, so what lies on the glaze in front of them is all there is of them. It
+    was one upright box and a small one on it: looking down, a grey slab with a sharp front edge at one's
+    own feet; elsewhere a wide dark strip. Job M7-22 itself named it: it can be taken for a stain.
+  - *What.* `CAST_PLAYER` (`src/render/castmap.ts`) is the figure at the Glazier's wheel got up: two legs,
+    the shirt, the arm that hangs, the one that holds the tool, a big head and the paper hat, seven boxes.
+    The feet are left out: with no body over them, what is dark round a foot looks like a mark on the glaze.
+    Compared at the Pass and at three places round the donut, old and new side by side, on High.
+  - *Cost.* None that shows: a few boxes more in the one draw call of the shadows' picture. The count of the
+    fullest donut (`tests/rules/castmap.test.ts`) is the rider's, who has more boxes than a walker.
+- **D514. Three looks tried on the glaze under the candy, and dropped (main session; D468).**
+  - *Why tried.* Beside the wet glaze of D503 the covered glaze between the pieces is a plain, dull colour.
+    Each of these was built and compared with the look it has, on High, at the Pass and in the open.
+  - *A satin sheen on covered glaze* (the room's reflection at a roughness of 0.42): hardly to be seen
+    between the pieces, and it made the pale frostings paler and patchy.
+  - *A glint of the lamp on the raised rim of glaze round each piece*: too small to be seen from where the
+    player stands.
+  - *Sunlight through the window's panes over the whole donut*: not to be noticed near by, and from afar the
+    shadows of the bars read as odd dark bands.
+  - *So* the contrast stays as it is: dull where the candy lies, wet where it is gone. It is the reward the
+    brief asks for, and anything that brightens the covered side takes from it.
+- **D515. The menus show photographs of the game's own models (job M7-29, main session; the graphics pass,
+  D468; UI-003, FIND-002, ONB-005).**
+  - *Why.* The Supply Locker showed one small flat icon for each group of items, the Lost & Found and the
+    handbook only words, though every tool, machine and find is a model in the game. The brief's catalog has
+    "a small picture" on each row, and no picture may come from outside.
+  - *What.* A photo booth in the game (`src/render/photos.ts`) takes 97 pictures of 192 x 192 pixels, each
+    once: the 62 items for sale, the 25 finds, and ten more for pages of the handbook that are about
+    neither. `src/render/photoshots.ts` says what stands in each and how it is turned; what is no thing in
+    the world (a bigger pouch, a permit, the tip jar) is modelled in `shopmodels.ts` and `pagemodels.ts`. An
+    upgrade shows what it changes, not its tool again.
+  - *No shader of its own.* The booth draws with the props' material, so nothing new is compiled. The shadow
+    is the model pressed flat along the light, softened by the page's own processor.
+  - *The same picture for everybody.* The light is the booth's own, fixed at lunch, and chrome mirrors the
+    room's outline and not its picture, which goes with the time of day: preset, hour, place and
+    colour-blind setting change nothing.
+  - *When.* Behind the title and while a menu is up, one step a frame, what the open menu lacks first; never
+    at work. Read-backs do not wait, two are on their way at most. Where a processor does the drawing only
+    what a menu asks for is taken. Until a picture is there the drawn icon stands in its place (on a
+    handbook page a blank print); nothing moves when it comes. After the last one the booth lets everything
+    go. If the browser takes the graphics away meanwhile, the booth lets go too and takes the picture that
+    was lost again.
+  - *Kept as pictures of the page* (`src/ui/photos.ts`), PNG with a clear background, all of them in memory
+    only: 3.0 MB of the 4 MB allowed. Nothing is saved or sent.
+  - *The screens.* A locker row has 5 rem for its picture and the locker is as wide as the five other
+    screens (62 rem). A tag of the Lost & Found shows its find; what is still out there has no picture and
+    gives nothing away. Each page of the handbook but the controls has a print pasted in at the right,
+    smaller where the page is narrow.
+  - *Decided against.* A photograph on the card at a pick-up: the find itself rises before the player's eyes
+    at that moment, far larger, and the picture squeezed the words to one a line.
+  - *Beside it.* The marble is made of ribbons with clean edges (`src/render/findmodels.ts`): painted corner
+    by corner, its bands were ragged, which nobody saw until it had its portrait.
+  - *Held by* `tests/rules/models.test.ts` 'has a photograph posed for everything the Supply Locker sells,
+    every find and every page of the handbook but its table, of 20,000 at most' and
+    `tests/e2e/photos.spec.ts` (8 tests): every picture is there, whole, clear at its rim and unlike every
+    other; the same on Low and on High, at the start and in the evening; taking them changes neither the
+    game nor the next frame; a lost picture costs none; in the shipped game they are taken behind the title,
+    none at work, and in an open menu first what it shows.

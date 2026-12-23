@@ -405,6 +405,10 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
 - **M7-28** The ride down a tube (D468; the main session, 2026-12-23): two seconds of a teal page that the
   player sees all shift long, and at its end the wrong place. *Ran 2026-12-23 in the main session, merged*
   (D491, D492).
+- **M7-29** Product pictures (D468; the main session, 2026-12-23; after M7-24 or M7-27): the Supply Locker
+  shows one small flat icon for each group of items and the Lost & Found only words, though every tool,
+  machine and find is a model in the game. A photo booth in the game takes each one's picture once, behind
+  the title, and the menus show them. *Ran 2026-12-23 in the main session, merged* (D515).
 - **M7-25** The stutter when an order ticket is dealt late in a shift: found by a profile of the whole
   shift, in processor time (the main session, 2026-12-23). *Ran 2026-12-23 in the main session, merged*
   (D470).
@@ -641,7 +645,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
    and M7-13; M7-1, M7-16, M7-15, M7-17, M7-18, M7-8 and M7-10 in the other, and after them LG-11 (the late
    prices, D456) and M7-12, which uses what M7-10 builds; then the graphics pass the user asked for (D468):
    M7-20 and after it M7-22, beside them M7-21 and after it M7-23, with M7-28 in the main session, then
-   M7-27 and M7-24; then M7-4b; then M7-14 (the final review) with its findings fixed; last M7-6 (`npm ci &&
-   npm run verify` from a clean clone, and the final report) and the demo. M7-2, M7-9, M7-3, M7-7 and M7-4a
-   ran before the M6 exit (D391).
+   M7-27 and M7-24, and M7-29; then M7-4b; then M7-14 (the final review) with its findings fixed; last M7-6
+   (`npm ci && npm run verify` from a clean clone, and the final report) and the demo. M7-2, M7-9, M7-3,
+   M7-7 and M7-4a ran before the M6 exit (D391).
 5. Stretch goals S-1 to S-4, only after every check passes.

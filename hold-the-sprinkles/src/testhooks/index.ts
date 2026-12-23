@@ -57,6 +57,8 @@ import type { Benchmark } from '../platform/quality.ts';
 import { buildFixture, type PointName } from '../../tools/balance/fixtures.ts';
 import { playedPoint } from './played.ts';
 import { ACTIONS } from '../platform/input.ts';
+import { allTaken, keepPhoto, photosMaking } from '../ui/photos.ts';
+import { allPhotos } from '../render/photoshots.ts';
 import { Bot } from '../../tools/balance/bot.ts';
 import { Policy } from '../../tools/balance/policies.ts';
 import { discCount, modelDowses, railTool, swapCandidates, ticketInArea, workZoneOf } from '../../tools/balance/bot.ts';
@@ -335,6 +337,10 @@ export interface TestHooks {
    * (render/seven.ts), and `roomBytes`, the graphics card's memory both hold.
    */
   render(): Record<string, number>;
+  /** The menus' pictures (render/photos.ts): the addresses of those taken, by id, and how many are still to come. */
+  photos(): { taken: Record<string, string>; left: number };
+  /** Take these pictures now, those whose id has one of `some` in it, or all: in a test the booth waits to be asked. */
+  photograph(some?: readonly string[]): number;
   feedback(): Record<string, unknown>;
   /** The jukebox's band (src/audio/jukebox.ts): the choice, the mood playing, the music bus's level, its costs. */
   music(): JukeboxProbe | null;
@@ -1249,6 +1255,14 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const cold = r.coldOpen.probe();
       live.count(r.scene, r.hand.scene);
       return { ...r.stats, live: live.n, textures: r.gl.info.memory.textures, geometries: r.gl.info.memory.geometries, patternsNear: drawnPatterns.near, patternsPainted: drawnPatterns.painted, camX: cm[12], camY: cm[13], camZ: cm[14], fwdX: -cm[8], fwdY: -cm[9], fwdZ: -cm[10], upX: cm[4], upY: cm[5], upZ: cm[6], rightX: cm[0], rightY: cm[1], rightZ: cm[2], handFov: r.hand.camera.fov, hand: r.handDrawn ? 1 : 0, coldPaper: cold.paper, coldStamp: cold.stamp, outlined: r.outlined, lampLit: r.lampLit ? 1 : 0, camAway: r.camAway, staffSee: r.glazier.seeing ? 1 : 0, fov: r.camera.fov, width: r.canvas.width, height: r.canvas.height, glowing: r.tex.glowingTiles(), glowPhase: r.glowPhase, glowSwell: r.glowSwell, beacons: r.beacons.count, daylight: r.daylight.stage, spot: r.spot.share, endHand: r.ending.seen.hand ? 1 : 0, endAway: r.ending.seen.away, endLift: r.ending.seen.lift, partyShown: party.shown, plates: party.plates, confetti: party.confettiShown ? 1 : 0, confettiAloft: party.confettiAloft, ballFromPass: party.ballFromPass, ballTurn: party.ballTurn, roomSteps: r.room.stats.steps, roomPictures: r.room.stats.pictures, roomBytes: r.room.stats.bytes + r.seven.stats.bytes, sevenDrawn: r.seven.stats.drawn };
+    },
+    photograph(some) {
+      const these = [...allPhotos()].filter(([id]) => !some || some.some((s) => id.includes(s)));
+      need().parts.renderer.photograph(these, { hours: () => 'all', wanted: () => true, taken: keepPhoto });
+      return these.length;
+    },
+    photos() {
+      return { taken: Object.fromEntries(allTaken()), left: need().parts.renderer.photosLeft + photosMaking() };
     },
     feedback() {
       const gm = need();

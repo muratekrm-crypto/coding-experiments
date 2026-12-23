@@ -1,11 +1,14 @@
 // How the things made to be looked at are made: the tools in the hand, everything on the Pass, and the 25 finds
-// (src/render/build.ts, handtools.ts, passprops.ts, findmodels.ts). What they may cost in triangles; that what is
+// (src/render/build.ts, handtools.ts, passprops.ts, findmodels.ts), and the things that only the menus' photographs
+// show (shopmodels.ts, photoshots.ts). What they may cost in triangles; that what is
 // round is lit as round and a corner is softened as a real one is; that nothing on the Pass is a front with a bare
 // back; and that one cannot see into a model from where a player can stand. Geometry only: no WebGL.
 
 import { BufferGeometry, Mesh } from 'three';
 import { describe, expect, it } from 'vitest';
+import { CATALOG } from '../../src/content/catalog.ts';
 import { FINDS } from '../../src/content/finds.ts';
+import { HANDBOOK } from '../../src/content/handbook.ts';
 import { PASS_PROPS } from '../../src/content/pass.ts';
 import { TOOL_BRUSH, TOOL_FAN, TOOL_SCRAPER, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
 import { MeshBuilder } from '../../src/render/build.ts';
@@ -13,6 +16,8 @@ import { buildFind } from '../../src/render/finds.ts';
 import * as tools from '../../src/render/handtools.ts';
 import { buildPass } from '../../src/render/pass.ts';
 import { PROPS, lockerLamp, newPassLive } from '../../src/render/passprops.ts';
+import { allPhotos } from '../../src/render/photoshots.ts';
+import { PAGE_PHOTO } from '../../src/ui/handbookdata.ts';
 import type { SignAtlas } from '../../src/render/signs.ts';
 import { KINDS, grainBytes } from '../../src/render/surface.ts';
 import { FORK_SHOWN, poseHand } from './handshape.ts';
@@ -58,7 +63,25 @@ function everyModel(): [string, MeshBuilder][] {
   const all: [string, MeshBuilder][] = [...PARTS, ['vac, its lamp', tools.vacLamp(true)], ['remote, its light', tools.remoteLights(true)], ['locker, its lamp', lockerLamp(true)]];
   for (const p of PASS_PROPS) all.push([p.id, prop(p.id).b]);
   for (const [k, f] of FINDS.entries()) all.push([f.id, find(k)]);
+  for (const [id, m] of shots()) all.push([`the picture of ${id}`, m]);
   return all;
+}
+
+/** What stands in front of the camera for each picture of the menus (src/render/photoshots.ts), its glass apart. */
+let taken: [string, MeshBuilder][] | null = null;
+function shots(): [string, MeshBuilder][] {
+  if (taken) return taken;
+  taken = [];
+  for (const [id, p] of allPhotos()) {
+    const b = new MeshBuilder();
+    p.solid(b);
+    taken.push([id, b]);
+    if (!p.glass) continue;
+    const g = new MeshBuilder();
+    p.glass(g);
+    taken.push([`${id}, its glass`, g]);
+  }
+  return taken;
 }
 
 const FROM = { front: [1, 0, 0], back: [-1, 0, 0], left: [0, 1, 0], right: [0, -1, 0], above: [0, 0, 1] } as const;
@@ -84,6 +107,20 @@ describe('what the models cost', () => {
 
   it('draws each find with 2,000 at most', () => {
     for (const [k, f] of FINDS.entries()) expect(find(k).triangles, f.id).toBeLessThanOrEqual(2000);
+  });
+
+  it('has a photograph posed for everything the Supply Locker sells, every find and every page of the handbook but its table, of 20,000 at most', () => {
+    const ids = [...allPhotos()].map(([id]) => id);
+    const pages = Object.values(PAGE_PHOTO);
+    expect(HANDBOOK.filter((p) => !(p.id in PAGE_PHOTO)).map((p) => p.id)).toEqual(['controls']);
+    expect(pages.filter((id) => !ids.includes(id))).toEqual([]);
+    expect(new Set(pages).size, 'each page its own').toBe(HANDBOOK.length - 1);
+    expect(ids.toSorted()).toEqual([...CATALOG.filter((r) => !r.planned).map((r) => r.id), ...FINDS.map((f) => `find.${f.id}`), ...pages.filter((id) => id.startsWith('page.'))].toSorted());
+    for (const [id, b] of shots()) {
+      expect(b.triangles, id).toBeGreaterThan(0);
+      expect(b.triangles, id).toBeLessThanOrEqual(20_000);
+      expect([...b.pos, ...b.col, ...b.surf].every(Number.isFinite), id).toBe(true);
+    }
   });
 
   it('makes every triangle of one kind of surface', () => {

@@ -16,6 +16,7 @@ import type { Sim, SimEvent } from '../sim/state.ts';
 import type { Command } from '../sim/step.ts';
 import { el, fillRich, keyMark, padMark, setText } from './dom.ts';
 import { MARK_AFFORD, MARK_LOCK, MARK_MAX, MARK_NEAR, MARK_SHORT, arrow, itemPicture } from './icons.ts';
+import { showPhoto } from './photos.ts';
 import { itemValues, paybackText } from './values.ts';
 
 /** From this share of the price on, an item counts as nearly affordable. */
@@ -186,7 +187,9 @@ export class CatalogScreen {
     const root = el('div', 'cat-row', group);
     root.dataset.item = item.id;
     const pic = el('div', 'cat-pic', root);
+    // (the drawn icon until its photograph has been taken)
     pic.innerHTML = itemPicture(item.id, item.group);
+    showPhoto(pic, item.id);
     const main = el('div', 'cat-main', root);
     el('div', 'cat-name', main);
     el('div', 'cat-desc', main);

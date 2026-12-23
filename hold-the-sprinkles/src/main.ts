@@ -26,6 +26,8 @@ import { isSoftware, type QualityChoice } from './platform/quality.ts';
 import { WebLocks } from './platform/locks.ts';
 import { IdbRecords } from './platform/storage.ts';
 import { AwayWatch, absenceTicks } from './platform/away.ts';
+import { allPhotos } from './render/photoshots.ts';
+import type { BoothHours } from './render/photos.ts';
 import { GameRenderer, openContext, type PresetId } from './render/renderer.ts';
 import { AudioEngine } from './audio/engine.ts';
 import { Sfx } from './audio/sfx.ts';
@@ -46,6 +48,7 @@ import { PlaquesScreen } from './ui/plaques.ts';
 import { HandbookScreen } from './ui/handbook.ts';
 import { issuedHint } from './ui/handbookdata.ts';
 import { TitleScreen } from './ui/title.ts';
+import { keepPhoto, photoWanted } from './ui/photos.ts';
 import { PICTURE_BACK, PICTURE_WAIT, PictureNote, type PictureState } from './ui/picture.ts';
 import { fontsIn, loadFonts } from './ui/fonts.ts';
 import { applyScale } from './ui/scale.ts';
@@ -1290,10 +1293,17 @@ async function boot(): Promise<void> {
   }
   // the page is up and its buttons work: now the graphics may be timed, if they have not been on this device
   quality.ready();
+  // The menus' pictures are taken behind the title and while a menu is up, never at work; in software rendering, where
+  // each takes a good part of a second, only those that a menu on screen is waiting for.
+  const slow = isSoftware(device);
+  const boothHours = (): BoothHours => (mode === 'play' && !screens.current && !onBreak ? 'none' : slow ? 'wanted' : 'all');
   // once that is over (or a shift starts, if that is sooner), the shaders of what has yet to come on screen
   const compile = (): void => {
     if (mode === 'title' && quality.timing) setTimeout(compile, 100);
-    else void renderer.compileAhead();
+    // and then what the Supply Locker sells and the donut gives back has its picture taken (in a test, when it asks)
+    else void renderer.compileAhead().then(() => {
+      if (!__TEST_HOOKS__ || !params.has('test')) renderer.photograph(allPhotos(), { hours: boothHours, wanted: photoWanted, taken: keepPhoto });
+    });
   };
   compile();
 }

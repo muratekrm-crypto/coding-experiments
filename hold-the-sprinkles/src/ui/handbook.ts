@@ -14,7 +14,8 @@ import { t, type StrKey } from '../i18n/index.ts';
 import type { Action, Device, UiNav } from '../platform/input.ts';
 import type { Sim } from '../sim/state.ts';
 import { el, fillRich, keyMark, padMark } from './dom.ts';
-import { FROM_START, controlLines, handbookKeyOf, indexView, issuedPages, pageIssued, pageText, unreadPages, type IndexEntry, type PageKeys } from './handbookdata.ts';
+import { FROM_START, PAGE_PHOTO, controlLines, handbookKeyOf, indexView, issuedPages, pageIssued, pageText, unreadPages, type IndexEntry, type PageKeys } from './handbookdata.ts';
+import { showPhoto } from './photos.ts';
 
 export interface HandbookHost {
   sim(): Sim;
@@ -266,8 +267,10 @@ export class HandbookScreen {
     const head = el('header', 'hb-head', this.sheet);
     el('div', 'hb-number', head).textContent = page.number;
     el('h2', 'hb-title', head).textContent = page.title;
+    const { id } = HANDBOOK[this.current];
+    if (PAGE_PHOTO[id]) showPhoto(el('div', 'hb-pic', this.sheet), PAGE_PHOTO[id]);
     for (const line of page.lines) fillRich(el('p', 'hb-line', this.sheet), line);
-    if (HANDBOOK[this.current].id === 'controls') this.controls(sim);
+    if (id === 'controls') this.controls(sim);
     if (page.rule) fillRich(el('p', 'hb-rule', this.sheet), page.rule);
     this.sheet.scrollTop = this.drawnPage === this.current ? scrolled : 0;
     this.drawnPage = this.current;

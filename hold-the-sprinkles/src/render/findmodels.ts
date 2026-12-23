@@ -348,26 +348,44 @@ export const FIND_MODELS: Readonly<Record<string, (b: MeshBuilder) => void>> = {
     b.pop();
   },
   marble(b) {
-    // a cat's-eye: ribbons of colour twisted through clear blue glass
-    const deep = '#1F78B8';
-    b.mat('glass', deep).sheet(
-      44,
-      22,
-      (p, q) => {
-        const e = mix(-1.55, 1.55, q);
-        const a = p * TAU;
-        return [Math.sin(e) * 0.1, Math.cos(e) * Math.cos(a) * 0.1, 0.1 + Math.cos(e) * Math.sin(a) * 0.1];
-      },
-      {
-        size: [0.6, 0.3],
-        paint: (p, q) => {
-          const e = mix(-1.55, 1.55, q);
-          const way = p * TAU * 3 + Math.sin(e) * 2.6;
-          const band = Math.cos(way) * Math.min(1, Math.cos(e) * 1.8);
-          b.mat('glass', band > 0.86 ? '#FFF3C4' : band > 0.62 ? BUTTER : band > 0.4 ? '#F08A3C' : band > 0.05 ? '#3FA3E0' : band > -0.6 ? '#2A8ACB' : deep);
-        },
-      },
-    );
+    // a cat's-eye: three ribbons of colour twisted through clear blue glass, each colour a strip with edges of its own
+    // that taper together toward the poles. `band`: the share of a ribbon's full strength at which each colour begins,
+    // from its middle out.
+    const band = [0.86, 0.62, 0.4, 0.05, -0.6];
+    const hex = ['#FFF3C4', BUTTER, '#F08A3C', '#3FA3E0', '#2A8ACB', '#1F78B8'];
+    const across = [3, 1, 1, 1, 2, 4];
+    const fade = (e: number): number => Math.min(1, Math.cos(e) * 1.8);
+    /** How far from its ribbon's middle colour i ends, at latitude e (a sixth of the way round is PI). */
+    const ends = (i: number, e: number): number => (i < 0 ? 0 : i > 4 ? Math.PI : Math.acos(Math.max(-1, Math.min(1, band[i] / Math.max(1e-6, fade(e))))));
+    // the latitudes of the rows, the last three before the pole where a colour comes to its point: strips meet corner to corner
+    const rows = [0, 0.19, 0.38, 0.57, 0.76, 0.93, ...band.slice(0, 3).map((t) => Math.acos(t / 1.8)), 1.46, Math.PI / 2];
+    const all = [...rows.slice(1).map((e) => -e).toReversed(), ...rows];
+    const ball = new MeshBuilder();
+    for (let k = 0; k < 3; k++) {
+      for (let i = 0; i < 6; i++) {
+        // (the glass between two ribbons is one strip from the edge of one to the edge of the next)
+        const reach = i < 4 ? Math.acos(band[i] / 1.8) : i === 5 ? Math.acos(0.6 / 1.8) : Math.PI / 2;
+        const last = rows.find((e) => e >= reach - 1e-9) ?? Math.PI / 2;
+        const own = all.filter((e) => Math.abs(e) <= last);
+        for (const side of i === 0 || i === 5 ? [1] : [1, -1]) {
+          const from = (e: number): number => (i === 0 ? -ends(0, e) : side > 0 ? ends(i - 1, e) : -ends(i, e));
+          const to = (e: number): number => (i === 5 ? TAU - ends(4, e) : side > 0 ? ends(i, e) : -ends(i - 1, e));
+          const n = across[i];
+          const first = ball.pos.length / 3;
+          ball.mat('glass', hex[i]);
+          for (const e of own) {
+            for (let c = 0; c <= n; c++) {
+              const way = from(e) + (to(e) - from(e)) * (c / n);
+              const a = (way - Math.sin(e) * 2.6 + k * TAU) / 3;
+              const [x, y, z] = [Math.sin(e), Math.cos(e) * Math.cos(a), Math.cos(e) * Math.sin(a)];
+              ball.vert(x * 0.1, y * 0.1, 0.1 + z * 0.1, x, y, z, 0, -Math.sin(a), Math.cos(a), a * 0.1, e * 0.1);
+            }
+          }
+          ball.weave(first, own.length, n + 1);
+        }
+      }
+    }
+    b.place(ball);
   },
   seashell(b) {
     // a scallop: ribs fanned out from the hinge, a paler band for every year

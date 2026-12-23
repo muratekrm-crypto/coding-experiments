@@ -16,8 +16,11 @@ const CHERRY = '#B8463A';
 const TEAL = '#2F7F7B';
 const COFFEE = '#3A2010';
 
-/** The mug in its own frame: the axis along z from the foot (z = 0) up, the handle on +y, x toward the player; the hand holding it, its arm off to the customer. */
-export function* mugModel(): Pieces {
+/** How far out of the mug's wall a point of its handle is, from the axis. */
+const handleAt = (k: number): number => MUG_R - 1 + k;
+
+/** The mug in its own frame: the axis along z from the foot (z = 0) up, the handle on +y, x toward the player. */
+export function mugChina(): MeshBuilder {
   const b = new MeshBuilder();
   const R = MUG_R;
   const H = MUG_H;
@@ -39,10 +42,16 @@ export function* mugModel(): Pieces {
   b.color(CHERRY, 0.6).turn([[R + 0.16, H - 23], [R + 0.16, H - 17]], seg);
   b.color(TEAL, 0.6).turn([[R + 0.16, H - 27], [R + 0.16, H - 25.2]], seg);
   // the handle: a loop on +y, wide where it grows out of the wall
-  const y = (k: number): number => R - 1 + k;
+  const y = handleAt;
   b.color(CHINA, 0.6).tube(curve([[0, y(-1), 73], [0, y(9), 72.5], [0, y(18), 66], [0, y(20.8), 52], [0, y(18.5), 38], [0, y(10), 30], [0, y(-1), 28]], 5), 4.7, 16, { ends: 'open', size: (t) => 1 + 0.35 * Math.max(Math.max(0, 1 - t * 9), Math.max(0, 1 - (1 - t) * 9)) ** 1.5 });
+  return b;
+}
+
+/** The mug and the hand holding it, its arm off to the customer. */
+export function* mugModel(): Pieces {
+  const b = mugChina();
   yield;
-  return b.append(yield* mugHand(y(20.5), [30, y(170), 8]));
+  return b.append(yield* mugHand(handleAt(20.5), [30, handleAt(170), 8]));
 }
 
 /** The drop's length, metres. */

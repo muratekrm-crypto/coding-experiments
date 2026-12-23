@@ -6,12 +6,14 @@
 // in effect; below them, the Hair's place, which is on no list. It only reads
 // the simulation.
 
+import { FINDS } from '../content/finds.ts';
 import { t, type StrKey } from '../i18n/index.ts';
 import type { Action, Device, UiNav } from '../platform/input.ts';
 import type { Sim } from '../sim/state.ts';
 import { el, fillRich, keyMark, padMark, setText } from './dom.ts';
 import { focusFirst, moveFocus } from './focusnav.ts';
 import { STAR } from './icons.ts';
+import { showPhoto } from './photos.ts';
 import { shelfKeyOf, shelfView, type ShelfEntry } from './finddata.ts';
 
 export interface LostFoundHost {
@@ -138,12 +140,15 @@ export class LostFoundScreen {
     const card = el('article', `lf-tag ${e.state}`, grid);
     card.tabIndex = 0;
     card.dataset.find = String(e.find);
-    const head = el('div', 'lf-head', card);
+    // (what is still out there stays a secret: it has no picture)
+    if (e.name !== null) showPhoto(el('div', 'lf-pic', card), `find.${FINDS[e.find].id}`);
+    const text = el('div', 'lf-text', card);
+    const head = el('div', 'lf-head', text);
     el('span', 'lf-name', head).textContent = e.name ?? '?';
     el('span', 'lf-stars', head).innerHTML = `${STAR}<b>${e.stars}</b>`;
-    if (e.line !== null) el('div', 'lf-line', card).textContent = e.line;
-    if (e.bonus !== null) el('div', 'lf-bonus-line', card).textContent = e.bonus;
-    if (e.where !== null) el('div', 'lf-where', card).textContent = e.where;
+    if (e.line !== null) el('div', 'lf-line', text).textContent = e.line;
+    if (e.bonus !== null) el('div', 'lf-bonus-line', text).textContent = e.bonus;
+    if (e.where !== null) el('div', 'lf-where', text).textContent = e.where;
   }
 
   private drawHelp(): void {

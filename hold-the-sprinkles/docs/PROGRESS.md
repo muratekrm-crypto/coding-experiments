@@ -1044,15 +1044,25 @@ the work does not wait for the answer.
   user asked for (D468). Merged: M7-20 (the diner as a real room and its light), M7-21 (the tools in the
   hand and the Pass), M7-28 (the ride down a tube), M7-22 (glaze, candy, shadows, the donut from afar) and
   M7-23 (machines, crew, the giant's hands). Now M7-27 (the effects and the aim marks) and M7-24 (the title,
-  the cold open, the ending), side by side. Then M7-4b; then M7-14, the final independent review, with its
-  findings fixed; last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the
-  demo. Done: M7-1, M7-16, M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18
-  (nothing carried into another game, D451), M7-8 (the graphics preset chosen by a benchmark, D452), M7-19
-  (six faults seen in the gallery, D453), M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to
-  D461), M7-13 (the known-failure sweep, D462 and D463), LG-11 (the late prices, D469), M7-25 (a stutter,
-  D470), M7-12 (every budget measured, D471 to D473), M7-26 (the pointer after a quick key or Escape, the
-  drawing order, D474 and D475), M7-20 (D483 to D485), M7-21 (D486 to D489), M7-28 (D491 and D492), M7-22
-  (D503 to D510) and M7-23 (D511).
+  the cold open, the ending), side by side; M7-29 (photographs in the menus, D515) was done beside them.
+  Then M7-4b; then M7-14, the final independent review, with its findings fixed; last M7-6, `npm ci && npm
+  run verify` from a clean clone and the final report, and the demo. Done: M7-1, M7-16, M7-15, M7-17, LG-10
+  (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into another game, D451), M7-8
+  (the graphics preset chosen by a benchmark, D452), M7-19 (six faults seen in the gallery, D453), M7-11
+  (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461), M7-13 (the known-failure sweep, D462 and
+  D463), LG-11 (the late prices, D469), M7-25 (a stutter, D470), M7-12 (every budget measured, D471 to
+  D473), M7-26 (the pointer after a quick key or Escape, the drawing order, D474 and D475), M7-20 (D483 to
+  D485), M7-21 (D486 to D489), M7-28 (D491 and D492), M7-22 (D503 to D510) and M7-23 (D511).
+- Merged 2026-12-23 at about 23:40 UTC, done in the main session beside M7-24 and M7-27: M7-29 (D515) and
+  the player's own shadow (D513). The Supply Locker, the Lost & Found and the Employee Handbook show
+  photographs of the game's own models: 97 of them, taken once by a booth in the game, 3.0 MB of the 4 MB
+  allowed. The player's shadow is a person's in place of a grey slab. Three other looks for the covered
+  glaze were tried and dropped (D514). `npm run check` passed 11 of 11 (1,158 s). Browser tests run on it:
+  the photographs, the menus' layout, text sizes, languages, the handbook, the finds, the gamepad's focus, a
+  lost picture, the budgets of a frame and the strict shader test on Low and High. Firefox 162.0.2 and
+  Safari's engine (WebKitGTK 2.52.6), tried by hand, take all 97 as well and show them, with nothing in the
+  console. Not measured yet with the booth in the build: the time to play (TECH-053) and the heap over half
+  an hour; both wait for a quiet machine.
 - Done 2026-12-23 at about 22:00 UTC, in the main session: every topping is as light at each of its three
   levels of detail as close by (D512, ART-011 done). The nuts, the rock candy and the gold leaf came out 3
   to 7 L* darker between 8 and 15 m on High, a ring on the ground that went where the player went. A new
@@ -1062,7 +1072,7 @@ the work does not wait for the answer.
   the picture tests of the field, the glaze, the candy, the colour-blind views, the look and the room
   passed. The whole graphics pass so far, measured in software in eleven views against the build before it
   (medians of three rounds): on High 0.57 to 1.12 of the old frame's time, cheaper in four of the eleven.
-  The same run on Low had a busy machine beside it: by the fastest of its three rounds 0.81 to 1.05 in ten
+  The same run on Low had a busy machine beside it: by the fastest of its three rounds 0.81 to 1.07 in ten
   views and 1.24 at the start of a shift, which is to be measured again on a quiet machine.
 - Merged 2026-12-23 at about 21:05 UTC: M7-22 and M7-23 (tiers 5 and 4, D494 to D511), the second two jobs
   of the graphics pass the user asked for. The glaze is thick and wet, with a lip of its own where work
