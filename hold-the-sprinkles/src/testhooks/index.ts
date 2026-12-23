@@ -12,7 +12,7 @@ import { fanEye, newGustPlan, planGust } from '../sim/fan.ts';
 import { DENSITY_LUT, cellPieces } from '../render/worldtex.ts';
 import { inletInReach } from '../sim/inlets.ts';
 import { hashState } from '../sim/digest.ts';
-import { ACH_KEPT, FIND_BURIED, MARK_NONE, MARK_PINNED, SRC_ANTS, SRC_TWEEZERS, TICKET_DONE, neutralInput, type InputFrame, type RailTicket, type Sim, type SimEvent } from '../sim/state.ts';
+import { ACH_KEPT, FIND_BURIED, FIND_OUT, FIND_TAKEN, MARK_NONE, MARK_PINNED, SRC_ANTS, SRC_TWEEZERS, TICKET_DONE, neutralInput, type InputFrame, type RailTicket, type Sim, type SimEvent } from '../sim/state.ts';
 import { COVER } from '../sim/uncover.ts';
 import { findU, findV } from '../sim/finds.ts';
 import { removeBits, tileOriginCell } from '../sim/removal.ts';
@@ -23,7 +23,8 @@ import { passProp } from '../content/pass.ts';
 import { CATALOG } from '../content/catalog.ts';
 import { ACHIEVEMENTS } from '../content/achievements.ts';
 import { TICKETS } from '../content/tickets.ts';
-import { PERKS } from '../content/perks.ts';
+import { PERKS, STAR_SOURCES } from '../content/perks.ts';
+import { FINDS, HAIR_INDEX } from '../content/finds.ts';
 import { starsEarned, starsFree } from '../sim/stars.ts';
 import { ZONES } from '../content/zones.ts';
 import { MOMENTS } from '../content/moments.ts';
@@ -57,7 +58,7 @@ import { Bot } from '../../tools/balance/bot.ts';
 import { Policy } from '../../tools/balance/policies.ts';
 import { discCount, modelDowses, railTool, swapCandidates, ticketInArea, workZoneOf } from '../../tools/balance/bot.ts';
 import { MODELS } from '../../tools/balance/models.ts';
-import { nextPrice } from '../sim/catalog.ts';
+import { nextPrice, refreshDerived } from '../sim/catalog.ts';
 
 export interface TestHooks {
   /** Marker string the production-build test searches for. */
@@ -158,6 +159,12 @@ export interface TestHooks {
   uncoverFind(k: number, by?: 'hand' | 'crew'): void;
   /** Staging only: mark find `k` on the map as if the fork had pinned it, so the fork feels past it. */
   markFind(k: number): void;
+  /**
+   * Staging: find `k`, if it was picked up, lies on the glaze again as if it never had been: unmarked, its stars, its
+   * bonus and (the Hair's) its plaque gone with it. Whether the reference player comes across the Hair hangs on how
+   * its shift went, and any change to the rules or the prices can turn it.
+   */
+  layBack(k: number): void;
   /**
    * The nearest piece of popping candy still in place to (u, v), in a certified
    * zone, whose fuse would pop at least `min` pieces (counted as the rules walk
@@ -968,6 +975,19 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       const sim = need().sim;
       if (!sim.world.finds[k]) throw new Error(`no find ${k}`);
       if (sim.s.findMark[k] === MARK_NONE) sim.s.findMark[k] = MARK_PINNED;
+    },
+    layBack(k) {
+      const sim = need().sim;
+      const s = sim.s;
+      if (!sim.world.finds[k]) throw new Error(`no find ${k}`);
+      if (s.finds[k] !== FIND_TAKEN) return;
+      s.finds[k] = FIND_OUT;
+      s.findMark[k] = MARK_NONE;
+      s.findAt[k] = 0;
+      s.starsBy[STAR_SOURCES.indexOf('find')] -= FINDS[k].stars;
+      if (starsFree(s) < 0) throw new Error(`the stars of find ${k} are spent`);
+      if (k === HAIR_INDEX) s.ach[ACHIEVEMENTS.findIndex((a) => a.when.kind === 'hair')] = 0;
+      refreshDerived(sim);
     },
     findsView(k) {
       const fv = need().parts.renderer.finds;

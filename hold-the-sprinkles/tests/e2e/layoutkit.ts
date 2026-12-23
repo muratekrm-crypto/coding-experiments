@@ -433,11 +433,15 @@ export function smallText(page: Page, root: string, textScale = 100, pseudo = fa
 
 // --- every screen ---------------------------------------------------------------------------------------------
 
-/** Two hours in, a ticket waiting, the Glazier put away, at the Pass: where every screen can be opened. Runs in the page. */
+/**
+ * Two hours in, a ticket waiting, the tweezers in hand, at the Pass: where every screen can be opened. Runs in the
+ * page. The half second is the hand's: the clock is frozen, and the hand changes its tool over the frames drawn.
+ */
 export const AT_THE_PASS = `h.fixture('2h', undefined, { ticket: true });
-  if (!h.command({ t: 'tool', tool: 0 })) throw new Error('could not put the Glazier away');
+  if (!h.command({ t: 'tool', tool: 0 })) throw new Error('could not take the tweezers in hand');
   h.teleport(0, 0.6 / 57);
-  h.overlay('none');`;
+  h.overlay('none');
+  h.advance(0.5, 4);`;
 
 /**
  * The screens over the game, in the order they are opened at the Pass: name (as the hooks open it), and the

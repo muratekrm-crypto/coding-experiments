@@ -209,7 +209,9 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   every entry of `docs/` (`tests/content/readme.test.ts`, D422): a new folder for the gallery takes its line
   in the README's map. *Ran 2026-12-22, merged* (job M7-5; D450): thirteen pictures, and a spec that takes
   them again on request; the six faults they showed are M7-19's (fixed, D453).
-- **M7-6** `npm ci && npm run verify` from a clean clone, and the final report.
+- **M7-6** `npm ci && npm run verify` from a clean clone, and the final report. Before it the screenshot
+  matrix and the gallery are taken again from the final build and looked at; the gallery's Last Call
+  (picture 10) needs a new place to stand first, as nothing is left where it stands now (since M7-13).
 - **M7-15** Three tests the M6 exit's sweep found missing (job M6-25a): a catalog row nearly affordable,
   seen on screen (ECO-020: every other state of a row is in a picture); a held mouse button or key buying
   again, and the locker's page and scroll kept when it is closed and opened (ECO-021: only the pad's A held

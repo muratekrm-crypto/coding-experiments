@@ -284,7 +284,8 @@ test.describe(() => {
     await page.waitForFunction(() => ['granted', 'refused'].includes((window as unknown as { __grant: string }).__grant));
     expect(await page.evaluate(() => (window as unknown as { __grant: string }).__grant), 'the browser granted the late request').toBe('granted');
     await expect.poll(() => page.evaluate(() => document.pointerLockElement === null)).toBe(true);
-    await page.click('.dialog-btn[data-answer="close"]', { timeout: 10_000 });
+    // a click waits for two still frames, and the shell's emulated lock leaves some that take many seconds (D120)
+    await page.click('.dialog-btn[data-answer="close"]', { timeout: 60_000 });
     await expect(dialog(page)).toBeHidden();
     expect(await page.evaluate(() => window.__hts!.mode())).toBe('title');
   });
@@ -348,7 +349,7 @@ test('without storage the title says so, the shift says so, and export still wor
   await page.addInitScript(() => Object.defineProperty(window, 'indexedDB', { configurable: true, get: () => undefined }));
   await openTitle(page);
   expect(await page.evaluate(() => window.__hts!.info.storage)).toBe(false);
-  await expect(page.locator('.title-note:not(.sound)')).toHaveText(EN['title.storageOff']);
+  await expect(page.locator('.title-note.warn')).toHaveText(EN['title.storageOff']);
   await expect(page.locator('[data-key="1:import"]')).toBeDisabled();
   await clockIn(page, '.title-btn.new');
   await expect(page.locator('.hint')).toHaveText(EN['hud.storageOff']);

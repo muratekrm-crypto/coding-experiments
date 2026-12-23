@@ -29,8 +29,12 @@ export const FIXTURES: Readonly<Record<FixtureName, number | 'lastCall' | 'last'
   last: 'last',
 };
 
-/** The 'lastCall' fixture stops once no more than this many sprinkles stand between the count and Last Call. */
-export const LAST_CALL_SHORT = 2000;
+/**
+ * The 'lastCall' fixture stops once no more than this many sprinkles stand between the count and Last Call: some
+ * seconds of the crew's work with the player standing still (about 2,000 a second that late in the shift), so that
+ * what a test stages first does not run into it.
+ */
+export const LAST_CALL_SHORT = 10_000;
 
 /** The longest the 'last' fixture plays before it calls the point unreachable (game seconds). */
 export const LAST_CAP_SECS = 6 * 3600;
@@ -71,6 +75,8 @@ export function buildFixture(name: FixtureName, seed: number = HOUSE_SEED, opts:
           : `fixture 'lastCall': the reference player was still ${s.remaining - lastCallAt(sim)} sprinkles short of Last Call after ${LAST_CAP_SECS / 3600} h of game time`,
       );
     }
+    // a gust the reference called a moment ago would take the count past Last Call within a few frames: it is let go
+    s.gust = null;
   } else if (until === 'last') {
     const cap = LAST_CAP_SECS * 60;
     while (s.remaining > 1 && s.tick < cap) {

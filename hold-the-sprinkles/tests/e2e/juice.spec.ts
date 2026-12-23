@@ -911,6 +911,7 @@ test('no full-screen flash at Last Call and at the bell, reduce flashing off', a
   await page.setViewportSize({ width: W, height: H });
   await stageAt(page, `h.fixture('lastCall');\n h.command({ t: 'tool', tool: 0 });`);
   await hintsDone(page);
+  expect(((await state(page)) as unknown as { lastCall: number }).lastCall, 'Last Call is still to come').toBe(-1);
   const all: Flashes[] = [];
   const run = (code: string): Promise<unknown> => page.evaluate((c) => new Function('h', c)(window.__hts!), code);
   all.push(await measure(page, 'Last Call', W, H, 120, () => run(`h.crewRemove(${LAST_CALL_SHORT + 1});`)));

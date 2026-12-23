@@ -1048,6 +1048,14 @@ the work does not wait for the answer.
   M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461) and M7-13 (the known-failure sweep,
   D462 and D463). Then M7-4b; then M7-14, the final independent review, with its findings fixed; last M7-6,
   `npm ci && npm run verify` from a clean clone and the final report, and the demo.
+- Recorded 2026-12-23 at about 03:27 UTC: the wide browser specs on the tree merged with M7-13 (666fdf0f),
+  26 of the 65 spec files in the main session: 163 tests passed, 2 skip themselves here, 9 failed. None of
+  the nine showed a fault in the game: the tests took for granted what the model player's shift happened to
+  hold, or gave the software-drawn browser too little time. They stage what they need now and pass (D464).
+  So does the test of Last Call and the ending in `feedback.spec.ts`, with two more there that M7-12 found
+  the same way. The other specs run on M7-12's branch, which has made them about ten times faster. On the
+  pictures: Last Call's beacons came to a wall of light where many stand close, and to white on Low; they
+  share their light now (D465). `npm run check`: PASS (11 of 11 steps, 1,201 s).
 - Merged 2026-12-23 at about 00:29 UTC: M7-13 (tier 4, the known-failure sweep, D462 and D463), started the
   evening before at about 21:43. Each of the brief's known ways to go wrong was looked for and has a test
   now that fails when it comes back. Found and fixed: the display never said that an inlet's intake was the
@@ -1056,7 +1064,7 @@ the work does not wait for the answer.
   was away; an old save was called damaged; the page was blank when opened from the disk; a slip stood
   behind the title. `docs/BALANCE.md` shows the rules before this merge until LG-11 writes it again. `npm
   run check` on the merge: PASS (11/11 steps, 749 s; rules 781, content 256, balance 93, sound 68, browser
-  18). The wide browser specs run next, on this tree.
+  18).
 - Merged 2026-12-23 at about 00:20 UTC: M7-10 (tier 3, hot paths and hashes, D457 to D461), started the
   evening before at about 21:02. A frame late in the shift allocates 18 KB of the game's own where it
   allocated 61; nothing kept grows without an end; the whole reference shift, and the production build
@@ -1944,6 +1952,10 @@ the work does not wait for the answer.
   browser specs (7 of 7) and 60 judged balance runs. The main session read all 215 texts, checked that every
   test and file they name exists (one test was misquoted, and is put right), and played 150 whole games more
   to settle WORK-019 (D456).
+- The demo after M7-13, 2026-12-23 at about 00:33 UTC: the preview page updated from 666fdf0f (version
+  1797985998-eb9c; booted locally to the title in English and Turkish and played through the opening shift,
+  no test hooks, no failed request, no error), with the question of the demo before it: which graphics
+  setting the game chose, and whether it runs smoothly.
 
 ### Open problems
 - Two runs of the real-input fifteen with the same code differ by a sprinkle at minute 4 and by up to

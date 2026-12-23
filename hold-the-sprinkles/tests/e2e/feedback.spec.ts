@@ -24,7 +24,7 @@ import { t } from '../../src/i18n/index.ts';
 import { FEEDBACK, FEEDBACK_CAPS, SIGHTS, type NoticeRow, type Sight } from '../../src/content/feedback.ts';
 import { passProp } from '../../src/content/pass.ts';
 import { STAT_DEFAULTS } from '../../src/content/stats.ts';
-import { BOT_TUNING } from '../../src/content/crew.ts';
+import { BOT_TUNING, FLY_TUNING } from '../../src/content/crew.ts';
 import { TOOL_BRUSH, TOOL_RIDE, TOOL_SCRAPER, TOOL_TUNING, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
 import { TRAVEL } from '../../src/content/travel.ts';
 import { MILESTONE_ORDER } from '../../src/sim/stars.ts';
@@ -1005,13 +1005,17 @@ test('the small moments, the fan, popping candy, the finds, the tickets, time aw
 
 GROUPS.end = [
   {
-    how: "the reference shift just short of Last Call (the 'lastCall' fixture), every colony taken up, one colony and the flag set down on finished glaze 3 m from the player; played on until Last Call comes and both move themselves to where work is left",
+    how: "the reference shift just short of Last Call (the 'lastCall' fixture), every colony taken up, one colony and the flag set down on finished glaze 3 m from the player, with no work left in their reach; played on until Last Call comes and both have moved themselves to where work is left",
     rows: ['lastCall', 'colonyMoved', 'flagMoved'],
     act: (p) =>
       inPage(
         p,
         `const ev = () => h.feedback().events;
         const e0 = { ...ev() };
+        if (h.state().lastCall >= 0) throw new Error('Last Call began before the case');
+        const [cu, cv] = fb.idle;
+        if (!h.command({ t: 'place', kind: 'colony', u: cu, v: cv })) throw new Error('the colony was refused');
+        if (!h.command({ t: 'place', kind: 'flag', u: cu - 3 / (${R_MAJOR} + ${R_TUBE} * Math.sin(cv)), v: cv })) throw new Error('the flag was refused');
         const done = () => ['lastCall', 'colonyMoved', 'flagMoved'].every((k) => (ev()[k] ?? 0) > (e0[k] ?? 0));
         for (let i = 0; i < 300 && !done(); i++) h.advance(0.1, 10);
         h.advance(0.5, 10);
@@ -1104,32 +1108,30 @@ test('the end: Last Call, the last one, the silence, the bell, the Hair after: e
   await stage(
     page,
     `h.fixture('lastCall');
+    h.layBack(${HAIR_INDEX});
     h.command({ t: 'tool', tool: ${TOOL_TWEEZERS} });
     while (h.state().colonies.length > 0) if (!h.command({ t: 'pickup', kind: 'colony', index: 0 })) throw new Error('a colony was not taken up');
-    // the finished tile nearest the player, away from the Pass's furniture
+    // the finished tile nearest the player, away from the Pass's furniture and out of the reach of any work left:
+    // a colony and the flag have nothing to do there, so they move themselves at Last Call (the colony before it,
+    // where the reference holds the perk Colonies on the Move)
     const me = h.state().player;
     const all = h.tiles(Array.from({ length: ${TU * TV} }, (_, i) => i));
     const mid = (i) => [((i & ${TU - 1}) * 8 + 4) * ${DU}, -${V_MAX} + ((i >> ${TU_SHIFT}) * 8 + 4) * ${DV}];
-    let best = -1;
-    let bd = 1e9;
+    const far = ([au, av], [bu, bv]) => Math.hypot(Math.atan2(Math.sin(au - bu), Math.cos(au - bu)) * (${R_MAJOR} + ${R_TUBE} * Math.sin((av + bv) / 2)), (av - bv) * ${R_TUBE});
+    const work = [];
+    const done = [];
     for (let i = 0; i < all.length; i++) {
-      if (all[i][1] === 0 || all[i][0] !== 0) continue;
-      const [u, v] = mid(i);
-      const d = Math.hypot(Math.atan2(Math.sin(u - me.u), Math.cos(u - me.u)) * ${R_MAJOR}, (v - me.v) * ${R_TUBE});
-      if (d > 12 && d < bd) {
-        bd = d;
-        best = i;
-      }
+      if (all[i][1] === 0) continue;
+      const at = mid(i);
+      if (all[i][0] > 0) work.push(at);
+      else done.push([far(at, [me.u, me.v]), at]);
     }
-    if (best < 0) throw new Error('no finished tile');
-    const [cu, cv] = mid(best);
-    const ring = ${R_MAJOR} + ${R_TUBE} * Math.sin(cv);
-    if (!h.command({ t: 'place', kind: 'colony', u: cu, v: cv })) throw new Error('the colony was refused');
-    h.teleport(cu + 3 / ring, cv);
+    const idle = done.sort((a, b) => a[0] - b[0]).find(([d, at]) => d > 12 && work.every((x) => far(at, x) > ${FLY_TUNING.flagRange + 6}));
+    if (!idle) throw new Error('no finished tile out of the reach of work');
+    const [cu, cv] = (fb.idle = idle[1]);
+    h.teleport(cu + 3 / (${R_MAJOR} + ${R_TUBE} * Math.sin(cv)), cv);
     h.lookAt(cu, cv);
-    h.advance(0.2, 10);
-    if (!h.command({ t: 'place', kind: 'flag', u: cu - 3 / ring, v: cv })) throw new Error('the flag was refused');
-    h.advance(0.5, 10);`,
+    h.advance(0.2, 10);`,
     { keys: true },
   );
   await runCases(page, 'end');
@@ -1161,7 +1163,10 @@ test('caps at late-game rates, sight and sound together (the 4h fixture: the cre
       h.grant(${priceMc(CATALOG[CATALOG_INDEX.get('fan.unlock')!], 1)});
       if (!h.command({ t: 'buy', item: 'fan.unlock' })) throw new Error('no Fan Remote at four hours');
     }
-    h.advance(1, 10);`,
+    h.advance(1, 10);
+    // the reference may have called a gust of its own a moment before: on until the fan is cool
+    for (let i = 0; i < 300 && (h.state().fan.going || h.state().fan.cd > 0); i++) h.advance(0.5, 4, { noDraw: true });
+    if (h.state().fan.cd > 0) throw new Error('the fan did not cool down');`,
     { keys: true },
   );
   await expect.poll(() => page.evaluate(() => window.__hts!.audio().state)).toBe('running');
@@ -1457,6 +1462,8 @@ test('confetti: two zones finished together and a third while the papers fall ma
 
 /** The wipes' window of the 4h test. */
 interface WipeRun {
+  /** The zone finished in the window. */
+  zone: number;
   fed: number;
   frames: number;
   most: Record<string, number>;
@@ -1509,10 +1516,34 @@ function countersFrom(inlets: readonly (readonly [number, number, number])[], u:
 
 test("the 4h fixture: the crew finishing 60 tiles a second around the player (wipes six tiles across, eight sheens), then sixteen inlets near the chute (eight counters, the chute's and the nearest) and the late-game pour (six pieces a frame, the stream as wide as the rate, its sights and sounds)", async ({ page }) => {
   test.setTimeout(400_000);
-  await stage(page, `h.fixture('4h'); h.advance(1, 10);`, { keys: true });
+  await stage(
+    page,
+    `h.fixture('4h');
+    // a zone down to its last tiles, whatever the reference left open: of the certified ones, the one with the
+    // fewest, finished here but for the three with the most sprinkles on them
+    const all = h.tiles(Array.from({ length: ${TU * TV} }, (_, i) => i));
+    const open = {};
+    for (let i = 0; i < all.length; i++) if (all[i][1] > 0 && all[i][2] === 0 && all[i][4] === 1) (open[all[i][3]] ??= []).push(i);
+    const [left, ...rest] = Object.values(open).sort((a, b) => a.length - b.length);
+    if (rest.length === 0) throw new Error('one zone with open tiles, or none, at four hours');
+    left.sort((a, b) => all[b][0] - all[a][0]);
+    for (const t of left.slice(3)) h.thinTile(0, t, 'crew');
+    fb.zone = all[left[0]][3];
+    // and the player where the other zones' open tiles lie thick: where the reference works, unless it is on its way
+    const work = rest.flat().map((i) => [((i & ${TU - 1}) * 8 + 4) * ${DU}, -${V_MAX} + ((i >> ${TU_SHIFT}) * 8 + 4) * ${DV}]);
+    const about = (u, v) => work.reduce((n, [a, b]) => n + (Math.hypot(Math.atan2(Math.sin(a - u), Math.cos(a - u)) * ${R_MAJOR}, (b - v) * ${R_TUBE}) < 30 ? 1 : 0), 0);
+    const me = h.state().player;
+    if (about(me.u, me.v) < 220) {
+      const spots = work.filter((_, i) => i % 40 === 0).map(([u, v]) => [about(u, v), u, v]).sort((a, b) => b[0] - a[0]);
+      h.teleport(spots[0][1], spots[0][2]);
+    }
+    h.advance(1, 10);
+    for (let i = 0; i < 80 && h.feedback().sheens.now.waiting > 0; i++) h.advance(0.25, 10);`,
+    { keys: true },
+  );
   await expect.poll(() => page.evaluate(() => window.__hts!.audio().state)).toBe('running');
   // the wipes: two open tiles within 30 m finished by the crew every frame for a second and a half (through the
-  // rules: the hooks' tile thinning, credited to the ants), and zone 8's last tiles a third of a second in (its
+  // rules: the hooks' tile thinning, credited to the ants), and that zone's last tiles a third of a second in (its
   // wipe rolls over the zone in a slot of its own, its confetti falls); then on until no wipe waits for a slot
   const w = (await inPage(
     page,
@@ -1521,18 +1552,18 @@ test("the 4h fixture: the crew finishing 60 tiles a second around the player (wi
     const mid = (i) => [((i & ${TU - 1}) * 8 + 4) * ${DU}, -${V_MAX} + ((i >> ${TU_SHIFT}) * 8 + 4) * ${DV}];
     const all = h.tiles(Array.from({ length: ${TU * TV} }, (_, i) => i));
     const near = [];
-    const z8 = [];
+    const last3 = [];
     for (let i = 0; i < all.length; i++) {
       if (all[i][1] === 0 || all[i][2] !== 0 || all[i][4] !== 1) continue;
-      if (all[i][3] === 8) {
-        z8.push(i);
+      if (all[i][3] === fb.zone) {
+        last3.push(i);
         continue;
       }
       const [u, v] = mid(i);
       if (Math.hypot(Math.atan2(Math.sin(u - me.u), Math.cos(u - me.u)) * ${R_MAJOR}, (v - me.v) * ${R_TUBE}) < 30) near.push(i);
     }
     if (near.length < 200) throw new Error('only ' + near.length + ' open tiles within 30 m at four hours');
-    if (z8.length === 0 || z8.length > 4) throw new Error('zone 8 has ' + z8.length + ' open tiles at four hours');
+    if (last3.length === 0) throw new Error('zone ' + fb.zone + ' was finished before the window');
     let seed = 12345;
     for (let i = near.length - 1; i > 0; i--) {
       seed = (seed * 1103515245 + 12345) & 0x7fffffff;
@@ -1548,7 +1579,7 @@ test("the 4h fixture: the crew finishing 60 tiles a second around the player (wi
     let frames = 0;
     for (let i = 0; i < 165; i++) {
       if (i < 45) for (let n = 0; n < 2; n++) h.thinTile(0, near[fed++], 'crew');
-      if (i === 10) for (const t of z8) h.thinTile(0, t, 'crew');
+      if (i === 10) for (const t of last3) h.thinTile(0, t, 'crew');
       h.advance(1 / 30, 30);
       frames++;
       const f = h.feedback();
@@ -1565,6 +1596,7 @@ test("the 4h fixture: the crew finishing 60 tiles a second around the player (wi
     const f = last;
     const minus = (x, y) => Object.fromEntries(Object.keys(x).filter((k) => typeof x[k] === 'number').map((k) => [k, x[k] - (y[k] ?? 0)]));
     return {
+      zone: fb.zone,
       fed,
       frames,
       most,
@@ -1581,15 +1613,15 @@ test("the 4h fixture: the crew finishing 60 tiles a second around the player (wi
   )) as WipeRun;
   const nz = (o: Record<string, number>): string => list(Object.fromEntries(Object.entries(o).filter(([, v]) => v !== 0)));
   console.log(
-    `[feedback] 4h wipes: ${w.fed} tiles within 30 m finished by the crew in ${(45 / 30).toFixed(1)} s (and zone 8's last), ${w.tiles} tiles finished in all over ${(w.frames / 30).toFixed(2)} s; ` +
+    `[feedback] 4h wipes: ${w.fed} tiles within 30 m finished by the crew in ${(45 / 30).toFixed(1)} s (and zone ${w.zone}'s last), ${w.tiles} tiles finished in all over ${(w.frames / 30).toFixed(2)} s; ` +
       `most in a frame ${nz(w.most)}; sheens ${nz(w.sheens)}; wipe sights ${w.wipes}; pieces cut short ${nz(w.cut) || 'none'}; sounds dropped ${w.dropped}`,
   );
   expect(w.fed).toBe(90);
-  expect(w.zones, 'zone 8 finished').toBe(1);
-  // every merged wipe within six tiles each way, and the sheens within their eight, zone 8's roll among them
+  expect(w.zones, 'the zone finished').toBe(1);
+  // every merged wipe within six tiles each way, and the sheens within their eight, the zone's roll among them
   expect(w.most.span, "a merged wipe's tiles across").toBeLessThanOrEqual(FEEDBACK_CAPS.wipeSpan);
   expect(w.most.sheens, 'sheens at once').toBeLessThanOrEqual(FEEDBACK_CAPS.sheens);
-  expect(w.sheens.zone, "zone 8's wipe").toBe(1);
+  expect(w.sheens.zone, "the zone's wipe").toBe(1);
   // past the slots the tiles joined a wipe or waited, and every finished tile's wipe started (or it lay beyond
   // 40 m): none dropped
   expect(w.sheens.merged, 'tiles merged into a wipe').toBeGreaterThan(0);
@@ -1602,10 +1634,10 @@ test("the 4h fixture: the crew finishing 60 tiles a second around the player (wi
   expect(w.most.leaps, 'leaping pieces a frame').toBeLessThanOrEqual(FEEDBACK_CAPS.leapsPerFrame);
   expect(w.leapOver, 'tiles past the leap queue').toBe(0);
   for (const [pool, n] of Object.entries(w.cut)) if (pool !== 'gustFull' && pool !== 'blastFull') expect(n, `pieces of the ${pool} pool cut short`).toBe(0);
-  expect(w.most.confetti, "zone 8's confetti").toBeGreaterThan(0);
+  expect(w.most.confetti, "the zone's confetti").toBeGreaterThan(0);
   expect(w.most.confetti).toBeLessThanOrEqual(FEEDBACK_CAPS.confetti);
   expect(w.sounds.shimmer ?? 0, 'the tiles above four a second: one shimmer').toBeGreaterThan(0);
-  expect(w.sounds.jingle ?? 0, "zone 8's jingle").toBe(1);
+  expect(w.sounds.jingle ?? 0, "the zone's jingle").toBe(1);
   expect(w.dropped, 'sounds dropped').toBe(0);
 
   // the inlets: the sixteen besides the chute moved (moving is free, D42) into a grid of four by four beside the

@@ -2,17 +2,18 @@
 // map's list of what is left, nearest first, which the map marks every one of,
 // and the tiles that get a beacon, every one of them too, both read from the
 // rules' own tile counts; nothing before Last Call, and nothing once only the
-// protected sprinkle is left. And the stragglers' glow's slow swell
+// protected sprinkle is left. Beacons that stand in a crowd share their light.
+// And the stragglers' glow's slow swell
 // (src/render/straggler.ts), which the browser test reads at its faintest and
 // at its fullest.
 
 import { describe, expect, it } from 'vitest';
 import { CATALOG, CERT_ITEM, catalogIndex } from '../../src/content/catalog.ts';
-import { GU_SHIFT, TILES, surfDist, tileCenterU, tileCenterV } from '../../src/sim/geom.ts';
+import { GU_SHIFT, TILES, TU, TV, surfDist, tileCenterU, tileCenterV } from '../../src/sim/geom.ts';
 import { SRC_ANTS, lastCallAt, neutralInput, removeBits, step, sweepTile, type Sim } from '../../src/sim/index.ts';
 import { tileOriginCell } from '../../src/sim/removal.ts';
 import type { InstancedBufferGeometry, RawShaderMaterial } from 'three';
-import { Beacons, MAX_BEACONS, beaconTiles } from '../../src/render/beacons.ts';
+import { Beacons, CROWD_FULL, CROWD_REACH, MAX_BEACONS, beaconShares, beaconTiles } from '../../src/render/beacons.ts';
 import { STRAGGLER_PERIOD, STRAGGLER_SWELL, stragglerPhase, stragglerSwell } from '../../src/render/straggler.ts';
 import { glowShareOf, tileGlows } from '../../src/render/worldtex.ts';
 import { leftList } from '../../src/ui/lastcalldata.ts';
@@ -126,7 +127,10 @@ describe('Last Call on screen', () => {
     expect(b.count).toBe(open.length);
     expect(geo.instanceCount).toBe(open.length);
     expect(b.mesh.visible).toBe(true);
-    expect(Array.from((geo.getAttribute('iTile').array as Float32Array).subarray(0, open.length))).toEqual(open);
+    // each instance holds its tile and its share of the light: one tile in forty is no crowd, so all of it
+    const drawn = Array.from((geo.getAttribute('iTile').array as Float32Array).subarray(0, 2 * open.length));
+    expect(drawn.filter((_, i) => i % 2 === 0)).toEqual(open);
+    expect(drawn.filter((_, i) => i % 2 === 1)).toEqual(open.map(() => 1));
     const pulse = (b.mesh.material as RawShaderMaterial).uniforms.uBeamPulse;
     expect(pulse.value).toBe(0);
     b.update(sim, 1, false);
@@ -140,6 +144,43 @@ describe('Last Call on screen', () => {
     expect(L.rows.every((r, i) => i === 0 || r.dist >= L.rows[i - 1].dist)).toBe(true);
     // nearest first means nearest: the first row is as near as any tile left
     for (const t of open) expect(surfDist(p.u, p.v, tileCenterU(t), tileCenterV(t))).toBeGreaterThanOrEqual(L.rows[0].dist);
+  });
+
+  it('lets the beacons of a crowd share the light of sixteen, and leaves a few on their own at full strength', () => {
+    expect([CROWD_REACH, CROWD_FULL]).toEqual([4, 16]);
+    const at = (tu: number, tv: number): number => tv * TU + ((tu + TU) % TU);
+    const block = (tu: number, tv: number, w: number, h: number): number[] => Array.from({ length: w * h }, (_, i) => at(tu + (i % w), tv + Math.floor(i / w)));
+    /** The beacons in the square round tile t, counted one by one: the rows close round the ring and end at the glaze's edges. */
+    const crowd = (set: ReadonlySet<number>, t: number): number => {
+      let n = 0;
+      for (let tv = Math.max(0, Math.floor(t / TU) - CROWD_REACH); tv <= Math.min(TV - 1, Math.floor(t / TU) + CROWD_REACH); tv++)
+        for (let d = -CROWD_REACH; d <= CROWD_REACH; d++) if (set.has(at((t % TU) + d, tv))) n++;
+      return n;
+    };
+    const share = (tiles: readonly number[], t: number): number => beaconShares(tiles, [])[tiles.indexOf(t)];
+    expect(beaconShares([], [])).toEqual([]);
+    expect(share([at(100, 60)], at(100, 60))).toBe(1);
+    // sixteen together all stand at full strength; in the middle of a field each has its part among the 81 of its square
+    expect(beaconShares(block(40, 30, 4, 4), [])).toEqual(Array(16).fill(1));
+    const field = block(300, 20, 40, 30);
+    expect(share(field, at(320, 35))).toBeCloseTo(16 / 81, 6);
+    expect(share(field, at(300, 20))).toBeCloseTo(16 / 25, 6);
+    // a field across the ring's seam is one field; the glaze's two edges are no neighbours
+    expect(share(block(-4, 60, 9, 9), at(0, 64))).toBeCloseTo(16 / 81, 6);
+    expect(share([...block(10, 0, 9, 1), ...block(10, TV - 1, 9, 1)], at(14, 0))).toBe(1);
+    // over tiles strewn thick and thin round the whole donut, the count is the plain one
+    let r = 7;
+    const strewn: number[] = [];
+    for (let t = 0; t < TILES; t++) {
+      r = (r * 1103515245 + 12345) % 2147483648;
+      if (r / 2147483648 < ((t >> 4) % 7) / 7) strewn.push(t);
+    }
+    const set = new Set(strewn);
+    const shares = beaconShares(strewn, []);
+    expect(shares).toHaveLength(strewn.length);
+    for (let i = 0; i < strewn.length; i += 53) expect(shares[i]).toBeCloseTo(Math.min(1, CROWD_FULL / crowd(set, strewn[i])), 6);
+    expect(Math.min(...shares)).toBeLessThan(0.4);
+    expect(Math.max(...shares)).toBe(1);
   });
 
   it('swells the stragglers’ glow by a quarter every 2.8 s of display time, faintest at phase 0 and fullest at a half, and holds it at full strength with reduced flashing', () => {

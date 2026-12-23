@@ -118,7 +118,9 @@ test('while the ending plays nothing is offered to be put down, and Interact put
 
 test('the ending: the bell rung, the hand takes the plate, the last ticket, the receipt with the credits rolling; Escape, the Time Clock, the Hair after', async ({ page }) => {
   test.setTimeout(240_000);
-  await begin(page, LAST_ONE);
+  // the Hair still out there, whatever the reference player came across: the card is four stars
+  await begin(page, `${LAST_ONE}
+    h.layBack(${HAIR_INDEX});`);
 
   // at the bell, Interact says what it will do; the call to ring it is up from before
   await expect(page.locator('.hud-prompt')).toContainText(t('hud.bellEnd', { key: '' }).trim());
@@ -126,16 +128,14 @@ test('the ending: the bell rung, the hand takes the plate, the last ticket, the 
   const before = await state(page);
   expect(before.endTick).toBe(-1);
   expect(before.review).toBe(0);
-  // the reference shift never comes across the Hair (Last Call does not point to it), so the card is four stars
-  const hairOut = before.finds[HAIR_INDEX] !== 2;
-  expect(hairOut).toBe(true);
+  expect(before.finds[HAIR_INDEX]).toBe(1);
 
   await page.keyboard.press('KeyE');
   await tick(page, 0.1);
   const rung = await state(page);
   expect(rung.endTick).toBeGreaterThan(0);
   expect(rung.ending).toBeGreaterThan(0);
-  expect(rung.review).toBe(hairOut ? 4 : 5);
+  expect(rung.review).toBe(4);
   // the call to ring the bell is done with
   await expect(page.locator('.hint.show')).toHaveCount(0);
 
@@ -184,7 +184,7 @@ test('the ending: the bell rung, the hand takes the plate, the last ticket, the 
   await expect(page.locator('#ending-title')).toHaveText(t('receipt.title'));
   await expect(paper).toContainText(t('receipt.stamp'));
   await expect(paper.locator('.receipt-row', { hasText: t('receipt.removed') }).locator('.receipt-value')).toHaveText(TOTAL_SPRINKLES.toLocaleString('en-US'));
-  await expect(paper.locator('.receipt-star:not(.off)')).toHaveCount(hairOut ? 4 : 5);
+  await expect(paper.locator('.receipt-star:not(.off)')).toHaveCount(4);
   await expect(paper).toContainText(t('credits.maker'));
   await expect(paper.locator('.receipt-graph-line')).toHaveCount(1);
 

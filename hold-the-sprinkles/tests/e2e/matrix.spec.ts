@@ -48,6 +48,23 @@ const frames = (page: Page, secs = 0.5, fps = 4): Promise<void> => page.evaluate
 /** The world drawn once, as it stands. */
 const draw = (page: Page): Promise<void> => page.evaluate(() => window.__hts!.draw());
 
+/**
+ * The window at another size, and the page told of it. The page hears of its size in a frame of its own (the resize event), and the
+ * game then gives its canvas the new size, which empties it: a picture drawn before that is wiped, and with the clock frozen no other
+ * follows it.
+ */
+async function windowAt(page: Page, width: number, height: number): Promise<void> {
+  const is = page.viewportSize();
+  if (is?.width === width && is.height === height) return;
+  await page.evaluate(() => {
+    const w = window as Window & { __heard?: boolean };
+    w.__heard = false;
+    window.addEventListener('resize', () => (w.__heard = true), { once: true });
+  });
+  await page.setViewportSize({ width, height });
+  await page.waitForFunction(() => (window as Window & { __heard?: boolean }).__heard === true);
+}
+
 /** Transitions shown where they were going (a player sees them a moment later). */
 const finish = (page: Page): Promise<void> =>
   page.evaluate(() => {
@@ -157,6 +174,18 @@ async function titleWithShift(page: Page): Promise<void> {
   await page.waitForFunction(() => window.__hts!.mode() === 'title' && window.__hts!.cards()[0]?.state === 'ok');
   await page.evaluate(() => document.fonts.ready.then(() => undefined));
   await frames(page, 0.5);
+}
+
+/**
+ * An inlet to put down, for the placement's cell: the one placed last is taken up again. Whether the two-hour shift
+ * has a permit to spare hangs on how its player fared, and any change to the rules or the prices can turn it.
+ */
+async function sparePermit(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    const h = window.__hts!;
+    const index = h.inletsAt().map(([, , kind]) => kind).lastIndexOf(1);
+    if (!h.command({ t: 'pickup', kind: 'inlet', index })) throw new Error('no placed inlet to take up');
+  });
 }
 
 /** Frames enough for what was just done on the title (a dialog's promise, a screen's opening) to show. */
@@ -339,6 +368,7 @@ test.describe('the screenshot matrix: every screen and every fixture moment, at 
       await page.addInitScript(plugInPad);
       await page.setViewportSize({ width: w, height: h });
       await staged(page, AT_THE_PASS);
+      await sparePermit(page);
       const m = new Matrix(page, `play ${w}x${h}`);
       for (const device of ['kbm', 'pad'] as const) {
         if (device === 'pad') {
@@ -364,7 +394,7 @@ test.describe('the screenshot matrix: every screen and every fixture moment, at 
       const words = hudWords(lang);
       const m = new Matrix(page, `hud ${lang}`);
       for (const [w, h] of MATRIX) {
-        await page.setViewportSize({ width: w, height: h });
+        await windowAt(page, w, h);
         await afterFullHud(page);
         await fullHud(page, words, false);
         await draw(page);
@@ -379,10 +409,14 @@ test.describe('the screenshot matrix: every screen and every fixture moment, at 
   for (const f of FIXTURE_CELLS) {
     test(`the fixture moment '${f}' at every size`, async ({ page }) => {
       test.setTimeout(1_500_000);
-      await staged(page, `h.fixture(${JSON.stringify(f)}); h.overlay('none');`);
+      // (short of Last Call the shift looks as it did at four hours: on into it, with its banner and its beacons)
+      const on = `for (let i = 0; i < 300 && h.state().lastCall < 0; i++) h.advance(0.1, 10, { drawEvery: 1000 });
+        if (h.state().lastCall < 0) throw new Error('Last Call did not begin in 30 seconds of play');
+        h.advance(1, 10);`;
+      await staged(page, `h.fixture(${JSON.stringify(f)}); h.overlay('none'); ${f === 'lastCall' ? on : ''}`);
       const m = new Matrix(page, `fixture ${f}`);
       for (const [w, h] of MATRIX) {
-        await page.setViewportSize({ width: w, height: h });
+        await windowAt(page, w, h);
         for (const lang of MATRIX_LANGS) {
           await setLang(page, lang);
           await frames(page, 0.25);
@@ -402,7 +436,7 @@ test.describe('the screenshot matrix: every screen and every fixture moment, at 
     expect(await page.evaluate(() => window.__hts!.openScreen())).toBe('ending');
     const m = new Matrix(page, 'ending');
     for (const [w, h] of MATRIX) {
-      await page.setViewportSize({ width: w, height: h });
+      await windowAt(page, w, h);
       for (const lang of MATRIX_LANGS) {
         await setLang(page, lang);
         await page.evaluate(() => {

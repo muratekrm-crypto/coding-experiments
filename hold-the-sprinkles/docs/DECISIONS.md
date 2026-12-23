@@ -2418,7 +2418,7 @@ Numbered, newest last. One or two sentences of reasoning each.
 - **D169. Last Call on screen (M5, task M5c).**
   - *Beacons* (`src/render/beacons.ts`). From Last Call until only the protected sprinkle is left, every
     unfinished tile with anything left gets a soft column of light standing up from its middle: at most
-    512 of them, the nearest (every one of them since D204), looked at again every quarter second. Each column is drawn additively and
+    512 of them, the nearest (every one of them since D204), looked at again every quarter second. Each column is drawn additively (laid over the view since D465) and
     never into depth, so the donut's body hides those beyond it. Its foot is 0.2 m wide, and past 36 m
     it widens so that it stays a few pixels across. Between 10 m and 4 m from the camera it fades out,
     because there the patch itself is in plain view. With reduced flashing it does not pulse.
@@ -3328,7 +3328,8 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected.* A bigger fixed limit (still a number the tables do not give); positions computed on the CPU
     for every tile (1.8 MB, trigonometry and a sort each rescan); every ring every frame.
   - *Left.* From inside a dense field the beacons read as a bright wall, as they did with 512; whether a
-    row still reads as a row of columns (D169) is for the art pass (M6). At whole-placemat zoom the marks
+    row still reads as a row of columns (D169) was left to the art pass (M6; done in D465). At
+    whole-placemat zoom the marks
     of neighbouring tiles merge into one patch; zooming in separates them.
 - **D205. Only the tweezers take the last sprinkle, and the game says so (M5, job M5-7d; review B, finding
   4; supersedes D171's "Under the reticle the prompt reads 'Pluck the last one'").**
@@ -7527,3 +7528,49 @@ Numbered, newest last. One or two sentences of reasoning each.
     *Rejected:* beginning it at the return, which left idle crew standing for the rest of the absence.
   - These change the balance a little: `docs/BALANCE.md` still shows the rules before them, and job LG-11
     fits the late prices on the new ones and writes the report again (D456).
+- **D464. A browser test that starts from the model player's shift stages what it needs (M7; the wide run of
+  the browser specs on the tree merged with M7-13).**
+  - *Why.* The fixtures ('2h', '4h', 'lastCall', 'last' and the rest) are the reference player's shift,
+    played anew from the rules and prices of the day. So every change to those moves what a fixture holds,
+    and a test that takes some of it for granted fails, or passes without looking. After M7-13 several did;
+    the game was right each time.
+  - *The Hair.* The reference comes across it on the house seed now (at 3:07:48 of the shift), and two tests
+    expected four stars from the review because it never had. A test hook lays a find back on the glaze
+    (`layBack`).
+  - *Last Call* began 0.05 s after the 'lastCall' fixture, while a test was still setting its scene: the
+    reference had called a gust a moment before. The fixture stops 10,000 sprinkles short now (2,000 before)
+    and lets such a gust go; with the player standing still Last Call comes after 4.3 s. The test that no
+    flash fills the screen at Last Call had passed without seeing it begin; it asks first now that Last Call
+    is still to come.
+  - *The rest.* A test at four hours waits until the fan has cooled from the reference's own gust, and makes
+    the zone with three tiles left that it finishes; a picture at the Pass has no spare inlet permit whose
+    prompt would cover it, and gives the hand time to change its tool; a flag that should move itself is set
+    where no work is in reach; the matrix, with the clock frozen, waits until the page has heard of a new
+    window size before it draws (the canvas is emptied then, and one picture in eighteen had no world in
+    it).
+  - *The rule.* A test makes what it needs, or stops with a sentence that says what is missing. *Rejected:*
+    fixtures from a recorded shift (they are there to follow the rules); new expected values after each
+    change to the prices.
+- **D465. Last Call's beacons share their light where they stand close together (M7; settles what D204 left
+  open, and replaces "drawn additively" in D169).**
+  - *Why.* Each column added its light to what was behind it. Seen end on, a few hundred of them came to a
+    wall, and on the Low preset, which draws straight to the screen, to plain white over half the picture.
+    D204 left this to the art pass, which never took it up; the matrix's picture of Last Call showed it once
+    its fixture played on into Last Call.
+  - *Laid over, not added.* Every column is mixed over the view in one colour, the stragglers' gold, so
+    their order does not matter and however many stand one behind the other they come to gold. Low mixes in
+    the screen's own units, where the same share looks darker, so there it is raised (to the power 0.75):
+    the two presets look alike.
+  - *Shared.* A beacon counts those in the 9 by 9 tiles round it, about 18 m by 15 m. Up to 16 stand at full
+    strength; more share the light of 16, stand lower (7 m instead of 16 in the thickest crowd) and are not
+    widened far off. So a field is a curtain of fine columns with the patch and the room behind it in view,
+    a narrow strip keeps most of its light, and the last few on their own are the bright ones.
+  - *Cost.* 8 bytes for each beacon instead of 4 (512 KB for every tile there is), still one draw call, and
+    less of the screen drawn over. The count goes by rows and then across them: 0.3 ms, four times a second,
+    at 478 and at 1,825 patches.
+  - *Looked at* on Low and High: the reference's Last Call from the Glazier (478 patches), four zones of
+    thinned tiles seen from the next (1,825), and the last 38 patches. `tests/rules/lastcalldata.test.ts`
+    holds the shares.
+  - *Rejected:* a limit on their number (every unfinished tile has its beacon, D204); fainter columns
+    throughout (the last few are what they are for); counting along the line of sight (it changes with every
+    step).
