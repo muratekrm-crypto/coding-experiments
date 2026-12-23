@@ -9,11 +9,11 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 export const MAT = { paint: 0, metal: 1, concrete: 2, glass: 3, tile: 4, glow: 5 };
 
 export class Builder {
-  constructor() { this.p = []; this.n = []; this.c = []; this.k = []; this.pt = 0; this.t = { p: [], o: [], c: [] }; this.m = 0; this.col = [0.6, 0.6, 0.6]; this.flood = 0; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.k = []; this.pt = 0; this.t = { p: [], o: [], c: [] }; this.m = 0; this.col = [0.6, 0.6, 0.6]; this.flood = 0; this.tint = false; }   // tint: parts that take the colour of their instance
   color(hex, mat = 0, flood = 0) { this.col = typeof hex === 'number' ? [(hex >> 16 & 255) / 255, (hex >> 8 & 255) / 255, (hex & 255) / 255] : hex; this.m = mat; this.flood = flood; return this; }
   tri(a, b, c, na, nb, nc) {
     if (!na) { na = V().subVectors(b, a).cross(V().subVectors(c, a)); const l = na.length(); if (l < 1e-9) return this; na.multiplyScalar(1 / l); nb = nc = na; }
-    for (const [q, n] of [[a, na], [b, nb], [c, nc]]) { this.p.push(q.x, q.y, q.z); this.n.push(n.x, n.y, n.z); this.c.push(this.col[0], this.col[1], this.col[2], (this.m + this.flood * 8) / 255); this.k.push(this.pt); } return this;
+    for (const [q, n] of [[a, na], [b, nb], [c, nc]]) { this.p.push(q.x, q.y, q.z); this.n.push(n.x, n.y, n.z); this.c.push(this.col[0], this.col[1], this.col[2], (this.m + this.flood * 8 + (this.tint ? 128 : 0)) / 255); this.k.push(this.pt); } return this;
   }
   part(i) { this.pt = i; return this; } // moving part the next triangles belong to
   quad(a, b, c, d) { return this.tri(a, b, c).tri(a, c, d); }
@@ -32,7 +32,7 @@ export class Builder {
   }
   tube(p, q, r, sides = 5) {
     const d = V().subVectors(q, p).normalize(), a = Math.abs(d.y) < 0.95 ? V(0, 1, 0) : V(1, 0, 0), x = V().crossVectors(d, a).normalize(), y = V().crossVectors(x, d), T = this.t, dir = []; for (let i = 0; i < sides; i++) { const k = i / sides * 2 * Math.PI; dir.push(V().addScaledVector(x, Math.cos(k)).addScaledVector(y, Math.sin(k))); }
-    const put = (o, i) => { T.p.push(o.x, o.y, o.z); T.o.push(dir[i].x, dir[i].y, dir[i].z, r); T.c.push(this.col[0], this.col[1], this.col[2], (this.m + this.flood * 8) / 255); };
+    const put = (o, i) => { T.p.push(o.x, o.y, o.z); T.o.push(dir[i].x, dir[i].y, dir[i].z, r); T.c.push(this.col[0], this.col[1], this.col[2], (this.m + this.flood * 8 + (this.tint ? 128 : 0)) / 255); };
     for (let i = 0; i < sides; i++) { const j = (i + 1) % sides; put(p, i); put(q, i); put(q, j); put(p, i); put(q, j); put(p, j); } return this;
   }
   // surface of revolution about a vertical axis; profile = [[radius, y], ...] bottom to top
@@ -75,16 +75,33 @@ in vec3 position; in vec4 color; uniform mat4 modelMatrix,viewMatrix,projectionM
 #ifdef INST
 in vec4 aInst;
 #endif
+#ifdef SIZE
+in vec4 aSize; // width, height, length, colour 5-5-5
+#endif
 out vec3 vRel,vN,vL; out vec4 vC; flat out float vM; out float vA;
 void main(){
   vA=1.;
 #ifdef INST
-  float is=sin(aInst.w),ic=cos(aInst.w); mat3 im=mat3(ic,0.,-is,0.,1.,0.,is,0.,ic); vec4 r=modelMatrix*vec4(im*position+aInst.xyz,1.); mat3 nm=mat3(modelMatrix)*im;
+  float is=sin(aInst.w),ic=cos(aInst.w); mat3 im=mat3(ic,0.,-is,0.,1.,0.,is,0.,ic); vec3 q=position;
+#ifdef SIZE
+  q*=aSize.xyz;
+#endif
+  vec4 r=modelMatrix*vec4(im*q+aInst.xyz,1.); mat3 nm=mat3(modelMatrix)*im;
 #else
   vec4 r=modelMatrix*vec4(position,1.); mat3 nm=mat3(modelMatrix);
 #endif
-  ${thin ? `vec3 o=nm*aOff.xyz; float px=length(r.xyz)*uThinK, R=max(aOff.w,px); vA=clamp(aOff.w/R*1.35,0.,1.); r.xyz+=o*R; vN=o;` : 'vN=nm*normal.xyz;'}
-  vRel=r.xyz; vL=position; vC=color; float m=floor(color.a*255.+.5); vM=m;
+  ${thin ? `vec3 o=nm*aOff.xyz; float px=length(r.xyz)*uThinK, R=max(aOff.w,px); vA=clamp(aOff.w/R*1.35,0.,1.); r.xyz+=o*R; vN=o;` : `
+#ifdef SIZE
+  vN=nm*(normal.xyz/aSize.xyz);
+#else
+  vN=nm*normal.xyz;
+#endif
+`}
+  vRel=r.xyz; vL=position; vC=color; float m=floor(color.a*255.+.5); if(m>127.){ m-=128.;
+#ifdef SIZE
+  vC.rgb*=vec3(floor(aSize.w/1024.),mod(floor(aSize.w/32.),32.),mod(aSize.w,32.))/31.;
+#endif
+  } vM=m;
 #ifdef SHADOW
   gl_Position=projectionMatrix*viewMatrix*vec4(vRel,1.);
 #else
@@ -107,10 +124,12 @@ void main(){
   if(vA<fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))) discard;
 #endif
 }`;
+export const STRUCT_FRAG = SURFACE + FRAG;
 export function structMaterials(q) {
   const u = env({ uRes: U.uRes, uThinK: U.uThinK, uFlood: { value: 1 } }), S = { SHADOW: 1 };
-  const M = (thin, sh, inst) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: u, vertexShader: VERT(thin), fragmentShader: sh ? DEPTH_FRAG : SURFACE + FRAG, defines: { ...(sh ? S : thin && !q.samples ? { DITHER: 1 } : {}), ...(inst ? { INST: 1 } : {}) }, side: THREE.DoubleSide, alphaToCoverage: thin && !sh && q.samples > 0 });
-  const o = { solid: M(false, false), solidS: M(false, true), thin: M(true, false), thinS: M(true, true) }; o.solid.side = THREE.FrontSide; o.inst = M(false, false, true); o.instS = M(false, true, true); return o;
+  const M = (thin, sh, inst, size) => new THREE.RawShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: u, vertexShader: VERT(thin), fragmentShader: sh ? DEPTH_FRAG : SURFACE + FRAG, defines: { ...(sh ? S : thin && !q.samples ? { DITHER: 1 } : {}), ...(inst ? { INST: 1 } : {}), ...(size ? { SIZE: 1 } : {}) }, side: THREE.DoubleSide, alphaToCoverage: thin && !sh && q.samples > 0 });
+  const o = { solid: M(false, false), solidS: M(false, true), thin: M(true, false), thinS: M(true, true) }; o.solid.side = THREE.FrontSide; o.inst = M(false, false, true); o.instS = M(false, true, true); o.thinI = M(true, false, true); o.thinIS = M(true, true, true);
+  o.solidZ = M(false, false, true, true); o.solidZS = M(false, true, true, true); o.thinZ = M(true, false, true, true); o.thinZS = M(true, true, true, true); return o;
 }
 
 // Static structures keep a double-precision origin and are placed relative to the camera every frame.
@@ -119,6 +138,12 @@ export class Structures {
   add(b, x, y, z, { far = 40000, shadow = true, minCascade = 1 } = {}) {
     const list = shadow ? [] : null, g = b.build(this.mats, list), it = { g, x, y, z, far, shadows: [], r: 0 }; for (const c of g.children) it.r = Math.max(it.r, c.geometry.boundingSphere.center.length() + c.geometry.boundingSphere.radius);
     this.e.scene.add(g); if (list) for (const c of this.e.shadows.c) { if (c.i < minCascade) continue; const s = new THREE.Group(); for (const m of list) s.add(new THREE.Mesh(m.geometry, m.material)); c.scene.add(s); it.shadows[c.i] = s; } this.items.push(it); return it;
+  }
+  // the same thing in many places: [x, y, z, heading], all within a few kilometres
+  addMany(b, list, { far = 40000, shadow = true, minCascade = 1 } = {}) {
+    const n = list.length, cx = list.reduce((a, q) => a + q[0], 0) / n, cz = list.reduce((a, q) => a + q[2], 0) / n, at = new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap(q => [q[0] - cx, q[1], q[2] - cz, q[3]])), 4), src = b.build(this.mats), g = new THREE.Group(), it = { g, x: cx, y: 0, z: cz, far, shadows: [], r: 0 }, reach = Math.max(...list.map(q => Math.hypot(q[0] - cx, q[2] - cz)));
+    const cast = []; for (const c of src.children) { const o = new THREE.InstancedBufferGeometry(); for (const k in c.geometry.attributes) o.setAttribute(k, c.geometry.attributes[k]); o.setAttribute('aInst', at); const s = c.geometry.boundingSphere; it.r = reach + s.center.length() + s.radius; o.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, s.center.y, 0), it.r); const thin = c.material === this.mats.thin, m = new THREE.Mesh(o, thin ? this.mats.thinI : this.mats.inst); m.renderOrder = thin ? 6 : 1; g.add(m); cast.push(new THREE.Mesh(o, thin ? this.mats.thinIS : this.mats.instS)); }
+    this.e.scene.add(g); if (shadow) for (const c of this.e.shadows.c) { if (c.i < minCascade) continue; const s = new THREE.Group(); for (const m of cast) s.add(new THREE.Mesh(m.geometry, m.material)); c.scene.add(s); it.shadows[c.i] = s; } this.items.push(it); return it;
   }
   update(dt, cam) { for (const i of this.items) { i.g.position.set(i.x - cam.x, i.y - cam.y, i.z - cam.z); i.g.visible = i.g.position.lengthSq() < (i.far + i.r) ** 2; } }
   shadow(c, fr, cam) { for (const i of this.items) { const s = i.shadows[c.i]; if (s) { s.position.set(i.x - cam.x, i.y - cam.y, i.z - cam.z); s.quaternion.copy(i.g.quaternion); s.visible = s.position.length() < c.R * 2 + i.r; } } }

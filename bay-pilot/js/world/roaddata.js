@@ -12,7 +12,7 @@ export function decodeRoads(u8, ground, share = 1) {
     if (bridge) continue; let run = R() * gap[cls], side = 1; const w = link ? 5 : f & 8 ? half[cls] * 0.9 : half[cls];
     for (let j = 0; j + 3 < pts.length; j += 2) {
       const ax = pts[j], az = pts[j + 1], dx = pts[j + 2] - ax, dz = pts[j + 3] - az, L = Math.hypot(dx, dz) || 1e-6; let s = run;
-      for (; s < L; s += gap[cls]) { const t = s / L, lx = ax + dx * t - dz / L * w * side, lz = az + dz * t + dx / L * w * side; side = -side; const cx = Math.floor(lx / C), cz = Math.floor(lz / C), key = cx + ',' + cz; let c = cells.get(key); if (!c) cells.set(key, c = []); c.push([lx, lz]);
+      for (; s < L; s += gap[cls]) { const t = s / L, lx = ax + dx * t - dz / L * w * side, lz = az + dz * t + dx / L * w * side; side = -side; const cx = Math.floor(lx / C), cz = Math.floor(lz / C), key = cx + ',' + cz; let c = cells.get(key); if (!c) cells.set(key, c = []); c.push([lx, lz, Math.atan2(-dz * -side, dx * -side)]);
         const gx = (lx - GLOW.x) / GLOW.size * GLOW.n - 0.5, gz = (lz - GLOW.z) / GLOW.size * GLOW.n - 0.5, ix = Math.floor(gx), iz = Math.floor(gz), u = gx - ix, v = gz - iz; if (ix >= 0 && iz >= 0 && ix < GLOW.n - 1 && iz < GLOW.n - 1) { const o = iz * GLOW.n + ix, e = cls < 2 ? 1.5 : 1; glow[o] += e * (1 - u) * (1 - v); glow[o + 1] += e * u * (1 - v); glow[o + GLOW.n] += e * (1 - u) * v; glow[o + GLOW.n + 1] += e * u * v; } }
       run = s - L;
     }
@@ -20,7 +20,7 @@ export function decodeRoads(u8, ground, share = 1) {
   const out = [], transfer = [];
   for (const [key, list] of cells) {
     for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
-    const m = Math.ceil(list.length * share), pos = new Float32Array(m * 3); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < m; i++) { const [x, z] = list[i]; pos[i * 3] = x; pos[i * 3 + 1] = Math.max(ground(x, z), 0) + 9; pos[i * 3 + 2] = z; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } out.push({ pos, box: [x0, z0, x1, z1] }); transfer.push(pos.buffer);
+    const m = Math.ceil(list.length * share), pos = new Float32Array(m * 3), dir = new Float32Array(m); let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (let i = 0; i < m; i++) { const [x, z, a] = list[i]; dir[i] = a; pos[i * 3] = x; pos[i * 3 + 1] = Math.max(ground(x, z), 0) + 9; pos[i * 3 + 2] = z; x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); } out.push({ pos, dir, box: [x0, z0, x1, z1] }); transfer.push(pos.buffer, dir.buffer);
   }
   const g8 = new Uint8Array(GLOW.n * GLOW.n); for (let i = 0; i < g8.length; i++) g8[i] = Math.min(255, glow[i] * 21);
   // flat driving paths: [flag, count, x, y, z, ...] keeps the transfer cheap

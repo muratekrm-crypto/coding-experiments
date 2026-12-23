@@ -96,11 +96,11 @@ export class Terrain {
           if(land<.999){ float shore=(1.-im.a/.63)*60.; col=shadeWater(vRel,w,V,dist,shore,im.rgb,sh,dx,dy); }
           if(land>.001){
             vec3 alb=photo(im.rgb); float lum=dot(im.rgb,vec3(.3,.59,.11));
-            float grn=clamp((im.g-max(im.r,im.b))*14.+.25,0.,1.); vec3 nd=N; float town=smoothstep(.03,.20,texture(tGlow,(w+24576.)/57344.).r); vec3 wide=photo(clipTex(w,max(abs(dx),vec2(4.,0.)),max(abs(dy),vec2(0.,4.))).rgb);
-            if(town>0.&&dist<2600.){ // yards and lots: lift the shadows that other houses threw in the photo
-              vec3 av=photo(clipTex(w,vec2(18.,0.),vec2(0.,18.)).rgb); float la=dot(av,vec3(.3,.59,.11)),l=dot(alb,vec3(.3,.59,.11))/max(la,.02); alb=mix(alb,mix(alb,av,.35)*clamp(.62/max(l,.12),1.,3.),town*smoothstep(.75,.45,l)*.8); }
-            vec2 lq=(w+24576.)/57344.; vec4 made=max(abs(lq.x-.5),abs(lq.y-.5))<.5?texture(tLand,lq):vec4(0.); alb=ground(alb,w,uCam.y+vRel.y,dx,dy,nd,town,made); float wetRoad; alb=street(alb,wide,w,dx,dy,nd,N,wetRoad,town,made);
-            float ndl=max(dot(nd,uSunDir),0.); vec3 lit=alb*(uSunCol/PI*ndl*sh+skyIrr(nd)*mix(1.,.86,grn));
+            float grn=clamp((im.g-max(im.r,im.b))*14.+.25,0.,1.); vec3 nd=N; float town=smoothstep(.03,.20,texture(tGlow,(w+24576.)/57344.).r); vec3 wide=photo(clipTex(w,max(abs(dx),vec2(4.,0.)),max(abs(dy),vec2(0.,4.))).rgb); vec2 lq=(w+24576.)/57344.; vec4 made=max(abs(lq.x-.5),abs(lq.y-.5))<.5?texture(tLand,lq):vec4(0.); float open=max(town,smoothstep(.45,.8,made.r));
+            if(open>0.&&dist<2600.){ // yards and lots: lift the shadows that other houses threw in the photo
+              vec3 av=photo(clipTex(w,vec2(18.,0.),vec2(0.,18.)).rgb); float la=dot(av,vec3(.3,.59,.11)),l=dot(alb,vec3(.3,.59,.11))/max(la,.02); alb=mix(alb,mix(alb,av,.35)*clamp(.62/max(l,.12),1.,3.),open*smoothstep(.75,.45,l)*.8); }
+            alb=ground(alb,w,uCam.y+vRel.y,dx,dy,nd,town,made); float wetRoad; alb=street(alb,wide,w,dx,dy,nd,N,wetRoad,town,made);
+            float ndl=max(dot(nd,uSunDir),0.); vec3 lit=alb*(uSunCol/PI*(ndl*sh+max(uSunDir.y,0.)*.055*open*vec3(1.,.95,.88))+skyIrr(nd)*mix(1.,.86,grn));
             if(uNight>0.){ vec2 q=(w+24576.)/57344.; float g=texture(tGlow,q).r; float road=smoothstep(.32,.05,abs(lum-.17)/.35)*(1.-grn*.7); lit+=alb*vec3(1.,.70,.40)*g*uNight*mix(.05,.16,road); }
             if(uWet>0.){ float f=(pow(1.-max(V.y,0.),5.)*.45+.03)*smoothstep(.985,.999,N.y)*exp(-dist/1800.); lit=mix(lit*mix(1.,.75,uWet),skyMir(reflect(-V,normalize(mix(N,vec3(0.,1.,0.),.9)))),f*uWet); }
             if(uLL[0].w>0.){ vec3 L=uLL[0].xyz-(uCam+vRel); float q=length(L); L/=q; float cone=smoothstep(.93,.985,dot(-L,uLL[1].xyz)); lit+=alb*vec3(1.,.93,.8)*uLL[0].w*cone*max(dot(nd,L),0.)/(q*q); }

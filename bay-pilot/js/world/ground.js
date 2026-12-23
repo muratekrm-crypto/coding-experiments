@@ -36,7 +36,7 @@ vec4 gnd(float k,vec2 p,vec2 dx,vec2 dy){ vec4 c=textureGrad(tGnd,vec3(p,k),dx,d
 vec3 ground(vec3 c,vec2 w,float y,vec2 dx,vec2 dy,inout vec3 n,float town,vec4 m){
   float fp=sqrt(length(dx)*length(dy)+1e-6),k=smoothstep(1.7,.30,fp)*uGnd; if(uGnd<=0.) return c;
   float mx=max(c.r,max(c.g,c.b)),green=smoothstep(.02,.15,(c.g-max(c.r,c.b))/max(mx,1e-3)),paved=smoothstep(.30,.70,m.r),mown=smoothstep(.35,.75,m.g)*(1.-paved),sandy=smoothstep(.3,.7,m.b)*(1.-green),sc=max(1.-town*.8,m.a)*(1.-paved)*(1.-mown*.95)*(1.-sandy*.9);
-  c=mix(c,dot(c,vec3(.3,.59,.11))*vec3(1.03,1.,.95),max(paved,town*.4)*.6*(1.-green)); // yards of concrete, not of sand
+  c=mix(c,dot(c,vec3(.3,.59,.11))*vec3(1.03,1.,.95),max(paved*.85,town*.24)*(1.-green*(1.-paved))); // yards of concrete, not of sand
   // slopes further away: the same scrub, laid out larger, so a hillside keeps its grain
   if(fp>.35&&fp<9.){ float l=dot(c,vec3(.3,.59,.11)),v=smoothstep(.16,.36,1.-min(c.r,min(c.g,c.b))/max(mx,1e-3))*(1.-smoothstep(.12,.25,(c.g-max(c.r,c.b))/max(mx,1e-3)))*sc*smoothstep(.35,1.,fp)*smoothstep(9.,4.,fp); if(v>.01){ mat2 R=mat2(.94,.34,-.34,.94); vec2 q=R*w/67.; vec4 s=gnd(G_SCRUB,q,R*dx/67.,R*dy/67.); float cv=smoothstep(.30,.06,l),h=smoothstep(1.05-cv,.93-cv*.9,s.g); c*=mix(1.,mix(.66,1.22,h)*mix(1.,s.r,.6),v*.75); n=normalize(n+vec3(s.b,0.,s.a)*v*.35); } }
   if(k<=0.) return c;

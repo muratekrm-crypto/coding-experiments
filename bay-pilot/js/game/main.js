@@ -19,7 +19,7 @@ import { load } from '../core/net.js';
 import { Tuner, choose } from '../core/quality.js';
 
 const $ = id => document.getElementById(id), wait = ms => new Promise(r => setTimeout(r, ms)), nextFrame = () => new Promise(requestAnimationFrame);
-const HITS = [[0, 0, -2.3], [0, 0.6, 5], [-5.3, 0.95, 0], [5.3, 0.95, 0], [0, 0.9, 0]], CRASH = { bina: 'Binaya çarptın', 'köprü': 'Köprüye çarptın', gemi: 'Gemiye çarptın', 'yolcu uçağı': 'Yolcu uçağına çarptın' };
+const HITS = [[0, 0, -2.3], [0, 0.6, 5], [-5.3, 0.95, 0], [5.3, 0.95, 0], [0, 0.9, 0]], CRASH = { bina: 'Binaya çarptın', 'köprü': 'Köprüye çarptın', gemi: 'Gemiye çarptın', 'yolcu uçağı': 'Yolcu uçağına çarptın', 'vinç': 'Liman vincine çarptın', direk: 'Direğe çarptın', hat: 'Elektrik hattına takıldın', tank: 'Tanka çarptın' };
 const nf = new Intl.NumberFormat('tr-TR'), Q1 = new THREE.Quaternion();
 
 class Game {

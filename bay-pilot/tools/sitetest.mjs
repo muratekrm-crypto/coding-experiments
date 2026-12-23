@@ -1,0 +1,12 @@
+// runs the game's own decoder on the site file outside the browser: node sitetest.mjs file.png
+import fs from 'fs'; const P = '/home/user/coding-experiments/bay-pilot/', { unpackPNG, decodeHeights } = await import(P + 'js/core/pack.js'), { decodeSite, KIND } = await import(P + 'js/world/sitedata.js');
+const ix = JSON.parse(fs.readFileSync(P + 'data/index.json')), ab = f => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); }, dem = {};
+for (const k of ['hi', 'core']) { const g = ix.dem[k]; dem[k] = { ...g, data: decodeHeights(await unpackPNG(ab(P + `data/dem/${k}.png`)), g.w, g.h) }; }
+const at = (g, x, z) => { const fx = (x - g.x0) / g.s, fz = (z - g.z0) / g.s, i0 = Math.floor(fx), j0 = Math.floor(fz); if (i0 < 0 || j0 < 0 || i0 >= g.w - 1 || j0 >= g.h - 1) return NaN; const i = j0 * g.w + i0, d = g.data, u = fx - i0, v = fz - j0; return ((d[i] * (1 - u) + d[i + 1] * u) * (1 - v) + (d[i + g.w] * (1 - u) + d[i + g.w + 1] * u) * v - 100) * g.q; };
+export const ground = (x, z) => { for (const k of ['hi', 'core']) { const h = at(dem[k], x, z); if (h === h) return h; } return 0; };
+const t = performance.now(), r = decodeSite(await unpackPNG(ab(process.argv[2])), ground); console.log('ms', Math.round(performance.now() - t));
+const fin = a => { for (const v of a) if (!Number.isFinite(v)) return false; return true; };
+console.log('stacks', r.stacks.data.length / 8, 'chunks', r.stacks.chunks.length / 4, fin(r.stacks.data)); console.log('cranes', r.cranes.length / 4, 'ships', r.ships.length / 6); console.log('things', r.things.data.length / 8, fin(r.things.data)); console.log('spans', r.spans.data.length / 13, fin(r.spans.data)); console.log('boats', r.boats.data.length / 6, fin(r.boats.data));
+console.log('decks', r.decks.length, 'triangles', r.decks.reduce((a, d) => a + d.i.length / 3, 0), r.decks.every(d => fin(d.p) && d.i.every(i => i < d.p.length / 3)));
+const H = [[], [], [], [], []]; for (const d of r.decks) for (let i = 0; i < d.p.length / 3; i++) if (d.n[i * 4 + 1] === 127) H[d.n[i * 4 + 3]].push(d.p[i * 3 + 1]); H.forEach((h, k) => { h.sort((a, b) => a - b); console.log('kind', k, h.length, [0, .1, .5, .9, 1].map(q => h[Math.min(h.length - 1, Math.floor(q * h.length))]?.toFixed(1)).join(' ')); });
+console.log('ground under SF piers', [[2700, -1500], [2300, -2300], [1000, -3150], [2900, -600], [3000, 900]].map(q => ground(...q).toFixed(1)).join(' '));

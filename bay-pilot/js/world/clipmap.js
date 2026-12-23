@@ -164,7 +164,7 @@ export class Clipmap {
 export const CLIP_GLSL = /* glsl */`
 uniform sampler2DArray tClip; uniform vec4 uClip;
 // the photo as surface colour: takes the bright veil of a printed photo out, so that asphalt is dark and concrete light
-vec3 photo(vec3 c){ float l=dot(c,vec3(.3,.59,.11)),s=1.-min(c.r,min(c.g,c.b))/max(max(c.r,max(c.g,c.b)),1e-3); return mix(vec3(l),c,mix(1.18,.72,smoothstep(.28,.72,s)))*vec3(.90,.89,.91)*mix(.46,.78,smoothstep(.05,.62,l)); }
+vec3 photo(vec3 c){ float l=dot(c,vec3(.3,.59,.11)),s=1.-min(c.r,min(c.g,c.b))/max(max(c.r,max(c.g,c.b)),1e-3); return mix(vec3(l),c,mix(1.18,.72,smoothstep(.28,.72,s))*mix(.45,1.,smoothstep(.004,.05,l)))*vec3(.90,.89,.91)*mix(.46,.78,smoothstep(.05,.62,l)); }
 vec4 clipTex(vec2 w,vec2 dx,vec2 dy){
   dx*=.8; dy*=.8; // a little finer than the rule book, the picture is sharpened anyway
   vec2 q=abs(w-uCam.xz); float m=max(q.x,q.y)/uClip.x, l=ceil(max(0.,log2(max(m,1e-4)))), s=uClip.y*exp2(-l);

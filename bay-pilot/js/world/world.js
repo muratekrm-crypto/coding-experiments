@@ -8,6 +8,7 @@ import { Airports } from './airport.js';
 import { Trees } from './trees.js';
 import { Cars, Boats, Jets } from './traffic.js';
 import { Parked } from './parked.js';
+import { Site } from './site.js';
 import { Clouds } from '../render/clouds.js';
 import { GLOW } from './roaddata.js';
 import { abs } from '../core/worker.js';
@@ -20,12 +21,12 @@ export async function buildWorld(engine, step = () => { }) {
   const S = w.structures = e.add(new Structures(e)), list = []; w.lights = e.add(new Lights(e));
   w.bridges = buildBridges(e, S, list, br, ground); step('Köprüler'); await 0;
   buildLandmarks(S, ground, list); w.lights.add(list); step('Simge yapılar');
-  w.airports = e.add(new Airports(e, ap, ground, S, w.lights)); step('Havaalanları'); w.trees = e.add(new Trees(e)); e.clouds = w.clouds = new Clouds(e); w.cars = e.add(new Cars(e, w)); w.parked = e.add(new Parked(e, w)); w.boats = e.add(new Boats(e, w)); w.jets = e.add(new Jets(e, w)); step('Trafik');
+  w.airports = e.add(new Airports(e, ap, ground, S, w.lights)); step('Havaalanları'); w.trees = e.add(new Trees(e)); e.clouds = w.clouds = new Clouds(e); w.cars = e.add(new Cars(e, w)); w.parked = e.add(new Parked(e, w)); w.boats = e.add(new Boats(e, w)); w.jets = e.add(new Jets(e, w)); w.site = e.add(new Site(e, w)); step('Trafik');
   // surface under a point: bridge deck if above it, else ground or water
   w.surface = (x, z, y = 1e9) => { const g = ground(x, z), d = w.bridges.deck(x, z); return d !== null && y > d - 3 ? Math.max(d, g) : g; };
-  w.hit = (x, y, z) => { const g = ground(x, z); for (const [a, b, r0, r1, h] of SOLIDS) { const q = y - ground(a, b); if (q < h && (x - a) ** 2 + (z - b) ** 2 < (r0 + (r1 - r0) * Math.max(0, q) / h) ** 2) return 'bina'; } if (w.bridges.hit(x, y, z)) return 'köprü'; if (w.boats.hit(x, y, z)) return 'gemi'; if (w.jets.hit(x, y, z)) return 'yolcu uçağı'; if (y - g < 340 && e.city.topAt(x, z, y) > y) return 'bina'; return null; };
+  w.hit = (x, y, z) => { const g = ground(x, z); for (const [a, b, r0, r1, h] of SOLIDS) { const q = y - ground(a, b); if (q < h && (x - a) ** 2 + (z - b) ** 2 < (r0 + (r1 - r0) * Math.max(0, q) / h) ** 2) return 'bina'; } if (w.bridges.hit(x, y, z)) return 'köprü'; if (w.boats.hit(x, y, z)) return 'gemi'; if (w.jets.hit(x, y, z)) return 'yolcu uçağı'; const s = w.site.hit(x, y, z); if (s) return s; if (y - g < 340 && e.city.topAt(x, z, y) > y) return 'bina'; return null; };
   const roads = e.worker.run('roads', { url: abs('data/roads.png'), share: 1 }).then(r => {
-    w.lights.streets(r.cells); const t = new THREE.DataTexture(r.glow, GLOW.n, GLOW.n, THREE.RedFormat); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.unpackAlignment = 1; t.needsUpdate = true; U.tGlow.value = t; w.paths = r.paths; step('Yollar');
+    w.lights.streets(r.cells); w.lampCells = r.cells; const t = new THREE.DataTexture(r.glow, GLOW.n, GLOW.n, THREE.RedFormat); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.unpackAlignment = 1; t.needsUpdate = true; U.tGlow.value = t; w.paths = r.paths; step('Yollar');
   }).catch(err => console.warn('roads', err));   // no street lights or cars then
   w.roadsReady = roads; return w;
 }
