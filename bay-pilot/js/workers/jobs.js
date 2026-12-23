@@ -8,6 +8,7 @@ import { decodeRoads } from '../world/roaddata.js';
 import { decodeStreets } from '../world/streetdata.js';
 import { buildHouses } from '../world/housework.js';
 import { decodeSite } from '../world/sitedata.js';
+import { decodeRaised } from '../world/raiseddata.js';
 
 const get = async url => (await load(url)).arrayBuffer();
 const dem = {};
@@ -21,6 +22,7 @@ export const jobs = {
   async roads({ url, share }) { const r = decodeRoads(await unpackPNG(await get(url)), ground, share); return [r, r.transfer]; },
   async streets({ url, fx, fz }) { const r = decodeStreets(await unpackPNG(await get(url)), fx, fz); return [r, r.transfer]; },
   async site({ url }) { const r = decodeSite(await unpackPNG(await get(url)), ground); return [r, r.transfer]; },
+  async raised({ url }) { const r = decodeRaised(await unpackPNG(await get(url)), ground); return [r, r.transfer]; },
   async houses(a) { const r = buildHouses(a, ground); return [r, [r.P.buffer, r.N.buffer, r.Q.buffer, r.M.buffer]]; },
   async bytes({ url }) { const b = await unpackPNG(await get(url)); return [{ data: b }, [b.buffer]]; },
 };

@@ -19,7 +19,7 @@ export class Shadows {
     this.x = new THREE.Vector3(); this.y = new THREE.Vector3(); this.z = new THREE.Vector3(); this.p = new THREE.Vector3(); this.m = new THREE.Matrix4(); this.t = new THREE.Matrix4();
   }
   resize(res, every = this.every) {
-    this.every = every; if (res === this.res) return; this.res = res; this.n = 0; if (this.target) { this.target.depthTexture.dispose(); this.target.dispose(); }
+    this.every = every; if (res === this.res) return; this.res = res; this.n = 0; this.fresh = true; if (this.target) { this.target.depthTexture.dispose(); this.target.dispose(); }
     const d = new THREE.DepthTexture(res * 2, res * 2, this.rev ? THREE.FloatType : THREE.UnsignedIntType); d.minFilter = d.magFilter = THREE.LinearFilter; d.compareFunction = this.rev ? THREE.GreaterEqualCompare : THREE.LessEqualCompare;
     this.target = new THREE.WebGLRenderTarget(res * 2, res * 2, { format: THREE.RedFormat, type: THREE.UnsignedByteType, depthTexture: d, depthBuffer: true, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
     U.tShadow.value = d; U.uShadowRes.value = res * 2; U.uShadowTexel.value.fromArray(this.radii.map(r => 2 * r / res));
@@ -27,7 +27,7 @@ export class Shadows {
   // prepare(view) lets each world system choose what it draws into a cascade
   update(cam, fwd, prepare, focus) {
     const r = this.r, sun = U.uSunDir.value, on = U.uSunCol.value.x + U.uSunCol.value.y > 0.004 && sun.y > 0.012; this.n++;
-    U.uShadowOn.value = on ? 1 : 0; if (!on) return;
+    U.uShadowOn.value = on ? 1 : 0; if (this.fresh) { r.setRenderTarget(this.target); r.clear(true, true, false); r.setRenderTarget(null); this.fresh = false; } if (!on) return;   // a map made at night must exist too, or nothing at all is drawn
     this.z.copy(sun); this.x.set(0, 1, 0).cross(this.z); if (this.x.lengthSq() < 1e-4) this.x.set(1, 0, 0); this.x.normalize(); this.y.crossVectors(this.z, this.x);
     for (const c of this.c) {
       if (!c.on) { U.uShadowTexel.value.setComponent(c.i, 0); continue; }

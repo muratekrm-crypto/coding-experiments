@@ -40,6 +40,7 @@ export class Lights {
     const m = new THREE.Points(g, this.mat); m.frustumCulled = false; m.renderOrder = 10; this.e.over.add(m); const s = { m, n: p.length / 3, g }; this.sets.push(s); return s;
   }
   // street lamps from the worker, one set per cell so distant cells can thin out
+  more(cells) { const s = this.cells || []; this.streets(cells); this.cells = [...s, ...this.cells]; }
   streets(cells) {
     this.cells = cells.map(q => { const n = q.pos.length / 3, c = new Uint8Array(n * 4), a = new Float32Array(n * 4), d = new Float32Array(n * 4); for (let i = 0; i < n; i++) { const r = Math.abs(Math.sin(q.pos[i * 3] * 12.9898 + q.pos[i * 3 + 2] * 78.233) * 43758.5453) % 1; c.set(r < 0.42 ? [255, 176, 92, 255] : r < 0.9 ? [255, 214, 165, 255] : [225, 236, 255, 255], i * 4); a.set([0.36 + 0.5 * ((r * 7) % 1), 0, 0, 0.3], i * 4); d[i * 4 + 3] = -2; } const s = this.raw(q.pos, c, a, d); s.box = q.box; s.street = true; return s; });
   }
