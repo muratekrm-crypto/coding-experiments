@@ -52,10 +52,10 @@
 | 0.05 | 4 | Renderer core | doing |
 | 0.06 | 4 | Engine sound | doing |
 | 0.07 | 3 | Walk, look, lean in | done |
-| 0.08a | 4 | Corner: Keklik outside | todo |
-| 0.08b | 4 | Corner: engine front and bay | todo |
+| 0.08a | 4 | Corner: Keklik outside | doing |
+| 0.08b | 4 | Corner: engine front and bay | doing |
 | 0.08c | 3 | Corner: the room | todo |
-| 0.08d | 4 | Corner: Sabri and your hand | todo |
+| 0.08d | 4 | Corner: Sabri and your hand | doing |
 | 0.09a | 4 | Look A: puppet film | todo |
 | 0.09b | 4 | Look B: printed poster | todo |
 | 0.09c | 4 | Look C: painted chunky | todo |
