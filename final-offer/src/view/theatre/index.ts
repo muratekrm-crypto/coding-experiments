@@ -1,0 +1,10 @@
+/** The theatre for scenes. `docs/theatre-howto.md` shows how to use it. */
+export { createTheatre, type Spot, type Theatre, type TheatreOptions } from './theatre.ts'
+export type { Audience } from './audience.ts'
+export type { Counter } from './counter.ts'
+export type { Door } from './door.ts'
+export { FocusFilter, focusPull, type FocusPull } from './focus.ts'
+export type { Hides, Skin, SkinOptions } from './hides.ts'
+export type { Lighting, LightMood } from './lighting.ts'
+export { tileLabel, type Runner } from './runner.ts'
+export * as place from './place.ts'
