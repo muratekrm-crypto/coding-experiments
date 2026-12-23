@@ -160,6 +160,62 @@ const drawings = {
     { d: loop('-38,-12! -36,-34 -18,-52 0,-54 18,-52 36,-34 38,-12!'), dye, rows: [{ d: curve('-28,-22 0,-28 28,-22'), gap: 9, r: 2.6, shape: 'drop' }], lines: [{ d: curve('-26,-32 -18,-42 -8,-46'), w: 1.8 }] },
     { d: poly('-46,-12 46,-12 42,0 -42,0'), dye: 'walnut', rows: [{ d: 'M-34,-6L34,-6', gap: 8.5, r: 1.5 }] },
   ],
+
+  // ---- The Crowd, shop signs
+
+  /** Handbell, mouth down; the hand goes round 0,0. */
+  handbell: (dye = 'saffron') => [
+    { d: limb([[0, -30, 7], [0, -8, 9], [0, 22, 6]]), dye: 'walnut', lines: [{ d: 'M-8,-22L8,-22', w: 1.8 }, { d: 'M-6,14L6,14', w: 1.8 }] },
+    { d: limb([[4, 70, 3], [12, 100, 3.4], [15, 112, 10]]), dye: 'walnut', ink: 3.4 },
+    {
+      d: loop('-13,22! 0,17 13,22! 26,34 30,58 36,80 52,94! 50,104! 0,109 -50,104! -52,94! -36,80 -30,58 -26,34'),
+      dye,
+      patches: [{ d: loop('-60,76! 0,82 60,76! 60,91! 0,97 -60,91!'), dye: 'madder', ink: 2.2 }],
+      rows: [{ d: curve('-36,85 0,90 36,85'), gap: 10, r: 2.8, shape: 'diamond' }, { d: curve('-25,60 0,64 25,60'), gap: 10, r: [3, 4.4, 3], shape: 'drop' }, { d: curve('-19,36 0,39 19,36'), gap: 7.6, r: 1.7 }],
+      lines: [{ d: curve('-20,30 -23,46 -24,54'), w: 2 }],
+    },
+  ],
+  /** Tailor's scissors, half open, points toward +x; the screw is at 0,0 and the rings lie round -62,±20. */
+  scissors: (dye = 'saffron') => [-1, 1].flatMap((s): Sheet[] => [
+    {
+      d: `${loop(`8,${-7 * s} -12,${-10 * s} -28,${2 * s} -34,${10 * s}! -42,${3 * s} -62,${3 * s} -82,${12 * s} -86,${26 * s} -76,${38 * s} -56,${39 * s} -40,${28 * s} -24,${13 * s} 6,${7 * s}`)}${loop(`-46,${14 * s} -62,${12 * s} -75,${19 * s} -75,${28 * s} -60,${31 * s} -47,${24 * s}`)}`,
+      dye, rows: [{ d: curve(`-38,${24 * s} -26,${8 * s} -12,${0}`), gap: 7.4, r: 1.6 }],
+    },
+    { d: loop(`-10,${-8 * s}! 6,${-14 * s} 40,${-19 * s} 88,${-27 * s}! 60,${-9 * s} 26,${3 * s} 4,${9 * s}!`), dye: 'steam', lines: [{ d: curve(`14,${-6 * s} 44,${-13 * s} 74,${-22 * s}`), w: 1.6 }] },
+    ...(s > 0 ? [{ d: oval(0, 0, 7), dye: 'madder', ink: 3, holes: [{ x: 0, y: 0, r: 3, shape: 'slit', turn: 40 }] }] satisfies Sheet[] : []),
+  ]),
+  /** Auctioneer's hammer: the hand holds it at 0,0, the head is at 104,0 and strikes downwards. */
+  gavel: (dye = 'walnut') => [
+    { d: limb([[-26, 0, 8], [10, 0, 6.4], [50, 1, 5.4], [96, 0, 7]]), dye: 'copper', lines: [{ d: 'M62,-6L62,6', w: 1.8 }, { d: 'M69,-6L69,6', w: 1.8 }] },
+    {
+      d: loop('78,-50! 130,-50! 134,-34 124,-26! 124,26! 134,34 130,50! 78,50! 74,34 84,26! 84,-26! 74,-34'),
+      dye,
+      patches: [{ d: loop('60,-26! 150,-26! 150,-13! 60,-13!'), dye: 'saffron', ink: 2.2 }, { d: loop('60,13! 150,13! 150,26! 60,26!'), dye: 'saffron', ink: 2.2 }],
+      rows: [{ d: 'M90,-19.5L118,-19.5', gap: 7, r: 1.5 }, { d: 'M90,19.5L118,19.5', gap: 7, r: 1.5 }],
+      holes: [{ x: 104, y: 0, r: 8, shape: 'star' }],
+      lines: [{ d: 'M80,-38L128,-38', w: 1.8 }, { d: 'M80,38L128,38', w: 1.8 }],
+    },
+  ],
+  /** Listening horn: the narrow end is at 0,0, the wide mouth opens at 150,0. */
+  horn: (dye = 'saffron') => [
+    {
+      d: loop('-10,-8! 6,-7 30,-9 66,-14 100,-26 128,-46 148,-66! 160,-40 163,0 160,40 148,66! 128,46 100,26 66,14 30,9 6,7 -10,8!'),
+      dye,
+      patches: [{ d: loop('56,-40! 70,-40! 73,0 70,40! 56,40! 59,0'), dye: 'turquoise', ink: 2.2 }],
+      rows: [{ d: curve('64,-10 66,0 64,10'), gap: 6.6, r: 1.9, shape: 'diamond' }, { d: curve('92,-22 97,0 92,22'), gap: 10, r: [3, 4, 3], shape: 'drop', turn: 90 }],
+      lines: [{ d: 'M24,-8L24,8', w: 2 }, { d: 'M32,-8L32,8', w: 2 }, { d: curve('106,-22 122,-34 134,-46'), w: 2 }],
+    },
+    { d: oval(150, 0, 27, 69), dye, ink: 4, rows: [{ d: oval(150, 0, 23, 64), gap: 10, r: 1.6 }] },
+    { d: oval(151, 0, 19, 58), dye: ['#6b1f3c', '#3a1030'], ink: 2.8 },
+  ],
+  /** Iron arm on the wall, reaching to +x: a shop sign hangs from its hook at 0,0, the wall is at -96. */
+  bracket: (dye = ['#4a3350', '#2a1a34']) => [
+    { d: limb([[-92, 18, 3.4], [-62, 16, 3.4], [-38, -6, 3.2], [-30, -26, 3]]), dye, ink: 3 },
+    { d: limb([[-66, -26, 3], [-52, -14, 3], [-58, -2, 3], [-68, -8, 2.6], [-62, -13, 2]]), dye, ink: 3 },
+    { d: loop('-102,-32! 2,-31! 12,-30 18,-36 14,-42! 26,-38 25,-25 10,-21! -102,-20!'), dye, rows: [{ d: 'M-84,-26L-6,-26', gap: 13, r: 2, shape: 'diamond' }] },
+    { d: `${oval(0, -8, 9, 13)}${oval(0, -8, 4.4, 8)}`, dye, ink: 2.8 },
+    { d: loop('-108,-46! -94,-46! -92,0 -94,36! -108,36!'), dye, holes: [{ x: -100, y: -37, r: 2.6 }, { x: -100, y: 27, r: 2.6 }] },
+  ],
 } satisfies Record<string, (dye?: Dye) => Art>
 
 function limbLine(d: string, r = 1.6): string {

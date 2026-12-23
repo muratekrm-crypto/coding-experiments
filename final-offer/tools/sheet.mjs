@@ -17,6 +17,8 @@ const help = `npm run sheet -- <kind> [groups or ids …] [options]
   frames                 the three card frames in four rarities, junk, back
   goods mon   sets shop  hands   props
   signs                  the cut signs on paper, hide and wood at 64, 32, 24 and 18 pixels
+  ribbons                each ribbon on a card of the hand, and larger
+  shopsigns              the signs of the themes on a bracket, and 60 pixels wide
 
   --day mon|tue|wed|thu|fri|night   whose lamp
   --black                solid silhouettes

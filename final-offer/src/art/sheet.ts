@@ -7,11 +7,13 @@ import { hand, handNames } from './hands.ts'
 import { boxOfArt, painted, type Look } from './hide.ts'
 import type { Lamp } from './palette.ts'
 import { prop, propNames } from './props.ts'
+import { ribbons } from './ribbons.ts'
 import { createRig } from './rig.ts'
+import { shopSigns } from './shopsigns.ts'
 import { drawSign } from './sign.ts'
 import { signs } from './signs.ts'
 import { drawSlide, slideSize } from './slide.ts'
-import { moods, type Art, type FigureDef, type SignDef, type SlideDef } from './types.ts'
+import { moods, type Art, type FigureDef, type RibbonArt, type ShopSignDef, type SignDef, type SlideDef } from './types.ts'
 
 export interface Request {
   kind: string
@@ -97,6 +99,8 @@ const kinds: Record<string, (r: Request, look: Look) => { cells: Cell[]; across:
   sets: (r, look) => ({ cells: pick<{ id: string; art: Art }>('sets', r.names).map((g) => piece(g.id, g.art, look)), across: 4 }),
   props: (r, look) => ({ cells: propNames.filter((n) => !r.names.length || r.names.includes(n)).map((n) => piece(n, prop(n), look)), across: 6 }),
   signs: (r) => ({ cells: signs.filter((s) => !r.names.length || r.names.includes(s.id)).map(signCell), across: 9 }),
+  ribbons: (r) => ({ cells: ribbons.filter((g) => !r.names.length || r.names.includes(g.id)).map(ribbonCell), across: 6 }),
+  shopsigns: (r, look) => ({ cells: shopSigns.filter((g) => !r.names.length || r.names.includes(g.id)).map((g) => shopSignCell(g, look)), across: 5 }),
   hands: (r, look) => ({ cells: handNames.filter((n) => !r.names.length || r.names.includes(n)).map((n) => piece(n, hand(n), look)), across: 5 }),
 }
 
@@ -145,6 +149,50 @@ function signCell(def: SignDef): Cell {
   }
 }
 
+const drawArt = (ctx: Ctx, art: Art, scale: number, look: Look = {}) => {
+  const p = painted(art, scale, look)
+  ctx.drawImage(p.canvas, p.x, p.y, p.w, p.h)
+}
+
+/** A ribbon on a card of the hand (132 pixels wide) and, larger, on the corner it is tied to. */
+function ribbonCell(def: RibbonArt, i: number): Cell {
+  const type = cardTypes[i % 3]!, slide = pick<SlideDef>('slides', [])[i]!
+  return {
+    w: 330, h: 224, label: def.id, house: true,
+    draw(ctx, scale) {
+      for (const { x, size, w } of [{ x: 6, size: 0.55, w: 150 }, { x: 158, size: 1.1, w: 170 }]) {
+        ctx.save()
+        ctx.beginPath()
+        ctx.rect(x - 6, 0, w, 196)
+        ctx.clip()
+        ctx.translate(x, 10)
+        ctx.scale(size, size)
+        drawCard(ctx, { type, rarity: 'C', slide }, scale * size)
+        ctx.translate(cardLayout.ribbon.x, cardLayout.ribbon.y)
+        drawArt(ctx, def.art, scale * size)
+        ctx.restore()
+      }
+    },
+  }
+}
+
+/** A shop sign on its bracket, and 60 pixels wide. */
+function shopSignCell(def: ShopSignDef, look: Look): Cell {
+  return {
+    w: 300, h: 210, label: def.id,
+    draw(ctx, scale) {
+      for (const { x, y, size } of [{ x: 120, y: 48, size: 1 }, { x: 258, y: 90, size: 0.4 }]) {
+        ctx.save()
+        ctx.translate(x, y)
+        ctx.scale(size, size)
+        drawArt(ctx, prop('bracket'), scale * size, look)
+        drawArt(ctx, def.art, scale * size, look)
+        ctx.restore()
+      }
+    },
+  }
+}
+
 const stand = (ctx: Ctx, x: number, y: number, flip?: boolean) => { ctx.translate(x, y); if (flip) ctx.scale(-1, 1) }
 
 function piece(id: string, art: Art, look: Look): Cell {
@@ -154,8 +202,7 @@ function piece(id: string, art: Art, look: Look): Cell {
     w, h, label: id,
     draw(ctx, scale) {
       ctx.translate(w / 2 - box.x - box.w / 2, (h - 16) / 2 - box.y - box.h / 2)
-      const p = painted(art, scale, look)
-      ctx.drawImage(p.canvas, p.x, p.y, p.w, p.h)
+      drawArt(ctx, art, scale, look)
     },
   }
 }
