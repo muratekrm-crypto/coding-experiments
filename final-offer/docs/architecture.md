@@ -142,6 +142,7 @@ A rule that acts calls `h.acts(this)` first, so that its owner hops on the stool
 - **Engine:** `src/view/engine/index.ts` is the surface for everybody else, `view-howto.md` the manual. `createEngine()` gives `{ stage, clock, input, scenes, feel, settings, errors, idle() }`. A scene is `(context) => ({ enter(params), leave?(), command?(cmd), update?(dt) })`; what it takes from its context ends with it.
 - **Clock:** the only source of time and of cosmetic random numbers. Live, or by hand: `clock.manual(seed)`, `clock.step(ms)` is one frame and one picture. Controls run in real time, scenes in game time (speed, hit stop).
 - **Input:** pointer and keyboard go through one map of commands; everything reachable by keyboard shows its key when hovered or when Tab is pressed.
+- **The landlord:** `createLandlord(context, { cue, day })` in `src/view/haggle/landlord.ts` is a box of 216 × 216 for 16, 492 with a cloth of its own. Tell him `rent`, `biscuits`, `price`, `threaten`; play `collect`, `crunch`, `leave`, `watch` (Friday) and `offer`, which return motions. He decides himself what he thinks of a price. `landlordbox.ts` is the picture, `landlordwhims.ts` what he does while nothing happens; `/tools/landlord-demo.html` on the dev server shows everything.
 
 ## 6. Art
 
@@ -160,6 +161,8 @@ Slides need the cast, so the figure table lives in `cast.ts` and `index.ts` pass
 ## 7. Sound
 
 `tools/audio/*.py` synthesise one-shot samples of our own instruments; the build embeds them. `src/audio/engine.ts` owns buses (music, effects, voices), reverb and limiter. `cue(name, params)` plays effects; `music.set(piece, { layers, tension, ensemble })` steers the sequencer, which changes only on bar lines unless told otherwise. Everything works without sound (no context, no permission) and never throws.
+
+Cues of the landlord, with `{ size }` from 0 to 1: `crunch` (a bite; chewing is small), `plate` (put down, shaken), `paper` (slip, newspaper), `keys`, `coins` (into the palm, louder with each; 1 is into the slipper), `mm` (all he ever says, no size).
 
 ## 8. Test mode
 

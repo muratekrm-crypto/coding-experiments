@@ -11,6 +11,7 @@ import { figures as fBig } from './figures/big.ts'
 import { figures as fCat } from './figures/cat.ts'
 import { figures as fBuyer } from './figures/buyer.ts'
 import { figures as fKeepers } from './figures/keepers.ts'
+import { figures as fLandlord } from './figures/landlord.ts'
 import { byId } from './registry.ts'
 
-export const figures = byId('figures', fRifat, fRef, fMonA, fMonB, fTueA, fTueB, fWed, fThu, fBig, fCat, fBuyer, fKeepers)
+export const figures = byId('figures', fRifat, fRef, fMonA, fMonB, fTueA, fTueB, fWed, fThu, fBig, fCat, fBuyer, fKeepers, fLandlord)
