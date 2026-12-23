@@ -195,29 +195,60 @@ export class Card extends Container {
     this.#face = face
     this.#roll?.cancel()
     this.#heat = 0
-    this.#puff.alpha = 0
+    this.#puff.alpha = this.#gleam = 0
     this.#still = fitLine(face.line)
     if (looks.some((key) => before[key] !== face[key])) this.#dress(true)
     this.#write(face.line)
   }
 
-  /** The numbers roll to their new values. When they grow, the line flares. */
-  change(face: CardFace, ms = 460): Motion {
+  /**
+   * The numbers roll to their new values. When they grow, the card hops, the line turns white-hot and cools down again, and sparks
+   * fly; when they shrink, it goes grey for a moment.
+   */
+  change(face: CardFace, ms = 420): Motion {
     const { motion } = this.#context
     const from = this.#shown
     const roll = rollOf(from, face.line)
     this.face = face
     if (from === face.line) return motion.wait(0)
     const grows = roll?.grows ?? false
-    if (roll) this.#write(from)
-    this.#springs.pop.kick(grows ? 7.5 : -1.5)
-    this.#roll = motion.tween(ms * (grows ? 1.5 : 1), (t) => {
-      const rolled = Math.min(1, t * (grows ? 1.5 : 1))
-      this.#heat = roll ? (grows ? 1 : -1) * (1 - t) ** 1.6 : 0
-      this.#puff.alpha = Math.max(0, this.#heat) * 0.85
-      this.#write(roll?.at(rolled < 1 ? 1 - (1 - rolled) ** 2.4 : 1) ?? face.line, rolled < 1)
+    if (roll) this.#write(from, true)
+    this.#springs.pop.kick(grows ? 11 : -1.5)
+    if (grows) {
+      this.jump(210)
+      this.#spark()
+    }
+    const whole = ms * (grows ? 2 : 1)
+    this.#roll = motion.tween(whole, (t) => {
+      const rolled = Math.min(1, (t * whole) / ms)
+      this.#heat = roll ? (grows ? 1 : -1) * Math.min(1, 1.55 * (1 - t)) ** 1.4 : 0
+      this.#puff.alpha = Math.max(0, this.#heat)
+      this.#gleam = this.#puff.alpha * 0.5
+      this.#write(roll?.at(1 - (1 - rolled) ** 2.4) ?? face.line, rolled < 1)
     }, 'linear')
     return this.#roll
+  }
+
+  /** Splinters of light jump off the numbers. */
+  #spark(): void {
+    const { motion, random, settings } = this.#context
+    if (settings.calm) return
+    const splinters = Array.from({ length: 9 }, () => ({ x: (random() - 0.5) * 74, vx: (random() - 0.5) * 150, vy: 120 + random() * 170, r: 1.6 + random() * 2.2 }))
+    const g = this.#inner.addChild(new Graphics())
+    const y0 = (lineMiddle.y - cardSize.h / 2) * handUnit
+    motion.sequence(
+      () => motion.tween(640, (t) => {
+        g.clear()
+        for (const { x, vx, vy, r } of splinters) {
+          const px = x + vx * t
+          const py = y0 - vy * t + 190 * t * t
+          const size = r * (1 - t) * 1.5
+          g.poly([px, py - size * 1.5, px + size, py, px, py + size * 1.5, px - size, py])
+        }
+        g.fill('#fff2b8')
+      }, 'linear'),
+      () => g.destroy(),
+    )
   }
 
   mark(marks: Partial<CardMarks>): void {
@@ -260,10 +291,10 @@ export class Card extends Container {
     )
   }
 
-  /** Answers a touch at once: leather that is snatched up. */
+  /** Answers a touch at once: leather that is snatched up. Pixels a second, upwards. */
   jump(speed = 330): void {
     this.#springs.jump.kick(-speed)
-    this.#springs.tip.kick(-3)
+    this.#springs.tip.kick(-speed / 110)
   }
 
   /** Everything that swings is still. */
