@@ -17,3 +17,6 @@ What reports and checks turned up and nobody owns yet. The lead puts each into t
 | A cloudburst with everything on costs 7 % of a core for the street alone (limit was 6) | when frame time is looked at |
 | Brakes, wheels, joints and `strangers` have no effect in the simulation yet | faults of M2 and M3 |
 | Trousers have no leg bones; standing up and walking are unsolved | 1.10 |
+| The drain of `corner_room` has no bottom (a plate stands in for it), the glass on Sabri's thigh has a pale halo, a pale streak lies on the tile ledge behind him | 1.02, 1.11 |
+| On `low` only 7 % of the triangles are left with one car and one man: every pack needs a coarser copy | 1.02 to 1.11 |
+| A pack that changes its colours but not its shape is only noticed by `assets-src/light/<scene>.py --check`, not by the game: run it before every milestone | lead |

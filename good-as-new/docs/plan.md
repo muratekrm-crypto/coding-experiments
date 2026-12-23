@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | 0.12 baked light and the corner, 0.10 hands bench, 1.22 liquids and street sounds (being checked), 1.23 voices, 1.24 music, 1.29b words (second pen after two blind readings), 1.27 paper interface. Next: the three looks (0.09), then the one-bolt build (0.11) and the listening room (0.14); in the gaps 1.19, 1.15. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
+| **Doing** | 0.09a, b, c the three looks, 0.10 hands bench, 1.23 voices, 1.24 music (being checked), 1.29b words (second pen after two blind readings), 1.27 paper interface. Next: pick look and hands, then the one-bolt build (0.11) and the listening room (0.14); in the gaps 1.19, 1.15, 2.15. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief |
 | **Published build** | none yet |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -56,9 +56,9 @@
 | 0.08b | 4 | Corner: engine front and bay | done |
 | 0.08c | 3 | Corner: the room | done |
 | 0.08d | 4 | Corner: Sabri and your hand | done |
-| 0.09a | 4 | Look A: puppet film | todo |
-| 0.09b | 4 | Look B: printed poster | todo |
-| 0.09c | 4 | Look C: painted chunky | todo |
+| 0.09a | 4 | Look A: puppet film | doing |
+| 0.09b | 4 | Look B: printed poster | doing |
+| 0.09c | 4 | Look C: painted chunky | doing |
 | 0.10 | 4 | Hands bench: pull, turn, sweep | doing |
 | 0.11 | 4 | One-bolt build | todo |
 | 0.12 | 3 | Baked light | done |
