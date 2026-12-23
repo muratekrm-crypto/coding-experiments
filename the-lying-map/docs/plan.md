@@ -174,3 +174,4 @@ Each milestone from 1 on ends with these five tasks. They are repeated until the
 | 2026-12-23 | Brief saved, research written, design version 1, this plan |
 | 2026-12-23 | Look study: still picture, lettering, then live paper and land from one shared texture. Technique chosen: painted plane, ribbons, pen-drawn sprites |
 | 2026-12-23 | Architecture draft and shared agent brief written; sketches A to E, player harness and skeleton started |
+| 2026-12-23 | Sketch E (the key): 8 rules, 17 proven points, about two hours of game; strongest when YOU is in the key (*what I stop being stays behind*); close to Baba Is You if it were the whole game. Sketch C (contours): 5 rules, about 15 proven points, an hour and a half; one verb, water only hinders. Both builders say: excellent chapter, not the whole game. Blind plays of both started |
