@@ -103,7 +103,6 @@
 | 1.03 | 3 | Shop furniture and clutter | 1.01 | todo |
 | 1.04 | 4 | Keklik body | 1.01 | todo |
 | 1.05 | 3 | Keklik cabin, glass, lamps | 1.04 | todo |
-| 1.06 | 3 | Keklik underside and wheels | 1.04 | todo |
 | 1.07 | 4 | Engine and engine bay, every part removable | 1.01, 0.04 | todo |
 | 1.08 | 4 | Your hands | 1.01, 0.10 | todo |
 | 1.09 | 3 | Tools | 1.01 | todo |
@@ -136,7 +135,6 @@
 **1.03** Bench, vice, pegboard, shelves, crates, stove, Sabri's chair, radio, calendar, sink, box of broken parts, at least 60 distinct things. *Owns:* `assets-src/shop/props.py`. *Check:* no plain boxes; contact sheet; naming test by a fresh agent.
 **1.04** Shell, doors, bonnet, boot, chrome, badges, plates, panel gaps, colour variants. *Owns:* `assets-src/cars/keklik/body.py`. *Check:* turntable of eight; highlights flow without dents; under 60k triangles.
 **1.05** Seats, dashboard with live needles, wheel, pedals, glass, lamps, junk. *Owns:* `assets-src/cars/keklik/cabin.py`. *Check:* driver's view, passenger's view; needles readable.
-**1.06** Floor, axles, springs, exhaust, tank, propshaft, hubs, brakes, tyres. *Owns:* `assets-src/cars/keklik/under.py`. *Check:* three views from the pit; every slot named.
 **1.07** About 45 separate parts with bolts, worn and broken states, all anchors. *Owns:* `assets-src/engines/e1.py`, `assets-src/cars/keklik/bay.py`. *Check:* every slot, bolt and dock in the spec exists; exploded view; believable next to photographs of real bays; under 160k triangles.
 **1.08** Two rigged hands with sleeves, fourteen grips, dirt that builds up. *Owns:* `assets-src/hands/`, `src/hands/model.ts`, `src/hands/grips.ts`. *Check:* sheet of grips on real tools; no fingers through metal.
 **1.09** Spanner roll, ratchet, screwdrivers, rod, lamp, rag, bottle, tea glass, Scribbler, jack, stands, tray, pliers, hammer, tape and the other patch materials. *Owns:* `assets-src/tools/`. *Check:* contact sheet, naming test.
@@ -199,6 +197,9 @@
 | 2.27 | 4 | Week 1 in one piece | all | todo |
 | 2.28 | 3 | Blind diagnosis, round 2 | 2.27 | todo |
 | 2.29 | 3 | Strict critic | 2.27 | todo |
+| 2.31 | 3 | Keklik underside: floor, axles, springs, exhaust, tank, propshaft, hubs, brakes | 1.04 | todo |
+
+2.31 used to be 1.06: nobody gets under a car in the slice. *Owns:* `assets-src/cars/keklik/under.py`; *check:* three views from the pit, every slot named.
 
 *Owns / checks:* models in `assets-src/street/`, `assets-src/people/`, `assets-src/loop/` (naming test, triangles, portraits and silhouettes); logic in `src/sim/day/`, `src/sim/shop/`, `src/sim/zeyno/`, `src/sim/bots/` (Node tests; three mechanics finish week 1 with different, never hopeless books); views in `src/world/street/`, `src/world/drive/`, `src/ui/notebook/` (real-input scripts, strips). Exact files go into each brief.
 
