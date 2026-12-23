@@ -79,7 +79,7 @@ export const plainScene = (game: Game): SceneMaker => ({ root, ui, input, motion
     drawPurse(run)
     drawStools(run)
     drawActions(run)
-    root.addChild(price, person)
+    root.addChild(person, front, price)
   }
 
   function drawTable(run: RunState): void {

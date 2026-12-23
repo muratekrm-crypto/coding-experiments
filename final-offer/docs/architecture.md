@@ -15,7 +15,7 @@ How the code is cut into pieces, and the contracts between them. Whoever changes
 
 No other runtime dependency. Springs, tweens, text layout, save and state are our own and small.
 
-Commands (run inside `final-offer/`): `npm run dev`, `npm run build`, `npm test`, `npm run check` (types, layer rules, unit tests), `npm run sim`, `npm run shots`, `npm run sheet`, `npm run audio`, `npm run audio:check`, `npm run audio:demo`.
+Commands (run inside `final-offer/`): `npm run dev`, `npm run build`, `npm test`, `npm run check` (types, layer rules, unit tests), `npm run e2e` (the shell in Chromium), `npm run play`, `npm run shots`, `npm run strip`, `npm run hands`, `npm run sim`, `npm run sheet`, `npm run audio`, `npm run audio:check`, `npm run audio:demo`.
 
 ## 2. Layers
 
@@ -130,9 +130,14 @@ Every question about the future is answered on a `clone`, so hooks may do whatev
 
 ## 4. The app
 
-- `Game.dispatch(action)`: `act` → save → director plays the events → lines are chosen. Input is never blocked: a new action fast-forwards whatever is still playing (R17).
-- **Save** (`fo.run`, `fo.run.bak`, `fo.profile`, `fo.settings` in `localStorage`, all inside `try`): versioned JSON with checksum, written after every action, previous good copy kept. If storage is missing the game says so once and offers the run as text. State also survives a republish of the artifact through its hot-reload hook if there is one.
-- **Profile:** met customers and memories, unlocks, records, receipts, feats, settings of the last run.
+`app-howto.md` is the manual, with the example of a scene and of every tool.
+
+- **`game.dispatch(action)`:** `act` on a clone → save → listeners (`game.listen`: profile, voice, teaching) → scenes. Returns false, and changes nothing, if the action is not legal; if a rule throws, the table is as it was. `game.run` is replaced by every action, never changed in place.
+- **`src/view/game.ts` is the contract** between app and scenes, because the view may not import the app: `Game` (`run, legal, dispatch, again, told, attach`), `Turn` (`n, action, events, before, after`) and `Hud` (`show, play, hurry, idle, shown`), which the scene of the haggle gives to `game.attach`. Input is never blocked: before every `play` the game calls `hurry` (R17), and with the speed *skip* after it, too.
+- **Save** (`document.ts`, `store.ts`): `{ key, version, sum, data }` under `fo.run`, `fo.profile`, `fo.settings` in `localStorage`, each with the copy before it under `.bak`. The run holds `setup`, `actions` and `state`; the state is what counts, the actions give the past back (`game.told()`), and if they no longer lead to the state only the past is lost. Written after every action; reading takes the first whole copy: from the page before a republish (`claude.hot`), the newest, the backup. What nobody can read is put aside under `.lost`. A new version of a document needs one function in its `steps`. Without storage, or with a full one, the game goes on in memory, says so once and offers the run as text. A second tab follows the first.
+- **Profile:** so far sales and the best price; later met customers and memories, unlocks, records, receipts, feats, settings of the last run.
+- **Settings:** volumes, speed (1, 2, 4, skip), less movement, no flashes, larger words, full screen; everything works at once. Less movement and no flashes follow the system until the player says otherwise.
+- **`content.ts`** is the only place that says what is in the game and how a run begins. Until `src/content` and the week are complete it takes the people and tricks of the rules tests through `#stand-in` (`imports` in `package.json`).
 - **Voice:** picks lines by event, mood and price level from `content/lines`, never repeating one in a run while an unused one is left.
 
 ## 5. The view
@@ -194,11 +199,16 @@ Music changes on bar lines unless `now` is set. Everything works without sound (
 `window.__fo` exists in every build (it can only do what the player can, plus speed and seeds):
 
 ```ts
-{ version, state(), legal(), act(a), newRun(setup), load(json), save(), speed(n), idle(): Promise<void>,
-  scene(name, params), events(since), errors(), rects() /* clickable things on screen, each with a point `at` that a click reaches */ }
+{ version, state(), setup(), actions(), legal(), act(a), newRun(seed | setup), load(json), save(),
+  speed(n), idle(): Promise<void>, busy, manual(seed?), step(ms): Promise<void> /* a clock in our hands */,
+  scene(name, params, onTop?), scenes(), events(sinceAction), errors(),
+  shown() /* price, tile and hand as they are drawn */,
+  rects() /* things on screen that can be touched, each with a point `at` that a click reaches */ }
 ```
 
-URL: `?seed=…&speed=8&scene=…&mute`. `tools/play.mjs` plays with real mouse and keyboard through `rects()`, `tools/shots.mjs` takes stills and strips of consecutive frames.
+URL: `?seed=…&speed=8&scene=…&mute&clock=manual`. A seed is a number or a word; a saved run with the same seed goes on.
+
+All tools build the page when it is out of date and use real mouse and keys: `play` (whole runs, comparing core, state and picture after every action), `shots` (stills), `strip` (one action as consecutive pictures), `hands` (somebody plays through pictures, one call at a time). They find things by the names listed in `app-howto.md`; whoever builds the scene keeps these names.
 
 ## 9. Budgets
 
