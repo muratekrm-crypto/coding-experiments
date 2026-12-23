@@ -36,7 +36,7 @@ export interface HandOptions {
   /** A dragged card has come over a place where letting go means something, or left it. */
   over?(zone: Zone | undefined, uid: number): void
   /** Right click, long touch or I. */
-  inspect?(face: CardFace): void
+  inspect?(face: CardFace, from: Point): void
 }
 
 interface Flight {
@@ -217,7 +217,7 @@ export function createHand(context: HandContext, options: HandOptions): Hand {
       press: () => press(one),
       drag: (drag) => follow(one, drag),
       look: ({ lit, down }) => look(one, lit, down),
-      inspect: () => options.inspect?.(one.card.face),
+      inspect: () => options.inspect?.(one.card.face, { x: one.card.x, y: one.card.y }),
     }))
     return one
   }

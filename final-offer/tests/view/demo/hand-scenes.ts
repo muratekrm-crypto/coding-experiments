@@ -2,6 +2,7 @@ import { FillGradient, Graphics } from 'pixi.js'
 import { audio } from '../../../src/audio/index.ts'
 import { Card, prepareCards, type CardFace, type CardMarks } from '../../../src/view/card.ts'
 import { createHand } from '../../../src/view/haggle/hand.ts'
+import { closeUp } from '../../../src/view/haggle/inspect.ts'
 import { lengths } from '../../../src/view/haggle/journeys.ts'
 import { colours, type SceneContext, type SceneMaker } from '../../../src/view/engine/index.ts'
 import { allTricks, faceOf } from './hand-faces.ts'
@@ -35,7 +36,7 @@ export const wallScene: SceneMaker = (context) => ({
 
 /** A pile, a hand, a price: enough of a haggle to play with for a while. The tags on the cloth do to the middle card what the game does. */
 export const tableScene = (log: string[]): SceneMaker => (context) => {
-  const { root, stage, motion, ui, random } = context
+  const { root, stage, motion, ui, random, open } = context
   const deck = ['special', 'silly', 'tea', 'special', 'loss', 'sit', 'come', 'tea', 'silly', 'whisper', 'holding', 'count', 'cousin', 'closing', 'genuine', 'last']
   const ids = new Map<number, string>()
   let uid = 0
@@ -71,6 +72,7 @@ export const tableScene = (log: string[]): SceneMaker => (context) => {
     },
     focus: (which) => say('focus', which),
     over: (zone, which) => say(`over ${zone}`, which),
+    inspect: (face, from) => void closeUp(open, face, from),
   })
 
   const middle = (): number => hand.uids[Math.floor(hand.uids.length / 2)] ?? 0
