@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Lying Map: everything that can be drawn</title>
+<style>
+  :root { --paper: #F3EAD3; --shade: #E2D3B0; --ink: #2A2320; --hair: #6E5E4C; --blue: #1B4B8F; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 Georgia, 'Times New Roman', serif; }
+  header { position: sticky; top: 0; z-index: 1; background: var(--paper); border-bottom: 3px double var(--hair); padding: 10px 24px; display: flex; flex-wrap: wrap; gap: 6px 26px; align-items: baseline; }
+  h1 { font-size: 20px; font-weight: normal; letter-spacing: .05em; margin: 0; }
+  label { color: var(--hair); display: inline-flex; gap: 8px; align-items: baseline; }
+  select { font: inherit; color: var(--ink); background: none; border: 0; border-bottom: 1px solid var(--hair); }
+  :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+  output { color: var(--hair); font-variant-numeric: tabular-nums; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Everything that can be drawn</h1>
+  <label>pixels to a cell <select id="scale"><option>40</option><option selected>170</option><option>340</option></select></label>
+  <label>on <select id="ground"><option value="paper">paper</option><option value="meadow" selected>meadow</option><option value="frost">snow</option></select></label>
+  <label><input type="checkbox" id="boil" checked> lines move</label>
+  <output id="cost"></output>
+</header>
+<main></main>
+<script src="specimen-ink.ts"></script>
+</body>
+</html>
