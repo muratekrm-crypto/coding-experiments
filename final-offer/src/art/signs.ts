@@ -140,5 +140,5 @@ export const signs: SignDef[] = [
   cut('cross', 'madder', loop('-26,-20! -16,-28! 0,-10! 18,-29! 27,-19! 10,0! 27,20! 17,28! 0,10! -17,29! -27,19! -10,0!')),
   cut('question', 'violet', ...question(0, 3, 1.05)),
   cut('biscuit', 'copper', `${loop(crust(0, 12))}${pricks(0, 1, 2, 3, 4, 5)}${oval(0, 0, 3.8)}`),
-  cut('biscuit-bitten', 'copper', `${loop(`${crust(4, 12)} 0,-27.5! -5,-18 -1,-9 8,-9! 6,1 13,9 23.8,13.8!`)}${pricks(3, 4, 5)}${oval(-1, 2, 3.8)}`, gem(17, -15, 7, 7), gem(28, -2, 5, 5)),
+  cut('biscuit-half', 'copper', moved(`${loop(`${crust(6, 12)} 0,-27.5! 6,-17! -3,-8! 6,3! -4,13! 4,21! 0,27.5!`)}${pricks(4, 5)}`, { x: 9 }), gem(22, -10, 5.5, 6.5), gem(27, 9, 4, 4.5)),
 ]

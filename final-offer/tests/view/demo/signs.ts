@@ -42,12 +42,12 @@ export const signsScene: SceneMaker = (context) => ({
     words('Every string: [back] 1. Hates [glass-empty].', 352, 63, 'small')
     words('[heart-half] Say nothing for a string, 2 of 4', 352, 86, 'small')
     put(receipt(210, 196, 7), 1010, 0)
-    const lines = ['+60    Silly Price', '×1.5   [home]  [number]', '−20%   [falls]', '×1.25  [shake]', 'short: [biscuit-bitten]']
+    const lines = ['+60    Silly Price', '×1.5   [home]  [number]', '−20%   [falls]', '×1.25  [shake]', '−[biscuit]    −[biscuit-half]']
     lines.forEach((line, i) => words(line, 1028, 20 + i * 32, 'strong'))
 
     ui.tag({ name: 'shake', label: '[shake] Shake', dye: 'madder', x: 140, y: 130 })
     ui.tag({ name: 'sold', label: 'Sold!  [favour] 3', dye: 'saffron', x: 350, y: 150 })
-    ui.tag({ name: 'half', label: 'Half price!  [biscuit-bitten]', dye: 'violet', x: 620, y: 150 })
+    ui.tag({ name: 'half', label: 'Half price!  −[biscuit-half]', dye: 'violet', x: 620, y: 150 })
     ui.tag({ name: 'cold', label: '[lock] Hand', dye: 'turquoise', x: 860, y: 150, enabled: false })
     ui.tag({ name: 'parts', command: 'back', label: '[return] Back to the parts', dye: 'indigo', x: 860, y: 40, press: () => void go('parts') })
 

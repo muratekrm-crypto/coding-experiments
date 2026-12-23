@@ -17,7 +17,7 @@ A whole run as a chain of phases that a view can simply follow: what is on the t
 3. **After a sale.** Rent, favours, biscuits as `rules.md` 11. Soft spot: they take a stool; with full stools the player chooses who leaves (2 favours) or thanks them (1 favour).
 4. **Offer.** One of three tricks (rarities by day; never two of the same; base set and this run's four themes), or 1 favour. A favour deals three others. After the Big Name: one of three ribbons, and the trick it is tied to.
 5. **Evening.** Letter, the neighbour who leaves.
-6. **Market.** Four tricks (3 to 6 favours by rarity), two ribbons (4), forget a trick (2, each further one of the night 1 more), a biscuit (5, then 7, then 9 over the run; the plate has room for 4), a fifth stool once (8). A favour deals the stand again (1, 2, 4).
+6. **Market.** Four tricks (3 to 6 favours by rarity), two ribbons (4), forget a trick (2, each further one of the night 1 more), a biscuit (5, then 7, then 9 over the run; the plate has room for 4; halves are filled up to 4 at most), a fifth stool once (8). A favour deals the stand again (1, 2, 4).
 7. **Alley.** One of the sixteen encounters, two choices each (data now, rules and scene come with task 45: write the types and two of them, "The Man Who Forgets for You" and "The Pigeon With a Letter", as proof).
 8. **End.** Won, lost and why, with the numbers the last curtain needs: customers served, best sale, all sales, the ones that got away, regulars, tricks learned and forgotten, seed.
 
