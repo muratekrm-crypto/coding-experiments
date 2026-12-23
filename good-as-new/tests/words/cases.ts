@@ -1,0 +1,115 @@
+/** Every line with every sort of facts it can carry, and who can come to say it. */
+import { demirkuyu } from '../../src/content/people/index.ts';
+import type { About } from '../../src/content/words/index.ts';
+import { LINES } from '../../src/sim/index.ts';
+import type { Character, LineId, PersonId, Said } from '../../src/sim/index.ts';
+
+export const { people } = demirkuyu;
+export const IDS = Object.keys(LINES) as LineId[];
+
+export const ABOUT: About = {
+  names: Object.fromEntries(Object.entries(people).map(([id, { name }]) => [id, name])),
+  day: 9, minute: 14 * 60 + 10, weather: 'sun', car: 'Keklik', siftah: false, back: false, last: null,
+};
+/** What else there is to know. The lines have to be enough in all of it. */
+export const ABOUTS: readonly About[] = [
+  ABOUT,
+  { ...ABOUT, weather: 'rain', siftah: true, back: true, last: { say: 'new', tea: true } },
+  { ...ABOUT, weather: 'rain', last: { say: 'holds', tea: false } },
+];
+
+const PARTS = ['belt', 'pads', 'alternator', 'water_pump', 'lead'];
+const SIGNS = ['noise', 'start', 'steam', 'thirst', 'smell', 'limp', 'lamp', 'died'];
+const WHENS = ['always', 'start', 'cold', 'warm', 'lights', 'revs', 'hill', 'road', 'standing', 'rain', 'sometimes', null];
+const LOUD = [0.2, 0.5, 1].map((loud) => ({ kind: 'squeal', rhythm: 'even', rate: 4, loud, sure: 0.9 }));
+
+const VALUES: Record<string, readonly unknown[]> = {
+  visits: [1, 2, 7], days: [1, 2, 6, 9, 30], well: [true, false], when: WHENS, place: [null, "the baker's"], impression: LOUD,
+  key: ['clicks', 'nothing', 'slow', 'long'], times: [1, 2, 7], smell: ['rubber', 'petrol', 'sweet', 'oil', 'exhaust'],
+  what: SIGNS, since: [1, 4, 7], rain: [true, false], part: PARTS, also: [null, 'lights', 'warm'],
+  who: ['you', 'cengiz', 'riza'], act: ['fluid.pour', 'bolt.turn', 'part.fit', 'patch.put'], ask: ['when', 'who', 'smell', 'did'], slip: ['belt', 'battery', 'hub_fl'],
+  action: ['replace', 'adjust', 'clean', 'mend'], why: ['knows', 'feels'], price: [40, 75, 775], stays: [true, false],
+  count: [1, 2, 3, 5, 8], yours: [40, 175, 1075], theirs: [35, 130, 850], opened: [200], whose: ['yours', 'theirs', 'middle'],
+  say: ['new', 'holds', 'more', 'free'], agreed: [175], with: [null], how: ['wheels', 'pushed', 'towed'],
+  material: ['tape', 'tights', 'gum'], grade: ['used', 'copy'], fair: [40, 125], promised: [5], want: ['fix', 'money', 'sorry', 'heart'],
+  wanted: ['fix', 'heart'], matched: [true, false], to: ['melek', 'seref'],
+  story: ['lie', 'danger', 'insult', 'dear', 'failed', 'held', 'free', 'amends'], whom: ['hayri', 'fikret', null],
+};
+
+/** Where a fact means something else in one line. */
+const OTHERS: { readonly [L in LineId]?: Record<string, readonly unknown[]> } = {
+  'telling.hides': { what: ['work', 'sign', 'since'] },
+  'answer.since': { days: [1, 4, 7, null] },
+  'answer.who': { days: [0, 1, 4, 30], part: ['belt', null] },
+  'answer.did': { part: ['belt', 'pads', null] },
+  'claim.believes': { part: PARTS },
+  'proof.convinces': { what: ['part', 'strip', 'rag', 'rod', 'box'] }, 'proof.shrugs': { what: ['part', 'strip', 'rag', 'rod', 'box'] },
+  'proof.backfires': { what: ['box'] },
+  'claim.relieved': { price: [0, 10] },
+  'hand.takes': { price: [0, 175] },
+  'hand.pays': { price: [0, 40, 175], with: [null, 'fish', 'labour', 'the roll'] },
+  'amends.accepts': { how: ['fix', 'money', 'sorry'] }, 'amends.surprised': { how: ['fix', 'money', 'sorry'] }, 'amends.refuses': { how: ['deny', 'charge'] },
+  'street.gift': { with: ['a barometer', 'sunflower seeds', 'cheese'] },
+  'gossip.tells': { part: ['belt', null], price: [175, null] },
+};
+
+/** Things the rules never say together. */
+function possible(line: LineId, facts: Record<string, unknown>): boolean {
+  if (facts['place'] != null && facts['when'] !== 'cold' && facts['when'] !== 'warm') return false;
+  if (facts['also'] != null && facts['also'] === facts['when']) return false;
+  if (line === 'gossip.tells') return (facts['whom'] === null) === (facts['price'] === null);
+  return true;
+}
+
+/** `nothing` is claimed about no part. */
+const EXTRA: { readonly [L in LineId]?: readonly Record<string, unknown>[] } = {
+  'claim.doubts': [{ part: null, action: 'nothing', why: 'feels' }, { part: null, action: 'nothing', why: 'knows' }],
+  // The road doesn't always leave a culprit.
+  'comeback.repair_failed': [{ part: null, price: 175, days: 3, how: 'towed' }],
+  'comeback.still_there': [{ part: null, price: 0, days: 1, how: 'wheels', what: 'noise' }],
+};
+
+export function factsOf(line: LineId): Record<string, unknown>[] {
+  const names = LINES[line] as readonly string[];
+  const all = names.reduce<Record<string, unknown>[]>((so, name) => {
+    const values = OTHERS[line]?.[name] ?? VALUES[name];
+    if (values === undefined) throw new Error(`No values for ${line}.${name}`);
+    return so.flatMap((one) => values.map((value) => ({ ...one, [name]: value })));
+  }, [{}]);
+  return [...all.filter((facts) => possible(line, facts)), ...(EXTRA[line] ?? [])];
+}
+
+export const said = (who: PersonId, line: LineId, facts: Record<string, unknown>): Said =>
+  ({ type: 'line.said', who, line, facts, job: null }) as unknown as Said;
+
+/** Whether the rules can ever let this person say this, going by who they are. */
+export function can(who: PersonId, line: LineId, facts: Record<string, unknown>): boolean {
+  const { from, winks, cousin, expert, boss, lonely, witness, honest, manner, cars, nose, poker, talks, gift, hurry, pays, wants, drama }: Character = people[who]!;
+  if (from === 'street') return line === 'gossip.tells' ? facts['whom'] !== who && facts['to'] === 'melek' : who === 'seref' && line === 'shake.middle';
+  if ('when' in facts) {
+    const fair = witness.when >= 0.4 ? facts['when'] !== null && (facts['when'] !== 'sometimes' || (lonely === true && line === 'telling.noise')) : true;
+    if (!fair || (facts['place'] !== null && witness.when < 0.8)) return false;
+  }
+  switch (line) {
+    case 'arrive.quiet': return winks === true;
+    case 'arrive.leaves': return !lonely && hurry >= 0.3;
+    case 'telling.cousin': return cousin !== undefined;
+    case 'telling.expert': return expert === true;
+    case 'telling.hides': return boss !== undefined;
+    case 'telling.service': return !lonely;
+    case 'telling.notes': return witness.when >= 1;
+    case 'telling.also': return drama >= 0.5 || (witness.kind >= 0.95 && witness.when >= 0.8);
+    case 'answer.since': return (facts['days'] !== null) === (witness.when >= 0.5);
+    case 'answer.lies': return honest < 0.9;
+    case 'claim.waits': return !lonely || facts['stays'] === true;
+    case 'proof.backfires': return cars >= 0.6;
+    case 'shake.middle': return false;
+    case 'shake.usual': return manner !== 'sport';
+    case 'hand.senses': return nose.you >= 0.7 && !winks && !poker;
+    case 'hand.pays': return (facts['price'] === 0 ? null : pays?.with ?? null) === facts['with'];
+    case 'comeback.wants': case 'amends.not_enough': return [wants.cheated, wants.failed, 'money', 'fix'].includes(facts['want'] as 'fix');
+    case 'gossip.tells': return facts['to'] as string in talks;
+    case 'street.gift': return facts['with'] === gift;
+    default: return true;
+  }
+}
