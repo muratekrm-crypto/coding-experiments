@@ -115,7 +115,7 @@ void main(){
   float n=texture(tNoise,vL.xz*.02+vL.y*.013).r, n2=texture(tNoise,vec2(vL.x+vL.z,vL.y)*.11).g; float sp=0.,gl=30.; vec3 em=vec3(0.);
   if(m==0){ alb*=.9+.2*n; sp=.05; } else if(m==1){ alb*=.92+.16*n2; sp=.07; gl=36.; } else if(m==2) alb*=.72+.36*n+.14*n2; else if(m==4) alb*=.8+.3*n2;
   float sh=sunShadow(vRel,N)*cloudShade(vRel), ndl=max(dot(N,uSunDir),0.); vec3 amb=skyIrr(N); vec3 c=alb*(uSunCol/PI*ndl*sh+amb);
-  if(m==3){ vec2 q=vec2(vL.x+vL.z,vL.y); vec3 R=reflect(-V,N); float F=.06+.94*pow(1.-max(dot(N,V),0.),5.); vec3 e=mix(skyMir(vec3(R.x,abs(R.y)+.01,R.z)),amb*.3,smoothstep(.1,-.1,R.y)); c=alb*amb*.7*(1.-F)+e*F+uSunCol*pow(max(dot(R,uSunDir),0.),600.)*30.*F*sh; float w=step(hash12(floor(q/vec2(2.6,3.6))+vC.r*77.),.5); c+=vec3(1.,.78,.5)*w*uNight*.22; }
+  if(m==3){ vec2 q=vec2(vL.x+vL.z,vL.y); vec3 R=reflect(-V,N); float F=.06+.94*pow(1.-max(dot(N,V),0.),5.); vec3 e=mix(skyMir(vec3(R.x,abs(R.y)+.01,R.z)),amb*.3,smoothstep(.1,-.1,R.y)); c=alb*amb*.7*(1.-F)+e*F+uSunCol*pow(max(dot(R,uSunDir),0.),600.)*30.*F*sh; float w=step(hash12(floor(q/vec2(2.6,3.6))+vC.r*77.),.30); c+=vec3(1.,.78,.5)*w*uNight*.13; }
   else if(m==5) c=alb*(.6*amb+uSunCol/PI*ndl*sh)+alb*uNight*1.4;
   else if(sp>0.){ vec3 H=normalize(V+uSunDir); c+=uSunCol*sh*ndl*sp*pow(max(dot(N,H),0.),gl)*(gl+8.)/25.; vec3 R=reflect(-V,N); c+=skyMir(vec3(R.x,abs(R.y),R.z))*sp*(.12+.88*pow(1.-max(dot(N,V),0.),5.)); }
   if(flood>0.) c+=alb*vec3(1.,.80,.56)*uNight*flood*.05*(.35+.65*max(-N.y*.6+.4,0.));

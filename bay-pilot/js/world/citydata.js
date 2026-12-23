@@ -26,7 +26,7 @@ export function decodeCity(u8, ground) {
     let x = 0, z = 0, b = 0; const near = [], far = [];
     for (let i = 0; i < c.n; i++, k++) {
       x += zz(col[0][0][k] | col[0][1][k] << 8 | col[0][2][k] << 16); z += zz(col[1][0][k] | col[1][1][k] << 8 | col[1][2][k] << 16); b += zz(col[6][0][k] | col[6][1][k] << 8);
-      const w = col[2][0][k], d = col[3][0][k], a = col[4][0][k] | col[4][1][k] << 8, h = col[5][0][k], seed = col[7][0][k], X = x / 32, Z = z / 32, r = Math.hypot(w, d) / 8, base = b / 10 - 20, own = book(a >> 13 & 7, c.x + X, c.z + Z, h / 4, w * d / 16); if (own === 0) continue; const st = own ? own.st : a >> 13 & 7, roof = own?.roof ?? (a >> 10 & 3);
+      const w = col[2][0][k], d = col[3][0][k], a = col[4][0][k] | col[4][1][k] << 8, h0 = col[5][0][k], seed = col[7][0][k], X = x / 32, Z = z / 32, r = Math.hypot(w, d) / 8, base = b / 10 - 20, own = book(a >> 13 & 7, c.x + X, c.z + Z, h0 / 4, w * d / 16); if (own === 0) continue; const h = own?.h ? own.h * 4 : h0, st = own ? own.st : a >> 13 & 7, roof = own?.roof ?? (a >> 10 & 3);
       const it = [X - r, X + r, Z - r, Z + r, base, base + h / 4 + 4, (x | z << 16) >>> 0, (w | d << 8 | h << 16 | seed << 24) >>> 0, (b | (a & 1023) << 16 | roof << 26 | st << 28) >>> 0, planBox(st, seed, c.x + X, c.z + Z, w / 4, d / 4, h / 4, roof, st < 3 && ground ? ground(c.x + X + Math.sin((a & 1023) * Math.PI / 512) * d / 8, c.z + Z + Math.cos((a & 1023) * Math.PI / 512) * d / 8) - base : 0, own?.w)];
       (h >= 56 || w * d > 9600 ? far : near).push(it);
     }

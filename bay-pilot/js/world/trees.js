@@ -27,7 +27,7 @@ void main(){
   vec2 c=aC.xy*2.-1.; vec3 p=m+(r*c.x*(kind==6?1.:.88+.26*fract(rnd*7.3))+u*c.y)*HALF[kind]*h*s; float sway=length(uWind)*.0011*h*aC.y*sin(uTime*(1.1+rnd)+b.x*.05+uCam.x*.05+rnd*40.); p+=r*sway;
   vRel=p; vX=r*fl; vY=u; vZ=v; vUv=vec2((float(kind*2+(fract(rnd*3.7)>.5?1:0))+(aC.x*fl+(fl<0.?1.:0.))*.992+.004)/16.,(float(3-row)+aC.y*.992+.004)/4.);
 #ifndef SHADOW
-  vec3 im=photo(clipTex(b.xz+uCam.xz,vec2(7.,0.),vec2(0.,7.)).rgb); im/=max(dot(im,vec3(.3,.59,.11)),.012); vec3 g=clamp(im,vec3(.55),vec3(1.6)); vTint=vec4(mix(vec3(1.),g,kind==6?.0:.42)*(.62+.52*fract(rnd*11.7))*mix(vec3(1.),vec3(1.10,1.,.92),fract(rnd*5.3)*.8),h);
+  vec3 im=photo(clipTex(b.xz+uCam.xz,vec2(7.,0.),vec2(0.,7.)).rgb); im/=max(dot(im,vec3(.3,.59,.11)),.012); vec3 g=clamp(im,vec3(.55),vec3(1.6)); vTint=vec4(mix(vec3(1.),g,kind==6?.0:.42)*(.92+.62*fract(rnd*11.7))*mix(vec3(1.),vec3(1.10,1.,.92),fract(rnd*5.3)*.8),h);
   gl_Position=projectionMatrix*viewMatrix*vec4(bend(p),1.);
 #else
   vTint=vec4(0.); gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
@@ -56,11 +56,15 @@ void main(){
 #ifdef BUSH
   float leaf=step(0.,vTint.w); vec3 alb=a.rgb*vTint.rgb; // the pictures are neutral, the photo of the place gives the colour
 #else
-  float leaf=smoothstep(-.01,.02,a.g-a.r*.96); vec3 alb=a.rgb*mix(vec3(1.),vTint.rgb,leaf); alb=mix(vec3(dot(alb,vec3(.3,.59,.11))),alb,.77);
+  float leaf=smoothstep(-.01,.02,a.g-a.r*.96); vec3 alb=a.rgb*mix(vec3(1.),vTint.rgb,leaf); alb=mix(vec3(dot(alb,vec3(.3,.59,.11))),alb,.70);
 #endif
   float s=sunShadow(vRel+uSunDir*abs(vTint.w)*.42,n)*cloudShade(vRel),nl=dot(n,uSunDir);
+#ifdef BUSH
   float dir=max(nl*.82+.18,0.)*mix(.30,1.15,sk),thru=leaf*(pow(max(dot(-V,uSunDir),0.),5.)*.5*sk+max(-nl*.5+.35,0.)*.22*sk);
-  vec3 c=alb*(uSunCol/PI*(dir+thru*vec3(1.15,1.3,.45))*s+skyIrr(normalize(n+vec3(0.,.35,0.)))*mix(.28,1.05,sk)); c+=alb*vec3(1.,.72,.42)*uNight*.006; o=vec4(aerial(c,vRel),al);
+#else
+  float dir=max(nl*.80+.20,0.)*mix(.34,1.55,sk),thru=leaf*(pow(max(dot(-V,uSunDir),0.),5.)*.36+max(-nl*.5+.35,0.)*.25)*sk; // leaves let light through and scatter it among each other
+#endif
+  vec3 c=alb*(uSunCol/PI*(dir+thru*vec3(1.08,1.18,.52))*s+skyIrr(normalize(n+vec3(0.,.35,0.)))*mix(.28,1.05,sk)); c+=alb*vec3(1.,.72,.42)*uNight*.006; o=vec4(aerial(c,vRel),al);
 #endif
 }`;
 

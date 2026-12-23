@@ -24,7 +24,8 @@ export class Streets {
         void main(){ vec2 d=aP.zw-aP.xy; float l=max(length(d),1e-3); d/=l; vec2 n=vec2(-d.y,d.x); float w=aQ.y+max(aQ.z,1.)+4.; vW=mix(aP.xy-d*w,aP.zw+d*w,position.y)+n*w*position.x; fP=aP; fQ=aQ; fJ=aJ; gl_Position=vec4((vW-uT.xy)/uT.z*2.-1.,.5,1.); }`,
       fragmentShader: HEAD + /* glsl */`in vec2 vW; flat in vec4 fP,fQ; flat in vec2 fJ; uniform float uRev; out highp uvec4 o;
         void main(){ vec2 d=fP.zw-fP.xy,q=vW-fP.xy; float l=max(length(d),1e-3); d/=l; float t=clamp(dot(q,d),0.,l),side=d.x*q.y-d.y*q.x,e=length(q-d*t)-fQ.y; uint f=uint(fQ.w); float k=float(f&15u),lv=float((f>>7)&3u); if(e>max(fQ.z,1.)+4.) discard;
-          float jd=min(fJ.x+t,fJ.y+l-t),m=clamp((e+(k>9.5?35.:k>8.5?1.:k>6.5?7.:k>5.5?.4:0.)-lv*30.+110.)/160.,0.,1.); gl_FragDepth=uRev>.5?1.-m:m;
+          // who owns a metre of ground: asphalt and pavement of a street, then a path, then the ground under a viaduct, last what lies beside the pavement
+          float jd=min(fJ.x+t,fJ.y+l-t),m=clamp((e+(k>9.5?35.:k>8.5?1.:k>6.5?7.:k>5.5?.4:e>fQ.z?45.:0.)-lv*30.+110.)/180.,0.,1.); gl_FragDepth=uRev>.5?1.-m:m;
           o=uvec4(uint(clamp((33.-e)*1000.,1.,65535.)),uint(mod(fQ.x+t,1024.)*64.),uint(clamp((jd+8.)*4.,0.,255.))|(uint(clamp(fQ.y*8.,0.,255.))<<8),(f&15u)|((f&16u))|(side>0.?32u:0u)|(uint(clamp(fQ.z*4.,0.,31.))<<6)|(((f>>9)&31u)<<11)); }` });
     this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.scene = new THREE.Scene(); this.scene.add(this.mesh); this.scene.matrixWorldAutoUpdate = false; this.cam = new THREE.Camera(); this.cam.updateProjectionMatrix = () => { };
     this.stamp = new Map(); this.tick = 0; U.tRoad.value = this.rt.texture; U.uRoad.value.set((NT / 2 - 0.5) * T * 0.98, (NT / 2 - 0.5) * T * 4 * 0.98, 0, 0);
@@ -91,7 +92,7 @@ vec3 paint(Road r,vec3 c,vec3 far,vec2 w,vec2 dx,vec2 dy,inout vec3 n,vec3 n0,in
     float worn=clamp(.80+nf*1.1+nz*.6,.25,1.); A=mix(A,vec3(.56,.55,.52),wh*worn); A=mix(A,vec3(.50,.36,.07),y*worn);
     A*=1.-.16*smoothstep(1.1,.0,-r.e)*step(1.,float(r.k)); // the gutter is darker
     if(r.sw>.3&&r.k>2&&town>0.&&fp<.8){ // between pavement and houses: driveways, steps and small gardens, where the photo has nothing but shade
-      float yd=clamp((r.sw+8.-r.e)/max(aa,.5),0.,1.)*town*clamp(1.-m.g*1.3,0.,1.)*smoothstep(.8,.4,fp); if(yd>0.){
+      float yd=clamp((r.sw+8.-r.e)/max(aa,.5),0.,1.)*town*clamp(1.2-m.g*3.2,0.,1.)*smoothstep(.8,.4,fp); if(yd>0.){
         float lc=dot(c,vec3(.3,.59,.11)),gw=smoothstep(.0,.10,(far.g-max(far.r,far.b))/max(max(far.r,far.g),1e-3)),x=r.s/7.62+r.id*7.,lot=fract(x),hs=fract(sin(floor(x)*12.99+r.id*41.+step(0.,r.d)*7.)*4375.5),dr=clamp((.21-abs(lot-.25))*7.62/aa+.5,0.,1.);
         vec3 cn=vec3(.27,.26,.245)*(.80+.35*hs)*mix(1.,co.r,.8)*(1.+nf*.2),ga=mix(vec3(.060,.080,.034),vec3(.095,.125,.045),hs)*(1.+nf*.9),Y=mix(mix(cn*.93,ga,max(gw,step(.55,hs))),cn,dr); o=mix(o,Y,yd*mix(.35,1.,smoothstep(.17,.08,lc))); } }
     if(r.sw>.2){ // kerb and pavement
@@ -116,9 +117,11 @@ uvec4 rtx(ivec2 p,int l){ return texelFetch(tRoad,(p&${N - 1})+ivec2(0,l*${N}),0
 bool roadAt(vec2 w,out Road r){
   vec2 q=abs(w-uCam.xz); float m=max(q.x,q.y); r.e=33.; r.k=-1; if(m>uRoad.y) return false; int l=m<uRoad.x?0:1; vec2 p=w*(l==0?1.:.25)-.5; ivec2 i=ivec2(floor(p)); vec2 f=p-vec2(i);
   uvec4 a=rtx(i,l),b=rtx(i+ivec2(1,0),l),c=rtx(i+ivec2(0,1),l),d=rtx(i+ivec2(1,1),l); if((a.x|b.x|c.x|d.x)==0u) return false;
-  vec4 E=33.-vec4(a.x,b.x,c.x,d.x)*.001,W=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y); r.e=dot(E,W);
+  vec4 E=33.-vec4(a.x,b.x,c.x,d.x)*.001,W=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y); 
   vec4 B=W+step(E,vec4(32.))*4.; uvec4 h=a; float t=B.x; if(B.y>t){ h=b; t=B.y; } if(B.z>t){ h=c; t=B.z; } if(B.w>t) h=d;
   uint id=h.w&~32u; vec4 S=vec4((a.w&~32u)==id,(b.w&~32u)==id,(c.w&~32u)==id,(d.w&~32u)==id)*vec4(greaterThan(uvec4(a.x,b.x,c.x,d.x),uvec4(0)))*W; S/=max(S.x+S.y+S.z+S.w,1e-4);
+  // a path and a street do not blend into each other: that would draw a kerb between them
+  uvec4 K=uvec4(a.w,b.w,c.w,d.w)&15u; vec4 M=vec4(equal(K,uvec4(7)))+vec4(equal(K,uvec4(8))); uint hk=h.w&15u; M=(hk==7u||hk==8u?M:1.-M)*W; r.e=dot(E,M)/max(M.x+M.y+M.z+M.w,1e-4);
   r.hw=float(h.z>>8)/8.; vec4 g=vec4((a.w&32u)!=0u,(b.w&32u)!=0u,(c.w&32u)!=0u,(d.w&32u)!=0u)*2.-1.; r.d=dot((E+r.hw)*g,S); r.s=dot(vec4(a.y,b.y,c.y,d.y),S)/64.; r.j=dot(vec4(a.z&255u,b.z&255u,c.z&255u,d.z&255u),S)/4.-8.;
   r.k=int(h.w&15u); r.one=(h.w&16u)!=0u; r.sw=float((h.w>>6)&31u)/4.; r.id=float((h.w>>11)&31u)/31.; return true;
 }

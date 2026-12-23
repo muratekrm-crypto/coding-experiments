@@ -27,14 +27,14 @@ void lay(inout Skin s,int k,vec2 q,vec2 z,vec2 off){ vec4 L=LAY[k],P=LAP[k]; vec
 void plain(inout Skin s,int k,vec2 q,float m){ s.k=float(k); s.sc=vec2(1./m); s.uv=q*s.sc; s.per=vec2(1.); s.win=vec2(0.); }
 // one lit wall. vb: height above the street, id: number of the house, gx gy: change of s.uv across a pixel
 vec3 wallLit(vec3 rel,vec3 N,vec3 V,Skin s,vec2 gx,vec2 gy,float vb,float sh,uint id,float gloss){
-  vec3 at=vec3(s.uv,s.k); vec4 a=textureGrad(tFacA,at,gx,gy),b=textureGrad(tFacB,at,gx,gy); vec3 T=normalize(vec3(N.z,0.,-N.x)+vec3(1e-5,0.,0.)),up=cross(N,T); vec2 t=(b.ba*2.-1.)*vec2(s.flip,1.); vec3 n=normalize(N*max(.35,1.-dot(t,t)*.5)+T*t.x+up*t.y);
+  vec3 at=vec3(s.uv,s.k); vec4 a=textureGrad(tFacA,at,gx,gy),b=textureGrad(tFacB,at,gx,gy); if(gloss>1.&&b.r>.1) a.rgb=mix(a.rgb,textureLod(tFacA,at,5.).rgb,.55*b.r); /* the panes of a glass tower are alike */ vec3 T=normalize(vec3(N.z,0.,-N.x)+vec3(1e-5,0.,0.)),up=cross(N,T); vec2 t=(b.ba*2.-1.)*vec2(s.flip,1.); vec3 n=normalize(N*max(.35,1.-dot(t,t)*.5)+T*t.x+up*t.y);
   vec3 alb=a.rgb*mix(vec3(1.),s.paint,b.g)*s.tint; vec3 w=rel+uCam; float dirt=texture(tNoise,vec2(dot(w.xz,T.xz)*.031+float(id&63u)*.17,w.y*.013)).r,ao=mix(.62,1.,smoothstep(-1.,vb>30.?46.:11.,vb))*mix(.35,1.,a.a);
   vec3 dif=uSunCol/PI*max(dot(n,uSunDir),0.)*sh*mix(.75,1.,a.a)+skyIrr(n)*ao, col=alb*(.80+.20*dirt)*dif;
   if(b.r>.004){
-    uint h=mix32(id*7919u+uint(int(s.win.x)+512)*131u+uint(int(s.win.y)+512)*4099u); vec2 j=(vec2(float(h&255u),float((h>>8)&255u))/255.-.5)*(gloss>1.?.02:.045); vec3 m=normalize(N+T*j.x+vec3(0.,j.y,0.)),R=reflect(-V,m); float F=.045+.04*step(1.1,gloss)+.92*pow(1.-max(dot(m,V),0.),5.);
+    uint h=mix32(id*7919u+uint(int(s.win.x)+512)*131u+uint(int(s.win.y)+512)*4099u); vec2 j=(vec2(float(h&255u),float((h>>8)&255u))/255.-.5)*(gloss>1.?.007:.045); if(gloss>1.) j+=(fract(s.uv*s.per)-.5)*vec2(s.flip,1.)*.014; vec3 m=normalize(N+T*j.x+vec3(0.,j.y,0.)),R=reflect(-V,m); float F=.045+.04*step(1.1,gloss)+.92*pow(1.-max(dot(m,V),0.),5.);
     float city=smoothstep(.10,-.05,R.y+.12*(texture(tNoise,vec2(atan(R.z,R.x)*.7,float(id&31u)*.13)).r-.5)-max(0.,30.-vb)*.004); vec3 env=mix(skyMir(vec3(R.x,max(R.y,.01),R.z)),skyIrr(vec3(R.x,.2,R.z))*vec3(.30,.30,.29),city);
     float sp=max(dot(R,uSunDir),0.); vec3 sun=uSunCol*(pow(sp,900.)*60.+pow(sp,90.)*1.6)*sh; col=mix(col,col*(1.-F),b.r)+(env+sun)*F*gloss*b.r;
-    if(uNight>0.){ float r=float((h>>16)&255u)/255.,lit=step(r,vb>40.?.30:.36); if(gloss>1.) lit=mix(lit*.35,step(.25,r),step(.72,rnd(id*31u+uint(int(s.win.y)+512)))); vec3 lc=mix(vec3(1.,.70,.40),vec3(.86,.93,1.),step(gloss>1.?.45:.86,float((h>>24)&255u)/255.)); float near=smoothstep(1.2,.3,max(length(gx*s.per),length(gy*s.per))); col+=lc*mix(.30,lit,near)*uNight*(.05+.55*dot(a.rgb,vec3(.33)))*b.r*(.5+float((h>>20)&15u)/12.); }
+    if(uNight>0.){ float r=float((h>>16)&255u)/255.,lit=step(r,vb>40.?.30:.36); if(gloss>1.) lit=mix(lit*.35,step(.30,r),step(.82,rnd(id*31u+uint(int(s.win.y)+512)))); vec3 lc=mix(vec3(1.,.70,.40),vec3(.86,.93,1.),step(gloss>1.?.45:.86,float((h>>24)&255u)/255.)); float near=smoothstep(1.2,.3,max(length(gx*s.per),length(gy*s.per))); col+=lc*mix(.30,lit,near)*uNight*(.036+.42*dot(a.rgb,vec3(.33)))*b.r*(.5+float((h>>20)&15u)/12.); }
   }
   if(uNight>0.) col+=alb*vec3(1.,.66,.36)*uNight*.035*exp(-max(vb,0.)/7.); return col;
 }
