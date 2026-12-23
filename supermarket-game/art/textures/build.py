@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).parent))
 
 import cloth  # noqa: E402, F401
+import drawings  # noqa: E402, F401
 import metal  # noqa: E402, F401
 import stone  # noqa: E402, F401
 import wood  # noqa: E402, F401
@@ -29,6 +30,8 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "public/tex/grain"
 #: Fine noise costs most and shows least: it may lose a little.
 QUALITY = 62
+#: Lines of a drawing would grow a rim.
+DRAWN = 92
 
 
 def names() -> list[str]:
@@ -66,7 +69,7 @@ def main() -> None:
         made = LAYERS[name]()
         packed = pack(made)
         file = OUT / f"{name}.webp"
-        Image.fromarray(packed).save(file, quality=QUALITY, method=6)
+        Image.fromarray(packed).save(file, quality=QUALITY if made.drawn is None else DRAWN, method=6)
         total += file.stat().st_size
         print(f"{name:10} {file.stat().st_size / 1000:6.1f} kB  mean tone {made.tone.mean():.2f}")
         # What the game will see, with what the compression has done to it.

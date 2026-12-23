@@ -1,9 +1,10 @@
 # Python 3.13. bpy is Blender as a module; Pillow is for the checker's outlines, the previews and the sheets of the music.
-# numba, soundfile and py7zr are for art/music only.
+# numba, soundfile and py7zr are for art/music only, scikit-image for art/people only.
 bpy==5.3.1
 numpy==2.5.5
 scipy==1.18.1
 Pillow>=13
+scikit-image==0.26.0
 numba==0.68.1
 soundfile==0.14.0
 py7zr==1.1.4

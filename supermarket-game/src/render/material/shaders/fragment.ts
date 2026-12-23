@@ -132,6 +132,14 @@ vec3 relief(vec3 normal, vec2 slope) {
   return normalize(normal - (alongU * slope.x + alongV * slope.y) * size);
 }
 
+/** A mouth on skin. Red: its line and the dark inside. Green: teeth. Blue: lips and, inside, the tongue. */
+vec3 drawnOn(vec3 skin, vec3 warm, vec3 teeth, vec3 drawing) {
+  vec3 red = warm * vec3(0.6, 0.3, 0.55);
+  vec3 lips = mix(skin, red, drawing.b * 0.22);
+  vec3 inside = mix(min(red * 0.28, skin * 0.3), red, drawing.b);
+  return mix(mix(lips, inside, drawing.r), teeth, drawing.g);
+}
+
 void main() {
   Surface s;
   s.position = vPosition;
@@ -170,14 +178,24 @@ void main() {
   vec4 grain = texture(uGrain, vec3(vUv, floor(vGrain.x + 0.5)));
   float isPattern = step(0.5, vGrain.z);
   float isWarmth = step(1.5, vGrain.z);
+  bool isDrawing = vGrain.z > 2.5;
   float fine = vGrain.y * s.near * (1.0 - isWarmth);
-  float blend = isPattern * mix(grain.r, clamp(vUv.x, 0.0, 1.0) * vGrain.y, isWarmth);
+  // Under a drawing lies skin. There the coordinates are taken, so what is an edge elsewhere says how warm it is.
+  float warmth = isDrawing ? vTone.y : vUv.x;
+  float blend = isPattern * mix(grain.r, clamp(warmth, 0.0, 1.0) * vGrain.y, isWarmth);
   float tone = 1.0 + (mix(grain.r, grain.g, isPattern) - 0.5) * 2.0 * mix(fine, vGrain.y * (1.0 - isWarmth), isPattern);
   s.skin = isWarmth;
   s.ink = mix(s.ink, vSecond, blend) * tone;
 #ifdef SHADES
   s.shadeInk = mix(s.shadeInk, vSecondShade, blend) * tone;
 #endif
+  if (isDrawing) {
+    s.ink = drawnOn(s.ink, vSecond, vec3(0.82, 0.78, 0.7), grain.rgb);
+#ifdef SHADES
+    s.shadeInk = drawnOn(s.shadeInk, vSecondShade, vec3(0.6, 0.55, 0.52), grain.rgb);
+#endif
+    s.skin -= max(grain.r, grain.g);
+  }
   s.roughness += (grain.g - 0.5) * fine;
   s.normal = relief(s.face, (grain.ba - 0.5) * fine * 1.6);
 #endif
@@ -194,7 +212,11 @@ void main() {
   s.opacity = vSurface.w;
   // The middle of a pixel may lie beside a thin triangle: then what its corners say is carried too far.
   s.openness = clamp(vTone.x, 0.0, 1.0);
+#ifdef LABELS
   s.edge = clamp(vTone.y, 0.0, 1.0);
+#else
+  s.edge = isDrawing ? 0.0 : clamp(vTone.y, 0.0, 1.0);
+#endif
   s.glow = max(vTone.z, 0.0);
 
   Light l;

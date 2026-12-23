@@ -1,0 +1,42 @@
+{
+  "name": "Edgar Fenwick",
+  "age": 68,
+  "height": 1.82,
+  "eyes": 1.65,
+  "skin": "blush",
+  "brows": "steel",
+  "head": {
+    "width": 0.9, "height": 1.14, "depth": 0.98, "top": 1.01, "crown": 0.45, "dome": 0.84, "soft": 0.85, "square": 2.4, "forehead": 0.004,
+    "neck": 0.9, "jaw": 0.82, "chin": 0.85, "chin_out": 0.004, "cheeks": 0.1, "hollow": 0.8, "age": 1, "ridge": 0.5,
+    "nose": "long", "nose_long": 1.25, "nose_out": 1.15, "ears": 1.35, "ear_out": 1.3,
+    "eye": 1.1, "eye_gap": 0.96, "lid": 36, "bags": 0.8, "brow": 1.35, "brow_y": 0.004, "brow_arch": 0.5, "mouth": 0.85, "mouth_y": -0.004
+  },
+  "resting": { "brow_l": [4, 7], "brow_r": [0, 9] },
+  "mouth": "rest",
+  "hair": { "style": "wreath", "ink": "steel", "fine": 500 },
+  "beard": { "style": "brush", "ink": "steel" },
+  "build": {
+    "scale": {
+      "pelvis": [0.92, 1, 0.92], "spine_01": [0.9, 1.06, 0.9], "spine_02": [0.88, 1.06, 0.9], "spine_03": [0.88, 1.06, 0.92], "belly": [1, 1, 1.1],
+      "clavicle_l": [0.95, 1, 0.95], "upperarm_l": [0.86, 1.1, 0.88], "lowerarm_l": [0.86, 1.1, 0.88], "hand_l": [1, 1.08, 1],
+      "fingers_01_l": [1, 1.06, 1], "fingers_02_l": [1, 1.06, 1], "thumb_l": [1, 1.06, 1],
+      "thigh_l": [0.86, 1.1, 0.88], "calf_l": [0.86, 1.1, 0.88], "foot_l": [1.02, 1.05, 1.14], "ball_l": [1.02, 1.05, 1.14],
+      "neck": [0.86, 1.12, 0.86], "head": [1.02, 1.02, 1.02]
+    }
+  },
+  "posture": { "spine_02": [7, 0, 0], "spine_03": [11, 0, 0], "neck": [12, 0, 0], "head": [-25, 0, 0], "clavicle_l": [0, 0, -7] },
+  "idle": "idle_behind",
+  "walk": "walk_old",
+  "throat": 1.3,
+  "fine": 1250,
+  "wear": [
+    { "part": "shirt", "inks": ["milk", "milk", "oat"], "fine": 150, "with": { "neck": "collar", "sleeves": "long", "under": true } },
+    { "part": "bowtie", "inks": ["plum", "butter"], "pattern": "cloth_dot" },
+    { "part": "cardigan", "inks": ["moss", "moss", "walnut"], "fine": 1000 },
+    { "part": "trousers", "inks": ["cocoa"], "fine": 600, "with": { "crease": 0.007 } },
+    { "part": "shoe", "inks": ["walnut", "ink", "ink"] }
+  ],
+  "items": [
+    { "part": "spectacles", "inks": ["brass"], "with": { "size": 1.18 } }
+  ]
+}

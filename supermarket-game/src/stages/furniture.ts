@@ -1,7 +1,7 @@
 /**
  * The renderer for review: `?stage=furniture`. Keys: 1 three hundred solids with moving parts, 2 packages with labels on a
- * shelf, 3 every material, 4 the shop, 5 every way to draw a thing; L the next look; arrows change the hour. The mouse
- * turns, the wheel comes closer. `&show=labels` begins with that part.
+ * shelf, 3 every material, 4 the shop, 5 every way to draw a thing, 6 everybody from the pack of people, 7 every clip;
+ * L the next look; arrows change the hour. The mouse turns, the wheel comes closer. `&show=labels` begins with that part.
  * Scripts: `await __sc.furniture.show('crowd')`.
  */
 import type { Ctx, Stage } from '../app';
@@ -12,12 +12,13 @@ import { createCrowd } from '../render/review/crowd';
 import type { Exhibit } from '../render/review/exhibit';
 import { createLabelled } from '../render/review/labelled';
 import { lines } from '../render/review/lines';
+import { showClips, showPeople } from '../render/review/people';
 import { createSwatches } from '../render/review/swatches';
 import { createVariants } from '../render/review/variants';
 import type { SolidsMeta } from '../render/solids/shapes';
 import { picture, view } from '../render/view';
 
-const VIEWS = ['crowd', 'labels', 'materials', 'shop', 'variants'] as const;
+const VIEWS = ['crowd', 'labels', 'materials', 'shop', 'variants', 'people', 'clips'] as const;
 type View = (typeof VIEWS)[number];
 
 declare module '../test/api' {
@@ -38,6 +39,8 @@ const makers: Record<View, (ctx: Ctx) => Exhibit | Promise<Exhibit>> = {
   labels: (ctx) => createLabelled(ctx.view),
   materials: ({ view: { materials, world, casters } }) => createSwatches(materials, world, casters),
   variants: (ctx) => createVariants(ctx.view),
+  people: (ctx) => showPeople(ctx.view),
+  clips: (ctx) => showClips(ctx.view),
   shop: () => ({ camera: { pos: [6.5, 1.62, -0.6], look: [2.5, 1.2, -5.5] }, dispose() {} }),
 };
 

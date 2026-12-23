@@ -1,0 +1,43 @@
+{
+  "about": "The one skeleton of everybody in Ternsea. Metres, y up, facing +z, the left hand at +x. Rest pose: standing, arms away from the body by armTilt degrees. Every joint named *_l has a mirrored twin *_r. In rest all joints have the axes of the world, except the arms, whose axes are tilted with the arm (y always points back to the shoulder). The first `core` joints are enough for people far away. Helpers are not in the clips: they sit where the second joint of their pair sits, have turned away from the rest pose by the halfway point of what the two have, and carry the mean of both scales, so that shoulders, elbows and knees keep their volume. They follow after the joints, each with its twin.",
+  "height": 1.72,
+  "eyes": 1.565,
+  "armTilt": 38,
+  "core": 21,
+  "joints": [
+    { "name": "pelvis", "parent": null, "at": [0, 0.895, 0] },
+    { "name": "spine_01", "parent": "pelvis", "at": [0, 0.975, -0.004] },
+    { "name": "spine_02", "parent": "spine_01", "at": [0, 1.085, -0.008] },
+    { "name": "spine_03", "parent": "spine_02", "at": [0, 1.2, -0.012] },
+    { "name": "neck", "parent": "spine_03", "at": [0, 1.342, -0.022] },
+    { "name": "head", "parent": "neck", "at": [0, 1.428, -0.006] },
+    { "name": "belly", "parent": "spine_01", "at": [0, 1.0, 0.045] },
+    { "name": "clavicle_l", "parent": "spine_03", "at": [0.03, 1.300, -0.006] },
+    { "name": "upperarm_l", "parent": "clavicle_l", "at": [0.172, 1.264, -0.013] },
+    { "name": "lowerarm_l", "parent": "upperarm_l", "along": 0.255 },
+    { "name": "hand_l", "parent": "lowerarm_l", "along": 0.236 },
+    { "name": "thigh_l", "parent": "pelvis", "at": [0.092, 0.868, 0] },
+    { "name": "calf_l", "parent": "thigh_l", "at": [0.098, 0.476, 0.006] },
+    { "name": "foot_l", "parent": "calf_l", "at": [0.1, 0.09, -0.018] },
+    { "name": "ball_l", "parent": "foot_l", "at": [0.103, 0.03, 0.112] },
+    { "name": "fingers_01_l", "parent": "hand_l", "along": 0.102 },
+    { "name": "fingers_02_l", "parent": "fingers_01_l", "along": 0.048 },
+    { "name": "thumb_l", "parent": "hand_l", "along": 0.034, "forward": 0.03 },
+    { "name": "jaw", "parent": "head", "at": [0, 1.49, 0.012] },
+    { "name": "lid_l", "parent": "head", "at": [0.046, 1.565, 0.098] },
+    { "name": "brow_l", "parent": "head", "at": [0.047, 1.602, 0.0] }
+  ],
+  "helpers": [
+    { "name": "shoulder_l", "between": ["clavicle_l", "upperarm_l"] },
+    { "name": "elbow_l", "between": ["upperarm_l", "lowerarm_l"] },
+    { "name": "knee_l", "between": ["thigh_l", "calf_l"] }
+  ],
+  "sockets": [
+    { "name": "grip_l", "joint": "hand_l", "along": 0.088, "in": 0.03, "about": "middle of a thing held in the closed hand" },
+    { "name": "basket_l", "joint": "lowerarm_l", "along": 0.1, "about": "handle of a basket hanging in the crook of the arm" },
+    { "name": "wrist_l", "joint": "lowerarm_l", "along": 0.216, "about": "watch" },
+    { "name": "crown", "joint": "head", "at": [0, 1.7, -0.01], "about": "hats" },
+    { "name": "glasses", "joint": "head", "at": [0, 1.565, 0.12], "about": "bridge of the nose" },
+    { "name": "remark", "joint": "head", "at": [0, 1.86, 0], "about": "where a paper slip points" }
+  ]
+}

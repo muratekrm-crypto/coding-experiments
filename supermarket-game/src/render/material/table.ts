@@ -10,8 +10,8 @@ export const TABLE_COLUMNS = 3;
 const REACH = 5;
 const ROWS = 256;
 
-/** How the shader treats the grain of a material. */
-export const GRAIN = { plain: 0, pattern: 1, warmth: 2 } as const;
+/** How the shader treats the grain of a material. A drawing lies on skin: sixteen fields in one layer, one is chosen per piece. */
+export const GRAIN = { plain: 0, pattern: 1, warmth: 2, drawing: 3 } as const;
 
 export interface MaterialTable {
   readonly texture: DataTexture;
@@ -47,5 +47,5 @@ export function rowOf(spec: MaterialSpec): number[] {
 
 function grainKind({ grain, second }: MaterialSpec): number {
   if (!second) return GRAIN.plain;
-  return grain === 'skin' ? GRAIN.warmth : GRAIN.pattern;
+  return grain === 'skin' ? GRAIN.warmth : grain === 'mouth' ? GRAIN.drawing : GRAIN.pattern;
 }

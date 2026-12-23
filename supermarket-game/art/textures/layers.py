@@ -20,6 +20,8 @@ class Layer:
     rough: np.ndarray = field(default_factory=lambda: np.zeros((N, N)))
     lean: tuple[np.ndarray, np.ndarray] = field(default_factory=lambda: (np.zeros((N, N)), np.zeros((N, N))))
     mask: np.ndarray | None = None
+    #: Four fields from 0 to 1 that are no grain but a drawing: they go into the picture as they are.
+    drawn: list[np.ndarray] | None = None
 
 
 #: Largest tangent a layer can hold, as in shaders/fragment.ts.
@@ -45,6 +47,9 @@ def relief(height: np.ndarray, steepest: float) -> tuple[np.ndarray, np.ndarray]
 def pack(made: Layer) -> np.ndarray:
     """Four grey pictures in one, 2 x 2: tone (or mask) and roughness (or tone) above, the two leans below."""
     grey = lambda a: np.clip(a, 0, 1)
+    if made.drawn is not None:
+        a, b, c, d = (grey(a) for a in made.drawn)
+        return np.round(np.block([[a, b], [c, d]]) * 255).astype(np.uint8)
     tone = made.tone / made.tone.mean()
     first, second = (grey(tone / 2), grey(0.5 + made.rough - made.rough.mean())) if made.mask is None else (grey(made.mask), grey(tone / 2))
     lean = [grey(0.5 + a / (2 * STEEPEST)) for a in made.lean]

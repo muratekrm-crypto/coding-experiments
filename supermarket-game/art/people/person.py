@@ -1,0 +1,350 @@
+"""From a recipe to a person: head, hair, hands, garments and items as parts, plus the build that stretches them."""
+import hashlib
+import inspect
+import json
+import os
+
+import numpy as np
+
+import body
+import hair as hairdresser
+import hands
+import items
+import wardrobe
+import weights
+from cache import remember
+from cloth import GAME, MATERIALS, Part, is_far, join, level
+from head import head_of
+from rig import SPECS, Build
+from rot import euler, rx, rz
+
+BARE = {'rolled': 0.285, 'short': 0.330, 'long': 0.034}
+
+
+def load(name):
+    """A recipe by its file name; that name is what the game calls the look of a person."""
+    return {**json.load(open(os.path.join(SPECS, name + '.json'))), 'id': name}
+
+
+def _head_skin(numbers, triangles, throat, hidden):
+    h = head_of(numbers)
+    p = h.skin(triangles, throat, hide=hidden and _scalp(numbers, hidden))
+    n = p.n
+    mid = (p.mark & 1) > 0
+    p.v[mid, 0] = 0
+    q = Part(p.v, p.t, n, np.stack([h.warmth(p.v), p.v[:, 1]], 1), 'skin', 1)
+    from cloth import shade
+    q.open = shade(h.volume, q.v, q.n)
+    q.w = head_weights(h, q.v)
+    return q.mirrored()
+
+
+def _scalp(numbers, hidden):
+    style, more = hidden
+    return remember_volume(numbers, style, more)
+
+
+_volumes = {}
+
+
+def remember_volume(numbers, style, more):
+    key = repr((sorted(numbers.items()), style, sorted(more.items())))
+    if key not in _volumes:
+        _volumes[key] = hairdresser.volume_of(head_of(numbers), style, **more)
+    return _volumes[key]
+
+
+def head_weights(h, v):
+    """What belongs to the skull moves with the skull, neck and chest follow the common field, the chin follows the jaw."""
+    from volume import ramp
+    J = weights.J
+    w = weights.field(v)
+    own = np.maximum(1 - ramp(h.base(v), 0.010, 0.045), ramp(v[:, 1], h.y(0.24), h.y(0.38)))
+    own *= ramp(v[:, 1] + 0.34 * (v[:, 2] + 0.020), 1.376, 1.412)      # what a collar holds stays in the collar
+    w[:, J['neck']] += w[:, J['head']]
+    w[:, J['head']] = 0
+    w *= (1 - own)[:, None]
+    w[:, J['head']] = own
+    jaw = (1 - ramp(v[:, 1], h.y(0.13), h.y(0.30))) * ramp(v[:, 2], 0.015, 0.060) * ramp(v[:, 1], h.y(-0.16), h.y(-0.02))
+    take = w[:, J['head']] * np.clip(jaw, 0, 1)
+    w[:, J['head']] -= take
+    w[:, J['jaw']] += take
+    return w
+
+
+def _face(numbers):
+    """Eyes, lids and brows of one side with their twins."""
+    h, far = head_of(numbers), is_far()
+    parts = []
+    J = weights.J
+
+    def fixed(v, t, n, mat, slot, joint, uv=None, flags=0):
+        p = Part(v, t, n, uv, mat, slot, flags=flags).hold(joint)
+        return p
+    v, t, n = h.eye(*((3, 7) if far else (4, 12)))
+    e = fixed(v, t, n, 'eye', 0, 'head')
+    parts += [e, e.flipped()]
+    v, t, n = h.lid(*((6, 1) if far else (8, 2)))
+    l = fixed(v, t, n, 'skin', 1, 'lid_l', np.stack([np.full(len(v), 0.30), v[:, 1]], 1))
+    l.open[:9] = 0.5
+    parts += [l, l.flipped()]
+    v, t, n = h.brow(4 if far else 5)
+    b = fixed(v, t, n, 'hair', 2, 'brow_l', np.stack([v[:, 1], v[:, 0]], 1))
+    parts += [b, b.flipped()]
+    return join(*parts)
+
+
+def _mouth(numbers, triangles, throat, hidden):
+    """The patch that carries the drawn mouth. It takes shade, warmth and joints from the skin it lies on, so that nobody
+    sees where it ends. Its first coordinates belong to the drawing, so the warmth goes where others keep their edge."""
+    skin = remember(_head_skin, numbers, triangles, throat, hidden, tag='far' if is_far() else '')
+    v, t, uv, under, share = head_of(numbers).mouth(skin.v, skin.t, *((3, 3, 0.0025) if is_far() else (6, 5)))
+    take = lambda x: np.einsum('pk,pk...->p...', share, x[skin.t[under]])
+    n = take(skin.n)
+    m = Part(v, t, n / np.linalg.norm(n, axis=1, keepdims=True), uv, 'mouth', 1, w=take(skin.w), open=take(skin.open))
+    m.mat[:, 2] = np.round(np.clip(take(skin.uv[:, 0]), 0, 1) * 255)
+    return m
+
+
+def _hair(numbers, style, fine, more):
+    return hairdresser.STYLES[style](head_of(numbers), fine, **more)
+
+
+def _beard(numbers, style, fine, more):
+    return hairdresser.moustache(head_of(numbers), fine, kind=style, **more)
+
+
+def _hands(bare):
+    v, t, n, w = (hands.light if is_far() else hands.left)(bare)
+    from cloth import shade
+    p = Part(v, t, n, np.stack([hands.warmth(v), v[:, 1]], 1), 'skin', 1, w=w)
+    return p.mirrored(weld=False)
+
+
+def _item(numbers, kind, more, bun):
+    h = head_of(numbers)
+    if kind == 'spectacles':
+        return items.spectacles(h, **more)
+    if kind == 'spoon':
+        return items.spoon(bun, **more)
+    if kind == 'pencil':
+        return items.pencil(h, **more)
+    raise KeyError(kind)
+
+
+def _garment(kind, fine, more):
+    return getattr(wardrobe, kind)(**more, **({'fine': fine} if fine else {}))
+
+
+class Look:
+    """What a part is painted with."""
+
+    def __init__(self, inks=(), pattern=None):
+        self.inks, self.pattern = list(inks), pattern
+
+
+#: Share of its triangles that a piece keeps for people far away.
+LIGHT = dict(head=0.30, mouth=0.30, hair=0.42, beard=0.45, shoe=0.30, apron=0.40)
+CLOTHES = 0.44
+#: The light version throws the shadow for both. It lies this far (metres) inside the other, or it would shade it in patches.
+INSIDE = 0.005
+
+
+class Order:
+    """One piece of a person before it is made: who makes it, from which numbers, and how it is painted.
+    Two people who order the same share it."""
+
+    def __init__(self, name, look, *steps, own=False):
+        """steps: (function, arguments, code that does the work). A `Fine` among the arguments is a number of triangles."""
+        self.name, self.look, self.steps, self.own = name, look, steps, own
+
+    def make(self, far=False):
+        with level(far):
+            parts = []
+            for fn, args, code in self.steps:
+                args = [x.of(LIGHT.get(self.name, CLOTHES) if far else 1.0) if isinstance(x, Fine) else x for x in args]
+                parts.append(remember(fn, *args, code=code, tag='far' if far else ''))
+        part = mend(join(*parts))
+        if far:
+            thick = ~np.isin(part.mat[:, 0], [MATERIALS.index(k) for k in ('metal', 'wood', 'glass')])
+            part.v = part.v - part.n * INSIDE * thick[:, None]
+        return part
+
+    @property
+    def key(self):
+        """The same for the same piece, in every run."""
+        text = json.dumps([[fn.__name__, args] for fn, args, _ in self.steps], sort_keys=True, default=lambda x: getattr(x, 'n', None) or np.asarray(x).round(5).tolist())
+        return hashlib.sha256(text.encode()).hexdigest()[:4]
+
+
+class Fine:
+    def __init__(self, n):
+        self.n = n
+
+    def of(self, share):
+        return round(self.n * share)
+
+
+def orders(r):
+    """The pieces of a recipe, from the skin outwards."""
+    num, wear, hs = r['head'], r.get('wear', []), r.get('hair')
+    sleeves = next((w.get('with', {}).get('sleeves') for w in wear if w['part'] in ('shirt', 'dress')), 'long')
+    more = (hs or {}).get('with', {})
+    hidden = (hs['style'], more) if hs and hs['style'] in hairdresser.COVERS else None
+    skin = r['skin']
+    brows = r.get('brows', hs['ink'] if hs else 'soot')
+    out = [Order('head', Look([skin, brows]), (_head_skin, [num, Fine(r.get('fine', 1300)), r.get('throat', 1.300), hidden], None), (_face, [num], None), own=True),
+           Order('mouth', Look([skin]), (_mouth, [num, Fine(r.get('fine', 1300)), r.get('throat', 1.300), hidden], None), own=True),
+           Order('hands', Look([skin]), (_hands, [r.get('bare', BARE[sleeves])], None))]
+    bun = None
+    if hs:
+        out.append(Order('hair', Look([hs['ink']]), (_hair, [num, hs['style'], Fine(hs.get('fine', 600)), more], None), own=True))
+        if hs['style'] == 'bun':
+            bun = hairdresser.volume_of(head_of(num), 'bun', **more).bun
+    if r.get('beard'):
+        q = r['beard']
+        out.append(Order('beard', Look([q['ink']]), (_beard, [num, q['style'], Fine(q.get('fine', 150)), q.get('with', {})], None), own=True))
+    for w in wear:
+        make = getattr(wardrobe, w['part'])
+        usual = inspect.signature(make).parameters.get('fine')
+        fine = usual and Fine(w.get('fine', usual.default))
+        out.append(Order(w['part'], Look(w['inks'], w.get('pattern')), (_garment, [w['part'], fine, w.get('with', {})], make)))
+    for w in r.get('items', []):
+        out.append(Order(w['part'], Look(w['inks']), (_item, [num, w['part'], w.get('with', {}), bun], None), own=True))
+    return out
+
+
+class Person:
+    def __init__(self, recipe, far=False):
+        """far: the light version."""
+        r = self.recipe = recipe if isinstance(recipe, dict) else load(recipe)
+        self.head = head_of(r['head'])
+        b = r.get('build', {})
+        self.build = Build(body.RIG, b.get('scale'), self.head.pivots())
+        for j in ('jaw', 'lid_l', 'lid_r', 'brow_l', 'brow_r'):
+            self.build.scale[body.RIG[j]] = self.build.scale[body.RIG['head']]
+        self.posture = r.get('posture', {})
+        self.resting = r.get('resting', {})
+        self.parts = []
+        for o in orders(r):
+            p = o.make(far)
+            if len(p):
+                self.parts.append((o.name, p, o.look) + weights.pack(weights.fold(p.w) if far else p.w))
+
+    def triangles(self):
+        return {n: len(p.t) for n, p, _, _, _ in self.parts}
+
+    def shape(self, world, pelvis):
+        """All parts posed: (name, part, look, points, normals)."""
+        from rig import deform
+        world = express(self.resting, stoop(self.posture, world))
+        m = self.build.matrices(world[None], np.asarray(pelvis, float)[None])[0]
+        out = []
+        for name, p, look, k, w in self.parts:
+            v, n = deform(m, p.v, p.n, k, w)
+            out.append((name, p, look, v, n))
+        return out
+
+
+def mend(part):
+    """Turns the few triangles that look the other way than their normals, and drops those without area."""
+    a = part.v[part.t]
+    c = np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0])
+    size = np.linalg.norm(c, axis=1)
+    back = np.sum(c * part.n[part.t].mean(1), 1) < 0
+    part.t = np.where(back[:, None], part.t[:, ::-1], part.t)[size > 2e-9]
+    return part
+
+
+def leans(posture):
+    """The habitual posture of a person: a turn per joint, put before the rotation of any clip (person's axes). Turns of
+    the back are passed on upwards; arms and legs begin anew, so arms go on hanging as they were."""
+    rig = body.RIG
+    out = np.broadcast_to(np.eye(3), (len(rig), 3, 3)).copy()
+    for i, n in enumerate(rig.names):
+        p = rig.parent[i]
+        if p >= 0 and not n.startswith(('upperarm', 'thigh', 'calf', 'foot')):
+            out[i] = out[p]
+        if n in posture:
+            out[i] = out[i] @ euler(*posture[n])
+        elif n.endswith('_r') and n[:-2] + '_l' in posture:
+            out[i] = out[i] @ euler(*(np.array(posture[n[:-2] + '_l']) * [1, -1, -1]))
+    return out
+
+
+def stoop(posture, world):
+    return leans(posture) @ world if posture else world
+
+
+def brows(resting):
+    """The resting face: how much each brow is lifted and drawn together (degrees), as a turn in the axes of the head."""
+    return {f'brow_{s}': rz(-m * frown) @ rx(-lift) for s, m in (('l', 1), ('r', -1)) for lift, frown in [resting.get(f'brow_{s}', (0, 0))]}
+
+
+def express(resting, world):
+    if not resting:
+        return world
+    out = world.copy()
+    for name, turn in brows(resting).items():
+        i = body.RIG[name]
+        out[..., i, :, :] = world[..., i, :, :] @ turn
+    return out
+
+
+def standing(**more):
+    """A plain standing pose, hands relaxed."""
+    from rig import local_to_world
+    rig = body.RIG
+    l = np.broadcast_to(np.eye(3), (len(rig), 3, 3)).copy()
+    pose = dict(upperarm_l=(4, 0, 7), lowerarm_l=(-16, 0, 0), hand_l=(-4, -18, 0), fingers_01_l=(0, 0, -14), fingers_02_l=(0, 0, -20), thumb_l=(4, 0, -8), foot_l=(0, 9, 0), thigh_l=(0, 0, 1.2))
+    pose.update(more)
+    for n, e in pose.items():
+        l[rig[n]] = euler(*e)
+        t = n[:-2] + '_r'
+        if n.endswith('_l') and t not in more:
+            l[rig[t]] = euler(e[0], -e[1], -e[2])
+    return local_to_world(rig, l), rig.at[0].copy()
+
+
+def ground(shape):
+    return min(float(v[:, 1].min()) for n, _, _, v, _ in shape if n in ('shoe', 'boot'))
+
+
+def paint(stage, shape, at=(0, 0, 0), mouth='rest', turn=0.0):
+    """Puts a posed person on the stage."""
+    import mouth as drawn
+    from look import linear
+    from rot import ry
+    m = ry(turn)
+    at = np.asarray(at, float)
+    for name, p, look, v, n in shape:
+        v, n = v @ m.T + at, n @ m.T
+        ink = lambda k: look.inks[min(max(k - 1, 0), len(look.inks) - 1)] if look.inks else 'oat'
+        kinds = np.unique(p.mat[:, [0, 1, 3]], axis=0)
+        for mk, slot, flags in kinds:
+            on = (p.mat[:, 0] == mk) & (p.mat[:, 1] == slot) & (p.mat[:, 3] == flags)
+            t = p.t[on[p.t[:, 0]]]
+            if not len(t):
+                continue
+            used = np.unique(t)
+            new = np.full(len(p.v), -1)
+            new[used] = np.arange(len(used))
+            a, b, c, uv, op = new[t], v[used], n[used], p.uv[used], p.open[used]
+            kind = MATERIALS[mk]
+            if kind == 'skin':
+                w = np.clip(uv[:, :1], 0, 1)
+                col = linear(ink(slot)) * (1 - 0.62 * w) + linear('coral') * 0.62 * w
+                stage.add(name, b, a, c, colour=col * (0.55 + 0.45 * op[:, None]), rough=0.55)
+            elif kind == 'eye':
+                stage.gloss('eye', 'ink', 0.08, 0.6)
+                stage.add(name, b, a, c, material=stage.mats['eye'])
+            elif kind == 'glass':
+                stage.add(name, b, a, c, material=stage.glass())
+            elif kind == 'mouth':
+                stage.add(name, b, a, c, material=stage.decal('m' + mouth + ink(1), *drawn.painted(drawn.draw(mouth), linear(ink(1)), linear('coral'))), uv=uv)
+            elif kind == 'metal':
+                stage.gloss('metal' + ink(slot), ink(slot), 0.3, 1.0)
+                stage.add(name, b, a, c, material=stage.mats['metal' + ink(slot)])
+            else:
+                cloth = look.pattern if look.pattern and slot == 1 else GAME[kind]
+                stage.add(name, b, a, c, material=stage.fabric(cloth, ink(slot), ink(2)), uv=uv, colour=np.repeat(0.5 + 0.5 * op[:, None], 3, 1))

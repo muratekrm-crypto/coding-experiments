@@ -195,6 +195,9 @@ void main() {
   vSurface = vec4(first.zw, second.x, third.z);
   // Skin keeps its coordinates: u is not a place but how warm it is.
   vUv = second.w > 1.5 ? uv : uv * third.x;
+  // A mouth has sixteen fields to choose from, four in a row. The number of the third ink says which.
+  float field = max(piece.inks.z, 0.0);
+  if (second.w > 2.5) vUv = (uv + vec2(mod(field, 4.0), floor(field / 4.0))) * 0.25;
   vGrain = vec4(second.z, third.y, second.w, third.w);
 #if defined(BATCHED) && !defined(SKINNED)
   // Steps of a quarter: grains that are built of boards or tiles still fit. Clothes must meet at their seams, so not there.

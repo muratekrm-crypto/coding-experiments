@@ -305,11 +305,87 @@ The **last** of the `lods` also throws the shadow: leave out what is too thin fo
 
 `src/data/specs/materials.json` lists the materials: number, name, ink, roughness, metal, coat, grain (name of a layer in the detail texture array), grain size and strength. Blender code refers to materials by name. Four fields are optional: `second` turns the grain into a pattern whose mask mixes the ink with this one (where the piece chooses its colour, the next colour slot takes its place), `glow` is light of its own as a multiple of the ink, `opacity` belongs to glass, `grainReach` is the distance in metres at which the grain is gone (5 unless given; more for bricks, boards and slabs). Whoever needs a new material adds a row at the end of its kind, with a number from the block of the task: A02 60 to 79 (all taken), A05 80 to 109, A06 110 to 149; later tasks get theirs in their brief.
 
-**Grains** are drawn by `art/textures`: a function with `@layer("name", metres)` in `wood.py`, `stone.py`, `metal.py` or `cloth.py`, the name at the end of `grains` in `materials.json`, then `python art/textures/build.py name --sheet a.png`. A layer holds four grey fields in one picture: tone (or the mask of a pattern), roughness, and how the surface leans along u and v. `rib` (cord for jumpers) and `asphalt` are ready and not yet used by any material. `?stage=furniture&show=materials` shows every material side by side.
+**Grains** are drawn by `art/textures`: a function with `@layer("name", metres)` in `wood.py`, `stone.py`, `metal.py` or `cloth.py`, the name at the end of `grains` in `materials.json`, then `python art/textures/build.py name --sheet a.png`. A layer holds four grey fields in one picture: tone (or the mask of a pattern), roughness, and how the surface leans along u and v. `mouth` (`drawings.py`) is no grain but sixteen fields with drawn mouths; the third colour number of a piece picks one (7.3). `asphalt` is ready and not yet used by any material. `?stage=furniture&show=materials` shows every material side by side.
 
 ### 7.3 People
 
-One skeleton for everybody, about 34 joints with Unreal-style names (`pelvis, spine_01 … head, clavicle_l, upperarm_l, lowerarm_l, hand_l, thumb_l, fingers_l, thigh_l, calf_l, foot_l, ball_l`, the same with `_r`). A person is a recipe: body, head, hair, garments, accessories, inks, height, walk style. Parts of all people sit in one batch, joint matrices in one texture. The hands of the player have their own skeleton with full fingers.
+One skeleton for everybody, parts that every body can wear, clips that every body can play, and one recipe per person in `src/data/specs/people`. The workshop is `art/people` (`python art/people/build.py`, how to add to it: `art/people/README.md`), its product the pack `people`. In the game `cast.ts` reads that pack and `pose.ts` turns person, clip and time into matrices; both lie in `src/render/people`, for A07 to build on. `?stage=furniture&show=people` shows everybody, `show=clips` every clip; the code of both is `src/render/review/people.ts`.
+
+```ts
+const cast = createCast(await loadPack<PeopleMeta>('packs/people.wasm'));
+const poser = createPoser(cast);                                                      // poser.joints rows of a matrix per person
+poser.pose(cast.figures[id], cast.clips.reach_high, seconds, matrices, at, shift);    // what 7.8 wants, from `at` on
+poser.socket('grip_r', matrix);                                                       // of whoever was posed last, in the space of the person
+```
+
+**Joints.** 34 that clips move, in the order of `meta.rig.joints`, parents first: `pelvis, spine_01, spine_02, spine_03, neck, head, belly, clavicle, upperarm, lowerarm, hand, thigh, calf, foot` (the first 21, `rig.core`: people far away need no others), then `ball, fingers_01, fingers_02, thumb, jaw, lid, brow`. From `clavicle` on all but `jaw` exist twice, `_l` before `_r`. A person looks to +z, the left hand is at +x, the soles stand at y = 0. In the rest pose the arms hang 38° off the body. Joints of arms and hands have their y axis along the bone, back to the shoulder; all others have the axes of the world.
+
+**Helpers.** Six more joints that no clip moves, rows 34 to 39: `shoulder` (between `clavicle` and `upperarm`), `elbow` (`upperarm`, `lowerarm`), `knee` (`thigh`, `calf`), each left and right. A helper sits where the second of its two joints sits, is turned halfway between what both have turned away from the rest pose, and has the mean of both sizes. They keep the volume of a bent limb. `pose.ts` computes them (`turnHelpers`); `rig.helpers` lists the pairs.
+
+**Bodies.** A body is a size per joint in that joint's own axes; children do not inherit it. Children, broad and old people are the same skeleton with other numbers.
+
+**From clip to person.** `pose` does five things, and `art/people/strip.py` the same for the pictures of the workshop; `tests/art/people.test.mjs` compares the two.
+
+1. Turns of the clip, joint by joint against the parent, mixed between two frames. Two clips can be mixed here, before all the rest.
+2. The usual posture (a stoop, arms held off a broad body) before the turn of a joint, the resting face after it.
+3. Feet stand where the clip puts them, times the length of the legs, and the legs follow.
+4. `touch`: a hand that rests on the own body finds that place on every body: hip, pocket, folded arms, a carton before the belly.
+5. `goals`: a hand that takes or sets down something goes to one place in the room, whoever does it, and `shift` moves that place. Between the second and the third frame of a goal the hand is there. Who is too short goes up to 6 cm on tiptoe; what still lacks after that stays a gap, so choose the clip by height.
+
+**Clips** run at 30 frames a second. `clip.marks` names the moments the game acts on, `clip.mouth` when the mouth changes (`rest` is the usual mouth of the person), `clip.contacts` when each foot carries weight. Heights are above the floor, distances in front of the pelvis. All that end start and end in the usual stance, except where the table says otherwise.
+
+| Clip | Seconds | What the game has to know |
+|---|---|---|
+| `idle_1, idle_2, idle_3` | loop 6, 9, 7 | at ease; changes the leg; rocks on the toes and sighs |
+| `idle_pocket, idle_behind` | loop 8, 9 | a hand in the pocket, humming; hands behind the back, inspecting |
+| `look_around` | 3.6 | left, then right |
+| `reach_high` | 1.9, `grab` at 0.80 | right hand, 1.76 m high, 0.46 m in front: for things on the board at 1.66 m |
+| `reach_middle` | 1.5, `grab` at 0.60 | right hand, 1.16 m high, 0.54 m in front: boards at 0.90 and 1.28 m |
+| `reach_low` | 2.7, `grab` at 1.17 | right hand, on one knee, 0.25 m high, 0.50 m in front: boards at 0.14 and 0.52 m |
+| | | all three end with the thing before the chest (`grip_r` 1.09 m high, 0.32 m in front) |
+| `put_in_basket` | 1.3, `drop` at 0.63 | starts where the reaches end; basket in the crook of the left arm |
+| `basket_stand, basket_walk` | loop 6, 1.1 | the same basket, at `basket_l` |
+| `carton_walk` | loop 1.1 | a carton 0.40 m wide between `grip_l` and `grip_r`, which hold it 0.10 m above its bottom |
+| `carton_put` | 2.0, `put` at 1.03, `pat` | from `carton_walk` to a counter 0.95 m high whose edge is 0.48 m in front; ends with free hands |
+| `pay` | 2.6, `clink` three times, `coins` at 1.87 | coins from the left palm to the counter, 1.01 m high, 0.55 m in front |
+| `take_bag` | 2.1, `grab` at 0.67 | right hand at the handles, 1.21 m high, 0.51 m in front; ends with the bag hanging from `grip_r` |
+| `talk_1, talk_2, talk_3` | loop 4.4, 5, 4.8 | easily; telling a story; point by point |
+| `nod, shrug, laugh, wave_hello` | 1.1, 1.7, 3.0, 2.3 | |
+| `wait_folded` | loop 6 | arms folded, a foot taps |
+| `look_at_watch, scratch_head` | 2.4, 2.6 | the watch sits at `wrist_l` |
+| `stop, turn_left, turn_right` | 1.3, 1.2, 1.2 | the body moves on its own way, see below; `stop` starts where `walk_easy` starts |
+
+| Walk | Metres a loop | Metres a second | |
+|---|---|---|---|
+| `walk_easy` | 1.28 | 1.20 | strollers |
+| `walk_brisk` | 1.51 | 1.62 | knows where to go |
+| `walk_old` | 0.84 | 0.66 | short, careful |
+| `walk_heavy` | 1.18 | 0.98 | broad, rolling |
+| `basket_walk`, `carton_walk` | 1.25, 1.01 | 1.10, 0.95 | |
+
+Walks stay on the spot; the game moves the person. Both numbers count for legs of usual length: times `figure.legs` for a person. Play a clip at `speed of the person / (clip.speed × figure.legs)` and no foot slides (measured: under 1 cm). `stop` and the turns have their way in `cast.roots`, three numbers per frame from `clip.root` on: metres to the left, metres forwards (both times `figure.legs`), radians. Add them to the place of the person, or it slides.
+
+**Sockets** (`rig.sockets`, axes of their joint): `grip_l, grip_r` middle of a held thing; `basket_l, basket_r` a handle in the crook of the arm; `wrist_l, wrist_r`; `crown`, `glasses`, `remark` (0.2 m above the hair). A unit of goods hangs in `grip` with its middle, a bag or basket with its handle. Things hang upright: take the place from the socket and only the heading from the person.
+
+**Mouths** are twelve fields of the grain picture `mouth` (`meta.mouths`): `rest smile grin open_1 open_2 open_3 oh doubt sour sad whistle chew`. `batch.setInks(id, skin, NO_INK, field, 0)` on the part `mouth` changes it. Lids, brows and jaw are joints: a glance or a blink of the game's own turns them after step 2.
+
+**A recipe** (`halloran.json`):
+
+| Field | |
+|---|---|
+| `name, age, height, eyes` | the build refuses a recipe whose person comes out more than 1 cm taller or shorter |
+| `skin, brows` | inks |
+| `head` | numbers of the modelled head: `width, jaw, chin, double, cheeks, jowls, age, nose` (a kind), `nose_out, ears, eye_gap, lid, brow, mouth` … all in `art/people/head.py` |
+| `resting, mouth` | degrees by which brows and lids rest elsewhere; usual mouth |
+| `hair, beard` | `style`, `ink`, numbers in `with` |
+| `build.scale` | size per joint `[x, y, z]`; the right side follows the left |
+| `posture` | degrees per joint: `[bend, turn, lean]` |
+| `idle, walk` | usual clips |
+| `wear, items` | `part` (a garment of `wardrobe.py`, a thing of `items.py`), `inks` of the slots 1 to 3, `pattern` (a material with `second`), numbers in `with` |
+
+The key of the file is what `look` names in the simulation. `cast.people[id]` keeps of it what the game needs: name, height, eyes, usual clips, mouth, and `parts` with shape, inks and pattern. Budget: 7,000 triangles near, 2,500 far; about 100 KB per person in the pack, clips together 110 KB. Turns lie in the file as differences from frame to frame, because that packs better.
+
+The hands of the player have their own skeleton with full fingers.
 
 ### 7.4 Labels
 
@@ -380,7 +456,7 @@ ctx.view.world.add(copies);
 const shapes = createShapes(['position', 'normal', 'uv', 'mat', 'joints', 'weights']);
 const uJoints = { value: new DataTexture(poses, joints * 3, people, RGBAFormat, FloatType) };
 const { materials, world, casters, passes, marks } = ctx.view;
-const batch = createBatch({ name: 'people', shapes, materials, world, casters, passes, marks, mirrored: false, variant: { skinned: true }, uniforms: { uJoints } });
+const batch = createBatch({ name: 'people', shapes, materials, world, casters, passes, marks, mirrored: false, variant: { skinned: true, twoSided: true }, uniforms: { uJoints } });
 const id = batch.add(shapes.get('jumper'));                                           // one per part of a person
 batch.setPlace(id, matrix);  batch.setInks(id, first, second, third, pattern);  batch.setLook(id, highlight, glow, openness, row);
 ```
@@ -390,7 +466,7 @@ batch.setPlace(id, matrix);  batch.setInks(id, first, second, third, pattern);  
 - When somebody moves: `ctx.view.touch(z, radius)`. Otherwise their shadow stays.
 - `pattern` is the number of a material with `second`, its two inks are those of slot 1 and 2. Skin reads the first detail coordinate as warmth: 0 usual, 1 a red cheek or ear.
 - `ctx.view.look.steps` is set if the look wants movement in steps per second. `ctx.view.feet` for the dark line under shoes.
-- Full example: `src/render/review/skittles.ts`, shown by `?stage=furniture&show=variants`.
+- Full examples: `src/render/review/people.ts` with the people of 7.3, `src/render/review/skittles.ts` with the smallest skeleton possible (`?stage=furniture&show=variants`).
 
 ### 7.9 Camera and outline
 
