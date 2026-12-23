@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | 0.09a, b, c the three looks, 0.10 hands bench, 1.23 voices, 1.24 music (being checked), 1.29b words (second pen after two blind readings), 1.27 paper interface. Next: pick look and hands, then the one-bolt build (0.11) and the listening room (0.14); in the gaps 1.19, 1.15, 2.15. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
+| **Doing** | 0.09a, b, c the three looks, 0.10 hands bench, 1.23 voices, 1.29b words (second pen after two blind readings), 1.27 paper interface, 2.15 days (pulled forward). Next: pick look and hands, then the one-bolt build (0.11) and the listening room (0.14); in the gaps 1.19, 1.15. Small things nobody owns: [`tasks/open.md`](tasks/open.md) |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief |
 | **Published build** | none yet |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
@@ -187,7 +187,7 @@
 | 2.12 | 4 | The test loop: road, town edge, quince, backdrop | M1 | todo |
 | 2.13 | 4 | Driving and what you learn from it | 2.12 | todo |
 | 2.14 | 3 | Arrivals, parking, traffic, tow truck | 2.01 | todo |
-| 2.15 | 4 | Days: clock, visits, rent, siftah, return of cars, gossip | M1 | todo |
+| 2.15 | 4 | Days: clock, visits, rent, siftah, return of cars, gossip (pulled forward: the slice lives by it) | 1.25 | doing |
 | 2.16 | 3 | Buying, selling, credit, lathe jobs, judging used parts | 2.15 | todo |
 | 2.17 | 4 | Zeyno watches, learns, does chores | 2.15 | todo |
 | 2.18 | 3 | The notebook: findings, rules, drawings | 2.17 | todo |
