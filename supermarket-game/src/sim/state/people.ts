@@ -14,6 +14,14 @@ export interface Body extends Point {
   heading: number;
   /** Metres per second at this moment. */
   speed: number;
+  /** What the legs do. */
+  gait: Gait;
+  /** Which way it moves, in radians. The same as `heading` in a walk; to the side of it in a squeeze or shuffle. */
+  course: number;
+  /** Metres per second it walks at when nothing is in the way. */
+  pace: number;
+  /** Whom it stands and waits for: the number of a body, 0 for the player, or null. */
+  waitsFor: number | null;
   /** Half the width it needs to pass, pram or wheelchair included. */
   radius: number;
   height: number;
@@ -25,6 +33,15 @@ export interface Body extends Point {
   /** −1 has had enough, 0 calm, 1 delighted. */
   mood: number;
 }
+
+/**
+ * stand    both feet on the floor
+ * walk     forwards, in the direction of `heading`
+ * turn     on the spot
+ * squeeze  past somebody or through a gap, with the shoulders turned out of the way; slow
+ * shuffle  a few small steps in any direction, facing the same way: up to a shelf, aside, closing up
+ */
+export type Gait = 'stand' | 'walk' | 'turn' | 'squeeze' | 'shuffle';
 
 /** What a body does besides standing or walking. */
 export interface Gesture {

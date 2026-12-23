@@ -67,7 +67,7 @@ export const slice: ShopStart = {
       },
     },
     {
-      kind: 'low_aisle_shelf', x: 2, z: -1.5, rot: 1,
+      kind: 'low_aisle_shelf', x: 2, z: -2, rot: 1,
       goods: {
         '0:0': ['osk_garden_peas', 40], '0:1': ['osk_garden_peas', 25, 3],
         '1:0': ['osk_sweetcorn', 36], '1:1': ['osk_chopped_tomatoes', 40],
@@ -76,7 +76,7 @@ export const slice: ShopStart = {
       },
     },
     {
-      kind: 'low_aisle_shelf', x: 2, z: -2.5, rot: 1,
+      kind: 'low_aisle_shelf', x: 2, z: -3, rot: 1,
       goods: {
         '0:0': ['millrace_sugar', 16], '0:1': ['millrace_sugar', 16],
         '1:0': ['bramble_end_plum_jam', 34, 6], '1:1': ['bramble_end_plum_jam', 40],
@@ -84,10 +84,10 @@ export const slice: ShopStart = {
       },
     },
     {
-      kind: 'low_aisle_shelf', x: 2, z: -3.5, rot: 1,
+      kind: 'low_aisle_shelf', x: 2, z: -4, rot: 1,
       goods: { '1:0': ['fennimore_breakfast_tea', 21, 3], '2:0': ['osk_garden_peas', 14, 2] },
     },
-    { kind: 'aisle_end', x: 2, z: -0.75, goods: { '1:0': ['kettleby_butter_biscuits', 15], '1:1': ['kettleby_butter_biscuits', 15], '2:0': ['bramble_end_plum_jam', 30] } },
+    { kind: 'aisle_end', x: 2, z: -1.25, goods: { '1:0': ['kettleby_butter_biscuits', 15], '1:1': ['kettleby_butter_biscuits', 15], '2:0': ['bramble_end_plum_jam', 30] } },
     { kind: 'storage_rack', x: 5, z: -9.25 },
     { kind: 'pendant_lamp', x: 3.25, z: -1.75 },
     { kind: 'pendant_lamp', x: 3.25, z: -4.25 },
@@ -204,7 +204,7 @@ export const week2: ShopStart = {
       },
     },
     {
-      kind: 'low_aisle_shelf', x: 2, z: -1.5, rot: 1,
+      kind: 'low_aisle_shelf', x: 2, z: -2, rot: 1,
       goods: {
         '0:0': ['kettleby_butter_biscuits', 15], '0:1': ['kettleby_jam_rings', 10, 2],
         '1:0': ['kettleby_ginger_snaps', 9], '1:1': ['kettleby_ginger_snaps', 5, 3],
@@ -215,7 +215,7 @@ export const week2: ShopStart = {
       },
     },
     {
-      kind: 'low_aisle_shelf', x: 2, z: -2.5, rot: 1,
+      kind: 'low_aisle_shelf', x: 2, z: -3, rot: 1,
       goods: {
         '0:0': ['millrace_sugar', 16], '0:1': ['millrace_sugar', 16],
         '1:0': ['millrace_plain_flour', 12, 4], '1:1': ['millrace_rolled_oats', 12, 3],
@@ -226,7 +226,7 @@ export const week2: ShopStart = {
       },
     },
     {
-      kind: 'low_aisle_shelf', x: 2, z: -3.5, rot: 1,
+      kind: 'low_aisle_shelf', x: 2, z: -4, rot: 1,
       goods: {
         '0:0': ['osk_chopped_tomatoes', 32, 7], '0:1': ['osk_chopped_tomatoes', 21],
         '1:0': ['osk_garden_peas', 40], '1:1': ['osk_sweetcorn', 16],
@@ -237,7 +237,7 @@ export const week2: ShopStart = {
       },
     },
     {
-      kind: 'aisle_end', x: 2, z: -0.75,
+      kind: 'aisle_end', x: 2, z: -1.25,
       goods: {
         '0:0': ['millrace_rolled_oats', 12, 3], '0:1': ['millrace_rolled_oats', 7],
         '1:0': ['brasko_ground_coffee', 18, 6], '1:1': ['brasko_ground_coffee', 18, 6],

@@ -1,0 +1,128 @@
+/** Lines at the till, and doors. */
+import { describe, expect, it } from 'vitest';
+import { hasArrived, lineOf, standsAt } from '../../src/sim/nav/ask';
+import type { Sim, SimEvent } from '../../src/sim/types';
+import { startPreset } from '../../src/test/presets';
+import { bodyOf, deepest, play, put, send } from './nav-helpers';
+
+const TILL = 1;
+const queue = { to: 'queue', piece: TILL } as const;
+const away = { to: 'away' } as const;
+
+/** People who come one after the other, and wait until all of them stand. */
+function lineUp(count: number, radius = 0.28): { sim: Sim; events: SimEvent[]; ids: number[] } {
+  const sim = startPreset('slice', { bot: true });
+  const ids: number[] = [];
+  const events: SimEvent[] = [];
+  for (let i = 0; i < count; i++) {
+    const id = put(sim, 3.6, -1.2, { radius });
+    ids.push(id);
+    send(sim, id, queue);
+    events.push(...play(sim, 60, (all) => all.some(({ type }) => type === 'queue.joined')));
+  }
+  events.push(...play(sim, 80, () => lineOf(sim, TILL).length === count && ids.every((id) => bodyOf(sim, id).speed === 0)));
+  return { sim, events, ids };
+}
+
+const gaps = (sim: Sim) => {
+  const line = lineOf(sim, TILL).map((id) => bodyOf(sim, id));
+  return line.slice(1).map((body, i) => Math.hypot(body.x - line[i]!.x, body.z - line[i]!.z));
+};
+
+describe('a line at the till', () => {
+  it('stands in the order in which people came, close but not too close', () => {
+    const { sim, events, ids } = lineUp(6);
+    expect(lineOf(sim, TILL)).toEqual(ids);
+    for (const gap of gaps(sim)) {
+      expect(gap).toBeGreaterThan(0.55);
+      expect(gap).toBeLessThan(1.05);
+    }
+    // Only the first two are at the till; the others are told later.
+    expect(events.filter(({ type }) => type === 'queue.reached')).toMatchObject([{ id: ids[0], piece: TILL, place: 0 }, { id: ids[1], piece: TILL, place: 1 }]);
+    expect([standsAt(sim, TILL, 0), standsAt(sim, TILL, 1)]).toEqual([ids[0], ids[1]]);
+    expect(ids.map((id) => hasArrived(sim, id))).toEqual([true, false, false, false, false, false]);
+    // The points of the counter are at −0.85 and −0.95 m from its middle, at x 6.25 and z −4.
+    const [first, second] = [bodyOf(sim, ids[0]!), bodyOf(sim, ids[1]!)];
+    expect(Math.hypot(first.x - 6.45, first.z + 3.15)).toBeLessThan(0.1);
+    expect(Math.hypot(second.x - 5.5, second.z + 3.05)).toBeLessThan(0.1);
+  });
+
+  it('closes up when the first one goes, one after the other', () => {
+    const { sim, ids } = lineUp(6);
+    const [first, second, third] = ids as [number, number, number];
+    send(sim, first, away);
+    const starts = new Map<number, number>();
+    const note = () => {
+      for (const id of ids.slice(1)) if (!starts.has(id) && bodyOf(sim, id).speed > 0.1) starts.set(id, sim.state.tick);
+    };
+    const events = play(sim, 100, (all) => all.filter(({ type }) => type === 'queue.reached').length === 2, () => {
+      note();
+      expect(deepest(sim)).toBeLessThan(0.1);
+    });
+    expect(standsAt(sim, TILL, 0)).toBe(second);
+    expect(standsAt(sim, TILL, 1)).toBe(third);
+    expect(events.filter(({ type }) => type === 'queue.left')).toMatchObject([{ id: first }]);
+    expect(events).toContainEqual(expect.objectContaining({ type: 'walk.arrived', id: second, goal: queue }));
+    play(sim, 60, () => ids.slice(1).every((id) => bodyOf(sim, id).speed === 0 && starts.has(id)), note);
+    const order = ids.slice(1).map((id) => starts.get(id)!);
+    expect(order).toEqual(order.toSorted((a, b) => a - b));
+    expect(order.at(-1)! - order[0]!).toBeGreaterThan(4);
+  });
+
+  it('closes the gap when somebody in the middle has had enough', () => {
+    const { sim, ids } = lineUp(5);
+    send(sim, ids[2]!, away);
+    play(sim, 100, () => lineOf(sim, TILL).length === 4 && ids.every((id) => id === ids[2] || bodyOf(sim, id).speed === 0) && Math.max(...gaps(sim)) < 1.05);
+    expect(lineOf(sim, TILL)).toEqual([ids[0], ids[1], ids[3], ids[4]]);
+  });
+
+  it('keeps those at the till within reach of it, with a pram as well', () => {
+    const { sim, ids } = lineUp(3, 0.5);
+    expect(standsAt(sim, TILL, 0)).toBe(ids[0]);
+    const second = bodyOf(sim, ids[1]!);
+    expect(Math.hypot(second.x - 5.5, second.z + 3.05)).toBeLessThan(0.3);
+  });
+
+  it('takes only as many as it has room for, and says so to the next one', () => {
+    const sim = startPreset('slice', { bot: true });
+    let refusals = 0;
+    for (let i = 0; i < 20 && refusals === 0; i++) {
+      const id = put(sim, 6.5, 1.4, { heading: Math.PI });
+      send(sim, id, queue);
+      const events = play(sim, 150, (all) => all.some(({ type }) => type === 'queue.joined' || type === 'walk.failed'));
+      const failed = events.find(({ type }) => type === 'walk.failed');
+      if (failed) expect([refusals++, failed]).toMatchObject([0, { id, reason: 'taken' }]);
+      if (failed) sim.do({ type: 'body.remove', id });
+    }
+    expect(refusals).toBe(1);
+    expect(lineOf(sim, TILL).length).toBeGreaterThan(7);
+    play(sim, 60, () => lineOf(sim, TILL).every((id) => bodyOf(sim, id).speed === 0));
+    expect(deepest(sim)).toBeLessThan(0.05);
+    expect(Math.min(...gaps(sim))).toBeGreaterThan(0.45);
+  });
+
+  it('breaks up when the till has gone', () => {
+    const { sim, ids } = lineUp(2);
+    delete sim.state.shop.furniture[TILL];
+    sim.do({ type: 'furniture.buy', kind: 'pendant_lamp', x: 1.25, z: -1.25, rot: 0 });
+    const events = play(sim, 5, (all) => all.filter(({ type }) => type === 'walk.failed').length === 2);
+    expect(events.filter(({ type }) => type === 'walk.failed')).toMatchObject(ids.map((id) => ({ id, reason: 'gone' })));
+  });
+});
+
+describe('the shop door', () => {
+  it('lets people out and in without a jam, and closes behind them', () => {
+    const sim = startPreset('slice', { bot: true });
+    const inside = [0, 1, 2].map((i) => put(sim, 5 + i * 0.7, -1.6));
+    const outside = [0, 1, 2].map((i) => put(sim, 5.5 + i * 0.7, 1.7, { heading: Math.PI }));
+    for (const id of inside) send(sim, id, { to: 'point', x: 5 + (id % 3) * 0.7, z: 2.6 });
+    for (const [i, id] of outside.entries()) send(sim, id, { to: 'point', x: 3.6 + i * 0.7, z: -2 });
+    const events = play(sim, 250, (all) => all.filter(({ type }) => type === 'walk.arrived').length === 6, () => {
+      expect(deepest(sim)).toBeLessThan(0.1);
+    });
+    const passed = events.flatMap((event) => (event.type === 'door.passed' ? [[event.id, event.way]] : []));
+    expect(passed.toSorted((a, b) => Number(a[0]) - Number(b[0]))).toEqual([...inside.map((id) => [id, 'out']), ...outside.map((id) => [id, 'in'])]);
+    expect(events.filter(({ type }) => type === 'door.opened')).toHaveLength(1);
+    play(sim, 30, () => Object.keys(sim.state.walking.doors).length === 0);
+  });
+});

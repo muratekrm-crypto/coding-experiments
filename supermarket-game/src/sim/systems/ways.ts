@@ -1,6 +1,6 @@
 /**
  * Can everything in the shop still be reached from the street? A coarse answer on cells of half a metre, asked before
- * something is placed. How people really walk is worked out in src/sim/nav.
+ * something is placed. How people really walk is worked out in src/sim/nav; what is in reach here is so there, too.
  */
 import { furniture, rooms, street, walls } from '../../data/index';
 import { isThere, openingArea } from '../../data/plot';
@@ -56,9 +56,9 @@ export function freeFloorOf({ shop }: WorldState): FreeFloor {
 }
 
 /**
- * True if there is a way, half a metre wide, from the shop door to every side with boards, to every place to stand at
- * (the till above all), to at least one side of everything else, and to all people. What hangs is not to be among
- * the pieces.
+ * True if there is a way, a metre wide, from the shop door to every side with boards, to every place to stand at (the
+ * till above all) and to at least one side of everything else. Nobody goes through a gap of half a metre, but whoever
+ * is in one must not be walled in. What hangs is not to be among the pieces.
  */
 export function isAllInReach(floor: FreeFloor, pieces: Iterable<Standing>, people: Iterable<Point>): boolean {
   const { columns, rows } = floor;
@@ -75,19 +75,15 @@ export function isAllInReach(floor: FreeFloor, pieces: Iterable<Standing>, peopl
     }
   }
 
-  const open = [cellOf(DOOR_STEP)];
-  while (open.length > 0) {
-    const cell = open.pop() as number;
-    if (cells[cell] !== 1) continue;
-    cells[cell] = 2;
-    const column = cell % columns;
-    if (column > 0) open.push(cell - 1);
-    if (column < columns - 1) open.push(cell + 1);
-    if (cell >= columns) open.push(cell - columns);
-    if (cell + columns < cells.length) open.push(cell + columns);
-  }
-
-  const isReached = (cell: number) => cell >= 0 && cells[cell] === 2;
+  // One walks from corner to corner of the cells, where all four around are free. A corner has the number of the cell
+  // to its lower right.
+  const start = cellOf(DOOR_STEP);
+  const corners = cells.map((_, cell) => {
+    const isInner = cell % columns > 0 && cell >= columns;
+    return isInner && cells[cell] && cells[cell - 1] && cells[cell - columns] && cells[cell - columns - 1] ? 1 : 0;
+  });
+  flood(corners, columns, start);
+  const isReached = (cell: number) => cell >= 0 && [cell, cell + 1, cell + columns, cell + columns + 1].some((corner) => corners[corner] === 2);
   for (const { piece, spec, area } of standing) {
     const isSideReached = (side: Turn) => cellsOf(besides(area, toTurn(piece.rot + side))).some(([i, j]) => isReached(cellAt(i, j)));
     const withBoards = [...new Set((spec.levels ?? []).map(({ side }) => side))];
@@ -95,11 +91,27 @@ export function isAllInReach(floor: FreeFloor, pieces: Iterable<Standing>, peopl
     if (withBoards.length === 0 && spec.access.length > 0 && !spec.access.some(isSideReached)) return false;
     if (Object.values(spec.points ?? {}).some((point) => !isReached(cellOf(toWorld(point, piece))))) return false;
   }
+  flood(cells, columns, start);
   for (const person of people) {
     const cell = cellOf(person);
     if (cell >= 0 && cells[cell] === 1) return false;
   }
   return true;
+}
+
+/** Turns every 1 that is connected with the start into a 2. */
+function flood(field: Uint8Array, columns: number, start: number): void {
+  const open = [start];
+  while (open.length > 0) {
+    const cell = open.pop() as number;
+    if (field[cell] !== 1) continue;
+    field[cell] = 2;
+    const column = cell % columns;
+    if (column > 0) open.push(cell - 1);
+    if (column < columns - 1) open.push(cell + 1);
+    if (cell >= columns) open.push(cell - columns);
+    if (cell + columns < field.length) open.push(cell + columns);
+  }
 }
 
 /** The row of cells along one side of a rectangle. */

@@ -8,6 +8,7 @@ import { cartons } from './cartons';
 import { clock } from './clock';
 import { day } from './day';
 import { money } from './money';
+import { movement } from './movement';
 import { orders } from './orders';
 import { player } from './player';
 import { prices } from './prices';
@@ -28,5 +29,6 @@ export const systems: SimSystem[] = [
   orders,
   stats,
   day,
+  movement,
   tills,
 ];

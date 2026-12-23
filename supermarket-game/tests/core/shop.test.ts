@@ -73,12 +73,12 @@ describe('slots', () => {
   });
 
   it('are counted from the left for whoever stands in front of them', () => {
-    // It stands at x 2, z −1.5 and is turned once: its front looks to +x, its back to −x.
+    // It stands at x 2, z −2 and is turned once: its front looks to +x, its back to −x.
     const [left, right] = [frontOf(lowShelf, 0, 0), frontOf(lowShelf, 0, 1)];
     expect(left).toMatchObject({ rot: 1, y: 0.14 });
-    expect([left.x, left.z, right.z].map((n) => n.toFixed(3))).toEqual(['2.485', '-1.265', '-1.735']);
+    expect([left.x, left.z, right.z].map((n) => n.toFixed(3))).toEqual(['2.485', '-1.765', '-2.235']);
     const behind = frontOf(lowShelf, 3, 0);
-    expect([behind.rot, behind.x.toFixed(3), behind.z.toFixed(3)]).toEqual([3, '1.515', '-1.735']);
+    expect([behind.rot, behind.x.toFixed(3), behind.z.toFixed(3)]).toEqual([3, '1.515', '-2.235']);
   });
 });
 

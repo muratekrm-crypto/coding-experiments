@@ -1,0 +1,145 @@
+/** Finds the place somebody wants to go to and the way there, round the people who stand about. */
+import type { Point } from '../../shared/grid';
+import type { Post } from '../state/walking';
+import { roomNear, waysFor, type Floor } from './floor';
+import { COLUMNS, ROWS, STEP, TOWN, columnOf, rowOf } from './grid';
+import { abreast, type Mover } from './mover';
+import { findPlace, type NoPlace, type Taken } from './places';
+import { drawRoute, freeTowards } from './route';
+import type { Scene } from './scene';
+import { METRE, findWay, stepOn, type Crowd } from './search';
+
+/** Metres of detour somebody is worth who stands in the way: for people on foot, for wheels, in a queue, and after getting stuck. */
+const DETOUR = { slim: 2.5, wide: 7, line: 7, stuck: 14 };
+/** Metres of the way one looks ahead for people who stand on it. */
+const LOOKS = 3;
+/** Metres from which on one sees that all places are taken. */
+const NOTICES = 2.5;
+/** People further away will have moved by the time one gets there. */
+const SEES = 9;
+
+/** Somebody else stands there, or is on the way there. */
+export function takenFor({ movers }: Scene, me: Mover): Taken {
+  return (x, z) =>
+    movers.some((it) => {
+      if (it === me) return false;
+      const least = me.radius + it.radius - 0.03;
+      if ((it.x - x) ** 2 + (it.z - z) ** 2 < least * least && !it.going) return true;
+      const post = it.walk?.post;
+      return post ? (post.x - x) ** 2 + (post.z - z) ** 2 < least * least : false;
+    });
+}
+
+/** Chooses the place for the goal of this mover. Null if that worked, or else why not. */
+export function choosePost(scene: Scene, me: Mover): NoPlace | null {
+  const { walk, body } = me;
+  if (!walk?.goal || !body) return 'gone';
+  let place = findPlace(scene.state, scene.floor, body, me, walk.goal, takenFor(scene, me));
+  if (place === 'taken') {
+    // From far away one cannot know: goes there and sees.
+    const there = findPlace(scene.state, scene.floor, body, me, walk.goal, () => false);
+    if (typeof there === 'object' && Math.hypot(there.post.x - me.x, there.post.z - me.z) > NOTICES) place = { ...there, second: true };
+  }
+  if (typeof place === 'string') return place;
+  walk.post = place.post;
+  walk.second = place.second;
+  return null;
+}
+
+/** Finds the way to a place. False if there is none. */
+export function planWay(scene: Scene, me: Mover, post: Post): boolean {
+  const { walk, body } = me;
+  if (!walk || !body) return false;
+  const { floor } = scene;
+  const ways = waysFor(floor, body);
+  const start = stepOn(ways, me, 0.8);
+  const goal = stepOn(ways, post);
+  if (start < 0 || goal < 0) return false;
+  const way = findWay(ways, start, goal, crowdFor(scene.movers, me, walk.trouble.tries > 0));
+  if (!way) return false;
+  walk.route = drawRoute(floor, ways, me.radius, way, { x: me.x, z: me.z }, post);
+  walk.at = 0;
+  walk.again = false;
+  walk.trouble.left = 1e6;
+  return true;
+}
+
+/** What it costs to go where others stand. Who walks is no obstacle, unless one got stuck already. */
+export function crowdFor(movers: Mover[], me: Mover, isStuck: boolean): Crowd {
+  const crowd: Crowd = { nodes: [], prices: [] };
+  for (const it of movers) {
+    if (it === me) continue;
+    const distance = Math.hypot(it.x - me.x, it.z - me.z);
+    if (distance > SEES || (it.going && it.speed > 0.2 && !(isStuck && distance < 2))) continue;
+    const worth = isStuck ? DETOUR.stuck : me.wide ? DETOUR.wide : it.inLine >= 0 ? DETOUR.line : DETOUR.slim;
+    addPerson(crowd, it, me.radius + it.radius, (worth * METRE) / 4);
+  }
+  return crowd;
+}
+
+/** A person is about four points wide, so each costs a quarter. */
+export function addPerson({ nodes, prices }: Crowd, { x, z }: Point, reach: number, price: number): void {
+  const [i0, i1] = [Math.max(0, columnOf(x - reach)), Math.min(COLUMNS - 1, columnOf(x + reach))];
+  const [j0, j1] = [Math.max(0, rowOf(z - reach)), Math.min(ROWS - 1, rowOf(z + reach))];
+  for (let j = j0; j <= j1; j++) {
+    for (let i = i0; i <= i1; i++) {
+      const distance = Math.hypot(TOWN.x[0] + i * STEP - x, TOWN.z[0] + j * STEP - z);
+      if (distance >= reach) continue;
+      nodes.push(j * COLUMNS + i);
+      prices.push(Math.round(price * (1 - (distance / reach) * 0.6)));
+    }
+  }
+}
+
+/** Somebody stands on the next metres of the route so that there is no way past, even with a step to the side. */
+export function isBarred({ movers, floor }: Scene, me: Mover): boolean {
+  if (!me.walk) return false;
+  const { route, at } = me.walk;
+  const last = route.length / 2 - 1;
+  const [from, to] = [Math.ceil(at) + 1, Math.min(last - 3, Math.ceil(at) + LOOKS * 4)];
+  if (to <= from) return false;
+  return movers.some((it) => {
+    if (it === me || it.going || it.walk?.aside || (it.x - me.x) ** 2 + (it.z - me.z) ** 2 > (LOOKS + 0.5) ** 2) return false;
+    const near = me.radius + it.radius;
+    for (let i = from; i <= to; i++) {
+      const x = route[2 * i] as number;
+      const z = route[2 * i + 1] as number;
+      if ((it.x - x) ** 2 + (it.z - z) ** 2 >= near * near) continue;
+      // Between two in line there is no way through, past the last one there is.
+      if (it.inLine > 0) {
+        if ((it.x - x) ** 2 + (it.z - z) ** 2 < (near - 0.15) ** 2) return true;
+        continue;
+      }
+      const a = onRoute(route, i - 1);
+      const b = onRoute(route, i + 1);
+      const length = Math.max(1e-6, Math.hypot(b.x - a.x, b.z - a.z));
+      const right = { x: -(b.z - a.z) / length, z: (b.x - a.x) / length };
+      return freeTowards(floor, it, right, 1) + freeTowards(floor, it, right, -1) < me.wall + abreast(me, it, right.z, -right.x) + it.wall;
+    }
+    return false;
+  });
+}
+
+/** The place on the route after `at` points, between two of them if need be. */
+export function onRoute(route: readonly number[], at: number): Point {
+  const last = route.length / 2 - 1;
+  const clamped = Math.min(last, Math.max(0, at));
+  const i = Math.min(last - 1, Math.floor(clamped));
+  if (i < 0) return { x: route[0] ?? 0, z: route[1] ?? 0 };
+  const part = clamped - i;
+  const ax = route[2 * i] as number;
+  const az = route[2 * i + 1] as number;
+  const bx = route[2 * i + 2] as number;
+  const bz = route[2 * i + 3] as number;
+  return { x: ax + (bx - ax) * part, z: az + (bz - az) * part };
+}
+
+/** True if nothing new stands on the rest of the route. */
+export function isRouteFree(floor: Floor, me: Mover): boolean {
+  if (!me.walk) return true;
+  const { route, at } = me.walk;
+  for (let i = 2 * Math.floor(at); i < route.length; i += 2) {
+    if (roomNear(floor, route[i] as number, route[i + 1] as number) < me.wall) return false;
+  }
+  return true;
+}

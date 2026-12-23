@@ -1,0 +1,595 @@
+/** Everybody walks: to shelves, tills and doors, round each other, and out of the way. How, is in src/sim/nav. */
+import type { Point } from '../../shared/grid';
+import { turnBetween } from '../../shared/heading';
+import { fileAside, goAside, isPast, makeRoom, takeAside, wayAside, type Step } from '../nav/aside';
+import { useDoors } from '../nav/doors';
+import { layFloor, roomNear, type Floor } from '../nav/floor';
+import { buildGrid } from '../nav/grid';
+import { SQUEEZE, shuffle, walk as takeStep } from '../nav/legs';
+import { DT, face, introduce, takeMover, type Mover } from '../nav/mover';
+import { isAtGoal } from '../nav/places';
+import { choosePost, isBarred, isRouteFree, onRoute, planWay } from '../nav/plan';
+import { endOfQueue, joinQueue, keepQueues, openLine, queueGoal, reachPlace } from '../nav/queues';
+import { rescue } from '../nav/rescue';
+import { freeTowards } from '../nav/route';
+import type { Scene } from '../nav/scene';
+import { METRE } from '../nav/search';
+import { steer } from '../nav/steer';
+import type { Goal, Post, Walk, WalkingState } from '../state/walking';
+import { DONE, refuse, type SimContext, type SimSystem } from '../types';
+
+declare module '../types' {
+  interface WorldState {
+    walking: WalkingState;
+  }
+  interface CommandMap {
+    /** Sends somebody somewhere, at their usual pace unless given. */
+    'body.walk': { id: number; goal: Goal; pace?: number };
+    /** Stays where it is. */
+    'body.stop': { id: number };
+    /** Turns somebody who stands: to a heading. */
+    'body.turn': { id: number; heading: number };
+  }
+  interface EventMap {
+    /** Stands at its goal and looks the right way; at a till: stands in front. */
+    'walk.arrived': { id: number; goal: Goal };
+    /** Has not got on for 3 s. It keeps trying. `by` is who stands in the way, 0 the player, null nobody. */
+    'walk.blocked': { id: number; goal: Goal; reason: BlockReason; by: number | null };
+    /** Gave the goal up and stays where it is. */
+    'walk.failed': { id: number; goal: Goal; reason: FailReason };
+    /** Says excuse me to somebody who stands in the way; 0 is the player. */
+    'walk.excused': { id: number; to: number };
+    /** Stood where a piece of furniture arrived, or was shut in, and now stands beside it. */
+    'walk.rescued': { id: number; from: Point };
+    /** Stands in line now; place 0 is in front. */
+    'queue.joined': { id: number; piece: number; place: number };
+    /** Stands where the till begins: 0 is its point `customer`, 1 its point `queue`. */
+    'queue.reached': { id: number; piece: number; place: number };
+    /** Has other plans, or was the first one and is done. */
+    'queue.left': { id: number; piece: number };
+    /** A closed door begins to open for somebody. */
+    'door.opened': { id: number; door: string };
+    /** Went through: `in` is into the shop, or into the first room the door joins. */
+    'door.passed': { id: number; door: string; way: 'in' | 'out' };
+  }
+}
+
+/** Somebody is in the way; or all places at the goal are taken. */
+export type BlockReason = 'people' | 'taken';
+/**
+ * Nothing leads there; the place or person does not exist (any more); stuck for 15 s; waited 15 s for a place at a
+ * shelf, or the line at the till is as long as it can be.
+ */
+export type FailReason = 'unreachable' | 'gone' | 'stuck' | 'taken';
+
+/** Ways looked for in one tick. The others wait for the next one. */
+const WAYS_PER_TICK = 4;
+/** Ticks without getting on after which one asks to be let by, says so, tries another way, gives up. */
+const ASKS = 5;
+const EXCUSES = 8;
+const TELLS = 30;
+const OTHER_WAY = 24;
+const GIVES_UP = 150;
+/** Every so many ticks one looks whether the way ahead is still free. */
+const LOOKS_AHEAD = 6;
+/** Metres one has to get on to count as moving. */
+const PROGRESS = 0.12;
+/** Metres before the end of a way from which on small steps do the rest. */
+const LAST_STEPS = 0.35;
+/** Metres one steps aside sideways or backwards instead of turning round for it. */
+const STEPS_BACK = 1.1;
+/** Metres from its end at which one sees that no more people fit into a line. */
+const SEES_LINE = 4;
+/** Metres per second squared to come to rest at the goal. */
+const SETTLE = 1.3;
+
+/* ------------------------------------------------------------------ for minds, staff and story */
+
+/**
+ * Sends a body to a goal. It goes on from where it is, without stopping first. `walk.arrived` or `walk.failed` says
+ * how it ended; a further call replaces the goal.
+ */
+export function walkTo(c: SimContext, id: number, goal: Goal, options: { pace?: number } = {}): boolean {
+  const body = c.state.bodies[id];
+  if (!body) return false;
+  const { walks } = c.state.walking;
+  const walk = (walks[id] ??= createWalk());
+  // Plain data without empty fields, and nobody else's object.
+  walk.goal = JSON.parse(JSON.stringify(goal)) as Goal;
+  walk.pace = options.pace ?? body.pace;
+  walk.there = false;
+  walk.second = false;
+  walk.route = [];
+  walk.at = 0;
+  walk.look = 0;
+  walk.again = false;
+  walk.aside = null;
+  const { tick } = c.state;
+  walk.trouble = { left: 1e6, since: tick, begin: tick, x: body.x, z: body.z, tries: 0, told: false, excused: walk.trouble.excused };
+  return true;
+}
+
+/** Stays where it is, or the step further on that legs need to stop. */
+export function stopWalking(c: SimContext, id: number): void {
+  const walk = c.state.walking.walks[id];
+  const body = c.state.bodies[id];
+  if (!walk || !body) return;
+  const rest = (body.speed * body.speed) / (2 * SETTLE);
+  const post = { x: body.x + Math.sin(body.course) * rest, z: body.z + Math.cos(body.course) * rest, heading: null };
+  Object.assign(walk, { goal: null, route: [], at: 0, there: true, second: false, aside: null, post });
+}
+
+/** Turns somebody who stands. */
+export function turnTo(c: SimContext, id: number, heading: number): void {
+  const body = c.state.bodies[id];
+  if (!body) return;
+  const walk = (c.state.walking.walks[id] ??= createWalk());
+  walk.post = { x: walk.post?.x ?? body.x, z: walk.post?.z ?? body.z, heading };
+}
+
+function createWalk(): Walk {
+  return {
+    goal: null, pace: 0, post: null, there: true, second: false, route: [], at: 0, look: 0, again: false, spin: 0, twist: 0,
+    trouble: { left: 1e6, since: 0, begin: 0, x: 0, z: 0, tries: 0, told: false, excused: -1000 }, aside: null,
+  };
+}
+
+/* ------------------------------------------------------------------ one tick */
+
+function enter(c: SimContext): Scene {
+  const { state } = c;
+  const { walking, player, bodies } = state;
+  const movers: Mover[] = [];
+  const byId = new Map<number, Mover>();
+  if (!player.bot) {
+    const me = takeMover(0, 0, player.x, player.z, 0.28);
+    const [vx, vz] = [(player.x - walking.player.x) / DT, (player.z - walking.player.z) / DT];
+    // Further than anybody runs: the player was put there.
+    if (vx * vx + vz * vz < 25) [me.vx, me.vz] = [vx, vz];
+    face(me, player.heading);
+    me.speed = Math.hypot(me.vx, me.vz);
+    movers.push(me);
+    byId.set(0, me);
+  }
+  walking.player = { x: player.x, z: player.z };
+  for (const body of Object.values(bodies)) {
+    const walk = (walking.walks[body.id] ??= createWalk());
+    const me = takeMover(movers.length, body.id, body.x, body.z, body.radius);
+    me.body = body;
+    me.walk = walk;
+    face(me, body.heading);
+    me.course = body.course;
+    me.speed = body.speed;
+    me.vx = Math.sin(body.course) * body.speed;
+    me.vz = Math.cos(body.course) * body.speed;
+    me.going = walk.route.length > 0;
+    const { gesture } = body;
+    me.still = gesture !== null && gesture.duration !== null && ['reach', 'put', 'pay', 'kneel'].includes(gesture.kind);
+    walk.post ??= { x: body.x, z: body.z, heading: null };
+    movers.push(me);
+    byId.set(body.id, me);
+  }
+  introduce(movers);
+  for (const id in walking.walks) if (!byId.has(Number(id))) delete walking.walks[id];
+  return { c, state, walking, floor: c.derived.walkFloor, movers, byId, tick: state.tick };
+}
+
+/** Looks for a place and a way for those who need one, those who wait longest first. */
+function lookForWays(scene: Scene): void {
+  const { movers, tick } = scene;
+  let ways = 0;
+  for (const me of movers) {
+    const { walk } = me;
+    if (!walk || walk.look > tick || me.inLine >= 0) continue;
+    if ((walk.route.length > 0 && !walk.again) || walk.aside) continue;
+    const isAway = walk.there && walk.post !== null && Math.hypot(walk.post.x - me.x, walk.post.z - me.z) > 0.7;
+    if (walk.there && !isAway) continue;
+    if (++ways > WAYS_PER_TICK) return;
+    look(scene, me, walk);
+    me.going = walk.route.length > 0;
+  }
+}
+
+function look(scene: Scene, me: Mover, walk: Walk): void {
+  const { goal } = walk;
+  walk.look = scene.tick + (!walk.again ? 5 : goal?.to === 'body' ? 8 : 25);
+  if (goal && !walk.there) {
+    const piece = queueGoal(goal);
+    if (piece !== null) {
+      const end = endOfQueue(scene, me, piece);
+      if (!end) return fail(scene.c, me, goal, 'gone');
+      if (end.isFull && Math.hypot(end.post.x - me.x, end.post.z - me.z) < SEES_LINE) return fail(scene.c, me, goal, 'taken');
+      walk.post = end.post;
+    } else {
+      const problem = choosePost(scene, me);
+      if (problem) return fail(scene.c, me, goal, problem);
+    }
+  }
+  if (!walk.post) return;
+  walk.again = false;
+  if (!planWay(scene, me, walk.post) && goal && !walk.there) fail(scene.c, me, goal, 'unreachable');
+}
+
+function fail(c: SimContext, me: Mover, goal: Goal, reason: FailReason): void {
+  stopWalking(c, me.id);
+  me.going = false;
+  c.emit('walk.failed', { id: me.id, goal, reason });
+}
+
+/** On the way to a point it does not have to stop at. */
+function isPassing({ goal, aside, there }: Walk): boolean {
+  return goal?.to === 'point' && goal.pass === true && !aside && !there;
+}
+
+/** Where to go now: a point on the route a little ahead, slower before corners and before the end. */
+function follow(scene: Scene, me: Mover): void {
+  const walk = me.walk as Walk;
+  const { route } = walk;
+  const last = route.length / 2 - 1;
+  let nearest = Infinity;
+  let found = walk.at;
+  const from = Math.max(0, Math.floor(walk.at) - 1);
+  for (let i = from; i < Math.min(last, from + 8); i++) {
+    const ax = route[2 * i] as number;
+    const az = route[2 * i + 1] as number;
+    const dx = (route[2 * i + 2] as number) - ax;
+    const dz = (route[2 * i + 3] as number) - az;
+    const square = Math.max(1e-9, dx * dx + dz * dz);
+    const part = Math.min(1, Math.max(0, ((me.x - ax) * dx + (me.z - az) * dz) / square));
+    const distance = (ax + dx * part - me.x) ** 2 + (az + dz * part - me.z) ** 2 + 0.002 * (i - from);
+    if (distance < nearest) {
+      nearest = distance;
+      found = i + part;
+    }
+  }
+  walk.at = found;
+  if (nearest > 1 && walk.look <= scene.tick) {
+    walk.route = [];
+    me.going = false;
+    return;
+  }
+  const end = onRoute(route, last);
+  me.ex = end.x - me.x;
+  me.ez = end.z - me.z;
+  const toEnd = Math.sqrt(me.ex * me.ex + me.ez * me.ez);
+  me.rest = Math.max(toEnd, (last - found) * 0.25);
+
+  const ahead = found + (0.4 + 0.45 * me.speed) / 0.25;
+  const aim = onRoute(route, ahead);
+  const length = Math.max(1e-6, Math.hypot(aim.x - me.x, aim.z - me.z));
+  me.dx = (aim.x - me.x) / length;
+  me.dz = (aim.z - me.z) / length;
+
+  const here = onRoute(route, Math.min(found, last - 2));
+  const next = onRoute(route, found + 2);
+  const step = Math.hypot(next.x - here.x, next.z - here.z);
+  me.tx = step > 0.05 ? (next.x - here.x) / step : me.dx;
+  me.tz = step > 0.05 ? (next.z - here.z) / step : me.dz;
+
+  const a = onRoute(route, ahead + 1);
+  const b = onRoute(route, ahead + 3);
+  const bend = ahead + 1 < last ? Math.abs(turnBetween(Math.atan2(me.dx, me.dz), Math.atan2(b.x - a.x, b.z - a.z))) : 0;
+  let want = walk.pace * (1 - 0.28 * Math.min(1, Math.max(0, bend - 0.3) / 1.2));
+  if (!isPassing(walk)) want = Math.min(want, Math.sqrt(0.16 + 2 * SETTLE * Math.max(0, me.rest - LAST_STEPS)));
+  me.gap = isGap(scene.floor, me);
+  if (me.gap) want = Math.min(want, me.wide ? 0.8 : SQUEEZE + 0.1);
+  me.want = want;
+}
+
+/** There is hardly more room ahead than it needs, on both sides. */
+function isGap(floor: Floor, me: Mover): boolean {
+  const ahead = { x: me.x + me.dx * 0.25, z: me.z + me.dz * 0.25 };
+  if (roomNear(floor, ahead.x, ahead.z) > me.need + 0.05) return false;
+  const across = { x: -me.dz, z: me.dx };
+  return freeTowards(floor, ahead, across, 1, 1) + freeTowards(floor, ahead, across, -1, 1) < 2 * me.need + 0.15;
+}
+
+/** Reached the end of its route: small steps to the exact place, and then? */
+function settleDown(scene: Scene, me: Mover): void {
+  const walk = me.walk as Walk;
+  const body = me.body as NonNullable<Mover['body']>;
+  const { c, floor, tick } = scene;
+  const goal = walk.goal;
+  if (walk.aside) {
+    const end = onRoute(walk.route, Infinity);
+    if (walk.route.length > 0 && shuffle(me, end.x, end.z, null, floor)) walk.route = [];
+    return;
+  }
+  const post = walk.post as Post;
+  const stands = shuffle(me, post.x, post.z, post.heading, floor);
+  // Others may stand so that the exact place cannot be reached.
+  const isClose = me.speed < 0.05 && Math.hypot(post.x - me.x, post.z - me.z) < 0.3 && tick - walk.trouble.since > 8;
+  if (!stands && !isClose) return;
+  walk.route = [];
+  if (isClose && !stands && me.inLine < 0) walk.post = { x: me.x, z: me.z, heading: post.heading };
+  if (walk.there || !goal) return;
+  // Whoever it wants to talk to has walked on.
+  if (goal.to === 'body' && hasGoalMoved(scene, walk, me)) return;
+  // Waits for a better place, and looks again now and then.
+  if (walk.second) {
+    walk.look = tick + 10;
+    return;
+  }
+  walk.there = true;
+  body.waitsFor = null;
+  c.emit('walk.arrived', { id: me.id, goal });
+}
+
+function stand(scene: Scene, me: Mover): void {
+  const walk = me.walk as Walk;
+  const post = walk.post as Post;
+  if (walk.aside || (walk.goal && !walk.there && !walk.second && me.inLine < 0)) {
+    // Comes to a stop, and waits for others or for a way.
+    shuffle(me, me.x + me.vx * 0.2, me.z + me.vz * 0.2, null, scene.floor);
+    return;
+  }
+  const push = me.inLine >= 0 ? { x: 0, z: 0 } : makeRoom(me, post, scene.floor);
+  const isPushed = push.x !== 0 || push.z !== 0;
+  const stands = shuffle(me, post.x + push.x, post.z + push.z, post.heading, scene.floor, isPushed ? 0.015 : 0.05);
+  if (stands && me.inLine >= 0) reachPlace(scene, me);
+  // Something keeps it from standing exactly there: then here is good enough.
+  const far = Math.hypot(post.x - me.x, post.z - me.z);
+  if (!isPushed && me.inLine < 0 && me.speed < 0.02 && far > 0.05 && far < 0.4) walk.post = { x: me.x, z: me.z, heading: post.heading };
+}
+
+/** Reached in passing: whoever sent it here can send it on without a stop. */
+function passBy({ c }: Scene, me: Mover): void {
+  const walk = me.walk as Walk;
+  if (!isPassing(walk) || me.rest > 0.5 || !walk.goal) return;
+  walk.there = true;
+  walk.route = [];
+  walk.post = { x: me.x + me.dx * 0.3, z: me.z + me.dz * 0.3, heading: null };
+  c.emit('walk.arrived', { id: me.id, goal: walk.goal });
+}
+
+/** Stands beside its goal because the places there are taken. */
+function mindTaken({ c, tick }: Scene, me: Mover): void {
+  const { trouble, goal } = me.walk as Walk;
+  if (!goal) return;
+  const waits = tick - trouble.begin;
+  if (waits >= TELLS && !trouble.told) {
+    trouble.told = true;
+    c.emit('walk.blocked', { id: me.id, goal, reason: 'taken', by: null });
+  }
+  if (waits >= GIVES_UP) fail(c, me, goal, 'taken');
+}
+
+/** Notices when somebody does not get on, and what to do about it. */
+function mindTrouble(scene: Scene, me: Mover): void {
+  const { c, tick, byId } = scene;
+  const walk = me.walk as Walk;
+  const body = me.body as NonNullable<Mover['body']>;
+  const { trouble, goal } = walk;
+  if ((tick + me.id) % LOOKS_AHEAD === 0 && walk.look <= tick && !walk.aside) {
+    const isBarredHere = me.rest > 1.5 && isBarred(scene, me);
+    if (isBarredHere) trouble.tries++;
+    // Close to a shelf where all places were taken one looks whether that is still so.
+    if (isBarredHere || (walk.second && me.rest < 2) || hasGoalMoved(scene, walk, me)) {
+      walk.again = true;
+      walk.look = tick + 1;
+    }
+  }
+  if (walk.route.length === 0) {
+    body.waitsFor = null;
+    return;
+  }
+  if (me.rest < trouble.left - PROGRESS) {
+    trouble.left = me.rest;
+    trouble.since = tick;
+  }
+  if (Math.hypot(me.x - trouble.x, me.z - trouble.z) > 1) Object.assign(trouble, { x: me.x, z: me.z, begin: tick, tries: 0, told: false });
+  const stuck = tick - trouble.since;
+  const lost = tick - trouble.begin;
+  body.waitsFor = me.speed < 0.15 && me.blocker >= 0 && stuck > 2 ? me.blocker : null;
+  if (walk.aside && stuck > walk.aside.patience) endAside(walk, tick);
+  if (stuck < ASKS || walk.aside) return;
+  const other = me.blocker >= 0 ? byId.get(me.blocker) : undefined;
+  if (other) {
+    if (stuck >= EXCUSES && !other.going && tick - trouble.excused > 80) {
+      trouble.excused = tick;
+      c.emit('walk.excused', { id: me.id, to: other.id });
+    }
+    if (stuck % 5 === 3) sortOut(scene, me, stuck);
+  }
+  if (!goal) return;
+  if (lost >= TELLS && !trouble.told) {
+    trouble.told = true;
+    c.emit('walk.blocked', { id: me.id, goal, reason: 'people', by: other ? other.id : null });
+  }
+  const comesOut = other?.walk?.aside?.for === me.id;
+  if (stuck >= OTHER_WAY && !comesOut) {
+    trouble.tries++;
+    trouble.since = tick;
+    walk.again = true;
+    walk.look = tick;
+  }
+  if (lost >= GIVES_UP) fail(scene.c, me, goal, 'stuck');
+}
+
+/** The end of the queue is somewhere else by now or has no room any more, or the person it wants to talk to has gone on. */
+function hasGoalMoved(scene: Scene, { goal, post, there }: Walk, me: Mover): boolean {
+  if (!goal || !post || there) return false;
+  if (goal.to === 'body') {
+    const other = scene.byId.get(goal.body);
+    return !other || Math.hypot(other.x - post.x, other.z - post.z) > me.radius + other.radius + 0.7;
+  }
+  const piece = queueGoal(goal);
+  if (piece === null || me.inLine >= 0) return false;
+  const end = endOfQueue(scene, me, piece);
+  if (!end) return false;
+  return Math.hypot(end.post.x - post.x, end.post.z - post.z) > 0.4 || (end.isFull && Math.hypot(end.post.x - me.x, end.post.z - me.z) < SEES_LINE);
+}
+
+/** Goes on to where it wanted to go before it stepped aside. */
+function endAside(walk: Walk, tick: number): void {
+  walk.aside = null;
+  walk.route = [];
+  walk.look = 0;
+  walk.trouble.left = 1e6;
+  walk.trouble.since = tick;
+}
+
+/** Follows who waits for whom. Whoever stands is asked to step aside; if all wait for each other, one of them goes back. */
+function sortOut(scene: Scene, me: Mover, stuck: number): void {
+  const chain = [me];
+  let last = me;
+  while (chain.length < 12) {
+    const next = last.blocker >= 0 ? scene.byId.get(last.blocker) : undefined;
+    if (!next?.walk || next.walk.aside) return;
+    if (next.waits) {
+      if (last === me) goAside(scene, next, me);
+      return;
+    }
+    if (!next.going) {
+      // Stepping closer to the shelf was not enough.
+      if (last !== me || stuck < EXCUSES) return;
+      if (next.inLine >= 0) openLine(scene, next);
+      else goAside(scene, next, me);
+      return;
+    }
+    const first = chain.indexOf(next);
+    if (first >= 0) {
+      untie(scene, chain.slice(first));
+      return;
+    }
+    chain.push(next);
+    last = next;
+  }
+}
+
+/**
+ * Each waits for the next one. Whoever has the shortest way out of it goes back; wheels rather not. If others stand
+ * behind all of them, one goes back with everybody behind.
+ */
+function untie(scene: Scene, ring: Mover[]): void {
+  const cheapest = (stepsOf: (it: Mover, other: Mover) => Step[] | null) => {
+    let least = Infinity;
+    let best: { steps: Step[]; other: Mover } | null = null;
+    for (const it of ring) {
+      const other = ring.find(({ blocker }) => blocker === it.id);
+      const steps = other ? stepsOf(it, other) : null;
+      if (!other || !steps) continue;
+      const price = steps.reduce((sum, { who, way }) => sum + (way.paid.at(-1) as number) + (who.wide ? 4 * METRE : 0), 0);
+      if (price < least) [least, best] = [price, { steps, other }];
+    }
+    return best;
+  };
+  const alone = cheapest((it, other) => {
+    const way = wayAside(scene, it, other);
+    return way && [{ who: it, way }];
+  });
+  const found = alone ?? cheapest((it, other) => fileAside(scene, it, other));
+  for (const { who, way } of found?.steps ?? []) takeAside(scene, who, (found as NonNullable<typeof found>).other, way, !alone);
+}
+
+/** After furniture or cartons were moved: nobody stays inside a shelf or shut in, and all ways are checked. */
+function floorChanged(scene: Scene): void {
+  const { walking, movers, floor, state } = scene;
+  walking.floor = floor.key;
+  for (const me of movers) {
+    const { walk } = me;
+    if (!walk) continue;
+    if (rescue(scene, me) && !walk.goal) walk.post = { x: me.x, z: me.z, heading: walk.post?.heading ?? null };
+    if (walk.route.length > 0 && !isRouteFree(floor, me)) {
+      walk.route = [];
+      walk.aside = null;
+      walk.look = 0;
+    }
+    const { goal, post } = walk;
+    if (!walk.there || !goal || !post || !me.body || isAtGoal(state, floor, me.body, goal, post)) continue;
+    // Whoever looked at a shelf follows it to its new place.
+    const problem = choosePost(scene, me);
+    if (problem) {
+      fail(scene.c, me, goal, problem);
+    } else {
+      walk.there = false;
+      walk.trouble.since = scene.tick;
+    }
+  }
+}
+
+function leave({ movers }: Scene): void {
+  for (const { body, walk, x, z, course, heading, speed } of movers) {
+    if (!body || !walk) continue;
+    body.x = x;
+    body.z = z;
+    // The short way round, so that the numbers stay small.
+    body.heading = turnBetween(0, heading);
+    body.course = turnBetween(0, course);
+    body.speed = speed;
+  }
+}
+
+export const movement: SimSystem = {
+  id: 'movement',
+  part: 'movement',
+
+  init(c) {
+    const { x, z } = c.state.player;
+    c.state.walking = { walks: {}, queues: {}, doors: {}, floor: '', player: { x, z } };
+  },
+
+  tick(c) {
+    const scene = enter(c);
+    const { movers, floor, walking } = scene;
+    if (walking.floor !== floor.key) floorChanged(scene);
+    keepQueues(scene);
+    for (const me of movers) {
+      const { walk } = me;
+      if (!walk) continue;
+      if (walk.aside && isPast(scene, me)) {
+        endAside(walk, scene.tick);
+        me.going = false;
+      }
+      const piece = queueGoal(walk.goal);
+      if (piece !== null && me.inLine < 0 && !walk.there && !walk.aside && joinQueue(scene, me, piece)) {
+        walk.route = [];
+        me.going = false;
+      }
+    }
+    lookForWays(scene);
+    for (const me of movers) if (me.going) follow(scene, me);
+    useDoors(scene);
+    for (const me of movers) if (me.going) steer(me, floor, scene.tick - (me.walk as Walk).trouble.since);
+    for (const me of movers) {
+      if (!me.walk) continue;
+      if (!me.going) stand(scene, me);
+      else if (me.rest < (me.walk.aside ? STEPS_BACK : LAST_STEPS) && !isPassing(me.walk)) settleDown(scene, me);
+      else takeStep(me, floor);
+    }
+    for (const me of movers) {
+      if (!me.walk) continue;
+      if (me.going) {
+        mindTrouble(scene, me);
+        passBy(scene, me);
+      } else if (me.walk.second && !me.walk.there && !me.walk.aside) {
+        mindTaken(scene, me);
+      }
+    }
+    leave(scene);
+  },
+
+  deriveFixed: {
+    walkGrid: buildGrid,
+  },
+  derive: {
+    walkFloor: layFloor,
+  },
+
+  commands: {
+    'body.walk': (c, { id, goal, pace }) => {
+      if (pace !== undefined && !(pace > 0 && pace < 4)) return refuse('bad_value');
+      return walkTo(c, id, goal, pace === undefined ? {} : { pace }) ? DONE : refuse('bad_value');
+    },
+    'body.stop'(c, { id }) {
+      if (!c.state.bodies[id]) return refuse('bad_value');
+      stopWalking(c, id);
+      return DONE;
+    },
+    'body.turn'(c, { id, heading }) {
+      if (!c.state.bodies[id] || !Number.isFinite(heading)) return refuse('bad_value');
+      turnTo(c, id, heading);
+      return DONE;
+    },
+  },
+};

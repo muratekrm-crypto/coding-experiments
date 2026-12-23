@@ -1,17 +1,16 @@
 /** What the tests of the shop have in common. */
 import { expect } from 'vitest';
 import { products } from '../../src/data/index';
-import { loseGoods, sellGoods } from '../../src/sim/systems/money';
-import { putEverythingDown, soakCartons } from '../../src/sim/systems/cartons';
+import { sellGoods } from '../../src/sim/systems/money';
+import { soakCartons } from '../../src/sim/systems/cartons';
 import { handsOf } from '../../src/sim/systems/player';
 import { systems } from '../../src/sim/systems/index';
 import { addBody, removeBody } from '../../src/sim/systems/bodies';
 import { countVisitor } from '../../src/sim/systems/stats';
-import type { Unit } from '../../src/sim/state/goods';
 import { frontOf, slotId, type Carton, type Piece } from '../../src/sim/state/shop';
 import { priceOfUnit } from '../../src/sim/state/prices';
 import {
-  DONE, refuse, type CommandOf, type CommandResult, type CommandType, type ReasonCode, type Sim, type SimContext, type SimEvent, type SimSystem,
+  DONE, refuse, type CommandOf, type CommandResult, type CommandType, type ReasonCode, type Sim, type SimEvent, type SimSystem,
 } from '../../src/sim/types';
 
 declare module '../../src/sim/types' {
@@ -47,10 +46,7 @@ export const outside: SimSystem = {
       return DONE;
     },
     'test.leave'(c, { body }) {
-      const hands = handsOf(c.state, body);
-      if (!body || !hands) return refuse('not_found');
-      putEverythingDown(c, body);
-      for (const { product } of goodsIn(c, body)) loseGoods(c, product, 1, 'stolen', body);
+      if (!body || !handsOf(c.state, body)) return refuse('not_found');
       removeBody(c, body);
       return DONE;
     },
@@ -60,11 +56,6 @@ export const outside: SimSystem = {
     },
   },
 };
-
-function goodsIn(c: SimContext, body: number): Unit[] {
-  const { left = null, right = null } = handsOf(c.state, body) ?? {};
-  return [left, right].flatMap((held) => (held?.kind === 'basket' ? held.goods : held?.kind === 'product' ? [held] : []));
-}
 
 /** Nothing on our shelves goes off yet, so for a test some of it does. Lasts as long as the test file. */
 export function letGoOff(product: string, days: number): void {

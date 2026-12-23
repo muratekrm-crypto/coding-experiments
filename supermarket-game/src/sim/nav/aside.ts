@@ -1,0 +1,162 @@
+/** Making way: standing people step closer to their shelf, and where only one fits through, the other goes back. */
+import type { Point } from '../../shared/grid';
+import { waysFor, type Floor } from './floor';
+import { pointOf } from './grid';
+import { abreast, type Mover } from './mover';
+import { addPerson, crowdFor, onRoute } from './plan';
+import { drawRoute, freeTowards } from './route';
+import type { Scene } from './scene';
+import { METRE, findNearest, stepOn, type Way } from './search';
+
+/** Metres away at which somebody who wants to pass is noticed. */
+const NOTICES = 1.7;
+/** Most metres somebody steps aside without giving up the place. */
+const STEP_ASIDE = 0.35;
+/** Metres of the other's way that have to be free. */
+const CLEARS = 3.5;
+/** Most metres one goes back for somebody. */
+const GOES_BACK = 7;
+/** Ticks after which one goes on, whatever became of the other, and ticks one tries to get aside: alone, and in a file. */
+const ALONE = { until: 20, patience: 8 };
+const IN_FILE = { until: 80, patience: 30 };
+/** Most people who go back together. */
+const FILE = 7;
+
+/** How far somebody who stands should step to let the others by, for all who want to pass now. */
+export function makeRoom(me: Mover, post: Point, floor: Floor): Point {
+  const push = { x: 0, z: 0 };
+  if (me.still) return push;
+  let most = 0;
+  for (const it of me.near) {
+    if (!it.going || it.want < 0.05) continue;
+    const x = post.x - it.x;
+    const z = post.z - it.z;
+    if (x * x + z * z > NOTICES * NOTICES || x * it.dx + z * it.dz < -0.35) continue;
+    // The side on which I stand, seen from the one who comes.
+    const right = { x: -it.dz, z: it.dx };
+    const rooms = [freeTowards(floor, post, right, 1), freeTowards(floor, post, right, -1)] as const;
+    const sign = rooms[0] < rooms[1] ? 1 : -1;
+    // Only somebody who is in the way: not across the other side of a wide aisle.
+    if (Math.abs(x * right.x + z * right.z) > me.radius + it.radius + 0.5) continue;
+    const missing = it.wall + abreast(it, me, it.dx, it.dz) + 0.05 - Math.max(...rooms);
+    if (missing <= most) continue;
+    most = Math.min(missing, STEP_ASIDE, Math.max(0, Math.min(...rooms) - me.wall - 0.02));
+    push.x = right.x * sign * most;
+    push.z = right.z * sign * most;
+  }
+  return push;
+}
+
+/** Sends `me` out of the way of `other`. False if there is nowhere to go, and then the other one has to give way. */
+export function goAside(scene: Scene, me: Mover, other: Mover): boolean {
+  const way = wayAside(scene, me, other);
+  if (way) takeAside(scene, me, other, way);
+  return way !== null;
+}
+
+/**
+ * The way for `me` to the nearest place that is not on the route of `other`, or null if there is none. Those of a
+ * file go back as well, so they are not in the way; `ends` are the places they have chosen.
+ */
+export function wayAside(scene: Scene, me: Mover, other: Mover, file: Mover[] = [], ends: Point[] = []): Way | null {
+  const { floor, movers } = scene;
+  const { walk, body } = me;
+  if (!walk || !body || me.still || me.inLine >= 0) return null;
+  const ways = waysFor(floor, body);
+  const start = stepOn(ways, me);
+  if (start < 0) return null;
+
+  const danger: Point[] = [{ x: other.x, z: other.z }];
+  if (other.walk && other.walk.route.length > 0) {
+    for (let far = 0; far <= CLEARS; far += 0.25) danger.push(onRoute(other.walk.route, other.walk.at + far * 4));
+  } else {
+    for (let far = 0.25; far <= CLEARS / 2; far += 0.25) danger.push({ x: other.x + other.dx * far, z: other.z + other.dz * far });
+  }
+  const apart = me.radius + other.radius + 0.06;
+  const others = file.length > 0 ? movers.filter((it) => !file.includes(it)) : movers;
+  const standing = others.filter((it) => it !== me && it !== other && Math.hypot(it.x - me.x, it.z - me.z) < GOES_BACK + 1);
+  const crowd = crowdFor(others, me, true);
+  // Not through the one who wants to pass.
+  addPerson(crowd, other, apart, GOES_BACK * METRE);
+  return findNearest(
+    ways,
+    start,
+    GOES_BACK * METRE,
+    (node) => {
+      const { x, z } = pointOf(node);
+      if (danger.some((point) => (point.x - x) ** 2 + (point.z - z) ** 2 < apart * apart)) return false;
+      if (ends.some((end) => (end.x - x) ** 2 + (end.z - z) ** 2 < apart * apart)) return false;
+      return standing.every((it) => {
+        const least = me.radius + it.radius;
+        const post = it.walk?.post ?? it;
+        return (it.x - x) ** 2 + (it.z - z) ** 2 >= least * least && (post.x - x) ** 2 + (post.z - z) ** 2 >= least * least;
+      });
+    },
+    crowd,
+  );
+}
+
+/** Somebody and the way they go back. */
+export interface Step {
+  who: Mover;
+  way: Way;
+}
+
+/** The same for somebody who has others behind: all of them go back, whoever is furthest out first. */
+export function fileAside(scene: Scene, me: Mover, other: Mover): Step[] | null {
+  const file = [me];
+  const canMove = (it: Mover) => it.walk !== null && it.inLine < 0 && !it.still;
+  const free = scene.movers.filter((it) => it !== other && canMove(it));
+  for (let i = 0; i < file.length; i++) {
+    const who = file[i] as Mover;
+    const way = wayAside(scene, who, other, free);
+    if (!way) return null;
+    for (const it of free) {
+      if (file.includes(it)) continue;
+      const least = (it.radius + who.radius - 0.05) ** 2;
+      if (way.nodes.some((node) => (pointOf(node).x - it.x) ** 2 + (pointOf(node).z - it.z) ** 2 < least)) file.push(it);
+    }
+    if (file.length > FILE) return null;
+  }
+  const farthest = (it: Mover) => Math.hypot(it.x - other.x, it.z - other.z);
+  const steps: Step[] = [];
+  const ends: Point[] = [];
+  for (const who of file.toSorted((a, b) => farthest(b) - farthest(a))) {
+    const way = wayAside(scene, who, other, file, ends);
+    if (!way) return null;
+    steps.push({ who, way });
+    ends.push(pointOf(way.nodes.at(-1) as number));
+  }
+  return steps;
+}
+
+export function takeAside({ floor, tick }: Scene, me: Mover, other: Mover, way: Way, isFile = false): void {
+  const { walk, body } = me;
+  if (!walk || !body) return;
+  const ways = waysFor(floor, body);
+  const end = pointOf(way.nodes[way.nodes.length - 1] as number);
+  walk.route = drawRoute(floor, ways, me.radius, way, { x: me.x, z: me.z }, end);
+  walk.at = 0;
+  walk.trouble.left = 1e6;
+  walk.trouble.since = tick;
+  const { until, patience } = isFile ? IN_FILE : ALONE;
+  walk.aside = { for: other.id, until: tick + until, patience, x: me.x, z: me.z };
+}
+
+/** Whether the way is free again for somebody who stepped aside. */
+export function isPast({ byId, tick }: Scene, me: Mover): boolean {
+  const aside = me.walk?.aside;
+  if (!aside || tick >= aside.until) return true;
+  const other = byId.get(aside.for);
+  if (!other || (other.walk && (!other.going || other.walk.aside))) return true;
+  const apart = (me.radius + other.radius + 0.1) ** 2;
+  if ((other.x - aside.x) ** 2 + (other.z - aside.z) ** 2 < apart) return false;
+  // The player goes where they like.
+  if (!other.walk) return (aside.x - other.x) * other.vx + (aside.z - other.z) * other.vz <= 0;
+  const { route, at } = other.walk;
+  for (let ahead = 0; ahead <= CLEARS * METRE; ahead++) {
+    const point = onRoute(route, at + ahead);
+    if ((point.x - aside.x) ** 2 + (point.z - aside.z) ** 2 < apart) return false;
+  }
+  return true;
+}

@@ -91,7 +91,7 @@ declare module '../types' {
 
 - Order of a tick: clock, weather, street, arrivals, minds, movement, attention, tills, staff, goods, money, story, statistics: the `part` of a system. The list `src/sim/systems/index.ts`, one line per system, is the order in which they are set up; new ones go to the end. A system that is new to an old save is set up when it is loaded.
 - Events are heard by other systems as soon as the command, or the turn of the system in a tick, that caused them is over. After an error a system only misses its turn; `ctx.log` has the details.
-- An entry of `derived` is made when it is first read and thrown away by `layoutChanged()`. It may depend on nothing but the state. If only cartons on the floor were moved, `layoutChanged('cartons')` keeps the entries of `deriveFixed` (`walls`, `freeFloor`, `slots`); so these may not read entries of `derive`. Cartons in racks and in hands change no layout.
+- An entry of `derived` is made when it is first read and thrown away by `layoutChanged()`. It may depend on nothing but the state. If only cartons on the floor were moved, `layoutChanged('cartons')` keeps the entries of `deriveFixed` (`walls`, `freeFloor`, `slots`, `walkGrid`); so these may not read entries of `derive`. Cartons in racks and in hands change no layout.
 - `rng()` gives every system its own random stream, saved with the state, so that a new feature does not change old days.
 - The player is part of the state: once per tick the game sends `player.pose`. Distance rules use `canReach()` (reach 2.6 m); bots reach everything. Commands of staff carry `by`, the number of their body.
 - `replay()` lives through a recorded game again, `hashState()` compares two worlds.
@@ -136,12 +136,12 @@ Events about goods name the places of `pack()` in the slot and in the carton, on
 | --- | --- |
 | `sellGoods(c, [{ unit, price }], { buyer, by })`, `loseGoods(c, product, count, why, by)` in `systems/money.ts` | tills, thieves, accidents. The caller has taken the units out of the basket before |
 | `spend(c, cents, entry)`, `earn(c, cents, entry)`, `canPay()` | every other cent. `spend` gives back false if there is too little; bills pass `{ anyway: true }` and may push the cash below 0 |
-| `putEverythingDown(c, by)` in `systems/cartons.ts` | before a body is removed: carton and flat cartons stay behind. Goods in its hands are for `loseGoods()` |
+| `putEverythingDown(c, by)` in `systems/cartons.ts` | carton and flat cartons stay behind. `removeBody()` does this by itself |
 | `count(c, 'looks' or 'noticed', product, slot)`, `countVisitor(c)` in `systems/stats.ts` | minds and doors. Taken, returned and sold units are counted from events |
 | `soakCartons(c, hours, strength)`, `offerLine(c, line)` | weather; story |
 | `whyNotHere()`, `landingOf()`, `roomInSlot()`, `previewOrder()` | what a command would answer, for ghosts and prompts |
 | `stockFigures()`, `daySheet()`, `weekBookOf()`, `forecastSunday()`, `faceOf()`, `suggestedPrice()` | screens |
-| `isAllInReach()` in `systems/ways.ts` | the coarse way check on half metres, the one place to replace it |
+| `isAllInReach()` in `systems/ways.ts` | the way check before something is placed, on half metres. What it accepts can be walked, with a pram in most places (5.2) |
 
 **The day.** What was not named may happen at any time.
 
@@ -156,7 +156,43 @@ Everything ordered before `day.end` stands on the pavement (or in the loading ba
 
 ### 5.2 People
 
-Shoppers, staff, pedestrians and regulars share one body type in the state (`src/sim/state/people.ts`): position, heading, speed, what both hands hold, mood, and a gesture (`look, reach, put, queue, pay, talk, wave, sigh, kneel, sweep …`) with start, duration and target; `progressOf()` says how far it is. Minds decide, movement executes, the renderer animates what it reads. Paths run on a 0.25 m grid with clearance; people keep to the right, wait, and squeeze past.
+Shoppers, staff, pedestrians and regulars share one body type in the state (`src/sim/state/people.ts`): position, heading, speed, what both hands hold, mood, and a gesture (`look, reach, put, queue, pay, talk, wave, sigh, kneel, sweep …`) with start, duration and target; `progressOf()` says how far it is. Minds decide, movement executes, the renderer animates what it reads.
+
+**Walking** is `systems/movement.ts` with `src/sim/nav`. A mind says where, never how: `walkTo(c, id, goal)`. People find a way round furniture, cartons and each other, keep to the right, turn their shoulders in aisles of 1 m, step aside, ask to be let through, and look for another way when they do not get on for 2.4 s. The player is somebody like them; a script that plays (`bot`) has no body and is in nobody's way.
+
+| Goal | Where that is |
+| --- | --- |
+| `{ to: 'slot', slot }`, `{ to: 'side', piece, side? }` | in front of a slot, or anywhere along a side; beside those who are there, or near by until a place is free |
+| `{ to: 'queue', piece }` | the end of the line at a till, then by itself up to its points `queue` and `customer` |
+| `{ to: 'stand', piece, point }` | a point of a piece of furniture, such as `operator` |
+| `{ to: 'door', door, side }`, `{ to: 'away', way? }` | just inside or outside a door; out of sight along the street |
+| `{ to: 'point', x, z, heading?, pass? }`, `{ to: 'body', body }` | a place, with `pass` without a stop there; beside somebody, 0 the player, also if they walk on |
+
+| Event | When |
+| --- | --- |
+| `walk.arrived` | stands at the goal and looks the right way; for `queue`: in front, at `customer` |
+| `walk.blocked { reason, by }` | not got on for 3 s because of `people`, or all places at the shelf are `taken`. It goes on trying. `by`: who is in the way, 0 the player, null nobody in particular |
+| `walk.failed { reason }` | gave up and stays where it is: `unreachable`, `gone`, `stuck` (15 s), `taken` (15 s at a shelf, or the line at the till is full). The mind has to think of something else |
+| `walk.excused { to }` | says excuse me to somebody who stands in the way |
+| `walk.rescued { from }` | stood where furniture arrived, or was shut in, and stands beside it now |
+| `queue.joined`, `queue.reached`, `queue.left { piece }` | stands in line at `place`; has come to rest at `customer` (`place` 0) or `queue` (1), time for `till.join`; has another goal, or a moved shelf made the line shorter |
+| `door.opened { door }`, `door.passed { way }` | a closed door begins to open for somebody; somebody went `in` or `out` |
+
+The **next in line** comes by itself: as soon as the one in front gets another goal (after `till.done`), everybody closes up, one after the other, and `queue.reached` follows. The first two never step back to let others through the line.
+
+In the body, new at every tick and to be interpolated between two: `x, z`; `heading` of chest and head, the short way round; `speed` in m/s; `course`, the direction in which it moves, which differs from `heading` in small steps and when squeezing; `gait`: `stand`, `walk`, `turn` (on the spot), `shuffle` (small steps in any direction, up to 0.45 m/s), `squeeze` (sideways past somebody or through a gap); `waitsFor`, the body it stops for (0 the player) or null. `state.walking` has the rest: `walks[id]` (goal, route, `post` where it is going to stand), `queues[piece].line`, `doors[id].open` 0 to 1 and `heldBy`.
+
+| Helper | For |
+| --- | --- |
+| `walkTo(c, id, goal, { pace })`, `stopWalking`, `turnTo` in `systems/movement.ts`; commands `body.walk`, `body.stop`, `body.turn` | minds, staff, story. A new goal replaces the old one, without a stop |
+| `walkingTime(world, id, goal, from?)`, `canGetTo()` in `nav/ask.ts` | seconds without other people, Infinity if no way leads there; up to 0.4 ms each in a full shop, so not for everybody at every tick |
+| `standsAt(world, till, 0 or 1)`, `lineOf(world, till)`, `hasArrived(world, id)` | who is at the till, who waits, whether somebody is where they were sent |
+| `addBody()`, `removeBody(c, id, why)` in `systems/bodies.ts` | removing somebody leaves cartons behind and books what they have not paid for as lost |
+| `exitPoint(way)` in `nav/places.ts` | where people come from |
+
+**The floor.** `derived.walkGrid` is made of rooms, walls and furniture: points 0.25 m apart with the free room around each; it is kept when only cartons move. `derived.walkFloor` adds the cartons on the floor. Between furniture people need a metre, prams and wheelchairs too; half a metre is closed to everybody, and `furniture.buy` refuses what would only leave that. Beside a carton 0.5 m are enough on foot. Only staff enter storage rooms. What depends on one floor alone is kept with `keep(floor, name, make)`, never in `derived`.
+
+On the plan: `?plan=grid,routes,queues,feet`, and `near:x:z:metres` to look closely. `node tools/lab-walking.mjs` plays whole days with a crowd without minds and reports jams, touches and speed.
 
 ### 5.3 Attention
 

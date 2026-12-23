@@ -196,16 +196,20 @@ export function drawCartons(pen: Pen, { shop }: WorldState): void {
 }
 
 export function drawPeople(pen: Pen, { bodies, player }: WorldState): void {
+  // More than a few of these fans and names hide everything else.
+  const isCrowd = Object.keys(bodies).length > 5;
   for (const body of Object.values(bodies)) {
     const ink = ROLE_INK[body.role];
     const target = body.gesture?.target;
-    pen.sector(body, SIGHT.reach, body.heading, SIGHT.angle, { fill: ink, alpha: 0.08 });
-    pen.sector(body, SIGHT.reach, body.heading, SIGHT.angle, { line: ink, alpha: 0.35 });
+    if (!isCrowd) {
+      pen.sector(body, SIGHT.reach, body.heading, SIGHT.angle, { fill: ink, alpha: 0.08 });
+      pen.sector(body, SIGHT.reach, body.heading, SIGHT.angle, { line: ink, alpha: 0.35 });
+    }
     if (target) pen.path([body, target], { line: ink, dash: [3, 3] });
     pen.circle(body, body.radius, { fill: ink, line: 'ink' });
     drawNose(pen, body, target ? headingTo(body, target) : body.heading, body.radius);
-    const words = [body.person ?? body.look, body.gesture?.kind].filter(Boolean).join(', ');
-    pen.text(`${body.id} ${words}`, { x: body.x, z: body.z + body.radius + 9 / pen.scale }, { size: 10, on: 'milk' });
+    const words = isCrowd ? '' : [body.person ?? body.look, body.gesture?.kind].filter(Boolean).join(', ');
+    pen.text(`${body.id} ${words}`.trim(), { x: body.x, z: body.z + body.radius + 9 / pen.scale }, { size: 10, on: 'milk' });
   }
   pen.circle(player, 0.28, { fill: 'sea', line: 'ink' });
   drawNose(pen, player, player.heading, 0.28);

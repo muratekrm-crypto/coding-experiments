@@ -1,7 +1,8 @@
 /**
  * The shop on paper, for developers: `?plan=1`, or `node tools/shot.mjs --plan`. It shows what is in the state and
  * needs no 3D, so that simulation work can be seen. `?plan=plot` shows all twelve rooms, `?plan=<layer>` adds a
- * layer from plan/layers.ts; several words are joined by commas.
+ * layer from plan/layers.ts, `?plan=near:3:-2:6` shows only the 6 m around x 3, z −2, without the lists; several
+ * words are joined by commas.
  */
 import type { Ctx, Module } from '../app';
 import { furniture, palette, rooms, street } from '../data/index';
@@ -47,11 +48,12 @@ function drawPlan(on: HTMLCanvasElement, { sim: { state, derived } }: Ctx, words
   sheet.fillRect(0, 0, width, height);
 
   const owned = (id: string) => id in state.shop.rooms;
-  const area = words.includes('plot') ? plotArea() : areaOf(rooms.all.filter(({ id, use }) => owned(id) && use !== 'outside'));
+  const near = words.find((word) => word.startsWith('near:'))?.split(':').slice(1).map(Number);
+  const area = near ? areaNear(near, width / (height - 64 - RULER)) : words.includes('plot') ? plotArea() : areaOf(rooms.all.filter(({ id, use }) => owned(id) && use !== 'outside'));
   const top = 64;
   const shape = (area.x[1] - area.x[0]) / (area.z[1] - area.z[0]);
   const planHeight = height - top - MARGIN - RULER;
-  const planWidth = Math.min(planHeight * shape, width * 0.62);
+  const planWidth = Math.min(planHeight * shape, near ? width - 2 * MARGIN : width * 0.62);
   const box: Box = { x: MARGIN + RULER, y: top + RULER, w: planWidth, h: planHeight };
 
   drawTitle(sheet, state);
@@ -67,10 +69,13 @@ function drawPlan(on: HTMLCanvasElement, { sim: { state, derived } }: Ctx, words
   drawRoomNames(pen, owned);
   drawFurniture(pen, state);
   drawCartons(pen, state);
-  for (const layer of layers) if (words.includes(layer.id)) layer.draw(pen, state, derived);
+  const chosen = layers.filter(({ id }) => words.includes(id));
+  for (const layer of chosen) if (!layer.over) layer.draw(pen, state, derived);
   drawPeople(pen, state);
+  for (const layer of chosen) if (layer.over) layer.draw(pen, state, derived);
   sheet.restore();
   drawRulers(pen, area);
+  if (near) return;
 
   const side: Box = { x: box.x + box.w + 32, y: top, w: 0, h: height - top - MARGIN };
   side.w = width - side.x - MARGIN;
@@ -87,6 +92,11 @@ function areaOf(list: readonly Rect[]): Rect {
     x: [edge((r) => r.x[0], Math.min) - 0.75, edge((r) => r.x[1], Math.max) + 0.75],
     z: [edge((r) => r.z[0], Math.min) - 0.75, street.pavement[1] + 0.25],
   };
+}
+
+/** `size` metres from top to bottom, as wide as the picture. */
+function areaNear([x = 0, z = 0, size = 6]: number[], shape: number): Rect {
+  return { x: [x - (size * shape) / 2, x + (size * shape) / 2], z: [z - size / 2, z + size / 2] };
 }
 
 function plotArea(): Rect {
