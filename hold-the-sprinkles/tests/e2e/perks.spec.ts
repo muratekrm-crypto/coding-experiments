@@ -62,7 +62,8 @@ const watchWheels = (page: Page, secs: number): Promise<Wheels> =>
     const strips = [...document.querySelectorAll<HTMLElement>('.wheels .wheel .wheel-strip')];
     const out: Wheels = { left: [], reads: [] };
     for (let i = 0; i < Math.round(s * 40); i++) {
-      h.advance(1 / 40, 40);
+      // (the page's own pieces move on every frame; the picture of the world, most of a frame's cost here, is not needed)
+      h.advance(1 / 40, 40, { drawEvery: 1e9 });
       out.left.push(strips[0].style.transform);
       // translateY(-(m + 1) * 1.12em) shows digit m mod 10
       out.reads.push(strips.reduce((v, st) => v * 10 + (Math.round(-parseFloat(st.style.transform.slice(11)) / 1.12 - 1) % 10), 0));

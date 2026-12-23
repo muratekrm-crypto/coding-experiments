@@ -39,14 +39,18 @@ async function open(page: Page, preset: string): Promise<void> {
 
 const drawn = (page: Page): Promise<Drawn> => page.evaluate(() => window.__hts!.render() as unknown as Drawn);
 
-/** Mean brightness (0..255) of the picture above the hand and below the counter, with a setting changed. */
+/** Mean brightness (0..255) of what the world draws above the hand and below the counter, with a setting changed: the interface over it hidden (D371). */
 async function meanWith(page: Page, patch: Record<string, number>): Promise<number> {
   await page.evaluate((p) => {
     const h = window.__hts!;
     h.settings(p);
+    document.getElementById('ui')!.style.opacity = '0';
     h.draw();
   }, patch);
   const img = decodePng(await page.screenshot({ type: 'png', clip: { x: 0, y: 120, width: 1280, height: 480 } }));
+  await page.evaluate(() => {
+    document.getElementById('ui')!.style.opacity = '';
+  });
   let sum = 0;
   for (let i = 0; i < img.rgba.length; i += 4) sum += 0.2126 * img.rgba[i] + 0.7152 * img.rgba[i + 1] + 0.0722 * img.rgba[i + 2];
   return sum / (img.width * img.height);

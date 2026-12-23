@@ -261,6 +261,9 @@ for (const lang of ['en', 'tr'] as const) {
       await expect(dialog(page)).toBeVisible();
       await expect(dialog(page)).toContainText(S['why.older']);
       await expect(dialog(page)).toContainText(S['dlg.kept']);
+      // nothing in it calls the save damaged: the game changed, not the disk (D407)
+      await expect(dialog(page)).not.toContainText(/damaged|hasarlı|bozul/i);
+      await expect(page.locator('.dialog-btn[data-answer="export"]')).toHaveText(S['card.export']);
       await expect(page.locator('.dialog-btn[data-answer="backup"]')).toBeVisible();
       // asking changed nothing that was stored
       expect(await dump(page)).toBe(before);

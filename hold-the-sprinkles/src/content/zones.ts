@@ -27,8 +27,8 @@ export interface ZoneDef {
   blendCap: readonly [down: number, up: number];
 }
 
-// Values are the brief's starting values, except zones 8 to 10, which pay 12% less ($1.10, $2.20 and $4.40):
-// the last hour was too rich for the pace bands once the crew finished the zones' leftovers (D187).
+// Values are the brief's starting values up to zone 5. Zones 6 to 10 pay less than its $0.30, $0.60, $1.25, $2.50 and
+// $5.00: the later hours were too rich for the pace bands (D187, D239).
 export const ZONES: ZoneDef[] = [
   { id: 1, key: 'classic', share: 0.001, topping: 0, valueMc: 1_000, frosting: '#FF9EC0', glazeTint: '#FFD3E3', blendCap: [0, 0.65] },
   { id: 2, key: 'chocolate', share: 0.003, topping: 1, valueMc: 2_000, frosting: '#F2B880', glazeTint: '#FFE2C2', blendCap: [1, 0.15] },
@@ -42,8 +42,6 @@ export const ZONES: ZoneDef[] = [
   { id: 9, key: 'rockcandy', share: 0.3, topping: 8, valueMc: 185_000, frosting: '#5A56B8', glazeTint: '#9C99E6', blendCap: [0.75, 1] },
   { id: 10, key: 'gilded', share: 0.3, topping: 9, valueMc: 400_000, frosting: '#5C1F3D', glazeTint: '#9A4A6E', blendCap: [1, 0] },
 ];
-
-export const ZONE_COUNT = ZONES.length;
 
 /**
  * Parameters the world generator reads. Changing any of these changes where

@@ -24,6 +24,7 @@ import { HintLine, type HintKind } from './hintqueue.ts';
 import { BotLine } from './botline.ts';
 import { FORK, POUCH, SKIP, STAR, TOOL_ICONS, TWEEZERS, arrow } from './icons.ts';
 import { FindCard } from './findcard.ts';
+import { intakeHolds } from './pourdata.ts';
 import { PlaqueCard } from './plaquecard.ts';
 import { PARTY, partyMc } from '../content/party.ts';
 import { choiceNameKey } from '../content/music.ts';
@@ -1244,6 +1245,8 @@ export class Hud {
       sh.debt = s.debt;
     }
     if (f.sim === this.debtSim && this.lastDebt > 0 && s.debt === 0) this.showHint('hud.creditPaid', 4);
+    // a game saved in the middle of a pour or an unload goes on with it: no start of it is heard here, so what was owed is read now
+    if (f.sim !== this.debtSim) this.pourOwed = this.unloadOwed = s.debt > 0;
     this.debtSim = f.sim;
     this.lastDebt = s.debt;
     if (this.popTimer > 0) {
@@ -1374,7 +1377,7 @@ export class Hud {
       const why = f.placeWhy ? PLACE_WHY[f.placeWhy] : undefined;
       prompt = why ? t(why) : this.words(PLACE_PROMPT[f.placing], f.placeGlyph, f.putAwayGlyph);
     } else if (this.edgeTimer > 0) prompt = t('hud.edge');
-    else if (s.pourInlet >= 0) prompt = t('hud.pouring');
+    else if (s.pourInlet >= 0) prompt = t(intakeHolds(f.sim) ? 'hud.pouringSlow' : 'hud.pouring');
     else if (s.unloadInlet >= 0) prompt = t('hud.unloading');
     else if (s.pouchN > 0 && f.atInlet >= 0 && !f.autoPour) prompt = this.words('hud.pourHold', key);
     else if (riding && s.hopperN >= d.hopperCap) prompt = t('hud.hopperFull');

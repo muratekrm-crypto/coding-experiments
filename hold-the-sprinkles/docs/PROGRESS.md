@@ -1041,13 +1041,22 @@ the work does not wait for the answer.
 
 ### Next in M7
 - The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): LG-11 (the late prices
-  without two habits of the model player, D456; running since 2026-12-22 at about 23:57 UTC) in one slot; in
-  the other M7-13 (the known-failure sweep), which has ended and is merged next, and after it M7-12 (every
-  budget measured). Done: M7-1, M7-16, M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery,
-  D450), M7-18 (nothing carried into another game, D451), M7-8 (the graphics preset chosen by a benchmark,
-  D452), M7-19 (six faults seen in the gallery, D453), M7-11 (the ledger, D455) and M7-10 (hot paths and
-  hashes, D457 to D461). Then M7-4b; then M7-14, the final independent review, with its findings fixed; last
-  M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the demo.
+  without two habits of the model player, D456; running since 2026-12-22 at about 23:57 UTC) in one slot;
+  M7-12 (every budget measured) in the other, started after M7-13's merge. Done: M7-1, M7-16, M7-15, M7-17,
+  LG-10 (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into another game, D451),
+  M7-8 (the graphics preset chosen by a benchmark, D452), M7-19 (six faults seen in the gallery, D453),
+  M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461) and M7-13 (the known-failure sweep,
+  D462 and D463). Then M7-4b; then M7-14, the final independent review, with its findings fixed; last M7-6,
+  `npm ci && npm run verify` from a clean clone and the final report, and the demo.
+- Merged 2026-12-23 at about 00:29 UTC: M7-13 (tier 4, the known-failure sweep, D462 and D463), started the
+  evening before at about 21:43. Each of the brief's known ways to go wrong was looked for and has a test
+  now that fails when it comes back. Found and fixed: the display never said that an inlet's intake was the
+  limit; two finds did nothing; an inlet's intake could be bought for nothing after Instant Deposit; the
+  full vac lost a fifth with the seashell find; idle crew stood still when Last Call came while the player
+  was away; an old save was called damaged; the page was blank when opened from the disk; a slip stood
+  behind the title. `docs/BALANCE.md` shows the rules before this merge until LG-11 writes it again. `npm
+  run check` on the merge: PASS (11/11 steps, 749 s; rules 781, content 256, balance 93, sound 68, browser
+  18). The wide browser specs run next, on this tree.
 - Merged 2026-12-23 at about 00:20 UTC: M7-10 (tier 3, hot paths and hashes, D457 to D461), started the
   evening before at about 21:02. A frame late in the shift allocates 18 KB of the game's own where it
   allocated 61; nothing kept grows without an end; the whole reference shift, and the production build
@@ -1985,13 +1994,9 @@ the work does not wait for the answer.
 - A whole fill of the far field's pieces texture blocks the main thread for 0.23 to 0.75 s when a game on
   another seed is put on screen and when the colour-blind option is turned on or off (D460); a game on the
   world already there fills only what differs.
-- `tests/e2e/perks.spec.ts`'s milestones test ran out of its four minutes once beside two jobs' browser
-  tests (a drawn frame about 1.5 s) and passed on the re-run; it draws 40 frames for each second of display
-  time while it reads the wheels (D382; M7-13). It sets 8 minutes since the M6 exit, about twice the 3.6 it
-  took in the exit's first verify (D438).
-- A sales slip printed just before clocking out can stand behind the title for up to 3.5 s:
-  `src/ui/title.css` hides the other pieces that show themselves and misses `.hud-slip` (seen by M7-18 with
-  the classes put on by hand; M7-13).
+- `tests/e2e/perks.spec.ts`'s milestones test is the longest of its file: 3.6 minutes in the M6 exit's first
+  verify (D438), 6.6 beside two jobs' work, of the 8 it is allowed. Since M7-13 it draws the world only
+  where it looks at it.
 - The thresholds of the graphics benchmark and of the automatic resolution come from the frame budget, not
   from any device (D452; KNOWN_ISSUES, M7-4b, and the playtest's seventh check): what a handheld or an
   integrated chip chooses and holds, late in a shift too, and whether a change of resolution can be seen in
@@ -2003,7 +2008,9 @@ the work does not wait for the answer.
   and the test waits for the fonts now.
 - The colour wave and a zone's light are faint in full frames (2.5 to 8% of the flash budget): they can be
   made stronger if the user asks (D400; M6-21's demo).
-- The rules' list of removed cells drops what is over 4,096 a frame without notice (D401; M7-13).
+- The rules' list of removed cells for the effects drops what is over 4,096 a frame without notice (D401).
+  M7-13 looked and left it: no frame of a late shift comes near it, and only the spray of the pieces over
+  the limit would be missing.
 - `vitest list` cannot collect the sharded find tests (they register in a loop); `vitest run` is fine.
 - The `last-*` screens staged before the bell still draw every frame of their prelude. The ending's two
   browser tests draw one frame in ten in their waits since the M6 exit (D436: 2.2 and 1.9 minutes beside a

@@ -10,6 +10,9 @@
 //
 // Rules for the table (checked by tests/content/catalog.test.ts):
 //  - every level changes a visible number by at least 10%, or adds something;
+//    a row that another purchase makes useless is asked for by that purchase, so
+//    nobody can buy a level that does nothing (Instant Deposit asks for the whole
+//    funnel and every intake; tests/content/moves.test.ts);
 //  - prices rise along every path: inside an item, and from a required level to
 //    the first level of the item that requires it;
 //  - planned rows belong to systems that are not built yet: they are hidden in
@@ -107,7 +110,7 @@ export const CATALOG: readonly CatalogItem[] = [
   { id: 'carry.tub', branch: 'carry', group: 'pouch', stat: 'pouchCap', kind: 'friction', values: [240, 540, 940, 1440, 2140], price: [10, 12, 50, 200, 250], requires: [['carry.apron', 5]] },
   { id: 'carry.hopper', branch: 'carry', group: 'pouch', stat: 'pouchCap', kind: 'friction', values: [1100, 2600, 4600, 7600, 11_600], price: [250, 530, 2300, 7300, 13_000], requires: [['carry.tub', 5]] },
   { id: 'carry.funnel', branch: 'carry', group: 'funnel', stat: 'pourRate', kind: 'friction', values: [35, 70, 130, 250, 450], price: [0.3, 0.8, 2.5, 4, 8], requires: [['carry.apron', 1]] },
-  { id: 'carry.instant', branch: 'carry', group: 'funnel', stat: 'instantDeposit', kind: 'friction', values: [1], price: [150], requires: [['carry.funnel', 5]] },
+  { id: 'carry.instant', branch: 'carry', group: 'funnel', stat: 'instantDeposit', kind: 'friction', values: [1], price: [150], requires: [['carry.funnel', 5], ['carry.intake', 4]] },
   { id: 'carry.intake', branch: 'carry', group: 'funnel', stat: 'inletIntake', kind: 'friction', values: [1.25, 1.5, 1.8, 2.2], price: [2, 4, 10, 40], requires: [['carry.funnel', 2]] },
   { id: 'carry.hookup', branch: 'carry', group: 'hookup', stat: 'hookupUnlocked', kind: 'unlock', values: [1], price: [7000], requires: [['carry.instant', 1]], savesTime: true },
   { id: 'carry.hookupRange', branch: 'carry', group: 'hookup', stat: 'hookupRange', kind: 'convenience', values: [15, 19, 24, 30, 38], price: [7200, 13_000, 30_000, 120_000, 8_500_000], requires: [['carry.hookup', 1]], worth: 0.02 },

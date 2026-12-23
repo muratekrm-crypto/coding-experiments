@@ -1194,8 +1194,7 @@
 }
 
 .map-bots.hidden,
-.map-left.hidden,
-.map .menu-link.hidden {
+.map-left.hidden {
   display: none;
 }
 

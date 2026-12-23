@@ -7476,3 +7476,54 @@ Numbered, newest last. One or two sentences of reasoning each.
   - Other text sizes, Turkish at 150%, small windows and the ultrawide stay with those two files.
   - *What differs:* the matrix changes the size of one open page at the test preset, where the display's old
     tests opened a page at High for each size. *Rejected:* keeping both; dropping them without the floors.
+- **D462. The known failures, looked for one by one; each leaves a test that fails when it comes back (M7,
+  job M7-13; VER-056 to VER-061, VER-066, LOOP-019).**
+  - The brief: "Known ways this kind of build goes wrong. Check for each one deliberately". Every mechanic,
+    tool, crew, perk, find, ticket, ending, setting, menu and key was matched to the rule that does it and
+    to a test.
+  - *A mechanic quietly left out:* one was, "the heads-up display says so when one is saturated". The intake
+    multiplies a pour (D107), so in the strict sense every pour is saturated. The line ("Pouring. The intake
+    is taking all it can.") therefore shows on a pour the player waits for: 2 s or more at the inlet's rate,
+    while a bigger intake or funnel is on offer, and never with Instant Deposit (`src/ui/pourdata.ts`). In
+    the reference's first hour that is 5 to 7 pours on each of five seeds, all between 1:13 and 4:14.
+    *Rejected:* 1 s (23 to 32 pours, mostly no wait); a line on every pour.
+  - *Data nothing reads, an upgrade that changes nothing:* `tests/content/moves.test.ts` raises every level
+    of every row, every perk and every find, and asks that what the rules do moves the right way (the ticket
+    radar alone is shown by a browser test); `unused.test.ts` asks that something reads every exported value
+    and every field of the tables. Four definitions that nothing read are gone.
+  - *Two systems at once:* `tests/rules/combos.test.ts` compares state hashes across a save for each pair:
+    the crew at 24 moments, tube rides and the Glazier, all 24 perks put back, the fan and Last Call, time
+    away with every crew, Second Helping.
+  - *Passes when called, fails when clicked:* `tests/content/byhand.test.ts` lists every command, every
+    action on keys and pad and every click listener, each with the test that does it by hand; a new one
+    fails until it has one. *Rejected:* rewriting the tests that stage through hooks; the hooks are sound
+    for that while each path has one test with real input.
+  - *The pointer lock, and a menu with no way back:* `locks.lock.spec.ts` takes the lock away with a key, a
+    button and the mouse in use, and `waysout.spec.ts` leaves every screen, card and question three ways.
+    Nothing was found.
+  - *Opened from the disk* the page was blank, because browsers refuse its module script there. A small
+    classic script now waits for that refusal and says what to do, in both languages; with scripts off the
+    page says what it needs. *Rejected:* a build without modules, a second build to keep.
+  - *Found on the way and put right:* an earlier save that cannot be opened was still called damaged in its
+    dialog and on its button, and stayed so on its time card after a backup was taken (D407; the button
+    reads "Export the save that failed" now); a sales slip could stand behind the title (D451); a game saved
+    in the middle of a pour that pays off a credit printed its slip without the credit's line.
+- **D463. What the sweep put right in the rules: the vac's lost fifth, two finds nobody could use, intakes
+  bought for nothing, and Last Call while the player is away (M7, job M7-13).**
+  - *The vac.* At 1,545 sprinkles a second (the full vac with the seashell find's 3%) a rounding step
+    dropped every fourth tick, so the find made the vac a fifth slower. It pulls its full rate at every rate
+    now (`tests/rules/vac.test.ts`).
+  - *Two finds.* The paper umbrella raised the pour rate and the bottle cap the inlets' intake. Every player
+    owns Instant Deposit at 27 to 47 minutes, and these two turn up at 56 to 129, so neither ever did
+    anything. They give the hookup's reach 3% and the Glazier's hopper 5% now, and a find is judged for a
+    player who has got as far as its zone. *Rejected:* keeping them because the rules do read the number.
+  - *Intakes bought for nothing.* Instant Deposit empties the pouch at once "whatever its intake", so a
+    Bigger Intakes level bought after it did nothing, against "Every purchase is felt". Instant Deposit now
+    asks for every intake level, as it did for the whole funnel. It moves no figure: in 265 games on record
+    (steady, best payback, casual, expert) nobody bought an intake level after it. *Rejected:* taking the
+    row off the list once Instant Deposit is owned (a rule and a state of the locker for one row).
+  - *Last Call.* An absence that crosses its line begins Last Call on the step it comes due, as play does,
+    so the crew go on to the leftovers; finds marked and Last Call begun meanwhile are told on return.
+    *Rejected:* beginning it at the return, which left idle crew standing for the rest of the absence.
+  - These change the balance a little: `docs/BALANCE.md` still shows the rules before them, and job LG-11
+    fits the late prices on the new ones and writes the report again (D456).

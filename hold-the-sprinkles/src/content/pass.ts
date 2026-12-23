@@ -51,6 +51,3 @@ export const SPAWN = { x: 0.4, y: 2.45, yaw: -1.5708, pitch: -0.32 } as const;
 
 /** Radius of the player's body for bumping into furniture, metres. */
 export const PLAYER_RADIUS = 0.3;
-
-/** A press of Interact works on things within this distance. */
-export const INTERACT_RANGE = 1.8;

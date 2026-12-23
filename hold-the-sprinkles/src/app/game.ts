@@ -328,7 +328,8 @@ export class Game {
     const loop = (now: number): void => {
       this.raf = requestAnimationFrame(loop);
       if (this.manualClock) return;
-      let dt = this.last < 0 ? 1 / 60 : Math.min(0.1, (now - this.last) / 1000);
+      // never less than nothing: a browser may date a frame before the one it follows
+      let dt = this.last < 0 ? 1 / 60 : Math.min(0.1, Math.max(0, now - this.last) / 1000);
       this.last = now;
       if (this.quiet && !this.fullRate) {
         // A still picture behind the title: the gamepad is read every frame,

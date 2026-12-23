@@ -75,11 +75,6 @@ export const HANDBOOK: readonly HandbookPage[] = [
   { id: 'fan', opens: [{ stat: 'fanUnlocked' }], lines: 5, rule: true },
 ];
 
-/** A page's place in HANDBOOK by id (-1 if there is none). */
-export function handbookIndex(id: string): number {
-  return HANDBOOK.findIndex((p) => p.id === id);
-}
-
 /**
  * The controls page: one row per thing the player can do, with what it is
  * bound to on each device as the bindings stand (read when the page is shown,

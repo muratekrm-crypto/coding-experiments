@@ -322,14 +322,16 @@ export class ShiftManager {
       );
       lines.push(t('dlg.kept'));
     } else lines.push(t('dlg.noBackup'));
+    // a save this build can no longer bring forward is not a damaged one (D407), and its button does not call it so
+    const exportLabel = t(res.why.startsWith('older ') ? 'card.export' : 'card.exportDamaged');
     const buttons = b
       ? [
           { id: 'backup', label: t('dlg.useBackup'), primary: true },
-          { id: 'export', label: t('card.exportDamaged') },
+          { id: 'export', label: exportLabel },
           { id: 'cancel', label: t('ui.cancel') },
         ]
       : [
-          { id: 'export', label: t('card.exportDamaged') },
+          { id: 'export', label: exportLabel },
           { id: 'cancel', label: t('ui.close'), primary: true },
         ];
     const ans = await this.p.title.ask(lines, buttons);

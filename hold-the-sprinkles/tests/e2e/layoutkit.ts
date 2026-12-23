@@ -77,7 +77,7 @@ const HINT_KEYS = [
 const PROMPT_KEYS = [
   ...named(/^hud\.(place|pickup)\./),
   ...named(/^ticket\.tut\.[a-z]+\.(prompt|auto)$/),
-  'hud.edge', 'hud.pouring', 'hud.unloading', 'hud.pourHold', 'hud.hopperFull', 'hud.pouchFull', 'hud.pluckLast', 'hud.pluckLastSwitch', 'hud.home', 'hud.bell', 'hud.bellEnd', 'hud.openCatalog', 'hud.openClock', 'hud.zip', 'hud.find', 'hud.tube', 'hud.openTickets', 'hud.openPerks', 'hud.openLostFound', 'hud.openPlaques', 'hud.jukebox',
+  'hud.edge', 'hud.pouring', 'hud.pouringSlow', 'hud.unloading', 'hud.pourHold', 'hud.hopperFull', 'hud.pouchFull', 'hud.pluckLast', 'hud.pluckLastSwitch', 'hud.home', 'hud.bell', 'hud.bellEnd', 'hud.openCatalog', 'hud.openClock', 'hud.zip', 'hud.find', 'hud.tube', 'hud.openTickets', 'hud.openPerks', 'hud.openLostFound', 'hud.openPlaques', 'hud.jukebox',
 ];
 
 export interface HudWords {

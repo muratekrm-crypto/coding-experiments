@@ -440,7 +440,7 @@ const PERKS_OPEN = `${TICKET_WAITING}
   h.teleport(0, ${0.6 / R_TUBE});
   h.overlay('none');
   h.screen('perks');
-  h.advance(0.5, 3);
+  h.advance(0.5, 10);
   const st = h.state();
   const held = document.querySelectorAll('.perk-card.held').length;
   if (held !== st.perks.length) throw new Error('the screen shows ' + held + ' rules in force, not ' + st.perks.length);
@@ -452,7 +452,7 @@ const LOSTFOUND_OPEN = `${TICKET_WAITING}
   h.teleport(0, ${0.6 / R_TUBE});
   h.overlay('none');
   h.screen('lostfound');
-  h.advance(0.5, 3);
+  h.advance(0.5, 10);
   const st = h.state();
   const listed = st.finds.slice(0, -1);
   const taken = listed.filter((f) => f === 2).length;
@@ -466,7 +466,7 @@ const PLAQUES_OPEN = `${TICKET_WAITING}
   h.teleport(0, ${0.6 / geom.R_TUBE});
   h.overlay('none');
   h.screen('plaques');
-  h.advance(0.5, 3);
+  h.advance(0.5, 10);
   const badges = ${JSON.stringify(ACHIEVEMENTS.flatMap((a) => (a.badge ? [a.id] : [])))};
   const up = h.state().ach.filter((id) => !badges.includes(id)).length;
   const shown = document.querySelectorAll('.plq-grid .plq-plate.earned').length;
@@ -1282,7 +1282,8 @@ const FIXTURES: Fixture[] = [
       h.overlay('none');
       h.teleport(0, ${-0.7 / R_TUBE});
       h.look(${-Math.PI / 2}, -0.12);
-      h.advance(0.5, 3);`,
+      // ten frames a second, as the game's own longest frame: at three, the hand's change of tool never ends
+      h.advance(0.5, 10);`,
   },
   // The house rules screen two hours in: the stars to spend, the rules in force, on offer and still to come.
   { name: 'perks', stage: PERKS_OPEN },
@@ -1311,7 +1312,7 @@ const FIXTURES: Fixture[] = [
       // just out of its reach (no prompt over it), looking down at the slate
       h.teleport(${(passProp('board').x + 2.0 * Math.cos(passProp('board').facing)) / R_MAJOR}, ${(passProp('board').y + 2.0 * Math.sin(passProp('board').facing)) / R_TUBE});
       h.look(${passProp('board').facing + Math.PI}, -0.42);
-      h.advance(0.5, 3);`,
+      h.advance(0.5, 10);`,
   },
   // A find just picked up: the Lost & Found card sliding in, the find rising toward the eye and turning.
   {
@@ -1352,7 +1353,7 @@ const FIXTURES: Fixture[] = [
       // just out of its reach (no prompt over it), looking at the board
       h.teleport(${(passProp('plaques').x + 2.1 * Math.cos(passProp('plaques').facing)) / geom.R_MAJOR}, ${(passProp('plaques').y + 2.1 * Math.sin(passProp('plaques').facing)) / geom.R_TUBE});
       h.look(${passProp('plaques').facing + Math.PI}, 0.02);
-      h.advance(0.5, 3);
+      h.advance(0.5, 10);
       const up = h.state().ach.length;
       if (h.render().plates !== up) throw new Error(h.render().plates + ' plates drawn for ' + up + ' plaques');
       if (up < 10) throw new Error('only ' + up + ' plaques two hours in');`,
@@ -1366,7 +1367,7 @@ const FIXTURES: Fixture[] = [
       // just out of its reach (no prompt over it), looking at the boards
       h.teleport(${(passProp('shelf').x + 2.0 * Math.cos(passProp('shelf').facing)) / R_MAJOR}, ${(passProp('shelf').y + 2.0 * Math.sin(passProp('shelf').facing)) / R_TUBE});
       h.look(${passProp('shelf').facing + Math.PI}, -0.36);
-      h.advance(0.5, 3);
+      h.advance(0.5, 10);
       const fv = h.findsView();
       if (fv.shelved < 5) throw new Error('only ' + fv.shelved + ' finds on the shelf two hours in');`,
   },

@@ -1,7 +1,9 @@
 // Tube inlets: where sprinkles become money. The Pass has one; the player
 // places more. Money arrives as the pouch pours; there is no separate "sell".
-// An inlet's intake only limits a pour as an early friction: the funnel can
-// outrun it, the HUD says so, and the intake is cheap to raise.
+// An inlet's intake is never a cap on a pour: it multiplies the funnel's rate
+// (D107), so it is only an early friction, cheap to raise, and every level of
+// either is felt. While a pour takes a while the heads-up display says that the
+// intake is taking all it can (src/ui/pourdata.ts).
 
 import { passProp } from '../content/pass.ts';
 import { PLACE_TUNING } from '../content/place.ts';

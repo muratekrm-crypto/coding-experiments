@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { createLogger, defineConfig, type Logger, type Plugin } from 'vite';
+import { fromDiskScript, noScriptHtml } from './src/app/fromdisk.ts';
 
 // Three builds from one source tree:
 //   vite build               -> dist/       production, no test hooks
@@ -46,6 +47,20 @@ function demo(): Plugin {
 }
 
 /**
+ * The words of the string tables that the page must say without the game's code: opened straight from the disk, and
+ * with scripts switched off (src/app/fromdisk.ts). In every build and on the dev server.
+ */
+function saidByThePage(): Plugin {
+  return {
+    name: 'hts-said-by-the-page',
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html) => html.replace('</title>', `</title>\n    <script>${fromDiskScript()}</script>`).replace('<noscript></noscript>', `<noscript>${noScriptHtml()}</noscript>`),
+    },
+  };
+}
+
+/**
  * A build that warns fails (docs/SPEC.md, verification layer 1: "production build with no errors and no warnings").
  * Vite itself ends well after a warning, and one went unseen in the check's log for days (docs/DECISIONS.md, D454).
  */
@@ -80,7 +95,7 @@ export default defineConfig(({ mode }) => {
       __TEST_HOOKS__: JSON.stringify(hooks),
     },
     customLogger: quiet.logger,
-    plugins: mode === 'demo' ? [demo(), quiet.plugin] : [quiet.plugin],
+    plugins: mode === 'demo' ? [demo(), saidByThePage(), quiet.plugin] : [saidByThePage(), quiet.plugin],
     build: {
       outDir: mode === 'test' ? 'dist-test' : mode === 'demo' ? 'dist-demo' : 'dist',
       target: 'es2022',

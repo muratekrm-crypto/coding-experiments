@@ -12,6 +12,7 @@
 
 import { checkCredit } from './catalog.ts';
 import { crewHasWork, crewWork } from './crew.ts';
+import { updateEndgame } from './endgame.ts';
 import { passTicks } from './history.ts';
 import { DT, SRC_ANTS, SRC_BOTS, SRC_FLIES_PARKED, SRC_POSTS, type AwayEnd, type Sim, type SimEvent } from './state.ts';
 
@@ -26,12 +27,16 @@ export function awayCapTicks(sim: Sim): number {
 /** Crew sources, in the order the receipt lists them: the swarm parked on its flag is crew and works on too. */
 export const CREW_SRC = [SRC_ANTS, SRC_BOTS, SRC_POSTS, SRC_FLIES_PARKED] as const;
 
+/** What happened meanwhile that is told on its own, beside the receipt: the player would have been told of it at once. */
+const NEWS: ReadonlySet<SimEvent['t']> = new Set(['zoneDone', 'cert', 'findMarked', 'lastCall', 'lastOne'] as const);
+
 /**
  * Credit an absence of `ticks` (measured by the app, 60 to the second): the
  * crew work on for that long, at most awayCapTicks, and stop early when they
- * run out of work. Pushes one 'away' event with the receipt; zones finished and
- * certificates issued on credit meanwhile are reported as usual, the rest of the
- * chatter (tiles, bot assignments) is folded into the receipt.
+ * run out of work. Pushes one 'away' event with the receipt; zones finished,
+ * certificates issued on credit, finds marked and Last Call begun meanwhile are
+ * reported as usual, the rest of the chatter (tiles, bot assignments) is folded
+ * into the receipt.
  */
 export function creditAway(sim: Sim, ticks: number): boolean {
   const s = sim.s;
@@ -52,9 +57,11 @@ export function creditAway(sim: Sim, ticks: number): boolean {
     const c = Math.min(want - done, AWAY_STEP - (s.tick % AWAY_STEP));
     const n = crewWork(sim, c * DT, true);
     checkCredit(sim);
+    // Last Call begins on the step it comes due, as in play: from then on the crew find their own ground
+    updateEndgame(sim);
     for (let i = keep; i < sim.ev.length; i++) {
       const e = sim.ev[i];
-      if (e.t === 'zoneDone' || e.t === 'cert') kept.push(e);
+      if (NEWS.has(e.t)) kept.push(e);
     }
     sim.ev.length = keep;
     if (n === 0 && !crewHasWork(sim)) {

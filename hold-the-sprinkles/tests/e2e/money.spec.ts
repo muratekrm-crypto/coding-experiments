@@ -143,4 +143,37 @@ test('while a credit is paid off, the wages say what is owed, a pour says half w
   expect(debt).toBe(0);
   await expect(debtLine).toBeHidden();
   await expect(page.locator('.hint')).toHaveText(EN['hud.creditPaid']);
+
+  // the last of a credit paid by a pour the game was saved in the middle of: its slip, printed in the shift opened
+  // again, says so all the same (its start was heard in another sitting; job M7-13)
+  await page.evaluate(
+    ({ use, pour, at }) => {
+      const h = window.__hts!;
+      h.owe(2_000);
+      h.teleport(at.u0, at.v0);
+      for (let i = 0; i < 20; i++) {
+        const t = h.nearestTarget();
+        if (!t) break;
+        h.look(t.yaw, t.pitch);
+        h.play(22, { aimYaw: t.yaw, aimPitch: t.pitch, buttons: use }, 0);
+      }
+      h.teleport(at.u, at.v);
+      h.play(2, { buttons: pour }, 0);
+    },
+    { use: BTN_USE, pour: BTN_POUR, at: { u: (chute.x + 1.0) / R_MAJOR, v: (chute.y + 0.7) / R_TUBE, u0: spawn.u, v0: spawn.v } },
+  );
+  expect(await page.evaluate(() => window.__hts!.state())).toMatchObject({ pouring: true });
+  expect(await page.evaluate(() => window.__hts!.state().debt as number)).toBeGreaterThan(0);
+  await page.evaluate(() => window.__hts!.save());
+  await openTitle(page);
+  await page.evaluate(() => window.__hts!.freeze(true));
+  await clockIn(page, '[data-key="1:play"]');
+  await page.evaluate((pour) => {
+    const h = window.__hts!;
+    h.draw();
+    if (!h.state().pouring) throw new Error('the pour did not come back with the save');
+    h.play(400, { buttons: pour }, 0);
+  }, BTN_POUR);
+  expect(await page.evaluate(() => window.__hts!.state().debt)).toBe(0);
+  await expect(page.locator('.hud-slip.show .slip-credit')).toHaveText(EN['slip.creditPaid']);
 });

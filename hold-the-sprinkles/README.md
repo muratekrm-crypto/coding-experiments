@@ -22,8 +22,8 @@ npm run verify    # every verification layer; the gate for a milestone and for d
 
 - **Build.** `dist/` is static files with relative paths: copy it to any static web host, in any folder, and
   open `index.html` from there. It needs no server code and asks for nothing but its own files. Opened straight
-  from the disk (`file://`), it stays blank: Chromium refuses the page's module script and styles there (checked
-  here). `npm run preview` serves `dist/` at http://127.0.0.1:4318/.
+  from the disk (`file://`), the game cannot start (browsers refuse the page's module script and styles there), and
+  the page says so and what to do instead: `npm run preview` serves `dist/` at http://127.0.0.1:4318/.
 - **Check** (about 11 to 16 minutes here, on four shared cores): type check, lint and both builds; the rules
   tests (30 seeds for the finds); the content tests; the model players' tests and the steady player's run on the
   house seed (three draws, with every gated band); the sound bank rendered offline; half an hour of random play;

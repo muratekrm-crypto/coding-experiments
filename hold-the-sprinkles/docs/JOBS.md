@@ -197,7 +197,14 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   WORK-019 as LG-11 leaves them (D456); only Chromium was tested (TECH-006); the maker's name in the credits
   is a marked placeholder (`credits.maker`); the casual player is the largest single source only narrowly in
   its worst half hour (48.7% against the ants' 47.0%, PIL-003). For BALANCE: it does not state the
-  assumptions about the model player yet, nor its habits.
+  assumptions about the model player yet, nor its habits. Notes from M7-13 (D462, D463), for KNOWN_ISSUES:
+  the pace was measured with model players, who know where everything is (their first purchase comes at 12
+  seconds); how long a first-time player takes, who reads, looks around and gets lost, and whether any
+  stretch bores them, has not been measured (`docs/PLAYTEST.md` asks). An earlier save brought forward does
+  not say that levels were paid back or perks put back (only saves from development builds). A candy chain
+  burning when the player leaves goes off all at once on return, and is paid correctly. Lag as a hand feels
+  it was not measured, and a key let go while Cmd is held on a Mac was not tried. Opened from the disk the
+  page now says why it cannot start.
 - **M7-5** The gallery of about a dozen of the game's best moments. Note from M7-4a: the README must name
   every entry of `docs/` (`tests/content/readme.test.ts`, D422): a new folder for the gallery takes its line
   in the README's map. *Ran 2026-12-22, merged* (job M7-5; D450): thirteen pictures, and a spec that takes
@@ -493,36 +500,7 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   has one task of 7 to 8 s before the title, probably the shaders' compiling: look at it with TECH-053.
 - **M7-13** The known-failure sweep: mechanics left out, data nothing reads, features that break in
   combination, regressions, input lost at pointer-lock changes, layouts, real clicks against direct calls.
-  Note from D371: a test that averages what the world draws over a band of the screen hides the heads-up
-  display, whose layout the interface jobs change (`colourblind.spec.ts` does); a test of what the player
-  sees as a whole keeps it. Note from M6-24: `tests/e2e/handbook.spec.ts`'s 'a page is issued when its
-  system appears' polled for a hint in real time (up to 20 s) and failed beside a second worker (it now
-  waits in display time, D382); the pad's opening places no inlet in fifteen minutes, so placement on the
-  pad is tested only in `gamepad.spec.ts` (D378). Note from D382: a test that waits in the machine's time
-  fails under load (an `expect.poll` around steps of display time, a floor on what a loop timed by the wall
-  clock gets done, a long stretch in real time with every frame drawn): look for the others.
-  `tests/e2e/perks.spec.ts`'s milestones test draws 40 frames for each second of display time in
-  `watchWheels` and ran out of its four minutes once beside two jobs' browser tests. Notes from M7-2:
-  `src/app/game.ts` takes a frame's time as `Math.min(0.1, (now - this.last) / 1000)` with no floor at 0 (an
-  animation frame's clock never goes back, so only for robustness); `tools/pipeline.ts` times its steps with
-  `Date.now()`, so a clock set during a run misprints their seconds in its report (`performance.now()` would
-  not). Notes from M6-21: the rules' list of removed cells a frame (`sim.fx`, 4,096) drops what is over
-  without notice (`juice.seen.fxFull` counts full frames in the tests: none at the 4-hour fixture); Last
-  Call's banner and plate come in as 31% of a 640 x 400 view's light in one swing (not a flash, but close to
-  the line if those cards ever left within a second). Notes from M7-9: an earlier save brought forward does
-  not tell the player that levels were paid back or perks put back (D404, D405): a line on the display or
-  the receipt would; the time card of an earlier save that cannot be opened shows the stamp 'Damaged' where
-  its dialog says 'earlier version' (D407). Note from M6-25a: `tests/e2e/comfort.spec.ts` sets an option
-  through the test hook (`__hts.settings`) 30 times and through the screen's own rows 38 times; sweep each
-  test that calls the game directly for a real-input counterpart (VER-066). Notes from M7-18 (D451): a sales
-  slip printed just before clocking out can stand behind the title for up to 3.5 s (`src/ui/title.css` hides
-  seven such pieces while the title is up and misses `.hud-slip`); and a game saved in the middle of a pour
-  that pays off a credit prints its slip without the credit's line. Notes from M7-19 (D453): the money pop
-  over a card is fixed. While the ending plays, the prompt of something the player carries still shows.
-  `tests/e2e/hudlayout.spec.ts`'s test at 150% in 1280 x 720 failed once and never again: watch it. Notes
-  from M7-11: the display never says that an inlet is saturated (LOOP-019); the comments above `ZONES` in
-  `src/content/zones.ts` and at the top of `src/sim/inlets.ts` are out of date; no browser test reads the
-  line "Not certified yet" (WLD-033).
+  *Ran 2026-12-22, merged 2026-12-23* (job M7-13; D462, D463).
 - **S-4** (stretch) The second order: "one everything bagel, hold everything".
 - **LG-9** The last late-game band, and room (D249): the best-payback policy's longest gap on seed 22
   under 4 minutes (4:10 now) with every other band still met under D237; room on the tightest edges

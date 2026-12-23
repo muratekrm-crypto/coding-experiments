@@ -522,7 +522,7 @@ describe('saves with finds', () => {
     const back = attachSim(w, restoreState(w, header, regions, tileDone.slice()));
     refreshDerived(back);
     expect(hashState(back.s)).toBe(hashState(sim.s));
-    expect(back.d.pourRate).toBe(sim.d.pourRate); // the bonus of the find picked up
+    expect(back.d[FINDS[B].bonus.stat]).toBe(sim.d[FINDS[B].bonus.stat]); // the bonus of the find picked up
     const bad = (patch: Partial<SaveHeader>): unknown => {
       try {
         restoreState(w, { ...header, ...patch }, regions, tileDone.slice());

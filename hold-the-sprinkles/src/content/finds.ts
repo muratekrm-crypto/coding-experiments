@@ -6,10 +6,14 @@
 // A find is uncovered when every sprinkle over it is gone, by anyone's hand,
 // and picked up by walking up to it (FIND_TUNING.reach). It pays stars and a
 // small permanent bonus: the named stat is multiplied by `mult` for the rest
-// of the shift. A few also pay dollars once, worth `cashSecs` seconds of the
-// income of the last ten minutes (like an order tip). `note` is a designer's
-// note in English, never shown: what the object is and the draft of its one
-// dry line (the card's text lives in the strings table).
+// of the shift. The stat is one the player still has a use for when the find
+// turns up: how fast a pour runs (pourRate, inletIntake) is not one, since the
+// pouch empties at once from Instant Deposit on, which every player owns
+// before the first zone with such a find is worked (tests/content/moves.test.ts).
+// A few also pay dollars once, worth `cashSecs` seconds of the income of the
+// last ten minutes (like an order tip). `note` is a designer's note in English,
+// never shown: what the object is and the draft of its one dry line (the
+// card's text lives in the strings table).
 
 import type { StatKey } from './stats.ts';
 
@@ -35,7 +39,7 @@ export const FINDS: readonly FindDef[] = [
   { id: 'button', zone: 2, stars: 2, bonus: { stat: 'pouchCap', mult: 1.03 }, note: 'A button off an apron. Sew it back on, there is room for a few more.' },
   // zone 3, confetti
   { id: 'fortuneSlip', zone: 3, stars: 2, bonus: { stat: 'tipMult', mult: 1.05 }, note: 'A fortune-cookie slip: "You will find something small."' },
-  { id: 'paperUmbrella', zone: 3, stars: 2, bonus: { stat: 'pourRate', mult: 1.03 }, note: 'A cocktail umbrella, folded. Forecast: sprinkles.' },
+  { id: 'paperUmbrella', zone: 3, stars: 2, bonus: { stat: 'hookupRange', mult: 1.03 }, note: 'A cocktail umbrella, folded. Forecast: sprinkles.' },
   // zone 4, hundreds and thousands
   { id: 'guitarPick', zone: 4, stars: 2, bonus: { stat: 'brushRate', mult: 1.03 }, note: 'A guitar pick. The brush strokes come easier now.' },
   { id: 'tinyScrew', zone: 4, stars: 2, bonus: { stat: 'pushSpeed', mult: 1.03 }, note: 'A tiny screw. Nothing seems to be missing one. Yet.' },
@@ -44,7 +48,7 @@ export const FINDS: readonly FindDef[] = [
   { id: 'die', zone: 5, stars: 2, bonus: { stat: 'antRate', mult: 1.03 }, note: 'A die. It came up six. It always comes up six.' },
   // zone 6, pearls
   { id: 'pearlEarring', zone: 6, stars: 2, bonus: { stat: 'vacRange', mult: 1.03 }, note: 'A pearl earring. The only real pearl in the zone.' },
-  { id: 'bottleCap', zone: 6, stars: 2, bonus: { stat: 'inletIntake', mult: 1.05 }, note: 'A bottle cap. Under it: "Try again."' },
+  { id: 'bottleCap', zone: 6, stars: 2, bonus: { stat: 'hopperCap', mult: 1.05 }, note: 'A bottle cap. Under it: "Try again."' },
   // zone 7, crunch
   { id: 'appointmentCard', zone: 7, stars: 2, bonus: { stat: 'walkSpeed', mult: 1.02 }, note: 'An appointment card. Dentist, Tuesday. Brisk walking recommended.' },
   { id: 'paperclip', zone: 7, stars: 2, bonus: { stat: 'pouchCap', mult: 1.03 }, note: 'A paperclip, bent into a small hook. Useful.' },

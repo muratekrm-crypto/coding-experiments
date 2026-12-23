@@ -3,10 +3,12 @@
 // certificate and never the last sprinkle.
 
 import { describe, expect, it } from 'vitest';
+import { CATALOG, catalogIndex, levelCount } from '../../src/content/catalog.ts';
+import { FINDS } from '../../src/content/finds.ts';
 import { TOOL_TUNING, TOOL_TWEEZERS, TOOL_VAC } from '../../src/content/tools.ts';
 import { DEG, wrapPi } from '../../src/sim/dmath.ts';
 import { CELL_H, DU, DV, GU_MASK, GU_SHIFT, GV, R_TUBE, TILES, V_MAX, ringAt, slotHash, slotU, slotV, surfDist, tileCenterU, tileCenterV, tileOfCell } from '../../src/sim/geom.ts';
-import { BTN_USE, SRC_VAC, applyCommand, rawRate, step, vacNozzle, type InputFrame, type Sim } from '../../src/sim/index.ts';
+import { BTN_USE, FIND_TAKEN, SRC_VAC, applyCommand, rawRate, step, vacNozzle, type InputFrame, type Sim } from '../../src/sim/index.ts';
 import { assertConservation, assertHealthy, newSim, own } from './helpers.ts';
 
 /** A sim with the vac in hand, hooked up to the Pass chute (so the pouch never limits it), facing +u on fresh glaze. */
@@ -89,23 +91,28 @@ describe('the crumb vac', () => {
     expect(sim.d.vacSuction).toBe(650);
   });
 
-  it('pulls at its suction rate while the cone holds enough', () => {
-    for (const lv of [0, 3, 6]) {
-      const sim = vacSim(lv > 0 ? { 'vac.suction': lv } : {});
-      const rate = sim.d.vacSuction;
-      // the cone is wide enough to hold a second's pull at every suction level
-      own(sim, { 'vac.range': 5, 'vac.cone': 4 });
-      hold(sim, 1);
-      const n1 = sim.s.removedBy[SRC_VAC];
-      sim.ev.length = 0;
-      hold(sim, 60);
-      // a Clean Sweep's stragglers are credited to the vac too, but are not part of its pull
-      const swept = sim.ev.reduce((a, e) => a + (e.t === 'tileDone' && e.src === SRC_VAC ? e.n : 0), 0);
-      const n = sim.s.removedBy[SRC_VAC] - n1 - swept;
-      expect(n, `suction ${rate}`).toBeGreaterThanOrEqual(rate - 1);
-      expect(n, `suction ${rate}`).toBeLessThanOrEqual(rate + 1);
-      assertConservation(sim);
-      assertHealthy(sim);
+  it('pulls at its suction rate while the cone holds enough, at every level, with the find that raises it and without', () => {
+    const shell = FINDS.findIndex((f) => f.bonus.stat === 'vacSuction');
+    for (const found of [false, true]) {
+      for (let lv = 0; lv <= levelCount(CATALOG[catalogIndex('vac.suction')]); lv++) {
+        const sim = vacSim(lv > 0 ? { 'vac.suction': lv } : {});
+        if (found) sim.s.finds[shell] = FIND_TAKEN;
+        // the cone is wide enough to hold a second's pull at every suction level
+        own(sim, { 'vac.range': 5, 'vac.cone': 4 });
+        const rate = sim.d.vacSuction;
+        if (found) expect(rate).toBeCloseTo((lv > 0 ? CATALOG[catalogIndex('vac.suction')].values![lv - 1] : 650) * FINDS[shell].bonus.mult, 9);
+        hold(sim, 1);
+        const n1 = sim.s.removedBy[SRC_VAC];
+        sim.ev.length = 0;
+        hold(sim, 60);
+        // a Clean Sweep's stragglers are credited to the vac too, but are not part of its pull
+        const swept = sim.ev.reduce((a, e) => a + (e.t === 'tileDone' && e.src === SRC_VAC ? e.n : 0), 0);
+        const n = sim.s.removedBy[SRC_VAC] - n1 - swept;
+        expect(n, `suction ${rate}`).toBeGreaterThanOrEqual(rate - 1);
+        expect(n, `suction ${rate}`).toBeLessThanOrEqual(rate + 1);
+        assertConservation(sim);
+        assertHealthy(sim);
+      }
     }
   });
 

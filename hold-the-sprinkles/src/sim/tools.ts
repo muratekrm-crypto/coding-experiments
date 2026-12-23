@@ -747,13 +747,19 @@ function useVac(sim: Sim, held: boolean, pressed: boolean): number {
     return 0;
   }
   // as many as the time owed allows: each sprinkle costs 1/vacSuction s
-  let want = Math.floor(-p.cd * d.vacSuction) + 1;
+  const owed = Math.floor(-p.cd * d.vacSuction) + 1;
+  let want = owed;
   if (want > room) want = room;
   if (want > MAX_AREA) want = MAX_AREA;
   const blocked = gatherCone(sim, want);
   const n = takeCandidates(sim, want, SRC_VAC);
-  if (n > 0) p.cd += n / d.vacSuction;
-  else if (blocked > 0 && pressed) blockedEvent(sim, 'cert');
+  if (n > 0) {
+    p.cd += n / d.vacSuction;
+    // With all it was owed and one more, a little wait is left, and time runs only against a wait (useTool). At
+    // some rates the sum rounds to exactly none, and the tick after would go uncounted: every fourth at 1,545 a
+    // second, the full vac with the seashell's 3%, which then pulled a fifth less than without it (M7-13).
+    if (n === owed && p.cd <= 0) p.cd = Number.EPSILON;
+  } else if (blocked > 0 && pressed) blockedEvent(sim, 'cert');
   else if (onlyLastLeft(sim) && lastInCone(sim)) lastBlocked(sim);
   return n;
 }
