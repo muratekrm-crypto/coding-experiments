@@ -18,16 +18,18 @@ const after = (seed: number, slot: number, day = 0): RunState => {
 
 describe('one of three tricks after an ordinary customer', () => {
   it('three different ones, from the base set and the four signs of this run', () => {
-    const sets = new Set<string>()
+    const sets: string[] = []
     for (const seed of seeds) {
       const run = after(seed, seed % 2)
       expect(told(run, { a: 'go' })).toEqual([{ e: 'offer', tricks: run.week!.tricks, n: 0 }])
       expect(run.phase).toBe('offer')
       const { tricks } = run.week!
       expect(new Set(tricks).size).toBe(3)
-      for (const id of tricks) sets.add(trickDef(id).set)
+      sets.push(...tricks.map((id) => trickDef(id).set))
     }
-    expect([...sets].sort()).toEqual(['base', ...signs].sort())
+    expect(new Set(sets)).toEqual(new Set(['base', ...signs]))
+    // Every set has as many tricks as the others; those of the signs come twice as often.
+    expect(sets.filter((set) => set === 'base').length / sets.length).toBeLessThan(0.16)
   })
 
   it('later in the week the rare ones come more often', () => {

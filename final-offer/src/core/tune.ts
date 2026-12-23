@@ -70,6 +70,8 @@ export const RIBBON_CHOICE = 3
 export const SKIPPED = 1
 /** Who and what is new today turns up this many times as often as the rest. */
 export const NEWS = 3
+/** A trick of the four signs turns up this many times as often as one of the base set. */
+export const SIGNED = 2
 /** How often one of the two at the door is a friend of somebody. */
 export const FRIEND = 0.6
 /** How likely each rarity is, by day. */
