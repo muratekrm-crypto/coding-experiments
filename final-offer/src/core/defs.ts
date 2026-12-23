@@ -164,8 +164,8 @@ export interface Rule {
   glass?(h: Hand): void
   /** They walk over a tile, or stop on it. */
   pass?(h: Hand, tile: number): void
-  /** A walk ends on a tile. */
-  tile?(h: Hand, tile: number): void
+  /** A walk that began on `from` ends on a tile. */
+  tile?(h: Hand, tile: number, from: number): void
   /** They would walk out: `true` keeps them on the doorstep, a number puts them on that tile, `false` lets them go. */
   leave?(h: Hand): boolean | number
   bring?(h: Hand, b: BringBend): void

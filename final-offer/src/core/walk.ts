@@ -84,7 +84,19 @@ export function walkTo(h: Hand, to: number, why: WalkWhy): void {
   const passed = owners(h, 'pass')
   if (passed.length) for (let i = from + dir; i !== to + dir; i += dir) for (const owner of passed) owner.rule.pass!(owner, i)
   if (to === 0 && s.tile === 0 && isHome(h)) comeHome(h)
-  for (const owner of owners(h, 'tile')) owner.rule.tile!(owner, to)
+  for (const owner of owners(h, 'tile')) owner.rule.tile!(owner, to, from)
+}
+
+/** Customers made of two: the one who is not being moved goes somewhere. Nothing but their passing counts. */
+export function moveOther(h: Hand, to: number): void {
+  const { s } = h
+  const from = s.other
+  if (to === from) return
+  s.other = to
+  if (h.emit) h.emit({ e: 'walk', from, to, who: s.who ? 0 : 1, why: 'rule', by: h.by })
+  const dir = to > from ? 1 : -1
+  for (let i = from + dir; i !== to + dir; i += dir) s.runner[i]!.passed = true
+  carryBest(h)
 }
 
 /** Customers made of two may have to be home together. */

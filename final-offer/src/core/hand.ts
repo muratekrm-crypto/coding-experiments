@@ -9,7 +9,7 @@ import { add, change, inflation, multiply, priceOf, setCap, setPrice } from './p
 import { customerDef, ribbonDef, ruleOf, trickDef } from './registry.ts'
 import { lastTile, lengthen, runnerChanged, shiftNumbers } from './runner.ts'
 import type { Actor, By, Card, Haggle, Mem, Played, RunState, Stream, TrickType } from './types.ts'
-import { goOut, step, walkTo } from './walk.ts'
+import { goOut, moveOther, step, walkTo } from './walk.ts'
 
 /** The trick that is happening right now. Lives only as long as it happens. */
 export interface Now {
@@ -165,6 +165,10 @@ export class Hand {
   paysLater(more: number): void { if (!this.mute && this.s.shook) this.s.shook.later += more }
   /** The last call of this customer pays so many times as much, half price too. */
   callPays(times: number): void { if (!this.mute) this.s.lastPays *= times }
+  /** The one who is not being moved goes to a tile. */
+  other(tile: number): void { if (!this.mute) moveOther(this, tile) }
+  /** You can reach so many tiles farther with this customer. */
+  reach(n: number | string = 1): void { if (!this.mute) this.s.reach += this.whole(n) }
   /** You take their hand as soon as this trick is over. */
   grab(): void { if (!this.mute) this.s.grab = true }
 
