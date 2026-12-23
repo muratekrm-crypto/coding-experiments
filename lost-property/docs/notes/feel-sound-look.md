@@ -167,7 +167,7 @@ function spring(s,{f,z},target,dt){const w=2*Math.PI*f;for(let n=Math.ceil(dt*24
 - Phrases of 4–8 bars with written tails, chosen at random, never the same phrase within 3 picks. Then **40–120 s of rain and room only**.
 - Changes with the state of the day (morning, claimant at the desk, after closing), never with "you are close".
 - One 4–5 note figure per linked object, heard whole only near the end. It is a reward for listeners, not a hint.
-- Sampled CC0 instruments will sound better than synthesis. Reachable: VCSL and VSCO-2-CE files on raw.githubusercontent.com, and Salamander piano at https://tonejs.github.io/audio/salamander/ (CC-BY, as I recall: check before use).
+- **Decided:** no sample library (this session may not read other GitHub repositories, and the piano at tonejs.github.io is not CC0). The instruments are made in code: struck and plucked strings and bars by modal synthesis, with single CC0 notes from FSD50K as body or for comparison.
 
 ### 3.5 Free sources, tested with curl from this machine [M]
 | Source | Reach | Licence |
@@ -175,7 +175,6 @@ function spring(s,{f,z},target,dt){const w=2*Math.PI*f;for(let n=Math.ceil(dt*24
 | **FSD50K mirror**: `https://huggingface.co/datasets/Fhrozen/FSD50k/resolve/main/clips/dev/<id>.wav` | 200, no account; sometimes 429, so retry slowly | **per clip**: 14,959 CC0 in the dev set, the rest BY, BY-NC or Sampling+. Filter with `metadata/dev_clips_info_FSD50K.json`. Credit the dataset (CC-BY 4.0 as a collection) |
 | **OpenGameArt**: `/content/10-book-page-flips`, `/typewriter-sounds`, `/zipper`, `/opening-and-closing-a-map-sounds`, `/book-flip-sounds`, `/100-cc0-sfx` | 200, direct files | these pages show CC0; check each |
 | **Kenney RPG Audio**: `https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip` | 200, opened | CC0 (licence file read): cloth, leather, belt, latch, book, coins, creak, doors |
-| VCSL, VSCO-2-CE (instruments) | raw files 200; whole repo too big for jsDelivr | CC0 |
 | Cleveland Museum API, Art Institute of Chicago API + IIIF images | 200, images downloaded | CC0 / public-domain flag per work |
 | fonts: google/fonts raw | 200 | OFL or Apache |
 | **Blocked**: freesound, Sonniss, Pixabay, BigSoundBank, 99Sounds, ZapSplat, Zenodo, itch.io, Shadertoy, loc.gov, Font Squirrel, archive snapshots | 403/406 or no connection | n/a |
