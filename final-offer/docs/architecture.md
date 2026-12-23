@@ -145,6 +145,7 @@ Every question about the future is answered on a `clone`, so hooks may do whatev
 - **Engine:** `src/view/engine/index.ts` is the surface for everybody else, `view-howto.md` the manual. `createEngine()` gives `{ stage, clock, input, scenes, feel, settings, errors, idle() }`. A scene is `(context) => ({ enter(params), leave?(), command?(cmd), update?(dt) })`; what it takes from its context ends with it.
 - **Clock:** the only source of time and of cosmetic random numbers. Live, or by hand: `clock.manual(seed)`, `clock.step(ms)` is one frame and one picture. Controls run in real time, scenes in game time (speed, hit stop).
 - **Input:** pointer and keyboard go through one map of commands; everything reachable by keyboard shows its key when hovered or when Tab is pressed.
+- **The landlord:** `createLandlord(context, { cue, day })` in `src/view/haggle/landlord.ts` is a box of 216 × 216 for 16, 492 with a cloth of its own. Tell him `rent`, `biscuits` (halves count: 2.5), `price`, `threaten` (what the choice under the pointer costs: 0, 0.5 or 1); play `collect`, `bite` (half), `crunch` (whole), `leave`, `watch` (Friday) and `offer`, which return motions. He decides himself what he thinks of a price. `landlordbox.ts` is the picture, `landlordwhims.ts` what he does while nothing happens; `/tools/landlord-demo.html` on the dev server shows everything.
 
 ## 6. Art
 
@@ -188,6 +189,8 @@ Music changes on bar lines unless `now` is set. Everything works without sound (
 | `reach` · `hold` · `break` · `shout`, `flip` | `meet` · `shake {n, risk}` · `break` · `lastcall`, `flip {good}` |
 | `sold` · `leave`, `lost` | `sold {x}` (times worth) · `gone` |
 | interface | `hover`, `pick`, `button`, `paper`, `tear`, `stamp`, `coins {amount}`, `curtain {open}`, `crowd {size}` |
+
+Cues of the landlord, with `{ size }` from 0 to 1: `crunch` (a whole biscuit is 1, a half 0.4), `snap` (a biscuit breaks: a dry *crick*), `plate` (put down, shaken), `paper` (slip, newspaper), `keys`, `coins` (into the palm, louder with each; 1 is into the slipper), `mm` (all he ever says, no size).
 
 ## 8. Test mode
 
