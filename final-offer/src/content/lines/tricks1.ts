@@ -23,6 +23,14 @@ export const lines: Lines = {
       '“For this price I should not even be awake.”',
       '“It sounds better the second time.” You say it a second time.',
       'You draw a flower next to the price. The flower is free.',
+      'You whisper the price to the goods first. They approve.',
+      '“This price has never been outside before.”',
+      'You look at the ceiling for a price. One comes.',
+      '“I should not do this.” You do this all day.',
+      '“Do not write it down. It is shy.”',
+      '“It is a homemade price.”',
+      '“My father asked this price. His father got no answer, either.”',
+      '“It is a small price. It will be no trouble.”',
     ],
   },
   'trick:silly': {
@@ -59,6 +67,14 @@ export const lines: Lines = {
       'You hold out a glass and step back. They follow the glass.',
       '“We have had tea together. That makes us old friends.”',
       'You pour slowly. You have poured whole afternoons this way.',
+      'You refill the glass. It was full.',
+      '“Drink slowly. I have a lot to say.”',
+      'You put down a glass. Now there is a guest.',
+      '“The tea chose you.”',
+      '“First tea. Then tea. Then we will see.”',
+      'They look at the door. You put a glass in between.',
+      '“Nobody can be angry with a glass in their hand.” You have checked.',
+      '“The tea is still thinking. Give it a minute.”',
     ],
   },
   'trick:sit': {
@@ -72,6 +88,9 @@ export const lines: Lines = {
       '“You are standing as if you were leaving.” You fix that.',
       'You bring the soft stool. It does not let go quickly.',
       'You sit down first. It would be rude to leave you there.',
+      '“Rest your feet. They have been listening to me, too.”',
+      'You pat the stool. You pat it until it is embarrassing.',
+      '“Sitting is free.” You say nothing about getting up.',
     ],
   },
   'trick:loss': {
@@ -86,6 +105,8 @@ export const lines: Lines = {
       'You kiss it goodbye. You kiss the price, too.',
       'You lean on the wall. The wall has seen this before.',
       '“The man who taught me this has just felt a pain.”',
+      '“I will eat the loss. With a little salt.”',
+      '“Ruin suits me. Everybody says so.”',
     ],
   },
   'trick:stitch': {
@@ -94,6 +115,11 @@ export const lines: Lines = {
       '“Turn it over. No, the other over.”',
       '“See that? You cannot. That is how good it is.”',
       '“All made by hand.” You show them the hand.',
+      '“There is one mistake in it. Find it.” You put the kettle on.',
+      '“Closer. Closer. Now you are too close.”',
+      '“This corner took a whole winter. It was a short corner.”',
+      '“Feel that.” They feel it. “Now you have felt it.”',
+      '“No machine could do this. A machine would have stopped.”',
     ],
   },
   'trick:whisper': {
@@ -109,6 +135,12 @@ export const lines: Lines = {
       'You embrace them. You have never met.',
       '“For you, my friend, anything. What was your name?”',
       '“We have known each other for minutes. Whole minutes.”',
+      '“You are like family. The part I speak to.”',
+      'You show them a picture of you two. It is still wet.',
+      '“My friend! You have not changed!” They came in a minute ago.',
+      '“I tell everybody: you are my only friend.”',
+      'You hug them for so long that it becomes a contract.',
+      '“Friends do not talk about money. I will write it down.”',
     ],
   },
   'trick:closing': {
@@ -116,6 +148,7 @@ export const lines: Lines = {
       'You start folding things. Not your things.',
       '“We are closing.” You opened twenty minutes ago.',
       'You blow out a lamp, solemnly. Ninety to go.',
+      '“We are closing.” You turn the sign. Both sides say OPEN.',
     ],
   },
   'trick:cousin': {
@@ -137,6 +170,7 @@ export const lines: Lines = {
       '“Speaking of prices, how is your knee?”',
       '“Anyway. Do you fish?”',
       '“Lovely weather.” You are both indoors.',
+      '“Have you noticed that nobody whistles any more?”',
     ],
   },
   'trick:grounds': {
@@ -158,6 +192,11 @@ export const lines: Lines = {
       '“Perhaps you did not hear me.” The whole street heard you.',
       'You say it again, with the other hand.',
       '“As I was saying.” (You were.)',
+      '“I repeat myself only once.” You have said that before.',
+      '“Where were we? Ah. Exactly there.”',
+      '“I will not say it again,” you say again.',
+      '“You liked that one? There is more of that one.”',
+      '“Let me put it differently.” You put it exactly the same.',
     ],
   },
   'trick:walk': {
@@ -172,6 +211,8 @@ export const lines: Lines = {
       'You raise one finger. Behind it wait the other four.',
       '“And then I will say nothing more.” You breathe in.',
       '“One last thing. The other last things were practice.”',
+      '“Before you go.” They were not going. “Good. Before you stay, then.”',
+      '“And another thing.” You look for the other thing.',
     ],
   },
   'trick:count': {
@@ -189,6 +230,11 @@ export const lines: Lines = {
       '“Go. The door is there. It is a very cheap door.”',
       '“Fine. Go. I will remember you as you were.”',
       '“Go, then!” You turn your back. There is a mirror there.',
+      '“Go! There are others!” You both look round for the others.',
+      '“Go. I am not even looking.” You are looking through your fingers.',
+      '“Go. I was happy before you.” You try to remember when.',
+      '“Go, go. Do not worry about me. Worry a little.”',
+      '“Go. The street is full of worse shops.”',
     ],
   },
   'trick:holding': {
@@ -196,6 +242,7 @@ export const lines: Lines = {
       'You hold the door. You also, by accident, hold their sleeve.',
       '“A draught like this costs extra.”',
       '“Go or stay. The door and I are getting tired.”',
+      '“In or out?” You lean a little towards in.',
     ],
   },
   'trick:halfway': {
@@ -210,6 +257,7 @@ export const lines: Lines = {
       'You slam the counter. “Ow,” you say, in a businesslike way.',
       '“FINAL PRICE!” The counter has heard this before.',
       'You slam the counter. Every lamp in the shop nods.',
+      'You slam the counter. A drawer full of final prices opens.',
     ],
   },
   'trick:run': {
@@ -224,6 +272,7 @@ export const lines: Lines = {
       '“Then this is goodbye.” You hold the goodbye. It goes up in value.',
       'You wave with a handkerchief. From one metre away.',
       '“Write to me.” They live around the corner.',
+      '“No long goodbyes.” You get out a chair for it.',
     ],
   },
   'trick:remember': {
@@ -231,6 +280,8 @@ export const lines: Lines = {
       '“I will remember you.” You ask how it is spelled.',
       '“I will name a lamp after you. A small one.”',
       'You look at them the way one looks at an old photograph.',
+      '“I never forget a face,” you tell the coat stand.',
+      '“I will remember you.” You tie a knot in their handkerchief.',
     ],
   },
   'trick:street': {
@@ -263,6 +314,7 @@ export const lines: Lines = {
       '“Come back! You have not seen the other side of it!”',
       '“Come back! The tea is asking for you!”',
       'You call so loudly that the one from yesterday comes back, too.',
+      '“Come back! I have kept your place in the queue!” There is no queue.',
     ],
   },
   'trick:onthehouse': {

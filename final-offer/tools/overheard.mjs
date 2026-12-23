@@ -149,7 +149,7 @@ function count(runs) {
   const rows = Object.entries(spoken).map(([key, n]) => {
     const [speaker, occasion] = key.split(' ')
     const of = perRun(speaker, occasion) ? runs : haggles[speaker.slice(5)]
-    return { speaker, occasion, written: lines[speaker][occasion].length, often: n / of, dry: share(dry[key] ?? 0, of), played: (plays[speaker] ?? 0) / runs }
+    return { speaker, occasion, written: lines[speaker][occasion].length, often: n / of, dry: once.test(occasion) ? '' : share(dry[key] ?? 0, of), played: (plays[speaker] ?? 0) / runs }
   })
   for (const r of rows.sort((a, b) => b.often / b.written - a.often / a.written)) {
     console.log(`| ${r.speaker} | ${r.occasion} | ${r.written} | ${r.often.toFixed(2)} | ${r.dry} | ${r.played ? r.played.toFixed(1) : ''} |`)
@@ -157,6 +157,8 @@ function count(runs) {
 }
 
 const perRun = (speaker, occasion) => speaker.startsWith('trick:') || speaker === 'shout' || occasion === 'stool'
+/** Said once per customer at most, so one line is enough. */
+const once = /^(enter|again\..+|soft|gone|sold)$/
 const share = (n, of) => `${Math.round((100 * n) / of)}%`
 
 function shuffled(items, random) {
