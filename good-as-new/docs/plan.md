@@ -7,7 +7,7 @@
 | | |
 |---|---|
 | **Milestone** | M0 "One bolt" |
-| **Doing** | 0.08b, d the corner's engine bay and people, 0.12 baked light and the corner, 0.10 hands bench, 1.21 noises, 1.22 liquids and street sounds, 1.28 saving, 1.29 words. Next: the three looks (0.09); in the gaps 1.23, 1.24, 1.27 |
+| **Doing** | 0.08d Sabri and the hand, 0.12 baked light and the corner, 0.10 hands bench, 1.21 noises, 1.22 liquids and street sounds, 1.23 voices, 1.24 music, 1.29 words. Next: the three looks (0.09), then the one-bolt build (0.11); in the gaps 1.27, 1.19, 1.15 |
 | **Unfinished work** | lives only in local worktrees (`tools/wt.sh ls`) on branches `gan/<id>`. In a fresh container those are gone: start such a task again from its brief |
 | **Published build** | none yet |
 | **Branch** | `claude/brave-planck-g6rke6` (push here only; no pull request) |
