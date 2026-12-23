@@ -7,8 +7,9 @@ import { owners, plainHand } from './hooks.ts'
 import { inflation, priceOf } from './price.ts'
 import { customerDef, goodsDef, keeperDef, ribbonDef, ruleOf } from './registry.ts'
 import { carryBest, newRunner, numbersOf } from './runner.ts'
-import { BISCUITS, EVERYTHING, FREE_SWALLOWS, HAND, REACH, RENT, STOOLS, STRINGS, TILES } from './tune.ts'
-import type { Actor, By, Card, Haggle, RunSetup, RunState, TrickType } from './types.ts'
+import { household } from './shop.ts'
+import { BISCUITS, EVERYTHING, FREE_SWALLOWS, HAND, PAYING_WORTH, REACH, RENT, STOOLS, STRINGS, TILES } from './tune.ts'
+import type { Actor, By, Card, Haggle, Memory, RunSetup, RunState, TrickType } from './types.ts'
 
 /** A run that is about to call in its first customer. `act` starts with `go`. */
 export function newRun(setup: RunSetup): RunState {
@@ -25,20 +26,22 @@ export function newRun(setup: RunSetup): RunState {
 
 /** Everybody who bends rules at a table, in the order of rules.md 9. */
 function actorsFor(run: RunState, cust: string, goods: string): Actor[] {
-  const everybody: By[] = [
-    `soft:${cust}`, `goods:${goods}`, `keeper:${run.keeper}`,
-    ...run.stools.map((id) => `gift:${id}`), ...run.seasons.map((id) => `season:${id}`),
-  ]
+  const guests: By[] = [`soft:${cust}`, `goods:${goods}`]
   // The customer is always there, because the move is theirs too.
-  return [`cust:${cust}`, ...everybody.filter(ruleOf)].map((by) => ({ by, mem: {}, until: 'haggle' }))
+  return [`cust:${cust}`, ...guests.filter(ruleOf), ...household(run)].map((by) => ({ by, mem: {}, until: 'haggle' }))
 }
 
 /** What the landlord wants from this customer. Known before they come in. */
 export function rentFor(run: RunState, cust: string): number {
   if (customerDef(cust).noRent) return 0
-  let rent = RENT[run.day]?.[run.slot] ?? 0
-  for (const { by } of actorsFor(run, cust, '')) rent = ruleOf(by)?.rent?.(rent, run) ?? rent
-  return Math.round(rent)
+  return bendRent(run, run.slot, actorsFor(run, cust, '').map((actor) => actor.by))
+}
+
+/** The three rents on the slip of paper in the morning, whoever comes. */
+export const rentsToday = (run: RunState): number[] => [0, 1, 2].map((slot) => bendRent(run, slot, household(run)))
+
+function bendRent(run: RunState, slot: number, rules: By[]): number {
+  return Math.round(rules.reduce((rent, by) => ruleOf(by)?.rent?.(rent, run) ?? rent, RENT[run.day]?.[slot] ?? 0))
 }
 
 /** Sets the table (rules.md 1). */
@@ -60,6 +63,7 @@ export function startHaggle(run: RunState, cust: string, goods: string, emit?: E
     looks: [], grab: false, shook: null, last: null, lastPays: 1, spent: 0, out: false, dizzy: false, homesFrom: [], happened: 0, result: null,
   }
   for (const owner of owners(plainHand(run, undefined), 'setup')) owner.rule.setup!(owner)
+  remember(s, run.week?.memory[cust])
   s.worth = Math.round(s.worth)
   s.coins = Math.min(s.cap, s.worth)
   s.runner[s.tile]!.passed = true
@@ -78,6 +82,16 @@ export function startHaggle(run: RunState, cust: string, goods: string, emit?: E
   for (const owner of owners(h, 'start')) owner.rule.start!(owner)
   startString(h)
   fill(h)
+}
+
+/** What the last time you met does to this one (content.md 2.4). */
+function remember(s: Haggle, memory: Memory | undefined): void {
+  if (memory === 'paying') {
+    s.worth *= PAYING_WORTH
+    s.tile = Math.min(s.tile + 1, s.runner.length - 1)
+  }
+  if (memory === 'pretending') s.strings[0]!++
+  if (memory === 'family') s.soft.now = Math.min(1, s.soft.goal)
 }
 
 function cardOf(card: RunState['deck'][number], uid: number): Card {

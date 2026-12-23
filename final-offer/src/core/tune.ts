@@ -57,3 +57,42 @@ export const THANKS = 1
 export const DIZZY = 99
 /** Prices end here: "everything". */
 export const EVERYTHING = 1e300
+
+// ---- the week (rules.md 11 and 12)
+
+export const LAST_DAY = 3
+export const CUSTOMERS = 3
+/** People at an ordinary door, and tricks and ribbons to choose from. */
+export const DOOR_ROOM = 2
+export const TRICK_CHOICE = 3
+export const RIBBON_CHOICE = 3
+/** For leaving them all where they are. */
+export const SKIPPED = 1
+/** Who and what is new today turns up this many times as often as the rest. */
+export const NEWS = 3
+/** How often one of the two at the door is a friend of somebody. */
+export const FRIEND = 0.6
+/** How likely each rarity is, by day. */
+export const RARITY: readonly Readonly<Record<'C' | 'U' | 'R', number>>[] = [
+  { C: 0.72, U: 0.25, R: 0.03 },
+  { C: 0.6, U: 0.32, R: 0.08 },
+  { C: 0.5, U: 0.36, R: 0.14 },
+  { C: 0.4, U: 0.4, R: 0.2 },
+]
+
+/** The market: how rare its tricks are at least, and what everything costs. */
+export const STAND: readonly ('C' | 'U' | 'R')[] = ['C', 'C', 'U', 'R']
+export const STAND_RIBBONS = 2
+export const TRICK_PRICE: Readonly<Record<'C' | 'U' | 'R', number>> = { C: 3, U: 4, R: 6 }
+export const RIBBON_PRICE = 4
+export const FORGET_PRICE = 2
+export const FORGET_STEP = 1
+export const BISCUIT_PRICE = 5
+export const BISCUIT_STEP = 2
+export const STOOL_PRICE = 8
+/** Nobody can make you forget more than down to this. */
+export const DECK_LEAST = 5
+
+/** Memories of the last time (content.md 2.4). */
+export const PAYING_WORTH = 1.2
+export const PAYING_FROM = 25

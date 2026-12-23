@@ -390,6 +390,8 @@ export interface Week {
   /** Known since before the run: who remembers what, and the ribbons that can turn up. */
   readonly memory: Readonly<Record<string, Memory>>
   readonly ribbons: readonly string[]
+  /** The week is won after the night of this day; 0 is Monday. */
+  readonly lastDay: number
   /** Who comes first of all, and alone; null once they have, or if nobody was asked to. */
   first: Meeting | null
   /** Everybody who has stood at your door. */
@@ -447,4 +449,6 @@ export interface WeekSetup {
   ribbons?: string[]
   /** Who comes first of all, and alone. */
   first?: Meeting
+  /** A shorter week: 1 is only Monday. */
+  days?: number
 }

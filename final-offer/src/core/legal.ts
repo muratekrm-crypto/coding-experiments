@@ -4,6 +4,7 @@ import { owners, plainHand } from './hooks.ts'
 import { lookedAt } from './play.ts'
 import { ruleOf, trickDef } from './registry.ts'
 import type { Action, Haggle, RunState } from './types.ts'
+import { isBetween, legalBetween } from './week.ts'
 
 /** What the next favour on this customer costs. */
 export const favourCost = (s: Haggle): number => 2 ** s.spent
@@ -12,6 +13,7 @@ export const favourCost = (s: Haggle): number => 2 ** s.spent
 export function legal(run: RunState): Action[] {
   const s = run.haggle
   if (run.phase === 'end') return []
+  if (isBetween(run)) return legalBetween(run)
   if (run.phase === 'seat') return [...run.stools.map((_, i): Action => ({ a: 'seat', i })), { a: 'thank' }]
   if (!s || s.phase === 'done') return [{ a: 'go' }]
   const h = plainHand(run, undefined)
