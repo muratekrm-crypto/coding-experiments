@@ -189,3 +189,11 @@ export function prop(name: PropName, dye?: Dye): Art {
   if (!art) kept.set(key, (art = glue(draw(dye))))
   return art
 }
+
+// ---- For the slides of the Tea House and the Tall Tales
+
+/** Light of another colour behind a whole slide; unlike a lamp it leaves hands and faces alone. Comes first in the scene. */
+export const lightSheet = (top: string, bottom: string): Sheet => ({ d: loop('-120,-120! 120,-120! 120,120! -120,120!'), dye: [top, bottom], ink: 0, edge: 0 })
+
+/** A tulip glass without its saucer, full up to `tea` (the rim is at -86, the foot at 0) or quite empty. */
+export const bareGlass = (tea = 30): Sheet[] => glassWith(tea).slice(1)
