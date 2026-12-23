@@ -8,3 +8,17 @@ without any asset. It can. This is **not** game code; it is the target the real 
 
 What the picture already proves: one glance explains the game; paper and land share marks, colours and shapes; red finds the postie and the letterbox.
 What the game must do better: water with light in it, banks and height, richer ground, a giant pen that hides less of the land.
+
+## Live study (`live/`)
+
+The same look, drawn live with three.js, to choose the technique. Findings:
+
+- The land does not need modelled terrain. A **painted ground plane** plus **ribbons** (rivers, banks) plus **standing sprites** drawn by the pen code
+  already looks like the target, and costs almost nothing on a graphics card (0.3 s a frame here is software rendering).
+- What makes the water beautiful is one small texture per sheet, 24 texels to a cell, holding **signed distances** to the shore before and after a change
+  and the **arrival time** of the wave. Every engraved wave line, the wash, the foam and the damp ground ahead of the flood come from those three numbers.
+  The paper can read the very same texture, so both sides always agree.
+- The wave travels by true distance *through the place*, starting at the gap, so water really pours round corners.
+- Pen drawings are painted once into a sheet of sprites, three times each with a different tremble; cycling them slowly makes everything feel drawn by hand.
+
+To run it: `npm i three esbuild`, `npx esbuild main.js --bundle --outfile=out.js`, open `index.html`. The picture `docs/art/live-study-flood-and-drain.jpg` is its output.
