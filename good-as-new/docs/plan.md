@@ -122,7 +122,7 @@
 | 1.22 | 3 | Sounds of liquids, air and the shop | 0.13 | todo |
 | 1.23 | 4 | Voices and impressions | 0.06 | todo |
 | 1.24 | 4 | Theme and first radio piece | 0.06 | todo |
-| 1.25 | 4 | People logic: memory, questions, verdict, price, word | 0.04 | todo |
+| 1.25 | 4 | People logic: memory, questions, verdict, price, word | 0.04 | doing |
 | 1.26 | 4 | The handshake | 1.25, 1.08, 1.11 | todo |
 | 1.27 | 3 | Paper interface, fonts, menus, settings | 0.07 | todo |
 | 1.28 | 2 | Saving | 0.04 | todo |

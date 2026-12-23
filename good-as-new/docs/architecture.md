@@ -40,7 +40,7 @@ tests/         node --test, TypeScript run directly by Node
 ## 3. Simulation
 
 ```ts
-interface GameState { v: number; seed: number; rng: number; clock: Clock; money: number;
+interface GameState { v: number; seed: number; rng: Record<string, number>; clock: Clock; money: number;
   cars: Record<CarId, CarState>; people: Record<PersonId, PersonState>;
   shop: ShopState; jobs: Job[]; zeyno: ZeynoState; story: StoryState; stats: Stats }
 
@@ -48,17 +48,20 @@ interface CarState { id; model; owner; colour; plate; odo;
   parts: Record<SlotId, PartState>;          // kind, grade, wear, damage, adjust, dirt, fitted, patch?
   bolts: Record<BoltId, BoltState>;          // turn 0..1.4, stripped, missing
   fluids: { coolant; oil; fuel; brake };     // level, age, contamination
-  heat: { engine; ambient; soak };           // plus derived per-slot temperatures
+  heat: { engine; rad; exhaust; soak; ambient }; // plus derived per-slot temperatures
   battery: { charge; health };
   grime: Record<RegionId, { oil; dust; soot; crust; wet }>;
   strangers: Stranger[];                     // objects inside the car, with where
-  log: CarEvent[] }                          // who did what, when, what they said about it
+  log: LogLine[];                            // who did what, when, what they said about it
+  live: LiveState }                          // the running machine, so a save in mid-run goes on exactly
 ```
+
+The real types are in `src/sim/car/types.ts`; how it all works and how to add to it: [`sim.md`](sim.md).
 
 - **`CarSpec`** (content) describes a model: slots, what each slot is made of, bolts, what blocks what, where a slot sits in the metal network (section 3.1), how hot, wet, shaken or pressurised it gets, and which engine family it uses.
 - **`CarRun`** is the live machine for the car being worked on or driven: 120 Hz fixed step, cheap, rebuilt from `CarState` at any time.
-- **`ageCar(state, spec, days, driver, weather)`** lives the days between visits with the *same* physics at representative operating points, spends patch life and wear, and returns incidents. It decides nothing at random that physics can decide.
-- **Randomness:** one seeded stream per purpose (`rng.fork('witness')`), so adding a roll in one place never changes another.
+- **`ageCar(state, content, days, driver, weather)`** lives the days between visits with the *same* physics at representative operating points, spends patch life and wear, and returns incidents. It decides nothing at random that physics can decide.
+- **Randomness:** one seeded stream per purpose, kept in `state.rng`, and dice of its own for every car (`live.dice`), so adding a roll in one place never changes another.
 
 ### 3.1 Signals: what the machine gives off
 
@@ -71,7 +74,8 @@ interface Signals {
   smoke: { white; blue; black; steam: { slot; amount }[] };
   shake: { amp; uneven };        // tea, mirrors, bonnet, steering wheel
   needles: { temp; charge; oil; fuel; speed }; lamps: { charge; oil; hand };
-  slotTemp(slot); slotWet(slot) }
+  slotTemp(slot); slotWet(slot);
+  engine; belt; wheels; sparks; smells }   // more for the voice of the engine and the picture, see signals.ts
 
 interface Noise { id; kind: NoiseKind; at: NodeId;          // twelve kinds, design/faults.md
   sync: 'crank'|'cam'|'belt'|'wheel'|'prop'|'free'|'event';
