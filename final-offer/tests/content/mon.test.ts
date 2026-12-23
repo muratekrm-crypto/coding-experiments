@@ -318,6 +318,11 @@ describe('The Kid With One Coin', () => {
     expect(t.play('home')).toMatchObject({ price: 1, run: { favours: 1 } })
     expect(bubble(t)).toMatchObject({ sign: 'coin', n: 1 })
   })
+  it('a favour for every number he brings home, none for coming home without one', () => {
+    const t = table({ cust: 'kid', hand: ['back1', 'home', 'back1', 'home'] }).play('back1').play('home')
+    expect(t.run.favours).toBe(1)
+    expect(t.play('back1').play('home')).toMatchObject({ tile: 0, run: { favours: 1 } })
+  })
   it('one coin is all he pays when he is called back through the door', () => {
     const t = table({ cust: 'kid', hand: ['kick'], pile: ['charm'] }).play('kick')
     expect(t.all('last')[0]).toMatchObject({ half: 1, full: 1 })
@@ -380,10 +385,10 @@ describe('Madam Carat', () => {
     expect(t.play('silly').price).toBe(300)
     expect(t.play('cheaper').price).toBe(150)
   })
-  it('a homecoming lifts it three times as high before the number counts', () => {
+  it('a homecoming lifts it twice as high before the number counts', () => {
     const t = table({ cust: 'carat', hand: ['double', 'double', 'back1', 'home'] }).play('double').play('double').play('back1').play('home')
     expect(t.price).toBe(360)
-    expect(t.s.cap).toBe(900)
+    expect(t.s.cap).toBe(600)
     expect(t.saw({ e: 'rule', by: 'cust:carat' })).toBe(true)
   })
   it('it holds in a handshake and at the door, and the odds know it', () => {
@@ -399,10 +404,10 @@ describe('Madam Carat', () => {
     expect(atEnd('carat', { glasses: 1 }).play('nod').tile).toBe(0)
     expect(atEnd('carat', { tile: 5 }).play('nod').phase).toBe('last')
   })
-  it('soft spot: the ceiling twice; leaning on it counts once; it stays', () => {
+  it('soft spot: the ceiling 3 times; leaning on it counts once; it stays', () => {
     const t = table({ cust: 'carat', hand: ['double', 'double', 'double', 'cheaper', 'double', 'cheaper'] }).play('double')
     expect(t.s.soft.now).toBe(0)
-    expect(t.play('double').play('double').s.soft).toEqual({ now: 1, goal: 2 })
+    expect(t.play('double').play('double').s.soft).toEqual({ now: 1, goal: 3 })
     expect(t.play('cheaper').play('double').s.soft.now).toBe(2)
     expect(t.play('cheaper').s.soft.now).toBe(2)
   })

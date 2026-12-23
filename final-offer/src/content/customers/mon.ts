@@ -59,7 +59,7 @@ const contra: CustomerDef = {
   id: 'contra', name: 'The Contrarian', day: 0, at: 1,
   habit: {
     line: 'Every move [closer] and [back] change places',
-    text: 'He starts on tile 1. With every move he changes direction: steps closer take him back, and steps back bring him closer. With the next move it is the other way round again. This goes for the steps of tricks, goods and regulars, also in a handshake; not for his own pull, and not for tricks that name a tile.',
+    text: 'He starts on tile 1. Every move he turns around: from then on closer takes him back and back brings him closer, until his next move. His pull in a handshake and tricks that send him home or to a tile work as always.',
   },
   moves: (h) => ({
     sign: 'return', say: h.mem.turned ? 'After this, closer is closer again.' : 'After this, closer means back.',
@@ -211,12 +211,12 @@ const kid: CustomerDef = {
   id: 'kid', name: 'The Kid With One Coin', day: 0, noRent: true,
   habit: {
     line: 'One coin. [home]: [favour] 1. Risky [shake]: [favour] 1',
-    text: 'He has one coin, and that is the price, whatever you do. The landlord wants no rent from him. Every homecoming brings 1 favour, and so does every risky shake that holds.',
+    text: 'He has one coin, and that is the price, whatever you do. The landlord wants no rent from him. Every number he brings home is worth 1 favour, and so is every risky shake that holds.',
   },
   moves: [{ sign: 'coin', n: 1, say: 'I have a coin.', do() {} }],
   rule: {
     setup(h) { h.cap(1) },
-    home(h) { h.favours(1) },
+    home(h, tile) { if (tile) h.favours(1) },
     hold(h, p) { if (p.risky) h.favours(1) },
   },
   soft: { line: 'Sell to him', text: 'Sell to him.', goal: 1, rule: { sold(h) { h.soft() } } },

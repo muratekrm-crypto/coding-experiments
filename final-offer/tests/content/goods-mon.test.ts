@@ -51,7 +51,7 @@ describe('Copper Coffee Pot', () => {
 })
 
 describe('Feather Pillow', () => {
-  it.each([['back1', 1], ['back2', 2], ['back3', 2], ['back5', 4]])('%s: %i back', (id, tile) => {
+  it.each([['back1', 1], ['back2', 1], ['back3', 2], ['back5', 4]])('%s: %i back', (id, tile) => {
     expect(table({ goods: 'pillow', hand: [id] }).play(id).tile).toBe(tile)
   })
   it('a walk to a tile is not a step back', () => expect(table({ goods: 'pillow', hand: ['walk'] }).play('walk').tile).toBe(3))

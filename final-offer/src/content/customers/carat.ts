@@ -2,6 +2,7 @@ import { back } from '../../core/index.ts'
 import type { CustomerDef, Hand } from '../../core/index.ts'
 
 const CEILING = 3
+const HIGHER = 2
 const PASSED = 20
 
 /** The first price of the day beyond so many times its worth. */
@@ -16,19 +17,19 @@ function real(h: Hand): void {
 const carat: CustomerDef = {
   id: 'carat', name: 'Madam Carat, Appraiser', day: 0, big: true,
   habit: {
-    line: 'Ceiling: 3 times the worth. [home]: ceiling ×3. [back] 1',
-    text: 'She names a ceiling the price cannot pass: at first 3 times what the goods are worth. Every homecoming triples the ceiling before the price is multiplied. Every move: 1 back.',
+    line: 'Ceiling: 3 times the worth. [home]: ceiling ×2. [back] 1',
+    text: 'She names a ceiling the price cannot pass: at first 3 times what the goods are worth. Every homecoming doubles the ceiling before the price is multiplied. Every move: 1 back.',
   },
   moves: [back(1, 'I have seen better.')],
   rule: {
     start(h) { h.cap(CEILING * h.s.worth) },
     bring(h) {
       h.acts()
-      h.cap(CEILING * h.s.cap)
+      h.cap(HIGHER * h.s.cap)
     },
   },
   soft: {
-    line: 'Touch her ceiling', text: 'Raise the price to her ceiling 2 times.', goal: 2,
+    line: 'Touch her ceiling', text: 'Raise the price to her ceiling 3 times.', goal: 3,
     rule: { price(h, from, to) { if (from < h.s.cap && to >= h.s.cap) h.soft() } },
   },
   gift: {

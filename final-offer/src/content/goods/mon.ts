@@ -17,8 +17,8 @@ export const goods: GoodsDef[] = [
   { id: 'bowl', name: 'Very Plain Bowl', day: 0, worth: 110, twist: { line: 'Very plain', text: 'It has no rule of its own. It really is very plain.' } },
   {
     id: 'pillow', name: 'Feather Pillow', day: 0, worth: 80,
-    twist: { line: '[back] 3 or more: 1 shorter', text: 'When something takes the customer 3 or more steps back at once, it is 1 step less.' },
-    rule: { steps(_, s) { if (s.dir === 1 && s.n >= 3) s.n-- } },
+    twist: { line: '[back] 2 or more: 1 shorter', text: 'When something takes the customer 2 or more steps back at once, it is 1 step less.' },
+    rule: { steps(_, s) { if (s.dir === 1 && s.n >= 2) s.n-- } },
   },
   {
     id: 'spoon', name: 'Silver Spoon, One of Six', day: 0, worth: 70,
