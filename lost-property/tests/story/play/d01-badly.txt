@@ -1,0 +1,40 @@
+# Monday, as somebody in a hurry might play it: stamps first, and looks when the strip of paper comes.
+next                                  # the first knock
+note c01.teeth#gold                   # N1
+note slip:c01.sidney#marks            # N2
+frame c01.sidney N1 N2
+release c01.sidney
+release c01.sidney
+release c01.sidney                    # the third one stands
+next                                  # the side window
+form9 tilda find.case
+give shelf.coat tilda
+next
+next                                  # a coat
+open c02.coat inside
+note c02.letter#dear                  # N3
+note slip:c02.tom#name                # N4
+frame c02.tom N3 N4
+release c02.tom
+release c02.tom
+release c02.tom
+next                                  # a ring
+ring 40
+ring 40
+note c03.ring#day                     # N5
+note slip:c03.violet#marks            # N6
+frame c03.violet N5 N6
+release c03.violet
+release c03.violet
+release c03.violet
+next                                  # ten to six
+hand c04.case tarrant
+open find.case band
+note find.case#letters                # N7
+note find.case.card#name              # N8
+register find.case owner tilda N7 N8
+register find.case owner tilda N7 N8
+ring 214
+ring 214 1
+register find.case owner tarrant N7 N8
+off

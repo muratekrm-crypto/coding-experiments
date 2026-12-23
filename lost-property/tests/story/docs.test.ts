@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
-import words from '../../strings/en/test.json' with { type: 'json' };
+import words from '../strings/story.json' with { type: 'json' };
 import { makeStrings } from '../../src/core/strings.ts';
 import { lintStory } from '../../src/story/lint.ts';
 import { jump } from '../../src/story/tidy.ts';

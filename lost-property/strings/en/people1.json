@@ -1,0 +1,145 @@
+{
+  "people": {
+    "askew": {
+      "name": "Miss Askew",
+      "phone": "Askew. Which matter?",
+      "tray": "I wondered whether you’d look at the wall. Leave them in the tray.",
+      "duck": "The Colonel was leaning over to look at a duck.",
+      "shrug": ["It will be in the book.", "I can’t see it from here.", "You have it in front of you. I have wallpaper."],
+      "no": "Certainly not. I’ve spent twenty-five years looking after that shelf.",
+      "keep": "There is nothing of mine in there."
+    },
+    "telephone": {
+      "name": "The telephone",
+      "shrug": ["Hello?", "Are you there?", "Speak up, caller."],
+      "no": "Are you there?",
+      "keep": "Are you there?"
+    },
+    "sidney": {
+      "name": "Sidney Sims",
+      "look": {
+        "face": "A broad face, shaved twice, and pleased to see you.",
+        "mouth": "Thirty-two teeth, white and close together. They all grow there.",
+        "hat": "A straw boater, in November.",
+        "pencil": "A pencil behind the hatband. It was sharpened with a large knife.",
+        "ears": "They stand out a little. So do the old man’s.",
+        "jacket": "A shop jacket, brushed. There is sawdust in the turn-ups of the sleeves.",
+        "garters": "Sleeve garters. They keep the cuffs out of the goods.",
+        "apron": "Blue stripes, clean on this morning. One thumb has been wiped on it.",
+        "left-hand": "A thin white scar runs across the forefinger.",
+        "right-hand": "It lies flat on the counter, as if something might slide off."
+      },
+      "shrug": ["Very nice. What’s it a pound?", "I could wrap that for you.", "We don’t stock it. We could get it in."],
+      "no": "Very kind. I’d only put it in the window.",
+      "keep": "I couldn’t let that go under a shilling."
+    },
+    "silas": {
+      "name": "Silas Sims",
+      "look": {
+        "face": "What can be seen of it is nose and eyebrows. They are doing the talking.",
+        "scarf": "Hand-knitted, moss and sand, wound up to the nose.",
+        "mouth": "Where the mouth is, the scarf goes in.",
+        "pocket": "A short pipe in the breast pocket, bowl up. The stem is round and as thick as a pencil.",
+        "cap": "A flat cap, pulled down to meet the scarf.",
+        "left-hand": "It holds the scarf where it is.",
+        "right-hand": "Large, scrubbed, nicked in two places. The tip of the thumb is brown."
+      },
+      "shrug": ["Sidney sees to that side.", "Smoke it, I should say. Six hours.", "I’d sell it by Saturday."],
+      "no": "Save it for some shivering soul.",
+      "keep": "It stays in the shop."
+    },
+    "tom": {
+      "name": "Tom Gadd",
+      "look": {
+        "face": "Thin, and cold about the ears. One corner of the mouth has gone up already.",
+        "hair": "Black. It stands up like a brush.",
+        "neck": "A muffler, tucked in where a third button would be.",
+        "jacket": "A thin plum-coloured jacket, one hole out all the way down.",
+        "cuffs": "Paste on both cuffs, dried white.",
+        "left-hand": "Narrow and clean. He has been blowing on it.",
+        "right-hand": "Narrow and clean, palm and all. The nails have been scrubbed."
+      },
+      "shrug": ["That one I’d own up to.", "I could put a notice up about it.", "Is it warm?"],
+      "no": "You’re very good. I’ve nowhere to put it.",
+      "keep": "I haven’t so much that I’d sign for less.",
+      "give.shelf.coat": "Nothing in it. Good."
+    },
+    "pruett": {
+      "name": "Walter Pruett",
+      "look": {
+        "face": "Broad, weathered, still.",
+        "eyes": "Small and pale. They rest a little to one side of you.",
+        "cap": "A uniform cap, set straight. The badge says MOTORMAN, 14.",
+        "moustache": "Grey, clipped straight, like a good brush.",
+        "coat": "A uniform jacket, brass buttons, done up to the top. No overcoat.",
+        "left-hand": "Large, clean, folded round nothing.",
+        "right-hand": "The palm is green, the green of old brass. It has gone into the lines."
+      },
+      "shrug": ["I only drive.", "That’s for the conductor.", "It’d be behind me. I look in front."],
+      "no": "I’ve one at home.",
+      "offer.shelf.coat": "That’s somebody’s.",
+      "offer.shelf.glasses": "Those are for people who can’t see.",
+      "keep": "Can’t. I need it for the morning."
+    },
+    "violet": {
+      "name": "Violet Strand",
+      "look": {
+        "face": "Plain, clever, awake since five.",
+        "hat": "Blue-green felt with one long pheasant feather. It moves a moment after she does.",
+        "coat": "Good cloth, well brushed. The cut is ten years older than the hat.",
+        "left-hand": "A pale grey glove, buttoned at the wrist.",
+        "right-hand": "The other glove is in it, folded in half. An ink spot on the thumb."
+      },
+      "shrug": ["I can have somebody look into that.", "That would be the porter.", "We don’t accept those after eleven."],
+      "no": "Thank you, no. I have everything I need.",
+      "offer.shelf.ring": "That’s brass.",
+      "keep": "I’m afraid that isn’t possible.",
+      "give.shelf.ring": ["His ship’s in on Thursday. He’ll look at my hand first. He always does.", "…It’ll be dark."]
+    },
+    "nora": {
+      "name": "Nora Bell",
+      "look": {
+        "face": "Round. The eyes have gone in from laughing.",
+        "hat": "A small black straw, held by a pin.",
+        "bun": "White hair in a bun. A teaspoon would stand up in it.",
+        "ribbon": "A faded blue ribbon round her neck. The end hangs down, frayed.",
+        "shawl": "Knitted, moss green, tied at the back to be out of the way.",
+        "left-hand": "The knuckles are thick. Below the third there is a dent, all the way round.",
+        "right-hand": "Freckled, broad, and pink from hot water."
+      },
+      "shrug": ["Put it by the urn, love. Somebody’ll want it.", "I had one of those. …No, that was a mangle.", "Not mine, love. Does it take sugar?"],
+      "no": "Give it to somebody who’ll use it, love. I’ve a kitchen full.",
+      "keep": "I’d miss it, love. I miss everything, I’m like that."
+    },
+    "tilda": {
+      "name": "Tilda Quay",
+      "look": {
+        "face": "Black eyes, a sharp nose. She has already looked at everything in here.",
+        "hand": "On a bootlace round her neck hangs a tiny hand of white china.",
+        "coat": "A man’s coat, down to the ankles, tied with rope. The hem is wet.",
+        "basket": "A flat basket with a wet cloth over it.",
+        "left-hand": "River mud to the elbow.",
+        "right-hand": "It is held out."
+      },
+      "shrug": ["Penny.", "I’d not bend down for that.", "That’s never been in a river."],
+      "no": "I don’t get given things. I find them.",
+      "keep": "I don’t sign. I sell.",
+      "give.shelf.boots": ["What do you want for them?", "Nothing?", "There’s something wrong with them, then."]
+    },
+    "tarrant": {
+      "name": "Lionel Tarrant",
+      "look": {
+        "face": "A long face with humorous eyes. The parting has taken time.",
+        "collar": "It has been turned once. It could not be turned again.",
+        "coat": "Camel, with a velvet collar, brushed this morning.",
+        "buttons": "Inside the coat, rows of buttons on a cloth, all different. None of them fastens anything.",
+        "tie": "Spots. One of them is soup.",
+        "left-hand": "It has gone to the pocket where the case lives.",
+        "right-hand": "Clean, soft, quick. It has rolled a great many buttons across counters."
+      },
+      "shrug": ["I could do you that in horn.", "Not my line. I know a man.", "What does it fasten?"],
+      "no": "I travel light. It’s only the samples that don’t.",
+      "keep": "I’ll hang on to it, if it’s all the same. It’s got my name on."
+    }
+  }
+}

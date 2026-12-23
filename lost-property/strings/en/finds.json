@@ -1,0 +1,42 @@
+{
+  "find.case": {
+    "letters": "L.T., in thin script, on a smooth shield.",
+    "corner": "The upper right corner has been pushed in. A soft dent, old.",
+    "lid": "Wet silver, cut all over in fine waves. The grooves have gone black.",
+    "scratch": "A long scratch across the lid, from the lower left to the upper right.",
+    "scratch.low": "It is deep, and quite straight. It was done in one go.",
+    "back": "Three marks: an anchor, a lion, and the letter for 1911.",
+    "hinge": "The hinge is at the left. It grates. Something is caught in it.",
+    "thread": "A short end of red thread, jammed in the hinge.",
+    "thread.low": "At the end of it is a knot: two turns, and a bar through them.",
+    "inside": "Gilt, with water on it. A card sits behind the band, and something behind the card.",
+    "bands": "Two elastic bands. They have given up.",
+    "cigarettes": "Three cigarettes, drowned.",
+    "value.scratch": "Scratch, across the lid",
+    "say": { "both": "OWNER HAS IT. SO HAVE YOU. FILED.", "ask": "OWNER NOT YET ASKED. HELD OVER.", "string": "OUR STRING IS WHITE. HELD OVER.", "ours": "LOST PROPERTY OFFICE HAS LOST PROPERTY. FILED." },
+    "trap": { "finder": "FINDER IS NOT OWNER.", "found": "THAT IS WHEN IT WAS FOUND.", "price": "THAT IS THE PRICE.", "mark": "MANY WERE MADE THAT YEAR.", "today": "TODAY IS THE FIRST." },
+    "topic": { "owner": "The wet cigarette case: whose", "loston": "The wet cigarette case: lost on what day", "damagedby": "The wet cigarette case: the damage", "lostby": "The wet cigarette case: lost by whom" },
+    "hint": {
+      "owner": ["Open it.", "Ring the man.", "The letters on the lid, and the name on the card."],
+      "loston": ["When it was found is on your calendar. When it was lost is in the case.", "Read the ticket, then read the wall.", "The date on the ticket, and the fares. A return has been fourpence since this morning."],
+      "damagedby": ["You have seen two of them.", "Look along both lids.", "The scratch on ours, and the lid of his."],
+      "lostby": ["What is caught in the hinge?", "Take the lamp down. Then read the rules to the end.", "The knot on the thread, and the knot in rule seven."]
+    }
+  },
+  "find.case.registry.spoiled": "YOU SHOWED HIM THAT.",
+  "find.spectacles": {
+    "tag": "A tag in Miss Askew’s hand: 1 pr spectacles, steel, left arm mended with. There it stops.",
+    "left": "The left arm has been broken once, and wound with blue thread, turn beside turn.",
+    "right": "The right arm is as it was made.",
+    "lens": "Round lenses. The right one is cracked from edge to edge.",
+    "bridge": "A bit of red thread, tied round the bridge.",
+    "bridge.low": "The knot is two turns, and a bar through them.",
+    "value.lens": "Right lens, cracked",
+    "topic": { "owner": "The spectacles: whose", "damagedby": "The spectacles: the damage", "lostby": "The spectacles: lost by whom" },
+    "hint": {
+      "owner": ["There is a line in the book that stops.", "Look at the wall, and who is on it.", "The mended arm, and the staff photograph."],
+      "damagedby": ["Hold them up to the lamp.", "Then look at the photograph again.", "The cracked lens, and the two whole ones on the wall."],
+      "lostby": ["There are two threads on them.", "Take the lamp down. Then read the rules to the end.", "The knot on the red one, and the knot in rule seven."]
+    }
+  }
+}

@@ -1,0 +1,147 @@
+# Monday, as a careful person might play it: looks, asks, compares, and then stamps.
+look room
+open letter.envelope flap
+look letter.askew
+look letter.appointment
+look room.ninth
+look find.spectacles
+look room.photo
+note find.spectacles#left
+note room.photo#spectacles
+register find.spectacles owner askew N1 N2
+next                                  # the first knock
+look sidney
+look c01.teeth
+ask name
+ask article
+ask where
+ask when
+ask marks
+note sidney#mouth                     # N3
+note silas#pocket                     # N4
+show N4
+note c01.teeth#gap                    # N5
+show N5
+note c01.teeth#gold                   # N6
+try c01.teeth silas
+frame S1 N3 N6
+refuse S1
+look silas
+ask article
+ask where
+ask when
+ask marks
+ask name
+show N5
+show N3
+frame S2 N5 N4
+release S2
+hand c01.teeth silas
+next                                  # the side window
+look tilda
+ask tilda name
+ask tilda article
+ask tilda where
+ask tilda when
+ask tilda marks
+look find.case
+note find.case#letters                # N7
+open find.case lid
+open find.case band
+open find.case behind
+look find.case.card
+look find.case.ticket
+note find.case.card#name              # N8
+note find.case.ticket#date            # N9
+show N9 tilda
+note tilda#hand                       # N10
+show N10 tilda
+give shelf.boots tilda
+register find.case owner tarrant N7 N8
+look room.fares
+note room.fares#return                # N11
+register find.case loston 11-12 N9 N11
+ring 31
+ring 9
+next                                  # she goes
+next                                  # a coat
+look tom
+look c02.coat
+open c02.coat pocket
+open c02.coat inside
+look c02.letter
+ask name
+ask article
+ask where
+ask when
+ask marks
+ask marks
+note c02.letter#end                   # N12
+show N12
+note c02.coat#cuff                    # N13
+show N13
+try c02.coat
+call pruett
+look pruett
+ask name
+ask article
+ask where
+ask when
+ask marks
+note pruett#right-hand                # N14
+frame c02.tom N12 line:c02.tom.ask.marks.1
+refuse c02.tom
+frame c02.pruett N13 N14
+release c02.pruett
+hand c02.coat pruett
+next                                  # somebody at the door, out of the wind
+give shelf.coat tom
+next
+next                                  # a ring
+look violet
+look c03.ring
+ask name
+ask article
+ask where
+ask when
+ask marks
+note c03.ring#j                       # N15
+show N15
+call nora
+look nora
+ask name
+ask article
+ask where
+ask when
+ask marks
+ask marks
+note courier.1030#ring                # N16
+lamp low
+look c03.ring
+note c03.ring#four                    # N17
+lamp up
+frame c03.violet line:c03.violet.ask.marks.0 N15
+refuse c03.violet
+frame c03.nora N17 line:c03.nora.ask.marks.1
+release c03.nora
+hand c03.ring nora
+next                                  # a glove
+look violet
+give shelf.ring
+next
+next                                  # ten to six
+look c04.case
+look tarrant
+ask name
+ask article
+ask where
+ask when
+ask marks
+note find.case#scratch                # N18
+show N18
+show N9
+note c04.case#lid                     # N19
+register find.case damagedby scratch N18 N19
+hand c04.case tarrant
+book
+off

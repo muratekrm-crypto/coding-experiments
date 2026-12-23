@@ -1,5 +1,5 @@
 /** The sample book: small, but it uses every mechanic. For tests, for the text player, and to copy from. */
-import words from '../../../strings/en/test.json' with { type: 'json' };
+import words from '../../../tests/strings/story.json' with { type: 'json' };
 import { makeStrings } from '../../core/strings.ts';
 import type { Book } from '../types.ts';
 import { beater, td1, td2, td3 } from './days.ts';

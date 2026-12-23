@@ -1,6 +1,6 @@
 # Writing a case, a day, a find
 
-A case is two files: `src/cases/c01/case.ts` with the logic and `strings/en/c01.json` with every word. The logic never contains a word the player reads; the strings are found by their names. All types with their comments are in `src/story/types.ts`. A larger example that uses every mechanic is in `src/story/sample/` with `strings/en/test.json`.
+A case is two files: `src/cases/c01/case.ts` with the logic and `strings/en/c01.json` with every word. The logic never contains a word the player reads; the strings are found by their names. All types with their comments are in `src/story/types.ts`. A larger example that uses every mechanic is in `src/story/sample/` with `tests/strings/story.json`.
 
 ## A complete small case
 

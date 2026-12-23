@@ -5,7 +5,7 @@
 import { Kit, type PlateData } from '../src/render/kit.ts';
 import { makeStrings } from '../src/core/strings.ts';
 import { check, HANDS, loadFonts, paper, plain, STAMP_INKS, transcribe, type Block, type Doc, type RegionRect, type Run } from '../src/paper/index.ts';
-import words from '../strings/en/papertest.json';
+import words from '../tests/strings/paper.json';
 import marks from '../strings/en/mark.json';
 
 const S = makeStrings(words, marks), say = (k: string) => { const t = S.get(k); if (t == null) throw new Error(`no string ${k}`); return t; }, K = (k: string) => `papertest.${k}`;

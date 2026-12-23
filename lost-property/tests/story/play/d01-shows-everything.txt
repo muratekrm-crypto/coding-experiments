@@ -1,0 +1,496 @@
+# Monday, as somebody might play it who shows everybody everything before the first stamp.
+open letter.envelope flap
+next                                  # the first knock
+note c01.teeth#tag
+show N1 sidney
+show N1 silas
+note c01.teeth#front
+show N2 sidney
+show N2 silas
+note c01.teeth#gold
+show N3 sidney
+show N3 silas
+note c01.teeth#molars
+show N4 sidney
+show N4 silas
+note c01.teeth#gap
+show N5 sidney
+show N5 silas
+note c01.teeth#springs
+show N6 sidney
+show N6 silas
+note c01.teeth#plate
+show N7 sidney
+show N7 silas
+note c01.teeth#maker
+show N8 sidney
+show N8 silas
+note c01.teeth#chip
+show N9 sidney
+show N9 silas
+note sidney#face
+show N10 sidney
+show N10 silas
+note sidney#mouth
+show N11 sidney
+show N11 silas
+note sidney#hat
+show N12 sidney
+show N12 silas
+note sidney#pencil
+show N13 sidney
+show N13 silas
+note sidney#ears
+show N14 sidney
+show N14 silas
+note sidney#jacket
+show N15 sidney
+show N15 silas
+note sidney#garters
+show N16 sidney
+show N16 silas
+note sidney#apron
+show N17 sidney
+show N17 silas
+note sidney#left-hand
+show N18 sidney
+show N18 silas
+note sidney#right-hand
+show N19 sidney
+show N19 silas
+note silas#face
+show N20 sidney
+show N20 silas
+note silas#scarf
+show N21 sidney
+show N21 silas
+note silas#mouth
+show N22 sidney
+show N22 silas
+note silas#pocket
+show N23 sidney
+show N23 silas
+note silas#cap
+show N24 sidney
+show N24 silas
+note silas#left-hand
+show N25 sidney
+show N25 silas
+note silas#right-hand
+show N26 sidney
+show N26 silas
+note room#cat
+show N27 sidney
+show N27 silas
+note room#photo
+show N28 sidney
+show N28 silas
+note room#stove
+show N29 sidney
+show N29 silas
+note courier.1030#sims
+show N30 sidney
+show N30 silas
+note courier.1030#widow
+show N31 sidney
+show N31 silas
+note room.rules#r1
+show N32 sidney
+show N32 silas
+note room.photo#spectacles
+show N33 sidney
+show N33 silas
+note letter.askew#p2
+show N34 sidney
+show N34 silas
+frame c01.sidney N11 N2
+refuse c01.sidney
+note c01.teeth#gap
+show N5 silas
+frame c01.silas N5 N23
+release c01.silas
+hand c01.teeth silas
+next                                  # the side window
+open find.case lid
+open find.case band
+open find.case behind
+note find.case#letters
+show N35 tilda
+note find.case#corner
+show N36 tilda
+note find.case#lid
+show N37 tilda
+note find.case#scratch
+show N38 tilda
+note find.case#back
+show N39 tilda
+note find.case#hinge
+show N40 tilda
+note find.case#thread
+show N41 tilda
+note find.case#inside
+show N42 tilda
+note find.case#bands
+show N43 tilda
+note find.case#cigarettes
+show N44 tilda
+note find.case.card#name
+show N45 tilda
+note find.case.card#trade
+show N46 tilda
+note find.case.card#address
+show N47 tilda
+note find.case.ticket#company
+show N48 tilda
+note find.case.ticket#line
+show N49 tilda
+note find.case.ticket#fare
+show N50 tilda
+note find.case.ticket#outword
+show N51 tilda
+note find.case.ticket#returnword
+show N52 tilda
+note find.case.ticket#date
+show N53 tilda
+note find.case.ticket#valid
+show N54 tilda
+note find.case.ticket#number
+show N55 tilda
+note find.case.ticket#out
+show N56 tilda
+note find.case.ticket#return
+show N57 tilda
+note find.case.ticket#perforation
+show N58 tilda
+note find.case.ticket#small
+show N59 tilda
+note find.case.ticket#small2
+show N60 tilda
+note tilda#face
+show N61 tilda
+note tilda#hand
+show N62 tilda
+note tilda#coat
+show N63 tilda
+note tilda#basket
+show N64 tilda
+note tilda#left-hand
+show N65 tilda
+note tilda#right-hand
+show N66 tilda
+note find.spectacles#tag
+show N67 tilda
+note find.spectacles#left
+show N68 tilda
+note find.spectacles#right
+show N69 tilda
+note find.spectacles#lens
+show N70 tilda
+note find.spectacles#bridge
+show N71 tilda
+register find.case owner tarrant N35 N45
+next
+next                                  # a coat
+open c02.coat pocket
+open c02.coat inside
+note c02.coat#tag
+show N72 tom
+show N72 pruett
+note c02.coat#buttons
+show N73 tom
+show N73 pruett
+note c02.coat#odd1
+show N74 tom
+show N74 pruett
+note c02.coat#odd2
+show N75 tom
+show N75 pruett
+note c02.coat#cuff
+show N76 tom
+show N76 pruett
+note c02.coat#cuffleft
+show N77 tom
+show N77 pruett
+note c02.coat#collar
+show N78 tom
+show N78 pruett
+note c02.coat#lining
+show N79 tom
+show N79 pruett
+note c02.coat#mend
+show N80 tom
+show N80 pruett
+note c02.coat#hanger
+show N81 tom
+show N81 pruett
+note c02.coat#label
+show N82 tom
+show N82 pruett
+note c02.coat#hem
+show N83 tom
+show N83 pruett
+note c02.letter#day
+show N84 tom
+show N84 pruett
+note c02.letter#dear
+show N85 tom
+show N85 pruett
+note c02.letter#p1
+show N86 tom
+show N86 pruett
+note c02.letter#end
+show N87 tom
+show N87 pruett
+note c02.letter#blot
+show N88 tom
+show N88 pruett
+note c02.letter#empty
+show N89 tom
+show N89 pruett
+note c02.letter#back
+show N90 tom
+show N90 pruett
+note c02.letter#fold
+show N91 tom
+show N91 pruett
+note c02.mints#maker
+show N92 tom
+show N92 pruett
+note c02.mints#name
+show N93 tom
+show N93 pruett
+note c02.mints#kind
+show N94 tom
+show N94 pruett
+note c02.mints#strong
+show N95 tom
+show N95 pruett
+note c02.mints#price
+show N96 tom
+show N96 pruett
+note c02.mints#print
+show N97 tom
+show N97 pruett
+note c02.mints#inside
+show N98 tom
+show N98 pruett
+note tom#face
+show N99 tom
+show N99 pruett
+note tom#hair
+show N100 tom
+show N100 pruett
+note tom#neck
+show N101 tom
+show N101 pruett
+note tom#jacket
+show N102 tom
+show N102 pruett
+note tom#cuffs
+show N103 tom
+show N103 pruett
+note tom#left-hand
+show N104 tom
+show N104 pruett
+note tom#right-hand
+show N105 tom
+show N105 pruett
+note pruett#face
+show N106 tom
+show N106 pruett
+note pruett#eyes
+show N107 tom
+show N107 pruett
+note pruett#cap
+show N108 tom
+show N108 pruett
+note pruett#moustache
+show N109 tom
+show N109 pruett
+note pruett#coat
+show N110 tom
+show N110 pruett
+note pruett#left-hand
+show N111 tom
+show N111 pruett
+note pruett#right-hand
+show N112 tom
+show N112 pruett
+try c02.coat tom
+try c02.coat pruett
+call pruett
+call tom
+note slip:c02.tom#name
+show N113 tom
+show N113 pruett
+note slip:c02.pruett#name
+show N114 tom
+show N114 pruett
+frame c02.tom N87 N113
+refuse c02.tom
+frame c02.pruett N84 N114
+release c02.pruett
+hand c02.coat pruett
+next                                  # out of the wind
+next
+next                                  # a ring
+note c03.ring#tag
+show N115 violet
+show N115 nora
+note c03.ring#n
+show N116 violet
+show N116 nora
+note c03.ring#j
+show N117 violet
+show N117 nora
+note c03.ring#day
+show N118 violet
+show N118 nora
+note c03.ring#four
+show N119 violet
+show N119 nora
+note c03.ring#rest
+show N120 violet
+show N120 nora
+note c03.ring#nick
+show N121 violet
+show N121 nora
+note c03.ring#ribbon
+show N122 violet
+show N122 nora
+note c03.ring#flat
+show N123 violet
+show N123 nora
+note c03.ring#outside
+show N124 violet
+show N124 nora
+note c03.ring#mark
+show N125 violet
+show N125 nora
+note violet#face
+show N126 violet
+show N126 nora
+note violet#hat
+show N127 violet
+show N127 nora
+note violet#coat
+show N128 violet
+show N128 nora
+note violet#left-hand
+show N129 violet
+show N129 nora
+note violet#right-hand
+show N130 violet
+show N130 nora
+note nora#face
+show N131 violet
+show N131 nora
+note nora#hat
+show N132 violet
+show N132 nora
+note nora#bun
+show N133 violet
+show N133 nora
+note nora#ribbon
+show N134 violet
+show N134 nora
+note nora#shawl
+show N135 violet
+show N135 nora
+note nora#left-hand
+show N136 violet
+show N136 nora
+note nora#right-hand
+show N137 violet
+show N137 nora
+note courier.1030#ring
+show N138 violet
+show N138 nora
+note courier.1030#due
+show N139 violet
+show N139 nora
+note find.case.card#name
+show N45 violet
+show N45 nora
+note letter.appointment#p3
+show N140 violet
+show N140 nora
+note room#mirror
+show N141 violet
+show N141 nora
+try c03.ring violet
+try c03.ring nora
+call nora
+lamp low
+note c03.ring#four
+lamp up
+show N142 nora
+note slip:c03.violet#marks
+show N143 violet
+show N143 nora
+note slip:c03.nora#marks
+show N144 violet
+show N144 nora
+ask nora marks
+ask nora marks
+frame c03.nora N142 line:c03.nora.ask.marks.1
+release c03.nora                      # she has been shown it
+frame c03.nora N142 N144
+frame c03.violet N143 N117
+refuse c03.violet
+release c03.nora
+hand c03.ring nora
+next                                  # a glove
+next
+next                                  # ten to six
+open c04.case lid
+note c04.case#letters
+show N145 tarrant
+note c04.case#corner
+show N146 tarrant
+note c04.case#lid
+show N147 tarrant
+note c04.case#back
+show N148 tarrant
+note c04.case#hinge
+show N149 tarrant
+note c04.case#inside
+show N150 tarrant
+note c04.case#bands
+show N151 tarrant
+note c04.case#cigarettes
+show N152 tarrant
+note find.case#corner
+show N36 tarrant
+note find.case#scratch
+show N38 tarrant
+note find.case#thread
+show N41 tarrant
+note find.case#cigarettes
+show N44 tarrant
+note find.case.ticket#date
+show N53 tarrant
+note find.case.card#name
+show N45 tarrant
+note c02.coat#odd1
+show N74 tarrant
+note room#cat
+show N27 tarrant
+note room.calendar#chart
+show N153 tarrant
+note tarrant#face
+show N154 tarrant
+note tarrant#collar
+show N155 tarrant
+note tarrant#coat
+show N156 tarrant
+note tarrant#buttons
+show N157 tarrant
+note tarrant#tie
+show N158 tarrant
+note tarrant#left-hand
+show N159 tarrant
+note tarrant#right-hand
+show N160 tarrant
+hand c04.case tarrant
+off

@@ -1,0 +1,106 @@
+{
+  "c01.teeth": {
+    "tag": "Teeth, 1 set, upper and lower. Line 4, Thu 28 Oct, under a seat.",
+    "front": "Worn ivory, no two alike.",
+    "gold": "Upper left, the eye tooth. Gold, rubbed bright.",
+    "gold.low": "A small dent in the gold, where it has met something harder.",
+    "molars": "Worn flat. Somebody chews on both sides, and means it.",
+    "gap": "On the right, upper and lower row are worn away. Shut, they leave a round hole, a pencil wide.",
+    "gap.low": "The edge of the hole is polished. Fine grooves run round it, as if something had been turned there.",
+    "springs": "Two coiled springs at the back. They want it open.",
+    "plate": "Dark brown vulcanite, smooth from a thumb.",
+    "plate.low": "One scratch. It leads nowhere.",
+    "maker": "Stamped inside the upper plate, very small: 1904.",
+    "chip": "A lower front tooth has lost a corner.",
+    "on.sidney": "They will not go in. Every place is taken.",
+    "on.silas": "He has put his hand over them. That is as far as they get."
+  },
+  "c01.sidney": {
+    "slip": { "name": "Sidney Sims", "article": "Teeth, 1 set", "where": "No. 4", "when": "Thursday", "marks": "1 gold, upper left" },
+    "hello": "Good morning, good morning. You’ve got my teeth.",
+    "ask": {
+      "name": ["Sims and Son, Sausages. I’m the Son.", "The Son."],
+      "article": ["Upper and lower. One gold, just here.", "Just here. You’ll have to imagine it."],
+      "where": ["On the 4. I’d had them out for a toffee.", "It was a good toffee."],
+      "when": ["Thursday. We’ve missed them since Thursday.", "It’s been very quiet since Thursday."],
+      "marks": ["They’re teeth. They make marks.", "I could do you one in an apple."]
+    },
+    "show": {
+      "sidney.teeth": "Thank you. I brush.",
+      "silas": "Him? He’s with me. He’s resting it.",
+      "silas.pipe": "It’s never out of his mouth, that. Well. Since Thursday it’s never in it.",
+      "teeth.hole": "That’s for the air.",
+      "teeth.gold": "Handsome, isn’t it? That was a good year for pork.",
+      "teeth.year": "Nineteen-four? I’d have been ten. I was a big lad.",
+      "teeth.chip": "That’ll be the pie with the button in it. Not one of ours.",
+      "c01.teeth": "That’s them. You can tell they’re pleased to see me.",
+      "courier.shop": "We’ve eleven sorts of sausage. Dad would put lamb.",
+      "courier.widow": "“Own teeth.” You see? People ask for it.",
+      "room.rules#r1": "Or the mouth.",
+      "room#cat": "She knows me. They all know me.",
+      "slip.mine": "Best butcher’s capitals. That’s how you write LAMB."
+    },
+    "try.c01.teeth": "Not so soon after breakfast.",
+    "bench": "Not in front of people.",
+    "for": {
+      "a": "You can ask me. I like being asked.",
+      "b": "He says no. You can see it in the cap.",
+      "c": "He’ll tell me at home. With a pencil."
+    },
+    "good": ["They’re Dad’s.", "He won’t come up. Since Thursday he’ll only sell you lamb."],
+    "weak": ["“Refused.” It doesn’t say what for.", "Dad. It’ll have to be you."],
+    "wrong": "There you are, Dad. Now turn round.",
+    "home": "Since Thursday I’ve had all that in writing.",
+    "late": ["Dear Clerk, You had it right. They were Dad’s, and he couldn’t say so.", "There’s a pound of pork and sage put by for you. S. Sims (Son)."],
+    "again": "Dear Clerk, Dad says it wasn’t done properly. He’s bringing them back, to be given them. S. Sims (Son)."
+  },
+  "c01.silas": {
+    "slip": { "name": "S. SIMS", "article": "TEETH", "where": "THE 4", "when": "THURSDAY", "marks": "MINE" },
+    "hello": "Not a word of it to anybody.",
+    "ask": {
+      "name": ["I wrote it down. Read it.", "The paper. Read the paper."],
+      "article": ["Them. Top and bottom.", "Them."],
+      "where": "On the 4. I had a toffee. The toffee won.",
+      "when": ["The day before Friday.", "Friday, only a day before."],
+      "marks": ["Mine. I’d know them in the dark.", "I have known them in the dark."]
+    },
+    "show": {
+      "teeth.hole": "That? That’d be the pipe.",
+      "teeth.gold": "I paid for that in pork.",
+      "teeth.chip": "A bone. I won.",
+      "teeth.year": "A good year for ham.",
+      "c01.teeth": "Give them here.",
+      "silas.pipe": "You keep your hand off my pipe.",
+      "sidney.teeth": "All that, and he never paid a penny for it.",
+      "sidney": "My boy. He could talk a pig on to the hook.",
+      "sidney.said": "You didn’t hear that.",
+      "courier.shop": "I wrote that. Lamb. You can’t go wrong with lamb.",
+      "courier.widow": "Good luck to him."
+    },
+    "try.c01.teeth": "Not out here.",
+    "shrug": ["Can you boil it?", "Lamb?", "I’d hang it for a week and look again."],
+    "no": "Give it to a beggar. I’m a butcher.",
+    "keep": "Put my name to that? Never.",
+    "good": "Well, I never knew that. Hand them over.",
+    "weak": "I don’t follow. But I’m not proud.",
+    "wrong": "No? …Lamb, then.",
+    "first": ["Sausages.", "…Sausages."],
+    "sixty": "Sixty pounds of sausages for the twelfth, Sidney, and you stand there smiling.",
+    "street": "SAUSAGES!",
+    "late": "SIRS, SATISFIED. SIXPENCE OFF SAUSAGES, SATURDAYS. S. SIMS."
+  },
+  "c01.trap": {
+    "gold": "HAS HE NONE OF HIS OWN?",
+    "mouth": "HALF THE CITY HAS NO TEETH.",
+    "said": "SAID, NOT SHOWN."
+  },
+  "c01.topic": { "who": "The teeth", "owner": "The old man" },
+  "c01.hint": {
+    "who": ["Look at him, not at them.", "What does he want them for?", "His mouth, and the teeth."],
+    "owner": ["Shut them.", "What makes a hole like that?", "The hole, and the old man’s breast pocket."]
+  },
+  "c01.news": {
+    "noted": "TEETH RELEASED TO MAN WITH TEETH. NOTED.",
+    "note": "The teeth have gone round to Sims & Son. Somebody has been waiting for this. W.A."
+  }
+}

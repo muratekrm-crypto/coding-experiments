@@ -1,0 +1,117 @@
+{
+  "c02.coat": {
+    "tag": "Overcoat, gent’s, navy. Line 9, Mon 1 Nov, first car.",
+    "buttons": "Six buttons. Four are horn, with an anchor. Two are not.",
+    "odd1": "A brown button, sewn on with black thread.",
+    "odd2": "A black button, sewn on with brown.",
+    "cuff": "The right cuff. The cloth is shiny, and the edge has gone green, as from brass.",
+    "cuff.low": "A groove runs across it, a thumb wide, where it has rested on something round.",
+    "cuffleft": "The left cuff. Navy blue.",
+    "cuffleft.low": "Still navy blue.",
+    "collar": "Worn at the back of the neck, and shiny.",
+    "lining": "Grey lining, torn once under the arm.",
+    "mend": "Big white stitches, the kind for sails. They will outlast the coat.",
+    "hanger": "The loop has gone. There is a bit of cord instead.",
+    "label": "Harbour Outfitters, Quay Street. 44.",
+    "hem": "Dried mud. In a hole in the hem sits a tram transfer, folded very small.",
+    "on.tom": "The sleeves go past his knuckles. Only the fingertips come out.",
+    "on.pruett": "It closes on him like a door."
+  },
+  "c02.tom": {
+    "slip": { "name": "Tom Gadd", "article": "Overcoat, dark blue, heavy", "where": "the 9", "when": "this morning", "marks": "2 odd buttons. Peppermints. Letter, inside pocket." },
+    "hello": "I wouldn’t trouble you, only it’s got cold.",
+    "ask": {
+      "name": ["Tom Gadd. I put up bills. Nobody pastes in the wet.", "Gadd. With two d’s. It’s the only thing I’ve got two of."],
+      "article": ["Two of the buttons don’t match. I’ve been meaning to see to that.", "I’m still meaning to."],
+      "where": ["On the 9. The seat behind the driver. It’s out of the wind.", "It’s the best seat. You have to be early."],
+      "when": ["This morning, first car. You’d be surprised who’s on the first car.", "First car. Nobody’s at their best."],
+      "marks": ["Bag of peppermints. There were more. I’d look into that.", "And a letter. “Dear Tom”, it says. That’s how you’ll know. I’m Tom."]
+    },
+    "show": {
+      "c02.letter": "From my dad. He’s not much of a writer.",
+      "letter.end": "He ran out.",
+      "coat.cuff": "I’m always leaning on something.",
+      "coat.odd": "That’s me all over.",
+      "coat.mend": "That’s my dad’s sewing. He’s better at that than at letters.",
+      "coat.label": "Small, Large and Pilot, they do. I’m a Pilot.",
+      "coat.hem": "That’s how I travel. One transfer, and hope.",
+      "c02.coat": "That’s the one. It’s got a smell you get fond of.",
+      "c02.mints": "You can have one. I’d have one, if it was me.",
+      "tom.hands": "I washed them to come here.",
+      "tom.paste": "Flour and water. I’ve known mornings I looked at it.",
+      "pruett": "He’s come out without a coat as well.",
+      "pruett.on-letter": "No. I noticed that.",
+      "shelf.coat": "Nobody’s come for that one, then.",
+      "courier.room": "I went to see that one. It was downstairs at the time.",
+      "room#stove": "Three coals. That’s company.",
+      "courier.coats": "I pasted that up all over Harbour Street. You get so you can feel the wool."
+    },
+    "try.c02.coat": "It’s a good coat.",
+    "offer.shelf.coat": "That’s a good one, too. …No. I’ve said the blue one now.",
+    "good": "I’ll sit down a minute, if it’s all the same to you.",
+    "good.letter.end": "I did read it, on the tram. I thought, he’s stopped for his tea.",
+    "good.coat.cuff": "I did wonder what I’d been leaning on.",
+    "weak": "“Refused.” I don’t follow it. But that’s fair.",
+    "wrong": "Much obliged. I’ll do it up outside.",
+    "two": "I had it on for two stops. It’s a good coat.",
+    "settled": "That’s who it was waiting for, then.",
+    "late": "Dear Office, About the blue coat. I’d have said no as well. I hope he’s got it on. T. Gadd."
+  },
+  "c02.pruett": {
+    "slip": { "name": "W. Pruett", "article": "Coat. Blue", "where": "the 9", "when": "Sunday", "marks": "Peppermints" },
+    "hello": "Coat. Blue. Sunday.",
+    "ask": {
+      "name": ["Pruett. I’ve the late 9.", "Pruett."],
+      "article": ["Coat. Blue. That’s all.", "Blue."],
+      "where": ["Front end. I took it off to see to a lamp and I went home without it.", "Front end."],
+      "when": ["Sunday. Last car. I noticed this morning.", "It was colder this morning."],
+      "marks": "Peppermints. …That’s all."
+    },
+    "show": {
+      "c02.letter": "That’s not finished.",
+      "coat.cuff": "Handle does that.",
+      "coat.odd": "They came off. I put others on.",
+      "coat.mend": "I did that.",
+      "coat.label": "Nineteen-eleven. It was stiff then.",
+      "coat.hem": "That’s not mine.",
+      "c02.coat": "That’s it.",
+      "c02.mints": "There were nine.",
+      "pruett.palm": "It doesn’t come off. I’ve tried lemon.",
+      "tom.name": "It’s a common name.",
+      "tom": "He’s thin.",
+      "room#clock": "Two minutes slow.",
+      "room.certificate": "I go over that every night.",
+      "shelf.coat": "Grey. Mine’s blue."
+    },
+    "try.c02.coat": "Yes.",
+    "good": "That’s right.",
+    "good.letter.hand": "That’s my hand. …You’ve read it, then.",
+    "good.coat.cuff": "Twenty-six years. It’s the same handle.",
+    "home": "He’s in Eastside. It’s twenty minutes. It’s my own line.",
+    "bag": "Here. …Finish them.",
+    "weak": "It’s my coat, though.",
+    "wrong": "Right. It’s only twelve stops.",
+    "settled": "It’s gone, then. Right.",
+    "late": "Dear Sir. Coat came. Everything in it. W. Pruett. That’s all."
+  },
+  "c02.registry.spoiled": "YOU SHOWED HIM THAT.",
+  "c02.trap": {
+    "fit": "COATS HAVE FITTED THE WRONG MAN BEFORE.",
+    "dear": "FROM WHOM?",
+    "hand": "HE SAYS IT WAS WRITTEN TO HIM.",
+    "marks": "TRUE OF THE COAT. NOT OF HIM.",
+    "mints": "BOTH OF THEM SAY PEPPERMINTS."
+  },
+  "c02.topic": { "letter": "The letter in the coat", "coat": "The motorman" },
+  "c02.hint": {
+    "letter": ["Read the letter to the end.", "Who has a letter like that in his pocket?", "The place where it stops, and the young man’s name on his slip."],
+    "coat": ["Look at the right cuff. Then look at hands.", "Compare the writing.", "The writing in the letter, and the writing on the motorman’s slip."]
+  },
+  "c02.news": {
+    "cold": "He can have the coat. There was a letter.",
+    "all": "That’s all.",
+    "button": "I read it. It stops. I couldn’t button it after that.",
+    "going": "I’ll get off. It’s warmer if you walk.",
+    "note": "The motorman has his coat. Somebody has been waiting for this. W.A."
+  }
+}

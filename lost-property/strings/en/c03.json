@@ -1,0 +1,122 @@
+{
+  "c03.ring": {
+    "tag": "Ring, lady’s, gold. Line 2, Tue 26 Oct.",
+    "n": "Inside the ring, an N. The thin strokes have nearly gone.",
+    "j": "After it a second letter: upright, with a bar across the top. The foot turns to the left.",
+    "day": "After the letters, a 14.",
+    "day.low": "A shallow 5 lies over the 4.",
+    "four": "A 4, cut deep. There is a shimmer over it.",
+    "four.low": "The shimmer is a 5, scratched shallow and crooked, by a less steady hand.",
+    "rest": "6·84, worn.",
+    "nick": "A nick in the edge. Threads of ribbon have caught in it.",
+    "ribbon": "A wisp of ribbon, faded blue, frayed at the end.",
+    "flat": "On one side it is worn flat, and very thin.",
+    "flat.low": "Hundreds of fine scratches, all going the same way.",
+    "outside": "Plain gold. No stone, and never was one.",
+    "mark": "Two hallmarks, rubbed. The second is a ship, or a sheep.",
+    "on.violet": "The glove is in the way. She leaves it there.",
+    "on.nora": "It goes as far as the knuckle and stops."
+  },
+  "c03.violet": {
+    "look": { "left-hand": "A pale grey glove, buttoned at the wrist." },
+    "slip": { "name": "Miss V. Strand", "article": "Lady’s gold ring", "where": "Line 2", "when": "Tuesday", "marks": "Engr. N. & I., 14 June 1884" },
+    "hello": "I believe you have a ring of mine. It was my mother’s.",
+    "ask": {
+      "name": ["Strand. I have the desk at the Terminus.", "Strand. With an S."],
+      "article": ["A lady’s ring, gold. The value is sentimental.", "Sentimental. One says so."],
+      "where": ["On Line 2. I had my gloves off. I don’t as a rule.", "Line 2, towards the Park."],
+      "when": ["Tuesday. It was my half-day.", "Last Tuesday."],
+      "marks": ["N and I, the fourteenth of June, ’eighty-four. Nell and Isaac.", "Nell and Isaac."]
+    },
+    "show": {
+      "ring.j": "It’s an old-fashioned I.",
+      "ring.n": "Nell.",
+      "ring.low": "That’s a scratch.",
+      "ring.fourteen": "The fourteenth. As I said.",
+      "ring.ribbon": "Packing, I expect.",
+      "ring.flat": "She worked very hard.",
+      "c03.ring": "Yes. That is exactly as I described it.",
+      "courier.1030": "I don’t take the Courier.",
+      "nora.fifteen": "Then it’s another ring.",
+      "nora": "I’m sure she has lost a ring. People do.",
+      "violet.glove": "It’s November.",
+      "violet.hat": "Thank you. It’s paid for.",
+      "courier.boat": "It’s the evening tide. One hears these things, at the desk.",
+      "shelf.ring": "That’s brass.",
+      "room#mirror": "Thank you. I looked on the way in.",
+      "card.any": "Number nine asks for letters every morning. I say the post’s late."
+    },
+    "try.c03.ring": "I’d rather not. It’s cold in here.",
+    "good": "I see.",
+    "good.ring.j": "I see. It’s a J.",
+    "good.notice.i": "I see. …One does expect a newspaper to be able to spell.",
+    "stays": "I should like to know whose it is. If I may.",
+    "weak": "“Refused.” It doesn’t say why. At the Terminus we give a reason.",
+    "wrong": "Thank you. You’ve been very correct.",
+    "settled": "Then I was mistaken. Good morning.",
+    "glove": "I sold it in August. You’re looking at it.",
+    "post": "You can’t ask for a post at the Terminus bareheaded. I got the post.",
+    "late": "Dear Sir or Madam, You were quite right. I copied it out of the newspaper before breakfast. V. Strand."
+  },
+  "c03.nora": {
+    "slip": { "name": "N. Bell", "article": "My ring", "where": "the 2", "when": "Tuesday", "marks": "N. & J. 15 June ’84" },
+    "hello": "Morning, love. I’ve lost my ring. I’m not going to cry about it, I did that on the tram.",
+    "ask": {
+      "name": ["Nora Bell. I do the teas at the Depot. Forty gallons a day.", "Bell. Like that one there, only I don’t stick."],
+      "article": ["Plain gold. Thin. It was thicker.", "So was I. No, I wasn’t, I was thinner."],
+      "where": ["On the 2. It won’t go over the knuckle now, so I keep it on a ribbon. The ribbon went.", "On the 2. The driver got down and looked with me."],
+      "when": ["Tuesday. I put my hand up for it at the Cathedral, and there was only me.", "Tuesday. It’ll be a week tomorrow."],
+      "marks": ["N and J, that’s me and John. And the date.", "The fifteenth of June, ’eighty-four."]
+    },
+    "show": {
+      "ring.fourteen": "It would.",
+      "ring.low": "That was the second go.",
+      "ring.j": "That’s John.",
+      "ring.n": "And that’s me.",
+      "ring.ribbon": "That’s off a hat I had. I had a waist to go with it.",
+      "ring.flat": "That’s the urn. I always used to lift it with that hand.",
+      "c03.ring": "There you are.",
+      "notice.any": "I never saw that, love. It comes round our sandwiches.",
+      "violet.i": "Who’s Isaac?",
+      "violet.hat": "Isn’t it a lovely hat.",
+      "violet.glove": "She’s cold, poor love. She wants a tea.",
+      "violet": "She’s got a good straight back. That’s standing, that is.",
+      "nora.ribbon": "It’s only the one end now.",
+      "nora.dent": "That’s where he lives.",
+      "c02.coat": "That’s Walter Pruett’s. It hangs by my urn. It steams.",
+      "courier.soup": "It’s always the soup.",
+      "letter.appointment#p3": "There’s never any, love. Wear two of everything.",
+      "room#cat": "He’s had two breakfasts, that one. I know the look.",
+      "pruett.palm": "They’re all like that, on the nines. You should see my cups."
+    },
+    "try.c03.ring": "Thirty years ago, love.",
+    "good": "Is that all it wants? I’d have come on Wednesday.",
+    "good.ring.low": "You’ve had a look under it. Nobody’s been under there since the jeweller.",
+    "good.ring.j": "J. That’s right. It’s nice to see him written down by somebody else.",
+    "good.ring.ribbon": "Well, look at that. It hung on.",
+    "cut": ["He cut it wrong, the jeweller. John took it back, and he had a go at it, and that was worse.", "John said leave it, then we’ll have two days."],
+    "hat": "It’s a lovely hat, love.",
+    "weak": "I don’t follow, love, but I’ll take it.",
+    "wrong": "No? …No. I’ll go home by the 2, then, and look under the seats again.",
+    "settled": "It’s hers, is it? Then there’s two of us.",
+    "late": ["Dear Clerk, You looked under the four. The jeweller cut it wrong and then he had a go at it.", "John said leave it, then we’ll have two days. It is on a new ribbon, with two knots. N. Bell."]
+  },
+  "c03.registry.spoiled": "YOU SHOWED HER THAT.",
+  "c03.trap": {
+    "four": "IS THAT A FOUR?",
+    "date": "IT WAS IN THE PAPER.",
+    "n": "NOBODY DISPUTES THE N.",
+    "flat": "RINGS WEAR.",
+    "knuckle": "FINGERS GROW. RINGS DO NOT."
+  },
+  "c03.topic": { "who": "The two ladies", "ring": "The date in the ring" },
+  "c03.hint": {
+    "who": ["How would anybody know what is inside a ring?", "They each got one thing wrong. Where did each mistake come from?", "Her “N and I”, and Saturday’s paper on the spike."],
+    "ring": ["She says fifteen and the ring says fourteen. Ask the ring again.", "Put the lamp down low and look at the four.", "The five that lies over the four, and the fifteenth on her slip."]
+  },
+  "c03.news": {
+    "basin": ["I left it by the basin. He picked it up and read it.", "He said, who’s J?"],
+    "desk": "I’m expected at the desk.",
+    "note": "The ring has gone to the Depot, to the lady with the urn. Somebody has been waiting for this. W.A."
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "c04.case": {
+    "letters": "L.T., in thin script, on a smooth shield.",
+    "corner": "The upper right corner has been pushed in. A soft dent, old.",
+    "lid": "Silver, cut all over in fine waves. They run from edge to edge.",
+    "lid.low": "The light goes over the waves and nothing stops it.",
+    "back": "Three marks: an anchor, a lion, and the letter for 1911.",
+    "hinge": "The hinge is at the left. It has been oiled.",
+    "inside": "Gilt, polished with a sleeve. No card and no ticket.",
+    "bands": "Two elastic bands, a little tired.",
+    "cigarettes": "Six cigarettes, dry, all facing the same way."
+  },
+  "c04.tarrant": {
+    "rang": ["The young lady at the desk had a message for me. A message!", "My cigarette case? That’s handsome of you. Only it can’t be. Mine’s here."],
+    "seen": ["I was passing your window. You’ve a cigarette case under that lamp with my letters on.", "That’s handsome of you. Only it can’t be. Mine’s here."],
+    "ask": {
+      "name": ["Tarrant. Buttons and trimmings, room nine. You’ve one going, on that cuff.", "Lionel. Nobody uses it, it’s as good as new."],
+      "article": ["Silver. Takes ten, if they don’t mind lying flat.", "It was a present. I gave it to myself."],
+      "where": ["I haven’t lost it. That’s what I’ve always liked about it.", "It’s never been further off than that pocket."],
+      "when": ["I had one out of it ten minutes ago.", "I’ll have one out of it on the night boat. Friday week."],
+      "marks": ["L.T., and one corner’s been in.", "There’s only the one."]
+    },
+    "show": {
+      "case.corner": "The stairs of the Grand. I was going down them, and it was going down them faster.",
+      "twin.corner": "The stairs of the Grand. I was going down them, and it was going down them faster.",
+      "case.scratch": "Mine’s better kept.",
+      "case.thread": "Not one of mine. I travel in ribbons.",
+      "case.letters": "That’s my L. The man charged extra for the tail.",
+      "twin.letters": "That’s my L. The man charged extra for the tail.",
+      "case.smokes": "He’s even got my brand.",
+      "find.case": "Somebody’s copied me. Nobody’s ever gone to the trouble before.",
+      "card.any": "That’s my card. That’s my hand, too. I write the address in, because it changes.",
+      "find.case.ticket": "The twelfth. That’s the day I go. I’ve not bought one yet. …I always take a return. It looks better.",
+      "coat.odd": "Two orphans on a pilot coat. I’d have matched him those for tuppence.",
+      "violet.hat": "That’s the young lady’s. She hangs it where she can see it.",
+      "letter.appointment#p3": "I’ve stayed at that hotel.",
+      "room.calendar#chart": "I can do the first three rows. I travel by the first three rows.",
+      "courier.widow": "I answered one of those. She had a lovely row of jet, right up to here.",
+      "room#cat": "Nice bit of grey. Does it come by the yard?",
+      "tarrant.buttons": "Horn, corozo, pearl, jet. Say when."
+    },
+    "hand": { "right": "Obliged to you.", "wrong": "That one’s been swimming." },
+    "bye": "If he calls for it, send him over. Room nine. I’d like to meet him."
+  },
+  "c04.registry.allcorrect": "ONE CASE RETURNED. ONE CASE HELD.",
+  "c04.topic.two": "The gentleman from room nine",
+  "c04.hint.two": ["Show him what you have.", "Two cases. What has the one got that the other hasn’t?", "Lay the scratched lid beside his. Then give him back his own, the dry one."]
+}

@@ -1,0 +1,57 @@
+{
+  "d01.tilda": {
+    "hello": "You’re not her.",
+    "price": "She gives me tuppence a thing and a biscuit. The biscuit’s not extra, it’s in the price.",
+    "reads": "Ninth. That’s a Sisters’ name. I’m Quay, that’s where they got me.",
+    "ninth": "It doesn’t bring rubbish, the Ninth. The other steps bring rubbish.",
+    "ask": {
+      "name": ["Tilda Quay. I’m thirteen.", "Thirteen. Nearly all of it."],
+      "article": ["It’s a case. The cigarettes are no good, I tried.", "I tried two."],
+      "where": ["The Ninth, bottom step but one. My boots let it in and then they let it out.", "Bottom step but one. You have to be quick, it goes both ways."],
+      "when": ["Quarter past seven, when it turned. There’s a bit where it stands still and thinks.", "When it turned."],
+      "marks": ["It’s got letters on. They’re not mine, or I’d have kept it.", "I don’t scratch things. It came like that."]
+    },
+    "show": {
+      "case.scratch": "It came like that. I’m careful.",
+      "case.thread": "That was on it. I leave things on.",
+      "case.smokes": "There were five. I tried two.",
+      "find.case": "It’s silver. I bit it.",
+      "find.case.ticket": "That’s my line, the nine. I go home on that.",
+      "ticket.date": "The twelfth. That’s the lanterns.",
+      "card.any": "Buttons. He’ll be sorry about that.",
+      "find.spectacles": "I brought her those on Thursday. She gave me sixpence and forgot the biscuit.",
+      "room.ninth": "That’s all mine, that page. She writes it down and I get the biscuit.",
+      "room#cat": "It says umbrella in the book. It’s not, is it.",
+      "room#string": "I use bootlace. It lasts.",
+      "tilda.hand": "Not for sale.",
+      "shelf.boots": "Those are threes.",
+      "letter.askew": "Upside down’s easy. It’s back to front that’s hard."
+    },
+    "biscuit": "It’s a whole one. She always broke them.",
+    "bye": "I’ll knock if it brings anything. It’s been bringing, this week."
+  },
+  "d01.tom": {
+    "door": "I’m not stopping. I’m only letting the wind go by.",
+    "show": { "shelf.coat": "Nobody’s come for that one, then." },
+    "bye": "There. That’s it gone by."
+  },
+  "d01.violet": {
+    "look": { "left-hand": "The glove is off. A pale band runs round the third finger." },
+    "door": ["I’ve left my glove. I’d rather not fill in a form for it.", "You don’t get many rings nobody asks for, I suppose."],
+    "show": {
+      "shelf.ring": "Nobody asked for that one, then.",
+      "courier.boat": "Second mate. He’ll come straight up from the quay."
+    },
+    "bye": "I’m expected at the desk."
+  },
+  "d01.hotel": {
+    "rooms": "Terminus Hotel. Rooms from five shillings. The front ones look out on the Lost Property Office.",
+    "out": "Mr Tarrant is out with his samples. He will be back at six.",
+    "still": "He is still out. …Is it a letter?",
+    "boots": "Terminus Hotel. She’s stepped across the road. I’m only the boots.",
+    "with": "He’s with you. I can see his back from here.",
+    "in": "Mr Tarrant is in. He’s showing everybody his cigarette case."
+  },
+  "d01.night": ["Askew. How was the bell?", "…Did anything come up at the Ninth?", "…Don’t tell me what. Put it on the shelf by itself. Don’t give it to anybody.", "Good night."],
+  "d01.notyet": "NINTH STEPS, TODAY: ONE CASE. OWNER?"
+}

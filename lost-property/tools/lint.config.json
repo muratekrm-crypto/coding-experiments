@@ -82,9 +82,6 @@
   "spiffing"
  ],
  "allow": {
-  "papertest.": [
-   "forbidden"
-  ],
   "people.arkwright": [
    "forbidden"
   ]

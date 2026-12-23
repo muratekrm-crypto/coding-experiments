@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import words from '../../strings/en/test.json' with { type: 'json' };
+import words from '../strings/story.json' with { type: 'json' };
 import { makeStrings } from '../../src/core/strings.ts';
 import { type LintOptions, lintStory } from '../../src/story/lint.ts';
 import { sample } from '../../src/story/sample/index.ts';
