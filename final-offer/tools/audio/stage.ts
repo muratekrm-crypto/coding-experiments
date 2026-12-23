@@ -15,7 +15,7 @@ export interface Script { seconds: number; lines: Line[]; seed?: number; rate?: 
 let shelf: Shelf | undefined
 
 /** Two channels of samples. The clock is stopped every tenth of a second, as the timer does in the game. */
-export async function perform({ seconds, lines, seed = 1, rate = 48000 }: Script): Promise<Float32Array[]> {
+async function perform({ seconds, lines, seed = 1, rate = 48000 }: Script): Promise<Float32Array[]> {
   shelf ??= await unpack()
   const ctx = new OfflineAudioContext(2, Math.round(seconds * rate), rate)
   const table = desk(ctx, shelf, seed)
@@ -25,6 +25,7 @@ export async function perform({ seconds, lines, seed = 1, rate = 48000 }: Script
   function tick(now: number): void {
     while (left[0] && left[0][0] <= now + 0.001) act(left.shift()!)
     kit.music.run(now + 0.4)
+    table.work(now + 0.4)
   }
   function act([, what, name, more]: Line): void {
     if (what === 'cue') (cues[name as CueName] as (kit: Kit, params: unknown) => void)(kit, more ?? {})

@@ -15,9 +15,10 @@ Node 22.18 or newer. Run everything inside this folder.
 | `npm run check` | types, layer rules and all unit tests |
 | `npm test` | tests only |
 | `npm run build` | builds `dist/index.html` and checks it in headless Chromium |
+| `npm run audio` | makes every sound again (needs ffmpeg); `audio:check` measures them, `audio:demo` builds a page to listen to them |
 | `node tools/build-check.mjs shot.png` | checks an existing build again and takes a screenshot |
 
-`sim`, `shots`, `play`, `sheet` and `audio` are reserved; each prints which task brings it. The build check needs Playwright installed globally (with `NODE_PATH` pointing to it); it is not a dependency of the project.
+`sim`, `shots`, `play` and `sheet` are reserved; each prints which task brings it. The build check needs Playwright installed globally (with `NODE_PATH` pointing to it); it is not a dependency of the project.
 
 ## House rules in short
 
@@ -27,4 +28,4 @@ Node 22.18 or newer. Run everything inside this folder.
 
 ## Documents
 
-In `docs/`: `brief.md` (what was asked for), `plan.md` (tasks and status), `design.md` (rules), `content.md` (every card, customer and item), `architecture.md` (code and contracts), `art.md`, `writing.md`, `research.md`.
+In `docs/`: `brief.md` (what was asked for), `plan.md` (tasks and status), `design.md` (rules), `content.md` (every card, customer and item), `architecture.md` (code and contracts), `art.md`, `sound-howto.md`, `writing.md`, `research.md`.

@@ -105,12 +105,16 @@ export function sequencer(piece: PieceDef, stage: Stage, start: number, first: P
           step = 0
           bar = (Math.floor(bar / piece.bars) + 1) * piece.bars
         }
-        if (step === 0) weigh()
-        playStep()
-        played = time
-        time += stepSeconds()
-        step = (step + 1) % perBar
-        if (step === 0) bar++
+        try {
+          if (step === 0) weigh()
+          playStep()
+        } finally {
+          // A note that cannot be played must not be tried for ever.
+          played = time
+          time += stepSeconds()
+          step = (step + 1) % perBar
+          if (step === 0) bar++
+        }
       }
     },
     wish(wish, now = false) {

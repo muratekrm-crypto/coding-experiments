@@ -14,14 +14,3 @@ export function dice(seed: number): Random {
 
 export const between = (random: Random, low: number, high: number): number => low + (high - low) * random()
 export const pick = <T>(random: Random, from: readonly T[] | string): T => from[Math.floor(random() * from.length)] as T
-
-/** Picks one of `count` and never the same twice in a row. */
-export function turns(random: Random, count: number): () => number {
-  let last = -1
-  return () => {
-    let next = Math.floor(random() * count)
-    if (next === last) next = (next + 1) % count
-    last = next
-    return next
-  }
-}

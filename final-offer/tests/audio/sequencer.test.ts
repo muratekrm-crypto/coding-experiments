@@ -63,6 +63,22 @@ describe('the clock', () => {
   })
 })
 
+it('goes on after a note that cannot be played', () => {
+  const { notes, stage } = listen()
+  let broken = true
+  const clock = sequencer(piece, {
+    ...stage,
+    note(...note) {
+      if (broken) throw new Error('no such string')
+      stage.note(...note)
+    },
+  }, 1)
+  expect(() => clock.run(1.2)).toThrow()
+  broken = false
+  clock.run(1 + bar)
+  expect(notes[0]!.at).toBeGreaterThan(1.2)
+})
+
 describe('what the haggle wants', () => {
   it('is heard on the next bar line', () => {
     const { clock, weights, notes } = play(1 + step * 3)

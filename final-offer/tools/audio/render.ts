@@ -9,7 +9,7 @@ import type { Script } from './stage.ts'
 import { writeWav } from './wav.ts'
 
 /** One script file with everything in it, sounds included. */
-export async function bundle(entry: string): Promise<string> {
+async function bundle(entry: string): Promise<string> {
   const result = await build({
     configFile: false, logLevel: 'error', root: import.meta.dirname, publicDir: false,
     build: { write: false, minify: true, target: 'baseline-widely-available', rollupOptions: { input: resolve(import.meta.dirname, entry), output: { format: 'iife' } } },
@@ -21,7 +21,7 @@ export async function bundle(entry: string): Promise<string> {
 }
 
 export interface Take { left: Float32Array; right: Float32Array; rate: number }
-export interface Booth { play(script: Script): Promise<Take>; close(): Promise<void> }
+interface Booth { play(script: Script): Promise<Take>; close(): Promise<void> }
 
 export async function booth(): Promise<Booth> {
   const { chromium } = createRequire(import.meta.url)('playwright') // installed globally

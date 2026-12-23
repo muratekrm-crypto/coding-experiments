@@ -10,7 +10,7 @@
 // (players.ts). Spaces and "|" are only there for the eye.
 import type { PieceDef } from './types.ts'
 
-export type Ornament = 'above' | 'below' | 'slide' | 'trill' | 'tremolo'
+type Ornament = 'above' | 'below' | 'slide' | 'trill' | 'tremolo'
 
 export interface Note {
   /** Steps from the start of the section, and how many it lasts. */

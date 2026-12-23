@@ -2,10 +2,10 @@
 // and before the first gesture. Nothing here ever throws.
 import { cues, pauses, type CueName, type CueParams, type Kit } from './cues.ts'
 import { desk, unpack, type Bus, type Shelf } from './desk.ts'
-import { music as band, type Music, type MusicWish } from './music.ts'
+import { music as band, type MusicWish } from './music.ts'
 import { pitchOf } from './notation.ts'
 import type { PieceDef } from './types.ts'
-import { mumble, type Mumble, type MumbleHow } from './voices.ts'
+import { mumble, warmUp, type Mumble, type MumbleHow } from './voices.ts'
 
 export interface Sound {
   /** Unpacks the instruments. Call it early, while something else is on screen; needs no permission. */
@@ -60,7 +60,9 @@ export function sound(pieces: Record<string, PieceDef>, context: () => AudioCont
   }
 
   function tick(): void {
-    if (ctx?.state === 'running') kit?.music.run(ctx.currentTime + ahead)
+    if (!kit || ctx?.state !== 'running') return
+    kit.music.run(ctx.currentTime + ahead)
+    kit.desk.work(ctx.currentTime + ahead)
   }
 
   const api: Sound = {
@@ -70,6 +72,7 @@ export function sound(pieces: Record<string, PieceDef>, context: () => AudioCont
         .then((unpacked) => {
           shelf = unpacked
           open()
+          warmUp()
           return true
         })
         .catch(() => false)
@@ -138,5 +141,3 @@ export function sound(pieces: Record<string, PieceDef>, context: () => AudioCont
 }
 
 const hum = (tile: number): number => pitchOf('D4') + tile
-
-export type { Music }

@@ -5,7 +5,7 @@ import { between, dice, pick, type Random } from './random.ts'
 
 export type Mood = 'curious' | 'tempted' | 'offended' | 'shocked' | 'leaving' | 'delighted'
 
-export interface VoiceDef extends Mouth {
+interface VoiceDef extends Mouth {
   /** Hz, semitones the melody moves up or down, syllables in a second. */
   pitch: number
   range: number
@@ -138,33 +138,38 @@ function sing(voice: VoiceDef, notes: number[], random: Random, tile: (n: number
   })
 }
 
-/** In with a rattle, out with a whistle. */
-function snore(breaths: number, voice: VoiceDef, rate: number, random: Random): Float32Array<ArrayBuffer> {
-  const [inhale, pause, exhale] = [1.05, 0.22, 0.95]
-  const cycle = inhale + pause + exhale
-  const out = new Float32Array(Math.ceil(breaths * cycle * rate))
+const [inhale, pause, exhale] = [1.05, 0.22, 0.95]
+const breath = inhale + pause + exhale
+
+/** One breath: in with a rattle, out with a whistle. */
+function snore(voice: VoiceDef, rate: number, random: Random): Float32Array<ArrayBuffer> {
+  const out = new Float32Array(Math.ceil(breath * rate))
   const throat = resonances(3, rate)
-  let phase = 0, whistle = 0, was = 0, drift = 0, before = 0, rattle = 0
+  let phase = 0, whistle = 0, was = 0, drift = 0, before = 0, rattle = 0, swell = 0
   const keep = 1 - (2 * Math.PI * 260) / rate
   for (let i = 0; i < out.length; i++) {
-    const t = (i / rate) % cycle
+    const t = i / rate
     const noise = random() * 2 - 1
     drift += (random() - 0.5) * 0.004 - drift * 0.0005
     if (t < inhale) {
       // The soft palate flaps thirty times a second and lets the air through in puffs.
       const x = t / inhale
-      if (i % 64 === 0) [230 + 90 * x, 690 + 260 * x, 1750].forEach((f, n) => throat.tune(n, f, 90 + 70 * n))
+      if (i % 64 === 0) {
+        ;[230 + 90 * x, 690 + 260 * x, 1750].forEach((f, n) => throat.tune(n, f, 90 + 70 * n))
+        swell = 2.2 * Math.sin(Math.PI * x) ** 0.7
+      }
       phase += (26 + 12 * x + 40 * drift) / rate
-      const flap = Math.max(0, Math.sin(2 * Math.PI * phase)) ** 3
+      const open = Math.max(0, Math.sin(2 * Math.PI * phase))
+      const flap = open * open * open
       const puff = (noise * 0.8 + 0.35 * Math.sin(2 * Math.PI * voice.pitch * t)) * flap
       const air = throat.next(2, throat.next(1, throat.next(0, puff)))
       rattle = keep * (rattle + air - before)
       before = air
-      out[i] = rattle * 2.2 * Math.sin(Math.PI * x) ** 0.7
+      out[i] = rattle * swell
     } else if (t > inhale + pause) {
       const x = (t - inhale - pause) / exhale
       whistle += (1520 - 520 * x + 30 * Math.sin(34 * t) + 900 * drift) / rate
-      out[i] = (0.3 * Math.sin(2 * Math.PI * whistle) + 0.05 * (noise - was)) * Math.sin(Math.PI * x) ** 0.8 * Math.min(1, x * 10)
+      out[i] = (0.3 * Math.sin(2 * Math.PI * whistle) + 0.05 * (noise - was)) * Math.sin(Math.PI * x) * Math.min(1, x * 10)
     }
     was = noise
   }
@@ -189,25 +194,37 @@ const secondsOf = (phrases: Phrase[]): number => Math.max(...phrases.map(({ at, 
 
 const rate = 24000
 
+/** The first mumble would be slow, because the browser has not learned the way yet. Better while the title is showing. */
+export function warmUp(): void {
+  const random = dice(1)
+  for (const { voice, plan: part } of plan('phone', { length: 9 }, random, (n) => 62 + n)) speak(part, voice, rate, random)
+}
+
 export function mumble(desk: Desk | undefined, tile: (n: number) => number, who: string, how: MumbleHow = {}): Mumble {
   const random = desk && how.seed === undefined ? desk.random : dice(how.seed ?? who.length * 97 + (how.length ?? 6))
   const voice = voices[who]
   const mood = how.mood ?? 'curious'
   if (voice?.asleep && mood !== 'shocked' && mood !== 'offended') {
     const breaths = Math.max(1, Math.round((how.length ?? 6) / 7))
-    desk?.say(snore(breaths, voice, rate, random), rate, { level: voice.level, pan: voice.pan ?? 0, room: 0.2 })
-    return { seconds: breaths * 2.22, beats: Array.from({ length: breaths * 2 }, (_, i) => Math.floor(i / 2) * 2.22 + (i % 2 ? 1.27 : 0)) }
+    const now = desk?.ctx.currentTime ?? 0
+    for (let i = 0; i < breaths; i++) desk?.later(now + i * breath, () => void desk.say(snore(voice, rate, random), rate, { at: now + i * breath, level: voice.level, pan: voice.pan ?? 0, room: 0.2 }))
+    desk?.work(now + 0.01)
+    return { seconds: breaths * breath, beats: Array.from({ length: breaths * 2 }, (_, i) => Math.floor(i / 2) * breath + (i % 2 ? inhale + pause : 0)) }
   }
   const phrases = plan(who, how, random, tile)
   if (desk) {
     const { level, edge } = moods[mood]
     const now = desk.ctx.currentTime
     desk.duck('music', 3, secondsOf(phrases) - 0.3)
-    for (const { voice: speaker, at, plan: part } of phrases) {
-      const sound = speak(part, { ...speaker, edge: Math.max(0, Math.min(1, speaker.edge + edge)) }, rate, random)
-      const heard = speaker.through ? telephone(sound, rate) : sound
-      desk.say(heard as Float32Array<ArrayBuffer>, rate, { at: now + at, level: speaker.level + level, pan: speaker.pan ?? 0, room: 0.18 })
-    }
+    phrases.forEach(({ voice: speaker, at, plan: part }, i) => {
+      const say = (): void => {
+        const sound = speak(part, { ...speaker, edge: Math.max(0, Math.min(1, speaker.edge + edge)) }, rate, random)
+        const heard = speaker.through ? telephone(sound, rate) : sound
+        desk.say(heard as Float32Array<ArrayBuffer>, rate, { at: now + at, level: speaker.level + level, pan: speaker.pan ?? 0, room: 0.18 })
+      }
+      if (i) desk.later(now + at, say)
+      else say()
+    })
   }
   return { seconds: secondsOf(phrases), beats: phrases.flatMap(({ at, plan: part }) => part.map((s) => at + s.at)) }
 }

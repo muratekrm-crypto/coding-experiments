@@ -38,7 +38,7 @@ function findClick(buffer: AudioBuffer): number {
 }
 
 /** A volume that knows its own past, so that it can be moved again in the middle of a move, live or offline. */
-export interface Fader {
+interface Fader {
   node: GainNode
   at(time: number): number
   /** Forgets everything planned after `time` and moves from there. */
@@ -46,7 +46,7 @@ export interface Fader {
   /** Adds a move after those already planned. */
   then(value: number, time: number, seconds: number): void
 }
-export function fader(ctx: BaseAudioContext, first: number): Fader {
+function fader(ctx: BaseAudioContext, first: number): Fader {
   const node = ctx.createGain()
   node.gain.value = first
   let points: [time: number, value: number][] = [[-Infinity, first]]
@@ -121,6 +121,10 @@ export interface Desk {
   volume(bus: Bus | 'master', value: number): void
   /** Presses a bus down by so many dB for so many seconds, then lets go in `recover`. */
   duck(bus: Bus, depth: number, seconds: number, recover?: number): void
+  /** Puts off the work for a sound that is not needed before `at`, so that no frame has to do it all. */
+  later(at: number, job: () => void): void
+  /** Does the first piece of work that is needed before `until`. */
+  work(until: number): void
 }
 
 export function desk(ctx: BaseAudioContext, shelf: Shelf, seed = 1): Desk {
@@ -135,6 +139,7 @@ export function desk(ctx: BaseAudioContext, shelf: Shelf, seed = 1): Desk {
 
   const buses = Object.fromEntries((['music', 'effects', 'voices'] as const).map((id) => [id, bus()])) as Record<Bus, ReturnType<typeof bus>>
   const last = new Map<string, Take>()
+  let jobs: { at: number; job: () => void }[] = []
 
   function bus() {
     const dry = ctx.createGain()
@@ -255,6 +260,12 @@ export function desk(ctx: BaseAudioContext, shelf: Shelf, seed = 1): Desk {
       buses[id].pressed = { depth: deepest, until: Math.max(at + seconds, pressed.until) }
       press.to(decibels(-deepest), at, 0.04)
       press.then(1, buses[id].pressed.until, recover)
+    },
+    later(at, job) {
+      jobs = [...jobs, { at, job }].sort((a, b) => a.at - b.at)
+    },
+    work(until) {
+      if (jobs[0] && jobs[0].at < until) jobs.shift()!.job()
     },
   }
 }

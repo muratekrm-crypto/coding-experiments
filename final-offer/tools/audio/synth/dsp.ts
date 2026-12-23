@@ -8,7 +8,6 @@ export type Sound = Float64Array
 
 export const seconds = (time: number): number => Math.round(time * RATE)
 export const silence = (time: number): Sound => new Float64Array(seconds(time))
-export const db = (decibels: number): number => 10 ** (decibels / 20)
 export const cents = (amount: number): number => 2 ** (amount / 1200)
 export const hertz = (midi: number): number => 440 * 2 ** ((midi - 69) / 12)
 
@@ -141,7 +140,7 @@ export function body(modes: Mode[], crowd: { from: number; to: number; count: nu
 }
 
 /** Reads a sound at a moving position: small pitch bends. `position` returns seconds. */
-export function warp(sound: Sound, position: (t: number) => number): Sound {
+function warp(sound: Sound, position: (t: number) => number): Sound {
   return sound.map((_, i) => {
     const at = position(i / RATE) * RATE
     const k = Math.floor(at)
