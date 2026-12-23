@@ -15,6 +15,8 @@ Node 22.18 or newer. Run everything inside this folder.
 | `npm run check` | types, layer rules and all unit tests |
 | `npm test` | tests only |
 | `npm run build` | builds `dist/index.html` and checks it in headless Chromium |
+| `npm run e2e` | the shell in Chromium: reloads, damaged saves, missing storage, settings |
+| `npm run play -- --seed abc` | plays whole runs with mouse and keys and compares picture and core; `shots`, `strip` and `hands` are explained in `docs/app-howto.md` |
 | `npm run sheet -- figures ref` | contact sheets of figures, slides, cards, goods and scenery into `shots/`; `--help` lists everything |
 | `npm run audio` | makes every sound again (needs ffmpeg); `audio:check` measures them, `audio:demo` builds a page to listen to them |
 | `node tools/lines.mjs` | prints every spoken line as a table, to read them all in one go |

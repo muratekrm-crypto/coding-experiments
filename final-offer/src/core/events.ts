@@ -1,4 +1,4 @@
-import type { By, SaleWay, TrickType } from './types.ts'
+import type { By, Memory, SaleWay, TrickType, Visitor } from './types.ts'
 
 /** Where a trick can lie. */
 export type Place = 'hand' | 'pile' | 'discard' | 'gone' | 'pocket'
@@ -79,5 +79,35 @@ export type GameEvent =
   | { e: 'seat'; i: number; cust: string }
   | { e: 'stand'; i: number; cust: string }
   | { e: 'end'; why: 'shop' | 'week' }
+  | WeekEvent
+
+/** What happens between two haggles. */
+export type WeekEvent =
+  /** The shop opens. Coin numbers are now `inflation` times those of Monday; the rents of today's customers, and who the Big Name is. */
+  | { e: 'morning'; day: number; from: number; inflation: number; rents: number[]; big: string }
+  /** People stand at the door. `n` counts how often a favour has brought others. */
+  | { e: 'door'; people: readonly Visitor[]; n: number }
+  /** One of them is called in, the others shrug and go. */
+  | { e: 'called'; i: number; cust: string }
+  /** They remember you, and it does something. */
+  | { e: 'memory'; cust: string; what: Memory }
+  /** Tricks to choose from; ribbons to choose from; the stand is laid out. */
+  | { e: 'offer'; tricks: readonly string[]; n: number }
+  | { e: 'ribbons'; ribbons: readonly string[]; n: number }
+  | { e: 'market'; tricks: readonly string[]; ribbons: readonly string[]; n: number }
+  /** Something of the stand is yours, for so many favours. */
+  | { e: 'bought'; what: 'trick' | 'ribbon' | 'biscuit' | 'stool' | 'forget'; i: number; cost: number }
+  /** The deck changes. `uid` is that of the trick in the deck. */
+  | { e: 'learn'; uid: number; id: string; ribbon: string; by: By }
+  | { e: 'forget'; uid: number; id: string; by: By }
+  | { e: 'tie'; uid: number; id: string; ribbon: string; by: By }
+  | { e: 'also'; uid: number; id: string; type: TrickType; by: By }
+  /** Room for more stools. */
+  | { e: 'room'; from: number; to: number; by: By }
+  /** The shutters come down; a letter lies under the door. */
+  | { e: 'evening'; day: number; letter: string }
+  /** Somebody or something is in the alley; what you did about it. */
+  | { e: 'alley'; id: string }
+  | { e: 'chosen'; id: string; i: number }
 
 export type Emit = (event: GameEvent) => void

@@ -52,6 +52,25 @@ export interface Sheet {
   ink?: number
   /** How dark the dye gathers along the edge: 1 is normal, 0 is flat paint without any skin (eyes, light). */
   edge?: number
+  /** For a figure without light: how light comes into the piece this sheet is part of (`dawn.ts`). */
+  dawn?: Wave[]
+  /** Light goes through it even where a whole figure is black: a glass of tea in dark hands. */
+  lit?: boolean
+  /** Which piece of skin it is cut from. By default the outline decides; the same number keeps clouds and wobble alike in sheets of several sizes. */
+  seed?: number
+}
+
+/** Light that spreads from a point, between two moments of a dawn that goes from 0 to 1. */
+export interface Wave {
+  /** The field it fills; without it, the whole piece. */
+  d?: string
+  from: readonly [number, number]
+  at: number
+  until: number
+  /** Only the holes begin to shine, the hide around them stays black. */
+  holes?: boolean
+  /** Width of its edge, 14 by default. */
+  soft?: number
 }
 
 /** One sheet, or several glued together from back to front. */
@@ -119,6 +138,8 @@ export interface Part {
   travel?: readonly [number, number]
   /** Seconds this part and everything on it lag behind the mood: second figures, animals. */
   late?: number
+  /** Can be pulled out along its own y axis, like a sleeve: how long it is drawn, and how long it is at rest. `rig.stretch` sets the length, and whatever is tied to it goes along. */
+  long?: readonly [drawn: number, rest: number]
 }
 
 export interface FigureDef {
@@ -134,6 +155,10 @@ export interface FigureDef {
   acts?: Record<string, Act>
   /** Breaths per second and depth (1 is normal). */
   breath?: readonly [rate: number, depth: number]
+  /** Moves this many times slower and with less swing than others; what dangles (`loose` near 1) stays as it is. */
+  calm?: number
+  /** Does not hop from place to place but glides, without a footfall. */
+  glides?: boolean
   /** The light does not go through: painted black, without holes, until the view says otherwise. */
   unlit?: boolean
 }

@@ -59,6 +59,9 @@ export const lines: Lines = {
       '“You’re not leaving. You’re just looking at the door.”',
       'She blocks the doorway. “Oh, I’m only standing here.”',
       '“That’s what I said. Nine years ago.”',
+      '“Leaving takes practice. I’ve never managed it.”',
+      '“You haven’t looked at the ceiling yet.”',
+      '“I’ve looked outside. It’s nothing special.”',
     ],
   },
 
@@ -129,6 +132,9 @@ export const lines: Lines = {
       '“It’s for you.” He hands the leaving customer the phone.',
       'He holds up the phone. “BUY IT!” says the phone.',
       '“My wife says you’ll regret it. She’ll see to it.”',
+      '“She wants to know who’s leaving. I’d stay.”',
+      '“She says go, then. I know that voice. Buy it.”',
+      'The telephone clears its throat. The customer stands up straight.',
     ],
   },
 
@@ -155,6 +161,7 @@ export const lines: Lines = {
     low: [
       'He covers half of the number with his thumb. “There.”',
       '“I see your number and I cut it like a baklava.”',
+      '“That’s a nice number. Which half do we keep?”',
     ],
     high: [
       '“Half of that is still a number I’ve never seen.”',
@@ -193,6 +200,9 @@ export const lines: Lines = {
       '“And a half!” he adds, helpfully.',
       '“For me, half off. For them, half on.”',
       '“Don’t forget the other half! There’s always another half!”',
+      'He claps with one hand.',
+      '“That’s only the first half of the price.”',
+      '“No number is whole until there’s a half on it.”',
     ],
   },
 
@@ -219,6 +229,7 @@ export const lines: Lines = {
     low: [
       '“No.” You agree with him. “Then yes,” he says, annoyed.',
       '“Too cheap.” He looks upset that he said it.',
+      '“I’d pay double,” he says, “if you asked for less.”',
     ],
     high: [
       '“That’s not expensive. YOU’RE expensive.”',
@@ -257,6 +268,9 @@ export const lines: Lines = {
       '“I disagree with the carpet. That was farther.”',
       '“No, no. They were MUCH farther away.”',
       '“That wasn’t a step. That was a journey. Don’t argue.”',
+      '“They came from the other end of town. Go on, contradict me.”',
+      '“That’s not how far that is.”',
+      'He measures the carpet again, out of spite.',
     ],
   },
 
@@ -326,6 +340,9 @@ export const lines: Lines = {
       '“Shh. They’re asleep,” he says, asleep.',
       'He yawns. It reaches the customer in four seconds.',
       'He lends them his pillow. He has never done that before.',
+      '“Five more minutes,” he says, for both of them.',
+      'They snore in two voices. He takes the low one.',
+      '“Let them sleep. It’s the best part of shopping.”',
     ],
   },
 
@@ -395,6 +412,9 @@ export const lines: Lines = {
       '“I discovered this shop,” he tells everybody.',
       'He holds up a star. He cut it out himself.',
       '“That is what I call range.”',
+      '“Finally, somebody who reads my reviews.”',
+      '“No notes.” He writes that down.',
+      '“I laughed. I will deny it.”',
     ],
   },
 
@@ -459,6 +479,9 @@ export const lines: Lines = {
       'He bets on the handshake. He bets on both hands.',
       '“Don’t stop now! I’ve got this stool riding on it!”',
       '“Go on! What’s the worst that can happen? I’ve had it.”',
+      '“Double or nothing!” Nobody asked him.',
+      'He can’t look. He looks. He has money on looking.',
+      '“Ha! I was wrong again! Go on!”',
     ],
   },
 
@@ -539,6 +562,9 @@ export const lines: Lines = {
       '“Not that one, my lamb? In here. It’s nice and warm.”',
       'She pats her pocket. Something in it says a price.',
       '“Never throw words away, my lamb. Give them to Auntie.”',
+      '“Don’t swallow that, my lamb. You don’t know where it’s been.”',
+      'Her pocket says thank you. It has your voice.',
+      '“There’s still room beside the doorbell.”',
     ],
   },
 
@@ -594,6 +620,9 @@ export const lines: Lines = {
       '“Business is good,” he says. His feet do not touch the floor.',
       'He shakes the customer’s hand, too. He works here.',
       '“That’s how I started. With one coin.”',
+      '“We did it,” he tells the coin.',
+      'He helps you count the money. “One,” he says. “Done.”',
+      '“Same time tomorrow?” he asks the customer.',
     ],
   },
 
@@ -653,6 +682,9 @@ export const lines: Lines = {
       '“You can stand behind me, if you like,” whispers the plant.',
       '“I kept the door open. Nobody has to look at anybody.”',
       '“I came in once, too,” whispers the plant. “Nothing happened.”',
+      '“Come in a bit. It’s worse in the doorway.”',
+      '“Nobody’s looking,” whispers the plant. Everybody is looking.',
+      '“They don’t bite,” whispers the plant. “I checked.”',
     ],
   },
 
@@ -717,6 +749,9 @@ export const lines: Lines = {
       '“Wait.” She puts in the loupe. “It’s real.”',
       '“For once, the number is not exaggerating.”',
       'She nods. In her trade, that is fireworks.',
+      '“I’ve undervalued you.” It hurts her.',
+      '“Set it in gold. The number, not the goods.”',
+      '“No flaws. I’ve looked for one.”',
     ],
   },
 }

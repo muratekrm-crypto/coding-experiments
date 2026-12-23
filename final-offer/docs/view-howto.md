@@ -86,7 +86,7 @@ A scene that needs the game takes it from outside: `const haggleScene = (game: G
 | `feel` | `shake`, `flash`, `hitStop`, for blows the whole theatre feels |
 | `go`, `open`, `close` | next scene; a scene on top (Esc closes it); away with it |
 | `onGone` | **textures and gradients you create belong here.** `root` does not destroy them. It runs after the transition, when nothing draws them any more |
-| `random`, `settings`, `stage` | cosmetic random numbers; `calm` and `noFlash`; size and sharpness of the screen |
+| `random`, `settings`, `stage` | cosmetic random numbers; `calm`, `noFlash` and `largeText` (labels grow by themselves, so leave them room); size and sharpness of the screen |
 
 Listeners, tags, motions and springs need no cleaning up. `leave()` is for things the context does not know, such as music.
 
@@ -112,7 +112,12 @@ Never make the player wait: `command` is called at once, whatever moves. Hurry w
 - With a `command`, its key works and the hint shows it. Without `press`, a click and the key both arrive at the scene's `command`, so there is one place that handles them.
 - `look({ lit, down, enabled })` is hover and keyboard focus in one. There is no difference, on purpose.
 - `note: () => ({ title, text, picture })` is the paper note: after a short rest, at once with a right click, a long touch or I.
+- `inspect()` takes the place of the note for things with a close up of their own: right click, long touch or I.
+- `command` and `order` may be getters: a card that moves up gets the key of its new place.
+- `pointerOnly` is for a ground that is only there to be pushed or clicked; Tab and the arrows pass over it.
 - `drag({ phase, x, y, dx, dy, own })` starts after 7 pixels; `cancel` must put things back. `enabled = false` greys out and `refuse` answers a press.
+
+The wheel goes to `scroll(pixels)` of the topmost scene that has one. Only what can be seen can be chosen with the arrows, so a scene that scrolls lets the next row peek out and follows `input.byKey` (see `haggle/pile.ts`).
 
 Enter presses what the keyboard has lit; otherwise it means *sold*, then *continue*. Space is *shake*, then *continue*. `command()` returns true if it was of use; if not, the next meaning gets its turn.
 
@@ -134,6 +139,7 @@ One sign for one thing, everywhere: on cards, in bubbles, on tags and seats. A n
 | `tile` `number` `skip` | a piece of the runner · the number they carry · they skip their next move |
 | `bead` `silent` `quick` `once` `grows` | a bead · a silent bead · takes no bead · gone after one use · gets stronger while you hold it |
 | `coin` `multiplied` `falls` `sold` | the price · multiplied · it falls · sold |
+| `sack` `cart` `ship` `palace` `bazaar` `moon` | a million coins, and each a thousand times the one before. `money()` in `view/money.ts` writes them |
 | `rent` `favour` `biscuit` `biscuit-half` | the landlord’s hand · a blue bead · a biscuit · half of one; what something costs is written −[biscuit] or −[biscuit-half] |
 | `glass` `glass-empty` `onlooker` `doubt` `extra` `copy` | what piles up around a haggle |
 | `again` · `price` `charm` `scheme` | one more time · a trick of this kind, each with the edge its cards have |
@@ -165,5 +171,5 @@ engine.errors.list()             // must be empty
 - `stage.setFrame((visible, stage) => Container)` paints what surrounds the stage in windows of another shape.
 - `scenes.transition = ({ from, to, motion, settings }) => Motion` is the change of scene; the focus pull goes here. The new scene takes commands from its first frame.
 - `stage.view.sharpness` is device pixels for one stage pixel; `stage.onResize` tells when it changes. After `stage.onRestore` textures drawn on the graphics card have to be drawn again; those made from a 2D canvas come back alone.
-- `skin.ts` has one plain function per look, cut with the art kit: tag, bead, lantern, `paper(width, height, hangAt, seed)`, `plate({ width, height, cord, seed })` for names, `receipt(width, height, seed)`. The last three are for scenes too: they return a picture without words, painted again by itself when the screen gets sharper. Destroy it like any other child.
+- `skin.ts` has one plain function per look, cut with the art kit: tag, bead, lantern, `paper(width, height, hangAt, seed)`, `plate({ width, height, cord, seed })` for names, `receipt(width, height, seed)`. The last three are for scenes too: they return a picture without words, painted again by itself when the screen gets sharper. Destroy it like any other child. For everything else cut with the art kit there is `hide(art, lit?)`: the piece as it looks in front of the lamp, 0, 0 where the art has it, its texture shared by all who show the same `art` object.
 - `clock.onPause` tells the audio when the tab is hidden.

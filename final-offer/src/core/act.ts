@@ -10,11 +10,16 @@ import { endRun, giveSeat, lose, sell, thank } from './sale.ts'
 import { meet, shake, shakeOn } from './shake.ts'
 import { startHaggle } from './state.ts'
 import type { Action, Haggle, RunState } from './types.ts'
+import { actBetween, isBetween } from './week.ts'
 
 /** Does it, or throws if it is not legal. Changes `run`; whoever wants to look ahead works on a `clone`. */
 export function act(run: RunState, action: Action, emit?: Emit): void {
   if (run.phase === 'end') throw illegal(run, action)
-  if (action.a === 'go') return go(run, action, emit)
+  if (isBetween(run)) {
+    if (!actBetween(run, action, emit)) throw illegal(run, action)
+    return
+  }
+  if (action.a === 'go' && !run.week) return go(run, action, emit)
   if (!run.haggle) throw illegal(run, action)
   const h = plainHand(run, emit)
   const { s } = h

@@ -185,6 +185,6 @@ describe('seasons', () => {
   })
 
   it('and from his stool the Landlord asks 10% less', () => {
-    expect(rentFor(table({ stools: ['landlord'] }).run, 'looker')).toBe(270)
+    expect(rentFor(table({ stools: ['landlord'] }).run, 'looker')).toBe(rentFor(table().run, 'looker') * 0.9)
   })
 })

@@ -107,6 +107,13 @@ const drawings = {
     finger(skin, { bone: [[28, -7, 6.8], [54, -17, 6.8], [74, -15, 6], [86, -3, 4.8]], nail: 'up' }),
     finger(skin, { bone: [[11, 4, 8.8], [35, 12, 8.6], [60, 12, 7.2], [82, 6, 5.4]], nail: 'down' }),
   ],
+  /** This much: thumb and forefinger 20 apart around 90,0. */
+  measure: (skin) => [
+    palmOf(skin, loop('0,-14 18,-19 38,-19 50,-10 52,6 44,20 24,24 8,19 0,14')),
+    ...curled(skin, 17, 8),
+    finger(skin, { bone: [[25, -8, 7], [52, -24, 7.2], [76, -25, 6.2], [92, -15.5, 4.9]], nail: 'up' }),
+    finger(skin, { bone: [[11, 4, 8.8], [38, 17, 8.6], [66, 22, 7.2], [88, 15.5, 5.2]], nail: 'down' }),
+  ],
   /** Around something upright that stands about 62,0 and is drawn before the hand. */
   hold: (skin) => [
     finger(skin, { bone: [[14, -6, 9], [30, -25, 8], [45, -34, 6.8], [59, -38, 5.4]], nail: 'up' }),

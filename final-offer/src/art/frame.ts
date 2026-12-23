@@ -8,7 +8,8 @@ import { drawSlide, slideSize, slideWindow } from './slide.ts'
 import type { Art, Hole, Patch, Row, Sheet, SlideDef } from './types.ts'
 
 export type Rarity = 'C' | 'U' | 'R' | 'S'
-export type CardFace = { type: CardType; rarity: Rarity; slide?: SlideDef } | { junk: true; slide?: SlideDef } | { back: true }
+/** `rows: 2` is a taller strip for a long name. */
+export type CardFace = { type: CardType; rarity: Rarity; rows?: 1 | 2; slide?: SlideDef } | { junk: true; slide?: SlideDef } | { back: true }
 
 /** Card units: draw at any scale, about 150 pixels wide in the hand. */
 export const cardSize = { w: 240, h: 336 }
@@ -17,6 +18,8 @@ export const cardSize = { w: 240, h: 336 }
 export const cardLayout = {
   window: { x: 32, y: 30, w: 176, h: 167.2 },
   name: { x: 120, y: 214, w: 176, h: 26, colour: '#2a1220' },
+  /** The name when it takes two rows. */
+  longName: { x: 120, y: 209, w: 176, h: 40, colour: '#2a1220' },
   effect: { x: 120, y: 273, w: 176, h: 58, colour: '#ffd977' },
   /** The ribbon is threaded through two slits here and hangs over the edge. */
   ribbon: { x: 44, y: 14 },
@@ -126,15 +129,15 @@ const borders: Record<Rarity, Border> = {
 function artOf(face: CardFace): Art {
   if ('back' in face) return back
   if ('junk' in face) return junk
-  const key = `${face.type}${face.rarity}`
-  return (fronts[key] ??= front(face.type, face.rarity))
+  const { type, rarity, rows = 1 } = face
+  return (fronts[`${type}${rarity}${rows}`] ??= front(type, rarity, rows))
 }
 const fronts: Record<string, Art> = {}
 
-function front(type: CardType, rarity: Rarity): Art {
+function front(type: CardType, rarity: Rarity, nameRows: 1 | 2): Art {
   const { rows, holes = [], patches = [] } = borders[rarity]
   const frame: Sheet = { d: `${edged(type)}${windowPath}`, dye: typeDye[type], rows, holes, patches }
-  return [frame, label]
+  return [frame, nameRows === 1 ? label : longLabel]
 }
 
 /** The strip the name is written on, sewn over the lower edge of the window. */
@@ -144,6 +147,12 @@ const label: Sheet = {
   ink: 3.4,
   edge: 0.7,
   holes: [{ x: 33, y: 214, r: 1.8 }, { x: 207, y: 214, r: 1.8 }],
+}
+
+const longLabel: Sheet = {
+  ...label,
+  d: loop('22,188! 70,186 120,185 170,186 218,188! 211,209! 218,231! 170,233 120,234 70,233 22,231! 29,209!'),
+  holes: [{ x: 34, y: 209, r: 1.8 }, { x: 206, y: 209, r: 1.8 }],
 }
 
 const junk: Art = [

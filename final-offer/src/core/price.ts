@@ -55,7 +55,7 @@ export function change(h: Hand, coins: number, mult: number, kind: 'add' | 'mul'
   if (s.coins * s.mult < before * (1 - 1e-12)) {
     s.all.falls++
     s.on.falls++
-    for (const owner of owners(h, 'fell')) owner.rule.fell!(owner, from, to)
+    for (const owner of owners(h, 'fell')) owner.rule.fell!(owner, from, to, h.by)
   }
   if (to !== from) for (const owner of owners(h, 'price')) owner.rule.price!(owner, from, to)
 }

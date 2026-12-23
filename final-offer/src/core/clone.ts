@@ -9,7 +9,7 @@ export function clone(run: RunState): RunState {
     favours: run.favours, biscuits: run.biscuits, deck: run.deck.slice(), nextUid: run.nextUid,
     stools: run.stools.slice(), stoolRoom: run.stoolRoom, guest: run.guest, takings: run.takings,
     sales: run.sales.slice(), mem: copyMem(run.mem), queue: run.queue.slice(),
-    haggle: run.haggle && cloneHaggle(run.haggle), end: run.end,
+    haggle: run.haggle && cloneHaggle(run.haggle), week: run.week && { ...run.week }, end: run.end,
   }
 }
 
@@ -31,7 +31,7 @@ function cloneHaggle(s: Haggle): Haggle {
     held: s.held.slice(), history: s.history.slice(), all: copyTally(s.all), on: copyTally(s.on),
     soft: { now: s.soft.now, goal: s.soft.goal }, looks: s.looks.slice(), grab: s.grab,
     shook: s.shook && { ...s.shook }, last: s.last && { ...s.last }, lastPays: s.lastPays, spent: s.spent,
-    out: s.out, dizzy: s.dizzy, happened: s.happened, result: s.result && { ...s.result },
+    out: s.out, dizzy: s.dizzy, homesFrom: s.homesFrom, happened: s.happened, result: s.result && { ...s.result },
   }
 }
 

@@ -36,6 +36,7 @@ What each of them does, in the words of its line: `proof-tricks.test.ts`, `proof
 - **Choices:** `choose: { of: 2, flipped: 0 }`, then `t.pick[0]` is 0 or 1; `choose: { hand: 2 }` is up to two other tricks of the hand (`min: 1` for "choose a trick"), and `t.pick` holds their uids.
 - **Flipped:** `flip(t)` is what happens instead in a handshake. Without it only the steps of `play` happen; you do not have to do anything for that.
 - **"With this customer …", "on this string …":** put the rule into `rule` and write `play(t) { t.stays() }` or `t.stays('string')`.
+- `t.callPays('pays')` ("this last call pays twice as much") and `t.string('beads')` (one more string at the end) take the name of a number as well, so a Loose Thread doubles them.
 
 ## A customer
 
@@ -74,6 +75,37 @@ What each of them does, in the words of its line: `proof-tricks.test.ts`, `proof
 
 To read: `price`, `tile`, `lastTile`, `onDoorstep`, `canReach`, `beadsLeft`, `hand`, `around('doubt')`, `played('nod')`, `onString`, `history`, `last('PRICE')`, `first`, `types`, `card`, `pick`, `n('add')`, `wouldBe(uid)`; anything else is in `h.s`.
 
+## Between the haggles
+
+Some things are not said at a table. The same `rule` has hooks for them, and there `w` (a `Shop`) speaks instead of `h`: `w.favours(2)`, `w.biscuits(1)`, `w.room()`, `w.learn(id)`, `w.forget(uid)`, `w.tie(uid, ribbon)`, `w.also(uid, type)`, `w.offer(3)`, chance with `w.any(list)`, `w.trick('R')`, `w.ribbon()`, `w.dice(6)`, `w.chance(0.5)`; `w.keep` is the same memory as `h.keep`, `w.run.sales` tells what happened today, and `w.acts()` still comes first.
+
+| The line says | Hook |
+|---|---|
+| you start with two biscuits | `begin` |
+| every morning | `morning` |
+| every evening: 1 favour for each customer who paid the rent | `evening` with `w.run.sales` of today |
+| three people at the door; one more trick to choose from | `door: (n) => n + 1`; `offer: (n) => n + 1` |
+| the rent | `rent` |
+
+**Friends.** `goesWith: ['looker', 'teahouse']` on a customer names regulars and themes that their gift goes really well with, three or four at most: one of the two at the door is often chosen by this, and says whose friend they are. It works in both directions, so a pair needs only one entry. `often: 0.3` is somebody who comes rarely. Goods with `many: true` can be asked for again after they were sold.
+
+**Ribbons** are `RibbonDef`s in `ribbons.ts`; everything in there can turn up in the offer after a Big Name and at the market, as far as the profile has unlocked it. Flags for what is always true (`quick`, `once`, `first`, `all`, `strength: 2`), `play(t)` for what happens after the trick every time, `rule` for what bends its own trick (`times`, `bring`, `broke`), with `h.first` for the first time.
+
+**A shopkeeper** has a `deck`, the signature trick included, and a rule. `themed: true` adds one trick of each sign, any one; `hand`, `stools`, `reach`, `tiles` change the shop. Rıfat in `keepers.ts` is the example: he counts lamps in `h.keep` and puts them out in the `morning`.
+
+**An encounter** has exactly two choices, both of them good for somebody:
+
+```ts
+{ id: 'pigeon', name: 'The Pigeon With a Letter', text: '…', until: 2,
+  choices: [
+    { line: 'Read it', text: 'Tomorrow you choose from three people at the door. …', rule: { door: (n) => n + 1 } },
+    { line: 'Send it on', text: '2 favours.', do(w) { w.favours(2) } } ] }
+```
+
+`do` happens at once. `rule` is in force all of the next day, at the table (`h`) and around it (`w`), and is gone the morning after; "once tomorrow" is a flag in `keep`. Whatever promises something for tomorrow has `until: 2`, because nobody haggles on Thursday night. `cost` is in favours, `pick: 2` asks for tricks of the deck, `fits(card, nth)` says which ones, `may(run)` whether the choice is there at all. `do` gets the picked tricks: `do(w, [card]) { w.forget(card!.uid) }`. `w.offer(3)` puts tricks on the table to choose one from.
+
+**A letter** has its `day` and names the neighbour who closes that evening, and the shop.
+
 ## Which hook for which line
 
 | The line says | Hook |
@@ -94,7 +126,9 @@ To read: `price`, `tile`, `lastTile`, `onDoorstep`, `canReach`, `beadsLeft`, `ha
 | cannot walk out; comes home through the wall | `leave`: `true` stays, a tile number puts them there, `false` lets them go |
 | a homecoming counts farther, twice, pays 0.5 more, nothing | `bring` |
 | when they come home | `home` (with the types of the trick that did it) |
-| when the price passes something; falls | `price`; `fell` |
+| when the price passes something; falls | `price`; `fell` (its last argument says whose doing it was: `trick:loss`) |
+| what the tricks in the pile or the hand count as | `h.typesOf(uid)`, with `h.s.pile`, `h.s.hand` |
+| the price cannot pass this | `h.cap(…)` in `setup` or `start`; it also holds in handshakes, in their odds and at the door |
 | on bead 6; a silent bead | `bead` (counts through the haggle); `silent` |
 | sleeps through a move; after a move; one more string | `move`: `true` strikes it down; `moved`; `stringEnd` with `h.string(2)` |
 | what you draw; what is gone | `drawn`; `gone` |
@@ -126,11 +160,9 @@ To read: `price`, `tile`, `lastTile`, `onDoorstep`, `canReach`, `beadsLeft`, `ha
 - `t.again(2)`: this trick happens two more times, in the same way. `h.wouldBe(uid)`: price, tile and `out` if a trick happened now, tried on a copy.
 - `t.last()` is the trick before this one, never a repeater. `t.repeat(t.last(), { strength: 0.5 })`, `{ noBack: true }`.
 
-## What the table does not know
-
-Lines about the week have no hook here: who comes when and with what goods, presents between customers, the evening and its favours, what a shopkeeper starts with, the alley, Friday. They belong to whoever builds the week. The two sides meet in `newRun`, `h.keep`, `h.favours` and the hook `over`.
-
 ## Tests
+
+For everything between the haggles there is a small bazaar in `tests/core/fixtures/week.ts`: `until(week({ seasons: ['gentle'] }), 'alley', 0)` stands in Monday's alley, `told(run, action)` returns the events. `tests/content/week.test.ts` plays 200 weeks with everything that is written, by itself.
 
 `tests/kit.ts` lays a table exactly as you say; nothing that you do not mention gets in the way.
 

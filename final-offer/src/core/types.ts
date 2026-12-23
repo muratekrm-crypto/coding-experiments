@@ -110,6 +110,8 @@ export interface Shook {
   /** Added to the pay of every shake from the next one on (0.1 is 10% more), and what will be added after this one. */
   more: number
   later: number
+  /** For the receipt book: how likely each shake was to break the grip. Replaced, never changed. */
+  risks: readonly number[]
 }
 
 /** The customer is walking away. */
@@ -207,6 +209,8 @@ export interface Haggle {
   /** They are out of the door; the last call follows. */
   out: boolean
   dizzy: boolean
+  /** For the receipt book: homecomings by the tile whose number they brought; those without a number are at 0. Replaced, never changed. */
+  homesFrom: readonly number[]
   /** Tricks that happened in this action. */
   happened: number
   result: Result | null
@@ -237,6 +241,19 @@ export interface Sale extends Result {
   homes: number
   shakes: number
   risky: number
+  /** How often each trick was played, by id. */
+  tricks: Readonly<Record<string, number>>
+  /** Homecomings by the tile whose number they brought; those without a number are at 0. */
+  homesFrom: readonly number[]
+  /** How likely each shake was to break the grip: 0 for those nobody can lose. */
+  risks: readonly number[]
+  /** How they walked away before the end, and the price at that moment; empty and 0 if they never did. */
+  left: '' | 'door' | 'grip'
+  asked: number
+  /** Tricks flipped to call them back. */
+  flips: number
+  /** They sat down on one of your stools. */
+  seated: boolean
 }
 
 export type RunPhase =
@@ -244,6 +261,7 @@ export type RunPhase =
   | 'haggle'
   /** Somebody wants to stay, and all stools are taken. */
   | 'seat'
+  | WeekPhase
   | 'end'
 
 export interface RunState {
@@ -276,6 +294,8 @@ export interface RunState {
   /** The customers who are still to come, until the week chooses them. */
   queue: Meeting[]
   haggle: Haggle | null
+  /** Everything between the haggles; null for a run that is only a list of customers. */
+  week: Week | null
   /** Why the run ended. */
   end: '' | 'shop' | 'week'
 }
@@ -323,3 +343,118 @@ export type Action =
   | { a: 'thank' }
   /** A favour deals it again: a new hand, or another flip. */
   | { a: 'again' }
+  // The week between the haggles. `go` opens the shop, closes the evening, and leaves the market.
+  /** Call in who stands there. */
+  | { a: 'door'; i: number }
+  /** Take one of the tricks that stand there. */
+  | { a: 'learn'; i: number }
+  /** Tie one of the ribbons to a trick of the deck. */
+  | { a: 'tie'; i: number; uid: number }
+  /** None of these, but a favour. */
+  | { a: 'skip' }
+  | { a: 'buy'; what: 'trick'; i: number }
+  | { a: 'buy'; what: 'ribbon'; i: number; uid: number }
+  | { a: 'buy'; what: 'biscuit' }
+  | { a: 'buy'; what: 'stool' }
+  /** The man at the market takes a trick out of your deck. */
+  | { a: 'forget'; uid: number }
+  /** One of the two things to do in the alley; `pick` are the tricks of the deck it asks for. */
+  | { a: 'alley'; i: number; pick?: readonly number[] }
+
+export type WeekPhase =
+  /** The shop opens: today's three rents, who the Big Name is. */
+  | 'morning'
+  /** People at the door, one of them comes in. */
+  | 'door'
+  /** One of some tricks, or a favour. */
+  | 'offer'
+  /** One of some ribbons and the trick it is tied to, or a favour. */
+  | 'ribbon'
+  /** The shutters come down: a letter, a neighbour who leaves. */
+  | 'evening'
+  | 'market'
+  | 'alley'
+
+/** How somebody remembers the last time you met, in any run (content.md 2.4). */
+export type Memory = 'dear' | 'cheap' | 'left' | 'family'
+
+/** Somebody at the door. */
+export interface Visitor extends Meeting {
+  /** They came because their gift goes with a regular (`cust:looker`) or with one of the signs over the street (`theme:teahouse`). */
+  friend: By | ''
+  memory: Memory | ''
+}
+
+/**
+ * What happens between the haggles. Lists in here are never changed in place, only replaced: copies of a run share them.
+ */
+export interface Week {
+  /** Known since before the run: who remembers what, and the ribbons that can turn up. */
+  readonly memory: Readonly<Record<string, Memory>>
+  readonly known: readonly string[]
+  /** The week is won after the night of this day; 0 is Monday. */
+  readonly lastDay: number
+  /** Who comes first of all; null once they are in, or if nobody was asked to. */
+  first: FirstMeeting | null
+  /** Everybody who has stood at your door. */
+  seen: readonly string[]
+  /** Today's Big Name; empty if there is none. */
+  big: string
+  /** Who stands at the door. The one who was called in is in `haggle`. */
+  door: readonly Visitor[]
+  /** Tricks to choose from, in phase `offer`. */
+  tricks: readonly string[]
+  /** Ribbons to choose from, in phase `ribbon`. */
+  ribbons: readonly string[]
+  stand: Stand | null
+  /** Tonight's letter and encounter; empty if there is none. */
+  letter: string
+  alley: string
+  /** Favours spent on what is on the table now: the next one costs 2^spent. */
+  spent: number
+  /** From the evening until the next morning. */
+  night: boolean
+  /** Encounters that change today, and those that will change tomorrow: `alley:pigeon:0`. */
+  today: readonly By[]
+  tomorrow: readonly By[]
+  /** Everything that has happened in the alley, and every letter. */
+  nights: readonly string[]
+  letters: readonly string[]
+  /** Tricks by id, in order. */
+  learned: readonly string[]
+  forgotten: readonly string[]
+  /** Biscuits bought in this run, and whether the stool was. */
+  biscuits: number
+  stool: boolean
+}
+
+/** The night market. A place where something was sold is empty. */
+export interface Stand {
+  readonly tricks: readonly string[]
+  readonly ribbons: readonly string[]
+  /** Tricks forgotten tonight. */
+  readonly forgot: number
+}
+
+/** Somebody who comes first of all, and alone. `pile` are the first tricks you draw, in this order; the rest is shuffled. */
+export interface FirstMeeting extends Meeting {
+  pile?: readonly string[]
+}
+
+/** What a run begins with. Together with the list of actions it is the whole run. */
+export interface WeekSetup {
+  seed: number
+  keeper: string
+  /** The four signs over the street. */
+  themes: string[]
+  /** Every season rule that is in force. */
+  seasons?: string[]
+  /** Instead of the shopkeeper's own deck. */
+  deck?: RunSetup['deck']
+  memory?: Record<string, Memory>
+  /** Ribbons that can turn up; all of them if nothing is said. */
+  ribbons?: string[]
+  first?: FirstMeeting
+  /** A shorter week: 1 is only Monday. */
+  days?: number
+}

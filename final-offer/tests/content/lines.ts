@@ -57,7 +57,8 @@ function longest(speaker: string, line: string): number {
   return spoken && done ? 16 : 12
 }
 
-function checkSpeaker(lines: Lines, speaker: string, wanted: Counts): void {
+/** Checks that a speaker has exactly these occasions, each with enough lines. */
+export function checkSpeaker(lines: Lines, speaker: string, wanted: Counts): void {
   const occasions = lines[speaker] ?? {}
   it('has the occasions it needs and no others', () => {
     expect(Object.keys(occasions).sort()).toEqual(Object.keys(wanted).sort())

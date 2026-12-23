@@ -63,7 +63,7 @@ Starting deck (12): Special Price ×4, Silly Price ×2, Pour Tea ×3, Sit, Sit! 
 | go | Fine. Go. | SCHEME | C | Quick. 3 back. |
 | holding | I Am Holding the Door | PRICE | C | +40. On tile 4 or 5: +120 instead, and they wait one more trick. |
 | halfway | Halfway Back | CHARM | C | They come half the way home, rounded up. |
-| slam | Slam the Counter | PRICE | C | +50. 2 back. If they land on the doorstep, they cannot leave on this string. |
+| slam | Slam the Counter | PRICE | C | +50. 2 back. They cannot leave on this string. |
 | run | Run After Them | CHARM | C | Home. Takes every bead left on this string. |
 | goodbye | Long Goodbye | SCHEME | U | On the doorstep: ×1.6. Then 1 closer. |
 | remember | I Will Remember You | SCHEME | U | Quick. The next homecoming counts one tile farther (past the doorstep: ×3, ×4 …). |
@@ -237,13 +237,13 @@ Every customer has a **first tile** (0 unless noted: Miss Just-Looking 3, the Cr
 | 1 | looker | **Miss Just-Looking** | Mon | Every move: 1 back. | Bring her home 2 times. | The first time each customer would walk out, they stop on the doorstep. |
 | 2 | phone | **The Man on the Phone** | Mon | His wife's orders take turns: "Come home!" 3 back. "Fine, buy it!" 2 closer. | Get him to the doorstep once. | Whenever a customer reaches the doorstep: ×1.2. |
 | 3 | half | **Mr. Half-Price** | Mon | Your PRICE tricks bring half the coins. Every move he walks half the way back to you, rounded up. | Lower the price yourself once. | Your PRICE tricks add half as much again. |
-| 4 | contra | **The Contrarian** | Mon | After every move he changes direction: closer means back, back means closer. | Bring him home with a PRICE trick. | The first homecoming with each customer counts one tile farther. |
+| 4 | contra | **The Contrarian** | Mon | After every move he changes direction: closer means back, back means closer. | Bring him home with a PRICE trick. | The first number each customer brings home counts one tile farther. |
 | 5 | napper | **The Napper** | Mon | Sleeps through two moves; on the third he wakes with a jump: 4 back. | Take his hand before he ever wakes. | Every customer sleeps through their first move. |
 | 6 | critic | **The Critic** | Mon | If your last two tricks were the same type: 2 back. If not: 1 closer. | PRICE, CHARM and SCHEME on one string. | Whenever your last three tricks are three different types: ×1.2. |
 | 7 | gambler | **The Gambler** | Mon | Flips the top trick of your pile: PRICE ×1.3, CHARM 2 closer, SCHEME 2 back. | Hold 2 risky shakes. | Every risky shake pays 15% more. |
-| 8 | auntie | **Auntie Pockets** | Mon | Every move she pockets the trick on the left of your hand, and it works on her: she takes its steps (nothing else in it happens). When she comes home she has to empty her pockets: everything is back in your hand. | Let her pocket 3. | Tricks you swallow for free go into her pocket until the customer is gone, and you may swallow 2 for free on every string. |
-| 9 | kid | **The Kid With One Coin** | Mon | He has one coin, and that is the price, so he can never pay the rent: the landlord looks at him, looks at the biscuit, and gives it to him. Every homecoming and every risky shake is worth a favour. | Sell to him. | After every sale: 1 favour. |
-| 10 | shy | **The Shy One** | Mon | Starts on the doorstep, behind a plant. PRICE tricks push 1 step more. Every move: 1 closer. | After the first homecoming, never past tile 3 again. | Customers start on tile 2. |
+| 8 | auntie | **Auntie Pockets** | Mon | Every move she pockets the trick on the left of your hand, and it works on her: she takes its steps (nothing else in it happens). When she comes home she has to empty her pockets: everything is back in your hand (in a handshake: in the pile). | Let her pocket 3. | Tricks you swallow for free go into her pocket until the customer is gone, and you may swallow 2 for free on every string. |
+| 9 | kid | **The Kid With One Coin** | Mon | He has one coin, and that is the price, so he can never pay the rent: the landlord looks at him, looks at the biscuit, and wants nothing: no rent, no biscuit. Every number he brings home and every risky shake is worth a favour. | Sell to him. | After every sale: 1 favour. |
+| 10 | shy | **The Shy One** | Mon | Starts on the doorstep, behind a plant. PRICE tricks push 1 step more. Every move: 1 closer. | Bring him home; from then until you take his hand, never past tile 3. | Customers start on tile 2. |
 | 11 | poet | **The Poet** | Tue | Two tricks in a row of the same type rhyme: ×1.1. A string without a rhyme: 2 back. | Three of one type in a row. | Two tricks in a row of the same type: +8%. |
 | 12 | parrot | **The Lady With the Parrot** | Tue | The parrot repeats your last trick. | Let the parrot bring her home. | With every customer, the parrot repeats the last trick of the first string. |
 | 13 | strong | **The Strong Man** | Tue | You can take his hand up to tile 4, but he does not let go: 3 risky shakes before you may say "Sold". Every move: 1 back. | Hold all 3. | You can reach one tile farther. |
@@ -265,11 +265,25 @@ Every customer has a **first tile** (0 unless noted: Miss Just-Looking 3, the Cr
 | 29 | ghost | **The Ghost** | Thu | CHARM tricks go through him. So do walls: a step past the doorstep brings him home. Every move: 1 back. | Send him through the wall 2 times. | Once a day, a customer who walks out comes home through the wall. |
 | 30 | rival | **The Rival in a Moustache** | Thu | He is a shopkeeper too. Every move he undoes what your last trick did to the price. | Twice, leave him nothing to undo. | Trick rewards show 1 more to choose from. |
 
+**Friends.** Whose gift goes with what (`goesWith` in the data): one of the two at the door is often chosen by this, and comes as a *friend of* that regular or that shop sign. It works in both directions.
+
+| Customer | goes with |
+|---|---|
+| Miss Just-Looking | the Man on the Phone; Doorstep |
+| The Man on the Phone | Miss Just-Looking; Doorstep |
+| Mr. Half-Price | The Crowd, The Cousin |
+| The Contrarian | the Shy One; Doorstep, Throw It In |
+| The Napper | Tea House, Long Silence |
+| The Critic | Patter |
+| The Gambler | The Grip |
+| Auntie Pockets | Patter, Long Silence |
+| The Shy One | the Contrarian; Throw It In |
+
 ### 2.2 Big Names (8): the third customer of Monday to Thursday
 
 | # | id | Big Name | Habit | Soft spot | Gift |
 |---|---|---|---|---|---|
-| 31 | carat | **Madam Carat, Appraiser** | Names a ceiling the price cannot pass (at first 3 times the worth). Every homecoming triples it. Every move: 1 back. | Touch the ceiling 2 times. | The first time each day a price passes 20 times its worth: ×1.5. |
+| 31 | carat | **Madam Carat, Appraiser** | Names a ceiling the price cannot pass (at first 3 times the worth). Every homecoming doubles it, before the price is multiplied. Every move: 1 back. | Touch the ceiling 3 times. | The first time each day a price passes 20 times its worth: ×1.5. |
 | 32 | envoy | **The Ambassador and the Interpreter** | Your tricks have to be translated: each one works when you play the next. The last one of a string works on the move. | Bring them home 2 times. | The last trick of every string happens again at half strength. |
 | 33 | matriarch | **The Matriarch** | Every CHARM trick you play, she answers: Another Plate goes into your pile. Every move: 2 back unless you ate on that string. | Eat 3 plates. | Every customer starts with 2 extras, "for the road". |
 | 34 | round | **The Man of Round Numbers** | Every move he rounds the price to its first digit (1,376 becomes 1,000; 1,600 becomes 2,000). | Have him round up 2 times. | Every sale is rounded up to its first digit. |
@@ -305,10 +319,10 @@ Seven per day, Monday to Thursday. Worth is Monday's money; inflation does the r
 | Day | id | Goods | Worth | Twist |
 |---|---|---|---|---|
 | Mon | lamp | **Brass Lamp** | 60 | none |
-| Mon | pot | **Copper Coffee Pot** | 90 | your first CHARM trick is Quick |
+| Mon | pot | **Copper Coffee Pot** | 90 | your first CHARM trick that would take a bead is Quick |
 | Mon | bowl | **Very Plain Bowl** | 110 | none; it really is very plain |
-| Mon | pillow | **Feather Pillow** | 80 | steps back of 3 or more are 1 shorter |
-| Mon | spoon | **Silver Spoon, One of Six** | 70 | sell it, and the next one you meet in this run is worth twice as much |
+| Mon | pillow | **Feather Pillow** | 80 | steps back of 2 or more are 1 shorter |
+| Mon | spoon | **Silver Spoon, One of Six** | 70 | sell it, and the next one you meet in this run is worth twice as much (the only goods that come back after they were sold) |
 | Mon | backgammon | **Backgammon Set** | 90 | every risky shake rolls two dice; doubles pay twice as much |
 | Mon | slippers | **Woollen Slippers** | 60 | the first step closer on each string is 1 longer |
 | Tue | mirror | **Tall Mirror** | 100 | the first trick of the second string happens one more time |

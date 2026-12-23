@@ -15,7 +15,7 @@ export function generator(seed: number): (n: number) => number {
 export const oneOf = <T>(list: readonly T[], roll: (n: number) => number): T => list[roll(list.length)]!
 
 /** A run with any customers, goods, regulars, shopkeeper, seasons and deck that the content has: three haggles in a row. */
-export function anyRun(seed: number, content: Required<Omit<Content, 'keepers'>> & Pick<Content, 'keepers'>): RunState {
+export function anyRun(seed: number, content: Required<Pick<Content, 'tricks' | 'customers' | 'goods' | 'ribbons' | 'seasons'>> & Pick<Content, 'keepers'>): RunState {
   const roll = generator(seed)
   const [tricks, customers, goods, ribbons, keepers, seasons] =
     [content.tricks, content.customers, content.goods, content.ribbons, content.keepers ?? {}, content.seasons].map((area) => Object.keys(area))
