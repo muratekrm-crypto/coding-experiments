@@ -19,6 +19,8 @@ The private page runs in a sandboxed frame with a strict content policy. *Tried*
 | Told, works | what is stored belongs to one viewer and survives a new version, but storage may be missing |
 | Told, refused | any other host; `alert`, `confirm`, `prompt`, printing; downloads; reading the clipboard; frames of other sites; service workers; `window.open` for most viewers |
 
+A second rehearsal on the same day, with the lit corner as a whole page (13 MB, 65 files): it starts, all files are found, no other error, but the emulation ran *without WebGL*, so it can't show a 3D picture. What it proves is everything except the picture. The picture is checked in our own browser from a sub-folder, and by the owner on the real page.
+
 A real browser may still refuse mouse lock, full screen or copying. So: every dialog is drawn by the game, a save is exported by copying text (shown selected when copying is refused), nothing depends on mouse lock, and nothing is loaded from outside.
 
 Served file types that we use: html, js, css, json, svg, png, jpg, webp, woff2, wasm, mp3, wav. At most 256 files and 64 MB in one go, 32 MB for one file.
@@ -28,7 +30,7 @@ Served file types that we use: html, js, css, json, svg, png, jpg, webp, woff2, 
 ## Before a build goes out
 
 1. `npm run check`, then the plays of the milestone against `dist/` from a sub-folder.
-2. `dist/` in the emulated viewer (the lead has a tool for it): the mark `ready` is there, the page draws, no error, first click gives sound. A plain page also gets the mark `fallback-reveal`; that alone is no fault, a missing `ready` is.
+2. `dist/` in the emulated viewer (the lead has a tool for it): the mark `ready` is there, no error except that WebGL is missing, and the game says that politely on paper instead of staying black; first click gives sound. A plain page also gets the mark `fallback-reveal`; that alone is no fault, a missing `ready` is.
 3. Total size and size of the first load, against design section 15.
 4. Read `dist/index.html`: title, `claude:search` description, no names of real people or firms.
 5. Publish all files of `dist/`; when replacing, remove files that no longer exist. Same link every time (it is in `plan.md`).
