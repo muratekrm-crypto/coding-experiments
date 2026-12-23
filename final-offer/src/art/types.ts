@@ -123,8 +123,8 @@ export interface Part {
   travel?: readonly [number, number]
   /** Seconds this part and everything on it lag behind the mood: second figures, animals. */
   late?: number
-  /** Can be pulled out along its own y axis, like a sleeve: how long it is drawn. `rig.stretch` sets the length, and whatever is tied to it goes along. */
-  long?: number
+  /** Can be pulled out along its own y axis, like a sleeve: how long it is drawn, and how long it is at rest. `rig.stretch` sets the length, and whatever is tied to it goes along. */
+  long?: readonly [drawn: number, rest: number]
 }
 
 export interface FigureDef {

@@ -37,7 +37,7 @@ const bead: Sheet = { d: oval(0, 6, 7.5), dye: 'turquoise', ink: 3 }
 const skirt: Record<string, Sheet> = {
   hang: { d: loop('-27,-12! 24,-12! 28,24 33,70 40,126! 8,131 -30,133 -66,137! -56,104 -40,58 -32,20'), dye: 'indigo' },
   stoop: { d: loop('-27,-12! 24,-12! 40,14 54,44 56,104! 20,100 -30,100 -66,112! -56,80 -42,44 -34,16'), dye: 'indigo' },
-  lap: { d: loop('-27,-12! 24,-12! 32,16 54,20 70,30 76,48 79,92! 60,95 46,92! 46,64 36,56! 8,55 -10,57! -16,84 -20,113! -52,117 -84,115! -72,78 -48,44 -34,16'), dye: 'indigo' },
+  lap: { d: loop('-27,-12! 24,-12! 32,16 54,19 71,28 78,46 80,94! 62,98 45,94! 45,66 36,57! 8,55 -22,57! -30,82 -34,112! -50,116 -70,113! -64,80 -48,44 -34,16'), dye: 'indigo' },
 }
 const body: Sheet = {
   d: loop('-28,14! -32,-14 -37,-46 -35,-72 -24,-92 -8,-101! 10,-100! 19,-90 24,-66 27,-36 25,14!'),
@@ -63,7 +63,7 @@ const section: Sheet = { d: loop('-13,-9! 12,-9! 13,40 12.5,80 13,129! -13,129! 
 const longArm: Part[] = [
   { id: 'handL', on: `long${lengths}`, at: [0, 120], art: handPieces(skin, 0.4), show: '', loose: 0.4 },
   ...Array.from({ length: lengths }, (_, i): Part => ({
-    id: `long${i + 1}`, on: i ? `long${i}` : 'body', at: i ? [0, 120] : [9, -78], art: { sleeve: section }, show: '', long: 120, loose: 0.3,
+    id: `long${i + 1}`, on: i ? `long${i}` : 'body', at: i ? [0, 120] : [9, -78], art: { sleeve: section }, show: '', long: [120, 22], loose: 0.3,
   })).reverse(),
 ]
 
@@ -85,7 +85,7 @@ const leg: Record<string, Sheet[]> = {
 }
 
 /** Tea, and the only thing in these hands that has ever had a colour. */
-const glass: Record<string, Sheet[]> = { tea: placed(bareGlass(-62), { x: 0, y: 14, size: 0.4 }).map((s) => ({ ...s, lit: true })) }
+const glass: Record<string, Sheet[]> = { tea: placed(bareGlass(-62), { x: 0, y: 14, size: 0.52 }).map((s) => ({ ...s, lit: true })) }
 
 const parts: Part[] = [
   { id: 'trunk', at: [0, 0] },
@@ -157,11 +157,11 @@ const offer: Pose = {
 
 /** The purse lies in one hand, the other one is at the clasp. */
 const purseUp: Pose = {
-  turn: { stand: 0, body: 4, head: 9, hat: 0, armA: -20, foreA: -66, handA: 2, armB: -44, foreB: -68, handB: 34 },
-  show: { handA: 'open', handB: 'pinch', purse: 'held' },
+  turn: { stand: 0, body: 4, head: 9, hat: 0, armA: -14, foreA: -70, handA: 2, armB: -4, foreB: -40, handB: 10 },
+  show: { handA: 'open', handB: 'open', purse: 'held' },
 }
-const purseOpen = over(purseUp, { turn: { body: 5, head: 12, armB: -34, foreB: -100, handB: 10 }, show: { handB: 'pinch', purse: 'open' } })
-const purseLook = over(purseOpen, { turn: { body: 11, head: 25, hat: 4, armB: -10, foreB: -70, handB: 30 }, move: { head: [5, 2] }, show: { handB: 'open' } })
+const purseOpen = over(purseUp, { turn: { body: 5, head: 12, armB: -46, foreB: -84, handB: 30 }, show: { handB: 'pinch', purse: 'open' } })
+const purseLook = over(purseOpen, { turn: { body: 11, head: 25, hat: 4, armB: -4, foreB: -62, handB: 24 }, move: { head: [5, 2] }, show: { handB: 'open' } })
 
 const buttoning: Pose = {
   turn: { stand: 0, body: -2, head: -11, hat: 2, armA: -8, foreA: -128, handA: -14, armB: -18, foreB: -122, handB: -14 },
@@ -169,7 +169,7 @@ const buttoning: Pose = {
 }
 const buttoned = over(moods.curious, { turn: { body: 0, head: 8, hat: 3 }, show: { collar: 'shut' } })
 
-/** Seated on something 66 high, whose middle is 34 behind the feet. */
+/** Seated on something 66 high, whose middle is 52 behind the feet. */
 const stoop = (x: number, y: number, look: Pose = {}): Pose => over({
   turn: { stand: 0, body: 13, head: 8, hat: -2, skirt: 0, armA: 38, foreA: -12, handA: 10, armB: -26, foreB: -52, handB: 20 },
   move: { trunk: [x, y] }, show: { skirt: y > 12 ? 'stoop' : 'hang', legA: y > 12 ? 'bent' : 'flat', legB: y > 12 ? 'bent' : 'flat', handA: 'open', handB: 'open', purse: '', bag: 'shut' },
@@ -177,19 +177,19 @@ const stoop = (x: number, y: number, look: Pose = {}): Pose => over({
 const back: Pose = { turn: { cord: 0 }, move: { cord: [176, 0] }, show: { head: 'back', hat: 'back', jaw: '', brow: '' } }
 const seated: Pose = {
   turn: { stand: 0, body: -1, head: 3, hat: 0, skirt: 0, armA: -4, foreA: -46, handA: 8, armB: -14, foreB: -40, handB: 10 },
-  move: { trunk: [-34, 36] }, show: { skirt: 'lap', legA: 'bent', legB: 'bent', handA: 'cover', handB: 'cover', purse: '', bag: '' },
+  move: { trunk: [-50, 36], legA: [20, 0] }, show: { skirt: 'lap', legA: 'bent', legB: 'bent', handA: 'cover', handB: 'cover', purse: '', bag: '' },
 }
 const tea = over(seated, {
-  turn: { body: 3, head: 9, hat: -3, armA: -4, foreA: -102, handA: 0, armB: -4, foreB: -100, handB: -2 }, show: { handA: 'hold', handB: 'hold', glass: 'tea' },
+  turn: { body: 3, head: 9, hat: -3, armA: 2, foreA: -108, handA: 2, armB: -2, foreB: -100, handB: 4 }, show: { handA: 'hold', handB: 'hold', glass: 'tea' },
 })
-const sip = over(tea, { turn: { body: 0, head: -9, hat: -8, armA: -34, foreA: -106, armB: -34, foreB: -104 } })
+const sip = over(tea, { turn: { body: 0, head: -9, hat: -8, armA: -14, foreA: -130, armB: -18, foreB: -120, handA: 26, handB: 20 } })
 const untying = over(tea, { turn: { body: -1, head: -6, hat: -4, armB: -18, foreB: -122, handB: -14 }, show: { handB: 'pinch' } })
 
 // Called back, with the door in front of them and the shop behind.
 const halted = over(moods.curious, { turn: { body: -1, head: -3, hat: -2, armA: 6, foreA: -40, armB: 0, foreB: -34 }, move: { head: [0, 2] }, show: { collar: 'shut' } })
 const glance = over(over(halted, back), { turn: { body: -2, head: 2 } })
 /** “Me?” */
-const me = over(glance, { turn: { body: -3, head: -3, hat: 4, armB: -16, foreB: -128, handB: 24 }, show: { handB: 'heart' } })
+const me = over(buttoned, { turn: { body: -2, head: -3, hat: -7, armA: 6, foreA: -40, armB: -66, foreB: -146, handB: -10 }, show: { handB: 'heart' } })
 
 export const stances = { offer, purseUp, purseOpen, purseLook, buttoning, buttoned, halted, glance, me, seated, tea, sip, untying } satisfies Record<string, Pose>
 
@@ -207,11 +207,37 @@ const acts: Record<string, Act> = {
     length: 4,
     beats: [
       { at: 0, pose: stoop(0, 0, over(back, { turn: { body: 2, head: -8, armA: 20 } })) },
-      { at: 0.8, pose: stoop(-8, 7) }, { at: 1.2, pose: stoop(-14, 14) }, { at: 1.55, pose: stoop(-22, 22) }, { at: 1.85, pose: stoop(-29, 29, { turn: { head: 2, hat: -6 } }) },
+      { at: 0.8, pose: stoop(-12, 7) }, { at: 1.2, pose: stoop(-22, 14) }, { at: 1.55, pose: stoop(-34, 22) }, { at: 1.85, pose: stoop(-43, 29, { turn: { head: 2, hat: -6 } }) },
       { at: 2.6, pose: over(seated, { turn: { body: 6 } }), push: { cord: -80 } }, { at: 3, pose: seated },
     ],
   },
-  call: { length: 3.4, beats: [{ at: 0, pose: halted, push: { cord: -420, skirt: 90, body: 40 } }, { at: 1.3, pose: glance }, { at: 2.1, pose: me }] },
+  /** Pays at once, whatever it costs. */
+  own: {
+    length: 2.7,
+    beats: [
+      { at: 0, pose: purseUp }, { at: 0.35, pose: over(purseOpen, { turn: { head: 16 } }) },
+      { at: 1, pose: over(moods.tempted, { turn: { hat: -3 }, show: { handB: 'pinch' } }) }, { at: 1.75, pose: over(moods.tempted, { turn: { hat: -8 }, show: { handB: 'open' } }) }, { at: 2.1, pose: moods.curious },
+    ],
+  },
+  call: { length: 3.4, beats: [{ at: 0, pose: halted, push: { cord: -420, skirt: 90, body: 40 } }, { at: 1.5, pose: glance }] },
+
+  // What everybody does, done so that nobody is disturbed by it.
+  hop: { length: 0.8, beats: [{ at: 0, pose: { move: { trunk: [0, -7] }, show: { legA: 'toes', legB: 'toes' } }, push: { cord: 160 } }, { at: 0.35, pose: {}, push: { cord: -200, skirt: -40 } }] },
+  nod: { length: 0.95, beats: [{ at: 0, pose: { turn: { head: 13, body: 4 } }, push: { cord: 90 } }, { at: 0.5, pose: {} }] },
+  shake: { length: 1, beats: [{ at: 0, pose: { turn: { head: -2, hat: 3 } }, push: { cord: -160 } }, { at: 0.3, pose: { turn: { head: 6, hat: -1 } }, push: { cord: 220 } }, { at: 0.6, pose: {} }] },
+  gasp: { length: 1.3, beats: [{ at: 0, mood: 'shocked', push: { hat: -40, cord: -260 } }] },
+  lean: { length: 1.1, beats: [{ at: 0, pose: { turn: { stand: 2, body: 8, head: 6, hat: -6 } } }] },
+  shrug: { length: 1.1, beats: [{ at: 0, pose: { turn: { body: -1, head: 2, armB: -20, foreB: -76, handB: 10 }, move: { head: [0, 7], armA: [0, -4], armB: [0, -4] }, show: { handB: 'open' } } }] },
+  shout: { length: 1, beats: [{ at: 0, pose: { turn: { head: -7, hat: -6 }, move: { head: [0, -3] } } }] },
+  laugh: { length: 1.2, beats: [0, 0.3, 0.6].map((at, i) => ({ at, mood: 'delighted' as const, pose: { move: { trunk: [0, i % 2 ? -5 : -1] as const, head: [2, i % 2 ? 0 : 4] as const } }, push: { cord: i % 2 ? 90 : -90 } })) },
+  stagger: { length: 1.2, beats: [{ at: 0, pose: { turn: { stand: -4, body: -3, head: 6 } }, push: { cord: 420 } }, { at: 0.5, pose: {} }] },
+  faint: { length: 1.6, beats: [{ at: 0, pose: stoop(-8, 9) }, { at: 0.9, pose: {} }] },
+  bow: { length: 1.3, beats: [{ at: 0, pose: { turn: { body: 16, head: 12, hat: 3 } } }] },
+  // Very still: the bead moves, or a finger.
+  idleShift: { length: 1.8, beats: [{ at: 0, push: { cord: 60 }, pose: { turn: { stand: 0.8 } } }] },
+  idleNod: { length: 1.4, beats: [{ at: 0, pose: { turn: { head: 9 } } }] },
+  idleBreathe: { length: 2, beats: [{ at: 0, pose: { move: { head: [0, -2], armA: [0, -2] } } }, { at: 0.9, pose: { move: { head: [0, 3] } } }] },
+  idleBrow: { length: 1.2, beats: [{ at: 0, pose: { show: { handB: 'open' } } }, { at: 0.5, pose: {} }] },
 }
 
 const buyer: FigureDef = {

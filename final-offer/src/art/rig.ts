@@ -31,7 +31,7 @@ export interface Rig {
   /** Shows another piece of a part, whatever the mood says; null gives it back. */
   swap(part: string, piece: string | null): void
   kick(act: string, strength?: number): void
-  /** Pulls parts with a drawn length out to this many pixels in all; several of one role share it. Null gives the drawn length back. */
+  /** Pulls parts with a drawn length out to this many pixels in all; several of one role share it. Null gives them their length at rest. */
   stretch(part: string, length: number | null): void
   /** Hops or glides to x. */
   travel(x: number, seconds: number): void
@@ -315,7 +315,7 @@ export function createRig(def: FigureDef, mood: MoodId = 'curious'): Rig {
     stretch(name, length) {
       const parts = joints.filter((j) => j.part.long && (j.part.id === name || j.role === name))
       if (!parts.length) throw new Error(`rig ${def.id}: nothing to stretch called "${name}"`)
-      for (const j of parts) j.pulled = length === null ? 1 : length / parts.length / j.part.long!
+      for (const j of parts) j.pulled = length === null ? atRest(j.part) : length / parts.length / j.part.long![0]
     },
     travel(x, seconds) {
       for (const j of joints) {
@@ -383,11 +383,13 @@ function jointOf(part: Part, parent: Joint | undefined, group: Group, calm = 1):
     angle: spring(0), x: spring(0), y: spring(0), size: spring(1),
     sway: spring(0), most: part.hang ? 1.1 : 0.1 + 0.5 * loose,
     stiff: pace * pace, damp: 2 * Math.min(1, (0.66 - 0.44 * loose) * slow) * pace,
-    mass: massOf(part), pulled: 1,
+    mass: massOf(part), pulled: atRest(part),
     world: 0, above: 0, px: 0, py: 0, vx: 0, vy: 0,
     ground: isGround(part) ? { hops: [], x: 0, up: 0, squash: spring(0) } : undefined,
   }
 }
+
+const atRest = ({ long }: Part): number => (long ? long[1] / long[0] : 1)
 
 const isPieces = (art: Part['art']): art is Record<string, Art> => !!art && !Array.isArray(art) && typeof (art as { d?: unknown }).d !== 'string'
 
