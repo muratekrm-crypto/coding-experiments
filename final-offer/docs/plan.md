@@ -156,7 +156,7 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 |---|---|---|---|---|---|---|
 | 80 | **Feel pass.** Every frequent action looked at frame by frame | 4 | `src/view/**` | M3 | strips before and after | open |
 | 81 | **Speed pass** | 3 | where the profile points | M3 | budgets of `architecture.md` 9 | open |
-| 82 | **Line edit.** Every line read aloud, weakest tenth rewritten | 3 | `src/content/lines/**` | M3 | the lead reads a random fifth and laughs often enough | open |
+| 82 | **Line edit.** Every line read aloud, weakest tenth rewritten; tricks that a run plays often get at least five lines | 3 | `src/content/lines/**` | M3 | the lead reads a random fifth and laughs often enough | open |
 | 83 | **Truth pass.** Every text against what the code does, names, spelling, numbers in `content.md` | 1 | texts | M3 | audit list empty | open |
 | 84 | **Desktop package** ready for Steam: wrapper project, icon, window, offline | 2 | `desktop/**` | M3 | starts on Linux here, instructions for the others | open |
 | 85 | **Credits and licences** | 1 | `docs/credits.md`, credits scene text | all | every asset and package listed | open |

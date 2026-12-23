@@ -507,6 +507,16 @@ export const lines: Lines = {
       'You open your mouth. The words are in her shawl.',
       '“What’s that behind you, my lamb?” You look. You always look.',
     ],
+    'habit.back': [
+      '“Ooh, this one’s hot.” She takes it outside to cool.',
+      '“Is that the price, my lamb? Then I’ll keep it over there.”',
+      'She reads what she took, and has to sit down farther away.',
+    ],
+    'habit.closer': [
+      '“This one says come in. How nice of me.”',
+      'She pulls out your invitation and accepts it.',
+      '“It’s still warm,” she says, and follows her pocket to the counter.',
+    ],
     door: [
       'She reaches for the door handle. She keeps it.',
       '“I’d better go, my lamb, before you count.”',
