@@ -136,6 +136,7 @@ One sign for one thing, everywhere: on cards, in bubbles, on tags and seats. A n
 | `coin` `multiplied` `falls` `sold` | the price · multiplied · it falls · sold |
 | `rent` `favour` `biscuit` `biscuit-bitten` | the landlord’s hand · a blue bead · a biscuit · it costs one |
 | `glass` `glass-empty` `onlooker` `doubt` `extra` `copy` | what piles up around a haggle |
+| `again` · `price` `charm` `scheme` | one more time · a trick of this kind, each with the edge its cards have |
 | `shake` `break` `flipped` | a handshake · the grip breaks · what happens when a trick is flipped |
 | `heart-empty` `heart-half` `heart` `stool` | the soft spot: not yet, on the way, touched · a regular’s seat |
 | `eye` `draw` `swallow` `pile` `ribbon` | look at · draw · swallow · the pile · a ribbon on a trick |

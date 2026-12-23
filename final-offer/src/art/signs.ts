@@ -37,6 +37,21 @@ const crust = (from: number, to: number): string => Array.from({ length: to - fr
     const angle = ((from + i + t) * Math.PI) / 6
     return `${(Math.sin(angle) * r).toFixed(1)},${(-Math.cos(angle) * r).toFixed(1)}${corner}`
   })).join(' ')
+/** A small card with the edge of its kind, as `frame.ts` cuts it: `teeth` are places along one tooth and how far out they are. */
+const card = (depth: number, ...teeth: [number, number][]): string => {
+  const w = 38, h = 50, out: string[] = []
+  const side = (x: number, y: number, dx: number, dy: number, length: number, count: number) => {
+    for (let i = 0; i < count; i++) for (const [t, up] of teeth) {
+      const along = ((i + t) / count) * length
+      out.push(`${(x + dx * along + dy * up * depth).toFixed(1)},${(y + dy * along - dx * up * depth).toFixed(1)}`)
+    }
+  }
+  side(-w / 2, -h / 2, 1, 0, w, 3)
+  side(w / 2, -h / 2, 0, 1, h, 4)
+  side(w / 2, h / 2, -1, 0, w, 3)
+  side(-w / 2, h / 2, 0, -1, h, 4)
+  return poly(out.join(' '))
+}
 /** The holes a baker pricks, clockwise from the top. */
 const pricks = (...at: number[]): string => at.map((i) => oval(Math.sin((i * Math.PI) / 3) * 16, -Math.cos((i * Math.PI) / 3) * 16, 3.8)).join('')
 
@@ -84,6 +99,12 @@ export const signs: SignDef[] = [
     `${poly('-26,2 -5,2 -5,32 -26,32')}`, poly('5,2 26,2 26,32 5,32'), poly('-32,-10 32,-10 32,-2 -32,-2'),
     `${loop('0,-10! -22,-12 -26,-26 -12,-30')}${loop('-7,-15 -17,-17 -18,-23 -12,-24')}`, `${loop('0,-10! 22,-12 26,-26 12,-30')}${loop('7,-15 17,-17 18,-23 12,-24')}`),
   cut('copy', 'violet', poly('-13,-32 33,-33 34,21 14,22 14,-25 -13,-24'), moved(slide, { x: -11, y: 6, size: 0.95 })),
+
+  // tricks and their three kinds
+  cut('again', 'violet', limb([[13, -23, 4.6], [-6, -26, 5.2], [-23, -13, 5.6], [-25, 9, 5.8], [-10, 25, 5.8], [12, 24, 5.6], [25, 8, 5.2]], 'round', 'flat'), poly('10,8 27,-14 40,11'), gem(0, 0, 8.5, 12)),
+  cut('price', 'madder', `${card(6.5, [0.18, 0], [0.22, 1], [0.78, 1], [0.82, 0])}${gem(0, 0, 10, 15)}`),
+  cut('charm', 'turquoise', `${card(7.5, ...[0, 1, 2, 3, 4, 5, 6].map((i): [number, number] => [0.5 - 0.5 * Math.cos((i * Math.PI) / 6), Math.sin((i * Math.PI) / 6)]))}${moved(loop(glass), { size: 0.72 })}`),
+  cut('scheme', 'violet', `${card(8, [0, 0], [0.5, 1], [1, 0])}${moved(loop('0,-8! 8,-14 16,-6 26,-8! 20,4 8,4 0,-1! -8,4 -20,4 -26,-8! -16,-6 -8,-14'), { y: 3, size: 0.68 })}`),
 
   // the handshake
   cut('shake', 'copper', poly('-40,-14 -29,-19 -20,8 -31,14'), poly('40,-14 29,-19 20,8 31,14'),
