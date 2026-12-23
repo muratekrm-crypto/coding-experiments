@@ -1,3 +1,244 @@
 import type { Lines } from '../types.ts'
 
-export const lines: Lines = {}
+export const lines: Lines = {
+  'cust:envoy': {
+    enter: [
+      'He speaks for a minute and a half. “Hello,” says the Interpreter.',
+      'She puts down her box and climbs up on it. “NOW he’s here.”',
+    ],
+    'again.dear': ['“He says you’re old friends. He’s still paying off the friendship.”'],
+    'again.cheap': ['He beams and talks for two minutes. “He told everybody,” she says. “EVERYBODY.”'],
+    'again.left': ['“He says he’s never been here. I say hello again.”'],
+    'again.family': ['He greets his stool for a full minute. “It’s private,” she says.'],
+    back: [
+      'He says one word. It lasts all the way back. “No,” she explains.',
+      '“He’s taking a step back,” she says. “It’s the same in both languages.”',
+      '“He’s not offended,” she says. “I’d tell you. I’d ENJOY telling you.”',
+      '“I could translate that,” she says, “or you two could stay friends.”',
+      '“That was a very old proverb,” she says. “It means no.”',
+      'He withdraws. She carries the box after him. “We call this diplomacy.”',
+    ],
+    home: [
+      '“He’d have come sooner,” she says. “He was still saying goodbye.”',
+      '“He has changed his mind,” she says. “I helped.”',
+      'He talks for a long time, with tears in it. “Fine,” she says.',
+      'He opens both arms and starts a word. “He’s back,” she says, meanwhile.',
+      'She puts her box down next to your elbow. “We may be a while.”',
+    ],
+    low: [
+      '“He says it’s fair,” she says. “I’d have kept that to myself.”',
+      'He talks for a minute. “Cheap,” she says. “The rest was about his horse.”',
+    ],
+    high: [
+      '“I’ve told him a lower one,” she whispers. “Nobody nod.”',
+      '“He finds it interesting,” she says. “In diplomacy, that’s a scream.”',
+      'He sits down in the middle of a word. “Comma,” she says.',
+      'He says something very short. “I’m not translating that,” she says.',
+      '“He understood the number,” she says. “That’s the trouble. They don’t need me.”',
+    ],
+    absurd: [
+      'His word breaks off in the middle. She waits. “It’s never done that.”',
+      'He says nothing at all. “Word for word,” she says, very pale.',
+      '“He has recalled his ambassador,” she says. “That’s him.”',
+      '“I’ve been with him for twenty years,” she says. “That was a NEW word.”',
+      'He folds his sash, puts it on the floor and lies down. “Yes,” she says.',
+    ],
+    habit: [
+      '“I’ve told him what you meant. You’d said something else.”',
+      '“Don’t look at me,” she says. “That was you, a minute ago.”',
+      '“He’s just heard it,” she says. “Watch his face. There it goes.”',
+      '“That’s your last sentence done. I took out the middle.”',
+      'Your whole sentence takes her two words. He understands all of it.',
+      '“Keep talking. I’m only one behind.”',
+    ],
+    door: [
+      'He begins the long goodbye. “You’ve got until the verb,” she says.',
+      'He bows to the door. “He’s waiting for something,” she says. “Hint.”',
+    ],
+    shake: [
+      'He shakes your hand. She shakes your little finger. “The same, but shorter.”',
+      '“Don’t let go,” she says. “It’d mean something. I’d have to look it up.”',
+      '“He says: what a grip. He says: ouch. I’ve put them together.”',
+    ],
+    gone: [
+      'They are gone. A minute later, down the street, his word ends.',
+      '“He’ll write,” she says. “That is, he’ll talk, and I’ll write.”',
+    ],
+    sold: [
+      '“He says he can’t possibly afford it. Here’s the money.”',
+      '“He’s very happy,” she says. “I’ve told him it was half.”',
+      'He makes a speech. The coffee gets cold. “Wrap it,” she says.',
+    ],
+    soft: ['“He’s come back twice. I’ve only got one word for that.”'],
+    stool: [
+      '“What they mean is…” She says it again, half as loud.',
+      '“I’ll say your last one again,” she says. “Without the arms.”',
+      'He says it after you. It takes him longer. “He agrees,” she says.',
+    ],
+  },
+  'cust:matriarch': {
+    enter: [
+      '“Who feeds you?” she asks. You open your mouth. “Wider.”',
+      'She has brought nine plates and a ladle. She only came to shop.',
+    ],
+    'again.dear': ['“After what I paid you, I thought you’d at least have eaten.”'],
+    'again.cheap': ['“I told everyone your price. They all said: the poor child must be starving.”'],
+    'again.left': ['“I’ve never set foot in here. That’s my plate.”'],
+    'again.family': ['“Family sits there,” she says. “Family also finishes.”'],
+    back: [
+      '“From here I can hardly see you. Eat something.”',
+      'She takes the dumplings away. After two steps, she cannot bear it.',
+      '“Talk, talk, talk. You can’t put that on a plate.”',
+      '“I’ve got six at home who finish.”',
+      'She turns round. The tower of plates turns round a little later.',
+      '“I’m going. The soup can stay. The soup has patience.”',
+    ],
+    home: [
+      '“I came back for my plate. It’s still full. LOOK at it.”',
+      '“Was that you calling, or your stomach?”',
+      'She comes back and ties a napkin round your neck.',
+      '“I was nearly home. Then I thought of your wrists.”',
+      'She clears your counter with one arm. Now there is room for the pot.',
+    ],
+    low: [
+      '“No wonder you’re hungry, with prices like that.”',
+      '“That’s not a price. That’s something to nibble.”',
+    ],
+    high: [
+      '“Well. At least something in here is getting bigger.”',
+      '“That number has eaten. That number has eaten YOUR dinner.”',
+      'She puts the ladle down. It has not been down since the spring.',
+      '“For that, I could feed the whole street. You twice.”',
+      '“Say that again with something in your mouth.”',
+    ],
+    absurd: [
+      'She eats something herself. Nobody has ever seen that.',
+      'She puts a hand on your forehead. “Fever,” she says. “Soup.”',
+      '“EAT!” she screams at the price.',
+      'She has to sit down. She feeds the chair.',
+      'She drops a plate, catches it, and fills it, trembling.',
+    ],
+    habit: [
+      'You say something nice. There is a plate where your hand was.',
+      '“Flattery!” she says, and gives you seconds. You have not had firsts.',
+      '“Keep talking. No, don’t. Chew.”',
+      '“What a lovely thing to say! And on an empty stomach! Here.”',
+    ],
+    'habit.back': [
+      '“It’s getting cold,” she says. She does not mean the soup.',
+      '“I’m not hurt. Tell everybody that I’m not hurt.”',
+      'She looks at the full plate, and then at the door.',
+    ],
+    'habit.eat': [
+      '“Chew,” she says, chewing along.',
+      'She watches the fork. The fork has never felt so important.',
+      'You swallow. She closes her eyes, as if somebody had sung.',
+    ],
+    door: [
+      '“One bite for me. And one for the door.”',
+      '“There’s some on the stove, some in the oven, and some in your pockets.”',
+    ],
+    shake: [
+      '“That’s not a hand. That’s cutlery.”',
+      'You shake hands. There is a meatball in yours now.',
+      '“Cold fingers,” she says. “That’s hunger.”',
+    ],
+    gone: [
+      'She is gone. There is soup in your drawer.',
+      '“I’ll send somebody round with the rest!” she shouts, furious.',
+    ],
+    sold: [
+      'She counts out the money on a plate. “Finish that.”',
+      '“Beautiful.” She turns it over, and knocks on it. “It’ll take a stew.”',
+      '“Don’t wrap that up. Wrap YOURSELF up.”',
+    ],
+    soft: ['“Three plates, and you looked for the bread. Move over. I’m staying.”'],
+    stool: [
+      '“Here, for the way.” “I live next door.” “That’s a way.”',
+      '“You’re letting them go home with only ONE thing? Look at them!”',
+      'She has filled the customer’s pockets. One of them is dripping.',
+    ],
+  },
+  'cust:round': {
+    enter: [
+      '“Good morning.” He counts it on his fingers. “Two. Lovely.”',
+      'He walks in at exactly ten. He has been outside since nine minutes to.',
+    ],
+    'again.dear': ['“Last time cost me everything. Everything is a very round number.”'],
+    'again.cheap': ['“I told people what I paid. I stopped at ten people.”'],
+    'again.left': ['“I’ve been here zero times. Look how round that is.”'],
+    'again.family': ['“My stool has three legs. I’ve decided to forgive it.”'],
+    back: [
+      '“You left something over. A word. Just there.”',
+      '“Eleven words,” he says sadly. “You were so close at ten.”',
+      '“I’ve been here for nine minutes. I’ll do the last one over there.”',
+      'He walks off humming a scale. He cannot stop before the end of it.',
+      '“I’ll stand here. No. Here.” He looks down. “There.”',
+      'He rolls away until he meets a round table. They understand each other.',
+    ],
+    home: [
+      '“There and back,” he says. “That’s a circle.”',
+      'He rolls up to the counter and stops, like a full stop.',
+      '“I couldn’t leave it like that. I’d done nine tenths of a visit.”',
+      'He turns his hat until it is straight. It is a round hat.',
+      '“Gone once, back once,” he says. “Nothing left over.”',
+    ],
+    low: [
+      '“So small. Is that the price, or what was left of it?”',
+      '“It’s nearly nothing. Nothing is my favourite.”',
+    ],
+    high: [
+      '“Make it more, if you like. But make it FINISH.”',
+      'He reads it from the left. “Lovely.” He gets to the end. “Oh dear.”',
+      '“May I?” He breathes on the last digit and rubs.',
+      '“It isn’t the money. It’s that little bit at the end.”',
+      '“Such a big number, and nobody has swept up behind it.”',
+    ],
+    absurd: [
+      'He faints, rolls once round the shop, and stops where he started.',
+      '“Let’s round it,” he says faintly. “To the nearest house.”',
+      '“I always hoped there was a last number,” he whispers. “There isn’t.”',
+      'He lies down and waits for the number to be over.',
+      'He hums the whole scale, up and down. It does not help.',
+    ],
+    'habit.up': [
+      '“It was nearly there,” he says. “I only held the door open.”',
+      '“I’d rather pay it than look at it.”',
+      '“There.” He feels much better. His purse does not.',
+    ],
+    'habit.down': [
+      '“You weren’t going to use that bit, were you?”',
+      '“Those were only crumbs,” he says. You liked the crumbs.',
+      'He sweeps the end of the price off the counter with his sleeve.',
+    ],
+    'habit.same': [
+      '“There’s nothing for me to do,” he says, and nearly weeps.',
+      'He looks at it for a long time. He takes off his hat.',
+      '“Don’t touch it,” he whispers. “It’s finished.”',
+    ],
+    door: [
+      '“I’ll leave on the hour,” he says. It is one minute to.',
+      '“I’m only waiting for the full stop.”',
+    ],
+    shake: [
+      '“Your five and my five. Nobody move.”',
+      '“That was nine shakes. Would you mind very much?”',
+      'Up, down, up. He cannot stop on an up.',
+    ],
+    gone: [
+      '“Goodbye,” he says. That makes one. “Goodbye.”',
+      'He leaves, comes back to close the door all the way, and leaves.',
+    ],
+    sold: [
+      '“Keep the change. Please. Take it AWAY.”',
+      'He pays with everything in his purse. An empty purse closes better.',
+      '“One shop, one price, one goodbye,” he says, and has to sit down, happy.',
+    ],
+    soft: ['“Twice you let it go up. Most people want their crumbs back.”'],
+    stool: [
+      '“Would YOU want to go home with a nine?”',
+      '“It’s only a little more,” he tells them. “Think how it’ll look.”',
+      '“Don’t leave the last coin all alone in there.”',
+    ],
+  },
+}
