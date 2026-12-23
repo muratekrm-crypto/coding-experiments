@@ -137,9 +137,14 @@ export const wave: Maker = () => ({
   },
 });
 
+/** Metres from the eye at which the finger would meet the line of sight. */
+const CROSSES = 1.3;
 const [line, side, up] = [new Vector3(), new Vector3(), new Vector3(0, 1, 0)];
 
-/** Along the line of sight, but from below it, so that one sees what is meant. */
+/**
+ * From beside the line of sight and across to it: a finger that points straight ahead would be hidden by its own hand, and
+ * the hand would hide what is meant.
+ */
 export const point: Maker = (tools, { target }) => {
   const spot = tools.spot(target);
   const shows = secondsTo('point', 'shows');
@@ -148,14 +153,14 @@ export const point: Maker = (tools, { target }) => {
     line.subVectors(spot.read().at, eye.position).normalize();
     side.crossVectors(line, up).normalize();
     Object.assign(goal, { socket: 'index', shape: SHAPES.point });
-    goal.at.copy(eye.position).addScaledVector(line, far).addScaledVector(side, 0.05).addScaledVector(up, -0.055);
-    goal.fingers.subVectors(spot.at, goal.at);
+    goal.at.copy(eye.position).addScaledVector(line, far).addScaledVector(side, 0.15).addScaledVector(up, -0.12);
+    goal.fingers.copy(eye.position).addScaledVector(line, CROSSES).sub(goal.at);
     goal.palm.copy(side).multiplyScalar(-0.45).addScaledVector(up, -1);
   };
   return {
     steps: {
       right: [
-        { takes: shows, lasts: 0.75, aim: (goal, t) => aim(goal, 0.6 + 0.03 * Math.exp(-t * 6) * Math.sin(t * 22)) },
+        { takes: shows, lasts: 0.75, aim: (goal, t) => aim(goal, 0.58 + 0.03 * Math.exp(-t * 6) * Math.sin(t * 22)) },
       ],
     },
   };

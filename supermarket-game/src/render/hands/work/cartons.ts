@@ -36,7 +36,7 @@ function setDown(seconds: number): Maker {
       const { at, out } = spot.read();
       end.setFromAxisAngle(UP, Math.atan2(out.x, out.z));
       v.setFromMatrixPosition(from).lerp(at, t);
-      v.y += 0.05 * Math.sin(Math.PI * Math.min(1, seconds_ / seconds));
+      v.y += 0.05 * Math.sin(Math.PI * t);
       return place.makeRotationFromQuaternion(turn.slerpQuaternions(start, end, t)).setPosition(v);
     };
     const steps = (side: 'right' | 'left'): Step[] => [

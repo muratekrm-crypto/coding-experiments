@@ -76,10 +76,18 @@ const swung = (u: number) => u * (1 - u) ** 3;
 const leftOfHit = (u: number) => 1 - u * u * (1.6 - 0.6 * u);
 const swungOfHit = (u: number) => u * (1 - u) ** 2;
 const bowed = (u: number) => 16 * u * u * (1 - u) * (1 - u);
+/** How quickly all of these change. */
+const leftRate = (u: number) => -12 * u * (1 - u) ** 2;
+const swungRate = (u: number) => (1 - u) ** 2 * (1 - 4 * u);
+const leftOfHitRate = (u: number) => -u * (3.2 - 1.8 * u);
+const swungOfHitRate = (u: number) => (1 - u) * (1 - 3 * u);
+const bowedRate = (u: number) => 32 * u * (1 - u) * (1 - 2 * u);
 /** Elbows hang, as a rule. */
 const LOW = -0.12;
 /** Seconds over which the speed of a moving goal is measured. */
 const GLIMPSE = 1 / 240;
+/** What is carried on of the speed of something that moves by itself: metres and radians per second. */
+const CARRIED = { far: 1.6, wide: 7 };
 /**
  * Metres from the eye. What is further away than an arm is long, the hand touches where it is seen: it goes there along
  * the line of sight, but no further than the second number.
@@ -119,6 +127,17 @@ interface Place {
 }
 const createPlace = (): Place => ({ wrist: new Vector3(), hand: new Quaternion(), shape: SHAPES.loose.slice(), depth: 1, over: 1, rise: LOW });
 
+/** Per second. */
+interface Speeds {
+  wrist: Vector3;
+  turn: Vector3;
+  shape: Float64Array;
+}
+const createSpeeds = (): Speeds => ({ wrist: new Vector3(), turn: new Vector3(), shape: new Float64Array(SHAPE_SIZE) });
+
+/** What a goal belongs to: the eye, the world, or the thing in both hands. All of them move by themselves. */
+type Belongs = 'eye' | 'world' | 'held';
+
 export function createLimb(side: Side, rig: Rig): Limb {
   const now = createPlace();
   /** Where the goal is, and where it will be a moment later. */
@@ -126,9 +145,16 @@ export function createLimb(side: Side, rig: Rig): Limb {
   const goal: Goal = { isSeen: false, socket: 'wrist', at: new Vector3(), fingers: new Vector3(0, 0, -1), palm: new Vector3(0, -1, 0), shape: SHAPES.loose, depth: 1, isHeld: false, rise: LOW };
   /** What lay between hand and goal when the step began, and the speeds of the hand against it. */
   const away = { wrist: new Vector3(), turn: new Vector3(), shape: new Float64Array(SHAPE_SIZE), depth: 0, over: 0, rise: 0 };
-  const speed = { wrist: new Vector3(), turn: new Vector3(), shape: new Float64Array(SHAPE_SIZE) };
-  /** Per second, of the hand itself. */
-  const moves = { wrist: new Vector3(), turn: new Vector3(), shape: new Float64Array(SHAPE_SIZE) };
+  const speed = createSpeeds();
+  /**
+   * How fast the hand is right now, against what its goal belongs to. Worked out and not measured from picture to picture:
+   * in a long picture a hand comes from far away and is at rest at the end of it.
+   */
+  const moves = createSpeeds();
+  /** How fast the goal itself has moved since the last picture, as the eye sees it, and how fast the world has because the eye moves. */
+  const [drift, turns] = [{ wrist: new Vector3(), turn: new Vector3() }, { wrist: new Vector3(), turn: new Vector3() }];
+  const before = { eye: new Vector3(), look: new Quaternion(), isKnown: false };
+  let belongs: Belongs = 'eye';
   const last = createPlace();
   const [v, socket] = [new Vector3(), new Vector3()];
   let steps: Step[] = [];
@@ -164,6 +190,8 @@ export function createLimb(side: Side, rig: Rig): Limb {
     into.rise = goal.rise;
   }
 
+  const whereBelongs = (): Belongs => (goal.isHeld ? 'held' : goal.isSeen ? 'eye' : 'world');
+
   /** From here on the difference to the new goal melts away. */
   function setOff(step: Step, eye: PerspectiveCamera): void {
     look(step, 0, eye, there);
@@ -173,11 +201,23 @@ export function createLimb(side: Side, rig: Rig): Limb {
     away.depth = now.depth - there.depth;
     away.over = now.over - there.over;
     away.rise = now.rise - there.rise;
-    speed.wrist.copy(hasHit ? v.set(0, 0, 0) : moves.wrist).addScaledVector(v.subVectors(soon.wrist, there.wrist), -1 / GLIMPSE);
-    logOf(turning.copy(there.hand).invert().premultiply(soon.hand), v);
+    const next = whereBelongs();
+    speed.wrist.copy(moves.wrist);
     speed.turn.copy(moves.turn);
-    if (hasHit) speed.turn.set(0, 0, 0);
-    speed.turn.addScaledVector(v, -1 / GLIMPSE);
+    // From the carton to the carton it does not matter how that moves.
+    if (next !== 'held' || belongs !== 'held') {
+      speed.wrist.add(drift.wrist);
+      speed.turn.add(drift.turn);
+      if (next === 'world') {
+        speed.wrist.sub(turns.wrist);
+        speed.turn.sub(turns.turn);
+      }
+    }
+    for (const one of [drift.wrist, drift.turn]) one.set(0, 0, 0);
+    belongs = next;
+    if (hasHit) for (const one of [speed.wrist, speed.turn]) one.set(0, 0, 0);
+    speed.wrist.addScaledVector(v.subVectors(soon.wrist, there.wrist), -1 / GLIMPSE);
+    speed.turn.addScaledVector(logOf(turning.copy(there.hand).invert().premultiply(soon.hand), v), -1 / GLIMPSE);
     for (let i = 0; i < SHAPE_SIZE; i++) {
       away.shape[i] = (now.shape[i] as number) - (there.shape[i] as number);
       speed.shape[i] = (moves.shape[i] as number) - ((soon.shape[i] as number) - (there.shape[i] as number)) / GLIMPSE;
@@ -205,6 +245,50 @@ export function createLimb(side: Side, rig: Rig): Limb {
     rested = u === 1 && f === 1 && steps.length === 1 ? rested : 0;
   }
 
+  /** The speeds at the moment that `moveOn` has just worked out. */
+  function tellSpeeds(step: Step, eye: PerspectiveCamera): void {
+    const { takes, shapes = takes, bow, hits } = step;
+    look(step, passed + GLIMPSE, eye, soon);
+    moves.wrist.subVectors(soon.wrist, there.wrist).divideScalar(GLIMPSE);
+    logOf(turning.copy(there.hand).invert().premultiply(soon.hand), moves.turn).divideScalar(GLIMPSE);
+    for (let i = 0; i < SHAPE_SIZE; i++) moves.shape[i] = ((soon.shape[i] as number) - (there.shape[i] as number)) / GLIMPSE;
+    // A hand that hits is quickest at the end.
+    const u = passed / takes;
+    if (takes > 0 && (hits ? u <= 1 : u < 1)) {
+      const [far, fast] = hits ? [leftOfHitRate(u) / takes, swungOfHitRate(u)] : [leftRate(u) / takes, swungRate(u)];
+      moves.wrist.addScaledVector(away.wrist, far).addScaledVector(speed.wrist, fast);
+      moves.turn.addScaledVector(away.turn, far).addScaledVector(speed.turn, fast);
+      if (bow) moves.wrist.add(v.set(bow[1], bow[0], 0).multiplyScalar(bowedRate(u) / takes));
+    }
+    const f = passed / shapes;
+    if (shapes > 0 && f < 1) {
+      const [open, quick] = [leftRate(f) / shapes, swungRate(f)];
+      for (let i = 0; i < SHAPE_SIZE; i++) moves.shape[i] = (moves.shape[i] as number) + (away.shape[i] as number) * open + (speed.shape[i] as number) * quick;
+    }
+  }
+
+  /** What the goal has moved since the last picture, apart from what it does with its time. */
+  function tellDrift(step: Step, eye: PerspectiveCamera, dt: number): void {
+    look(step, Math.max(0, passed - dt), eye, soon);
+    drift.wrist.subVectors(soon.wrist, last.wrist).divideScalar(dt).clampLength(0, CARRIED.far);
+    logOf(turning.copy(last.hand).invert().premultiply(soon.hand), drift.turn).divideScalar(dt).clampLength(0, CARRIED.wide);
+  }
+
+  /** Where something that stands still in the world, and was at the hand in the last picture, is seen now. */
+  function tellTurns(eye: PerspectiveCamera, dt: number): void {
+    inverse.copy(eye.quaternion).invert();
+    turning.copy(inverse).multiply(before.look);
+    v.copy(now.wrist);
+    if (side === 'left') v.x *= -1;
+    v.applyQuaternion(before.look).add(before.eye).sub(eye.position).applyQuaternion(inverse);
+    if (side === 'left') {
+      v.x *= -1;
+      turning.set(turning.x, -turning.y, -turning.z, turning.w);
+    }
+    turns.wrist.subVectors(v, now.wrist).divideScalar(dt).clampLength(0, CARRIED.far);
+    logOf(turning, turns.turn).divideScalar(dt).clampLength(0, CARRIED.wide);
+  }
+
   return {
     side,
     get wrist() { return now.wrist; },
@@ -225,16 +309,18 @@ export function createLimb(side: Side, rig: Rig): Limb {
       const step = steps.at(-1);
       steps = step ? [step] : [];
       isNew = false;
-      moves.wrist.set(0, 0, 0);
-      moves.turn.set(0, 0, 0);
+      for (const one of [moves.wrist, moves.turn, drift.wrist, drift.turn]) one.set(0, 0, 0);
       moves.shape.fill(0);
+      before.isKnown = false;
     },
     frame(eye, dt) {
       let step = steps[0];
       if (!step) return;
-      last.wrist.copy(now.wrist);
-      last.hand.copy(now.hand);
-      last.shape.set(now.shape);
+      // Where the goal was in the last picture, if it is still the same one.
+      let isSame = !isNew && before.isKnown;
+      if (dt > 0 && before.isKnown) tellTurns(eye, dt);
+      last.wrist.copy(there.wrist);
+      last.hand.copy(there.hand);
       if (isNew) setOff(step, eye);
       passed += dt;
       rested += dt;
@@ -243,6 +329,8 @@ export function createLimb(side: Side, rig: Rig): Limb {
         // As it was at the very moment, so that the length of a picture makes no difference.
         passed = step.lasts;
         moveOn(step, eye);
+        tellSpeeds(step, eye);
+        isSame = false;
         if (step.hits) hasHit = true;
         steps.shift();
         step = steps[0] as Step;
@@ -252,9 +340,11 @@ export function createLimb(side: Side, rig: Rig): Limb {
       }
       moveOn(step, eye);
       if (dt <= 0) return;
-      moves.wrist.subVectors(now.wrist, last.wrist).divideScalar(dt);
-      logOf(turning.copy(last.hand).invert().premultiply(now.hand), moves.turn).divideScalar(dt);
-      for (let i = 0; i < SHAPE_SIZE; i++) moves.shape[i] = ((now.shape[i] as number) - (last.shape[i] as number)) / dt;
+      tellSpeeds(step, eye);
+      if (isSame) tellDrift(step, eye, dt);
+      before.eye.copy(eye.position);
+      before.look.copy(eye.quaternion);
+      before.isKnown = true;
     },
   };
 }

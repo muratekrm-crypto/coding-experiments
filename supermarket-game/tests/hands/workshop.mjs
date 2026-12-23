@@ -11,15 +11,15 @@ import { startLab } from '../game/lab.ts';
 export const pack = readPack(readFileSync(join(import.meta.dirname, '../../public/packs/hands.wasm')));
 export const rigOf = () => createRig(pack.meta, pack.blocks.position);
 
-/** `isPlain`: they also do by themselves what the events of the simulation ask for. */
-export async function openHands({ preset = 'slice', isPlain = false, fov = 58 } = {}) {
+/** `isPlain`: they also do by themselves what the events of the simulation ask for. `others`: modules that come after them. */
+export async function openHands({ preset = 'slice', isPlain = false, fov = 58, others = [] } = {}) {
   const eye = new PerspectiveCamera(fov, 16 / 9, 0.05, 160);
   const shown = { right: false, left: false };
   const rig = rigOf();
   const drawn = { write: () => undefined, show: (side, isOn) => void (shown[side] = isOn), triangles: 0 };
   const shade = { on: () => undefined, touch: () => undefined };
   const all = createHands({ rig, eye, drawn, shade });
-  const view = { eye, hands: all.offer, furniture: { get: () => undefined } };
+  const view = { eye, hands: all.offer, furniture: { get: () => undefined }, doors: { get: () => undefined } };
   const lab = await startLab(preset, [{
     id: 'hands',
     reset: all.reset,
@@ -33,13 +33,13 @@ export async function openHands({ preset = 'slice', isPlain = false, fov = 58 } 
       eye.updateMatrixWorld();
       all.frame(seen(ctx), dt);
     },
-  }]);
+  }, ...others]);
   const seen = (ctx) => Object.assign(Object.create(ctx), { view });
   lab.frame();
   const { offer: hands, limbs } = all;
 
   return {
-    lab, hands, limbs, rig, eye, shown,
+    lab, hands, limbs, rig, eye, shown, view,
     /** A point as far away as the eye sees it: to the right, up, ahead. */
     ahead(right, up, far) {
       const { x, y, z } = eye.position.clone().set(right, up, -far).applyMatrix4(eye.matrixWorld);

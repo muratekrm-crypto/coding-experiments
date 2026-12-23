@@ -316,6 +316,7 @@ export function createCartons({ prints, crowd, labels, feet, furniture, eye }: C
     const isDressed = labels.version === version;
     version = labels.version;
     const press = cartons.isCalm || isJump ? 1 : Math.max(0, now - last) / PRESSES;
+    const before = last;
     last = now;
     for (const [id, view] of views) {
       if (shop.cartons[id] === view.carton) continue;
@@ -343,7 +344,8 @@ export function createCartons({ prints, crowd, labels, feet, furniture, eye }: C
         copyPose(view.pose, view.from);
         const isFetched = carton.at.where === 'hands' && carton.at.by === 0 && holding !== null;
         view.time = cartons.isCalm || isNew || isJump || isFetched || view.hasLanded ? 0 : carton.at.where === 'rack' ? STORE : PUT;
-        view.since = now;
+        // It has set off when the state changed, right after the last picture, as the hands have.
+        view.since = before;
         view.isStale = true;
       }
       view.at = carton.at;

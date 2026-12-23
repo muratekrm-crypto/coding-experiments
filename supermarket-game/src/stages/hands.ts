@@ -356,11 +356,13 @@ export const stage: Stage = {
           };
         }
         listen(ctx);
-        const wanted = new URLSearchParams(location.search).get('show');
-        // Not before everybody is set up.
-        queueMicrotask(() => show(ctx, NAMES.find((one) => one === wanted) ?? 'pour'));
       },
       frame(ctx, dt) {
+        // Not before everybody is set up.
+        if (!scene) {
+          const wanted = new URLSearchParams(location.search).get('show');
+          show(ctx, NAMES.find((one) => one === wanted) ?? 'pour');
+        }
         if (!scene) return;
         passed += dt * speed;
         for (let beat = scene.beats[next]; beat && passed >= beat[0]; beat = scene.beats[++next]) beat[1]();
