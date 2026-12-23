@@ -108,6 +108,11 @@ export function listen(root: HTMLElement, { input, wheel, pointer, look }: Liste
   root.addEventListener('contextmenu', (event) => !isTyping(event.target) && event.preventDefault(), { signal });
 
   window.addEventListener('mousemove', (event) => {
+    // A button that was let go outside the window, or while the lock came or went. Browsers also make up movements that
+    // go nowhere, whenever something on the page changes under the mouse, and forget the buttons in them.
+    if (event.movementX !== 0 || event.movementY !== 0) {
+      for (const [bit, code] of BUTTONS) if ((event.buttons & bit) === 0) input.release(code);
+    }
     if (pointer.mode === 'locked') {
       const step = Math.abs(event.movementX) + Math.abs(event.movementY);
       const isJump = step > JUMP && lastStep < CALM_BEFORE;
@@ -116,11 +121,6 @@ export function listen(root: HTMLElement, { input, wheel, pointer, look }: Liste
       right += event.movementX;
       down += event.movementY;
       return;
-    }
-    // A button that was let go outside the window. Browsers also make up movements that go nowhere, whenever something
-    // on the page changes under the mouse, and forget the buttons in them.
-    if (event.movementX !== 0 || event.movementY !== 0) {
-      for (const [bit, code] of BUTTONS) if ((event.buttons & bit) === 0) input.release(code);
     }
     const [fromX, fromY] = [x, y];
     place(event);

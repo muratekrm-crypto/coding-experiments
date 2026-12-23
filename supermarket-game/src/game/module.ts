@@ -138,11 +138,11 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
     const changes = drag.sift(input.take(), moved, dt, isFree);
     const forHands: Change[] = [];
     for (const change of changes) {
-      const { action, isDown } = change;
+      const { action, isDown, isLost } = change;
       if (action === 'crouch' || action === 'hurry') {
         const latch = action === 'crouch' ? crouch : hurry;
         if (isDown) latch.press();
-        else latch.release();
+        else latch.release(isLost);
       } else if (action === 'cursor') {
         if (isDown) toggle();
       } else forHands.push(change);

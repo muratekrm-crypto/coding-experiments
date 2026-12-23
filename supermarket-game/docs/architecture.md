@@ -946,7 +946,7 @@ interface TestApi {
 | `tools/day` | Does a whole day work in the page: every command accepted, every action heard, the same world as in Node, a save that goes on? With a picture of each moment |
 | `tools/hands` | Can a person do it with mouse and keyboard only, with the pointer lock and without? |
 | `tools/bots` | How do a careless, an average and an expert player fare over weeks: money, what people went without and why, what is in reach to buy; stuck, broke, idle? |
-| `tools/milestone` | How does it look? The same views each time beside those of the time before |
+| `tools/milestone` | How does it look? The same views each time beside those of the time before. `--look` takes another look; `--set looks --look base,…` lays the looks under each other, with the same people and goods in all of them |
 | `tools/strip` | How does it move? |
 | `tools/perf` | What does a picture cost in the worst views, and does anything stay behind after playing on? |
 | `tools/publish-check` | Does the build keep to section 8? The files in groups for publishing |

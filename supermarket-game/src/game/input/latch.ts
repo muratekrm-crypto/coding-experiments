@@ -6,7 +6,8 @@ const TAP = 0.28;
 export interface Latch {
   readonly isOn: boolean;
   press(): void;
-  release(): void;
+  /** `isLost`: the page has lost the key, so it was no tap. */
+  release(isLost?: boolean): void;
   /** Off, whatever is held. */
   clear(): void;
   frame(dt: number): void;
@@ -26,10 +27,10 @@ export function createLatch(stays: () => boolean, always: () => boolean): Latch 
       [wasOn, isOn, isHeld, seconds] = [isOn, true, true, 0];
       if (wasOn && (stays() || always())) isOn = false;
     },
-    release() {
+    release(isLost = false) {
       if (!isHeld) return;
       isHeld = false;
-      const isTap = seconds < TAP;
+      const isTap = !isLost && seconds < TAP;
       if (always() || (stays() && isTap)) return;
       isOn = false;
     },

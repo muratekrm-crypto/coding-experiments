@@ -71,6 +71,10 @@ describe('keys', () => {
     expect(press(1)).toEqual([true, false]);
     expect(press(0.1)).toEqual([true, true]);
     expect(press(0.1)).toEqual([false, false]);
+    // The page has lost the key: that was no tap.
+    latch.press();
+    latch.release(true);
+    expect(latch.isOn).toBe(false);
     always = true;
     expect(press(1)).toEqual([true, true]);
     expect(press(1)).toEqual([false, false]);
