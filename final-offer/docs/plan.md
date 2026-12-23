@@ -100,9 +100,12 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 | 35 | **Tuesday's people: rules** (10) | 3 | `src/content/customers/tue.ts`, its test | 08 | as 08 | open |
 | 36 | **Wednesday's and Thursday's people: rules** (10), with two walkers, hidden length, reversed prices | 4 | `src/content/customers/{wed,thu}.ts`, their tests | 08 | as 08 | open |
 | 37 | **Big Names and the Cat: rules** (7 + 1) | 4 | `src/content/customers/{big,cat}.ts`, their tests | 08 | as 08 | open |
-| 38 | **Puppets: Tuesday** (10, one with a parrot) | 3 | `src/art/figures/{tueA,tueB}.ts` | 12 | as 12 | open |
-| 39 | **Puppets: Wednesday and Thursday** (10, with pairs, a baby carriage, a ghost) | 3 | `src/art/figures/{wed,thu}.ts` | 12 | as 12 | open |
-| 40 | **Puppets: Big Names** (7) and the Cat | 3 | `src/art/figures/{big,cat}.ts` | 12 | as 12 | open |
+| 38a | **Puppets: Tuesday A.** Poet, Lady With the Parrot, Strong Man, White Gloves, Fortune Teller | 3 | `src/art/figures/tueA.ts` | 12 | as 12 | running |
+| 38b | **Puppets: Tuesday B.** Tax Inspector, Tour Guide, Retired Judge, Hiccupper, Man in a Hurry | 3 | `src/art/figures/tueB.ts` | 12 | as 12 | open |
+| 39a | **Puppets: Wednesday.** Painter, General, Couple, Parents, Storyteller, Waiting Man | 3 | `src/art/figures/wed.ts` | 12 | as 12 | open |
+| 39b | **Puppets: Thursday.** Twins, Magician, Ghost, Rival; the Cat | 3 | `src/art/figures/{thu,cat}.ts` | 12 | as 12 | open |
+| 40a | **Puppets: Big Names A.** Ambassador and Interpreter, Matriarch, Man of Round Numbers | 3 | `src/art/figures/bigA.ts` | 12 | as 12 | open |
+| 40b | **Puppets: Big Names B.** Duchess and Dog, Admiral, Philosopher, the Landlord on his feet | 3 | `src/art/figures/bigB.ts` | 12, 07b | as 12 | open |
 | 41 | **Goods of Tuesday to Thursday: rules** (21) | 2 | `src/content/goods/{tue,wed,thu}.ts`, their test | 08 | as 08 | open |
 | 42 | **Goods of Tuesday to Thursday: art** (21) and the shop | 2 | `src/art/goods/{tue,wed,thu}.ts` | 15 | sheet; every item recognisable at 80 px | running |
 | 43 | **Ribbons and the Ribbon scene** | 3 | `src/content/ribbons.ts`, `src/view/scenes/ribbon.ts`, test | 11, 34 | every ribbon tested on three different tricks | open |
