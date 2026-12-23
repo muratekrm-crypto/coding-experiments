@@ -77,7 +77,7 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 |---|---|---|---|---|---|---|
 | 11 | **Core: the week.** Phases of a day, doors, offers, favours, seats and gifts, ribbons, rent and the landlord, market, night encounters as data, letters, statistics. | 4 | `src/core/{run,week}.ts`, `tests/core/week*.test.ts` | 02 | a bot plays 2,000 complete weeks over fixtures without an illegal state; every phase saves and loads | open |
 | 12 | **Puppets: Monday A.** The Man on the Phone, Mr. Half-Price, the Contrarian, the Critic, the Gambler. | 3 | `src/art/figures/monA.ts` | 03 | sheet: six moods each, black silhouettes unmistakable | running |
-| 13 | **Puppets: Monday B.** Auntie Pockets, the Kid With One Coin, the Shy One, Madam Carat, Hikmet the tea man. | 3 | `src/art/figures/monB.ts` | 03 | the same | running |
+| 13 | **Puppets: Monday B.** Auntie Pockets, the Kid With One Coin, the Shy One, Madam Carat, Hikmet the tea man. | 3 | `src/art/figures/monB.ts` | 03 | the same | done |
 | 14 | **Slides I.** Base set, signatures, junk (26). | 3 | `src/art/slides/{base,signatures,junk}.ts` | 03 | sheet at 100 % and 25 %: each says its trick without text, no two alike | done |
 | 15 | **Slides II and Monday's goods.** Doorstep (9), seven goods. | 3 | `src/art/slides/doorstep.ts`, `src/art/goods/mon.ts` | 03 | the same | done |
 | 16 | **Monday's lines.** All spoken lines for Monday's cast, base, Doorstep, signatures. | 3 | `src/content/lines/{mon,tricks1}.ts`, `tests/content/lines*` | | table of `writing.md` complete; the lead reads all of them | done (544 lines, all read; `node tools/lines.mjs`) |
