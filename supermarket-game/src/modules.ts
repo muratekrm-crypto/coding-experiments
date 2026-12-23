@@ -7,8 +7,9 @@ import { createSound } from './audio/module';
 import { createMusic } from './audio/music';
 import { createFirstPerson } from './game/module';
 import { createSwitches } from './game/switches';
-import { people } from './render/people/module';
 import { goods } from './render/goods/module';
+import { hands } from './render/hands/module';
+import { people } from './render/people/module';
 import { picture, view } from './render/view';
 import { createSaving } from './save/module';
 import { createInterface } from './ui/module';
@@ -20,8 +21,9 @@ export const modules: Module[] = [
 
   // Pictures: src/render
   view, // first: light, building, camera
+  hands, // of the player
   people,
-  goods, // everything for sale
+  goods, // everything for sale, after those who hold some of it
   picture, // last: draws what all the others have set up
 
   // Sound: src/audio

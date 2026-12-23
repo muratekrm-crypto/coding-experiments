@@ -5,6 +5,12 @@ import { swapLook } from './look/swap';
 import { inkColour } from './material/inks';
 import { createScreen } from './screen';
 
+/**
+ * As a highlight, for the hands of the player: they cover the outline of what is behind them and get none along their own
+ * edge. So far below zero that the softest edge of a hand counts as much as its middle.
+ */
+export const IN_HAND = -1000;
+
 export interface FinishUniforms {
   uScene: IUniform<Texture | null>;
   uShapes: IUniform<Texture | null>;
@@ -78,7 +84,8 @@ float markedAround(float radius) {
 void main() {
   vec3 colour = clamp(finish(vAt), 0.0, 1.0);
   if (uOutlineWidth > 0.0) {
-    float free = 1.0 - min(textureLod(uScene, vAt, 0.0).a, 1.0);
+    // Below zero: a hand of the player, see IN_HAND.
+    float free = 1.0 - min(abs(textureLod(uScene, vAt, 0.0).a), 1.0);
     // A dark hairline outside keeps the warm line readable on bright ground.
     colour = mix(colour, colour * 0.35, markedAround(uOutlineWidth + 1.25) * free * 0.75);
     colour = mix(colour, uOutline, markedAround(uOutlineWidth) * free);

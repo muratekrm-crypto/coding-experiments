@@ -8,7 +8,7 @@ import type { AnyRule, Hit } from '../../src/audio/rules';
 import { slotPacking } from '../../src/data/fitting';
 import { furniture, packages, products } from '../../src/data/index';
 import type { ProductId } from '../../src/data/types';
-import { LANDS, POUR_PER_SECOND, SWAP, TAKE } from '../../src/render/goods/pace';
+import { LANDS, POUR_PER_SECOND, REACHES, SWAP, TAKE } from '../../src/render/goods/pace';
 import type { SlotView } from '../../src/render/goods/slots';
 import { takenPlaces } from '../../src/shared/packing';
 import { frontOf, insideOf } from '../../src/sim/state/shop';
@@ -86,7 +86,7 @@ describe('pouring', () => {
     const { h } = sizeOf(product);
     const standing = () => own(view()).filter(({ y, z }) => z < 0.001 && Math.abs(y - Math.round(y / h) * h) < 0.0004).length;
     shop.show(FRAME);
-    // In the very next picture the first one is on its way, and the others still lie in the carton.
+    // In the very next picture all of them belong to the slot, but they still lie in the carton: a hand is on its way there.
     const flying = () => own(view()).filter(({ z }) => z > 0.02).length;
     expect(own(view())).toHaveLength(slot.count);
     expect(flying()).toBe(poured);
@@ -210,7 +210,7 @@ describe('taking', () => {
     unit.moveTo(palm);
     const bunch = shop.goods.crowd.bunches.at(-1);
     const way = [posesOf(bunch)[0]!];
-    for (let t = 0; t < TAKE + 2 * FRAME; t += FRAME) {
+    for (let t = 0; t < REACHES + TAKE + 2 * FRAME; t += FRAME) {
       shop.show(FRAME);
       unit.moveTo(palm);
       way.push(posesOf(bunch)[0]!);

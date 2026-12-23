@@ -1,4 +1,6 @@
 /** Where something is and how it is turned, and ways through the air. Plain numbers, so that tests can walk along them. */
+import { arrive, held } from './ease';
+import { PUSH } from './pace';
 
 export interface Pose {
   x: number;
@@ -135,3 +137,35 @@ const OUT = 0.14;
 /** Metres above the edge of the carton on the way across, and how late it goes down: a higher number is later. */
 const HOP = 0.06;
 const DIVE = 6;
+
+/** Metres by which goods pass over the edge of a carton. */
+export const EDGE = 0.012;
+
+/** Metres above the board while something slides in, so that nothing scrapes, and how high it flies. */
+const HOVER = 0.004;
+const RISE = 0.14;
+const entry = createPose();
+
+/**
+ * Onto a board, `seconds` after it has left `from`: through the air to the front of its place, then in, together with
+ * those it pushes. `out`: metres from its place to where it can stand before the edge. `time`: seconds for all of it.
+ * `over`: as for `fly`.
+ */
+export function flyIn(from: Pose, to: Pose, seconds: number, time: number, out: number, outX: number, outZ: number, target: Pose, over?: number): Pose {
+  copyPose(to, entry);
+  entry.x += outX * out;
+  entry.y += HOVER;
+  entry.z += outZ * out;
+  const slides = time - PUSH;
+  if (seconds <= 0) return copyPose(from, target);
+  if (seconds < slides) return fly(from, entry, held(seconds / Math.max(0.01, slides)) ** 1.2, RISE, outX, outZ, target, over);
+  const t = arrive((seconds - slides) / PUSH);
+  const [x, y, z] = [entry.x + (to.x - entry.x) * t, entry.y + (to.y - entry.y) * t, entry.z + (to.z - entry.z) * t];
+  copyPose(to, target);
+  return Object.assign(target, { x, y, z });
+}
+
+/** Straight out of the shelf first, then in an arc: the way in, walked backwards. `t` from 0 to 1. */
+export function flyOut(from: Pose, to: Pose, t: number, outX: number, outZ: number, target: Pose, over?: number): Pose {
+  return fly(to, from, 1 - arrive(t), 0.06, outX, outZ, target, over);
+}

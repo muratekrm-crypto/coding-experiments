@@ -38,8 +38,9 @@ export interface Goods {
   /**
    * A package that is nowhere in the state, or whose place somebody else decides. If the same product has just been taken
    * from a shelf, it comes from there: asked for in the frame of `slot.taken`, it flies into the hand by itself.
+   * `isFetched`: a hand goes there and carries it, so it is only where `moveTo` says.
    */
-  unit(product: ProductId, kind?: UnitKind): Unit;
+  unit(product: ProductId, kind?: UnitKind, isFetched?: boolean): Unit;
 }
 
 declare module '../view' {

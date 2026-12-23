@@ -2,6 +2,7 @@
 import math
 
 from kit import *
+from kit.mesh import dot, newell
 
 W, H, D = 0.42, 0.32, 0.30
 T = 0.006                                # board thickness, as in src/shared/packing.ts
@@ -23,6 +24,72 @@ def flutes(p0, p1, up, way, width=T):
         lo, hi = (0.16, 0.84) if k % 2 else (0.84, 0.16)
         out.append(decal([at((k + 0.10) / n, lo), at((k + 0.90) / n, lo), at((k + 0.5) / n, hi)], way, "wood_walnut", dim=0.6))
     return join(out, "flutes")
+
+
+#: How far the corners of a short flap bend away from where a hand presses it, and how wide the edge is torn.
+SPRING, TORN = 0.021, 0.0075
+
+
+def pressed(half, reach, way):
+    """A short flap, lying flat like flap(). Once it hangs outside, hands hold the carton there and have bent it: flat where
+    they lie, a little towards the carrier (way: which end of x that is), and springing off at both ends, with two soft folds
+    between. Its edge is torn, so that the pale paper inside shows."""
+    if not near():
+        return flap(half, reach, False)
+    g = 0.0015
+    x0, y1 = 0.030 * way, reach - g
+    end = half - g
+    #: columns across the flap; the narrow ones are the folds
+    cols = [-end, -0.108, x0 - 0.066, x0 - 0.059, x0 - 0.030, x0 + 0.006, x0 + 0.040, x0 + 0.056, x0 + 0.063, 0.118 if way > 0 else 0.112, end]
+    folds = (2, 7)
+
+    def ease(t):
+        t = min(1.0, max(0.0, t))
+        return t * t * (3 - 2 * t)
+
+    def lie(x, y):
+        off = abs(x - x0)
+        far = ease((off - 0.048) / 0.070)
+        curl = 0.0035 * math.sin(x * 61 + 1.3) * (y / reach) ** 2
+        return -(SPRING * (0.80 + 0.20 * math.sin(x * 23 + way)) * far + curl) * (0.25 + 0.75 * y / reach) * (y / reach)
+
+    def ragged(k):
+        return TORN * (0.62 + 0.38 * math.sin(k * 2.4 + 0.9 * way) + 0.30 * math.sin(k * 5.3 + 2))
+
+    def sheet(rows, up, mat, dim=1.0):
+        """rows[k][c]: y of a point; up: 1 for the print side, -1 for the side that looks up once it is open."""
+        z = 0.0 if up > 0 else -T
+        pts = [[(x, y, z + lie(x, y)) for x, y in zip(cols, row)] for row in rows]
+        order = pts if up > 0 else [r[::-1] for r in pts]
+        uv = [[(y, x) for x, y, _ in r] for r in order]
+        q = surface(order, mat, uv=uv, name="flap", tag="top" if up > 0 else "bottom")
+        n = len(cols) - 1
+        for i, f in enumerate(q.f):
+            c = i % n if up > 0 else n - 1 - i % n
+            f.dim = dim * (0.80 if c in folds else 1.0)
+        return q
+
+    line = lambda y: [y] * len(cols)
+    torn = [y1 - max(0.0015, ragged(k)) for k in range(len(cols))]
+    out = [sheet([line(0), line(reach * 0.5), line(y1)], 1, "card"), sheet([line(0), line(reach * 0.5), torn], -1, "card"), sheet([torn, line(y1)], -1, "paper", 0.86)]
+    edge = [(x, y1) for x in cols]
+    border = [[(cols[0], 0), (cols[0], reach * 0.5), (cols[0], y1)], edge, [(cols[-1], y1), (cols[-1], reach * 0.5), (cols[-1], 0)]]
+    for part, looks in zip(border, ((-1, 0, 0), (0, 1, 0), (1, 0, 0))):
+        low = [(x, y, lie(x, y) - T) for x, y in part]
+        high = [(x, y, lie(x, y)) for x, y in part]
+        rim = Part("rim")
+        rim.sheet = True
+        for k in range(len(part) - 1):
+            d = 0.012
+            ids = [low[k], low[k + 1], high[k + 1], high[k]]
+            if dot(newell(ids), looks) < 0:
+                ids = ids[::-1]
+            rim.face(ids, [(0, 0), (d, 0), (d, T), (0, T)], "card", rank=0, tag="rim", dim=0.94)
+        out.append(rim)
+        for k in range(len(part) - 1):
+            a, b = [tuple((p + q) / 2 for p, q in zip(low[i], high[i])) for i in (k, k + 1)]
+            out.append(flutes(a, b, (0, 0, 1), looks))
+    return out
 
 
 def print_area(part, way, a, b):
@@ -71,9 +138,11 @@ def carton(p):
 
     for name, turn, out, half, level in (("front", 0, d, w, h), ("back", 180, d, w, h), ("left", -90, w, d - T, top), ("right", 90, w, d - T, top)):
         a = math.radians(turn)
-        m = p.moving(f"flap_{name}", (math.sin(a) * (out - T / 2), -math.cos(a) * (out - T / 2), top), (math.cos(a), math.sin(a), 0), (0, 235),
+        m = p.moving(f"flap_{name}", (math.sin(a) * (out - T / 2), -math.cos(a) * (out - T / 2), top), (math.cos(a), math.sin(a), 0), (0, 270),
                      shade_at=205)
-        m.add([q.at(0, -out, level).turn("z", turn) for q in flap(half, d, level == h)])
+        # The carrier stands in front: for the flap on the left that is where x ends, for the other one where it begins.
+        parts = flap(half, d, True) if level == h else pressed(half, d, 1 if name == "left" else -1)
+        m.add([q.at(0, -out, level).turn("z", turn) for q in parts])
 
     for s in (-1, 1):
         ends = [plate(rect((-TAPE / 2, TAPE / 2), (top - 0.055, top)), 0.0006, "y", -0.0006, "paper", 1, hide=("back",), name="tape_end")]

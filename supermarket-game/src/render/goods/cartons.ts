@@ -13,18 +13,18 @@ import type { Furniture } from '../furniture';
 import { besideOf } from '../solids/copies';
 import type { Solid, Solids } from '../solids/solids';
 import type { Bunch, Crowd } from './crowd';
-import { createCards, FLAPS_OPEN, MODEL } from './cards';
+import { createCards, FLAPS_IN_HANDS, FLAPS_OPEN, MODEL } from './cards';
 import { arrive, glide, held } from './ease';
 import type { Labels } from './labels';
 import { FLAP, FLAPS, PUT, STORE } from './pace';
-import { copyPose, createPose, mixTurn, poseOf, standAt, within, type Place, type Pose } from './pose';
+import { copyPose, createPose, EDGE, mixTurn, poseOf, standAt, within, type Place, type Pose } from './pose';
 import { NO_BOARD } from './sight';
 import { TRAY } from './tray';
 
 /** Between others in a rack there is no room for flaps that stand off. */
 const SWING_IN_RACK = 4.05;
-/** Metres by which goods pass over the edge of a carton. */
-const EDGE = 0.012;
+/** Seconds in which hands bring the flaps there, and in which they spring back. */
+const PRESSES = 0.16;
 /** A tray without goods is taken away downwards. */
 const LEAVE = 0.18;
 
@@ -51,6 +51,8 @@ interface View {
   hasLanded: boolean;
   /** When it was opened; −1 for long ago. */
   opened: number;
+  /** 0 to 1: the player has it in both hands. */
+  grasp: number;
   wet: number;
   count: number;
   bunch: Bunch | null;
@@ -113,6 +115,7 @@ export function createCartons({ prints, crowd, labels, feet, furniture, eye }: C
   let isNew = true;
   let isJump = false;
   let version = -1;
+  let last = 0;
 
   /* ---------------------------------------------------------------- where they are */
 
@@ -168,7 +171,7 @@ export function createCartons({ prints, crowd, labels, feet, furniture, eye }: C
     const spec = packages.get(products.get(carton.product).package);
     const view: View = {
       carton, spec, isTray: carton.kind === 'tray', solid: createSolidOf(carton, false), hasShadow: false, foot: null, pose: createPose(), from: createPose(), since: 0, time: 0,
-      at: carton.at, hasLanded: false, opened: -1, wet: -1, count: -1, bunch: null, coming: [], going: [], isStale: true, isMarked: false,
+      at: carton.at, hasLanded: false, opened: -1, grasp: carton.at.where === 'hands' && carton.at.by === 0 ? 1 : 0, wet: -1, count: -1, bunch: null, coming: [], going: [], isStale: true, isMarked: false,
     };
     views.set(carton.id, view);
     // Goods for a tray that has come into being with them.
@@ -182,11 +185,13 @@ export function createCartons({ prints, crowd, labels, feet, furniture, eye }: C
     if (isTray) return false;
     const inRack = carton.at.where === 'rack';
     for (const [flap, most, pair] of FLAPS_OPEN) {
+      const free = inRack ? SWING_IN_RACK : most;
+      const rest = free + ((FLAPS_IN_HANDS[flap] as number) - free) * glide(view.grasp);
       const t = opened < 0 ? 1 : (now - opened - FLAPS[pair]) / FLAP;
       // The upper ones spring up a little as soon as the tape tears. Then they fall open, knock against the side and stay a little off it.
       const way = held(t);
       const torn = pair === 0 && opened >= 0 ? 0.16 * arrive((now - opened) / FLAPS[0]) * (1 - way) : 0;
-      const open = (inRack ? SWING_IN_RACK : most) * (1 - Math.cos(Math.PI * way)) * 0.5 * (1 + 0.05 * Math.sin(Math.PI * way));
+      const open = rest * (1 - Math.cos(Math.PI * way)) * 0.5 * (1 + 0.05 * Math.sin(Math.PI * way));
       solid.move(flap, carton.open ? torn + open : 0);
     }
     return carton.open && opened >= 0 && now < opened + FLAPS[1] + FLAP;
@@ -310,6 +315,8 @@ export function createCartons({ prints, crowd, labels, feet, furniture, eye }: C
     const { shop } = state;
     const isDressed = labels.version === version;
     version = labels.version;
+    const press = cartons.isCalm || isJump ? 1 : Math.max(0, now - last) / PRESSES;
+    last = now;
     for (const [id, view] of views) {
       if (shop.cartons[id] === view.carton) continue;
       views.delete(id);
@@ -366,7 +373,10 @@ export function createCartons({ prints, crowd, labels, feet, furniture, eye }: C
         view.solid.show(true);
         stand(view, isResting(view) && !isMoving && lifted === 0);
       }
-      if (view.opened >= 0 && !swing(view, now)) view.opened = -1;
+      const grasp = isHeld && holding !== null && view.at.where === 'hands' && view.at.by === 0 ? 1 : 0;
+      const isGrasping = view.grasp !== grasp;
+      if (isGrasping) view.grasp = grasp > view.grasp ? Math.min(1, view.grasp + press) : Math.max(0, view.grasp - press);
+      if ((view.opened >= 0 || isGrasping) && !swing(view, now)) view.opened = -1;
       const isDue = hasChanged(view, now);
       if (carton.count !== view.count || isDue || view.isStale || (isAway && view.bunch) || (isHeld && isAway)) {
         view.count = carton.count;

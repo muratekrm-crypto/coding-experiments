@@ -15,6 +15,9 @@ const FLAT = { w: 0.72, h: 0.62, d: 0.0105 };
 /** How far each flap of an open carton hangs down, in radians, and in which of the two pairs it swings: first those on top. */
 export const FLAPS_OPEN = [['flap_front', 3.8, 0], ['flap_back', 3.87, 0], ['flap_left', 3.58, 1], ['flap_right', 3.7, 1]] as const;
 
+/** The same in the hands of the player: the far one stands and leans back, those at the sides are pressed down under the palms. */
+export const FLAPS_IN_HANDS: Readonly<Record<string, number>> = { flap_front: 4.15, flap_back: 2.82, flap_left: 3.7, flap_right: 3.7 };
+
 /** One that is being folded and tucked under the arm. */
 interface Folding {
   solid: Solid;

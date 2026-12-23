@@ -33,6 +33,9 @@ export interface SettingValues {
   quality: 'auto' | 'low' | 'medium' | 'high';
   /** Actions whose key was changed: action to KeyboardEvent.code. */
   keys: Record<string, string>;
+  /** The player's own arms: tone of the skin, and how strong they are. */
+  skin: 'light' | 'medium' | 'dark';
+  build: 'broad' | 'slim';
 }
 
 export const DEFAULT_SETTINGS: SettingValues = {
@@ -54,6 +57,8 @@ export const DEFAULT_SETTINGS: SettingValues = {
   volumeAmbience: 1,
   quality: 'auto',
   keys: {},
+  skin: 'light',
+  build: 'broad',
 };
 
 export interface Settings {

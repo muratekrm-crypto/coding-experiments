@@ -2,6 +2,8 @@
 import { walls } from '../../data/index';
 import type { Ink } from '../../data/types';
 import { headingOfTurn } from '../../shared/heading';
+import { secondsTo } from '../hands/timing';
+import { ease } from '../hands/work/work';
 import type { Solid, Solids } from '../solids/solids';
 import { fromOutside, gapsOf, outwards, type Gap, type House } from './house';
 
@@ -19,14 +21,14 @@ export interface Doors {
 /** Metres from the outer face of the wall to the middle of the frame. */
 const DEPTH = 0.23;
 const INKS: Record<string, readonly Ink[]> = { back_door: ['bottle'], stairs_door: ['milk'] };
-/** Half turns per second of the sign. */
-const TURNING = 2.4;
+/** The sign turns when a hand is at it, and as quickly as the hand: see `flip` in hands/timing.ts. */
+const [GRIPS, LANDS] = [secondsTo('flip', 'grips'), secondsTo('flip', 'lands')];
 
 export function createDoors(solids: Solids): Doors {
   const models = new Set(walls.all.flatMap(({ openings }) => openings).filter(({ kind, id }) => kind === 'door' && solids.has(id)).map(({ id }) => id));
   const shown = new Map<string, Solid>();
-  /** 0 is OPEN towards the street, 1 is CLOSED. */
-  let sign = 1;
+  /** 0 is OPEN towards the street, 1 is CLOSED. It goes from the second to the third, for so many seconds already. */
+  let [sign, from, wanted, since] = [1, 1, 1, LANDS];
 
   return {
     models,
@@ -47,9 +49,11 @@ export function createDoors(solids: Solids): Doors {
       shown.get('shop_door')?.move('sign', sign * Math.PI);
     },
     follow(isOpen, dt) {
-      const wanted = isOpen ? 0 : 1;
+      const goal = isOpen ? 0 : 1;
+      if (goal !== wanted) [from, wanted, since] = [sign, goal, 0];
       if (sign === wanted) return;
-      sign += Math.sign(wanted - sign) * Math.min(Math.abs(wanted - sign), dt * TURNING);
+      since += dt;
+      sign = from + (wanted - from) * ease((since - GRIPS) / (LANDS - GRIPS));
       shown.get('shop_door')?.move('sign', sign * Math.PI);
     },
     get: (opening) => shown.get(opening) ?? null,

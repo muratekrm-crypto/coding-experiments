@@ -6,7 +6,7 @@ import { maps } from '../../src/audio/maps';
 import { createPlayer } from '../../src/audio/player';
 import type { AnyRule, Hit } from '../../src/audio/rules';
 import { soundIds, sounds, type SoundId } from '../../src/audio/table';
-import { LANDS } from '../../src/render/goods/pace';
+import { DIPS, LANDS } from '../../src/render/goods/pace';
 import type { Command, Sim, SimEvent } from '../../src/sim/types';
 import { startPreset } from '../../src/test/presets';
 
@@ -62,8 +62,8 @@ describe('the maps', () => {
     // However long it is, it ends climbing.
     expect(notes.slice(-6)).toEqual(notes.slice(-6).toSorted((a, b) => a - b));
     // The first one is heard when the first tin has reached the board.
-    expect(delays[0]).toBeCloseTo(LANDS);
-    expect(delays.at(-1)).toBeCloseTo(LANDS + 8 / 12);
+    expect(delays[0]).toBeCloseTo(DIPS + LANDS);
+    expect(delays.at(-1)).toBeCloseTo(DIPS + LANDS + 8 / 12);
   });
 
   it('click up for dearer and down for cheaper', () => {

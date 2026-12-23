@@ -524,7 +524,7 @@ ctx.view.doors.get('shop_door')?.move('door', angle);  // radians, within the li
 
 - Modules of `src/game` stand before `view` in `src/modules.ts`. So `ctx.view` is not there yet in their `init`: take the camera in `reset`. And in their `frame` the eye still stands where the last picture was taken: aim from your own numbers or at the end of the pose, which `view` calls first of all. Whatever is highlighted or moved before `picture` draws is seen in the same picture.
 - `ctx.view.camera.tripod` belongs to `__sc.camera()` and goes before every pose.
-- The outline is crisp and warm, a 400th of the picture's height wide. It costs nothing while nothing is marked.
+- The outline is crisp and warm, a 400th of the picture's height wide. It costs nothing while nothing is marked. What has the highlight `IN_HAND` (`finish.ts`) covers it and gets none.
 - Set `ctx.ui.pins.project` (9.1) with `ctx.view.eye`.
 
 ### 7.10 Looks
@@ -613,6 +613,91 @@ export const createPlants = (): Module => ({
 - The shop door opens for the player on the screen only (`src/game/door.ts`): the simulation knows no `door.opened` of theirs. It asks for the sounds of `src/audio/map/doors.ts` itself, as the steps ask `footfall` in `src/audio/map/walking.ts`, so that leaf, foot and sound share one number.
 - With a free cursor the right button turns the view when it is moved and does its verb when it is held still; the wheel turns what is under the cursor if that has a verb for it, otherwise the view.
 - Tests: `tests/game/lab.ts` runs all of it in Node with keys and mouse in the hands of the test, a whole shop in 50 ms. `tests/game/driver.mjs` plays with the real mouse and keyboard of a browser, with the pointer lock and with one that refuses it (the lock itself is acted by the page, because a browser without a window falls behind with a mouse it has caught; `lock: 'browser'` takes the real one for short tests); `node tests/game/tour.mjs` walks along all furniture with it and measures.
+
+### 7.13 The hands of the player
+
+`src/render/hands` moves and draws the two arms of the player. What others may ask stands in `types.ts` and is `ctx.view.hands`, once the module `hands` has loaded (`?.` everywhere: tests and review stages have none).
+
+**What the state says is in the hands, is in the hands.** Carton, tray, cards under the arm or a package: nobody has to tell the hands. They look at `state.player.hands` in every picture and at `ctx.player.carry.held` for the place of a carton, so a missing gesture costs only the gesture. With nothing to do they are below the picture.
+
+**A gesture** is one call. It begins in the same picture, from wherever the hand is:
+
+```ts
+press({ view, player }, { slot }) {
+  if (!player.act({ type: 'slot.take', slot, … }).ok) return;   // refused: the prompt says why, the hands do nothing
+  view.hands?.play('pick', { target: placeOfUnit, product });
+}
+```
+
+| Action | `target` | also | Moments in ms |
+|---|---|---|---|
+| `take`, `put`, `store` | `put`, `store`: where the carton comes to stand | | grips 80; lands 130; lands 240 |
+| `open`, `flatten` | none: the carton in the hands. Otherwise the middle of its top | `size` | grips 50, tears 100; hits 200 |
+| `pour`, `sweep` | the unit on the board, one call for each | `product, inCarton, later` | grips 83, lands 283; grips 120, lands 340 |
+| `drop` | where the cards go | | lands 170 |
+| `face` | front edge of the board, middle of the row | `size.h`: how tall the goods are | grips 90 |
+| `price` | middle of the tag, on its paper | `size, way` | grips 70 |
+| `pick`, `place` | the unit on the board | `product` | grips 120; lands 200 |
+| `scan` | the unit on the belt | `over` glass or scale, `to` its place in the bag, `product, thing` | grips 90, reads 200, lands 370 |
+| `press` | the key | `hand` | hits 80 |
+| `coin`, `note` | in the drawer | `to`: without it into the open left hand; `thing` | grips 80, lands 190; 200 |
+| `give` | | `to`: the hand of the customer | lands 180 |
+| `card` | where the card lies | `to, thing` | grips 90, lands 230 |
+| `pull` | the knob, as a function | `moves(share)` | grips 90, lands 330 |
+| `tear` | the edge of the paper | `to, thing, way` | grips 80, tears 150, lands 380 |
+| `tap`, `turn` | switch (a cord, if it hangs high), knob | `way` | hits 100; grips 90 |
+| `flip` | middle of the sign | `size, moves(share), hand`: the right one brings the right edge round, the left one the left | grips 90, lands 290 |
+| `lift`, `lower` | | stay up until `lower` or `stop()` | lands 250; 220 |
+| `wave`, `point` | `point`: what is meant | | greets 200; shows 160 |
+
+A `target` is a point of the world with the heading of the thing there. It is a function if it moves meanwhile. What is more than 0.8 m from the eyes is touched where it is seen, along the line of sight: nobody notices, but do not build something on `placeOf` there. For goods it is the middle of the underside, like everywhere (7.7); `plain.ts` shows how to get it from a slot (`unitIn`) or a piece (`pointOf`).
+
+**Who decides the moment of touching: the clock, never the picture of the hand.** `timing.ts` says how many milliseconds after the call something is touched, and the hand is there by then, however far it had to come. So sound, goods and hand agree without asking each other:
+
+- At the shelf and with cartons the goods go by themselves, by the numbers of `render/goods/pace.ts`, which the sounds read too. The hand rides along with them: `MOMENTS.pour` is `DIPS` and `DIPS + LANDS`, `pick` is `REACHES`, `put` is `PUT`. Change such a number in `pace.ts` and its twin in `timing.ts`; `tests/hands` fails if they part.
+- Everywhere else `MOMENTS` is the clock. Plan the sound with it at the press (`secondsTo('scan', 'reads')`), or do what has to happen in `at`:
+
+```ts
+hands.play('scan', { target: unit.point, over: glass, to: inBag, product, thing: unit, at(moment) {
+  if (moment === 'reads') beep();
+  if (moment === 'lands') bag.add(unit);
+} });
+```
+
+`at` always comes, in order and on time, even if the hand is long busy with something else. Commands go to the simulation at the press, not in `at`: the state is ahead, the picture follows.
+
+**How a thing gets into a hand and out of it.** Three ways, by who owns it:
+
+- The state says so (`slot.take`, `slot.return`, cartons, cards): nothing to do. The hand fetches the package from its place and brings it back.
+- `thing` for the length of one gesture: anything with `moveTo(matrix)`: a `Unit` of 7.7, a coin, a note, a slip, a tag. Until `grips` it stands where you put it; from there to `lands` the hands call `moveTo` in every picture; then it is yours again and stays where it was let go, at `to`. Make a package with `goods.unit(product, 'till')` and `moveTo` its place before the call. If the next gesture begins before `lands`, the thing flies the rest of its way to `to` by itself and is there in time.
+- `keep(thing, side, socket, lies)` for as long as you like, through all gestures: change in the open palm, a pencil, the opera glasses. It answers with a function that takes it out again.
+
+```ts
+hands.play('coin', { target: compartment, thing: coin, at(moment) {
+  if (moment === 'lands') leave.push(hands.keep(coin, 'left', 'palm', lies));   // a heap: `lies` differs for each coin
+} });
+// Space: the hand goes over with them, and they change hands when it is there.
+hands.play('give', { to: customerHand, at: () => leave.splice(0).forEach((take) => take()) });
+```
+
+A tool such as the lever does not go with the hand; the hand goes with it: `target: () => knob` and `moves: (share) => solid.move('lever', …)`.
+
+**One gesture flows into the next.** Just call `play` again, at any moment:
+
+- The same action goes on: `pour, sweep, face, price, turn` take the next target into the movement they are in, `scan, press, coin, note` set off from where the hand is. Never wait for the end of one, and never call `stop()` before the next.
+- A different action takes over the hand it needs, with the speed the hand has. The other hand goes on with what it does: coins with the right, `give` with the left.
+- Afterwards a hand waits half a second low in the picture before it goes, so quick work has no way down and up again. A hand that holds something goes back to it at once.
+- `doing('right')` says what a hand is at. `lift` lasts: `tap` or `point` meanwhile takes the right hand off the glasses, `lift` again brings it back.
+
+Take, put, open, pour and the like without a carton in the hands move nothing, but tell their moments.
+
+**If the state refuses.** Normally ask first and play after: `act` answers in the same picture, and the hands need no more than that. If a gesture began before the answer was known (a hold with a ring, a drag along the belt), `playing.stop()`: the hand opens and goes, moments that have not come yet never come, the thing stays where the hand let go, and you put it where the state has it. What the state holds comes back into the hand by itself. After a jump in time call nothing: `reset` and `settle()` put everything in place.
+
+**The plain gestures** hang on the events of the simulation in `plain.ts`, one `case` for each. Whoever writes a verb with a better one takes the line out of there, or both play. A new action is a number in `timing.ts`, a function in `work/` and a line in `work/list.ts`: a `Maker` says for each hand in steps where a part of it (`socket`) shall be, how it is turned and which shape it has; springs, elbow and shoulder do the rest. `grip.ts` closes fingers around a package or an edge until they touch, `grab.ts` keeps one grip per package.
+
+**How it is drawn.** Both arms are one skinned mesh and one draw call with 8,757 triangles, joints in a texture. Goals live in the space of the eye, so hands do not swim when the view turns. They are drawn nearer to the eye by a common share, which looks the same but does not sink into shelves: forearms more, fingers less, nothing at all while they hold a carton. They cast no shadow, take the light of the place where they are, and write `IN_HAND` as their mark, so that the outline goes behind them. A second draw call, `shade.ts`, darkens a held carton right beside the fingers; for that hands are the last of the solid things. Skin and build are the settings `skin` and `build`. The model comes from `art/hands` (`build.py`), its materials are the rows 200 to 202.
+
+**To look at:** `?stage=hands`: keys 1 to 0 and `-` for the scenes, S for slow, T skin, B build, arrows for the angle of view and the hour.
 
 ### 7.14 The house
 

@@ -12,10 +12,10 @@ import type { SlotPlace, SlotPlaces } from '../../sim/state/displays';
 import type { ShopState, Slot } from '../../sim/state/shop';
 import { besideOf, IN_THE_OPEN } from '../solids/copies';
 import type { Bunch, Crowd } from './crowd';
-import { arrive, give, held } from './ease';
+import { give } from './ease';
 import { endOf, offsetOf, rearrange, type Arrival, type Stand } from './lanes';
 import { PUSH, SETTLE } from './pace';
-import { copyPose, createPose, fly, standAt, type Place, type Pose } from './pose';
+import { copyPose, createPose, flyIn, standAt, type Place, type Pose } from './pose';
 import { closedOf, KIND } from './shades';
 import { NOTHING, PANEL, RANK, sightOf, type Edge, type Seen, type Sight } from './sight';
 import type { GoodsTarget } from './types';
@@ -90,9 +90,6 @@ export interface Slots {
   readonly count: number;
 }
 
-/** Metres above the board while it slides in, so that nothing scrapes. */
-const HOVER = 0.004;
-const RISE = 0.14;
 const SQUASH = 0.05;
 /** More in the air at once than this, and the rest just stands there. */
 const MOST = 150;
@@ -110,7 +107,7 @@ export function createSlots(crowd: Crowd): Slots {
   let isMarkDue = false;
   const offset = { x: 0, y: 0, z: 0 };
   const wobble = { turn: 0, x: 0, z: 0 };
-  const [start, entry, end] = [createPose(), createPose(), createPose()];
+  const [start, goal, end] = [createPose(), createPose(), createPose()];
   const around: Around = { depth: 0, ceiling: 0, cover: 0, beside: 0 };
 
   function meet(shop: ShopState, places: SlotPlaces): void {
@@ -270,31 +267,18 @@ export function createSlots(crowd: Crowd): Slots {
       let squash = 0;
       [around.depth, around.ceiling, around.cover, around.beside] = IN_THE_OPEN;
       if (flight && now < flight.lands) {
-        // First through the air to the front of its place, then in, together with those it pushes.
-        const slides = flight.lands - PUSH;
+        let over: number | undefined;
         const out = spec.d / 2 + 0.012 - (packing.places[place]?.z ?? 0) - offset.z;
-        copyPose(end, entry);
-        entry.x += sin * out;
-        entry.y += HOVER;
-        entry.z += cos * out;
-        if (now < slides) {
+        if (now < flight.lands - PUSH) {
           const source = sources.get(flight.source);
-          if (!source) copyPose(entry, start);
-          const over = source?.(start, now, around) ?? undefined;
-          const t = (now - flight.leaves) / Math.max(0.01, slides - flight.leaves);
-          if (t <= 0) copyPose(start, end);
-          else {
-            fly(start, entry, held(t) ** 1.2, RISE, sin, cos, end, over);
-            [around.depth, around.ceiling, around.cover, around.beside] = IN_THE_OPEN;
-          }
+          if (source) over = source(start, now, around) ?? undefined;
+          else copyPose(end, start);
+          if (now > flight.leaves) [around.depth, around.ceiling, around.cover, around.beside] = IN_THE_OPEN;
           isFar = true;
-        } else {
-          // Its place moves on while it is pushed by the next one.
-          const t = arrive((now - slides) / PUSH);
-          end.x = entry.x + (end.x - entry.x) * t;
-          end.y = entry.y + (end.y - entry.y) * t;
-          end.z = entry.z + (end.z - entry.z) * t;
         }
+        // Its place moves on while it is pushed by the next one.
+        copyPose(end, goal);
+        flyIn(start, goal, now - flight.leaves, flight.lands - flight.leaves, out, sin, cos, end, over);
       } else if (flight) squash = SQUASH * give((now - flight.lands) / SETTLE);
       put(bunch, i, end, seen, seen ? offset.z - rowShift(packing, place, seen.place) : 0, squash);
       if (seen) addBlot(view, seen, end);

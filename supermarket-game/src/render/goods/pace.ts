@@ -5,7 +5,11 @@
 
 /** Units that leave the hands each second: quick enough to be a stream, slow enough to count. */
 export const POUR_PER_SECOND = 12;
-/** From leaving the hand until a unit touches the board, and until it is heard. It sets off at once. */
+/** A hand is in the carton before the first unit leaves it: as long as from one unit to the next. */
+export const DIPS = 1 / POUR_PER_SECOND;
+/** And it has reached into the shelf before anything leaves that. */
+export const REACHES = 0.12;
+/** From leaving the hand until a unit touches the board, and until it is heard. */
 export const LANDS = 0.2;
 /** The end of that way: it slides in from the front and pushes what stands behind it. */
 export const PUSH = 0.07;

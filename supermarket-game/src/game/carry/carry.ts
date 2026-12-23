@@ -37,6 +37,8 @@ export interface Carry {
   toss(spot: Spot, land: () => boolean): void;
   /** 0 to 1: how far one has wound up for a throw. null: not at all. */
   windUp(share: number | null): void;
+  /** It is tipped towards what is before it, for as long as somebody pours out of it. */
+  lean(isLeaning: boolean): void;
   /** Where a throw of this strength would land, or why there is no place. */
   tossTo(share: number): Spot | ReasonCode;
 }
@@ -60,13 +62,15 @@ export interface Hands {
   bob: number;
 }
 
+/** Seconds a carton still stands there after the press: hands have to be at it first. */
+export const WAITS = 0.08;
 /** Metres from the eye to its middle. */
 const AHEAD = 0.5;
 /**
  * How far below the middle of the picture its upper front edge is seen, in radians: looking straight ahead only the edge
- * shows; looking down, where one wants to put it down, it still leaves the middle free.
+ * and the tips of the thumbs show; looking down, where one wants to put it down, it still leaves the middle free.
  */
-const BELOW = { level: 0.42, down: 0.24 };
+const BELOW = { level: 0.375, down: 0.24 };
 /** Arms are no longer than this: metres from the eye down to its upper edge. */
 const ARMS = { least: 0.24, most: 0.76 };
 /** Looking down one takes it nearer to the body, by so many metres. */
@@ -80,6 +84,10 @@ const CATCHES_UP = 15;
 /** Seconds into the hands for something light; heavy things take longer. */
 const COMES = 0.2;
 const HEAVY = 0.07;
+/** While one pours: metres ahead and up, and radians. */
+const LEANS = { ahead: 0.05, up: 0.025, pitch: -0.17 };
+/** A heavy one gives way in the hands when it arrives: metres per second downwards. */
+const SAGS = 0.75;
 /**
  * Flat cardboard under the left arm: out of the picture until one looks down. Its lower edge stands away from the hip, so
  * that one then sees the print and not only a line.
@@ -112,6 +120,10 @@ export function createCarry(ctx: Ctx): CarryParts {
   let wound: number | null = null;
   /** The wound-up arms, as they are seen: they follow, and go back by themselves. */
   let drawn = 0;
+  let isLeaning = false;
+  let leant = 0;
+  /** How far it has sunk below the place where it is held. */
+  const sag: Spring = { at: 0, speed: 0 };
   let isHolding = false;
   let isLanding = false;
   let last: Hands = { eye: now, heading: 0, pitch: 0, bob: 0 };
@@ -126,6 +138,8 @@ export function createCarry(ctx: Ctx): CarryParts {
     lastHeading = heading;
     follow(swing, 0, CATCHES_UP, dt);
     drawn += ((wound ?? 0) - drawn) * part(16, dt);
+    leant += ((isLeaning ? 1 : 0) - leant) * part(isLeaning ? 13 : 9, dt);
+    follow(sag, 0, 13, dt);
 
     const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
     if (!carton) {
@@ -146,16 +160,16 @@ export function createCarry(ctx: Ctx): CarryParts {
     ahead += (room - ahead) * part(room < ahead ? 26 : 9, dt);
     const down = smooth(0.2, 1, -pitch);
     const up = Math.min(1, Math.max(0, pitch) / 0.8);
-    const far = ahead - PULLED * down * (ahead / AHEAD) - 0.1 * drawn;
+    const far = ahead - PULLED * down * (ahead / AHEAD) - 0.1 * drawn + LEANS.ahead * leant;
     // The upper front edge goes along with the view, as far as arms can.
     const edge = far + d / 2;
     const below = Math.min(1.45, Math.max(0, -pitch) + BELOW.level + (BELOW.down - BELOW.level) * smooth(0, 0.35, -pitch));
     const top = Math.min(ARMS.most, Math.max(ARMS.least, Math.tan(below) * edge));
     return {
       x: eye.x + sin * far, z: eye.z + cos * far,
-      y: eye.y - top - h - 0.03 * weight + 0.16 * up - bob * 0.6 + 0.05 * drawn,
+      y: eye.y - top - h - 0.03 * weight + 0.16 * up - bob * 0.6 + 0.05 * drawn + LEANS.up * leant + sag.at,
       // Its front, with the label, looks at who carries it.
-      heading: heading + Math.PI + swing.at, pitch: 0.1 * up - 0.12 * drawn, roll: swing.at * 0.25,
+      heading: heading + Math.PI + swing.at, pitch: 0.1 * up - 0.12 * drawn + LEANS.pitch * leant, roll: swing.at * 0.25,
     };
   }
 
@@ -171,14 +185,18 @@ export function createCarry(ctx: Ctx): CarryParts {
     if (!movement) return rest;
     movement.passed += dt;
     const { kind, other, seconds, passed } = movement;
-    const share = Math.min(1, passed / seconds);
+    const share = Math.min(1, Math.max(0, passed) / seconds);
     if (share < 1) {
       if (kind === 'in') return blend(other, rest, 1 - (1 - share) ** 3, 0.03);
       return blend(other, target, share, RISE);
     }
     const { land } = movement;
     movement = null;
-    if (!land) return rest;
+    if (!land) {
+      const carton = carriedBy(ctx.sim.state, 0);
+      if (carton) sag.speed = -SAGS * weightOf(carton, roomIn(carton));
+      return rest;
+    }
     isLanding = true;
     const isDown = land();
     isLanding = false;
@@ -214,17 +232,20 @@ export function createCarry(ctx: Ctx): CarryParts {
     windUp(share) {
       wound = share;
     },
+    lean(is) {
+      isLeaning = is;
+    },
     tossTo(share) {
       const carton = carriedBy(ctx.sim.state, 0);
       return carton ? tossTo(ctx.sim.state, ctx.sim.derived.walkFloor, carton, last.eye, last.heading, share) : 'nothing_in_hands';
     },
     receive(from) {
       const carton = carriedBy(ctx.sim.state, 0);
-      movement = { kind: 'in', other: { ...from }, seconds: COMES + HEAVY * (carton ? weightOf(carton, roomIn(carton)) : 0), passed: 0 };
+      movement = { kind: 'in', other: { ...from }, seconds: COMES + HEAVY * (carton ? weightOf(carton, roomIn(carton)) : 0), passed: -WAITS };
     },
     reset() {
-      [movement, spot, wound, lastHeading, drawn, isHolding] = [null, null, null, null, 0, false];
-      [swing.at, swing.speed, ahead] = [0, 0, AHEAD];
+      [movement, spot, wound, lastHeading, drawn, leant, isHolding] = [null, null, null, null, 0, 0, false];
+      [swing.at, swing.speed, sag.at, sag.speed, ahead] = [0, 0, 0, 0, AHEAD];
     },
     aimAt(next) {
       spot = next;

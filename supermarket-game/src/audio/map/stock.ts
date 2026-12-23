@@ -2,7 +2,7 @@
 import { slotPacking } from '../../data/fitting';
 import { products } from '../../data/index';
 import type { PackageId, ProductId } from '../../data/types';
-import { LANDS, POUR_PER_SECOND, SWAP, TAKE_APART } from '../../render/goods/pace';
+import { DIPS, LANDS, POUR_PER_SECOND, REACHES, SWAP, TAKE_APART } from '../../render/goods/pace';
 import { createStream } from '../../render/goods/stream';
 import { findSlot, frontOf, type ShopState } from '../../sim/state/shop';
 import type { Hit, SoundMap } from '../rules';
@@ -52,18 +52,18 @@ export const stock: SoundMap = {
       const isFull = found !== null && total >= slotPacking(found.piece.kind, found.level, product).capacity;
       // One by one, while the key is held, it is a melody that finds its way; all at once it is a run that knows its end.
       const notes = count > 1 ? ears.run(pourRange(touch), count) : [ears.next(`pour ${touch}`, pourRange(touch), isFull)];
-      const hits: Hit[] = notes.map((note, i) => ({ sound, at, note, delay: LANDS + (first + i) / POUR_PER_SECOND, gap: 0, db: i % 2 === 0 ? 0 : -1.5 }));
-      if (isFull) hits.push({ sound: 'row_full', at, delay: LANDS + (first + notes.length) / POUR_PER_SECOND - 0.03, caption: 'A row is full', weight: 1 });
+      const hits: Hit[] = notes.map((note, i) => ({ sound, at, note, delay: DIPS + LANDS + (first + i) / POUR_PER_SECOND, gap: 0, db: i % 2 === 0 ? 0 : -1.5 }));
+      if (isFull) hits.push({ sound: 'row_full', at, delay: DIPS + LANDS + (first + notes.length) / POUR_PER_SECOND - 0.03, caption: 'A row is full', weight: 1 });
       return hits;
     },
 
-    'slot.swept': ({ slot, product }, { sim }) => ({ sound: `sweep_${touchOf(product)}`, at: slotSpot(sim.state.shop, slot) }),
+    'slot.swept': ({ slot, product }, { sim }) => ({ sound: `sweep_${touchOf(product)}`, at: slotSpot(sim.state.shop, slot), delay: REACHES }),
 
     // Those of others are softer, and fall into baskets: people.ts.
     'slot.taken'({ slot, product, count, by }, { sim }) {
       if (by !== 0) return null;
       const at = slotSpot(sim.state.shop, slot);
-      return Array.from({ length: Math.min(count, MOST_TAKES) }, (_, i) => ({ sound: `take_${touchOf(product)}` as const, at, delay: i * TAKE_APART, db: -2 * i }));
+      return Array.from({ length: Math.min(count, MOST_TAKES) }, (_, i) => ({ sound: `take_${touchOf(product)}` as const, at, delay: REACHES + i * TAKE_APART, db: -2 * i }));
     },
 
     'slot.returned'({ slot, product, by }, { sim }, ears) {

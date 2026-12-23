@@ -118,6 +118,10 @@
     "cloth_blind":    { "number": 173, "ink": "paper",    "second": "teal", "roughness": 0.9, "metal": 0, "coat": 0, "grain": "stripe", "grainSize": 0.42, "grainStrength": 0.7 },
     "enamel_sign":    { "number": 174, "ink": "navy",     "roughness": 0.28, "metal": 0, "coat": 0.7,  "grain": "enamel",     "grainSize": 0.5,  "grainStrength": 0.35 },
     "glass_frost":    { "number": 175, "ink": "ice",      "roughness": 0.35, "metal": 0, "coat": 1,    "grain": "hammered",   "grainSize": 0.12, "grainStrength": 0.9, "opacity": 0.55 },
-    "mirror":         { "number": 176, "ink": "ice",      "roughness": 0.06, "metal": 1, "coat": 0,    "grain": "smooth",     "grainSize": 1,    "grainStrength": 0 }
+    "mirror":         { "number": 176, "ink": "ice",      "roughness": 0.06, "metal": 1, "coat": 0,    "grain": "smooth",     "grainSize": 1,    "grainStrength": 0 },
+
+    "nail":           { "number": 200, "ink": "blush",    "second": "milk", "roughness": 0.34, "metal": 0, "coat": 0.3,  "grain": "skin",       "grainSize": 0.2,  "grainStrength": 0.7 },
+    "watch_dial":     { "number": 201, "ink": "paper",    "roughness": 0.3,  "metal": 0, "coat": 1,    "grain": "smooth",     "grainSize": 1,    "grainStrength": 0 },
+    "skin_hand":      { "number": 202, "ink": "blush",    "second": "coral", "roughness": 0.56, "metal": 0, "coat": 0,   "grain": "skin",       "grainSize": 0.2,  "grainStrength": 0.86 }
   }
 }

@@ -6,9 +6,9 @@ import type { Matrix4, PerspectiveCamera } from 'three';
 import type { ProductId } from '../../data/types';
 import type { WorldState } from '../../sim/types';
 import type { Bunch, Crowd } from './crowd';
-import { arrive, held } from './ease';
+import { held } from './ease';
 import { TAKE } from './pace';
-import { copyPose, createPose, fly, poseOf, standAt, type Place, type Pose } from './pose';
+import { copyPose, createPose, flyOut, poseOf, standAt, type Place, type Pose } from './pose';
 import type { UnitKind, Unit } from './types';
 
 /** Seconds in which a hand may ask for what has just been taken, and a shelf for what has just been put back. */
@@ -65,7 +65,7 @@ export interface Leave {
 }
 
 export interface Hands {
-  unit(product: ProductId, kind: UnitKind): Unit;
+  unit(product: ProductId, kind: UnitKind, isFetched?: boolean): Unit;
   /** Something leaves its place in a shelf. */
   leave(what: Leave, now: number): void;
   /** Where the last unit of this product was that somebody held a moment ago; false if there was none. */
@@ -111,7 +111,7 @@ export function createHands(crowd: Crowd, eye: PerspectiveCamera): Hands {
     get flying() {
       return flyers.length;
     },
-    unit(product, kind) {
+    unit(product, kind, isFetched = false) {
       const one: Handled = { bunch: create(product), product, kind, goal: createPose(), openness: 1, way: null, isPlaced: false, isMarked: false, born: time };
       one.bunch.isShown = false;
       // What was just taken from a shelf comes into the hand from there.
@@ -119,7 +119,7 @@ export function createHands(crowd: Crowd, eye: PerspectiveCamera): Hands {
       if (from >= 0) {
         const [flyer] = flyers.splice(from, 1) as [Flyer];
         crowd.remove(flyer.bunch);
-        one.way = { from: flyer.from, x: flyer.x, z: flyer.z, start: flyer.start, time: flyer.time };
+        if (!isFetched) one.way = { from: flyer.from, x: flyer.x, z: flyer.z, start: flyer.start, time: flyer.time };
       }
       units.add(one);
       counts[kind]++;
@@ -237,9 +237,6 @@ export function createHands(crowd: Crowd, eye: PerspectiveCamera): Hands {
     },
   };
 
-  /** Straight out of the shelf first, then in an arc. It is the way in, walked backwards. */
-  function along({ from, x, z }: Way, to: Pose, t: number, over?: number): Pose {
-    return fly(to, from, 1 - arrive(held(t)), 0.06, x, z, pose, over);
-  }
+  const along = ({ from, x, z }: Way, to: Pose, t: number, over?: number) => flyOut(from, to, held(t), x, z, pose, over);
   return hands;
 }
