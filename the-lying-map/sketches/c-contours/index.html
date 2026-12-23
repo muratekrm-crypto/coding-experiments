@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Sketch C</title>
+<style>html,body{margin:0;height:100%;background:#4d5752;overflow:hidden}canvas{display:block;width:100vw;height:100vh;touch-action:none}</style>
+<canvas id="c"></canvas>
+<script src="rules.js"></script>
+<script src="puzzles.js"></script>
+<script src="drawer.js"></script>
+<script>
+'use strict';
+const SHEETS = location.hash === '#drawer' ? Puzzles.concat(Drawer) : Puzzles;
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const TINT = ['#c9d6a6', '#ead29a', '#dba764', '#b9743f', '#8d4f2c'], WATER = ['#6fa9c6', '#93c3d4', '#b4d8df', '#cde8ea', '#e0f2f2'];
+const PRINT = '#2e2a26', INK = '#c2401c', PAPER = '#f7f2e4', DARK = '#3a342d';
+const STEP_MS = 140, WAVE = 62, RISE = 430;
+
+let idx = 0, S, st, land, hist, cells, C, PX, PY, LX, LY, CY, HS, hover = null, preview = null, mouse = { x: -1, y: -1, down: false, mode: 0, last: -1 };
+let me, hush = null, queue = [], held = [], bump = null, won = 0, lineAt, shake = null, T = performance.now(), scale = 1, ox = 0, oy = 0;
+
+const mix = (a, b, t) => { const p = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), x = p(a), y = p(b); return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join()})`; };
+const tint = (list, z) => { const v = Math.max(0, Math.min(list.length - 1.001, z)), i = Math.floor(v); return mix(list[i], list[i + 1], v - i); };
+const ease = t => { if (t <= 0) return 0; if (t >= 1) return 1; const u = t - 1; return 1 + 2.1 * u * u * u + 1.1 * u * u; };
+const xy = c => [c % S.W, Math.floor(c / S.W)];
+
+function load(i) {
+  idx = (i + SHEETS.length) % SHEETS.length; S = Rules.sheet(SHEETS[idx]); st = Rules.begin(S); hist = []; queue = []; won = 0; hover = preview = hush = null; mouse.last = -1;
+  C = Math.floor(Math.min(520 / S.W, 440 / S.H, 96)); PX = 330 - S.W * C / 2; PY = 345 - S.H * C / 2;
+  CY = C * 0.86; HS = C * 0.42; LX = 950 - S.W * C / 2; LY = 378 - S.H * CY / 2;
+  lineAt = new Float64Array(S.edges.length).fill(-1e9); land = Rules.land(S, st.ink); settle();
+}
+function settle() { cells = Array.from({ length: S.n }, (_, c) => ({ z: land.h[c], z0: land.h[c], z1: land.h[c], w: land.wet[c], w0: land.wet[c], w1: land.wet[c], t: -1e9, tw: -1e9 })); me = { from: st.at, to: st.at, t: -1e9 }; }
+
+// ---- changing the map ------------------------------------------------------------------------------------------------
+function toggle(e, quiet) {
+  const next = Rules.act(S, st, { line: S.edges[e].name });
+  if (!next) { if (!quiet) shake = { e, t: T }; return false; }
+  hist.push(st); apply(next, e); return true;
+}
+function apply(next, e) {
+  const old = land; st = next; land = Rules.land(S, st.ink); queue = []; lineAt[e] = T; preview = null; hover = null; hush = { e, x: mouse.x, y: mouse.y, t: T };
+  const E = S.edges[e], mx = E.x + (E.k === 'h' ? .5 : 0), my = E.y + (E.k === 'v' ? .5 : 0);
+  const run = new Int16Array(S.n).fill(-1), q = [];                                 // how far the water has to run to get here
+  for (let c = 0; c < S.n; c++) if (land.wet[c] && (old.wet[c] || S.springs.includes(c))) { run[c] = 0; q.push(c); }
+  for (let i = 0; i < q.length; i++) { const nb = S.beside[q[i]]; for (let j = 1; j < nb.length; j += 2) { const o = nb[j]; if (o !== S.OUT && land.wet[o] && run[o] < 0) { run[o] = run[q[i]] + 1; q.push(o); } } }
+  let first = 1e9; const far = c => { const [x, y] = xy(c); return Math.hypot(x + .5 - mx, y + .5 - my); };
+  for (let c = 0; c < S.n; c++) if (land.h[c] !== old.h[c] || land.wet[c] !== old.wet[c]) first = Math.min(first, far(c));
+  cells.forEach((k, c) => {
+    const d = far(c) - first;
+    if (k.z1 !== land.h[c]) { k.z0 = k.z; k.z1 = land.h[c]; k.t = T + Math.min(420, d * WAVE); }
+    if (k.w1 !== land.wet[c]) { k.w0 = k.w; k.w1 = land.wet[c]; k.tw = T + Math.min(480, (land.wet[c] ? run[c] - 1 : d) * WAVE); }
+  });
+}
+function undo() { if (hist.length) st = hist.pop(); else st = { ink: st.ink, pen: st.pen, at: S.start }; land = Rules.land(S, st.ink); queue = []; won = Rules.solved(S, st) ? won : 0; hover = preview = null; settle(); }
+function reset() { hist.push(st); st = Rules.begin(S); land = Rules.land(S, st.ink); queue = []; won = 0; hover = preview = null; settle(); }
+
+// ---- walking ---------------------------------------------------------------------------------------------------------
+function step(to) {
+  const p = Rules.path(S, land, st.at, to);
+  if (!p || p.length !== 1) { bump = { to, t: T }; queue = []; return false; }
+  me = { from: st.at, to, t: T }; st = { ink: st.ink, pen: st.pen, at: to }; if (Rules.solved(S, st) && !won) won = T; return true;
+}
+function key(dx, dy) { const [x, y] = xy(st.at), nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S.W || ny >= S.H) return; step(ny * S.W + nx); }
+function walkTo(c) { const p = Rules.path(S, land, st.at, c); if (p) queue = p; else bump = { to: c, t: T, far: true }; }
+
+// ---- input -----------------------------------------------------------------------------------------------------------
+const DIR = { ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] };
+addEventListener('keydown', ev => {
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return; const k = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key;
+  if (DIR[k]) { ev.preventDefault(); if (!held.includes(k)) { held.unshift(k); queue = []; if (T - me.t >= STEP_MS) key(...DIR[k]); } return; }
+  if (k === 'z') undo(); else if (ev.repeat) return; else if (k === 'r') reset(); else if (k === 'n') load(idx + 1); else if (k === 'p') load(idx - 1);
+});
+addEventListener('keyup', ev => { const k = ev.key.length === 1 ? ev.key.toLowerCase() : ev.key; held = held.filter(h => h !== k); });
+addEventListener('blur', () => { held = []; mouse.down = false; });
+const BUTTONS = [['P', 'prev', 555], ['Z', 'undo', 612], ['R', 'reset', 668], ['N', 'next', 725]];
+function at(ev) { mouse.x = (ev.clientX * devicePixelRatio - ox) / scale; mouse.y = (ev.clientY * devicePixelRatio - oy) / scale; }
+function edgeAt(x, y, tol, i0 = 0) {                                                  // i0 shortens every edge at both ends, so a corner belongs to none of them
+  const u = (x - PX) / C, v = (y - PY) / C; let best = -1, bd = tol;
+  S.edges.forEach((e, i) => { const du = e.k === 'h' ? Math.max(e.x + i0 - u, 0, u - e.x - 1 + i0) : Math.abs(u - e.x), dv = e.k === 'v' ? Math.max(e.y + i0 - v, 0, v - e.y - 1 + i0) : Math.abs(v - e.y), d = Math.hypot(du, dv); if (d < bd) { bd = d; best = i; } });
+  return best;
+}
+function cellAt(x, y) { for (let r = S.H - 1; r >= 0; r--) { const cx = Math.floor((x - LX) / C); if (cx < 0 || cx >= S.W) return -1; const c = r * S.W + cx, top = LY + r * CY - cells[c].z * HS; if (y >= top && y < top + CY) return c; } return -1; }
+const button = () => BUTTONS.find(b => Math.hypot(mouse.x - b[2], mouse.y - 690) < 22);
+cv.addEventListener('pointermove', ev => {
+  at(ev);
+  if (mouse.down && mouse.mode) {                                                     // keep drawing, or keep rubbing, while the button is down
+    const e = edgeAt(mouse.x, mouse.y, .2, .3);
+    if (e >= 0 && e !== mouse.last && !S.printed[e] && (st.ink[e] ? mouse.mode < 0 : mouse.mode > 0 && st.pen > 0)) { mouse.last = e; toggle(e, true); }
+  }
+});
+cv.addEventListener('pointerdown', ev => {
+  if (ev.button) return; at(ev); const b = button(); if (b) { ({ prev: () => load(idx - 1), undo, reset, next: () => load(idx + 1) })[b[1]](); return; }
+  if (mouse.x < 640) { const e = edgeAt(mouse.x, mouse.y, .36); if (e < 0) return; const draws = !st.ink[e]; mouse.down = true; mouse.last = e; mouse.mode = toggle(e) ? (draws ? 1 : -1) : 0; }
+  else { const c = cellAt(mouse.x, mouse.y); if (c >= 0) walkTo(c); }
+});
+addEventListener('pointerup', () => { mouse.down = false; mouse.last = -1; });
+cv.addEventListener('pointerleave', () => { mouse.x = mouse.y = -1; });
+
+// ---- drawing ---------------------------------------------------------------------------------------------------------
+function frame(now) {
+  T = now;
+  const dpr = devicePixelRatio || 1, w = Math.round(innerWidth * dpr), h = Math.round(innerHeight * dpr); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  scale = Math.min(w / 1280, h / 720); ox = (w - 1280 * scale) / 2; oy = (h - 720 * scale) / 2;
+  if (T - me.t >= STEP_MS && !won) { if (queue.length) { const c = queue.shift(); step(c); } else if (held.length) key(...DIR[held[0]]); }
+  for (const k of cells) { k.z = k.z0 + (k.z1 - k.z0) * ease((T - k.t) / RISE); k.w = k.w0 + (k.w1 - k.w0) * Math.max(0, Math.min(1, (T - k.tw) / 260)); }
+  const e = mouse.x >= 0 && mouse.x < 640 && !mouse.down ? edgeAt(mouse.x, mouse.y, .36) : -1;
+  if (hush && (T - hush.t > 700 ? Math.hypot(mouse.x - hush.x, mouse.y - hush.y) > 5 : e >= 0 && e !== hush.e)) hush = null;   // let the wave be seen before offering the way back
+  if (e < 0 || hush) { hover = null; preview = null; } else if (!hover || hover.e !== e) {
+    const next = Rules.act(S, st, { line: S.edges[e].name }); hover = { e, kind: S.printed[e] ? 'print' : st.ink[e] ? 'rub' : st.pen ? 'draw' : 'dry' }; preview = next ? Rules.land(S, next.ink) : null;
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#4d5752'; g.fillRect(0, 0, w, h); g.setTransform(scale, 0, 0, scale, ox, oy); g.lineCap = 'round'; g.lineJoin = 'round';
+  drawPaper(); drawLand(); drawFrame(); requestAnimationFrame(frame);
+}
+function line(x1, y1, x2, y2, col, w, dash) { g.strokeStyle = col; g.lineWidth = w; g.setLineDash(dash || []); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+function ripple(x, y, w, h, col, seed) { g.strokeStyle = col; g.lineWidth = 1.6; for (let i = 0; i < 2; i++) { const yy = y + h * (.33 + .36 * i), xx = x + w * (.28 + .3 * ((seed + i) % 2)) + Math.sin(T / 900 + seed + i) * w * .05; g.beginPath(); g.moveTo(xx - w * .13, yy); g.quadraticCurveTo(xx - w * .06, yy - h * .08, xx, yy); g.quadraticCurveTo(xx + w * .06, yy + h * .08, xx + w * .13, yy); g.stroke(); } }
+function sign(x, y, dz, wet) {                                                        // what a press would do here: up, down, wet, dry
+  const s = C * .115; let k = 0;
+  if (dz) { for (const [col, w] of [['#fff', 6.5], [DARK, 3.2]]) { g.strokeStyle = col; g.lineWidth = w; for (const o of [-.35, .55]) { g.beginPath(); g.moveTo(x + k - s, y + (o + .4 * dz) * s); g.lineTo(x + k, y + (o - .4 * dz) * s); g.lineTo(x + k + s, y + (o + .4 * dz) * s); g.stroke(); } } k = s * 2.6; }
+  if (wet) { g.beginPath(); g.moveTo(x + k, y - s * 1.2); g.bezierCurveTo(x + k + s * 1.5, y + s * .5, x + k + s * .6, y + s * 1.1, x + k, y + s * 1.1); g.bezierCurveTo(x + k - s * .6, y + s * 1.1, x + k - s * 1.5, y + s * .5, x + k, y - s * 1.2); g.fillStyle = wet > 0 ? '#1f5f86' : '#fff'; g.fill(); g.lineWidth = 2; g.strokeStyle = wet > 0 ? '#fff' : '#1f5f86'; g.stroke(); if (wet < 0) line(x + k - s, y + s, x + k + s, y - s, '#1f5f86', 2.6); }
+}
+function box(x, y, s, up) { g.fillStyle = DARK; g.fillRect(x - s * .06, y - s * .32, s * .12, s * .32); g.fillStyle = '#d3222a'; g.strokeStyle = '#6d0f14'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(x - s * .2, y - s * .72, s * .4, s * .44, s * .12); g.fill(); g.stroke(); g.fillStyle = '#3d0709'; g.fillRect(x - s * .11, y - s * .58, s * .22, s * .06); const a = up * Math.PI / 2; line(x + s * .2, y - s * .42, x + s * .2 + Math.cos(a) * s * .24, y - s * .42 - Math.sin(a) * s * .24, '#fff', 3); }
+function person(x, y, s, wet) {
+  const b = wet > .5 ? Math.sin(T / 330) * s * .03 : 0; y += b;
+  if (wet > .5) { y += s * .2; g.save(); g.beginPath(); g.rect(x - s, y - s * 2, s * 2, s * 1.78); g.clip(); }
+  g.fillStyle = '#23344f'; g.beginPath(); g.moveTo(x - s * .15, y); g.lineTo(x - s * .1, y - s * .4); g.lineTo(x + s * .1, y - s * .4); g.lineTo(x + s * .15, y); g.closePath(); g.fill();
+  g.fillStyle = '#f0c8a0'; g.beginPath(); g.arc(x, y - s * .48, s * .1, 0, 7); g.fill(); g.fillStyle = '#23344f'; g.beginPath(); g.arc(x, y - s * .51, s * .115, Math.PI, 0); g.fill(); g.fillRect(x - s * .15, y - s * .52, s * .3, s * .035);
+  if (wet > .5) { g.restore(); g.lineWidth = s * .09; g.strokeStyle = '#fff'; g.beginPath(); g.ellipse(x, y - s * .2, s * .24, s * .1, 0, 0, 7); g.stroke(); g.strokeStyle = '#e0792b'; g.setLineDash([s * .12, s * .12]); g.lineCap = 'butt'; g.stroke(); g.setLineDash([]); g.lineCap = 'round'; }
+}
+function spring(x, y, s) { g.fillStyle = '#1f5f86'; g.beginPath(); g.ellipse(x, y, s * .2, s * .15, 0, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 2; for (let i = 0; i < 2; i++) { const r = ((T / 1400 + i / 2) % 1); g.globalAlpha = 1 - r; g.beginPath(); g.ellipse(x, y, s * (.05 + .28 * r), s * (.04 + .2 * r), 0, 0, 7); g.stroke(); } g.globalAlpha = 1; }
+const wobble = e => shake && shake.e === e && T - shake.t < 260 ? Math.sin((T - shake.t) / 14) * 3 : 0;
+function ends(E, i) { const f = Math.min(1, (T - lineAt[i]) / 130), a = .5 - f / 2, b = .5 + f / 2; return E.k === 'h' ? [E.x + a, E.y, E.x + b, E.y] : [E.x, E.y + a, E.x, E.y + b]; }
+
+function drawPaper() {
+  const W = S.W * C, H = S.H * C, m = 34;
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(PX - m + 5, PY - m + 7, W + 2 * m, H + 2 * m + 46); g.fillStyle = PAPER; g.fillRect(PX - m, PY - m, W + 2 * m, H + 2 * m + 46);
+  cells.forEach((k, c) => { const [x, y] = xy(c); g.fillStyle = mix2(tint(TINT, k.z), PAPER, .35); g.fillRect(PX + x * C - .5, PY + y * C - .5, C + 1, C + 1); if (k.w > 0) { g.globalAlpha = k.w; g.fillStyle = tint(WATER, k.z); g.fillRect(PX + x * C - .5, PY + y * C - .5, C + 1, C + 1); ripple(PX + x * C, PY + y * C, C, C, 'rgba(255,255,255,.85)', x + y); g.globalAlpha = 1; } });
+  if (mouse.x >= 0 && mouse.x < 640) for (let y = 0; y <= S.H; y++) for (let x = 0; x <= S.W; x++) { const d = Math.hypot(PX + x * C - mouse.x, PY + y * C - mouse.y) / C; if (d < 1.7) { g.fillStyle = `rgba(58,52,45,${.75 * (1 - d / 1.7)})`; g.beginPath(); g.arc(PX + x * C, PY + y * C, 3, 0, 7); g.fill(); } }
+  for (const s of S.springs) { const [x, y] = xy(s); spring(PX + (x + .5) * C, PY + (y + .5) * C, C); }
+  if (S.goal >= 0) { const [x, y] = xy(S.goal); box(PX + (x + .5) * C, PY + (y + .84) * C, C * .85, won ? 1 : 0); }
+  const p = where(); person(PX + (p.x + (st.at === S.goal ? .2 : .5)) * C, PY + (p.y + .8) * C, C * .85, 0);
+  S.edges.forEach((E, i) => { if (!S.printed[i] && !st.ink[i]) return; const o = wobble(i), [a, b, c, d] = S.printed[i] ? [E.x, E.y, E.x + (E.k === 'h'), E.y + (E.k === 'v')] : ends(E, i); line(PX + a * C + o, PY + b * C + o, PX + c * C + o, PY + d * C + o, S.printed[i] ? PRINT : INK, S.printed[i] ? 4 : 8); });
+  if (preview) for (let c = 0; c < S.n; c++) { const dz = preview.h[c] - land.h[c], w = preview.wet[c] - land.wet[c]; if (dz || w) { const [x, y] = xy(c); sign(PX + (x + .2) * C, PY + (y + .22) * C, dz, w); } }
+  if (hover) { const E = S.edges[hover.e], x1 = PX + E.x * C, y1 = PY + E.y * C, x2 = x1 + (E.k === 'h' ? C : 0), y2 = y1 + (E.k === 'v' ? C : 0); if (hover.kind === 'draw') { g.globalAlpha = .55; line(x1, y1, x2, y2, INK, 8); g.globalAlpha = 1; } else if (hover.kind === 'rub') line(x1, y1, x2, y2, PAPER, 4, [1, 11]); else if (hover.kind === 'dry') line(x1 + wobble(hover.e), y1, x2 + wobble(hover.e), y2, 'rgba(90,80,70,.6)', 2, [4, 8]); }
+  // the ink you own: solid strokes are in the pen, hollow ones lie on the map
+  const n = S.total, dx = Math.min(30, (W + 20) / Math.max(1, n)), y0 = PY + H + 40, x0 = PX + W / 2 - dx * (n - 1) / 2, dry = shake && !S.printed[shake.e] && T - shake.t < 300 ? Math.sin((T - shake.t) / 14) * 3 : 0;
+  for (let i = 0; i < n; i++) { const on = i < st.pen, x = x0 + i * dx + dry; line(x, y0 - 9, x, y0 + 9, on ? INK : 'rgba(120,105,90,.55)', on ? Math.min(8, dx * .5) : 1.6); }
+  if (hover || hush) pen(mouse.x, mouse.y, hover ? hover.kind : st.ink[hush.e] ? 'draw' : 'rub');
+}
+function mix2(rgb, hex, t) { const a = rgb.match(/\d+/g).map(Number), b = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * t)).join()})`; }
+function pen(x, y, kind) {
+  g.save(); g.translate(x, y); g.rotate(.6);
+  if (kind === 'rub') { g.fillStyle = '#e9a3a0'; g.strokeStyle = DARK; g.lineWidth = 1.5; g.beginPath(); g.roundRect(-8, -26, 16, 24, 4); g.fill(); g.stroke(); g.fillStyle = '#3f5d86'; g.fillRect(-8, -48, 16, 24); }
+  else { g.fillStyle = kind === 'draw' ? INK : '#d9d2c2'; g.strokeStyle = DARK; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, 0); g.lineTo(-7, -18); g.lineTo(7, -18); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#3f5d86'; g.fillRect(-7, -46, 14, 28); }
+  g.restore();
+  if (kind === 'print') { g.strokeStyle = PRINT; g.fillStyle = PRINT; g.lineWidth = 3; g.beginPath(); g.arc(x + 24, y - 6, 6, Math.PI, 0); g.stroke(); g.fillRect(x + 15, y - 6, 18, 13); }
+}
+function where() { const f = Math.min(1, (T - me.t) / STEP_MS), [a, b] = xy(me.from), [c, d] = xy(me.to); let x = a + (c - a) * f, y = b + (d - b) * f; if (bump && !bump.far && T - bump.t < 160) { const [u, v] = xy(bump.to), k = Math.sin((T - bump.t) / 160 * Math.PI) * .16; x += (u - c) * k; y += (v - d) * k; } return { x, y, z: cells[me.from].z + (cells[me.to].z - cells[me.from].z) * f, w: cells[me.to].w }; }
+
+function drawLand() {
+  const zOf = c => (c === S.OUT ? 0 : cells[c].z), X = x => LX + x * C, Y = (y, z) => LY + y * CY - z * HS, base = -.55;
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(LX - 8, LY + S.H * CY + HS * .35, S.W * C + 16, HS * .55);
+  const p = where(), extras = r => {
+    for (const s of S.springs) { const [x, y] = xy(s); if (y === r) spring(X(x + .5), Y(y + .5, cells[s].z), C * .95); }
+    if (S.goal >= 0) { const [x, y] = xy(S.goal), k = cells[S.goal]; if (y === r) { const sink = k.w * C * .3; g.save(); g.beginPath(); g.rect(X(x) - C, 0, C * 3, Y(y + .78, k.z)); g.clip(); box(X(x + .66), Y(y + .78, k.z) + sink, C * .95, won ? Math.min(1, (T - won) / 250) : 0); g.restore(); if (k.w > .3) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.ellipse(X(x + .66), Y(y + .78, k.z), C * .22, C * .06, 0, 0, 7); g.stroke(); } } }
+    if (Math.round(p.y) === r) person(X(p.x + (st.at === S.goal ? .3 : .5)), Y(p.y + .74, p.z), C * .95, p.w);
+  };
+  for (let r = 0; r < S.H; r++) {
+    for (let x = 0; x < S.W; x++) {
+      const c = r * S.W + x, k = cells[c], z = k.z, x0 = X(x), y0 = Y(r, z);
+      g.fillStyle = tint(TINT, z); g.fillRect(x0 - .5, y0 - .5, C + 1, CY + 1);
+      if (k.w > 0) { g.globalAlpha = k.w; g.fillStyle = tint(WATER, z); g.fillRect(x0 - .5, y0 - .5, C + 1, CY + 1); ripple(x0, y0, C, CY, 'rgba(255,255,255,.9)', x + r); g.globalAlpha = 1; }
+      for (const [o, side] of [[x > 0 ? zOf(c - 1) : 0, -1], [x < S.W - 1 ? zOf(c + 1) : 0, 1]]) if (o > z + .02) { const wd = C * (side < 0 ? .2 : .08) * (o - z); g.fillStyle = 'rgba(40,30,20,.26)'; g.fillRect(side < 0 ? x0 : x0 + C - wd, y0, wd, CY); }
+      if (r > 0 && zOf(c - S.W) > z + .02) { g.fillStyle = 'rgba(40,30,20,.16)'; g.fillRect(x0, y0, C, CY * .14 * (zOf(c - S.W) - z)); }
+      const zs = r < S.H - 1 ? zOf(c + S.W) : base;
+      if (zs < z - .01) {
+        const top = Y(r + 1, z), hgt = (z - zs) * HS; g.fillStyle = '#7d5a3c'; g.fillRect(x0 - .5, top, C + 1, hgt + .5);
+        g.fillStyle = 'rgba(255,235,200,.16)'; for (let q = Math.floor(z); q > zs; q--) if (q < z) g.fillRect(x0, Y(r + 1, q) - 1, C, 2);
+        if (k.w > 0) { g.globalAlpha = k.w; g.fillStyle = '#86bcd2'; g.fillRect(x0 - .5, top, C + 1, hgt + .5); for (let i = 0; i < 5; i++) { const xx = x0 + C * (.1 + i * .2), o = ((T / 500 + i * .37) % 1); line(xx, top + hgt * o * .7, xx, top + hgt * (o * .7 + .3), 'rgba(255,255,255,.75)', 2.4); } g.globalAlpha = 1; }
+      }
+    }
+    S.edges.forEach((E, i) => {
+      if (!S.printed[i] && !st.ink[i]) return; const own = E.k === 'v' ? E.y === r : E.y === r || (E.y === S.H && r === S.H - 1); if (!own) return;
+      const z = Math.max(zOf(E.a), zOf(E.b)), [a, b, c, d] = S.printed[i] ? [E.x, E.y, E.x + (E.k === 'h'), E.y + (E.k === 'v')] : ends(E, i); line(X(a), Y(b, z), X(c), Y(d, z), S.printed[i] ? PRINT : INK, S.printed[i] ? 3 : 6);
+    });
+    extras(r);
+  }
+  g.globalAlpha = .28; person(X(p.x + (st.at === S.goal ? .3 : .5)), Y(p.y + .74, p.z), C * .95, p.w); g.globalAlpha = 1;
+  if (preview) for (let c = 0; c < S.n; c++) { const dz = preview.h[c] - land.h[c], w = preview.wet[c] - land.wet[c]; if (!dz && !w) continue; const [x, y] = xy(c); if (dz) { g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 1.5; g.setLineDash([5, 5]); g.strokeRect(X(x) + 2, Y(y, preview.h[c]) + 2, C - 4, CY - 4); g.setLineDash([]); } sign(X(x + .2), Y(y + .24, land.h[c]), dz, w); }
+  if (hover && (hover.kind === 'draw' || hover.kind === 'rub')) { const E = S.edges[hover.e], z = Math.max(zOf(E.a), zOf(E.b)); if (hover.kind === 'draw') { g.globalAlpha = .55; line(X(E.x), Y(E.y, z), X(E.x + (E.k === 'h')), Y(E.y + (E.k === 'v'), z), INK, 6); g.globalAlpha = 1; } else line(X(E.x), Y(E.y, z), X(E.x + (E.k === 'h')), Y(E.y + (E.k === 'v'), z), '#fff', 3, [1, 10]); }
+  if (bump && bump.far && T - bump.t < 420) { const [x, y] = xy(bump.to), a = X(x + .5), b = Y(y + .5, cells[bump.to].z), s = C * .12; g.globalAlpha = 1 - (T - bump.t) / 420; line(a - s, b - s, a + s, b + s, DARK, 4); line(a - s, b + s, a + s, b - s, DARK, 4); g.globalAlpha = 1; }
+}
+function drawFrame() {
+  g.fillStyle = PAPER; g.font = '600 24px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${idx}   ${S.title}`, 640, 34);
+  const hot = button();
+  for (const [k, what, x] of BUTTONS) {
+    const y = 690, glow = what === 'next' && won ? .5 + .5 * Math.sin(T / 200) : 0; g.fillStyle = hot && hot[1] === what ? '#6d7a73' : mix('#5a6660', '#c2401c', glow); g.beginPath(); g.arc(x, y, 21, 0, 7); g.fill();
+    g.strokeStyle = g.fillStyle = PAPER; g.lineWidth = 2.5;
+    if (what === 'prev' || what === 'next') { const d = what === 'next' ? 1 : -1; g.beginPath(); g.moveTo(x - 5 * d, y - 12); g.lineTo(x + 7 * d, y - 4); g.lineTo(x - 5 * d, y + 4); g.closePath(); g.fill(); }
+    else { const full = what === 'reset'; g.beginPath(); g.arc(x, y - 4, 6.5, full ? -.4 : -2.6, full ? 4.6 : 1.4); g.stroke(); g.beginPath(); if (full) { g.moveTo(x - 1, y - 15); g.lineTo(x + 6, y - 11); g.lineTo(x - 1, y - 6); } else { g.moveTo(x - 11, y - 9); g.lineTo(x - 3, y - 11); g.lineTo(x - 5, y - 2); } g.fill(); }
+    g.font = '600 10px Georgia, serif'; g.fillText(k, x, y + 13);
+  }
+}
+
+// ---- for scripts -----------------------------------------------------------------------------------------------------
+const rows = a => Array.from({ length: S.H }, (_, y) => Array.from(a.slice(y * S.W, y * S.W + S.W)));
+const norm = a => (typeof a === 'string' ? { line: a } : Array.isArray(a) ? { walk: a } : a);
+window.sketch = {
+  count: SHEETS.length, load,
+  state: () => ({ sheet: idx, title: S.title, pen: st.pen, ink: S.edges.filter((_, i) => st.ink[i]).map(e => e.name), at: xy(st.at), floating: !!land.wet[st.at], heights: rows(land.h), wet: rows(land.wet), solved: Rules.solved(S, st) }),
+  actions: () => { const near = Rules.reach(S, land, st.at); return S.edges.filter((e, i) => !S.printed[i] && (st.ink[i] || st.pen)).map(e => ({ line: e.name })).concat(Array.from(near.keys()).filter(c => near[c] >= 0 && c !== st.at).map(c => ({ walk: xy(c) }))); },
+  act: a => { a = norm(a); if (a.line !== undefined) return S.id[a.line] !== undefined && toggle(S.id[a.line], true); const next = Rules.act(S, st, a); if (!next) return false; me = { from: next.at, to: next.at, t: -1e9 }; queue = []; st = next; if (Rules.solved(S, st) && !won) won = T; return true; },
+  solved: () => Rules.solved(S, st), solution: i => SHEETS[i].solution.map(norm),
+  where: name => { if (typeof name === 'string') { const E = S.edges[S.id[name]]; return [ox + scale * (PX + (E.x + (E.k === 'h' ? .5 : 0)) * C), oy + scale * (PY + (E.y + (E.k === 'v' ? .5 : 0)) * C)].map(v => v / devicePixelRatio); } const c = name[1] * S.W + name[0]; return [ox + scale * (LX + (name[0] + .5) * C), oy + scale * (LY + (name[1] + .3) * CY - land.h[c] * HS)].map(v => v / devicePixelRatio); }
+};
+load(0); requestAnimationFrame(frame);
+</script>
+</html>
