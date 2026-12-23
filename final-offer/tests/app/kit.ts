@@ -36,8 +36,8 @@ export interface Page {
 const runDrawer = (from: () => Storage | undefined, troubles: Trouble[]) =>
   createDrawer(createStore(from, (trouble) => troubles.push(trouble)), savedRun)
 
-/** Opens the page: the run of this storage, or a new one. */
-export function open(from: () => Storage | undefined, seed = 7, kept: unknown[] = []): Page {
+/** Opens the page: the run of this storage, or a new one. The seed is one whose week lasts for eighty actions. */
+export function open(from: () => Storage | undefined, seed = 382, kept: unknown[] = []): Page {
   const troubles: Trouble[] = []
   const errors: string[] = []
   const drawer = runDrawer(from, troubles)
