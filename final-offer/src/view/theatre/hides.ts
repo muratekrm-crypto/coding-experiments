@@ -29,6 +29,8 @@ export interface Hides {
   /** A picture of our own, for what the art kit has no words for: soft shadows, glows. `scale` 0 follows the screen. */
   own(box: { x: number; y: number; w: number; h: number }, scale: number, paint: (ctx: Ctx, scale: number) => Canvas | void): Skin
   ownSprite(skin: Skin): Sprite
+  /** Paints this soon, one picture a frame, so that nobody waits when it is needed. */
+  prepare(arts: readonly Art[], options?: SkinOptions): void
   /** The screen has changed: everything is painted again, a little with every `tick`. */
   fit(sharpness: number): void
   /** True while there is more to do. */
@@ -45,6 +47,7 @@ export function createHides(sharpness: number): Hides {
   const known = new Map<Art, Map<string, Skin>>()
   const entries: Entry[] = []
   const waiting = new Set<Entry>()
+  const ahead: (() => void)[] = []
   let sharp = sharpness
 
   /** Steps, so that dragging the edge of a window does not paint everything at every pixel. */
@@ -85,6 +88,9 @@ export function createHides(sharpness: number): Hides {
       return keep(draw, () => box, fixedScale > 0)
     },
     ownSprite: (skin) => new Sprite({ texture: skin.texture, anchor: { x: -skin.x / skin.w, y: -skin.y / skin.h } }),
+    prepare(arts, options) {
+      for (const art of arts) ahead.push(() => void hides.skin(art, options))
+    },
     fit(next) {
       if (next === sharp) return
       const before = scaleFor(1)
@@ -98,12 +104,14 @@ export function createHides(sharpness: number): Hides {
         repaint(entry)
         if (!--left) break
       }
-      return waiting.size > 0
+      if (!waiting.size) ahead.shift()?.()
+      return waiting.size + ahead.length > 0
     },
     remove() {
       for (const { skin } of entries.splice(0)) skin.texture.destroy(true)
       known.clear()
       waiting.clear()
+      ahead.length = 0
     },
   }
   return hides

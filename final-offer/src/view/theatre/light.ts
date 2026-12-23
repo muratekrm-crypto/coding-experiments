@@ -9,6 +9,8 @@ type Vec = Float32Array
 export interface Look {
   lamp: { x: number; y: number; reach: number; strength: number }
   street: { x: number; y: number; reach: number; strength: number }
+  /** A small lamp over the counter, so that a shopkeeper has a face on dark days. It falls on hide only. */
+  counter: { x: number; y: number; reach: number; strength: number }
   /** Heart, middle, rim and far rim of the cloth. */
   day: [Rgb, Rgb, Rgb, Rgb]
   outside: Rgb
@@ -21,6 +23,9 @@ export interface Look {
   /** Device pixels for one stage pixel. */
   sharpness: number
 }
+
+/** Below this line there is no cloth. The edge of the stage hides the seam. */
+const houseLine = 462
 
 const vec = (length: 2 | 3 | 4) => ({ value: new Float32Array(length), type: `vec${length}<f32>` as const })
 
@@ -50,9 +55,9 @@ export class LampFilter extends Filter {
   constructor(look: Look) {
     const lamp = new UniformGroup({
       uToStage: { value: new Matrix(), type: 'mat3x3<f32>' }, uFromStage: vec(4),
-      uLamp: vec(4), uStreet: vec(4), uHeart: vec(3), uMiddle: vec(3), uRim: vec(3), uFar: vec(3), uOutside: vec(3), uRing: vec(4), uHouse: vec(2),
+      uLamp: vec(4), uStreet: vec(4), uHeart: vec(3), uMiddle: vec(3), uRim: vec(3), uFar: vec(3), uOutside: vec(3), uRing: vec(4), uHouse: { value: houseLine, type: 'f32' },
     })
-    const show = new UniformGroup({ uSmall: vec(4), uWeave: vec(4), uBleed: vec(4), uHall: vec(3) })
+    const show = new UniformGroup({ uSmall: vec(4), uWeave: vec(4), uBleed: vec(4), uHall: vec(3), uCounter: vec(4) })
     super({
       glProgram: program('lamp-show', showSource),
       resources: { lamp, show, uGlow: Texture.EMPTY.source, uBeams: Texture.EMPTY.source },
@@ -97,7 +102,7 @@ export class LampFilter extends Filter {
   }
 
   #aim(system: FilterSystem): void {
-    const { lamp, street, day, outside, ring, glow, beams, vignette, time, alpha, sharpness } = this.look
+    const { lamp, street, counter, day, outside, ring, glow, beams, vignette, time, alpha, sharpness } = this.look
     const uniforms = this.#lamp.uniforms
     const { a, b, c, d } = system.calculateSpriteMatrix(uniforms.uToStage as Matrix, this.probe)
     const size = a * d - b * c
@@ -110,19 +115,16 @@ export class LampFilter extends Filter {
     set(uniforms.uFar, ...day[3])
     set(uniforms.uOutside, ...outside)
     set(uniforms.uRing, ring.x, ring.y, ring.radius, ring.strength)
-    set(uniforms.uHouse, houseLine, 0)
     this.#lamp.update()
     const show = this.#show.uniforms
     // Threads never get thinner than three pixels of the screen: finer ones would only shimmer.
     set(show.uWeave, Math.max(2.8, 3 / sharpness), 0.075, time, alpha)
     set(show.uBleed, glow, beams, vignette, 0.55)
+    set(show.uCounter, counter.x, counter.y, counter.reach, counter.strength)
     set(show.uHall, 0.098, 0.043, 0.115)
     this.#show.update()
   }
 }
-
-/** Below this line there is no cloth. The edge of the stage hides the seam. */
-export const houseLine = 462
 
 function set(target: unknown, ...values: number[]): void {
   (target as Vec).set(values)

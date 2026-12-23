@@ -11,7 +11,7 @@ uniform vec3 uRim;
 uniform vec3 uFar;
 uniform vec3 uOutside;
 uniform vec4 uRing;      // x, y, radius, strength of the wave that runs through the cloth
-uniform vec2 uHouse;     // where the stage ends, and where the house begins
+uniform float uHouse;    // where the stage ends and the house begins
 
 vec2 fromStage(vec2 way) { return uFromStage.xy * way.x + uFromStage.zw * way.y; }
 
@@ -59,7 +59,7 @@ ${lamplight}
 void main() {
   vec2 p = (uToStage * vec3(vTextureCoord, 1.)).xy;
   vec4 hide = texture(uTexture, clamp(vTextureCoord, uInputClamp.xy, uInputClamp.zw));
-  vec3 lit = light(p) * (hide.rgb + 1. - hide.a) * step(p.y, uHouse.x);
+  vec3 lit = light(p) * (hide.rgb + 1. - hide.a) * step(p.y, uHouse);
   float bright = max(lit.r, max(lit.g, lit.b));
   finalColor = vec4(lit * smoothstep(.3, 1., bright), 1.);
 }
@@ -120,6 +120,7 @@ uniform vec4 uSmall;     // from our coordinates to those of the two small pictu
 uniform vec4 uWeave;     // width of a thread, its strength, time, alpha
 uniform vec4 uBleed;     // glow, beams, vignette, shine of holes
 uniform vec3 uHall;
+uniform vec4 uCounter;    // x, y, reach, strength of the small lamp over the counter; it only falls on hide
 ${lamplight}
 ${noise}
 
@@ -143,7 +144,7 @@ void main() {
     vec2 out_ = p - uRing.xy;
     float r = length(out_) + .001;
     float x = (r - uRing.z) / 62.;
-    float band = exp(-x * x) * uRing.w * step(p.y, uHouse.x);
+    float band = exp(-x * x) * uRing.w * step(p.y, uHouse);
     swell = -x * band;
     uv += fromStage(out_ / r) * band * -13.;
     p += (out_ / r) * band * -13.;
@@ -156,7 +157,11 @@ void main() {
   float folds = cloud(vec2(p.x * .011 + p.y * .002, p.y * .0032 + uWeave.z * .03)) - .5;
   cloth *= 1. + weave(p) * uWeave.y * (1. - .62 * glare * glare) + folds * .07 + swell * .34;
 
-  vec3 lit = cloth * (hide.rgb + 1. - hide.a);
+  // Dyed hide keeps more of its own colour than a pure filter would: a red coat stays red on a green day.
+  vec3 through = mix(cloth, vec3(dot(cloth, vec3(.36, .5, .14))) * vec3(1.05, 1., .94), .42 * hide.a);
+  vec2 near = (p - uCounter.xy) / uCounter.z;
+  through = 1. - (1. - min(through, 1.)) * (1. - vec3(1., .8, .5) * uCounter.w * exp(-dot(near, near)));
+  vec3 lit = through * hide.rgb + cloth * (1. - hide.a);
   // Nothing is between us and the lamp where the hide is pierced.
   float hole = smoothstep(.8, .97, min(hide.r, min(hide.g, hide.b))) * smoothstep(.9, 1., hide.a);
   lit += hole * uBleed.w * (cloth * .5 + uMiddle * .16 * min(1., uLamp.w + uStreet.w * .4));
@@ -169,11 +174,11 @@ void main() {
   vec2 corner = (p - vec2(640., 226.)) / vec2(760., 330.);
   lit *= 1. - uBleed.z * smoothstep(.55, 1.5, dot(corner, corner));
 
-  float below = (p.y - uHouse.x) / (720. - uHouse.x);
+  float below = (p.y - uHouse) / (720. - uHouse);
   // The hall: what falls off the stage, and the dust in it. Lighter further down, or nobody would see the heads.
   float aisle = (p.x - 640.) / 760.;
   vec3 hall = uHall * mix(.62, 1.5, smoothstep(.25, 1., below)) * (1. - .35 * aisle * aisle) + beams * mix(.32, .12, smoothstep(0., .8, below)) * (1. - uHall);
-  vec3 c = mix(lit, hall, smoothstep(uHouse.x - .7, uHouse.x + .7, p.y));
+  vec3 c = mix(lit, hall, smoothstep(uHouse - .7, uHouse + .7, p.y));
   c += (hash(gl_FragCoord.xy) - .5) / 160.;
   finalColor = vec4(c, 1.) * uWeave.w;
 }

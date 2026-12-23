@@ -77,7 +77,7 @@ export function createRunner({ hides, motion }: { hides: Hides; motion: Motions 
   let carpet = 0
   let tiles: Tile[] = []
   let numbers: (NumberCloth | null)[] = []
-  let carrying: { cloth: NumberCloth; hold: Hold; from: Point; way: number } | undefined
+  let carrying: { cloth: NumberCloth; hold: Hold; from: Point; way: number; torn: boolean } | undefined
 
   const halo = hides.own({ x: -80, y: -40, w: 160, h: 80 }, 0.5, (ctx) => {
     ctx.scale(1, 0.5)
@@ -280,23 +280,24 @@ export function createRunner({ hides, motion }: { hides: Hides; motion: Motions 
       if (!cloth || carrying?.cloth === cloth) return motion.wait(0)
       const back = letGo()
       const size = cloth.view.scale.x
-      const from = placeOf(tile)
+      const mine = { cloth, hold, from: { x: placeOf(tile).x, y: line - 9 }, way: 0, torn: false }
+      carrying = mine
       return motion.parallel(
         ...(back ? [land(back, 260)] : []),
         motion.sequence(
           // It holds on for a moment, then the threads give way.
           () => motion.parallel(motion.to(cloth.view, { y: line - 9, rotation: 0.12 }, 80, 'out'), motion.to(cloth.view.scale, { y: size * 1.25 }, 80)),
           () => {
+            if (carrying !== mine) return
+            mine.torn = true
             cloth.sewn = false
-            cloth.view.scale.set(size)
             runner.step(tile)
             showPlaces()
             inHand.addChild(cloth.view)
             swing.settle(hold)
-            carrying = { cloth, hold, from: { x: from.x, y: line - 9 }, way: 0 }
           },
-          () => (carrying ? motion.to(carrying as { way: number }, { way: 1 }, 260, 'out') : undefined),
-          () => { if (carrying?.cloth === cloth) swing.push(3.4) },
+          () => (carrying === mine ? motion.to(mine as { way: number }, { way: 1 }, 260, 'out') : undefined),
+          () => { if (carrying === mine) swing.push(3.4) },
         ),
       )
     },
@@ -420,7 +421,7 @@ export function createRunner({ hides, motion }: { hides: Hides; motion: Motions 
         tile.flash = Math.max(0, tile.flash - ms / 620)
         tile.glow.alpha = Math.max(tile.held, tile.flash * tile.flash)
       }
-      if (!carrying) return
+      if (!carrying?.torn) return
       const { cloth, hold, from, way } = carrying
       swing.update(ms, hold)
       swing.string.visible = way >= 1

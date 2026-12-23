@@ -3,6 +3,7 @@ import { Container, Rectangle, type Sprite } from 'pixi.js'
 import { figures } from '../../art/cast.ts'
 import type { Lamp } from '../../art/palette.ts'
 import { prop } from '../../art/props.ts'
+import { piecesOf } from '../../art/rig.ts'
 import { shop } from '../../art/sets/shop.ts'
 import type { MoodId } from '../../art/types.ts'
 import type { Motion, SceneContext } from '../engine/index.ts'
@@ -44,6 +45,8 @@ export interface Theatre {
   flare(size: number, at?: { x: number; y: number }): void
   /** Puts somebody on stage, at once. The shopkeeper goes behind the counter, everybody else faces him. */
   place(figure: string, spot: Spot, options?: { mood?: MoodId }): Puppet
+  /** Somebody will be on stage soon: paints them a little every frame. */
+  prepare(figure: string): void
   /** The outline of somebody, for showing where they would stand. */
   ghost(figure: string, spot: Spot): Puppet
   /** From far away to the cloth, then hopping to their place. */
@@ -164,6 +167,10 @@ export function createTheatre({ stage, motion, random, settings, onGone }: Scene
       }
       return add(id, xOf(spot), ground, actors, { size: actorSize, facing: -1, mood })
     },
+    prepare(id) {
+      const figure = figures[id]
+      for (const part of figure?.parts ?? []) hides.prepare(Object.values(piecesOf(part)), { size: actorSize, dark: figure?.unlit === true, pin: part.pin === true })
+    },
     ghost(id, spot) {
       const puppet = add(id, xOf(spot), ground, actors, { size: actorSize, facing: -1, ghost: true })
       actors.setChildIndex(puppet.view, 0)
@@ -270,6 +277,7 @@ export function createTheatre({ stage, motion, random, settings, onGone }: Scene
     onlookers: (count) => scenery.onlookers(count, seated.map(({ puppet }) => puppet !== undefined)),
     watch(point) {
       attention = point
+      audience.watch(point ? (point.x - 640) / 640 : 0)
       lookAgain = 0
     },
     update(ms) {

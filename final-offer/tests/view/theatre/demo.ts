@@ -1,6 +1,10 @@
 import '../../../src/fonts.css'
 import '../../../src/style.css'
+import { figures } from '../../../src/art/cast.ts'
+import { painted } from '../../../src/art/hide.ts'
 import type { Lamp } from '../../../src/art/palette.ts'
+import { piecesOf } from '../../../src/art/rig.ts'
+import { sets } from '../../../src/art/sets/shop.ts'
 import { createEngine, type Engine, type Motion, type SceneMaker } from '../../../src/view/engine/index.ts'
 import { createHouse, createTheatre, type Theatre } from '../../../src/view/theatre/index.ts'
 
@@ -13,8 +17,8 @@ interface Demo {
   engine: Engine
   readonly theatre: Theatre
   readonly acts: Record<string, () => Motion | void>
-  /** Script time of frames with five puppets, in milliseconds. */
-  measure(): { frames: number; middle: number; worst: number; build: number }
+  /** Script time in milliseconds: frames with five puppets, sending them to the graphics card, painting single pictures. */
+  measure(): Record<string, unknown>
 }
 
 const query = new URLSearchParams(location.search)
@@ -116,13 +120,23 @@ window.house = {
   get theatre() { return theatre },
   get acts() { return acts },
   measure() {
-    const times: number[] = []
-    for (let i = 0; i < 240; i++) {
-      const start = performance.now()
+    const update = timed(240, () => theatre.update(16.7))
+    const frame = timed(40, () => {
       theatre.update(16.7)
-      times.push(performance.now() - start)
-    }
-    times.sort((a, b) => a - b)
-    return { frames: times.length, middle: times[120]!, worst: times.at(-1)!, build }
+      engine.stage.render()
+    })
+    const arts = [...sets.map(({ id, art }) => ({ id, art })), ...Object.values(figures).flatMap((figure) => figure.parts.flatMap((part) => Object.entries(piecesOf(part)).map(([name, art]) => ({ id: `${figure.id} ${part.id} ${name}`, art }))))]
+    const paintings = arts.map(({ id, art }) => ({ id, ms: timed(1, () => painted(art, 1.03)).worst })).sort((a, b) => b.ms - a.ms)
+    const figure = (name: string) => paintings.filter(({ id }) => id.startsWith(`${name} `)).reduce((sum, { ms }) => sum + ms, 0)
+    return { puppets: theatre.puppets.length, update, frame, build, slowest: paintings.slice(0, 5), wholeFigure: figure('looker') }
   },
+}
+
+function timed(count: number, work: () => void): { middle: number; worst: number } {
+  const times = Array.from({ length: count }, () => {
+    const start = performance.now()
+    work()
+    return performance.now() - start
+  }).sort((a, b) => a - b)
+  return { middle: times[Math.floor(count / 2)]!, worst: times.at(-1)! }
 }

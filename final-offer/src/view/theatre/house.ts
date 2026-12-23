@@ -22,13 +22,14 @@ export function createHouse(stage: Stage): House {
     while (hides.tick()) { /* nobody may see half a frame */ }
     return paintFrame(hides, visible)
   })
-  let drapes: Skin | undefined
+  // Now, not when it is needed: it is the largest picture of the game.
+  const drape = paintDrape(hides)
   const house: House = {
     next: 'lamp',
     transition(parts) {
       const change = parts.from && parts.to ? house.next : 'focus'
       house.next = 'lamp'
-      if (change === 'curtain') return curtain((drapes ??= paintDrape(hides)), parts)
+      if (change === 'curtain') return curtain(drape, parts)
       return change === 'lamp' ? swingLamp(hides, parts) : pull(stage.view, parts)
     },
   }

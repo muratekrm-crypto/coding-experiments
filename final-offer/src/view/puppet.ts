@@ -207,7 +207,8 @@ export function createPuppet({ figure, hides, motion, random, x, y, size = 1, fa
       const grown = size * (1 + 0.85 * away ** 1.5)
       // Whatever is nearer to the lamp throws its shadow further away from it.
       const push = 0.55 * away ** 1.5
-      view.position.set(place.x + (place.x - lamp.x) * push, place.y + (place.y - 150 - lamp.y) * push + 60 * away ** 1.5)
+      const aside = Math.max(-farthest, Math.min(farthest, (place.x - lamp.x) * push))
+      view.position.set(place.x + aside, place.y + (place.y - 150 - lamp.y) * push + 60 * away ** 1.5)
       view.scale.set(grown * (Math.abs(place.facing) < 0.06 ? 0.06 : place.facing), grown)
       filter.view = screen
       filter.presence = Math.min(1, presence)
@@ -245,6 +246,9 @@ function rodShadow(hides: Hides): Skin {
   }
   return skin
 }
+
+/** A shadow is never pushed further aside than this, or it would come in behind the wall. */
+const farthest = 60
 
 /** Legs stick out in front, as with any doll on a shelf. */
 const sitting: Pose = { turn: { stand: 0, legA: -74, legB: -82, legC: -78 } }

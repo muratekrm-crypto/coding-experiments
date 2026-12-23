@@ -24,26 +24,26 @@ interface Setting {
   front: number
 }
 
-const full: Setting = { x: 610, y: 205, reach: 620, spill: 190, strength: 1.04, street: 1, least: 0, vignette: 0.62, beams: 0.14, front: 1 }
+const full: Setting = { x: 610, y: 205, reach: 545, spill: 190, strength: 1.06, street: 1, least: 0, vignette: 0.62, beams: 0.14, front: 1 }
 const moods: Record<LightMood, Setting> = {
   full,
   /** Two of them, and the dark. */
   shake: { x: 640, y: 262, reach: 330, spill: 160, strength: 1, street: 0.04, least: 0, vignette: 1, beams: 0.3, front: 0.24 },
   /** Only the door is left. */
-  lastcall: { x: 520, y: 452, reach: 700, spill: 340, strength: 0.23, street: 1.5, least: 1, vignette: 0.5, beams: 0.3, front: 0.13 },
+  lastcall: { x: 520, y: 452, reach: 700, spill: 340, strength: 0.18, street: 1.5, least: 1, vignette: 0.5, beams: 0.3, front: 0.13 },
   gone: { x: 610, y: 440, reach: 620, spill: 120, strength: 0.32, street: 0.12, least: 0, vignette: 0.7, beams: 0.2, front: 0.1 },
   half: { ...full, y: 250, reach: 610, strength: 0.66, vignette: 0.7, front: 0.6 },
   dark: { x: 610, y: 520, reach: 500, spill: 120, strength: 0, street: 0, least: 0, vignette: 1, beams: 0, front: 0 },
 }
 
-/** What stands in the street: morning sun, white noon, dusk, night, fog, lanterns. */
-const outside: Record<Lamp, { colour: string; strength: number }> = {
-  mon: { colour: '#fff0b8', strength: 0.95 },
-  tue: { colour: '#ffffff', strength: 1.25 },
-  wed: { colour: '#ff9a5e', strength: 0.95 },
-  thu: { colour: '#6f8fe0', strength: 0.5 },
-  fri: { colour: '#e6edf0', strength: 0.9 },
-  night: { colour: '#ff9b3d', strength: 0.8 },
+/** What stands in the street: morning sun, white noon, dusk, night, fog, lanterns. And how bright the lamp over the counter has to be. */
+const outside: Record<Lamp, { colour: string; strength: number; counter: number }> = {
+  mon: { colour: '#fff0b8', strength: 0.95, counter: 0.3 },
+  tue: { colour: '#ffffff', strength: 1.25, counter: 0.42 },
+  wed: { colour: '#ff9a5e', strength: 0.95, counter: 0.3 },
+  thu: { colour: '#6f8fe0', strength: 0.5, counter: 0.62 },
+  fri: { colour: '#e6edf0', strength: 0.9, counter: 0.3 },
+  night: { colour: '#ff9b3d', strength: 0.8, counter: 0.34 },
 }
 
 const rgb = (hex: string): Rgb => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as unknown as Rgb
@@ -76,7 +76,7 @@ export function createLighting(motion: Motions, settings: Settings, first: Lamp 
   const now: Setting = { ...full }
   const away = { aside: 0, dim: 0 }
   const look: Look = {
-    lamp: { x: 0, y: 0, reach: 0, strength: 0 }, street: { x: doorBox.middle, y: 262, reach: 190, strength: 0 },
+    lamp: { x: 0, y: 0, reach: 0, strength: 0 }, street: { x: doorBox.middle, y: 262, reach: 190, strength: 0 }, counter: { x: 120, y: 236, reach: 170, strength: 0 },
     day: lamps[first].map(rgb) as Look['day'], outside: rgb(outside[first].colour), ring: { x: 640, y: 300, radius: 0, strength: 0 },
     glow: 0.2, beams: 0, vignette: 0, time: 0, alpha: 1, sharpness: 1,
   }
@@ -142,6 +142,7 @@ export function createLighting(motion: Motions, settings: Settings, first: Lamp 
       look.lamp.strength = Math.max(0, now.strength * (1 - away.dim) * flicker + heat * Math.min(1, now.strength + 0.3))
       look.street.strength = Math.max(outside[day].strength * now.street, now.least) * (1 - away.dim * 0.8) * (1 + quick(time * 0.7) * 0.02)
       look.street.reach = now.spill
+      look.counter.strength = outside[day].counter * Math.min(1, look.lamp.strength * 1.1) * flicker
       look.vignette = now.vignette
       look.beams = now.beams + heat * 0.35
       look.glow = 0.2 + heat * 0.25

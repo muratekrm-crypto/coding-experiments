@@ -21,7 +21,7 @@ export class FocusFilter extends Filter {
   #ghost = 0
   #view: Pick<View, 'scale' | 'sharpness'> = { scale: 1, sharpness: 1 }
 
-  constructor({ shade = [0.24, 0.13, 0.27], blur = 24, faint = 0.4 }: FocusLook = {}) {
+  constructor({ shade = [0.24, 0.13, 0.27], blur = 24, faint = 0.55 }: FocusLook = {}) {
     const soft = new UniformGroup({ uSoft: { value: new Float32Array(4), type: 'vec4<f32>' }, uShade: { value: new Float32Array(shade), type: 'vec3<f32>' } })
     super({ glProgram: program('focus', focusSource), resources: { soft }, resolution: 'inherit' })
     this.#soft = soft

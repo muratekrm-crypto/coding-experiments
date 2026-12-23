@@ -3,12 +3,9 @@
 /** The ground under everybody's feet, and the front edge of the stage. */
 export const ground = 409
 export const edge = 452
-/** The house begins under the row of small lights. */
-export const houseTop = 480
 
 export const runnerBox = { x: 262, y: 404, w: 864, h: 47 }
 export const doorBox = { x: 1158, y: 96, w: 100, h: 308, middle: 1208 }
-export const counterBox = { x: 14, y: 318, w: 236, h: 134 }
 
 /** Where the shopkeeper stands, and where the goods are. */
 export const keeperAt = { x: 92, y: 447 }
