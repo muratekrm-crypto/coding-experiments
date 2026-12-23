@@ -120,9 +120,29 @@ What lies in front hides what is behind, in drawing order (`zIndex` counts, Pixi
 
 ## Words
 
-`new Label('+60  [back] 2', 'name', { width, align, anchor, fill, outline, edge, size })`. Looks: `price`, `title`, `name` in Rakkas; `body`, `strong`, `small` in Alegreya Sans, light for dark ground. On paper pass `fill: colours.ink`. Change `label.text` at will. `[name]` is a cut sign. Text is always drawn at the sharpness of the screen, but not of an enlarged parent: use `size`, not `scale`.
+`new Label('+60  [back] 2', 'name', { width, align, anchor, fill, outline, edge, size })`. Looks: `price`, `title`, `name` in Rakkas; `body`, `strong`, `small` in Alegreya Sans, light for dark ground. On paper pass `fill: colours.ink`. Change `label.text` at will. `[name]` is a cut sign, in the colour of the words around it. Text is always drawn at the sharpness of the screen, but not of an enlarged parent: use `size`, not `scale`.
 
 `new Counter({ look, value, format })` is a number; `counter.roll(motion, 1376)` rolls it.
+
+### The cut signs
+
+One sign for one thing, everywhere: on cards, in bubbles, on tags and seats. A number stands after its sign: `[back] 2`, `[glass] 1`. The door is on the right and the counter on the left, so `back` always points right; never mirror a sign.
+
+| Signs | Mean |
+|---|---|
+| `back` `closer` `home` `door` `stay` | steps toward the door · toward you · all the way to the counter · the doorstep, and leaving through it · cannot leave |
+| `tile` `slipper` `skip` | a piece of the runner · the farthest tile so far · they skip their next move |
+| `bead` `silent` `quick` `once` `grows` | a bead · a silent bead · takes no bead · gone after one use · gets stronger while you hold it |
+| `coin` `multiplied` `falls` `sold` | the price · multiplied · it falls · sold |
+| `rent` `favour` `biscuit` `biscuit-bitten` | the landlord’s hand · a blue bead · a biscuit · it costs one |
+| `glass` `glass-empty` `onlooker` `doubt` `extra` `copy` | what piles up around a haggle |
+| `shake` `break` `flipped` | a handshake · the grip breaks · what happens when a trick is flipped |
+| `heart-empty` `heart-half` `heart` `stool` | the soft spot: not yet, on the way, touched · a regular’s seat |
+| `eye` `draw` `swallow` `pile` `ribbon` | look at · draw · swallow · the pile · a ribbon on a trick |
+| `day` `seed` `lock` `question` `tick` `cross` | a day · the seed of a run · locked · help · yes · no |
+| `sound` `music` `voice` `speed` `fullscreen` `menu` `return` | settings and ways out; `return` is the arrow back to where you came from |
+
+A name nobody has drawn shows as `question`. Outside of words: `sign(id, size, fill, outline)`; painted in its own dye like any other thing: `painted(signs.back.art, scale)`. See them all with `npm run sheet -- signs`, and in use with `demo.scenes.go('signs')` on the engine demo page.
 
 ## Tools and tests
 
@@ -144,5 +164,5 @@ engine.errors.list()             // must be empty
 - `stage.setFrame((visible, stage) => Container)` paints what surrounds the stage in windows of another shape.
 - `scenes.transition = ({ from, to, motion, settings }) => Motion` is the change of scene; the focus pull goes here. The new scene takes commands from its first frame.
 - `stage.view.sharpness` is device pixels for one stage pixel; `stage.onResize` tells when it changes. After `stage.onRestore` textures drawn on the graphics card have to be drawn again; those made from a 2D canvas come back alone.
-- `skin.ts` has one plain function per look. Replace the bodies, keep the signatures. `sign()` is a stand-in for `src/art/signs.ts`.
+- `skin.ts` has one plain function per look, cut with the art kit: tag, bead, lantern, `paper(width, height, hangAt, seed)`, `plate({ width, height, cord, seed })` for names, `receipt(width, height, seed)`. The last three are for scenes too: they return a picture without words, painted again by itself when the screen gets sharper. Destroy it like any other child.
 - `clock.onPause` tells the audio when the tab is hidden.

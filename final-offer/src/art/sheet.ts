@@ -8,8 +8,10 @@ import { boxOfArt, painted, type Look } from './hide.ts'
 import type { Lamp } from './palette.ts'
 import { prop, propNames } from './props.ts'
 import { createRig } from './rig.ts'
+import { drawSign } from './sign.ts'
+import { signs } from './signs.ts'
 import { drawSlide, slideSize } from './slide.ts'
-import { moods, type Art, type FigureDef, type SlideDef } from './types.ts'
+import { moods, type Art, type FigureDef, type SignDef, type SlideDef } from './types.ts'
 
 export interface Request {
   kind: string
@@ -94,6 +96,7 @@ const kinds: Record<string, (r: Request, look: Look) => { cells: Cell[]; across:
   goods: (r, look) => ({ cells: pick<{ id: string; art: Art }>('goods', r.names).map((g) => piece(g.id, g.art, look)), across: 4 }),
   sets: (r, look) => ({ cells: pick<{ id: string; art: Art }>('sets', r.names).map((g) => piece(g.id, g.art, look)), across: 4 }),
   props: (r, look) => ({ cells: propNames.filter((n) => !r.names.length || r.names.includes(n)).map((n) => piece(n, prop(n), look)), across: 6 }),
+  signs: (r) => ({ cells: signs.filter((s) => !r.names.length || r.names.includes(s.id)).map(signCell), across: 9 }),
   hands: (r, look) => ({ cells: handNames.filter((n) => !r.names.length || r.names.includes(n)).map((n) => piece(n, hand(n), look)), across: 5 }),
 }
 
@@ -116,6 +119,28 @@ function card(face: CardFace, label: string): Cell {
       ctx.font = '400 40px "Rakkas"'
       ctx.fillStyle = 'junk' in face ? name.colour : effect.colour
       ctx.fillText('+25', effect.x, effect.y)
+    },
+  }
+}
+
+/** One sign at four sizes on paper, on dyed hide and on dark wood. */
+function signCell(def: SignDef): Cell {
+  const grounds = [{ ground: '#ffe9a3', fill: '#1a0b12', outline: 0 }, { ground: '#b5193f', fill: '#ffd977', outline: 1 }, { ground: '#1c0d1f', fill: '#fff0cf', outline: 1 }]
+  return {
+    w: 208, h: 270, label: def.id, house: true,
+    draw(ctx, scale) {
+      grounds.forEach(({ ground, fill, outline }, row) => {
+        const y = row * 82
+        ctx.fillStyle = ground
+        ctx.fillRect(0, y, 208, 82)
+        let x = 4
+        for (const size of [64, 32, 24, 18]) {
+          const picture = drawSign(def, size, { fill, outline: outline * (size > 40 ? 5 : 3.6), scale })
+          const w = picture.width / scale, h = picture.height / scale
+          ctx.drawImage(picture, Math.round(x + size * 0.625 - w / 2), Math.round(y + 41 - h / 2), w, h)
+          x += size * 1.25 + 9
+        }
+      })
     },
   }
 }
