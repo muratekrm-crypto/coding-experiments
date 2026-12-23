@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { placed, sheets } from '../../src/art/art.ts'
+import { cardLayout } from '../../src/art/frame.ts'
 import { hand, handNames } from '../../src/art/hands.ts'
 import { boxOfArt } from '../../src/art/hide.ts'
-import { figures, goodsArt, slides } from '../../src/art/index.ts'
+import { figures, goodsArt, ribbons, shopSigns, slides } from '../../src/art/index.ts'
 import { curve, flatten, limb, loop, placesAlong } from '../../src/art/path.ts'
 import { prop, propNames } from '../../src/art/props.ts'
 import type { Art, SlideItem } from '../../src/art/types.ts'
+import { themes } from '../../src/content/index.ts'
 
 const isCut = (art: Art) => sheets(art).every(({ d }) => flatten(d).every((run) => run.closed && run.pts.length > 3))
 
@@ -47,6 +49,28 @@ describe('goods', () => {
     expect(Math.abs(box.y + box.h)).toBeLessThan(10)
     expect(box.h).toBeGreaterThan(50)
     expect(box.h).toBeLessThan(170)
+  })
+})
+
+describe('ribbons and shop signs', () => {
+  it('has twelve ribbons that hang from the slits and leave the name of the card alone', () => {
+    expect(Object.keys(ribbons).length).toBe(12)
+    for (const { art } of Object.values(ribbons)) {
+      const box = boxOfArt(art), { ribbon, name } = cardLayout
+      expect(isCut(art)).toBe(true)
+      expect(ribbon.x + box.x).toBeGreaterThan(-6)
+      expect(ribbon.y + box.y + box.h).toBeLessThan(name.y - name.h)
+    }
+  })
+
+  it('has a shop sign for every theme, all of about one size', () => {
+    expect(Object.keys(shopSigns).sort()).toEqual([...themes].sort())
+    for (const { art } of Object.values(shopSigns)) {
+      const box = boxOfArt(art)
+      expect(isCut(art)).toBe(true)
+      expect(box.w).toBeLessThan(185)
+      expect(box.y + box.h).toBeLessThan(140)
+    }
   })
 })
 

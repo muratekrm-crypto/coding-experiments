@@ -99,16 +99,16 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 | 30 | **Tea House**: rules and tests | 3 | `src/content/tricks/teahouse.ts`, its test | 06 | as 06 | open |
 | 31 | **Tall Tales**: rules and tests | 3 | `src/content/tricks/talltales.ts`, its test | 06 | as 06 | open |
 | 32 | **The Crowd**: rules and tests | 3 | `src/content/tricks/crowd.ts`, its test | 06 | as 06 | open |
-| 33 | **Slides III.** Tea House, Tall Tales | 3 | `src/art/slides/{teahouse,talltales}.ts` | 14 | as 14 | running |
-| 34 | **Slides IV.** The Crowd; twelve ribbons; theme signs | 3 | `src/art/slides/crowd.ts`, `src/art/{ribbons,shopsigns}.ts` | 14 | as 14 | running |
+| 33 | **Slides III.** Tea House, Tall Tales | 3 | `src/art/slides/{teahouse,talltales}.ts` | 14 | as 14 | done |
+| 34 | **Slides IV.** The Crowd; twelve ribbons; theme signs | 3 | `src/art/slides/crowd.ts`, `src/art/{ribbons,shopsigns}.ts` | 14 | as 14 | done |
 | 35 | **Tuesday's people: rules** (10) | 3 | `src/content/customers/tue.ts`, its test | 08 | as 08 | open |
 | 36 | **Wednesday's and Thursday's people: rules** (10), with two walkers, hidden length, reversed prices | 4 | `src/content/customers/{wed,thu}.ts`, their tests | 08 | as 08 | open |
 | 37 | **Big Names and the Cat: rules** (7 + 1) | 4 | `src/content/customers/{big,cat}.ts`, their tests | 08 | as 08 | open |
-| 38a | **Puppets: Tuesday A.** Poet, Lady With the Parrot, Strong Man, White Gloves, Fortune Teller | 3 | `src/art/figures/tueA.ts` | 12 | as 12 | running |
-| 38b | **Puppets: Tuesday B.** Tax Inspector, Tour Guide, Retired Judge, Hiccupper, Man in a Hurry | 3 | `src/art/figures/tueB.ts` | 12 | as 12 | running |
+| 38a | **Puppets: Tuesday A.** Poet, Lady With the Parrot, Strong Man, White Gloves, Fortune Teller | 3 | `src/art/figures/tueA.ts` | 12 | as 12 | done |
+| 38b | **Puppets: Tuesday B.** Tax Inspector, Tour Guide, Retired Judge, Hiccupper, Man in a Hurry | 3 | `src/art/figures/tueB.ts` | 12 | as 12 | done |
 | 39a | **Puppets: Wednesday.** Painter, General, Couple, Parents, Storyteller, Waiting Man | 3 | `src/art/figures/wed.ts` | 12 | as 12 | running |
-| 39b | **Puppets: Thursday.** Twins, Magician, Ghost, Rival; the Cat | 3 | `src/art/figures/{thu,cat}.ts` | 12 | as 12 | open |
-| 40a | **Puppets: Big Names A.** Ambassador and Interpreter, Matriarch, Man of Round Numbers | 3 | `src/art/figures/bigA.ts` | 12 | as 12 | open |
+| 39b | **Puppets: Thursday.** Twins, Magician, Ghost, Rival; the Cat | 3 | `src/art/figures/{thu,cat}.ts` | 12 | as 12 | running |
+| 40a | **Puppets: Big Names A.** Ambassador and Interpreter, Matriarch, Man of Round Numbers | 3 | `src/art/figures/bigA.ts` | 12 | as 12 | running |
 | 40b | **Puppets: Big Names B.** Duchess and Dog, Admiral, Philosopher, the Landlord on his feet | 3 | `src/art/figures/bigB.ts` | 12, 07b | as 12 | open |
 | 41 | **Goods of Tuesday to Thursday: rules** (21) | 2 | `src/content/goods/{tue,wed,thu}.ts`, their test | 08 | as 08 | open |
 | 42 | **Goods of Tuesday to Thursday: art** (21) and the shop | 2 | `src/art/goods/{tue,wed,thu}.ts` | 15 | sheet; every item recognisable at 80 px | done |
@@ -120,9 +120,9 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 | 48 | **Friday on stage and the three endings** | 4 | `src/view/scenes/{friday,endings}.ts` | 10, 46, 47 | all endings played by hand; a reader who does not know the story can retell it | open |
 | 49 | **Letters, closing shops, the emptying street** | 3 | `src/content/letters.ts`, `src/view/scenes/letter.ts`, evening scene | 17 | Monday to Thursday tell one story in order | open |
 | 50 | **Music of the week.** Tuesday, Wednesday, Thursday, night market, Big Name, the Buyer; the ensemble that shrinks and returns | 3 | `src/audio/pieces/**` | 18 | eight pieces, four layers each, no loop seam; mix-downs measured | open |
-| 51 | **Lines II.** Tuesday's cast; Tea House, Tall Tales | 3 | `src/content/lines/{tue,tricks2}.ts` | 16 | as 16 | running |
-| 52 | **Lines III.** Wednesday's and Thursday's cast; the Crowd | 3 | `src/content/lines/{wed,thu,tricks3}.ts` | 16 | as 16 | running |
-| 53 | **Lines IV.** Big Names, the Cat, the Buyer, the landlord | 3 | `src/content/lines/{big,buyer}.ts` | 16 | as 16 | open |
+| 51 | **Lines II.** Tuesday's cast; Tea House, Tall Tales | 3 | `src/content/lines/{tue,tricks2}.ts` | 16 | as 16 | done |
+| 52 | **Lines III.** Wednesday's and Thursday's cast; the Crowd | 3 | `src/content/lines/{wed,thu,tricks3}.ts` | 16 | as 16 | done |
+| 53 | **Lines IV.** Big Names, the Cat, the Buyer, the landlord | 3 | `src/content/lines/{big,buyer}.ts` | 16 | as 16 | running |
 | 54 | **Profile.** Memory of customers, unlocks, records, what a lost run leaves behind | 3 | `src/app/profile.ts`, `src/content/unlocks.ts`, tests | 09, 11 | unlocks fire once, survive reload, old saves load | open |
 | 55 | **Balance I** | 4 | numbers in `src/content/**`, `content.md`, `docs/balance.md` | all rules | targets of design 17 for season 1 | open |
 | 56 | **The Week: review and fixes** | | | all | milestone checklist; a new player wins a run and reaches the ending | open |
@@ -156,7 +156,7 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 |---|---|---|---|---|---|---|
 | 80 | **Feel pass.** Every frequent action looked at frame by frame | 4 | `src/view/**` | M3 | strips before and after | open |
 | 81 | **Speed pass** | 3 | where the profile points | M3 | budgets of `architecture.md` 9 | open |
-| 82 | **Line edit.** Every line read aloud, weakest tenth rewritten | 3 | `src/content/lines/**` | M3 | the lead reads a random fifth and laughs often enough | open |
+| 82 | **Line edit.** Every line read aloud, weakest tenth rewritten; tricks that a run plays often get at least five lines | 3 | `src/content/lines/**` | M3 | the lead reads a random fifth and laughs often enough | open |
 | 83 | **Truth pass.** Every text against what the code does, names, spelling, numbers in `content.md` | 1 | texts | M3 | audit list empty | open |
 | 84 | **Desktop package** ready for Steam: wrapper project, icon, window, offline | 2 | `desktop/**` | M3 | starts on Linux here, instructions for the others | open |
 | 85 | **Credits and licences** | 1 | `docs/credits.md`, credits scene text | all | every asset and package listed | open |

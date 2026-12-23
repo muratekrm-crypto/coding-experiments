@@ -12,6 +12,8 @@ npm run sheet -- figures looker           # one figure, larger
 npm run sheet -- strip looker hop         # twelve frames of an act, a mood or a walk
 npm run sheet -- slides base              # or: cards base, to see them on their cards
 npm run sheet -- goods mon                # also: sets shop, props, hands, frames
+npm run sheet -- ribbons                  # each on a card of the hand, and larger
+npm run sheet -- shopsigns                # on their bracket, and 60 pixels wide
 npm run sheet -- signs                    # the cut signs on three grounds, from 64 down to 18 pixels
 ```
 

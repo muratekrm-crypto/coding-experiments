@@ -50,12 +50,20 @@ Each customer needs, at least (speaker `cust:looker`, occasions as below):
 | `soft` | their soft spot is touched | 1 |
 | `stool` | their gift works, from the stool | 3 |
 | `habit` | what they do on their own move, if it is more than a step (the wife's orders, a pocket, a change of mind) | 3 |
-| `habit.back` `habit.closer` `habit.sleep` | instead of or beside `habit`, when one habit does different things (the wife's two orders, the critic's two verdicts, the nap itself) | 3 each |
+| `habit.back` `habit.closer` `habit.sleep` | instead of or beside `habit`, when one habit does different things (the wife's two orders, the critic's two verdicts, the general's two orders, the Tax Inspector's steps for your PRICE tricks, the steps of the trick Auntie has pocketed, a nap or a baby that goes on sleeping: `habit` is then the waking up) | 3 each |
+| `habit.rhyme` | the Poet: two tricks in a row have rhymed (`habit.back`: a string without a rhyme) | 3 |
+| `habit.true` `habit.false` | the Fortune Teller: the vision has come true, or it has not (`habit`: she names the next one) | 3 each |
+| `habit.there` | the Tour Guide: she announces a stop where she is already standing (`habit`: she walks on to the next one) | 3 |
+| `habit.her` `habit.him` | the Couple's move: she takes the step back, or he does | 3 each |
+| `habit.comes` | the Man Waiting for His Wife: she walks in (`habit` is his look at the clock) | 3 |
+| `habit.up` `habit.down` `habit.same` | the Magician turns the price around: it is higher, lower, or the same as before | 3 each |
+| `habit.wall` | the Ghost goes out past the doorstep and comes home through the wall (`habit` is a CHARM trick going through him) | 3 |
+| `habit.nothing` | the Rival finds nothing to undo (`habit` is when he undoes your last trick) | 3 |
 | `empty` | Auntie Pockets comes home and has to empty her pockets on the counter | 3 |
 
 An occasion that can never happen is left out: the Kid's one coin is always below the rent, so he has eight lines for `low` and none for `high`, `absurd` and `again.dear`. A customer may meet any goods in any shop on any day, so a line names neither the goods, the shopkeeper nor the weekday. The shopkeeper speaks without contractions, customers mostly with them. To read everything in one table: `node tools/lines.mjs mon tricks1`.
 
-A trick (speaker `trick:special`, occasion `play`) needs 3 lines, the most common ones (Special Price, Silly Price, Pour Tea) 8. If it can be flipped with a text of its own, 1 for `flip`.
+A trick (speaker `trick:special`, occasion `play`) needs 3 lines, but the starting deck is played many times in every run: Special Price 16, Silly Price 14, Pour Tea 12, the others and the shopkeeper's signature about 9. If it can be flipped with a text of its own, 1 for `flip`.
 
 ## Rules
 
