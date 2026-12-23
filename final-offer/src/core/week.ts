@@ -1,14 +1,15 @@
 import { callIn, mayKnock, openDoor, otherPeople } from './door.ts'
 import type { Emit } from './events.ts'
+import { plainHand } from './hooks.ts'
 import { alleyActions, buy, choose, costOf, mayChoose, startAlley, startEvening, startMarket } from './night.ts'
 import { dealRibbons, dealTricks, isBare, learn, skip, tie } from './offers.ts'
-import { plainHand } from './hooks.ts'
-import { INFLATION, CUSTOMERS } from './tune.ts'
-import { endRun } from './sale.ts'
-import { rentsToday } from './state.ts'
-import { ask, Shop } from './shop.ts'
 import { custWeight, draw } from './pool.ts'
+import { inflation } from './price.ts'
 import { every } from './registry.ts'
+import { endRun } from './sale.ts'
+import { ask, Shop } from './shop.ts'
+import { rentsToday } from './state.ts'
+import { CUSTOMERS } from './tune.ts'
 import type { Action, RunState } from './types.ts'
 
 /**
@@ -26,13 +27,14 @@ export function openShop(run: RunState, emit?: Emit): void {
   const week = run.week!
   run.phase = 'morning'
   run.slot = 0
-  Object.assign(week, { night: false, today: week.tomorrow, tomorrow: [], stand: null, letter: '' })
+  week.night = false
+  week.stand = null
+  week.letter = ''
+  week.today = week.tomorrow
+  week.tomorrow = []
   const known = every.customers().filter((def) => def.big && def.day <= run.day && !week.seen.includes(def.id))
   week.big = draw(run, 'street', known, custWeight(run))?.id ?? ''
-  if (emit) {
-    const from = run.day ? INFLATION ** (run.day - 1) : 1
-    emit({ e: 'morning', day: run.day, from, inflation: INFLATION ** run.day, rents: rentsToday(run), big: week.big })
-  }
+  if (emit) emit({ e: 'morning', day: run.day, from: inflation(Math.max(0, run.day - 1)), inflation: inflation(run.day), rents: rentsToday(run), big: week.big })
   for (const by of week.today) new Shop(run, emit, by).acts()
   ask(run, emit, 'morning')
 }
@@ -59,7 +61,7 @@ function afterOffer(run: RunState, emit?: Emit): void {
 
 function nextDay(run: RunState, emit?: Emit): void {
   run.day++
-  // Friday begins here (task 46).
+  // The place for Friday. Until it is there, whoever gets through the last night has won.
   if (run.day > run.week!.lastDay) endRun(plainHand(run, emit), 'week')
   else openShop(run, emit)
 }

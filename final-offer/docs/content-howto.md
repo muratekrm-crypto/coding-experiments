@@ -30,6 +30,37 @@ Working examples: `tests/core/fixtures/everyday.ts` (tricks, ten customers, good
 
 `habit: { line, text }` says it on the name plate (at most eight words) and on the hover card; `rule` does it. `soft: { line, text, goal, rule }` is the soft spot, its line at most four words, without the count (`h.soft()` is one step, `h.softTo(0)` starts again), `gift: { line, text, rule }` what they do from the stool, its line at most six words. Goods have `twist: { line, text }`, the same length. Customers made of two: `two: { at, home: 'both' | 'first', hand: 'both' | 'second' }`, `h.turn()` changes who is being moved, `h.other(tile)` moves the second one.
 
+## Between the haggles
+
+Some things are not said at a table. The same `rule` has hooks for them, and there `w` (a `Shop`) speaks instead of `h`: `w.favours(2)`, `w.biscuits(1)`, `w.room()`, `w.learn(id)`, `w.forget(uid)`, `w.tie(uid, ribbon)`, `w.also(uid, type)`, `w.offer(3)`, chance with `w.any(list)`, `w.trick('R')`, `w.ribbon()`, `w.dice(6)`, `w.chance(0.5)`; `w.keep` is the same memory as `h.keep`, `w.run.sales` tells what happened today, and `w.acts()` still comes first.
+
+| The line says | Hook |
+|---|---|
+| you start with two biscuits | `begin` |
+| every morning | `morning` |
+| every evening: 1 favour for each customer who paid the rent | `evening` with `w.run.sales` of today |
+| three people at the door; one more trick to choose from | `door: (n) => n + 1`; `offer: (n) => n + 1` |
+| the rent | `rent` |
+
+**Friends.** `goesWith: ['looker', 'teahouse']` on a customer names regulars and themes that their gift goes really well with, three or four at most: one of the two at the door is often chosen by this, and says whose friend they are. It works in both directions, so a pair needs only one entry. `often: 0.3` is somebody who comes rarely. Goods with `many: true` can be asked for again after they were sold.
+
+**Ribbons** are `RibbonDef`s in `ribbons.ts`; everything in there can turn up in the offer after a Big Name and at the market, as far as the profile has unlocked it. Flags for what is always true (`quick`, `once`, `first`, `all`, `strength: 2`), `play(t)` for what happens after the trick every time, `rule` for what bends its own trick (`times`, `bring`, `broke`), with `h.first` for the first time.
+
+**A shopkeeper** has a `deck`, the signature trick included, and a rule. `themed: true` adds one trick of each sign, any one; `hand`, `stools`, `reach`, `tiles` change the shop. Rıfat in `keepers.ts` is the example: he counts lamps in `h.keep` and puts them out in the `morning`.
+
+**An encounter** has exactly two choices, both of them good for somebody:
+
+```ts
+{ id: 'pigeon', name: 'The Pigeon With a Letter', text: '…', until: 2,
+  choices: [
+    { line: 'Read it', text: 'Tomorrow you choose from three people at the door. …', rule: { door: (n) => n + 1 } },
+    { line: 'Send it on', text: '2 favours.', do(w) { w.favours(2) } } ] }
+```
+
+`do` happens at once. `rule` is in force all of the next day, at the table (`h`) and around it (`w`), and is gone the morning after; "once tomorrow" is a flag in `keep`. Whatever promises something for tomorrow has `until: 2`, because nobody haggles on Thursday night. `cost` is in favours, `pick: 2` asks for tricks of the deck, `fits(card, nth)` says which ones, `may(run)` whether the choice is there at all. `do` gets the picked tricks: `do(w, [card]) { w.forget(card!.uid) }`. `w.offer(3)` puts tricks on the table to choose one from.
+
+**A letter** has its `day` and names the neighbour who closes that evening, and the shop.
+
 ## Which hook for which line
 
 | The line says | Hook |
@@ -70,6 +101,8 @@ Working examples: `tests/core/fixtures/everyday.ts` (tricks, ten customers, good
 - `t.last()` is the trick before this one, never a repeater. `t.repeat(t.last(), { strength: 0.5 })`, `{ noBack: true }`.
 
 ## Tests
+
+For everything between the haggles there is a small bazaar in `tests/core/fixtures/week.ts`: `until(week({ seasons: ['gentle'] }), 'alley', 0)` stands in Monday's alley, `told(run, action)` returns the events. `tests/content/week.test.ts` plays 200 weeks with everything that is written, by itself.
 
 `tests/kit.ts` lays a table exactly as you say; nothing that you do not mention gets in the way.
 

@@ -1,4 +1,4 @@
-/** Every number of rules.md that is written in CAPS there, and the thresholds of its sections 7 and 8. */
+/** Every number of rules.md that is written in CAPS there, and the thresholds of its sections 7, 8 and 12. */
 
 /** Coin numbers and worth grow by this much every day. */
 export const INFLATION = 2.5
@@ -58,7 +58,7 @@ export const DIZZY = 99
 /** Prices end here: "everything". */
 export const EVERYTHING = 1e300
 
-// ---- the week (rules.md 11 and 12)
+// ---- the week (rules.md 12)
 
 export const LAST_DAY = 3
 export const CUSTOMERS = 3
