@@ -11,7 +11,7 @@ Numbers like R7 point to the rules at the end of `research.md`.
 
 You are the new clerk at the tram company's lost property office in the city of Morrow. People come to the counter and say a
 thing is theirs. You turn the thing over, open it, hold a lamp to it, ask questions, and write down **two facts that settle it**.
-Then you stamp. Every article goes back to the hand that lost it. Twelve working days, about 22 cases, 5 to 7 hours, one mystery.
+Then you stamp. Every article goes back to the hand that lost it. Twelve working days, 21 cases, 5 to 7 hours, one mystery.
 
 **Why this version of the idea.** At least five recent games already do "the claimant may lie, check and decide". What we have and they
 do not: a verdict that has to be argued from evidence, questions that can hand a liar the answer, people who lie although the thing *is* theirs,
@@ -36,7 +36,8 @@ Everything happens on the **claim slip**, the same printed form from the first c
 - **The upper half is the claimant.** Their own hand, their own words. Clicking a heading asks them to say more about it. There is no separate
   question menu to learn.
 - **The lower half is the player.** Two empty frames and room for a stamp.
-- River finds have a register line with the same grammar: *owner, lost by, lost on, lost at*, each field argued with two facts.
+- River finds have a line in a book of their own with the same grammar: *owner, lost by, lost on, lost at, damaged by*, each field argued with two facts. What is right but cannot be known yet comes back HELD OVER and files itself on the day it turns out true. A player can be ahead of the story and is never told to wait.
+- A slip is written before anything is shown, so what stands on it always counts.
 
 One paper means one thing to learn, one thing to look at, and every later surprise can be told by what somebody writes on it.
 
@@ -49,8 +50,8 @@ One paper means one thing to learn, one thing to look at, and every later surpri
 | **Light** | drag the desk lamp. High: colour and print. Low: scratches, dents and pressed writing rise out of the black | find what was rubbed out, mended or pressed through | first minute, needed in case 3 |
 | **Note** | take the pencil, click anything at all: a corner of a thing, a line of a letter, a word somebody said, a hat, a door | cuts a small picture of exactly that spot into the notebook | case 1 |
 | **Ask** | click a heading on their slip | open question. Safe: gives nothing away | case 1 |
-| **Show** | drag a picture to the person | pointed question. They have now *seen* it, and so has the bench behind them | case 2 |
-| **Try** | drag the thing itself to the person | the hat goes on the head | day 2 |
+| **Show** | drag a picture to the person | pointed question. They have now *seen* it, and so has the bench behind them | case 1 |
+| **Try** | drag the thing itself to the person | the hat goes on the head | case 1 |
 | **Give** | drag something from the ninety-day shelf to anybody | not a duty, only a kindness | day 1 |
 | **Stamp** | put two notes in the frames, press RELEASED or REFUSED | the verdict | case 1 |
 
@@ -73,11 +74,12 @@ Nervousness never decides anything. *Answers R12 and the penny study.*
 
 The slip goes into the pneumatic tube, up to the Registry, whom nobody has ever met.
 
-- **FILED**: the grounds hold. The stamp dries, the claimant reacts, and the true story behind the thing comes out *after* the player has
+- **FILED**: the grounds hold. The stamp dries, the claimant reads them, and the true story behind the thing comes out *after* the player has
   worked it out. The player then hands the article over. That handover is the reward and it is done by hand.
-- **QUERY**: the slip comes back with one dry line. The line depends on what went wrong: *No bearing seen. / True. Why him? / You showed her
-  that. / Grounds good, verdict odd.* For tempting mistakes there is a line of its own.
-- **After two queries** the third stamp goes through "on the clerk's authority". It stands, right or wrong.
+- **QUERY**: the slip comes back with one flat line that names the frame that fails and nothing else: *Ground 2 does not bear on it. / Both bear.
+  They do not meet. / You showed her that. / Too much light.* Only the second query answers the tempting mistake with a line of its own.
+- **After two queries** the third stamp goes through "on the clerk's authority". It stands, right or wrong, **but nobody tells their story to a clerk who
+  cannot say why.** They take the thing, or they go. Good grounds can be filed from the book on any later day; then the story comes after all.
 - **Every pair that a careful person could defend is accepted.** Blind solvers decide what that is. If one of them can argue it, it goes in. *R3.*
 
 **A wrong decision** is never a game over and never a score. The city answers: somebody comes back, a letter arrives, a coat is seen on the wrong
@@ -102,14 +104,14 @@ minutes and can be left at any second. *R16, R21.*
 
 | Day | What the day is about |
 |---|---|
-| 1 Mon | contradiction, handwriting, two people who are both wrong |
+| 1 Mon | contradiction, handwriting, two people who are both wrong; one thing nobody can explain |
 | 2 Tue | trying things on; the bench has ears |
 | 3 Wed | the perfect description; a case in which nobody lies |
 | 4 Thu | three true stories and one watch; choosing which truth to say aloud |
-| 5 Fri | a witness with feathers; something breaks |
+| 5 Fri | a clue that points at a friend; a witness with feathers; something breaks |
 | 6 Sat | nobody claims anything: the office itself is accused |
-| 7 Mon | five people at once; somebody who wants to lose something |
-| 8 Tue | a clue that points at a friend; the one time he told the truth |
+| 7 Mon | a man lies and it is his; somebody who wants to lose something |
+| 8 Tue | old acquaintances, no slip at all; the one time he told the truth |
 | 9 Wed | a man claims something that cannot be put on a shelf |
 | 10 Thu | nobody comes |
 | 11 Fri | the consignment |
@@ -119,12 +121,12 @@ minutes and can be left at any second. *R16, R21.*
 
 Getting back to evidence is the top complaint about Obra Dinn, so there is one book with three ribbons and it never closes for good.
 
-- **Today**: what was said (left) and what you noted (right), visible beside the object at all times.
+- **Today**: what you noted on top, what was said below, visible beside the object at all times. The player can pencil one word of their own under a note.
 - **Articles**: every thing that ever crossed the desk. Clicking one puts it back in the hand; if it has left the office, its record plate, which
   turns, opens and takes light exactly like the thing.
 - **People**: a card for everybody with a face, their slip, every line they said.
 
-Notes from any day can be used on any day. *R13.*
+Notes from any day can be used on any day, and can be sorted by person. *R13.*
 
 ## 7. Hints: Morrow 214
 
@@ -193,8 +195,8 @@ which looks machine-made costs refunds, even when it is not.* The credits say pl
 
 ## 12. Three ways to decide, to be tested first
 
-The brief asks us to try several. Before the first day is built for real, the same case is made playable in three versions and given to blind
-testers:
+The brief asks us to try several. The first case is made playable in three versions on the same data and given to blind testers before the rest of the
+first day is finished:
 
 - **A. Two notes on the slip** (above).
 - **B. Lay it on their words**: drop one note directly on a sentence they said; the verdict follows from it.
@@ -235,7 +237,8 @@ The player re-reads the game three times, each time through objects they have al
 1. **Day 5.** These are not copies. A piece breaks off a toy in the player's own hand and fits the old, rusted wound of a toy that has been on the
    shelf since yesterday.
 2. **Day 10.** Twelve finds seemed to say that twelve people will drown on Friday. They say that twelve *things* go into the river. Each has a stub of red
-   string with this office's own knot. In the register the field "lost by" has always been there. The answer is: by us.
+   string with this office's own knot, and on this day the office gets red string. For ten days the player has written "ditto" under *Lost by*. Now they
+   strike it out eleven times. The answer is: by us.
 3. **Day 12.** The oldest unclaimed article in the office is the player.
 
 Nothing seen earlier becomes false. The ticket has no hole: he never boarded. In the photograph nobody has their thing any more. The enamel plate does not
@@ -243,14 +246,14 @@ say SERVED.
 
 ## 17. The seventh ink
 
-Red. Until the eighth day the only red things in the whole game are short ends of thread on the river finds. Then a reel of red string comes from
-Stores. On the last day there is a child's coat.
+Red. Until the tenth day the only red things in the whole game are short ends of thread on the river finds. The office ties with white string, and the ball gets
+smaller every day. On the tenth a reel of red string comes from Stores. On the last day a child's coat is unwrapped.
 
 ## 18. The last Friday
 
 The solution is an action with tools the player already has: Form 9 (an owner may surrender an article), the rule on the wall since the first
-minute (forty pieces reserve the car, a reserved car carries no passengers) and the transfer form (28 pieces). The player asks twelve people for
-the one thing each of them would never give. What persuades each is something the player has learned about them. *R19, "a player who knows the truth
+minute (forty pieces reserve the car, a reserved car carries no passengers) and the transfer form (forty printed lines, 28 filled). The player asks six
+people for the one thing each of them would never give; the others bring one another. What persuades each is something the player has learned about them. *R19, "a player who knows the truth
 can act on it at once".*
 
 **The music.** Each of the twelve things has a phrase of four or five notes, heard in its own case. On Friday every thing that is surrendered adds
@@ -269,4 +272,4 @@ One true ending. What the verdicts change: who stands on the hill, the letters a
 
 ## 20. What we refuse
 
-No explanation of the river. No villain's speech. No death of anybody we know in 1926. No choice of endings. No sequel hook. No clerk who secretly knew.
+No explanation of the river, and nobody who explains the way out. No villain's speech. No death of anybody we know in 1926. No choice of endings. No sequel hook. No clerk who secretly knew.
