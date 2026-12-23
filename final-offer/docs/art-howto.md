@@ -212,7 +212,10 @@ export const figures: FigureDef[] = [bakersBoy]
 - **Swing**: `loose` from 0 (stiff) to 1 (dangling) has a default for each role; `hang: true` keeps a bag or an earring upright whatever holds it.
 - **Something in the hand** is a part `on: 'handA'`; with several named pieces, `rig.swap('bag', 'open')` or a mood changes it. `''` shows nothing.
 - **Second figures and animals**: give them ground of their own, `{ id: 'stand2', at: [90, 0], late: 0.3 }`, and ids with a number (`body2`, `head2`, `armA2`; `eyeParts` and `armParts` take `mark: '2'`). They follow the same moods 0.3 seconds later. A parrot on a hat is simply a part with `late`. Two heads on one coat are `head` and `head2`, both on `body`.
-- **No light**: `unlit: true` paints solid black. The view asks for the lit version with `painted(art, scale)` when the time comes, so draw it in full colour.
+- **No light**: `unlit: true` paints solid black. The view asks for the lit version with `painted(art, scale)` when the time comes, so draw it in full colour. A sheet with `lit: true` keeps its light in dark hands (a glass of tea).
+- **Light that comes in slowly**: `dawn` on the first sheet of a piece is a list of waves, `{ d, from, at, until, holes }`. Each fills the field `d` from the point `from`, between two moments of a light that goes from 0 to 1; with `holes: true` only the holes begin to shine. Pieces without waves light up in the middle of it all.
+- **Another temper**: `calm: 1.7` on a figure makes everything that many times slower, with hardly any swing, but what dangles stays as it is. `glides: true` moves it without hops and footfalls.
+- **An arm that can be too long**: `long: [120, 22]` on a part says how long it is drawn and how long it is at rest. `rig.stretch('long', 720)` pulls all parts of that role out to 720 together, and the hand at the end goes along.
 - **Acts** are pushes (degrees per second), hops (pixels) and poses with a time. Do not animate frame by frame: push something and let the springs talk.
 
 ## 7. How it reaches the screen
@@ -231,6 +234,17 @@ for (const { part, piece, m } of rig.shown) {
 `rig.shown` is always the same array in drawing order. `rig.find('handA')` gives a matrix to tie things to, `rig.landings` counts footfalls for the sound, `rig.travel(x, seconds)` hops along. Hide goes onto the cloth with **multiply**.
 
 `drawCard(ctx, { type: 'PRICE', rarity: 'U', slide }, scale)`, `{ junk: true, slide }` and `{ back: true }` paint cards of 240 × 336 units without words; `cardLayout` says where name, effect and ribbon go. A figure takes about 70 ms to paint in all, no piece more than about 5; a card 25 to 80 ms, so paint cards before they are needed.
+
+**The Buyer** (`figures/buyer.ts`). What takes a moment is an act: `purse`, `button`, `sit`, `call`, `own`. What lasts is a stance, held until `rig.strike(null)`, because idling would end an act. Lengths are the figure's own; on the stage they are `puppet.size` times that, so five tiles are 720 / 0.86 = 840:
+
+```ts
+puppet.rig.strike(stances.offer); puppet.rig.stretch('long', 60)  // then, every frame, a little more
+puppet.rig.strike(null); puppet.rig.stretch('long', null)
+puppet.kick('sit')                                                // 4 s; the stool stands 52 behind the feet and is 66 high
+puppet.rig.strike(stances.seated)                                 // before the act is over; not puppet.sit()
+```
+
+After that `dawn` tells the last minute: at `[seconds, stance]` strike the stance, and in between take the light from `[seconds, light]`. While the light is between 0 and 1, every part is drawn with `dawning(art, scale, light, part.pin)` instead of `painted`; send its canvas to the texture when `version` has changed. All pieces together take about 5 ms a frame. Shorten the pauses if you must, but not the one with the single star.
 
 ## 8. Mistakes already made
 

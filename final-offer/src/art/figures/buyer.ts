@@ -367,7 +367,7 @@ const moods = {
   // On tiptoe, and the hat a hand's width higher still.
   shocked: {
     turn: { ...waiting, stand: 0, body: -3, head: -6, hat: -4, armA: 12, foreA: -58, handA: 10, armB: -40, foreB: -78, handB: -20 },
-    move: { trunk: [-2, -10], hat: [0, -23], brow: [0, -3] }, show: { handA: 'hold', handB: 'spread', jaw: 'open', legA: 'toes', legB: 'toes' }, lid: 0,
+    move: { trunk: [-2, -10], hat: [0, -17], brow: [0, -3] }, show: { handA: 'hold', handB: 'spread', jaw: 'open', legA: 'toes', legB: 'toes' }, lid: 0,
   },
   // One foot is turned to the door already; two fingers at the brim, for having taken your time.
   leaving: {
