@@ -20,11 +20,11 @@ Waves run in parallel; a wave starts when the one before it is done.
 
 | ID | Lv | Goal | Owns | Needs | Check | Status |
 |---|---|---|---|---|---|---|
-| T01 | 3 | Project scaffold: esbuild to one HTML file, Pixi app, resize, stepped clock, input layer, `window.__omp` test hook, `tools/shot.mjs` for shots and strips | `package.json`, `tsconfig.json`, `tools/`, `src/main.ts`, `src/engine/`, `src/render/palette.ts` | – | Build opens from disk with no error; strip of 6 stepped frames is identical on two runs | todo |
-| T02 | 4 | Soft-bean engine: ray blobs that share contact edges, wobble, never leak or explode; soft container | `src/squeeze/` | T01 | Stress script: 120 beans, 60 s of random shoves, no NaN, no bean outside, <4 ms a step; strips look soft | todo |
-| T03 | 4 | Alphabet "Tabela": painted-sign display and text weights, Turkish letters, digits, signs | `tools/font/`, `assets/font/` | – | Specimen sheet readable at 16 px and beautiful at 160 px | todo |
-| T04 | 4 | Art key: bean people (10 kinds, face states), cab character with strain states, hand | `src/render/people.ts`, `src/render/bus.ts`, `src/render/hand.ts`, `src/render/ink.ts` | T01 | Sheet of every kind and state; a still that explains the game | todo |
-| T05 | 3 | Takes A, B, C on one page with keys 1–3, shared strain model, no upgrades | `src/proto/` | T02 | Real mouse input plays each; lead picks from strips and notes it in design §12 | todo |
+| T01 | 3 | Project scaffold: esbuild to one HTML file, Pixi app, resize, stepped clock, input layer, `window.__omp` test hook, `tools/shot.mjs` for shots and strips | `package.json`, `tsconfig.json`, `tools/`, `src/main.ts`, `src/engine/`, `src/render/palette.ts` | – | Build opens from disk with no error; strip of 6 stepped frames is identical on two runs | done |
+| T02 | 4 | Soft-bean engine: ray blobs that share contact edges, wobble, never leak or explode; soft container | `src/squeeze/` | T01 | Stress script: 120 beans, 60 s of random shoves, no NaN, no bean outside, <4 ms a step; strips look soft | done |
+| T03 | 4 | Alphabet "Tabela": painted-sign display and text weights, Turkish letters, digits, signs | `tools/font/`, `assets/font/` | – | Specimen sheet readable at 16 px and beautiful at 160 px | done |
+| T04 | 4 | Art key: bean people (10 kinds, face states), cab character with strain states, hand | `src/render/people.ts`, `src/render/bus.ts`, `src/render/hand.ts`, `src/render/ink.ts` | T01 | Sheet of every kind and state; a still that explains the game | done |
+| T05 | 3 | Takes A, B, C on one page with keys 1–3, shared strain model, no upgrades | `src/proto/` | T02 | Real mouse input plays each; lead picks from strips and notes it in design §12 | doing |
 
 ## M1 The Stop, 10 → 100, at final quality
 
@@ -32,11 +32,11 @@ Waves run in parallel; a wave starts when the one before it is done.
 |---|---|---|---|---|---|---|
 | T10 | 5 | Core architecture: state, events, trip and strain model, breath, queue, money, parts, acts as plug-in rules, versioned save | `src/core/` (not `data/`) | T05 | Core tests; same seed gives same run; save → load → same future | todo |
 | T11 | 1 | Data: Act I parts, kinds, milestones, all text | `src/core/data/` | T10 | Data test: ids, costs rising, no missing text | todo |
-| T12 | 3 | Street scene: stop, garage, city layers, cat; drive-off and arrival | `src/render/scene.ts`, `src/render/street/` | T04 | Strip of a full departure | todo |
-| T13 | 4 | Sound engine and all effects of design §10; offline render to WAV | `src/audio/engine.ts`, `src/audio/sfx/` | T01 | WAVs: levels, no clipping, spectrograms match intent | todo |
+| T12 | 3 | Street scene: stop, garage, city layers, cat; drive-off and arrival | `src/render/scene.ts`, `src/render/street/` | T04 | Strip of a full departure | doing |
+| T13 | 4 | Sound engine and all effects of design §10; offline render to WAV | `src/audio/engine.ts`, `src/audio/sfx/` | T01 | WAVs: levels, no clipping, spectrograms match intent | done |
 | T14 | 4 | Adaptive 9/8 music locked to the breath | `src/audio/music/` | T13 | Rendered stems; exhale lands on the long beat within 10 ms | todo |
 | T15 | 4 | HUD and parts wall: plate, road sign, coin, hooks and tags | `src/ui/` | T03, T10 | Screens at 1280×720, 1920×1080, 2560×1080 | todo |
-| T16 | 3 | Fare chain, burst, print post-effect, particles | `src/render/fx/` | T04 | Strips of payout and burst | todo |
+| T16 | 3 | Fare chain, burst, print post-effect, particles | `src/render/fx/` | T04 | Strips of payout and burst | doing |
 | T17 | 5 | Put it together: game loop, camera, view of core events, first-minute teaching | `src/game/`, `src/main.ts` | T10–T16 | Real input from new save to 100 people, no error | todo |
 | T18 | 3 | Bots (careless, average, expert) and pacing report | `tools/bots/` | T10 | Report within design §7 for Act I | todo |
 | T19 | 2 | Pause, settings, save export and import | `src/ui/menu/` | T15 | Real input toggles all; bad import is refused | todo |

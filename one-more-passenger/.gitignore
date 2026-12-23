@@ -1,0 +1,9 @@
+node_modules/
+dist/
+shots/
+.cache/
+*.log
+.DS_Store
+tools/font/work/
+tools/font/node_modules/
+__pycache__/

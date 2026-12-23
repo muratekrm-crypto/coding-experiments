@@ -1,0 +1,2 @@
+const { chromium } = require('playwright'); const fs = require('fs');
+(async () => { const b = await chromium.launch(); for (const f of process.argv.slice(2)) { const s = fs.readFileSync(f, 'utf8'); const [, w, h] = s.match(/width="(\d+)" height="(\d+)"/); const p = await b.newPage({ viewport: { width: +w, height: +h } }); await p.setContent('<body style="margin:0">' + s); await p.screenshot({ path: f.replace('.svg', '.png') }); } await b.close(); })();

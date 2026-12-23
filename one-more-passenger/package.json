@@ -1,0 +1,25 @@
+{
+  "name": "one-more-passenger",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fit one million people into one minibus, all at the same time.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "node tools/test.mjs",
+    "check": "npm run typecheck && npm run test",
+    "shot": "node tools/shot.mjs",
+    "verify": "node tools/verify.mjs"
+  },
+  "dependencies": {
+    "pixi.js": "8.24.0"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.0",
+    "esbuild": "0.28.2",
+    "typescript": "7.1.2"
+  }
+}

@@ -1,0 +1,10 @@
+// What the esbuild loaders in tools/build.mjs turn these imports into.
+// Fonts and pictures: a data: URI. Shaders: the source text.
+declare module '*.ttf' { const uri: string; export default uri; }
+declare module '*.woff2' { const uri: string; export default uri; }
+declare module '*.png' { const uri: string; export default uri; }
+declare module '*.webp' { const uri: string; export default uri; }
+declare module '*.svg' { const uri: string; export default uri; }
+declare module '*.glsl' { const source: string; export default source; }
+declare module '*.vert' { const source: string; export default source; }
+declare module '*.frag' { const source: string; export default source; }
