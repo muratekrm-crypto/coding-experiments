@@ -42,7 +42,7 @@ The florin sign is our own drawing.
 
 ## Sound sources
 
-All CC0 1.0 from OpenGameArt; the licence was read on each page on 23 December 2026. Clips are cut, layered and reworked. Rows whose material does not end up in the game are removed before release.
+All CC0 1.0 from OpenGameArt; the licence was read on each page on 23 December 2026. Clips are cut, layered with synthesised sound and reworked by the recipes in `art/sound`. `art/sources.sound.json` holds the address and checksum of every pack in the game and names the files taken from it.
 
 | Pack | Author | Page (https://opengameart.org/content/…) |
 |---|---|---|
@@ -50,12 +50,21 @@ All CC0 1.0 from OpenGameArt; the licence was read on each page on 23 December 2
 | 100 CC0 SFX #2 | rubberduck | `100-cc0-sfx-2` |
 | 75 CC0 breaking / falling / hit sfx | rubberduck | `75-cc0-breaking-falling-hit-sfx` |
 | 80 CC0 RPG SFX | rubberduck | `80-cc0-rpg-sfx` |
-| 30 CC0 SFX loops | rubberduck | `30-cc0-sfx-loops` |
 | 54 Casino sound effects | Kenney | `54-casino-sound-effects-cards-dice-chips` |
-| Interface Sounds | Kenney | `interface-sounds` |
 | 51 UI sound effects | Kenney | `51-ui-sound-effects-buttons-switches-and-clicks` |
 | 202 More Sound Effects | OwlishMedia | `202-more-sound-effects` |
 | RPG Sound Pack | artisticdude | `rpg-sound-pack` |
+| Typewriter sounds | Cassie-OrbitGames | `typewriter-sounds` |
+| Book Flip Sounds | Voltiment555 | `book-flip-sounds` |
+| Solo Seagull Sound Effects | Rango Mango | `solo-seagull-sound-effects` |
+| Various Paper Sound Effects | Luckius | `various-paper-sound-effects` |
+
+Read and kept ready for later sounds; nothing of them is in the game yet. Rows that stay unused are removed before release.
+
+| Pack | Author | Page (https://opengameart.org/content/…) |
+|---|---|---|
+| 30 CC0 SFX loops | rubberduck | `30-cc0-sfx-loops` |
+| Interface Sounds | Kenney | `interface-sounds` |
 | Atmospheric Interaction Sound Pack | legoluft, submitted by qubodup | `atmospheric-interaction-sound-pack` |
 | Fridge Loop 1, AMB Rain Loop 1 | Kresiek The Furry | `fridge-loop-1`, `amb-rain-loop-1` |
 | Rain (loopable) | Ylmir | `rain-loopable` |
@@ -66,14 +75,10 @@ All CC0 1.0 from OpenGameArt; the licence was read on each page on 23 December 2
 | Equipment Clicks II | LFA | `equipment-clicks-ii` |
 | small metal clasp; glass bottle | sinny | `small-metal-clasp-open-close-switching`, `glass-bottle-open-close` |
 | Opening and Closing a Map Sounds | Spring Spring | `opening-and-closing-a-map-sounds` |
-| Typewriter sounds | Cassie-OrbitGames | `typewriter-sounds` |
 | Crowd Shouting/Speaking Ambience | StarNinjas | `crowd-shoutingspeaking-ambience` |
 | Apple Bite | AntumDeluge | `apple-bite` |
 | Lego Bricks | zq | `lego-bricks` |
-| Book Flip Sounds | Voltiment555 | `book-flip-sounds` |
 | Card Game sounds | HaelDB | `card-game-sounds` |
-| Solo Seagull Sound Effects | Rango Mango | `solo-seagull-sound-effects` |
-| Various Paper Sound Effects | Luckius | `various-paper-sound-effects` |
 
 ## Instruments for the music
 

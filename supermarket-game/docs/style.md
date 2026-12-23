@@ -129,7 +129,7 @@ A small room with wooden shelves near the sea. Real materials are recorded (card
 - Sounds live in the room: position, distance, a short warm reverb that changes with the size of the shop, and muffling behind walls.
 - Repetition builds upward: pouring goods and scanning climb a scale that belongs to the song on the radio, and settle when the row or the basket is done.
 - **The motif:** the first notes of the title theme. It appears, short and varied, for a stamp, a pairing, a lamp, a chapter. There is no other success sound.
-- **Levels** (integrated or short-term loudness, before the master volume): music in the shop −24 LUFS, title and festivals −18, hands and goods −24 to −20, till −20, voices −22, interface −28, ambience −36 to −30. Peaks never above −2 dBFS.
+- **Levels** (integrated or short-term loudness, before the master volume): music in the shop −24 LUFS, title and festivals −18, hands and goods −24 to −20, till −20, voices −22, interface −28, steps −34 to −28, ambience −36 to −30. Peaks never above −2 dBFS.
 - Dialogue lowers the radio by 5 dB, the opera glasses put everything behind a soft low-pass.
 - Voices are nonsense syllables, short, warm, one per spoken line and never longer than 1.6 s.
 

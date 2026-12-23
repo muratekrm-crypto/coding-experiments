@@ -1,0 +1,17 @@
+/**
+ * All files in map/. A new feature gets a file of its own there and one line here. Every event of the simulation has a
+ * sound or a reason to be silent in one of them: `node tools/loudness.mjs --coverage` lists those that have neither.
+ */
+import { cartons } from './map/cartons';
+import { day } from './map/day';
+import { doors } from './map/doors';
+import { furniture } from './map/furniture';
+import { interfaceSounds } from './map/interface';
+import { outdoors } from './map/outdoors';
+import { stock } from './map/stock';
+import { till } from './map/till';
+import { trade } from './map/trade';
+import { walking } from './map/walking';
+import type { SoundMap } from './rules';
+
+export const maps: readonly SoundMap[] = [stock, cartons, furniture, till, trade, day, doors, walking, outdoors, interfaceSounds];

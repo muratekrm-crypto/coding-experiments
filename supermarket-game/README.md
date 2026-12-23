@@ -37,6 +37,15 @@ The top of `tools/shot.mjs` lists its options: camera, hour, size, a script to r
 
 In a browser, `?plan=1&preset=slice` shows the plan and `?stage=<name>` a review page. `?stage=labels` shows labels on their packages, on shelves and on cartons. With `?test=1` time stands still and a script plays through `window.__sc`, see `src/test/api.ts`.
 
+## Listen
+
+```
+node tools/loudness.mjs                        measures every sound and fails outside docs/style.md 4.2
+node tools/loudness.mjs --coverage             lists events that have no sound and no reason to be silent
+```
+
+`?stage=sounds` has a button for each sound, short scenes, the music, and places to hear them from. `__sc.sounds()` tells what was played and why.
+
 ## Folders
 
 | | |
@@ -60,6 +69,7 @@ In a browser, `?plan=1&preset=slice` shows the plan and `?stage=<name>` a review
 | something to see or hear | a `Module` in its folder | `src/modules.ts` |
 | goods | `src/data/products/<department>.ts` | `src/data/content.ts` |
 | the label of a product | `src/label/products/<brand>.ts`; for a new brand also `src/label/brands/<brand>.ts`; then `node art/labels/build.mjs` | |
+| a sound | `art/sound/recipes/<group>.py`, then `src/audio/map/<feature>.ts`: see `art/sound/README.md` | `src/audio/maps.ts`, for a new file |
 | furniture | `src/data/specs/furniture/<group>.json` | `src/data/furniture.ts`, for a new group |
 | a situation | `src/data/starts.ts` | `src/test/presets.ts`, `src/data/content.ts` |
 | a review page | `src/stages/<name>.ts` with `export const stage: Stage` | |

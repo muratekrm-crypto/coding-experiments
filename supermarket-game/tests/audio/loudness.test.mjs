@@ -1,0 +1,22 @@
+/** The sounds as they are shipped keep to docs/style.md 4.2, and no event is forgotten. */
+import { describe, expect, it } from 'vitest';
+import { coverage, findSoundPython, judge, LARGEST, measureSounds } from '../../tools/lib/sounds.mjs';
+
+const python = findSoundPython();
+
+describe.skipIf(!python)('the pack of sounds', () => {
+  it('has the right loudness, peaks, starts, ends and joints', () => {
+    const { kinds, sounds, bytes } = measureSounds(python);
+    expect(sounds.flatMap((sound) => judge(sound, kinds).map((text) => `${sound.id}, ${text}`))).toEqual([]);
+    expect(bytes).toBeLessThan(LARGEST);
+  }, 60_000);
+});
+
+it('finds the events in the code, and knows them all', async () => {
+  const { events, cues, unknown, contradictions } = await coverage();
+  expect(events).toEqual(expect.arrayContaining(['carton.opened', 'slot.swept', 'slot.poured', 'phase.changed', 'front.changed', 'price.changed']));
+  expect(events.filter((name) => !name.includes('.'))).toEqual([]);
+  expect(cues).toEqual(expect.arrayContaining(['press', 'page.open', 'print']));
+  // What has no sound yet is shown by `node tools/loudness.mjs --coverage` and does not stop anybody's work.
+  expect({ unknown, contradictions }).toEqual({ unknown: [], contradictions: [] });
+});

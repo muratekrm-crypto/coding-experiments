@@ -3,6 +3,7 @@
  * input first, then what moves, then what is drawn, then sound and interface.
  */
 import type { Module } from './app';
+import { createSound } from './audio/module';
 import { createInterface } from './ui/module';
 
 export const modules: Module[] = [
@@ -11,6 +12,7 @@ export const modules: Module[] = [
   // Pictures: src/render
 
   // Sound: src/audio
+  createSound(),
 
   // Interface: src/ui
   createInterface(),

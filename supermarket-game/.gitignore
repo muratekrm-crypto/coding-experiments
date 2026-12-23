@@ -3,6 +3,7 @@ dist
 .shots
 .cache
 art/.cache
+art/.sources
 __pycache__
 *.log
 .DS_Store

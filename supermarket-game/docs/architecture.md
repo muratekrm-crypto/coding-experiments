@@ -331,7 +331,7 @@ interface TestApi {
   camera(p: { pos; look; fov? } | null): void;                     // free camera for pictures
   look(name: string): void;  hour(h: number): void;  weather(w: string): void;
   perf(): { calls; triangles; textures; textureMB; geometries; programs };
-  sounds(): { id; t; gain; from }[];
+  sounds(): { time; id; why; db; pan; not }[];                     // what was played; what was not, and why not
   errors(): string[];
 }
 ```

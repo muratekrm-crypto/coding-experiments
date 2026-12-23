@@ -1,0 +1,502 @@
+{
+ "note": "Recordings for the sounds, as downloaded. They stay out of the repository; unpack each into art/.sources/<name>/. art/sound/build.py fills in \"used\".",
+ "licence": "CC0 1.0",
+ "packs": {
+  "100-cc0-sfx": {
+   "title": "100 CC0 SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "page": "https://opengameart.org/content/100-cc0-sfx",
+   "files": [
+    {
+     "url": "https://opengameart.org/sites/default/files/100-CC0-SFX_0.zip",
+     "bytes": 2921904,
+     "sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706"
+    }
+   ],
+   "used": [
+    "bell_01",
+    "bell_03",
+    "door_close_01",
+    "door_close_02",
+    "door_close_03",
+    "door_close_04",
+    "glass_02",
+    "glass_04",
+    "glass_05",
+    "metal_11",
+    "microwave_door_close",
+    "paper_01",
+    "paper_03",
+    "paper_04",
+    "slam_03",
+    "switch_01",
+    "switch_02"
+   ]
+  },
+  "100-cc0-sfx-2": {
+   "title": "100 CC0 SFX #2",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "page": "https://opengameart.org/content/100-cc0-sfx-2",
+   "files": [
+    {
+     "url": "https://opengameart.org/sites/default/files/sfx_100_v2.zip",
+     "bytes": 2367871,
+     "sha256": "0fc61b4494e2e893c0c015ced4877b3f689c7d84a48cb61daecd7ddb52db797b"
+    }
+   ],
+   "used": [
+    "sfx100v2_footstep_01",
+    "sfx100v2_footstep_02",
+    "sfx100v2_footstep_wood_01",
+    "sfx100v2_footstep_wood_02",
+    "sfx100v2_footstep_wood_03",
+    "sfx100v2_footstep_wood_04",
+    "sfx100v2_glass_01",
+    "sfx100v2_glass_04",
+    "sfx100v2_hit_01",
+    "sfx100v2_hit_02",
+    "sfx100v2_metal_06",
+    "sfx100v2_metal_hit_01",
+    "sfx100v2_metal_hit_02",
+    "sfx100v2_switch_01",
+    "sfx100v2_switch_02",
+    "sfx100v2_wood_04",
+    "sfx100v2_wood_hit_02"
+   ]
+  },
+  "75-cc0-breaking-falling-hit-sfx": {
+   "title": "75 CC0 breaking / falling / hit sfx",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+   "files": [
+    {
+     "url": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip",
+     "bytes": 1624406,
+     "sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451"
+    }
+   ],
+   "used": [
+    "bfh1_glass_hit_01",
+    "bfh1_hit_01",
+    "bfh1_hit_04",
+    "bfh1_hit_08",
+    "bfh1_metal_falling_04",
+    "bfh1_metal_hit_01",
+    "bfh1_metal_hit_06",
+    "bfh1_wood_hit_01",
+    "bfh1_wood_hit_02"
+   ]
+  },
+  "80-cc0-rpg-sfx": {
+   "title": "80 CC0 RPG SFX",
+   "author": "rubberduck",
+   "licence": "CC0 1.0",
+   "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+   "files": [
+    {
+     "url": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip",
+     "bytes": 1845114,
+     "sha256": "1c2f06ff4e8563b5b8b745b23cf213c1474142a69bb82bd8f5e10d9b3f7a7bbd"
+    }
+   ],
+   "used": [
+    "stones_01",
+    "stones_02"
+   ]
+  },
+  "54-casino-sound-effects-cards-dice-chips": {
+   "title": "54 Casino sound effects",
+   "author": "Kenney",
+   "licence": "CC0 1.0",
+   "page": "https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips",
+   "files": [
+    {
+     "url": "https://opengameart.org/sites/default/files/kenney_casino-audio.zip",
+     "bytes": 876839,
+     "sha256": "f36250766ac5bc378c13708ddf12a23a8e54a3251f8d482c7536e51b5dbafa18"
+    }
+   ],
+   "used": [
+    "card-place-1",
+    "card-place-2",
+    "card-place-3",
+    "card-place-4",
+    "card-shove-1",
+    "card-shove-2",
+    "card-shove-3",
+    "card-shove-4",
+    "card-slide-1",
+    "card-slide-2",
+    "card-slide-3",
+    "card-slide-4",
+    "card-slide-5",
+    "card-slide-6",
+    "card-slide-7",
+    "card-slide-8",
+    "chip-lay-3"
+   ]
+  },
+  "51-ui-sound-effects-buttons-switches-and-clicks": {
+   "title": "51 UI sound effects",
+   "author": "Kenney",
+   "licence": "CC0 1.0",
+   "page": "https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks",
+   "files": [
+    {
+     "url": "https://opengameart.org/sites/default/files/UI_SFX_Set.zip",
+     "bytes": 1425902,
+     "sha256": "66026b9e39859b85964dbb3ee7a2d1fc46a6a406bb3e97c8b0defee0e25fb369"
+    }
+   ],
+   "used": [
+    "switch10",
+    "switch15",
+    "switch17",
+    "switch22",
+    "switch25",
+    "switch26",
+    "switch28",
+    "switch3",
+    "switch7"
+   ]
+  },
+  "202-more-sound-effects": {
+   "title": "202 More Sound Effects",
+   "author": "OwlishMedia",
+   "licence": "CC0 1.0",
+   "page": "https://opengameart.org/content/202-more-sound-effects",
+   "files": [
+    {
+     "url": "https://opengameart.org/sites/default/files/MoreSounds.zip",
+     "bytes": 14937403,
+     "sha256": "9428c1437137d9ea06ba94e13da12488d4c57990a1c32d83db9e7707e69fb3af"
+    }
+   ],
+   "used": [
+    "Camera/Camera_01",
+    "Cloth/Cloth_01",
+    "Cloth/Cloth_04",
+    "Cloth/Cloth_05",
+    "Cloth/Cloth_06",
+    "Cloth/Cloth_07",
+    "Keys, Locks, Door/Key_Lock_Door_03",
+    "Keys, Locks, Door/Key_Lock_Door_23",
+    "Keys, Locks, Door/Key_Lock_Door_25",
+    "Keys, Locks, Door/Key_Lock_Door_30",
+    "Keys, Locks, Door/Key_Lock_Door_31",
+    "Keys, Locks, Door/Key_Lock_Door_33",
+    "Keys, Locks, Door/Key_Lock_Door_35",
+    "Keys, Locks, Door/Key_Lock_Door_36",
+    "Keys, Locks, Door/Key_Lock_Door_38",
+    "Keys, Locks, Door/Key_Lock_Door_40",
+    "Keys, Locks, Door/Key_Lock_Door_48",
+    "Money/Money_02",
+    "Money/Money_08",
+    "Money/Money_09",
+    "Money/Money_12",
+    "Money/Money_13",
+    "Money/Money_19",
+    "Money/Money_22",
+    "Money/Money_24",
+    "Money/Money_26",
+    "Paper & Stationery/Stationery_05",
+    "Paper & Stationery/Stationery_06",
+    "Paper & Stationery/Stationery_08",
+    "Paper & Stationery/Stationery_09",
+    "Paper & Stationery/Stationery_10",
+    "Paper & Stationery/Stationery_12",
+    "Paper & Stationery/Stationery_15",
+    "Paper & Stationery/Stationery_17",
+    "Paper & Stationery/Stationery_19",
+    "Paper & Stationery/Stationery_20",
+    "Paper & Stationery/Stationery_29",
+    "Paper & Stationery/Stationery_31",
+    "Paper & Stationery/Stationery_32",
+    "Paper & Stationery/Stationery_35",
+    "Paper & Stationery/Stationery_41",
+    "Paper & Stationery/Stationery_42",
+    "Paper & Stationery/Stationery_43",
+    "Plastic/Plastic_02",
+    "Plastic/Plastic_03",
+    "Plastic/Plastic_06",
+    "Plastic/Plastic_07",
+    "Plastic/Plastic_08",
+    "Plastic/Plastic_10",
+    "Plastic/Plastic_11",
+    "Plastic/Plastic_12"
+   ]
+  },
+  "rpg-sound-pack": {
+   "title": "RPG Sound Pack",
+   "author": "artisticdude",
+   "licence": "CC0 1.0",
+   "page": "https://opengameart.org/content/rpg-sound-pack",
+   "files": [
+    {
+     "url": "https://opengameart.org/sites/default/files/rpg_sound_pack.zip",
+     "bytes": 12465564,
+     "sha256": "f80754a9c04854e30c9da89d0186540ad097309d98b41387b6e83029e2601421"
+    }
+   ],
+   "used": [
+    "inventory/cloth",
+    "inventory/cloth-heavy"
+   ]
+  },
+  "typewriter-sounds": {
+   "title": "Typewriter sounds",
+   "author": "Cassie-OrbitGames",
+   "licence": "CC0 1.0",
+   "page": "https://opengameart.org/content/typewriter-sounds",
+   "files": [
+    {
+     "url": "https://opengameart.org/sites/default/files/typewriter1.wav",
+     "bytes": 29106,
+     "sha256": "f860766aa7922afbf1523ea1a41504c64f3f6362fa03a60b6497c75c1d0d0344"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/typewriter2.wav",
+     "bytes": 58168,
+     "sha256": "b40c17fe45c9e3a6ad8a617f7831da5ccb3c8baab1fa0eb368f8ba3ade52c8a4"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/typewriter3.wav",
+     "bytes": 50228,
+     "sha256": "c9bb2c6245bdd60b996fe39f2fb74c810309ee03bbe2d8ae1ee6715888df9c69"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/typewriter4.wav",
+     "bytes": 47584,
+     "sha256": "28d4c07732fbd6f324f257c27a92d8a3c14ea5c26517972295b288bb75d5a2c3"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/typewriter5.wav",
+     "bytes": 60816,
+     "sha256": "f52a889a483985d40ca31ed97ddd86227a776650f4666f5899c86dfec6de2edf"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/typewriter6.wav",
+     "bytes": 27828,
+     "sha256": "825b668508448212edbf8ddcff2801b0a6251528aaccdf8ab85427023cf0797f"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/typewriter7.wav",
+     "bytes": 24476,
+     "sha256": "113210a80c394cb3ad0d8b7d773ff752b81cb42bb193efb4d11eb8379f736144"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/typewriter8.wav",
+     "bytes": 41148,
+     "sha256": "c29966383e602df84db68577758e34f830deb01aff6a208579ee943511217118"
+    }
+   ],
+   "used": [
+    "typewriter1",
+    "typewriter2",
+    "typewriter3",
+    "typewriter4",
+    "typewriter5",
+    "typewriter6"
+   ]
+  },
+  "book-flip-sounds": {
+   "title": "Book Flip Sounds",
+   "author": "Voltiment555",
+   "licence": "CC0 1.0",
+   "page": "https://opengameart.org/content/book-flip-sounds",
+   "files": [
+    {
+     "url": "https://opengameart.org/sites/default/files/BookFlip_SFX.zip",
+     "bytes": 3677801,
+     "sha256": "aa59a4f7a1f0aa1d1cbcb9561cf1120f2cc66a07ff49b7cc7dc8810ccb9646fe"
+    }
+   ],
+   "used": [
+    "BookFlip12",
+    "BookFlip2",
+    "BookFlip4",
+    "BookFlip8",
+    "BookFlip9"
+   ]
+  },
+  "solo-seagull-sound-effects": {
+   "title": "Solo Seagull Sound Effects",
+   "author": "Rango Mango",
+   "licence": "CC0 1.0",
+   "page": "https://opengameart.org/content/solo-seagull-sound-effects",
+   "files": [
+    {
+     "url": "https://opengameart.org/sites/default/files/Seaguall%20Hit%201.wav",
+     "bytes": 138796,
+     "sha256": "590fc6c3a67d63212131ba5b9dd57f25c6eb2c635b3a44cd87d712e81c1f89af"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/Seagull%20Ambient%201.wav",
+     "bytes": 686636,
+     "sha256": "3e891a8cf944797b2f16e0c19b1167e7eea7a20c8c7693487dcfdcfa0eb5621c"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/Seagull%20Ambient%202.wav",
+     "bytes": 274476,
+     "sha256": "477246beafe31569b5937483b34b97043f4331a0639358fdcb3a55347d3d7a3a"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/Seagull%20Ambient%203.wav",
+     "bytes": 198764,
+     "sha256": "f9e5e283197945d3df148082a9c2110154bc5a1c7ff2b58c951134c182c61788"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/Seagull%20Ambient%204.wav",
+     "bytes": 181484,
+     "sha256": "14b6fcd3f05376a75bb4a01f1cf60ba10499e43e4d62eec59290409a92b93613"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/Seagull%20Ambient%205.wav",
+     "bytes": 256044,
+     "sha256": "3c8fed4e1f9c43f8a91a4db776fa34e3f7d7c51ea190a18243aeade4b0908cac"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/Seagull%20Ambient%206.wav",
+     "bytes": 190124,
+     "sha256": "a3accbd61bf8d5b2aca82ef5ca5f3d0b9af66258fa9f27d37f2b5d88b05f0dba"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/Seagull%20Ambient%207.wav",
+     "bytes": 155564,
+     "sha256": "4624277714b53ca8ec502389d5ff7a772c215429b4f51fda158b69667c1479b2"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/Seagull%20Big%20Ambient%202.wav",
+     "bytes": 851084,
+     "sha256": "db96581c0c029daf2ec63e1c5d1092a22abe7b81a4d6b4a8f7f2a787856dceac"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/Seagull%20Big%20Ambient.wav",
+     "bytes": 100396,
+     "sha256": "2b3530bd573010a40b32129a61a665e91bb6659f3e562e5e8c704219df515a31"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/Seagull%20Big%20Hit%202.wav",
+     "bytes": 413740,
+     "sha256": "cc407b9d77a75f1723ed47943b905b336a0e2a50a1e234af91de8c38c68d7f3b"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/Seagull%20Big%20Hit.wav",
+     "bytes": 774188,
+     "sha256": "82c58a5992950f0c1ac5043df5a79db639bb8a2021be6c22476848049ba5a2c3"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/Seagull%20Death%201.wav",
+     "bytes": 198960,
+     "sha256": "5673c99b0cf6d82304fae932f716dfdd68a1add042be49260bdb866e85c34259"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/Seagull%20Death%202.wav",
+     "bytes": 308924,
+     "sha256": "032fd575357f414dfed9f2378784b18ff1b460d9a76bf2acba53d49158122b77"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/Seagull%20Death%203.wav",
+     "bytes": 99404,
+     "sha256": "a5504e1ba8f452b58dc6c60896d78af9bafcffdbb1c56b3362aee8ff0a44e57a"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/Seagull%20Death%204.wav",
+     "bytes": 280844,
+     "sha256": "2e70d9f407f3d7bb8f543a0c57e22edba82940b0df016e442d43d0574cd25ef1"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/Seagull%20Hit%202.wav",
+     "bytes": 86444,
+     "sha256": "d9a79d0aa2422df345b40628b92870650b0123e8f92111df6b4ee5a8353541a4"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/Seagull%20Hit%203.wav",
+     "bytes": 88108,
+     "sha256": "536d107194fcaefb2c5280a16927e797bc8a4068cd42f0614f05c739ac436ea3"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/Seagull%20Hit%204.wav",
+     "bytes": 86444,
+     "sha256": "d31c5f39ea832167d2018ae034b27ee13111dd3c296f1ebfa91eb485d2263114"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/Seagull%20Hit%205.wav",
+     "bytes": 153644,
+     "sha256": "4e2ba026637d3d3f78220d060be40845f24e1f8acb25a947b37c3e810997c7f6"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/Seagull%20Hit%205_0.wav",
+     "bytes": 153644,
+     "sha256": "4e2ba026637d3d3f78220d060be40845f24e1f8acb25a947b37c3e810997c7f6"
+    }
+   ],
+   "used": [
+    "Seagull%20Ambient%201",
+    "Seagull%20Ambient%202",
+    "Seagull%20Ambient%207",
+    "Seagull%20Big%20Hit",
+    "Seagull%20Death%202",
+    "Seagull%20Hit%202"
+   ]
+  },
+  "various-paper-sound-effects": {
+   "title": "Various Paper Sound Effects",
+   "author": "Luckius",
+   "licence": "CC0 1.0",
+   "page": "https://opengameart.org/content/various-paper-sound-effects",
+   "files": [
+    {
+     "url": "https://opengameart.org/sites/default/files/paper_crushed_-_1.mp3",
+     "bytes": 28158,
+     "sha256": "f43b208fada1e29e086dc3b9df8d1208dea7d5b0a0496a755d793c2f620b7de2"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/paper_crushed_-_2.mp3",
+     "bytes": 20330,
+     "sha256": "0c1e7b561932d69abf569833f831e6095f85520faa884d495f7c1a465a3a1c0b"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/paper_ripped_-_1.mp3",
+     "bytes": 11978,
+     "sha256": "e282eb21412fb78d6f31ba88fae52a94b23cc9e75e5531b59a1e0cef4358d728"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/paper_sound_-_1.mp3",
+     "bytes": 12292,
+     "sha256": "f62e6cab41a9c0a8c67b5752c95e80e6adc681110d579ada982627909be1773d"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/paper_sound_-_2.mp3",
+     "bytes": 12811,
+     "sha256": "6e81a68cfe8283f7e0ebfae637f15c1a2de4b9e4a306d0da2338663c6d5d7196"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/paper_sound_-_3.mp3",
+     "bytes": 15212,
+     "sha256": "20dae9f0684f732015e74a01bda408fe516a9b7a1214d187ef8c956eb5c64a3d"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/paper_sound_-_4.mp3",
+     "bytes": 53511,
+     "sha256": "69f65b053e6b96b1ffe065637f20e5dce990de3ce600fe6fb837d73243f76d41"
+    },
+    {
+     "url": "https://opengameart.org/sites/default/files/sounds_6.zip",
+     "bytes": 974191,
+     "sha256": "aa1889414310c7cfdd8dc291c19d4e4fc21ec987e9238b0d961fb72449c263a4"
+    }
+   ],
+   "used": [
+    "WAV/Paper Crushed - 1",
+    "WAV/Paper Crushed - 2",
+    "WAV/Paper Ripped - 1",
+    "WAV/Paper Sound - 1",
+    "WAV/Paper Sound - 2"
+   ]
+  }
+ }
+}
