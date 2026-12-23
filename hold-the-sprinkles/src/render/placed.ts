@@ -50,6 +50,9 @@ export const ANT_SPEED = 0.22;
 export const ANT_MIN_GAP = 0.045;
 /** At most this many trail metres are drawn in all (the cap on visible things). */
 const TRAIL_BUDGET_M = 400;
+/** At most this many colonies' trails are drawn (more than the catalog sells), and the corners that needs with the budget above. */
+const TRAILS_DRAWN = 16;
+const TRAIL_VERTS = 2 * (Math.ceil(TRAIL_BUDGET_M / TRAIL_STEP) + 2 * TRAILS_DRAWN);
 /** Soft shadows on the glaze for at most this many placed things, nearest first. */
 export const PLACED_BLOBS = 6;
 /** A colony on the move: seconds a metre carried, and the fewest and most seconds a carry takes. */
@@ -386,6 +389,29 @@ interface TrailKey {
   cell: number;
   gap: number;
   speed: number;
+  /**
+   * Its place in the buffers: its first corner (-1: not drawn) and its first index (either can stay while the other
+   * moves), the pieces it is cut into, and how far along it goes, metres.
+   */
+  from: number;
+  at: number;
+  segs: number;
+  use: number;
+}
+
+/** Things standing on the glaze that cast a soft shadow: u, v and radius (metres) of each; filled anew every frame, in place. */
+export class BlobList {
+  n = 0;
+  readonly at = new Float64Array(3 * 24);
+
+  add(u: number, v: number, r: number): void {
+    const i = this.n * 3;
+    if (i >= this.at.length) return;
+    this.at[i] = u;
+    this.at[i + 1] = v;
+    this.at[i + 2] = r;
+    this.n++;
+  }
 }
 
 export class Placed {
@@ -410,9 +436,24 @@ export class Placed {
   private readonly ghostColony: Mesh;
   private readonly trailMat: RawShaderMaterial;
   private readonly trailMesh: Mesh;
+  /** The trails' buffers, made once and written again at each rebuild (the ants' cell moves on many times a second). */
+  private readonly trailPos = new Float32Array(TRAIL_VERTS * 3);
+  private readonly trailAt = new Float32Array(TRAIL_VERTS * 4);
+  private readonly trailIdx = new Uint16Array(TRAIL_VERTS * 3);
+  /** What the drawn trails were built from, the first nKeys of them. */
   private readonly keys: TrailKey[] = [];
+  private nKeys = 0;
+  /** The spacing and the speed of the ants now (antMarch), and the rate they were worked out for. */
+  private gap = 1;
+  private speed = 0;
+  private marchRate = -1;
   private rebuildIn = 0;
-  private readonly best: number[] = [];
+  /** nearest()'s own: u, v, radius and squared distance of the nearest so far, nearest first. */
+  private readonly best = new Float64Array(PLACED_BLOBS * 4);
+  private nBest = 0;
+  private bestU = 0;
+  private bestV = 0;
+  private bestRing = 0;
   /** Where each colony's box was drawn last (u, v), by its place in the rules' list (closed up with it: colonyGone), and the game they belong to. */
   private readonly drawnU: number[] = [];
   private readonly drawnV: number[] = [];
@@ -476,7 +517,11 @@ export class Placed {
       depthWrite: false,
       side: DoubleSide,
     });
-    this.trailMesh = this.fixed(new Mesh(new BufferGeometry(), this.trailMat));
+    const tg = new BufferGeometry();
+    tg.setAttribute('position', new BufferAttribute(this.trailPos, 3).setUsage(DynamicDrawUsage));
+    tg.setAttribute('aTrail', new BufferAttribute(this.trailAt, 4).setUsage(DynamicDrawUsage));
+    tg.setIndex(new BufferAttribute(this.trailIdx, 1).setUsage(DynamicDrawUsage));
+    this.trailMesh = this.fixed(new Mesh(tg, this.trailMat));
     this.trailMesh.renderOrder = 5;
     this.trailMesh.visible = false;
     const verts = CARRY_DRAWN * (CARRY_SEGS + 1) * 2;
@@ -533,6 +578,10 @@ export class Placed {
     for (const inl of s.inlets) {
       if (inl.kind !== 1 && inl.kind !== 2) continue;
       const m = inl.kind === 1 ? this.inlets[k++] : this.posts[kp++];
+      // most stand where they stood
+      if (m.userData.u === inl.u && m.userData.v === inl.v) continue;
+      m.userData.u = inl.u;
+      m.userData.v = inl.v;
       standAt(inl.u, inl.v, 0, m.matrix);
       m.matrixWorld.copy(m.matrix);
     }
@@ -549,6 +598,8 @@ export class Placed {
     // another game: every box stands where it is (a colony picked up closes up the places after it: colonyGone)
     if (sim !== this.seenSim) {
       this.carries.length = 0;
+      this.keys.length = 0;
+      this.nKeys = 0;
       this.drawnU.length = 0;
       this.drawnV.length = 0;
     }
@@ -598,7 +649,7 @@ export class Placed {
       g.getAttribute('aTrail').needsUpdate = true;
     }
     this.rebuildIn -= dt;
-    if (this.trailsChanged(sim) || this.rebuildIn <= 0) this.buildTrails(sim);
+    if (this.trailsChanged(sim) || this.rebuildIn <= 0) this.buildTrails(sim, this.rebuildIn <= 0);
   }
 
   /** An event of the rules (renderer.onEvent): a colony moved itself, or a colony was picked up. */
@@ -681,35 +732,61 @@ export class Placed {
     }
   }
 
+  /** The ants' spacing and speed for this rate, worked out only when it changes. */
+  private marchAt(rate: number): void {
+    if (rate === this.marchRate) return;
+    this.marchRate = rate;
+    const march = antMarch(rate);
+    this.gap = march.gap;
+    this.speed = march.speed;
+  }
+
+  /** Has anything the drawn trails were built from changed? */
   private trailsChanged(sim: Sim): boolean {
     const cols = sim.s.colonies;
-    if (cols.length !== this.keys.length) return true;
-    const march = antMarch(sim.d.antRate);
+    this.marchAt(sim.d.antRate);
+    if (cols.length !== this.nKeys) return true;
     for (let i = 0; i < cols.length; i++) {
       const key = this.keys[i];
-      if (key.u !== cols[i].u || key.v !== cols[i].v || key.cell !== colonyWorkCell(sim, i) || key.gap !== march.gap || key.speed !== march.speed) return true;
+      if (key.u !== cols[i].u || key.v !== cols[i].v || key.cell !== colonyWorkCell(sim, i) || key.gap !== this.gap || key.speed !== this.speed) return true;
     }
     return false;
   }
 
-  /** One ribbon per working colony, from the box to the cell its ants are working. */
-  private buildTrails(sim: Sim): void {
+  /**
+   * One ribbon per working colony, from the box to the cell its ants are working, written into the buffers made once.
+   * With `all`, every one is written again; otherwise those whose ends and place in the buffers are the same stay as they are.
+   */
+  private buildTrails(sim: Sim, all: boolean): void {
     this.rebuildIn = 2;
     const cols = sim.s.colonies;
-    const march = antMarch(sim.d.antRate);
-    this.keys.length = 0;
-    const pos: number[] = [];
-    const trail: number[] = [];
-    const idx: number[] = [];
+    this.marchAt(sim.d.antRate);
+    const gap = this.gap;
+    const speed = this.speed;
+    const pos = this.trailPos;
+    const trail = this.trailAt;
+    const idx = this.trailIdx;
+    let nv = 0;
+    let ni = 0;
     let budget = TRAIL_BUDGET_M;
     let drawn = 0;
     let metres = 0;
+    this.nKeys = cols.length;
     for (let i = 0; i < cols.length; i++) {
       const c = cols[i];
       const cell = colonyWorkCell(sim, i);
-      this.keys.push({ u: c.u, v: c.v, cell, gap: march.gap, speed: march.speed });
+      const key = this.keys[i] ?? (this.keys[i] = { u: 0, v: 0, cell: -1, gap: 0, speed: 0, from: -1, at: 0, segs: 0, use: 0 });
+      const same = !all && key.from >= 0 && key.u === c.u && key.v === c.v && key.cell === cell && key.gap === gap && key.speed === speed;
+      const was = key.from;
+      key.from = -1;
+      key.u = c.u;
+      key.v = c.v;
+      key.cell = cell;
+      key.gap = gap;
+      key.speed = speed;
+      const carry = this.carries[i];
       // a box on the move has its ants with it: its trail starts again where it is set down
-      if (cell < 0 || march.speed <= 0 || budget <= 0 || (this.carries[i]?.t ?? -1) >= 0) continue;
+      if (cell < 0 || speed <= 0 || budget <= 0 || drawn >= TRAILS_DRAWN || (carry !== undefined && carry.t >= 0)) continue;
       // the middle of the cell the ants are taking sprinkles from
       const tu = ((cell & GU_MASK) + 0.5) * DU;
       const tv = -V_MAX + ((cell >>> GU_SHIFT) + 0.5) * DV;
@@ -721,7 +798,18 @@ export class Placed {
       const use = Math.min(len, TRAIL_START + budget);
       budget -= use - TRAIL_START;
       const segs = Math.max(1, Math.ceil((use - TRAIL_START) / TRAIL_STEP));
-      const base = pos.length / 3;
+      drawn++;
+      metres += use - TRAIL_START;
+      const kept = same && was === nv && key.at === ni && key.segs === segs && key.use === use;
+      key.from = nv;
+      key.at = ni;
+      key.segs = segs;
+      key.use = use;
+      if (kept) {
+        nv += (segs + 1) * 2;
+        ni += segs * 6;
+        continue;
+      }
       for (let k = 0; k <= segs; k++) {
         const d = TRAIL_START + ((use - TRAIL_START) * k) / segs;
         const f = d / len;
@@ -739,30 +827,44 @@ export class Placed {
         const cx = _f[7] * tz - _f[8] * ty;
         const cy = _f[8] * tx - _f[6] * tz;
         const cz = _f[6] * ty - _f[7] * tx;
-        for (const side of [-1, 1]) {
-          pos.push(_p[0] + cx * TRAIL_HALF * side, _p[1] + cy * TRAIL_HALF * side, _p[2] + cz * TRAIL_HALF * side);
-          trail.push(d, side, march.gap, march.speed);
-        }
         if (k < segs) {
-          const a = base + k * 2;
-          idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+          idx[ni] = nv;
+          idx[ni + 1] = nv + 1;
+          idx[ni + 2] = nv + 2;
+          idx[ni + 3] = nv + 1;
+          idx[ni + 4] = nv + 3;
+          idx[ni + 5] = nv + 2;
+          ni += 6;
+        }
+        for (let side = -1; side <= 1; side += 2) {
+          pos[nv * 3] = _p[0] + cx * TRAIL_HALF * side;
+          pos[nv * 3 + 1] = _p[1] + cy * TRAIL_HALF * side;
+          pos[nv * 3 + 2] = _p[2] + cz * TRAIL_HALF * side;
+          trail[nv * 4] = d;
+          trail[nv * 4 + 1] = side;
+          trail[nv * 4 + 2] = gap;
+          trail[nv * 4 + 3] = speed;
+          nv++;
         }
       }
-      drawn++;
-      metres += use - TRAIL_START;
     }
     const g = this.trailMesh.geometry;
-    g.dispose();
-    const ng = new BufferGeometry();
-    if (idx.length > 0) {
-      ng.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
-      ng.setAttribute('aTrail', new BufferAttribute(new Float32Array(trail), 4));
-      ng.setIndex(idx);
+    if (ni > 0) {
+      g.setDrawRange(0, ni);
+      this.send(g.getAttribute('position') as BufferAttribute, nv * 3);
+      this.send(g.getAttribute('aTrail') as BufferAttribute, nv * 4);
+      this.send(g.getIndex()!, ni);
     }
-    this.trailMesh.geometry = ng;
-    this.trailMesh.visible = idx.length > 0;
+    this.trailMesh.visible = ni > 0;
     this.trails = drawn;
     this.trailMetres = metres;
+  }
+
+  /** The first `n` numbers of a buffer have changed: only those go to the graphics card. */
+  private send(a: BufferAttribute, n: number): void {
+    a.clearUpdateRanges();
+    a.addUpdateRange(0, n);
+    a.needsUpdate = true;
   }
 
   /** The see-through model of what is being placed, tinted when the spot is refused. */
@@ -783,38 +885,52 @@ export class Placed {
     this.ghostMat.uniforms.uGhostA.value = ok ? 0.62 : 0.5;
   }
 
-  /** Other things standing on the glaze that cast a soft shadow (busbots, the Glazier): u, v, radius per entry. */
-  readonly extraBlobs: number[] = [];
+  /** Other things standing on the glaze that cast a soft shadow (busbots, the Glazier, the housefly), filled anew every frame. */
+  readonly extraBlobs = new BlobList();
 
-  /** Placed things nearest to (u, v), for soft shadows on the glaze: u, v, radius in metres per entry. */
-  nearest(sim: Sim, u: number, v: number, out: number[]): number {
+  /** Placed things nearest to (u, v), for soft shadows on the glaze: u, v, radius in metres per entry, written into `out`. */
+  nearest(sim: Sim, u: number, v: number, out: { [i: number]: number }): number {
     const s = sim.s;
-    const ring = ringAt(v);
-    const best = this.best;
-    best.length = 0;
-    const consider = (cu: number, cv: number, r: number): void => {
-      const dx = wrapPi(cu - u) * ring;
-      const dy = (cv - v) * R_TUBE;
-      const d = dx * dx + dy * dy;
-      // keep the PLACED_BLOBS nearest, sorted, without allocating
-      let at = best.length / 4;
-      while (at > 0 && best[(at - 1) * 4 + 3] > d) at--;
-      if (at >= PLACED_BLOBS) return;
-      best.splice(at * 4, 0, cu, cv, r, d);
-      if (best.length > PLACED_BLOBS * 4) best.length = PLACED_BLOBS * 4;
-    };
+    this.nBest = 0;
+    this.bestU = u;
+    this.bestV = v;
+    this.bestRing = ringAt(v);
     for (const inl of s.inlets) {
-      if (inl.kind === 1) consider(inl.u, inl.v, 0.28);
-      else if (inl.kind === 2) consider(inl.u, inl.v, 0.5);
+      if (inl.kind === 1) this.consider(inl.u, inl.v, 0.28);
+      else if (inl.kind === 2) this.consider(inl.u, inl.v, 0.5);
     }
     // a box being carried casts its shadow where it is drawn
-    for (let i = 0; i < s.colonies.length; i++) consider(this.drawnU[i] ?? s.colonies[i].u, this.drawnV[i] ?? s.colonies[i].v, 0.42);
-    if (s.flag !== null) consider(s.flag.u, s.flag.v, 0.22);
-    for (let i = 0; i < this.extraBlobs.length; i += 3) consider(this.extraBlobs[i], this.extraBlobs[i + 1], this.extraBlobs[i + 2]);
-    out.length = 0;
-    const n = best.length / 4;
-    for (let i = 0; i < n; i++) out.push(best[i * 4], best[i * 4 + 1], best[i * 4 + 2]);
-    return n;
+    for (let i = 0; i < s.colonies.length; i++) {
+      if (i < this.drawnU.length) this.consider(this.drawnU[i], this.drawnV[i], 0.42);
+      else this.consider(s.colonies[i].u, s.colonies[i].v, 0.42);
+    }
+    if (s.flag !== null) this.consider(s.flag.u, s.flag.v, 0.22);
+    const more = this.extraBlobs;
+    for (let i = 0; i < more.n; i++) this.consider(more.at[i * 3], more.at[i * 3 + 1], more.at[i * 3 + 2]);
+    const best = this.best;
+    for (let i = 0; i < this.nBest; i++) {
+      out[i * 3] = best[i * 4];
+      out[i * 3 + 1] = best[i * 4 + 1];
+      out[i * 3 + 2] = best[i * 4 + 2];
+    }
+    return this.nBest;
+  }
+
+  /** One of them, at (cu, cv): kept among the PLACED_BLOBS nearest, in order, if it is one. */
+  private consider(cu: number, cv: number, r: number): void {
+    const best = this.best;
+    const dx = wrapPi(cu - this.bestU) * this.bestRing;
+    const dy = (cv - this.bestV) * R_TUBE;
+    const d = dx * dx + dy * dy;
+    let at = this.nBest;
+    while (at > 0 && best[(at - 1) * 4 + 3] > d) at--;
+    if (at >= PLACED_BLOBS) return;
+    if (this.nBest < PLACED_BLOBS) this.nBest++;
+    for (let k = this.nBest * 4 - 1; k >= at * 4 + 4; k--) best[k] = best[k - 4];
+    best[at * 4] = cu;
+    best[at * 4 + 1] = cv;
+    best[at * 4 + 2] = r;
+    best[at * 4 + 3] = d;
   }
 
   dispose(): void {

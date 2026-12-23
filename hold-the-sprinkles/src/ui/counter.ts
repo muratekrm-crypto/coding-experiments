@@ -8,10 +8,19 @@
 
 import { CounterMotion, DIGITS } from './counterdata.ts';
 
+/**
+ * A wheel's place in hundredths of a digit (a third of a pixel at the counter's usual size), written out once each: a
+ * wheel that rolls all shift long makes no words of its own (job M7-10). At rest a wheel stands on such a step exactly.
+ */
+const STEPS = 100;
+const places: string[] = [];
+const place = (step: number): string => (places[step] ??= `translateY(${-((step / STEPS + 1) * 1.12)}em)`);
+
 class Wheel {
   readonly el: HTMLElement;
   private readonly strip: HTMLElement;
-  private drawn = '';
+  /** The place it was drawn at last (place()). */
+  private drawn = -1;
 
   constructor() {
     this.el = document.createElement('div');
@@ -30,11 +39,10 @@ class Wheel {
 
   /** Stand at `pos` digits (counterdata's wheel position: within half a digit of 0 to 9). */
   draw(pos: number): void {
-    const m = pos < 0 ? pos + 10 : pos;
-    const tf = `translateY(${-(m + 1) * 1.12}em)`;
-    if (tf === this.drawn) return;
-    this.drawn = tf;
-    this.strip.style.transform = tf;
+    const step = Math.round((pos < 0 ? pos + 10 : pos) * STEPS);
+    if (step === this.drawn) return;
+    this.drawn = step;
+    this.strip.style.transform = place(step);
   }
 }
 

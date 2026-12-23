@@ -544,7 +544,7 @@ async function boot(): Promise<void> {
       // it has been opened, and a notice naming it. The notice waits behind any hint about what
       // just happened, and names every page issued while it waited that is still unread. The
       // pad has no button free for the handbook, so its notice points to the break card.
-      if (handbook.newlyIssued(game.sim).length > 0) {
+      if (handbook.newlyIssued(game.sim) > 0) {
         hud.queueNotice('handbook', 6, () => {
           const pages = handbook.takeNews();
           if (pages.length === 0) return null;

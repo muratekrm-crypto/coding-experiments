@@ -20,7 +20,7 @@ import type { Jukebox } from '../audio/jukebox.ts';
 import type { Input } from '../platform/input.ts';
 import { effectiveMusic, type SettingsStore } from '../platform/settings.ts';
 import type { GameRenderer, View } from '../render/renderer.ts';
-import type { Hud } from '../ui/hud.ts';
+import type { Hud, HudFrame } from '../ui/hud.ts';
 import { actionMark, padMark } from '../ui/dom.ts';
 import { lastPrompt } from '../ui/lastonedata.ts';
 import { Ceremonies } from '../ui/milestonedata.ts';
@@ -48,6 +48,50 @@ export const FIND_SLOW_SECONDS = 0.6;
 
 function wrapPi(a: number): number {
   return a - 2 * Math.PI * Math.floor(a / (2 * Math.PI) + 0.5);
+}
+
+/** A frame for the heads-up display with nothing in it yet but the game. */
+function hudFrameOf(sim: Sim): HudFrame {
+  return {
+    sim,
+    dt: 0,
+    atInlet: -1,
+    autoPour: false,
+    pad: false,
+    interactGlyph: '',
+    forkGlyph: '',
+    gustGlyph: '',
+    reticleX: 0,
+    reticleY: 0,
+    reducedMotion: false,
+    centreDot: false,
+    highContrast: false,
+    shiftClock: null,
+    perf: null,
+    useGlyph: '',
+    catalogGlyph: '',
+    tweezersGlyph: '',
+    placeGlyph: '',
+    putAwayGlyph: '',
+    last: null,
+    target: null,
+    placing: null,
+    placeWhy: null,
+    atCatalog: false,
+    laneLocked: false,
+    third: false,
+    fan: null,
+    trip: 0,
+    tripT: 0,
+    yaw: 0,
+    waypoint: null,
+    hush: false,
+    bellDue: false,
+    staging: false,
+    music: '',
+    lastTicket: false,
+    cold: null,
+  };
 }
 
 export interface GameParts {
@@ -189,10 +233,19 @@ export class Game {
   private tickMs = 0;
   private tickN = 0;
   private workMs = 0;
+  /** What each frame hands to the heads-up display, made once and filled again every frame (job M7-10). */
+  private readonly hudFrame: HudFrame;
+  private readonly hudCold = { count: 0, counter: false, fade: 0, skip: '' };
 
   constructor(sim: Sim, parts: GameParts) {
     this.sim = sim;
     this.parts = parts;
+    this.hudFrame = hudFrameOf(sim);
+    parts.controls.owns = (tool) => {
+      const u = TOOLS[tool]?.unlock;
+      return u === null || (u !== undefined && this.sim.d[u] >= 1);
+    };
+    parts.controls.currentTool = () => this.sim.s.p.tool;
     this.syncPrev();
   }
 
@@ -325,7 +378,7 @@ export class Game {
       this.tickN++;
     } else step(sim, this.inp);
     this.ticks++;
-    const extra = this.parts.listeners ?? [];
+    const extra = this.parts.listeners;
     for (const ev of sim.ev) {
       renderer.onEvent(sim, ev);
       this.fly.event(ev, sim);
@@ -333,7 +386,7 @@ export class Game {
       this.ending.event(ev);
       sfx.event(ev, sim);
       hud.event(ev, sim);
-      for (const fn of extra) fn(ev, sim);
+      if (extra) for (const fn of extra) fn(ev, sim);
       if (ev.t === 'milestone') this.ceremony(ev.index);
       // a find picked up: time slows for a moment while it rises (not with reduced motion)
       if (ev.t === 'find' && !this.parts.settings.s.reducedMotion) this.slowFor = FIND_SLOW_SECONDS;
@@ -479,64 +532,65 @@ export class Game {
     const it = this.interact;
     it.update(this.sim, this.aimOut.yaw, this.aimOut.pitch, this.ending.staging);
     controls.suppressUse = it.placing !== null;
-    controls.owns = (tool) => {
-      const u = TOOLS[tool]?.unlock;
-      return u === null || (u !== undefined && this.sim.d[u] >= 1);
-    };
-    controls.currentTool = () => this.sim.s.p.tool;
     renderer.setGhost(it.ghost.on ? it.placing : null, it.ghost.u, it.ghost.v, it.ghost.ok, it.ghost.radius);
     renderer.setLockerCall(this.parts.lockerSeen ? !this.parts.lockerSeen() : false);
     const w = window.innerWidth;
     const h = window.innerHeight;
     // the caps the prompts name, of the device used last (dom.ts actionMark): a key's, or the gamepad's
     const pad = input.device === 'pad';
-    const mark = (a: Parameters<Input['glyph']>[0]): string => actionMark(input, a);
-    hud.update({
-      sim: this.sim,
-      dt,
-      atInlet: s.pouchN > 0 ? inletInReach(this.sim) : -1,
-      autoPour: st.autoPour,
-      pad,
-      interactGlyph: mark('interact'),
-      forkGlyph: mark('fork'),
-      gustGlyph: pad ? '' : mark('gust'),
-      reticleX: (Math.tan(controls.reticleX) / tanH) * (w / 2),
-      reticleY: (-Math.tan(controls.reticleY) / tanV) * (h / 2),
-      reducedMotion: st.reducedMotion,
-      centreDot: st.centreDot,
-      highContrast: st.highContrastReticle,
-      // the shift clock is the rules' tick, which credited away time also moves (sim/history.ts passTicks);
-      // it stops at the bell
-      shiftClock: st.shiftClock ? (s.endTick >= 0 ? s.endTick : s.tick) / TICK_HZ : null,
-      perf: st.perfOverlay ? this.perfReading() : null,
-      useGlyph: mark('use'),
-      catalogGlyph: mark('catalog'),
-      tweezersGlyph: mark(input.boundHere('tool1') ? 'tool1' : 'toolPrev'),
-      // placing: on a gamepad the South button sets the thing down and the East puts it away (main.ts), as A and
-      // B accept and go back in every menu; on the keyboard and mouse, Use and Interact
-      placeGlyph: pad ? mark('interact') : mark('use'),
-      putAwayGlyph: pad ? mark('hop') : mark('interact'),
-      last: lastPrompt(this.sim, this.aimOut.yaw, this.aimOut.pitch),
-      target: it.target,
-      placing: it.placing,
-      placeWhy: it.placing && it.ghost.why ? it.ghost.why : null,
-      // the key's reminder shows at the Pass; with the pager the key works anywhere, but a
-      // reminder that never left the screen would say nothing
-      atCatalog: atPass(this.sim) && !(this.parts.screenOpen?.() ?? false),
-      laneLocked: controls.laneLocked,
-      third: v.third > 0.5,
-      fan: v.fan,
-      trip: v.trip,
-      tripT: v.tripT,
-      yaw: controls.yaw,
-      waypoint: this.waypoint,
-      hush: this.finale.hush > 0,
-      bellDue: this.finale.bellDue,
-      staging: this.ending.staging,
-      music: effectiveMusic(st),
-      lastTicket: this.ending.ticket,
-      cold: this.coldOpen.active ? { count: this.coldOpen.count, counter: this.coldOpen.counterUp, fade: this.coldOpen.fade, skip: pad ? padMark('A') : mark('use') } : null,
-    });
+    const f = this.hudFrame;
+    f.sim = this.sim;
+    f.dt = dt;
+    f.atInlet = s.pouchN > 0 ? inletInReach(this.sim) : -1;
+    f.autoPour = st.autoPour;
+    f.pad = pad;
+    f.interactGlyph = actionMark(input, 'interact');
+    f.forkGlyph = actionMark(input, 'fork');
+    f.gustGlyph = pad ? '' : actionMark(input, 'gust');
+    f.reticleX = (Math.tan(controls.reticleX) / tanH) * (w / 2);
+    f.reticleY = (-Math.tan(controls.reticleY) / tanV) * (h / 2);
+    f.reducedMotion = st.reducedMotion;
+    f.centreDot = st.centreDot;
+    f.highContrast = st.highContrastReticle;
+    // the shift clock is the rules' tick, which credited away time also moves (sim/history.ts passTicks);
+    // it stops at the bell
+    f.shiftClock = st.shiftClock ? (s.endTick >= 0 ? s.endTick : s.tick) / TICK_HZ : null;
+    f.perf = st.perfOverlay ? this.perfReading() : null;
+    f.useGlyph = actionMark(input, 'use');
+    f.catalogGlyph = actionMark(input, 'catalog');
+    f.tweezersGlyph = actionMark(input, input.boundHere('tool1') ? 'tool1' : 'toolPrev');
+    // placing: on a gamepad the South button sets the thing down and the East puts it away (main.ts), as A and
+    // B accept and go back in every menu; on the keyboard and mouse, Use and Interact
+    f.placeGlyph = pad ? f.interactGlyph : f.useGlyph;
+    f.putAwayGlyph = pad ? actionMark(input, 'hop') : f.interactGlyph;
+    f.last = lastPrompt(this.sim, this.aimOut.yaw, this.aimOut.pitch);
+    f.target = it.target;
+    f.placing = it.placing;
+    f.placeWhy = it.placing && it.ghost.why ? it.ghost.why : null;
+    // the key's reminder shows at the Pass; with the pager the key works anywhere, but a
+    // reminder that never left the screen would say nothing
+    f.atCatalog = atPass(this.sim) && !(this.parts.screenOpen?.() ?? false);
+    f.laneLocked = controls.laneLocked;
+    f.third = v.third > 0.5;
+    f.fan = v.fan;
+    f.trip = v.trip;
+    f.tripT = v.tripT;
+    f.yaw = controls.yaw;
+    f.waypoint = this.waypoint;
+    f.hush = this.finale.hush > 0;
+    f.bellDue = this.finale.bellDue;
+    f.staging = this.ending.staging;
+    f.music = effectiveMusic(st);
+    f.lastTicket = this.ending.ticket;
+    if (this.coldOpen.active) {
+      const c = this.hudCold;
+      c.count = this.coldOpen.count;
+      c.counter = this.coldOpen.counterUp;
+      c.fade = this.coldOpen.fade;
+      c.skip = pad ? padMark('A') : f.useGlyph;
+      f.cold = c;
+    } else f.cold = null;
+    hud.update(f);
     sfx.frame(this.sim, dt, this.running && !this.quiet);
     sfx.fly(this.fly.pose, p.u, p.v, dt, this.running && !this.quiet && !held);
     this.parts.onFrame?.(dt);

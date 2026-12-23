@@ -14,7 +14,7 @@ import { Juice } from '../../src/render/juice.ts';
 import { Placed } from '../../src/render/placed.ts';
 import type { Sheens } from '../../src/render/sheen.ts';
 import type { GlossTrail } from '../../src/render/trail.ts';
-import { ringAt, surfDist } from '../../src/sim/geom.ts';
+import { R_TUBE, ringAt, surfDist, tileAt } from '../../src/sim/geom.ts';
 import { BTN_POUR, applyCommand, neutralInput, spotRefusal, step, type Command, type PlaceKind, type Sim } from '../../src/sim/index.ts';
 import { aroundPass, eventsOf, goodSpot, newSim, own } from './helpers.ts';
 
@@ -196,6 +196,55 @@ describe("the inlets' own counters", () => {
     expect(v.juice.counters.peek(1)).toMatchObject({ shown: 0, target: 0 });
     pour(v, 1, 4);
     expect(v.juice.counters.peek(1)).toMatchObject({ shown: 4, target: 4 });
+  });
+});
+
+describe("the ants' trails, of which only those that changed are written again (job M7-10)", () => {
+  /** What is drawn of them: the corners and the triangles within the draw range. */
+  function drawn(placed: Placed): { corners: number[]; ways: number[]; triangles: number[] } {
+    const g = placed['trailMesh'].geometry;
+    const ni = placed['trailMesh'].visible ? g.drawRange.count : 0;
+    const triangles = Array.from(placed['trailIdx'].subarray(0, ni));
+    const nv = triangles.reduce((most, i) => Math.max(most, i + 1), 0);
+    return { corners: Array.from(placed['trailPos'].subarray(0, 3 * nv)), ways: Array.from(placed['trailAt'].subarray(0, 4 * nv)), triangles };
+  }
+
+  it('leaves in the buffers what writing every one of them would, whatever changed: works begun, moved on and left, boxes lifted and set down', () => {
+    const sim = newSim();
+    own(sim, { 'paper.cert': 1, 'crew.ants': 1, 'crew.colonies': 5 });
+    for (let k = 0; k < 6; k++) expect(applyCommand(sim, { t: 'place', kind: 'colony', ...goodSpot(sim, 'colony') })).toBe(true);
+    const cols = sim.s.colonies;
+    const [quick, full] = [new Placed({}, false), new Placed({}, false)];
+    let seed = 11;
+    const rnd = (n: number): number => Math.floor(((seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 2 ** 32) * n);
+    let shifted = 0;
+    let cornersOnly = 0;
+    let was: { from: number; at: number }[] = [];
+    for (let step = 0; step < 3000; step++) {
+      // one or two colonies at once: another tile up to two metres off, none, or the box lifted or set down
+      for (let n = 1 + rnd(2); n > 0; n--) {
+        const i = rnd(cols.length);
+        const what = rnd(4);
+        if (what === 0) sim.colonyTarget[i] = -1;
+        else if (what === 1) {
+          const t = quick['carries'][i]?.t === 0 ? -1 : 0;
+          for (const p of [quick, full]) p['carries'][i] = { fromU: 0, fromV: 0, t, dur: 1 };
+        } else sim.colonyTarget[i] = tileAt(cols[i].u + (rnd(9) - 4) / 2 / ringAt(cols[i].v), cols[i].v + (rnd(9) - 4) / 2 / R_TUBE);
+      }
+      quick['buildTrails'](sim, false);
+      full['buildTrails'](sim, true);
+      expect(drawn(quick), `step ${step}`).toEqual(drawn(full));
+      const now = quick['keys'].map(({ from, at }) => ({ from, at }));
+      now.forEach((k, i) => {
+        if (k.from < 0 || (was[i]?.from ?? -1) < 0) return;
+        if (k.from !== was[i].from) shifted++;
+        else if (k.at !== was[i].at) cornersOnly++;
+      });
+      was = now;
+    }
+    // it came to trails pushed along the buffers, and to some whose corners stayed in place while their triangles did not
+    expect(shifted).toBeGreaterThan(50);
+    expect(cornersOnly).toBeGreaterThan(5);
   });
 });
 

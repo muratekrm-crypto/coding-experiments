@@ -1,5 +1,5 @@
 // The Node budgets' timed parts, run as plain Node (`node tests/budgets/time.ts
-// away|tick`), and printed as one line of JSON for the budget tests to check.
+// away|tick|flat`), and printed as one line of JSON for the budget tests to check.
 // The brief times these budgets "on a plain Node core": inside the test
 // runner every import becomes a getter on a module object, which made the
 // crew's hot loops three to five times slower than plain Node or the bundled
@@ -81,9 +81,39 @@ export function timeTicks(minutes = 10): Record<string, unknown> {
   return { units, minutes, mean: total / (minutes * PER_MINUTE), perMinute, removed: less(end, first), lastMinute: less(end, lastStart) };
 }
 
+/**
+ * The rules' step with the same equipment early in a shift and late in it: the reference player's shift at half an hour
+ * and at four hours, both raised to the same caps, played on by turns a minute at a time (so what else the machine
+ * does falls on both), the first minute of each a warm-up. The late one has twenty million fewer sprinkles left, eight
+ * times the ticks and all of the shift's purchases, snapshots and finds behind it.
+ */
+export function timeFlat(minutes = 6): Record<string, unknown> {
+  const PER_MINUTE = 3600;
+  const shifts = (['30min', '4h'] as const).map((name) => {
+    const { sim } = buildFixture(name);
+    const { tick, remaining } = sim.s;
+    maxOut(sim, true);
+    return { name, tick, remaining, sim, bot: new Bot(sim, MODELS.steady, HOUSE_SEED), perMinute: [] as number[] };
+  });
+  for (let m = 0; m <= minutes; m++) {
+    for (const x of shifts) {
+      let ms = 0;
+      for (let i = 0; i < PER_MINUTE; i++) {
+        const inp = x.bot.tick();
+        const t0 = performance.now();
+        step(x.sim, inp);
+        ms += performance.now() - t0;
+        settleTick(x.sim, x.bot);
+      }
+      if (m > 0) x.perMinute.push(ms / PER_MINUTE);
+    }
+  }
+  return { shifts: shifts.map(({ name, tick, remaining, sim, perMinute }) => ({ name, tick, remaining, left: sim.s.remaining, perMinute, median: median(perMinute) })) };
+}
+
 if (import.meta.main) {
   const which = process.argv[2];
-  const out = which === 'away' ? timeAway() : which === 'awayWaiting' ? timeAway(crewWaiting) : which === 'tick' ? timeTicks() : null;
-  if (!out) throw new Error('usage: node tests/budgets/time.ts away|awayWaiting|tick');
+  const out = which === 'away' ? timeAway() : which === 'awayWaiting' ? timeAway(crewWaiting) : which === 'tick' ? timeTicks() : which === 'flat' ? timeFlat() : null;
+  if (!out) throw new Error('usage: node tests/budgets/time.ts away|awayWaiting|tick|flat');
   console.log(JSON.stringify(out));
 }

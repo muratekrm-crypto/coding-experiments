@@ -9,6 +9,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { ENGINE_IDLE_AFTER, dripGain, engineLevel, zipLevel } from '../../src/audio/sfx.ts';
 import { TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_VAC } from '../../src/content/tools.ts';
 import { TRAVEL } from '../../src/content/travel.ts';
+import { cellPieces, pieceColours } from '../../src/render/worldtex.ts';
 import { cellAt, ringAt, surfDist, tileAt, tileCenterU, tileCenterV } from '../../src/sim/geom.ts';
 import { BTN_FORK, BTN_GUST, BTN_POUR, BTN_USE, SRC_ANTS, SRC_BOTS, SRC_BRUSH, SRC_FLIES, applyCommand, blockOfTile, neutralInput, syncBots, type InputFrame, type Sim, type SimEvent } from '../../src/sim/index.ts';
 import { aimAtNearest, goodSpot, newSim, own, run } from './helpers.ts';
@@ -198,6 +199,11 @@ const KEPT: readonly (readonly [why: string, ...where: RegExp[]])[] = [
     /^renderer\.(finds\.(geos|sizes|meshes)\.\d+|glazier\.deckW)$/,
   ],
   ["how much spray a blast of candy may set off at once: a tenth of a second's worth at most, as after any pause", /^renderer\.blastRate\.tokens$/],
+  [
+    "what a frame hands to its parts and the ants' trails, made once: filled before they are read, and read only as far as they are filled",
+    /^renderer\.(glazierPose|momentsFrame)\./,
+    /^renderer\.placed\.(trailPos|trailAt|trailIdx|extraBlobs\.at)\.\d+$/,
+  ],
   ['lists read only as far as they are filled anew', /^renderer\.juice\.(tiles|srcs|near|restId|trail\.pts|sheens\.(pending|members))\.\d+$/],
   ['a wipe over the glaze: read only while it runs, and set as it starts', /^renderer\.juice\.sheens\.slots\.\d+\./],
   [
@@ -214,7 +220,7 @@ const KEPT: readonly (readonly [why: string, ...where: RegExp[]])[] = [
     /^hud\.(moneyPop|starsPop|banner\w+|slip\w+|findCard\.\w+)\.words$/,
     /^hud\.(findCard|plaqueCard)\.el\.style\.order$/,
   ],
-  ['the marks of the compass strip: laid out again in every frame, as many as there are', /^hud\.((compassMarks|compassLabels|marksShown)\.\d+\.|(labelSpans|spanOwner|spanIcon)\.\d+$)/],
+  ['the marks of the compass strip: laid out again in every frame, as many as there are', /^hud\.((compassMarks|compassLabels|marksShown)\.\d+\.|(labelOrder|labelSpans|spanOwner|spanIcon)\.\d+$)/],
 ];
 
 /** Plain state (numbers, words, lists, how an element is dressed) that is not the same in `a` and `b`, by where it is; three.js's own objects are its business. */
@@ -303,6 +309,26 @@ describe('another game on screen', () => {
     expect(Object.keys(left).filter((k) => !left[k]), 'not under way in the last game, so not looked at here').toEqual([]);
     expect(begun[0]).toEqual(begun[1]);
     expect(leapTo[0]).toEqual(leapTo[1]);
+  });
+
+  it('shows its own sprinkles in the far field, though only the cells that differ from the last one on the same world were filled again (job M7-10)', () => {
+    const was = newSim();
+    used.game.setSim(was, 0, -0.5);
+    const sim = nextGame();
+    expect(sim.world, 'the same world').toBe(was.world);
+    expect(sim.s.remaining).toBeLessThan(was.s.remaining);
+    for (const next of [sim, newSim()]) {
+      used.game.setSim(next, 0, -0.5);
+      const { cols, n } = pieceColours(false, false);
+      const one = new Uint8Array(4);
+      const bytes = used.renderer['tex']['pieceBytes'];
+      let wrong = 0;
+      for (let c = 0; c < next.s.rem.length; c++) {
+        cellPieces(next.world, next.s.rem, c, cols, n, one, 0);
+        for (let k = 0; k < 4; k++) if (one[k] !== bytes[c * 4 + k]) wrong++;
+      }
+      expect(wrong).toBe(0);
+    }
   });
 
   it('is seen and heard as on a page just opened', () => {

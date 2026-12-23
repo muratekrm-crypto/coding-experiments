@@ -7,6 +7,14 @@ import { TOOL_BRUSH, TOOL_FAN, TOOL_RIDE, TOOL_SCRAPER, TOOL_VAC } from '../cont
 import { fmtInt, t } from '../i18n/index.ts';
 import { fmtNum } from './values.ts';
 
+/** The numbers the line is made of, for telling whether it changed without making it (the heads-up display asks every frame). */
+export function footStats(tool: number, d: Derived, out: Float64Array): void {
+  const ride = tool === TOOL_RIDE;
+  out[0] = tool === TOOL_BRUSH ? d.brushRadius : tool === TOOL_SCRAPER ? d.bladeWidth : tool === TOOL_VAC ? d.vacRange : ride ? d.deckWidth : tool === TOOL_FAN ? d.gustLength : d.multiPluck;
+  out[1] = tool === TOOL_BRUSH ? d.brushRate : tool === TOOL_SCRAPER ? d.pushSpeed : tool === TOOL_VAC ? d.vacCone : ride ? d.rideSpeed : tool === TOOL_FAN ? d.gustWidth : d.snapRadius;
+  out[2] = tool === TOOL_VAC ? d.vacSuction : tool === TOOL_FAN ? d.fanCooldown : 0;
+}
+
 export function toolFoot(tool: number, d: Derived): string {
   if (tool === TOOL_BRUSH) return t('hud.foot.brush', { r: fmtNum(d.brushRadius * 100, 1), n: fmtNum(d.brushRate, 2) });
   if (tool === TOOL_SCRAPER) return t('hud.foot.scraper', { w: fmtNum(d.bladeWidth, 2), s: fmtNum(d.pushSpeed, 2) });

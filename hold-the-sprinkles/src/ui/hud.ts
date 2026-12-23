@@ -3,6 +3,7 @@
 
 import { CATALOG, findItem } from '../content/catalog.ts';
 import { TOOLS, TOOL_FAN, TOOL_RIDE, TOOL_TUNING } from '../content/tools.ts';
+import { moneyStep } from '../i18n/format.ts';
 import { catKey, fmtInt, fmtMoney, fmtPercent, fmtRate, getLocale, partyKey, t, toolNameKey, zoneNameKey, type Params, type StrKey } from '../i18n/index.ts';
 import { MC_PER_DOLLAR } from '../i18n/format.ts';
 import { saw } from '../platform/sights.ts';
@@ -34,9 +35,9 @@ import { milestoneText, type CeremonyKind } from './milestonedata.ts';
 import { TicketRail } from './rail.ts';
 import { NAME_QUIET, reticleNameKey } from './reticledata.ts';
 import { SLIP_STAY, addSale, slipText, type Sale, type SlipCredit } from './slipdata.ts';
-import { ticketPlace, ticketTarget, tutorialPrompt } from './ticketdata.ts';
+import { ticketPlace, ticketTarget, tutorialPrompt, type TutorialPrompt } from './ticketdata.ts';
 import { TICKETS } from '../content/tickets.ts';
-import { toolFoot } from './tooldata.ts';
+import { footStats, toolFoot } from './tooldata.ts';
 import { itemValues } from './values.ts';
 import { fmtClock } from '../i18n/format.ts';
 import { PerfOverlay, type PerfReading } from './perf.ts';
@@ -127,6 +128,11 @@ export interface HudFrame {
   cold?: { count: number; counter: boolean; fade: number; skip: string } | null;
 }
 
+/** A mark's place on the compass strip, in twentieths of a percent of its width (a quarter of a pixel), written out once each. */
+const STRIP_STEPS = 20;
+const lefts: string[] = [];
+const leftAt = (step: number): string => (lefts[step] ??= `${step / STRIP_STEPS}%`);
+
 /** Labels on the compass strip keep at least this far apart (CSS pixels); one that cannot shows its mark alone. */
 const LABEL_GAP = 6;
 /** ... and at least this far from another mark's icon (CSS pixels). */
@@ -173,6 +179,42 @@ interface TicketPlace {
   u: number;
   v: number;
   table: number;
+}
+
+/**
+ * What the display shows now, to tell without making any words whether it changed: numbers are compared as numbers
+ * (job M7-10), and the words made only for what is drawn again. -1, NaN and '' stand for nothing drawn yet.
+ */
+interface Shown {
+  remaining: number;
+  /** The share done, in hundredths of a percent once it is over one (below that, the count: every sprinkle shows). */
+  done: number;
+  caption: boolean;
+  /** The money as far as it is written out (format.ts moneyStep). */
+  money: number;
+  rate: string;
+  debt: number;
+  pouchN: number;
+  pouchCap: number;
+  pouchMode: string;
+  tool: number;
+  prompt: string;
+  reticle: number;
+  fill: number;
+  /** The tool's line: whose it is, its numbers (tooldata.ts footStats), the lane lock and the fork's key. */
+  foot: number;
+  footStats: Float64Array;
+  footLane: boolean;
+  footKey: string;
+  slots: number;
+  label: string;
+  /** The Staff Party's next decoration named under the money (-1: none is). */
+  fund: number;
+  name: string;
+}
+
+function nothingShown(): Shown {
+  return { remaining: -1, done: NaN, caption: false, money: -1, rate: '', debt: NaN, pouchN: -1, pouchCap: -1, pouchMode: '', tool: -1, prompt: '', reticle: -1, fill: -1, foot: NaN, footStats: new Float64Array(3), footLane: false, footKey: '', slots: -1, label: '', fund: NaN, name: '' };
 }
 
 /** Placement refusals the prompt explains. */
@@ -298,7 +340,8 @@ export class Hud {
   private readonly clock: HTMLElement;
   private readonly clockLabel: HTMLElement;
   private readonly clockValue: HTMLElement;
-  private clockShown = '';
+  /** ... in whole seconds (-1: it is off). */
+  private clockShown = -1;
   private readonly perf: PerfOverlay;
   /** The name of the piece under the reticle (reticledata.ts), and seconds since the player's last pluck. */
   private readonly reticleName: HTMLElement;
@@ -311,17 +354,17 @@ export class Hud {
   private readonly marks: CompassMark[] = [];
   /**
    * What each compass element shows: its kind, whole metres and number as written, whether it is on the
-   * strip this frame, where (percent of the strip), how far the thing is, its width with its label
+   * strip this frame, where (leftAt's step, as written; percent of the strip), how far the thing is, its width with its label
    * (CSS pixels, -1 until measured; measured again only when its text changes), and the side its label
    * took last (0 none, 1 right of the icon, 2 left of it).
    */
-  private readonly marksShown: { kind: string; d: number; n: number; on: boolean; x: number; dist: number; w: number; side: number }[] = [];
+  private readonly marksShown: { kind: string; d: number; n: number; on: boolean; left: number; x: number; dist: number; w: number; side: number }[] = [];
   private readonly compassIcons: HTMLElement[] = [];
   private readonly compassLabels: HTMLElement[] = [];
   /** The strip's width and half an icon's (CSS pixels, -1 until measured) and the window and text size they were measured at. */
   private stripW = -1;
   private iconHalf = -1;
-  private stripKey = '';
+  private readonly stripFor = { w: -1, h: -1, size: '' };
   /** Scratch for laying out the labels: marks by their claim to a label, the spans taken, whose each is, and whether it is an icon. */
   private readonly labelOrder: number[] = [];
   private readonly labelSpans: number[] = [];
@@ -358,7 +401,13 @@ export class Hud {
   /** The debt last seen, and in which game: when it reaches zero the HUD says so. */
   private debtSim: Sim | null = null;
   private lastDebt = 0;
-  private shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', pouchMode: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '', label: '', fund: '', name: '' };
+  private shown = nothingShown();
+  /** The prompt's words made last, and from what (words()). */
+  private readonly said = { key: '' as StrKey | '', a: '', b: '', n: -1, text: '' };
+  private readonly foot = new Float64Array(3);
+  /** Where the reticle was put last (Steady Hands moves it), CSS pixels from the middle. */
+  private retX = 0;
+  private retY = 0;
   private popTimer = 0;
   /** What the money pop says while it is up: money paid meanwhile is added to it (hudmerge.ts). */
   private popOpen: MoneyPop | null = null;
@@ -555,11 +604,12 @@ export class Hud {
     this.pouchLabel.textContent = t('hud.pouch');
     this.coldSkipLabel.textContent = t('hud.skip');
     this.clockLabel.textContent = t('hud.shiftClock');
-    this.clockShown = '';
+    this.clockShown = NaN;
     this.perf.relabel();
     for (const [a, b] of this.pauseBtns) b.textContent = t(PAUSE_KEYS[a]);
     this.setOverlay(this.overlayMode);
-    this.shown = { remaining: -1, money: -1, rate: '', debt: '', pouch: '', pouchMode: '', tool: -1, prompt: '', reticle: '', fill: -1, foot: '', slots: '', label: '', fund: '', name: '' };
+    this.shown = nothingShown();
+    this.said.key = '';
     this.rates = null;
     this.starsShown.lang = '';
     this.panelKey = '';
@@ -1139,8 +1189,16 @@ export class Hud {
       this.counter.set(s.remaining, this.first || f.reducedMotion);
       sh.remaining = s.remaining;
       const done = (TOTAL_SPRINKLES - s.remaining) / TOTAL_SPRINKLES;
-      this.pct.textContent = t('hud.done', { pct: fmtPercent(done) });
-      fillSlots(this.caption, t('hud.caption'), { done: this.pct });
+      // written to two decimals at most from one percent on (fmtPercent): the words are made again only as they change
+      const step = done >= 0.01 ? Math.floor(done * 1e4 + 1e-9) : -s.remaining;
+      if (step !== sh.done) {
+        sh.done = step;
+        this.pct.textContent = t('hud.done', { pct: fmtPercent(done) });
+      }
+      if (!sh.caption) {
+        sh.caption = true;
+        fillSlots(this.caption, t('hud.caption'), { done: this.pct });
+      }
       this.counterValue.textContent = fmtInt(s.remaining);
     }
     this.counter.frame(f.dt);
@@ -1150,20 +1208,21 @@ export class Hud {
     // where the spare wages go, and the next decoration is in view
     const fund = s.fundAt >= 0;
     const shown = fund ? s.fund : s.money;
-    if (shown !== sh.money) {
+    const dollars = moneyStep(shown);
+    if (dollars !== sh.money) {
       this.moneyValue.textContent = fmtMoney(shown);
-      sh.money = shown;
+      sh.money = dollars;
     }
     const label = t(fund ? 'hud.fund' : 'hud.money');
     if (label !== sh.label) {
       this.moneyLabel.textContent = label;
       sh.label = label;
     }
-    const nextText = fund && s.party < PARTY.length ? t('party.next', { money: fmtMoney(partyMc(s.party)) }) : '';
-    if (nextText !== sh.fund) {
-      this.moneyFund.textContent = nextText;
-      this.moneyFund.classList.toggle('hidden', nextText === '');
-      sh.fund = nextText;
+    const next = fund && s.party < PARTY.length ? s.party : -1;
+    if (next !== sh.fund) {
+      this.moneyFund.textContent = next >= 0 ? t('party.next', { money: fmtMoney(partyMc(next)) }) : '';
+      this.moneyFund.classList.toggle('hidden', next < 0);
+      sh.fund = next;
     }
     // Earnings a minute and the panel's rows, from one reading of the shift's
     // own history (saved with it): a loaded or new shift shows its real rate at
@@ -1179,11 +1238,10 @@ export class Hud {
       this.drawPanel(rates.rows);
     }
     // A certificate on credit: what is still owed stays in view until it is paid off.
-    const debtText = s.debt > 0 ? t('hud.debt', { v: owedText(s.debt) }) : '';
-    if (debtText !== sh.debt) {
-      this.moneyDebt.textContent = debtText;
-      this.moneyDebt.classList.toggle('hidden', debtText === '');
-      sh.debt = debtText;
+    if (s.debt !== sh.debt) {
+      this.moneyDebt.textContent = s.debt > 0 ? t('hud.debt', { v: owedText(s.debt) }) : '';
+      this.moneyDebt.classList.toggle('hidden', s.debt <= 0);
+      sh.debt = s.debt;
     }
     if (f.sim === this.debtSim && this.lastDebt > 0 && s.debt === 0) this.showHint('hud.creditPaid', 4);
     this.debtSim = f.sim;
@@ -1214,13 +1272,15 @@ export class Hud {
     const meterN = riding ? s.hopperN : s.pouchN;
     const meterCap = riding ? Math.max(1, Math.round(d.hopperCap)) : cap;
     const pouchMode = riding ? 'r' : hooked ? 'h' : 'p';
-    const pouchText = t('hud.pouchCount', { n: fmtInt(meterN), cap: fmtInt(meterCap) });
-    if (pouchText !== sh.pouch || pouchMode !== sh.pouchMode) {
-      this.pouchLabel.textContent = t(riding ? 'hud.hopper' : hooked ? 'hud.hooked' : 'hud.pouch');
-      this.pouchCount.textContent = pouchText;
-      this.pouch.classList.toggle('hooked', hooked);
-      sh.pouch = pouchText;
+    if (pouchMode !== sh.pouchMode) {
       sh.pouchMode = pouchMode;
+      this.pouchLabel.textContent = t(riding ? 'hud.hopper' : hooked ? 'hud.hooked' : 'hud.pouch');
+      this.pouch.classList.toggle('hooked', hooked);
+    }
+    if (meterN !== sh.pouchN || meterCap !== sh.pouchCap) {
+      sh.pouchN = meterN;
+      sh.pouchCap = meterCap;
+      this.pouchCount.textContent = t('hud.pouchCount', { n: fmtInt(meterN), cap: fmtInt(meterCap) });
     }
     const fill = Math.min(1, meterN / meterCap);
     if (fill !== sh.fill) {
@@ -1247,30 +1307,39 @@ export class Hud {
       if (forkOut) this.tool.style.removeProperty('--accent');
       else this.tool.style.setProperty('--accent', TOOLS[tool].accent);
     }
-    let foot = forkOut ? t('hud.foot.fork', { key: f.forkGlyph }) : toolFoot(tool, d);
-    if (f.laneLocked) foot = t('hud.foot.laneLock', { foot });
-    if (foot !== sh.foot) {
-      sh.foot = foot;
+    footStats(tool, d, this.foot);
+    const footKey = forkOut ? f.forkGlyph : '';
+    if (sh.foot !== card || sh.footLane !== f.laneLocked || sh.footKey !== footKey || sh.footStats[0] !== this.foot[0] || sh.footStats[1] !== this.foot[1] || sh.footStats[2] !== this.foot[2]) {
+      sh.foot = card;
+      sh.footLane = f.laneLocked;
+      sh.footKey = footKey;
+      sh.footStats.set(this.foot);
+      let foot = forkOut ? t('hud.foot.fork', { key: footKey }) : toolFoot(tool, d);
+      if (f.laneLocked) foot = t('hud.foot.laneLock', { foot });
       // a key named in the line is drawn as a key cap
       fillRich(this.toolFoot, foot);
     }
     // The tools the player owns, by their number key; the one chosen is marked, also while the fork is out
     // (it comes back to the hand when the fork is put away).
-    let slots = '';
+    let owned = 0;
+    let count = 0;
     for (let i = 0; i < TOOLS.length; i++) {
       const u = TOOLS[i].unlock;
-      if (u === null || d[u] >= 1) slots += `${i}${i === tool ? '*' : ''},`;
+      if (u !== null && d[u] < 1) continue;
+      owned |= 1 << i;
+      count++;
     }
+    // (which are owned, and which of them is chosen)
+    const slots = (owned << 5) | tool;
     if (slots !== sh.slots) {
       sh.slots = slots;
       this.toolSlots.textContent = '';
-      const owned = slots.split(',').filter(Boolean);
       this.fanSlot = null;
       this.fanCharge = -1;
-      if (owned.length > 1) {
-        for (const o of owned) {
-          const i = Number.parseInt(o, 10);
-          const k = el('span', o.endsWith('*') ? 'slot current' : 'slot', this.toolSlots);
+      if (count > 1) {
+        for (let i = 0; i < TOOLS.length; i++) {
+          if (((owned >> i) & 1) === 0) continue;
+          const k = el('span', i === tool ? 'slot current' : 'slot', this.toolSlots);
           k.textContent = String(i + 1);
           if (i === TOOL_FAN) {
             k.classList.add('fan');
@@ -1294,7 +1363,6 @@ export class Hud {
     let prompt = '';
     // the tutorial ticket's one line, until its action has been done once
     const tp = tutorialPrompt(f.sim, f.autoPour);
-    const tutorial = tp ? t(tp.key, { key: tp.glyph === 'use' ? f.useGlyph : tp.glyph === 'catalog' ? f.catalogGlyph : f.interactGlyph }) : '';
     if (this.edgeTimer > 0) this.edgeTimer -= f.dt;
     // the bell is due: said once, where the player stands away from it (at it, its prompt says it)
     if (f.bellDue && !this.bellCalled) {
@@ -1304,35 +1372,35 @@ export class Hud {
     if (f.trip > 0 || f.hush || (f.staging && !f.placing)) prompt = '';
     else if (f.placing) {
       const why = f.placeWhy ? PLACE_WHY[f.placeWhy] : undefined;
-      prompt = why ? t(why) : t(PLACE_PROMPT[f.placing], { use: f.placeGlyph, back: f.putAwayGlyph });
+      prompt = why ? t(why) : this.words(PLACE_PROMPT[f.placing], f.placeGlyph, f.putAwayGlyph);
     } else if (this.edgeTimer > 0) prompt = t('hud.edge');
     else if (s.pourInlet >= 0) prompt = t('hud.pouring');
     else if (s.unloadInlet >= 0) prompt = t('hud.unloading');
-    else if (s.pouchN > 0 && f.atInlet >= 0 && !f.autoPour) prompt = t('hud.pourHold', { key });
+    else if (s.pouchN > 0 && f.atInlet >= 0 && !f.autoPour) prompt = this.words('hud.pourHold', key);
     else if (riding && s.hopperN >= d.hopperCap) prompt = t('hud.hopperFull');
     else if (!riding && s.pouchN >= cap) prompt = t('hud.pouchFull');
     // by the last one, or with the reticle on it, how it goes comes before what Interact would do there:
     // the Time Clock stands a step from it, and just past the Pass the ride home is on offer
-    else if (f.last === 'pluck') prompt = t('hud.pluckLast', { key: f.useGlyph });
-    else if (f.last === 'switch') prompt = t('hud.pluckLastSwitch', { key: f.tweezersGlyph });
-    else if (f.target?.t === 'home') prompt = t('hud.home', { key });
-    else if (f.target?.t === 'bell') prompt = t(f.bellDue ? 'hud.bellEnd' : 'hud.bell', { key });
-    else if (f.target?.t === 'catalog') prompt = t('hud.openCatalog', { key });
-    else if (f.target?.t === 'clock') prompt = t('hud.openClock', { key });
-    else if (f.target?.t === 'zip') prompt = t('hud.zip', { key });
-    else if (f.target?.t === 'find') prompt = t('hud.find', { key });
-    else if (f.target?.t === 'pickup') prompt = t(PICKUP_PROMPT[f.target.kind], { key });
-    else if (f.target?.t === 'tube') prompt = t('hud.tube', { key });
-    else if (f.target?.t === 'tickets') prompt = t('hud.openTickets', { key });
-    else if (f.target?.t === 'perks') prompt = t('hud.openPerks', { key });
-    else if (f.target?.t === 'finds') prompt = t('hud.openLostFound', { key });
-    else if (f.target?.t === 'plaques') prompt = t('hud.openPlaques', { key });
-    else if (f.target?.t === 'jukebox') prompt = t('hud.jukebox', { key, name: t(choiceNameKey(f.music) as StrKey) });
-    else if (tp?.lead) prompt = tutorial;
+    else if (f.last === 'pluck') prompt = this.words('hud.pluckLast', f.useGlyph);
+    else if (f.last === 'switch') prompt = this.words('hud.pluckLastSwitch', f.tweezersGlyph);
+    else if (f.target?.t === 'home') prompt = this.words('hud.home', key);
+    else if (f.target?.t === 'bell') prompt = this.words(f.bellDue ? 'hud.bellEnd' : 'hud.bell', key);
+    else if (f.target?.t === 'catalog') prompt = this.words('hud.openCatalog', key);
+    else if (f.target?.t === 'clock') prompt = this.words('hud.openClock', key);
+    else if (f.target?.t === 'zip') prompt = this.words('hud.zip', key);
+    else if (f.target?.t === 'find') prompt = this.words('hud.find', key);
+    else if (f.target?.t === 'pickup') prompt = this.words(PICKUP_PROMPT[f.target.kind], key);
+    else if (f.target?.t === 'tube') prompt = this.words('hud.tube', key);
+    else if (f.target?.t === 'tickets') prompt = this.words('hud.openTickets', key);
+    else if (f.target?.t === 'perks') prompt = this.words('hud.openPerks', key);
+    else if (f.target?.t === 'finds') prompt = this.words('hud.openLostFound', key);
+    else if (f.target?.t === 'plaques') prompt = this.words('hud.openPlaques', key);
+    else if (f.target?.t === 'jukebox') prompt = this.words('hud.jukebox', key, t(choiceNameKey(f.music) as StrKey));
+    else if (tp?.lead) prompt = this.tutorial(tp, f);
     // at the end the Supply Locker's reminder would only stand in the way of the last one and the bell
-    else if (f.atCatalog && s.lastOne < 0) prompt = t('hud.openCatalog', { key: f.catalogGlyph });
-    else if (f.target?.t === 'place') prompt = t(READY_PROMPT[f.target.kind], { key, n: fmtInt(f.target.free) });
-    else prompt = tutorial;
+    else if (f.atCatalog && s.lastOne < 0) prompt = this.words('hud.openCatalog', f.catalogGlyph);
+    else if (f.target?.t === 'place') prompt = this.words(READY_PROMPT[f.target.kind], key, '', f.target.free);
+    else if (tp) prompt = this.tutorial(tp, f);
     if (prompt !== sh.prompt) {
       sh.prompt = prompt;
       if (prompt) fillRich(this.prompt, prompt);
@@ -1347,7 +1415,7 @@ export class Hud {
     const aim = f.sim.aim;
     // with the Fan Remote aimed, the reticle says whether a gust can land where it points
     const ok = f.fan !== null ? f.fan.why === '' : aim.ok;
-    const ret = `${ok ? 1 : 0}${aim.ok && aim.n > 0 ? 1 : 0}${f.centreDot ? 1 : 0}${f.highContrast ? 1 : 0}`;
+    const ret = (ok ? 1 : 0) | (aim.ok && aim.n > 0 ? 2 : 0) | (f.centreDot ? 4 : 0) | (f.highContrast ? 8 : 0);
     if (ret !== sh.reticle) {
       sh.reticle = ret;
       this.reticle.classList.toggle('far', !ok);
@@ -1357,8 +1425,13 @@ export class Hud {
       this.centreDot.classList.toggle('hidden', !f.centreDot);
       this.centreDot.classList.toggle('contrast', f.highContrast);
     }
-    const shift = f.reticleX !== 0 || f.reticleY !== 0 ? `translate(${f.reticleX}px, ${f.reticleY}px)` : '';
-    this.reticle.style.transform = shift;
+    if (f.reticleX !== this.retX || f.reticleY !== this.retY) {
+      this.retX = f.reticleX;
+      this.retY = f.reticleY;
+      const off = f.reticleX !== 0 || f.reticleY !== 0;
+      this.reticle.style.transform = off ? `translate(${f.reticleX}px, ${f.reticleY}px)` : '';
+      this.reticleName.style.translate = off ? `${f.reticleX}px ${f.reticleY}px` : '';
+    }
     // no reticle behind the Glazier (unless the Fan Remote is aimed from the seat) or on the way somewhere
     this.reticle.classList.toggle('hidden', (f.third && f.fan === null) || f.trip > 0);
     // under it, the name of the piece the tweezers are on, once the player has stopped plucking for a moment
@@ -1370,14 +1443,13 @@ export class Hud {
       if (name) this.reticleName.textContent = name;
       this.reticleName.classList.toggle('show', name !== '');
     }
-    this.reticleName.style.translate = shift ? `${f.reticleX}px ${f.reticleY}px` : '';
 
     // the shift clock: the rules' own clock, so it stands still whenever the world does
-    const clockText = f.shiftClock === null ? '' : fmtClock(f.shiftClock);
-    if (clockText !== this.clockShown) {
-      this.clockShown = clockText;
-      this.clock.classList.toggle('hidden', clockText === '');
-      if (clockText) this.clockValue.textContent = clockText;
+    const secs = f.shiftClock === null ? -1 : Math.max(0, Math.floor(f.shiftClock));
+    if (secs !== this.clockShown) {
+      this.clockShown = secs;
+      this.clock.classList.toggle('hidden', secs < 0);
+      if (secs >= 0) this.clockValue.textContent = fmtClock(secs);
     }
     this.perf.update(f.dt, f.perf);
 
@@ -1406,6 +1478,27 @@ export class Hud {
     }
     if (!held) this.line.frame(f.dt);
     this.drawHint();
+  }
+
+  /**
+   * A prompt's words: t() with a key's cap `a`, a second one or a name `b`, and a number `n` put in, whatever the
+   * line calls them. Kept from the last time, so that a prompt that stands makes no words in every frame.
+   */
+  private words(key: StrKey, a: string, b = '', n = -1): string {
+    const w = this.said;
+    if (w.key !== key || w.a !== a || w.b !== b || w.n !== n) {
+      w.key = key;
+      w.a = a;
+      w.b = b;
+      w.n = n;
+      w.text = t(key, { key: a, use: a, back: b, name: b, n: fmtInt(n) });
+    }
+    return w.text;
+  }
+
+  /** The tutorial ticket's one line, with the key it names. */
+  private tutorial(tp: TutorialPrompt, f: HudFrame): string {
+    return this.words(tp.key, tp.glyph === 'use' ? f.useGlyph : tp.glyph === 'catalog' ? f.catalogGlyph : f.interactGlyph);
   }
 
   /** The stars tag: free stars, shown from the first star on; the first star earned in a game says where to spend it. */
@@ -1512,12 +1605,16 @@ export class Hud {
       this.compassMarks.push(m);
       this.compassIcons.push(el('span', 'compass-icon', m));
       this.compassLabels.push(el('span', 'compass-label', m));
-      this.marksShown.push({ kind: '', d: -1, n: -1, on: false, x: 0, dist: 0, w: -1, side: 0 });
+      this.marksShown.push({ kind: '', d: -1, n: -1, on: false, left: NaN, x: 0, dist: 0, w: -1, side: 0 });
     }
     // the strip's width and the labels' widths are measured again when the window or the text size changes
-    const key = `${window.innerWidth}x${window.innerHeight}@${document.documentElement.style.fontSize}`;
-    if (key !== this.stripKey) {
-      this.stripKey = key;
+    const wide = window.innerWidth;
+    const high = window.innerHeight;
+    const size = document.documentElement.style.fontSize;
+    if (wide !== this.stripFor.w || high !== this.stripFor.h || size !== this.stripFor.size) {
+      this.stripFor.w = wide;
+      this.stripFor.h = high;
+      this.stripFor.size = size;
       this.stripW = -1;
       this.iconHalf = -1;
       for (const sh of this.marksShown) sh.w = -1;
@@ -1539,9 +1636,13 @@ export class Hud {
       if (!show) continue;
       // turning left (positive yaw) moves things to the right of the strip
       const x = compassX(rel);
-      m.style.left = `${x.toFixed(2)}%`;
       const d = mk.label ? Math.round(dist) : -1;
       const shown = this.marksShown[i];
+      const left = Math.round(x * STRIP_STEPS);
+      if (left !== shown.left) {
+        shown.left = left;
+        m.style.left = leftAt(left);
+      }
       shown.on = true;
       shown.x = x;
       shown.dist = dist;
@@ -1572,7 +1673,7 @@ export class Hud {
    */
   private layoutLabels(n: number): void {
     const order = this.labelOrder;
-    order.length = 0;
+    let no = 0;
     let first = -1;
     for (let i = 0; i < n; i++) {
       const sh = this.marksShown[i];
@@ -1580,14 +1681,17 @@ export class Hud {
       if (first < 0) first = i;
       if (this.marks[i].label === null) continue;
       if (sh.w < 0) this.compassMarks[i].classList.remove('bare');
-      order.push(i);
+      order[no++] = i;
     }
     if (first < 0) return;
     if (this.stripW < 0) this.stripW = this.compass.clientWidth;
     if (this.iconHalf < 0) this.iconHalf = this.compassIcons[first].offsetWidth / 2;
-    for (const i of order) if (this.marksShown[i].w < 0) this.marksShown[i].w = this.compassMarks[i].offsetWidth;
+    for (let a = 0; a < no; a++) {
+      const sh = this.marksShown[order[a]];
+      if (sh.w < 0) sh.w = this.compassMarks[order[a]].offsetWidth;
+    }
     // insertion sort: a handful of marks, and no garbage
-    for (let a = 1; a < order.length; a++) {
+    for (let a = 1; a < no; a++) {
       const i = order[a];
       let b = a - 1;
       while (b >= 0 && this.claim(order[b]) > this.claim(i)) {
@@ -1611,7 +1715,8 @@ export class Hud {
       taken++;
     }
     const h = this.iconHalf;
-    for (const i of order) {
+    for (let a = 0; a < no; a++) {
+      const i = order[a];
       const sh = this.marksShown[i];
       const cx = (sh.x / 100) * this.stripW;
       // the whole mark, icon and label: from the icon rightwards, or leftwards to it

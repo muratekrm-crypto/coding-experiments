@@ -50,10 +50,13 @@ export function fromStart(page: HandbookPage): boolean {
   return page.opens.some((o) => 'always' in o);
 }
 
+/** Per page: issued from the start (fromStart), worked out once. */
+export const FROM_START: readonly boolean[] = HANDBOOK.map(fromStart);
+
 /** Pages issued since the start of the shift that the player has not opened yet (HANDBOOK indices). */
 export function unreadPages(issued: readonly boolean[], read: ReadonlySet<string>): number[] {
   const out: number[] = [];
-  for (let i = 0; i < HANDBOOK.length; i++) if (issued[i] && !fromStart(HANDBOOK[i]) && !read.has(HANDBOOK[i].id)) out.push(i);
+  for (let i = 0; i < HANDBOOK.length; i++) if (issued[i] && !FROM_START[i] && !read.has(HANDBOOK[i].id)) out.push(i);
   return out;
 }
 

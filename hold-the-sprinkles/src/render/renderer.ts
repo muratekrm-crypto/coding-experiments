@@ -32,22 +32,22 @@ import { BLOB_SLOTS, makeDonut, type DonutUniforms } from './donut.ts';
 import { Highlight, SprinkleField, makeToppingAssets, pieceAsset, setCandyFizz, setToppingColours, type FieldQuality, type ToppingAssets } from './field.ts';
 import { Effects, FLAG_MOUTH, POST_FLIGHT, POST_MOUTHS, POUR_PIECES_PER_FRAME, SWARM_FLIGHT, SWARM_MOUTH, VAC_FLIGHT, WIND_ALPHA, WIND_ALPHA_CALM, pourWidth } from './fx.ts';
 import { BLAST_RATE, BURST_RATE, BURST_SIZE, POP_FX_RANGE, Rate, RateCap, SPARKS_PER_POP, SPARK_RATE, SPARK_WIDTH, blastAzimuth, inBlast, type Planned } from './pops.ts';
-import { Hand } from './hand.ts';
+import { Hand, type HandMotion } from './hand.ts';
 import { Juice } from './juice.ts';
 import { Sheens } from './sheen.ts';
 import { GlossTrail } from './trail.ts';
 import { LaneGuide } from './lanes.ts';
 import { CHUTE_MOUTH, PLACED_INLET_MOUTH, buildPass, makePassMeshes, newPassLive } from './pass.ts';
-import { POST_MOUTH, Placed, standAt } from './placed.ts';
-import { FindsView } from './finds.ts';
-import { MomentsView, type DripView, type FlyPose } from './moments.ts';
+import { PLACED_BLOBS, POST_MOUTH, Placed, standAt } from './placed.ts';
+import { FindsView, type FindsFrame } from './finds.ts';
+import { MomentsView, type DripView, type FlyPose, type MomentsFrame } from './moments.ts';
 import { EndingView } from './ending.ts';
 import { ColdOpenView, coldCamera, newColdPose, type ColdView } from './coldopen.ts';
 import { PartyView } from './party.ts';
 import { CrewView } from './crewview.ts';
 import { SignAtlas } from './signs.ts';
 import { stragglerPhase, stragglerSwell } from './straggler.ts';
-import { GlazierView } from './vehicles.ts';
+import { GlazierView, type GlazierPose } from './vehicles.ts';
 import { SwarmView } from './swarm.ts';
 import { WorldTextures } from './worldtex.ts';
 
@@ -267,6 +267,11 @@ const _s = new Float64Array(3);
 const _g = new Float64Array(9);
 const _uv = new Float64Array(2);
 
+/** Turn `v` toward (x, y, z) by the share k, and make it a unit vector again. */
+function toward(v: Vector3, x: number, y: number, z: number, k: number): void {
+  v.set(v.x + (x - v.x) * k, v.y + (y - v.y) * k, v.z + (z - v.z) * k).normalize();
+}
+
 /** Cell coordinates for the frosting shader's uniforms. */
 function cellX(u: number): number {
   const cx = u / DU;
@@ -471,8 +476,31 @@ export class GameRenderer {
   private lost = false;
   /** Shadow slots the Pass props use; placed things take the rest. */
   private passBlobs = 0;
-  private readonly blobTmp: number[] = [];
+  private readonly blobTmp = new Float64Array(PLACED_BLOBS * 3);
   private readonly feet = new Matrix4();
+  /** What the frame hands to its parts, made once and filled again every frame (nothing is made per frame here: job M7-10). */
+  private readonly glazierPose: GlazierPose = { u: 0, v: 0, yaw: 0, deckWidth: 0, fill: 0, driver: false, speed: 0, calm: 0, shake: 0, time: 0, see: null };
+  private readonly findsFrame: FindsFrame = { cam: this.camAt, fwd: this.fwd, up: this.up, reduceFlashing: false, reducedMotion: false };
+  private readonly momentsFrame: MomentsFrame = { playerU: 0, playerV: 0, time: 0 };
+  private readonly handMotion: HandMotion = {
+    speed: 0,
+    yawRate: 0,
+    pitchRate: 0,
+    calm: 0,
+    tool: 0,
+    feet: this.feet,
+    bladeAhead: TOOL_TUNING.bladeAhead,
+    bladeWidth: 0,
+    loaded: 0,
+    pushing: 0,
+    resting: false,
+    away: 0,
+    pulling: 0,
+    fork: 0,
+    forkHeat: 0,
+    forkTick: false,
+    forkLean: 0,
+  };
   /** Per inlet, the mouth slot its pulled pieces fly to (1..8), or -1: only posts near the player have one. */
   private readonly postSlot: number[] = [];
   /** Placing something: the tool in the hand rests out of view. */
@@ -1069,20 +1097,19 @@ export class GameRenderer {
       all.length = 0;
     }
     const calm = this.reduceFlashing;
-    const idOf = (cell: number): number => (cell << 4) | candySlot(w, cell);
     this.sparkCap.add(near, SPARKS_PER_POP);
     if (!calm) this.burstCap.add(near, 1);
     const out = this.planned;
     this.sparkCap.take(dt, out);
     if (out.length > 0) saw('spark');
     for (let i = 0; i < out.length; i++) {
-      this.fx.spark(idOf(out[i].cell), SPARK_WIDTH * out[i].scale * (calm ? CALM_SPARK_WIDTH : 1), (i / Math.max(1, out.length)) * 0.016);
+      this.fx.spark((out[i].cell << 4) | candySlot(w, out[i].cell), SPARK_WIDTH * out[i].scale * (calm ? CALM_SPARK_WIDTH : 1), (i / Math.max(1, out.length)) * 0.016);
     }
     // with reduced flashing no burst plays, not even one that was waiting when it was switched on
     if (calm) this.burstCap.reset();
     else {
       this.burstCap.take(dt, out);
-      for (const b of out) this.fx.burst(idOf(b.cell), BURST_SIZE * b.scale);
+      for (const b of out) this.fx.burst((b.cell << 4) | candySlot(w, b.cell), BURST_SIZE * b.scale);
     }
     // pieces blown off: an even sample of what the near blasts took, as many as the rate allows
     if (near.length === 0) return;
@@ -1373,7 +1400,9 @@ export class GameRenderer {
     this.fanBoost *= Math.exp(-dt * FAN_DECAY);
     if (this.fanBoost < 1e-3) this.fanBoost = 0;
     const spin = FAN_IDLE + FAN_GUST * this.fanBoost;
-    const [b0, b1] = this.reduceFlashing ? FAN_BLUR_CALM : FAN_BLUR;
+    const range = this.reduceFlashing ? FAN_BLUR_CALM : FAN_BLUR;
+    const b0 = range[0];
+    const b1 = range[1];
     const blur = Math.min(1, Math.max(0, (spin - b0) / (b1 - b0)));
     this.fanSpin = spin;
     this.fanBlurred = blur;
@@ -1571,9 +1600,6 @@ export class GameRenderer {
     // how much of the cable's frame is used: turn onto it, ride, turn off it
     const k = Math.min(1, t / 0.15, (1 - t) / 0.15);
     const kk = k * k * (3 - 2 * k);
-    const blend = (v: Vector3, x: number, y: number, z: number): void => {
-      v.set(v.x + (x - v.x) * kk, v.y + (y - v.y) * kk, v.z + (z - v.z) * kk).normalize();
-    };
     if (t > 0.5) {
       // the second half eases toward the arrival's own view
       surfaceFrame(view.tripU, view.tripV, _g);
@@ -1587,8 +1613,8 @@ export class GameRenderer {
       this.fwd.set(cp * fx + sp * _g[6], cp * fy + sp * _g[7], cp * fz + sp * _g[8]);
       this.up.set(-sp * fx + cp * _g[6], -sp * fy + cp * _g[7], -sp * fz + cp * _g[8]);
     }
-    blend(this.fwd, cx, cyy, cz);
-    blend(this.up, ux, uy, uz);
+    toward(this.fwd, cx, cyy, cz, kk);
+    toward(this.up, ux, uy, uz, kk);
     // keep the frame square
     const w = this.fwd;
     const u = this.up;
@@ -1633,8 +1659,7 @@ export class GameRenderer {
 
     const held = this.fieldHeld?.at;
     this.field.update(sim, held ? held[0] : view.u, held ? held[1] : view.v);
-    const band = this.field.band();
-    (this.shared.uFieldAt.value as Vector4).set(this.field.atU / DU, (this.field.atV + V_MAX) / DV, band[0], band[1]);
+    (this.shared.uFieldAt.value as Vector4).set(this.field.atU / DU, (this.field.atV + V_MAX) / DV, this.field.bandFrom, this.field.bandTo);
     // the world's textures are sent again whole when the context comes back (restore)
     if (!this.lost) this.tex.sync(sim);
     // stragglers glow where the tile flags say, swelling slowly
@@ -1715,19 +1740,19 @@ export class GameRenderer {
     }
     this.gustFootprint(sim, view);
     if (riding) {
-      this.glazier.update({
-        u: view.u,
-        v: view.v,
-        yaw: view.rideYaw,
-        deckWidth: sim.d.deckWidth,
-        fill: sim.d.hopperCap > 0 ? sim.s.hopperN / sim.d.hopperCap : 0,
-        driver: view.third > 0.35,
-        speed: Math.abs(p.rideV),
-        calm: this.reducedMotion ? 1 : 0,
-        shake: this.shake.factor,
-        time: this.time,
-        see: this.fanPointOnScreen(view),
-      });
+      const g = this.glazierPose;
+      g.u = view.u;
+      g.v = view.v;
+      g.yaw = view.rideYaw;
+      g.deckWidth = sim.d.deckWidth;
+      g.fill = sim.d.hopperCap > 0 ? sim.s.hopperN / sim.d.hopperCap : 0;
+      g.driver = view.third > 0.35;
+      g.speed = Math.abs(p.rideV);
+      g.calm = this.reducedMotion ? 1 : 0;
+      g.shake = this.shake.factor;
+      g.time = this.time;
+      g.see = this.fanPointOnScreen(view);
+      this.glazier.update(g);
     } else {
       this.glazier.hide();
     }
@@ -1742,13 +1767,19 @@ export class GameRenderer {
 
     // What the player placed, the ant trails, the busbots, and soft shadows under the nearest of them.
     this.placed.update(sim, dt);
-    this.finds.update(sim, dt, { cam: this.camAt, fwd: this.fwd, up: this.up, reduceFlashing: this.reduceFlashing, reducedMotion: this.reducedMotion });
+    this.findsFrame.reduceFlashing = this.reduceFlashing;
+    this.findsFrame.reducedMotion = this.reducedMotion;
+    this.finds.update(sim, dt, this.findsFrame);
     this.crew.update(sim, dt, this.placed.extraBlobs);
-    if (riding) this.placed.extraBlobs.push(view.u, view.v, 0.9);
+    if (riding) this.placed.extraBlobs.add(view.u, view.v, 0.9);
     // the small moments: the mug and its drip, the housefly and its shadow; the light dims while the mug is overhead
-    this.moments.update(view.drip, view.fly, dt, { playerU: view.u, playerV: view.v, time: this.time });
+    const mf = this.momentsFrame;
+    mf.playerU = view.u;
+    mf.playerV = view.v;
+    mf.time = this.time;
+    this.moments.update(view.drip, view.fly, dt, mf);
     const flyShadow = this.moments.flyShadow(view.fly);
-    if (flyShadow) this.placed.extraBlobs.push(flyShadow[0], flyShadow[1], flyShadow[2]);
+    if (flyShadow > 0) this.placed.extraBlobs.add(view.fly.u, view.fly.v, flyShadow);
     const spotFrom = this.spot.k;
     const spotMoved = this.spot.update(sim, view.u, view.v, dt);
     if (spotFrom === 0 && this.spot.k > 0) saw('spotlight');
@@ -1809,27 +1840,25 @@ export class GameRenderer {
     this.backdrop.uTan.value.set(tv * this.camera.aspect, tv);
 
     standAt(view.u, view.v, p.yaw, this.feet);
-    this.hand.update(dt, this.camMatrix, {
-      speed: view.speed,
-      yawRate: view.yawRate,
-      pitchRate: view.pitchRate,
-      calm: this.reducedMotion ? 1 : 0,
-      tool,
-      feet: this.feet,
-      bladeAhead: TOOL_TUNING.bladeAhead,
-      bladeWidth: sim.d.bladeWidth,
-      loaded: p.load > 0 ? 1 : 0,
-      pushing: tool === TOOL_SCRAPER && (p.prevButtons & BTN_USE) !== 0 && view.speed > 0.05 ? 1 : 0,
-      resting: this.placing,
-      // the cold open puts the tweezers in the hand: away until then, then coming up into view
-      away: view.cold ? 1 - view.cold.hand : 0,
-      pulling: pulling ? 1 : 0,
-      fork: view.fork,
-      forkHeat: view.forkHeat,
-      forkTick: view.forkTick,
-      // with the needle, the fork leans toward what it feels
-      forkLean: sim.d.forkNeedle >= 1 && (sim.fork.target >= 0 || sim.fork.candy >= 0) ? sim.fork.bearing : 0,
-    });
+    const hm = this.handMotion;
+    hm.speed = view.speed;
+    hm.yawRate = view.yawRate;
+    hm.pitchRate = view.pitchRate;
+    hm.calm = this.reducedMotion ? 1 : 0;
+    hm.tool = tool;
+    hm.bladeWidth = sim.d.bladeWidth;
+    hm.loaded = p.load > 0 ? 1 : 0;
+    hm.pushing = tool === TOOL_SCRAPER && (p.prevButtons & BTN_USE) !== 0 && view.speed > 0.05 ? 1 : 0;
+    hm.resting = this.placing;
+    // the cold open puts the tweezers in the hand: away until then, then coming up into view
+    hm.away = view.cold ? 1 - view.cold.hand : 0;
+    hm.pulling = pulling ? 1 : 0;
+    hm.fork = view.fork;
+    hm.forkHeat = view.forkHeat;
+    hm.forkTick = view.forkTick;
+    // with the needle, the fork leans toward what it feels
+    hm.forkLean = sim.d.forkNeedle >= 1 && (sim.fork.target >= 0 || sim.fork.candy >= 0) ? sim.fork.bearing : 0;
+    this.hand.update(dt, this.camMatrix, hm);
     if (tool === TOOL_VAC) {
       // The vac's mouth is drawn by the hand camera, whose field of view is fixed:
       // pulled pieces fly to the point on the main camera's ray through the same spot on screen.

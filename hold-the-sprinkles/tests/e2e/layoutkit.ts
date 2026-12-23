@@ -20,6 +20,9 @@ export const MATRIX: readonly (readonly [number, number])[] = [
   [3440, 1440],
 ];
 
+/** The display at its fullest (fullHud) shows at least this many pieces: where there is no room for them, the hint waits and the debt, the rate panel and the performance lines give way. */
+export const FULLEST = 14;
+
 /** A fresh shift in `lang`, the clock frozen, the text size set, then `stage` run in the page (h is the hooks). */
 export async function staged(page: Page, stage: string, opts: { lang?: Locale; textScale?: number; preset?: string } = {}): Promise<void> {
   await page.goto(`./?test=1&fresh&preset=${opts.preset ?? 'test'}`);

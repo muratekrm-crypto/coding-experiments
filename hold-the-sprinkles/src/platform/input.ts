@@ -6,7 +6,7 @@
 // layout prints where the browser can tell (navigator.keyboard.getLayoutMap),
 // and the key's QWERTY name where it cannot.
 
-import { t } from '../i18n/index.ts';
+import { getLocale, t } from '../i18n/index.ts';
 
 export const ACTIONS = [
   'moveF',
@@ -145,6 +145,10 @@ const KEY_LABELS: Record<string, string> = {
   CapsLock: 'Caps',
 };
 
+/** The bindings' codes of a pad's sticks (each axis, + then -) and buttons, made once: the poll looks them up every frame. */
+const PAD_AXIS_CODES: readonly string[] = [0, 1, 2, 3].flatMap((a) => [`pad:a${a}+`, `pad:a${a}-`]);
+const PAD_BUTTON_CODES: readonly string[] = Array.from({ length: 17 }, (_, b) => `pad:b${b}`);
+
 const PAD_LABELS: Record<string, string> = {
   b0: 'A',
   b1: 'B',
@@ -225,6 +229,8 @@ export class Input {
   private captureKind: CaptureKind = 'kbm';
   /** While a gamepad slot listens: when B went down (-1: it is not held), so a tap binds it and a hold goes back. */
   private backSince = -1;
+  /** The sticks' travel after the dead zone and the curve, worked out anew at each poll. */
+  private readonly stickAt = [0, 0, 0, 0];
   /** The sticks' raw position at the last poll, so a listening slot takes a push, not a stick already held over. */
   private readonly capAxes = [0, 0, 0, 0];
   /** Gamepad buttons a listening slot just took: they do nothing more until they are let go. */
@@ -238,6 +244,9 @@ export class Input {
   private navHeld: UiNav | null = null;
   private layout: Map<string, string> | null = null;
   private layoutTurkish = false;
+  /** codeLabel's answers so far, in this language and on this layout. */
+  private readonly labels = new Map<string, string>();
+  private labelsFor = '';
   /** The layout map arrived or changed (labels on screen may want redrawing). */
   onLayout: (() => void) | null = null;
   private wantLock = false;
@@ -301,6 +310,7 @@ export class Input {
       (m) => {
         const before = this.layout ? [...this.layout].join() : '';
         this.layout = m;
+        this.labels.clear();
         this.layoutTurkish = [...m.values()].some((ch) => ch === 'ı' || ch === 'ğ' || ch === 'ş');
         if ([...m].join() !== before) this.onLayout?.();
       },
@@ -397,7 +407,8 @@ export class Input {
   glyphCode(action: Action): string | null {
     const list = this.bindings[action];
     const wantPad = this.device === 'pad';
-    return list.find((c) => c.startsWith('pad:') === wantPad) ?? list[0] ?? null;
+    for (const c of list) if (c.startsWith('pad:') === wantPad) return c;
+    return list[0] ?? null;
   }
 
   /**
@@ -411,10 +422,22 @@ export class Input {
   /** The action has a binding on the device in use. */
   boundHere(action: Action): boolean {
     const wantPad = this.device === 'pad';
-    return this.bindings[action].some((c) => c.startsWith('pad:') === wantPad);
+    for (const c of this.bindings[action]) if (c.startsWith('pad:') === wantPad) return true;
+    return false;
   }
 
   codeLabel(code: string): string {
+    // the prompts ask for a handful of these every frame: each is worked out once a language and a layout
+    if (this.labelsFor !== getLocale()) {
+      this.labels.clear();
+      this.labelsFor = getLocale();
+    }
+    let label = this.labels.get(code);
+    if (label === undefined) this.labels.set(code, (label = this.makeLabel(code)));
+    return label;
+  }
+
+  private makeLabel(code: string): string {
     const [dev, id] = code.split(':');
     if (dev === 'key') {
       const fromLayout = this.layout?.get(id);
@@ -719,7 +742,8 @@ export class Input {
       // used (the device in use becomes the pad): a button newly pressed, or a stick pushed out past STICK_USED
       let used = false;
       // Sticks: radial dead zone, then the response curve on the magnitude.
-      const ax = [0, 0, 0, 0];
+      const ax = this.stickAt;
+      ax.fill(0);
       const usedAt = Math.max(STICK_USED, dead);
       for (let s = 0; s < 2; s++) {
         const x = pad.axes[s * 2] ?? 0;
@@ -739,7 +763,7 @@ export class Input {
         if (listening && this.capture && Math.abs(raw) > CAPTURE_AXIS && Math.abs(this.capAxes[a]) <= CAPTURE_AXIS) this.endCapture('pad:a' + a + (raw > 0 ? '+' : '-'));
         this.capAxes[a] = raw;
         if (ax[a] === 0) continue;
-        const list = this.codeToActions.get('pad:a' + a + (ax[a] > 0 ? '+' : '-'));
+        const list = this.codeToActions.get(PAD_AXIS_CODES[a * 2 + (ax[a] > 0 ? 0 : 1)]);
         if (list) for (const i of list) pv[i] = Math.max(pv[i], Math.abs(ax[a]));
       }
       const nb = Math.min(pad.buttons.length, 17);
@@ -772,7 +796,7 @@ export class Input {
           this.padIgnore[b] = 0;
         }
         if (pressed) {
-          const list = this.codeToActions.get('pad:b' + b);
+          const list = this.codeToActions.get(PAD_BUTTON_CODES[b]);
           if (list) for (const i of list) pv[i] = Math.max(pv[i], b === 6 || b === 7 ? Math.max(btn.value, 0.51) : 1);
         }
         // Menu navigation is fixed, not rebindable: d-pad or left stick, A accepts, B goes back.

@@ -5890,7 +5890,7 @@ Numbered, newest last. One or two sentences of reasoning each.
     & Found bonus pills. The cream receipts are in the monospace face, never a serif; the teal headers are
     teal, not dark blue.
 - **D362. The far field draws from a texture of every cell's pieces, filled from the grid (M6, job M6-19;
-  ART-011).**
+  ART-011; the whole fill at every clock-in ended by D460).**
   - The brief: "The far field has to agree with the near field: no popping, no sprinkles that vanish as the
     player approaches, no clean-looking ground that turns out to be covered", and the far field "drawn in
     the frosting's shader from a density texture with one texel per cell, updated in place as cells change.
@@ -6098,8 +6098,8 @@ Numbered, newest last. One or two sentences of reasoning each.
     is tested in `gamepad.spec.ts`.
   - *Rejected:* three minutes in the check (it misses the minute-5 comparison and saves about 30 s); fifteen
     in the check (too slow for every commit).
-- **D379. On the pad the focus is never lost, and every list is read to its last line (M6, job M6-24;
-  CMF-010).**
+- **D379. On the pad the focus is never lost, and every list is read to its last line (M6, job M6-24; how it
+  is looked for, D460; CMF-010).**
   - With the pad in use, every frame keeps the open screen's focus (`keepFocus` in `src/ui/focusnav.ts`):
     back to the same control, or else the next one in reading order, or else the one at the same place. The
     title and the break card are kept too. Screens that keep their own focus are left alone: the Supply
@@ -6207,7 +6207,8 @@ Numbered, newest last. One or two sentences of reasoning each.
     by `node tools/matrix-sheets.ts --width 300 --quality 62`.
   - *Rejected:* committing all 882 pictures full size (189 MB in the repository for what the spec makes
     again in 14 minutes).
-- **D389. The matrix runs in `npm run verify`, its inventory in `npm run check` (M6, job M6-15; VER-037).**
+- **D389. The matrix runs in `npm run verify`, its inventory in `npm run check` (M6, job M6-15; VER-037; the
+  tests it repeated came out, D461).**
   - The whole matrix takes 14 minutes on two workers (about 28 worker-minutes): none of it goes in the
     check, and `npm run verify` already runs it with every browser test but the timed ones. The inventory
     test (`tests/content/matrixcells.test.ts`) runs with the content tests in both.
@@ -7414,3 +7415,64 @@ Numbered, newest last. One or two sentences of reasoning each.
     band's figure); calling them the correction of a plain error, which the brief allows (an error would
     cost the player, and without them the player is the faster one); a smaller floor than two minutes (one
     more number chosen the same way).
+- **D457. A steady frame makes no lists, objects or words of its own (M7, job M7-10; TECH-032).**
+  - The brief: "No per-frame allocation in the hot paths". What the code made for each frame (lists,
+    objects, closures, the words of the display) is reused now, and words are made only when the number
+    behind them would be written differently (`moneyStep` in `src/i18n/format.ts` tells without writing).
+    Four hours into the reference shift a frame allocated 61,546 bytes of the game's own before and 18,324
+    after; at two hours 49,805 and 13,461.
+  - *What is left* is mostly fractions, which the engine puts on its heap by itself when a function is not
+    inlined, and the words that did change. three.js makes 11 KB more. The browser's own list of gamepads
+    and the small object of `quality.view()` are still made every frame.
+  - *Held by* `tests/e2e/allocation.spec.ts` (`@budget`): at four hours at most 26,000 bytes a frame of the
+    game's own, 17,000 of three.js's and 4,500 in any one function. The band is counted apart, because it
+    mixes a bar every few seconds. `tests/e2e/allocation.ts` measures with Chromium's sampling heap
+    profiler, which counts what is collected again too, puts each sample down to its source line, and runs
+    the renderer's whole submission: only the calls that paint do nothing.
+  - *Rejected:* a limit of nothing (the engine's own numbers cannot be avoided in plain JavaScript); the
+    size of the heap before and after (blind to what was collected in between); leaving the renderer's
+    submission out.
+- **D458. Nothing kept grows without an end (M7, job M7-10; TECH-032).**
+  - The brief: "no code whose cost grows with lifetime totals". Of all the lists, maps, tables and long
+    texts that can be reached from the running game, two grow with the time played, the progress record and
+    the run log, and both have a cap (`PROG_CAP`, `LOG_CAP`). The run log made all its lines into text again
+    at every save (103 ms at 20,000 lines); a line is written once now (2.2 ms).
+  - *Held by* `tests/rules/growth.test.ts`, which plays the whole game for 24 minutes and measures
+    everything it can reach every four, and by `tests/budgets/flat.test.ts`: a tick four hours into the
+    shift takes at most 1.6 times one at half an hour, both raised to the same caps first (measured 30.3 µs
+    against 29.8). The allocation test holds frames to the same 1.6 (measured 1.10).
+  - *Rejected:* comparing the two shifts as they were played: a late one costs more for the crew it bought,
+    not for its age.
+- **D459. The build that ships is hashed as it ships (M7, job M7-10; TECH-010, VER-014).**
+  - The brief: "Given a seed and a command log it always reaches the same state; prove this with a state
+    hash compared between Node and the browser." `tests/e2e/determinism.spec.ts` does it three ways: 1,500
+    ticks (`@check`); the reference shift's whole log, first tick to the bell, 943,848 ticks and 549
+    commands, compared after each of 27 parts; and the production build itself.
+  - *The production build* has no hooks to read a hash with. The test opens a save through its Import
+    button, leaves it for 20 minutes, plays with real keys, and takes the state back through Export; Node
+    plays the same file, absence and keys, and the two states hash alike (79,322 ticks, 365,905 sprinkles).
+    The test hands out the display frames, five ticks each, so that both sides take the same ticks.
+  - *Rejected:* a hash readable in the shipped build (a test hook in it); trusting the test build alone.
+- **D460. A game on the same world fills only the far field's cells that differ, and the pad's focus is
+  looked at, not looked for (M7, job M7-10; D362, D379).**
+  - *The far field.* Clocking in on the world behind the title took about half a second, most of it filling
+    the pieces texture again. A copy of each cell's count as it was filled (8 MB) tells which cells differ:
+    the fill takes 19 to 41 ms where it took 413 to 447. Another seed, and the colour-blind switch, still
+    fill it whole: 0.23 to 0.75 s on the busy machine it was measured on, once each, with no play going on
+    behind it.
+  - *The focus.* While the pad works a menu, `keepFocus` read every control of the open screen on every
+    frame (383 µs on the settings). It looks at the focused control alone now (7.6 µs), and reads the screen
+    whole when the focus moved, when elements came or went, and every 30 frames, for a control hidden
+    without either.
+  - *Rejected:* spreading the whole fill over frames (the far field would disagree with the near one
+    meanwhile); a mutation observer on every screen.
+- **D461. The screenshot matrix alone checks 100% text at every window size (M7, job M7-10; CMF-031, UI-016;
+  changes D389).**
+  - Twelve English tests, six in `textsize.spec.ts` and six in `hudlayout.spec.ts`, did again what
+    `matrix.spec.ts` does in three languages: about 23 minutes of a worker in every `npm run verify`. They
+    are gone. The matrix took over what they alone asked: every cell must show at least four texts (one for
+    the click-to-resume prompt and the two dialogs), and the display at its fullest at least 14 pieces
+    (`FULLEST`); one text was enough before.
+  - Other text sizes, Turkish at 150%, small windows and the ultrawide stay with those two files.
+  - *What differs:* the matrix changes the size of one open page at the test preset, where the display's old
+    tests opened a page at High for each size. *Rejected:* keeping both; dropping them without the floors.

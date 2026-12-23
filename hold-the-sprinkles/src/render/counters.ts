@@ -265,15 +265,18 @@ export class InletCounters {
     }
     // which to draw: the chute, then the nearest others in range
     const drawn = this.drawn;
-    drawn.length = 0;
+    let nd = 0;
     for (let i = 0; i < inl.length; i++) {
-      if (inl[i].kind === 0 && surfDist(u, v, inl[i].u, inl[i].v) <= CHUTE_RANGE) drawn.push(i);
+      if (inl[i].kind === 0 && surfDist(u, v, inl[i].u, inl[i].v) <= CHUTE_RANGE) drawn[nd++] = i;
     }
-    while (drawn.length < FEEDBACK_CAPS.counters) {
+    while (nd < FEEDBACK_CAPS.counters) {
       let best = -1;
       let bestD = OTHER_RANGE;
       for (let i = 0; i < inl.length; i++) {
-        if (inl[i].kind === 0 || drawn.includes(i)) continue;
+        if (inl[i].kind === 0) continue;
+        let taken = false;
+        for (let k = 0; k < nd; k++) if (drawn[k] === i) taken = true;
+        if (taken) continue;
         const d = surfDist(u, v, inl[i].u, inl[i].v);
         if (d < bestD) {
           bestD = d;
@@ -281,24 +284,25 @@ export class InletCounters {
         }
       }
       if (best < 0) break;
-      drawn.push(best);
+      drawn[nd++] = best;
     }
+    if (drawn.length !== nd) drawn.length = nd;
     let n = 0;
     const P = this.aPos.array as Float32Array;
     const R = this.aRight.array as Float32Array;
     const U = this.aUp.array as Float32Array;
     const V = this.aVal.array as Float32Array;
-    for (const i of drawn) {
+    for (let k = 0; k < nd; k++) {
+      const i = drawn[k];
       const it = inl[i];
       const c = this.at(sim, i);
-      let out: number;
-      let up: number;
+      const face = it.kind === 0 ? CHUTE_FACE : (SWIVEL[it.kind] ?? SWIVEL[1]);
+      const out = face[0];
+      const up = face[1];
       let facing: number;
       if (it.kind === 0) {
-        [out, up] = CHUTE_FACE;
         facing = this.chuteFacing;
       } else {
-        [out, up] = SWIVEL[it.kind] ?? SWIVEL[1];
         // turned toward the player, easing round
         const want = Math.atan2((v - it.v) * R_TUBE, wrapPi(u - it.u) * ringAt(it.v));
         const d = wrapPi(want - c.yaw);

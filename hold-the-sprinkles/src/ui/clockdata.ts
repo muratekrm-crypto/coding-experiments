@@ -170,7 +170,13 @@ export interface RateSnapshot {
 /** The rates are read again every this many ticks (a second of play), and at once for another shift. */
 export const RATE_EVERY = 60;
 
-const held = new WeakMap<Sim, { s: Sim['s']; snap: RateSnapshot; crew: string; from: number }>();
+const held = new WeakMap<Sim, { s: Sim['s']; snap: RateSnapshot; crew: number; from: number }>();
+
+/** Which crew types have a row (whoRows), as bits: asked every frame, so it makes nothing. */
+function hired(sim: Sim): number {
+  const d = sim.d;
+  return (d.antsUnlocked >= 1 ? 1 : 0) | (d.botsUnlocked >= 1 ? 2 : 0) | (d.postsUnlocked >= 1 ? 4 : 0) | (d.fliesUnlocked >= 1 && d.flyFlag >= 1 ? 8 : 0);
+}
 
 /**
  * The rates as of the last reading: a new one once RATE_EVERY ticks have passed, the shift has changed, time
@@ -180,7 +186,7 @@ const held = new WeakMap<Sim, { s: Sim['s']; snap: RateSnapshot; crew: string; f
 export function rateSnapshot(sim: Sim): RateSnapshot {
   const s = sim.s;
   const h = held.get(sim);
-  const crew = whoRows(sim).join();
+  const crew = hired(sim);
   const from = rateFrom(sim);
   if (h !== undefined && h.s === s && h.crew === crew && h.from === from && s.tick >= h.snap.tick && s.tick - h.snap.tick < RATE_EVERY) return h.snap;
   const rows = rateRows(sim);

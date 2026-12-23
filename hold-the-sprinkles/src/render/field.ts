@@ -474,9 +474,14 @@ export class SprinkleField {
     return d < q.lod0 ? 0 : d < q.lod1 ? 1 : 2;
   }
 
-  /** The hand-over band, for the shaders: where it starts and where it ends, metres. */
-  band(): [number, number] {
-    return [Math.max(0, this.q.radius - this.q.fade), this.q.radius];
+  /** The hand-over band, for the shaders: where it starts, metres... */
+  get bandFrom(): number {
+    return Math.max(0, this.q.radius - this.q.fade);
+  }
+
+  /** ... and where it ends. */
+  get bandTo(): number {
+    return this.q.radius;
   }
 
   private markChunk(tile: number): void {

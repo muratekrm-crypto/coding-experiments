@@ -35,10 +35,11 @@ export function boardingInlet(sim: Sim): number {
   return best;
 }
 
+const ANCHORS: readonly Readonly<{ u: number; v: number }>[] = TRAVEL.zipAnchors.map((a) => ({ u: wrapTau(a.uDeg * DEG), v: a.vDeg * DEG }));
+
 /** The zipline's anchors on the glaze, u and v in radians. */
-export function zipAnchor(k: number): { u: number; v: number } {
-  const a = TRAVEL.zipAnchors[k];
-  return { u: wrapTau(a.uDeg * DEG), v: a.vDeg * DEG };
+export function zipAnchor(k: number): Readonly<{ u: number; v: number }> {
+  return ANCHORS[k];
 }
 
 /** The zipline anchor the player stands at (0 or 1), or -1. */

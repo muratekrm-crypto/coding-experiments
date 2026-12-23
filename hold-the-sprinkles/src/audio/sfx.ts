@@ -61,22 +61,36 @@ export function buzzGain(metres: number): number {
   return x * x;
 }
 
+/** How loud and how fast something that runs sounds now. */
+export interface Level {
+  gain: number;
+  rate: number;
+}
+const level = (): Level => ({ gain: 0, rate: 1 });
+function set(out: Level, gain: number, rate: number): Level {
+  out.gain = gain;
+  out.rate = rate;
+  return out;
+}
+/** The level being worked out in frame(): one at a time, each read before the next is made. */
+const _level = level();
+
 /** The crackle's level and playback rate for a chain popping this many pieces a second (0 gain below the threshold). */
-export function crackleLevel(perSec: number): { gain: number; rate: number } {
-  if (perSec <= CRACKLE_ABOVE) return { gain: 0, rate: 1 };
+export function crackleLevel(perSec: number, out: Level = level()): Level {
+  if (perSec <= CRACKLE_ABOVE) return set(out, 0, 1);
   const over = Math.log2(perSec / CRACKLE_ABOVE);
-  return { gain: Math.min(0.85, 0.4 + 0.16 * over), rate: 1 + Math.min(0.4, 0.12 * over) };
+  return set(out, Math.min(0.85, 0.4 + 0.16 * over), 1 + Math.min(0.4, 0.12 * over));
 }
 
 /**
  * The Glazier's engine: quieter and lower at a standstill, up a few semitones
  * at its top speed. `speed` over `top`, both in metres a second.
  */
-export function engineLevel(speed: number, top: number, idleSecs = 0): { gain: number; rate: number } {
+export function engineLevel(speed: number, top: number, idleSecs = 0, out: Level = level()): Level {
   const x = Math.min(1, Math.abs(speed) / Math.max(0.1, top));
   // left standing, it settles to a murmur after a few seconds rather than droning on
   const settle = Math.max(ENGINE_IDLE_FLOOR, 1 - Math.max(0, idleSecs - ENGINE_IDLE_AFTER) / 4);
-  return { gain: (0.32 + 0.3 * x) * settle, rate: 0.82 + 0.4 * x };
+  return set(out, (0.32 + 0.3 * x) * settle, 0.82 + 0.4 * x);
 }
 
 /** Seconds the Glazier stands still before its engine settles, and the share of its idle level it settles to. */
@@ -84,20 +98,20 @@ export const ENGINE_IDLE_AFTER = 2;
 export const ENGINE_IDLE_FLOOR = 0.35;
 
 /** The zipline's pulley along the ride (0 at the tower, 1 at the far one): it gathers speed and slows at the end. */
-export function zipLevel(progress: number): { gain: number; rate: number } {
+export function zipLevel(progress: number, out: Level = level()): Level {
   const x = Math.min(1, Math.max(0, progress));
   const pace = Math.sin(Math.PI * x);
-  return { gain: 0.3 + 0.35 * pace, rate: 0.75 + 0.55 * pace };
+  return set(out, 0.3 + 0.35 * pace, 0.75 + 0.55 * pace);
 }
 
 /**
  * The swarm's buzz for this many sprinkles a second taken by the flies (0 gain
  * = silent). Kept low: with the flies trained it can run for hours.
  */
-export function swarmLevel(perSec: number): { gain: number; rate: number } {
-  if (perSec < 1) return { gain: 0, rate: 1 };
+export function swarmLevel(perSec: number, out: Level = level()): Level {
+  if (perSec < 1) return set(out, 0, 1);
   const l = Math.log10(1 + perSec);
-  return { gain: Math.min(0.32, 0.1 + 0.06 * l), rate: 0.94 + Math.min(0.12, 0.03 * l) };
+  return set(out, Math.min(0.32, 0.1 + 0.06 * l), 0.94 + Math.min(0.12, 0.03 * l));
 }
 
 /** Sprinkles the crew take between them (ants, busbots, the fan posts, the parked swarm): their texture follows the sum. */
@@ -107,10 +121,10 @@ export const CREW_SOURCES = [SRC_ANTS, SRC_BOTS, SRC_POSTS, SRC_FLIES_PARKED] as
  * The crew's texture for this many sprinkles a second taken by the crew (0 gain
  * = silent): far off and low, it runs for hours under everything else.
  */
-export function crewLevel(perSec: number): { gain: number; rate: number } {
-  if (perSec < 2) return { gain: 0, rate: 1 };
+export function crewLevel(perSec: number, out: Level = level()): Level {
+  if (perSec < 2) return set(out, 0, 1);
   const l = Math.log10(perSec / 2);
-  return { gain: Math.min(0.45, 0.12 + 0.11 * l), rate: 0.9 + Math.min(0.25, 0.07 * l) };
+  return set(out, Math.min(0.45, 0.12 + 0.11 * l), 0.9 + Math.min(0.25, 0.07 * l));
 }
 
 /** The room's level while the world runs (the hum of the cold case and the fan, under everything). */
@@ -132,10 +146,10 @@ export function buyRate(streak: number): number {
 }
 
 /** Gain and rate of a granular texture for a removal rate in sprinkles a second (0 gain = silent). */
-export function textureLevel(perSec: number): { gain: number; rate: number } {
-  if (perSec < 0.5) return { gain: 0, rate: 1 };
+export function textureLevel(perSec: number, out: Level = level()): Level {
+  if (perSec < 0.5) return set(out, 0, 1);
   const l = Math.log10(1 + perSec);
-  return { gain: Math.min(0.85, 0.16 + 0.17 * l), rate: 0.85 + Math.min(0.5, 0.14 * l) };
+  return set(out, Math.min(0.85, 0.16 + 0.17 * l), 0.85 + Math.min(0.5, 0.14 * l));
 }
 
 /** The pentatonic step for the next pluck. Pure, so the rule can be tested. */
@@ -596,7 +610,7 @@ export class Sfx {
     this.popsNow = 0;
     const pps = this.popsPerSec();
     if (pps === 0) this.popNear = 0;
-    const cr = crackleLevel(pps);
+    const cr = crackleLevel(pps, _level);
     if (cr.gain > 0) {
       if (!this.crackle) this.crackle = this.audio.loop('crackle');
       this.crackle.setGain(live ? cr.gain * Math.max(0.2, this.popNear) : 0);
@@ -618,7 +632,7 @@ export class Sfx {
       // a loaded save or a new shift resets the counts: skip that frame
       const inst = step < 0 || step > 1e5 ? 0 : step / Math.max(dt, 1e-3);
       x.rate += (inst - x.rate) * Math.min(1, dt * 6);
-      const lv = textureLevel(x.rate);
+      const lv = textureLevel(x.rate, _level);
       if (lv.gain > 0) {
         if (!x.loop) x.loop = this.audio.loop(x.name);
         x.loop.setGain(lv.gain);
@@ -639,7 +653,7 @@ export class Sfx {
     this.swarmLast = took;
     const sInst = st < 0 || st > 1e5 ? 0 : st / Math.max(dt, 1e-3);
     this.swarmRate += (sInst - this.swarmRate) * Math.min(1, dt * 4);
-    const sw = swarmLevel(this.swarmRate);
+    const sw = swarmLevel(this.swarmRate, _level);
     this.swarmLevel = live ? sw.gain : 0;
     this.hum(this.swarm, this.swarmLevel > 0, this.swarmLevel, sw.rate, dt);
     // The crew round the donut: one far-off texture whose level and rate follow what they take a second.
@@ -649,7 +663,7 @@ export class Sfx {
     this.crewLast = crewTook;
     const cInst = ct < 0 || ct > 1e6 ? 0 : ct / Math.max(dt, 1e-3);
     this.crewRate += (cInst - this.crewRate) * Math.min(1, dt * 2);
-    const cw = crewLevel(this.crewRate);
+    const cw = crewLevel(this.crewRate, _level);
     this.crewLevel = live ? cw.gain : 0;
     this.hum(this.crew, this.crewLevel > 0, this.crewLevel, cw.rate, dt);
     // The room: the cold case and the fan, under everything while the world runs.
@@ -658,9 +672,9 @@ export class Sfx {
     const still = p.travelT === 0;
     this.hum(this.motor, live && still && p.tool === TOOL_VAC && (p.prevButtons & BTN_USE) !== 0, 0.5, 1, dt);
     this.idle = Math.abs(p.rideV) < 0.2 ? this.idle + dt : 0;
-    const eng = engineLevel(p.rideV, sim.d.rideSpeed, this.idle);
+    const eng = engineLevel(p.rideV, sim.d.rideSpeed, this.idle, _level);
     this.hum(this.engine, live && still && p.tool === TOOL_RIDE, eng.gain, eng.rate, dt);
-    const zip = zipLevel(1 - p.travelT / TRAVEL.zipTicks);
+    const zip = zipLevel(1 - p.travelT / TRAVEL.zipTicks, _level);
     this.hum(this.pulley, live && p.travelT > 0 && p.travelKind === 1, zip.gain, zip.rate, dt);
     this.rattle(this.pour, live, s.pourInlet >= 0, dt);
     this.rattle(this.unload, live, s.unloadInlet >= 0, dt);

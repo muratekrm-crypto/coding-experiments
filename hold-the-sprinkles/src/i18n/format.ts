@@ -81,6 +81,24 @@ export function fmtMoney(mc: number, locale: Locale): string {
   return '$' + fmtCompact(Math.floor(cents / 100), locale);
 }
 
+/**
+ * How far fmtMoney writes this much out: the same number for two sums exactly when their words are the same, so a sum
+ * on screen that grows in every frame is made into words only when they change.
+ */
+export function moneyStep(mc: number): number {
+  const cents = Math.floor(mc / 1000);
+  if (cents < 0) return -moneyStep(-mc);
+  if (cents < 1_000_000) return cents;
+  const v = Math.floor(cents / 100);
+  for (let i = 0; i < UNITS.length; i++) {
+    const unit = UNITS[i][0];
+    if (v < unit) continue;
+    const h = Math.floor(v / (unit / 100));
+    return (h < 1000 ? h : h < 10_000 ? Math.floor(h / 10) * 10 : Math.floor(h / 100) * 100) * unit;
+  }
+  return cents;
+}
+
 /** Dollars and cents however large, never compact ("$314,159.26"): for a sum written out in full. */
 export function fmtMoneyExact(mc: number, locale: Locale): string {
   const cents = Math.floor(mc / 1000);

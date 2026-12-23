@@ -1040,14 +1040,23 @@ the work does not wait for the answer.
 (M6 is done, exit met 2026-12-22, D440; its notes follow M5's below.)
 
 ### Next in M7
-- The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): M7-10 (hot paths, and the
-  hashes on the final build; running since 2026-12-22 at about 21:02 UTC) in one slot; M7-13 (the
-  known-failure sweep; running since about 21:43 UTC) in the other. Done: M7-1, M7-16, M7-15, M7-17, LG-10
-  (nothing changed, D449), M7-5 (the gallery, D450), M7-18 (nothing carried into another game, D451), M7-8
-  (the graphics preset chosen by a benchmark, D452), M7-19 (six faults seen in the gallery, D453) and M7-11
-  (the ledger, D455). Then LG-11 (the late prices without two habits of the model player, D456) and M7-12
-  (every budget measured); then M7-4b; then M7-14, the final independent review, with its findings fixed;
-  last M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the demo.
+- The order in `docs/JOBS.md`, two jobs at a time where their files differ (D340): LG-11 (the late prices
+  without two habits of the model player, D456; running since 2026-12-22 at about 23:57 UTC) in one slot; in
+  the other M7-13 (the known-failure sweep), which has ended and is merged next, and after it M7-12 (every
+  budget measured). Done: M7-1, M7-16, M7-15, M7-17, LG-10 (nothing changed, D449), M7-5 (the gallery,
+  D450), M7-18 (nothing carried into another game, D451), M7-8 (the graphics preset chosen by a benchmark,
+  D452), M7-19 (six faults seen in the gallery, D453), M7-11 (the ledger, D455) and M7-10 (hot paths and
+  hashes, D457 to D461). Then M7-4b; then M7-14, the final independent review, with its findings fixed; last
+  M7-6, `npm ci && npm run verify` from a clean clone and the final report, and the demo.
+- Merged 2026-12-23 at about 00:20 UTC: M7-10 (tier 3, hot paths and hashes, D457 to D461), started the
+  evening before at about 21:02. A frame late in the shift allocates 18 KB of the game's own where it
+  allocated 61; nothing kept grows without an end; the whole reference shift, and the production build
+  played with real keys, reach the state Node reaches; clocking in on the title's world no longer stops for
+  half a second. `npm run check` on the merge: PASS (11/11 steps, 1,298 s, 18 browser tests). The job's own
+  runs: `allocation.spec.ts` 1 (it fails on the code before), `determinism.spec.ts` 3, `flat.test.ts` 1,
+  `growth.test.ts` and `byplace.test.ts` with the rules, and 11 specs that touch what changed, 36 of 39 at
+  the first go: two ran out of their time beside other work and passed alone, one only makes pictures. The
+  rest of the specs run on the tree merged with M7-13.
 - Jobs on tiers 2 to 5 start on the newer version of the main model since 2026-12-22 at about 12:12 UTC, as
   the user asked (D446); LG-10 and M7-15 finish on the one they started with.
 - Waiting for the user's word, without stopping the work (D320): the demos of M6-20, M6-19, M6-21, the M6
@@ -1973,8 +1982,9 @@ the work does not wait for the answer.
   40-50): tips, finds and the first perks bring the money forward; M5 tunes the gates.
 - The catalog visits cost the steady model 13-25% of its time in the first hour (5 s + 3 s a purchase,
   about 90 purchases); a leaner first hour would help if the later bands get tight.
-- A whole fill of the far field's pieces texture blocks the main thread for 0.33 to 0.42 s when a world
-  loads and when the colour-blind option is turned on or off (D362; M7-10).
+- A whole fill of the far field's pieces texture blocks the main thread for 0.23 to 0.75 s when a game on
+  another seed is put on screen and when the colour-blind option is turned on or off (D460); a game on the
+  world already there fills only what differs.
 - `tests/e2e/perks.spec.ts`'s milestones test ran out of its four minutes once beside two jobs' browser
   tests (a drawn frame about 1.5 s) and passed on the re-run; it draws 40 frames for each second of display
   time while it reads the wheels (D382; M7-13). It sets 8 minutes since the M6 exit, about twice the 3.6 it

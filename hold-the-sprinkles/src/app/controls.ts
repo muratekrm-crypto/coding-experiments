@@ -23,6 +23,8 @@ export const STICK_PITCH_SHARE = 0.75;
 /** Steady Hands moves the reticle at this share of the look's speed at its sensitivity 50. */
 export const STEADY_SHARE = 0.4;
 export { MOUSE_RAD_PER_PX };
+/** No command waiting (most ticks). */
+const NONE: readonly Command[] = [];
 
 export class Controls {
   /** Camera heading and elevation, radians. */
@@ -114,8 +116,8 @@ export class Controls {
     this.commands.push(cmd);
   }
 
-  takeCommands(): Command[] {
-    if (this.commands.length === 0) return [];
+  takeCommands(): readonly Command[] {
+    if (this.commands.length === 0) return NONE;
     return this.commands.splice(0, this.commands.length);
   }
 

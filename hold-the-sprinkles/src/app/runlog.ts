@@ -149,9 +149,20 @@ export class RunLog {
     return log;
   }
 
-  /** Compact JSON: one array per line. */
+  /** The lines written out so far, and how many: a line never changes once it is in the log. */
+  private text = '';
+  private written = 0;
+
+  /**
+   * Compact JSON: one array per line. A save asks for it every half minute, so only the lines added since the last time
+   * are made into text (job M7-10: the whole log again would cost each save a little more than the one before).
+   */
   toJSON(): string {
-    return JSON.stringify(this.entries.map((e) => [e.t, e.k, e.d, ...e.n]));
+    for (; this.written < this.entries.length; this.written++) {
+      const e = this.entries[this.written];
+      this.text += (this.written > 0 ? ',' : '') + JSON.stringify([e.t, e.k, e.d, ...e.n]);
+    }
+    return `[${this.text}]`;
   }
 
   private add(e: LogEntry): void {

@@ -15,10 +15,14 @@ export function padFocusRing(onDevice: (fn: (pad: boolean) => void) => void): vo
   onDevice((pad) => root.classList.toggle('pad-nav', pad));
 }
 
+const CONTROL = 'button, input, [tabindex]:not([tabindex="-1"])';
+
+/** Can this control take the focus: enabled, and seen? */
+const usable = (e: HTMLElement): boolean => !(e as HTMLButtonElement).disabled && e.getClientRects().length > 0 && !e.closest('.hidden, [inert]');
+
 /** Visible, enabled controls in a container, in document order. */
 export function focusables(root: HTMLElement): HTMLElement[] {
-  const all = root.querySelectorAll<HTMLElement>('button, input, [tabindex]:not([tabindex="-1"])');
-  return Array.from(all).filter((e) => !(e as HTMLButtonElement).disabled && e.getClientRects().length > 0 && !e.closest('.hidden, [inert]'));
+  return Array.from(root.querySelectorAll<HTMLElement>(CONTROL)).filter(usable);
 }
 
 /** The nearest part of `root` around `e` that scrolls up and down (a list, a page), or null. */
@@ -84,34 +88,48 @@ export function moveFocus(root: HTMLElement, dir: 1 | -1): HTMLElement | null {
   return next;
 }
 
-/** Where the focus last was in each container kept by keepFocus(). */
-const kept = new WeakMap<HTMLElement, { el: HTMLElement; index: number }>();
+/** Where the focus last was in each container kept by keepFocus(), how many elements that had, and for how many frames more its place is taken as read. */
+interface Kept {
+  el: HTMLElement;
+  index: number;
+  size: number;
+  fresh: number;
+}
+const kept = new WeakMap<HTMLElement, Kept>();
+/** The focused control's place among the others is counted again after this many frames, for controls shown or hidden before it. */
+const RECOUNT = 30;
+const sizeOf = (root: HTMLElement): number => root.getElementsByTagName('*').length;
 
 /**
  * The focus never goes missing in a menu (job M6-24): called every frame while the gamepad works a menu, it notes
  * where the focus is, and when the focus is nowhere (a screen opened over it has closed) it goes back to that control;
  * when the control has gone (bought out and disabled, hidden, drawn again), to the one that took its place: the next
  * one after it in reading order (the last at the end), or the one at the same place in the list. Returns the focused
- * control, or null when there is none.
+ * control, or null when there is none. While the focus stays where it was, only that control is looked at: the whole
+ * screen is read when the focus moved, when its elements came or went, and now and then (job M7-10).
  */
 export function keepFocus(root: HTMLElement): HTMLElement | null {
-  const items = focusables(root);
   const active = document.activeElement as HTMLElement | null;
+  const was = kept.get(root);
+  if (was && was.el === active && was.fresh > 0 && was.size === sizeOf(root) && root.contains(active) && active.matches(CONTROL) && usable(active)) {
+    was.fresh--;
+    return active;
+  }
+  const items = focusables(root);
   const i = active ? items.indexOf(active) : -1;
   if (i >= 0) {
-    kept.set(root, { el: active!, index: i });
+    kept.set(root, { el: active!, index: i, size: sizeOf(root), fresh: RECOUNT });
     return active;
   }
   if (items.length === 0) return null;
-  const last = kept.get(root);
   let next: HTMLElement;
-  if (last && items.includes(last.el)) next = last.el;
-  else if (last && last.el.isConnected && root.contains(last.el)) {
-    next = items.find((e) => (last.el.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0) ?? items[items.length - 1];
-  } else next = items[Math.min(last?.index ?? 0, items.length - 1)];
+  if (was && items.includes(was.el)) next = was.el;
+  else if (was && was.el.isConnected && root.contains(was.el)) {
+    next = items.find((e) => (was.el.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0) ?? items[items.length - 1];
+  } else next = items[Math.min(was?.index ?? 0, items.length - 1)];
   next.focus({ preventScroll: true });
   next.scrollIntoView({ block: 'nearest' });
-  kept.set(root, { el: next, index: items.indexOf(next) });
+  kept.set(root, { el: next, index: items.indexOf(next), size: sizeOf(root), fresh: RECOUNT });
   return next;
 }
 

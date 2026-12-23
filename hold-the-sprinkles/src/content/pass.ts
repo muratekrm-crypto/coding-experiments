@@ -34,8 +34,10 @@ export const PASS_PROPS: PassProp[] = [
   { id: 'board', x: -1.75, y: 2.05, facing: -0.8636, range: 1.4, half: 0.34, radius: 0.22 },
 ];
 
+const PROP_BY_ID: ReadonlyMap<string, PassProp> = new Map(PASS_PROPS.map((p) => [p.id, p]));
+
 export function passProp(id: PassProp['id']): PassProp {
-  const p = PASS_PROPS.find((q) => q.id === id);
+  const p = PROP_BY_ID.get(id);
   if (!p) throw new Error('no pass prop ' + id);
   return p;
 }

@@ -41,10 +41,20 @@ export interface GlyphSource {
   codeLabel(code: string): string;
 }
 
+/** The caps made last, per source and action: the prompts ask for a handful every frame, and they change with a binding, a layout, a device or a language. */
+const caps = new WeakMap<GlyphSource, Map<Action, { code: string | null; label: string; mark: string }>>();
+
 /** The cap of an action's binding on the device in use, marked for fillRich() ("?" when nothing is bound). */
 export function actionMark(src: GlyphSource, action: Action): string {
   const code = src.glyphCode(action);
-  return code ? codeMark(code, src.codeLabel(code)) : keyMark('?');
+  const label = code ? src.codeLabel(code) : '?';
+  let made = caps.get(src);
+  if (!made) caps.set(src, (made = new Map()));
+  const was = made.get(action);
+  if (was && was.code === code && was.label === label) return was.mark;
+  const mark = code ? codeMark(code, label) : keyMark(label);
+  made.set(action, { code, label, mark });
+  return mark;
 }
 
 /**

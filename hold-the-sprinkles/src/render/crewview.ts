@@ -18,7 +18,7 @@ import type { Sim } from '../sim/state.ts';
 import { zipAnchor } from '../sim/travel.ts';
 import { saw } from '../platform/sights.ts';
 import { MeshBuilder } from './build.ts';
-import { standAt } from './placed.ts';
+import { standAt, type BlobList } from './placed.ts';
 import { makeSolidMaterial } from './solid.ts';
 import { tube } from './vehicles.ts';
 
@@ -98,6 +98,8 @@ interface BotDraw {
   work: number;
 }
 
+/** Where the rules have the bot asked about last (where): its place and the heading it works or drives along. */
+const at = { u: 0, v: 0, yaw: 0 };
 const _a = new Float64Array(3);
 const _b = new Float64Array(3);
 
@@ -153,7 +155,7 @@ export class CrewView {
     for (const d of this.draw) d.set = false;
   }
 
-  update(sim: Sim, dt: number, blobs: number[]): void {
+  update(sim: Sim, dt: number, blobs: BlobList): void {
     const zip = sim.d.zipline >= 1;
     for (const t of this.towers) t.visible = zip;
     this.cable.visible = zip;
@@ -169,12 +171,13 @@ export class CrewView {
       this.draw.push({ u: 0, v: 0, yaw: 0, set: false, work: -1 });
     }
     for (let i = 0; i < this.bots.length; i++) this.bots[i].visible = i < s.bots.length;
-    blobs.length = 0;
+    blobs.n = 0;
     let trips = 0;
     // the drawn bot catches up with the rules at its travelling speed (and never falls far behind)
     const catchUp = sim.d.botSpeed * BOT_TUNING.travelMult * dt;
     for (let i = 0; i < s.bots.length; i++) {
-      const target = this.where(sim, i);
+      this.where(sim, i);
+      const target = at;
       if (s.bots[i].trip > 0) trips++;
       const d = this.draw[i];
       const b = s.bots[i];
@@ -209,23 +212,25 @@ export class CrewView {
       const m = this.bots[i];
       standAt(d.u, d.v, d.yaw, m.matrix);
       m.matrixWorld.copy(m.matrix);
-      blobs.push(d.u, d.v, 0.34);
+      blobs.add(d.u, d.v, 0.34);
     }
     this.botsDrawn = s.bots.length;
     this.botsOnTrip = trips;
   }
 
-  /** Where the rules have bot i: (u, v) and the heading it works or drives along. */
-  private where(sim: Sim, i: number): { u: number; v: number; yaw: number } {
+  /** Where the rules have bot i, into `at`. */
+  private where(sim: Sim, i: number): void {
     const s = sim.s;
     const b = s.bots[i];
     if (b.block < 0) {
       // waiting for a block: parked in a row beside the Pass
-      const u = wrapTau(SPAWN.x / R_MAJOR + (-6 - i * 0.9) / ringAt(SPAWN.y / R_TUBE + 4.5 / R_TUBE));
-      return { u, v: SPAWN.y / R_TUBE + 4.5 / R_TUBE, yaw: Math.PI / 2 };
+      at.u = wrapTau(SPAWN.x / R_MAJOR + (-6 - i * 0.9) / ringAt(SPAWN.y / R_TUBE + 4.5 / R_TUBE));
+      at.v = SPAWN.y / R_TUBE + 4.5 / R_TUBE;
+      at.yaw = Math.PI / 2;
+      return;
     }
-    const lane = this.lanePoint(b.block, Math.min(b.k, BLOCK_CELLS - 1), b.k >= BLOCK_CELLS ? 0 : b.acc);
-    if (b.trip <= 0 || b.tripLen <= 0) return lane;
+    this.lanePoint(b.block, Math.min(b.k, BLOCK_CELLS - 1), b.k >= BLOCK_CELLS ? 0 : b.acc);
+    if (b.trip <= 0 || b.tripLen <= 0) return;
     // on the trip: out to the nearest inlet, a pause to unload, and back to the lane
     const bu = blockCenterU(b.block);
     const bv = blockCenterV(b.block);
@@ -243,29 +248,29 @@ export class CrewView {
     const drive = (b.tripLen - unload) / 2;
     const gone = b.tripLen - b.trip;
     // stop a little short of the inlet, facing it
-    const ring = ringAt(0.5 * (lane.v + inl.v));
-    const ex = wrapPi(inl.u - lane.u) * ring;
-    const ey = (inl.v - lane.v) * R_TUBE;
+    const ring = ringAt(0.5 * (at.v + inl.v));
+    const ex = wrapPi(inl.u - at.u) * ring;
+    const ey = (inl.v - at.v) * R_TUBE;
     const len = Math.hypot(ex, ey) || 1;
     const stop = Math.max(0, len - 0.7) / len;
     const out = Math.atan2(ey, ex);
     let f: number;
-    let yaw: number;
     if (gone < drive) {
       f = drive > 0 ? (gone / drive) * stop : stop;
-      yaw = out;
+      at.yaw = out;
     } else if (gone < drive + unload) {
       f = stop;
-      yaw = out;
+      at.yaw = out;
     } else {
       f = drive > 0 ? stop * (1 - (gone - drive - unload) / drive) : 0;
-      yaw = out + Math.PI;
+      at.yaw = out + Math.PI;
     }
-    return { u: wrapTau(lane.u + (ex * f) / ring), v: lane.v + (ey * f) / R_TUBE, yaw };
+    at.u = wrapTau(at.u + (ex * f) / ring);
+    at.v += (ey * f) / R_TUBE;
   }
 
-  /** The middle of the lane at cell k of block b, moved on by the carried work: where the bot's roller is. */
-  private lanePoint(block: number, k: number, acc: number): { u: number; v: number; yaw: number } {
+  /** The middle of the lane at cell k of block b, moved on by the carried work: where the bot's roller is; into `at`. */
+  private lanePoint(block: number, k: number, acc: number): void {
     const bi = block % BLOCKS_U;
     const bj = Math.floor(block / BLOCKS_U);
     const lane = Math.floor(k / LANE_CELLS);
@@ -280,7 +285,9 @@ export class CrewView {
     const v = -V_MAX + (bj * SIDE + lane * LANE_ROWS + LANE_ROWS / 2) * DV;
     // the roller leads: the bot's middle sits a little behind the cells being swept
     const back = 0.3 / ringAt(v);
-    return { u: wrapTau(even ? u - back : u + back), v, yaw: even ? 0 : Math.PI };
+    at.u = wrapTau(even ? u - back : u + back);
+    at.v = v;
+    at.yaw = even ? 0 : Math.PI;
   }
 
   /** Bot i's drawn position (for the map's "you are here" of each bot, and tests). */

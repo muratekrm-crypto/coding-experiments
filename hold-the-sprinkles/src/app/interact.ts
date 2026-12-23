@@ -156,7 +156,8 @@ export class Interact {
     // (the reaches of the locker, the clock and the rail overlap).
     let prop: Target = null;
     let near = Infinity;
-    for (const [id, target] of PROP_TARGETS) {
+    for (let i = 0; i < PROP_TARGETS.length; i++) {
+      const id = PROP_TARGETS[i][0];
       if (id === 'locker' && !atCatalog(sim)) continue;
       // House rules are taken and put back at the Pass only: the chalkboard's reach runs past the
       // Pass behind it, and there it offers nothing rather than a screen of refusals.
@@ -164,7 +165,7 @@ export class Interact {
       const d = propDist(sim, id);
       if (d <= passProp(id).range + 0.4 && d < near) {
         near = d;
-        prop = target;
+        prop = PROP_TARGETS[i][1];
       }
     }
     // the service bell from the end on, within the rules' own reach of it: the nearest prop goes first,
@@ -185,25 +186,32 @@ export class Interact {
     if (p.tool === TOOL_RIDE) return from >= 0 ? { t: 'tube', from } : null;
     // what the reticle is on comes before the tube: aiming at an inlet picks it up
     if (this.aim.ok && surfDist(p.u, p.v, this.aim.u, this.aim.v) <= PLACE_TUNING.reach) {
-      let best: Target = null;
+      let kind: PlaceKind | null = null;
+      let index = 0;
       let bestD = PICK_RADIUS;
-      s.inlets.forEach((inl, i) => {
-        if (inl.kind !== 1 && inl.kind !== 2) return;
+      for (let i = 0; i < s.inlets.length; i++) {
+        const inl = s.inlets[i];
+        if (inl.kind !== 1 && inl.kind !== 2) continue;
         const dd = surfDist(this.aim.u, this.aim.v, inl.u, inl.v);
         if (dd < bestD) {
           bestD = dd;
-          best = { t: 'pickup', kind: inl.kind === 1 ? 'inlet' : 'post', index: i };
+          kind = inl.kind === 1 ? 'inlet' : 'post';
+          index = i;
         }
-      });
-      s.colonies.forEach((c, i) => {
-        const dd = surfDist(this.aim.u, this.aim.v, c.u, c.v);
+      }
+      for (let i = 0; i < s.colonies.length; i++) {
+        const dd = surfDist(this.aim.u, this.aim.v, s.colonies[i].u, s.colonies[i].v);
         if (dd < bestD) {
           bestD = dd;
-          best = { t: 'pickup', kind: 'colony', index: i };
+          kind = 'colony';
+          index = i;
         }
-      });
-      if (s.flag !== null && surfDist(this.aim.u, this.aim.v, s.flag.u, s.flag.v) < bestD) best = { t: 'pickup', kind: 'flag', index: 0 };
-      if (best) return best;
+      }
+      if (s.flag !== null && surfDist(this.aim.u, this.aim.v, s.flag.u, s.flag.v) < bestD) {
+        kind = 'flag';
+        index = 0;
+      }
+      if (kind) return { t: 'pickup', kind, index };
     }
     if (from >= 0) return { t: 'tube', from };
     // from the last one until the bell nothing is left for anything put down to work on: Interact

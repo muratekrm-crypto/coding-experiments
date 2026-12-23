@@ -23,6 +23,7 @@ interface Check {
   /** The ticket and the tick it printed: a swapped-in copy of the same ticket is another check. */
   id: string;
   k: number;
+  at: number;
   /** How many it asks for, as printed. */
   need: number;
   root: HTMLElement;
@@ -45,6 +46,12 @@ interface Check {
 }
 
 const idOf = (rt: RailTicket): string => `${rt.k}:${rt.at}`;
+
+/** The check's ticket still hangs on the rail. */
+function hangs(rail: readonly RailTicket[], c: Check): boolean {
+  for (const rt of rail) if (rt.k === c.k && rt.at === c.at) return true;
+  return false;
+}
 
 export class TicketRail {
   readonly root: HTMLElement;
@@ -78,10 +85,9 @@ export class TicketRail {
     if (ev.t === 'rushServed') {
       const rt = sim.s.rail[ev.slot];
       if (!rt || rt.k !== ev.ticket) return;
-      const id = idOf(rt);
-      this.rushed.add(id);
+      this.rushed.add(idOf(rt));
       // its check may already be drawn: draw it again with the stamp
-      const c = this.checks.find((x) => x.id === id && !x.out);
+      const c = this.checkOf(rt);
       if (c) c.got = -1;
     }
   }
@@ -127,19 +133,19 @@ export class TicketRail {
     // checks whose ticket has left the rail: filled ones are spiked, the others drop away
     for (const c of this.checks) {
       if (c.out) c.outIn -= dt;
-      else if (!rail.some((rt) => idOf(rt) === c.id)) this.leave(c, sim.s.ticketState[c.k] === TICKET_DONE, reduced);
+      else if (!hangs(rail, c)) this.leave(c, sim.s.ticketState[c.k] === TICKET_DONE, reduced);
     }
-    this.checks = this.checks.filter((c) => {
-      if (!c.out || c.outIn > 0) return true;
+    for (let i = this.checks.length - 1; i >= 0; i--) {
+      const c = this.checks[i];
+      if (!c.out || c.outIn > 0) continue;
       c.root.remove();
       this.rushed.delete(c.id);
-      return false;
-    });
+      this.checks.splice(i, 1);
+    }
     // tickets on the rail without a check print now, in rail order (after the last ticket, if it hangs)
     let prev: HTMLElement | null = last ? last.root : null;
     for (const rt of rail) {
-      const id = idOf(rt);
-      let c = this.checks.find((x) => x.id === id && !x.out);
+      let c = this.checkOf(rt);
       if (!c) {
         c = this.make(rt);
         this.checks.push(c);
@@ -153,6 +159,12 @@ export class TicketRail {
       this.draw(sim, c, rt);
     }
     this.root.classList.toggle('empty', rail.length === 0 && this.checks.length === 0 && !rush && !last);
+  }
+
+  /** The live check of a ticket on the rail. */
+  private checkOf(rt: RailTicket): Check | undefined {
+    for (const c of this.checks) if (c.k === rt.k && c.at === rt.at && !c.out) return c;
+    return undefined;
   }
 
   private makeLast(): { root: HTMLElement; table: HTMLElement; quote: HTMLElement; lang: number } {
@@ -184,7 +196,7 @@ export class TicketRail {
     root.addEventListener('animationend', (e) => {
       if (e.animationName === 'check-print') root.classList.remove('print');
     });
-    return { id: idOf(rt), k: rt.k, need: rt.count, root, table, stars, tip, order, where, fill, count, rush, stamped: false, got: -1, lang: -1, out: false, outIn: 0 };
+    return { id: idOf(rt), k: rt.k, at: rt.at, need: rt.count, root, table, stars, tip, order, where, fill, count, rush, stamped: false, got: -1, lang: -1, out: false, outIn: 0 };
   }
 
   private draw(sim: Sim, c: Check, rt: RailTicket): void {

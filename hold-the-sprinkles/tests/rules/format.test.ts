@@ -2,7 +2,7 @@
 // shows more sprinkles cleared or more money than the player has.
 
 import { describe, expect, it } from 'vitest';
-import { fmtClock, fmtCompact, fmtFixed, fmtInt, fmtMoney, fmtMoneyExact, fmtPercentNumber, fmtPrice, fmtShareNumber, upper } from '../../src/i18n/format.ts';
+import { fmtClock, fmtCompact, fmtFixed, fmtInt, fmtMoney, fmtMoneyExact, fmtPercentNumber, fmtPrice, fmtShareNumber, moneyStep, upper } from '../../src/i18n/format.ts';
 import { TOTAL_SPRINKLES } from '../../src/sim/geom.ts';
 
 const CENT = 1_000; // mc
@@ -15,6 +15,22 @@ describe('number formatting', () => {
     expect(fmtInt(999, 'tr')).toBe('999');
     expect(fmtInt(1000, 'tr')).toBe('1.000');
     expect(fmtInt(1234.99, 'en')).toBe('1,234');
+  });
+
+  it('tells without making the words whether a sum of money is written the same', () => {
+    let seed = 7;
+    const rnd = (): number => (seed = (Math.imul(seed, 1103515245) + 12345) >>> 0) / 2 ** 32;
+    let same = 0;
+    for (let i = 0; i < 20_000; i++) {
+      // any size up to a few hundred billion dollars, and another a little above it: the money box from one frame to the next
+      const a = Math.floor(10 ** (rnd() * 16));
+      const b = a + Math.floor(a * 10 ** (-1 - rnd() * 6));
+      const alike = fmtMoney(a, 'en') === fmtMoney(b, 'en');
+      if (alike) same++;
+      expect(moneyStep(a) === moneyStep(b), `${a} and ${b}`).toBe(alike);
+    }
+    expect(same).toBeGreaterThan(2_000);
+    for (const mc of [999_999 * CENT, 1_000_000 * CENT, 99_999_999 * CENT, 100_000_000 * CENT]) expect(moneyStep(mc - 1) === moneyStep(mc)).toBe(fmtMoney(mc - 1, 'en') === fmtMoney(mc, 'en'));
   });
 
   it('rounds decimals down and uses the right decimal mark', () => {

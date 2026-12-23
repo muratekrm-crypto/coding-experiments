@@ -645,7 +645,8 @@ export class FindsView {
   private time = 0;
   /** The finds on the Lost & Found shelf, one mesh, built again when the set picked up changes. */
   private shelfMesh: Mesh | null = null;
-  private shelfKey = '';
+  /** Per find: 1 when the shelf was made with it on. */
+  private readonly onShelf = new Uint8Array(FINDS.length);
   /** For tests: finds standing on the shelf. */
   shelved = 0;
 
@@ -734,15 +735,18 @@ export class FindsView {
   /** The shelf follows the finds picked up (a new shift or a save loaded changes them all at once). */
   private updateShelf(sim: Sim): void {
     const s = sim.s;
-    let key = '';
+    const had = this.onShelf;
     let n = 0;
-    for (let k = 0; k < FINDS.length && k < sim.world.finds.length; k++) {
-      const on = s.finds[k] === FIND_TAKEN;
-      key += on ? '1' : '0';
-      if (on) n++;
+    let changed = false;
+    for (let k = 0; k < had.length; k++) {
+      const on = k < sim.world.finds.length && s.finds[k] === FIND_TAKEN ? 1 : 0;
+      if (had[k] !== on) {
+        had[k] = on;
+        changed = true;
+      }
+      n += on;
     }
-    if (key === this.shelfKey) return;
-    this.shelfKey = key;
+    if (!changed) return;
     this.shelved = n;
     if (this.shelfMesh) {
       this.group.remove(this.shelfMesh);
@@ -840,8 +844,10 @@ export class FindsView {
       this.glintQuad(glints++, _p, half, strength);
     }
     this.glintMesh.geometry.setDrawRange(0, glints * 6);
-    (this.glintMesh.geometry.getAttribute('position') as BufferAttribute).needsUpdate = true;
-    (this.glintMesh.geometry.getAttribute('aGlint') as BufferAttribute).needsUpdate = true;
+    if (glints > 0) {
+      (this.glintMesh.geometry.getAttribute('position') as BufferAttribute).needsUpdate = true;
+      (this.glintMesh.geometry.getAttribute('aGlint') as BufferAttribute).needsUpdate = true;
+    }
     this.glintMesh.visible = glints > 0;
     this.drawn = drawn;
     this.glints = glints;
@@ -849,15 +855,15 @@ export class FindsView {
   }
 
   private glintQuad(i: number, at: Float64Array, half: number, strength: number): void {
-    const corners = [-1, -1, 1, -1, 1, 1, -1, 1];
     for (let c = 0; c < 4; c++) {
       const o = (i * 4 + c) * 3;
       this.glintPos[o] = at[0];
       this.glintPos[o + 1] = at[1];
       this.glintPos[o + 2] = at[2];
       const a = (i * 4 + c) * 4;
-      this.glintAttr[a] = corners[c * 2];
-      this.glintAttr[a + 1] = corners[c * 2 + 1];
+      // the quad's corners in turn: (-1, -1), (1, -1), (1, 1), (-1, 1)
+      this.glintAttr[a] = c === 1 || c === 2 ? 1 : -1;
+      this.glintAttr[a + 1] = c >= 2 ? 1 : -1;
       this.glintAttr[a + 2] = half;
       this.glintAttr[a + 3] = strength;
     }

@@ -718,10 +718,9 @@ export class MomentsView {
     this.seen.mug = true;
   }
 
-  /** A soft shadow under the fly while it is near the glaze: u, v and radius, or null. */
-  flyShadow(fly: FlyPose): [number, number, number] | null {
-    if (fly.on === 0 || fly.h > 1.2) return null;
-    return [fly.u, fly.v, 0.13 * (1 - fly.h / 1.6)];
+  /** A soft shadow under the fly while it is near the glaze: its radius, metres, or 0 for none. */
+  flyShadow(fly: FlyPose): number {
+    return fly.on === 0 || fly.h > 1.2 ? 0 : 0.13 * (1 - fly.h / 1.6);
   }
 
   dispose(): void {

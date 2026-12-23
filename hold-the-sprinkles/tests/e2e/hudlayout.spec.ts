@@ -2,12 +2,13 @@
 // first, and it scales as described under 'Eyes'"; UI-004, UI-016, CMF-030, CMF-032, CMF-033). Four hours into
 // the reference shift, with every piece that can be up at once put up with the longest words it can show (the
 // shift clock and the performance lines on, a debt, a plaque's and a find's card, the fork's gauge, the hint
-// line, the prompt, a purchase's stat, the name under the reticle), at the six window sizes of the screenshot
-// matrix, at the text sizes 80, 100 and 150% in a 1280 x 800 and a 1280 x 720 window, in a window smaller than
-// the design (1024 x 600), and in Turkish: no two pieces meet, none leaves the window, nothing but the reticle
+// line, the prompt, a purchase's stat, the name under the reticle), at the text
+// sizes 80 and 150% in a 1280 x 800 and a 1280 x 720 window, in Turkish at 150%, and in a window smaller than the
+// design (1024 x 600): no two pieces meet, none leaves the window, nothing but the reticle
 // and its name covers the middle of the view, the counter is the largest thing on the display, and the layout
 // check (fixtures.ts) finds nothing. On an ultrawide window the 3D view fills the window and the display keeps
-// to a centred 16:9 area (D346).
+// to a centred 16:9 area (D346). The same at 100% at the six window sizes of the screenshot matrix is
+// matrix.spec.ts's, which holds it to these checks in three languages (its cells 'hud' and 'hud-banner'; job M7-10).
 //
 // HTS_LAYOUT_SHOTS=1 also writes the pictures of docs/screenshots/m6/layout/ to artifacts/layout/.
 
@@ -15,7 +16,7 @@ import { mkdirSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { tIn, type Locale } from '../../src/i18n/index.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
-import { LATE, MATRIX, fullHud, hudLook, hudWords, smallText, staged } from './layoutkit.ts';
+import { FULLEST, LATE, fullHud, hudLook, hudWords, smallText, staged } from './layoutkit.ts';
 
 const OUT = 'artifacts/layout';
 const SHOTS = !!process.env.HTS_LAYOUT_SHOTS;
@@ -38,24 +39,12 @@ async function fullest(page: Page, name: string, lang: Locale = 'en', textScale 
     // the counter, the compass (or the banner), the rail, the wages, the stars, a card (or two), the tool card, the
     // stat, the pouch, the prompt, the fork, the clock, the reticle and its name, and where there is room the hint
     // (it waits under a banner in a short display), the debt, the rate panel and the performance lines
-    expect(Object.keys(look.boxes).length, 'pieces seen').toBeGreaterThanOrEqual(14);
+    expect(Object.keys(look.boxes).length, 'pieces seen').toBeGreaterThanOrEqual(FULLEST);
     expect(await layoutProblems(page), `${name}${banner ? ' with a banner' : ''}`).toEqual([]);
     // body text 16 px and nothing under 12 px, times the text size (CMF-031, CMF-030)
     expect((await smallText(page, '.hud', textScale)).problems, `${name}${banner ? ' with a banner' : ''}`).toEqual([]);
   }
 }
-
-test.describe('the heads-up display at its fullest: nothing meets, nothing leaves the window (UI-016, UI-004)', () => {
-  for (const [w, h] of MATRIX) {
-    test(`at ${w} x ${h}`, async ({ page }) => {
-      await page.setViewportSize({ width: w, height: h });
-      await fullest(page, `hud-${w}x${h}`);
-    });
-  }
-  test('at 1280 x 800 in Turkish', async ({ page }) => {
-    await fullest(page, 'hud-1280x800-tr', 'tr');
-  });
-});
 
 test.describe('the heads-up display at each text size (CMF-030, CMF-032)', () => {
   for (const [w, h] of [

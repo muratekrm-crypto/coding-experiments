@@ -186,8 +186,9 @@ export class WorldTextures {
   private readonly linBytes = new Uint8Array(TILES * 4);
   /** The pieces' colours as the palette has them now (pieceColours). */
   private colours = pieceColours(false, false);
-  /** The world (and its grid) the pieces texture was filled from. */
+  /** The world (and its grid) the pieces texture was filled from, and each cell's pieces as they were then. */
   private piecesSim: Sim | null = null;
+  private readonly piecesRem = new Uint16Array(GU * GV);
   private readonly dataBytes = new Uint8Array(TILES * 4);
   private readonly paletteBytes = new Uint8Array(8 * 16 * 4);
   private readonly sortBuf = new Int32Array(TILES);
@@ -330,7 +331,7 @@ export class WorldTextures {
     if (next.cols.some((x, i) => x !== this.colours.cols[i])) {
       this.colours = next;
       // every cell's far colour changes with the palette
-      if (this.piecesSim) this.refillPieces(this.piecesSim);
+      if (this.piecesSim) this.refillPieces(this.piecesSim, true);
     }
   }
 
@@ -348,14 +349,31 @@ export class WorldTextures {
     const out = this.pieceBytes;
     for (let row = y; row < y + h; row++) {
       const c0 = (row << GU_SHIFT) + x;
-      for (let c = c0; c < c0 + w; c++) cellPieces(sim.world, rem, c, cols, n, out, c * 4);
+      for (let c = c0; c < c0 + w; c++) {
+        cellPieces(sim.world, rem, c, cols, n, out, c * 4);
+        this.piecesRem[c] = rem[c];
+      }
     }
   }
 
-  /** Every cell of the pieces texture again (a new world, a new palette): about a quarter of a second. */
-  private refillPieces(sim: Sim): void {
+  /**
+   * The whole pieces texture for a game put on screen, or for a new palette. Every cell again takes a quarter to half
+   * a second; but a game on the world already in it (the title's, a shift's just left) in the same colours needs only
+   * the cells that are not as they were (job M7-10), and most clock-ins are that.
+   */
+  private refillPieces(sim: Sim, palette = false): void {
+    if (palette || this.piecesSim?.world !== sim.world) this.fillPieces(sim, 0, 0, GU, GV);
+    else {
+      const { cols, n } = this.colours;
+      const rem = sim.s.rem;
+      const was = this.piecesRem;
+      for (let c = 0; c < was.length; c++) {
+        if (rem[c] === was[c]) continue;
+        cellPieces(sim.world, rem, c, cols, n, this.pieceBytes, c * 4);
+        was[c] = rem[c];
+      }
+    }
     this.piecesSim = sim;
-    this.fillPieces(sim, 0, 0, GU, GV);
     this.uploadPieces(0, 0, GU, GV);
     this.mipPieces();
   }

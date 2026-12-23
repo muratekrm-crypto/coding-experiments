@@ -14,7 +14,7 @@ import { t, type StrKey } from '../i18n/index.ts';
 import type { Action, Device, UiNav } from '../platform/input.ts';
 import type { Sim } from '../sim/state.ts';
 import { el, fillRich, keyMark, padMark } from './dom.ts';
-import { controlLines, fromStart, handbookKeyOf, indexView, issuedPages, pageText, unreadPages, type IndexEntry, type PageKeys } from './handbookdata.ts';
+import { FROM_START, controlLines, handbookKeyOf, indexView, issuedPages, pageIssued, pageText, unreadPages, type IndexEntry, type PageKeys } from './handbookdata.ts';
 
 export interface HandbookHost {
   sim(): Sim;
@@ -53,9 +53,9 @@ export class HandbookScreen {
   private current = 0;
   /** The page last drawn: a page drawn again keeps its place, a page turned to starts at the top. */
   private drawnPage = -1;
-  /** Pages issued when last looked at; null until a shift's first look, which only takes note. */
-  private known: boolean[] | null = null;
-  /** The simulation last looked at: another one is another shift (a load), whose pages are not news. */
+  /** Pages issued when last looked at. */
+  private readonly known: boolean[] = [];
+  /** The simulation last looked at: another one is another shift (a load), whose pages are not news (the first look only takes note). */
   private knownSim: Sim | null = null;
   /** Pages issued and not yet announced (newlyIssued adds them, takeNews hands them out). */
   private news: number[] = [];
@@ -100,7 +100,6 @@ export class HandbookScreen {
   begin(read: readonly string[]): void {
     this.read.clear();
     for (const id of read) if (HANDBOOK.some((p) => p.id === id)) this.read.add(id);
-    this.known = null;
     this.knownSim = null;
     this.news = [];
     this.current = 0;
@@ -109,21 +108,25 @@ export class HandbookScreen {
   }
 
   /**
-   * Pages issued since the last call (HANDBOOK indices), for the hint that a
-   * new page is out; they are kept for that hint until takeNews. The first
+   * How many pages were issued since the last call, for the hint that a
+   * new page is out; they are kept for that hint until takeNews. Asked every
+   * frame, so it makes nothing. The first
    * call after a shift begins only takes note, so loading a shift announces
    * nothing. Pages from the start are never news.
    */
-  newlyIssued(sim: Sim): number[] {
-    const now = issuedPages(sim);
-    const was = this.knownSim === sim ? this.known : null;
+  newlyIssued(sim: Sim): number {
+    const first = this.knownSim !== sim;
     this.knownSim = sim;
-    this.known = now;
-    if (!was) return [];
-    const out: number[] = [];
-    for (let i = 0; i < now.length; i++) if (now[i] && !was[i] && !fromStart(HANDBOOK[i]) && !this.read.has(HANDBOOK[i].id)) out.push(i);
-    this.news.push(...out);
-    return out;
+    let n = 0;
+    for (let i = 0; i < HANDBOOK.length; i++) {
+      const now = pageIssued(sim, HANDBOOK[i]);
+      if (now && !first && !this.known[i] && !FROM_START[i] && !this.read.has(HANDBOOK[i].id)) {
+        this.news.push(i);
+        n++;
+      }
+      this.known[i] = now;
+    }
+    return n;
   }
 
   /**
@@ -138,7 +141,9 @@ export class HandbookScreen {
 
   /** Pages issued during the shift that have not been opened yet. */
   unreadCount(sim: Sim): number {
-    return unreadPages(issuedPages(sim), this.read).length;
+    let n = 0;
+    for (let i = 0; i < HANDBOOK.length; i++) if (!FROM_START[i] && !this.read.has(HANDBOOK[i].id) && pageIssued(sim, HANDBOOK[i])) n++;
+    return n;
   }
 
   show(): void {

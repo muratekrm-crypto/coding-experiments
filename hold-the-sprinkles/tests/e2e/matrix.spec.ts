@@ -22,7 +22,7 @@ import type { Page } from '@playwright/test';
 import { ENDING_SHOW } from '../../src/content/ending.ts';
 import { R_MAJOR, R_TUBE } from '../../src/sim/geom.ts';
 import { expect, layoutProblems, test } from './fixtures.ts';
-import { AT_THE_PASS, LATE, MATRIX, SCREENS, focusInView, fullHud, hudLook, hudWords, smallText, staged } from './layoutkit.ts';
+import { AT_THE_PASS, FULLEST, LATE, MATRIX, SCREENS, focusInView, fullHud, hudLook, hudWords, smallText, staged } from './layoutkit.ts';
 import { CELLS, FIXTURE_CELLS, MATRIX_LANGS, type Cell, type MatrixLang } from './matrixcells.ts';
 import { AXIS, PAD, plugInPad } from './pad.ts';
 import { LAST_ONE, PLUCK } from './stage.ts';
@@ -81,6 +81,9 @@ async function padTap(page: Page, button: number): Promise<void> {
   }
 }
 
+/** Cells with fewer than four texts of their own. */
+const FEW_WORDS: ReadonlySet<string> = new Set(['clockin', 'prompt', 'title-dialog']);
+
 class Matrix {
   readonly taken: Taken;
   readonly page: Page;
@@ -102,9 +105,15 @@ class Matrix {
     const t1 = Date.now();
     const problems = [...(await layoutProblems(page)), ...small.problems];
     const t2 = Date.now();
-    // nothing seen: the cell is not up (the click-to-resume prompt is one button)
-    if (small.seen < 1) problems.push(`only ${small.seen} texts seen in ${c.root}: the cell is not up`);
-    if (c.group === 'hud') problems.push(...(await hudLook(page)).problems);
+    // hardly anything seen: the cell is not up (the click-to-resume prompt is one button, a dialog a line and two)
+    const least = FEW_WORDS.has(name) ? 1 : 4;
+    if (small.seen < least) problems.push(`only ${small.seen} texts seen in ${c.root}: the cell is not up`);
+    if (c.group === 'hud') {
+      const look = await hudLook(page);
+      problems.push(...look.problems);
+      const pieces = Object.keys(look.boxes).length;
+      if (pieces < FULLEST) problems.push(`only ${pieces} pieces of the display seen: it is not at its fullest`);
+    }
     if (device === 'pad') problems.push(...(await focusInView(page)));
     const dir = `${OUT}/${size}/${lang}-${device}`;
     mkdirSync(dir, { recursive: true });

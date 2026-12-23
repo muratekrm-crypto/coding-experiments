@@ -463,7 +463,7 @@ export class CatalogScreen {
   frame(dt: number): void {
     this.clock += dt;
     const sim = this.host.sim();
-    for (const [b, tab] of this.tabs) tab.classList.toggle('blink', this.branchBlinks(sim, b));
+    for (const b of BRANCHES) this.tabs.get(b)!.classList.toggle('blink', this.branchBlinks(sim, b));
     if (!this.isOpen) return;
 
     if (this.hold) {

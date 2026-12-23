@@ -1,14 +1,15 @@
-// Text sizes and text scale on every screen (job M6-9; docs/SPEC.md, "Eyes"). At 100% text scale body text
-// (D347: see BODY_TEXT in layoutkit.ts) is at least 16 CSS px and nothing is smaller than 12 px, at every
-// window size of the screenshot matrix (CMF-031). At 80%, 100% and 150% in 1280 x 800 and 1280 x 720 every
-// screen keeps inside the window, nothing overflows its box, nothing is shrunk to fit (body text at 16 px
+// Text scale on every screen (job M6-9; docs/SPEC.md, "Eyes"). At 80%, 100% and 150% in 1280 x 800 and 1280 x 720
+// body text (D347: see BODY_TEXT in layoutkit.ts) is at least 16 CSS px and nothing is smaller than 12 px, times the
+// text size, and every screen keeps inside the window, nothing overflows its box, nothing is shrunk to fit (body text at 16 px
 // times the text size), and what does not fit scrolls, its end in reach (CMF-030, CMF-032). In a window
-// smaller than the design the screens scroll by the wheel and by the keyboard (CMF-032).
+// smaller than the design the screens scroll by the wheel and by the keyboard (CMF-032). The same text sizes at 100%
+// at every window size of the screenshot matrix (CMF-031) are matrix.spec.ts's, which measures every screen there in
+// three languages (job M7-10: the six English tests here that did it again took 23 worker-minutes).
 
 import { mkdirSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { expect, layoutProblems, test } from './fixtures.ts';
-import { AT_THE_PASS, MATRIX, SCREENS, openAway, openEnding, openScreen, openTitle, reach, settle, smallText, staged } from './layoutkit.ts';
+import { AT_THE_PASS, SCREENS, openAway, openEnding, openScreen, openTitle, reach, settle, smallText, staged } from './layoutkit.ts';
 
 const OUT = 'artifacts/layout';
 const SHOTS = !!process.env.HTS_LAYOUT_SHOTS;
@@ -78,20 +79,6 @@ function allSeen(pass: Pass): void {
   for (const n of names) expect(pass.seen[n][0], `texts seen on ${n}`).toBeGreaterThan(3);
   expect(Object.values(pass.seen).reduce((a, [, b]) => a + b, 0), 'body texts seen').toBeGreaterThan(40);
 }
-
-test.describe('the smallest text: body text 16 px, nothing under 12 px, at 100% (CMF-031)', () => {
-  for (const [w, h] of MATRIX) {
-    test(`every screen at ${w} x ${h}`, async ({ page }) => {
-      // the largest windows draw slowly in software: four minutes at 3440 x 1440 with the other worker busy, and
-      // 5.0 minutes of its 8 in the M6 exit's first verify (2026-12-22): about twice that (D438)
-      test.setTimeout(600_000);
-      await page.setViewportSize({ width: w, height: h });
-      const pass = await everyScreen(page, 100, false);
-      expect(pass.problems).toEqual({});
-      allSeen(pass);
-    });
-  }
-});
 
 test.describe('every screen at each text size: it reflows or scrolls, nothing shrinks (CMF-030, CMF-032)', () => {
   for (const [w, h] of [[1280, 800], [1280, 720]] as const)

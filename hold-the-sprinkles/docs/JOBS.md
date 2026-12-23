@@ -365,21 +365,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   Note from M7-2: a save carries an optional `order` outside the checksums, and Continue and a slot's copies
   sort by it, never by the stamp (D392, D393).
 - **M7-10** Hot paths: no allocation per frame, no cost that grows with lifetime totals; Node and browser
-  hashes on the final build. Note from M6-19: a whole fill of the far field's pieces texture takes 0.33 to
-  0.42 s on the main thread, when a world loads and when the colour-blind option is turned on or off (D362);
-  fills as cells change go by blocks. Note from M6-24: while the pad is in use, `keepFocus`
-  (`src/ui/focusnav.ts`, D379) reads the open screen's controls every display frame. Note from M6-15:
-  `textsize.spec.ts`'s six English 'every screen at W x H' tests (about 23 worker-minutes) and
-  `hudlayout.spec.ts`'s six English tests check what the matrix checks in three languages (D389): weigh them
-  with the suite's time. Note from M6-21: a late-game frame cost nothing measurable with the table's sights
-  (the renderer's median 1.2 ms against 1.8 ms before, 51 draw calls against 49, on a loaded machine); the
-  stragglers are found by a per-tile lookup with a queue of 4,096 tiles. Note from M7-7: the performance
-  overlay writes each frame's script time, the rules' time a tick and the live instances on `.hud-perf` as
-  `data-*` attributes (`scriptMs`, `tickMs`, `instances`, `pieces`), readable without test hooks (D414); the
-  run log costs about 0.2 µs a tick (D416). Note from M6-16: every effects pool counts the pieces it cuts
-  short and the spray it does not draw (`cut`, `full`) in every build, increments only, and `saw()`
-  (`src/platform/sights.ts`) does nothing in the production build (D423, D425). Note from M7-11: TECH-010's
-  evidence still says that the replay of a command log joins when the catalog's commands exist (M2).
+  hashes on the final build; the far field's whole fill, `keepFocus` and the layout tests that repeated the
+  matrix weighed. *Ran 2026-12-22, merged* (job M7-10; D457 to D461).
 - **M7-11** The ledger complete: every row done with evidence, or cut with a reason. Notes from M6-25a:
   LOOP-001's evidence ends "buying comes with the catalog in M2", which is stale (`toy.lock.spec.ts`' first
   minutes buy from the Supply Locker, @check); CREW-009 is done if "each crew source" means each kind (the
@@ -499,7 +486,11 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
   browser step on two workers. Note from D454: a build that warns fails, and Vite's notice about a large
   file is set to 4,500 kB before gzip; the brief's 1.5 MB after gzip (TECH-052; 489 kB on 2026-12-22) needs
   its own test. Note from M7-11: TECH-043's evidence still says that the fan and the swarm are not in the
-  timed tick.
+  timed tick. Notes from M7-10 (D457, D458): `tests/e2e/allocation.ts` puts a late shift on screen and gives
+  a frame's work in ms, its draw calls and its bytes by function, painting left out (`stand`, `playOn`,
+  `allocated`); `tests/budgets/flat.test.ts` times a tick at half an hour and at four hours; its own times
+  were taken with other jobs running, so take them again on a quiet machine. In software drawing the page
+  has one task of 7 to 8 s before the title, probably the shaders' compiling: look at it with TECH-053.
 - **M7-13** The known-failure sweep: mechanics left out, data nothing reads, features that break in
   combination, regressions, input lost at pointer-lock changes, layouts, real clicks against direct calls.
   Note from D371: a test that averages what the world draws over a band of the screen hides the heads-up
@@ -625,8 +616,8 @@ IDs say where a job belongs: `M5` the M5 exit, `LG` the late-game bands (D190), 
    M6's exit was met on 2026-12-22 (D440).
 4. M7, two at a time where their files differ (D340): LG-10 (with the late bands of D190), M7-5 and M7-19 in
    one slot, and after them M7-11, which writes only proposals for the ledger and so runs beside any job,
-   and M7-13; M7-1, M7-16, M7-15, M7-17, M7-18, M7-8 and M7-10 in the other; then LG-11 (the late prices,
-   D456) and M7-12, which uses what M7-10 builds; then M7-4b; then M7-14 (the final review) with its
+   and M7-13; M7-1, M7-16, M7-15, M7-17, M7-18, M7-8 and M7-10 in the other, and after them LG-11 (the late
+   prices, D456) and M7-12, which uses what M7-10 builds; then M7-4b; then M7-14 (the final review) with its
    findings fixed; last M7-6 (`npm ci && npm run verify` from a clean clone, and the final report) and the
    demo. M7-2, M7-9, M7-3, M7-7 and M7-4a ran before the M6 exit (D391).
 5. Stretch goals S-1 to S-4, only after every check passes.

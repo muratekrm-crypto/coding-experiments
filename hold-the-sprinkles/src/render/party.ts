@@ -46,6 +46,7 @@ const BRASS_DARK = '#8A6A32';
 
 /** The decorations, by id (content/party.ts). */
 const DECO = (id: string): number => PARTY.findIndex((p) => p.id === id);
+const CONFETTI = DECO('confetti');
 
 /**
  * The gantry across the middle of the Pass, over the way to the bell, that the bunting is strung along and
@@ -459,7 +460,8 @@ export class PartyView {
   private readonly canvas: HTMLCanvasElement;
   private readonly texture: CanvasTexture;
   private plates: Mesh | null = null;
-  private platesKey = '';
+  /** The plates are to be made again whatever they were made for (another shift). */
+  private platesOld = true;
   /** Each decoration's meshes, in the table's order. */
   private readonly deco: Mesh[][] = PARTY.map(() => []);
   private readonly ball: Mesh;
@@ -597,7 +599,7 @@ export class PartyView {
 
   /** A new world, or a shift loaded: the plates are rebuilt, the confetti waits for its bell. */
   reset(): void {
-    this.platesKey = '';
+    this.platesOld = true;
     this.confetti.reset();
     this.upFor = null;
   }
@@ -609,12 +611,15 @@ export class PartyView {
    */
   update(sim: Sim, ending: number, dt: number, reducedMotion: boolean): void {
     const s = sim.s;
-    let key = '';
+    let changed = this.platesOld;
     for (let i = 0; i < this.held.length; i++) {
-      this.held[i] = s.ach[i] !== 0;
-      key += this.held[i] ? '1' : '0';
+      const on = s.ach[i] !== 0;
+      if (this.held[i] !== on) {
+        this.held[i] = on;
+        changed = true;
+      }
     }
-    if (key !== this.platesKey) this.rebuildPlates(key);
+    if (changed) this.rebuildPlates();
     for (let i = 0; i < this.deco.length; i++) for (const m of this.deco[i]) m.visible = i < s.party;
     // a decoration that goes up on this shift (not those up already when it was first drawn)
     if (sim === this.upFor && s.party > this.up) saw('decoration', s.party - this.up);
@@ -625,8 +630,7 @@ export class PartyView {
       this.placeBall();
     }
     // confetti is for the ending: none before the bell, and only if it was up to throw
-    const confetti = DECO('confetti');
-    const show = confetti >= 0 && s.party > confetti && ending >= 0;
+    const show = CONFETTI >= 0 && s.party > CONFETTI && ending >= 0;
     this.confetti.mesh.visible = show;
     if (show) this.confetti.set(reducedMotion || !Number.isFinite(ending) ? Infinity : ending - CONFETTI_START);
   }
@@ -656,8 +660,8 @@ export class PartyView {
     this.ball.matrixWorld.copy(this.ball.matrix);
   }
 
-  private rebuildPlates(key: string): void {
-    this.platesKey = key;
+  private rebuildPlates(): void {
+    this.platesOld = false;
     if (this.plates) {
       this.group.remove(this.plates);
       this.plates.geometry.dispose();
