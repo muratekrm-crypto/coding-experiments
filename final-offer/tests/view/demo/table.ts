@@ -38,7 +38,7 @@ const tableScene: SceneMaker = (context) => {
       root.addChild(back ? await photograph(back) : await still((query.get('day') ?? 'mon') as Lamp, { x: 766, mood: 'tempted' }))
       const front = root.addChild(new Container())
 
-      const tag = createPriceTag(context, { reached: (favours) => log.push(`reached ${favours}`) })
+      const tag = createPriceTag(context, { reached: ({ favours, biscuits }) => log.push(`reached ${favours || -biscuits}`) })
       tag.view.position.set(640, -12)
       tag.set({ price: 90, worth: 90, rent: 900 })
       front.addChild(tag.view)

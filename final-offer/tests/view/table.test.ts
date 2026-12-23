@@ -8,9 +8,13 @@ describe('the ladder', () => {
     expect([0, 899, 900, 1799, 1800, 3600, 900 * 1024].map((price) => rungOf(price, 900).favours)).toEqual([0, 0, 1, 1, 2, 3, 11])
   })
 
+  it('costs a whole biscuit, half of one from half the rent on, then none', () => {
+    expect([0, 449, 450, 899, 900, 5000].map((price) => rungOf(price, 900).biscuits)).toEqual([1, 1, 0.5, 0.5, 0, 0])
+  })
+
   it('always has a next hook, and says how far it is', () => {
-    expect(rungOf(450, 900)).toEqual({ favours: 0, next: 900, climb: 0.5 })
-    expect(rungOf(1350, 900)).toEqual({ favours: 1, next: 1800, climb: 0.5 })
+    expect(rungOf(450, 900)).toEqual({ favours: 0, next: 900, climb: 0.5, biscuits: 0.5 })
+    expect(rungOf(1350, 900)).toEqual({ favours: 1, next: 1800, climb: 0.5, biscuits: 0 })
     for (let price = 1; price < 1e30; price *= 3.1) {
       const { next, climb } = rungOf(price, 900)
       expect(next).toBeGreaterThan(price)

@@ -25,6 +25,7 @@ const line = { x: 180, y: 430, width: 920, height: 80 }
 const parts = {
   up: () => strip('up', 'parts.tag.to(118)', { clip: top }),
   leap: () => strip('leap', 'parts.tag.to(360)', { clip: top }),
+  half: () => strip('half', 'parts.tag.to(520)', { before: 'parts.tag.set({ price: 360, worth: 90, rent: 900 })', clip: top }),
   rent: () => strip('rent', 'parts.tag.to(1030)', { before: 'parts.tag.set({ price: 780, worth: 90, rent: 900 })', clip: top }),
   jump: () => strip('jump', 'parts.tag.to(7600)', { before: 'parts.tag.set({ price: 780, worth: 90, rent: 900 })', clip: top, every: 50 }),
   down: () => strip('down', 'parts.tag.to(700)', { before: 'parts.tag.set({ price: 1100, worth: 90, rent: 900 })', clip: top }),
@@ -87,6 +88,7 @@ async function sheet(page, name, frames, columns, width) {
 async function prices() {
   await states('prices', top, 3, {
     'at the start': 'parts.tag.set({ price: 90, worth: 90, rent: 900 })',
+    'half the rent in reach': 'parts.tag.set({ price: 318, worth: 90, rent: 900 }); parts.tag.forecast({ price: 477 })',
     'a trick is asked for': 'parts.tag.set({ price: 684, worth: 90, rent: 900 }); parts.tag.forecast({ price: 744 })',
     'it would pay the rent': 'parts.tag.set({ price: 684, worth: 90, rent: 900 }); parts.tag.forecast({ price: 1026, home: true })',
     'rent paid': 'parts.tag.set({ price: 1376, worth: 90, rent: 900 })',

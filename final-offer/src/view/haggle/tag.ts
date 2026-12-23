@@ -4,11 +4,11 @@ import { tagSize } from '../../art/sets/table.ts'
 import { colours, hide, Label, type Motion } from '../engine/index.ts'
 import { Amount, money, moneyWords, times } from '../money.ts'
 import { blow, type Kit, type Point } from './kit.ts'
-import { createLadder } from './ladder.ts'
+import { createLadder, type Rung } from './ladder.ts'
 
 export interface PriceTagOptions {
-  /** A hook has been reached: 1 is the rent, 2 its double … */
-  reached?(favours: number): void
+  /** A rung of the ladder has been reached: half the rent, the rent, twice the rent … */
+  reached?(rung: Rung): void
 }
 
 export interface PriceTag {
@@ -44,7 +44,7 @@ export function createPriceTag(kit: Kit, { reached }: PriceTagOptions = {}): Pri
   const cord = new Graphics()
     .moveTo(0, -30).lineTo(0, cordLength).stroke({ width: 7, color: colours.ink, cap: 'round' })
     .moveTo(0, -30).lineTo(0, cordLength).stroke({ width: 3, color: '#d9a066', cap: 'round' })
-  const ladder = createLadder(kit, tagSize.width - 4, (favours) => reached?.(favours))
+  const ladder = createLadder(kit, tagSize.width - 4, (rung) => reached?.(rung))
   ladder.view.y = tagSize.height - 3
   const amount = new Amount({ look: 'price', size: 66, fill: '#fff3d6', outline: 5, room: 262 })
   /** Swells and drops without disturbing the size the number needs. */
@@ -185,7 +185,7 @@ function noteOf(price: number, worth: number, rent: number): string {
   const lines = [`It is worth ${moneyWords(worth)}, so this is ${times(price / worth)} times as much.`]
   if (rent) {
     lines.push(price < rent
-      ? `The landlord wants ${moneyWords(rent)}. ${moneyWords(rent - price)} more and it is paid.`
+      ? `The landlord wants ${moneyWords(rent)}. Sell for less, and he eats a biscuit; for half of it or more, only half a biscuit.`
       : `The rent of ${moneyWords(rent)} is paid. Every doubling hangs one more blue bead: that is a favour for you.`)
   }
   return lines.join('\n')
