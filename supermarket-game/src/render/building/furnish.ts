@@ -110,7 +110,7 @@ export function createFittings(solids: Solids, lines: Lines, doors: Doors): Fitt
       if (Math.abs(lamps - strength) > 0.004) {
         strength = lamps;
         for (const { solid, light } of shown.values()) if (light) solid.glow(lamps);
-        // Aunt Dot is at home: the window over the shop and the gap under her door say the same.
+        // Dot is at home: the window over the shop and the gap under her door say the same.
         doors.get('stairs_door')?.glow(lamps);
       }
     },

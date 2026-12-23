@@ -1,5 +1,5 @@
 /**
- * Our own house above the shop, up to the eaves: Aunt Dot's flat with its curtains, a band of stone under it, the drain
+ * Our own house above the shop, up to the eaves: Dot's flat with its curtains, a band of stone under it, the drain
  * pipe, and what forty winters by the sea have done to the plaster.
  */
 import type { Span } from '../../shared/grid';

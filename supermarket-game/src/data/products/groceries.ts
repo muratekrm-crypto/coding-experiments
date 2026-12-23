@@ -55,21 +55,21 @@ export const groceries: Product[] = [
     package: 'canister', size: '500 g', storage: 'shelf', carton: 9, cost: 45, price: 65, keeps: null,
   },
 
-  // G4 Pia's kitchen
+  // G4 Pia's stove
   {
-    id: 'ridolina_spaghetti', name: 'Spaghetti', brand: 'ridolina', line: 'pias_kitchen', group: 'pasta', tier: 'standard',
+    id: 'ridolina_spaghetti', name: 'Spaghetti', brand: 'ridolina', line: 'pias_stove', group: 'pasta', tier: 'standard',
     package: 'medium_box', size: '500 g', storage: 'shelf', carton: 12, cost: 55, price: 80, keeps: null,
   },
   {
-    id: 'ridolina_macaroni', name: 'Macaroni', brand: 'ridolina', line: 'pias_kitchen', group: 'pasta', tier: 'standard',
+    id: 'ridolina_macaroni', name: 'Macaroni', brand: 'ridolina', line: 'pias_stove', group: 'pasta', tier: 'standard',
     package: 'pillow_bag', size: '500 g', storage: 'shelf', carton: 8, cost: 55, price: 80, keeps: null,
   },
   {
-    id: 'ridolina_tomato_sauce', name: 'Tomato Sauce', brand: 'ridolina', line: 'pias_kitchen', group: 'sauces', tier: 'standard',
+    id: 'ridolina_tomato_sauce', name: 'Tomato Sauce', brand: 'ridolina', line: 'pias_stove', group: 'sauces', tier: 'standard',
     package: 'large_jar', size: '420 g', storage: 'shelf', carton: 12, cost: 90, price: 130, keeps: null,
   },
   {
-    id: 'ridolina_herb_sauce', name: 'Herb Sauce', brand: 'ridolina', line: 'pias_kitchen', group: 'sauces', tier: 'standard',
+    id: 'ridolina_herb_sauce', name: 'Herb Sauce', brand: 'ridolina', line: 'pias_stove', group: 'sauces', tier: 'standard',
     package: 'large_jar', size: '400 g', storage: 'shelf', carton: 12, cost: 100, price: 145, keeps: null,
   },
 
@@ -107,7 +107,7 @@ export const groceries: Product[] = [
 
   // G7 Breakfast
   {
-    id: 'lollops_corn_crunch', name: 'Corn Crunch', brand: 'lollops', line: 'breakfast', group: 'cereal', tier: 'standard',
+    id: 'lollops_corn_leaps', name: 'Corn Leaps', brand: 'lollops', line: 'breakfast', group: 'cereal', tier: 'standard',
     package: 'tall_box', size: '375 g', storage: 'shelf', carton: 6, cost: 100, price: 145, keeps: null,
   },
   {

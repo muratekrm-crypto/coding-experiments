@@ -131,7 +131,7 @@ describe('sweeping', () => {
 
   it('fills a whole slot into one tray, whatever stands on it', () => {
     const sim = shopWith({ furniture: [shelf()] });
-    for (const product of ['millrace_sugar', TEA, 'lollops_corn_crunch', 'perlman_milk_chocolate', 'dunkerby_shortbread_tin']) {
+    for (const product of ['millrace_sugar', TEA, 'lollops_corn_leaps', 'perlman_milk_chocolate', 'dunkerby_shortbread_tin']) {
       const { capacity } = slotPacking('wall_shelf', 0, product);
       must(sim, { type: 'slot.fill', slot: '3:0:0', product, count: capacity });
       expect(must(sim, { type: 'slot.sweep', slot: '3:0:0' }).count).toBe(capacity);

@@ -193,7 +193,7 @@ Steps can be bought in any order that keeps rooms connected. The table shows the
 
 **Threads between them** that writers must keep: Edda Lind has not spoken to Captain Moen since the lighthouse went dark. Lucien Marsh will not open the cinema until Ottoline Pryce buys a ticket. Teo steals from the shop before he works in it. Bo Strand is the one Bulkhead tries to hire. Commodore Thrupp writes a complaint every week and the last one is a thank-you. Vane grew up above a shop like this.
 
-**Not on the list:** Aunt Dot (upstairs), Cousin Bram (van), Captain Bulk (a mascot).
+**Not on the list:** Dot (upstairs), Cousin Bram (van), Captain Bulk (a mascot).
 
 ## D. Passers-by: 12 kinds
 
@@ -222,10 +222,10 @@ Fifty product groups: tinned vegetables, tinned fish, soups, pasta, rice and gra
 | G1 Garden tins, *start* | garden peas, sweetcorn, chopped tomatoes, butter beans (Vob) | 4 |
 | G2 The cupboard, *start* | breakfast tea (Fennimore), butter biscuits (Dunkerby), sugar (Millrace), plum jam (Bramble End) | 4 |
 | G3 Baking | plain flour, rolled oats, baking powder, sea salt (Millrace) | 4 |
-| G4 Pia's kitchen | spaghetti, macaroni, tomato sauce, herb sauce (Ridolina) | 4 |
+| G4 Pia's stove | spaghetti, macaroni, tomato sauce, herb sauce (Ridolina) | 4 |
 | G5 From the sea | sardines in oil, mackerel in tomato, tuna chunks (Tidewell) | 3 |
 | G6 Soups and sauces | tomato soup, pea soup, brown sauce, mustard (Ladle & Co) | 4 |
-| G7 Breakfast | corn crunch, puffed wheat (Lollop's), honey, marmalade (Bramble End), ground coffee, drinking cocoa (Brasko) | 6 |
+| G7 Breakfast | corn leaps, puffed wheat (Lollop's), honey, marmalade (Bramble End), ground coffee, drinking cocoa (Brasko) | 6 |
 | G8 Fine pantry | olive oil, wine vinegar (Olio Fronda), long-grain rice (Millrace), smoked tea, green tea (Fennimore) | 5 |
 | **Dairy** | | **16** |
 | D1 Every morning | whole milk, skimmed milk, salted butter, cream (Dunmere), eggs (Pecklow Farm) | 5 |
@@ -383,7 +383,7 @@ Bulkhead's own goods (seen in flyers and other people's bags): grey-blue and yel
 | 5 | Orange Lamps | Marisol Quay | soft soul, electric piano | day, late |
 | 6 | Bus at 9.30 | The Timetables | funk clavinet | day, busy |
 | 7 | Herring in Love | Captain's Quartet | sea waltz, accordion | day, rain |
-| 8 | Sixty Buns | The Oven Mitts | quick step, clarinet | rush |
+| 8 | Sixty Buns | The Draining Boards | quick step, clarinet | rush |
 | 9 | Before Opening | solo electric piano | slow, sparse | morning |
 | 10 | Cash Up | double bass and brushes | slow swing | evening |
 | 11 | Regatta | Harbour Brass | brass and drums | festivals, spring and summer |

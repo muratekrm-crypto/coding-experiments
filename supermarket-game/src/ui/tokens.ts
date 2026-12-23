@@ -29,7 +29,7 @@ export const FACES = {
   read: "'Schibsted Grotesk', 'Schibsted Stand-in', sans-serif",
   /** What machines print. */
   machine: "'Courier Prime', 'Courier Stand-in', monospace",
-  /** Aunt Dot's hand, and only hers. */
+  /** Dot's hand, and only hers. */
   dot: "'Covered By Your Grace', 'Grace Stand-in', cursive",
 } as const;
 export type Face = keyof typeof FACES;

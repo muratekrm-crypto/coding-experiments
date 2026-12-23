@@ -83,7 +83,7 @@ Their place opens with its lamp (`content.md` H). Their own fifth stamp brings a
 *Asks* twenty apples for Monday morning.
 
 **`voss` Ragna Voss, 47, she.** Teal and pine. Shoulders like a wardrobe, boiler suit tied at the waist, wood shavings in short fair hair, arms like oars. *Moves* wide and careful, as if everything were porcelain. *Voice* deep, short. *Pays* with notes. *Comes* 12:05, for the whole yard. *Buys* bread, tins, matches, by the armful. **Joy** `width(1.5)`. **Grudge** glass at elbow height.
-*1* Something has been lying on the slip under a sheet for six years. *3* It is the lighthouse tender. The council stopped paying when the light went out. *5* She is afloat, and called *Dorothea*: your aunt gave the nails on the slate, year after year. *After* tar on her hands and a grin.
+*1* Something has been lying on the slip under a sheet for six years. *3* It is the lighthouse tender. The council stopped paying when the light went out. *5* She is afloat, and called *Dorothea*: Dot gave the nails on the slate, year after year. *After* tar on her hands and a grin.
 *Asks* soup for twelve, Thursday noon.
 
 **`marsh` Lucien Marsh, 66, he.** Ink and berry. Thin, polo neck, a scarf down to the knees, tinted glasses, a film tin under the arm. *Moves* like a slow travelling shot. *Voice* deep, with pauses. *Pays* with one large note, for the effect. *Comes* never before five. *Buys* popcorn, liquorice, candles. **Joy** one display lit and the rest a little darker. **Grudge** flat bright light everywhere.

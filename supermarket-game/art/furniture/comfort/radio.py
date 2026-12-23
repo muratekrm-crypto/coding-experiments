@@ -1,4 +1,4 @@
-"""Dot's radio, a Sanderling. It has stood next to the till since the year they put the orange lamps up and has never been off for a whole day.
+"""Dot's radio, a Whimbrel. It has stood next to the till since the year they put the orange lamps up and has never been off for a whole day.
 
 Moving parts: `pointer` (0 to 270 degrees over the dial), `tune` (the big knob, turns with it), `volume` (0 to 270), `keys_on` (pressed: 4 mm).
 Socket `speaker`: where the sound comes out. The dial glows with the piece. Dot marked the one station that matters with a corner of a paper bag.
@@ -132,7 +132,7 @@ def _keys(p, y, cream):
         m = p.moving(name, (x, y - 0.006, z), (0, 1, 0), (0, 0.004), kind="slide")
         m.add(block((x - 0.0095, x + 0.0095), (y - 0.0075, y + 0.001), (z - 0.0065, z + 0.0065), mat, bevel=0.0022, edges="front", hide="back", name=name))
     if p.near:
-        p.add(letters("Sanderling", 0.0320, z + 0.0015, y - 0.0021, 0.0118, cream, face="caprasimo", fine=0.03))
+        p.add(letters("Whimbrel", 0.0320, z + 0.0015, y - 0.0021, 0.0118, cream, face="caprasimo", fine=0.03))
 
 
 def _top(p, cream, orange):
@@ -170,5 +170,5 @@ def _back(p, cream, orange):
         z = 0.080 + 0.0125 * k
         half = 0.086 - 0.0045 * abs(k - 2.5) ** 1.5
         p.add(plate(rect((-half, half), (z - 0.0026, z + 0.0026), 0.0025, 2), 0.0004, "y", y, "enamel_ink", hide=("front",), name="slot"))
-    p.add([q.turn("z", 180) for q in nameplate("SANDERLING", (0, -(y + 0.0002), 0.050), 0.088, 0.026, cream, "enamel_ink", text_height=0.0088, thick=0.0012, line="keep dry   keep on", screws_mat=None)])
+    p.add([q.turn("z", 180) for q in nameplate("WHIMBREL", (0, -(y + 0.0002), 0.050), 0.088, 0.026, cream, "enamel_ink", text_height=0.0088, thick=0.0012, line="keep dry   keep on", screws_mat=None)])
     p.add(screws([(sx * 0.114, y, z) for sx in (-1, 1) for z in (0.050, 0.146)], "back", 0.0040, "chrome"))

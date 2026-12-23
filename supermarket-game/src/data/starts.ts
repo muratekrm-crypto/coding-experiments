@@ -146,8 +146,8 @@ export const week2: ShopStart = {
     {
       kind: 'wall_shelf', x: 2.5, z: -5.75,
       goods: {
-        '0:0': ['lollops_puffed_wheat', 5, 2], '0:1': ['lollops_corn_crunch', 8, 2],
-        '1:0': ['lollops_corn_crunch', 9, 1], '1:1': ['lollops_puffed_wheat', 7, 2],
+        '0:0': ['lollops_puffed_wheat', 5, 2], '0:1': ['lollops_corn_leaps', 8, 2],
+        '1:0': ['lollops_corn_leaps', 9, 1], '1:1': ['lollops_puffed_wheat', 7, 2],
         '2:0': ['brasko_ground_coffee', 13], '2:1': ['brasko_ground_coffee', 13],
         '3:0': ['brasko_drinking_cocoa', 16, 4], '3:1': ['brasko_drinking_cocoa', 4, 7],
         '4:0': ['millrace_rolled_oats', 7, 3], '4:1': ['millrace_rolled_oats', 10],
@@ -253,7 +253,7 @@ export const week2: ShopStart = {
     {
       kind: 'low_aisle_shelf', x: 4, z: -1.5, rot: 1,
       goods: {
-        '0:0': ['lollops_corn_crunch', 5], '0:1': ['lollops_corn_crunch', 8, 2],
+        '0:0': ['lollops_corn_leaps', 5], '0:1': ['lollops_corn_leaps', 8, 2],
         '1:0': ['lollops_puffed_wheat', 4], '1:1': ['lollops_puffed_wheat', 5, 1],
         '2:0': ['brasko_drinking_cocoa', 8, 4], '2:1': ['brasko_ground_coffee', 13, 5],
         '3:0': ['bramble_end_plum_jam', 26, 10], '3:1': ['bramble_end_plum_jam', 30, 10],
@@ -291,7 +291,7 @@ export const week2: ShopStart = {
     { product: 'brasko_ground_coffee', rack: 18, level: 1, index: 0 },
     { product: 'fennimore_breakfast_tea', rack: 18, level: 2, index: 1 },
     { product: 'dunkerby_jam_rings', x: 0.6, z: -7, heading: 0.1 },
-    { product: 'lollops_corn_crunch', x: 1.4, z: -7, heading: -0.05 },
+    { product: 'lollops_corn_leaps', x: 1.4, z: -7, heading: -0.05 },
     { product: 'dunkerby_shortbread_tin', x: 1.4, z: -7, y: 0.322, heading: 0.06, count: 3, open: true },
     { product: 'lollops_puffed_wheat', x: 5.2, z: 1.1 },
     { product: 'perlman_milk_chocolate', x: 5.2, z: 1.1, y: 0.322, heading: 0.1 },

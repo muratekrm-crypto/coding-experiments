@@ -48,7 +48,7 @@ const chances: Chance[] = [
   },
   {
     name: 'upstairs',
-    // Aunt Dot, in slippers. In a busy shop nobody looks up.
+    // Dot, in slippers. In a busy shop nobody looks up.
     every: (ctx) => (isCalm(ctx) ? (isMorning(ctx) || isEvening(ctx) ? [45, 120] : [110, 300]) : null),
     play(_, random) {
       const steps = 4 + Math.floor(random() * 5);

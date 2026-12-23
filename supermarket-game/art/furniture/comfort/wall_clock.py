@@ -9,7 +9,7 @@ DEEP = 0.092
 @piece("wall_clock", group="furniture", spec="furniture/comfort:wall_clock", size=(0.40, 0.40, DEEP), tris=(2600, 460), stands="hung", loops=0.2)
 def wall_clock(p):
     """Moving parts `hour`, `minute` and `second` turn clockwise, seen from the front, by the angle given; at 0 they point to twelve.
-    The maker is Sanderling, who is known for tills. It was always right, says Dot, except in the winter of the long ice."""
+    The maker is Whimbrel, who is known for tills. It was always right, says Dot, except in the winter of the long ice."""
     f = p.near
     back, r = p.d.wall, 0.200
     y0, face, z = back - DEEP, back - DEEP + 0.034, r
@@ -40,7 +40,7 @@ def wall_clock(p):
         c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
         p.add(decal([(u * c + v * s, e, z - u * s + v * c) for u, v in q], "front", ink, name="mark"))
     if f:
-        p.add(letters("SANDERLING", 0, z + 0.052, face, 0.0078, ink, face="grotesk", fine=0.06), letters("Ternsea", 0, z - 0.056, face, 0.0062, "enamel_tomato", face="caprasimo", fine=0.08))
+        p.add(letters("WHIMBREL", 0, z + 0.052, face, 0.0078, ink, face="grotesk", fine=0.06), letters("Ternsea", 0, z - 0.056, face, 0.0062, "enamel_tomato", face="caprasimo", fine=0.08))
         # the hole for the key, with a worn rim: every Monday for thirty years
         p.add(turned([(0, DEEP - 0.0336), (0.0078, DEEP - 0.0336), (0.0062, DEEP - 0.0326), (0.0048, DEEP - 0.0333), (0, DEEP - 0.0332)], 10, "brass", mats=[None, None, None, None], name="keyhole").at(0.042, 0, -0.030),
               decal([(0.0385, face - 0.0012, z - 0.0325), (0.0455, face - 0.0012, z - 0.0325), (0.0455, face - 0.0012, z - 0.0275), (0.0385, face - 0.0012, z - 0.0275)], "front", ink, dim=0.3, name="keyhole"))

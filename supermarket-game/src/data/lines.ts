@@ -8,7 +8,7 @@ export const lines: Line[] = [
   { id: 'soups_and_sauces', name: 'Soups and sauces', department: 'groceries', fee: 1500, from: 6 },
   { id: 'from_the_sea', name: 'From the sea', department: 'groceries', fee: 1500, from: 8 },
   { id: 'breakfast', name: 'Breakfast', department: 'groceries', fee: 2500, from: 9 },
-  { id: 'pias_kitchen', name: "Pia's kitchen", department: 'groceries', fee: 2500, from: 22 },
+  { id: 'pias_stove', name: "Pia's stove", department: 'groceries', fee: 2500, from: 22 },
   { id: 'fine_pantry', name: 'Fine pantry', department: 'groceries', fee: 4000, from: 36 },
 
   { id: 'bars', name: 'Bars', department: 'sweets', fee: 2000, from: 10 },

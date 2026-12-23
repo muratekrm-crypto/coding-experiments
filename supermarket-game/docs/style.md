@@ -95,7 +95,7 @@ All colours come from these 34 inks. Tints and shades come from light, not from 
   - *Caprasimo:* titles, big numbers, prices, stamps. The voice of the shop.
   - *Schibsted Grotesk* (400 to 800): everything one reads. Tabular figures wherever numbers stand below each other.
   - *Courier Prime:* what machines print: receipts, day sheet, ledger, the Curlew's codes.
-  - *Covered By Your Grace:* Aunt Dot's hand, and only hers.
+  - *Covered By Your Grace:* Dot's hand, and only hers.
   - The florin sign is our own drawing and looks the same in every type.
 - **Size:** body text never under 15 px at 1080p; everything scales with the text-size option from 100 to 150 %.
 - **Rules and rhythm:** 4 px grid, thin ink rules (1 to 2 px) instead of boxes, left-aligned text, generous margins, one strong element per screen.

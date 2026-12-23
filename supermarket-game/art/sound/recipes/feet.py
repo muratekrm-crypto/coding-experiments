@@ -138,7 +138,7 @@ def cane(rng, i):
 
 @sound("upstairs", "people", variants=6, level=-32, tail=0.05)
 def upstairs(rng, i):
-    """Aunt Dot walks over the ceiling in felt slippers: joists and plaster, no shoe at all. Now and then a board of hers."""
+    """Dot walks over the ceiling in felt slippers: joists and plaster, no shoe at all. Now and then a board of hers."""
     joists = body(rng, (1, 1.35, 1.8, 2.4, 3.1, 4.2, 5.6), rng.uniform(74, 88), 0.17, -3.5, 0.5, 0.05)
     # Small loudspeakers have nothing down there; the plaster carries it.
     plaster = body(rng, (1, 1.5, 2.2, 3.1), rng.uniform(215, 260), 0.07, -4, 0.5, 0.05)

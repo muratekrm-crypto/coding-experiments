@@ -138,7 +138,7 @@ export function OrderPage({ ui, close, lines = LINES }: ScreenView & { ui: Ui; l
   };
 
   return (
-    <Curlew tabs={CURLEW_TABS} now="orders" onChoose={() => ui.slip('Only the orders are filled in here.')} onLeave={close} status="MONDAY 17:42 · TILL CLOSED" imprint="Harbour Wholesale, Quay 3, Ternsea. Order form 12">
+    <Curlew tabs={CURLEW_TABS} now="orders" onChoose={() => ui.slip('Only the orders are filled in here.')} onLeave={close} status="MONDAY 17:42 · TILL CLOSED" imprint="Ternsea Wholesale, Quay 3, Ternsea. Order form 12">
       <div class="order">
         <header class="order-head">
           <h1 class="t-head">Order for Tuesday</h1>

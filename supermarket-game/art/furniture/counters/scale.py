@@ -1,4 +1,4 @@
-"""The scale: a brass pan, and a fan with a needle that everybody can read. Dunlin, up to 3 kg.
+"""The scale: a brass pan, and a fan with a needle that everybody can read. Dotterel, up to 3 kg.
 
 Built in its own coordinates, the fan to -y. Moving part `needle`: 40 degrees for a kilo, 0 to 120.
 """
@@ -22,7 +22,7 @@ def scale(s):
         for x in (-1, 1):
             for y in (-0.095, 0.10):
                 s.add(shell([(0.014, 0), (0.014, 0.011)], 8, "rubber", at=(x * 0.10, y, 0), name="scale_foot"))
-        s.add([q for q in nameplate("DUNLIN", (0, -0.1214, 0.0495), 0.076, 0.0185, "brass", "enamel_ink", text_height=0.0085, thick=0.0012, fine=0.05, border=False, screws_mat=None)])
+        s.add([q for q in nameplate("DOTTEREL", (0, -0.1214, 0.0495), 0.076, 0.0185, "brass", "enamel_ink", text_height=0.0085, thick=0.0012, fine=0.05, border=False, screws_mat=None)])
     # stem and pan
     s.add(shell([(0.020, 0.072), (0.017, 0.080), (0.017, 0.104)], 12, "chrome", at=(0, -0.022, 0), ranks=[0, 1], name="stem"))
     if not s.near:

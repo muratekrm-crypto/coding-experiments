@@ -1,4 +1,4 @@
-"""Aunt Dot's geraniums, on the sill of the flat. She waters them at noon, and whoever stands below the window then knows it."""
+"""Dot's geraniums, on the sill of the flat. She waters them at noon, and whoever stands below the window then knows it."""
 import random
 
 from furniture.common import *

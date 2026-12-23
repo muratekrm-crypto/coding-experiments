@@ -1,6 +1,6 @@
 # Small Change: game design
 
-> You inherit a shut corner shop in a harbour town that has gone quiet. You win it back one neighbour at a time, by arranging a shop that people actually *see*.
+> You are handed the key to a shut corner shop in a harbour town that has gone quiet. You win it back one neighbour at a time, by arranging a shop that people actually *see*.
 
 Companion documents: `content.md` (calendar, cast, catalogue, furniture, events), `style.md` (look, interface, text and sound rules), `architecture.md` (code), `plan.md` (tasks). If two documents disagree, this one wins; fix the other.
 
@@ -8,7 +8,7 @@ Companion documents: `content.md` (calendar, cast, catalogue, furniture, events)
 
 **Genre.** First-person shop management, single player, desktop browser.
 
-**Why the name.** Coins across the counter. A town that changes a little every day. And above all the way the game is played: *change one small thing, watch what people do, read the effect in the evening, try the next.*
+**Why the name.** Coins across the counter, and the child who once counted them there (chapter 1). A town that changes a little every day. And above all the way the game is played: *change one small thing, watch what people do, read the effect in the evening, try the next.* Small games of the same name exist (`names.md`); where ours has to be told apart it is called *Small Change: A Shop on Lantern Street*.
 
 **Pillars.** Every feature must serve at least one; anything that fights one is cut.
 
@@ -38,9 +38,9 @@ Companion documents: `content.md` (calendar, cast, catalogue, furniture, events)
 
 **Ternsea** is an invented harbour town in an invented country, in a long 1970s that never quite ended: enamel signs, terrazzo, orange lamps, chunky machines, a radio on the shelf, sea light in everything. The currency is the **florin** (ƒ) with 100 cents; every price is a multiple of 5 cents.
 
-A year ago **Bulkhead**, a windowless hypermarket on the ring road, opened with the slogan *EVERYTHING. CHEAPER. BYE.* and a mascot called Captain Bulk, a riveted porthole with a smile. Lantern Street, the old shopping street down to the harbour, went dark: ten street lamps, one of them still lit, the one outside your great-aunt's shop.
+A year ago **Bulkhead**, a windowless hypermarket on the ring road, opened with the slogan *EVERYTHING. CHEAPER. BYE.* and a mascot called Captain Bulk, a riveted porthole with a smile. Lantern Street, the old shopping street down to the harbour, went dark: ten street lamps, one of them still lit, the one outside Dot's shop.
 
-**Aunt Dot** (Dorothea Quill) ran it for 41 years. She has moved upstairs "for her knees" and hands you the key. She teaches by sticking short handwritten notes on things and by banging on the ceiling with a broom. She never explains twice.
+**Dot** (Dorothea Quill) ran it for 41 years. You are no relation: you are the child who stood on a crate behind her counter on Saturdays and counted the small change into people's hands. Now you are grown up, and she has moved upstairs "for her knees" and hands you the key. She teaches by sticking short handwritten notes on things and by banging on the ceiling with a broom. She never explains twice. The older regulars still remember how well you counted.
 
 **The arc** is one year of four seasons with 14 days each. Lamps come back on as people start to trust the shop. Bulkhead notices: first flyers, then a free shuttle bus, a buy-out offer, a price war. Its regional director, **Cordelia Vane**, starts as the face of the enemy, comes in once for tea, and comes back for the tea. On Midwinter night the last lamp to be relit is the lighthouse. Then Vane puts her badge on the counter and asks whether you need a manager. She is the last unlock.
 
@@ -215,7 +215,7 @@ Every department brings **its own way of working**, never only more of the same:
 | Flowers and seasonal | 10 | gifts, watering, goods that must go before the date |
 | Imports | 6 | rare arrivals by ferry, high margins |
 
-**Own label (Lantern).** Late in the game a printing press arrives. The player designs the label (shape, pattern, picture, colours, type, name) for up to 12 basics, sees it on the shelf at once, and earns the margin a brand would take, as long as people trust the shop.
+**Own label (Lantern Street).** Late in the game a printing press arrives. The player designs the label (shape, pattern, picture, colours, type, name) for up to 12 basics, sees it on the shelf at once, and earns the margin a brand would take, as long as people trust the shop.
 
 ## 9. Economy and risk
 

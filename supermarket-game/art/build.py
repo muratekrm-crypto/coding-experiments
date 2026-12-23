@@ -253,8 +253,11 @@ def main():
     if letters.is_file() and not o.pictures_only and (not o.names or "letters" in o.names):
         CACHE.mkdir(parents=True, exist_ok=True)
         PACKS.mkdir(parents=True, exist_ok=True)
+        before = list(sys.path)
         sys.path.insert(0, str(ART))
         print(_module(letters, "art_letters").build(PACKS, CACHE, o.force))
+        # Blender puts the folder of its own scripts in front. The workers begin with our path, and would take it for Blender.
+        sys.path[:] = before
         o.names = [n for n in o.names if n != "letters"] if o.names else o.names
         if not o.names and "letters" in sys.argv:
             return 0

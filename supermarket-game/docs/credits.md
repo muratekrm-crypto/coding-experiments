@@ -25,7 +25,7 @@ All under the SIL Open Font License 1.1, from the Fontsource packages (`@fontsou
 | Caprasimo | titles, prices |
 | Schibsted Grotesk | interface |
 | Courier Prime | receipts, ledger, codes |
-| Covered By Your Grace | Aunt Dot's notes |
+| Covered By Your Grace | Dot's notes |
 | Londrina Solid, Barlow Condensed | labels of Vob; small print of Vob and Tidewell |
 | DM Serif Display | labels of Fennimore |
 | Anton | labels of Tidewell |

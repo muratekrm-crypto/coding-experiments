@@ -29,7 +29,7 @@ const FIRST = 90_000;
 const LOOKS = ['fenwick', 'halloran'];
 /** Shopping of all sizes. */
 const GOODS = [
-  'lollops_corn_crunch', 'vob_garden_peas', 'olio_fronda_olive_oil', 'perlman_milk_chocolate', 'bramble_end_honey', 'fennimore_breakfast_tea',
+  'lollops_corn_leaps', 'vob_garden_peas', 'olio_fronda_olive_oil', 'perlman_milk_chocolate', 'bramble_end_honey', 'fennimore_breakfast_tea',
   'tidewell_sardines_in_oil', 'millrace_sugar', 'ridolina_macaroni',
 ];
 const unit = (number: number): Unit => ({ product: GOODS[number % GOODS.length] as string, best: null, sticker: null, slot: null });

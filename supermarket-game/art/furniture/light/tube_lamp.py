@@ -37,11 +37,11 @@ def tube_lamp(p):
             else:
                 p.add(block((-0.022, 0.022), (-0.016, 0.016), (z - 0.018, z + 0.026), "plastic_milk", name="holder").at(s * 0.612, y, 0))
     if f:
-        p.add(shell([(0, 0.0), (0.0095, 0.0), (0.0095, 0.024)], 10, "plastic_milk", ranks=[1, 1], name="starter").at(0.500, 0, shoulder - 0.026))
+        p.add(shell([(0, 0.0), (0.0095, 0.0), (0.0095, 0.024)], 8, "plastic_milk", ranks=[1, 1], name="starter").at(0.500, 0, shoulder - 0.026))
         p.add(screws([(x, -0.0345, shoulder + 0.018) for x in (-0.40, 0.40)], "front", 0.0042, "steel"))
         for x in (-0.18, -0.15, -0.12, -0.09):  # it hums, and gets warm
             p.add(decal([(x - 0.009, -0.0345, shoulder + 0.012), (x + 0.009, -0.0345, shoulder + 0.012), (x + 0.009, -0.0345, shoulder + 0.0165), (x - 0.009, -0.0345, shoulder + 0.0165)], "front", "enamel_ink", dim=0.3, name="vent"))
-        p.add(nameplate("DUNLIN", (0.17, -0.034, shoulder + 0.018), 0.085, 0.021, "enamel_teal", "enamel_milk", screws_mat=None, thick=0.001, text_height=0.0095, fine=0.05, border=False))
+        p.add(nameplate("DOTTEREL", (0.17, -0.034, shoulder + 0.018), 0.085, 0.021, "enamel_teal", "enamel_milk", screws_mat=None, thick=0.001, text_height=0.0095, fine=0.05, border=False))
     # chains, roses, and the cable that climbs along one of them
     hang = 0.42
     for s in (-1, 1):

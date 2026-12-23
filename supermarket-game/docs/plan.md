@@ -2,8 +2,8 @@
 
 Everything that has to be done, in order, with proof for each step. A new session can carry on from this file alone: read `brief.md`, then this file from the top, then continue with the first open task whose dependencies are done.
 
-**Now:** milestone 1, foundation. A01 to A05, A08, A09, A10, A11, A13, A14, A15, A16, B02, B03, B13 and the first part of B12 are done; merged in a state others can build on: A06 (skeleton, 33 clips, Greet and Fenwick; wardrobe and other bodies follow) A07 (people walk, reach, take, pay; a last look with real goods follows) and B06 (the player's hands with 30 actions in a first form, `ctx.view.hands`, architecture 7.13; each is still being judged and improved). Running since 23 December 2026: A03b, A18, A06, A07, A12, B01, B04, B06, B08, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, B01 to B19, C01 to C19, D01 to D19, E01 to E18, F01 to F12, A03b, G01 to G14, H01 to H19, I01 to I15 and J01 to J17, A18 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, E01 to E03 `E01-03.md`, E15 to E17 `E15-17.md`, F09 and F10 `F09-10.md`, G07 and G08 `G07-08.md`, G11 to G13 `G11-13.md`, H06 and H07 `H06-07.md`, H11 to I14 in pairs and threes, all of J in `J.md`, all reviews use `critic.md`). Those of milestones 2 to 9 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
-**Decided while building:** prices belong to products, not to slots (A01). Boxes show front and right side on their label picture and repeat them behind (`LabelArea` in `src/data/types.ts`). Whatever is ordered before going to bed arrives next morning, every day of the week (A10). A product id is brand + name.
+**Now:** milestone 1, foundation. A01 to A05, A08, A09, A10, A11, A13, A14, A15, A16, A18, B02, B03, B13 and the first part of B12 are done; merged in a state others can build on: A06 (skeleton, 33 clips, Greet and Fenwick; wardrobe and other bodies follow), A07 (people walk, reach, take, unpack at the counter, pay; five small things for the checkout follow), B06 (the player's hands with 30 actions, `ctx.view.hands`, architecture 7.13; those of the checkout are being finished) and B01 (all sixteen products with shape and label; metal, light and life in the rows follow). Running since 23 December 2026: A03b, A06, A07, A12, B01, B04, B06, B07, B08, each on a local `worktree-agent-*` branch that is not pushed until its check has passed. If those branches are gone, start these tasks again from their files in `briefs/`. Briefs exist for A02 to A17, B01 to B19, C01 to C19, D01 to D19, E01 to E18, F01 to F12, A03b, G01 to G14, H01 to H19, I01 to I15 and J01 to J17, A18 (B14 to B16 share `looks.md`, D03 to D05 `D03-05.md`, D09 to D11 `D09-11.md`, E01 to E03 `E01-03.md`, E15 to E17 `E15-17.md`, F09 and F10 `F09-10.md`, G07 and G08 `G07-08.md`, G11 to G13 `G11-13.md`, H06 and H07 `H06-07.md`, H11 to I14 in pairs and threes, all of J in `J.md`, all reviews use `critic.md`). Those of milestones 2 to 9 were written before the slice existed: check them against it before use. Who the 48 regulars are is in `cast.md`.
+**Decided while building:** Dot is nobody's aunt: the player is the child who counted change at her counter on Saturdays (`design.md` 1). Invented names are checked before use (`names.md`). Prices belong to products, not to slots (A01). Boxes show front and right side on their label picture and repeat them behind (`LabelArea` in `src/data/types.ts`). Whatever is ordered before going to bed arrives next morning, every day of the week (A10). A product id is brand + name.
 **Published build:** none yet. *(Artifact link, slug and version go here.)*
 
 ## How to run it
@@ -153,15 +153,15 @@ Level 3 · after: A12, A13 · **todo**
 **Check.** Each tool runs and fails when it should: a planted leak, a planted silent action, a file type that is not served, a bot that goes broke.
 
 #### A18 Names
-Level 1 · after: none · **doing**
-**Goal.** Every invented name checked against real companies and brands, thoroughly, before the first build is published; replacements for those that exist (*Nonna Pia* and *Kettleby* do).
+Level 1 · after: none · **done** (28 brands, machines, places, bands, title; twenty names changed, ids included; ten names picked by the lead led to the same verdict)
+**Goal.** Every invented name checked against real companies and brands, thoroughly, before the first build is published; replacements for those that exist (thirteen of the 28 brands did).
 **Files.** `docs/names.md`.
 **Check.** Every name a player can see is in the table; ten names picked by the lead lead to the same verdict. The lead decides and renames, ids included, while no saved shop of a player exists.
 
 ## B. Slice at final quality
 
 #### B01 Goods of the slice
-Level 4 · after: A04, A05, A15 · **doing**
+Level 4 · after: A04, A05, A15 · **doing** (first state merged)
 **Goal.** Sixteen products of the lines G1, G2, G5 and S1 as finished objects: shapes, labels, open cartons with printed sides, baskets and bags with goods in them.
 **Files.** `src/label/{brands,products}/**` (their own files), `art/goods/**` (their own files), `src/data/products/{groceries,sweets}.ts`.
 **Check.** Pictures at 0.6, 2 and 4 m in morning light and under a lamp; a full aisle; next to the reference. `style.md` 1.6 holds for each.
@@ -197,7 +197,7 @@ Level 4 · after: A05, A08 · **doing**
 **Check.** Strips of every action from the player's eye. Fingers touch what they hold. No clipping at any field of view from 50 to 80.
 
 #### B07 Stocking
-Level 4 · after: A04, A08, A10 · **todo**
+Level 4 · after: A04, A08, A10 · **doing**
 **Goal.** The first pleasure: take a carton, open it, pour, watch rows fill with rising ticks, sweep back, face up, wheel the price, stamp the carton flat.
 **Files.** `src/game/stock/**`, `src/render/fx/{pour,dust,cardboard}*`, `src/audio/map/stock.ts`.
 **Check.** With real events: fill an empty wall shelf from cartons in under 40 s of game input. Strips and event log: something moves and sounds in the same frame as every press. Nothing can be lost or doubled by fast clicking.
