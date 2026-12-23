@@ -70,7 +70,7 @@ export class Flight {
     if (assist && air && this.airTime > 0.15) {
       let thd, pc; const ap = this.ap, cb = max(0.25, cos(this.bank));
       if (ap.on && abs(c.ele) < 0.15 && abs(c.ail) < 0.15) {
-        const ea = ap.alt - this.pos[1], vsT = clamp(ea * 0.09, -3.6, 3.4) * clamp((V - 27) / 10, 0, 1), vs = this.vel[1]; h.ivs = clamp((h.ivs ?? th - 0) + (vsT - vs) * dt * 0.004, -0.17, 0.2); const tg = clamp(h.ivs + (vsT - vs) * 0.028, -0.2, 0.22); thd = (tg - th) * 1.4; h.th = th; let eh = ap.hdg - this.hdg; eh = atan2(sin(eh), cos(eh)); const pt = clamp(eh * 1.35, -0.42, 0.42); pc = (pt - this.bank) * 1.6; h.ph = this.bank;
+        const ea = ap.alt - this.pos[1], vsT = clamp(ea * 0.09, -3.6, 3.4) * clamp((V - 27) / 10, 0, 1), vs = this.vel[1]; h.ivs = clamp((h.ivs ?? th - 0) + (vsT - vs) * dt * 0.004, -0.17, 0.2); const tg = clamp(h.ivs + (vsT - vs) * 0.028, -0.2, 0.22); thd = (tg - th) * 1.4; h.th = th; h.gv = null; let eh = ap.hdg - this.hdg; eh = atan2(sin(eh), cos(eh)); const pt = clamp(eh * 1.35, -0.42, 0.42); pc = (pt - this.bank) * 1.6; h.ph = this.bank;
       } else {
         h.ivs = undefined; if (abs(c.ele) > 0.04) { const lim = c.ele > 0 ? clamp((13.8 * D - 2 * D * this.flap / 30 - this.aoa) * 9, 0, 1) * clamp((3.4 - this.nz) * 1.2, 0, 1) : clamp((this.nz + 0.6) * 1.2, 0, 1); thd = c.ele * 0.42 * clamp(V / 38, 0.55, 1.15) * lim; h.th = th; h.gv = null; } else { if (h.gv === null || h.gv === undefined) { h.gv = clamp(this.vel[1] / max(V, 20), -0.35, 0.3); h.v = V; h.acc = 0; if (abs(h.gv) < 0.022) h.gv = 0; } 
           // hands off: keep the flight path, let the nose down when it gets slow, round out close to the ground
