@@ -1,15 +1,3 @@
-import { figures as fRifat } from './figures/rifat.ts'
-import { figures as fRef } from './figures/ref.ts'
-import { figures as fMonA } from './figures/monA.ts'
-import { figures as fMonB } from './figures/monB.ts'
-import { figures as fTueA } from './figures/tueA.ts'
-import { figures as fTueB } from './figures/tueB.ts'
-import { figures as fWed } from './figures/wed.ts'
-import { figures as fThu } from './figures/thu.ts'
-import { figures as fBig } from './figures/big.ts'
-import { figures as fCat } from './figures/cat.ts'
-import { figures as fBuyer } from './figures/buyer.ts'
-import { figures as fKeepers } from './figures/keepers.ts'
 import { slides as sBase } from './slides/base.ts'
 import { slides as sDoorstep } from './slides/doorstep.ts'
 import { slides as sTeahouse } from './slides/teahouse.ts'
@@ -37,10 +25,11 @@ import { shopSigns as shopSignList } from './shopsigns.ts'
 import { signs as signList } from './signs.ts'
 import { byId } from './registry.ts'
 
-export const figures = byId('figures', fRifat, fRef, fMonA, fMonB, fTueA, fTueB, fWed, fThu, fBig, fCat, fBuyer, fKeepers)
 export const slides = byId('slides', sBase, sDoorstep, sTeahouse, sTalltales, sCrowd, sPatter, sSobstory, sSilence, sThrowin, sGrip, sCousin, sSignatures, sJunk)
 export const goodsArt = byId('goodsArt', gMon, gTue, gWed, gThu)
 export const sets = byId('sets', setShop, setStreet, setNight, setAlley, setShops)
 export const ribbons = byId('ribbons', ribbonList)
 export const shopSigns = byId('shopSigns', shopSignList)
 export const signs = byId('signs', signList)
+
+export { figures } from './cast.ts'

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Final Offer: sheets</title>
+    <!-- `npm run dev`, then /sheet.html?kind=figures&names=ref. `npm run sheet` writes the same pictures to shots/. -->
+  </head>
+  <body style="margin: 0; background: #1c0d1f">
+    <script type="module">
+      import './src/fonts.css'
+      import { show } from './src/art/sheet.ts'
+      await Promise.all(['700 1em "Alegreya Sans"', '400 1em "Rakkas"'].map((face) => document.fonts.load(face, 'aç')))
+      document.body.append(show(location.search))
+    </script>
+  </body>
+</html>
