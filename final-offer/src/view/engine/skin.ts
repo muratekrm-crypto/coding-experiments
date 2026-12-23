@@ -209,6 +209,16 @@ const signOf = (id: string): SignDef => signs[id] ?? signs.question!
 
 export interface Bounds { x: number; y: number; width: number; height: number }
 
+const numbers = new WeakMap<object, number>()
+let arts = 0
+
+/** Any art as a thing in front of the cloth, with the same small lamp behind it as our controls; its pivot is at 0, 0. The same art is painted once, however often it hangs there. */
+export function hide(art: Art, lit = false): Container {
+  const number = numbers.get(art) ?? arts++
+  numbers.set(art, number)
+  return new Container({ children: [new Picture((scale) => behindLamp(art, scale, lit), `hide ${number} ${lit}`)] })
+}
+
 /** What surrounds the stage in windows of another shape. The theatre brings its own. */
 export function houseFrame(visible: Bounds, stage: Bounds): Container {
   const g = new Graphics()

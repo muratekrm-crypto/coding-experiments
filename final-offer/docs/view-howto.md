@@ -139,6 +139,7 @@ One sign for one thing, everywhere: on cards, in bubbles, on tags and seats. A n
 | `tile` `number` `skip` | a piece of the runner · the number they carry · they skip their next move |
 | `bead` `silent` `quick` `once` `grows` | a bead · a silent bead · takes no bead · gone after one use · gets stronger while you hold it |
 | `coin` `multiplied` `falls` `sold` | the price · multiplied · it falls · sold |
+| `sack` `cart` `ship` `palace` `bazaar` `moon` | a million coins, and each a thousand times the one before. `money()` in `view/money.ts` writes them |
 | `rent` `favour` `biscuit` `biscuit-half` | the landlord’s hand · a blue bead · a biscuit · half of one; what something costs is written −[biscuit] or −[biscuit-half] |
 | `glass` `glass-empty` `onlooker` `doubt` `extra` `copy` | what piles up around a haggle |
 | `again` · `price` `charm` `scheme` | one more time · a trick of this kind, each with the edge its cards have |
@@ -170,5 +171,5 @@ engine.errors.list()             // must be empty
 - `stage.setFrame((visible, stage) => Container)` paints what surrounds the stage in windows of another shape.
 - `scenes.transition = ({ from, to, motion, settings }) => Motion` is the change of scene; the focus pull goes here. The new scene takes commands from its first frame.
 - `stage.view.sharpness` is device pixels for one stage pixel; `stage.onResize` tells when it changes. After `stage.onRestore` textures drawn on the graphics card have to be drawn again; those made from a 2D canvas come back alone.
-- `skin.ts` has one plain function per look, cut with the art kit: tag, bead, lantern, `paper(width, height, hangAt, seed)`, `plate({ width, height, cord, seed })` for names, `receipt(width, height, seed)`. The last three are for scenes too: they return a picture without words, painted again by itself when the screen gets sharper. Destroy it like any other child.
+- `skin.ts` has one plain function per look, cut with the art kit: tag, bead, lantern, `paper(width, height, hangAt, seed)`, `plate({ width, height, cord, seed })` for names, `receipt(width, height, seed)`. The last three are for scenes too: they return a picture without words, painted again by itself when the screen gets sharper. Destroy it like any other child. For everything else cut with the art kit there is `hide(art, lit?)`: the piece as it looks in front of the lamp, 0, 0 where the art has it, its texture shared by all who show the same `art` object.
 - `clock.onPause` tells the audio when the tab is hidden.

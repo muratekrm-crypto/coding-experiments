@@ -7,7 +7,7 @@ import { colours, type Area, type Command, type Drag, type Motion, type SceneCon
 import {
   awayJourney, bow, draughtJourney, lengths, playJourney, pocketJourney, swallowJourney, tearJourney, type Point,
 } from './journeys.ts'
-import { meant, nudge, raisedAt, raisedSize, spotAt, touchBox } from './places.ts'
+import { meant, nudge, raisedAt, raisedSize, spotAt, touchBox } from './fan.ts'
 
 /** Where the hand sends its cards and gets them from, on the stage. The scene may move them at any time. */
 export interface HandPlaces {

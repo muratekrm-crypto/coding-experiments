@@ -4,7 +4,7 @@ import { mix, type CardType } from '../../art/palette.ts'
 import { Card, cardHeight, cardWidth, prepareCards, type CardFace } from '../card.ts'
 import { colours, createRandom, Label, stageHeight, stageWidth, type Drag, type SceneContext, type SceneMaker, type Spring } from '../engine/index.ts'
 import { closeUp } from './inspect.ts'
-import { raisedSize } from './places.ts'
+import { raisedSize } from './fan.ts'
 
 /**
  * Tricks laid out on a cloth over the stage, by kind and name: never in the order they will come in, so nothing is given away.

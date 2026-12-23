@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Card } from '../../src/view/card.ts'
 import { lengths } from '../../src/view/haggle/journeys.ts'
 import { layOut } from '../../src/view/haggle/pile.ts'
-import { handRoom, meant, nudge, raisedAt, raisedSize, spotAt, stripOf } from '../../src/view/haggle/places.ts'
+import { handRoom, meant, nudge, raisedAt, raisedSize, spotAt, stripOf } from '../../src/view/haggle/fan.ts'
 import { face, faces, table, type Table } from './hand-rig.ts'
 import { failures } from './helpers.ts'
 

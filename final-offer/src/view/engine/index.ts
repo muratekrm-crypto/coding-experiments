@@ -15,5 +15,5 @@ export type { Controls, SliderControl, SliderOptions, TagControl, TagOptions, To
 export type { Feel } from './feel.ts'
 export type { Settings } from './settings.ts'
 export { stageHeight, stageWidth, type FramePainter, type Stage, type View } from './stage.ts'
-export { colours, paper, plate, receipt, sign, type Dye } from './skin.ts'
+export { colours, hide, paper, plate, receipt, sign, type Dye } from './skin.ts'
 export { createRandom, type Random } from './random.ts'
