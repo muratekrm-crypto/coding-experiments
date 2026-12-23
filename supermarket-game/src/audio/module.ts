@@ -5,19 +5,19 @@
  */
 import type { Ctx, Module } from '../app';
 import type { RoomId } from '../data/types';
-import { createRng, random } from '../shared/rng';
 import type { SimEvent } from '../sim/types';
 import { EYE_CROUCHED, EYE_STANDING } from '../sim/systems/player';
 import { onCue, type UiCue } from '../ui/cues';
 import { loadBank, type Bank } from './bank';
 import type { Caption } from './captions';
+import { createChances, type Chances } from './chances';
 import type { Played } from './diary';
 import { maps as allMaps } from './maps';
 import { createMixer, type Mixer, type Veil, type Volumes } from './mixer';
 import type { Harmony } from './notes';
 import { render, type Rendered, type Scripted } from './offline';
 import { createPlayer } from './player';
-import type { AnyRule, Chance, Hit, Rule, SoundMap, SoundOptions } from './rules';
+import type { AnyRule, Hit, Rule, SoundMap, SoundOptions } from './rules';
 import { createSongClock, type SongClock, type SongPlace } from './song';
 import { createHouse, type Ear, type House, type Spot } from './space';
 import { createSpeaker, type Speaker } from './speaker';
@@ -81,9 +81,7 @@ export function createSound({ pack = './audio/sfx.wasm', maps = allMaps }: { pac
   const veil: Veil = { dialogue: false, glasses: false, paused: false };
   const doors = new Set<string>();
   const unheard = new Set<string>();
-  const chances = maps.flatMap((map) => map.chances ?? []).map((chance) => ({ ...chance, left: chance.every[0] }));
-  const rng = createRng(2, 'audio.chances');
-  const rolled = () => random(rng);
+  let chances: Chances | null = null;
   const waiting = new Set<(speaker: Speaker) => void>();
 
   let context: AudioContext | null = null;
@@ -97,6 +95,8 @@ export function createSound({ pack = './audio/sfx.wasm', maps = allMaps }: { pac
   let radio: Spot | null = null;
   let listenFrom: (() => Ear) | null = null;
   let own: Harmony | null = null;
+  /** Seconds of the game since the chances were last asked. */
+  let played = 0;
   let [time, look, last, owned] = [0, 0, 0, ''];
 
   /** Runs in the click itself: some browsers accept nothing later than that. */
@@ -197,6 +197,8 @@ export function createSound({ pack = './audio/sfx.wasm', maps = allMaps }: { pac
     id: 'sound',
 
     init(ctx) {
+      // The same in every test, but no two evenings the same: or the same ship would call at every start.
+      chances = createChances(maps.flatMap((map) => map.chances ?? []), ctx.test ? 2 : Date.now() % 1e6);
       const loaded = loadBank(new URL(pack, document.baseURI).href, (error) => ctx.log.error('sound.load', error)).then(
         (ready) => {
           bank = ready;
@@ -299,6 +301,7 @@ export function createSound({ pack = './audio/sfx.wasm', maps = allMaps }: { pac
       player.harmony = song.now?.chord ?? own;
 
       look -= passed;
+      played += dt;
       if (look <= 0) {
         look = LOOK;
         const mine = Object.keys(ctx.sim.state.shop.rooms).join();
@@ -307,8 +310,9 @@ export function createSound({ pack = './audio/sfx.wasm', maps = allMaps }: { pac
         player.loops(maps.flatMap((map) => map.loops?.(ctx) ?? []));
         lookAtDoors(ctx);
         hearRadio(ctx);
+        if (played > 0) for (const { name, hits } of chances?.pass(ctx, played) ?? []) play(hits, `now and then: ${name}`);
+        played = 0;
       }
-      if (dt > 0) for (const chance of chances) roll(ctx, chance, dt);
     },
 
     pause(_, paused) {
@@ -316,14 +320,6 @@ export function createSound({ pack = './audio/sfx.wasm', maps = allMaps }: { pac
       mixer?.veil(veil);
     },
   };
-
-  function roll(ctx: Ctx, chance: Chance & { left: number }, dt: number): void {
-    chance.left -= dt;
-    if (chance.left > 0) return;
-    const [least, most] = chance.every;
-    chance.left = least + (most - least) * rolled();
-    if (chance.when(ctx)) player.play(chance.sound, { at: chance.at(ctx, rolled), db: chance.db ?? 0 }, 'now and then');
-  }
 }
 
 /** null where the browser has no sound or allows none. That is no mistake of the game, so nobody is told. */

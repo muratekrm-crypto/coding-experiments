@@ -26,14 +26,13 @@ export interface Diary {
   read(): Played[];
 }
 
-const LENGTH = 600;
-
-export function createDiary(): Diary {
+/** `length`: how many entries it keeps. */
+export function createDiary(length = 600): Diary {
   const entries: Played[] = [];
   return {
     write(entry) {
       entries.push(entry);
-      if (entries.length > LENGTH) entries.splice(0, entries.length - LENGTH);
+      if (entries.length > length) entries.splice(0, entries.length - length);
     },
     read: () => [...entries],
   };

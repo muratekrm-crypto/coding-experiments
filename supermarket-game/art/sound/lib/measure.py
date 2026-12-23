@@ -160,13 +160,14 @@ def pitch(x, rate: int = RATE, low: float = 80, high: float = 6000) -> float:
 def seam(x, rate: int = RATE) -> tuple[float, float]:
     """
     Of a loop: how far the step across the joint is above the usual step from sample to sample (1 is usual), and how
-    many dB the colour of the 100 ms around the joint is away from the usual colour of 100 ms.
+    many dB the colour of the 100 ms around the joint is further away from the colour most like it anywhere else in the
+    loop than is usual. Not from the average: a loop may consist of ticks and silence.
     """
     steps = np.abs(np.diff(x))
     joint = abs(x[0] - x[-1]) / max(np.sqrt((steps**2).mean()), 1e-9)
     part = int(rate * 0.1)
     around = np.concatenate([x[-part // 2 :], x[: part // 2]])
     pieces = [x[i : i + part] for i in range(0, len(x) - part, part)]
-    usual = np.mean([bands(p, rate) for p in pieces], axis=0)
-    away = [np.abs(bands(p, rate) - usual).mean() for p in pieces]
-    return float(joint), float(np.abs(bands(around, rate) - usual).mean() - np.mean(away))
+    colours = np.array([bands(p, rate) for p in pieces])
+    away = [np.sort(np.abs(colours - each).mean(axis=1))[1] for each in colours]
+    return float(joint), float(np.abs(colours - bands(around, rate)).mean(axis=1).min() - np.mean(away))

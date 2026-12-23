@@ -12,12 +12,15 @@ export interface Take {
 export interface Takes {
   /** `note` as a MIDI number, for sounds that have a pitch. */
   choose(id: SoundId, note?: number): Take;
+  /** It was heard. What was left out does not count as the last one. */
+  played(id: SoundId, index: number): void;
 }
 
 export function createTakes(rng: Rng): Takes {
   const last = new Map<SoundId, number>();
 
   return {
+    played: (id, index) => void last.set(id, index),
     choose(id, note) {
       const { at, pitch } = sounds[id];
       let candidates = at.map((_, index) => index);
@@ -28,7 +31,6 @@ export function createTakes(rng: Rng): Takes {
       }
       const others = candidates.filter((index) => index !== last.get(id));
       const index = pick(rng, others.length > 0 ? others : candidates);
-      last.set(id, index);
       return { index, rate: pitch && note !== undefined ? 2 ** ((note - toNote(pitch[index] ?? 440)) / 12) : 1 };
     },
   };

@@ -35,6 +35,7 @@ const HABITS: Readonly<Record<Kind, Habit>> = {
   hands: { gap: 0.03, most: 5, loose: [0.4, 1.2], weight: 5 },
   room: { gap: 0.15, most: 3, loose: [0.2, 1], weight: 4 },
   ambience: { gap: 1, most: 2, loose: [0.4, 2], weight: 2 },
+  people: { gap: 0.05, most: 4, loose: [0.5, 1.5], weight: 1.5 },
   steps: { gap: 0.05, most: 5, loose: [0.6, 1.8], weight: 1 },
 };
 /** Softer than this it is not worth a voice. */
@@ -62,14 +63,15 @@ export interface Player extends Ears {
   readonly captions: Captions;
 }
 
-export function createPlayer(seed: number): Player {
+/** `remembers`: how much of what was played it can tell. */
+export function createPlayer(seed: number, remembers?: number): Player {
   const chance = createRng(seed, 'audio');
   const takes = createTakes(createRng(seed, 'audio.takes'));
   const melodies = new Map<string, Melody>();
   const began = new Map<string, number>();
   const looping = new Map<string, { voice: Voice; loop: Loop }>();
-  const placed = new Map<Voice, Spot>();
-  const diary = createDiary();
+  const placed = new Map<Voice, { at: Spot; to?: Spot }>();
+  const diary = createDiary(remembers);
   const captions = createCaptions();
 
   let desk: Desk | null = null;
@@ -95,7 +97,7 @@ export function createPlayer(seed: number): Player {
     },
 
     play(id, options, why) {
-      const { at, db = 0, note, bus, caption, weight = 1, apart, line = '' } = options;
+      const { at, to, db = 0, note, bus, caption, weight = 1, apart, line = '' } = options;
       if (at === null) return null;
       const { kind } = sounds[id];
       const habit = HABITS[kind];
@@ -125,6 +127,7 @@ export function createPlayer(seed: number): Player {
       else if (heard.gain * decibels(level) < SILENCE) entry.not = 'too far';
       else {
         began.set(key, start);
+        takes.played(id, take.index);
         // Words are for those who hear nothing, so they come whether the loudspeaker does or not.
         tell();
         const clip = desk?.bank.get(id);
@@ -146,7 +149,7 @@ export function createPlayer(seed: number): Player {
             outside: isOutside(at),
           });
           if (!voice) entry.not = 'no room';
-          else if (at) placed.set(voice, at);
+          else if (at) placed.set(voice, { at, ...(to && { to }) });
         }
       }
       diary.write(entry);
@@ -187,14 +190,15 @@ export function createPlayer(seed: number): Player {
     frame(now, nextTick, nextEar) {
       const moved = Math.hypot(nextEar.x - ear.x, nextEar.y - ear.y, nextEar.z - ear.z) > 0.02 || Math.abs(nextEar.heading - ear.heading) > 0.01;
       [time, tick] = [now, nextTick];
-      if (!moved) return;
-      ear = nextEar;
+      if (moved) ear = nextEar;
       if (!desk) return;
       const clock = desk.mixer.context.currentTime;
-      for (const [voice, at] of placed) {
+      for (const [voice, { at, to }] of placed) {
         if (voice.until < clock) placed.delete(voice);
-        else voice.hear(hear(at));
+        else if (to) voice.hear(hear(between(at, to, (clock - voice.from) / (voice.until - voice.from))));
+        else if (moved) voice.hear(hear(at));
       }
+      if (!moved) return;
       for (const { voice, loop } of looping.values()) voice.hear(hear(loop.at ?? undefined));
     },
 
@@ -232,6 +236,12 @@ export function createPlayer(seed: number): Player {
     captions,
   };
   return player;
+}
+
+/** The way from one place to the other: 0 is the first one. */
+function between(a: Spot, b: Spot, share: number): Spot {
+  const way = Math.max(0, Math.min(1, share));
+  return { x: a.x + (b.x - a.x) * way, y: a.y + (b.y - a.y) * way, z: a.z + (b.z - a.z) * way };
 }
 
 const round = (value: number, digits = 2) => Number(value.toFixed(digits));

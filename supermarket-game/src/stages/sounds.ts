@@ -24,7 +24,7 @@ const PLACES: Readonly<Record<string, Spot | undefined>> = {
   'in the street': { x: 4, y: 1, z: 3 },
 };
 const SONGS = { 'Low-Tide Bossa': 'low-tide-bossa', 'Cash Up': 'cash-up', 'Small Change': 'small-change' } as const;
-const KINDS: Readonly<Record<Kind, string>> = { hands: 'Hands and goods', till: 'The till', room: 'The shop', steps: 'Feet', interface: 'Paper and buttons', ambience: 'In the air' };
+const KINDS: Readonly<Record<Kind, string>> = { hands: 'Hands and goods', till: 'The till', room: 'The shop', steps: 'Feet', people: 'What others do', interface: 'Paper and buttons', ambience: 'In the air' };
 
 const humming = new Set<SoundId>();
 let place: Spot | undefined;
@@ -90,6 +90,25 @@ function scenes({ audio }: Ctx): Record<string, () => Step[]> {
     'Walk on wood': () => row('step_wood', 8, 0.5),
     'Walk on terrazzo': () => row('step_terrazzo', 8, 0.5),
     'Walk on the pavement': () => row('step_pavement', 8, 0.5),
+    'An old man with a cane': () => [...row('tread_leather_wood', 9, 0.62), ...row('cane', 5, 1.24)],
+    'Boots on the pavement': () => row('tread_boot_pavement', 9, 0.58),
+    'Clogs on terrazzo': () => row('tread_clog_terrazzo', 9, 0.52),
+    'Children run in': () => [...row('tread_sneaker_wood', 14, 0.27), ...row('tread_sneaker_wood', 12, 0.29, { pitch: 1.5 })],
+    'Tins into a basket': () => [
+      { sound: 'basket_take', delay: 0 },
+      { sound: 'take_tin', delay: 1.4, options: { db: -8 } },
+      { sound: 'lay_tin', delay: 1.8 },
+      { sound: 'take_tin', delay: 3.4, options: { db: -8 } },
+      { sound: 'lay_tin', delay: 3.8 },
+      { sound: 'knock_tin', delay: 3.88 },
+      { sound: 'basket_creak', delay: 4.9 },
+      { sound: 'basket_down', delay: 6 },
+    ],
+    'The board by the counter': () => [...row('step_wood', 6, 0.5), { sound: 'board_creak', delay: 1.53 }],
+    'A bicycle goes by': () => [
+      { sound: 'bicycle', delay: 0, options: { at: { x: -8, y: 0.6, z: 5 }, to: { x: 16, y: 0.6, z: 5 }, db: 15 } },
+      { sound: 'bicycle_bell', delay: 1.6, options: { at: { x: 4, y: 1, z: 5 }, db: 14 } },
+    ],
     'Print a receipt': () => [...row('ui_print', 9, 0.13), { sound: 'ui_tear', delay: 1.4 }],
   };
 }

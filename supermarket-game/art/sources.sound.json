@@ -103,6 +103,11 @@
     }
    ],
    "used": [
+    "chain_01",
+    "chain_02",
+    "item_coins_01",
+    "item_coins_02",
+    "item_coins_03",
     "stones_01",
     "stones_02"
    ]
@@ -194,11 +199,14 @@
     "Keys, Locks, Door/Key_Lock_Door_40",
     "Keys, Locks, Door/Key_Lock_Door_48",
     "Money/Money_02",
+    "Money/Money_04",
     "Money/Money_08",
     "Money/Money_09",
     "Money/Money_12",
     "Money/Money_13",
+    "Money/Money_16",
     "Money/Money_19",
+    "Money/Money_20",
     "Money/Money_22",
     "Money/Money_24",
     "Money/Money_26",
@@ -221,6 +229,7 @@
     "Paper & Stationery/Stationery_43",
     "Plastic/Plastic_02",
     "Plastic/Plastic_03",
+    "Plastic/Plastic_05",
     "Plastic/Plastic_06",
     "Plastic/Plastic_07",
     "Plastic/Plastic_08",
@@ -242,8 +251,13 @@
     }
    ],
    "used": [
+    "cloth",
+    "cloth-heavy",
     "inventory/cloth",
-    "inventory/cloth-heavy"
+    "inventory/cloth-heavy",
+    "metal-small1",
+    "metal-small2",
+    "metal-small3"
    ]
   },
   "typewriter-sounds": {

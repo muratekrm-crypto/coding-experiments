@@ -20,7 +20,7 @@ const ALIKE = 0.8;
 const JOINT = 3;
 /** Sounds from this kind on are far away and may take their time. */
 const SLOW = new Set(['ambience']);
-export const LARGEST = 2_500_000;
+export const LARGEST = 5_000_000;
 
 /** Python with everything art/sound needs, or null. */
 export function findSoundPython() {
@@ -69,7 +69,9 @@ export async function coverage() {
   const events = namesIn('src/sim', 'EventMap');
   const cues = namesIn('src/ui', 'UiCues');
   const [heard, silent, answered] = ['events', 'silent', 'cues'].map((part) => new Set(maps.flatMap((map) => Object.keys(map[part] ?? {}))));
-  const rules = readdirSync(join(ROOT, 'src/audio/map')).map((file) => readFileSync(join(ROOT, 'src/audio/map', file), 'utf8')).join('\n');
+  // Shoes, keys and wheels belong to people and are named in their table.
+  const files = ['src/audio/feet.ts', ...readdirSync(join(ROOT, 'src/audio/map')).map((file) => `src/audio/map/${file}`)];
+  const rules = files.map((file) => readFileSync(join(ROOT, file), 'utf8')).join('\n');
   return {
     events,
     cues,

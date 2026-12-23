@@ -53,12 +53,15 @@ export const stock: SoundMap = {
 
     'slot.swept': ({ slot, product }, { sim }) => ({ sound: `sweep_${touchOf(product)}`, at: slotSpot(sim.state.shop, slot) }),
 
-    'slot.taken'({ slot, product, count }, { sim }) {
+    // Those of others are softer, and fall into baskets: people.ts.
+    'slot.taken'({ slot, product, count, by }, { sim }) {
+      if (by !== 0) return null;
       const at = slotSpot(sim.state.shop, slot);
       return Array.from({ length: Math.min(count, MOST_TAKES) }, (_, i) => ({ sound: `take_${touchOf(product)}` as const, at, delay: i * 0.14, db: -2 * i }));
     },
 
-    'slot.returned'({ slot, product }, { sim }, ears) {
+    'slot.returned'({ slot, product, by }, { sim }, ears) {
+      if (by !== 0) return null;
       const touch = touchOf(product);
       return { sound: `pour_${touch}`, at: slotSpot(sim.state.shop, slot), note: ears.next(`return ${touch}`, pourRange(touch)), db: -1 };
     },

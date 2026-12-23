@@ -103,6 +103,15 @@ describe.skipIf(!hasBrowser())('sound in the browser', () => {
     expect(sharp(street)).toBeLessThan(sharp(left) * 0.3);
   });
 
+  it('what passes by goes from one side to the other', async () => {
+    const ear = { x: 4, y: 1.6, z: 3, heading: 0 };
+    const looks = Array.from({ length: 38 }, (_, i) => ({ time: START + i * 0.1, ear }));
+    // Seen towards the harbour, +x is on the left.
+    const { left, right } = await render([...looks, { time: START, id: 'bicycle', options: { ...steady, at: { x: 14, y: 0.6, z: 6 }, to: { x: -6, y: 0.6, z: 6 } } }], 4.2);
+    expect(energy(left, 0.6, 1.4)).toBeGreaterThan(energy(right, 0.6, 1.4) * 2);
+    expect(energy(right, 2.8, 3.6)).toBeGreaterThan(energy(left, 2.8, 3.6) * 2);
+  });
+
   it('waits for a click, survives a hidden page, and tells what it did', async () => {
     expect(await page.evaluate(() => __sc.soundState())).toBe('waiting');
     await page.evaluate(() => __sc.hour(9));

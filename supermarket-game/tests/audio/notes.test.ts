@@ -111,6 +111,7 @@ describe('takes', () => {
         const { index } = takes.choose(id);
         expect(index).not.toBe(last);
         last = index;
+        takes.played(id, index);
       }
     }
   });

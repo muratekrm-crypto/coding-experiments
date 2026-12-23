@@ -8,11 +8,10 @@ import { placeAtTill, pointOnBelt, type Mistake } from '../../sim/state/tills';
 import type { WorldState } from '../../sim/types';
 import type { Range } from '../notes';
 import type { Ears, Hit, Loop, SoundMap } from '../rules';
-import { spotOfBody } from '../places';
+import { groundAt, spotOfBody } from '../places';
 import type { Spot } from '../space';
 import { rangeOf } from '../takes';
 import { touchOf } from './stock';
-import { groundAt } from './walking';
 
 /** Decibels by which staff and customers are softer than the player. */
 const OTHERS = 5;
@@ -236,7 +235,7 @@ export const till: SoundMap = {
       const at = personAt(state, customer, counter);
       const caption = isOurs(state, id) ? { caption: sign < 3 ? 'Somebody at the counter shifts their weight' : 'A foot taps at the counter' } : {};
       if (sign < 3) return moved(customer, id, [{ sound: 'rustle', at, db: 5 + 3 * sign, weight: 1, ...caption }]);
-      return moved(customer, id, [0, 1, 2].map((i) => ({ sound: groundAt(ctx, at.x, at.z), at: { ...at, y: 0.1 }, pitch: 3, db: 8, delay: i * 0.21, gap: 0, weight: 1 as const, ...caption })));
+      return moved(customer, id, [0, 1, 2].map((i) => ({ sound: `tread_leather_${groundAt(state, at.x, at.z)}`, at: { ...at, y: 0.1 }, pitch: 3, db: 8, delay: i * 0.21, gap: 0, weight: 1 as const, ...caption })));
     },
 
     // The basket is put down harder than it had to be, and the money goes back into the purse.
@@ -246,23 +245,23 @@ export const till: SoundMap = {
       const at = placeAtTill(counter, 'bag');
       return [
         ...moved(customer, id, [
-          ...(units.length > 0 ? [{ sound: 'carton_put' as const, at, pitch: 3, db: 4, weight: 1 as const, caption: 'A basket is left on the counter' }] : []),
+          ...(units.length > 0 ? [{ sound: 'basket_down' as const, at, pitch: -1, db: 9, weight: 1 as const, caption: 'A basket is left on the counter' }] : []),
           ...pile(pieces, ears, { at: placeAtTill(counter, 'tray'), every: POURED, delay: 0.25 }),
         ]),
         ...(pieces.length > 0 ? moved(isOurs(state, id) ? 0 : customer, id, [{ sound: 'drawer_close', at: scannerOf(counter), delay: 0.6 }]) : []),
       ];
     },
 
-    'till.leftBehind': ({ till: id, customer, point }) => moved(customer, id, [{ sound: 'carton_put', at: point, pitch: 4, db: -1, delay: 0.3 }]),
+    'till.leftBehind': ({ till: id, customer, point }) => moved(customer, id, [{ sound: 'basket_down', at: point, db: 5, delay: 0.3 }]),
 
     /* -------------------------------------------------------------- bags and baskets */
 
-    'till.bagTaken': ({ till: id, customer, point }) => moved(customer, id, [{ sound: 'into_bag', at: point, pitch: -2 }]),
-    'till.collected': ({ till: id, by, point }) => moved(by, id, [{ sound: 'carton_take', at: point, pitch: 4 }]),
-    'till.deposited': ({ till: id, by, point }) => moved(by, id, [{ sound: 'carton_put', at: point, pitch: 4, db: -2 }]),
+    'till.bagTaken': ({ till: id, customer, point }) => moved(customer, id, [{ sound: 'bag_up', at: point, db: 6 }]),
+    'till.collected': ({ till: id, by, point }) => moved(by, id, [{ sound: 'basket_take', at: point, db: 5 }]),
+    'till.deposited': ({ till: id, by, point }) => moved(by, id, [{ sound: 'basket_down', at: point, db: 5 }]),
     'basket.discarded': ({ by }, { sim }) => ({ sound: 'throw', ...(by !== 0 && { at: spotOfBody(sim.state, by), db: -OTHERS }) }),
     // Into the stack with the others.
-    'basket.emptied': ({ by }, { sim }) => ({ sound: 'carton_put', pitch: 6, delay: 0.2, db: -6, ...(by !== 0 && { at: spotOfBody(sim.state, by), db: -6 - OTHERS }) }),
+    'basket.emptied': ({ by }, { sim }) => ({ sound: 'basket_down', pitch: 1, delay: 0.2, db: 4, ...(by !== 0 && { at: spotOfBody(sim.state, by), db: 4 - OTHERS }) }),
 
     // An apron, and a step up to the counter.
     'till.entered': ({ till: id, by }, { sim }) => {
@@ -277,7 +276,6 @@ export const till: SoundMap = {
 
   silent: {
     'till.joined': 'the first thing on the belt is heard at once: till.laid',
-    'till.totalled': 'the melody of the scanner has come to rest: till.rung',
     'till.done': 'the bag, the steps and the bell over the door are heard',
     'till.called': 'the steps of the next one are heard',
   },

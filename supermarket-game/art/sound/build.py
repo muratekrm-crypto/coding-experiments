@@ -28,7 +28,9 @@ from lib.dsp import samples  # noqa: E402
 
 PACK = GAME / "public/audio/sfx.wasm"
 LIST = GAME / "src/audio/sounds.json"
-LARGEST = 2_500_000
+LARGEST = 5_000_000
+#: Quality of the encoder (0 is best, 9 the smallest) where it need not be 4: what is soft or far away hides its losses.
+QUALITY = {"steps": 7, "people": 7, "ambience": 7}
 
 
 def load():
@@ -71,7 +73,7 @@ def build():
     for sound in load().values():
         takes = [recipe.cook(sound, i) for i in range(sound.variants)]
         clip, places = lay_out(sound, takes)
-        blocks[sound.id] = np.frombuffer(encode(clip, 6 if sound.loop else 4), "u1")
+        blocks[sound.id] = np.frombuffer(encode(clip, 6 if sound.loop else QUALITY.get(sound.kind, 4)), "u1")
         table[sound.id] = {
             "kind": sound.kind,
             "lufs": sound.level,

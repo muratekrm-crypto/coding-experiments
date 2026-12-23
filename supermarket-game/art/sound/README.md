@@ -6,6 +6,7 @@ Every sound is a short Python function that mixes cut recordings (all CC0) with 
     python art/sound/build.py pour carton     cooks what begins so and draws it: .shots/sound-pour-carton.png
     node tools/loudness.mjs --sheets          measures the pack as it is shipped, draws .shots/sounds/<kind>.png
     node tools/loudness.mjs --coverage        events and cues without a sound; sounds that no rule plays
+    node tools/listen.mjs busy_door           plays a scene of tests/audio/lab.ts and draws what one would hear: .shots/listen/
 
 `python` is one with `art/requirements.txt` (`$SC_PYTHON`), and FFmpeg must be there. The recordings are listed in `art/sources.sound.json`; unpack each into `art/.sources/<name>/`, or name another folder in `SC_SOUND_SOURCES`. The same recipes give the same bytes.
 
@@ -35,9 +36,15 @@ events: {
 silent: { 'jar.emptied': 'one sees it' },
 ```
 
-`at` is a place in the shop; without it the sound is in our own hands, `null` plays nothing. `SoundOptions` in `src/audio/rules.ts` explains the rest: `note` and `bell` for pitch, `delay`, `gap`, `apart`, `line`, `most`, `weight`, `caption` for players who hear nothing. `loops` returns whatever hums at this moment, `chances` is for gulls, `tick` for things that are seen in the state and not told by an event. Every event has a sound or a reason in `silent`.
+`at` is a place in the shop; without it the sound is in our own hands, `null` plays nothing. `SoundOptions` in `src/audio/rules.ts` explains the rest: `note` and `bell` for pitch, `delay`, `gap`, `apart`, `line`, `most`, `weight`, `caption` for players who hear nothing. `to` lets a sound move while it lasts. `loops` returns whatever hums at this moment, `chances` is for what happens by itself, such as gulls, `tick` for things that are seen in the state and not told by an event. Every event has a sound or a reason in `silent`.
 
 **3. Notes.** `ears.next('scan', rangeOf('scan'))` gives the next note of a melody that goes on for as long as somebody scans; `ears.run(range, count)` gives all notes of a pour at once. `ears.rank(range, place, count)` gives things of different size a fixed note each, such as coins. All of them follow the chord of the song. For whatever several people do at the same time, give each a `line` and a melody of their own: `map/till.ts` shows how.
+
+## People, room, street
+
+Others are thinned out in `map/people.ts`: the four nearest walkers are heard step by step, the rest is one loop, `bustle`; hands on goods share a small reserve, so that forty people make no more single sounds than fourteen. Shoes, keys and wheels stand in `src/audio/feet.ts`, a row for each regular and each kind of passer-by. What the town does at which hour is a table in `src/audio/town.ts`; a milestone that wakes something up adds to it there.
+
+People without a mind of their own are heard through what they do: a `reach` that ends without a purchase is `touch_*`, a `kneel` is `stoop`, a basket that comes into the hands or leaves them is `basket_take` and `basket_down`. No event is needed for these.
 
 ## Loudness
 
@@ -49,12 +56,13 @@ In LUFS before the volume sliders, from docs/style.md 4.2. Peaks stay below −2
 | `till` | −21.5 | −20.5 | −19.5 | |
 | `room` | −26 | −23 | −20 | doors, bells, lamps, switches |
 | `steps` | −34 | −31 | −28 | heard a thousand times a day |
+| `people` | −33 | −30 | −27 | what others do with hands and clothes: behind our own |
 | `interface` | −29.5 | −28 | −26.5 | |
 | `ambience` | −36 | −33 | −30 | loops, gulls |
 
 A short sound counts with its loudest eighth of a second, a loop with its whole length. LUFS after the book need 0.4 s, and most sounds here are shorter.
 
-The checker also refuses: a hand sound that starts later than 10 ms, an end that breaks off, two variants that are nearly the same, a loop whose joint bends more sharply than the sound around it, a pack above 2.5 MB.
+The checker also refuses: a hand sound that starts later than 10 ms, an end that breaks off, two variants that are nearly the same, a loop whose joint bends more sharply than the sound around it, a pack above 5 MB.
 
 ## In the game
 

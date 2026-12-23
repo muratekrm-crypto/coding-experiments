@@ -4,7 +4,7 @@ import table from './sounds.json';
 export type SoundId = keyof typeof table;
 
 /** What a sound belongs to. It decides loudness (docs/style.md 4.2), bus, and who gives way when many sound at once. */
-export type Kind = 'hands' | 'till' | 'room' | 'steps' | 'interface' | 'ambience';
+export type Kind = 'hands' | 'till' | 'room' | 'steps' | 'people' | 'interface' | 'ambience';
 
 export interface SoundInfo {
   kind: Kind;
@@ -28,6 +28,7 @@ export const BUS_OF: Readonly<Record<Kind, Bus>> = {
   room: 'room',
   // Not with the voices: who turns those down still wants to hear the floor.
   steps: 'room',
+  people: 'room',
   interface: 'interface',
   ambience: 'ambience',
 };

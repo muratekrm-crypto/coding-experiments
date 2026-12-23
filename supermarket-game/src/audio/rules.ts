@@ -12,6 +12,8 @@ export type Weight = 0 | 1 | 2;
 export interface SoundOptions {
   /** Where it happens. Without it the sound is in our own hands. null: nowhere, so it is not played. */
   at?: Spot | null;
+  /** Where it has got to at its end, for what passes by: a bicycle. */
+  to?: Spot;
   /** For things on a page: −1 is its left edge, 1 its right one. */
   pan?: number;
   /** Louder or softer than the sound was made, in decibels. */
@@ -68,13 +70,12 @@ export interface Loop {
 
 /** Something that happens now and then by itself. */
 export interface Chance {
-  sound: SoundId;
-  /** Seconds between two of them: at least, at most. */
-  every: readonly [number, number];
-  when(ctx: Ctx): boolean;
-  /** `random` gives numbers from 0 to 1. */
-  at(ctx: Ctx, random: () => number): Spot;
-  db?: number;
+  /** For the diary. */
+  name: string;
+  /** Seconds between two of them: at least, at most. null: not now. Asked ten times a second. */
+  every(ctx: Ctx): readonly [number, number] | null;
+  /** What is heard when it is time. `random` gives numbers from 0 to 1. */
+  play(ctx: Ctx, random: () => number): Hit | readonly Hit[] | null;
 }
 
 export interface SoundMap {

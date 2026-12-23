@@ -4,7 +4,7 @@ import { createMixer, type Veil } from './mixer';
 import { createPlayer } from './player';
 import type { Played } from './diary';
 import type { Harmony } from './notes';
-import type { SoundOptions } from './rules';
+import type { Loop, SoundOptions } from './rules';
 import { createHouse, type Ear } from './space';
 import { RATE, type SoundId } from './table';
 
@@ -22,6 +22,10 @@ export interface Scripted {
   veil?: Veil;
   ear?: Ear;
   harmony?: Harmony;
+  /** Everything that sounds without end from now on, as the rules say it. */
+  loops?: readonly Loop[];
+  /** The doors that stand open from now on. */
+  doors?: readonly string[];
 }
 
 export interface Rendered {
@@ -36,17 +40,24 @@ export interface Rendered {
 export async function render(bank: Bank, script: readonly Scripted[], seconds: number): Promise<Rendered> {
   const context = new OfflineAudioContext({ numberOfChannels: 2, length: Math.ceil(seconds * RATE), sampleRate: RATE });
   const mixer = createMixer(context);
-  const player = createPlayer(1);
+  const player = createPlayer(1, Infinity);
   const house = createHouse((room) => room === 'shop' || room === 'back');
   mixer.rooms.inside.resize(house.echo(4, -3));
-  player.house(house, new Set());
+  const doors = new Set<string>();
+  player.house(house, doors);
   player.use({ mixer, bank });
 
   let ear: Ear = { x: 4, y: 1.62, z: -3, heading: Math.PI };
-  const loops: { key: string; sound: SoundId; at?: SoundOptions['at']; db?: number }[] = [];
+  let loops: Loop[] = [];
   let most = 0;
   const act = (time: number, steps: readonly Scripted[]) => {
-    for (const step of steps) if (step.ear) ear = step.ear;
+    for (const step of steps) {
+      if (step.ear) ear = step.ear;
+      if (step.loops) loops = [...step.loops];
+      if (!step.doors) continue;
+      doors.clear();
+      for (const id of step.doors) doors.add(id);
+    }
     player.frame(time, Math.floor(time * 10), ear);
     for (const { id, loop, options = {}, veil, harmony } of steps) {
       if (veil) mixer.veil(veil);

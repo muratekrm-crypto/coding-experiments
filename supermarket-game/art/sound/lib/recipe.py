@@ -30,6 +30,8 @@ KINDS = {
     "room": (-26.0, -23.0, -20.0),
     # A step is heard a thousand times a day and must stay below everything that hands do.
     "steps": (-34.0, -31.0, -28.0),
+    # What the hands, clothes and baskets of others do. Always further back than the player's own.
+    "people": (-33.0, -30.0, -27.0),
     "interface": (-29.5, -28.0, -26.5),
     "ambience": (-36.0, -33.0, -30.0),
 }

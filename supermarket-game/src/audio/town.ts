@@ -1,0 +1,72 @@
+/**
+ * The town by the hour, as a table: how loud the street is, how often something passes. Whatever wakes up in Ternsea
+ * with a new lamp adds to it here (townNow), and not in the rules.
+ */
+import { seasonOf, weekdayOf, type Season, type Weekday } from '../shared/calendar';
+
+export interface Town {
+  /** Decibels of the street and of the sea, against noon. */
+  street: number;
+  sea: number;
+  /** How many each minute one stands and listens. 0: none. */
+  gulls: number;
+  sparrows: number;
+  feet: number;
+  bicycles: number;
+  ships: number;
+}
+
+type Row = readonly [hour: number, ...values: number[]];
+const COLUMNS = ['street', 'sea', 'gulls', 'sparrows', 'feet', 'bicycles', 'ships'] as const;
+
+/** Between two rows everything goes over smoothly. */
+export const HOURS: readonly Row[] = [
+  // hour  street  sea  gulls sparrows feet bicycles ships
+  [0, -14, 4, 0, 0, 0.3, 0, 0.1],
+  [5, -13, 4, 0.4, 0.5, 0.5, 0.1, 0.15],
+  // Before seven: birds, the first bicycle, and the sea quite near.
+  [6.5, -9, 3, 2.4, 4, 1.4, 0.8, 0.15],
+  [8, -2, 1, 1.8, 2.6, 2.4, 1.1, 0.1],
+  [10, 0, 0, 1.6, 1.2, 1.6, 0.6, 0.1],
+  // At noon everybody is out, and at one everybody eats.
+  [12, 1, 0, 2, 0.8, 2.6, 0.9, 0.12],
+  [13, -3, 1, 2, 1, 0.9, 0.3, 0.1],
+  [15.5, 0, 0, 1.6, 1, 1.8, 0.8, 0.1],
+  [17.5, 1, 0, 1.3, 1.2, 2.8, 1.3, 0.1],
+  // Dusk: the gulls go to sleep loudly, then the town goes home and one hears further.
+  [19, -5, 2, 2.2, 1.6, 1.5, 0.6, 0.12],
+  [20.5, -9, 3, 0.4, 0, 1.0, 0.3, 0.15],
+  [22, -12, 4, 0, 0, 0.6, 0.1, 0.15],
+  [24, -14, 4, 0, 0, 0.3, 0, 0.1],
+];
+
+/** On Sundays nobody hurries. */
+const SUNDAY: Partial<Town> = { street: -4, feet: -0.8, bicycles: -0.3 };
+
+export function townAt(hour: number, day: number): Town {
+  const next = Math.max(1, HOURS.findIndex(([at]) => at > Math.min(23.99, hour)));
+  const [a, b] = [HOURS[next - 1] as Row, HOURS[next] as Row];
+  const share = Math.max(0, Math.min(1, (hour - a[0]) / (b[0] - a[0])));
+  const more = weekdayOf(day) === 'sun' ? SUNDAY : {};
+  const entries = COLUMNS.map((name, i) => {
+    const value = (a[i + 1] as number) + ((b[i + 1] as number) - (a[i + 1] as number)) * share + (more[name] ?? 0);
+    return [name, name === 'street' || name === 'sea' ? value : Math.max(0, value)] as const;
+  });
+  return Object.fromEntries(entries) as unknown as Town;
+}
+
+/** Wind by season: usual, and how far a day may differ from it. 0 is still, 1 a storm warning. */
+const WINDS: Readonly<Record<Season, readonly [number, number]>> = { spring: [0.4, 0.3], summer: [0.25, 0.2], autumn: [0.6, 0.35], winter: [0.55, 0.35] };
+
+/** 0 to 1. The same day is always the same: until there is weather in the simulation, this is it. */
+export function windAt(hour: number, day: number): number {
+  const [usual, differs] = WINDS[seasonOf(day)];
+  const luck = Math.sin(day * 12.9898) * 43758.5453;
+  const today = usual + differs * (2 * (luck - Math.floor(luck)) - 1);
+  // It comes from the sea after noon, and lies down with the sun.
+  return Math.max(0.05, Math.min(1, today + 0.14 * Math.sin(((hour - 9) / 12) * Math.PI)));
+}
+
+const NO_SCHOOL: ReadonlySet<Weekday> = new Set(['sat', 'sun']);
+/** Mr Okoro rings the school bell at eight, for nobody. */
+export const schoolRings = (day: number): boolean => !NO_SCHOOL.has(weekdayOf(day));

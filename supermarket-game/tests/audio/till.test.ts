@@ -131,9 +131,9 @@ describe('a morning at the counter', () => {
     expect(names(of(heard, 'till.tendered'))).toEqual(['note', 'drawer_open']);
     // 6.45 of change: a note and four coins, one click each.
     expect(names(of(heard, 'till.given'))).toEqual(['note', 'coin', 'coin', 'coin', 'coin']);
-    expect(names(of(heard, 'till.paid'))).toEqual(['note', 'coin_tray', 'coin_tray', 'coin_tray', 'coin_tray', 'drawer_close', 'ui_print', 'ui_print', 'ui_print']);
+    expect(names(of(heard, 'till.paid'))).toEqual(['note', 'coin_tray', 'coin_tray', 'coin_tray', 'coin_tray', 'drawer_close', 'ui_print', 'ui_print', 'ui_print', 'purse_shut']);
     expect(names(of(heard, 'till.tipped'))).toEqual(['coin_tray']);
-    expect(names(of(heard, 'till.bagTaken'))).toEqual(['into_bag']);
+    expect(names(of(heard, 'till.bagTaken'))).toEqual(['bag_up']);
     expect(lost(heard)).toEqual([]);
   });
 
@@ -183,15 +183,15 @@ describe('a morning at the counter', () => {
     ears.tick(300);
     expect(till.visits).toEqual([]);
     const signs = of(ears.heard, 'till.waited');
-    expect(new Set(names(signs))).toEqual(new Set(['rustle', 'step_wood']));
+    expect(new Set(names(signs))).toEqual(new Set(['rustle', 'tread_leather_wood']));
     expect(signs.every(({ hit }) => hit.caption)).toBe(true);
-    expect(names(of(ears.heard, 'till.abandoned'))).toEqual(['carton_put']);
+    expect(names(of(ears.heard, 'till.abandoned'))).toEqual(['basket_down']);
     expect(lost(ears.heard)).toEqual([]);
     expectAnswer(ears.do({ type: 'till.collect', till: till.id }), 'taking the basket');
     expectAnswer(ears.do({ type: 'till.deposit', till: till.id }), 'putting it down');
     ears.do({ type: 'till.collect', till: till.id });
     const thrown = ears.do({ type: 'goods.discard', what: 'all' });
-    expect(names(thrown)).toEqual(expect.arrayContaining(['throw', 'carton_put']));
+    expect(names(thrown)).toEqual(expect.arrayContaining(['throw', 'basket_down']));
   });
 
   it('what a customer keeps to themselves is not given away', () => {
