@@ -20,6 +20,9 @@ export function coinsFor(h: Hand, n: number): number {
   return (bend.n * (1 + bend.share) * bend.times + bend.flat) * inflation(h.run.day)
 }
 
+/** What "+n" changes the price by, and so the number that is printed. */
+export const printed = (h: Hand, n: number): number => coinsFor(h, n) * h.s.mult
+
 export function add(h: Hand, n: number): void {
   const coins = coinsFor(h, n)
   // Onlookers join in once each time a trick happens, with its first coin number.

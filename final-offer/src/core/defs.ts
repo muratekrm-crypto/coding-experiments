@@ -169,8 +169,8 @@ export interface Rule {
   /** They would walk out: `true` keeps them on the doorstep, a number puts them on that tile, `false` lets them go. */
   leave?(h: Hand): boolean | number
   bring?(h: Hand, b: BringBend): void
-  /** They are home. `tile` is where the number came from, 0 if there was none. */
-  home?(h: Hand, tile: number): void
+  /** They are home. `tile` is where the number came from, 0 if there was none; `types` are those of the trick that did it. */
+  home?(h: Hand, tile: number, types: readonly TrickType[]): void
   /** The price has changed. */
   price?(h: Hand, from: number, to: number): void
   /** An effect has lowered the price. */

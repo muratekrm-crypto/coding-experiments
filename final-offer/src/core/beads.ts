@@ -17,7 +17,10 @@ export function takeBeads(h: Hand, n: number, silent: boolean): void {
   const { string } = s
   const count = n < 0 ? beadsLeft(h) : n
   if (count > 0 && s.waiting) stepOut(h)
-  for (let i = 0; i < count && h.live && s.phase === 'talk' && s.string === string && beadsLeft(h) > 0; i++) fall(h, silent)
+  const goesOn = (): boolean => h.live && s.phase === 'talk' && s.string === string
+  for (let i = 0; i < count && goesOn() && beadsLeft(h) > 0; i++) fall(h, silent)
+  // A rule may have shortened the string to the beads that had already fallen.
+  if (goesOn() && beadsLeft(h) <= 0) endString(h)
 }
 
 function fall(h: Hand, silent: boolean): void {
@@ -33,7 +36,6 @@ function fall(h: Hand, silent: boolean): void {
   s.on.beads++
   if (h.emit) h.emit({ e: 'bead', string: s.string, bead: s.bead, of: s.strings[s.string]!, silent })
   for (const owner of owners(h, 'bead')) owner.rule.bead!(owner, s.all.beads)
-  if (h.live && beadsLeft(h) <= 0) endString(h)
 }
 
 /** The move the customer has announced for this string. */

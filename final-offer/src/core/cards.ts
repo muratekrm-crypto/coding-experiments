@@ -94,6 +94,18 @@ export function draw(h: Hand): boolean {
   return true
 }
 
+/** Turns over the top trick and puts it into the discard. */
+export function flipTop(h: Hand, good?: (types: readonly TrickType[]) => boolean): Card | undefined {
+  const { s } = h
+  const uid = s.pile.pop()
+  if (uid === undefined) return undefined
+  s.discard.push(uid)
+  const card = s.cards[uid]!
+  const types = typesOf(card)
+  if (h.emit) h.emit({ e: 'flip', uid, id: card.id, types, ...(good && { good: good(types) }), by: h.by })
+  return card
+}
+
 /** Fills the hand and closes what gaps are left. */
 export function fill(h: Hand): void {
   const { s } = h

@@ -1,4 +1,4 @@
-import { onePile, typesOf } from './cards.ts'
+import { flipTop, onePile } from './cards.ts'
 import type { PayBend, Playing } from './defs.ts'
 import type { Hand } from './hand.ts'
 import { owners, plainHand } from './hooks.ts'
@@ -79,10 +79,7 @@ export function shake(h: Hand, odds: ShakeOdds): void {
 function pullAndFlip(h: Hand): boolean {
   const { s } = h
   step(h.as('pull'), PULL, 1, 'pull')
-  const uid = s.pile.pop()!
-  s.discard.push(uid)
-  const card = s.cards[uid]!
-  if (h.emit) h.emit({ e: 'flip', uid, id: card.id, types: typesOf(card) })
+  const card = flipTop(h)!
   const t = h.forTrick(card, autoPick(card), 1, false, trickDef(card.id).flip ? 'text' : 'feet')
   const p: Playing = { card, types: t.types, flipped: true, times: 1, struck: '', held: '' }
   countTimes(t, p)

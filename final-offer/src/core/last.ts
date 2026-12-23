@@ -1,11 +1,11 @@
-import { onePile, fill, typesOf } from './cards.ts'
+import { fill, flipTop, onePile, typesOf } from './cards.ts'
 import { beadsLeft, nextString } from './beads.ts'
 import type { Hand } from './hand.ts'
 import { owners } from './hooks.ts'
 import { priceOf } from './price.ts'
 import { sell } from './sale.ts'
 import { DOOR, GRIP, HALF } from './tune.ts'
-import type { Haggle } from './types.ts'
+import type { Haggle, TrickType } from './types.ts'
 
 /** They are walking away, through the door or because the grip broke. */
 export function lastCall(h: Hand, way: 'door' | 'grip'): void {
@@ -35,12 +35,8 @@ export function callFull(h: Hand): void {
   const last = s.last!
   last.flips++
   if (h.emit) h.emit({ e: 'shout', for: 'full' })
-  const card = s.cards[s.pile.pop()!]!
-  s.discard.push(card.uid)
-  const types = typesOf(card)
-  const good = types.includes('CHARM')
-  if (h.emit) h.emit({ e: 'flip', uid: card.uid, id: card.id, types, good })
-  if (!good) return
+  const isCharm = (types: readonly TrickType[]): boolean => types.includes('CHARM')
+  if (!isCharm(typesOf(flipTop(h, isCharm)!))) return
   const host = last.way === 'door' && owners(h, 'back').find((owner) => owner.rule.back!(owner))
   if (host) goOn(h, host)
   else comeBack(h, last.full, 'full')

@@ -1,4 +1,4 @@
-import { inHand, newHand } from './cards.ts'
+import { fill, newHand } from './cards.ts'
 import type { Emit } from './events.ts'
 import type { Hand } from './hand.ts'
 import { plainHand } from './hooks.ts'
@@ -22,6 +22,7 @@ export function act(run: RunState, action: Action, emit?: Emit): void {
   if (!done) throw illegal(run, action)
   if (s.dizzy) sell(h, 'dizzy')
   else if (s.out) lastCall(h, 'door')
+  else if (s.phase === 'talk') fill(h)
 }
 
 /** Returns false if this is not the time for it. */

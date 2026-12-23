@@ -110,6 +110,6 @@ function comeHome(h: Hand): void {
   for (const t of s.runner) t.passed = false
   s.carried = 0
   change(h, s.coins, s.mult * x, (from, to) => ({ e: 'home', tile, x, from, to, n: s.all.homes, by: h.by }))
-  for (const owner of owners(h, 'home')) owner.rule.home!(owner, tile)
+  for (const owner of owners(h, 'home')) owner.rule.home!(owner, tile, h.now?.types ?? [])
   goodCarpet(h)
 }

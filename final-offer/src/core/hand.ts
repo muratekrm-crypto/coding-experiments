@@ -1,5 +1,5 @@
 import { beadsLeft, growHand } from './beads.ts'
-import { inHand, moveCard, newCard, newHand, typesOf } from './cards.ts'
+import { flipTop, inHand, moveCard, newCard, newHand, reshuffle, typesOf } from './cards.ts'
 import { dice, roll } from './chance.ts'
 import type { Num, Rule } from './defs.ts'
 import type { Emit, Pile, Place } from './events.ts'
@@ -98,6 +98,8 @@ export class Hand {
   get history(): readonly Played[] { return this.s.history }
   /** The last trick that was played before this one; never one that repeats others. */
   last(type?: TrickType): Played | undefined { return lastPlayed(this.s, type && ((p) => p.types.includes(type))) }
+  /** This trick is being played on this customer for the first time. */
+  get first(): boolean { return this.s.history.filter((p) => p.uid === this.card.uid).length === 1 }
   get types(): readonly TrickType[] { return this.now?.types ?? [] }
   get card(): Card { return this.now!.card }
   /** What was chosen when the trick was played. */
@@ -206,6 +208,13 @@ export class Hand {
   move(uid: number, to: Place): boolean { return !this.mute && moveCard(this, uid, to) }
   /** Until the next customer; junk of the deck for good. */
   lose(uid: number): boolean { return this.move(uid, 'gone') }
+  /** Turns over the top trick of the pile, for everybody to see; it goes to the discard. */
+  flip(): readonly TrickType[] {
+    if (this.mute) return []
+    reshuffle(this)
+    const card = flipTop(this)
+    return card ? typesOf(card) : []
+  }
   newHand(): void { if (!this.mute) newHand(this) }
   /** Every trick in the hand that grows, grows now. */
   grow(): void { if (!this.mute) growHand(this) }

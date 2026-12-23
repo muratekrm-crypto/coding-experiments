@@ -77,6 +77,7 @@ export function startHaggle(run: RunState, cust: string, goods: string, emit?: E
   deal(h)
   for (const owner of owners(h, 'start')) owner.rule.start!(owner)
   startString(h)
+  fill(h)
 }
 
 function cardOf(card: RunState['deck'][number], uid: number): Card {

@@ -52,7 +52,7 @@ export type GameEvent =
   // the end of a haggle
   | { e: 'reach'; price: number; tile: number; pile: number }
   | { e: 'shake'; n: number; r: number; breakers: number; of: number }
-  | { e: 'flip'; uid: number; id: string; types: readonly TrickType[]; good?: boolean }
+  | { e: 'flip'; uid: number; id: string; types: readonly TrickType[]; good?: boolean; by?: By }
   | { e: 'hold'; n: number; r: number; risky: boolean; from: number; to: number }
   | { e: 'break'; from: number; to: number; tile: number }
   /** The grip would have broken, but somebody holds on. */
