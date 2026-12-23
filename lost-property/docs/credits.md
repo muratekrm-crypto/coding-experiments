@@ -1,0 +1,347 @@
+# Credits
+
+## Fonts
+
+All fonts are under the [SIL Open Font License 1.1](https://openfontlicense.org). The full text and the copyright lines are in `assets/fonts/OFL.txt`. They were cut down to the signs the game needs, a few missing signs were added (fractions, №, dashes, arrows, small capitals), and they carry other names inside, because some of the original names are reserved. Thank you to the people who drew them.
+
+- [Abril Fatface](https://github.com/google/fonts/tree/main/ofl/abrilfatface) · TypeTogether · OFL 1.1 · `news-fat`
+- [Annie Use Your Telescope](https://github.com/google/fonts/tree/main/ofl/annieuseyourtelescope) · Kimberly Geswein · OFL 1.1 · `annie`
+- [Architects Daughter](https://github.com/google/fonts/tree/main/ofl/architectsdaughter) · Kimberly Geswein · OFL 1.1 · `architects-daughter`
+- [Atkinson Hyperlegible Next](https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegiblenext) · Braille Institute, Applied Design Works, Elliott Scott, Megan Eiswerth, Letters From Sweden · OFL 1.1 · `ui`, `ui-bold`
+- [Bad Script](https://github.com/google/fonts/tree/main/ofl/badscript) · Gaslight · OFL 1.1 · `bad-script`
+- [Beth Ellen](https://github.com/google/fonts/tree/main/ofl/bethellen) · Rob Jelinski, Alyson Fraser Diaz · OFL 1.1 · `beth-ellen`
+- [Bilbo](https://github.com/google/fonts/tree/main/ofl/bilbo) · Robert Leuschke · OFL 1.1 · `bilbo`
+- [Caramel](https://github.com/google/fonts/tree/main/ofl/caramel) · Robert Leuschke · OFL 1.1 · `caramel`
+- [Cedarville Cursive](https://github.com/google/fonts/tree/main/ofl/cedarvillecursive) · Kimberly Geswein · OFL 1.1 · `cedarville`
+- [Cutive Mono](https://github.com/google/fonts/tree/main/ofl/cutivemono) · Vernon Adams · OFL 1.1 · `typewriter`
+- [Give You Glory](https://github.com/google/fonts/tree/main/ofl/giveyouglory) · Kimberly Geswein · OFL 1.1 · `give-you-glory`
+- [Gwendolyn](https://github.com/google/fonts/tree/main/ofl/gwendolyn) · Robert Leuschke · OFL 1.1 · `gwendolyn`
+- [Hammersmith One](https://github.com/google/fonts/tree/main/ofl/hammersmithone) · Nicole Fally · OFL 1.1 · `enamel`
+- [Handlee](https://github.com/google/fonts/tree/main/ofl/handlee) · Joe Prince · OFL 1.1 · `handlee`
+- [Hurricane](https://github.com/google/fonts/tree/main/ofl/hurricane) · Robert Leuschke · OFL 1.1 · `hurricane`
+- [Just Me Again Down Here](https://github.com/google/fonts/tree/main/ofl/justmeagaindownhere) · Kimberly Geswein · OFL 1.1 · `just-me-again`
+- [La Belle Aurore](https://github.com/google/fonts/tree/main/ofl/labelleaurore) · Kimberly Geswein · OFL 1.1 · `belle-aurore`
+- [League Gothic](https://github.com/google/fonts/tree/main/ofl/leaguegothic) · Tyler Finck, Caroline Hadilaksono, Micah Rich · OFL 1.1 · `sign`
+- [Libre Caslon Condensed](https://github.com/google/fonts/tree/main/ofl/librecasloncondensed) · Pablo Impallari, Rodrigo Fuenzalida, Ertekin Erdin · OFL 1.1 · `news-head`
+- [Libre Franklin](https://github.com/google/fonts/tree/main/ofl/librefranklin) · Impallari Type · OFL 1.1 · `ticket`, `ticket-bold`
+- [Licorice](https://github.com/google/fonts/tree/main/ofl/licorice) · Robert Leuschke · OFL 1.1 · `licorice`
+- [Loved by the King](https://github.com/google/fonts/tree/main/ofl/lovedbytheking) · Kimberly Geswein · OFL 1.1 · `loved-by-the-king`
+- [Manufacturing Consent](https://github.com/google/fonts/tree/main/ofl/manufacturingconsent) · Fredrick Brennan · OFL 1.1 · `masthead`
+- [Marck Script](https://github.com/google/fonts/tree/main/ofl/marckscript) · Denis Masharov · OFL 1.1 · `marck-script`
+- [Meddon](https://github.com/google/fonts/tree/main/ofl/meddon) · Vernon Adams · OFL 1.1 · `meddon`
+- [Moon Dance](https://github.com/google/fonts/tree/main/ofl/moondance) · Robert Leuschke · OFL 1.1 · `moon-dance`
+- [Mrs Saint Delafield](https://github.com/google/fonts/tree/main/ofl/mrssaintdelafield) · Sudtipos · OFL 1.1 · `saint-delafield`
+- [Ms Madi](https://github.com/google/fonts/tree/main/ofl/msmadi) · Robert Leuschke · OFL 1.1 · `ms-madi`
+- [My Soul](https://github.com/google/fonts/tree/main/ofl/mysoul) · Robert Leuschke · OFL 1.1 · `my-soul`
+- [Mynerve](https://github.com/google/fonts/tree/main/ofl/mynerve) · Carolina Short · OFL 1.1 · `mynerve`
+- [Nothing You Could Do](https://github.com/google/fonts/tree/main/ofl/nothingyoucoulddo) · Kimberly Geswein · OFL 1.1 · `nothing-you-could-do`
+- [Old Standard TT](https://github.com/google/fonts/tree/main/ofl/oldstandardtt) · Alexey Kryukov · OFL 1.1 · `form`, `form-italic`, `form-bold`, `form-caps`
+- [Over the Rainbow](https://github.com/google/fonts/tree/main/ofl/overtherainbow) · Kimberly Geswein · OFL 1.1 · `over-the-rainbow`
+- [Parisienne](https://github.com/google/fonts/tree/main/ofl/parisienne) · Astigmatic · OFL 1.1 · `parisienne`
+- [Petit Formal Script](https://github.com/google/fonts/tree/main/ofl/petitformalscript) · Impallari Type · OFL 1.1 · `petit-formal`
+- [Playwrite GB J](https://github.com/google/fonts/tree/main/ofl/playwritegbj) · TypeTogether, Veronika Burian, José Scaglione · OFL 1.1 · `playwrite-gb`
+- [Playwrite NL](https://github.com/google/fonts/tree/main/ofl/playwritenl) · TypeTogether, Veronika Burian, José Scaglione · OFL 1.1 · `playwrite-nl`
+- [Playwrite PL](https://github.com/google/fonts/tree/main/ofl/playwritepl) · TypeTogether, Veronika Burian, José Scaglione · OFL 1.1 · `playwrite-pl`
+- [Playwrite US Trad](https://github.com/google/fonts/tree/main/ofl/playwriteustrad) · TypeTogether, Veronika Burian, José Scaglione · OFL 1.1 · `playwrite-us`
+- [Reenie Beanie](https://github.com/google/fonts/tree/main/ofl/reeniebeanie) · James Grieshaber · OFL 1.1 · `reenie-beanie`
+- [Rouge Script](https://github.com/google/fonts/tree/main/ofl/rougescript) · Sabrina Mariela Lopez · OFL 1.1 · `rouge-script`
+- [Ruthie](https://github.com/google/fonts/tree/main/ofl/ruthie) · Robert Leuschke · OFL 1.1 · `ruthie`
+- [Sacramento](https://github.com/google/fonts/tree/main/ofl/sacramento) · Astigmatic · OFL 1.1 · `sacramento`
+- [Sofia](https://github.com/google/fonts/tree/main/ofl/sofia) · LatinoType · OFL 1.1 · `sofia`
+- [Square Peg](https://github.com/google/fonts/tree/main/ofl/squarepeg) · Robert Leuschke · OFL 1.1 · `square-peg`
+- [Stardos Stencil](https://github.com/google/fonts/tree/main/ofl/stardosstencil) · Vernon Adams · OFL 1.1 · `stencil`
+- [Swanky and Moo Moo](https://github.com/google/fonts/tree/main/ofl/swankyandmoomoo) · Kimberly Geswein · OFL 1.1 · `swanky`
+- [The Girl Next Door](https://github.com/google/fonts/tree/main/ofl/thegirlnextdoor) · Kimberly Geswein · OFL 1.1 · `girl-next-door`
+- [Vujahday Script](https://github.com/google/fonts/tree/main/ofl/vujahdayscript) · Robert Leuschke · OFL 1.1 · `vujahday`
+- [Waiting for the Sunrise](https://github.com/google/fonts/tree/main/ofl/waitingforthesunrise) · Kimberly Geswein · OFL 1.1 · `waiting-sunrise`
+- [Whisper](https://github.com/google/fonts/tree/main/ofl/whisper) · Robert Leuschke · OFL 1.1 · `whisper`
+- [Zeyada](https://github.com/google/fonts/tree/main/ofl/zeyada) · Kimberly Geswein · OFL 1.1 · `zeyada`
+
+## Sound
+
+All recordings are in the public domain by dedication: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Thank you to everyone who gave them away. The clips from freesound.org were taken from the collection [FSD50K](https://zenodo.org/record/4060432), where each one has its licence noted. All were cut, filtered and levelled.
+Made by code alone (`tools/audio/set.mjs`): `match.out`, `no`, `phone.line`, `room.tone`, `tram.gong`, and the reverberation of the room.
+This section is written by `tools/audio/build.mjs`.
+
+- [telephone\_pick up\_near\_mono.wav](https://freesound.org/s/406244/) · \_stubb · CC0 1.0 · in `phone.lift`
+- [displacement\_a\_plate.wav](https://freesound.org/s/418513/) · 14FPanskaKremenakova\_Marie · CC0 1.0 · in `slide.glass`, `slide.china`
+- [put\_down\_a\_plate.wav](https://freesound.org/s/418523/) · 14FPanskaKremenakova\_Marie · CC0 1.0 · in `put.china`
+- [Letter Opening1.wav](https://freesound.org/s/341805/) · achase4u · CC0 1.0 · in `paper.unfold`, `paper.fold`
+- [Birds\_flapping 3.wav](https://freesound.org/s/164475/) · Adam\_N · CC0 1.0 · in `umbrella.open`
+- [Birds\_flapping 2.wav](https://freesound.org/s/164476/) · Adam\_N · CC0 1.0 · in `umbrella.open`
+- [Door open and close.wav](https://freesound.org/s/164524/) · Adam\_N · CC0 1.0 · in `door.close`
+- [Bird Flap B 04.wav](https://freesound.org/s/330963/) · Adam\_N · CC0 1.0 · in `take.feather`
+- [Bird Flap B 03.wav](https://freesound.org/s/330964/) · Adam\_N · CC0 1.0 · in `slide.feather`, `tap.feather`
+- [Bird Flap B 02.wav](https://freesound.org/s/330965/) · Adam\_N · CC0 1.0 · in `slide.feather`
+- [Bird Flap B 01.wav](https://freesound.org/s/330966/) · Adam\_N · CC0 1.0 · in `put.feather`, `slide.feather`
+- [8.wav](https://freesound.org/s/13849/) · adcbicycle · CC0 1.0 · in `slide.cloth`, `cloth.handle`
+- [38.wav](https://freesound.org/s/14186/) · adcbicycle · CC0 1.0 · in `slide.cloth`, `umbrella.shut`, `cloth.handle`
+- [Soft Wind Blowing.mp3](https://freesound.org/s/180328/) · Aeonemi · CC0 1.0 · in `wind.low`
+- [Fabric Flap.wav](https://freesound.org/s/389170/) · akennedybrewer · CC0 1.0 · in `take.cloth`, `put.cloth`, `on.cloth`
+- [Cup set Down](https://freesound.org/s/272022/) · aldenroth2 · CC0 1.0 · in `put.china`
+- [front tick.wav](https://freesound.org/s/117280/) · Alexsani · CC0 1.0 · in `watch.tick`
+- [ANI - Spoons - Clicked 1a](https://freesound.org/s/198394/) · ani\_music · CC0 1.0 · in `take.silver`
+- [ANI - Spoons - Clicked 5a](https://freesound.org/s/198395/) · ani\_music · CC0 1.0 · in `slide.silver`
+- [ANI - Spoons - Clicked 4a](https://freesound.org/s/198396/) · ani\_music · CC0 1.0 · in `slide.silver`
+- [paper - crumple 02.wav](https://freesound.org/s/398897/) · Anthousai · CC0 1.0 · in `paper.crumple`
+- [paper - crumple 01.wav](https://freesound.org/s/398898/) · Anthousai · CC0 1.0 · in `paper.crumple`
+- [found keys 1.wav](https://freesound.org/s/405699/) · apinasaundi · CC0 1.0 · in `put.keys`
+- [glass clicks](https://freesound.org/s/257350/) · arseniiv · CC0 1.0 · in `take.glass`, `tap.glass`
+- [Flapping Foley](https://freesound.org/s/381954/) · bbrocer · CC0 1.0 · in `take.feather`, `put.feather`, `slide.feather`, `tap.feather`
+- [Match Box Match Strike and Lighting a Match.wav](https://freesound.org/s/382653/) · bbrocer · CC0 1.0 · in `match.box`
+- [Pencil erasing.wav](https://freesound.org/s/271470/) · bdunis4 · CC0 1.0 · in `take.rubber`, `slide.rubber`, `tap.rubber`, `rubber.rub`
+- [Index Card Flips (handle business paper mvmt) 02.wav](https://freesound.org/s/319154/) · cmorris035 · CC0 1.0 · in `put.paper`, `tap.paper`, `take.card`, `tap.card`, `on.paper`, `tag.tie`
+- [Clock](https://freesound.org/s/426221/) · derjuli · CC0 1.0 · in `clock.tick`, `clock.tock`
+- [Coin Dropped Flat on Wooden Desk (Relatively Short Sound).mp3](https://freesound.org/s/334938/) · dominictreis · CC0 1.0 · in `coin.wood`
+- [01\_light\_rain\_against\_closed\_windows\_indoors.wav](https://freesound.org/s/402549/) · DrMaysta · CC0 1.0 · in `rain.light`
+- [Keys Jangle (Close)](https://freesound.org/s/321476/) · dslrguide · CC0 1.0 · in `tap.keys`
+- [meow3.wav](https://freesound.org/s/66512/) · freemaster2 · CC0 1.0 · in `cat.meow`
+- [meow6.wav](https://freesound.org/s/66515/) · freemaster2 · CC0 1.0 · in `cat.meow`
+- [A paper bag filled with tea 3](https://freesound.org/s/377636/) · fthgurdy · CC0 1.0 · in `bag.rustle`
+- [Water splash & drops 2](https://freesound.org/s/386440/) · giddster · CC0 1.0 · in `water.drip`
+- [Raindrops on window sill 3 (close)](https://freesound.org/s/394934/) · giddster · CC0 1.0 · in `pane.drop`
+- [Raindrops on window sill 1 (short)](https://freesound.org/s/394936/) · giddster · CC0 1.0 · in `pane.drop`
+- [Metal\_Rattling\_Small.wav](https://freesound.org/s/421154/) · GiocoSound · CC0 1.0 · in `slide.metal`, `slide.tin`
+- [Shaking Keys](https://freesound.org/s/167876/) · gmarchisio · CC0 1.0 · in `keys.ring`
+- [Silver Quarter 3](https://freesound.org/s/423339/) · greenvwbeetle · CC0 1.0 · in `coin.wood`
+- [Silver Quarter 2](https://freesound.org/s/423340/) · greenvwbeetle · CC0 1.0 · in `coin.wood`
+- [Silver Quarter 4](https://freesound.org/s/423342/) · greenvwbeetle · CC0 1.0 · in `coin.wood`
+- [Silver Quarter 6](https://freesound.org/s/423343/) · greenvwbeetle · CC0 1.0 · in `coin.wood`
+- [paper crush medium 1.wav](https://freesound.org/s/82370/) · gynation · CC0 1.0 · in `paper.slide`
+- [paper crush short 1.wav](https://freesound.org/s/82372/) · gynation · CC0 1.0 · in `slide.paper`, `paper.slide`
+- [paper crush short 4.wav](https://freesound.org/s/82375/) · gynation · CC0 1.0 · in `take.paper`
+- [paper crush slow.wav](https://freesound.org/s/82376/) · gynation · CC0 1.0 · in `take.paper`
+- [paper medium 3.wav](https://freesound.org/s/82380/) · gynation · CC0 1.0 · in `take.paper`, `paper.slide`
+- [paper scrape 1.wav](https://freesound.org/s/82383/) · gynation · CC0 1.0 · in `take.paper`, `slide.paper`, `tag.tie`, `paper.slide`
+- [wristwatch-ticking-SE\_mono.wav](https://freesound.org/s/256212/) · hannagreen · CC0 1.0 · in `watch.tick`
+- [small\_door\_open\_close.wav](https://freesound.org/s/72676/) · j1987 · CC0 1.0 · in `door.open`, `door.close`
+- [Thump 6.wav](https://freesound.org/s/380642/) · jameswrowles · CC0 1.0 · in `tap.wood`
+- [Thump 5.wav](https://freesound.org/s/380643/) · jameswrowles · CC0 1.0 · in `tap.wood`
+- [Close drawer](https://freesound.org/s/237936/) · jankooiker · CC0 1.0 · in `drawer.close`
+- [Match - Strike and Light 02.wav](https://freesound.org/s/248236/) · JarredGibb · CC0 1.0 · in `match.strike`
+- [eraser.aiff](https://freesound.org/s/180943/) · jc144940 · CC0 1.0 · in `slide.rubber`, `rubber.rub`, `rubber.rubbing`
+- [INT\_RainAgainstWindowPane.wav](https://freesound.org/s/202636/) · jongrubbs · CC0 1.0 · in `rain.hard`
+- [skylight\_rain.aif](https://freesound.org/s/352419/) · joseph.larralde · CC0 1.0 · in `rain.hard`, `pane.drop`
+- [card-place-1.ogg, from "54 Casino sound effects (cards, dice, chips)"](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) · Kenney · CC0 1.0 · in `put.card`, `on.paper`
+- [card-place-2.ogg, from "54 Casino sound effects (cards, dice, chips)"](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) · Kenney · CC0 1.0 · in `take.card`, `put.card`
+- [card-place-3.ogg, from "54 Casino sound effects (cards, dice, chips)"](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) · Kenney · CC0 1.0 · in `put.card`, `on.paper`
+- [card-place-4.ogg, from "54 Casino sound effects (cards, dice, chips)"](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) · Kenney · CC0 1.0 · in `put.paper`
+- [card-shove-1.ogg, from "54 Casino sound effects (cards, dice, chips)"](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) · Kenney · CC0 1.0 · in `slide.paper`, `slide.card`
+- [card-shove-2.ogg, from "54 Casino sound effects (cards, dice, chips)"](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) · Kenney · CC0 1.0 · in `slide.card`
+- [card-shove-3.ogg, from "54 Casino sound effects (cards, dice, chips)"](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) · Kenney · CC0 1.0 · in `slide.card`
+- [card-shove-4.ogg, from "54 Casino sound effects (cards, dice, chips)"](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) · Kenney · CC0 1.0 · in `slide.card`
+- [card-slide-1.ogg, from "54 Casino sound effects (cards, dice, chips)"](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) · Kenney · CC0 1.0 · in `tap.paper`, `put.card`
+- [card-slide-2.ogg, from "54 Casino sound effects (cards, dice, chips)"](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) · Kenney · CC0 1.0 · in `put.card`, `tap.card`
+- [card-slide-3.ogg, from "54 Casino sound effects (cards, dice, chips)"](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) · Kenney · CC0 1.0 · in `tap.card`
+- [card-slide-4.ogg, from "54 Casino sound effects (cards, dice, chips)"](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) · Kenney · CC0 1.0 · in `put.paper`
+- [card-slide-5.ogg, from "54 Casino sound effects (cards, dice, chips)"](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) · Kenney · CC0 1.0 · in `put.paper`
+- [card-slide-6.ogg, from "54 Casino sound effects (cards, dice, chips)"](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) · Kenney · CC0 1.0 · in `put.paper`, `take.card`
+- [card-slide-7.ogg, from "54 Casino sound effects (cards, dice, chips)"](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) · Kenney · CC0 1.0 · in `take.card`
+- [card-slide-8.ogg, from "54 Casino sound effects (cards, dice, chips)"](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) · Kenney · CC0 1.0 · in `take.card`
+- [chip-lay-1.ogg, from "54 Casino sound effects (cards, dice, chips)"](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) · Kenney · CC0 1.0 · in `hover`
+- [chip-lay-2.ogg, from "54 Casino sound effects (cards, dice, chips)"](https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips) · Kenney · CC0 1.0 · in `tap.metal`
+- [beltHandle1.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `buckle`
+- [beltHandle2.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `buckle`
+- [bookClose.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `book.close`
+- [bookFlip2.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `page.turn`
+- [bookOpen.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `book.open`
+- [bookPlace1.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `put.leather`, `stamp.down`
+- [bookPlace2.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `put.leather`, `stamp.down`, `book.close`
+- [bookPlace3.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `stamp.down`, `tube.come`, `book.close`
+- [cloth1.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `take.cloth`, `tap.cloth`, `umbrella.shut`, `cloth.handle`
+- [cloth2.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `take.cloth`, `put.cloth`, `tap.cloth`, `on.cloth`, `cloth.handle`
+- [cloth3.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `put.cloth`, `tap.cloth`, `on.cloth`
+- [cloth4.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `take.cloth`, `cloth.handle`
+- [clothBelt.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `buckle`
+- [clothBelt2.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `buckle`
+- [creak1.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `take.wicker`, `chair.creak`, `lamp.arm`
+- [creak2.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `take.wicker`, `door.open`, `lamp.arm`
+- [creak3.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `take.wicker`
+- [drawKnife1.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `slide.metal`, `slide.silver`, `umbrella.open`, `umbrella.shut`
+- [drawKnife2.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `slide.metal`, `slide.silver`, `umbrella.open`
+- [drawKnife3.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `slide.metal`, `slide.glass`
+- [dropLeather.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `put.cloth`, `put.leather`, `tap.leather`, `on.cloth`, `stamp.ink`, `tube.go`
+- [handleCoins.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `coins`
+- [handleCoins2.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `coins`
+- [handleSmallLeather.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `take.leather`, `tap.leather`, `take.rubber`, `tag.tie`, `turn`
+- [handleSmallLeather2.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `take.leather`, `slide.leather`, `tap.leather`, `take.rubber`, `turn`
+- [metalClick.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `tube.come`, `clasp.open`, `clasp.close`, `watch.close`, `umbrella.shut`
+- [metalLatch.ogg, from "50 RPG sound effects"](https://opengameart.org/content/50-rpg-sound-effects) · Kenney · CC0 1.0 · in `bell.dull`, `tube.go`, `clasp.open`, `clasp.close`
+- [ceramicCups3.wav](https://freesound.org/s/214191/) · kikuchiyo · CC0 1.0 · in `put.china`
+- [ceramicCups7.wav](https://freesound.org/s/214193/) · kikuchiyo · CC0 1.0 · in `take.china`
+- [Cruise Ship Horn, 3x](https://freesound.org/s/352374/) · Kinoton · CC0 1.0 · in `harbour.horn`
+- [Analog Stopwatch Winding](https://freesound.org/s/353108/) · Kinoton · CC0 1.0 · in `watch.wind`
+- [reception bell1.mp3](https://freesound.org/s/96521/) · kleinhirn2000 · CC0 1.0 · in `bell.clear`
+- [PaperWariations-002.wav](https://freesound.org/s/406399/) · kretopi · CC0 1.0 · in `paper.tear`
+- [PaperWariations-003.wav](https://freesound.org/s/406400/) · kretopi · CC0 1.0 · in `calendar.tear`
+- [Cutlery-003.wav](https://freesound.org/s/406428/) · kretopi · CC0 1.0 · in `tap.silver`, `watch.open`
+- [Cutlery-002.wav](https://freesound.org/s/406429/) · kretopi · CC0 1.0 · in `tap.silver`
+- [Cutlery-001.wav](https://freesound.org/s/406430/) · kretopi · CC0 1.0 · in `take.silver`
+- [Cutlery-008.wav](https://freesound.org/s/406431/) · kretopi · CC0 1.0 · in `put.silver`
+- [Cutlery-007.wav](https://freesound.org/s/406432/) · kretopi · CC0 1.0 · in `tap.silver`, `watch.close`
+- [Cutlery-006.wav](https://freesound.org/s/406433/) · kretopi · CC0 1.0 · in `tap.silver`
+- [Cutlery-009.wav](https://freesound.org/s/406436/) · kretopi · CC0 1.0 · in `put.silver`
+- [Cutlery-012.wav](https://freesound.org/s/406437/) · kretopi · CC0 1.0 · in `put.silver`
+- [Cutlery-013.wav](https://freesound.org/s/406441/) · kretopi · CC0 1.0 · in `put.silver`
+- [Cutlery-015.wav](https://freesound.org/s/406443/) · kretopi · CC0 1.0 · in `put.silver`
+- [Cutlery-016.wav](https://freesound.org/s/406444/) · kretopi · CC0 1.0 · in `take.silver`
+- [Cutlery-021.wav](https://freesound.org/s/406445/) · kretopi · CC0 1.0 · in `take.silver`
+- [key\_drop.wav](https://freesound.org/s/432913/) · Kyanite\_ · CC0 1.0 · in `slide.keys`
+- [walletzipper.wav](https://freesound.org/s/79208/) · labailey · CC0 1.0 · in `zip.open`, `zip.close`
+- [Cat purring](https://freesound.org/s/395918/) · locontrario23 · CC0 1.0 · in `cat.purr`
+- [rotary phone receiver pick up put down\_2.wav](https://freesound.org/s/269379/) · lwdickens · CC0 1.0 · in `phone.lift`, `phone.down`
+- [Paper Bag and Bottle Handling FF387.aif](https://freesound.org/s/199418/) · martinimeniscus · CC0 1.0 · in `bag.rustle`, `bag.sweet`
+- [Keys.wav](https://freesound.org/s/146335/) · MCYost · CC0 1.0 · in `put.keys`
+- [Tea Pot Lid; Opening.wav](https://freesound.org/s/389685/) · meggiepie · CC0 1.0 · in `slide.china`
+- [Bundeswehr Bag, Light, Heavy Movement, PROCESSED, 24bit96kHz\_003.wav](https://freesound.org/s/264653/) · Michael Klier · CC0 1.0 · in `take.cloth`, `tap.cloth`
+- [place glass object.wav](https://freesound.org/s/353105/) · milpower · CC0 1.0 · in `put.glass`, `slide.glass`
+- [foghorn.mp3](https://freesound.org/s/371290/) · mlppeace · CC0 1.0 · in `harbour.horn`
+- [WoodType\_1\_Footstep\_LeatherBoot.wav](https://freesound.org/s/405112/) · monte32 · CC0 1.0 · in `step`
+- [Paper Rip.mp3](https://freesound.org/s/211001/) · MrOmNomNom3 · CC0 1.0 · in `calendar.tear`
+- [writing-long-sketch-01](https://freesound.org/s/335509/) · newagesoup · CC0 1.0 · in `pencil.stroke`
+- [writing-long-sketch-05](https://freesound.org/s/335513/) · newagesoup · CC0 1.0 · in `pencil.stroke`, `pencil.dot`
+- [writing-short-9](https://freesound.org/s/335519/) · newagesoup · CC0 1.0 · in `pencil.line`
+- [PaperRipped02.wav](https://freesound.org/s/390876/) · nickyg11p · CC0 1.0 · in `calendar.tear`
+- [Keychain Movement.flac](https://freesound.org/s/182713/) · qubodup · CC0 1.0 · in `slide.keys`
+- [ZIPPER 3.wav](https://freesound.org/s/393454/) · rafaelawho · CC0 1.0 · in `zip.open`, `zip.close`, `zip.pull`
+- [ZIPPER 2.wav](https://freesound.org/s/393455/) · rafaelawho · CC0 1.0 · in `zip.open`, `zip.pull`
+- [ZIPPER 10.wav](https://freesound.org/s/393456/) · rafaelawho · CC0 1.0 · in `zip.close`
+- [newspaper\_open\_point.wav](https://freesound.org/s/332112/) · rambler52 · CC0 1.0 · in `paper.unfold`
+- [CHAIR,\_WOODEN\_SQUEAKS2.wav](https://freesound.org/s/159645/) · rightpurdy · CC0 1.0 · in `chair.creak`, `room.creak`
+- [TRAM\_002.wav](https://freesound.org/s/340457/) · rollingmill · CC0 1.0 · in `tram.pass`
+- [TRAM\_005.wav](https://freesound.org/s/340460/) · rollingmill · CC0 1.0 · in `tram.pass`
+- [TRAM\_006.wav](https://freesound.org/s/340461/) · rollingmill · CC0 1.0 · in `tram.pass`
+- [Leather.wav](https://freesound.org/s/127555/) · romulofs · CC0 1.0 · in `take.leather`, `slide.leather`, `tap.leather`, `turn`
+- [metal\_02.ogg, from "100 CC0 SFX"](https://opengameart.org/content/100-cc0-sfx) · rubberduck · CC0 1.0 · in `tin.close`
+- [paper\_03.ogg, from "100 CC0 SFX"](https://opengameart.org/content/100-cc0-sfx) · rubberduck · CC0 1.0 · in `slide.paper`, `paper.slide`
+- [paper\_04.ogg, from "100 CC0 SFX"](https://opengameart.org/content/100-cc0-sfx) · rubberduck · CC0 1.0 · in `take.paper`
+- [switch\_01.ogg, from "100 CC0 SFX"](https://opengameart.org/content/100-cc0-sfx) · rubberduck · CC0 1.0 · in `tap.tin`, `lamp.on`, `lamp.off`, `hover`
+- [switch\_02.ogg, from "100 CC0 SFX"](https://opengameart.org/content/100-cc0-sfx) · rubberduck · CC0 1.0 · in `lamp.on`, `lamp.off`
+- [sfx100v2\_glass\_04.ogg, from "100 CC0 SFX #2"](https://opengameart.org/content/100-cc0-sfx-2) · rubberduck · CC0 1.0 · in `take.glass`
+- [sfx100v2\_metal\_02.ogg, from "100 CC0 SFX #2"](https://opengameart.org/content/100-cc0-sfx-2) · rubberduck · CC0 1.0 · in `take.tin`
+- [sfx100v2\_metal\_03.ogg, from "100 CC0 SFX #2"](https://opengameart.org/content/100-cc0-sfx-2) · rubberduck · CC0 1.0 · in `take.tin`
+- [sfx100v2\_metal\_04.ogg, from "100 CC0 SFX #2"](https://opengameart.org/content/100-cc0-sfx-2) · rubberduck · CC0 1.0 · in `take.metal`
+- [sfx100v2\_metal\_hit\_01.ogg, from "100 CC0 SFX #2"](https://opengameart.org/content/100-cc0-sfx-2) · rubberduck · CC0 1.0 · in `put.metal`, `on.metal`
+- [sfx100v2\_metal\_hit\_02.ogg, from "100 CC0 SFX #2"](https://opengameart.org/content/100-cc0-sfx-2) · rubberduck · CC0 1.0 · in `tap.metal`
+- [sfx100v2\_misc\_08.ogg, from "100 CC0 SFX #2"](https://opengameart.org/content/100-cc0-sfx-2) · rubberduck · CC0 1.0 · in `put.rubber`
+- [sfx100v2\_switch\_01.ogg, from "100 CC0 SFX #2"](https://opengameart.org/content/100-cc0-sfx-2) · rubberduck · CC0 1.0 · in `lamp.on`
+- [sfx100v2\_wood\_01.ogg, from "100 CC0 SFX #2"](https://opengameart.org/content/100-cc0-sfx-2) · rubberduck · CC0 1.0 · in `take.wood`
+- [sfx100v2\_wood\_02.ogg, from "100 CC0 SFX #2"](https://opengameart.org/content/100-cc0-sfx-2) · rubberduck · CC0 1.0 · in `peg`
+- [sfx100v2\_wood\_04.ogg, from "100 CC0 SFX #2"](https://opengameart.org/content/100-cc0-sfx-2) · rubberduck · CC0 1.0 · in `put.wood`
+- [sfx100v2\_wood\_hit\_01.ogg, from "100 CC0 SFX #2"](https://opengameart.org/content/100-cc0-sfx-2) · rubberduck · CC0 1.0 · in `on.wood`
+- [sfx100v2\_wood\_hit\_02.ogg, from "100 CC0 SFX #2"](https://opengameart.org/content/100-cc0-sfx-2) · rubberduck · CC0 1.0 · in `on.wood`
+- [chain\_02.ogg, from "80 CC0 RPG SFX"](https://opengameart.org/content/80-cc0-rpg-sfx) · rubberduck · CC0 1.0 · in `tap.keys`
+- [item\_coins\_02.ogg, from "80 CC0 RPG SFX"](https://opengameart.org/content/80-cc0-rpg-sfx) · rubberduck · CC0 1.0 · in `coins`
+- [item\_misc\_04.ogg, from "80 CC0 RPG SFX"](https://opengameart.org/content/80-cc0-rpg-sfx) · rubberduck · CC0 1.0 · in `put.metal`, `tap.metal`
+- [item\_misc\_05.ogg, from "80 CC0 RPG SFX"](https://opengameart.org/content/80-cc0-rpg-sfx) · rubberduck · CC0 1.0 · in `take.metal`
+- [item\_wood\_01.ogg, from "80 CC0 RPG SFX"](https://opengameart.org/content/80-cc0-rpg-sfx) · rubberduck · CC0 1.0 · in `take.wood`
+- [item\_wood\_02.ogg, from "80 CC0 RPG SFX"](https://opengameart.org/content/80-cc0-rpg-sfx) · rubberduck · CC0 1.0 · in `take.wood`, `stamp.up`
+- [item\_wood\_03.ogg, from "80 CC0 RPG SFX"](https://opengameart.org/content/80-cc0-rpg-sfx) · rubberduck · CC0 1.0 · in `take.wood`
+- [lock\_01.ogg, from "80 CC0 RPG SFX"](https://opengameart.org/content/80-cc0-rpg-sfx) · rubberduck · CC0 1.0 · in `clasp.open`, `watch.open`
+- [lock\_02.ogg, from "80 CC0 RPG SFX"](https://opengameart.org/content/80-cc0-rpg-sfx) · rubberduck · CC0 1.0 · in `tin.open`, `clasp.close`, `umbrella.open`, `umbrella.shut`
+- [lock\_03.ogg, from "80 CC0 RPG SFX"](https://opengameart.org/content/80-cc0-rpg-sfx) · rubberduck · CC0 1.0 · in `take.tin`
+- [metal\_01.ogg, from "80 CC0 RPG SFX"](https://opengameart.org/content/80-cc0-rpg-sfx) · rubberduck · CC0 1.0 · in `take.metal`
+- [wood\_01.ogg, from "80 CC0 RPG SFX"](https://opengameart.org/content/80-cc0-rpg-sfx) · rubberduck · CC0 1.0 · in `tap.wicker`
+- [wood\_02.ogg, from "80 CC0 RPG SFX"](https://opengameart.org/content/80-cc0-rpg-sfx) · rubberduck · CC0 1.0 · in `tap.wood`, `pencil.dot`, `pencil.put`, `hover`
+- [wood\_03.ogg, from "80 CC0 RPG SFX"](https://opengameart.org/content/80-cc0-rpg-sfx) · rubberduck · CC0 1.0 · in `put.wood`
+- [wood\_04.ogg, from "80 CC0 RPG SFX"](https://opengameart.org/content/80-cc0-rpg-sfx) · rubberduck · CC0 1.0 · in `tap.wicker`, `pencil.put`
+- [wood\_05.ogg, from "80 CC0 RPG SFX"](https://opengameart.org/content/80-cc0-rpg-sfx) · rubberduck · CC0 1.0 · in `put.wood`
+- [keys\_01.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `take.keys`
+- [keys\_02.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `take.keys`
+- [keys\_03.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `put.keys`
+- [keys\_04.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `take.keys`
+- [keys\_05.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `slide.keys`
+- [keys\_06.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `keys.ring`
+- [keys\_07.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `tap.keys`
+- [metal\_close\_01.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `clasp.close`
+- [metal\_hit\_01.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `put.metal`, `tap.tin`, `on.metal`, `lamp.put`
+- [metal\_hit\_03.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `put.metal`, `on.metal`, `tube.come`, `lamp.put`
+- [metal\_hit\_04.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `put.metal`, `lamp.put`
+- [metal\_hit\_05.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `tap.metal`
+- [metal\_sheet\_01.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `put.tin`, `tap.tin`, `tin.open`
+- [metal\_sheet\_02.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `put.tin`, `tin.open`, `tin.close`
+- [metal\_sheet\_04.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `take.tin`, `put.tin`, `tap.tin`, `tin.open`
+- [metal\_sheet\_05.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `put.tin`, `tin.close`
+- [tools\_01.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `take.metal`
+- [tools\_12.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `take.metal`
+- [wood\_close\_02.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `put.wood`
+- [wood\_cracking\_01.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `tap.wicker`
+- [wood\_falling\_02.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `put.wicker`
+- [wood\_falling\_04.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `put.wicker`
+- [wood\_hit\_01.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `peg`
+- [wood\_hit\_03.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `tap.wood`
+- [wood\_hit\_04.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `tap.wood`
+- [wood\_hit\_05.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `put.wood`
+- [wood\_hit\_06.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `pencil.put`, `hover`
+- [wood\_hit\_07.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `put.wood`, `stamp.down`
+- [wood\_misc\_01.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `put.wicker`
+- [wood\_misc\_02.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `tap.wicker`
+- [wood\_misc\_04.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `put.wicker`
+- [wood\_misc\_08.ogg, from "100 CC0 metal and wood SFX"](https://opengameart.org/content/100-cc0-metal-and-wood-sfx) · rubberduck · CC0 1.0 · in `take.wood`, `peg`
+- [Wooden\_Drawer\_open\_close\_1 (of 2)](https://freesound.org/s/364106/) · Rudmer\_Rotteveel · CC0 1.0 · in `drawer.open`, `drawer.close`, `drawer.slide`
+- [chain drop](https://freesound.org/s/147589/) · satanicupsman · CC0 1.0 · in `lamp.on`, `lamp.off`
+- [Match strike 01](https://freesound.org/s/423809/) · scalywhale · CC0 1.0 · in `match.strike`
+- [Match strike 03](https://freesound.org/s/423811/) · scalywhale · CC0 1.0 · in `match.strike`
+- [Coffe Cup.wav](https://freesound.org/s/131879/) · sKydran · CC0 1.0 · in `take.china`, `tap.china`
+- [Put Down Keys.wav](https://freesound.org/s/248046/) · sophiehall3535 · CC0 1.0 · in `put.keys`
+- [Opening/closing a drawer #3.MP3](https://freesound.org/s/413024/) · SoundsForHim · CC0 1.0 · in `drawer.open`
+- [Opening/Closing drawer #2.MP3](https://freesound.org/s/413025/) · SoundsForHim · CC0 1.0 · in `drawer.close`
+- [Opening/Closing Drawer #1.MP3](https://freesound.org/s/413026/) · SoundsForHim · CC0 1.0 · in `drawer.open`, `drawer.slide`
+- [Wooden chair, slide scrape on wood floor.wav](https://freesound.org/s/188204/) · SpliceSound · CC0 1.0 · in `slide.wood`, `slide.wicker`, `chair.move`
+- [Keys Fumble.wav](https://freesound.org/s/433669/) · Spookytwigg · CC0 1.0 · in `keys.ring`
+- [snd\_close\_map.wav, from "Opening and Closing a Map Sounds"](https://opengameart.org/content/opening-and-closing-a-map-sounds) · Spring Spring · CC0 1.0 · in `paper.fold`
+- [snd\_use\_map.wav, from "Opening and Closing a Map Sounds"](https://opengameart.org/content/opening-and-closing-a-map-sounds) · Spring Spring · CC0 1.0 · in `paper.unfold`
+- [House Door Open Close Interior](https://freesound.org/s/237403/) · squareal · CC0 1.0 · in `door.open`, `door.close`
+- [water splashing](https://freesound.org/s/391943/) · ssierra1202 · CC0 1.0 · in `water.stir`
+- [small splash](https://freesound.org/s/391948/) · ssierra1202 · CC0 1.0 · in `water.dip`, `water.stir`
+- [book\_flip.1.ogg, from "10 Book Page Flips"](https://opengameart.org/content/10-book-page-flips) · StarNinjas · CC0 1.0 · in `page.turn`
+- [book\_flip.4.ogg, from "10 Book Page Flips"](https://opengameart.org/content/10-book-page-flips) · StarNinjas · CC0 1.0 · in `page.turn`
+- [book\_flip.5.ogg, from "10 Book Page Flips"](https://opengameart.org/content/10-book-page-flips) · StarNinjas · CC0 1.0 · in `page.turn`, `book.open`
+- [book\_flip.6.ogg, from "10 Book Page Flips"](https://opengameart.org/content/10-book-page-flips) · StarNinjas · CC0 1.0 · in `page.turn`, `book.open`
+- [book\_flip.8.ogg, from "10 Book Page Flips"](https://opengameart.org/content/10-book-page-flips) · StarNinjas · CC0 1.0 · in `page.turn`
+- [book\_flip.10.ogg, from "10 Book Page Flips"](https://opengameart.org/content/10-book-page-flips) · StarNinjas · CC0 1.0 · in `page.turn`
+- [Cat Meow1.wav](https://freesound.org/s/262312/) · steffcaffrey · CC0 1.0 · in `cat.meow`
+- [Paper Crumble.wav](https://freesound.org/s/405320/) · tberger2168 · CC0 1.0 · in `paper.crumple`
+- [Tea Cups Clinking\_quiet and soft.wav](https://freesound.org/s/406716/) · tlcolbe · CC0 1.0 · in `take.china`
+- [Tea Cups Clinking\_medium.wav](https://freesound.org/s/406717/) · tlcolbe · CC0 1.0 · in `put.china`, `tap.china`
+- [Tea Cups Clinking\_loud.wav](https://freesound.org/s/406718/) · tlcolbe · CC0 1.0 · in `tap.china`
+- [Tea Cups Clinking\_hearty.wav](https://freesound.org/s/406719/) · tlcolbe · CC0 1.0 · in `tap.china`
+- [Tea Cups Clinking\_softer.wav](https://freesound.org/s/406722/) · tlcolbe · CC0 1.0 · in `take.china`
+- [glass being put down.wav](https://freesound.org/s/32912/) · ToddBradley · CC0 1.0 · in `put.glass`
+- [160928\_0049 wind.wav](https://freesound.org/s/361414/) · toiletrolltube · CC0 1.0 · in `wind.gust`
+- [PageRustle](https://freesound.org/s/211246/) · Tomoyo Ichijouji · CC0 1.0 · in `take.paper`, `slide.paper`, `paper.fold`, `tag.tie`
+- [match strike.wav](https://freesound.org/s/189299/) · vedas · CC0 1.0 · in `match.box`
+- [bottle-pills-shake-01.wav, from "Fantasy Accessory SFX Library"](https://opengameart.org/content/fantasy-accessory-sfx-library) · Vehicle · CC0 1.0 · in `bag.sweet`
+- [bottle-pills-shake-02.wav, from "Fantasy Accessory SFX Library"](https://opengameart.org/content/fantasy-accessory-sfx-library) · Vehicle · CC0 1.0 · in `bag.sweet`
+- [bottle-pills-shake-03.wav, from "Fantasy Accessory SFX Library"](https://opengameart.org/content/fantasy-accessory-sfx-library) · Vehicle · CC0 1.0 · in `bag.sweet`
+- [keyhole-lockbox-turn-01.wav, from "Fantasy Accessory SFX Library"](https://opengameart.org/content/fantasy-accessory-sfx-library) · Vehicle · CC0 1.0 · in `key.turn`
+- [keyhole-lockbox-turn-05.wav, from "Fantasy Accessory SFX Library"](https://opengameart.org/content/fantasy-accessory-sfx-library) · Vehicle · CC0 1.0 · in `key.turn`
+- [keyhole-lockbox-unlock-01.wav, from "Fantasy Accessory SFX Library"](https://opengameart.org/content/fantasy-accessory-sfx-library) · Vehicle · CC0 1.0 · in `key.turn`
+- [keys-rattle-03.wav, from "Fantasy Accessory SFX Library"](https://opengameart.org/content/fantasy-accessory-sfx-library) · Vehicle · CC0 1.0 · in `tap.keys`
+- [vial-glass-square-empty-close-02.wav, from "Fantasy Accessory SFX Library"](https://opengameart.org/content/fantasy-accessory-sfx-library) · Vehicle · CC0 1.0 · in `put.glass`
+- [vials-glass-rattle-01.wav, from "Fantasy Accessory SFX Library"](https://opengameart.org/content/fantasy-accessory-sfx-library) · Vehicle · CC0 1.0 · in `take.glass`
+- [vials-glass-rattle-02.wav, from "Fantasy Accessory SFX Library"](https://opengameart.org/content/fantasy-accessory-sfx-library) · Vehicle · CC0 1.0 · in `take.glass`
+- [water\_splash\_10shots.wav](https://freesound.org/s/50623/) · vibe\_crc · CC0 1.0 · in `water.dip`, `water.drip`
+- [keys\_dropped.wav](https://freesound.org/s/51439/) · vibe\_crc · CC0 1.0 · in `slide.keys`, `keys.ring`
+- [telephone ring.wav](https://freesound.org/s/79440/) · xyzr\_kx · CC0 1.0 · in `phone.ring`
+- [tear4.bi.wav](https://freesound.org/s/397448/) · yotamorimoto · CC0 1.0 · in `paper.tear`
+- [tear3.bi.wav](https://freesound.org/s/397449/) · yotamorimoto · CC0 1.0 · in `calendar.tear`
+- [tear2.bi.wav](https://freesound.org/s/397450/) · yotamorimoto · CC0 1.0 · in `paper.tear`
+- [catmeow1](https://freesound.org/s/156643/) · Yoyodaman234 · CC0 1.0 · in `cat.meow`
+- [Glass Tap](https://freesound.org/s/427389/) · zembacraftworks · CC0 1.0 · in `put.glass`
+- [Underlining Stroke on Paper](https://freesound.org/s/428338/) · zembacraftworks · CC0 1.0 · in `pencil.line`
+- [Keys 1](https://freesound.org/s/319808/) · zmobie · CC0 1.0 · in `take.keys`
+- [Keys 4](https://freesound.org/s/319813/) · zmobie · CC0 1.0 · in `take.keys`
+- [short pigeon wing flap](https://freesound.org/s/414671/) · zouzmusic · CC0 1.0 · in `take.feather`, `put.feather`, `tap.feather`
+
+## Music
+
+The music was written for this game and is played by code from single notes. The notes are recordings in the public domain by dedication: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/), taken from the collection [FSD50K](https://zenodo.org/record/4060432), where each one has its licence noted. Thank you to everyone who gave them away. All were cut, tuned and filtered. The tin tines, the breath and the reverberation of the room are arithmetic.
+This section is written by `tools/music/build.mjs`.
+
+- Meg · CC0 1.0 · piano: [Manthey-A0](https://freesound.org/s/83114/), [Manthey-F#1](https://freesound.org/s/83131/), [Manthey-D#2](https://freesound.org/s/83127/), [Manthey-F#2](https://freesound.org/s/83132/), [Manthey-A2](https://freesound.org/s/83116/), [Manthey-C3](https://freesound.org/s/83122/), [Manthey-F#3](https://freesound.org/s/83133/), [Manthey-D#4](https://freesound.org/s/83129/), [Manthey-A4](https://freesound.org/s/83118/)
+- atonia · CC0 1.0 · vibraphone: [53](https://freesound.org/s/116348/), [55](https://freesound.org/s/116350/), [57](https://freesound.org/s/116352/), [59](https://freesound.org/s/116354/), [62](https://freesound.org/s/116357/), [64](https://freesound.org/s/116359/), [67](https://freesound.org/s/116362/), [69](https://freesound.org/s/116364/), [71](https://freesound.org/s/116366/), [72](https://freesound.org/s/116367/), [74](https://freesound.org/s/116369/), [76](https://freesound.org/s/116371/), [79](https://freesound.org/s/116374/)
+- pjcohen · CC0 1.0 · zither (made from a harpsichord): [Harpsichord\_F#1](https://freesound.org/s/381469/), [Harpsichord\_A1](https://freesound.org/s/381461/), [Harpsichord\_C2](https://freesound.org/s/381479/), [Harpsichord\_D#2](https://freesound.org/s/381480/), [Harpsichord\_F#2](https://freesound.org/s/381467/), [Harpsichord\_A2](https://freesound.org/s/381460/), [Harpsichord\_C3](https://freesound.org/s/381476/), [Harpsichord\_D#3](https://freesound.org/s/381481/), [Harpsichord\_F#3](https://freesound.org/s/381486/), [Harpsichord\_A3](https://freesound.org/s/381465/), [Harpsichord\_C4](https://freesound.org/s/381477/), [Harpsichord\_D#4](https://freesound.org/s/381470/), [Harpsichord\_F#4](https://freesound.org/s/381472/), [Harpsichord\_A4](https://freesound.org/s/381464/) · little steel bars: [Celesta\_C#4](https://freesound.org/s/413761/)
+- Samulis · CC0 1.0 · little steel bars: [Glockenspiel - F#4](https://freesound.org/s/373367/), [Glockenspiel - C5](https://freesound.org/s/373364/), [Glockenspiel - F#5](https://freesound.org/s/373368/) · low reed: [Bassoon - sustain - E#2](https://freesound.org/s/372673/), [Bassoon - sustain - A2](https://freesound.org/s/372666/), [Bassoon - sustain - C3](https://freesound.org/s/372669/), [Bassoon - sustain - F#3](https://freesound.org/s/372675/), [Bassoon - sustain - C4](https://freesound.org/s/372670/), [Bassoon - sustain - D#4](https://freesound.org/s/372672/) · cornet (made from a trumpet): [Trumpet - vibrato sustain - E#4](https://freesound.org/s/374171/), [Trumpet - vibrato sustain - F#4](https://freesound.org/s/374173/), [Trumpet - vibrato sustain - A#4](https://freesound.org/s/374174/), [Trumpet - vibrato sustain - D5](https://freesound.org/s/374169/) · whistle (made from a flute): [Flute - non-vibrato sustain - A4](https://freesound.org/s/373270/), [Flute - non-vibrato sustain - E5](https://freesound.org/s/373278/), [Flute - non-vibrato sustain - A5](https://freesound.org/s/373283/)
+- ldk1609 · CC0 1.0 · fiddle: [violin arco non vib C#3](https://freesound.org/s/55885/), [violin arco non vib D#3](https://freesound.org/s/55891/), [violin arco non vib G#3](https://freesound.org/s/55907/), [violin arco non vib A#3](https://freesound.org/s/55874/), [violin arco non vib C4](https://freesound.org/s/55889/), [violin arco non vib D#4](https://freesound.org/s/55892/)
+- RutgerMuller · CC0 1.0 · keys coming up: [Piano Keys Cover Noises](https://freesound.org/s/104023/)

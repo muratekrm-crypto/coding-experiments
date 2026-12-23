@@ -1,0 +1,35 @@
+{
+  "mark": {
+    "stamp": "stamp: {words}",
+    "struck": "crossed out: {words}",
+    "traces": "traces of writing pressed into the paper",
+    "pressed": "pressed into the paper: {words}",
+    "empty": "left blank",
+    "drawing": "{words}",
+    "half": "folded once",
+    "thirds": "folded twice, in three",
+    "quarters": "folded twice, in four",
+    "creased": "creased",
+    "wet": "has been wet",
+    "hole": "a round hole",
+    "dogear": "a corner folded over",
+    "crumpled": "crumpled and smoothed out",
+    "stain": {
+      "tea": "a brown ring",
+      "water": "a water mark",
+      "grease": "a greasy spot",
+      "ink": "a blot"
+    },
+    "torn": {
+      "top": "torn along the top",
+      "bottom": "torn along the bottom",
+      "left": "torn along the left side",
+      "right": "torn along the right side",
+      "corner": "a corner torn off"
+    },
+    "burnt": {
+      "corner": "a corner burnt away",
+      "edge": "burnt along the edge"
+    }
+  }
+}

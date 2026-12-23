@@ -29,7 +29,7 @@ spoiler-free pictures and lines to the user.
 | 0.0 | – | Scaffold and contracts (lead) | `package.json`, `tsconfig.json`, first `types.ts` files, `tools/demo.mjs`, `docs/engine.md` | – | `node tools/demo.mjs kit` | done |
 | 0.1 | 5 | Render core: stage, camera, layers, lamp-cut shader, plates in workers, thin real objects with joints and slots, holding, lamp, picking, clippings, stepped clock | `src/core/{clock,input,spring,hooks}.ts`, `src/render/**`, `src/desk/{hold,lamp}.ts`, `demo/render*`, `docs/engine/render.md` | 0.0 | `node tools/demo.mjs render --do demo/render.steps.mjs` | doing |
 | 0.2 | 4 | Story engine: asking, noting, showing, verdicts, queries, held over, Form 9, gifts, hints, days, saves, text player, story lint | `src/story/**`, `src/core/{state,strings}.ts`, `tests/story/**`, `tools/text.mjs`, `docs/engine/story.md` | 0.0 | `node --test tests/story/*.test.ts` | doing |
-| 0.3 | 3 | Paper kit: type, handwriting per person, stocks, folds, stamps, pressed writing, regions, transcript | `src/paper/**`, `assets/fonts/**`, `demo/paper*`, `docs/engine/paper.md`, fonts part of `credits.md` | 0.0 | `node tools/demo.mjs paper --do demo/paper.steps.mjs` | doing |
+| 0.3 | 3 | Paper kit: type, handwriting per person, stocks, folds, stamps, pressed writing, regions, transcript | `src/paper/**`, `assets/fonts/**`, `demo/paper*`, `docs/engine/paper.md`, fonts part of `credits.md` | 0.0 | `node tools/demo.mjs paper --do demo/paper.steps.mjs` | done |
 | 0.4 | 3 | Sound engine and first set: materials, hero sounds, room, rain, tram | `src/audio/**` except music and map, `assets/audio/**`, `tools/audio/**`, `demo/audio*`, `docs/engine/audio.md`, sound part of `credits.md` | 0.0 | `node tools/audio/check.mjs` | doing |
 | 0.5 | 3 | Tools: build, play by command line, contact sheets, lint, bundle | `tools/**`, `index.html`, `tests/play/**`, `docs/engine/tools.md` | 0.0 | `node --test tests/play/*.test.mjs` | done |
 | 0.8 | 4 | Portrait kit and two finished people as anchors | `src/people/{kit,sidney,nora}.ts`, `docs/engine/people.md` | 0.1 | pictures at 1080p in all moods, high and low lamp; lead compares with `docs/look` | doing |
@@ -40,8 +40,8 @@ spoiler-free pictures and lines to the user.
 
 | ID | Lv | Goal | Owns | Needs | Check | Status |
 |---|---|---|---|---|---|---|
-| 1.1 | 4 | People: Silas, Tom, Pruett | `src/people/{silas,tom,pruett}.ts` | 0.8 | sheet of all moods beside the anchors | doing |
-| 1.2 | 4 | People: Violet, Tilda, Tarrant | `src/people/{violet,tilda,tarrant}.ts` | 0.8 | same | doing |
+| 1.1 | 4 | People: Silas, Tom, Pruett | `src/people/{silas,tom,pruett}.ts` | 0.8 | sheet of all moods beside the anchors | todo |
+| 1.2 | 4 | People: Violet, Tilda, Tarrant | `src/people/{violet,tilda,tarrant}.ts` | 0.8 | same | todo |
 | 1.3 | 4 | Things: teeth, both cigarette cases, steel spectacles | `src/cases/{c01,c04}/things.ts`, `src/finds/spectacles.ts` | 0.1 | `tools/sheet.mjs`: every side high/low; every clue legible at 1080p and 720p | todo |
 | 1.4 | 4 | Things: overcoat with pockets, ring; the gifts of the ninety-day shelf | `src/cases/{c02,c03}/things.ts`, `src/things/gifts.ts` | 0.1 | same | todo |
 | 1.5 | 3 | Papers of day 1 and of the room | `src/cases/{c01,c02,c03,c04}/papers.ts`, `src/rooms/office/papers.ts` | 0.3 | picture sheet; texts equal the bible | todo |
