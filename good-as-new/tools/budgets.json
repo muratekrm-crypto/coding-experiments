@@ -4,6 +4,7 @@
     "low": { "calls": 200, "tris": 350000, "texMB": 120 }
   },
   "views": {
-    "harness": { "page": "bench/harness.html", "cams": ["front", "side"], "lights": ["noon", "lamp"] }
+    "harness": { "page": "bench/harness.html", "cams": ["front", "side"], "lights": ["noon", "lamp"] },
+    "room": { "page": "bench/room.html", "cams": ["wide", "bench", "close"], "lights": ["noon", "evening"] }
   }
 }

@@ -35,3 +35,5 @@ fetch(`${publicRoot}assets/engine.wasm`);
 ```
 
 It works because every script of a build lies in `js/`, beside `assets/`.
+
+What only bench pages need goes into `public/bench/`: `npm run build` leaves that folder out of the game.

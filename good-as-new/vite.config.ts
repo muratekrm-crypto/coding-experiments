@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, parseSync } from 'vite';
@@ -112,6 +112,22 @@ function publishable(): Plugin {
   };
 }
 
+/** Pictures and models that only bench pages show stay out of the game. */
+function withoutBench(): Plugin {
+  return {
+    name: 'gan:without-bench',
+    apply: 'build',
+    writeBundle: {
+      order: 'pre',
+      sequential: true,
+      handler({ dir }) {
+        if (dir === undefined) return;
+        for (const only of ['bench', join('assets', 'packs', 'samples.wasm')]) rmSync(join(dir, only), { recursive: true, force: true });
+      },
+    },
+  };
+}
+
 function benchPages(): string[] {
   const dir = join(root, 'bench');
   if (!existsSync(dir)) return [];
@@ -149,6 +165,6 @@ export default defineConfig(({ mode }) => {
         },
       },
     },
-    plugins: bench ? [] : [publishable()],
+    plugins: bench ? [] : [withoutBench(), publishable()],
   };
 });
