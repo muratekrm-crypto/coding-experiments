@@ -13,6 +13,9 @@ export type Num = number | {
   grow?: number
   /** Multiply once for every `per` instead of adding. */
   pow?: boolean
+  /** "+40. On tile 4 or 5: +120 instead": as long as `when` is true, the number is `then`. */
+  when?: (t: Hand) => boolean
+  then?: number
   /** What is counted, as a cut sign: `tile`, `glass`, `home` … Where there is no table to count on, the card says `+20 × [tile]`. */
   sign?: string
 }
@@ -108,6 +111,14 @@ export interface StepBend {
   readonly types: readonly TrickType[]
 }
 
+/** "They go to tile 3", "Home", "They go out the door". */
+export interface GoBend {
+  /** One past the last tile is out of the door. Set it to `h.tile` and they stay where they are. */
+  to: number
+  readonly why: 'trick' | 'rule' | 'move'
+  readonly types: readonly TrickType[]
+}
+
 export interface BeadBend {
   readonly card: Card
   readonly types: readonly TrickType[]
@@ -162,6 +173,8 @@ export interface Rule extends WeekRule {
   times?(h: Hand, p: Playing): void
   coin?(h: Hand, c: CoinBend): void
   steps?(h: Hand, s: StepBend): void
+  /** They are sent to a tile, home, or out of the door. */
+  goes?(h: Hand, g: GoBend): void
   beads?(h: Hand, b: BeadBend): void
   afterTrick?(h: Hand, p: Playing): void
   /** A trick was swallowed. */
@@ -205,6 +218,8 @@ export interface Rule extends WeekRule {
   hold?(h: Hand, p: PayBend): void
   /** The grip breaks: `true` holds on. */
   broke?(h: Hand): boolean
+  /** So many of the next tricks of the pile lie open before you. */
+  sees?(h: Hand): number
   /** `false`: you may not say "sold" yet. */
   maySell?(h: Hand): boolean
   /** The last call begins. */
@@ -272,7 +287,9 @@ export interface GoodsDef {
 export interface RibbonDef {
   id: string
   name: string
+  /** Stands after the text of its trick. Its own numbers have names, too: `+{add} as well.` */
   text: string
+  n?: Record<string, Num>
   quick?: boolean
   once?: boolean
   /** Always in the first hand. */

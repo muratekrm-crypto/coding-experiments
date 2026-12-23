@@ -86,7 +86,7 @@ describe('preview', () => {
 describe('moveInfo', () => {
   it('the announced move, where it would lead, and who strikes it down', () => {
     expect(moveInfo(table({ cust: 'looker' }).run)).toEqual([
-      { string: 0, sign: 'back', n: 1, say: 'Just looking.', odds: [], skipped: '', to: 4, leaves: false },
+      { string: 0, by: 'cust:looker', sign: 'back', n: 1, say: 'Just looking.', odds: [], skipped: '', to: 4, leaves: false },
     ])
     expect(moveInfo(table({ cust: 'looker', stools: ['napper'] }).run)[0]).toMatchObject({ skipped: 'gift:napper', to: 3 })
     expect(moveInfo(table({ cust: 'looker', marks: { skip: true } }).run)[0]).toMatchObject({ skipped: 'skip' })

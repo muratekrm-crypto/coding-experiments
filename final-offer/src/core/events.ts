@@ -48,7 +48,7 @@ export type GameEvent =
   // time
   | { e: 'bead'; string: number; bead: number; of: number; silent: boolean }
   | { e: 'beads'; string: number; from: number; to: number; by?: By }
-  | { e: 'move'; string: number; sign: string; n: number }
+  | { e: 'move'; string: number; sign: string; n: number; by: By }
   | { e: 'skipped'; string: number; by: By }
   // people
   | { e: 'rule'; by: By }

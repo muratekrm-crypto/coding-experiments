@@ -10,7 +10,7 @@ Numbers in `CAPS` live in one table, `src/core/tune.ts`.
 
 1. **Worth** = goods' Monday worth × `INFLATION`^day (2.5), then the rules that change worth, rounded.
 2. **Price** = `max(1, round(coins × mult))`; at the start `coins = worth`, `mult = 1`.
-3. **Runner:** `TILES` = 1, 1.2, 1.4, 1.7, 2, 2.5. Tile 0 is the counter, the last tile is the doorstep. Every other tile has a **number**, and each number can be brought home once (4.5). Rules may lengthen the runner (next values 3, 4, 5 …), change, move or take away numbers (a number that moves and has been passed stays passed). When the last number is gone, **the good carpet** is rolled out: every number is back, and 1 higher than it was; this can happen any number of times. "One tile farther" takes the value of the next tile, whether its number is still there or not; past the doorstep ×3, then ×4, and so on.
+3. **Runner:** `TILES` = 1, 1.2, 1.4, 1.7, 2, 2.5. Tile 0 is the counter, the last tile is the doorstep. Every other tile has a **number**, and each number can be brought home once (4.5). Rules may lengthen the runner (next values 3, 4, 5 …), change, move or take away numbers (a number that moves and has been passed stays passed). When the last number is gone, **the good carpet** is rolled out: every number is back, and 1 higher than it was; this can happen any number of times. "One tile farther" takes the value of the next tile, whether its number is still there or not; past the doorstep ×3, then ×4, and so on. It is never less than the number they bring, wherever rules have put the others.
 4. **Rent:** the number the landlord wants from this customer (section 11). It is known before you call them in and does not change during the haggle.
 5. The customer stands on their first tile: `at` in their data, 0 for most, then the rules that change it. **They carry** the best number they have passed since they were last at the counter and that is still on the runner: the one they would bring home now. The number of their first tile counts as passed. (A number they carry still belongs to its tile: it is gone from the runner only when it has been brought home.)
 6. **Beads:** the customer's strings (default 3, 3, 3, 3), then the rules that change them.
@@ -28,9 +28,11 @@ Numbers in `CAPS` live in one table, `src/core/tune.ts`.
 7. The hand is filled up to `HAND`. The new trick takes the place of the old one. If the pile is empty, the discard is shuffled into a new pile first. A hand with more tricks than `HAND` is simply not filled. Whatever else takes tricks out of your hand (Auntie Pockets, the wind): it is full again before your next decision.
 8. Unless the trick is Quick, beads fall: one, or as many as it says.
 
-**"Your last trick happens again"** (and the parrot, the uncle, the silence): the trick before this one does what it says one time, with its ribbon, with no extra times of its own, no bead, and it does not count as played. Tricks that repeat are never the last trick themselves. A trick that has grown is back to its first value by then.
+**"Your last trick happens again"** (and the parrot, the uncle, the silence): the trick before this one does what it says one time, with its ribbon, with no extra times of its own, no bead, and it does not count as played. Tricks that repeat are never the last trick themselves. A trick that has grown is back to its first value by then; one that was held back happens as strong as it was when it was played.
 
 **Choices** are made when the trick is played. When a trick with a choice happens again, it uses the same choice; if that is impossible, nothing. A trick that happens without being played (The Speech) takes the choice marked in its data.
+
+**What a repeated trick asks of you** (a look at the pile, their hand) happens as soon as it is your turn again, without a bead, even if the string has ended in the meantime.
 
 **Marks** wait until used: *skip the next move*, *your next PRICE trick*, *your next trick is Quick*, *the next homecoming …*. Playing the same mark twice before it is used: numbers add up; *skip* does not.
 
@@ -42,7 +44,7 @@ Numbers in `CAPS` live in one table, `src/core/tune.ts`.
 - "×1.4", "+10%", "−20%" and homecomings change `mult`. So a coin number that is printed on a card is `n × INFLATION^day × mult`, after rules, and that is what the price changes by (give or take rounding).
 - "+5% for each onlooker" is one multiplication by 1 + 0.05 × onlookers. "×1.08 each" is one multiplication per onlooker.
 - **The price falls** whenever an effect lowers it. Each such effect counts once. In a handshake the price never falls: the lowering part of a trick does nothing.
-- "Halved" effects (Mr. Half-Price): coins × 0.5, a multiplier ×1.4 becomes ×1.2, steps are halved and rounded up, and so is everything that is counted (glasses, tricks, beads). "Every number doubled" (Loose Thread) is the same the other way: coins × 2, ×1.4 becomes ×1.8, steps and counted things × 2.
+- "Halved" effects (Mr. Half-Price): coins × 0.5, a multiplier ×1.4 becomes ×1.2, steps are halved and rounded up, and so is everything that is counted (glasses, tricks, beads). "Every number doubled" (Loose Thread) is the same the other way: coins × 2, ×1.4 becomes ×1.8, −20% becomes −40%, steps and counted things × 2. In "×1.15 for each" every single one is bent. No single factor takes more than nine tenths of the price (`LEAST_FACTOR`).
 - A price that is *set* (turned around, rounded, capped) is reached by changing `coins`; `mult` stays.
 - **A ceiling** (Madam Carat, the Kid's one coin) holds everywhere: homecomings, shakes, and what they pay when they are called back. The odds show what is left under it.
 
@@ -53,11 +55,11 @@ Numbers in `CAPS` live in one table, `src/core/tune.ts`.
    - the rest is walked in one go. If there is a better number on the way, they carry that one from now on.
    - A step past the doorstep is **leaving**: rules may stop it, in order: *cannot leave* (they stay on the doorstep), the customer's own habit, regulars. Otherwise they are out of the door.
 2. **Closer n:** rules change n, then they walk, at most to tile 0. Arriving at tile 0 from anywhere else is a **homecoming**.
-3. "They go to tile 3" is a walk of the needed length in the needed direction; it is not changed by `steps` and not held by glasses.
+3. "They go to tile 3" is a walk of the needed length in the needed direction; it is not changed by `steps` and not held by glasses. Only a rule about being sent somewhere (`goes`: the Cat) can change it, and "they go out the door" as well.
 4. A rule about *standing* on a tile looks at the tile where a walk ends; a rule about *passing* looks at every tile on the way.
 5. **Homecoming:** first the extras (+15 each), then `mult ×=` the number they carry (of a tile farther, if anything says so; twice, if anything says so). That number is now gone from the runner. If they carry none, the homecoming counts, but multiplies by nothing. If a rule lets the homecoming pay nothing, the number stays on the runner. Then their hands are empty, then `home`, then, if the runner is bare, the good carpet.
 6. Reversed walking (the Contrarian) turns *back* into *closer* and the other way round, for tricks and gifts, not for leaving.
-7. Customers made of two (the Couple, the Duchess and the dog) have two places. Tricks speak about the one who is being moved. They share one number: the best either of them has passed. Who has to be home, and whose hand you shake, is part of their habit.
+7. Customers made of two (the Couple, the Duchess and the dog) have two places. Tricks speak about the one who is being moved. They share one number: the best either of them has passed. Who has to be home, and whose hand you shake, is part of their habit. On the doorstep each of them waits for a trick of their own: one leaves only when the trick that moves them has left them standing there.
 
 ## 5. Beads and moves
 

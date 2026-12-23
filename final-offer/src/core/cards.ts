@@ -22,7 +22,9 @@ export const inHand = (s: Haggle): number[] => s.hand.filter((uid) => uid !== HO
 
 /** Brings a new trick to this table: a copy, or junk. */
 export function newCard(s: Haggle, like: Omit<Card, 'uid'>): Card {
-  const card = { ...like, uid: s.cards.length }
+  // The same order of fields as everywhere else: a copy of the run is the same text.
+  const card: Card = { uid: 0, ...like }
+  card.uid = s.cards.length
   s.cards.push(card)
   return card
 }

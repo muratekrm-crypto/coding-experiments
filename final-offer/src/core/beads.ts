@@ -38,25 +38,25 @@ function fall(h: Hand, silent: boolean): void {
   for (const owner of owners(h, 'bead')) owner.rule.bead!(owner, s.all.beads)
 }
 
-/** The move the customer has announced for this string. */
+/** The move that the owner of a habit has announced for this string. */
 export function moveOf(owner: Hand, string: number): Move {
-  const { moves } = customerDef(owner.s.cust)
+  const { moves } = customerDef(owner.by.slice(5))
   return typeof moves === 'function' ? moves(owner) : moves[string % moves.length]!
 }
 
-/** The customer's own hand, for their moves. */
-export function customerHand(h: Hand): Hand {
-  return h.of(h.s.actors[0]!, 'move')
+/** Whose habits make the customer move: their own, and those they have from others. */
+export function movers(h: Hand): Hand[] {
+  return h.s.actors.filter((actor) => actor.by.startsWith('cust:')).map((actor) => h.of(actor, 'move'))
 }
 
 /** The last bead of a string has fallen: the customer moves, and the next string begins. */
 function endString(h: Hand): void {
   const { s } = h
   const did = !struckDown(h)
-  if (did) {
-    const owner = customerHand(h)
+  if (did) for (const owner of movers(h)) {
+    if (!h.live) break
     const move = moveOf(owner, s.string)
-    if (h.emit) h.emit({ e: 'move', string: s.string, sign: move.sign, n: typeof move.n === 'function' ? move.n(owner) : move.n ?? 0 })
+    if (h.emit) h.emit({ e: 'move', string: s.string, sign: move.sign, n: typeof move.n === 'function' ? move.n(owner) : move.n ?? 0, by: owner.by })
     move.do(owner)
   }
   if (h.live) for (const owner of owners(h, 'moved')) owner.rule.moved!(owner, did)

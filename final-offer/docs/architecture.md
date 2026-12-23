@@ -40,7 +40,7 @@ core ◀── content ◀── sim             core knows nothing about the ou
 
 ## 3. The core
 
-Files, each with one topic: `types` (state, actions) · `events` · `defs` (tricks, customers, goods …, `Rule`) · `tune` (numbers) · `registry` · `chance` · `hooks` (who acts, in which order) · `hand` (what tricks and rules can do) · `price` · `runner` · `walk` · `piles` · `cards` · `play` · `beads` · `shake` · `last` · `sale` · `state` (new run, table) · `clone` · `legal` · `act` · `ahead` · `moves`; and for the week around the haggles: `run` (a new week, the last curtain, memories) · `week` (which phase follows which) · `door` · `offers` · `night` (evening, market, alley) · `pool` (who and what can turn up) · `shop` (what gifts and encounters can do between haggles) · `weekdefs`. The surface for everybody else is `index.ts`; `content-howto.md` is the manual for people who write tricks and customers.
+Files, each with one topic: `types` (state, actions) · `events` · `defs` (tricks, customers, goods …, `Rule`) · `tune` (numbers) · `registry` · `chance` · `hooks` (who acts, in which order) · `hand` (what tricks and rules can do) · `numbers` (the numbers of a trick) · `describe` (its words) · `price` · `runner` · `walk` · `piles` · `cards` · `play` · `beads` · `shake` · `last` · `sale` · `state` (new run, table) · `clone` · `legal` · `act` · `ahead` · `moves`; and for the week around the haggles: `run` (a new week, the last curtain, memories) · `week` (which phase follows which) · `door` · `offers` · `night` (evening, market, alley) · `pool` (who and what can turn up) · `shop` (what gifts and encounters can do between haggles) · `weekdefs`. The surface for everybody else is `index.ts`; `content-howto.md` is the manual for people who write tricks and customers.
 
 ### 3.1 One function changes the world
 
@@ -52,7 +52,8 @@ act(run, action, emit?): void       // mutates run; throws on an illegal action
 legal(run): Action[]                // never empty until phase 'end'
 clone(run): RunState                // about 1 µs; also the way to look ahead
 preview(run, action): Preview       // see 3.6
-moveInfo(run): MoveInfo[]           // the announced move, and the next ones if the customer shows them
+moveInfo(run): MoveInfo[]           // the announced move, those of borrowed habits, and the next ones if the customer shows them
+openPile(run): number[]             // tricks of the pile that lie open before the player (the Fortune Teller's gift)
 doorstep(run)                       // null, or whether the next bead sends them off and who stops them
 homePrice(run): number              // the price if they came home now
 shakeOdds(run): ShakeOdds           // breakers with names and tiles, pay, price; during the talk: of the first shake
@@ -68,7 +69,7 @@ memoryOf(sale): Memory | ''         // how they will remember this in later runs
 favourCost(haggle)                  // what `again` costs now
 ```
 
-`describe(run, uid, money)` → `{ line, text, badges }` fills the words of a trick with the numbers of this moment; `describeTrick(id, { ribbon, day }, money)` does it where there is no table. `money` writes coins (the view brings it). Both come with task 02b and use `coinsFor` and `printed` of `price.ts`, as `add` does, so that what is printed is what happens. `wordsIn(text)` of `content/glossary.ts` finds the words that need explaining.
+`describe(run, uid, money)` → `{ line, text, badges, types }` fills the words of a trick with the numbers of this moment; `describeTrick(id, { ribbon, day }, money)` does it where there is no table; `describeWords(run, words, money)` writes the coin numbers in the words of a habit, a gift or a twist. `money` writes coins (the view brings it). They use `printed`, `factor` and `bentSteps`, as the operations of `Hand` do, so that what is printed is what happens. Badges are for the corner of the card: `[quick]`, `[bead] 2`, `[once]`, `[copy]`, `[grows] 2`, `[again] 2`. `wordsIn(text)` of `content/glossary.ts` finds the words that need explaining.
 
 `RunState` is plain JSON. A run is reproduced exactly by `setup + actions[]`; the app stores both. Two things are shared between copies and therefore never changed in place, only replaced: the cards of `run.deck` and the entries of `history` and `sales`. All lists in `run.week` are replaced as well.
 
@@ -148,7 +149,7 @@ const phone: CustomerDef = { id: 'phone', name: 'The Man on the Phone', day: 0, 
 
 Everything that bends the rules is a **Rule**: an object with optional hooks. Customers' habits, goods, gifts, shopkeepers, seasons, ribbons and lasting tricks all use the same type:
 
-`setup, start, stringStart, beforeTrick, times, coin, steps, beads, afterTrick, swallow, glassStays, glass, pass, tile, leave, bring, home, price, fell, bead, silent, move, moved, stringEnd, drawn, gone, hands, pay, hold, broke, maySell, lastCall, back, sold, over, usable, use, rent`
+`setup, start, stringStart, beforeTrick, times, coin, steps, goes, beads, afterTrick, swallow, glassStays, glass, pass, tile, leave, bring, home, price, fell, bead, silent, move, moved, stringEnd, drawn, gone, hands, pay, hold, broke, sees, maySell, lastCall, back, sold, over, usable, use, rent`
 
 Between the haggles the same Rule has `begin, morning, evening` and the numbers `door, offer`. These speak through a **Shop** (`w`): favours, biscuits, stools, the deck, chance. An encounter's choice may have a rule too; it is in force all of the next day, at the table and around it.
 
@@ -156,7 +157,7 @@ A trick and a rule both speak through a **Hand** (`t`, `h`): the table to read, 
 
 ### 3.6 Seeing ahead
 
-Every question about the future is answered on a `clone`, so hooks may do whatever they like. `preview` listens to the events of the copy and stops at the first one that chance or a hidden trick decides (`dice`, `flip`, `look`): it can say *that* it is unsure from there on, never what will come. It tells two spots, `now` (the trick is over) and `then` (beads and the customer's move, too), each with the price if they came home from there; who stops them, whether they leave, come home for ×n, or shake hands. Rules therefore take chance only from `h.dice`, `h.chance` and `h.flip`.
+Every question about the future is answered on a `clone`, so hooks may do whatever they like. `preview` listens to the events of the copy and stops at the first one that chance or a hidden trick decides (`dice`, `flip`, `look`): it can say *that* it is unsure from there on, never what will come. It tells two spots, `now` (the trick is over) and `then` (beads and the customer's move, too), each with the price if they came home from there; who stops them, whether they leave, come home for ×n, or shake hands. Rules therefore take chance only from `h.dice`, `h.chance`, `h.flip` and `h.shuffleNumbers`. `shakeOdds` leaves out whoever rolls dice when the hands meet, and says so (`unsure`).
 
 ## 4. The app
 

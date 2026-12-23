@@ -1,22 +1,28 @@
-import type { BringBend, StepBend } from './defs.ts'
+import type { BringBend, GoBend, StepBend } from './defs.ts'
 import type { WalkWhy } from './events.ts'
 import type { Hand } from './hand.ts'
 import { owners } from './hooks.ts'
 import { emptyGlass } from './piles.ts'
 import { add, change } from './price.ts'
 import { customerDef } from './registry.ts'
-import { carryBest, goodCarpet, lastTile, valueAt } from './runner.ts'
+import { carryBest, fartherValue, goodCarpet, lastTile } from './runner.ts'
 import { EXTRA } from './tune.ts'
 
 /** So many steps back (`dir` 1) or closer (−1), bent by the rules, held by glasses. */
-export function step(h: Hand, n: number, dir: 1 | -1, why: 'trick' | 'rule' | 'move' | 'pull'): void {
+export function step(h: Hand, n: number, dir: 1 | -1, why: StepBend['why']): void {
   if (n <= 0) return
+  const bent = bentSteps(h, n, dir, why)
+  if (bent.n <= 0) return
+  if (bent.dir === 1) back(h, bent.n, why)
+  else walkTo(h, Math.max(0, h.s.tile - bent.n), why)
+}
+
+/** What the rules make of so many steps. */
+export function bentSteps(h: Hand, n: number, dir: 1 | -1, why: StepBend['why']): StepBend {
   const bend: StepBend = { n, dir, why, types: h.now?.types ?? [] }
   for (const owner of owners(h, 'steps')) owner.rule.steps!(owner, bend)
-  const steps = Math.ceil(bend.n)
-  if (steps <= 0) return
-  if (bend.dir === 1) back(h, steps, why)
-  else walkTo(h, Math.max(0, h.s.tile - steps), why)
+  bend.n = Math.ceil(bend.n)
+  return bend
 }
 
 function back(h: Hand, n: number, why: WalkWhy): void {
@@ -44,7 +50,19 @@ function glassesHold(h: Hand, n: number): number {
 
 /** One step off the doorstep, with everybody who could still stop it (rules.md 5.1). */
 export function stepOut(h: Hand): void {
+  // Customers made of two may have changed turns since: it is the one on the doorstep who has waited.
+  const turned = h.s.tile < h.s.sill
+  if (turned) h.turn()
   if (!glassesHold(h, 1)) leave(h, 'beads')
+  if (turned && h.live) h.turn()
+}
+
+/** To a tile from wherever they are, or past the last one out of the door; a rule may have them go elsewhere, or not at all. */
+export function send(h: Hand, to: number, why: GoBend['why']): void {
+  const bend: GoBend = { to, why, types: h.now?.types ?? [] }
+  for (const owner of owners(h, 'goes')) owner.rule.goes!(owner, bend)
+  if (bend.to > lastTile(h.s)) goOut(h, 'trick')
+  else walkTo(h, Math.max(0, bend.to), why)
 }
 
 /** They are about to be out of the door. */
@@ -112,7 +130,7 @@ function comeHome(h: Hand): void {
   s.marks.twice = 0
   for (const owner of owners(h, 'bring')) owner.rule.bring!(owner, bend)
   const brings = s.carried > 0 && !bend.nothing
-  const x = brings ? (valueAt(s, s.carried + bend.farther) + bend.plus) ** (1 + bend.twice) * bend.times : 1
+  const x = brings ? (fartherValue(s, s.carried, bend.farther) + bend.plus) ** (1 + bend.twice) * bend.times : 1
   const tile = brings ? s.carried : 0
   s.all.homes++
   s.on.homes++

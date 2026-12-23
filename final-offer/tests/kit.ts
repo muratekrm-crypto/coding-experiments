@@ -150,6 +150,8 @@ function arrange(s: Haggle, setup: Table, hand: number, pile: number): void {
   const uids = s.cards.map((card) => card.uid)
   const own = hand + pile + (setup.discard?.length ?? 0)
   s.hand = uids.slice(0, hand)
+  // A rule may have thrown something away while the first hand was dealt.
+  s.gone = s.gone.filter((uid) => uid >= hand + pile + (setup.discard?.length ?? 0))
   s.pile = [...uids.slice(own).filter((uid) => !s.gone.includes(uid)), ...uids.slice(hand, hand + pile).reverse()]
   s.discard = uids.slice(hand + pile, own)
   const { tile, passed, marks, rent, strings, string, bead, coins, mult, glasses, empties, onlookers, extras, reach } = setup

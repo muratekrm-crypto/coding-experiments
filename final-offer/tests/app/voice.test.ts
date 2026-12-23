@@ -48,7 +48,7 @@ function about(cust: string, events: GameEvent[], voice = newVoice(1), run = tab
 const occasions = (said: Said[]): string[] => said.map((one) => one.occasion)
 
 const step = (from: number, to: number, by: string, why: 'trick' | 'rule' | 'move' = 'rule'): GameEvent => ({ e: 'walk', from, to, who: 0, why, by })
-const move = (sign: string): GameEvent => ({ e: 'move', string: 0, sign, n: 1 })
+const move = (sign: string): GameEvent => ({ e: 'move', string: 0, sign, n: 1, by: 'cust:looker' })
 const price = (from: number, to: number, by: string, kind: 'add' | 'mul' | 'set' = 'add'): GameEvent => ({ e: 'price', from, to, kind, x: 1, by })
 const played = (id: string, ...types: ('PRICE' | 'CHARM' | 'SCHEME')[]): GameEvent => ({ e: 'play', uid: 0, id, types, pick: [], times: 1 })
 

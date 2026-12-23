@@ -8,27 +8,38 @@ import { meet } from './shake.ts'
 import { DIZZY } from './tune.ts'
 import type { Card, Haggle, Played } from './types.ts'
 
-/** Playing a trick from the hand, step by step as in rules.md 2. */
-export function play(h: Hand, uid: number, pick: readonly number[]): void {
+/** The trick leaves the hand and counts as played. Returns the hand that speaks for it. */
+export function lay(h: Hand, uid: number, pick: readonly number[]): Hand {
   const { s } = h
   const card = s.cards[uid]!
-  const types = typesOf(card)
   s.waiting = s.tile >= s.sill
-  s.hand[s.hand.indexOf(uid)] = HOLE
+  const at = s.hand.indexOf(uid)
+  if (at >= 0) s.hand[at] = HOLE
   s.inPlay = uid
-  s.history.push({ uid, id: card.id, types, pick, string: s.string })
+  s.history.push({ uid, id: card.id, types: typesOf(card), pick, string: s.string })
   s.all.played++
   s.on.played++
   const t = h.forTrick(card, pick)
   s.takes = beadsOf(t, card)
+  return t
+}
 
-  const p: Playing = { card, types, flipped: false, times: 1 + markedTimes(s, card), struck: '', held: '' }
+/** What is about to happen, before any rule has had its say. Uses up the marks that fit. */
+export const playing = (s: Haggle, card: Card): Playing => ({ card, types: typesOf(card), flipped: false, times: 1 + markedTimes(s, card), struck: '', held: '' })
+
+/** Playing a trick from the hand, step by step as in rules.md 2. */
+export function play(h: Hand, uid: number, pick: readonly number[]): void {
+  const { s } = h
+  const card = s.cards[uid]!
+  const t = lay(h, uid, pick)
+  const p = playing(s, card)
+  const { types } = p
   for (const owner of owners(t, 'beforeTrick')) owner.rule.beforeTrick!(owner, p)
   if (!p.struck) countTimes(t, p)
   if (h.emit) h.emit({ e: 'play', uid, id: card.id, types, pick, times: p.times })
   if (p.struck) h.emit?.({ e: 'struck', uid, id: card.id, by: p.struck })
   else if (p.held) {
-    s.held.push({ uid, pick, times: p.times })
+    s.held.push({ uid, pick, times: p.times, grown: card.grown })
     if (h.emit) h.emit({ e: 'held', uid, id: card.id, by: p.held })
   } else happen(h, card, pick, p.times)
   if (h.live) for (const owner of owners(t, 'afterTrick')) owner.rule.afterTrick!(owner, p)
@@ -51,7 +62,7 @@ function markedTimes(s: Haggle, card: Card): number {
 }
 
 /** More than any string has: "takes every bead left". */
-const ALL_LEFT = 99
+export const ALL_LEFT = 99
 
 /** Beads the trick will take; 0 is Quick. */
 function beadsOf(t: Hand, card: Card): number {
@@ -149,7 +160,30 @@ export function take(h: Hand, uid: number): void {
   putInHand(s, uid)
   if (h.emit) h.emit({ e: 'take', uid, id: s.cards[uid]!.id })
   s.phase = 'talk'
-  if (!openLook(h)) finish(h)
+  // With no beads waiting, somebody else's trick has asked for the look, and the string has gone on already.
+  if (!openLook(h) && s.takes !== NO_TRICK) finish(h)
+}
+
+/** `takes` while no trick is being played. */
+export const NO_TRICK = -1
+
+/**
+ * Before your next decision: the hand is full, and what a trick has asked for while you were not playing it
+ * (the parrot repeats it, a silence does) happens now.
+ */
+export function yourTurn(h: Hand): void {
+  fill(h)
+  if (!grabbed(h)) openLook(h)
+}
+
+/** "You take their hand": as soon as the trick is over, if they are within reach. */
+function grabbed(h: Hand): boolean {
+  const { s } = h
+  if (!s.grab) return false
+  s.grab = false
+  if (!h.canReach) return false
+  meet(h)
+  return true
 }
 
 /** The trick goes to the discard, the hand is filled, the beads fall. */
@@ -160,12 +194,11 @@ function finish(h: Hand): void {
   // It may be back in the hand already.
   if (s.inPlay >= 0) putAway(h, card)
   if (!h.live) return
-  if (s.grab) {
-    s.grab = false
-    if (h.canReach) return meet(h)
-  }
+  const { takes } = s
+  s.takes = NO_TRICK
+  if (grabbed(h)) return
   fill(h)
-  takeBeads(h, s.takes, trickDef(card.id).silent ?? false)
+  takeBeads(h, takes, trickDef(card.id).silent ?? false)
 }
 
 function putAway(h: Hand, card: Card): void {
