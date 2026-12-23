@@ -239,6 +239,8 @@ scenes.add('pile', pileScene);       lookThrough(open, faces, title?)
 | `index.ts` | the tables: `figures`, `slides`, `goodsArt`, `sets`, `ribbons`, `shopSigns`, `signs` (tables only, no functions) |
 | `rig.ts` | `createRig(def)`: moods, acts, springs, `shown` (part, piece, matrix); no canvas |
 | `hide.ts` | `painted(art, scale, { dark }, pin)`: canvas, and where its pivot is |
+| `dawn.ts` | `dawning(art, scale, light, pin)`: the same for a figure on its way from black (0) to colour (1); `version` says when a texture is out of date |
+| `figures/buyer.ts` | besides the figures: `stances` for `rig.strike` and `dawn`, the timetable of the light |
 | `slide.ts`, `frame.ts` | `drawSlide`, `drawCard`, `cardSize`, `cardLayout` (where name, effect and ribbon go) |
 | `sign.ts` | `drawSign(def, size, { fill, outline, scale })`: a cut sign in one colour. Scenes write `[back]` in a `Label` or call `sign()` of the engine; `view-howto.md` lists all of them |
 | `ribbons.ts` | drawn over a card with 0,0 at `cardLayout.ribbon`, not multiplied; the slits come with the ribbon |

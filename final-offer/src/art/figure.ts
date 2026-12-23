@@ -1,5 +1,6 @@
 // Puppets: helpers to describe them, and the painter that puts a rig on a 2D canvas.
 import type { Ctx } from './canvas.ts'
+import { dawning } from './dawn.ts'
 import { painted, type Look } from './hide.ts'
 import { boxOf, flatten, oval } from './path.ts'
 import { piecesOf, type Rig, type Shown } from './rig.ts'
@@ -59,13 +60,15 @@ export function eyeCut(eye: Eye): string {
 }
 
 /** Draws every shown part at the current transform (feet at 0,0, one unit per stage pixel). */
-export function drawFigure(ctx: Ctx, rig: Rig, scale: number, look: Look = {}, skip?: ReadonlySet<string>): void {
+export function drawFigure(ctx: Ctx, rig: Rig, scale: number, look: Look & { light?: number } = {}, skip?: ReadonlySet<string>): void {
   for (const shown of rig.shown) if (!skip?.has(shown.part.id)) drawPart(ctx, shown, scale, look)
 }
 
-export function drawPart(ctx: Ctx, { part, piece, m }: Shown, scale: number, look: Look = {}): void {
+/** `light` from 0 to 1 is for a figure that is on its way from black to colour. */
+export function drawPart(ctx: Ctx, { part, piece, m }: Shown, scale: number, look: Look & { light?: number } = {}): void {
   if (piece === undefined) return
-  const picture = painted(piecesOf(part)[piece]!, scale, look, part.pin)
+  const art = piecesOf(part)[piece]!
+  const picture = look.light === undefined ? painted(art, scale, look, part.pin) : dawning(art, scale, look.light, part.pin)
   ctx.save()
   ctx.transform(...m)
   ctx.drawImage(picture.canvas, picture.x, picture.y, picture.w, picture.h)
