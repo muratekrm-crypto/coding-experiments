@@ -57,17 +57,43 @@ export function setTextResolution(value: number): void {
   for (const text of texts) text.resolution = value
 }
 
+let enlarge = 1
+const enlargeable = new Set<{ again(): void }>()
+
+/** For everybody who reads from far away: small words get bigger, on screen and from now on. Titles and prices are big already. */
+export function setLargeText(on: boolean): void {
+  if (enlarge === (on ? 1.2 : 1)) return
+  enlarge = on ? 1.2 : 1
+  for (const words of enlargeable) words.again()
+}
+
+function keepAsLarge(words: Container & { again(): void }): void {
+  enlargeable.add(words)
+  words.once('destroyed', () => enlargeable.delete(words))
+}
+
 /** Words and `[signs]` in one of our looks. `text` can be changed at any time. */
 export class Label extends Container {
-  readonly #type: Type
+  readonly #look: TextLook
   readonly #options: TextOptions
+  #type: Type
   #text = ''
   #size = { width: 0, height: 0 }
 
   constructor(text: string, look: TextLook = 'body', options: TextOptions = {}) {
     super()
+    this.#look = look
     this.#type = typeOf(look, options)
     this.#options = options
+    this.text = text
+    keepAsLarge(this)
+  }
+
+  /** The size of small words has changed. */
+  again(): void {
+    this.#type = typeOf(this.#look, this.#options)
+    const text = this.#text
+    this.#text = ''
     this.text = text
   }
 
@@ -114,23 +140,34 @@ export interface CounterOptions extends Omit<TextOptions, 'width' | 'align'> {
 
 /** A number that rolls. While it rolls, digits have equal room, so nothing trembles. */
 export class Counter extends Container {
-  readonly #type: Type
+  readonly #typeNow: () => Type
   readonly #anchor: [number, number]
   readonly #format: (value: number) => string
   readonly #glyphs: Text[] = []
-  readonly #digitWidth: number
+  #type: Type
+  #digitWidth: number
   #value: number
   #shown = ''
   #width = 0
 
   constructor({ look = 'price', value = 0, format = coins, anchor = [0.5, 0.5], ...options }: CounterOptions = {}) {
     super()
-    this.#type = typeOf(look, options)
+    this.#typeNow = () => typeOf(look, options)
+    this.#type = this.#typeNow()
     this.#anchor = anchor
     this.#format = format
     this.#digitWidth = this.#type.measure('0123456789') / 10
     this.#value = value
     this.#show(value, true)
+    keepAsLarge(this)
+  }
+
+  /** The size of small words has changed. */
+  again(): void {
+    this.#type = this.#typeNow()
+    this.#digitWidth = this.#type.measure('0123456789') / 10
+    for (const glyph of this.#glyphs.splice(0)) glyph.destroy()
+    this.#show(this.#value, true)
   }
 
   /** The number it stands for, or rolls to. */
@@ -188,7 +225,8 @@ let ruler: CanvasRenderingContext2D | null = null
 
 function typeOf(name: TextLook, options: TextOptions): Type {
   const look: Look = looks[name]
-  const { size = look.size, fill = look.fill, outline = look.outline, edge } = options
+  const { fill = look.fill, outline = look.outline, edge } = options
+  const size = (options.size ?? look.size) * (look.family === 'Alegreya Sans' ? enlarge : 1)
   const key = [name, size, fill, outline, edge].join()
   const known = types.get(key)
   if (known) return known
