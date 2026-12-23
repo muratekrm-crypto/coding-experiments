@@ -14,7 +14,7 @@ import type { WorldUniforms } from '../material/materials';
 import type { VolumeSocket } from '../volume';
 import type { Answer, Desk, Job, Order } from './desk';
 import { fromHalf, type Colours } from './harmonics';
-import { createMixer, createTextures, type Textures } from './mixer';
+import { createMixer, createTextures, GLOOM, type Textures } from './mixer';
 import { createPlanner } from './plan';
 import { BOTTOM, CELL, LAYERS, UP, type Plan } from './scene';
 import { skyOf } from './sky';
@@ -282,10 +282,18 @@ export function createLight({ renderer, uniforms, hourAt, onError }: LightOption
     return ((inside(j, LAYERS) * nz + inside(k, nz)) * nx + inside(i, nx)) * 4 + 3;
   }
 
+  const partOf = (part: 0 | 1 | 2, colour: 0 | 1 | 2, at: number): number => fromHalf(shown?.[part]?.colours[colour][at] ?? 0);
+  const dayOf = (colour: 0 | 1 | 2, at: number): number => shares[0] * partOf(0, colour, at) + shares[1] * partOf(1, colour, at);
+
+  /** The share of the lamps in a cell, the same as in the mixer. */
+  function lampsAt(at: number): number {
+    const light = 0.2126 * dayOf(0, at) + 0.7152 * dayOf(1, at) + 0.0722 * dayOf(2, at);
+    const t = Math.min(1, Math.max(0, (light - GLOOM[0]) / (GLOOM[1] - GLOOM[0])));
+    return Math.max(shares[2], 1 - t * t * (3 - 2 * t));
+  }
+
   function read(colour: 0 | 1 | 2, at: number): number {
-    let sum = 0;
-    for (let i = 0; i < 3; i++) sum += (shares[i] as number) * fromHalf(shown?.[i]?.colours[colour][at] ?? 0);
-    return sum;
+    return dayOf(colour, at) + lampsAt(at) * partOf(2, colour, at);
   }
 
   return {

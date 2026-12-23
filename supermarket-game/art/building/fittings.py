@@ -12,7 +12,7 @@ def light_switch(p):
         return shell(profile, segs, mat, **kw).turn("x", 90).at(0, back, z)
     p.add(turned([(0.039, 0.0), (0.039, 0.006), (0.036, 0.009), (0.033, 0.0095), (0.031, 0.017), (0.022, 0.0215), (0.008, 0.0225), (0.0, 0.0225)][::-1][::-1] if f else [(0.039, 0.0), (0.036, 0.009), (0.022, 0.021), (0.0, 0.0225)], 20, "plastic_ink", far_segs=8, name="cover"))
     lever = [(0, back - 0.018, z), (0, back - 0.030, z + 0.0075), (0, back - 0.034, z + 0.010)]
-    p.add(tube(lever, [0.0035, 0.0032, 0.0048] if f else 0.004, 8 if f else 3, "brass", name="lever"))
+    p.moving("lever", (0, back - 0.018, z), (1, 0, 0), (0, 60)).add(tube(lever, [0.0035, 0.0032, 0.0048] if f else 0.004, 8 if f else 3, "brass", name="lever"))
     if f:
         p.add(turned([(0.0062, 0.0224), (0.0082, 0.0236), (0.0062, 0.0246), (0.0045, 0.0240)], 12, "brass", name="collar"))
 

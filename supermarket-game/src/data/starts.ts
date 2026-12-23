@@ -96,7 +96,7 @@ export const slice: ShopStart = {
     { kind: 'pendant_lamp', x: 3.25, z: -1.75 },
     { kind: 'pendant_lamp', x: 3.25, z: -4.25 },
     { kind: 'pendant_lamp', x: 6.25, z: -2.25 },
-    { kind: 'pendant_lamp', x: 4.25, z: -7.75, on: false },
+    { kind: 'pendant_lamp', x: 4.25, z: -7.75 },
     { kind: 'cardboard_cage', x: 6.5, z: -9.25 },
     { kind: 'wall_clock', x: 5.75, z: -5.75 },
     { kind: 'department_sign', x: 3.5, z: -3.25 },

@@ -185,8 +185,8 @@ describe('the ledger', () => {
     const before = dailyPower(sim.state);
     const lamp = Object.values(sim.state.shop.furniture).find(({ kind }) => kind === 'pendant_lamp')!;
     must(sim, { type: 'furniture.switch', piece: lamp.id, on: false });
-    // Three lamps of 60 W for eleven hours at 20 cents: 39.6, and 26.4 without one of them. The fourth was off.
-    expect([before, dailyPower(sim.state)]).toEqual([40, 26]);
+    // Four lamps of 60 W for eleven hours at 20 cents: 52.8, and 39.6 without one of them.
+    expect([before, dailyPower(sim.state)]).toEqual([53, 40]);
   });
 
   it('pays 60 % for used furniture, and nothing is free', () => {

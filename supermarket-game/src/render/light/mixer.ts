@@ -16,7 +16,7 @@ export type Cells = readonly [x: number, z: number, y: number];
 export type Textures = readonly [red: Data3DTexture, green: Data3DTexture, blue: Data3DTexture];
 
 export interface Mixture {
-  /** Daylight of two hours, and of the lamps, with the share of each. */
+  /** Daylight of two hours, and of the lamps, with the share of each. That of the lamps is the least they have: see GLOOM. */
   parts: readonly [Textures, Textures, Textures];
   shares: readonly [number, number, number];
 }
@@ -33,6 +33,9 @@ export interface Mixer {
   dispose(): void;
 }
 
+/** Daylight, as the luminance of all directions together, below which a lamp counts in full by day too, and above which only by its share. */
+export const GLOOM = [0.05, 0.2] as const;
+
 const fragmentShader = /* glsl */ `
 precision highp float;
 precision highp sampler3D;
@@ -46,13 +49,20 @@ layout(location = 0) out vec4 oRed;
 layout(location = 1) out vec4 oGreen;
 layout(location = 2) out vec4 oBlue;
 
-#define MIX(i) (uShares.x * texelFetch(uBefore[i], at, 0) + uShares.y * texelFetch(uFrom[i], at, 0) + uShares.z * texelFetch(uTo[i], at, 0) + uShares.w * texelFetch(uLamps[i], at, 0))
+#define DAY(i) (uShares.y * texelFetch(uFrom[i], at, 0) + uShares.z * texelFetch(uTo[i], at, 0))
+#define MIX(i, day) (uShares.x * texelFetch(uBefore[i], at, 0) + day + lamps * texelFetch(uLamps[i], at, 0))
 
 void main() {
   ivec3 at = ivec3(gl_FragCoord.xy, uLayer);
-  oRed = MIX(0);
-  oGreen = MIX(1);
-  oBlue = MIX(2);
+  vec4 red = DAY(0), green = DAY(1), blue = DAY(2);
+  // The share of all this in what is shown: less than 1 while it comes out of what was there before.
+  float now = max(uShares.y + uShares.z, 1e-4);
+  float light = dot(vec3(red.a, green.a, blue.a), vec3(0.2126, 0.7152, 0.0722)) / now;
+  // By day nobody notices a lamp, except where the day does not get to.
+  float lamps = max(uShares.w, now * (1.0 - smoothstep(${GLOOM[0]}, ${GLOOM[1]}, light)));
+  oRed = MIX(0, red);
+  oGreen = MIX(1, green);
+  oBlue = MIX(2, blue);
 }
 `;
 

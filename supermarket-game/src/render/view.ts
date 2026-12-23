@@ -60,6 +60,8 @@ export interface View {
   /** How bright it is anywhere in the rooms. */
   readonly volume: VolumeSocket;
   readonly lamps: Lamps;
+  /** What is screwed to the house: switches, hooks, the calendar. */
+  readonly fittings: Pick<Fittings, 'switchIn'>;
   /** The light of this moment. */
   readonly hour: HourNow;
   /** Sun, sky and lamps at any other hour, written into `target`. */
@@ -132,7 +134,7 @@ export const view: Module = {
     parts = { engine, building, doors, furniture, signs, fittings, lamps, camera, daylight, light };
 
     ctx.view = {
-      renderer, world, casters, eye, camera, materials, solids, furniture, doors, feet, writing, volume: light, lamps, passes, marks,
+      renderer, world, casters, eye, camera, materials, solids, furniture, doors, feet, writing, fittings, volume: light, lamps, passes, marks,
       hour: daylight.now, hourAt: daylight.at,
       get house() {
         return building.house;

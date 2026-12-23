@@ -7,12 +7,12 @@ import { CEILING } from '../../data/index';
 import type { Span } from '../../shared/grid';
 import type { Character, WallInks } from './character';
 import type { Gap, Side } from './house';
-import { marksOn, type Mark } from './marks';
+import { buildGhost } from './ghost';
+import { marksOn, nailOf, type Mark } from './marks';
 import type { MeshBuilder, Paint, Range, Shade, Vec3 } from './mesh';
 import type { Surface } from '../writing/onsurface';
 import { FRAME_WIDTH, FRONT, LIP, PICTURE_RAIL, PLASTER, TRIM } from './measures';
 import { buildNiche, type Niche } from './niches';
-import { buildRing } from './plates';
 import { buildWallpaper } from './wallpaper';
 import { profile, pull, type Course, type Cut, type Profile } from './moulding';
 
@@ -71,8 +71,7 @@ export function buildWall(mesh: MeshBuilder, job: WallJob): void {
   const split = boards > 0 ? boards - RAIL_HEIGHT + 0.03 : dado;
   const heights = [0.06, 0.16, 0.36, 0.7, split + 0.05, split + 0.14, 2.3, 2.6, 2.7, CEILING - 0.4, CEILING - 0.2].toSorted((a, b) => a - b);
   const marks = marksOn(side, job.marks);
-  const patches = marks.filter((mark) => mark.paint);
-  face([split, CEILING + 0.006], upper, patches.map(({ along, up }) => ({ [other]: along, y: up })));
+  face([split, CEILING + 0.006], upper);
   for (const mark of marks) buildMark(mesh, job, mark, upper);
 
   if (boards > 0) {
@@ -108,27 +107,28 @@ function buildMark(mesh: MeshBuilder, { side: { axis, sign, at }, shade }: WallJ
   const surface = (along: number, y: number): Surface => ({
     at: axis === 0 ? [plaster, y, along] : [along, y, plaster], along: axis === 0 ? [0, 0, way] : [way, 0, 0], up: [0, 1, 0],
   });
-  if (mark.isPaper) buildWallpaper(mesh, surface(mark.along[way === 1 ? 0 : 1], mark.up[0]), [wide, high], shade);
-  if (!mark.paint) return;
-  mesh.face({ axis, sign, at: plaster, [axis === 0 ? 'z' : 'x']: mark.along, y: mark.up, paint: mark.paint(upper), rings: [0.012, 0.03, 0.08], shade });
+  if (mark.is === 'paper') {
+    // Its left end is the one towards the window.
+    buildWallpaper(mesh, surface(mark.along[way === 1 ? 0 : 1], mark.up[0]), [wide, high], upper, shade);
+    return;
+  }
   const middle = (mark.along[0] + mark.along[1]) / 2;
-  // Dust has drawn the edge of the frame.
-  buildRing(mesh, surface(middle, (mark.up[0] + mark.up[1]) / 2), [wide + 0.012, high + 0.012], 0.004, 0.007, 0.0006, { ...upper, second: 'clay', mix: 0.42 }, shade);
+  const height = (mark.up[0] + mark.up[1]) / 2;
+  buildGhost(mesh, surface(middle, height), [wide, high], mark.left ? nailOf(mark) - height : null, upper, shade);
   if (!mark.left) return;
-  const y = mark.up[1] - 0.075;
+  const y = nailOf(mark);
   const span = (a: number, b: number): Range => (sign === 1 ? [a, b] : [-b, -a]);
-  const deep = span(PLASTER - 0.002, FRONT - 0.002).map((d) => at + d) as unknown as Range;
+  const deep = (from: number, to: number) => span(PLASTER + from, PLASTER + to).map((d) => at + d) as unknown as Range;
   const across = (half: number): Range => [middle - half, middle + half];
   const place = (half: number, up: Range, through: Range) => (axis === 0 ? { x: through, y: up, z: across(half) } : { x: across(half), y: up, z: through }) as { x: Span; y: Span; z: Span };
-  mesh.bar({ ...place(0.0022, [y, y + 0.0044], deep), paint: { material: 'iron_old' }, bevel: 0.001 });
+  const iron: Paint = { material: 'iron_old' };
+  mesh.bar({ ...place(0.0022, [y, y + 0.0044], deep(-0.002, 0.014)), paint: iron, bevel: 0.0008 });
+  mesh.bar({ ...place(0.0052, [y - 0.003, y + 0.0074], deep(0.013, 0.0155)), paint: iron, bevel: 0.0012 });
   if (mark.left !== 'hook') return;
-  const [near, far] = span(PLASTER - 0.001, PLASTER + 0.0025).map((d) => at + d) as [number, number];
-  const lip = span(PLASTER + 0.007, PLASTER + 0.0095).map((d) => at + d) as unknown as Range;
-  const floor = span(PLASTER, PLASTER + 0.0095).map((d) => at + d) as unknown as Range;
   const brass: Paint = { material: 'brass' };
-  mesh.bar({ ...place(0.006, [y - 0.034, y + 0.012], [near, far]), paint: brass, bevel: 0.0008 });
-  mesh.bar({ ...place(0.006, [y - 0.036, y - 0.0335], floor), paint: brass, bevel: 0.0008 });
-  mesh.bar({ ...place(0.006, [y - 0.036, y - 0.02], lip), paint: brass, bevel: 0.0008 });
+  mesh.bar({ ...place(0.006, [y - 0.034, y + 0.012], deep(-0.001, 0.0025)), paint: brass, bevel: 0.0008 });
+  mesh.bar({ ...place(0.006, [y - 0.036, y - 0.0335], deep(0, 0.0095)), paint: brass, bevel: 0.0008 });
+  mesh.bar({ ...place(0.006, [y - 0.036, y - 0.02], deep(0.007, 0.0095)), paint: brass, bevel: 0.0008 });
 }
 
 /** From one end to the other. Where a wall ends in a corner of the room, the moulding meets that of its neighbour in a mitre. */

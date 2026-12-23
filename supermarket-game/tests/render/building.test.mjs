@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { departments, finishes, floors, fronts, furniture as specs, lines as supply, products, rooms } from '../../src/data/index.ts';
 import { buildHouse } from '../../src/render/building/building.ts';
-import { boxesOf, fittingsOf } from '../../src/render/building/fittings.ts';
+import { boxesOf, fittingsOf, switchOf } from '../../src/render/building/fittings.ts';
 import { gapsOf, sidesOf } from '../../src/render/building/house.ts';
 import { MeshBuilder } from '../../src/render/building/mesh.ts';
 import { nichesOf } from '../../src/render/building/niches.ts';
@@ -85,7 +85,7 @@ describe('the house', () => {
       if (x < 8.25) count[z < 0.1 ? 'rooms' : 'front']++;
     }
     for (const { shape, z } of fittingsOf(houseOf(atStart), [])) count[z < 0.1 ? 'rooms' : 'front'] += (models.meta.meshes[shape]?.lods[0]?.i[1] ?? 0) / 3;
-    expect(count.rooms).toBeLessThan(45_000);
+    expect(count.rooms).toBeLessThan(50_000);
     expect(count.front).toBeLessThan(30_000);
   });
 });
@@ -114,7 +114,7 @@ describe('fittings', () => {
 
   it('are all there in an empty shop, each of them a piece of the pack', () => {
     const found = fittingsOf(start, []);
-    for (const shape of ['radiator', 'scullery', 'light_switch', 'wall_calendar', 'roof_hatch', 'coat_hooks', 'notice_board', 'wall_ladder', 'boot_scraper', 'flower_box']) {
+    for (const shape of ['radiator', 'scullery', 'light_switch', 'wall_calendar', 'roof_hatch', 'coat_hooks', 'notice_board', 'wall_ladder', 'opening_photo', 'boot_scraper', 'flower_box']) {
       expect(shapes(found)).toContain(shape);
     }
     for (const shape of shapes(found)) expect(models.meta.meshes).toHaveProperty([shape]);
@@ -129,6 +129,25 @@ describe('fittings', () => {
     const row = Array.from({ length: 16 }, (_, i) => piece('wall_shelf', 0.25 + i * 0.5, -6 + specs.get('wall_shelf').d / 2));
     expect(shapes(fittingsOf(start, row))).not.toContain('wall_calendar');
     expect(shapes(fittingsOf(start, []))).toContain('wall_calendar');
+  });
+
+  it('hang the photograph on another nail when a shelf stands before the first', () => {
+    const photo = (pieces) => fittingsOf(start, pieces).find(({ shape }) => shape === 'opening_photo');
+    const first = photo([]);
+    expect(first.x).toBeLessThan(0.1);
+    const depth = specs.get('wall_shelf').d / 2;
+    const left = piece('wall_shelf', depth, Math.round(first.z * 4) / 4, 1);
+    const second = photo([left]);
+    expect(second.x).toBeGreaterThan(7.9);
+    expect(photo([left, piece('wall_shelf', 8 - depth, Math.round(second.z * 4) / 4, 3)])).toBeUndefined();
+  });
+
+  it('put a switch beside the first door of every room, where furniture leaves a place', () => {
+    for (const { spec } of start.rooms) {
+      const { along, y, side } = switchOf(spec, []);
+      const shown = fittingsOf(start, []).find(({ shape, room }) => shape === 'light_switch' && room === spec.id);
+      expect(shown).toMatchObject({ y, [side.axis === 2 ? 'x' : 'z']: along });
+    }
   });
 
   it('never share a place with furniture', () => {

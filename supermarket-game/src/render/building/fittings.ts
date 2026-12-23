@@ -10,6 +10,7 @@ import type { Piece } from '../../sim/state/shop';
 import { BEAM, beamsOf } from './ceiling';
 import { characterOf } from './character';
 import { gapsOf, isOutside, sidesOf, type Gap, type House, type Side } from './house';
+import { nailsOf } from './marks';
 import { allGaps, freeOf, nichesOf } from './niches';
 import { lampsOver, recessOf } from './shopfront';
 import { FRAME_WIDTH, PLASTER } from './measures';
@@ -28,6 +29,10 @@ export interface Fitting {
   isUpright?: boolean;
   /** Shines with the lamps of the street. */
   light?: boolean;
+  /** Radians by which it hangs askew: whatever hangs from one nail does. */
+  askew?: number;
+  /** For switches: whose lamps it is for. */
+  room?: RoomId;
 }
 
 /** Room for a thing on a wall: width along it, from which height to which, and how far it stands out. */
@@ -52,7 +57,7 @@ const cuts = (a: Span, b: Span) => Math.min(a[1], b[1]) - Math.max(a[0], b[0]) >
 const isFree = (box: Box, boxes: readonly Box[]) => !boxes.some((other) => cuts(box.x, other.x) && cuts(box.y, other.y) && cuts(box.z, other.z));
 
 /** How deep the hung pieces are, from art/building: their origin is in the middle of that. */
-const DEPTHS = { light_switch: 0.036, wall_calendar: 0.026, coat_hooks: 0.097, notice_board: 0.026, wall_ladder: 0.105, fascia_lamp: 0.587 } as const;
+const DEPTHS = { light_switch: 0.036, wall_calendar: 0.026, coat_hooks: 0.097, notice_board: 0.026, wall_ladder: 0.105, opening_photo: 0.024, fascia_lamp: 0.587 } as const;
 type Hung = keyof typeof DEPTHS;
 
 /** A thing on a wall at this place along it. Its back lies on the plaster. */
@@ -79,6 +84,7 @@ function besideOpening(side: Side, gap: Gap, room: Room, first: -1 | 1 = -1): nu
 
 const SWITCH: Room = { wide: 0.1, up: [1.24, 1.32], deep: 0.01 };
 const CALENDAR: Room = { wide: 0.26, up: [1.42, 1.8], deep: 0.01 };
+const PHOTO: Room = { wide: 0.36, up: [-0.245, 0.03], deep: 0.01 };
 const HOOKS: Room = { wide: 0.76, up: [0.9, 1.86], deep: 0.09 };
 const NOTICES: Room = { wide: 0.94, up: [1.28, 1.92], deep: 0.01 };
 const LADDER: Room = { wide: 2.4, up: [2.21, 2.7], deep: 0.09 };
@@ -134,17 +140,41 @@ function furnishNiches(found: Fitting[], spec: RoomSpec): void {
   }
 }
 
+export interface Switch {
+  room: RoomId;
+  side: Side;
+  along: number;
+  /** Its lower edge. */
+  y: number;
+}
+
+/** Where one switches the lamps of this room: beside its first door, if furniture leaves a place there. */
+export function switchOf(spec: RoomSpec, pieces: Iterable<Piece>): Switch | null {
+  const entrance = entranceOf(sidesOf(spec, allGaps()));
+  return entrance && placeSwitch(spec, entrance, boxesOf(pieces));
+}
+
+function placeSwitch({ id }: RoomSpec, { side, gap }: { side: Side; gap: Gap }, boxes: readonly Box[]): Switch | null {
+  const along = besideOpening(side, gap, SWITCH).find((place) => isFree(boxOnWall(side, place, SWITCH), boxes));
+  return along === undefined ? null : { room: id, side, along, y: SWITCH.up[0] };
+}
+
+/** Lamps that hang in this room: those its switch is for. */
+export const lampsIn = (spec: Rect, pieces: Iterable<Piece>): Piece[] =>
+  [...pieces].filter((piece) => specs.get(piece.kind).stands === 'ceiling' && specs.get(piece.kind).lamp !== undefined && isIn(spec, piece));
+
 /** Switch, cables and the wooden discs above everything that hangs. */
 function wire(found: Fitting[], spec: RoomSpec, { side, gap }: { side: Side; gap: Gap }, hanging: readonly Piece[], boxes: readonly Box[]): void {
   const isFlat = spec.roof === 'ceiling';
-  const place = besideOpening(side, gap, SWITCH).find((along) => isFree(boxOnWall(side, along, SWITCH), boxes));
-  if (place !== undefined) {
-    found.push({ shape: 'light_switch', ...onWall(side, place, SWITCH.up[0], 'light_switch') });
+  const place = placeSwitch(spec, { side, gap }, boxes);
+  if (place) {
+    const { along, y } = place;
+    found.push({ shape: 'light_switch', ...onWall(side, along, y, 'light_switch'), room: spec.id });
     // Up the wall, and away behind the rail and the cornice.
     const wall = side.at + side.sign * (PLASTER + 0.0045);
     const [low, high] = [SWITCH.up[1] - 0.006, CEILING - 0.02];
     const middle = (low + high) / 2;
-    found.push({ shape: 'cable_run', ...(side.axis === 2 ? { x: place, z: wall } : { x: wall, z: place }), y: middle, heading: 0, long: high - low, isUpright: true });
+    found.push({ shape: 'cable_run', ...(side.axis === 2 ? { x: along, z: wall } : { x: wall, z: along }), y: middle, heading: 0, long: high - low, isUpright: true });
   }
   if (!isFlat) return;
   const beams = beamsOf(spec, characterOf(spec));
@@ -178,7 +208,7 @@ function lay(found: Fitting[], axis: 0 | 2, [from, to]: Span, across: number): v
   for (let i = 0; i < count; i++) found.push({ shape: 'cable_holder', ...at(from + (long * (i + 0.5)) / count, HOLDER), heading: 0 });
 }
 
-/** The calendar beside the door to the back, and the hatch to the flat somewhere above. */
+/** The calendar beside the door to the back, a photograph, and the hatch to the flat somewhere above. */
 function furnishShop(found: Fitting[], spec: RoomSpec, boxes: readonly Box[]): void {
   const sides = sidesOf(spec, allGaps());
   const [side, gap] = doorBetween(sides, spec, 'storage') ?? [];
@@ -186,6 +216,9 @@ function furnishShop(found: Fitting[], spec: RoomSpec, boxes: readonly Box[]): v
     const place = besideOpening(side, gap, CALENDAR).find((along) => isFree(boxOnWall(side, along, CALENDAR), boxes));
     if (place !== undefined) found.push({ shape: 'wall_calendar', ...onWall(side, place, CALENDAR.up[0] + 0.01, 'wall_calendar') });
   }
+  // The picture of the first day hangs where a larger one was, or on another nail of the house.
+  const nail = nailsOf(spec.id, sides).find((one) => isFree(boxOnWall(one.side, one.along, { ...PHOTO, up: [one.y + PHOTO.up[0], one.y + PHOTO.up[1]] }), boxes));
+  if (nail) found.push({ shape: 'opening_photo', ...onWall(nail.side, nail.along, nail.y + PHOTO.up[0], 'opening_photo'), inks: ['oat', 'clay', 'cocoa'], askew: 0.022 });
   // Between the beams, from the back to the front, and never where a lamp hangs.
   const beams = beamsOf(spec, characterOf(spec));
   const lines = [spec.x[0], ...beams, spec.x[1]];

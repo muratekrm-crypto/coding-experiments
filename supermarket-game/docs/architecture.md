@@ -262,7 +262,7 @@ Modules are listed in `src/modules.ts`, one line each. A module may offer an int
 
 - **One material for the world.** Every solid mesh carries, per vertex: position, normal, detail coordinates in metres, a material number and baked shade (ambient occlusion). A small table (from `src/data/specs/materials.json`, the single source for Blender and shader) turns the number into ink, roughness, metal, coat and grain. Colour variants replace table rows per instance. This keeps the style in one place, makes the three art treatments switchable (`render/look/*`), and lets furniture be drawn in a few batches.
 - **Labels** live in a texture array, one layer per product, 512 × 256. Every package shape maps its wrap to that rectangle. Goods are drawn instanced, one draw per shape and level of detail; units on far shelves use the light version.
-- **Signs and lettering** in the world are shapes, letter by letter (7.12); prices are instanced digits.
+- **Signs and lettering** in the world are shapes, letter by letter (7.13); prices are instanced digits.
 - **Light:** one sun, an **irradiance volume** for everything else (sky through the real windows, bounce, lamps, with blocking by furniture), computed in a worker when the layout or the hour changes and blended over; an environment capture for gloss; contact shade under and inside furniture (7.5). No other real-time lights. Furniture, people and building throw shadows, packages do not. The shadow maps are grids that lean with the light, so that uprights are columns and shelves are rows and their shadows have straight edges: one map for the street and one for each kind of way into the rooms (front, glass roof, side street). A picture of the front of the house makes the edge of a patch of sun softer the further it is from its window. `src/render/sun.ts` explains it.
 - **People** are skinned meshes on one skeleton with baked clips, look-at and reach on top, fewer bones and updates far away.
 - **Quality levels** (low, medium, high, listed in `src/render/quality.ts`) change resolution, shadow size, anti-aliasing and extras, never game rules. Automatic mode watches frame time and changes resolution first.
@@ -270,7 +270,7 @@ Modules are listed in `src/modules.ts`, one line each. A module may offer an int
 
 **One picture.** The module `view` prepares it: it places the camera, follows rooms, furniture and lamps of the state, and works out sun, sky and exposure. Then come the `frame` hooks of goods, people and everything else, listed between `view` and `picture` in `src/modules.ts`. The module `picture` draws: shadow maps that are out of date, now and then the small picture that polished things mirror, the scene, the finishing pass.
 
-`ctx.view` (interface `View` in `src/render/view.ts`) offers `world` and `casters` (the scene, and what stops the sun), `materials`, `solids`, `furniture`, `doors`, `feet`, `volume`, `lamps`, `house`, `hour`, `camera`, `passes`, `marks`, `look`, `quality`. Rules for whoever adds a mesh of their own:
+`ctx.view` (interface `View` in `src/render/view.ts`) offers `world` and `casters` (the scene, and what stops the sun), `materials`, `solids`, `furniture`, `doors`, `feet`, `volume`, `lamps`, `fittings`, `house`, `hour`, `camera`, `passes`, `marks`, `look`, `quality`. Rules for whoever adds a mesh of their own:
 
 - `matrixWorld` is yours: nothing updates it. Whoever culls by hand sets `frustumCulled = false`.
 - What throws a shadow needs a second mesh in `casters` with `materials.get({ depth: true, … })`. After a movement call `ctx.view.touch(z, radius)`, or the shadow stays behind.
@@ -411,7 +411,7 @@ ctx.view.volume.brightnessAt(x, y, z);                 // [red, green, blue] of 
 - **Form.** Three textures, one per colour, four half floats per cell; x runs fastest, then z, then y, so that heights are layers. The four numbers c say what a **white, matt surface** facing n sends back: `c0 * n.x + c1 * n.y + c2 * n.z + c3`. Sun that arrives directly is not in it, the shader adds that; what it throws back is.
 - **Sampling.** The shader asks half a cell in front of the surface. Walls are two cells thick: each half holds the light in front of it, so nothing leaks and no corner goes dark. Beyond the box the light fades within half a metre to that of the street, `outsideLight()` in `light/sky.ts`; when a lamp shines out of the window, the pavement gets it from the volume.
 - **From the specs.** Boards, sides and backs stop light, a rack of wire stops a fifth, and things without boards are blocks up to their `sight`. A lamp much longer than wide is a line of light. `lamp.shines: 'around'` is for lamps without a shade; all others throw most of it down. A new piece needs nothing else. The lamps of the street are assumed 4.2 m high at x = −1.4, 10.6 and 22.6, z = 3.4 (`solver.ts`): whoever builds lamp posts puts them there, or moves the numbers.
-- **Not honest on purpose.** Daylight counts for seven times more indoors, so that shop and street are both well lit in one picture. Surfaces send back less colour than they have, and less of the light of lamps, which keeps islands islands. Green and blue inks take warm light without most of its colour (`forInk()` in `material/shaders/light.ts`), so mint does not turn khaki.
+- **Not honest on purpose.** Daylight counts for seven times more indoors, so that shop and street are both well lit in one picture. Lamps count for an eighth of their light by day, but in full where the day does not get to (`GLOOM` in `mixer.ts`): a room without windows needs its lamp at noon too. Surfaces send back less colour than they have, and less of the light of lamps, which keeps islands islands. Green and blue inks take warm light without most of its colour (`forInk()` in `material/shaders/light.ts`), so mint does not turn khaki.
 - **The first picture** waits for the first light; until then nothing is drawn. In test mode `advance()` waits for the fine one, so pictures are always the same.
 - **Exposure** gets used to the volume where the eye stands (`daylight.ts`): before the tone curve a white surface usually has 0.6 to 0.95; brighter rooms are toned down by most of the difference, dimmer ones lifted a little.
 - **More light in the shader** goes into `material/shaders/light.ts`, its uniforms into `WorldUniforms` in `material/materials.ts`. All eight fetches of an opaque pixel are taken (7.11): anything new has to be arithmetic.
@@ -431,7 +431,7 @@ solid.moveTo(place);  solid.move('flap_front', angle);  solid.highlight(true);  
 - A model counts from its lowest edge: `stands: 'ceiling'` puts that at ceiling − `h`, `'hung'` at `bottom`, everything else on the floor. A piece with parts called `hour`, `minute` and `second` shows the time by itself, and the radio stands on the socket `radio` of a counter (`ctx.view.furniture.radio`, its sound comes from the socket `speaker`).
 - `ctx.view.furniture.get(piece)` is the `Solid` of a piece, `ctx.view.doors.get('shop_door')` that of a door.
 - The light version begins at eight times the radius of a thing, never nearer than 2.2 m, and that times `detail` of the quality level.
-- Rooms and fronts are built in code (7.12).
+- Rooms and fronts are built in code (7.13).
 
 ### 7.7 Goods on the screen
 
@@ -562,26 +562,6 @@ Milliseconds for a shelf of labels at 960 × 540 without a graphics card, the be
 
 Building the house anew takes 40 to 60 ms of script for shop and back room, with all its boards, mouldings and letters: once when something is bought or painted, never while a colour is being chosen.
 
-### 7.12 The house
-
-`src/render/building` makes rooms and fronts in code from `rooms.json` and the state, with `MeshBuilder` (`mesh.ts`: panels with holes, bars with soft edges) and `pull` (`moulding.ts`: a cross-section along a line, with mitres). Rules place everything, no coordinates of one room, so that all rooms can use the same parts:
-
-- **The plane of the wall belongs to furniture.** Below 2.65 m nothing that is built stands out of it: plaster lies 28 mm behind it, boards 12, rails and frames 1.5 (`measures.ts`). What is deeper than that stands in a niche (`niches.ts`: radiator, sink). Niches keep clear of every opening there will ever be, so nothing moves on the day a wall comes down.
-- `character.ts` says what kind of room it is (boards or a painted dado, picture rail, cornice, beams) and which inks its wall has. A surface in `surfaces.ts` may stir a second ink into the first (`tint`, `lowTint`); in a mesh that is `Paint.mix`.
-- `marks.ts` lists what earlier years left on the walls, `floor.ts` where feet have worn the boards. A surface that covers old paint covers the marks too.
-- **Fittings** (`fittings.ts`) are pieces of the pack `building` with a rule each: switch, cables, hooks, hatch, ladder, notice board, lamps over the name. A fitting names places in the order of its liking and takes the first that no furniture covers. If all are covered it is gone until there is room again: furniture always wins. `fittingsOf(house, pieces)` is a pure function; `furnish.ts` shows its result.
-- Our own front is `shopfront.ts`, `window.ts`, `enamel.ts`, and `upstairs.ts` for the flat. The neighbours are plain, `outside.ts` holds the street.
-
-**Writing.** `ctx.view.writing` sets words in the typefaces of the pack `letters` (caprasimo, grotesk, hand, courier; `art/letters.py`). Every letter is a shape: sharp at any distance, no texture, no draw call of its own.
-
-```ts
-const line = { text: 'Fresh today', face: 'caprasimo', height: 0.08, most: 0.7, track: 0.02, rise: 0 };   // metres; most: made smaller to fit; rise: arched
-const written = ctx.view.writing.writeOn(solid, line, 'ink', placeOnIt);   // goes where the solid goes, and with it
-written.paint('tomato');  written.remove();
-```
-
-`write` puts a line on its own into the world, `write(mesh, alphabet, surface, …)` in `writing/onsurface.ts` paints it on something built in code, with a painted shadow if wanted. Letters that a typeface lacks lose their accent. `Solid.carry` makes anything travel with a solid. `src/render/signs.ts` is an example: the signs over the aisles say the department of the shelves around them.
-
 ### 7.12 Things and verbs: the first person
 
 `src/game/module.ts` puts these parts in their order, `ctx.player` (`src/game/player.ts`) is what others get: `pose`, `eye`, `aim`, `mode` (`locked, free, waiting, away`), `things`, `verbs`, `carry`, `isDown(action)`, `act(command)`, `refuse(why)`, `dip(weight)`, `glideTo(place, seconds)`.
@@ -633,6 +613,27 @@ export const createPlants = (): Module => ({
 - The shop door opens for the player on the screen only (`src/game/door.ts`): the simulation knows no `door.opened` of theirs. It asks for the sounds of `src/audio/map/doors.ts` itself, as the steps ask `footfall` in `src/audio/map/walking.ts`, so that leaf, foot and sound share one number.
 - With a free cursor the right button turns the view when it is moved and does its verb when it is held still; the wheel turns what is under the cursor if that has a verb for it, otherwise the view.
 - Tests: `tests/game/lab.ts` runs all of it in Node with keys and mouse in the hands of the test, a whole shop in 50 ms. `tests/game/driver.mjs` plays with the real mouse and keyboard of a browser, with the pointer lock and with one that refuses it (the lock itself is acted by the page, because a browser without a window falls behind with a mouse it has caught; `lock: 'browser'` takes the real one for short tests); `node tests/game/tour.mjs` walks along all furniture with it and measures.
+
+### 7.14 The house
+
+`src/render/building` makes rooms and fronts in code from `rooms.json` and the state, with `MeshBuilder` (`mesh.ts`: panels with holes, bars with soft edges) and `pull` (`moulding.ts`: a cross-section along a line, with mitres). Rules place everything, no coordinates of one room, so that all rooms can use the same parts:
+
+- **The plane of the wall belongs to furniture.** Below 2.65 m nothing that is built stands out of it: plaster lies 28 mm behind it, boards 12, rails and frames 1.5 (`measures.ts`). What is deeper than that stands in a niche (`niches.ts`: radiator, sink). Niches keep clear of every opening there will ever be, so nothing moves on the day a wall comes down.
+- `character.ts` says what kind of room it is (boards or a painted dado, picture rail, cornice, beams) and which inks its wall has. A surface in `surfaces.ts` may stir a second ink into the first (`tint`, `lowTint`); in a mesh that is `Paint.mix`.
+- `marks.ts` lists what earlier years left on the walls, `floor.ts` where feet have worn the boards. `ghost.ts` draws the place of a picture, `wallpaper.ts` the last of the old paper: both lie half a millimetre over the plaster, with tones that change from point to point (the `wear` of `MeshBuilder.vertex`). A surface that covers old paint covers the marks too.
+- **Fittings** (`fittings.ts`) are pieces of the pack `building` with a rule each: switch, cables, hooks, hatch, ladder, notice board, Dot's photograph on a nail that is left, lamps over the name. A fitting names places in the order of its liking and takes the first that no furniture covers. If all are covered it is gone until there is room again: furniture always wins. `fittingsOf(house, pieces)` is a pure function; `furnish.ts` shows its result.
+- **Switches** work: `src/game/switches.ts` has thing and verb, `switchOf(room, pieces)` says where, `lampsIn(room, pieces)` for which lamps. While one of them burns, a press puts all out. The lever follows the lamps, whoever switched them.
+- Our own front is `shopfront.ts`, `window.ts`, `enamel.ts`, and `upstairs.ts` for the flat. The neighbours are plain, `outside.ts` holds the street.
+
+**Writing.** `ctx.view.writing` sets words in the typefaces of the pack `letters` (caprasimo, grotesk, hand, courier; `art/letters.py`). Every letter is a shape: sharp at any distance, no texture, no draw call of its own.
+
+```ts
+const line = { text: 'Fresh today', face: 'caprasimo', height: 0.08, most: 0.7, track: 0.02, rise: 0 };   // metres; most: made smaller to fit; rise: arched
+const written = ctx.view.writing.writeOn(solid, line, 'ink', placeOnIt);   // goes where the solid goes, and with it
+written.paint('tomato');  written.remove();
+```
+
+`write` puts a line on its own into the world, `write(mesh, alphabet, surface, …)` in `writing/onsurface.ts` paints it on something built in code, with a painted shadow if wanted. Letters that a typeface lacks lose their accent. `Solid.carry` makes anything travel with a solid. `src/render/signs.ts` is an example: the signs over the aisles say the department of the shelves around them.
 
 ## 8. Files the page may use
 

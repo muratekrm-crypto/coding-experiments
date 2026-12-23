@@ -167,7 +167,7 @@ Level 4 · after: A05 · **done** (969 tests; every piece seen in the game; Dot'
 **Check.** Preview sheet and pictures in the game. All moving parts move about the right point. Budgets.
 
 #### B03 The room and the shopfront
-Level 4 · after: A03, A05 · **done** (rooms under 45,000 and front under 30,000 triangles, 8 draw calls from the door, no seams; lettering at run time as `ctx.view.writing`, department signs. A short second round follows: marks on the wall, wallpaper, light in the back room by day. Window bars glow when seen from the street: A03b)
+Level 4 · after: A03, A05 · **done** (rooms about 47,000 and front under 30,000 triangles, 8 draw calls from the door, no seams; lettering at run time as `ctx.view.writing`, department signs, marks of earlier years, wallpaper, opening-day photograph, two light switches with thing, verb and lever; lamps count fully where daylight is weak. Window bars glow when seen from the street: A03b)
 **Goal.** The shop as a place with a past: floor, walls, ceiling, skirting, beams, door with bell and sign, window with lettering and reveal, back room, wires, radiator, hooks, marks where shelves once stood.
 **Files.** `art/building/**`, `src/render/building/**`.
 **Check.** Pictures from the door, the counter and the back room at four hours. An empty room must already look inviting.

@@ -1,27 +1,49 @@
 /** Shows what fittings.ts has found places for, and what changes on it with the hour and the day. */
 import { Matrix4, Vector3 } from 'three';
 import { dayOfSeason, seasonOf, weekdayOf, type Weekday } from '../../shared/calendar';
-import type { ShopState } from '../../sim/state/shop';
+import { rooms } from '../../data/index';
+import type { RoomId } from '../../data/types';
+import type { Piece, ShopState } from '../../sim/state/shop';
 import type { ClockState } from '../../sim/systems/clock';
 import type { Solid, Solids } from '../solids/solids';
 import type { Lines, Written } from '../writing/lines';
 import type { Doors } from './doors';
-import { fittingsOf, type Fitting } from './fittings';
+import { fittingsOf, lampsIn, type Fitting } from './fittings';
 import type { House } from './house';
 
 export interface Fittings {
   /** Once per picture. `layout` is that of the simulation, `lamps` how strongly the lamps of the street burn. */
   follow(house: House, shop: ShopState, layout: number, clock: ClockState, lamps: number): void;
+  /** The switch for the lamps of this room, if it has one that can be seen. */
+  switchIn(room: RoomId): Solid | null;
   /** Another world: its numbers may be those of the old one. */
   reset(): void;
 }
 
 const NAMES: Record<Weekday, string> = { mon: 'MONDAY', tue: 'TUESDAY', wed: 'WEDNESDAY', thu: 'THURSDAY', fri: 'FRIDAY', sat: 'SATURDAY', sun: 'SUNDAY' };
+
+interface Shown {
+  solid: Solid;
+  light?: boolean;
+  room?: RoomId;
+}
+
+interface LampSwitch {
+  room: RoomId;
+  solid: Solid;
+  lamps: readonly Piece[];
+  /** null: its lever has not been set yet. */
+  isOn: boolean | null;
+}
+
 /** The lower side of a cable touches the ground in the pack. */
 const RADIUS = 0.0038;
+/** Radians between off, which is up, and on. */
+const LEVER = 0.85;
 
 export function createFittings(solids: Solids, lines: Lines, doors: Doors): Fittings {
-  const shown = new Map<string, { solid: Solid; light?: boolean }>();
+  const shown = new Map<string, Shown>();
+  let switches: LampSwitch[] = [];
   let known: { house: House; layout: number } | null = null;
   let day = 0;
   let written: Written[] = [];
@@ -34,9 +56,24 @@ export function createFittings(solids: Solids, lines: Lines, doors: Doors): Fitt
       solid.remove();
       shown.delete(key);
     }
-    for (const [key, one] of wanted) if (!shown.has(key)) shown.set(key, { solid: solids.add(one.shape, matrixOf(one), { inks: one.inks, shadow: one.long === undefined }), light: one.light });
+    for (const [key, one] of wanted) if (!shown.has(key)) shown.set(key, show(one, matrixOf(one)));
     strength = -1;
     day = 0;
+    switches = [...shown.values()].flatMap(({ solid, room }) => (room ? [{ room, solid, lamps: lampsIn(rooms.get(room), Object.values(shop.furniture)), isOn: null }] : []));
+  }
+
+  function show({ shape, inks, long, light, room }: Fitting, at: Matrix4): Shown {
+    const solid = solids.add(shape, at, { inks, shadow: long === undefined });
+    if (shape === 'opening_photo') caption(solid);
+    return { solid, light, room };
+  }
+
+  /** The name over the shop in the picture, and what somebody wrote below it. */
+  function caption(photo: Solid): void {
+    const back = new Matrix4().copy(photo.matrix).invert();
+    const spot = new Matrix4();
+    if (photo.socket('name', spot)) lines.writeOn(photo, { text: 'D. QUILL', face: 'caprasimo', height: 0.0082, track: 0.1, most: 0.1 }, 'milk', spot.premultiply(back));
+    if (photo.socket('caption', spot)) lines.writeOn(photo, { text: 'Opening day. It rained at noon.', face: 'hand', height: 0.0105, most: 0.25 }, 'cocoa', spot.premultiply(back));
   }
 
   /** Tears off a page. */
@@ -64,6 +101,12 @@ export function createFittings(solids: Solids, lines: Lines, doors: Doors): Fitt
         known = { house, layout };
       }
       if (clock.day !== day) date(clock.day);
+      for (const one of switches) {
+        const isOn = one.lamps.some((lamp) => lamp.on);
+        if (isOn === one.isOn) continue;
+        one.isOn = isOn;
+        one.solid.move('lever', isOn ? LEVER : 0);
+      }
       if (Math.abs(lamps - strength) > 0.004) {
         strength = lamps;
         for (const { solid, light } of shown.values()) if (light) solid.glow(lamps);
@@ -71,14 +114,16 @@ export function createFittings(solids: Solids, lines: Lines, doors: Doors): Fitt
         doors.get('stairs_door')?.glow(lamps);
       }
     },
+    switchIn: (room) => switches.find((one) => one.room === room)?.solid ?? null,
     reset() {
       known = null;
     },
   };
 }
 
-function matrixOf({ x, y, z, heading, long = 1, isUpright = false }: Fitting): Matrix4 {
+function matrixOf({ x, y, z, heading, long = 1, isUpright = false, askew }: Fitting): Matrix4 {
   const matrix = new Matrix4().makeRotationY(heading);
+  if (askew) return matrix.multiply(new Matrix4().makeRotationZ(askew)).setPosition(x, y, z);
   if (long === 1) return matrix.setPosition(x, y, z);
   if (isUpright) matrix.multiply(new Matrix4().makeRotationZ(Math.PI / 2));
   return matrix.scale(new Vector3(long, 1, 1)).multiply(new Matrix4().makeTranslation(0, -RADIUS, 0)).premultiply(new Matrix4().makeTranslation(x, y, z));
