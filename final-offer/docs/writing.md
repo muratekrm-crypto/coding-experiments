@@ -34,23 +34,24 @@ Lengths: a trick at most 12 words (a stage direction plus a quote may take 16), 
 
 Every customer has one obsession, and every line of theirs passes through it: the phone, the half, the nap, the review. If a line could be said by somebody else, throw it away. They are never stupid; they are very consistent.
 
-Each customer needs, at least:
+Each customer needs, at least (speaker `cust:looker`, occasions as below):
 
-| Key | When | Lines |
+| Occasion | When | Lines |
 |---|---|---|
-| `hi` | they walk in (first time) | 2 |
-| `again` | they walk in and remember you (sold dear, sold cheap, walked out, was family) | 4 |
+| `enter` | they walk in for the first time | 2 |
+| `again.dear` `again.cheap` `again.left` `again.family` | they walk in and remember you: paid a fortune, paid less than the rent, walked out, sat on your stool | 1 each |
 | `back` | a step back | 4 |
 | `home` | they come home | 3 |
-| `lo` `mid` `hi$` | the price goes up: cheap, dear, absurd | 2 + 3 + 3 |
-| `door` | they stand on the doorstep | 2 |
+| `low` `high` `absurd` | the price goes up: still below the rent, rent paid, eight rents and more | 2 + 3 + 3 |
+| `door` | they stand on the doorstep, one trick away from leaving | 2 |
 | `shake` | between two shakes | 2 |
 | `gone` | they leave for good | 2 |
 | `sold` | they pay | 3 |
 | `soft` | their soft spot is touched | 1 |
 | `stool` | their gift works, from the stool | 3 |
+| `habit` | what they do on their own move, if it is more than a step (the wife's orders, a pocket, a change of mind) | 3 |
 
-A trick needs 3 lines, the most common ones (Special Price, Silly Price, Pour Tea) 8.
+A trick (speaker `trick:special`, occasion `play`) needs 3 lines, the most common ones (Special Price, Silly Price, Pour Tea) 8. If it can be flipped with a text of its own, 1 for `flip`.
 
 ## Rules
 
