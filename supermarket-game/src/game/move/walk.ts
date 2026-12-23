@@ -11,6 +11,8 @@ export const SPEED = { walk: 2.6, hurry: 4, crouch: 1.3 } as const;
 /** How quickly the wished speed is reached and lost, per second: nine tenths after 0.16 s and 0.13 s. */
 const START = 14;
 const STOP = 18;
+/** With the heaviest carton in the arms the first step takes three times as long. The speed one reaches stays the same. */
+const LOADED = 0.66;
 /** Metres per second squared at least, or the last bit would take for ever. */
 const LEAST = 3;
 
@@ -58,8 +60,8 @@ function touch(floor: Floor, x: number, z: number, within: number): number {
   return count;
 }
 
-/** `wish` is where the player wants to go, in metres per second. */
-export function walk(me: Walker, wish: Point, dt: number, floor: Floor, people: readonly Someone[] = []): void {
+/** `wish` is where the player wants to go, in metres per second; `load` from 0 to 1 how heavy the arms are. */
+export function walk(me: Walker, wish: Point, dt: number, floor: Floor, people: readonly Someone[] = [], load = 0): void {
   me.moved = 0;
   if (dt <= 0) return;
   if (getOut(me, dt, floor)) return;
@@ -69,7 +71,7 @@ export function walk(me: Walker, wish: Point, dt: number, floor: Floor, people: 
 
   const changes = Math.sqrt((wished.x - me.vx) ** 2 + (wished.z - me.vz) ** 2);
   const isStopping = wished.x * wished.x + wished.z * wished.z < me.vx * me.vx + me.vz * me.vz;
-  const rate = isStopping ? STOP : START;
+  const rate = isStopping ? STOP : START * (1 - LOADED * load * load);
   const left = changes < 1e-6 ? 0 : Math.max(0, 1 - Math.max(1 - Math.exp(-rate * dt), (LEAST * dt) / changes));
   // The mean of the speeds on the way, so that few long steps lead to the same place as many short ones.
   const mean = left === 0 ? Math.min(1, changes / (rate * dt)) * 0.5 : (1 - Math.exp(-rate * dt)) / (rate * dt);

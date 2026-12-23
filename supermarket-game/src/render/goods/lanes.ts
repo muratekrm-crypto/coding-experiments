@@ -8,6 +8,7 @@ import type { Packing } from '../../shared/packing';
 import { glide, arrive } from './ease';
 import { PUSH, SLIDE, WAVE } from './pace';
 import { cellOf } from './sight';
+import type { Wave } from './types';
 
 /** Part of a way that is still to go: beside its place by so much before `start`, not at all after `start + time`. */
 export interface Slide {
@@ -45,6 +46,7 @@ export interface Change {
   arrivals: readonly Arrival[];
   /** Places, as they were numbered before, whose units have left the slot. */
   gone: readonly number[];
+  wave?: Wave | null;
   now: number;
 }
 
@@ -55,7 +57,7 @@ interface Lane {
   arrivals: Arrival[];
 }
 
-export function rearrange({ packing, before, after, arrivals, gone, now }: Change): Stand[] {
+export function rearrange({ packing, before, after, arrivals, gone, wave = null, now }: Change): Stand[] {
   const { places: all, columns, layers, rows } = packing;
   const lanes: Lane[] = Array.from({ length: columns * layers }, (_, i) => ({ column: Math.floor(i / layers), before: [], after: [], arrivals: [] }));
   const laneOf = (place: number) => {
@@ -63,6 +65,10 @@ export function rearrange({ packing, before, after, arrivals, gone, now }: Chang
     return { lane: lanes[column * layers + layer] as Lane, row };
   };
   const step = rows > 1 ? (all[0]?.z ?? 0) - (all[columns * layers]?.z ?? 0) : 0;
+  /** When a column begins to slide forward. */
+  const slidesAt = (column: number) => now + (wave
+    ? wave.delay + Math.abs((all[column * layers]?.x ?? 0) - wave.x) / wave.speed
+    : (WAVE * column) / Math.max(1, columns - 1));
   const left = new Set(gone);
   for (const stand of before) {
     if (left.has(stand.place) || stand.place >= all.length) continue;
@@ -107,7 +113,7 @@ export function rearrange({ packing, before, after, arrivals, gone, now }: Chang
       if (from) {
         const rest = row - from.row - pushes;
         along = [...from.stand.slides.filter(({ start, time }) => start + time > now), ...pushed(0)];
-        if (rest !== 0) along.push({ x: 0, y: 0, z: rest * step, start: now + (WAVE * column) / Math.max(1, columns - 1), time: SLIDE });
+        if (rest !== 0) along.push({ x: 0, y: 0, z: rest * step, start: slidesAt(column), time: SLIDE });
         result.push({ place, slides: along, flight: from.stand.flight });
       } else {
         // It was in another lane. If somebody stands before it, it simply is there, in the dark behind the others.

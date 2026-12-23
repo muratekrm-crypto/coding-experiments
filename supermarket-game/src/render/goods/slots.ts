@@ -14,11 +14,11 @@ import { besideOf, IN_THE_OPEN } from '../solids/copies';
 import type { Bunch, Crowd } from './crowd';
 import { give } from './ease';
 import { endOf, offsetOf, rearrange, type Arrival, type Stand } from './lanes';
-import { PUSH, SETTLE } from './pace';
+import { KNOCKS, PUSH, SETTLE } from './pace';
 import { BEFORE, copyPose, createPose, flyIn, standAt, type Place, type Pose } from './pose';
 import { closedOf, KIND } from './shades';
 import { NOTHING, PANEL, RANK, sightOf, type Edge, type Seen, type Sight } from './sight';
-import type { GoodsTarget } from './types';
+import type { GoodsTarget, Wave } from './types';
 import { NEAT, seedOf, wobbleOf } from './wobble';
 
 /** Tells where a unit comes from right now: a place in a carton that is being carried, a hand, the way out of another slot. */
@@ -39,6 +39,7 @@ interface Hints {
   gone: number[];
   /** If the row has slid forward since then: what a place was called before. */
   before: Map<number, number>;
+  wave: Wave | null;
 }
 
 export interface SlotView {
@@ -57,6 +58,10 @@ export interface SlotView {
   /** How far the piece it belongs to is lifted: it settles when it is put down. */
   lift: number;
   mark: 'front' | 'all' | null;
+  /** So many rows of the bunch stand; the others are in the air. */
+  landed: number;
+  /** Its board gives way by so many metres, since then. */
+  knock: { depth: number; since: number } | null;
 }
 
 type SlotTarget = Extract<GoodsTarget, { slot: string } | { display: number }>;
@@ -74,8 +79,12 @@ export interface Slots {
   release(slot: string, places: readonly number[]): void;
   /** Everybody has slid from one place to another. */
   renumber(slot: string, from: readonly number[], to: readonly number[]): void;
+  /** Where they begin to slide, if it is not at the left end. */
+  wave(slot: string, wave: Wave): void;
   /** The places that are taken in the state at this moment, which the last picture may not show yet. */
   placesOf(slot: string): number[];
+  /** Its board gives way for a moment, by up to 1. */
+  knock(slot: string, strength: number): void;
   /** Everything stands still, wherever it was going: time has jumped. */
   settle(): void;
   /** Where the unit at this place of a slot stands. false if there is no such slot. */
@@ -91,6 +100,8 @@ export interface Slots {
 }
 
 const SQUASH = 0.05;
+/** Metres a board gives way at most. */
+const GIVES = 0.005;
 /** More in the air at once than this, and the rest just stands there. */
 const MOST = 150;
 
@@ -105,6 +116,8 @@ export function createSlots(crowd: Crowd): Slots {
   let nextSource = 1;
   let marked: SlotTarget | null = null;
   let isMarkDue = false;
+  /** Of the last picture. */
+  let clock = 0;
   const offset = { x: 0, y: 0, z: 0 };
   const wobble = { turn: 0, x: 0, z: 0, tone: 1 };
   const [start, goal, end] = [createPose(), createPose(), createPose()];
@@ -129,7 +142,7 @@ export function createSlots(crowd: Crowd): Slots {
       const slot = shop.furniture[place.piece]?.slots[place.level]?.[place.index];
       if (!slot) continue;
       all.set(id, {
-        place, slot, heading: headingOfTurn(place.front.rot), product: null, count: 0, pulled: 0, stands: [], sight: null, bunch: null, until: 0, lift: 0, mark: null,
+        place, slot, heading: headingOfTurn(place.front.rot), product: null, count: 0, pulled: 0, stands: [], sight: null, bunch: null, until: 0, lift: 0, mark: null, landed: 0, knock: null,
       });
       isMarkDue = true;
       fresh.add(id);
@@ -165,11 +178,13 @@ export function createSlots(crowd: Crowd): Slots {
       view.stands = after.map((at) => ({ place: at, slides: [], flight: null }));
     } else {
       const arrivals = hint?.arrivals ?? [];
-      view.stands = rearrange({ packing, before: isOther ? [] : view.stands, after, arrivals: arrivals.slice(0, MOST), gone: hint?.gone ?? [], now });
+      view.stands = rearrange({ packing, before: isOther ? [] : view.stands, after, arrivals: arrivals.slice(0, MOST), gone: hint?.gone ?? [], wave: hint?.wave ?? null, now });
     }
     const last = endOf(view.stands);
-    view.until = last > now ? last + SETTLE : 0;
+    view.until = Math.max(last > now ? last + SETTLE : 0, knockedUntil(view));
   }
+
+  const knockedUntil = ({ knock }: SlotView) => (knock ? knock.since + KNOCKS : 0);
 
   const placesOf = ({ stands }: SlotView) => stands.map(({ place }) => place);
 
@@ -244,11 +259,12 @@ export function createSlots(crowd: Crowd): Slots {
       addBlot(view, seen, end);
     }
     addCurtains(view, sight);
+    view.landed = bunch.count;
     finish(view, bunch, false);
   }
 
   function writeMoving(view: SlotView, bunch: Bunch, now: number): void {
-    const { stands, heading, product } = view;
+    const { stands, heading, product, knock } = view;
     const packing = packingOf(view);
     const spec = packages.get(products.get(product as ProductId).package);
     const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
@@ -259,11 +275,18 @@ export function createSlots(crowd: Crowd): Slots {
     bunch.resize(stands.length);
     blots.length = 0;
     let isFar = false;
+    // Those in the air come last, so that the outline goes around what stands there.
+    const isFlying = ({ flight }: Stand) => flight !== null && now < flight.lands;
+    const flying = stands.filter(isFlying).length;
+    view.landed = stands.length - flying;
+    let [standing, coming] = [0, view.landed];
 
-    stands.forEach((one, i) => {
+    stands.forEach((one, nth) => {
       const { flight, place } = one;
-      const seen = seenAt.get(placesNow[i] as number) ?? null;
+      const i = isFlying(one) ? coming++ : standing++;
+      const seen = seenAt.get(placesNow[nth] as number) ?? null;
       offsetOf(one, now, offset);
+      if (knock && !(flight && now < flight.lands)) offset.y -= knock.depth * give((now - knock.since) / KNOCKS);
       stand(view, packing, place, seen, end);
       let squash = 0;
       [around.depth, around.ceiling, around.cover, around.beside] = IN_THE_OPEN;
@@ -347,7 +370,7 @@ export function createSlots(crowd: Crowd): Slots {
       if (bunch.isMarked) bunch.mark(0, 0);
       return;
     }
-    if (mark === 'all') return bunch.mark(0, bunch.count);
+    if (mark === 'all') return bunch.mark(0, Math.min(bunch.count, view.landed));
     // The one a hand would take next is the first of the taken places.
     const next = view.stands[0]?.place;
     bunch.mark(sight.units.findIndex(({ place }) => place === next), 1);
@@ -360,6 +383,7 @@ export function createSlots(crowd: Crowd): Slots {
   }
 
   function follow(shop: ShopState, places: SlotPlaces, now: number, liftOf: (piece: number) => number): void {
+    clock = now;
     if (places !== known || isNew) {
       known = places;
       pieceKind.clear();
@@ -404,6 +428,7 @@ export function createSlots(crowd: Crowd): Slots {
           one.slides = [];
           one.flight = null;
         }
+        view.knock = null;
         see(view, placesOf(view));
         moving.delete(view);
         // The neighbours have looked at it while it was moving.
@@ -429,7 +454,7 @@ export function createSlots(crowd: Crowd): Slots {
 
   const hintOf = (slot: string): Hints => {
     let hint = hints.get(slot);
-    if (!hint) hints.set(slot, (hint = { arrivals: [], gone: [], before: new Map() }));
+    if (!hint) hints.set(slot, (hint = { arrivals: [], gone: [], before: new Map(), wave: null }));
     return hint;
   };
 
@@ -470,11 +495,21 @@ export function createSlots(crowd: Crowd): Slots {
       for (const arrival of hint.arrivals) arrival.place = next.get(arrival.place) ?? arrival.place;
       hint.before = new Map(from.map((place, i) => [to[i] as number, hint.before.get(place) ?? place]));
     },
+    wave(slot, wave) {
+      hintOf(slot).wave = wave;
+    },
     placesOf(slot) {
       const view = all.get(slot);
       if (!view?.slot.product || view.slot.count === 0) return [];
       const { place: { level }, slot: { product, pulled, count } } = view;
       return takenPlaces(slotPacking(kindOf(view), level, product), pulled, count);
+    },
+    knock(slot, strength) {
+      const view = all.get(slot);
+      if (!view || slots.isCalm || view.stands.length === 0) return;
+      view.knock = { depth: GIVES * strength, since: clock };
+      view.until = Math.max(view.until, clock + KNOCKS);
+      moving.add(view);
     },
     settle() {
       isJump = true;

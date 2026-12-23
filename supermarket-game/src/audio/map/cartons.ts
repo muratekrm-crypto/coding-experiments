@@ -3,9 +3,12 @@ import { middleOf } from '../../sim/systems/cartons';
 import type { Carton, CartonPlace, ShopState } from '../../sim/state/shop';
 import { placeInRack } from '../../sim/state/shop';
 import { isThrown } from '../../game/player';
-import { FLAP, FLAPS, PUT, STORE, TOSS, TUCK } from '../../render/goods/pace';
-import type { SoundMap } from '../rules';
+import type { ProductId } from '../../data/types';
+import { weightOf } from '../../game/carry/spot';
+import { FLAP, FLAPS, PUT, STAMPS, STORE, TOSS, TUCK } from '../../render/goods/pace';
+import type { Hit, SoundMap } from '../rules';
 import type { Spot } from '../space';
+import { touchOf } from './stock';
 
 /** undefined: in our own hands. */
 function placeOf(shop: ShopState, at: CartonPlace): Spot | null | undefined {
@@ -15,24 +18,41 @@ function placeOf(shop: ShopState, at: CartonPlace): Spot | null | undefined {
   return at.where === 'rack' && piece ? placeInRack(piece, at.level, at.index) : null;
 }
 
-/** An empty carton is lighter and sounds higher; a full one sits. */
-const weight = (count: number) => (count === 0 ? { pitch: 2.5, db: -4 } : { pitch: 0, db: 0 });
+/** Heavy cartons are deep and loud, light ones a dry knock. */
+function heard(carton: { count: number; product: ProductId }): { pitch: number; db: number } {
+  const weight = weightOf(carton);
+  return { pitch: 2.5 - 4 * weight, db: -4.5 + 5.5 * weight };
+}
+
+/** And one hears what is in them: jars clink, bags rustle. */
+const inside = ({ count, product }: { count: number; product: ProductId }, at: Spot | null | undefined, delay: number): Hit[] =>
+  count === 0 ? [] : [{ sound: `take_${touchOf(product)}`, at, delay, pitch: -2, db: -8 + 3 * Math.min(1, count / 12), gap: 0 }];
 
 export const cartons: SoundMap = {
   events: {
-    'carton.taken': ({ from, count }, { sim }) => ({ sound: 'carton_take', at: placeOf(sim.state.shop, from), ...weight(count) }),
-
-    'carton.put': ({ at, on, count }, ctx) => {
-      const { sim } = ctx;
-      const { pitch, db } = weight(count);
-      // On another carton: no floor below that answers.
-      return { sound: 'carton_put', at: placeOf(sim.state.shop, at), delay: isThrown(ctx) ? 0 : PUT, pitch: pitch + (on === null ? 0 : 1.5), db: db - (on === null ? 0 : 1.5) };
+    // The hands are at it at once, and what is in it moves when it leaves the floor.
+    'carton.taken': (event, { sim }) => {
+      const at = placeOf(sim.state.shop, event.from);
+      return [{ sound: 'carton_take', at, ...heard(event) }, ...inside(event, at, 0.09)];
     },
 
-    'carton.stored': ({ at, count }, { sim }) => [
-      { sound: 'carton_slide', at: placeOf(sim.state.shop, at), pitch: 2, db: -4 },
-      { sound: 'carton_put', at: placeOf(sim.state.shop, at), delay: STORE, ...weight(count) },
-    ],
+    'carton.put': (event, ctx) => {
+      const at = placeOf(ctx.sim.state.shop, event.at);
+      const { pitch, db } = heard(event);
+      const delay = isThrown(ctx) ? 0 : PUT;
+      // Something is heard with the press, and the carton when it stands. On another carton no floor below answers.
+      const isOnCarton = event.on !== null;
+      return [
+        ...(delay > 0 ? [{ sound: 'touch_card' as const, at, db: -6 }] : []),
+        { sound: 'carton_put', at, delay, pitch: pitch + (isOnCarton ? 1.5 : 0), db: db - (isOnCarton ? 1.5 : 0) },
+        ...inside(event, at, delay + 0.02),
+      ];
+    },
+
+    'carton.stored': (event, { sim }) => {
+      const at = placeOf(sim.state.shop, event.at);
+      return [{ sound: 'carton_slide', at, pitch: 2, db: -4 }, { sound: 'carton_put', at, delay: STORE, ...heard(event) }, ...inside(event, at, STORE + 0.02)];
+    },
 
     'carton.opened'({ carton }, { sim }) {
       const { shop } = sim.state;
@@ -40,11 +60,16 @@ export const cartons: SoundMap = {
       return [{ sound: 'carton_open', at }, ...FLAPS.map((starts, i) => ({ sound: 'carton_flap' as const, at, delay: starts + FLAP, db: -2 * i, gap: 0 }))];
     },
 
-    'carton.flattened': ({ at }, { sim }) => [{ sound: 'carton_flat', at: placeOf(sim.state.shop, at) }, { sound: 'carton_tuck', delay: TUCK }],
+    // The flaps are pushed aside, the heel of the hand comes down, and it is under the arm.
+    'carton.flattened': ({ at }, { sim }) => {
+      const place = placeOf(sim.state.shop, at);
+      return [{ sound: 'carton_flap', at: place, db: -5, pitch: 2 }, { sound: 'carton_flat', at: place, delay: STAMPS }, { sound: 'carton_tuck', delay: TUCK - 0.05 }];
+    },
 
+    // One slap, however many they are: the more, the deeper.
     'cards.dropped'({ piece, count }, { sim }) {
       const cage = piece === null ? undefined : sim.state.shop.furniture[piece];
-      return { sound: 'cards_drop', at: cage && { x: cage.x, y: 0.5, z: cage.z }, delay: TOSS, pitch: count > 4 ? -2 : 0, db: count > 1 ? 0 : -3 };
+      return [{ sound: 'carton_tuck', db: -4, pitch: 2 }, { sound: 'cards_drop', at: cage && { x: cage.x, y: 0.5, z: cage.z }, delay: TOSS, pitch: 1.5 - 0.5 * count, db: -4 + 0.6 * count }];
     },
   },
 

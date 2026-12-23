@@ -97,7 +97,8 @@ describe('Movement', () => {
       }
     }
     // In one picture: half a metre in 80 ms where it is quickest, and what a wrist and a finger can do.
-    expect(far).toBeLessThan(0.3);
+    // A carton hangs low when it is heavy, so from there it is further up to those of these places that are at eye level.
+    expect(far).toBeLessThan(isHolding ? 0.32 : 0.3);
     expect(MathUtils.radToDeg(wide)).toBeLessThan(75);
     expect(slowest).toBeLessThan(75);
   });

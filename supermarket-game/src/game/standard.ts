@@ -8,9 +8,11 @@ import { house } from './things/house';
 import { createPeople } from './things/people';
 import { slots, tags } from './things/slots';
 import { cartonVerbs, floorVerbs, heldVerbs, placeVerbs, stackVerbs } from './verbs/cartons';
+import { faceVerbs } from './stock/face';
+import { pourVerbs } from './stock/pour';
+import { trayVerbs } from './stock/tray';
 import { doorVerbs, furnitureVerbs, radioVerbs } from './verbs/furniture';
 import { priceVerbs } from './verbs/prices';
-import { slotVerbs } from './verbs/slots';
 import { tillVerbs } from './verbs/till';
 
 export function addStandard(things: Things, verbs: Verbs, crowd: Crowd): void {
@@ -22,7 +24,9 @@ export function addStandard(things: Things, verbs: Verbs, crowd: Crowd): void {
   things.add(radio);
   things.add(house);
   things.add(createPeople(crowd));
-  for (const verb of slotVerbs) verbs.add(verb);
+  for (const verb of pourVerbs) verbs.add(verb);
+  for (const verb of faceVerbs) verbs.add(verb);
+  for (const verb of trayVerbs) verbs.add(verb);
   for (const verb of priceVerbs) verbs.add(verb);
   for (const verb of cartonVerbs) verbs.add(verb);
   for (const verb of stackVerbs) verbs.add(verb);

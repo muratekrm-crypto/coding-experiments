@@ -73,6 +73,8 @@ export interface Cartons {
   flattened(carton: number, by: number, now: number): void;
   /** Flat ones go from an arm into a cage. */
   tossed(by: number, count: number, cage: number, inside: number, now: number): void;
+  /** And from there to the ground. */
+  left(by: number, count: number, now: number): void;
   /** Units that are swept into it: their places stay empty until then. */
   expect(carton: number, units: readonly Waiting[]): void;
   /** Units that are poured out of it: they lie in it until it is their turn. */
@@ -471,6 +473,9 @@ export function createCartons({ prints, crowd, labels, feet, furniture, eye }: C
     },
     tossed(...toss) {
       if (!cartons.isCalm) cards.toss(...toss);
+    },
+    left(...those) {
+      if (!cartons.isCalm) cards.leave(...those);
     },
     expect(id, units) {
       if (cartons.isCalm) return;

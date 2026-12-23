@@ -45,6 +45,17 @@ describe('start and stop', () => {
     expect(last(speeds)).toBe(0);
   });
 
+  it('a heavy carton makes the first step slow, not the way; a light one is not noticed', () => {
+    const speedAfter = (load: number, pictures: number) => {
+      const me = createWalker(5, -3.2);
+      for (let i = 0; i < pictures; i++) walk(me, { x: -SPEED.walk, z: 0 }, 1 / 60, slice(), [], load);
+      return Math.abs(me.vx);
+    };
+    expect(speedAfter(1, 10)).toBeLessThan(speedAfter(0, 10) * 0.65);
+    expect(speedAfter(0.2, 10)).toBeGreaterThan(speedAfter(0, 10) * 0.97);
+    expect(speedAfter(1, 60)).toBeGreaterThan(SPEED.walk * 0.98);
+  });
+
   it.each([24, 30, 144, 240])('at %i pictures a second one gets to the same place as at 60', (fps) => {
     const wish = (t: number) => (t < 0.6 ? towards(225) : t < 1.4 ? towards(180) : { x: 0, z: 0 });
     const end = (rate: number) => go(slice(), { x: 4, z: -1.2 }, wish, 2, { fps: rate }).me;

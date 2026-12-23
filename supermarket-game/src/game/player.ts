@@ -55,3 +55,9 @@ export const partly = (ctx: Ctx): Partly => ctx;
 
 /** Asked at `carton.put`: the player has thrown it, so it has come all the way already, and touches the ground at this moment. */
 export const isThrown = (ctx: { player?: Partial<Player> }): boolean => ctx.player?.carry?.isLanding ?? false;
+
+/** The player points at this place or its tag, so what happens to it is their doing. */
+export const isAimedAt = (ctx: { player?: Partial<Player> }, slot: string): boolean => {
+  const target = ctx.player?.aim?.target;
+  return target !== undefined && 'slot' in target && target.slot === slot;
+};

@@ -33,8 +33,8 @@ describe('The clock', () => {
   it('is the same for hands and goods', () => {
     const { pour, sweep, pick, place, put, store, drop } = MOMENTS;
     const close = (milliseconds, seconds) => expect(Math.abs(milliseconds / 1000 - seconds)).toBeLessThan(0.001);
-    close(pour.grips, pace.DIPS);
-    close(pour.lands, pace.DIPS + pace.LANDS);
+    close(pour.grips, pace.CATCHES);
+    close(pour.lands, pace.POURS);
     close(sweep.grips, pace.REACHES);
     close(sweep.lands, pace.REACHES + pace.TAKE);
     close(pick.grips, pace.REACHES);

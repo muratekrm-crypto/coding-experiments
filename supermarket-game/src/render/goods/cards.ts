@@ -4,9 +4,9 @@ import type { ProductId } from '../../data/types';
 import type { WorldState } from '../../sim/types';
 import type { Furniture } from '../furniture';
 import type { Solid, Solids } from '../solids/solids';
-import { arrive, glide } from './ease';
+import { arrive, glide, held as part } from './ease';
 import type { Labels } from './labels';
-import { FOLD, TOSS, TUCK } from './pace';
+import { flatAt, FOLD, STAMPS, TOSS, TUCK } from './pace';
 import { copyPose, createPose, mixTurn, poseOf, standAt, within, type Pose } from './pose';
 
 /** Size of the model of a carton, which is stretched to what each product needs, and of a flat one. */
@@ -66,6 +66,17 @@ interface Toss {
   since: number;
 }
 
+/** Some that somebody leaves at the kerb. Nobody counts them there: they lie until one has seen it. */
+interface Left {
+  solids: Solid[];
+  from: Pose;
+  to: Pose;
+  since: number;
+}
+
+/** Seconds until they lie, and until they are gone. */
+const [FALLS, LIES] = [0.32, 1.6];
+
 interface Stack {
   solids: Solid[];
   products: (ProductId | null)[];
@@ -82,6 +93,8 @@ export interface Cards {
   fold(solid: Solid, from: Pose, size: { w: number; h: number; d: number }, product: ProductId, by: number, now: number): void;
   /** They leave an arm for a cage, and are the last `count` of those `inside` then. */
   toss(by: number, count: number, cage: number, inside: number, now: number): void;
+  /** They leave an arm and fall flat on the ground: a step ahead of the player, at the feet of others. */
+  leave(by: number, count: number, now: number): void;
   /** Nothing is on its way any more. */
   settle(): void;
   reset(): void;
@@ -93,6 +106,7 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
   const [arms, cages] = [new Map<number, Stack>(), new Map<number, Stack>()];
   const foldings: Folding[] = [];
   const tosses: Toss[] = [];
+  const leaving: Left[] = [];
   /** What is printed on those that were folded, or have just left an arm. */
   const folded: (ProductId | null)[] = [];
   const [arm, goal, own, spot, start, end] = [createPose(), createPose(), createPose(), createPose(), createPose(), createPose()];
@@ -183,12 +197,13 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
     const t = now - since;
     if (t >= TUCK) return false;
     if (t < FOLD) {
-      // The flaps swing out, and the sides go down between them.
-      const way = arrive(t / FOLD);
+      // It comes up to meet the hand. Then the flaps swing out, and the sides go down between them.
+      const way = flatAt(t);
+      const meets = 0.018 * arrive(t / STAMPS) * (1 - way);
       for (const [flap, open] of FLAPS_OPEN) solid.move(flap, open + (Math.PI - open) * way);
-      const low = h * (1 - 0.95 * way * way);
+      const low = h * (1 - 0.95 * way);
       scale.set((w + (FLAT.w - w) * way * 0.6) / MODEL.w, low / MODEL.h, (d + (FLAT.h - d) * way * 0.6) / MODEL.d);
-      solid.moveTo(matrix.compose(point.set(from.x, from.y + (h - low) * 0.3, from.z), turn.set(from.qx, from.qy, from.qz, from.qw), scale));
+      solid.moveTo(matrix.compose(point.set(from.x, from.y + (h - low) * 0.3 + meets, from.z), turn.set(from.qx, from.qy, from.qz, from.qw), scale));
       return true;
     }
     if (!one.flat) {
@@ -234,6 +249,27 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
     return flying;
   }
 
+  /** Down like a leaf that is too heavy to sail. Returns false once they are gone. */
+  function followLeft({ solids, from, to, since }: Left, now: number): boolean {
+    const t = (now - since) / FALLS;
+    const way = part(t) ** 1.7;
+    const size = 1 - part((now - since - LIES) / 0.2);
+    if (size === 0) return false;
+    mixTurn(from, to, glide(t), start);
+    Object.assign(start, { x: from.x + (to.x - from.x) * part(t), y: from.y + (to.y - from.y) * way, z: from.z + (to.z - from.z) * part(t) });
+    solids.forEach((solid, i) => {
+      const { x, y, z, qx, qy, qz, qw } = within(start, onArm(i, own), spot);
+      solid.moveTo(matrix.compose(point.set(x, y, z), turn.set(qx, qy, qz, qw), scale.setScalar(size)));
+    });
+    return true;
+  }
+
+  const printed = (product: ProductId | null): Solid => {
+    const solid = prints.add('carton_flat', matrix.identity(), { shadow: false });
+    solid.label(product ? labels.layerOf('carton', product) : labels.bareCarton);
+    return solid;
+  };
+
   const cards: Cards = {
     follow(state, now, holding) {
       const { player: { hands: { left } }, bodies, shop } = state;
@@ -261,6 +297,12 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
         setStack(cages, Number(id), Math.max(0, (shop.cages[id] ?? 0) - followTosses(Number(id), now)), state, goal, inCage);
       }
       sweep(cages);
+      for (let i = leaving.length - 1; i >= 0; i--) {
+        const one = leaving[i] as Left;
+        if (followLeft(one, now)) continue;
+        for (const solid of one.solids) solid.remove();
+        leaving.splice(i, 1);
+      }
       // Whoever left an arm has found a cage by now, or lies at the kerb and is gone.
       if (foldings.length === 0) folded.length = 0;
     },
@@ -272,17 +314,22 @@ export function createCards({ prints, labels, furniture, eye }: { prints: Solids
       const stack = arms.get(by);
       if (!stack) return;
       const products = stack.products.slice(-count);
-      const solids = products.map((product) => {
-        const solid = prints.add('carton_flat', matrix.identity(), { shadow: false });
-        solid.label(product ? labels.layerOf('carton', product) : labels.bareCarton);
-        return solid;
-      });
+      const solids = products.map(printed);
       tosses.push({ solids, products, from: { ...stack.at }, lowest: stack.products.length - products.length, cage, first: inside - products.length, since: now });
+    },
+    leave(by, count, now) {
+      const stack = arms.get(by);
+      if (!stack) return;
+      const { elements: m } = eye.matrixWorld;
+      const heading = Math.atan2(-(m[8] as number), -(m[10] as number));
+      const ahead = by === 0 ? 0.55 : 0;
+      const to = standAt(createPose(), stack.at.x + Math.sin(heading) * ahead, 0.006, stack.at.z + Math.cos(heading) * ahead, heading + 0.25);
+      leaving.push({ solids: stack.products.slice(-count).map(printed), from: { ...stack.at }, to, since: now });
     },
     settle() {
       foldings.forEach(drop);
-      for (const { solids } of tosses) for (const solid of solids) solid.remove();
-      foldings.length = tosses.length = 0;
+      for (const { solids } of [...tosses, ...leaving]) for (const solid of solids) solid.remove();
+      foldings.length = tosses.length = leaving.length = 0;
     },
     reset() {
       cards.settle();

@@ -8,7 +8,7 @@ import { TICK } from '../app';
 import { footfall } from '../audio/map/walking';
 import { PUT, STORE } from '../render/goods/pace';
 import { headingOfTurn } from '../shared/heading';
-import { insideOf, placeInRack, roomIn, type Carton } from '../sim/state/shop';
+import { insideOf, placeInRack, type Carton } from '../sim/state/shop';
 import { carriedBy, middleOf } from '../sim/systems/cartons';
 import type { SimEvent } from '../sim/types';
 import { createBody } from './camera/body';
@@ -196,7 +196,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
       if (glide.left < -0.4 || Math.hypot(dx, dz) < 0.02) glide = null;
     }
     const { state, derived } = ctx.sim;
-    walk(me, wish, dt, derived.walkFloor, peopleNear(crowd, state.bodies, me, alpha, near, partly(ctx).view?.people));
+    walk(me, wish, dt, derived.walkFloor, peopleNear(crowd, state.bodies, me, alpha, near, partly(ctx).view?.people), carry.load);
     if (dt > 0) speed = me.moved / dt;
 
     const feet = step(steps, me.moved, speed);
@@ -369,7 +369,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
       const left = event.type === 'carton.stored' ? STORE : carry.isLanding ? 0 : PUT;
       const to = carton && standsAt(carton.at);
       if (to && left > 0) carry.leave(carton.id, to, left);
-      if (carton) dip = { weight: weightOf(carton, roomIn(carton)), left };
+      if (carton) dip = { weight: weightOf(carton), left };
     }
   }
 
@@ -455,7 +455,7 @@ export function createFirstPerson(make: MakeDevices = typeof window === 'undefin
         const unused = acts.frame(ctx, now?.target ?? null, changes, turned, dt, tell);
         if (devices.pointer.mode === 'free') for (const action of unused) if (action === 'take' || action === 'take_back') drag.begin(action);
       } else acts.drop(ctx);
-      const held = carry.frame(ctx, dt, { eye, heading: view.heading, pitch: view.pitch, bob: body.offset.up });
+      const held = carry.frame(ctx, dt, { eye, heading: view.heading, pitch: view.pitch, bob: body.offset.up, speed });
       answering = null;
       if (hasChanged) now = look(0, alpha);
       picture?.goods?.hold(held);

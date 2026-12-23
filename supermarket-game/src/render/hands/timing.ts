@@ -12,10 +12,10 @@ export const MOMENTS = {
   /** The tape is gripped, and torn. */
   open: { grips: 50, tears: 100 },
   /** The first package is in the hand, and stands on the board. Those that follow come as fast as they are poured. */
-  pour: { grips: 83, lands: 283 },
+  pour: { grips: 50, lands: 200 },
   sweep: { grips: 120, lands: 340 },
   /** The heel of the hand comes down. */
-  flatten: { hits: 200 },
+  flatten: { hits: 100 },
   /** Cardboard from under the arm. */
   drop: { lands: 380 },
 

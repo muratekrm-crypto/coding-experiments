@@ -6,7 +6,7 @@ import { maps } from '../../src/audio/maps';
 import { createPlayer } from '../../src/audio/player';
 import type { AnyRule, Hit } from '../../src/audio/rules';
 import { soundIds, sounds, type SoundId } from '../../src/audio/table';
-import { DIPS, LANDS } from '../../src/render/goods/pace';
+import { POURS, tippedAt } from '../../src/render/goods/pace';
 import type { Command, Sim, SimEvent } from '../../src/sim/types';
 import { startPreset } from '../../src/test/presets';
 
@@ -47,7 +47,7 @@ describe('the maps', () => {
     const place = (x: number, z: number) => sim.do({ type: 'player.pose', x, z, heading: Math.PI, pitch: 0, crouched: false });
 
     place(5.2, 1.8);
-    expect(names(listen(sim, { type: 'carton.take', carton: top.id }))).toEqual(['carton_take']);
+    expect(names(listen(sim, { type: 'carton.take', carton: top.id }))).toEqual(['carton_take', 'take_tin']);
     expect(names(listen(sim, { type: 'carton.open', carton: top.id }))).toEqual(['carton_open', 'carton_flap', 'carton_flap']);
   });
 
@@ -62,8 +62,8 @@ describe('the maps', () => {
     // However long it is, it ends climbing.
     expect(notes.slice(-6)).toEqual(notes.slice(-6).toSorted((a, b) => a - b));
     // The first one is heard when the first tin has reached the board.
-    expect(delays[0]).toBeCloseTo(DIPS + LANDS);
-    expect(delays.at(-1)).toBeCloseTo(DIPS + LANDS + 8 / 12);
+    expect(delays[0]).toBeCloseTo(POURS);
+    expect(delays.at(-1)).toBeCloseTo(POURS + tippedAt(8));
   });
 
   it('click up for dearer and down for cheaper', () => {

@@ -38,7 +38,7 @@ describe('price tags', () => {
     const { open, tagOf, texts } = shelfWith({ '1:0': [TINS, 5] });
     const old = tagOf(TINS);
     open.do({ type: 'price.set', product: TINS, price: 95 });
-    open.show(FLIP / 4);
+    open.show(FLIP / 5);
     expect(texts()).toEqual([old]);
     open.show(FLIP / 2);
     expect(texts()).toEqual([tagOf(TINS)]);
@@ -49,8 +49,32 @@ describe('price tags', () => {
     open.rest(1);
     expect(texts()).toEqual([tagOf(TINS)]);
     expect(tagOf(TINS)).toContain(' 60 ');
-    // Two pictures for a tag that turns are enough for ever.
-    expect(open.kept()['layers']).toBeLessThanOrEqual(3);
+    // It is always printed over the old one.
+    expect(open.kept()['layers']).toBeLessThanOrEqual(1);
+  });
+
+  it('turned by hand, answer every notch in the same picture and roll to the last price without a pause', () => {
+    const { open, state, piece, tagOf, texts } = shelfWith({ '1:0': [TINS, 5] });
+    const slot = `${piece.id}:1:0`;
+    const centsNow = () => Number(texts()[0]?.split(' ')[1]);
+    const seen = [centsNow()];
+    const turns: number[] = [];
+    for (let notch = 0; notch < 8; notch++) {
+      open.do({ type: 'price.set', product: TINS, price: priceOf(state, TINS) + 5, slot });
+      for (let i = 0; i < 3; i++) {
+        open.show(1 / 60);
+        seen.push(centsNow());
+        turns.push(open.tags()[0]!.z);
+      }
+    }
+    // It moves with the first picture and never stands still or goes back until it is there.
+    for (let i = 1; i < seen.length; i++) expect(seen[i], `picture ${i}`).toBeGreaterThan(seen[i - 1]!);
+    expect(new Set(turns.map((z) => z.toFixed(5))).size).toBeGreaterThan(8);
+    const late = priceOf(state, TINS) - seen.at(-1)!;
+    expect(late).toBeLessThan(15);
+    open.show(1 / 60);
+    for (let i = 0; i < 0.35 * 60; i++) open.show(1 / 60);
+    expect(texts()).toEqual([tagOf(TINS)]);
   });
 
   it('stay when a slot runs out, with a card that says what belongs there, until something stands there', () => {

@@ -35,6 +35,11 @@ declare module '../types' {
     'slot.face': { slot: string };
     /** Exchanges what stands in two slots, or moves it if one of them is empty. */
     'slot.swap': { a: string; b: string };
+    /**
+     * What lies in the tray in the hands and what stands in the slot change places. What stood there goes to `to`, if that
+     * is an empty slot within reach that suits it, and else into the tray: canExchange() says when it cannot be done.
+     */
+    'slot.exchange': { slot: string; to?: string };
     /** Says what an empty slot is for, or with null that it is free. */
     'slot.reserve': { slot: string; product: ProductId | null };
     /**
@@ -151,6 +156,13 @@ function lastPlace(carton: Carton, units: number): number {
   return insideOf(carton).places.length - units;
 }
 
+/** Another one in the hands of whoever acts. */
+function emptyTray(c: SimContext, product: ProductId, by: number | undefined): Carton {
+  const tray: Carton = { id: c.newId(), kind: 'tray', product, count: 0, batches: [], open: true, wet: 0, at: { where: 'hands', by: by ?? 0 } };
+  c.state.shop.cartons[tray.id] = tray;
+  return tray;
+}
+
 function pour(c: SimContext, id: string, { slot, ...found }: FoundSlot, carton: Carton, count: number, by: number): void {
   const { product } = carton;
   const packing = packingIn({ slot, ...found }, product);
@@ -178,6 +190,28 @@ function pour(c: SimContext, id: string, { slot, ...found }: FoundSlot, carton: 
 
 function discardWhy(batches: readonly Batch[], day: number): Loss {
   return batches.length > 0 && batches.every(({ best }) => best < day) ? 'spoiled' : 'thrown_away';
+}
+
+/** Whether the goods in the tray in the hands could take the place of others in this slot. For the prompt, too. */
+export function canExchange(state: WorldState, id: string, by?: number): true | ReasonCode {
+  const found = reachSlot(state, id, by);
+  if (typeof found === 'string') return found;
+  const tray = carriedBy(state, by);
+  if (!tray || tray.count === 0) return 'nothing_in_hands';
+  if (!found.slot.product || found.slot.count === 0) return 'slot_empty';
+  // Cartons are made for one product, so nothing else can go back into them.
+  if (tray.kind !== 'tray' || tray.product === found.slot.product) return 'other_product';
+  const room = roomInSlot({ ...found, slot: { ...found.slot, count: 0 } }, tray.product);
+  if (typeof room === 'string') return room;
+  return room >= tray.count || 'does_not_fit';
+}
+
+/** An empty slot near enough for goods that have to go somewhere. */
+function freeSlot(state: WorldState, id: string | undefined, product: ProductId, count: number, by: number | undefined): FoundSlot | null {
+  const found = id === undefined ? null : reachSlot(state, id, by);
+  if (!found || typeof found === 'string' || found.slot.count > 0) return null;
+  const room = roomInSlot(found, product);
+  return typeof room === 'number' && room >= count ? found : null;
 }
 
 export const slots: SimSystem = {
@@ -222,9 +256,7 @@ export const slots: SimSystem = {
       const isNew = carton === null;
       if (!carton) {
         if (!areHandsFree(hands)) return refuse('hands_full');
-        const at = { where: 'hands', by: by ?? 0 } as const;
-        carton = { id: c.newId(), kind: 'tray', product, count: 0, batches: [], open: true, wet: 0, at };
-        c.state.shop.cartons[carton.id] = carton;
+        carton = emptyTray(c, product, by);
         hands.right = { kind: 'carton', carton: carton.id };
       }
       if (carton.product !== product) return refuse('other_product');
@@ -329,6 +361,36 @@ export const slots: SimSystem = {
       Object.assign(other.slot, { product, count, batches, pulled: 0 });
       const content = (slot: string, now: Slot): SlotContent => ({ slot, product: now.product, count: now.count });
       c.emit('slots.swapped', { a: content(a, one.slot), b: content(b, other.slot), by: by ?? 0 });
+      return DONE;
+    },
+
+    'slot.exchange'(c, { slot: id, to, by }) {
+      const answer = canExchange(c.state, id, by);
+      if (answer !== true) return refuse(answer);
+      const [found, tray, hands] = [findSlot(c.state.shop, id), carriedBy(c.state, by), handsOf(c.state, by)];
+      const { product, count } = found?.slot ?? {};
+      if (!found || !tray || !hands || !product || !count) return refuse('slot_empty');
+      const { slot } = found;
+      const goal = freeSlot(c.state, to, product, count, by);
+      const packing = packingIn(found, product);
+      const places = Array.from({ length: count }, (_, i) => nextPlace(packing, slot.pulled, count - 1 - i));
+      const goods = takeOut(slot, count, 'newest');
+      slot.pulled = 0;
+      let other: Carton | null = null;
+      if (goal && to !== undefined) {
+        Object.assign(goal.slot, { product, pulled: 0 });
+        putIn(goal.slot, goods);
+        c.emit('slots.swapped', { a: { slot: to, product, count }, b: { slot: id, product: null, count: 0 }, by: by ?? 0 });
+      } else {
+        const next = (other = emptyTray(c, product, by));
+        putIn(next, goods);
+        const taken = Array.from({ length: count }, (_, i) => lastPlace(next, i + 1));
+        c.emit('slot.swept', { slot: id, product, count, places, carton: next.id, to: taken, isNew: true, total: 0, by: by ?? 0 });
+      }
+      slot.product = tray.product;
+      pour(c, id, found, tray, tray.count, by ?? 0);
+      removeCarton(c, tray);
+      if (other) hands.right = { kind: 'carton', carton: other.id };
       return DONE;
     },
 

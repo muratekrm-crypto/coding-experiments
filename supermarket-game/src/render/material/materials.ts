@@ -90,6 +90,8 @@ export interface WorldUniforms {
 
 /** So many lamps and lit windows can shine in the street at the same time. */
 export const LAMPS = 16;
+/** What shaders/light.ts has to know, wherever it is built in. */
+export const LIGHT_DEFINES = { LAMPS, FRONT: street.pavement[0].toFixed(2), CORNER: street.sideStreet[0].toFixed(2), SPLIT: SPLIT.toFixed(3) };
 
 /** What a quality level decides about shaders. */
 export interface ShaderDetail {
@@ -164,7 +166,7 @@ export function createMaterials({ hasMultiDraw, first, detail: startDetail }: { 
       GLASS: glass, TWO_SIDED: twoSided || glass, DEPTH: depth, MARK: mark, GLOSS: detail.gloss, SHAPES: look.silhouettes,
       SHADES: look.shades !== undefined, ACROSS: across, SHELVED: instanced && labels && !depth && !mark,
     };
-    material.defines = { INKS, LAMPS, WEAR: grains.indexOf('wear'), FRONT: street.pavement[0].toFixed(2), CORNER: street.sideStreet[0].toFixed(2), SUN_TAPS: detail.sunTaps, SPLIT: SPLIT.toFixed(3) };
+    material.defines = { ...LIGHT_DEFINES, INKS, WEAR: grains.indexOf('wear'), SUN_TAPS: detail.sunTaps };
     for (const [name, isOn] of Object.entries(flags)) if (isOn) material.defines[name] = 1;
     material.vertexShader = vertexShader;
     material.fragmentShader = depth ? depthShader : mark ? markShader : fragmentShader(look.shade, look.shape);

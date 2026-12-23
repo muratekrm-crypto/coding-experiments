@@ -4,6 +4,7 @@
  */
 import type { Matrix4 } from 'three';
 import type { ProductId } from '../../data/types';
+import type { Suit } from './strips';
 
 /**
  * Something of the goods one can point at. `front`: the unit a hand would take next. `all`: everything in the slot.
@@ -26,6 +27,16 @@ export interface Unit {
   remove(): void;
 }
 
+/** A row of columns that close up one after the other. */
+export interface Wave {
+  /** Metres to the right of the middle of the slot, for whoever stands in front of it. */
+  x: number;
+  /** Seconds until it is there. */
+  delay: number;
+  /** Metres per second. */
+  speed: number;
+}
+
 export interface Goods {
   /** The outline around one of the goods, a price tag or a carton; null for none. */
   mark(target: GoodsTarget | null): void;
@@ -35,6 +46,12 @@ export interface Goods {
    * The way into the hands and a throw are theirs, too. Down to the floor or into a rack a carton goes by itself.
    */
   hold(place: Matrix4 | null): void;
+  /** Asked for right before a slot is faced up: where its rows begin to close, and how fast that spreads. */
+  wave(slot: string, wave: Wave): void;
+  /** Places that would take what is in the hands: a strip of coloured paper lies in their rail until the next call. */
+  suit(suits: ReadonlyMap<string, Suit>): void;
+  /** Everything in this slot gives way for a moment, and its tag with it: a thump in the board, from 0 to 1. */
+  knock(slot: string, strength: number): void;
   /**
    * A package that is nowhere in the state, or whose place somebody else decides. If the same product has just been taken
    * from a shelf, it comes from there: asked for in the frame of `slot.taken`, it flies into the hand by itself.

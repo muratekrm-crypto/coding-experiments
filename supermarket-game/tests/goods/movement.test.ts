@@ -8,7 +8,7 @@ import type { AnyRule, Hit } from '../../src/audio/rules';
 import { cartonPacking, slotPacking } from '../../src/data/fitting';
 import { furniture, packages, products } from '../../src/data/index';
 import type { ProductId } from '../../src/data/types';
-import { LANDS, POUR_PER_SECOND, REACHES, SWAP, TAKE, TOSS } from '../../src/render/goods/pace';
+import { POUR_PER_SECOND, POURS, REACHES, SWAP, TAKE, TOSS } from '../../src/render/goods/pace';
 import { createPose, flyIn, flyOut, overEdges, poseOf, standAt, within } from '../../src/render/goods/pose';
 import type { SlotView } from '../../src/render/goods/slots';
 import { takenPlaces } from '../../src/shared/packing';
@@ -372,7 +372,7 @@ describe('too much at once', () => {
     const { shop, name, view } = shopWith(BOXES);
     shop.do({ type: 'slot.pour', slot: name });
     shop.show(FRAME);
-    expect(view().until - shop.now).toBeLessThan(LANDS + view().stands.length / POUR_PER_SECOND + 0.3);
+    expect(view().until - shop.now).toBeLessThan(POURS + view().stands.length / POUR_PER_SECOND + 0.3);
   });
 
   it('is not shown at all where movement is reduced', () => {

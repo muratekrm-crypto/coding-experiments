@@ -132,7 +132,7 @@ describe('stocking', () => {
     return { lab, id };
   };
 
-  it('twelve units a second as long as the button is held, whatever the picture rate', async () => {
+  it('gathers speed up to twelve units a second, and stops with the button, whatever the picture rate', async () => {
     for (const fps of [30, 60, 144]) {
       const { lab, id } = await half();
       takePeas(lab);
@@ -142,8 +142,8 @@ describe('stocking', () => {
       for (let i = 0; i < fps; i++) lab.frame(1 / fps);
       lab.up('MouseLeft');
       lab.frame();
-      expect(slotOf(lab, id).count - count, `${fps} pictures`).toBeGreaterThanOrEqual(12);
-      expect(slotOf(lab, id).count - count, `${fps} pictures`).toBeLessThanOrEqual(13);
+      expect(slotOf(lab, id).count - count, `${fps} pictures`).toBeGreaterThanOrEqual(10);
+      expect(slotOf(lab, id).count - count, `${fps} pictures`).toBeLessThanOrEqual(12);
       const now = slotOf(lab, id).count;
       lab.run(0.5);
       expect(slotOf(lab, id).count).toBe(now);
@@ -155,7 +155,7 @@ describe('stocking', () => {
     takePeas(lab);
     before(lab, id);
     expect(lab.prompt?.title).toBe('Garden Peas');
-    expect(lab.prompt?.detail).toMatch(/^25 of 40 · ƒ/);
+    expect(lab.prompt?.detail).toBe('25 of 40 · room for 15 · 40 in the carton');
     expect(lab.offers[0]).toMatchObject({ key: 'MouseLeft', verb: 'Pour', hold: true, unless: null });
     before(lab, id.replace(/:0:1$/, ':1:0'));
     expect(lab.offers[0]).toMatchObject({ verb: 'Pour', unless: `This place holds Sweetcorn` });
@@ -176,7 +176,7 @@ describe('stocking', () => {
     lab.down('MouseLeft');
     lab.run(0.9);
     expect(held?.open).toBe(true);
-    expect(slotOf(lab, id).count).toBeGreaterThan(28);
+    expect(slotOf(lab, id).count).toBeGreaterThan(29);
   });
 
   it('after the last tin one still looks at the place, though the button is down', async () => {
@@ -190,17 +190,13 @@ describe('stocking', () => {
     expect(lab.prompt?.title).toBe('Garden Peas');
   });
 
-  it('sweeps back into a tray with empty hands', async () => {
+  it('sweeps all of it into a tray with empty hands', async () => {
     const { lab, id } = await half();
     before(lab, id);
-    lab.down('MouseRight');
-    lab.run(0.5);
-    lab.up('MouseRight');
-    lab.frame();
+    lab.tap('MouseRight');
     const tray = carriedBy(lab.state, 0);
-    expect(tray?.kind).toBe('tray');
-    expect(slotOf(lab, id).count + (tray?.count ?? 0)).toBe(25);
-    expect(tray?.count).toBeGreaterThanOrEqual(6);
+    expect(tray).toMatchObject({ kind: 'tray', count: 25 });
+    expect(slotOf(lab, id).count).toBe(0);
   });
 
   it('faces up one place after the other while the button is held', async () => {

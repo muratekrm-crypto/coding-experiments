@@ -8,7 +8,7 @@ import type { Ctx } from '../../app';
 import { weightOf } from '../../game/carry/spot';
 import { HOUR } from '../../shared/calendar';
 import type { ProductId } from '../../data/types';
-import { insideOf, roomIn } from '../../sim/state/shop';
+import { insideOf } from '../../sim/state/shop';
 import { carriedBy } from '../../sim/systems/cartons';
 import { FLAT } from '../goods/cards';
 import type { Unit } from '../goods/types';
@@ -250,7 +250,7 @@ export function createHands({ rig, eye, drawn, shade }: HandsOptions): AllHands 
       const { w, h, d } = insideOf(found);
       Object.assign(carton.size, { w, h, d });
       Object.assign(carton, { isOpen: found.open, isTray: found.kind === 'tray' });
-      const goal = weightOf(found, roomIn(found));
+      const goal = weightOf(found);
       weight += (goal - weight) * (base.right === 'carton' ? 1 - Math.exp(-FEELS * dt) : 1);
     }
     cards.count = left?.kind === 'cards' ? left.count : 0;

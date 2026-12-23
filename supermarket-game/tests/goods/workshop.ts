@@ -78,7 +78,7 @@ export function openGoods(sim: Sim, { labels = plainLabels(), closeups }: { labe
   const goods = createGoods({
     ...batch, shapes, plates, labels, ...(closeups && { closeups }), furniture, feet, eye, shades: createShades(world), touch: () => {},
     layers: { uniform: { value: new DataArrayTexture() }, put: (picture, layer) => void (printed[layer] = picture as unknown as string), dispose: () => {} },
-    printer: { tag: (product, cents, face) => print(`${product} ${cents} ${face}`), card: (product) => print(`card ${product}`) },
+    printer: { tag: (product, cents, face, shown = cents) => print(`${product} ${shown} ${face}`), card: (product) => print(`card ${product}`) },
   });
   let now = 0;
   sim.drain();

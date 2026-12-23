@@ -1,4 +1,4 @@
-/** What stands on a price tag and on the card of an empty slot: florins in our numerals, a face that says what people think of it, a name. */
+/** What stands on a price tag and on the card of an empty slot: florins in our numerals, what people think of it, a name. */
 import { palette, products } from '../../data/index';
 import type { Ink, ProductId } from '../../data/types';
 import type { TagFace } from '../../sim/state/prices';
@@ -11,12 +11,20 @@ import { CLIP } from './plates';
 export const PRINT = { width: 224, height: 112 };
 const { width: W, height: H } = PRINT;
 
-const FACES: Readonly<Record<TagFace, Ink>> = { bargain: 'leaf', fair: 'sand', dear: 'tomato' };
+const FACES: Readonly<Record<TagFace, { ground: Ink; ink: Ink }>> = {
+  bargain: { ground: 'leaf', ink: 'milk' }, fair: { ground: 'sand', ink: 'ink' }, dear: { ground: 'tomato', ink: 'milk' },
+};
+/** Share of the width that says what people think of the price. */
+const FIELD = 0.31;
 
-/** Upside down, as textures want it. */
+let sheet: OffscreenCanvasRenderingContext2D | null = null;
+
+/** Upside down, as textures want it. Always the same sheet: whoever wants to keep a print copies it. */
 function pen(): OffscreenCanvasRenderingContext2D {
-  const ctx = new OffscreenCanvas(W, H).getContext('2d');
+  const ctx = (sheet ??= new OffscreenCanvas(W, H).getContext('2d'));
   if (!ctx) throw new Error('This browser draws nothing in two dimensions');
+  ctx.globalAlpha = 1;
+  ctx.setLineDash([]);
   ctx.setTransform(1, 0, 0, -1, 0, H);
   ctx.fillStyle = palette.paper;
   ctx.fillRect(0, 0, W, H);
@@ -34,66 +42,102 @@ function write(ctx: Context, ink: Ink, text: string, used: Face, size: number, x
   ctx.restore();
 }
 
-/** A stamp with two eyes and a mouth. It is small, so the mouth and the colour say everything. */
+/** Two eyes and a mouth. They are small, so the mouth and the colour say everything. */
 function drawFace(ctx: Context, face: TagFace, x: number, y: number, r: number): void {
-  ctx.fillStyle = palette[FACES[face]];
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, 2 * Math.PI);
-  ctx.fill();
-  const line = palette[face === 'fair' ? 'ink' : 'paper'];
+  const line = palette[FACES[face].ink];
   ctx.fillStyle = line;
   ctx.strokeStyle = line;
-  ctx.lineWidth = r * 0.17;
+  ctx.lineWidth = r * 0.2;
   ctx.lineCap = 'round';
   for (const side of [-1, 1]) {
     ctx.beginPath();
-    ctx.ellipse(x + side * r * 0.34, y - r * 0.24, r * 0.12, r * (face === 'dear' ? 0.2 : 0.15), 0, 0, 2 * Math.PI);
+    ctx.ellipse(x + side * r * 0.42, y - r * 0.36, r * 0.15, r * (face === 'dear' ? 0.25 : 0.19), 0, 0, 2 * Math.PI);
     ctx.fill();
   }
   ctx.beginPath();
-  if (face === 'bargain') ctx.arc(x, y + r * 0.02, r * 0.52, 0.16 * Math.PI, 0.84 * Math.PI);
-  else if (face === 'dear') ctx.arc(x, y + r * 0.8, r * 0.46, 1.22 * Math.PI, 1.78 * Math.PI);
+  if (face === 'bargain') ctx.arc(x, y - r * 0.02, r * 0.68, 0.14 * Math.PI, 0.86 * Math.PI);
+  else if (face === 'dear') ctx.arc(x, y + r * 0.98, r * 0.6, 1.22 * Math.PI, 1.78 * Math.PI);
   else {
-    ctx.moveTo(x - r * 0.38, y + r * 0.36);
-    ctx.lineTo(x + r * 0.38, y + r * 0.36);
+    ctx.moveTo(x - r * 0.52, y + r * 0.42);
+    ctx.lineTo(x + r * 0.52, y + r * 0.42);
   }
   ctx.stroke();
 }
 
+/** The left end of the tag, in a colour one sees from across the shop, with the word for who stands before it. */
+function drawField(ctx: Context, face: TagFace): void {
+  const { ground, ink } = FACES[face];
+  const [w, c] = [W * FIELD, H * CLIP];
+  ctx.fillStyle = palette[ground];
+  ctx.beginPath();
+  ctx.moveTo(c, 0);
+  ctx.lineTo(w, 0);
+  ctx.lineTo(w, H);
+  ctx.lineTo(c, H);
+  ctx.lineTo(0, H - c);
+  ctx.lineTo(0, c);
+  ctx.fill();
+  const middle = (w + W * 0.012) / 2;
+  drawFace(ctx, face, middle, H * 0.39, H * 0.215);
+  const { right, left } = measure(ctx, face, SMALL);
+  const size = Math.min(H * 0.21, (w * 0.84) / (right - left));
+  write(ctx, ink, face, SMALL, size, middle - ((right - left) * size) / 2, H * 0.83);
+}
+
+/** Every numeral on a wheel of its own; between two prices they stand between two numerals. */
+function drawSum(ctx: Context, cents: number, shown: number, x: number, baseline: number, size: number): void {
+  const text = florins(cents);
+  if (shown === cents) {
+    write(ctx, 'ink', text, NAME, size, x, baseline);
+    return;
+  }
+  const { stops, up, left } = measure(ctx, text, NAME);
+  const high = up * size * 1.25;
+  const digits = text.replaceAll(/\D/g, '').length;
+  let nth = 0;
+  [...text].forEach((letter, i) => {
+    const [from, to] = [stops[i] as number, stops[i + 1] as number];
+    const isDigit = letter >= '0' && letter <= '9';
+    if (!isDigit) {
+      write(ctx, 'ink', letter, NAME, size, x + (from + measure(ctx, letter, NAME).left - left) * size, baseline);
+      return;
+    }
+    // The one before the next larger wheel goes on takes it along, over the last five cents.
+    const place = 10 ** (digits - 1 - nth++);
+    const rest = shown % place;
+    const at = Math.floor(shown / place) + (place === 1 ? 0 : Math.max(0, (rest - place + 5) / 5));
+    const off = at - Math.floor(at);
+    const middle = x + ((from + to) / 2 - left) * size;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x + (from - left) * size - 1, baseline - high * 0.93, (to - from) * size + 2, high * 1.06);
+    ctx.clip();
+    for (const k of [0, 1]) {
+      const digit = String((Math.floor(at) + k) % 10);
+      const its = measure(ctx, digit, NAME);
+      write(ctx, 'ink', digit, NAME, size, middle - ((its.stops[1] as number) / 2 - its.left) * size, baseline + (k - off) * high);
+    }
+    ctx.restore();
+  });
+}
+
 /** The lower third is the place for the yellow sticker of goods that are sold off: then the name matters less than the price. */
-function printTag(product: ProductId, cents: number, face: TagFace): OffscreenCanvas {
+function printTag(product: ProductId, cents: number, face: TagFace, shown = cents): OffscreenCanvas {
   const ctx = pen();
   const { name } = products.get(product);
-  // A thin printed line that follows the edge, clipped corners and all.
-  const [m, c] = [H * 0.055, H * CLIP * 0.94];
-  ctx.strokeStyle = palette.clay;
-  ctx.globalAlpha = 0.55;
-  ctx.lineWidth = H * 0.016;
-  ctx.beginPath();
-  ctx.moveTo(c + m * 0.4, m);
-  ctx.lineTo(W - m, m);
-  ctx.lineTo(W - m, H - m);
-  ctx.lineTo(c + m * 0.4, H - m);
-  ctx.lineTo(m, H - c - m * 0.4);
-  ctx.lineTo(m, c + m * 0.4);
-  ctx.closePath();
-  ctx.stroke();
-  ctx.globalAlpha = 1;
+  drawField(ctx, face);
 
-  // The amount is read from two metres, the face from one, the name only by who wants to know.
-  const r = H * 0.15;
-  const middle = H * 0.41;
-  drawFace(ctx, face, H * 0.13 + r, middle, r);
+  // The amount is read from two metres, the colour from three, the name only by who wants to know.
+  const middle = H * 0.38;
   const text = florins(cents);
-  const from = H * 0.48;
-  const room = W - H * 0.11 - from;
+  const [from, to] = [W * (FIELD + 0.035), W * 0.965];
   const { right, left, up } = measure(ctx, text, NAME);
-  const size = Math.min((H * 0.6) / up, room / (right - left));
-  write(ctx, 'ink', text, NAME, size, from + (room - (right - left) * size) / 2, middle + (up * size) / 2);
+  const size = Math.min((H * 0.56) / up, (to - from) / (right - left));
+  drawSum(ctx, cents, shown, from + (to - from - (right - left) * size) / 2, middle + (up * size) / 2, size);
 
-  const line = fitText(ctx, name, SMALL, W - H * 0.36, H * 0.17, 1);
+  const line = fitText(ctx, name, SMALL, to - from, H * 0.17, 1);
   const wide = measure(ctx, name, SMALL).right * line.size;
-  write(ctx, 'ink', name, SMALL, line.size, (W - wide) / 2 + H * 0.02, H * 0.87);
+  write(ctx, 'ink', name, SMALL, line.size, (from + to - wide) / 2, H * 0.87);
   return ctx.canvas;
 }
 

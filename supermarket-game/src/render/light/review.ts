@@ -1,6 +1,7 @@
 /** Makes the volume of light visible: white balls in the air of the rooms, and slices that show its cells. */
 import { InstancedBufferAttribute, InstancedBufferGeometry, GLSL3, Mesh, PlaneGeometry, RawShaderMaterial, Sphere, SphereGeometry, Vector3 } from 'three';
 import { CEILING } from '../../data/index';
+import { LIGHT_DEFINES } from '../material/materials';
 import { lightShader } from '../material/shaders/light';
 import type { Exhibit } from '../review/exhibit';
 import type { View } from '../view';
@@ -10,10 +11,9 @@ const RADIUS = 0.055;
 /** Metres between two balls: to the side, up and into the room. */
 const STEPS = [0.5, 0.45, 0.5] as const;
 
+const defines = () => ({ ...LIGHT_DEFINES, SUN_TAPS: 1 });
 const head = /* glsl */ `
 precision highp float;
-#define SUN_TAPS 1
-#define SPLIT 0.0
 ${lightShader}
 layout(location = 0) out vec4 oLight;
 #ifdef SHAPES
@@ -102,7 +102,7 @@ export function createBalls(view: View): Exhibit {
   geometry.copy(new SphereGeometry(RADIUS, 16, 10) as unknown as InstancedBufferGeometry);
   geometry.setAttribute('iAt', new InstancedBufferAttribute(new Float32Array(places), 3));
   geometry.instanceCount = places.length / 3;
-  const material = new RawShaderMaterial({ name: 'light_balls', glslVersion: GLSL3, vertexShader: ballVertex, fragmentShader: ballFragment });
+  const material = new RawShaderMaterial({ name: 'light_balls', glslVersion: GLSL3, defines: defines(), vertexShader: ballVertex, fragmentShader: ballFragment });
   return { camera: { pos: [7.4, 1.62, -0.7], look: [2.4, 1.2, -4.4] }, dispose: put(view, 'light_balls', geometry, material) };
 }
 
@@ -113,7 +113,7 @@ export function createSlice(view: View, way: 'lying' | 'standing', at: number): 
   const [z0, z1] = [Math.min(...specs.map((room) => room.z[0])) - 0.5, Math.max(...specs.map((room) => room.z[1])) + 2.5];
   const [from, to] = way === 'lying' ? [new Vector3(x0, at, z1), new Vector3(x1, at, z0)] : [new Vector3(x0, 0, at), new Vector3(x1, CEILING, at)];
   const material = new RawShaderMaterial({
-    name: 'light_slice', glslVersion: GLSL3, vertexShader: sliceVertex, fragmentShader: sliceFragment, depthTest: false, depthWrite: false,
+    name: 'light_slice', glslVersion: GLSL3, defines: defines(), vertexShader: sliceVertex, fragmentShader: sliceFragment, depthTest: false, depthWrite: false,
     uniforms: { uFrom: { value: from }, uTo: { value: to } },
   });
   const middle = from.clone().add(to).multiplyScalar(0.5);

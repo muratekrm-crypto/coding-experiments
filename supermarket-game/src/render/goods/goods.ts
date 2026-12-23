@@ -22,6 +22,7 @@ import type { Layers } from './layers';
 import type { Shades } from './shades';
 import { lookOf } from './shapes';
 import { createSlots } from './slots';
+import { createStrips } from './strips';
 import { createStream } from './stream';
 import { createTags, type TagPrinter } from './tags';
 import type { Goods } from './types';
@@ -90,6 +91,7 @@ export function createGoods({ shapes, plates, labels, closeups, layers, printer,
   const cartons = createCartons({ prints, crowd, labels, feet, furniture, eye });
   const barTrays = createBarTrays(prints);
   const tags = createTags({ solids: papers, layers, furniture, printer });
+  const strips = createStrips(papers, furniture);
   const liftOf = (piece: number) => furniture.get(piece)?.matrix.elements[13] ?? 0;
 
   const all: AllGoods = {
@@ -101,6 +103,12 @@ export function createGoods({ shapes, plates, labels, closeups, layers, printer,
         cartons.mark(target && 'carton' in target ? target.carton : null);
       },
       hold: cartons.hold,
+      wave: slots.wave,
+      suit: strips.show,
+      knock(slot, strength) {
+        slots.knock(slot, strength);
+        tags.knock(slot, strength);
+      },
       unit: (product, kind = 'other', isFetched = false) => hands.unit(product, kind, isFetched),
     },
     follow({ state, derived }, now) {
@@ -114,16 +122,17 @@ export function createGoods({ shapes, plates, labels, closeups, layers, printer,
       cartons.follow(state, now);
       hands.follow(now);
       tags.follow(state, derived.slots, now);
+      strips.follow(derived.slots, now);
     },
     tell: (sim, event, now, isThere = false) => tellEvent(sim, all, event, now, isThere),
     reset() {
-      for (const part of [slots, barTrays, cartons, hands, tags]) part.reset();
+      for (const part of [slots, barTrays, cartons, hands, tags, strips]) part.reset();
     },
     settle() {
       for (const part of [slots, cartons, hands]) part.settle();
     },
     setCalm(isCalm) {
-      for (const part of [slots, cartons, hands, tags]) part.isCalm = isCalm;
+      for (const part of [slots, cartons, hands, tags, strips]) part.isCalm = isCalm;
     },
     get counts() {
       const { cartons: boxes, units, cards } = cartons.count;

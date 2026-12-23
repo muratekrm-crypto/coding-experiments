@@ -6,7 +6,8 @@ import { besideOf } from '../solids/copies';
 import type { Cartons } from './cartons';
 import { held } from './ease';
 import type { Hands, Leave } from './hands';
-import { DIPS, LANDS, POUR_PER_SECOND, PUSH, REACHES, SWAP, SWAP_ALL, SWAP_OUT, SWEEP, TAKE, TAKE_APART } from './pace';
+import { notchesOf } from './notches';
+import { LANDS, PUSH, POURS, REACHES, SWAP, SWAP_ALL, SWAP_OUT, SWEEP, sweptAt, TAKE, TAKE_APART } from './pace';
 import { BEFORE, copyPose, createPose, type Pose } from './pose';
 import type { Slots } from './slots';
 import type { Stream } from './stream';
@@ -44,10 +45,10 @@ export function tellEvent(sim: Sim, { slots, cartons, hands, tags, stream }: Act
   switch (event.type) {
     case 'slot.poured': {
       const { slot, carton, places, from } = event;
-      const first = stream.poured(event);
+      const startOf = stream.poured(event);
       const units = places.map((place, i) => {
-        const leaves = now + DIPS + (first + i) / POUR_PER_SECOND;
-        return { place, leaves, lands: leaves + LANDS };
+        const leaves = now + startOf(i);
+        return { place, leaves, lands: leaves + POURS };
       });
       slots.expect(slot, units, (i) => (target) => cartons.outOf(carton, from[i] as number, target));
       cartons.keep(carton, from.map((place, i) => ({ place, until: units[i]?.leaves ?? now })));
@@ -55,12 +56,12 @@ export function tellEvent(sim: Sim, { slots, cartons, hands, tags, stream }: Act
     }
     case 'slot.swept': {
       const { slot, product, places, carton, to } = event;
-      const step = Math.min(1 / POUR_PER_SECOND, SWEEP / places.length);
+      if (event.total === 0) stream.cleared(event);
       slots.release(slot, places);
-      cartons.expect(carton, to.map((place, i) => ({ place, until: now + REACHES + i * step + TAKE })));
+      cartons.expect(carton, to.map((place, i) => ({ place, until: now + REACHES + sweptAt(i, places.length) + TAKE })));
       places.forEach((place, i) => {
         const stood = standing(slot, product, place);
-        if (stood) hands.leave({ product, ...stood, delay: REACHES + i * step, to: (target) => cartons.outOf(carton, to[i] as number, target) }, now);
+        if (stood) hands.leave({ product, ...stood, delay: REACHES + sweptAt(i, places.length), to: (target) => cartons.outOf(carton, to[i] as number, target) }, now);
       });
       return;
     }
@@ -92,6 +93,7 @@ export function tellEvent(sim: Sim, { slots, cartons, hands, tags, stream }: Act
       return;
     case 'slots.swapped': {
       const { a, b } = event;
+      stream.cleared({ slot: b.slot, tick: event.tick });
       // Both still show what they had.
       const poses = [a, b].map(({ slot }) => {
         const view = slots.get(slot);
@@ -159,8 +161,13 @@ export function tellEvent(sim: Sim, { slots, cartons, hands, tags, stream }: Act
       return;
     case 'cards.dropped':
       if (event.piece !== null) cartons.tossed(event.by, event.count, event.piece, event.inside, now);
+      else cartons.left(event.by, event.count, now);
       return;
-    case 'price.changed':
+    case 'price.changed': {
+      const { cause, slot, product, from, to } = event;
+      tags.check(cause === 'hand' && slot !== null ? { product, count: notchesOf(from, to).count } : undefined);
+      return;
+    }
     case 'price.ruled':
     case 'costs.changed':
       tags.check();

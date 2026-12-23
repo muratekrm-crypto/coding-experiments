@@ -183,6 +183,46 @@ describe('two slots', () => {
   });
 });
 
+describe('goods in a tray', () => {
+  it('take the place of others, which come into the tray or go where the first ones stood', () => {
+    const sim = shopWith({ furniture: [shelf({ '1:0': [PEAS, 20, 6], '3:1': [TEA, 9], '0:0': [CORN, 40] })] });
+    must(sim, { type: 'slot.sweep', slot: '3:1:0' });
+    const first = sim.state.player.hands.right;
+    sim.drain();
+    must(sim, { type: 'slot.exchange', slot: '3:3:1' });
+    expect(slotOf(sim, '3:3:1')).toMatchObject({ product: PEAS, count: 20, pulled: 0 });
+    expect(sim.drain()).toMatchObject([
+      { type: 'slot.swept', slot: '3:3:1', product: TEA, count: 9, isNew: true, total: 0 },
+      { type: 'slot.poured', slot: '3:3:1', product: PEAS, count: 20, left: 0 },
+    ]);
+    expect(sim.state.player.hands.right).not.toEqual(first);
+    expect(Object.values(sim.state.shop.cartons)).toMatchObject([{ kind: 'tray', product: TEA, count: 9 }]);
+
+    // Now the tea takes the place of the corn, and that goes to where the peas once stood.
+    must(sim, { type: 'slot.exchange', slot: '3:0:0', to: '3:1:0' });
+    expect([slotOf(sim, '3:0:0'), slotOf(sim, '3:1:0')]).toMatchObject([{ product: TEA, count: 9 }, { product: CORN, count: 40, pulled: 0 }]);
+    expect(sim.state.player.hands.right).toBeNull();
+    expect(Object.values(sim.state.shop.cartons)).toEqual([]);
+    expect(audit(sim)).toEqual([]);
+  });
+
+  it('stay in it where they cannot stand', () => {
+    const sim = shopWith({ furniture: [shelf({ '1:0': [PEAS, 40], '3:1': [BISCUITS, 9], '0:0': [PEAS, 4] })], cartons: [onFloor(TEA, { open: true })] });
+    const no = (command: { slot: string; to?: string }) => (sim.do({ type: 'slot.exchange', ...command }) as { reason?: string }).reason;
+    expect(no({ slot: '3:3:1' })).toBe('nothing_in_hands');
+    must(sim, { type: 'carton.take', carton: cartonOf(sim, TEA).id });
+    expect(no({ slot: '3:3:1' })).toBe('other_product');
+    must(sim, { type: 'carton.put', x: 3, z: -3, heading: 0 });
+    must(sim, { type: 'slot.sweep', slot: '3:3:1' });
+    expect(no({ slot: '3:3:1' })).toBe('slot_empty');
+    // A place that is taken is no place: the peas come into the tray.
+    must(sim, { type: 'slot.exchange', slot: '3:1:0', to: '3:0:0' });
+    expect(sim.state.player.hands.right).toMatchObject({ kind: 'carton' });
+    expect(no({ slot: '3:0:0' })).toBe('other_product');
+    expect(audit(sim)).toEqual([]);
+  });
+});
+
 describe('a display', () => {
   const goods = { '2:0': [PEAS, 40], '2:1': [PEAS, 8] } satisfies StartPiece['goods'];
   const three = shopWith({ furniture: [shelf({ ...goods, '2:0': [CORN, 5] }), { kind: 'wall_shelf', x: 2.5, z: -5.75, goods }, { kind: 'wall_shelf', x: 4.5, z: -5.75, goods }] });

@@ -8,13 +8,15 @@ import type { Ctx } from '../../app';
 import { cartonPacking, slotPacking } from '../../data/fitting';
 import { packages, products } from '../../data/index';
 import type { ProductId } from '../../data/types';
-import { isThrown } from '../../game/player';
+import { isAimedAt, isThrown } from '../../game/player';
+import { beside } from '../../game/stock/along';
 import { headingOfTurn } from '../../shared/heading';
 import { findSlot, placeInRack, type CartonPlace } from '../../sim/state/shop';
 import { standAt } from '../../sim/state/tills';
 import { inCage } from '../goods/cards';
-import { POUR_PER_SECOND, SWEEP } from '../goods/pace';
+import { sweptAt } from '../goods/pace';
 import { createPose, poseOf, within } from '../goods/pose';
+import { createStream } from '../goods/stream';
 import type { RungUp } from '../../sim/systems/tills';
 import type { SimEvent } from '../../sim/types';
 import type { Hands, Place, Target } from './types';
@@ -31,6 +33,7 @@ const HAND_AT = 1.08;
 const SLIDES = 0.2;
 
 const matrix = new Matrix4();
+const stream = createStream();
 const heightOf = (product: ProductId) => packages.get(products.get(product).package).h;
 
 /** The middle of the underside of a unit in a slot. */
@@ -112,15 +115,28 @@ export function playPlainly(ctx: Ctx, hands: Hands, event: SimEvent): void {
     case 'slot.poured':
     case 'slot.swept': {
       const { slot, product, places } = event;
-      const [action, inCarton, most] = event.type === 'slot.poured' ? (['pour', event.from, Infinity] as const) : (['sweep', event.to, SWEEP / places.length] as const);
-      const apart = Math.min(1 / POUR_PER_SECOND, most);
-      places.forEach((place, i) => hands.play(action, { target: unitIn(ctx, slot, product, place), product, inCarton: inCarton[i], later: i * apart }));
+      const isPour = event.type === 'slot.poured';
+      const startOf = isPour ? stream.poured(event) : (i: number) => sweptAt(i, places.length);
+      if (!isPour && event.total === 0) stream.cleared(event);
+      places.forEach((place, i) => hands.play(isPour ? 'pour' : 'sweep', {
+        target: unitIn(ctx, slot, product, place), product, inCarton: (isPour ? event.from : event.to)[i], later: startOf(i),
+      }));
       return;
     }
+    case 'slots.swapped':
+      stream.cleared({ slot: event.b.slot, tick: event.tick });
+      return;
     case 'slot.faced':
+      stream.faced(event);
       // Pushed to the front by what was poured behind them.
       if (!event.isFull) face(ctx, hands, event);
       return;
+    case 'slot.reserved': {
+      // The card that says so stands a little behind the edge.
+      const front = isAimedAt(ctx, event.slot) && ctx.sim.derived.slots.get(event.slot)?.front;
+      if (front) hands.play('tap', { target: { x: front.x, y: front.y + 0.04, z: front.z, heading: headingOfTurn(front.rot) } });
+      return;
+    }
     case 'slot.taken':
       if (event.into === 'hand') hands.play('pick', { target: unitIn(ctx, event.slot, event.product, event.places[0] ?? 0), product: event.product });
       return;
@@ -173,7 +189,10 @@ function face(ctx: Ctx, hands: Hands, { slot, product, to }: By<'slot.faced'>): 
   if (!front || !packing) return;
   // All of the front row that came forward, and over the upper ones if they are stacked.
   const row = to.map((index) => packing.places[index]).filter((place) => place !== undefined);
-  const x = row.reduce((sum, place) => sum + place.x, 0) / Math.max(1, row.length);
+  const place = ctx.sim.derived.slots.get(slot);
+  const { aim } = ctx.player;
+  // The hand is where one looks.
+  const x = place && aim && 'slot' in aim.target && aim.target.slot === slot ? beside(place, aim.at) : row.reduce((sum, { x: right }) => sum + right, 0) / Math.max(1, row.length);
   const top = Math.max(0, ...row.map(({ y }) => y)) + heightOf(product);
   const heading = headingOfTurn(front.rot);
   hands.play('face', {

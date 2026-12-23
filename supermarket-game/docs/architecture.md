@@ -119,6 +119,7 @@ declare module '../types' {
 | `slot.sweep` * | slot → open carton or tray in the hands, or a new tray | `slot.swept` |
 | `slot.take`, `slot.putBack` * | front unit ↔ right hand or basket | `slot.taken`, `slot.returned` |
 | `slot.face`, `slot.swap` * | slide to the front; exchange two slots | `slot.faced`, `slots.swapped` |
+| `slot.exchange` * | the tray in the hands ↔ what stands in a slot; that goes to the slot `to` if it is given, free and in reach, otherwise it is on the tray then | `slots.swapped` or `slot.swept`, `slot.poured` |
 | `slot.reserve` | what an empty slot is for | `slot.reserved` |
 | `goods.discard` * | all or only what is spoiled, from slot, carton or hand, or from the basket of whoever does not shop | `goods.discarded`, `basket.discarded`, `goods.lost` |
 | `carton.take`, `carton.put`, `carton.store` * | carry; put on the floor or on a stack; into a rack | `carton.taken`, `carton.put`, `carton.stored` |
@@ -491,10 +492,13 @@ solid.moveTo(place);  solid.move('flap_front', angle);  solid.highlight(true);  
 `src/render/goods` draws every unit and every carton of the state: slots, cartons anywhere, flat cards under an arm and in the cage, price tags. What others may ask stands in `types.ts` and is `ctx.view.goods`, once the module `goods` has loaded:
 
 - `mark(target)`: the outline around the next unit of a slot, all of it, a whole display, a tag, a carton; `null` for none. `front` follows by itself when that unit is taken.
+- `wave(slot, { x, delay, speed })`: the next time its rows slide forward they do so from this place on, column by column, as fast as a hand goes along. Call it before `slot.face`.
+- `suit(map)`: a strip of coloured paper in the rail of these slots, `'own'`, `'free'` or `'aimed'`; whatever is not in the map loses its strip.
+- `knock(slot, strength)`: its board gives way by up to 5 mm and comes back, and the tag on it nods.
 - `hold(matrix)`: where the carton, tray or flat cards of the player are, once per frame. Without it they wait low in front of the camera. The way into the hands and a throw belong to whoever calls it, the way down to the floor or into a rack to the goods.
 - `unit(product, kind)`: a package from the pool, for hands, baskets, bags, belt and tray. Units in the state of bodies and tills are **not drawn by the goods**: whoever draws the body or the till asks for them and says where they are. Give the `kind`, then `__sc.goods.counts()` compares state and picture for `hand`, `basket`, `bag` and `till` too. Asked for in the frame of `slot.taken`, a unit flies out of the shelf to where you move it.
 
-**The state decides, events only move.** Every picture looks at what changed in the slots and cartons; an event (`events.ts`) adds where a unit comes from and when. So a missing event costs only its movement, and after a jump in time (`advance` with `fps: 0`, a loaded game) everything stands where the state says. All durations are in `pace.ts`, which `src/audio/map/stock.ts` and `cartons.ts` read as well: a poured unit sets off at once and touches the board after `LANDS`, exactly when it is heard. `stream.ts` lines up several pours and exists once in the picture and once in the sound; both are told the same events. Change a number there and nowhere else.
+**The state decides, events only move.** Every picture looks at what changed in the slots and cartons; an event (`events.ts`) adds where a unit comes from and when. So a missing event costs only its movement, and after a jump in time (`advance` with `fps: 0`, a loaded game) everything stands where the state says. All durations are in `pace.ts`, which `src/audio/map/stock.ts` and `cartons.ts` read as well: a poured unit sets off at once and touches the board after `POURS`, exactly when it is heard, and that is when the board gives way under a full row. `startOf(n)` says when unit n of a stream leaves: slowly at first, twelve a second after half a second; `tippedAt` and `sweptAt` do the same for a tray. `stream.ts` lines up several pours and exists once in the picture, once in the sound and once in what one feels; all are told the same events. `rows.ts` says which unit fills a row or the slot. Change a number there and nowhere else.
 
 **A new package or label** is a new file and no code: a shape in the pack `goods` with the name of the package (`lods` 0 to 2, 7.1), a label sheet (7.4). Without them a product is a plain box, tin or bottle in the colour of its brand; `__sc.goods.missing()` names them.
 
@@ -504,7 +508,7 @@ solid.moveTo(place);  solid.move('flap_front', angle);  solid.highlight(true);  
 
 **Materials of packages** have the numbers 190 to 199. On a label, gloss from `coat` is blurred and weak; a small share of `metal` without `coat` mirrors the bright room and gives the line of light on a tin; `sheen` says how strong. Matt paper has neither. Bare tin (`tinplate`) is one third metal, because pure metal deep in a shelf mirrors only its dark corner.
 
-**Tags** (`tags.ts`) have a print per product, price and face in one texture array, drawn when it is needed. The lower third of the paper beside the name is free for the yellow sticker of C09. Reserved empty slots show a card with the name.
+**Tags** (`tags.ts`) have a print per product in one texture array, drawn when price or face change: on the left a field in the colour of what people think (bargain leaf, fair sand, dear tomato) with a face and the word, beside it the price and the name (`tagprint.ts`). Each notch of the wheel turns the tag once, faster the more are due, and the numerals roll by themselves meanwhile; `notches.ts` tells picture and sound how many notches a change was. The lower third beside the name is free for the yellow sticker of C09. Reserved empty slots show a card with the name.
 
 **Memory**: a label takes 0.7 MB, a tag 0.13 MB. Layers of tags nobody shows are used again, labels stay. A product takes two, one for its cartons. The stage `house` has 112 of them (54 products) and needs 217 of the 260 MB in 7.11, and 22 more for the close labels: from about 80 products in one shop on, labels have to be compressed or given back.
 
@@ -633,6 +637,7 @@ Building the house anew takes 40 to 60 ms of script for shop and back room, with
 | `move`, `camera` | feet at the rate of pictures against `derived.walkFloor`, the crowd as soft obstacles; eyes, knees, steps. One count of steps drives the camera and what is heard |
 | `interact` | ray, aim, the two registries, and what a press does |
 | `things`, `verbs`, `carry` | everything the rules offer today, one file for each kind |
+| `stock` | stocking: pouring, facing up, the tray, what the prompt says of a slot, where there is room, and what one feels of it |
 
 **A thing** is a kind of target: where its boxes are, what the prompt says about it, how its outline is drawn. **A verb** is one button on one kind of thing. A feature brings both in a file of its own, and nobody else has to be touched:
 
@@ -693,8 +698,8 @@ press({ view, player }, { slot }) {
 | Action | `target` | also | Moments in ms |
 |---|---|---|---|
 | `take`, `put`, `store` | `put`, `store`: where the carton comes to stand | | grips 80; lands 130; lands 240 |
-| `open`, `flatten` | none: the carton in the hands. Otherwise the middle of its top | `size` | grips 50, tears 100; hits 200 |
-| `pour`, `sweep` | the unit on the board, one call for each | `product, inCarton, later` | grips 83, lands 283; grips 120, lands 340 |
+| `open`, `flatten` | none: the carton in the hands. Otherwise the middle of its top | `size` | grips 50, tears 100; hits 100 |
+| `pour`, `sweep` | the unit on the board, one call for each | `product, inCarton, later` | grips 50, lands 200; grips 120, lands 340 |
 | `drop` | the middle of the outermost card where it will stand, `heading` to where it looks | | lands 380 |
 | `face` | front edge of the board, middle of the row | `size.h`: how tall the goods are | grips 90 |
 | `price` | middle of the tag, on its paper | `size, way` | grips 70 |
@@ -719,7 +724,7 @@ A `target` is a point of the world with the heading of the thing there. It is a 
 
 **Who decides the moment of touching: the clock, never the picture of the hand.** `timing.ts` says how many milliseconds after the call something is touched, and the hand is there by then, however far it had to come. So sound, goods and hand agree without asking each other:
 
-- At the shelf and with cartons the goods go by themselves, by the numbers of `render/goods/pace.ts`, which the sounds read too. The hand rides along with them: `MOMENTS.pour` is `DIPS` and `DIPS + LANDS`, `pick` is `REACHES`, `put` is `PUT`. Change such a number in `pace.ts` and its twin in `timing.ts`; `tests/hands` fails if they part.
+- At the shelf and with cartons the goods go by themselves, by the numbers of `render/goods/pace.ts`, which the sounds read too. The hand rides along with them: `MOMENTS.pour` is `CATCHES` and `POURS`, `pick` is `REACHES`, `put` is `PUT`. Change such a number in `pace.ts` and its twin in `timing.ts`; `tests/hands` fails if they part.
 - Everywhere else `MOMENTS` is the clock. Plan the sound with it at the press (`secondsTo('scan', 'reads')`), or do what has to happen in `at`:
 
 ```ts
@@ -813,6 +818,28 @@ written.paint('tomato');  written.remove();
 - **The sea** is drawn by the sky (`sky/sea.ts`), not by a mesh: nothing ends at the horizon.
 - **Costs.** 60,000 triangles and 12 draw calls at most for the eye (`tests/render/street.test.mjs` counts five views); 7.11 has the limits for all passes. The sun gets one mesh of bare points for each side of the street, and reflections leave out what is far off (`isTooFarToMirror`). It is close to that: whoever adds something takes something away. `isHidden(part, eye)` leaves out what the house covers anyway.
 - **Heard** in `audio/map/street.ts`: harbour, ship and school from their directions, our lamp when one stands under it.
+
+### 7.16 Dust and scraps
+
+`src/render/fx` draws all dust, scraps of paper and bits of cardboard in the shop, for whoever stirs something up. It is `ctx.view.fx` once the module `fx` has loaded (`?.` everywhere: review stages and tests have none). One call when it happens, and nothing afterwards:
+
+```ts
+view.fx?.puff({ x, y, z });                                              // a small cloud: swells, stands still, is gone in 0.75 s
+view.fx?.puff(edge, { out: { x: sin * 0.5, y: 0.04, z: cos * 0.5 },      // pushed out of a shelf, along 0.4 m of its edge
+  wide: 0.2, count: 3, size: 0.05, strength: 0.3, lasts: 0.55 });
+view.fx?.puff(broom, { ink: 'clay', size: 0.3, count: 4, wide: 0.3 });   // sweeping
+view.fx?.scraps(edge, { of: 'paper', count: 3, floor: 0 });              // a till roll is torn: paper sails
+view.fx?.scraps(box, { of: 'card', count: 5, out, floor: y });           // cardboard flies, tumbles and lies
+```
+
+- `at` is where it comes from, `out` how fast it is pushed away in metres per second. The air stops it at once, so it gets a tenth of that far. Without `out` it swells on the spot. `wide` goes to both sides of `out`, level.
+- `ink` is one of the palette: `oat` for dust and `sand` for cardboard unless given. Dust of a colour close to the ground is not seen; take a paler one. It is lit where it is, like everything else.
+- `floor` is the height on which scraps come to lie. Without it they are gone before they land.
+- **Few and large.** Three clouds of 16 cm say more than thirty small ones. Something that happens many times a minute gets a `strength` below 0.4, and nothing gets a cloud that hides what the hands are doing.
+- Do it when it is seen and heard, not at the press: `src/game/stock/feel.ts` keeps a list of what is due.
+- All of it is one draw call, and none while the air is clear. There is room for 96 clouds and scraps at once (`count` tells); the oldest make room. A call writes its numbers once, after that only the time goes on in the shader. Not in mirrors, no shadow, over glass and hands.
+- With `lessMotion` a puff is one cloud that stands still, and there are no scraps.
+- Chance has its own row of dice here and never touches that of the simulation.
 
 ## 8. Files the page may use
 

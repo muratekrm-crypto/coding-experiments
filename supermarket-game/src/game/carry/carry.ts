@@ -6,7 +6,7 @@
 import { Euler, Matrix4, Quaternion, Vector3 } from 'three';
 import type { Ctx } from '../../app';
 import { turnBetween } from '../../shared/heading';
-import { insideOf, roomIn } from '../../sim/state/shop';
+import { insideOf } from '../../sim/state/shop';
 import { carriedBy } from '../../sim/systems/cartons';
 import type { ReasonCode } from '../../sim/types';
 import { follow, part, type Spring } from '../camera/spring';
@@ -46,6 +46,8 @@ export interface Carry {
 /** For whoever moves the player. */
 export interface CarryParts extends Carry {
   readonly wound: number | null;
+  /** How heavy it is, from 0 to 1. Cardboard and empty hands are nothing. */
+  readonly load: number;
   /** Something comes into the hands from there; the carton they have just set down from wherever it is by now. */
   receive(from: Held, carton?: number): void;
   /** That carton is on its way out of the hands to there, for so many seconds. The goods show it. */
@@ -62,6 +64,8 @@ export interface Hands {
   heading: number;
   pitch: number;
   bob: number;
+  /** Metres per second on foot. */
+  speed: number;
 }
 
 /** Seconds a carton still stands there after the press: hands have to be at it first. */
@@ -79,17 +83,26 @@ const ARMS = { least: 0.24, most: 0.76 };
 const PULLED = 0.3;
 /** Nearer to the body it does not come, however close the shelf is. */
 const LEAST = 0.2;
-/** Part of a turn by which it lags behind, the most of it, and how soon it is there again, per second. */
-const LAG = 0.45;
-const MOST = 0.15;
-const CATCHES_UP = 15;
+/** Part of a turn by which it lags behind, the most of it, and how soon it is there again, per second: nothing at all, and a full carton of jars. */
+const LAG = { light: 0.2, heavy: 0.6 };
+const MOST = 0.18;
+const CATCHES_UP = { light: 21, heavy: 11 };
 /** Seconds into the hands for something light; heavy things take longer. */
-const COMES = 0.2;
-const HEAVY = 0.07;
+const COMES = 0.17;
+const HEAVY = 0.14;
 /** While one pours: metres ahead and up, and radians. */
 const LEANS = { ahead: 0.05, up: 0.025, pitch: -0.17 };
-/** A heavy one gives way in the hands when it arrives: metres per second downwards. */
-const SAGS = 0.75;
+/**
+ * What it does in the hands when it arrives, in metres per second: a heavy one gives way and comes back slowly, a light one
+ * comes up higher than one wanted.
+ */
+const SAGS = { light: 0.22, heavy: -0.95 };
+const RIGHTS_ITSELF = { light: 17, heavy: 10 };
+/** Metres by which the arms hang lower under it; and more in the first step, for each metre per second one gets faster. */
+const HANGS = { light: 0, heavy: 0.075 };
+const DRAGS = { light: 0, heavy: 0.17 };
+/** How much the knees feel of it when it arrives. */
+const KNEES = 0.7;
 /**
  * Flat cardboard under the left arm: out of the picture until one looks down. Its lower edge stands away from the hip, so
  * that one then sees the print and not only a line.
@@ -109,6 +122,7 @@ const smooth = (from: number, to: number, value: number) => {
   const share = Math.min(1, Math.max(0, (value - from) / (to - from)));
   return share * share * (3 - 2 * share);
 };
+const by = (weight: number, { light, heavy }: { light: number; heavy: number }) => light + (heavy - light) * weight;
 /** How the goods let it down: src/render/goods/cartons.ts. */
 const SETS = 0.05;
 const contact: Contact = { distance: 0, nx: 0, nz: 0, isSeam: false };
@@ -131,20 +145,24 @@ export function createCarry(ctx: Ctx): CarryParts {
   const sag: Spring = { at: 0, speed: 0 };
   let isHolding = false;
   let isLanding = false;
-  let last: Hands = { eye: now, heading: 0, pitch: 0, bob: 0 };
+  let last: Hands = { eye: now, heading: 0, pitch: 0, bob: 0, speed: 0 };
+  let lastSpeed = 0;
 
   let target: Held = now;
 
   /** Where the hands hold it in this picture. */
-  function atRest({ eye, heading, pitch, bob }: Hands, dt: number): Held {
+  function atRest({ eye, heading, pitch, bob, speed }: Hands, dt: number): Held {
     const { state, derived } = ctx.sim;
     const carton = carriedBy(state, 0);
-    if (lastHeading !== null) swing.at = Math.max(-MOST, Math.min(MOST, swing.at - turnBetween(lastHeading, heading) * LAG));
+    const weight = carton ? weightOf(carton) : 0.3;
+    if (lastHeading !== null) swing.at = Math.max(-MOST, Math.min(MOST, swing.at - turnBetween(lastHeading, heading) * by(weight, LAG)));
     lastHeading = heading;
-    follow(swing, 0, CATCHES_UP, dt);
+    follow(swing, 0, by(weight, CATCHES_UP), dt);
     drawn += ((wound ?? 0) - drawn) * part(16, dt);
     leant += ((isLeaning ? 1 : 0) - leant) * part(isLeaning ? 13 : 9, dt);
-    follow(sag, 0, 13, dt);
+    if (!movement) sag.speed -= Math.max(0, speed - lastSpeed) * by(weight, DRAGS);
+    lastSpeed = speed;
+    follow(sag, 0, by(weight, RIGHTS_ITSELF), dt);
 
     const [sin, cos] = [Math.sin(heading), Math.cos(heading)];
     if (!carton) {
@@ -152,7 +170,6 @@ export function createCarry(ctx: Ctx): CarryParts {
       return { x: eye.x + sin * far + cos * left, y: eye.y - down - bob * 0.5, z: eye.z + cos * far - sin * left, heading: heading + swing.at + Math.PI / 2, pitch: upright, roll: 0 };
     }
     const { d, h } = insideOf(carton);
-    const weight = weightOf(carton, roomIn(carton));
     // Before a shelf the arms are pulled in.
     let room = AHEAD;
     for (const solid of solidsNear(derived.walkFloor, eye.x, eye.z)) {
@@ -172,7 +189,7 @@ export function createCarry(ctx: Ctx): CarryParts {
     const top = Math.min(ARMS.most, Math.max(ARMS.least, Math.tan(below) * edge));
     return {
       x: eye.x + sin * far, z: eye.z + cos * far,
-      y: eye.y - top - h - 0.03 * weight + 0.16 * up - bob * 0.6 + 0.05 * drawn + LEANS.up * leant + sag.at,
+      y: eye.y - top - h - by(weight, HANGS) + 0.16 * up - bob * 0.6 + 0.05 * drawn + LEANS.up * leant + sag.at,
       // Its front, with the label, looks at who carries it.
       heading: heading + Math.PI + swing.at, pitch: 0.1 * up - 0.12 * drawn + LEANS.pitch * leant, roll: swing.at * 0.25,
     };
@@ -207,7 +224,11 @@ export function createCarry(ctx: Ctx): CarryParts {
     movement = null;
     if (!land) {
       const carton = carriedBy(ctx.sim.state, 0);
-      if (carton) sag.speed = -SAGS * weightOf(carton, roomIn(carton));
+      if (carton) {
+        const weight = weightOf(carton);
+        sag.speed = by(weight, SAGS);
+        ctx.player.dip(KNEES * weight * weight);
+      }
       return rest;
     }
     isLanding = true;
@@ -224,6 +245,10 @@ export function createCarry(ctx: Ctx): CarryParts {
     },
     get wound() {
       return wound;
+    },
+    get load() {
+      const carton = carriedBy(ctx.sim.state, 0);
+      return carton ? weightOf(carton) : 0;
     },
     get isBusy() {
       return movement?.land !== undefined;
@@ -254,7 +279,7 @@ export function createCarry(ctx: Ctx): CarryParts {
     },
     receive(from, id) {
       const carton = carriedBy(ctx.sim.state, 0);
-      const seconds = COMES + HEAVY * (carton ? weightOf(carton, roomIn(carton)) : 0);
+      const seconds = COMES + HEAVY * (carton ? weightOf(carton) : 0);
       // Before it stands the hands are still at it, so nobody waits for them.
       const isThere = !leaving || leaving.carton !== id || leaving.passed >= leaving.seconds;
       movement = { kind: 'in', other: leaving && !isThere ? onItsWay(leaving) : { ...from }, seconds, passed: isThere ? -WAITS : 0 };
@@ -266,7 +291,7 @@ export function createCarry(ctx: Ctx): CarryParts {
     reset() {
       leaving = null;
       [movement, spot, wound, lastHeading, drawn, leant, isHolding] = [null, null, null, null, 0, 0, false];
-      [swing.at, swing.speed, sag.at, sag.speed, ahead] = [0, 0, 0, 0, AHEAD];
+      [swing.at, swing.speed, sag.at, sag.speed, lastSpeed, ahead] = [0, 0, 0, 0, 0, AHEAD];
     },
     aimAt(next) {
       spot = next;

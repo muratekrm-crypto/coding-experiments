@@ -1,5 +1,6 @@
 /** Where a carton would come to stand: where one looks, or the nearest place beside it where it can. */
 import type { Point } from '../../shared/grid';
+import { kilogramsOf } from '../../data/weights';
 import { turnBetween } from '../../shared/heading';
 import type { Carton } from '../../sim/state/shop';
 import { landingOf } from '../../sim/systems/cartons';
@@ -56,8 +57,10 @@ export function findSpot(state: WorldState, carton: Carton, wish: Wish, eye: Spo
   return why ?? 'no_support';
 }
 
-/** 0 to 1: how heavy a carton is, a full one of tins being 1. */
-export function weightOf({ count, kind }: Carton, room: number): number {
-  return (kind === 'tray' ? 0.1 : 0.15) + 0.85 * Math.min(1, count / Math.max(1, room));
-}
+/** Kilograms of cardboard, and of a full carton of jars. */
+const CARDBOARD = 0.4;
+const HEAVY = 8;
+
+/** 0 to 1: how heavy a carton or tray is. A full carton of jars is 1, of tins 0.75, of crisps 0.2. */
+export const weightOf = ({ count, product }: Pick<Carton, 'count' | 'product'>): number => Math.min(1, (CARDBOARD + count * kilogramsOf(product)) / HEAVY);
 

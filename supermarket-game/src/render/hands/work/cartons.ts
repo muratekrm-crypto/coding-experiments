@@ -2,7 +2,7 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { cartonPacking, trayPacking } from '../../../data/fitting';
 import { LEANS, onArm, tossed } from '../../goods/cards';
-import { DIPS, FOLD, LANDS, POUR_PER_SECOND, PUT, REACHES, STORE, TAKE, TUCK } from '../../goods/pace';
+import { apart, CATCHES, flatAt, FOLD, POURS, PUT, REACHES, STORE, TAKE, TUCK } from '../../goods/pace';
 import { BEFORE, copyPose, createPose, flyIn, flyOut, overEdges, poseOf, standAt, within, type Pose } from '../../goods/pose';
 import { handOn } from '../grab';
 import type { Goal, Step } from '../limb';
@@ -112,8 +112,8 @@ const BACK = 0.2;
 const STAYS = 0.03;
 /** Metres from the edge of the carton up to a wrist that reaches in. */
 const OVER = 0.02;
-/** Seconds after which no more packages will come: they come twelve times a second. */
-const ENOUGH = 1.6 / POUR_PER_SECOND;
+/** So much longer than it takes from one package to the next, and no more will come. */
+const ENOUGH = 1.4;
 
 /** One package on its way, as src/render/goods shows it. */
 interface Flight {
@@ -189,9 +189,9 @@ function stream(tools: Tools, order: Order, isOut: boolean): ReturnType<Maker> {
   function add({ target, inCarton = 0, later = 0 }: Order): Flight {
     spot.aim(target);
     const { x, y, z } = spot.at;
-    const leaves = now + later + (isOut ? DIPS : REACHES);
+    const leaves = now + later + (isOut ? 0 : REACHES);
     const deep = target && typeof target !== 'function' ? (target.deep ?? 0) : 0;
-    const flight = { leaves, lands: leaves + (isOut ? LANDS : TAKE), inCarton, deep, onBoard: standAt(createPose(), x, y, z, Math.atan2(spot.out.x, spot.out.z)) };
+    const flight = { leaves, lands: leaves + (isOut ? POURS : TAKE), inCarton, deep, onBoard: standAt(createPose(), x, y, z, Math.atan2(spot.out.x, spot.out.z)) };
     flights.push(flight);
     told = now + later;
     return flight;
@@ -201,7 +201,7 @@ function stream(tools: Tools, order: Order, isOut: boolean): ReturnType<Maker> {
   function along(flight: Flight): Step {
     ride = flight;
     const began = now;
-    return { takes: Math.max(0.05, flight.leaves - now), shapes: Math.max(0.05, flight.leaves - now), aim: (goal, t) => goWith(goal, flight, began + t) };
+    return { takes: Math.max(CATCHES, flight.leaves - now), shapes: Math.max(CATCHES, flight.leaves - now), aim: (goal, t) => goWith(goal, flight, began + t) };
   }
 
   /** Open, to where the next one will leave. */
@@ -235,7 +235,7 @@ function stream(tools: Tools, order: Order, isOut: boolean): ReturnType<Maker> {
     frame(dt) {
       now += dt;
       const last = flights.at(-1) as Flight;
-      const isDone = now - told > ENOUGH;
+      const isDone = now - told > ENOUGH * apart(flights.length - 1);
       if (ride && now >= ride.lands + STAYS) {
         const had = ride;
         ride = null;
@@ -254,8 +254,7 @@ export const sweep: Maker = (tools, order) => stream(tools, order, false);
 
 /** How high the top of a carton is that is being folded, as src/render/goods/cards.ts folds it. */
 function topAfter(seconds: number, h: number): number {
-  const rest = 1 - Math.min(1, seconds / FOLD);
-  const low = h * (1 - 0.95 * (1 - rest * rest) ** 2);
+  const low = h * (1 - 0.95 * flatAt(seconds));
   return (h - low) * 0.3 + low;
 }
 
@@ -276,10 +275,11 @@ export const flatten: Maker = (tools, { target }) => {
     } else put(goal, spot, { socket: 'heel', at: [0.02, height - h, 0.02], fingers: [-0.42, 0.1 + tilt, -0.9], palm: [0, -1, 0], shape: STAMP });
   };
   const right: Step[] = [
-    { takes: hits * 0.45, lasts: hits * 0.45, aim: (goal, t) => heel(goal, topAfter(t, h) + 0.13, 0.35) },
-    { takes: hits * 0.55, lasts: hits * 0.55, hits: true, aim: (goal, t) => heel(goal, topAfter(t + hits * 0.45, h) + 0.002, 0.05) },
-    { takes: 0.05, lasts: FOLD - hits + 0.04, aim: (goal, t) => heel(goal, topAfter(t + hits, h), 0) },
-    { takes: 0.16, lasts: 0.07, aim: (goal) => heel(goal, h * 0.36 + 0.07, 0.2) },
+    { takes: hits * 0.62, lasts: hits * 0.62, aim: (goal, t) => heel(goal, topAfter(t, h) + 0.11, 0.35) },
+    { takes: hits * 0.38, lasts: hits * 0.38, hits: true, aim: (goal, t) => heel(goal, topAfter(t + hits * 0.62, h) + 0.002, 0.05) },
+    { takes: 0.03, lasts: FOLD - hits + 0.03, aim: (goal, t) => heel(goal, topAfter(t + hits, h), 0) },
+    // And with the same swing it pushes the card under the arm.
+    { takes: 0.12, lasts: 0.08, aim: (goal) => heel(goal, h * 0.36 + 0.05, 0.2) },
   ];
   if (!isHeld) return { steps: { right } };
   const left: Step[] = [

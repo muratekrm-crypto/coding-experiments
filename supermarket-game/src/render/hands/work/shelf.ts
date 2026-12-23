@@ -65,11 +65,13 @@ export const price: Maker = (tools, order) => {
     aim(goal) {
       // There and back for every step.
       const flick = Math.sin(Math.PI * shown);
+      const on = Math.min(1, Math.abs(flick) * 1.6);
       const bend = 0.5 * flick;
-      // From below at its corner, so that one sees the number.
+      // At its lower right corner and from below, and off it between two turns: one wants to see the number.
+      const off = 1 - on;
       put(goal, spot, {
-        socket: 'pinch', at: [w / 2 + 0.002, -h / 2 + 0.002 + 0.01 * Math.abs(flick), 0.004 + 0.008 * Math.abs(flick)],
-        fingers: [-0.5 + bend * 0.4, 0.8, -0.4 + bend * 0.5], palm: [-0.8, -0.5 + bend * 0.4, 0.15 - bend * 0.6], shape: CORNER, depth: DEPTH,
+        socket: 'pinch', at: [w / 2 + 0.036 + 0.01 * off, -h / 2 - 0.004 - 0.016 * off, 0.006 + 0.012 * off],
+        fingers: [-0.34 + bend * 0.2, 0.52, -0.78 + bend * 0.3], palm: [-0.3, -0.78 + bend * 0.4, -0.5 - bend * 0.4], shape: CORNER, depth: DEPTH,
       });
     },
   };
