@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { setupFor } from '../../src/app/content.ts'
 import { fresh } from '../../src/app/game.ts'
-import { act, newRun } from '../../src/core/index.ts'
-import { hud, next, open, playOn } from './kit.ts'
+import { act, newWeek } from '../../src/core/index.ts'
+import { hud, next, open, playOn, setupFor } from './kit.ts'
 
 const nowhere = () => undefined
 
@@ -10,7 +9,7 @@ describe('the game', () => {
   it('is the same run from the same setup and actions', () => {
     const { game } = open(nowhere)
     playOn(game, 80)
-    const run = newRun(game.setup)
+    const run = newWeek(game.setup)
     for (const action of game.actions) act(run, action)
     expect(game.run).toEqual(run)
   })
@@ -31,11 +30,13 @@ describe('the game', () => {
     const leave = game.attach(scene)
     const start = game.run
     playOn(game, 2)
-    expect(log).toEqual(['hurry', 'show nobody', 'hurry', 'play 1', 'hurry', 'play 2'])
+    expect(log).toEqual(['hurry', 'show morning', 'hurry', 'play 1', 'hurry', 'play 2'])
     expect(scene.turns[0]!.before).toBe(start)
     expect(scene.turns[1]!.before).toBe(scene.turns[0]!.after)
     expect(scene.turns[1]!.after).toBe(game.run)
-    expect(scene.turns[0]!.events[0]).toMatchObject({ e: 'enter' })
+    expect(scene.turns[0]!.events[0]).toMatchObject({ e: 'door' })
+    expect(scene.turns[1]!.events.map(({ e }) => e)).toContain('enter')
+    expect(scene.turns[1]!.said.map(({ occasion }) => occasion)).toContain('enter')
     leave()
     playOn(game, 1)
     expect(log).toHaveLength(6)
@@ -97,6 +98,9 @@ describe('the game', () => {
 
   it('gives the same week for the same seed', () => {
     expect(fresh(setupFor(5))).toEqual(fresh(setupFor(5)))
-    expect(setupFor(5).queue).not.toEqual(setupFor(6).queue)
+    const [five, six] = [5, 6].map((seed) => open(nowhere, seed).game)
+    playOn(five!, 1)
+    playOn(six!, 1)
+    expect(five!.run.week!.door).not.toEqual(six!.run.week!.door)
   })
 })

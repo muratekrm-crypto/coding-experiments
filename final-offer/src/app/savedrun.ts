@@ -1,9 +1,9 @@
-import { legal, type Action, type RunSetup, type RunState } from '../core/index.ts'
+import { legal, type Action, type RunState, type WeekSetup } from '../core/index.ts'
 import type { Kind } from './document.ts'
 
 /** A run as it is kept. `state` is where it stands; setup and actions tell how it came there. */
 export interface SavedRun {
-  setup: RunSetup
+  setup: WeekSetup
   actions: Action[]
   state: RunState
 }
@@ -17,7 +17,7 @@ export const savedRun: Kind<SavedRun> = {
     const { setup, actions, state } = saved
     // Asking for the next moves walks through tricks, customer and rules: if something is unknown here, it throws.
     const goesOn = state.phase === 'end' || legal(state).length > 0
-    if (!goesOn || !Array.isArray(setup.deck) || !Array.isArray(actions)) throw new Error('not a run')
+    if (!goesOn || !Array.isArray(setup.themes) || !Array.isArray(actions)) throw new Error('not a run')
     return saved
   },
 }

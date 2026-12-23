@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { act, newRun } from '../../src/core/index.ts'
+import { act, newWeek } from '../../src/core/index.ts'
 import { click, look, openPage, perform, reload } from '../../tools/page.mjs'
 import { planFor } from '../../tools/plan.mjs'
 
@@ -43,7 +43,7 @@ describe('a haggle by mouse and keys', () => {
     await playOn(page, actions.slice(2 * third))
 
     const { actions: done, state, shown } = await look(page)
-    const run = newRun(setup)
+    const run = newWeek(setup)
     for (const action of done) act(run, action)
     expect(state).toEqual(plain(run))
     expect(state).toEqual(plain(steps[end].state))

@@ -1,11 +1,28 @@
 import type { Action, GameEvent, RunState } from '../core/index.ts'
 
+/** A line, and where it belongs. */
+export interface Said {
+  /** The event it hangs on: its place in the list of events of this action. */
+  at: number
+  who: 'keeper' | 'customer' | 'regular' | 'landlord' | 'street'
+  /** Which stool, for a regular; −1 for everybody else. */
+  stool: number
+  /** `trick:special`, `shout`, `cust:looker`, `landlord`, `street`. */
+  speaker: string
+  occasion: string
+  text: string
+  /** Seconds it wants to stay. */
+  stay: number
+}
+
 /** What one action did, as facts in order. */
 export interface Told {
   /** Its number in the run, from 1. */
   n: number
   action: Action
   events: readonly GameEvent[]
+  /** Who says what about it, in the order in which it is heard. */
+  said: readonly Said[]
 }
 
 /** The same, fresh from the table. Neither state changes any more. */

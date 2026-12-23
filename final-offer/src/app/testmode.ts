@@ -1,4 +1,4 @@
-import type { Action, RunSetup, RunState } from '../core/index.ts'
+import type { Action, RunState, WeekSetup } from '../core/index.ts'
 import type { Engine, Params, ThingRect } from '../view/engine/index.ts'
 import type { Shown, Told } from '../view/game.ts'
 import type { Drawer } from './document.ts'
@@ -10,13 +10,13 @@ import { savedRun, type SavedRun } from './savedrun.ts'
 export interface TestMode {
   readonly version: string
   state(): RunState
-  setup(): RunSetup
+  setup(): WeekSetup
   actions(): readonly Action[]
   legal(): Action[]
   /** Throws if it is not legal. */
   act(action: Action): void
   /** A seed, or a setup of one's own. */
-  newRun(setup: number | RunSetup): void
+  newRun(setup: number | WeekSetup): void
   save(): string
   load(json: string): void
   speed(factor: number): void

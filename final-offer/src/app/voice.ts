@@ -2,6 +2,7 @@ import { lines as spoken } from '../content/index.ts'
 import type { Lines } from '../content/types.ts'
 import { memoryOf } from '../core/index.ts'
 import type { GameEvent, RunState, Sale } from '../core/index.ts'
+import type { Said } from '../view/game.ts'
 import { customerCues, enterCue } from './voice/customer.ts'
 import type { Met } from './voice/customer.ts'
 import { keeperCue, tellFlip } from './voice/keeper.ts'
@@ -16,21 +17,7 @@ import type { Cue, Scene } from './voice/scene.ts'
 export { newVoice } from './voice/memory.ts'
 export type { VoiceMemory } from './voice/memory.ts'
 export type { Met } from './voice/customer.ts'
-
-/** A line, and where it belongs. */
-export interface Said {
-  /** The event it hangs on: its place in the list of events of this action. */
-  at: number
-  who: 'keeper' | 'customer' | 'regular' | 'landlord' | 'street'
-  /** Which stool, for a regular; −1 for everybody else. */
-  stool: number
-  /** `trick:special`, `shout`, `cust:looker`, `landlord`, `street`. */
-  speaker: string
-  occasion: string
-  text: string
-  /** Seconds it wants to stay. */
-  stay: number
-}
+export type { Said } from '../view/game.ts'
 
 /** After so many speaking actions in a row only what matters is said. */
 const BREATH = 3

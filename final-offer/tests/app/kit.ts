@@ -1,12 +1,15 @@
-import { fillShop, setupFor } from '../../src/app/content.ts'
+import * as shop from '../../src/app/content.ts'
 import { createDrawer } from '../../src/app/document.ts'
 import { createGame, type Controller } from '../../src/app/game.ts'
 import { savedRun } from '../../src/app/savedrun.ts'
 import { createStore, type Trouble } from '../../src/app/store.ts'
-import type { Action } from '../../src/core/index.ts'
+import type { Action, WeekSetup } from '../../src/core/index.ts'
 import type { Hud, Turn } from '../../src/view/game.ts'
 
-fillShop()
+shop.fillShop()
+
+/** Four days, so that there is enough to do. */
+export const setupFor = (seed: number): WeekSetup => ({ ...shop.setupFor(seed), days: 4 })
 
 /** A browser's storage: with room for so many characters, or none at all. */
 export function storage(room = Infinity): Storage & { all: Map<string, string> } {
@@ -37,7 +40,7 @@ const runDrawer = (from: () => Storage | undefined, troubles: Trouble[]) =>
   createDrawer(createStore(from, (trouble) => troubles.push(trouble)), savedRun)
 
 /** Opens the page: the run of this storage, or a new one. The seed is one whose week lasts for eighty actions. */
-export function open(from: () => Storage | undefined, seed = 382, kept: unknown[] = []): Page {
+export function open(from: () => Storage | undefined, seed = 101, kept: unknown[] = []): Page {
   const troubles: Trouble[] = []
   const errors: string[] = []
   const drawer = runDrawer(from, troubles)
@@ -60,7 +63,7 @@ export function hud(log: string[]): Hud & { turns: Turn[] } {
   const turns: Turn[] = []
   return {
     turns, idle: true,
-    show: (run) => void log.push(`show ${run.haggle?.cust ?? 'nobody'}`),
+    show: (run) => void log.push(`show ${run.phase}`),
     play(turn) {
       turns.push(turn)
       log.push(`play ${turn.n}`)

@@ -1,17 +1,18 @@
-import { act, clone, legal, newRun, type Action, type GameEvent, type RunSetup, type RunState } from '../core/index.ts'
+import { act, clone, legal, newWeek, type Action, type GameEvent, type RunState, type WeekSetup } from '../core/index.ts'
 import type { Game, Hud, Told, Turn } from '../view/game.ts'
 import type { Drawer } from './document.ts'
 import type { SavedRun } from './savedrun.ts'
+import { listen as speak, newVoice, type VoiceMemory } from './voice.ts'
 
 export type Listener = (turn: Turn) => void
 
 /** The game as the app sees it: it also starts, loads and saves runs. */
 export interface Controller extends Game {
-  readonly setup: RunSetup
+  readonly setup: WeekSetup
   readonly actions: readonly Action[]
-  start(setup: RunSetup): void
+  start(setup: WeekSetup): void
   load(saved: SavedRun): void
-  /** For spoken lines, teaching and the profile: hears every turn, before the scenes do. */
+  /** For teaching and the profile: hears every turn, before the scenes do. */
   listen(listener: Listener): () => void
   /** Nothing is left to play in any scene. */
   readonly idle: boolean
@@ -22,25 +23,28 @@ export interface Controller extends Game {
 
 export interface GameOptions {
   drawer: Pick<Drawer<SavedRun>, 'write'>
-  setupFor(seed: number): RunSetup
+  setupFor(seed: number): WeekSetup
   /** A listener or a scene that breaks must not take the run with it. */
   report(error: unknown, where: string): void
 }
 
-export function createGame(first: SavedRun | RunSetup, { drawer, setupFor, report }: GameOptions): Controller {
+export function createGame(first: SavedRun | WeekSetup, { drawer, setupFor, report }: GameOptions): Controller {
   const huds = new Set<Hud>()
   const listeners = new Set<Listener>()
   const waiting: Turn[] = []
   let telling = false
-  let setup: RunSetup
+  let setup: WeekSetup
   let actions: Action[]
   let run: RunState
   let told: Told[]
+  let voice: VoiceMemory
 
   function put(saved: SavedRun): void {
     ({ setup, state: run } = saved)
     actions = [...saved.actions]
-    told = retell(saved)
+    const past = retell(saved)
+    told = past.told
+    voice = past.voice
   }
 
   function lay(saved: SavedRun): void {
@@ -48,6 +52,13 @@ export function createGame(first: SavedRun | RunSetup, { drawer, setupFor, repor
     waiting.length = 0
     save()
     for (const hud of huds) guard(() => show(hud), 'show')
+  }
+
+  /** What is said about it. A line that cannot be found is no reason to stop. */
+  function answer(events: readonly GameEvent[]): Told['said'] {
+    let said: Told['said'] = []
+    guard(() => { ({ said, memory: voice } = speak(events, run, voice, run.week?.memory[run.haggle?.cust ?? ''])) }, 'voice')
+    return said
   }
 
   const save = (): void => guard(() => drawer.write({ setup, actions, state: run }), 'save')
@@ -108,8 +119,9 @@ export function createGame(first: SavedRun | RunSetup, { drawer, setupFor, repor
       }
       run = after
       actions.push(action)
-      const turn: Turn = { n: actions.length, action, events, before, after }
-      told.push({ n: turn.n, action, events })
+      const said = answer(events)
+      const turn: Turn = { n: actions.length, action, events, said, before, after }
+      told.push({ n: turn.n, action, events, said })
       save()
       tell(turn)
       return true
@@ -132,7 +144,7 @@ export function createGame(first: SavedRun | RunSetup, { drawer, setupFor, repor
   return game
 }
 
-export const fresh = (setup: RunSetup): SavedRun => ({ setup, actions: [], state: newRun(setup) })
+export const fresh = (setup: WeekSetup): SavedRun => ({ setup, actions: [], state: newWeek(setup) })
 
 /** Short enough to be told to a friend. */
 export const newSeed = (): number => Math.floor(Math.random() * 1e6)
@@ -143,16 +155,20 @@ const isIllegal = (error: unknown): boolean => error instanceof Error && error.m
  * What happened before, from playing it again. When the rules have changed since then, the old actions lead somewhere else:
  * the run goes on from where it stands, only its past is gone.
  */
-export function retell({ setup, actions, state }: SavedRun): Told[] {
+export function retell({ setup, actions, state }: SavedRun): { told: Told[]; voice: VoiceMemory } {
+  const nothing = { told: [], voice: newVoice(setup.seed) }
   try {
-    const run = newRun(setup)
+    const run = newWeek(setup)
+    let { voice } = nothing
     const told = actions.map((action, i): Told => {
       const events: GameEvent[] = []
       act(run, action, (event) => void events.push(event))
-      return { n: i + 1, action, events }
+      const { said, memory } = speak(events, run, voice, setup.memory?.[run.haggle?.cust ?? ''])
+      voice = memory
+      return { n: i + 1, action, events, said }
     })
-    return JSON.stringify(run) === JSON.stringify(state) ? told : []
+    return JSON.stringify(run) === JSON.stringify(state) ? { told, voice } : nothing
   } catch {
-    return []
+    return nothing
   }
 }
