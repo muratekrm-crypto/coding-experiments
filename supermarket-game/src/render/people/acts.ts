@@ -29,8 +29,9 @@ export interface Act {
   goes: number;
   /** When it is over. */
   ends: number;
-  /** Where a hand goes, in the room. */
+  /** Where a hand goes, in the room, and where the other things belong that it has with it. */
   target: Point | null;
+  others?: readonly Point[];
   /** What it is for: `take` closes the hand round something, `give` lets go of it. */
   hand: 'take' | 'give' | null;
   /** The moment the hand is at its place. */
@@ -126,7 +127,7 @@ export class Acts {
       case 'reach':
         return target ? this.reach(start, long, target, 'take', now, s) : null;
       case 'put':
-        if (target) return this.reach(start, long, target, 'give', now, s);
+        if (target) return Object.assign(this.reach(start, long, target, 'give', now, s), { others: gesture.others });
         return s.hasBasket ? this.stow(start, long, now, s) : null;
       case 'pay':
         return this.pay(start, long, target, now, s);

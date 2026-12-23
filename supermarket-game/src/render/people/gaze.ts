@@ -6,7 +6,7 @@ import { headingTo, turnBetween } from '../../shared/heading';
 import type { Body } from '../../sim/state/people';
 import { chance, type Manner } from './manner';
 import type { Point } from './acts';
-import type { Thing } from './things';
+import type { Counter, Thing } from './things';
 
 /** Everybody else, as far as eyes care. The player has the number 0. */
 export interface Somebody {
@@ -25,6 +25,8 @@ export interface Surroundings {
   slotAt(id: string): Point | null;
   /** The unit that stands at a point, or null if none is known there. */
   thingAt(at: Point): Thing | null;
+  /** The counter where somebody unpacks who stands here, or null. */
+  counterAt(at: { x: number; z: number }): Counter | null;
   /** The slot the mind of this body is at. */
   gazeOf(id: number): string | null;
 }

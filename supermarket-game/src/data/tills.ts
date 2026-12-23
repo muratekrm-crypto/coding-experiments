@@ -26,6 +26,8 @@ export const tillRules = {
     stepsOut: 1.6,
     /** From the point for the customer, and from the head of the queue, for the next one. */
     customer: 0.45,
+    /** Metres per second: whoever is quicker does not unpack yet. */
+    still: 0.1,
   },
 
   /** Its length, width and speed are in specs/furniture, because its model needs them too. */
@@ -33,13 +35,28 @@ export const tillRules = {
     /** Between two things, and in front of and behind the divider. */
     gap: 0.015,
     divider: 0.04,
-    /** Metres from the scanner at which who is served lays goods down if there is room. The next one lays them down in front of them. */
-    laidAt: 0.4,
+    /** Metres from the scanner at which who is served lays goods down if there is room, and how much nearer to it than straight ahead the next one does. */
+    laidAt: 0.12,
+    nextAhead: 0.15,
   },
 
   customer: {
-    /** From one thing out of the basket to the next. */
+    /** From one thing out of the basket to the next, on average: they come by the handful. */
     secondsPerUnit: 0.4,
+    /** What goes onto the belt in one movement. */
+    handful: {
+      /** Up to three small things, two others, and one that is wider (metres) or bigger (litres) than this. A last small one comes along. */
+      small: { most: 3, height: 0.2, litres: 1.15 },
+      usual: { most: 2, width: 0.16, litres: 2.5 },
+      /**
+       * A movement to the belt and back takes as long as this many units on average, whether there is one in the hand or
+       * three, and after this part of it the hand is down.
+       */
+      lasts: 2,
+      down: 0.5,
+      /** Seconds from the sound of one to that of the next. */
+      apart: 0.15,
+    },
     /** From the total to the money on the tray. */
     secondsToPay: { round: 0.6, exact: 1.2, small: 2, card: 0.5 },
     /** How often somebody who pays in round notes adds coins so that the change comes out even. */

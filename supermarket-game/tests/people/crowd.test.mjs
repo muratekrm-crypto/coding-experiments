@@ -3,7 +3,7 @@ import { Matrix4, PerspectiveCamera, Scene, ShaderMaterial } from 'three';
 import { describe, expect, it } from 'vitest';
 import { createCrowd } from '../../src/render/people/crowd';
 import { floorAt } from '../../src/render/people/module';
-import { thingAt } from '../../src/render/people/things';
+import { counterAt, thingAt } from '../../src/render/people/things';
 import { createShapes } from '../../src/render/solids/shapes';
 import { startPreset } from '../../src/test/presets';
 import { kit, pack } from './troupe.mjs';
@@ -45,7 +45,7 @@ describe('the place where somebody is drawn', () => {
       eye.position.set(x, 1.6, where === 'in sight' ? z + 6 : z - 1.7);
       eye.updateMatrixWorld();
     };
-    const around = { tick: 0, others: [], slotAt: () => null, gazeOf: () => null, thingAt: () => null };
+    const around = { tick: 0, others: [], slotAt: () => null, gazeOf: () => null, thingAt: () => null, counterAt: () => null };
     let farthest = 0;
     const isNear = (metres) => {
       const { x, z } = crowd.actors.get(id).drawn;
@@ -73,7 +73,7 @@ describe('a world that goes on without pictures', () => {
     // From across the street: who is out of sight moves less often.
     eye.position.set(0, 1.6, 10);
     eye.updateMatrixWorld();
-    const around = { tick: 0, others: [], slotAt: () => null, gazeOf: () => null, thingAt: () => null };
+    const around = { tick: 0, others: [], slotAt: () => null, gazeOf: () => null, thingAt: () => null, counterAt: () => null };
     const go = () => {
       sim.tick();
       crowd.tick(sim.state.tick, Object.values(sim.state.bodies), sim.state.walking.walks, around);
@@ -101,7 +101,7 @@ describe('fifty people who come, take something and go within four minutes', () 
   const { state } = sim;
   for (const id of Object.keys(state.bodies)) delete state.bodies[id];
   const { there, view, crowd } = stage();
-  const around = { tick: 0, others: [], slotAt: () => null, gazeOf: () => null, thingAt: (at) => thingAt(state.shop, at) };
+  const around = { tick: 0, others: [], slotAt: () => null, gazeOf: () => null, thingAt: (at) => thingAt(state.shop, at), counterAt: (at) => counterAt(state, at) };
   const slots = Object.values(state.shop.furniture).flatMap((piece) => piece.slots.flatMap((row, level) => row.map((_, k) => `${piece.id}:${level}:${k}`)));
   const found = { most: 0, wrong: 0, broken: 0, away: 0, seen: 0, units: 0 };
   const leaves = new Map();

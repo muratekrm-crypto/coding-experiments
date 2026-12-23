@@ -52,6 +52,8 @@ export interface Gesture {
   duration: number | null;
   /** The point it is about: what is looked at, reached for, talked to. */
   target: { x: number; y: number; z: number } | null;
+  /** `put`: where the others go that are in the same hand. */
+  others?: { x: number; y: number; z: number }[];
 }
 
 export type GestureKind =

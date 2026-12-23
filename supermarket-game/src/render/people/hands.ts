@@ -4,15 +4,15 @@
  * too short for, shoulder, back and toes make up. Also keeps where the basket hangs. All of it on the puppet, after the feet.
  */
 import { Matrix4, Quaternion, Vector3 } from 'three';
-import type { Act } from './acts';
+import type { Act, Point } from './acts';
 import { BASKET, type Size } from './contents';
 import { heldLike, Load, type Item } from './load';
 import { soft, type Puppet } from './puppet';
-import { closedOn, gripOn, ORDINARY, type Thing } from './things';
+import { closedOn, gripOn, ORDINARY, type Counter, type Thing } from './things';
 
 /** One thing that the right hand does. */
 interface Errand {
-  kind: 'take' | 'give' | 'stow';
+  kind: 'take' | 'give' | 'stow' | 'pay';
   start: number;
   /** When it has the thing, or lets go of it. */
   at: number;
@@ -25,10 +25,17 @@ interface Errand {
   /** Metres under and over the grip that a hand has between two boards. */
   low: number;
   high: number;
-  /** What it gives lies in the basket still, and is taken out at `picks`. */
-  item: Item | null;
+  /** On a counter, with nothing above it: one leans over it. */
+  isOver: boolean;
+  /** What it gives lies in the basket still, and is taken out at `picks`: one thing, or a few side by side, each with the place where it goes. */
+  items: { item: Item; thing: Matrix4 }[];
   picks: number;
+  /** How far the hand was at the basket already when this began, 0 to 1. */
+  had: number;
 }
+
+/** Where the body is. */
+type Stand = Readonly<{ x: number; z: number; heading: number }>;
 
 /** A basket on its way from a stack or a counter to the arm, or back there. */
 interface Fetch {
@@ -51,6 +58,40 @@ const UP_BY = 0.02;
 /** Seconds that a hand still belongs to a thing after it has it, and in which it goes over to what comes next. */
 const STAYS = 0.2;
 const LEAVES = 0.24;
+/** Seconds in which coins go from the palm to the tray, at most, and metres over the tray at which they are let go. */
+const COINS = 0.55;
+const DROPS = 0.03;
+/** Metres: how high counters are. */
+const COUNTER = [0.6, 1.2] as const;
+/** Over a counter the hips go this many metres along, but no belly goes into the wood, and a back bends and turns this many radians; seconds until it does, and until it is up again. */
+const HIPS = 0.15;
+/** Whoever stands further than this from the wood leans on it: so much further. */
+const STANDS = { near: 0.28, more: 0.26 };
+const BELLY = 0.205;
+const BOWS = 1.1;
+const TURNS = 0.65;
+const DOWN = 0.26;
+/** So far to the side of straight ahead (radians) and away (metres) it can be, and how much less far when it is all the way to the side. Anything else is laid down nearer by. */
+const BESIDE = 1.45;
+const FAR = 1.05;
+const LESS = 0.42;
+const UP_AGAIN = 0.7;
+/** Over a counter the shoulder comes forward too, by so many radians. */
+const SHOULDER = 0.4;
+/** Metres before the edge of a counter from which on a hand is lifted, until it is over the top by this much; seconds in which somebody gets used to it. */
+const EDGE = { from: 0.2, to: 0.05, over: 0.03, tips: 0.006, soon: 0.2 };
+/** So much sooner than over the edge a hand is up. */
+const RISES = 1.8;
+/** Metres from the last joint of a finger to its tip. */
+const TIPS = 0.035;
+/** Metres that an elbow stays over it. */
+const ELBOW = 0.07;
+/** Metres between things in one hand, and how high they are lifted over what stands on a counter. */
+const BETWEEN = 0.004;
+const OVER_THINGS = 0.09;
+/** With more to unpack, the hand is back at the basket after so many seconds, and waits there no longer than this. */
+const RETURNS = 0.28;
+const WAITS = 0.9;
 /** Radians: how far shoulders turn and a back bends for a hand. */
 const TWISTS = 0.5;
 const LIFTS = 0.55;
@@ -69,6 +110,8 @@ const SWING = { quick: 6.4, calm: 0.3 };
 const OPEN = 0.1;
 /** Part of the time in which something is given that it takes to get it out of the basket. */
 const PICKS = 0.45;
+/** The same for a hand that is there already. */
+const PICKS_AGAIN = 0.15;
 
 export class Hands {
   readonly load = new Load();
@@ -79,7 +122,21 @@ export class Hands {
   private readonly errands: Errand[] = [];
   /** How far the hand is closed, and round what. */
   private shut = 0;
+  /** Somebody who lays one thing after the other on a counter stays bent over it; only the arm goes to and fro. */
+  private over = 0;
+  private readonly counter = new Vector3();
+  private pays = false;
+  private readonly stands = new Vector3();
   private closed = 0.5;
+  /** The counter in front of it, if it stands where one unpacks. */
+  private wood: Counter | null = null;
+  private isWoodThere = false;
+  private minds = 0;
+  private readonly lifted = { by: 0, at: 0 };
+  /** The basket stands there meanwhile: whether it should, how far it is on its way, and how far the left hand has gone from its handles to its rim. */
+  private readonly rest = { isWanted: false, part: 0, held: 0, place: new Matrix4(), rim: new Vector3() };
+  /** How far the hand is on its way back to the basket before anybody has said what comes next. */
+  private ready = 0;
   /** How the basket hangs from straight down, forwards and to the left, and how fast that changes. */
   private fetch: Fetch | null = null;
   private readonly swing = { ahead: 0, aside: 0, goesAhead: 0, goesAside: 0 };
@@ -88,6 +145,11 @@ export class Hands {
     this.errands.length = 0;
     this.fetch = null;
     this.shut = 0;
+    this.over = 0;
+    this.ready = 0;
+    this.wood = null;
+    this.minds = 0;
+    Object.assign(this.rest, { isWanted: false, part: 0, held: 0 });
     Object.assign(this.swing, { ahead: 0, aside: 0, goesAhead: 0, goesAside: 0 });
   }
 
@@ -101,6 +163,26 @@ export class Hands {
     this.fetch = { from: now, isBack, place: to };
   }
 
+  /** Stands at this counter, or at none. Whoever `unpacks` there puts the basket down on it, and takes it up again afterwards. */
+  standAt(counter: Counter | null, unpacks: boolean, x: number, z: number, heading: number): void {
+    const { rest } = this;
+    this.wood = counter ?? this.wood;
+    this.isWoodThere = counter !== null;
+    rest.isWanted = counter !== null && unpacks;
+    if (!counter || !rest.isWanted || rest.part > 0) return;
+    const { basket } = counter;
+    rest.place.makeRotationY(basket.turn).setPosition(basket.x, basket.y, basket.z);
+    // The left hand steadies it at the side of the rim that is nearest to it.
+    let nearest = Infinity;
+    for (const [px, pz] of [[BASKET.w / 2, 0], [-BASKET.w / 2, 0], [0, BASKET.d / 2], [0, -BASKET.d / 2]] as const) {
+      v1.set(px, BASKET.h, pz).applyMatrix4(rest.place);
+      const far = Math.hypot(v1.x - x - 0.3 * Math.sin(heading) - 0.2 * Math.cos(heading), v1.z - z - 0.3 * Math.cos(heading) + 0.2 * Math.sin(heading));
+      if (far >= nearest) continue;
+      nearest = far;
+      rest.rim.copy(v1);
+    }
+  }
+
   /** A basket that is put away is still to be seen for a moment. */
   puts(now: number): boolean {
     const { fetch } = this;
@@ -108,10 +190,11 @@ export class Hands {
   }
 
   /** The right hand goes for something. `thing` is what stands at the target; nobody knows of anything there: null. */
-  begin(act: Act, thing: Thing | null, heading: number): void {
-    const { target, hand, at, times: [start] } = act;
+  begin(act: Act, thing: Thing | null, { x: bodyX, z: bodyZ, heading }: Stand): void {
+    const { hand, at, times: [start] } = act;
+    let { target } = act;
     if (!hand) return;
-    const errand: Errand = { kind: hand, start: start as number, at, size: ORDINARY, thing: new Matrix4(), grip: new Vector3(), out: new Vector3(), low: 0, high: 0, item: null, picks: start as number };
+    const errand: Errand = { kind: hand, start: start as number, at, size: ORDINARY, thing: new Matrix4(), grip: new Vector3(), out: new Vector3(), low: 0, high: 0, isOver: false, items: [], picks: start as number, had: 0 };
     const { errands, load } = this;
     const held = load.in('right');
     if (errands.length > 2) errands.shift();
@@ -122,11 +205,30 @@ export class Hands {
       errands.push(errand);
       return;
     }
-    if (hand === 'give' && !held) {
-      errand.item = load.items.findLast(({ by, lying }) => by === 'basket' && lying) ?? null;
-      if (errand.item) errand.picks += (at - errand.picks) * PICKS;
+    if (act.name === 'pay') {
+      errand.kind = 'pay';
+      errand.isOver = true;
+      errand.picks = Math.max(start as number, at - COINS);
+      errand.grip.set(target.x, target.y + DROPS, target.z);
+      errand.out.set(-Math.sin(heading), 0, -Math.cos(heading));
+      errands.push(errand);
+      return;
     }
-    const { w, h, d } = held?.size ?? errand.item?.size ?? thing ?? ORDINARY;
+    // Shelves know all their places.
+    errand.isOver = hand === 'give' && !thing && target.y > COUNTER[0] && target.y < COUNTER[1];
+    if (errand.isOver && !held) {
+      this.unpack(errand, [target, ...(act.others ?? [])], bodyX, bodyZ, heading);
+      return;
+    }
+    if (hand === 'give' && !held) {
+      const item = load.items.findLast(({ by, lying }) => by === 'basket' && lying);
+      if (item) {
+        errand.items.push({ item, thing: errand.thing });
+        errand.picks += (at - errand.picks) * PICKS;
+      }
+    }
+    if (errand.isOver) target = within(target, bodyX, bodyZ, heading, this.leansOn(bodyX, bodyZ));
+    const { w, h, d } = held?.size ?? errand.items[0]?.item.size ?? thing ?? ORDINARY;
     const { turn: facing, free } = thing ?? { turn: heading + Math.PI, free: 0.3 };
     errand.size = { w, h, d };
     errand.thing.makeRotationY(facing).setPosition(target.x, target.y, target.z);
@@ -139,6 +241,43 @@ export class Hands {
     errands.push(errand);
   }
 
+  /** Metres that hips go further than usual, because the counter is further away. */
+  private leansOn(x: number, z: number): number {
+    return this.wood && this.isWoodThere ? Math.min(STANDS.more, Math.max(0, this.wood.gap(x, z) - STANDS.near)) : 0;
+  }
+
+  /** The next things out of the basket, as many as there are places, side by side in one hand. */
+  private unpack(errand: Errand, places: readonly Point[], x: number, z: number, heading: number): void {
+    const { load } = this;
+    const items = load.items.filter(({ isStowed, by }) => isStowed && by === 'basket').slice(0, places.length);
+    const facing = heading + Math.PI;
+    const middle = { x: 0, y: (places[0] as Point).y, z: 0 };
+    for (const place of places) {
+      middle.x += place.x / places.length;
+      middle.z += place.z / places.length;
+    }
+    const near = within(middle, x, z, heading, this.leansOn(x, z));
+    const all = { w: BETWEEN * (items.length - 1), h: Infinity, d: 0 };
+    for (const { size: { w, h, d } } of items) Object.assign(all, { w: all.w + w, h: Math.min(all.h, h), d: Math.max(all.d, d) });
+    errand.size = items.length > 0 ? all : ORDINARY;
+    errand.items = items.map((item, k) => {
+      const place = places[k] as Point;
+      return { item, thing: new Matrix4().makeRotationY(facing).setPosition(place.x + near.x - middle.x, place.y, place.z + near.z - middle.z) };
+    });
+    errand.thing.makeRotationY(facing).setPosition(near.x, near.y, near.z);
+    const { y, z: deep } = gripOn(errand.size);
+    // One thing is taken as it is always taken; a few are held in the middle.
+    errand.grip.set(items.length > 1 ? 0 : gripOn(errand.size).x, y, deep).applyMatrix4(errand.thing);
+    errand.out.set(Math.sin(facing), 0, Math.cos(facing));
+    errand.low = y;
+    errand.high = 0.3;
+    errand.had = this.ready > 0 ? soft(this.ready) : 0;
+    this.ready = 0;
+    if (items.length > 0) errand.picks += (errand.at - errand.picks) * (errand.had > 0.6 ? PICKS_AGAIN : PICKS);
+    this.closed = closedOn(errand.size);
+    this.errands.push(errand);
+  }
+
   /** Between two pictures. `ahead` and `aside` are what pushes at the basket, as a part of what the earth does. */
   move(dt: number, now: number, ahead: number, aside: number): void {
     const { errands, load, swing } = this;
@@ -147,9 +286,21 @@ export class Hands {
     load.update(now, last?.kind === 'stow' ? last.at : null);
     const isShut = load.in('right') !== null || (last !== undefined && last.kind === 'take' && now > last.at - 0.13 && now < last.at + 0.12);
     this.shut += ((isShut ? 1 : 0) - this.shut) * (1 - Math.exp(-dt / 0.045));
+    const lays = errands.findLast((errand) => errand.isOver && now < errand.at + 0.1);
+    if (lays) {
+      this.counter.copy(lays.grip);
+      this.pays = lays.kind === 'pay';
+    }
+    const { rest } = this;
+    const goesOn = last !== undefined && last.isOver && last.kind === 'give' && now > last.at + 0.06 && now < last.at + WAITS && load.items.some(({ isStowed, by }) => isStowed && by === 'basket');
+    this.ready = goesOn ? Math.min(1, this.ready + dt / RETURNS) : Math.max(0, this.ready - dt / 0.4);
+    this.over = lays && now > lays.picks - 0.12 ? Math.min(1, this.over + dt / DOWN) : lays || goesOn ? this.over : Math.max(0, this.over - dt / UP_AGAIN);
+    this.minds = Math.min(1, Math.max(0, this.minds + (this.isWoodThere ? dt : -dt) / EDGE.soon));
+    rest.held = Math.min(1, Math.max(0, rest.held + (rest.isWanted && rest.part >= 1 ? dt : -dt) / 0.25));
+    rest.part = Math.min(1, Math.max(0, rest.part + (rest.isWanted ? dt : rest.held > 0 ? 0 : -dt) / FETCHES));
     const { quick, calm } = SWING;
-    for (let rest = dt; rest > 1e-6; rest -= 1 / 60) {
-      const step = Math.min(rest, 1 / 60);
+    for (let more = dt; more > 1e-6; more -= 1 / 60) {
+      const step = Math.min(more, 1 / 60);
       swing.goesAhead += (-(swing.ahead + ahead) * quick * quick - 2 * calm * quick * swing.goesAhead) * step;
       swing.goesAside += (-(swing.aside + aside) * quick * quick - 2 * calm * quick * swing.goesAside) * step;
       swing.ahead += swing.goesAhead * step;
@@ -160,13 +311,25 @@ export class Hands {
   /** Puts the hands where they belong. `place` is where the person is drawn, `heading` how it is turned, `size` how large. */
   apply(puppet: Puppet, place: Matrix4, heading: number, now: number, hasBasket: boolean, holds: number, eyes: number): void {
     toPerson.copy(place).invert();
+    this.stands.setFromMatrixPosition(place);
     turnBack.setFromAxisAngle(UP, -heading);
     const { load } = this;
+    if (this.over > 0) this.bow(puppet, soft(this.over));
     this.hang(puppet, place, heading, hasBasket || this.puts(now));
     if (this.fetch) this.bringAlong(puppet, this.fetch, now);
+    else if (this.rest.part > 0 && hasBasket) this.setDown(puppet);
     if (holds > 0.01) this.holdUp(puppet, holds, eyes);
     let some = 0;
-    for (const errand of this.errands) some = Math.max(some, errand.kind === 'stow' ? this.stow(puppet, errand, now) : this.go(puppet, errand, now));
+    for (const errand of this.errands) {
+      // Fingers with coins in them stay as the clip has them.
+      if (errand.kind === 'pay') this.pay(puppet, errand, now);
+      else some = Math.max(some, errand.kind === 'stow' ? this.stow(puppet, errand, now) : this.go(puppet, errand, now));
+    }
+    if (this.ready > 0) {
+      this.overBasket(puppet, load.items.find(({ isStowed, by }) => isStowed && by === 'basket') ?? null, soft(this.ready), 0.02);
+      some = Math.max(some, soft(this.ready));
+    }
+    this.overEdge(puppet, place, now);
     const much = Math.max(some, holds, load.in('right') ? 1 : 0);
     if (much > 0) puppet.curl('r', OPEN + (this.closed - OPEN) * this.shut, 0.15 + 0.6 * this.shut, much);
     frameOf(puppet, 'grip_r', place, this.right);
@@ -186,6 +349,7 @@ export class Hands {
     goal.copy(grip).addScaledVector(out, away).applyMatrix4(toPerson);
     // Onto a counter from above.
     if (!isBack && kind === 'give' && high > 0.25) goal.y += away * 0.6;
+    if (errand.isOver) goal.y += OVER_THINGS * 4 * amount * (1 - amount);
     if (isBack && kind === 'take') goal.y += UP_BY * soft(Math.min(1, (now - at) / 0.12));
     outward.copy(out).applyQuaternion(turnBack);
 
@@ -201,9 +365,10 @@ export class Hands {
     palm.set(Math.cos(yaw), -0.12, -Math.sin(yaw));
     puppet.handTurn('r', fingers, palm, turn);
 
-    this.lean(puppet, amount);
-    // The elbow hangs, and goes out where the shelf is high.
-    elbow.set(-0.6, -1, -0.25);
+    if (!errand.isOver) this.lean(puppet, amount);
+    // The elbow hangs, but not into a counter.
+    if (errand.isOver) elbow.set(-1, -0.3, -0.35);
+    else elbow.set(-0.6, -1, -0.25);
     this.bring(puppet, amount, grip, out, false);
 
     if (!isBack) {
@@ -217,22 +382,78 @@ export class Hands {
         grasp.until = at + 0.15;
       } else {
         // It is given back as it will stand.
+        const settled = soft(Math.min(1, Math.max(0, (part - 0.2) / 0.6)));
         const held = this.load.in('right');
-        if (held && now >= picks) blend(held.own, own, soft(Math.min(1, Math.max(0, (part - 0.2) / 0.6))));
+        if (now < picks) return Math.max(first, amount);
+        if (errand.items.length === 0 && held) blend(held.own, own, settled);
+        for (const { item, thing: its } of errand.items) if (item.by === 'right') blend(item.own, own.copy(hand).invert().multiply(its), settled);
       }
     }
     return Math.max(first, amount);
   }
 
-  /** What is to be given comes out of the basket first. */
-  private pick(puppet: Puppet, { item, start, picks }: Errand, now: number): number {
-    if (!item) return 0;
-    if (now >= picks && item.by === 'basket') {
-      heldLike(item.size, item.own);
-      this.load.give(item, 'right', now, 0.1);
+  /** Coins, or a card, from where the clip has the hand to the tray, from above, and back into the clip. */
+  private pay(puppet: Puppet, { picks, at, grip, out }: Errand, now: number): void {
+    const part = Math.min(1, Math.max(0, (now - picks) / Math.max(0.1, at - 0.03 - picks)));
+    const amount = soft(part) * (1 - soft(Math.min(1, Math.max(0, (now - at - STAYS * 0.5) / (LEAVES * 1.4)))));
+    if (amount <= 0) return;
+    goal.copy(grip).applyMatrix4(toPerson);
+    goal.y += BEFORE * 0.6 * (1 - soft(Math.min(1, part * 1.15)));
+    turn.copy(puppet.body.turns[puppet.arms.r.hand] as Quaternion);
+    elbow.set(-0.8, -0.8, -0.25);
+    this.bring(puppet, amount, grip, out, false);
+  }
+
+  /** No hand goes through the edge of a counter: it comes up before it, and goes down behind it. */
+  private overEdge(puppet: Puppet, place: Matrix4, now: number): void {
+    const { wood, minds, lifted } = this;
+    const passed = now - lifted.at;
+    lifted.at = now;
+    if (!wood || minds <= 0) {
+      lifted.by = 0;
+      return;
     }
-    const amount = soft(Math.min(1, Math.max(0, (now - start) / Math.max(0.1, picks - start - 0.03)))) * (1 - soft(Math.min(1, Math.max(0, (now - picks - 0.05) / 0.3))));
-    if (amount > 0) this.overBasket(puppet, item, amount, 0);
+    puppet.gripOf('r', from);
+    v1.copy(from).applyMatrix4(place);
+    const { upper, lower, hand: wrist, fingers: [knuckles, middles] } = puppet.arms.r;
+    const { places, turns } = puppet.body;
+    // The tips of the fingers may hang lower than the palm.
+    v2.copy(places[middles] as Vector3).sub(places[knuckles] as Vector3).setLength(TIPS).add(places[middles] as Vector3).applyMatrix4(place);
+    const lacks = wood.top + Math.max(EDGE.over - v1.y, EDGE.tips - v2.y);
+    const isOver = (at: Vector3) => minds * soft(Math.min(1, Math.max(0, (EDGE.from - wood.gap(at.x, at.z)) / (EDGE.from - EDGE.to))));
+    const hangs = isOver(v1);
+    // Quickly, but not from one picture to the next.
+    lifted.by += (Math.max(0, lacks) * hangs - lifted.by) * (1 - Math.exp(-Math.max(0, passed) / 0.028));
+    const raised = lifted.by;
+    // Nor does an elbow: it goes out to the side.
+    v2.copy(places[lower] as Vector3).applyMatrix4(place);
+    const low = Math.min(1, Math.max(0, wood.top + ELBOW - v2.y) / 0.05) * Math.max(hangs, isOver(v2));
+    if (raised < 0.001 && low < 0.01) return;
+    from.y += raised;
+    elbow.copy(places[lower] as Vector3).addScaledVector(places[upper] as Vector3, -0.5).addScaledVector(places[wrist] as Vector3, -0.5);
+    elbow.normalize().lerp(v3.set(-0.7, 0.2, -0.8), low);
+    puppet.reach('r', from, q3.copy(turns[wrist] as Quaternion), elbow, 1);
+  }
+
+  /** What is to be given comes out of the basket first. */
+  private pick(puppet: Puppet, { items, size, start, picks, had }: Errand, now: number): number {
+    const [one] = items;
+    if (!one) return 0;
+    if (now >= picks && one.item.by === 'basket') {
+      let aside = -size.w / 2;
+      const { y } = gripOn(size);
+      for (const { item } of items) {
+        heldLike(item.size, item.own);
+        // Next to each other, all of them on one level.
+        if (items.length > 1) item.own.setPosition(-(aside + item.size.w / 2), item.own.elements[13] as number, -y);
+        aside += item.size.w + BETWEEN;
+        this.load.give(item, 'right', now, 0.1);
+        item.isLeaving = true;
+      }
+    }
+    const comes = soft(Math.min(1, Math.max(0, (now - start) / Math.max(0.06, picks - start - 0.03))));
+    const amount = (had + (1 - had) * comes) * (1 - soft(Math.min(1, Math.max(0, (now - picks - 0.05) / 0.3))));
+    if (amount > 0) this.overBasket(puppet, one.item, amount, 0);
     return amount;
   }
 
@@ -245,7 +466,10 @@ export class Hands {
     const { arms: { r: { upper, lower, hand: wrist } }, body: { places, turns } } = puppet;
     puppet.gripOf('r', from);
     const bow = inBow ? Math.min(0.16, Math.max(0, from.y - goal.y) * 0.4) * 4 * amount * (1 - amount) : 0;
+    // At a counter a hand goes up first and then over, and back in the other order.
+    const { y } = from;
     from.lerp(goal, amount);
+    if (this.wood && goal.y > y) from.y += (goal.y - y) * (Math.min(1, amount * RISES) - amount) * this.minds;
     from.z += bow;
     if (shelf && out) {
       outward.copy(out).applyQuaternion(turnBack);
@@ -259,6 +483,59 @@ export class Hands {
     elbow.normalize().lerp(v2, 1 - amount);
     q1.copy(turns[wrist] as Quaternion).slerp(turn, amount);
     puppet.reach('r', from, q3.copy(q1), elbow, soft(Math.min(1, amount * 5)));
+  }
+
+  /** Over a counter: shoulders and hips turn to the place, the hips go along, and the back bends as far as the arm needs it. */
+  private bow(puppet: Puppet, amount: number): void {
+    const { index, body: { places }, arms: { r } } = puppet;
+    goal.copy(this.counter).applyMatrix4(toPerson);
+    // Coins are held as the clip has them.
+    if (this.pays) turn.copy(puppet.body.turns[r.hand] as Quaternion);
+    else puppet.handTurn('r', fingers.set(goal.x, -0.3, goal.z).normalize(), palm.set(1, -0.12, 0), turn);
+    const shoulder = places[r.upper] as Vector3;
+    // The back turns the hand as well, and coins have to stay in it.
+    const spare = this.pays ? 0.09 : 0.03;
+    const gap = () => puppet.missing('r', goal, turn) + spare;
+    const twist = amount * Math.min(TURNS, Math.max(0, gap()) * 4);
+    turnBy(puppet, index.spine_02 as number, q1.setFromAxisAngle(UP, twist * 0.5));
+    turnBy(puppet, index.spine_03 as number, q1.setFromAxisAngle(UP, twist * 0.5));
+    const flat = Math.max(0.05, Math.hypot(goal.x, goal.z));
+    const [dx, dz] = [goal.x / flat, goal.z / flat];
+    puppet.turnAll(index.clavicle_r as number, q1.setFromAxisAngle(UP, amount * Math.min(SHOULDER, Math.max(0, gap()) * 5)));
+    const more = this.leansOn(this.stands.x, this.stands.z);
+    const hips = amount * Math.min(HIPS + more, Math.max(0, gap()) * (more > 0 ? 1 : 0.6));
+    puppet.leanOver(hips * dx, 0, hips * dz);
+    this.fromWood(puppet);
+    v1.set(dz, 0, -dx);
+    // What a bend brings depends on the bend: a few times are enough. Whoever is too short for it goes up on the toes.
+    let bends = 0;
+    for (let k = 0; k < 6; k++) {
+      const left = Math.max(0, gap());
+      if (k === 3 && left > 0) {
+        puppet.tiptoe(amount * Math.min(TOES, left * 4));
+        this.fromWood(puppet);
+        continue;
+      }
+      const further = Math.min(BOWS * amount - bends, (amount * left) / Math.max(0.25, shoulder.y - goal.y + 0.15));
+      if (further < 0.003 && k > 2) break;
+      bends += further;
+      turnBy(puppet, index.spine_01 as number, q1.setFromAxisAngle(v1, further * 0.6));
+      turnBy(puppet, index.spine_02 as number, q1.setFromAxisAngle(v1, further * 0.4));
+      // The shoulder in front would dip under the top of the counter: they stay level.
+      v2.copy(places[puppet.arms.l.upper] as Vector3).sub(shoulder);
+      const flatly = Math.hypot(v2.x, v2.z);
+      if (v2.y > 0 && flatly > 0.05) turnBy(puppet, index.spine_03 as number, q1.setFromAxisAngle(v3.set(v2.z / flatly, 0, -v2.x / flatly), amount * Math.atan2(v2.y, flatly)));
+    }
+  }
+
+  /** Hips that would have the belly in the counter go back. */
+  private fromWood(puppet: Puppet): void {
+    const { wood, minds, stands } = this;
+    if (!wood || minds <= 0) return;
+    outward.set(wood.out.x, 0, wood.out.z).applyQuaternion(turnBack);
+    const { x, z } = puppet.body.places[0] as Vector3;
+    const lacks = minds * (BELLY - wood.gap(stands.x, stands.z) - (x * outward.x + z * outward.z));
+    if (lacks > 0.001) puppet.leanOver(lacks * outward.x, 0, lacks * outward.z);
   }
 
   /** What the arm is too short for: hips, shoulder and toes for what is high, then the back. */
@@ -342,6 +619,14 @@ export class Hands {
     this.bring(puppet, amount, null, null, false);
   }
 
+  /** From the arm onto the counter, and back. The left hand has the handles on the way, and then steadies the rim. */
+  private setDown(puppet: Puppet): void {
+    const { part, held, place, rim } = this.rest;
+    this.moveBasket(place, 1 - soft(part));
+    goal.set(0, HANG + 0.012, 0).applyMatrix4(this.basket).lerp(rim, soft(held)).applyMatrix4(toPerson);
+    this.leftTo(puppet, soft(Math.min(1, part / 0.16)));
+  }
+
   /** The left hand has the handles of a basket until it hangs on the arm. */
   private bringAlong(puppet: Puppet, { from: since, isBack, place }: Fetch, now: number): void {
     const part = (now - since) / FETCHES;
@@ -350,13 +635,22 @@ export class Hands {
       return;
     }
     const share = soft(Math.min(1, Math.max(0, ((isBack ? 1 - part : part) - 0.16) / 0.74)));
+    this.moveBasket(place, share);
+    // Goes to the handles first, and comes away from under them at the end.
+    goal.set(0, HANG + 0.012, 0).applyMatrix4(this.basket).applyMatrix4(toPerson);
+    this.leftTo(puppet, soft(Math.min(1, part / 0.16)) * (1 - soft(Math.min(1, Math.max(0, (part - 0.62) / 0.38)))));
+  }
+
+  /** The basket is somewhere between this place and the arm. */
+  private moveBasket(place: Matrix4, share: number): void {
     hand.copy(this.basket);
     this.basket.copy(place);
     blend(this.basket, hand, share);
     this.basket.elements[13] = (this.basket.elements[13] as number) + LIFTED * 4 * share * (1 - share);
-    // Goes to the handles first, and comes away from under them at the end.
-    const amount = soft(Math.min(1, part / 0.16)) * (1 - soft(Math.min(1, Math.max(0, (part - 0.62) / 0.38))));
-    goal.set(0, HANG + 0.012, 0).applyMatrix4(this.basket).applyMatrix4(toPerson);
+  }
+
+  /** The left hand goes to `goal`, and the back helps. */
+  private leftTo(puppet: Puppet, amount: number): void {
     q3.copy(puppet.body.turns[puppet.arms.l.hand] as Quaternion);
     const short = Math.max(0, puppet.missing('l', goal, q3));
     if (short > 0) {
@@ -423,3 +717,12 @@ const ONE = new Vector3(1, 1, 1);
 const [v1, v2, v3, goal, outward, way, fingers, palm, elbow, from] = Array.from({ length: 10 }, () => new Vector3()) as [Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3, Vector3];
 const [q1, q2, q3, turn, turnBack] = Array.from({ length: 5 }, () => new Quaternion()) as [Quaternion, Quaternion, Quaternion, Quaternion, Quaternion];
 const [toPerson, hand, own] = [new Matrix4(), new Matrix4(), new Matrix4()];
+
+/** This place on a counter, or the one nearest to it that somebody who stands there can lay something on. */
+function within(target: Point, x: number, z: number, heading: number, more: number): Point {
+  const aside = turnTo(heading, Math.atan2(target.x - x, target.z - z));
+  const angle = Math.max(-BESIDE, Math.min(BESIDE, aside));
+  const far = Math.min(Math.hypot(target.x - x, target.z - z), FAR + more - (LESS + more) * (angle / BESIDE) ** 2);
+  if (angle === aside && far > Math.hypot(target.x - x, target.z - z) - 1e-6) return target;
+  return { x: x + Math.sin(heading + angle) * far, y: target.y, z: z + Math.cos(heading + angle) * far };
+}

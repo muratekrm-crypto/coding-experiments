@@ -22,6 +22,9 @@ import { newRoot, TICK, Track, type Plan, type Root } from './track';
 const LONGEST = 1 / 24;
 /** Seconds between two pictures of which every step is worked out; of more than that, the last ones are. */
 const CAUGHT_UP = 1.5;
+/** Part of a round that nobody walks in one step of time, and seconds in which arms go from one round to the next. */
+const LEAP = 0.12;
+const CROSSES = 0.3;
 /** Seconds after which cloth has come to rest. */
 const RESTS = 0.3;
 /** Hips come down softly over this many metres before a leg is quite long. */
@@ -29,6 +32,8 @@ const SOFT = 0.008;
 /** So much of its length a leg is stretched to at most: a knee of eight degrees. */
 const LONG = 0.9976;
 const GRAVITY = 9.81;
+/** Metres per second: slower than this somebody has as good as arrived. */
+const SLOW = 0.4;
 /** Radians that shoulders are ahead of the feet at most. */
 const TWIST = 0.6;
 /** The walk that most people have a part of. */
@@ -73,6 +78,8 @@ export class Actor {
   private firm = 1;
   /** How much the arms are in the walk. */
   private swings = 0;
+  /** Whoever stops and goes on at once begins a new round: the place in the last one, and how much of it is still to be seen. */
+  private readonly lastRound = { phase: 0, now: 0, part: 0 };
   /** What hangs round the legs, and when it was last looked at. */
   private readonly cloth = { l: new Cloth(), r: new Cloth() };
   private draped = -9;
@@ -138,6 +145,7 @@ export class Actor {
     this.lag = 0;
     this.behind = 0;
     this.swings = 0;
+    this.lastRound.part = 0;
     this.gesture = null;
     this.acts.reset();
     this.gaze.reset();
@@ -181,6 +189,10 @@ export class Actor {
     }
     this.around = around;
     this.hands.load.follow(body, tick * TICK);
+    const { left } = body.hands;
+    const { drawn } = this;
+    // Whoever is about to stand still puts the basket down already.
+    this.hands.standAt(around.counterAt(body), left?.kind === 'basket' && left.goods.length > 0 && body.speed < SLOW, drawn.x, drawn.z, body.heading);
     this.gaze.choose(body, this.manner, body.speed > 0.35, around);
     // The eyes get there first.
     if (this.gaze.nods) this.nodded = -0.3;
@@ -209,9 +221,7 @@ export class Actor {
         clips: this.kit.cast.clips, fps: this.kit.cast.fps, manner, height: this.person.height * this.size, hasBasket: isBasket(body),
         isHolding: body.hands.right !== null, isLaden: carriesCarton(body) || (body.hands.left !== null && !isBasket(body)), walks: this.feet.mode === 'walk',
       });
-      if (act?.hand && act.name !== 'pay') this.hands.begin(act, act.target ? (this.around?.thingAt(act.target) ?? null) : null, body.heading);
-      // Read now, because later the puppet is busy.
-      else if (act?.target) this.kit.gripAt(act.clip, act.frames[1] as number);
+      if (act?.hand) this.hands.begin(act, act.target ? (this.around?.thingAt(act.target) ?? null) : null, body);
     }
     this.gesture = body.gesture;
     this.acts.tidy(this.now);
@@ -266,6 +276,7 @@ export class Actor {
     going.stride = this.kit.stride(this.who, walk);
     this.armsAhead = this.kit.stride(this.who, ORDINARY).l.down - going.stride.l.down;
     feet.update(going);
+    this.keepRound(dt);
     this.swings += (feet.walking - this.swings) * (1 - Math.exp(-dt / 0.15));
     const isStill = feet.mode !== 'walk' && !feet.l.isUp && !feet.r.isUp;
     this.firm += ((isStill ? 1 : 0) - this.firm) * (1 - Math.exp(-dt / (isStill ? 0.12 : 0.05)));
@@ -274,6 +285,18 @@ export class Actor {
     // Whoever walks has to look where the way goes.
     const wanted = over > 0 && feet.mode !== 'clip' ? Math.sign(ahead) * Math.min(over, feet.mode === 'walk' ? 0.5 : 1.2) : 0;
     this.behind += clamp((wanted - this.behind) * (1 - Math.exp(-dt / 0.06)), 5 * dt);
+  }
+
+  /** Feet begin with the step that suits them; arms and back get there from wherever they were. */
+  private keepRound(dt: number): void {
+    const { lastRound: last, feet: { phase } } = this;
+    last.part = Math.max(0, last.part - dt / CROSSES);
+    const ahead = (((phase - last.now) % 1) + 1) % 1;
+    if (Math.min(ahead, 1 - ahead) > LEAP && this.swings > 0.02) {
+      last.phase = last.now;
+      last.part = 1;
+    }
+    last.now = phase;
   }
 
   private walkClip(): string {
@@ -421,11 +444,15 @@ export class Actor {
     if (walking > 0 || swings > 0.005) {
       // Short steps move the body less than long ones.
       const much = Math.min(1, 0.45 + 0.55 * feet.size);
-      puppet.play(walk, feet.phase * walk.frames, walking * much, masks.walk);
-      // Arms take a little longer than legs to find into a walk, and out of it.
-      puppet.play(walk, feet.phase * walk.frames, swings * much, masks.arms);
       const easy = this.clip(ORDINARY);
-      if (easy !== walk) puppet.play(easy, ((feet.phase + this.armsAhead + 2) % 1) * easy.frames, swings * manner.arms, masks.arms);
+      const { phase, part } = this.lastRound;
+      for (const [round, share] of [[feet.phase, 1], [phase, part * part * (3 - 2 * part)]] as const) {
+        if (share <= 0) continue;
+        puppet.play(walk, round * walk.frames, walking * much * share, masks.walk);
+        // Arms take a little longer than legs to find into a walk, and out of it.
+        puppet.play(walk, round * walk.frames, swings * much * share, masks.arms);
+        if (easy !== walk) puppet.play(easy, ((round + this.armsAhead + 2) % 1) * easy.frames, swings * manner.arms * share, masks.arms);
+      }
       // Whoever is out of sorts hardly swings the arms.
       if (low > 0.05) puppet.play(this.clip('idle_1'), this.idleFrame('idle_1'), swings * low * 0.5, masks.arms);
     }
@@ -434,7 +461,7 @@ export class Actor {
       const share = Acts.share(act, now);
       if (share <= 0) continue;
       const isFull = act.mask === 'all' && walking > 0;
-      puppet.play(act.clip, Acts.frame(act, now, cast.fps), share, isFull ? masks.upper : masks[act.mask], false, act.name === 'pay' ? (act.target ? this.shiftOf(act) : ZERO) : act.hand ? null : ZERO);
+      puppet.play(act.clip, Acts.frame(act, now, cast.fps), share, isFull ? masks.upper : masks[act.mask], false, act.hand && act.name !== 'pay' ? null : ZERO);
     }
     // An arm with a weight on it hangs, and swings less.
     if (hasBag > 0.01) puppet.play(this.clip('idle_1'), this.idleFrame('idle_1'), hasBag * (1 - 0.45 * swings), masks.left);
@@ -541,13 +568,6 @@ export class Actor {
     return clamp(turned, 0.5);
   }
 
-  /** How far the place a hand has to go to lies from the one of the clip, seen from the person. */
-  private shiftOf({ target, clip, frames }: Act): Vector3 {
-    const { x, y, z } = target as Point;
-    const grip = this.kit.gripAt(clip, frames[1] as number);
-    return shift.set(x, y, z).applyMatrix4(inverse.copy(this.place).invert()).sub(grip);
-  }
-
   private turnHead(): void {
     const { kit: { puppet }, attention: { headYaw, chestYaw }, manner, nodded } = this;
     const nod = nodded > 0 && nodded < NOD ? Math.sin((nodded / NOD) * Math.PI) ** 2 * 0.3 : 0;
@@ -612,7 +632,6 @@ const carriesCarton = ({ hands: { left, right } }: Body) => right?.kind === 'car
 const UP = new Vector3(0, 1, 0);
 const AHEAD = new Vector3(0, 0, 1);
 const ZERO = new Vector3();
-const [v1, v2, v3, shift] = [new Vector3(), new Vector3(), new Vector3(), new Vector3()];
+const [v1, v2, v3] = [new Vector3(), new Vector3(), new Vector3()];
 const [q1, q2] = [new Quaternion(), new Quaternion()];
-const inverse = new Matrix4();
 const planted: Record<Side, Footing> = { l: newFooting(), r: newFooting() };

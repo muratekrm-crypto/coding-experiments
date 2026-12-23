@@ -1,8 +1,8 @@
 /** One morning at Dot's counter, told by commands and events. */
 import { beforeEach, expect, it } from 'vitest';
-import { usualClerk } from '../../src/data/tills';
+import { tillRules, usualClerk } from '../../src/data/tills';
 import { slotId } from '../../src/sim/state/shop';
-import { goodsAtTills, tillSpecOf } from '../../src/sim/state/tills';
+import { goodsAtTills, sizeOnBelt, tillSpecOf } from '../../src/sim/state/tills';
 import { stockFigures } from '../../src/sim/state/stats';
 import { audit } from '../../src/test/audit';
 import { eventsOf, goTo, must, pieceOf, refused } from './shop-helpers';
@@ -24,13 +24,18 @@ it('cash: goods over the scanner, a note on the tray, neat change, a tip and a b
   join(sim, customer, { way: 'round', generous: 1 });
   expect(eventsOf(sim, 'till.joined')).toMatchObject([{ till: counter.id, customer, place: 0, units: 4 }]);
 
-  // They lay the first thing down at once, forty centimetres from the scanner, and the belt begins to run.
+  // The hand sets out at once with three tins, and when it is down they lie side by side, right at the scanner.
   sim.tick();
-  const [laid] = eventsOf(sim, 'till.laid');
-  expect(laid).toMatchObject({ product: PEAS, place: { at: 0.4 }, left: 3, torn: false });
-  expect(laid?.point).toEqual({ x: counter.x + belt.x - 0.4, y: belt.y, z: counter.z + belt.z + belt.width / 4 });
-  sim.tick();
-  expect(till.belt[0]?.at).toBeCloseTo(0.4 - belt.speed / 10);
+  expect(eventsOf(sim, 'till.laid')).toEqual([]);
+  expect(state.bodies[customer]?.gesture).toMatchObject({ kind: 'put', start: state.tick, duration: 4 });
+  for (let i = 0; i < 4; i++) sim.tick();
+  const handful = eventsOf(sim, 'till.laid');
+  expect(handful.map(({ product, left, torn, after }) => [product, left, torn, after])).toEqual([[PEAS, 3, false, 0], [PEAS, 2, false, 0.15], [TOMATOES, 1, false, 0.3]]);
+  const [laid] = handful;
+  const { w } = sizeOnBelt(PEAS);
+  const first = Math.max(w / 2, tillRules.belt.laidAt - w - tillRules.belt.gap);
+  expect(laid?.place).toEqual({ at: expect.closeTo(first, 4), side: belt.width / 4 });
+  expect(laid?.point).toEqual({ x: expect.closeTo(counter.x + belt.x - first, 4), y: belt.y, z: counter.z + belt.z + belt.width / 4 });
 
   // The player steps in and scans, in any order, faster than the customer unpacks.
   refused(sim, { type: 'till.scan', unit: laid!.unit }, 'not_at_till');
@@ -38,7 +43,7 @@ it('cash: goods over the scanner, a note on the tray, neat change, a tip and a b
   sim.drain();
   expect(must(sim, { type: 'till.scan', unit: laid!.unit })).toEqual({ ok: true, price: 80, total: 80 });
   expect(eventsOf(sim, 'till.rung')).toMatchObject([
-    { how: 'scan', product: PEAS, price: 80, total: 80, count: 1, left: 3, streak: 1, by: 0, units: [{ unit: laid!.unit, inBag: 0, place: { at: 0.4 - belt.speed / 10 } }] },
+    { how: 'scan', product: PEAS, price: 80, total: 80, count: 1, left: 3, streak: 1, by: 0, units: [{ unit: laid!.unit, inBag: 0, place: laid!.place }] },
   ]);
   for (let i = 0; i < 12; i++) sim.tick();
   sim.drain();

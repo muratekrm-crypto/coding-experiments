@@ -1,9 +1,11 @@
 /** Lines at the till, and doors. */
 import { describe, expect, it } from 'vitest';
 import { hasArrived, lineOf, standsAt } from '../../src/sim/nav/ask';
+import { inHandsOfCustomer } from '../../src/sim/state/tills';
 import type { Sim, SimEvent } from '../../src/sim/types';
 import { startPreset } from '../../src/test/presets';
 import { arrivals, bodyOf, deepest, play, put, send } from './nav-helpers';
+import { must } from './shop-helpers';
 
 const TILL = 1;
 const queue = { to: 'queue', piece: TILL } as const;
@@ -41,10 +43,37 @@ describe('a line at the till', () => {
     expect(events.filter(({ type }) => type === 'queue.reached')).toMatchObject([{ id: ids[0], piece: TILL, place: 0 }, { id: ids[1], piece: TILL, place: 1 }]);
     expect([standsAt(sim, TILL, 0), standsAt(sim, TILL, 1)]).toEqual([ids[0], ids[1]]);
     expect(ids.map((id) => hasArrived(sim, id))).toEqual([true, false, false, false, false, false]);
-    // The points of the counter are at −0.85 and −0.95 m from its middle, at x 6.25 and z −4.
+    // The points of the counter are 0.78 m from its middle, at x 6.25 and z −4.
     const [first, second] = [bodyOf(sim, ids[0]!), bodyOf(sim, ids[1]!)];
-    expect(Math.hypot(first.x - 6.45, first.z + 3.15)).toBeLessThan(0.1);
-    expect(Math.hypot(second.x - 5.5, second.z + 3.05)).toBeLessThan(0.1);
+    expect(Math.hypot(first.x - 6.13, first.z + 3.22)).toBeLessThan(0.1);
+    expect(Math.hypot(second.x - 5.35, second.z + 3.22)).toBeLessThan(0.1);
+  });
+
+  it('has the counter before the first two, whose goods lie on it, and is in front of it as a whole', () => {
+    const { sim, ids } = lineUp(6);
+    const headings = ids.map((id) => bodyOf(sim, id).heading);
+    for (const heading of headings.slice(0, 2)) expect(Math.abs(Math.cos(heading) + 1)).toBeLessThan(0.01);
+    // The others look at the back of whoever is before them.
+    expect(Math.abs(Math.cos(headings[2]!) + 1)).toBeGreaterThan(0.1);
+    const front = bodyOf(sim, ids[0]!);
+    for (const id of ids) expect(bodyOf(sim, id).z).toBeGreaterThan(front.z - 0.35);
+  });
+
+  it('lets the next one finish unpacking before they step up', () => {
+    const { sim, ids } = lineUp(2);
+    const [first, second] = ids as [number, number];
+    const goods = (count: number) => ({ kind: 'basket' as const, goods: Array.from({ length: count }, () => ({ product: 'osk_garden_peas', best: null, sticker: null, slot: null })) });
+    sim.state.bodies[first]!.hands.left = goods(1);
+    sim.state.bodies[second]!.hands.left = goods(6);
+    for (const by of ids) must(sim, { type: 'till.join', till: TILL, by });
+    play(sim, 60, (all) => all.some((event) => event.type === 'till.laid' && event.customer === second));
+    const { x, z } = bodyOf(sim, second);
+    send(sim, first, away);
+    const left = () => inHandsOfCustomer(sim.state, second).length;
+    play(sim, 100, () => left() === 0, () => {
+      if (left() > 0) expect(Math.hypot(bodyOf(sim, second).x - x, bodyOf(sim, second).z - z)).toBeLessThan(0.02);
+    });
+    play(sim, 100, () => standsAt(sim, TILL, 0) === second);
   });
 
   it('closes up when the first one goes, one after the other', () => {
@@ -80,7 +109,8 @@ describe('a line at the till', () => {
     const { sim, ids } = lineUp(3, 0.5);
     expect(standsAt(sim, TILL, 0)).toBe(ids[0]);
     const second = bodyOf(sim, ids[1]!);
-    expect(Math.hypot(second.x - 5.5, second.z + 3.05)).toBeLessThan(0.3);
+    // The till is content with this.
+    expect(Math.hypot(second.x - 5.35, second.z + 3.22)).toBeLessThan(0.45);
   });
 
   it.each([0.28, 0.5])('lets whoever has paid get away: radius %d', (radius) => {

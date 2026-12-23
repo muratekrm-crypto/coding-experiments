@@ -6,7 +6,7 @@ import { Actor } from '../../src/render/people/actor';
 import { createCast, loosenEyes } from '../../src/render/people/cast';
 import { createKit } from '../../src/render/people/kit';
 import { createScene } from '../../src/render/people/scenes';
-import { thingAt } from '../../src/render/people/things';
+import { counterAt, thingAt } from '../../src/render/people/things';
 import { materials } from '../../src/data/index';
 import { readPack } from '../../tools/lib/pack.mjs';
 import { ROOT } from '../../tools/lib/paths.mjs';
@@ -27,19 +27,19 @@ const soles = Object.fromEntries(['l', 'r'].map((side) => {
 /** A scene that plays: `advance` moves it on and calls `see(actor, matrices, id)` for everybody in every picture. */
 export function rehearse(name, options = {}, { fps = FPS } = {}) {
   const scene = createScene(name, options);
-  return perform({ bodies: () => [...scene.bodies.values()], plans: () => ({}), next: (tick) => scene.lead(tick), thingAt: () => null, scene }, fps);
+  return perform({ bodies: () => [...scene.bodies.values()], plans: () => ({}), next: (tick) => scene.lead(tick), thingAt: () => null, counterAt: () => null, scene }, fps);
 }
 
 /** The same for a simulation: `sim.tick()` is called ten times a second. */
 export function follow(sim, { fps = FPS } = {}) {
-  return perform({ bodies: () => Object.values(sim.state.bodies), plans: () => sim.state.walking.walks, next: () => sim.tick(), thingAt: (point) => thingAt(sim.state.shop, point), scene: null }, fps);
+  return perform({ bodies: () => Object.values(sim.state.bodies), plans: () => sim.state.walking.walks, next: () => sim.tick(), thingAt: (point) => thingAt(sim.state.shop, point), counterAt: (point) => counterAt(sim.state, point), scene: null }, fps);
 }
 
-function perform({ bodies, plans, next: lead, thingAt: find, scene }, fps) {
+function perform({ bodies, plans, next: lead, thingAt: find, counterAt: stands, scene }, fps) {
   const actors = new Map();
   const matrices = new Float32Array(kit.puppet.rows * 12);
   let [tick, rest] = [0, 0];
-  const around = { tick: 0, others: [], slotAt: () => null, gazeOf: () => null, thingAt: find };
+  const around = { tick: 0, others: [], slotAt: () => null, gazeOf: () => null, thingAt: find, counterAt: stands };
   const next = () => {
     tick++;
     lead(tick);

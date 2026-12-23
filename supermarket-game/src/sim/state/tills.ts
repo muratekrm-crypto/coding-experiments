@@ -3,7 +3,7 @@ import type { Clerk } from '../../data/tills';
 import { furniture, packages, products } from '../../data/index';
 import type { ProductId, TillSpec } from '../../data/types';
 import { worthOf, type Habit, type Piece as Money } from '../../shared/coins';
-import { toWorld, type Point } from '../../shared/grid';
+import { toLocal, toWorld, type Point } from '../../shared/grid';
 import type { WorldState } from '../types';
 import type { Unit } from './goods';
 import type { Piece } from './shop';
@@ -238,10 +238,11 @@ export function pointOnBelt(piece: Piece, { at, side }: BeltPlace): Place3 {
   return { ...toWorld({ x: belt.x - at, z: belt.z + side }, piece), y: belt.y };
 }
 
-/** How far along the belt somebody stands at this point. Below 0 it is behind the scanner. */
-export function metresFromScanner(piece: Piece, point: 'customer' | 'queue'): number {
+/** And back: which place of the belt this point of the world is. */
+export function placeOnBelt(piece: Piece, point: Point): BeltPlace {
   const { belt } = tillSpecOf(piece) as TillSpec;
-  return belt.x - (furniture.get(piece.kind).points?.[point]?.x ?? 0);
+  const { x, z } = toLocal(point, piece);
+  return { at: belt.x - x, side: z - belt.z };
 }
 
 export function placeAtTill(piece: Piece, name: 'tray' | 'bag'): Place3 {

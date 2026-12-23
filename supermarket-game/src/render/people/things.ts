@@ -1,8 +1,12 @@
 /** What hands have to know about goods: how big they are, how they stand on a shelf, and where one takes hold of them. No three.js here. */
 import { slotPacking } from '../../data/fitting';
 import { furniture as specs, packages, products } from '../../data/index';
+import { tillRules } from '../../data/tills';
 import { takenPlaces } from '../../shared/packing';
+import { toLocal, toTurn, toWorld } from '../../shared/grid';
 import { frontOf, unitAt, type ShopState } from '../../sim/state/shop';
+import { standAt } from '../../sim/state/tills';
+import type { WorldState } from '../../sim/types';
 import type { Point } from './acts';
 import type { Size } from './contents';
 
@@ -50,6 +54,40 @@ export function thingAt({ furniture }: ShopState, { x, y, z }: Point): Thing | n
         }
       }
     }
+  }
+  return null;
+}
+
+/** The edge of a counter, for somebody who unpacks there. */
+export interface Counter {
+  /** How high it is, and metres from a place in the room to the wood. */
+  top: number;
+  gap(x: number, z: number): number;
+  /** Away from the wood. */
+  out: Readonly<{ x: number; z: number }>;
+  /** Where a basket has room meanwhile, and how it is turned. */
+  basket: Readonly<{ x: number; y: number; z: number; turn: number }>;
+}
+
+/** The counter in front of whoever stands here to unpack, or null. */
+export function counterAt({ shop: { furniture }, tills }: Pick<WorldState, 'shop' | 'tills'>, { x, z }: { x: number; z: number }): Counter | null {
+  for (const id of Object.keys(tills)) {
+    const piece = furniture[Number(id)];
+    const spec = piece && specs.get(piece.kind);
+    if (!piece || !spec?.till) continue;
+    const [first, second] = (['customer', 'queue'] as const).map((place) => {
+      const post = standAt(piece, place);
+      return Math.hypot(post.x - x, post.z - z);
+    }) as [number, number];
+    if (Math.min(first, second) > tillRules.reach.customer) continue;
+    const basket = spec.till.baskets[first < second ? 'customer' : 'queue'];
+    const { x: outX, z: outZ } = toWorld({ x: 0, z: 1 }, { x: 0, z: 0, rot: piece.rot });
+    return {
+      top: spec.till.tray.y,
+      gap: (atX, atZ) => toLocal({ x: atX, z: atZ }, piece).z - spec.d / 2,
+      out: { x: outX, z: outZ },
+      basket: { ...toWorld(basket, piece), y: basket.y, turn: (toTurn(piece.rot) * Math.PI) / 2 },
+    };
   }
   return null;
 }

@@ -102,8 +102,8 @@ declare module '../types' {
 
     /** Stands at the counter with so many things. Place 1 is next. */
     'till.joined': { till: number; customer: number; place: number; units: number };
-    /** One thing from the basket onto the belt. `left` are still in the basket. */
-    'till.laid': { till: number; customer: number; unit: number; product: ProductId; place: BeltPlace; point: Place3; torn: boolean; left: number };
+    /** One thing from the basket onto the belt. `left` are still in the basket. A hand lays up to three of them in the same tick, and each is heard `after` so many seconds. */
+    'till.laid': { till: number; customer: number; unit: number; product: ProductId; place: BeltPlace; point: Place3; torn: boolean; left: number; after: number };
     /** The wooden bar was put behind the goods of who is served, by the next customer; and taken away at the scanner. */
     'till.divided': { till: number; customer: number; point: Place3 };
     'till.undivided': { till: number; point: Place3 };

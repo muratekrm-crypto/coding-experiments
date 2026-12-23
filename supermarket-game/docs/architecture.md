@@ -178,7 +178,7 @@ Shoppers, staff, pedestrians and regulars share one body type in the state (`src
 | `queue.joined`, `queue.reached`, `queue.left { piece }` | stands in line at `place`; has come to rest at `customer` (`place` 0) or `queue` (1), time for `till.join`; has another goal, or a moved shelf made the line shorter |
 | `door.opened { door }`, `door.passed { way }` | a closed door begins to open for somebody; somebody went `in` or `out` |
 
-The **next in line** comes by itself: as soon as the one in front gets another goal (after `till.done`), everybody closes up, one after the other, and `queue.reached` follows. They leave the one who has paid room to get out first. Whoever has to cross a line goes round its end if that is not much further, or else somebody takes a step back in time; those who stand at `customer` and `queue` never do.
+The **next in line** comes by itself: as soon as the one in front gets another goal (after `till.done`), everybody closes up, one after the other, and `queue.reached` follows. Who has begun to unpack at `queue` finishes that before they step up. They leave the one who has paid room to get out first. Whoever has to cross a line goes round its end if that is not much further, or else somebody takes a step back in time; those who stand at `customer` and `queue` never do. These two have the counter before them, all the others the back of whoever is next.
 
 In the body, new at every tick and to be interpolated between two: `x, z`; `heading` of chest and head, the short way round; `speed` in m/s; `course`, the direction in which it moves, which differs from `heading` in small steps and when squeezing; `gait`: `stand`, `walk`, `turn` (on the spot), `shuffle` (small steps in any direction, up to 0.45 m/s, out from under a shelf 0.9), `squeeze` (sideways past somebody or through a gap); `waitsFor`, the body it stops for (0 the player) or null. `state.walking` has the rest: `walks[id]` (goal, route, `post` where it is going to stand), `queues[piece].line`, `doors[id].open` 0 to 1 and `heldBy`.
 
@@ -229,6 +229,8 @@ A visit goes through the stages `goods` (basket → belt → bag), `purse` (look
 - `nextMove(state, till)` in `till/clerk.ts` is the next faultless command, for bots, tests and hints.
 - **Price:** `priceAtTill()` is the lower one of now and of the moment when the unit was taken (`Unit.seen`). Loose goods cost their price per unit; the grams are for the needle.
 - **Places:** `BeltPlace { at, side }` is in metres from the end at the scanner to the middle of the thing, and from the middle line towards the customer. Events also carry `point`, the place in the world. Seen by the operator the belt comes from the right (local −x). `sizeOnBelt()` says how large a thing lies there.
+- **Unpacking** goes by the handful: `put` with the place of the first thing as `target` and those of the others in `others`, two next to each other, three if they are small, wide or heavy ones alone. They lie there when `duration` of the gesture is over, one `till.laid` each, with `after`, the seconds by which its sound comes later than the first. The hand is back when `visit.busy` ends. Per thing that is `secondsPerUnit`. Whoever is still walking does not unpack or pay yet.
+- The basket stands on the edge of the counter meanwhile: `till.baskets` in `counters.json` has the place for each of the two.
 - `till.rung` has everything for hands and sound: where each unit lay, its place in the bag, price, running total, how many are left, streak. `till.paid` has the pieces on the tray, the change as it was handed over, what came back (`returned`, and `instead` if all of it did) and whether it was neat, with the fewest pieces.
 - Goods at tills are counted by `goodsAtTills()`; the audit and `stockFigures()` use it. A counter at which somebody stands can neither be moved nor sold (`in_use`); goods left on it stop only the sale. What a customer took after the total stays on the counter when they pay (`till.leftBehind`).
 - The drawer never runs out of coins; the sum is the shop's cash.
@@ -499,7 +501,9 @@ batch.setPlace(id, matrix);  batch.setInks(id, first, second, third, pattern);  
 | `reach` with a target | the right hand is on the unit that stands there when `duration` is over, whatever its height; 0.7 s, 0.9 s above 1.5 m, 1.2 s below 0.6 m |
 | `hands` gain a unit in that tick | it stays in the hand. `put` without a target brings it into the basket, or it is carried in the hand |
 | `put` with a target | the unit in the hand is there when `duration` is over; with an empty hand the last one of the basket is taken out first, then give it 0.8 s |
-| `pay` with a target | the coins lie there after 0.72 of `duration` |
+| `put` with a target on a counter | one leans over it, for as long as one unit follows the other, and reaches 1 m ahead or 0.6 m to the side. What lies farther away or behind is laid down nearer by, so `heading` has to be towards the counter. `others` has further places for the same movement, one per unit; the units leave the basket in the state when they lie there |
+| a basket with goods in it, at `customer` or `queue` of a till | the basket stands on the edge (`till.baskets`), the left hand steadies it, and it comes back onto the arm when it is empty. Hands go over the edge and not through the wood (`counterAt` in `things.ts`) |
+| `pay` with a target | the same, and the coins lie there after 0.72 of `duration` |
 | `look` with a unit in the hand | holds it before the eyes |
 | `talk`, `wave`, `sigh`, `shrug`, `kneel`, `queue`, … | clips; a target is what the eyes are on, otherwise whoever is meant |
 

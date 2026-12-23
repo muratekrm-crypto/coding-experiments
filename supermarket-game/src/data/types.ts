@@ -226,6 +226,8 @@ export interface TillSpec {
   tray: { x: number; y: number; z: number };
   /** Where goods go once they are rung up. */
   bag: { x: number; y: number; z: number };
+  /** Where on the customers' edge there is room for the basket of whoever unpacks at these points. */
+  baskets: { customer: { x: number; y: number; z: number }; queue: { x: number; y: number; z: number } };
 }
 
 export interface Lamp {

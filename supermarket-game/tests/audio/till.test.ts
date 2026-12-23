@@ -351,13 +351,18 @@ it('the belt hums while it runs, and not when it stands', () => {
   const ears = listenTo(sim);
   ears.tick(3);
   expect(ears.belts()).toEqual([]);
-  comes(sim, [PEAS, JAM, TOMATOES], { purse: [1000] });
-  let [ran, stood, hummed] = [0, 0, 0];
+  ears.do({ type: 'till.enter', till: till.id });
+  comes(sim, [PEAS, JAM, TOMATOES, BISCUITS, PEAS, JAM], { purse: [1000] });
+  let [ran, stood, hummed, stops] = [0, 0, 0, 0];
   for (let i = 0; i < 80; i++) {
     const before = till.run;
+    // Goods are laid down at the scanner: the belt has to run when one of them is gone.
+    const move = i % 12 === 11 ? nextMove(sim.state, till) : null;
+    if (move?.type === 'till.scan') ears.do(move);
     ears.tick();
     const runs = till.run !== before;
     stood = runs ? 0 : stood + 1;
+    if (stood === 1) stops++;
     const loops = ears.belts();
     if (runs && i > 0) expect(loops).toMatchObject([{ sound: 'belt' }]);
     if (stood > 3) expect(loops).toEqual([]);
@@ -365,7 +370,7 @@ it('the belt hums while it runs, and not when it stands', () => {
     hummed += loops.length;
   }
   expect(ran).toBeGreaterThan(10);
-  expect(hummed).toBeLessThan(ran + 8);
+  expect(hummed).toBeLessThanOrEqual(ran + 3 * stops);
 });
 
 it('staff serve the same customers more softly, from behind their counter', () => {

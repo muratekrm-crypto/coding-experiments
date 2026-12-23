@@ -28,7 +28,7 @@ export function checkFurniture(content: Content, report: Report): void {
     ),
     points: optional(keyed(object({ x: offset, z: offset, rot: side }))),
     till: optional(object({
-      belt: object({ x: offset, y: number(0, 1.5), z: offset, length: number(0.4, 4), width: number(0.2, 1), speed: number(0.05, 2) }), tray: place, bag: place,
+      belt: object({ x: offset, y: number(0, 1.5), z: offset, length: number(0.4, 4), width: number(0.2, 1), speed: number(0.05, 2) }), tray: place, bag: place, baskets: object({ customer: place, queue: place }),
     })),
     colours: optional(list(object({ part: text(20), inks: list(oneOf(Object.keys(content.palette), 'ink'), 1) }), 1, 3)),
     lamp: optional(object({ y: number(0, 3.2), reach: number(0.5, 10), strength: number(0.1, 5), shines: optional(oneOf(['down', 'around'])) })),

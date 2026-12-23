@@ -21,7 +21,7 @@ export function placeFor({ state, derived }: World, walker: Walker, from: Point,
   const floor = derived.walkFloor;
   if (goal.to === 'queue') {
     const line = state.shop.furniture[goal.piece] ? lineAt(state, floor, goal.piece) : null;
-    return line && onLine(line, 0);
+    return line && onLine(line, 0, 0);
   }
   const place = findPlace(state, floor, walker, from, goal, () => false);
   return typeof place === 'string' ? null : place.post;

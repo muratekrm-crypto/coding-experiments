@@ -1,6 +1,6 @@
 /** The customer's side of the counter: goods onto the belt, money onto the tray, and patience. */
 import { economy } from '../../data/economy';
-import { products } from '../../data/index';
+import { packages, products } from '../../data/index';
 import { tillRules } from '../../data/tills';
 import { choosePayment, fillPurse, payExactly, smallestChange, sorted, spareCoin, without, worthOf, type Piece as Money } from '../../shared/coins';
 import { chance, int, range } from '../../shared/rng';
@@ -8,8 +8,8 @@ import type { Body, GestureKind } from '../state/people';
 import type { Unit } from '../state/goods';
 import type { Piece } from '../state/shop';
 import {
-  hasRoomAt, inHandsOfCustomer, leftToRing, nextAt, metresFromScanner, patienceOf, placeAtTill, pointOnBelt, servedAt, standAt, tillSpecOf, totalOf,
-  visitOf, type Mistake, type Payer, type Place3, type Rung, type TillState, type Visit,
+  hasRoomAt, inHandsOfCustomer, leftToRing, nextAt, patienceOf, placeAtTill, placeOnBelt, pointOnBelt, servedAt, sizeOnBelt, standAt, tillSpecOf,
+  totalOf, visitOf, type BeltPlace, type Mistake, type Payer, type Place3, type Rung, type TillState, type Visit,
 } from '../state/tills';
 import type { ReasonCode, SimContext } from '../types';
 import { putEverythingDown } from '../systems/cartons';
@@ -98,7 +98,7 @@ export function takeTurn(c: SimContext, piece: Piece, till: TillState, visit: Vi
       askForTotal(c, piece, till, visit);
     }
   }
-  const isReady = tick >= visit.busy && isAt(body, piece, 'customer');
+  const isReady = tick >= visit.busy && isAt(body, piece, 'customer') && body.speed <= tillRules.reach.still;
   if (visit.stage === 'purse' && isReady) tender(c, piece, till, visit, body);
   if (visit.stage === 'signing' && isReady) {
     visit.stage = 'signed';
@@ -109,18 +109,81 @@ export function takeTurn(c: SimContext, piece: Piece, till: TillState, visit: Vi
 
 /* ------------------------------------------------------------------ goods */
 
+/** The hand goes to the belt with one, two or three things. They lie there when it is down, and `busy` ends when it is back. */
 function layDown(c: SimContext, piece: Piece, till: TillState, visit: Visit, body: Body): void {
   const { tick, bodies } = c.state;
   const { customer, payer } = visit;
-  const [unit] = inHandsOfCustomer(c.state, customer);
-  if (!unit || tick < visit.busy) return;
+  const units = inHandsOfCustomer(c.state, customer);
+  if (units.length === 0) return;
+  const { gesture } = body;
+  if (tick < visit.busy) {
+    if (gesture?.kind !== 'put' || !gesture.target || tick !== gesture.start + (gesture.duration ?? 0)) return;
+    for (const [i, point] of [gesture.target, ...(gesture.others ?? [])].entries()) putDown(c, piece, till, visit, body, point, i);
+    return;
+  }
+  // On the way from the second place to the first nobody lays anything down.
+  if (body.speed > tillRules.reach.still) return;
   const isFirst = isAt(body, piece, 'customer');
   if (!isFirst && !isAt(body, piece, 'queue')) return;
   // Who came before has the belt until the last thing is out of their basket.
   const before = till.visits.slice(0, till.visits.indexOf(visit));
   if (before.some((other) => inHandsOfCustomer({ bodies }, other.customer).length > 0)) return;
+  const places = roomForHandful(piece, till, customer, units, isFirst ? tillRules.belt.laidAt : placeOnBelt(piece, body).at - tillRules.belt.nextAhead);
+  const [target, ...others] = places.map((place) => pointOnBelt(piece, place));
+  if (!target) return;
+  const seconds = manners.handful.lasts * payer.secondsPerUnit;
+  visit.busy = tick + ticks(seconds);
+  makeGesture(c, body, 'put', seconds * manners.handful.down, target);
+  if (others.length > 0 && body.gesture) body.gesture.others = others;
+}
+
+/** As many of the next things as one hand takes. */
+function handful(units: readonly Unit[]): Unit[] {
+  const { small, usual } = manners.handful;
+  let most = Infinity;
+  const taken: Unit[] = [];
+  for (const unit of units) {
+    const { w, d, h } = packages.get(products.get(unit.product).package);
+    const litres = w * d * h * 1000;
+    const isSmall = h <= small.height && litres <= small.litres;
+    most = Math.min(most, w > usual.width || litres > usual.litres ? 1 : isSmall ? small.most : usual.most);
+    // Nobody goes twice for one small thing more.
+    const comesAlong = isSmall && taken.length === usual.most && units.length === taken.length + 1;
+    if (taken.length >= most && !comesAlong) break;
+    taken.push(unit);
+  }
+  return taken;
+}
+
+/** Places for a handful: side by side in one lane, with the middle of them `wanted` metres from the scanner if there is room. */
+function roomForHandful(piece: Piece, till: TillState, customer: number, units: readonly Unit[], wanted: number): BeltPlace[] {
   const spec = tillSpecOf(piece);
-  const room = spec && roomOnBelt(till, spec, customer, unit.product, isFirst ? tillRules.belt.laidAt : metresFromScanner(piece, 'queue'));
+  if (!spec) return [];
+  const taken = handful(units);
+  const widths = taken.map(({ product }) => sizeOnBelt(product).w);
+  const long = widths.reduce((sum, w) => sum + w, (taken.length - 1) * tillRules.belt.gap);
+  const belt = [...till.belt];
+  let { divider } = till;
+  const places: BeltPlace[] = [];
+  for (const [i, unit] of taken.entries()) {
+    const room = roomOnBelt({ ...till, belt, divider }, spec, customer, unit.product, i === 0 ? wanted - long / 2 + (widths[0] as number) / 2 : 0, places[0]?.side);
+    if (!room) break;
+    places.push(room.place);
+    belt.push({ id: 0, customer, unit, ...room.place, torn: false, unwanted: false, doubts: null });
+    ({ divider } = room);
+  }
+  return places;
+}
+
+function putDown(c: SimContext, piece: Piece, till: TillState, visit: Visit, body: Body, target: Place3, i: number): void {
+  const { tick } = c.state;
+  const { customer } = visit;
+  const [unit] = inHandsOfCustomer(c.state, customer);
+  const spec = tillSpecOf(piece);
+  if (!unit || !spec) return;
+  // Since the hand set out things have only gone away from this place.
+  const wanted = placeOnBelt(piece, target);
+  const room = roomOnBelt(till, spec, customer, unit.product, wanted.at, wanted.side);
   if (!room) return;
 
   const { hands } = body;
@@ -135,11 +198,9 @@ function layDown(c: SimContext, piece: Piece, till: TillState, visit: Visit, bod
   }
   const thing = { id: c.newId(), customer, unit: { ...unit }, ...room.place, torn: isTorn, unwanted: false, doubts };
   till.belt.push(thing);
-  visit.busy = tick + ticks(payer.secondsPerUnit);
   const point = pointOnBelt(piece, thing);
-  makeGesture(c, body, 'put', payer.secondsPerUnit, point);
   const left = inHandsOfCustomer(c.state, customer).length;
-  c.emit('till.laid', { till: till.id, customer, unit: thing.id, product: unit.product, place: room.place, point, torn: isTorn, left });
+  c.emit('till.laid', { till: till.id, customer, unit: thing.id, product: unit.product, place: room.place, point, torn: isTorn, left, after: i * manners.handful.apart });
 }
 
 /** "Actually, not the jam." */

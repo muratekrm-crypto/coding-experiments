@@ -110,9 +110,9 @@ export const till: SoundMap = {
   events: {
     /* -------------------------------------------------------------- goods */
 
-    'till.laid': ({ till: id, customer, unit, product, point }, _, ears) => {
+    'till.laid': ({ till: id, customer, unit, product, point, after }, _, ears) => {
       const sound = `pour_${touchOf(product)}` as const;
-      return moved(customer, id, [{ sound, at: point, note: ears.rank(rangeOf(sound), unit % 3, 8), db: -2 }]);
+      return moved(customer, id, [{ sound, at: point, note: ears.rank(rangeOf(sound), unit % 3, 8), delay: after, db: -2 }]);
     },
 
     // A bar of wood.

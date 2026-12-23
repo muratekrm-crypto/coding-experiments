@@ -76,9 +76,9 @@ function drawLines(pen: Pen, state: WorldState, derived: Derived): void {
     const line = lineAt(state, floor, piece.id);
     if (!line) continue;
     pen.path(line.points, { line: 'mustard', width: 3 });
-    for (let far = 0; far <= lengthOf(line); far += 0.68) pen.circle(onLine(line, far), 0.05, { fill: 'mustard', line: 'ink' });
+    for (let far = 0; far <= lengthOf(line); far += 0.68) pen.circle(onLine(line, far, 0), 0.05, { fill: 'mustard', line: 'ink' });
     state.walking.queues[piece.id]?.line.forEach(({ far }, place) => {
-      pen.text(String(place + 1), onLine(line, Math.min(far, lengthOf(line))), { size: 11, bold: true, on: 'butter' });
+      pen.text(String(place + 1), onLine(line, Math.min(far, lengthOf(line)), place), { size: 11, bold: true, on: 'butter' });
     });
   }
 }

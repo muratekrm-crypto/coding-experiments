@@ -4,7 +4,7 @@ import { products } from '../../src/data/index';
 import { tillRules, usualClerk } from '../../src/data/tills';
 import type { Piece as Money } from '../../src/shared/coins';
 import { loadSim, replay, hashState } from '../../src/sim/kernel';
-import { patienceOf, servedAt, sizeOnBelt, tillSpecOf } from '../../src/sim/state/tills';
+import { inHandsOfCustomer, patienceOf, servedAt, sizeOnBelt, tillSpecOf } from '../../src/sim/state/tills';
 import { systems } from '../../src/sim/systems/index';
 import type { SimSystem } from '../../src/sim/types';
 import { audit } from '../../src/test/audit';
@@ -206,6 +206,54 @@ describe('the belt', () => {
     const laid = eventsOf(sim, 'till.laid').map(({ product }) => product);
     expect(laid).toEqual(goods);
     expect(servedAt(till)?.rung).toHaveLength(30);
+  });
+
+  it('gets as many things at once as a hand takes, side by side, and as fast as one by one', () => {
+    const { sim, counter } = openShop();
+    const { belt } = tillSpecOf(counter)!;
+    // Three tins, a bag of sugar with one of tea, a wide pack of biscuits, and a last tin that comes along.
+    const goods = [PEAS, PEAS, TOMATOES, SUGAR, TEA, PEAS, JAM, TOMATOES, PEAS];
+    const customer = shopFor(sim, goods);
+    join(sim, customer);
+    const from = sim.state.tick;
+    const handfuls: { at: number; side: number; product: string }[][] = [];
+    while (inHandsOfCustomer(sim.state, customer).length > 0) {
+      sim.tick();
+      const laid = eventsOf(sim, 'till.laid');
+      if (laid.length === 0) continue;
+      const { gesture } = sim.state.bodies[customer]!;
+      // The hand is down in this tick, at the places where the things lie now.
+      expect(sim.state.tick).toBe(gesture!.start + gesture!.duration!);
+      expect([gesture!.target, ...(gesture!.others ?? [])]).toEqual(laid.map(({ point }) => ({ x: expect.closeTo(point.x, 3), y: point.y, z: expect.closeTo(point.z, 3) })));
+      expect(laid.map(({ after }) => after)).toEqual(laid.map((_, i) => i * tillRules.customer.handful.apart));
+      handfuls.push(laid.map(({ place, product }) => ({ ...place, product })));
+    }
+    expect(handfuls.flat().map(({ product }) => product)).toEqual(goods);
+    expect(Math.max(...handfuls.map(({ length }) => length))).toBe(3);
+    for (const handful of handfuls) {
+      const lane = handful.filter(({ side }) => side === handful[0]!.side);
+      expect(lane).toHaveLength(handful.length);
+      for (const [i, thing] of handful.entries()) {
+        const before = handful[i - 1];
+        if (before) expect(thing.at - before.at).toBeCloseTo((sizeOnBelt(thing.product).w + sizeOnBelt(before.product).w) / 2 + tillRules.belt.gap, 3);
+        expect(Math.abs(thing.side)).toBeLessThanOrEqual(belt.width / 4);
+      }
+    }
+    // One by one it would have been this long.
+    expect((sim.state.tick - from) / 10).toBeLessThan(goods.length * tillRules.customer.secondsPerUnit + 0.5);
+  });
+
+  it('waits for a customer who has not come to rest', () => {
+    const { sim, till } = openShop();
+    const customer = shopFor(sim, [PEAS]);
+    join(sim, customer);
+    const body = sim.state.bodies[customer]!;
+    for (let i = 0; i < 20; i++) {
+      body.speed = 0.4;
+      sim.tick();
+    }
+    expect(till.belt).toEqual([]);
+    until(sim, 'till.laid');
   });
 
   it('has room for a second customer, and for no third one', () => {

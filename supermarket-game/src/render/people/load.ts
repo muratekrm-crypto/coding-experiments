@@ -17,6 +17,8 @@ export interface Item {
   /** In the state it is in the basket or bag, not in the right hand. */
   isStowed: boolean;
   by: Holder;
+  /** Out of the basket already, although the state has it there until the hand is down. */
+  isLeaving: boolean;
   /** Its place in the basket. null: there is no room that one could see. */
   lying: Lying | null;
   /** Where it is against its holder, and where it was against it when it got there; it takes `long` seconds from one to the other. */
@@ -71,6 +73,8 @@ export class Load {
 
     // Who is still there? The order in the basket is that of the state.
     const known = items.filter(({ isStowed }) => isStowed);
+    // Of two that are alike, the one in the hand is the one that is gone.
+    for (let k = 0; k < known.length && known.length > stowed.length; k++) if (known[k]?.isLeaving) for (const gone of known.splice(k--, 1)) this.drop(gone);
     const loose = items.find(({ isStowed }) => !isStowed) ?? null;
     let at = 0;
     const isNew: string[] = [];
@@ -111,6 +115,7 @@ export class Load {
   /** Changes hands. The first picture after this sees it where it was. */
   give(item: Item, by: Holder, now: number, long: number): void {
     item.by = by;
+    item.isLeaving = false;
     item.since = now;
     item.long = long;
     item.from.copy(item.place);
@@ -144,7 +149,7 @@ export class Load {
     const size = sizeOf(product);
     const comes = now <= grasp.until;
     const item: Item = {
-      product, size, isStowed, by: comes || !isStowed ? 'right' : 'basket', lying: isStowed ? this.lay(size) : null,
+      product, size, isStowed, isLeaving: false, by: comes || !isStowed ? 'right' : 'basket', lying: isStowed ? this.lay(size) : null,
       own: heldLike(size, new Matrix4()), from: new Matrix4(), since: now, long: 0, place: new Matrix4(), isOnItsWay: false,
     };
     if (comes) {

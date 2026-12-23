@@ -1,6 +1,7 @@
 /** Standing in line: who comes last stands last, and when the first one leaves the others close up one by one. */
 import type { Point } from '../../shared/grid';
 import { range } from '../../shared/rng';
+import { inHandsOfCustomer } from '../state/tills';
 import type { Goal, Post, Queue } from '../state/walking';
 import type { Floor } from './floor';
 import { lengthOf, lineAt, onLine, type Line } from './line';
@@ -43,7 +44,7 @@ export function keepQueues(scene: Scene): void {
       if (!line && mover?.walk && queueGoal(mover.walk.goal) === piece) mover.walk.there = false;
       c.emit('queue.left', { id, piece });
     }
-    if (line) closeUp(scene, queue, line);
+    if (line) closeUp(scene, piece, queue, line);
     // A shelf that was moved may have made the line shorter.
     const room = line ? lengthOf(line) + 0.1 : Infinity;
     while ((queue.line.at(-1)?.far ?? 0) > room) {
@@ -55,7 +56,7 @@ export function keepQueues(scene: Scene): void {
   }
 }
 
-function closeUp(scene: Scene, { line: waiting }: Queue, line: Line): void {
+function closeUp(scene: Scene, piece: number, { line: waiting }: Queue, line: Line): void {
   const { byId, tick, floor } = scene;
   let before: Mover | null = null;
   let far = 0;
@@ -64,13 +65,20 @@ function closeUp(scene: Scene, { line: waiting }: Queue, line: Line): void {
     me.inLine = place;
     const { walk } = me;
     if (!walk) return;
+    // Whoever has begun to unpack finishes where the basket stands, and steps up after that.
+    const isUnpacking = scene.state.tills[piece]?.visits.some(({ customer }) => customer === me.id) && inHandsOfCustomer(scene.state, me.id).length > 0;
+    if (walk.post && isUnpacking && one.opens < tick) {
+      far = one.far;
+      before = me;
+      return;
+    }
     // Behind the place of the one before, as long as that one is still on the way there.
     const wanted = before ? behind(line, far, before, me, one.gap + (tick < one.opens ? PASSAGE : 0)) : one.far < 0.1 || isFrontFree(scene, me, line) ? 0 : one.far;
     const isMoving = before !== null && before.speed > 0.05;
     const free = one.far - wanted;
     if (free > (place === 0 ? 0.01 : isMoving ? MOVES.going : MOVES.standing) || free < -0.05 || !walk.post) {
       one.far = wanted;
-      walk.post = placeInLine(floor, me, line, wanted);
+      walk.post = placeInLine(floor, me, line, wanted, place);
     }
     far = one.far;
     before = me;
@@ -101,8 +109,8 @@ function behind(line: Line, far: number, before: Mover, me: Mover, gap: number):
 }
 
 /** Wheels need more room than there is at the counter. */
-function placeInLine(floor: Floor, me: Mover, line: Line, far: number): Post {
-  const post = onLine(line, Math.min(far, lengthOf(line)));
+function placeInLine(floor: Floor, me: Mover, line: Line, far: number, place: number): Post {
+  const post = onLine(line, Math.min(far, lengthOf(line)), place);
   return me.wide ? { ...post, ...settle(floor, me.radius, post) } : post;
 }
 
@@ -115,7 +123,7 @@ export function endOfQueue(scene: Scene, me: Mover, piece: number) {
   const last = waiting[waiting.length - 1];
   const before = last && byId.get(last.id);
   const far = last && before ? behind(line, last.far, before, me, (GAP[0] + GAP[1]) / 2) : isFrontFree(scene, me, line) ? 0 : (line.far[1] as number);
-  return { far, post: placeInLine(floor, me, line, far), isFull: far > lengthOf(line) };
+  return { far, post: placeInLine(floor, me, line, far, waiting.length), isFull: far > lengthOf(line) };
 }
 
 /** Has come to rest at one of the two places that belong to the till: in front, or next to be served. */
@@ -145,7 +153,7 @@ export function openLine({ walking, tick, state, floor }: Scene, me: Mover): voi
   const line = me.inLine === 0 && one.told > 0 ? lineAt(state, floor, piece) : null;
   if (!line) return;
   one.far = line.far[1] as number;
-  me.walk.post = placeInLine(floor, me, line, one.far);
+  me.walk.post = placeInLine(floor, me, line, one.far, 0);
 }
 
 /** Joins the queue when close to its end. */

@@ -13,7 +13,7 @@ import { createCast, loosenEyes, type PeopleMeta } from './cast';
 import { createCrowd, type Crowd } from './crowd';
 import type { Somebody, Surroundings } from './gaze';
 import { createKit } from './kit';
-import { thingAt } from './things';
+import { counterAt, thingAt } from './things';
 import type { Plan } from './track';
 import type { People } from './types';
 
@@ -45,6 +45,7 @@ export function createPeople({ bodies }: PeopleOptions = {}): Module {
       return { x, y: y + 0.12, z };
     },
     thingAt: (at) => thingAt(ctxNow.sim.state.shop, at),
+    counterAt: (at) => counterAt(ctxNow.sim.state, at),
     gazeOf(id) {
       // Only shoppers have a mind; whoever has none looks where they like.
       const { shoppers } = ctxNow.sim.state as { shoppers?: Record<number, { gaze?: string | null } | undefined> };

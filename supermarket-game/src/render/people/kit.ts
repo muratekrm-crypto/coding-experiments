@@ -1,5 +1,4 @@
 /** What all people share: the pack, one puppet to pose them with, and what was read from the clips for each of them. */
-import type { Vector3 } from 'three';
 import type { Cast, Clip, Figure, Side } from './cast';
 import type { MaskName } from './acts';
 import type { Stride } from './feet';
@@ -16,8 +15,6 @@ export interface Kit {
   stride(who: string, clip: string): Stride;
   /** Where a clip has the feet of this person at a frame. */
   feetAt(who: string, clip: Clip, frame: number, target: Record<Side, Footing>): void;
-  /** The place of the right hand in a clip, for the average body. */
-  gripAt(clip: Clip, frame: number): Vector3;
 }
 
 export const newFooting = (): Footing => ({ x: 0, z: 0, turn: 0, pitch: 0, toes: 0, lift: 0 });
@@ -42,7 +39,6 @@ export function createKit(cast: Cast): Kit {
   };
   const strides = new Map<string, Stride>();
   const rows = new Map<string, FootRows>();
-  const grips = new Map<string, Vector3>();
   const figureOf = (who: string) => cast.figures[who] as Figure;
   const read = newFooting();
 
@@ -87,19 +83,6 @@ export function createKit(cast: Cast): Kit {
         foot.toes = number(4, side);
         foot.lift = Math.max(0, number(5, side));
       }
-    },
-    gripAt(clip, frame) {
-      const key = `${clip.hips} ${frame}`;
-      let found = grips.get(key);
-      if (!found) {
-        puppet.begin(puppet.figure);
-        puppet.play(clip, frame);
-        puppet.settle();
-        const { hand, grip } = puppet.arms.r;
-        found = grip.clone().applyQuaternion(puppet.plain.turns[hand] as never).add(puppet.plain.places[hand] as Vector3);
-        grips.set(key, found);
-      }
-      return found;
     },
   };
 }

@@ -37,7 +37,7 @@ describe('attention', () => {
   it('is on the unit a hand goes to, on the basket after that, and on whoever comes near', () => {
     const gaze = new Gaze();
     const body = { id: 5, x: 0, z: 0, heading: 0, speed: 0, gait: 'stand', mood: 0, waitsFor: null, hands: { left: { kind: 'basket', goods: [] }, right: null }, gesture: { kind: 'reach', start: 10, duration: 7, target: { x: 0.2, y: 1.1, z: 0.5 } } };
-    const around = { tick: 12, others: [], slotAt: () => null, gazeOf: () => null, thingAt: () => null };
+    const around = { tick: 12, others: [], slotAt: () => null, gazeOf: () => null, thingAt: () => null, counterAt: () => null };
     const manner = mannerOf(5, 'fenwick');
     gaze.choose(body, manner, false, around);
     expect(gaze.now).toMatchObject({ isFree: false, x: 0.2, y: 1.1, z: 0.5 });

@@ -18,12 +18,16 @@ const PART = 0.3;
 const LONGEST = 10;
 /** Lines that are followed at the same time while looking for the best one. */
 const TRIED = 28;
+/** So many metres further ahead than the first customer a line is no longer in front of the counter. */
+const PAST = 0.3;
 const TURNS = [0, 0.26, -0.26, 0.6, -0.6, 1.1, -1.1, Math.PI / 2, -Math.PI / 2];
 
 export interface Line {
   points: Point[];
   /** Metres from the front to each point. */
   far: number[];
+  /** How somebody stands who has the counter before them. */
+  facing: number;
 }
 
 /** The line at this piece of furniture, or null if it has no place for customers. Kept as long as nothing moves. */
@@ -31,14 +35,20 @@ export function lineAt(state: WorldState, floor: Floor, piece: number): Line | n
   return keep(floor, `line ${piece}`, () => draw(state, floor, piece));
 }
 
-/** The place this many metres behind the front, looking forwards along the line. */
-export function onLine({ points, far }: Line, metres: number): Post {
+/** So many from the front stand at the counter itself: who is served, and who lays their goods down behind them. */
+const AT_COUNTER = 2;
+
+/**
+ * The place this many metres behind the front, for the one who is `place`th in line, from 0. The first two have the
+ * counter before them, all the others look forwards along the line.
+ */
+export function onLine({ points, far, facing }: Line, metres: number, place: number): Post {
   let i = 1;
   while (i < points.length - 1 && (far[i] as number) < metres) i++;
   const [a, b] = [points[i - 1] as Point, points[i] as Point];
   const [from, to] = [far[i - 1] as number, far[i] as number];
   const part = Math.min(1, Math.max(0, (metres - from) / Math.max(1e-6, to - from)));
-  return { x: a.x + (b.x - a.x) * part, z: a.z + (b.z - a.z) * part, heading: headingTo(b, a) };
+  return { x: a.x + (b.x - a.x) * part, z: a.z + (b.z - a.z) * part, heading: place < AT_COUNTER ? facing : headingTo(b, a) };
 }
 
 export function lengthOf({ far }: Line): number {
@@ -64,6 +74,8 @@ function draw(state: WorldState, floor: Floor, number: number): Line | null {
     return point ? [point] : [];
   });
   const ways = waysFor(floor, { radius: 0.28, role: 'shopper' });
+  const facing = customer.heading ?? headingTo(begin, front);
+  const ahead = forward(facing);
 
   const away = asked?.heading === undefined || asked.heading === null ? headingTo(front, begin) : asked.heading + Math.PI;
   let growing: Growing[] = [{ points: [front, begin], heading: away, price: 0 }];
@@ -81,7 +93,9 @@ function draw(state: WorldState, floor: Floor, number: number): Line | null {
         const kind = floor.grid.ground[node];
         if ((kind !== GROUND.sales && kind !== GROUND.pavement) || ways.cost[node] === 0) continue;
         if (kind !== floor.grid.ground[nodeAt(front.x, front.z)]) continue;
-        const price = line.price + priceOf(floor, line, point, step, turn, others);
+        // Beside and behind the counter is where the clerk comes and goes.
+        const past = (point.x - front.x) * ahead.x + (point.z - front.z) * ahead.z > PAST ? 1 : 0;
+        const price = line.price + past + priceOf(floor, line, point, step, turn, others);
         if (price < Infinity) next.push({ points: [...line.points, point], heading, price });
       }
     }
@@ -96,7 +110,7 @@ function draw(state: WorldState, floor: Floor, number: number): Line | null {
     const [a, b] = [points[i - 1] as Point, points[i] as Point];
     far.push((far[i - 1] as number) + Math.hypot(b.x - a.x, b.z - a.z));
   }
-  return { points, far };
+  return { points, far, facing };
 }
 
 /** The cheapest ones, but not several that end at the same place in the same direction. */
