@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch A</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #2f3437; overflow: hidden; }
+  canvas { position: absolute; inset: 0; margin: auto; display: block; touch-action: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script src="rules.js"></script>
+<script src="puzzles.js"></script>
+<script>
+'use strict';
+const R = Rules, P = Puzzles;
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+const VW = 1280, VH = 720;
+let scale = 1;
+function fit() {
+  scale = Math.min(innerWidth / VW, innerHeight / VH);
+  const d = devicePixelRatio || 1;
+  cv.style.width = VW * scale + 'px'; cv.style.height = VH * scale + 'px';
+  cv.width = Math.round(VW * scale * d); cv.height = Math.round(VH * scale * d);
+}
+addEventListener('resize', fit); fit();
+
+const C = {
+  desk: '#2f3437', paper: '#f3e9d2', slip: '#fffdf5', ink: '#3a2f28', red: '#c8321f',
+  sea: '#4d7f9e', seaP: '#a9c6cf', seaLine: '#6d9ab5', seaLineP: '#7fa7b5',
+  meadow: '#8fb069', meadowP: '#cddcae', tuft: '#5f8545', sand: '#e5cc8f', sandP: '#f0dfb0', sandDot: '#b99a55',
+  rock: '#8a6a4d', rockTop: '#b18f6b', rockDark: '#5c4431', looseRock: '#a86a35', looseTop: '#d79a5b', looseDark: '#74441e',
+  water: '#2f77c9', waterLight: '#a8d2f5',
+};
+const HGT = 0.42;             // how high a hill or ridge stands, in cells
+const WAVE = 60, GROW = 300;  // the change runs along the land: ms per cell, and ms for one piece
+
+/* ---------- state ---------- */
+let sheet = 0, lv, st, past = [], won = false, wonAt = 0, held = null, mouse = { x: -1, y: -1 }, route = [], lastStep = 0, tug = { i: -1, t: 0 };
+let boxes = { paper: null, land: null, cell: 1 };
+let seen = [], edges = new Map(), greens = [], things = [], you = { x: 0, y: 0 };
+
+const now = () => performance.now();
+const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3);
+const anim = v => ({ a: v, b: v, t: 0, d: 1 });
+const val = (m, t) => m.a + (m.b - m.a) * ease((t - m.t) / m.d);
+function aim(m, to, t, delay, dur) { if (m.b === to) return; m.a = val(m, t); m.b = to; m.t = t + delay; m.d = dur || 1e-6; }
+const xy = c => [c % lv.W, (c / lv.W) | 0];
+const far = (a, b) => { const [x, y] = xy(a), [u, v] = xy(b); return Math.abs(x - u) + Math.abs(y - v); };
+
+/** The joined lines as single edges between neighbouring cells: "kind|cell|step". */
+function edgeSet(pos) {
+  const out = new Set();
+  for (const l of R.lines(lv, pos)) for (let c = l.a; c !== l.b; c += l.step) out.add(l.kind + '|' + c + '|' + l.step);
+  return out;
+}
+/** Point every drawn thing at these positions; -1 is a mark in the hand. The wave starts at the cells in `source`.
+ *  Paper and land are both drawn from these same numbers, so they cannot disagree. */
+function show(pos, source, instant) {
+  const t = now(), want = edgeSet(pos), f = R.land(lv, pos), grow = instant ? 0 : GROW;
+  const near = c => instant ? 0 : Math.min(...source.map(q => far(c, q))) * WAVE;
+  for (const k of want) if (!edges.has(k)) edges.set(k, anim(0));
+  for (const [k, m] of edges) aim(m, want.has(k) ? 1 : 0, t, near(+k.split('|')[1]), grow);
+  for (let c = 0; c < lv.N; c++) aim(greens[c], f[c] & (R.GREEN | R.RIVER) ? 1 : 0, t, instant ? 0 : near(c) + 90, grow);
+  if (instant) things = [];
+  pos.forEach((c, i) => {
+    const q = things.find(q => q.i === i);
+    if (q && q.c === c) return;
+    if (q) { q.i = -1; aim(q.m, 0, t, 0, grow); }
+    if (c >= 0) { const m = anim(instant ? 1 : 0); aim(m, 1, t, 0, grow); things.push({ i, kind: lv.marks[i].kind, loose: lv.marks[i].loose, c, m }); }
+  });
+  seen = pos;
+}
+function load(i) {
+  sheet = Math.max(0, Math.min(P.length - 1, i));
+  lv = R.parse(P[sheet]); st = lv.start; past = []; won = false; held = null; route = [];
+  const cell = Math.floor(Math.min(584 / lv.W, 520 / lv.H, 100));
+  const w = cell * lv.W, h = cell * lv.H, top = 84 + (536 - h) / 2;
+  boxes = { cell, paper: { x: 324 - w / 2, y: top, w, h }, land: { x: 956 - w / 2, y: top, w, h } };
+  edges = new Map(); greens = Array.from({ length: lv.N }, () => anim(0));
+  show(st.pos, null, true); [you.x, you.y] = xy(st.you);
+}
+function remember(kind) {
+  const last = past[past.length - 1];
+  if (kind === 'walk' && last && last.kind === 'walk') return;
+  past.push({ st, won, kind }); if (past.length > 500) past.shift();
+}
+function commit(i, c) {
+  const next = R.move(lv, st, i, c);
+  if (!next) { show(st.pos, [st.pos[i]]); return false; }
+  remember('move');
+  const from = st.pos[i]; st = next; show(st.pos, [from, c]);
+  return true;
+}
+function step(c) {
+  if (won || !R.canStep(lv, R.land(lv, st.pos), st.you, c)) return false;
+  remember('walk'); st = { pos: st.pos, you: c };
+  if (R.solved(lv, st)) { won = true; wonAt = now(); route = []; }
+  return true;
+}
+function undo() {
+  held = null; route = [];
+  const p = past.pop(); if (!p) return;
+  st = p.st; won = p.won; edges.clear(); show(st.pos, null, true); [you.x, you.y] = xy(st.you);
+}
+function reset() {
+  held = null; route = [];
+  if (st === lv.start) return;
+  past.push({ st, won, kind: 'reset' }); st = lv.start; won = false; edges.clear(); show(st.pos, null, true); [you.x, you.y] = xy(st.you);
+}
+
+/* ---------- small drawing helpers ---------- */
+const S = () => boxes.cell;
+function line(x1, y1, x2, y2, col, w, dash) {
+  g.strokeStyle = col; g.lineWidth = w; g.lineCap = dash ? 'butt' : 'round'; g.setLineDash(dash || []);
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]);
+}
+function oval(x, y, rx, ry, fill, stroke, w) {
+  g.beginPath(); g.ellipse(x, y, Math.max(0, rx), Math.max(0, ry), 0, 0, 7);
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = w || 1.5; g.stroke(); }
+}
+function poly(pts, fill) { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fillStyle = fill; g.fill(); }
+function alpha(a, fn) { const was = g.globalAlpha; g.globalAlpha = was * a; fn(); g.globalAlpha = was; }
+const rand = (c, k) => { const s = Math.sin(c * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
+
+function ground(b, paper, t) {
+  const s = S();
+  for (let c = 0; c < lv.N; c++) {
+    const [cx, cy] = xy(c), x = b.x + cx * s, y = b.y + cy * s, k = lv.ground[c];
+    g.fillStyle = k === '~' ? (paper ? C.seaP : C.sea) : k === ':' ? (paper ? C.sandP : C.sand) : (paper ? C.meadowP : C.meadow);
+    g.fillRect(x, y, s + 0.5, s + 0.5);
+    if (k === '~') {
+      for (let j = 0; j < 3; j++) {
+        const wx = x + s * (0.12 + 0.55 * rand(c, j)) + (paper ? 0 : Math.sin(t / 900 + c + j) * 2), wy = y + s * (0.22 + 0.29 * j);
+        line(wx, wy, wx + s * 0.2, wy, paper ? C.seaLineP : C.seaLine, 1.5);
+      }
+    } else if (k === ':') {
+      g.fillStyle = C.sandDot;
+      for (let j = 0; j < 9; j++) g.fillRect(x + s * (0.1 + 0.8 * rand(c, j)), y + s * (0.1 + 0.8 * rand(c, j + 20)), 2, 2);
+      const v = val(greens[c], t);
+      if (v > 0.01) {
+        g.save(); g.beginPath(); g.rect(x, y, s + 0.5, s + 0.5); g.clip();
+        oval(x + s / 2, y + s / 2, s * 0.75 * v, s * 0.75 * v, paper ? C.meadowP : C.meadow); g.restore();
+        // sand in bloom: still speckled with sand, and in flower, so it never passes for meadow
+        alpha(v, () => {
+          tufts(c, x, y, s);
+          for (let j = 0; j < 5; j++) {
+            const u = x + s * (0.12 + 0.76 * rand(c, j + 80)), w = y + s * (0.14 + 0.72 * rand(c, j + 90));
+            oval(u, w, 3.4, 3.4, '#fff8e0'); oval(u, w, 1.4, 1.4, '#d98a1f');
+            g.fillStyle = C.sand; g.fillRect(x + s * (0.06 + 0.88 * rand(c, j + 100)), y + s * (0.06 + 0.88 * rand(c, j + 110)), 7, 3);
+          }
+        });
+      }
+    } else tufts(c, x, y, s);
+  }
+  // coast and sand edge
+  for (let c = 0; c < lv.N; c++) for (const n of [c + 1, c + lv.W]) {
+    if (n >= lv.N || (n === c + 1 && n % lv.W === 0)) continue;
+    const k = lv.ground[c], m = lv.ground[n]; if (k === m) continue;
+    const [cx, cy] = xy(n), x = b.x + cx * s, y = b.y + cy * s, sea = k === '~' || m === '~';
+    if (n === c + 1) line(x, y, x, y + s, sea ? C.ink : C.sandDot, sea ? 2 : 1); else line(x, y, x + s, y, sea ? C.ink : C.sandDot, sea ? 2 : 1);
+  }
+}
+function tufts(c, x, y, s) {
+  for (let j = 0; j < 4; j++) {
+    const u = x + s * (0.12 + 0.72 * rand(c, j + 40)), v = y + s * (0.2 + 0.66 * rand(c, j + 60));
+    line(u, v, u - 2, v - 5, C.tuft, 1.5); line(u, v, u + 3, v - 5, C.tuft, 1.5);
+  }
+}
+const shiver = (i, t) => i >= 0 && i === tug.i && t - tug.t < 260 ? Math.sin((t - tug.t) / 14) * 4 * (1 - (t - tug.t) / 260) : 0;
+const mid = (b, c) => { const [x, y] = xy(c), s = S(); return [b.x + (x + 0.5) * s, b.y + (y + 0.5) * s]; };
+
+/* ---------- paper ---------- */
+function paperEdge(b, k, v, t) {
+  const [kind, c, step] = k.split('|').map(Number), [x1, y1] = mid(b, c), [x2, y2] = mid(b, c + step), s = S();
+  const dx = (x2 - x1) / s, dy = (y2 - y1) / s;
+  if (kind === R.HILL) {
+    line(x1, y1, x2, y2, C.rock, s * 0.13 * v);
+    for (let j = 0; j < 7; j++) {
+      const u = x1 + (x2 - x1) * (j + 0.5) / 7, w = y1 + (y2 - y1) * (j + 0.5) / 7, a = s * 0.09, e = s * (0.09 + 0.13 * v);
+      line(u - dy * a, w + dx * a, u - dy * e, w + dx * e, C.rockDark, 2); line(u + dy * a, w - dx * a, u + dy * e, w - dx * e, C.rockDark, 2);
+    }
+  } else {
+    line(x1, y1, x2, y2, C.water, s * 0.24 * v); line(x1, y1, x2, y2, C.waterLight, s * 0.09 * v, [s * 0.14, s * 0.11]);
+  }
+}
+function paperMark(x, y, kind, loose, lift) {
+  const s = S(), r = s * 0.27;
+  if (loose) {
+    const w = s * 0.74;
+    g.fillStyle = 'rgba(40,25,10,.35)'; g.fillRect(x - w / 2 + 3 + lift, y - w / 2 + 4 + lift, w, w);
+    g.fillStyle = C.slip; g.fillRect(x - w / 2, y - w / 2, w, w); g.strokeStyle = C.ink; g.lineWidth = 1.5; g.strokeRect(x - w / 2, y - w / 2, w, w);
+  }
+  if (kind === R.HILL) {
+    for (let j = 0; j < 14; j++) { const a = j / 14 * 6.2832; line(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, x + Math.cos(a) * r, y + Math.sin(a) * r, C.rockDark, 2.5); }
+    oval(x, y, r * 0.5, r * 0.5, loose ? C.looseRock : C.rock);
+  } else {
+    oval(x, y, r * 0.95, r * 0.95, C.water, C.ink, 2); oval(x, y, r * 0.5, r * 0.5, null, C.waterLight, 2.5); oval(x, y, r * 0.16, r * 0.16, C.waterLight);
+  }
+  if (loose) oval(x + s * 0.29, y - s * 0.29, s * 0.07, s * 0.07, C.red, C.ink, 1);
+}
+function letterbox(x, y, up) {
+  const s = S();
+  g.fillStyle = C.ink; g.fillRect(x - 2.5, y - s * 0.02, 5, s * 0.34);
+  g.fillStyle = C.red; g.strokeStyle = C.ink; g.lineWidth = 2;
+  g.beginPath(); g.moveTo(x - s * 0.2, y + s * 0.08); g.lineTo(x - s * 0.2, y - s * 0.14); g.arc(x, y - s * 0.14, s * 0.2, Math.PI, 0); g.lineTo(x + s * 0.2, y + s * 0.08); g.closePath(); g.fill(); g.stroke();
+  line(x - s * 0.1, y - s * 0.12, x + s * 0.1, y - s * 0.12, '#fff', 3);
+  const a = -Math.PI / 2 * up; line(x + s * 0.2, y - s * 0.04, x + s * 0.2 + Math.cos(a) * s * 0.17, y - s * 0.04 + Math.sin(a) * s * 0.17, '#ffd84d', 4);
+}
+function drawPaper(t) {
+  const b = boxes.paper, s = S();
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(b.x - 14, b.y - 12, b.w + 34, b.h + 34);
+  g.fillStyle = C.paper; g.fillRect(b.x - 18, b.y - 18, b.w + 36, b.h + 36);
+  ground(b, true, t);
+  g.strokeStyle = C.ink; g.lineWidth = 3; g.strokeRect(b.x, b.y, b.w, b.h);
+  const pv = preview();
+  for (const [k, m] of edges) { const v = val(m, t); if (v > 0.01) alpha(pv && pv.gone.has(k) ? blink(t) : 1, () => paperEdge(b, k, v, t)); }
+  if (pv) for (const k of pv.come) alpha(0.75, () => paperEdge(b, k, 1, t));
+  greenPreview(b, pv, t);
+  dots(b);
+  for (const q of things) {
+    if (q.i < 0) continue;
+    const [x, y] = mid(b, q.c);
+    paperMark(x + shiver(q.i, t), y, q.kind, q.loose, 0);
+    if (!held && hover() === q.i) { g.strokeStyle = C.red; g.lineWidth = 3; g.strokeRect(x - s * 0.4, y - s * 0.4, s * 0.8, s * 0.8); }
+  }
+  if (lv.box >= 0) { const [x, y] = mid(b, lv.box); letterbox(x, y, won ? 1 : 0); }
+  const hx = b.x + (you.x + 0.5) * s, hy = b.y + (you.y + 0.5) * s;
+  oval(hx, hy, s * 0.13, s * 0.13, C.red, '#fff', 3); oval(hx, hy, s * 0.16, s * 0.16, null, C.ink, 1.5);
+  if (held) {
+    const [ox, oy] = mid(b, st.pos[held.i]); g.strokeStyle = C.ink; g.lineWidth = 1.5; g.setLineDash([5, 4]); g.strokeRect(ox - s * 0.37, oy - s * 0.37, s * 0.74, s * 0.74); g.setLineDash([]);
+    const c = cellAt(b, mouse), ok = held.c >= 0;
+    if (ok) { const [x, y] = mid(b, held.c); g.strokeStyle = C.red; g.lineWidth = 3; g.strokeRect(x - s * 0.44, y - s * 0.44, s * 0.88, s * 0.88); }
+    else if (c >= 0 && c !== st.pos[held.i]) { const [x, y] = mid(b, c); alpha(0.8, () => { line(x - 10, y - 10, x + 10, y + 10, C.ink, 4); line(x + 10, y - 10, x - 10, y + 10, C.ink, 4); }); }
+    alpha(ok ? 1 : 0.75, () => paperMark(mouse.x + held.dx, mouse.y + held.dy, lv.marks[held.i].kind, true, 7));
+  }
+}
+const blink = t => 0.25 + 0.2 * Math.sin(t / 110);
+function dots(b) {
+  if (!held) return;
+  for (let c = 0; c < lv.N; c++) if (R.canSet(lv, st, held.i, c)) { const [x, y] = mid(b, c); oval(x, y, 5, 5, '#fff', C.ink, 1.5); }
+}
+function greenPreview(b, pv, t) {
+  if (!pv) return;
+  const s = S();
+  for (let c = 0; c < lv.N; c++) {
+    if (lv.ground[c] !== ':') continue;
+    const a = greens[c].b === 1, z = !!(pv.f[c] & (R.GREEN | R.RIVER)); if (a === z) continue;
+    const [cx, cy] = xy(c);
+    alpha(z ? 0.5 : blink(t), () => { g.fillStyle = z ? C.meadow : C.sand; g.fillRect(b.x + cx * s + 3, b.y + cy * s + 3, s - 6, s - 6); });
+  }
+}
+
+/* ---------- land ---------- */
+function halfRidge(x, y, d, v) {
+  const s = S(), w = s * 0.23, h = v * HGT * s, e = s / 2 + 0.6;
+  if (d === 'E' || d === 'W') {
+    const x0 = d === 'E' ? x : x - e;
+    g.fillStyle = C.rockDark; g.fillRect(x0, y + w - h, e, h);
+    for (let j = 0; j < 4; j++) line(x0 + e * (j + 0.5) / 4, y + w - h + 3, x0 + e * (j + 0.5) / 4, y + w - 2, C.rock, 2);
+    g.fillStyle = C.rockTop; g.fillRect(x0, y - w - h, e, w * 2);
+    line(x0, y - w - h, x0 + e, y - w - h, C.rockDark, 2.5); line(x0, y + w - h, x0 + e, y + w - h, C.rockDark, 2.5);
+    line(x0, y - h, x0 + e, y - h, C.paper, 3, [6, 5]);
+  } else {
+    const y0 = d === 'N' ? y - e : y;
+    g.fillStyle = 'rgba(30,20,10,.28)'; g.fillRect(x + w, y0 - h * 0.6, h * 0.5, e + h * 0.6);
+    if (d === 'S') { g.fillStyle = C.rockDark; g.fillRect(x - w, y + e - h, w * 2, h); }
+    g.fillStyle = C.rockTop; g.fillRect(x - w, y0 - h, w * 2, e);
+    line(x - w, y0 - h, x - w, y0 + e - h, C.rockDark, 4); line(x + w, y0 - h, x + w, y0 + e - h, C.rockDark, 6);
+    line(x, y0 - h, x, y0 + e - h, C.paper, 3, [6, 5]);
+  }
+}
+function halfRiver(x, y, d, v, t) {
+  const s = S(), w = s * 0.2 * v, e = s / 2 + 0.6, across = d === 'E' || d === 'W';
+  g.fillStyle = C.water;
+  if (across) g.fillRect(d === 'E' ? x : x - e, y - w, e, w * 2); else g.fillRect(x - w, d === 'S' ? y : y - e, w * 2, e);
+  g.lineDashOffset = -t / 40;
+  const a = d === 'E' ? [x, y, x + e, y] : d === 'W' ? [x - e, y, x, y] : d === 'S' ? [x, y, x, y + e] : [x, y - e, x, y];
+  line(...a, C.waterLight, 4 * v, [9, 9]); g.lineDashOffset = 0;
+}
+function hill(x, y, v, loose) {
+  const s = S(), h = v * HGT * s, by = y + s * 0.05;
+  const rx = s * 0.43 * (0.55 + 0.45 * v), ry = s * 0.36 * (0.55 + 0.45 * v), tx = s * 0.21, ty = s * 0.15;
+  oval(x + s * 0.05, by + s * 0.03, rx, ry, 'rgba(30,20,10,.25)');
+  g.beginPath(); g.ellipse(x, by, rx, ry, 0, 0, Math.PI); g.lineTo(x - tx, y - h); g.ellipse(x, y - h, tx, ty, 0, Math.PI, 2 * Math.PI); g.closePath();
+  g.fillStyle = loose ? C.looseRock : C.rock; g.fill(); g.strokeStyle = loose ? C.looseDark : C.rockDark; g.lineWidth = 2; g.stroke();
+  oval(x, y - h, tx, ty, loose ? C.looseTop : C.rockTop);
+  // footpaths down every side: a hill can be climbed from anywhere
+  const p = C.paper; line(x, y - h, x, by + ry, p, 3, [5, 4]); line(x, y - h, x - rx, by, p, 3, [5, 4]); line(x, y - h, x + rx, by, p, 3, [5, 4]); line(x, y - h, x, y - h - ty, p, 3, [5, 4]);
+  if (loose) pennant(x + s * 0.13, y - h, s);
+}
+function pennant(x, y, s) { line(x, y, x, y - s * 0.24, C.ink, 2); poly([[x, y - s * 0.24], [x + s * 0.15, y - s * 0.18], [x, y - s * 0.12]], C.red); }
+function pool(x, y, v, loose, t) {
+  const s = S(), r = s * 0.35 * v;
+  oval(x, y, r * 1.12, r * 0.98, '#cfd3cf', C.ink, 1.5); oval(x, y, r * 0.95, r * 0.82, C.water);
+  const k = (t / 1400) % 1; alpha(1 - k, () => oval(x, y, r * 0.9 * k, r * 0.78 * k, null, C.waterLight, 2.5));
+  if (loose) pennant(x + s * 0.24, y - s * 0.12, s);
+}
+function person(x, y, t, moving) {
+  const s = S(), b = moving ? Math.abs(Math.sin(t / 70)) * 3 : 0;
+  oval(x, y + s * 0.13, s * 0.13, s * 0.05, 'rgba(0,0,0,.35)');
+  line(x - 4, y + s * 0.02, x - 4, y + s * 0.13 - (moving ? 3 - b : 0), C.ink, 4); line(x + 4, y + s * 0.02, x + 4, y + s * 0.13 - b, C.ink, 4);
+  poly([[x - s * 0.1, y + s * 0.05], [x - s * 0.07, y - s * 0.17], [x + s * 0.07, y - s * 0.17], [x + s * 0.1, y + s * 0.05]], '#1f3f7a');
+  oval(x, y - s * 0.24, s * 0.085, s * 0.085, '#f0c9a0', C.ink, 1.5);
+  g.fillStyle = C.red; g.fillRect(x - s * 0.1, y - s * 0.32, s * 0.2, s * 0.055); g.fillStyle = '#d9a441'; g.fillRect(x + s * 0.03, y - s * 0.1, s * 0.1, s * 0.11);
+}
+function heights(t) {
+  const h = new Float32Array(lv.N);
+  for (const [k, m] of edges) { const [kind, c, step] = k.split('|').map(Number); if (kind === R.HILL) { const v = val(m, t); h[c] = Math.max(h[c], v); h[c + step] = Math.max(h[c + step], v); } }
+  // a hill's own height wins where it stands; an edge touching a hill does not raise it
+  for (const q of things) if (q.kind === R.HILL) h[q.c] = Math.max(val(q.m, t), q.i < 0 ? h[q.c] : 0);
+  return h;
+}
+function drawLand(t) {
+  const b = boxes.land, s = S(), W = lv.W, pv = preview();
+  g.save(); g.beginPath(); g.rect(b.x - 4, b.y - 46, b.w + 8, b.h + 50); g.clip();
+  ground(b, false, t); greenPreview(b, pv, t);
+  // one bag of pieces per cell, so that near things cover far things
+  const cells = Array.from({ length: lv.N }, () => ({ r: [], w: [] }));
+  const add = (k, v, a) => {
+    const [kind, c, step] = k.split('|').map(Number), across = step === 1, list = kind === R.HILL ? 'r' : 'w';
+    cells[c][list].push([across ? 'E' : 'S', v, a]); cells[c + step][list].push([across ? 'W' : 'N', v, a]);
+  };
+  for (const [k, m] of edges) { const v = val(m, t); if (v > 0.01) add(k, v, pv && pv.gone.has(k) ? blink(t) : 1); }
+  if (pv) for (const k of pv.come) add(k, 1, 0.75);
+  for (let c = 0; c < lv.N; c++) { const [x, y] = mid(b, c); for (const [d, v, a] of cells[c].w) alpha(a, () => halfRiver(x, y, d, v, t)); }
+  dots(b);
+  const h = heights(t), f = R.land(lv, seen);
+  const yx = Math.round(you.x), yy = Math.round(you.y), at = yy * W + yx, moving = Math.hypot(you.x - xy(st.you)[0], you.y - xy(st.you)[1]) > 0.01;
+  if (!R.stands(lv, f, st.you) && !moving) { const [x, y] = mid(b, st.you); oval(x, y + s * 0.08, s * 0.27, s * 0.19, '#8d8a80', C.ink, 2); oval(x, y + s * 0.05, s * 0.23, s * 0.15, '#c4c0b2'); }
+  const order = { N: 0, W: 1, E: 1, S: 2 };
+  for (let y = 0; y < lv.H; y++) {
+    for (let x = 0; x < W; x++) {
+      const c = y * W + x, [mx, my] = mid(b, c);
+      for (const [d, v, a] of cells[c].r.sort((p, q) => order[p[0]] - order[q[0]])) alpha(a, () => halfRidge(mx, my, d, v));
+      for (const q of things) if (q.c === c) {
+        const v = val(q.m, t); if (v < 0.02) continue;
+        (() => q.kind === R.HILL ? hill(mx + shiver(q.i, t), my, v, q.loose) : pool(mx + shiver(q.i, t), my, v, q.loose, t))();
+        if (!held && q.i >= 0 && hover() === q.i) oval(mx, my + s * 0.04, s * 0.47, s * 0.42, null, C.red, 3);
+      }
+      if (held && held.c === c) alpha(0.6, () => lv.marks[held.i].kind === R.HILL ? hill(mx, my, 1, true) : pool(mx, my, 1, true, t));
+      if (c === lv.box) letterbox(mx, my, won ? ease((t - wonAt) / 300) : 0);
+    }
+    if (yy === y) {
+      const x0 = Math.floor(you.x), y0 = Math.floor(you.y), fx = you.x - x0, fy = you.y - y0, hh = (u, v) => h[Math.min(lv.H - 1, v) * W + Math.min(W - 1, u)] || 0;
+      const up = (hh(x0, y0) * (1 - fx) + hh(x0 + 1, y0) * fx) * (1 - fy) + hh(x0, y0 + 1) * fy;
+      const px = b.x + (you.x + 0.5) * s, py = b.y + (you.y + 0.5) * s - up * HGT * s;
+      person(st.you === lv.box && !moving ? px - s * 0.3 : px, py, t, moving);
+    }
+  }
+  const c = cellAt(b, mouse);
+  if (!held && c >= 0 && !won) {
+    const ok = R.reach(lv, f, st.you).prev[c] >= 0, [x, y] = mid(b, c);
+    if (ok) oval(x, y - h[c] * HGT * s, s * 0.12, s * 0.08, null, '#fff', 3);
+    else { line(x - 6, y - 6, x + 6, y + 6, '#fff', 3); line(x + 6, y - 6, x - 6, y + 6, '#fff', 3); }
+  }
+  g.restore();
+  g.strokeStyle = '#14181a'; g.lineWidth = 3; g.strokeRect(b.x, b.y, b.w, b.h);
+}
+
+/* ---------- frame of the page ---------- */
+const buttons = [];
+function button(x, y, w, key, draw, act, on) {
+  const over = mouse.x > x && mouse.x < x + w && mouse.y > y && mouse.y < y + 34;
+  g.fillStyle = over || on ? '#f3e9d2' : '#454c50'; g.fillRect(x, y, w, 34);
+  g.fillStyle = over || on ? C.ink : '#f3e9d2'; g.strokeStyle = g.fillStyle; draw(x + w / 2, y + 17); buttons.push({ x, y, w, act });
+}
+const word = s => (x, y) => { g.font = '600 17px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s, x, y + 1); };
+function arrow(kind, key) {
+  return (x, y) => {
+    g.lineWidth = 2.5; g.lineCap = 'round'; g.beginPath(); const u = x - 14;
+    if (kind === 'undo') { g.arc(u, y, 7, Math.PI, Math.PI * 2.4); g.moveTo(u - 11, y - 3); g.lineTo(u - 7, y + 2); g.lineTo(u - 2, y - 3); }
+    if (kind === 'reset') { g.moveTo(u + 6, y - 7); g.lineTo(u - 1, y); g.lineTo(u + 6, y + 7); g.moveTo(u - 5, y - 7); g.lineTo(u - 5, y + 7); }
+    if (kind === 'prev') { g.moveTo(u + 4, y - 7); g.lineTo(u - 4, y); g.lineTo(u + 4, y + 7); }
+    if (kind === 'next') { g.moveTo(u - 4, y - 7); g.lineTo(u + 4, y); g.lineTo(u - 4, y + 7); }
+    g.stroke(); word(key)(x + 12, y);
+  };
+}
+function drawFrame(t) {
+  g.fillStyle = '#f3e9d2'; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.font = '600 26px Georgia, serif';
+  g.fillText(sheet + '   ' + P[sheet].title, VW / 2, 42);
+  buttons.length = 0;
+  const y = 672;
+  button(330, y, 66, 'P', arrow('prev', 'P'), () => load(sheet - 1));
+  P.forEach((_, i) => button(406 + i * 36, y, 32, '', word(String(i)), () => load(i), i === sheet));
+  const x = 406 + P.length * 36 + 6;
+  button(x, y, 66, 'N', arrow('next', 'N'), () => load(sheet + 1), won && Math.sin(t / 180) > 0);
+  button(x + 96, y, 66, 'Z', arrow('undo', 'Z'), undo); button(x + 172, y, 66, 'R', arrow('reset', 'R'), reset);
+}
+let last = 0;
+function frame(t) {
+  t = now(); const dt = Math.min(50, t - last); last = t;
+  if (route.length && t - lastStep > 125) { const c = route.shift(); lastStep = t; if (!step(c)) route = []; }
+  const key = [...keys].pop();
+  if (key && t - lastStep > 165) press(key);
+  const [tx, ty] = xy(st.you), d = Math.hypot(tx - you.x, ty - you.y), v = dt / 125 * Math.max(1, d);
+  if (d <= v) { you.x = tx; you.y = ty; } else { you.x += (tx - you.x) / d * v; you.y += (ty - you.y) / d * v; }
+  things = things.filter(q => q.i >= 0 || val(q.m, t) > 0.01);
+  const k = cv.width / VW; g.setTransform(k, 0, 0, k, 0, 0); g.globalAlpha = 1;
+  g.fillStyle = C.desk; g.fillRect(0, 0, VW, VH);
+  drawPaper(t); drawLand(t); drawFrame(t);
+  requestAnimationFrame(frame);
+}
+
+/* ---------- hands and feet ---------- */
+function cellAt(b, m) { const x = Math.floor((m.x - b.x) / S()), y = Math.floor((m.y - b.y) / S()); return x < 0 || y < 0 || x >= lv.W || y >= lv.H ? -1 : y * lv.W + x; }
+function hover() {
+  let c = cellAt(boxes.paper, mouse); const i = c < 0 ? -1 : R.markAt(st, c);
+  return i >= 0 && lv.marks[i].loose ? i : -1;
+}
+/** Lift a mark: the land forgets it at once. Put it back, and the land remembers. */
+function grab(i) { route = []; const [x, y] = mid(boxes.paper, st.pos[i]); held = { i, c: -1, dx: x - mouse.x, dy: y - mouse.y, left: false }; show(R.lift(st.pos, i), [st.pos[i]]); }
+function letGo() { if (!held) return; const i = held.i; held = null; show(st.pos, [st.pos[i]]); }
+let pvKey = '', pvVal = null;
+/** What the land will be if the mark in the hand is let go here. */
+function preview() {
+  if (!held || held.c < 0) return null;
+  const k = held.i + '>' + held.c + '|' + st.pos; if (k === pvKey) return pvVal;
+  const a = edgeSet(seen), pos = st.pos.slice(); pos[held.i] = held.c; const b = edgeSet(pos);
+  pvKey = k; pvVal = { f: R.land(lv, pos), gone: new Set([...a].filter(e => !b.has(e))), come: [...b].filter(e => !a.has(e)) };
+  return pvVal;
+}
+function place(ev) { const r = cv.getBoundingClientRect(); mouse = { x: (ev.clientX - r.left) / scale, y: (ev.clientY - r.top) / scale }; }
+function track() { if (!held) return; const c = cellAt(boxes.paper, { x: mouse.x + held.dx, y: mouse.y + held.dy }); held.c = c >= 0 && R.canSet(lv, st, held.i, c) ? c : -1; if (c !== st.pos[held.i]) held.left = true; }
+cv.addEventListener('pointermove', ev => { place(ev); track(); cv.style.cursor = held ? 'grabbing' : hover() >= 0 ? 'grab' : 'default'; });
+cv.addEventListener('pointerdown', ev => {
+  place(ev);
+  if (ev.button !== 0) { letGo(); return; }
+  if (held) { track(); drop(); return; }
+  for (const q of buttons) if (mouse.x > q.x && mouse.x < q.x + q.w && mouse.y > q.y && mouse.y < q.y + 34) { q.act(); return; }
+  const i = hover();
+  if (i >= 0) { grab(i); track(); try { cv.setPointerCapture(ev.pointerId); } catch (e) { /* synthetic pointer */ } return; }
+  const pc = cellAt(boxes.paper, mouse); if (pc >= 0) tug = { i: R.markAt(st, pc), t: now() };
+  const c = cellAt(boxes.land, mouse);
+  if (c >= 0) { const p = R.path(lv, st, c); route = p ? p.slice(1) : []; lastStep = 0; }
+});
+cv.addEventListener('pointerup', () => { if (held && held.left) drop(); });
+function drop() { const { i, c } = held; if (c < 0) { letGo(); return; } held = null; commit(i, c); }
+cv.addEventListener('contextmenu', ev => ev.preventDefault());
+
+const keys = new Set(), DIR = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] };
+function press(k) { letGo(); route = []; lastStep = now(); const [x, y] = xy(st.you), [dx, dy] = DIR[k], u = x + dx, v = y + dy; if (u < 0 || v < 0 || u >= lv.W || v >= lv.H || !step(v * lv.W + u)) { you.x = x + dx * 0.14; you.y = y + dy * 0.14; } }
+addEventListener('keydown', ev => {
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (DIR[ev.code]) { ev.preventDefault(); if (!ev.repeat) { keys.add(ev.code); press(ev.code); } return; }
+  if (ev.code === 'KeyZ') undo(); else if (ev.repeat) return;
+  else if (ev.code === 'KeyR') reset(); else if (ev.code === 'KeyN') load(sheet + 1); else if (ev.code === 'KeyP') load(sheet - 1); else if (ev.code === 'Escape') letGo();
+});
+addEventListener('keyup', ev => keys.delete(ev.code));
+addEventListener('blur', () => { keys.clear(); letGo(); });
+
+/* ---------- for scripts ---------- */
+window.sketch = {
+  count: P.length,
+  load,
+  state: () => ({ sheet, title: P[sheet].title, you: xy(st.you), marks: st.pos.map((c, i) => ({ kind: lv.marks[i].kind === R.HILL ? 'hill' : 'spring', loose: lv.marks[i].loose, at: xy(c) })), solved: won }),
+  actions: () => {
+    const out = [], f = R.land(lv, st.pos);
+    for (const c of R.reach(lv, f, st.you).cells) if (c !== st.you) out.push(['walk', ...xy(c)]);
+    lv.marks.forEach((m, i) => { if (m.loose) for (let c = 0; c < lv.N; c++) if (R.canSet(lv, st, i, c)) out.push(['move', ...xy(st.pos[i]), ...xy(c)]); });
+    return out;
+  },
+  act: a => {
+    letGo(); route = [];
+    if (a[0] === 'move') { const i = R.markAt(st, a[2] * lv.W + a[1]); return i >= 0 && commit(i, a[4] * lv.W + a[3]); }
+    const p = R.path(lv, st, a[2] * lv.W + a[1]); if (!p) return false;
+    for (const c of p.slice(1)) step(c);
+    [you.x, you.y] = xy(st.you); return true;
+  },
+  solved: () => won,
+  solution: i => P[i].solution,
+  /** Where a cell is on the page, for scripts that use the real mouse: side is 'paper' or 'land'. */
+  at: (side, x, y) => { const b = boxes[side], r = cv.getBoundingClientRect(); return [r.left + (b.x + (x + 0.5) * S()) * scale, r.top + (b.y + (y + 0.5) * S()) * scale]; },
+};
+load(+(location.hash.slice(1) || 0)); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
