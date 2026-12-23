@@ -95,7 +95,7 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 | 30 | **Tea House**: rules and tests | 3 | `src/content/tricks/teahouse.ts`, its test | 06 | as 06 | open |
 | 31 | **Tall Tales**: rules and tests | 3 | `src/content/tricks/talltales.ts`, its test | 06 | as 06 | open |
 | 32 | **The Crowd**: rules and tests | 3 | `src/content/tricks/crowd.ts`, its test | 06 | as 06 | open |
-| 33 | **Slides III.** Tea House, Tall Tales | 3 | `src/art/slides/{teahouse,talltales}.ts` | 14 | as 14 | open |
+| 33 | **Slides III.** Tea House, Tall Tales | 3 | `src/art/slides/{teahouse,talltales}.ts` | 14 | as 14 | running |
 | 34 | **Slides IV.** The Crowd; twelve ribbons; theme signs | 3 | `src/art/slides/crowd.ts`, `src/art/{ribbons,shopsigns}.ts` | 14 | as 14 | open |
 | 35 | **Tuesday's people: rules** (10) | 3 | `src/content/customers/tue.ts`, its test | 08 | as 08 | open |
 | 36 | **Wednesday's and Thursday's people: rules** (10), with two walkers, hidden length, reversed prices | 4 | `src/content/customers/{wed,thu}.ts`, their tests | 08 | as 08 | open |
@@ -104,7 +104,7 @@ A task that fails its check twice goes up one level to a new agent. Independent 
 | 39 | **Puppets: Wednesday and Thursday** (10, with pairs, a baby carriage, a ghost) | 3 | `src/art/figures/{wed,thu}.ts` | 12 | as 12 | open |
 | 40 | **Puppets: Big Names** (7) and the Cat | 3 | `src/art/figures/{big,cat}.ts` | 12 | as 12 | open |
 | 41 | **Goods of Tuesday to Thursday: rules** (21) | 2 | `src/content/goods/{tue,wed,thu}.ts`, their test | 08 | as 08 | open |
-| 42 | **Goods of Tuesday to Thursday: art** (21) and the shop | 2 | `src/art/goods/{tue,wed,thu}.ts` | 15 | sheet; every item recognisable at 80 px | open |
+| 42 | **Goods of Tuesday to Thursday: art** (21) and the shop | 2 | `src/art/goods/{tue,wed,thu}.ts` | 15 | sheet; every item recognisable at 80 px | running |
 | 43 | **Ribbons and the Ribbon scene** | 3 | `src/content/ribbons.ts`, `src/view/scenes/ribbon.ts`, test | 11, 34 | every ribbon tested on three different tricks | open |
 | 44 | **The night market** | 3 | `src/view/scenes/market.ts`, `src/art/sets/night.ts` | 11, 17 | buy, forget, re-deal, stool, by mouse and by keys | open |
 | 45 | **The alley.** Sixteen encounters: rules, scene, art, text | 3 | `src/content/alley.ts`, `src/view/scenes/alley.ts`, `src/art/sets/alley.ts`, test | 11, 44 | both choices of each tested; each has its own picture | open |
