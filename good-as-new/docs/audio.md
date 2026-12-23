@@ -123,6 +123,14 @@ node tools/audio/street.ts --hour 10.2 --minutes 10 --ear door --log     the str
 | clumps | how events gather: above 1. A clock gives 0 |
 | tears | 0 without rain and fire. Sparks and single drops count as well |
 
+## Music
+
+The band and the radio play scores written as text: [`src/content/music/README.md`](../src/content/music/README.md) is the manual for both, with the reasons behind the theme. Bench: `bench/music.html`; scenes `theme`, `theme-slow`, `title`, `old-song`, `radio-dial`.
+
+- **`radio.catchUp()`** once after `sound.unlock()`: the stations have been on since before the first click.
+- **It makes room:** `radio.hush(true)` while the rod is on the metal. While `street.praying` the volume goes down by hand, as people do it: `radio.turn(0.15)`, and back.
+- **It is often silent.** Between two pieces a station says nothing for one to four minutes. Don't fill that.
+
 ## Loading
 
 `graph.ts` fetches the built worklet as text and starts it from a blob, so it works from any folder and inside a published page. The development server hands it over directly.

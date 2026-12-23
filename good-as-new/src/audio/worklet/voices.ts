@@ -8,6 +8,11 @@ import { HIT_OUTPUTS, Hit } from '../dsp/hit.ts';
 import type { HitParams } from '../dsp/hit.ts';
 import { RUB_OUTPUTS, Rub } from '../dsp/rub.ts';
 import type { RubParams } from '../dsp/rub.ts';
+import { Band } from '../music/band.ts';
+import type { BandParams } from '../music/band.ts';
+import { RADIO_OUTPUTS, Radio } from '../music/radio-voice.ts';
+import type { RadioParams } from '../music/radio-voice.ts';
+import { BAND_OUTPUTS } from '../music/take.ts';
 import { AIR_OUTPUTS, Air } from '../dsp/air.ts';
 import type { AirParams } from '../dsp/air.ts';
 import { BED_OUTPUTS, Bed } from '../dsp/air-bed.ts';
@@ -33,6 +38,8 @@ export interface VoiceParams {
   squeal: SquealParams;
   hit: HitParams;
   rub: RubParams;
+  band: BandParams;
+  radio: RadioParams;
   liquid: LiquidParams;
   air: AirParams;
   motor: MotorParams;
@@ -58,6 +65,8 @@ export const VOICES: { readonly [K in VoiceKind]: Maker<VoiceParams[K]> } = {
   squeal: { outputs: SQUEAL_OUTPUTS, bus: 'engine', make: (rate) => new Squeal(rate) },
   hit: { outputs: HIT_OUTPUTS, bus: 'hands', make: (rate) => new Hit(rate) },
   rub: { outputs: RUB_OUTPUTS, bus: 'hands', make: (rate) => new Rub(rate) },
+  band: { outputs: BAND_OUTPUTS, bus: 'music', make: (rate) => new Band(rate) },
+  radio: { outputs: RADIO_OUTPUTS, bus: 'music', make: (rate) => new Radio(rate) },
   liquid: { outputs: LIQUID_OUTPUTS, bus: 'hands', make: (rate) => new Liquid(rate) },
   air: { outputs: AIR_OUTPUTS, bus: 'hands', make: (rate) => new Air(rate) },
   motor: { outputs: MOTOR_OUTPUTS, bus: 'hands', make: (rate) => new Motor(rate) },
