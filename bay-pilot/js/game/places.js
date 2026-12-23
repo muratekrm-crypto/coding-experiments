@@ -30,7 +30,7 @@ export const CHART_NAMES = [
 
 // Free-flight start points. rwy: on the threshold; otherwise in the air.
 export const STARTS = [
-  { id: 'gg', name: 'Golden Gate', note: 'Havada, okyanustan köprüye doğru', at: { x: -8300, y: 330, z: -3560, hdg: 104, speed: 55 }, orbit: { x: -5159, z: -4412, y: 120, r: 1500, h: 330, a: 3.6 } },
+  { id: 'gg', name: 'Golden Gate', note: 'Havada, okyanustan köprüye doğru', at: { x: -8300, y: 330, z: -3560, hdg: 84, speed: 55 }, orbit: { x: -5159, z: -4412, y: 120, r: 1500, h: 330, a: 3.6 } },
   { id: 'sehir', name: 'Şehir merkezi', note: 'Havada, gökdelenlerin karşısında', at: { x: 5200, y: 380, z: -200, hdg: 291, speed: 54 }, orbit: { x: 1750, z: -1350, y: 130, r: 1900, h: 430, a: 1.0 } },
   { id: 'sfo28', name: 'SFO, pist 28R', note: 'Yerden kalkış, yolcu uçaklarının arasında', rwy: ['KSFO', '28R'], orbit: { x: 3700, z: 17700, y: 10, r: 1900, h: 330, a: 0.8 } },
   { id: 'sfo01', name: 'SFO, pist 01R', note: 'Yerden kalkış, şehir tam karşıda', rwy: ['KSFO', '01R'], orbit: { x: 3900, z: 18200, y: 10, r: 1700, h: 300, a: 2.9 } },

@@ -58,7 +58,7 @@ export class Menu {
   pickMission(m, quiet) { const g = this.g; this.mission = m; if (!quiet) g.sound.play('click'); g.setWeather(m.weather, m.over); g.setHour(m.hour); g.showPlace(m.orbit); this.sync(); }
   sync() {
     const easy = store.get('easy'), T = this.tab; this.places.forEach((b, i) => b.setAttribute('aria-pressed', String(STARTS[i] === this.start))); this.rows.forEach((b, i) => { const m = MISSIONS[i], r = store.best(m.id); b.setAttribute('aria-pressed', String(m === this.mission)); b.best.replaceChildren(...(r ? [r.medal ? medal(r.medal) : '', h('small', {}, m.fmt(r.value))] : [])); }); const forced = T === 'gorev' && this.mission.easy; this.seg.forEach((b, i) => { b.setAttribute('aria-checked', String((forced ? 0 : easy ? 0 : 1) === i)); b.disabled = !!forced && i === 1; });
-    this.segNote.textContent = easy || forced ? 'Kolay: uçak kendini dengeler, havada tutunmayı bırakmaz.' : 'Gerçekçi: denge, dümen ve hız tamamen sende.'; this.go.textContent = T === 'gorev' ? 'Göreve başla' : 'Uçuşa başla';
+    this.segNote.textContent = easy || forced ? 'Kolay: uçak dengesini kendi korur, inişi yumuşatır.' : 'Gerçekçi: denge, dümen ve hız tamamen sende.'; this.go.textContent = T === 'gorev' ? 'Göreve başla' : 'Uçuşa başla';
   }
   launch() { this.g.sound.start(); if (this.tab === 'gorev') this.g.play({ mission: this.mission }); else this.g.play({ start: this.start }); }
 

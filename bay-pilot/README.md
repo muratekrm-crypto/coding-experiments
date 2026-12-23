@@ -35,8 +35,9 @@ ve altı hava: açık, bulutlu, sis, yağmur, kuvvetli rüzgâr, alçak bulut.
 | Bulutun içinden | 400 ft tabanlı bulutta aletle yaklaşma |
 | Motor sustu | 3.000 ft'te duran motorla Oakland'a süzülme |
 
-**Kolay** ayarda uçak kendini toparlar ve tutunmasını kaybetmez. **Gerçekçi** ayarda
-stall, yan rüzgâr ve dümen işi oyuncuya kalır.
+**Kolay** ayarda uçak dengesini kendi korur: levye bırakılınca yolunu tutar, yavaşlayınca
+burnunu indirir, pist üstünde burnunu hafifçe kaldırıp inişi yumuşatır. **Gerçekçi** ayarda
+stall, yan rüzgâr, dümen ve hız tamamen oyuncuya kalır.
 
 ## Kumandalar
 
