@@ -1048,6 +1048,11 @@ the work does not wait for the answer.
   M7-11 (the ledger, D455), M7-10 (hot paths and hashes, D457 to D461) and M7-13 (the known-failure sweep,
   D462 and D463). Then M7-4b; then M7-14, the final independent review, with its findings fixed; last M7-6,
   `npm ci && npm run verify` from a clean clone and the final report, and the demo.
+- Recorded 2026-12-23 at about 05:52 UTC: two causes of a short freeze in the middle of play are gone, both
+  found through the allocation test. Every find picked up made the whole Lost & Found shelf again (25 to 35
+  ms in one frame late in the shift): the finds and the shelf are made once now, behind the title (D466).
+  And most shaders were compiled the first time something came on screen; they are compiled behind the title
+  now, and a test counts that none is left to play (D467). `npm run check`: PASS (11 of 11 steps).
 - Recorded 2026-12-23 at about 03:27 UTC: the wide browser specs on the tree merged with M7-13 (666fdf0f),
   26 of the 65 spec files in the main session: 163 tests passed, 2 skip themselves here, 9 failed. None of
   the nine showed a fault in the game: the tests took for granted what the model player's shift happened to

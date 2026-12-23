@@ -196,7 +196,7 @@ const KEPT: readonly (readonly [why: string, ...where: RegExp[]])[] = [
     'models and buffers, made once and used again: drawn only as far as this game fills them',
     /^renderer\.field\.((pool|active)\.\d+$|chunkDraws\.)/,
     /^renderer\.fx\.((flyers|blasts|gusts)\.\d+|(\w+\.)+head)$/,
-    /^renderer\.(finds\.(geos|sizes|meshes)\.\d+|glazier\.deckW)$/,
+    /^renderer\.(finds\.((geos|tops|meshes|pieces|from|corners)\.\d+|made|shelfMesh)|glazier\.deckW)$/,
   ],
   ["how much spray a blast of candy may set off at once: a tenth of a second's worth at most, as after any pause", /^renderer\.blastRate\.tokens$/],
   [

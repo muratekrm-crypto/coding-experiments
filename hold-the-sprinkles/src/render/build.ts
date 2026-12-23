@@ -136,6 +136,24 @@ export class MeshBuilder {
     return this;
   }
 
+  /** Add everything another builder holds, moved by this one's transform (a uniform scale at most, as in tri). */
+  place(other: MeshBuilder): this {
+    const m = this.m;
+    const p = other.pos;
+    const n = other.nor;
+    for (let i = 0; i < p.length; i += 3) {
+      this.tx(p[i], p[i + 1], p[i + 2], this.pos);
+      const nx = m[0] * n[i] + m[3] * n[i + 1] + m[6] * n[i + 2];
+      const ny = m[1] * n[i] + m[4] * n[i + 1] + m[7] * n[i + 2];
+      const nz = m[2] * n[i] + m[5] * n[i + 1] + m[8] * n[i + 2];
+      const l = Math.hypot(nx, ny, nz) || 1;
+      this.nor.push(nx / l, ny / l, nz / l);
+    }
+    for (const v of other.col) this.col.push(v);
+    for (const v of other.uv) this.uv.push(v);
+    return this;
+  }
+
   /** Add everything another builder holds (already transformed). */
   append(other: MeshBuilder): this {
     for (const v of other.pos) this.pos.push(v);

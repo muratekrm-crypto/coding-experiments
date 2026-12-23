@@ -7441,7 +7441,8 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Held by* `tests/rules/growth.test.ts`, which plays the whole game for 24 minutes and measures
     everything it can reach every four, and by `tests/budgets/flat.test.ts`: a tick four hours into the
     shift takes at most 1.6 times one at half an hour, both raised to the same caps first (measured 30.3 µs
-    against 29.8). The allocation test holds frames to the same 1.6 (measured 1.10).
+    against 29.8). The allocation test held frames to the same 1.6 (measured
+    1.10) until D466.
   - *Rejected:* comparing the two shifts as they were played: a late one costs more for the crew it bought,
     not for its age.
 - **D459. The build that ships is hashed as it ships (M7, job M7-10; TECH-010, VER-014).**
@@ -7574,3 +7575,42 @@ Numbered, newest last. One or two sentences of reasoning each.
   - *Rejected:* a limit on their number (every unfinished tile has its beacon, D204); fainter columns
     throughout (the last few are what they are for); counting along the line of sight (it changes with every
     step).
+- **D466. The finds and the Lost & Found shelf are made once, behind the title (M7; found by the allocation
+  test of D457).**
+  - *Why.* Every pick-up made the whole shelf again, the model and the label of each find on it: with twenty
+    on it 25 to 35 ms and some 58 MB of garbage in one frame, just as the find's card comes up. And a find's
+    model was made when it was first uncovered. The test showed it once the reference's shift at four hours
+    held two pick-ups.
+  - *What.* From the first frame on, a find a frame: its model, and its piece of the shelf in its place.
+    Then one mesh holds all 25 (24,156 corners, 1 MB), and a pick-up only says which corners of it are
+    drawn: 0.04 to 0.6 ms on a busy machine. The shelf is the one it was, corner for corner.
+  - *Held by* `tests/rules/shelf.test.ts`: the shelf shows what was picked up and nothing else, and nothing
+    is made when a find is uncovered, picked up or put back.
+  - *The allocation test* keeps its limits. It plays on for two minutes first (one before) and takes the
+    middle of three stretches of ten seconds, because what happens once in a while, or in code the engine
+    has yet to compile, is no steady frame's. It no longer asks that a frame at four hours take at most 1.6
+    times one at two: that compares two shifts as they were played, which D458 had rejected, and the 1.10
+    noted there was mostly both waiting for the software graphics process. The work alone takes about 0.45
+    ms at two hours and 1.0 at four, with 36 draw calls and with 51, and a larger crew. The brief's limit on
+    a frame's work is measured by itself (TECH-048).
+  - *Rejected:* a higher limit; a mesh for each find on the shelf (up to 25 draw calls more at the Pass).
+- **D467. No shader is compiled while the player is at work (M7).**
+  - *Why.* three.js compiles a material's shaders the first time something is drawn with it, and the picture
+    waits for the graphics driver meanwhile. 8 of the 26 programs (12 of 30 at High) came with the title;
+    the others in the middle of play, at the first pluck, the first gust, the first fly, the first popping
+    candy. Here one held a frame up for 17 ms and four for 60 to 80; what a real driver takes cannot be
+    measured on this machine.
+  - *What.* Once the title answers, and on a first visit once the graphics have been timed (D452),
+    `compileAhead` in `src/render/renderer.ts` compiles all the rest, one after another with two frames or
+    so between them; where the browser has `KHR_parallel_shader_compile`, beside the picture. After a
+    picture lost and back it does so again. The pools of flying pieces, made when the first of a kind flew,
+    are made with the renderer (33 pools, 250 KB).
+  - *Held by* `tests/e2e/shaders.spec.ts`, which counts the programs the page links. Once the renderer says
+    it is done there are none more: not in the cold open, the reference's shift from six points of it, the
+    last sprinkle, the ending with the whole party and the receipt, at the test preset and at High; and none
+    after a picture lost and back.
+  - *Not covered:* what a driver leaves for the first drawing with a shader it has compiled already.
+  - *Rejected:* three.js's own `compileAsync` (it writes a warning to the console of every browser without
+    the extension); compiling everything before the title comes up (it would come up later); drawing every
+    model once out of sight (its price where no graphics chip helps, for a gain that cannot be measured
+    here).

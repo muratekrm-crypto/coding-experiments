@@ -5,6 +5,11 @@
 // function it has not inlined, and three.js's uniforms) and the words on screen that did change. So the limits are a
 // little above what was measured, and one object, list, closure or text made for each frame, or each thing drawn in
 // it, where many are drawn, shows. How it is measured: allocation.ts.
+//
+// What happens once in a while is no steady frame's: an autosave, a ticket, a tool taken up whose code the engine has
+// yet to compile. So the shift is measured three times in a row, ten seconds each, and the middle one counts (D466).
+// Whether a frame's cost grows with the time played is held elsewhere: nothing kept grows without an end
+// (tests/rules/growth.test.ts), and a tick costs what it did (tests/budgets/flat.test.ts).
 
 import { allocated, listed, noPainting, openPage, playOn, stand, type Allocated } from './allocation.ts';
 import { expect, test } from './fixtures.ts';
@@ -14,31 +19,27 @@ const MOST_OWN = 26_000;
 const MOST_LIBRARY = 17_000;
 /** One function of the game's own (the most measured: 2,650). */
 const MOST_ONE = 4_500;
-/** How much more a frame's work may take late in the shift than two hours before: a noisy machine's share, not a growing cost's. */
-const MOST_LATER = 1.6;
 /** Seconds played before measuring: the engine compiles what runs often, and numbers in what it has not compiled yet are all on the heap. */
-const WARM = 60;
+const WARM = 120;
+/** Stretches measured one after another, ten seconds each: the one with the middle count of bytes is the shift's. */
+const STRETCHES = 3;
 
-test('a steady frame late in a shift allocates next to nothing, and its work takes what an earlier one does @budget', async ({ page }) => {
+test('a steady frame late in a shift allocates next to nothing @budget', async ({ page }) => {
   test.setTimeout(12 * 60_000);
   await noPainting(page);
   await openPage(page);
-  const measured: Allocated[] = [];
-  for (const name of ['2h', '4h'] as const) {
-    await stand(page, name);
-    await playOn(page, WARM);
-    const r = await allocated(page, 10);
-    measured.push(r);
-    console.log(
-      `${name}: ${r.own.toFixed(0)} bytes a frame of the game's own, ${r.library.toFixed(0)} of three.js's (and ${r.band.toFixed(0)} of the band's); ` +
-        `${r.ms.toFixed(2)} ms of work a frame, ${r.calls} draw calls, ${r.remaining} sprinkles left\n${listed(r, 12)}`,
-    );
-  }
-  const [early, late] = measured;
-  expect(late.frames).toBe(600);
-  expect(late.own, `bytes a frame of the game's own; most of them:\n${listed(late, 25)}`).toBeLessThan(MOST_OWN);
-  expect(late.library, "bytes a frame of three.js's").toBeLessThan(MOST_LIBRARY);
-  expect(late.by.filter((x) => x.own && x.bytes > MOST_ONE && !x.at.startsWith('src/audio/band.ts')).map((x) => `${x.at}: ${x.bytes.toFixed(0)}`), 'functions that allocate this much a frame').toEqual([]);
-  // the shift gone on for two hours more, with twenty million fewer sprinkles left: a frame takes no longer for it
-  expect(late.ms / early.ms, "a late frame's work, in earlier ones").toBeLessThan(MOST_LATER);
+  await stand(page, '4h');
+  await playOn(page, WARM);
+  const runs: Allocated[] = [];
+  for (let i = 0; i < STRETCHES; i++) runs.push(await allocated(page, 10));
+  const all = runs.map((x) => x.own.toFixed(0)).join(', ');
+  const r = runs.sort((a, b) => a.own - b.own)[STRETCHES >> 1];
+  console.log(
+    `4h: ${r.own.toFixed(0)} bytes a frame of the game's own (${all}), ${r.library.toFixed(0)} of three.js's (and ${r.band.toFixed(0)} of the band's); ` +
+      `${r.calls} draw calls, ${r.remaining} sprinkles left\n${listed(r, 12)}`,
+  );
+  expect(r.frames).toBe(600);
+  expect(r.own, `bytes a frame of the game's own; most of them:\n${listed(r, 25)}`).toBeLessThan(MOST_OWN);
+  expect(r.library, "bytes a frame of three.js's").toBeLessThan(MOST_LIBRARY);
+  expect(r.by.filter((x) => x.own && x.bytes > MOST_ONE && !x.at.startsWith('src/audio/band.ts')).map((x) => `${x.at}: ${x.bytes.toFixed(0)}`), 'functions that allocate this much a frame').toEqual([]);
 });

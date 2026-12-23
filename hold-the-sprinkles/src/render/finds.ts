@@ -10,6 +10,9 @@
 // same models, each find picked up standing in its own place on the boards
 // with a manila label below it (each as large as its place allows, the flat
 // ones leaning back so their face is seen, the Hair taped to a white card).
+// All of it is made once, a find a frame from the title's first frame on, so
+// that uncovering a find or picking one up makes nothing in the middle of play
+// (D466): it only changes which of it is drawn.
 
 import { AdditiveBlending, BufferAttribute, BufferGeometry, GLSL3, Group, Matrix4, Mesh, RawShaderMaterial, Vector3, type IUniform } from 'three';
 import { FINDS } from '../content/finds.ts';
@@ -446,12 +449,6 @@ export function buildFind(k: number, b: MeshBuilder): void {
   model(b);
 }
 
-/** How far a find model reaches from its centre, and how tall it stands, metres. */
-export interface FindSize {
-  radius: number;
-  top: number;
-}
-
 /** Each find's turn on the glaze, from its index: the same every time it is drawn. */
 function facing(k: number): number {
   return (k * 2.399963) % (Math.PI * 2);
@@ -515,48 +512,37 @@ function specimenCard(b: MeshBuilder): void {
   b.pop();
 }
 
-/** Every find picked up, standing in its place on the shelf with a label on the board's edge below it, in the shelf's frame. */
-export function buildShelf(taken: (k: number) => boolean): MeshBuilder {
-  const out = new MeshBuilder();
-  for (let k = 0; k < FINDS.length; k++) {
-    if (!taken(k)) continue;
-    const { top, y } = shelfPlace(k);
-    const item = new MeshBuilder();
-    if (FINDS[k].hair) specimenCard(item);
-    else {
-      const probe = new MeshBuilder();
-      buildFind(k, probe);
-      const e0 = extent(probe);
-      // flat things lean back so their face is seen from the front; the others are turned, each its own way
-      const flat = e0.z1 - e0.z0 < (Math.max(e0.x1 - e0.x0, e0.y1 - e0.y0) / 2) * 0.4;
-      const pose = (b: MeshBuilder, s: number): void => {
-        b.push();
-        if (flat) b.rotate(1, SHELF_LEAN);
-        else b.rotate(2, facing(k));
-        b.scale(s, s, s);
-        buildFind(k, b);
-        b.pop();
-      };
-      const turned = new MeshBuilder();
-      pose(turned, 1);
-      const e = extent(turned);
-      const s = Math.min(4, (2 * SLOT_HALF) / Math.max(e.y1 - e.y0, 1e-3), SLOT_TALL / Math.max(e.z1 - e.z0, 1e-3), (2 * SLOT_DEEP) / Math.max(e.x1 - e.x0, 1e-3));
-      pose(item, s);
-    }
-    // stand it on its board, centred on its place
+/**
+ * Find `k` standing in its place on the shelf, with a label on the board's edge below it, in the shelf's
+ * frame. `model`: the find as it lies on the glaze (buildFind).
+ */
+export function shelfPiece(k: number, model: MeshBuilder): MeshBuilder {
+  const { top, y } = shelfPlace(k);
+  const item = new MeshBuilder();
+  let s = 1;
+  if (FINDS[k].hair) specimenCard(item);
+  else {
+    const e0 = extent(model);
+    // flat things lean back so their face is seen from the front; the others are turned, each its own way
+    const flat = e0.z1 - e0.z0 < (Math.max(e0.x1 - e0.x0, e0.y1 - e0.y0) / 2) * 0.4;
+    item.push();
+    if (flat) item.rotate(1, SHELF_LEAN);
+    else item.rotate(2, facing(k));
+    item.place(model).pop();
     const e = extent(item);
-    const dx = -(e.x0 + e.x1) / 2;
-    const dy = y - (e.y0 + e.y1) / 2;
-    const dz = top - e.z0;
-    item.mapVertices((p) => {
-      p[0] += dx;
-      p[1] += dy;
-      p[2] += dz;
-    });
-    out.append(item);
-    out.color(TAG, 0.12).box(0.162, y, top - 0.02, 0.004, 0.05, 0.026);
+    s = Math.min(4, (2 * SLOT_HALF) / Math.max(e.y1 - e.y0, 1e-3), SLOT_TALL / Math.max(e.z1 - e.z0, 1e-3), (2 * SLOT_DEEP) / Math.max(e.x1 - e.x0, 1e-3));
   }
-  return out;
+  // as large as its place allows, standing on its board, centred on its place
+  const e = extent(item);
+  const dx = (-(e.x0 + e.x1) / 2) * s;
+  const dy = y - ((e.y0 + e.y1) / 2) * s;
+  const dz = top - e.z0 * s;
+  item.mapVertices((p) => {
+    p[0] = p[0] * s + dx;
+    p[1] = p[1] * s + dy;
+    p[2] = p[2] * s + dz;
+  });
+  return item.color(TAG, 0.12).box(0.162, y, top - 0.02, 0.004, 0.05, 0.026);
 }
 
 /** Finds farther than this from the camera are not drawn (they are smaller than a pixel well before). */
@@ -632,7 +618,8 @@ export class FindsView {
 
   private readonly solid: RawShaderMaterial;
   private readonly geos: (BufferGeometry | null)[] = [];
-  private readonly sizes: (FindSize | null)[] = [];
+  /** How tall each stands on the glaze, metres (its glint is over it). */
+  private readonly tops = new Float64Array(FINDS.length);
   private readonly meshes: (Mesh | null)[] = [];
   /** Per find, display seconds since it was picked up (-1: not rising). */
   private readonly lift: number[] = [];
@@ -643,9 +630,16 @@ export class FindsView {
   private readonly glintPos: Float32Array;
   private readonly glintAttr: Float32Array;
   private time = 0;
-  /** The finds on the Lost & Found shelf, one mesh, built again when the set picked up changes. */
+  /** Every find as it stands on the shelf in the diner, until the last is made and the shelf's one mesh of them. */
+  private readonly pieces: (MeshBuilder | null)[] = [];
+  /** How many finds are made: the model and the piece of the shelf of each. */
+  private made = 0;
+  /** The Lost & Found shelf: all the finds in one mesh, and `corners`, the ones it draws. */
   private shelfMesh: Mesh | null = null;
-  /** Per find: 1 when the shelf was made with it on. */
+  private corners = new Uint16Array(0);
+  /** Where each find's corners begin in that mesh (and after the last one's, where they end). */
+  private readonly from = new Uint32Array(FINDS.length + 1);
+  /** Per find: 1 while the shelf shows it. */
   private readonly onShelf = new Uint8Array(FINDS.length);
   /** For tests: finds standing on the shelf. */
   shelved = 0;
@@ -654,9 +648,9 @@ export class FindsView {
     this.solid = makeSolidMaterial(shared, hdr);
     for (let k = 0; k < FINDS.length; k++) {
       this.geos.push(null);
-      this.sizes.push(null);
       this.meshes.push(null);
       this.lift.push(-1);
+      this.pieces.push(null);
     }
     this.glintPos = new Float32Array(MAX_GLINTS * 4 * 3);
     this.glintAttr = new Float32Array(MAX_GLINTS * 4 * 4);
@@ -688,27 +682,26 @@ export class FindsView {
     this.group.matrixAutoUpdate = false;
   }
 
-  /** The model of find `k` (built the first time it is needed) and its size. */
-  geometry(k: number): { geo: BufferGeometry; size: FindSize } {
-    let geo = this.geos[k];
-    let size = this.sizes[k];
-    if (!geo || !size) {
-      const b = new MeshBuilder();
-      buildFind(k, b);
-      geo = b.geometry();
-      geo.computeBoundingBox();
-      const bb = geo.boundingBox!;
-      size = { radius: Math.max(-bb.min.x, bb.max.x, -bb.min.y, bb.max.y), top: bb.max.z };
-      this.geos[k] = geo;
-      this.sizes[k] = size;
-    }
-    return { geo, size };
+  /** Make find `k`, once: its model, and its piece of the shelf (kept only until the shelf's mesh is made). */
+  private make(k: number): void {
+    if (this.geos[k]) return;
+    const model = new MeshBuilder();
+    buildFind(k, model);
+    this.geos[k] = model.geometry();
+    this.tops[k] = extent(model).z1;
+    const piece = shelfPiece(k, model);
+    const prop = passProp('shelf');
+    wrapOnto(piece, prop.x / R_MAJOR, prop.y / R_TUBE, prop.facing);
+    this.pieces[k] = piece;
+    this.made++;
   }
 
   private mesh(k: number): Mesh {
     let m = this.meshes[k];
     if (!m) {
-      m = new Mesh(this.geometry(k).geo, this.solid);
+      // made now if its turn has not come yet
+      this.make(k);
+      m = new Mesh(this.geos[k]!, this.solid);
       m.matrixAutoUpdate = false;
       m.renderOrder = 0;
       this.meshes[k] = m;
@@ -732,8 +725,47 @@ export class FindsView {
     this.baredSim = null;
   }
 
+  /** The shelf's mesh, every find on it (those whose turn has not come yet are made now). */
+  private makeShelf(): Mesh {
+    const from = this.from;
+    for (let k = 0; k < FINDS.length; k++) {
+      this.make(k);
+      from[k + 1] = from[k] + this.pieces[k]!.pos.length / 3;
+    }
+    const n = from[FINDS.length];
+    if (n > 65_536) throw new Error(`the shelf has ${n} corners, too many for 16-bit indices`);
+    const pos = new Float32Array(n * 3);
+    const nor = new Float32Array(n * 3);
+    const col = new Float32Array(n * 4);
+    for (let k = 0; k < FINDS.length; k++) {
+      const p = this.pieces[k]!;
+      pos.set(p.pos, from[k] * 3);
+      nor.set(p.nor, from[k] * 3);
+      col.set(p.col, from[k] * 4);
+      this.pieces[k] = null;
+    }
+    this.corners = new Uint16Array(n);
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(pos, 3));
+    g.setAttribute('normal', new BufferAttribute(nor, 3));
+    g.setAttribute('color', new BufferAttribute(col, 4));
+    g.setIndex(new BufferAttribute(this.corners, 1));
+    g.computeBoundingSphere();
+    const m = new Mesh(g, this.solid);
+    m.matrixAutoUpdate = false;
+    m.visible = false;
+    this.shelfMesh = m;
+    this.group.add(m);
+    return m;
+  }
+
   /** The shelf follows the finds picked up (a new shift or a save loaded changes them all at once). */
   private updateShelf(sim: Sim): void {
+    // a find a frame from the first frame on, then the mesh of them all
+    if (!this.shelfMesh) {
+      if (this.made < FINDS.length) this.make(this.geos.indexOf(null));
+      else this.makeShelf();
+    }
     const s = sim.s;
     const had = this.onShelf;
     let n = 0;
@@ -748,19 +780,14 @@ export class FindsView {
     }
     if (!changed) return;
     this.shelved = n;
-    if (this.shelfMesh) {
-      this.group.remove(this.shelfMesh);
-      this.shelfMesh.geometry.dispose();
-      this.shelfMesh = null;
+    const m = this.shelfMesh ?? this.makeShelf();
+    let drawn = 0;
+    for (let k = 0; k < had.length; k++) {
+      if (had[k] === 1) for (let i = this.from[k]; i < this.from[k + 1]; i++) this.corners[drawn++] = i;
     }
-    if (n === 0) return;
-    const b = buildShelf((k) => s.finds[k] === FIND_TAKEN);
-    const prop = passProp('shelf');
-    wrapOnto(b, prop.x / R_MAJOR, prop.y / R_TUBE, prop.facing);
-    const m = new Mesh(b.geometry(), this.solid);
-    m.matrixAutoUpdate = false;
-    this.shelfMesh = m;
-    this.group.add(m);
+    m.geometry.setDrawRange(0, drawn);
+    m.geometry.getIndex()!.needsUpdate = true;
+    m.visible = drawn > 0;
   }
 
   /** Follow the rules' finds: what lies uncovered, what glints, what is rising, what is on the shelf. */
@@ -838,8 +865,7 @@ export class FindsView {
       const phase = (this.time / GLINT_PERIOD + k * 0.37) % 1;
       const flare = f.reduceFlashing ? 0.5 : 0.5 + 0.5 * Math.sin(phase * Math.PI * 2);
       const strength = fade * (f.reduceFlashing ? 0.75 : 0.45 + 0.55 * flare * flare * flare);
-      const size = this.geometry(k).size;
-      surfacePoint(u, v, size.top + 0.07, _p);
+      surfacePoint(u, v, this.tops[k] + 0.07, _p);
       const half = Math.max(0.09, camD * 0.008) * (0.8 + 0.4 * flare);
       this.glintQuad(glints++, _p, half, strength);
     }

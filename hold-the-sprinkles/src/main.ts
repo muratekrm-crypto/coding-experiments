@@ -486,6 +486,7 @@ async function boot(): Promise<void> {
   };
   const pictureBack = (): void => {
     if (!renderer.restore(game.sim)) return;
+    void renderer.compileAhead();
     clearTimeout(goneTimer);
     picture = 'ok';
     backUntil = performance.now() + PICTURE_BACK * 1000;
@@ -1270,6 +1271,12 @@ async function boot(): Promise<void> {
   }
   // the page is up and its buttons work: now the graphics may be timed, if they have not been on this device
   quality.ready();
+  // once that is over (or a shift starts, if that is sooner), the shaders of what has yet to come on screen
+  const compile = (): void => {
+    if (mode === 'title' && quality.timing) setTimeout(compile, 100);
+    else void renderer.compileAhead();
+  };
+  compile();
 }
 
 void boot();

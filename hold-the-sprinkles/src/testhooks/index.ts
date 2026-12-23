@@ -173,6 +173,8 @@ export interface TestHooks {
   candyPiece(u: number, v: number, min?: number): { cell: number; slot: number; u: number; v: number; chain: number } | null;
   /** Popping candy as the renderer has drawn it: sparks, bursts and pieces blown off so far, and pieces drawn as candy now. */
   candyView(): { sparks: number; bursts: number; blasts: number; drawn: number };
+  /** Whether the shaders of everything the game draws are compiled (renderer.ts compileAhead). */
+  compiled(): boolean;
   /** What the renderer shows of the finds: drawn on the glaze, glints, rising, standing on the shelf; and where find `k` is drawn (world). */
   findsView(k?: number): { drawn: number; glints: number; lifting: number; shelved: number; at: [number, number, number] | null; lies: [number, number] | null };
   /**
@@ -989,6 +991,7 @@ export function installTestHooks(info: Record<string, unknown>, game?: Game, scr
       if (k === HAIR_INDEX) s.ach[ACHIEVEMENTS.findIndex((a) => a.when.kind === 'hair')] = 0;
       refreshDerived(sim);
     },
+    compiled: () => need().parts.renderer.compiled,
     findsView(k) {
       const fv = need().parts.renderer.finds;
       const at = k === undefined ? null : fv.drawnAt(k);

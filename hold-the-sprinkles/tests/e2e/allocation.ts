@@ -1,5 +1,5 @@
-// What a steady frame costs, for the specs that hold it to a limit (allocation.spec.ts, job M7-10): the bytes it
-// allocates, by the source line that asks for them, and the time its work takes.
+// What a steady frame allocates, by the source line that asks for it, for the specs that hold it to a limit
+// (allocation.spec.ts, job M7-10).
 //
 // The whole game runs, the renderer's own submission with it (three.js sorts, sets its uniforms and calls WebGL as it
 // always does): only the calls that make the graphics card paint do nothing (noPainting), because here that is a
@@ -35,7 +35,7 @@ export async function noPainting(page: Page): Promise<void> {
 /** The test build open and at work, the display's clock in the test's hands. */
 export async function openPage(page: Page): Promise<void> {
   await page.goto('./?test=1&fresh&preset=test');
-  await page.waitForFunction(() => window.__hts?.ready === true);
+  await page.waitForFunction(() => window.__hts?.ready === true && window.__hts.compiled());
   await page.click('.overlay');
   await page.evaluate(() => window.__hts!.freeze(true));
 }
@@ -50,8 +50,6 @@ export async function stand(page: Page, name: FixtureName): Promise<void> {
 
 export interface Run {
   frames: number;
-  /** The page's own work in a frame, ms (the hands' thinking in it). */
-  ms: number;
   /** WebGL draw calls of the last frame. */
   calls: number;
   remaining: number;
@@ -62,7 +60,7 @@ export async function playOn(page: Page, secs: number): Promise<Run> {
   return page.evaluate((secs) => {
     const h = window.__hts!;
     const r = h.drive(secs, { fps: 60 });
-    return { frames: r.frames, ms: r.ms / r.frames, calls: (h.render() as unknown as { calls: number }).calls, remaining: r.remaining };
+    return { frames: r.frames, calls: (h.render() as unknown as { calls: number }).calls, remaining: r.remaining };
   }, secs);
 }
 

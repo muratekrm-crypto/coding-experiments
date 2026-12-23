@@ -702,11 +702,14 @@ export class Effects {
   readonly fired = { flyer: 0, shine: 0, pour: 0, pourFor: 0, pull: 0, spark: 0, burst: 0, blast: 0, gusted: 0, wind: 0, skitter: 0, leap: 0, puff: 0, puffFor: 0, confetti: 0 };
   /** For the feedback tests: the half-width of the stream poured last (metres). */
   streamWidth = 0;
-  /** One pool of flying pieces per model (the toppings', then popping candy's), made when first needed. */
-  private readonly flyers: (Ring | null)[];
+  /**
+   * One pool of flying pieces per model (the toppings', then popping candy's). All are made with the renderer, so that
+   * their shaders are there for it to compile ahead (compileAhead, D467), and no pool is made in the middle of play.
+   */
+  private readonly flyers: Ring[];
   /** The same for the pieces blown off by popping candy, and for those a gust blows off, drawn with the same material. */
-  private readonly blasts: (Ring | null)[];
-  private readonly gusts: (Ring | null)[];
+  private readonly blasts: Ring[];
+  private readonly gusts: Ring[];
   private readonly shine: Ring;
   private readonly sparks: Ring;
   private readonly bursts: Ring;
@@ -717,7 +720,6 @@ export class Effects {
   readonly uSparkGain: IUniform = { value: 1 };
   /** How strong a wind streak is at its brightest; fainter with reduced flashing. */
   readonly uWindA: IUniform = { value: WIND_ALPHA };
-  private readonly assets: ToppingAssets[];
   private readonly uFxTime: IUniform = { value: 0 };
   readonly uPouch: IUniform = { value: new Vector3() };
   readonly uPourFrom: IUniform = { value: new Vector3() };
@@ -736,13 +738,14 @@ export class Effects {
   private seed = 1;
 
   constructor(assets: ToppingAssets[], shared: Record<string, IUniform>, hdr: boolean) {
-    this.assets = assets;
-    this.flyers = assets.map(() => null);
-    this.blasts = assets.map(() => null);
-    this.gusts = assets.map(() => null);
     this.shared = shared;
     this.hdr = hdr;
     this.group.matrixAutoUpdate = false;
+    this.flyers = assets.map((a) => ring(FLYER_CAP, a.lods[0], this.flyerMaterial(a), 5));
+    const another = (f: Ring): Ring => ring(FLYER_CAP, f.geo, f.mesh.material as RawShaderMaterial, 5);
+    this.blasts = this.flyers.map(another);
+    this.gusts = this.flyers.map(another);
+    for (const r of [...this.flyers, ...this.blasts, ...this.gusts]) this.group.add(r.mesh);
     const quad = new BufferGeometry();
     quad.setAttribute('position', new BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
     quad.setIndex([0, 1, 2, 0, 2, 3]);
@@ -839,44 +842,26 @@ export class Effects {
     return { a, b, head: 0, mesh, until: -1, cut: 0 };
   }
 
-  private flyerRing(topping: number): Ring {
-    let r = this.flyers[topping];
-    if (!r) {
-      const a = this.assets[topping];
-      const mat = new RawShaderMaterial({
-        glslVersion: GLSL3,
-        vertexShader: FLYER_VERT,
-        fragmentShader: a.material.fragmentShader,
-        uniforms: {
-          ...a.uniforms,
-          uFxTime: this.uFxTime,
-          uPouch: this.uPouch,
-          uPourFrom: this.uPourFrom,
-          uFunnel: this.uFunnel,
-          uFunnelN: this.uFunnelN,
-          uSuckTo: this.uSuckTo,
-          uLeapTo: this.uLeapTo,
-        },
-        side: a.material.side,
-        // popping candy flies as itself, coloured by its own shader
-        defines: { ...(a.material.defines?.CANDY ? { CANDY: 1 } : {}), ...(this.hdr ? { HDR_TARGET: 1 } : {}) },
-      });
-      r = ring(FLYER_CAP, a.lods[0], mat, 5);
-      this.flyers[topping] = r;
-      this.group.add(r.mesh);
-    }
-    return r;
-  }
-
-  /** A spray pool of `list` (blasts or gusts) for a model, made when first needed. */
-  private sprayRing(list: (Ring | null)[], topping: number): Ring {
-    let r = list[topping];
-    if (!r) {
-      r = ring(FLYER_CAP, this.assets[topping].lods[0], this.flyerRing(topping).mesh.material as RawShaderMaterial, 5);
-      list[topping] = r;
-      this.group.add(r.mesh);
-    }
-    return r;
+  /** What the pieces of `a` fly with: their own colours and light. */
+  private flyerMaterial(a: ToppingAssets): RawShaderMaterial {
+    return new RawShaderMaterial({
+      glslVersion: GLSL3,
+      vertexShader: FLYER_VERT,
+      fragmentShader: a.material.fragmentShader,
+      uniforms: {
+        ...a.uniforms,
+        uFxTime: this.uFxTime,
+        uPouch: this.uPouch,
+        uPourFrom: this.uPourFrom,
+        uFunnel: this.uFunnel,
+        uFunnelN: this.uFunnelN,
+        uSuckTo: this.uSuckTo,
+        uLeapTo: this.uLeapTo,
+      },
+      side: a.material.side,
+      // popping candy flies as itself, coloured by its own shader
+      defines: { ...(a.material.defines?.CANDY ? { CANDY: 1 } : {}), ...(this.hdr ? { HDR_TARGET: 1 } : {}) },
+    });
   }
 
   private rnd(): number {
@@ -887,7 +872,7 @@ export class Effects {
 
   /** A sprinkle leaves the glaze for the pouch. delay staggers the pieces of a multi-pluck. */
   pluck(topping: number, id: number, delay: number): void {
-    emit(this.flyerRing(topping), this.time, id, this.time + delay, PLUCK_FLIGHT, 0, this.rnd());
+    emit(this.flyers[topping], this.time, id, this.time + delay, PLUCK_FLIGHT, 0, this.rnd());
     emit(this.shine, this.time, id, this.time + delay + 0.03, 0.5, 0.07 + this.rnd() * 0.03, this.rnd());
     this.fired.flyer++;
     this.fired.shine++;
@@ -901,7 +886,7 @@ export class Effects {
   pour(topping: number, width: number, delay = 0): void {
     // any slot of the grid will do: only its variant (colour) and spin are used
     const id = (Math.floor(this.rnd() * 4096 * 1024) << 4) | Math.floor(this.rnd() * 16);
-    emit(this.flyerRing(topping), this.time, id >>> 0, this.time + delay, POUR_FLIGHT, 1 + Math.min(0.9, Math.max(0, width)), this.rnd());
+    emit(this.flyers[topping], this.time, id >>> 0, this.time + delay, POUR_FLIGHT, 1 + Math.min(0.9, Math.max(0, width)), this.rnd());
     this.fired.pour++;
   }
 
@@ -916,7 +901,7 @@ export class Effects {
    * suction post (uSuckTo). id is the sprinkle's slot ((cell << 4) | slot).
    */
   pull(topping: number, id: number, mouth: number, flight: number, delay = 0): void {
-    emit(this.flyerRing(topping), this.time, id, this.time + delay, flight, -1 - mouth, this.rnd());
+    emit(this.flyers[topping], this.time, id, this.time + delay, flight, -1 - mouth, this.rnd());
     this.fired.pull++;
   }
 
@@ -927,7 +912,7 @@ export class Effects {
    */
   blast(asset: number, id: number, azimuth: number, delay = 0): void {
     const turn = azimuth / (2 * Math.PI);
-    if (spray(this.sprayRing(this.blasts, asset), this.time, id, this.time + delay, BLAST_FLIGHT, 0.5, turn - Math.floor(turn))) this.fired.blast++;
+    if (spray(this.blasts[asset], this.time, id, this.time + delay, BLAST_FLIGHT, 0.5, turn - Math.floor(turn))) this.fired.blast++;
   }
 
   /**
@@ -937,7 +922,7 @@ export class Effects {
    */
   gusted(asset: number, id: number, azimuth: number, delay = 0): boolean {
     const turn = azimuth / (2 * Math.PI);
-    if (!spray(this.sprayRing(this.gusts, asset), this.time, id, this.time + delay, GUST_FLIGHT * (0.8 + 0.4 * this.rnd()), 0.75, turn - Math.floor(turn))) return false;
+    if (!spray(this.gusts[asset], this.time, id, this.time + delay, GUST_FLIGHT * (0.8 + 0.4 * this.rnd()), 0.75, turn - Math.floor(turn))) return false;
     this.fired.gusted++;
     return true;
   }
@@ -975,13 +960,13 @@ export class Effects {
    */
   skitter(topping: number, id: number, azimuth: number, delay = 0): void {
     const turn = azimuth / (2 * Math.PI);
-    emit(this.flyerRing(topping), this.time, id, this.time + delay, SKITTER_FLIGHT * (0.85 + 0.3 * this.rnd()), SKITTER_KIND, turn - Math.floor(turn));
+    emit(this.flyers[topping], this.time, id, this.time + delay, SKITTER_FLIGHT * (0.85 + 0.3 * this.rnd()), SKITTER_KIND, turn - Math.floor(turn));
     this.fired.skitter++;
   }
 
   /** A finished tile's straggler leaps to its collector: 0 the pouch, 1.. uLeapTo[mouth - 1]. */
   leap(topping: number, id: number, mouth: number, delay = 0): void {
-    emit(this.flyerRing(topping), this.time, id, this.time + delay, LEAP_FLIGHT * (0.9 + 0.2 * this.rnd()), LEAP_KIND - mouth, this.rnd());
+    emit(this.flyers[topping], this.time, id, this.time + delay, LEAP_FLIGHT * (0.9 + 0.2 * this.rnd()), LEAP_KIND - mouth, this.rnd());
     this.fired.leap++;
   }
 
@@ -1028,9 +1013,9 @@ export class Effects {
 
   update(dt: number): void {
     let alive = this.shine.until > this.time || this.sparks.until > this.time || this.bursts.until > this.time || this.winds.until > this.time || this.puffs.until > this.time || this.confettiRing.until > this.time;
-    for (const r of this.flyers) if (r && r.until > this.time) alive = true;
-    for (const r of this.blasts) if (r && r.until > this.time) alive = true;
-    for (const r of this.gusts) if (r && r.until > this.time) alive = true;
+    for (const r of this.flyers) if (r.until > this.time) alive = true;
+    for (const r of this.blasts) if (r.until > this.time) alive = true;
+    for (const r of this.gusts) if (r.until > this.time) alive = true;
     if (!alive) {
       // Everything has finished: hide the pools and rewind the clock.
       if (this.time !== 0) this.clear();
@@ -1071,9 +1056,9 @@ export class Effects {
     return n;
   }
 
-  /** Every pool made so far, but the wind's, which is a kind of its own. */
+  /** Every pool but the wind's, which is a kind of its own. */
   private rings(): Ring[] {
-    return [this.shine, this.sparks, this.bursts, this.puffs, this.confettiRing, ...this.flyers, ...this.blasts, ...this.gusts].filter((r) => r !== null);
+    return [this.shine, this.sparks, this.bursts, this.puffs, this.confettiRing, ...this.flyers, ...this.blasts, ...this.gusts];
   }
 
   /**
@@ -1083,7 +1068,7 @@ export class Effects {
    * confetti asks only for the room there is and keeps the rest for later, juice.ts).
    */
   cutShort(): Record<string, number> {
-    const sum = (list: (Ring | null)[], k: 'cut' | 'full'): number => list.reduce((n, r) => n + (r ? r[k] : 0), 0);
+    const sum = (list: Ring[], k: 'cut' | 'full'): number => list.reduce((n, r) => n + r[k], 0);
     return {
       flyers: sum(this.flyers, 'cut'),
       blasts: sum(this.blasts, 'cut'),

@@ -2,7 +2,7 @@
 // sprinkles, the Pass, the diner backdrop, effects, and the tool in the hand.
 // It reads the simulation and the camera view each frame and decides nothing.
 
-import { Color, Matrix4, PerspectiveCamera, Scene, Texture, Vector2, Vector3, Vector4, WebGLRenderer, type IUniform, type InstancedMesh, type Mesh, type Object3D, type ShaderMaterial } from 'three';
+import { Color, Matrix4, Mesh, PerspectiveCamera, Scene, Texture, Vector2, Vector3, Vector4, WebGLRenderer, type Camera, type IUniform, type InstancedMesh, type Material, type Object3D, type ShaderMaterial } from 'three';
 import { coldTimeline } from '../content/coldopen.ts';
 import { DAYLIGHT } from '../content/daylight.ts';
 import { FEEDBACK } from '../content/feedback.ts';
@@ -297,6 +297,8 @@ export const VAC_PIECES_PER_FRAME = 8;
 const POST_PIECES_PER_FRAME = 3;
 /** Posts farther than this from the player draw no pulled pieces, metres. */
 const POST_FX_RANGE = 45;
+/** Between one shader compiled ahead and the next (compileAhead), and between looks at whether it is done, milliseconds: two frames or so. */
+const COMPILE_PAUSE = 32;
 /** Pieces drawn flying up into each cloud of the swarm per display frame at most; the rest are one puff a frame. */
 const SWARM_PIECES_PER_FRAME = 4;
 /**
@@ -589,6 +591,7 @@ export class GameRenderer {
       e.preventDefault();
       if (this.lost) return;
       this.lost = true;
+      this.compiled = false;
       const seen = new Set<object>();
       letGo(this.scene, seen);
       letGo(this.hand.scene, seen);
@@ -732,6 +735,44 @@ export class GameRenderer {
     this.redrawSigns();
     this.lost = false;
     return true;
+  }
+
+  /** For tests: every shader is compiled (compileAhead). */
+  compiled = false;
+
+  /**
+   * Compile the shaders of everything that has not come on screen yet, one after another. Left to its first showing,
+   * each holds the picture up for as long as the graphics driver takes, and that would be at the first pluck, the
+   * first gust, the first fly (D467). Browsers with KHR_parallel_shader_compile compile beside the picture and say when
+   * they are done; in one without it each still holds a frame up, but here, with a pause between them. A context
+   * lost on the way ends it, and it starts again when the picture is back.
+   */
+  async compileAhead(): Promise<void> {
+    const gl = this.gl;
+    // the programs three.js has made: a context that came back has a list of its own
+    const made = gl.info.programs!;
+    const over = (): boolean => this.lost || gl.info.programs !== made;
+    const ready = (): boolean => made.every((p) => (p as unknown as { isReady: () => boolean }).isReady());
+    const kinds = new Map<Material, [Mesh, Camera, Scene]>();
+    // (the near field takes up a kind of piece's material when some are near)
+    for (const a of this.assets) kinds.set(a.material, [new Mesh(a.lods[0], a.material), this.camera, this.scene]);
+    for (const [scene, camera] of [[this.scene, this.camera], [this.hand.scene, this.hand.camera]] as const) {
+      scene.traverse((o) => {
+        const m = o as Mesh;
+        if (m.isMesh) kinds.set(m.material as Material, [m, camera, scene]);
+      });
+    }
+    for (const [mesh, camera, scene] of kinds.values()) {
+      if (over()) return;
+      const n = made.length;
+      gl.compile(mesh, camera, scene);
+      // (most materials share a program that is there already)
+      if (made.length > n) {
+        do await new Promise((r) => setTimeout(r, COMPILE_PAUSE));
+        while (!over() && !ready());
+      }
+    }
+    if (!over()) this.compiled = true;
   }
 
   /** Redraw the text on signs (fonts arrived, or the language changed). */

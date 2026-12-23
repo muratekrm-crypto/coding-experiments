@@ -107,6 +107,11 @@ export class AutoQuality {
     return { measuring: this.bench !== null, chosen: this.picked, scale: this.scaler.scale };
   }
 
+  /** The benchmark runs, or starts with the next frame drawn while the player is not at work. */
+  get timing(): boolean {
+    return this.bench !== null || (this.due && !this.host.fixed && this.host.settings().preset === 'auto');
+  }
+
   /** The game is up (its buttons work, its picture is drawn): from now on frames are worth measuring. */
   ready(): void {
     this.isReady = true;

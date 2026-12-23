@@ -1,11 +1,20 @@
 // The Lost & Found shelf in the diner (src/render/finds.ts): every find has its
 // own place on one of the three boards, and each one, scaled to be seen and
 // stood on its board with its manila label, stays inside the shelf and clear of
-// its neighbours. Geometry only: no WebGL.
+// its neighbours. The view makes every find and the shelf once, a find a frame
+// from the first frame on, and nothing when one is uncovered or picked up.
+// Geometry only: no WebGL.
 
-import { describe, expect, it } from 'vitest';
+import { Vector3, type BufferGeometry, type Mesh } from 'three';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FINDS } from '../../src/content/finds.ts';
-import { buildShelf, shelfPlace } from '../../src/render/finds.ts';
+import { passProp } from '../../src/content/pass.ts';
+import { MeshBuilder } from '../../src/render/build.ts';
+import { FindsView, buildFind, shelfPiece, shelfPlace, type FindsFrame } from '../../src/render/finds.ts';
+import { wrapOnto } from '../../src/render/pass.ts';
+import { R_MAJOR, R_TUBE, surfacePoint } from '../../src/sim/geom.ts';
+import { FIND_OUT, FIND_TAKEN, findU, findV, type Sim } from '../../src/sim/index.ts';
+import { newSim } from './helpers.ts';
 
 /** The shelf's frame (render/pass.ts): boards 0.32 m deep in front of a back panel at x = -0.14, side panels inside at y = +-0.44, boards 0.42 m apart. */
 const INSIDE_Y = 0.44;
@@ -13,8 +22,15 @@ const BACK_X = -0.14;
 const FRONT_X = 0.17;
 const HEADROOM = 0.42 - 0.035;
 
+/** Find `k` on the shelf, in the shelf's frame. */
+function piece(k: number): MeshBuilder {
+  const model = new MeshBuilder();
+  buildFind(k, model);
+  return shelfPiece(k, model);
+}
+
 function extentOf(k: number): { x0: number; x1: number; y0: number; y1: number; z0: number; z1: number } {
-  const p = buildShelf((j) => j === k).pos;
+  const p = piece(k).pos;
   const e = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, z0: Infinity, z1: -Infinity };
   for (let i = 0; i < p.length; i += 3) {
     e.x0 = Math.min(e.x0, p[i]);
@@ -70,10 +86,102 @@ describe('the Lost & Found shelf', () => {
   });
 
   it('shows only what was picked up', () => {
-    expect(buildShelf(() => false).pos.length).toBe(0);
-    const one = buildShelf((k) => k === 3).pos.length;
-    const two = buildShelf((k) => k === 3 || k === 7).pos.length;
-    expect(one).toBeGreaterThan(0);
-    expect(two).toBeGreaterThan(one);
+    const sim = newSim();
+    const { view, frame } = shelfView(sim);
+    frame(FINDS.length + 1);
+    expect(view.shelved).toBe(0);
+    expect(cornersOf(view)).toEqual([]);
+    for (const taken of [[3], [3, 7], [3, 7, FINDS.length - 1], [7], []]) {
+      sim.s.finds.fill(0);
+      for (const k of taken) sim.s.finds[k] = FIND_TAKEN;
+      frame(1);
+      expect(view.shelved).toBe(taken.length);
+      expect(cornersOf(view), `finds ${taken.join(', ')}`).toEqual(taken.flatMap(onTheDonut));
+    }
+  });
+});
+
+const views: FindsView[] = [];
+afterEach(() => {
+  for (const v of views.splice(0)) v.dispose();
+  vi.restoreAllMocks();
+});
+
+/** A view of `sim`'s finds, and frames of it: the eye two metres over find `k` (or over the first). */
+function shelfView(sim: Sim): { view: FindsView; frame: (n: number, k?: number) => void } {
+  const view = new FindsView({}, false);
+  views.push(view);
+  const at = new Float64Array(3);
+  const f: FindsFrame = { cam: new Vector3(), fwd: new Vector3(1, 0, 0), up: new Vector3(0, 0, 1), reduceFlashing: false, reducedMotion: false };
+  const frame = (n: number, k = 0): void => {
+    surfacePoint(findU(sim, k), findV(sim, k), 2, at);
+    f.cam.set(at[0], at[1], at[2]);
+    for (let i = 0; i < n; i++) view.update(sim, 1 / 60, f);
+  };
+  return { view, frame };
+}
+
+/** Where the corners the shelf draws are, x, y, z in turn (none while it is not drawn). */
+function cornersOf(view: FindsView): number[] {
+  const m = (view as unknown as { shelfMesh: Mesh<BufferGeometry> | null }).shelfMesh;
+  if (!m || !m.visible) return [];
+  const p = m.geometry.getAttribute('position');
+  const idx = m.geometry.getIndex()!;
+  const out: number[] = [];
+  for (let i = 0; i < m.geometry.drawRange.count; i++) out.push(p.getX(idx.getX(i)), p.getY(idx.getX(i)), p.getZ(idx.getX(i)));
+  return out;
+}
+
+/** Find `k` on the shelf, where the shelf stands in the diner. */
+function onTheDonut(k: number): number[] {
+  const b = piece(k);
+  const prop = passProp('shelf');
+  wrapOnto(b, prop.x / R_MAJOR, prop.y / R_TUBE, prop.facing);
+  return [...new Float32Array(b.pos)];
+}
+
+describe('nothing is made in the middle of play (D466)', () => {
+  it('makes a find a frame from the first frame on, and none when one is uncovered, picked up or put back', () => {
+    const sim = newSim();
+    const { view, frame } = shelfView(sim);
+    const tri = vi.spyOn(MeshBuilder.prototype, 'tri');
+    const moved = vi.spyOn(MeshBuilder.prototype, 'mapVertices');
+    const work = (): number => tri.mock.calls.length + moved.mock.calls.length;
+    for (let i = 1; i <= FINDS.length; i++) {
+      const before = tri.mock.calls.length;
+      frame(1);
+      expect(tri.mock.calls.length, `frame ${i}`).toBeGreaterThan(before);
+      // one find: moved to its place on the shelf, and with the shelf to where that stands
+      expect(moved.mock.calls.length, `frame ${i}`).toBe(2 * i);
+    }
+    // the shelf is put together out of what is made
+    const done = work();
+    frame(1);
+    for (let k = 0; k < FINDS.length; k++) {
+      sim.s.finds[k] = FIND_OUT;
+      frame(2, k);
+      expect(view.drawn, FINDS[k].id).toBe(1);
+      view.pickUp(k);
+      sim.s.finds[k] = FIND_TAKEN;
+      frame(2, k);
+      expect(view.lifting, FINDS[k].id).toBe(1);
+      frame(60, k);
+      expect(view.shelved).toBe(k + 1);
+    }
+    sim.s.finds.fill(0);
+    frame(1);
+    expect(view.shelved).toBe(0);
+    expect(work()).toBe(done);
+  });
+
+  it('shows a save loaded in the first frame as it is, a find on the glaze and the others on the shelf', () => {
+    const sim = newSim();
+    sim.s.finds.fill(FIND_TAKEN);
+    sim.s.finds[5] = FIND_OUT;
+    const { view, frame } = shelfView(sim);
+    frame(1, 5);
+    expect(view.drawn).toBe(1);
+    expect(view.shelved).toBe(FINDS.length - 1);
+    expect(cornersOf(view)).toEqual(FINDS.flatMap((_, k) => (k === 5 ? [] : onTheDonut(k))));
   });
 });
