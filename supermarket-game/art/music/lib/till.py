@@ -9,12 +9,12 @@ COINS = 6, range(91, 106)       # so many coins have a note each, between these
 
 
 def tune(R, P):
-    """What the ear follows, as it is played: [{part, t, end, p}, …]."""
+    """What the ear follows, as it is played: [{part, t, end, p}, …]. The lead-in of the recording is already in the notes (produce.render)."""
     from .check import sections
     out = []
     for name, a, e in sections(R):
         for part in P.LEAD.get(name, []):
-            out += [dict(part=part, t=round(float(n.t + R["pre"]), 3), end=round(float(n.t + n.d + R["pre"]), 3), p=int(round(n.p))) for n in R["notes"].get(part, []) if a - .05 <= n.t + R["pre"] < e - .05 and "%" not in n.marks]
+            out += [dict(part=part, t=round(float(n.t), 3), end=round(float(n.t + n.d), 3), p=int(round(n.p))) for n in R["notes"].get(part, []) if a - .05 <= n.t < e - .05 and "%" not in n.marks]
     return sorted(out, key=lambda n: (n["t"], n["p"]))
 
 

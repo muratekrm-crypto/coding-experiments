@@ -22,7 +22,7 @@ import cashUp from '../../public/audio/music/cash-up.json';
 import title from '../../public/audio/music/small-change.json';
 import stingList from '../../public/audio/music/stings.json';
 
-const files: Record<string, Track & { chords: { name: string }[] }> = { 'small-change': title, 'low-tide-bossa': bossa, 'cash-up': cashUp };
+const files: Record<string, Track & { swing: number; chords: { name: string }[] }> = { 'small-change': title, 'low-tide-bossa': bossa, 'cash-up': cashUp };
 const tunes: Record<string, { beat: number; notes: { t: number; end: number; p: number }[] }> = { 'small-change': titleTune, 'low-tide-bossa': bossaTune, 'cash-up': cashUpTune };
 const ids = stations.flatMap(({ songs }) => songs.map(({ id }) => id));
 const trackOf = (id: string) => files[id]!;
@@ -43,6 +43,14 @@ describe('the till and the songs', () => {
       const rubs = [...tones, ...scale].filter((tone) => held.some(({ p }) => [1, 11].includes((((tone - p) % 12) + 12) % 12)));
       expect(rubs, `${name} at ${t}`).toEqual([]);
     }
+  });
+
+  // Once the lead-in was counted twice, and the till kept clear of notes that had not come yet.
+  it.each(ids)('%s: the tune that the till knows lies on the beats of the recording', (id) => {
+    const { beats, swing } = trackOf(id);
+    const eighths = beats.slice(1).flatMap((next, i) => [beats[i]!, beats[i]! + swing * (next - beats[i]!)]);
+    const late = tunes[id]!.notes.map(({ t }) => Math.min(...eighths.map((beat) => Math.abs(t - beat)))).toSorted((a, b) => a - b);
+    expect(late[late.length >> 1]).toBeLessThan(0.05);
   });
 
   it.each(ids)('%s: a basket is a melody that stays within the scanner, however few notes a chord leaves', (id) => {
